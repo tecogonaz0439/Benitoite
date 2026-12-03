@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/tecogonaz/src/benitoite-m014/k10w/../k10w-logs/k1014-independent.py", line 24, in <module>
+    assert run.returncode == (0 if expected else 1), (name, variant, run.returncode)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('record-negative', 'corpus', 1)

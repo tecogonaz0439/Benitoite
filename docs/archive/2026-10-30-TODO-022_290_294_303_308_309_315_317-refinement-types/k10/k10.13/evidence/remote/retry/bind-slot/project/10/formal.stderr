@@ -1,0 +1,18 @@
+error[E0475]: the refinement condition could not be decided within the proof steps
+  --> docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10-p.01/inputs/bind-slot/project/10/main.bnt:8:11
+   |
+ 8 |   need(n: y)
+   |           ^
+   |
+  ::: docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10-p.01/inputs/bind-slot/project/10/main.bnt:5:13
+   |
+ 5 | @proofSteps(10)
+   |             -- the limit comes from `@proofSteps` here
+   |
+   = note: used 10 of 10 proof steps for this proof query (limit: the function's `@proofSteps` attribute; counting: proof-steps-v1)
+   = note: the limit applies to each proof query, not to the whole function
+   = help: state the needed fact in an annotation where the value is bound
+   = help: split the condition with an explicit `if` or `match` so that each branch needs fewer steps
+   = help: raise the limit with `@proofSteps(n)`
+
+error: could not check docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10-p.01/inputs/bind-slot/project/10/main.bnt due to 1 previous error

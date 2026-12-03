@@ -1,0 +1,4 @@
+// spec: 01-07 プログラムの入口
+function main() -> Result[Integer, String]
+    return Result.Error("failed")
+end function

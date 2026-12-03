@@ -1,0 +1,150 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "part": "budget-whole-inner-0000",
+  "refs": {
+    "old": {
+      "part_sha256": "84984968c6fa4cb7cf0029ba5f7f98bd2c4338dd89f1e1824f75294591829079"
+    },
+    "c3": {
+      "part_sha256": "f6547dafb517aaca5c741189e2effb3158b47effda372b4122f11fa64339756f"
+    }
+  },
+  "all_fields_except_diagnostic_data_message_notes_equal": true,
+  "diagnostics": [
+    {
+      "code": "Some(E0519)",
+      "message": "the scope arguments of the annotated contract for projection `Scope.pathInValue` (requiredUpperBound) do not cover the scope selected by the local Scope rule (knownUpperBound) (budgetExceeded)",
+      "notes": [
+        "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+        "the At analysis of this definition exceeded the whole operations limit (65,536); provenance of At success values was forgotten",
+        "reason: budgetExceeded",
+        "requiredUpperBound: [\"{root}/a\"]",
+        "knownUpperBound: Top (all targets)",
+        "source: the final pass of local Scope analysis remains over budget; checked-value provenance was forgotten",
+        "scope call: .sample at surface preorder 82481"
+      ]
+    },
+    {
+      "code": "Some(E0519)",
+      "data": {
+        "scope": {
+          "budget": [
+            {
+              "analysis": "at",
+              "limit": 65536,
+              "resource": "operations",
+              "scope": "whole"
+            }
+          ],
+          "definition": "sample",
+          "known": [
+            {
+              "kind": "all"
+            }
+          ],
+          "reason": "budgetExceeded",
+          "required": [
+            {
+              "base": "root",
+              "kind": "basedPathExact",
+              "path": "a"
+            }
+          ],
+          "role": "projection",
+          "source": "analysisBudget",
+          "surfacePreorder": 82481,
+          "uncoveredAtom": null
+        }
+      },
+      "message": "the annotated scope for projection `Scope.pathInValue` does not cover the scope selected for this call",
+      "notes": [
+        "the annotated scope arguments must cover the scope that the local Scope rule selects for this call; for widening, the destination must also cover the source contract",
+        "the At analysis of this definition exceeded the whole operations limit (65,536); provenance of At success values was forgotten",
+        "the scope of this value is not known here because the local Scope analysis exceeded its limit, so this call selects Top (all targets)",
+        "the annotated scope is `[\"{root}/a\"]`",
+        "the scope selected for this call is Top (all targets)",
+        "the final pass of local Scope analysis remains over budget; checked-value provenance was forgotten",
+        "this call is in `sample`"
+      ]
+    }
+  ],
+  "differences": [
+    {
+      "pointer": "/0/rust/detail/diagnostics/0/data",
+      "old": null,
+      "c3": {
+        "scope": {
+          "budget": [
+            {
+              "analysis": "at",
+              "limit": 65536,
+              "resource": "operations",
+              "scope": "whole"
+            }
+          ],
+          "definition": "sample",
+          "known": [
+            {
+              "kind": "all"
+            }
+          ],
+          "reason": "budgetExceeded",
+          "required": [
+            {
+              "base": "root",
+              "kind": "basedPathExact",
+              "path": "a"
+            }
+          ],
+          "role": "projection",
+          "source": "analysisBudget",
+          "surfacePreorder": 82481,
+          "uncoveredAtom": null
+        }
+      },
+      "presence_changed": true
+    },
+    {
+      "pointer": "/0/rust/detail/diagnostics/0/message",
+      "old": "the scope arguments of the annotated contract for projection `Scope.pathInValue` (requiredUpperBound) do not cover the scope selected by the local Scope rule (knownUpperBound) (budgetExceeded)",
+      "c3": "the annotated scope for projection `Scope.pathInValue` does not cover the scope selected for this call"
+    },
+    {
+      "pointer": "/0/rust/detail/diagnostics/0/notes/0",
+      "old": "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+      "c3": "the annotated scope arguments must cover the scope that the local Scope rule selects for this call; for widening, the destination must also cover the source contract"
+    },
+    {
+      "pointer": "/0/rust/detail/diagnostics/0/notes/2",
+      "old": "reason: budgetExceeded",
+      "c3": "the scope of this value is not known here because the local Scope analysis exceeded its limit, so this call selects Top (all targets)"
+    },
+    {
+      "pointer": "/0/rust/detail/diagnostics/0/notes/3",
+      "old": "requiredUpperBound: [\"{root}/a\"]",
+      "c3": "the annotated scope is `[\"{root}/a\"]`"
+    },
+    {
+      "pointer": "/0/rust/detail/diagnostics/0/notes/4",
+      "old": "knownUpperBound: Top (all targets)",
+      "c3": "the scope selected for this call is Top (all targets)"
+    },
+    {
+      "pointer": "/0/rust/detail/diagnostics/0/notes/5",
+      "old": "source: the final pass of local Scope analysis remains over budget; checked-value provenance was forgotten",
+      "c3": "the final pass of local Scope analysis remains over budget; checked-value provenance was forgotten"
+    },
+    {
+      "pointer": "/0/rust/detail/diagnostics/0/notes/6",
+      "old": "scope call: .sample at surface preorder 82481",
+      "c3": "this call is in `sample`"
+    }
+  ],
+  "source_commit": "26b59ef19",
+  "source_contracts": [
+    "crates/benitoite/src/diag/data.rs",
+    "crates/benitoite/src/diag/codes.rs"
+  ],
+  "scope": "非表層の部分行差1行。全入力の警告・上限に一般化しない。",
+  "designer_acceptance": false
+}

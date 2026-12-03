@@ -1,0 +1,10 @@
+record Pos
+  n: Integer{v | 0 < v}
+end record
+function bad(r: Reference[Pos]) -> Unit
+  bind s: Reference[Pos{z | 0 < Pos.n(z)}] <- r
+  ()
+end function
+function main() -> Unit
+  ()
+end function

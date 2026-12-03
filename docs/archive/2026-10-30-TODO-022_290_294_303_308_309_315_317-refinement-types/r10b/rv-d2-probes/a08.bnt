@@ -1,0 +1,7 @@
+record R
+  n: Integer
+  p: Pair[Integer, Integer{v | n < v}]
+end record
+function main() -> Unit
+  ()
+end function

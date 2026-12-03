@@ -1,0 +1,935 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "fixtures": 6,
+  "original_refs": [
+    {
+      "path": "data/desugar/alias-range-atom-order-builtins.json",
+      "bytes": 3923,
+      "sha256": "8292665b70ea9175a31ce9f72a406e0908d60cd4ecb6b67b8a7dec3ff1803cd6"
+    },
+    {
+      "path": "data/desugar/alias-range-atom-order-corpus.json",
+      "bytes": 12210,
+      "sha256": "6fbdc15b482dc618f0ee55b486484129aa877f849f89e72d9e2dfd96ebfcf916"
+    },
+    {
+      "path": "data/desugar/alias-range-atom-order-coverage.json",
+      "bytes": 106,
+      "sha256": "c0bf0bb78f9684b39fdd01bf6521d80a650aa1af3aa303171b80337149096c0c"
+    },
+    {
+      "path": "data/desugar/alias-range-atom-order-stdlib.json",
+      "bytes": 31780,
+      "sha256": "f32fd700d635c1b3be8a5f0dbc369082e1d4d2b9950eb52000151f7d6be5817a"
+    },
+    {
+      "path": "data/desugar/alias-range-atom-order-interval/interval-manifest-corpus.json",
+      "bytes": 9796,
+      "sha256": "f95ae47de92429b5e2039a5bd552086d80c2277ab04bd982b67ccbd4317e4768"
+    },
+    {
+      "path": "data/desugar/alias-range-atom-order-interval/interval-manifest.json",
+      "bytes": 5289,
+      "sha256": "c64c2055c091e9d7090d023f5e81767ca4d023d8afb8830f5dcff2662a606a12"
+    },
+    {
+      "path": "data/desugar/alias-range-atom-order-interval/interval-material.json",
+      "bytes": 9051,
+      "sha256": "558daf70ef31260a77eb1266bf3426c13efafc169866b954cc09bc231bf140c9"
+    },
+    {
+      "path": "data/desugar/alias-range-atom-order-interval/interval-observations.json",
+      "bytes": 5098,
+      "sha256": "5970e0653653f989f237a6bb8b855e350045a774d7e5ceba586f56367e6970a8"
+    },
+    {
+      "path": "data/desugar/alias-range-atom-order-interval/interval-summary.json",
+      "bytes": 1014,
+      "sha256": "cf77471faca974f94cdbc44b7cd17f0d69f2dab949abef4e69eedc49344faa07"
+    },
+    {
+      "path": "data/desugar/alias-range-effect-set-builtins.json",
+      "bytes": 3503,
+      "sha256": "4f3fa90084cdd2cdee489b81e2c7c851cfc60d7d733e21f73b3df0e4eaddbf64"
+    },
+    {
+      "path": "data/desugar/alias-range-effect-set-corpus.json",
+      "bytes": 16073,
+      "sha256": "4b3a3740b35f634bf90be3f030c8a13a55160ddee7893c327188798f0a5b703c"
+    },
+    {
+      "path": "data/desugar/alias-range-effect-set-coverage.json",
+      "bytes": 106,
+      "sha256": "0abf88314769157e2c8ccdc799686ccd0c3d405d7a8103818c31d7bac07240a2"
+    },
+    {
+      "path": "data/desugar/alias-range-effect-set-stdlib.json",
+      "bytes": 27958,
+      "sha256": "7823173c3115fd6a0ddd344a8b4659335f66f20a01e0d578b3a00d94bd16871c"
+    },
+    {
+      "path": "data/desugar/alias-range-effect-set-interval/interval-manifest-corpus.json",
+      "bytes": 10789,
+      "sha256": "249924094f309cb807bc3cc3d1b475e5a823858eb093bc451d77c03c64fe8580"
+    },
+    {
+      "path": "data/desugar/alias-range-effect-set-interval/interval-manifest.json",
+      "bytes": 7698,
+      "sha256": "b0e5b3af1c41b7c519743b565a20b0b08fc2a90dee3bd1e127b292220415c7f5"
+    },
+    {
+      "path": "data/desugar/alias-range-effect-set-interval/interval-material.json",
+      "bytes": 9870,
+      "sha256": "a34c3ef6dc271c90db6137d4faee7a974a9b4e5a252fbe6a5888a58953565f32"
+    },
+    {
+      "path": "data/desugar/alias-range-effect-set-interval/interval-observations.json",
+      "bytes": 7585,
+      "sha256": "5f209174cf011e5c47b91106fc51a8621c5d4f3217a3dbf21453cb7e05a9238a"
+    },
+    {
+      "path": "data/desugar/alias-range-effect-set-interval/interval-summary.json",
+      "bytes": 1221,
+      "sha256": "d982a252ec94a59f68d209a4594dd156af359df12b4da5750db7fa8194639602"
+    },
+    {
+      "path": "data/desugar/alias-range-groups-builtins.json",
+      "bytes": 5878,
+      "sha256": "dc084fa6b9a67a26d6b234b97053344c657ddc9238b7ce0f638348ef0f745171"
+    },
+    {
+      "path": "data/desugar/alias-range-groups-corpus.json",
+      "bytes": 19677,
+      "sha256": "a984f84d8832ab454b2ac658ea4b66834acea9b8cf758fd4d324c8a90dd2d219"
+    },
+    {
+      "path": "data/desugar/alias-range-groups-coverage.json",
+      "bytes": 460,
+      "sha256": "d10854747f1ac1052307025da75f442d1dcd743c2947506364aa196b080f6529"
+    },
+    {
+      "path": "data/desugar/alias-range-groups-stdlib.json",
+      "bytes": 80806,
+      "sha256": "dd7eb6a1083d5f07dc69e2f632607b290e8db44310592744d26213711b8169cb"
+    },
+    {
+      "path": "data/desugar/alias-range-groups-interval/interval-manifest-corpus.json",
+      "bytes": 25202,
+      "sha256": "4da740c0759bb1c9bdda5cc1f0dbdddc31577ab9d2b3fd44967c667566d79422"
+    },
+    {
+      "path": "data/desugar/alias-range-groups-interval/interval-manifest.json",
+      "bytes": 9954,
+      "sha256": "4fdbe2000fc3e6cad8dc13c80fe5f05f84b3e79d09554e2f03df4c29df65a81a"
+    },
+    {
+      "path": "data/desugar/alias-range-groups-interval/interval-material.json",
+      "bytes": 23509,
+      "sha256": "61f78fb79bef10397b931f0327aee9a36addf06940580a0e1efc308a897719be"
+    },
+    {
+      "path": "data/desugar/alias-range-groups-interval/interval-observations.json",
+      "bytes": 8226,
+      "sha256": "1c539555c26a4a3ae27376bad1a98f1027cb27f63ee5f1ad52815ef6d2631160"
+    },
+    {
+      "path": "data/desugar/alias-range-groups-interval/interval-summary.json",
+      "bytes": 2979,
+      "sha256": "af5ce79c687cfd7a03917a1961079a85762cb97bc5278fd683fb6cab43bc5f40"
+    },
+    {
+      "path": "data/desugar/alias-range-review-builtins.json",
+      "bytes": 5762,
+      "sha256": "3de898fb17bf626722d065b426180fc789022d8f805c9fc7e7de0c6a36f375ac"
+    },
+    {
+      "path": "data/desugar/alias-range-review-corpus.json",
+      "bytes": 24231,
+      "sha256": "de531df06e72695cb7a0e708f75d57c3565047683381d6174523693f34c300f7"
+    },
+    {
+      "path": "data/desugar/alias-range-review-coverage.json",
+      "bytes": 193,
+      "sha256": "4a862c5d528c1e262a66bb418b1b8a87a5a092913363c281facd9124988f148c"
+    },
+    {
+      "path": "data/desugar/alias-range-review-stdlib.json",
+      "bytes": 58595,
+      "sha256": "94b2075320f06956f2fd81ba9c1b74221cb9c96a6c9465235b9d74bddaea76cb"
+    },
+    {
+      "path": "data/desugar/alias-range-review-interval/interval-manifest-corpus.json",
+      "bytes": 20809,
+      "sha256": "efa6995dd1356832576e6f51ae499e111e7cb83a44518a3f40bf5b81d4230779"
+    },
+    {
+      "path": "data/desugar/alias-range-review-interval/interval-manifest.json",
+      "bytes": 14588,
+      "sha256": "9c0fd77ab13349f3d918e0006a2b6b0eb0e322072608b3d85f97b06c34225a4a"
+    },
+    {
+      "path": "data/desugar/alias-range-review-interval/interval-material.json",
+      "bytes": 18981,
+      "sha256": "d73ea674dc0d51b02383c21a4f116fa4dbddab057f993eaeb35ed4e23eaa4a4e"
+    },
+    {
+      "path": "data/desugar/alias-range-review-interval/interval-observations.json",
+      "bytes": 14774,
+      "sha256": "cdf0f8b0b14c5af850596f4a3336ad4f334bfeabfd21ed50bd1f993dfdd48b3f"
+    },
+    {
+      "path": "data/desugar/alias-range-review-interval/interval-summary.json",
+      "bytes": 2302,
+      "sha256": "e814f993ef47a54eb8ee0db45921424dd28c8fc8e689a81c220fd0b97650f9e6"
+    },
+    {
+      "path": "data/desugar/alias-range-single-atom-builtins.json",
+      "bytes": 3504,
+      "sha256": "3421bd749f1b45ad3900cd7592b61c5c084dee6f36110b837ceedbf59b89f471"
+    },
+    {
+      "path": "data/desugar/alias-range-single-atom-corpus.json",
+      "bytes": 10501,
+      "sha256": "fe46e9a1316262f6f7a5ab77b4f1bc6b8f348d6a09e0902a47dc6fdc89556ec2"
+    },
+    {
+      "path": "data/desugar/alias-range-single-atom-coverage.json",
+      "bytes": 107,
+      "sha256": "0abbcf78c0bc7f272b68c17eb0254b0067bfd80acc6b701919949b7c8c2e428e"
+    },
+    {
+      "path": "data/desugar/alias-range-single-atom-stdlib.json",
+      "bytes": 27959,
+      "sha256": "c4fd7d91017f5b2add0623c96a7555ce1f05c0edd8f2e5929239b5b8727979ae"
+    },
+    {
+      "path": "data/desugar/alias-range-single-atom-interval/interval-manifest-corpus.json",
+      "bytes": 9355,
+      "sha256": "7ee38d845cd8bcb1820ef902ad68181b79e508a3af9a43ea68640f24b5e422a6"
+    },
+    {
+      "path": "data/desugar/alias-range-single-atom-interval/interval-manifest.json",
+      "bytes": 5249,
+      "sha256": "6aa818ae70b439642d1b69d199fe22306ad9892376feca66c9fee9bda952cc4d"
+    },
+    {
+      "path": "data/desugar/alias-range-single-atom-interval/interval-material.json",
+      "bytes": 8610,
+      "sha256": "e20b4e65e9fc5f315c2020c5413c81864fba2686e039d90c2aabee386145714d"
+    },
+    {
+      "path": "data/desugar/alias-range-single-atom-interval/interval-observations.json",
+      "bytes": 5081,
+      "sha256": "a252242f9e5774f0d57b568d5aa1385b8e172759f32d337c64554b33702f3e8a"
+    },
+    {
+      "path": "data/desugar/alias-range-single-atom-interval/interval-summary.json",
+      "bytes": 1009,
+      "sha256": "eadab41a19f3dc00344fbf9f649eaac65554dc918be3ba937a1338ba461f6de2"
+    },
+    {
+      "path": "data/desugar/alias-range-type-argument-builtins.json",
+      "bytes": 3506,
+      "sha256": "a4fc9fe906617ba1fbe1a311eb5a255ebc24b6b07e7285ee1f3cdec47922809d"
+    },
+    {
+      "path": "data/desugar/alias-range-type-argument-corpus.json",
+      "bytes": 12183,
+      "sha256": "43021b98f4727404ab7619fa1b70720a716ce0b680e29eba6d743fbc8d627100"
+    },
+    {
+      "path": "data/desugar/alias-range-type-argument-coverage.json",
+      "bytes": 109,
+      "sha256": "a630b5d15d1497a18a669fc7523f20e971ece2fca3f50ebdf5c10b1526432187"
+    },
+    {
+      "path": "data/desugar/alias-range-type-argument-stdlib.json",
+      "bytes": 27961,
+      "sha256": "59952d4fd486755e46ed893073157dc8cf7c8ca7fc4317bc1e26534cb339f125"
+    },
+    {
+      "path": "data/desugar/alias-range-type-argument-interval/interval-manifest-corpus.json",
+      "bytes": 11055,
+      "sha256": "0acdfa1327a66b747fd1e60e3872d34c427defeb4592f460714af0caae62d725"
+    },
+    {
+      "path": "data/desugar/alias-range-type-argument-interval/interval-manifest.json",
+      "bytes": 7599,
+      "sha256": "ad45fb7638b48d6dc2f6859d35c1090cdbd2eebcaeb9dc1582cf27daee35e14a"
+    },
+    {
+      "path": "data/desugar/alias-range-type-argument-interval/interval-material.json",
+      "bytes": 10310,
+      "sha256": "4b008bbe898bcdcd54a679446d61e8504940c10337f4ede753750485bc70385c"
+    },
+    {
+      "path": "data/desugar/alias-range-type-argument-interval/interval-observations.json",
+      "bytes": 10173,
+      "sha256": "bc4743ee197ce301804e9fe1afc508d92540d521f605087afd70c0fc3895a8db"
+    },
+    {
+      "path": "data/desugar/alias-range-type-argument-interval/interval-summary.json",
+      "bytes": 1017,
+      "sha256": "e2c7c21b0d94ef9acf415aaf9751d123c8503df0d643c82adb8daac10cfcbc27"
+    }
+  ],
+  "inputs": [
+    {
+      "fixture": "atom-order",
+      "group": "golden",
+      "name": "alias-range-atom-order.bnt",
+      "definitions": 4,
+      "excluded": [],
+      "aliases": [
+        {
+          "name": "alias:43",
+          "rangeParams": [
+            "path",
+            "endpoint"
+          ]
+        }
+      ]
+    },
+    {
+      "fixture": "effect-set",
+      "group": "golden",
+      "name": "alias-range-effect-set.bnt",
+      "definitions": 7,
+      "excluded": [],
+      "aliases": [
+        {
+          "name": "alias:43",
+          "rangeParams": [
+            "path",
+            "path"
+          ]
+        }
+      ]
+    },
+    {
+      "fixture": "groups",
+      "group": "golden",
+      "name": "alias-range-group-path-endpoint.bnt",
+      "definitions": 2,
+      "excluded": [],
+      "aliases": [
+        {
+          "name": "alias:43",
+          "rangeParams": [
+            "path",
+            "endpoint"
+          ]
+        }
+      ]
+    },
+    {
+      "fixture": "groups",
+      "group": "golden",
+      "name": "alias-range-group-two-endpoints.bnt",
+      "definitions": 2,
+      "excluded": [],
+      "aliases": [
+        {
+          "name": "alias:43",
+          "rangeParams": [
+            "endpoint",
+            "endpoint"
+          ]
+        }
+      ]
+    },
+    {
+      "fixture": "groups",
+      "group": "golden",
+      "name": "alias-range-group-mixed.bnt",
+      "definitions": 2,
+      "excluded": [],
+      "aliases": [
+        {
+          "name": "alias:43",
+          "rangeParams": [
+            "endpoint",
+            "path"
+          ]
+        }
+      ]
+    },
+    {
+      "fixture": "groups",
+      "group": "golden",
+      "name": "alias-range-group-too-few.bnt",
+      "definitions": 0,
+      "excluded": [
+        "Some(E0520)"
+      ],
+      "aliases": []
+    },
+    {
+      "fixture": "groups",
+      "group": "golden",
+      "name": "alias-range-group-too-many.bnt",
+      "definitions": 0,
+      "excluded": [
+        "Some(E0520)"
+      ],
+      "aliases": []
+    },
+    {
+      "fixture": "review",
+      "group": "golden",
+      "name": "alias-range-group-effects.bnt",
+      "definitions": 7,
+      "excluded": [],
+      "aliases": [
+        {
+          "name": "alias:43",
+          "rangeParams": [
+            "path",
+            "endpoint"
+          ]
+        },
+        {
+          "name": "alias:44",
+          "rangeParams": [
+            "path",
+            "path",
+            "endpoint"
+          ]
+        },
+        {
+          "name": "alias:45",
+          "rangeParams": [
+            "path"
+          ]
+        }
+      ]
+    },
+    {
+      "fixture": "review",
+      "group": "golden",
+      "name": "alias-range-group-single.bnt",
+      "definitions": 5,
+      "excluded": [],
+      "aliases": [
+        {
+          "name": "alias:43",
+          "rangeParams": [
+            "host"
+          ]
+        },
+        {
+          "name": "alias:44",
+          "rangeParams": [
+            "endpoint"
+          ]
+        },
+        {
+          "name": "alias:45",
+          "rangeParams": [
+            "path"
+          ]
+        }
+      ]
+    },
+    {
+      "fixture": "single-atom",
+      "group": "golden",
+      "name": "alias-range-single-atom.bnt",
+      "definitions": 4,
+      "excluded": [],
+      "aliases": [
+        {
+          "name": "alias:43",
+          "rangeParams": [
+            "path"
+          ]
+        }
+      ]
+    },
+    {
+      "fixture": "type-argument",
+      "group": "golden",
+      "name": "alias-range-type-argument.bnt",
+      "definitions": 4,
+      "excluded": [],
+      "aliases": [
+        {
+          "name": "alias:43",
+          "rangeParams": [
+            "path"
+          ]
+        },
+        {
+          "name": "alias:44",
+          "rangeParams": []
+        }
+      ]
+    }
+  ],
+  "fixed_effect_checks": [
+    {
+      "fixture": "atom-order",
+      "name": "absolute",
+      "field": "fn.eff",
+      "layers": [
+        "surface",
+        "core",
+        "interval"
+      ],
+      "expected": [
+        {
+          "name": {
+            "value": "IO.File.Read",
+            "ix": {
+              "fixed": {
+                "path": {
+                  "tree": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "Network.Http.Connect",
+            "ix": {
+              "fixed": {
+                "endpoint": {
+                  "host": {
+                    "name": {
+                      "exact": [
+                        "api",
+                        "example",
+                        "com"
+                      ]
+                    }
+                  },
+                  "ports": {
+                    "lo": 443,
+                    "hi": 443
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "fixture": "atom-order",
+      "name": "based",
+      "field": "fn.eff",
+      "layers": [
+        "surface",
+        "core",
+        "interval"
+      ],
+      "expected": [
+        {
+          "name": {
+            "value": "Network.Http.Connect",
+            "ix": {
+              "fixed": {
+                "endpoint": {
+                  "host": {
+                    "name": {
+                      "exact": [
+                        "api",
+                        "example",
+                        "com"
+                      ]
+                    }
+                  },
+                  "ports": {
+                    "lo": 443,
+                    "hi": 443
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "IO.File.Read",
+            "ix": {
+              "fixed": {
+                "based": {
+                  "base": "root",
+                  "pattern": {
+                    "tree": [
+                      "data"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "fixture": "atom-order",
+      "name": "secrets",
+      "field": "fn.eff",
+      "layers": [
+        "surface",
+        "core",
+        "interval"
+      ],
+      "expected": [
+        {
+          "name": {
+            "value": "IO.File.Read",
+            "ix": {
+              "fixed": "secrets"
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "Network.Http.Connect",
+            "ix": {
+              "fixed": {
+                "endpoint": {
+                  "host": {
+                    "name": {
+                      "exact": [
+                        "api",
+                        "example",
+                        "com"
+                      ]
+                    }
+                  },
+                  "ports": {
+                    "lo": 443,
+                    "hi": 443
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "fixture": "single-atom",
+      "name": "tmp",
+      "field": "fn.eff",
+      "layers": [
+        "surface",
+        "core",
+        "interval"
+      ],
+      "expected": [
+        {
+          "name": {
+            "value": "IO.File.Read",
+            "ix": {
+              "fixed": {
+                "based": {
+                  "base": "tmp",
+                  "pattern": {
+                    "tree": [
+                      "data"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "fixture": "single-atom",
+      "name": "root",
+      "field": "fn.eff",
+      "layers": [
+        "surface",
+        "core",
+        "interval"
+      ],
+      "expected": [
+        {
+          "name": {
+            "value": "IO.File.Read",
+            "ix": {
+              "fixed": {
+                "based": {
+                  "base": "root",
+                  "pattern": {
+                    "tree": [
+                      "data"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "fixture": "single-atom",
+      "name": "secrets",
+      "field": "fn.eff",
+      "layers": [
+        "surface",
+        "core",
+        "interval"
+      ],
+      "expected": [
+        {
+          "name": {
+            "value": "IO.File.Read",
+            "ix": {
+              "fixed": "secrets"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "fixture": "effect-set",
+      "name": "same",
+      "field": "fn.eff",
+      "layers": [
+        "surface",
+        "core",
+        "interval"
+      ],
+      "expected": [
+        {
+          "name": {
+            "value": "IO.File.Read",
+            "ix": {
+              "fixed": {
+                "path": {
+                  "tree": [
+                    "a"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "fixture": "effect-set",
+      "name": "reversed",
+      "field": "fn.eff",
+      "layers": [
+        "surface",
+        "core",
+        "interval"
+      ],
+      "expected": [
+        {
+          "name": {
+            "value": "IO.File.Read",
+            "ix": {
+              "fixed": {
+                "path": {
+                  "tree": [
+                    "a"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "IO.File.Read",
+            "ix": {
+              "fixed": {
+                "path": {
+                  "tree": [
+                    "z"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "fixture": "effect-set",
+      "name": "ordered",
+      "field": "fn.eff",
+      "layers": [
+        "surface",
+        "core",
+        "interval"
+      ],
+      "expected": [
+        {
+          "name": {
+            "value": "IO.File.Read",
+            "ix": {
+              "fixed": {
+                "path": {
+                  "tree": [
+                    "a"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "IO.File.Read",
+            "ix": {
+              "fixed": {
+                "path": {
+                  "tree": [
+                    "z"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "fixture": "effect-set",
+      "name": "sameVar",
+      "field": "fn.eff",
+      "layers": [
+        "surface",
+        "core",
+        "interval"
+      ],
+      "expected": [
+        {
+          "name": {
+            "value": "IO.File.Read",
+            "ix": {
+              "rvar": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "fixture": "effect-set",
+      "name": "reversedVar",
+      "field": "fn.eff",
+      "layers": [
+        "surface",
+        "core",
+        "interval"
+      ],
+      "expected": [
+        {
+          "name": {
+            "value": "IO.File.Read",
+            "ix": {
+              "rvar": 0
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "IO.File.Read",
+            "ix": {
+              "rvar": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "fixture": "type-argument",
+      "name": "innerA",
+      "layers": [
+        "surface",
+        "core",
+        "interval"
+      ],
+      "inner": [
+        {
+          "name": {
+            "value": "IO.File.Read",
+            "ix": {
+              "rvar": 0
+            }
+          }
+        }
+      ],
+      "outer": [
+        {
+          "name": {
+            "value": "IO.File.Read",
+            "ix": {
+              "rvar": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "fixture": "type-argument",
+      "name": "innerB",
+      "layers": [
+        "surface",
+        "core",
+        "interval"
+      ],
+      "inner": [
+        {
+          "name": {
+            "value": "IO.File.Read",
+            "ix": {
+              "rvar": 1
+            }
+          }
+        }
+      ],
+      "outer": [
+        {
+          "name": {
+            "value": "IO.File.Read",
+            "ix": {
+              "rvar": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "fixture": "type-argument",
+      "name": "typeOnly",
+      "field": "fn.eff",
+      "layers": [
+        "surface",
+        "core",
+        "interval"
+      ],
+      "expected": [
+        {
+          "name": {
+            "value": "IO.File.Read",
+            "ix": {
+              "rvar": 0
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "source_contracts": [
+    "crates/benitoite/tests/desugar_export/alias_ranges.rs: export_alias_range_*",
+    "crates/benitoite/tests/desugar_export.rs: export_alias_range_groups/export_alias_range_review_shapes"
+  ],
+  "limitation": "groups/reviewの全値は実読したが、ここで機械assertした効果の三層同値はatom-order/single-atom/effect-set/type-argumentの14項に限る。",
+  "product_or_remote_execution": false,
+  "designer_acceptance": false
+}

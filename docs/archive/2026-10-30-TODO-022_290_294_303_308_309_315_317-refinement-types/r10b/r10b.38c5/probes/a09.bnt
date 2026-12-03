@@ -1,0 +1,20 @@
+type Pos = Integer{v | 0 < v}
+function need(n: Pos) -> Unit
+  ()
+end function
+function needSmall(n: Integer{v | v < 3}) -> Unit
+  ()
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+function f() -> Pos
+  bind xs <- idT(x: [0])
+  match xs with
+    case [h, ..t] -> return h
+    case _ -> return 1
+  end match
+end function
+function main() -> Unit
+  ()
+end function

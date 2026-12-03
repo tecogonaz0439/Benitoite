@@ -1,0 +1,7 @@
+function f(g: function(x: Integer) -> Unit) -> Unit
+  bind h: function(y: Integer) -> Unit <- g
+  ()
+end function
+function main() -> Unit
+  ()
+end function

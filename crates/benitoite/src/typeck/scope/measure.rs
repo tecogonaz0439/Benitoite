@@ -1,4 +1,4 @@
-//! 通常ソースを増やして Scope の予算を測る（設計書 02-05「Scope の必須判定の入力」）。
+//! 通常ソースを増やして Scope の予算を測る（設計書 02-05「Inputs for mandatory Scope checking」）。
 //! 入力・計上点・受理・停止を同じ測定に残し、特殊構成では同じ入力群の個数を減らす。
 #![allow(
     clippy::unwrap_used,
@@ -312,7 +312,9 @@ fn measure(label: &str, source: &str, definitions: usize, handlers: usize, limit
     let mut candidates = Vec::new();
     let mut accepted = 0;
     let mut rejected = Vec::new();
-    let narrow = Range::Path(PathPattern::parse("/data/**").unwrap());
+    let narrow = crate::types::builtin::RangeIndex::fixed(Range::Path(
+        PathPattern::parse("/data/**").unwrap(),
+    ));
     let analysis_started = Instant::now();
     for body in output
         .scope_inputs

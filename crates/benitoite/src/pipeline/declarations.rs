@@ -1,4 +1,4 @@
-//! 本体を検査せず、解決済みの宣言を生成道具に渡す（設計書 02-01「宣言だけの収集」）。
+//! 本体を検査せず、解決済みの宣言を生成道具に渡す（設計書 02-01「Declaration-only collection」）。
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -86,6 +86,7 @@ pub struct DeclarationResult {
 }
 
 /// 読み込み・構文解析・宣言の名前解決・型と制約の検査を行う。
+/// 設定と依存を読む範囲は通常の検査と同じく、渡された入口の指定の形に従う。
 /// 本体の名前解決・型検査・定数の評価・実行・外部コンポーネントとの照合は行わない。
 /// 通常の段と同じスタックと panic 境界を使い、失敗は既存の診断で返す。
 pub fn collect_declarations(entry: &EntrySpec, fs: &(dyn ModuleFs + Sync)) -> DeclarationResult {
@@ -126,6 +127,9 @@ fn collect(entry: &EntrySpec, fs: &dyn ModuleFs) -> DeclarationResult {
         entry: None,
         diagnostics: vec![],
         interval_analysis: Default::default(),
+        proof_steps: Default::default(),
+        limits: None,
+        typecheck_started: false,
         program: None,
     };
     super::append_stage(&mut result, loaded.diagnostics, &hidden);

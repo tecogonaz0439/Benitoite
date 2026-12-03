@@ -1,0 +1,348 @@
+{
+  "source": {
+    "bytes": 135,
+    "sha256": "dd2654a95356b39a1127c9dbb63c75597810547b9d727fc82986e681d0c234c3"
+  },
+  "runs": [
+    {
+      "version": "old",
+      "raw": {
+        "bytes": 37094,
+        "sha256": "f1daa47e730c143e7e6f622a44f70da7222954d9b1fe16cfd214f05a2faa4c0a"
+      },
+      "trace": {
+        "bytes": 16624,
+        "sha256": "fab42fad406e94674872c5af8a631bd4ff914c7853380e49c2db8dc5467ebee0"
+      },
+      "obligation": {
+        "accepted": true,
+        "from": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(575))))) })",
+        "kind": "Return",
+        "leaves": null,
+        "number": 0,
+        "owner": 43,
+        "recordedContext": [
+          {
+            "binding": 1466,
+            "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(575))))) })"
+          },
+          {
+            "binding": 575,
+            "type": "Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None))"
+          },
+          {
+            "fact": "True"
+          }
+        ],
+        "span": [
+          0,
+          76,
+          78
+        ],
+        "to": "Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None))",
+        "value": "Var(Local(BindingId(1466)))"
+      },
+      "events": [
+        {
+          "attempt": "Full",
+          "context": [
+            {
+              "binding": 1466,
+              "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(575))))) })"
+            },
+            {
+              "binding": 575,
+              "type": "Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None))"
+            },
+            {
+              "fact": "True"
+            }
+          ],
+          "event": "attempt",
+          "from": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(575))))) })",
+          "number": 0,
+          "owner": 43
+        },
+        {
+          "accepted": true,
+          "event": "result",
+          "leaves": 0,
+          "number": 0,
+          "owner": 43
+        }
+      ],
+      "relation": {
+        "inputSha256": "dd2654a95356b39a1127c9dbb63c75597810547b9d727fc82986e681d0c234c3",
+        "uses": [
+          [
+            0,
+            "from"
+          ]
+        ],
+        "created": {
+          "base": "Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None))",
+          "binding": 1466,
+          "event": "binding",
+          "predicate": "Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(575)))))",
+          "span": [
+            0,
+            64,
+            66
+          ],
+          "term": "Var(Local(BindingId(575)))",
+          "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(575))))) })"
+        },
+        "binding": {
+          "annotated": false,
+          "binding": 1466,
+          "expected": {
+            "refined": {
+              "base": {
+                "list": {
+                  "elem": {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                }
+              },
+              "predicate": {
+                "eq": {
+                  "left": {
+                    "measure": {
+                      "argument": {
+                        "var": {
+                          "index": 0
+                        }
+                      },
+                      "operation": "listLength"
+                    }
+                  },
+                  "right": {
+                    "measure": {
+                      "argument": {
+                        "var": {
+                          "index": 1
+                        }
+                      },
+                      "operation": "listLength"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "node": 7,
+          "normalizationError": null,
+          "ordinary": "Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None))",
+          "path": [
+            "bind"
+          ],
+          "rhs": [
+            64,
+            66
+          ],
+          "span": [
+            0,
+            53,
+            66
+          ],
+          "written": {
+            "list": {
+              "elem": {
+                "base": {
+                  "name": "Integer"
+                }
+              }
+            }
+          }
+        },
+        "status": "missing"
+      }
+    },
+    {
+      "version": "new",
+      "raw": {
+        "bytes": 37488,
+        "sha256": "0edcb58da481d796a454466e828efc847ffc213d57abfdf416f559c3e7fff194"
+      },
+      "trace": {
+        "bytes": 16624,
+        "sha256": "fab42fad406e94674872c5af8a631bd4ff914c7853380e49c2db8dc5467ebee0"
+      },
+      "obligation": {
+        "accepted": true,
+        "from": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(575))))) })",
+        "kind": "Return",
+        "leaves": null,
+        "number": 0,
+        "owner": 43,
+        "recordedContext": [
+          {
+            "binding": 1466,
+            "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(575))))) })"
+          },
+          {
+            "binding": 575,
+            "type": "Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None))"
+          },
+          {
+            "fact": "True"
+          }
+        ],
+        "span": [
+          0,
+          76,
+          78
+        ],
+        "to": "Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None))",
+        "value": "Var(Local(BindingId(1466)))"
+      },
+      "events": [
+        {
+          "attempt": "Full",
+          "context": [
+            {
+              "binding": 1466,
+              "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(575))))) })"
+            },
+            {
+              "binding": 575,
+              "type": "Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None))"
+            },
+            {
+              "fact": "True"
+            }
+          ],
+          "event": "attempt",
+          "from": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(575))))) })",
+          "number": 0,
+          "owner": 43
+        },
+        {
+          "accepted": true,
+          "event": "result",
+          "leaves": 0,
+          "number": 0,
+          "owner": 43
+        }
+      ],
+      "relation": {
+        "inputSha256": "dd2654a95356b39a1127c9dbb63c75597810547b9d727fc82986e681d0c234c3",
+        "uses": [
+          [
+            0,
+            "from"
+          ]
+        ],
+        "created": {
+          "base": "Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None))",
+          "binding": 1466,
+          "event": "binding",
+          "predicate": "Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(575)))))",
+          "span": [
+            0,
+            64,
+            66
+          ],
+          "term": "Var(Local(BindingId(575)))",
+          "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(575))))) })"
+        },
+        "binding": {
+          "annotated": false,
+          "binding": 1466,
+          "expected": {
+            "refined": {
+              "base": {
+                "list": {
+                  "elem": {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                }
+              },
+              "predicate": {
+                "eq": {
+                  "left": {
+                    "measure": {
+                      "argument": {
+                        "var": {
+                          "index": 0
+                        }
+                      },
+                      "operation": "listLength"
+                    }
+                  },
+                  "right": {
+                    "measure": {
+                      "argument": {
+                        "var": {
+                          "index": 1
+                        }
+                      },
+                      "operation": "listLength"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "node": 7,
+          "normalizationError": null,
+          "ordinary": "Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None))",
+          "path": [
+            "bind"
+          ],
+          "rhs": [
+            64,
+            66
+          ],
+          "span": [
+            0,
+            53,
+            66
+          ],
+          "written": {
+            "refined": {
+              "base": {
+                "list": {
+                  "elem": {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                }
+              },
+              "predicate": {
+                "eq": {
+                  "left": {
+                    "measure": {
+                      "argument": {
+                        "var": {
+                          "index": 0
+                        }
+                      },
+                      "operation": "listLength"
+                    }
+                  },
+                  "right": {
+                    "measure": {
+                      "argument": {
+                        "var": {
+                          "index": 1
+                        }
+                      },
+                      "operation": "listLength"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "status": "present"
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+function needp(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function main() -> Unit
+  bind cond <- true
+  bind x <- if cond then 1 else -1 end if
+  needp(x)
+end function

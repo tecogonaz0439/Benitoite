@@ -1,0 +1,9 @@
+// spec: 01-06 型の推論と型注釈
+function consume(value: Integer) -> Unit
+    return ()
+end function
+
+function main() -> Unit
+    bind _ <- consume("a")
+    return ()
+end function

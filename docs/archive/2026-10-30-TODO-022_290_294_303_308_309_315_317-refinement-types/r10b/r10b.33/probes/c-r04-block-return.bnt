@@ -1,0 +1,22 @@
+import Benitoite.Unofficial.IO.Console
+function take(n: Integer{v | 0 < v}) -> Unit uses Console.Write
+  if n <= 0 then
+    Console.writeLine("take got ${n}")
+  end if
+end function
+record Pair
+  a: Integer
+  b: Integer
+end record
+function f(x: Integer) -> Integer{v | 0 < v}
+  if 0 < x then
+    bind y <- block
+      return x
+    end block
+    return 1
+  end if
+  return 1
+end function
+function main() -> Unit
+  ()
+end function

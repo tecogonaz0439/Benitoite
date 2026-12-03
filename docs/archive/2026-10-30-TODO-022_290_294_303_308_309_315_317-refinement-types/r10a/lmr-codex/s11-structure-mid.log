@@ -1,0 +1,9 @@
+開始版と同一: 核の規則・暫定拒否・信頼条件・状態・主な定理・checkerなど22ファイル
+既存定理の同一署名: 161、新規定理: 44、変更署名: 2
+変更署名: formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean: checkMethods_body
+変更署名: formal/Benitoite/Release/Refinement/Surface/Program.lean: ImplDecl.WellTyped.desugar
+既定8入口: 直接48・下流254・新規4を包含、import非循環
+Traceback (most recent call last):
+  File "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10a/lmr-codex/audit-s11-structure.py", line 76, in <module>
+    assert 'body.Scoped (ms.tparams.length + id.tparams.length) ms.neffs (id.dictTys.length + ms.params.length) (nr := ms.rkinds.length)' in read(root/'Surface/Theorems.lean')
+AssertionError

@@ -10,34 +10,23 @@ fn export_range_sources() {
         serde_json::from_slice(&fs::read(root.join("expected.json")).unwrap()).unwrap();
     let output = export_directory("range-sources").join("range-sources");
     fs::create_dir_all(&output).unwrap();
-    let stdlib = exchange::complete_stdlib();
+    let stdlib = exchange::complete_stdlib().expect("checked standard library");
+    let options = CheckOptions {
+        require_main: false,
+        deny_warnings: false,
+    };
     let mut observed = vec![];
     for case in expected["cases"].as_array().unwrap() {
         let name = case["name"].as_str().unwrap();
         let file = case["file"].as_str().unwrap();
         let source = fs::read(root.join(file)).unwrap();
         fs::write(output.join(file), &source).unwrap();
-        let checked = pipeline::check_text(
-            file,
-            &source,
-            CheckOptions {
-                require_main: false,
-                deny_warnings: false,
-            },
-        );
+        let checked = pipeline::check_text(file, &source, options);
         if name == "effect-top-exceeded" {
             // 契約だけをTopへ戻した同じ本体から、最後のRunの超過を独立に観測する。
-            let accepted_source = String::from_utf8(source.clone())
-                .unwrap()
-                .replace("uses File.Read[\"/**\"]", "uses File.Read");
-            let accepted = pipeline::check_text(
-                file,
-                accepted_source.as_bytes(),
-                CheckOptions {
-                    require_main: false,
-                    deny_warnings: false,
-                },
-            );
+            let source_text = std::str::from_utf8(&source).unwrap();
+            let accepted_source = source_text.replace("uses File.Read[\"/**\"]", "uses File.Read");
+            let accepted = pipeline::check_text(file, accepted_source.as_bytes(), options);
             assert_eq!(accepted.error_count(), 0, "{:?}", accepted.diagnostics);
             let program = accepted.program.unwrap();
             let body = program
@@ -54,8 +43,15 @@ fn export_range_sources() {
                 "last Run must exceed its budget"
             );
             fs::write(output.join("effect-top-exceeded-provenance.json"),
-                exchange::to_vec(&json!({"numberingComplete":true,"lastRunExceeded":true,
+                exchange::to_vec(exchange::Document::Record, &json!({"numberingComplete":true,"lastRunExceeded":true,
                     "stop":format!("{:?}",analysis.stopped),"operations":analysis.metrics.body_operations})).unwrap()).unwrap();
+            // 停止した本体でも、宣言だけで非 Top の被覆を確かめられる呼び出しは通る。
+            let fixed_source = source_text.replace(
+                "function callee() -> Unit uses File.Read\n",
+                "function callee() -> Unit uses File.Read[\"/data/**\"]\n",
+            );
+            let fixed = pipeline::check_text(file, fixed_source.as_bytes(), options);
+            assert_eq!(fixed.error_count(), 0, "{:?}", fixed.diagnostics);
         }
         let codes: Vec<_> = checked
             .diagnostics
@@ -70,15 +66,25 @@ fn export_range_sources() {
             .iter()
             .filter(|d| d.is_error())
             .map(|d| {
+                // 機械の値（E0519 の理由・定義名・先行順の番号・上限）は公開の JSON と同じ欄
+                // `data` で渡し、比較の読み手が人向けの注記の文を読まずに済むようにする。
+                let data = serde_json::from_str::<Value>(
+                    &benitoite::diag::render::render_json_line(d, &checked.sources),
+                )
+                .unwrap()
+                .get("data")
+                .cloned()
+                .unwrap_or(Value::Null);
                 json!({
                     "code":format!("{:?}", d.code.unwrap()),"message":d.message,"notes":d.notes,
-                    "primary":format!("{:?}",d.primary),"secondary":format!("{:?}",d.secondary)
+                    "primary":format!("{:?}",d.primary),"secondary":format!("{:?}",d.secondary),
+                    "data":data
                 })
             })
             .collect();
         let mut required = vec![];
         let mut positions = vec![];
-        let mut exported = named::Export::new();
+        let mut exported = named::Export::for_exchange();
         if let Some(p) = checked.program.as_ref() {
             for body in &p.types.scope_inputs.bodies {
                 if body.body_key.definition == ".sample" || body.body_key.definition == ".classify"
@@ -95,8 +101,31 @@ fn export_range_sources() {
                             "start":occurrence.span.start.0,"end":occurrence.span.end.0}));
                     }
                     for call in &analysis.input.calls {
+                        let ranges = analysis
+                            .required_ranges(call)
+                            .unwrap()
+                            .iter()
+                            .map(|row| {
+                                row.iter()
+                                    .map(|requirement| {
+                                        let index = requirement.index().unwrap();
+                                        // この既存の交換表は閉じた範囲だけを持つ。開いた添字を
+                                        // JSON の null に落とさず、入力の不整合として止める。
+                                        assert!(
+                                            index.range().is_some(),
+                                            "{name}: unexpected open index: {index:?}"
+                                        );
+                                        exchange::scope_export::index(&index, None)
+                                            .expect("range index")
+                                            .get("fixed")
+                                            .unwrap()
+                                            .clone()
+                                    })
+                                    .collect::<Vec<_>>()
+                            })
+                            .collect::<Vec<_>>();
                         required.push(json!({"definition":body.body_key.definition,"surfacePreorder":call.preorder,
-                            "declaration":call.declaration.name(),"ranges":analysis.required_ranges(call).unwrap().iter().map(|row|row.iter().map(|r| exchange::scope_export::index(&benitoite::types::builtin::RangeIndex::fixed(r.index()), None)["fixed"].clone()).collect::<Vec<_>>()).collect::<Vec<_>>()}));
+                            "declaration":call.declaration.name(),"ranges":ranges}));
                     }
                 }
             }
@@ -106,11 +135,6 @@ fn export_range_sources() {
                 usize::try_from(case["definitions"].as_u64().unwrap()).unwrap(),
                 "{name}"
             );
-            // 実ソース群の比較では候補欄を数に加えない。型表と実際の原子は保持する。
-            exported.inputs[0]
-                .as_object_mut()
-                .unwrap()
-                .remove("candidates");
             fs::create_dir_all(output.join(name)).unwrap();
             exported.write(&output.join(name));
             // write は既存の named-programs-* の組を使い、群と一対一にする。
@@ -138,7 +162,7 @@ fn export_range_sources() {
             "{name}: {:?}",
             checked.diagnostics
         );
-        let mut export = named::Export::new();
+        let mut export = named::Export::for_exchange();
         export.push("golden", name, checked.program.as_ref().unwrap(), &stdlib);
         let directory = output.join("contract-counterparts").join(name);
         fs::create_dir_all(&directory).unwrap();
@@ -146,7 +170,7 @@ fn export_range_sources() {
     }
     fs::write(
         output.join("rust-observed.json"),
-        exchange::to_vec(&json!(observed)).unwrap(),
+        exchange::to_vec(exchange::Document::Record, &json!(observed)).unwrap(),
     )
     .unwrap();
 }

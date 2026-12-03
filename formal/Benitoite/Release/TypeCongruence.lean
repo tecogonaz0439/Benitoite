@@ -5,7 +5,7 @@ import Benitoite.Release.TypeComposition
 # 変数の範囲を用いる代入の一致
 
 型の変数と Fail 内部の行について、実際に現れる像の正規形の一致を使う
-（設計書 01-12「コア計算と脱糖」）。
+（設計書 01-12「Core calculus and desugaring」）。
 -/
 
 namespace Benitoite.Release

@@ -1,0 +1,17 @@
+import Benitoite.Unofficial.IO.Console
+record G
+  n: Integer
+  g: function(x: Integer) -> Integer{v | n < v}
+end record
+function need(x: Integer{v | 0 < v}) -> Unit uses Console.Write
+  Console.writeLine("need got ${x}")
+end function
+function call(r: G) -> Unit uses Console.Write
+  match r with
+    case G(n: k, g: h) -> need(x: h(x: 0) - k)
+  end match
+end function
+function main() -> Unit uses Console.Write
+  bind r <- G(n: 0, g: lambda(x: Integer) -> Integer{v | 0 < v} return 1 end lambda)
+  call(r: G(..r, n: 100))
+end function

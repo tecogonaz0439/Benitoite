@@ -1,0 +1,6 @@
+function check(a: Integer{v | 0 < v}, b: Integer{v | 1 < v}, c: Integer{v | 2 < v}, d: Integer{v | 3 < v}, e: Integer{v | 4 < v}, f: Integer{v | 5 < v}, g: Integer{v | 6 < v}, h: Integer{v | 7 < v}, i: Integer{v | 8 < v}, j: Integer{v | 9 < v}) -> Integer{v | 100 < v}
+  return a + b + c + d + e + f + g + h + i + j
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,152 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "tree": "498a7086df56c14e50801f92925781d4a398b79f",
+  "status": "draft-not-a-capacity-approval",
+  "current_observations": {
+    "mpgz690edgew": {
+      "utc": "2026-12-02T08:29:21.492909+00:00",
+      "free_bytes": 87651418112,
+      "free_GiB": 81.63174438476562,
+      "stage": "during C3 .06, not final readiness"
+    },
+    "intelmacmini": {
+      "utc": "2026-12-02T08:29:22.443731+00:00",
+      "free_bytes": 324406444032,
+      "free_GiB": 302.1270446777344,
+      "stage": "during C3 .06, not final readiness"
+    },
+    "m1macmini": {
+      "utc": "2026-12-02T08:25:36.079541+00:00",
+      "free_bytes": 288828858368,
+      "free_GiB": 268.99283599853516,
+      "stage": "during C3 .06, not final readiness"
+    }
+  },
+  "c3_actual_prepare_payload_pending": true,
+  "reference_c2_pack": {
+    "mpgz690edgew": {
+      "assigned_nonbuild_parts": 119,
+      "waves": {
+        "parallel": 100,
+        "serial": 17,
+        "pilot": 1,
+        "final": 1
+      },
+      "needed_input_files": 2907,
+      "payload_bytes": 3255608272,
+      "payload_GiB": 3.032021477818489
+    },
+    "m1macmini": {
+      "assigned_nonbuild_parts": 10,
+      "waves": {
+        "pilot": 1,
+        "main": 9
+      },
+      "needed_input_files": 3,
+      "payload_bytes": 412563607,
+      "payload_GiB": 0.38422980066388845
+    },
+    "intelmacmini": {
+      "assigned_nonbuild_parts": 10,
+      "waves": {
+        "pilot": 1,
+        "main": 9
+      },
+      "needed_input_files": 3,
+      "payload_bytes": 412563607,
+      "payload_GiB": 0.38422980066388845
+    }
+  },
+  "central_full_reference": {
+    "items": [
+      {
+        "name": "central worker original",
+        "GiB": 17.161602020263672,
+        "basis": "old direct du; remains after seal/collect/merge"
+      },
+      {
+        "name": "mini incoming installed",
+        "GiB": 2.3809280395507812,
+        "basis": "old direct du"
+      },
+      {
+        "name": "mini result raw tar payload",
+        "GiB": 2.2689853878691792,
+        "basis": "old exact file bytes; tar headers/padding extra"
+      },
+      {
+        "name": "new store",
+        "GiB": 27.1092341626063,
+        "basis": "old acceptance exact 29108318537 bytes; currently absent from old central du"
+      },
+      {
+        "name": "new merged",
+        "GiB": 30.87694549560547,
+        "basis": "old direct du"
+      },
+      {
+        "name": "three new packs",
+        "GiB": 3.800481079146266,
+        "basis": "C2 plan _needed_artifacts union, no product execution"
+      },
+      {
+        "name": "two outgoing pack tar payloads",
+        "GiB": 0.7684596013277769,
+        "basis": "two mini C2 payloads; central own pack needs no transfer archive"
+      }
+    ],
+    "additional_GiB_before_S10_and_other_unknowns": 84.36663578636944
+  },
+  "central_planning_band_GiB": {
+    "central_additional_GiB_low": 90,
+    "central_additional_GiB_high": 125,
+    "basis": "planning band: old-output-scale 84.37GiB plus about 5GiB other output at low end; high end is about 30% growth in old-scaled output plus 15GiB unknown reserve, not a measured bound",
+    "formal_S10_and_new_cache_unmeasured": true,
+    "raw_full_run_archive_not_included": true,
+    "failed_attempts_not_included": true
+  },
+  "c2_actual_mini_results": {
+    "m1macmini": {
+      "c2_original_result_bytes": 615446818,
+      "c2_result_GiB": 0.5731795150786638,
+      "c2_result_tar_bytes": 646574080,
+      "c2_result_tar_GiB": 0.6021690368652344,
+      "c2_completed_parts": 10,
+      "retries": {},
+      "reference_two_pack_payload_GiB": 0.7684596013277769
+    },
+    "intelmacmini": {
+      "c2_original_result_bytes": 639208222,
+      "c2_result_GiB": 0.5953090470284224,
+      "c2_result_tar_bytes": 670504960,
+      "c2_result_tar_GiB": 0.6244564056396484,
+      "c2_completed_parts": 10,
+      "retries": {},
+      "reference_two_pack_payload_GiB": 0.7684596013277769
+    }
+  },
+  "c2_observed_parallel_command_count": {
+    "parts": 100,
+    "commands": 4361,
+    "scope": "C2 initial parallel only, includes its five failed children; not C3 total",
+    "extra_outcome_file_one_4KiB_block_per_command_GiB": 0.016635894775390625
+  },
+  "copy_model": {
+    "handoff_archive": "uncompressed new tar, x mode",
+    "transfer": "relay file linked to final name on same FS: same inode, do not count twice",
+    "handoff_receive": "extract once then move on same target FS; no second payload copy after rename",
+    "collect_store_and_merged": "separate retained products in old empirical scale; central worker originals also retained"
+  },
+  "not_included": [
+    "formal S10 and local controls",
+    "new cache growth",
+    "full raw archive in addition to products",
+    "failed/retry duplicate evidence",
+    "unmeasured file-block and tar metadata growth beyond old baseline"
+  ],
+  "no_delete_or_move_authorized": true,
+  "build_minimum_64GiB_is_not_full_run_budget": true,
+  "old_160GiB_is_not_a_later_mandatory_gate": true,
+  "central_old_reference_with_C2_mini_file_bytes_GiB": 82.11183636356145,
+  "mini_substitution_note": "reference only; actual allocated sizes and all C3 pack/output values remain unmeasured"
+}

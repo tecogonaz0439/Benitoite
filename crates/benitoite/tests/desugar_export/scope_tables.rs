@@ -1,6 +1,6 @@
-//! 署名と表のデータを手書きの独立入力と照合する（設計書 07-04「交換の形式の版」）。
+//! 署名と表のデータを手書きの独立入力と照合する（設計書 07-04「Exchange format versions」）。
 use super::exchange::{
-    Surface, builtin_export, complete_stdlib, named_builtin_tables, scope_export, to_vec,
+    Document, Surface, builtin_export, complete_stdlib, named_builtin_tables, scope_export, to_vec,
 };
 use benitoite::base::BindingId;
 use benitoite::builtins;
@@ -16,6 +16,9 @@ use std::collections::BTreeSet;
 // rvar の消失、inner/outer の逆転、未使用操作の脱落を捕まえられない。
 // 本番の差し込み口は増やさず、通常の書き出しと同じ関数を呼ぶ。
 const EXPECTED: &str = include_str!("scope-tables-expected.json");
+
+#[path = "at_entry.rs"]
+mod at_entry;
 
 // 関門: 脱糖の読者が見る corpus の候補に、署名だけの固定原子と呼び出しの
 // 具体化原子を欠かさず含める契約を守る。旧テストの型・項だけでは候補の欠落を検出できない。
@@ -41,7 +44,8 @@ fn exports_closed_candidate_atoms_from_signatures_and_calls() {
             {"name":"fixedOnly","rkinds":[],"params":[{"fn":{"eff":[{"name":{"value":"IO.File.Read","ix":{"fixed":{"path":{"exact":["readme"]}}}}}]}}]}
         ]
     });
-    let candidates = builtin_export::candidate_atoms(&input, &table);
+    let candidates =
+        builtin_export::candidate_atoms(&input, &table).unwrap_or_else(|error| panic!("{error}"));
     let expected = json!([
         {"name":{"value":"Console.Write","ix":{"fixed":"top"}}},
         {"rho":{"index":2}},
@@ -93,7 +97,13 @@ end function
         "{definitions:?}"
     );
     let mut input = super::named::input("path-in", definitions);
-    let table = named_builtin_tables(&p, &input, &complete_stdlib());
+    let table = super::exchange::attach_metadata(
+        &p,
+        &mut input,
+        &complete_stdlib().expect("checked standard library"),
+        &mut Value::Null,
+    )
+    .expect("exchange metadata");
     let path =
         json!({"opaque":{"name":format!("{}:[]", BuiltinTypeId::PATH_IN.0),"ix":{"rvar":0}}});
     for (name, names) in [
@@ -117,7 +127,6 @@ end function
             assert_eq!(signature["params"], json!([path]));
         }
     }
-    super::exchange::attach_metadata(&mut input, &table, &mut Value::Null);
     // Surface と Core の通常の型の書き出しは署名の文脈を持たず、rvar を拒否する。
     assert!(!super::contains_json(
         &input["definitions"],
@@ -128,10 +137,7 @@ end function
         &json!({"fixed":"top"})
     ));
     let output = super::export_directory("path-in");
-    let corpus = json!({"version":15,"operators":super::exchange::operators(),
-        "inputs":[input],"annotations":{"tailMatch":[0,0]}});
-    std::fs::write(output.join("path-in-corpus.json"), to_vec(&corpus).unwrap()).unwrap();
-    super::named::write_tables(&output, "path-in", &p, &corpus["inputs"][0]);
+    super::named::write_tables(&output, "path-in", &p, &input);
 }
 
 // 関門: Lean の読者が検査しない内容の data 名と二署名の一致を交換境界で守る。
@@ -163,7 +169,13 @@ end function
         "{definitions:?}"
     );
     let mut input = super::named::input("request-in", definitions);
-    let table = named_builtin_tables(&p, &input, &complete_stdlib());
+    let table = super::exchange::attach_metadata(
+        &p,
+        &mut input,
+        &complete_stdlib().expect("checked standard library"),
+        &mut Value::Null,
+    )
+    .expect("exchange metadata");
     let data = table["dataDecls"].as_array().unwrap();
     let record = data
         .iter()
@@ -217,19 +229,12 @@ end function
             );
         }
     }
-    super::exchange::attach_metadata(&mut input, &table, &mut Value::Null);
     assert!(!super::contains_json(
         &input["definitions"],
         &json!({"rvar":0})
     ));
     let output = super::export_directory("request-in");
-    let corpus = json!({"version":15,"operators":super::exchange::operators(),"inputs":[input],"annotations":{"tailMatch":[0,0]}});
-    std::fs::write(
-        output.join("request-in-corpus.json"),
-        to_vec(&corpus).unwrap(),
-    )
-    .unwrap();
-    super::named::write_tables(&output, "request-in", &p, &corpus["inputs"][0]);
+    super::named::write_tables(&output, "request-in", &p, &input);
 }
 
 fn builtin(id: BuiltinTypeId) -> Ty {
@@ -275,7 +280,9 @@ fn fixtures() -> Vec<SignatureFixture> {
     let path = variable(BuiltinTypeId::PATH_IN, 0);
     let request = variable(BuiltinTypeId::REQUEST_IN, 0);
     let error = builtin(BuiltinTypeId::IO_ERROR);
-    // L40.3c と同じ五欄のレコードを、合成入力の data 宣言として保持する。
+    // 標準の `Scope.ScopeError` は data 型である。合成入力の data 宣言として保持する。
+    let scope_error = Ty::Con(TyCon::Adt(BindingId(1005)), vec![], RangeIndex::TOP);
+    // 検査報告の五欄を読むため、対応するレコードを合成入力の data 宣言として保持する。
     let content = Ty::Con(TyCon::Adt(BindingId(1003)), vec![], RangeIndex::TOP);
     let path_ranges = RangeSignature {
         kinds: vec![Kind::Path],
@@ -291,7 +298,7 @@ fn fixtures() -> Vec<SignatureFixture> {
             scheme(
                 &["pattern", "path"],
                 vec![string.clone(), string.clone()],
-                result(path.clone(), error.clone()),
+                result(path.clone(), scope_error),
                 EffectSet::empty(),
             ),
             path_ranges.clone(),
@@ -473,35 +480,8 @@ fn fixtures() -> Vec<SignatureFixture> {
     entries
 }
 
-fn opaque(name: &str, range: &Value) -> Value {
-    json!({"opaque":{"name":name,"ix":{"fixed":range}}})
-}
-fn header(param: Value, ret: Value, name: &str) -> Value {
-    json!({"tparams":[],"neffs":0,"effParams":[],"names":[name],"params":[param],"ret":ret,"eff":[]})
-}
-fn widen_definition(
-    key: u32,
-    prim: &str,
-    ty: &str,
-    param_name: &str,
-    inner: Value,
-    outer: Value,
-) -> Value {
-    let ret = opaque(ty, &outer);
-    let header = header(opaque(ty, &inner), ret.clone(), param_name);
-    let ranges = json!([inner, outer]);
-    let surface = json!({"last":{"expr":{"returnE":{"ret":ret,"inner":{"call":{
-        "callee":{"primName":{"name":prim,"tys":[],"effs":[],"ranges":ranges}},
-        "labels":[param_name],"positions":[0],"args":[{"local":{"index":0}}]}}}}}});
-    let core = json!({"letIn":{"bound":{"ret":{"value":{"var":{"index":0}}}},"body":{
-        "app":{"callee":{"prim":{"name":prim,"tys":[],"effs":[],"ranges":ranges}},"args":[{"var":{"index":0}}]}}}});
-    json!({"name":format!("widen{key} (fn:{key})"),"scope":{"inScope":{
-        "surface":{"header":header,"body":surface,"dictParams":[],"implementation":null,"method":null,"supers":[],"coverageView":[],"package":"author"},
-        "core":{"header":header,"body":core,"lambdaEffects":[],"supers":[]}}}})
-}
-
-/// 手書きの独立期待値と通常の書き出しを照合し、局所比較専用の完全な入力を書く。
-pub fn scope_tables_smoke(output: &std::path::Path) {
+/// 手書きの独立期待値と通常の署名・表の書き出しを照合する。
+pub fn scope_tables_smoke() {
     let expected: Value = serde_json::from_str(EXPECTED).unwrap();
     let checked = benitoite::pipeline::check_text(
         "scope-tables.bnt",
@@ -519,6 +499,7 @@ pub fn scope_tables_smoke(output: &std::path::Path) {
         .iter()
         .map(|(name, scheme, ranges, kind, op_eff)| {
             builtin_export::export_prim(&mut surface, name, scheme, ranges, kind, *op_eff)
+                .unwrap_or_else(|error| panic!("{error}"))
         })
         .collect();
     assert_eq!(
@@ -530,50 +511,16 @@ pub fn scope_tables_smoke(output: &std::path::Path) {
         .iter()
         .map(|(name, _, ranges, _, _)| (name.clone(), ranges.clone()))
         .collect();
-    let tables = scope_export::table_data(&ranges, json!({"data":{"name":"data:1003","args":[]}}));
+    let tables = scope_export::table_data(&ranges, json!({"data":{"name":"data:1003","args":[]}}))
+        .unwrap_or_else(|error| panic!("{error}"));
     assert_eq!(tables, expected["tables"], "independent table fixture");
     assert!(surface.outside.is_empty());
-    let definitions = vec![
-        widen_definition(
-            1,
-            "Scope.widenPathIn",
-            "32:[]",
-            "path",
-            json!({"path":{"tree":["data","a"]}}),
-            json!({"path":{"tree":["data"]}}),
-        ),
-        widen_definition(
-            2,
-            "Http.widenRequestIn",
-            "33:[]",
-            "request",
-            json!({"endpoint":{"host":{"name":{"exact":["api","example","com"]}},"ports":{"lo":443,"hi":443}}}),
-            json!({"endpoint":{"host":{"name":{"exact":["api","example","com"]}},"ports":{"lo":443,"hi":444}}}),
-        ),
-    ];
-    let corpus = json!({"version":15,"operators":[],"annotations":{"tailMatch":[0,0]},"inputs":[{
-        "group":"golden","name":"scope-tables","excluded":[],"definitions":definitions,"dataTypes":expected["dataTypes"],"constants":[],"ops":[],"effects":[],"primOps":[],"classes":[],"impls":[],
-        "scopeAcceptance":{"patterns":[],"hosts":[],"limits":{"body":{"operations":1000,"items":1000},"whole":{"operations":10000,"items":10000}}}}]});
-    let mut table = json!({"group":"golden","name":"scope-tables","prims":prims,
-        "effects":[{"name":"State","ops":[]},{"name":"IO.File.Read","ops":["File.readTextIn","File.readBytesIn"]},{"name":"IO.File.Write","ops":["File.writeTextIn","File.appendTextIn","File.writeBytesIn","File.appendBytesIn"]},{"name":"Network.Http.Connect","ops":["Http.sendIn"]}],
-        "resources":[],"dataDecls":expected["dataDecls"],"summaries":expected["summaries"],"statePure":[],"supplementalData":[],"supplementalPrims":[]});
-    for (key, value) in tables.as_object().unwrap() {
-        table[key] = value.clone();
-    }
-    for (filename, data) in [
-        ("scope-tables-corpus.json", corpus),
-        (
-            "scope-tables-builtins.json",
-            json!({"version":7,"inputs":[table]}),
-        ),
-        ("scope-tables-expected.json", expected),
-    ] {
-        std::fs::write(output.join(filename), to_vec(&data).unwrap()).unwrap();
-    }
 }
 
+// 関門: 署名の範囲の文脈の外の範囲変数は、assert で止めずに版の外として記録する。
+// 上限を直接確かめる `scope_export::index` の関門は別に残す。
 #[test]
-fn rejects_range_variables_outside_signatures_and_invalid_signature_indices() {
+fn records_range_variables_outside_signatures_and_rejects_invalid_signature_indices() {
     let checked = benitoite::pipeline::check_text(
         "scope-boundary.bnt",
         b"",
@@ -584,21 +531,28 @@ fn rejects_range_variables_outside_signatures_and_invalid_signature_indices() {
     );
     assert_eq!(checked.error_count(), 0);
     let p = checked.program.unwrap();
-    let term_type = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        Surface::new(&p, None, vec![]).ty(&variable(BuiltinTypeId::PATH_IN, 0))
-    }));
-    assert!(term_type.is_err(), "term type must reject rvar");
-    let term_effect = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        Surface::new(&p, None, vec![]).eff(&EffectSet {
-            names: vec![EffectName::Builtin(
-                BuiltinEffectId::FILE_WRITE,
-                RangeIndex::var(0),
-            )],
-            vars: vec![],
-            failures: vec![],
-        })
-    }));
-    assert!(term_effect.is_err(), "term effect must reject rvar");
+    let outside = BTreeSet::from(["range variable outside the exchange version".to_owned()]);
+    let mut term = Surface::new(&p, None, vec![]);
+    assert_eq!(
+        term.ty(&variable(BuiltinTypeId::PATH_IN, 0)).expect("type"),
+        json!({"opaque":{"name":"32:[]","ix":"unit"}})
+    );
+    assert_eq!(term.outside, outside);
+    let mut effect = Surface::new(&p, None, vec![]);
+    assert_eq!(
+        effect
+            .eff(&EffectSet {
+                names: vec![EffectName::Builtin(
+                    BuiltinEffectId::FILE_WRITE,
+                    RangeIndex::var(0),
+                )],
+                vars: vec![],
+                failures: vec![],
+            })
+            .expect("effect"),
+        json!([{"name":{"value":"IO.File.Write","ix":"unit"}}])
+    );
+    assert_eq!(effect.outside, outside);
     let source = fixtures();
     for (label, mut declaration, ranges) in [
         ("out-of-bounds", source[0].1.clone(), source[0].2.clone()),
@@ -623,6 +577,7 @@ fn rejects_range_variables_outside_signatures_and_invalid_signature_indices() {
                 "pure",
                 None,
             )
+            .unwrap_or_else(|error| panic!("{error}"))
         }));
         assert!(rejected.is_err(), "{label}");
     }
@@ -687,8 +642,8 @@ fn exports_closed_type_and_atom_indices_without_losing_ip_precision() {
         let ix = RangeIndex::fixed(range);
         let mut surface = Surface::new(&p, None, vec![]);
         let actual = json!({
-            "ty":surface.ty(&Ty::Con(TyCon::Builtin(ty),vec![],ix.clone())),
-            "eff":surface.eff(&EffectSet{names:vec![EffectName::Builtin(effect,ix)],vars:vec![],failures:vec![]})
+            "ty":surface.ty(&Ty::Con(TyCon::Builtin(ty),vec![],ix.clone())).expect("closed type"),
+            "eff":surface.eff(&EffectSet{names:vec![EffectName::Builtin(effect,ix)],vars:vec![],failures:vec![]}).expect("closed effect")
         });
         let (type_name, effect_name) = if ty == BuiltinTypeId::PATH_IN {
             ("32:[]", "IO.File.Write")
@@ -699,7 +654,7 @@ fn exports_closed_type_and_atom_indices_without_losing_ip_precision() {
             r#"{{"eff":[{{"name":{{"ix":{{"fixed":{expected}}},"value":"{effect_name}"}}}}],"ty":{{"opaque":{{"ix":{{"fixed":{expected}}},"name":"{type_name}"}}}}}}"#
         );
         assert_eq!(
-            String::from_utf8(to_vec(&actual).unwrap()).unwrap(),
+            String::from_utf8(to_vec(Document::Corpus, &actual).unwrap()).unwrap(),
             expected
         );
     }
@@ -717,9 +672,9 @@ fn exports_all_unused_operations_from_complete_stdlib() {
     );
     assert_eq!(checked.error_count(), 0);
     let p = checked.program.unwrap();
-    let stdlib = complete_stdlib();
+    let stdlib = complete_stdlib().expect("checked standard library");
     let input = json!({"group":"golden","name":"unused-operations","definitions":[]});
-    let table = named_builtin_tables(&p, &input, &stdlib);
+    let table = named_builtin_tables(&p, &input, &stdlib).unwrap_or_else(|error| panic!("{error}"));
     assert_eq!(table["valContents"].as_array().unwrap().len(), 1);
     assert!(
         table["valContents"][0]["content"]["data"]["name"]
@@ -741,7 +696,19 @@ fn exports_all_unused_operations_from_complete_stdlib() {
         .map(|(_, id)| builtins::builtin_decl(*id).unwrap().name)
         .collect();
     assert!(!operations.is_empty());
-    assert_eq!(signatures, operations);
+    let issuer = "Benitoite.IO.Process.pathBases";
+    assert!(!operations.contains(issuer));
+    let mut expected = operations.clone();
+    assert!(expected.insert(issuer));
+    assert_eq!(signatures, expected);
+    let exported_issuer = table["prims"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|p| p["name"] == issuer)
+        .expect("PathBases issuer");
+    assert_eq!(exported_issuer["kind"], "pathBases");
+    assert_eq!(exported_issuer["opEff"], "IO.Process.Environment");
     // Prelude の操作は空ソースにも現れる。未 import の操作が別にあることを確かめる。
     let imported: BTreeSet<_> = p
         .resolved
@@ -749,8 +716,10 @@ fn exports_all_unused_operations_from_complete_stdlib() {
         .iter()
         .map(|(_, id)| builtins::builtin_decl(*id).unwrap().name)
         .collect();
-    let missing: BTreeSet<_> = operations.difference(&imported).copied().collect();
+    let mut missing: BTreeSet<_> = operations.difference(&imported).copied().collect();
     assert!(!missing.is_empty());
+    assert!(p.resolved.stdlib(issuer).is_none());
+    assert!(missing.insert(issuer));
     let supplemental: BTreeSet<_> = table["supplementalPrims"]
         .as_array()
         .unwrap()
@@ -880,13 +849,13 @@ mod atom_order_tests {
         ] {
             let expected: Vec<Value> = order.into_iter().map(|i| {
                 let EffectName::Builtin(id, ix) = &rows[i] else { unreachable!() };
-                json!({"name":{"value":scope_export::effect_name(*id),"ix":scope_export::index(ix, None)}})
+                json!({"name":{"value":scope_export::effect_name(*id).unwrap_or_else(|error| panic!("{error}")),"ix":scope_export::index(ix, None).expect("range index")}})
             }).collect();
             let mut effects = EffectSet::empty();
             for row in rows {
                 effects.insert_name(row);
             }
-            assert_eq!(surface.eff(&effects), json!(expected));
+            assert_eq!(surface.eff(&effects).expect("effects"), json!(expected));
         }
         let mut effects = EffectSet::empty();
         for id in [
@@ -902,7 +871,7 @@ mod atom_order_tests {
         }
         effects.vars = vec![EffVar(0), EffVar(3)];
         assert_eq!(
-            surface.eff(&effects),
+            surface.eff(&effects).expect("effects"),
             json!([
                 {"rho":{"index":0}}, {"rho":{"index":3}},
                 {"name":{"value":"State","ix":{"fixed":"top"}}},
@@ -940,7 +909,8 @@ mod atom_order_tests {
             &ranges,
             "pure",
             None,
-        );
+        )
+        .unwrap_or_else(|error| panic!("{error}"));
         assert_eq!(
             exported["eff"],
             json!([

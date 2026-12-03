@@ -1,0 +1,4 @@
+function main() -> Unit
+  bind ok <- Scope.pathMatches(pattern: "data/**", path: "data/x")
+  ()
+end function

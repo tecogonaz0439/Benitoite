@@ -1,0 +1,11 @@
+function need(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function f(xs: List[Integer]) -> Option[Unit]
+  bind n <- try List.head(xs)
+  need(n: n)
+  return Option.Some(())
+end function
+function main() -> Unit
+  ()
+end function

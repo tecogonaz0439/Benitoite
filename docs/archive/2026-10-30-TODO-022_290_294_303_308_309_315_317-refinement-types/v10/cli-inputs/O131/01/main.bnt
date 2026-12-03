@@ -1,0 +1,10 @@
+function keep(xs: List[Integer]{v | List.length(v) = 2}) -> List[Integer]{v | List.length(v) = 2}
+  return xs
+end function
+function use(xs: List[Integer]{v | List.length(v) = 2}) -> Unit
+  bind ys <- keep(xs: xs)
+  ()
+end function
+function main() -> Unit
+  ()
+end function

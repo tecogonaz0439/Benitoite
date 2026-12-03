@@ -1,0 +1,83 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "current_evidence_complete": true,
+  "formal_acceptance": false,
+  "acceptance_specific": [
+    {
+      "id": "O118",
+      "current_scope": "C16 500行、E0519の元UTF-8位置→fn:43/82481、製品倍率1と比較倍率10、5入力56照会、全独立S10",
+      "evidence": "whole-budget-content; s10-current-content; surface-current-content",
+      "current_result": "照合済み。上位受け入れは別",
+      "outside_this_record": "旧側の全差・OS/監視・独立レビューを取りまとめが結合する"
+    },
+    {
+      "id": "O120",
+      "current_scope": "同一候補の139比較/18機械別build/157初回、六入口と三区画manifestの全参照",
+      "evidence": "close; independent-current-content; non-surface outputs",
+      "current_result": "照合済み。上位受け入れは別",
+      "outside_this_record": "旧側の全差・OS/監視・独立レビューを取りまとめが結合する"
+    },
+    {
+      "id": "O121",
+      "current_scope": "全固定行/関係/終端、P1、C16、外部、非Top、倍率、S10の現在側。旧前後差は別担当",
+      "evidence": "close; surface-current-content; independent-current-content; s10-current-content",
+      "current_result": "照合済み。上位受け入れは別",
+      "outside_this_record": "旧側の全差・OS/監視・独立レビューを取りまとめが結合する"
+    },
+    {
+      "id": "O123",
+      "current_scope": "候補/木/計画と原指紋、初回=採用各1、retry none、再利用台帳空",
+      "evidence": "close; worker-history",
+      "current_result": "照合済み。上位受け入れは別",
+      "outside_this_record": "旧側の全差・OS/監視・独立レビューを取りまとめが結合する"
+    },
+    {
+      "id": "O157",
+      "current_scope": "通常外部33入力、独立交換、別本体11根/14本体、手書き2guard、旧外部2理由各0",
+      "evidence": "surface-current-content; independent-current-content; local-controls; report",
+      "current_result": "照合済み。上位受け入れは別",
+      "outside_this_record": "旧側の全差・OS/監視・独立レビューを取りまとめが結合する"
+    },
+    {
+      "id": "O165",
+      "current_scope": "通常脱糖/表層batchの非Top127と独立named17を分離、倍率1/再検査の四分類",
+      "evidence": "surface-current-content; independent-current-content",
+      "current_result": "照合済み。上位受け入れは別",
+      "outside_this_record": "旧側の全差・OS/監視・独立レビューを取りまとめが結合する"
+    },
+    {
+      "id": "O167",
+      "current_scope": "52014宣言、51972割当済本体、全属性/所有者/継承/10703照会context、照会なし49501",
+      "evidence": "s10-capture; s10-current-content",
+      "current_result": "照合済み。上位受け入れは別",
+      "outside_this_record": "旧側の全差・OS/監視・独立レビューを取りまとめが結合する"
+    },
+    {
+      "id": "O168",
+      "current_scope": "外部の正観測、固定catalog外24とRust除外499、旧外部除外0、主位置/診断を区分",
+      "evidence": "surface-current-content; local-controls; report; s10-current-content",
+      "current_result": "照合済み。上位受け入れは別",
+      "outside_this_record": "旧側の全差・OS/監視・独立レビューを取りまとめが結合する"
+    }
+  ],
+  "cli_handoffs": [
+    {
+      "id": "O084",
+      "current_scope": "CLIの三入力から保証を一般化せず、主定理/全関係の実行原票・project axioms空と既存TODO-250判断へ結ぶ",
+      "evidence": "non-surface outputs; close; 既存detail/レビュー",
+      "current_result": "CLI実観測から分離した形式化根拠を引き渡す"
+    },
+    {
+      "id": "O086",
+      "current_scope": "通常/名前付き/独立交換・元定義/別本体/手書きの外部を実原本で確認",
+      "evidence": "surface-current-content; independent-current-content; local-controls; report",
+      "current_result": "CLI実観測から分離した形式化根拠を引き渡す"
+    },
+    {
+      "id": "O157",
+      "current_scope": "通常外部33入力、独立交換、別本体11根/14本体、手書き2guard、旧外部2理由各0",
+      "evidence": "surface-current-content; independent-current-content; local-controls; report",
+      "current_result": "CLI実観測から分離した形式化根拠を引き渡す"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+import Dep.Limits as D
+
+@proofSteps(9000)
+function fixed(x: Integer{v | 0 <= v}) -> Integer{v | -1 <= v}
+  return x
+end function
+
+function inherits(x: Integer{v | 0 <= v}) -> Integer{v | -1 <= v}
+  return x
+end function
+
+function main() -> Unit
+  bind _ <- D.inherits(1)
+  bind _ <- fixed(1)
+  bind _ <- inherits(1)
+  ()
+end function

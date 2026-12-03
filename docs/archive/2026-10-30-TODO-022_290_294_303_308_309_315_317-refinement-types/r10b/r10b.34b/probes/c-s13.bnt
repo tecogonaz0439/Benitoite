@@ -1,0 +1,10 @@
+function f(x: Integer) -> Integer
+ bind y: Integer <- x + 1
+ if y > 0 then
+  return y
+ end if
+ return 0
+end function
+function main() -> Unit
+  ()
+end function

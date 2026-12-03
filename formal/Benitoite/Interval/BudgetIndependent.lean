@@ -1,11 +1,12 @@
 import Benitoite.Interval.BudgetReach
+import Benitoite.Interval.BudgetReturned
 
 /-!
 # 独立した入力の保証と保存列の不変条件
 
 実行定義は BudgetIndependentRun と BudgetAnalyze に置き、ここでは解析の証明を使う。
 入力自身の保証と、番号だけの走査が入力の保存列を保つ性質を定める。
-（設計書 01-12「区間解析の独立入力の保存と保証」）。
+（設計書 01-12「Saving and guaranteeing independent inputs in interval analysis」）。
 -/
 namespace Benitoite.Interval.BudgetAnalysis
 open Benitoite.Surface Benitoite.Release Budget
@@ -27,6 +28,12 @@ def IndependentResult.approx (entry : IndependentResult) : BaseApprox :=
   { (match entry.result with | .ok value => value | .error _ => baseUnknown) with
     warnings := entry.warningsRev }
 
+/-- 独立入力自身の成否と未対応の印から返却域を読む。 -/
+def IndependentResult.returned (entry : IndependentResult) : BaseValueApprox :=
+  match entry.result with
+  | .error _ => .unknown
+  | .ok value => if entry.unsupported then .unknown else value.returned
+
 /-- 入力ごとの保証。位置・構文的な到達可能性は評価導出に依存しない。 -/
 def IndependentResult.Sound (entry : IndependentResult) : Prop :=
   (∀ warning ∈ entry.warningsRev, InSyntacticReach entry.key entry.input.syntacticReach warning) ∧
@@ -35,8 +42,9 @@ def IndependentResult.Sound (entry : IndependentResult) : Prop :=
   | some env => forget env = env ∧ ∀ concrete type outcome trace, Models env concrete →
       entry.input.Evaluates concrete entry.key type outcome trace →
       NormalCovered entry.approx outcome ∧
-      ∀ warning ∈ entry.warningsRev, ∀ event, Reached trace warning event →
-        event.result = .rejected warning.cause.toFailure
+      (∀ warning ∈ entry.warningsRev, ∀ event, Reached trace warning event →
+        event.result = .rejected warning.cause.toFailure) ∧
+      ReturnedCovered entry.returned outcome
 
 /-- 範囲の保証には、元のキーでの構文と対象演算の一致も含まれる。 -/
 theorem IndependentResult.Sound.located {entry : IndependentResult} (h : entry.Sound)

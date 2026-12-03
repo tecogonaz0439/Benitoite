@@ -1,0 +1,8 @@
+function f(x: Integer) -> Integer
+  bind y: Integer{v | v < missing} <- x
+  return y
+end function
+
+function main() -> Unit
+  return ()
+end function

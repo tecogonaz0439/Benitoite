@@ -1,0 +1,365 @@
+⚠ [99/152] Replayed Benitoite.Release.Refinement.TypeSubst
+warning: Benitoite/Release/Refinement/TypeSubst.lean:224:51: This simp argument is unused:
+  rawApply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Ty.rawBind, shiftTypes, Ty.rawBind_shiftTypes, rawBindTys_shiftTypes, Eff.rawBind_shiftTypes,
+    Tel.rawBind_shiftTypes]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [101/152] Replayed Benitoite.Release.Refinement.RangeSubst
+warning: Benitoite/Release/Refinement/RangeSubst.lean:407:6: This simp argument is unused:
+  rawApply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Ty.rawMapRanges, Ty.rawBind, Ty.rawMapRanges_rangesOnly, mapRangesTys_rangesOnly,
+    Eff.rawMapRanges_rangesOnly, Tel.rawMapRanges_rangesOnly, mapIx_rangeAt]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [134/152] Replayed Benitoite.Release.Refinement.ObservationOrder
+warning: Benitoite/Release/Refinement/ObservationOrder.lean:258:27: Try `simp at hm` instead of `simpa using hm`
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: Benitoite/Release/Refinement/ObservationOrder.lean:258:27: Try `simp at hm` instead of `simpa using hm`
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: Benitoite/Release/Refinement/ObservationOrder.lean:258:27: Try `simp at hm` instead of `simpa using hm`
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: Benitoite/Release/Refinement/ObservationOrder.lean:258:27: Try `simp at hm` instead of `simpa using hm`
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: Benitoite/Release/Refinement/ObservationOrder.lean:258:27: Try `simp at hm` instead of `simpa using hm`
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: Benitoite/Release/Refinement/ObservationOrder.lean:258:27: Try `simp at hm` instead of `simpa using hm`
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+✖ [150/152] Building Benitoite.Release.Refinement.RangeValueShift (3.3s)
+trace: .> LEAN_PATH=<repo>/formal/.lake/build/lib/lean <elan>/toolchains/leanprover--lean4---v4.34.1/bin/lean -M 12288 <repo>/formal/Benitoite/Release/Refinement/RangeValueShift.lean -o <repo>/formal/.lake/build/lib/lean/Benitoite/Release/Refinement/RangeValueShift.olean -i <repo>/formal/.lake/build/lib/lean/Benitoite/Release/Refinement/RangeValueShift.ilean -c <repo>/formal/.lake/build/ir/Benitoite/Release/Refinement/RangeValueShift.c --setup <repo>/formal/.lake/build/ir/Benitoite/Release/Refinement/RangeValueShift.setup.json --json
+error: Benitoite/Release/Refinement/RangeValueShift.lean:44:61: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:44:61: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:44:61: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:43:66: unsolved goals
+case list
+ρ : Nat → RangeIx
+k c : Nat
+element✝ : Ty
+⊢ BuilderKind.list (Ty.mapRanges ρ (renameTy (shiftIndex k c) element✝)) =
+    BuilderKind.list (renameTy (shiftIndex k c) (Ty.mapRanges ρ element✝))
+warning: Benitoite/Release/Refinement/RangeValueShift.lean:45:4: This simp argument is unused:
+  ty_mapRanges_shift
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [BuilderKind.mapRangesN, renameKind, renameTy_shiftIndex]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:25: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:46: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:25: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:46: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:25: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:46: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:25: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:46: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:25: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:46: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:25: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:46: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:25: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:46: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:25: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:46: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:25: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:46: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:25: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:46: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:25: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:46: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:25: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:46: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:25: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:46: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:25: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:46: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:25: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:46: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:25: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:46: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:25: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:46: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:25: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:46: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:25: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:46: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:25: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:46: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:25: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:46: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:25: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:46: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:25: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:46: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:25: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:46: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:25: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:52:46: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:49:93: unsolved goals
+case fnRef
+ρ : Nat → RangeIx
+k c : Nat
+f✝ : FunName
+tys✝ : List Ty
+effs✝ : List Eff
+rs✝ : List RangeIx
+⊢ Val.fnRef f✝ (List.map (fun x => Ty.mapRanges ρ (renameTy (shiftIndex k c) x)) tys✝)
+      (List.map (fun x => Eff.mapRanges ρ (renameEff (shiftIndex k c) x)) effs✝) (List.map (mapIx ρ) rs✝) =
+    Val.fnRef f✝ (List.map (fun x => renameTy (shiftIndex k c) (Ty.mapRanges ρ x)) tys✝)
+      (List.map (fun x => renameEff (shiftIndex k c) (Eff.mapRanges ρ x)) effs✝) (List.map (mapIx ρ) rs✝)
+
+case prim
+ρ : Nat → RangeIx
+k c : Nat
+b✝ : PrimName
+tys✝ : List Ty
+effs✝ : List Eff
+rs✝ : List RangeIx
+⊢ Val.prim b✝ (List.map (fun x => Ty.mapRanges ρ (renameTy (shiftIndex k c) x)) tys✝)
+      (List.map (fun x => Eff.mapRanges ρ (renameEff (shiftIndex k c) x)) effs✝) (List.map (mapIx ρ) rs✝) =
+    Val.prim b✝ (List.map (fun x => renameTy (shiftIndex k c) (Ty.mapRanges ρ x)) tys✝)
+      (List.map (fun x => renameEff (shiftIndex k c) (Eff.mapRanges ρ x)) effs✝) (List.map (mapIx ρ) rs✝)
+
+case lam
+ρ : Nat → RangeIx
+k c : Nat
+names✝ : List String
+params✝ : List Ty
+body✝ : Comp
+⊢ Val.lam names✝ (List.map (fun x => Ty.mapRanges ρ (renameTy (shiftIndex k c) x)) params✝)
+      (Comp.rename (shiftIndex k (c + params✝.length)) (Comp.mapRangesN ρ body✝)) =
+    Val.lam names✝ (List.map (fun x => renameTy (shiftIndex k c) (Ty.mapRanges ρ x)) params✝)
+      (Comp.rename (shiftIndex k (c + params✝.length)) (Comp.mapRangesN ρ body✝))
+
+case con
+ρ : Nat → RangeIx
+k c : Nat
+c✝ : ConName
+tys✝ : List Ty
+args✝ : List Val
+⊢ Val.con c✝ (List.map (fun x => Ty.mapRanges ρ (renameTy (shiftIndex k c) x)) tys✝)
+      (Val.renameList (shiftIndex k c) (Val.mapRangesListN ρ args✝)) =
+    Val.con c✝ (List.map (fun x => renameTy (shiftIndex k c) (Ty.mapRanges ρ x)) tys✝)
+      (Val.renameList (shiftIndex k c) (Val.mapRangesListN ρ args✝))
+
+case op
+ρ : Nat → RangeIx
+k c : Nat
+o✝ : OpName
+tys✝ : List Ty
+rs✝ : List RangeIx
+⊢ Val.op o✝ (List.map (fun x => Ty.mapRanges ρ (renameTy (shiftIndex k c) x)) tys✝) (List.map (mapIx ρ) rs✝) =
+    Val.op o✝ (List.map (fun x => renameTy (shiftIndex k c) (Ty.mapRanges ρ x)) tys✝) (List.map (mapIx ρ) rs✝)
+
+case raise
+ρ : Nat → RangeIx
+k c : Nat
+result✝ error✝ : Ty
+⊢ Val.raise (Ty.mapRanges ρ (renameTy (shiftIndex k c) result✝)) (Ty.mapRanges ρ (renameTy (shiftIndex k c) error✝)) =
+    Val.raise (renameTy (shiftIndex k c) (Ty.mapRanges ρ result✝)) (renameTy (shiftIndex k c) (Ty.mapRanges ρ error✝))
+
+case dict
+ρ : Nat → RangeIx
+k c : Nat
+i✝ : ImplName
+tys✝ : List Ty
+args✝ : List Val
+⊢ Val.dict i✝ (List.map (fun x => Ty.mapRanges ρ (renameTy (shiftIndex k c) x)) tys✝)
+      (Val.renameList (shiftIndex k c) (Val.mapRangesListN ρ args✝)) =
+    Val.dict i✝ (List.map (fun x => renameTy (shiftIndex k c) (Ty.mapRanges ρ x)) tys✝)
+      (Val.renameList (shiftIndex k c) (Val.mapRangesListN ρ args✝))
+
+case externalRef
+ρ : Nat → RangeIx
+k c : Nat
+id✝ : ExternalFunctionId
+types✝ : List Ty
+⊢ Val.externalRef id✝ (List.map (fun x => Ty.mapRanges ρ (renameTy (shiftIndex k c) x)) types✝) =
+    Val.externalRef id✝ (List.map (fun x => renameTy (shiftIndex k c) (Ty.mapRanges ρ x)) types✝)
+
+case externalHandle
+ρ : Nat → RangeIx
+k c : Nat
+handle✝ : ExternalHandle
+types✝ : List Ty
+⊢ Val.externalHandle handle✝ (List.map (fun x => Ty.mapRanges ρ (renameTy (shiftIndex k c) x)) types✝) =
+    Val.externalHandle handle✝ (List.map (fun x => renameTy (shiftIndex k c) (Ty.mapRanges ρ x)) types✝)
+error: Benitoite/Release/Refinement/RangeValueShift.lean:71:8: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:71:8: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:69:34: unsolved goals
+case checkAt.none
+ρ : Nat → RangeIx
+k c : Nat
+kind : Scope.Domain.Kind
+o : OpaqueName
+sh : ResultShape
+p v : Val
+ix : RangeIx
+⊢ Comp.checkAt kind o
+      { owner := sh.owner, ok := sh.ok, error := sh.error,
+        errorType := Ty.mapRanges ρ (renameTy (shiftIndex k c) sh.errorType) }
+      none (Val.rename (shiftIndex k c) (Val.mapRangesN ρ p)) (Val.rename (shiftIndex k c) (Val.mapRangesN ρ v))
+      (mapIx ρ ix) =
+    Comp.checkAt kind o
+      { owner := sh.owner, ok := sh.ok, error := sh.error,
+        errorType := renameTy (shiftIndex k c) (Ty.mapRanges ρ sh.errorType) }
+      none (Val.rename (shiftIndex k c) (Val.mapRangesN ρ p)) (Val.rename (shiftIndex k c) (Val.mapRangesN ρ v))
+      (mapIx ρ ix)
+
+case checkAt.some
+ρ : Nat → RangeIx
+k c : Nat
+kind : Scope.Domain.Kind
+o : OpaqueName
+sh : ResultShape
+p v : Val
+ix : RangeIx
+val✝ : Val
+⊢ Comp.checkAt kind o
+      { owner := sh.owner, ok := sh.ok, error := sh.error,
+        errorType := Ty.mapRanges ρ (renameTy (shiftIndex k c) sh.errorType) }
+      (some (Val.rename (shiftIndex k c) (Val.mapRangesN ρ val✝))) (Val.rename (shiftIndex k c) (Val.mapRangesN ρ p))
+      (Val.rename (shiftIndex k c) (Val.mapRangesN ρ v)) (mapIx ρ ix) =
+    Comp.checkAt kind o
+      { owner := sh.owner, ok := sh.ok, error := sh.error,
+        errorType := renameTy (shiftIndex k c) (Ty.mapRanges ρ sh.errorType) }
+      (some (Val.rename (shiftIndex k c) (Val.mapRangesN ρ val✝))) (Val.rename (shiftIndex k c) (Val.mapRangesN ρ p))
+      (Val.rename (shiftIndex k c) (Val.mapRangesN ρ v)) (mapIx ρ ix)
+error: Benitoite/Release/Refinement/RangeValueShift.lean:76:27: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:76:48: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:76:27: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:76:48: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:76:27: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:76:48: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:76:27: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:76:48: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:76:27: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:76:48: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:76:27: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:76:48: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:76:27: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:76:48: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:76:27: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:76:48: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:76:27: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:76:48: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:76:27: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:76:48: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:76:27: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:76:48: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:76:27: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:76:48: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:76:27: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:76:48: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:72:8: unsolved goals
+case externalCall
+ρ : Nat → RangeIx
+k c : Nat
+id✝ : ExternalFunctionId
+types✝ : List Ty
+arguments✝ : List Val
+⊢ Comp.externalCall id✝ (List.map (fun x => Ty.mapRanges ρ (renameTy (shiftIndex k c) x)) types✝)
+      (Val.renameList (shiftIndex k c) (Val.mapRangesListN ρ arguments✝)) =
+    Comp.externalCall id✝ (List.map (fun x => renameTy (shiftIndex k c) (Ty.mapRanges ρ x)) types✝)
+      (Val.renameList (shiftIndex k c) (Val.mapRangesListN ρ arguments✝))
+error: Benitoite/Release/Refinement/RangeValueShift.lean:76:27: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:76:48: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:76:27: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:76:48: Unknown identifier `renameEff_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:72:8: unsolved goals
+case meth
+ρ : Nat → RangeIx
+k c : Nat
+d✝ : Val
+m✝ : MethName
+tys✝ : List Ty
+effs✝ : List Eff
+args✝ : List Val
+rs✝ : List RangeIx
+⊢ Comp.meth (Val.rename (shiftIndex k c) (Val.mapRangesN ρ d✝)) m✝
+      (List.map (fun x => Ty.mapRanges ρ (renameTy (shiftIndex k c) x)) tys✝)
+      (List.map (fun x => Eff.mapRanges ρ (renameEff (shiftIndex k c) x)) effs✝)
+      (Val.renameList (shiftIndex k c) (Val.mapRangesListN ρ args✝)) (List.map (mapIx ρ) rs✝) =
+    Comp.meth (Val.rename (shiftIndex k c) (Val.mapRangesN ρ d✝)) m✝
+      (List.map (fun x => renameTy (shiftIndex k c) (Ty.mapRanges ρ x)) tys✝)
+      (List.map (fun x => renameEff (shiftIndex k c) (Eff.mapRanges ρ x)) effs✝)
+      (Val.renameList (shiftIndex k c) (Val.mapRangesListN ρ args✝)) (List.map (mapIx ρ) rs✝)
+error: Benitoite/Release/Refinement/RangeValueShift.lean:100:8: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:100:8: Unknown identifier `renameTy_shiftIndex`
+error: Benitoite/Release/Refinement/RangeValueShift.lean:97:17: unsolved goals
+case cons.fail
+ρ : Nat → RangeIx
+k c : Nat
+cs : List Clause
+error✝ : Ty
+body✝ : Comp
+⊢ Clause.fail (Ty.mapRanges ρ (renameTy (shiftIndex k c) error✝))
+        (Comp.rename (shiftIndex k (c + 2)) (Comp.mapRangesN ρ body✝)) ::
+      Clause.renameList (shiftIndex k c) (Clause.mapRangesListN ρ cs) =
+    Clause.fail (renameTy (shiftIndex k c) (Ty.mapRanges ρ error✝))
+        (Comp.rename (shiftIndex k (c + 2)) (Comp.mapRangesN ρ body✝)) ::
+      Clause.renameList (shiftIndex k c) (Clause.mapRangesListN ρ cs)
+warning: Benitoite/Release/Refinement/RangeValueShift.lean:101:2: unused `termination_by`, function is not recursive
+warning: Benitoite/Release/Refinement/RangeValueShift.lean:53:6: This simp argument is unused:
+  ty_mapRanges_shift
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Val.rename, Val.mapRangesN, val_mapRanges_shift, vals_mapRanges_shift, comp_mapRanges_shift,
+    List.map_map, List.length_map, Function.comp_def, renameTy_shiftIndex, renameEff_shiftIndex, eff_mapRanges_shift,
+    upRen_shiftIndex]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/RangeValueShift.lean:53:26: This simp argument is unused:
+  eff_mapRanges_shift
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Val.rename, Val.mapRangesN, val_mapRanges_shift, vals_mapRanges_shift, comp_mapRanges_shift,
+    List.map_map, List.length_map, Function.comp_def, renameTy_shiftIndex, renameEff_shiftIndex, ty_mapRanges_shift,
+    upRen_shiftIndex]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/RangeValueShift.lean:71:29: This simp argument is unused:
+  ty_mapRanges_shift
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Comp.rename, Comp.mapRangesN, val_mapRanges_shift, renameTy_shiftIndex]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/RangeValueShift.lean:77:8: This simp argument is unused:
+  ty_mapRanges_shift
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Comp.rename, Comp.mapRangesN, val_mapRanges_shift, vals_mapRanges_shift, comp_mapRanges_shift,
+    arms_mapRanges_shift, clauses_mapRanges_shift, kind_mapRanges_shift, List.map_map, Function.comp_def,
+    renameTy_shiftIndex, renameEff_shiftIndex, eff_mapRanges_shift, upRen_shiftIndex]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/RangeValueShift.lean:77:28: This simp argument is unused:
+  eff_mapRanges_shift
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Comp.rename, Comp.mapRangesN, val_mapRanges_shift, vals_mapRanges_shift, comp_mapRanges_shift,
+    arms_mapRanges_shift, clauses_mapRanges_shift, kind_mapRanges_shift, List.map_map, Function.comp_def,
+    renameTy_shiftIndex, renameEff_shiftIndex, ty_mapRanges_shift, upRen_shiftIndex]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/RangeValueShift.lean:100:29: This simp argument is unused:
+  ty_mapRanges_shift
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Clause.renameList, Clause.mapRangesListN, comp_mapRanges_shift, clauses_mapRanges_shift,
+    upRen_shiftIndex, renameTy_shiftIndex]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Some required targets logged failures:
+- Benitoite.Release.Refinement.RangeValueShift
+error: build failed

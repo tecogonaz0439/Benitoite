@@ -1,0 +1,7 @@
+import Benitoite.Unofficial.Scope
+function f(h: String{v | Scope.hostMatches(pattern: "*.example.com", host: v)}) -> Unit
+  ()
+end function
+function main() -> Unit
+  f(h: "example.org")
+end function

@@ -1,0 +1,12 @@
+function hof(f: function(x: Integer) -> Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function f() -> Unit
+  hof(f: lambda(x) return match x with
+    case 0 -> 0
+    case _ -> 1
+  end match end lambda)
+end function
+function main() -> Unit
+  ()
+end function

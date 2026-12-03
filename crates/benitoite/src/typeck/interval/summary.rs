@@ -1,4 +1,4 @@
-//! 保存済みの結果から非実行報告を集計する（設計書 02-05「区間解析の報告の集計」）。
+//! 保存済みの結果から非実行報告を集計する（設計書 02-05「Aggregating interval analysis reports」）。
 
 use super::budget::{LimitFailure, Resource, Scope, StopReason};
 use super::{Coverage, IdentityStop, Report};

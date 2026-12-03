@@ -1,0 +1,17 @@
+trait Zero[T]
+  function zero() -> T
+end trait
+implement Zero[Integer]
+  function zero() -> Integer
+    return 0
+  end function
+end implement
+function need(x: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function bad() -> Unit
+  need(Zero.zero())
+end function
+function main() -> Unit
+  ()
+end function

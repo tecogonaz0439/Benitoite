@@ -1,0 +1,11 @@
+function wide(a0: Integer, a1: Integer, a2: Integer, a3: Integer, a4: Integer, a5: Integer, a6: Integer, a7: Integer, a8: Integer, a9: Integer, a10: Integer, a11: Integer, a12: Integer, a13: Integer, a14: Integer, a15: Integer, a16: Integer, a17: Integer, a18: Integer, a19: Integer, n: Integer{v | 0 < v}) -> Integer{v | 0 < v}
+  return n
+end function
+function f(r: Result[Integer{v | 0 < v}, String]) -> Result[Unit, String]
+  bind v: Integer{v | 0 < v} <- try r or return
+  bind x: Integer{v | 0 < v} <- wide(a0: 0, a1: 0, a2: 0, a3: 0, a4: 0, a5: 0, a6: 0, a7: 0, a8: 0, a9: 0, a10: 0, a11: 0, a12: 0, a13: 0, a14: 0, a15: 0, a16: 0, a17: 0, a18: 0, a19: 0, n: v)
+  return Result.Ok(())
+end function
+function main() -> Unit
+  ()
+end function

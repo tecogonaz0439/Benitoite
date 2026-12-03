@@ -1,0 +1,7 @@
+import Benitoite.Unofficial.Scope
+function narrow(value: Scope.PathIn["/data/**"]) -> Scope.PathIn["/data/a"]
+  return value
+end function
+function main() -> Unit
+  ()
+end function

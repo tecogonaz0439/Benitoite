@@ -1,0 +1,16 @@
+原出力: B1-build-07.log
+bytes=226450
+sha256=37a198b9a39fc87f9c094798d8f66ed1d6f5e7df12d4929fd6964604faf688b8
+
+✔ [2506/2515] Built Benitoite.Release.Refinement.Surface.CheckInferExamples (40s)
+✔ [2507/2515] Built Benitoite.Release.Refinement.Surface.PredicateSimulationResponseInputs (10s)
+✔ [2508/2515] Built Benitoite.Release.Refinement.Surface.PredicateSimulationResponseSteps (4.1s)
+✔ [2509/2515] Built Benitoite.Release.Refinement.Surface.PredicateSimulationForward (4.1s)
+✔ [2510/2515] Built Benitoite.Release.Refinement.Surface.OperatorPrecisionExamples (51s)
+✔ [2511/2515] Built Benitoite.Release.Refinement.Surface.PredicateSimulationBackward (5.1s)
+✔ [2512/2515] Built Benitoite.Release.Refinement.Surface.PredicateProgramObservations (1.7s)
+✔ [2513/2515] Built Benitoite.Release.Refinement.Surface.PredicateMainExamples (32s)
+✔ [2514/2515] Built Benitoite (2.7s)
+Build completed successfully (2515 jobs).
+
+A1_MEASUREMENT {"argv": ["lake", "build"], "exit": 0, "timeout": false, "wall_seconds": 93.264, "ru_maxrss": 5231362048, "ru_maxrss_unit": "bytes", "source": "os.wait4(command_pid)"}

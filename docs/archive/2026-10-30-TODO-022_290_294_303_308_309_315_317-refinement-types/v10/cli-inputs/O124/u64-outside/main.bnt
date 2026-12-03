@@ -1,0 +1,4 @@
+function main() -> Unit
+  bind bad: UnsignedInteger64 <- 18446744073709551616u64
+  ()
+end function

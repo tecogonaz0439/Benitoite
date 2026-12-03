@@ -1,17 +1,17 @@
 # Range の区間比較入力
 
-`interval::export_interval_range` は、実ソースの型検査・脱糖と既存の corpus 14 / sidecar 6 の交換を通す。Range の境界・逆転優先・範囲外・入れ子・別個体・算術・偽の同定、既存の batch3 の Range、固定表の8形を別の11入力として書き出す。独立期待値は `range-expectations.json` に保存する。最小値はソースの直接負号で書き、名前付き引数は value・maximum・minimum の順とする。
+`interval::export_interval_range` は、実ソースを型検査・脱糖し、corpus 21 と table 10 を書き出す。Range の境界・逆転優先・範囲外・入れ子・別個体・算術・偽の同定、既存の batch3 の Range、固定表の8形を別の11入力として書き出す。独立期待値は `range-expectations.json` に保存する。最小値はソースの直接負号で書き、名前付き引数は value・maximum・minimum の順とする。
 
 ```sh
 BENITOITE_DESUGAR_DIFF_DIR=target/interval-range-inputs cargo test -p benitoite --test desugar_export interval::export_interval_range -- --exact --nocapture
 python3 crates/benitoite/tests/desugar_export/interval/prepare-range.py target/interval-range-inputs
 ```
 
-同じ出力先へ複数の書き出しを並行させない。書き出しは `corpus.json`・`builtins.json`・`stdlib-decls.json` と元ソース、`range-bindings.json` を保存する。後者は解決済みの標準宣言のIDから `dataDecls` の所有元と構成子宣言を照合し、RangeNames の八つの同定を得る。CheckedInteger の構成子名を型名から組み立てない。表示名を置換しても同じ同定になることと、実際の call・引数の型が現行の StandardRule の型に一致することを同じ書き出しで確認する。
+同じ出力先へ複数の書き出しを並行させない。書き出しは `corpus.json`・`builtins.json`・`stdlib.json`・`coverage.json` と元ソース、`range-bindings.json` を保存する。`range-bindings.json` は解決済みの標準宣言の ID から所有元と構成子宣言を照合し、RangeNames の八つの鍵を得る。表示名を置換しても同じ宣言を選ぶことと、実際の呼出しと引数の型が StandardRule の型に一致することを同じ書き出しで確認する。
 
-`prepare-range.py` は元の Surface の根を番号0とし、フィールド順・リスト順の先行順を `surface_keys.py` で保存する。型・パターン・相互帰納の容器に番号を付けない。L21 の固定番号は `l21TraceRaw`・`l21TraceProjection` に残し、実ソースの番号を `definitions` の `expectedTrace` に別に保存する。射影後の加算では、先行順の加算位置より先に射影が評価される。`range-inputs.json` は X01 が作る最終の interval-corpus に接続するための入力一覧であり、未実装の読者に受理された成果とは扱わない。
+`prepare-range.py` は元の Surface の根を番号0とし、フィールド順・リスト順の先行順を `surface_keys.py` で保存する。型・パターン・相互帰納の容器に番号を付けない。独立入力の固定番号は `l21TraceRaw`・`l21TraceProjection` に残し、実ソースの番号を `definitions` の `expectedTrace` に別に保存する。射影後の加算では、先行順の加算位置より先に射影が評価される。`range-inputs.json` は全件の interval-corpus に渡すための入力一覧である。書き出しの成功だけでは読者の受理を確かめたことにならない。
 
-X02 は成功枝の区間と候補、X03b は VM と小モデルの値・三欄・Error の構成子と保存引数・失敗・到達を比較する。`OnlyOk` の Error の腕は明示的な return で抜け、番兵値を正常な継続の区間へ合流させない。成功側の独立期待区間は `intervalObservation` が示す match 式の normal 成分である。関数全体の returned 成分には Error の早期 return も含まれるので、その全体を成功側だけの区間と比較しない。`Fields` は公開の minimum・maximum・value の観察用であり、minimum/maximum を Lean の標準規則へ加えない。`unrelated` は引数で受けた別個体を射影し、閉じた呼び出し元 `unrelatedCaller` を別に置く。関数本体の解析へ呼び出し元の由来を渡さない。偽の同定は未知の入力とし、閉じた実行の一致件数に入れない。
+通常予算の解析では成功枝の区間と候補を照合する。実行時の比較では VM と小モデルの値・三欄・Error の構成子と保存引数・失敗・到達を照合する。`OnlyOk` の Error の腕は明示的な return で抜け、番兵値を正常な継続の区間へ合流させない。成功側の独立期待区間は `intervalObservation` が示す match 式の normal 成分である。関数全体の returned 成分には Error の早期 return も含まれるので、その全体を成功側だけの区間と比較しない。`Fields` は公開の minimum・maximum・value の観察用であり、minimum/maximum を Lean の標準規則へ加えない。`unrelated` は引数で受けた別個体を射影し、閉じた呼び出し元 `unrelatedCaller` を別に置く。関数本体の解析へ呼び出し元の由来を渡さない。偽の同定は未知の入力とし、閉じた実行の一致件数に入れない。
 
 この書き出しは入力の保存を受け持つ。閉じた評価と実 VM の比較には、末尾の `--vm-dir` を使う。
 
@@ -47,15 +47,15 @@ python3 -B crates/benitoite/tests/desugar_export/interval/check-manifest.py --so
 |---|---|
 | `interval-manifest.json` | 型検査の成功・失敗、元 AST のモジュール・宣言位置・メソッド位置、元定義と全別本体の順、全対応、解析済み・未解析・Top・Bottom・未対応・本体予算超過・全体予算での未着手・番号未取得・深さ停止の別々の件数。型検査失敗は定義0件の成功にしない |
 | `interval-summary.json` | 深い本文を含めずに読むための、元定義と件数の要約 |
-| `interval-material.json` | 通常解析と同じモジュール順・元定義順、fuel、予算、全型表・定数・標準表・apiAt・本文。解析結果の照合に使う材料であり、期待値のない本ファイルを有効な interval-corpus として渡さない |
-| `interval-observations.json` | 通常解析の値、親と独立入力の候補、解析終了直後の `contextBudget`、発見後の `usage`、まとめた後の利用者の診断。`kind: whole` と空の `definition` を持つ末尾の一行は検査全体の記録であり、本体に数えない。`legacyWarnings` は新解析より前の W0401・W0402・W0404 の診断と、採用済みの NodeId・原因・一次位置の組である |
-| `interval-manifest-corpus.json` | Lean の全列挙との照合に使う正規の独立交換。全体操作上限0による全元定義・全別本体の未着手を独立に期待する。終了1・matched=true・accepted=false・比較0件を要求し、通常解析の一致へ加えない |
+| `interval-material.json` | 通常解析と同じモジュール順・元定義順、fuel、予算、範囲宣言 `rangeParams`、全型表・定数・標準表・apiAt・本文。解析結果の照合に使う材料であり、期待値のない本ファイルを有効な interval-corpus として渡さない |
+| `interval-observations.json` | 通常解析の値、親と独立入力の候補、解析終了直後の `contextBudget`、発見後の `usage`、まとめた後の利用者の診断。各行に `kind` が必須である。`definition` は元定義、`separate` は所有キー `%body:…` を持つ別本体、`whole` は空の `definition` を持つ末尾の検査全体の行である。`legacyWarnings` は新解析より前の W0401・W0402・W0404 の診断と、採用済みの NodeId・原因・一次位置の組である |
+| `interval-manifest-corpus.json` | Lean の全列挙との照合に使う `interval-corpus` 版 3。各定義の `rangeParams` は材料と同じである。全体操作上限0による全元定義・全別本体の未着手を独立に期待する。終了1・matched=true・accepted=false・比較0件を要求し、通常解析の一致へ加えない |
 
-型検査の成功数は検査の入力数、`inputDefinitions` は元定義数、`allBodies` は元定義と数学的に列挙した別本体の和である。Top と Bottom は、Lean の `Exchange.reportedBodyType` と `informative` に合わせ、根の型の正常成分で分類する。ほかの型の Integer64 成分が Bottom であることを非 Top の根拠にしない。停止した解析は未知の Top、未解析は値未取得として分ける。`unsupportedBodies`・`bodyBudgetExceeded`・`wholeBudgetSkipped`・`unidentifiedBodies` は処理系の専用の射影から読み、段停止や独立入力を重ねて足さない。これらの分類は互いに排他的な分割ではない。
+型検査の成功数は検査の入力数、`inputDefinitions` は元定義数、`allBodies` は元定義と数学的に列挙した別本体の和である。Top と Bottom は、Lean の `Exchange.reportedBodyTypes` と `informative` に合わせ、根の型の正常成分で分類する。ほかの型の Integer64 成分が Bottom であることを非 Top の根拠にしない。停止した解析は未知の Top、未解析は値未取得として分ける。`unsupportedBodies`・`bodyBudgetExceeded`・`wholeBudgetSkipped`・`unidentifiedBodies` は処理系の専用の射影から読み、段停止や独立入力を重ねて足さない。これらの分類は互いに排他的な分割ではない。
 
-対象モジュールは通常解析と同じく Prelude・Stdlib を除くソースのモジュールであり、空モジュールも保つ。定数・本体のある関数・impl の各メソッドを元の順で含める。型・trait の署名・外部宣言・生成されたアクセサや上位辞書の単位を元定義へ加えない。検査が生成した関数は AST の Item::Fn として同じ扱いになる。外部型だけを理由に書き出せない元定義は `excluded`、理由 `externalType` と元定義・別本体の名前と件数を残す。比較器は全本体の親候補・独立入力の候補が空で、整数区間が Top または Bottom だけであり、発見と観測が揃うことを要求する。他の交換不能は `enumerationComplete: false` を残し、完全な比較の成功にしない。
+対象モジュールは通常解析と同じく Prelude・Stdlib を除くソースのモジュールであり、空モジュールも保つ。定数・本体のある関数・impl の各メソッドを元の順で含める。型・trait の署名・外部宣言・生成されたアクセサや上位辞書の単位を元定義へ加えない。検査が生成した関数は AST の Item::Fn として同じ扱いになる。交換の版の外の理由が範囲変数（`outsideRangeVariable`）か生成された構成子の判定の関数（`outsideGeneratedTester`）だけである元定義は、`excluded` に理由の一覧 `reasons` と元定義・全別本体の名前を記録する。一つの定義が複数の理由を持つときは、そのすべてを `reasons` に並べる。比較器は全本体の親候補・独立入力の候補が空で、通常の整数区間が Top または Bottom だけであり、発見と観測が揃うことを要求する。一覧に無い理由を含む交換不能は `enumerationComplete: false` を残し、完全な比較の成功にしない。
 
-共有の `CorpusStream` は、既存の golden と無作為1000入力の全件入口にもこの独立した書き出しを接続する。既存六入口の本文・sidecar・入力の選択は変えない。全件の書き出しと六入口の実行は K1/K2 の担当であり、局所検査では ignored の全件を起動しない。
+共有の `CorpusStream` は、既存の golden と無作為1000入力の全件入口にもこの独立した書き出しを接続する。既存六入口の本文・sidecar・入力の選択は変えない。全件の書き出しと六入口の実行は `scripts/check-formal.sh` が受け持ち、局所検査では ignored の全件を起動しない。
 
 ## 通常予算での解析結果の比較
 
@@ -114,4 +114,4 @@ Range の元・標識付きソースの通常解析も同じ起動で比べる�
 
 全件と独立プログラムを連結する `programs/interval-*.json` は、`interval-source-index` 版1の索引である。`sources` の相対パスで元の二ファイルを参照し、`scripts/check/interval_artifacts.py` がヘッダの一致を確認して元の順に読む。実ソース比較で作る入力は、実行後に `.json.gz` として全文を保存する。Lean の報告は `.report.json` のまま残す。
 
-外部型を除外した入力でも、残る全定義を元の消費・保存・最大保持を引き継ぐ初期状態で比較する。比較報告の `budgetLedger` は元定義順の入口と出口を持ち、各観測の `usage` と検査全体の `after` を照合する。除外した元定義・別本体は `excludedDefinitions`・`excludedBodies` に数え、通常解析済みの総数から区別する。
+決まった理由の除外を含む入力でも、残る全定義を元の消費・保存・最大保持を引き継ぐ初期状態で比較する。全ての定義が除外される入力は、比較する本体がない入力として扱い、除外の台帳だけを照合する。比較報告の `budgetLedger` は元定義順の入口と出口を持ち、各観測の `usage` と検査全体の `after` を照合する。除外した元定義・別本体は `excludedDefinitions`・`excludedBodies` に数え、通常解析済みの総数から区別する。

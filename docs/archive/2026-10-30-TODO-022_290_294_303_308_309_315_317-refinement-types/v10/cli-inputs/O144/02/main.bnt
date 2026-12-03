@@ -1,0 +1,11 @@
+import Benitoite.Unofficial.Scope
+function sample(path: String) -> Result[String, Scope.ScopeError]
+  bind result <- Scope.checkPathIn(pattern: "/data/**", path: path)
+  return match result with
+    case Result.Ok(value) -> Result.Ok(Scope.pathInValue(path: value))
+    case Result.Error(error) -> Result.Error(error)
+  end match
+end function
+function main() -> Unit
+  ()
+end function

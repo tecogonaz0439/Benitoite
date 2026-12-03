@@ -1,0 +1,509 @@
+{
+ "h1-control-checked-result": {
+  "complete": true,
+  "producer": "03538e606feed2ecf2bdad9ae090e9ee5d62f5bc",
+  "diagnostics": []
+ },
+ "h1-control-direct-param": {
+  "complete": true,
+  "producer": "03538e606feed2ecf2bdad9ae090e9ee5d62f5bc",
+  "diagnostics": []
+ },
+ "h1-control-list-match": {
+  "complete": true,
+  "producer": "03538e606feed2ecf2bdad9ae090e9ee5d62f5bc",
+  "diagnostics": []
+ },
+ "h1-range-map-hole": {
+  "complete": false,
+  "producer": "03538e606feed2ecf2bdad9ae090e9ee5d62f5bc",
+  "diagnostics": [
+   {
+    "code": "E0454",
+    "severity": "error",
+    "message": "function parameter names do not match",
+    "primary": {
+     "end": {
+      "column": 57,
+      "line": 3,
+      "offset": 159
+     },
+     "file": "h1-range-map-hole.bnt",
+     "label": "",
+     "start": {
+      "column": 34,
+      "line": 3,
+      "offset": 136
+     }
+    },
+    "notes": [
+     "expected `function(value: CheckedInteger) -> Integer`, found `function(checked: CheckedInteger{value | CheckedInteger.minimum(value) <= CheckedInteger.value(value) and CheckedInteger.value(value) <= CheckedInteger.maximum(value)}) -> Integer{r | r = CheckedInteger.value(checked)}`",
+     "parameter 1: expected `value`, found `checked`"
+    ],
+    "helps": []
+   }
+  ]
+ },
+ "h1-range-map-lambda-annotated": {
+  "complete": true,
+  "producer": "03538e606feed2ecf2bdad9ae090e9ee5d62f5bc",
+  "diagnostics": []
+ },
+ "h1-range-map-lambda-function": {
+  "complete": true,
+  "producer": "03538e606feed2ecf2bdad9ae090e9ee5d62f5bc",
+  "diagnostics": []
+ },
+ "h1-range-map-lambda-positional": {
+  "complete": false,
+  "producer": "03538e606feed2ecf2bdad9ae090e9ee5d62f5bc",
+  "diagnostics": [
+   {
+    "code": "E0474",
+    "severity": "error",
+    "message": "the refinement condition is not satisfied",
+    "primary": {
+     "end": {
+      "column": 72,
+      "line": 3,
+      "offset": 174
+     },
+     "file": "h1-range-map-lambda-positional.bnt",
+     "label": "",
+     "start": {
+      "column": 67,
+      "line": 3,
+      "offset": 169
+     }
+    },
+    "notes": [
+     "the destination requires `CheckedInteger.minimum(value) <= CheckedInteger.value(value) and CheckedInteger.value(value) <= CheckedInteger.maximum(value)`",
+     "required by argument `checked` of `value`",
+     "known facts: 3 that refer to call arguments or unnamed values",
+     "the known facts do not imply the condition; no counterexample was confirmed (a key of the candidate cannot be realized)",
+     "building concrete values for some terms of the condition is not supported, so a counterexample cannot be confirmed"
+    ],
+    "helps": [
+     {
+      "edits": [],
+      "message": "check the value at runtime with `Refinement.check` and handle the failure"
+     },
+     {
+      "edits": [],
+      "message": "state the needed fact in an annotation where the value is bound"
+     }
+    ]
+   }
+  ]
+ },
+ "h1-range-map-lambda": {
+  "complete": false,
+  "producer": "03538e606feed2ecf2bdad9ae090e9ee5d62f5bc",
+  "diagnostics": [
+   {
+    "code": "E0474",
+    "severity": "error",
+    "message": "the refinement condition is not satisfied",
+    "primary": {
+     "end": {
+      "column": 81,
+      "line": 3,
+      "offset": 183
+     },
+     "file": "h1-range-map-lambda.bnt",
+     "label": "",
+     "start": {
+      "column": 76,
+      "line": 3,
+      "offset": 178
+     }
+    },
+    "notes": [
+     "the destination requires `CheckedInteger.minimum(value) <= CheckedInteger.value(value) and CheckedInteger.value(value) <= CheckedInteger.maximum(value)`",
+     "required by argument `checked` of `value`",
+     "known facts: 3 that refer to call arguments or unnamed values",
+     "the known facts do not imply the condition; no counterexample was confirmed (a key of the candidate cannot be realized)",
+     "building concrete values for some terms of the condition is not supported, so a counterexample cannot be confirmed"
+    ],
+    "helps": [
+     {
+      "edits": [],
+      "message": "check the value at runtime with `Refinement.check` and handle the failure"
+     },
+     {
+      "edits": [],
+      "message": "state the needed fact in an annotation where the value is bound"
+     }
+    ]
+   }
+  ]
+ },
+ "h1-range-map": {
+  "complete": false,
+  "producer": "03538e606feed2ecf2bdad9ae090e9ee5d62f5bc",
+  "diagnostics": [
+   {
+    "code": "E0454",
+    "severity": "error",
+    "message": "function parameter names do not match",
+    "primary": {
+     "end": {
+      "column": 45,
+      "line": 3,
+      "offset": 147
+     },
+     "file": "h1-range-map.bnt",
+     "label": "",
+     "start": {
+      "column": 34,
+      "line": 3,
+      "offset": 136
+     }
+    },
+    "notes": [
+     "expected `function(value: CheckedInteger) -> Integer`, found `function(checked: CheckedInteger{value | CheckedInteger.minimum(value) <= CheckedInteger.value(value) and CheckedInteger.value(value) <= CheckedInteger.maximum(value)}) -> Integer{r | r = CheckedInteger.value(checked)}`",
+     "parameter 1: expected `value`, found `checked`"
+    ],
+    "helps": []
+   }
+  ]
+ },
+ "h1-range-option-lambda": {
+  "complete": false,
+  "producer": "03538e606feed2ecf2bdad9ae090e9ee5d62f5bc",
+  "diagnostics": [
+   {
+    "code": "E0474",
+    "severity": "error",
+    "message": "the refinement condition is not satisfied",
+    "primary": {
+     "end": {
+      "column": 83,
+      "line": 3,
+      "offset": 188
+     },
+     "file": "h1-range-option-lambda.bnt",
+     "label": "",
+     "start": {
+      "column": 78,
+      "line": 3,
+      "offset": 183
+     }
+    },
+    "notes": [
+     "the destination requires `CheckedInteger.minimum(value) <= CheckedInteger.value(value) and CheckedInteger.value(value) <= CheckedInteger.maximum(value)`",
+     "required by argument `checked` of `minimum`",
+     "known facts: 4 that refer to call arguments or unnamed values",
+     "the known facts do not imply the condition; no counterexample was confirmed (a key of the candidate cannot be realized)",
+     "building concrete values for some terms of the condition is not supported, so a counterexample cannot be confirmed"
+    ],
+    "helps": [
+     {
+      "edits": [],
+      "message": "check the value at runtime with `Refinement.check` and handle the failure"
+     },
+     {
+      "edits": [],
+      "message": "state the needed fact in an annotation where the value is bound"
+     }
+    ]
+   }
+  ]
+ },
+ "h1-range-option": {
+  "complete": false,
+  "producer": "03538e606feed2ecf2bdad9ae090e9ee5d62f5bc",
+  "diagnostics": [
+   {
+    "code": "E0454",
+    "severity": "error",
+    "message": "function parameter names do not match",
+    "primary": {
+     "end": {
+      "column": 47,
+      "line": 3,
+      "offset": 152
+     },
+     "file": "h1-range-option.bnt",
+     "label": "",
+     "start": {
+      "column": 34,
+      "line": 3,
+      "offset": 139
+     }
+    },
+    "notes": [
+     "expected `function(value: CheckedInteger) -> Integer`, found `function(checked: CheckedInteger{value | CheckedInteger.minimum(value) <= CheckedInteger.value(value) and CheckedInteger.value(value) <= CheckedInteger.maximum(value)}) -> Integer{r | r = CheckedInteger.minimum(checked)}`",
+     "parameter 1: expected `value`, found `checked`"
+    ],
+    "helps": []
+   }
+  ]
+ },
+ "m1-reference-annotated": {
+  "complete": true,
+  "producer": "03538e606feed2ecf2bdad9ae090e9ee5d62f5bc",
+  "diagnostics": []
+ },
+ "m1-reference": {
+  "complete": false,
+  "producer": "03538e606feed2ecf2bdad9ae090e9ee5d62f5bc",
+  "diagnostics": [
+   {
+    "code": "E0474",
+    "severity": "error",
+    "message": "the refinement condition is not satisfied",
+    "primary": {
+     "end": {
+      "column": 62,
+      "line": 5,
+      "offset": 243
+     },
+     "file": "m1-reference.bnt",
+     "label": "",
+     "start": {
+      "column": 35,
+      "line": 5,
+      "offset": 216
+     }
+    },
+    "notes": [
+     "the destination requires `0 < List.length(xs)`",
+     "required by argument `value` of `head`",
+     "known facts: `0 < List.length(xs)`",
+     "the known facts do not imply the condition; no counterexample was confirmed (the candidate needs a non-empty collection)"
+    ],
+    "helps": [
+     {
+      "edits": [],
+      "message": "check the value at runtime with `Refinement.check` and handle the failure"
+     },
+     {
+      "edits": [],
+      "message": "state the needed fact in an annotation where the value is bound"
+     }
+    ]
+   }
+  ]
+ },
+ "m1-set-annotated": {
+  "complete": true,
+  "producer": "03538e606feed2ecf2bdad9ae090e9ee5d62f5bc",
+  "diagnostics": []
+ },
+ "m1-set": {
+  "complete": false,
+  "producer": "03538e606feed2ecf2bdad9ae090e9ee5d62f5bc",
+  "diagnostics": [
+   {
+    "code": "E0474",
+    "severity": "error",
+    "message": "the refinement condition is not satisfied",
+    "primary": {
+     "end": {
+      "column": 51,
+      "line": 5,
+      "offset": 226
+     },
+     "file": "m1-set.bnt",
+     "label": "",
+     "start": {
+      "column": 48,
+      "line": 5,
+      "offset": 223
+     }
+    },
+    "notes": [
+     "the destination requires `0 < List.length(xs)`",
+     "required by argument `value` of `head`",
+     "known facts: `List.length(xs) = List.length(one)`, `Set.size(s) <= List.length([xs])`, `0 < List.length(xs)`, `List.length([xs]) = 1`, 3 that refer to call arguments or unnamed values",
+     "the known facts do not imply the condition; no counterexample was confirmed (the candidate needs a non-empty collection)"
+    ],
+    "helps": [
+     {
+      "edits": [],
+      "message": "check the value at runtime with `Refinement.check` and handle the failure"
+     },
+     {
+      "edits": [],
+      "message": "state the needed fact in an annotation where the value is bound"
+     }
+    ]
+   }
+  ]
+ },
+ "m2-integer-direct": {
+  "complete": true,
+  "producer": "03538e606feed2ecf2bdad9ae090e9ee5d62f5bc",
+  "diagnostics": []
+ },
+ "m2-integer-lambda": {
+  "complete": true,
+  "producer": "03538e606feed2ecf2bdad9ae090e9ee5d62f5bc",
+  "diagnostics": []
+ },
+ "m2-integer-partial-high": {
+  "complete": false,
+  "producer": "03538e606feed2ecf2bdad9ae090e9ee5d62f5bc",
+  "diagnostics": [
+   {
+    "code": "E0478",
+    "severity": "error",
+    "message": "the result type depends on a fixed argument inside a function or constructor type",
+    "primary": {
+     "end": {
+      "column": 47,
+      "line": 3,
+      "offset": 158
+     },
+     "file": "m2-integer-partial-high.bnt",
+     "label": "the inner type cannot be written without the fixed argument",
+     "start": {
+      "column": 13,
+      "line": 3,
+      "offset": 124
+     }
+    },
+    "notes": [],
+    "helps": [
+     {
+      "edits": [],
+      "message": "write a `lambda ... end lambda` that takes the placeholder values as parameters and makes the call"
+     }
+    ]
+   }
+  ]
+ },
+ "m2-integer-partial-low": {
+  "complete": false,
+  "producer": "03538e606feed2ecf2bdad9ae090e9ee5d62f5bc",
+  "diagnostics": [
+   {
+    "code": "E0478",
+    "severity": "error",
+    "message": "the result type depends on a fixed argument inside a function or constructor type",
+    "primary": {
+     "end": {
+      "column": 46,
+      "line": 3,
+      "offset": 161
+     },
+     "file": "m2-integer-partial-low.bnt",
+     "label": "the inner type cannot be written without the fixed argument",
+     "start": {
+      "column": 13,
+      "line": 3,
+      "offset": 128
+     }
+    },
+    "notes": [],
+    "helps": [
+     {
+      "edits": [],
+      "message": "write a `lambda ... end lambda` that takes the placeholder values as parameters and makes the call"
+     }
+    ]
+   }
+  ]
+ },
+ "m2-integer-pipe": {
+  "complete": false,
+  "producer": "03538e606feed2ecf2bdad9ae090e9ee5d62f5bc",
+  "diagnostics": [
+   {
+    "code": "E0478",
+    "severity": "error",
+    "message": "the result type depends on a fixed argument inside a function or constructor type",
+    "primary": {
+     "end": {
+      "column": 51,
+      "line": 3,
+      "offset": 166
+     },
+     "file": "m2-integer-pipe.bnt",
+     "label": "the inner type cannot be written without the fixed argument",
+     "start": {
+      "column": 18,
+      "line": 3,
+      "offset": 133
+     }
+    },
+    "notes": [],
+    "helps": [
+     {
+      "edits": [],
+      "message": "write a `lambda ... end lambda` that takes the placeholder values as parameters and makes the call"
+     }
+    ]
+   }
+  ]
+ },
+ "m3-w0405-checkhost": {
+  "complete": true,
+  "producer": "03538e606feed2ecf2bdad9ae090e9ee5d62f5bc",
+  "diagnostics": [
+   {
+    "code": "W0405",
+    "severity": "warning",
+    "message": "this host pattern matches only IPv4-mapped IPv6 addresses",
+    "primary": {
+     "end": {
+      "column": 59,
+      "line": 3,
+      "offset": 134
+     },
+     "file": "m3-w0405-checkhost.bnt",
+     "label": "matches only ::ffff:0:0/96",
+     "start": {
+      "column": 41,
+      "line": 3,
+      "offset": 116
+     }
+    },
+    "notes": [
+     "a target with an IPv4-mapped IPv6 address is rejected as an invalid target, so no target can match this pattern"
+    ],
+    "helps": [
+     {
+      "edits": [],
+      "message": "to allow an IPv4 address, write it in IPv4 form, such as `192.0.2.1`"
+     }
+    ]
+   }
+  ]
+ },
+ "m3-w0405-effect": {
+  "complete": true,
+  "producer": "03538e606feed2ecf2bdad9ae090e9ee5d62f5bc",
+  "diagnostics": [
+   {
+    "code": "W0405",
+    "severity": "warning",
+    "message": "this host pattern matches only IPv4-mapped IPv6 addresses",
+    "primary": {
+     "end": {
+      "column": 62,
+      "line": 2,
+      "offset": 102
+     },
+     "file": "m3-w0405-effect.bnt",
+     "label": "matches only ::ffff:0:0/96",
+     "start": {
+      "column": 44,
+      "line": 2,
+      "offset": 84
+     }
+    },
+    "notes": [
+     "a target with an IPv4-mapped IPv6 address is rejected as an invalid target, so no target can match this pattern"
+    ],
+    "helps": [
+     {
+      "edits": [],
+      "message": "to allow an IPv4 address, write it in IPv4 form, such as `192.0.2.1`"
+     }
+    ]
+   }
+  ]
+ }
+}

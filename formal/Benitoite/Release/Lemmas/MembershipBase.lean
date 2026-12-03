@@ -5,10 +5,10 @@ import Benitoite.Release.RangeInst
 /-!
 # 値の所属の葉の規則（V-Checked）の逆転と範囲の拡大
 
-設計書 01-12「型付け規則」の V-Checked について、逆転（`HasTypeVQ.checked_iff`）、範囲の拡大（意味の包含・被覆・
+設計書 01-12「Typing rules」の V-Checked について、逆転（`HasTypeVQ.checked_iff`）、範囲の拡大（意味の包含・被覆・
 Top への拡大）、範囲付きの値型の閉じた値の標準形（`HasTypeVQ.canonical_opaque`）と閉じた値の範囲の拡大を置く。
-拡大は葉の規則の補題に限り、関数の型・リストなどの内側へ範囲を広げる共変の規則は置かない（L20 の段末の確認
-「非関数の共変なし」）。保存の証明（`E_OpPrim` の捕捉した引数の Top への拡大）が使うので、`Release/Lemmas/PresMain.lean`
+拡大は葉の規則の補題に限り、関数の型・リストなどの内側へ範囲を広げる共変の規則は置かない
+（関数でない型の共変の拡大を置かない）。保存の証明（`E_OpPrim` の捕捉した引数の Top への拡大）が使うので、`Release/Lemmas/PresMain.lean`
 より前に置く。旧の像での同値と小例は `Release/Lemmas/Membership.lean` にある。
 -/
 
@@ -131,7 +131,7 @@ theorem HasTypeVQ.widen_opaque {Ψ C v o R R'} (h : HasTypeVQ P B Ψ Q C [] v (.
   · exact h.checked_widen hs
   · exact h.checkedRequest_widen hs
 
-/-- 閉じた値の Top への拡大（L20.5 の `E_OpPrim` が、捕捉した引数を Top の型へ広げるときに使う）。 -/
+/-- 閉じた値の Top への拡大（`E_OpPrim` の保存の場合が、捕捉した引数を Top の型へ広げるときに使う）。 -/
 theorem HasTypeVQ.widen_opaque_top {Ψ C v o R} (h : HasTypeVQ P B Ψ Q C [] v (.opaque o (.fixed R))) :
     HasTypeVQ P B Ψ Q C [] v (.opaqueTop o) :=
   h.widen_opaque (Scope.Domain.Range.sub_top R)
@@ -184,11 +184,11 @@ theorem HasTypeVsQ.widen_topRanges {Ψ C ws ts es} {s : PrimSig} {rs : List Scop
         (ih hvs (fun q hq => hwf q (List.mem_cons_of_mem _ hq)))
 
 
-/-! ## 捕捉した引数の、節の添字への拡大（`E_OpPrim`、L40.6c） -/
+/-! ## 捕捉した引数の、節の添字への拡大（`E_OpPrim`。設計書 01-12「Handlers」） -/
 
 /-- 一つの引数の被覆による拡大。引数の型を呼び出しの範囲の列で具体化した型の閉じた値は、列の各範囲を覆う範囲 S の
 列で具体化した型を持つ。具体化が変えるのは最上位の対象の位置だけなので、拡大は葉の値の補題（`widen_opaque`）と
-被覆の健全性（`Range.Covers.sound`）で済む（判断 11 の、R への所属と R の S への被覆から S への所属を得る補題）。 -/
+被覆の健全性（`Range.Covers.sound`）で済む（R への所属と R の S への被覆から S への所属を得る補題。設計書 01-12「Handlers」の節の添字）。 -/
 theorem HasTypeVQ.widen_instTarget_covers {Ψ C v ts es} {p : Ty} {rs : List Scope.Domain.Range}
     {S : Scope.Domain.Range} {n : Nat} (hn : rs.length = n)
     (hp : ∀ o ix, p = .opaque o ix → ix.WF n) (hcov : ∀ r ∈ rs, S.Covers r)

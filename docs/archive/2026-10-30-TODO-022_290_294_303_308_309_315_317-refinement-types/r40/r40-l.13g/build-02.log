@@ -1,0 +1,52 @@
+# 2回目の build（ListLiteralEntryExamples の対象のビルド）の末尾。依存の再生の警告は省いた。
+ℹ [1037/1037] Built Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples (108s)
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:562:0: q01 証明書なし: ("rejected", [0, 0, 1], "type or certificate check failed")
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:563:0: q01 証明書あり: ("rejected", [0, 0, 1], "type or certificate check failed")
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:564:0: q01 閉じない問い合わせ: [([0, 0, 1, 0, 2, 1],
+    [Pred.le (Term.integer (-9223372036854775808)) (Term.var 0),
+      Pred.le (Term.var 0) (Term.integer 9223372036854775807), Pred.eq (Term.var 0) (Term.integer (Int.ofNat 1))],
+    (Pred.le (Term.integer 0) (Term.var 0)).and (Pred.lt (Term.var 0) (Term.measure Measure.listLength (Term.var 1))))]
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:571:0: q09 証明書なし: ("rejected", [0, 1, 1], "type or certificate check failed")
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:572:0: q09 証明書あり: ("rejected", [0, 1, 1], "type or certificate check failed")
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:573:0: q09 閉じない問い合わせ: [([0, 1, 1, 0, 2, 1],
+    [Pred.le (Term.integer (-9223372036854775808)) (Term.var 0),
+      Pred.le (Term.var 0) (Term.integer 9223372036854775807), Pred.eq (Term.var 0) (Term.integer (Int.ofNat 3))],
+    Pred.eq (Term.var 0) (Term.measure Measure.listLength (Term.var 1)))]
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:581:0: q11 証明書なし: ("rejected", [0, 2, 1], "type or certificate check failed")
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:582:0: q11 証明書あり: ("rejected", [0, 2, 1], "type or certificate check failed")
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:583:0: q11 閉じない問い合わせ: [([0, 2, 1, 0, 2, 3, 0],
+    [Pred.lt (Term.var 0) (Term.measure Measure.listLength (Term.var 2)),
+      Pred.le (Term.integer (-9223372036854775808)) (Term.var 0),
+      Pred.le (Term.var 0) (Term.integer 9223372036854775807)],
+    Pred.lt (Term.var 0) (Term.integer 3))]
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:589:0: スカラー（括弧の頭） 証明書なし: ("rejected", [0, 1, 1], "type or certificate check failed")
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:592:0: '_private.Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples.0.Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples.append_lookup' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:593:0: '_private.Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples.0.Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples.tail_lookup' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:594:0: '_private.Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples.0.Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples.certifiedInput' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:595:0: '_private.Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples.0.Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples.accepted' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:596:0: '_private.Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples.0.Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples.rejected' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:597:0: '_private.Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples.0.Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples.stdCertifiedInput' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:598:0: '_private.Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples.0.Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples.stdAccepted' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:599:0: '_private.Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples.0.Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples.stdRejected' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Build completed successfully (1037 jobs).
+[remote-lake] host-wait=0s
+[remote-lake] sync=1s run=109s rc=0 host=<host>
+real 109.87
+user 0.05
+sys 0.10

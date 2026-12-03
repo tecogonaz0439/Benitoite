@@ -1,0 +1,254 @@
+{"unknownBuiltins": [],
+ "trustedImplementations": 0,
+ "trustedFunctions": 0,
+ "scopeRuns":
+ [{"legacy": {"wholeOperations": 0, "stopped": null},
+   "key": {"surfacePreorder": 0, "definition": "fn:45"},
+   "at": {"wholeOperations": 0, "stopped": null}},
+  {"legacy": {"wholeOperations": 0, "stopped": null},
+   "key": {"surfacePreorder": 0, "definition": "fn:46"},
+   "at": {"wholeOperations": 0, "stopped": null}},
+  {"legacy": {"wholeOperations": 0, "stopped": null},
+   "key": {"surfacePreorder": 0, "definition": "fn:47"},
+   "at": {"wholeOperations": 0, "stopped": null}},
+  {"legacy": {"wholeOperations": 0, "stopped": null},
+   "key": {"surfacePreorder": 0, "definition": "Benitoite.Option.okOr"},
+   "at": {"wholeOperations": 0, "stopped": null}},
+  {"legacy": {"wholeOperations": 1, "stopped": null},
+   "key": {"surfacePreorder": 0, "definition": "Benitoite.Result.mapError"},
+   "at": {"wholeOperations": 0, "stopped": null}}],
+ "result": {"ok": true},
+ "recordsOk": true,
+ "proofExchange":
+ {"stage": "collected",
+  "round": 1,
+  "reason": null,
+  "observations":
+  [{"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer", "string"],
+     "productionLimit": 100000,
+     "priority": 0,
+     "premises":
+     [{"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq": {"right": {"var": {"index": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}}],
+     "path": [0, 0, 1, 1, 0, 0, 0, 0],
+     "index": 0,
+     "goal": "truth",
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": true,
+      "closeValues": true,
+      "bindingMode": "related"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer", "string"],
+     "productionLimit": 100000,
+     "priority": 1,
+     "premises":
+     [{"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq": {"right": {"var": {"index": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}}],
+     "path": [0, 0, 1, 1, 0, 0, 0, 0],
+     "index": 0,
+     "goal": "truth",
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": true,
+      "closeValues": false,
+      "bindingMode": "related"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer", "string"],
+     "productionLimit": 100000,
+     "priority": 2,
+     "premises":
+     [{"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}}],
+     "path": [0, 0, 1, 1, 0, 0, 0, 0],
+     "index": 0,
+     "goal": "truth",
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": true,
+      "closeValues": true,
+      "bindingMode": "ordinary"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer", "string"],
+     "productionLimit": 100000,
+     "priority": 3,
+     "premises":
+     [{"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq": {"right": {"var": {"index": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}}],
+     "path": [0, 0, 1, 1, 0, 0, 0, 0],
+     "index": 0,
+     "goal": "truth",
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": false,
+      "closeValues": true,
+      "bindingMode": "related"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer", "string"],
+     "productionLimit": 100000,
+     "priority": 4,
+     "premises":
+     [{"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq": {"right": {"var": {"index": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}}],
+     "path": [0, 0, 1, 1, 0, 0, 0, 0],
+     "index": 0,
+     "goal": "truth",
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": false,
+      "closeValues": false,
+      "bindingMode": "related"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer", "string"],
+     "productionLimit": 100000,
+     "priority": 5,
+     "premises":
+     [{"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}}],
+     "path": [0, 0, 1, 1, 0, 0, 0, 0],
+     "index": 0,
+     "goal": "truth",
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": false,
+      "closeValues": true,
+      "bindingMode": "ordinary"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"}],
+  "basis":
+  {"stdlibSha256":
+   "6aa2688e46016ae7f8fc03fdf9d27e0d1615699797e72aec1cc4656ee4e7c0d1",
+   "proofSteps": {"value": 100000, "source": "--proof-steps"},
+   "proofMultiplier": 10,
+   "key":
+   {"name": null,
+    "kind": "program",
+    "input": "testdata/effects/first-release-try.bnt",
+    "group": "golden"},
+   "entry": {"variant": "original", "target": null, "mode": "program"},
+   "corpusSha256":
+   "da5f9a0dd1d0968037246c7f07c19e96e64923c72ff95b774c6ad6ce7243d23e",
+   "builtinsSha256":
+   "2be0703ddcb92be97ce22c6ccbd582ec5e1693093b38aa2be32bd2496d87ca1a"}},
+ "preparationNanos": 327568681,
+ "input": "testdata/effects/first-release-try.bnt",
+ "implementations": 0,
+ "implNamesOk": true,
+ "handlerObservations": [],
+ "group": "golden",
+ "effectiveDefaultProofSteps": 100000,
+ "definitions": 5,
+ "definition": null,
+ "constructorsOk": true,
+ "checkNanos": [25045686],
+ "atoms":
+ [{"name": {"value": "Log.Log", "ix": {"fixed": "top"}}},
+  {"name": {"value": "File.Read", "ix": {"fixed": "top"}}},
+  {"name": {"value": "Assert.Check", "ix": {"fixed": "top"}}},
+  {"name": {"value": "Process.Exit", "ix": {"fixed": "top"}}},
+  {"name": {"value": "Clock.Time", "ix": {"fixed": "top"}}},
+  {"name": {"value": "File.Write", "ix": {"fixed": "top"}}},
+  {"name": {"value": "IO.Process.Run", "ix": {"fixed": "top"}}},
+  {"name": {"value": "Console.Read", "ix": {"fixed": "top"}}},
+  {"name": {"value": "Console.Write", "ix": {"fixed": "top"}}},
+  {"name": {"value": "IO.Random.Generate", "ix": {"fixed": "top"}}},
+  {"name": {"value": "Network.Http.Listen", "ix": {"fixed": "top"}}},
+  {"name": {"value": "Network.Http.Connect", "ix": {"fixed": "top"}}},
+  {"name": {"value": "IO.Process.Environment", "ix": {"fixed": "top"}}},
+  {"name": {"value": "File.Read", "ix": {"rvar": 0}}},
+  {"name": {"value": "File.Write", "ix": {"rvar": 0}}},
+  {"rho": {"index": 0}},
+  {"name": {"value": "State", "ix": {"fixed": "top"}}}]}

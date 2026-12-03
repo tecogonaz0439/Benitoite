@@ -1,0 +1,1161 @@
+[
+  {
+    "label": "list-lib",
+    "command": "cargo test -p benitoite --lib -- --list",
+    "returncode": 0,
+    "seconds": 27.02,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 25.77s",
+      "2151 tests, 0 benchmarks"
+    ],
+    "size": 178372,
+    "sha256": "b77d39ca0d1515adac538ea458ffb695acc6b31754ae814d3d21366a1959ba07"
+  },
+  {
+    "label": "list-refinement_domains",
+    "command": "cargo test -p benitoite --test refinement_domains -- --list",
+    "returncode": 0,
+    "seconds": 4.38,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.40s",
+      "64 tests, 0 benchmarks"
+    ],
+    "size": 3204,
+    "sha256": "5fd0ec46165522d48d5595abfbcbf4d089d1441d6679e70a8b97e511ab634345"
+  },
+  {
+    "label": "list-desugar_export",
+    "command": "cargo test -p benitoite --test desugar_export -- --list",
+    "returncode": 0,
+    "seconds": 3.38,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.39s",
+      "69 tests, 0 benchmarks"
+    ],
+    "size": 3738,
+    "sha256": "1bc76f225033d2f446e5df2af5128fe2cf9336287c3695b12390962cac68795b"
+  },
+  {
+    "label": "list-stdlib_doc_examples",
+    "command": "cargo test -p benitoite --test stdlib_doc_examples -- --list",
+    "returncode": 0,
+    "seconds": 1.59,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.59s",
+      "1 test, 0 benchmarks"
+    ],
+    "size": 403,
+    "sha256": "1368057c82331941fc4efdf7c76ffb07cdd427aabd1e4cf57d2abc805fd45899"
+  },
+  {
+    "label": "list-golden",
+    "command": "cargo test -p benitoite --test golden -- --list",
+    "returncode": 0,
+    "seconds": 1.77,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.78s",
+      "2 tests, 0 benchmarks"
+    ],
+    "size": 394,
+    "sha256": "0e520e3262815816bebbef88f3a3c362aa0f34c4e889ce9d2d90d4640951b736"
+  },
+  {
+    "label": "exact-list_at_calls_follow_lean_entry",
+    "command": "cargo test -p benitoite --test refinement_domains -- --exact list_at_calls_follow_lean_entry",
+    "returncode": 0,
+    "seconds": 0.86,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.69s"
+    ],
+    "size": 405,
+    "sha256": "d15850c74af2d49f5a17aa869e13502a11b600a9df2717e9d0ce664f560bf89c"
+  },
+  {
+    "label": "exact-range_get_from_calls_follow_lean_entry",
+    "command": "cargo test -p benitoite --test refinement_domains -- --exact range_get_from_calls_follow_lean_entry",
+    "returncode": 0,
+    "seconds": 0.67,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.55s"
+    ],
+    "size": 412,
+    "sha256": "ef0ac27f74b1982912bd63b3d6916de3a240c9fb74e6fbef2ffe98310f352867"
+  },
+  {
+    "label": "exact-list_literal_lengths_follow_lean_entry",
+    "command": "cargo test -p benitoite --test refinement_domains -- --exact list_literal_lengths_follow_lean_entry",
+    "returncode": 0,
+    "seconds": 0.73,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.61s"
+    ],
+    "size": 412,
+    "sha256": "e9cf7d964985bb31aff2d848b8b24379ebd57aeff0cfd2a5ce2ba958b1029115"
+  },
+  {
+    "label": "exact-list_literal_arguments_follow_lean_entry",
+    "command": "cargo test -p benitoite --test refinement_domains -- --exact list_literal_arguments_follow_lean_entry",
+    "returncode": 0,
+    "seconds": 0.96,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.86s"
+    ],
+    "size": 414,
+    "sha256": "c367de63f16871be99292a243795a87dc5bd56d66c9f29acc0bab37d4cf80387"
+  },
+  {
+    "label": "exact-parenthesized_values_follow_lean_entry",
+    "command": "cargo test -p benitoite --test refinement_domains -- --exact parenthesized_values_follow_lean_entry",
+    "returncode": 0,
+    "seconds": 0.56,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.43s"
+    ],
+    "size": 412,
+    "sha256": "d8e2fa304c7d5abf873bd84bc74fff92b949d058036d70e794c82b63cb0eb050"
+  },
+  {
+    "label": "exact-range_get_from_projection_rows_follow_lean_entry",
+    "command": "cargo test -p benitoite --test refinement_domains -- --exact range_get_from_projection_rows_follow_lean_entry",
+    "returncode": 0,
+    "seconds": 0.85,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.69s"
+    ],
+    "size": 422,
+    "sha256": "7d892f65a479b40e9a0ebfba2aeb963c5f25a80596b4bb70b4b0a1ff877892ae"
+  },
+  {
+    "label": "exact-safe_list_access_returns_the_selected_element",
+    "command": "cargo test -p benitoite --test refinement_domains -- --exact safe_list_access_returns_the_selected_element",
+    "returncode": 0,
+    "seconds": 0.32,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.19s"
+    ],
+    "size": 419,
+    "sha256": "9865abbb2911c7e11a69e5732c109c52ae9a237a78c92e00506de621c2792757"
+  },
+  {
+    "label": "exact-o131_list_length",
+    "command": "cargo test -p benitoite --test refinement_domains -- --exact o131_list_length",
+    "returncode": 0,
+    "seconds": 0.32,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.19s"
+    ],
+    "size": 390,
+    "sha256": "1837f663bed4b3b20b7b466429e93ad137ce22b44655b2ba78973c6827720cb7"
+  },
+  {
+    "label": "exact-list_map_filter_bodies_check_as_user_definitions",
+    "command": "cargo test -p benitoite --test refinement_domains -- --exact list_map_filter_bodies_check_as_user_definitions",
+    "returncode": 0,
+    "seconds": 0.55,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.43s"
+    ],
+    "size": 422,
+    "sha256": "21d41116760db023d7a96e7983ffd906a7353813de18a981706f748d01c36a96"
+  },
+  {
+    "label": "exact-range_checked_annotations_follow_lean_entry",
+    "command": "cargo test -p benitoite --test refinement_domains -- --exact range_checked_annotations_follow_lean_entry",
+    "returncode": 0,
+    "seconds": 0.79,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.69s"
+    ],
+    "size": 417,
+    "sha256": "123d9c04b9d4fc315ad3e39a33eb61e320588e58c31a57c898308c9a328326e3"
+  },
+  {
+    "label": "exact-typeck-effects-tests-all_standard_library_sources_are_checked_without_diagnostics",
+    "command": "cargo test -p benitoite --lib -- --exact typeck::effects::tests::all_standard_library_sources_are_checked_without_diagnostics",
+    "returncode": 0,
+    "seconds": 0.45,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.34s"
+    ],
+    "size": 444,
+    "sha256": "f2344b291bcf4918a6513fd832409cbea3db6065b0e0be8f4a1dcae57f1ea314"
+  },
+  {
+    "label": "exact-ir-desugar-tests-all_stdlib_sources_and_module_definition_order_and_names",
+    "command": "cargo test -p benitoite --lib -- --exact ir::desugar::tests::all_stdlib_sources_and_module_definition_order_and_names",
+    "returncode": 0,
+    "seconds": 0.51,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.38s"
+    ],
+    "size": 436,
+    "sha256": "0bc59f3572b2b964713c54b035707257887aae44423a1268a8eabb01e2f8ebcc"
+  },
+  {
+    "label": "exact-resolve-tests-all_stdlib_sources_resolve",
+    "command": "cargo test -p benitoite --lib -- --exact resolve::tests::all_stdlib_sources_resolve",
+    "returncode": 0,
+    "seconds": 0.2,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.06s"
+    ],
+    "size": 402,
+    "sha256": "54ff4aeca1a4825011281fd79815e12627c58d1055476642a7b8bdb7c858ee97"
+  },
+  {
+    "label": "exact-pipeline-tests-cli_entry_checks_reachable_standard_bodies_only",
+    "command": "cargo test -p benitoite --lib -- --exact pipeline::tests::cli_entry_checks_reachable_standard_bodies_only",
+    "returncode": 0,
+    "seconds": 0.25,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.10s"
+    ],
+    "size": 424,
+    "sha256": "c9dab3a6416f7003d46774fe9c2361e4b6503e12f4babe2a9c7de36802b1dfda"
+  },
+  {
+    "label": "exact-batch3-export_batch3_range",
+    "command": "cargo test -p benitoite --test desugar_export -- --exact batch3::export_batch3_range",
+    "returncode": 0,
+    "seconds": 0.68,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 68 filtered out; finished in 0.53s"
+    ],
+    "size": 393,
+    "sha256": "bcbcf68bbbc058f82cb2d72a8007bad4a8316536b1d6b7e0e67febfe758bdd73"
+  },
+  {
+    "label": "exact-batch3-export_batch4_checked_lists",
+    "command": "cargo test -p benitoite --test desugar_export -- --exact batch3::export_batch4_checked_lists",
+    "returncode": 0,
+    "seconds": 1.16,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 68 filtered out; finished in 1.04s"
+    ],
+    "size": 401,
+    "sha256": "202b94c0754a0f4d36dd3ebbc54abf50882e40228532625b972c734d5dc4e31c"
+  },
+  {
+    "label": "exact-export_interval_identity",
+    "command": "cargo test -p benitoite --test desugar_export -- --exact export_interval_identity",
+    "returncode": 0,
+    "seconds": 6.13,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 68 filtered out; finished in 6.00s"
+    ],
+    "size": 390,
+    "sha256": "cdf91dcec7d9155903c8016726e255d2ba8be05b5b4956d783f1206817fbf988"
+  },
+  {
+    "label": "exact-export_interval_manifest",
+    "command": "cargo test -p benitoite --test desugar_export -- --exact export_interval_manifest",
+    "returncode": 0,
+    "seconds": 10.26,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 68 filtered out; finished in 10.10s"
+    ],
+    "size": 391,
+    "sha256": "d4b6edb6cf71ce144cbe09cff3e2ef71673862984a526c919c4b627264e34d82"
+  },
+  {
+    "label": "all-refinement_domains",
+    "command": "cargo test -p benitoite --test refinement_domains",
+    "returncode": 0,
+    "seconds": 11.47,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.56s",
+      "test result: ok. 64 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.84s"
+    ],
+    "size": 3679,
+    "sha256": "5ca5c6ed2d21815b0abc10a64210fafa80f166abc6a8c7d0a8fdbf0a8ee78471"
+  },
+  {
+    "label": "all-desugar_export",
+    "command": "cargo test -p benitoite --test desugar_export",
+    "returncode": 0,
+    "seconds": 16.51,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 68 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 16.35s"
+    ],
+    "size": 4258,
+    "sha256": "9f7c4128954bbb04ddd598eb8dc85886ddc3fba117c7ec7aae02c76fcca39f9a"
+  },
+  {
+    "label": "all-stdlib_doc_examples",
+    "command": "cargo test -p benitoite --test stdlib_doc_examples",
+    "returncode": 0,
+    "seconds": 1.54,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.43s"
+    ],
+    "size": 414,
+    "sha256": "87350990e308993c16bd39fb63ac97bd4c0e282ec56ba65cc9a569961a09a502"
+  },
+  {
+    "label": "all-golden",
+    "command": "cargo test -p benitoite --test golden",
+    "returncode": 101,
+    "seconds": 67.26,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 67.12s"
+    ],
+    "size": 16405,
+    "sha256": "b7aed78fd7969b8cfaabaa26759e8628103b010bd3a2ca967ce24e266d98ca76"
+  },
+  {
+    "label": "build",
+    "command": "cargo build -p benitoite --all-targets",
+    "returncode": 0,
+    "seconds": 21.0,
+    "summary": [
+      "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 20.89s"
+    ],
+    "size": 236,
+    "sha256": "02caec26e00b587b3fdac54321b6431b861329cd7588b491c4eb2a604a89c417"
+  },
+  {
+    "label": "clippy",
+    "command": "cargo clippy -p benitoite --all-targets -- -D warnings",
+    "returncode": 0,
+    "seconds": 8.61,
+    "summary": [
+      "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.50s"
+    ],
+    "size": 235,
+    "sha256": "c62afc0d9487e727008c1988691f341e5cd2c6497c203ba5c3f066b11383c395"
+  },
+  {
+    "label": "fmt",
+    "command": "cargo fmt --all -- --check",
+    "returncode": 0,
+    "seconds": 3.89,
+    "summary": [],
+    "size": 78,
+    "sha256": "d2993bc68ad9a63f711c8f5473155e2ba00fdcd461220cc3849185f2f9ad93e6"
+  },
+  {
+    "label": "list-lib",
+    "command": "cargo test -p benitoite --lib -- --list",
+    "returncode": 0,
+    "seconds": 9.1,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.89s",
+      "2151 tests, 0 benchmarks"
+    ],
+    "size": 178371,
+    "sha256": "9a1843155aaf052c53b40dd43fc4a49ce9277def3d0115cfff07a98f3553b206"
+  },
+  {
+    "label": "list-refinement_domains",
+    "command": "cargo test -p benitoite --test refinement_domains -- --list",
+    "returncode": 0,
+    "seconds": 4.44,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.47s",
+      "64 tests, 0 benchmarks"
+    ],
+    "size": 3204,
+    "sha256": "c5f5695fb3dc164541cf8105c51031e6b1a0c578a0170e050dcaf47dd2fa3cce"
+  },
+  {
+    "label": "list-desugar_export",
+    "command": "cargo test -p benitoite --test desugar_export -- --list",
+    "returncode": 0,
+    "seconds": 2.0,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.02s",
+      "69 tests, 0 benchmarks"
+    ],
+    "size": 3738,
+    "sha256": "9894f48ebf26762f16767b80c080f75e47244bdd2fd880d557059dc87c9358c7"
+  },
+  {
+    "label": "list-stdlib_doc_examples",
+    "command": "cargo test -p benitoite --test stdlib_doc_examples -- --list",
+    "returncode": 0,
+    "seconds": 1.47,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.52s",
+      "1 test, 0 benchmarks"
+    ],
+    "size": 403,
+    "sha256": "2082c85503840b25e73a9f7637e1a60717811576fe03667a2324ee7b4299b4d9"
+  },
+  {
+    "label": "list-golden",
+    "command": "cargo test -p benitoite --test golden -- --list",
+    "returncode": 0,
+    "seconds": 1.6,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.56s",
+      "2 tests, 0 benchmarks"
+    ],
+    "size": 394,
+    "sha256": "997cf4c2386f7a09e252f4f60dbbe5d8f6e1a9b42b3e825471cb011727d11fd7"
+  },
+  {
+    "label": "exact-list_at_calls_follow_lean_entry",
+    "command": "cargo test -p benitoite --test refinement_domains -- --exact list_at_calls_follow_lean_entry",
+    "returncode": 0,
+    "seconds": 0.83,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.68s"
+    ],
+    "size": 405,
+    "sha256": "cfd62cc917a2af41f5a460022531a2bf05a8cebc5caecebe5972ce50a142e7d6"
+  },
+  {
+    "label": "exact-range_get_from_calls_follow_lean_entry",
+    "command": "cargo test -p benitoite --test refinement_domains -- --exact range_get_from_calls_follow_lean_entry",
+    "returncode": 0,
+    "seconds": 0.66,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.55s"
+    ],
+    "size": 412,
+    "sha256": "ef0ac27f74b1982912bd63b3d6916de3a240c9fb74e6fbef2ffe98310f352867"
+  },
+  {
+    "label": "exact-list_literal_lengths_follow_lean_entry",
+    "command": "cargo test -p benitoite --test refinement_domains -- --exact list_literal_lengths_follow_lean_entry",
+    "returncode": 0,
+    "seconds": 0.73,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.61s"
+    ],
+    "size": 412,
+    "sha256": "e9cf7d964985bb31aff2d848b8b24379ebd57aeff0cfd2a5ce2ba958b1029115"
+  },
+  {
+    "label": "exact-list_literal_arguments_follow_lean_entry",
+    "command": "cargo test -p benitoite --test refinement_domains -- --exact list_literal_arguments_follow_lean_entry",
+    "returncode": 0,
+    "seconds": 1.01,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.86s"
+    ],
+    "size": 414,
+    "sha256": "c367de63f16871be99292a243795a87dc5bd56d66c9f29acc0bab37d4cf80387"
+  },
+  {
+    "label": "exact-parenthesized_values_follow_lean_entry",
+    "command": "cargo test -p benitoite --test refinement_domains -- --exact parenthesized_values_follow_lean_entry",
+    "returncode": 0,
+    "seconds": 0.56,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.43s"
+    ],
+    "size": 412,
+    "sha256": "04b462f6e9806537287e25772293bedc273fa9302209750fc41fe32750b5aa43"
+  },
+  {
+    "label": "exact-range_get_from_projection_rows_follow_lean_entry",
+    "command": "cargo test -p benitoite --test refinement_domains -- --exact range_get_from_projection_rows_follow_lean_entry",
+    "returncode": 0,
+    "seconds": 0.84,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.69s"
+    ],
+    "size": 422,
+    "sha256": "6c692deaf1eee5e3191b210cb8439650fd8fd013f09a189bf2f64a4bf789afee"
+  },
+  {
+    "label": "exact-safe_list_access_returns_the_selected_element",
+    "command": "cargo test -p benitoite --test refinement_domains -- --exact safe_list_access_returns_the_selected_element",
+    "returncode": 0,
+    "seconds": 0.32,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.19s"
+    ],
+    "size": 419,
+    "sha256": "07e92691394eec080fef37938f1752858fc875df26e8efd26ec0eac790891e8b"
+  },
+  {
+    "label": "exact-o131_list_length",
+    "command": "cargo test -p benitoite --test refinement_domains -- --exact o131_list_length",
+    "returncode": 0,
+    "seconds": 0.32,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.19s"
+    ],
+    "size": 390,
+    "sha256": "1837f663bed4b3b20b7b466429e93ad137ce22b44655b2ba78973c6827720cb7"
+  },
+  {
+    "label": "exact-list_map_filter_bodies_check_as_user_definitions",
+    "command": "cargo test -p benitoite --test refinement_domains -- --exact list_map_filter_bodies_check_as_user_definitions",
+    "returncode": 0,
+    "seconds": 0.54,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.42s"
+    ],
+    "size": 422,
+    "sha256": "cfc5e336e6410e42fd98dcad35dd018dc23cca61e09d02bdd1f75520d11662c4"
+  },
+  {
+    "label": "exact-range_checked_annotations_follow_lean_entry",
+    "command": "cargo test -p benitoite --test refinement_domains -- --exact range_checked_annotations_follow_lean_entry",
+    "returncode": 0,
+    "seconds": 0.81,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.69s"
+    ],
+    "size": 417,
+    "sha256": "f52c7389922a2f1eecd5b98b24527468553bc8e667547f6c15cfe006d3d4b9b5"
+  },
+  {
+    "label": "exact-typeck-effects-tests-all_standard_library_sources_are_checked_without_diagnostics",
+    "command": "cargo test -p benitoite --lib -- --exact typeck::effects::tests::all_standard_library_sources_are_checked_without_diagnostics",
+    "returncode": 0,
+    "seconds": 0.49,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.37s"
+    ],
+    "size": 444,
+    "sha256": "ae1b9b7436ab437edaae1260d8c647e112c41dc333f550788fe27db59ca35cd3"
+  },
+  {
+    "label": "exact-ir-desugar-tests-all_stdlib_sources_and_module_definition_order_and_names",
+    "command": "cargo test -p benitoite --lib -- --exact ir::desugar::tests::all_stdlib_sources_and_module_definition_order_and_names",
+    "returncode": 0,
+    "seconds": 0.5,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.38s"
+    ],
+    "size": 436,
+    "sha256": "0bc59f3572b2b964713c54b035707257887aae44423a1268a8eabb01e2f8ebcc"
+  },
+  {
+    "label": "exact-resolve-tests-all_stdlib_sources_resolve",
+    "command": "cargo test -p benitoite --lib -- --exact resolve::tests::all_stdlib_sources_resolve",
+    "returncode": 0,
+    "seconds": 0.21,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.06s"
+    ],
+    "size": 402,
+    "sha256": "3332d19753c3e50241cc3585ff8bd572b345a75c0cf00467e8740eb35524666a"
+  },
+  {
+    "label": "exact-pipeline-tests-cli_entry_checks_reachable_standard_bodies_only",
+    "command": "cargo test -p benitoite --lib -- --exact pipeline::tests::cli_entry_checks_reachable_standard_bodies_only",
+    "returncode": 0,
+    "seconds": 0.2,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.10s"
+    ],
+    "size": 424,
+    "sha256": "c9dab3a6416f7003d46774fe9c2361e4b6503e12f4babe2a9c7de36802b1dfda"
+  },
+  {
+    "label": "exact-batch3-export_batch3_range",
+    "command": "cargo test -p benitoite --test desugar_export -- --exact batch3::export_batch3_range",
+    "returncode": 0,
+    "seconds": 0.62,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 68 filtered out; finished in 0.52s"
+    ],
+    "size": 393,
+    "sha256": "755e2aa707e4a7e8c10a4a31ffa5490cb3cc0a05fea83f5cad5330eda81e50c5"
+  },
+  {
+    "label": "exact-batch3-export_batch4_checked_lists",
+    "command": "cargo test -p benitoite --test desugar_export -- --exact batch3::export_batch4_checked_lists",
+    "returncode": 0,
+    "seconds": 1.13,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 68 filtered out; finished in 1.03s"
+    ],
+    "size": 401,
+    "sha256": "0f9a79396751324a18e3095e613912eb934cc64ec164b91063f11c5a048f0b87"
+  },
+  {
+    "label": "exact-export_interval_identity",
+    "command": "cargo test -p benitoite --test desugar_export -- --exact export_interval_identity",
+    "returncode": 0,
+    "seconds": 5.88,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 68 filtered out; finished in 5.75s"
+    ],
+    "size": 390,
+    "sha256": "f9d3019c9c0ad24272131f0ea02588c655b5b061c71e499d6f438e3b4b6dd3a3"
+  },
+  {
+    "label": "exact-export_interval_manifest",
+    "command": "cargo test -p benitoite --test desugar_export -- --exact export_interval_manifest",
+    "returncode": 0,
+    "seconds": 10.16,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 68 filtered out; finished in 10.04s"
+    ],
+    "size": 391,
+    "sha256": "da33a038737e57b76f8c63fd8de63369797c73bc1cc81cd546ecad2c8e88d019"
+  },
+  {
+    "label": "all-refinement_domains",
+    "command": "cargo test -p benitoite --test refinement_domains",
+    "returncode": 0,
+    "seconds": 9.95,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 64 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.81s"
+    ],
+    "size": 3594,
+    "sha256": "429b6649b19ae9d5a57576ec9644fb637ac977950dcbee4e00177389e9614086"
+  },
+  {
+    "label": "all-desugar_export",
+    "command": "cargo test -p benitoite --test desugar_export",
+    "returncode": 0,
+    "seconds": 16.42,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 68 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 16.29s"
+    ],
+    "size": 4258,
+    "sha256": "2f81bde250fb8a680e332717a37209797d2bdbab0a441d60d470677cc310cf4b"
+  },
+  {
+    "label": "all-stdlib_doc_examples",
+    "command": "cargo test -p benitoite --test stdlib_doc_examples",
+    "returncode": 0,
+    "seconds": 1.55,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.44s"
+    ],
+    "size": 414,
+    "sha256": "e9717841ed0891f3c197061885d2ec455b9b300ce80b4eb684636d63bcbfbf75"
+  },
+  {
+    "label": "all-golden",
+    "command": "cargo test -p benitoite --test golden",
+    "returncode": 101,
+    "seconds": 67.27,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 67.16s"
+    ],
+    "size": 15335,
+    "sha256": "f5287b5c9a14b8225cfa297c09fed1e5105def1df3fc3bc4af582e852a1ffe56"
+  },
+  {
+    "label": "build",
+    "command": "cargo build -p benitoite --all-targets",
+    "returncode": 0,
+    "seconds": 10.93,
+    "summary": [
+      "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.80s"
+    ],
+    "size": 236,
+    "sha256": "ef4debd6e4f4ef45504613f904e576799ca236cfac2805b8d87c04be48fef650"
+  },
+  {
+    "label": "clippy",
+    "command": "cargo clippy -p benitoite --all-targets -- -D warnings",
+    "returncode": 0,
+    "seconds": 7.18,
+    "summary": [
+      "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.07s"
+    ],
+    "size": 235,
+    "sha256": "c667ce448e1c410335cc56dff69430f0a8094e9bda1448a7367b2cf7005d8eab"
+  },
+  {
+    "label": "fmt",
+    "command": "cargo fmt --all -- --check",
+    "returncode": 0,
+    "seconds": 3.94,
+    "summary": [],
+    "size": 78,
+    "sha256": "d2993bc68ad9a63f711c8f5473155e2ba00fdcd461220cc3849185f2f9ad93e6"
+  },
+  {
+    "label": "all-lib",
+    "command": "cargo test -p benitoite --lib",
+    "returncode": 101,
+    "seconds": 116.46,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s",
+      "test result: FAILED. 2108 passed; 10 failed; 33 ignored; 0 measured; 0 filtered out; finished in 116.22s"
+    ],
+    "size": 216646,
+    "sha256": "e69a6a95edaa8bee394cbb59f72fc2e81fa533f433545b2762c1ce8e4782e7d6"
+  },
+  {
+    "label": "list-lib",
+    "command": "cargo test -p benitoite --lib -- --list",
+    "returncode": 0,
+    "seconds": 7.61,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.36s",
+      "2151 tests, 0 benchmarks"
+    ],
+    "size": 178371,
+    "sha256": "8ffb41cb47b127ce04df5dcf929d91fb776490cabc37fb13f7a2a321637fd2bc"
+  },
+  {
+    "label": "list-refinement_domains",
+    "command": "cargo test -p benitoite --test refinement_domains -- --list",
+    "returncode": 0,
+    "seconds": 5.07,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.11s",
+      "64 tests, 0 benchmarks"
+    ],
+    "size": 3204,
+    "sha256": "726e2f9734abdc643a4ba6fadc28e0b80e0cfbfb3707c65d09ba7f25784b98d4"
+  },
+  {
+    "label": "list-desugar_export",
+    "command": "cargo test -p benitoite --test desugar_export -- --list",
+    "returncode": 0,
+    "seconds": 1.93,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.91s",
+      "69 tests, 0 benchmarks"
+    ],
+    "size": 3738,
+    "sha256": "71c5cb2d0f2ddc4d9f8dc962280ce3d7f72075a2b6c4de07821535048c09e4c3"
+  },
+  {
+    "label": "list-stdlib_doc_examples",
+    "command": "cargo test -p benitoite --test stdlib_doc_examples -- --list",
+    "returncode": 0,
+    "seconds": 1.52,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.51s",
+      "1 test, 0 benchmarks"
+    ],
+    "size": 403,
+    "sha256": "9eb7ffaebb6ec857f7e1fdbb5a50da9d29c55230c82628d0a04837acc280a9f8"
+  },
+  {
+    "label": "list-golden",
+    "command": "cargo test -p benitoite --test golden -- --list",
+    "returncode": 0,
+    "seconds": 1.59,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.56s",
+      "2 tests, 0 benchmarks"
+    ],
+    "size": 394,
+    "sha256": "997cf4c2386f7a09e252f4f60dbbe5d8f6e1a9b42b3e825471cb011727d11fd7"
+  },
+  {
+    "label": "exact-list_at_calls_follow_lean_entry",
+    "command": "cargo test -p benitoite --test refinement_domains -- --exact list_at_calls_follow_lean_entry",
+    "returncode": 0,
+    "seconds": 0.85,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.69s"
+    ],
+    "size": 405,
+    "sha256": "d15850c74af2d49f5a17aa869e13502a11b600a9df2717e9d0ce664f560bf89c",
+    "list_occurrences": 1
+  },
+  {
+    "label": "exact-range_get_from_calls_follow_lean_entry",
+    "command": "cargo test -p benitoite --test refinement_domains -- --exact range_get_from_calls_follow_lean_entry",
+    "returncode": 0,
+    "seconds": 0.69,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.55s"
+    ],
+    "size": 412,
+    "sha256": "ef0ac27f74b1982912bd63b3d6916de3a240c9fb74e6fbef2ffe98310f352867",
+    "list_occurrences": 1
+  },
+  {
+    "label": "exact-list_literal_lengths_follow_lean_entry",
+    "command": "cargo test -p benitoite --test refinement_domains -- --exact list_literal_lengths_follow_lean_entry",
+    "returncode": 0,
+    "seconds": 0.75,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.61s"
+    ],
+    "size": 412,
+    "sha256": "1a983f670f9126f1cf02d17456ef150788425740f2856b976f1c954cd1e74b89",
+    "list_occurrences": 1
+  },
+  {
+    "label": "exact-list_literal_arguments_follow_lean_entry",
+    "command": "cargo test -p benitoite --test refinement_domains -- --exact list_literal_arguments_follow_lean_entry",
+    "returncode": 0,
+    "seconds": 1.01,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.91s"
+    ],
+    "size": 414,
+    "sha256": "74b7a888c973b56ac34f5e25fb9b1e53c45cf2ca2e533e3d68955378ca257683",
+    "list_occurrences": 1
+  },
+  {
+    "label": "exact-parenthesized_values_follow_lean_entry",
+    "command": "cargo test -p benitoite --test refinement_domains -- --exact parenthesized_values_follow_lean_entry",
+    "returncode": 0,
+    "seconds": 0.54,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.43s"
+    ],
+    "size": 412,
+    "sha256": "04b462f6e9806537287e25772293bedc273fa9302209750fc41fe32750b5aa43",
+    "list_occurrences": 1
+  },
+  {
+    "label": "exact-range_get_from_projection_rows_follow_lean_entry",
+    "command": "cargo test -p benitoite --test refinement_domains -- --exact range_get_from_projection_rows_follow_lean_entry",
+    "returncode": 0,
+    "seconds": 0.83,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.69s"
+    ],
+    "size": 422,
+    "sha256": "7d892f65a479b40e9a0ebfba2aeb963c5f25a80596b4bb70b4b0a1ff877892ae",
+    "list_occurrences": 1
+  },
+  {
+    "label": "exact-safe_list_access_returns_the_selected_element",
+    "command": "cargo test -p benitoite --test refinement_domains -- --exact safe_list_access_returns_the_selected_element",
+    "returncode": 0,
+    "seconds": 0.33,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.20s"
+    ],
+    "size": 419,
+    "sha256": "ccf6ad257d1d7414aa602ca905277dae53783db1045b982d3dc2bce7412ed5df",
+    "list_occurrences": 1
+  },
+  {
+    "label": "exact-o131_list_length",
+    "command": "cargo test -p benitoite --test refinement_domains -- --exact o131_list_length",
+    "returncode": 0,
+    "seconds": 0.32,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.18s"
+    ],
+    "size": 390,
+    "sha256": "7f3a0f0f7b39f913659e84b7672115702c2cf6b49fae2ce8507e75bc8feb8e29",
+    "list_occurrences": 1
+  },
+  {
+    "label": "exact-list_map_filter_bodies_check_as_user_definitions",
+    "command": "cargo test -p benitoite --test refinement_domains -- --exact list_map_filter_bodies_check_as_user_definitions",
+    "returncode": 0,
+    "seconds": 0.57,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.42s"
+    ],
+    "size": 422,
+    "sha256": "cfc5e336e6410e42fd98dcad35dd018dc23cca61e09d02bdd1f75520d11662c4",
+    "list_occurrences": 1
+  },
+  {
+    "label": "exact-range_checked_annotations_follow_lean_entry",
+    "command": "cargo test -p benitoite --test refinement_domains -- --exact range_checked_annotations_follow_lean_entry",
+    "returncode": 0,
+    "seconds": 0.8,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.69s"
+    ],
+    "size": 417,
+    "sha256": "123d9c04b9d4fc315ad3e39a33eb61e320588e58c31a57c898308c9a328326e3",
+    "list_occurrences": 1
+  },
+  {
+    "label": "exact-typeck-effects-tests-all_standard_library_sources_are_checked_without_diagnostics",
+    "command": "cargo test -p benitoite --lib -- --exact typeck::effects::tests::all_standard_library_sources_are_checked_without_diagnostics",
+    "returncode": 0,
+    "seconds": 0.5,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.35s"
+    ],
+    "size": 444,
+    "sha256": "ab2a5e9a843b72b3dadac9fead612283a3cd17d91225bbb4ee996578ea439752",
+    "list_occurrences": 1
+  },
+  {
+    "label": "exact-ir-desugar-tests-all_stdlib_sources_and_module_definition_order_and_names",
+    "command": "cargo test -p benitoite --lib -- --exact ir::desugar::tests::all_stdlib_sources_and_module_definition_order_and_names",
+    "returncode": 0,
+    "seconds": 0.5,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.38s"
+    ],
+    "size": 436,
+    "sha256": "0bc59f3572b2b964713c54b035707257887aae44423a1268a8eabb01e2f8ebcc",
+    "list_occurrences": 1
+  },
+  {
+    "label": "exact-resolve-tests-all_stdlib_sources_resolve",
+    "command": "cargo test -p benitoite --lib -- --exact resolve::tests::all_stdlib_sources_resolve",
+    "returncode": 0,
+    "seconds": 0.21,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.06s"
+    ],
+    "size": 402,
+    "sha256": "3332d19753c3e50241cc3585ff8bd572b345a75c0cf00467e8740eb35524666a",
+    "list_occurrences": 1
+  },
+  {
+    "label": "exact-pipeline-tests-cli_entry_checks_reachable_standard_bodies_only",
+    "command": "cargo test -p benitoite --lib -- --exact pipeline::tests::cli_entry_checks_reachable_standard_bodies_only",
+    "returncode": 0,
+    "seconds": 0.21,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.10s"
+    ],
+    "size": 424,
+    "sha256": "c9dab3a6416f7003d46774fe9c2361e4b6503e12f4babe2a9c7de36802b1dfda",
+    "list_occurrences": 1
+  },
+  {
+    "label": "exact-ir-desugar-tests-direct_calls_keep_value_arguments_and_bind_the_others_in_source_order",
+    "command": "cargo test -p benitoite --lib -- --exact ir::desugar::tests::direct_calls_keep_value_arguments_and_bind_the_others_in_source_order",
+    "returncode": 0,
+    "seconds": 0.33,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.18s"
+    ],
+    "size": 449,
+    "sha256": "a992593a43512d4301179553fe54aca336bd6bc2449c469190075486d44959be",
+    "list_occurrences": 1
+  },
+  {
+    "label": "exact-prelude-tests-composed_names_cover_standard_registrations",
+    "command": "cargo test -p benitoite --lib -- --exact prelude::tests::composed_names_cover_standard_registrations",
+    "returncode": 0,
+    "seconds": 0.2,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.06s"
+    ],
+    "size": 419,
+    "sha256": "468d7eb3742f10f051c0edf741b7bf00433f58fc18f50d4f1feb23beef5d4f66",
+    "list_occurrences": 1
+  },
+  {
+    "label": "exact-resolve-tests-rename_targets_resolve_in_the_current_standard_library",
+    "command": "cargo test -p benitoite --lib -- --exact resolve::tests::rename_targets_resolve_in_the_current_standard_library",
+    "returncode": 0,
+    "seconds": 0.14,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.03s"
+    ],
+    "size": 430,
+    "sha256": "d95084b8833a41da315f72de123a74fb51383f1a8a3b2e4e1536280523dae368",
+    "list_occurrences": 1
+  },
+  {
+    "label": "exact-resolve-tests-stdlib_source_and_table_contracts",
+    "command": "cargo test -p benitoite --lib -- --exact resolve::tests::stdlib_source_and_table_contracts",
+    "returncode": 0,
+    "seconds": 0.25,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.14s"
+    ],
+    "size": 409,
+    "sha256": "0475d43a1bac543c4505c2a29de8c7257ee7e042bffd20bfda6ba19676dc4554",
+    "list_occurrences": 1
+  },
+  {
+    "label": "exact-batch3-export_batch3_range",
+    "command": "cargo test -p benitoite --test desugar_export -- --exact batch3::export_batch3_range",
+    "returncode": 0,
+    "seconds": 0.68,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 68 filtered out; finished in 0.53s"
+    ],
+    "size": 393,
+    "sha256": "bcbcf68bbbc058f82cb2d72a8007bad4a8316536b1d6b7e0e67febfe758bdd73",
+    "list_occurrences": 1
+  },
+  {
+    "label": "exact-batch3-export_batch4_checked_lists",
+    "command": "cargo test -p benitoite --test desugar_export -- --exact batch3::export_batch4_checked_lists",
+    "returncode": 0,
+    "seconds": 1.2,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 68 filtered out; finished in 1.04s"
+    ],
+    "size": 401,
+    "sha256": "202b94c0754a0f4d36dd3ebbc54abf50882e40228532625b972c734d5dc4e31c",
+    "list_occurrences": 1
+  },
+  {
+    "label": "exact-export_interval_identity",
+    "command": "cargo test -p benitoite --test desugar_export -- --exact export_interval_identity",
+    "returncode": 0,
+    "seconds": 5.96,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 68 filtered out; finished in 5.81s"
+    ],
+    "size": 390,
+    "sha256": "a80af0bc62aea989b322a5dd48eeac6771e142eae2be1521dfb0de74ac5d3b6d",
+    "list_occurrences": 1
+  },
+  {
+    "label": "exact-export_interval_manifest",
+    "command": "cargo test -p benitoite --test desugar_export -- --exact export_interval_manifest",
+    "returncode": 0,
+    "seconds": 10.25,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 68 filtered out; finished in 10.10s"
+    ],
+    "size": 391,
+    "sha256": "d4b6edb6cf71ce144cbe09cff3e2ef71673862984a526c919c4b627264e34d82",
+    "list_occurrences": 1
+  },
+  {
+    "label": "all-refinement_domains",
+    "command": "cargo test -p benitoite --test refinement_domains",
+    "returncode": 0,
+    "seconds": 9.91,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 64 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.79s"
+    ],
+    "size": 3594,
+    "sha256": "9eee1cc1304e55b26905101d245633532db63446401e79a216b434b9b6e6db0a"
+  },
+  {
+    "label": "all-desugar_export",
+    "command": "cargo test -p benitoite --test desugar_export",
+    "returncode": 0,
+    "seconds": 16.17,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 68 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 16.06s"
+    ],
+    "size": 4258,
+    "sha256": "9bad07109791a960f29ff6a718b5d72d94a3a3250b8c5e8326f2a3f50dc90445"
+  },
+  {
+    "label": "all-stdlib_doc_examples",
+    "command": "cargo test -p benitoite --test stdlib_doc_examples",
+    "returncode": 0,
+    "seconds": 1.58,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.46s"
+    ],
+    "size": 414,
+    "sha256": "e6694e51a250e1489e6236931abbde9a3449f5d79c3caf28565395de3416ef66"
+  },
+  {
+    "label": "all-golden",
+    "command": "cargo test -p benitoite --test golden",
+    "returncode": 101,
+    "seconds": 67.36,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 67.23s"
+    ],
+    "size": 15335,
+    "sha256": "77f37ca47b52f0d3b8672ac047402d927abef619a869eec3b7b5a52e94078044"
+  },
+  {
+    "label": "build",
+    "command": "cargo build -p benitoite --all-targets",
+    "returncode": 0,
+    "seconds": 13.02,
+    "summary": [
+      "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.94s"
+    ],
+    "size": 236,
+    "sha256": "a4f54ab7852f245aea4e4d140733ea557de70f8ab50f3932a9aad36ea34fa965"
+  },
+  {
+    "label": "clippy",
+    "command": "cargo clippy -p benitoite --all-targets -- -D warnings",
+    "returncode": 0,
+    "seconds": 8.1,
+    "summary": [
+      "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.96s"
+    ],
+    "size": 235,
+    "sha256": "c624588490ee01fe24e36a4900fb068d9cbb283e4a7dfcab20d4e52367af2669"
+  },
+  {
+    "label": "fmt",
+    "command": "cargo fmt --all -- --check",
+    "returncode": 0,
+    "seconds": 3.92,
+    "summary": [],
+    "size": 78,
+    "sha256": "d2993bc68ad9a63f711c8f5473155e2ba00fdcd461220cc3849185f2f9ad93e6"
+  },
+  {
+    "label": "all-lib",
+    "command": "cargo test -p benitoite --lib",
+    "returncode": 101,
+    "seconds": 116.77,
+    "summary": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s",
+      "test result: FAILED. 2112 passed; 6 failed; 33 ignored; 0 measured; 0 filtered out; finished in 116.58s"
+    ],
+    "size": 197273,
+    "sha256": "40b1a9cd65a58293754aa565ac081c73e9be16167e301a36d165de73ce867924"
+  }
+]

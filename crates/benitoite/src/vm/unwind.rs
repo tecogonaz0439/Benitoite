@@ -1,4 +1,4 @@
-//! 枠を降ろす原因と処理（設計書 02-08「枠を降ろす原因と処理」「取り消し」「止める手順」）。
+//! 枠を降ろす原因と処理（設計書 02-08「Causes and handling of frame unwinding」「Cancellation」「Shutdown procedure」）。
 
 use crate::runtime::ReleaseFailure;
 use crate::runtime::heap::{Discard, Discarder, Slot, Trace, Tracer};
@@ -63,7 +63,7 @@ impl Trace for UnwindWork {
 
 impl UnwindWork {
     /// 辿る途中の状態を原因 `cause`（`Stop`、または E-DropRel を辿り終えた後の `Cancel`）へ移す
-    /// （設計書 02-08「取り消し」）。辿る位置、区画、`log` は保つ。`rest` はタスクの
+    /// （設計書 02-08「Cancellation」）。辿る位置、区画、`log` は保つ。`rest` はタスクの
     /// 積み重ねに残る区画であり、辿る区画の下に加える。全体の停止では子のタスクの終わりの待ちを外し、
     /// 外したら `true` を返す（呼び出し側がタスクを進められるタスクに戻す）。
     pub fn escalate(&mut self, rest: TaskStack, cause: UnwindCause) -> bool {
@@ -247,7 +247,7 @@ pub fn unwind_cell_update<'e>(
         .as_mut()
         .ok_or_else(|| super::state::internal("cell update return work missing"))?;
     // 確かめと書き込みの間に安全点を置かず、UPDATE の結果は Unit に替える
-    // （設計書 02-08「可変のセル」）。
+    // （設計書 02-08「Mutable cells」）。
     ctx.cell_set(cell, ctx.load(&work.value))?;
     ctx.store(&mut work.value, crate::runtime::heap::Value::Unit);
     Ok(UnwindStep::Popped)
@@ -307,7 +307,7 @@ pub fn unwind_drop<'e>(
 }
 
 // 所属タスクへの要求の記録と子の取り消しには共通の入口を使う
-// （設計書 02-08「取り消し」）。
+// （設計書 02-08「Cancellation」）。
 fn cancel_handle_members(
     ctx: &mut NoGcCtx<'_>,
     rt: &mut RunState,

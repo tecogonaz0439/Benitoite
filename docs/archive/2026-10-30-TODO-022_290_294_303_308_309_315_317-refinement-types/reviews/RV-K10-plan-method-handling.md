@@ -1,0 +1,12 @@
+# RV-K10-plan-method の処置
+
+2026-11-28。作業の基準は枝 `m014/k10-plan` の `69d6223f3f56f0178e5472b64b3152562f8fa3af` である。[レビュー](RV-K10-plan-method.md)の中 1・軽 3 件と、同日の設計者の追加決定を K10 の計画に反映した。以下は計画の処置であり、実装や修正版の独立レビューの完了を表さない。
+
+| 所見 | 処置 | 直したファイルと節 |
+|---|---|---|
+| 中-1 E0475 の既存のゴールデンと分岐の対照 | 既存の `types/refinement-e0475-steps-exhausted-method` は E0475・主位置・終了 2 を保ち、コメントを改め、`no_attribute` を除いて `raise_limit` を確認する。明示属性の副位置は別の対照で、属性を書けない宣言の `no_attribute` は新規の局所ゴールデンで確認する。既存入力は R60.23 の 92 件に含むが、承認済みの期待にはない。K10.05 の採否表で判定と診断の差を分け、比較への新規登録・判定欄の差は J-K10-4、承認済みの行の証拠だけの再固定は J-R60-11 とする | [units.md K10.11・K10.05](../k10/units.md)、[checks.md「局所・作業末・群末」](../k10/checks.md#局所作業末群末)と[「実装メソッドの比較入力」](../k10/checks.md#実装メソッドの比較入力)、[signatures.md S12](../k10/signatures.md#実装メソッドの属性)、[method-proof-steps.md「上限の選択と報告の現状」](../k10/method-proof-steps.md#上限の選択と報告の現状) |
+| 軽-1 属性ごとの診断 | 実装メソッドには `@proofSteps` だけを許す。既知の他の属性は両メソッド位置で E0802。`@builtin` は `SourceKind::Prelude` 以外で名前の E0807 を先に出し、位置の E0802 を重ねない。未知名 E0801・二重指定 E0803・不正な `@proofSteps` E0201 を区別する。`implement` 全体の `@proofSteps` は E0802、`effect` の操作の先頭の `@` は従来どおり E0201 とする | [detail.md「分岐する判断」](../k10/detail.md#分岐する判断)、[signatures.md S12](../k10/signatures.md#実装メソッドの属性)、[units.md K10.10](../k10/units.md)、[method-proof-steps.md「D10 への申し送り」](../k10/method-proof-steps.md#d10-への申し送り) |
+| 軽-2 同名メソッドの報告 | `symbol` は解決済み束縛の名前のままにし、宣言名の `location` で区別する。依存の `alias` は所属の照合に使う。同じファイルの同名行が異なる位置と値で二件出ることと、片方の属性を外すとその行だけが消えることを K10.11 で確認する。報告の形と版を保つので J-K10-11 は設けない | [signatures.md S13](../k10/signatures.md#実装メソッドの属性)、[units.md K10.11](../k10/units.md)、[limits.md「Rust の独立照合」](../k10/limits.md#rust-の独立照合)、[method-proof-steps.md「上限の選択と報告の現状」](../k10/method-proof-steps.md#上限の選択と報告の現状)と[「D10 への申し送り」](../k10/method-proof-steps.md#d10-への申し送り)、[obligations.md H37](../k10/obligations.md#申し送り) |
+| 軽-3 生成と移行の読者 | derive は管理領域のハッシュ不一致で手書きの属性を拒む。source-migrate は属性を解釈せず、編集範囲外を保存する。try の移行は実 parser と型検査を使うため、新しい属性付きメソッドで候補の位置と適用後の属性行の保存を確かめる。derive も属性を読んだ後に想定した拒否へ至ることを実入口で確認する。どちらも K10.10 の局所確認とし、変更は現時点で割り当てない | [method-proof-steps.md「構文と診断の現状」](../k10/method-proof-steps.md#構文と診断の現状)、[units.md K10.10](../k10/units.md)、[checks.md「局所・作業末・群末」](../k10/checks.md#局所作業末群末) |
+
+対照には既存の検査表・入力を使い、書けない宣言のゴールデンを K10.11 の局所対照として一件加える。新しい起動単位や全比較の実行は設けず、所要時間（能動時間）の見込みと件数は [段の結果](../k10/results.md#rv-k10-plan-method-の処置)のとおり据え置く。処置では Rust・Lean・テスト・検査台本を変更せず、処理系のビルド・テスト、Lean のビルド、全比較を実行していない。

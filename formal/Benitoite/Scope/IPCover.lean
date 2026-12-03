@@ -3,23 +3,22 @@ import Benitoite.Scope.Domain
 /-!
 # IP のパターンの表現・prefix・被覆・非包含
 
-範囲付きのエフェクトの包含は、左の各原子を右のいずれか一原子が丸ごと覆うことで判定する（判断 5）。
-本ファイルは、`Scope/Domain.lean` の IP アドレスと CIDR について、L00.02 が L10 へ受け渡した義務のうち
-次を定めて示す。
+範囲付きのエフェクトの包含は、左の各原子を右のいずれか一原子が丸ごと覆うことで判定する（設計書 01-12「Domain and covering of operation target ranges」）。
+本ファイルは、`Scope/Domain.lean` の IP アドレスと CIDR について、次を定めて示す。
 
-1. 解析済みの数値と族の保持（義務 1）: 数値を上位から並べた固定幅の組（IPv4 は 8 ビットの組が 4 つ、
+1. 解析済みの数値と族の保持: 数値を上位から並べた固定幅の組（IPv4 は 8 ビットの組が 4 つ、
    IPv6 は 16 ビットの組が 8 つ）との往復。IPv4 を射影した IPv6 アドレスの値は族 `v6` のままである。
-2. prefix の区間（義務 2）: 整形式の CIDR では、区間による所属 `CIDR.Mem` と prefix のビットの一致による
+2. prefix の区間: 整形式の CIDR では、区間による所属 `CIDR.Mem` と prefix のビットの一致による
    所属 `CIDR.PrefixMem` が一致する。区間は空でない（`lo ≤ hi`）。
-3. 同族の区間の包含による被覆（義務 3 の IP）: 判定 `IPPattern.covers?` と、健全性・反射・推移、
+3. 同族の区間の包含による被覆: 判定 `IPPattern.covers?` と、健全性・反射・推移、
    内側が整形式のときの完全性。形は `Scope/Cover.lean` と同じく `Covers`（外側が先）・`covers?`・
    `covers?_spec`・`covers_exact_iff` である。
-4. 異族の IP どうしと、ホスト名と IP の非包含（義務 4、DET-01 の g）。IPv4 の `/0` は IPv6 を含まず、
+4. 異族の IP どうしと、ホスト名と IP の非包含。IPv4 の `/0` は IPv6 を含まず、
    IPv6 の `/0` は IPv4 を含まない。DNS による相互変換の関数は置かない。
 
 文字列からの解析（IPv4 の十進の四要素、IPv6 の RFC 5952 の正規形、CIDR の字句）は形式化の外側にあり、
 本ファイルは解析済みの値だけを扱う（`Domain.lean` の先頭のコメント）。組への分解は字句の規則を定めない。
-`HostPattern`・`EndpointPattern`・`Range` 全体の被覆の判定は後の枝（L10.4）が、本ファイルの
+`HostPattern`・`EndpointPattern`・`Range` 全体の被覆の判定は `Scope/RangeCover.lean` が、本ファイルの
 `IPPattern.covers_exact_iff` と `Scope/Cover.lean` の同名の補題を使って構成子ごとに組む。
 
 名前の扱いは `Domain.lean` の先頭のコメントに従い、名前空間 `Benitoite.Scope.Domain` の中に置く。
@@ -27,7 +26,7 @@ import Benitoite.Scope.Domain
 
 namespace Benitoite.Scope.Domain
 
-/-! ## 固定幅の組への分解（義務 1） -/
+/-! ## 固定幅の組への分解 -/
 
 namespace Groups
 
@@ -171,7 +170,7 @@ theorem ofGroups?_isSome_iff (f : Family) (gs : List Nat) :
   split <;> simp_all
 
 /-- IPv4 を射影した IPv6 アドレス `::ffff:x.y.z.w` の値。上位 80 ビットが 0、続く 16 ビットが全て 1、
-下位 32 ビットが IPv4 の値である。族は `v6` のままで、IPv4 の値と同じものとみなさない（DET-01）。 -/
+下位 32 ビットが IPv4 の値である。族は `v6` のままで、IPv4 の値と同じものとみなさない（設計書 01-12「Domain and covering of operation target ranges」）。 -/
 def mapped (n : Fin (2 ^ 32)) : IPAddr :=
   ⟨.v6, ⟨0xFFFF * 2 ^ 32 + n.val, by have := n.isLt; simp only [Family.width]; omega⟩⟩
 
@@ -192,7 +191,7 @@ theorem mapped_bits_mod (n : Fin (2 ^ 32)) : (mapped n).bits.val % 2 ^ 32 = n.va
 
 end IPAddr
 
-/-! ## prefix の区間（義務 2） -/
+/-! ## prefix の区間 -/
 
 namespace CIDR
 
@@ -238,7 +237,7 @@ instance (c : CIDR) (a : IPAddr) : Decidable (c.PrefixMem a) := by unfold Prefix
 
 end CIDR
 
-/-! ## IP のパターンの区間と被覆（義務 3 の IP） -/
+/-! ## IP のパターンの区間と被覆 -/
 
 namespace IPPattern
 
@@ -373,7 +372,7 @@ theorem normalize_hi (p : IPPattern) : p.normalize.hi = p.hi := by
 theorem covers_normalize_iff (p q : IPPattern) : p.normalize.Covers q.normalize ↔ p.Covers q := by
   simp only [Covers, normalize_family, normalize_lo, normalize_hi]
 
-/-! ### 異族の非包含（義務 4） -/
+/-! ### 異族の非包含 -/
 
 /-- 族の違うパターンは覆わない。 -/
 theorem not_covers_of_family_ne {p q : IPPattern} (h : q.family ≠ p.family) : ¬ p.Covers q :=
@@ -429,7 +428,7 @@ theorem zero_covers_iff (f : Family) {q : IPPattern} (hq : q.WF) : (zero f).Cove
 
 end IPPattern
 
-/-! ## ホスト名と IP の非包含（義務 4、DET-01 の g） -/
+/-! ## ホスト名と IP の非包含（設計書 01-12「Domain and covering of operation target ranges」） -/
 
 namespace NamePattern
 

@@ -1,0 +1,9 @@
+function f(o: Option[Integer]) -> Option[Integer{v | 0 < v}]
+  bind p <- o
+  bind n <- try p
+  bind m <- n
+  return Option.Some(m)
+end function
+function main() -> Unit
+  ()
+end function

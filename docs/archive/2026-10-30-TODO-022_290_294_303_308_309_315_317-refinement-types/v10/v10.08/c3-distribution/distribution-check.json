@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "tree": "498a7086df56c14e50801f92925781d4a398b79f",
+  "base": "80e8127a4f7edff946529153b2002666cc35edc1",
+  "target": "x86_64-unknown-linux-gnu",
+  "status": "readback-passed",
+  "ordinary_build_mode": "adopted-existing-C3-normal-release",
+  "ordinary_build_performed_in_stage08": false,
+  "preparation": {
+    "reviewed_changes": 39,
+    "unchanged_prior_evidence": 5
+  },
+  "outer_commands": 10,
+  "outer_streams_rehashed": 20,
+  "commands": 312,
+  "command_streams_rehashed": 624,
+  "checks": 299,
+  "show_checks": 296,
+  "documents_per_binary": 74,
+  "binaries": {
+    "ordinary": {
+      "bytes": 46100040,
+      "sha256": "bbbea4c805620d3dfde26ff4e5b4cc18378c6592f8a214750c6c93f9b4668dc8"
+    },
+    "source-install": {
+      "bytes": 46100448,
+      "sha256": "7329dbde4ec9caa50577fb37e7d359e3c5560a5abd5e9a3d6a5f0758db11a178"
+    }
+  },
+  "ordinary_binary_retrieved": true,
+  "installed_binary_retrieved": true,
+  "installed_directory_copy_retrieved": true,
+  "release_stack_count": 10,
+  "release_stack_tests": [
+    "pipeline::tests::stages_fit_the_measured_stack_for_statement_sequences",
+    "pipeline::tests::stages_fit_the_measured_stack_through_guard_fallbacks",
+    "pipeline::tests::stages_fit_the_measured_stack_through_deep_operators",
+    "pipeline::tests::stages_fit_the_measured_stack_through_deep_branches",
+    "pipeline::tests::stages_fit_the_measured_stack_through_recursive_types",
+    "pipeline::tests::stages_fit_the_measured_stack_for_flat_sequences",
+    "pipeline::tests::stages_fit_the_measured_stack_through_deep_records",
+    "pipeline::tests::stages_fit_the_measured_stack_through_deep_blocks",
+    "pipeline::tests::stages_fit_the_measured_stack_through_nested_lists",
+    "pipeline::tests::stages_fit_the_measured_stack_through_nested_patterns"
+  ],
+  "formats": {
+    "version": [
+      1
+    ],
+    "diagnostics": [
+      1
+    ],
+    "checkReport": [
+      1
+    ],
+    "effectLimit": [
+      1
+    ],
+    "loaderEnvironment": [
+      1
+    ],
+    "skillList": [
+      1
+    ],
+    "skillDocument": [
+      1
+    ],
+    "testResults": [
+      1,
+      2
+    ],
+    "testCheckReport": [
+      1,
+      2
+    ]
+  },
+  "tools": [
+    {
+      "tool": "rust",
+      "state": "observed",
+      "text": "rustc 1.98.1 (48a229cea 2026-09-01)\nbinary: rustc\ncommit-hash: 48a229ceaefd4985c50990b14116b6d856af0985\ncommit-date: 2026-09-01\nhost: x86_64-unknown-linux-gnu\nrelease: 1.98.1\nLLVM version: 22.1.8",
+      "command": 3
+    },
+    {
+      "tool": "cargo",
+      "state": "observed",
+      "text": "cargo 1.98.1 (797e8a9bc 2026-08-05)\nrelease: 1.98.1\ncommit-hash: 797e8a9bca276c1c9f9f738d2a20f484fa4eea9d\ncommit-date: 2026-08-05\nhost: x86_64-unknown-linux-gnu\nlibgit2: 1.9.4 (sys:0.21.0 vendored)\nlibcurl: 8.21.0-DEV (sys:0.4.90+curl-8.21.0 vendored ssl:OpenSSL/3.6.3)\nssl: OpenSSL 3.6.3 9 Jun 2026\nos: Debian 13.0.0 (trixie) [64-bit]",
+      "command": 4
+    },
+    {
+      "tool": "lean",
+      "state": "observed",
+      "text": "Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
+      "command": 5
+    },
+    {
+      "tool": "elan",
+      "state": "observed",
+      "text": "elan 4.4.0 (3cc76985a 2026-11-18)",
+      "command": 6
+    }
+  ],
+  "feature_evidence": "通常buildの引数/外部build記録と候補manifest、source install引数。版JSONからは推測しない。",
+  "dirty_evidence": "版JSONのdirty/provenanceを個別保存し、実行前後のGit清浄状態とは区別する。",
+  "installed_tree_evidence": "台本が保存した全74metadataに加え、回収した双方の導入木を全74実ファイル/生バイトへ照合。",
+  "cli_semantic_adjudication": false,
+  "global_v10_acceptance_evaluated": false,
+  "candidateAccepted": false,
+  "delivery": {
+    "remote_pins_rehashed": 28,
+    "archive": {
+      "bytes": 45922843,
+      "sha256": "aa9c638b1d7fa0b75177c3f384ba44e4a60495742a73e8fb66fb46fbee2cc597"
+    }
+  }
+}

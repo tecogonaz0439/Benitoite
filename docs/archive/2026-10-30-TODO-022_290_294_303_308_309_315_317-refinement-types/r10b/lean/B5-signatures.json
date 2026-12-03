@@ -1,0 +1,733 @@
+{
+  "base": "78bde0759ac6cf91c18c09c356fdd07d5613b390",
+  "target": "WORKTREE",
+  "mainTheorems": 10,
+  "protectedFiles": {
+    "formal/Benitoite/Release/Assumptions.lean": "e2eed4915abba8ed2ed3a2e35e2b1596b2a64234cad84b68abd5ea77da6b7bed",
+    "formal/Benitoite/Release/Refinement/MainTheorems.lean": "8417f0bafe1a88f842c57c9aa51b14c523cec86b34f2054373fb6d9e1463b8de",
+    "formal/Benitoite/Release/Refinement/MainStatements.lean": "875777b82c4d3bd789b30408a7e53440c1127c4c3b1bb3514f8a638673351ba8",
+    "formal/Benitoite/Release/Refinement/ConstraintAssumptions.lean": "d898283e2cf57a076f56733fdf9124ca1a03f0f82e084bbab621dcbf9b892573",
+    "formal/Benitoite/Release/Refinement/SubstitutionContracts.lean": "1a28fdc9e9255561feaec500cfc0c97332a8453cba60608b25b9eb7c04330212",
+    "formal/Benitoite/Release/Refinement/StandardModelApplication.lean": "3f2eea5b5fe29024b46fe86b66f357f365334805246a31d52f381ba26ed702c1",
+    "formal/Benitoite/Release/Refinement/Surface/Theorems.lean": "cc4b526aeb3a74f6c73641a5acccf46127bed2e7c4058a9ff9e1bb3bb706fa8f",
+    "formal/Benitoite/Release/Refinement/Surface/CheckProgramSound.lean": "cc3a01c381cbc1f2beaebaed199e8c6e53b32c87f4d102c37ffa81b5d62a556b",
+    "formal/Benitoite/Release/Refinement/Surface/CheckInput.lean": "6cd816e03c78c175a2259405676858e37358eeaaab71943d18a5663f3a5fadb9",
+    "formal/Benitoite/Release/Refinement/Surface/CheckFormationBase.lean": "70d3c22c1f6520708e65f99bf6abc55e622a95da399bfb98be8e310d930cc0b3",
+    "formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean": "b3b367f2147584fd9e71cfae5d8d3f10cc3aceeb4d8a9fd9c61cfc8a12abe39c",
+    "formal/Benitoite/Release/Refinement/Surface/CheckTablesBase.lean": "d02099c98a0f2ef6899a32a22146e5a672e3d2ffe8ac77962aceee4c6dad3566",
+    "formal/Benitoite/Release/Refinement/Surface/Check.lean": "bda46b28b3d6a6fd28aa2d02ce6b94e7d2ba21b1022e2f5d35d562a4689e14e8",
+    "formal/Benitoite/Release/Refinement/Surface/Rules.lean": "c1941b9ae03ed08eb3f494d3f3259d49d276b7e6c30c0f46b37d223c78638342",
+    "formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean": "db5b85419eae7253a3203cd19d75e6465286017eb722ff927bc59686c378a202",
+    "formal/Benitoite/Release/Refinement/Surface/Basic.lean": "928d4dc21a9ccf5afcaf713f60fc1244f49e0cc693597871e9c4bac296785649",
+    "formal/Benitoite/Release/Refinement/Surface/Desugar.lean": "ad2bba82431781c5cc68fa31a9eac4d431568d6952fc6591d4a5def346282ca2",
+    "formal/Benitoite/Release/Refinement/LinearSyntax.lean": "aa6baf97c4697d9e09a251307ed4bbd2be584644db31e480352224f9ab336c51",
+    "formal/Benitoite/Release/Refinement/BuiltinResponse.lean": "43afb5137c3cbb1fa29e588ee46cf16385ebd94839f1a32c173298b351163f21",
+    "formal/Benitoite/Release/Refinement/Typing.lean": "7f26fcd9df8e1de9b1b3925b4ee7061bca9fd2ada57d1fe34d46b27ea3ab16a6"
+  },
+  "unchangedStatements": 18354,
+  "privateStatements": 4358,
+  "changedStatements": [],
+  "addedStatements": [
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/CheckEntrypoints.lean",
+      "name": "checkExpr_operatorLegacy",
+      "statement": "theorem checkExpr_operatorLegacy (q : Input) (C : TypeCtx) (Γ : Ctx) (Φ : List Pred) (R : Option Ty) (p : Position) (path : List Nat) (e : Expr) (legacy : CheckInfer.Synth) (hl : CheckInfer.inferExpr q {logic := q.logicCertificates,operatorRelations := false} [] [] C Γ Φ R p path e = .ok legacy) (hc : checkExprAt q [] [] C Γ Φ R p path e (finiteSynth q legacy).type (finiteSynth q legacy).effect (finiteSynth q legacy).guide = true) : ∃ a ε, checkExpr q C Γ Φ R p path e = .ok (a,ε)"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/CheckEntrypoints.lean",
+      "name": "checkBlock_operatorLegacy",
+      "statement": "theorem checkBlock_operatorLegacy (q : Input) (C : TypeCtx) (Γ : Ctx) (Φ : List Pred) (R : Option Ty) (p : Position) (path : List Nat) (body : Block) (legacy : CheckInfer.Synth) (hl : CheckInfer.inferBlock q {logic := q.logicCertificates,operatorRelations := false} [] [] C Γ Φ R p path body = .ok legacy) (hc : checkBlockAt q [] [] C Γ Φ R p path body (finiteSynth q legacy).type (finiteSynth q legacy).effect (finiteSynth q legacy).guide = true) : ∃ a ε, checkBlock q C Γ Φ R p path body = .ok (a,ε)"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean",
+      "name": "inferExpr_operatorLegacy",
+      "statement": "theorem inferExpr_operatorLegacy (q : Check.Input) (certs : Certificates) (rows : List Bool) (Δ : BuilderCtx) (C : TypeCtx) (Γ : Ctx) (Φ : List Pred) (R : Option Ty) (p : Position) (path : List Nat) (e : Expr) (legacy : Synth) (hm : certs.bindingMode = .related) (hl : inferExpr q {certs with operatorRelations := false} rows Δ C Γ Φ R p path e = .ok legacy) (hc : Check.checkExprAt q rows Δ C Γ Φ R p path e (CheckFinite.ty q.formation.atoms legacy.type) (CheckFinite.eff q.formation.atoms legacy.effect) (CheckFinite.guide q.formation.atoms legacy.guide) = true) : ∃ s, inferExpr q certs rows Δ C Γ Φ R p path e = .ok s ∧ Check.checkExprAt q rows Δ C Γ Φ R p path e (CheckFinite.ty q.formation.atoms s.type) (CheckFinite.eff q.formation.atoms s.effect) (CheckFinite.guide q.formation.atoms s.guide) = true"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean",
+      "name": "inferBlock_operatorLegacy",
+      "statement": "theorem inferBlock_operatorLegacy (q : Check.Input) (certs : Certificates) (rows : List Bool) (Δ : BuilderCtx) (C : TypeCtx) (Γ : Ctx) (Φ : List Pred) (R : Option Ty) (p : Position) (path : List Nat) (body : Block) (legacy : Synth) (hm : certs.bindingMode = .related) (hl : inferBlock q {certs with operatorRelations := false} rows Δ C Γ Φ R p path body = .ok legacy) (hc : Check.checkBlockAt q rows Δ C Γ Φ R p path body (CheckFinite.ty q.formation.atoms legacy.type) (CheckFinite.eff q.formation.atoms legacy.effect) (CheckFinite.guide q.formation.atoms legacy.guide) = true) : ∃ s, inferBlock q certs rows Δ C Γ Φ R p path body = .ok s ∧ Check.checkBlockAt q rows Δ C Γ Φ R p path body (CheckFinite.ty q.formation.atoms s.type) (CheckFinite.eff q.formation.atoms s.effect) (CheckFinite.guide q.formation.atoms s.guide) = true"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean",
+      "name": "bodyResult_operatorLegacy",
+      "statement": "theorem bodyResult_operatorLegacy (q : Check.Input) (rows : List Bool) (C : TypeCtx) (Γ : Ctx) (Φ : List Pred) (path : List Nat) (body : Block) (a : Ty) (e : Eff) (legacy : CheckOpenInfer.Synth) (hl : CheckOpenInfer.inferBlockExpected q {logic := q.logicCertificates,operatorRelations := false} rows [] C Γ Φ (some a) .tail path body a e = .ok legacy) (hc : CheckOpen.checkBlockAt q rows [] C Γ Φ (some a) .tail path body a e (CheckFinite.guide q.formation.atoms legacy.guide) = true) : bodyResult q rows C Γ Φ path body a e = .ok ()"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean",
+      "name": "expressionBodyResult_operatorLegacy",
+      "statement": "theorem expressionBodyResult_operatorLegacy (q : Check.Input) (rows : List Bool) (C : TypeCtx) (Γ : Ctx) (Φ : List Pred) (path : List Nat) (body : Expr) (a : Ty) (e : Eff) (legacy : CheckOpenInfer.Synth) (hl : CheckOpenInfer.inferBlockExpected q {logic := q.logicCertificates,operatorRelations := false} rows [] C Γ Φ (some a) .tail path (.last body) a e = .ok legacy) (hc : CheckOpen.checkBlockAt q rows [] C Γ Φ (some a) .tail path (.last body) a e (CheckFinite.guide q.formation.atoms legacy.guide) = true) : bodyResult q rows C Γ Φ path (.last body) a e = .ok ()"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Integer_greater_old",
+      "statement": "private theorem Integer_greater_old : completed.sig \"%Integer.greater\" = some (StandardOrderResponse.signature .integer64)"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Integer_greater_precise",
+      "statement": "private theorem Integer_greater_precise : completed.sig \"%Integer.greater.refined\" = some (Entry.order .integer64 .gt).signature"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Float_greater_old",
+      "statement": "private theorem Float_greater_old : completed.sig \"%Float.greater\" = some (StandardOrderResponse.signature .float64)"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Float_greater_precise",
+      "statement": "private theorem Float_greater_precise : completed.sig \"%Float.greater.refined\" = some (Entry.order .float64 .gt).signature"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Float_lessOrEqual_old",
+      "statement": "private theorem Float_lessOrEqual_old : completed.sig \"%Float.lessOrEqual\" = some (StandardOrderResponse.signature .float64)"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Float_lessOrEqual_precise",
+      "statement": "private theorem Float_lessOrEqual_precise : completed.sig \"%Float.lessOrEqual.refined\" = some (Entry.order .float64 .le).signature"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Float32_greater_old",
+      "statement": "private theorem Float32_greater_old : completed.sig \"%Float32.greater\" = some (StandardOrderResponse.signature .float32)"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Float32_greater_precise",
+      "statement": "private theorem Float32_greater_precise : completed.sig \"%Float32.greater.refined\" = some (Entry.order .float32 .gt).signature"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Float32_lessOrEqual_old",
+      "statement": "private theorem Float32_lessOrEqual_old : completed.sig \"%Float32.lessOrEqual\" = some (StandardOrderResponse.signature .float32)"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Float32_lessOrEqual_precise",
+      "statement": "private theorem Float32_lessOrEqual_precise : completed.sig \"%Float32.lessOrEqual.refined\" = some (Entry.order .float32 .le).signature"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Integer_add_old",
+      "statement": "private theorem Integer_add_old : completed.sig \"%Integer.add\" = some (StandardArithmeticResponse.API.signature .integer64 .add)"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Integer_subtract_old",
+      "statement": "private theorem Integer_subtract_old : completed.sig \"%Integer.subtract\" = some (StandardArithmeticResponse.API.signature .integer64 .subtract)"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Integer_negate_old",
+      "statement": "private theorem Integer_negate_old : completed.sig \"%Integer.negate\" = some (StandardArithmeticResponse.API.signature .integer64 .negate)"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "operatorInput_sound",
+      "statement": "theorem operatorInput_sound (precise : Bool) (limit : Nat) : (operatorInput precise limit).Sound"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "float_false_branches",
+      "statement": "theorem float_false_branches : floatAccepted true true false false = true ∧ floatAccepted false true false false = false ∧ floatAccepted true true true false = false ∧ floatAccepted true false false false = true ∧ floatAccepted false false false false = false ∧ floatAccepted true false true false = false ∧ floatAccepted true true false true = true ∧ floatAccepted true false false true = true ∧ floatAccepted true true true true = false ∧ floatAccepted true false true true = false"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "integer_true_branch",
+      "statement": "theorem integer_true_branch : programAccepted (positiveInput true) [(\"x\",int)] trueArm positive = true ∧ programAccepted (positiveInput false) [(\"x\",int)] trueArm positive = false ∧ programAccepted (positiveInput true) [(\"x\",int)] trueArm positive true = true ∧ programAccepted (boolInput true) [(\"x\",int)] falseArm positive = false"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "integer_false_branch",
+      "statement": "theorem integer_false_branch : programAccepted (nonpositiveInput true) [(\"x\",int)] nonpositiveArm nonpositive = true ∧ programAccepted (nonpositiveInput false) [(\"x\",int)] nonpositiveArm nonpositive = false ∧ programAccepted (nonpositiveInput true) [(\"x\",int)] nonpositiveArm nonpositive true = true"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "integer_arithmetic",
+      "statement": "theorem integer_arithmetic : programAccepted (arithmeticInput true false) [(\"x\",int)] (add (.local 0) one) stepUp = true ∧ programAccepted (arithmeticInput false false) [(\"x\",int)] (add (.local 0) one) stepUp = false ∧ programAccepted (arithmeticInput true true) [(\"x\",int)] (sub (.local 0) one) stepDown = true ∧ programAccepted (arithmeticInput false true) [(\"x\",int)] (sub (.local 0) one) stepDown = false ∧ programAccepted (operatorInput true) [(\"x\",int)] (neg (.local 0)) negative = true ∧ programAccepted (operatorInput false) [(\"x\",int)] (neg (.local 0)) negative = false ∧ programAccepted (arithmeticInput true false) [(\"x\",int)] (add (.local 0) zero) stepUp = false ∧ programAccepted (arithmeticInput true false) [(\"x\",int)] (add (.local 0) one) stepUp true = true"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "budget_boundaries",
+      "statement": "theorem budget_boundaries : budgetObservation 0 = (true,false,true,false) ∧ budgetObservation 2 = (true,false,true,false) ∧ budgetObservation 3 = (true,false,true,false) ∧ budgetObservation 4 = (false,true,true,true) ∧ programAccepted (operatorInput true 2) [] (add one two) int true = true ∧ programAccepted (operatorInput true 2) [] (add one two) addResult true = false ∧ programAccepted (operatorInput true 4) [] (add one two) addResult true = true"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "budget_compatibility",
+      "statement": "theorem budget_compatibility : primaryChecked 2 = false ∧ primaryChecked 4 = true ∧ legacySelected 2 = true ∧ legacySelected 4 = false"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "wrong_sort_boundary",
+      "statement": "theorem wrong_sort_boundary : headReady false (.binary .add) int = true ∧ headReady true (.binary .add) int = true ∧ headReady false (.binary .add) int true = true ∧ headReady true (.binary .add) int true = true ∧ mismatchReason false = true ∧ mismatchReason true = true ∧ wrongSortIsolated false = true ∧ wrongSortIsolated true = true ∧ programAccepted (operatorInput false) [] (add yes one) int = false ∧ programAccepted (operatorInput true) [] (add yes one) int = false ∧ programAccepted (operatorInput false) [] (add yes one) int true = false ∧ programAccepted (operatorInput true) [] (add yes one) int true = false"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Float32_greater_delta_old",
+      "statement": "private theorem Float32_greater_delta_old : completed.delta \"%Float32.greater\" = (StandardOrderResponse.table StandardModel.signatureBase).delta \"%Float32.greater\""
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Float32_greater_delta_precise",
+      "statement": "private theorem Float32_greater_delta_precise : completed.delta \"%Float32.greater.refined\" = (Entry.order .float32 .gt).delta \"%Float32.greater.refined\""
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Float32_lessOrEqual_delta_old",
+      "statement": "private theorem Float32_lessOrEqual_delta_old : completed.delta \"%Float32.lessOrEqual\" = (StandardOrderResponse.table StandardModel.signatureBase).delta \"%Float32.lessOrEqual\""
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Float32_lessOrEqual_delta_precise",
+      "statement": "private theorem Float32_lessOrEqual_delta_precise : completed.delta \"%Float32.lessOrEqual.refined\" = (Entry.order .float32 .le).delta \"%Float32.lessOrEqual.refined\""
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Float_greater_delta_old",
+      "statement": "private theorem Float_greater_delta_old : completed.delta \"%Float.greater\" = (StandardOrderResponse.table StandardModel.signatureBase).delta \"%Float.greater\""
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Float_greater_delta_precise",
+      "statement": "private theorem Float_greater_delta_precise : completed.delta \"%Float.greater.refined\" = (Entry.order .float64 .gt).delta \"%Float.greater.refined\""
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Float_lessOrEqual_delta_old",
+      "statement": "private theorem Float_lessOrEqual_delta_old : completed.delta \"%Float.lessOrEqual\" = (StandardOrderResponse.table StandardModel.signatureBase).delta \"%Float.lessOrEqual\""
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Float_lessOrEqual_delta_precise",
+      "statement": "private theorem Float_lessOrEqual_delta_precise : completed.delta \"%Float.lessOrEqual.refined\" = (Entry.order .float64 .le).delta \"%Float.lessOrEqual.refined\""
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Integer_add_delta_old",
+      "statement": "private theorem Integer_add_delta_old : completed.delta \"%Integer.add\" = StandardScalar.integerDelta \"%Integer.add\""
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Integer_add_delta_precise",
+      "statement": "private theorem Integer_add_delta_precise : completed.delta \"%Integer.add.refined\" = (Entry.add .integer64).delta \"%Integer.add.refined\""
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Integer_negate_delta_old",
+      "statement": "private theorem Integer_negate_delta_old : completed.delta \"%Integer.negate\" = StandardScalar.integerDelta \"%Integer.negate\""
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Integer_negate_delta_precise",
+      "statement": "private theorem Integer_negate_delta_precise : completed.delta \"%Integer.negate.refined\" = (Entry.negate .integer64).delta \"%Integer.negate.refined\""
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "float_actual_replies",
+      "statement": "theorem float_actual_replies : f32Replies false = expectedReplies ∧ f32Replies true = expectedReplies ∧ f64Replies false = expectedReplies ∧ f64Replies true = expectedReplies"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "integer_actual_stop",
+      "statement": "theorem integer_actual_stop : completed.delta \"%Integer.add\" [] [] [] [.const (.integer ⟨9223372036854775807,by decide⟩),.const (.integer ⟨1,by decide⟩)] = some (.err \"IntegerOverflow\") ∧ completed.delta \"%Integer.add.refined\" [] [] [] [.const (.integer ⟨9223372036854775807,by decide⟩),.const (.integer ⟨1,by decide⟩)] = some (.err \"IntegerOverflow\") ∧ completed.delta \"%Integer.negate\" [] [] [] [.const (.integer ⟨-9223372036854775808,by decide⟩)] = some (.err \"IntegerOverflow\") ∧ completed.delta \"%Integer.negate.refined\" [] [] [] [.const (.integer ⟨-9223372036854775808,by decide⟩)] = some (.err \"IntegerOverflow\")"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "old_and_precise_programs",
+      "statement": "theorem old_and_precise_programs : programAccepted (operatorInput false) [(\"x\",int)] (add (.local 0) one) int = true ∧ programAccepted (operatorInput true) [(\"x\",int)] (add (.local 0) one) int = true ∧ programAccepted (operatorInput false) [] (add one two) addResult = false ∧ programAccepted (operatorInput true) [] (add one two) addResult = true ∧ programAccepted (operatorInput false) [] (add maxInteger one) int = true ∧ programAccepted (operatorInput false) [] (add maxInteger one) overflowResult = false ∧ programAccepted (operatorInput true) [] (add maxInteger one) overflowResult = true ∧ programAccepted (operatorInput true) [] (add maxInteger one) overflowResult true = true"
+    }
+  ],
+  "holes": [],
+  "newAxioms": [],
+  "definitions": {
+    "changed": [
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "opened",
+        "occurrence": 0,
+        "old_sha256": "38d3b14069cb345bf9945abe8a082e736ff67b619f7abbe5518a083003d5c35d",
+        "new_sha256": "11d1885f09894f11a5c5208b96dab6a8cc9cd09d216c31aa6c33723c2766c55c",
+        "diff": "--- base/formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean\n+++ target/formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean\n@@ -3,4 +3,4 @@\n       [] [] [] [] [] none .tail [] (.last body) result Eff.empty with\n   | .error _ => false\n   | .ok s => CheckOpen.checkBlockAt input [] [] [] [] [] none .tail [] (.last body)\n-      result Eff.empty (CheckFinite.guide [] s.guide)+      result Eff.empty (CheckFinite.guide input.formation.atoms s.guide)"
+      }
+    ],
+    "added": [
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 2,
+        "sha256": "cfbf832a77a69083018b37da196e5ab9ac0e9943674521b283a9f7b8fbd9c21c",
+        "body": "attribute [local cbv_eval] Integer_greater_old"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 3,
+        "sha256": "257e8795f64e0d28a60b939b67839c51a870d17df3047f24ecb5d7d40462c4f9",
+        "body": "attribute [local cbv_eval] Integer_greater_precise"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 4,
+        "sha256": "fa73e8e69c063aef12a0999f883e17ffcbe6e8bb2fa70dbb5c2f678dc8c36da1",
+        "body": "attribute [local cbv_eval] Float_greater_old"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 5,
+        "sha256": "fc83c91d5d9d6e99d6611b827c7362263144e714928433f71bf71dc14f8d6875",
+        "body": "attribute [local cbv_eval] Float_greater_precise"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 6,
+        "sha256": "1ab02fb7a8d1bbbbb521ec4761075c2ab058d1b556281eeadec6fbdae6e04f64",
+        "body": "attribute [local cbv_eval] Float_lessOrEqual_old"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 7,
+        "sha256": "3fc37cd43dd148b8831b807b14cb6a23efca4173c5ec98e87c329ab00e8cf991",
+        "body": "attribute [local cbv_eval] Float_lessOrEqual_precise"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 8,
+        "sha256": "6c2faa6aa93452a841f1a4e9e6edab6fa17f9698d7d10d2afa1401d9d46024ec",
+        "body": "attribute [local cbv_eval] Float32_greater_old"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 9,
+        "sha256": "f13e2da4bad1cf4020f63089c0aa549090d9736042c760c410a75f13226755f2",
+        "body": "attribute [local cbv_eval] Float32_greater_precise"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 10,
+        "sha256": "2476360757479af9b654684f926dc56015d8f115a2b884112870d9ffa52c4e43",
+        "body": "attribute [local cbv_eval] Float32_lessOrEqual_old"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 11,
+        "sha256": "782d2b15ddc257ed7e86a5cb387a0a8a119c301e1aa38a810d19b3d738670519",
+        "body": "attribute [local cbv_eval] Float32_lessOrEqual_precise"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 12,
+        "sha256": "a83d00591f4b8ad74b1833c887e3d36fb8f6c268ec2e4e26a4764f9d05ee322f",
+        "body": "attribute [local cbv_eval] Integer_add_old"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 13,
+        "sha256": "23311af82af291c946e50757a275bfb49e0d42de06acdba980323c05fa46b844",
+        "body": "attribute [local cbv_eval] Integer_subtract_old"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 14,
+        "sha256": "a1db7a5572e6f53fe9241d0ca1ad591a369071e5aec5a1f3021fa9d63f8779f9",
+        "body": "attribute [local cbv_eval] Integer_negate_old"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 15,
+        "sha256": "c3e37ec983d905d53967487090945435c4461ee5ca6db20168032153e444a13d",
+        "body": "attribute [local cbv_eval] Float32_greater_delta_old Float32_greater_delta_precise"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 16,
+        "sha256": "1977605d25856114cc833f265cadc79b2583ceeb4dbfb7e63e8862b23a2ba8ac",
+        "body": "attribute [local cbv_eval] Float32_lessOrEqual_delta_old Float32_lessOrEqual_delta_precise"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 17,
+        "sha256": "528b1374cd8cd0ae7463bef0d0b37b27c275ec7832092441b991141ecf204e16",
+        "body": "attribute [local cbv_eval] Float_greater_delta_old Float_greater_delta_precise"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 18,
+        "sha256": "18e3f46bd936b1c5c39863675b7d1265763fdcbe6a584736e3067914f586e98e",
+        "body": "attribute [local cbv_eval] Float_lessOrEqual_delta_old Float_lessOrEqual_delta_precise"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 19,
+        "sha256": "d81375fabd8e80e399458aafadb9f25d31865f3c3b5580e9281168181c4673f1",
+        "body": "attribute [local cbv_eval] Integer_add_delta_old Integer_add_delta_precise"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 20,
+        "sha256": "131e15f3b5601e3f81b71a95002dc9950064a5f15d5517843010b54b15999b38",
+        "body": "attribute [local cbv_eval] Integer_negate_delta_old Integer_negate_delta_precise"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 21,
+        "sha256": "78e6162213f1ae61a1172f9f45132cffd0d887385a955df967f916273c0cd53e",
+        "body": "attribute [local cbv_opaque] completed StandardModel.complete"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "arithmeticInput",
+        "occurrence": 0,
+        "sha256": "fd140d5708fdbe9f585c5d0aaa4591a1a16d57a7bf55371c5442cd14874741ae",
+        "body": "private def arithmeticInput (precise : Bool) (subtract : Bool) : Check.Input :=\n  {operatorInput precise with\n    logicCertificates := fun path index =>\n      if (path.reverse.take 2 = [0,1] ∧ index = 0) then\n        some ⟨if subtract then decrementProof else incrementProof,[]⟩ else none }"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "boolCertificates",
+        "occurrence": 0,
+        "sha256": "a000ab3b8c2e85122794b836d6ea8a26d2b0d757ba2ce2ebc37d2dbddffd1443",
+        "body": "private def boolCertificates (path : List Nat) (index : Nat) : Option CheckSubtyping.ExchangeCertificate :=\n  if path.reverse.take 2 = [0,1] ∧ index = 1 then some ⟨branchTrueProof,[]⟩\n  else if path.reverse.take 2 = [0,1] ∧ index = 2 then some ⟨branchFalseProof,[]⟩ else none"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "boolInput",
+        "occurrence": 0,
+        "sha256": "070cb895a121689dcd4fccf5db0e596ef5ecd2c09de2875a7176247bab6c0cd6",
+        "body": "private def boolInput (precise : Bool) : Check.Input :=\n  {operatorInput precise with logicCertificates := boolCertificates}"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "branchFalseProof",
+        "occurrence": 0,
+        "sha256": "03eec97c2a6d4935e2b7558fd48dd78c5237955fcedafef0c936c19364189a68",
+        "body": "private def branchFalseProof : Certificate :=\n  (Certificate.refute\n          ((Refutation.builtin\n                                    {\n                                      predicate :=\n                                        ((Pred.compare «Sort».boolean Comparison.eq (Term.var 0) (Term.boolean true)).and\n                                            (Pred.compare «Sort».boolean Comparison.eq (Term.var 0)\n                                              (Term.boolean false))).not,\n                                      lemma := BuiltinLemma.booleanApart, arguments := [Term.var 0], references := [] }\n                                    ((Refutation.closeAtom 0 5).consume.cases\n                                      (Refutation.closeAtom 4\n                                          5).consume)).consume.consume.consume.consume.consume.consume.consume.consume.cases\n                (((Refutation.closeAtom 6 5).consume.cases\n                                          (Refutation.derive\n                                              (LinearStep.combine [(1, 1), (6, 1)]\n                                                {\n                                                  coefficients := List.replicate 6 0,\n                                                  bound := -1 })\n                                              (Refutation.closeLinear 7)).consume).consume.cases\n                                    ((Refutation.builtin\n                                              {\n                                                predicate :=\n                                                  (Pred.compare «Sort».boolean Comparison.eq (Term.boolean false)\n                                                      (Term.boolean true)).not,\n                                                lemma := BuiltinLemma.closed, arguments := [], references := [] }\n                                              (Refutation.closeAtom 6 7).consume).consume.cases\n                                        (Refutation.derive\n                                            (LinearStep.combine [(1, 1), (6, 1)]\n                                              {\n                                                coefficients := List.replicate 6 0,\n                                                bound := -1 })\n                                            (Refutation.closeLinear\n                                              7)).consume).consume).consume.consume.consume.consume.consume.consume.consume.consume.consume).consume.consume)"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "branchTrueProof",
+        "occurrence": 0,
+        "sha256": "905e991c30af30d1365f3e6c815e5917cda9faf86a1ae2fd5b613a5b784d6495",
+        "body": "private def branchTrueProof : Certificate :=\n  (Certificate.refute\n          ((((Refutation.closeAtom 6 5).consume.cases\n                                            (Refutation.builtin\n                                                {\n                                                  predicate :=\n                                                    Pred.compare «Sort».boolean Comparison.eq (Term.boolean true)\n                                                      (Term.boolean true),\n                                                  lemma := BuiltinLemma.closed, arguments := [], references := [] }\n                                                (Refutation.closeAtom 7 5).consume).consume).consume.cases\n                                      ((Refutation.derive\n                                                (LinearStep.combine [(1, 1), (5, 1)]\n                                                  {\n                                                    coefficients := List.replicate 6 0,\n                                                    bound := -1 })\n                                                (Refutation.closeLinear 7)).consume.cases\n                                          (Refutation.derive\n                                              (LinearStep.combine [(1, 1), (5, 1)]\n                                                {\n                                                  coefficients := List.replicate 6 0,\n                                                  bound := -1 })\n                                              (Refutation.closeLinear\n                                                7)).consume).consume).consume.consume.consume.consume.consume.consume.consume.consume.consume.cases\n                (Refutation.closeAtom 4\n                                  0).consume.consume.consume.consume.consume.consume.consume.consume).consume.consume)"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "budgetObservation",
+        "occurrence": 0,
+        "sha256": "acd9ec92330238f3d2a6aa470302856cfa850795668692e7a5743e309f48e9fd",
+        "body": "private def budgetObservation (limit : Nat) : Bool × Bool × Bool × Bool :=\n  (budgetTypeIs limit int,budgetTypeIs limit addResult,\n   programAccepted (operatorInput true limit) [] (add one two) int,\n   programAccepted (operatorInput true limit) [] (add one two) addResult)"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "budgetTypeIs",
+        "occurrence": 0,
+        "sha256": "23ca9de0cff955403c747017cb333c4f8ced968b45f0b21ad9445f833516a937",
+        "body": "private def budgetTypeIs (limit : Nat) (expected : Ty) : Bool :=\n  match Check.checkExpr (operatorInput true limit) [] [] [] none .other [] (add one two) with\n  | .error _ => false\n  | .ok (a,_) => CheckCompare.rawTyEq input.formation.atoms a expected"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "decrementProof",
+        "occurrence": 0,
+        "sha256": "f3ae48d417b11945c6e52d8f8c751ac8a370edef31f884f4ca29e17b66206f1c",
+        "body": "private def decrementProof : Certificate :=\n  (Certificate.refute\n          (Refutation.derive\n                                                                      (LinearStep.combine\n                                                                        [(0, 1), (7, 1), (10, 1), (14, 1)]\n                                                                        {\n                                                                          coefficients := List.replicate 16 0,\n                                                                          bound := Int.negSucc 0 })\n                                                                      (Refutation.closeLinear\n                                                                        15)).consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume)"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "expectedReplies",
+        "occurrence": 0,
+        "sha256": "ee1ffad054e67a06f57233d40bb33b7134f6411a6dbddaf4abbd3fa725ca4f1a",
+        "body": "private def expectedReplies : List (Option Outcome × Option Outcome) :=\n  [(some (.val (.const (.boolean false))),some (.val (.const (.boolean false)))),\n   (some (.val (.const (.boolean false))),some (.val (.const (.boolean true)))),\n   (some (.val (.const (.boolean false))),some (.val (.const (.boolean true)))),\n   (some (.val (.const (.boolean true))),some (.val (.const (.boolean false)))),\n   (some (.val (.const (.boolean false))),some (.val (.const (.boolean true)))),\n   (some (.val (.const (.boolean true))),some (.val (.const (.boolean false))))]"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "f32Replies",
+        "occurrence": 0,
+        "sha256": "a17ac3a3f5479a0899690a96c68a57408d41f98b1d3dfaf691557af774e1fb5f",
+        "body": "private def f32Replies (precise : Bool) : List (Option Outcome × Option Outcome) :=\n  ([2143289344,0,2147483648,2139095040,4286578688,1065353216] : List UInt32).map fun bits =>\n    (completed.delta (if precise then \"%Float32.greater.refined\" else \"%Float32.greater\") [] [] [] [.const (.float32 bits),.const (.float32 0)],\n     completed.delta (if precise then \"%Float32.lessOrEqual.refined\" else \"%Float32.lessOrEqual\") [] [] [] [.const (.float32 bits),.const (.float32 0)])"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "f64Replies",
+        "occurrence": 0,
+        "sha256": "fb2f5adeedde5cc6770be0976e2bf0c1eb006e93c60ebafb3aa98d47fe0242a4",
+        "body": "private def f64Replies (precise : Bool) : List (Option Outcome × Option Outcome) :=\n  ([9221120237041090560,0,9223372036854775808,9218868437227405312,18442240474082181120,4607182418800017408] : List UInt64).map fun bits =>\n    (completed.delta (if precise then \"%Float.greater.refined\" else \"%Float.greater\") [] [] [] [.const (.float64 bits),.const (.float64 0)],\n     completed.delta (if precise then \"%Float.lessOrEqual.refined\" else \"%Float.lessOrEqual\") [] [] [] [.const (.float64 bits),.const (.float64 0)])"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "falseArm",
+        "occurrence": 0,
+        "sha256": "37830c318c1b8be6e226a8c31bac3af80b09e632ee288aa6c20bf22694091310",
+        "body": "private def falseArm : Expr := .ite (gt int (.local 0) zero) (.last one) (.last (.local 0))"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "floatAccepted",
+        "occurrence": 0,
+        "sha256": "63ea8aaf65fd9fe0c17c1f9b928ddccc963a9f07efd4507f7ff4d505ff9fb4da",
+        "body": "private def floatAccepted (precise small nonpositive opened : Bool) : Bool :=\n  let m := floatMaterial small nonpositive opened\n  (CheckAccept.checkProgramAccepted (m.input (operatorInput precise)) required m.program).toBool"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "floatMaterial",
+        "occurrence": 0,
+        "sha256": "0157baf3a5577229904678804f1d871a1038b796c9c9d90d56aad397a10ca914",
+        "body": "private def floatMaterial (small nonpositive opened : Bool) : CheckTables.Materials := Id.run do\n  let a := Ty.base (if small then .float32 else .float)\n  let sort : «Sort» := if small then .float32 else .float64\n  let z := if small then Term.float32 0 else Term.float64 0\n  let zeroTy := Ty.refined a (.compare sort .eq (.var 0) z)\n  let pred := if nonpositive then Pred.compare sort .le (.var 0) (.var 1)\n    else Pred.not (.compare sort .gt (.var 0) (.var 1))\n  let body := Expr.ite (gt a (.local 1) (.local 0)) (.last .unit)\n    (.bind .bind (.refined a pred) (.local 1) (.last .unit))\n  return programMaterial [(\"x\",a),(\"zero\",zeroTy)] body (.base .unit) opened"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "gt",
+        "occurrence": 0,
+        "sha256": "8b050ba82ab21e478e7357d22e40926cb81db7ccf58bc917ac79475dd7289efd",
+        "body": "private def gt (a : Ty) (x y : Expr) : Expr := .binary .gt a x y"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "headReady",
+        "occurrence": 0,
+        "sha256": "2e7d909bb1ea96cbb6ee82c2666263183f6f381a7c4ec6da147c86f5bdf7a8ed",
+        "body": "private def headReady (precise : Bool) (op : Operator) (type : Ty) (opened : Bool := false) : Bool :=\n  let q := operatorInput precise\n  match q.opPrim op type with\n  | none => false\n  | some (b,ts) =>\n    let e := Expr.primName b ts [] []\n    let h : Check.Hints := {heads := [.plain]}\n    (if opened then CheckOpen.head q [] [] [] [] e h 0 else Check.head q [] [] [] [] e h 0).isSome"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "incrementProof",
+        "occurrence": 0,
+        "sha256": "e6e799f64645f3db58734926f9a134c66be80955d5b7578f59d63154555a7c3a",
+        "body": "private def incrementProof : Certificate :=\n  (Certificate.refute\n          (Refutation.derive\n                                                                      (LinearStep.combine\n                                                                        [(1, 1), (7, 1), (11, 1), (14, 1)]\n                                                                        {\n                                                                          coefficients := List.replicate 16 0,\n                                                                          bound := Int.negSucc 0 })\n                                                                      (Refutation.closeLinear\n                                                                        15)).consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume.consume)"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "legacySelected",
+        "occurrence": 0,
+        "sha256": "e727bbd01173bc6187ca35589425ccd22b9b3ddbf6ba3d669f31ccf8a7fa702a",
+        "body": "private def legacySelected (limit : Nat) : Bool :=\n  let q := operatorInput true limit\n  match CheckInfer.inferExpr q {logic := q.logicCertificates} [] [] [] [] [] none .other [] (add one two) with\n  | .ok s => match s.guide with | .node .E_Binary h _ => h.typeLists.isEmpty | _ => false\n  | _ => false"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "maxInteger",
+        "occurrence": 0,
+        "sha256": "18a2abd7052b1cbc09fd5bfd3273f7ae1ee2163e2cf9a1c644108a0fe7493946",
+        "body": "private def maxInteger : Expr := .literal (.integer ⟨9223372036854775807,by decide⟩)"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "mismatchReason",
+        "occurrence": 0,
+        "sha256": "751924910a3d8b089ed620956574d9840cdcc6b4babe13a2e034080191737e05",
+        "body": "private def mismatchReason (precise : Bool) : Bool :=\n  match Check.checkExpr (operatorInput precise) [] [] [] none .other [] (add yes one) with\n  | .error e => decide (e.kind = .rejected ∧ e.reason = \"type or certificate check failed\")\n  | _ => false"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "negative",
+        "occurrence": 0,
+        "sha256": "a4cc982dc293dedeec50c8086dc17d3b36233f2de2d0f7b8055796a246e87d69",
+        "body": "private def negative : Ty := .refined int (.eq (.var 0) (.neg (.var 1)))"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "nonpositive",
+        "occurrence": 0,
+        "sha256": "e355359f66a695d1ba660ad5b2641648c59eb8c2f0fc57f7d15214939d51bef6",
+        "body": "private def nonpositive : Ty := .refined int (.le (.var 0) (.integer 0))"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "nonpositiveArm",
+        "occurrence": 0,
+        "sha256": "6f8670a828a7de94d3e4cf0458d8279ad70b77c8bf67455691eab99a3b4f286e",
+        "body": "private def nonpositiveArm : Expr := .ite (gt int (.local 0) zero) (.last zero) (.last (.local 0))"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "nonpositiveInput",
+        "occurrence": 0,
+        "sha256": "911fb6c98ef0a5cdcbf5379be5b31dbf00dfcd9180bcc75911199ef390727633",
+        "body": "private def nonpositiveInput (precise : Bool) : Check.Input :=\n  {operatorInput precise with\n    logicCertificates := fun path i =>\n      if (path.reverse.take 4 = [0,2,0,1]) then some ⟨nonpositiveLocalProof,[]⟩ else boolCertificates path i }"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "nonpositiveLocalProof",
+        "occurrence": 0,
+        "sha256": "71b2cace80fee2fc30d5547090cf9e169ebd64199bb28b1eec2159fec4e93851",
+        "body": "private def nonpositiveLocalProof : Certificate :=\n  (Certificate.refute\n          ((Refutation.builtin\n                                  {\n                                    predicate :=\n                                      (Pred.compare «Sort».boolean Comparison.eq (Term.boolean false)\n                                          (Term.boolean true)).not,\n                                    lemma := BuiltinLemma.closed, arguments := [], references := [] }\n                                  (Refutation.closeAtom 2 5).consume).consume.consume.consume.consume.cases\n                      (Refutation.derive\n                                (LinearStep.combine [(3, 1), (4, 1)]\n                                  { coefficients := List.replicate 5 0,\n                                    bound := -1 })\n                                (Refutation.closeLinear\n                                  5)).consume.consume.consume.consume).consume.consume.consume.consume.consume)"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "operatorInput",
+        "occurrence": 0,
+        "sha256": "de018a958a4e25ba5da411714471688fd5a3abf6163b2ea13c1f1949cddfd70f",
+        "body": "private def operatorInput (precise : Bool) (limit : Nat := 1000) : Check.Input :=\n  {input with\n    proofSteps := limit,functionSteps := fun _ => limit,methodSteps := fun _ _ => limit,\n    admitsDec := fun b _ ts => ts.isEmpty && ((dispatch b).isSome || decide\n      (b = \"%Integer.greater\" ∨ b = \"%Integer.add\" ∨ b = \"%Integer.subtract\" ∨ b = \"%Integer.negate\" ∨\n       b = \"%Float.greater\" ∨ b = \"%Float.lessOrEqual\" ∨ b = \"%Float32.greater\" ∨ b = \"%Float32.lessOrEqual\")),\n    opPrim := operatorSelect precise }"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "operatorSelect",
+        "occurrence": 0,
+        "sha256": "892ca2d32970cf67fb8270b5218e60693c6aed8b46489b5654f503414cfb591d",
+        "body": "private def operatorSelect (precise : Bool) : OpPrim := fun op t => match op,t with\n  | .binary .gt,.base .integer => some (if precise then \"%Integer.greater.refined\" else \"%Integer.greater\",[])\n  | .binary .gt,.base .float => some (if precise then \"%Float.greater.refined\" else \"%Float.greater\",[])\n  | .binary .le,.base .float => some (if precise then \"%Float.lessOrEqual.refined\" else \"%Float.lessOrEqual\",[])\n  | .binary .gt,.base .float32 => some (if precise then \"%Float32.greater.refined\" else \"%Float32.greater\",[])\n  | .binary .le,.base .float32 => some (if precise then \"%Float32.lessOrEqual.refined\" else \"%Float32.lessOrEqual\",[])\n  | .binary .add,.base .integer => some (if precise then \"%Integer.add.refined\" else \"%Integer.add\",[])\n  | .binary .sub,.base .integer => some (if precise then \"%Integer.subtract.refined\" else \"%Integer.subtract\",[])\n  | .neg,.base .integer => some (if precise then \"%Integer.negate.refined\" else \"%Integer.negate\",[])\n  | _,_ => none"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "overflowResult",
+        "occurrence": 0,
+        "sha256": "b8b734a9d67a71e76d3c759bb5c95edf2dadb01a622fca8c73fe6b9e2edfb230",
+        "body": "private def overflowResult : Ty := (Entry.add .integer64).result (.integer 9223372036854775807) (.integer 1)"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "positive",
+        "occurrence": 0,
+        "sha256": "4e6f382b07d342e289ca38e8addd8328a673b83d4772b983a20e0de9782e9d88",
+        "body": "private def positive : Ty := .refined int (.lt (.integer 0) (.var 0))"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "positiveInput",
+        "occurrence": 0,
+        "sha256": "8b271ebc5cbe2c62d306b12d3046872873ed255defdee1564ce0bc2c80658330",
+        "body": "private def positiveInput (precise : Bool) : Check.Input :=\n  {operatorInput precise with\n    logicCertificates := fun path i =>\n      if (path.reverse.take 4 = [0,1,0,1]) then some ⟨positiveLocalProof,[]⟩ else boolCertificates path i }"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "positiveLocalProof",
+        "occurrence": 0,
+        "sha256": "51a6bd0451aecda75cc4a1b62d4daba608536ec0129a4f636e94b0eefbc21d54",
+        "body": "private def positiveLocalProof : Certificate :=\n  (Certificate.refute\n          ((Refutation.derive\n                                  (LinearStep.combine [(3, 1), (4, 1)]\n                                    { coefficients := List.replicate 5 0,\n                                      bound := -1 })\n                                  (Refutation.closeLinear 5)).consume.consume.consume.consume.cases\n                      (Refutation.builtin\n                                {\n                                  predicate :=\n                                    Pred.compare «Sort».boolean Comparison.eq (Term.boolean true) (Term.boolean true),\n                                  lemma := BuiltinLemma.closed, arguments := [], references := [] }\n                                (Refutation.closeAtom 5\n                                    2).consume).consume.consume.consume.consume).consume.consume.consume.consume.consume)"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "primaryChecked",
+        "occurrence": 0,
+        "sha256": "cbdf18b466ae13c46428a85ffaa40c709a34f57203f899aa292ff324c036dc52",
+        "body": "private def primaryChecked (limit : Nat) : Bool :=\n  let q := operatorInput true limit\n  match CheckInfer.inferExprFuel 64 q {logic := q.logicCertificates} [] [] [] [] [] none .other [] (add one two) with\n  | .error _ => false\n  | .ok s => Check.checkExprAt q [] [] [] [] [] none .other [] (add one two)\n      (CheckFinite.ty q.formation.atoms s.type) (CheckFinite.eff q.formation.atoms s.effect)\n      (CheckFinite.guide q.formation.atoms s.guide)"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "programAccepted",
+        "occurrence": 0,
+        "sha256": "fbd4a4adcc826184c19e58ab7078c82d9aad9d9c84a96a8f9fca3b8fea61a602",
+        "body": "private def programAccepted (q : Check.Input) (parameters : List (String × Ty)) (body : Expr)\n    (result : Ty) (opened : Bool := false) : Bool :=\n  let m := programMaterial parameters body result opened\n  (CheckAccept.checkProgramAccepted (m.input q) required m.program).toBool"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "programMaterial",
+        "occurrence": 0,
+        "sha256": "e9394071f7272ef12331c23e36687f15a0df43d617bb45771589bb1ee9e57cc8",
+        "body": "private def programMaterial (parameters : List (String × Ty)) (body : Expr) (result : Ty)\n    (opened : Bool := false) : CheckTables.Materials := {defs := [(\"main\",{\n  tparams := [],neffs := 0,names := parameters.map Prod.fst,params := parameters.map Prod.snd,\n  rangeParams := if opened then [.path] else [],ret := result,eff := Eff.empty,body := .last body})]}"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "stepDown",
+        "occurrence": 0,
+        "sha256": "964b0ce3249fce1f704b0c61edd7402659822d29bae209c6fff5f085f0502948",
+        "body": "private def stepDown : Ty := .refined int (.lt (.var 0) (.var 1))"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "stepUp",
+        "occurrence": 0,
+        "sha256": "e437eb83835d459f6f0d0ff912ab72e9aa7b9c6f9722e13062f6a613f1f9be08",
+        "body": "private def stepUp : Ty := .refined int (.lt (.var 1) (.var 0))"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "trueArm",
+        "occurrence": 0,
+        "sha256": "234faec8f059c299adc01f4a5e1db09a6db6e1db87510f8056ab123b2871cbd7",
+        "body": "private def trueArm : Expr := .ite (gt int (.local 0) zero) (.last (.local 0)) (.last one)"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "wrongSortIsolated",
+        "occurrence": 0,
+        "sha256": "f00ed52d6585a6fb88c6f58f7cb8032aedd2f09cc2b4fac98547e6a3d58ef29a",
+        "body": "private def wrongSortIsolated (opened : Bool) : Bool := Id.run do\n  let q := operatorInput false\n  let .ok s := CheckInfer.inferExprFuel 64 q {} [] [] [] [] [] none .other [] (add yes one) | return false\n  let .node .E_Binary h [left,right] := CheckFinite.guide q.formation.atoms s.guide | return false\n  let [l,u] := h.tys 0 | return false\n  let e := Expr.primName \"%Integer.add\" [] [] []\n  let head := if opened then CheckOpen.head q [] [] [] [] e h 0 else Check.head q [] [] [] [] e h 0\n  let some (sg,_) := head | return false\n  let children := if opened then\n      CheckOpen.checkExprAt q [] [] [] [] [] none .other [] yes l Eff.empty left &&\n        CheckOpen.checkExprAt q [] [] [] [] [] none .other [] one u Eff.empty right\n    else Check.checkExprAt q [] [] [] [] [] none .other [] yes l Eff.empty left &&\n        Check.checkExprAt q [] [] [] [] [] none .other [] one u Eff.empty right\n  let formed := if opened then CheckOpen.annotation q [] [] [] l && CheckOpen.annotation q [] [] [] u\n    else Check.annotation q [] [] [] l && Check.annotation q [] [] [] u\n  let fits := if opened then CheckOpen.valsTel q [] [] 2 (bindParams [] [l,u]) [] [] (boundVars 2)\n      (Tel.shiftV 2 0 sg) (h.ty 0) (h.eff 0) h 0\n    else Check.valsTel q [] [] 2 (bindParams [] [l,u]) [] [] (boundVars 2)\n      (Tel.shiftV 2 0 sg) (h.ty 0) (h.eff 0) h 0\n  return formed && children && !fits"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "zero",
+        "occurrence": 0,
+        "sha256": "f9fe7e41858d3caf099f3381526f77afc08f2cb4b4dfcc476040e9d23919e023",
+        "body": "private def zero : Expr := .literal (.integer ⟨0,by decide⟩)"
+      }
+    ],
+    "removed": [],
+    "unchanged": 12038
+  }
+}

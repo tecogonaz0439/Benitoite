@@ -1,4 +1,4 @@
-//! 修正案に使うソースの写し（設計書 02-10「修正案」、02-02「span」）。
+//! 修正案に使うソースの写し（設計書 02-10「Suggestions」、02-02「span」）。
 use crate::base::Span;
 pub(super) fn snippet(text: &[u8], span: Span) -> String {
     let bytes = usize::try_from(span.start.0)

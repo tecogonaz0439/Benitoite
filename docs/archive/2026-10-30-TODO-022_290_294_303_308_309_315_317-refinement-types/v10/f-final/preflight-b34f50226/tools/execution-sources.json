@@ -1,0 +1,80 @@
+{
+  "candidate_commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "candidate_tree": "498a7086df56c14e50801f92925781d4a398b79f",
+  "files": [
+    {
+      "path": "candidate-fixed.json",
+      "bytes": 303,
+      "sha256": "cebb704a0e2a68802c2f8c6048e93b23d8ba69cd57dbb20a5e0eb0776ac28a52"
+    },
+    {
+      "path": "config.json",
+      "bytes": 809,
+      "sha256": "a0c47687760c11f798e066a7575461d413283c3049edb2440190cc8141a8eb24"
+    },
+    {
+      "path": "kit/package-manifest.json",
+      "bytes": 2122,
+      "sha256": "73bd316a807ce90852b481a8039259bd970135d6ae18e3ec693ce1aa51c3106d"
+    },
+    {
+      "path": "kit/reviewed-sources.json",
+      "bytes": 4867,
+      "sha256": "1bb34baff614adad00bf750c76030c7f9c5b01e2f02c820adbe91c16bd52da5d"
+    },
+    {
+      "path": "import-build.sh",
+      "bytes": 4641,
+      "sha256": "0f5b439b616dbc4fe6c2a273a736c1e7dd0e9831c89431ed3b0d9e3cdb47b426"
+    },
+    {
+      "path": "mpg-follow-preparation.sh",
+      "bytes": 2556,
+      "sha256": "a4cefc4746f684909f65c5dcffd9d4084f35afe07996c522017bcf3a6a4d896c"
+    },
+    {
+      "path": "mpg-follow-preparation-r2.sh",
+      "bytes": 3157,
+      "sha256": "2e54e768897799c9115d4a2460c77d3a360f784b8b00b66b5fd5dd32cd16b930"
+    },
+    {
+      "path": "operators.tgz",
+      "bytes": 18059,
+      "sha256": "37260a4978d90bda26ecdc6d02a7ab9b5aae701c6bb5eefc54e899aa6e7c0855"
+    },
+    {
+      "path": "kit/decision_draft.py",
+      "bytes": 4426,
+      "sha256": "bd3888b188d84cbfc75bbdcc3fc0a7f825a8e89ad619b08dde4dcbd79a450f9f"
+    },
+    {
+      "path": "kit/estimate.py",
+      "bytes": 3456,
+      "sha256": "8bd108c559ce1e93195387c7020a3b536b2164b35af869ac0afc003f43df689c"
+    },
+    {
+      "path": "kit/handoff.py",
+      "bytes": 8940,
+      "sha256": "1cfe7912b3cb53daa441d3aa5d88b33f667328f692df1b86ccbe00bfd1da8f20"
+    },
+    {
+      "path": "kit/preflight17.py",
+      "bytes": 9785,
+      "sha256": "13cd15e7312cc5dff1e8318e3e16961f1c3278e25959c017f4daa1a0d48e65fd"
+    },
+    {
+      "path": "kit/recovery.py",
+      "bytes": 9294,
+      "sha256": "6b9c81800175df3b38bbde6eae0cef7104ca14df39a6a7103ea52762a3b5a90f"
+    },
+    {
+      "path": "kit/run_once.py",
+      "bytes": 13343,
+      "sha256": "56e22db81e1480598a914ce67778365228026391ff7478e6f5481b5108b0f0ec"
+    }
+  ],
+  "run": "f-final-c3-20261202",
+  "first_follow_failed_before_formal_prepare": true,
+  "active_follow": "mpg-follow-preparation-r2.sh",
+  "same_mem_swap_conditions": true
+}

@@ -1,5 +1,5 @@
-//! JSON の検査報告・同梱文書に共通する本文の識別（設計書 06-01「main の非実行の検査報告」、
-//! 06-06「同梱文書の取得」）。
+//! JSON の検査報告・同梱文書に共通する本文の識別（設計書 06-01「Non-executing inspection report for main」、
+//! 06-06「Retrieving bundled documents」）。
 
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};

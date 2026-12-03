@@ -1,6 +1,6 @@
-// spec: 01-07 プログラムの入口
-// spec: 01-07 IO を行う組み込み関数
-// 受け入れ: 00-03「初回リリース版」の完了条件の Process.shell（07-03「受け入れ例と仕様の項目の対応」）。
+// spec: 01-07 Program entry point
+// spec: 01-07 Built-in functions that perform IO
+// 受け入れ: 00-03「First release」の完了条件の Process.shell（07-03「Mapping acceptance examples to specification sections」）。
 // 03-07「Process」: POSIX の sh の範囲の文字列（パイプ、変数、標準エラー出力への書き込み）をシェルで実行する。
 import Benitoite.Unofficial.IO.Console
 import Benitoite.Unofficial.IO.Process

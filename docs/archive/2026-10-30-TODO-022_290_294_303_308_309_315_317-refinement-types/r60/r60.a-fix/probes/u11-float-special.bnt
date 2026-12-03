@@ -1,0 +1,17 @@
+function f(x: Float{v | v < 1.0e300 * 10.0}) -> Unit
+  ()
+end function
+function g(x: Float{v | v < -0.0}) -> Unit
+  ()
+end function
+function h(x: Float32{v | v < 3.4e38f32}) -> Unit
+  ()
+end function
+function k(x: Float{v | v < 1.0e21}) -> Unit
+  ()
+end function
+function main() -> Unit
+  g(x: 1.0)
+  h(x: 1.0f32 / 0.0f32)
+  k(x: 2.0e21)
+end function

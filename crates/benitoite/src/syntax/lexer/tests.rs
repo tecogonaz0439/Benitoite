@@ -205,7 +205,7 @@ fn integer_literals() {
         ("0xf64", 16, "f64"),
         ("0o755", 8, "755"),
         ("0b1010_0101", 2, "10100101"),
-        // 値の範囲は型検査器が判定する（02-03「字句」）
+        // 値の範囲は型検査器が判定する（02-03「Tokens」）
         ("99999999999999999999999", 10, "99999999999999999999999"),
     ];
     for (src, radix, digits) in cases {
@@ -679,7 +679,7 @@ fn disallowed_characters() {
             .build()
     };
     // リテラルの外（コメントの中と字句の間）の E0104 には、エスケープの修正案を付けない
-    // （02-03「字句」）。リテラルの中の修正案は string_errors と char_errors で確かめる
+    // （02-03「Tokens」）。リテラルの中の修正案は string_errors と char_errors で確かめる
     let e0104 = |c: &str, escape: &str, start, end| {
         DiagBuilder::new(DiagCode::E0104)
             .arg("char", c)

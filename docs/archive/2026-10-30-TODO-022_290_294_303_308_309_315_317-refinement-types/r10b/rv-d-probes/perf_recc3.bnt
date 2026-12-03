@@ -1,0 +1,12 @@
+record W
+  f0: Integer
+  f1: Integer{v | f0 < v}
+  f2: Integer{v | f1 < v}
+  f3: Integer{v | f2 < v}
+end record
+function f() -> W
+  return W(f0: 0, f1: 1, f2: 2, f3: 3)
+end function
+function main() -> Unit
+  ()
+end function

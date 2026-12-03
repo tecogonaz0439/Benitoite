@@ -1,0 +1,29 @@
+// R50.20i の一時の調査（コミットしない）。
+use super::*;
+
+#[test]
+#[ignore = "temporary"]
+fn zz_r50_20i_probe() {
+    let output = export_directory("r50.20i-probe");
+    let stdlib = exchange::complete_stdlib().expect("checked standard library");
+    let mut stream = CorpusStream::new(&output, "named-programs-");
+    let list = std::env::var("R50_20I_INPUTS").unwrap();
+    for item in list.split(",") {
+        let (group, path) = item.split_once("=").unwrap();
+        let path = Path::new(path);
+        let full = if path.is_relative() {
+            Path::new(env!("CARGO_MANIFEST_DIR")).join(path)
+        } else {
+            path.to_path_buf()
+        };
+        let options = CheckOptions {
+            require_main: false,
+            deny_warnings: false,
+        };
+        let checked = pipeline::check_path(&full, options).unwrap();
+        eprintln!("R50.20i {}: errors {} {:?}", path.display(), checked.error_count(), checked.diagnostics);
+        stream.export(group, &path.display().to_string(), checked, &stdlib);
+    }
+    eprintln!("R50.20i counts {:?}", stream.counts);
+    stream.finish(&output, "named-programs");
+}

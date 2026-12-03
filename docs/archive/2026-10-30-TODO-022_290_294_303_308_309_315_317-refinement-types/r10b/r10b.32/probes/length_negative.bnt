@@ -1,0 +1,9 @@
+function f(xs: List[Integer]{v | List.length(v) = -1}) -> Unit
+  match xs with
+    case [] -> ()
+    case [x, ..rest] -> ()
+  end match
+end function
+function main() -> Unit
+  ()
+end function

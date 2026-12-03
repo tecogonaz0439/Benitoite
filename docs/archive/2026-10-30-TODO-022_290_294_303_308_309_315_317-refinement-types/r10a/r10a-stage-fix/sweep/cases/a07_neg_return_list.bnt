@@ -1,0 +1,6 @@
+function bad(x: Integer{v | 0 < v}) -> List[Integer{v | 0 < v}]
+  return [-x]
+end function
+function main() -> Unit
+  ()
+end function

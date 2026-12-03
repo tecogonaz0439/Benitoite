@@ -1,0 +1,12 @@
+trait Probe[T]
+  function probe(tag: T) -> Unit
+end trait
+implement Probe[Unit]
+  @proofSteps(0)
+  function probe(tag: Unit) -> Unit
+    return ()
+  end function
+end implement
+function main() -> Unit
+  Probe.probe(tag: ())
+end function

@@ -1,0 +1,81 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "results_sha256": "5e0fd6cbac983e270d10eeb50fda21c79332dd521f36e6cb56dc6d918a7e7099",
+  "original_key_counts": {
+    "old_rows": 53694,
+    "c3_rows": 53922,
+    "shared_rows": 53692,
+    "old_only_rows": 2,
+    "c3_only_rows": 230,
+    "old_entries": 53252,
+    "c3_entries": 53399,
+    "shared_entries": 53250,
+    "old_only_entries": 2,
+    "c3_only_entries": 149
+  },
+  "two_explicit_identity_correspondences": [
+    {
+      "old": {
+        "group": "golden",
+        "input": "testdata/eval/k1-opaque",
+        "kind": "implementation",
+        "name": "impl:8091"
+      },
+      "c3": {
+        "group": "golden",
+        "input": "testdata/eval/k1-opaque",
+        "kind": "implementation",
+        "name": "impl:8094"
+      },
+      "basis": [
+        "implementation-correspondence-readback.json",
+        "close-structure-readback.json"
+      ],
+      "original_comparator_keys_preserved": true
+    },
+    {
+      "old": {
+        "group": "golden",
+        "input": "testdata/packages/package-visibility-root",
+        "kind": "implementation",
+        "name": "impl:4901"
+      },
+      "c3": {
+        "group": "golden",
+        "input": "testdata/packages/package-visibility-root",
+        "kind": "implementation",
+        "name": "impl:4904"
+      },
+      "basis": [
+        "implementation-correspondence-readback.json",
+        "close-structure-readback.json"
+      ],
+      "original_comparator_keys_preserved": true
+    }
+  ],
+  "after_documented_correspondence": {
+    "old_rows_corresponding": 53694,
+    "old_rows_without_correspondent": 0,
+    "old_entries_corresponding": 53252,
+    "old_entries_without_correspondent": 0,
+    "actually_new_rows": 228,
+    "actually_new_row_kind_counts": {
+      "program": 119,
+      "definition": 103,
+      "implementation": 6
+    },
+    "actually_new_row_comparison_counts": {
+      "excluded": 81,
+      "matched": 147
+    },
+    "actually_new_inputs": 119,
+    "actually_new_program_status_counts": {
+      "excluded": 81,
+      "matched": 38
+    },
+    "actually_new_proof_entries": 147
+  },
+  "original_comparator_and_evidence_modified": false,
+  "all_raw_difference_attributions_complete": false,
+  "designer_acceptance": false
+}

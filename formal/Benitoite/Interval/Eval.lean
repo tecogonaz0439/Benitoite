@@ -7,7 +7,7 @@ import Benitoite.Checked.Range
 
 正常値・失敗・return と演算への到達を分ける。未対応の境界の内側は評価せず、
 型内の任意値と失敗を許す。Release の δ との一致を仮定しない
-（設計書 01-12「区間解析の対象構文の評価関係」）。
+（設計書 01-12「Evaluation relation for the interval analysis target fragment」）。
 -/
 namespace Benitoite.Interval
 

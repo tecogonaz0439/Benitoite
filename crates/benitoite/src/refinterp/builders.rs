@@ -1,4 +1,4 @@
-//! 構築器の独立した不変内容。VM の Host バッファを呼ばない（設計書 02-08「参照インタプリタ」）。
+//! 構築器の独立した不変内容。VM の Host バッファを呼ばない（設計書 02-08「Reference interpreter」）。
 
 use super::value::Value;
 use crate::ir::core_ir::BuilderKind;

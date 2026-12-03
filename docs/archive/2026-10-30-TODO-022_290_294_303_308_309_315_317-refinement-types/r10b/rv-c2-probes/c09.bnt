@@ -1,0 +1,7 @@
+function app(k: function(n: Integer) -> function(x: Integer{v | n < v}) -> Unit) -> Unit
+  bind h <- k(n: 5)
+  h(x: 1)
+end function
+function main() -> Unit
+  ()
+end function

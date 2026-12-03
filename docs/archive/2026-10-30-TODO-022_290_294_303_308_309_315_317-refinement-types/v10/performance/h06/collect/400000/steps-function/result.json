@@ -1,0 +1,283 @@
+{
+  "id": "steps-function",
+  "point": "400000",
+  "layer": "boundary",
+  "verdict": "rejected",
+  "process": {
+    "exit": 2,
+    "timeout": false,
+    "wallSeconds": 0.02630354603752494,
+    "peakRss": 22480,
+    "rssUnit": "KiB"
+  },
+  "proof": {
+    "counting": "proof-steps-v1",
+    "entryLimit": {
+      "source": "commandLine",
+      "value": 400000
+    },
+    "packageLimits": [],
+    "functionLimits": [
+      {
+        "limit": {
+          "source": "function",
+          "value": 1000
+        },
+        "location": {
+          "end": {
+            "column": 17,
+            "line": 4,
+            "offset": 249
+          },
+          "file": "crates/benitoite/testdata/types/refinement-e0475-steps-exhausted.bnt",
+          "label": "",
+          "start": {
+            "column": 10,
+            "line": 4,
+            "offset": 242
+          }
+        },
+        "symbol": "limited"
+      }
+    ],
+    "queriesBySource": {
+      "commandLine": 2,
+      "default": 0,
+      "entryPackage": 0,
+      "dependencyPackage": 0,
+      "function": 2
+    },
+    "obligationsWithQueriesBySource": {
+      "commandLine": 1,
+      "default": 0,
+      "entryPackage": 0,
+      "dependencyPackage": 0,
+      "function": 1
+    },
+    "attemptOutcomes": {
+      "proved": 0,
+      "refuted": 0,
+      "unproved": 0,
+      "stepsExceeded": 4,
+      "representation": 0
+    },
+    "queries": 4,
+    "obligations": 2,
+    "obligationsWithoutQueries": 0,
+    "workSteps": 802000,
+    "selectedSteps": 401000,
+    "selectedMeasures": {
+      "inputNodes": {
+        "maxPerQuery": 86,
+        "total": 172,
+        "unit": "node"
+      },
+      "generatedConstraints": {
+        "maxPerQuery": 119,
+        "total": 119,
+        "unit": "constraint"
+      },
+      "appendedFacts": {
+        "maxPerQuery": 119,
+        "total": 119,
+        "unit": "fact"
+      },
+      "branches": {
+        "maxPerQuery": 8,
+        "total": 8,
+        "unit": "branch"
+      },
+      "certificateNodes": {
+        "maxPerQuery": 99,
+        "total": 99,
+        "unit": "node"
+      }
+    },
+    "certificateNodesAllAttempts": 393,
+    "usedPerObligation": {
+      "count": 2,
+      "p50": 2000,
+      "p90": 800000,
+      "p95": 800000,
+      "p99": 800000,
+      "p100": 800000
+    },
+    "maxQueryPerObligation": {
+      "count": 2,
+      "p50": 1000,
+      "p90": 400000,
+      "p95": 400000,
+      "p99": 400000,
+      "p100": 400000
+    },
+    "hitQueries": [
+      {
+        "obligation": 0,
+        "query": 0,
+        "location": {
+          "end": {
+            "column": 11,
+            "line": 5,
+            "offset": 455
+          },
+          "file": "crates/benitoite/testdata/types/refinement-e0475-steps-exhausted.bnt",
+          "label": "",
+          "start": {
+            "column": 10,
+            "line": 5,
+            "offset": 454
+          }
+        },
+        "certificateNodes": 0,
+        "context": "full",
+        "limit": {
+          "source": "function",
+          "value": 1000
+        },
+        "outcome": "stepsExceeded",
+        "route": "value",
+        "used": 1000
+      },
+      {
+        "obligation": 0,
+        "query": 1,
+        "location": {
+          "end": {
+            "column": 11,
+            "line": 5,
+            "offset": 455
+          },
+          "file": "crates/benitoite/testdata/types/refinement-e0475-steps-exhausted.bnt",
+          "label": "",
+          "start": {
+            "column": 10,
+            "line": 5,
+            "offset": 454
+          }
+        },
+        "certificateNodes": 0,
+        "context": "full",
+        "limit": {
+          "source": "function",
+          "value": 1000
+        },
+        "outcome": "stepsExceeded",
+        "route": "type",
+        "used": 1000
+      },
+      {
+        "obligation": 1,
+        "query": 0,
+        "location": {
+          "end": {
+            "column": 11,
+            "line": 8,
+            "offset": 693
+          },
+          "file": "crates/benitoite/testdata/types/refinement-e0475-steps-exhausted.bnt",
+          "label": "",
+          "start": {
+            "column": 10,
+            "line": 8,
+            "offset": 692
+          }
+        },
+        "certificateNodes": 294,
+        "context": "full",
+        "limit": {
+          "source": "commandLine",
+          "value": 400000
+        },
+        "outcome": "stepsExceeded",
+        "route": "value",
+        "used": 400000
+      },
+      {
+        "obligation": 1,
+        "query": 1,
+        "location": {
+          "end": {
+            "column": 11,
+            "line": 8,
+            "offset": 693
+          },
+          "file": "crates/benitoite/testdata/types/refinement-e0475-steps-exhausted.bnt",
+          "label": "",
+          "start": {
+            "column": 10,
+            "line": 8,
+            "offset": 692
+          }
+        },
+        "certificateNodes": 99,
+        "context": "full",
+        "limit": {
+          "source": "commandLine",
+          "value": 400000
+        },
+        "outcome": "stepsExceeded",
+        "route": "type",
+        "used": 400000
+      }
+    ],
+    "obligationIdsWithProvedLeafAfterExhaustion": []
+  },
+  "status": "checkError",
+  "producer": {
+    "build": {
+      "commit": "55ac59164e4d9adad6fed1f73693b2188fa6aa39",
+      "dirty": null,
+      "provenance": {
+        "commit": "git",
+        "dirty": "notCollected"
+      },
+      "target": "x86_64-unknown-linux-gnu"
+    },
+    "name": "benitoite",
+    "version": "0.0.13"
+  },
+  "diagnostics": [
+    "E0475",
+    "E0475"
+  ],
+  "e0475": [
+    {
+      "end": {
+        "column": 11,
+        "line": 5,
+        "offset": 455
+      },
+      "file": "crates/benitoite/testdata/types/refinement-e0475-steps-exhausted.bnt",
+      "label": "",
+      "start": {
+        "column": 10,
+        "line": 5,
+        "offset": 454
+      }
+    },
+    {
+      "end": {
+        "column": 11,
+        "line": 8,
+        "offset": 693
+      },
+      "file": "crates/benitoite/testdata/types/refinement-e0475-steps-exhausted.bnt",
+      "label": "",
+      "start": {
+        "column": 10,
+        "line": 8,
+        "offset": 692
+      }
+    }
+  ],
+  "evidence": {
+    "report.json": {
+      "bytes": 17118,
+      "sha256": "1408378ec9164184bbc123dc351ea41532e581fd10eda75fd574fc41ba341871"
+    },
+    "stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

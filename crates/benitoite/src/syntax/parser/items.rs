@@ -1,5 +1,5 @@
-//! 宣言と属性、説明の結び付け（設計書 01-02、02-03「文脈の制限」）。
-use super::{PResult, Parser, Recovery, child, exprs, foreign, text, types};
+//! 宣言と属性、説明の結び付け（設計書 01-02、02-03「Context restrictions」）。
+use super::{PResult, Parser, Recovery, child, decls, exprs, foreign, text, types};
 use crate::base::{BytePos, SourceKind, Span};
 use crate::diag::{DiagBuilder, DiagCode, Diagnostic, Edit};
 use crate::syntax::{
@@ -33,7 +33,7 @@ impl<'a> DocStore<'a> {
     }
     fn own_line(&self, start: BytePos) -> bool {
         // 先頭の BOM は字句解析で読み飛ばすため、説明の前のコードとは数えない
-        // （設計書 01-01「ソースファイルと文字集合」）。
+        // （設計書 01-01「Source files and character set」）。
         let offset = if self.text.starts_with(&[0xef, 0xbb, 0xbf]) {
             BytePos(3)
         } else {
@@ -181,6 +181,13 @@ pub(super) enum BodyRule {
     Required,
     Omitted,
 }
+
+#[derive(Clone, Copy)]
+pub(super) enum MethodAttributeTarget {
+    Implementation,
+    Declaration,
+}
+
 pub(super) fn body_rule(attrs: &[Attribute], _kind: SourceKind) -> BodyRule {
     if attrs
         .iter()
@@ -220,20 +227,14 @@ pub(super) fn check_decl_header(p: &mut Parser, decl: &TopDecl) {
         }
         let accepted = match attr.name.text.as_str() {
             "test" | "builtin" => function,
+            "proofSteps" => function,
             "external" => function || matches!(decl.item, Item::ExternalType(_)),
             "extensible" | "opaque" => matches!(decl.item, Item::Data(_) | Item::Record(_)),
             "deprecated" => allowed,
             _ => true,
         };
         if !accepted {
-            p.suppressed = false;
-            p.report(
-                DiagBuilder::new(DiagCode::E0802)
-                    .arg("name", &attr.name.text)
-                    .arg("what", what)
-                    .primary(attr.span)
-                    .build(),
-            );
+            reject_attribute_position(p, attr, what);
         }
     }
     if let Some(opaque) = decl.attrs.iter().find(|attr| attr.name.text == "opaque") {
@@ -319,6 +320,30 @@ fn attribute_reported(p: &Parser, span: Span) -> bool {
             .is_some_and(|s| s.span.start >= span.start && s.span.end <= span.end)
     })
 }
+
+fn reject_attribute_position(p: &mut Parser, attr: &Attribute, what: &str) {
+    p.suppressed = false;
+    p.report(
+        DiagBuilder::new(DiagCode::E0802)
+            .arg("name", &attr.name.text)
+            .arg("what", what)
+            .primary(attr.span)
+            .build(),
+    );
+}
+
+pub(super) fn parse_method_attributes(
+    p: &mut Parser,
+    target: MethodAttributeTarget,
+) -> Vec<Attribute> {
+    // メソッドの属性として読むのは `@` で始まるものだけとし、ほかの字句の回復点を変えない
+    // （設計書 02-03「Error recovery」）。
+    if !p.at(TokenKind::At) {
+        return Vec::new();
+    }
+    parse_attributes_at(p, Some(target))
+}
+
 pub(super) fn reject_public(p: &mut Parser, span: Span) {
     let what = if p.at(TokenKind::KwImplement) {
         text::IMPLEMENT
@@ -372,7 +397,7 @@ pub(super) fn parse_public(p: &mut Parser) -> (Option<Span>, Option<Span>) {
                 p.advance();
             }
             // 入れ子の引数の `)` を修飾の終わりと取り違え、宣言を修正案で消さない。
-            // 対応する `)` がなければ、欠けた字句の診断に任せる（設計書 02-10「修正案」）。
+            // 対応する `)` がなければ、欠けた字句の診断に任せる（設計書 02-10「Suggestions」）。
             if p.at(TokenKind::RParen) {
                 let inside = Span {
                     start,
@@ -486,9 +511,24 @@ fn path_import(p: &mut Parser, _start: usize, mut module: String) -> PResult<Imp
 }
 
 pub(super) fn parse_attributes(p: &mut Parser) -> Vec<Attribute> {
+    parse_attributes_at(p, None)
+}
+
+fn method_attribute_position(
+    target: MethodAttributeTarget,
+    attr: &Attribute,
+) -> Option<&'static str> {
+    match target {
+        MethodAttributeTarget::Implementation if attr.name.text == "proofSteps" => None,
+        MethodAttributeTarget::Implementation => Some(text::IMPLEMENTATION_METHOD),
+        MethodAttributeTarget::Declaration => Some(text::TYPE_CLASS_METHOD_DECLARATION),
+    }
+}
+
+fn parse_attributes_at(p: &mut Parser, method: Option<MethodAttributeTarget>) -> Vec<Attribute> {
     let mut attrs: Vec<Attribute> = Vec::new();
     loop {
-        if foreign_attribute(p) {
+        if method.is_none() && foreign_attribute(p) {
             p.skip_newlines();
             continue;
         }
@@ -500,7 +540,7 @@ pub(super) fn parse_attributes(p: &mut Parser) -> Vec<Attribute> {
         if p.at(TokenKind::KwDie) {
             drop(p.expect_name(TokenKind::LowerIdent, text::LOWER_NAME));
             // 属性名の誤りで同じ行の宣言まで失わないよう、宣言の頭は残す
-            // （設計書 02-03「誤りからの回復」）。
+            // （設計書 02-03「Error recovery」）。
             if !super::is_decl_start(p.peek_kind()) {
                 p.recover(p.pos, Recovery::Line);
             }
@@ -520,15 +560,39 @@ pub(super) fn parse_attributes(p: &mut Parser) -> Vec<Attribute> {
             .iter()
             .find(|a| a.name.text == name.text)
             .map(|a| a.span);
+        // `@proofSteps` だけは、属性の引数に文字列ではなく整数リテラルを取る
+        // （設計書 01-02「Attributes (first release)」）。
+        let proof_steps = name.text == "proofSteps";
         let mut args = Vec::new();
+        let mut integer = None;
         let mut invalid = None;
-        if p.eat(TokenKind::LParen) {
+        let mut too_large = false;
+        let missing_close = if p.eat(TokenKind::LParen) {
             while !matches!(
                 p.peek_kind(),
                 TokenKind::RParen | TokenKind::Eof | TokenKind::Newline
             ) && !p.aborted
             {
-                if p.at(TokenKind::StringLit) {
+                let from = p.pos;
+                if proof_steps {
+                    let read = if integer.is_none() {
+                        proof_steps_integer(p)
+                    } else {
+                        Err(StepsArgError::Form)
+                    };
+                    match read {
+                        Ok(arg) => integer = Some(arg),
+                        Err(error) => {
+                            // 二つ目以降の引数と、整数にならない引数は同じように誤りにする。
+                            // 読めない引数を捨てて受理する経路は作らない。
+                            skip_attribute_arg(p);
+                            if invalid.is_none() {
+                                too_large = error == StepsArgError::TooLarge;
+                            }
+                            invalid.get_or_insert(p.span_from(from));
+                        }
+                    }
+                } else if p.at(TokenKind::StringLit) {
                     let token = p.bump();
                     if let TokenValue::Str(value) = token.value {
                         args.push(StrArg {
@@ -544,19 +608,19 @@ pub(super) fn parse_attributes(p: &mut Parser) -> Vec<Attribute> {
                     break;
                 }
             }
-            if !p.eat(TokenKind::RParen)
-                && name_error.is_none()
-                && duplicate.is_none()
-                && invalid.is_none()
-            {
-                p.unexpected(text::RPAREN);
-            }
+            !p.eat(TokenKind::RParen)
+        } else {
+            false
+        };
+        if missing_close && name_error.is_none() && duplicate.is_none() && invalid.is_none() {
+            p.unexpected(text::RPAREN);
         }
         let attr = Attribute {
             id: p.node_id(),
             span: p.span_from(start),
             name,
             args,
+            integer,
         };
         let diagnostic = if let Some(d) = name_error {
             Some(d)
@@ -576,18 +640,39 @@ pub(super) fn parse_attributes(p: &mut Parser) -> Vec<Attribute> {
                     .build(),
             )
         } else if let Some(at) = invalid {
-            Some(
+            Some(if attr.name.text == "proofSteps" {
+                // `@proofSteps(0)`・十進以外の基数・文字列・負の数は、
+                // 正の十進の整数リテラルではないので構文の誤りにする。手数を数える
+                // 型に収まらない値も同じ誤りにし、上限を示す（設計書 01-02「Attributes (first release)」）。
+                let expected = if too_large {
+                    text::proof_steps_too_large()
+                } else {
+                    text::PROOF_STEPS_VALUE.to_owned()
+                };
+                DiagBuilder::new(DiagCode::E0201)
+                    .arg("expected", expected)
+                    .arg("found", format!("`{}`", p.snippet(at)))
+                    .primary(at)
+                    .build()
+            } else {
                 DiagBuilder::new(DiagCode::E0220)
                     .primary(at)
                     .help("plain")
-                    .build(),
-            )
+                    .build()
+            })
         } else {
             attribute_args_error(p, &attr)
         };
         if let Some(d) = diagnostic {
             p.suppressed = false;
             p.report(d);
+        } else if !missing_close
+            && let Some(what) = method.and_then(|target| method_attribute_position(target, &attr))
+            && !attribute_reported(p, attr.span)
+        {
+            // 閉じ括弧の誤りは属性の外を指すこともあるため、位置の誤りを重ねない
+            // （設計書 02-03「Error recovery」）。
+            reject_attribute_position(p, &attr, what);
         }
         attrs.push(attr);
         p.skip_newlines();
@@ -625,7 +710,9 @@ fn attribute_name_error(p: &Parser, name: &Name) -> Option<Diagnostic> {
                 .help("remove")
                 .build(),
         ),
-        "test" | "deprecated" | "builtin" | "external" | "extensible" | "opaque" => None,
+        "test" | "deprecated" | "builtin" | "external" | "extensible" | "opaque" | "proofSteps" => {
+            None
+        }
         _ => Some(
             DiagBuilder::new(DiagCode::E0801)
                 .arg("name", &name.text)
@@ -673,13 +760,94 @@ fn attribute_args_error(p: &Parser, attr: &Attribute) -> Option<Diagnostic> {
         "builtin" if attr.args.len() != 1 => DiagBuilder::new(DiagCode::E0201)
             .arg("expected", text::token_name(TokenKind::StringLit))
             .arg("found", text::describe(p.peek())),
+        // `@proofSteps` は値を一つだけ取る。丸括弧を書かなかった形と `()` は
+        // 整数の引数を欠く構文の誤りになる。読めない値を値なしで受理しない。
+        "proofSteps" if attr.integer.is_none() => DiagBuilder::new(DiagCode::E0201)
+            .arg("expected", text::PROOF_STEPS_VALUE)
+            .arg("found", text::NO_ARGUMENT),
         _ => return None,
     };
     Some(d.primary(attr.span).build())
 }
+/// `@proofSteps(n)` の引数を読めなかった理由。
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum StepsArgError {
+    /// 正の十進の整数リテラルではない
+    Form,
+    /// 正の十進の整数リテラルだが、手数を数える `u64` に収まらない
+    TooLarge,
+}
+
+/// `@proofSteps(n)` の `n` を読む。正の十進の整数リテラルだけを受け、数字の部分の字面を返す。
+/// `_` は桁の区切りとして受け、幅の接尾辞（`s8`〜`u64`）は無視する。接尾辞の型の範囲は
+/// 確かめない。0・負の数・十進以外の基数は `Form`、`u64` に収まらない値は `TooLarge` にして
+/// 構文の誤りへ回す。読めなかったときは字句を読み進めない（設計書 01-01「Integer literals」）。
+fn proof_steps_integer(p: &mut Parser) -> Result<IntArg, StepsArgError> {
+    let arg = proof_steps_literal(p).ok_or(StepsArgError::Form)?;
+    // 型検査は数字の部分を同じ読み方で `u64` にする。ここで収まらない値を断り、
+    // 型検査へ処理系の不具合として届かないようにする。
+    if arg.digits.replace('_', "").parse::<u64>().is_err() {
+        return Err(StepsArgError::TooLarge);
+    }
+    p.bump();
+    Ok(arg)
+}
+
+/// 正の十進の整数リテラルの数字の部分を、字句を読み進めずに取り出す。
+fn proof_steps_literal(p: &Parser) -> Option<IntArg> {
+    if p.peek_kind() != TokenKind::IntLit {
+        return None;
+    }
+    let token = p.peek().clone();
+    let (radix, digits, suffixed) = match &token.value {
+        TokenValue::Int { radix, digits } => (*radix, digits, false),
+        TokenValue::WidthInt { radix, digits, .. } => (*radix, digits, true),
+        TokenValue::None
+        | TokenValue::Ident(_)
+        | TokenValue::Float(_)
+        | TokenValue::WidthFloat { .. }
+        | TokenValue::Decimal(_)
+        | TokenValue::Str(_)
+        | TokenValue::Char(_)
+        | TokenValue::Symbol(_) => return None,
+    };
+    if radix != 10 || digits.is_empty() || digits.starts_with('0') {
+        return None;
+    }
+    if !digits.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    // 字句解析は `_` と幅の接尾辞を落とす。接尾辞を除いた数字の部分を字面から取り、
+    // 区切りを含む字面をそのまま持つ。接尾辞は steps の数に影響しないので無視する。
+    let literal = p.snippet(token.span);
+    let body_len = literal
+        .bytes()
+        .take_while(|b| b.is_ascii_digit() || *b == b'_')
+        .count();
+    let (body, suffix) = literal.split_at(body_len);
+    let suffix_ok = if suffixed {
+        matches!(
+            suffix,
+            "s8" | "s16" | "s32" | "s64" | "u8" | "u16" | "u32" | "u64"
+        )
+    } else {
+        suffix.is_empty()
+    };
+    if !suffix_ok {
+        return None;
+    }
+    if body.chars().filter(|c| *c != '_').collect::<String>() != *digits {
+        return None;
+    }
+    let span = token.span;
+    Some(IntArg {
+        span,
+        digits: body.to_string(),
+    })
+}
 fn skip_attribute_arg(p: &mut Parser) {
     // 補間を式として解析すると文脈の診断が重なる。属性では引数全体を読み飛ばす
-    // （設計書 02-03「文脈の制限」）。
+    // （設計書 02-03「Context restrictions」）。
     let mut nesting = Vec::new();
     let mut interpolation = 0_u32;
     loop {
@@ -939,7 +1107,15 @@ pub(super) fn parse_alias_decl(p: &mut Parser, depth: u32) -> PResult<Item> {
                 .build(),
         );
     }
-    let type_params = types::parse_type_params(p, depth, false)?;
+    let type_params = types::parse_alias_type_params(p, depth)?;
+    // 型引数の後の丸括弧は値引数の宣言である。仮引数と同じ形（`名前: 型`）なので、
+    // 関数の仮引数の読み方をそのまま使う。型引数の後だけを受け付け、逆の順
+    // （値引数が先）はここで `=` を待つことで構文の誤りにする。
+    let value_params = if p.at(TokenKind::LParen) {
+        decls::parse_params(p, depth, false)?
+    } else {
+        Vec::new()
+    };
     p.expect(TokenKind::Eq)?;
     let ty = *types::parse_type(p, child(depth))?;
     if p.symbol("|") {
@@ -963,6 +1139,7 @@ pub(super) fn parse_alias_decl(p: &mut Parser, depth: u32) -> PResult<Item> {
         span: p.span_from(start),
         name,
         type_params,
+        value_params,
         ty,
     }))
 }
@@ -977,7 +1154,7 @@ pub(super) fn parse_const_decl(p: &mut Parser, depth: u32) -> PResult<Item> {
     let value = exprs::parse_expr(p, child(depth))?;
     Ok(finish_const(p, start, name, ty, *value))
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn finish_const(p: &mut Parser, start: usize, name: Name, ty: TypeExpr, value: Expr) -> Item {
     Item::Const(ConstDecl {
@@ -1010,7 +1187,7 @@ pub(super) fn skip_delimited(p: &mut Parser) {
 #[cfg(test)]
 // 公開の parse の AST・診断・回復を契約として確かめ、
 // 各規則の境界の場合を表にまとめる。内部のフックを直接呼ばず、本物の字句解析と改行判定を使う
-// （test-audit の作成時の関門、設計書 07-03「テストの設計の原則」）。
+// （test-audit の作成時の関門、設計書 07-03「Test design principles」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #[allow(
     clippy::unwrap_used,
@@ -1120,7 +1297,7 @@ mod tests {
     }
 
     // 公開の修飾は字句間の空白と改行によらず、宣言に同じ範囲で付く。
-    // spec: 01-02 モジュールと import（初回リリース版）
+    // spec: 01-02 Modules and imports (first release)
     #[test]
     fn package_visibility_preserves_spans() {
         for modifier in ["public(package)", "public (package)", "public\n(package)"] {
@@ -1169,7 +1346,7 @@ mod tests {
     }
 
     // 閉じ括弧がないときに、後続の宣言を消す置き換えを示す退行を捕まえる。
-    // spec: 01-02 モジュールと import（初回リリース版）
+    // spec: 01-02 Modules and imports (first release)
     #[test]
     fn package_visibility_repairs_only_closed_arguments() {
         for argument in [
@@ -1453,6 +1630,43 @@ mod tests {
     }
 
     #[test]
+    fn record_field_refinement_is_parsed() {
+        // record の欄の型でも、前に宣言した欄を参照する篩を型として読む。
+        // 欄どうしの依存と順序の検査は後の段に任せ、ここでは構文として読めることを確かめる。
+        let src = "record Span\nlow: Integer\nhigh: Integer{h | low <= h}\nend record\n";
+        let out = user(src);
+        assert!(out.diagnostics.is_empty(), "{src}: {:?}", out.diagnostics);
+        let Item::Record(record) = &out.module.decls[0].item else {
+            panic!("expected a record: {src}");
+        };
+        assert_eq!(
+            record
+                .fields
+                .iter()
+                .map(|field| field.name.text.as_str())
+                .collect::<Vec<_>>(),
+            ["low", "high"]
+        );
+        let TypeExpr::Refined(refined) = &record.fields[1].ty else {
+            panic!("expected a refined field type: {src}");
+        };
+        assert_eq!(refined.binder.text, "h");
+        assert!(matches!(
+            refined.base.as_ref(),
+            TypeExpr::Named(named)
+                if named.path.last().is_some_and(|name| name.text == "Integer")
+        ));
+        let Expr::Binary(comparison) = refined.pred.as_ref() else {
+            panic!("expected a comparison: {src}");
+        };
+        assert_eq!(comparison.op, BinOp::Le);
+        assert!(matches!(
+            comparison.lhs.as_ref(),
+            Expr::Name(name) if name.path.last().is_some_and(|part| part.text == "low")
+        ));
+    }
+
+    #[test]
     fn aliases_constants_and_record_declarations_build_their_ast() {
         let src = "type UserId = Integer\ntype Validator[T] = function(value: T) -> Result[T, String]\nrecord Person\nname: String\nage: Integer\nend record";
         let out = user(src);
@@ -1602,8 +1816,102 @@ mod tests {
             assert!(out.diagnostics.is_empty(), "{name}: {:?}", out.diagnostics);
             assert!(out.module.doc.is_some(), "{name}");
             // 署名を原文から切り出す生成器が効果を落とさないよう、標準ソースは個別宣言で契約を書く
-            // （設計書 06-06「同梱の Agent Skill の構成」）。
+            // （設計書 06-06「Bundled Agent Skill layout」）。
             assert!(out.module.file_uses.is_none(), "{name}: file-level effects");
+        }
+    }
+
+    #[test]
+    fn proof_steps_takes_one_positive_decimal_integer() {
+        // 属性の引数に、この属性だけ整数リテラルを取る。`_` は桁の区切りとして受け、
+        // 幅の接尾辞は無視する（接尾辞の型の範囲は確かめない）。
+        for (argument, digits) in [
+            ("200000", "200000"),
+            ("1", "1"),
+            ("1_000", "1_000"),
+            ("200000u64", "200000"),
+            ("1_000s32", "1_000"),
+            ("300u8", "300"),
+            // 手数を数える `u64` の上限ちょうどは読める。
+            ("18446744073709551615", "18446744073709551615"),
+        ] {
+            let source = format!("@proofSteps({argument})\n{FUNCTION}");
+            let out = user(&source);
+            assert!(
+                out.diagnostics.is_empty(),
+                "{source}: {:?}",
+                out.diagnostics
+            );
+            let attr = &out.module.decls[0].attrs[0];
+            assert_eq!(attr.name.text, "proofSteps");
+            assert!(attr.args.is_empty(), "{attr:?}");
+            let Some(integer) = &attr.integer else {
+                panic!("expected the integer argument: {attr:?}")
+            };
+            // 数字の部分の字面をそのまま持ち、位置は接尾辞を含むリテラル全体を指す。
+            assert_eq!(integer.digits, digits, "{source}");
+            let start = usize::try_from(integer.span.start.0).unwrap();
+            let end = usize::try_from(integer.span.end.0).unwrap();
+            assert_eq!(source.get(start..end), Some(argument), "{source}");
+        }
+
+        // 0（`0u64` を含む）・負の数・十進以外の基数（`0xffu8` を含む）・文字列・
+        // 引数の欠落と二つ目の引数は、正の十進の整数リテラルではない。
+        for argument in [
+            "0",
+            "0u64",
+            "-1",
+            "0x10",
+            "0xffu8",
+            "0b1010u16",
+            "\"200000\"",
+            "",
+            "1, 2",
+            // `u64` に収まらない値は、型検査へ届く前に構文の誤りにする。
+            "18446744073709551616",
+            "18_446_744_073_709_551_616u64",
+        ] {
+            let source = format!("@proofSteps({argument})\n{FUNCTION}");
+            let out = user(&source);
+            assert_eq!(
+                codes(&out),
+                [DiagCode::E0201],
+                "{source}: {:?}",
+                out.diagnostics
+            );
+            assert!(
+                out.module
+                    .decls
+                    .iter()
+                    .any(|d| matches!(&d.item, Item::Fn(f) if f.name.text == "f")),
+                "{source}: the declaration after the error was lost"
+            );
+        }
+        let source = format!("@proofSteps\n{FUNCTION}");
+        let out = user(&source);
+        assert_eq!(
+            codes(&out),
+            [DiagCode::E0201],
+            "{source}: {:?}",
+            out.diagnostics
+        );
+
+        // 付けられるのはトップレベルの関数だけである。data・record・型の別名・定数は
+        // トップレベルでも関数ではないので、E0802 にする。
+        for decl in [
+            "const x: Integer = 1",
+            "type Cell = Integer",
+            "data D\n C\nend data",
+            "record R\n x: Integer\nend record",
+        ] {
+            let source = format!("@proofSteps(1)\n{decl}\n");
+            let out = user(&source);
+            assert_eq!(
+                codes(&out),
+                [DiagCode::E0802],
+                "{source}: {:?}",
+                out.diagnostics
+            );
         }
     }
 }
@@ -1622,7 +1930,7 @@ mod external_tests {
 
     #[test]
     fn external_header_rules_and_body_recovery() {
-        // spec: 01-02 属性（初回リリース版）
+        // spec: 01-02 Attributes (first release)
         let attr = "@external(\"wasm\", \"wasm/x.wasm\", \"f\")";
         for (source, expected) in [
             (
@@ -1676,7 +1984,7 @@ mod external_tests {
         // 右辺のない通常の type は、既存の data の書き方の診断を保つ。
         let (out, _) = parse_source("type Cell", SourceKind::User);
         assert!(codes(&out).contains(&DiagCode::E0233));
-        // spec: 01-02 外部の関数の宣言
+        // spec: 01-02 External function declarations
         for public in ["", "public ", "public(package) "] {
             let (out, lexical) =
                 parse_source(&format!("{attr}\n{public}type Cell"), SourceKind::User);

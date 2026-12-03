@@ -7,7 +7,7 @@ import Benitoite.Release.Lemmas.Regularity
 同じ型が付く。閉じた値（`C1 = []`）が、どの型パラメータの並びのもとでも型が付くことに使う。
 
 型パラメータの範囲の弱化は契約名を変更せず、型付けの名前の整形式を保持する
-（設計書 01-12「型付け規則」）。
+（設計書 01-12「Typing rules」）。
 -/
 
 namespace Benitoite.Release

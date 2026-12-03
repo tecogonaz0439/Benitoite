@@ -1,0 +1,11 @@
+@external("wasm", "x.wasm", "bnt:test/counter@0.1.0#cell")
+type Cell
+record Fake
+  value: Integer
+end record
+function forge() -> Cell
+  return Fake(value: 1)
+end function
+function main() -> Unit
+  ()
+end function

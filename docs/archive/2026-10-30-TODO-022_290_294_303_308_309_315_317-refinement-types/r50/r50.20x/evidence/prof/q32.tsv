@@ -1,0 +1,128 @@
+total	scan.initial	count=1	ns=138537535
+total	advance.queriesEqual	count=1	ns=5241207
+total	decode.fromJson.actions	count=64	ns=122339788
+total	decode.fromJson.certificate	count=64	ns=1108821
+total	replay.prep	count=64	ns=2732969
+total	replay.compact.accounting	count=64	ns=67046831
+total	replay.compact.prepareProjection	count=64	ns=349646
+total	replay.compact.kernel	count=64	ns=22121685
+total	replay.rename	count=64	ns=150635
+total	replay.full.prepareProjection	count=64	ns=432999
+total	replay.full.accounting	count=64	ns=66573978
+total	replay.full.kernel	count=64	ns=21548802
+total	decode.total	count=1	ns=315384797
+total	scan.refresh	count=1	ns=184919988
+total	refresh.changedQueries	count=1	ns=5487104
+total	refresh.total	count=1	ns=190438579
+total	checkTable.trial	count=2	ns=308671323
+total	checkTable.trial!	count=4	ns=1034170735
+total	scan.validate	count=1	ns=306251671
+total	checkTable.confirm!	count=32	ns=45515148611
+total	summarize.rest	count=1	ns=14147371
+scan	scan.initial	answers=0	ns=138537535
+initial	rows=192	seen=198	observations=198
+replay	path=[0, 0, 1, 1, 0, 19]	index=0	premises=16	compactPremises=16	actions=11886	certJson=1327	accNs=1079549	kernelCompactNs=51467	renameNs=1453	kernelFullNs=36819	accFullNs=1065700
+replay	path=[0, 0, 1, 1, 1, 0, 19]	index=0	premises=19	compactPremises=19	actions=11955	certJson=1483	accNs=1271471	kernelCompactNs=50398	renameNs=1780	kernelFullNs=44802	accFullNs=1086320
+replay	path=[0, 0, 1, 1, 1, 1, 0, 19]	index=0	premises=22	compactPremises=22	actions=12024	certJson=1639	accNs=1070260	kernelCompactNs=61046	renameNs=1164	kernelFullNs=58187	accFullNs=1081159
+replay	path=[0, 0, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=25	compactPremises=25	actions=12093	certJson=1795	accNs=1075655	kernelCompactNs=71757	renameNs=1227	kernelFullNs=68876	accFullNs=1082183
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=28	compactPremises=28	actions=12162	certJson=1951	accNs=1089373	kernelCompactNs=99084	renameNs=1312	kernelFullNs=96651	accFullNs=1069715
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=31	compactPremises=31	actions=12231	certJson=2107	accNs=1096830	kernelCompactNs=118402	renameNs=1414	kernelFullNs=112092	accFullNs=1096150
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=34	compactPremises=34	actions=12300	certJson=2263	accNs=1118667	kernelCompactNs=130459	renameNs=1602	kernelFullNs=140482	accFullNs=1094030
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=37	compactPremises=37	actions=12369	certJson=2419	accNs=1093256	kernelCompactNs=159896	renameNs=1558	kernelFullNs=159667	accFullNs=1107898
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=40	compactPremises=40	actions=12438	certJson=2575	accNs=1302303	kernelCompactNs=172478	renameNs=1741	kernelFullNs=166257	accFullNs=1086747
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=43	compactPremises=43	actions=12507	certJson=2731	accNs=1047558	kernelCompactNs=182637	renameNs=1849	kernelFullNs=181857	accFullNs=1086347
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=46	compactPremises=46	actions=12576	certJson=2887	accNs=1102909	kernelCompactNs=203442	renameNs=2242	kernelFullNs=202870	accFullNs=1104081
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=49	compactPremises=49	actions=12645	certJson=3043	accNs=1054119	kernelCompactNs=214154	renameNs=2545	kernelFullNs=208972	accFullNs=1086115
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=52	compactPremises=52	actions=12714	certJson=3199	accNs=1056968	kernelCompactNs=243690	renameNs=2047	kernelFullNs=239650	accFullNs=1035914
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=55	compactPremises=55	actions=12783	certJson=3355	accNs=1040518	kernelCompactNs=262451	renameNs=1945	kernelFullNs=256694	accFullNs=1053361
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=58	compactPremises=58	actions=12852	certJson=3511	accNs=986370	kernelCompactNs=283191	renameNs=2565	kernelFullNs=250887	accFullNs=1010968
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=61	compactPremises=61	actions=12921	certJson=3667	accNs=1023386	kernelCompactNs=286218	renameNs=2406	kernelFullNs=292007	accFullNs=1007567
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=64	compactPremises=64	actions=12990	certJson=3823	accNs=1044179	kernelCompactNs=310646	renameNs=2137	kernelFullNs=308999	accFullNs=1019583
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=67	compactPremises=67	actions=13059	certJson=3979	accNs=1013371	kernelCompactNs=336855	renameNs=2386	kernelFullNs=347987	accFullNs=1027231
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=70	compactPremises=70	actions=13128	certJson=4135	accNs=1217303	kernelCompactNs=359045	renameNs=2660	kernelFullNs=357210	accFullNs=1051637
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=73	compactPremises=73	actions=13197	certJson=4291	accNs=1066503	kernelCompactNs=399352	renameNs=3015	kernelFullNs=383791	accFullNs=1021834
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=76	compactPremises=76	actions=13266	certJson=4447	accNs=1042063	kernelCompactNs=436146	renameNs=2483	kernelFullNs=418200	accFullNs=1078012
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=79	compactPremises=79	actions=13335	certJson=4603	accNs=1080411	kernelCompactNs=645009	renameNs=3390	kernelFullNs=444389	accFullNs=1068350
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=82	compactPremises=82	actions=13404	certJson=4759	accNs=1074962	kernelCompactNs=480517	renameNs=2756	kernelFullNs=481364	accFullNs=1055469
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=85	compactPremises=85	actions=13473	certJson=4915	accNs=1071998	kernelCompactNs=525687	renameNs=3035	kernelFullNs=502871	accFullNs=1044504
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=88	compactPremises=88	actions=13542	certJson=5071	accNs=1055614	kernelCompactNs=547746	renameNs=2873	kernelFullNs=552825	accFullNs=1063722
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=91	compactPremises=91	actions=13611	certJson=5227	accNs=1065409	kernelCompactNs=587384	renameNs=3841	kernelFullNs=589280	accFullNs=1053667
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=94	compactPremises=94	actions=13680	certJson=5383	accNs=1086515	kernelCompactNs=621362	renameNs=3473	kernelFullNs=614261	accFullNs=1089103
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=97	compactPremises=97	actions=13749	certJson=5539	accNs=1097528	kernelCompactNs=671831	renameNs=3262	kernelFullNs=643919	accFullNs=1067943
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=100	compactPremises=100	actions=13818	certJson=5695	accNs=1080380	kernelCompactNs=689559	renameNs=3118	kernelFullNs=687283	accFullNs=1074467
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=103	compactPremises=103	actions=13887	certJson=5851	accNs=1063873	kernelCompactNs=708060	renameNs=3090	kernelFullNs=680354	accFullNs=1047743
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=106	compactPremises=106	actions=13956	certJson=6007	accNs=1046285	kernelCompactNs=752416	renameNs=3809	kernelFullNs=784757	accFullNs=1096664
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=109	compactPremises=109	actions=14025	certJson=6163	accNs=1013882	kernelCompactNs=798302	renameNs=3228	kernelFullNs=761117	accFullNs=1052231
+replay	path=[0, 0, 1, 1, 0, 19]	index=0	premises=16	compactPremises=16	actions=11886	certJson=1327	accNs=1016261	kernelCompactNs=38850	renameNs=1013	kernelFullNs=33432	accFullNs=993030
+replay	path=[0, 0, 1, 1, 1, 0, 19]	index=0	premises=19	compactPremises=19	actions=11955	certJson=1483	accNs=1023981	kernelCompactNs=48991	renameNs=892	kernelFullNs=43543	accFullNs=1067592
+replay	path=[0, 0, 1, 1, 1, 1, 0, 19]	index=0	premises=22	compactPremises=22	actions=12024	certJson=1639	accNs=1015562	kernelCompactNs=56095	renameNs=923	kernelFullNs=51751	accFullNs=1019858
+replay	path=[0, 0, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=25	compactPremises=25	actions=12093	certJson=1795	accNs=998390	kernelCompactNs=68952	renameNs=978	kernelFullNs=68275	accFullNs=984936
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=28	compactPremises=28	actions=12162	certJson=1951	accNs=1007594	kernelCompactNs=83375	renameNs=1103	kernelFullNs=81864	accFullNs=992897
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=31	compactPremises=31	actions=12231	certJson=2107	accNs=1019514	kernelCompactNs=96993	renameNs=1149	kernelFullNs=94196	accFullNs=1026766
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=34	compactPremises=34	actions=12300	certJson=2263	accNs=993493	kernelCompactNs=111024	renameNs=1447	kernelFullNs=109647	accFullNs=1006910
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=37	compactPremises=37	actions=12369	certJson=2419	accNs=976722	kernelCompactNs=125994	renameNs=1450	kernelFullNs=123827	accFullNs=1011345
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=40	compactPremises=40	actions=12438	certJson=2575	accNs=995392	kernelCompactNs=139231	renameNs=1539	kernelFullNs=140618	accFullNs=997214
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=43	compactPremises=43	actions=12507	certJson=2731	accNs=1016125	kernelCompactNs=156379	renameNs=1567	kernelFullNs=154056	accFullNs=1029253
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=46	compactPremises=46	actions=12576	certJson=2887	accNs=1029061	kernelCompactNs=174786	renameNs=1655	kernelFullNs=185525	accFullNs=1059228
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=49	compactPremises=49	actions=12645	certJson=3043	accNs=1007755	kernelCompactNs=192298	renameNs=2346	kernelFullNs=192890	accFullNs=1002420
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=52	compactPremises=52	actions=12714	certJson=3199	accNs=1025376	kernelCompactNs=222530	renameNs=1824	kernelFullNs=209763	accFullNs=1025587
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=55	compactPremises=55	actions=12783	certJson=3355	accNs=1028772	kernelCompactNs=239376	renameNs=2169	kernelFullNs=231879	accFullNs=1012410
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=58	compactPremises=58	actions=12852	certJson=3511	accNs=1034553	kernelCompactNs=253212	renameNs=2358	kernelFullNs=252328	accFullNs=1028748
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=61	compactPremises=61	actions=12921	certJson=3667	accNs=1004555	kernelCompactNs=275581	renameNs=2158	kernelFullNs=273170	accFullNs=990896
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=64	compactPremises=64	actions=12990	certJson=3823	accNs=1011656	kernelCompactNs=307036	renameNs=2071	kernelFullNs=311996	accFullNs=991370
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=67	compactPremises=67	actions=13059	certJson=3979	accNs=1009107	kernelCompactNs=327465	renameNs=2310	kernelFullNs=359012	accFullNs=993217
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=70	compactPremises=70	actions=13128	certJson=4135	accNs=1011606	kernelCompactNs=353126	renameNs=2587	kernelFullNs=345669	accFullNs=1028442
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=73	compactPremises=73	actions=13197	certJson=4291	accNs=994882	kernelCompactNs=382225	renameNs=2568	kernelFullNs=371598	accFullNs=1018016
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=76	compactPremises=76	actions=13266	certJson=4447	accNs=1001846	kernelCompactNs=407497	renameNs=2923	kernelFullNs=394091	accFullNs=986733
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=79	compactPremises=79	actions=13335	certJson=4603	accNs=1011596	kernelCompactNs=434604	renameNs=2451	kernelFullNs=425021	accFullNs=1017738
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=82	compactPremises=82	actions=13404	certJson=4759	accNs=1010034	kernelCompactNs=452979	renameNs=3148	kernelFullNs=451883	accFullNs=1009886
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=85	compactPremises=85	actions=13473	certJson=4915	accNs=1034419	kernelCompactNs=493070	renameNs=2850	kernelFullNs=480850	accFullNs=1027886
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=88	compactPremises=88	actions=13542	certJson=5071	accNs=1003775	kernelCompactNs=520337	renameNs=2859	kernelFullNs=525186	accFullNs=1024617
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=91	compactPremises=91	actions=13611	certJson=5227	accNs=1016295	kernelCompactNs=549227	renameNs=3552	kernelFullNs=551706	accFullNs=1023294
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=94	compactPremises=94	actions=13680	certJson=5383	accNs=1050459	kernelCompactNs=616898	renameNs=3752	kernelFullNs=580817	accFullNs=1001131
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=97	compactPremises=97	actions=13749	certJson=5539	accNs=930871	kernelCompactNs=627047	renameNs=3258	kernelFullNs=615808	accFullNs=1023785
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=100	compactPremises=100	actions=13818	certJson=5695	accNs=1054066	kernelCompactNs=696401	renameNs=3848	kernelFullNs=650528	accFullNs=1027394
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=103	compactPremises=103	actions=13887	certJson=5851	accNs=1023053	kernelCompactNs=683631	renameNs=3543	kernelFullNs=681799	accFullNs=1020405
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=106	compactPremises=106	actions=13956	certJson=6007	accNs=1018719	kernelCompactNs=727493	renameNs=3623	kernelFullNs=715554	accFullNs=1036200
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=109	compactPremises=109	actions=14025	certJson=6163	accNs=1041873	kernelCompactNs=798295	renameNs=3315	kernelFullNs=765143	accFullNs=1028359
+scan	scan.refresh	answers=192	ns=184919988
+checkTable	trial	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":true}	certificates=32	ok=true	ns=152568635
+checkTable	trial	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":true}	certificates=32	ok=true	ns=156102688
+checkTable	trial	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":true}	certificates=0	ok=false	ns=258269925
+checkTable	trial	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":false}	certificates=0	ok=false	ns=260899665
+checkTable	trial	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":false}	certificates=0	ok=false	ns=256584729
+checkTable	trial	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":false}	certificates=0	ok=false	ns=258416416
+scan	scan.validate	ns=306251671
+confirm	used=32	stride=1
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=31	ok=false	ns=1136199199
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=31	ok=false	ns=1139083790
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=31	ok=false	ns=1138735911
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=31	ok=false	ns=1139008461
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=31	ok=false	ns=1148200191
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=31	ok=false	ns=1146630866
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=31	ok=false	ns=1142889142
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=31	ok=false	ns=1142068650
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=31	ok=false	ns=1140746338
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=31	ok=false	ns=1139500403
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=31	ok=false	ns=1141534086
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=31	ok=false	ns=1138917680
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=31	ok=false	ns=1144380726
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=31	ok=false	ns=1149220192
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=31	ok=false	ns=1143098850
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=31	ok=false	ns=1144368000
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=31	ok=false	ns=1139506658
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=31	ok=false	ns=1146240758
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=31	ok=false	ns=1147063262
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=31	ok=false	ns=1367107358
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=31	ok=false	ns=1762141532
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=31	ok=false	ns=2222255629
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=31	ok=false	ns=2297622922
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=31	ok=false	ns=2018735982
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=31	ok=false	ns=1991888334
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=31	ok=false	ns=1606390210
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=31	ok=false	ns=1186569101
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=31	ok=false	ns=1132536154
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=31	ok=false	ns=1803493364
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 0, 19]	index=0	certificates=31	ok=false	ns=2008456117
+checkTable	confirm	path=[0, 0, 1, 1, 1, 0, 19]	index=0	certificates=31	ok=false	ns=2336250146
+checkTable	confirm	path=[0, 0, 1, 1, 0, 19]	index=0	certificates=31	ok=false	ns=2074308599

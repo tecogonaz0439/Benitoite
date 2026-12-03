@@ -1,0 +1,9 @@
+import Benitoite.Reference
+import Benitoite.Unofficial.NonEmptyList
+function first(xs: NonEmptyList.NonEmptyList[Integer]) -> Integer uses State
+  bind r: Reference[NonEmptyList.NonEmptyList[Integer]] <- Reference.new(value: xs)
+  return NonEmptyList.head(value: Reference.get(reference: r))
+end function
+function main() -> Unit
+  ()
+end function

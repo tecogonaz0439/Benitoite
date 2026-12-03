@@ -1,0 +1,15 @@
+effect E
+  function op(x: Integer{v | 0 < v}) -> Unit
+end effect
+function needl(xs: List[Integer{v | 0 < v}]) -> Unit
+  ()
+end function
+function ok() -> Unit
+  handle ()
+  with
+    case op(y) -> needl([y])
+  end handle
+end function
+function main() -> Unit
+  ()
+end function

@@ -49,7 +49,7 @@ fn scope_exhaustion_changes_rejection_reason_without_changing_range_warnings() {
         let errors: Vec<_> = result.diagnostics.iter().filter(|d| d.is_error()).collect();
         assert_eq!(errors.len(), 1, "{:?}", result.diagnostics);
         assert_eq!(errors[0].code, Some(DiagCode::E0519));
-        assert!(errors[0].message.contains(reason), "{errors:?}");
+        assert!(super::scope_reason(errors[0]) == Some(reason), "{errors:?}");
         assert_eq!(
             warnings(result).len(),
             2,
@@ -158,7 +158,13 @@ fn stage_closure_input_keeps_ranges_through_methods_constants_and_forgetting() {
                     }
                     let text = &source[usize::try_from(o.span.start.0).unwrap()
                         ..usize::try_from(o.span.end.0).unwrap()];
-                    Some((text, ranges.iter().map(|r| r.suffix()).collect::<Vec<_>>()))
+                    Some((
+                        text,
+                        ranges
+                            .iter()
+                            .map(|r| r.range().map_or_else(String::new, |range| range.suffix()))
+                            .collect::<Vec<_>>(),
+                    ))
                 })
                 .collect();
             body_ranges.insert(body.body_key.definition.clone(), ranges);
@@ -217,7 +223,11 @@ fn stage_closure_input_keeps_ranges_through_methods_constants_and_forgetting() {
         .call_ranges
         .iter()
         .filter(|(_, r)| r.len() == 2)
-        .map(|(_, r)| r.iter().map(|r| r.suffix()).collect::<Vec<_>>())
+        .map(|(_, r)| {
+            r.iter()
+                .map(|r| r.range().map_or_else(String::new, |range| range.suffix()))
+                .collect::<Vec<_>>()
+        })
         .collect();
     assert!(
         pairs.contains(&vec!["[\"/data/a\"]".into(), "[\"/data/**\"]".into()]),
@@ -267,7 +277,11 @@ fn range_budget_stop_does_not_erase_a_required_scope_selection() {
         .call_ranges
         .iter()
         .filter(|(_, r)| !r.is_empty())
-        .map(|(_, r)| r.iter().map(|r| r.suffix()).collect::<Vec<_>>())
+        .map(|(_, r)| {
+            r.iter()
+                .map(|r| r.range().map_or_else(String::new, |range| range.suffix()))
+                .collect::<Vec<_>>()
+        })
         .collect();
     assert_eq!(selected, [vec!["[\"/data/**\"]".to_string()]]);
 }

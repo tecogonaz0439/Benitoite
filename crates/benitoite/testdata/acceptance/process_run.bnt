@@ -1,6 +1,6 @@
-// spec: 01-07 プログラムの入口
-// spec: 01-07 IO を行う組み込み関数
-// 受け入れ: 00-03「初回リリース版」の完了条件の Process.run（07-03「受け入れ例と仕様の項目の対応」）。
+// spec: 01-07 Program entry point
+// spec: 01-07 Built-in functions that perform IO
+// 受け入れ: 00-03「First release」の完了条件の Process.run（07-03「Mapping acceptance examples to specification sections」）。
 // 03-07「Process」: 引数の配列で POSIX のコマンドを起動する。sort は LC_ALL=C を渡して並べ方を環境によらなくする。
 import Benitoite.Unofficial.IO.Console
 import Benitoite.Unofficial.IO.Process

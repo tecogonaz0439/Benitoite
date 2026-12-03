@@ -1,0 +1,72 @@
+--- docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10-p.01/inputs/list/file/1/main.bnt
++++ docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.13/inputs/list/file/1/main.bnt
+@@ -1,5 +1,5 @@
+ function one() -> Integer{v | v = 1}
+-  1
++  return 1
+ end function
+ 
+ function needOnes(xs: List[Integer{v | v = 1}]) -> Unit
+--- docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10-p.01/inputs/list/file/10/main.bnt
++++ docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.13/inputs/list/file/10/main.bnt
+@@ -1,5 +1,5 @@
+ function one() -> Integer{v | v = 1}
+-  1
++  return 1
+ end function
+ 
+ function needOnes(xs: List[Integer{v | v = 1}]) -> Unit
+--- docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10-p.01/inputs/list/file/9000/main.bnt
++++ docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.13/inputs/list/file/9000/main.bnt
+@@ -1,5 +1,5 @@
+ function one() -> Integer{v | v = 1}
+-  1
++  return 1
+ end function
+ 
+ function needOnes(xs: List[Integer{v | v = 1}]) -> Unit
+--- docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10-p.01/inputs/list/file/default/main.bnt
++++ docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.13/inputs/list/file/default/main.bnt
+@@ -1,5 +1,5 @@
+ function one() -> Integer{v | v = 1}
+-  1
++  return 1
+ end function
+ 
+ function needOnes(xs: List[Integer{v | v = 1}]) -> Unit
+--- docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10-p.01/inputs/list/project/1/main.bnt
++++ docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.13/inputs/list/project/1/main.bnt
+@@ -1,5 +1,5 @@
+ function one() -> Integer{v | v = 1}
+-  1
++  return 1
+ end function
+ 
+ function needOnes(xs: List[Integer{v | v = 1}]) -> Unit
+--- docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10-p.01/inputs/list/project/10/main.bnt
++++ docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.13/inputs/list/project/10/main.bnt
+@@ -1,5 +1,5 @@
+ function one() -> Integer{v | v = 1}
+-  1
++  return 1
+ end function
+ 
+ function needOnes(xs: List[Integer{v | v = 1}]) -> Unit
+--- docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10-p.01/inputs/list/project/9000/main.bnt
++++ docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.13/inputs/list/project/9000/main.bnt
+@@ -1,5 +1,5 @@
+ function one() -> Integer{v | v = 1}
+-  1
++  return 1
+ end function
+ 
+ function needOnes(xs: List[Integer{v | v = 1}]) -> Unit
+--- docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10-p.01/inputs/list/project/default/main.bnt
++++ docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.13/inputs/list/project/default/main.bnt
+@@ -1,5 +1,5 @@
+ function one() -> Integer{v | v = 1}
+-  1
++  return 1
+ end function
+ 
+ function needOnes(xs: List[Integer{v | v = 1}]) -> Unit

@@ -1,0 +1,8 @@
+import Benitoite.Unofficial.IO.Console
+function need(n: Integer{v | 0 < v}) -> Unit uses Console.Write
+  Console.writeLine("need got ${n}")
+end function
+const k: Integer = 5
+function main() -> Unit uses Console.Write
+  if k > 10 then need(n: -1) end if
+end function

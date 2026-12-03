@@ -1,4 +1,4 @@
-//! fuzzing の性質の検査を共有する（設計書 07-03「fuzzing」）。
+//! fuzzing の性質の検査を共有する（設計書 07-03「Fuzzing」）。
 
 use std::sync::Arc;
 

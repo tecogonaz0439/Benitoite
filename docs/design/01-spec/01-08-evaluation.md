@@ -1,212 +1,212 @@
-# 評価意味論
+# Evaluation semantics
 
-## 目的と範囲
+## Purpose and scope
 
-式と関数の値の計算方法。正格評価、評価順序、明示遅延、末尾呼び出しの保証に加え、関数の定義と適用、引数の個数と部分適用（カリー化するか）、再帰・相互再帰、条件分岐、局所束縛、トップレベルの評価とエントリポイント、実行時エラーによるプログラムの停止を扱う。文法上の形は[構文](01-02-syntax.md)、名前が参照できる範囲は[名前・スコープ・モジュール](01-03-names-modules.md)が扱う。
+This chapter specifies how values of expressions and functions are computed. In addition to strict evaluation, evaluation order, explicit laziness, and tail call guarantees, it covers function definition and application, argument arity and partial application (whether currying is used), recursion and mutual recursion, conditionals, local bindings, top-level evaluation and entry points, and program termination on runtime errors. Syntactic forms are handled in [Syntax](01-02-syntax.md), and name scopes in [Names, scope, and modules](01-03-names-modules.md).
 
-可変のセルの操作は[エフェクト](01-07-effects.md)で、リソーススコープの解放は[リソース管理](01-10-resources.md)で定める。
+Operations on mutable cells are specified in [Effects](01-07-effects.md), and resource-scope release is specified in [Resource management](01-10-resources.md).
 
-## 前提
+## Background
 
-【決定】表層のプログラムの意味は、[コア計算と脱糖](01-12-core-calculus.md)の規則で定める。本章の「正格評価」から「末尾呼び出し」までの節は、その規則を表層の構文に沿って文章で要約したものであり、食い違うときはコア計算を正とする。「プログラムの実行」以降の節は、コア計算の外にある規則を定める。
+[Decision] The semantics of surface programs are specified by the rules of [Core calculus and desugaring](01-12-core-calculus.md). The sections from "Strict evaluation" through "Tail calls" in this chapter summarize those rules in prose along the surface syntax; if they disagree, the core calculus is authoritative. The sections from "Program execution" onward specify rules outside the core calculus.
 
-本章が扱うのは、型検査の誤りを含まないプログラムだけである。誤りを含むプログラムは実行しない（[型システム](01-06-type-system.md)）。基本型の演算の値と実行時エラーになる条件は[基本型の意味論](01-04-types-basic.md)で、IO が起きる時期と IO の関数の振る舞いは[エフェクト](01-07-effects.md)で定める。
+This chapter applies only to programs free of type errors; programs containing errors are not executed ([Type system](01-06-type-system.md)). Values and runtime error conditions of basic-type operations are specified in [Basic types semantics](01-04-types-basic.md), and when IO occurs and how IO functions behave are specified in [Effects](01-07-effects.md).
 
-## 仕様
+## Specification
 
-### 正格評価
+### Strict evaluation
 
-【決定】評価は正格である。関数を呼び出す前に、すべての引数を評価して値にする。束縛の文（`bind`・`shadow`）の右辺は、その文に来たときに評価する。
+[Decision] Evaluation is strict. All arguments are evaluated to values before calling a function. The right-hand side of a binding statement (`bind` or `shadow`) is evaluated when execution reaches that statement.
 
-評価を遅らせたいときは、引数のないラムダで包み、必要になったときに呼び出す。ラムダは呼び出すたびに本体を評価する。一度だけ評価して値を使い回すときは、明示遅延（次節）を使う。
-
-```text
-bind later <- lambda() return expensive(x)   // expensive はまだ呼ばれない
-later()                             // ここで呼ばれる
-```
-
-`and`・`or` の右のオペランド、`if` の選ばれない分岐、`match` の選ばれない分岐の本体は評価しない。
-
-### 明示遅延（初回リリース版）
-
-【決定】`lazy b end lazy` は、`b` を評価せずに `Lazy[T]` の値を作る。`Lazy.force(l)` は、`l` について最初の呼び出しで `b` を評価し、その値を覚えて返す。二度目以降の呼び出しは、`b` を評価せずに覚えた値を返す。
-
-- `b` はエフェクトを持たない（[型システム](01-06-type-system.md)）ので、いつ、何度 `Lazy.force` を呼んでも、値は同じである。
-- `b` の評価で実行時エラーが起きたときは、最初の `Lazy.force` の呼び出しの時点でプログラムが止まる。
-- `lazy` の値は、ラムダと同じく、作ったときに有効だった局所の束縛を参照できる。
+To delay evaluation, wrap the computation in a zero-argument lambda and call it when needed. A lambda evaluates its body on every call; to evaluate once and reuse the result, use explicit laziness (next section).
 
 ```text
-bind table <- lazy buildTable(rows) end lazy   // buildTable はまだ呼ばれない
-Lazy.force(table)                              // ここで一度だけ呼ばれる
-Lazy.force(table)                              // 覚えた値を返す
+bind later <- lambda() return expensive(x)   // expensive is not called yet
+later()                             // called here
 ```
 
-`lazy` の本体はエフェクトを持たないので、IO を遅らせるときは引数のないラムダを使う。
+The right operand of `and`/`or`, untaken branches of `if`, and unselected branch bodies of `match` are not evaluated.
 
-### 定数の値（初回リリース版）
+### Explicit laziness (first release)
 
-【決定】トップレベルの定数の値は、その定数式を[基本型の意味論](01-04-types-basic.md)の演算の意味で計算した値である。値はプログラムの実行の前に定まり、定数を参照する式は、どこで何度評価しても同じ値になる。定数式の計算が実行時エラーの条件に当たる定数は、型検査の誤りになる（[型システム](01-06-type-system.md)の「定数の型（初回リリース版）」）ので、定数の参照が実行時エラーを起こすことはない。
+[Decision] `lazy b end lazy` constructs a `Lazy[T]` value without evaluating `b`. `Lazy.force(l)` evaluates `b` on the first call for `l`, caches the resulting value, and returns it; subsequent calls return the cached value without re-evaluating `b`.
 
-【決定】定数式の `Map.fromList`・`Set.fromList`・`Map.empty()`・`Set.empty()` の値は、[標準ライブラリ](../03-interop/03-06-stdlib.md)の同じ関数の値である。引数に同じ鍵（`Set.fromList` では同じ要素）が二つ以上あると、定数の検査の誤りとする。鍵が同じかは鍵の順序で等しいかで判定するので、`1.0m` と `1.00m` も同じ鍵である。
+- Because `b` has no effects ([Type system](01-06-type-system.md)), calling `Lazy.force` yields the same value regardless of when or how many times it is called.
+- If evaluating `b` causes a runtime error, the program stops at the first `Lazy.force` call.
+- Like a lambda, a `lazy` value can reference local bindings that were in scope when it was created.
 
-### 評価順序
+```text
+bind table <- lazy buildTable(rows) end lazy   // buildTable is not called yet
+Lazy.force(table)                              // called once here
+Lazy.force(table)                              // returns the cached value
+```
 
-【決定】式は、ソースに書いた順に左から右へ評価する。
+Because the body of `lazy` has no effects, use a zero-argument lambda to delay IO.
 
-【方針】構文ごとの評価の順序は次のとおりである。
+### Constant values (first release)
 
-| 式 | 評価の順序 |
+[Decision] The value of a top-level constant is obtained by evaluating its constant expression under the operational semantics of [Basic types semantics](01-04-types-basic.md). The value is determined before program execution, so referencing a constant always yields the same value wherever and however many times it is evaluated. Any constant whose constant expression hits a runtime error condition is a type error ("Constant types (first release)" in [Type system](01-06-type-system.md)), so referencing a constant never causes a runtime error.
+
+[Decision] The values of `Map.fromList`, `Set.fromList`, `Map.empty()`, and `Set.empty()` in constant expressions are the same as those of the corresponding functions in [Standard library](../03-interop/03-06-stdlib.md). Duplicate keys in `Map.fromList` (or duplicate elements in `Set.fromList`) are constant-checking errors; key equality is determined by key order, so `1.0m` and `1.00m` are the same key.
+
+### Evaluation order
+
+[Decision] Expressions are evaluated left to right in source order.
+
+[Provisional] Evaluation order per construct is as follows:
+
+| Expression | Evaluation order |
 |---|---|
-| 関数の呼び出し（名前付き引数を含む） | 呼ぶ式を先に、明示引数の式をソース順に一度ずつ評価する。得た値を対応する宣言位置へ渡して呼び出す |
-| 構成子の呼び出し `T.C(e1, …, en)` | `e1`、…、`en` の順に評価し、その後で値を作る |
-| レコードの構築 `T(f1: e1, …, fn: en)` | 書いた順に `e1`、…、`en` を評価し、その後で値を作る |
-| 一部を変えたレコード `T(..e, f1: e1, …)` | `e`、`e1`、… の順に評価し、その後で値を作る |
-| `return e` | `e` を評価し、最も内側の関数かラムダの呼び出しをその値で終える（[構文](01-02-syntax.md)の「`return`」） |
-| `try e`、`try e or return`（[エラー処理](01-09-errors.md)） | `e` を評価し、`Result.Ok(v)`・`Option.Some(v)` なら `v` を値とし、`Result.Error`・`Option.None` なら最も内側の関数かラムダの呼び出しをその値で終える |
-| `try e or die(message)`（説明は省略可） | 入力を一度評価し、成功なら中身を返す。失敗なら説明、原因の Show（Option.None は固定文）、Process.exit(1) の順に計算する。成功側では説明と Show を評価しない |
-| 文字列補間 `"…${e1}…${en}…"` | `e1`、…、`en` の順に評価し、その後で文字列を作る |
-| 二項演算子 `e1 ⊕ e2`（`and`・`or` を除く） | `e1`、`e2` の順に評価し、その後で演算する |
-| `e1 and e2`、`e1 or e2` | `e1` を評価し、必要なときだけ `e2` を評価する（[基本型の意味論](01-04-types-basic.md)） |
-| 単項の `-e`、`not e` | `e` を評価し、その後で演算する |
-| リストリテラル `[e1, …, en]` | `e1`、…、`en` の順に評価する。展開の要素 `..e` も、書いた位置の順に評価し、`e` の値のリストの要素をその位置に並べる。展開を含むリストリテラルは、`List.concatenate` と同じく、値を作る前に結果の長さを計算し、上限を超えるときは値を作らずに停止する（後述の「資源の不足」の「作る値が大きすぎる」） |
-| パイプ `e1 \|> e2` | `e1` を評価し、その後で `e2` を展開した式（[構文](01-02-syntax.md)）を評価する。展開した式の中は、この表の規則に従う |
-| プレースホルダを含む呼び出し | ラムダを作るだけで、何も評価しない。呼び出す関数とプレースホルダでない引数は、ラムダを呼び出すたびに評価する（[構文](01-02-syntax.md)） |
-| ラムダ | 本体を評価しない。ラムダの値を作るだけである |
-| `lazy b end lazy` | `b` を評価しない。`Lazy` の値を作るだけである |
-| `with x1 = e1, …, xn = en do b end with` | `e1` を評価して `x1` に束縛し、…、`en` を評価して `xn` に束縛し、`b` を評価し、`xn`、…、`x1` の順に解放する（[リソース管理](01-10-resources.md)） |
-| `handle b with case … end handle` | `b` を評価する。`b` の中で操作を呼んだときに節を評価する順序は、[エフェクト](01-07-effects.md)の「利用者が定義するエフェクトとハンドラ（初回リリース版）」で定める |
-| ブロック | 文を上から順に評価する。束縛の文（`bind`・`shadow`）は右辺を評価して名前に束縛する。`bind` と `shadow` の評価の意味は同じである。束縛の文のパターンは、右辺を評価してパターンに照合し、パターンの変数に束縛する |
-| `if` | 条件を評価し、選んだ分岐のブロックだけを評価する |
-| `match` | 対象の式を一度だけ評価し、選んだ分岐の本体だけを評価する（[代数的データ型とパターンマッチ](01-05-data-types.md)） |
-| 名前、リテラル、`()` | 名前が束縛する値、またはリテラルが表す値になる |
+| Function call (including named arguments) | Evaluate the callee first, then each explicit argument expression once in source order; pass the obtained values to their corresponding declared positions and call |
+| Constructor call `T.C(e1, ..., en)` | Evaluate `e1`, ..., `en` in order, then construct the value |
+| Record construction `T(f1: e1, ..., fn: en)` | Evaluate `e1`, ..., `en` in the written order, then construct the value |
+| Record update `T(..e, f1: e1, ...)` | Evaluate `e`, `e1`, ... in order, then construct the value |
+| `return e` | Evaluate `e` and exit the innermost enclosing function or lambda call with that value ("`return`" in [Syntax](01-02-syntax.md)) |
+| `try e`, `try e or return` ([Error handling](01-09-errors.md)) | Evaluate `e`; if `Result.Ok(v)` or `Option.Some(v)`, yield `v`; if `Result.Error` or `Option.None`, exit the innermost enclosing function or lambda call with that value |
+| `try e or die(message)` (explanation optional) | Evaluate the input once; if successful, yield its inner value; on failure, evaluate the explanation, `Show` on the cause (a fixed string for `Option.None`), and `Process.exit(1)` in order. On success, neither explanation nor `Show` is evaluated |
+| String interpolation `"...${e1}...${en}..."` | Evaluate `e1`, ..., `en` in order, then construct the string |
+| Binary operator `e1 ⊕ e2` (except `and` and `or`) | Evaluate `e1`, then `e2`, then perform the operation |
+| `e1 and e2`, `e1 or e2` | Evaluate `e1`, then evaluate `e2` only if needed ([Basic types semantics](01-04-types-basic.md)) |
+| Unary `-e`, `not e` | Evaluate `e`, then perform the operation |
+| List literal `[e1, ..., en]` | Evaluate `e1`, ..., `en` in order; a spread `..e` is also evaluated at its written position, splicing the elements of `e`'s list there. Like `List.concatenate`, a list literal with a spread computes the resulting length before allocating and stops without creating the value if it exceeds the limit ("Value too large" in "Resource exhaustion" below) |
+| Pipe `e1 \|> e2` | Evaluate `e1`, then evaluate the expanded form of `e2` ([Syntax](01-02-syntax.md)); evaluation inside the expanded expression follows this table |
+| Call containing placeholders | Only constructs a lambda without evaluating anything; the callee and non-placeholder arguments are evaluated on each call to the lambda ([Syntax](01-02-syntax.md)) |
+| Lambda | Does not evaluate its body; only constructs a lambda value |
+| `lazy b end lazy` | Does not evaluate `b`; only constructs a `Lazy` value |
+| `with x1 = e1, ..., xn = en do b end with` | Evaluate `e1` and bind `x1`, ..., evaluate `en` and bind `xn`, evaluate `b`, and release `xn`, ..., `x1` in reverse order ([Resource management](01-10-resources.md)) |
+| `handle b with case ... end handle` | Evaluate `b`; clause evaluation order when operations are called inside `b` is specified in "User-defined effects and handlers (first release)" in [Effects](01-07-effects.md) |
+| Block | Evaluate statements top to bottom. Binding statements (`bind`, `shadow`) evaluate the right-hand side and bind the name; `bind` and `shadow` have identical evaluation semantics. Pattern binding statements evaluate the right-hand side, match the pattern, and bind its variables |
+| `if` | Evaluate the condition, then evaluate only the selected branch's block |
+| `match` | Evaluate the target expression once, then evaluate only the selected branch's body ([Algebraic data types and pattern matching](01-05-data-types.md)) |
+| Name, literal, `()` | Yields the bound value or the value represented by the literal |
 
-例えば、`f(first: Console.writeLine("a"), second: g(Console.writeLine("b")))` は、`a` の後に `b` を出力する。可変のセル（[エフェクト](01-07-effects.md)）の読み書きも、この順序で起きる。`read() |> List.filter(p: nonEmpty)` は、`read()` を評価してから `List.filter` と `nonEmpty` を評価する。
+For example, `f(first: Console.writeLine("a"), second: g(Console.writeLine("b")))` outputs `a` followed by `b`. Reads and writes of mutable cells ([Effects](01-07-effects.md)) also occur in this order. `read() |> List.filter(p: nonEmpty)` evaluates `read()` before evaluating `List.filter` and `nonEmpty`.
 
-評価の途中で実行時エラーが起きたときは、残りの部分を評価しない（後述の「実行時エラーによる停止」）。
+If a runtime error occurs during evaluation, nothing after it is evaluated ("Stopping on runtime errors" below).
 
-処理系は、観測できる振る舞い（外部に作用する操作の順序と内容、終わり方）が変わらない場合に限り、評価の順序を変えてよい。
+The language implementation may reorder evaluation only if observable behavior (the order and content of external operations and termination behavior) does not change.
 
-【決定】宣言のパラメータ名が `a, b` の場合、`makeFunction()(b: readB(), a: readA())` は `makeFunction()`、`readB()`、`readA()` の順に評価し、値だけを `a, b` の位置へ渡す。評価の途中で停止するか、`return` や `try` によって呼び出し元へ返れば、それより後の式と呼び出しは実行しない。成功した `try` は中身の値を返し、残りの引数の評価を続ける。パイプは左辺を最初に一度評価し、次に右辺の呼ぶ式、明示引数のソース順で評価する。部分適用を作る時点では呼ぶ式と固定引数を評価せず、生成した関数を呼ぶたびにこの順で評価する。
+[Decision] Given declared parameter names `a, b`, `makeFunction()(b: readB(), a: readA())` evaluates `makeFunction()`, `readB()`, and `readA()` in that order, then passes only the values into positions `a, b`. If evaluation stops mid-way or exits to the caller via `return` or `try`, subsequent expressions and the call are not executed. A succeeding `try` yields its inner value and continues evaluating remaining arguments. A pipe evaluates its left-hand side once first, then the callee expression on the right, then explicit arguments in source order. Creating a partial application evaluates neither the callee nor fixed arguments; they are evaluated in this order on each call to the resulting function.
 
-### 関数の呼び出し
+### Function calls
 
-【決定】局所構築器の操作は、通常引数をソース順に一度ずつ評価した後、その時点の内容に対して実行する。引数の評価を継続として保存し再開した場合も、同じ構築器の内容を使う。論理長の上限超過はR0902、論理長が収まるバッファ予約の失敗はR0907とし、どちらも失敗前の内容を保つ。copyした不変値はその後の追記で変化しない。
+[Decision] Operations on local builders evaluate ordinary arguments once each in source order, then execute against the builder's current contents. Even if argument evaluation is saved as a continuation and resumed, the same builder's contents are used. Exceeding the logical length limit is R0902, and failing to reserve a buffer whose logical length fits is R0907; both preserve the contents prior to failure. An immutable value obtained via `copy` does not change upon subsequent appends.
 
-【決定】関数はカリー化しない。呼び出しの引数の個数は、関数の引数の個数と同じでなければならず、これは型検査で検査する（[型システム](01-06-type-system.md)）。引数の一部だけを与えた関数は、プレースホルダで作る（[構文](01-02-syntax.md)）。
+[Decision] Functions are not curried. The number of arguments in a call must equal the function's parameter count, checked by type checking ([Type system](01-06-type-system.md)). Functions with some arguments supplied are constructed using placeholders ([Syntax](01-02-syntax.md)).
 
-【方針】関数の呼び出しは、評価した引数の値を関数の引数の名前に束縛し、関数の本体のブロックを評価する。本体の中の `return e` を評価したときは、`e` の値が呼び出しの値になり、本体の残りは評価しない。`return` を評価せずに本体の終わりに達したときは、`()` が呼び出しの値になる。
+[Provisional] Calling a function binds the evaluated argument values to the function's parameter names and evaluates its body block. Evaluating `return e` inside the body yields the value of `e` as the call's value without evaluating the remainder of the body. Reaching the end of the body without evaluating `return` yields `()` as the call's value.
 
-- トップレベルの関数は、自分自身とほかのトップレベルの関数を呼び出せる（[名前・スコープ・モジュール](01-03-names-modules.md)）。再帰と相互再帰の深さに、言語としての上限はない。資源の上限は後述する。
-- ラムダは、作ったときに有効だった局所の束縛を、本体の中で参照できる。束縛の値は変わらないので、ラムダの値は、それを作ったときの値を使う。
-- ラムダは自分自身を名前で参照できない（束縛の文は再帰的な束縛にならない）。再帰する処理は、トップレベルの関数として書く。
+- Top-level functions can call themselves and other top-level functions ([Names, scope, and modules](01-03-names-modules.md)). There is no language-defined limit on recursion or mutual recursion depth; resource limits are specified below.
+- A lambda can reference local bindings that were in scope when it was created. Because bindings are immutable, the lambda uses the values from creation time.
+- A lambda cannot reference itself by name (binding statements are not recursive); write recursive computations as top-level functions.
 
-### 末尾呼び出し
+### Tail calls
 
-【決定】末尾位置にある関数の呼び出し（末尾呼び出し）は、何度続けても、呼び出しから戻った後に続ける計算を保持するための記憶域を増やさない。呼び出す関数の種類（自分自身、ほかのトップレベルの関数、ラムダ、関数の値、構成子、組み込みの関数）を問わない。
+[Decision] A function call in tail position (a tail call) does not grow the storage used to keep track of computations pending after returning, no matter how many times it repeats, regardless of the kind of callee (self, another top-level function, lambda, function value, constructor, or built-in function).
 
-【方針】末尾位置は次のように決まる。
+[Provisional] Tail position is defined as follows:
 
-- トップレベルの関数とラムダの本体のブロックは、末尾位置にある。
-- 末尾位置にあるブロックの最後の文が式であれば、その式は末尾位置にある。
-- 末尾位置にある `return e` の `e` は、末尾位置にある。本体の途中の `return e`（末尾位置にない `return`）の `e` は、末尾位置にない。
-- 末尾位置にある `if` の各分岐のブロックと、末尾位置にある `match` の各分岐の本体は、末尾位置にある。
-- 末尾位置にある `e1 and e2` と `e1 or e2` の `e2` は、末尾位置にある。
-- 末尾位置にある式が、括弧で囲んだ式 `(e)` であれば、`e` は末尾位置にある。
-- 末尾位置にあるパイプ `e1 |> e2` は、[構文](01-02-syntax.md)の規則で展開した呼び出しが末尾位置にある。
+- The body block of a top-level function or lambda is in tail position.
+- If the last statement of a block in tail position is an expression, that expression is in tail position.
+- The `e` of a `return e` in tail position is in tail position. The `e` of a `return e` in the middle of a body (a `return` not in tail position) is not in tail position.
+- Each branch block of an `if` in tail position, and each branch body of a `match` in tail position, is in tail position.
+- The `e2` of `e1 and e2` or `e1 or e2` in tail position is in tail position.
+- If a parenthesized expression `(e)` is in tail position, `e` is in tail position.
+- For a pipe `e1 |> e2` in tail position, the call resulting from expanding it per [Syntax](01-02-syntax.md) is in tail position.
 
-これら以外の位置（呼び出しの引数、演算子のオペランド、束縛の文の右辺、最後でない文とその中の `return` の式、`if` の条件、`match` の対象、リストリテラルの要素、`lazy` と `with` のブロックの中、`handle` の本体と節の中）にある呼び出しは、末尾呼び出しではない。
+Calls in any other position (call arguments, operator operands, right-hand sides of binding statements, non-final statements and `return` expressions inside them, `if` conditions, `match` targets, list literal elements, inside `lazy` or `with` blocks, or inside `handle` bodies or clauses) are not tail calls.
 
 ```text
 function sumTo(n: Integer, acc: Integer) -> Integer
   return match n = 0 with
     case true -> acc
-    case false -> sumTo(n: n - 1, acc: acc + n)   // 末尾呼び出し
+    case false -> sumTo(n: n - 1, acc: acc + n)   // tail call
   end match
 end function
 
 function isEven(n: Integer) -> Boolean
   return match n = 0 with
     case true -> true
-    case false -> isOdd(n - 1)           // 末尾呼び出し（相互再帰）
+    case false -> isOdd(n - 1)           // tail call (mutual recursion)
   end match
 end function
 
 function isOdd(n: Integer) -> Boolean
-  return n <> 0 and isEven(n - 1)                             // 末尾呼び出し
+  return n <> 0 and isEven(n - 1)                             // tail call
 end function
 
 function length(n: Integer) -> Integer
   return match n = 0 with
     case true -> 0
-    case false -> 1 + length(n - 1)     // 末尾呼び出しではない
+    case false -> 1 + length(n - 1)     // not a tail call
   end match
 end function
 
 function countDown(n: Integer, acc: Integer) -> Integer
   if n = 0 then
-    return acc                                                // 最後でない文の中の return
+    return acc                                                // return in a non-final statement
   end if
-  return countDown(n: n - 1, acc: acc + 1)                            // 末尾呼び出し
+  return countDown(n: n - 1, acc: acc + 1)                            // tail call
 end function
 ```
 
-### プログラムの実行
+### Program execution
 
-【方針】プログラムの実行は、[エフェクト](01-07-effects.md)の「プログラムの入口」に従い、トップレベルの関数 `main` を一度呼び出すことで行う。トップレベルには値の定義を置けない。置けるのは、関数と型の宣言、import・`record`・`trait`・`effect`・`implement`・型の別名の宣言、定数の宣言である。定数の宣言のほかは評価する式を持たない。定数の定数式は、プログラムの実行の前に値が定まり、その計算は実行時エラーも IO も起こさない。したがって、`main` の前に評価するものはない。`main` の呼び出しが終わると、その戻り値によってプログラムが終わる。
+[Provisional] A program is executed by calling the top-level function `main` once, following "Program entry point" in [Effects](01-07-effects.md). Top-level value definitions are disallowed; only declarations of functions, types, imports, `record`, `trait`, `effect`, `implement`, type aliases, and constants can appear at top level. None except constant declarations contain expressions to evaluate. Because constant expressions are evaluated before execution and cause neither runtime errors nor IO, nothing is evaluated before `main`. When `main` finishes, the program terminates according to its return value.
 
-プログラムが停止することは保証しない。停止しない再帰を書けば、プログラムは終わらない。処理系は、停止しないことを実行前に検出しない。
+Termination is not guaranteed. Non-terminating recursion does not end, and the language implementation does not detect non-termination before execution.
 
-### 実行時エラーによる停止
+### Stopping on runtime errors
 
-【方針】実行時エラーは、次の種類からなる。
+[Provisional] Runtime errors consist of the following kinds:
 
-| 種類 | 起きる操作 | 定める章 |
+| Kind | Operation where it occurs | Defining chapter |
 |---|---|---|
-| 整数の溢れ | `Integer`・`Integer8`・`Integer16`・`Integer32`・`UnsignedInteger16`・`UnsignedInteger32`・`UnsignedInteger64` の `+`・`-`・`*` の結果が各型の値域を超える（符号なしの減算の負値を含む）。符号付きの単項の `-` と各モジュールの `absolute` にその幅の最小値を渡す。符号付きの `div` と各モジュールの `floorDivide` でその幅の最小値を −1 で割る。`Time.addMilliseconds` などの結果が `Time.Instant` の範囲を超える | [基本型の意味論](01-04-types-basic.md)、[標準ライブラリ](../03-interop/03-06-stdlib.md)、[テキストとデータの処理](../03-interop/03-08-text-and-data.md) |
-| `Decimal` の溢れ | `Decimal` の `+`・`-`・`*`・`/` の結果を丸めても範囲に収まらない | [基本型の意味論](01-04-types-basic.md) |
-| 0 による除算 | 各整数型の `div`・`mod` と各モジュールの `floorDivide`・`floorModulo`、`Decimal` の `/` の除数が 0 | [基本型の意味論](01-04-types-basic.md) |
-| 書き込みの失敗 | 標準出力と標準エラー出力への書き込みが失敗する | [エフェクト](01-07-effects.md) |
-| リソースの解放の失敗 | `with` のブロックを抜けるときの解放が失敗する。解放の失敗を実行時エラーにしないリソースの型（`Http.Exchange`）を除く | [リソース管理](01-10-resources.md)、[ネットワークのモジュール](../03-interop/03-09-network.md) |
-| 解放したリソースの使用 | 解放したリソースに操作を行う | [リソース管理](01-10-resources.md) |
-| 外部の関数のトラップ | 外部の関数がトラップで停止する | [外部の関数](../03-interop/03-10-external-functions.md) |
-| 継続の二度目の再開 | ハンドラの一つの節の実行の中で、`resume` を二度呼ぶ | [エフェクト](01-07-effects.md) |
-| 引き継いだハンドラの節の誤り | タスクの中で呼んだ操作を、そのタスクが引き継いだハンドラが処理するときに、その操作の節が末尾で再開する節でない | [並行処理](01-11-concurrency.md) |
-| 引数が定義域の外 | 標準ライブラリの関数に、その関数が受け付ける範囲の外の引数を渡す（`Decimal.round` の桁数、各幅の整数のシフト量（0 以上、幅未満に限る）、`File.readChunk` の大きさ、`Process.exit` の終了状態、`Random.integer` の範囲、地方時の UTC からの差、ポートの番号、応答の状態コード、時間切れの長さなど）。どの引数が範囲の外かは、各関数の章で定める | [基本型の意味論](01-04-types-basic.md)、[IO のモジュール](../03-interop/03-07-io-modules.md)、[テキストとデータの処理](../03-interop/03-08-text-and-data.md)、[ネットワークのモジュール](../03-interop/03-09-network.md) |
-| 応答の二度目の送信 | 一つの `Http.Exchange` に `Http.respond` を二度呼ぶ | [ネットワークのモジュール](../03-interop/03-09-network.md) |
-| タスクの待ち合いの行き詰まり | 進められるタスクがなく、外部に作用する操作の完了を一つも待っていないときに、ほかのタスクの終わりなどを待つタスクがある | [並行処理](01-11-concurrency.md) |
-| 取り消したタスクの結果の待ち | 取り消したタスクを `Task.await` で待つ | [並行処理](01-11-concurrency.md) |
+| Integer overflow | `+`, `-`, `*` on `Integer`, `Integer8`, `Integer16`, `Integer32`, `UnsignedInteger16`, `UnsignedInteger32`, or `UnsignedInteger64` exceeding the type's range (including negative unsigned subtraction); unary `-` or module `absolute` on a signed width's minimum value; signed `div` or module `floorDivide` dividing the minimum value by −1; `Time.addMilliseconds` or similar exceeding `Time.Instant` range | [Basic types semantics](01-04-types-basic.md), [Standard library](../03-interop/03-06-stdlib.md), [Text and data processing](../03-interop/03-08-text-and-data.md) |
+| `Decimal` overflow | Result of `+`, `-`, `*`, or `/` on `Decimal` out of range even after rounding | [Basic types semantics](01-04-types-basic.md) |
+| Division by zero | Divisor 0 in `div` or `mod` on any integer type, `floorDivide` or `floorModulo` in any integer module, or `/` on `Decimal` | [Basic types semantics](01-04-types-basic.md) |
+| Write failure | Writing to stdout or stderr fails | [Effects](01-07-effects.md) |
+| Resource release failure | Release upon leaving a `with` block fails, excluding resource types whose release failure is not a runtime error (`Http.Exchange`) | [Resource management](01-10-resources.md), [Network modules](../03-interop/03-09-network.md) |
+| Use of released resource | Operating on an already-released resource | [Resource management](01-10-resources.md) |
+| External function trap | An external function halts with a trap | [External functions](../03-interop/03-10-external-functions.md) |
+| Second resumption of continuation | Calling `resume` twice within one execution of a handler clause | [Effects](01-07-effects.md) |
+| Inherited handler clause error | An operation called in a task is handled by an inherited handler whose clause is not tail-resumptive | [Concurrency](01-11-concurrency.md) |
+| Argument out of domain | Passing an argument outside the accepted domain of a standard library function (`Decimal.round` places, shift amount for each integer width outside `0..w-1`, `File.readChunk` size, `Process.exit` status, `Random.integer` bounds, local-time UTC offset, port number, response status code, timeout duration, and so on); each function's chapter specifies its valid domain | [Basic types semantics](01-04-types-basic.md), [IO modules](../03-interop/03-07-io-modules.md), [Text and data processing](../03-interop/03-08-text-and-data.md), [Network modules](../03-interop/03-09-network.md) |
+| Second response send | Calling `Http.respond` twice on the same `Http.Exchange` | [Network modules](../03-interop/03-09-network.md) |
+| Task deadlock | No task is runnable and none is waiting on an external operation, while at least one task is waiting on another task or similar | [Concurrency](01-11-concurrency.md) |
+| Awaiting a cancelled task | Calling `Task.await` on a cancelled task | [Concurrency](01-11-concurrency.md) |
 
-並行処理では、どのタスクで実行時エラーが起きても、プログラム全体を止める。止めるときのタスクごとのリソースの解放は、[並行処理](01-11-concurrency.md)で定める。
+In concurrent execution, a runtime error in any task stops the entire program; per-task resource release during shutdown is specified in [Concurrency](01-11-concurrency.md).
 
-prelude の関数が起こす実行時エラーは、[標準ライブラリ](../03-interop/03-06-stdlib.md)の各関数の「実行時エラー」の欄にも示す。コマンドライン引数が正しい UTF-8 でない場合は、実行時エラーではなく、`main` を呼ぶ前に終わる（[エフェクト](01-07-effects.md)の「プログラムの入口」）。報告に使う診断コードは[診断エンジン](../02-impl/02-10-diagnostics.md)で定める。
+Runtime errors raised by prelude functions are also listed in the "Runtime errors" entries of [Standard library](../03-interop/03-06-stdlib.md). Command-line arguments that are not valid UTF-8 terminate before calling `main` rather than as a runtime error ("Program entry point" in [Effects](01-07-effects.md)). Diagnostic codes used in reports are specified in [Diagnostics engine](../02-impl/02-10-diagnostics.md).
 
-【方針】実行時エラーが起きたときは、処理系は次のように振る舞わなければならない。この手順による終了を、プロセスの異常終了（クラッシュ）と呼ぶ。
+[Provisional] When a runtime error occurs, the language implementation must follow these steps (termination by this procedure is called abnormal process termination, or crash):
 
-1. 評価をただちにやめる。実行時エラーを起こした演算の後に来るはずだった評価と、外部に作用する操作は、一つも行わない。続けて、開いている `with` のリソースを内側のスコープから順に解放する（[リソース管理](01-10-resources.md)）。解放の失敗は、手順 3 の報告に加える。
-2. それまでに書き込んだ出力を、すべて出力する（[エフェクト](01-07-effects.md)）。
-3. 実行時エラーの種類と、実行時エラーを起こした式のソース上の位置を、標準エラー出力に書く。その時点で残っている呼び出しの履歴（call trace）も書く。実行時エラーを起こした式が標準ライブラリのソースの中にあるときは、その式に至る呼び出しのうち、利用者のソースにある最も内側の呼び出しの位置を書く。
-4. 失敗を表す終了状態で終わる。
+1. Stop evaluation immediately; perform no evaluation or external operation that would follow the failing operation. Next, release all currently open `with` resources from the innermost scope outward ([Resource management](01-10-resources.md)). Any release failures are added to the report in step 3.
+2. Flush all output written so far ([Effects](01-07-effects.md)).
+3. Write to stderr the kind of runtime error, the source span of the expression that caused it, and the remaining call trace. When the failing expression lies inside standard library source, report the innermost call site in user source leading to it.
+4. Exit with a failure exit status.
 
-資源の不足で停止するときも、手順 1 の解放を行う。
+Step 1's release is also performed when stopping due to resource exhaustion.
 
-【決定】書き込みの失敗は、この手順の例外とする。理由: 処理系は書き込みをバッファに溜めてまとめて書き出すので、失敗は書き出すときまで分からない。処理系は書き込みの失敗を、書き込みの関数を呼び出した時点ではなく後で検出してよく、検出した時点で停止する。このとき、手順 1 に反して、失敗した書き込みの後に行った評価と外部に作用する操作は、検出するまでの分が行われたまま残る。手順 3 の報告は、ソース上の位置を持たない。検出は、遅くともプログラムを終える前の書き出しで行う（[エフェクト](01-07-effects.md)の「IO の失敗」）。
+[Decision] Write failure is an exception to this procedure. Rationale: Because the language implementation buffers writes and flushes them in batches, failure is not known until flushing. The language implementation may detect write failure after the write function call and stop upon detection; contrary to step 1, evaluations and external operations performed between the failed write and detection remain performed, and step 3's report carries no source span. Detection occurs at latest during flushing before program exit ("IO failures" in [Effects](01-07-effects.md)).
 
-実行時エラーを捕捉する手段はない（[エラー処理](01-09-errors.md)の「例外」）。【決定】関数の型は、その関数が実行時エラーを起こしうるかを表さない。実行時エラーは、上の手順でプロセスを異常終了（クラッシュ）させる。
+Runtime errors cannot be caught ("Exceptions" in [Error handling](01-09-errors.md)). [Decision] A function's type does not express whether it can cause a runtime error; a runtime error terminates the process abnormally (crashes) via the steps above.
 
-標準エラー出力に書く内容の形式は[診断エンジン](../02-impl/02-10-diagnostics.md)で、終了状態の具体的な値は [CLI](../06-tooling/06-01-cli.md) で定める。
+The format of stderr output is specified in [Diagnostics engine](../02-impl/02-10-diagnostics.md), and specific exit status values in [CLI](../06-tooling/06-01-cli.md).
 
-### 資源の不足
+### Resource exhaustion
 
-【方針】処理系は、次の資源に上限を持ってよい。上限に達したときは、実行時エラーと同じ手順で停止する。標準エラー出力には、資源が不足したこととその種類を書く。
+[Provisional] The language implementation may impose limits on the following resources. When a limit is reached, execution stops using the same procedure as runtime errors, writing the fact and kind of resource exhaustion to stderr.
 
-| 資源の不足の種類 | 上限の対象 |
+| Kind of resource exhaustion | Limited resource |
 |---|---|
-| 呼び出しの入れ子が深すぎる | 末尾位置にない呼び出しの入れ子の深さ |
-| 作る値が大きすぎる | 一つの組み込みの関数または外部の関数の呼び出しで作る文字列の大きさ（バイト数）、リストの長さ、`Bytes` の大きさ（バイト数。入力を読む操作が作るものを含む）。組み込みの関数は、値を作る前に結果の大きさを計算し、上限を超えるときは値を作らずに停止する。読む大きさが前もって決まらない入力を読む操作は、読んだ量が上限を超えた時点で停止する |
-| 外部の関数の計算量 | 一回の外部の関数の呼び出しの燃料 |
-| 外部の関数のメモリ | 線形メモリと表の大きさ、コアのインスタンスとメモリと表の数（一回の呼び出しを対象とし、状態を持つインスタンスではその寿命全体を対象とする）、一回の呼び出しの引数と戻り値として受け渡す値の大きさ |
-| メモリが足りない | メモリの使用量 |
+| Call nesting too deep | Nesting depth of non-tail calls |
+| Value too large | Byte size of a string, length of a list, or byte size of `Bytes` created in a single built-in or external function call (including input-reading operations). Built-in functions compute the resulting size before allocating and stop without creating the value if it exceeds the limit; input-reading operations whose size is unknown in advance stop once the amount read exceeds the limit |
+| External function computation | Fuel for a single external function call |
+| External function memory | Size of linear memory and tables, number of core instances, memories, and tables (per call, or across lifetime for stateful instances), and size of values passed as arguments and return value in a single call |
+| Out of memory | Memory usage |
 
-資源の不足は、処理系と実行環境によって起こる条件が変わるので、[コア計算と脱糖](01-12-core-calculus.md)の実行の規則には現れない。上限を設けるかと上限の値は、処理系の設計（[ランタイム](../02-impl/02-09-runtime.md)など）で定める。末尾呼び出しを続けることは、呼び出しの入れ子を深くしない。
+Because resource exhaustion conditions depend on the language implementation and execution environment, they do not appear in the execution rules of [Core calculus and desugaring](01-12-core-calculus.md). Whether limits are set and their concrete values are specified in the implementation design ([Runtime](../02-impl/02-09-runtime.md) and related chapters). Repeating tail calls does not deepen call nesting.
 
-【決定】この手順で停止するのは、処理系が自ら設けた上限に達したときに限る。処理系が上限を設けていない資源が実行環境で尽きたとき（メモリが足りない場合など）は、処理系はこの手順によらずに終わってよい。このとき、出力の一部が書き出されないことがあり、終了状態は言語仕様では定めない。理由: 実行環境のメモリが尽きたとき、処理系の中から手順どおりに停止できることは保証できない。
+[Decision] Stopping via this procedure applies only when a limit set by the language implementation itself is reached. When the execution environment exhausts a resource for which the language implementation sets no limit (such as running out of memory), the language implementation may terminate without following this procedure; some output can go unflushed, and the exit status is unspecified by the language specification. Rationale: When the execution environment runs out of memory, the language implementation cannot guarantee an orderly shutdown from within.

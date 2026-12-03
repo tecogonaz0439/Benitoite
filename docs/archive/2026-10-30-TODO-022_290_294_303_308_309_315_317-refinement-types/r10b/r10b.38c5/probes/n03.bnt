@@ -1,0 +1,46 @@
+type Pos = Integer{v | 0 < v}
+type Month = Integer{v | 1 <= v and v <= 12}
+function need(n: Pos) -> Unit
+  ()
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+trait Desc[T]
+  function desc(x: T) -> String
+end trait
+implement Desc[Integer]
+  function desc(x: Integer) -> String
+    return Integer.toString(x)
+  end function
+end implement
+function describe[T: Desc](x: T) -> T
+  bind s <- Desc.desc(x)
+  return x
+end function
+function describeS[T: Desc](x: T) -> String
+  return Desc.desc(x)
+end function
+function h(o: Option[Month]) -> Integer
+  match o with
+    case Option.Some(1) -> return 1
+    case Option.Some(2) -> return 1
+    case Option.Some(3) -> return 1
+    case Option.Some(4) -> return 1
+    case Option.Some(5) -> return 1
+    case Option.Some(6) -> return 1
+    case Option.Some(7) -> return 1
+    case Option.Some(8) -> return 1
+    case Option.Some(9) -> return 1
+    case Option.Some(10) -> return 1
+    case Option.Some(11) -> return 1
+    case Option.Some(12) -> return 1
+    case Option.None -> return 0
+  end match
+end function
+function f() -> Integer
+  return h(o: idT(x: Option.Some(13)))
+end function
+function main() -> Unit
+  ()
+end function

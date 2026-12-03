@@ -1,0 +1,191 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "source_refs": [
+    {
+      "side": "old",
+      "commit": "e8e88b8d6462f0cf34307f69dd199d6bb4b3d150",
+      "path": "crates/benitoite/tests/desugar_export/entry-acceptance/cases.json",
+      "bytes": 5749,
+      "sha256": "c0699b54de6dd24c158f09447fe28891201366e957148c833af9ec0d5e907fec"
+    },
+    {
+      "side": "c3",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "path": "crates/benitoite/tests/desugar_export/entry-acceptance/cases.json",
+      "bytes": 6393,
+      "sha256": "0cbd708c343b4f718b43df1be0f1e1944467699d26eecc32cde8b42680b21507"
+    }
+  ],
+  "old_required": 13,
+  "c3_required": 15,
+  "original_required_rows_equal": true,
+  "additions": [
+    {
+      "key": {
+        "group": "entry-acceptance",
+        "input": "contravariant-paren-head-counterpart",
+        "kind": "program",
+        "name": null
+      },
+      "fixed": {
+        "key": {
+          "group": "entry-acceptance",
+          "input": "contravariant-paren-head-counterpart",
+          "kind": "program",
+          "name": null
+        },
+        "rust": {
+          "status": "accepted",
+          "code": null,
+          "location": null
+        },
+        "lean": {
+          "status": "accepted"
+        },
+        "comparison": "matched"
+      },
+      "round": 1,
+      "answers": 6,
+      "statuses": {
+        "used": 1,
+        "unused": 5
+      },
+      "original_result_ok": false,
+      "original_stage": "collected",
+      "final_result_ok": true,
+      "final_stage": "rechecked",
+      "next_round_empty": true
+    },
+    {
+      "key": {
+        "group": "entry-acceptance",
+        "input": "length-lower-bound",
+        "kind": "program",
+        "name": null
+      },
+      "fixed": {
+        "key": {
+          "group": "entry-acceptance",
+          "input": "length-lower-bound",
+          "kind": "program",
+          "name": null
+        },
+        "rust": {
+          "status": "accepted",
+          "code": null,
+          "location": null
+        },
+        "lean": {
+          "status": "accepted"
+        },
+        "comparison": "matched"
+      },
+      "round": 1,
+      "answers": 6,
+      "statuses": {
+        "used": 1,
+        "unused": 5
+      },
+      "original_result_ok": false,
+      "original_stage": "collected",
+      "final_result_ok": true,
+      "final_stage": "rechecked",
+      "next_round_empty": true
+    }
+  ],
+  "original_refs": [
+    {
+      "path": "data/desugar/entry-acceptance-comparison/contravariant-paren-head-counterpart/original.json",
+      "bytes": 9326,
+      "sha256": "fc7c099895fe488084507beac7c92974f00ffd01af3d1604fdf2f4466c0e541e"
+    },
+    {
+      "path": "data/desugar/entry-acceptance-comparison/contravariant-paren-head-counterpart/queries-1/queries.json",
+      "bytes": 6022,
+      "sha256": "8bc0dfd893a24b58558727c50e35a370d635e83e6e525bc899ce1cee86e7f6ab"
+    },
+    {
+      "path": "data/desugar/entry-acceptance-comparison/contravariant-paren-head-counterpart/queries-1/index.json",
+      "bytes": 814,
+      "sha256": "131afd4f9864c1b14776d8c5f21ae001f8dcc5175404fc7525b17f73a280b432"
+    },
+    {
+      "path": "data/desugar/entry-acceptance-comparison/contravariant-paren-head-counterpart/responses-1.json",
+      "bytes": 829714,
+      "sha256": "e8b06cff8e3fe940a225def958b16b4b19f9b3495b1c6307cc686154df956cb6"
+    },
+    {
+      "path": "data/desugar/entry-acceptance-comparison/contravariant-paren-head-counterpart/answers-1.json",
+      "bytes": 868,
+      "sha256": "3a6ee330e19f84333a0a2399ab7b374e0a62bade64fef773bf45e3235ff4f021"
+    },
+    {
+      "path": "data/desugar/entry-acceptance-comparison/contravariant-paren-head-counterpart/recheck-1.json",
+      "bytes": 18748,
+      "sha256": "6fc74cd9013c1b5e5a2674f8f76d097fe4454ce799146399d12aebeb38f131d1"
+    },
+    {
+      "path": "data/desugar/entry-acceptance-comparison/contravariant-paren-head-counterpart/queries-2/index.json",
+      "bytes": 641,
+      "sha256": "bf08fea82e5e29a8c91a26ff83c358af464fbb4d42ec323c87ff505e42a6de55"
+    },
+    {
+      "path": "data/desugar/entry-acceptance-comparison/contravariant-paren-head-counterpart/certificates-1/certificates.json",
+      "bytes": 166428,
+      "sha256": "39eb0ac27f959df01b95d7a606f01ab06dedc325e7b7c97c5fd9cb3110ae62ed"
+    },
+    {
+      "path": "data/desugar/entry-acceptance-comparison/contravariant-paren-head-counterpart/certificates-1/index.json",
+      "bytes": 826,
+      "sha256": "bc246b097a1d1ee8f8a281fa8e17432bf3a29e52c9bc40ae53876b21a16ab7e6"
+    },
+    {
+      "path": "data/desugar/entry-acceptance-comparison/length-lower-bound/original.json",
+      "bytes": 9290,
+      "sha256": "e2b7b5466a3cc9eed8de2d92d0a37e1377479d0b6f6ceb7891192e95204f0228"
+    },
+    {
+      "path": "data/desugar/entry-acceptance-comparison/length-lower-bound/queries-1/queries.json",
+      "bytes": 6004,
+      "sha256": "62f1f389b9b32a90b85d71084bf2fc1c417562137afb71988215b1ae1e3597dd"
+    },
+    {
+      "path": "data/desugar/entry-acceptance-comparison/length-lower-bound/queries-1/index.json",
+      "bytes": 796,
+      "sha256": "b0ff4673630321b0017a011d2af8db72f364db1e981f784e61d36115272a0cae"
+    },
+    {
+      "path": "data/desugar/entry-acceptance-comparison/length-lower-bound/responses-1.json",
+      "bytes": 796264,
+      "sha256": "2ec8c7b76549719974de59a5606388c720aa6917f85d41bb320f241d2fb969bc"
+    },
+    {
+      "path": "data/desugar/entry-acceptance-comparison/length-lower-bound/answers-1.json",
+      "bytes": 850,
+      "sha256": "bc5d3e2258e4f9e3f75e6b3c5640130e68d7dc0f8246aeb92b017325272ebd19"
+    },
+    {
+      "path": "data/desugar/entry-acceptance-comparison/length-lower-bound/recheck-1.json",
+      "bytes": 18712,
+      "sha256": "b045bf99e4782c93535e2f5b5084ab35df9b5bc6b669b78abdc83cade475d2da"
+    },
+    {
+      "path": "data/desugar/entry-acceptance-comparison/length-lower-bound/queries-2/index.json",
+      "bytes": 623,
+      "sha256": "00ac78ce9b8d75e840f24b72850566acc53dcfc7982f818f03c9c173080ae7f3"
+    },
+    {
+      "path": "data/desugar/entry-acceptance-comparison/length-lower-bound/certificates-1/certificates.json",
+      "bytes": 159668,
+      "sha256": "c62a9667459925772ecdfd53941c7b29d7449d8f36c6f35d9dc417331bc26583"
+    },
+    {
+      "path": "data/desugar/entry-acceptance-comparison/length-lower-bound/certificates-1/index.json",
+      "bytes": 808,
+      "sha256": "87346ef05165af39fd9221a0238c8d6b3dd7aee0e45fcea464b2658b92df3e23"
+    }
+  ],
+  "scope": "新規26参照中の実比較18参照。残8参照はP1と共通の固定prepare入力。",
+  "product_or_remote_execution": false,
+  "designer_acceptance": false
+}

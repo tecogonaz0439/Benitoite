@@ -1,0 +1,8 @@
+import Benitoite.Unofficial.Network.Http
+import Benitoite.Unofficial.Scope
+function sample(raw: Http.ClientRequest, host: String) -> Result[Http.RequestIn["api.example.com", 443], Scope.ScopeError]
+ return Http.checkRequestIn(host: host, port: 443, request: raw)
+end function
+function main() -> Unit
+ ()
+end function

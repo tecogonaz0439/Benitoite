@@ -1,0 +1,8 @@
+// spec: 01-07 Closed scope arguments
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.Process
+function main() -> Result[Unit, String] uses Process.Environment
+  bind bases <- Process.pathBases()
+  bind outside <- Scope.checkPathInAt(bases: bases, pattern: "/data/**", path: "/other/in.txt")
+  return Result.Ok(())
+end function

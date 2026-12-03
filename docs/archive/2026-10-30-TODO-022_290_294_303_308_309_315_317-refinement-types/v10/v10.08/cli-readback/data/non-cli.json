@@ -1,0 +1,206 @@
+[
+  {
+    "id": "O084/根拠の区分",
+    "line": 596,
+    "kind": "evidence",
+    "row_sha256": "6b8cb061113c5b29f7064b2ca915e7b2c37888a5ca992f8cbc070514b420de95",
+    "expectation": "docs/todo の TODO-250 の今回の例外と主定理・交換は .09。差の原因は入力ごとに区別する。",
+    "owner": ".09のTODO-250例外・主定理・交換",
+    "referenced_sections": [],
+    "disposition": "CLIの外の根拠へ帰属。CLIからは完了を判断しない"
+  },
+  {
+    "id": "O086/根拠の区分",
+    "line": 622,
+    "kind": "evidence",
+    "row_sha256": "0c74ef44cac19b9d1d955b4545f653323a8410df5974d71004157dc890fa3cb9",
+    "expectation": "外部除外の件数、通常・名前付き・独立交換は .09。CLI の成功を除外 0 の証拠にしない。",
+    "owner": ".09の通常/名前付き/独立交換と外部除外の実件数",
+    "referenced_sections": [],
+    "disposition": "CLIの外の根拠へ帰属。CLIからは完了を判断しない"
+  },
+  {
+    "id": "O086/O088",
+    "line": 623,
+    "kind": "section_reference",
+    "row_sha256": "a07c10792aacddd97ab09660144eb6889d27c74ca0a97a05d3202710adf63357",
+    "expectation": "[O088](#o088) の記録を参照する。",
+    "owner": ".09の通常/名前付き/独立交換と外部除外の実件数",
+    "referenced_sections": [
+      "O088"
+    ],
+    "disposition": "参照先の全行と節本文を引く。参照だけを成功件数にしない"
+  },
+  {
+    "id": "O089/根拠の区分",
+    "line": 654,
+    "kind": "out_of_scope",
+    "row_sha256": "9ca15a9c35e2c1bcdedcb9a8126b825ee80d27be5faa5961ae5bc4734e828ca9",
+    "expectation": "CLI 対象外。能動時間と待ちの実績台帳を用いる。",
+    "owner": "能動時間/待ちの実績台帳",
+    "referenced_sections": [],
+    "disposition": "CLIの外の根拠へ帰属。CLIからは完了を判断しない"
+  },
+  {
+    "id": "O090/根拠の区分",
+    "line": 662,
+    "kind": "out_of_scope",
+    "row_sha256": "5add47552f4fe73bbce04083febba3ce24abc2b4aaaf1e04e53a052ebed9e10f",
+    "expectation": "CLI 対象外。return と共有範囲の見込みを所要表で確認する。実観測は O091。",
+    "owner": "returnと共有範囲の所要表、実観測O091",
+    "referenced_sections": [],
+    "disposition": "CLIの外の根拠へ帰属。CLIからは完了を判断しない"
+  },
+  {
+    "id": "O092/報告の追加照合",
+    "line": 691,
+    "kind": "additional_assertion",
+    "row_sha256": "6069c7c3ba3f15e555fda796db241a453e0eb3e4789707b55e6c7893a723ca2d",
+    "expectation": "empty は count 0、second-atom は count 2、outside は count 1。いずれも pathBases.secrets の name は secrets、source は commandLine。dynamic-unregistered は notRegistered・count null。登録の値は実行前報告にない（スクリプトが stdout に値を表示することとは別）。",
+    "owner": null,
+    "referenced_sections": [],
+    "disposition": "既存の四つの実行前報告から追加条件を照合済み"
+  },
+  {
+    "id": "O102/根拠の区分",
+    "line": 834,
+    "kind": "evidence",
+    "row_sha256": "8f8e9908243937a7cb472e7d301270785b780bf8194f0548d6f08a66fccdcdb7",
+    "expectation": ".04 の用語と見出しの照合（19 文書、131 箇所以上）は CLI の出力に含めない。GC の根とは区別する。",
+    "owner": ".04の用語/見出し19文書131箇所以上",
+    "referenced_sections": [],
+    "disposition": "CLIの外の根拠へ帰属。CLIからは完了を判断しない"
+  },
+  {
+    "id": "O102/O085",
+    "line": 835,
+    "kind": "section_reference",
+    "row_sha256": "53d4c217fb0d0a1166c7bea5f300a6b01af66749c47f312de8045b6e10a5e214",
+    "expectation": "[O085](#o085) の記録を参照する。",
+    "owner": ".04の用語/見出し19文書131箇所以上",
+    "referenced_sections": [
+      "O085"
+    ],
+    "disposition": "参照先の全行と節本文を引く。参照だけを成功件数にしない"
+  },
+  {
+    "id": "O102/O110",
+    "line": 836,
+    "kind": "section_reference",
+    "row_sha256": "a122ae1abbd3ae7744f8412ee2bf965c5f9b70ee12a08824cf550cb5e1617d48",
+    "expectation": "[O110](#o110) の記録を参照する。",
+    "owner": ".04の用語/見出し19文書131箇所以上",
+    "referenced_sections": [
+      "O110"
+    ],
+    "disposition": "参照先の全行と節本文を引く。参照だけを成功件数にしない"
+  },
+  {
+    "id": "O105/根拠の区分",
+    "line": 864,
+    "kind": "out_of_scope",
+    "row_sha256": "f9e8ff5da6ab44d0630558b6c8dc01c8a67cdb06472a75e75df9fd8a081b8a9c",
+    "expectation": "CLI 対象外。英語／訳・inspection・診断生成・互換の配分は .04 と所要表で照合。",
+    "owner": ".04と所要表の英語/訳/inspection/生成/互換の配分",
+    "referenced_sections": [],
+    "disposition": "CLIの外の根拠へ帰属。CLIからは完了を判断しない"
+  },
+  {
+    "id": "O111/根拠の区分",
+    "line": 952,
+    "kind": "evidence",
+    "row_sha256": "13bc70815df213494da1b797a5aa4a09333360b9bd860a36e54cae0e347eae06",
+    "expectation": "Q09c/Q10(A)/Q21 は採択済み。重複した実行は行わない。",
+    "owner": "Q09c/Q10(A)/Q21の採択記録",
+    "referenced_sections": [],
+    "disposition": "CLIの外の根拠へ帰属。CLIからは完了を判断しない"
+  },
+  {
+    "id": "O112/根拠の区分",
+    "line": 966,
+    "kind": "evidence",
+    "row_sha256": "987fabfc43ce58532c3d50984114319eccd36ae9d12e3611715a00e2fa3533ba",
+    "expectation": "棚卸しの 52/9/2/1 は .02 で再確認する。CLI の実行数と区別する。",
+    "owner": ".02の棚卸し52/9/2/1",
+    "referenced_sections": [],
+    "disposition": "CLIの外の根拠へ帰属。CLIからは完了を判断しない"
+  },
+  {
+    "id": "O112/O101",
+    "line": 967,
+    "kind": "section_reference",
+    "row_sha256": "4a62a274f204acb5a80987ade9b0b1b40e07576011abd81e24980468326ce0c3",
+    "expectation": "[O101](#o101) の記録を参照する。",
+    "owner": ".02の棚卸し52/9/2/1",
+    "referenced_sections": [
+      "O101"
+    ],
+    "disposition": "参照先の全行と節本文を引く。参照だけを成功件数にしない"
+  },
+  {
+    "id": "O112/O162",
+    "line": 968,
+    "kind": "section_reference",
+    "row_sha256": "4f48989a03c9ccfa8585ce33e0e7fdc95f39c1c6527ad105bc7bb7142e18b879",
+    "expectation": "[O162](#o162) の記録を参照する。",
+    "owner": ".02の棚卸し52/9/2/1",
+    "referenced_sections": [
+      "O162"
+    ],
+    "disposition": "参照先の全行と節本文を引く。参照だけを成功件数にしない"
+  },
+  {
+    "id": "O156/根拠の区分",
+    "line": 1119,
+    "kind": "evidence",
+    "row_sha256": "bcc953bf8644f38ba8a229f238d8d55e960a3266fd85488deabab56efac78cbf",
+    "expectation": "σ に依存するのは静的な上限。実行時の対象の隔離や情報フロー制御は保証しない。",
+    "owner": "07-01の静的な保証範囲",
+    "referenced_sections": [],
+    "disposition": "保証範囲の文書上の区分を確認。隔離/情報フローの実装の保証へ広げない"
+  },
+  {
+    "id": "O157/根拠の区分",
+    "line": 1143,
+    "kind": "evidence",
+    "row_sha256": "532431ee13146ea32294932e2523847fc3233fd1aa5f5d0e92810a9946cbfe7a",
+    "expectation": "R50 の除外 0 は候補の結果ではない。.09 で比較対象を取り直す。",
+    "owner": ".09で候補から取り直した比較対象と外部除外件数",
+    "referenced_sections": [],
+    "disposition": "CLIの外の根拠へ帰属。CLIからは完了を判断しない"
+  },
+  {
+    "id": "O157/O086",
+    "line": 1144,
+    "kind": "section_reference",
+    "row_sha256": "d404ef5a28578cbef12aa12463a609f004db575751e5552c73838f3ca342b434",
+    "expectation": "[O086](#o086) の記録を参照する。",
+    "owner": ".09で候補から取り直した比較対象と外部除外件数",
+    "referenced_sections": [
+      "O086"
+    ],
+    "disposition": "参照先の全行と節本文を引く。参照だけを成功件数にしない"
+  },
+  {
+    "id": "O157/O088",
+    "line": 1146,
+    "kind": "section_reference",
+    "row_sha256": "a07c10792aacddd97ab09660144eb6889d27c74ca0a97a05d3202710adf63357",
+    "expectation": "[O088](#o088) の記録を参照する。",
+    "owner": ".09で候補から取り直した比較対象と外部除外件数",
+    "referenced_sections": [
+      "O088"
+    ],
+    "disposition": "参照先の全行と節本文を引く。参照だけを成功件数にしない"
+  },
+  {
+    "id": "DET-L28/組込み向けの構成",
+    "line": 1560,
+    "kind": "out_of_scope",
+    "row_sha256": "950fbbe4367b21c975f61dcb4ebd8de46e6f5e9948383bf4507ad2310a47687b",
+    "expectation": "CLI 対象外。除外の構成なし。O081 とともに未確認として記録し、成功に数えない。",
+    "owner": "O081とTODO-263。対象モジュールを外せる構成がなく未確認",
+    "referenced_sections": [],
+    "disposition": "未確認。除外の構成がない。未実行を成功にしない"
+  }
+]

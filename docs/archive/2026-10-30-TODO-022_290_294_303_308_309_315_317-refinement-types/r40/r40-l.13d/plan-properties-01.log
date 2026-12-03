@@ -1,0 +1,20 @@
+Benitoite/Release/Refinement/Surface/MixedCallPlanProperties.lean:88:37: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≥ 0
+  b ≥ 0
+where
+ b := ↑first
+ c := ↑offset
+Benitoite/Release/Refinement/Surface/MixedCallPlanProperties.lean:66:78: warning: This simp argument is unused:
+  reduceCtorEq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Nat.add_zero, indexedEvaluations, List.getElem?_cons_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Benitoite/Release/Refinement/Surface/MixedCallPlanProperties.lean:147:13: error: invalid 'by' tactic, expected type has not been provided
+Benitoite/Release/Refinement/Surface/MixedCallPlanProperties.lean:151:13: error(lean.unknownIdentifier): Unknown identifier `OpenSurface.val_var_instR`
+Benitoite/Release/Refinement/Surface/MixedCallPlanProperties.lean:155:4: error(lean.unknownIdentifier): Unknown identifier `OpenSurface.rangeCtx`
+Benitoite/Release/Refinement/Surface/MixedCallPlanProperties.lean:156:18: error(lean.unknownIdentifier): Unknown identifier `OpenSurface.rangeCtx`
+Benitoite/Release/Refinement/Surface/MixedCallPlanProperties.lean:156:61: error(lean.unknownIdentifier): Unknown identifier `OpenSurface.rangeTy`
+[lake-locked] wait=366s run=1s rc=1

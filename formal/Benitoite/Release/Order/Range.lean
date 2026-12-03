@@ -5,7 +5,7 @@ import Benitoite.Scope.Signature
 # 範囲と範囲の位置の符号と固定順序
 
 閉じた範囲 `Scope.Domain.Range` と範囲の位置 `Scope.Signature.Ix` に、単射な自然数の符号と、符号の大小に
-よる全順序の比較を定める。効果の行の整列と重複除去に使う（判断 5。構造の等号と並びの一致）。範囲の意味
+よる全順序の比較を定める。効果の行の整列と重複除去に使う（構造の等号と並びの一致。設計書 01-12「Domain and covering of operation target ranges」）。範囲の意味
 （所属・被覆）の順序ではなく、構造の等号を区別するための固定の順序である。
 
 形は既存の原子の固定順序（`Release.Order.Atoms` の `Atom.code`・`atomsCompare`）に合わせた。名前と範囲の位置を

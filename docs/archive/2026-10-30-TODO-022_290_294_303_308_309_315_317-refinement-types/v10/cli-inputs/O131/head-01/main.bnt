@@ -1,0 +1,12 @@
+function empty(xs: List[Integer]{v | List.length(v) = 0}) -> Unit
+  ()
+end function
+function use(xs: List[Integer]) -> Unit
+  match List.head(xs) with
+    case Option.None -> empty(xs: xs)
+    case Option.Some(_) -> ()
+  end match
+end function
+function main() -> Unit
+  ()
+end function

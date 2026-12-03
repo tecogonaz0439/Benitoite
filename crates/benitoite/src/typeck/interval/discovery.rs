@@ -1,5 +1,5 @@
 //! 元定義からの別本体の発見と、同じ予算での待ち行列作成
-//! （設計書 02-05「区間解析の独立入力と別本体」）。
+//! （設計書 02-05「Independent inputs and separate bodies in interval analysis」）。
 
 use super::budget::{Budget, Item, Lifetime, Operation};
 use super::environment::{Environment, SavedEnvironment, Slot};

@@ -1,4 +1,4 @@
-// spec: 01-02 パターンマッチ
+// spec: 01-02 Pattern matching
 function main() -> Unit
   bind n <- match 1 with
     case _ => 0

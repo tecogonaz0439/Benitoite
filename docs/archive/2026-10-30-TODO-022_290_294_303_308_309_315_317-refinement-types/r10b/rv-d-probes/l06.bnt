@@ -1,0 +1,7 @@
+function f() -> Unit
+  bind h: function(x: Integer) -> Integer{v | x < v} <- lambda(x) return x end lambda
+  ()
+end function
+function main() -> Unit
+  ()
+end function

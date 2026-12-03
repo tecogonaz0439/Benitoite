@@ -5,7 +5,7 @@ import Benitoite.Interval.BudgetPatterns
 
 節の開始位置は保護本体と先行する節の式数から求める。
 番号の対応表を作らず、各出現と容器の走査を同じ予算に計上する。
-（設計書 01-12「区間解析の予算付きの別本体の発見」）。
+（設計書 01-12「Budgeted discovery of separate bodies in interval analysis」）。
 -/
 namespace Benitoite.Interval.BudgetScan
 open Benitoite.Surface

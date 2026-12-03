@@ -1,0 +1,7 @@
+既存のformal/1476ファイル: 根のimport追加だけ。全既存の定義・言明・規則・仮定は不変
+暫定の形成2欄: 0。互換系7件は明示した空条件のみ、一般の読者0件
+新規3モジュール: 全て既定8入口の閉包内、import非循環
+Traceback (most recent call last):
+  File "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10a/lmr-codex/audit-s15-structure.py", line 64, in <module>
+    if norm(part):assert norm(part) in source,(i,part[:100]);fragments+=bool(norm(part))
+AssertionError: (8, '| E_Fun {f ts es rs ws k μ d} {q : Closure} :\n    q.view = (.app (.fnRef f ts es (List.map RangeIx.f')

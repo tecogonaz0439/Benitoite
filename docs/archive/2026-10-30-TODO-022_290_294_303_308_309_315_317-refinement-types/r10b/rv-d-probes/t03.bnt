@@ -1,0 +1,12 @@
+data Shape
+  Circle(Float)
+  Square(Float)
+end data
+function f() -> Unit
+  bind c <- Shape.Square(1.0)
+  bind b: Boolean{v | v = true} <- Shape.isCircle(c)
+  ()
+end function
+function main() -> Unit
+  ()
+end function

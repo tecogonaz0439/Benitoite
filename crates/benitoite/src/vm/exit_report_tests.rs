@@ -1,5 +1,5 @@
 //! 内部の報告付きバイトコードから、既定の終了と不正な入力の拒否を確認する
-//! （設計書 02-08「IO の命令」）。
+//! （設計書 02-08「IO instructions」）。
 use super::*;
 use crate::base::{BytePos, FileId, Span};
 use crate::bytecode::program::ExitReportSite;
@@ -84,6 +84,15 @@ fn exit_report_runtime_result_distinguishes_an_ordinary_exit() {
                 &p,
                 RunEnv {
                     input: RunInput {
+                        path_env: crate::types::scope::expr::PathEnv::new(
+                            crate::types::scope::Path::parse("/scripts").unwrap(),
+                            crate::types::scope::Path::parse("/work").unwrap(),
+                            Some(crate::types::scope::Path::parse("/home").unwrap()),
+                            None,
+                            None,
+                            None,
+                        )
+                        .unwrap(),
                         arguments: vec![],
                         working_directory: "/".into(),
                         script_directory: "/".into(),

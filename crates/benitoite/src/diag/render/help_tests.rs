@@ -1,4 +1,4 @@
-//! 修正案を当てて本物の段で読み直す（設計書 02-10「修正案」）。
+//! 修正案を当てて本物の段で読み直す（設計書 02-10「Suggestions」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(
     clippy::unwrap_used,
@@ -199,6 +199,17 @@ fn syntax_repairs_remove_the_original_code_when_reparsed() {
             "function f() -> Boolean\n return 1 == 1\nend function",
         ),
         (DiagCode::E0213, "function f() -> Unit\nend if"),
+        // ラムダの結果型の直後の丸括弧を本体として読んだ形。括弧で囲むと値引数になる。
+        (
+            DiagCode::E0213,
+            "type B(n: Integer) = Integer{i | i < n}\nfunction f() -> Unit\n bind g <- lambda(n: Integer) -> B(n)\n return 0\n end lambda\nend function",
+        ),
+        (
+            DiagCode::E0201,
+            "type B(n: Integer) = Integer{i | i < n}\nfunction f() -> Unit\n bind g <- lambda(n: Integer) -> B(n) n\nend function",
+        ),
+        // 束縛名の後に比較が続く篩は、束縛名と `|` を補う。
+        (DiagCode::E0201, "type P = Integer{x > 0}"),
         (
             DiagCode::E0215,
             "function f(x: Integer) -> Integer\n return match x\n with\n case _ -> 1\n end match\nend function",
@@ -688,7 +699,7 @@ fn deprecated_warning_preserves_the_message_without_guessing_a_replacement() {
 #[test]
 fn qualified_keyword_repairs_rename_the_module_and_member() {
     // 作成時の関門: キーワードの旧名は名前解決に届かない。編集を読み直して
-    // 構文の受理と名前の解決の両方を確かめる（設計書 02-10「修正案」）。
+    // 構文の受理と名前の解決の両方を確かめる（設計書 02-10「Suggestions」）。
     for (reference, replacement, key) in [
         (
             "Int.mod(a: 5, b: 2)",

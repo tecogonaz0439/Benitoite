@@ -1,0 +1,6 @@
+function consume(xs: List[Integer], f: function(value: List[Integer]{v | List.length(v) = List.length(xs)}) -> Integer) -> Integer
+  return f(value: List.reverse(xs: xs))
+end function
+function main() -> Unit
+  ()
+end function

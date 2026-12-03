@@ -1,0 +1,10 @@
+record Pair
+  left: Integer
+  right: Integer
+end record
+function f(p: Pair) -> Integer{v | v = 1}
+  return Pair.left(p)
+end function
+function main() -> Unit
+  ()
+end function

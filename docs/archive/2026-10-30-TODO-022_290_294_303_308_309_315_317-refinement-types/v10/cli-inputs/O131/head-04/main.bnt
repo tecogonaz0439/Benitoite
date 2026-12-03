@@ -1,0 +1,9 @@
+function need(xs: List[Integer]{v | 1 < List.length(v)}) -> Unit
+  ()
+end function
+function use(xs: List[Integer]) -> Unit
+  need(xs: List.append(xs: xs, x: 1))
+end function
+function main() -> Unit
+  ()
+end function

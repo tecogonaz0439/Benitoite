@@ -1,0 +1,8 @@
+error[E0474]: the refinement condition is not satisfied
+  --> refined-e.bnt:4:46
+   |
+ 4 |     case [first, ..rest] -> return Result.Ok(List.prepend(xs: rest, x: first))
+   |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: could not check refined-e.bnt due to 1 previous error
+exit=2

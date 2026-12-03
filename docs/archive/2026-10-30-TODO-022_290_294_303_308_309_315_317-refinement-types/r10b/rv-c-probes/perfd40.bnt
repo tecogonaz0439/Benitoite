@@ -1,0 +1,36 @@
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function needEq(a: Integer, b: Integer{v | v = a}) -> Unit
+  ()
+end function
+function lt(a: Integer, b: Integer{v | a < v}) -> Unit
+  ()
+end function
+function pick(a: Integer, b: Integer) -> Integer{v | v = b}
+  return b
+end function
+function idf(x: Integer) -> Integer{v | v = x}
+  return x
+end function
+function g() -> Integer
+  return 0
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+function two[T](a: T, b: T) -> T
+  return a
+end function
+function snd[T](a: T, b: T) -> T
+  return b
+end function
+function chain(a0: Integer, a1: Integer{v | a0 < v}, a2: Integer{v | a1 < v}, a3: Integer{v | a2 < v}, a4: Integer{v | a3 < v}, a5: Integer{v | a4 < v}, a6: Integer{v | a5 < v}, a7: Integer{v | a6 < v}, a8: Integer{v | a7 < v}, a9: Integer{v | a8 < v}, a10: Integer{v | a9 < v}, a11: Integer{v | a10 < v}, a12: Integer{v | a11 < v}, a13: Integer{v | a12 < v}, a14: Integer{v | a13 < v}, a15: Integer{v | a14 < v}, a16: Integer{v | a15 < v}, a17: Integer{v | a16 < v}, a18: Integer{v | a17 < v}, a19: Integer{v | a18 < v}, a20: Integer{v | a19 < v}, a21: Integer{v | a20 < v}, a22: Integer{v | a21 < v}, a23: Integer{v | a22 < v}, a24: Integer{v | a23 < v}, a25: Integer{v | a24 < v}, a26: Integer{v | a25 < v}, a27: Integer{v | a26 < v}, a28: Integer{v | a27 < v}, a29: Integer{v | a28 < v}, a30: Integer{v | a29 < v}, a31: Integer{v | a30 < v}, a32: Integer{v | a31 < v}, a33: Integer{v | a32 < v}, a34: Integer{v | a33 < v}, a35: Integer{v | a34 < v}, a36: Integer{v | a35 < v}, a37: Integer{v | a36 < v}, a38: Integer{v | a37 < v}, a39: Integer{v | a38 < v}, a40: Integer{v | a39 < v}) -> Unit
+  ()
+end function
+function f() -> Unit
+  chain(a0: 0, a1: 1, a2: 2, a3: 3, a4: 4, a5: 5, a6: 6, a7: 7, a8: 8, a9: 9, a10: 10, a11: 11, a12: 12, a13: 13, a14: 14, a15: 15, a16: 16, a17: 17, a18: 18, a19: 19, a20: 20, a21: 21, a22: 22, a23: 23, a24: 24, a25: 25, a26: 26, a27: 27, a28: 28, a29: 29, a30: 30, a31: 31, a32: 32, a33: 33, a34: 34, a35: 35, a36: 36, a37: 37, a38: 38, a39: 39, a40: 40)
+end function
+function main() -> Unit
+  ()
+end function

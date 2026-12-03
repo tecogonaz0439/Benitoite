@@ -1,0 +1,20 @@
+@proofSteps(10)
+function probe() -> Unit
+  bind y <- 1
+  ()
+end function
+
+@proofSteps(10)
+function opened[range R: path]() -> Unit
+  bind y <- 1
+  ()
+end function
+
+@proofSteps(10)
+function last() -> Unit
+  bind y <- 1
+end function
+
+function main() -> Unit
+  ()
+end function

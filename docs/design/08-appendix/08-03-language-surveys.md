@@ -1,44 +1,44 @@
-# 他の言語の調査記録
+# Language surveys
 
-## 目的と範囲
+## Purpose and scope
 
-構文と意味論を決めるために行った、他の言語の調査の結果を記録する。本章は事実だけを記録する。各節の冒頭に、その調査を使って決めた Benitoite の事項を挙げ、決定の内容は言語仕様と処理系の各章に書く。
+This chapter records the results of surveys of other languages conducted to decide syntax and semantics. It records facts only. The beginning of each section lists the Benitoite decisions made using that survey; the decisions themselves are written in the language specification and language implementation chapters.
 
-各節の事実は、節に日付を記したものを除き、2026-09-28 に、各言語の仕様書・公式の文書・公式のソースなどの一次資料で確かめたものである。表の「未確認」の欄は、一次資料で確かめられなかったことを表す。確かめられなかった事項の確認は、docs/todo の TODO-011 で扱う。
+Except where a section notes another date, the facts in each section were verified on 2026-09-28 from primary sources such as language specifications, official documentation, and official source code. Table cells marked "Not verified" indicate items that could not be verified from primary sources. Verification of unverified items is tracked in TODO-011 in docs/todo.
 
-## 前提
+## Background
 
-調査の対象は、決定の時点で参考になると考えた言語に限る。各言語の版は、調査した日の最新の文書に従う。言語の仕様や文書は改訂されるので、本章の記述は調査した日の時点のものである。
+The surveys cover only languages considered relevant at the time of each decision. Versions follow the latest documentation on the date surveyed. Because language specifications and documentation are revised over time, descriptions in this chapter reflect the state as of the survey date.
 
-## 仕様
+## Specification
 
-### Pascal 系の言語のパイプ・ドット記法と演算子
+### Pipes, dot notation, and operators in Pascal-family languages
 
-等しくないの `<>`、論理演算子の `and`・`or`・`not`、整数の除算と剰余の `div`・`mod`、`/` を `Integer` に使わない（`Float` と `Decimal` に限る）ことを決めるときに使った。
+Used when deciding `<>` for inequality, `and`, `or`, `not` for logical operators, `div` and `mod` for integer division and remainder, and not using `/` for `Integer` (limiting `/` to `Float` and `Decimal`).
 
-| 言語 | `\|>` に当たる演算子 | 利用者による新しい演算子の記号 | 後置の呼び出し |
+| Language | Operator corresponding to `\|>` | User-defined new operator symbols | Postfix calls |
 |---|---|---|---|
-| Ada 2022 | なし | 定義できない（RM 6.1 10/5: 演算子の記号は 4.5 節の演算子に当たるものに限る） | prefixed view（`X.Op(Y)`）。tagged 型か class-wide 型の値に限る（RM 4.1.3 9.2/3）。GNAT は、tagged でない型に広げる拡張を持つ（Curated extension。`-gnatX` で有効にする） |
-| Free Pascal | なし | 定義できない（多重定義できる記号を構文図で列挙する） | helper（class helper・record helper・type helper）でドットで呼べる |
-| Oberon-07 | なし | 定義できない（演算子は文法で固定） | なし |
-| Nim | なし（組み込みには） | 定義できる（`= + - * / < > @ $ ~ & % \| ! ? ^ . : \` の組み合わせ） | method call syntax（`e.m(args)` は `m(e, args)`） |
+| Ada 2022 | None | Cannot be defined (RM 6.1 10/5: operator symbols are limited to those corresponding to operators in 4.5) | Prefixed view (`X.Op(Y)`), limited to values of tagged or class-wide types (RM 4.1.3 9.2/3). GNAT has an extension widening this to non-tagged types (Curated extension, enabled with `-gnatX`) |
+| Free Pascal | None | Cannot be defined (overloadable symbols are enumerated in syntax diagrams) | Can be called with dot via helpers (class helper, record helper, type helper) |
+| Oberon-07 | None | Cannot be defined (operators are fixed in the grammar) | None |
+| Nim | None (built-in) | Can be defined (combinations of `= + - * / < > @ $ ~ & % \| ! ? ^ . : \`) | Method call syntax (`e.m(args)` is `m(e, args)`) |
 
-比較・論理・算術の演算子は次のとおりである。
+Comparison, logical, and arithmetic operators are as follows.
 
-| 演算 | ISO 7185 Pascal | Free Pascal | Ada 2022 | Oberon-07 |
+| Operation | ISO 7185 Pascal | Free Pascal | Ada 2022 | Oberon-07 |
 |---|---|---|---|---|
-| 等しくない | `<>` | `<>` | `/=` | `#` |
-| 論理積・論理和・否定 | `and`・`or`・`not` | `and`・`or`・`not` | `and`・`or`・`not`（短絡は `and then`・`or else`） | `&`・`OR`・`~` |
-| 実数の除算 | `/` | `/`（常に実数を返す） | `/` | `/` |
-| 整数の除算 | `div` | `div` | `/` | `DIV` |
-| 剰余 | `mod` | `mod` | `rem`（符号は被除数と同じ）、`mod`（符号は除数と同じ） | `MOD` |
+| Inequality | `<>` | `<>` | `/=` | `#` |
+| Logical AND, OR, NOT | `and`, `or`, `not` | `and`, `or`, `not` | `and`, `or`, `not` (`and then` and `or else` for short-circuiting) | `&`, `OR`, `~` |
+| Real division | `/` | `/` (always returns a real number) | `/` | `/` |
+| Integer division | `div` | `div` | `/` | `DIV` |
+| Remainder | `mod` | `mod` | `rem` (same sign as dividend), `mod` (same sign as divisor) | `MOD` |
 
-- 優先順位: ISO 7185 Pascal・Free Pascal・Oberon-07 は、論理積を乗算と、論理和を加算と同じ強さに置く。Ada は論理演算子を最も弱く置く。
-- 短絡評価: Oberon-07 は `p & q` を「if p then q, else FALSE」と定める。Free Pascal は既定で短絡評価する。Ada は、短絡を `and then`・`or else` に分ける。ISO 7185 は、短絡するかを定めない。
-- Ada の整数の除算は、`(-A)/B = -(A/B) = A/(-B)` を満たす（RM 4.5.5）。
-- Free Pascal の `div` と `mod` は、整数のオペランドだけを受け付ける。
+- Precedence: ISO 7185 Pascal, Free Pascal, and Oberon-07 give logical AND the same precedence as multiplication and logical OR the same precedence as addition. Ada gives logical operators the lowest precedence.
+- Short-circuit evaluation: Oberon-07 defines `p & q` as "if p then q, else FALSE". Free Pascal uses short-circuit evaluation by default. Ada separates short-circuiting into `and then` and `or else`. ISO 7185 does not specify whether short-circuiting occurs.
+- Integer division in Ada satisfies `(-A)/B = -(A/B) = A/(-B)` (RM 4.5.5).
+- `div` and `mod` in Free Pascal accept only integer operands.
 
-出典
+Sources
 
 - https://www.adaic.org/resources/add_content/standards/22rm/html/RM-4-1-3.html
 - https://www.adaic.org/resources/add_content/standards/22rm/html/RM-6-1.html
@@ -55,26 +55,26 @@
 - https://people.inf.ethz.ch/wirth/Oberon/Oberon07.Report.pdf
 - https://nim-lang.org/docs/manual.html
 
-### 関数型言語の実数の型と、10 進の小数の型
+### Real-number types and decimal types in functional languages
 
-10 進の小数の基本型 `Decimal` を決めるときに使った。
+Used when deciding the decimal basic type `Decimal`.
 
-| 言語 | 2 進の浮動小数 | それ以外の実数の型 | 備考 |
+| Language | Binary floating-point | Other real-number types | Notes |
 |---|---|---|---|
-| OCaml | `float`（倍精度、64 bit）だけ | 標準ライブラリにない | 標準ライブラリに `Float32` はない |
-| Haskell 2010 | `Float`（単精度以上が望ましい）、`Double`（倍精度を覆う） | `Rational`（`Integer` の比） | 精度は処理系が定める |
-| F# | `float`＝`double`（64 bit）、`float32`＝`single`（32 bit） | `decimal`（有効数字 28 桁以上。リテラル `1.0m`） | .NET の型を使う |
-| Lean 4 | `Float`（binary64）、`Float32`（binary32） | — | |
-| Roc | `F64`、`F32` | `Dec` | |
-| Gleam | `Float`（Erlang と JavaScript のどちらでも 64 bit） | 標準ライブラリにない | 0 による除算は 0 を返す |
-| Erlang | 64 bit の浮動小数 | — | Inf と NaN を持たず、それらになる演算は `badarith` の例外になる |
+| OCaml | `float` (double precision, 64 bit) only | None in standard library | No `Float32` in standard library |
+| Haskell 2010 | `Float` (at least single precision desirable), `Double` (covers double precision) | `Rational` (ratio of `Integer`) | Precision is determined by the language implementation |
+| F# | `float` = `double` (64 bit), `float32` = `single` (32 bit) | `decimal` (at least 28 significant digits; literal `1.0m`) | Uses .NET types |
+| Lean 4 | `Float` (binary64), `Float32` (binary32) | — | |
+| Roc | `F64`, `F32` | `Dec` | |
+| Gleam | `Float` (64 bit on both Erlang and JavaScript) | None in standard library | Division by 0 returns 0 |
+| Erlang | 64 bit floating-point | — | Has no Inf or NaN; operations producing them raise `badarith` exception |
 
-10 進の小数の実装は次のとおりである。
+Implementations of decimal numbers are as follows.
 
-- .NET の `Decimal` は、96 bit の整数と、符号と小数の桁数（scaling factor、0〜28）を持つ 128 bit の値である。値の範囲は ±79,228,162,514,264,337,593,543,950,335 である。小数の桁数は末尾の 0 を保ち、末尾の 0 は値に影響しない。
-- Rust のクレート `rust_decimal`（MIT License）は、`m / 10^e`（−2^96 < m < 2^96、0 ≤ e ≤ 28）の形の 128 bit の値を持つ。桁あふれを検出する演算を持つ。
+- .NET's `Decimal` is a 128 bit value holding a 96 bit integer, sign, and decimal digit count (scaling factor, 0–28). Its value range is ±79,228,162,514,264,337,593,543,950,335. The scaling factor preserves trailing zeros, which do not affect value.
+- The Rust crate `rust_decimal` (MIT License) holds a 128 bit value of the form `m / 10^e` (−2^96 < m < 2^96, 0 ≤ e ≤ 28). It provides overflow-detecting operations.
 
-出典
+Sources
 
 - https://ocaml.org/manual/latest/api/Stdlib.html
 - https://www.haskell.org/onlinereport/haskell2010/haskellch6.html
@@ -86,34 +86,34 @@
 - https://learn.microsoft.com/en-us/dotnet/api/system.decimal?view=net-8.0
 - https://docs.rs/rust_decimal/latest/rust_decimal/
 
-### 並行処理のモデル
+### Concurrency models
 
-構造化された IO の並行処理をライブラリと `with` で提供することを決めるときに使った。
+Used when deciding to provide structured IO concurrency via library APIs and `with`.
 
-| 言語 | モデル | 構文かライブラリか | 構造化された並行処理 | 子の失敗と取り消し | 複数のコア |
+| Language | Model | Syntax or library | Structured concurrency | Child failure and cancellation | Multiple cores |
 |---|---|---|---|---|---|
-| Go | goroutine とチャネル | 構文（`go`・`select`・`chan`・`<-`） | なし。`go` で起動した関数の戻り値は捨てられる | 回復しない panic はプログラム全体を止める | 使う |
-| Erlang | プロセスとメッセージ | `!` と `receive … after … end` は構文。`spawn`・`link`・`monitor` は組み込みの関数 | なし（リンク・モニタ・OTP のスーパーバイザ） | リンクで終了の信号を伝える。`receive … after` で時間切れ | 使う |
-| Elixir | BEAM のプロセス | `receive` は特殊形式。`Task.async`・`await` は関数 | 一部（`Task.async` は呼び出し元とリンクする） | 呼び出し元とタスクの一方が落ちると他方も落ちる。`await` の既定の時間切れは 5000 ms | 使う |
-| Gleam | BEAM のプロセス | ライブラリだけ | なし（スーパーバイザ） | `spawn` は既定でリンクする | 使う |
-| Haskell（GHC） | 軽量スレッド、`MVar`、STM | ライブラリだけ（`atomically` も関数） | base にはない。`async` パッケージの `withAsync`・`concurrently`・`race` | `forkIO` のスレッドの例外は起動した側に伝わらない。`concurrently` は他方を取り消して再送出する | `-threaded` と `+RTS -N` で使う |
-| OCaml 5 | `Domain`、エフェクトハンドラ、Eio のファイバ | ハンドラの構文は 5.3 から。Eio はライブラリ | Eio の `Switch.run` が持つファイバを待つ | 失敗したファイバは `Switch` を取り消す | `Domain` は OS のスレッドに 1 対 1 で対応する |
-| Kotlin | コルーチン | キーワードは `suspend` だけ。`launch`・`async`・`coroutineScope` はライブラリ | `coroutineScope` | 子の例外は親と兄弟を取り消す。取り消しは協調的 | — |
-| Swift | async/await、タスク、アクター | 構文（`async`・`await`・`async let`・`actor`）。TaskGroup はライブラリ | `async let` と TaskGroup | 親を取り消すと子も取り消す | — |
-| Java | 仮想スレッド（JEP 444、JDK 21 で正式） | API だけ | `StructuredTaskScope`（JDK 21〜27 でプレビュー。JEP 543 が JDK 28 での正式化を提案） | 一方が失敗すると他方を中断する | 使う |
-| Python | asyncio | 構文（`async def`・`await`）。`TaskGroup`（3.11）はライブラリ | `asyncio.TaskGroup` | 最初の失敗で残りを取り消し、`ExceptionGroup` にまとめる | asyncio は使わない |
-| Trio | nursery | Python の構文とライブラリ | nursery | 子の例外で nursery を取り消す | 使わない |
-| Koka | 代数的エフェクト | エフェクトの構文。async は、エフェクトで書いたライブラリ | — | — | — |
-| F# | `async { }`、`task { }` | 計算式の構文（`let!`・`do!` など） | スコープの構文はない | `async` は取り消しの印を暗黙に渡す | 使う |
-| Clojure | アトム、STM、core.async | マクロ（`dosync`・`go`・`alt!`・`thread`） | なし | STM は衝突すると再試行する | 使う |
-| Rust | OS のスレッド、async/await | 構文（`async`・`.await`） | `std::thread::scope`（1.63 から） | 自動で合流したスレッドが panic すると `scope` も panic する | 使う |
+| Go | Goroutines and channels | Syntax (`go`, `select`, `chan`, `<-`) | None; return value of function launched with `go` is discarded | Unrecovered panic stops the entire program | Used |
+| Erlang | Processes and messages | `!` and `receive … after … end` are syntax; `spawn`, `link`, `monitor` are built-in functions | None (links, monitors, OTP supervisors) | Links propagate exit signals; `receive … after` for timeouts | Used |
+| Elixir | BEAM processes | `receive` is a special form; `Task.async` and `await` are functions | Partial (`Task.async` links with caller) | If either caller or task crashes, the other crashes too; default `await` timeout is 5000 ms | Used |
+| Gleam | BEAM processes | Library only | None (supervisors) | `spawn` links by default | Used |
+| Haskell (GHC) | Lightweight threads, `MVar`, STM | Library only (`atomically` is also a function) | Not in base; `withAsync`, `concurrently`, `race` in the `async` package | Exceptions in `forkIO` threads do not propagate to the spawner; `concurrently` cancels the other and rethrows | Used with `-threaded` and `+RTS -N` |
+| OCaml 5 | `Domain`, effect handlers, Eio fibers | Handler syntax since 5.3; Eio is a library | Eio's `Switch.run` awaits fibers it owns | A failing fiber cancels the `Switch` | `Domain` maps 1-to-1 to OS threads |
+| Kotlin | Coroutines | Only `suspend` is a keyword; `launch`, `async`, `coroutineScope` are library | `coroutineScope` | Child exception cancels parent and siblings; cancellation is cooperative | — |
+| Swift | async/await, tasks, actors | Syntax (`async`, `await`, `async let`, `actor`); TaskGroup is library | `async let` and TaskGroup | Canceling parent cancels children | — |
+| Java | Virtual threads (JEP 444, finalized in JDK 21) | API only | `StructuredTaskScope` (preview in JDK 21–27; JEP 543 proposes finalizing in JDK 28) | Failure of one interrupts the others | Used |
+| Python | asyncio | Syntax (`async def`, `await`); `TaskGroup` (3.11) is library | `asyncio.TaskGroup` | First failure cancels the rest and collects into `ExceptionGroup` | Not used by asyncio |
+| Trio | nursery | Python syntax and library | nursery | Child exception cancels nursery | Not used |
+| Koka | Algebraic effects | Effect syntax; async is a library written with effects | — | — | — |
+| F# | `async { }`, `task { }` | Computation expression syntax (`let!`, `do!`, etc.) | No scope syntax | `async` passes cancellation tokens implicitly | Used |
+| Clojure | Atoms, STM, core.async | Macros (`dosync`, `go`, `alt!`, `thread`) | None | STM retries on conflict | Used |
+| Rust | OS threads, async/await | Syntax (`async`, `.await`) | `std::thread::scope` (since 1.63) | If an automatically joined thread panics, `scope` panics too | Used |
 
-- 構造化された並行処理のスコープは、Swift の `async let` を除き、どの言語でもライブラリの関数か型である。構文で並行処理を書く Go と Erlang は、構造化されていない。
-- 「structured concurrency」の語は、Nathaniel J. Smith の文章（2018-04-25）が広めたが、同氏は Martin Sústrik の文章と libdill を先行として挙げている。
-- Rust の `Rc` は、アトミックでない参照カウントなので、スレッドの間で送れない（`Send` でない）。複数のスレッドで使うには `Arc` を使う。
-- OCaml のエフェクトハンドラは、静的なエフェクトの安全性を持たない。処理しないエフェクトは実行時に `Effect.Unhandled` になる。
+- Except for Swift's `async let`, structured concurrency scopes are library functions or types in every language. Go and Erlang, which express concurrency in syntax, are unstructured.
+- The term "structured concurrency" was popularized by Nathaniel J. Smith's article (2018-04-25), which cites Martin Sústrik's writings and libdill as prior work.
+- Rust's `Rc` uses non-atomic reference counting and cannot be sent across threads (not `Send`). `Arc` is used to share values across threads.
+- OCaml's effect handlers do not provide static effect safety. Unhandled effects become `Effect.Unhandled` at runtime.
 
-出典
+Sources
 
 - https://go.dev/ref/spec
 - https://pkg.go.dev/runtime
@@ -152,51 +152,51 @@
 - https://doc.rust-lang.org/std/rc/index.html
 - https://ocaml.org/manual/5.3/effects.html
 
-### エフェクトハンドラと、エフェクトの粒度と、権限の仕組み
+### Effect handlers, effect granularity, and permission mechanisms
 
-IO を組み込みの細かいエフェクトに分けること、ケーパビリティの値を設けず影響の大きい操作をエフェクトで制限すること、利用者が定義するエフェクトと継続を一度だけ再開するハンドラを決めるときに使った。
+Used when deciding to split IO into fine-grained built-in effects, not to introduce capability values and instead restrict high-impact operations through effects, and to provide user-defined effects with handlers resuming continuations at most once.
 
-| 言語 | エフェクトの宣言 | ハンドラ | 型のエフェクト | IO の粒度 | 継続の再開 |
+| Language | Effect declaration | Handler | Effects in types | IO granularity | Resuming continuation |
 |---|---|---|---|---|---|
-| Koka | `effect fun emit(msg : string) : ()` など。操作は `fun`・`ctl`・`val` | `with handler { … }`。`ctl` の中で `resume` | 推論する。行（`<console,exn> int`） | `console`・`fsys`・`net`・`ndet` などに分け、`io` はそれらをまとめた別名 | `ctl` は複数回。`fun` はちょうど一回 |
-| Effekt | `interface Exc { def throw(msg: String): Nothing }`、`effect tell(): Int` | `try { … } with Eff { … resume(v) }` | 集合（`Double / { exc }`） | 組み込みの IO はエフェクトではなく、capture set で追跡する | 0 回・1 回・複数回 |
-| OCaml 5 | `type _ Effect.t += …`、`perform` | `match … with effect E, k -> continue k v`（5.3 から） | なし（処理しないと実行時に `Effect.Unhandled`） | — | 一回だけ（二度目は `Continuation_already_resumed`） |
-| Unison | `ability KVStore a b where …` | `handle e with h`（`resume` は慣習の名前） | `{IO, Exception}` | 粗い `IO` と、ライブラリの ability | — |
-| Eff | `effect Select : bool`、`perform` | `with h handle e`（継続は `k` のように名付ける） | — | — | 複数回 |
-| Flix | `eff Ask { def ask(): String }` | `run { … } with handler Ask { … }`（`resume` は引数の名前） | 集合（`\ {FsRead, FsWrite, IO}`） | `FileRead`・`FileWrite`・`Http`・`Console`・`Env`・`Exit`・`Process`・`Clock`・`Random` などに分け、それぞれに既定のハンドラ。`IO` と `NonDet` は処理できない | 複数回 |
-| Ante | `effect Database with query : …`、`can Database` | `handle f () \| query _msg -> resume …`、`expr with h` | `can E` | — | — |
-| Roc | 利用者のハンドラはない。エフェクトはプラットフォームが与える | — | 関数の型の `=>`（エフェクトのある関数） | プラットフォームが決める | — |
+| Koka | `effect fun emit(msg : string) : ()`, etc.; operations are `fun`, `ctl`, `val` | `with handler { … }`; `resume` inside `ctl` | Inferred; rows (`<console,exn> int`) | Split into `console`, `fsys`, `net`, `ndet`, etc., with `io` as an alias grouping them | Multiple times for `ctl`; exactly once for `fun` |
+| Effekt | `interface Exc { def throw(msg: String): Nothing }`, `effect tell(): Int` | `try { … } with Eff { … resume(v) }` | Sets (`Double / { exc }`) | Built-in IO is tracked by capture sets rather than effects | 0, 1, or multiple times |
+| OCaml 5 | `type _ Effect.t += …`, `perform` | `match … with effect E, k -> continue k v` (since 5.3) | None (unhandled raises `Effect.Unhandled` at runtime) | — | Once only (second time raises `Continuation_already_resumed`) |
+| Unison | `ability KVStore a b where …` | `handle e with h` (`resume` is a conventional name) | `{IO, Exception}` | Coarse `IO` plus library abilities | — |
+| Eff | `effect Select : bool`, `perform` | `with h handle e` (continuation named e.g. `k`) | — | — | Multiple times |
+| Flix | `eff Ask { def ask(): String }` | `run { … } with handler Ask { … }` (`resume` is a parameter name) | Sets (`\ {FsRead, FsWrite, IO}`) | Split into `FileRead`, `FileWrite`, `Http`, `Console`, `Env`, `Exit`, `Process`, `Clock`, `Random`, etc., each with a default handler; `IO` and `NonDet` cannot be handled | Multiple times |
+| Ante | `effect Database with query : …`, `can Database` | `handle f () \| query _msg -> resume …`, `expr with h` | `can E` | — | — |
+| Roc | No user handlers; effects are supplied by the platform | — | `=>` in function types (functions with effects) | Decided by the platform | — |
 
-ハンドラの構文のキーワードは次のとおりである。
+Handler syntax keywords are as follows.
 
-| 言語 | `with` | `handle` | `resume` |
+| Language | `with` | `handle` | `resume` |
 |---|---|---|---|
-| Koka | 使う | 現在の文書にない | 使う（`ctl` の中の関数） |
-| Effekt | 使う | 使わない | 使う |
-| OCaml 5 | 使う | 使わない | 使わない（`continue`・`discontinue`） |
-| Unison | 使う | 使う | 慣習の名前だけ |
-| Eff | 使う | 使う | 使わない |
-| Flix | 使う | 使わない | 引数の名前だけ |
-| Ante | 使う | 使う | 使う |
+| Koka | Used | Not in current documentation | Used (function inside `ctl`) |
+| Effekt | Used | Not used | Used |
+| OCaml 5 | Used | Not used | Not used (`continue`, `discontinue`) |
+| Unison | Used | Used | Conventional name only |
+| Eff | Used | Used | Not used |
+| Flix | Used | Not used | Parameter name only |
+| Ante | Used | Used | Used |
 
-- Flix の文書は、すべてを `IO` にしたコードのテストの難しさを述べる。`@Test` の関数は、既定のハンドラを持つエフェクトを使える。ファイルシステムのハンドラには、メモリの上のものがある。
-- Haskell の `effectful` は、ハンドラによって同じエフェクトを実行時に異なる形で解釈できる。`polysemy` は、`Teletype` を実際の入出力と、純粋な入出力の並びの両方で解釈する例を示す。
-- Scala 3 の capture checking は実験的な機能であり、`T^{fs}` の形で捕捉する能力を型に書く。
-- Brachthäuser・Schuster・Ostermann の "Effects as Capabilities"（OOPSLA 2020）は、エフェクトの型を計算が要するケーパビリティとして読み、ハンドラがケーパビリティを与えるとする。
-- Ante の文書は、エフェクトを依存性の注入に使える例として、データベースの差し替えのハンドラを示す。
+- The Flix documentation notes the difficulty of testing code where everything is `IO`. `@Test` functions can use effects that have default handlers. There is an in-memory filesystem handler.
+- Haskell's `effectful` allows interpreting the same effect in different ways at runtime via handlers. `polysemy` shows an example interpreting `Teletype` both as actual IO and as a pure sequence of IO.
+- Scala 3's capture checking is an experimental feature that writes captured capabilities in types in the form `T^{fs}`.
+- Brachthäuser, Schuster, and Ostermann's "Effects as Capabilities" (OOPSLA 2020) reads effect types as capabilities required by a computation, with handlers supplying those capabilities.
+- Ante's documentation shows a database-substitution handler as an example of using effects for dependency injection.
 
-権限の仕組みは次のとおりである。
+Permission mechanisms are as follows.
 
-| 仕組み | 形 | 対象の指定 | 検査の時期 |
+| Mechanism | Form | Specifying targets | Time of check |
 |---|---|---|---|
-| Deno | `--allow-read`・`--allow-write`・`--allow-net`・`--allow-env`・`--allow-run`・`--allow-ffi`・`--allow-import`、`--deny-*` が `--allow-*` に優先 | `--allow-net=example.com`・`--allow-read=./data` など | 実行時。端末では実行時に尋ねる。拒否は `Deno.errors.NotCapable` |
-| Node.js | `--permission` と `--allow-fs-read`・`--allow-fs-write`・`--allow-net`・`--allow-child-process` など（v23.5.0・v22.13.0 で安定） | パス | 実行時。拒否は `ERR_ACCESS_DENIED`。文書は悪意あるコードを防がないと明記する |
-| WASI | 偽造できないハンドルなどのケーパビリティ | ハンドル | ambient authority を持たない |
-| Roc のプラットフォーム | プラットフォームが IO の基本の操作をすべて持つ | プラットフォームが決める | プラットフォームが決める |
+| Deno | `--allow-read`, `--allow-write`, `--allow-net`, `--allow-env`, `--allow-run`, `--allow-ffi`, `--allow-import`; `--deny-*` takes precedence over `--allow-*` | `--allow-net=example.com`, `--allow-read=./data`, etc. | Runtime; prompts at runtime in a terminal; denial is `Deno.errors.NotCapable` |
+| Node.js | `--permission` with `--allow-fs-read`, `--allow-fs-write`, `--allow-net`, `--allow-child-process`, etc. (stable in v23.5.0 / v22.13.0) | Paths | Runtime; denial is `ERR_ACCESS_DENIED`; documentation explicitly states it does not protect against malicious code |
+| WASI | Capabilities such as unforgeable handles | Handles | No ambient authority |
+| Roc platforms | The platform owns all primitive IO operations | Decided by the platform | Decided by the platform |
 
-- Deno の文書は、`--allow-run` と `--allow-ffi` がサンドボックスの外に出られること、`--allow-write` と `--allow-run` の組み合わせを `--allow-all` と同じに扱うべきことを述べる。
+- The Deno documentation says that `--allow-run` and `--allow-ffi` can escape the sandbox, and that the combination of `--allow-write` and `--allow-run` ought to be treated as equivalent to `--allow-all`.
 
-出典
+Sources
 
 - https://koka-lang.github.io/koka/doc/book.html
 - https://github.com/koka-lang/koka/blob/master/lib/std/core.kk
@@ -221,35 +221,35 @@ IO を組み込みの細かいエフェクトに分けること、ケーパビ�
 - https://github.com/WebAssembly/WASI/blob/main/docs/DesignPrinciples.md
 - https://www.roc-lang.org/platforms
 
-### テストの書き方
+### Writing tests
 
-テストを `@test` を付けた関数とし、期待の確認を組み込みのエフェクト `Assert` の操作とすることを決めるときに使った。
+Used when deciding to make tests functions annotated with `@test` and to check expectations via operations of the built-in effect `Assert`.
 
-| 言語・道具 | 宣言 | 同じファイル | 期待の確認 | 失敗でテストを打ち切るか | 失敗の表示 | 名前 |
+| Language / tool | Declaration | Same file | Checking expectations | Aborts test on failure? | Failure output | Name |
 |---|---|---|---|---|---|---|
-| Zig | キーワードのブロック `test "name" { }` | 書ける（`zig test` のときだけ含める） | `try std.testing.expect(b)`、`expectEqual` など | 打ち切る。実行器はほかのテストを続ける | `expectEqual` は期待と実際の値 | 文字列か識別子 |
-| Rust | 属性 `#[test]` | 書ける（`use super::*` で非公開の項目にも届く） | マクロ `assert!`・`assert_eq!` | 打ち切る（panic） | `assert_eq!` は両辺の値 | 関数の名前 |
-| Go | 命名規則 `func TestXxx(t *testing.T)`（`*_test.go`） | 別のファイル | 手で比べ、`t.Error`・`t.Fatal` を呼ぶ | `Error` は続ける、`Fatal` は打ち切る | 書いた文 | 関数の名前（サブテストは文字列） |
-| D | キーワードのブロック `unittest { }` | 書ける | `assert` の式 | 処理系が定める | — | 名前なし |
-| Roc | キーワード `expect`（トップレベル） | 書ける | 同じ `expect` | そのテストが失敗する | — | なし |
-| Flix | 注釈 `@Test` | — | `Assert` エフェクトの関数（`assertEq` など） | — | 成否と時間 | 関数の名前 |
-| Elixir ExUnit | マクロ `test "name" do … end` | 別のファイル（`test/`） | マクロ `assert` | 打ち切る | 演算子、コード、両辺 | 文字列 |
-| Gleam（gleeunit） | 命名規則（`test/` の `_test` で終わる公開の関数） | 別のディレクトリ | キーワード `assert`（v1.11 から） | 打ち切る | アサーションのコード、`==` の両辺、呼び出しの引数の値 | 関数の名前 |
-| pytest | 命名規則（`test_` で始まる関数など） | どちらの配置も文書にある | `assert` 文（pytest が書き換える） | そのテストだけ打ち切る | 部分式の値、型ごとの差分 | 関数の名前 |
-| Deno | ライブラリの呼び出し `Deno.test("name", fn)` | ファイル名の規則で集める | `@std/assert` の関数 | 打ち切る | — | 文字列 |
-| Nim | テンプレート `test "name":` | 書ける | `check`・`require` | `check` は続ける | — | 文字列 |
-| OCaml（ppx_inline_test） | 構文の拡張 `let%test "name" = …` | 書ける（通常のビルドでは外す） | 真偽値か例外 | 偽か例外で失敗 | — | 文字列（省略可） |
-| OCaml（Alcotest） | ライブラリの `test_case` | 別の実行ファイル | `Alcotest.(check int) "msg" expected actual` | 打ち切る | 期待と実際の値 | 文字列 |
-| Haskell（Hspec） | ライブラリの DSL（`describe`・`it`） | 別のファイル | `shouldBe` など | 打ち切る | 期待と実際の値 | 文字列 |
-| Free Pascal（FPCUnit） | `TTestCase` の published の手続き | 別のファイル | `AssertEquals`・`CheckEquals` | 打ち切る（例外） | `Check*` は期待と実際の値 | 手続きの名前 |
+| Zig | Keyword block `test "name" { }` | Allowed (included only under `zig test`) | `try std.testing.expect(b)`, `expectEqual`, etc. | Aborts; runner continues other tests | `expectEqual` shows expected and actual values | String or identifier |
+| Rust | Attribute `#[test]` | Allowed (can reach private items via `use super::*`) | Macros `assert!`, `assert_eq!` | Aborts (panic) | `assert_eq!` shows both sides | Function name |
+| Go | Naming convention `func TestXxx(t *testing.T)` (`*_test.go`) | Separate file | Compare manually and call `t.Error` / `t.Fatal` | `Error` continues; `Fatal` aborts | Written message | Function name (subtests use strings) |
+| D | Keyword block `unittest { }` | Allowed | `assert` expression | Determined by language implementation | — | Unnamed |
+| Roc | Keyword `expect` (top level) | Allowed | Same `expect` | That test fails | — | None |
+| Flix | Annotation `@Test` | — | Functions with `Assert` effect (`assertEq`, etc.) | — | Pass/fail and duration | Function name |
+| Elixir ExUnit | Macro `test "name" do … end` | Separate file (`test/`) | Macro `assert` | Aborts | Operator, code, both sides | String |
+| Gleam (gleeunit) | Naming convention (public functions ending in `_test` under `test/`) | Separate directory | Keyword `assert` (since v1.11) | Aborts | Assertion code, both sides of `==`, call argument values | Function name |
+| pytest | Naming convention (functions starting with `test_`, etc.) | Both layouts are documented | `assert` statement (rewritten by pytest) | Aborts only that test | Subexpression values, per-type diffs | Function name |
+| Deno | Library call `Deno.test("name", fn)` | Collected by filename convention | Functions from `@std/assert` | Aborts | — | String |
+| Nim | Template `test "name":` | Allowed | `check`, `require` | `check` continues | — | String |
+| OCaml (ppx_inline_test) | Syntax extension `let%test "name" = …` | Allowed (excluded from normal builds) | Boolean or exception | Fails on false or exception | — | String (optional) |
+| OCaml (Alcotest) | Library `test_case` | Separate executable | `Alcotest.(check int) "msg" expected actual` | Aborts | Expected and actual values | String |
+| Haskell (Hspec) | Library DSL (`describe`, `it`) | Separate file | `shouldBe`, etc. | Aborts | Expected and actual values | String |
+| Free Pascal (FPCUnit) | Published procedures on `TTestCase` | Separate file | `AssertEquals`, `CheckEquals` | Aborts (exception) | `Check*` shows expected and actual values | Procedure name |
 
-- 表形式のテスト: Go は `t.Run` のサブテストで書く。Zig・Rust・Roc・D は、テストの中でループを書く。
-- プロパティベーステスト: Go は組み込みの fuzzing（`FuzzXxx`）を持つ。Hspec は QuickCheck と連携する。
-- テストの切り離し: Rust はテストごとのスレッド、ExUnit はテストごとのプロセスで動かし、一つの panic で全体を止めない。Zig の既定の実行器は、失敗したテストの後も続ける。Go は、一つのテストの panic でテストのプログラム全体が止まる（golang/go#47525）。
-- Roc のトップレベルの `expect` は `roc test` で動かす。ブロックの中の `expect` は、`--opt=speed` のビルドでは取り除かれる。
-- Flix は、期待の確認をエフェクトにし、テストの実行器をそのハンドラとする。
+- Table-driven tests: Go uses `t.Run` subtests. Zig, Rust, Roc, and D write loops inside tests.
+- Property-based tests: Go has built-in fuzzing (`FuzzXxx`). Hspec integrates with QuickCheck.
+- Test isolation: Rust runs each test in its own thread and ExUnit in its own process, so one panic does not stop the whole suite. Zig's default runner continues after a failed test. In Go, a panic in one test stops the entire test program (golang/go#47525).
+- Top-level `expect` in Roc runs under `roc test`. `expect` inside blocks is removed in `--opt=speed` builds.
+- Flix makes expectation checking an effect and makes the test runner its handler.
 
-出典
+Sources
 
 - https://ziglang.org/documentation/master/
 - https://codeberg.org/ziglang/zig/raw/branch/master/lib/std/testing.zig
@@ -277,34 +277,34 @@ IO を組み込みの細かいエフェクトに分けること、ケーパビ�
 - https://hspec.github.io/
 - https://wiki.freepascal.org/fpcunit
 
-### 関数型言語の属性の構文
+### Attribute syntax in functional languages
 
-宣言に付ける属性の構文と、属性 `@test`・`@deprecated` を決めるときに使った。
+Used when deciding the syntax for attributes on declarations and the attributes `@test` and `@deprecated`.
 
-| 言語 | 属性の構文 | 形 | 主な用途 | キーワードで表すもの |
+| Language | Attribute syntax | Form | Main uses | Expressed via keywords |
 |---|---|---|---|---|
-| Haskell（GHC） | あり（プラグマ） | `{-# INLINE f #-}`、`{-# DEPRECATED f "…" #-}` | インライン化、非推奨、言語拡張など | 導出は `deriving` 節。Haskell 2010 は、知らないプラグマを処理系が無視してよいとする |
-| OCaml | あり | `[@attr]`・`[@@attr]`・`[@@@attr]`、拡張ノード `[%ext]` | 警告、非推奨、インライン化、末尾呼び出し、C との連携 | `[@@deriving]` は処理系の組み込みではなく ppx が実装する |
-| F# | あり（.NET の属性） | `[<Name(args)>]` | 非推奨（`Obsolete`）、外部の関数（`DllImport`）など | テストの印はライブラリの属性 |
-| Scala | あり | `@name(args)` | `@deprecated`、`@tailrec`、`@inline`、`@main` | Scala 3 の導出は `derives` |
-| Elixir | あり（モジュール属性） | `@name value` | `@moduledoc`・`@doc`・`@spec`・`@behaviour`、定数 | — |
-| Erlang | あり（モジュール属性） | `-Tag(Value).` | `-module`・`-export`・`-spec` など。任意の名前を書け、コンパイルした結果に残る | — |
-| Gleam | あり | `@name(args)` | `@external`、`@deprecated("…")`、`@internal`（v1.1）、`@target`（非推奨） | 導出もテストの属性もない |
-| Elm | なし | — | — | 外部との連携は `port` |
-| Roc | 見つからない | — | — | テストは `expect`、`dbg` |
-| PureScript | 文書にない | — | — | `derive instance` |
-| Lean 4 | あり | `@[attr]`、`attribute [simp] foo` | `simp`・`instance`・`ext` など、拡張できる | `deriving` |
-| Clojure | あり（メタデータ） | `^{:k v}`、`^:kw` | `:private`・`:doc`・`:test`・`:tag`・`:dynamic` | — |
-| Flix | あり | `@Name` | `@Test`・`@Parallel`・`@Lazy` など | `flix test` が `@Test` の関数を集める |
-| Koka | なし | — | — | `inline`・`noinline`・`fip`・`extern` などのキーワード |
-| Unison | なし | — | — | テストは `test>` の式 |
-| Idris 2 | あり（プラグマ） | `%name …` | `%inline`・`%deprecate`・`%foreign` など | — |
-| Racket | なし | — | — | テストは `(module+ test …)` |
+| Haskell (GHC) | Yes (pragmas) | `{-# INLINE f #-}`, `{-# DEPRECATED f "…" #-}` | Inlining, deprecation, language extensions, etc. | Derivation uses `deriving` clauses; Haskell 2010 says a language implementation may ignore unknown pragmas |
+| OCaml | Yes | `[@attr]`, `[@@attr]`, `[@@@attr]`, extension nodes `[%ext]` | Warnings, deprecation, inlining, tail calls, C interop | `[@@deriving]` is implemented by ppx rather than built into the language implementation |
+| F# | Yes (.NET attributes) | `[<Name(args)>]` | Deprecation (`Obsolete`), external functions (`DllImport`), etc. | Test markers are library attributes |
+| Scala | Yes | `@name(args)` | `@deprecated`, `@tailrec`, `@inline`, `@main` | Derivation in Scala 3 uses `derives` |
+| Elixir | Yes (module attributes) | `@name value` | `@moduledoc`, `@doc`, `@spec`, `@behaviour`, constants | — |
+| Erlang | Yes (module attributes) | `-Tag(Value).` | `-module`, `-export`, `-spec`, etc.; arbitrary names can be written and remain in compiled output | — |
+| Gleam | Yes | `@name(args)` | `@external`, `@deprecated("…")`, `@internal` (v1.1), `@target` (deprecated) | Neither derivation nor test attributes |
+| Elm | No | — | — | External interop uses `port` |
+| Roc | None found | — | — | Tests use `expect`, `dbg` |
+| PureScript | Not in documentation | — | — | `derive instance` |
+| Lean 4 | Yes | `@[attr]`, `attribute [simp] foo` | `simp`, `instance`, `ext`, etc.; extensible | `deriving` |
+| Clojure | Yes (metadata) | `^{:k v}`, `^:kw` | `:private`, `:doc`, `:test`, `:tag`, `:dynamic` | — |
+| Flix | Yes | `@Name` | `@Test`, `@Parallel`, `@Lazy`, etc. | `flix test` collects `@Test` functions |
+| Koka | No | — | — | Keywords such as `inline`, `noinline`, `fip`, `extern` |
+| Unison | No | — | — | Tests use `test>` expressions |
+| Idris 2 | Yes (pragmas) | `%name …` | `%inline`, `%deprecate`, `%foreign`, etc. | — |
+| Racket | No | — | — | Tests use `(module+ test …)` |
 
-- 属性の主な用途は、非推奨、インライン化、外部の関数の呼び出しである。
-- 導出は、Haskell・PureScript・Lean・Scala 3 がキーワードで表す。OCaml だけが、前処理器による属性で表す。
+- The main uses of attributes are deprecation, inlining, and calling external functions.
+- Derivation is expressed with keywords in Haskell, PureScript, Lean, and Scala 3. Only OCaml expresses it via attributes handled by a preprocessor.
 
-出典
+Sources
 
 - https://downloads.haskell.org/ghc/latest/docs/users_guide/exts/pragmas.html
 - https://www.haskell.org/onlinereport/haskell2010/haskellch12.html
@@ -331,29 +331,29 @@ IO を組み込みの細かいエフェクトに分けること、ケーパビ�
 - https://idris2.readthedocs.io/en/latest/reference/pragmas.html
 - https://docs.racket-lang.org/guide/Module_Syntax.html
 
-### パターンの拡張
+### Pattern extensions
 
-パターンのガード・コンマで並べる選択肢・範囲・リストのパターンを決めるときに使った。
+Used when deciding pattern guards, comma-separated alternatives, range patterns, and list patterns.
 
-| 言語 | ガード | or パターンと、選択肢での束縛 | リストのパターン | 範囲のパターン |
+| Language | Guard | Or-patterns and bindings in alternatives | List patterns | Range patterns |
 |---|---|---|---|---|
-| Haskell 2010・GHC | `n \| n > 0 -> …` | Haskell 2010 にない。GHC 9.12.1 の `OrPatterns` 拡張は `(p1; p2)` で、選択肢は変数を束縛できない | `[]`、`[a, b]`、`(x:xs)` | なし |
-| OCaml | `when` | `p1 \| p2`。すべての選択肢が同じ名前と型の変数を束縛する | `[]`、`[a; b]`、`h :: t` | 文字だけ（`'a'..'z'`） |
-| F# | `when` | `p1 \| p2` | `[a; b]`、`h :: t`、配列 `[\| a; b \|]` | なし |
-| Rust | `if` | `A(a) \| B(a)`。すべての選択肢が同じ名前・型・束縛の仕方を持つ。ガードは選択肢ごとに評価されうる | `[]`、`[a, b]`、`[head, tail @ ..]`、`[first, .., last]`（`..` は一つまで、どこにでも置ける） | `1..=5`、`'a'..='z'`、`5..`、`..=5`。末尾を含まない `a..b` は 1.80 で安定 |
-| Scala 3 | `if` | `p1 \| p2`。ワイルドカード以外の変数を束縛できない | `List(a, b)`、`a :: rest`、`List(a, rest*)`（残りは最後だけ） | なし |
-| Elixir | `when`（複数の `when` は `or` に当たる） | — | `[a, b]`、`[h \| t]`、文字列の先頭 `"a" <> rest` | — |
-| Gleam | `if`（ガードの中で関数を呼べない） | `2 \| 4 \| 6`。束縛するなら、すべての選択肢が同じ名前と型を束縛する | `[]`、`[_, _]`、`[x, ..rest]`（残りは最後だけ）、文字列の先頭 `"Hello, " <> name` | なし |
-| Swift | `where` | コンマ（`case 1, 2, 3:`）。束縛するなら、すべての選択肢が同じ名前と型を束縛する | なし | `1..<18`、`18...65` |
-| Kotlin `when` | 対象を持つ `when` のガード（2.2.0 で安定） | コンマ（条件の並びで、束縛はしない） | なし | `in 1..10`、`!in 10..20` |
-| Python 3.10 以降 | `if` | `p1 \| p2`。すべての選択肢が同じ名前の集合を束縛する | `[x, *rest]`、`[first, *mid, last]`（`*` は一つまで） | なし |
-| Free Pascal | なし | コンマ（`'a','e','i':`） | — | `1..5:`、`else`・`otherwise`。重複と重なりは誤り |
-| Ada | なし | `when 0 \| 360 =>` | — | `when 1 .. 89 =>`、`when others =>`。網羅をコンパイルの時点で確かめる |
+| Haskell 2010 / GHC | `n \| n > 0 -> …` | Not in Haskell 2010; GHC 9.12.1 `OrPatterns` extension is `(p1; p2)`, where alternatives cannot bind variables | `[]`, `[a, b]`, `(x:xs)` | None |
+| OCaml | `when` | `p1 \| p2`; all alternatives bind variables of the same name and type | `[]`, `[a; b]`, `h :: t` | Characters only (`'a'..'z'`) |
+| F# | `when` | `p1 \| p2` | `[a; b]`, `h :: t`, arrays `[\| a; b \|]` | None |
+| Rust | `if` | `A(a) \| B(a)`; all alternatives have the same name, type, and binding mode; guards can be evaluated per alternative | `[]`, `[a, b]`, `[head, tail @ ..]`, `[first, .., last]` (at most one `..`, anywhere) | `1..=5`, `'a'..='z'`, `5..`, `..=5`; half-open `a..b` stabilized in 1.80 |
+| Scala 3 | `if` | `p1 \| p2`; cannot bind variables other than wildcards | `List(a, b)`, `a :: rest`, `List(a, rest*)` (rest only at end) | None |
+| Elixir | `when` (multiple `when` clauses act as `or`) | — | `[a, b]`, `[h \| t]`, string prefix `"a" <> rest` | — |
+| Gleam | `if` (cannot call functions in guards) | `2 \| 4 \| 6`; if binding, all alternatives bind the same names and types | `[]`, `[_, _]`, `[x, ..rest]` (rest only at end), string prefix `"Hello, " <> name` | None |
+| Swift | `where` | Commas (`case 1, 2, 3:`); if binding, all alternatives bind the same names and types | None | `1..<18`, `18...65` |
+| Kotlin `when` | Guards on `when` with subject (stable in 2.2.0) | Commas (sequence of conditions, no binding) | None | `in 1..10`, `!in 10..20` |
+| Python 3.10+ | `if` | `p1 \| p2`; all alternatives bind the same set of names | `[x, *rest]`, `[first, *mid, last]` (at most one `*`) | None |
+| Free Pascal | None | Commas (`'a','e','i':`) | — | `1..5:`, `else` / `otherwise`; duplicates and overlaps are errors |
+| Ada | None | `when 0 \| 360 =>` | — | `when 1 .. 89 =>`, `when others =>`; exhaustiveness checked at compile time |
 
-- or パターンの束縛: OCaml・Rust・Python・Gleam・Swift は、すべての選択肢に同じ名前の束縛を求める。Haskell（GHC 9.12）と Scala は、束縛を禁じる。
-- ガードと or パターンを組み合わせると、ガードは分岐全体にかかる。Rust は、ガードが選択肢ごとに評価されうると文書に書く。
+- Bindings in or-patterns: OCaml, Rust, Python, Gleam, and Swift require all alternatives to bind the same names. Haskell (GHC 9.12) and Scala prohibit binding.
+- When guards and or-patterns are combined, the guard applies to the whole branch. Rust documents that a guard can be evaluated for each alternative.
 
-出典
+Sources
 
 - https://ghc.gitlab.haskell.org/ghc/doc/users_guide/exts/or_patterns.html
 - https://www.haskell.org/onlinereport/haskell2010/haskellch3.html
@@ -374,35 +374,35 @@ IO を組み込みの細かいエフェクトに分けること、ケーパビ�
 - https://www.freepascal.org/docs-html/ref/refsu56.html
 - https://learn.adacore.com/courses/intro-to-ada/chapters/imperative_language.html
 
-### 複数行の文字列と raw 文字列
+### Multiline strings and raw strings
 
-`"""` の複数行の文字列と、`r"…"`・`r"""…"""` の raw 文字列を決めるときに使った。
+Used when deciding `"""` multiline strings and `r"…"` / `r"""…"""` raw strings.
 
-| 言語 | 区切り | インデントの除き方 | 最初と最後の改行 | エスケープ | 文字列補間 | raw の形 |
+| Language | Delimiter | Indentation stripping | Leading and trailing line breaks | Escapes | String interpolation | Raw form |
 |---|---|---|---|---|---|---|
-| Python | `"""…"""`、`'''…'''` | 除かない | 書いたとおり | 処理する | `f"""…"""` | `r"…"` |
-| Java（JEP 378） | `"""` と改行 … `"""` | 共通のインデントを除く。単独の行に置いた閉じる `"""` も数える | 開く側の改行は含めない。閉じる `"""` が単独の行なら最後の改行を含める | 除いた後に処理する。`\<改行>` と `\s` を加えた | なし | なし |
-| Kotlin | `"""…"""` | 組み込みでは除かない。`trimIndent()`・`trimMargin("\|")` | 関数で除く | 処理しない | `$x`、`${e}`。`$$"""…"""`（2.2.0 で安定） | `"""` 自体が raw |
-| Swift | `"""` と改行 … `"""` | 閉じる区切りの位置で除く | 開く側の直後と閉じる側の直前の改行を含めない | 処理する | `\(e)` | `#"…"#`、`#"""…"""#` |
-| C# 11 | `"""`（三つ以上） | 閉じる区切りの左の空白を全行から除く（一致しなければならない） | 閉じる側の直前の改行を含めない | 処理しない | `$"""…{x}…"""`、`$$"""…{{x}}…"""` | 内容より長い引用符の並びで囲む |
-| Rust | 普通の `"…"` が改行を含められる | 除かない | 書いたとおり | `"…"` は処理する、`r"…"` は処理しない | なし（`format!` のマクロだけ） | `r"…"`、`r#"…"#` |
-| Go | `` `…` `` | 除かない | 書いたとおり（CR は捨てる） | 処理しない | なし | バッククォートを含められない |
-| Scala | `"""…"""` | `.stripMargin` | 書いたとおり | `"""` では処理しない | `s"""…$x…"""` | `"""` 自体が raw、`raw"…"` |
-| Elixir | ヒアドキュメント `"""` と改行 … `"""` | 閉じる `"""` のインデントで除く | 結果は常に改行で終わる | 処理する | `#{}` | 大文字のシジル（`~S"""…"""`） |
-| Gleam | 普通の `"…"` が複数行にわたれる | 除かない | 書いたとおり | 処理する | なし | なし |
-| OCaml | `{\|…\|}`、`{id\|…\|id}` | 除かない | 書いたとおり（5.2 から改行を LF にそろえる） | 処理しない | なし | `\|id}` が現れない `id` を選ぶ |
-| Haskell（GHC 9.12.1 以降の `MultilineStrings`） | `"""…"""` | 最初の行と空白だけの行を除いて、共通の空白を除く | 先頭と末尾の改行を除く | 除いた後に処理する | なし | なし |
-| F# | `"""…"""`、逐語的な `@"…"` | 除かない | 書いたとおり | `"""` では処理しない | `$"""…{e}…"""`、`$$"""…{{e}}…"""`（F# 8） | `"""` は `"` を含められる |
-| Zig | 各行を `\\` で始める | インデントは `\\` の前にあり、内容に入らない | 最後の行の後の改行を含めない | 処理しない | なし | もともと raw |
-| Delphi 12 | `'''` と改行 … 単独の行の `'''` | 閉じる `'''` の位置で除く | 未確認 | 未確認 | なし | 奇数個（5・7 …）の引用符で `'''` を含める |
-| Julia | `"""…"""` | 開く `"""` の次の行と空白だけの行を除いて、共通の空白を除く。閉じる行も数える | 開く側の直後の改行を除く | 処理する | `$x`、`$(e)` | `raw"…"` |
-| Nim | `"""…"""` | 除かない | `"""` の直後の改行を除く | 処理しない | なし（`fmt` はライブラリ） | `r"…"` |
-| Lua | `[[…]]`、`[==[…]==]` | 除かない | 開く括弧の直後の改行を飛ばす | 処理しない | なし | `=` の数を変える |
+| Python | `"""…"""`, `'''…'''` | Not stripped | As written | Processed | `f"""…"""` | `r"…"` |
+| Java (JEP 378) | `"""` and line break … `"""` | Strips common indentation; a closing `"""` on its own line also counts | Opening line break excluded; closing `"""` on its own line includes the final line break | Processed after stripping; added `\<newline>` and `\s` | None | None |
+| Kotlin | `"""…"""` | Not stripped built-in; `trimIndent()`, `trimMargin("\|")` | Stripped by functions | Not processed | `$x`, `${e}`; `$$"""…"""` (stable in 2.2.0) | `"""` itself is raw |
+| Swift | `"""` and line break … `"""` | Stripped by position of closing delimiter | Line breaks immediately after opening and immediately before closing are excluded | Processed | `\(e)` | `#"…"#`, `#"""…"""#` |
+| C# 11 | `"""` (three or more) | Strips whitespace to the left of the closing delimiter from all lines (must match) | Line break immediately before closing is excluded | Not processed | `$"""…{x}…"""`, `$$"""…{{x}}…"""` | Enclosed in a longer run of quotes than appears in content |
+| Rust | Ordinary `"…"` can contain line breaks | Not stripped | As written | Processed in `"…"`, not in `r"…"` | None (`format!` macro only) | `r"…"`, `r#"…"#` |
+| Go | `` `…` `` | Not stripped | As written (CR is discarded) | Not processed | None | Cannot contain backticks |
+| Scala | `"""…"""` | `.stripMargin` | As written | Not processed in `"""` | `s"""…$x…"""` | `"""` itself is raw, `raw"…"` |
+| Elixir | Heredoc `"""` and line break … `"""` | Removed based on the indentation of the closing `"""` | Result always ends with a line break | Processed | `#{}` | Uppercase sigil (`~S"""…"""`) |
+| Gleam | Ordinary `"…"` can span multiple lines | Not stripped | As written | Processed | None | None |
+| OCaml | `{\|…\|}`, `{id\|…\|id}` | Not stripped | As written (normalized to LF since 5.2) | Not processed | None | Choose an `id` such that `\|id}` does not appear |
+| Haskell (`MultilineStrings` in GHC 9.12.1+) | `"""…"""` | Strips common whitespace excluding the first line and whitespace-only lines | Strips leading and trailing line breaks | Processed after stripping | None | None |
+| F# | `"""…"""`, verbatim `@"…"` | Not stripped | As written | Not processed in `"""` | `$"""…{e}…"""`, `$$"""…{{e}}…"""` (F# 8) | `"""` can contain `"` |
+| Zig | Each line starts with `\\` | Indentation precedes `\\` and is not part of content | Line break after final line is excluded | Not processed | None | Raw by design |
+| Delphi 12 | `'''` and line break … `'''` on its own line | Stripped by position of closing `'''` | Not verified | Not verified | None | Odd number (5, 7, …) of quotes to include `'''` |
+| Julia | `"""…"""` | Strips common whitespace excluding the line after opening `"""` and whitespace-only lines; closing line counts | Strips line break immediately after opening | Processed | `$x`, `$(e)` | `raw"…"` |
+| Nim | `"""…"""` | Not stripped | Strips line break immediately after `"""` | Not processed | None (`fmt` is a library) | `r"…"` |
+| Lua | `[[…]]`, `[==[…]==]` | Not stripped | Skips line break immediately after opening brackets | Not processed | None | Vary number of `=` |
 
-- インデントの除き方は三通りである。閉じる区切りの位置で除く（Swift・C#・Elixir・Delphi）、共通の先頭を除く（Java・Julia・Haskell）、明示の関数や記号で除く（Kotlin・Scala・Zig）。
-- 閉じる区切りが単独の行にあるとき、最後の改行を内容に含めるのは Java・Python・Elixir、含めないのは Swift・C#・Haskell である。
+- There are three ways to strip indentation: by the position of the closing delimiter (Swift, C#, Elixir, Delphi), by common leading whitespace (Java, Julia, Haskell), and via explicit functions or symbols (Kotlin, Scala, Zig).
+- When the closing delimiter is on its own line, Java, Python, and Elixir include the final line break in the content, while Swift, C#, and Haskell exclude it.
 
-出典
+Sources
 
 - https://docs.python.org/3/reference/lexical_analysis.html
 - https://openjdk.org/jeps/378
@@ -426,31 +426,31 @@ IO を組み込みの細かいエフェクトに分けること、ケーパビ�
 - https://nim-lang.org/docs/manual.html
 - https://www.lua.org/manual/5.4/manual.html
 
-### トップレベルの定数
+### Top-level constants
 
-トップレベルの `const` の定数と、その値を定数式に限ることを決めるときに使った。
+Used when deciding top-level `const` constants and restricting their values to constant expressions.
 
-| 言語 | 書き方 | 初期化の式 | 計算する時点 | 多相 | 型の注釈 | 順序と循環 |
+| Language | Syntax | Initializer expression | Time evaluated | Polymorphism | Type annotation | Order and cycles |
 |---|---|---|---|---|---|---|
-| ISO Pascal（ISO 7185） | `const N = 定数;` | 符号付きの数、ほかの定数の名前、文字列だけ。式は書けない（6.3） | 翻訳時 | なし | 書かない | 定義の中で自分の名前を使えない（6.3） |
-| Free Pascal | `N = 式;`、型付きの `N : T = 値;` | 普通の定数は、`+ - * / not and or div mod ord chr sizeof pi int trunc round frac odd` などを使うコンパイル時の式に限り、順序型・集合・実数・文字・文字列などの型に限る。型付きの定数は配列・レコードなども持てる | 普通の定数はコンパイル時。型付きの定数はプログラムの開始時に初期化し、`{$J+}`（既定）では実行中に書き換えられる | なし | 普通の定数は省略できる。型付きの定数は必須 | — |
-| Ada | 名前付きの数 `N : constant := 静的な式;`、定数のオブジェクト `C : constant T := 式;` | 名前付きの数は静的な式に限り、型は universal_integer か universal_real になる（RM 3.3.2）。定数のオブジェクトは任意の式（RM 3.3.1） | 名前付きの数は静的。定数のオブジェクトは elaboration の時点 | なし | 名前付きの数は書かない。オブジェクトは必須 | 未確認 |
-| OCaml | 構造の中の `let x = e` | 任意の式（作用を含む） | モジュールの初期化の時点で、構造の中に書いた順に計算する | value restriction の下で多相になる | 省略できる | 後の定義だけが前の定義を参照できる |
-| F# | `let x = e`、`[<Literal>] let X = e` | `let` は任意の式で、実行時に計算する。`[<Literal>]` はコンパイル時の定数で、関数を使えない。大文字で始めればパターンに書ける | `let` は実行時、`[<Literal>]` はコンパイル時 | 未確認 | 省略できる | 未確認 |
-| Haskell 2010 | `x = e`（`x :: T` を添えられる） | 任意の純粋な式 | 非正格（必要になったとき） | 多相になる。型の注釈のないパターン束縛には単相性制限が働く（4.5.5） | 省略できる | 順序によらない。依存の解析で相互再帰する束縛をまとめる（4.5.1） |
-| Elm | `x = e` | 任意の式（作用はない） | 未確認 | 未確認 | 省略できる | 値の再帰は、自分に戻るまでにラムダを挟まない限り誤り |
-| Gleam | `const x = …`、`pub const` | リテラルの値に限り、関数を使えない | 文書に定めがない | 未確認 | 未確認 | 未確認 |
-| Rust | `const N: T = e;`、`static N: T = e;` | 定数式 | コンパイル時。自由な `const` は、panic を見つけるために必ずコンパイル時に計算する。`const` は使う箇所ごとに埋め込み、`static` は一つの番地を持つ | 自由な `const` は総称にできない | 必須 | 未確認 |
-| Go | `const X [T] = e`、`var x = e` | `const` は定数式（リテラル、定数、変換、`len`・`min`・`max` などの一部の組み込み関数）。`var` は任意の式 | `const` はコンパイル時。パッケージの `var` はパッケージの初期化の時点 | 総称の定数はない | 省略できる（型のない定数になる） | `var` は依存の順に初期化し、初期化が循環すると誤り |
-| Kotlin | `const val X = e`、`val x = e` | `const val` はトップレベルか `object` の中に置き、String と基本型の値に限り、値はコンパイル時に決まる | `const val` はコンパイル時で、使う箇所に埋め込む | なし | 省略できる | 未確認 |
-| Swift | グローバルな `let x[: T] = e` | 任意の式。宣言で値を与えなければならない | グローバルな定数と変数は、初めて使うときに計算する（`lazy` を付けなくてよい） | なし | 推論できれば省略できる | 未確認 |
-| Zig | コンテナの `const x = e;` | コンパイル時に計算できる式（名前空間の変数の初期化は暗黙にコンパイル時） | コンパイル時 | 型や値を返すコンパイル時の関数で総称にする | 省略できる | 順序によらず、使われたものだけを解析する |
-| Roc | トップレベルの `x = e` | 未確認 | 新しいコンパイラは、トップレベルの定数をコンパイル時に計算する | 未確認 | 省略できる | 未確認 |
-| Elixir | モジュールの属性 `@name 値` | 関数の呼び出しを含む任意の式。同じモジュールの関数は呼べない | コンパイル時。関数の中で読むと、その時点の値が埋め込まれる | —（動的型付け） | — | 書いた順。設定の前に読むと警告 |
+| ISO Pascal (ISO 7185) | `const N = constant;` | Signed numbers, names of other constants, and strings only; no expressions (6.3) | Translation time | None | Not written | Cannot use its own name in its definition (6.3) |
+| Free Pascal | `N = expr;`, typed `N : T = value;` | Ordinary constants are limited to compile-time expressions using `+ - * / not and or div mod ord chr sizeof pi int trunc round frac odd`, etc., and types such as ordinal types, sets, reals, characters, strings; typed constants can also hold arrays, records, etc. | Ordinary constants at compile time; typed constants initialized at program startup and writable at runtime under `{$J+}` (default) | None | Optional for ordinary constants; required for typed constants | — |
+| Ada | Named number `N : constant := static_expr;`, constant object `C : constant T := expr;` | Named numbers are limited to static expressions and have type universal_integer or universal_real (RM 3.3.2); constant objects allow arbitrary expressions (RM 3.3.1) | Named numbers are static; constant objects at elaboration time | None | Not written for named numbers; required for objects | Not verified |
+| OCaml | `let x = e` in structures | Arbitrary expressions (including effects) | Evaluated at module initialization in order written in the structure | Polymorphic under the value restriction | Optional | Only later definitions can refer to earlier definitions |
+| F# | `let x = e`, `[<Literal>] let X = e` | `let` is an arbitrary expression evaluated at runtime; `[<Literal>]` is a compile-time constant and cannot use functions; starting with uppercase allows use in patterns | `let` at runtime; `[<Literal>]` at compile time | Not verified | Optional | Not verified |
+| Haskell 2010 | `x = e` (`x :: T` can be attached) | Arbitrary pure expressions | Non-strict (when needed) | Polymorphic; pattern bindings without type annotations are subject to the monomorphism restriction (4.5.5) | Optional | Order-independent; dependency analysis groups mutually recursive bindings (4.5.1) |
+| Elm | `x = e` | Arbitrary expressions (no effects) | Not verified | Not verified | Optional | Value recursion is an error unless a lambda intervenes before returning to itself |
+| Gleam | `const x = …`, `pub const` | Literal values only; functions cannot be used | Not specified in documentation | Not verified | Not verified | Not verified |
+| Rust | `const N: T = e;`, `static N: T = e;` | Constant expressions | Compile time; free `const` items are always evaluated at compile time to detect panics; `const` is inlined at each use site, while `static` has a single address | Free `const` cannot be generic | Required | Not verified |
+| Go | `const X [T] = e`, `var x = e` | `const` takes constant expressions (literals, constants, conversions, some built-in functions such as `len`, `min`, `max`); `var` takes arbitrary expressions | `const` at compile time; package `var` at package initialization time | No generic constants | Optional (becomes an untyped constant) | `var` initialized in dependency order; initialization cycles are errors |
+| Kotlin | `const val X = e`, `val x = e` | `const val` is placed at top level or inside an `object`, limited to String and primitive values, decided at compile time | `const val` at compile time, inlined at use sites | None | Optional | Not verified |
+| Swift | Global `let x[: T] = e` | Arbitrary expressions; declaration must provide a value | Global constants and variables are evaluated on first use (no need for `lazy`) | None | Optional if inferable | Not verified |
+| Zig | Container `const x = e;` | Compile-time-evaluable expressions (namespace variable initializers are implicitly comptime) | Compile time | Generic via compile-time functions returning types or values | Optional | Order-independent; only used items are analyzed |
+| Roc | Top-level `x = e` | Not verified | The new compiler evaluates top-level constants at compile time | Not verified | Optional | Not verified |
+| Elixir | Module attributes `@name value` | Arbitrary expressions including function calls; cannot call functions in the same module | Compile time; reading inside a function embeds the value at that point | — (dynamically typed) | — | Order written; reading before setting warns |
 
-- 値をコンパイル時に計算できる式に限る言語（Pascal・Free Pascal の普通の定数、Rust、Go の `const`、Kotlin の `const val`、F# の `[<Literal>]`、Gleam、Zig）と、任意の式を読み込みの時点か初めて使うときに計算する言語（OCaml、Go の `var`、Ada の定数のオブジェクト、Swift、Haskell）に分かれる。
+- Languages divide between those restricting values to compile-time-evaluable expressions (ordinary constants in Pascal and Free Pascal, Rust, Go's `const`, Kotlin's `const val`, F#'s `[<Literal>]`, Gleam, Zig) and those evaluating arbitrary expressions at load time or first use (OCaml, Go's `var`, Ada constant objects, Swift, Haskell).
 
-出典
+Sources
 
 - https://www.standardpascal.org/iso7185.html
 - https://www.freepascal.org/docs-html/ref/refse9.html
@@ -472,30 +472,30 @@ IO を組み込みの細かいエフェクトに分けること、ケーパビ�
 - https://github.com/roc-lang/roc/blob/main/docs/mini-tutorial-new-compiler.md
 - https://github.com/elixir-lang/elixir/blob/main/lib/elixir/pages/getting-started/module-attributes.md
 
-### 型の別名
+### Type aliases
 
-元の型と置き換えられる型の別名 `type 名前 = 型` を決めるときに使った。
+Used when deciding type aliases `type Name = Type` that are interchangeable with their underlying types.
 
-| 言語 | 別名の書き方 | 元の型と置き換えられるか | 型パラメータ | 再帰 | 元の型と区別する型の作り方 |
+| Language | Alias syntax | Interchangeable with original type? | Type parameters | Recursion | Creating a type distinct from original |
 |---|---|---|---|---|---|
-| ISO Pascal | `type T = Integer;` | 型の名前を右辺に書いた定義は、同じ型を表す（6.4.1） | なし | 右辺に自分の名前を書けない（ポインタの指す型を除く） | 新しい構造の型は、ほかのどの型とも別の型になる |
-| Ada | `subtype S is T [制約];` | subtype は新しい型を定義しない（RM 3.2.2） | — | — | `type D is new T;`（派生型。明示の変換が要る。RM 3.4） |
-| Haskell 2010 | `type T a = t` | 完全に置き換えられる | 持てる。部分適用はできない | 代数的データ型を挟まない限り禁じる（4.2.2） | `newtype N = N t`（表現を変えずに別の型を作る。4.2.3） |
-| OCaml | `type t = int` | 略記であり、型付けで置き換えられる | 持てる | 未確認 | 未確認 |
-| F# | `type A = T` | 置き換えられ、CIL には残らない | 持てる | 未確認 | 未確認 |
-| Elm | `type alias A = …` | 置き換えられる | 未確認 | 禁じる（展開が終わらないため。`type` を使うよう示す） | カスタムの `type`。レコードの別名は構成子の関数も作る |
-| Gleam | `type A = B`、`pub type A = B` | 新しい型を作らず、同じ型である。使いすぎないよう勧めている | 未確認 | 未確認 | カスタムの型。`pub opaque type` は構成子を隠す |
-| Rust | `type A<T> = …;` | 同じ型の別の名前 | 持てる | 未確認 | 構造体で包む（newtype）。タプル構造体の別名を通して構成子を呼べない |
-| Go | `type A = B` | 同じ型 | Go 1.24 から持てる。`type A[P any] = P` は書けない | 未確認 | `type A B`（定義型。元の型と別の型で、メソッドを引き継がない） |
-| Kotlin | `typealias A<T> = …` | 新しい型を作らず、置き換えられる。トップレベルと入れ子に書け、局所には書けない | 持てる | 未確認 | 未確認 |
-| Swift | `typealias A<T> = …` | 新しい型を作らない | 持てる。制約は元の型と一致しなければならない | 未確認 | 未確認 |
-| Scala 3 | `type A = …`、`opaque type L = Double` | `type` は置き換えられる（詳細は未確認） | 未確認 | 未確認 | `opaque type` は、定義した範囲の中だけで別名として扱い、外からは中身を見せない |
-| TypeScript | `type A = …` | 別名は別名にすぎず、元の型を書いたのと同じ | 未確認 | 未確認 | 名前で区別する型はない |
+| ISO Pascal | `type T = Integer;` | A definition with a type name on the right-hand side denotes the same type (6.4.1) | None | Cannot write its own name on the right-hand side (except pointer target types) | A new structured type is distinct from every other type |
+| Ada | `subtype S is T [constraint];` | A subtype does not define a new type (RM 3.2.2) | — | — | `type D is new T;` (derived type; requires explicit conversion; RM 3.4) |
+| Haskell 2010 | `type T a = t` | Completely interchangeable | Supported; cannot be partially applied | Prohibited unless passing through an algebraic data type (4.2.2) | `newtype N = N t` (creates a distinct type without changing representation; 4.2.3) |
+| OCaml | `type t = int` | Abbreviation replaced during typing | Supported | Not verified | Not verified |
+| F# | `type A = T` | Replaced and does not remain in CIL | Supported | Not verified | Not verified |
+| Elm | `type alias A = …` | Interchangeable | Not verified | Prohibited (because expansion would not terminate; it suggests using `type` instead) | Custom `type`; record aliases also generate a constructor function |
+| Gleam | `type A = B`, `pub type A = B` | Does not create a new type; same type; documentation advises against overuse | Not verified | Not verified | Custom types; `pub opaque type` hides constructors |
+| Rust | `type A<T> = …;` | Another name for the same type | Supported | Not verified | Wrap in a struct (newtype); constructors cannot be called through an alias of a tuple struct |
+| Go | `type A = B` | Same type | Supported since Go 1.24; `type A[P any] = P` cannot be written | Not verified | `type A B` (defined type; distinct from original and does not inherit methods) |
+| Kotlin | `typealias A<T> = …` | Does not create a new type; interchangeable; can be written at top level or nested, not locally | Supported | Not verified | Not verified |
+| Swift | `typealias A<T> = …` | Does not create a new type | Supported; constraints must match the original type | Not verified | Not verified |
+| Scala 3 | `type A = …`, `opaque type L = Double` | `type` is interchangeable (details not verified) | Not verified | Not verified | `opaque type` is treated as an alias only inside its defining scope and hides its representation outside |
+| TypeScript | `type A = …` | An alias is only an alias, identical to writing the original type | Not verified | Not verified | No nominal types |
 
-- 誤りの表示に別名を示すかを文書で定めていたのは TypeScript だけであり、別名は誤りの表示に「出ることも出ないこともある」とする。
-- Delphi は `type T = Integer;` を同じ型、`type T = type Integer;` を別の型とする（公式の docwiki の検索結果の抜粋による。未確認）。
+- TypeScript was the only language whose documentation specifies whether aliases appear in error output: it says aliases may or may not appear in error output.
+- Delphi treats `type T = Integer;` as the same type and `type T = type Integer;` as a distinct type (from official docwiki search excerpts; not verified).
 
-出典
+Sources
 
 - https://www.standardpascal.org/iso7185.html
 - https://www.adaic.org/resources/add_content/standards/22rm/html/RM-3-2-2.html
@@ -513,30 +513,30 @@ IO を組み込みの細かいエフェクトに分けること、ケーパビ�
 - https://docs.scala-lang.org/scala3/reference/other-new-features/opaques.html
 - https://www.typescriptlang.org/docs/handbook/2/everyday-types.html
 
-### ドキュメントコメント
+### Documentation comments
 
-宣言の説明を `///`、モジュールの説明を `//!` で書くドキュメントコメントを決めるときに使った。
+Used when deciding documentation comments written with `///` for declarations and `//!` for modules.
 
-| 言語 | 書き方 | 置く位置 | 説明する宣言のない位置 | 中身の書式 | 例をテストとして実行するか | 構造化した項目 | コンパイラが読むか |
+| Language | Syntax | Placement | Position with no target declaration | Content format | Runs examples as tests? | Structured tags | Read by compiler? |
 |---|---|---|---|---|---|---|---|
-| Rust | `///`・`/** */`（外側）、`//!`・`/*! */`（内側）。`#[doc]` の属性に移す | 宣言の前。内側の形は囲む項目の説明 | 誤り（E0585 など）か、位置によって警告（`unused_doc_comments`） | Markdown | する（`cargo test --doc`） | なし（`# Examples` の見出しの慣習） | 読む（属性として）。表示は rustdoc |
-| Gleam | `///`（宣言）、`////`（モジュール） | `///` は型か関数の直前、`////` はモジュールの先頭 | 未確認 | 未確認 | 未確認 | 未確認 | 未確認 |
-| Elm | `{-\| … -}` | モジュールの説明は `module` の行の後、宣言の説明は宣言の前。`@docs` で項目を並べる | 未確認 | Markdown | 未確認 | `@docs` | 公開するパッケージは、説明のないモジュールを登録できない |
-| Haskell（Haddock） | `-- \|`（前）、`-- ^`（後） | 宣言の前か後 | GHC の `-Winvalid-haddock`（9.0 から）が、`-haddock` を付けたときに、無効な位置のコメントを捨てたと警告する | Haddock の記法 | Haddock は実行しない | `@since` など | `-haddock` を付けると GHC が読む |
-| OCaml | `(** … *)` | 項目の直前か直後。前後に空行を置いたものは独立の説明 | 警告 50 | odoc の記法 | odoc は実行しない | `@param`・`@return`・`@raise`・`@since`・`@deprecated`・`@see` | 読む（構文解析で `ocaml.doc` の属性に移す） |
-| Go | 普通の `//` のコメント | パッケージ・定数・関数・型・変数の宣言の直前に、空行を挟まずに置く | 普通のコメントとして扱う | 見出し、箇条書き、字下げしたコード、`[Name]` のリンク。gofmt が整える | `_test.go` の `ExampleXxx` 関数。`// Output:` を比べ、それがなければコンパイルだけする | なし | go/doc と gofmt が読む |
-| Kotlin | `/** */`（KDoc） | 宣言の前 | 未確認 | Markdown、`[name]` のリンク | 未確認 | `@param`・`@return`・`@throws`・`@property`・`@see`・`@since` など | 別の道具（Dokka）が読む |
-| Swift | `///`・`/** */` | 宣言の前。最初の行を要約とする | 未確認 | Markdown | 未確認 | `- Parameters:`・`- Returns:`・`- Throws:` の箇条書き | 表示は DocC。コンパイラが読むかは未確認 |
-| Zig | `///`（ちょうど三つ）、`//!`（トップレベル） | `//!` は名前空間の先頭 | コンパイルの誤り | 未確認 | する（名前を付けた `test` のブロックを doctest として示し、`zig test` で確かめる） | なし | 読む（パッケージの文書を作る） |
-| Elixir | `@moduledoc`・`@doc`・`@typedoc` | `def` の前 | 非公開の関数の `@doc` は警告（中身は捨てる） | Markdown | する（ExUnit.DocTest が `iex>` の例を実行する） | `## Examples` の慣習 | 読む（バイトコードに保存し、`Code.fetch_docs/1` で読める） |
-| Python | 最初の文に置いた文字列リテラル（docstring） | モジュール・関数・クラス・メソッド | ほかの位置の文字列は `__doc__` にならないだけ | 慣習による | する（`doctest` のモジュールが `>>>` の対話を実行する） | 慣習による | 読む（`__doc__`） |
-| Julia | 対象の前の文字列リテラル | 空行やコメントを挟まない | 未確認 | Markdown | ` ```jldoctest ` のブロックを Documenter.jl（別のパッケージ）が実行する | `# Arguments`・`# Examples` の慣習 | 実行時に説明を対象に結び付ける |
-| D | `///`・`/** */`・`/++ +/` | 宣言の前、または同じ行の右。`module` の前はモジュールの説明 | 宣言に結び付かない説明は無視する | Ddoc のマクロと Markdown に似た記法 | `///` を付けた `unittest` のブロックを例として文書に入れる | `Params:`・`Returns:`・`Throws:`・`Examples:` など | 読む（`dmd -D`） |
+| Rust | `///`, `/** */` (outer), `//!`, `/*! */` (inner); lowered to `#[doc]` attributes | Before declaration; inner form documents enclosing item | Error (E0585, etc.) or warning depending on position (`unused_doc_comments`) | Markdown | Yes (`cargo test --doc`) | None (convention of `# Examples` heading) | Yes (as attributes); rendered by rustdoc |
+| Gleam | `///` (declarations), `////` (modules) | `///` immediately before type or function; `////` at top of module | Not verified | Not verified | Not verified | Not verified | Not verified |
+| Elm | `{-\| … -}` | Module docs after `module` line; declaration docs before declaration; `@docs` lists items | Not verified | Markdown | Not verified | `@docs` | Published packages cannot register modules without docs |
+| Haskell (Haddock) | `-- \|` (before), `-- ^` (after) | Before or after declaration | GHC's `-Winvalid-haddock` (since 9.0) warns when `-haddock` is passed that comments in invalid positions were discarded | Haddock markup | Not run by Haddock | `@since`, etc. | Read by GHC when `-haddock` is passed |
+| OCaml | `(** … *)` | Immediately before or after item; blank lines before and after make an independent comment | Warning 50 | odoc markup | Not run by odoc | `@param`, `@return`, `@raise`, `@since`, `@deprecated`, `@see` | Yes (parser turns into `ocaml.doc` attributes) |
+| Go | Ordinary `//` comments | Immediately before package, constant, function, type, or variable declaration with no blank line | Treated as ordinary comments | Headings, lists, indented code, `[Name]` links; formatted by gofmt | `ExampleXxx` functions in `_test.go`; compares `// Output:` or only compiles if absent | None | Read by go/doc and gofmt |
+| Kotlin | `/** */` (KDoc) | Before declaration | Not verified | Markdown, `[name]` links | Not verified | `@param`, `@return`, `@throws`, `@property`, `@see`, `@since`, etc. | Read by separate tool (Dokka) |
+| Swift | `///`, `/** */` | Before declaration; first line is the summary | Not verified | Markdown | Not verified | `- Parameters:`, `- Returns:`, `- Throws:` bullet lists | Rendered by DocC; whether read by compiler is not verified |
+| Zig | `///` (exactly three), `//!` (top level) | `//!` at top of namespace | Compile error | Not verified | Yes (named `test` blocks shown as doctests and checked by `zig test`) | None | Yes (generates package docs) |
+| Elixir | `@moduledoc`, `@doc`, `@typedoc` | Before `def` | `@doc` on private functions warns (content discarded) | Markdown | Yes (ExUnit.DocTest runs `iex>` examples) | `## Examples` convention | Yes (stored in bytecode, readable via `Code.fetch_docs/1`) |
+| Python | String literal as first statement (docstring) | Modules, functions, classes, methods | Strings in other positions simply do not become `__doc__` | By convention | Yes (`doctest` module runs `>>>` sessions) | By convention | Yes (`__doc__`) |
+| Julia | String literal before target | No intervening blank lines or comments | Not verified | Markdown | ` ```jldoctest ` blocks run by Documenter.jl (separate package) | `# Arguments`, `# Examples` conventions | Attached to target at runtime |
+| D | `///`, `/** */`, `/++ +/` | Before declaration or to the right on the same line; before `module` for module docs | Comments not attached to a declaration are ignored | Ddoc macros and Markdown-like syntax | `unittest` blocks annotated with `///` are included in docs as examples | `Params:`, `Returns:`, `Throws:`, `Examples:`, etc. | Yes (`dmd -D`) |
 
-- 宣言の前の `///` を説明とするのは Rust・Swift・Zig・Gleam・D である。モジュールの説明は、Rust と Zig が `//!`、Gleam が `////` で書く。
-- 説明する宣言のない位置の説明を、Zig は誤りに、Rust は位置によって誤りか警告に、OCaml と Haskell（GHC）は警告にする。Go・D は普通のコメントとして扱うか無視する。
+- Languages using `///` before declarations for documentation are Rust, Swift, Zig, Gleam, and D. For module documentation, Rust and Zig use `//!`, and Gleam uses `////`.
+- For documentation comments in positions with no target declaration, Zig makes them an error, Rust makes them an error or warning depending on position, OCaml and Haskell (GHC) warn, and Go and D treat them as ordinary comments or ignore them.
 
-出典
+Sources
 
 - https://doc.rust-lang.org/reference/comments.html
 - https://doc.rust-lang.org/rustdoc/write-documentation/documentation-tests.html
@@ -559,53 +559,53 @@ IO を組み込みの細かいエフェクトに分けること、ケーパビ�
 - https://docs.julialang.org/en/v1/manual/documentation/
 - https://dlang.org/spec/ddoc.html
 
-### ソースファイルの配置と起動
+### Source file layout and invocation
 
-モジュールの名前を根のディレクトリからのパスで決めること、ディレクトリを指定した実行で `main.bnt` から始めて設定ファイルを設けないこと、実行を始めるスクリプトのディレクトリを取得する関数を決めるときに使った。
+Used when deciding to determine module names from paths relative to the root directory, to start from `main.bnt` without a configuration file when invoking a directory, and to provide a function returning the directory of the starting script.
 
-| 言語 | 一つのファイルの実行と入口 | 手元のファイルの取り込みの基準 | ディレクトリの実行と入口 | 設定ファイル | 一つのファイルに依存を書く仕組み |
+| Language | Single-file execution and entry point | Base for importing local files | Directory execution and entry point | Configuration file | Single-file dependency specification |
 |---|---|---|---|---|---|
-| Python | `python f.py`。スクリプトのディレクトリを `sys.path` の先頭に置く（`-m`・`-c` では作業ディレクトリ） | `sys.path` を探す。相対の import はパッケージの中だけ | `python dir/` は `__main__.py` を実行する。`python -m pkg` は `pkg.__main__` | `pyproject.toml` | あり（PEP 723 のインラインのメタデータ。`uv run` は周りのプロジェクトの依存を使わない） |
-| Node | 入口のパスは作業ディレクトリから解決する | CJS は呼ぶ側のファイルのディレクトリから。ESM は取り込む側のモジュールから、拡張子が必須で、ディレクトリは取り込めない | `package.json` の `main`、次に `index.js`。ディレクトリをモジュールとする形は「Legacy」 | `package.json`。権限はコマンドラインのオプション | 見つからなかった（未確認） |
-| Deno | `deno run main.ts`（URL・`npm:` も可） | 取り込む側のモジュールから。拡張子は必須 | 未確認 | `deno.json`。作業ディレクトリとその親を探す。名前付きの `permissions` の組を書ける | あり（import に `npm:`・`jsr:`・URL を書く） |
-| Ruby | `ruby f.rb` | `require_relative` は取り込む側のファイルのディレクトリから。`./` で始まる `require` は作業ディレクトリから | なし | `Gemfile` | あり（`bundler/inline`） |
-| Perl | `perl f.pl` | `@INC` を探す。5.26 で作業ディレクトリ `.` を外した。`FindBin` でスクリプトのディレクトリを得る | なし | — | 見つからなかった（未確認） |
-| Lua | `lua script.lua` | `package.path`。既定は作業ディレクトリの `./?.lua` | なし | LuaRocks の `.rockspec` | なし |
-| Go | `go run f.go`。一つのファイルの操作は勧めない | モジュールのパスとディレクトリ。パッケージはディレクトリ | `go run .`。入口は `package main` の `func main` | `go.mod`。作業ディレクトリを含むモジュールが主モジュール | なし |
-| Rust | `cargo -Zscript f.rs` は不安定（Cargo 1.98 でも `-Zscript`） | `mod foo;` は宣言したモジュールの隣の `foo.rs` | `cargo run`。`src/main.rs`、`src/bin/*`、`default-run` | `Cargo.toml`（作業ディレクトリかその親） | 不安定な `---cargo` の前書き |
-| Julia | `julia f.jl`。1.11 から `@main` | `include` は取り込む側のファイルのディレクトリから | `julia -m Package` | `Project.toml` | 見つからなかった（未確認） |
-| Elixir | `elixir f.exs` | `Code.require_file` は作業ディレクトリから | `mix run` | `mix.exs` | あり（`Mix.install`。Mix のプロジェクトの中では呼べない） |
-| Gleam | 一つのファイルは実行できない | `src/` の下のパスがモジュールの名前 | `gleam run` はパッケージと同じ名前のモジュールの `main` | `gleam.toml` | なし |
-| Kotlin | `kotlin f.main.kts` | `@file:Import` はスクリプトのディレクトリから | —（Gradle は調べていない） | — | あり（`@file:DependsOn`） |
-| Swift | `swift f.swift`（インタプリタのモード） | ファイルの import はない。同じモジュールのファイルは互いに見える | `swift run`。`main.swift` か `@main` | `Package.swift` | なし |
-| Dart | `dart run tool/debug.dart` | 相対パス、`package:`、`dart:` | パッケージの `bin/<パッケージ名>.dart` | `pubspec.yaml` | なし |
-| Racket | `racket f.rkt`。`main` の下位モジュールがあれば実行する | 取り込む側のファイルから | なし | 未確認 | なし |
-| PowerShell | `pwsh -File f.ps1` | `using module ./x` はスクリプトから。`$PSScriptRoot` でスクリプトのディレクトリを得る | — | — | `#Requires` は導入済みのものを読むだけで、取得しない |
-| Roc | `roc main.roc`。引数がなければ `main.roc`。入口はヘッダの `app [main!]` | 基準のディレクトリから（下の注） | 同左 | 設定ファイルはない。依存はアプリケーションのヘッダに書く | あり（ヘッダが設定ファイルを兼ねる） |
+| Python | `python f.py`; places script's directory at the front of `sys.path` (working directory for `-m` and `-c`) | Searches `sys.path`; relative imports only inside packages | `python dir/` executes `__main__.py`; `python -m pkg` executes `pkg.__main__` | `pyproject.toml` | Yes (PEP 723 inline metadata; `uv run` does not use surrounding project dependencies) |
+| Node | Entry path resolved from working directory | CJS resolves from calling file's directory; ESM resolves from importing module, extension required, directories cannot be imported | `main` in `package.json`, then `index.js`; directory-as-module form is "Legacy" | `package.json`; permissions via command-line options | None found (not verified) |
+| Deno | `deno run main.ts` (URLs and `npm:` also accepted) | From importing module; extension required | Not verified | `deno.json`; searches working directory and parents; named `permissions` sets can be written | Yes (`npm:`, `jsr:`, or URLs in imports) |
+| Ruby | `ruby f.rb` | `require_relative` resolves from importing file's directory; `require` starting with `./` resolves from working directory | None | `Gemfile` | Yes (`bundler/inline`) |
+| Perl | `perl f.pl` | Searches `@INC`; removed working directory `.` in 5.26; `FindBin` obtains script's directory | None | — | None found (not verified) |
+| Lua | `lua script.lua` | `package.path`; defaults to `./?.lua` in working directory | None | LuaRocks `.rockspec` | None |
+| Go | `go run f.go`; single-file usage is discouraged | Module path and directory; packages are directories | `go run .`; entry point is `func main` in `package main` | `go.mod`; module containing working directory is main module | None |
+| Rust | `cargo -Zscript f.rs` is unstable (`-Zscript` even in Cargo 1.98) | `mod foo;` looks for `foo.rs` next to declaring module | `cargo run`; `src/main.rs`, `src/bin/*`, `default-run` | `Cargo.toml` (working directory or parent) | Unstable `---cargo` frontmatter |
+| Julia | `julia f.jl`; `@main` since 1.11 | `include` resolves from importing file's directory | `julia -m Package` | `Project.toml` | None found (not verified) |
+| Elixir | `elixir f.exs` | `Code.require_file` resolves from working directory | `mix run` | `mix.exs` | Yes (`Mix.install`; cannot be called inside a Mix project) |
+| Gleam | Single files cannot be executed | Path under `src/` is the module name | `gleam run` runs `main` in module matching package name | `gleam.toml` | None |
+| Kotlin | `kotlin f.main.kts` | `@file:Import` resolves from script's directory | — (Gradle not surveyed) | — | Yes (`@file:DependsOn`) |
+| Swift | `swift f.swift` (interpreter mode) | No file imports; files in the same module are mutually visible | `swift run`; `main.swift` or `@main` | `Package.swift` | None |
+| Dart | `dart run tool/debug.dart` | Relative paths, `package:`, `dart:` | Package `bin/<package-name>.dart` | `pubspec.yaml` | None |
+| Racket | `racket f.rkt`; runs the `main` submodule if present | From importing file | None | Not verified | None |
+| PowerShell | `pwsh -File f.ps1` | `using module ./x` resolves from script; `$PSScriptRoot` obtains script's directory | — | — | `#Requires` only loads installed modules and does not fetch them |
+| Roc | `roc main.roc`; defaults to `main.roc` with no arguments; entry point is `app [main!]` in header | From base directory (see note below) | Same as left | No configuration file; dependencies are written in the application header | Yes (header doubles as configuration file) |
 
-Roc の取り込みとパッケージは、次のとおりである。
+Roc's imports and packages are as follows.
 
-- 取り込みの対象は、修飾しない名前と `./` で始まるものが基準のディレクトリを、`../` がパッケージの根の方向を、先頭の `/` がパッケージの根を表す。ほかのパッケージの内部のパスは直接取り込めず、そのパッケージが公開した名前で使う。
-- 型のモジュールはヘッダを持たず、ファイル名と同じ名前の名前付きの型をトップレベルに定義しなければならない（`Url.roc` には `Url :=` か `Url ::`）。
-- パッケージは、`.tar.zst` に圧縮したものを指す HTTPS の URL で指定する。URL の最後の部分（`.tar.zst` の直前）は中身のハッシュであり、取得した後に照合して、一致しなければ使わない。HTTP は `localhost` に限る。置き場所は、HTTPS で静的なファイルを配信できる場所ならどこでもよく、公式の例は GitHub のリリースを使う。中央のレジストリはない。URL に `MAJOR.MINOR.PATCH` の版を含められる。取得したものは保存し、二度目は取得しない。手元のパッケージの `main.roc` へのパスも書け、パスは依存を宣言したモジュールから辿る。
-- 新しいコンパイラの組み込みのモジュールは、一つのファイル `src/build/roc/Builtin.roc` にまとまっている。ファイルは `Builtin :: [].{` で始まり、`Str`・`List`・`Dict` などを入れ子の型として定義する。
+- For import targets, unqualified names and paths starting with `./` denote the base directory, `../` moves toward the package root, and a leading `/` denotes the package root. Internal paths of another package cannot be imported directly; they are used through the names that package publishes.
+- A type module has no header and must define a named type at top level with the same name as the file (`Url :=` or `Url ::` in `Url.roc`).
+- Packages are specified by HTTPS URLs pointing to `.tar.zst` archives. The final segment of the URL (immediately before `.tar.zst`) is the content hash, which is verified after fetching and rejected on mismatch. HTTP is restricted to `localhost`. Any host capable of serving static files over HTTPS may be used; official examples use GitHub Releases. There is no central registry. URLs can include a `MAJOR.MINOR.PATCH` version. Fetched archives are cached and not fetched a second time. Paths to a local package's `main.roc` can also be written, resolved relative to the module declaring the dependency.
+- Built-in modules of the new compiler are gathered in a single file `src/build/roc/Builtin.roc`. The file begins with `Builtin :: [].{` and defines `Str`, `List`, `Dict`, and others as nested types.
 
-Agent Skills の文書は、次のとおりである。
+Agent Skills documentation is as follows.
 
-| 事項 | 文書の記述 |
+| Item | Documentation description |
 |---|---|
-| 構成 | `SKILL.md`（必須）と、任意の `scripts/`・`references/`・`assets/` |
-| スクリプト | 依存を自分の中に持つか、依存を明記する。対応する言語はエージェントの実装による |
-| 起動の作業ディレクトリ | agentskills.io は、エージェントは Skill のディレクトリから実行するとする。Claude Code の文書は、セッションのシェルの作業ディレクトリで実行するとし、`${CLAUDE_SKILL_DIR}` で絶対パスを作ることを勧める |
-| スクリプトの書き方 | 対話で入力を求めない、`--help` を持つ、出力を構造化し診断は標準エラー出力に書く、終了状態に意味を持たせる |
-| 依存と環境 | Claude API ではネットワークがなく、実行時にパッケージを導入できない。Claude Code ではネットワークを使える |
+| Structure | `SKILL.md` (required) and optional `scripts/`, `references/`, `assets/` |
+| Scripts | Keep dependencies self-contained or state dependencies explicitly; supported languages depend on the agent implementation |
+| Working directory at launch | agentskills.io says the agent runs from the Skill directory; Claude Code documentation says it runs in the session shell's working directory and recommends constructing absolute paths with `${CLAUDE_SKILL_DIR}` |
+| Writing scripts | Do not prompt interactively for input; support `--help`; structure output and write diagnostics to standard error; give meaningful exit status codes |
+| Dependencies and environment | Claude API has no network access and cannot install packages at runtime; Claude Code has network access |
 
-- 取り込みを取り込む側のファイルから解決する言語が多い（Node、Deno、Ruby の `require_relative`、Julia、Racket、Kotlin、PowerShell、Roc）。作業ディレクトリに依存する取り込みは、問題として扱われている（Perl の `.` の除去、Ruby の `require_relative`）。
-- ディレクトリの入口は、決まった名前のファイル、設定ファイルの欄、名前の規則のどれかで決める。
-- 設定ファイルを作業ディレクトリから親へ辿って探す言語（Deno、Rust、Go）では、起動した場所によって効く設定が変わりうる。
-- 一つのファイルに依存を書く仕組みは、周りのプロジェクトの設定を使わないか、同時に使うことを禁じることが多い。
+- Many languages resolve imports relative to the importing file (Node, Deno, Ruby's `require_relative`, Julia, Racket, Kotlin, PowerShell, Roc). Imports depending on the working directory are treated as problematic (Perl removing `.`, Ruby's `require_relative`).
+- Directory entry points are determined by a fixed filename, a configuration file field, or a naming convention.
+- In languages that search upward from the working directory for configuration files (Deno, Rust, Go), the active configuration can change depending on where execution starts.
+- Single-file dependency mechanisms often ignore surrounding project configuration or prohibit combining the two.
 
-出典
+Sources
 
 - https://docs.python.org/3/using/cmdline.html
 - https://docs.python.org/3/library/sys_path_init.html
@@ -643,44 +643,44 @@ Agent Skills の文書は、次のとおりである。
 - https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview
 - https://code.claude.com/docs/en/skills
 
-### import の書き方
+### Import syntax
 
-`import` でモジュールの名前を書いて取り込む形を決めるときに使った。
+Used when deciding the form of `import` that imports modules by module name.
 
-| 言語 | 取り込む対象 | 使う側の名前を決める側 | 既定の修飾 | 拡張子と基準 | ファイルが自分の名前を宣言するか |
+| Language | Import target | Who determines the name on the caller side | Default qualification | Extension and base | Does the file declare its own name? |
 |---|---|---|---|---|---|
-| Python | ドットで区切ったモジュールの名前 | モジュール（`as` は任意） | 修飾する。`from m import x` | 書かない。`sys.path` | しない |
-| JavaScript（ESM） | 文字列（相対パス、パッケージ名、`node:`） | 取り込む側（`* as ns`） | `* as ns` は修飾。`{a}` は修飾しない | 相対パスは拡張子が必須。取り込む側から | しない |
-| Deno | 相対パス・URL・`jsr:`・`npm:` | 取り込む側 | ESM と同じ | 拡張子は必須 | しない |
-| Ruby | パスの文字列 | 名前を束縛しない。ファイルが定数を定義する | — | `require` は拡張子を省ける | モジュールはファイルと独立 |
-| Perl | `Foo::Bar`（`Foo/Bar.pm`） | ファイルの `package` の名前 | 修飾する。何を修飾せずに使えるかは取り込まれる側が決める | `@INC` | `package` を宣言する |
-| Lua | 文字列のモジュール名 | 取り込む側（`local m = require "a.b"`） | 修飾する | `package.path` | しない |
-| Go | import パスの文字列 | `package` の名前。別名は任意 | 修飾する | ディレクトリを指す。相対パスは不可 | `package` を宣言する。パスと一致しなくてよい |
-| Rust | `mod` と `use` のパス | `mod` の名前 | 修飾する | `foo.rs` か `foo/mod.rs` | しない |
-| Zig | 文字列（ファイルのパスかモジュールの名前） | 取り込む側（必ず `const m = @import(...)`） | 修飾する | 拡張子を書く。取り込む側から | しない |
-| Nim | パスのような名前（`std/`・`pkg/`） | ファイル名 | **修飾しない** | 書かない | しない |
-| Julia | モジュールの名前。`include` はパス | 宣言した名前 | `using` は修飾しない | `include` は取り込む側から | `module` を宣言する |
-| Elixir | モジュールの名前 | `alias` の最後の要素 | 修飾する | — | `defmodule` を宣言する。ファイル名は慣習 |
-| Gleam | パスのような名前（`gleam/io`） | 最後の要素。`as` は任意 | 修飾する | `src/` から | しない |
-| Elm | モジュールの名前 | 宣言した名前。`as` は任意 | 修飾する | `src/A/B.elm` | `module` を宣言し、パスと一致させる |
-| Haskell | モジュールの名前 | モジュールの名前。`as` は任意 | **修飾しない**（修飾も可） | GHC の探索のパス | `module` を宣言する。GHC は一致を求める（`Main` を除く） |
-| OCaml | モジュールの名前。import の文はない | ファイル名 | 修飾する。`open` で省ける | 探索のパス | しない |
-| F# | 名前空間とモジュールの名前 | 宣言した名前 | 修飾する。`open` で省ける | プロジェクトのファイルの順序 | 宣言する。一致しなくてよい |
-| Dart | URI の文字列（`dart:`・`package:`・相対パス） | 取り込む側（`as`） | **修飾しない** | 拡張子を書く | しない |
-| Swift | モジュール（ビルドの単位）の名前 | モジュールの名前 | **修飾しない** | ビルドの単位 | しない |
-| Racket | 文字列（ファイル）と名前（ライブラリ） | 公開した名前 | **修飾しない** | 文字列は取り込む側から | しない |
-| Roc | モジュールの名前。パッケージはヘッダの URL の略称 | パス。`as` は任意 | 修飾する。ワイルドカードは意図して設けない | 書かない | しない |
-| Free Pascal | ユニットの名前 | ユニットの名前 | **修飾しない**。名前が重なると `uses` の最後のユニットが勝つ | 探索のパス | `unit` を宣言する |
-| Delphi | ユニットの名前（ドットを含められる） | ユニットの名前 | **修飾しない**。最後のユニットが勝つ | 探索のパス。`in 'パス'` はプログラムのファイルでだけ書ける | 宣言し、ファイル名と一致させる |
-| Ada | ライブラリの単位の名前 | 単位の名前 | `with` だけなら修飾する。`use` で重なった名前は見えなくなる | 処理系が定める | 宣言する |
-| Oberon-07 | モジュールの名前 | 取り込む側の別名は任意（`IMPORT M := M1`） | **常に修飾する** | 定めない | `MODULE M;` を宣言する |
+| Python | Dot-separated module name | Module (`as` optional) | Qualified; `from m import x` | Omitted; `sys.path` | No |
+| JavaScript (ESM) | String (relative path, package name, `node:`) | Importer (`* as ns`) | `* as ns` qualified; `{a}` unqualified | Extension required for relative paths; from importer | No |
+| Deno | Relative path, URL, `jsr:`, `npm:` | Importer | Same as ESM | Extension required | No |
+| Ruby | Path string | Binds no name; file defines constants | — | `require` can omit extension | Modules are independent of files |
+| Perl | `Foo::Bar` (`Foo/Bar.pm`) | File's `package` name | Qualified; imported side decides what is usable unqualified | `@INC` | Declares `package` |
+| Lua | String module name | Importer (`local m = require "a.b"`) | Qualified | `package.path` | No |
+| Go | Import path string | `package` name; alias optional | Qualified | Points to a directory; relative paths disallowed | Declares `package`; does not need to match path |
+| Rust | `mod` and `use` paths | `mod` name | Qualified | `foo.rs` or `foo/mod.rs` | No |
+| Zig | String (file path or module name) | Importer (always `const m = @import(...)`) | Qualified | Write extension; from importer | No |
+| Nim | Path-like name (`std/`, `pkg/`) | Filename | **Unqualified** | Omitted | No |
+| Julia | Module name; `include` takes a path | Declared name | `using` is unqualified | `include` resolves from importer | Declares `module` |
+| Elixir | Module name | Last component of `alias` | Qualified | — | Declares `defmodule`; filename is convention |
+| Gleam | Path-like name (`gleam/io`) | Last component; `as` optional | Qualified | From `src/` | No |
+| Elm | Module name | Declared name; `as` optional | Qualified | `src/A/B.elm` | Declares `module`, matching path |
+| Haskell | Module name | Module name; `as` optional | **Unqualified** (qualified also allowed) | GHC search path | Declares `module`; GHC requires match (except `Main`) |
+| OCaml | Module name; no import statement | Filename | Qualified; `open` omits it | Search path | No |
+| F# | Namespace and module name | Declared name | Qualified; `open` omits it | File order in project | Declares it; does not need to match |
+| Dart | URI string (`dart:`, `package:`, relative path) | Importer (`as`) | **Unqualified** | Write extension | No |
+| Swift | Module (build unit) name | Module name | **Unqualified** | Build unit | No |
+| Racket | String (file) and name (library) | Exported names | **Unqualified** | Strings resolve from importer | No |
+| Roc | Module name; packages use header URL shorthand | Path; `as` optional | Qualified; wildcards intentionally omitted | Omitted | No |
+| Free Pascal | Unit name | Unit name | **Unqualified**; on collision, last unit in `uses` wins | Search path | Declares `unit` |
+| Delphi | Unit name (can contain dots) | Unit name | **Unqualified**; last unit wins | Search path; `in 'path'` allowed only in program file | Declares it, matching filename |
+| Ada | Library unit name | Unit name | Qualified with `with` alone; colliding names become invisible under `use` | Determined by language implementation | Declares it |
+| Oberon-07 | Module name | Importer alias optional (`IMPORT M := M1`) | **Always qualified** | Unspecified | Declares `MODULE M;` |
 
-- 対象をパスの文字列で書く言語（JavaScript、Deno、Zig、Ruby、Racket の文字列の形、Dart の相対の形）と、名前で書く言語（Python、Perl、Lua、Rust、Go、Nim、Julia、Elixir、Swift、Gleam、Elm、Haskell、OCaml、F#、Roc、Pascal 系、Ada、Oberon）に分かれる。接頭辞で種類を区別する言語もある（Dart の `dart:`・`package:`、Deno の `jsr:`・`npm:`、Nim の `std/`・`pkg/`）。
-- 拡張子を書くのは、パスの文字列で書く言語だけである。
-- 修飾しない取り込みで名前が重なったとき、Pascal・Delphi・F# の `open` は後の名前が黙って勝ち、Ada は見えなくなり、Racket・Julia・Nim は誤りにする。
-- Gleam・Elm・Elixir・OCaml の文書は、修飾して使うことを勧める。
+- Languages split between writing targets as path strings (JavaScript, Deno, Zig, Ruby, Racket's string form, Dart's relative form) and writing them as names (Python, Perl, Lua, Rust, Go, Nim, Julia, Elixir, Swift, Gleam, Elm, Haskell, OCaml, F#, Roc, Pascal family, Ada, Oberon). Some languages distinguish kinds with prefixes (Dart's `dart:` and `package:`, Deno's `jsr:` and `npm:`, Nim's `std/` and `pkg/`).
+- Only languages that write targets as path strings include file extensions.
+- When unqualified imports collide, Pascal, Delphi, and F#'s `open` let the later name win silently, Ada makes the name invisible, and Racket, Julia, and Nim report an error.
+- Documentation for Gleam, Elm, Elixir, and OCaml recommends qualified usage.
 
-出典
+Sources
 
 - https://docs.python.org/3/reference/import.html
 - https://nodejs.org/api/esm.html
@@ -710,28 +710,28 @@ Agent Skills の文書は、次のとおりである。
 - https://www.adaic.org/resources/add_content/standards/22rm/html/RM-8-4.html
 - https://people.inf.ethz.ch/wirth/Oberon/Oberon07.Report.pdf
 
-### 組み込みのエフェクトの名前
+### Names of built-in effects
 
-エフェクトをモジュールの中で宣言してその操作をモジュールの関数とすること、組み込みのエフェクトの名前と置き場所（`Benitoite.IO` の各モジュール、`IO.All`）を決めるときに使った。
+Used when deciding to declare effects inside modules with their operations as module functions, as well as the names and locations of built-in effects (modules under `Benitoite.IO`, `IO.All`).
 
-| 言語 | 組み込みのエフェクトの名前の定義 | 処理系の照合の仕方 | 特別な扱い | 注釈の書き方 |
+| Language | Definition of built-in effect names | How the language implementation matches them | Special handling | Annotation syntax |
 |---|---|---|---|---|
-| Haskell（GHC） | `IO` は内部ライブラリの普通の newtype（中身は基本の型 `State# RealWorld`）。予約語ではない | 内部の識別子（known-key） | `main` は `IO τ` でなければならない（仕様書 5 章） | 普通の型 `IO a` |
-| PureScript | `Effect` は別パッケージの型 | 最適化のためだけにモジュール `Effect` を名指しする | 型検査は `main` の型を強制しない。`main :: Effect Unit` は道具の慣習 | 普通の型 |
-| Idris 2 | `IO` は prelude の普通のデータ型（基本の型は `%World`）。キーワードではない | — | 入口を `unsafePerformIO main` として展開するので、`main` は `IO a` | 普通の型 |
-| Lean 4 | `IO` は標準ライブラリの普通の定義（`abbrev IO := EIO Error`） | 根の定数 `IO` | `main` の型を `IO Unit` などに限る | 普通の型 |
-| Koka | `div`・`ndet`・`console`・`exn`・`io` などを標準ライブラリで宣言する。予約語は `effect`・`handle` など宣言の語 | 修飾名（`std/core/types/div` など） | 再帰する関数に `div` を付ける。`io = <exn, ioc>` などは普通の `alias`。`main` に残ったエフェクトに既定のハンドラを差し込む | エフェクトの行 `<a,b\|e>` |
-| Flix | `IO`・`Chan`・`NonDet` を prelude で `pub eff` として宣言する。`Console` などは操作を持つ普通のエフェクト | 根の名前空間の記号 | 基本のエフェクトはハンドラで処理できない。入口には基本のエフェクトと既定のハンドラを持つエフェクトだけを書ける | `\ IO` の形の式 |
-| OCaml 5 | 組み込みの名前はない。エフェクトは `Effect.t` を拡張した構成子。`effect` は 5.3 からキーワード | — | 型付けはない。処理しないエフェクトは実行時の例外 | なし |
-| Unison | `IO` は実行時の組み込み。`Exception` はハッシュで識別する組み込みの宣言 | ハッシュ | `run` で起動する関数は `{IO, Exception}` に収まらなければならない | `{IO, Exception}` |
-| Roc | 名前の付いたエフェクトはない。IO はプラットフォームが提供する | — | 入口はヘッダの `app [main!]` | 純粋なら `->`、作用があれば `=>` |
-| F\* | `Tot`・`GTot` は Prims で、`Div`・`ML` などは標準ライブラリで宣言する。予約語は `effect` など宣言の語 | 修飾名 | Prims 自体を検査するときだけ `Tot`・`GTot` を名前で扱う | 計算の型 `Tot int` |
+| Haskell (GHC) | `IO` is an ordinary newtype in an internal library (wrapping primitive type `State# RealWorld`); not a reserved word | Internal identifier (known-key) | `main` must have type `IO τ` (Report Ch. 5) | Ordinary type `IO a` |
+| PureScript | `Effect` is a type in a separate package | Names module `Effect` only for optimization | Type checking does not enforce `main`'s type; `main :: Effect Unit` is tooling convention | Ordinary type |
+| Idris 2 | `IO` is an ordinary data type in prelude (primitive type is `%World`); not a keyword | — | Entry point expands as `unsafePerformIO main`, so `main` has type `IO a` | Ordinary type |
+| Lean 4 | `IO` is an ordinary definition in the standard library (`abbrev IO := EIO Error`) | Root constant `IO` | Restricts `main`'s type to `IO Unit`, etc. | Ordinary type |
+| Koka | Declares `div`, `ndet`, `console`, `exn`, `io`, etc. in the standard library; reserved words are declaration keywords such as `effect`, `handle` | Qualified names (`std/core/types/div`, etc.) | Attaches `div` to recursive functions; `io = <exn, ioc>`, etc. are ordinary `alias`; inserts default handlers for effects remaining on `main` | Effect rows `<a,b\|e>` |
+| Flix | Declares `IO`, `Chan`, `NonDet` as `pub eff` in prelude; `Console`, etc. are ordinary effects with operations | Symbols in root namespace | Primitive effects cannot be handled by handlers; entry point allows only primitive effects and effects with default handlers | Expression of form `\ IO` |
+| OCaml 5 | No built-in names; effects are constructors extending `Effect.t`; `effect` is a keyword since 5.3 | — | No typing; unhandled effects are runtime exceptions | None |
+| Unison | `IO` is a runtime built-in; `Exception` is a built-in declaration identified by hash | Hash | Functions launched with `run` must fit within `{IO, Exception}` | `{IO, Exception}` |
+| Roc | No named effects; IO is provided by the platform | — | Entry point is `app [main!]` in header | `->` if pure, `=>` if effectful |
+| F\* | `Tot` and `GTot` are declared in Prims; `Div`, `ML`, etc. in the standard library; reserved words are declaration keywords such as `effect` | Qualified names | Treats `Tot` and `GTot` by name only when checking Prims itself | Computation type `Tot int` |
 
-- エフェクトの名前をキーワードや文法の規則にした言語はない。予約語は、エフェクトを宣言する語（Koka と F\* の `effect`、Flix の `eff`、OCaml の `effect`）だけである。
-- 名前は prelude や標準ライブラリで宣言し、処理系は綴りではなく、修飾名・内部の識別子・ハッシュで照合する。
-- 特別な扱いは、入口の型、ハンドラで処理できない基本のエフェクト、推論の規則に集まる。複数のエフェクトをまとめた名前は、ライブラリの普通の別名である（Koka の `io`、F\* の `ML`）。
+- No language makes effect names keywords or grammar rules. Reserved words are only keywords that declare effects (`effect` in Koka and F\*, `eff` in Flix, `effect` in OCaml).
+- Names are declared in the prelude or standard library, and language implementations match them by qualified name, internal identifier, or hash rather than spelling.
+- Special handling concentrates on entry-point types, primitive effects that cannot be handled by handlers, and inference rules. Names grouping multiple effects are ordinary library aliases (Koka's `io`, F\*'s `ML`).
 
-出典
+Sources
 
 - https://www.haskell.org/onlinereport/haskell2010/haskellch2.html
 - https://www.haskell.org/onlinereport/haskell2010/haskellch5.html
@@ -754,35 +754,35 @@ Agent Skills の文書は、次のとおりである。
 - https://github.com/FStarLang/FStar/blob/master/ulib/Prims.fst
 - https://github.com/FStarLang/FStar/blob/master/src/parser/FStarC.Parser.Const.fst
 
-### prelude と標準ライブラリ
+### Prelude and standard library
 
-標準ライブラリを `Benitoite` の名前空間に置き、prelude を import なしで使える部分とすることを決めるときに使った。
+Used when deciding to place the standard library in the `Benitoite` namespace and to define the prelude as the part usable without imports.
 
-| 言語 | import なしで使えるもの | IO を含むか | import が要るものと範囲 | 根の名前 | prelude を外す手段 |
+| Language | Usable without import | Includes IO? | Requires import and scope | Root name | Way to disable prelude |
 |---|---|---|---|---|---|
-| Haskell | `Prelude` の修飾しない名前 | コンソールもファイルも含む | `Data.List` など。`Data.Map` は別パッケージ | `Data.`・`Control.`・`System.` | `NoImplicitPrelude` |
-| Elm | `Basics`・`List`・`Maybe`・`Result`・`String` などのモジュール | 含まない | `Dict`・`Set` など。最小限 | 平ら | 未確認 |
-| Gleam | 型と構成子だけ。関数はない | 含まない | すべての関数（`gleam/list` など）。標準ライブラリは別のパッケージで、版を持つ | `gleam/` | 標準ライブラリは使わなくてよい |
-| Roc | 組み込みのモジュール（例から推定） | 含まない（プラットフォームが提供） | プラットフォームとパッケージ | 平ら | 未確認 |
-| OCaml | `Stdlib` を自動で開く。`List.map` のように修飾して使う | コンソールもファイルも含む | 約 70 のモジュール | `Stdlib.` | `-nopervasives`・`-nostdlib` |
-| F# | `FSharp.Core` などを自動で開く | コンソール（printf）だけ | .NET のライブラリ | `FSharp.` | 未確認 |
-| Rust | 型・トレイトなどの修飾しない名前。`std::` は完全な名前で使える | マクロだけ | `std::collections`・`std::fs` など。正規表現・JSON・HTTP は含めない | `core`・`alloc`・`std` | `no_implicit_prelude`、`no_std` |
-| PureScript | 何もない | — | prelude も別のパッケージ | `Data.`・`Control.` | — |
-| Idris 2 | `Prelude` | コンソールだけ | base・contrib | Haskell に近い | `--no-prelude` |
-| Lean 4 | `Init` | コンソールもファイルも含む | `Std`（HTTP・非同期を含む）、Batteries | `Std.` | `prelude` の語（処理系の実装用） |
-| Koka | `std/core` の名前 | コンソールだけ | `std/os/file` など | `std/` | 未確認 |
-| Flix | 小さな Prelude。`List.map` などは修飾して使える（明文は未確認） | コンソールだけ | 小さいが一通りそろう | 平ら | 標準ライブラリを差し替えられる |
-| Elixir | `Kernel`。すべてのモジュールを完全な名前で使える | `IO.puts`・`File.*`（import 不要） | 何でもそろう（1.18 から `JSON`） | `Elixir.` | `import Kernel, except:` |
-| Scala 3 | `java.lang._`・`scala._`・`Predef._` | コンソールだけ | JVM のライブラリ | `scala.` | `-Yno-imports`・`-Yno-predef` |
-| Clojure | `clojure.core` | コンソールもファイルも含む | `clojure.string` など。JSON は含めない | `clojure.` | `:refer-clojure :exclude` |
-| Unison | import の段がない。`base` をプロジェクトに入れ、名前の末尾で引く | 未確認 | ライブラリを導入する | `base.` | 未確認 |
+| Haskell | Unqualified names from `Prelude` | Includes both console and files | `Data.List`, etc.; `Data.Map` is a separate package | `Data.`, `Control.`, `System.` | `NoImplicitPrelude` |
+| Elm | Modules such as `Basics`, `List`, `Maybe`, `Result`, `String` | No | `Dict`, `Set`, etc.; minimal | Flat | Not verified |
+| Gleam | Types and constructors only; no functions | No | All functions (`gleam/list`, etc.); standard library is a separate versioned package | `gleam/` | Standard library need not be used |
+| Roc | Built-in modules (inferred from examples) | No (provided by platform) | Platform and packages | Flat | Not verified |
+| OCaml | Automatically opens `Stdlib`; used qualified as `List.map` | Includes both console and files | About 70 modules | `Stdlib.` | `-nopervasives`, `-nostdlib` |
+| F# | Automatically opens `FSharp.Core`, etc. | Console (printf) only | .NET libraries | `FSharp.` | Not verified |
+| Rust | Unqualified names of types, traits, etc.; `std::` usable by full name | Macros only | `std::collections`, `std::fs`, etc.; excludes regex, JSON, HTTP | `core`, `alloc`, `std` | `no_implicit_prelude`, `no_std` |
+| PureScript | Nothing | — | Even prelude is a separate package | `Data.`, `Control.` | — |
+| Idris 2 | `Prelude` | Console only | base, contrib | Similar to Haskell | `--no-prelude` |
+| Lean 4 | `Init` | Includes both console and files | `Std` (includes HTTP and async), Batteries | `Std.` | `prelude` keyword (for language implementation development) |
+| Koka | Names from `std/core` | Console only | `std/os/file`, etc. | `std/` | Not verified |
+| Flix | Small Prelude; `List.map`, etc. usable qualified (explicit rule not verified) | Console only | Small but covers essentials | Flat | Standard library can be replaced |
+| Elixir | `Kernel`; all modules usable by full name | `IO.puts`, `File.*` (no import needed) | Comprehensive (`JSON` since 1.18) | `Elixir.` | `import Kernel, except:` |
+| Scala 3 | `java.lang._`, `scala._`, `Predef._` | Console only | JVM libraries | `scala.` | `-Yno-imports`, `-Yno-predef` |
+| Clojure | `clojure.core` | Includes both console and files | `clojure.string`, etc.; excludes JSON | `clojure.` | `:refer-clojure :exclude` |
+| Unison | No import stage; adds `base` to project and looks up by name suffix | Not verified | Installs libraries | `base.` | Not verified |
 
-- 小さな prelude と、import する標準ライブラリを組み合わせる言語が多い（Haskell、Rust、Idris、Koka、Gleam、Elm、Flix）。Rust は「ほとんどすべてのプログラムが使うものに限り、できるだけ小さく保つ」、Flix は「非常によく使うものだけを入れる」と書く。
-- 標準ライブラリを使う形は、修飾して使うときにも import を要する形（Haskell、Gleam、Idris、Koka、Clojure、Lean）と、import なしに完全な名前で使える形（OCaml、F#、Elixir、Scala、Rust の `std::`、Roc、Flix）に分かれる。
-- 根の名前を予約する言語が多い。OCaml は標準ライブラリを `Stdlib` の下にまとめ直し、その理由を、利用者やほかのライブラリのために大域の名前空間を空けることとしている。`Stdlib.List`、`Elixir.List`、Rust の `::std` は、名前が重なったときの抜け道になる。
-- prelude かどうかは、実装の言語ではなく、import なしで使えるかで決まる。Rust の prelude は、Rust で書いた標準ライブラリの一部である。
+- Many languages combine a small prelude with an imported standard library (Haskell, Rust, Idris, Koka, Gleam, Elm, Flix). Rust says the prelude is kept as small as possible and limited to things used in almost every program, and Flix says it includes only very frequently used items.
+- Standard library usage divides into forms requiring import even for qualified use (Haskell, Gleam, Idris, Koka, Clojure, Lean) and forms allowing full names without import (OCaml, F#, Elixir, Scala, Rust's `std::`, Roc, Flix).
+- Many languages reserve a root name. OCaml reorganized its standard library under `Stdlib` to keep the global namespace free for users and other libraries. `Stdlib.List`, `Elixir.List`, and Rust's `::std` serve as escape hatches on name collisions.
+- Membership in the prelude is determined by availability without import rather than implementation language. Rust's prelude is part of the standard library written in Rust.
 
-出典
+Sources
 
 - https://www.haskell.org/onlinereport/haskell2010/haskellch5.html
 - https://github.com/elm/core/blob/master/README.md
@@ -805,36 +805,36 @@ Agent Skills の文書は、次のとおりである。
 - https://clojure.org/reference/namespaces
 - https://www.unison-lang.org/docs/language-reference/name-resolution-and-the-environment/
 
-### 等値と順序の制約
+### Equality and ordering constraints
 
-等値の型と鍵の型の制約を、組み込みの制約 `equality`・`key` として書けるようにすることを決めるときに使った。
+Used when deciding to allow writing equality-type and key-type constraints as the built-in constraints `equality` and `key`.
 
-| 言語 | 等値の制約の書き方 | 順序の制約の書き方 | 制約を満たす方法 | 関数の型の扱い | 等値を独自に定められるか |
+| Language | Equality constraint syntax | Ordering constraint syntax | How constraints are satisfied | Handling of function types | Can custom equality be defined? |
 |---|---|---|---|---|---|
-| SML'97 | 等値型変数 `''a`、`eqtype` | なし（順序は型ごとの関数） | 型の構造から自動で満たす。datatype の等値は推論する | 静的に除く。`real` も等値を許さない | できない（`=` は再束縛できない） |
-| OCaml | なし（`=` は `'a -> 'a -> bool`） | なし（`compare : 'a -> 'a -> int`） | 常に構造で比べる | 実行時に `Invalid_argument` | `Map.Make` に `compare` を渡す |
-| Elm | なし（`==` は `a -> a -> Bool`） | 名前が `comparable` で始まる型変数 | 組み込みの型とそのリスト・タプルに限る。独自の型とレコードは comparable ではない | `==` は実行時に落ちる。comparable は静的に判定する | できない |
-| F# | `when 'T : equality` | `when 'T : comparison` | 型の構造から自動で満たす。型引数への依存も推論する。属性で変えられる | 静的に除く（関数の型は equality を満たさない） | `[<CustomEquality>]`・`[<CustomComparison>]` |
-| Go | `[K comparable]` | `[T cmp.Ordered]` | 型の構造から自動で満たす | 静的に除く（interface の鍵は実行時に panic） | できない |
-| Haskell | `Eq a =>` | `Ord a =>` | 明示の `deriving`。構成要素に実装を要する | インスタンスがなく、静的に誤り | instance を手で書く |
-| Roc（現行） | メソッドの制約 `where [a.is_eq : a, a -> Bool]` | `is_lt` などのメソッドの制約 | 構造の型は自動で得る。名前の付いた型は `is_eq : _` で選ぶ。順序は導出しない | 関数は等値を持たない（検査の時点は文書に書かれていない） | メソッドの本体を書く |
-| Gleam | なし（どの型でも `==`） | なし（比べる関数を渡す） | 常に構造で比べる | 除かない | できない |
-| Flix | `with Eq[t]` | `with Order[t]` | 明示の `with Eq, Order` で導出する | 未確認 | instance を書く |
-| Swift | `T: Equatable` | `T: Comparable` | 準拠を宣言すると合成する（Comparable の合成は enum だけ） | 関数の型は準拠しない（未確認） | `==` を書く |
-| Rust | `T: PartialEq`・`Eq` | `T: PartialOrd`・`Ord` | 明示の `#[derive]` | 関数ポインタは `Eq`・`Ord` を実装する（比較は信頼できないと文書が注記する） | impl を書く |
-| Koka | 暗黙の引数 `?(==)` | 暗黙の引数 `?cmp` | 名前で静的に解決する | 未確認 | 同じ名前の関数を定義する |
+| SML'97 | Equality type variable `''a`, `eqtype` | None (ordering via per-type functions) | Satisfied automatically from type structure; equality of datatypes is inferred | Excluded statically; `real` also disallows equality | No (`=` cannot be rebound) |
+| OCaml | None (`=` has type `'a -> 'a -> bool`) | None (`compare : 'a -> 'a -> int`) | Always compares structurally | `Invalid_argument` at runtime | Pass `compare` to `Map.Make` |
+| Elm | None (`==` has type `a -> a -> Bool`) | Type variable starting with `comparable` | Limited to built-in types and lists/tuples of them; custom types and records are not comparable | `==` crashes at runtime; comparable is decided statically | No |
+| F# | `when 'T : equality` | `when 'T : comparison` | Satisfied automatically from type structure; dependencies on type arguments are also inferred; changeable via attributes | Excluded statically (function types do not satisfy equality) | `[<CustomEquality>]`, `[<CustomComparison>]` |
+| Go | `[K comparable]` | `[T cmp.Ordered]` | Satisfied automatically from type structure | Excluded statically (interface keys panic at runtime) | No |
+| Haskell | `Eq a =>` | `Ord a =>` | Explicit `deriving`; requires implementations on components | No instance; static error | Write instance by hand |
+| Roc (current) | Method constraint `where [a.is_eq : a, a -> Bool]` | Method constraints such as `is_lt` | Structural types get it automatically; nominal types opt in with `is_eq : _`; ordering is not derived | Functions have no equality (check time not stated in documentation) | Write method body |
+| Gleam | None (`==` on any type) | None (pass comparison function) | Always compares structurally | Not excluded | No |
+| Flix | `with Eq[t]` | `with Order[t]` | Derived explicitly with `with Eq, Order` | Not verified | Write instance |
+| Swift | `T: Equatable` | `T: Comparable` | Synthesized on declaring conformance (Comparable synthesis for enums only) | Function types do not conform (not verified) | Write `==` |
+| Rust | `T: PartialEq`, `Eq` | `T: PartialOrd`, `Ord` | Explicit `#[derive]` | Function pointers implement `Eq` and `Ord` (documentation notes comparison is unreliable) | Write impl |
+| Koka | Implicit parameter `?(==)` | Implicit parameter `?cmp` | Resolved statically by name | Not verified | Define function with same name |
 
-- SML'97 の初期基底で等値を許さない型は `real` と `exn` である。§G.21 は「real is no longer an equality type」と書く。datatype は「as many of these new names as possible admit equality」の規則で等値を推論する。
-- F# の `=`・`compare`・`hash` は、型クラスではなく `equality`・`comparison` の制約で型付けされる（`(=) : 'T -> 'T -> bool (requires equality)`）。`Map` と `Set` は鍵に `comparison` を求める。F# の設計者は、関数の型を「no equality」とし、`id = id` を静的な誤りにすると説明する。
-- Elm の comparable は、`String`・`Char`・`Int`・`Float` と、comparable の値を含むリスト・タプルに限る。`Dict` の鍵と `Set` の要素にもこれを求める。制約付きの型変数は `number`・`appendable`・`comparable`・`compappend` の四つに固定されている。コンパイラは型変数の名前の接頭辞で制約を判定する。
-- Go の `comparable` は Go 1.18 で、`cmp.Ordered` は Go 1.21 の `cmp` パッケージで加わった。マップの鍵の型は、関数・マップ・スライスであってはならない。
-- Haskell の導出した `Ord` は、宣言で前に書いた構成子を小さいとし、辞書式に比べる。Rust の導出した `PartialOrd` も、enum は判別子（既定では宣言の順）、struct はメンバの宣言の順に辞書式に比べる。Swift の enum の `Comparable` の合成も宣言の順に比べる。
-- Rust の `f64` は `PartialEq`・`PartialOrd` だけを実装し、`Eq`・`Ord`・`Hash` を実装しない。`BTreeMap` の鍵は `Ord` を要する。
-- Roc の現行の文書は、abilities（`implements`）の代わりにメソッドと `where` 節を説明する。`Dict` の鍵は `is_eq` と `to_hash` を要する。導出できるのは `is_eq`・`to_hash`・`parser_for`・`encoder_for`・`map`・`map!` である。
-- Koka は型クラスを持たず、暗黙の引数を名前で解決する（v3.2.3 の「No more qualified types but we use instead implicit phantom parameters」）。
-- 傾向は四つに分かれる。構造で比べる等値を常に許す言語（OCaml、Elm の `==`、Gleam）は、関数を静的に除かない。専用の組み込みの制約を持つ言語（SML、F#、Go、Elm の comparable）は、型の構造から自動で満たし、関数を静的に除く。このうち等値を利用者が変えられるのは F# だけである。型クラスの言語（Haskell、Rust、Swift、Flix）は、明示の導出か準拠の宣言を要する。Roc の現行版は、構造の型では自動、名前の付いた型では明示である。
+- In SML'97's initial basis, the types disallowing equality are `real` and `exn`. §G.21 states "real is no longer an equality type". Datatypes infer equality under the rule "as many of these new names as possible admit equality".
+- F#'s `=`, `compare`, and `hash` are typed with `equality` and `comparison` constraints rather than type classes (`(=) : 'T -> 'T -> bool (requires equality)`). `Map` and `Set` require `comparison` on keys. F#'s designer explains that function types have "no equality", making `id = id` a static error.
+- Elm's comparable is restricted to `String`, `Char`, `Int`, `Float`, and lists and tuples containing comparable values. `Dict` keys and `Set` elements require this as well. Constrained type variables are fixed to four: `number`, `appendable`, `comparable`, and `compappend`. The compiler decides constraints from the prefix of the type variable's name.
+- Go added `comparable` in Go 1.18 and `cmp.Ordered` in the `cmp` package in Go 1.21. Map key types must not be functions, maps, or slices.
+- Haskell's derived `Ord` treats constructors written earlier in the declaration as smaller and compares lexicographically. Rust's derived `PartialOrd` likewise compares lexicographically by discriminant (declaration order by default) for enums and member declaration order for structs. Swift's synthesized `Comparable` on enums also compares in declaration order.
+- Rust's `f64` implements only `PartialEq` and `PartialOrd`, not `Eq`, `Ord`, or `Hash`. `BTreeMap` keys require `Ord`.
+- Current Roc documentation describes methods and `where` clauses instead of abilities (`implements`). `Dict` keys require `is_eq` and `to_hash`. Derivable methods are `is_eq`, `to_hash`, `parser_for`, `encoder_for`, `map`, and `map!`.
+- Koka has no type classes and resolves implicit parameters by name (v3.2.3: "No more qualified types but we use instead implicit phantom parameters").
+- Approaches fall into four groups. Languages that always permit structural equality (OCaml, Elm's `==`, Gleam) do not exclude functions statically. Languages with dedicated built-in constraints (SML, F#, Go, Elm's comparable) satisfy them automatically from type structure and exclude functions statically; among these, only F# lets users customize equality. Type-class languages (Haskell, Rust, Swift, Flix) require explicit derivation or conformance declarations. Current Roc is automatic for structural types and explicit for nominal types.
 
-出典
+Sources
 
 - https://smlfamily.github.io/sml97-defn.pdf
 - https://ocaml.org/manual/5.2/api/Stdlib.html
@@ -870,27 +870,27 @@ Agent Skills の文書は、次のとおりである。
 - https://koka-lang.github.io/koka/doc/book.html
 - https://raw.githubusercontent.com/koka-lang/koka/master/lib/std/core/list.kk
 
-### 標準の型クラス
+### Standard type classes
 
-標準の型クラスを `Benitoite.Trait` に置くことと、その上位の型クラスを決めるときに使った。表の `A ⊂ B` は、A が B の上位の型クラスであることを表す。
+Used when deciding to place standard type classes in `Benitoite.Trait` and deciding their superclasses. In the table, `A ⊂ B` means A is a superclass of B.
 
-| 言語 | 文字列への変換 | 等値・順序 | 連結 | map・連鎖の抽象 | 畳み込み | ハッシュ | 数 | 導出 | 戻り値の型で実装を選ぶメソッド |
+| Language | String conversion | Equality and ordering | Concatenation | Mapping and chaining abstractions | Folding | Hashing | Numbers | Derivation | Methods selecting implementation by return type |
 |---|---|---|---|---|---|---|---|---|---|
-| Haskell 2010 | `Show`（と `Read`） | `Eq` ⊂ `Ord` | なし | `Functor`、`Monad`（互いに独立） | なし | なし | `Num` ⊂ `Real` ⊂ `Integral` など | `deriving`（`Eq`・`Ord`・`Enum`・`Bounded`・`Show`・`Read`） | `return`・`minBound`・`fromInteger`・`toEnum`・`read`・`pi` |
-| GHC の base の Prelude | `Show`、`Read` | `Eq` ⊂ `Ord` | `Semigroup` ⊂ `Monoid` | `Functor` ⊂ `Applicative` ⊂ `Monad`、`MonadFail` | `Foldable`、`Traversable` | なし | Report と同じ | `deriving` と拡張（`DeriveFunctor` など） | 上に加えて `pure`・`mempty` |
-| PureScript | `Show` | `Eq` ⊂ `Ord` ⊂ `Bounded` | `Semigroup` ⊂ `Monoid` | `Functor` ⊂ `Apply` ⊂ `Applicative`、`Apply` ⊂ `Bind`、`Monad` | 別のパッケージ | なし | `Semiring` ⊂ `Ring` など | `derive instance`（`Show` は `Generic` 経由） | `pure`・`mempty`・`top`・`bottom`・`zero`・`one` |
-| Flix | `ToString`（文字列補間が使う） | `Eq` ⊂ `Order` | `SemiGroup` ⊂ `Monoid` | `Functor` ⊂ `Applicative` ⊂ `Monad` | `Foldable`、`Traversable` | `Hash` | `Add`・`Sub`・`Mul`・`Div`・`Neg` | `enum T with Eq, Order, ToString, Hash, Coerce` | `point`・`empty`・`minValue`・`maxValue`・`fromString` |
-| Lean 4 | `ToString`、`Repr` | `BEq`・`Ord`・`LT` は互いに独立 | `Append` だけ | `Functor` ⊂ `Applicative` ⊂ `Monad` | なし | `Hashable` | `Add` など、`OfNat` | `deriving`（`ToString` は導出できない） | `pure`・`default`・`OfNat.ofNat`・`zero`・`one` |
-| Idris 2 | `Show` | `Eq` ⊂ `Ord` | `Semigroup` ⊂ `Monoid` | `Functor` ⊂ `Applicative` ⊂ `Monad` | `Foldable`、`Traversable` | なし | `Num` ⊂ `Neg` など | `%runElab derive`（`Functor`・`Foldable`・`Traversable`・`Show`） | `pure`・`neutral`・`fromInteger` |
-| Scala 3 | なし（`toString` は `Object` のメソッド） | `Ordering`、`CanEqual` | なし | なし（cats は別のライブラリ） | なし | なし | `Numeric` | `derives`（標準では `CanEqual`） | 求める型の暗黙の実装で選ぶ（`zero`・`one`） |
+| Haskell 2010 | `Show` (and `Read`) | `Eq` ⊂ `Ord` | None | `Functor`, `Monad` (independent of each other) | None | None | `Num` ⊂ `Real` ⊂ `Integral`, etc. | `deriving` (`Eq`, `Ord`, `Enum`, `Bounded`, `Show`, `Read`) | `return`, `minBound`, `fromInteger`, `toEnum`, `read`, `pi` |
+| GHC base Prelude | `Show`, `Read` | `Eq` ⊂ `Ord` | `Semigroup` ⊂ `Monoid` | `Functor` ⊂ `Applicative` ⊂ `Monad`, `MonadFail` | `Foldable`, `Traversable` | None | Same as Report | `deriving` and extensions (`DeriveFunctor`, etc.) | Above plus `pure`, `mempty` |
+| PureScript | `Show` | `Eq` ⊂ `Ord` ⊂ `Bounded` | `Semigroup` ⊂ `Monoid` | `Functor` ⊂ `Apply` ⊂ `Applicative`, `Apply` ⊂ `Bind`, `Monad` | Separate package | None | `Semiring` ⊂ `Ring`, etc. | `derive instance` (`Show` via `Generic`) | `pure`, `mempty`, `top`, `bottom`, `zero`, `one` |
+| Flix | `ToString` (used by string interpolation) | `Eq` ⊂ `Order` | `SemiGroup` ⊂ `Monoid` | `Functor` ⊂ `Applicative` ⊂ `Monad` | `Foldable`, `Traversable` | `Hash` | `Add`, `Sub`, `Mul`, `Div`, `Neg` | `enum T with Eq, Order, ToString, Hash, Coerce` | `point`, `empty`, `minValue`, `maxValue`, `fromString` |
+| Lean 4 | `ToString`, `Repr` | `BEq`, `Ord`, `LT` are independent | `Append` only | `Functor` ⊂ `Applicative` ⊂ `Monad` | None | `Hashable` | `Add`, etc., `OfNat` | `deriving` (`ToString` cannot be derived) | `pure`, `default`, `OfNat.ofNat`, `zero`, `one` |
+| Idris 2 | `Show` | `Eq` ⊂ `Ord` | `Semigroup` ⊂ `Monoid` | `Functor` ⊂ `Applicative` ⊂ `Monad` | `Foldable`, `Traversable` | None | `Num` ⊂ `Neg`, etc. | `%runElab derive` (`Functor`, `Foldable`, `Traversable`, `Show`) | `pure`, `neutral`, `fromInteger` |
+| Scala 3 | None (`toString` is a method on `Object`) | `Ordering`, `CanEqual` | None | None (cats is a separate library) | None | None | `Numeric` | `derives` (`CanEqual` in standard library) | Selected by implicit implementation for requested type (`zero`, `one`) |
 
-- 既定の実装は、Haskell・Flix・Lean・Idris が持つ。Haskell は各型クラスに最小の定義を注記する（`Eq` は `==` か `/=`、`Monad` は `>>=` と `return`）。PureScript は既定の実装を持たず（「it is not possible to declare default member implementations」）、型クラスを小さく保ち、派生の操作を普通の関数にする。
-- `Applicative` か `Monoid` を置く言語は、どれも `pure`・`mempty` のように戻り値の型だけで実装を選ぶメソッドを持つ。Flix は、型クラスの引数を戻り値の型だけに含むメソッドを許す（「every signature must mention that type parameter」）。
-- 演算子は、Haskell・Idris・PureScript では型クラスのメソッドである。Flix と Lean は、演算子を一つのメソッドの型クラスに脱糖する（Flix の `+` は `Add.add`、`<` は `Order.less`、`==` は `Eq.eq`。Lean の `+` は `HAdd.hAdd`、`==` は `BEq.beq`）。
-- Lean を除くどの言語も、`Eq` を `Ord` の上位の型クラスにする。
-- Lean 4 の核は `Semigroup`・`Monoid`・`Foldable`・`Traversable` を持たない。Scala 3 の標準ライブラリは `Functor`・`Monad`・`Semigroup`・`Monoid` を持たない。
+- Default implementations exist in Haskell, Flix, Lean, and Idris. Haskell annotates each type class with its minimal complete definition (`==` or `/=` for `Eq`, `>>=` and `return` for `Monad`). PureScript has no default implementations ("it is not possible to declare default member implementations"), keeping type classes small and making derived operations ordinary functions.
+- Every language that provides `Applicative` or `Monoid` has methods that select their implementation solely by return type, such as `pure` and `mempty`. Flix permits methods that mention the type class's type parameter only in the return type ("every signature must mention that type parameter").
+- Operators are type class methods in Haskell, Idris, and PureScript. Flix and Lean desugar operators to single-method type classes (in Flix, `+` is `Add.add`, `<` is `Order.less`, `==` is `Eq.eq`; in Lean, `+` is `HAdd.hAdd`, `==` is `BEq.beq`).
+- Every language except Lean makes `Eq` a superclass of `Ord`.
+- Lean 4's core does not have `Semigroup`, `Monoid`, `Foldable`, or `Traversable`. Scala 3's standard library does not have `Functor`, `Monad`, `Semigroup`, or `Monoid`.
 
-出典
+Sources
 
 - https://www.haskell.org/onlinereport/haskell2010/haskellch6.html
 - https://www.haskell.org/onlinereport/haskell2010/haskellch9.html
@@ -911,53 +911,53 @@ Agent Skills の文書は、次のとおりである。
 - https://www.scala-lang.org/api/current/scala/math/Numeric.html
 - https://docs.scala-lang.org/scala3/reference/contextual/derivation.html
 
-### シェバン
+### Shebang
 
-ファイルの先頭の `#!` の行を読み飛ばし、`run` を省いた `benitoite <パス>` で実行できるようにすることを決めるときに使った。
+Used when deciding to skip a leading `#!` line in files and to allow running scripts with `benitoite <path>` omitting `run`.
 
-OS の扱いは次のとおりである。
+OS handling is as follows.
 
-| OS | シェバンの行の引数 | 行の長さの上限 | `#!` の位置 |
+| OS | Shebang line arguments | Line length limit | Position of `#!` |
 |---|---|---|---|
-| Linux | インタプリタの名前より後を、空白で分けずに一つの引数として渡す | 255 文字（Linux 5.1 より前は 127 文字） | ファイルの 0 バイト目 |
-| macOS（XNU） | 空白で分けて、別々の引数として渡す。`#` から行末までを除く | 512 バイト | ファイルの 0 バイト目 |
-| FreeBSD | 分けずに一つの引数として渡す | ページの大きさ | ファイルの 0 バイト目 |
-| Windows | OS は解釈しない。Python のランチャー（`py.exe`）は自分でシェバンの行を読む | — | — |
+| Linux | Passes everything after the interpreter name as a single argument without splitting on whitespace | 255 characters (127 before Linux 5.1) | Byte 0 of file |
+| macOS (XNU) | Splits on whitespace and passes as separate arguments; strips from `#` to end of line | 512 bytes | Byte 0 of file |
+| FreeBSD | Passes as a single argument without splitting | Page size | Byte 0 of file |
+| Windows | Not interpreted by OS; Python launcher (`py.exe`) reads shebang lines itself | — | — |
 
-- Linux の man ページは、移植性のためには引数を書かないか、一語だけにするよう書く。
-- 空白で分けて渡す `env -S` は、GNU coreutils 8.30（2018 年）、FreeBSD 6.0 で加わった。現在の macOS の `env` も `-S` を持つ。BusyBox の `env` は `-S` を持たない。
-- Linux と XNU のカーネルは 0 バイト目と 1 バイト目が `#!` であることを調べるので、先頭に UTF-8 の BOM があるファイルはシェバンとして実行されない。
+- The Linux man page advises writing either no arguments or a single word for portability.
+- `env -S` for splitting on whitespace was added in GNU coreutils 8.30 (2018) and FreeBSD 6.0. Current macOS `env` also supports `-S`. BusyBox `env` does not have `-S`.
+- Linux and XNU kernels check that bytes 0 and 1 are `#!`, so a file with a leading UTF-8 BOM is not executed via shebang.
 
-各言語の扱いは次のとおりである。
+Handling by each language is as follows.
 
-| 言語 | シェバンの扱い | 書けるファイルと位置 | シェバンから起動する書き方 | サブコマンド |
+| Language | Shebang handling | Allowed files and positions | How to invoke via shebang | Subcommand |
 |---|---|---|---|---|
-| ECMAScript（ES2023）・Node | 専用の字句規則（Hashbang Comment） | Script と Module の先頭 | `env node` | 不要 |
-| Deno | ECMAScript と同じ | 先頭 | `env -S deno run` | `run` は省ける（`deno main.ts`） |
-| Bun | ECMAScript と同じ | 先頭 | 未確認 | 不要（`bun file`） |
-| Rust | 専用の字句規則。`#!` の後に `[` が続くもの（内部属性）は除く | どのファイルでも、先頭か BOM の直後 | （rustc の範囲外） | — |
-| Python | 普通のコメント | 任意の行 | `env python3` | 不要 |
-| Ruby | コメント。主スクリプトの 1 行目の `ruby` を含む行のスイッチを解釈する | 1 行目 | `env ruby` | 不要 |
-| Perl | 行のスイッチを解釈する。`perl` を含まない行なら、書かれたプログラムを起動する | 1 行目 | `/usr/bin/perl -w` など | 不要 |
-| Lua | `#` で始まる 1 行目を読み飛ばす。BOM の後でもよい | 読み込むすべてのファイル | `env lua` | 不要 |
-| Julia・Elixir・Roc | 普通の `#` のコメント | 任意の行 | `env -S julia …`・`env elixir`・`env -S roc --` | 不要 |
-| Haskell（GHC） | `#!` で始まる行を空白として扱う | 任意の行 | 未確認 | — |
-| OCaml | スクリプトモードで、`#!` で始まる 1 行目を読み飛ばす | 主スクリプトの 1 行目 | `ocamlrun …/ocaml` | 不要 |
-| Swift | 専用の字句規則 | 主ファイルの先頭だけ。ほかのファイルでは誤り | `/usr/bin/swift` | 不要 |
-| Kotlin | 文法の `shebangLine` | ファイルの先頭 | `env kotlin`（`.main.kts`） | 不要 |
-| Dart | 文法の `scriptTag` | どのライブラリの先頭でも。空白やコメントより前 | `env dart` | 不要（公式は `dart run` を勧める） |
-| Go | 対応しない。提案は何度も却下された | — | 非公式の `//usr/bin/env go run` | — |
-| Scala（scala-cli） | 専用のサブコマンド `shebang` | 先頭 | `env -S scala-cli shebang` | 必要 |
-| uv（Python） | 普通のコメント | 先頭 | `env -S uv run --script` | 必要 |
-| F# | 公式の文書が `#!` の実行を案内する | 先頭 | `env -S dotnet fsi` | 必要 |
-| Gleam | 対応しない（`#` は字句 `Hash`） | — | — | — |
+| ECMAScript (ES2023) / Node | Dedicated lexical rule (Hashbang Comment) | Start of Script and Module | `env node` | Not needed |
+| Deno | Same as ECMAScript | Start | `env -S deno run` | `run` can be omitted (`deno main.ts`) |
+| Bun | Same as ECMAScript | Start | Not verified | Not needed (`bun file`) |
+| Rust | Dedicated lexical rule; excludes `#!` followed by `[` (inner attributes) | Any file, at start or immediately after BOM | (outside rustc's scope) | — |
+| Python | Ordinary comment | Any line | `env python3` | Not needed |
+| Ruby | Comment; interprets switches on line 1 of main script if line contains `ruby` | Line 1 | `env ruby` | Not needed |
+| Perl | Interprets switches on the line; if line does not contain `perl`, launches the specified program | Line 1 | `/usr/bin/perl -w`, etc. | Not needed |
+| Lua | Skips line 1 starting with `#`; may follow a BOM | All loaded files | `env lua` | Not needed |
+| Julia / Elixir / Roc | Ordinary `#` comment | Any line | `env -S julia …`, `env elixir`, `env -S roc --` | Not needed |
+| Haskell (GHC) | Treats lines starting with `#!` as whitespace | Any line | Not verified | — |
+| OCaml | In script mode, skips line 1 starting with `#!` | Line 1 of main script | `ocamlrun …/ocaml` | Not needed |
+| Swift | Dedicated lexical rule | Start of main file only; error in other files | `/usr/bin/swift` | Not needed |
+| Kotlin | Grammar `shebangLine` | Start of file | `env kotlin` (`.main.kts`) | Not needed |
+| Dart | Grammar `scriptTag` | Start of any library, before whitespace or comments | `env dart` | Not needed (official docs recommend `dart run`) |
+| Go | Not supported; proposals rejected multiple times | — | Unofficial `//usr/bin/env go run` | — |
+| Scala (scala-cli) | Dedicated subcommand `shebang` | Start | `env -S scala-cli shebang` | Needed |
+| uv (Python) | Ordinary comment | Start | `env -S uv run --script` | Needed |
+| F# | Official documentation guides `#!` execution | Start | `env -S dotnet fsi` | Needed |
+| Gleam | Not supported (`#` is token `Hash`) | — | — | — |
 
-- 確かめた実装（Rust、Swift、Lua、Ruby）は、シェバンの行の改行を残すか補い、行の番号を 1 行目から数える。
-- Rust・Swift・Lua の字句解析器は、BOM の後のシェバンの行を受け付ける。
-- Deno・Bun・Dart のように `<コマンド> <ファイル>` で実行できる処理系は、`env -S` なしの一語のシェバンで起動できる。サブコマンドやオプションを書く処理系（scala-cli、uv、F#、Julia）は、`env -S` を使う形を案内する。
-- Roc は、`#!/usr/bin/env roc` ではスクリプトの引数が `roc` 自身の引数として解釈されるので、`env -S roc --` で回避している。`roc fmt` がシェバンの行を壊さないようにする修正も入っている。
+- Verified implementations (Rust, Swift, Lua, Ruby) preserve or compensate for the shebang line's line break so line numbering starts from line 1.
+- The lexers of Rust, Swift, and Lua accept a shebang line after a BOM.
+- Language implementations that can run as `<command> <file>` (such as Deno, Bun, and Dart) can be launched with a single-word shebang without `env -S`. Language implementations requiring subcommands or options (scala-cli, uv, F#, Julia) guide users to use `env -S`.
+- In Roc, because `#!/usr/bin/env roc` interprets script arguments as `roc`'s own arguments, this is avoided with `env -S roc --`. A fix ensuring `roc fmt` does not break shebang lines has also been merged.
 
-出典
+Sources
 
 - https://man7.org/linux/man-pages/man2/execve.2.html
 - https://github.com/torvalds/linux/blob/master/fs/binfmt_script.c
@@ -997,39 +997,39 @@ OS の扱いは次のとおりである。
 - https://github.com/roc-lang/roc/issues/7405
 - https://github.com/gleam-lang/gleam/blob/main/compiler-core/src/parse/lexer.rs
 
-### Map と Set の値の書き方
+### Writing Map and Set values
 
-Map と Set のリテラルを設けず、定数式に `Map.fromList` などを書けるようにすることを決めるときに使った。
+Used when deciding not to add Map and Set literals and to allow calling `Map.fromList`, etc. in constant expressions.
 
-| 言語 | マップのリテラル | 集合のリテラル | 関数で作る形 | 同じ鍵を重ねたとき | 定数にできるか | 空の値 |
+| Language | Map literal | Set literal | Function construction | Duplicate keys | Can be a constant? | Empty value |
 |---|---|---|---|---|---|---|
-| Haskell | なし（OverloadedLists 拡張で `[(k, v)] :: Map` と書ける） | なし（同左） | `Map.fromList`・`Set.fromList` | 後の値 | トップレベルの値（遅延して計算） | `Map.empty` |
-| Elm | なし | なし | `Dict.fromList`・`Set.fromList` | 後の値（ソースによる） | トップレベルの値 | `Dict.empty` |
-| OCaml | なし | なし | `M.of_list`（5.1）・`M.of_seq` | 後の値 | トップレベルの `let` だけ | `M.empty` |
-| F# | なし | なし | `Map [...]`・`Map.ofList`・`set [...]` | 後の値（`add` による） | `[<Literal>]` は基本型と文字列だけ | `Map.empty` |
-| Gleam | なし | なし | `dict.from_list`・`set.from_list` | 後の値 | できない（`const` はリテラルに限る） | `dict.new()` |
-| Roc | なし | なし | `Dict.from_list` | 未確認 | 未確認 | `Dict.empty` |
-| Elixir | `%{k => v}`・`%{a: 1}` | なし（`MapSet.new`） | — | 後の値。コンパイラが警告する | モジュールの属性（コンパイル時の値） | `%{}` |
-| Clojure | `{:a 1}` | `#{1 2}` | `hash-map`・`hash-set` | リテラルは誤り（鍵がすべて定数ならコンパイル時）。関数は後の値 | `def` | `{}`・`#{}` |
-| Scala 3 | なし（`Map("a" -> 1)`） | なし（`Set(1, 2)`） | `Map(...)`・`Set(...)` | 未確認 | できない | `Map()` |
-| Kotlin | なし | 実験中（2.4 の `[1, 2]` を `Set` の型で受ける） | `mapOf("a" to 1)`・`setOf` | 後の値。指定した順に反復する | できない（`const val` は文字列と基本型だけ） | `mapOf()` |
-| Swift | `["a": 1]` | 配列のリテラルに `Set` の型注釈 | `Dictionary(uniqueKeysWithValues:)` | 実行時に停止する。リテラルの鍵が重なるとコンパイラが警告する | 大域の `let` | `[:]`・`[]` |
-| Python | `{"a": 1}` | `{1, 2}` | `dict(...)`・`set(...)` | 後の値 | 定数の仕組みがない | `{}` は辞書、空の集合は `set()` |
-| JavaScript | オブジェクト `{x: 1}`（鍵は文字列） | なし | `new Map([[k, v]])`・`new Set([...])` | 後の値 | 束縛だけが定数 | `new Map()` |
-| Rust | なし | なし | `HashMap::from([(k, v)])`・`BTreeMap::from` | 一つを残し、ほかを捨てる（どれを残すかは定めない） | 空のものだけ（`BTreeMap::new` は const fn） | `HashMap::new()` |
-| Go | `map[K]V{k: v}` | なし | — | 定数の鍵が重なると誤り | できない（package の `var`） | `map[K]V{}` |
-| Dart | `{'a': 1}` | `{1, 2}` | `Map.fromEntries` など | `const` のマップでは誤り。ほかは警告して後の値 | できる（`const {...}`） | `{}` は Map、空の集合は `<T>{}` |
-| Julia | なし（`Dict("a" => 1)`） | なし（`Set([...])`） | `Dict(pairs...)` | 未確認 | `const` は束縛だけ | `Dict()` |
-| Ruby | `{"a" => 1}`・`{a: 1}` | なし（`Set[1, 2]`） | `Set.new` | 後の値。警告がある | 定数は束縛だけ | `{}` |
-| Perl | リストの代入 `(a => 1)`、無名のハッシュ `{...}` | なし | — | 後の値 | — | `()` |
-| Lua | 表の構築子 `{k = v, [e] = v}` | なし | — | 定めない（構築子の代入の順序を定めない） | `<const>` は束縛だけ | `{}` |
+| Haskell | None (OverloadedLists extension allows writing `[(k, v)] :: Map`) | None (same as left) | `Map.fromList`, `Set.fromList` | Later value | Top-level value (evaluated lazily) | `Map.empty` |
+| Elm | None | None | `Dict.fromList`, `Set.fromList` | Later value (per source) | Top-level value | `Dict.empty` |
+| OCaml | None | None | `M.of_list` (5.1), `M.of_seq` | Later value | Top-level `let` only | `M.empty` |
+| F# | None | None | `Map [...]`, `Map.ofList`, `set [...]` | Later value (via `add`) | `[<Literal>]` only for basic types and strings | `Map.empty` |
+| Gleam | None | None | `dict.from_list`, `set.from_list` | Later value | No (`const` restricted to literals) | `dict.new()` |
+| Roc | None | None | `Dict.from_list` | Not verified | Not verified | `Dict.empty` |
+| Elixir | `%{k => v}`, `%{a: 1}` | None (`MapSet.new`) | — | Later value; compiler warns | Module attribute (compile-time value) | `%{}` |
+| Clojure | `{:a 1}` | `#{1 2}` | `hash-map`, `hash-set` | Error in literals (at compile time if all keys are constants); later value in functions | `def` | `{}`, `#{}` |
+| Scala 3 | None (`Map("a" -> 1)`) | None (`Set(1, 2)`) | `Map(...)`, `Set(...)` | Not verified | No | `Map()` |
+| Kotlin | None | Experimental (`[1, 2]` in 2.4 typed as `Set`) | `mapOf("a" to 1)`, `setOf` | Later value; iterates in specified order | No (`const val` restricted to strings and basic types) | `mapOf()` |
+| Swift | `["a": 1]` | Array literal with `Set` type annotation | `Dictionary(uniqueKeysWithValues:)` | Stops at runtime; compiler warns on duplicate keys in literals | Global `let` | `[:]`, `[]` |
+| Python | `{"a": 1}` | `{1, 2}` | `dict(...)`, `set(...)` | Later value | No constant mechanism | `{}` is dict; empty set is `set()` |
+| JavaScript | Object `{x: 1}` (string keys) | None | `new Map([[k, v]])`, `new Set([...])` | Later value | Only binding is constant | `new Map()` |
+| Rust | None | None | `HashMap::from([(k, v)])`, `BTreeMap::from` | Keeps one and discards others (unspecified which) | Empty only (`BTreeMap::new` is const fn) | `HashMap::new()` |
+| Go | `map[K]V{k: v}` | None | — | Error on duplicate constant keys | No (package `var`) | `map[K]V{}` |
+| Dart | `{'a': 1}` | `{1, 2}` | `Map.fromEntries`, etc. | Error in `const` maps; warns and uses later value otherwise | Yes (`const {...}`) | `{}` is Map; empty set is `<T>{}` |
+| Julia | None (`Dict("a" => 1)`) | None (`Set([...])`) | `Dict(pairs...)` | Not verified | `const` applies to binding only | `Dict()` |
+| Ruby | `{"a" => 1}`, `{a: 1}` | None (`Set[1, 2]`) | `Set.new` | Later value; warns | Constant applies to binding only | `{}` |
+| Perl | List assignment `(a => 1)`, anonymous hash `{...}` | None | — | Later value | — | `()` |
+| Lua | Table constructor `{k = v, [e] = v}` | None | — | Unspecified (assignment order in constructors is unspecified) | `<const>` applies to binding only | `{}` |
 
-- 関数型の言語（Haskell、Elm、OCaml、F#、Gleam、Roc）は、どれもマップのリテラルを持たず、`fromList` の形で作る。Kotlin の実験中のコレクションのリテラル（KEEP-0416）は、Java との相互運用、`Map.Entry` の箱詰め、作る実装の曖昧さを理由に、マップを明示で外した。
-- 同じ鍵を重ねたときの扱いは、静的な誤り（Go の定数の鍵、Dart の定数のマップ、Clojure のリテラル）、実行時の停止（Swift）、後の値を使う（そのほか。Elixir・Dart・Ruby・Swift は警告を出す）に分かれる。
-- マップを定数にできるのは Dart の `const` だけで、Elixir のモジュールの属性がこれに近い。Go・Kotlin・Gleam・F# の `[<Literal>]` は明示で禁じ、Rust は空のマップだけを許す。
-- 空の `{}` の曖昧さを、Python と Dart は `{}` をマップと決めて解き、Swift は `[:]`、Clojure と Elixir は別の記号（`#{}`・`%{}`）で避ける。
+- None of the functional languages (Haskell, Elm, OCaml, F#, Gleam, Roc) have map literals; they construct maps in a `fromList` style. Kotlin's experimental collection literals (KEEP-0416) explicitly excluded maps citing Java interoperability, `Map.Entry` boxing, and ambiguity in the constructed implementation.
+- Duplicate keys are handled as static errors (Go constant keys, Dart constant maps, Clojure literals), runtime stops (Swift), or taking the later value (others; Elixir, Dart, Ruby, and Swift emit warnings).
+- Only Dart's `const` allows maps as constants, and Elixir's module attributes are close to this. Go, Kotlin, Gleam, and F#'s `[<Literal>]` explicitly prohibit it, and Rust allows only empty maps.
+- For ambiguity of empty `{}`, Python and Dart resolve `{}` as a map, Swift uses `[:]`, and Clojure and Elixir avoid it with distinct delimiters (`#{}`, `%{}`).
 
-出典
+Sources
 
 - https://downloads.haskell.org/ghc/latest/docs/users_guide/exts/overloaded_lists.html
 - https://hackage-content.haskell.org/package/containers-0.8/docs/Data-Map-Strict.html
@@ -1062,45 +1062,45 @@ Map と Set のリテラルを設けず、定数式に `Map.fromList` などを�
 - https://perldoc.perl.org/perldata
 - https://www.lua.org/manual/5.4/manual.html
 
-### 標準ライブラリの範囲
+### Scope of the standard library
 
-初回リリース版の標準ライブラリの範囲と構成を決めるときに使った。
+Used when deciding the scope and structure of the first-release standard library.
 
-凡例: ✓ は言語か標準ライブラリにある。inst は処理系と一緒に入るが中核の外にある（Ruby の同梱の gem、GHC の同梱のパッケージ、OCaml の `str`・`unix`、Elixir から使う OTP、Kotlin から使う JDK）。pkg は別にパッケージを入れる。~ は一部だけある。基盤は Roc のプラットフォーム（basic-cli）が提供する。
+Legend: ✓ is in the language or standard library. inst is installed with the language implementation but outside the core (Ruby's bundled gems, GHC's boot packages, OCaml's `str`/`unix`, OTP used from Elixir, JDK used from Kotlin). pkg installs a separate package. ~ is partially present. platform is provided by Roc's platform (basic-cli).
 
-| 言語 | 正規表現 | JSON | CSV | パス | ディレクトリ | 日時 / タイムゾーン | HTTP クライアント | HTTP サーバ | Base64・16 進数 | SHA-256 | プロセス | 環境変数 | 標準入力の行 | URL | gzip |
+| Language | Regex | JSON | CSV | Path | Directory | Date/time / timezone | HTTP client | HTTP server | Base64 / hex | SHA-256 | Process | Env vars | Stdin lines | URL | gzip |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Python | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ / ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Ruby | ✓ | ✓ | inst | ✓ | ✓ | ✓ / pkg | ✓ | pkg | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Perl | ✓ | ✓ | pkg | ✓ | ✓ | ✓ / pkg | ✓ | pkg | ✓ | ✓ | ✓ | ✓ | ✓ | pkg | ✓ |
 | Go | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ / ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Deno（実行環境） | ✓ | ✓ | ✗ | ✗ | ✓ | ~ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Deno (runtime) | ✓ | ✓ | ✗ | ✗ | ✓ | ~ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Node.js | ✓ | ✓ | pkg | ✓ | ✓ | ~ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Elixir | ✓ | ✓ | pkg | ✓ | ✓ | ✓ / pkg | inst | 未確認 | ✓ | inst | ✓ | ✓ | ✓ | ✓ | inst |
+| Elixir | ✓ | ✓ | pkg | ✓ | ✓ | ✓ / pkg | inst | Not verified | ✓ | inst | ✓ | ✓ | ✓ | ✓ | inst |
 | Gleam | pkg | pkg | pkg | pkg | pkg | pkg | pkg | pkg | ✓ | pkg | pkg | pkg | pkg | ✓ | pkg |
-| Roc | ✗ | 未確認 | ✗ | 基盤 | 基盤 | 基盤 / ✗ | 基盤 | ✗ | ~ | 未確認 | 基盤 | 基盤 | 基盤 | 基盤 | ✗ |
-| OCaml | inst | pkg | pkg | ✓ | ✓ | inst（書式なし） | pkg | pkg | pkg | pkg | ✓ | ✓ | ✓ | pkg | pkg |
-| Haskell（base） | pkg | pkg | pkg | inst | inst | inst / pkg | pkg | pkg | pkg | pkg | inst | ✓ | ✓ | pkg | pkg |
+| Roc | ✗ | Not verified | ✗ | platform | platform | platform / ✗ | platform | ✗ | ~ | Not verified | platform | platform | platform | platform | ✗ |
+| OCaml | inst | pkg | pkg | ✓ | ✓ | inst (no formatting) | pkg | pkg | pkg | pkg | ✓ | ✓ | ✓ | pkg | pkg |
+| Haskell (base) | pkg | pkg | pkg | inst | inst | inst / pkg | pkg | pkg | pkg | pkg | inst | ✓ | ✓ | pkg | pkg |
 | Lua | ~ | ✗ | ✗ | ✗ | ✗ | ~ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ |
 | Rust | pkg | pkg | pkg | ✓ | ✓ | pkg | pkg | pkg | pkg | pkg | ✓ | ✓ | ✓ | pkg | pkg |
-| Kotlin（JVM） | ✓ | pkg | pkg | ✓ | ✓ | inst | inst | inst | ✓ | inst | inst | inst | ✓ | inst | inst |
+| Kotlin (JVM) | ✓ | pkg | pkg | ✓ | ✓ | inst | inst | inst | ✓ | inst | inst | inst | ✓ | inst | inst |
 | Julia | ✓ | pkg | pkg | ✓ | ✓ | ✓ / pkg | ✓ | pkg | ✓ | ✓ | ✓ | ✓ | ✓ | pkg | pkg |
 | Nushell | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ / ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
 
-- Ruby は 3.4 で `csv` と `base64` を既定の gem から同梱の gem に移し、3.0 で WEBrick を標準ライブラリから外した。
-- Deno の `@std` は実行環境に組み込まれておらず、JSR に置いた、版を別に持つパッケージ群である。
-- Gleam の標準ライブラリ（`gleam_stdlib`）自体が Hex のパッケージであり、正規表現は v0.50 で `gleam_regexp` に移した。
-- Julia は v1.9 で `DelimitedFiles` を別のパッケージに移した。
+- Ruby moved `csv` and `base64` from default gems to bundled gems in 3.4, and removed WEBrick from the standard library in 3.0.
+- Deno's `@std` is not built into the runtime; it is a set of separately versioned packages hosted on JSR.
+- Gleam's standard library (`gleam_stdlib`) is itself a Hex package, and regular expressions were moved to `gleam_regexp` in v0.50.
+- Julia moved `DelimitedFiles` to a separate package in v1.9.
 
-標準ライブラリの範囲についての公式の見解は次のとおりである。
+Official positions on the scope of the standard library are as follows.
 
-- Python PEP 206 は「batteries included」の方針を「a rich and versatile standard library which is immediately available, without making the user download separate packages」と書く。PEP 594 は、PyPI で導入が容易になったこと、保守の費用を理由に、古いモジュールを外した（3.13 で実施）。
-- Go の FAQ は、標準ライブラリの目的を、ランタイムの支え、OS との接続、書式付きの入出力とネットワーク、HTTP・JSON・XML などの標準の支持とする。「New additions to the standard library are rare and the bar for inclusion is high.」とし、保守の費用、Go 1 の互換性の約束、リリースの周期を理由に挙げる。
-- Deno の std の FAQ は、実行環境と別に版を付ける理由を、Deno 以外の実行環境でも使え、二つを独立に進められることとする。
-- Gleam は、組み込み機器やブラウザでも動くので、コマンドライン引数や環境変数の読み取りのような機能を標準ライブラリに入れないと書く。
-- Rust の標準ライブラリの文書は、自らを「minimal and battle-tested shared abstractions」と書く。
+- Python PEP 206 describes its "batteries included" policy as "a rich and versatile standard library which is immediately available, without making the user download separate packages". PEP 594 removed old modules (implemented in 3.13) citing ease of installation via PyPI and maintenance cost.
+- The Go FAQ states the goals of the standard library as runtime support, OS interfacing, formatted IO and networking, and support for standards such as HTTP, JSON, and XML. It states "New additions to the standard library are rare and the bar for inclusion is high.", citing maintenance cost, the Go 1 compatibility promise, and release cadence.
+- The Deno std FAQ states that the reason for versioning std separately from the runtime is so it can be used on runtimes other than Deno and both can evolve independently.
+- Gleam writes that because it also runs on embedded devices and browsers, it does not include features such as reading command-line arguments or environment variables in the standard library.
+- Rust's standard library documentation describes itself as "minimal and battle-tested shared abstractions".
 
-出典
+Sources
 
 - https://docs.python.org/3/py-modindex.html
 - https://peps.python.org/pep-0206/
@@ -1131,44 +1131,44 @@ Map と Set のリテラルを設けず、定数式に `Map.fromList` などを�
 - https://github.com/JuliaLang/julia/blob/master/HISTORY.md
 - https://www.nushell.sh/commands/
 
-### Rust のクレートのライセンス
+### Rust crate licenses
 
-標準ライブラリの実装に使う Rust のクレートと、許可するライセンスを決めるときに使った。ライセンスは crates.io に登録された Cargo.toml の値（2026-09-28 の最新の安定版）であり、推移的な依存は既定の機能で `cargo tree --target all` を使って調べた。
+Used when deciding the Rust crates to use in implementing the standard library and the allowed licenses. Licenses are the Cargo.toml values registered on crates.io (latest stable versions as of 2026-09-28), and transitive dependencies were checked with `cargo tree --target all` under default features.
 
-| クレート | ライセンス | 注意の要る依存 | C・アセンブリ |
+| Crate | License | Notable dependencies | C / assembly |
 |---|---|---|---|
-| `regex` | MIT OR Apache-2.0 | `aho-corasick`・`memchr`（Unlicense OR MIT） | なし |
-| `regex-lite` | MIT OR Apache-2.0 | なし | なし |
-| `fancy-regex` | MIT | `regex` と同じ | なし |
-| `serde` | MIT OR Apache-2.0 | `unicode-ident`（(MIT OR Apache-2.0) AND Unicode-3.0。手続きマクロ） | なし |
-| `serde_json` | MIT OR Apache-2.0 | `serde_core`・`itoa`（MIT OR Apache-2.0）、`memchr`、`zmij`（MIT） | なし |
-| `csv` | Unlicense OR MIT | `serde`、`ryu`（Apache-2.0 OR BSL-1.0） | なし |
-| `csv-core` | Unlicense OR MIT | なし | なし |
-| `jiff` | Unlicense OR MIT | 同じ作者のクレート（Unlicense OR MIT） | なし |
-| `time`・`chrono`・`chrono-tz` | MIT OR Apache-2.0 | 手続きマクロの `unicode-ident` | なし |
-| `base64` | MIT OR Apache-2.0 | なし | なし |
-| `hex` | MIT OR Apache-2.0 | なし（最後の版は 2021 年） | なし |
-| `sha2`・`md-5` | MIT OR Apache-2.0 | なし | なし |
-| `flate2` | MIT OR Apache-2.0 | `miniz_oxide`（MIT OR Zlib OR Apache-2.0） | 既定ではなし |
-| `ureq` | MIT OR Apache-2.0 | `ring`（Apache-2.0 AND ISC）、`webpki-roots`（CDLA-Permissive-2.0）、`subtle`（BSD-3-Clause） | `ring` を通してあり |
-| `reqwest` | MIT OR Apache-2.0 | `aws-lc-sys`（ISC・BSD-3-Clause などの AND）、ICU4X のクレート（Unicode-3.0）など、推移的な依存は 173 | `aws-lc-sys` を通してあり |
-| `hyper`・`tokio`・`mio` | MIT | なし | なし |
-| `rustls` | Apache-2.0 OR ISC OR MIT | 既定の `aws-lc-rs`・`aws-lc-sys` | 既定の暗号の実装を通してあり |
-| `ring` | Apache-2.0 AND ISC | `untrusted`（ISC） | あり（BoringSSL 由来の C と perlasm） |
-| `url` | MIT OR Apache-2.0 | `idna` を通して ICU4X のクレート（Unicode-3.0） | なし |
-| `walkdir`・`globset` | Unlicense OR MIT | なし | なし |
-| `glob`・`tempfile`・`percent-encoding`・`unicode-normalization`・`unicode-segmentation` | MIT OR Apache-2.0 | なし | なし |
-| `icu_*` | Unicode-3.0 | ICU4X のクレート（Unicode-3.0） | なし |
-| `getrandom`・`rand` | MIT OR Apache-2.0 | — | — |
+| `regex` | MIT OR Apache-2.0 | `aho-corasick`, `memchr` (Unlicense OR MIT) | None |
+| `regex-lite` | MIT OR Apache-2.0 | None | None |
+| `fancy-regex` | MIT | Same as `regex` | None |
+| `serde` | MIT OR Apache-2.0 | `unicode-ident` ((MIT OR Apache-2.0) AND Unicode-3.0; proc macro) | None |
+| `serde_json` | MIT OR Apache-2.0 | `serde_core`, `itoa` (MIT OR Apache-2.0), `memchr`, `zmij` (MIT) | None |
+| `csv` | Unlicense OR MIT | `serde`, `ryu` (Apache-2.0 OR BSL-1.0) | None |
+| `csv-core` | Unlicense OR MIT | None | None |
+| `jiff` | Unlicense OR MIT | Crates by same author (Unlicense OR MIT) | None |
+| `time`, `chrono`, `chrono-tz` | MIT OR Apache-2.0 | Proc macro `unicode-ident` | None |
+| `base64` | MIT OR Apache-2.0 | None | None |
+| `hex` | MIT OR Apache-2.0 | None (last release in 2021) | None |
+| `sha2`, `md-5` | MIT OR Apache-2.0 | None | None |
+| `flate2` | MIT OR Apache-2.0 | `miniz_oxide` (MIT OR Zlib OR Apache-2.0) | None by default |
+| `ureq` | MIT OR Apache-2.0 | `ring` (Apache-2.0 AND ISC), `webpki-roots` (CDLA-Permissive-2.0), `subtle` (BSD-3-Clause) | Yes, via `ring` |
+| `reqwest` | MIT OR Apache-2.0 | `aws-lc-sys` (AND of ISC, BSD-3-Clause, etc.), ICU4X crates (Unicode-3.0), etc.; 173 transitive dependencies | Yes, via `aws-lc-sys` |
+| `hyper`, `tokio`, `mio` | MIT | None | None |
+| `rustls` | Apache-2.0 OR ISC OR MIT | Default `aws-lc-rs`, `aws-lc-sys` | Yes, via default crypto implementation |
+| `ring` | Apache-2.0 AND ISC | `untrusted` (ISC) | Yes (C and perlasm derived from BoringSSL) |
+| `url` | MIT OR Apache-2.0 | ICU4X crates (Unicode-3.0) via `idna` | None |
+| `walkdir`, `globset` | Unlicense OR MIT | None | None |
+| `glob`, `tempfile`, `percent-encoding`, `unicode-normalization`, `unicode-segmentation` | MIT OR Apache-2.0 | None | None |
+| `icu_*` | Unicode-3.0 | ICU4X crates (Unicode-3.0) | None |
+| `getrandom`, `rand` | MIT OR Apache-2.0 | — | — |
 
-- `webpki-roots` は 0.2.0（2016 年）から MPL-2.0 であり、0.26.9（2025-04-27）で CDLA-Permissive-2.0 に変わった。
-- `ring` は 0.17.10-alpha1（2025 年 2 月）から SPDX の `Apache-2.0 AND ISC` を記す。それより前は独自のライセンスのファイルを指していた。
-- TLS の既定: `rustls` 0.23 の既定の暗号の実装は `aws-lc-rs` である。`ureq` 3 の既定は `ring` と `webpki-roots`、`reqwest` 0.13 の既定は `aws-lc-rs` と OS の検証器である。`aws-lc-sys` のビルドには C のツールチェーンが要り、構成によって CMake や NASM も要る。
-- `cargo-deny` の `[licenses]` の検査は、`allow` に並べた SPDX の識別子だけを許し、ほかを拒む。式の `OR` はどれか一つ、`AND` はすべてが許可されていれば通る。クレートごとの例外は `exceptions`、SPDX の式を持たないクレートは `[[licenses.clarify]]` で扱う。
-- Unicode-3.0 は許容的なライセンスであるが、写しか付属の文書に著作権と許諾の表示を含めることを条件とする。
-- `rand` の `StdRng` のソースのコメントは、「non-portable」「any future library version may replace the algorithm」と書き、種を固定しても出力は移植できないとする。
+- `webpki-roots` was MPL-2.0 from 0.2.0 (2016) and changed to CDLA-Permissive-2.0 in 0.26.9 (2025-04-27).
+- `ring` has listed the SPDX expression `Apache-2.0 AND ISC` since 0.17.10-alpha1 (February 2025); previously it pointed to a custom license file.
+- TLS defaults: the default crypto implementation for `rustls` 0.23 is `aws-lc-rs`. `ureq` 3 defaults to `ring` and `webpki-roots`; `reqwest` 0.13 defaults to `aws-lc-rs` and the OS verifier. Building `aws-lc-sys` requires a C toolchain, and depending on configuration also CMake or NASM.
+- `cargo-deny`'s `[licenses]` check permits only SPDX identifiers listed in `allow` and rejects others. `OR` in an expression passes if any one is allowed; `AND` requires all to be allowed. Per-crate exceptions are handled via `exceptions`, and crates without SPDX expressions via `[[licenses.clarify]]`.
+- Unicode-3.0 is a permissive license that requires including copyright and permission notices in copies or accompanying documentation.
+- The source comments for `rand`'s `StdRng` say "non-portable" and "any future library version may replace the algorithm", indicating that its output is not portable even with a fixed seed.
 
-出典
+Sources
 
 - https://crates.io/crates/regex
 - https://crates.io/crates/serde_json
@@ -1184,36 +1184,36 @@ Map と Set のリテラルを設けず、定数式に `Map.fromList` などを�
 - https://spdx.org/licenses/Unicode-3.0.html
 - https://github.com/rust-random/rand/blob/master/src/rngs/std.rs
 
-### 外部の関数の宣言
+### External function declarations
 
-外部の関数の宣言（属性を付けた本体のない関数として書く案）を検討するための調査である。初回リリース版は外部の関数を含めなかった。今の処理系の外部の関数は、[外部の関数](../03-interop/03-10-external-functions.md)で定める。
+This survey was conducted to consider a proposal to write external function declarations as functions with attributes and no body. The first release did not include external functions. External functions in the current language implementation are specified in [External functions](../03-interop/03-10-external-functions.md).
 
-| 言語・仕組み | 宣言の形 | キーワードか属性か | 対象 | 型とエフェクトの扱い | 権限との関係 |
+| Language / mechanism | Declaration form | Keyword or attribute | Target | Handling of types and effects | Relation to permissions |
 |---|---|---|---|---|---|
-| Gleam | `@external(erlang, "m", "f")` を本体のない関数に付ける。Gleam の本体を代わりに持てる | 属性 | Erlang の関数、JS のモジュール | 型は信用する | なし |
-| PureScript | `foreign import f :: T` | キーワード | JS のモジュール | エフェクトのある関数は `Effect` を返すと宣言する。宣言は信用する | なし |
-| Haskell 2010 | `foreign import ccall "h f" f :: T` | キーワード（`foreign`） | C | `IO` か純粋（純粋な宣言は「true function」であると主張する） | なし |
-| OCaml | `external f : T = "c_name"` | キーワード | C のスタブ | 信用する | なし |
-| Idris 2 | `%foreign "C:fn,lib"` | 指示子 | C の共有ライブラリなど | `PrimIO` ならエフェクトあり、ほかは純粋と信用する | なし |
-| Koka | `extern f(x : T) : eff R { c "…"; js "…" }` | キーワード | C・C#・JS | 宣言のエフェクトを信用する | なし |
-| Rust | `unsafe extern "C" { safe fn f(); }` | キーワード | C の ABI | エフェクトはない。2024 版から `unsafe extern` が必須 | なし |
-| Roc | アプリケーションには外部の関数がない | — | プラットフォームのホスト | 効果はすべてプラットフォームが与える | プラットフォームが拒否や確認を行える |
-| Flix | `import java.lang.Math` | import | JVM | Java の呼び出しには必ず `IO` が付き、`unsafe` で外す | なし |
-| Deno | `Deno.dlopen(path, {…})` | 実行時の API | C の ABI | — | `--allow-ffi` が要る |
-| Node.js | ネイティブのアドオン、WASI、FFI | 実行時の API | C・C++ | — | `--permission` の下では `--allow-addons` などが要る |
-| Extism | `#[host_fn] extern "ExtismHost" { … }` | 属性（マクロ） | ホストの関数 | 呼び出しは `unsafe` | マニフェストの `allowed_hosts`・`allowed_paths`（既定は拒否） |
-| Wasmtime・WASI | WIT の `world` の `import`・`export` | IDL | ホストが与える関数 | — | 能力に基づく。与えたディレクトリにだけ触れる |
-| Elm | `port f : T -> Cmd msg` | キーワード（`port`） | JS とのメッセージ | `Cmd`・`Sub` だけ | パッケージでは使えない |
+| Gleam | Attaches `@external(erlang, "m", "f")` to a bodyless function; can have a Gleam fallback body | Attribute | Erlang functions, JS modules | Types are trusted | None |
+| PureScript | `foreign import f :: T` | Keyword | JS modules | Effectful functions declare returning `Effect`; declarations are trusted | None |
+| Haskell 2010 | `foreign import ccall "h f" f :: T` | Keyword (`foreign`) | C | `IO` or pure (a pure declaration asserts it is a "true function") | None |
+| OCaml | `external f : T = "c_name"` | Keyword | C stubs | Trusted | None |
+| Idris 2 | `%foreign "C:fn,lib"` | Directive | C shared libraries, etc. | `PrimIO` has effects; others are trusted as pure | None |
+| Koka | `extern f(x : T) : eff R { c "…"; js "…" }` | Keyword | C, C#, JS | Declared effects are trusted | None |
+| Rust | `unsafe extern "C" { safe fn f(); }` | Keyword | C ABI | No effects; `unsafe extern` required since 2024 edition | None |
+| Roc | Applications have no external functions | — | Platform host | All effects supplied by platform | Platform can deny or prompt |
+| Flix | `import java.lang.Math` | import | JVM | Java calls always get `IO`; removed with `unsafe` | None |
+| Deno | `Deno.dlopen(path, {…})` | Runtime API | C ABI | — | Requires `--allow-ffi` |
+| Node.js | Native addons, WASI, FFI | Runtime API | C, C++ | — | Requires `--allow-addons`, etc. under `--permission` |
+| Extism | `#[host_fn] extern "ExtismHost" { … }` | Attribute (macro) | Host functions | Calls are `unsafe` | Manifest `allowed_hosts`, `allowed_paths` (deny by default) |
+| Wasmtime / WASI | `import` / `export` in WIT `world` | IDL | Host-supplied functions | — | Capability-based; accesses only granted directories |
+| Elm | `port f : T -> Cmd msg` | Keyword (`port`) | Messages with JS | `Cmd` and `Sub` only | Cannot be used in packages |
 
-- Gleam は v0.30 で `external fn`・`external type` のキーワードの形を非推奨にし、v0.31 で削除した。属性の形にした理由を、宣言の見出しが一つにまとまって対象ごとの定義が揃うこと、文書を一箇所に書けること、コンパイラが対象を推論できることとする。命名について、保守者は「Attribute is the name for metadata attached to code in all the languages I checked」と書く。
-- Rust の言語リファレンスは、`extern "Rust"` について「The Rust ABI offers no stability guarantees.」と書く。
-- Rust 2024 は `unsafe extern` を必須にした。理由を、宣言のシグネチャが正しいことは宣言を書いた者の責任であり、誤れば未定義の動作になりうることを示すためとする。
-- Deno の文書は、ネイティブのコードは Deno のセキュリティのサンドボックスの外で動き、`--allow-*` の指定によらずシステムコールを直接出せると書き、`--allow-ffi` と `--allow-run` を、コードを信用するかの判断ではすべてを許すのと同じとする。
-- Node.js の権限のモデルは、自らを「seat belt」と呼び、悪意のあるコードに対するセキュリティの保証を与えないとする。
-- Roc の文書は、プラットフォームがすべての IO の基本の操作を独占して管理し、「There are no escape hatches」と書く。
-- Wasmtime の文書は、WASM のインスタンスは明示に結び付けたインタフェースを通してしか外と関われず、システムコールに直接触れないと書く。
+- Gleam deprecated the keyword forms `external fn` and `external type` in v0.30 and removed them in v0.31. Its stated reasons for the attribute form are unifying the declaration header so per-target definitions align, writing documentation in one place, and letting the compiler infer targets. On naming, the maintainer writes "Attribute is the name for metadata attached to code in all the languages I checked".
+- For `extern "Rust"`, the Rust Reference states, "The Rust ABI offers no stability guarantees."
+- Rust 2024 made `unsafe extern` mandatory to indicate that ensuring the declared signature is correct is the responsibility of the author of the declaration and that mistakes can cause undefined behavior.
+- The Deno documentation writes that native code runs outside Deno's security sandbox and can make direct system calls regardless of `--allow-*` flags, treating `--allow-ffi` and `--allow-run` as equivalent to granting everything when deciding whether to trust code.
+- Node.js's permission model describes itself as a "seat belt" and states it does not provide security guarantees against malicious code.
+- Roc's documentation states that the platform exclusively owns and manages all primitive IO operations and writes "There are no escape hatches".
+- Wasmtime's documentation writes that a WASM instance can interact with the outside only through explicitly wired interfaces and cannot directly access system calls.
 
-出典
+Sources
 
 - https://gleam.run/documentation/externals/
 - https://tour.gleam.run/advanced-features/externals/
@@ -1237,31 +1237,31 @@ Map と Set のリテラルを設けず、定数式に `Map.fromList` などを�
 - https://component-model.bytecodealliance.org/design/wit.html
 - https://guide.elm-lang.org/interop/limits.html
 
-### ネットワークの操作と IO の区分
+### Separation of network operations and IO
 
-ネットワークの操作をローカルの IO と分け、`Benitoite.Network` の下に置いて `IO.All` に含めないことを決めるときに使った。
+Used when deciding to separate network operations from local IO, placing them under `Benitoite.Network` and excluding them from `IO.All`.
 
-| 言語 | ネットワークの操作の型・エフェクト | ファイルの操作との関係 | 名前空間 |
+| Language | Type / effect for network operations | Relation to file operations | Namespace |
 |---|---|---|---|
-| Haskell | `IO`（`connect :: Socket -> SockAddr -> IO ()`） | 同じ `IO` | `Network.*`（`network` パッケージ。`System.IO` と別） |
-| Koka | `net` | `fsys` と別のエフェクト。`io` は `net`・`fsys`・`console` などをまとめた別名 | `std/core` |
-| Flix | `IO`。ライブラリのエフェクト `Http` | `IO` の説明に「accessing the network」を含める。ファイルは `FileSystem` | `Net.Http` |
-| OCaml Eio | 権限の値 `env#net` | ファイルシステムの `env#fs` と別の値 | `Eio.Net` |
-| Unison | `{IO, Exception}` | 同じ `IO` | `io.clientSocket`（`io` の下） |
-| Idris 2 | `HasIO io => … -> io ResultCode` | 同じ `HasIO` | `Network.Socket` |
-| Lean 4 | `IO`・`Async` | 同じ `IO` | `Std.Net`・`Std.Async.TCP` |
-| Effekt | `Exception[IOError]` | 同じ形 | `io/network`（`io/filesystem` と並ぶ） |
-| Scala（fs2） | `F[_]` の型クラス `Network` | `Files` と並ぶ型クラス | `fs2.io.net`（`fs2.io.file` と並ぶ） |
-| PureScript | `Effect` | 同じ `Effect` | Node の束縛のパッケージ |
-| Roc（basic-cli） | 作用を持つ関数の矢印 `=>` | 同じ `=>` | `Http`・`Tcp`・`File` が同じ階層 |
-| Elm | `Cmd`・`Task` | ファイルの操作を持たない | `Http` |
+| Haskell | `IO` (`connect :: Socket -> SockAddr -> IO ()`) | Same `IO` | `Network.*` (`network` package; separate from `System.IO`) |
+| Koka | `net` | Separate effect from `fsys`; `io` is an alias grouping `net`, `fsys`, `console`, etc. | `std/core` |
+| Flix | `IO`; library effect `Http` | Description of `IO` includes "accessing the network"; files use `FileSystem` | `Net.Http` |
+| OCaml Eio | Permission value `env#net` | Separate value from filesystem `env#fs` | `Eio.Net` |
+| Unison | `{IO, Exception}` | Same `IO` | `io.clientSocket` (under `io`) |
+| Idris 2 | `HasIO io => … -> io ResultCode` | Same `HasIO` | `Network.Socket` |
+| Lean 4 | `IO`, `Async` | Same `IO` | `Std.Net`, `Std.Async.TCP` |
+| Effekt | `Exception[IOError]` | Same form | `io/network` (alongside `io/filesystem`) |
+| Scala (fs2) | Type class `Network` over `F[_]` | Type class alongside `Files` | `fs2.io.net` (alongside `fs2.io.file`) |
+| PureScript | `Effect` | Same `Effect` | Node-bindings package |
+| Roc (basic-cli) | Effectful function arrow `=>` | Same `=>` | `Http`, `Tcp`, `File` at same level |
+| Elm | `Cmd`, `Task` | Has no file operations | `Http` |
 
-- Flix の文書は「The `IO` effect represents any action that interacts with the world outside the program. Such actions include printing to the console, creating, reading, and writing files, accessing the network, and more.」と書く。
-- Koka の `std/core` は「The `:net` effect signifies a function may access the network」と書き、`pub alias ioc-total = <ndet,console,net,fsys,ui,st<global>>`、`pub alias io = <exn,ioc>` と定める。
-- Haskell の base は、`IO a` を「a computation which, when performed, does some I/O before returning a value of type `a`」と書く。
-- OCaml Eio の README は「Only `env`'s network access is used, so we know this program doesn't access the filesystem」と書く。
+- Flix's documentation writes: "The `IO` effect represents any action that interacts with the world outside the program. Such actions include printing to the console, creating, reading, and writing files, accessing the network, and more."
+- Koka's `std/core` writes "The `:net` effect signifies a function may access the network" and defines `pub alias ioc-total = <ndet,console,net,fsys,ui,st<global>>` and `pub alias io = <exn,ioc>`.
+- Haskell's base describes `IO a` as "a computation which, when performed, does some I/O before returning a value of type `a`".
+- OCaml Eio's README writes "Only `env`'s network access is used, so we know this program doesn't access the filesystem".
 
-出典:
+Sources:
 
 - https://hackage-content.haskell.org/package/network-3.2.9.0/docs/Network-Socket.html
 - https://hackage-content.haskell.org/package/base-4.22.0.0/docs/System-IO.html
@@ -1278,33 +1278,33 @@ Map と Set のリテラルを設けず、定数式に `Map.fromList` などを�
 - https://github.com/roc-lang/basic-cli/tree/main/platform
 - https://github.com/elm/http/blob/master/src/Http.elm
 
-### 標準ライブラリの HTTP
+### HTTP in the standard library
 
-標準ライブラリの HTTP の範囲（TLS のない HTTP サーバと、HTTPS を含む HTTP クライアント）と、HTTP サーバを待ち受けのリソースの層と `Http.serve` の二層で提供することを決めるときに使った。
+Used when deciding the scope of HTTP in the standard library (an HTTP server without TLS and an HTTP client including HTTPS) and providing the HTTP server in two layers: a listener resource layer and `Http.serve`.
 
-凡例: ✓ は標準ライブラリにある。pkg はパッケージに任せる。
+Legend: ✓ is in the standard library. pkg is left to external packages.
 
-| 言語 | サーバ | クライアント | HTTPS のクライアント | TCP | サーバの形 | 経路の振り分け |
+| Language | Server | Client | HTTPS client | TCP | Server style | Routing |
 |---|---|---|---|---|---|---|
-| Go（`net/http`） | ✓ | ✓ | ✓ | ✓ | 一つの要求ごとの関数が `ResponseWriter` に書く | ✓（1.22 から方法と `{名前}` の型板） |
-| Python | ✓（`http.server`） | ✓（`urllib.request`） | ✓ | ✓ | 要求の方法ごとのメソッドが書き込む | なし |
-| Java | ✓（`jdk.httpserver`） | ✓（11 から `java.net.http`） | ✓ | ✓ | `HttpExchange` に書き込む | パスの前方一致だけ |
-| Dart（`dart:io`） | ✓ | ✓ | ✓ | ✓ | 要求の流れを繰り返し、書き込む | なし |
-| Erlang/OTP（`inets`） | ✓（`httpd`） | ✓（`httpc`） | ✓ | ✓ | コールバックのモジュール | なし |
-| Ruby | pkg（3.0 で WEBrick を外した） | ✓（`Net::HTTP`） | ✓ | ✓ | — | — |
-| Deno | ✓（`Deno.serve`） | ✓（`fetch`） | ✓ | ✓ | 要求から応答への関数 | なし（`URLPattern`） |
-| Bun | ✓（`Bun.serve`） | ✓（`fetch`） | ✓ | ✓ | 要求から応答への関数 | ✓（1.2.3 から `routes`） |
-| Racket | ✓（本体の配布に含む） | ✓ | ✓ | ✓ | 要求から応答への関数 | なし |
-| Roc（basic-webserver） | 基盤 | 基盤 | 基盤 | 基盤 | 要求から応答への関数 | なし |
-| Julia | pkg | ✓（`Downloads`） | ✓ | ✓ | — | — |
-| Gleam・Haskell・OCaml・Rust | pkg | pkg | pkg | Haskell 以外は ✓ | Gleam の Wisp は要求から応答への関数 | — |
+| Go (`net/http`) | ✓ | ✓ | ✓ | ✓ | Per-request function writes to `ResponseWriter` | ✓ (method and `{name}` patterns since 1.22) |
+| Python | ✓ (`http.server`) | ✓ (`urllib.request`) | ✓ | ✓ | Per-HTTP-method methods write response | None |
+| Java | ✓ (`jdk.httpserver`) | ✓ (`java.net.http` since 11) | ✓ | ✓ | Writes to `HttpExchange` | Path prefix match only |
+| Dart (`dart:io`) | ✓ | ✓ | ✓ | ✓ | Iterates over request stream and writes | None |
+| Erlang/OTP (`inets`) | ✓ (`httpd`) | ✓ (`httpc`) | ✓ | ✓ | Callback module | None |
+| Ruby | pkg (WEBrick removed in 3.0) | ✓ (`Net::HTTP`) | ✓ | ✓ | — | — |
+| Deno | ✓ (`Deno.serve`) | ✓ (`fetch`) | ✓ | ✓ | Function from request to response | None (`URLPattern`) |
+| Bun | ✓ (`Bun.serve`) | ✓ (`fetch`) | ✓ | ✓ | Function from request to response | ✓ (`routes` since 1.2.3) |
+| Racket | ✓ (included in main distribution) | ✓ | ✓ | ✓ | Function from request to response | None |
+| Roc (basic-webserver) | platform | platform | platform | platform | Function from request to response | None |
+| Julia | pkg | ✓ (`Downloads`) | ✓ | ✓ | — | — |
+| Gleam / Haskell / OCaml / Rust | pkg | pkg | pkg | ✓ except Haskell | Gleam's Wisp is a function from request to response | — |
 
-- Python の文書は「`http.server` is not recommended for production. It only implements basic security checks.」と書く。
-- Java の文書は、`SimpleFileServer` を「intended for testing, development and debugging purposes only」と書く。
-- Ruby 3.0 のリリースの告知は、WEBrick を標準ライブラリから外したと書く。
-- JSON の応答を作る補助の関数は、Web の標準の `Response.json`（Deno・Bun）にある。
+- Python's documentation writes "`http.server` is not recommended for production. It only implements basic security checks."
+- Java's documentation describes `SimpleFileServer` as "intended for testing, development and debugging purposes only".
+- The Ruby 3.0 release announcement states that WEBrick was removed from the standard library.
+- A helper function for constructing JSON responses exists in the Web standard `Response.json` (Deno, Bun).
 
-出典:
+Sources:
 
 - https://pkg.go.dev/net/http
 - https://go.dev/blog/routing-enhancements
@@ -1322,26 +1322,26 @@ Map と Set のリテラルを設けず、定数式に `Map.fromList` などを�
 - https://docs.julialang.org/en/v1/stdlib/Sockets/
 - https://github.com/gleam-wisp/wisp
 
-### ネットワークの権限
+### Network permissions
 
-ネットワークの操作の権限を検討するときに使った。初回リリース版は、ネットワークの操作を組み込みのエフェクトで静的に追跡し、待ち受け（`Http.Listen`）と接続（`Http.Connect`）を別のエフェクトとする。実行時の権限制御で対象をどう書き、いつ判定するかは、初回リリース版に含めない（docs/todo の TODO-141）。
+Used when considering permissions for network operations. The first release tracks network operations statically with built-in effects, separating listening (`Http.Listen`) and connecting (`Http.Connect`) into distinct effects. How to specify targets and when to check them in runtime permission control are not included in the first release (TODO-324 in docs/todo).
 
-| 実行環境・仕組み | 待ち受けと接続 | 指定の単位 | 判定の時点 |
+| Runtime / mechanism | Listening and connecting | Granularity of specification | Time of check |
 |---|---|---|---|
-| Deno 2 | `--allow-net` の一つで両方 | ホストの名前か IP アドレス、ポートは省ける（省くとすべてのポート）。サブドメインは明示しない限り含めない | 書かれた名前で許可を判定する。名前解決の後は拒否の規則だけで判定する |
-| Node.js | `--allow-net`（v25 から。開発中） | すべてか無しか | — |
-| Java の `SocketPermission`（JDK 24 で廃止） | `connect`・`listen`・`accept`・`resolve` を分ける | ホストとポートの範囲。`*.` の前置のワイルドカード | — |
-| Linux Landlock | バインドと接続を分ける（ABI 4、Linux 6.7） | TCP のポートだけ（アドレスを指定できない） | カーネル |
-| OpenBSD の `pledge` | `inet` で両方 | すべてか無しか | カーネル |
-| macOS の sandbox のプロファイル | `network-bind`・`network-inbound`・`network-outbound` | ローカルとリモートのアドレスとポート | カーネル |
-| wasmtime | CLI は `inherit-network` などすべてか無しか。埋め込み API は `TcpBind`・`TcpListen`・`TcpConnect` を分ける | 埋め込み API はソケットのアドレス | ホスト |
-| Roc（basic-webserver） | 許可の仕組みはない | — | — |
+| Deno 2 | Both under a single `--allow-net` | Hostname or IP address; port optional (omitting means all ports); subdomains excluded unless explicit | Allow checked on written name; after name resolution, only deny rules are checked |
+| Node.js | `--allow-net` (since v25; in development) | All or nothing | — |
+| Java's `SocketPermission` (discontinued in JDK 24) | Separates `connect`, `listen`, `accept`, `resolve` | Host and port range; leading `*.` wildcard | — |
+| Linux Landlock | Separates bind and connect (ABI 4, Linux 6.7) | TCP ports only (cannot specify addresses) | Kernel |
+| OpenBSD `pledge` | Both under `inet` | All or nothing | Kernel |
+| macOS sandbox profiles | `network-bind`, `network-inbound`, `network-outbound` | Local and remote addresses and ports | Kernel |
+| wasmtime | CLI is all or nothing (`inherit-network`, etc.); embedding API separates `TcpBind`, `TcpListen`, `TcpConnect` | Embedding API uses socket addresses | Host |
+| Roc (basic-webserver) | No permission mechanism | — | — |
 
-- Deno の `Deno.serve` の既定の待ち受けは `0.0.0.0` の 8000 番である。Roc の basic-webserver の既定は `127.0.0.1:8000` だけである。
-- Deno のソースの許可の判定には、名前解決の後の IP アドレスについて「Only checks deny rules — the allow check has already been performed against the original hostname.」とある。
-- macOS の `sandbox-exec` のマニュアルは、このコマンドを「DEPRECATED」と書く。
+- Deno's `Deno.serve` listens on `0.0.0.0` port 8000 by default. Roc's basic-webserver defaults to `127.0.0.1:8000` only.
+- Deno's permission check source comments on post-resolution IP addresses: "Only checks deny rules — the allow check has already been performed against the original hostname."
+- The macOS `sandbox-exec` manual marks the command "DEPRECATED".
 
-出典:
+Sources:
 
 - https://github.com/denoland/docs/blob/main/runtime/reference/permissions.md
 - https://github.com/denoland/deno/blob/main/runtime/permissions/lib.rs
@@ -1354,40 +1354,40 @@ Map と Set のリテラルを設けず、定数式に `Map.fromList` などを�
 - https://github.com/bytecodealliance/wasmtime/blob/main/crates/cli-flags/src/lib.rs
 - https://github.com/roc-lang/basic-webserver/blob/main/README.md
 
-### HTTP と TLS のクレート
+### HTTP and TLS crates
 
-HTTP のサーバを httparse と mio の上に自作し、クライアントに ureq と rustls を使うことを決めるときに使った。ライセンスは crates.io に登録された値（2026-09-28 の最新の版）である。
+Used when deciding to build the HTTP server in-house on top of httparse and mio and to use ureq and rustls for the client. Licenses are the values registered on crates.io (latest versions as of 2026-09-28).
 
-| クレート | 版 | ライセンス | C・アセンブリ | 注意 |
+| Crate | Version | License | C / assembly | Notes |
 |---|---|---|---|---|
-| `hyper` | 1.11.1 | MIT | なし | `tokio` に必ず依存する |
-| `tiny_http` | 0.12.0 | MIT OR Apache-2.0 | なし | 最後の版は 2022 年 |
-| `httparse` | 1.10.1 | MIT OR Apache-2.0 | なし | 依存がなく、入出力を持たない |
-| `mio` | 1.2.3 | MIT | なし | `tokio` に依存しない |
-| `ureq` | 3.4.2 | MIT OR Apache-2.0 | 既定の機能では `ring` を通してあり | 同期の API。既定の機能は `webpki-roots` を使う |
-| `reqwest` | 0.13.5 | MIT OR Apache-2.0 | 既定の機能ではあり | `tokio` を使う |
-| `attohttpc` | 0.31.0 | MPL-2.0 | — | コピーレフトのライセンス |
-| `rustls` | 0.23.45 | Apache-2.0 OR ISC OR MIT | 既定の provider（`aws-lc-rs`）を通してあり | provider を選べる |
-| `ring` | 0.17.14 | Apache-2.0 AND ISC | あり（C コンパイラを要する） | 耐量子の鍵交換を持たない |
-| `aws-lc-rs` | 1.18.1 | ISC AND (Apache-2.0 OR ISC) | `aws-lc-sys` を通してあり | rustls の推奨 |
-| `aws-lc-sys` | 0.45.0 | ISC AND (Apache-2.0 OR ISC) AND Apache-2.0 AND MIT AND BSD-3-Clause AND (Apache-2.0 OR ISC OR MIT) AND (Apache-2.0 OR ISC OR MIT-0) | あり（C コンパイラを要する） | AWS-LC の C のソースを同梱する |
-| `graviola`・`rustls-graviola` | 0.4.1・0.4.0 | Apache-2.0 OR ISC OR MIT-0 | Rust の中のアセンブリだけ（C コンパイラを要しない） | x86_64 と aarch64 だけ。新しいクレート |
-| `rustls-rustcrypto` | 0.0.2-alpha | MIT OR Apache-2.0 | なし | alpha 版 |
-| `native-tls` | 0.2.18 | MIT OR Apache-2.0 | Linux では OpenSSL | OS の TLS を使う |
-| `webpki-roots` | 1.0.9 | CDLA-Permissive-2.0 | なし | 許可の一覧にないライセンス |
-| `rustls-native-certs` | 0.8.4 | Apache-2.0 OR ISC OR MIT | なし | OS のルート証明書を読む |
-| `rustls-platform-verifier` | 0.7.1 | MIT OR Apache-2.0 | なし | OS の検証を使う。`webpki-root-certs` は wasm32 のときだけ |
+| `hyper` | 1.11.1 | MIT | None | Always depends on `tokio` |
+| `tiny_http` | 0.12.0 | MIT OR Apache-2.0 | None | Last release in 2022 |
+| `httparse` | 1.10.1 | MIT OR Apache-2.0 | None | Zero dependencies and no IO |
+| `mio` | 1.2.3 | MIT | None | Does not depend on `tokio` |
+| `ureq` | 3.4.2 | MIT OR Apache-2.0 | Yes via `ring` under default features | Synchronous API; default features use `webpki-roots` |
+| `reqwest` | 0.13.5 | MIT OR Apache-2.0 | Yes under default features | Uses `tokio` |
+| `attohttpc` | 0.31.0 | MPL-2.0 | — | Copyleft license |
+| `rustls` | 0.23.45 | Apache-2.0 OR ISC OR MIT | Yes via default provider (`aws-lc-rs`) | Provider is selectable |
+| `ring` | 0.17.14 | Apache-2.0 AND ISC | Yes (requires C compiler) | No post-quantum key exchange |
+| `aws-lc-rs` | 1.18.1 | ISC AND (Apache-2.0 OR ISC) | Yes via `aws-lc-sys` | Recommended by rustls |
+| `aws-lc-sys` | 0.45.0 | ISC AND (Apache-2.0 OR ISC) AND Apache-2.0 AND MIT AND BSD-3-Clause AND (Apache-2.0 OR ISC OR MIT) AND (Apache-2.0 OR ISC OR MIT-0) | Yes (requires C compiler) | Bundles AWS-LC C source |
+| `graviola`, `rustls-graviola` | 0.4.1, 0.4.0 | Apache-2.0 OR ISC OR MIT-0 | Assembly inside Rust only (no C compiler required) | x86_64 and aarch64 only; new crate |
+| `rustls-rustcrypto` | 0.0.2-alpha | MIT OR Apache-2.0 | None | Alpha version |
+| `native-tls` | 0.2.18 | MIT OR Apache-2.0 | OpenSSL on Linux | Uses OS TLS |
+| `webpki-roots` | 1.0.9 | CDLA-Permissive-2.0 | None | License not on allowed list |
+| `rustls-native-certs` | 0.8.4 | Apache-2.0 OR ISC OR MIT | None | Reads OS root certificates |
+| `rustls-platform-verifier` | 0.7.1 | MIT OR Apache-2.0 | None | Uses OS verification; `webpki-root-certs` only on wasm32 |
 
-- AWS-LC の LICENSE は、BoringSSL（ISC か Apache-2.0）、OpenSSL と SSLeay（Apache-2.0）、Fiat Cryptography（MIT）、乱数の部分（BSD-3-Clause）、s2n-bignum（Apache-2.0 OR ISC OR MIT-0）の出所ごとに、元のライセンスを残す。
-- aws-lc-rs の README は「This library is licensed under the Apache-2.0 or the ISC License.」と書く。これは `aws-lc-rs` のクレートの記述であり、`aws-lc-sys` は上の表のライセンスを持つ。
-- rustls の README は、`aws-lc-rs` の provider を推奨し、`ring` の provider は「does not support post-quantum algorithms」と書く。
-- graviola の README は「no C compiler, assembler or other tooling needed: just the Rust compiler」「This project is very new, so exercise due caution.」と書く。x86_64 では `aes`・`ssse3`・`avx`・`avx2`・`adx`・`bmi2`・`pclmulqdq` の CPU の機能を、aarch64 では `aes`・`sha2`・`pmull`・`neon` を要する。
-- `rustls-rustcrypto` の README は「USE THIS AT YOUR OWN RISK! DO NOT USE THIS IN PRODUCTION」と書く。
-- `ureq` の README は、`rustls-no-provider` の機能を使うとき、ルート証明書と provider を agent に設定する必要があると書く。
+- AWS-LC's LICENSE retains original licenses by provenance: BoringSSL (ISC or Apache-2.0), OpenSSL and SSLeay (Apache-2.0), Fiat Cryptography (MIT), RNG portions (BSD-3-Clause), and s2n-bignum (Apache-2.0 OR ISC OR MIT-0).
+- aws-lc-rs's README writes "This library is licensed under the Apache-2.0 or the ISC License." This describes the `aws-lc-rs` crate, while `aws-lc-sys` carries the license in the table above.
+- rustls's README recommends the `aws-lc-rs` provider and writes that the `ring` provider "does not support post-quantum algorithms".
+- graviola's README writes "no C compiler, assembler or other tooling needed: just the Rust compiler" and "This project is very new, so exercise due caution." It requires CPU features `aes`, `ssse3`, `avx`, `avx2`, `adx`, `bmi2`, `pclmulqdq` on x86_64, and `aes`, `sha2`, `pmull`, `neon` on aarch64.
+- `rustls-rustcrypto`'s README writes "USE THIS AT YOUR OWN RISK! DO NOT USE THIS IN PRODUCTION".
+- `ureq`'s README writes that when using the `rustls-no-provider` feature, root certificates and a provider need to be configured on the agent.
 
-出典:
+Sources:
 
-- https://crates.io/api/v1/crates/（各クレートの登録情報）
+- https://crates.io/api/v1/crates/ (registration information for each crate)
 - https://github.com/aws/aws-lc/blob/main/LICENSE
 - https://github.com/aws/aws-lc-rs
 - https://github.com/rustls/rustls/blob/main/README.md
@@ -1397,29 +1397,29 @@ HTTP のサーバを httparse と mio の上に自作し、クライアントに
 - https://github.com/rustls/rustls-platform-verifier/blob/main/rustls-platform-verifier/Cargo.toml
 - https://github.com/briansmith/ring/blob/main/BUILDING.md
 
-### IO の失敗の種類
+### Kinds of IO failures
 
-`IOErrorKind` の 9 個の構成子と、ネットワークの失敗を表す `NetworkError`・`NetworkErrorKind` を決めるときに使った。
+Used when deciding the 9 constructors of `IOErrorKind` and `NetworkError` / `NetworkErrorKind` for representing network failures.
 
-| 言語 | 表し方 | 種類の数 | ネットワークの失敗 | 種類を加えたときの扱い |
+| Language | Representation | Number of kinds | Network failures | Handling when adding new kinds |
 |---|---|---|---|---|
-| Rust | 列挙 `std::io::ErrorKind` | 安定版で 40 近く（1.0 で 16。1.83 で 15、1.85 で 2、1.87 で 1 を加えた） | ConnectionRefused・ConnectionReset・ConnectionAborted・TimedOut・AddrInUse・HostUnreachable など。名前解決の失敗の種類はない | `#[non_exhaustive]` で、定義したクレートの外の `match` に `_` を必須にする |
-| Python | `OSError` のサブクラス（PEP 3151） | 15 ほど | ConnectionRefusedError・ConnectionResetError・TimeoutError など。名前解決の失敗は `socket.gaierror` | サブクラスの階層を `except` で捕らえるので、網羅性はない |
-| Go | 番兵の値（`io/fs`）と `errors.Is` | 5（ErrInvalid・ErrPermission・ErrExist・ErrNotExist・ErrClosed） | `net.Error` の `Timeout()`、`DNSError` の `IsNotFound` | 判定の関数なので、網羅性はない |
-| Deno | `Deno.errors` のクラス | 25 | ConnectionRefused・ConnectionReset・TimedOut・AddrInUse など | クラスなので、網羅性はない |
-| Haskell | 見せない型 `IOErrorType` と判定の関数 | 9 の判定の関数 | — | 構成子を見せないので、加えても壊れない |
-| Node.js | `error.code` の文字列 | 開いた集合 | ECONNREFUSED・ECONNRESET・ETIMEDOUT・ENOTFOUND など | 文字列なので、網羅性はない |
-| Gleam（simplifile） | 列挙 `FileError` | POSIX のエラー番号ごとの 51 と `NotUtf8`・`Unknown` | — | 網羅性の検査があり、加えると互換性を壊す（推定） |
-| Java | 例外のサブクラス | NIO のファイルの例外が 8 | ConnectException・SocketTimeoutException・UnknownHostException | 例外の階層なので、網羅性はない |
-| Flix | 列挙 `IoError.ErrorKind` | 18 | ConnectionFailed（まとめて一つ）・Timeout・UnknownHost | 普通の列挙 |
-| Swift | 凍結しない列挙 | — | — | `@unknown default` を必須にし、既知の構成子を扱い漏らすと警告する（Swift 5.0、SE-0192） |
+| Rust | Enum `std::io::ErrorKind` | Nearly 40 in stable (16 in 1.0; added 15 in 1.83, 2 in 1.85, 1 in 1.87) | ConnectionRefused, ConnectionReset, ConnectionAborted, TimedOut, AddrInUse, HostUnreachable, etc.; no kind for name-resolution failure | `#[non_exhaustive]` requires `_` in `match` outside the defining crate |
+| Python | Subclasses of `OSError` (PEP 3151) | About 15 | ConnectionRefusedError, ConnectionResetError, TimeoutError, etc.; name-resolution failure is `socket.gaierror` | Caught via subclass hierarchy in `except`, so no exhaustiveness |
+| Go | Sentinel values (`io/fs`) and `errors.Is` | 5 (ErrInvalid, ErrPermission, ErrExist, ErrNotExist, ErrClosed) | `Timeout()` on `net.Error`, `IsNotFound` on `DNSError` | Predicate functions, so no exhaustiveness |
+| Deno | Classes in `Deno.errors` | 25 | ConnectionRefused, ConnectionReset, TimedOut, AddrInUse, etc. | Classes, so no exhaustiveness |
+| Haskell | Opaque type `IOErrorType` and predicate functions | 9 predicate functions | — | Constructors are hidden, so adding kinds does not break callers |
+| Node.js | `error.code` strings | Open set | ECONNREFUSED, ECONNRESET, ETIMEDOUT, ENOTFOUND, etc. | Strings, so no exhaustiveness |
+| Gleam (simplifile) | Enum `FileError` | 51 per POSIX errno plus `NotUtf8`, `Unknown` | — | Has exhaustiveness checking, so adding breaks compatibility (inferred) |
+| Java | Exception subclasses | 8 NIO file exceptions | ConnectException, SocketTimeoutException, UnknownHostException | Exception hierarchy, so no exhaustiveness |
+| Flix | Enum `IoError.ErrorKind` | 18 | ConnectionFailed (grouped into one), Timeout, UnknownHost | Ordinary enum |
+| Swift | Non-frozen enums | — | — | Requires `@unknown default` and warns on missing known constructors (Swift 5.0, SE-0192) |
 
-- Rust の文書は、`ErrorKind` について「This list is intended to grow over time and it is not recommended to exhaustively match against it.」と書く。`Other` は標準ライブラリが使わず、分類していない OS の誤りは隠れた `Uncategorized` に入り、ソースのコメントは「It is not recommended to match an error against `Uncategorized`; use a wildcard match (`_`) instead.」と書く。
-- PEP 3151 は、エラー番号をすべて写すことを「Trying to map all errno mnemonics, indeed, seems foolish, pointless, and would pollute the root namespace.」と書く。
-- Deno は、実行環境の権限による拒否（`NotCapable`）を、OS による拒否（`PermissionDenied`）と分ける。
-- どの言語も「その他」を持つ（Rust の `Other`・`Uncategorized`、simplifile の `Unknown`、OCaml の `EUNKNOWNERR`、Flix の `Other`）。
+- Rust's documentation writes about `ErrorKind`: "This list is intended to grow over time and it is not recommended to exhaustively match against it." `Other` is not used by the standard library; unclassified OS errors go into the hidden `Uncategorized`, and source comments state "It is not recommended to match an error against `Uncategorized`; use a wildcard match (`_`) instead."
+- PEP 3151 writes about mapping all error numbers: "Trying to map all errno mnemonics, indeed, seems foolish, pointless, and would pollute the root namespace."
+- Deno separates runtime permission denial (`NotCapable`) from OS denial (`PermissionDenied`).
+- Every language has an "other" bucket (Rust's `Other` and `Uncategorized`, simplifile's `Unknown`, OCaml's `EUNKNOWNERR`, Flix's `Other`).
 
-出典:
+Sources:
 
 - https://doc.rust-lang.org/std/io/enum.ErrorKind.html
 - https://github.com/rust-lang/rust/blob/master/library/core/src/io/error.rs
@@ -1437,51 +1437,51 @@ HTTP のサーバを httparse と mio の上に自作し、クライアントに
 - https://github.com/swiftlang/swift-evolution/blob/main/proposals/0192-non-exhaustive-enums.md
 - https://ocaml.org/manual/api/Unix.html
 
-### 算術の失敗の扱い
+### Handling arithmetic failures
 
-実行時エラーを起こしうることを型にもエフェクトにも表さないことを決めるときに使った。
+Used when deciding not to represent the possibility of runtime errors in types or effects.
 
-| 言語 | 整数 | 溢れ | 0 による除算 | 型・エフェクトへの表れ | 失敗を値で返す版 |
+| Language | Integers | Overflow | Division by 0 | Appearance in types / effects | Value-returning failure variants |
 |---|---|---|---|---|---|
-| Koka | 任意精度 | 起きない | 0 を返す（`D/0 == 0`） | 算術には `exn` を付けない。明示的に部分的な関数（`unjust` など）に `exn` | — |
-| Flix | 固定幅 | 文書に記載なし | 0 を返す | なし | 変換だけ `Option` |
-| Gleam | Erlang では任意精度、JavaScript では倍精度の浮動小数 | Erlang では起きない | 0 を返す（`Int` と `Float`） | なし | `int.divide` などが `Result` |
-| Elm | 32 bit の範囲で定義 | 実行環境による | `//` は 0 を返す。`modBy 0` は止まる | なし | — |
-| Roc | 固定幅 | 止まる | — | なし | `plus_try` などが `Try`。回り込みと飽和の版もある |
-| Pony | 固定幅 | 回り込む | 0 を返す | 部分的な演算子 `+?`・`/?` は `?` で型に現れる | `addc` などが組を返す |
-| Swift | 固定幅 | 止まる（trap） | 止まる | なし | `&+` は回り込み |
-| Rust | 固定幅 | デバッグでは panic、リリースでは回り込み | panic | なし | `checked_*`・`wrapping_*`・`overflowing_*`・`saturating_*` |
-| Zig | 固定幅 | 不正な振る舞い（安全検査で止まる） | 不正な振る舞い | なし | `+%`（回り込み）・`+\|`（飽和） |
-| Haskell | `Int` は固定幅、`Integer` は任意精度 | 報告書は未定義とする | 例外 `DivideByZero` | なし | — |
-| OCaml | 63 bit | 回り込む | 例外 `Division_by_zero` | なし | — |
-| Lean 4 | `Nat` は任意精度、固定幅の型もある | 固定幅は回り込む | `Nat` は 0 を返す | なし | — |
-| Idris 2 | `Nat` | — | 除数が 0 でない証明を要する関数と、`partial` の関数がある | 証明と全域性の検査 | — |
-| Python | 任意精度 | 起きない | 例外 `ZeroDivisionError` | なし | — |
+| Koka | Arbitrary precision | Does not occur | Returns 0 (`D/0 == 0`) | Does not attach `exn` to arithmetic; explicitly partial functions (such as `unjust`) carry `exn` | — |
+| Flix | Fixed width | Not stated in documentation | Returns 0 | None | Only conversions return `Option` |
+| Gleam | Arbitrary precision on Erlang; double-precision float on JavaScript | Does not occur on Erlang | Returns 0 (`Int` and `Float`) | None | `int.divide`, etc. return `Result` |
+| Elm | Defined over 32 bit range | Depends on runtime | `//` returns 0; `modBy 0` crashes | None | — |
+| Roc | Fixed width | Stops | — | None | `plus_try`, etc. return `Try`; wrapping and saturating variants also exist |
+| Pony | Fixed width | Wraps | Returns 0 | Partial operators `+?`, `/?` appear in types with `?` | `addc`, etc. return tuples |
+| Swift | Fixed width | Stops (trap) | Stops | None | `&+` wraps |
+| Rust | Fixed width | Panics in debug, wraps in release | Panics | None | `checked_*`, `wrapping_*`, `overflowing_*`, `saturating_*` |
+| Zig | Fixed width | Illegal behavior (stops under safety checks) | Illegal behavior | None | `+%` (wrapping), `+\|` (saturating) |
+| Haskell | `Int` is fixed width; `Integer` is arbitrary precision | Report leaves undefined | Exception `DivideByZero` | None | — |
+| OCaml | 63 bit | Wraps | Exception `Division_by_zero` | None | — |
+| Lean 4 | `Nat` is arbitrary precision; fixed-width types also exist | Fixed width wraps | `Nat` returns 0 | None | — |
+| Idris 2 | `Nat` | — | Functions requiring proof of nonzero divisor and `partial` functions | Proofs and totality checking | — |
+| Python | Arbitrary precision | Does not occur | Exception `ZeroDivisionError` | None | — |
 
-- Koka の文書は、効果を持たない関数を `total` とし、「a `total` function is truly total in the mathematical sense」と書く。例外を投げうる関数を `exn`、停止しないかもしれない関数を `div` とする。
-- Rust の RFC 560 は、整数の溢れを「a program error (but not undefined behavior in the C sense)」とし、溢れの扱いを型で区別する案を「Vec<u8> and Vec<u8c> are incompatible」として退けた。
-- Flix の文書は、0 で割った値を 0 と定めたことを「Controversial」と書く。Pony の文書は「might lead to silent errors」と書く。
-- Gleam の文書は「Gleam does not have partial functions and operators in core so instead division by zero returns zero.」と書く。
+- Koka's documentation calls functions with no effects `total` and writes "a `total` function is truly total in the mathematical sense". Functions that can raise exceptions carry `exn`, and functions that might not terminate carry `div`.
+- Rust RFC 560 describes integer overflow as "a program error (but not undefined behavior in the C sense)" and rejected distinguishing overflow behavior by type noting "Vec<u8> and Vec<u8c> are incompatible".
+- Flix's documentation calls defining division by 0 as 0 "Controversial". Pony's documentation writes "might lead to silent errors".
+- Gleam's documentation writes "Gleam does not have partial functions and operators in core so instead division by zero returns zero."
 
-除数がリテラルの 0 の除算と、範囲を超える整数リテラルを、実行の前に報告するかは次のとおりである。
+Whether division by literal 0 and out-of-range integer literals are reported before execution is as follows.
 
-| 言語 | リテラルの 0 による除算 | 範囲を超える整数リテラル |
+| Language | Division by literal 0 | Out-of-range integer literals |
 |---|---|---|
-| GHC（Haskell） | 報告しない | 警告（`-Woverflowed-literals`） |
-| OCaml | 報告しない | 誤り |
-| Scala 3 | 報告しない（定数の畳み込みで例外が起きても黙る） | 未確認 |
-| Erlang・Elixir | 警告（定数の畳み込みの副産物。「will fail with a 'badarith' exception」） | 整数は任意精度 |
-| Elm・PureScript・Lean・Gleam・Koka | 0 で割った値を 0 と定めるので、該当しない | — |
-| Rust | 誤り（既定で拒否する lint `unconditional_panic`） | 誤り（`arithmetic_overflow`） |
-| Swift | 誤り | 誤り |
-| Go | 誤り（仕様「If the divisor is a constant, it must not be zero.」） | 誤り |
-| C# | 誤り（CS0020） | 未確認 |
-| Kotlin | 警告 | 誤り |
-| Java（javac） | 警告（`-Xlint:divzero`） | 未確認 |
+| GHC (Haskell) | Not reported | Warning (`-Woverflowed-literals`) |
+| OCaml | Not reported | Error |
+| Scala 3 | Not reported (silent even if constant folding raises an exception) | Not verified |
+| Erlang / Elixir | Warning (byproduct of constant folding: "will fail with a 'badarith' exception") | Integers are arbitrary precision |
+| Elm / PureScript / Lean / Gleam / Koka | Not applicable because division by 0 is defined as 0 | — |
+| Rust | Error (deny-by-default lint `unconditional_panic`) | Error (`arithmetic_overflow`) |
+| Swift | Error | Error |
+| Go | Error (spec: "If the divisor is a constant, it must not be zero.") | Error |
+| C# | Error (CS0020) | Not verified |
+| Kotlin | Warning | Error |
+| Java (javac) | Warning (`-Xlint:divzero`) | Not verified |
 
-- Scala 3 のコンパイラのソース（`ConstFold.scala`）は、定数の畳み込みで `ArithmeticException` が起きたときの扱いに「the code will crash at runtime, but that is better than the compiler itself crashing」と書く。
+- The Scala 3 compiler source (`ConstFold.scala`) comments on `ArithmeticException` during constant folding: "the code will crash at runtime, but that is better than the compiler itself crashing".
 
-出典:
+Sources:
 
 - https://koka-lang.github.io/koka/doc/std_core_int.html
 - https://koka-lang.github.io/koka/doc/std_core_exn.html
@@ -1510,33 +1510,33 @@ HTTP のサーバを httparse と mio の上に自作し、クライアントに
 - https://learn.microsoft.com/en-us/dotnet/csharp/misc/cs0020
 - https://docs.oracle.com/en/java/javase/21/docs/specs/man/javac.html
 
-### 構成子の修飾と名前空間
+### Constructor qualification and namespaces
 
-`Option` と `Result` の構成子も型名で修飾して書くことと、大文字の名前の一つの名前空間を決めるときに使った。
+Used when deciding to qualify `Option` and `Result` constructors with the type name as well and to use a single namespace for uppercase names.
 
-| 言語 | Option・Result の書き方 | ほかの型の構成子 | 型と構成子の名前空間 | 期待される型から構成子を補うか |
+| Language | Writing Option / Result | Constructors of other types | Type and constructor namespaces | Infers constructor from expected type? |
 |---|---|---|---|---|
-| Rust | `Some`・`Ok`（prelude が再輸出する） | `Enum::V`（修飾する） | 分ける（型と値） | 補わない（RFC 3444 は未採択） |
-| Swift | `.some`・`.success`、`nil` | `.case` か `Type.case` | 構成子は型のメンバー | 補う（先頭の `.`） |
-| OCaml | `Some`・`Ok` | 修飾しない（モジュールでは修飾できる） | 分ける | 補う（型で決まらなければ最後に定義した型を選ぶ） |
-| Haskell | `Just`・`Right` | 修飾しない | 分ける | 補わない |
-| F# | `Some`・`Ok` | 修飾しない（`RequireQualifiedAccess` で修飾を必須にできる） | 分ける | 未確認 |
-| Elm | `Just`・`Ok`（既定の import） | 修飾しない（モジュールでは修飾できる） | 分ける | 補わない |
-| Gleam | `Ok` は組み込み、`Some` は import するか `option.Some` | 修飾しない（モジュールでは修飾できる） | 分けると見られる | 補わない |
-| Roc | `Ok`・`Err`（Option はない） | `Red` か `Color.Red` | 修飾しない名前は構造的なタグ | 補う（期待される型で名前付きの型に決まる） |
-| Scala 3 | `Some`・`Left`（パッケージ `scala`） | enum は `Color.Red`（`import Color.*` で省ける） | 分ける（型と項） | 補わない（提案は閉じられた） |
-| Lean 4 | `some`（prelude が export する）、`Except.ok` | `T.c` | 階層を持つ一つの名前空間 | 補う（先頭の `.`） |
-| Kotlin | `Result.success(..)`（関数で作る） | `Sealed.Sub` | ─ | 試験的に補う（2.2 以降。通常の解決が失敗したときだけ） |
-| Koka | `Just`・`Ok` | 修飾しない | 型は小文字、構成子は大文字 | 未確認 |
+| Rust | `Some`, `Ok` (re-exported by prelude) | `Enum::V` (qualified) | Separate (types and values) | No (RFC 3444 not adopted) |
+| Swift | `.some`, `.success`, `nil` | `.case` or `Type.case` | Constructors are type members | Yes (leading `.`) |
+| OCaml | `Some`, `Ok` | Unqualified (can qualify with module) | Separate | Yes (if the type does not determine it, the last defined type is chosen) |
+| Haskell | `Just`, `Right` | Unqualified | Separate | No |
+| F# | `Some`, `Ok` | Unqualified (`RequireQualifiedAccess` can require qualification) | Separate | Not verified |
+| Elm | `Just`, `Ok` (default import) | Unqualified (can qualify with module) | Separate | No |
+| Gleam | `Ok` is built-in; `Some` is imported or `option.Some` | Unqualified (can qualify with module) | Appears separate | No |
+| Roc | `Ok`, `Err` (no Option) | `Red` or `Color.Red` | Unqualified names are structural tags | Yes (resolved to nominal type by expected type) |
+| Scala 3 | `Some`, `Left` (package `scala`) | enum uses `Color.Red` (omittable with `import Color.*`) | Separate (types and terms) | No (proposal closed) |
+| Lean 4 | `some` (exported by prelude), `Except.ok` | `T.c` | Single hierarchical namespace | Yes (leading `.`) |
+| Kotlin | `Result.success(..)` (constructed via functions) | `Sealed.Sub` | ─ | Experimental (since 2.2; only when normal resolution fails) |
+| Koka | `Just`, `Ok` | Unqualified | Lowercase types, uppercase constructors | Not verified |
 
-- Rust の RFC 390 は、列挙の構成子を修飾する理由を「Enums are the odd one out」と、手で名前に接頭辞を付ける慣習の解消に求めた。prelude の文書は、`Option` について「its variants are also exported」と書く。
-- OCaml のマニュアルは、型の分からない構成子を最後に定義した型から選ぶ規則について、型の定義の追加や移動、モジュールを開いたことで「may change surreptitiously」と警告する。
-- Scala 3 の先頭の `.` の提案（PR #23801）に、Odersky は「code writers will use it and most likely abuse it, whereas code readers will hate it」と書いた。
-- Kotlin の KEEP は、Swift のような先頭の `.` を「Code that compiled perfectly may now have an ambiguous reading」として採らなかった。
-- Haskell 2010 の報告書は「`Int` may simultaneously be the name of a module, class, and constructor within a single scope」と書く。OCaml のマニュアルは、名前空間を「distinguished both by the context and by the capitalization」とする。
-- Java の言語仕様 7.1 は「A package may not contain two members of the same name, or a compile-time error results.」と書き、パッケージ `mouse` にクラス `Button` があれば `mouse.Button` という名前のパッケージは置けないとする。Rust の Reference は、モジュールの宣言と構造体・列挙などを同じ型の名前空間に入れる。
+- Rust RFC 390 motivated qualifying enum constructors with "Enums are the odd one out" and removing the convention of manually prefixing names. The prelude documentation writes about `Option` that "its variants are also exported".
+- The OCaml manual warns regarding the rule that chooses the last defined type for an undetermined constructor that adding or moving type definitions or opening a module "may change surreptitiously" which constructor is chosen.
+- On the Scala 3 leading `.` proposal (PR #23801), Odersky wrote "code writers will use it and most likely abuse it, whereas code readers will hate it".
+- Kotlin's KEEP rejected Swift-style leading `.`, stating "Code that compiled perfectly may now have an ambiguous reading".
+- The Haskell 2010 Report writes "`Int` may simultaneously be the name of a module, class, and constructor within a single scope". The OCaml manual states that namespaces are "distinguished both by the context and by the capitalization".
+- The Java Language Specification 7.1 writes "A package may not contain two members of the same name, or a compile-time error results.", noting that if package `mouse` contains class `Button`, there cannot be a package named `mouse.Button`. The Rust Reference places module declarations in the same type namespace as structs, enums, etc.
 
-出典:
+Sources:
 
 - https://doc.rust-lang.org/std/prelude/index.html
 - https://doc.rust-lang.org/reference/names/namespaces.html
@@ -1557,40 +1557,40 @@ HTTP のサーバを httparse と mio の上に自作し、クライアントに
 - https://raw.githubusercontent.com/koka-lang/koka/master/lib/std/core/types.kk
 - https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html
 
-### 権限の対象の範囲を型や値で表す仕組み
+### Mechanisms for representing target ranges of permissions in types or values
 
-実行時の権限制御で操作の対象（パス、ホスト、ポート）の範囲を型の側で表す案（docs/todo の TODO-142）と、外部の関数のエフェクトを WASM のモジュールが取り込む関数から求める案（docs/todo の TODO-048）を検討するための調査である。どちらも初回リリース版に含めない。本節の事実は、2026-10-01 に一次資料で確かめた。
+This survey was conducted to consider two proposals: representing the ranges of operation targets (paths, hosts, and ports) on the type side in runtime permission control (TODO-142 in docs/todo), and deriving the effects of external functions from the functions a WASM module imports (TODO-048 in docs/todo). Neither is included in the first release. Facts in this section were verified from primary sources on 2026-10-01.
 
-| 系 | 権限やエフェクトを表す場所 | 具体的な対象を名指せるか | 強制の時期 |
+| System | Where permissions or effects are represented | Can concrete targets be named? | Time of enforcement |
 |---|---|---|---|
-| Scala 3 の capture checking | 型（捕捉する能力の集合）と、能力の値 | 型では名指せない（型が追跡するのは、どの変数の能力を捕捉するか）。TACIT（次節）はパスやホストを実行時の値として渡す | 能力の寿命と純粋性は静的。範囲は実行時 |
-| Effekt | 型（計算が文脈から要求する能力）と、第二級の能力の受け渡し | 名指す仕組みは見当たらない | 静的 |
-| Koka | 型（エフェクトの行） | 名指せない。`net`・`fsys` などのエフェクトは引数をとらず、引数をとるのはヒープの `alloc`・`read`・`write`（ヒープの添字）だけ | 静的 |
-| Unison | 型（ability）。組み込みの `IO` は粗い一つの ability | 名指す仕組みは見当たらない | 静的 |
-| Roc | 型は純粋な `->` と作用のある `=>` の区別だけ。I/O の基本の操作はすべて platform が持つ | 型では名指せない。platform の実装で制限できる | 純粋性は静的。範囲は platform が実行時に決める |
-| Austral | 線形型の能力の値。型は種類だけ（`Path` など） | 値で名指せる（根の `Filesystem` から下位のディレクトリやファイルへ降りる。親へは上がれない） | 線形性は静的。範囲は値の作り方による |
-| Pony | 権限の証票の型（`AmbientAuth` から `NetAuth`・`TCPAuth`・`TCPConnectAuth` へ段階的に作る）と、`FilePath` の値 | `FilePath` で名指せる（base の内側だけを作れ、権限は積集合になる）。ホストを絞る型はない | 証票の有無は静的。パスの包含は実行時 |
-| E・Joe-E | オブジェクトの参照 | 値で名指せる（ファイルか上位のディレクトリへの参照を持つときだけ、ファイルを扱える） | Joe-E は検査器が、ambient authority を与える API を除いた部分集合を静的に検査する。範囲は参照の到達可能性 |
-| Capsicum（FreeBSD） | OS のファイルディスクリプタと、その権利 | ディスクリプタ単位で名指せる（`openat` 系は渡したディレクトリの下に限る） | 実行時（カーネル） |
-| WASI・Component Model | 取り込み（リンクのとき）とハンドル（値） | 実行時の設定で名指せる（wasmtime の `preopened_dir`・`socket_addr_check`） | リンクのとき（取り込みを与えなければリンクに失敗する）と実行時 |
-| Deno（型ではない参考） | 実行時のフラグ | 名指せる（`--allow-net=github.com,jsr.io`、`"*.example.com"`、ホストにポートを付けてよい、パス） | 実行時 |
-| Extism（型ではない参考） | manifest | 名指せる（`allowed_hosts`、`allowed_paths`） | 実行時 |
+| Scala 3 capture checking | Types (sets of captured capabilities) and capability values | Cannot be named in types (types track which variable's capability is captured); TACIT (next section) passes paths and hosts as runtime values | Capability lifetime and purity are static; ranges are runtime |
+| Effekt | Types (capabilities required by a computation from its context) and second-class capability passing | No mechanism found for naming targets | Static |
+| Koka | Types (effect rows) | Cannot be named; effects such as `net` and `fsys` take no arguments, and only heap `alloc`, `read`, `write` take arguments (heap indices) | Static |
+| Unison | Types (abilities); built-in `IO` is a single coarse ability | No mechanism found for naming targets | Static |
+| Roc | Types distinguish only pure `->` and effectful `=>`; all primitive I/O operations belong to the platform | Cannot be named in types; can be restricted in the platform implementation | Purity is static; ranges are decided by the platform at runtime |
+| Austral | Linearly typed capability values; types indicate kind only (`Path`, etc.) | Named in values (descending from root `Filesystem` into subdirectories or files; cannot ascend to parent) | Linearity is static; ranges depend on value construction |
+| Pony | Permission token types (constructed stepwise from `AmbientAuth` to `NetAuth`, `TCPAuth`, `TCPConnectAuth`) and `FilePath` values | Named via `FilePath` (can only construct inside base, with permissions intersected); no type narrows hosts | Presence of tokens is static; path containment is runtime |
+| E / Joe-E | Object references | Named in values (files can be handled only when holding a reference to the file or an enclosing directory) | In Joe-E, a verifier statically checks a subset excluding APIs granting ambient authority; ranges follow reference reachability |
+| Capsicum (FreeBSD) | OS file descriptors and their rights | Named per descriptor (`openat` family is restricted below the passed directory) | Runtime (kernel) |
+| WASI / Component Model | Imports (at link time) and handles (values) | Named via runtime configuration (wasmtime's `preopened_dir`, `socket_addr_check`) | Link time (linking fails if imports are not provided) and runtime |
+| Deno (non-type reference) | Runtime flags | Named (`--allow-net=github.com,jsr.io`, `"*.example.com"`, ports may be attached to hosts, paths) | Runtime |
+| Extism (non-type reference) | manifest | Named (`allowed_hosts`, `allowed_paths`) | Runtime |
 
-- 調べた範囲では、エフェクトや能力の型に具体的なパス・ホスト・ポートを書き、その包含を静的に判定する言語と研究はなかった。対象の範囲は、能力の値の中に持たせる（Austral、Pony、E・Joe-E、TACIT、WASI のハンドル）か、実行時の設定で絞る（Deno、Extism、wasmtime、Roc の platform）かのどちらかである。
-- Scala 3 の capture checking は、型 `T^{c1, …}` で値が参照する能力の集合を追跡し、純粋な関数 `A -> B` と、何でも捕捉してよい関数 `A => B` を区別する。Xu・Bračevac・Pham・Odersky の "What's in the Box"（arXiv 2509.07609）は、その計算体系 System Capless の型の健全性の証明を Lean で機械化したと述べる。Pham ほかの "Classifying Capabilities"（arXiv 2607.24504）は、能力を役割で分類する木を導入する。分類の対象は能力の種類であり、資源の場所ではない。
-- Brachthäuser・Schuster・Ostermann の "Effects as Capabilities"（OOPSLA 2020）は、エフェクトの型を、計算が文脈から要求する能力として読む（要旨は "In Effekt, effect types express which _capabilities_ a computation requires from its context."）。Effekt は、コンソールへの出力などの組み込みの副作用を、エフェクトではなく第二級の資源として追跡する。
-- Koka の `io` は別名 `<exn,ioc>` である。
-- Roc の文書は、platform が I/O の基本の操作をすべて持つので、platform が保証を与えられると述べる（"There are no escape hatches..."）。例として、開いたディレクトリの外のファイルの I/O の前に利用者に確認を求めるプラグインの platform を挙げる。
-- Austral の仕様は、ファイルシステム全体の能力の下に、特定のディレクトリやファイル、特定のホストへの能力を持てると述べる。能力を何もないところから作らないという制約は、言語ではなくライブラリの作者が守る（"The fourth restriction must be implemented manually by the programmer."）。
-- Pony のコンパイラは、`--safe` で C の FFI を使えるパッケージを制限できる。
-- Miller の博士論文 "Robust Composition"（2006）は、名前で対象を指す方式（`cp foo.txt bar.txt` は文字列を受け取るので、ファイルシステム全体の権限が要る）と、鍵で指す方式（`cat < foo > bar` は開いたディスクリプタを受け取る）を対比し、参照で指す言語は、指すことと使う権限を束ねる後者に立つと述べる。
-- Joe-E（Mettler・Wagner・Close、NDSS 2010）は Java の部分集合で、可変な大域の状態を禁じ、`File(String)` のように ambient authority を与える API を除く。
-- Capsicum は `cap_enter(2)` で能力モードに入ると、大域の名前空間（ファイルシステム、PID など）を使えなくなり、元に戻せない。ディスクリプタごとの権利は `cap_rights_limit(2)` で絞る。
-- WASI の設計原則は、WASI に ambient authority がなく、実行時の大域の名前空間とリンクのときの大域の関数がないと述べる。ハンドルを取らない関数は、差し替えで機能を弱められる（attenuation）。Component Model の world は、部品が提供するもの（export）と要求するもの（import）の契約であり、取り込むインターフェースは外のコードが満たす。
-- wasmtime の `Linker` は、既定では定義されていない取り込みがあるとインスタンス化に失敗し、`UnknownImportError` を返す。`define_unknown_imports_as_traps`（呼ぶと trap する関数で埋める）などで、欠けた取り込みを埋めて続けることもできる。`WasiCtxBuilder` は、既定ではファイルシステムを与えず、`preopened_dir` で与えるディレクトリを指定し、`socket_addr_check` でソケットのアドレスごとに判定する関数を指定する。
-- モジュールの取り込みの集合から、そのモジュールの権限やエフェクトを自動で求めて示す道具や実行環境は、見つからなかった。
+- Within the surveyed scope, no language or paper was found that writes concrete paths, hosts, or ports in effect or capability types and decides their inclusion statically. Target ranges are either carried inside capability values (Austral, Pony, E/Joe-E, TACIT, WASI handles) or narrowed by runtime configuration (Deno, Extism, wasmtime, Roc platforms).
+- Scala 3's capture checking tracks the set of capabilities referenced by a value in the type `T^{c1, …}`, distinguishing pure functions `A -> B` from functions `A => B` that may capture anything. Xu, Bračevac, Pham, and Odersky's "What's in the Box" (arXiv 2509.07609) states that the type soundness proof of its calculus System Capless was mechanized in Lean. Pham et al.'s "Classifying Capabilities" (arXiv 2607.24504) introduces a tree classifying capabilities by role; classification targets capability kinds, not resource locations.
+- Brachthäuser, Schuster, and Ostermann's "Effects as Capabilities" (OOPSLA 2020) reads effect types as capabilities a computation requires from its context (the abstract states "In Effekt, effect types express which _capabilities_ a computation requires from its context."). Effekt tracks built-in side effects such as console output as second-class resources rather than effects.
+- Koka's `io` is the alias `<exn,ioc>`.
+- Roc's documentation states that because the platform owns all primitive I/O operations, the platform can provide guarantees ("There are no escape hatches..."). As an example, it cites a plugin platform that prompts the user before I/O on files outside an opened directory.
+- Austral's specification states that beneath a filesystem-wide capability, one can hold capabilities for specific directories, files, or hosts. The constraint against forging capabilities out of thin air is upheld by library authors rather than the language ("The fourth restriction must be implemented manually by the programmer.").
+- With `--safe`, Pony's compiler can restrict which packages can use the C FFI.
+- Miller's PhD dissertation "Robust Composition" (2006) contrasts designating targets by name (`cp foo.txt bar.txt` accepts strings and thus requires whole-filesystem permission) with designating by handle (`cat < foo > bar` receives open descriptors), stating that languages that designate by reference take the latter approach, which bundles designation with the permission to use.
+- Joe-E (Mettler, Wagner, Close, NDSS 2010) is a subset of Java that prohibits mutable global state and excludes APIs granting ambient authority such as `File(String)`.
+- In Capsicum, entering capability mode via `cap_enter(2)` disables access to global namespaces (filesystem, PID, etc.) irreversibly. `cap_rights_limit(2)` narrows the rights of each descriptor.
+- WASI's design principles state that WASI has no ambient authority, no global runtime namespaces, and no global functions at link time. Functions not taking handles can be weakened by substitution (attenuation). A Component Model world is a contract of what a component provides (exports) and requires (imports), with imported interfaces satisfied by external code.
+- Wasmtime's `Linker` fails instantiation by default when an import is undefined, returning `UnknownImportError`. Missing imports can also be filled to continue, e.g., with `define_unknown_imports_as_traps` (filling with trapping functions). `WasiCtxBuilder` provides no filesystem by default, specifying granted directories with `preopened_dir` and a per-socket-address check function with `socket_addr_check`.
+- No tool or runtime was found that automatically derives and displays a module's permissions or effects from its set of imports.
 
-出典
+Sources
 
 - https://docs.scala-lang.org/scala3/reference/experimental/cc.html
 - https://docs.scala-lang.org/scala3/reference/experimental/capture-checking/classifiers.html
@@ -1613,50 +1613,50 @@ HTTP のサーバを httparse と mio の上に自作し、クライアントに
 - https://extism.org/docs/concepts/manifest/
 - https://docs.deno.com/runtime/reference/permissions/
 
-### AI エージェントの権限制御の研究
+### Research on permission control for AI agents
 
-実行時の権限制御（docs/todo の TODO-141）と、エージェントハーネスの制限（docs/todo の TODO-127）を検討するための調査である。LLM エージェントが行う操作を、OS のサンドボックスではなく、能力・エフェクト・情報フローのラベル・権限の方針で制御する研究を調べた。本節の事実は、2026-10-01 に各論文の原典（arXiv の本文。読んだ範囲は各項に記す）で確かめた。
+This survey was conducted to consider runtime permission control (TODO-324 in docs/todo) and restrictions on agent harnesses (TODO-127 in docs/todo). It surveys research that controls operations performed by LLM agents not through OS sandboxes, but through capabilities, effects, information-flow labels, and permission policies. Facts in this section were verified on 2026-10-01 from each paper's primary text (arXiv full text; scope read is noted per item).
 
-| 研究 | 方式 | 強制の時期 | 具体的な対象 | 人間の承認 | 形式的な結果 |
+| Work | Approach | Time of enforcement | Concrete targets | Human approval | Formal results |
 |---|---|---|---|---|---|
-| TACIT（"Tracking Capabilities for Safer Agents"） | Scala 3 の capture checking で能力を型で追跡する。エージェントはツールを直接呼ばず、能力を安全に扱う部分集合の Scala でコードを書く | 静的（能力の寿命と純粋性）と実行時（範囲） | ディレクトリの根、コマンドの名前、ホストの名前（ポートの記述はない） | 実行環境を、エージェントを起動する前に人間が確かめるとする一文がある | 新しい定理はない。基盤の capture checking の機械化された健全性の証明に拠る |
-| PORTICO（"Lingering Authority"） | エージェントとツールの間の参照モニタ。小目標ごとに与えた権限を、信頼できる事象で閉じる | 実行時 | パス単位の許可と拒否、ホスト（ポートの記述はない） | 人間の承認は、権限の付与と閉鎖を起こせる信頼できる事象の一つ | 保証を定義し、散文で論証する。機械化はない |
-| λ_A | エージェントの構成を表す型付きのラムダ計算 | 権限の制御はしない | なし | なし | 型安全性と停止性などを Coq で機械化（エフェクトの型は将来の課題） |
-| Governed Execution | Rocq の Interaction Trees で、すべての外部の作用が統治の境界を通ることを形式化する | 能力の集合は静的、検査は実行時 | なし（能力は種類の粒度） | 記述はない | Rocq で証明。モジュールの数は要旨と本文で食い違う |
-| APPA | 情報フローのラベルの束と、ツールの契約。汚染を子の分岐に閉じ込める | 実行時（ツールを呼ぶ前の検査） | 読み手の集合（宛先）とツール単位の契約。パスやホストの記法はない | 強い制限の解除は、承認する部品の裁定を要する | 命題と定理を付録で証明する。機械化はない |
-| IntentCap | 利用者の意図などの情報源ごとに、決定する欄の所有者を一つに定めた権限の lease を作り、決定的な検査器で検査する | 実行時（MCP の gateway と、eBPF による OS の方針） | 利用者が選んだファイル、名指しの宛先 | 利用者が構造化した入力で権限の上限を与える | 定理はない |
-| CaMeL | 二つの LLM を分け、独自の Python のインタプリタがデータフローと値ごとのタグを追跡する | 実行時（ツールを実行する前） | 値の読み手の集合。方針は任意の Python の関数 | 方針に反する実行は利用者の確認を求める想定 | 形式検証は今後の課題 |
-| FIDES | エージェントの計画器が、機密性と完全性のラベルを動的に追跡する | 実行時 | 受信者の集合 | 記述はない | 非干渉などを紙の上で示す |
-| Progent | ツールの名前と引数に対する記号的な方針の言語。拡大は SMT ソルバで判定し、承認を要する | 実行時 | 引数への条件（正規表現、集合の要素）で宛先やパスを縛れる | 方針を広げる更新は承認を要する（自動の拒否・承認、人間のレビューなどを設定できる） | 承認なしに許可が増えない性質を主張する。機械化はない |
+| TACIT ("Tracking Capabilities for Safer Agents") | Tracks capabilities in types via Scala 3 capture checking; agents do not call tools directly and instead write code in a safe Scala subset handling capabilities | Static (capability lifetime and purity) and runtime (ranges) | Directory root, command name, hostname (no mention of ports) | One sentence says a human checks the runtime environment before launching the agent | No new theorems; relies on mechanized soundness proofs of underlying capture checking |
+| PORTICO ("Lingering Authority") | Reference monitor between agent and tools; closes permissions granted per subgoal upon trusted events | Runtime | Per-path allow/deny, hosts (no mention of ports) | Human approval is one trusted event that can grant or close permissions | Defines guarantees and argues in prose; not mechanized |
+| λ_A | Typed lambda calculus representing agent configurations | Does not perform permission control | None | None | Mechanizes type safety, termination, etc. in Coq (effect types left as future work) |
+| Governed Execution | Formalizes in Rocq Interaction Trees that every external effect passes through a governance boundary | Capability sets static; checks runtime | None (capabilities at kind granularity) | Not described | Proved in Rocq; module count differs between abstract and body |
+| APPA | Lattice of information-flow labels and tool contracts; confines taint to child branches | Runtime (checked before tool calls) | Reader sets (destinations) and per-tool contracts; no path or host syntax | Lifting strong restrictions requires adjudication by an approval component | Proves propositions and theorems in appendix; not mechanized |
+| IntentCap | Builds permission leases assigning a single owner per deciding field by information source (such as user intent) and checks with a deterministic checker | Runtime (MCP gateway and OS policies via eBPF) | User-selected files, named destinations | User supplies upper bounds on permissions via structured input | No theorems |
+| CaMeL | Separates two LLMs; a custom Python interpreter tracks data flow and per-value tags | Runtime (before executing tools) | Value reader sets; policies are arbitrary Python functions | Execution violating policy is expected to ask user confirmation | Formal verification left as future work |
+| FIDES | Agent planner dynamically tracks confidentiality and integrity labels | Runtime | Recipient sets | Not described | Shows non-interference, etc. on paper |
+| Progent | Symbolic policy language over tool names and arguments; widening decided by SMT solver and requires approval | Runtime | Argument conditions (regexes, set membership) constrain destinations and paths | Policy-widening updates require approval (configurable to auto-deny, auto-approve, human review, etc.) | Claims no permission increase without approval; not mechanized |
 
-- TACIT（Odersky・Zhao・Xu・Bračevac・Pham。arXiv 2603.00991、ACM CAIS 2026、DOI 10.1145/3786335.3813127）
-  - エージェントは、能力を `requestFileSystem(root){ fs => … }` のような形で受け取り、ブロックの外へ持ち出せない。純粋な関数だけを受け取る `Classified[T].map` で、機密のデータを漏らせないようにする。エージェントに見える出力では `Classified` の中身を伏せ、利用者の端末にだけ実際の内容を出す。root の外のパスは実行時に例外にする（"Paths outside root are rejected at runtime with a SecurityException."）。
-  - 実装は MCP のサーバ（Scala 3 のコンパイラ、REPL、ライブラリ）である。外部のプロセスは境界の外にあり、そこでの保証は許可の一覧の水準に下がるので、サンドボックスとの併用を勧める。
-  - 評価では、独自の安全性のベンチマーク（AgentDojo の攻撃の手法を使う）で、機密のデータを `Classified` にした設定の安全性が二つのモデルで 100% だった。
-  - 実装は、EPFL の研究室が GitHub の `lampepfl/TACIT` で Apache-2.0 のライセンスで公開している。ビルド済みの JAR と CLI（`tacit`）があり、MCP に対応したエージェント（Claude Code、OpenCode、GitHub Copilot など）から接続できるとする。リポジトリは、safe mode と capture checking が実験的な機能であり（"Safe mode is an experimental feature still under active development."、"Capture checking is experimental."）、Scala 3 の nightly 版を使うのでコンパイラの振る舞いが版ごとに変わりうると述べる。論文は、safe mode が約束を満たすことの意味論的な健全性の論証を、今後の課題とする。
-  - パスやコマンドのパターンによる許可の規則を、文脈に応じた方針を表せない粗い仕組みとして評する（"Pattern-based permission rules (allowlists or blocklists over paths or commands) are coarse-grained and cannot capture context-sensitive policies."）。サンドボックスは、許可した操作の中の情報フローを制御できないと述べる。
-- PORTICO（Santos-Grueiro。arXiv 2606.22504、2026-06）
-  - 一つの小目標のために与えた一時的な権限が、小目標を終えた後も残る問題（lingering authority）を扱う。権限の付与は世代に結び付いた不透明なハンドルとして発行し、テストの成功、小目標の完了、取り消しなどの信頼できる事象で閉じる。閉じたハンドルは計画器の次のインターフェースから消え、再利用は副作用の前に拒否する。
-  - シェルの呼び出しは、ツールの表で操作の対象と効果を取り出して検査し、分類できないコマンドは明示の承認を求めるか拒否する。
-  - 取り消しはモデルの記憶を消さず、変わるのは呼び出せる能力の一覧だけであると述べる。
-- λ_A（Liu。arXiv 2604.11767、2026-04）
-  - エージェントの構成ファイル（YAML）をラムダ計算に翻訳して検査する。エフェクトは暗黙に扱い（LLM とツールの呼び出しを IO、記憶を状態とする）、型とエフェクトの体系は将来の課題として素描する。
-- Governed Execution（McCann。arXiv 2605.01032、2026-05）
-  - 外部の作用（LLM の呼び出し、HTTP の要求、ファイルの操作など）を 14 種の指令で表し、各 I/O の前に統治の検査を挿入するハンドラの変換を定める。能力の集合が空のプログラムは、観測のための指令しか出せないことを示す。能力の集合は作用を静的に限り、統治はすべての作用が検査を通ることを動的に保証すると述べる。
-- APPA（Kravchenko ほか、Archestra AI。arXiv 2607.24625、2026-07）
-  - 動的な情報フローの追跡では、制限されたデータを一度読むと文脈のラベルが恒久的に下がり、以降のツールを使えなくなる（label creep）。APPA は、一回の呼び出しだけを許す裁定と、汚染を子の分岐に閉じ込めて検査済みの値だけを親に戻す仕組みで、これを避ける。
-  - 評価は独自のベンチマーク（14 の場面、4 つのモデル）で、攻撃の成功率は防御のない基準の 31〜50% から 0〜7% に下がった。
-- IntentCap（Zheng・Zhang・Mao。arXiv 2609.14631、2026-09。短い論文）
-  - 利用者の要求、ツールの結果、文書、Skill や MCP の指示がすべて同じ経路で計画に入ると、どの情報源も宛先などの決定する欄を埋められる、という問題を扱う。LLM を信頼しないコンパイラとして権限の lease を提案させ、決定的な検査器が欄ごとの所有者と、権限が狭まる向きにだけ変わることを検査する。
-  - 能力は実行時に複数の情報源から合成しなければならず、合成を静的に宣言するプログラマはいない、という立場をとる（"no programmer exists to declare the composition statically."）。
-- CaMeL（Debenedetti ほか。arXiv 2503.18813、2025）
-  - 信頼できる利用者の問い合わせだけを見てコードを書く LLM と、ツールを持たず構造化した出力だけを返す LLM を分ける。独自のインタプリタが値の出どころと読み手を追跡し、方針に反するツールの呼び出しを実行の前に止める。AgentDojo の課題の 77% を、証明できる安全性のもとで解いたと報告する。プロンプトインジェクションが完全に解決したわけではないと述べる。
-- FIDES（Costa ほか、Microsoft。arXiv 2505.23643、2025）
-  - 計画器が機密性と完全性のラベルを追跡し、ツールと引数ごとの方針と比べる。制限の強い結果は変数に隠して文脈を汚さない。ツールの呼び出しにだけ方針を強制するので、テキストからテキストへの攻撃は止められないと述べる。
-- Progent（Shi ほか。arXiv 2504.11703、2025〜2026）
-  - ツールの名前と引数に対する許可・禁止の規則を書く言語で、どの規則にも当たらない呼び出しは拒否する。LLM が利用者の課題から初期の方針を作り、実行中の更新は SMT ソルバで狭める向きか広げる向きかを判定し、広げる向きは承認を要する。
+- TACIT (Odersky, Zhao, Xu, Bračevac, Pham. arXiv 2603.00991, ACM CAIS 2026, DOI 10.1145/3786335.3813127)
+  - Agents receive capabilities in forms such as `requestFileSystem(root){ fs => … }` and cannot let them escape the block. `Classified[T].map`, accepting only pure functions, prevents leaking sensitive data. Output visible to the agent masks the contents of `Classified`, showing actual contents only on the user's terminal. Paths outside root raise an exception at runtime ("Paths outside root are rejected at runtime with a SecurityException.").
+  - The implementation is an MCP server (Scala 3 compiler, REPL, and library). Because external processes lie outside the boundary and guarantees there drop to allowlist level, combining with a sandbox is recommended.
+  - In evaluation, on a custom security benchmark (using AgentDojo attack techniques), security was 100% across two models in configurations marking sensitive data as `Classified`.
+  - The implementation is published by an EPFL lab on GitHub at `lampepfl/TACIT` under Apache-2.0. It states that prebuilt JARs and a CLI (`tacit`) are available and can connect from MCP-capable agents (Claude Code, OpenCode, GitHub Copilot, etc.). The repository states that safe mode and capture checking are experimental features ("Safe mode is an experimental feature still under active development.", "Capture checking is experimental.") and that using Scala 3 nightly means compiler behavior can change across versions. The paper leaves a semantic soundness argument that safe mode upholds its promises as future work.
+  - It evaluates path- or command-pattern permission rules as coarse-grained mechanisms unable to express context-sensitive policies ("Pattern-based permission rules (allowlists or blocklists over paths or commands) are coarse-grained and cannot capture context-sensitive policies."). It notes that sandboxes cannot control information flow within permitted operations.
+- PORTICO (Santos-Grueiro. arXiv 2606.22504, 2026-06)
+  - Addresses the problem of temporary permissions granted for a subgoal remaining after the subgoal finishes (lingering authority). Permission grants are issued as generation-bound opaque handles and closed on trusted events such as test success, subgoal completion, or cancellation. Closed handles disappear from the planner's next interface, and reuse is rejected before side effects occur.
+  - Shell calls extract operation targets and effects from a tool table for checking, and unclassifiable commands require explicit approval or are rejected.
+  - It states that revocation does not erase model memory; what changes is only the list of callable capabilities.
+- λ_A (Liu. arXiv 2604.11767, 2026-04)
+  - Translates agent configuration files (YAML) into a lambda calculus for checking. Effects are treated implicitly (LLM and tool calls as IO, memory as state), sketching a type-and-effect system as future work.
+- Governed Execution (McCann. arXiv 2605.01032, 2026-05)
+  - Represents external effects (LLM calls, HTTP requests, file operations, etc.) as 14 kinds of commands and defines a handler transformation inserting governance checks before each I/O. It shows that a program with an empty capability set can emit only observation commands. It says capability sets restrict effects statically, while governance dynamically ensures that every effect passes a check.
+- APPA (Kravchenko et al., Archestra AI. arXiv 2607.24625, 2026-07)
+  - In dynamic information-flow tracking, reading restricted data once permanently lowers the context label, preventing subsequent tool calls (label creep). APPA avoids this through single-call adjudication and confining taint to child branches so only checked values return to the parent.
+  - Evaluation on a custom benchmark (14 scenarios, 4 models) reduced attack success rate from 31–50% in the undefended baseline to 0–7%.
+- IntentCap (Zheng, Zhang, Mao. arXiv 2609.14631, 2026-09; short paper)
+  - Addresses the problem that when user requests, tool results, documents, and Skill or MCP instructions all enter planning through the same channel, any source can fill deciding fields such as destinations. It lets an untrusted LLM act as a compiler proposing permission leases, while a deterministic checker verifies per-field ownership and that permissions only narrow.
+  - It takes the position that capabilities must be composed at runtime from multiple sources and no programmer declares the composition statically ("no programmer exists to declare the composition statically.").
+- CaMeL (Debenedetti et al. arXiv 2503.18813, 2025)
+  - Separates an LLM that writes code seeing only trusted user queries from an LLM without tools that returns only structured output. A custom interpreter tracks value provenance and readers, stopping policy-violating tool calls before execution. It reports solving 77% of AgentDojo tasks under provable security, while stating that prompt injection is not completely solved.
+- FIDES (Costa et al., Microsoft. arXiv 2505.23643, 2025)
+  - A planner tracks confidentiality and integrity labels and compares them against per-tool and per-argument policies. Highly restricted results are hidden in variables to avoid tainting the context. It states that because policies are enforced only on tool calls, text-to-text attacks cannot be stopped.
+- Progent (Shi et al. arXiv 2504.11703, 2025–2026)
+  - A language for writing allow/deny rules on tool names and arguments, rejecting calls matching no rule. An LLM generates initial policies from the user's task, and runtime updates use an SMT solver to judge whether they narrow or widen permissions, requiring approval for widening.
 
-出典
+Sources
 
 - https://arxiv.org/html/2603.00991
 - https://github.com/lampepfl/TACIT

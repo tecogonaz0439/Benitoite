@@ -1,0 +1,973 @@
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:38:    HasBlockQ q.D q.B q.opPrim (NoFailCtxOf rows) [] C Γ Φ (some a) .tail body a e
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:187:    (HasTypeQ exprInput.D exprInput.B exprInput.opPrim Qempty [] [] [] [] none .other .unit (.base .unit) Eff.empty ∧
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:189:    (HasBlockQ input.D input.B input.opPrim Qempty [] [] [] [] none .other .empty (.base .unit) Eff.empty ∧
+formal/Benitoite/Release/Refinement/Surface/CheckEntrypointsSound.lean:13:    HasTypeQ q.D q.B q.opPrim Qempty [] C Γ Φ R p e a ε ∧ SingleTy Qempty a ∧ SingleEff Qempty ε := by
+formal/Benitoite/Release/Refinement/Surface/CheckEntrypointsSound.lean:24:    HasBlockQ q.D q.B q.opPrim Qempty [] C Γ Φ R p body a ε ∧ SingleTy Qempty a ∧ SingleEff Qempty ε := by
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:365:    HasTypesQ auxiliaryInput.D auxiliaryInput.B auxiliaryInput.opPrim Qempty [] [] [] [] none
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:375:    HasEachQ auxiliaryInput.D auxiliaryInput.B auxiliaryInput.opPrim Qempty [] [] [] [] none
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:385:    HasFixedQ auxiliaryInput.D auxiliaryInput.B auxiliaryInput.opPrim Qempty [] [] [] [] none
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:396:    HasArmsQ auxiliaryInput.D auxiliaryInput.B auxiliaryInput.opPrim Qempty [] [] [some (.base .unit)] [] none .tail
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:408:    HasClausesQ auxiliaryInput.D auxiliaryInput.B auxiliaryInput.opPrim Qempty [] [] [] [] none
+formal/Benitoite/Release/Refinement/Surface/CheckExprCallSound.lean:71:        apply HasTypeQ.E_CallExternal hd hadmiss
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:398:    HasTypeQ q.D q.B q.opPrim Qempty [] C Γ Φ R p e a ef ∧ SingleTy Qempty a ∧ SingleEff Qempty ef :=
+formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean:46:    OpenSurface.HasBlockQ q.D q.B q.formation.rangeKinds q.opPrim (NoFailCtxOf rows) [] C Γ Φ
+formal/Benitoite/Release/Refinement/Surface/CheckOpenExprCallSound.lean:72:        apply OpenSurface.HasTypeQ.E_CallExternal hd hclosed hadmiss
+formal/Benitoite/Release/Refinement/Surface/CheckOpenSoundBase.lean:13:    OpenSurface.HasTypeQ q.D q.B q.formation.rangeKinds q.opPrim (CheckAdmissible.NoFailCtxOf rows) Δ C Γ Φ R p e a ε
+formal/Benitoite/Release/Refinement/Surface/CheckOpenSoundBase.lean:20:    OpenSurface.HasTypesQ q.D q.B q.formation.rangeKinds q.opPrim (CheckAdmissible.NoFailCtxOf rows) Δ C Γ Φ R es as ε
+formal/Benitoite/Release/Refinement/Surface/CheckOpenSoundBase.lean:27:    OpenSurface.HasEachQ q.D q.B q.formation.rangeKinds q.opPrim (CheckAdmissible.NoFailCtxOf rows) Δ C Γ Φ R es a ε
+formal/Benitoite/Release/Refinement/Surface/CheckOpenSoundBase.lean:34:    OpenSurface.HasFixedQ q.D q.B q.formation.rangeKinds q.opPrim (CheckAdmissible.NoFailCtxOf rows) Δ C Γ Φ R args as ε
+formal/Benitoite/Release/Refinement/Surface/CheckOpenSoundBase.lean:42:    OpenSurface.HasArmsQ q.D q.B q.formation.rangeKinds q.opPrim (CheckAdmissible.NoFailCtxOf rows) Δ C Γ Φ R p arms a b ε
+formal/Benitoite/Release/Refinement/Surface/CheckOpenSoundBase.lean:50:    OpenSurface.HasClausesQ q.D q.B q.formation.rangeKinds q.opPrim (CheckAdmissible.NoFailCtxOf rows) Δ C Γ Φ R εbody cs a ε
+formal/Benitoite/Release/Refinement/Surface/CheckOpenSoundBase.lean:57:    OpenSurface.HasBlockQ q.D q.B q.formation.rangeKinds q.opPrim (CheckAdmissible.NoFailCtxOf rows) Δ C Γ Φ R p body a ε
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:13:    OpenSurface.HasTypeQ q.D q.B q.formation.rangeKinds q.opPrim (CheckAdmissible.NoFailCtxOf rows) Δ C Γ Φ R p source a ε
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateExamples.lean:252:    HasTypeQ (input (.path (.exact ["a"]))).D (input (.path (.exact ["a"]))).B
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:134:    (typed : HasTypeQ D B op Q Δ C Γ Φ R position
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:136:    ∃ input, HasTypeQ D B op Q Δ C Γ Φ R .other (textSource (.base .unit)) input Eff.empty :=
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:300:    (typed : OpenSurface.HasTypeQ D B ks op Q Δ C Γ Φ R position
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:302:    ∃ input, OpenSurface.HasTypeQ D B ks op Q Δ C Γ Φ R .other
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:363:    HasTypeQ input.D input.B input.opPrim Qempty [] []
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:371:    ∃ a, HasTypeQ input.D input.B input.opPrim Qempty [] []
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:408:    OpenSurface.HasTypeQ openInput.D openInput.B [.path] openInput.opPrim Qempty [] [] openContext [] none .other
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:427:    ∃ a, OpenSurface.HasTypeQ openInput.D openInput.B [.path] openInput.opPrim Qempty [] [] openContext [] none .other
+formal/Benitoite/Release/Refinement/Surface/CheckSoundBase.lean:71:    HasTypeQ q.D q.B q.opPrim (CheckAdmissible.NoFailCtxOf rows) Δ C Γ Φ R p e a ε
+formal/Benitoite/Release/Refinement/Surface/CheckSoundBase.lean:78:    HasTypesQ q.D q.B q.opPrim (CheckAdmissible.NoFailCtxOf rows) Δ C Γ Φ R es as ε
+formal/Benitoite/Release/Refinement/Surface/CheckSoundBase.lean:85:    HasEachQ q.D q.B q.opPrim (CheckAdmissible.NoFailCtxOf rows) Δ C Γ Φ R es a ε
+formal/Benitoite/Release/Refinement/Surface/CheckSoundBase.lean:92:    HasFixedQ q.D q.B q.opPrim (CheckAdmissible.NoFailCtxOf rows) Δ C Γ Φ R args as ε
+formal/Benitoite/Release/Refinement/Surface/CheckSoundBase.lean:100:    HasArmsQ q.D q.B q.opPrim (CheckAdmissible.NoFailCtxOf rows) Δ C Γ Φ R p arms a b ε
+formal/Benitoite/Release/Refinement/Surface/CheckSoundBase.lean:108:    HasClausesQ q.D q.B q.opPrim (CheckAdmissible.NoFailCtxOf rows) Δ C Γ Φ R εbody cs a ε
+formal/Benitoite/Release/Refinement/Surface/CheckSoundBase.lean:115:    HasBlockQ q.D q.B q.opPrim (CheckAdmissible.NoFailCtxOf rows) Δ C Γ Φ R p body a ε
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:12:    HasTypeQ q.D q.B q.opPrim (CheckAdmissible.NoFailCtxOf rows) Δ C Γ Φ R p source a ε
+formal/Benitoite/Release/Refinement/Surface/Examples.lean:114:    HasTypeQ D B op Q [] [] [] [] none .other (.literal (.boolean false)) (.refined (.base .boolean) notTrue)
+formal/Benitoite/Release/Refinement/Surface/Examples.lean:135:    HasTypeQ D B op Q [] [] [] [] none .other (.negDecimal 1 0)
+formal/Benitoite/Release/Refinement/Surface/Examples.lean:152:    HasTypeQ D B op Q [] [] [] [] none .other (.negInteger8 1)
+formal/Benitoite/Release/Refinement/Surface/Examples.lean:154:    HasTypeQ D B op Q [] [] [] [] none .other (.negInteger16 1)
+formal/Benitoite/Release/Refinement/Surface/Examples.lean:156:    HasTypeQ D B op Q [] [] [] [] none .other (.negInteger32 1)
+formal/Benitoite/Release/Refinement/Surface/Examples.lean:170:    HasTypeQ D B op Q [] [] [] [] none .other (.negFloat32 0x3f800000)
+formal/Benitoite/Release/Refinement/Surface/Examples.lean:194:    HasArmsQ D B op Q [none] [] (Ctx.extend [some (.base .boolean)] (.base .boolean)) [] none .other notTrueArms
+formal/Benitoite/Release/Refinement/Surface/Examples.lean:269:    HasArmsQ D B op Q [none] [] (Ctx.extend [] (.base .boolean)) [] none .other guardArms
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:283:    HasTypeQ (D.withView v) builtins op Q Δ C Γ Φ R p (.local i) a ε :=
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:299:    (harg : HasTypeQ (D.withView v) builtins op Q Δ C Γ Φ R .other arg (.tvar i) ε) :
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:300:    HasTypeQ (D.withView v) builtins op Q Δ C Γ Φ R p (.conCall (okName name) [.tvar i, .tvar j] (one arg))
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:302:  HasTypeQ.E_ConCall (cons_ok hn) rfl (tvars_kinded C hki hkj) (by simp [Ty.WF])
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:313:    (harg : HasTypeQ (D.withView v) builtins op Q Δ C Γ Φ R .other arg (.tvar j) ε) :
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:314:    HasTypeQ (D.withView v) builtins op Q Δ C Γ Φ R p (.conCall (errName name) [.tvar i, .tvar j] (one arg))
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:316:  HasTypeQ.E_ConCall (cons_err hn) rfl (tvars_kinded C hki hkj) (by simp [Ty.WF])
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:330:    HasTypeQ (D.withView v) builtins op Q Δ C Γ Φ R p (call1 (.local k) (.local m)) b row := by
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:336:  refine HasTypeQ.E_Call (D := D.withView v) (t := .param "value" a (.done b row)) (r := b) (e := row)
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:414:    (hyes : ∀ Φ', HasTypeQ Dc builtins op Q (localExtend 1 (localExtend 1 Δ)) C
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:416:    (hno : ∀ Φ', HasTypeQ Dc builtins op Q (localExtend 1 (localExtend 1 Δ)) C
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:418:    HasTypeQ Dc builtins op Q Δ C Γ Φ R p (casesResult name ret (.local j) yes no) ret ε := by
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:427:  apply HasArmsQ.plain (δ := [a]) (links := [])
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:445:  · apply HasArmsQ.plain (δ := [x]) (links := [])
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:709:  refine HasTypeQ.E_CallDirect (t := genericTel) (ds := []) (as := [.tapp 3 [t0, t2], fnTy t0 t1])
+formal/Benitoite/Release/Refinement/Surface/NoRangeScopedExamples.lean:63:-- HasTypeQ.scoped
+formal/Benitoite/Release/Refinement/Surface/NoRangeScopedExamples.lean:64:example {D op Q Δ C Γ Φ R p e a ε ne} (h : HasTypeQ D B op Q Δ C Γ Φ R p e a ε) (hs : e.Scoped C.length ne Γ.length (nr := 0)) : (desugarExpr op p e).SourceScoped 0 C.length ne Γ.length := by
+formal/Benitoite/Release/Refinement/Surface/NoRangeScopedExamples.lean:65:  exact HasTypeQ.scoped h hs
+formal/Benitoite/Release/Refinement/Surface/NoRangeScopedExamples.lean:67:-- HasFixedQ.scoped
+formal/Benitoite/Release/Refinement/Surface/NoRangeScopedExamples.lean:68:example {D op Q Δ C Γ Φ R args as ε ne} (h : HasFixedQ D B op Q Δ C Γ Φ R args as ε) (hs : args.Scoped C.length ne Γ.length (nr := 0)) : ∀ m ∈ fixedComps op args, m.SourceScoped 0 C.length ne Γ.length := by
+formal/Benitoite/Release/Refinement/Surface/NoRangeScopedExamples.lean:69:  exact HasFixedQ.scoped h hs
+formal/Benitoite/Release/Refinement/Surface/NoRangeScopedExamples.lean:71:-- HasTypesQ.scoped
+formal/Benitoite/Release/Refinement/Surface/NoRangeScopedExamples.lean:72:example {D op Q Δ C Γ Φ R es as ε ne} (h : HasTypesQ D B op Q Δ C Γ Φ R es as ε) (hs : es.Scoped C.length ne Γ.length (nr := 0)) : ∀ m ∈ desugarExprs op es, m.SourceScoped 0 C.length ne Γ.length := by
+formal/Benitoite/Release/Refinement/Surface/NoRangeScopedExamples.lean:73:  exact HasTypesQ.scoped h hs
+formal/Benitoite/Release/Refinement/Surface/NoRangeScopedExamples.lean:75:-- HasArmsQ.scoped
+formal/Benitoite/Release/Refinement/Surface/NoRangeScopedExamples.lean:76:example {D op Q Δ C Γ Φ R p arms a b ε ne} (h : HasArmsQ D B op Q Δ C Γ Φ R p arms a b ε) (hs : arms.Scoped C.length ne Γ.length (nr := 0)) : scopedArms 0 C.length ne Γ.length (desugarArms op p arms) := by
+formal/Benitoite/Release/Refinement/Surface/NoRangeScopedExamples.lean:77:  exact HasArmsQ.scoped h hs
+formal/Benitoite/Release/Refinement/Surface/NoRangeScopedExamples.lean:79:-- HasClausesQ.scoped
+formal/Benitoite/Release/Refinement/Surface/NoRangeScopedExamples.lean:80:example {D op Q Δ C Γ Φ R εb cs t ε ne} (h : HasClausesQ D B op Q Δ C Γ Φ R εb cs t ε) (hs : cs.Scoped C.length ne Γ.length (nr := 0)) : scopedClauses 0 C.length ne Γ.length (desugarClauses op cs) := by
+formal/Benitoite/Release/Refinement/Surface/NoRangeScopedExamples.lean:81:  exact HasClausesQ.scoped h hs
+formal/Benitoite/Release/Refinement/Surface/NoRangeScopedExamples.lean:83:-- HasBlockQ.scoped
+formal/Benitoite/Release/Refinement/Surface/NoRangeScopedExamples.lean:84:example {D op Q Δ C Γ Φ R p body a ε ne} (h : HasBlockQ D B op Q Δ C Γ Φ R p body a ε) (hs : body.Scoped C.length ne Γ.length (nr := 0)) : (desugarBlock op p body).SourceScoped 0 C.length ne Γ.length := by
+formal/Benitoite/Release/Refinement/Surface/NoRangeScopedExamples.lean:85:  exact HasBlockQ.scoped h hs
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:259:  inductive HasTypeQ (D : Declarations) (B : Builtins) (ks : List Scope.Domain.Kind) (opPrim : OpPrim) (Q : NoFailCtx) :
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:265:        HasTypesQ D B ks opPrim Q Δ C Γ Φ R args as ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:268:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.builderOp op i args kind) (op.resultType kind) ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:272:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.local i) a Eff.empty
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:275:        HasTypeQ D B ks opPrim Q [] C (Γ.map fun _ => none) [] R .other body a Eff.empty →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:276:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.constE a body) a Eff.empty
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:280:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.funName f ts es rs) (.dependentFn t) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:290:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.funDicts f ts es ds names ps rs) (.fn names ps r ε) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:300:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.methName d m ss es us names ps) (.fn names ps r ε) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:304:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.primName b ts es rs) (.dependentFn t) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:309:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.raise t e) (.fn ["error"] [e] t (Eff.singleFail e)) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:312:        HasBlockQ D B ks opPrim Q Δ C Γ Φ R .other body t eb →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:315:        HasBlockQ D B ks opPrim Q [] (TypeCtx.valueParam :: C) (failureContext Γ E) (liftMany 2 Φ)
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:318:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.handleFail E t body clause) t (Eff.union rest ec)
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:322:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.opName o ts) (.dependentFn t) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:332:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.opDicts o ts ds names ps) (.fn names ps r ε) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:337:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.externalName f ts)
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:344:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.nullCon c ts) (.data cd.data ts) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:354:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.conValue c ts names ps)
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:359:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p e a ε → e.valueOf? = some v → v.toTerm? = some t → a.HasSort s →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:362:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p e (.refined a q) ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:366:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.literal l) l.toConst.type Eff.empty
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:368:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.negInt n) (.base .integer) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:370:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.negFloat x) (.base .float) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:373:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.negDecimal n scale) (.base .decimal) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:375:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.negInteger8 n) (.base .integer8) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:377:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.negInteger16 n) (.base .integer16) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:379:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.negInteger32 n) (.base .integer32) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:381:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.negFloat32 bits) (.base .float32) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:382:    | E_Unit {Δ C Γ Φ R p} : HasTypeQ D B ks opPrim Q Δ C Γ Φ R p .unit (.base .unit) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:384:        HasBlockQ D B ks opPrim Q Δ C Γ Φ R p body a ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:385:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.block body) a ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:387:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p e a ε → HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.paren e) a ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:393:        HasTypesQ D B ks opPrim Q Δ C Γ Φ R args as ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:397:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.record c ts positions args) (.data cd.data ts) ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:402:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other base (.data cd.data ts) ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:403:        HasTypesQ D B ks opPrim Q Δ C Γ Φ R args as ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:413:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.recordUpdate c ts n positions base args) (.data cd.data ts) ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:420:        HasTypesQ D B ks opPrim Q Δ C Γ Φ R args as ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:427:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.record c ts positions args) (.refined (.data cd.data ts) (rd.refinement c)) ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:433:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other base (.data cd.data ts) ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:434:        HasTypesQ D B ks opPrim Q Δ C Γ Φ R args as ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:448:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.recordUpdate c ts n positions base args)
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:455:        HasTypesQ D B ks opPrim Q Δ C Γ Φ R args as ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:458:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.conCall c ts args) (.data cd.data ts) ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:463:        HasTypesQ D B ks opPrim Q Δ C Γ Φ R args as ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:471:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.call f labels positions args) b ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:478:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:484:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other source input Eff.empty →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:487:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:493:        HasTypesQ D B ks opPrim Q Δ C Γ Φ R args as ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:500:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.call (.externalName f ts) labels positions args) b ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:504:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other f (.dependentFn t) ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:506:        HasTypesQ D B ks opPrim Q Δ C Γ Φ R args as ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:515:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.call f labels positions args) b ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:521:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other lhs tl ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:522:        HasTypesQ D B ks opPrim Q Δ C Γ Φ R args as ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:525:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.pipe lhs (.conCall c ts args)) (.data cd.data ts) ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:531:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other lhs tl ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:533:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.pipe lhs (.conValue c ts names ps)) (.data cd.data ts) ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:538:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other lhs tl ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:539:        HasTypesQ D B ks opPrim Q Δ C Γ Φ R args as ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:547:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.pipe lhs (.call f labels positions args)) b ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:551:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other lhs tl ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:552:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other f (.dependentFn t) ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:554:        HasTypesQ D B ks opPrim Q Δ C Γ Φ R args as ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:563:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.pipe lhs (.call f labels positions args)) b ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:567:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other lhs tl ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:573:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.pipe lhs rhs) b ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:577:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other lhs tl ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:578:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other rhs (.dependentFn t) ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:583:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.pipe lhs rhs) b ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:591:        HasFixedQ D B ks opPrim Q [] C (hideConts Γ) Φ (some r) args as ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:603:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:609:        HasTypeQ D B ks opPrim Q [] C (hideConts Γ) Φ (some r) .other f (.dependentFn t) ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:613:        HasFixedQ D B ks opPrim Q [] C (hideConts Γ) Φ (some r) args as ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:628:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:641:        HasFixedQ D B ks opPrim Q [] C (hideConts Γ) Φ none args as εf →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:654:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.partialCall f names args ret eff)
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:659:        HasTypeQ D B ks opPrim Q [] C (hideConts Γ) Φ none .other f (.dependentFn t) εf →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:666:        HasFixedQ D B ks opPrim Q [] C (hideConts Γ) Φ none args as εf →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:681:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.partialCall f names args ret eff)
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:690:        HasFixedQ D B ks opPrim Q [] C (hideConts Γ) Φ (some r) args as ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:699:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.partialCon c ts args)
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:706:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other lhs t ε → HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other rhs t ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:711:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.binary o t lhs rhs) a ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:716:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e0 t ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:721:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.neg t e0) t ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:724:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e a ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:726:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.not e) (.base .boolean) ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:729:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other lhs a ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:732:        HasTypeQ D B ks opPrim Q Δ C Γ Φr R p rhs (.base .boolean) ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:733:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.and lhs rhs) (.base .boolean) ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:736:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other lhs a ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:739:        HasTypeQ D B ks opPrim Q Δ C Γ Φr R p rhs (.base .boolean) ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:740:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.or lhs rhs) (.base .boolean) ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:743:        Ty.AnnotationR D.core ks C Γ a → HasTypesQ D B ks opPrim Q Δ C Γ Φ R es as ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:746:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.list a es) (.list a) ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:749:        Ty.AnnotationR D.core ks C Γ (.refined (.list a) q) → HasTypesQ D B ks opPrim Q Δ C Γ Φ R es as ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:754:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.list a es) (.refined (.list a) q) ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:758:        HasTypesQ D B ks opPrim Q Δ C Γ Φ R before bs ε → HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other s ts ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:759:        HasTypesQ D B ks opPrim Q Δ C Γ Φ R after as ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:764:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.listSpread a f before s after) (.list a) ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:768:        HasTypesQ D B ks opPrim Q Δ C Γ Φ R es as ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:771:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.interpolation parts es fs) (.base .string) ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:775:        HasBlockQ D B ks opPrim Q [] C (bindParams (hideConts Γ) ps) (liftMany ps.length Φ)
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:777:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.lam names ps r ε body) (.fn names ps r ε) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:780:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other cond a ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:784:        HasBlockQ D B ks opPrim Q Δ C Γ Φy R p yes b ε → HasBlockQ D B ks opPrim Q Δ C Γ Φn R p no b ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:786:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.ite cond yes no) b ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:789:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other cond a ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:793:        HasBlockQ D B ks opPrim Q Δ C Γ Φy R p yes b ε → HasTypeQ D B ks opPrim Q Δ C Γ Φn R p no b ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:795:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.elseIf cond yes no) b ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:798:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other cond a ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:801:        HasBlockQ D B ks opPrim Q Δ C Γ Φy R p yes (.base .unit) ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:802:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.ifOnly cond yes) (.base .unit) ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:806:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e a ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:807:        HasArmsQ D B ks opPrim Q (localExtend 1 Δ) C (Γ.extend a) (Φ.map Pred.lift) (R.map (Ty.shiftV 1 0)) p arms
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:811:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.matchE b e arms) b ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:814:        HasTypeQ D B ks opPrim Q Δ C Γ Φ (some r) .tail e r ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:815:        HasTypeQ D B ks opPrim Q Δ C Γ Φ (some r) .tail (.returnE a e) r ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:818:        Ty.AnnotationR D.core ks C Γ a → Ordinary r → HasTypeQ D B ks opPrim Q Δ C Γ Φ (some r) .other e r ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:819:        HasTypeQ D B ks opPrim Q Δ C Γ Φ (some r) .other (.returnE a e) a ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:828:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e (.data d [t, e']) ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:830:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.tryResult [u, e'] ok err e) t ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:839:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e (.data d [t]) ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:841:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.tryOption [u] someCon noneCon e) t ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:848:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e (.data d [t, et]) ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:859:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.tryResultDie t ok err dict showMethod exit e none) t ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:865:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e (.data d [t, et]) ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:867:        HasTypeQ D B ks opPrim Q Δ C (hideConts Γ) Φ none .other m (.base .string) Eff.empty →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:880:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.tryResultDie t ok err dict showMethod exit e (some m)) t ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:886:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e (.data d [t]) ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:893:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.tryOptionDie t someCon noneCon exit e none) t ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:899:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e (.data d [t]) ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:901:        HasTypeQ D B ks opPrim Q Δ C (hideConts Γ) Φ none .other m (.base .string) Eff.empty →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:907:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.tryOptionDie t someCon noneCon exit e (some m)) t ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:910:        B.isResource o = true → HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e (.opaque o (.fixed .top)) ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:911:        HasBlockQ D B ks opPrim Q (localExtend 1 Δ) C (Γ.extend (.opaque o (.fixed .top))) (Φ.map Pred.lift)
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:915:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.withE o e body) a ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:918:        HasBlockQ D B ks opPrim Q [] C (hideConts Γ) Φ none .other body a Eff.empty →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:920:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.lazyE body) (.lazy a) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:923:        HasBlockQ D B ks opPrim Q Δ C Γ Φ R .other body t εbody →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:925:        HasClausesQ D B ks opPrim Q Δ C Γ Φ R εbody cs t ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:926:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.handleE body cs) t ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:929:        Γ[k]? = some (some (.cont b t ε)) → Ordinary b → HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e b ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:931:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.resume k e) t ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:934:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p e a ε → Ty.LeQ D.core Γ Φ a a' → Eff.Covers Γ Φ ε' ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:936:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p e a' ε'
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:938:  inductive HasTypesQ (D : Declarations) (B : Builtins) (ks : List Scope.Domain.Kind) (opPrim : OpPrim) (Q : NoFailCtx) :
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:940:    | nil {Δ C Γ Φ R ε} : HasTypesQ D B ks opPrim Q Δ C Γ Φ R .nil [] ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:942:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e a ε → HasTypesQ D B ks opPrim Q Δ C Γ Φ R es as ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:943:        HasTypesQ D B ks opPrim Q Δ C Γ Φ R (.cons e es) (a :: as) ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:945:  inductive HasEachQ (D : Declarations) (B : Builtins) (ks : List Scope.Domain.Kind) (opPrim : OpPrim) (Q : NoFailCtx) :
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:947:    | nil {Δ C Γ Φ R a ε} : HasEachQ D B ks opPrim Q Δ C Γ Φ R .nil a ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:949:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e a ε → HasEachQ D B ks opPrim Q Δ C Γ Φ R es a ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:950:        HasEachQ D B ks opPrim Q Δ C Γ Φ R (.cons e es) a ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:953:  inductive HasFixedQ (D : Declarations) (B : Builtins) (ks : List Scope.Domain.Kind) (opPrim : OpPrim) (Q : NoFailCtx) :
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:955:    | nil {Δ C Γ Φ R ε} : HasFixedQ D B ks opPrim Q Δ C Γ Φ R .nil [] ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:957:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e a ε → HasFixedQ D B ks opPrim Q Δ C Γ Φ R rest as ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:958:        HasFixedQ D B ks opPrim Q Δ C Γ Φ R (.expr label position e rest) (a :: as) ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:959:    | hole {Δ C Γ Φ R label position t rest as ε} : HasFixedQ D B ks opPrim Q Δ C Γ Φ R rest as ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:960:        HasFixedQ D B ks opPrim Q Δ C Γ Φ R (.hole label position t rest) as ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:965:  inductive HasArmsQ (D : Declarations) (B : Builtins) (ks : List Scope.Domain.Kind) (opPrim : OpPrim) (Q : NoFailCtx) :
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:967:    | nil {Δ C Γ Φ R p a b ε} : HasArmsQ D B ks opPrim Q Δ C Γ Φ R p .nil a b ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:974:        HasBlockQ D B ks opPrim Q (localExtend δ.length Δ) C (bindParams Γ δ)
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:978:        HasArmsQ D B ks opPrim Q Δ C Γ (pathFacts (scrutObs Γ) (excludedTests (Alternative.toCoreList alts)) ++ Φ) R p
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:980:        HasArmsQ D B ks opPrim Q Δ C Γ Φ R p (.cons alts none body rest) a b ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:988:        HasTypeQ D B ks opPrim Q (localExtend δ.length Δ) C (hideConts (bindParams Γ δ))
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:992:        HasBlockQ D B ks opPrim Q (localExtend δ.length Δ) C (bindParams Γ δ)
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:996:        HasArmsQ D B ks opPrim Q Δ C Γ Φ R p rest a b ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:997:        HasArmsQ D B ks opPrim Q Δ C Γ Φ R p (.cons alts (some guard) body rest) a b ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1000:  inductive HasClausesQ (D : Declarations) (B : Builtins) (ks : List Scope.Domain.Kind) (opPrim : OpPrim) (Q : NoFailCtx) :
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1002:    | nil {Δ C Γ Φ R εb t ε} : HasClausesQ D B ks opPrim Q Δ C Γ Φ R εb .nil t ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1005:        ks = [] → Surface.HasClausesQ D B opPrim Q Δ C Γ Φ R εb cs t ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1006:        HasClausesQ D B ks opPrim Q Δ C Γ Φ R εb cs t ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1011:        HasBlockQ D B ks opPrim Q [] (sg.tparams ++ C) (sg.context Γ t ε)
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1016:        HasClausesQ D B ks opPrim Q Δ C Γ Φ R εb cs t ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1017:        HasClausesQ D B ks opPrim Q Δ C Γ Φ R εb (.cons o n ntys body cs ndicts) t ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1019:  inductive HasBlockQ (D : Declarations) (B : Builtins) (ks : List Scope.Domain.Kind) (opPrim : OpPrim) (Q : NoFailCtx) :
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1024:        HasBlockQ D B ks opPrim Q (LocalCtx.extend (some (renameKind (shiftIndex 1 0) k)) Δ) C Γ.extendNone
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1027:        HasBlockQ D B ks opPrim Q Δ C Γ Φ R p (.builderBind k rest) a ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1028:    | B_Empty {Δ C Γ Φ R p} : HasBlockQ D B ks opPrim Q Δ C Γ Φ R p .empty (.base .unit) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1030:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p e a ε → HasBlockQ D B ks opPrim Q Δ C Γ Φ R p (.last e) a ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1032:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e t ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1033:        HasBlockQ D B ks opPrim Q Δ C Γ Φ R p (.lastBind k t e) (.base .unit) ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1035:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e t ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1036:        HasBlockQ D B ks opPrim Q Δ C Γ Φ R p (.lastDiscard e) (.base .unit) ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1038:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e t ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1039:        HasBlockQ D B ks opPrim Q (localExtend 1 Δ) C (Γ.extend t) (Φ.map Pred.lift) (R.map (Ty.shiftV 1 0)) p
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1042:        HasBlockQ D B ks opPrim Q Δ C Γ Φ R p (.bind k t e rest) a ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1044:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e t ε → HasBlockQ D B ks opPrim Q Δ C Γ Φ R p rest a ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1046:        HasBlockQ D B ks opPrim Q Δ C Γ Φ R p (.discard e rest) a ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1048:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e (.base .unit) ε → ¬ e.Exits →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1049:        HasBlockQ D B ks opPrim Q Δ C Γ Φ R p rest a ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1051:        HasBlockQ D B ks opPrim Q Δ C Γ Φ R p (.seq e rest) a ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1055:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e t ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1056:        HasBlockQ D B ks opPrim Q Δ C Γ Φ R p (.lastPat k pat t e) (.base .unit) ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1060:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e t ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1061:        HasBlockQ D B ks opPrim Q (localExtend δ.length Δ) C (bindParams Γ δ) (liftMany δ.length Φ)
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1064:        HasBlockQ D B ks opPrim Q Δ C Γ Φ R p (.bindPat k pat t e rest) a ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1066:        HasBlockQ D B ks opPrim Q Δ C Γ Φ R p body a ε → Ty.LeQ D.core Γ Φ a a' → Eff.Covers Γ Φ ε' ε →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1068:        HasBlockQ D B ks opPrim Q Δ C Γ Φ R p body a' ε'
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1075:  | done {C Γ Φ a e body} : HasBlockQ D B ks op Q [] C Γ Φ (some a) .tail body a e →
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:27:  theorem HasTypeQ.desugar {D B ks op Q Δ C Γ Φ R p e a ε}
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:28:      (h : HasTypeQ D B ks op Q Δ C Γ Φ R p e a ε) (hR : D.Realizes P)
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:184:  theorem HasTypesQ.desugar {D B ks op Q Δ C Γ Φ R es as ε}
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:185:      (h : HasTypesQ D B ks op Q Δ C Γ Φ R es as ε) (hR : D.Realizes P)
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:192:  theorem HasEachQ.desugar {D B ks op Q Δ C Γ Φ R es a ε}
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:193:      (h : HasEachQ D B ks op Q Δ C Γ Φ R es a ε) (hR : D.Realizes P)
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:202:  theorem HasFixedQ.desugar {D B ks op Q Δ C Γ Φ R args as ε}
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:203:      (h : HasFixedQ D B ks op Q Δ C Γ Φ R args as ε) (hR : D.Realizes P)
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:213:  theorem HasArmsQ.desugar {D B ks op Q Δ C Γ Φ R p arms a b ε}
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:214:      (h : HasArmsQ D B ks op Q Δ C Γ Φ R p arms a b ε) (hR : D.Realizes P)
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:225:  theorem HasClausesQ.desugar {D B ks op Q Δ C Γ Φ R eb cs t ε}
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:226:      (h : HasClausesQ D B ks op Q Δ C Γ Φ R eb cs t ε) (hR : D.Realizes P)
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:235:        Benitoite.Release.Refinement.Surface.HasClausesQ.desugar hclosed hR hA
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:239:  theorem HasBlockQ.desugar {D B ks op Q Δ C Γ Φ R p body a ε}
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:240:      (h : HasBlockQ D B ks op Q Δ C Γ Φ R p body a ε) (hR : D.Realizes P)
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:13:theorem HasTypesQ.length {D op Q Δ C Γ Φ R} : ∀ {es as ε}, HasTypesQ D B ks op Q Δ C Γ Φ R es as ε → es.length = as.length
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:15:  | _, _, _, .cons _ h => by simp [Exprs.length, HasTypesQ.length h]
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:78:  theorem HasTypeQ.scoped {nr : Nat} {D op Q Δ C Γ Φ R p e a ε ne}
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:79:      (h : HasTypeQ D B ks op Q Δ C Γ Φ R p e a ε) (hs : e.Scoped C.length ne Γ.length (nr := nr)) :
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:83:      have hms := HasTypesQ.scoped (nr := nr) hargs hs.2.2
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:84:      have hl := (desugarExprs_length op _).trans (HasTypesQ.length hargs)
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:91:    | .E_Const hb => simpa [desugarExpr] using HasTypeQ.scoped (nr := nr) hb (by simpa [Expr.Scoped] using hs)
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:113:      exact ⟨HasBlockQ.scoped (nr := nr) hb hs.2.1, hs.1, by simpa using HasBlockQ.scoped (nr := nr) hcl (by simpa using hs.2.2), trivial⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:119:    | .E_Block hb => exact HasBlockQ.scoped (nr := nr) hb hs
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:120:    | .E_Paren he => simp only [desugarExpr]; exact HasTypeQ.scoped (nr := nr) he (by simpa [Expr.Scoped] using hs)
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:122:      have hms := HasTypesQ.scoped (nr := nr) hargs hs.2
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:128:      have hms := HasTypesQ.scoped (nr := nr) hargs hs.2
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:134:      have hms := HasTypesQ.scoped (nr := nr) hargs hs.2.2
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:136:      have hl2 : positions.length = (desugarExprs op args).length := hpos.trans (HasTypesQ.length hargs).symm
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:139:      refine ⟨HasTypeQ.scoped (nr := nr) hbase hs.2.1, ?_⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:146:      have hms := HasTypesQ.scoped (nr := nr) hargs hs.2
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:152:      have hms := HasTypesQ.scoped (nr := nr) hargs hs.2.2
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:154:      have hl2 : positions.length = (desugarExprs op args).length := hpos.trans (HasTypesQ.length hargs).symm
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:157:      refine ⟨HasTypeQ.scoped (nr := nr) hbase hs.2.1, ?_⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:164:      have hms := HasTypesQ.scoped (nr := nr) hargs hs.2
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:171:      have hms := HasTypesQ.scoped (nr := nr) hargs hs.2
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:176:        rw [e, Comp.rename_identity]; exact HasTypeQ.scoped (nr := nr) hf hs.1, ?_⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:190:      have hms := HasTypesQ.scoped (nr := nr) hargs hs.2
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:197:      have hms := HasTypesQ.scoped (nr := nr) hargs hs.2.2
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:208:      exact ⟨HasTypeQ.scoped (nr := nr) hl hs.1, letChain_scoped (nv := Γ.length) _ 1 _ hms hbody⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:211:      exact ⟨HasTypeQ.scoped (nr := nr) hl hs.1, scopedTypes_shiftTs 1 hs.2.1, var0_scoped, trivial⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:213:      have hms := HasTypesQ.scoped (nr := nr) hargs hs.2.2
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:221:      refine ⟨HasTypeQ.scoped (nr := nr) hl hs.1, letChain_scoped (nv := Γ.length) _ 1 _ hms ?_⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:229:      have hms := HasTypesQ.scoped (nr := nr) hargs hs.2.2
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:239:      refine ⟨HasTypeQ.scoped (nr := nr) hl hs.1, shift1_scoped (HasTypeQ.scoped (nr := nr) hf hs.2.1), ?_⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:250:      exact ⟨HasTypeQ.scoped (nr := nr) hl hs.1, by
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:257:      exact ⟨HasTypeQ.scoped (nr := nr) hl hs.1, shift1_scoped (HasTypeQ.scoped (nr := nr) hf hs.2), var0_scoped,
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:265:        · exact HasTypeQ.scoped (nr := nr) hl hs.2.1
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:266:        · exact HasTypeQ.scoped (nr := nr) hr hs.2.2
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:272:      exact ⟨HasTypeQ.scoped (nr := nr) he hs, ⟨by simp [shiftTs, scopedTypes], trivial, by simp⟩, var0_scoped, trivial⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:274:      exact ⟨HasTypeQ.scoped (nr := nr) he hs, var0_scoped, trivial, trivial⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:276:      exact ⟨HasTypeQ.scoped (nr := nr) hl hs.1, var0_scoped, by simpa using shift1_scoped (HasTypeQ.scoped (nr := nr) hr hs.2), trivial⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:278:      exact ⟨HasTypeQ.scoped (nr := nr) hl hs.1, var0_scoped, trivial, by simpa using shift1_scoped (HasTypeQ.scoped (nr := nr) hr hs.2)⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:280:      have hms := HasTypesQ.scoped (nr := nr) hargs hs
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:285:      have hms := HasTypesQ.scoped (nr := nr) hargs hs
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:290:        simpa [Nat.add_comm] using HasBlockQ.scoped (nr := nr) hb (by simpa [Nat.add_comm] using hs.2.2)⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:292:      exact ⟨HasTypeQ.scoped (nr := nr) hc hs.1, var0_scoped, by simpa using shift1_scoped (HasBlockQ.scoped (nr := nr) hy hs.2.1),
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:293:        by simpa using shift1_scoped (HasBlockQ.scoped (nr := nr) hn hs.2.2)⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:295:      exact ⟨HasTypeQ.scoped (nr := nr) hc hs.1, var0_scoped, by simpa using shift1_scoped (HasBlockQ.scoped (nr := nr) hy hs.2.1),
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:296:        by simpa using shift1_scoped (HasTypeQ.scoped (nr := nr) hn hs.2.2)⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:298:      exact ⟨HasTypeQ.scoped (nr := nr) hc hs.1, var0_scoped, by simpa using shift1_scoped (HasBlockQ.scoped (nr := nr) hy hs.2), trivial⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:300:      exact ⟨HasTypeQ.scoped (nr := nr) he hs.1, var0_scoped, by simpa using HasArmsQ.scoped (nr := nr) harms (by simpa using hs.2)⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:301:    | .E_ReturnTail he => simpa [desugarExpr] using HasTypeQ.scoped (nr := nr) he hs
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:302:    | .E_ReturnOther _ _ he => exact ⟨HasTypeQ.scoped (nr := nr) he hs, var0_scoped⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:304:      exact ⟨HasTypeQ.scoped (nr := nr) he hs.2, var0_scoped, ⟨trivial, var0_scoped, trivial, ⟨scopedTypes_shiftTs 2 hs.1, var0_scoped, trivial⟩,
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:307:      exact ⟨HasTypeQ.scoped (nr := nr) he hs.2, var0_scoped, ⟨trivial, var0_scoped, trivial, ⟨scopedTypes_shiftTs 1 hs.1, trivial⟩,
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:311:      exact ⟨HasTypeQ.scoped (nr := nr) he hs.2.1, var0_scoped, ⟨trivial, var0_scoped, trivial,
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:314:      have hm' := HasTypeQ.scoped (nr := nr) (ne := ne) hmsg (by simpa [hideConts] using hs.2.2)
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:317:      exact ⟨HasTypeQ.scoped (nr := nr) he hs.2.1, var0_scoped, ⟨trivial, var0_scoped, trivial,
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:323:      exact ⟨HasTypeQ.scoped (nr := nr) he hs.2.2.1, var0_scoped, ⟨trivial, var0_scoped, trivial,
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:329:      have hm' := HasTypeQ.scoped (nr := nr) (ne := ne) hmsg (by simpa [hideConts] using hs.2.2.2)
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:335:      exact ⟨HasTypeQ.scoped (nr := nr) he hs.2.2.1, var0_scoped, ⟨trivial, var0_scoped, trivial,
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:341:      have hmb := HasTypesQ.scoped (nr := nr) hb hs.2.1
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:342:      have hms := HasTypeQ.scoped (nr := nr) hsp hs.2.2.1
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:343:      have hma := HasTypesQ.scoped (nr := nr) hae hs.2.2.2
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:365:      have hms := HasTypesQ.scoped (nr := nr) hes hs.1
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:367:      have hl2 := (HasTypesQ.length hes)
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:375:      have hfx := HasFixedQ.scoped (nr := nr) hfix (by simpa [hideConts] using hs.2.1)
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:388:      have hfx := HasFixedQ.scoped (nr := nr) hfix (by simpa [hideConts] using hs.2.1)
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:390:      have hf' := HasTypeQ.scoped (nr := nr) hf (by simpa [hideConts] using hs.1)
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:406:      have hfx := HasFixedQ.scoped (nr := nr) hfix (by simpa [hideConts] using hs.2.1)
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:419:      have hfx := HasFixedQ.scoped (nr := nr) hfix (by simpa [hideConts] using hs.2.1)
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:421:      have hf' := HasTypeQ.scoped (nr := nr) hf (by simpa [hideConts] using hs.1)
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:436:      have hfx := HasFixedQ.scoped (nr := nr) hfix (by simpa [hideConts] using hs.2)
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:450:      exact ⟨HasTypeQ.scoped (nr := nr) he hs.1, var0_scoped, by simpa using HasBlockQ.scoped (nr := nr) hb (by simpa using hs.2)⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:452:      have := HasBlockQ.scoped (nr := nr) (ne := ne) hb (by simpa [hideConts, Expr.Scoped] using hs)
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:455:    | .E_Handle hb _ hcs => exact ⟨HasBlockQ.scoped (nr := nr) hb hs.1, HasClausesQ.scoped (nr := nr) hcs hs.2⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:456:    | .E_Resume _ _ he _ => exact ⟨HasTypeQ.scoped (nr := nr) he hs.2, (show _ < _ by have := hs.1; omega), var0_scoped⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:457:    | .E_Sub he _ _ _ => exact HasTypeQ.scoped (nr := nr) he hs
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:458:    | .E_Refine he _ _ _ _ _ _ _ _ => exact HasTypeQ.scoped (nr := nr) he hs
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:460:  theorem HasFixedQ.scoped {nr : Nat} {D op Q Δ C Γ Φ R args as ε ne}
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:461:      (h : HasFixedQ D B ks op Q Δ C Γ Φ R args as ε) (hs : args.Scoped C.length ne Γ.length (nr := nr)) :
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:468:      · exact HasTypeQ.scoped (nr := nr) he hs.1
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:469:      · exact HasFixedQ.scoped (nr := nr) hr hs.2 m hm
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:471:      have ih := HasFixedQ.scoped (nr := nr) hr hs.2
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:474:  theorem HasTypesQ.scoped {nr : Nat} {D op Q Δ C Γ Φ R es as ε ne}
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:475:      (h : HasTypesQ D B ks op Q Δ C Γ Φ R es as ε) (hs : es.Scoped C.length ne Γ.length (nr := nr)) :
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:482:      · exact HasTypeQ.scoped (nr := nr) he hs.1
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:483:      · exact HasTypesQ.scoped (nr := nr) hes hs.2 m hm
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:485:  theorem HasArmsQ.scoped {nr : Nat} {D op Q Δ C Γ Φ R p arms a b ε ne}
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:486:      (h : HasArmsQ D B ks op Q Δ C Γ Φ R p arms a b ε) (hs : arms.Scoped C.length ne Γ.length (nr := nr)) :
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:492:      refine ⟨trivial, ?_, HasArmsQ.scoped (nr := nr) hrest hs.2⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:493:      have ih := HasBlockQ.scoped (nr := nr) (ne := ne) hb (by simpa [hbn, Nat.add_comm] using hs.1)
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:497:      refine ⟨?_, ?_, HasArmsQ.scoped (nr := nr) hrest hs.2.2⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:498:      · have ih := HasTypeQ.scoped (nr := nr) (ne := ne) hg (by simpa [hbn, Nat.add_comm] using hs.1)
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:500:      · have ih := HasBlockQ.scoped (nr := nr) (ne := ne) hb (by simpa [hbn, Nat.add_comm] using hs.2.1)
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:503:  theorem HasClausesQ.scoped {nr : Nat} {D op Q Δ C Γ Φ R εb cs t ε ne}
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:504:      (h : HasClausesQ D B ks op Q Δ C Γ Φ R εb cs t ε) (hs : cs.Scoped C.length ne Γ.length (nr := nr)) :
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:508:    | .closed _ h => exact Surface.HasClausesQ.scoped_ranges h hs
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:510:      refine ⟨?_, HasClausesQ.scoped (nr := nr) hrest hs.2⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:511:      have ih := HasBlockQ.scoped (nr := nr) hb (by simpa [hcount, hk, Nat.add_comm] using hs.1)
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:514:  theorem HasBlockQ.scoped {nr : Nat} {D op Q Δ C Γ Φ R p body a ε ne}
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:515:      (h : HasBlockQ D B ks op Q Δ C Γ Φ R p body a ε) (hs : body.Scoped C.length ne Γ.length (nr := nr)) :
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:518:    | .B_BuilderBind _ _ hrest _ => exact ⟨hs.1, by simpa using HasBlockQ.scoped (nr := nr) hrest (by simpa using hs.2)⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:520:    | .B_Last he => exact HasTypeQ.scoped (nr := nr) he hs
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:521:    | .B_LastBind he => exact ⟨HasTypeQ.scoped (nr := nr) he hs, trivial⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:522:    | .B_LastDiscard he => exact ⟨HasTypeQ.scoped (nr := nr) he hs, trivial⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:523:    | .B_Bind he hrest _ => exact ⟨HasTypeQ.scoped (nr := nr) he hs.1, by simpa using HasBlockQ.scoped (nr := nr) hrest (by simpa using hs.2)⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:524:    | .B_Discard he hrest _ => exact ⟨HasTypeQ.scoped (nr := nr) he hs.1, shift1_scoped (HasBlockQ.scoped (nr := nr) hrest hs.2)⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:525:    | .B_Seq he _ hrest _ => exact ⟨HasTypeQ.scoped (nr := nr) he hs.1, shift1_scoped (HasBlockQ.scoped (nr := nr) hrest hs.2)⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:526:    | .B_LastPat _ _ _ _ _ _ _ he => exact ⟨HasTypeQ.scoped (nr := nr) he hs, var0_scoped, trivial, trivial, trivial⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:529:      refine ⟨HasTypeQ.scoped (nr := nr) he hs.1, var0_scoped, trivial, ?_, trivial⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:530:      have ih := HasBlockQ.scoped (nr := nr) (ne := ne) hrest (by simpa [hbn, Nat.add_comm] using hs.2)
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:534:    | .B_Sub hb _ _ _ => exact HasBlockQ.scoped (nr := nr) hb hs
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:543:  | .done hb => simpa [telBinders] using HasBlockQ.scoped hb hs
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:13:    (h : HasTypeQ D B op Q Δ C Γ Φ R p e a η) {name ts es xs root source b ε}
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:16:    ∃ input, HasTypeQ D B op Q Δ C Γ Φ R .other source input Eff.empty := by
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:95:theorem HasTypeQ.predicateProject_source {D B op Q Δ C Γ Φ R p name ts es xs root source b ε a η}
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:96:    (h : HasTypeQ D B op Q Δ C Γ Φ R p
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:98:    ∃ input, HasTypeQ D B op Q Δ C Γ Φ R .other source input Eff.empty :=
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:105:    (h : HasTypeQ D B ks op Q Δ C Γ Φ R p e a η) {name ts es xs root source b ε}
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:108:    ∃ input, HasTypeQ D B ks op Q Δ C Γ Φ R .other source input Eff.empty := by
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:187:theorem HasTypeQ.predicateProject_source {D B ks op Q Δ C Γ Φ R p name ts es xs root source b ε a η}
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:188:    (h : HasTypeQ D B ks op Q Δ C Γ Φ R p
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:190:    ∃ input, HasTypeQ D B ks op Q Δ C Γ Φ R .other source input Eff.empty :=
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionCalls.lean:147:    (typed : HasTypeQ D B op Q Δ C Γ Φ R position output a ε) :
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionCalls.lean:148:    ∃ input, HasTypeQ D B op Q Δ C Γ Φ R .other source input Eff.empty := by
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionCalls.lean:155:    (typed : OpenSurface.HasTypeQ D B ks op Q Δ C Γ Φ R position output a ε) :
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionCalls.lean:156:    ∃ input, OpenSurface.HasTypeQ D B ks op Q Δ C Γ Φ R .other source input Eff.empty := by
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:8:    (typed : OpenSurface.HasTypeQ D B ks op Q Δ C Γ Φ R position expression a ε)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:99:    (typed : OpenSurface.HasTypeQ D B ks op Q Δ C Γ Φ R position
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:105:    (typed : OpenSurface.HasTypeQ D B ks op Q Δ C Γ Φ R position expression a ε)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:192:    (typed : OpenSurface.HasTypeQ D B ks op Q Δ C Γ Φ R position
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:208:  let lemma0 := Lean.mkIdent `HasTypeQ.predicate_pipe_safe
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:209:  let lemma1 := Lean.mkIdent `HasTypesQ.predicate_pipe_safe
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:210:  let lemma2 := Lean.mkIdent `HasEachQ.predicate_pipe_safe
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:211:  let lemma3 := Lean.mkIdent `HasFixedQ.predicate_pipe_safe
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:212:  let lemma4 := Lean.mkIdent `HasArmsQ.predicate_pipe_safe
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:213:  let lemma5 := Lean.mkIdent `HasClausesQ.predicate_pipe_safe
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:214:  let lemma6 := Lean.mkIdent `HasBlockQ.predicate_pipe_safe
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:235:  theorem HasTypeQ.predicate_pipe_safe {D B ks op Q Δ C Γ Φ R position expression a ε}
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:236:      (typed : HasTypeQ D B ks op Q Δ C Γ Φ R position expression a ε) : SafeExpr expression := by
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:320:  theorem HasTypesQ.predicate_pipe_safe {D B ks op Q Δ C Γ Φ R expressions types ε}
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:321:      (typed : HasTypesQ D B ks op Q Δ C Γ Φ R expressions types ε) : SafeExprs expressions := by
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:328:  theorem HasEachQ.predicate_pipe_safe {D B ks op Q Δ C Γ Φ R expressions a ε}
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:329:      (typed : HasEachQ D B ks op Q Δ C Γ Φ R expressions a ε) : SafeExprs expressions := by
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:336:  theorem HasFixedQ.predicate_pipe_safe {D B ks op Q Δ C Γ Φ R arguments types ε}
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:337:      (typed : HasFixedQ D B ks op Q Δ C Γ Φ R arguments types ε) : SafeHoles arguments := by
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:345:  theorem HasArmsQ.predicate_pipe_safe {D B ks op Q Δ C Γ Φ R position arms a b ε}
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:346:      (typed : HasArmsQ D B ks op Q Δ C Γ Φ R position arms a b ε) : SafeArms arms := by
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:354:  theorem HasClausesQ.predicate_pipe_safe {D B ks op Q Δ C Γ Φ R bodyEffect clauses a ε}
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:355:      (typed : HasClausesQ D B ks op Q Δ C Γ Φ R bodyEffect clauses a ε) : SafeClauses clauses := by
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:358:    | .closed _ closed => exact Surface.HasClausesQ.predicate_pipe_safe closed
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:363:  theorem HasBlockQ.predicate_pipe_safe {D B ks op Q Δ C Γ Φ R position body a ε}
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:364:      (typed : HasBlockQ D B ks op Q Δ C Γ Φ R position body a ε) : SafeBlock body := by
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:76:  let lemma0 := Lean.mkIdent `HasTypeQ.predicate_pipe_safe
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:77:  let lemma1 := Lean.mkIdent `HasTypesQ.predicate_pipe_safe
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:78:  let lemma2 := Lean.mkIdent `HasEachQ.predicate_pipe_safe
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:79:  let lemma3 := Lean.mkIdent `HasFixedQ.predicate_pipe_safe
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:80:  let lemma4 := Lean.mkIdent `HasArmsQ.predicate_pipe_safe
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:81:  let lemma5 := Lean.mkIdent `HasClausesQ.predicate_pipe_safe
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:82:  let lemma6 := Lean.mkIdent `HasBlockQ.predicate_pipe_safe
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:103:  theorem HasTypeQ.predicate_pipe_safe {D B op Q Δ C Γ Φ R position expression a ε}
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:104:      (typed : HasTypeQ D B op Q Δ C Γ Φ R position expression a ε) : SafeExpr expression := by
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:188:  theorem HasTypesQ.predicate_pipe_safe {D B op Q Δ C Γ Φ R expressions types ε}
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:189:      (typed : HasTypesQ D B op Q Δ C Γ Φ R expressions types ε) : SafeExprs expressions := by
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:196:  theorem HasEachQ.predicate_pipe_safe {D B op Q Δ C Γ Φ R expressions a ε}
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:197:      (typed : HasEachQ D B op Q Δ C Γ Φ R expressions a ε) : SafeExprs expressions := by
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:204:  theorem HasFixedQ.predicate_pipe_safe {D B op Q Δ C Γ Φ R arguments types ε}
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:205:      (typed : HasFixedQ D B op Q Δ C Γ Φ R arguments types ε) : SafeHoles arguments := by
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:213:  theorem HasArmsQ.predicate_pipe_safe {D B op Q Δ C Γ Φ R position arms a b ε}
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:214:      (typed : HasArmsQ D B op Q Δ C Γ Φ R position arms a b ε) : SafeArms arms := by
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:222:  theorem HasClausesQ.predicate_pipe_safe {D B op Q Δ C Γ Φ R bodyEffect clauses a ε}
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:223:      (typed : HasClausesQ D B op Q Δ C Γ Φ R bodyEffect clauses a ε) : SafeClauses clauses := by
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:230:  theorem HasBlockQ.predicate_pipe_safe {D B op Q Δ C Γ Φ R position body a ε}
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:231:      (typed : HasBlockQ D B op Q Δ C Γ Φ R position body a ε) : SafeBlock body := by
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:10:    (typed : HasTypeQ D B op Q Δ C Γ Φ R position expression a ε)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:101:    (typed : HasTypeQ D B op Q Δ C Γ Φ R position
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:107:    (typed : HasTypeQ D B op Q Δ C Γ Φ R position expression a ε)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:194:    (typed : HasTypeQ D B op Q Δ C Γ Φ R position
+formal/Benitoite/Release/Refinement/Surface/Program.lean:19:  | done {C Γ Φ a e body} : HasBlockQ D B opPrim Q [] C Γ Φ (some a) .tail body a e →
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:17:  theorem HasTypeQ.desugar {D op Q Δ C Γ Φ R p e a ε}
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:18:      (h : HasTypeQ D B op Q Δ C Γ Φ R p e a ε) (hR : D.Realizes P) (hA : Builtins.ValueAssumptions P B) :
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:23:      have ih := HasTypeQ.desugar he hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:28:      have ih := HasTypeQ.desugar hb hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:49:    | .E_Block hb => exact HasBlockQ.desugar hb hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:50:    | .E_Paren he => simp only [desugarExpr]; exact HasTypeQ.desugar he hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:52:      have hms := HasTypesQ.desugar hargs hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:62:      have hms := HasTypesQ.desugar hes hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:70:      have hms := HasTypesQ.desugar hes hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:83:      exact .C_Sub (HasTypeQ.desugar he hR hA) (hle.sameTypes hR.types) hc ha'.wf ha'.sorted ha'.declared
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:92:      have ih := HasBlockQ.desugar hb hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:96:      have ih := HasBlockQ.desugar hb hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:100:      refine ite_typed (HasTypeQ.desugar he hR hA) ho (hle.sameTypes hR.types)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:104:      refine ite_typed (HasTypeQ.desugar hl hR hA) ho (hle.sameTypes hR.types)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:105:        (shift_one hA (HasTypeQ.desugar hr hR hA) hf)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:108:      refine ite_typed (HasTypeQ.desugar hl hR hA) ho (hle.sameTypes hR.types)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:110:        (shift_one hA (HasTypeQ.desugar hr hR hA) hf) trivial
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:112:      exact ite_typed (HasTypeQ.desugar hc hR hA) ho (hle.sameTypes hR.types)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:113:        (shift_one hA (HasBlockQ.desugar hy hR hA) hfy) (shift_one hA (HasBlockQ.desugar hn hR hA) hfn)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:116:      exact ite_typed (HasTypeQ.desugar hc hR hA) ho (hle.sameTypes hR.types)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:117:        (shift_one hA (HasBlockQ.desugar hy hR hA) hfy) (shift_one hA (HasTypeQ.desugar hn hR hA) hfn)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:120:      exact ite_typed (HasTypeQ.desugar hc hR hA) ho (hle.sameTypes hR.types)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:121:        (shift_one hA (HasBlockQ.desugar hy hR hA) hfy)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:123:    | .E_ReturnTail he => simp only [desugarExpr]; exact HasTypeQ.desugar he hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:127:      exact .C_Let (HasTypeQ.desugar he hR hA)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:138:      exact .C_Let (HasTypeQ.desugar he hR hA)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:142:      exact .C_Let (HasTypeQ.desugar he hR hA)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:144:          hres (HasBlockQ.desugar hb hR hA) htest) (hd.sameTypes hR.types)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:146:      have hms := HasTypesQ.desugar hargs hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:165:      have hms := HasTypesQ.desugar hargs hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:178:      have hms := HasTypesQ.desugar hargs hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:186:      have hms := HasTypesQ.desugar hargs hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:191:      refine .C_Let (HasTypeQ.desugar hf hR hA) ?_ hb'.declared
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:253:        (obs := scrutObs (Γ.extend a)) (fun t ht => ?_) (HasArmsQ.desugar harms hR hA hb1)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:255:          .C_Let (HasTypeQ.desugar he hR hA) hm hb'.declared
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:264:      refine .C_Handle (HasBlockQ.desugar hb hR hA) ?_ (HasClausesQ.desugar hcs hR hA)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:268:      have ih := HasBlockQ.desugar hcl hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:270:      exact .C_Handle_Fail (HasBlockQ.desugar hb hR hA) hsub hnf
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:279:      exact sequence_typed hA storeEmpty_wf (.cons (HasTypeQ.desugar hl hR hA) (.cons (HasTypeQ.desugar hr hR hA) .nil))
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:288:      exact .C_Let (HasTypeQ.desugar he hR hA) (by simpa [shiftTs] using hg) (ha.declared.sameTypes hR.types)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:295:      have ihe := HasTypeQ.desugar he hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:353:      have ihe := HasTypeQ.desugar he hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:398:      have ihe := HasTypeQ.desugar he hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:443:      have ihe := HasTypeQ.desugar he hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:474:            refine .C_Let (message_shift hA (HasTypeQ.desugar hmsg hR hA) hm1
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:497:      have ihe := HasTypeQ.desugar he hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:552:      have ihe := HasTypeQ.desugar he hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:587:              (HasTypeQ.desugar hmsg hR hA) (FullShiftMap.outer Γ [.data d [t, et], e1]).values
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:616:      have hmb := HasTypesQ.desugar hb hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:617:      have hms := HasTypeQ.desugar hs hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:618:      have hma := HasTypesQ.desugar hae hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:633:      have hms := HasTypesQ.desugar hes hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:643:      have hfx := HasFixedQ.desugar hfix hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:663:      have hfx := HasFixedQ.desugar hfix hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:666:      have hff := (HasTypeQ.desugar hf hR hA).shift_values hA storeEmpty_wf (StoreTy.Extends.refl _)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:708:      have hfx := HasFixedQ.desugar hfix hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:733:      have hfx := HasFixedQ.desugar hfix hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:736:      have hff := (HasTypeQ.desugar hf hR hA).shift_values hA storeEmpty_wf (StoreTy.Extends.refl _)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:785:      have hfx := HasFixedQ.desugar hfix hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:812:      have hms := HasTypesQ.desugar hargs hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:829:      have hms := HasTypesQ.desugar hargs hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:835:      refine .C_Let (HasTypeQ.desugar hbase hR hA) ?_ ha'.declared
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:864:      have hms := HasTypesQ.desugar hargs hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:869:      refine .C_Let (HasTypeQ.desugar hbase hR hA) ?_ ha'.declared
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:890:      have hms := HasTypesQ.desugar hargs hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:893:      refine .C_Let (HasTypeQ.desugar hl hR hA) ?_ ha'.declared
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:912:      exact .C_Let (HasTypeQ.desugar hl hR hA) (.C_Eff (.C_Return (by simpa [Ty.shiftV, shiftVTys_eq_map, shiftTs]
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:915:      have hms := HasTypesQ.desugar hargs hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:920:      refine .C_Let (HasTypeQ.desugar hl hR hA) ?_ hb'.declared
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:929:      have hms := HasTypesQ.desugar hargs hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:933:      refine .C_Let (HasTypeQ.desugar hl hR hA) ?_ hb'.declared
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:934:      have hfs := shift_one (a := tl) hA (HasTypeQ.desugar hf hR hA) (by simpa using facts_lift Γ Φ tl [])
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:960:        refine .C_Let (HasTypeQ.desugar hl hR hA) ?_ hb'.declared
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:970:        refine .C_Let (HasTypeQ.desugar hl hR hA) ?_ hb'.declared
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:971:        have hfs := shift_one (a := tl) hA (HasTypeQ.desugar hf hR hA) (by simpa using facts_lift Γ Φ tl [])
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1002:      have hms := HasTypesQ.desugar hargs hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1016:  theorem HasFixedQ.desugar {D op Q Δ C Γ Φ R args as ε}
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1017:      (h : HasFixedQ D B op Q Δ C Γ Φ R args as ε) (hR : D.Realizes P) (hA : Builtins.ValueAssumptions P B) :
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1021:    | .expr he hr => exact .cons (HasTypeQ.desugar he hR hA) (HasFixedQ.desugar hr hR hA)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1023:      have ih := HasFixedQ.desugar hr hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1026:  theorem HasTypesQ.desugar {D op Q Δ C Γ Φ R es as ε}
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1027:      (h : HasTypesQ D B op Q Δ C Γ Φ R es as ε) (hR : D.Realizes P) (hA : Builtins.ValueAssumptions P B) :
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1031:    | .cons he hes => exact .cons (HasTypeQ.desugar he hR hA) (HasTypesQ.desugar hes hR hA)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1033:  theorem HasEachQ.desugar {D op Q Δ C Γ Φ R es a ε}
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1034:      (h : HasEachQ D B op Q Δ C Γ Φ R es a ε) (hR : D.Realizes P) (hA : Builtins.ValueAssumptions P B) :
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1038:    | .cons he hes => exact .cons (HasTypeQ.desugar he hR hA) (HasEachQ.desugar hes hR hA)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1040:  theorem HasArmsQ.desugar {D op Q Δ C Γ Φ R p arms a b ε}
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1041:      (h : HasArmsQ D B op Q Δ C Γ Φ R p arms a b ε) (hR : D.Realizes P) (hA : Builtins.ValueAssumptions P B)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1049:        (HasBlockQ.desugar hbody hR hA) (HasArmsQ.desugar hrest hR hA hb)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1053:        (hq.sameTypes hR.types) (HasTypeQ.desugar hguard hR hA) (HasBlockQ.desugar hbody hR hA)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1054:        (HasArmsQ.desugar hrest hR hA hb)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1056:  theorem HasClausesQ.desugar {D op Q Δ C Γ Φ R εb cs t ε}
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1057:      (h : HasClausesQ D B op Q Δ C Γ Φ R εb cs t ε) (hR : D.Realizes P) (hA : Builtins.ValueAssumptions P B) :
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1062:      have ih := HasBlockQ.desugar hbody hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1064:      exact .cons (clauseSig_sameTypes hR hsig) hn hcount hk hw ih (HasClausesQ.desugar hrest hR hA)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1066:  theorem HasBlockQ.desugar {D op Q Δ C Γ Φ R p body a ε}
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1067:      (h : HasBlockQ D B op Q Δ C Γ Φ R p body a ε) (hR : D.Realizes P) (hA : Builtins.ValueAssumptions P B) :
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1071:    | .B_Last he => exact HasTypeQ.desugar he hR hA
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1073:      exact .C_Let (HasTypeQ.desugar he hR hA) (HasBlockQ.desugar hrest hR hA) (hd.sameTypes hR.types)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1076:      exact .C_Sub (HasBlockQ.desugar hb hR hA) (hle.sameTypes hR.types) hc ha'.wf ha'.sorted ha'.declared
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1078:      exact .C_Let (HasTypeQ.desugar he hR hA) (.C_Eff (.C_Return (.V_Const trivial)) (Eff.covers_empty _ _ _)) trivial
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1080:      exact .C_Let (HasTypeQ.desugar he hR hA) (.C_Eff (.C_Return (.V_Const trivial)) (Eff.covers_empty _ _ _)) trivial
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1082:      exact .C_Let (HasTypeQ.desugar he hR hA)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1083:        (shift_one hA (HasBlockQ.desugar hrest hR hA) (by simpa using facts_lift Γ Φ _ []))
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1086:      exact .C_Let (HasTypeQ.desugar he hR hA)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1087:        (shift_one hA (HasBlockQ.desugar hrest hR hA) (by simpa using facts_lift Γ Φ _ []))
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1090:      exact .C_BuilderLet (ha.sameTypes hR.types) (hk.sameTypes hR.types) (HasBlockQ.desugar hrest hR hA)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1094:      refine .C_Let (HasTypeQ.desugar he hR hA) ?_ trivial
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1106:      refine .C_Let (HasTypeQ.desugar he hR hA) ?_ ha'.declared
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1112:      have hbd := shift_arm (a := t) hA (HasBlockQ.desugar hrest hR hA)
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:17:theorem HasClausesQ.issue_rejected {D B op Q Δ C Γ Φ R εb b s l bs n ntys body cs ndicts a ε}
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:20:    ¬ HasClausesQ D B op Q Δ C Γ Φ R εb (.cons (.prim b) n ntys body cs ndicts) a ε := by
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:26:theorem OpenSurface.HasClausesQ.issue_rejected {D B ks op Q Δ C Γ Φ R εb b s l bs n ntys body cs ndicts a ε}
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:29:    ¬ OpenSurface.HasClausesQ D B ks op Q Δ C Γ Φ R εb (.cons (.prim b) n ntys body cs ndicts) a ε := by
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:32:  | closed _ h => exact Benitoite.Release.Refinement.Surface.HasClausesQ.issue_rejected hs hk hd he hm h
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:52:    HasClausesQ declarations B op Qempty [] [] [] [] none Eff.empty
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:66:    ¬ HasClausesQ declarations (StandardModel.builtins declarations.core) op Qempty [] [] [] [] none
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:73:  exact HasClausesQ.issue_rejected (l := processEnvironmentEff) (bs := bs) hs hk rfl he hm
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:77:    OpenSurface.HasClausesQ declarations B ks op Qempty [] [] [] [] none Eff.empty
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:92:    ¬ OpenSurface.HasClausesQ declarations (StandardModel.builtins declarations.core) ks op Qempty [] [] [] [] none
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:99:  exact OpenSurface.HasClausesQ.issue_rejected (l := processEnvironmentEff) (bs := bs) hs hk rfl he hm
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:123:    HasClausesQ nestedDeclarations B op Qempty [] [] [] [] none Eff.empty
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:125:    OpenSurface.HasClausesQ nestedDeclarations B [] op Qempty [] [] [] [] none Eff.empty
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:127:  have h : HasClausesQ nestedDeclarations B op Qempty [] [] [] [] none Eff.empty
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:144:    OpenSurface.HasClausesQ nestedDeclarations B ks op Qempty [] [] [] [] none Eff.empty
+formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:232:    OpenSurface.HasTypeQ (declarations k) (builtins k) [k] op Q [] []
+formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:235:  apply OpenSurface.HasTypeQ.E_CallDirect (r := .base .unit) (e := Eff.empty) hh
+formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:449:  apply OpenSurface.HasBlockQ.B_Last
+formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:450:  apply OpenSurface.HasTypeQ.E_CallDirect (r := endpointTy (.rvar 0)) (e := Eff.empty)
+formal/Benitoite/Release/Refinement/Surface/RangeLeafExamples.lean:60:    OpenSurface.HasTypeQ D (StandardModel.builtins D.core) [.path] op Qempty [] [] [] [] none .tail
+formal/Benitoite/Release/Refinement/Surface/RangeLeafExamples.lean:63:  apply OpenSurface.HasTypeQ.E_Prim
+formal/Benitoite/Release/Refinement/Surface/RangeSignatureExample.lean:131:    HasTypeQ declarations builtins op Qempty [] [] [] [] R p source resultType Eff.empty := by
+formal/Benitoite/Release/Refinement/Surface/RangeSignatureExample.lean:132:  have h := HasTypeQ.E_Prim (D := declarations) (B := builtins) (Q := Qempty)
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:8:`HasTypeQ D B op Q Δ C Γ Φ R p e a ε` は、宣言の表 D、組み込みの表 B、演算子の表 op、NoFail の文脈 Q、構築器の文脈 Δ、
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:242:  inductive HasTypeQ (D : Declarations) (B : Builtins) (opPrim : OpPrim) (Q : NoFailCtx) :
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:248:        HasTypesQ D B opPrim Q Δ C Γ Φ R args as ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:251:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.builderOp op i args kind) (op.resultType kind) ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:255:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.local i) a Eff.empty
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:258:        HasTypeQ D B opPrim Q [] C (Γ.map fun _ => none) [] R .other body a Eff.empty →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:259:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.constE a body) a Eff.empty
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:263:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.funName f ts es rs) (.dependentFn t) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:273:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.funDicts f ts es ds names ps rs) (.fn names ps r ε) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:283:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.methName d m ss es us names ps) (.fn names ps r ε) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:287:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.primName b ts es rs) (.dependentFn t) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:292:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.raise t e) (.fn ["error"] [e] t (Eff.singleFail e)) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:295:        HasBlockQ D B opPrim Q Δ C Γ Φ R .other body t eb →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:298:        HasBlockQ D B opPrim Q [] (TypeCtx.valueParam :: C) (failureContext Γ E) (liftMany 2 Φ)
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:301:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.handleFail E t body clause) t (Eff.union rest ec)
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:305:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.opName o ts) (.dependentFn t) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:315:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.opDicts o ts ds names ps) (.fn names ps r ε) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:320:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.externalName f ts)
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:327:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.nullCon c ts) (.data cd.data ts) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:337:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.conValue c ts names ps)
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:342:        HasTypeQ D B opPrim Q Δ C Γ Φ R p e a ε → e.valueOf? = some v → v.toTerm? = some t → a.HasSort s →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:345:        HasTypeQ D B opPrim Q Δ C Γ Φ R p e (.refined a q) ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:349:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.literal l) l.toConst.type Eff.empty
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:351:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.negInt n) (.base .integer) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:353:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.negFloat x) (.base .float) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:356:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.negDecimal n scale) (.base .decimal) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:358:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.negInteger8 n) (.base .integer8) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:360:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.negInteger16 n) (.base .integer16) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:362:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.negInteger32 n) (.base .integer32) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:364:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.negFloat32 bits) (.base .float32) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:365:    | E_Unit {Δ C Γ Φ R p} : HasTypeQ D B opPrim Q Δ C Γ Φ R p .unit (.base .unit) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:367:        HasBlockQ D B opPrim Q Δ C Γ Φ R p body a ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:368:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.block body) a ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:370:        HasTypeQ D B opPrim Q Δ C Γ Φ R p e a ε → HasTypeQ D B opPrim Q Δ C Γ Φ R p (.paren e) a ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:376:        HasTypesQ D B opPrim Q Δ C Γ Φ R args as ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:380:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.record c ts positions args) (.data cd.data ts) ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:385:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other base (.data cd.data ts) ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:386:        HasTypesQ D B opPrim Q Δ C Γ Φ R args as ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:396:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.recordUpdate c ts n positions base args) (.data cd.data ts) ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:403:        HasTypesQ D B opPrim Q Δ C Γ Φ R args as ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:410:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.record c ts positions args) (.refined (.data cd.data ts) (rd.refinement c)) ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:416:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other base (.data cd.data ts) ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:417:        HasTypesQ D B opPrim Q Δ C Γ Φ R args as ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:431:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.recordUpdate c ts n positions base args)
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:438:        HasTypesQ D B opPrim Q Δ C Γ Φ R args as ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:441:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.conCall c ts args) (.data cd.data ts) ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:446:        HasTypesQ D B opPrim Q Δ C Γ Φ R args as ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:454:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.call f labels positions args) b ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:461:        HasTypeQ D B opPrim Q Δ C Γ Φ R p
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:467:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other source input Eff.empty →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:470:        HasTypeQ D B opPrim Q Δ C Γ Φ R p
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:476:        HasTypesQ D B opPrim Q Δ C Γ Φ R args as ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:483:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.call (.externalName f ts) labels positions args) b ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:487:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other f (.dependentFn t) ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:489:        HasTypesQ D B opPrim Q Δ C Γ Φ R args as ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:498:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.call f labels positions args) b ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:504:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other lhs tl ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:505:        HasTypesQ D B opPrim Q Δ C Γ Φ R args as ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:508:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.pipe lhs (.conCall c ts args)) (.data cd.data ts) ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:514:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other lhs tl ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:516:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.pipe lhs (.conValue c ts names ps)) (.data cd.data ts) ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:521:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other lhs tl ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:522:        HasTypesQ D B opPrim Q Δ C Γ Φ R args as ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:530:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.pipe lhs (.call f labels positions args)) b ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:534:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other lhs tl ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:535:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other f (.dependentFn t) ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:537:        HasTypesQ D B opPrim Q Δ C Γ Φ R args as ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:546:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.pipe lhs (.call f labels positions args)) b ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:550:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other lhs tl ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:556:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.pipe lhs rhs) b ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:560:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other lhs tl ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:561:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other rhs (.dependentFn t) ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:566:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.pipe lhs rhs) b ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:574:        HasFixedQ D B opPrim Q [] C (hideConts Γ) Φ (some r) args as ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:586:        HasTypeQ D B opPrim Q Δ C Γ Φ R p
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:592:        HasTypeQ D B opPrim Q [] C (hideConts Γ) Φ (some r) .other f (.dependentFn t) ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:596:        HasFixedQ D B opPrim Q [] C (hideConts Γ) Φ (some r) args as ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:611:        HasTypeQ D B opPrim Q Δ C Γ Φ R p
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:624:        HasFixedQ D B opPrim Q [] C (hideConts Γ) Φ none args as εf →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:637:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.partialCall f names args ret eff)
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:642:        HasTypeQ D B opPrim Q [] C (hideConts Γ) Φ none .other f (.dependentFn t) εf →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:649:        HasFixedQ D B opPrim Q [] C (hideConts Γ) Φ none args as εf →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:664:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.partialCall f names args ret eff)
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:673:        HasFixedQ D B opPrim Q [] C (hideConts Γ) Φ (some r) args as ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:682:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.partialCon c ts args)
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:689:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other lhs t ε → HasTypeQ D B opPrim Q Δ C Γ Φ R .other rhs t ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:694:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.binary o t lhs rhs) a ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:699:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other e0 t ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:704:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.neg t e0) t ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:707:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other e a ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:709:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.not e) (.base .boolean) ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:712:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other lhs a ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:715:        HasTypeQ D B opPrim Q Δ C Γ Φr R p rhs (.base .boolean) ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:716:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.and lhs rhs) (.base .boolean) ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:719:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other lhs a ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:722:        HasTypeQ D B opPrim Q Δ C Γ Φr R p rhs (.base .boolean) ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:723:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.or lhs rhs) (.base .boolean) ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:726:        Ty.Annotation D.core C Γ a → HasTypesQ D B opPrim Q Δ C Γ Φ R es as ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:729:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.list a es) (.list a) ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:732:        Ty.Annotation D.core C Γ (.refined (.list a) q) → HasTypesQ D B opPrim Q Δ C Γ Φ R es as ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:737:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.list a es) (.refined (.list a) q) ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:741:        HasTypesQ D B opPrim Q Δ C Γ Φ R before bs ε → HasTypeQ D B opPrim Q Δ C Γ Φ R .other s ts ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:742:        HasTypesQ D B opPrim Q Δ C Γ Φ R after as ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:747:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.listSpread a f before s after) (.list a) ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:751:        HasTypesQ D B opPrim Q Δ C Γ Φ R es as ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:754:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.interpolation parts es fs) (.base .string) ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:758:        HasBlockQ D B opPrim Q [] C (bindParams (hideConts Γ) ps) (liftMany ps.length Φ)
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:760:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.lam names ps r ε body) (.fn names ps r ε) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:763:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other cond a ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:767:        HasBlockQ D B opPrim Q Δ C Γ Φy R p yes b ε → HasBlockQ D B opPrim Q Δ C Γ Φn R p no b ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:769:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.ite cond yes no) b ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:772:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other cond a ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:776:        HasBlockQ D B opPrim Q Δ C Γ Φy R p yes b ε → HasTypeQ D B opPrim Q Δ C Γ Φn R p no b ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:778:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.elseIf cond yes no) b ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:781:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other cond a ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:784:        HasBlockQ D B opPrim Q Δ C Γ Φy R p yes (.base .unit) ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:785:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.ifOnly cond yes) (.base .unit) ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:789:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other e a ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:790:        HasArmsQ D B opPrim Q (localExtend 1 Δ) C (Γ.extend a) (Φ.map Pred.lift) (R.map (Ty.shiftV 1 0)) p arms
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:794:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.matchE b e arms) b ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:797:        HasTypeQ D B opPrim Q Δ C Γ Φ (some r) .tail e r ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:798:        HasTypeQ D B opPrim Q Δ C Γ Φ (some r) .tail (.returnE a e) r ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:801:        Ty.Annotation D.core C Γ a → Ordinary r → HasTypeQ D B opPrim Q Δ C Γ Φ (some r) .other e r ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:802:        HasTypeQ D B opPrim Q Δ C Γ Φ (some r) .other (.returnE a e) a ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:811:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other e (.data d [t, e']) ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:813:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.tryResult [u, e'] ok err e) t ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:822:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other e (.data d [t]) ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:824:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.tryOption [u] someCon noneCon e) t ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:831:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other e (.data d [t, et]) ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:842:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.tryResultDie t ok err dict showMethod exit e none) t ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:848:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other e (.data d [t, et]) ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:850:        HasTypeQ D B opPrim Q Δ C (hideConts Γ) Φ none .other m (.base .string) Eff.empty →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:863:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.tryResultDie t ok err dict showMethod exit e (some m)) t ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:869:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other e (.data d [t]) ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:876:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.tryOptionDie t someCon noneCon exit e none) t ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:882:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other e (.data d [t]) ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:884:        HasTypeQ D B opPrim Q Δ C (hideConts Γ) Φ none .other m (.base .string) Eff.empty →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:890:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.tryOptionDie t someCon noneCon exit e (some m)) t ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:893:        B.isResource o = true → HasTypeQ D B opPrim Q Δ C Γ Φ R .other e (.opaque o (.fixed .top)) ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:894:        HasBlockQ D B opPrim Q (localExtend 1 Δ) C (Γ.extend (.opaque o (.fixed .top))) (Φ.map Pred.lift)
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:898:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.withE o e body) a ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:901:        HasBlockQ D B opPrim Q [] C (hideConts Γ) Φ none .other body a Eff.empty →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:903:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.lazyE body) (.lazy a) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:906:        HasBlockQ D B opPrim Q Δ C Γ Φ R .other body t εbody →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:908:        HasClausesQ D B opPrim Q Δ C Γ Φ R εbody cs t ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:909:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.handleE body cs) t ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:912:        Γ[k]? = some (some (.cont b t ε)) → Ordinary b → HasTypeQ D B opPrim Q Δ C Γ Φ R .other e b ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:914:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.resume k e) t ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:917:        HasTypeQ D B opPrim Q Δ C Γ Φ R p e a ε → Ty.LeQ D.core Γ Φ a a' → Eff.Covers Γ Φ ε' ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:919:        HasTypeQ D B opPrim Q Δ C Γ Φ R p e a' ε'
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:921:  inductive HasTypesQ (D : Declarations) (B : Builtins) (opPrim : OpPrim) (Q : NoFailCtx) :
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:923:    | nil {Δ C Γ Φ R ε} : HasTypesQ D B opPrim Q Δ C Γ Φ R .nil [] ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:925:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other e a ε → HasTypesQ D B opPrim Q Δ C Γ Φ R es as ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:926:        HasTypesQ D B opPrim Q Δ C Γ Φ R (.cons e es) (a :: as) ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:928:  inductive HasEachQ (D : Declarations) (B : Builtins) (opPrim : OpPrim) (Q : NoFailCtx) :
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:930:    | nil {Δ C Γ Φ R a ε} : HasEachQ D B opPrim Q Δ C Γ Φ R .nil a ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:932:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other e a ε → HasEachQ D B opPrim Q Δ C Γ Φ R es a ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:933:        HasEachQ D B opPrim Q Δ C Γ Φ R (.cons e es) a ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:936:  inductive HasFixedQ (D : Declarations) (B : Builtins) (opPrim : OpPrim) (Q : NoFailCtx) :
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:938:    | nil {Δ C Γ Φ R ε} : HasFixedQ D B opPrim Q Δ C Γ Φ R .nil [] ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:940:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other e a ε → HasFixedQ D B opPrim Q Δ C Γ Φ R rest as ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:941:        HasFixedQ D B opPrim Q Δ C Γ Φ R (.expr label position e rest) (a :: as) ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:942:    | hole {Δ C Γ Φ R label position t rest as ε} : HasFixedQ D B opPrim Q Δ C Γ Φ R rest as ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:943:        HasFixedQ D B opPrim Q Δ C Γ Φ R (.hole label position t rest) as ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:948:  inductive HasArmsQ (D : Declarations) (B : Builtins) (opPrim : OpPrim) (Q : NoFailCtx) :
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:950:    | nil {Δ C Γ Φ R p a b ε} : HasArmsQ D B opPrim Q Δ C Γ Φ R p .nil a b ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:957:        HasBlockQ D B opPrim Q (localExtend δ.length Δ) C (bindParams Γ δ)
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:961:        HasArmsQ D B opPrim Q Δ C Γ (pathFacts (scrutObs Γ) (excludedTests (Alternative.toCoreList alts)) ++ Φ) R p
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:963:        HasArmsQ D B opPrim Q Δ C Γ Φ R p (.cons alts none body rest) a b ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:971:        HasTypeQ D B opPrim Q (localExtend δ.length Δ) C (hideConts (bindParams Γ δ))
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:975:        HasBlockQ D B opPrim Q (localExtend δ.length Δ) C (bindParams Γ δ)
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:979:        HasArmsQ D B opPrim Q Δ C Γ Φ R p rest a b ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:980:        HasArmsQ D B opPrim Q Δ C Γ Φ R p (.cons alts (some guard) body rest) a b ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:983:  inductive HasClausesQ (D : Declarations) (B : Builtins) (opPrim : OpPrim) (Q : NoFailCtx) :
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:985:    | nil {Δ C Γ Φ R εb t ε} : HasClausesQ D B opPrim Q Δ C Γ Φ R εb .nil t ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:989:        HasBlockQ D B opPrim Q [] (sg.tparams ++ C) (sg.context Γ t ε)
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:994:        HasClausesQ D B opPrim Q Δ C Γ Φ R εb cs t ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:995:        HasClausesQ D B opPrim Q Δ C Γ Φ R εb (.cons o n ntys body cs ndicts) t ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:997:  inductive HasBlockQ (D : Declarations) (B : Builtins) (opPrim : OpPrim) (Q : NoFailCtx) :
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:1002:        HasBlockQ D B opPrim Q (LocalCtx.extend (some (renameKind (shiftIndex 1 0) k)) Δ) C Γ.extendNone
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:1005:        HasBlockQ D B opPrim Q Δ C Γ Φ R p (.builderBind k rest) a ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:1006:    | B_Empty {Δ C Γ Φ R p} : HasBlockQ D B opPrim Q Δ C Γ Φ R p .empty (.base .unit) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:1008:        HasTypeQ D B opPrim Q Δ C Γ Φ R p e a ε → HasBlockQ D B opPrim Q Δ C Γ Φ R p (.last e) a ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:1010:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other e t ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:1011:        HasBlockQ D B opPrim Q Δ C Γ Φ R p (.lastBind k t e) (.base .unit) ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:1013:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other e t ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:1014:        HasBlockQ D B opPrim Q Δ C Γ Φ R p (.lastDiscard e) (.base .unit) ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:1016:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other e t ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:1017:        HasBlockQ D B opPrim Q (localExtend 1 Δ) C (Γ.extend t) (Φ.map Pred.lift) (R.map (Ty.shiftV 1 0)) p
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:1020:        HasBlockQ D B opPrim Q Δ C Γ Φ R p (.bind k t e rest) a ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:1022:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other e t ε → HasBlockQ D B opPrim Q Δ C Γ Φ R p rest a ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:1024:        HasBlockQ D B opPrim Q Δ C Γ Φ R p (.discard e rest) a ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:1026:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other e (.base .unit) ε → ¬ e.Exits →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:1027:        HasBlockQ D B opPrim Q Δ C Γ Φ R p rest a ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:1029:        HasBlockQ D B opPrim Q Δ C Γ Φ R p (.seq e rest) a ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:1033:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other e t ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:1034:        HasBlockQ D B opPrim Q Δ C Γ Φ R p (.lastPat k pat t e) (.base .unit) ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:1038:        HasTypeQ D B opPrim Q Δ C Γ Φ R .other e t ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:1039:        HasBlockQ D B opPrim Q (localExtend δ.length Δ) C (bindParams Γ δ) (liftMany δ.length Φ)
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:1042:        HasBlockQ D B opPrim Q Δ C Γ Φ R p (.bindPat k pat t e rest) a ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:1044:        HasBlockQ D B opPrim Q Δ C Γ Φ R p body a ε → Ty.LeQ D.core Γ Φ a a' → Eff.Covers Γ Φ ε' ε →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:1046:        HasBlockQ D B opPrim Q Δ C Γ Φ R p body a' ε'
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:1050:example : ExprJudgment := HasTypeQ
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:1051:example : ExprsJudgment := HasTypesQ
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:1052:example : EachJudgment := HasEachQ
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:1054:example : HoleArgsJudgment := HasFixedQ
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:1056:example : ArmsJudgment := HasArmsQ
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:1057:example : ClausesJudgment := HasClausesQ
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:1058:example : BlockJudgment := HasBlockQ
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:177:theorem HasTypesQ.length {D op Q Δ C Γ Φ R} : ∀ {es as ε}, HasTypesQ D B op Q Δ C Γ Φ R es as ε → es.length = as.length
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:179:  | _, _, _, .cons _ h => by simp [Exprs.length, HasTypesQ.length h]
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:341:  theorem HasTypeQ.scoped_ranges {nr D op Q Δ C Γ Φ R p e a ε ne}
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:342:      (h : HasTypeQ D B op Q Δ C Γ Φ R p e a ε) (hs : e.Scoped C.length ne Γ.length (nr := nr)) :
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:346:      have hms := HasTypesQ.scoped_ranges (nr := nr) hargs hs.2.2
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:347:      have hl := (desugarExprs_length op _).trans (HasTypesQ.length hargs)
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:354:    | .E_Const hb => simpa [desugarExpr] using HasTypeQ.scoped_ranges (nr := nr) hb (by simpa [Expr.Scoped] using hs)
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:376:      exact ⟨HasBlockQ.scoped_ranges (nr := nr) hb hs.2.1, hs.1, by simpa using HasBlockQ.scoped_ranges (nr := nr) hcl (by simpa using hs.2.2), trivial⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:382:    | .E_Block hb => exact HasBlockQ.scoped_ranges (nr := nr) hb hs
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:383:    | .E_Paren he => simp only [desugarExpr]; exact HasTypeQ.scoped_ranges (nr := nr) he (by simpa [Expr.Scoped] using hs)
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:385:      have hms := HasTypesQ.scoped_ranges (nr := nr) hargs hs.2
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:391:      have hms := HasTypesQ.scoped_ranges (nr := nr) hargs hs.2
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:397:      have hms := HasTypesQ.scoped_ranges (nr := nr) hargs hs.2.2
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:399:      have hl2 : positions.length = (desugarExprs op args).length := hpos.trans (HasTypesQ.length hargs).symm
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:402:      refine ⟨HasTypeQ.scoped_ranges (nr := nr) hbase hs.2.1, ?_⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:409:      have hms := HasTypesQ.scoped_ranges (nr := nr) hargs hs.2
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:415:      have hms := HasTypesQ.scoped_ranges (nr := nr) hargs hs.2.2
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:417:      have hl2 : positions.length = (desugarExprs op args).length := hpos.trans (HasTypesQ.length hargs).symm
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:420:      refine ⟨HasTypeQ.scoped_ranges (nr := nr) hbase hs.2.1, ?_⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:427:      have hms := HasTypesQ.scoped_ranges (nr := nr) hargs hs.2
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:434:      have hms := HasTypesQ.scoped_ranges (nr := nr) hargs hs.2
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:439:        rw [e, Comp.rename_identity]; exact HasTypeQ.scoped_ranges (nr := nr) hf hs.1, ?_⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:453:      have hms := HasTypesQ.scoped_ranges (nr := nr) hargs hs.2
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:460:      have hms := HasTypesQ.scoped_ranges (nr := nr) hargs hs.2.2
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:471:      exact ⟨HasTypeQ.scoped_ranges (nr := nr) hl hs.1, letChain_scoped (nv := Γ.length) _ 1 _ hms hbody⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:474:      exact ⟨HasTypeQ.scoped_ranges (nr := nr) hl hs.1, scopedTypes_shiftTs 1 hs.2.1, var0_scoped, trivial⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:476:      have hms := HasTypesQ.scoped_ranges (nr := nr) hargs hs.2.2
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:484:      refine ⟨HasTypeQ.scoped_ranges (nr := nr) hl hs.1, letChain_scoped (nv := Γ.length) _ 1 _ hms ?_⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:492:      have hms := HasTypesQ.scoped_ranges (nr := nr) hargs hs.2.2
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:502:      refine ⟨HasTypeQ.scoped_ranges (nr := nr) hl hs.1, shift1_scoped (HasTypeQ.scoped_ranges (nr := nr) hf hs.2.1), ?_⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:513:      exact ⟨HasTypeQ.scoped_ranges (nr := nr) hl hs.1, by
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:520:      exact ⟨HasTypeQ.scoped_ranges (nr := nr) hl hs.1, shift1_scoped (HasTypeQ.scoped_ranges (nr := nr) hf hs.2), var0_scoped,
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:528:        · exact HasTypeQ.scoped_ranges (nr := nr) hl hs.2.1
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:529:        · exact HasTypeQ.scoped_ranges (nr := nr) hr hs.2.2
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:535:      exact ⟨HasTypeQ.scoped_ranges (nr := nr) he hs, ⟨by simp [shiftTs, scopedTypes], trivial, by simp⟩, var0_scoped, trivial⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:537:      exact ⟨HasTypeQ.scoped_ranges (nr := nr) he hs, var0_scoped, trivial, trivial⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:539:      exact ⟨HasTypeQ.scoped_ranges (nr := nr) hl hs.1, var0_scoped, by simpa using shift1_scoped (HasTypeQ.scoped_ranges (nr := nr) hr hs.2), trivial⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:541:      exact ⟨HasTypeQ.scoped_ranges (nr := nr) hl hs.1, var0_scoped, trivial, by simpa using shift1_scoped (HasTypeQ.scoped_ranges (nr := nr) hr hs.2)⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:543:      have hms := HasTypesQ.scoped_ranges (nr := nr) hargs hs
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:548:      have hms := HasTypesQ.scoped_ranges (nr := nr) hargs hs
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:553:        simpa [Nat.add_comm] using HasBlockQ.scoped_ranges (nr := nr) hb (by simpa [Nat.add_comm] using hs.2.2)⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:555:      exact ⟨HasTypeQ.scoped_ranges (nr := nr) hc hs.1, var0_scoped, by simpa using shift1_scoped (HasBlockQ.scoped_ranges (nr := nr) hy hs.2.1),
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:556:        by simpa using shift1_scoped (HasBlockQ.scoped_ranges (nr := nr) hn hs.2.2)⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:558:      exact ⟨HasTypeQ.scoped_ranges (nr := nr) hc hs.1, var0_scoped, by simpa using shift1_scoped (HasBlockQ.scoped_ranges (nr := nr) hy hs.2.1),
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:559:        by simpa using shift1_scoped (HasTypeQ.scoped_ranges (nr := nr) hn hs.2.2)⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:561:      exact ⟨HasTypeQ.scoped_ranges (nr := nr) hc hs.1, var0_scoped, by simpa using shift1_scoped (HasBlockQ.scoped_ranges (nr := nr) hy hs.2), trivial⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:563:      exact ⟨HasTypeQ.scoped_ranges (nr := nr) he hs.1, var0_scoped, by simpa using HasArmsQ.scoped_ranges (nr := nr) harms (by simpa using hs.2)⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:564:    | .E_ReturnTail he => simpa [desugarExpr] using HasTypeQ.scoped_ranges (nr := nr) he hs
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:565:    | .E_ReturnOther _ _ he => exact ⟨HasTypeQ.scoped_ranges (nr := nr) he hs, var0_scoped⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:567:      exact ⟨HasTypeQ.scoped_ranges (nr := nr) he hs.2, var0_scoped, ⟨trivial, var0_scoped, trivial, ⟨scopedTypes_shiftTs 2 hs.1, var0_scoped, trivial⟩,
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:570:      exact ⟨HasTypeQ.scoped_ranges (nr := nr) he hs.2, var0_scoped, ⟨trivial, var0_scoped, trivial, ⟨scopedTypes_shiftTs 1 hs.1, trivial⟩,
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:574:      exact ⟨HasTypeQ.scoped_ranges (nr := nr) he hs.2.1, var0_scoped, ⟨trivial, var0_scoped, trivial,
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:577:      have hm' := HasTypeQ.scoped_ranges (nr := nr) (ne := ne) hmsg (by simpa [hideConts] using hs.2.2)
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:580:      exact ⟨HasTypeQ.scoped_ranges (nr := nr) he hs.2.1, var0_scoped, ⟨trivial, var0_scoped, trivial,
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:586:      exact ⟨HasTypeQ.scoped_ranges (nr := nr) he hs.2.2.1, var0_scoped, ⟨trivial, var0_scoped, trivial,
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:592:      have hm' := HasTypeQ.scoped_ranges (nr := nr) (ne := ne) hmsg (by simpa [hideConts] using hs.2.2.2)
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:598:      exact ⟨HasTypeQ.scoped_ranges (nr := nr) he hs.2.2.1, var0_scoped, ⟨trivial, var0_scoped, trivial,
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:604:      have hmb := HasTypesQ.scoped_ranges (nr := nr) hb hs.2.1
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:605:      have hms := HasTypeQ.scoped_ranges (nr := nr) hsp hs.2.2.1
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:606:      have hma := HasTypesQ.scoped_ranges (nr := nr) hae hs.2.2.2
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:628:      have hms := HasTypesQ.scoped_ranges (nr := nr) hes hs.1
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:630:      have hl2 := (HasTypesQ.length hes)
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:638:      have hfx := HasFixedQ.scoped_ranges (nr := nr) hfix (by simpa [hideConts] using hs.2.1)
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:651:      have hfx := HasFixedQ.scoped_ranges (nr := nr) hfix (by simpa [hideConts] using hs.2.1)
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:653:      have hf' := HasTypeQ.scoped_ranges (nr := nr) hf (by simpa [hideConts] using hs.1)
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:669:      have hfx := HasFixedQ.scoped_ranges (nr := nr) hfix (by simpa [hideConts] using hs.2.1)
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:682:      have hfx := HasFixedQ.scoped_ranges (nr := nr) hfix (by simpa [hideConts] using hs.2.1)
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:684:      have hf' := HasTypeQ.scoped_ranges (nr := nr) hf (by simpa [hideConts] using hs.1)
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:699:      have hfx := HasFixedQ.scoped_ranges (nr := nr) hfix (by simpa [hideConts] using hs.2)
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:713:      exact ⟨HasTypeQ.scoped_ranges (nr := nr) he hs.1, var0_scoped, by simpa using HasBlockQ.scoped_ranges (nr := nr) hb (by simpa using hs.2)⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:715:      have := HasBlockQ.scoped_ranges (nr := nr) (ne := ne) hb (by simpa [hideConts, Expr.Scoped] using hs)
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:718:    | .E_Handle hb _ hcs => exact ⟨HasBlockQ.scoped_ranges (nr := nr) hb hs.1, HasClausesQ.scoped_ranges (nr := nr) hcs hs.2⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:719:    | .E_Resume _ _ he _ => exact ⟨HasTypeQ.scoped_ranges (nr := nr) he hs.2, (show _ < _ by have := hs.1; omega), var0_scoped⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:720:    | .E_Sub he _ _ _ => exact HasTypeQ.scoped_ranges (nr := nr) he hs
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:721:    | .E_Refine he _ _ _ _ _ _ _ _ => exact HasTypeQ.scoped_ranges (nr := nr) he hs
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:723:  theorem HasFixedQ.scoped_ranges {nr D op Q Δ C Γ Φ R args as ε ne}
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:724:      (h : HasFixedQ D B op Q Δ C Γ Φ R args as ε) (hs : args.Scoped C.length ne Γ.length (nr := nr)) :
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:731:      · exact HasTypeQ.scoped_ranges (nr := nr) he hs.1
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:732:      · exact HasFixedQ.scoped_ranges (nr := nr) hr hs.2 m hm
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:734:      have ih := HasFixedQ.scoped_ranges (nr := nr) hr hs.2
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:737:  theorem HasTypesQ.scoped_ranges {nr D op Q Δ C Γ Φ R es as ε ne}
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:738:      (h : HasTypesQ D B op Q Δ C Γ Φ R es as ε) (hs : es.Scoped C.length ne Γ.length (nr := nr)) :
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:745:      · exact HasTypeQ.scoped_ranges (nr := nr) he hs.1
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:746:      · exact HasTypesQ.scoped_ranges (nr := nr) hes hs.2 m hm
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:748:  theorem HasArmsQ.scoped_ranges {nr D op Q Δ C Γ Φ R p arms a b ε ne}
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:749:      (h : HasArmsQ D B op Q Δ C Γ Φ R p arms a b ε) (hs : arms.Scoped C.length ne Γ.length (nr := nr)) :
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:755:      refine ⟨trivial, ?_, HasArmsQ.scoped_ranges (nr := nr) hrest hs.2⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:756:      have ih := HasBlockQ.scoped_ranges (nr := nr) (ne := ne) hb (by simpa [hbn, Nat.add_comm] using hs.1)
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:760:      refine ⟨?_, ?_, HasArmsQ.scoped_ranges (nr := nr) hrest hs.2.2⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:761:      · have ih := HasTypeQ.scoped_ranges (nr := nr) (ne := ne) hg (by simpa [hbn, Nat.add_comm] using hs.1)
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:763:      · have ih := HasBlockQ.scoped_ranges (nr := nr) (ne := ne) hb (by simpa [hbn, Nat.add_comm] using hs.2.1)
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:766:  theorem HasClausesQ.scoped_ranges {nr D op Q Δ C Γ Φ R εb cs t ε ne}
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:767:      (h : HasClausesQ D B op Q Δ C Γ Φ R εb cs t ε) (hs : cs.Scoped C.length ne Γ.length (nr := nr)) :
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:772:      refine ⟨?_, HasClausesQ.scoped_ranges (nr := nr) hrest hs.2⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:773:      have ih := HasBlockQ.scoped_ranges (nr := nr) hb (by simpa [hcount, hk, Nat.add_comm] using hs.1)
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:776:  theorem HasBlockQ.scoped_ranges {nr D op Q Δ C Γ Φ R p body a ε ne}
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:777:      (h : HasBlockQ D B op Q Δ C Γ Φ R p body a ε) (hs : body.Scoped C.length ne Γ.length (nr := nr)) :
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:780:    | .B_BuilderBind _ _ hrest _ => exact ⟨hs.1, by simpa using HasBlockQ.scoped_ranges (nr := nr) hrest (by simpa using hs.2)⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:782:    | .B_Last he => exact HasTypeQ.scoped_ranges (nr := nr) he hs
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:783:    | .B_LastBind he => exact ⟨HasTypeQ.scoped_ranges (nr := nr) he hs, trivial⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:784:    | .B_LastDiscard he => exact ⟨HasTypeQ.scoped_ranges (nr := nr) he hs, trivial⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:785:    | .B_Bind he hrest _ => exact ⟨HasTypeQ.scoped_ranges (nr := nr) he hs.1, by simpa using HasBlockQ.scoped_ranges (nr := nr) hrest (by simpa using hs.2)⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:786:    | .B_Discard he hrest _ => exact ⟨HasTypeQ.scoped_ranges (nr := nr) he hs.1, shift1_scoped (HasBlockQ.scoped_ranges (nr := nr) hrest hs.2)⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:787:    | .B_Seq he _ hrest _ => exact ⟨HasTypeQ.scoped_ranges (nr := nr) he hs.1, shift1_scoped (HasBlockQ.scoped_ranges (nr := nr) hrest hs.2)⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:788:    | .B_LastPat _ _ _ _ _ _ he => exact ⟨HasTypeQ.scoped_ranges (nr := nr) he hs, var0_scoped, trivial, trivial, trivial⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:791:      refine ⟨HasTypeQ.scoped_ranges (nr := nr) he hs.1, var0_scoped, trivial, ?_, trivial⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:792:      have ih := HasBlockQ.scoped_ranges (nr := nr) (ne := ne) hrest (by simpa [hbn, Nat.add_comm] using hs.2)
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:796:    | .B_Sub hb _ _ _ => exact HasBlockQ.scoped_ranges (nr := nr) hb hs
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:839:theorem HasTypeQ.scoped {D op Q Δ C Γ Φ R p e a ε ne} (h : HasTypeQ D B op Q Δ C Γ Φ R p e a ε) (hs : e.Scoped C.length ne Γ.length) : (desugarExpr op p e).SourceScoped 0 C.length ne Γ.length := by
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:840:  exact HasTypeQ.scoped_ranges (nr := 0) h hs
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:842:theorem HasFixedQ.scoped {D op Q Δ C Γ Φ R args as ε ne} (h : HasFixedQ D B op Q Δ C Γ Φ R args as ε) (hs : args.Scoped C.length ne Γ.length) : ∀ m ∈ fixedComps op args, m.SourceScoped 0 C.length ne Γ.length := by
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:843:  exact HasFixedQ.scoped_ranges (nr := 0) h hs
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:845:theorem HasTypesQ.scoped {D op Q Δ C Γ Φ R es as ε ne} (h : HasTypesQ D B op Q Δ C Γ Φ R es as ε) (hs : es.Scoped C.length ne Γ.length) : ∀ m ∈ desugarExprs op es, m.SourceScoped 0 C.length ne Γ.length := by
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:846:  exact HasTypesQ.scoped_ranges (nr := 0) h hs
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:848:theorem HasArmsQ.scoped {D op Q Δ C Γ Φ R p arms a b ε ne} (h : HasArmsQ D B op Q Δ C Γ Φ R p arms a b ε) (hs : arms.Scoped C.length ne Γ.length) : scopedArms 0 C.length ne Γ.length (desugarArms op p arms) := by
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:849:  exact HasArmsQ.scoped_ranges (nr := 0) h hs
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:851:theorem HasClausesQ.scoped {D op Q Δ C Γ Φ R εb cs t ε ne} (h : HasClausesQ D B op Q Δ C Γ Φ R εb cs t ε) (hs : cs.Scoped C.length ne Γ.length) : scopedClauses 0 C.length ne Γ.length (desugarClauses op cs) := by
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:852:  exact HasClausesQ.scoped_ranges (nr := 0) h hs
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:854:theorem HasBlockQ.scoped {D op Q Δ C Γ Φ R p body a ε ne} (h : HasBlockQ D B op Q Δ C Γ Φ R p body a ε) (hs : body.Scoped C.length ne Γ.length) : (desugarBlock op p body).SourceScoped 0 C.length ne Γ.length := by
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:855:  exact HasBlockQ.scoped_ranges (nr := 0) h hs
+formal/Benitoite/Release/Refinement/Surface/Typing.lean:14:/-- 式の型付け `HasTypeQ`。 -/
+formal/Benitoite/Release/Refinement/Surface/Typing.lean:18:/-- 引数の列の型付け `HasTypesQ`（位置ごとの型）。 -/
+formal/Benitoite/Release/Refinement/Surface/Typing.lean:22:/-- リストの要素の型付け `HasEachQ`（同じ要素型）。 -/
+formal/Benitoite/Release/Refinement/Surface/Typing.lean:30:/-- 分岐の型付け `HasArmsQ`（照合する値の型と結果型）。 -/
+formal/Benitoite/Release/Refinement/Surface/Typing.lean:34:/-- ハンドラの節の型付け `HasClausesQ`（保護本体の効果を添字に持つ）。 -/
+formal/Benitoite/Release/Refinement/Surface/Typing.lean:38:/-- 文の列の型付け `HasBlockQ`。 -/
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:289:    HasTypeQ source.declarations table op Q [] [] [] [] R .other checkCall checkTy mainEff := by
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:290:  apply HasTypeQ.E_CallDirect (r := checkTy) (e := Eff.empty) (check_head Q [])
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:319:    HasTypeQ source.declarations table op Q Δ [] Γ Φ R .other readCall readResult ε := by
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:320:  apply HasTypeQ.E_CallDirect (r := readResult) (e := narrowEff) (read_head Q Γ)
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:343:    HasTypeQ source.declarations table op Q Δ [] Γ Φ R .other readCall readResult mainEff :=
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:411:    HasArmsQ source.declarations table op Q (localExtend 1 []) [] armCtx [] (R.map (Ty.shiftV 1 0)) p arms
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:413:  apply HasArmsQ.plain (δ := [pathTy]) (links := [])
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:427:  · apply HasArmsQ.plain (δ := []) (links := [])
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:448:    HasBlockQ source.declarations table op Q [] [] [] [] R p mainDef.body (.base .unit) mainEff :=
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:508:    HasTypeQ source.declarations table op Q Δ [] Γ Φ R .other callG (.base .unit) mainEff := by
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:509:  apply HasTypeQ.E_CallDirect (r := .base .unit) (e := narrowEff) (g_head Q Γ)
+formal/Benitoite/Release/Refinement/SurfaceTargetObservedExamples.lean:143:    HasTypeQ (source p).declarations (table p) op Q [] [] [] [] (some (.base .unit)) .other (readCall p) readRet
+formal/Benitoite/Release/Refinement/SurfaceTargetObservedExamples.lean:145:  apply HasTypeQ.E_CallDirect (r := readRet) (e := readEff) (read_head p Q)
+formal/Benitoite/Release/Refinement/SurfaceTargetReachExamples.lean:118:    HasTypeQ D table op Q [] [] [] [] (some (.base .unit)) .other printCall (.base .unit) writeEff := by
+formal/Benitoite/Release/Refinement/SurfaceTargetReachExamples.lean:119:  apply HasTypeQ.E_CallDirect (r := .base .unit) (e := writeEff) (print_head D Q)
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:298:    HasTypeQ source.declarations table op Q [] [] [] [] R .other checkCall checkTy mainEff := by
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:299:  apply HasTypeQ.E_CallDirect (r := checkTy) (e := Eff.empty) (check_head Q [])
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:328:    HasTypeQ source.declarations table op Q Δ [] Γ Φ R .other writeCall writeResult ε := by
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:329:  apply HasTypeQ.E_CallDirect (r := writeResult) (e := narrowEff) (write_head Q Γ)
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:360:    HasTypeQ source.declarations table op Q Δ [] Γ Φ R .other writeCall writeResult mainEff :=
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:559:    HasTypeQ source.declarations table op Q Δ [] Γ Φ R .other callG (.base .unit) mainEff := by
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:560:  apply HasTypeQ.E_CallDirect (r := .base .unit) (e := narrowEff) (g_head Q Γ)
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:630:    HasTypeQ source.declarations table op Q Δ [] Γ Φ R p callF (.base .unit) mainEff := by
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:631:  apply HasTypeQ.E_CallDirect (r := .base .unit) (e := mainEff) (f_head Q Γ)
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:653:    HasArmsQ source.declarations table op Q (localExtend 1 []) [] armCtx [] (R.map (Ty.shiftV 1 0)) p arms
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:655:  apply HasArmsQ.plain (δ := [pathTy]) (links := [])
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:669:  · apply HasArmsQ.plain (δ := [atErrorType]) (links := [])
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:687:    HasBlockQ source.declarations table op Q [] [] [] [] R p mainDef.body (.base .unit) mainEff :=
+formal/README.md:66:#print axioms Benitoite.Release.Refinement.Surface.HasTypeQ.desugar
+formal/README.md:67:#print axioms Benitoite.Release.Refinement.Surface.HasBlockQ.desugar

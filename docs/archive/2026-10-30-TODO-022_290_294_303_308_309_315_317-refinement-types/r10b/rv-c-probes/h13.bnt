@@ -1,0 +1,34 @@
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function needEq(a: Integer, b: Integer{v | v = a}) -> Unit
+  ()
+end function
+function lt(a: Integer, b: Integer{v | a < v}) -> Unit
+  ()
+end function
+function pick(a: Integer, b: Integer) -> Integer{v | v = b}
+  return b
+end function
+function idf(x: Integer) -> Integer{v | v = x}
+  return x
+end function
+function g() -> Integer
+  return 0
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+function two[T](a: T, b: T) -> T
+  return a
+end function
+function snd[T](a: T, b: T) -> T
+  return b
+end function
+function f(m: Integer{v | 0 < v}, x: Integer, h: function(a: Integer, b: Integer{v | a < v}) -> Integer{v | v = b}) -> Unit
+  bind k <- h(b: _, a: 5)
+  bind r <- k(b: 1)
+end function
+function main() -> Unit
+  ()
+end function

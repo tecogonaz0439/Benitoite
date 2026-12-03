@@ -1,0 +1,217 @@
+{
+  "source_sha256": "520e6881d15819550f079d87540416372480d10e01926dda9736d296e2e4e7cd",
+  "count": 8,
+  "matched": 8,
+  "cases": [
+    {
+      "id": "linux-large-pidfd-poll-close-once",
+      "expected": {
+        "ready": true,
+        "result_pid": 4242,
+        "wait4_calls": 1
+      },
+      "observed": {
+        "ready": true,
+        "result_pid": 4242,
+        "wait4_calls": 1,
+        "wait4_flags": [
+          0
+        ],
+        "fd_closed": [
+          90000
+        ],
+        "calls": [
+          [
+            "register",
+            90000,
+            1
+          ],
+          [
+            "poll",
+            250
+          ]
+        ],
+        "sleep_seconds": []
+      },
+      "matched": true
+    },
+    {
+      "id": "linux-pidfd-missing-fallback",
+      "expected": {
+        "ready": true,
+        "result_pid": 4242,
+        "wait4_calls": 1
+      },
+      "observed": {
+        "ready": true,
+        "result_pid": 4242,
+        "wait4_calls": 1,
+        "wait4_flags": [
+          1
+        ],
+        "fd_closed": [],
+        "calls": [],
+        "sleep_seconds": []
+      },
+      "matched": true
+    },
+    {
+      "id": "linux-pidfd-permission-fallback",
+      "expected": {
+        "ready": true,
+        "result_pid": 4242,
+        "wait4_calls": 1
+      },
+      "observed": {
+        "ready": true,
+        "result_pid": 4242,
+        "wait4_calls": 1,
+        "wait4_flags": [
+          1
+        ],
+        "fd_closed": [],
+        "calls": [],
+        "sleep_seconds": []
+      },
+      "matched": true
+    },
+    {
+      "id": "linux-invalid-pidfd-close-and-fallback",
+      "expected": {
+        "ready": true,
+        "result_pid": 4242,
+        "wait4_calls": 1
+      },
+      "observed": {
+        "ready": true,
+        "result_pid": 4242,
+        "wait4_calls": 1,
+        "wait4_flags": [
+          1
+        ],
+        "fd_closed": [
+          90000
+        ],
+        "calls": [
+          [
+            "register",
+            90000,
+            1
+          ],
+          [
+            "poll",
+            250
+          ]
+        ],
+        "sleep_seconds": []
+      },
+      "matched": true
+    },
+    {
+      "id": "other-posix-fallback",
+      "expected": {
+        "ready": true,
+        "result_pid": 4242,
+        "wait4_calls": 1
+      },
+      "observed": {
+        "ready": true,
+        "result_pid": 4242,
+        "wait4_calls": 1,
+        "wait4_flags": [
+          1
+        ],
+        "fd_closed": [],
+        "calls": [],
+        "sleep_seconds": []
+      },
+      "matched": true
+    },
+    {
+      "id": "mac-exited-before-kqueue-register",
+      "expected": {
+        "ready": true,
+        "result_pid": 4242,
+        "wait4_calls": 1
+      },
+      "observed": {
+        "ready": true,
+        "result_pid": 4242,
+        "wait4_calls": 1,
+        "wait4_flags": [
+          1
+        ],
+        "fd_closed": [
+          "queue"
+        ],
+        "calls": [],
+        "sleep_seconds": []
+      },
+      "matched": true
+    },
+    {
+      "id": "mac-kqueue-registration-denied-fallback",
+      "expected": {
+        "ready": true,
+        "result_pid": 4242,
+        "wait4_calls": 1
+      },
+      "observed": {
+        "ready": true,
+        "result_pid": 4242,
+        "wait4_calls": 1,
+        "wait4_flags": [
+          1
+        ],
+        "fd_closed": [
+          "queue"
+        ],
+        "calls": [
+          [
+            "pre-poll"
+          ],
+          [
+            "control",
+            1,
+            0
+          ]
+        ],
+        "sleep_seconds": []
+      },
+      "matched": true
+    },
+    {
+      "id": "mac-kqueue-registration-esrch-single-owner",
+      "expected": {
+        "ready": true,
+        "result_pid": 4242,
+        "wait4_calls": 1
+      },
+      "observed": {
+        "ready": true,
+        "result_pid": 4242,
+        "wait4_calls": 1,
+        "wait4_flags": [
+          0
+        ],
+        "fd_closed": [
+          "queue"
+        ],
+        "calls": [
+          [
+            "pre-poll"
+          ],
+          [
+            "control",
+            1,
+            0
+          ]
+        ],
+        "sleep_seconds": []
+      },
+      "matched": true
+    }
+  ],
+  "product_or_child_or_SSH_or_Git_execution": false,
+  "scope": "AST and fake kernel/select; actual OS/latency not measured"
+}

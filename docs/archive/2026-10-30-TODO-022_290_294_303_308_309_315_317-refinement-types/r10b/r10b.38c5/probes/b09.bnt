@@ -1,0 +1,16 @@
+type Pos = Integer{v | 0 < v}
+function need(n: Pos) -> Unit
+  ()
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+function takeL(n: Integer, xs: List[Integer{v | v < n}]) -> Unit
+  ()
+end function
+function f(m: Integer) -> Unit
+  takeL(n: m, xs: List.map(xs: [1, 2], f: lambda(value) return m - value))
+end function
+function main() -> Unit
+  ()
+end function

@@ -5,7 +5,7 @@ import Benitoite.Interval.BudgetIndependentRun
 
 解析本体を引数に受け取り、容器を先に平坦化せず元のフィールド順で辿る。
 別本体は番号だけを消費し、独立入力の値を親のフローへ戻さない。
-（設計書 01-12「区間解析の独立入力の保存と保証」）。
+（設計書 01-12「Saving and guaranteeing independent inputs in interval analysis」）。
 -/
 namespace Benitoite.Interval.BudgetAnalysis
 open Benitoite.Surface Benitoite.Release Budget
@@ -70,6 +70,7 @@ def unknownChildren (runExpr : AbstractEnv → Expr → Analysis BaseApprox)
     | .ite cond yes no => do visit cond; body yes; body no
     | .elseIf cond yes no => do visit cond; body yes; visit no
     | .ifOnly cond yes => do visit cond; body yes
+    -- 親の未対応報告から返却の全値域を読む。腕は番号だけを取得する。
     | .matchE _ e arms => do visit e; skipArms fuel arms
     | .tryResultDie _ _ _ _ _ _ e message | .tryOptionDie _ _ _ _ e message => do
       visit e; childOptional visit fuel message

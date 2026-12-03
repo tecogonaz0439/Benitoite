@@ -1,0 +1,6 @@
+function bad(x: Integer{v | 0 < v}) -> String
+  return "{x}"
+end function
+function main() -> Unit
+  ()
+end function

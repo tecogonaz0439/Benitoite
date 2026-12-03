@@ -1,40 +1,40 @@
-# 外部の関数
+# External functions
 
-## 目的と範囲
+## Purpose and scope
 
-WASM のコンポーネントから外部の関数の本体を与える宣言、外部の型の宣言、実行前の照合、呼び出しと失敗、外部の型の値の解放の扱いを定める。
+Specifies declarations supplying external function bodies from Wasm components, external type declarations, pre-execution matching, invocation and failures, and freeing values of external types.
 
-## 前提
+## Background
 
-[構文](../01-spec/01-02-syntax.md)の属性と、[エフェクト](../01-spec/01-07-effects.md)の純粋な関数の規則と「外部の関数のエフェクト」を前提とする。形式は WebAssembly Component Model、型の記述は WIT とする。根と依存の別名は[パッケージ](../06-tooling/06-09-packages.md)で定める。
+Assumes attributes from [Syntax](../01-spec/01-02-syntax.md) as well as pure-function rules and "Effects of external functions" in [Effects](../01-spec/01-07-effects.md). The binary format is the WebAssembly Component Model and types are described in WIT. Roots and dependency aliases are specified in [Packages](../06-tooling/06-09-packages.md).
 
-WIT はコンポーネントの取り込みと書き出しを記述する言語であり、world はその両方の契約をまとめる（出典: [Component Model の WIT 仕様](https://github.com/WebAssembly/component-model/blob/6c48079b/design/mvp/WIT.md#the-wit-text-format)、[WIT Worlds](https://github.com/WebAssembly/component-model/blob/6c48079b/design/mvp/WIT.md#wit-worlds)）。
+WIT is the language describing a component's imports and exports, and a world bundles both contracts (sources: [Component Model WIT specification](https://github.com/WebAssembly/component-model/blob/6c48079b/design/mvp/WIT.md#the-wit-text-format), [WIT Worlds](https://github.com/WebAssembly/component-model/blob/6c48079b/design/mvp/WIT.md#wit-worlds)).
 
-実行系は Wasmtime 49.0.4 に固定し、`default-features = false` と `runtime`・`component-model`・`std`・`cranelift` を使う。補助のバイナリは wasm-encoder 0.258.3 の安全な公開 API で生成し、生成後に `Component::from_binary` で検証する。wasm-encoder は既定機能を無効にして `std`・`component-model` だけを使い、その任意依存の wasmparser は有効にしない。元ゲストのインスタンス数の見積もりには、別の直接依存の wasmparser 0.258.3（既定機能なし、`std`・`component-model`）を使う。WAT の解析はテストのゲストだけに使い、本番では行わない。
+The runtime is pinned to Wasmtime 49.0.4 with `default-features = false` and `runtime`, `component-model`, `std`, and `cranelift`. Adapter binaries are generated using the safe public API of `wasm-encoder` 0.258.3 and validated afterward with `Component::from_binary`. `wasm-encoder` disables default features, enabling only `std` and `component-model` without its optional `wasmparser` dependency. Estimating core instance counts of the original guest uses a separate direct dependency on `wasmparser` 0.258.3 (no default features, `std` and `component-model`). WAT parsing is used only for test guests and never in production.
 
-この構成では `async`・`component-model-async`・WASI を有効にしない。非同期のコンポーネント関数、future・stream の型を含むゲストは検証で拒否し、E1004 と検証器の理由を報告する。例外機能の設定は Wasmtime の既定に従う。49.0.4 では例外の既定値が Cargo の `gc` 機能に連動するため、`gc` を含まないこの構成では例外を使うゲストも E1004 となる（出典: [Config の機能の既定値](https://github.com/bytecodealliance/wasmtime/blob/v49.0.4/crates/wasmtime/src/config.rs#L2547-L2568)、2026-10-25 確認）。
+In this configuration, `async`, `component-model-async`, and WASI are not enabled. Guests containing async component functions or `future`/`stream` types are rejected at validation, reporting `E1004` with the validator's reason. Exception handling follows Wasmtime's default; because in 49.0.4 the exception default tracks Cargo's `gc` feature, guests using exceptions also report `E1004` in this `gc`-free configuration (source: [Config feature defaults](https://github.com/bytecodealliance/wasmtime/blob/v49.0.4/crates/wasmtime/src/config.rs#L2547-L2568), verified 2026-10-25).
 
-各クレートの配布物の Cargo.toml により、Wasmtime は `Apache-2.0 WITH LLVM-exception`、wasm-encoder と wasmparser は `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT`、生成器の必須依存 leb128fmt 0.1.0 は `MIT OR Apache-2.0` であることを確認した。[依存のライセンスの規則](03-01-library-structure.md#依存のライセンス)の許可範囲に含まれる（出典: [Wasmtime 49.0.4](https://docs.rs/crate/wasmtime/49.0.4/source/Cargo.toml)、[wasm-encoder 0.258.3](https://docs.rs/crate/wasm-encoder/0.258.3/source/Cargo.toml)、[wasmparser 0.258.3](https://docs.rs/crate/wasmparser/0.258.3/source/Cargo.toml)、[leb128fmt 0.1.0](https://docs.rs/crate/leb128fmt/0.1.0/source/Cargo.toml)）。
+From each crate's distributed `Cargo.toml`, Wasmtime is `Apache-2.0 WITH LLVM-exception`, `wasm-encoder` and `wasmparser` are `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT`, and the encoder's required dependency `leb128fmt` 0.1.0 is `MIT OR Apache-2.0`. All lie within the permitted set in "Dependency licenses" in [Library structure](03-01-library-structure.md#dependency-licenses) (sources: [Wasmtime 49.0.4](https://docs.rs/crate/wasmtime/49.0.4/source/Cargo.toml), [wasm-encoder 0.258.3](https://docs.rs/crate/wasm-encoder/0.258.3/source/Cargo.toml), [wasmparser 0.258.3](https://docs.rs/crate/wasmparser/0.258.3/source/Cargo.toml), [leb128fmt 0.1.0](https://docs.rs/crate/leb128fmt/0.1.0/source/Cargo.toml)).
 
-## 仕様
+## Specification
 
-### 宣言の形
+### Declaration syntax
 
-【決定】`@external("wasm", "コンポーネントのパス", "関数の名前")` を、本体のないトップレベルの関数に付ける。引数と戻り値には具体的な型を書く。型パラメータ・制約・エフェクト変数・本体・`end function` は書けない。宣言の引数か戻り値の型に外部の型を含む場合だけ `uses State` を書く。`public` または `public(package)` と `@deprecated` は併用でき、`@test` と `@builtin` は併用できない。
+[Decision] `@external("wasm", "component-path", "function-name")` is attached to a bodyless top-level function. Parameters and return type are written as concrete types; type parameters, constraints, effect variables, bodies, and `end function` cannot be written. `uses State` is written if and only if an external type appears in the declaration's parameter or return types. `public` or `public(package)` and `@deprecated` can be combined with it, while `@test` and `@builtin` cannot.
 
 ```text
 @external("wasm", "wasm/fuzzy.wasm", "distance")
 public function distance(a: String, b: String) -> Integer
 ```
 
-【決定】第 3 引数は world の直下の関数の名前か、`インターフェースの書き出しの名前#関数の名前` とする。`#` があれば最後の `#` で区切り、どちらかが空なら構文解析で E0815 とする。インターフェースの名前は版を含めて文字列の完全一致を求める。理由: 書き出しの版が宣言と違う場合を実行前に報告し、契約の変更を見落とさせないためである。
+[Decision] The third argument is either a function name directly under the world or `exported-interface-name#function-name`. If `#` is present, splitting occurs at the last `#`, and if either side is empty, parsing reports `E0815`. Interface names require exact string equality including version. Rationale: Reports version mismatches in exports before execution so contract changes are never missed.
 
 ```text
 @external("wasm", "wasm/calc.wasm", "bnt:test/api@1.2.0#add")
 function add(a: Integer, b: Integer) -> Integer
 ```
 
-【決定】外部の型（WIT の resource に当たる型）は、`@external("wasm", "パス", "インターフェース#resource") type 名前` と宣言する。右辺と型パラメータを持たない。関数と同じく公開の指定と `@deprecated` を付けられる。01-10 のリソースの型には含めず、`with` には使えない。等値・鍵・順序の制約を満たさず、`Show` の既定の実装も持たない。型クラスの実装は利用者の型と同じ規則で書ける。理由: 不透明型の値を回収で管理し、外部の操作の後始末を定めるリソースの型と区別するためである。
+[Decision] An external type (corresponding to a WIT resource) is declared as `@external("wasm", "path", "interface#resource") type Name`, with neither right-hand side nor type parameters. Like functions, it can carry visibility modifiers and `@deprecated`. It is excluded from 01-10 resource types and cannot be used with `with`. It satisfies no equality, key, or ordering constraints and has no default `Show` implementation; type class implementations can be written under the same rules as user types. Rationale: Manages values of opaque types via garbage collection and distinguishes them from resource types specifying cleanup of external operations.
 
 ```text
 @external("wasm", "wasm/counter.wasm", "bnt:test/counter@0.1.0#cell")
@@ -43,97 +43,101 @@ public type Cell
 public function newCell(start: Integer) -> Cell uses State
 ```
 
-### コンポーネントのパス
+### Component paths
 
-【決定】パスの基準は、宣言を書いたモジュールが属する根である。入口と根のモジュールでは入口の根、依存のモジュールではパッケージの根から探す。依存のモジュールのパスは `wasm/` の下に限る。根の `package.bnt` に `package` のブロックがある場合は、入口と根のモジュールにも同じ制限を当てる。`package` のブロックがなければ、`package.bnt` があっても根全体を対象とする。理由: パッケージを自分の根で検査したときと、依存として読み込んだときで、許すパスを一致させるためである。
+[Decision] The base for component paths is the root to which the declaring module belongs: the canonicalized module-loading root directory for the starting module and root modules, and the package root for dependency modules. Paths in dependency modules are restricted to under `wasm/`; if the root's `package.bnt` contains a `package` block, the same restriction applies to entry and root modules as well. Without a `package` block, the entire root is allowed even if `package.bnt` exists. This base comes from module loading and is distinct from the entry root directory used for `{root}` in scoped ranges. Rationale: Keeps allowed paths identical whether a package is checked at its own root or loaded as a dependency.
 
-- パスは `/` で区切る相対パスであり、`.wasm` で終える。空の文字列、先頭の `/`、`\`、空の段、`.`・`..`、`.` で始まる名前の段は誤りとする。
-- 段ごとにディレクトリの項目と大文字小文字まで一致する名前を探す。途中の段はディレクトリ、最後の段はファイルでなければならない。
-- シンボリックリンクを解決したパスは、正規化した根の下にあることを確かめる。パッケージでは根の `wasm/` の下にあることを確かめる。
-- ファイルは普通のファイルだけを読み、256 MiB を上限とする。
+- Paths are `/`-separated relative paths ending in `.wasm`. Empty strings, leading `/`, `\`, empty segments, `.` or `..`, and segments starting with `.` are errors.
+- Each segment is matched case-sensitively against directory entries. Intermediate segments must be directories and the final segment must be a file.
+- The symlink-resolved path is verified to lie under the canonicalized root (and under the root's `wasm/` for packages).
+- Only regular files are read, up to a 256 MiB limit.
 
-理由: 大文字小文字を区別しないファイルシステムでも宣言とハッシュが同じ名前を指し、パッケージのハッシュが含めないファイルを読めないようにするためである。
+Rationale: Ensures declarations and content hashes refer to the exact same names even on case-insensitive filesystems and prevents reading files excluded from package hashes.
 
-### 照合
+### Matching
 
-【決定】Benitoite 内の外部関数の呼び出しは、宣言したパラメータ名を契約として対応付ける。ソース順に評価した値を宣言位置へ配置してから外部へ渡す。WIT の関数との照合は位置ごとの型を使い、WIT の引数名との一致を要求しない。Benitoite の静的な契約と、外部の ABI の照合は区別する。
+[Decision] Calls to external functions within Benitoite match declared parameter names as contracts, placing arguments evaluated in source order into declared positions before passing them externally. Matching against WIT functions uses positional types and does not require WIT parameter names to match. Benitoite's static contracts are kept distinct from external ABI matching.
 
-【決定】型検査の後、`check`・`run`・`test` の共通の経路で照合する。外部の宣言がなければ Wasmtime の `Engine` を作らない。同じ正規化したパスは、検査の間に一度だけ読み、一度だけコンパイルする。`fmt` は照合しない。
+[Decision] After type checking, matching runs on the shared path of `check`, `run`, and `test`. If there are no external declarations, no Wasmtime `Engine` is created. Each canonicalized path is read once and compiled once during a check. `fmt` does not perform matching.
 
-1. バイナリがコンポーネントの magic とバージョンを持つことを確かめる。コアのモジュールとテキスト形式は受け付けない。
-2. Wasmtime の `Component::from_binary` でコンパイルし、取り込みが空であることを確かめる。取り込みがあれば、名前を最大五つ示す。WASI の取り込みがあればビルド先の修正も示す。
-3. `#` がなければ world の直下から、あれば前半の名前と完全に一致するインスタンスの書き出しの中から、指定した名前の同期の関数を引く。型の側の `get_export` で前半と後半を順に引き、版の互換性による検索は使わない。
-4. 引数の数と位置ごとの型を照合する。引数の名前は照合しない。戻り値が `Unit` なら WIT の戻り値は零個、それ以外なら一個で型が対応しなければならない。レコードの欄と直和型の場合は、「型の対応」の規則で数・順・名前・型を照合する。
+1. Verify that the binary has component magic and version; core modules and text formats are rejected.
+2. Compile with Wasmtime's `Component::from_binary` and verify that imports are empty. If imports exist, up to five import names are listed; if WASI imports exist, a build-target fix is also suggested.
+3. Look up a synchronous function of the specified name directly under the world (if no `#`) or inside the exported instance whose name exactly matches the prefix (if `#` is present), using type-side `get_export` in sequence without version-compatibility fallback.
+4. Match parameter count and positional types without matching parameter names. If the return type is `Unit`, the WIT function must have zero return values; otherwise it must have one return value of matching type. Record fields and sum-type cases match count, order, names, and types per "Type correspondence".
 
-理由: 取り込みのないコンポーネントだけを受け付け、位置ごとの型と、値の受け渡しに使う欄・場合の名前の対応を実行前に検査するためである。
+Rationale: Accepts only import-free components and checks positional types and field/case names used for value transfer before execution.
 
-【決定】外部の型を先に resource の書き出し（`#` がなければ world の直下、あれば前半のインターフェースの中）に照合し、その後に関数を照合する。引数の外部の型は `borrow<R>`、戻り値は `own<R>` と、同じコンポーネントの同じ resource であることまで照合する。型の書き出しが存在しないか resource でなければ E1012 とし、書き出した resource の一覧を示す。その型を使う関数の照合は飛ばし、同じ原因の診断を重ねない。理由: 関数の照合に使う外部の型と resource の対応を先に確定するためである。
+[Decision] External types are matched first against exported resources (directly under the world if no `#`, or inside the prefix interface if `#` is present), and functions are matched afterward. External types in parameters match `borrow<R>` and in return values match `own<R>`, down to being the exact same resource of the same component. If the type export is missing or not a resource, `E1012` is reported listing exported resources, and matching of functions using that type is skipped to avoid cascading diagnostics from the same root cause. Rationale: Fixes the mapping between external types and resources before matching functions.
 
-【決定】宣言の型を展開した後に外部の型を含むかを調べ、`uses State` がなければ E0816 と挿入の修正案を出す。ほかのエフェクト、または外部の型を含まない関数の `uses` は E0812 とする。この検査は別名を展開し、レコードと直和型の欄が確定した型検査の段で行い、外部の型を含む場合は `uses State` への置き換え、含まない場合は `uses` の削除を修正案にする。外部の関数のエフェクトの検査は型検査の段で行うので、E1010・E1012 より先に報告される。理由: 宣言の順や別名に依存せず、呼び出し側のエフェクトの誤りに外部の宣言の誤りが隠れないようにするためである。
+[Decision] After expanding declared types, whether a declaration mentions an external type is checked: missing `uses State` reports `E0816` with an insertion suggestion, while any other effect or `uses` on a function without external types reports `E0812`. This check runs during the type-checking stage after expanding aliases and resolving record/sum-type fields, suggesting replacement with `uses State` when external types are present and deletion of `uses` when absent. Because external-function effect checking runs during type checking, it is reported before `E1010` and `E1012`. Rationale: Avoids dependence on declaration order or aliases and prevents caller effect errors from hiding external-declaration errors.
 
-【決定】関数が見つからないときは E1006 とし、第 3 引数の全体を示す。注記 `exports` に、world の直下の関数と、インターフェースの中の関数を `名前#関数` の形で書き出しの順に並べる。resource のメソッドなども、関数なら一覧に含める。前半と版だけが違う書き出しがあれば、注記 `version` に実際の名前と完全一致を要することを示す。`#` のない指定がインターフェースの名前なら、注記 `interface` に `名前#function` の形を示す。理由: 宣言に書ける名前を診断から選べるようにするためである。
+[Decision] When a function is not found, `E1006` is reported showing the full third argument. Note `exports` lists world-level functions and interface functions as `name#function` in export order (including resource methods and other functions). If an export exists differing only in version on the prefix, note `version` shows the actual name and notes that exact equality is required. If a `#`-free specifier names an interface, note `interface` shows the `name#function` form. Rationale: Lets authors pick valid declaration names directly from diagnostics.
 
-【決定】引数の数・引数の型・戻り値の照合の誤り（E1007〜E1009）には、WIT の型をすべて「型の対応」の表で逆に引ける場合に限り、注記 `declaration` で期待する `function 名前(引数) -> 戻り値` を示す。名前は Benitoite の宣言の名前とし、引数名は WIT の名前の先頭の片を小文字にし、`-` を除いてその直後の英字を大文字にする。予約語に当たる名前は `argN`（N は 1 から数える引数の位置）にする。他の引数の名前と既に決めた代替名の集合を持ち、重なる間は N を進める。`list<u8>` は `Bytes`、2 要素と 3 要素の `tuple` は `Pair`・`Triple`、戻り値なしと `result` の省略した側は `Unit` とする。幅付きの数の基本型も逆に引く。record・variant・enum・flags・map、1 要素または 4 要素以上の tuple を含め、逆に引けない型が一つでもあれば注記を付けない。理由: Benitoite の型の名前を決められない場合に、推測した名前を示さないためである。
+[Decision] On parameter-count, parameter-type, or return-type mismatch (`E1007`–`E1009`), note `declaration` shows the expected `function name(params) -> return_type` only when every WIT type maps back unambiguously via the "Type correspondence" table. The function name is Benitoite's declared name; parameter names convert WIT names by lowercasing the leading segment and removing `-` while uppercasing the letter immediately after; reserved words become `argN` (1-based parameter position `N`), advancing `N` while colliding with other parameter names or already-chosen replacements. `list<u8>` maps to `Bytes`, 2- and 3-element `tuple` to `Pair`/`Triple`, and no return value or omitted `result` side to `Unit`. Basic sized numeric types also map back. If any type cannot be mapped back—including `record`, `variant`, `enum`, `flags`, `map`, and 1-element or 4+-element `tuple`—the note is omitted. Rationale: Avoids showing guessed type names when Benitoite type names cannot be determined.
 
-【決定】照合の段がパスの基準の根を開き直すときに I/O の失敗が起きた場合（読み込みの後に根や依存のディレクトリが消えた場合など）は、その根を使う宣言のコンポーネントのパスの位置で E1001 を報告する。理由: 外部のファイルシステムの変化を処理系の不具合として扱わないためである。
+[Decision] If an I/O failure occurs when the matching stage re-opens the base root for component paths (such as when the root or dependency directory was deleted after loading), `E1001` is reported at the component path span of declarations using that root. Rationale: Prevents external filesystem changes from being treated as internal errors.
 
-【決定】検査と実行系の設定は `external::engine_config()` にまとめる。燃料の計数と epoch の中断を有効にし、Wasm のスタックの上限を 512 KiB とし、Wasm の履歴の取得を切り、WIT の map を有効にする。シグナルの処理と Spectre の緩和は Wasmtime の既定のままとする。照合の結果は名前解決の `externals` の表に、パス・インターフェースの書き出しの名前（world の直下ならなし）・関数の名前・バイト列・型の変換表として残す。Wasmtime の型は照合の結果に含めない。
+[Decision] Checking and runtime engine settings are consolidated in `external::engine_config()`: fuel counting and epoch interruption are enabled, the Wasm stack limit is 512 KiB, Wasm backtrace capture is disabled, and WIT `map` is enabled. Signal handling and Spectre mitigation remain at Wasmtime's defaults. Matching results are stored in name resolution's `externals` table as path, exported interface name (none if directly under the world), function name, bytes, and type conversion tables; Wasmtime types are excluded from matching results.
 
-### 型の対応
+### Type correspondence
 
-【決定】型の別名を展開し、レコードと `data` の具体的な型引数を欄と構成子の引数へ代入した宣言の型を、次の表で照合する。型・エフェクトの未確定の変数は受け付けない。
+[Decision] Declared types—after expanding type aliases and substituting concrete type arguments of records and `data` into field and constructor parameter types—are matched against the following table. Unresolved type or effect variables are not accepted.
+
+[Decision] Parameters and results carrying refinements can also be declared. Type matching against WIT and ABI conversion operate on the underlying type structure with refinements stripped. Arguments undergo ordinary static conformance checking, and results are checked at runtime for all declared nested refinements immediately after conversion to language values; false or unevaluable predicates halt with `R0602` without returning the value to the caller. `Scope.PathBases`, `Scope.PathIn`, and `Http.RequestIn` cannot cross external boundaries even when nested.
 
 | Benitoite | WIT |
 |---|---|
-| `Integer8`・`Integer16`・`Integer32` | `s8`・`s16`・`s32` |
-| `Integer`（`Integer64`） | `s64` |
+| `Integer8`, `Integer16`, `Integer32` | `s8`, `s16`, `s32` |
+| `Integer` (`Integer64`) | `s64` |
 | `Float32` | `f32` |
-| `Float`（`Float64`） | `f64` |
+| `Float` (`Float64`) | `f64` |
 | `Boolean` | `bool` |
 | `Character` | `char` |
 | `String` | `string` |
-| `Byte`（`UnsignedInteger8`） | `u8` |
-| `UnsignedInteger16`・`UnsignedInteger32`・`UnsignedInteger64`（`UnsignedInteger`） | `u16`・`u32`・`u64` |
+| `Byte` (`UnsignedInteger8`) | `u8` |
+| `UnsignedInteger16`, `UnsignedInteger32`, `UnsignedInteger64` (`UnsignedInteger`) | `u16`, `u32`, `u64` |
 | `Bytes` | `list<u8>` |
 | `List[T]` | `list<T>` |
 | `Option[T]` | `option<T>` |
 | `Result[T, E]` | `result<T, E>` |
 | `Pair[A, B]` | `tuple<A, B>` |
 | `Triple[A, B, C]` | `tuple<A, B, C>` |
-| 具体的な型引数を代入したレコード | `record` |
-| 具体的な型引数を代入した `data` | `variant`。2 個以上の引数は一つの平らな tuple のペイロード |
-| すべての構成子が引数を持たない具体的な `data` | `enum` または中身のない場合だけの `variant` |
-| 引数が 1 個以上の一構成子の具体的な `data` | 同じ個数・順・型の `tuple` |
-| `Set[D]`（D は引数なしの構成子を 1〜32 個持つ具体的な `data`） | `flags` |
-| `Map[K, V]` | `map<K, V>`。鍵は下記の範囲に限る |
-| 外部の型 | 引数は `borrow<R>`、戻り値は `own<R>` |
-| `Unit`（関数の戻り値だけ） | 戻り値なし |
+| Record with concrete type arguments substituted | `record` |
+| `data` with concrete type arguments substituted | `variant`; 2+ parameters form one flat `tuple` payload |
+| Concrete `data` whose constructors all take no parameters | `enum`, or payloadless-only `variant` |
+| Concrete single-constructor `data` with 1+ parameters | `tuple` of same count, order, and types |
+| `Set[D]` (`D` is concrete `data` with 1–32 parameterless constructors) | `flags` |
+| `Map[K, V]` | `map<K, V>`; keys restricted as below |
+| External type | `borrow<R>` as parameter, `own<R>` as return value |
+| `Unit` (function return type only) | No return value |
 
-`Result` の片側が `Unit` のときは、WIT でその側を省く。例えば `Result[Unit, String]` は `result<_, string>`、`Result[Unit, Unit]` は両側を省いた `result` に対応する。引数や `List`・`Option`・タプルの中の `Unit` は受け渡せない。`List[Byte]` と `Bytes` はどちらも `list<u8>` に対応するが、変換表は宣言の型を区別する。
+When one side of `Result` is `Unit`, that side is omitted in WIT: for example, `Result[Unit, String]` corresponds to `result<_, string>`, and `Result[Unit, Unit]` to bare `result`. `Unit` cannot be transferred as a parameter or inside `List`, `Option`, or tuples. Both `List[Byte]` and `Bytes` correspond to `list<u8>`, while conversion tables preserve the declared type distinction.
 
-対応する標準ライブラリの `Option`・`Result`・`Pair`・`Triple` を束縛の番号で識別する。それ以外のレコードと `data` は、利用者の型と標準ライブラリの型を同じ規則で扱う。関数、`Decimal`・上記以外の `Set`・01-10 のリソースの型・`Task` など、表にない型は誤りとする。外部の型は `List`・`Option`・`Result`・タプル・レコード・直和型の中でも受け渡せる。理由: 受け渡し方が決まる型だけを受け付け、対応のない型を実行前に報告するためである。
+Standard library `Option`, `Result`, `Pair`, and `Triple` are identified by binding ID. All other records and `data` types follow the same rules for user and standard library types. Functions, `Decimal`, other `Set` types, 01-10 resource types, `Task`, and other unlisted types are errors. External types can also be transferred inside `List`, `Option`, `Result`, tuples, records, and sum types. Rationale: Accepts only types with defined transfer mappings and reports unsupported types before execution.
 
-【決定】レコードは `record` と欄の数・宣言の順・名前・型を照合する。`data` は `variant` と場合の数・宣言の順・名前・ペイロードの有無と型を照合する。引数のない構成子だけの `data` は、同じ数・順・名前の `enum` にも照合する。型自体の名前は照合しない。欄と場合の名前は、両側から `-` を除き、ASCII の英字を小文字にした結果で比べる（`byte-start` と `byteStart`、`not-found` と `NotFound`）。`_` は除かない。一つの record・variant・enum・flags の中で、正規化した名前が WIT の側か Benitoite の側で重複したら照合の誤りとする。理由: 名前を使って値を受け渡す際の対応を一意に決め、欄や場合の入れ替えも検出するためである。
+[Decision] Records match `record` by field count, declaration order, name, and type; `data` matches `variant` by case count, declaration order, name, payload presence, and payload type; `data` with only parameterless constructors also matches `enum` of the same count, order, and names. Type names themselves are not matched. Field and case names are compared after removing `-` from both sides and lowercasing ASCII letters (`byte-start` matches `byteStart`, `not-found` matches `NotFound`), keeping `_`. Duplicate normalized names within one `record`, `variant`, `enum`, or `flags` on either the WIT or Benitoite side are matching errors. Rationale: Uniquely determines name-based value transfer and catches swapped fields or cases.
 
-【決定】`@extensible` はソースのパターンの使用条件であり、WIT との構造照合を緩めない。指定付きの型も、現在の宣言の名前・数・順序・型を同じ規則で照合し、未知の外部タグは受理しない。属性によって実行時の構成子のタグ・ABI・等値性・鍵の条件は変わらない。理由: ソースの網羅性の保証と、外部との値の受け渡しの契約を分けるためである。
+[Decision] `@extensible` is a source-level pattern usage condition and does not relax structural matching against WIT. Annotated types match their current declaration's names, counts, order, and types under the same rules, rejecting unknown external tags. The attribute does not alter runtime constructor tags, ABI, equality, or key conditions. Rationale: Separates source exhaustiveness guarantees from external value-transfer contracts.
 
-【決定】標準の `Pair`・`Triple` を先に束縛の番号で識別する。それ以外の一構成子の `data` は、WIT が tuple なら引数の数・順・型で照合し、構成子の名前は比べない。1 要素と 4 要素以上も受け付け、0 要素の tuple とレコードの tuple への対応は受け付けない。WIT が variant なら、同じ一構成子の宣言にも variant の規則を使う。variant の引数 0 個はペイロードなし、1 個はその型、2 個以上は平らな tuple とし、一般の `Unit` の引数は省かない。理由: 一つの WIT のペイロードを複数の言語の欄へ対応させ、戻り値を宣言した構成子へ直接組み直すためである。
+[Decision] Standard `Pair` and `Triple` are identified first by binding ID. Any other single-constructor `data` matches a WIT `tuple` by parameter count, order, and types without comparing constructor names, accepting 1-element and 4+-element tuples while rejecting 0-element tuples and record-to-tuple mappings. If the WIT type is `variant`, variant rules apply to single-constructor declarations as well: 0 parameters means no payload, 1 parameter means that type, 2+ parameters means a flat tuple, without omitting ordinary `Unit` arguments. Rationale: Maps a single WIT payload onto multiple language fields and reconstructs return values directly into declared constructors.
 
-【決定】flags は項目の数・宣言順・正規化した名前を `Set[D]` の D の構成子と照合し、構成子のタグと WIT の項目番号の対応を保存する。選択の空集合は許す。型の項目が 0 個または 33 個以上なら E1010 とし、理由と 1〜32 個の範囲を示す。補助の記憶域と転送形式は 1〜8 項目で 1 バイト、9〜16 項目で 2 バイト、17〜32 項目で 4 バイト、平らな引数は i32 一つである。戻り値の余分な上位ビットは捨て、宣言した項目だけを Set にする。理由: Wasmtime 49.0.4 が使う wasmparser 0.258.3 の検証器が受理する flags の範囲に合わせる（出典: [flags の検証](https://docs.rs/crate/wasmparser/0.258.3/source/src/validator/component.rs)）。
+[Decision] `flags` matches item count, declaration order, and normalized names against `D`'s constructors in `Set[D]`, recording the mapping between constructor tags and WIT flag indices. Empty flag sets are permitted. Types with 0 or 33+ items report `E1010` with the reason and the 1–32 range. Adapter storage and wire format use 1 byte for 1–8 items, 2 bytes for 9–16, and 4 bytes for 17–32, with a single flat `i32` parameter. Excess high bits in return values are discarded so only declared items enter the `Set`. Rationale: Matches the flags range accepted by `wasmparser` 0.258.3's validator used by Wasmtime 49.0.4 (source: [flags validation](https://docs.rs/crate/wasmparser/0.258.3/source/src/validator/component.rs)).
 
-【決定】map の鍵 K は `Boolean`・符号付きと符号なしの各幅の整数・`Character`・`String` に限る。`Decimal`・`Bytes`・`Unit`・data・レコードなど、言語内で鍵になるほかの型も境界では E1010 とする。V は受け渡せる非再帰の型とし、外部の型を含む場合は状態を持つ動的な経路を使う。行きは Map のカーソルから鍵の順に一意な組を渡す。帰りは元の順で全組を検査し、重複した鍵は後の値を採り、結果を鍵の順にする。重複で消える値も検査と予算に含め、外部の型の対象は管理の表へ登録する。中間の `List[Pair]` は作らない。理由: WIT の鍵の範囲と、言語の Map の後勝ちと鍵順を保ち、不正な値が重複の縮約で検査を逃れないようにするためである。
+[Decision] `map` keys `K` are restricted to `Boolean`, signed and unsigned integers of all widths, `Character`, and `String`. Other in-language key types (`Decimal`, `Bytes`, `Unit`, `data`, records, etc.) report `E1010` at the boundary. `V` is any transferable non-recursive type, using the stateful dynamic route when containing external types. Outbound transfer passes unique pairs in key order from `Map`'s cursor. Inbound transfer validates all pairs in original order, taking later values on duplicate keys and ordering the result by key order; overwritten duplicate values are still validated and budgeted, and external-type objects in them are registered in the management table. No intermediate `List[Pair]` is allocated. Rationale: Preserves WIT key restrictions along with language `Map` last-wins semantics and key order without letting invalid values escape checking via deduplication.
 
-【決定】型引数は環境を持って欄を辿るときに代入し、大きな型の木を先に複製しない。再帰は、型パラメータを葉として、到達した型宣言の欄・構成子の引数に明記された依存の循環で検出し、E1010（注記 `recursive`）とする。List・Option などの内側と、代入で新たに到達する宣言も調べる。使用しない宣言は調べない。有限の `Box[Box[Integer]]` は受け付け、`Nest[T]` の欄が `Nest[List[T]]` の形と、別の宣言を通る循環は拒否する。外部の型を含むかの型検査にも同じ代入と予算を当て、実際の欄に外部の型がある場合だけ State を要求する。未使用の型引数だけでは要求しない。予算切れは根の型の E1010 として止める。理由: 同じ宣言の有限の入れ子と、展開を終えられない宣言の循環を区別するためである。
+[Decision] Type arguments are substituted via an environment while walking fields rather than cloning large type trees up front. Recursion is detected as a dependency cycle explicitly appearing in fields or constructor parameters of reached type declarations (with type parameters as leaves), reporting `E1010` (note `recursive`). Interiors of `List`/`Option` and declarations newly reached by substitution are checked; unused declarations are not. Finite `Box[Box[Integer]]` is accepted, while a `Nest[T]` field of shape `Nest[List[T]]` and cycles through other declarations are rejected. Type-checking whether external types are present uses the same substitution and budget, requiring `State` only when an actual field contains an external type (not for unused type arguments). Budget exhaustion halts with `E1010` on the root type. Rationale: Distinguishes finite nesting of a declaration from non-terminating declaration cycles.
 
-【決定】引数と戻り値の型を展開する際は、型ごとに深さ 100、節点数 100,000、検査一回で展開する節点の合計は 1,000,000 を上限とする。根を深さ 1 とし、葉の型を含めて型の出現ごとに一節点を数える。同じ型を複数の欄で使う場合も、それぞれ数える。展開の入口から予算を数え、上限を超えた時点で展開を止めて、宣言に書いた引数か戻り値の根の型を E1010（注記 `budget`）で示す。合計の予算を使い切った後の宣言は、宣言ごとに一件の E1010 とし、同じ注記と関数の名前を示す。位置は最初の引数の型とし、引数がなければ関数名とする。展開を行っていない型と `Unit` の戻り値は名指ししない。理由: 深さは wasmparser 0.258.3 の `MAX_WASM_COMPONENT_TYPE_DEPTH` に合わせ、その上限を超える型はどのコンポーネントとも照合できない。節点数は検査の費用を抑えるため、wasmparser の型の大きさの上限 1,000,000 より小さくし、共有した型が指数的に展開される場合にも最後まで展開しない（出典: [wasmparser 0.258.3 の型の上限](https://docs.rs/crate/wasmparser/0.258.3/source/src/limits.rs)、[型の深さと大きさの計数](https://docs.rs/crate/wasmparser/0.258.3/source/src/validator/types.rs)）。
+[Decision] Expanding parameter and return types is bounded per type to depth 100 and 100,000 nodes, with a total of 1,000,000 expanded nodes per check. Counting the root at depth 1, every type occurrence including leaves counts as one node, and a type used in multiple fields is counted each time. Budget counting starts at expansion entry; once exceeded, expansion stops and reports `E1010` (note `budget`) on the declared root parameter or return type. Declarations after total budget exhaustion each report one `E1010` with the same note and function name (located at the first parameter type, or the function name if parameterless), without naming unexpanded types or `Unit` returns. Rationale: Depth matches `wasmparser` 0.258.3's `MAX_WASM_COMPONENT_TYPE_DEPTH`, beyond which no component can match; node count stays below `wasmparser`'s 1,000,000 type-size limit to bound checking cost and avoid full expansion on exponentially shared types (sources: [`wasmparser` 0.258.3 type limits](https://docs.rs/crate/wasmparser/0.258.3/source/src/limits.rs), [type depth and size accounting](https://docs.rs/crate/wasmparser/0.258.3/source/src/validator/types.rs)).
 
-【決定】欄・場合・flags の項目・tuple の数・順・名前・型、map の鍵と値の型、ペイロードの有無、正規化した名前の重複の食い違いは E1008・E1009 とし、注記 `reason` で最初の食い違いを示す。名前の食い違いと重複では正規化の規則も示す。WIT の型と宣言から作る表は、`record { byte-start: s64, y: s64 }`・`variant { circle(f64), empty }`・`enum { red, blue-ish }` の形で中身を示す。E1008・E1009 の `declared`・`wit` と対応する表の型の表示は、それぞれ 2,000 文字を上限とし、超える場合は末尾を `…` で省く。理由: 直すべき欄や場合を診断から特定できるようにするためである。
+[Decision] Mismatches in fields, cases, `flags` items, `tuple` count/order/names/types, `map` key/value types, payload presence, or duplicate normalized names report `E1008`/`E1009`, indicating the first mismatch in note `reason` (and noting normalization rules for name mismatches or duplicates). Tables constructed from WIT types and declarations display contents as `record { byte-start: s64, y: s64 }`, `variant { circle(f64), empty }`, `enum { red, blue-ish }`. Each type display for `declared` and `wit` in `E1008`/`E1009` and corresponding tables is capped at 2,000 characters, truncating excess with trailing `…`. Rationale: Lets diagnostics pinpoint the exact field or case to fix.
 
-【決定】宣言から作る表には Benitoite の欄・構成子の名前を残す。照合を通った実行用の変換表には、WIT の名前と順、構成子のタグ、ペイロードの有無、照合した種類（record・variant・enum・flags・map・tuple）と、構成子の欄数およびペイロードを単一の欄に戻すか複数の欄へ分配するかを保存する。両方向の値の変換は明示の作業列で行い、Rust の関数を再帰的に呼ばない。理由: 実行時の動的な値は WIT の名前を必要とし、値の入れ子によって処理系のスタックを増やさないためである。
+[Decision] Tables constructed from declarations retain Benitoite field and constructor names. Post-matching runtime conversion tables store WIT names and order, constructor tags, payload presence, matched kind (`record`, `variant`, `enum`, `flags`, `map`, `tuple`), constructor field count, and whether a payload maps to one field or splits across multiple fields. Conversion in both directions uses an explicit worklist without recursive Rust function calls. Rationale: Dynamic runtime values need WIT names, and value nesting never grows the language implementation's stack.
 
-型が入れ子の場合は、予算の超過を除き、受け渡せない内側の型を E1010 の文言に示す。例えば受け渡せない `Decimal` を含む `Option[List[Decimal]]` では、`Decimal` を示す。標準ライブラリの `Option`・`Result`・`Pair`・`Triple` と同じ綴りの利用者の型には、宣言したファイルを注記し、標準ライブラリの型と区別する。E1008・E1009 の `user_type` の注記は宣言の型の一番外側だけで判定し、内側へは広げない。予算の超過にはこの注記を付けない。
+When a declared return type cannot be mapped across the external-function boundary, E1010 points to the whole return type annotation, including the brackets of any scope arguments.
 
-具体的な型引数を持つレコードと有限の入れ子は、次のように宣言する。
+For nested types, except on budget exhaustion, `E1010` wording names the non-transferable inner type—for example, `Decimal` in `Option[List[Decimal]]`. User types sharing the spelling of standard library `Option`, `Result`, `Pair`, or `Triple` are annotated with their declaring file to distinguish them from standard library types. The `user_type` note on `E1008`/`E1009` checks only the outermost declared type without descending inward, and is omitted on budget exhaustion.
+
+Records with concrete type arguments and finite nesting are declared as follows:
 
 ```text
 record Box[T]
@@ -145,7 +149,7 @@ function box(v: Box[Integer]) -> Box[Integer]
 function nested(v: Box[Box[Integer]]) -> Box[Box[Integer]]
 ```
 
-flags は、引数なしの構成子の Set として宣言する。
+`flags` are declared as a `Set` of parameterless constructors:
 
 ```text
 data D1
@@ -155,14 +159,14 @@ end data
 function f1(v: Set[D1]) -> Pair[Set[D1], Integer]
 ```
 
-map は、鍵と値の具体的な型を Map に書く。
+`map` writes concrete key and value types in `Map`:
 
 ```text
 @external("wasm", "maps.wasm", "result")
 function result(v: Map[String, Integer]) -> Map[String, Integer]
 ```
 
-4 要素の tuple は、一構成子の data で表す。
+A 4-element `tuple` is represented with a single-constructor `data`:
 
 ```text
 data Four
@@ -172,7 +176,7 @@ end data
 function tuple4(v: Four) -> Four
 ```
 
-複数引数の variant は、構成子に各欄の型を書く。
+A multi-argument `variant` writes each field type on the constructor:
 
 ```text
 data Two
@@ -183,24 +187,24 @@ end data
 function two(v: Two) -> Two
 ```
 
-本章の宣言と入力の例は、次のゴールデンケースに対応する。ケースは同じパス・書き出し名・宣言・入力を使い、CLI の実際の外部の関数の入口から結果と終了状態を確かめる。`spec_examples` は本章を読まないため、この検査の代用にならない。
+The declarations and input examples in this chapter correspond to the following golden test cases, which use the exact same paths, export names, declarations, and inputs to verify results and exit status through the CLI's real external-function entry point. Because `spec_examples` does not read this chapter, it is not a substitute for these tests.
 
-| 例と入力 | 結果 | ケース |
+| Example and input | Result | Case |
 |---|---|---|
-| world の直下: `distance(a: "kitten", b: "sitting")` | `3` | `external/wit-docs-declarations` |
-| インターフェース: `add(a: 20, b: 22)` | `42` | 同上 |
-| resource: `newCell(10)` を `[method]cell.get` で読む | `10` | 同上 |
-| 型引数: `box(Box(value: 35))`、`nested(Box(value: Box(value: -7)))` の value | `42`、内側は `0` | `external/wit-docs-values` |
-| flags: `f1(Set.fromList([D1.F1]))`、`f1(Set.empty())` | 戻る選択は両方とも F1 のみ。入力のビット値は `1`、`0` | 同上 |
-| map: `result(Map.empty())` | `[Pair("a", 2), Pair("z", 3)]`。重複は後の値 | 同上 |
-| tuple: `tuple4(Four.Item(1, 2, 3, 4))` | `Four.Item(12, 14, 16, 18)` | 同上 |
-| variant: `two(Two.Value(3, 7))` | `Two.Value(14, 29)` | 同上 |
+| World-level: `distance(a: "kitten", b: "sitting")` | `3` | `external/wit-docs-declarations` |
+| Interface: `add(a: 20, b: 22)` | `42` | Same as above |
+| Resource: reading `newCell(10)` via `[method]cell.get` | `10` | Same as above |
+| Type arguments: `box(Box(value: 35))`, `value` of `nested(Box(value: Box(value: -7)))` | `42`, inner `0` | `external/wit-docs-values` |
+| `flags`: `f1(Set.fromList([D1.F1]))`, `f1(Set.empty())` | Both return only `F1`; input bit values `1`, `0` | Same as above |
+| `map`: `result(Map.empty())` | `[Pair("a", 2), Pair("z", 3)]`; duplicates keep later value | Same as above |
+| `tuple`: `tuple4(Four.Item(1, 2, 3, 4))` | `Four.Item(12, 14, 16, 18)` | Same as above |
+| `variant`: `two(Two.Value(3, 7))` | `Two.Value(14, 29)` | Same as above |
 
-ケースは [wit-docs-declarations](../../../crates/benitoite/testdata/external/wit-docs-declarations/main.bnt) と [wit-docs-values](../../../crates/benitoite/testdata/external/wit-docs-values/main.bnt) に置く。ゲストは既存の [Fuzzy](../../../crates/benitoite/testdata/packages/libraries.files/fuzzy/README.md)、interface・resource・wit-generic-values・wit-flags-boundaries・wit-map-values・wit-tuple-values・wit-variant-fields の試験用コンポーネントを、例のパスへ写したものである。Fuzzy 以外は同じ場所に手書きの WAT と対応するバイナリを置く。`BENITOITE_GOLDEN_FILTER=wit-docs cargo test -p benitoite --test golden` で二件を実行する。
+Cases live in [wit-docs-declarations](../../../crates/benitoite/testdata/external/wit-docs-declarations/main.bnt) and [wit-docs-values](../../../crates/benitoite/testdata/external/wit-docs-values/main.bnt). Guests are copies of existing test components—[Fuzzy component](../../../crates/benitoite/testdata/packages/libraries.files/fuzzy/README.md) plus `interface`, `resource`, `wit-generic-values`, `wit-flags-boundaries`, `wit-map-values`, `wit-tuple-values`, and `wit-variant-fields`—placed at the example paths. All except Fuzzy keep handwritten WAT alongside their binaries. Run both with `BENITOITE_GOLDEN_FILTER=wit-docs cargo test -p benitoite --test golden`.
 
-### 作り方の例
+### Build example
 
-取り込みのない Rust のコンポーネントは、`wit-bindgen` で書き、`wasm32-unknown-unknown` 向けにビルドしてから包む。`wasm32-wasip2` は WASI の取り込みを加えるため、取り込みが空という条件を満たさない場合がある。
+Import-free Rust components are written with `wit-bindgen`, built for `wasm32-unknown-unknown`, and wrapped. `wasm32-wasip2` adds WASI imports and can fail the empty-imports requirement.
 
 ```sh
 rustup target add wasm32-unknown-unknown
@@ -209,90 +213,92 @@ wasm-tools component new target/wasm32-unknown-unknown/release/fuzzy.wasm -o ../
 wasm-tools component wit ../wasm/fuzzy.wasm
 ```
 
-出典: [wit-bindgen の Rust の例](https://github.com/bytecodealliance/wit-bindgen/tree/v0.62.0/crates/guest-rust)と [wasm-tools の component のコマンド](https://github.com/bytecodealliance/wasm-tools/tree/v1.261.0/src/bin/wasm-tools/component)。試験用の Fuzzy は Rust 1.98.1、wit-bindgen 0.62.0、wasm-tools 1.261.0 で作ったコンポーネントを置き、元のソースと手順を添える。検証用の Hash・Regex・Json のパッケージも、元のソースと作り直す手順を添える。各パッケージの README（[Hash](../../../crates/benitoite/testdata/packages/libraries.files/wasm-hash/README.md)、[Regex](../../../crates/benitoite/testdata/packages/libraries.files/wasm-regex/README.md)、[Json](../../../crates/benitoite/testdata/packages/libraries.files/wasm-json/README.md)）では `CARGO_TARGET_DIR` を根の `target/wasm-guests` にし、`RUSTFLAGS` の `--remap-path-prefix` でホストのパスを置き換える手順を定める。
+Sources: [`wit-bindgen` Rust example](https://github.com/bytecodealliance/wit-bindgen/tree/v0.62.0/crates/guest-rust) and [`wasm-tools` `component` command](https://github.com/bytecodealliance/wasm-tools/tree/v1.261.0/src/bin/wasm-tools/component). Test Fuzzy ships a component built with Rust 1.98.1, `wit-bindgen` 0.62.0, and `wasm-tools` 1.261.0 alongside its source and instructions. Verification packages Hash, Regex, and Json also include their sources and rebuild instructions; each package's README ([Hash WASM verification package](../../../crates/benitoite/testdata/packages/libraries.files/wasm-hash/README.md), [Regex WASM verification package](../../../crates/benitoite/testdata/packages/libraries.files/wasm-regex/README.md), [Json WASM verification package](../../../crates/benitoite/testdata/packages/libraries.files/wasm-json/README.md)) sets `CARGO_TARGET_DIR` to the root's `target/wasm-guests` and remaps host paths with `--remap-path-prefix` in `RUSTFLAGS`.
 
-### 実行
+### Execution
 
-【決定】外部の関数は、直接呼ぶ場合も関数の値として渡す場合も同じ入口で呼ぶ。引数と戻り値を「型の対応」の表に従って変換し、外部の型を受け渡さない関数ではコンポーネントの状態を呼び出しごとに作り直す。戻り値の文字列と `Bytes` は 2^30 バイト、リストは 2^24 要素の上限を、言語の値を作る前に確かめる。文字列は UTF-8 を確かめる API を通す。理由: 同じ引数の結果が以前の呼び出しの状態に依存せず、言語の値の不変条件を守るためである。
+[Decision] External functions go through the same entry point whether called directly or passed as function values. Arguments and return values are converted per the "Type correspondence" table, and functions that do not pass external types recreate component state on every call. Returned `String` and `Bytes` check the 2^30-byte limit and `List` checks the 2^24-element limit before constructing language values; strings pass through a UTF-8 validating API. Rationale: Ensures results for the same arguments never depend on prior call state and preserves language value invariants.
 
-【決定】外部の型を受け渡す関数は、実行ごと・コンポーネントごとに一つの状態を持つインスタンスで呼ぶ。外部の型の値が回収されたら解放待ちの列へ番号を入れ、次にそのインスタンスへ入る前に解放する。解放の時期は回収の時期に依存するため、共有の状態を読むメソッドの結果と資源の消費量は回収の時期によって変わりうる。明示の解放の関数は持たない。解放は回収を待つため、外部でない値が多く生きている間は、外部の型の値を作り捨てても状態を持つインスタンスの線形メモリの上限（既定 64 MiB）に達しうる。解放待ちの列のデストラクタのトラップ・燃料切れ・中断は、次の呼び出しの失敗として報告する。トラップの報告の書き出し名には、`[resource-drop]cell` のように解放する型を示す。型に外部の型を含まない関数（`[static]` を含む）は呼び出しごとのインスタンスで呼ぶので、状態を持つインスタンスの状態を見られない。実行の終わり・中断・呼び出しの失敗では状態を捨てる。参照インタプリタはこの経路を扱わず、差分テストから除く。理由: 外部の型の値を呼び出しをまたいで使い、回収された値のゲストの領域を使い回せるようにするためである。
+[Decision] Functions passing external types execute on one stateful instance per run and per component. When an external-type value is garbage-collected, its ID is enqueued in the deferred destruction queue and dropped before the next entry into that instance. Because drop timing depends on GC timing, results of methods reading shared state and resource usage can vary with collection timing. No explicit free function is provided. Because freeing awaits GC, while many non-external values remain live, creating and discarding external-type values can hit the stateful instance's linear memory limit (default 64 MiB). Destructor traps, fuel exhaustion, or interruption in the deferred destruction queue are reported as failures of the next call, showing the dropped type in the trap's export name such as `[resource-drop]cell`. Functions whose types contain no external types (including `[static]`) run on per-call instances and cannot observe stateful-instance state. State is discarded at run end, interruption, or call failure. The reference interpreter does not handle this route and is excluded from differential testing. Rationale: Allows external-type values to persist across calls while reusing guest storage of collected values.
 
-【決定】インターフェースの中の関数は、照合で決めた完全なインターフェースの名前を `Component::get_export_index` で引き、得た索引を親として関数の名前の索引を引く。world の直下なら親の索引を指定しない。索引は実行系がコンパイルしたコンポーネントから呼び出しごとに得て、そのコンポーネントから作ったインスタンスの `get_func` に渡す。`get_export_index` は完全一致を先に探すので、照合で完全一致を確かめた名前は同じ書き出しを返す（出典: Wasmtime 49.0.4 の [NameMap::get](https://github.com/bytecodealliance/wasmtime/blob/v49.0.4/crates/environ/src/component/names.rs#L180-L202) と [Component::get_export_index](https://github.com/bytecodealliance/wasmtime/blob/v49.0.4/crates/wasmtime/src/runtime/component/component.rs#L794-L806)）。理由: 索引はコンパイルしたコンポーネントに属するため、検査のときの別のコンポーネントの索引を使わないためである。
+[Decision] For interface functions, the exact interface name fixed during matching is looked up with `Component::get_export_index`, and the function name's index is looked up under that parent index (without a parent for world-level functions). Indices are obtained per call from the runtime-compiled component and passed to `get_func` on the instance created from that component. Because `get_export_index` tries exact matches first, names verified for exact equality at matching always resolve to the same export (sources: Wasmtime 49.0.4 [NameMap::get](https://github.com/bytecodealliance/wasmtime/blob/v49.0.4/crates/environ/src/component/names.rs#L180-L202) and [Component::get_export_index](https://github.com/bytecodealliance/wasmtime/blob/v49.0.4/crates/wasmtime/src/runtime/component/component.rs#L794-L806)). Rationale: Indices belong to the compiled component, so indices from a separate component compiled during checking are not reused.
 
-【決定】一回の呼び出しの燃料は既定で 10^10、線形メモリは呼び出し全体の合計で既定 64 MiB（状態を持つインスタンスではその寿命の合計）を上限とする。`run` と `test` の `--wasm-memory`・`--wasm-fuel`・`--wasm-transfer` で上限を変更できる。大きさはバイト数か `KiB`・`MiB`・`GiB` つきの整数とし、線形メモリと受け渡しの予算は 1 MiB 以上 4 GiB 以下、燃料は 1 以上 2^64−1 以下の整数とする。範囲の外は使い方の誤りとして実行前に拒否する。コアのインスタンス・メモリ・表の数はそれぞれ 16、表一つは 10,000 要素を上限とする。燃料は計算量の上限であり、実時間の上限ではない。理由: 上限を実行する利用者が決められるようにし、既定の燃料は試験用の Fuzzy の 3,000 文字どうしの距離の計算が消費した 549,697,585 の約 18.2 倍に保つためである。
+[Decision] Per-call fuel defaults to 10^10, and total linear memory per call defaults to 64 MiB (lifetime total for a stateful instance). Limits can be changed with `--wasm-memory`, `--wasm-fuel`, and `--wasm-transfer` on `run` and `test`. Sizes are integers in bytes or with `KiB`/`MiB`/`GiB`: linear memory and value-transfer budget are between 1 MiB and 4 GiB inclusive, and fuel is an integer from 1 to 2^64−1 inclusive; out-of-range values are rejected before execution as usage errors. Core instances, memories, and tables are each limited to 16, and each table to 10,000 elements. Fuel bounds computation rather than wall-clock time. Rationale: Lets executing users configure limits while keeping default fuel at roughly 18.2× the 549,697,585 consumed by test Fuzzy computing distance between two 3,000-character strings.
 
-【決定】呼び出しの経路は照合時に次の順で決める。実行の失敗後に別の経路で再試行しない。
+[Decision] Call routes are chosen at matching time in the following order; failed calls are never retried on another route:
 
-1. 引数か戻り値の実際の欄に外部の型があれば、状態を持つ動的な経路（統計の `stateful`）を使う。新しい数・map・組を含む場合も、同じ Store の `Val` で渡す。
-2. 外部の型がなく、既存の型付きの呼び出しの範囲なら、速い経路（`typed`）を使う。
-3. 残る対応済みの非再帰の値は、型から生成した補助コードの経路（`adapter`）を使う。戻り値なしもこの経路である。
-4. 補助の生成量・memory32 の配置・コアインスタンス数の見積もりが上限を超える場合は、呼ぶ前に動的な経路（`dynamic`）へ振り分ける。未対応の言語の型は静的な誤りとする。
+1. If an actual field of any parameter or return type contains an external type, use the stateful dynamic route (`stateful` in stats); new numeric types, `map`, and tuples are also passed via `Val` on the same `Store`.
+2. Without external types, if within the existing typed invocation scope, use the typed fast path (`typed`).
+3. Remaining supported non-recursive values use the type-generated adapter route (`adapter`), including functions with no return value.
+4. If estimated adapter code size, memory32 layout, or core instance count exceeds limits, fall back to the dynamic route (`dynamic`) before calling. Unsupported language types remain static errors.
 
-理由: 現在の速い経路を保ち、新しい型の組み合わせを共通の生成器で扱い、失敗した外部の操作を繰り返さないためである。
+Rationale: Preserves the existing typed fast path, handles new type combinations with one shared generator, and never repeats a failed external operation.
 
-型付きの経路は引数 0〜3 個、戻り値一個で、直接現れる `Integer`・`Float`・`String`・`Bytes`・`List[Byte]`・`List[Integer]`・`List[Float]` を扱う。ただし引数に `List[Integer]` または `List[Float]` がある場合は引数 2 個以下に限る。数のリストを含む 3 引数、レコードや Option などの内側の値は補助へ送る。既存の別名は同じ型なので経路を変えない。`Bytes` と `List[Byte]` の Rust の具体化は共有し、戻り値は宣言の型へ戻す。理由: 現在の 642 通りの具体化を増やさず、実行ファイルの増大を抑えるためである。
+The typed fast path handles 0–3 arguments and one return value where `Integer`, `Float`, `String`, `Bytes`, `List[Byte]`, `List[Integer]`, or `List[Float]` appear directly, except at most 2 arguments when any argument is `List[Integer]` or `List[Float]`. Three-argument functions containing numeric lists and values nested in records or `Option` go to the adapter. Existing aliases denote the same type and do not change routes. Rust instantiations for `Bytes` and `List[Byte]` are shared, converting return values back to the declared type. Rationale: Keeps the existing 642 instantiations from growing and curbs executable size growth.
 
-【決定】補助の合成は、同じ元のバイト列・インターフェースと関数の書き出し名・WIT の形・言語の構築量の数え方・転送形式の版を共有の鍵とし、関数ごとに分ける。同じ鍵の宣言だけが一つの合成を共有する。元のコンポーネントを外側に一つ入れ子にし、その関数だけの変換コードと補助メモリを置く。別の関数の宣言を加えても、この合成のコアインスタンス数と生成上限の判定を変えない。構成子のタグ番号は宣言の変換表に残し、共有の鍵から除く。Bytes と List[Byte]、`One(Pair[A, B])` と `Two(A, B)` は WIT の形が同じでも構築量が違うので別の合成とし、タグ番号だけが違う宣言は共有できる。理由: 全関数を一つに合成すると、宣言を加えたことだけで別の関数がインスタンス数の上限に達するためである。
+[Decision] Adapter composition is per-function, keyed by original bytes, interface and function export names, WIT shape, language construction-cost counting mode, and wire format version; only declarations with identical keys share one composition. The original component is nested once inside an outer wrapper containing only that function's conversion code and adapter memory, so adding declarations of other functions never changes its core instance count or generation-limit verdict. Constructor tag numbers stay in each declaration's conversion table and are excluded from the sharing key. `Bytes` vs. `List[Byte]` and `One(Pair[A, B])` vs. `Two(A, B)` have different construction costs despite identical WIT shapes and therefore produce distinct compositions, whereas declarations differing only in tag numbers can share. Rationale: Composing all functions together would let adding one declaration push another function over the core instance limit.
 
-【決定】元のソースと補助のコンパイル済み Component は別の表に置き、一回の test 起動が持つ ExternalSession の Engine とともに保持する。通常のテスト・複数の入口・test --doc の通常テストと例は同じ所有者を使い、run 単独は専用の所有者を作る。Engine・表・見張りは最初の外部呼び出しで遅延初期化する。表は Engine の所有者ごとに分け、SHA-256 と元の bytes の一致で引く。補助は生成した bytes と、ABI・型・関数・構築規則・版を含む既存の ComponentKey も照合する。表示パスと入口内の配列番号だけでは引かず、失敗したコンパイルを成功した Component として保存しない。理由: 同じ入力の準備を再利用し、入口ごとの番号やパスの違いによる混同を防ぐためである。
+[Decision] Compiled `Component` tables for original sources and adapters are stored separately alongside the `Engine` in the single `ExternalSession` owned by one `test` launch. Ordinary tests, multiple entry points, and `test --doc` tests/examples share that owner, while a lone `run` invocation creates its own owner. The `Engine`, tables, and watchdog are lazily initialized on the first external call. Tables are partitioned per `Engine` owner and keyed by SHA-256 and exact original bytes; adapters additionally verify generated bytes and the existing `ComponentKey` (including ABI, types, function, construction rules, and version). Display paths and per-entry array indices are never sufficient keys, and failed compilations are never cached as compiled `Component`s. Rationale: Reuses preparation for identical inputs while preventing confusion from differing per-entry indices or paths.
 
-検査と実行の間でコンパイル済みコードを受け渡さず、永続キャッシュと deserialize は使わない。補助の呼び出しは毎回新しい Store とインスタンスを作り、結果を言語の値へ変換した後に捨てる。補助の確保器は解放しない方式なので、同じインスタンスを呼び出し間で再利用しない。補助の対象は取り込みのない元ゲストに限る。外側だけに内部の報告関数 `adapter-fail: (u32, u64, u64) -> ()` を接続し、利用者が指定するホストの関数の入口は設けない。
+No compiled code is passed from checking to execution, and neither persistent caches nor `deserialize` are used. Adapter calls create a fresh `Store` and instance each time and drop them after converting the result to a language value; because the adapter allocator never frees, instances are never reused across calls. Adapters target only import-free original guests, connecting only the internal reporting function `adapter-fail: (u32, u64, u64) -> ()` on the outside without exposing user-specified host function hooks.
 
-【決定】生成した補助の区画は、元のバイナリを除いて 16 MiB を上限とする。書き込み前に残量を検査する。生成の上限・memory32 の表現上限に達したら途中の生成物を捨て、関数ごとに動的へ振り分ける。元ゲストのコアインスタンス数を start を実行せずに保守的に見積もり、補助のメモリ・変換用・融合用の三個を加えて 16 を超える場合も動的へ送る。統計の `fallback_reasons` には、それぞれ `generation_limit`・`memory32_layout`・`core_instance_limit` を残す。補助の準備には宣言ごとに別の型走査予算 4,000,000 を当て、超過は当該書き出しの位置の E1010 とする。生成コードの検証失敗や ABI の規則の不整合は処理系の不具合として報告する。理由: 実行前の資源の見積もりによる振り分けと、生成器の不具合を区別するためである。
+[Decision] The generated adapter portion (excluding the original binary) is limited to 16 MiB, checking remaining capacity before writes. If the generation limit or memory32 representation limit is hit, partial output is discarded and that function falls back to the dynamic route. Core instance counts of the original guest are estimated conservatively without running `start`; if adding the three adapter instances (memory, conversion, fusion) exceeds 16, it also falls back to dynamic. `fallback_reasons` in stats records `generation_limit`, `memory32_layout`, and `core_instance_limit`, respectively. Adapter preparation applies a separate per-declaration type-walk budget of 4,000,000, reporting `E1010` at the export span if exceeded. Generated-code validation failures or ABI rule inconsistencies are reported as internal errors. Rationale: Distinguishes pre-execution resource-estimate fallbacks from generator bugs.
 
-【決定】補助のホストとの呼び出し型は `TypedFunc<(&[u8],), (Vec<u8>,)>` に固定する。内部の転送形式の版 1 は、32 バイトのヘッダに `BNTW` の四バイト・版 u32・全長 u32・根の個数 u32・転送上限 u64・構築上限 u64 をリトルエンディアンで置き、その後に根の固定部を置く。引数の根は位置順、戻り値の根は 0 個か 1 個である。固定部は正準 ABI（canonical ABI）の memory32 の配置を使い、string・list・map の参照は相対位置 u32 と長さ u32 とする。map の参照先は鍵と値の tuple の列である。詰め物と非選択の領域は零とし、動的な参照先は深さ優先・宣言順に詰める。list/map の固定部全体を先に予約し、空の参照は位置 0 とする。
+[Decision] The adapter's host call signature is fixed to `TypedFunc<(&[u8],), (Vec<u8>,)>`. Internal wire format version 1 starts with a 32-byte little-endian header (`BNTW` 4 bytes, version `u32`, total length `u32`, root count `u32`, transfer limit `u64`, construction limit `u64`), followed by the fixed parts of roots (argument roots in positional order; 0 or 1 return root). Fixed parts use Canonical ABI memory32 layout; `string`, `list`, and `map` references hold relative offset `u32` and length `u32` (`map` points to a sequence of key-value tuples). Padding and unselected regions are zeroed, and dynamic referents are packed depth-first in declaration order. Full fixed parts of `list`/`map` are reserved first, and empty references use offset 0.
 
-固定部の数は幅どおりに置き、bool は 1 バイト、char は Unicode のスカラー値の u32、record/tuple は宣言順の整列した欄、enum は場合数に応じた判別子、variant/option/result は判別子と選択したペイロードとする。ABI の平らな形では s/u8・16・32、bool・char・enum・flags は i32、s/u64 は i64、f32/f64 はその幅、string/list/map は i32 二つ、record/tuple は子の列の連結にする。variant は判別子を先頭に置き、各場合の列を位置ごとに合流する。同じ種類ならその型、i32 と f32 の混合は i32、それ以外の幅・種類の混合は i64 とし、数値変換をせずビットを再解釈する。理由: 数値変換によって整数や NaN のビットを変えないためである（出典: [Wasmtime 49.0.4 の ABI の配置](https://github.com/bytecodealliance/wasmtime/blob/v49.0.4/crates/environ/src/component/types.rs)と[平らな型の合流](https://github.com/bytecodealliance/wasmtime/blob/v49.0.4/crates/environ/src/component/types_builder.rs#L970-L980)）。
+Fixed-part scalars occupy their widths: `bool` is 1 byte, `char` is a Unicode scalar value `u32`, `record`/`tuple` lay out aligned fields in declaration order, `enum` uses a discriminant sized to case count, and `variant`/`option`/`result` use a discriminant plus selected payload. In flat ABI form, `s`/`u8`, `16`, `32`, `bool`, `char`, `enum`, and `flags` are `i32`; `s`/`u64` are `i64`; `f32`/`f64` keep their types; `string`/`list`/`map` are two `i32`s; and `record`/`tuple` concatenate child sequences. `variant` starts with its discriminant and joins each case's flat sequence position-wise: identical types keep that type, `i32` + `f32` joins to `i32`, and any other width/kind mix joins to `i64`, reinterpreting bits without numeric conversion. Rationale: Avoids numeric conversions that would alter integer or NaN bits (sources: [Wasmtime 49.0.4 ABI layout](https://github.com/bytecodealliance/wasmtime/blob/v49.0.4/crates/environ/src/component/types.rs) and [flat type joining](https://github.com/bytecodealliance/wasmtime/blob/v49.0.4/crates/environ/src/component/types_builder.rs#L970-L980)).
 
-【決定】各実行は Store・Instance・外部ハンドル・解放待ち・実行番号を新しく持つ。stateful の同じ実行内の Store は保持し、別のテストへ渡さない。燃料と転送予算は呼び出しごとに戻し、メモリの計数は Store の寿命で保持する。生存するコンポーネントハンドル（component handle）は Store ごとに 100,000 個を上限とし、呼び出しごとに生存数を戻さない。`resource.drop` で解放した分は再利用でき、この上限は補助を含む全経路の共通の Store の作成時に設定する。中断の見張りは CLI 全体の SIGINT/SIGTERM の印に対して一つだけ作り、共有 Engine の epoch を進める。各 Store に期限を設定し、中断後のテストは始めない。最後の所有者の破棄で見張りを unpark/join する。個別のタイムアウトと並行実行は導入しない。理由: 全体の中断を維持しつつ、共有した Engine に実行ごとの制限や状態を置かないためである。
+[Decision] Each run gets fresh `Store`, `Instance`, external handles, deferred destruction queue, and run ID. A stateful `Store` is retained within the same run and never passed to another test. Fuel and transfer budgets reset per call, while memory accounting persists over the `Store`'s lifetime. Live component handles are limited to 100,000 per `Store` without resetting per call; handles freed by `resource.drop` can be reused, and this limit is set at shared `Store` creation across all routes including adapters. A single interrupt watchdog is spawned for the CLI-wide `SIGINT`/`SIGTERM` flag, advancing the shared `Engine`'s epoch; each `Store` sets a deadline, and no further tests start after interruption. Dropping the last owner unparks and joins the watchdog. Individual timeouts and concurrent execution are not introduced. Rationale: Preserves global interruption while keeping per-run limits and state off the shared `Engine`.
 
-転送形式の正は `external/adapter/wire.rs` とする。復号では版・magic・全長・根の個数・両予算をホストの指定値と照合し、整列と次の未使用位置を確認する。共有・重なり・後方参照・範囲外・余分な末尾・加算の溢れ・零でない詰め物と非選択の領域を拒否する。全体を検査した後に言語の値を作る。補助は memory32・同期・UTF-8 を使い、平らな引数が 16 個を超える場合は引数の record の位置一つを渡す。lower した結果が一個を超える場合は、呼び出し側が用意した結果領域の位置を末尾の引数に加える。lift と lower の間接の結果の向きを分けて生成する。元ゲストの UTF-16 などの符号化と post-return は Component Model に任せる。元の関数を一度だけ呼び、結果を補助のメモリへ移してから詰め直す。外側の `TypedFunc::call` も post-return を行うので追加で呼ばない。理由: 元ゲストのポインタとホスト用の相対位置を分け、ゲストの後処理後も結果を保持するためである。
+The authoritative definition of the wire format is `external/adapter/wire.rs`. Decoding checks version, magic, total length, root count, and both budgets against host-specified values, verifying alignment and next unused offset. Sharing, overlap, backward references, out-of-bounds offsets, trailing garbage, addition overflow, and non-zero padding or unselected regions are rejected; language values are constructed only after full validation. Adapters use memory32, synchronous calls, and UTF-8; more than 16 flat arguments pass one pointer to an argument record, and more than 1 lowered result appends a caller-allocated result-area pointer as the final argument. Indirect result directions for lift and lower are generated separately. Original-guest UTF-16 or other encodings and `post-return` are left to the Component Model; the original function is called once, moving its result into adapter memory before repacking. Outer `TypedFunc::call` also runs `post-return`, so it is not called again. Rationale: Separates original-guest pointers from host-side relative offsets and preserves results after guest cleanup.
 
-【決定】受け渡しの予算は、引数と戻り値でそれぞれ既定 256 MiB とし、経路ごとに次の量を数える。
+[Decision] The value-transfer budget defaults to 256 MiB each for arguments and return values, counting the following per route:
 
-| 経路 | 受け渡しの量 |
+| Route | Transfer amount |
 |---|---|
-| 補助 | ヘッダ・根・詰め物・参照先を含む転送バイト列の全長。CLI の上限がより大きくても、u32 の全長に収まる必要がある |
-| 型付き | Bytes と List[Byte] は 1 バイトにつき 1、List[Integer] と List[Float] は 1 要素につき 8。引数の string は UTF-8 のバイト数、戻り値の string はゲストの符号化されたバイト数。数は 0 |
-| 動的・状態を持つ動的 | list/tuple の各要素と Option/Result の存在するペイロードごとに `size_of::<Val>()`（対応環境では 40 バイト）。Bytes も各バイトを Val として数える。record は各欄の Val と WIT の欄名、variant は場合名と存在するペイロードの Val、enum は場合名、map は全組の鍵と値の Val、flags は選択項目名の UTF-8 のバイト数。子の費用も加える。string の引数は UTF-8、戻り値はゲストの符号化のバイト数、外部の型は 0 |
+| Adapter | Total length of the wire byte buffer including header, roots, padding, and referents; even if the CLI limit is higher, it needs to fit in a `u32` total length |
+| Typed | 1 per byte for `Bytes` and `List[Byte]`, 8 per element for `List[Integer]` and `List[Float]`; UTF-8 byte count for argument `string`, guest-encoded byte count for returned `string`; 0 for scalars |
+| Dynamic and stateful dynamic | `size_of::<Val>()` (40 bytes on supported platforms) per `list`/`tuple` element and present `Option`/`Result` payload, counting each byte of `Bytes` as a `Val`; for `record`, each field's `Val` plus WIT field name; for `variant`, case name plus present payload `Val`; for `enum`, case name; for `map`, key and value `Val` for every pair; for `flags`, UTF-8 byte count of selected item names; plus child costs; UTF-8 for argument `string`, guest-encoded byte count for returned `string`, 0 for external types |
 
-理由: 型付きと補助は動的な Val の展開を避けるため、同じ値でも関数の契約と経路によって上限へ達する量が変わる。動的な flags の名前の列そのものの記憶域を、この論理上の予算で制限したとは扱わない。
+Rationale: Because typed and adapter routes avoid dynamic `Val` expansion, the amount hitting the limit for the same value depends on function contract and route. Storage of dynamic `flags` name lists themselves is not treated as bounded by this logical budget.
 
-【決定】補助には、転送予算と別に、引数と結果それぞれの言語の値の構築予算を設け、同じ `--wasm-transfer` の値を上限にする。値の出現一つを 16 バイトとし、String と Bytes の内容のバイト数を加える。構成子とその各欄、list の要素、map の全組の鍵と値、flags の選択項目も出現として数える。Bytes の個々の u8 は数えず、List[Byte] の各要素は数える。Map と Set 自体は一つの値である。根の record、map の各組、複数引数のペイロードをまとめる ABI 専用の tuple は出現に数えない。サイズ零の ABI の要素と、重複で消える map の値も数える。補助は加算前に、ホストは値の確保前に検査する。理由: 短いバイト列から大量の言語の値を構築する入力を抑え、実際に作る構成子に合わせて費用を数えるためである。
+[Decision] Separate from transfer budget, adapters enforce a language-value construction budget on arguments and results alike, capped at the same `--wasm-transfer` value. Each value occurrence counts as 16 bytes, plus content byte lengths of `String` and `Bytes`. Constructors and each of their fields, `list` elements, keys and values of every `map` pair, and selected `flags` items count as occurrences; individual `u8` bytes of `Bytes` do not, while elements of `List[Byte]` do. `Map` and `Set` themselves count as one value. Root records, `map` pairs, and ABI-only tuples bundling multi-argument payloads are not counted as occurrences. Zero-sized ABI elements and `map` values overwritten by duplicates are still counted. Adapters check before adding, and the host checks before allocating values. Rationale: Prevents small wire buffers from constructing huge numbers of language values, charging cost proportional to actually constructed constructors.
 
-構築量は論理上の量であり、ヒープの節点・確保器・変換の作業領域を含むプロセス全体のメモリ上限ではない。String/Bytes の 2^30 バイト、List の 2^24 要素は全経路で確保前に検査し、Map/Set には言語共通の新しい要素数上限を設けない。補助の線形メモリ・コアインスタンス・表も Store の既存の上限に含め、生成した走査と元ゲストを同じ燃料と epoch の中断の対象にする。既定値は自動で上げない。補助は複数のコピーを保持するため、転送量の約 3〜4 倍のメモリを要する場合があり、従来の経路で通る値でも 64 MiB の既定上限に達しうる。メモリ不足の診断には補助のメモリも含むことを注記する。
+Construction cost is a logical measure, not a process-wide memory cap covering heap nodes, allocators, or conversion scratch buffers. The 2^30-byte `String`/`Bytes` and 2^24-element `List` limits are checked before allocation on all routes, without introducing a new language-wide element-count limit on `Map`/`Set`. Adapter linear memory, core instances, and tables count toward existing `Store` limits, and generated traversal shares fuel and epoch interruption with the original guest; defaults are not raised automatically. Because adapters hold multiple copies, they can require roughly 3–4× the transfer size in memory, so values passing on legacy routes can hit the 64 MiB default limit; out-of-memory diagnostics note that adapter memory is included.
 
-【決定】引数の予算の検査と変換（速い経路の文字列と `Bytes` は借用、リストは型付きの並びへの変換）は、実行時の遅延コンパイル・Store の作成・インスタンス化・解放待ちの列の処理より先に行い、戻り値は Wasmtime の hostcall fuel で持ち上げの途中に制限する。言語の値を作るときの大きさの上限より先に、この予算に達する場合がある。値の根拠と実装は[ランタイム](../02-impl/02-09-runtime.md)の「外部の関数の実行」で定める。検査時のコンパイルは引数の値がまだない別の段である。理由: start の失敗より引数の誤りを先に報告するためである。
+[Decision] Argument budget checks and conversion (borrowing strings/`Bytes` on the typed fast path, converting lists into typed vectors) run before lazy runtime compilation, `Store` creation, instantiation, and deferred destruction queue draining, while return values are bounded mid-lift via Wasmtime hostcall fuel. This budget can be reached before language value-construction size limits. The basis for these values and their implementation are specified in "Executing external functions" in [Runtime](../02-impl/02-09-runtime.md). Check-time compilation is a separate stage before argument values exist. Rationale: Reports argument errors before `start` failures.
 
-【決定】`--wasm-stats` を指定した場合は、CLI の一回の起動の終わりに、上限と消費量を JSON の一行で標準エラー出力へ書く。`test` はテストの関数の実行をすべて集計し、テストごとの内訳は出さない。呼び出しの回数は、引数の検査で止まった試行も含む。指定しない場合は集計を作らず、戻り値の統計のための走査も行わない。補助の転送・構築・値の大きさの予算検査は、統計の指定によらず行う。参照インタプリタと公開の埋め込みの実行 API は既定の上限を使う。理由: 普段の出力を変えずに、上限の設定と実際に数えた量を確認できるようにするためである。
+[Decision] When `--wasm-stats` is passed, one JSON line of limits and consumption is written to standard error at the end of a CLI invocation. `test` aggregates across all test function runs without per-test breakdowns. Call counts include attempts stopped during argument checking. When omitted, no stats are collected and no return-value traversal for stats is run. Adapter transfer, construction, and value-size budget checks run regardless of `--wasm-stats`. The reference interpreter and public embedding execution API use default limits. Rationale: Lets users inspect configured limits and measured usage without altering ordinary output.
 
-`runtime_compilations.normal` と `runtime_compilations.adapter` は、実行用の各表へ成功した Component を追加した回数である。静的な宣言照合と、補助の元ゲストの純粋性の再確認のコンパイルは含めない。test では、入口とdocの例の静的な宣言照合が Wasmtime のコンパイルを試みた回数を `test_declaration_compilations` に別に記録する。通常テストの数を増やしても同じキーの実行用コンパイルは増えず、別の入口とdocの例の静的な照合は省かない。
+If `limits` and `overrides` agree across the targets handed to execution, report them at the top level. Otherwise both top-level fields are `null`, and `targetLimits` lists `requestIndex`, `entry`, `limits`, and `overrides` per target. Exclude targets that do not start due to R0302. If no target reaches execution, report the CLI configuration at the top level. Static declaration matching is separate from runtime consumption accounting.
 
-補助の `construction_bytes` は、検査済みの引数と結果の構築量の和であり、転送量とは別に集計する。型付き・動的・状態を持つ経路の呼び出しは、この量も `incomplete_calls` も増やさない。補助で全量を測る前に止まった場合だけ、その欄の `incomplete_calls` を増やす。
+`runtime_compilations.normal` and `runtime_compilations.adapter` count successful `Component` insertions into each runtime table, excluding static declaration matching and adapter original-guest purity re-verification compilations. In `test`, Wasmtime compilation attempts during static declaration matching for entry points and doc examples are recorded separately in `test_declaration_compilations`. Adding ordinary tests does not increase runtime compilations for the same key, while static matching for distinct entry points and doc examples is never skipped.
 
-燃料の消費量は、呼び出しのために設定した値から `Store::get_fuel()` の残量を引く。インスタンス化と解放待ちの列の処理も含む。線形メモリは制限器が受け付けた成長の合計を使い、ゲスト自身の maximum による拒否を含めない。確保が後で失敗しても計数は戻さない。最大は呼び出しごとの合計（状態を持つインスタンスでは寿命の合計）の最大、合計は各呼び出しの成長分の和とし、同じインスタンスのメモリを重ねて加えない。
+`construction_bytes` for adapters is the sum of checked argument and result construction costs, tallied separately from transfer bytes. Calls on typed, dynamic, and stateful routes increment neither this total nor its `incomplete_calls`; only adapter calls stopping before measuring the full amount increment its `incomplete_calls`.
 
-引数の受け渡しの量は予算の検査で数えた値を使う。戻り値の量は、取得した戻り値を前述の規則で数える。Wasmtime 49.0.4 の公開の `Store::hostcall_fuel()` は設定値を返し、残量を返さないためである（出典: [Store の実装](https://docs.rs/crate/wasmtime/49.0.4/source/src/runtime/component/store.rs)、[持ち上げの局所の予算](https://docs.rs/crate/wasmtime/49.0.4/source/src/runtime/component/func/options.rs)）。値を取得する前の失敗などで計数できなかった呼び出しは `incomplete_calls` に数え、その方向の合計と最大には加えない。失敗した呼び出しの部分的な持ち上げの消費量は取得できない。
+Fuel consumption subtracts remaining `Store::get_fuel()` from the configured per-call fuel, including instantiation and deferred destruction queue processing. Linear memory uses total growth accepted by the limiter, excluding rejections by a guest's own `maximum`; counts are not rolled back if a later allocation fails. Maximum is the maximum per-call total (lifetime total for stateful instances), and total is the sum of per-call growth without double-counting the same instance's memory.
 
-型付きと動的な経路の文字列の統計は処理系の UTF-8 表現のバイト数を使う。補助の統計は UTF-8 に変換済みの転送形式の全長を使い、文字列だけの量へ分けない。型付きと動的な経路で戻り値を UTF-16 または Compact UTF-16 で持ち上げる場合、Wasmtime はゲストの符号化されたバイト数を数えるため、UTF-8 の統計と実際の hostcall fuel の消費量が異なることがある。UTF-16 はコード単位ごとに 2 バイト、Compact UTF-16 は Latin-1 の場合に 1 バイト、それ以外は UTF-16 のコード単位ごとに 2 バイトを数える（出典: [Wasmtime 49.0.4 の WasmStr::new](https://docs.rs/crate/wasmtime/49.0.4/source/src/runtime/component/func/typed.rs)）。
+Argument transfer uses the amount counted during budget checking, while return transfer counts the obtained return value per the rules above, because Wasmtime 49.0.4's public `Store::hostcall_fuel()` returns the configured value rather than the remainder (sources: [`Store` implementation](https://docs.rs/crate/wasmtime/49.0.4/source/src/runtime/component/store.rs), [local lifting budget](https://docs.rs/crate/wasmtime/49.0.4/source/src/runtime/component/func/options.rs)). Calls unmeasurable due to failure before obtaining a value increment `incomplete_calls` and are excluded from that direction's total and maximum; partial lifting consumption of failed calls cannot be obtained.
 
-| JSON の欄 | 内容 |
+String stats on typed and dynamic routes use the language implementation's UTF-8 byte length; adapter stats use the full UTF-8 wire buffer length without splitting out strings alone. When typed or dynamic routes lift a return value encoded as UTF-16 or Compact UTF-16, Wasmtime charges guest-encoded byte counts, so UTF-8 stats can differ from actual hostcall fuel consumed: UTF-16 charges 2 bytes per code unit, and Compact UTF-16 charges 1 byte for Latin-1 or 2 bytes per UTF-16 code unit otherwise (source: [Wasmtime 49.0.4 `WasmStr::new`](https://docs.rs/crate/wasmtime/49.0.4/source/src/runtime/component/func/typed.rs)).
+
+| JSON field | Meaning |
 |---|---|
-| `wasm_stats` | 報告の識別用の `true` |
-| `limits.memory`・`limits.fuel`・`limits.transfer` | 設定した上限。大きさはバイト数 |
-| `overrides.memory`・`overrides.fuel`・`overrides.transfer` | 対応する引数を指定したか。既定値と同じ値でも指定したら `true` |
-| `calls` | 呼び出しの回数の合計 |
-| `fuel`・`memory`・`arguments_transfer`・`results_transfer` | 各消費量の `total`（合計）・`maximum`（最大）・`incomplete_calls`（計数できなかった回数） |
-| `construction_bytes` | 補助の引数と結果の論理上の構築量の和の `total`・`maximum`・`incomplete_calls` |
-| `routes` | `typed`・`adapter`・`dynamic`・`stateful` ごとの試行回数 |
-| `fallback_reasons` | 動的への事前の振り分けの理由ごとの試行回数 |
-| `adapter_failures` | 補助の報告番号 `code`・要求量 `requested`・上限 `limit`・回数 `calls` の列 |
-| `functions` | コンポーネントの表示用パスと宣言の関数名を `"<component>#<function>"` で結んだ鍵ごとの回数・各消費量・達した上限。欄は起動全体のものと同じ |
-| `reached_limits` | 停止を起こした上限名から回数への表。名前は `fuel`・`memory`・`transfer`、または `core_instances`・`core_memories`・`core_tables`・`table_elements`・`component_handles` |
-| `stateful_instances` | インスタンスごとの `instance`（起動内の通し番号）・`component`（表示用パス）・`maximum`（寿命の線形メモリの最大） |
+| `wasm_stats` | `true` identifying the report |
+| `limits.memory`, `limits.fuel`, `limits.transfer` | Configured limits (sizes in bytes) |
+| `overrides.memory`, `overrides.fuel`, `overrides.transfer` | Whether the corresponding flag was specified (`true` even if equal to default) |
+| `calls` | Total number of calls |
+| `fuel`, `memory`, `arguments_transfer`, `results_transfer` | `total`, `maximum`, and `incomplete_calls` (unmeasurable count) for each metric |
+| `construction_bytes` | `total`, `maximum`, and `incomplete_calls` of summed logical construction cost for adapter arguments and results |
+| `routes` | Attempt counts for `typed`, `adapter`, `dynamic`, and `stateful` |
+| `fallback_reasons` | Attempt counts per pre-call dynamic-fallback reason |
+| `adapter_failures` | List of adapter report `code`, `requested`, `limit`, and `calls` |
+| `functions` | Per-key counts, consumption metrics, and reached limits keyed by `"<component>#<function>"` (display path and declared function name), with the same fields as top-level |
+| `reached_limits` | Map from limit name causing a halt to count: `fuel`, `memory`, `transfer`, or `core_instances`, `core_memories`, `core_tables`, `table_elements`, `component_handles` |
+| `stateful_instances` | Per-instance `instance` (per-launch sequence number), `component` (display path), and `maximum` (lifetime peak linear memory) |
 
-【決定】ゲストのトラップとコンポーネントの ABI 違反・資源の上限以外の元ゲストのインスタンス化の失敗は実行時エラー R0601、燃料の上限は資源の不足 R0904、線形メモリ・受け渡し・構築の予算の上限は R0905（線形メモリか受け渡しの予算かを注記し、構築の上限も受け渡しの予算として示す）、表の要素数とコアのインスタンス・メモリ・表の数、およびコンポーネントハンドルの上限は R0906、戻り値から作る値の上限は R0902 として停止する。コンポーネントハンドルの超過では必要数を取得できないため、資源名・上限・超過の事実を示す。コンポーネントの `Result.Error` は宣言の型に従った値であり、トラップとは区別する。ゲストの panic と Rust のメモリ不足も `unreachable` のトラップとして現れうる。経路によって Wasmtime のトラップの文言が変わる場合も、分類は同じである。生成コードの検証失敗、補助形式・変換表と値の不一致、ゲストのトラップや資源の上限ではない補助のインスタンス化の失敗は処理系の不具合とする。
+[Decision] Guest traps, component ABI violations, and original-guest instantiation failures other than resource limits halt with runtime error `R0601`; fuel limits halt with resource exhaustion `R0904`; linear memory, transfer, and construction budget limits halt with `R0905` (noting whether linear memory or value-transfer budget, reporting construction limits as value-transfer budget); table element counts, core instance/memory/table counts, and component handle limits halt with `R0906`; and return-value construction size limits halt with `R0902`. Because component-handle overflow cannot report the requested count, it reports the resource name, limit, and fact of overflow. A component's `Result.Error` is a typed value per the declaration, distinct from traps. Guest panics and Rust OOM can also surface as `unreachable` traps. Classification is identical even if Wasmtime trap wording varies across routes. Generated-code validation failures, adapter format/conversion-table mismatches, and adapter instantiation failures other than guest traps or resource limits are internal errors.
 
-内部の報告関数の番号 1/2 は引数/結果の転送、3/4 は引数/結果の構築、5 は既存の値の大きさ、6 は realloc のメモリ不足、7 は補助形式・配置の不一致である。1〜4 と 6 は R0905、5 は R0902、7 と未知の番号は処理系の不具合とする。ホストは専用の Rust のエラー型で受け取り、失敗後に診断用の Wasm 関数を呼び直さない。燃料・中断・Store の制限器の失敗は既存の分類を優先する。
+Internal report codes 1/2 are argument/result transfer, 3/4 are argument/result construction, 5 is existing value size, 6 is `realloc` OOM, and 7 is adapter format/layout mismatch. Codes 1–4 and 6 report `R0905`, 5 reports `R0902`, and 7 or unknown codes are internal errors. The host receives them via a dedicated Rust error type and never re-invokes diagnostic Wasm functions after failure. Fuel, interruption, and `Store` limiter failures take precedence under existing classifications.
 
-【決定】実行は同期で行い、その間はほかのタスクへ切り替えない。`SIGINT`・`SIGTERM` の中断は Wasm の実行中にも受け付け、トラップの報告を出さず終了状態 130 で終える。`Task.withTimeout` の取り消しは、外部の関数の実行中には効かない。理由: タスクの切り替えを行わず、タイマーの満了を処理する位置へ戻らないためである。
+[Decision] Execution is synchronous and does not switch to other tasks while running. `SIGINT`/`SIGTERM` interruption is accepted even during Wasm execution, ending with exit status 130 without a trap report. `Task.withTimeout` cancellation does not take effect during external function execution. Rationale: Task switching does not occur, so execution never returns to a point handling timer expiration.

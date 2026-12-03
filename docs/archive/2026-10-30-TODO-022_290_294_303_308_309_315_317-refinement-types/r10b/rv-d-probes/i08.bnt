@@ -1,0 +1,12 @@
+type Id[A] = A
+trait Sh[T]
+  function sh(x: T) -> String
+end trait
+implement Sh[Id[Integer{v | 0 < v}]]
+  function sh(x: Id[Integer{v | 0 < v}]) -> String
+    return "a"
+  end function
+end implement
+function main() -> Unit
+  ()
+end function

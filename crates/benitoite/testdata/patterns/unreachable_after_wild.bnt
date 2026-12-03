@@ -1,4 +1,4 @@
-// spec: 01-05 選ばれない分岐の検査
+// spec: 01-05 Unreachable branch checking
 function main() -> Unit
     bind _ <- match 1 with
         case _ -> "other"

@@ -1,0 +1,3080 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "rows": [
+    {
+      "part": "p1-scope-0000",
+      "path": "data/desugar/checked-index-replay-builtins.json",
+      "left": [
+        1560,
+        "e88ee4bd798da99e2b603c3062877934686acb5a19d85f322e0d731ee18e1405"
+      ],
+      "right": [
+        1560,
+        "f3c76d19e1efa0bcc0e2cf5d626eb6e7577de64ca75dc26359b3d38ab428bce5"
+      ],
+      "old": {
+        "part": "named-input-checked-index-replay-0000",
+        "path": "data/desugar/checked-index-replay-builtins.json",
+        "original": [
+          1560,
+          "e88ee4bd798da99e2b603c3062877934686acb5a19d85f322e0d731ee18e1405"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-checked-index-replay-0000",
+        "path": "data/desugar/checked-index-replay-builtins.json",
+        "original": [
+          1560,
+          "f3c76d19e1efa0bcc0e2cf5d626eb6e7577de64ca75dc26359b3d38ab428bce5"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "p1-scope-0000",
+      "path": "data/desugar/checked-index-replay-corpus.json",
+      "left": [
+        8487,
+        "811b34f2c77fc177abae3faf6a4d1f0ebd6956526a94bdc3f369d8290382c065"
+      ],
+      "right": [
+        8545,
+        "28b87f941061929cbfe885e9d2087a126898fe70a0566946191f8e78b38ec3f7"
+      ],
+      "old": {
+        "part": "named-input-checked-index-replay-0000",
+        "path": "data/desugar/checked-index-replay-corpus.json",
+        "original": [
+          8487,
+          "811b34f2c77fc177abae3faf6a4d1f0ebd6956526a94bdc3f369d8290382c065"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-checked-index-replay-0000",
+        "path": "data/desugar/checked-index-replay-corpus.json",
+        "original": [
+          8545,
+          "28b87f941061929cbfe885e9d2087a126898fe70a0566946191f8e78b38ec3f7"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "p1-scope-0000",
+      "path": "data/desugar/checked-index-replay-stdlib.json",
+      "left": [
+        25643,
+        "c16877cf7dc43f9ec11182c332bfc941a590aab61553da4aacffab7d51dab4d4"
+      ],
+      "right": [
+        25643,
+        "3c29880b71f17b3d142f22d99004cf3f925e2b209a4350ea00ce058c81a031c0"
+      ],
+      "old": {
+        "part": "named-input-checked-index-replay-0000",
+        "path": "data/desugar/checked-index-replay-stdlib.json",
+        "original": [
+          25643,
+          "c16877cf7dc43f9ec11182c332bfc941a590aab61553da4aacffab7d51dab4d4"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-checked-index-replay-0000",
+        "path": "data/desugar/checked-index-replay-stdlib.json",
+        "original": [
+          25643,
+          "3c29880b71f17b3d142f22d99004cf3f925e2b209a4350ea00ce058c81a031c0"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "p1-scope-0000",
+      "path": "data/desugar/extensible-package-builtins.json",
+      "left": [
+        1558,
+        "6d8dec54f92326bea07fe3723dd04076037a9c1b621316ed1efc68f13ce448b8"
+      ],
+      "right": [
+        1558,
+        "7facac695d8e070b401ef09c54ba4826626bdaace7bc460284d8ffcd1d63be36"
+      ],
+      "old": {
+        "part": "named-input-extensible-package-0000",
+        "path": "data/desugar/extensible-package-builtins.json",
+        "original": [
+          1558,
+          "6d8dec54f92326bea07fe3723dd04076037a9c1b621316ed1efc68f13ce448b8"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-extensible-package-0000",
+        "path": "data/desugar/extensible-package-builtins.json",
+        "original": [
+          1558,
+          "7facac695d8e070b401ef09c54ba4826626bdaace7bc460284d8ffcd1d63be36"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "p1-scope-0000",
+      "path": "data/desugar/extensible-package-corpus.json",
+      "left": [
+        5702,
+        "1b2c849419366211833f4c1963ef096c13bea8e5e974f75672a8e6207eb4ba2b"
+      ],
+      "right": [
+        5789,
+        "86c535bf7db149bac5dab3ca0a2e5ec79e72a2982caa357f32f50e86d53e80ee"
+      ],
+      "old": {
+        "part": "named-input-extensible-package-0000",
+        "path": "data/desugar/extensible-package-corpus.json",
+        "original": [
+          5702,
+          "1b2c849419366211833f4c1963ef096c13bea8e5e974f75672a8e6207eb4ba2b"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-extensible-package-0000",
+        "path": "data/desugar/extensible-package-corpus.json",
+        "original": [
+          5789,
+          "86c535bf7db149bac5dab3ca0a2e5ec79e72a2982caa357f32f50e86d53e80ee"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "p1-scope-0000",
+      "path": "data/desugar/extensible-package-coverage.json",
+      "left": [
+        565,
+        "1a1c0225680bbef8b117bd36378e5cdb2597a5ae8ca37e57eb75e55af0ef859f"
+      ],
+      "right": [
+        565,
+        "d6115a3401771551336fbebab80640b6632a6ff3759d228e680503160eb8f4f1"
+      ],
+      "old": {
+        "part": "named-input-extensible-package-0000",
+        "path": "data/desugar/extensible-package-coverage.json",
+        "original": [
+          565,
+          "1a1c0225680bbef8b117bd36378e5cdb2597a5ae8ca37e57eb75e55af0ef859f"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-extensible-package-0000",
+        "path": "data/desugar/extensible-package-coverage.json",
+        "original": [
+          565,
+          "d6115a3401771551336fbebab80640b6632a6ff3759d228e680503160eb8f4f1"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "p1-scope-0000",
+      "path": "data/desugar/extensible-package-stdlib.json",
+      "left": [
+        21001,
+        "b93180e9d2833865f9f56ccc82d8e1ffff059ea91681c1b8a26e4f682eeb786b"
+      ],
+      "right": [
+        21001,
+        "eaf2708803a6c8938b1003f7f510050423b65e9553be4a13bb7bad6d317466d2"
+      ],
+      "old": {
+        "part": "named-input-extensible-package-0000",
+        "path": "data/desugar/extensible-package-stdlib.json",
+        "original": [
+          21001,
+          "b93180e9d2833865f9f56ccc82d8e1ffff059ea91681c1b8a26e4f682eeb786b"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-extensible-package-0000",
+        "path": "data/desugar/extensible-package-stdlib.json",
+        "original": [
+          21001,
+          "eaf2708803a6c8938b1003f7f510050423b65e9553be4a13bb7bad6d317466d2"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "p1-scope-0000",
+      "path": "data/desugar/generated-record-property-builtins.json",
+      "left": [
+        3088,
+        "e589cebf4c04621817d46fa782f187eb960991166926a0d35b8534666a4db593"
+      ],
+      "right": [
+        3088,
+        "5a33f6eac11c95d591e5f3f6a06eebbe7eafdca5f22092471e394347fbeb49c0"
+      ],
+      "old": {
+        "part": "named-input-generated-record-property-0000",
+        "path": "data/desugar/generated-record-property-builtins.json",
+        "original": [
+          3088,
+          "e589cebf4c04621817d46fa782f187eb960991166926a0d35b8534666a4db593"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-generated-record-property-0000",
+        "path": "data/desugar/generated-record-property-builtins.json",
+        "original": [
+          3088,
+          "5a33f6eac11c95d591e5f3f6a06eebbe7eafdca5f22092471e394347fbeb49c0"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "p1-scope-0000",
+      "path": "data/desugar/generated-record-property-corpus.json",
+      "left": [
+        192001,
+        "e51214f5110abfb5ce0851e6540218388790e22da2455909fac78f9098b25d27"
+      ],
+      "right": [
+        192952,
+        "e913a453b10f9453b6c708d16c2b9bcc69cb0f613b214d8e27616439a46b3774"
+      ],
+      "old": {
+        "part": "named-input-generated-record-property-0000",
+        "path": "data/desugar/generated-record-property-corpus.json",
+        "original": [
+          192001,
+          "e51214f5110abfb5ce0851e6540218388790e22da2455909fac78f9098b25d27"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-generated-record-property-0000",
+        "path": "data/desugar/generated-record-property-corpus.json",
+        "original": [
+          192952,
+          "e913a453b10f9453b6c708d16c2b9bcc69cb0f613b214d8e27616439a46b3774"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "p1-scope-0000",
+      "path": "data/desugar/generated-record-property-coverage.json",
+      "left": [
+        2791,
+        "a707ebd8aff49bd9750cd5cbb914523e9fa6d12c62e96964d0256a7683861161"
+      ],
+      "right": [
+        2791,
+        "5c63fa9c2d5d01f5dfa0e6f23508c0302241f19710399796923b9997aa3f2d35"
+      ],
+      "old": {
+        "part": "named-input-generated-record-property-0000",
+        "path": "data/desugar/generated-record-property-coverage.json",
+        "original": [
+          2791,
+          "a707ebd8aff49bd9750cd5cbb914523e9fa6d12c62e96964d0256a7683861161"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-generated-record-property-0000",
+        "path": "data/desugar/generated-record-property-coverage.json",
+        "original": [
+          2791,
+          "5c63fa9c2d5d01f5dfa0e6f23508c0302241f19710399796923b9997aa3f2d35"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "p1-scope-0000",
+      "path": "data/desugar/generated-record-property-stdlib.json",
+      "left": [
+        32071,
+        "7f51d245a14302f9350d2823d02c57f3b681719eac6be008f8e74f2f0c3a3717"
+      ],
+      "right": [
+        32071,
+        "66ca55b4d98c4032d16d43ae402c33170877106220adf6b3888d6c313ccb137a"
+      ],
+      "old": {
+        "part": "named-input-generated-record-property-0000",
+        "path": "data/desugar/generated-record-property-stdlib.json",
+        "original": [
+          32071,
+          "7f51d245a14302f9350d2823d02c57f3b681719eac6be008f8e74f2f0c3a3717"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-generated-record-property-0000",
+        "path": "data/desugar/generated-record-property-stdlib.json",
+        "original": [
+          32071,
+          "66ca55b4d98c4032d16d43ae402c33170877106220adf6b3888d6c313ccb137a"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "p1-scope-0000",
+      "path": "data/desugar/independent-program-builtins.json",
+      "left": [
+        1559,
+        "6e3c5203dba5aa112c4966ec1c18aba5102f37d7caaa8dfd28a6f83203edc420"
+      ],
+      "right": [
+        1559,
+        "56357e521ef695f3c80d07437c3e542d1e6dab131b9f536e5a1ddf3fdc186122"
+      ],
+      "old": {
+        "part": "named-input-independent-program-0000",
+        "path": "data/desugar/independent-program-builtins.json",
+        "original": [
+          1559,
+          "6e3c5203dba5aa112c4966ec1c18aba5102f37d7caaa8dfd28a6f83203edc420"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-independent-program-0000",
+        "path": "data/desugar/independent-program-builtins.json",
+        "original": [
+          1559,
+          "56357e521ef695f3c80d07437c3e542d1e6dab131b9f536e5a1ddf3fdc186122"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "p1-scope-0000",
+      "path": "data/desugar/independent-program-corpus.json",
+      "left": [
+        4371,
+        "c2ea209f8306e7e1e19212f8281216f8de1324de3d9fb69d827c11ab71130834"
+      ],
+      "right": [
+        4400,
+        "6fd4e4cb6bd74d40930f4b75d9920ae80e32853a420df0132a1fd88cbf9e24ec"
+      ],
+      "old": {
+        "part": "named-input-independent-program-0000",
+        "path": "data/desugar/independent-program-corpus.json",
+        "original": [
+          4371,
+          "c2ea209f8306e7e1e19212f8281216f8de1324de3d9fb69d827c11ab71130834"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-independent-program-0000",
+        "path": "data/desugar/independent-program-corpus.json",
+        "original": [
+          4400,
+          "6fd4e4cb6bd74d40930f4b75d9920ae80e32853a420df0132a1fd88cbf9e24ec"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "p1-scope-0000",
+      "path": "data/desugar/independent-program-stdlib.json",
+      "left": [
+        21002,
+        "9572e1a7926b186094250bdb699bbbeb776d9f6a793fd62c1df495f97e3736ea"
+      ],
+      "right": [
+        21002,
+        "94972b8382987df2d6f025514b4f4842a856f2caf7d0e09e135ace9397c2dabc"
+      ],
+      "old": {
+        "part": "named-input-independent-program-0000",
+        "path": "data/desugar/independent-program-stdlib.json",
+        "original": [
+          21002,
+          "9572e1a7926b186094250bdb699bbbeb776d9f6a793fd62c1df495f97e3736ea"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-independent-program-0000",
+        "path": "data/desugar/independent-program-stdlib.json",
+        "original": [
+          21002,
+          "94972b8382987df2d6f025514b4f4842a856f2caf7d0e09e135ace9397c2dabc"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "p1-scope-0000",
+      "path": "data/desugar/named-annotation-only-builtins.json",
+      "left": [
+        1561,
+        "84b6cd71956f4a695d00330baef30ab6a7bdff8258358309cab354ade8303af8"
+      ],
+      "right": [
+        1561,
+        "d250c25d0f81130e270492d5325546c6893d51fdd33c5125a68e58f961bed6c4"
+      ],
+      "old": {
+        "part": "named-input-named-annotation-only-0000",
+        "path": "data/desugar/named-annotation-only-builtins.json",
+        "original": [
+          1561,
+          "84b6cd71956f4a695d00330baef30ab6a7bdff8258358309cab354ade8303af8"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-annotation-only-0000",
+        "path": "data/desugar/named-annotation-only-builtins.json",
+        "original": [
+          1561,
+          "d250c25d0f81130e270492d5325546c6893d51fdd33c5125a68e58f961bed6c4"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "p1-scope-0000",
+      "path": "data/desugar/named-annotation-only-corpus.json",
+      "left": [
+        5369,
+        "3d380f7d698905e20c375d10731e56b87cb64d2ec47e66c67bc2d49cc93632de"
+      ],
+      "right": [
+        5427,
+        "dc93e979342886d9c5dbeaf37c65be7849e01b32ffebbc507dfb59babec34305"
+      ],
+      "old": {
+        "part": "named-input-named-annotation-only-0000",
+        "path": "data/desugar/named-annotation-only-corpus.json",
+        "original": [
+          5369,
+          "3d380f7d698905e20c375d10731e56b87cb64d2ec47e66c67bc2d49cc93632de"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-annotation-only-0000",
+        "path": "data/desugar/named-annotation-only-corpus.json",
+        "original": [
+          5427,
+          "dc93e979342886d9c5dbeaf37c65be7849e01b32ffebbc507dfb59babec34305"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "p1-scope-0000",
+      "path": "data/desugar/named-annotation-only-stdlib.json",
+      "left": [
+        21004,
+        "4c92c189885eed21fea305a92abf5682ccc83bd12e71b5620822ddd4b28af66c"
+      ],
+      "right": [
+        21004,
+        "4897235842e9ab473230441184823e2baabad7604d97df550683c7e1876a7c9a"
+      ],
+      "old": {
+        "part": "named-input-named-annotation-only-0000",
+        "path": "data/desugar/named-annotation-only-stdlib.json",
+        "original": [
+          21004,
+          "4c92c189885eed21fea305a92abf5682ccc83bd12e71b5620822ddd4b28af66c"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-annotation-only-0000",
+        "path": "data/desugar/named-annotation-only-stdlib.json",
+        "original": [
+          21004,
+          "4897235842e9ab473230441184823e2baabad7604d97df550683c7e1876a7c9a"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "p1-scope-0000",
+      "path": "data/desugar/named-calls-builtins.json",
+      "left": [
+        1551,
+        "e643802ce92f748726d2267aad42dda748e2fca3ab5d2049624866eb5430a431"
+      ],
+      "right": [
+        1551,
+        "a4e3d15410ed9ff7f0e988757a196e94071a427450a12be6fffc536ebca68987"
+      ],
+      "old": {
+        "part": "named-input-named-calls-0000",
+        "path": "data/desugar/named-calls-builtins.json",
+        "original": [
+          1551,
+          "e643802ce92f748726d2267aad42dda748e2fca3ab5d2049624866eb5430a431"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-calls-0000",
+        "path": "data/desugar/named-calls-builtins.json",
+        "original": [
+          1551,
+          "a4e3d15410ed9ff7f0e988757a196e94071a427450a12be6fffc536ebca68987"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "p1-scope-0000",
+      "path": "data/desugar/named-calls-corpus.json",
+      "left": [
+        9036,
+        "f5673b226ae3758e86710e78870dc9e14442ac18e17e186592b65c00be22a21d"
+      ],
+      "right": [
+        9181,
+        "b9e8f0e49969d32ce5ae4c27f06b340f8c4119cb40b3974bf5282d2e72942913"
+      ],
+      "old": {
+        "part": "named-input-named-calls-0000",
+        "path": "data/desugar/named-calls-corpus.json",
+        "original": [
+          9036,
+          "f5673b226ae3758e86710e78870dc9e14442ac18e17e186592b65c00be22a21d"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-calls-0000",
+        "path": "data/desugar/named-calls-corpus.json",
+        "original": [
+          9181,
+          "b9e8f0e49969d32ce5ae4c27f06b340f8c4119cb40b3974bf5282d2e72942913"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "p1-scope-0000",
+      "path": "data/desugar/named-calls-stdlib.json",
+      "left": [
+        20994,
+        "308a399f4bfc115f85002f62d6a673f3b90c8da8419559516dbad98cdd0d3f23"
+      ],
+      "right": [
+        20994,
+        "8bb58fae59df6277c2d4006c60357e7945167053b86db7c1b6405dd979851286"
+      ],
+      "old": {
+        "part": "named-input-named-calls-0000",
+        "path": "data/desugar/named-calls-stdlib.json",
+        "original": [
+          20994,
+          "308a399f4bfc115f85002f62d6a673f3b90c8da8419559516dbad98cdd0d3f23"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-calls-0000",
+        "path": "data/desugar/named-calls-stdlib.json",
+        "original": [
+          20994,
+          "8bb58fae59df6277c2d4006c60357e7945167053b86db7c1b6405dd979851286"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "p1-scope-0000",
+      "path": "data/desugar/named-declarations-builtins.json",
+      "left": [
+        4163,
+        "cb29f4b5c46e1de95fccd28150d34b02055e315d89720e513aabc33253d35334"
+      ],
+      "right": [
+        4163,
+        "5a7cf900693b0e5e0b47deec9983c4f92a77fb8811ac272846cf93fc7a4150c1"
+      ],
+      "old": {
+        "part": "named-input-named-declarations-0000",
+        "path": "data/desugar/named-declarations-builtins.json",
+        "original": [
+          4163,
+          "cb29f4b5c46e1de95fccd28150d34b02055e315d89720e513aabc33253d35334"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-declarations-0000",
+        "path": "data/desugar/named-declarations-builtins.json",
+        "original": [
+          4163,
+          "5a7cf900693b0e5e0b47deec9983c4f92a77fb8811ac272846cf93fc7a4150c1"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "p1-scope-0000",
+      "path": "data/desugar/named-declarations-corpus.json",
+      "left": [
+        18793,
+        "acf1ba79016310b8662ac7508f211ed73a11c04dc94367e14a3de8f35d99509c"
+      ],
+      "right": [
+        18938,
+        "5b1f73496153ac2e746e4ef8af34d753955f76429f9b73a74c8b6a92ba301831"
+      ],
+      "old": {
+        "part": "named-input-named-declarations-0000",
+        "path": "data/desugar/named-declarations-corpus.json",
+        "original": [
+          18793,
+          "acf1ba79016310b8662ac7508f211ed73a11c04dc94367e14a3de8f35d99509c"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-declarations-0000",
+        "path": "data/desugar/named-declarations-corpus.json",
+        "original": [
+          18938,
+          "5b1f73496153ac2e746e4ef8af34d753955f76429f9b73a74c8b6a92ba301831"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "p1-scope-0000",
+      "path": "data/desugar/named-declarations-stdlib.json",
+      "left": [
+        32060,
+        "30c09572a7f6494d4d4c9c4d2f926d8603e3b3770b8c91c415fbacf1efd774c1"
+      ],
+      "right": [
+        32060,
+        "b7a94683c595d453704a3c1615b32387e8705375d1bed83af3da91881fdb1a5a"
+      ],
+      "old": {
+        "part": "named-input-named-declarations-0000",
+        "path": "data/desugar/named-declarations-stdlib.json",
+        "original": [
+          32060,
+          "30c09572a7f6494d4d4c9c4d2f926d8603e3b3770b8c91c415fbacf1efd774c1"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-declarations-0000",
+        "path": "data/desugar/named-declarations-stdlib.json",
+        "original": [
+          32060,
+          "b7a94683c595d453704a3c1615b32387e8705375d1bed83af3da91881fdb1a5a"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "p1-scope-0000",
+      "path": "data/desugar/named-positional-holes-builtins.json",
+      "left": [
+        1868,
+        "bd3f718b9f35760538638ea4830f7a38b608efbe202dd0baacd582cfdf19fac4"
+      ],
+      "right": [
+        1868,
+        "1c8a2973a04fb9b286205e554071960ac39016f7d809b71a995f3c696a012b96"
+      ],
+      "old": {
+        "part": "named-input-named-positional-holes-0000",
+        "path": "data/desugar/named-positional-holes-builtins.json",
+        "original": [
+          1868,
+          "bd3f718b9f35760538638ea4830f7a38b608efbe202dd0baacd582cfdf19fac4"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-positional-holes-0000",
+        "path": "data/desugar/named-positional-holes-builtins.json",
+        "original": [
+          1868,
+          "1c8a2973a04fb9b286205e554071960ac39016f7d809b71a995f3c696a012b96"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "p1-scope-0000",
+      "path": "data/desugar/named-positional-holes-corpus.json",
+      "left": [
+        4753,
+        "1304286b68ec6a1284646c20483ab2cc15e44374d1a19c856147f711856d63ec"
+      ],
+      "right": [
+        4782,
+        "8b60a01f74e81dc447687894536c782b33d40d7e1c7ed52531552f2c9aca0c1d"
+      ],
+      "old": {
+        "part": "named-input-named-positional-holes-0000",
+        "path": "data/desugar/named-positional-holes-corpus.json",
+        "original": [
+          4753,
+          "1304286b68ec6a1284646c20483ab2cc15e44374d1a19c856147f711856d63ec"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-positional-holes-0000",
+        "path": "data/desugar/named-positional-holes-corpus.json",
+        "original": [
+          4782,
+          "8b60a01f74e81dc447687894536c782b33d40d7e1c7ed52531552f2c9aca0c1d"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "p1-scope-0000",
+      "path": "data/desugar/named-positional-holes-stdlib.json",
+      "left": [
+        21005,
+        "341c5fe9c11e19b036c7751cc620facea5cc634f2cb3b51479fbc494ce2aad9d"
+      ],
+      "right": [
+        21005,
+        "fb098bca0e6acf6da900bcd17baad2e4b4d233be944153507cc2cb30685b1ad2"
+      ],
+      "old": {
+        "part": "named-input-named-positional-holes-0000",
+        "path": "data/desugar/named-positional-holes-stdlib.json",
+        "original": [
+          21005,
+          "341c5fe9c11e19b036c7751cc620facea5cc634f2cb3b51479fbc494ce2aad9d"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-positional-holes-0000",
+        "path": "data/desugar/named-positional-holes-stdlib.json",
+        "original": [
+          21005,
+          "fb098bca0e6acf6da900bcd17baad2e4b4d233be944153507cc2cb30685b1ad2"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "p1-scope-0000",
+      "path": "data/desugar/named-static-calls-builtins.json",
+      "left": [
+        1558,
+        "ccdc634dc99650292705d2e8e0dd6eadf9958e559d474046d46248dea36b51dc"
+      ],
+      "right": [
+        1558,
+        "0d922beddfdf03def643d6d84a025e9e0b76574dabbfd307afcec36838f07bd6"
+      ],
+      "old": {
+        "part": "named-input-named-static-calls-0000",
+        "path": "data/desugar/named-static-calls-builtins.json",
+        "original": [
+          1558,
+          "ccdc634dc99650292705d2e8e0dd6eadf9958e559d474046d46248dea36b51dc"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-static-calls-0000",
+        "path": "data/desugar/named-static-calls-builtins.json",
+        "original": [
+          1558,
+          "0d922beddfdf03def643d6d84a025e9e0b76574dabbfd307afcec36838f07bd6"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "p1-scope-0000",
+      "path": "data/desugar/named-static-calls-corpus.json",
+      "left": [
+        8374,
+        "a3fcf4a194046205fa49717ba355d1b23f5a8fb6eb3c320072e43dba0b9c5aae"
+      ],
+      "right": [
+        8455,
+        "0eb7960175341bc06bac318283822241240f9e83d372f82564c95760c5f7824e"
+      ],
+      "old": {
+        "part": "named-input-named-static-calls-0000",
+        "path": "data/desugar/named-static-calls-corpus.json",
+        "original": [
+          8374,
+          "a3fcf4a194046205fa49717ba355d1b23f5a8fb6eb3c320072e43dba0b9c5aae"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-static-calls-0000",
+        "path": "data/desugar/named-static-calls-corpus.json",
+        "original": [
+          8455,
+          "0eb7960175341bc06bac318283822241240f9e83d372f82564c95760c5f7824e"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "p1-scope-0000",
+      "path": "data/desugar/named-static-calls-stdlib.json",
+      "left": [
+        21001,
+        "9a8bbcfab5fd3efc41172797cbcf9bfe1da3e71c862a385812bf581799baff71"
+      ],
+      "right": [
+        21001,
+        "b41a3fa1addbfa390a1bd878ccfbbb8e7e0bc37acbbbcfda2ffa9534ae9b4a5e"
+      ],
+      "old": {
+        "part": "named-input-named-static-calls-0000",
+        "path": "data/desugar/named-static-calls-stdlib.json",
+        "original": [
+          21001,
+          "9a8bbcfab5fd3efc41172797cbcf9bfe1da3e71c862a385812bf581799baff71"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-static-calls-0000",
+        "path": "data/desugar/named-static-calls-stdlib.json",
+        "original": [
+          21001,
+          "b41a3fa1addbfa390a1bd878ccfbbb8e7e0bc37acbbbcfda2ffa9534ae9b4a5e"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "p1-scope-0000",
+      "path": "data/desugar/named-types-builtins.json",
+      "left": [
+        1551,
+        "2040738606379005cc0a8b1d25a7e09fcbd82f67c25ddc7c41bfa3e057bac32c"
+      ],
+      "right": [
+        1551,
+        "8844bdee3b54398e0f77916cd1c9ce1891c96482622a2e125570c796ece5ee24"
+      ],
+      "old": {
+        "part": "named-input-named-types-0000",
+        "path": "data/desugar/named-types-builtins.json",
+        "original": [
+          1551,
+          "2040738606379005cc0a8b1d25a7e09fcbd82f67c25ddc7c41bfa3e057bac32c"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-types-0000",
+        "path": "data/desugar/named-types-builtins.json",
+        "original": [
+          1551,
+          "8844bdee3b54398e0f77916cd1c9ce1891c96482622a2e125570c796ece5ee24"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "p1-scope-0000",
+      "path": "data/desugar/named-types-corpus.json",
+      "left": [
+        4617,
+        "b99815a3e24f6685ded28bd667f58b6c29fe2255ec0100fc4b10871ac06738d3"
+      ],
+      "right": [
+        4644,
+        "7feeb1e84b18f8bf3864d08c6859e90999072d470d4ef3b09627eee47f643f93"
+      ],
+      "old": {
+        "part": "named-input-named-types-0000",
+        "path": "data/desugar/named-types-corpus.json",
+        "original": [
+          4617,
+          "b99815a3e24f6685ded28bd667f58b6c29fe2255ec0100fc4b10871ac06738d3"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-types-0000",
+        "path": "data/desugar/named-types-corpus.json",
+        "original": [
+          4644,
+          "7feeb1e84b18f8bf3864d08c6859e90999072d470d4ef3b09627eee47f643f93"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "p1-scope-0000",
+      "path": "data/desugar/named-types-stdlib.json",
+      "left": [
+        20994,
+        "43e06550e6016219feb0960f858d3466a2eb216c00b6ed95610c8795a0958d5c"
+      ],
+      "right": [
+        20994,
+        "0bbfbfae53a9cf2895f685455020ae98a7161805c8113ba53b6fde32c14ecfb9"
+      ],
+      "old": {
+        "part": "named-input-named-types-0000",
+        "path": "data/desugar/named-types-stdlib.json",
+        "original": [
+          20994,
+          "43e06550e6016219feb0960f858d3466a2eb216c00b6ed95610c8795a0958d5c"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-types-0000",
+        "path": "data/desugar/named-types-stdlib.json",
+        "original": [
+          20994,
+          "0bbfbfae53a9cf2895f685455020ae98a7161805c8113ba53b6fde32c14ecfb9"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "interval-collect-0000",
+      "path": "data/desugar/independent-program-corpus.json",
+      "left": [
+        4371,
+        "c2ea209f8306e7e1e19212f8281216f8de1324de3d9fb69d827c11ab71130834"
+      ],
+      "right": [
+        4400,
+        "6fd4e4cb6bd74d40930f4b75d9920ae80e32853a420df0132a1fd88cbf9e24ec"
+      ],
+      "old": {
+        "part": "named-input-independent-program-0000",
+        "path": "data/desugar/independent-program-corpus.json",
+        "original": [
+          4371,
+          "c2ea209f8306e7e1e19212f8281216f8de1324de3d9fb69d827c11ab71130834"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-independent-program-0000",
+        "path": "data/desugar/independent-program-corpus.json",
+        "original": [
+          4400,
+          "6fd4e4cb6bd74d40930f4b75d9920ae80e32853a420df0132a1fd88cbf9e24ec"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-types-0000",
+      "path": "data/desugar/named-types-builtins.json",
+      "left": [
+        1551,
+        "2040738606379005cc0a8b1d25a7e09fcbd82f67c25ddc7c41bfa3e057bac32c"
+      ],
+      "right": [
+        1551,
+        "8844bdee3b54398e0f77916cd1c9ce1891c96482622a2e125570c796ece5ee24"
+      ],
+      "old": {
+        "part": "named-input-named-types-0000",
+        "path": "data/desugar/named-types-builtins.json",
+        "original": [
+          1551,
+          "2040738606379005cc0a8b1d25a7e09fcbd82f67c25ddc7c41bfa3e057bac32c"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-types-0000",
+        "path": "data/desugar/named-types-builtins.json",
+        "original": [
+          1551,
+          "8844bdee3b54398e0f77916cd1c9ce1891c96482622a2e125570c796ece5ee24"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-types-0000",
+      "path": "data/desugar/named-types-corpus.json",
+      "left": [
+        4617,
+        "b99815a3e24f6685ded28bd667f58b6c29fe2255ec0100fc4b10871ac06738d3"
+      ],
+      "right": [
+        4644,
+        "7feeb1e84b18f8bf3864d08c6859e90999072d470d4ef3b09627eee47f643f93"
+      ],
+      "old": {
+        "part": "named-input-named-types-0000",
+        "path": "data/desugar/named-types-corpus.json",
+        "original": [
+          4617,
+          "b99815a3e24f6685ded28bd667f58b6c29fe2255ec0100fc4b10871ac06738d3"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-types-0000",
+        "path": "data/desugar/named-types-corpus.json",
+        "original": [
+          4644,
+          "7feeb1e84b18f8bf3864d08c6859e90999072d470d4ef3b09627eee47f643f93"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-types-0000",
+      "path": "data/desugar/named-types-proof/input-0000/exchange/builtins.json",
+      "left": [
+        1552,
+        "9d3ffc0621226c52d69715920d2713b76b885c23827e3e8afbf11b1b29f80555"
+      ],
+      "right": [
+        1552,
+        "d4607d953a97e1bd37ad0dd39f760d6a40feb1fc55f84055e5c36387d01f2042"
+      ],
+      "old": {
+        "part": "named-input-named-types-0000",
+        "path": "data/desugar/named-types-builtins.json",
+        "original": [
+          1551,
+          "2040738606379005cc0a8b1d25a7e09fcbd82f67c25ddc7c41bfa3e057bac32c"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "c3": {
+        "part": "named-input-named-types-0000",
+        "path": "data/desugar/named-types-builtins.json",
+        "original": [
+          1551,
+          "8844bdee3b54398e0f77916cd1c9ce1891c96482622a2e125570c796ece5ee24"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-types-0000",
+      "path": "data/desugar/named-types-proof/input-0000/exchange/corpus.json",
+      "left": [
+        4618,
+        "06468b7563a4585e5ddd1d7bf1f572aa4279fc7c504ac07ade25fa48a0a494c3"
+      ],
+      "right": [
+        4645,
+        "f3fc8e840407368c9b537c1dc97d0b9246e119b96fbce69e9edc8b008215031b"
+      ],
+      "old": {
+        "part": "named-input-named-types-0000",
+        "path": "data/desugar/named-types-corpus.json",
+        "original": [
+          4617,
+          "b99815a3e24f6685ded28bd667f58b6c29fe2255ec0100fc4b10871ac06738d3"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "c3": {
+        "part": "named-input-named-types-0000",
+        "path": "data/desugar/named-types-corpus.json",
+        "original": [
+          4644,
+          "7feeb1e84b18f8bf3864d08c6859e90999072d470d4ef3b09627eee47f643f93"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-types-0000",
+      "path": "data/desugar/named-types-proof/input-0000/exchange/stdlib.json",
+      "left": [
+        20995,
+        "3f4593b299f8b8e7aaa6d1a906d19250ea09c03458a4c1c79be86db65329a52a"
+      ],
+      "right": [
+        20995,
+        "8f7d9eac0f95b787cdd7bc06d5a0b4a701b112730c5ad62cddb448f2fd53ae28"
+      ],
+      "old": {
+        "part": "named-input-named-types-0000",
+        "path": "data/desugar/named-types-stdlib.json",
+        "original": [
+          20994,
+          "43e06550e6016219feb0960f858d3466a2eb216c00b6ed95610c8795a0958d5c"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "c3": {
+        "part": "named-input-named-types-0000",
+        "path": "data/desugar/named-types-stdlib.json",
+        "original": [
+          20994,
+          "0bbfbfae53a9cf2895f685455020ae98a7161805c8113ba53b6fde32c14ecfb9"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-types-0000",
+      "path": "data/desugar/named-types-stdlib.json",
+      "left": [
+        20994,
+        "43e06550e6016219feb0960f858d3466a2eb216c00b6ed95610c8795a0958d5c"
+      ],
+      "right": [
+        20994,
+        "0bbfbfae53a9cf2895f685455020ae98a7161805c8113ba53b6fde32c14ecfb9"
+      ],
+      "old": {
+        "part": "named-input-named-types-0000",
+        "path": "data/desugar/named-types-stdlib.json",
+        "original": [
+          20994,
+          "43e06550e6016219feb0960f858d3466a2eb216c00b6ed95610c8795a0958d5c"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-types-0000",
+        "path": "data/desugar/named-types-stdlib.json",
+        "original": [
+          20994,
+          "0bbfbfae53a9cf2895f685455020ae98a7161805c8113ba53b6fde32c14ecfb9"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-declarations-0000",
+      "path": "data/desugar/named-declarations-builtins.json",
+      "left": [
+        4163,
+        "cb29f4b5c46e1de95fccd28150d34b02055e315d89720e513aabc33253d35334"
+      ],
+      "right": [
+        4163,
+        "5a7cf900693b0e5e0b47deec9983c4f92a77fb8811ac272846cf93fc7a4150c1"
+      ],
+      "old": {
+        "part": "named-input-named-declarations-0000",
+        "path": "data/desugar/named-declarations-builtins.json",
+        "original": [
+          4163,
+          "cb29f4b5c46e1de95fccd28150d34b02055e315d89720e513aabc33253d35334"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-declarations-0000",
+        "path": "data/desugar/named-declarations-builtins.json",
+        "original": [
+          4163,
+          "5a7cf900693b0e5e0b47deec9983c4f92a77fb8811ac272846cf93fc7a4150c1"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-declarations-0000",
+      "path": "data/desugar/named-declarations-corpus.json",
+      "left": [
+        18793,
+        "acf1ba79016310b8662ac7508f211ed73a11c04dc94367e14a3de8f35d99509c"
+      ],
+      "right": [
+        18938,
+        "5b1f73496153ac2e746e4ef8af34d753955f76429f9b73a74c8b6a92ba301831"
+      ],
+      "old": {
+        "part": "named-input-named-declarations-0000",
+        "path": "data/desugar/named-declarations-corpus.json",
+        "original": [
+          18793,
+          "acf1ba79016310b8662ac7508f211ed73a11c04dc94367e14a3de8f35d99509c"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-declarations-0000",
+        "path": "data/desugar/named-declarations-corpus.json",
+        "original": [
+          18938,
+          "5b1f73496153ac2e746e4ef8af34d753955f76429f9b73a74c8b6a92ba301831"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-declarations-0000",
+      "path": "data/desugar/named-declarations-proof/input-0000/exchange/builtins.json",
+      "left": [
+        4164,
+        "efd24cd46152043c4330d727a424c10199fa17b3ebd377f9f9c4d251daf3ff86"
+      ],
+      "right": [
+        4164,
+        "cdabc323557f4942104e3b987b5714380ba258cf88c4ff7272176a0a9474b00f"
+      ],
+      "old": {
+        "part": "named-input-named-declarations-0000",
+        "path": "data/desugar/named-declarations-builtins.json",
+        "original": [
+          4163,
+          "cb29f4b5c46e1de95fccd28150d34b02055e315d89720e513aabc33253d35334"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "c3": {
+        "part": "named-input-named-declarations-0000",
+        "path": "data/desugar/named-declarations-builtins.json",
+        "original": [
+          4163,
+          "5a7cf900693b0e5e0b47deec9983c4f92a77fb8811ac272846cf93fc7a4150c1"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-declarations-0000",
+      "path": "data/desugar/named-declarations-proof/input-0000/exchange/stdlib.json",
+      "left": [
+        32061,
+        "128234b93fbebe36141c04cbdea169bc3713a3674b1ab78e15ecea7c37d2ad69"
+      ],
+      "right": [
+        32061,
+        "3312c3ce4c7cd81cb5c4b479e5bca7b142eada942acc544d706628d01820c508"
+      ],
+      "old": {
+        "part": "named-input-named-declarations-0000",
+        "path": "data/desugar/named-declarations-stdlib.json",
+        "original": [
+          32060,
+          "30c09572a7f6494d4d4c9c4d2f926d8603e3b3770b8c91c415fbacf1efd774c1"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "c3": {
+        "part": "named-input-named-declarations-0000",
+        "path": "data/desugar/named-declarations-stdlib.json",
+        "original": [
+          32060,
+          "b7a94683c595d453704a3c1615b32387e8705375d1bed83af3da91881fdb1a5a"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-declarations-0000",
+      "path": "data/desugar/named-declarations-ranges-corpus.json",
+      "left": [
+        19976,
+        "dbe47ba46345c5fc43e0a9ed5df396e5df276c4876c19b88fb3e7ae517845213"
+      ],
+      "right": [
+        20131,
+        "75d312a2aae43047cec9793e41ee061cb87dd59ed3991db53b5510148a96012f"
+      ],
+      "old": {
+        "part": "named-input-named-declarations-0000",
+        "path": "data/desugar/named-declarations-ranges-corpus.json",
+        "original": [
+          19976,
+          "dbe47ba46345c5fc43e0a9ed5df396e5df276c4876c19b88fb3e7ae517845213"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-declarations-0000",
+        "path": "data/desugar/named-declarations-ranges-corpus.json",
+        "original": [
+          20131,
+          "75d312a2aae43047cec9793e41ee061cb87dd59ed3991db53b5510148a96012f"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-declarations-0000",
+      "path": "data/desugar/named-declarations-stdlib.json",
+      "left": [
+        32060,
+        "30c09572a7f6494d4d4c9c4d2f926d8603e3b3770b8c91c415fbacf1efd774c1"
+      ],
+      "right": [
+        32060,
+        "b7a94683c595d453704a3c1615b32387e8705375d1bed83af3da91881fdb1a5a"
+      ],
+      "old": {
+        "part": "named-input-named-declarations-0000",
+        "path": "data/desugar/named-declarations-stdlib.json",
+        "original": [
+          32060,
+          "30c09572a7f6494d4d4c9c4d2f926d8603e3b3770b8c91c415fbacf1efd774c1"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-declarations-0000",
+        "path": "data/desugar/named-declarations-stdlib.json",
+        "original": [
+          32060,
+          "b7a94683c595d453704a3c1615b32387e8705375d1bed83af3da91881fdb1a5a"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-calls-0000",
+      "path": "data/desugar/named-calls-builtins.json",
+      "left": [
+        1551,
+        "e643802ce92f748726d2267aad42dda748e2fca3ab5d2049624866eb5430a431"
+      ],
+      "right": [
+        1551,
+        "a4e3d15410ed9ff7f0e988757a196e94071a427450a12be6fffc536ebca68987"
+      ],
+      "old": {
+        "part": "named-input-named-calls-0000",
+        "path": "data/desugar/named-calls-builtins.json",
+        "original": [
+          1551,
+          "e643802ce92f748726d2267aad42dda748e2fca3ab5d2049624866eb5430a431"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-calls-0000",
+        "path": "data/desugar/named-calls-builtins.json",
+        "original": [
+          1551,
+          "a4e3d15410ed9ff7f0e988757a196e94071a427450a12be6fffc536ebca68987"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-calls-0000",
+      "path": "data/desugar/named-calls-corpus.json",
+      "left": [
+        9036,
+        "f5673b226ae3758e86710e78870dc9e14442ac18e17e186592b65c00be22a21d"
+      ],
+      "right": [
+        9181,
+        "b9e8f0e49969d32ce5ae4c27f06b340f8c4119cb40b3974bf5282d2e72942913"
+      ],
+      "old": {
+        "part": "named-input-named-calls-0000",
+        "path": "data/desugar/named-calls-corpus.json",
+        "original": [
+          9036,
+          "f5673b226ae3758e86710e78870dc9e14442ac18e17e186592b65c00be22a21d"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-calls-0000",
+        "path": "data/desugar/named-calls-corpus.json",
+        "original": [
+          9181,
+          "b9e8f0e49969d32ce5ae4c27f06b340f8c4119cb40b3974bf5282d2e72942913"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-calls-0000",
+      "path": "data/desugar/named-calls-proof/input-0000/exchange/builtins.json",
+      "left": [
+        1552,
+        "cca14ae26a0a68baced76398867e19a3e701ddb7161608841bf89d6c5656b432"
+      ],
+      "right": [
+        1552,
+        "8ad6ec29694b18e5c5e65244cca3a27f8bfc6f286b47c5ef03eaebcaa538e576"
+      ],
+      "old": {
+        "part": "named-input-named-calls-0000",
+        "path": "data/desugar/named-calls-builtins.json",
+        "original": [
+          1551,
+          "e643802ce92f748726d2267aad42dda748e2fca3ab5d2049624866eb5430a431"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "c3": {
+        "part": "named-input-named-calls-0000",
+        "path": "data/desugar/named-calls-builtins.json",
+        "original": [
+          1551,
+          "a4e3d15410ed9ff7f0e988757a196e94071a427450a12be6fffc536ebca68987"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-calls-0000",
+      "path": "data/desugar/named-calls-proof/input-0000/exchange/corpus.json",
+      "left": [
+        9037,
+        "c7e6fe1dc00ce338d3f6c98dcd8301ab3bc61361e12b82822722f23c66ca6710"
+      ],
+      "right": [
+        9182,
+        "531596e018efd1a83a921c81501b1a40904c2c91ae9c77f62b3910d76bc1eb79"
+      ],
+      "old": {
+        "part": "named-input-named-calls-0000",
+        "path": "data/desugar/named-calls-corpus.json",
+        "original": [
+          9036,
+          "f5673b226ae3758e86710e78870dc9e14442ac18e17e186592b65c00be22a21d"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "c3": {
+        "part": "named-input-named-calls-0000",
+        "path": "data/desugar/named-calls-corpus.json",
+        "original": [
+          9181,
+          "b9e8f0e49969d32ce5ae4c27f06b340f8c4119cb40b3974bf5282d2e72942913"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-calls-0000",
+      "path": "data/desugar/named-calls-proof/input-0000/exchange/stdlib.json",
+      "left": [
+        20995,
+        "2ccb78df5169c2cc3b71a6f3b6cbd6d88230766447d166ca8272d19555a40cc1"
+      ],
+      "right": [
+        20995,
+        "07187c7f897726d7b02d8e14960e5c705e6c1b4b19eede3d3d499fa8d355d918"
+      ],
+      "old": {
+        "part": "named-input-named-calls-0000",
+        "path": "data/desugar/named-calls-stdlib.json",
+        "original": [
+          20994,
+          "308a399f4bfc115f85002f62d6a673f3b90c8da8419559516dbad98cdd0d3f23"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "c3": {
+        "part": "named-input-named-calls-0000",
+        "path": "data/desugar/named-calls-stdlib.json",
+        "original": [
+          20994,
+          "8bb58fae59df6277c2d4006c60357e7945167053b86db7c1b6405dd979851286"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-calls-0000",
+      "path": "data/desugar/named-calls-stdlib.json",
+      "left": [
+        20994,
+        "308a399f4bfc115f85002f62d6a673f3b90c8da8419559516dbad98cdd0d3f23"
+      ],
+      "right": [
+        20994,
+        "8bb58fae59df6277c2d4006c60357e7945167053b86db7c1b6405dd979851286"
+      ],
+      "old": {
+        "part": "named-input-named-calls-0000",
+        "path": "data/desugar/named-calls-stdlib.json",
+        "original": [
+          20994,
+          "308a399f4bfc115f85002f62d6a673f3b90c8da8419559516dbad98cdd0d3f23"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-calls-0000",
+        "path": "data/desugar/named-calls-stdlib.json",
+        "original": [
+          20994,
+          "8bb58fae59df6277c2d4006c60357e7945167053b86db7c1b6405dd979851286"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-static-calls-0000",
+      "path": "data/desugar/named-static-calls-builtins.json",
+      "left": [
+        1558,
+        "ccdc634dc99650292705d2e8e0dd6eadf9958e559d474046d46248dea36b51dc"
+      ],
+      "right": [
+        1558,
+        "0d922beddfdf03def643d6d84a025e9e0b76574dabbfd307afcec36838f07bd6"
+      ],
+      "old": {
+        "part": "named-input-named-static-calls-0000",
+        "path": "data/desugar/named-static-calls-builtins.json",
+        "original": [
+          1558,
+          "ccdc634dc99650292705d2e8e0dd6eadf9958e559d474046d46248dea36b51dc"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-static-calls-0000",
+        "path": "data/desugar/named-static-calls-builtins.json",
+        "original": [
+          1558,
+          "0d922beddfdf03def643d6d84a025e9e0b76574dabbfd307afcec36838f07bd6"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-static-calls-0000",
+      "path": "data/desugar/named-static-calls-corpus.json",
+      "left": [
+        8374,
+        "a3fcf4a194046205fa49717ba355d1b23f5a8fb6eb3c320072e43dba0b9c5aae"
+      ],
+      "right": [
+        8455,
+        "0eb7960175341bc06bac318283822241240f9e83d372f82564c95760c5f7824e"
+      ],
+      "old": {
+        "part": "named-input-named-static-calls-0000",
+        "path": "data/desugar/named-static-calls-corpus.json",
+        "original": [
+          8374,
+          "a3fcf4a194046205fa49717ba355d1b23f5a8fb6eb3c320072e43dba0b9c5aae"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-static-calls-0000",
+        "path": "data/desugar/named-static-calls-corpus.json",
+        "original": [
+          8455,
+          "0eb7960175341bc06bac318283822241240f9e83d372f82564c95760c5f7824e"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-static-calls-0000",
+      "path": "data/desugar/named-static-calls-proof/input-0000/exchange/builtins.json",
+      "left": [
+        1559,
+        "1a7556d1102d8ecac17948bca09cd76168e410549a1fa8809e69ff4564f1c568"
+      ],
+      "right": [
+        1559,
+        "b391581bebaa5275b15c48c04a20f70803fc8d675f0e9a228e21253cd2982d98"
+      ],
+      "old": {
+        "part": "named-input-named-static-calls-0000",
+        "path": "data/desugar/named-static-calls-builtins.json",
+        "original": [
+          1558,
+          "ccdc634dc99650292705d2e8e0dd6eadf9958e559d474046d46248dea36b51dc"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "c3": {
+        "part": "named-input-named-static-calls-0000",
+        "path": "data/desugar/named-static-calls-builtins.json",
+        "original": [
+          1558,
+          "0d922beddfdf03def643d6d84a025e9e0b76574dabbfd307afcec36838f07bd6"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-static-calls-0000",
+      "path": "data/desugar/named-static-calls-proof/input-0000/exchange/corpus.json",
+      "left": [
+        8375,
+        "3eacd3808614409b1be09b37ce42d85854d6fe1d4476c8f5199a86774304dc3a"
+      ],
+      "right": [
+        8456,
+        "d03d4cfcb8b1ce83302796e76d7f212e0dc8fd08f40f4409a7c82519b9d9f73f"
+      ],
+      "old": {
+        "part": "named-input-named-static-calls-0000",
+        "path": "data/desugar/named-static-calls-corpus.json",
+        "original": [
+          8374,
+          "a3fcf4a194046205fa49717ba355d1b23f5a8fb6eb3c320072e43dba0b9c5aae"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "c3": {
+        "part": "named-input-named-static-calls-0000",
+        "path": "data/desugar/named-static-calls-corpus.json",
+        "original": [
+          8455,
+          "0eb7960175341bc06bac318283822241240f9e83d372f82564c95760c5f7824e"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-static-calls-0000",
+      "path": "data/desugar/named-static-calls-proof/input-0000/exchange/stdlib.json",
+      "left": [
+        21002,
+        "cd1fb39c25b21f4e1fbddc4d31b1f276491476dfc5fef5166c2bb720c2670fc4"
+      ],
+      "right": [
+        21002,
+        "63b36ab88cb40b560ebc831b60e87f8927420624489e518d5fbee5010ad74906"
+      ],
+      "old": {
+        "part": "named-input-named-static-calls-0000",
+        "path": "data/desugar/named-static-calls-stdlib.json",
+        "original": [
+          21001,
+          "9a8bbcfab5fd3efc41172797cbcf9bfe1da3e71c862a385812bf581799baff71"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "c3": {
+        "part": "named-input-named-static-calls-0000",
+        "path": "data/desugar/named-static-calls-stdlib.json",
+        "original": [
+          21001,
+          "b41a3fa1addbfa390a1bd878ccfbbb8e7e0bc37acbbbcfda2ffa9534ae9b4a5e"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-static-calls-0000",
+      "path": "data/desugar/named-static-calls-stdlib.json",
+      "left": [
+        21001,
+        "9a8bbcfab5fd3efc41172797cbcf9bfe1da3e71c862a385812bf581799baff71"
+      ],
+      "right": [
+        21001,
+        "b41a3fa1addbfa390a1bd878ccfbbb8e7e0bc37acbbbcfda2ffa9534ae9b4a5e"
+      ],
+      "old": {
+        "part": "named-input-named-static-calls-0000",
+        "path": "data/desugar/named-static-calls-stdlib.json",
+        "original": [
+          21001,
+          "9a8bbcfab5fd3efc41172797cbcf9bfe1da3e71c862a385812bf581799baff71"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-static-calls-0000",
+        "path": "data/desugar/named-static-calls-stdlib.json",
+        "original": [
+          21001,
+          "b41a3fa1addbfa390a1bd878ccfbbb8e7e0bc37acbbbcfda2ffa9534ae9b4a5e"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-positional-holes-0000",
+      "path": "data/desugar/named-positional-holes-builtins.json",
+      "left": [
+        1868,
+        "bd3f718b9f35760538638ea4830f7a38b608efbe202dd0baacd582cfdf19fac4"
+      ],
+      "right": [
+        1868,
+        "1c8a2973a04fb9b286205e554071960ac39016f7d809b71a995f3c696a012b96"
+      ],
+      "old": {
+        "part": "named-input-named-positional-holes-0000",
+        "path": "data/desugar/named-positional-holes-builtins.json",
+        "original": [
+          1868,
+          "bd3f718b9f35760538638ea4830f7a38b608efbe202dd0baacd582cfdf19fac4"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-positional-holes-0000",
+        "path": "data/desugar/named-positional-holes-builtins.json",
+        "original": [
+          1868,
+          "1c8a2973a04fb9b286205e554071960ac39016f7d809b71a995f3c696a012b96"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-positional-holes-0000",
+      "path": "data/desugar/named-positional-holes-corpus.json",
+      "left": [
+        4753,
+        "1304286b68ec6a1284646c20483ab2cc15e44374d1a19c856147f711856d63ec"
+      ],
+      "right": [
+        4782,
+        "8b60a01f74e81dc447687894536c782b33d40d7e1c7ed52531552f2c9aca0c1d"
+      ],
+      "old": {
+        "part": "named-input-named-positional-holes-0000",
+        "path": "data/desugar/named-positional-holes-corpus.json",
+        "original": [
+          4753,
+          "1304286b68ec6a1284646c20483ab2cc15e44374d1a19c856147f711856d63ec"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-positional-holes-0000",
+        "path": "data/desugar/named-positional-holes-corpus.json",
+        "original": [
+          4782,
+          "8b60a01f74e81dc447687894536c782b33d40d7e1c7ed52531552f2c9aca0c1d"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-positional-holes-0000",
+      "path": "data/desugar/named-positional-holes-proof/input-0000/exchange/builtins.json",
+      "left": [
+        1869,
+        "3ac59811fbac0c597dea7a9cf713342e96c4385931f8f33cc9140a0e19244ff5"
+      ],
+      "right": [
+        1869,
+        "5e9a1685eb91a2e09bc6b9aafa9670f0f574088fe636a7c1d9bc277f659b3b43"
+      ],
+      "old": {
+        "part": "named-input-named-positional-holes-0000",
+        "path": "data/desugar/named-positional-holes-builtins.json",
+        "original": [
+          1868,
+          "bd3f718b9f35760538638ea4830f7a38b608efbe202dd0baacd582cfdf19fac4"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "c3": {
+        "part": "named-input-named-positional-holes-0000",
+        "path": "data/desugar/named-positional-holes-builtins.json",
+        "original": [
+          1868,
+          "1c8a2973a04fb9b286205e554071960ac39016f7d809b71a995f3c696a012b96"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-positional-holes-0000",
+      "path": "data/desugar/named-positional-holes-proof/input-0000/exchange/corpus.json",
+      "left": [
+        4754,
+        "91addf8a8c8bbd3f349902f932dd5c8b63adfac4a1914dfeed966289af8020fa"
+      ],
+      "right": [
+        4783,
+        "d434ae8b1d08df18ff843895c8fda44b14e2ad342d1e833b70ba995ee58e5c64"
+      ],
+      "old": {
+        "part": "named-input-named-positional-holes-0000",
+        "path": "data/desugar/named-positional-holes-corpus.json",
+        "original": [
+          4753,
+          "1304286b68ec6a1284646c20483ab2cc15e44374d1a19c856147f711856d63ec"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "c3": {
+        "part": "named-input-named-positional-holes-0000",
+        "path": "data/desugar/named-positional-holes-corpus.json",
+        "original": [
+          4782,
+          "8b60a01f74e81dc447687894536c782b33d40d7e1c7ed52531552f2c9aca0c1d"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-positional-holes-0000",
+      "path": "data/desugar/named-positional-holes-proof/input-0000/exchange/stdlib.json",
+      "left": [
+        21006,
+        "fc53db6b7c86cbcd564b2d2a9bffde310147ce7a0c4c3dfd41899a2ba3fcd543"
+      ],
+      "right": [
+        21006,
+        "67d9f4f409c5312365386260be20f1fbba40c09c966538a17a04e4ef2f61c82d"
+      ],
+      "old": {
+        "part": "named-input-named-positional-holes-0000",
+        "path": "data/desugar/named-positional-holes-stdlib.json",
+        "original": [
+          21005,
+          "341c5fe9c11e19b036c7751cc620facea5cc634f2cb3b51479fbc494ce2aad9d"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "c3": {
+        "part": "named-input-named-positional-holes-0000",
+        "path": "data/desugar/named-positional-holes-stdlib.json",
+        "original": [
+          21005,
+          "fb098bca0e6acf6da900bcd17baad2e4b4d233be944153507cc2cb30685b1ad2"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-positional-holes-0000",
+      "path": "data/desugar/named-positional-holes-stdlib.json",
+      "left": [
+        21005,
+        "341c5fe9c11e19b036c7751cc620facea5cc634f2cb3b51479fbc494ce2aad9d"
+      ],
+      "right": [
+        21005,
+        "fb098bca0e6acf6da900bcd17baad2e4b4d233be944153507cc2cb30685b1ad2"
+      ],
+      "old": {
+        "part": "named-input-named-positional-holes-0000",
+        "path": "data/desugar/named-positional-holes-stdlib.json",
+        "original": [
+          21005,
+          "341c5fe9c11e19b036c7751cc620facea5cc634f2cb3b51479fbc494ce2aad9d"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-positional-holes-0000",
+        "path": "data/desugar/named-positional-holes-stdlib.json",
+        "original": [
+          21005,
+          "fb098bca0e6acf6da900bcd17baad2e4b4d233be944153507cc2cb30685b1ad2"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-annotation-only-0000",
+      "path": "data/desugar/named-annotation-only-builtins.json",
+      "left": [
+        1561,
+        "84b6cd71956f4a695d00330baef30ab6a7bdff8258358309cab354ade8303af8"
+      ],
+      "right": [
+        1561,
+        "d250c25d0f81130e270492d5325546c6893d51fdd33c5125a68e58f961bed6c4"
+      ],
+      "old": {
+        "part": "named-input-named-annotation-only-0000",
+        "path": "data/desugar/named-annotation-only-builtins.json",
+        "original": [
+          1561,
+          "84b6cd71956f4a695d00330baef30ab6a7bdff8258358309cab354ade8303af8"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-annotation-only-0000",
+        "path": "data/desugar/named-annotation-only-builtins.json",
+        "original": [
+          1561,
+          "d250c25d0f81130e270492d5325546c6893d51fdd33c5125a68e58f961bed6c4"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-annotation-only-0000",
+      "path": "data/desugar/named-annotation-only-corpus.json",
+      "left": [
+        5369,
+        "3d380f7d698905e20c375d10731e56b87cb64d2ec47e66c67bc2d49cc93632de"
+      ],
+      "right": [
+        5427,
+        "dc93e979342886d9c5dbeaf37c65be7849e01b32ffebbc507dfb59babec34305"
+      ],
+      "old": {
+        "part": "named-input-named-annotation-only-0000",
+        "path": "data/desugar/named-annotation-only-corpus.json",
+        "original": [
+          5369,
+          "3d380f7d698905e20c375d10731e56b87cb64d2ec47e66c67bc2d49cc93632de"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-annotation-only-0000",
+        "path": "data/desugar/named-annotation-only-corpus.json",
+        "original": [
+          5427,
+          "dc93e979342886d9c5dbeaf37c65be7849e01b32ffebbc507dfb59babec34305"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-annotation-only-0000",
+      "path": "data/desugar/named-annotation-only-proof/input-0000/exchange/builtins.json",
+      "left": [
+        1562,
+        "eb9f71a4562ff45100acb602e0a9d0fe93b1692bb2d3c18235ae0a5423ee32f7"
+      ],
+      "right": [
+        1562,
+        "fadf03ec903c1d4e457cd494ab49969bab1fb4a52ec88dc6596b629cb37e511e"
+      ],
+      "old": {
+        "part": "named-input-named-annotation-only-0000",
+        "path": "data/desugar/named-annotation-only-builtins.json",
+        "original": [
+          1561,
+          "84b6cd71956f4a695d00330baef30ab6a7bdff8258358309cab354ade8303af8"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "c3": {
+        "part": "named-input-named-annotation-only-0000",
+        "path": "data/desugar/named-annotation-only-builtins.json",
+        "original": [
+          1561,
+          "d250c25d0f81130e270492d5325546c6893d51fdd33c5125a68e58f961bed6c4"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-annotation-only-0000",
+      "path": "data/desugar/named-annotation-only-proof/input-0000/exchange/corpus.json",
+      "left": [
+        5370,
+        "9b01df8f18e029a6b810844d5900f76bfd7270bb101f5642f5e5cba56e1f1194"
+      ],
+      "right": [
+        5428,
+        "6ea75c14462de6d66cd48f71a24cb2022d8bb571c1357a15b2ab06bbe30b8451"
+      ],
+      "old": {
+        "part": "named-input-named-annotation-only-0000",
+        "path": "data/desugar/named-annotation-only-corpus.json",
+        "original": [
+          5369,
+          "3d380f7d698905e20c375d10731e56b87cb64d2ec47e66c67bc2d49cc93632de"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "c3": {
+        "part": "named-input-named-annotation-only-0000",
+        "path": "data/desugar/named-annotation-only-corpus.json",
+        "original": [
+          5427,
+          "dc93e979342886d9c5dbeaf37c65be7849e01b32ffebbc507dfb59babec34305"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-annotation-only-0000",
+      "path": "data/desugar/named-annotation-only-proof/input-0000/exchange/stdlib.json",
+      "left": [
+        21005,
+        "d29f93771099847e5bd8fc6d21a9012460255ede3364a4fac0357e825300037c"
+      ],
+      "right": [
+        21005,
+        "e52f33b8c78859d8bde97bfd36e43e095890f6ac3956c6ee97d093d588c462e3"
+      ],
+      "old": {
+        "part": "named-input-named-annotation-only-0000",
+        "path": "data/desugar/named-annotation-only-stdlib.json",
+        "original": [
+          21004,
+          "4c92c189885eed21fea305a92abf5682ccc83bd12e71b5620822ddd4b28af66c"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "c3": {
+        "part": "named-input-named-annotation-only-0000",
+        "path": "data/desugar/named-annotation-only-stdlib.json",
+        "original": [
+          21004,
+          "4897235842e9ab473230441184823e2baabad7604d97df550683c7e1876a7c9a"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-named-annotation-only-0000",
+      "path": "data/desugar/named-annotation-only-stdlib.json",
+      "left": [
+        21004,
+        "4c92c189885eed21fea305a92abf5682ccc83bd12e71b5620822ddd4b28af66c"
+      ],
+      "right": [
+        21004,
+        "4897235842e9ab473230441184823e2baabad7604d97df550683c7e1876a7c9a"
+      ],
+      "old": {
+        "part": "named-input-named-annotation-only-0000",
+        "path": "data/desugar/named-annotation-only-stdlib.json",
+        "original": [
+          21004,
+          "4c92c189885eed21fea305a92abf5682ccc83bd12e71b5620822ddd4b28af66c"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-named-annotation-only-0000",
+        "path": "data/desugar/named-annotation-only-stdlib.json",
+        "original": [
+          21004,
+          "4897235842e9ab473230441184823e2baabad7604d97df550683c7e1876a7c9a"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-independent-program-0000",
+      "path": "data/desugar/independent-program-builtins.json",
+      "left": [
+        1559,
+        "6e3c5203dba5aa112c4966ec1c18aba5102f37d7caaa8dfd28a6f83203edc420"
+      ],
+      "right": [
+        1559,
+        "56357e521ef695f3c80d07437c3e542d1e6dab131b9f536e5a1ddf3fdc186122"
+      ],
+      "old": {
+        "part": "named-input-independent-program-0000",
+        "path": "data/desugar/independent-program-builtins.json",
+        "original": [
+          1559,
+          "6e3c5203dba5aa112c4966ec1c18aba5102f37d7caaa8dfd28a6f83203edc420"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-independent-program-0000",
+        "path": "data/desugar/independent-program-builtins.json",
+        "original": [
+          1559,
+          "56357e521ef695f3c80d07437c3e542d1e6dab131b9f536e5a1ddf3fdc186122"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-independent-program-0000",
+      "path": "data/desugar/independent-program-corpus.json",
+      "left": [
+        4371,
+        "c2ea209f8306e7e1e19212f8281216f8de1324de3d9fb69d827c11ab71130834"
+      ],
+      "right": [
+        4400,
+        "6fd4e4cb6bd74d40930f4b75d9920ae80e32853a420df0132a1fd88cbf9e24ec"
+      ],
+      "old": {
+        "part": "named-input-independent-program-0000",
+        "path": "data/desugar/independent-program-corpus.json",
+        "original": [
+          4371,
+          "c2ea209f8306e7e1e19212f8281216f8de1324de3d9fb69d827c11ab71130834"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-independent-program-0000",
+        "path": "data/desugar/independent-program-corpus.json",
+        "original": [
+          4400,
+          "6fd4e4cb6bd74d40930f4b75d9920ae80e32853a420df0132a1fd88cbf9e24ec"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-independent-program-0000",
+      "path": "data/desugar/independent-program-proof/input-0000/exchange/builtins.json",
+      "left": [
+        1560,
+        "a007bffde7075c4295830ee5aef3c010f89ea48f604b4c993c0bc61a8e5b261c"
+      ],
+      "right": [
+        1560,
+        "d3842fabc4dd6391512dfd31e3a2c3c2e50b55eaa121e3f6cd9a78d0a15bb6ac"
+      ],
+      "old": {
+        "part": "named-input-independent-program-0000",
+        "path": "data/desugar/independent-program-builtins.json",
+        "original": [
+          1559,
+          "6e3c5203dba5aa112c4966ec1c18aba5102f37d7caaa8dfd28a6f83203edc420"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "c3": {
+        "part": "named-input-independent-program-0000",
+        "path": "data/desugar/independent-program-builtins.json",
+        "original": [
+          1559,
+          "56357e521ef695f3c80d07437c3e542d1e6dab131b9f536e5a1ddf3fdc186122"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-independent-program-0000",
+      "path": "data/desugar/independent-program-proof/input-0000/exchange/corpus.json",
+      "left": [
+        4372,
+        "e752d7fdbc01f88ad990f6b364dbddd63272fb2a2bf3f0300cd33d4ee9889744"
+      ],
+      "right": [
+        4401,
+        "32155d534287af2bcb8ab54d93681d00390d4d44b36d0e1e626402d0cd2c5b14"
+      ],
+      "old": {
+        "part": "named-input-independent-program-0000",
+        "path": "data/desugar/independent-program-corpus.json",
+        "original": [
+          4371,
+          "c2ea209f8306e7e1e19212f8281216f8de1324de3d9fb69d827c11ab71130834"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "c3": {
+        "part": "named-input-independent-program-0000",
+        "path": "data/desugar/independent-program-corpus.json",
+        "original": [
+          4400,
+          "6fd4e4cb6bd74d40930f4b75d9920ae80e32853a420df0132a1fd88cbf9e24ec"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-independent-program-0000",
+      "path": "data/desugar/independent-program-proof/input-0000/exchange/stdlib.json",
+      "left": [
+        21003,
+        "d5edf0494995aa4158432fee3aafdf2f7fb2f55d1a4b5c8044bebea9b6a2e791"
+      ],
+      "right": [
+        21003,
+        "c52f2d695562413fa1c45e579746f5b2dc47d9513bbfbec80d5204457329a5d2"
+      ],
+      "old": {
+        "part": "named-input-independent-program-0000",
+        "path": "data/desugar/independent-program-stdlib.json",
+        "original": [
+          21002,
+          "9572e1a7926b186094250bdb699bbbeb776d9f6a793fd62c1df495f97e3736ea"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "c3": {
+        "part": "named-input-independent-program-0000",
+        "path": "data/desugar/independent-program-stdlib.json",
+        "original": [
+          21002,
+          "94972b8382987df2d6f025514b4f4842a856f2caf7d0e09e135ace9397c2dabc"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-independent-program-0000",
+      "path": "data/desugar/independent-program-stdlib.json",
+      "left": [
+        21002,
+        "9572e1a7926b186094250bdb699bbbeb776d9f6a793fd62c1df495f97e3736ea"
+      ],
+      "right": [
+        21002,
+        "94972b8382987df2d6f025514b4f4842a856f2caf7d0e09e135ace9397c2dabc"
+      ],
+      "old": {
+        "part": "named-input-independent-program-0000",
+        "path": "data/desugar/independent-program-stdlib.json",
+        "original": [
+          21002,
+          "9572e1a7926b186094250bdb699bbbeb776d9f6a793fd62c1df495f97e3736ea"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-independent-program-0000",
+        "path": "data/desugar/independent-program-stdlib.json",
+        "original": [
+          21002,
+          "94972b8382987df2d6f025514b4f4842a856f2caf7d0e09e135ace9397c2dabc"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-extensible-package-0000",
+      "path": "data/desugar/extensible-package-builtins.json",
+      "left": [
+        1558,
+        "6d8dec54f92326bea07fe3723dd04076037a9c1b621316ed1efc68f13ce448b8"
+      ],
+      "right": [
+        1558,
+        "7facac695d8e070b401ef09c54ba4826626bdaace7bc460284d8ffcd1d63be36"
+      ],
+      "old": {
+        "part": "named-input-extensible-package-0000",
+        "path": "data/desugar/extensible-package-builtins.json",
+        "original": [
+          1558,
+          "6d8dec54f92326bea07fe3723dd04076037a9c1b621316ed1efc68f13ce448b8"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-extensible-package-0000",
+        "path": "data/desugar/extensible-package-builtins.json",
+        "original": [
+          1558,
+          "7facac695d8e070b401ef09c54ba4826626bdaace7bc460284d8ffcd1d63be36"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-extensible-package-0000",
+      "path": "data/desugar/extensible-package-corpus.json",
+      "left": [
+        5702,
+        "1b2c849419366211833f4c1963ef096c13bea8e5e974f75672a8e6207eb4ba2b"
+      ],
+      "right": [
+        5789,
+        "86c535bf7db149bac5dab3ca0a2e5ec79e72a2982caa357f32f50e86d53e80ee"
+      ],
+      "old": {
+        "part": "named-input-extensible-package-0000",
+        "path": "data/desugar/extensible-package-corpus.json",
+        "original": [
+          5702,
+          "1b2c849419366211833f4c1963ef096c13bea8e5e974f75672a8e6207eb4ba2b"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-extensible-package-0000",
+        "path": "data/desugar/extensible-package-corpus.json",
+        "original": [
+          5789,
+          "86c535bf7db149bac5dab3ca0a2e5ec79e72a2982caa357f32f50e86d53e80ee"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-extensible-package-0000",
+      "path": "data/desugar/extensible-package-coverage.json",
+      "left": [
+        565,
+        "1a1c0225680bbef8b117bd36378e5cdb2597a5ae8ca37e57eb75e55af0ef859f"
+      ],
+      "right": [
+        565,
+        "d6115a3401771551336fbebab80640b6632a6ff3759d228e680503160eb8f4f1"
+      ],
+      "old": {
+        "part": "named-input-extensible-package-0000",
+        "path": "data/desugar/extensible-package-coverage.json",
+        "original": [
+          565,
+          "1a1c0225680bbef8b117bd36378e5cdb2597a5ae8ca37e57eb75e55af0ef859f"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-extensible-package-0000",
+        "path": "data/desugar/extensible-package-coverage.json",
+        "original": [
+          565,
+          "d6115a3401771551336fbebab80640b6632a6ff3759d228e680503160eb8f4f1"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-extensible-package-0000",
+      "path": "data/desugar/extensible-package-proof/input-0000/exchange/builtins.json",
+      "left": [
+        1559,
+        "127a07b41129bf64a5c9f5cfe1058e6f50e521102ed7609c9e179c3863370005"
+      ],
+      "right": [
+        1559,
+        "c585f29071c1d6bb700d0d1db0c431ef789bf662aa0f47a4f86ad41814467e9b"
+      ],
+      "old": {
+        "part": "named-input-extensible-package-0000",
+        "path": "data/desugar/extensible-package-builtins.json",
+        "original": [
+          1558,
+          "6d8dec54f92326bea07fe3723dd04076037a9c1b621316ed1efc68f13ce448b8"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "c3": {
+        "part": "named-input-extensible-package-0000",
+        "path": "data/desugar/extensible-package-builtins.json",
+        "original": [
+          1558,
+          "7facac695d8e070b401ef09c54ba4826626bdaace7bc460284d8ffcd1d63be36"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-extensible-package-0000",
+      "path": "data/desugar/extensible-package-proof/input-0000/exchange/corpus.json",
+      "left": [
+        5703,
+        "44964be049729b0b522513de98a8912a9f931dc8af1d7f9c77bf7ebf758f0331"
+      ],
+      "right": [
+        5790,
+        "408efe0b4953e30a272b4826bb4d730454a4c6e08236a76921cabdf5810d292e"
+      ],
+      "old": {
+        "part": "named-input-extensible-package-0000",
+        "path": "data/desugar/extensible-package-corpus.json",
+        "original": [
+          5702,
+          "1b2c849419366211833f4c1963ef096c13bea8e5e974f75672a8e6207eb4ba2b"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "c3": {
+        "part": "named-input-extensible-package-0000",
+        "path": "data/desugar/extensible-package-corpus.json",
+        "original": [
+          5789,
+          "86c535bf7db149bac5dab3ca0a2e5ec79e72a2982caa357f32f50e86d53e80ee"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-extensible-package-0000",
+      "path": "data/desugar/extensible-package-proof/input-0000/exchange/stdlib.json",
+      "left": [
+        21002,
+        "eabab240fb0da2e891245884d17a0e22cf7c7880fe58b07c68af152bdd28fdd9"
+      ],
+      "right": [
+        21002,
+        "6f5ffe46522818b3f6806213f1ed3d609ab2c95c23b2d22af9e26d677b7a86e2"
+      ],
+      "old": {
+        "part": "named-input-extensible-package-0000",
+        "path": "data/desugar/extensible-package-stdlib.json",
+        "original": [
+          21001,
+          "b93180e9d2833865f9f56ccc82d8e1ffff059ea91681c1b8a26e4f682eeb786b"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "c3": {
+        "part": "named-input-extensible-package-0000",
+        "path": "data/desugar/extensible-package-stdlib.json",
+        "original": [
+          21001,
+          "eaf2708803a6c8938b1003f7f510050423b65e9553be4a13bb7bad6d317466d2"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-extensible-package-0000",
+      "path": "data/desugar/extensible-package-stdlib.json",
+      "left": [
+        21001,
+        "b93180e9d2833865f9f56ccc82d8e1ffff059ea91681c1b8a26e4f682eeb786b"
+      ],
+      "right": [
+        21001,
+        "eaf2708803a6c8938b1003f7f510050423b65e9553be4a13bb7bad6d317466d2"
+      ],
+      "old": {
+        "part": "named-input-extensible-package-0000",
+        "path": "data/desugar/extensible-package-stdlib.json",
+        "original": [
+          21001,
+          "b93180e9d2833865f9f56ccc82d8e1ffff059ea91681c1b8a26e4f682eeb786b"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-extensible-package-0000",
+        "path": "data/desugar/extensible-package-stdlib.json",
+        "original": [
+          21001,
+          "eaf2708803a6c8938b1003f7f510050423b65e9553be4a13bb7bad6d317466d2"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-generated-record-property-0000",
+      "path": "data/desugar/generated-record-property-builtins.json",
+      "left": [
+        3088,
+        "e589cebf4c04621817d46fa782f187eb960991166926a0d35b8534666a4db593"
+      ],
+      "right": [
+        3088,
+        "5a33f6eac11c95d591e5f3f6a06eebbe7eafdca5f22092471e394347fbeb49c0"
+      ],
+      "old": {
+        "part": "named-input-generated-record-property-0000",
+        "path": "data/desugar/generated-record-property-builtins.json",
+        "original": [
+          3088,
+          "e589cebf4c04621817d46fa782f187eb960991166926a0d35b8534666a4db593"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-generated-record-property-0000",
+        "path": "data/desugar/generated-record-property-builtins.json",
+        "original": [
+          3088,
+          "5a33f6eac11c95d591e5f3f6a06eebbe7eafdca5f22092471e394347fbeb49c0"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-generated-record-property-0000",
+      "path": "data/desugar/generated-record-property-corpus.json",
+      "left": [
+        192001,
+        "e51214f5110abfb5ce0851e6540218388790e22da2455909fac78f9098b25d27"
+      ],
+      "right": [
+        192952,
+        "e913a453b10f9453b6c708d16c2b9bcc69cb0f613b214d8e27616439a46b3774"
+      ],
+      "old": {
+        "part": "named-input-generated-record-property-0000",
+        "path": "data/desugar/generated-record-property-corpus.json",
+        "original": [
+          192001,
+          "e51214f5110abfb5ce0851e6540218388790e22da2455909fac78f9098b25d27"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-generated-record-property-0000",
+        "path": "data/desugar/generated-record-property-corpus.json",
+        "original": [
+          192952,
+          "e913a453b10f9453b6c708d16c2b9bcc69cb0f613b214d8e27616439a46b3774"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-generated-record-property-0000",
+      "path": "data/desugar/generated-record-property-coverage.json",
+      "left": [
+        2791,
+        "a707ebd8aff49bd9750cd5cbb914523e9fa6d12c62e96964d0256a7683861161"
+      ],
+      "right": [
+        2791,
+        "5c63fa9c2d5d01f5dfa0e6f23508c0302241f19710399796923b9997aa3f2d35"
+      ],
+      "old": {
+        "part": "named-input-generated-record-property-0000",
+        "path": "data/desugar/generated-record-property-coverage.json",
+        "original": [
+          2791,
+          "a707ebd8aff49bd9750cd5cbb914523e9fa6d12c62e96964d0256a7683861161"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-generated-record-property-0000",
+        "path": "data/desugar/generated-record-property-coverage.json",
+        "original": [
+          2791,
+          "5c63fa9c2d5d01f5dfa0e6f23508c0302241f19710399796923b9997aa3f2d35"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-generated-record-property-0000",
+      "path": "data/desugar/generated-record-property-proof/input-0000/exchange/builtins.json",
+      "left": [
+        3089,
+        "7d9935635256aa7d5ea208349188924ecee7407699ce2e70ff3dd8a30d20633d"
+      ],
+      "right": [
+        3089,
+        "d145118a5ebf2f5150e07ca4dfe6e1a13a9f4af06396a9a40b177c68e794c948"
+      ],
+      "old": {
+        "part": "named-input-generated-record-property-0000",
+        "path": "data/desugar/generated-record-property-builtins.json",
+        "original": [
+          3088,
+          "e589cebf4c04621817d46fa782f187eb960991166926a0d35b8534666a4db593"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "c3": {
+        "part": "named-input-generated-record-property-0000",
+        "path": "data/desugar/generated-record-property-builtins.json",
+        "original": [
+          3088,
+          "5a33f6eac11c95d591e5f3f6a06eebbe7eafdca5f22092471e394347fbeb49c0"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-generated-record-property-0000",
+      "path": "data/desugar/generated-record-property-proof/input-0000/exchange/corpus.json",
+      "left": [
+        192002,
+        "d3185331dce9797d62f77bd6523c3c8c64edd92b3618c3696acb85018bc8592f"
+      ],
+      "right": [
+        192953,
+        "60c72683afbaa2e20fd904a7a0e46c4156c116e1c9b3ca202bcee0252993df0f"
+      ],
+      "old": {
+        "part": "named-input-generated-record-property-0000",
+        "path": "data/desugar/generated-record-property-corpus.json",
+        "original": [
+          192001,
+          "e51214f5110abfb5ce0851e6540218388790e22da2455909fac78f9098b25d27"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "c3": {
+        "part": "named-input-generated-record-property-0000",
+        "path": "data/desugar/generated-record-property-corpus.json",
+        "original": [
+          192952,
+          "e913a453b10f9453b6c708d16c2b9bcc69cb0f613b214d8e27616439a46b3774"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-generated-record-property-0000",
+      "path": "data/desugar/generated-record-property-proof/input-0000/exchange/stdlib.json",
+      "left": [
+        32072,
+        "4ad25e519a6b2ace6c19ea463ffc46d90b4aacb9c0e8bf5d83e365cac00e61b1"
+      ],
+      "right": [
+        32072,
+        "5e1b03fc082897d5158f80b03e38ed0927912663f49717c9a870a41899e78868"
+      ],
+      "old": {
+        "part": "named-input-generated-record-property-0000",
+        "path": "data/desugar/generated-record-property-stdlib.json",
+        "original": [
+          32071,
+          "7f51d245a14302f9350d2823d02c57f3b681719eac6be008f8e74f2f0c3a3717"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "c3": {
+        "part": "named-input-generated-record-property-0000",
+        "path": "data/desugar/generated-record-property-stdlib.json",
+        "original": [
+          32071,
+          "66ca55b4d98c4032d16d43ae402c33170877106220adf6b3888d6c313ccb137a"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-generated-record-property-0000",
+      "path": "data/desugar/generated-record-property-stdlib.json",
+      "left": [
+        32071,
+        "7f51d245a14302f9350d2823d02c57f3b681719eac6be008f8e74f2f0c3a3717"
+      ],
+      "right": [
+        32071,
+        "66ca55b4d98c4032d16d43ae402c33170877106220adf6b3888d6c313ccb137a"
+      ],
+      "old": {
+        "part": "named-input-generated-record-property-0000",
+        "path": "data/desugar/generated-record-property-stdlib.json",
+        "original": [
+          32071,
+          "7f51d245a14302f9350d2823d02c57f3b681719eac6be008f8e74f2f0c3a3717"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-generated-record-property-0000",
+        "path": "data/desugar/generated-record-property-stdlib.json",
+        "original": [
+          32071,
+          "66ca55b4d98c4032d16d43ae402c33170877106220adf6b3888d6c313ccb137a"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-checked-index-replay-0000",
+      "path": "data/desugar/checked-index-replay-builtins.json",
+      "left": [
+        1560,
+        "e88ee4bd798da99e2b603c3062877934686acb5a19d85f322e0d731ee18e1405"
+      ],
+      "right": [
+        1560,
+        "f3c76d19e1efa0bcc0e2cf5d626eb6e7577de64ca75dc26359b3d38ab428bce5"
+      ],
+      "old": {
+        "part": "named-input-checked-index-replay-0000",
+        "path": "data/desugar/checked-index-replay-builtins.json",
+        "original": [
+          1560,
+          "e88ee4bd798da99e2b603c3062877934686acb5a19d85f322e0d731ee18e1405"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-checked-index-replay-0000",
+        "path": "data/desugar/checked-index-replay-builtins.json",
+        "original": [
+          1560,
+          "f3c76d19e1efa0bcc0e2cf5d626eb6e7577de64ca75dc26359b3d38ab428bce5"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-checked-index-replay-0000",
+      "path": "data/desugar/checked-index-replay-corpus.json",
+      "left": [
+        8487,
+        "811b34f2c77fc177abae3faf6a4d1f0ebd6956526a94bdc3f369d8290382c065"
+      ],
+      "right": [
+        8545,
+        "28b87f941061929cbfe885e9d2087a126898fe70a0566946191f8e78b38ec3f7"
+      ],
+      "old": {
+        "part": "named-input-checked-index-replay-0000",
+        "path": "data/desugar/checked-index-replay-corpus.json",
+        "original": [
+          8487,
+          "811b34f2c77fc177abae3faf6a4d1f0ebd6956526a94bdc3f369d8290382c065"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-checked-index-replay-0000",
+        "path": "data/desugar/checked-index-replay-corpus.json",
+        "original": [
+          8545,
+          "28b87f941061929cbfe885e9d2087a126898fe70a0566946191f8e78b38ec3f7"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-checked-index-replay-0000",
+      "path": "data/desugar/checked-index-replay-proof/input-0000/exchange/builtins.json",
+      "left": [
+        1561,
+        "ff082690a338d92681e5405e1f911d561dd4ca5dfe30d4d9ea30f9099e91f492"
+      ],
+      "right": [
+        1561,
+        "0e98b0a06cb27e6f9c27cba11ea4a0ba15f549611dabefc781a55e3f5db7246a"
+      ],
+      "old": {
+        "part": "named-input-checked-index-replay-0000",
+        "path": "data/desugar/checked-index-replay-builtins.json",
+        "original": [
+          1560,
+          "e88ee4bd798da99e2b603c3062877934686acb5a19d85f322e0d731ee18e1405"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "c3": {
+        "part": "named-input-checked-index-replay-0000",
+        "path": "data/desugar/checked-index-replay-builtins.json",
+        "original": [
+          1560,
+          "f3c76d19e1efa0bcc0e2cf5d626eb6e7577de64ca75dc26359b3d38ab428bce5"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-checked-index-replay-0000",
+      "path": "data/desugar/checked-index-replay-proof/input-0000/exchange/corpus.json",
+      "left": [
+        8488,
+        "ff5f62a5340c801917cc01ef31824f753f9fe48a8e25eb34bf9c86e5d89e77aa"
+      ],
+      "right": [
+        8546,
+        "ee949e4c7d526e749b187bd63c46f206e271682e2067f8b1d9b6428b6896f2d3"
+      ],
+      "old": {
+        "part": "named-input-checked-index-replay-0000",
+        "path": "data/desugar/checked-index-replay-corpus.json",
+        "original": [
+          8487,
+          "811b34f2c77fc177abae3faf6a4d1f0ebd6956526a94bdc3f369d8290382c065"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "c3": {
+        "part": "named-input-checked-index-replay-0000",
+        "path": "data/desugar/checked-index-replay-corpus.json",
+        "original": [
+          8545,
+          "28b87f941061929cbfe885e9d2087a126898fe70a0566946191f8e78b38ec3f7"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-checked-index-replay-0000",
+      "path": "data/desugar/checked-index-replay-proof/input-0000/exchange/stdlib.json",
+      "left": [
+        25644,
+        "46c422af357ea528832360b6c824c8408bd72b3a71b98295f341cafbf2faeb2a"
+      ],
+      "right": [
+        25644,
+        "a5ffb46e148e2d232f1f50689664349ac55b1bcbf4488eb59a9f4cc8897c0d29"
+      ],
+      "old": {
+        "part": "named-input-checked-index-replay-0000",
+        "path": "data/desugar/checked-index-replay-stdlib.json",
+        "original": [
+          25643,
+          "c16877cf7dc43f9ec11182c332bfc941a590aab61553da4aacffab7d51dab4d4"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "c3": {
+        "part": "named-input-checked-index-replay-0000",
+        "path": "data/desugar/checked-index-replay-stdlib.json",
+        "original": [
+          25643,
+          "3c29880b71f17b3d142f22d99004cf3f925e2b209a4350ea00ce058c81a031c0"
+        ],
+        "mode": "same bytes with one appended LF"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "named-input-checked-index-replay-0000",
+      "path": "data/desugar/checked-index-replay-stdlib.json",
+      "left": [
+        25643,
+        "c16877cf7dc43f9ec11182c332bfc941a590aab61553da4aacffab7d51dab4d4"
+      ],
+      "right": [
+        25643,
+        "3c29880b71f17b3d142f22d99004cf3f925e2b209a4350ea00ce058c81a031c0"
+      ],
+      "old": {
+        "part": "named-input-checked-index-replay-0000",
+        "path": "data/desugar/checked-index-replay-stdlib.json",
+        "original": [
+          25643,
+          "c16877cf7dc43f9ec11182c332bfc941a590aab61553da4aacffab7d51dab4d4"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-checked-index-replay-0000",
+        "path": "data/desugar/checked-index-replay-stdlib.json",
+        "original": [
+          25643,
+          "3c29880b71f17b3d142f22d99004cf3f925e2b209a4350ea00ce058c81a031c0"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    },
+    {
+      "part": "interval-manifest-0000",
+      "path": "data/desugar/independent-program-corpus.json",
+      "left": [
+        4371,
+        "c2ea209f8306e7e1e19212f8281216f8de1324de3d9fb69d827c11ab71130834"
+      ],
+      "right": [
+        4400,
+        "6fd4e4cb6bd74d40930f4b75d9920ae80e32853a420df0132a1fd88cbf9e24ec"
+      ],
+      "old": {
+        "part": "named-input-independent-program-0000",
+        "path": "data/desugar/independent-program-corpus.json",
+        "original": [
+          4371,
+          "c2ea209f8306e7e1e19212f8281216f8de1324de3d9fb69d827c11ab71130834"
+        ],
+        "mode": "original full bytes"
+      },
+      "c3": {
+        "part": "named-input-independent-program-0000",
+        "path": "data/desugar/independent-program-corpus.json",
+        "original": [
+          4400,
+          "6fd4e4cb6bd74d40930f4b75d9920ae80e32853a420df0132a1fd88cbf9e24ec"
+        ],
+        "mode": "original full bytes"
+      },
+      "meaning_source": "named-materials-reading.json",
+      "additional_original_payload_read": false
+    }
+  ],
+  "references": 96,
+  "interpretation": "各元bytes/SHAを確認した上で、同じ全バイトまたは末尾LF一つ追加の結果が実partのbytes/SHAに完全一致する参照だけを結ぶ。元をもう一度独立読解した件数には加えない。",
+  "designer_acceptance": false
+}

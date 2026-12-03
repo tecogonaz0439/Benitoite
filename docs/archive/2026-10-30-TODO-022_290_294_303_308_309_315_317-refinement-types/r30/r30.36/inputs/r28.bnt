@@ -1,0 +1,11 @@
+function make(n: Integer) -> function(value: Integer) -> Option[Integer{x | x < n}]
+ return lambda(value: Integer) -> Option[Integer{x | x < n}]
+   return Option.None
+  end lambda
+end function
+function main() -> Unit
+ bind g <- make(n: 3)
+ bind c <- g(value: 2)
+ bind s <- Option.isSome(c)
+ ()
+end function

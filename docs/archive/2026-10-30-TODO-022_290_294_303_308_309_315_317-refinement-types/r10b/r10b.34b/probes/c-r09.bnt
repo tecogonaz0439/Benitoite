@@ -1,0 +1,8 @@
+function f(x: Integer) -> Integer
+ bind y <- x + 1
+ bind w <- y * 2
+ return w
+end function
+function main() -> Unit
+  ()
+end function

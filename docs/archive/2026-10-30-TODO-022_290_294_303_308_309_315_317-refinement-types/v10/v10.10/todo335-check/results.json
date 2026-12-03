@@ -1,0 +1,986 @@
+{
+  "schema_version": 1,
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "document_commit": "0facefc36d37d0cf572ebc033bdfa508a806757b",
+  "started_utc": "2026-12-02T18:41:32.235452+00:00",
+  "finished_utc": "2026-12-02T18:41:38.124113+00:00",
+  "limits": {
+    "memory_max": "25769803776",
+    "swap_max": "0"
+  },
+  "binary": {
+    "bytes": 816422176,
+    "sha256": "57bbd1036000762fbd99c68397138447a346b90b9115d0d50d3d0b71359f1219"
+  },
+  "binary_after": {
+    "bytes": 816422176,
+    "sha256": "57bbd1036000762fbd99c68397138447a346b90b9115d0d50d3d0b71359f1219"
+  },
+  "binary_unchanged": true,
+  "cargo_fingerprint": {
+    "bytes": 1937,
+    "sha256": "adce3ab49f9e38dd1dff742ae637435dae360bd1238b437e8d6ef449804e158d"
+  },
+  "features": [
+    "default",
+    "formal-exchange",
+    "gc-mark-sweep"
+  ],
+  "profile": "debug",
+  "embedded_full_candidate_id_confirmed": true,
+  "new_test_runs": {
+    "exact_test_names": 3,
+    "passed": 3,
+    "failed": 0,
+    "each_filtered_out": 2248,
+    "full_regression_rerun": false
+  },
+  "heading_refs": {
+    "dry_run_exit": 0,
+    "run_exit": 0,
+    "checked": 6085,
+    "invalid": 0,
+    "ordinary_script": "scripts/check.sh --level work --base <C3> --only heading_refs"
+  },
+  "translation_blob_matches": true,
+  "heading_levels_order_match": true,
+  "documents": [
+    {
+      "path": "docs/design/02-impl/02-05-typechecker.md",
+      "before": {
+        "bytes": 283437,
+        "sha256": "164b98372a3b9e9d4c67442728c4770377f5c26e7b0ccc3992dd4d1b0b693da9",
+        "blob": "538dda36374251e12b51d50327b394b38eac1fd0"
+      },
+      "after": {
+        "bytes": 283854,
+        "sha256": "2db0fd3e846a37df7369801ae6370d613d41b3fbe2d325db42b43eea2b1fd480",
+        "blob": "e58841c9c18d71c9f5bdf510f8cce6b3d70cd0d9"
+      },
+      "headings_before_sha256": "e57b82c82e09531897794091f8a71f10ce7a56c1a3ad07fb20b133b85d51d570",
+      "headings_after_sha256": "e57b82c82e09531897794091f8a71f10ce7a56c1a3ad07fb20b133b85d51d570",
+      "headings": [
+        [
+          1,
+          "Type checker"
+        ],
+        [
+          2,
+          "Purpose and scope"
+        ],
+        [
+          2,
+          "Background"
+        ],
+        [
+          2,
+          "Specification"
+        ],
+        [
+          3,
+          "Checking unit and procedure"
+        ],
+        [
+          3,
+          "Inputs for mandatory Scope checking"
+        ],
+        [
+          3,
+          "Scope and guarantees of interval analysis"
+        ],
+        [
+          3,
+          "Internal inputs for interval analysis"
+        ],
+        [
+          3,
+          "Closed-interval domain for interval analysis"
+        ],
+        [
+          3,
+          "Local environment for interval analysis"
+        ],
+        [
+          3,
+          "Single comparisons and if joins in interval analysis"
+        ],
+        [
+          3,
+          "Short-circuiting and compound conditions in interval analysis"
+        ],
+        [
+          3,
+          "match and guards in interval analysis"
+        ],
+        [
+          3,
+          "Integer64 arithmetic in interval analysis"
+        ],
+        [
+          3,
+          "Standard Range calls in interval analysis"
+        ],
+        [
+          3,
+          "Direct shift arguments in interval analysis"
+        ],
+        [
+          3,
+          "Independent inputs and separate bodies in interval analysis"
+        ],
+        [
+          3,
+          "Driver and budgets for interval analysis"
+        ],
+        [
+          3,
+          "Aggregating interval analysis reports"
+        ],
+        [
+          3,
+          "Expression identity in interval analysis"
+        ],
+        [
+          3,
+          "Output"
+        ],
+        [
+          3,
+          "Contract names and deferred calls"
+        ],
+        [
+          3,
+          "Declaration checks"
+        ],
+        [
+          3,
+          "Implementation checks"
+        ],
+        [
+          3,
+          "Constant checking and evaluation"
+        ],
+        [
+          3,
+          "Representation of types and effects"
+        ],
+        [
+          3,
+          "Kinds of constraints"
+        ],
+        [
+          3,
+          "Constraint generation"
+        ],
+        [
+          3,
+          "Position checks"
+        ],
+        [
+          3,
+          "Generating refinement obligations"
+        ],
+        [
+          3,
+          "Value terms and binding relations"
+        ],
+        [
+          3,
+          "Simultaneous substitution at calls"
+        ],
+        [
+          3,
+          "Constraint solving"
+        ],
+        [
+          3,
+          "Determining refinement layers"
+        ],
+        [
+          3,
+          "Destination-driven type arguments and element types"
+        ],
+        [
+          3,
+          "Closing call result types"
+        ],
+        [
+          3,
+          "Joining types with refinements"
+        ],
+        [
+          3,
+          "Branch and matching facts"
+        ],
+        [
+          3,
+          "Structural decomposition of refinement obligations"
+        ],
+        [
+          3,
+          "Variance inference for data and records"
+        ],
+        [
+          3,
+          "Connecting refinement obligations to decision"
+        ],
+        [
+          3,
+          "Implication decision procedure"
+        ],
+        [
+          3,
+          "Decision limits and steps accounting"
+        ],
+        [
+          3,
+          "Diagnostic codes for refinement checking"
+        ],
+        [
+          3,
+          "Typing and planning explicit refinement checks"
+        ],
+        [
+          3,
+          "Resolving type class constraints"
+        ],
+        [
+          3,
+          "Post-body checks"
+        ],
+        [
+          3,
+          "Warnings"
+        ],
+        [
+          3,
+          "Error reporting and continuing checking"
+        ]
+      ],
+      "headings_count_before": 49,
+      "headings_count_after": 49,
+      "same_text_levels_order_before_after": true
+    },
+    {
+      "path": "docs/ja/design/02-impl/02-05-typechecker.md",
+      "before": {
+        "bytes": 332886,
+        "sha256": "82fbe7fc99ade49964569e15252de6f2772ebb691f45e6253f99d873a397e5cc",
+        "blob": "1e827e57d0fbdcb2e35105b7a7f3f303e13c8d0b"
+      },
+      "after": {
+        "bytes": 333290,
+        "sha256": "23ffe77362b1f1dfe17891bc013e548527ffcefd76ae393dc87b9fd4282914de",
+        "blob": "504965387975b35f1205d82582b8e5fa85df132f"
+      },
+      "headings_before_sha256": "147dbeaf9b3c549ebbbbbcbbe0ab010282089b29a59b4523594455df54e5b3b7",
+      "headings_after_sha256": "147dbeaf9b3c549ebbbbbcbbe0ab010282089b29a59b4523594455df54e5b3b7",
+      "headings": [
+        [
+          1,
+          "型検査器"
+        ],
+        [
+          2,
+          "目的と範囲"
+        ],
+        [
+          2,
+          "前提"
+        ],
+        [
+          2,
+          "仕様"
+        ],
+        [
+          3,
+          "検査の単位と手順"
+        ],
+        [
+          3,
+          "Scope の必須判定の入力"
+        ],
+        [
+          3,
+          "区間解析の範囲と保証"
+        ],
+        [
+          3,
+          "区間解析の内部入力"
+        ],
+        [
+          3,
+          "区間解析の閉区間の領域"
+        ],
+        [
+          3,
+          "区間解析の局所環境"
+        ],
+        [
+          3,
+          "区間解析の単一比較とifの合流"
+        ],
+        [
+          3,
+          "区間解析の短絡と複合条件"
+        ],
+        [
+          3,
+          "区間解析のmatchとguard"
+        ],
+        [
+          3,
+          "区間解析のInteger64算術"
+        ],
+        [
+          3,
+          "区間解析のRangeの標準呼び出し"
+        ],
+        [
+          3,
+          "区間解析のシフトの直接引数"
+        ],
+        [
+          3,
+          "区間解析の独立入力と別本体"
+        ],
+        [
+          3,
+          "区間解析の駆動と予算"
+        ],
+        [
+          3,
+          "区間解析の報告の集計"
+        ],
+        [
+          3,
+          "区間解析の式の識別"
+        ],
+        [
+          3,
+          "出力"
+        ],
+        [
+          3,
+          "契約名と保留した呼び出し"
+        ],
+        [
+          3,
+          "宣言の検査"
+        ],
+        [
+          3,
+          "実装の検査"
+        ],
+        [
+          3,
+          "定数の検査と評価"
+        ],
+        [
+          3,
+          "型とエフェクトの表現"
+        ],
+        [
+          3,
+          "制約の種類"
+        ],
+        [
+          3,
+          "制約の生成"
+        ],
+        [
+          3,
+          "書く位置の検査"
+        ],
+        [
+          3,
+          "篩の義務の生成"
+        ],
+        [
+          3,
+          "値の項と束縛の関係"
+        ],
+        [
+          3,
+          "呼び出しの同時代入"
+        ],
+        [
+          3,
+          "制約の解決"
+        ],
+        [
+          3,
+          "篩の層の決定"
+        ],
+        [
+          3,
+          "行き先から選ぶ型引数と要素型"
+        ],
+        [
+          3,
+          "呼び出しの結果型の閉じ方"
+        ],
+        [
+          3,
+          "篩を含む型の合流"
+        ],
+        [
+          3,
+          "分岐と照合の事実"
+        ],
+        [
+          3,
+          "篩の義務の構造の分解"
+        ],
+        [
+          3,
+          "data とレコードの変性の推論"
+        ],
+        [
+          3,
+          "篩の義務から判定への接続"
+        ],
+        [
+          3,
+          "含意の判定の手続き"
+        ],
+        [
+          3,
+          "判定の上限と steps の計上"
+        ],
+        [
+          3,
+          "篩の検査の診断コード"
+        ],
+        [
+          3,
+          "明示的な篩の検査の型付けと計画"
+        ],
+        [
+          3,
+          "型クラスの制約の解決"
+        ],
+        [
+          3,
+          "本体の後の検査"
+        ],
+        [
+          3,
+          "警告"
+        ],
+        [
+          3,
+          "誤りの報告と検査の継続"
+        ]
+      ],
+      "headings_count_before": 49,
+      "headings_count_after": 49,
+      "same_text_levels_order_before_after": true
+    }
+  ],
+  "commands": [
+    {
+      "label": "candidate-identity",
+      "start_utc": "2026-12-02T18:41:32.235575+00:00",
+      "end_utc": "2026-12-02T18:41:32.236796+00:00",
+      "seconds": 0.0012223990634083748,
+      "exit": 0,
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "rev-parse",
+        "HEAD",
+        "HEAD^{tree}"
+      ],
+      "cwd": "<c3-source-tree>",
+      "stdout": {
+        "path": "command-outputs.json",
+        "json_pointer": "/commands/0/stdout",
+        "original": {
+          "bytes": 82,
+          "sha256": "302fec3fcc254f7aa52056a974f1ab8fb24d99176d07c3d28d6c7d3b5c6d822b"
+        },
+        "published": {
+          "bytes": 82,
+          "sha256": "302fec3fcc254f7aa52056a974f1ab8fb24d99176d07c3d28d6c7d3b5c6d822b"
+        },
+        "normalized": false
+      },
+      "stderr": {
+        "path": "command-outputs.json",
+        "json_pointer": "/commands/0/stderr",
+        "original": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "published": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "normalized": false
+      }
+    },
+    {
+      "label": "source-clean",
+      "start_utc": "2026-12-02T18:41:32.236906+00:00",
+      "end_utc": "2026-12-02T18:41:32.472717+00:00",
+      "seconds": 0.23582026315853,
+      "exit": 0,
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "status",
+        "--porcelain=v1",
+        "--untracked-files=all"
+      ],
+      "cwd": "<c3-source-tree>",
+      "stdout": {
+        "path": "command-outputs.json",
+        "json_pointer": "/commands/1/stdout",
+        "original": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "published": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "normalized": false
+      },
+      "stderr": {
+        "path": "command-outputs.json",
+        "json_pointer": "/commands/1/stderr",
+        "original": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "published": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "normalized": false
+      }
+    },
+    {
+      "label": "proof::realize::tests::one_string_length_is_completed_with_ascii",
+      "start_utc": "2026-12-02T18:41:32.940178+00:00",
+      "end_utc": "2026-12-02T18:41:32.942634+00:00",
+      "seconds": 0.0024509120266884565,
+      "exit": 0,
+      "argv": [
+        "<c3-source-tree>/target/debug/deps/benitoite-7effed8d9eb91e4d",
+        "proof::realize::tests::one_string_length_is_completed_with_ascii",
+        "--exact",
+        "--nocapture"
+      ],
+      "cwd": "<c3-source-tree>",
+      "stdout": {
+        "path": "command-outputs.json",
+        "json_pointer": "/commands/2/stdout",
+        "original": {
+          "bytes": 192,
+          "sha256": "b30dad2e6f9c84379a142016e6fffa6c155e1b69487b24a199cea4c75aca33ce"
+        },
+        "published": {
+          "bytes": 192,
+          "sha256": "b30dad2e6f9c84379a142016e6fffa6c155e1b69487b24a199cea4c75aca33ce"
+        },
+        "normalized": false
+      },
+      "stderr": {
+        "path": "command-outputs.json",
+        "json_pointer": "/commands/2/stderr",
+        "original": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "published": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "normalized": false
+      }
+    },
+    {
+      "label": "proof::realize::tests::completed_string_failing_recheck_is_unproved",
+      "start_utc": "2026-12-02T18:41:32.942855+00:00",
+      "end_utc": "2026-12-02T18:41:32.945086+00:00",
+      "seconds": 0.002233527135103941,
+      "exit": 0,
+      "argv": [
+        "<c3-source-tree>/target/debug/deps/benitoite-7effed8d9eb91e4d",
+        "proof::realize::tests::completed_string_failing_recheck_is_unproved",
+        "--exact",
+        "--nocapture"
+      ],
+      "cwd": "<c3-source-tree>",
+      "stdout": {
+        "path": "command-outputs.json",
+        "json_pointer": "/commands/3/stdout",
+        "original": {
+          "bytes": 195,
+          "sha256": "41b24a45614dd7f72d28def0ed927ab2fc28ee8930b224641f8a397638780a9e"
+        },
+        "published": {
+          "bytes": 195,
+          "sha256": "41b24a45614dd7f72d28def0ed927ab2fc28ee8930b224641f8a397638780a9e"
+        },
+        "normalized": false
+      },
+      "stderr": {
+        "path": "command-outputs.json",
+        "json_pointer": "/commands/3/stderr",
+        "original": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "published": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "normalized": false
+      }
+    },
+    {
+      "label": "proof::realize::tests::completed_string_respects_steps",
+      "start_utc": "2026-12-02T18:41:32.945228+00:00",
+      "end_utc": "2026-12-02T18:41:32.947432+00:00",
+      "seconds": 0.0022070829290896654,
+      "exit": 0,
+      "argv": [
+        "<c3-source-tree>/target/debug/deps/benitoite-7effed8d9eb91e4d",
+        "proof::realize::tests::completed_string_respects_steps",
+        "--exact",
+        "--nocapture"
+      ],
+      "cwd": "<c3-source-tree>",
+      "stdout": {
+        "path": "command-outputs.json",
+        "json_pointer": "/commands/4/stdout",
+        "original": {
+          "bytes": 182,
+          "sha256": "0745d422bc08c108a3fa26d71f4a6f0f19c55a09e39505a1561f7aa2b8b54947"
+        },
+        "published": {
+          "bytes": 182,
+          "sha256": "0745d422bc08c108a3fa26d71f4a6f0f19c55a09e39505a1561f7aa2b8b54947"
+        },
+        "normalized": false
+      },
+      "stderr": {
+        "path": "command-outputs.json",
+        "json_pointer": "/commands/4/stderr",
+        "original": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "published": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "normalized": false
+      }
+    },
+    {
+      "label": "fresh-clone",
+      "start_utc": "2026-12-02T18:41:33.409724+00:00",
+      "end_utc": "2026-12-02T18:41:33.426385+00:00",
+      "seconds": 0.016660307999700308,
+      "exit": 0,
+      "argv": [
+        "git",
+        "clone",
+        "--shared",
+        "--no-checkout",
+        "<c3-source-tree>",
+        "<dedicated-check-directory>/source"
+      ],
+      "cwd": "<dedicated-check-directory>",
+      "stdout": {
+        "path": "command-outputs.json",
+        "json_pointer": "/commands/5/stdout",
+        "original": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "published": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "normalized": false
+      },
+      "stderr": {
+        "path": "command-outputs.json",
+        "json_pointer": "/commands/5/stderr",
+        "original": {
+          "bytes": 572,
+          "sha256": "11bbcae7914791577e388e1a806f41ba0e2929239c25192c5bcc55a6f933700d"
+        },
+        "published": {
+          "bytes": 541,
+          "sha256": "899242118f224b330f0cf82721fe874e40df866b06f9f166e0a4f7adadeb60e0"
+        },
+        "normalized": true
+      }
+    },
+    {
+      "label": "fresh-c3-checkout",
+      "start_utc": "2026-12-02T18:41:33.426562+00:00",
+      "end_utc": "2026-12-02T18:41:35.491889+00:00",
+      "seconds": 2.0653336350806057,
+      "exit": 0,
+      "argv": [
+        "git",
+        "checkout",
+        "--detach",
+        "b34f502269fa717c98150c05cc792f2a10e42012"
+      ],
+      "cwd": "<dedicated-check-directory>/source",
+      "stdout": {
+        "path": "command-outputs.json",
+        "json_pointer": "/commands/6/stdout",
+        "original": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "published": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "normalized": false
+      },
+      "stderr": {
+        "path": "command-outputs.json",
+        "json_pointer": "/commands/6/stderr",
+        "original": {
+          "bytes": 79,
+          "sha256": "23867a965eea24236620931cd5bd417841c337700de30bac454a9b005c2f3c9a"
+        },
+        "published": {
+          "bytes": 79,
+          "sha256": "23867a965eea24236620931cd5bd417841c337700de30bac454a9b005c2f3c9a"
+        },
+        "normalized": false
+      }
+    },
+    {
+      "label": "fresh-clean-before-documents",
+      "start_utc": "2026-12-02T18:41:35.492136+00:00",
+      "end_utc": "2026-12-02T18:41:35.970766+00:00",
+      "seconds": 0.4786365609616041,
+      "exit": 0,
+      "argv": [
+        "git",
+        "status",
+        "--porcelain=v1",
+        "--untracked-files=all"
+      ],
+      "cwd": "<dedicated-check-directory>/source",
+      "stdout": {
+        "path": "command-outputs.json",
+        "json_pointer": "/commands/7/stdout",
+        "original": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "published": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "normalized": false
+      },
+      "stderr": {
+        "path": "command-outputs.json",
+        "json_pointer": "/commands/7/stderr",
+        "original": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "published": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "normalized": false
+      }
+    },
+    {
+      "label": "document-diff-scope",
+      "start_utc": "2026-12-02T18:41:35.978777+00:00",
+      "end_utc": "2026-12-02T18:41:36.413544+00:00",
+      "seconds": 0.4347704581450671,
+      "exit": 0,
+      "argv": [
+        "git",
+        "diff",
+        "--name-only"
+      ],
+      "cwd": "<dedicated-check-directory>/source",
+      "stdout": {
+        "path": "command-outputs.json",
+        "json_pointer": "/commands/8/stdout",
+        "original": {
+          "bytes": 85,
+          "sha256": "ce416c54c2566469fe88078a42ce1c40296f4f3f22ac6c1cdf8ec721b2f2126f"
+        },
+        "published": {
+          "bytes": 85,
+          "sha256": "ce416c54c2566469fe88078a42ce1c40296f4f3f22ac6c1cdf8ec721b2f2126f"
+        },
+        "normalized": false
+      },
+      "stderr": {
+        "path": "command-outputs.json",
+        "json_pointer": "/commands/8/stderr",
+        "original": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "published": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "normalized": false
+      }
+    },
+    {
+      "label": "heading-dry-run",
+      "start_utc": "2026-12-02T18:41:36.413856+00:00",
+      "end_utc": "2026-12-02T18:41:36.417783+00:00",
+      "seconds": 0.003927739104256034,
+      "exit": 0,
+      "argv": [
+        "bash",
+        "scripts/check.sh",
+        "--level",
+        "work",
+        "--base",
+        "b34f502269fa717c98150c05cc792f2a10e42012",
+        "--only",
+        "heading_refs",
+        "--dry-run"
+      ],
+      "cwd": "<dedicated-check-directory>/source",
+      "stdout": {
+        "path": "command-outputs.json",
+        "json_pointer": "/commands/9/stdout",
+        "original": {
+          "bytes": 372,
+          "sha256": "71b99068471af87cf7a46371b4173d67376172f6fbfe77a93f889552f2456cac"
+        },
+        "published": {
+          "bytes": 372,
+          "sha256": "71b99068471af87cf7a46371b4173d67376172f6fbfe77a93f889552f2456cac"
+        },
+        "normalized": false
+      },
+      "stderr": {
+        "path": "command-outputs.json",
+        "json_pointer": "/commands/9/stderr",
+        "original": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "published": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "normalized": false
+      }
+    },
+    {
+      "label": "heading-run",
+      "start_utc": "2026-12-02T18:41:36.418035+00:00",
+      "end_utc": "2026-12-02T18:41:37.687660+00:00",
+      "seconds": 1.2696332309860736,
+      "exit": 0,
+      "argv": [
+        "bash",
+        "scripts/check.sh",
+        "--level",
+        "work",
+        "--base",
+        "b34f502269fa717c98150c05cc792f2a10e42012",
+        "--only",
+        "heading_refs"
+      ],
+      "cwd": "<dedicated-check-directory>/source",
+      "stdout": {
+        "path": "command-outputs.json",
+        "json_pointer": "/commands/10/stdout",
+        "original": {
+          "bytes": 462,
+          "sha256": "d6579465c2ef7f9791483826bc61bdbb1f4f7a5fa7280e89214a34be2645651f"
+        },
+        "published": {
+          "bytes": 462,
+          "sha256": "d6579465c2ef7f9791483826bc61bdbb1f4f7a5fa7280e89214a34be2645651f"
+        },
+        "normalized": false
+      },
+      "stderr": {
+        "path": "command-outputs.json",
+        "json_pointer": "/commands/10/stderr",
+        "original": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "published": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "normalized": false
+      }
+    },
+    {
+      "label": "document-diff-scope-after",
+      "start_utc": "2026-12-02T18:41:37.688113+00:00",
+      "end_utc": "2026-12-02T18:41:38.123748+00:00",
+      "seconds": 0.4356431949418038,
+      "exit": 0,
+      "argv": [
+        "git",
+        "diff",
+        "--name-only"
+      ],
+      "cwd": "<dedicated-check-directory>/source",
+      "stdout": {
+        "path": "command-outputs.json",
+        "json_pointer": "/commands/11/stdout",
+        "original": {
+          "bytes": 85,
+          "sha256": "ce416c54c2566469fe88078a42ce1c40296f4f3f22ac6c1cdf8ec721b2f2126f"
+        },
+        "published": {
+          "bytes": 85,
+          "sha256": "ce416c54c2566469fe88078a42ce1c40296f4f3f22ac6c1cdf8ec721b2f2126f"
+        },
+        "normalized": false
+      },
+      "stderr": {
+        "path": "command-outputs.json",
+        "json_pointer": "/commands/11/stderr",
+        "original": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "published": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "normalized": false
+      }
+    }
+  ],
+  "raw_receipt": {
+    "bytes": 32425,
+    "sha256": "e85452bb065918466ec8bce419f0ffeac06e5101224585a2ea3903e17d03e73c"
+  },
+  "scope": "C3既存テスト実体の3試験とC3+確定二文書のheading_refsのみ。source-identityにより0faceの検査入力集合と同一。全受入記録の木全体の同一性は主張しない。",
+  "not_performed": [
+    "ビルド",
+    "退避depsの復元・削除",
+    "全比較",
+    "C2通常/heap/stress回帰の再実行",
+    "候補P・既存作業木・本番TODOの編集"
+  ]
+}

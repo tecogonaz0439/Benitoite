@@ -1,0 +1,80 @@
+{
+  "head": "53d7fb9338e92a717e44ed5c7b18cdc3179df5ba",
+  "machine": "mpgz690edgew",
+  "rustc": "1.98.1 (48a229cea 2026-09-01)",
+  "lean": "4.34.1 (Lake 5.0.0-src+5045d00)",
+  "uncommittedSourceDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "input": {
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r70/r70.24/sources/disequality-10.bnt",
+    "bytes": 473,
+    "sha256": "609923dc48bea80225206f0c8ac65b2a7a4c4384ba4453baf83ae98465628871"
+  },
+  "binaries": {
+    "benitoite": {
+      "bytes": 653132864,
+      "sha256": "8f7bc6454903fcaaf8392fa5361b09709f54fae8cb42b8e7daab0b946bbcd1b0"
+    },
+    "surfaceCheck": {
+      "bytes": 211100088,
+      "sha256": "8db8700c43fedcc31ed91c30ec7bf9d93ea9d32c9a926eb4f537586ac724fe58"
+    }
+  },
+  "report": {
+    "bytes": 67106,
+    "sha256": "497f960fd6d260762df6bd244f2114dcf08e072f07c49d6fa95b384400c6baf0",
+    "exit": 0
+  },
+  "rustStatus": "accepted",
+  "leanStatus": "accepted",
+  "resultOk": true,
+  "proofExchange": {
+    "stage": "rechecked",
+    "rejectedCertificates": 0,
+    "aboveProductionLimit": 0,
+    "comparisonLimitExceeded": 0
+  },
+  "queries": [
+    {
+      "index": 0,
+      "productionLimit": 100000,
+      "comparisonLimit": 1000000,
+      "status": "proved",
+      "usedOperations": 27937
+    },
+    {
+      "index": 1,
+      "productionLimit": 100000,
+      "comparisonLimit": 1000000,
+      "status": "proved",
+      "usedOperations": 27937
+    },
+    {
+      "index": 2,
+      "productionLimit": 100000,
+      "comparisonLimit": 1000000,
+      "status": "proved",
+      "usedOperations": 27937
+    },
+    {
+      "index": 3,
+      "productionLimit": 100000,
+      "comparisonLimit": 1000000,
+      "status": "proved",
+      "usedOperations": 27937
+    },
+    {
+      "index": 4,
+      "productionLimit": 100000,
+      "comparisonLimit": 1000000,
+      "status": "proved",
+      "usedOperations": 27937
+    },
+    {
+      "index": 5,
+      "productionLimit": 100000,
+      "comparisonLimit": 1000000,
+      "status": "proved",
+      "usedOperations": 27937
+    }
+  ]
+}

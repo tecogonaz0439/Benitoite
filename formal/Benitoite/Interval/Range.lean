@@ -6,8 +6,8 @@ import Benitoite.Interval.Flow
 解決済みの標準束縛に付く規則を具体環境から選び、成功値の三欄・表現可能性・
 射影の所属を証明する。表層の呼び出しと Result の腕の評価から局所の
 前提を構成し、解析の駆動への接続とは区別する
-（設計書 01-12「区間解析のRangeの評価規則と小モデル」
-「区間解析の同じ成功値の直接射影」）。
+（設計書 01-12「Range evaluation rules and small model in interval analysis」
+「Direct projection of the same success value in interval analysis」）。
 -/
 namespace Benitoite.Interval
 open Benitoite.Release Benitoite.Surface

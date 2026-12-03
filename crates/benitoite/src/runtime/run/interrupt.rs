@@ -1,4 +1,4 @@
-//! プロセスの中断の印とシグナルの登録（設計書 02-09「中断の要求」）。
+//! プロセスの中断の印とシグナルの登録（設計書 02-09「Interrupt requests」）。
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -46,7 +46,7 @@ pub(super) fn register() -> std::io::Result<Box<dyn InterruptSource>> {
     };
     for signal in [signal_hook::consts::SIGINT, signal_hook::consts::SIGTERM] {
         // 既定動作の条件を先に調べる。一度目に立てた印で同じ要求が即時終了しない
-        // （signal-hook の flag の登録順、設計書 02-09「中断の要求」）。
+        // （signal-hook の flag の登録順、設計書 02-09「Interrupt requests」）。
         source
             .registrations
             .push(signal_hook::flag::register_conditional_default(

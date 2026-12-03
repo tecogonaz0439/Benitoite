@@ -1,0 +1,9 @@
+record Span
+  low: Integer
+  high: Integer{h | low <= h}
+end record
+
+function main() -> Unit
+  bind s <- Span(low: 1, high: false)
+  ()
+end function

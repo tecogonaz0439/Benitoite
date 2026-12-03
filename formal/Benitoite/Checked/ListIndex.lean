@@ -4,7 +4,7 @@ import Std
 # Listの添字の検査の独立した小モデル
 
 成功値は対象と添字と要素を保持し、失敗値は添字と長さだけを持つ。
-実装との対応の条件は設計書 01-12「検査済みの値の独立した小モデル」に従う。
+実装との対応の条件は設計書 01-12「Standalone small models of checked values」に従う。
 -/
 namespace Benitoite.Checked.ListIndex
 

@@ -1,0 +1,17 @@
+data Sh
+  Circle(Integer{v | 0 < v})
+  Sq(Integer)
+end data
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function f(c: Boolean) -> Unit
+  bind s <- if c then Sh.Circle(1) else Sh.Sq(-1) end if
+  match s with
+    case Sh.Circle(r) -> ()
+    case Sh.Sq(r) -> needPos(n: r)
+  end match
+end function
+function main() -> Unit
+  ()
+end function

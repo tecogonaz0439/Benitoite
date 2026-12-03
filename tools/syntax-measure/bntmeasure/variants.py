@@ -2,7 +2,7 @@
 """構文の案（V00〜V15）の定義。
 
 各案は、基準の文法（V00。2026-09-29 の構文の変更の前の、設計書 01-01 の字句の規則と
-01-02「初回リリース版の文法の全体」。syntax_engine.py と variants/V00/baseline-syntax.md に凍結した）に
+01-02 の見出し `初回リリース版の文法の全体`。syntax_engine.py と variants/V00/baseline-syntax.md に凍結した）に
 「差分」（PATCHES）を当てたものとして、データで表す。差分が変えるのは、キーワードの集合、記号の集合、
 改行による区切りの規則の字句の集合、ブロックを開く語、EBNF の規則の置き換えと追加、
 予約語の診断の表である。V01（C 系の構文の全体）だけは、EBNF を別のファイル（variants/V01/grammar.ebnf）に置く。
@@ -298,7 +298,7 @@ class Variant:
         self.features = set()
         self.keywords = set(E.BASELINE_KEYWORDS)
         self.symbols = list(E.BASELINE_SYMBOLS)
-        # 変更前の 01-01「改行による区切り」の規則 2 に挙がる const と effect は、変更前の grammar_check.py の表にはないので加える
+        # 変更前の 01-01「Line breaks as separators」の規則 2 に挙がる const と effect は、変更前の grammar_check.py の表にはないので加える
         self.rule2 = set(E.BASELINE_RULE2) | {'const', 'effect'}
         self.rule3 = set(E.BASELINE_RULE3)
         self.block_keywords = set(E.BASELINE_BLOCK_KEYWORDS)
@@ -391,7 +391,7 @@ class Variant:
 
 
 def symbol_hints(v):
-    """他の言語の記号を書いたときの字句の誤りの診断（設計書 01-01「演算子と区切り記号」の修正案）。
+    """他の言語の記号を書いたときの字句の誤りの診断（設計書 01-01「Operators and delimiters」の修正案）。
 
     案がその記号を正しい字句にしたときは、表から除く。
     """

@@ -4,7 +4,7 @@
 区間解析の局所記録（`Interval.RangeState`）と Scope の成功の局所解析（`Scope.Inference`）が共有する
 束縛番号の土台である。定義は `Interval.RangeState` にあったものを変えずに移した。区間解析の評価関係に
 依存しないので、Scope の局所解析は区間解析の評価関係を import せずにこの土台を使える
-（設計書 01-12「区間解析の同じ成功値の直接射影」）。
+（設計書 01-12「Direct projection of the same success value in interval analysis」）。
 -/
 namespace Benitoite.Interval
 

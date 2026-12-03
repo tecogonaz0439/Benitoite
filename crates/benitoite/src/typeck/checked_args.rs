@@ -1,16 +1,19 @@
-//! 型検査済みの直接呼び出しの定数引数を追加検査する（設計書 02-05「本体の後の検査」）。
+//! 型検査済みの直接呼び出しの定数引数を追加検査する（設計書 02-05「Post-body checks」）。
 
 use super::consts::{self, ConstKnowledge, EvalBudget};
 use super::decls::Decls;
 use crate::base::BindingId;
 use crate::builtins::{checked_regex, checked_scope};
+use crate::diag::scope_warnings;
 use crate::diag::{DiagBuilder, DiagCode};
 use crate::syntax::ast::{Block, CallExpr, Expr};
 use crate::types::ConstValue;
+use crate::types::scope::HostPattern;
+use crate::types::scope::warnings::mapped_only;
 use std::collections::{BTreeMap, BTreeSet};
 
 // 暫定の組み立て予算。定数取得の64 MiBとは独立に数える
-// （設計書 02-05「定数の検査と評価」）。
+// （設計書 02-05「Constant checking and evaluation」）。
 const REGEX_PATTERN_BYTES: usize = 1024 * 1024;
 const REGEX_TOTAL_BYTES: usize = 8 * 1024 * 1024;
 const REGEX_PATTERN_COUNT: usize = 256;
@@ -120,6 +123,9 @@ enum Target {
     Regex,
     Host,
     Path,
+    /// 旧の `Scope.checkPathIn`。字面の検査は `checkPath` と同じで、At への案内だけが違う。
+    PathIn,
+    PathAt,
     Endpoint,
     Request,
 }
@@ -131,7 +137,8 @@ impl Target {
             ("Benitoite.Scope.checkHost", Self::Host),
             ("Benitoite.Scope.checkPath", Self::Path),
             ("Benitoite.Scope.checkEndpoint", Self::Endpoint),
-            ("Benitoite.Scope.checkPathIn", Self::Path),
+            ("Benitoite.Scope.checkPathIn", Self::PathIn),
+            ("Benitoite.Scope.checkPathInAt", Self::PathAt),
             ("Benitoite.Network.Http.checkRequestIn", Self::Request),
         ]
         .into_iter()
@@ -143,7 +150,8 @@ impl Target {
     fn argument(self, call: &CallExpr, slot: usize) -> Option<&Expr> {
         let parameters: &[Option<(usize, &str)>] = match self {
             Self::Host => &[Some((0, "pattern")), Some((1, "host"))],
-            Self::Path => &[Some((0, "pattern")), Some((1, "path"))],
+            Self::Path | Self::PathIn => &[Some((0, "pattern")), Some((1, "path"))],
+            Self::PathAt => &[Some((1, "pattern")), Some((2, "path"))],
             Self::Endpoint => &[
                 Some((0, "hostPattern")),
                 Some((1, "host")),
@@ -208,18 +216,88 @@ fn check_scope(d: &mut Decls<'_>, call: &CallExpr, target: Target, state: &mut C
     let minimum = iter.next().and_then(known_integer);
     let maximum = iter.next().and_then(known_integer);
     let port = iter.next().and_then(known_integer);
+    if matches!(target, Target::Host | Target::Endpoint | Target::Request) {
+        mapped_host_pattern(d, state, &values);
+    }
     let result = match target {
         Target::Host => checked_scope::check_host(pattern, input),
-        Target::Path => checked_scope::check_path(pattern, input),
+        Target::Path | Target::PathIn => checked_scope::check_path(pattern, input),
+        Target::PathAt => super::scope::check_at_path(pattern, input).map(|()| None),
         Target::Endpoint | Target::Request => {
             checked_scope::check_endpoint(pattern, input, minimum, maximum, port)
         }
         Target::Regex => return,
     };
     // 位置は契約順に引き直す。取得の予算を消費したソース順とは別に保つ。
-    if let Err(failure) = result {
-        scope_diagnostic(d, state, call, target, failure, &values);
+    match result {
+        Err(failure) => scope_diagnostic(d, state, call, target, failure, &values),
+        // 形式不良と E0462 を先に報告し、受理する At にだけ起点の違いを警告する（設計書 02-05「Post-body checks」）。
+        Ok(_) if matches!(target, Target::PathAt) => path_base_warning(d, state, &values),
+        Ok(_) => {}
     }
+}
+
+// 既知の host の条件が IPv4 射影の IPv6 だけを表すなら、pattern の引数を元指定として
+// W0405 を出す。実行時の入口と同じ解析で読み、対象・ポートの失敗とは独立に判定する。
+// 未知・解析できない条件には出さない（設計書 02-10「Handling warnings」、03-06「Scope」）。
+fn mapped_host_pattern(
+    d: &mut Decls<'_>,
+    state: &mut CheckedArgsState,
+    values: &[ConstKnowledge; 5],
+) {
+    let Some(ConstKnowledge::Known {
+        value: ConstValue::String(pattern),
+        argument_span,
+        const_origins,
+    }) = values.first()
+    else {
+        return;
+    };
+    if !HostPattern::parse(pattern).is_ok_and(|pattern| mapped_only(&pattern)) {
+        return;
+    }
+    let diagnostic = origin_labels(
+        d,
+        state,
+        scope_warnings::mapped_host_warning(*argument_span),
+        const_origins,
+    );
+    scope_warnings::push_mapped_host_warning(&mut d.diagnostics, diagnostic.build());
+}
+
+// pattern と対象がともに既知の単一の文字列のときだけ判定する。未知の値を含む呼び出しは、
+// 実行時の値で起点が決まらないので警告しない（設計書 02-05「Post-body checks」）。
+fn path_base_warning(
+    d: &mut Decls<'_>,
+    state: &mut CheckedArgsState,
+    values: &[ConstKnowledge; 5],
+) {
+    let (
+        Some(ConstKnowledge::Known {
+            value: ConstValue::String(pattern),
+            argument_span: pattern_span,
+            const_origins: pattern_origins,
+        }),
+        Some(ConstKnowledge::Known {
+            value: ConstValue::String(target),
+            argument_span: target_span,
+            const_origins: target_origins,
+        }),
+    ) = (values.first(), values.get(1))
+    else {
+        return;
+    };
+    let Some(difference) = super::scope::path_base_difference(pattern, target) else {
+        return;
+    };
+    let diagnostic = super::scope::path_base_warning(*target_span, *pattern_span, difference);
+    let origins: BTreeSet<_> = target_origins
+        .iter()
+        .chain(pattern_origins)
+        .copied()
+        .collect();
+    let diagnostic = origin_labels(d, state, diagnostic, &origins);
+    d.diagnostics.push(diagnostic.build());
 }
 
 fn scope_diagnostic(
@@ -247,6 +325,13 @@ fn scope_diagnostic(
     let mut diagnostic = DiagBuilder::new(code).primary(*argument_span);
     if let F::InvalidPattern(reason) | F::InvalidTarget(reason) = failure {
         diagnostic = diagnostic.arg("reason", reason);
+        // 旧の入口が断る相対形・起点付きの既知の字面を At が受けるなら、At を案内する。
+        // 符号と位置は変えない（設計書 03-06「Scope」）。
+        let mut known = values.iter().map(known_string);
+        let (pattern, input) = (known.next().flatten(), known.next().flatten());
+        if matches!(target, Target::PathIn) && super::scope::check_at_path(pattern, input).is_ok() {
+            diagnostic = diagnostic.help("at");
+        }
     }
     let mut origins = std::collections::BTreeSet::new();
     for index in std::iter::once(&primary).chain(related) {
@@ -265,7 +350,7 @@ fn scope_diagnostic(
 
 // 直接参照を優先し、残りの位置には値の出どころを示す。途中の宣言も省略数には含める。
 // constの依存関係は本体の検査中に変わらないため、同じ直接参照の診断で走査を再利用する
-// （設計書 02-05「本体の後の検査」）。位置の集合と正確な省略数だけを保存する。
+// （設計書 02-05「Post-body checks」）。位置の集合と正確な省略数だけを保存する。
 fn origin_labels(
     d: &Decls<'_>,
     state: &mut CheckedArgsState,

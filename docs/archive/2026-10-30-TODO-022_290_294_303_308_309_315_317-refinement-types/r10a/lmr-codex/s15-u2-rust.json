@@ -1,0 +1,51 @@
+{
+  "time": "2026-11-13T18:25:41.274280+09:00",
+  "binary_sha256": "7e6f6ffdffbcd3c4dec493bf5b3ba2300801e705df06f3e630a42e520b6b7e0b",
+  "version": "benitoite 0.0.13\nUnicode 17.0.0",
+  "scope": "既存CLIの局所検査。新しいRustビルドとR50/F-CONN・F-REGではない。",
+  "source_comparison": {
+    "crates/benitoite/src/typeck/traits/solve.rs": {
+      "bytes": 24382,
+      "sha256": "8a6b18e609d4cb3935e8386ce12fe97298d623880b8f1adbbfd6406ebbafa80a",
+      "same_as_cli_workspace": true
+    },
+    "crates/benitoite/src/resolve/walk.rs": {
+      "bytes": 42185,
+      "sha256": "b9656bc33148d1e03e49b6222ff612ff4fc20b6ce69492771f119076b3ab2e21",
+      "same_as_cli_workspace": true
+    },
+    "crates/benitoite/src/typeck/traits/impls.rs": {
+      "bytes": 15075,
+      "sha256": "5ac2115daf15904fcf5139bdb27f03953e5427dcd3609533330b37dbfc213389",
+      "same_as_cli_workspace": true
+    },
+    "Cargo.lock": {
+      "bytes": 50695,
+      "sha256": "075ddfa31b648a04030efcbfb30365910dff6d8de62b0e903b57d28dc5e6324d",
+      "same_as_cli_workspace": true
+    }
+  },
+  "runs": [
+    {
+      "argv": [
+        "<rust-cli>",
+        "check",
+        "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10a/lmr-codex/s15-u2-auto.bnt"
+      ],
+      "exit": 2,
+      "log": "s15-u2-auto.log",
+      "input_sha256": "2b22e93b30aedf4f2dec79ac4cfdbe4b0895bb92070cf4c5204ad0a38b05884a"
+    },
+    {
+      "argv": [
+        "<rust-cli>",
+        "check",
+        "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10a/lmr-codex/s15-u2-closed.bnt"
+      ],
+      "exit": 0,
+      "log": "s15-u2-closed.log",
+      "input_sha256": "75db3d48ca2285101aebc55c7de6ab4aa0afa9b4fb33f1e98be9b1619cd286ae"
+    }
+  ],
+  "note": "参照先とソース4点の一致を確認する。既存CLIのビルド元コミットは未同定。現在のRustの仕様についての根拠は当該ソースの範囲一致の分岐とし、実行は補助の観測とする。"
+}

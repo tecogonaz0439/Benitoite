@@ -1,0 +1,44 @@
+{
+  "source_sha256": "520e6881d15819550f079d87540416372480d10e01926dda9736d296e2e4e7cd",
+  "cases": [
+    {
+      "id": "part-merge-retain-sidecar-reference",
+      "matched": true
+    },
+    {
+      "id": "verify-rereads-sidecar",
+      "matched": true
+    },
+    {
+      "id": "missing-sidecar-rejected",
+      "matched": true,
+      "error": "missing or misplaced artifact: command-0000.outcome.log"
+    },
+    {
+      "id": "changed-sidecar-sha-rejected",
+      "matched": true,
+      "error": "command-0000.outcome.log: artifact size or SHA-256 differs"
+    },
+    {
+      "id": "unrecorded-sidecar-rejected",
+      "matched": true,
+      "error": "part artifact inventory differs: unrecorded {'unrecorded.outcome.log'}"
+    },
+    {
+      "id": "semantic-compare-excludes-outcome-log",
+      "matched": true
+    },
+    {
+      "id": "normal-json-stdout-and-outcome",
+      "matched": true
+    },
+    {
+      "id": "watch-error-stdout-and-outcome",
+      "matched": true
+    }
+  ],
+  "count": 8,
+  "matched": 8,
+  "product_or_child_or_SSH_or_Git_execution": false,
+  "scope": "synthetic fixture; actual part/merge/verify/compare functions"
+}

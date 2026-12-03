@@ -1,4 +1,4 @@
-//! 中断から停止・解放・報告までを本物の VM とランタイムで確かめる（設計書 02-09「中断の要求」）。
+//! 中断から停止・解放・報告までを本物の VM とランタイムで確かめる（設計書 02-09「Interrupt requests」）。
 
 use super::*;
 use crate::runtime::io::event::Wakeup;
@@ -99,7 +99,7 @@ fn implicit_calls_observe_the_flag_before_running_the_body() {
 }
 
 // 呼び出しのない main は VM の切り替えの位置を通らないため、実行の終わりで中断を
-// 反映し、Result.Error の文字列も返さないことを確かめる（設計書 02-09「中断の要求」）。
+// 反映し、Result.Error の文字列も返さないことを確かめる（設計書 02-09「Interrupt requests」）。
 #[test]
 fn interrupt_request_overrides_a_main_value_without_calls() {
     for source in [

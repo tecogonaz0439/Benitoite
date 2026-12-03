@@ -1,4 +1,4 @@
-// spec: 01-03 型パラメータとエフェクト変数の有効範囲
+// spec: 01-03 Scope of type parameters and effect variables
 function duplicate[T, T](value: T) -> T
   return value
 end function

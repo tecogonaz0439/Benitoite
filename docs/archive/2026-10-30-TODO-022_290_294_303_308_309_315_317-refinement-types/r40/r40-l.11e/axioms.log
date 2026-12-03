@@ -1,0 +1,21 @@
+'Benitoite.Exchange.CheckInput.prepare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckAccept.checkProgramAccepted' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckAccept.checkProgramAccepted_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckTables.checkProgram' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.logicProof' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckPropositional.candidate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckSubtyping.LogicCertificate.result' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Certificate.check' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Certificate.sound_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.CertificateKernel.refute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.LinearStep.sound' depends on axioms: [propext, Classical.choice, Quot.sound]

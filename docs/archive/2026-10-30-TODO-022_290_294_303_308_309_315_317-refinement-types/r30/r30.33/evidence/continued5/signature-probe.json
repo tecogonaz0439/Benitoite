@@ -1,0 +1,14 @@
+{
+  "command": [
+    "sh",
+    "-c",
+    "cd formal && LAKE_LOCK_DIR=<locks> <lake-locked> codex-r33 env lean -M 12288 ../docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r30/r30.33/send-signature.lean"
+  ],
+  "exit": 0,
+  "seconds": 8.49,
+  "bytes": 929,
+  "sha256": "b163617c8ecc3eead40d2f06ff6c7da080fea455e6e455b70bb4f17576af53f6",
+  "lines": [
+    "[lake-locked] wait=0s run=9s rc=0"
+  ]
+}

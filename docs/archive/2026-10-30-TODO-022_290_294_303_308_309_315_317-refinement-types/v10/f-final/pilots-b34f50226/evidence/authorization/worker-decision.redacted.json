@@ -1,0 +1,70 @@
+{
+  "planSha256": "ed3674a6c83cc282667a44a6746a51e4badfb997f78c2cf190b17360ae3bb17f",
+  "bodyLimitsSha256": "bdd6cb62b3cbbc99506cf12392c93cdb5750f809b691b2d7bf7089335993d1b4",
+  "partsSha256": "1b5c745b56a45de54d28edc983eab023917af12c0dc9f357fe86a7c626d65d50",
+  "scriptSha256": "eaf9c2fcf5d8e1e759a12785f9bea2685f79fdc658af074789cd409ac259b1ab",
+  "candidateCommit": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "candidateTree": "498a7086df56c14e50801f92925781d4a398b79f",
+  "run": "f-final-c3-20261202",
+  "stage08ReceiptSha256": "09cb2601803dadffa491dfc82c0fa06802300240a30450e2866bf85ff0129477",
+  "approvalStatus": "approved",
+  "approvalAuthority": "designer",
+  "reviewer": "設計者（2026-12-02 20:03 JST の明示回答を Codex が記録）",
+  "date": "2026-12-02T20:08:59+09:00",
+  "scopeDecision": "候補C3で正式な全比較139部分を一回行う。三機で成功した試行3部分を採用し、残り136部分を実行する。異常を検知したら新しい部分の起動と後続の段を止め、終了状態と監視の原記録から原因を調べる。再試行は行わない。",
+  "timing": "各40入力の実測はM1が104.194秒、Intelが172.479秒、中央が147.086秒。合成と最終検証までの見込みは2.5〜4時間。設計者が2026-12-02 20:03 JSTに了承した。",
+  "retryPolicy": "none",
+  "pilotDecisionSha256": "dd8a671a826430bbcaf71a53ffc4cbbe697d2818011fb90b6910d726ce6d11ae",
+  "pilotReceipts": {
+    "m1macmini": "923fc567cb0570cefe81b008ce8abc0ec9ad41bdac05bc9b66f7cf16d3e812b8",
+    "intelmacmini": "bc84f1c86a646f878fc64b6b60768ff27a06b76660dd0dd6509ce948371a8fa2",
+    "mpgz690edgew": "9f98fa5b357ae720e9e2c8f4456b7bd4159c498c03b3a527fba4f9e9cde5264f"
+  },
+  "pilotMeasurements": {
+    "m1macmini": {
+      "wallSeconds": 104.194,
+      "peakRssBytes": 8046100480,
+      "rawRssUnit": "bytes",
+      "scopePeakBytes": null,
+      "scopeMemoryMaxBytes": null,
+      "scopeSwapMaxBytes": null,
+      "part": {
+        "id": "surface-all-0000",
+        "sha256": "91074e7f059923cd8c6383b80eb7fef08d889684c56dbbf4503f847486ec3aeb",
+        "wall_nanos": 95340110958,
+        "input_count": 40,
+        "input_weight": 40
+      }
+    },
+    "intelmacmini": {
+      "wallSeconds": 172.479,
+      "peakRssBytes": 6361366528,
+      "rawRssUnit": "KiB",
+      "scopePeakBytes": null,
+      "scopeMemoryMaxBytes": null,
+      "scopeSwapMaxBytes": null,
+      "part": {
+        "id": "surface-all-0001",
+        "sha256": "2a7f47464d6c2b7efb065419ea2e726a0bc31f0fcf363084c25e925a2d2c457a",
+        "wall_nanos": 155663685577,
+        "input_count": 40,
+        "input_weight": 40
+      }
+    },
+    "mpgz690edgew": {
+      "wallSeconds": 147.086,
+      "peakRssBytes": 6363140096,
+      "rawRssUnit": "KiB",
+      "scopePeakBytes": 6410096640,
+      "scopeMemoryMaxBytes": 68719476736,
+      "scopeSwapMaxBytes": 0,
+      "part": {
+        "id": "surface-all-0002",
+        "sha256": "42db0d6106c023b2332f32137a92aaa8bfdf6d8d5090df9cc765418ee61a9e16",
+        "wall_nanos": 139577769344,
+        "input_count": 40,
+        "input_weight": 40
+      }
+    }
+  }
+}

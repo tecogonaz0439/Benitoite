@@ -1,0 +1,12 @@
+function consume(cb: function(x: Integer, y: Integer) -> Integer{v | v = y}, a: Integer) -> Unit
+  ()
+end function
+
+function same(x: Integer, y: Integer) -> Integer{v | v = y}
+  return y
+end function
+
+function main() -> Unit
+  bind h <- consume(a: _, cb: _)
+  h(a: 0, cb: same)
+end function

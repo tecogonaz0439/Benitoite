@@ -1,0 +1,11 @@
+function need(xs: List[Integer], g: function(x: Integer{v | v < List.length(xs)}) -> Unit) -> Unit
+  ()
+end function
+function h(x: Integer{v | v < 3}) -> Unit
+  ()
+end function
+function probe() -> Unit
+  need(xs: [1, 2, 3], g: h)
+end function
+function main() -> Unit
+end function

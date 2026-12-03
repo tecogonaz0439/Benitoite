@@ -1,4 +1,4 @@
-//! 節の終わり方と途中の脱出を構文で判定する（設計書 02-05「書く位置の検査」、01-08）。
+//! 節の終わり方と途中の脱出を構文で判定する（設計書 02-05「Position checks」、01-08）。
 use crate::syntax::ast::*;
 
 pub(super) fn resumptive(body: &Block) -> bool {
@@ -23,7 +23,7 @@ fn tail_expr(e: &Expr) -> bool {
         Expr::If(e) => tail_if(e),
         Expr::Match(e) => !e.arms.is_empty() && e.arms.iter().all(|a| tail_block(&a.body)),
         // with と内側の handle の後には解放とハンドラの終了がある。
-        // and/or は短絡の道筋が resume で終わらない（設計書 01-08「末尾呼び出し」）。
+        // and/or は短絡の道筋が resume で終わらない（設計書 01-08「Tail calls」）。
         Expr::Lit(_)
         | Expr::Interp(_)
         | Expr::Name(_)

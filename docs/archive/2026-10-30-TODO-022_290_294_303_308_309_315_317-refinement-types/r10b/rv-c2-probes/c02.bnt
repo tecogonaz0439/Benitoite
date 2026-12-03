@@ -1,0 +1,14 @@
+data Sink[T]
+    Sink(function(x: T) -> Unit)
+end data
+function mk(n: Integer) -> Sink[Integer{v | n < v}]
+  return Sink.Sink(lambda(x: Integer{v | n < v}) -> Unit
+    ()
+  end lambda)
+end function
+function main() -> Unit
+  bind s <- mk(n: 5)
+  match s with
+    case Sink.Sink(f) -> f(x: 1)
+  end match
+end function

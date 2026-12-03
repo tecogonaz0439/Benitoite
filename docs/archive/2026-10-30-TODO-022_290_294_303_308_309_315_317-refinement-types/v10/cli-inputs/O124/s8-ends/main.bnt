@@ -1,0 +1,5 @@
+function main() -> Unit
+  bind lo: Integer8 <- -128s8
+  bind hi: Integer8 <- 127s8
+  ()
+end function

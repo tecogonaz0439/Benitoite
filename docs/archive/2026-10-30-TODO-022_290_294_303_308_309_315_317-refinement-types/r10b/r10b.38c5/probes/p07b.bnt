@@ -1,0 +1,22 @@
+type Pos = Integer{v | 0 < v}
+function need(n: Pos) -> Unit
+  ()
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+record Box[T]
+  value: T
+end record
+data Two[T]
+  A(T)
+  B(T)
+end data
+function f() -> Unit
+  bind b: Box[Pos] <- Box(value: 5)
+  bind c: Box[Pos] <- Box(..b, value: 0)
+  ()
+end function
+function main() -> Unit
+  ()
+end function

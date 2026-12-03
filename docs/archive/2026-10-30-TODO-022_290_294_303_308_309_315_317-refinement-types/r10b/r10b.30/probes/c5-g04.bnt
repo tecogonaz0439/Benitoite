@@ -1,0 +1,11 @@
+function need(xs: List[Integer{v | 0 < v}]) -> Unit
+  ()
+end function
+function f(n: Integer{v | 0 < v}, b: Boolean) -> Unit
+  bind y <- if b then n else 0
+  bind xs <- [n, y]
+  need(xs: xs)
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,7 @@
+function f(xs: List[Integer]) -> Option[Integer{v | 0 < v}]
+  bind n <- try (xs |> List.head)
+  return Option.Some(n)
+end function
+function main() -> Unit
+  ()
+end function

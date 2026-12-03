@@ -1,0 +1,21 @@
+record W
+  f1: Integer{v | 0 < v}
+  f2: Integer{v | 0 < v}
+  f3: Integer{v | 0 < v}
+  f4: Integer{v | 0 < v}
+  f5: Integer{v | 0 < v}
+  f6: Integer{v | 0 < v}
+  f7: Integer{v | 0 < v}
+  f8: Integer{v | 0 < v}
+  f9: Integer{v | 0 < v}
+  f10: Integer{v | 0 < v}
+end record
+function f() -> W
+  return W(f1: 1, f2: 1, f3: 1, f4: 1, f5: 1, f6: 1, f7: 1, f8: 1, f9: 1, f10: 1)
+end function
+function g(p: Integer{v | 0 < v}) -> W
+  return W(f1: p, f2: p, f3: p, f4: p, f5: p, f6: p, f7: p, f8: p, f9: p, f10: p)
+end function
+function main() -> Unit
+  ()
+end function

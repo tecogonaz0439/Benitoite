@@ -1,0 +1,7 @@
+function f(x: Integer) -> Boolean
+ bind a <- x > 0
+ return not(a)
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,15 @@
+data Cell
+  Cell(Reference[Integer{v | 0 < v}])
+end data
+
+function f(r: Reference[Integer{v | 0 < v}]) -> Cell
+  return Cell.Cell(r)
+end function
+
+function g(r: Reference[Integer]) -> Cell
+  return Cell.Cell(r)
+end function
+
+function main() -> Unit
+  ()
+end function

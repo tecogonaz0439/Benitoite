@@ -1,6 +1,6 @@
 //! 文字列の位置・分割・構築（設計書 01-04「String」、03-06「String」）。
 //! 名前・権限・引数の数は標準ライブラリのソースの宣言と一致させる
-//! （設計書 02-04「標準ライブラリのソースの持ち方」）。番号は表の中の位置で決まるので、DECLS の中の位置は変えない。
+//! （設計書 02-04「Storing standard library source」）。番号は表の中の位置で決まるので、DECLS の中の位置は変えない。
 
 use crate::base::display_width::{self as width_algorithm, WidthMode};
 use crate::builtins::iface::{BuiltinDecl, PureCtx, builtin};
@@ -166,7 +166,7 @@ builtin! {
 }
 
 // Console も同じ区切り規則を使い、末尾の LF と単独の CR の扱いを揃える
-// （設計書 03-07「共通の規則」）。
+// （設計書 03-07「Common rules」）。
 pub(super) fn line_parts(s: &str) -> impl Iterator<Item = &str> {
     s.split_terminator('\n')
         .map(|part| part.strip_suffix('\r').unwrap_or(part))
@@ -222,7 +222,7 @@ builtin! {
         if old.is_empty() {
             return ctx.alloc_str(s, "String.replace");
         }
-        // 出現を数えてから結果の大きさを確かめる（設計書 02-09「一つの操作で作る値の大きさの上限」）。
+        // 出現を数えてから結果の大きさを確かめる（設計書 02-09「Single-operation value size limits」）。
         let n = super::count(s.matches(old).count())?;
         let removed = n
             .checked_mul(super::count(old.len())?)
@@ -306,6 +306,16 @@ fn too_large(function: &'static str) -> Stop {
         limit: MAX_STRING_BYTES,
     })
 }
+
+builtin! {
+    /// `String.charactersIn` の本体。
+    name = "String.charactersIn",
+    pure fn characters_in(ctx, text: &'c str, minimum: char, maximum: char) -> bool {
+        let _ = ctx;
+        Ok(text.chars().all(|character| minimum <= character && character <= maximum))
+    }
+}
+
 /// 部分の項目。番号は表の中の位置で決まるので、末尾以外には加えない。
 pub const DECLS: &[BuiltinDecl] = &[
     byte_length::DECL,
@@ -326,6 +336,7 @@ pub const DECLS: &[BuiltinDecl] = &[
     repeat::DECL,
     characters::DECL,
     from_characters::DECL,
+    characters_in::DECL,
 ];
 
 builtin! {
@@ -357,7 +368,7 @@ builtin! {
     }
 }
 
-// 複数文字への展開後の UTF-8 のバイト数を合計してから構築する（設計書 02-09「一つの操作で作る値の大きさの上限」）。
+// 複数文字への展開後の UTF-8 のバイト数を合計してから構築する（設計書 02-09「Single-operation value size limits」）。
 fn checked_case_len(
     lengths: impl IntoIterator<Item = usize>,
     function: &'static str,
@@ -385,7 +396,7 @@ builtin! {
     /// `String.fromUTF8` の本体。
     name = "String.fromUTF8",
     pure fn from_u_t_f8(ctx, b: &'c [u8]) -> Value<'e> {
-        // UTF-8 の検査を公開 API に集め、BOM もそのまま残す（設計書 03-06「Bytes と ByteOrder（初回リリース版）」）。
+        // UTF-8 の検査を公開 API に集め、BOM もそのまま残す（設計書 03-06「Bytes and ByteOrder (first release)」）。
         super::option(&ctx, ctx.alloc_str_utf8(b, "String.fromUTF8")?)
     }
 }
@@ -403,6 +414,38 @@ mod tests {
     use super::*;
     use crate::builtins::funcs::operators::tests::direct;
     use crate::runtime::heap::{Heap, HeapConfig};
+
+    #[test]
+    fn characters_in_follows_lean_run() {
+        Heap::new(HeapConfig::default()).epoch(|ctx| {
+            for (text, minimum, maximum, expected) in [
+                // Lean: PredicateResponse.API.run / List.all は空列で真。
+                ("", 'a', 'z', true),
+                // Lean: API.run は両端の scalar 値を含む。
+                ("az", 'a', 'z', true),
+                // Lean: API.run は全ての文字に同じ条件を課す。
+                ("aZz", 'a', 'z', false),
+                // Lean: API.run の Char.toNat は UTF-8 のバイト値ではない。
+                ("é", 'é', 'é', true),
+                // Lean: API.run は上端を越える文字を拒否する。
+                ("é", 'a', 'z', false),
+                // Lean: API.run は複数バイトの文字でも scalar 値順で比較する。
+                ("éΩ中🐈", 'é', '🐈', true),
+                // Lean: API.run は下端を下回る文字を拒否する。
+                ("è", 'é', '🐈', false),
+                // Lean: API.run は逆転した端でも空列なら真。
+                ("", 'z', 'a', true),
+                // Lean: API.run は逆転した端の非空列を拒否する。
+                ("m", 'z', 'a', false),
+            ] {
+                assert_eq!(
+                    direct!(ctx, characters_in, text, minimum, maximum).unwrap(),
+                    expected,
+                    "{text:?} / {minimum:?}..{maximum:?}"
+                );
+            }
+        });
+    }
 
     #[test]
     fn unicode_string_case_mappings() {

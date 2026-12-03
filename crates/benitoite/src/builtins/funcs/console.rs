@@ -1,4 +1,4 @@
-//! Console の組み込みの操作（設計書 03-07「Console」、02-09「出力のバッファ」）。
+//! Console の組み込みの操作（設計書 03-07「Console」、02-09「Output buffering」）。
 
 use crate::builtins::iface::IoCtx;
 use crate::builtins::iface::{BuiltinDecl, builtin};
@@ -88,7 +88,7 @@ fn write_text<'c, 'e>(
     s: &str,
     newline: bool,
 ) -> Result<IoReply<'e>, Stop> {
-    // 改行も含め一回で預け、待ったときもタスクの出力を分割しない（設計書 02-09「出力のバッファ」）。
+    // 改行も含め一回で預け、待ったときもタスクの出力を分割しない（設計書 02-09「Output buffering」）。
     let line;
     let s = if newline {
         line = format!("{s}\n");

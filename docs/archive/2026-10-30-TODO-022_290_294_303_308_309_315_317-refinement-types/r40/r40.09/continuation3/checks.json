@@ -1,0 +1,167 @@
+{
+  "base": "e289ef429417f29cd848d4305018ffa6d8efdf8e",
+  "checks": [
+    {
+      "label": "list-lib",
+      "command": "cargo test -p benitoite --lib -- --list",
+      "exit": 0,
+      "seconds": 0.123,
+      "output": "list-lib.log"
+    },
+    {
+      "label": "list-refinement_domains",
+      "command": "cargo test -p benitoite --test refinement_domains -- --list",
+      "exit": 0,
+      "seconds": 1.449,
+      "output": "list-refinement_domains.log"
+    },
+    {
+      "label": "list-desugar_export",
+      "command": "cargo test -p benitoite --test desugar_export -- --list",
+      "exit": 0,
+      "seconds": 1.642,
+      "output": "list-desugar_export.log"
+    },
+    {
+      "label": "operator-relations",
+      "command": "cargo test -p benitoite --lib -- --exact typeck::tests::refine_check::operator_relations_follow_solved_cores",
+      "exit": 0,
+      "seconds": 3.265,
+      "output": "operator-relations.log"
+    },
+    {
+      "label": "argument-defaults",
+      "command": "cargo test -p benitoite --lib -- --exact typeck::tests::refinement::inferred_type_arguments_follow_result_variance",
+      "exit": 0,
+      "seconds": 2.24,
+      "output": "argument-defaults.log"
+    },
+    {
+      "label": "layers-user-scope",
+      "command": "cargo test -p benitoite --lib -- --exact typeck::tests::refine_check::layers_follow_sources_after_cores",
+      "exit": 0,
+      "seconds": 3.469,
+      "output": "layers-user-scope.log"
+    },
+    {
+      "label": "conversion-signatures",
+      "command": "cargo test -p benitoite --lib -- --exact typeck::tests::refinement::map_set_list_conversions_match_lean",
+      "exit": 0,
+      "seconds": 0.184,
+      "output": "conversion-signatures.log"
+    },
+    {
+      "label": "all-typeck",
+      "command": "cargo test -p benitoite --lib -- --exact typeck::effects::tests::all_standard_library_sources_are_checked_without_diagnostics",
+      "exit": 0,
+      "seconds": 0.417,
+      "output": "all-typeck.log"
+    },
+    {
+      "label": "all-desugar",
+      "command": "cargo test -p benitoite --lib -- --exact ir::desugar::tests::all_stdlib_sources_and_module_definition_order_and_names",
+      "exit": 0,
+      "seconds": 0.463,
+      "output": "all-desugar.log"
+    },
+    {
+      "label": "all-resolve",
+      "command": "cargo test -p benitoite --lib -- --exact resolve::tests::all_stdlib_sources_resolve",
+      "exit": 0,
+      "seconds": 0.165,
+      "output": "all-resolve.log"
+    },
+    {
+      "label": "cli-reachable",
+      "command": "cargo test -p benitoite --lib -- --exact pipeline::tests::cli_entry_checks_reachable_standard_bodies_only",
+      "exit": 0,
+      "seconds": 0.203,
+      "output": "cli-reachable.log"
+    },
+    {
+      "label": "map_set_from_list_type_argument_inference",
+      "command": "cargo test -p benitoite --test refinement_domains -- --exact map_set_from_list_type_argument_inference",
+      "exit": 0,
+      "seconds": 0.302,
+      "output": "map_set_from_list_type_argument_inference.log"
+    },
+    {
+      "label": "map_set_list_conversion_contracts",
+      "command": "cargo test -p benitoite --test refinement_domains -- --exact map_set_list_conversion_contracts",
+      "exit": 0,
+      "seconds": 0.573,
+      "output": "map_set_list_conversion_contracts.log"
+    },
+    {
+      "label": "o133_map_size_and_variance",
+      "command": "cargo test -p benitoite --test refinement_domains -- --exact o133_map_size_and_variance",
+      "exit": 0,
+      "seconds": 0.336,
+      "output": "o133_map_size_and_variance.log"
+    },
+    {
+      "label": "o134_set_size_and_invariance",
+      "command": "cargo test -p benitoite --test refinement_domains -- --exact o134_set_size_and_invariance",
+      "exit": 0,
+      "seconds": 0.223,
+      "output": "o134_set_size_and_invariance.log"
+    },
+    {
+      "label": "domains",
+      "command": "cargo test -p benitoite --test refinement_domains",
+      "exit": 0,
+      "seconds": 5.196,
+      "output": "domains.log"
+    },
+    {
+      "label": "exchange-named",
+      "command": "cargo test -p benitoite --test desugar_export -- --exact named::export_generated_record_property",
+      "exit": 101,
+      "seconds": 0.853,
+      "output": "exchange-named.log"
+    },
+    {
+      "label": "exchange-manifest",
+      "command": "cargo test -p benitoite --test desugar_export -- --exact export_interval_manifest",
+      "exit": 101,
+      "seconds": 10.446,
+      "output": "exchange-manifest.log"
+    },
+    {
+      "label": "exchange",
+      "command": "cargo test -p benitoite --test desugar_export",
+      "exit": 101,
+      "seconds": 14.694,
+      "output": "exchange.log"
+    },
+    {
+      "label": "build",
+      "command": "cargo build -p benitoite --all-targets",
+      "exit": 0,
+      "seconds": 0.179,
+      "output": "build.log"
+    },
+    {
+      "label": "clippy",
+      "command": "cargo clippy -p benitoite --all-targets -- -D warnings",
+      "exit": 0,
+      "seconds": 5.881,
+      "output": "clippy.log"
+    },
+    {
+      "label": "fmt",
+      "command": "cargo fmt --all -- --check",
+      "exit": 0,
+      "seconds": 4.133,
+      "output": "fmt.log"
+    },
+    {
+      "label": "lib",
+      "command": "cargo test -p benitoite --lib",
+      "exit": 101,
+      "seconds": 106.389,
+      "output": "lib.log"
+    }
+  ],
+  "elapsed_seconds": 162.831
+}

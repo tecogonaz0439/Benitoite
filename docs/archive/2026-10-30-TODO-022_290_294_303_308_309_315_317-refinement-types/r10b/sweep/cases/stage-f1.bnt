@@ -1,0 +1,12 @@
+function takes(cb: function(x: Integer) -> Unit) -> Unit
+  cb(x: 0)
+end function
+
+function need(x: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+
+function main() -> Unit
+  bind cb: function(x: Integer{v | 0 < v}) -> Unit <- need
+  takes(cb: block cb end block)
+end function

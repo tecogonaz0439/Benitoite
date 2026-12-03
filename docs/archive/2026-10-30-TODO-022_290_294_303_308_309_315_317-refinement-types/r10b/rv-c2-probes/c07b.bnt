@@ -1,0 +1,10 @@
+import Benitoite.Unofficial.Failure
+function mk(n: Integer) -> function(x: Integer) -> Unit uses Failure.Fail[Integer{v | n < v}]
+  return lambda(x: Integer) -> Unit uses Failure.Fail[Integer{v | n < v}]
+    ()
+  end lambda
+end function
+function main() -> Unit
+  bind h <- mk(n: 5)
+  ()
+end function

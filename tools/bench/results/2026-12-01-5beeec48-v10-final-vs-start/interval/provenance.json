@@ -1,0 +1,1399 @@
+{
+  "version": 1,
+  "rule": "私用の絶対接頭辞だけをUTF-8バイト置換。数値・順序・stdout/stderrは接頭辞以外のバイトを保持。",
+  "prefixes": [
+    {
+      "raw_prefix_sha256": "717091431212958c5e2960c05e4c7743376ad6518288f98112625ef8f9d4fe2a",
+      "replacement": "<observations>"
+    },
+    {
+      "raw_prefix_sha256": "99cb423e11d1a95af5d6ee256ca5239c3e862d1b4b071ba987d3fe6e96fd9a7d",
+      "replacement": "<formal-short>"
+    },
+    {
+      "raw_prefix_sha256": "cf4485fadc84194f3efada5fd6e5df7d1f1fd5a3209cb5533674e91ca4fc86ab",
+      "replacement": "<inputs>"
+    },
+    {
+      "raw_prefix_sha256": "033650d2c3c5f42fec7c469480be3413ba5e49eb7952009b16ae990504bea027",
+      "replacement": "<repo>"
+    },
+    {
+      "raw_prefix_sha256": "50bea6cd2a8e058d5d6046fc63ba2c55cfc36e8efb5296deba68f7a7482c0efa",
+      "replacement": "<source-repo>"
+    },
+    {
+      "raw_prefix_sha256": "bc769b3d7d6c80329ef98b4c83715c11fbf682871b0dba01c0efbab15cfa4c6b",
+      "replacement": "<local-repo>"
+    }
+  ],
+  "files": [
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/001-official-0-before-cli.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/006-official-0-before-probe.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/009-official-64-before-cli.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/013-official-256-before-cli.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/023-official-64-before-cli.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/011-official-64-after-cli.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/012-official-64-after-probe.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/024-official-64-before-probe.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/016-official-256-after-probe.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/result.json",
+      "raw_bytes": 30725,
+      "raw_sha256": "1c296eb9bf65f805297b5427ef7350b86407ec20864a74065247ba63add998a0",
+      "normalized_bytes": 27547,
+      "normalized_sha256": "2b8acb72d684576ea38d17f734f8ab5b92f10710f87db59db68cbffae4f0bbb0"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/004-official-0-after-probe.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/025-official-256-after-cli.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/019-official-0-before-cli.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/022-official-64-after-probe.stdout",
+      "raw_bytes": 102,
+      "raw_sha256": "acf431cc3d206a5db20505c4a228be789e31db2505df9db977c40719723c778c",
+      "normalized_bytes": 102,
+      "normalized_sha256": "acf431cc3d206a5db20505c4a228be789e31db2505df9db977c40719723c778c"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/017-official-0-after-cli.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/026-official-256-after-probe.stdout",
+      "raw_bytes": 103,
+      "raw_sha256": "c1d36ed2c09fc290fb0b89cf7fb3cbb44b4a85e93b4d6106b50234ea1a72bb0d",
+      "normalized_bytes": 103,
+      "normalized_sha256": "c1d36ed2c09fc290fb0b89cf7fb3cbb44b4a85e93b4d6106b50234ea1a72bb0d"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/022-official-64-after-probe.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/017-official-0-after-cli.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/025-official-256-after-cli.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/019-official-0-before-cli.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/026-official-256-after-probe.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/012-official-64-after-probe.stdout",
+      "raw_bytes": 102,
+      "raw_sha256": "2acb0d0c3d55c38da47cd686f10eba2fd1e113671bf815d5641e94fed2a8f908",
+      "normalized_bytes": 102,
+      "normalized_sha256": "2acb0d0c3d55c38da47cd686f10eba2fd1e113671bf815d5641e94fed2a8f908"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/024-official-64-before-probe.stdout",
+      "raw_bytes": 100,
+      "raw_sha256": "92873ae6d262d9bf88c9266f4515249370da3ff8ae599cb1b567b689906c3516",
+      "normalized_bytes": 100,
+      "normalized_sha256": "92873ae6d262d9bf88c9266f4515249370da3ff8ae599cb1b567b689906c3516"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/004-official-0-after-probe.stdout",
+      "raw_bytes": 102,
+      "raw_sha256": "c33e40f14c0b2d625ec39c49b4129f0608622a817b70a402658bf48256c84d1b",
+      "normalized_bytes": 102,
+      "normalized_sha256": "c33e40f14c0b2d625ec39c49b4129f0608622a817b70a402658bf48256c84d1b"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/016-official-256-after-probe.stdout",
+      "raw_bytes": 103,
+      "raw_sha256": "ff981b9feb335a71a6e0c71301e17e027398d866d8dc5737f940efa1d1e0e2db",
+      "normalized_bytes": 103,
+      "normalized_sha256": "ff981b9feb335a71a6e0c71301e17e027398d866d8dc5737f940efa1d1e0e2db"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/023-official-64-before-cli.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/013-official-256-before-cli.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/011-official-64-after-cli.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/006-official-0-before-probe.stdout",
+      "raw_bytes": 101,
+      "raw_sha256": "824d43dc888637396ddb80b929dcc7bd79bdbf20c143962ef3ef148b55fa3a11",
+      "normalized_bytes": 101,
+      "normalized_sha256": "824d43dc888637396ddb80b929dcc7bd79bdbf20c143962ef3ef148b55fa3a11"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/001-official-0-before-cli.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/009-official-64-before-cli.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/010-official-64-before-probe.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/021-official-64-after-cli.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/018-official-0-after-probe.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/028-official-256-before-probe.stdout",
+      "raw_bytes": 103,
+      "raw_sha256": "5902537974f9a43b02a15cd6a7f87514766e1895329f5fc47fab572001c5edf6",
+      "normalized_bytes": 103,
+      "normalized_sha256": "5902537974f9a43b02a15cd6a7f87514766e1895329f5fc47fab572001c5edf6"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/002-official-0-before-probe.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/015-official-256-after-cli.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/027-official-256-before-cli.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/003-official-0-after-cli.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/008-official-0-after-probe.stdout",
+      "raw_bytes": 103,
+      "raw_sha256": "ce0d4792e1283303580c3ec56555dfcaaee040e068a7a89859befc4e32917beb",
+      "normalized_bytes": 103,
+      "normalized_sha256": "ce0d4792e1283303580c3ec56555dfcaaee040e068a7a89859befc4e32917beb"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/007-official-0-after-cli.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/020-official-0-before-probe.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/005-official-0-before-cli.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/014-official-256-before-probe.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/005-official-0-before-cli.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/020-official-0-before-probe.stdout",
+      "raw_bytes": 102,
+      "raw_sha256": "0366c6ff2c5f8d878349df7f225637cc3732efdca589f7517080264f6b763e1c",
+      "normalized_bytes": 102,
+      "normalized_sha256": "0366c6ff2c5f8d878349df7f225637cc3732efdca589f7517080264f6b763e1c"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/014-official-256-before-probe.stdout",
+      "raw_bytes": 102,
+      "raw_sha256": "5a9923dad824bd89128d6b2e2088ca44c6cd2a5ad0400aa0e6f7480d235fc533",
+      "normalized_bytes": 102,
+      "normalized_sha256": "5a9923dad824bd89128d6b2e2088ca44c6cd2a5ad0400aa0e6f7480d235fc533"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/007-official-0-after-cli.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/008-official-0-after-probe.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/028-official-256-before-probe.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/018-official-0-after-probe.stdout",
+      "raw_bytes": 102,
+      "raw_sha256": "3dce8b3e2d89b63dfe4cbac22ffcc4d645a72f218cf914fd921316aaa5728099",
+      "normalized_bytes": 102,
+      "normalized_sha256": "3dce8b3e2d89b63dfe4cbac22ffcc4d645a72f218cf914fd921316aaa5728099"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/003-official-0-after-cli.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/002-official-0-before-probe.stdout",
+      "raw_bytes": 103,
+      "raw_sha256": "22f8c3097f4a109121e96cea4ccc7467639e857b3a86fa5525b488d3ecfc6768",
+      "normalized_bytes": 103,
+      "normalized_sha256": "22f8c3097f4a109121e96cea4ccc7467639e857b3a86fa5525b488d3ecfc6768"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/027-official-256-before-cli.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/015-official-256-after-cli.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/010-official-64-before-probe.stdout",
+      "raw_bytes": 101,
+      "raw_sha256": "edb60411e64412c9993a41c195bcaf15bd0c616155b75d553cd3edcd3b908864",
+      "normalized_bytes": 101,
+      "normalized_sha256": "edb60411e64412c9993a41c195bcaf15bd0c616155b75d553cd3edcd3b908864"
+    },
+    {
+      "role": "追加対照/pilot",
+      "published": "interval/observations/pilot-out/021-official-64-after-cli.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/scale",
+      "published": "interval/observations/scale-out/001-official-0-before-cli.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/scale",
+      "published": "interval/observations/scale-out/012-official-128-before-probe.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/scale",
+      "published": "interval/observations/scale-out/007-official-128-after-cli.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/scale",
+      "published": "interval/observations/scale-out/006-official-128-before-probe.stdout",
+      "raw_bytes": 103,
+      "raw_sha256": "8c6eb3cf422ff0d4ca6c9a1e903ffb72d30ab93a93bd1fe6a426c57877608d58",
+      "normalized_bytes": 103,
+      "normalized_sha256": "8c6eb3cf422ff0d4ca6c9a1e903ffb72d30ab93a93bd1fe6a426c57877608d58"
+    },
+    {
+      "role": "追加対照/scale",
+      "published": "interval/observations/scale-out/009-official-128-after-cli.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/scale",
+      "published": "interval/observations/scale-out/result.json",
+      "raw_bytes": 13658,
+      "raw_sha256": "e7d0b43dd44f3655578ab4c516ca168f83d123f9ce74ec037ff62e4fc00e996d",
+      "normalized_bytes": 12176,
+      "normalized_sha256": "d2e250f27c4eb42d3fc251d799d1ce9a7b95cd6e761471966a22ce563bfd8105"
+    },
+    {
+      "role": "追加対照/scale",
+      "published": "interval/observations/scale-out/004-official-0-after-probe.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/scale",
+      "published": "interval/observations/scale-out/008-official-128-after-probe.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/scale",
+      "published": "interval/observations/scale-out/008-official-128-after-probe.stdout",
+      "raw_bytes": 103,
+      "raw_sha256": "8fc265a98dd70bc1a1da6907b526500a1dc98179db5d9761d295e9e9eb6bf118",
+      "normalized_bytes": 103,
+      "normalized_sha256": "8fc265a98dd70bc1a1da6907b526500a1dc98179db5d9761d295e9e9eb6bf118"
+    },
+    {
+      "role": "追加対照/scale",
+      "published": "interval/observations/scale-out/006-official-128-before-probe.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/scale",
+      "published": "interval/observations/scale-out/004-official-0-after-probe.stdout",
+      "raw_bytes": 103,
+      "raw_sha256": "b164cc8a4d1371278245fc53c0aba1e4b8f1f55b54ae1e15c40d5fa8eedba50d",
+      "normalized_bytes": 103,
+      "normalized_sha256": "b164cc8a4d1371278245fc53c0aba1e4b8f1f55b54ae1e15c40d5fa8eedba50d"
+    },
+    {
+      "role": "追加対照/scale",
+      "published": "interval/observations/scale-out/009-official-128-after-cli.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/scale",
+      "published": "interval/observations/scale-out/007-official-128-after-cli.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/scale",
+      "published": "interval/observations/scale-out/001-official-0-before-cli.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/scale",
+      "published": "interval/observations/scale-out/012-official-128-before-probe.stdout",
+      "raw_bytes": 103,
+      "raw_sha256": "321031aff2433c7ead6c654a5dd2e9af6e7f7478ad69275820b5b3440da79106",
+      "normalized_bytes": 103,
+      "normalized_sha256": "321031aff2433c7ead6c654a5dd2e9af6e7f7478ad69275820b5b3440da79106"
+    },
+    {
+      "role": "追加対照/scale",
+      "published": "interval/observations/scale-out/005-official-128-before-cli.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/scale",
+      "published": "interval/observations/scale-out/002-official-0-before-probe.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/scale",
+      "published": "interval/observations/scale-out/003-official-0-after-cli.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/scale",
+      "published": "interval/observations/scale-out/011-official-128-before-cli.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/scale",
+      "published": "interval/observations/scale-out/010-official-128-after-probe.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/scale",
+      "published": "interval/observations/scale-out/011-official-128-before-cli.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/scale",
+      "published": "interval/observations/scale-out/010-official-128-after-probe.stdout",
+      "raw_bytes": 102,
+      "raw_sha256": "b7d2bba756d757f33aa533830589ccf5629c564bde15b37f82444e8fbf91a6dc",
+      "normalized_bytes": 102,
+      "normalized_sha256": "b7d2bba756d757f33aa533830589ccf5629c564bde15b37f82444e8fbf91a6dc"
+    },
+    {
+      "role": "追加対照/scale",
+      "published": "interval/observations/scale-out/005-official-128-before-cli.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/scale",
+      "published": "interval/observations/scale-out/003-official-0-after-cli.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/scale",
+      "published": "interval/observations/scale-out/002-official-0-before-probe.stdout",
+      "raw_bytes": 102,
+      "raw_sha256": "ec2c541b3ed44da9aea9f7690740c7ee6ad712812c6205f512023fb96ef221cd",
+      "normalized_bytes": 102,
+      "normalized_sha256": "ec2c541b3ed44da9aea9f7690740c7ee6ad712812c6205f512023fb96ef221cd"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/001-official-0-before-cli.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/021-split64-256-before-cli.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/022-split64-256-before-probe.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/013-projection-256-before-cli.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/010-match-only-256-before-probe.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/result.json",
+      "raw_bytes": 30506,
+      "raw_sha256": "e3b65b24eb1467cdde6a9c0e016bab7cd28607487c57e89965689ea01b9add8d",
+      "normalized_bytes": 27752,
+      "normalized_sha256": "7572b243fb7d1a5e0bff0d0e90cfc2f1d7dea8ccb5bd894d173d5a6248c47939"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/004-official-0-after-probe.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/014-projection-256-before-probe.stdout",
+      "raw_bytes": 103,
+      "raw_sha256": "c8f6cdacbdbe4dfbd1284f5bc75d74fce5d02191ad1eaea36e56daa7e762d007",
+      "normalized_bytes": 103,
+      "normalized_sha256": "c8f6cdacbdbe4dfbd1284f5bc75d74fce5d02191ad1eaea36e56daa7e762d007"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/023-split64-256-after-cli.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/014-projection-256-before-probe.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/023-split64-256-after-cli.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/010-match-only-256-before-probe.stdout",
+      "raw_bytes": 102,
+      "raw_sha256": "ef9c4cfde21a7c9404603fa64aab1398ed2f7ee385ed52b25049ba9dd8d75fd4",
+      "normalized_bytes": 102,
+      "normalized_sha256": "ef9c4cfde21a7c9404603fa64aab1398ed2f7ee385ed52b25049ba9dd8d75fd4"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/004-official-0-after-probe.stdout",
+      "raw_bytes": 102,
+      "raw_sha256": "bbf318700b93db2e36eabdf6f502c246c3c155a491616cbdf9e270588b60d1cd",
+      "normalized_bytes": 102,
+      "normalized_sha256": "bbf318700b93db2e36eabdf6f502c246c3c155a491616cbdf9e270588b60d1cd"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/022-split64-256-before-probe.stdout",
+      "raw_bytes": 102,
+      "raw_sha256": "ad80492a733beb7665f098d209608cc59c59a57173a92db2a215092523a9510b",
+      "normalized_bytes": 102,
+      "normalized_sha256": "ad80492a733beb7665f098d209608cc59c59a57173a92db2a215092523a9510b"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/013-projection-256-before-cli.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/001-official-0-before-cli.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/021-split64-256-before-cli.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/008-check-only-256-after-probe.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/006-check-only-256-before-probe.stdout",
+      "raw_bytes": 102,
+      "raw_sha256": "d6f3334fa3b51d0ade85d32ae17e4d57485149f644629ead1b80baf759f4c11a",
+      "normalized_bytes": 102,
+      "normalized_sha256": "d6f3334fa3b51d0ade85d32ae17e4d57485149f644629ead1b80baf759f4c11a"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/009-match-only-256-before-cli.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/019-annotated-256-after-cli.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/012-match-only-256-after-probe.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/016-projection-256-after-probe.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/007-check-only-256-after-cli.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/020-annotated-256-after-probe.stdout",
+      "raw_bytes": 103,
+      "raw_sha256": "67b12acabb12f376e277406a8e89b93575fcabc20f7be4569bbdeaf22f24ae14",
+      "normalized_bytes": 103,
+      "normalized_sha256": "67b12acabb12f376e277406a8e89b93575fcabc20f7be4569bbdeaf22f24ae14"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/002-official-0-before-probe.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/003-official-0-after-cli.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/024-split64-256-after-probe.stdout",
+      "raw_bytes": 102,
+      "raw_sha256": "74fcf90ee1c6c69d11697775b41654e80654b2d8f2bf452e26733fd2d9644571",
+      "normalized_bytes": 102,
+      "normalized_sha256": "74fcf90ee1c6c69d11697775b41654e80654b2d8f2bf452e26733fd2d9644571"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/005-check-only-256-before-cli.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/017-annotated-256-before-cli.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/011-match-only-256-after-cli.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/018-annotated-256-before-probe.stdout",
+      "raw_bytes": 103,
+      "raw_sha256": "6aa935bb34bd19132fed853532d0ae1a5f23d3c5783eefe6af352af00a9e17a9",
+      "normalized_bytes": 103,
+      "normalized_sha256": "6aa935bb34bd19132fed853532d0ae1a5f23d3c5783eefe6af352af00a9e17a9"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/015-projection-256-after-cli.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/015-projection-256-after-cli.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/018-annotated-256-before-probe.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/017-annotated-256-before-cli.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/005-check-only-256-before-cli.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/011-match-only-256-after-cli.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/020-annotated-256-after-probe.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/007-check-only-256-after-cli.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/003-official-0-after-cli.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/024-split64-256-after-probe.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/002-official-0-before-probe.stdout",
+      "raw_bytes": 103,
+      "raw_sha256": "46d6c598e25562e817fc47ee9fb1949868758e8b4e05589ee29a96c8bc416b43",
+      "normalized_bytes": 103,
+      "normalized_sha256": "46d6c598e25562e817fc47ee9fb1949868758e8b4e05589ee29a96c8bc416b43"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/009-match-only-256-before-cli.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/006-check-only-256-before-probe.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/012-match-only-256-after-probe.stdout",
+      "raw_bytes": 102,
+      "raw_sha256": "2c1cedd0cc406fbe04b74987fd94689351eb9fb980c43a7673f78041a9e653ab",
+      "normalized_bytes": 102,
+      "normalized_sha256": "2c1cedd0cc406fbe04b74987fd94689351eb9fb980c43a7673f78041a9e653ab"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/019-annotated-256-after-cli.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/008-check-only-256-after-probe.stdout",
+      "raw_bytes": 102,
+      "raw_sha256": "7da83f629d76963cb2019b4b0b7d4a8c11c74eabb1a7c4985b2733edf1971329",
+      "normalized_bytes": 102,
+      "normalized_sha256": "7da83f629d76963cb2019b4b0b7d4a8c11c74eabb1a7c4985b2733edf1971329"
+    },
+    {
+      "role": "追加対照/controls",
+      "published": "interval/observations/controls-out/016-projection-256-after-probe.stdout",
+      "raw_bytes": 102,
+      "raw_sha256": "5e08a3d56527d6d2763040a6a942e58ee9a323e00bcecc7a0639ba2703cbe3de",
+      "normalized_bytes": 102,
+      "normalized_sha256": "5e08a3d56527d6d2763040a6a942e58ee9a323e00bcecc7a0639ba2703cbe3de"
+    },
+    {
+      "role": "事前計画・追加対照・履歴/observe.py",
+      "published": "interval/observe.py",
+      "raw_bytes": 7159,
+      "raw_sha256": "6291aa1cd102fc2e22292287e764d426e5f6e2c2d033b7ddb35dd2cc86d06ad6",
+      "normalized_bytes": 7159,
+      "normalized_sha256": "6291aa1cd102fc2e22292287e764d426e5f6e2c2d033b7ddb35dd2cc86d06ad6"
+    },
+    {
+      "role": "事前計画・追加対照・履歴/plan.json",
+      "published": "interval/plan.json",
+      "raw_bytes": 4279,
+      "raw_sha256": "6260c964bb13f9e7c1c72210a13821c2d988c96b4ed8e4ac1783511402e2dcb5",
+      "normalized_bytes": 4237,
+      "normalized_sha256": "800c375a44bd0603907101654d08a4c222d001cccfc562465b12348ece198538"
+    },
+    {
+      "role": "事前計画・追加対照・履歴/observed-summary.json",
+      "published": "interval/observed-summary.json",
+      "raw_bytes": 10104,
+      "raw_sha256": "63817b1cdcae6723cbf58743976c1a116d1313ba6dc7a4bde5bcc2bbf0187d9e",
+      "normalized_bytes": 9918,
+      "normalized_sha256": "cc64fc3624bc5852cc29e07ad0eaee674cb7ee2bc841ec781fa24239249961ee",
+      "published_sha256": "a9d4c0bd4cc74a17a53edaadb6264a535dc9ee01f5b64ce98de87089d786cc5f",
+      "published_bytes": 10806,
+      "metadata_followup": "初期状態を別欄に保持し、実CPU標本と2026-12-02の設計者の判断を追記。数値・生の指紋は不変。"
+    },
+    {
+      "role": "事前計画・追加対照・履歴/saved-observations.json",
+      "published": "interval/saved-observations.json",
+      "raw_bytes": 9587,
+      "raw_sha256": "ed356cda47343c5850db58c89e7b17fe4919536794b3a7f4e0811c366e06c316",
+      "normalized_bytes": 9506,
+      "normalized_sha256": "5a7fba1e89f4fdefa80b108d550b9adf86cf291f6b5937a49009467f65bfe977"
+    },
+    {
+      "role": "事前計画・追加対照・履歴/code-history.json",
+      "published": "interval/code-history.json",
+      "raw_bytes": 9034,
+      "raw_sha256": "fb54238fb0f2ddb028e3fcdfd7b60cb2d8a14e17af9158786f36712a3721a4be",
+      "normalized_bytes": 9034,
+      "normalized_sha256": "fb54238fb0f2ddb028e3fcdfd7b60cb2d8a14e17af9158786f36712a3721a4be"
+    },
+    {
+      "role": "事前計画・追加対照・履歴/range.diff",
+      "published": "interval/range.diff",
+      "raw_bytes": 11356,
+      "raw_sha256": "d5447044cad940996a9e34031116a4d8b8fcac99d7421d5444accbce2b2f5177",
+      "normalized_bytes": 11356,
+      "normalized_sha256": "d5447044cad940996a9e34031116a4d8b8fcac99d7421d5444accbce2b2f5177"
+    },
+    {
+      "role": "事前計画・追加対照・履歴/interval.diff",
+      "published": "interval/interval.diff.gz",
+      "raw_bytes": 9144,
+      "raw_sha256": "91978d07686a961a54cca88956ce99363b9a7f151755b5980ef7929ca5f0d9a5",
+      "normalized_bytes": 9144,
+      "normalized_sha256": "91978d07686a961a54cca88956ce99363b9a7f151755b5980ef7929ca5f0d9a5",
+      "encoding": "gzip",
+      "uncompressed_published": {
+        "bytes": 9144,
+        "sha256": "91978d07686a961a54cca88956ce99363b9a7f151755b5980ef7929ca5f0d9a5"
+      },
+      "published_bytes": 3248,
+      "published_sha256": "f58ace29d8252168dcb99861017274b2738936ca28d050401673bf66226735d7"
+    },
+    {
+      "role": "事前計画・追加対照・履歴/layer_join.diff",
+      "published": "interval/layer_join.diff",
+      "raw_bytes": 180762,
+      "raw_sha256": "96d54c7af9619fe67de4647171a38d74466befa729d936ca0a3aca78f1a36069",
+      "normalized_bytes": 180762,
+      "normalized_sha256": "96d54c7af9619fe67de4647171a38d74466befa729d936ca0a3aca78f1a36069"
+    },
+    {
+      "role": "事前計画・追加対照・履歴/trace-evidence.json",
+      "published": "interval/trace-evidence.json.gz",
+      "raw_bytes": 5871,
+      "raw_sha256": "6fa9b93962926fdc25a90fe6c78c000b15df167d5c7a6466c76445775056127f",
+      "normalized_bytes": 5871,
+      "normalized_sha256": "6fa9b93962926fdc25a90fe6c78c000b15df167d5c7a6466c76445775056127f",
+      "published_sha256": "eadcbb6957977b26f5152827a2480044767c26b53e8868b1e02b1afd5aa4fe7b",
+      "published_bytes": 2959,
+      "metadata_followup": "初期状態を別欄に保持し、実CPU標本と2026-12-02の設計者の判断を追記。数値・生の指紋は不変。",
+      "encoding": "gzip",
+      "uncompressed_published": {
+        "bytes": 6469,
+        "sha256": "6fe118f63e2deeb3025573118fa2a7b81f8751a42aee8d0ae30c4d3f629b9298"
+      }
+    },
+    {
+      "role": "追加対照の固定入力",
+      "published": "interval/inputs/match-only-256/main.bnt",
+      "raw_bytes": 45309,
+      "raw_sha256": "af3cacc17e8103c649836aac5eb053ffed278f4b0aad115b91a5e7fa0699ea8e",
+      "normalized_bytes": 45309,
+      "normalized_sha256": "af3cacc17e8103c649836aac5eb053ffed278f4b0aad115b91a5e7fa0699ea8e"
+    },
+    {
+      "role": "追加対照の固定入力",
+      "published": "interval/inputs/official-0/main.bnt",
+      "raw_bytes": 71,
+      "raw_sha256": "497f8be84bd562dcac92c25d09cbbfbc71aa3ec6acd3d7fe47872df913dfb3f0",
+      "normalized_bytes": 71,
+      "normalized_sha256": "497f8be84bd562dcac92c25d09cbbfbc71aa3ec6acd3d7fe47872df913dfb3f0"
+    },
+    {
+      "role": "追加対照の固定入力",
+      "published": "interval/inputs/projection-256/main.bnt",
+      "raw_bytes": 50173,
+      "raw_sha256": "df385d3fa08019dbb360937d9cd2f9b9c28eda2c815b60cbaec5af12590bd925",
+      "normalized_bytes": 50173,
+      "normalized_sha256": "df385d3fa08019dbb360937d9cd2f9b9c28eda2c815b60cbaec5af12590bd925"
+    },
+    {
+      "role": "追加対照の固定入力",
+      "published": "interval/inputs/annotated-256/main.bnt",
+      "raw_bytes": 53501,
+      "raw_sha256": "041c826550d51f377833ac67e40c036442b45e6bb6908a62ed7b727d39f6fc18",
+      "normalized_bytes": 53501,
+      "normalized_sha256": "041c826550d51f377833ac67e40c036442b45e6bb6908a62ed7b727d39f6fc18"
+    },
+    {
+      "role": "追加対照の固定入力",
+      "published": "interval/inputs/official-64/main.bnt",
+      "raw_bytes": 12713,
+      "raw_sha256": "13ed3b42b2ce34cee3af6ad0f06d184f6193faa68587be5d4293921fc8053cbb",
+      "normalized_bytes": 12713,
+      "normalized_sha256": "13ed3b42b2ce34cee3af6ad0f06d184f6193faa68587be5d4293921fc8053cbb"
+    },
+    {
+      "role": "追加対照の固定入力",
+      "published": "interval/inputs/check-only-256/main.bnt",
+      "raw_bytes": 18649,
+      "raw_sha256": "f2621a6db040fb0766237667f62c05d445a49c34fc3f395149f7d676158af29b",
+      "normalized_bytes": 18649,
+      "normalized_sha256": "f2621a6db040fb0766237667f62c05d445a49c34fc3f395149f7d676158af29b"
+    },
+    {
+      "role": "追加対照の固定入力",
+      "published": "interval/inputs/official-128/main.bnt",
+      "raw_bytes": 25469,
+      "raw_sha256": "3b7b038352ea0b444248e381fc65482513a61710f917e06256c8b47791ee5c20",
+      "normalized_bytes": 25469,
+      "normalized_sha256": "3b7b038352ea0b444248e381fc65482513a61710f917e06256c8b47791ee5c20"
+    },
+    {
+      "role": "追加対照の固定入力",
+      "published": "interval/inputs/official-256/main.bnt",
+      "raw_bytes": 51197,
+      "raw_sha256": "e3563b1d4a41ef4576e03be8a9ef507f7445a4eefc3417db50f8bf09448d2611",
+      "normalized_bytes": 51197,
+      "normalized_sha256": "e3563b1d4a41ef4576e03be8a9ef507f7445a4eefc3417db50f8bf09448d2611"
+    },
+    {
+      "role": "追加対照の固定入力",
+      "published": "interval/inputs/split64-256/main.bnt",
+      "raw_bytes": 51349,
+      "raw_sha256": "c2b0f89c04087afbfeecccae4679180dad4a6aabc1052f7104080f66a183da16",
+      "normalized_bytes": 51349,
+      "normalized_sha256": "c2b0f89c04087afbfeecccae4679180dad4a6aabc1052f7104080f66a183da16"
+    },
+    {
+      "role": "実CPU採取の台本",
+      "published": "interval/profile-command.sh",
+      "raw_bytes": 2117,
+      "raw_sha256": "3b566b90cdd10e4609a3ebc7ca1cc1587342464a3a1c3d05844fb057071e97ac",
+      "normalized_bytes": 2117,
+      "normalized_sha256": "3b566b90cdd10e4609a3ebc7ca1cc1587342464a3a1c3d05844fb057071e97ac"
+    },
+    {
+      "role": "実CPU標本のテキスト",
+      "published": "interval/profiles/after-children.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "実CPU標本のテキスト",
+      "published": "interval/profiles/after-children.txt",
+      "raw_bytes": 870327,
+      "raw_sha256": "7fcdc9d45a0c17b2d004f4b7e38da4f96c1d9735d4ccfa637a3c19a1d9f8aaeb",
+      "normalized_bytes": 870327,
+      "normalized_sha256": "7fcdc9d45a0c17b2d004f4b7e38da4f96c1d9735d4ccfa637a3c19a1d9f8aaeb"
+    },
+    {
+      "role": "実CPU標本のテキスト",
+      "published": "interval/profiles/after-self.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "実CPU標本のテキスト",
+      "published": "interval/profiles/after-self.txt",
+      "raw_bytes": 232904,
+      "raw_sha256": "41279eb231eb70b084f450396c6b519064dd879ff0adbe1ba9b0a853bacef190",
+      "normalized_bytes": 232904,
+      "normalized_sha256": "41279eb231eb70b084f450396c6b519064dd879ff0adbe1ba9b0a853bacef190"
+    },
+    {
+      "role": "実CPU標本のテキスト",
+      "published": "interval/profiles/after-threads.txt",
+      "raw_bytes": 314,
+      "raw_sha256": "e43ba544bb76a653f4bcae7647145619acfafac2202df522a8dddaf6a9bd1dfc",
+      "normalized_bytes": 314,
+      "normalized_sha256": "e43ba544bb76a653f4bcae7647145619acfafac2202df522a8dddaf6a9bd1dfc"
+    },
+    {
+      "role": "実CPU標本のテキスト",
+      "published": "interval/profiles/after.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "実CPU標本のテキスト",
+      "published": "interval/profiles/after.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "実CPU標本のテキスト",
+      "published": "interval/profiles/before-children.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "実CPU標本のテキスト",
+      "published": "interval/profiles/before-children.txt",
+      "raw_bytes": 535155,
+      "raw_sha256": "ad2b4a45bb2f12badba8a7b7304a7a0d6b3c3d6e4a4f918d091d3248af862711",
+      "normalized_bytes": 535155,
+      "normalized_sha256": "ad2b4a45bb2f12badba8a7b7304a7a0d6b3c3d6e4a4f918d091d3248af862711"
+    },
+    {
+      "role": "実CPU標本のテキスト",
+      "published": "interval/profiles/before-self.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "実CPU標本のテキスト",
+      "published": "interval/profiles/before-self.txt",
+      "raw_bytes": 122977,
+      "raw_sha256": "2a5b6d4370bf7f15ffca008a18da94162e1a04126c407e1facb0e3e22adc03f0",
+      "normalized_bytes": 122977,
+      "normalized_sha256": "2a5b6d4370bf7f15ffca008a18da94162e1a04126c407e1facb0e3e22adc03f0"
+    },
+    {
+      "role": "実CPU標本のテキスト",
+      "published": "interval/profiles/before-threads.txt",
+      "raw_bytes": 315,
+      "raw_sha256": "d1def76d53aa31d3b132f4ac7d96c85e27ecec4d859cb2a3603df4b36cdd095f",
+      "normalized_bytes": 315,
+      "normalized_sha256": "d1def76d53aa31d3b132f4ac7d96c85e27ecec4d859cb2a3603df4b36cdd095f"
+    },
+    {
+      "role": "実CPU標本のテキスト",
+      "published": "interval/profiles/before.stderr",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "実CPU標本のテキスト",
+      "published": "interval/profiles/before.stdout",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "実CPU標本のテキスト",
+      "published": "interval/profiles/environment.txt",
+      "raw_bytes": 622,
+      "raw_sha256": "877087c756cd2c59440e455acf077d91e6f5e7aa0fa5f88bbb7acf26ce835e15",
+      "normalized_bytes": 622,
+      "normalized_sha256": "877087c756cd2c59440e455acf077d91e6f5e7aa0fa5f88bbb7acf26ce835e15"
+    },
+    {
+      "role": "実CPU標本のテキスト",
+      "published": "interval/profiles/raw-bytes.txt",
+      "raw_bytes": 229,
+      "raw_sha256": "d23cfa8a1334923bfc610b31acdfc3529714fa26cd67e215e8526e09648f75e4",
+      "normalized_bytes": 63,
+      "normalized_sha256": "9c8efa9c8aa6f81f8a48537fd36878f3c9a6dc5636bce0ed3965b8eba47a1959"
+    },
+    {
+      "role": "実CPU標本のテキスト",
+      "published": "interval/profiles/raw-sha256.txt",
+      "raw_bytes": 343,
+      "raw_sha256": "9bed2d4794667b4981058c9b3aca1efa1e44afd9f87292de71a43c1823ec2ca9",
+      "normalized_bytes": 177,
+      "normalized_sha256": "85c37703128dd557fac8329aeed271d63e0290e66fb47971ba8b7886090355af"
+    },
+    {
+      "role": "実CPU標本のテキスト",
+      "published": "interval/profiles/status",
+      "raw_bytes": 5,
+      "raw_sha256": "d117fa006ba9208500b2930ce69cbde436c647afa917cb7396a9bc9111a46dd2",
+      "normalized_bytes": 5,
+      "normalized_sha256": "d117fa006ba9208500b2930ce69cbde436c647afa917cb7396a9bc9111a46dd2"
+    }
+  ],
+  "native_profile_prefix": {
+    "raw_prefix_sha256": "9ec5ea939d72a1b0380908078eb41ca9ebc1b1db8250c2664d5541ec56550e99",
+    "replacement": "<profiles>"
+  },
+  "editorial_metadata_rule": "normalized欄は接頭辞置換直後の元データの指紋。派生集計の判断・採取状態を更新した二ファイルは初期状態を保持し、published欄へ現在の指紋を別記する。計時値と生の計測記録は変更しない。"
+}

@@ -1,5 +1,5 @@
 //! 解決済みの構文からの構造入力と先行順番号
-//! （設計書 02-05「Scope の必須判定の入力」）。
+//! （設計書 02-05「Inputs for mandatory Scope checking」）。
 
 use super::*;
 use crate::base::BindingMap;
@@ -671,6 +671,7 @@ fn standard_declarations(
     use ScopeDeclaration::*;
     [
         ("Benitoite.Scope", CheckPath),
+        ("Benitoite.Scope", CheckPathAt),
         ("Benitoite.Network.Http", CheckRequest),
         ("Benitoite.Scope", PathValue),
         ("Benitoite.Network.Http", RequestValue),

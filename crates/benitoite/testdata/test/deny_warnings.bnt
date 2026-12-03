@@ -1,5 +1,5 @@
-// spec: 01-02 属性（初回リリース版）
-// 06-01「`test` のコマンドライン（初回リリース版）」: --deny-warnings では警告のあるファイルのテストを実行しない。
+// spec: 01-02 Attributes (first release)
+// 06-01「`test` command line (first release)」: --deny-warnings では警告のあるファイルのテストを実行しない。
 
 @test
 function warns() -> Result[Unit, String]

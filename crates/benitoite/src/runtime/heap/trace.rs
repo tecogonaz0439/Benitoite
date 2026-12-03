@@ -1,4 +1,4 @@
-//! 根と対象の中の Slot を辿る（Trace）、所有する Slot を手放す（Discard）（設計書 02-09「メモリの管理」）。
+//! 根と対象の中の Slot を辿る（Trace）、所有する Slot を手放す（Discard）（設計書 02-09「Memory management」）。
 
 use super::core::{HeapCore, TraceSink};
 use super::slot::Slot;

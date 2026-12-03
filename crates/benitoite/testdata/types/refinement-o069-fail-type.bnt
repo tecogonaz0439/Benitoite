@@ -1,0 +1,13 @@
+import Benitoite.Unofficial.Failure
+function apply(f: function() -> Unit uses Failure.Fail[Integer]) -> Unit uses Failure.Fail[Integer]
+  f()
+end function
+function run() -> Unit uses Failure.Fail[Integer]
+  bind g <- lambda() -> Unit uses Failure.Fail[Integer{v | v = 7}]
+    ()
+  end lambda
+  apply(f: g)
+end function
+function main() -> Unit
+  ()
+end function

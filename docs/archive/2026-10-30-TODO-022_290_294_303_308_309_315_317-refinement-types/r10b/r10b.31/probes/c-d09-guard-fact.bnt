@@ -1,0 +1,51 @@
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function needOne(n: Integer{v | v = 1}) -> Unit
+  ()
+end function
+function needNonEmpty(xs: List[Integer]{v | 0 < List.length(v)}) -> Unit
+  ()
+end function
+function needAll(xs: List[Integer{v | 0 < v}]) -> Unit
+  ()
+end function
+record Pair
+  a: Integer
+  b: Integer
+end record
+record Box
+  x: Integer
+end record
+record Inner
+  a: Integer
+  b: Integer
+end record
+record Outer
+  inner: Inner
+end record
+record Cell[T]
+  item: T
+end record
+record Named
+  name: String
+end record
+record Span
+  low: Integer
+  high: Integer{h | low <= h}
+end record
+data Color
+ Red
+ Blue
+end data
+function f(p: Pair) -> Unit
+  match p with
+  case Pair(a: x, b: _) if 0 < x ->
+    needPositive(n: x)
+  case _ ->
+    ()
+  end match
+end function
+function main() -> Unit
+  ()
+end function

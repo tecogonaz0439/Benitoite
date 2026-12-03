@@ -1,473 +1,491 @@
-# ランタイム
+# Runtime
 
-## 目的と範囲
+## Purpose and scope
 
-メモリの管理、IO 実行器、リソースの追跡、panic 境界、実行ごとの状態の管理、外部の関数の実行（実行系、上限、中断）。外部に作用する組み込みの操作を行う場所であり、外部の誤りを言語の値（`IOError`・`NetworkError`）へ変える処理もここに置く。
+Memory management, the IO executor, resource tracking, the panic boundary, per-run state management, and executing external functions (runtime, limits, and interruption). This is where externally acting built-in operations are executed, and where external errors are converted into language values (`IOError` and `NetworkError`).
 
-本章は、初回リリース版（[ロードマップ](../00-overview/00-03-roadmap.md)）の範囲を定める。対象は、メモリの管理、実行ごとの状態、組み込みの操作を行うハンドラ表、IO 実行器（イベントループと作業用のスレッド）、タスクの切り替えのうちランタイムが受け持つ部分、リソースの追跡、出力のバッファ、一つの操作で作る値の大きさの上限、中断の要求、panic 境界、プログラムの実行の流れ、外部の関数の実行（実行系、上限、中断）である。実行時の権限制御と MCP サーバは、初回リリース版に含めない。
+This chapter specifies the scope of the first release ([Roadmap](../00-overview/00-03-roadmap.md)). It covers memory management, per-run state, the handler table that executes built-in operations, the IO executor (event loop and worker threads), the parts of task switching owned by the runtime, resource tracking, output buffering, single-operation value size limits, interrupt requests, the panic boundary, program execution flow, and executing external functions (runtime, limits, and interruption). Runtime permission control and the MCP server are not included in the first release.
 
-純粋な外部の関数は、後述の「外部の関数の実行」の入口を通る。外部に作用する組み込みの関数は IO 実行器を通る。
+Pure external functions go through the entry point in "Executing external functions" below. Externally acting built-in functions go through the IO executor.
 
-## 前提
+## Background
 
-組み込みのエフェクトと操作、ハンドラの意味は[エフェクト](../01-spec/01-07-effects.md)で、実行時エラーと資源の不足による停止は[評価意味論](../01-spec/01-08-evaluation.md)で、リソースの解放の時期と順序は[リソース管理](../01-spec/01-10-resources.md)で、タスク・取り消し・停止は[並行処理](../01-spec/01-11-concurrency.md)で定める。各組み込みの操作の振る舞いは[IO のモジュール](../03-interop/03-07-io-modules.md)と[ネットワークのモジュール](../03-interop/03-09-network.md)で定める。本章は、これらを処理系がどう行うかだけを定め、振る舞いを繰り返さない。
+Built-in effects, operations, and handler semantics are specified in [Effects](../01-spec/01-07-effects.md); stopping on runtime errors and resource exhaustion in [Evaluation semantics](../01-spec/01-08-evaluation.md); release timing and order for resources in [Resource management](../01-spec/01-10-resources.md); and tasks, cancellation, and shutdown in [Concurrency](../01-spec/01-11-concurrency.md). The behavior of each built-in operation is specified in [IO modules](../03-interop/03-07-io-modules.md) and [Network modules](../03-interop/03-09-network.md). This chapter specifies only how the language implementation carries them out, without repeating their behavior.
 
-VM の実行の手順、ハンドラの継続、タスクごとの呼び出しの積み重ねは[仮想機械](02-08-vm.md)で定める。各機構の保証の範囲は[セキュリティモデル](../07-quality/07-01-security-model.md)で定める。
+VM execution procedures, handler continuations, and per-task call stacks are specified in [Virtual machine](02-08-vm.md). The guarantee scope of each mechanism is specified in [Security model](../07-quality/07-01-security-model.md).
 
-## 仕様
+## Specification
 
-### メモリの管理
+### Memory management
 
-【決定】操作へ渡す辞書は通常のレジスタ、節内のラムダが捕えた辞書は閉包の環境、再開後に使う辞書は保存した継続の区画に保持する。それぞれ既存の根と子の走査で保持し、安全点を越える裸の値として別に保存しない。
+[Decision] Dictionaries passed to operations are held in ordinary registers, dictionaries captured by lambdas inside clauses are held in closure environments, and dictionaries used after resumption are held in saved continuation segments. Each is retained by existing root and child tracing rather than saved separately as bare values across safepoints.
 
-【決定】言語の値のヒープの対象は、実行ごとのヒープに、自前の確保器で確保する。対象の確保と、対象が指す値を辿る処理は、ランタイムのヒープのモジュールに閉じ込め、`unsafe` はこのモジュールでだけ使う。長いリストや深い木の値を解放・印付けするときは、処理系のスタックを使い果たさないよう、明示の積み重ねで辿る。
+[Decision] Heap objects for language values are allocated in a per-run heap by an in-house allocator. Object allocation and tracing of referenced values are confined to the runtime's heap module, and `unsafe` is used only in that module. When freeing or marking long lists or deep trees, traversal uses an explicit stack so as not to exhaust the language implementation's stack.
 
-【決定】ヒープのモジュールは、回収しない区間を Rust の寿命で表す型（`Value<'epoch>`・`NoGcCtx<'epoch>`）を外に出し、区間の中の処理には回収の機能を渡さない。安全点へ戻る前に、この先使う値を VM の根の保存領域に置く。区間の寿命を外した値を扱うのは、根の保存領域と根の列挙を管理する小さな内部の実装だけである。別の実行のヒープの値を渡す誤りは、区間の中では型の印で防ぎ、根の保存領域では、保存した値が持つヒープの番号をすべてのビルドで比べて見つける。根の列挙の漏れは型で防げないので、ヒープのモジュールの API が安全と言えるのは、VM が根を漏れなく列挙し、列挙しなかった根を回収の後に読まないかぎりにおいてである。
+[Decision] The heap module exposes types that represent a non-collecting region using a Rust lifetime (`Value<'epoch>` and `NoGcCtx<'epoch>`), and does not pass collection capability into operations inside that region. Before returning to a safepoint, values needed later are placed in the VM's root storage. Only a small internal implementation managing root storage and root enumeration handles values detached from the region lifetime. Passing values from another run's heap is prevented inside the region by a type brand, and in root storage is caught in all builds by comparing the heap ID stored in the value. Because missing root enumeration cannot be prevented by types, the heap module's API is safe only as long as the VM enumerates all roots without omission and does not read unenumerated roots after collection.
 
-【決定】`Scope.checkPathIn` は、一つの回収しない区間の中で、入力の文字列の値を保持する `PathIn` と、それを保持する `Result.Ok` を既存の `alloc_fields` で作る。成功値を結果のレジスタへ保存した後は、構成子の既存の子の走査で入力の文字列まで辿る。`pathInValue` は保存した欄の値を返し、文字列を作り直さない。専用の根とホスト側の保存領域は設けず、既存の安全点と書き込みの障壁の規則に従う。
+[Decision] `Scope.checkPathIn` creates `PathIn` holding the input string value and `Result.Ok` holding it via the existing `alloc_fields` within a single non-collecting region. After storing the success value in the result register, the constructor's existing child tracing reaches the input string. `pathInValue` returns the stored field value without reconstructing the string. No dedicated root or host-side storage is added, and existing safepoint and write-barrier rules apply.
 
-【決定】六つの `File.*In` の実行本体は、同じ回収しない区間の中で `PathIn` の一欄から保持したパスを借りる。既存の File の処理がホスト側の `PathBuf` と書き込みの内容を所有する仕事を作ってから待つため、作業用のスレッドへ言語の値や借用を渡さない。`PathIn` の表現、根の列挙、書き込みの障壁、安全点を増やさない。
+[Decision] The execution bodies of the six `File.*In` operations borrow the held path from the single field of `PathIn` within the same non-collecting region. Because existing `File` processing constructs a job owning a host-side `PathBuf` and write payload before waiting, no language values or borrows are passed to worker threads. The representation of `PathIn`, root enumeration, write barriers, and safepoints are not extended.
 
-【決定】`Http.checkRequestIn` は、渡された同じ要求のレコードの値と、その URL から得た実効の端点を既存の構成子の欄に保持する。`RequestIn` と `Result.Ok` の構築は一つの回収しない区間の中で行い、結果をレジスタへ保存した後は、構成子の既存の子の走査で要求の五欄まで辿る。`requestInValue` は保持したレコードの値を返し、新しいレコードを確保しない。`widenRequestIn` も同じ三欄の値を返す。`Http.sendIn` は保持した同じレコードの五欄をホスト側の要求と時間上限へ読み取り、保持した host・port と送信用 URI の端点を照合する。旧 `Http.send` は任意のレコードの五欄を読むが、`RequestIn` の host・port の欄は受け取らない。作業用のスレッドには Rust が所有する要求・本体・時間上限・端点だけを渡し、完了処理では応答だけを言語の値へ変換する。言語の要求は待つ間も VM の引数の根に残す。ホスト側の領域に言語の値を保存せず、確保器・根・書き込みの障壁・安全点の不変条件は変えない。
+[Decision] `Http.checkRequestIn` stores the passed request record value itself and the effective endpoint derived from its URL in existing constructor fields. `RequestIn` and `Result.Ok` are constructed within a single non-collecting region; after storing the result in the register, the constructor's existing child tracing reaches all five fields of the request. `requestInValue` returns the held record value without allocating a new record. `widenRequestIn` also returns the same three field values. `Http.sendIn` reads the five fields of the held record into a host-side request and timeout, and checks the held host and port against the outgoing URI's endpoint. Legacy `Http.send` reads the five fields of an arbitrary record and does not accept `RequestIn`'s host and port fields. Only Rust-owned request, body, timeout, and endpoint are passed to worker threads, and completion handling converts only the response into a language value. The language request remains in the VM's argument roots while waiting. No language values are stored in host-side storage, and the allocator, root, write-barrier, and safepoint invariants are unchanged.
 
-【決定】根の列挙の漏れにより解放された対象への参照は、機能 `heap-verify` の構成では確保の世代の照合で見つけるが、既定の構成（`gc-mark-sweep` だけ）では見つけない。理由: 既定の構成で読み出しのたびに領域の外の表を引く費用を避けるためである。
+[Decision] References to objects freed due to omitted root enumeration are detected in the `heap-verify` feature configuration by checking allocation generations, but are not detected in the default configuration (`gc-mark-sweep` alone). Rationale: To avoid the cost of consulting an out-of-region table on every read in the default configuration.
 
-【決定】対象の識別（`ObjId`）は、確保ごとにヒープの中で一意な 64 ビットの通し番号とし、一周させず、解放した番地に作った対象にも別の番号を振る。理由: 番地を識別に使うと、解放後に同じ番地を再利用した対象と区別できないためである。
+[Decision] Object identity (`ObjId`) is a 64-bit sequential number unique within a heap per allocation, never wrapping around, and assigning a distinct number even to an object allocated at a freed address. Rationale: Using addresses for identity cannot distinguish a newly allocated object reusing the same address after deallocation.
 
-【決定】文字列の対象は、作るときに正しい UTF-8 であることを確かめて持ち、通常の構成では借りるときに確かめない。`&str` から写す経路は Rust の型が正しさを保証し、外部のバイト列から作る経路は文字列の値を作る API で確かめる。機能 `heap-verify` の構成では、借りるときにも確かめ、正しくなければ処理系の不具合として記録する。理由: 借りるたびに全体を確かめると、長い文字列を一致ごとに借りる処理で、一致の数が文字列の長さに比例する場合に 2 乗の時間になるためである。
+[Decision] String objects are verified to be valid UTF-8 at construction and are not re-verified on borrowing in normal configurations. Paths copying from `&str` are guaranteed valid by Rust's type system, and paths constructing from external byte sequences verify UTF-8 in the API that constructs string values. Under the `heap-verify` feature configuration, validity is also checked on borrowing and recorded as an internal error if invalid. Rationale: Verifying the entire string on every borrow makes operations that borrow a long string per match take quadratic time when the number of matches is proportional to string length.
 
-【決定】使わなくなった対象は、止めて行う非移動のマーク・スイープで回収する。回収は安全点（[仮想機械](02-08-vm.md)の「タスクの切り替え」）でだけ行う。前回の回収からの確保の量 A が、前回の回収で数えた生きている量 L に対して `A >= max(4 MiB, k × L)` を満たしたら回収を要求し、係数 k は 1 とする。理由: マーク・スイープは循環する値も別の処理なしに回収でき、ハンドラ・タスク・HTTP を含む負荷でも回収による停止が数ミリ秒に収まるからである。k は、0.5・1・2 を比べて選んだ値である。
+[Decision] Unreferenced objects are reclaimed by stop-the-world non-moving mark-sweep collection. Collection runs only at safepoints ("Task switching" in [Virtual machine](02-08-vm.md)). Collection is requested when the bytes allocated since the previous collection `A` and the live bytes counted at the previous collection `L` satisfy `A >= max(4 MiB, k × L)`, with coefficient `k = 1`. Rationale: Mark-sweep reclaims cyclic values without separate machinery, and collection pauses stay within a few milliseconds even under workloads involving handlers, tasks, and HTTP. The value of `k` was chosen by comparing 0.5, 1, and 2.
 
-【方針】確保の量 A と生きている量 L には、対象の頭と中身に加えて、組み込みの不透明型の値の対象（`Opaque`。[仮想機械](02-08-vm.md)の「値の表現」）と、処理系が中身を書き換える Rust の値を持つ対象（`Host`。タスクの対象など）が別の領域に持つ容量（`Regex.Match` が持つ一致の部分の文字列など）を含める。容量は次のように数える。理由: 別の領域の容量を数えないと、小さな対象が大きな領域を持つ値を作っては捨てる処理で、A が増えず回収が起きないまま、メモリを使い尽くしうるからである。
+[Provisional] The allocated bytes `A` and live bytes `L` include, in addition to object headers and payloads, the out-of-line capacity held by built-in opaque-type objects (`Opaque`; "Value representation" in [Virtual machine](02-08-vm.md)) and objects holding Rust values mutated by the language implementation (`Host`, such as task objects)—for example, matched substrings held by `Regex.Match`. Capacity is counted as follows. Rationale: Without counting out-of-line capacity, workloads that repeatedly allocate and discard small objects owning large buffers can exhaust memory without increasing `A` enough to trigger collection.
 
-- 対象の種類ごとに、その対象だけが所有する別の領域の容量を返す関数を持つ。既定は 0 である。`Rc` などでほかの対象と共有する領域は数えない。数えると、共有する対象の数だけ同じ領域を重ねて数えるからである。
-- 容量は、対象を確保するときに読み、確保した量に加える。`Opaque` の対象は作った後に変わらないので、確保のときに一度だけ数える。
-- `Host` の対象は、その中身を書き換える公開の層の関数（`host_mut`）の前後で容量を読み、変わっていれば数え直す。増えた分は A と L に加え、減った分は L から引く。A は前回の回収からの確保の累計なので、減った分を引かない。
-- 枠の積み重ねを持つタスクの対象と継続の状態の対象は、容量を 0 のまま数えない。積み重ねは止めるたびに移すだけで新しく確保しないので、数え直しで A に加えると、タスクの切り替えや操作の呼び出しのたびに回収が増える。積み重ねの大きさは、呼び出しの入れ子の上限（[仮想機械](02-08-vm.md)の「呼び出しの入れ子の上限」）が別に抑える。
-- 組み立てた正規表現（`Regex.Pattern`）が内部に持つ自動機械の容量は数えない。使っている `regex` クレート（1.13.1）の `Regex` は、容量を調べる関数を持たないからである。
+- Each object kind has a function returning the out-of-line capacity exclusively owned by that object, defaulting to 0. Memory shared with other objects via `Rc` or similar is not counted, because counting it would count the same memory once per sharing object.
+- Capacity is read when the object is allocated and added to the allocated total. Because `Opaque` objects are immutable after creation, they are counted once at allocation.
+- For `Host` objects, capacity is read before and after the public-layer mutation function (`host_mut`) and recounted if changed. Any increase is added to both `A` and `L`; any decrease is subtracted from `L`. Because `A` is cumulative allocations since the previous collection, decreases are not subtracted from `A`.
+- Task objects holding frame stacks and continuation-state objects keep capacity at 0. Because frame stacks are moved on suspension rather than freshly allocated, adding them to `A` on recount would trigger extra collections on every task switch or operation call. Stack size is bounded separately by the call nesting limit ("Call nesting limit" in [Virtual machine](02-08-vm.md)).
+- The internal automaton capacity of compiled regular expressions (`Regex.Pattern`) is not counted, because `Regex` in the `regex` crate (1.13.1) provides no function to query its capacity.
 
-初回リリース版の処理系は、参照カウントの方式を持たない。停止を短くする増分の回収と若い世代も、初回リリース版に含めない。
+The first-release language implementation does not use reference counting. Incremental collection and a young generation for shorter pauses are not included in the first release.
 
-言語には値を解放するときに走る処理がなく、リソースはメモリの管理では解放されない（後述の「リソースの追跡」）。したがって、回収の時期は観測できない。
+The language has no finalizers run when values are freed, and resources are not released by memory management ("Resource tracking" below). Collection timing is therefore unobservable.
 
-書き込みの障壁を差し込む位置（セルの書き込み、`Lazy` の結果の書き込み、タスクの結果の書き込み、継続の状態の変更）は、API の上で一か所ずつにまとめる。
+Write-barrier insertion points (cell writes, `Lazy` result writes, task result writes, and continuation-state updates) are consolidated to one location each in the API.
 
-リソースの値は、後述の「リソースの追跡」のとおり、リソースの表の番号として持つ。リソースの表の項目は言語の値を指さないので、リソースの値を捕捉したラムダをタスクとして起動しても、参照の循環はできない。
+As specified in "Resource tracking" below, resource values are held as indices into the resource table. Because resource-table entries do not point to language values, spawning a task from a lambda that captures a resource value cannot create a reference cycle.
 
-### 実行ごとの状態
+### Per-run state
 
-【方針】ランタイムは、実行を一つ始めるたびに実行ごとの状態を作る。一つの実行を同時に進めるスレッドは一つだけであり、以下、このスレッドを VM のスレッドと呼ぶ。実行ごとの状態は、VM が使うもの（タスクごとの呼び出しの積み重ね、スケジューラ、リソースの表。[仮想機械](02-08-vm.md)）に加えて、次のものを持つ。
+[Provisional] The runtime creates a fresh per-run state whenever a run starts. Only one thread advances a single run at a time; below, this thread is called the VM thread. In addition to the parts used by the VM (per-task call stacks, scheduler, and resource table; [Virtual machine](02-08-vm.md)), per-run state holds the following:
 
-| 状態 | 内容 |
+| State | Contents |
 |---|---|
-| ハンドラ表 | 組み込みの操作ごとに、それを行う Rust の関数を持つ表（後述の「組み込みの操作とハンドラ表」） |
-| イベントループ | `mio` の待ち受けの登録と、時間の経過を待つタイマーの並び（後述の「IO 実行器」） |
-| 送り出しの列 | 言語のハンドラが処理しなかった組み込みのエフェクトの操作の要求の並び（後述の「IO 実行器」） |
-| 外部の操作の記録 | 作業用のスレッドとイベントループで行っている操作を、操作の番号から引く表。操作を待つタスク（いれば）と、貸したリソースを持つ。タスクへの結果の配送を取り消しても、完了するまで消さない |
-| 待ちの表 | 外部に作用する操作の完了を待つタスクを、操作の番号から引く表 |
-| 出力先と出力のバッファ | 標準出力と標準エラー出力それぞれの書き出し先、バッファ、書き出し用のスレッドとの連絡の口（後述の「出力のバッファ」） |
-| 標準入力の読み手 | 標準入力をバッファ付きで読む読み手。実行の中の読み取りの位置を保つ |
-| 実行の入力 | コマンドライン引数の並び、基準のディレクトリ、実行を始めるスクリプトのディレクトリ（[スクリプト実行と埋め込み](02-11-embedding.md)の「実行の入力と結果」） |
-| 時計の起点 | 実行を始めた時点の単調な時計の値。`Clock.monotonicMilliseconds` はここからの経過のミリ秒を返す |
-| 隠れた乱数の生成器 | `Random.Generate` の操作が使う生成器（後述の「組み込みの操作とハンドラ表」） |
-| 差し替える部品 | 次に進めるタスクを選ぶ部品、時計、作業用のスレッドの仕事の実行、ネットワークの失敗の表（後述の「組み込みの操作とハンドラ表」） |
-| 中断の要求の読み口 | 中断の印を読むところ（後述の「中断の要求」） |
-| 実行時エラーの情報 | 実行時エラーまたは資源の不足の種類、止まったタスクと命令、呼び出しの履歴とタスクの起動の位置の材料（[仮想機械](02-08-vm.md)の「実行時エラーの情報の記録」） |
-| 書き込みの失敗の記録 | 標準出力と標準エラー出力それぞれについて、書き出しに失敗したか、失敗の理由（Rust の `std::io::Error` の文字列） |
-| 外部の関数の実行系 | 実行ごとのリンカ・Store・Instance・外部ハンドル・解放待ち・制限・実行番号と、共有する準備への参照。準備の所有者は最初の外部呼び出しでEngine・通常/補助Component表・中断の見張りを作り、一回のtest起動の通常/doc/複数入口で共有する。言語の値は持たない |
-| 終わり方の記録 | 止める手順を始めた理由（実行時エラー、資源の不足、`Process.exit` とその終了状態、中断の要求、テストの確認の失敗） |
+| Handler table | Table mapping each built-in operation to the Rust function that performs it ("Built-in operations and handler tables" below) |
+| Event loop | `mio` readiness registrations and a timer queue waiting for elapsed time ("IO executor" below) |
+| Dispatch queue | Queue of requests for built-in effect operations not handled by any language handler ("IO executor" below) |
+| External-operation records | Table mapping operation IDs to operations running on worker threads or the event loop, holding the waiting task (if any) and lent resources; kept until completion even if result delivery to the task is cancelled |
+| Wait table | Table mapping operation IDs to tasks waiting for completion of externally acting operations |
+| Output destinations and output buffers | Destinations, buffers, and communication channels to writer threads for standard output and standard error ("Output buffering" below) |
+| Standard input reader | Buffered reader for standard input, preserving the read position across the run |
+| Execution inputs | Command-line arguments, base directory, and starting script directory ("Execution inputs and results" in [Script execution and embedding](02-11-embedding.md)) |
+| Clock origin | Monotonic clock value at run start; `Clock.monotonicMilliseconds` returns elapsed milliseconds from this origin |
+| Hidden random generator | Generator used by `Random.Generate` operations ("Built-in operations and handler tables" below) |
+| Swappable components | Component choosing the next runnable task, clock, worker-thread job execution, and network-failure table ("Built-in operations and handler tables" below) |
+| Interrupt-request reader | Reader for the interrupt request flag ("Interrupt requests" below) |
+| Runtime error information | Kind of runtime error or resource exhaustion, halted task and instruction, and materials for the call trace and task spawn location ("Recording runtime error information" in [Virtual machine](02-08-vm.md)) |
+| Write-failure records | For each of standard output and standard error, whether a write failed and the failure reason (string from Rust's `std::io::Error`) |
+| External-function runtime | Per-run linker, `Store`, `Instance`, external handles, deferred destruction queue, limits, run ID, and a reference to shared preparation state. The preparation owner creates the `Engine`, primary/adapter `Component` tables, and interrupt watchdog on the first external call, sharing them across ordinary, doc, and multi-entry runs within one `test` invocation. Holds no language values |
+| Termination record | Reason the shutdown procedure started (runtime error, resource exhaustion, `Process.exit` and its exit status, interrupt request, or test assertion failure) |
 
-基準のディレクトリは、相対パスを解決する起点である。CLI の `run` では処理系を起動したときの作業ディレクトリであり、テストの実行器の実行では、実行ごとに与える。処理系は、プロセスの作業ディレクトリと環境変数を、実行ごとに変えない。
+The base directory is the starting point for resolving relative paths. In CLI `run`, it is the working directory when the language implementation was invoked; in test-runner runs, it is supplied per run. The language implementation does not modify the process working directory or environment variables per run.
 
-### 組み込みの操作とハンドラ表
+### Fixing path bases and preparing execution
 
-【決定】組み込みのエフェクトの操作（[エフェクト](../01-spec/01-07-effects.md)の「組み込みのエフェクト」。`Console.writeLine`、`File.readText`、`Http.send` など）は、それぞれハンドラ表の一つの項目に当たる。ハンドラ表の項目は、引数の値の並びを受け取り、後述の応答を返す Rust の関数である。項目の関数は、組み込みの関数と同じく、名前と型の付いた引数を受け取る形で書き、宣言から登録する。
+[Decision] The execution input `RunInput.path_env` holds a per-run fixed `PathEnv` σ. For a single-file entry, `root` is the parent of the resolved entry file. For a project entry, it is the resolved directory argument. Startup resolves `cwd`, `HOME`, and explicit registrations once, and combines them with the entry’s `root` to fix the path bases. If `root` or `cwd` cannot be resolved or converted to a valid UTF-8 term, execution input construction fails. An absent or invalid `HOME` leaves `home` unbound.
 
-ハンドラ表は、言語のハンドラ（`handle` の式）とは別のものである。言語のハンドラは、スクリプトが書いた節で操作を処理し、ハンドラ表は、どの言語のハンドラも処理しなかった組み込みの操作を、処理系が実際に行うための表である。
+`work` and `tmp` must be existing directories. A missing secrets-tree trunk can be registered only when the missing components can be identified and the longest existing ancestor resolves to a directory. In that case the missing suffix is appended to the resolved ancestor. A dangling link or permission error is not an absent component. `PathEnv::new` checks path bases and secrets patterns, distinguishing an unspecified set from an explicitly empty one. Required bases are checked before the preflight report and VM startup.
 
-`State` を型に持つ組み込みの関数（`Reference` と `TaskGroup` の関数、`Task.await`、リソースを解放する関数）は操作ではないので、ハンドラ表と送り出しの列を通さず、言語のハンドラを調べない。ただし、タスクの終わりやリソースの返却を待つことはある（[仮想機械](02-08-vm.md)の「組み込みの関数の呼び出し」の待つ理由）。
+[Decision] `IoServices.path_env` returns a reference to the same σ. Direct, Request, the reference interpreter, and `Process.pathBases` use this reader and never re-query the current directory or `HOME`. The opaque `PathBases` value stores a clone of σ. `PathBases` received by `At` also resolves against the same fixed values. Handling of unbound `home` is outside the guarantees of the Lean model, which treats `home` as a required term.
 
-【方針】ハンドラ表は一つだけであり、`run`・`test` の実行と処理系のテスト（[処理系のテスト戦略](../07-quality/07-03-compiler-testing.md)）のどれでも、操作を実際に行う。処理系のテストが実行ごとに差し替えられるのは、次の部品だけである。
+[Decision] Code generation traverses declarations, bodies, types, effects, and refinement terms reachable from `main` and each test entry point, collecting the path bases required by contracts as `RequiredBases`. It also traverses fields of unused `data` constructors and contracts of all type-class methods, and reads range instantiation lists. Dynamic strings are not interpreted as static ranges. The collected result is stored per entry point in `CompiledProgram.entry_bases`.
 
-| 部品 | 本番の部品 | 処理系のテストで差し替えたもの |
+[Decision] `run_entry` checks `RequiredBases::ready` before setting up the random generator, IO executor, or VM. If any required path base or `secrets` is unbound, it returns `EndKind::Stopped` with `R0302` and exit status 1 without executing a single line of the entry body. A missing entry row is treated as an internal error with exit status 3. An unbound dynamic `At` path base not required by static contracts is handled as an explicit `Error` from `At` itself.
+
+### Shared refinement checking
+
+[Decision] `runtime::refine_check` uses plans built from pre-erasure types to perform partial observation of runtime values and evaluate closed predicates. `value_term` maps observable positions to terms and keeps unobservable positions as `None`. `environment` maps free variables of the plan to actual captured values and external actual arguments. Values and recursive `data` are traversed using an explicit work queue so value depth does not correspond to the language implementation's stack.
+
+[Decision] `accepts` evaluates outer refinement layers after inner checks. `Refinement.check` checks only the outermost layer, whereas external results check all nested elements including `List` elements, `Map` keys and values, `Set` elements, and `data` fields. Even when a substitute term is used for size observation, refinement checks on keys and elements use the original values. False results and inability to evaluate a closed predicate fail the check, while mismatches in plan ID, declaration, environment, or value tag/field count yield `Stop::Internal`. Values that cannot be converted to terms are never treated as satisfying a refinement.
+
+### Built-in operations and handler tables
+
+[Decision] Each built-in effect operation ("Built-in effects" in [Effects](../01-spec/01-07-effects.md), such as `Console.writeLine`, `File.readText`, and `Http.send`) corresponds to one entry in the handler table. A handler-table entry is a Rust function that takes a sequence of argument values and returns one of the responses specified below. Like built-in functions, entry functions are written to take named and typed arguments and registered from their declarations.
+
+The handler table is distinct from language handlers (`handle` expressions). Language handlers process operations with clauses written in the script, whereas the handler table is the table the language implementation uses to actually perform built-in operations not handled by any language handler.
+
+Built-in functions whose types carry `State` (`Reference` and `TaskGroup` functions, `Task.await`, and resource-releasing functions) are not operations, so they do not pass through the handler table or dispatch queue and do not search language handlers. They can, however, wait for task completion or resource return (wait reasons in "Calling built-in functions" in [Virtual machine](02-08-vm.md)).
+
+[Provisional] There is only one handler table, and `run`, `test`, and compiler tests ([Compiler testing strategy](../07-quality/07-03-compiler-testing.md)) all perform operations for real. Compiler tests can swap per run only the following components:
+
+| Component | Production component | Swapped component in compiler tests |
 |---|---|---|
-| 次に進めるタスクを選ぶ部品 | 待ち行列の先頭から選ぶ | テストが与えた順序で選ぶ（[処理系のテスト戦略](../07-quality/07-03-compiler-testing.md)の「順序を与えるスケジューラと仮想の時間（初回リリース版）」） |
-| 時計 | OS の時計を読む | テストが進める仮想の時計を読む |
-| 作業用のスレッドの仕事の実行 | 作業用のスレッドで行う | テストが完了の順序を決める |
-| ネットワークの失敗の表 | 空 | 名前（`Http.send`・`Http.sendIn`・`Http.get` の URL の host と、`Http.listen` の `host`）ごとに、ループバックの通信では起こしにくい失敗（名前の解決の失敗、接続の拒否、接続のリセット、時間切れ）を当てる。URL の IPv6 の名前は、角括弧を除いた形（`::1`）で引く。表にない名前への操作は実際に行う（同「HTTP のテスト（初回リリース版）」） |
+| Component choosing the next runnable task | Picks from the head of the queue | Picks in an order supplied by the test ("Ordered scheduler and virtual time (first release)" in [Compiler testing strategy](../07-quality/07-03-compiler-testing.md)) |
+| Clock | Reads the OS clock | Reads a virtual clock advanced by the test |
+| Worker-thread job execution | Runs on worker threads | Completion order is controlled by the test |
+| Network-failure table | Empty | Maps hostnames (URL host of `Http.send`, `Http.sendIn`, and `Http.get`, and `host` of `Http.listen`) to failures difficult to trigger over loopback (name-resolution failure, connection refused, connection reset, timeout). IPv6 hostnames in URLs are looked up without square brackets (`::1`). Operations to hostnames not in the table run for real ("HTTP tests (first release)" in the same chapter) |
 
-ファイル、プロセスの起動、乱数は、部品を差し替えた実行でも本番と同じ実装で行う。隠れた乱数の生成器にも OS の種を入れる。ゴールデンテストは部品を差し替えず、本番の部品で実行する。処理系のテストは、部品とは別に、実行の入力（コマンドライン引数の並びと基準のディレクトリ）、標準入力に与えるバイト列、出力先（メモリに捕らえる出力先）を実行ごとに与える（[スクリプト実行と埋め込み](02-11-embedding.md)の「実行の入力と結果」）。テストが読むファイルは、テストごとの一時ディレクトリに実際に置く。
+Files, process spawning, and randomness use the same implementation as production even in runs with swapped components. The hidden random generator is also seeded from the OS. Golden tests do not swap components and run with production components. Separately from swappable components, compiler tests supply per-run execution inputs (command-line arguments and base directory), input bytes for standard input, and output destinations (in-memory capturing destinations; "Execution inputs and results" in [Script execution and embedding](02-11-embedding.md)). Files read by tests are placed for real in per-test temporary directories.
 
-利用者のプログラムのテスト（`test`）も本番の部品を使う。組み込みの操作を差し替えるのは、スクリプトが書いた言語のハンドラである（[利用者プログラムのテスト](../06-tooling/06-04-test-runner.md)）。
+User program tests (`test`) also use production components. Substituting built-in operations is done by language handlers written in scripts ([User program testing](../06-tooling/06-04-test-runner.md)).
 
-【方針】ハンドラ表の関数は、[仮想機械](02-08-vm.md)の「組み込みの関数の呼び出し」の応答のうち、完了・待つ・終了（`Process.exit`）のどれかを返す。操作ごとに次の場所で操作を行う。
+[Provisional] Handler-table functions return one of the responses in "Calling built-in functions" in [Virtual machine](02-08-vm.md): completion, wait, or exit (`Process.exit`). Each operation runs in the following location:
 
-| 行う場所 | 操作 |
+| Execution location | Operations |
 |---|---|
-| VM のスレッドで、すぐに完了する | `Console.write`・`Console.writeLine`・`Console.writeError`・`Console.writeErrorLine`（出力のバッファに書く。転送していない量の上限で受け付けられなければ待つ。後述の「出力のバッファ」）、`Process.arguments`・`Process.scriptDirectory`・`Process.workingDirectory`・`Process.environmentVariable`、`Process.exit`（応答の「終了」を返し、[仮想機械](02-08-vm.md)の「止める手順」を始める）、`Http.listenerPort`、`Clock.now`・`Clock.localOffsetMinutes`・`Clock.monotonicMilliseconds`、`Random` の操作 |
-| イベントループで待つ | `Clock.sleep`、`Http.listenerPort` を除く `Http.Listen` の操作（`Http.listen`・`Http.accept`・`Http.respond`） |
-| 作業用のスレッドで行う | `Console.readLine`・`Console.readAll`・`Console.readAllLines`・`Console.readAllBytes`、`File.Read`・`File.Write` のすべての操作（`File.Reader`・`File.Writer` の読み書きを含む）、`Process.run`・`Process.runAttached`・`Process.shell`、`Http.Connect` の操作（`Http.send`・`Http.sendIn`。`Http.get` は `send` を呼ぶ）、`Http.listen` の名前の解決 |
+| Completes immediately on the VM thread | `Console.write`, `Console.writeLine`, `Console.writeError`, `Console.writeErrorLine` (writes to the output buffer; waits if rejected by the unflushed-byte limit; "Output buffering" below), `Process.arguments`, `Process.scriptDirectory`, `Process.workingDirectory`, `Process.environmentVariable`, `Process.exit` (returns the "Exit" response and starts "Shutdown procedure" in [Virtual machine](02-08-vm.md)), `Http.listenerPort`, `Clock.now`, `Clock.localOffsetMinutes`, `Clock.monotonicMilliseconds`, and `Random` operations |
+| Waits on the event loop | `Clock.sleep`, and `Http.Listen` operations other than `Http.listenerPort` (`Http.listen`, `Http.accept`, `Http.respond`) |
+| Runs on a worker thread | `Console.readLine`, `Console.readAll`, `Console.readAllLines`, `Console.readAllBytes`, all `File.Read` and `File.Write` operations (including reading and writing `File.Reader` and `File.Writer`), `Process.run`, `Process.runAttached`, `Process.shell`, `Http.Connect` operations (`Http.send`, `Http.sendIn`; `Http.get` calls `send`), and hostname resolution for `Http.listen` |
 
-- `Process.workingDirectory` は基準のディレクトリの絶対パスを返し、相対パスは基準のディレクトリから解決する。外部コマンドは、`Process.Command` の `workingDirectory` が `Option.None` なら基準のディレクトリを作業ディレクトリとして起動し、相対パスで指定されていれば基準のディレクトリから解決する。
-- `Process.scriptDirectory` は、実行を始めたときに解決した値を実行の入力から返す。
-- 隠れた乱数の生成器は、実行を始めるときに `getrandom` で得た OS の乱数を種とし、`Random.fromSeed` と同じアルゴリズム（[IO のモジュール](../03-interop/03-07-io-modules.md)の「Random」）で値を作る。
-- 標準入力の読み取りは、実行ごとの状態の標準入力の読み手を作業用のスレッドに渡して行う。二つのタスクが同時に標準入力を読むときは、操作を呼んだ順に一つずつ行う。
-- `Process.runAttached` は、コマンドを起動する前に、それまでの出力の転送の完了を待つ（後述の「出力のバッファ」）。スクリプトがそれまでに書いた内容を、コマンドの出力より前に出すためである。コマンドの標準入出力は、実行ごとの状態の出力先と標準入力につなぐ（CLI の `run` では処理系のプロセスのもの。テストの実行器の実行では、空の入力と、その実行の出力先）。
-- HTTP のサーバは、`httparse` で要求を解析し、`mio` で待ち受けと読み書きを行う層を自作する。HTTP のクライアントは `ureq` を作業用のスレッドで呼ぶ（[ネットワークのモジュール](../03-interop/03-09-network.md)の「実装に使うクレート」）。
-- `Http.accept` は、受け付けの失敗を接続ごとの失敗・資源の不足・待ち受けの失敗に分け、待ち受けの失敗だけを `NetworkError` にして返す（[ネットワークのモジュール](../03-interop/03-09-network.md)の「失敗の種類」）。資源の不足に当たる OS の誤りは、Unix では `EMFILE`・`ENFILE`・`ENOBUFS`・`ENOMEM` である。Linux では、`accept(2)` が新しい接続に既に生じたネットワークの失敗として返す `ENETDOWN`・`EPROTO`・`ENOPROTOOPT`・`EHOSTDOWN`・`ENONET`・`EHOSTUNREACH`・`EOPNOTSUPP`・`ENETUNREACH` を、接続ごとの失敗として扱い、次の接続の受け付けに進む（出典: Linux の man ページ accept(2)。TCP/IP ではこれらを `EAGAIN` と同じくやり直すよう求めている）。資源の不足でやり直すまで待つ時間は、`Clock.sleep` と同じくイベントループの時間の経過で待つ。
-- OS やクレートが返した誤りは、ハンドラ表の関数が `IOErrorKind`・`NetworkErrorKind` の値と、理由の文字列を持つ `IOError`・`NetworkError` の値に変える。どの誤りをどの種類にするかは、処理系の実装で定める。
-- 外部から受け取るバイト列を `String` にする操作は、VM のスレッドで UTF-8 として正しいかを確かめ、正しくなければ `IOErrorKind.InvalidUTF8` を返す。確かめは文字列の値を作る API に集め、確かめない経路で文字列の値を作れないようにする。
+- `Process.workingDirectory` returns the absolute path of the base directory, and relative paths are resolved from the base directory. External commands launch with the base directory as their working directory when `Process.Command`'s `workingDirectory` is `Option.None`, and resolve relative `workingDirectory` paths from the base directory.
+- `Process.scriptDirectory` returns from execution inputs the value resolved when execution started.
+- The hidden random generator is seeded at run start with OS randomness obtained via `getrandom` and generates values using the same algorithm as `Random.fromSeed` ("Random" in [IO modules](../03-interop/03-07-io-modules.md)).
+- Standard input reading runs by lending per-run state's standard input reader to a worker thread. When two tasks read standard input concurrently, reads run one at a time in call order.
+- `Process.runAttached` waits for completion of prior output flushes before launching the command ("Output buffering" below), so text already written by the script appears before the command's output. The command's standard IO is connected to per-run state's output destinations and standard input (in CLI `run`, the language implementation's process streams; in test-runner runs, empty input and that run's output destinations).
+- The HTTP server is built in-house on `httparse` for request parsing and `mio` for accepting and reading/writing sockets. The HTTP client calls `ureq` on a worker thread ("Crates used in the implementation" in [Network modules](../03-interop/03-09-network.md)).
+- `Http.accept` classifies accept failures into per-connection failures, OS resource shortage, and listener failures, returning `NetworkError` only for listener failures ("Failure kinds" in [Network modules](../03-interop/03-09-network.md)). On Unix, OS errors corresponding to OS resource shortage are `EMFILE`, `ENFILE`, `ENOBUFS`, and `ENOMEM`. On Linux, `ENETDOWN`, `EPROTO`, `ENOPROTOOPT`, `EHOSTDOWN`, `ENONET`, `EHOSTUNREACH`, `EOPNOTSUPP`, and `ENETUNREACH` returned by `accept(2)` for network errors already pending on the new connection are treated as per-connection failures, advancing to accept the next connection (source: Linux man page `accept(2)`, which requires TCP/IP callers to retry these like `EAGAIN`). The backoff wait on OS resource shortage uses the event loop's timer queue like `Clock.sleep`.
+- Errors returned by the OS or crates are converted by handler-table functions into `IOError` or `NetworkError` values carrying an `IOErrorKind` or `NetworkErrorKind` and a reason string. The mapping from each error to its kind is defined by the language implementation.
+- Operations converting externally received byte sequences into `String` verify UTF-8 validity on the VM thread and return `IOErrorKind.InvalidUTF8` if invalid. Verification is centralized in the API that creates string values so no path can construct a string value without verification.
 
-【方針】組み込みの関数が言語の関数を呼ぶ必要があるとき（`Reference.update` の `f` など）も、Rust の関数の中から言語の関数を入れ子に呼ばない。標準ライブラリのソースで書くか、VM に呼び出しを戻す形（応答の「タスクの起動」、専用の命令 `UPDATE`・`FORCE`）で実装する。`Reference.update` は、`f` を呼ぶ間もタスクを切り替えてよく、書き込むときにセルの版の番号を確かめて、変わっていれば読み出しからやり直す（[仮想機械](02-08-vm.md)の「可変のセル」）。
+[Provisional] Even when a built-in function needs to call a language function (such as `f` in `Reference.update`), Rust functions do not call language functions nestedly. Such behavior is implemented in standard library source or by returning the call to the VM (the "Spawn task" response, or dedicated `UPDATE` and `FORCE` instructions). `Reference.update` may switch tasks while calling `f`, and checks the cell's version number before writing, retrying from the read if it changed ("Mutable cells" in [Virtual machine](02-08-vm.md)).
 
-### 操作の振り分け
+### Operation dispatch
 
-【方針】VM がタスクの中で組み込みの操作の呼び出しを評価したときは、次の順に処理する（[エフェクト](../01-spec/01-07-effects.md)の「利用者が定義するエフェクトとハンドラ（初回リリース版）」、[セキュリティモデル](../07-quality/07-01-security-model.md)）。初回リリース版のランタイムは、実行時の権限制御の判定を行わない。組み込みの操作は、処理系を起動した利用者の OS の権限の範囲で、すべて行う。
+[Provisional] When the VM evaluates a call to a built-in operation in a task, it processes it in the following order ("User-defined effects and handlers (first release)" in [Effects](../01-spec/01-07-effects.md); [Security model](../07-quality/07-01-security-model.md)). The first-release runtime performs no runtime permission control checks. All built-in operations execute within the OS permissions of the user who launched the language implementation.
 
-1. VM が、そのタスクのハンドラの連鎖から、その操作の節を持つ最も内側の言語のハンドラを探す（[仮想機械](02-08-vm.md)）。見つかれば、その節を実行する。タスクが引き継いだハンドラの節が末尾で再開する節でなければ、実行時エラー（引き継いだハンドラの節の誤り）とする。この場合、操作はランタイムに渡らない。
-2. 見つからなければ、VM は操作と引数の値の並びを番号付きの要求にし、タスクを待たせてから、送り出しの列に置く。IO 実行器は列から要求を受け取る。
-3. IO 実行器は、ハンドラ表の関数で操作を行う。
+1. The VM searches the task's handler chain for the innermost language handler with a clause for that operation ([Virtual machine](02-08-vm.md)). If found, it executes that clause. If a handler clause inherited by a task is not a tail-resumptive clause, it raises a runtime error (invalid inherited handler clause). In this case the operation does not reach the runtime.
+2. If none is found, the VM wraps the operation and argument values into a numbered request, puts the task into the waiting state, and places the request in the dispatch queue. The IO executor receives requests from the queue.
+3. The IO executor performs the operation using the handler-table function.
 
-利用者が定義するエフェクトの操作は、型検査によって必ずどこかの言語のハンドラが処理する（[エフェクト](../01-spec/01-07-effects.md)の「プログラムの入口」）ので、手順 2 に達しない。達したときは処理系の不具合とする。`Assert.Check` の操作は、テストの実行器が処理する（[スクリプト実行と埋め込み](02-11-embedding.md)の「テストの実行」）。
+Because type checking guarantees that every user-defined effect operation is handled by some language handler ("Program entry point" in [Effects](../01-spec/01-07-effects.md)), it never reaches step 2; reaching step 2 is an internal error. `Assert.Check` operations are handled by the test runner ("Test execution" in [Script execution and embedding](02-11-embedding.md)).
 
-### IO 実行器
+### IO executor
 
-【決定】IO 実行器は、組み込みの操作を行い、その完了を待つタスクを管理するランタイムの部分である。ランタイムは、VM のスレッドで `mio` のイベントループを動かす。ソケットの待ち受けと読み書き、時間の経過の待ち（`Clock.sleep`、`Task.withTimeout`）はイベントループで待つ。ブロックする操作は作業用のスレッドで行う。引数は `Send` を満たす Rust の型に変えてから作業用のスレッドに渡し、結果は VM のスレッドで言語の値に変える。完了は channel と `mio::Waker` で知らせる。
+[Decision] The IO executor is the runtime component that executes built-in operations and manages tasks waiting for their completion. The runtime runs a `mio` event loop on the VM thread. Socket listening and I/O and elapsed-time waits (`Clock.sleep`, `Task.withTimeout`) wait on the event loop. Blocking operations run on worker threads. Arguments are converted into Rust types satisfying `Send` before being passed to worker threads, and results are converted into language values on the VM thread. Completions are signaled via a channel and `mio::Waker`.
 
-【決定】組み込みの操作の実行には、直接呼び出しと、要求と応答の二つの方式があり、処理系の内部の設定で切り替える。二つとも残し、既定を直接呼び出しとする。どちらの方式も、組み込みの操作の応答には、完了のほかに「待つ」がある。応答の種類は[仮想機械](02-08-vm.md)の「組み込みの関数の呼び出し」で定める。
+[Decision] Built-in operation execution has two modes—direct call and request-response—switched by an internal configuration of the language implementation. Both are retained, with direct call as the default. In both modes, built-in operation responses include "wait" in addition to completion. Response kinds are specified in "Calling built-in functions" in [Virtual machine](02-08-vm.md).
 
-【決定】どちらの方式でも、組み込みの操作の要求は一つの送り出しの列に置く。二つの方式の違いは、列を処理する部品だけである。
+[Decision] In both modes, requests for built-in operations are placed into a single dispatch queue. The two modes differ only in the component that drains the queue.
 
-- 直接呼び出しの方式では、送り出しの部品が、列の要求をその場でハンドラ表の関数に渡し、関数が応答を返す。
-- 要求と応答の方式では、要求を置いたタスクを待たせる位置で、進められるタスクが残っていても、VM は列の要求の並びを返して止まる。応答のない要求がある間は、予算を使い切るたびに空の並びを返して止まり、届いた応答を受け取る（[仮想機械](02-08-vm.md)の「タスクの切り替え」「IO の命令」）。IO 実行器は、要求ごとにハンドラ表の関数を呼び、応答が待つであれば、完了するまでそのタスクに応答を返さず、VM の実行はすぐ再開する。
+- In direct-call mode, the dispatcher passes queued requests directly to handler-table functions in place, and the functions return responses.
+- In request-response mode, at a point that blocks the requesting task, the VM stops and returns the queued list of requests even if other runnable tasks remain. While any request has no response yet, the VM stops with an empty list whenever its budget is exhausted so it can receive arriving responses ("Task switching" and "IO instructions" in [Virtual machine](02-08-vm.md)). The IO executor calls the handler-table function for each request; if the response is wait, it does not send a response to that task until completion, and resumes VM execution immediately.
 
-【決定】列の扱いは次の規則に従う。
+[Decision] Queue handling follows these rules:
 
-- タスクを待ちの状態にしてから、要求を列に公開する。すぐに完了する操作でも、この順序を守る。
-- 要求には番号を付け、要求と、待つタスクの保存した枠との対応を、この番号で持つ。
-- 要求を出したタスクを取り消したときと、止める手順を始めたときは、外部の操作に移る前の要求（列にある要求、要求と応答の方式で応答を待つ要求、貸すリソースの返却か出力の転送の完了を待つ要求）を失効させる。失効させた要求では、組み込みの関数を呼ばない。要求を処理する部品（要求と応答の方式では、外側の実行器が呼ぶ処理）は、要求が失効していないことと、要求を出したタスクが同じ世代のまま、その要求の応答を待っていることを確かめてから、ハンドラ表の関数を呼ぶ。失効した要求の処理を求められたら何もしない。
-- どちらの方式でも、タスクを待たせる位置で列の要求を送り出し、完了した操作を取り込む。完了の取り込みは、予算を使い切った遅い経路でも行う（[仮想機械](02-08-vm.md)の「タスクの切り替え」）。IO 実行器は、外部の操作の終わりを待って VM を止めない。
-- すぐに完了する操作（出力のバッファへの書き込みなど）にも近道を設けず、列を通す。
+- Put the task into the waiting state before publishing its request to the queue. This order holds even for operations that complete immediately.
+- Assign each request an ID and maintain the mapping between the request and the waiting task's saved frame using that ID.
+- When the requesting task is cancelled or the shutdown procedure starts, invalidate requests that have not yet entered external execution (requests in the queue, requests awaiting responses in request-response mode, and requests waiting for a lent resource's return or output flush completion). Invalidated requests never invoke their built-in functions. The request processor (in request-response mode, the processing invoked by the outer executor) verifies that the request is not invalidated and that the requesting task is still in the same generation awaiting that request's response before invoking the handler-table function. Being asked to process an invalidated request is a no-op.
+- In both modes, queued requests are dispatched and completed operations are ingested at task-blocking points. Completion ingestion also runs on the slow path when the budget is exhausted ("Task switching" in [Virtual machine](02-08-vm.md)). The IO executor never blocks the VM waiting for external operations to finish.
+- No shortcut bypassing the queue is added even for immediately completing operations (such as writing to the output buffer).
 
-どちらの方式でも、待つタスクはスケジューラの進められるタスクの待ち行列から待ちの表に移り、操作が完了したら結果を受け取って待ち行列に戻る。処理系のテストは、二つの方式で同じ結果になることを確かめる（[処理系のテスト戦略](../07-quality/07-03-compiler-testing.md)）。方式を切り替える設定は、利用者向けの CLI のオプションにしない（[CLI](../06-tooling/06-01-cli.md)の「開発用の設定」）。
+In both modes, a waiting task moves from the scheduler's runnable queue to the wait table and returns to the runnable queue with its result upon completion. Compiler tests verify that both modes produce identical results ([Compiler testing strategy](../07-quality/07-03-compiler-testing.md)). The mode-switching setting is not exposed as a user-facing CLI option ("Development settings" in [CLI](../06-tooling/06-01-cli.md)).
 
-【方針】IO 実行器は、次のように待つ。
+[Provisional] The IO executor waits as follows:
 
-- VM は、タスクを切り替える位置で、イベントループを待たずに調べ、完了した操作を待ちの表から進められるタスクに戻す。
-- 進められるタスクがなく、待つタスクだけが残ったときは、VM のスレッドはイベントループで待つ。待つ時間の上限は、最も早く期限が来るタイマーまでとする。このとき外部の待ちの理由で待つタスクもタイマーもなければ、イベントループで待たずに、VM がタスクの待ち合いの行き詰まりの実行時エラーとする（[仮想機械](02-08-vm.md)の「タスクの切り替え」）。どのタスクも待っていない外部の操作（配送先を外した操作の記録）と出力の転送が残っていても、行き詰まりとする。
-- イベントループの待ちが失敗したときは（割り込み（`EINTR`）を除く）、1 ミリ秒眠ってから VM に戻る。失敗が続けて 1,000 回に達したら、VM は処理系の不具合として止まる。待ちが成功するか割り込まれたら、数え直す。理由: 一時的な失敗（資源の不足など）では止めず、OS の待ちが壊れたときに 1 ミリ秒ごとに戻り続けることを避ける。回数で数えるので、時計を読まずに結果が決まる。
-- 作業用のスレッドは、完了したら結果を channel に送り、`mio::Waker` でイベントループを起こす。作業用のスレッドは、仕事を出すときに空いたスレッドがなければ新しく作り、数の上限を 64 とする。上限に達したときは、仕事は空くまで列で待つ。空いたスレッドは実行の終わりまで残す。標準入力の読み取りや外部コマンドの待ちでスレッドが長く埋まっても、ほかの仕事を始められるようにするためであり、上限は OS の資源を使い尽くさないためである。作業用のスレッドは言語の値に触れない。値の型は `Send` でないので、言語の値を作業用のスレッドに渡す書き方はコンパイルの誤りになる。作業用のスレッドに渡す仕事と結果は `Send + 'static` の型にする。
+- At task switch points, the VM polls the event loop without blocking and moves completed operations from the wait table back to runnable tasks.
+- When no runnable tasks remain and only waiting tasks exist, the VM thread blocks on the event loop, with a timeout up to the earliest pending timer. If neither tasks waiting on external wait reasons nor timers exist, the VM does not block on the event loop and immediately raises a task deadlock runtime error ("Task switching" in [Virtual machine](02-08-vm.md)). Deadlock is still reported even if external operations no task awaits (records with cancelled delivery) or output flushes remain in flight.
+- When an event-loop wait fails (excluding `EINTR`), it sleeps 1 millisecond and returns to the VM. If 1,000 consecutive failures occur, the VM halts with an internal error. Any successful wait or `EINTR` resets the counter. Rationale: Avoids halting on transient failures (such as temporary OS resource shortage) while preventing an infinite 1-millisecond spin loop if OS polling is broken; counting failures makes the outcome deterministic without consulting a clock.
+- When a worker thread completes a job, it sends the result on the channel and wakes the event loop via `mio::Waker`. Worker threads are spawned on demand when no idle thread is available, capped at 64 threads; when at the cap, jobs wait in a queue until a thread becomes free. Idle threads remain alive until the end of the run. This allows other jobs to start even when threads are occupied long-term by stdin reads or external commands, while the cap avoids exhausting OS resources. Worker threads never touch language values; because language value types are not `Send`, passing a language value to a worker thread is a compile error. Jobs and results passed across worker threads have `Send + 'static` types.
 
-【方針】作業用のスレッドが返す結果を言語の値に変えるときに、後述の「一つの操作で作る値の大きさの上限」を確かめる。作業用のスレッドは、読む大きさが決まっていない入力（ファイル全体、標準入力の残り、コマンドの出力、HTTP の応答の本体）を上限より 1 バイト多い分まで読み、上限を超えたことを結果として返す。
+[Provisional] When converting a worker thread's result into a language value, "Single-operation value size limits" below is checked. For inputs of unbounded size (whole files, remaining stdin, command output, HTTP response bodies), worker threads read up to 1 byte past the limit and return an over-limit result.
 
-【決定】作業用のスレッドの中の処理は `catch_unwind` で囲む。貸したリソースは `catch_unwind` で囲む処理の外で持ち、panic が起きても完了の返すリソースの欄を作れるようにする。作業用のスレッドで Rust の panic が起きたときは、その panic の記録（後述の「panic 境界」）を結果として VM のスレッドに渡し、VM のスレッドで処理系の不具合として扱う。
+[Decision] Work executed on worker threads is wrapped in `catch_unwind`. Lent resources are held outside the `catch_unwind` closure so the completion's returned-resource field can still be constructed if a panic occurs. When a Rust panic occurs on a worker thread, its panic record ("Panic boundary" below) is returned as the result to the VM thread and handled as an internal error on the VM thread.
 
-### タスクの待ちと取り消し
+### Task waiting and cancellation
 
-タスクの切り替えの仕組み（タスクごとの呼び出しの積み重ね、切り替える位置、呼び出しの回数の予算、`Lazy` の評価の待ち）は[仮想機械](02-08-vm.md)で定める。本節は、ランタイムが受け持つ部分を定める。
+Task-switching mechanics (per-task call stacks, switch points, call-count budgets, and waiting on `Lazy` evaluation) are specified in [Virtual machine](02-08-vm.md). This section specifies the parts owned by the runtime.
 
-【方針】`Clock.sleep(ms)` は、イベントループに期限が今から `ms` ミリ秒後のタイマーを登録し、そのタスクを待ちの表に移す。`Task.withTimeout(milliseconds: ms, action: action)` は、`action` のタスクを起動し、同じくタイマーを登録する。期限が来たら `action` のタスクを取り消す。`action` が終わったときは、すぐには結果を返さず、その後の最初の切り替えの境界で時刻を読み、期限がまだ来ていなければタイマーを外して結果を返し、来ていれば結果を捨てて `Option.None` を返す（[仮想機械](02-08-vm.md)の「タスクの起動と待ち方」）。`ms` が 0 以下のときの扱いは[並行処理](../01-spec/01-11-concurrency.md)に従う。
+[Provisional] `Clock.sleep(ms)` registers a timer in the event loop expiring `ms` milliseconds from now and moves the task to the wait table. `Task.withTimeout(milliseconds: ms, action: action)` spawns a task for `action` and likewise registers a timer. When the deadline expires, it cancels `action`'s task. When `action` finishes, it does not return the result immediately; at the next switch boundary it reads the clock, removing the timer and returning the result if the deadline has not passed, or discarding the result and returning `Option.None` if it has ("Spawning and awaiting tasks" in [Virtual machine](02-08-vm.md)). When `ms` is 0 or less, [Concurrency](../01-spec/01-11-concurrency.md) governs.
 
-【方針】`Task.race` は、最初に終わったタスクの結果を返し、ほかのタスクを取り消す。`Task.allOk` は、`actions` の中の位置を覚え、`Result.Error` を返したタスクより後ろのタスクだけを取り消し、前のタスクの終わりを待つ。起動したタスクは、起動したタスクのハンドラの連鎖を引き継ぐ。
+[Provisional] `Task.race` returns the result of the first task to finish and cancels the remaining tasks. `Task.allOk` remembers positions in `actions`, cancelling only tasks after a task that returned `Result.Error` while awaiting earlier tasks. Spawned tasks inherit the spawning task's handler chain.
 
-【方針】タスクを取り消すときは、[並行処理](../01-spec/01-11-concurrency.md)の「取り消し」に従い、次のようにする。
+[Provisional] Cancelling a task follows "Cancellation" in [Concurrency](../01-spec/01-11-concurrency.md) as follows:
 
-- そのタスクが待ちの表にあれば、表から外す。登録していたタイマーを外す。イベントループの準備の待ち（`Http.accept` などのソケットの受け付けと読み書き）は、その待ちの記録と、トークンとリソースから待ちを引く対応を消す。同じリソースのほかの待ちが残っていなければ、そのリソースのイベントループの登録も外し、残っていれば登録を保つ。貸しているリソースの返却を待つ並びからも外す。ただし、解放の完了を待つ待ちは、解放の枠の待ちも close の関数の待ちも外さない（[仮想機械](02-08-vm.md)の「取り消し」）。準備の待ちの記録を消すのは、残すと、同じ待ち受けへの `Http.accept` の取り消しを繰り返すたびに記録が増え続けるからである。
-- 外部の操作に移る前の要求は失効させ、組み込みの関数を呼ばない（前述の「IO 実行器」）。
-- 作業用のスレッドで続いている操作は止めない。起動した外部コマンドを終わらせることもしない。作業用のスレッドの操作の記録は、タスクへの結果の配送を取り消した印を付けて残す。取り消しがその操作の起きなかったことを保証しないのは、仕様のとおりである。たとえば、`Task.withTimeout` で `Process.run` を取り消しても、子プロセスは動き続ける。配送を取り消した操作は、どのタスクも待っていなければ、行き詰まりの判定で外部の待ちに数えない。
-- 後述の「リソースの追跡」に従い、そのタスクの `with` のリソースを解放する。
+- If the task is in the wait table, remove it. Remove any registered timers. For event-loop readiness waits (socket accept and I/O such as `Http.accept`), delete the wait record and the token/resource-to-wait mappings; if no other wait remains for the same resource, deregister the resource from the event loop as well, otherwise keep the registration. Also remove the task from any queue waiting for a lent resource's return. However, waits for release completion—both release-frame waits and `close`-function waits—are not removed ("Cancellation" in [Virtual machine](02-08-vm.md)). Deleting readiness-wait records prevents unbounded growth when `Http.accept` on the same listener is repeatedly cancelled.
+- Invalidate requests that have not yet entered external execution without calling their built-in functions ("IO executor" above).
+- Operations already running on worker threads are not stopped, and launched external commands are not terminated. The worker-thread operation record is kept with a flag marking result delivery to the task as cancelled. As specified, cancellation does not guarantee the operation did not occur; for example, cancelling `Process.run` via `Task.withTimeout` leaves the child process running. Operations with cancelled delivery are not counted as external waits in deadlock detection if no task is waiting on them.
+- Release the task's `with` resources according to "Resource tracking" below.
 
-【決定】作業用のスレッドとイベントループからの完了は、「タスクへの結果」と「返すリソース」の二つの欄を持つ。タスクへの結果は、値、失敗（`IOError` などにする元）、処理系の不具合（作業用のスレッドの panic の記録）のどれかである。完了を受け取る共通の処理は、次の順に行う。返却を個々の組み込みの関数に任せない。
+[Decision] Completions from worker threads and the event loop carry two fields: "task result" and "returned resource". The task result is a value, a failure (source for `IOError` etc.), or an internal error (a worker thread's panic record). Shared completion handling runs in the following order rather than delegating resource return to individual built-in functions:
 
-1. 返すリソースをリソースの表に戻す。
-2. 結果が処理系の不具合であれば、タスクがその結果を待っているかによらず、後述の「panic 境界」の処理（処理系の不具合の報告）に移る。
-3. そうでなければ、タスクがまだその操作の結果を待っているかを調べ、待っていれば結果を渡して起こし、待っていなければ結果を捨てる。
+1. Return the returned resource to the resource table.
+2. If the result is an internal error, enter "Panic boundary" handling (reporting an internal error) below regardless of whether the task is still waiting for the result.
+3. Otherwise, check whether the task is still waiting for that operation's result; if so, deliver the result and wake the task, otherwise discard the result.
 
-### リソースの追跡
+### Resource tracking
 
-【決定】Failure.toResult による打ち切りも、通常の非再開の継続の破棄として解放を要求する。Writer の書き出しを待つ間は、既存のリソースの追跡と貸し出しの経路を使う。解放失敗は実行時エラーとして報告し、型付きのエラー値へ混ぜない（[リソース管理](../01-spec/01-10-resources.md#解放の失敗)）。
+[Decision] Aborting via `Failure.toResult` also requests resource release as an ordinary drop of an unresumed continuation. Waiting for a `Writer` flush uses the existing resource tracking and lending path. Release failures are reported as runtime errors and are not mixed into typed error values ([Resource management](../01-spec/01-10-resources.md#release-failure)).
 
-【方針】リソースの型の値（`File.Reader`・`File.Writer`・`Http.Listener`・`Http.Exchange`・`TaskGroup`）は、実行ごとの状態のリソースの表の番号として表す。番号は一つの実行の中で使い回さない。リソースの表の項目は、次のものを持つ。
+[Provisional] Resource-type values (`File.Reader`, `File.Writer`, `Http.Listener`, `Http.Exchange`, `TaskGroup`) are represented as indices into per-run state's resource table. Indices are never reused within a run. Each resource-table entry holds:
 
-| 項目 | 内容 |
+| Field | Contents |
 |---|---|
-| 種類 | リソースの型 |
-| 中身 | OS の資源（ファイル、ソケットなど）、`TaskGroup` では起動したタスクの並び（所有しない世代付きのタスクの番号。[仮想機械](02-08-vm.md)の「実行ごとの状態のうち VM が使うもの」） |
-| 状態 | `Open`（開いている）、`Lent(操作の番号, 閉じる要求)`（作業用のスレッドに貸している）、`Releasing(操作の番号)`（解放を行っている）、`Released`（解放した） |
-| 開いた位置 | リソースを開いた呼び出しのソース上の位置。解放の失敗の報告に使う |
-| `with` の束縛の印 | `USE` が解放の枠を積むときに立てる `with_bound`。取り消された close の失敗を捨てるかの判断に使う |
-| 解放を始めたタスク | close の関数が始めた解放の呼び手を表す `release_starter`（世代付きのタスクの番号、省略可）。取り消された待ち手が、ほかの呼び手の受け取る失敗を捨てないために持つ |
+| Kind | Resource type |
+| Payload | OS resource (file, socket, etc.), or for `TaskGroup` the list of spawned tasks (non-owning generational task IDs; "Parts of per-run state used by the VM" in [Virtual machine](02-08-vm.md)) |
+| State | `Open` (open), `Lent(op_id, close_requested)` (lent to a worker thread), `Releasing(op_id)` (release in progress), or `Released` (released) |
+| Open span | Source location of the call that opened the resource, used when reporting release failure |
+| `with`-binding flag | `with_bound`, set when `USE` pushes a release frame; used to decide whether to discard a cancelled `close` failure |
+| Task that started release | `release_starter` (optional generational task ID) identifying the caller of a `close` function that initiated release, so a cancelled waiter does not discard a failure meant for another caller |
 
-【方針】`with_bound` は項目を作るときに偽とし、一度立てたら下ろさない。理由: 解放の枠は、解放を終えて未報告の失敗を取り出すまで降ろさない。降ろした後のリソースは解放済みであり、close の関数は解放の完了を待たずに返るので、印が立ったままでも取り消された close の失敗を残すことはない。別のタスクの解放の枠が持つリソースも、枠を探さずこの印で区別できる。
+[Provisional] `with_bound` starts false when the entry is created and, once set, is never cleared. Rationale: A release frame is not popped until release finishes and any unreported failure is extracted. After popping, the resource is released and `close` functions return without waiting for release completion, so leaving the flag set never retains a cancelled `close` failure. A resource owned by another task's release frame can also be distinguished by this flag without scanning frames.
 
-【方針】`release_starter` は項目を作るときには空とする。close の関数が解放を要求し、`Blocking` または `AfterReturn` を受け取ったときに、最初の呼び手のタスクの番号を記録する。`InProgress` では記録を変えない。理由: 貸し出し中の後続の呼び手も `AfterReturn` を受け取るため、番号を上書きすると解放を始めた呼び手を区別できなくなる。
+[Provisional] `release_starter` starts empty when the entry is created. When a `close` function requests release and receives `Blocking` or `AfterReturn`, it records the first caller's task ID; `InProgress` does not change the record. Rationale: Subsequent callers during lending also receive `AfterReturn`, so overwriting the ID would lose which caller initiated release.
 
-【方針】解放済みの項目は、返却を待つタスク、未報告の解放の失敗、または終わっていない `TaskGroup` の子が残る間だけ表に保持し、不要になった時点で除く。即時の解放の失敗では、理由を受け取った側が報告に要る開いた位置を取り出すまで項目を保持する。番号の下位 3 ビットに種類を符号化し、残りを種類ごとの通し番号とする。種類ごとに発行した番号の範囲を記録し、発行済みで表にない番号を `Released` と判定する。種類の記録は実行ごとに固定量であり、解放済みのリソースの数に比例する表は持たない。実行終了時の破棄では、破棄した番号の範囲も記録し、その範囲の番号も表にない番号として扱う。番号は破棄した後も使い回さない。
+[Provisional] Released entries are kept in the table only while a task waiting for return, an unreported release failure, or an unfinished `TaskGroup` child remains, and are removed once no longer needed. On immediate release failure, the entry is retained until the receiver of the reason extracts the open span needed for reporting. The low 3 bits of the index encode the resource kind, and the remaining bits hold a per-kind sequential number. The issued range is recorded per kind, and any issued index absent from the table is judged `Released`. Per-kind range tracking takes fixed space per run and avoids a table proportional to the number of released resources. On teardown at run end, discarded index ranges are also recorded so those indices are likewise treated as absent from the table; indices are never reused even after teardown.
 
-【方針】タスクから、そのタスクが返却を待つリソースと属する `TaskGroup` を引く索引を持つ。取り消しと終了で待ちや所属を外すときは、関係する項目だけを調べる。VM はハンドラに属するタスクと親が起動した子の並びにも位置の索引を持ち、終了したタスクを末尾と入れ替えて除く。これらの並びは結果の順序を表さず、起動した子の結果の順序は別に保存する。IO の要求・外部の操作・タイマー・HTTP の準備の待ちも、タスク、操作、リソースの番号から関係する記録を引ける索引を持つ。リソースの解放で準備の待ちを起こすときは、準備を待つリソースのうち解放を始めたものを記録し、そのリソースの待ちだけを調べる。
+[Provisional] An index maps each task to the resources whose return it awaits and the `TaskGroup`s it belongs to, so removing waits or memberships on cancellation or exit inspects only relevant entries. The VM also maintains positional indices on tasks belonging to a handler and children spawned by a parent, removing finished tasks by swap-remove with the tail. These lists do not represent result order; result order for spawned children is stored separately. IO requests, external operations, timers, and HTTP readiness waits also carry indices from task, operation, and resource IDs to their records. When waking readiness waits on resource release, resources with readiness waits whose release started are recorded so only waits for those resources are inspected.
 
-- リソースに対する操作は、まず状態を調べ、解放したリソースであれば、操作を行わずに実行時エラー（解放したリソースの使用）とする（[リソース管理](../01-spec/01-10-resources.md)の「解放したリソースの使用」）。番号を使い回さないので、解放したリソースの使用を取りこぼさない。
-- 作業用のスレッドで行う操作は、OS の資源を操作の間だけ作業用のスレッドに貸し、完了とともに返させる。貸している間に別のタスクが同じリソースを操作するときは、返されるまで待たせ、呼んだ順に行う。
+- Every operation on a resource checks its state first; if released, it performs no operation and raises a runtime error (use of a released resource; "Use of released resources" in [Resource management](../01-spec/01-10-resources.md)). Because indices are never reused, use of released resources is never missed.
+- Operations executed on worker threads lend the OS resource to the worker thread only for the duration of the operation and return it on completion. If another task operates on the same resource while lent, it waits until return and proceeds in call order.
 
-【決定】タスクの状態（[仮想機械](02-08-vm.md)の「取り消し」）とリソースの状態の組み合わせは、次のように扱い、組み合わせごとにテストを置く。
+[Decision] Combinations of task state ("Cancellation" in [Virtual machine](02-08-vm.md)) and resource state are handled as follows, with a test for each combination:
 
-| タスク × リソース | 扱い |
+| Task × Resource | Handling |
 |---|---|
-| `Waiting(操作)` × `Lent(操作, 閉じる要求なし)` | 完了でリソースを表に戻してから、タスクに結果を渡す |
-| `Unwinding` × `Lent(操作, 閉じる要求あり)` | 返るまで待ち、返った後に解放する。新しい貸し出しは受け付けない |
-| `Waiting`・`Unwinding` × `Releasing` | 解放の完了で元の処理を再開する。取り消したタスクを通常の実行に戻さない。【方針】止める手順の `Http.Exchange` は例外とし、接続を shutdown して `Released` に改め、解放の完了の待ちを外す |
-| 操作の待ち × `Released` | 待ちを解き、解放したリソースの使用として処理する |
-| `Done` × `Lent` | 借りたタスクと解放の責任を持つタスクが別のときに起きうる。操作の記録は残す。自分の解放が終わっていないタスクは `Done` にしない |
+| `Waiting(op)` × `Lent(op, no close request)` | On completion, return the resource to the table before delivering the result to the task |
+| `Unwinding` × `Lent(op, close requested)` | Wait until returned, then release; reject new lends |
+| `Waiting` / `Unwinding` × `Releasing` | Resume original processing upon release completion; never return a cancelled task to normal execution. [Provisional] `Http.Exchange` during the shutdown procedure is an exception: shut down the connection, transition to `Released`, and drop the release-completion wait |
+| Operation wait × `Released` | Wake the waiter and handle as use of a released resource |
+| `Done` × `Lent` | Can occur when the borrowing task and the task responsible for release differ; keep the operation record. A task whose own releases have not finished is not marked `Done` |
 
-【方針】`with` で束縛したリソースは、VM がタスクの枠の積み重ねの解放の枠として持つ（[仮想機械](02-08-vm.md)の「枠の種類」「リソースの解放の枠」）。`with` を抜けるときは逆の順に解放する。束縛の文（`bind`・`shadow`）で束縛したリソースは解放の枠を積まない。ハンドラの継続の区画は、その区画の中で積んだ解放の枠を含む。解放の枠を辿り、次のときに解放する（[リソース管理](../01-spec/01-10-resources.md)の「解放の時期と順序」）。
+[Provisional] Resources bound by `with` are held as release frames on the task's frame stack ("Frame kinds" and "Resource release frames" in [Virtual machine](02-08-vm.md)) and released in reverse order on leaving `with`. Resources bound by binding statements (`bind`, `shadow`) do not push release frames. Handler continuation segments include any release frames pushed within those segments. Release frames are traversed to release resources at the following times ("Release timing and order" in [Resource management](../01-spec/01-10-resources.md)):
 
-| 時期 | 解放するもの |
+| Timing | What is released |
 |---|---|
-| `with` を抜けるとき（`return`・`try` で抜けるときを含む） | その `with` の解放の枠のリソース |
-| ハンドラの節が `resume` を呼ばずに終わり、本体の続きを捨てるとき | 捨てる継続の区画の中の解放の枠のリソースを、内側から |
-| タスクを取り消すとき | そのタスクのすべての解放の枠のリソースを、内側から |
-| 止める手順（[仮想機械](02-08-vm.md)の「止める手順」） | すべてのタスクのすべての解放の枠のリソースを、タスクごとに内側から。タスクの間の順序は定めない |
+| Leaving `with` (including via `return` or `try`) | The resource in that `with`'s release frame |
+| A handler clause finishes without calling `resume`, discarding the body's continuation | Resources in release frames inside the discarded continuation segment, from innermost outward |
+| Cancelling a task | Resources in all release frames of that task, from innermost outward |
+| Shutdown procedure ("Shutdown procedure" in [Virtual machine](02-08-vm.md)) | Resources in all release frames of all tasks, from innermost outward per task; order across tasks is unspecified |
 
-【方針】リソースの型ごとの解放の処理は次のとおりである。
+[Provisional] Per-resource-type release processing is as follows:
 
-- `File.Reader` は、ファイルを閉じる。`File.Writer` は、書いた内容を書き出してから閉じる。失敗の状態の Writer は、書き出さずに閉じ、記録した書き込みの失敗を解放の失敗とする（[IO のモジュール](../03-interop/03-07-io-modules.md)の「File」）。
-- `Http.Listener` は、イベントループの登録を外し、待ち受けを閉じる。要求を読みかけの接続と、拒否の応答を書き終えて閉じる途中の接続も閉じる。このとき未読のデータが残っていれば、TCP の RST で終わることがある（[ネットワークのモジュール](../03-interop/03-09-network.md)の「サーバの接続と要求の読み方」）。
-- `Http.Exchange` は、応答を一バイトも送っていなければ、総時間 3 秒を上限として状態コード 500 の応答を送ってから、接続を閉じる。期限を超えるか書き込みに失敗したときも接続を閉じる。応答を書きかけていれば、続きを送らず shutdown して閉じる。止める手順では、500 を送らず、既に始めた解放の完了も待たず shutdown して閉じる（[ネットワークのモジュール](../03-interop/03-09-network.md)の「サーバ」）。失敗しても、実行時エラーにも報告にもせず、捨てる。
-- `TaskGroup` は、`with` を抜けるときは起動したすべてのタスクの終わりを待つ。取り消しの途中では、そのタスクを取り消し、止まるのを待つ。止める手順の途中では、子のタスクの終わりを待たない。子のタスクも同じ止める手順で止まる。
+- `File.Reader`: closes the file. `File.Writer`: flushes buffered writes and closes the file. A `Writer` in a failed state closes without flushing and reports the recorded write failure as a release failure ("File" in [IO modules](../03-interop/03-07-io-modules.md)).
+- `Http.Listener`: deregisters from the event loop and closes the listener. Connections partway through reading a request and connections closing after writing a rejection response are also closed; if unread data remains, this can end with TCP RST ("Server connections and reading requests" in [Network modules](../03-interop/03-09-network.md)).
+- `Http.Exchange`: if not a single byte of response has been sent, sends a status 500 response within a 3-second total timeout and closes the connection; also closes if the timeout expires or writing fails. If a response was partially written, shuts down and closes without sending the rest. During the shutdown procedure, does not send 500 and shuts down and closes without awaiting any already-started release ("Server" in [Network modules](../03-interop/03-09-network.md)). Failures are neither runtime errors nor reported, and are discarded.
+- `TaskGroup`: on leaving `with`, awaits completion of all spawned tasks. During cancellation, cancels those tasks and waits for them to stop. During the shutdown procedure, does not await child tasks; child tasks also stop by the same shutdown procedure.
 
-【方針】解放でブロックする処理（`File.Writer` の書き出しなど）は、作業用のスレッドで行い、解放するタスクを待たせる。止める手順の途中でも、`Http.Exchange` を除いて同じであり、待つ間はほかのタスクの手順を進める（[仮想機械](02-08-vm.md)の「止める手順」）。解放を行っているリソースと、返却を待ってから解放するリソースの解放の枠は、解放の完了まで降ろさない。解放の完了で元の処理を再開するためである。止める手順の `Http.Exchange` は例外とし、接続を閉じて解放の枠を降ろす。通常の解放を既に作業用のスレッドへ渡していても、VM が同じ接続を shutdown できるように所有を共有する。リソースを解放済みにし、解放の待ちを外す。外部の操作の記録は完了まで保ち、作業用のスレッドからの完了を共通の経路で受け取る。
+[Provisional] Blocking release operations (such as flushing `File.Writer`) run on worker threads and make the releasing task wait. During the shutdown procedure this is identical except for `Http.Exchange`, advancing other tasks' shutdown while waiting ("Shutdown procedure" in [Virtual machine](02-08-vm.md)). Release frames for resources currently being released or awaiting return before release are not popped until release completes, so original processing resumes on completion. `Http.Exchange` during the shutdown procedure is an exception: the connection is closed and the release frame is popped. Even if a normal release was already handed to a worker thread, ownership is shared so the VM can shut down the same connection; the resource is marked released and the release wait is removed, while the external-operation record is kept until completion and the worker thread's completion is received through the common path.
 
-【方針】解放の失敗は、次のようにまとめる。
+[Provisional] Release failures are handled as follows:
 
-- `with` を抜けるとき、取り消しの途中、ハンドラが本体の続きを捨てるときは、一つが失敗しても残りのリソースの解放を続け、失敗をすべて集めてから、実行時エラー（リソースの解放の失敗）とする（[リソース管理](../01-spec/01-10-resources.md)の「解放の失敗」）。
-- 実行時エラーか資源の不足で止める途中の失敗は、先の実行時エラーを置き換えず、その報告に加える。テストの確認の失敗で止める途中の失敗も、同じくそのテストの失敗の報告に加える。
-- `Process.exit` と中断の要求で止める途中の失敗は、標準エラー出力に報告し、終了状態は変えない（[エフェクト](../01-spec/01-07-effects.md)の「影響の大きい操作（初回リリース版）」）。
-- close の関数（`File.closeWriter`・`Http.closeListener` など）が始めた解放の失敗は、実行時エラーにしない。ランタイムは失敗の理由の文字列を close の関数に返し、close の関数がそれを `Result.Error` にして返す（[リソース管理](../01-spec/01-10-resources.md)）。
-- close の関数を呼んだタスクが解放の完了を待つ間に取り消されたときは、`with` で束縛していないリソースでは、そのタスクが `release_starter` に記録した呼び手である場合に限り、取り消しの手順に移るときに失敗の理由を捨てる。捨てるのは取り消されたタスクが選ばれたときであり、それより前に close をやり直した側が理由を取り出すことがある。別のタスクが始めた解放を待っていた場合は、理由を残す。止める手順で解放の完了を待っていた場合は捨てる処理を通らず、理由は実行を終えるときに項目と一緒に捨てる（止める手順ではユーザーのコードが走らないので、後の close が受け取ることはない）。`with` で束縛したリソースでは、理由をリソースの表の項目に残す。後で同じリソースの解放を求めた側（解放の枠、close の関数）のうち先に来た方が取り出し、その側の規則で扱う。`with` の解放の枠が取り出したときは、その枠を辿る原因に従って扱う（[リソース管理](../01-spec/01-10-resources.md)の「解放の失敗」）。
-- 報告には、リソースの型、開いた位置、失敗の理由を含める。形式は[診断エンジン](02-10-diagnostics.md)で定める。
+- When leaving `with`, during cancellation, or when a handler discards the body's continuation, if one release fails, release of remaining resources continues; all failures are collected and raised as a runtime error (resource release failure; "Release failure" in [Resource management](../01-spec/01-10-resources.md)).
+- Failures during shutdown caused by a runtime error or resource exhaustion do not replace the prior runtime error and are appended to its report. Failures during shutdown caused by a test assertion failure are likewise appended to that test's failure report.
+- Failures during shutdown caused by `Process.exit` or an interrupt request are reported to standard error without changing the exit status ("High-impact operations (first release)" in [Effects](../01-spec/01-07-effects.md)).
+- Failures of releases initiated by `close` functions (`File.closeWriter`, `Http.closeListener`, etc.) are not runtime errors; the runtime returns the failure reason string to the `close` function, which returns it as `Result.Error` ([Resource management](../01-spec/01-10-resources.md)).
+- When a task that called a `close` function is cancelled while waiting for release completion, for a resource not bound by `with`, the failure reason is discarded upon entering cancellation only if that task is the caller recorded in `release_starter`. Discarding happens when the cancelled task is selected, so another caller that retried `close` earlier can extract the reason. If the task was waiting on a release started by another task, the reason is kept. If it was waiting during the shutdown procedure, discarding does not run and the reason is dropped with the entry when execution ends (because user code does not run during the shutdown procedure, no later `close` receives it). For a resource bound by `with`, the reason remains in the resource-table entry; whichever party next requests release of that resource (a release frame or a `close` function) extracts it and handles it under its own rules. When a `with` release frame extracts it, it handles it according to the cause traversing that frame ("Release failure" in [Resource management](../01-spec/01-10-resources.md)).
+- Reports include the resource type, open span, and failure reason, formatted per [Diagnostics engine](02-10-diagnostics.md).
 
-【方針】束縛の文で束縛して解放しなかったリソースは、止める手順でも解放しない（[リソース管理](../01-spec/01-10-resources.md)）。実行を終えて実行ごとの状態を捨てるときに、ランタイムはリソースの表に残った OS の資源を閉じる。これは言語の解放ではなく、`File.Writer` の書き出していない内容は書き出さず、失敗も報告しない。テストの実行器で繰り返し実行するときに、OS の資源が実行をまたいで残らないようにするためである。
+[Provisional] Resources bound by binding statements and left unreleased are not released even during the shutdown procedure ([Resource management](../01-spec/01-10-resources.md)). When dropping per-run state at the end of a run, the runtime closes any OS resources remaining in the resource table. This is not language-level release: unflushed `File.Writer` contents are not flushed and failures are not reported. This prevents OS resources from leaking across repeated runs in the test runner.
 
-【決定】すべてのタスクが終わっても、外部の操作が残ることがある（取り消したタスクの標準入力の読み取り、束縛の文のリソースを貸したまま取り消した操作など）。`with` で束縛したリソースは、解放の枠が返却を待ってから解放するので、残る操作が持つのは、束縛の文のリソースと、リソースを持たない操作に限られる。実行を終えるときは、残った外部の操作の完了を待たない。待つと、終わらない読み取りなどで実行が終われなくなるからである。実行ごとの状態を捨てるときに、外部の操作の記録も捨てる。作業用のスレッドが後で完了したときは、受け取る側がないので、返すリソースは作業用のスレッドの側で破棄され、OS の資源が閉じる。これも言語の解放ではなく、失敗は報告しない。
+[Decision] External operations can remain in flight after all tasks finish (such as a cancelled task's stdin read, or a cancelled operation still holding a binding-statement resource). Because `with`-bound resources have release frames that wait for return before releasing, remaining operations can hold only binding-statement resources or no resources. At run end, the runtime does not wait for remaining external operations to finish, because waiting could prevent a run from terminating on an unbounded read. When per-run state is dropped, external-operation records are dropped as well. When a worker thread later finishes with no receiver, any returned resource is dropped on the worker thread and its OS resource is closed; this is likewise not language-level release and reports no failure.
 
-【方針】呼び出しの情報は VM が実行ごとの状態の中にデータとして持ち、その大きさの上限は、すべてのタスクと保存した継続の枠を合わせて数える（[仮想機械](02-08-vm.md)）。
+[Provisional] The call stack is held as data inside per-run state by the VM, and its size limit counts frames across all tasks and saved continuations combined ([Virtual machine](02-08-vm.md)).
 
-【決定】初回リリース版の処理系は、ヒープの使用量に上限を設けない。メモリの使用量の上限は、処理系を起動する側（ハーネス、`ulimit`、コンテナなど）に委ねる。一度に巨大な値を作る誤りは、後述の「一つの操作で作る値の大きさの上限」で止まる。ヒープが足りなくなったときは、[評価意味論](../01-spec/01-08-evaluation.md)の資源の不足の手順によらずに終わる。終わり方は、メモリの不足がどこで起きるかによって次のように分かれる。
+[Decision] The first-release language implementation imposes no cap on heap usage; memory limits are delegated to the launcher (harness, `ulimit`, containers, etc.). Mistakes that create a huge value in one step are stopped by "Single-operation value size limits" below. When heap memory is exhausted, execution terminates outside the resource exhaustion procedure of [Evaluation semantics](../01-spec/01-08-evaluation.md), in one of two ways depending on where exhaustion occurs:
 
-- 処理系のヒープの確保が失敗したとき: Rust の標準ライブラリの既定の振る舞いで、標準エラー出力にメッセージを書いてプロセスを abort する（[handle_alloc_error](https://doc.rust-lang.org/std/alloc/fn.handle_alloc_error.html)）。abort は巻き戻しを伴わないので、後述の panic 境界は働かない。終了状態は OS が決め、処理系は定めない。
-- 確保が失敗する前に、OS の側でメモリが足りなくなったとき（Linux の overcommit の設定による場合など）: プロセスがどう終わるかは確かめておらず、処理系は終わり方を定めない。
+- When the language implementation's heap allocation fails: Rust's standard library default behavior prints a message to standard error and aborts the process ([handle_alloc_error](https://doc.rust-lang.org/std/alloc/fn.handle_alloc_error.html)). Because abort does not unwind, the panic boundary below does not run. The exit status is determined by the OS and not specified by the language implementation.
+- When the OS runs out of memory before allocation fails (for example under Linux overcommit): process termination behavior has not been verified and is not specified by the language implementation.
 
-どちらの場合も、出力のバッファに残った内容は書き出されず、リソースは解放されないことがある。
+In either case, contents remaining in output buffers can go unflushed and resources can go unreleased.
 
-### 一つの操作で作る値の大きさの上限
+### Single-operation value size limits
 
-【決定】一つの組み込みの関数の呼び出しで作る文字列の大きさ（バイト数）とリストの長さに、処理系が上限を設ける。組み込みの関数は、値を作る前に結果の大きさを計算し、上限を超えるときは値を作らずに、資源の不足として[評価意味論](../01-spec/01-08-evaluation.md)の手順で停止する。
+[Decision] The language implementation limits the string size (in bytes) and list length produced by a single built-in function call. Built-in functions compute the result size before constructing the value and, if it exceeds the limit, halt via the resource exhaustion procedure in [Evaluation semantics](../01-spec/01-08-evaluation.md) without allocating the value.
 
-【方針】上限の値は次のとおりとする。利用者が変える手段を設けない。`Bytes` にも文字列と同じ上限を当てる。
+[Provisional] The limit values are as follows, with no user-configurable override. `Bytes` uses the same limit as strings.
 
-| 値 | 上限 |
+| Value | Limit |
 |---|---|
-| 文字列、`Bytes` | 2^30 バイト（1,073,741,824 バイト、1 GiB） |
-| リスト | 2^24 要素（16,777,216 要素） |
+| String, `Bytes` | 2^30 bytes (1,073,741,824 bytes, 1 GiB) |
+| List | 2^24 elements (16,777,216 elements) |
 
-【方針】上限を確かめる対象は、結果として `String`・`Bytes`・`List` の値を新しく作る組み込みの関数（組み込みの操作を含む）と、`CONCAT` の命令のすべてである。上限を超えたときは、資源の不足の種類「作る値が大きすぎる」を返す（[仮想機械](02-08-vm.md)の「組み込みの関数の呼び出し」）。報告には、値を作ろうとした関数、計算した結果の大きさ、上限を含める。
+[Provisional] Limits are checked on all built-in functions (including built-in operations) that construct a new `String`, `Bytes`, or `List` value, and on every `CONCAT` instruction. Exceeding a limit returns the "value too large" resource exhaustion kind ("Calling built-in functions" in [Virtual machine](02-08-vm.md)). Reports include the function attempting to construct the value, the computed result size, and the limit.
 
-- 結果の大きさは、値を作り始める前に、引数から計算する。計算は Rust の `i64` の溢れを検査する演算（`checked_mul` など）で行う（`String.repeat(s: s, n: n)` では、`n` が「上限 ÷ `s` のバイト数」を超えるかで判定する、など）。`String.replace` のように、引数から大きさを求めるのに走査が要る関数は、先に出現を数えてから大きさを計算する。
-- 読む大きさが決まっていない入力を読む操作（`File.readText`・`File.readBytes`・`File.readLines`、`Console.readAll`・`Console.readAllLines`・`Console.readAllBytes`、`Process.run`・`Process.shell` と、出力を集めるテストの実行器の `Process.runAttached` の標準出力と標準エラー出力、`Http.get`・`Http.send`・`Http.sendIn` の応答の本体）は、上限より 1 バイト多い分まで読み、上限を超えたら資源の不足とする。行やディレクトリの項目を並べる操作（`File.readLines`・`Console.readAllLines`・`File.listDirectory`・`File.walk`）は、リストの長さも確かめる。
-- 一行ずつ読む関数（`File.readLine`・`Console.readLine`）は、上限に行末の 2 バイトを加えた分まで読み、行末（末尾の LF と、その直前にあれば CR 一つ。LF がなければ末尾の CR 一つ）を除いた内容の長さで上限を確かめる。理由: 作る値に行末は含まれないためである。
-- 行やディレクトリの項目を並べる操作のリストの長さの超過も、入力を読む操作の資源の不足（[診断](02-10-diagnostics.md)の `R0903`）とする。理由: 大きさが決まっていない外部の入力を読む操作の失敗を、一つの規則で分類するためである。
-- `File.readChunk(reader: reader, maximumBytes: maximumBytes)` は、`maximumBytes` が上限を超えるときは、上限までを読む。
-- HTTP のサーバが受け付ける要求の本体には、これより小さい別の上限を設け、超えた要求には処理系が状態コード 413 の応答を返す（[ネットワークのモジュール](../03-interop/03-09-network.md)）。上限は 16 MiB（16,777,216 バイト）とする。
-- `List.prepend` と `List.append` も、結果の長さ（元の長さに 1 を加えた値）を確かめる。
-- 結果の大きさが引数の大きさを超えない関数（`List.take`・`String.trim`・`Bytes.slice` など）は、引数が上限の中にあるので、確かめなくてよい。
+- Result size is computed from arguments before starting construction using overflow-checked Rust `i64` arithmetic (such as `checked_mul`—for example, `String.repeat(s: s, n: n)` checks whether `n` exceeds the limit divided by the byte length of `s`). Functions whose size requires scanning arguments, such as `String.replace`, count occurrences first and then compute the size.
+- Operations reading unbounded input (`File.readText`, `File.readBytes`, `File.readLines`, `Console.readAll`, `Console.readAllLines`, `Console.readAllBytes`, `Process.run`, `Process.shell`, stdout/stderr of `Process.runAttached` under the output-capturing test runner, and response bodies of `Http.get`, `Http.send`, and `Http.sendIn`) read up to 1 byte past the limit and trigger resource exhaustion if exceeded. Operations returning lists of lines or directory entries (`File.readLines`, `Console.readAllLines`, `File.listDirectory`, `File.walk`) also check list length.
+- Line-reading functions (`File.readLine`, `Console.readLine`) read up to the limit plus 2 bytes for line endings and check the limit against the content length excluding the line ending (trailing LF plus one immediately preceding CR if present, or trailing CR alone if no LF). Rationale: The produced value excludes the line ending.
+- List-length overflow in operations listing lines or directory entries is also classified as input-reading resource exhaustion (`R0903` in [Diagnostics engine](02-10-diagnostics.md)). Rationale: To classify failures of unbounded external input reads under one rule.
+- `File.readChunk(reader: reader, maximumBytes: maximumBytes)` reads up to the limit when `maximumBytes` exceeds the limit.
+- Request bodies accepted by the HTTP server have a separate, smaller limit; requests exceeding it receive a status 413 response from the language implementation ([Network modules](../03-interop/03-09-network.md)). That limit is 16 MiB (16,777,216 bytes).
+- `List.prepend` and `List.append` also check the result length (original length plus 1).
+- Functions whose output never exceeds input size (`List.take`, `String.trim`, `Bytes.slice`, etc.) do not need to check, because their arguments are already within the limit.
 
-どの操作も上限を確かめるので、上限を超える文字列・`Bytes`・リストの値は作られない。この上限は一つの操作で作る値だけを抑える。小さな値を何度も作ってヒープが足りなくなる場合は、前節に従って終わる。
+Because every operation checks the limit, no `String`, `Bytes`, or `List` value exceeding the limit is ever constructed. This limit caps only a single operation's output; exhausting the heap by repeatedly constructing small values terminates per the preceding section.
 
-参照インタプリタの通常値の橋渡しも、回収しない区間内だけで対応表を使う。変換途中のヒープ値は同区間の作業列と表に置き、区間を越える不透明な対象は RootStack の根で保持する。対応表を回収後へ持ち越さず、次の呼び出しで根から読み直す。双方向の共有と独自ストアとの境界は[仮想機械](02-08-vm.md#参照インタプリタ)で定める。
+Bridging ordinary values in the reference interpreter also uses mapping tables only inside a non-collecting region. In-flight heap values are kept in that region's work queue and tables, while opaque objects spanning regions are held in `RootStack` roots. Mapping tables are not carried across collection and are re-read from roots on the next call. Bidirectional sharing and boundaries with the interpreter's own store are specified in [Virtual machine](02-08-vm.md#reference-interpreter).
 
-### 構築器の物理バッファ
+### Physical buffers of builders
 
-【決定】局所構築器の物理バッファは、既存の `ObjKind::Host` に置く私有の `StringBuilderData { buffer: String }`、`BytesBuilderData { buffer: Vec<u8> }`、`ListBuilderData { buffer: Vec<Slot> }` とする。ヒープの内部入口は new・append・appendAll・copy・長さの取得を持つ。言語からの実行は専用コアと構築器命令からこのHostを呼ぶ。専用Slotの根・生存・継続・タスクによる保持と破棄はVMが管理する。
+[Decision] Physical buffers of local builders are private `StringBuilderData { buffer: String }`, `BytesBuilderData { buffer: Vec<u8> }`, and `ListBuilderData { buffer: Vec<Slot> }` stored inside existing `ObjKind::Host`. Internal heap entry points provide `new`, `append`, `appendAll`, `copy`, and length queries. Language execution calls this `Host` via dedicated core and builder instructions. Rooting, liveness, continuation/task retention, and destruction of dedicated `Slot`s are managed by the VM.
 
-String と Bytes の論理長はバイト数、List は要素数とし、上限は前節と同じである。空のバッファの容量は0、初回の要求は String/Bytes が64バイト、List が8要素とする。以後は必要長以上で現容量の2倍を基本に、論理上限で切り詰めた容量を要求する。実容量が要求値に一致することは保証しない。
+Logical length is bytes for `String` and `Bytes`, and elements for `List`, with the same limits as the preceding section. An empty buffer has capacity 0; the first request asks for 64 bytes for `String`/`Bytes` and 8 elements for `List`. Subsequent requests generally ask for at least the needed length and double the current capacity, clamped to the logical limit. Actual allocated capacity is not guaranteed to match the requested value.
 
-【決定】追記は、追加長の走査、checked 演算による必要長・上限・usize 変換・容量倍増・要素サイズとの積の検査、try_reserve 系の予約、内容の書き込みの順に行う。計算不能なサイズと論理上限超過は、予約前に `ValueTooLarge`（R0902）で停止する。論理長が収まる予約の失敗は `AllocationFailed { function, requested_bytes }`（R0907）で停止する。requested_bytes は今回要求したバッファ容量のバイト数であり、プロセス全体の使用量ではない。失敗するまで内容と長さを変えない。予約成功による容量だけの増加は許す。
+[Decision] Appending proceeds in order: scan added length, check required length, logical limit, `usize` conversion, capacity doubling, and multiplication by element size using checked arithmetic, reserve via `try_reserve`-family methods, and write the payload. Uncomputable sizes and logical-limit overflows halt before reservation with `ValueTooLarge` (`R0902`). Reservation failure when logical length fits halts with `AllocationFailed { function, requested_bytes }` (`R0907`), where `requested_bytes` is the buffer capacity in bytes requested by this operation, not process-wide memory usage. Content and length are not modified on failure; capacity-only growth on a successful reservation is allowed.
 
-String の追加長の走査は、不変文字列の種類・世代を確認した見出しのバイト長を読む。内容を写すときは既存の文字列読取入口を使う。理由: 追加長の計算で共有した断片の UTF-8 を繰り返し走査しないためである。
+Scanning added length for `String` reads the byte length from the header of immutable strings after checking kind and generation, and copying uses the existing string-reading entry point. Rationale: Avoids repeatedly scanning UTF-8 of shared fragments during added-length computation.
 
-Host の変更は `host_mut` と共有する借用・障壁・容量再計数の入口を通す。不変入力を読むための私有の閉包には `ValueCtx` も渡すが、同文脈は Host の借用や変更を持たない。List への書き込みは閉包の `SlotOps::new_slot` を通し、Trace は全 Slot を訪れる。heap_bytes は String/Bytes が所有する実容量、List が実容量と `size_of::<Slot>()` の checked 積を返す。要素の対象を重ねて数えず、Host の見出しと Box は既存の確保器で数える。
+Mutating `Host` goes through the borrowing, write-barrier, and capacity-recounting entry point shared with `host_mut`. Private closures that read immutable inputs also receive `ValueCtx`, which has no ability to borrow or mutate `Host`. Writing to `List` goes through the closure's `SlotOps::new_slot`, and `Trace` visits every `Slot`. `heap_bytes` returns owned actual capacity for `String`/`Bytes`, and the checked product of actual capacity and `size_of::<Slot>()` for `List`; element objects are not double-counted, and the `Host` header and `Box` are counted by the existing allocator.
 
-【決定】copy は元のバッファを書き換えず、String/Bytes の一時バッファと List の入力用 Slot 列も先に失敗可能な予約を行う。文字列は既存の文字列確保入口へ渡し、Bytes は検査済み長の確保入口を使う。List は通常の永続ベクタを作り、可変 Slot 列を共有しない。一時 Slot は成功・失敗の両方で手放す。操作は NoGc 区間内で完了し、安全点を越える値は呼び出し側が既存の根で保持する。既存の不変対象やヒープの見出しの確保まで回復可能になったとは扱わず、OS の強制終了や停止報告・unwind 自体の OOM 耐性は保証しない。
+[Decision] `copy` does not mutate the source buffer, and also performs fallible reservation first for `String`/`Bytes` temporary buffers and `List` input `Slot` arrays. Strings pass through the existing string-allocation entry point, `Bytes` uses the verified-length allocation entry point, and `List` builds an ordinary persistent vector without sharing the mutable `Slot` array. Temporary `Slot`s are released on both success and failure. Operations complete inside a `NoGc` region, and values crossing safepoints are held by the caller in existing roots. Existing immutable object and heap header allocations are not treated as recoverable, nor is resilience against OS forced termination, or OOM tolerance of stop reporting or unwinding itself, guaranteed.
 
-### 出力のバッファ
+### Output buffering
 
-【決定】Logの既定出力も、整形と改行を終えた一記録全体を `Stream::Stderr` の同じバッファへ渡す。withTextLoggerは通常のConsole.writeErrorLineを呼ぶ。専用のスレッドや大域ロガーを加えず、未転送量の上限による待ち、転送の完了、中断、終了時の書き出しとR0202の報告を共有する。整形中の値は回収しない区間で読み、待ちには所有した出力バイト列を渡す。ヒープの裸の値を出力スレッドへ渡さない。
+[Decision] Default `Log` output also sends each formatted record with its newline intact to the same `Stream::Stderr` buffer. `withTextLogger` calls ordinary `Console.writeErrorLine`. No dedicated thread or global logger is added, sharing the unflushed-byte wait limit, flush completion, interruption, exit flushing, and `R0202` reporting. Values being formatted are read inside a non-collecting region, and waits receive an owned output byte sequence without passing bare heap values to output threads.
 
-【方針】標準出力と標準エラー出力への書き込み（`Console.write`・`Console.writeLine`・`Console.writeError`・`Console.writeErrorLine`）は、VM のスレッドで、それぞれのバッファに加える。一回の書き込みの呼び出しの文字列は一度にバッファに加えるので、ほかのタスクの出力に割り込まれない（[並行処理](../01-spec/01-11-concurrency.md)）。バッファの中身は、書き込みの呼び出しの順に出力に現れる。二つの出力の間の順序は保証しない（[エフェクト](../01-spec/01-07-effects.md)）。
+[Provisional] Writes to standard output and standard error (`Console.write`, `Console.writeLine`, `Console.writeError`, `Console.writeErrorLine`) append to their respective buffers on the VM thread. Because a single write call's string is appended all at once, it is not interleaved with output from other tasks ([Concurrency](../01-spec/01-11-concurrency.md)). Buffer contents appear in output in call order; ordering between the two streams is not guaranteed ([Effects](../01-spec/01-07-effects.md)).
 
-【方針】バッファの書き出し先（出力先）は、実行を始めるときに実行ごとの状態に入れる。CLI の `run` では処理系のプロセスの標準出力と標準エラー出力であり、テストの実行器の実行では、その実行の結果に含めるためにメモリに捕らえる出力先である（[スクリプト実行と埋め込み](02-11-embedding.md)）。メモリに捕らえる出力先も、同じ転送と完了の手順を通す。
+[Provisional] Buffer output destinations are installed into per-run state when a run starts: the language implementation process's stdout and stderr for CLI `run`, and in-memory capturing destinations for test-runner runs so output is included in run results ([Script execution and embedding](02-11-embedding.md)). In-memory capturing destinations go through the same flush and completion procedure.
 
-【決定】バッファの中身の出力先への転送は、標準出力と標準エラー出力ごとに一つ置く書き出し用のスレッドで行う。書き出し用のスレッドを起こせないときは、`main` を呼ぶ前に処理系の不具合として止まる（後述の「プログラムの実行の流れ」）。転送の時点は、転送を依頼するだけの時点と、それまでの出力の転送の完了を待つ時点に分ける。
+[Decision] Flushing buffer contents to output destinations is performed by one writer thread each for standard output and standard error. If a writer thread cannot be spawned, execution halts with an internal error before calling `main` ("Program execution flow" below). Flush trigger points are divided into fire-and-forget flush requests and points that wait for completion of prior output flushes:
 
-| 種類 | 時点 | 動作 |
+| Kind | Trigger point | Action |
 |---|---|---|
-| 依頼するだけ | 書き込みの関数がバッファに追加した結果、そのバッファの中身が 64 KiB（65,536 バイト）以上になったとき | そのバッファの中身の転送を依頼し、VM は進める |
-| 依頼するだけ | 進められるタスクがなくなり、イベントループで待つ前 | 両方のバッファの中身の転送を依頼する |
-| 依頼するだけ | 出力先が端末であり、書き込みで改行を書いたとき | そのバッファの中身の転送を依頼する |
-| 依頼するだけ | タスクが一度に進める量（予算）を使い切り、ほかのタスクへ切り替えるとき | バッファに出力があれば、両方のバッファの中身の転送を依頼する。予算を使い切ったときの遅い経路で行い、命令ごと・呼び出しごとの経路には処理を加えない |
-| 完了を待つ | 標準入力を読む前、`Process.runAttached` がコマンドを起動する前 | 標準出力、標準エラー出力の順に、その時点までの出力の転送の完了を待ってから、読み取りか起動を始める |
-| 完了を待つ | 止める手順の終わりと、プログラムを終える前（後述の「プログラムの実行の流れ」の手順 4。panic 境界で処理系の不具合を報告する前も含む） | 標準出力、標準エラー出力の順に、最後の転送と失敗の確かめを終える |
+| Request only | After a write function appends to a buffer and the buffer reaches 64 KiB (65,536 bytes) or more | Request flushing that buffer and continue VM execution |
+| Request only | Before blocking on the event loop when no runnable tasks remain | Request flushing both buffers |
+| Request only | When the output destination is a terminal and a write includes a newline | Request flushing that buffer |
+| Request only | When a task exhausts its per-turn budget and switches to another task | If either buffer has output, request flushing both buffers; performed on the budget-exhaustion slow path without adding work to per-instruction or per-call paths |
+| Wait for completion | Before reading standard input, and before `Process.runAttached` launches a command | Wait for completion of output flushes up to that point (stdout then stderr) before starting the read or launch |
+| Wait for completion | At the end of the shutdown procedure and before ending the program (step 4 of "Program execution flow" below, including before reporting an internal error at the panic boundary) | Complete the final flush and failure check for stdout then stderr |
 
-完了を待つ間も、VM はイベントの処理と中断の印の確かめを続ける。完了を待つのは、その時点までに加えた出力に限り、ほかのタスクが後から加える出力は待たない。出力先が端末かどうかの判定の方法は、後述の値の表で定める。
+While waiting for completion, the VM continues processing events and checking the interrupt request flag. Waiting covers only output appended up to that point, not output appended later by other tasks. Terminal detection is specified in the values table below.
 
-【決定】転送していない量は、バッファ・書き出し用のスレッドの列・転送中の量の合計で数える。転送していない量を N、書き込む量を n、上限を B として、書き込みは次のように受け付ける。
+[Decision] Unflushed volume is counted as the sum of the buffer, the writer thread's queue, and bytes currently being flushed. Letting `N` be the unflushed volume, `n` the write size, and `B` the limit, writes are accepted as follows:
 
-- N + n ≤ B であれば、バッファに加える。
-- n > B（一回の書き込みが上限より大きい）であれば、N = 0 のときに限り加える。
-- それ以外は、バッファの中身の転送を依頼してから、書いたタスクを出力の待ちにする。容量が空いたら、待っている書き込みを呼んだ順に同じ規則で受け付ける。待っている書き込みがある間は、後から来た書き込みもその後ろで待ち、追い越さない。
+- If `N + n ≤ B`, append to the buffer.
+- If `n > B` (a single write larger than the limit), append only when `N = 0`.
+- Otherwise, request flushing the buffer and put the writing task into an output wait. Once space opens, waiting writes are accepted in call order under the same rules. While any write is waiting, later writes wait behind it without overtaking.
 
-受け付けた出力は、書いたタスクを取り消しても取り下げない。待っている間に取り消されたタスクの書き込みは、受け付けていないので加えない。上限 B の値は、次の表で定める。
+Accepted output is not revoked if the writing task is cancelled. A write from a task cancelled while waiting was not accepted and is not appended. The value of limit `B` is specified in the table below.
 
-【方針】出力のバッファの値は、次のものとする。
+[Provisional] Output buffer parameters are as follows:
 
-| 項目 | 値 | 理由 |
+| Item | Value | Rationale |
 |---|---|---|
-| 出力先が端末かどうかの判定 | 実行を始めるときに、出力先ごとに一度だけ Rust の標準ライブラリの `std::io::IsTerminal` で判定する。メモリに捕らえる出力先は端末でないものとする | 標準ライブラリで判定でき、依存のクレートを増やさない |
-| 転送していない量の上限 B | 出力ごとに 1 MiB（1,048,576 バイト） | 転送を依頼する大きさ（64 KiB）の 16 倍とし、書き出しの遅い出力先でも VM がすぐには待たないようにする |
+| Detecting whether destination is a terminal | Checked once per destination at run start using Rust standard library `std::io::IsTerminal`; in-memory capturing destinations are treated as non-terminals | Available in the standard library without adding dependency crates |
+| Unflushed-byte limit `B` | 1 MiB (1,048,576 bytes) per stream | 16 times the flush-request threshold (64 KiB), keeping the VM from blocking immediately even on slow sinks |
 
-【決定】書き出しの失敗は、書き込みの関数を呼び出した時点ではなく、書き出したときに検出する。遅くとも、プログラムを終える前の書き出しで検出する。理由: 書き込みのたびに書き出すと、多くの行を出力するスクリプトでシステムコールが増えて遅くなるうえ、書き込みが失敗するのはパイプの読み手が先に終わった場合などに限られるからである。
+[Decision] Write failures are detected when flushing, not when the write function is called, and at latest during the final flush before program exit. Rationale: Flushing on every write would add system calls and slow down line-heavy scripts, and write failures are limited to cases such as a pipe whose reader has already closed.
 
-【方針】書き出しに失敗したときは、次のように扱う。
+[Provisional] Write failures are handled as follows:
 
-- 書き出し用のスレッドが、失敗を出力ごとの書き込みの失敗の記録に残す。その出力の以後の書き込みは、バッファに溜めずに捨てる。失敗した出力を、もう一度書き出そうとはしない。失敗したら、その出力の容量と完了の待ちを解く。失敗の記録と知らせ方を、書いたタスクの寿命に依存させない。
-- 書き出し用のスレッドの中の処理も `catch_unwind` で囲む。panic が起きたら、panic の記録を処理系の不具合としてその出力の記録に残し、容量と完了の待ちを解いて終わる。VM のスレッドは、失敗の記録を読むときにこれを見つけたら、後述の「panic 境界」の処理に移る。
-- VM のスレッドは、書き込みの関数の中と、転送の依頼と完了の待ちのときに失敗の記録を読む。失敗が記録されていれば、そのハンドラ表の関数は書き込みの失敗の実行時エラーの種類を返す。この実行時エラーは、ソース上の位置と呼び出しの履歴を持たない（[仮想機械](02-08-vm.md)の「実行時エラーの情報の記録」）。失敗を検出するまでに行った評価と外部に作用する操作は取り消さない。
-- 終える前の転送で失敗したときの報告は、後述の「プログラムの実行の流れ」で定める。
+- The writer thread records the failure in the per-stream write-failure record. Subsequent writes to that stream are discarded without buffering, and failed output is never retried. On failure, capacity waits and completion waits for that stream are released. Failure recording and notification do not depend on the lifetime of the writing task.
+- Writer-thread execution is also wrapped in `catch_unwind`. If a panic occurs, the panic record is stored in that stream's record as an internal error, capacity and completion waits are released, and the thread exits. When the VM thread sees this while reading the failure record, it enters "Panic boundary" handling below.
+- The VM thread reads the failure record inside write functions, on flush requests, and during completion waits. If a failure is recorded, the handler-table function returns the write-failure runtime error kind. This runtime error carries no source location or call trace ("Recording runtime error information" in [Virtual machine](02-08-vm.md)). Evaluation and externally acting operations performed before detection are not rolled back.
+- Reporting failures during the final flush before exit is specified in "Program execution flow" below.
 
-【方針】Unix 系の OS では、Rust の標準ライブラリが `main` の前に SIGPIPE を無視する設定にし、読み手の終わったパイプへの書き込みは `ErrorKind::BrokenPipe` の誤りになる（[on-broken-pipe](https://doc.rust-lang.org/beta/unstable-book/compiler-flags/on-broken-pipe.html)）。処理系はこの既定の設定を変えない。パイプの読み手が先に終わった場合も、書き込みの失敗の実行時エラーとして扱える。
+[Provisional] On Unix-like OSes, Rust's standard library ignores `SIGPIPE` before `main`, turning writes to a pipe whose reader has closed into `ErrorKind::BrokenPipe` errors ([on-broken-pipe](https://doc.rust-lang.org/beta/unstable-book/compiler-flags/on-broken-pipe.html)). The language implementation leaves this default unchanged so closed pipe readers can be handled as write-failure runtime errors.
 
-【方針】処理系が標準エラー出力に書く報告（`main` の `Result.Error` の文字列、警告と検査の診断、実行時エラー・資源の不足・解放の失敗・処理系の不具合の報告）は、バッファを通さずに、出力の最後の転送の完了を待った後で標準エラー出力に直接書く。テストの実行器の実行では、標準エラー出力ではなく、その実行の結果に報告として含める。報告の書き込みがさらに失敗したときは、それを報告せず、終了状態だけを定めどおりにする。
+[Provisional] Reports written to standard error by the language implementation (`main`'s `Result.Error` string, warnings and checking diagnostics, and reports of runtime errors, resource exhaustion, release failures, and internal errors) bypass the buffer and are written directly to standard error after waiting for the final output flush to complete. In test-runner runs, they are returned as part of the run result rather than written to standard error. If writing a report itself fails, that failure is not reported and only the specified exit status is returned.
 
-### 中断の要求
+### Interrupt requests
 
-【決定】CLI の `run` と `test` は、`SIGINT` と `SIGTERM` を受けたら、プロセス全体で一つの中断の印を立てる。印は、シグナルの登録を扱う既存のクレートと、原子的な真偽値で表す。中断の印は、大域の可変状態を持たない規則の例外であり、印を書くのはシグナルの登録の仕組みだけである。読むのは、VM の実行の区切り、ランタイムが実行を終えるとき（一度）、テストの実行器がファイルとテストを始める前、最初の外部の呼び出しから実行の終わりまで印を見張るスレッドだけである。
+[Decision] CLI `run` and `test` set a single process-wide interrupt request flag on receiving `SIGINT` or `SIGTERM`. The flag is implemented with an existing signal-registration crate and an atomic boolean. The interrupt request flag is an exception to the rule against global mutable state: only the signal-registration mechanism writes it, and only VM execution boundaries, the runtime once at run end, the test runner before starting each file and test, and the watchdog thread from the first external call until run end read it.
 
-【方針】実行ごとの状態は、中断の要求の読み口を持つ。CLI では、読み口はプロセス全体の中断の印を読む。
+[Provisional] Per-run state holds an interrupt-request reader. In the CLI, this reader reads the process-wide interrupt request flag.
 
-【決定】VM は、タスクを切り替える位置、外部に作用する操作を待つ位置、外部の関数を呼ぶ前で中断の印を調べる。印が立っていれば、[仮想機械](02-08-vm.md)の「止める手順」を中断の要求として始め、終了状態 130 で終える。解放の失敗は報告し、終了状態は変えない。解放の途中で二度目の中断の要求を受けたら、解放を待たずに OS の既定の振る舞いで終える。
+[Decision] The VM checks the interrupt request flag at task switch points, wait points for externally acting operations, and before calling external functions. If set, it starts "Shutdown procedure" in [Virtual machine](02-08-vm.md) as an interrupt request and exits with exit status 130. Release failures are reported without changing the exit status. Receiving a second interrupt request during release exits immediately via the OS default behavior without waiting for releases.
 
-【決定】ランタイムは、`main`（テストではテストの関数）が値で終わった後、出力の最後の転送を終えた後にも印を一度読む。印が立っていれば、止める手順を始めずに、中断の要求の終わり方にして終了状態 130 で終える。`Result.Error` を返していても、その文字列は報告しない。転送の失敗の報告は残す。実行時エラー、資源の不足、処理系の不具合、`Process.exit`、テストの確認の失敗による終わり方は変えない。
+[Decision] After `main` (or a test function in `test`) finishes with a value and the final output flush completes, the runtime reads the interrupt request flag once more. If set, without starting the shutdown procedure, it records termination as an interrupt request and exits with exit status 130. Even if `Result.Error` was returned, its string is not reported, while flush-failure reports are retained. Terminations already caused by runtime error, resource exhaustion, internal error, `Process.exit`, or test assertion failure are not overwritten.
 
-理由: 長い純粋な組み込みの関数の後に呼び出しを通らずに値で終わる場合と、最後の転送を待つ間に中断の要求を受けた場合にも、印を終了状態に反映するためである。値で終わったときはすべてのタスクが終わっており、降ろす枠も解放するリソースもない。既に止まった場合は、止める理由を後の出来事で置き換えない。
+Rationale: Ensures the flag is reflected in the exit status even when execution finishes with a value after a long pure built-in function without hitting another call boundary, or when an interrupt request arrives while awaiting the final flush. Once finished with a value, all tasks have finished and no frames or resources remain to unwind or release. If execution has already stopped, the stop cause is not replaced by a later event.
 
-【方針】イベントループで待っている間に中断の要求を受けたときも、待ちを終えて印を調べられるように、中断の要求はイベントループを起こす。一度目の要求を受けた後は、二度目の要求で OS の既定の振る舞いが起きるように登録を戻す。
+[Provisional] To exit the wait and check the flag when an interrupt request arrives while waiting on the event loop, an interrupt request wakes the event loop. After receiving the first request, signal registration is restored so a second request triggers the OS default behavior.
 
-【方針】シグナルの登録には、`signal-hook` 0.4.5 と、`mio` のイベントループからシグナルを待つための `signal-hook-mio` 0.3.0 を使う（どちらもライセンスは `MIT OR Apache-2.0`。版は `Cargo.toml` と `Cargo.lock` で固定し、ライセンスは各クレートの `Cargo.toml` の `license` で確認した）。初回リリース版の対応環境は macOS と Linux だけであるので、二つのクレートは Unix 系の OS のシグナルの登録にだけ使えればよい。
+[Provisional] Signal registration uses `signal-hook` 0.4.5 and `signal-hook-mio` 0.3.0 to wait for signals from the `mio` event loop (both licensed `MIT OR Apache-2.0`; versions are pinned in `Cargo.toml` and `Cargo.lock`, and licenses were verified in each crate's `Cargo.toml` `license` field). Because the first release supports only macOS and Linux, the two crates only need to support Unix-like OS signal registration.
 
-### 外部の関数の実行
+### Executing external functions
 
-【決定】外部の関数の設定と上限の欄はクレートの内部に限り、外部の Rust のコードからは既定値の構築と上限の読み出しだけを許す。CLI の変更値は、範囲を検査する引数の解析を通して設定する。理由: 検査していない上限を外部から渡す経路を設けないためである。
+[Decision] Configuration and limit fields for external functions are crate-internal; external Rust code is allowed only to construct default values and read limits. CLI overrides are applied through range-checking argument parsing. Rationale: Prevents any path from supplying unchecked limits from outside.
 
-【決定】`external::call` を VM と参照インタプリタに共通の入口とする。`ExternalSession` に Wasmtime の `Engine`、元ソースと補助を分けたコンパイル済みコンポーネントの表、中断の見張りを置く。一回のtest起動の通常テスト・複数入口・docの例は同じ所有者を使い、run単独は専用の所有者を持つ。実行ごとの `ExternalRuntime` はこの所有者への参照と、元ゲスト用の何も登録しない `Linker` と補助の内部の報告関数だけを登録した `Linker`、Store・Instance・外部ハンドル・解放待ち・制限・実行番号を持つ。エンジンと見張りは最初の `EXT` で作り、コンポーネントは所有者内の同じキーで初めて呼ぶときに `Component::from_binary` でコンパイルする。キーのbytes/hash/Engineと補助の条件は[03-10「実行」](../03-interop/03-10-external-functions.md#実行)で定める。検査と実行で同じ設定と読み込んだバイト列を使い、実行時のコンパイルの失敗は処理系の不具合にする。理由: 外部の関数を呼ばない実行やテストに、コンパイルの費用を加えないためである。
+[Decision] `external::call` is the shared entry point for both the VM and the reference interpreter. `ExternalSession` holds the Wasmtime `Engine`, compiled component tables separated for primary source and adapters, and the interrupt watchdog. Ordinary tests, multi-entry tests, and doc examples within one `test` invocation share the same owner, while a lone `run` invocation has its own owner. Per-run `ExternalRuntime` holds a reference to that owner, a `Linker` with nothing registered for primary guests, a `Linker` registering only the adapter's internal reporting function, `Store`, `Instance`, external handles, deferred destruction queue, limits, and run ID. The engine and watchdog are created on the first `EXT`, and a component is compiled via `Component::from_binary` on the first call for a given key within the owner. Key bytes/hash/Engine and adapter conditions are specified in "Execution" in [External functions](../03-interop/03-10-external-functions.md#execution). Checking and execution use the same settings and loaded bytes, and a runtime compilation failure is an internal error. Rationale: Avoids adding compilation cost to runs or tests that never call external functions.
 
-【決定】外部の型を受け渡さない呼び出しでは、呼び出しごとに `Store` とインスタンスを作る。燃料を指定した上限（既定 10^10）、epoch の期限を現在から 1 に設定し、メモリの制限器を渡してから、取り込みのないコンポーネントをインスタンス化して指定した書き出しの関数を同期で呼ぶ。Wasmtime 49.0.4 の `Func::call` と `TypedFunc::call` は post-return まで行うため、追加で呼ばない（出典: [Wasmtime 49.0.4 の Func](https://github.com/bytecodealliance/wasmtime/blob/v49.0.4/crates/wasmtime/src/runtime/component/func.rs)の `call` と [TypedFunc](https://github.com/bytecodealliance/wasmtime/blob/v49.0.4/crates/wasmtime/src/runtime/component/func/typed.rs)の `call`）。インスタンスは結果の変換を終えたら捨て、次の呼び出しに状態を残さない。
+[Decision] Calls that do not pass or return external types create a fresh `Store` and instance per call. They set fuel to the configured limit (default 10^10), set the epoch deadline to 1 from current, attach the memory limiter, instantiate the import-free component, and synchronously invoke the exported function. Because `Func::call` and `TypedFunc::call` in Wasmtime 49.0.4 also execute post-return, it is not called additionally (source: `call` in [Wasmtime 49.0.4 Func](https://github.com/bytecodealliance/wasmtime/blob/v49.0.4/crates/wasmtime/src/runtime/component/func.rs) and `call` in [TypedFunc](https://github.com/bytecodealliance/wasmtime/blob/v49.0.4/crates/wasmtime/src/runtime/component/func/typed.rs)). The instance is dropped once result conversion finishes, leaving no state for the next call.
 
-【決定】外部の型を受け渡す関数は、実行ごと・コンポーネントごとに一つの `Store` とインスタンスを初回に作り、状態を保持する。燃料・hostcall fuel・epoch の期限は、呼び出しの前に設定し直す。初回のインスタンス化も最初の呼び出しの予算に含める。線形メモリは Store の寿命全体の合計を対象とし、既定の上限は 64 MiB とする。呼び出しが失敗したら、その状態を捨てる。理由: 外部の型の値は作ったインスタンスに属し、失敗した Store の状態を再び使わないためである。
+[Decision] Functions passing or returning external types create one `Store` and instance per run and per component on the first call, retaining state. Fuel, hostcall fuel, and epoch deadline are reset before each call. Initial instantiation is charged to the first call's budget. Linear memory is bounded over the entire lifetime of the `Store` with a default limit of 64 MiB. If a call fails, that state is discarded. Rationale: External-type values belong to the instance that created them, and a failed `Store`'s state is not reused.
 
-【決定】外部の型の値は `alloc_opaque` で作り、コンポーネント・外部の型・対象の番号と、番号だけを持つ解放待ちの列への参照を持つ。対象の表は実行系に置く。回収では列へ番号を積むだけとし、次の呼び出しの前に `resource_drop` で解放する。値の大きさには、その値を返した呼び出しで増えたゲストの線形メモリの量を含める。複数の値を返した場合は最初に変換した値に増分の全体を数え、ほかの値は零とする。解放した領域をゲストが使い回す間は増分が零になる。ヒープの統計の最大値にもゲストのメモリの一部が含まれる。理由: ゲストのメモリの増加を回収の契機に反映し、外部の値だけを作り捨てるループでも解放待ちの列を処理できるようにするためである。
+[Decision] External-type values are created via `alloc_opaque` holding the component, external type, object index, and a reference to a deferred destruction queue holding only indices. The object table lives in the external-function runtime. Collection only pushes indices onto the queue, and `resource_drop` frees them before the next call. The value's accounted size includes the guest linear-memory growth during the call that returned it; if multiple values are returned, the entire growth is attributed to the first converted value and 0 to the rest. While the guest reuses freed regions, growth is 0. Peak heap statistics include part of guest memory. Rationale: Reflects guest memory growth in collection triggers so loops that allocate and discard only external values still drain the deferred destruction queue.
 
-【決定】一回の呼び出し（状態を持つインスタンスでは Store の寿命）の線形メモリの合計の上限は既定 64 MiB、関数の表一つの上限は 10,000 要素、コアのインスタンス・メモリ・表の数の上限は Store ごとにそれぞれ 16 とする。`ResourceLimiter` は、各メモリの増加量 `desired - current` を Store の合計に加えて検査する。合計の上限と表の要素数の上限を超えたら、それぞれ専用の誤りの型で返す。メモリ自身の `maximum` を超える `memory.grow` は合計の検査より先に拒否し、Wasm の規則に従って -1 を返す。許可した確保が後で失敗した場合には、合計を戻さず、多めに数えたままにする。理由: 複数のインスタンスやメモリを持つコンポーネントにも、呼び出し全体の上限を当てるためである。
+[Decision] Total linear memory per call (or `Store` lifetime for stateful instances) defaults to 64 MiB, a single function table is limited to 10,000 elements, and core instances, memories, and tables are each limited to 16 per `Store`. `ResourceLimiter` adds each memory's growth `desired - current` to the `Store` total and checks it. Exceeding the memory total or table element limit returns a dedicated Rust error type for each. A `memory.grow` exceeding the memory's own `maximum` is rejected before the total check and returns -1 per Wasm rules. If an approved allocation subsequently fails, the total is left over-counted rather than rolled back. Rationale: Enforces a call-wide cap even on components with multiple instances or memories.
 
-【決定】生存するコンポーネントハンドル（component handle）は、コアのインスタンス数や表の要素数と別の資源として数え、Store ごとの上限を 100,000 とする。全経路で共有する Store の作成時に、処理系の専用定数を `Store::set_max_component_handles` へ渡す。状態を持つ経路では生存数を呼び出しごとに戻さず、`resource.drop` で解放した分は再利用できる。理由: コンポーネントハンドルはホスト側の表を使うため、線形メモリやコアの表の要素数だけではその増加を制限できない。Wasmtime 49.0.4 の既定と同じ 100,000 を処理系の定数で明示し、既定値の変更に依存させない。0.0.11 で使っていた 49.0.2 にはこの上限がなく、同時に 100,000 個を超えるコンポーネントハンドルを持つゲストは新たに R0906 で停止する（出典: [Wasmtime 49.0.4 の Store のコンポーネントハンドルの上限](https://github.com/bytecodealliance/wasmtime/blob/v49.0.4/crates/wasmtime/src/runtime/component/store.rs)、[49.0.2 の実装](https://github.com/bytecodealliance/wasmtime/blob/v49.0.2/crates/wasmtime/src/runtime/component/store.rs)）。
+[Decision] Live component handles are counted as a resource separate from core instance counts and table element counts, capped at 100,000 per `Store`. When creating a `Store` shared across all paths, a dedicated constant of the language implementation is passed to `Store::set_max_component_handles`. On the stateful path, the live count is not reset per call, and handles freed via `resource.drop` can be reused. Rationale: Because component handles use a host-side table, linear memory and core table limits alone cannot bound their growth. Passing the same 100,000 as Wasmtime 49.0.4's default via an explicit constant avoids relying on default changes; 49.0.2 used in 0.0.11 lacked this limit, so guests holding more than 100,000 live component handles simultaneously now stop with `R0906` (source: [Store component handle limit in Wasmtime 49.0.4](https://github.com/bytecodealliance/wasmtime/blob/v49.0.4/crates/wasmtime/src/runtime/component/store.rs) and [49.0.2 implementation](https://github.com/bytecodealliance/wasmtime/blob/v49.0.2/crates/wasmtime/src/runtime/component/store.rs)).
 
-【決定】経路は照合時に決め、外部の型を含む場合は状態を持つ動的な経路、既存の型付きの範囲は速い経路、それ以外の対応済みの値は補助の経路で呼ぶ。生成・memory32 の配置・コアインスタンス数の見積もりが上限に達した場合だけ、呼ぶ前に動的な経路へ振り分ける。実行の失敗で別の経路へ呼び直さない。具体的な型の範囲と共有の鍵は [03-10「実行」](../03-interop/03-10-external-functions.md#実行)で定める。
+[Decision] The call path is chosen during verification: functions involving external types use the stateful dynamic path, existing typed-compatible shapes use the typed fast path, and other supported values use the adapter path. Only when code generation, `memory32` layout, or estimated core instance count reaches a limit does dispatch fall back to the dynamic path before calling. Execution failures never retry on another path. Exact type coverage and sharing keys are specified in "Execution" in [External functions](../03-interop/03-10-external-functions.md#execution).
 
-【決定】補助は元ゲストの関数ごとに合成し、同じバイト列・書き出し・WIT の形・構築量の表・形式の版が一致する宣言だけを共有する。異なる関数を一つの合成へまとめない。言語のタグ番号は宣言ごとの表に置き、共有の鍵に含めない。同じ WIT の形でも Bytes/List[Byte] や単一の Pair/複数の構成子の欄は構築量が違うので共有しない。コンパイル済み Component は Engine とともに準備の所有者で保持し、インスタンスと Store は毎回作り直す。理由: 宣言の増加によるインスタンス数の増加を防ぎ、純粋なゲストの状態と、解放しない補助の確保領域を次の呼び出しへ残さないためである。
+[Decision] Adapters are synthesized per primary-guest function, sharing only declarations matching in bytes, export, WIT shape, construction-size table, and format version; distinct functions are not merged into one synthesis. Language tag numbers live in per-declaration tables and are excluded from the sharing key. Even for the same WIT shape, `Bytes` vs `List[Byte]` or single `Pair` vs multiple constructor fields differ in construction size and are not shared. Compiled `Component`s are held with the `Engine` by the preparation owner, while instances and `Store`s are freshly created per call. Rationale: Prevents instance-count growth as declarations grow, and prevents pure guest state or unfreed adapter allocations from persisting to the next call.
 
-【決定】補助は固定の `TypedFunc<(&[u8],), (Vec<u8>,)>` で呼ぶ。引数を版 1 の転送形式へ詰め、元の関数の lower を一度だけ呼び、結果を補助メモリへ移してから転送形式へ詰め直す。Component Model と外側の `call` が post-return まで行うので、手動で後処理を呼ばない。補助の対象は取り込みのない元ゲストだけとし、内部の `adapter-fail` は合成した外側にだけ接続する。言語の値は Store とコンパイル済みコードの表へ保存しない。
+[Decision] Adapters are called via a fixed `TypedFunc<(&[u8],), (Vec<u8>,)>`. Arguments are packed into version 1 transfer format, the primary function's lowering is called once, and results are copied to adapter memory and repacked into transfer format. Because the Component Model and outer `call` perform post-return, post-return is not called manually. Adapters target only import-free primary guests, wiring internal `adapter-fail` only to the synthesized outer layer. Language values are never stored in the `Store` or compiled-code tables.
 
-【決定】受け渡しの予算は引数と戻り値でそれぞれ既定 256 MiB とする。補助ではヘッダ・詰め物・参照先を含む転送バイト列の全長、型付きでは実際の数とバイトの列、動的と状態を持つ動的では `Val` の要素と名前の列を数える。map は重複で消える組も数え、flags は動的なら選択項目名、補助ならビット列を数える。経路ごとの正確な計数は [03-10「実行」](../03-interop/03-10-external-functions.md#実行)の表で定める。理由: 型付きと補助は要素ごとの Val を作らないため、同じ論理上の値でも経路に応じて必要な表現の大きさが違うためである。
+[Decision] The value-transfer budget defaults to 256 MiB each for arguments and return values. Adapters count the full transfer byte-sequence length including headers, padding, and referenced data; the typed path counts actual numbers and byte sequences; dynamic and stateful dynamic paths count `Val` elements and name sequences. `map` counts entries even if later deduplicated; `flags` counts selected item names on the dynamic path and bit sequences on the adapter path. Exact per-path accounting is specified in the table in "Execution" in [External functions](../03-interop/03-10-external-functions.md#execution). Rationale: Because typed and adapter paths do not materialize per-element `Val`s, the required representation size for the same logical value depends on the path.
 
-【決定】補助には引数と結果それぞれの構築予算も当て、上限は同じ `--wasm-transfer` の値とする。値の各出現 16 バイトと String/Bytes の内容を数え、ABI 専用の根や中間の組は数えない。Bytes の各バイトは値の出現に含めず、List[Byte] の各要素と構成子の各欄は含める。map の縮約前の全量とサイズ零の ABI の要素も数える。生成コードで加算前に検査し、ホストで全転送形式を検査してから言語の値を作る。リストとマップはカーソルで辿り、要素数分の `Vec<Value>` や中間の `List[Pair]` を作らない。理由: 小さな ABI の値から大量の言語の値を構築する入力を制限するためである。
+[Decision] Adapters also enforce a construction budget separately for arguments and results, using the same `--wasm-transfer` limit. Each value occurrence is counted as 16 bytes plus `String`/`Bytes` payload, excluding ABI-only roots and intermediate tuples. Individual bytes of `Bytes` are excluded from value occurrences, while each element of `List[Byte]` and each constructor field is included. Full un-deduplicated `map` sizes and zero-sized ABI elements are counted as well. Generated code checks before adding, and the host validates the entire transfer buffer before constructing language values. Lists and maps are traversed by cursor without building an element-count `Vec<Value>` or intermediate `List[Pair]`. Rationale: Bounds inputs that construct huge numbers of language values from small ABI payloads.
 
-【決定】引数は実行時の遅延コンパイル・Store の作成・インスタンス化・解放待ちの列の処理より先に検査して準備する。検査時のコンパイルは、引数の値がまだない別の段である。速い経路の String/Bytes は回収しない区間から借用し、リストは長さで予算を検査した後に `Vec<u8>`・`Vec<i64>`・`Vec<f64>` へ詰める。戻り値は `Store::set_hostcall_fuel` を受け渡しの予算に設定し、Wasmtime が持ち上げの途中で数える。補助の戻り値は list<u8> なので、バイト列の全長がこの予算になる。理由: start の失敗より引数の誤りを先に報告するためである。
+[Decision] Arguments are validated and prepared before lazy runtime compilation, `Store` creation, instantiation, and draining the deferred destruction queue. Compilation during checking is a separate stage when argument values do not yet exist. On the typed fast path, `String`/`Bytes` are borrowed from a non-collecting region, and lists check budget by length before packing into `Vec<u8>`, `Vec<i64>`, or `Vec<f64>`. For return values, `Store::set_hostcall_fuel` is set to the value-transfer budget so Wasmtime meters lifting in flight; because an adapter return value is `list<u8>`, the full byte-sequence length counts against this budget. Rationale: Reports argument errors before `start` failures.
 
-転送・構築の予算は、エンジン・作業列・ヒープの節点・確保器を含むプロセス全体のメモリ上限ではない。引数と結果の表現は同時に存在しうる。補助の線形メモリ・インスタンス・表も Store の既存の上限へ含め、走査とコピーの命令も元ゲストと同じ燃料・epoch の中断の対象にする。補助のコピーは転送量の約 3〜4 倍のメモリを使う場合があり、従来の経路で通る値でも既定の 64 MiB に達しうる。既定値を自動で上げず、R0905 には補助のメモリを含むことを注記する。realloc は整列・範囲・加算・memory.grow の結果を検査し、失敗を内部の報告関数で返す。
+Transfer and construction budgets are not a process-wide memory cap covering the engine, work queues, heap nodes, and allocators. Argument and result representations can coexist. Adapter linear memory, instances, and tables count toward existing `Store` limits, and scanning/copying instructions are subject to the same fuel and epoch interruption as the primary guest. Adapter copying can use roughly 3–4 times the transfer volume in memory, so values that passed on legacy paths can reach the default 64 MiB; the default is not raised automatically, and `R0905` notes that adapter memory is included. `realloc` checks alignment, bounds, addition, and `memory.grow` results, reporting failure via the internal reporting function.
 
-【決定】型付きの戻り値のリストは、要素数の上限を先に検査し、32 要素ずつ葉へ変換して構築する。要素数分の中間の `Vec<Value>` は作らず、変換中は 32 要素の作業領域と葉の参照の並びを使う。理由: 型付きの並びに加えて全要素の言語の値の並びを作ると、葉へ写すまで同じ値の表現を二重に確保するためである。
+[Decision] Typed return lists check the element-count limit first and construct leaves 32 elements at a time without allocating an intermediate full-length `Vec<Value>`, using only a 32-element scratch buffer and a list of leaf references during conversion. Rationale: Materializing a full language-value vector alongside the typed vector would hold two representations of the same values until copied into leaves.
 
-出典: Wasmtime 49.0.4 の [型付きの持ち上げ](https://github.com/bytecodealliance/wasmtime/blob/v49.0.4/crates/wasmtime/src/runtime/component/func/typed.rs)、[動的な値の持ち上げ](https://github.com/bytecodealliance/wasmtime/blob/v49.0.4/crates/wasmtime/src/runtime/component/values.rs)、[hostcall fuel の設定](https://github.com/bytecodealliance/wasmtime/blob/v49.0.4/crates/wasmtime/src/runtime/component/store.rs)、[制限器](https://github.com/bytecodealliance/wasmtime/blob/v49.0.4/crates/wasmtime/src/runtime/limits.rs)。
+Sources: Wasmtime 49.0.4 [typed lifting](https://github.com/bytecodealliance/wasmtime/blob/v49.0.4/crates/wasmtime/src/runtime/component/func/typed.rs), [dynamic value lifting](https://github.com/bytecodealliance/wasmtime/blob/v49.0.4/crates/wasmtime/src/runtime/component/values.rs), [hostcall fuel setting](https://github.com/bytecodealliance/wasmtime/blob/v49.0.4/crates/wasmtime/src/runtime/component/store.rs), and [limiter](https://github.com/bytecodealliance/wasmtime/blob/v49.0.4/crates/wasmtime/src/runtime/limits.rs).
 
-【決定】燃料の上限は経過時間と独立であり、実時間の期限を設けない。理由: 2026-10-13 に、試験用の Fuzzy に `"a"` の 3,000 文字と `"b"` の 3,000 文字を渡した結果は距離 3,000、燃料の消費量は 549,697,585 であった。Wasmtime 49.0.2 と共通のエンジンの設定、呼び出しごとのインスタンスを使い、`Store::get_fuel` で、引数の変換と post-return を含む消費量を確かめた。既定の 10^10 はこの消費量の約 18.2 倍の余裕を持つ。
+[Decision] The fuel limit is independent of elapsed wall-clock time, with no real-time deadline. Rationale: On 2026-10-13, passing 3,000 `"a"` characters and 3,000 `"b"` characters to test Fuzzy produced distance 3,000 and consumed 549,697,585 fuel, measured via `Store::get_fuel` including argument conversion and post-return under Wasmtime 49.0.2 with shared engine settings and per-call instances; the default 10^10 provides roughly 18.2× headroom over that run.
 
-【決定】共有する中断の印がある場合だけ、準備の所有者に一つの見張りのスレッドを起こす。最初の外部の呼び出しから最後の所有者の破棄まで 10 ms ごとに印を読み、立っていれば `Engine::increment_epoch` を呼ぶ。通常は epoch を進めず、時刻で計算の結果が変わるのを避ける。各Storeに期限を設定し、最後の `ExternalSession` を捨てるときに停止の印を立て、待ちを起こして合流する。testでは実行ごとの `ExternalRuntime` が終わっても見張りを保ち、中断した後のテストは始めない。`NoInterrupt` と参照インタプリタではスレッドを起こさない。外部の関数を呼ぶ前の中断と、Wasm の `Trap::Interrupt` は、命令を済ませず VM の中断の停止の経路へ返す。`Task.withTimeout` は、この同期の実行中には満了を処理できない。
+[Decision] Only when a shared interrupt request flag is present does the preparation owner spawn one watchdog thread. From the first external call until the last owner is dropped, it reads the flag every 10 ms and calls `Engine::increment_epoch` if set. Normally the epoch is never incremented so results do not vary with wall-clock time. Each `Store` has a deadline set; when the last `ExternalSession` is dropped, a stop flag is set, the wait is woken, and the thread is joined. In `test`, the watchdog stays alive across per-run `ExternalRuntime` lifetimes, and no further tests start after an interrupt. `NoInterrupt` and the reference interpreter spawn no thread. An interrupt before calling an external function or a Wasm `Trap::Interrupt` returns to the VM's interrupt-shutdown path without completing the instruction. `Task.withTimeout` cannot process expiration during this synchronous call.
 
-【決定】`Trap::OutOfFuel` は R0904、専用のメモリ上限の誤りと受け渡しの予算の超過は R0905、表の要素数とコアのインスタンス・メモリ・表の数、およびコンポーネントハンドルの上限の誤りは R0906、その他の元ゲストの `Trap` とコンポーネントの ABI 違反・資源の上限以外の元ゲストのインスタンス化の失敗は R0601 として報告する。処理系自身の変換表と値の不一致、検査済みのコンポーネントのコンパイルの失敗、検査済みの書き出しの欠落、生成コードの検証失敗、補助形式の不一致、ゲストのトラップや資源の上限ではない補助のインスタンス化の失敗は、処理系の不具合とする。補助の内部の報告番号 1〜4 は転送または構築の R0905、5 は値の大きさの R0902、6 は realloc のメモリ不足の R0905、7 と未知の番号は処理系の不具合とする。専用の Rust のエラー型で分類し、失敗後にゲストを呼び直さない。経路でトラップの文言が変わる場合も分類は保つ。理由: ゲストが不正な文字列・文字・判別子・ポインタを返した場合も、コンポーネントの失敗として利用者に示すためである。
+[Decision] `Trap::OutOfFuel` is reported as `R0904`; dedicated memory-limit errors and value-transfer budget overflows as `R0905`; table-element, core instance/memory/table count, and component handle limit errors as `R0906`; and other primary-guest `Trap`s, component ABI violations, and primary-guest instantiation failures other than resource limits as `R0601`. Mismatches between the language implementation's own conversion tables and values, compilation failures of verified components, missing verified exports, generated-code validation failures, adapter format mismatches, and adapter instantiation failures not caused by guest traps or resource limits are internal errors. Adapter internal report codes 1–4 map to transfer/construction `R0905`, 5 to value-size `R0902`, 6 to `realloc` out-of-memory `R0905`, and 7 or unknown codes to internal errors. Classification uses dedicated Rust error types and never re-invokes the guest after failure, preserving classification even when trap messages differ across paths. Rationale: Surfaces invalid strings, characters, discriminants, or pointers returned by guests to users as component failures.
 
-Wasmtime 49.0.4 の受け渡しの予算の枯渇の型 `HostcallFuelExhausted` は非公開であるので、誤りの原因の `Display` が同版の文言に完全に一致するときだけ R0905 に分類する（出典: [options.rs の `HostcallFuelExhausted`](https://github.com/bytecodealliance/wasmtime/blob/v49.0.4/crates/wasmtime/src/runtime/component/func/options.rs)）。コアのインスタンス・メモリ・表の数の上限超過にも公開の誤りの型がないため、同版の原因の文言の接頭辞と必要数を照合し、R0906 に分類する（出典: [store.rs の `bump_resource_counts`](https://github.com/bytecodealliance/wasmtime/blob/v49.0.4/crates/wasmtime/src/runtime/store.rs)）。
+Because Wasmtime 49.0.4's value-transfer budget exhaustion type `HostcallFuelExhausted` is private, it is classified as `R0905` only when the error cause's `Display` matches that version's exact wording (source: [`HostcallFuelExhausted` in options.rs](https://github.com/bytecodealliance/wasmtime/blob/v49.0.4/crates/wasmtime/src/runtime/component/func/options.rs)). Because core instance/memory/table count limit overflows also lack a public Rust error type, they are classified as `R0906` by matching that version's cause message prefix and required count (source: [`bump_resource_counts` in store.rs](https://github.com/bytecodealliance/wasmtime/blob/v49.0.4/crates/wasmtime/src/runtime/store.rs)).
 
-コンポーネントハンドルの上限超過は、原因の `Display` が `cannot allocate another handle: store handle limit exceeded` に完全に一致するときだけ R0906 に分類する。必要数は取得できないため、専用の資源エラーに関数名・コンポーネント・上限を保持し、必要数を使わない文言で上限と超過の事実を示す（出典: [同版の `HandleTable::insert`](https://github.com/bytecodealliance/wasmtime/blob/v49.0.4/crates/wasmtime/src/runtime/vm/component/handle_table.rs)）。中断・燃料・専用のメモリと表の制限の型を先に調べ、コンポーネントハンドルの超過は補助の内部の報告より優先する。失敗後に診断のためのゲストの呼び直しは行わない。依存を更新したときは、実際の持ち上げの予算超過、数の上限を超えるインスタンス化、コンポーネントハンドルの境界と drop 後の再利用のテストで、これらの分類を確かめる。
+Component handle limit overflow is classified as `R0906` only when the cause's `Display` exactly matches `cannot allocate another handle: store handle limit exceeded`. Because the required count cannot be obtained, a dedicated resource error stores the function name, component, and limit, presenting the limit and overflow without a required count (source: [`HandleTable::insert` in the same version](https://github.com/bytecodealliance/wasmtime/blob/v49.0.4/crates/wasmtime/src/runtime/vm/component/handle_table.rs)). Interruption, fuel, and dedicated memory/table limiter types are checked first, and component handle overflow takes priority over adapter internal reports. The guest is never re-invoked for diagnostics after failure. Whenever the dependency is updated, tests for actual lifting budget overflow, instantiation exceeding count limits, and component handle boundaries and post-drop reuse verify these classifications.
 
-戻り値から言語の値を作る前には、文字列と `Bytes` の 2^30 バイト、リストの 2^24 要素を確かめ、超えれば外部の関数の修飾した名前を R0902 に入れる。それより先に受け渡しの予算が制限する場合がある。変換は明示の作業列で行い、文字列は UTF-8 を確かめる API を通す。
+Before constructing language values from return values, the 2^30-byte limit for strings and `Bytes` and 2^24-element limit for lists are checked, placing the external function's qualified name into `R0902` on overflow (the value-transfer budget can cap earlier). Conversion uses an explicit work queue, and strings pass through the UTF-8-verifying API.
 
-【決定】Wasm のスタックの上限は 512 KiB とする。VM と参照インタプリタは言語の呼び出しで Rust の関数を入れ子に呼ばず、この呼び出しに必要なホストのスタックを残す。Wasm の再帰が上限を超えた場合はスタックトラップとして扱う。Wasmtime の既定のシグナルの処理器を登録し、Wasm に入るスレッドでは Wasmtime が sigaltstack を用意する。プロセス全体の状態と Rust のスタックあふれの検出との対応は[標準ライブラリの構成](../03-interop/03-01-library-structure.md)の「使う Rust のクレート」で定める。
+[Decision] The Wasm stack limit is 512 KiB. The VM and reference interpreter do not nest Rust calls for language calls, leaving the host stack this call needs. Wasm recursion exceeding the limit is handled as a stack trap. Wasmtime's default signal handler is registered, and Wasmtime sets up `sigaltstack` on threads entering Wasm. Interactions with process-wide state and Rust stack-overflow detection are specified in "Rust crates used" in [Library structure](../03-interop/03-01-library-structure.md).
 
-【決定】CLI の `run` と `test` は、`--wasm-memory`・`--wasm-fuel`・`--wasm-transfer` の値を実行ごとの VM の状態から外部の関数の実行系へ渡す。動的な値の経路・速い経路・補助の経路・状態を持つ経路で同じ値を使い、`test` の各実行にも同じ値を渡す。公開の `RunEnv`・`VmConfig` は変えず、参照インタプリタと公開の埋め込みの API は既定の値を使う。理由: 上限を決める利用者の指定を、呼び出しの経路によらず適用するためである。
+[Decision] CLI `run` and `test` pass `--wasm-memory`, `--wasm-fuel`, and `--wasm-transfer` from per-run VM state to the external-function runtime. The same values apply across dynamic, typed fast path, adapter, and stateful paths and across each run in `test`. Public `RunEnv` and `VmConfig` are unchanged, and the reference interpreter and public embedding API use default values. Rationale: Applies user-specified limits uniformly regardless of call path.
 
-【決定】`--wasm-stats` の集計は CLI の起動ごとに作り、`test` の各 VM が共有する。集計は言語の値を保持しない。燃料は Wasmtime の残量から求め、線形メモリは制限器の成長の合計を使う。引数は既存の予算検査の計数を使い、型付きと動的の戻り値は統計を指定した場合だけ明示の作業列で数える。補助の転送・構築の検査は統計によらず行い、指定した場合だけ引数と結果の構築量の和を `construction_bytes` に加える。型付き・動的の呼び出しは構築量の未集計の回数に加えない。`routes` は経路ごとの試行回数、`fallback_reasons` は実行前の動的への振り分けの理由を示す。報告の欄と失敗時の未集計の扱いは [03-10「実行」](../03-interop/03-10-external-functions.md#実行)で定める。理由: 統計を指定しない呼び出しに、追加の値の走査や集計の確保を課さないためである。
+[Decision] `--wasm-stats` aggregation is created per CLI invocation and shared across VMs in `test`, holding no language values. Fuel is computed from Wasmtime's remaining fuel, and linear memory from the limiter's total growth. Arguments reuse existing budget-check counts, while typed and dynamic return values are counted with an explicit work queue only when stats are requested. Adapter transfer and construction checks run regardless of stats, adding the sum of argument and result construction bytes to `construction_bytes` only when stats are requested; typed and dynamic calls are not counted as uncounted construction attempts. `routes` records per-path attempt counts, and `fallback_reasons` records reasons for pre-execution fallback to the dynamic path. Report fields and uncounted handling on failure are specified in "Execution" in [External functions](../03-interop/03-10-external-functions.md#execution). Rationale: Avoids imposing extra value traversal or stats allocation on calls when stats are not requested.
 
-### 止める手順でランタイムが行うこと
+### Runtime actions during the shutdown procedure
 
-【方針】実行時エラー、資源の不足、`Process.exit` の操作、中断の要求、テストの確認の失敗（[スクリプト実行と埋め込み](02-11-embedding.md)の「テストの実行」）で実行を止める手順は、[仮想機械](02-08-vm.md)の「止める手順」で定める。ランタイムは、その手順のうち次のことを行う（[評価意味論](../01-spec/01-08-evaluation.md)の「実行時エラーによる停止」、[並行処理](../01-spec/01-11-concurrency.md)の「失敗と停止」、[エフェクト](../01-spec/01-07-effects.md)の「影響の大きい操作（初回リリース版）」）。
+[Provisional] The procedure for stopping execution on a runtime error, resource exhaustion, `Process.exit`, interrupt request, or test assertion failure ("Test execution" in [Script execution and embedding](02-11-embedding.md)) is specified in "Shutdown procedure" in [Virtual machine](02-08-vm.md). The runtime performs the following parts of that procedure ("Stopping on runtime errors" in [Evaluation semantics](../01-spec/01-08-evaluation.md); "Failure and shutdown" in [Concurrency](../01-spec/01-11-concurrency.md); "High-impact operations (first release)" in [Effects](../01-spec/01-07-effects.md)):
 
-1. 止める理由を終わり方の記録に残す。
-2. 待ちの表から、止める前から待っていた操作を外し、タイマーと待ち受けの登録を外す。外部の操作に移る前の要求は失効させ、組み込みの関数を呼ばない（前述の「IO 実行器」）。作業用のスレッドで続いている操作は、取り消しと同じく、外部の操作の記録を残し、完了したら返すリソースを表に戻してから結果を捨てる。
-3. VM が解放の枠を辿ってリソースを解放するときに、リソースの型ごとの解放の処理（前述の「リソースの追跡」）を行う。
-4. VM が止まり方を返したら、出力の最後の転送の完了を待ち、後述の「プログラムの実行の流れ」の手順 5 に進む。
+1. Record the stop reason in the termination record.
+2. Remove operations already waiting before shutdown from the wait table, and deregister timers and listeners. Invalidate requests not yet handed to external operations without calling their built-in functions ("IO executor" above). For operations already running on worker threads, as in cancellation, keep their external-operation records, returning any returned resource to the table on completion and discarding the result.
+3. When the VM traverses release frames to release resources, perform per-resource-type release processing ("Resource tracking" above).
+4. Once the VM returns its termination result, wait for completion of the final output flush and proceed to step 5 of "Program execution flow" below.
 
-止める手順の途中では言語の関数を呼ばないので、別の実行時エラーや `Process.exit` は起きない。解放の失敗は、止める理由を置き換えない。
+Because no language functions are called during the shutdown procedure, no additional runtime errors or `Process.exit` calls occur. Release failures do not replace the stop reason.
 
-### panic 境界
+### Panic boundary
 
-【決定】処理系は、panic が巻き戻しを行う設定でビルドし、IO 実行器は VM の実行全体を `catch_unwind` で囲む。イベントループと HTTP のサーバの層は VM のスレッドで動くので、この境界の中にある。`catch_unwind` が捕らえるのは巻き戻しによる panic だけであり、abort で終わる場合（ヒープの確保の失敗など）は捕らえない（[catch_unwind](https://doc.rust-lang.org/std/panic/fn.catch_unwind.html)）。
+[Decision] The language implementation is built with unwinding panics, and the IO executor wraps overall VM execution in `catch_unwind`. Because the event loop and HTTP server layer run on the VM thread, they sit inside this boundary. `catch_unwind` catches only unwinding panics, not aborts such as heap allocation failures ([catch_unwind](https://doc.rust-lang.org/std/panic/fn.catch_unwind.html)).
 
-【方針】組み込みの関数、ハンドラ表の関数、作業用のスレッド、書き出し用のスレッドの中で Rust の panic が起きたとき（処理系の不具合）は、実行時エラーとしては扱わず、処理系の不具合として報告する。報告の前に出力の転送の完了を待つが、リソースの解放は行わない。処理系の不具合の報告を標準エラー出力に直接書いて、終了状態 3 で終わる。報告の形式は[診断エンジン](02-10-diagnostics.md)で定める。
+[Provisional] When a Rust panic occurs inside a built-in function, handler-table function, worker thread, or writer thread (an internal error), it is reported as an internal error rather than a runtime error. Output flush completion is awaited before reporting, but resources are not released. The internal error report is written directly to standard error, and execution exits with exit status 3. Report format is specified in [Diagnostics engine](02-10-diagnostics.md).
 
-組み込みの関数とハンドラ表の関数は、言語の規則で定めた失敗（除算の 0、IO の失敗など）を panic で表さず、実行時エラーの種類か `Result.Error` の値として返す。
+Built-in functions and handler-table functions never use panics to represent language-specified failures (division by zero, IO failures, etc.), returning a runtime error kind or `Result.Error` value instead.
 
-【方針】Rust の panic hook は、panic を `catch_unwind` が捕らえる前に呼ばれ、既定の hook は標準エラー出力にメッセージを書く（[set_hook](https://doc.rust-lang.org/std/panic/fn.set_hook.html)）。既定の hook のままでは、出力のバッファより先に、診断の形式によらないメッセージが出る。そこで、処理系を使うプログラム（CLI など）は、起動の直後、スレッドを作る前に一度だけ、処理系の hook を設定する。処理系の hook は標準エラー出力に何も書かず、panic の内容、panic の起きたソース上の位置、バックトレースを、panic したスレッドのスレッドローカルな記憶域に記録する。panic 境界は、捕らえた後にこの記録を取り出して報告に使う。作業用のスレッドの境界は、取り出した記録を VM のスレッドに渡す。hook はプロセス全体で一つなので、実行ごとに設定し直さない。
+[Provisional] Rust's panic hook runs before `catch_unwind` catches the panic, and the default hook writes a message to standard error ([set_hook](https://doc.rust-lang.org/std/panic/fn.set_hook.html)). With the default hook, a message not in diagnostic format would appear before buffered output. Programs using the language implementation (such as the CLI) therefore install the language implementation's hook once right after startup, before spawning threads. That hook writes nothing to standard error, instead recording the panic payload, source location, and backtrace in thread-local storage of the panicking thread. After catching the panic, the panic boundary retrieves this record for reporting; worker-thread boundaries forward the retrieved record to the VM thread. Because the hook is process-wide, it is not reinstalled per run.
 
-【方針】CLI は、検査の各段（読み込みからコード生成まで）の処理と、`skill`・`test`・`fmt` の本体（ファイルの集め方、ファイルの読み書き、結果の表示）も `catch_unwind` で囲み、そこで捕らえた panic も、同じく処理系の不具合として報告し、終了状態 3 で終わる（[診断エンジン](02-10-diagnostics.md)の「処理系の不具合と処理系の制限の報告」）。CLI の外側の境界と、`skill`・`test`・`fmt` の本体で捕らえた panic は、主スレッドの panic として報告する。hook の出力が出ないことと報告の順序は、処理系の API を呼ぶテストでは確かめられないので、CLI を別のプロセスとして起動するテストで、標準エラー出力の内容を確かめる（[処理系のテスト戦略](../07-quality/07-03-compiler-testing.md)）。
+[Provisional] The CLI also wraps every checking stage (from loading through code generation) and the bodies of `skill`, `test`, and `fmt` (file collection, file I/O, and result display) in `catch_unwind`, likewise reporting caught panics as internal errors and exiting with exit status 3 ("Reporting internal errors and implementation limits" in [Diagnostics engine](02-10-diagnostics.md)). Panics caught at the CLI outer boundary or in `skill`, `test`, or `fmt` bodies are reported as main-thread panics. Because suppressing hook output and report ordering cannot be verified by tests calling the language implementation's API, tests launching the CLI as a separate process verify standard error output ([Compiler testing strategy](../07-quality/07-03-compiler-testing.md)).
 
-### プログラムの実行の流れ
+### Program execution flow
 
-【方針】`run` は、コンパイル済みプログラムを受け取った後、次の順に処理する（[エフェクト](../01-spec/01-07-effects.md)の「プログラムの入口」）。
+[Provisional] After receiving a compiled program, `run` proceeds in the following order ("Program entry point" in [Effects](../01-spec/01-07-effects.md)):
 
-1. コマンドライン引数を検査する。正しい UTF-8 でない引数があれば、その引数の位置を示す診断を出し、`main` を呼ばずに終了状態 1 で終わる。
-2. 実行ごとの状態を作る。本番の部品、実行の入力、出力先、中断の要求の読み口を入れ、時計の起点を記録し、隠れた乱数の生成器の種を決める。種を OS から得られないとき、イベントループを作れないとき、書き出し用のスレッドを起こせないときは、`main` を呼ばずに処理系の不具合として終了状態 3 で終わる。種は、スレッドとイベントループを作る前に OS から得る。
-3. IO 実行器で、`main` の呼び出しを最初のタスクとして実行する。すべてのタスクが終わるか、止める手順を終えるまで続ける。
-4. 出力のバッファの最後の転送を、標準出力、標準エラー出力の順に行い、完了を待つ（「出力のバッファ」）。止める手順を終えた場合は、前述の「止める手順でランタイムが行うこと」の手順 4 の転送がこれに当たる。転送の失敗を記録した後、`main` が値で終わり、処理系の不具合も起きていない場合は、中断の印を一度読む。印が立っていれば、止める手順を始めずに中断の要求の終わり方にする（「中断の要求」）。
-5. 手順 4 の後の終わり方に応じて、次の報告を標準エラー出力に直接書き、次の終了状態で終わる。値で終わった後に中断の要求の終わり方にした場合は、`Result.Error` の文字列を報告しない。
+1. Validate command-line arguments. If any argument is not valid UTF-8, emit a diagnostic indicating that argument's position and exit with exit status 1 without calling `main`.
+2. Create per-run state, installing production components, execution inputs, output destinations, and the interrupt-request reader, recording the clock origin, and seeding the hidden random generator. If OS randomness cannot be obtained, the event loop cannot be created, or writer threads cannot be spawned, exit with exit status 3 as an internal error without calling `main`. The seed is obtained from the OS before creating threads or the event loop.
+3. Run the `main` call as the initial task via the IO executor until all tasks finish or the shutdown procedure completes.
+4. Perform the final flush of output buffers—standard output then standard error—and wait for completion ("Output buffering" above). After a shutdown procedure, step 4 of "Runtime actions during the shutdown procedure" above serves as this flush. After recording any flush failures, if `main` finished with a value and no internal error occurred, read the interrupt request flag once; if set, record termination as an interrupt request without starting the shutdown procedure ("Interrupt requests" above).
+5. Depending on the termination outcome after step 4, write the following report directly to standard error and exit with the following exit status. If termination was turned into an interrupt request after finishing with a value, do not report the `Result.Error` string.
 
-| 終わり方 | 報告 | 終了状態 |
+| Outcome | Report | Exit status |
 |---|---|---|
-| `main` が `()` または `Result.Ok(())` を返した | なし | 0 |
-| `main` が `Result.Error(msg)` を返した | `msg` と改行 | 1 |
-| 実行時エラーで止まった | 実行時エラーの報告。止める途中の解放の失敗を注記として加える（[評価意味論](../01-spec/01-08-evaluation.md)） | 1 |
-| 資源の不足で止まった | 資源の不足の報告。止める途中の解放の失敗を注記として加える | 1 |
-| `Process.exit(code)` で止まった | 止める途中の解放の失敗があれば、その報告 | `code` |
-| 中断の要求で止まった、または値で終わった後に中断の印を見つけた | 止める途中の解放の失敗があれば、その報告 | 130 |
-| 処理系の不具合（panic 境界で捕捉した Rust の panic、手順 2 の準備の失敗、イベントループの待ちの失敗の続き） | 処理系の不具合の報告（「panic 境界」） | 3 |
+| `main` returned `()` or `Result.Ok(())` | None | 0 |
+| `main` returned `Result.Error(msg)` | `msg` and a newline | 1 |
+| Stopped by runtime error | Runtime error report, with any release failures during shutdown appended as notes ([Evaluation semantics](../01-spec/01-08-evaluation.md)) | 1 |
+| Stopped by resource exhaustion | Resource exhaustion report, with any release failures during shutdown appended as notes | 1 |
+| Stopped by `Process.exit(code)` | Report of any release failures during shutdown | `code` |
+| Stopped by interrupt request, or interrupt request flag observed after finishing with a value | Report of any release failures during shutdown | 130 |
+| Internal error (Rust panic caught at panic boundary, setup failure in step 2, or consecutive event-loop wait failures) | Internal error report ("Panic boundary" above) | 3 |
 
-構造化された並行処理（[並行処理](../01-spec/01-11-concurrency.md)の「タスク」）により、`main` の呼び出しが終わった時点で終わっていないタスクはない。
+By structured concurrency ("Tasks" in [Concurrency](../01-spec/01-11-concurrency.md)), no unfinished tasks remain once the `main` call returns.
 
-手順 4 の転送に失敗したときは、中断の印を反映した後の終わり方に応じて、次のようにする。
+If the flush in step 4 fails, handling depends on the outcome after reflecting the interrupt request flag:
 
-- 終わり方が `main` の `()` か `Result.Ok(())` であれば、書き込みの失敗の実行時エラーの報告を書き、終了状態 1 で終わる。
-- 終わり方が `main` の `Result.Error(msg)` であれば、`msg` と改行を書いた後に、書き込みの失敗の実行時エラーの報告を書き、終了状態 1 で終わる。
-- 終わり方が実行時エラーか資源の不足であれば、先の報告に、書き出しの失敗を注記として加え、終了状態 1 で終わる。
-- 終わり方が `Process.exit` か中断の要求であれば、書き出しの失敗を報告し、終了状態は上の表のとおりとする。値で終わった後に中断の印を見つけた場合も、転送の失敗の報告を残して終了状態 130 にする。解放の失敗と同じく、書き出しの失敗で止める理由を変えない。
-- 終わり方が処理系の不具合であれば、その報告だけを書き、終了状態 3 で終わる。
+- If `main` returned `()` or `Result.Ok(())`, write a write-failure runtime error report and exit with exit status 1.
+- If `main` returned `Result.Error(msg)`, write `msg` and a newline followed by a write-failure runtime error report, and exit with exit status 1.
+- If stopped by a runtime error or resource exhaustion, append the flush failure as a note to the prior report and exit with exit status 1.
+- If stopped by `Process.exit` or an interrupt request, report the flush failure and keep the exit status from the table above. When the interrupt request flag was observed after finishing with a value, keep the flush-failure report and exit with exit status 130. As with release failures, flush failures never change the stop reason.
+- If stopped by an internal error, write only the internal error report and exit with exit status 3.
 
-標準エラー出力に書く報告の形式は[診断エンジン](02-10-diagnostics.md)で定める。終了状態の値は [CLI](../06-tooling/06-01-cli.md) の「終了状態」と同じである。テストの実行器の実行では、手順 5 で終了状態でプロセスを終えずに、終わり方と終了状態を実行の結果として返す（[スクリプト実行と埋め込み](02-11-embedding.md)）。
+The format of reports written to standard error is specified in [Diagnostics engine](02-10-diagnostics.md). Exit status values match "Exit status" in [CLI](../06-tooling/06-01-cli.md). In test-runner runs, step 5 does not terminate the process with the exit status, instead returning the outcome and exit status as part of the run result ([Script execution and embedding](02-11-embedding.md)).
 

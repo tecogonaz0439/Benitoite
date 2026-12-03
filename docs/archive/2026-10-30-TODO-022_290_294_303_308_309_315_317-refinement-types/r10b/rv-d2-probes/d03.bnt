@@ -1,0 +1,7 @@
+function g(p: Integer) -> Option[Integer{v | 0 < v}]
+  bind r <- Option.Some(p)
+  return r
+end function
+function main() -> Unit
+  ()
+end function

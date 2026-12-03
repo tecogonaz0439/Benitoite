@@ -1,4 +1,4 @@
-//! 外部の関数の実行と中断の見張り（設計書 02-09「外部の関数の実行」）。
+//! 外部の関数の実行と中断の見張り（設計書 02-09「Executing external functions」）。
 //! 外部の型を受け渡す関数は実行ごとの状態を持ち、それ以外は呼び出しごとに作る。
 
 use super::{ExternalRoute, ExternalSpec, TypedShape, convert, engine_config, text, typed};
@@ -46,7 +46,7 @@ pub(in crate::external) fn internal(e: impl std::fmt::Display) -> Stop {
 }
 
 /// 一回の起動で実行用の準備だけを共有する。Store と言語の値は保持しない
-/// （設計書 03-10「実行」、02-11「テストの実行」）。
+/// （設計書 03-10「Execution」、02-11「Test execution」）。
 pub(crate) struct ExternalSession {
     interrupt: Option<Arc<AtomicBool>>,
     prepared: RefCell<Option<SessionPrepared>>,
@@ -68,7 +68,7 @@ struct SessionPrepared {
     _watcher: Option<Watcher>,
 }
 impl ExternalSession {
-    /// 外部を呼ぶまでEngineと見張りを作らない所有者を用意する（設計書 03-10「実行」）。
+    /// 外部を呼ぶまでEngineと見張りを作らない所有者を用意する（設計書 03-10「Execution」）。
     pub(crate) fn new(interrupt: Option<Arc<AtomicBool>>) -> Self {
         Self {
             interrupt,
@@ -123,7 +123,7 @@ impl ExternalSession {
         });
         Ok(component)
     }
-    /// 生成規則とbytesが一致する補助だけを同じEngineで共有する（設計書 03-10「実行」）。
+    /// 生成規則とbytesが一致する補助だけを同じEngineで共有する（設計書 03-10「Execution」）。
     pub(in crate::external) fn adapter(
         &self,
         key: &super::adapter::component::ComponentKey,
@@ -172,7 +172,7 @@ impl ExternalRuntime {
     pub fn new(interrupt: Option<Arc<AtomicBool>>) -> Result<Self, Stop> {
         Self::new_in(Rc::new(ExternalSession::new(interrupt)), Default::default())
     }
-    /// 準備を共有し、実行ごとのStoreとハンドルの領域を新しくする（設計書 02-11「テストの実行」）。
+    /// 準備を共有し、実行ごとのStoreとハンドルの領域を新しくする（設計書 02-11「Test execution」）。
     pub(crate) fn new_in(
         session: Rc<ExternalSession>,
         options: super::stats::ExecutionOptions,
@@ -422,7 +422,7 @@ pub(in crate::external) fn failure(
     }
 }
 
-/// VM と参照インタプリタの外部の呼び出しをまとめる唯一の入口（設計書 03-10「実行」）。
+/// VM と参照インタプリタの外部の呼び出しをまとめる唯一の入口（設計書 03-10「Execution」）。
 pub fn call<'e>(
     runtime: &mut ExternalRuntime,
     table: &ExternalTable,
@@ -432,7 +432,7 @@ pub fn call<'e>(
 ) -> Result<Value<'e>, ExternalFailure> {
     call_with_fuel(runtime, table, index, ctx, args, runtime.limits)
 }
-/// 外部の関数の上限の既定値（設計書 03-10「実行」）。
+/// 外部の関数の上限の既定値（設計書 03-10「Execution」）。
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Limits {
     /// 線形メモリの合計の上限（バイト）。
@@ -505,7 +505,14 @@ pub(in crate::external) fn call_with_usage<'e>(
         args,
         (limits, &mut usage),
         adapter,
-    );
+    )
+    .and_then(|result| {
+        let reference = table
+            .functions
+            .get(usize::try_from(index).map_err(internal)?)
+            .ok_or_else(|| internal(text::MISSING_REFERENCE))?;
+        check_result(&reference.spec, ctx, args, result)
+    });
     if let (Some(stats), Some(usage), Some(reference)) = (
         &runtime.stats,
         usage,
@@ -517,6 +524,46 @@ pub(in crate::external) fn call_with_usage<'e>(
     }
     result
 }
+// 成功の唯一の出口で検査し、補助の早期 return も同じ契約に従わせる
+// （設計書 01-12「Closed predicate evaluation and capture」、externalCheckedOutcome）。
+fn check_result<'e>(
+    spec: &ExternalSpec,
+    ctx: &NoGcCtx<'e>,
+    args: &[Value<'e>],
+    result: Value<'e>,
+) -> Result<Value<'e>, ExternalFailure> {
+    use crate::runtime::refine_check;
+    use crate::types::check_plan::EnvSource;
+
+    let Some(plan) = &spec.result_check else {
+        return Ok(result);
+    };
+    if plan.outer_only {
+        return Err(internal(text::INVALID_RESULT_CHECK_PLAN).into());
+    }
+    let values = plan
+        .env
+        .iter()
+        .map(|slot| match slot.source {
+            EnvSource::ExternalArgument(index) => args
+                .get(usize::from(index))
+                .copied()
+                .ok_or_else(|| internal(text::INVALID_RESULT_CHECK_ENV)),
+            EnvSource::Hidden(_) => Err(internal(text::INVALID_RESULT_CHECK_ENV)),
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let env = refine_check::environment(ctx, plan, &values)?;
+    if refine_check::accepts(ctx, result, plan, &env)? {
+        Ok(result)
+    } else {
+        Err(Stop::Runtime(RuntimeError::ExternalRefinement {
+            function: spec.function.clone(),
+            expected: plan.expected.clone(),
+        })
+        .into())
+    }
+}
+
 fn call_inner<'e>(
     runtime: &mut ExternalRuntime,
     table: &ExternalTable,
@@ -529,7 +576,7 @@ fn call_inner<'e>(
     let reference = table
         .functions
         .get(usize::try_from(index).map_err(internal)?)
-        .ok_or_else(|| internal("external reference missing"))?;
+        .ok_or_else(|| internal(text::MISSING_REFERENCE))?;
     let spec = &reference.spec;
     if let Some(usage) = usage {
         usage.route = Some(if adapter.is_some() {
@@ -557,7 +604,7 @@ fn call_inner<'e>(
         .get(source_index)
         .ok_or_else(|| internal("external component missing"))?;
     // 引数の失敗を、コンパイルやゲストの start・解放の失敗より先に報告する
-    // （設計書 03-10「実行」）。初回は外部の対象の表がないので借用を拒否する。
+    // （設計書 03-10「Execution」）。初回は外部の対象の表がないので借用を拒否する。
     runtime
         .stateful
         .resize_with(table.components.len(), || None);
@@ -781,7 +828,7 @@ impl crate::runtime::heap::OpaqueData for ExternalHandle {
 impl Drop for ExternalHandle {
     fn drop(&mut self) {
         // 解放そのものは行わず番号だけを積む。次に状態を持つインスタンスへ入る前に
-        // 解放する（設計書 03-10「実行」）。実行系が先に捨てられても列は生きている。
+        // 解放する（設計書 03-10「Execution」）。実行系が先に捨てられても列は生きている。
         if let Ok(mut queue) = self.queue.try_borrow_mut() {
             queue.push(self.slot);
         }
@@ -939,6 +986,7 @@ mod tests {
             components: vec![Arc::clone(&source)],
             functions: vec![ExternalRef {
                 spec: Arc::new(ExternalSpec {
+                    result_check: None,
                     adapter: None,
                     id: 0,
                     function: "testFn".into(),
@@ -994,6 +1042,7 @@ mod tests {
             component: 0,
             arity: u16::try_from(params.len()).unwrap(),
             spec: Arc::new(ExternalSpec {
+                result_check: None,
                 adapter: None,
                 id: u32::try_from(id).unwrap(),
                 function: export.into(),
@@ -1014,7 +1063,7 @@ mod tests {
 
     // 関門: 同じ対象の状態と二つの対象の借用を、実際の ABI で確かめる。
     // 関数の照合だけでは、呼び出しごとに状態を捨てる退行を捕まえられない。
-    // spec: 03-10 実行
+    // spec: 03-10 Execution
     #[test]
     fn stateful_calls_keep_values_and_reset_limits() {
         let table = resources();
@@ -1070,7 +1119,7 @@ mod tests {
     }
     // 関門: 回収前後の根を制御して、次の呼び出しでだけゲストを解放する契約を守る。
     // ゴールデンでは回収の時期が構成によって違うため、生きている数は比較できない。
-    // spec: 03-10 実行
+    // spec: 03-10 Execution
     #[test]
     fn collected_handles_are_released_before_next_call() {
         use crate::runtime::heap::RootStack;
@@ -1119,7 +1168,7 @@ mod tests {
     }
     // 関門: 解放の失敗は次の呼び出しに返し、呼び出すメソッドと解放の名前を区別する。
     // 正常な解放のテストでは、失敗の分類と書き出し名を守れない。
-    // spec: 03-10 実行
+    // spec: 03-10 Execution
     #[test]
     fn destructor_failures_identify_resource_drop() {
         use crate::runtime::heap::RootStack;
@@ -1164,7 +1213,7 @@ mod tests {
     }
 
     // 関門: 同じ番号でも実行系と外部の型の違う値を、Wasmtime に入る前に拒否する。
-    // spec: 03-10 実行
+    // spec: 03-10 Execution
     #[test]
     fn handles_from_other_execution_or_resource_are_internal_failures() {
         let table = resources();
@@ -1246,7 +1295,7 @@ mod tests {
     }
     // 関門: 引数の予算の拒否を start のトラップより先に報告する。
     // 既存のテストはインスタンス化が成功するため、この順序を守れない。
-    // spec: 03-10 実行
+    // spec: 03-10 Execution
     #[test]
     fn argument_budget_precedes_instantiation() {
         let wat = bytes_echo(1).replace(
@@ -1296,7 +1345,7 @@ mod tests {
 
     // 関門: 個別には予算内の引数も、合計が予算を超えれば拒否する。
     // 単一の Bytes のテストは、引数ごとに予算を戻す退行を捕まえない。
-    // spec: 03-10 実行
+    // spec: 03-10 Execution
     #[test]
     fn typed_arguments_share_transfer_budget() {
         use crate::runtime::list;
@@ -1430,7 +1479,7 @@ mod tests {
             (export "bnt:test/api@1.2.0" (instance $api)))"#;
         let mut heap = Heap::new(HeapConfig::default());
         // 静的な照合のテストでは通らない実行時の名前の表示を、同じ失敗の表で守る。
-        // spec: 03-10 実行
+        // spec: 03-10 Execution
         for (wat, instance, expected) in cases
             .into_iter()
             .map(|(body, expected)| (component(body), None, expected))
@@ -1536,7 +1585,7 @@ mod tests {
 
     // 関門: 動的な ABI の持ち上げと資源制限を、本物のコンポーネントで確かめる。
     // 変換単体では Wasmtime の hostcall fuel や複数メモリの制限を通らない。
-    // spec: 03-10 実行
+    // spec: 03-10 Execution
     #[test]
     fn bytes_transfer_budget_and_empty_values() {
         let mut echo_table = table(&bytes_echo(176), "f", Some(WitPlan::Bytes));
@@ -1626,7 +1675,7 @@ mod tests {
 
     // 関門: 個々のメモリが上限内でも、同じ呼び出しの合計で拒否する。
     // 単一の memory.grow の検査では、初期メモリと別インスタンスの合計を守れない。
-    // spec: 02-09 外部の関数の実行
+    // spec: 02-09 Executing external functions
     #[test]
     fn initial_and_growing_memories_share_call_budget() {
         for (body, allowed) in [
@@ -1663,7 +1712,7 @@ mod tests {
     }
 
     // 関門: NaN と無限大の型と値を、変換単体でなく Component Model の ABI 往復で守る。
-    // spec: 03-10 型の対応
+    // spec: 03-10 Type correspondence
     #[test]
     fn floats_and_empty_string_roundtrip() {
         let mut floats = table(
@@ -1705,7 +1754,7 @@ mod tests {
     }
 
     // 関門: 自身の maximum の拒否は -1 で続き、ホストの資源制限と区別する。
-    // spec: 02-09 外部の関数の実行
+    // spec: 02-09 Executing external functions
     #[test]
     fn memory_grow_beyond_guest_maximum_returns_minus_one() {
         let table = table(
@@ -1724,7 +1773,7 @@ mod tests {
     }
 
     // 関門: 実際のインスタンス化が返す数の上限超過を、トラップに紛れ込ませない。
-    // spec: 02-09 外部の関数の実行
+    // spec: 02-09 Executing external functions
     #[test]
     fn object_count_limits_are_resource_failures() {
         for (body, instances, expected) in [
@@ -1768,8 +1817,8 @@ mod tests {
     // 関門: 実際のコンポーネントハンドルの境界・drop 後の再利用・呼び出しを越える生存数を守る。
     // コア資源数のテストでは検出できない R0601 への退行と統計による Internal 化を捕まえる。
     // 公開設定や本番の差し込み口を増やさず、準備済み宣言から実行と報告までを通す。
-    // spec: 02-09 外部の関数の実行
-    // spec: 03-10 実行
+    // spec: 02-09 Executing external functions
+    // spec: 03-10 Execution
     #[test]
     fn component_handle_limit_is_preserved_across_calls_and_drop() {
         use crate::diag::{DiagCode, ReportKind};
@@ -1863,7 +1912,7 @@ mod tests {
 
     // 関門: 受け渡しの数え方を決める経路の契約を、型の境界の前後で確かめる。
     // ABI の照合だけでは、入れ子と引数の数による予算の違いを守れない。
-    // spec: 03-10 実行
+    // spec: 03-10 Execution
     #[test]
     fn routes_follow_declared_types_and_arity() {
         use crate::external::TypedKind;
@@ -1987,7 +2036,7 @@ mod tests {
 
     // 関門: 型の異なる引数の位置と戻り値を、実際の ABI と期待値で確かめる。
     // 単独の型の往復では、複数引数の具体化の取り違えを検出できない。
-    // spec: 03-10 実行
+    // spec: 03-10 Execution
     #[test]
     fn mixed_typed_and_dynamic_calls_agree() {
         let mut numbers = table(
@@ -2045,7 +2094,7 @@ mod tests {
 
     // 関門: リストの型付き変換は順序・境界の値・空の結果を動的な経路と同じに保つ。
     // 既存の Bytes の比較は数の要素と、借用する並びの引数の位置を検査しない。
-    // spec: 03-10 実行
+    // spec: 03-10 Execution
     #[test]
     fn typed_lists_and_dynamic_calls_agree() {
         use crate::runtime::list;
@@ -2107,7 +2156,7 @@ mod tests {
 
     // 関門: 3 引数では List[Byte] だけが型付きの具体化を通り、数のリストは動的な経路で同じ結果を返す。
     // 2 引数の比較は 3 引数の振り分けの分岐と、そこから外した組の実行を検査しない。
-    // spec: 03-10 実行
+    // spec: 03-10 Execution
     #[test]
     fn three_argument_list_calls_follow_their_routes() {
         use crate::runtime::list;
@@ -2158,7 +2207,7 @@ mod tests {
 
     // 関門: 借用する Bytes と所有する List[Byte] を同じ具体化に並べ、順序と予算の合算を守る。
     // 単独の往復では、並びの取り違えと引数の一方だけを数える退行を捕まえない。
-    // spec: 03-10 実行
+    // spec: 03-10 Execution
     #[test]
     fn bytes_and_byte_list_share_typed_call_and_sum_transfer_costs() {
         use super::super::stats::{Collector, ExecutionOptions};
@@ -2233,7 +2282,7 @@ mod tests {
 
     // 関門: 6 MB のバイトのリストを 40 倍せずに渡し、統計にも同じ量を報告する。
     // 小さい値の結果比較と Bytes の計数だけでは、リストが動的な経路へ戻る退行を捕まえない。
-    // spec: 03-10 実行
+    // spec: 03-10 Execution
     #[test]
     fn six_megabyte_byte_list_uses_one_transfer_byte_per_element() {
         use super::super::stats::{Collector, ExecutionOptions};
@@ -2272,7 +2321,7 @@ mod tests {
     // 関門: リストの要素上限を超える戻り値を、言語の値の確保より先に拒否する。
     // 動的な経路では同じ長さが先に受け渡しの予算に達する。
     // list<s64> の要素上限超過は既定の線形メモリ上限 64 MiB に先に阻まれるため、ここでは検査しない。
-    // spec: 02-09 外部の関数の実行
+    // spec: 02-09 Executing external functions
     #[test]
     fn typed_list_result_obeys_element_limit() {
         let table = table(
@@ -2306,7 +2355,7 @@ mod tests {
     }
 
     // 関門: 取得した戻り値の計数は ABI の種類で違い、設定値の読み出しでは守れない。
-    // spec: 03-10 実行
+    // spec: 03-10 Execution
     #[test]
     fn statistics_count_typed_dynamic_and_stateful_calls() {
         use super::super::stats::{Collector, ExecutionOptions};
@@ -2432,7 +2481,7 @@ mod tests {
 
     // 関門: 型付きの引数と戻り値それぞれの予算を、本物の持ち上げ・引き下げで守る。
     // 動的な経路のテストは Bytes を Val の大きさで数えるため、この境界を守れない。
-    // spec: 03-10 実行
+    // spec: 03-10 Execution
     #[test]
     fn typed_transfer_limits_apply_to_arguments_and_results() {
         use super::super::stats::{Collector, ExecutionOptions};
@@ -2551,7 +2600,7 @@ mod tests {
     }
 
     // 関門: 型付きの call からの燃料の停止も、既存と同じ資源の不足へ分類する。
-    // spec: 03-10 実行
+    // spec: 03-10 Execution
     #[test]
     fn typed_loop_exhausts_fuel() {
         let mut table = table(
@@ -2584,7 +2633,7 @@ mod tests {
         ));
     }
 
-    // spec: 03-10 実行
+    // spec: 03-10 Execution
     #[test]
     fn epoch_interrupts_running_wasm_and_watcher_joins() {
         let tables = [

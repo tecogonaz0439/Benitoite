@@ -1,5 +1,5 @@
 //! 報告付き App の独立したコア入力で、VM と参照インタプリタの結果を照合する
-//! （設計書 02-08「参照インタプリタ」）。
+//! （設計書 02-08「Reference interpreter」）。
 use super::*;
 use crate::ir::core_ir::*;
 use crate::runtime::heap::HeapConfig;
@@ -139,6 +139,15 @@ fn exit_report_is_owned_only_by_the_default_call() {
                 );
                 vm.start_main().unwrap();
                 let mut services = crate::vm::dispatch::test_support::TestIo::new(RunInput {
+                    path_env: crate::types::scope::expr::PathEnv::new(
+                        crate::types::scope::Path::parse("/scripts").unwrap(),
+                        crate::types::scope::Path::parse("/work").unwrap(),
+                        Some(crate::types::scope::Path::parse("/home").unwrap()),
+                        None,
+                        None,
+                        None,
+                    )
+                    .unwrap(),
                     arguments: vec![],
                     working_directory: ".".into(),
                     script_directory: ".".into(),
@@ -233,6 +242,15 @@ fn competing_exit_reports_belong_only_to_the_selected_request() {
                     false,
                 );
                 let mut services = crate::vm::dispatch::test_support::TestIo::new(RunInput {
+                    path_env: crate::types::scope::expr::PathEnv::new(
+                        crate::types::scope::Path::parse("/scripts").unwrap(),
+                        crate::types::scope::Path::parse("/work").unwrap(),
+                        Some(crate::types::scope::Path::parse("/home").unwrap()),
+                        None,
+                        None,
+                        None,
+                    )
+                    .unwrap(),
                     arguments: vec![],
                     working_directory: ".".into(),
                     script_directory: ".".into(),
@@ -302,6 +320,15 @@ fn cancelled_exit_report_does_not_leak_into_a_later_exit() {
         false,
     );
     let mut services = crate::vm::dispatch::test_support::TestIo::new(RunInput {
+        path_env: crate::types::scope::expr::PathEnv::new(
+            crate::types::scope::Path::parse("/scripts").unwrap(),
+            crate::types::scope::Path::parse("/work").unwrap(),
+            Some(crate::types::scope::Path::parse("/home").unwrap()),
+            None,
+            None,
+            None,
+        )
+        .unwrap(),
         arguments: vec![],
         working_directory: ".".into(),
         script_directory: ".".into(),
@@ -417,6 +444,15 @@ end function
         for mode in [ExecMode::Direct, ExecMode::Request] {
             let mut vm = Vm::new(&bytecode, VmConfig::default(), HeapConfig::default());
             let mut services = crate::vm::dispatch::test_support::TestIo::new(RunInput {
+                path_env: crate::types::scope::expr::PathEnv::new(
+                    crate::types::scope::Path::parse("/scripts").unwrap(),
+                    crate::types::scope::Path::parse("/work").unwrap(),
+                    Some(crate::types::scope::Path::parse("/home").unwrap()),
+                    None,
+                    None,
+                    None,
+                )
+                .unwrap(),
                 arguments: vec![],
                 working_directory: ".".into(),
                 script_directory: ".".into(),

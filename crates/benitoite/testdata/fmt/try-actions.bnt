@@ -1,5 +1,5 @@
-// spec: 01-02 `Result.Error` と `Option.None` を呼び出し元へ返す構文（初回リリース版）
-// 06-03「整形後の検証」
+// spec: 01-02 Returning `Result.Error` and `Option.None` to the caller (first release)
+// 06-03「Post-format verification」
 function f()->Unit
  bind bare<-try r or flag
  bind explicit<-try r|>convert // operand

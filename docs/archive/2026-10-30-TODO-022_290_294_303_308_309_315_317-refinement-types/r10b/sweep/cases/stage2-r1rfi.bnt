@@ -1,0 +1,10 @@
+function f(flag: Boolean{v | v = true}, r: Result[Unit, Integer]) -> Unit
+  bind k <- lambda()
+    bind x <- try r or return
+    return Result.Ok(())
+  end lambda
+  ()
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,5 +1,5 @@
-//! 診断コードと文言の型板の表（設計書 02-10「診断コード」「文言の言語」「修正案」）。
-//! 番号の区分は設計書 02-10「診断コード」に従い、各コードの文言と報告する段をこの表にまとめる。
+//! 診断コードと文言の型板の表（設計書 02-10「Diagnostic codes」「Message language」「Suggestions」）。
+//! 番号の区分は設計書 02-10「Diagnostic codes」に従い、各コードの文言と報告する段をこの表にまとめる。
 
 use super::{ReportKind, Severity};
 
@@ -18,13 +18,13 @@ pub struct CodeInfo {
     pub label: &'static str,
     /// 鍵で引く型板（補助の位置のラベル、注記、修正案）
     pub extras: &'static [(&'static str, &'static str)],
-    /// `extras` の鍵のうち、置き換えを持つ修正案に使うもの（02-10「修正案」）
+    /// `extras` の鍵のうち、置き換えを持つ修正案に使うもの（02-10「Suggestions」）
     pub fixes: &'static [&'static str],
     /// コードの説明（MCP の道具 `explain` が引く。02-10）
     pub explanation: &'static str,
 }
 
-/// 廃止したコード。番号を使い回さない（設計書 02-10「診断コード」）。
+/// 廃止したコード。番号を使い回さない（設計書 02-10「Diagnostic codes」）。
 pub const RETIRED: &[&str] = &[
     "E0111", "E0117", "E0205", "E0307", "E0308", "E0317", "E0444", "E0445",
 ];
@@ -93,8 +93,10 @@ diag_codes! {
     E0104 Check "invisible control character {char} is not allowed" ""
         [escape: "to include it in a value, write the escape `{escape}` in a string or character literal"]
         "Bidirectional control characters and a byte order mark after the start of the file are not allowed anywhere, even in literals, comments, and the shebang line.";
-    E0105 Check "unexpected symbol `{symbol}`" "not a valid token" []
-        "This symbol is not part of the language.";
+    E0105 Check "unexpected symbol `{symbol}`" "not a valid token"
+        [bar: "`|` is written only inside a refinement type",
+         bar_help: "in a refinement type, write `|` between the bound name and the condition, such as `Integer{x | 0 < x}`; for a logical or, write `or`"]
+        "This symbol is not part of the language. `|` is written only inside a refinement type, between the bound name and the condition.";
     E0106 Check "semicolons are not used" "remove this `;`"
         [newline: "separate statements with a newline"]
         fix [newline]
@@ -187,8 +189,13 @@ diag_codes! {
          return_start: "return starts here",
          return_value_line: "start the return value on the same physical line as `return`",
          die_action: "use `try value or die` or `try value or die(message)` to exit on failure",
-         type_arguments: "call functions without type arguments, such as `Map.empty()`; write the type on the binding, such as `bind m: Map[String, Integer] <- Map.empty()`, and use `List.get` to read list elements"]
-        fix [type_arguments]
+         type_arguments: "call functions without type arguments, such as `Map.empty()`; write the type on the binding, such as `bind m: Map[String, Integer] <- Map.empty()`, and use `List.get` to read list elements",
+         brace_block: "if `{` starts a block, remove the braces: start the body on the next line and close it with `end` and the construct name, such as `end function`",
+         refinement_form: "a refinement type names the value before `|`, such as `Integer{x | 0 < x}`",
+         binder: "name the value before the condition with `{name} |`",
+         interval: "write the bounds as comparisons joined by `and`, such as `0 <= x and x < 10`",
+         lambda_value_args: "to pass value arguments to `{name}` in the result type of a lambda, put the type in parentheses, such as `-> ({name}(...))`; without them `(...)` starts the lambda body"]
+        fix [type_arguments, binder, lambda_value_args]
         "The parser found a token that cannot appear here.";
     E0202 Check "comparison operators cannot be chained" "second comparison"
         [and: "write the comparisons separately, such as `a < b and b < c`"]
@@ -232,13 +239,15 @@ diag_codes! {
         "Benitoite writes these operators as words or with other symbols.";
     E0212 Check "blocks are not written with braces" "braces are not used"
         [end: "close the block with `end {construct}` instead of `}`",
-         open: "start the block with the keyword of the construct; it ends with `end` and the construct name, such as `end function` or `end if`"]
+         open: "start the block with the keyword of the construct; it ends with `end` and the construct name, such as `end function` or `end if`",
+         record: "construct a record with parentheses and named fields, such as `{name}({field}: ...)`"]
         "Blocks start with a keyword and end with `end` followed by the name of the construct.";
     E0213 Check "`end {found}` does not close `{expected}`" "expected `end {expected}`"
         [lambda_line: "put `end lambda` on the same physical line as the body, or start the body on the line after the lambda header",
          opened: "the `{expected}` block starts here",
-         replace: "write `end {expected}`"]
-        fix [replace]
+         replace: "write `end {expected}`",
+         lambda_value_args: "to pass value arguments to `{name}` in the result type of a lambda, put the type in parentheses, such as `-> ({name}(...))`; without them `(...)` starts the lambda body"]
+        fix [replace, lambda_value_args]
         "A block is closed by `end` followed by the name of the construct that opened it.";
     E0214 Check "`{construct}` is not closed" "expected `end {construct}` before this"
         [opened: "the `{construct}` block starts here"]
@@ -249,6 +258,8 @@ diag_codes! {
         "A line break after the value of `match` ends the expression, so `with` must follow on the same line.";
     E0216 Check "`{word}` is a keyword and cannot be used as a name" "keyword used as a name"
         [rename: "choose another name",
+         refinement_form: "a refinement type names the value before `|`, such as `Integer{x | 0 < x}`",
+         brace_block: "if `{` starts a block, remove the braces: start the body on the next line and close it with `end` and the construct name, such as `end function`",
          renamed: "`{old}` was renamed to `{new}` in 0.0.1",
          alias: "use `{new}`"]
         fix [renamed, alias]
@@ -269,7 +280,7 @@ diag_codes! {
         "All `import` declarations are written at the start of the file.";
     E0220 Check "an attribute argument must be a string literal" ""
         [plain: "write a plain string literal without interpolation, such as `@deprecated(\"use format instead\")`"]
-        "Attribute arguments are string literals, and interpolation is not allowed in them.";
+        "Attribute arguments are string literals, and interpolation is not allowed in them. `@proofSteps(n)` is the exception: it takes one positive integer literal.";
     E0221 Check "`public` is not allowed on {what}" ""
         [remove: "remove `public`",
          implement: "an implementation is visible wherever its trait and type are visible"]
@@ -277,7 +288,10 @@ diag_codes! {
         "Implementations and the functions inside them are not marked `public`.";
     E0222 Check "`{name}` is not a built-in constraint" ""
         [builtin: "the lowercase constraints are `equality` and `key`; traits are written with an uppercase name",
-         ordered: "`ordered` can only be used in the standard library"]
+         ordered: "`ordered` can only be used in the standard library",
+         range: "write `range {param}: {kind}`; a range parameter is declared with `range`",
+         range_impl_head: "`{kind}` is a range parameter kind, but an implementation head cannot take range parameters; only functions, type aliases, methods, and effect operations take them"]
+        fix [range]
         "A lowercase name in a constraint must be one of the built-in constraints.";
     E0223 Check "the built-in constraint `{name}` cannot be a supertrait" ""
         [remove: "remove `{name}` from the supertraits"]
@@ -368,7 +382,7 @@ diag_codes! {
         "Handlers are written with `handle ... with` and clauses `case`. `with` also binds resources.";
     E0247 Check "attributes are written with `@` and a lowercase name" ""
         [test: "write `@test`",
-         other: "the attributes are `@test`, `@test(\"...\")`, `@deprecated(\"...\")`, and `@external(\"wasm\", \"...\", \"...\")`"]
+         other: "the attributes are `@test`, `@test(\"...\")`, `@deprecated(\"...\")`, `@external(\"wasm\", \"...\", \"...\")`, `@extensible`, `@opaque`, and `@proofSteps(n)`"]
         fix [test]
         "Attributes are written on the line before a declaration.";
     E0248 Check "a type alias is written `type Name = Type`" ""
@@ -487,8 +501,11 @@ diag_codes! {
         fix [import]
         "Types, records, type aliases, traits, effects, and import names share one namespace in a module.";
     E0306 Check "`{name}` is defined more than once" "redefined here"
-        [first: "first defined here"]
-        "Functions, constants, and effect operations share one namespace in a module.";
+        [first: "first defined here",
+         tester: "this data generates the constructor test `{data}.{name}`",
+         generated: "`{data}.{name}` tests for the constructor `{constructor}`; a constructor test generated for a data type takes its name `{name}` in the module's function namespace",
+         rename: "rename `{name}`, or rename the constructor `{constructor}`"]
+        "Functions, constants, effect operations, and the constructor tests generated for data types share one namespace in a module. A data type generates `isC` for each constructor `C`.";
     E0309 Check "the constructor `{name}` is defined more than once in `{ty}`" "redefined here"
         [first: "first defined here"]
         "Constructor names must be unique within a type.";
@@ -624,10 +641,30 @@ diag_codes! {
          public_api: "use the module's public construction and inspection functions"]
         "Outside the declaring module, an opaque type can be passed as an ordinary value, but its constructors, fields, record updates, and representation patterns cannot be used.";
 
+    E0341 Check "the refinement binder `{name}` has the same name as a parameter" "same name as a parameter"
+        [declared: "parameter declared here"]
+        "A refinement binder is a value name inside the predicate, so it must differ from the parameter names of the same function, lambda, or function type and from the value parameters of the same type alias. In an annotation inside a body, it must also differ from the function and lambda parameters in scope there.";
+    E0342 Check "the type of a parameter cannot refer to `{name}` here" "refers to this or a later parameter"
+        [declared: "parameter declared here"]
+        "A parameter type can refer only to the parameters declared before it. The result type and `uses` can refer to all parameters.";
+    E0343 Check "the type of a record field cannot refer to `{name}` here" "refers to this or a later field"
+        [declared: "field declared here"]
+        "A record field type can refer only to the fields declared before it.";
+    E0344 Check "the refinement binder `{name}` has the same name as a field" "same name as a field"
+        [declared: "field declared here"]
+        "A refinement binder is a value name inside the predicate, so it must differ from the field names of the same record.";
+    E0345 Check "a range parameter cannot be declared here" "only functions, type aliases, methods, and effect operations take range parameters"
+        []
+        "A range parameter describes the scope of a value or effect. Only functions, type aliases, trait methods, implementation methods, and effect operations can declare one. Data and record declarations, type class heads, and implementation heads cannot.";
+    E0346 Check "a value parameter type cannot refer to `{name}` here" "refers to a value parameter"
+        [declared: "value parameter declared here"]
+        "The type of an alias value parameter must not refer to any value parameter of the same alias. Only the alias body can refer to them.";
+
     // ---- E04: 型 ----
     E0401 Check "mismatched types" "expected `{expected}`, found `{found}`"
         [declared: "expected because of this",
          escaped: "`{param}` is a type parameter of the operation `{operation}`; a value of this type cannot leave the clause",
+         escaped_range: "`{param}` is a range parameter of the operation `{operation}`; a value of this type cannot leave the clause",
          clause: "the clause of `{operation}`",
          expanded: "the expanded expected type is `{expanded}`",
          because_call_arg: "argument {index} must match the parameter type of the called function",
@@ -643,6 +680,7 @@ diag_codes! {
          because_bind_annotation: "the value must match the type annotation",
          because_const_annotation: "the value of a constant must match its type",
          because_return: "the returned value must match the declared return type",
+         hidden_refinement: "the refinement of this value depends on a call argument and is not shown",
          because_lambda_return: "the lambda body must match the annotated return type",
          because_field: "the value must match the type of the field `{field}`",
          because_update: "a record update keeps the type arguments of the record",
@@ -659,10 +697,13 @@ diag_codes! {
          shadowed: "`{shadowed}` here is a type declared in a user module, which hides the prelude name `{shadowed}`",
          prelude_type: "write `Benitoite.{shadowed}` for the prelude type"]
         fix [float_literal]
-        "Two types that must be equal are different.";
+        "Two types that must be equal are different. When the difference is inside a function type or a type argument, the notes show the enclosing positions and the comparison that failed.";
     E0402 Check "this function takes {expected} argument(s) but {found} were supplied" ""
-        [declared: "function declared here"]
-        "Functions are not curried; supply every argument, or use `_` placeholders to build a new function.";
+        [declared: "function declared here",
+         alias_count: "the type alias `{name}` takes {expected} value argument(s) but {found} were supplied",
+         alias_args: "write the value arguments after the alias name, such as `{name}(...)`",
+         lambda_result: "in the result type of a lambda, put the type and its value arguments in parentheses, such as `-> ({name}(...))`"]
+        "Functions are not curried; supply every argument, or use `_` placeholders to build a new function. A type alias with value parameters takes its value arguments in the same way.";
     E0403 Check "a value of type `{found}` is not a function" "cannot be called"
         [constant: "`{name}` is a constant; remove `()`"]
         fix [constant]
@@ -687,7 +728,7 @@ diag_codes! {
         [annotate: "add a type annotation",
          scope_widen_path: "annotate the widening result with `Scope.PathIn` and the intended destination scope; an existing annotation must also use that checked type; use `Scope.PathIn` without scope arguments to cover all targets",
          scope_widen_request: "annotate the widening result with `Http.RequestIn` and the intended destination scope; an existing annotation must also use that checked type; use `Http.RequestIn` without scope arguments to cover all targets"]
-        "An operator, an interpolation, a comparison, a key, a trait method, a `try`, a `with`, or a scope widening needs its type to be known by the end of the function body.";
+        "An operator, an interpolation, a comparison, a key, a trait method, a `try`, a `with`, a scope widening, or a refinement obligation and its context need their types to be known by the end of the function body.";
     E0408 Check "integer literal is out of range for `Integer`" ""
         [range: "`Integer` values range from -9223372036854775808 to 9223372036854775807"]
         "Integer literals must fit in a 64-bit signed integer.";
@@ -756,8 +797,10 @@ diag_codes! {
          operation: "add the constraint `{constraint}` to the type parameter `{declared}` in the declaration of the operation `{operation}`"]
         fix [add]
         "Comparing values or using them as keys requires `equality` or `key` on a type parameter.";
-    E0425 Check "the constraint `{constraint}` cannot be written here" "" []
-        "Type declarations cannot have constraints. Built-in constraints can be written on value type parameters of functions, methods, and implementations, but not on type constructor parameters or supertraits.";
+    E0425 Check "the constraint `{constraint}` cannot be written here" ""
+        [range_kind: "`{constraint}` is a range parameter kind, but this declaration cannot take range parameters; only functions, type aliases, methods, and effect operations take them",
+         range_declaration: "declare `range {param}: {constraint}` on a function or type alias that uses this type"]
+        "Type declarations cannot have constraints. Built-in constraints can be written on value type parameters of functions, methods, and implementations, but not on type constructor parameters or supertraits. A range parameter is written `range R: path` and cannot be declared on data, record, or external type declarations.";
     E0426 Check "`{name}` needs type arguments here" "" []
         "A type constructor such as `List` or a parameter `F[_]` is a type only with its type arguments.";
     E0427 Check "`{name}` takes {expected} type argument(s) where {found} are needed" "" []
@@ -854,10 +897,12 @@ diag_codes! {
         [constant: "constant declared here", origins_omitted: "{omitted} other constant declarations omitted"]
         "The runtime RegexBuilder also rejects this source. The constant evaluation budget is a separate limit.";
     E0459 Check "invalid constant scope pattern: {reason}" "invalid pattern"
-        [constant: "constant declared here", origins_omitted: "{omitted} other constant declarations omitted"]
+        [constant: "constant declared here", origins_omitted: "{omitted} other constant declarations omitted",
+         at: "`Scope.checkPathIn` takes only absolute paths; to resolve a relative or based path from the path bases of this run, use `Scope.checkPathInAt` with the bases from `Process.pathBases()`"]
         "Use an exact host/path pattern, *.host, **.host, or an absolute path ending in /**.";
     E0460 Check "invalid constant scope target: {reason}" "invalid target"
-        [constant: "constant declared here", origins_omitted: "{omitted} other constant declarations omitted"]
+        [constant: "constant declared here", origins_omitted: "{omitted} other constant declarations omitted",
+         at: "`Scope.checkPathIn` takes only absolute paths; to resolve a relative or based path from the path bases of this run, use `Scope.checkPathInAt` with the bases from `Process.pathBases()`"]
         "Supply a host or absolute path with the spelling required by Scope.";
     E0461 Check "invalid constant scope port bounds or port" "invalid port"
         [constant: "constant declared here", origins_omitted: "{omitted} other constant declarations omitted", condition: "lower bound supplied here"]
@@ -899,10 +944,88 @@ diag_codes! {
     E0448 Check "floating-point literal is too large for `Float32`" "" []
         "The literal rounds to infinity in binary32.";
 
+    E0469 Check "this expression cannot be used in a refinement type ({reason})" ""
+        [relative_path: "write an absolute pattern such as `/data/**`, or check a relative pattern against the path bases at runtime with `Scope.checkPathInAt(bases: Process.pathBases(), pattern: ..., path: ...)`"]
+        "A refinement predicate may use variables, literals, arithmetic that the type can hold, registered measures, public field projections, the constructor tests generated for data types, the `Float` and `Float32` classification tests such as `Float.isNaN`, `String.charactersIn`, `Scope.pathMatches`, and `Scope.hostMatches`. Division, a product of two variables, other calls, conditionals, matches, and lambdas are rejected.";
+    E0470 Check "a measure takes only a variable or a field of variables" "not a variable or a field"
+        []
+        "The argument of a measure in a refinement predicate must be a variable or a chain of public field projections. Measures and function calls cannot be nested inside a measure.";
+
+    E0471 Check "a type argument cannot refer to a local value" "refers to a local value"
+        [value: "the alias value parameter is declared here",
+         pass_value: "pass the value as a value argument of the alias",
+         avoid_capture: "do not refer to a use-site value in a type argument"]
+        "The alias would capture a local value from the use site. Pass the value as a value argument where possible, or do not refer to a use-site value in a type argument.";
+    E0472 Check "the value parameter `{name}` has no refinement sort" "no refinement sort"
+        [value_parameter: "a value parameter needs a type with a refinement sort"]
+        "A type parameter has no fixed refinement sort, so it cannot be the type of a value parameter.";
+
+    E0474 Check "the refinement condition is not satisfied" ""
+        [contravariant_slot: "the refinement of a parameter of the result's function type depends on a call argument, so it cannot be moved outside the call",
+         inner_slot: "the result's refinement depends on a call argument inside a type constructor; at this position only the inferred type is available, so write the type where the value is bound or expected",
+         required: "the destination requires `{predicate}`",
+         required_type: "the destination type is `{ty}`",
+         required_hidden: "the destination's refinement condition refers to a call argument or an unnamed value, so it is not shown",
+         required_flipped: "the given value's type requires `{predicate}` here, so the destination's type must guarantee it",
+         required_flipped_hidden: "the given value's type has a refinement condition here that refers to a call argument or an unnamed value, so it is not shown",
+         in_parameter: "in parameter `{name}` of the function type, which is checked in the opposite direction",
+         in_result: "in the result of the function type, which is checked in the same direction",
+         in_type_argument: "in type argument {index} of `{container}`, which is checked in the same direction",
+         in_type_argument_opposite: "in type argument {index} of `{container}`, which is checked in the opposite direction",
+         range_index: "the scope of `{container}` must cover the scope of the given value",
+         position: "required by {position}",
+         because: "{because}",
+         known: "known facts: {facts}",
+         known_unavailable: "known facts from the failed proof query are not available for display",
+         counterexample: "counterexample: {assignments}",
+         unproved: "the known facts do not imply the condition; no counterexample was confirmed ({reason})",
+         unsupported: "building concrete values for some terms of the condition is not supported, so a counterexample cannot be confirmed",
+         absent_local: "the condition refers to a local value that is not visible here, because it is bound inside a block or call that has ended",
+         check: "check the value at runtime with `Refinement.check` and handle the failure",
+         check_elements: "check each list element at runtime with `Refinement.check`, handle any failures, and collect the checked elements",
+         annotate: "state the needed fact in an annotation where the value is bound"]
+        "The value does not satisfy the refinement condition of the destination type. The notes show the condition, where it is required, and the known facts at the failed proof query when available. A counterexample is shown only when one was confirmed with concrete values. When the condition is inside a function type or a type argument, the notes list each enclosing position from the outside in and say whether it is checked in the same or the opposite direction. An annotation on the whole value is suggested only for an outermost refinement. For a refinement on list elements, check the elements individually. Other nested positions get no suggestion for the whole value.";
+    E0475 Check "the refinement condition could not be decided within the proof steps" ""
+        [steps: "used {used} of {limit} proof steps for this proof query (limit: {source}; counting: {version})",
+         per_query: "the limit applies to each proof query, not to the whole function",
+         function_limit: "the limit comes from `@proofSteps` here",
+         annotate: "state the needed fact in an annotation where the value is bound",
+         split: "split the condition with an explicit `if` or `match` so that each branch needs fewer steps",
+         raise_limit: "raise the limit with `@proofSteps(n)`",
+         no_attribute: "this declaration cannot set its own limit with `@proofSteps`"]
+        "The proof search used up its step limit before deciding the refinement condition. The limit applies to each proof query separately and comes from the body being checked, not from the declaration it references. State an intermediate fact in an annotation or split the condition with `if` or `match`. A top-level function or implementation method can raise its own limit with `@proofSteps(n)`. If a package supplies the limit, change that package's `proof-steps` setting. If the command line supplies the limit, adjust the value already specified there.";
+    E0476 Check "this partial application cannot be given a function type"
+        "the type of a placeholder depends on a fixed argument or a later placeholder"
+        [lambda: "write a `lambda ... end lambda` that takes the placeholder values as parameters and makes the call"]
+        "A placeholder's type can refer only to earlier placeholders. Write the fixed arguments so that the placeholder's type does not mention them, or write a full lambda.";
+    E0477 Check "a fixed argument's type depends on a placeholder"
+        "the fixed argument is typed before the placeholder's value is known"
+        [lambda: "write a `lambda ... end lambda` that takes the placeholder values as parameters and makes the call"]
+        "A fixed argument's type can refer only to arguments typed before it, not to a placeholder. Write a full lambda instead.";
+    E0478 Check "the result type depends on a fixed argument inside a function or constructor type"
+        "the inner type cannot be written without the fixed argument"
+        [lambda: "write a `lambda ... end lambda` that takes the placeholder values as parameters and makes the call"]
+        "The result type's function parameter or constructor argument refers to a fixed argument. Write a full lambda instead.";
+    E0479 Check "an implementation target cannot have a refinement type" "a refinement type is written in the implementation target"
+        [base: "implement the trait for the type without the refinement"]
+        "The implementation of a trait is selected by its target type, and a refinement type cannot have an implementation of its own. Implement the trait for the type without the refinement, and use the value where the refinement is known, or pass the refinement's condition as a value argument.";
+    E0480 Check "a refinement inside a field's type cannot refer to an earlier field"
+        "this refinement refers to an earlier field inside a part of the type that cannot carry it"
+        []
+        "A record field's type may refer to earlier fields only in the field's top-level refinement, which becomes part of the record's whole refinement. A refinement inside a function type, a type argument, or another nested part cannot be written in the constructor's argument types, so a built value could break the contract. Write the condition at the top level of the field's type, or pass the earlier field's value as a function argument.";
+    E0481 Check "the refinement condition needs a coefficient outside the supported range" ""
+        [representation: "coefficients are limited to signed 128-bit integers",
+         steps: "used {used} of {limit} proof steps for this proof query (limit: {source}; counting: {version})",
+         split: "split the condition with an explicit `if` or `match` so that each branch needs smaller coefficients",
+         constants: "use smaller constants or move the large arithmetic out of the refinement"]
+        "The proof stopped because a coefficient it needed does not fit in a signed 128-bit integer. Raising the limit with `@proofSteps(n)` does not change this result. Use smaller constants, move the large arithmetic out of the refinement, or split the condition with `if` or `match`.";
+
     // ---- E05: エフェクト、ハンドラ ----
     E0501 Check "this function performs `{effect}` but does not declare it" "`{effect}` happens here"
         [declared: "declared here",
          add_uses: "add `uses {effect}` to the signature, or move this call to a function that uses `{effect}`",
+         function_argument: "the function given as argument {index} performs `{effect}`, but the `uses` of the parameter's function type does not include it",
+         parameter_uses: "add `uses {effect}` to the parameter's function type, or pass a function that does not perform `{effect}`",
          die_uses: "add `uses Process.Exit` to the signature for `or die`",
          die_import: "add `import Benitoite.Unofficial.IO.Process` and `uses Process.Exit`; the internal dependency of `or die` does not import the name `Process`"]
         "A function body can only perform the effects listed after `uses`.";
@@ -954,12 +1077,23 @@ diag_codes! {
         "The declared atomic effects of the checked function (main or a test) exceed the set passed to --allow-effects. Nothing is started. Review the required effects before changing the allowed set. This is a static check, not runtime permission control or an OS sandbox.";
 
     E0513 Check "invalid type or scope arguments for effect `{name}` (expected type argument count: {count}; scope arguments are not allowed)" ""
-        []
-        "Only the standard Failure.Fail takes exactly one value type argument. Standard File.Read, File.Write and Http.Connect take closed scope arguments; other effects take no arguments.";
+        [failure_message: "invalid arguments for effect `Failure.Fail` (expected exactly one failure type argument)",
+         other_message: "effect `{name}` takes no type or scope arguments",
+         failure: "write one failure type, such as `Failure.Fail[String]`",
+         scoped: "only `File.Read`, `File.Write`, and `Http.Connect` take scope arguments",
+         range_param: "`{param}` is a range parameter; an effect declared with `effect` cannot take one",
+         range_declared: "range parameter `{param}` is declared here",
+         operation: "to bound the targets of an operation, declare the range parameter on the operation and use it in a scoped type, such as `function fetch[range R: path](path: Scope.PathIn[R]) -> Unit`"]
+        "Only the standard Failure.Fail takes exactly one value type argument. Standard File.Read, File.Write and Http.Connect take closed scope arguments or range parameters; other effects take no arguments. A range parameter of an effect operation is declared on the operation itself.";
     E0514 Check "incompatible failure types `{expected}` and `{found}` in one effect set" ""
-        [convert: "convert errors explicitly in a failure clause before joining effects",
-         individual: "the function's uses is declared here"]
-        "A source computation can have at most one invariant failure type.";
+        [escape_message: "failure type `{found}` cannot leave the clause of `{operation}`",
+         convert: "convert errors explicitly in a failure clause before joining effects",
+         individual: "the function's uses is declared here",
+         escaped: "`{param}` is a type parameter of the operation `{operation}`; a failure of this type cannot leave the clause",
+         escaped_range: "`{param}` is a range parameter of the operation `{operation}`; a failure of this type cannot leave the clause",
+         clause: "the clause of `{operation}`",
+         escape: "handle the failure inside the clause of `{operation}`, or raise a value whose type does not mention `{param}`"]
+        "A source computation can have at most one invariant failure type. A failure type that mentions a type or range parameter bound by a handler clause cannot leave that clause.";
     E0515 Check "cannot establish that the remaining effects exclude Failure.Fail" ""
         [signature: "declare Failure.Fail in the callback signature, handle failures inside the callback, or move the handle boundary"]
         "NoFail conditions come only from declared signatures. A row next to an explicit Failure.Fail excludes failures.";
@@ -973,16 +1107,39 @@ diag_codes! {
         [nest: "nest two handles instead"]
         "A failure handle contains exactly one Failure.raise clause.";
 
-    E0519 Check "effect `{effect}` is not covered by one surrounding atom ({reason})" "`{effect}` is not covered by `{expected}`"
-        [scope_check: "the scope arguments of the annotated contract for check `{effect}` (requiredUpperBound) do not cover the scope selected by the local Scope rule (knownUpperBound) ({reason})",
-         scope_projection: "the scope arguments of the annotated contract for projection `{effect}` (requiredUpperBound) do not cover the scope selected by the local Scope rule (knownUpperBound) ({reason})",
-         scope_widen: "the scope arguments of the annotated contract for widening `{effect}` (requiredUpperBound) do not satisfy scope coverage for the locally selected source (knownUpperBound) and the destination ({reason})",
-         scope_rule: "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+    E0519 Check "effect `{effect}` is not covered by one surrounding atom" "`{effect}` is not covered by `{expected}`"
+        [scope_check: "the annotated scope for check `{effect}` does not cover the scope selected for this call",
+         scope_projection: "the annotated scope for projection `{effect}` does not cover the scope selected for this call",
+         scope_widen: "the annotated scopes for widening `{effect}` do not satisfy scope coverage for the scope selected for the source and the destination",
+         scope_check_undetermined: "the scope checked by `{effect}` cannot be determined here, so Top (all targets) is used, and the annotated scope does not cover it",
+         scope_projection_undetermined: "the scope of the value given to `{effect}` cannot be determined here, so Top (all targets) is used, and the annotated scope does not cover it",
+         scope_widen_undetermined: "the scope of the value given to `{effect}` cannot be determined here, so Top (all targets) is used, and the annotated destination scope does not cover it",
+         scope_label: "the annotated scope does not cover the checked scope",
+         undetermined: "the scope arguments of `{effect}` cannot be determined here",
+         undetermined_label: "scope arguments not determined",
+         undetermined_value: "the expected type at this position does not give every scope argument of this function value, and Top (all targets) is not used in their place",
+         undetermined_call: "neither the argument types nor the expected result type of this call give every scope argument, and they are not inferred from the effects",
+         undetermined_value_help: "pass the function where the expected function type gives every scope argument, such as an argument whose parameter type has closed scope arguments, or call the function directly with arguments that carry the scope",
+         undetermined_call_help: "declare each scope parameter in a parameter type, such as `Scope.PathIn[R]`, so that every call gives the scope through its arguments",
+         scope_rule: "the annotated scope arguments must cover the scope that the local Scope rule selects for this call; for widening, the destination must also cover the source contract",
          scope_numbering: "Scope numbering for this definition exceeded the limit of {numberingLimit} events; all Scope rules in this definition require Top",
-         scope_budget: "the final pass of local Scope analysis still exceeds the {budgetScope} {budgetResource} limit; provenance was forgotten while literal patterns remain readable",
-         atomic: "two or more closed surrounding atoms (requiredUpperBound) have the same name, but no one atom covers the incoming scope (knownUpperBound); coverage by their union is not checked",
-         uncovered: "no one surrounding atom of the same name (requiredUpperBound) covers the incoming scope (knownUpperBound)",
-         unknown: "the incoming scope (knownUpperBound) is Top (all targets); only a surrounding Top atom of the same name in requiredUpperBound covers it",
+         scope_budget_legacy: "the checkPathIn/checkRequestIn analysis of this definition exceeded the {legacyBudgetScope} {legacyBudgetResource} limit ({legacyBudgetLimit}); provenance was forgotten while literal patterns remain readable",
+         scope_budget_at: "the At analysis of this definition exceeded the {atBudgetScope} {atBudgetResource} limit ({atBudgetLimit}); provenance of At success values was forgotten",
+         atomic: "two or more closed surrounding atoms have the same name, but no one atom covers the incoming scope; coverage by their union is not checked",
+         uncovered: "no one surrounding atom of the same name covers the incoming scope",
+         unknown: "the incoming scope is Top (all targets); only a surrounding Top atom of the same name covers it",
+         reason_not_covered: "the annotated scope does not cover the scope selected for this call",
+         reason_unknown_source: "the scope of this value is not known here, so this call selects Top (all targets)",
+         reason_budget: "the scope of this value is not known here because the local Scope analysis exceeded its limit, so this call selects Top (all targets)",
+         reason_numbering: "the scope of this value is not known here because Scope numbering stopped, so this call selects Top (all targets)",
+         required: "the annotated scope is {required}",
+         required_widen: "the annotated scope is {source} for the source and {destination} for the destination",
+         known: "the scope selected for this call is {known}",
+         success_source: "the checked value comes from a successful check in {definition}",
+         call_definition: "this call is in {definition}",
+         impl_method: "the method `{name}` of an implement block",
+         uncovered_atom: "the effect `{atom}` flowing from this call or expression is not covered",
+         effect_row: "required by the effects of the function type, which must cover `{atom}`",
          declared: "declared here",
          scope_numbering_help: "split this definition into smaller definitions, or reduce its size and shared constant expansion",
          scopes: "to keep the surrounding contract, use a callee or entry whose declared scope is covered by one surrounding atom; to permit a broader scope, explicitly enlarge the surrounding `uses` annotation to cover the incoming scope in one atom",
@@ -992,12 +1149,22 @@ diag_codes! {
          scope_unknown: "If the call is nested in an expression, move it to the right-hand side of `bind` and use that name. If the value is a parameter or handler clause parameter with only a narrow type annotation, `bind` alone does not establish provenance. To keep the narrow contract, do not project or widen it here: pass it unchanged to a scoped entry that accepts the same narrow type, such as `File.readTextIn`, or widen it in the caller where the checked value is bound and declare the parameter with the wider type. To accept all targets instead, remove the parameter's scope arguments; callers must then widen to the unscoped type with `Scope.widenPathIn` or `Http.widenRequestIn`. Widening a Top input also requires a result without scope arguments. For a handler clause parameter, using Top also requires the protected body to select Top and may require a broader `uses` annotation.",
          scope_check_unknown: "to keep a bounded contract, pass literal or statically known constant check conditions and annotate the checked result with a covered scope; to allow an unknown condition, use a result type without scope arguments (Top)",
          scope_coverage: "to keep the contract, change the check conditions so that the annotated result scope covers them; for widening, choose a destination that covers the source; to permit a broader scope, explicitly enlarge the annotation",
+         at: "if the path comes from `Scope.checkPathIn`, check it with `Scope.checkPathInAt` and a pattern written with the same path base as the surrounding atom, so that the checked scope keeps that base",
          scope_budget_help: "split this definition into smaller definitions to retain local provenance (this helps only if the check conditions or checked values are statically known after splitting); alternatively, remove scope arguments from the annotation to allow Top"]
         "An atom of the same name exists in the surrounding effects, but none covers the required scope. Scope coverage is checked at function and lambda bodies, calls, resume arguments and outer function-type effect flow. Type equality, failure types and row membership remain structural.";
 
     E0520 Check "invalid scope arguments for `{name}` (expected {expectedScopeKind})" "invalid scope argument"
-        [found: "found: {found}"]
-        "Scope arguments must be nonempty closed literal patterns of the kind required by the resolved standard name. File effects take path strings; Http.Connect takes complete host/port pairs. Scope.PathIn takes exactly one path string literal; Http.RequestIn takes exactly one host/port literal pair. Expressions, interpolation and constant references are not scope arguments.";
+        [found: "found: {found}",
+         alias_argument: "range parameter `{param}: {rangeKind}` needs {expectedScopeKind} or one range variable",
+         alias_extra: "extra scope elements remain after range parameter `{param}: {rangeKind}`",
+         alias_endpoint_variable: "a range variable supplies the whole endpoint; do not add a port after it",
+         kind_message: "range parameter `{param}` has kind `{found}`, but `{name}` takes a range of kind `{expectedScopeKind}`",
+         kind_declared: "`{param}` is declared here with kind `{found}`",
+         kind: "use a range parameter of kind `{expectedScopeKind}` at this position, such as a new one declared as `[range S: {expectedScopeKind}]` with a name different from `{param}`",
+         undeclared: "`{param}` is not a range parameter of the enclosing declaration",
+         declare: "to use `{param}` as a range parameter, declare it on the enclosing function, type alias, method, or effect operation, such as `function f[range {param}: {rangeKind}](...)`",
+         at: "`Scope.checkPathIn` takes only absolute scopes; to check against a scope with a path base or `{secrets}`, use `Scope.checkPathInAt` with the bases from `Process.pathBases()`"]
+        "Scope arguments must be nonempty closed literal patterns or range parameters of the kind required by the resolved declaration. File effects take path strings; Http.Connect takes complete host/port pairs. Scope.PathIn takes exactly one path string literal; Http.RequestIn takes exactly one host/port literal pair. For a type alias with only range parameters, pass one path or host string, one host/port pair, or one range variable per parameter, in declaration order. A range parameter is declared as `[range R: path]`, `[range R: host]` or `[range R: endpoint]` on a function, type alias, method, or effect operation, and its kind must match the position. Expressions, interpolation and constant references are not scope arguments.";
 
     E0521 Check "cannot determine consistent scopes for this handler" "the selected scopes still disagree with the effects of the protected body"
         [annotation: "make the function types and effects of callbacks used by the protected body explicit, or simplify the handler dependencies"]
@@ -1099,10 +1266,10 @@ diag_codes! {
 
     // ---- E08: 属性 ----
     E0801 Check "unknown attribute `@{name}`" ""
-        [allowed: "the attributes are `@test`, `@test(\"...\")`, `@deprecated(\"...\")`, `@extensible`, `@opaque`, and `@external(\"wasm\", \"...\", \"...\")`"]
+        [allowed: "the attributes are `@test`, `@test(\"...\")`, `@deprecated(\"...\")`, `@extensible`, `@opaque`, `@external(\"wasm\", \"...\", \"...\")`, and `@proofSteps(n)` with a positive decimal integer literal `n`"]
         "Only the listed attributes can be written.";
     E0802 Check "`@{name}` cannot be written on {what}" "" []
-        "`@test` is written on functions. `@external` is written on top-level functions and on `type` declarations without a right-hand side. `@deprecated` is written on functions, constants, `data` types, type aliases, records, traits, and effects. `@extensible` is written on `data` types and records. `@opaque` is written on public or package-public `data` types and records.";
+        "`@test` is written on functions. `@external` is written on top-level functions and on `type` declarations without a right-hand side. `@deprecated` is written on functions, constants, `data` types, type aliases, records, traits, and effects. `@extensible` is written on `data` types and records. `@opaque` is written on public or package-public `data` types and records. `@proofSteps` is written on top-level functions and implementation methods.";
     E0803 Check "`@{name}` is written more than once" "written again here"
         [first: "first written here",
          remove: "remove this attribute"]
@@ -1163,16 +1330,17 @@ diag_codes! {
         "Write `@opaque` without arguments on a public or package-public data type or record.";
     E0819 Check "`@opaque` cannot be combined with `@{other}`" "incompatible attributes" []
         "`@opaque` cannot be combined with `@extensible` or `@external`; an external type is already opaque.";
+    // E0821 は撤去済み。欠番を保つ。
     E0820 Check "`@opaque` requires a public or package-public data or record declaration" "" []
         "The opaque attribute separates visibility of a type from access to its representation.";
 
     // ---- E09: パッケージと依存 ----
     E0901 Check "unknown field `{field}` in `{block}`" ""
         [fields: "the fields of `{block}` are {fields}"]
-        "Dependency fields are `path` and `hash`; `source`, `version`, and `commit` are recognized but unavailable. `package` blocks accept only `license`.";
+        "Dependency fields are `path` and `hash`; `source`, `version`, and `commit` are recognized but unavailable. `package` blocks accept only `license`. Available `limits` fields depend on the role of the settings file.";
     E0902 Check "{what} is written more than once" "written again here"
         [first: "first written here"]
-        "Each field, `language` line, `package` block, and dependency alias may appear only once in the header.";
+        "Each field, `language` line, `package` or `limits` block, and dependency alias may appear only once in the header.";
     E0903 Check "the field `{field}` cannot be used in this version" ""
         [local: "this version reads dependencies only from a local directory written with `path`"]
         "Only local `path` dependencies are supported. Do not write `source`, `version`, or `commit`.";
@@ -1197,7 +1365,7 @@ diag_codes! {
     E0911 Check "{what} is written both at the start of `{file}` and in `package.bnt`" ""
         [other: "also written here"]
         "Write dependencies in one place, either the starting file or `package.bnt`. The same rule applies to `language` declarations.";
-    E0912 Check "`package.bnt` can contain only `language`, `dependency`, and `package`" "not allowed in `package.bnt`" []
+    E0912 Check "`package.bnt` can contain only `language`, `dependency`, `package`, and `limits`" "not allowed in `package.bnt`" []
         "A settings file cannot contain imports or declarations.";
     E0913 Check "`{path}` is a settings file and cannot be checked, run, or tested" "" []
         "Do not specify `package.bnt` as a starting file. Check, run, or test the scripts that use it; `fmt` can format it.";
@@ -1256,12 +1424,27 @@ diag_codes! {
         "The entry must contain language or dependency declarations.";
     E0926 Check "`{path}` already contains language or dependency declarations" "existing declaration" []
         "Do not overwrite existing declarations when moving the entry header.";
-    E0927 Check "cannot choose a file for the dependency declaration" "" [entry: "specify an entry file, or create package.bnt"]
+    E0927 Check "cannot choose a file for the dependency declaration" "" [entry: "specify a project directory containing main.bnt, or create package.bnt"]
         "A root without an entry and without package.bnt has no destination.";
     E0928 Check "cannot move the header of `package.bnt`" "" []
         "Specify an entry file rather than the configuration file.";
     E0929 Check "malformed recorded effects" "" []
         "The effects field must be empty or a comma-separated list of uppercase names such as Console.Write, File.Read. It records the last package command report and is not checked against package contents during loading.";
+    E0930 Check "invalid value for limit `{key}`: {reason}" "invalid limit value"
+        [decimal: "write an ASCII decimal integer from 1 to 18446744073709551615",
+         stack_units: "write a positive ASCII decimal integer followed by KiB, MiB, or GiB, with a byte count no greater than 18446744073709551615",
+         wasm_size: "write an ASCII decimal byte count or a positive ASCII decimal integer followed by KiB, MiB, or GiB, from 1 MiB to 4 GiB",
+         size_mismatch: "size text denotes {parsed} bytes, but {supplied} bytes were supplied"]
+        "For a settings value, the location covers the entire string literal, and non-string or missing values are syntax errors. An override passed to `check_with_limits` has no source location. If the size text and supplied byte count disagree, the reason gives both counts.";
+    E0931 Check "`{item}` is not allowed in {place}" "invalid placement"
+        [limits: "write this field in a `limits` block"]
+        "Write `limits` only in `package.bnt`. Dependency packages can set only `proof-steps`.";
+    E0932 Check "dependencies require a project entry" "dependency in a single-file entry"
+        [project: "specify the project directory"]
+        "Choose the project directory instead of a single file to use dependency declarations.";
+    E0933 Check "documentation example needs unobserved settings `{path}`" "dependency not loaded by the original entry"
+        [declare_dependency: "Declare the dependency in the original project entry or its settings, not only in the documentation example. This preparation error cannot satisfy a documentation example's expected static error."]
+        "A documentation example can only reuse settings observed when checking its original project entry.";
 
     // ---- E10: 外部の関数 ----
     E1001 Check "cannot read the component `{path}`" "" [reason: "{reason}"]
@@ -1348,6 +1531,20 @@ diag_codes! {
          local_analysis: "this local analysis applies only if execution reaches this call and all arguments are evaluated successfully",
          origin: "this binding or comparison contributes to the inferred interval"]
         "Local interval analysis shows that the argument is always out of range. If execution reaches this call and all arguments are evaluated successfully, the call stops the program at runtime.";
+    W0405 Check "this host pattern matches only IPv4-mapped IPv6 addresses" "matches only ::ffff:0:0/96"
+        [rejected: "a target with an IPv4-mapped IPv6 address is rejected as an invalid target, so no target can match this pattern",
+         ipv4: "to allow an IPv4 address, write it in IPv4 form, such as `192.0.2.1`",
+         constant: "constant declared here",
+         origins_omitted: "{omitted} other constant declarations omitted"]
+        "The exact address or CIDR lies wholly inside `::ffff:0:0/96`. The pattern is accepted and remains an IPv6 range, but `Scope.checkHost`, `Scope.checkEndpoint`, `Http.checkRequestIn`, and HTTP requests reject an IPv4-mapped IPv6 address as a target, so no target can match the pattern. Patterns that also contain other addresses, such as `::/0`, are not reported.";
+    W0406 Check "this path pattern and target use different path bases" "different path base"
+        [pattern: "pattern given here",
+         constant: "constant declared here",
+         origins_omitted: "{omitted} other constant declarations omitted",
+         bases: "the pattern is resolved from `{pattern_base}` and the target from `{target_base}`; whether the target is inside the pattern depends on where these bases point when the program runs",
+         outside: "the pattern is resolved from `{pattern_base}` and the target from `{target_base}`; wherever these bases point, the target is outside the pattern, so this call always fails when the program runs",
+         explicit: "write the intended base in the pattern, for example `{cwd}/data/**` for a target relative to the working directory. A base name in braces is not a base selector in the target. The entry sets `{root}`, and the working directory sets `{cwd}`. HOME, when available, sets `{home}`."]
+        "In a direct `Scope.checkPathInAt` call with a known pattern and target, a bare relative pattern is resolved from `{root}`, while a bare relative target is resolved from `{cwd}` and a target starting with `~/` from `{home}`. When the two bases differ, the result usually depends on where the bases point at run time, so a result observed in one environment does not hold in another; when the target is outside the pattern wherever the bases point, the note says that the call always fails. The warning is not shown when the pattern is absolute or `{secrets}`, when the target is absolute, when the two bases are the same, or when either value is not known.";
 
     // ---- W05: エフェクトの警告 ----
     W0501 Check "`uses IO.All` allows more effects than this function performs" ""
@@ -1378,6 +1575,8 @@ diag_codes! {
     // ---- R03: 実行の開始前 ----
     R0301 Args "command-line argument {index} is not valid UTF-8" "" []
         "Arguments passed to a script must be valid UTF-8.";
+    R0302 Args "the program needs the path base `{base}`, but this run does not set it" "" []
+        "A reachable contract requires a path base that is unbound in this run.";
 
     // ---- R04: リソース ----
     R0401 Runtime "failed to release `{resource}` opened at {location}" "released here"
@@ -1399,6 +1598,9 @@ diag_codes! {
     R0601 Runtime "the external function `{function}` trapped: {trap}" ""
         [component: "component `{component}`, function `{export}`"]
         "A WebAssembly trap or a Component Model ABI violation stops execution. Guest panics and Rust allocation failures can also become an unreachable trap.";
+
+    R0602 Runtime "the result of external function `{function}` does not satisfy `{expected}`" "" []
+        "The returned value must satisfy every refinement condition in the declared result type.";
 
     // ---- R07: 引数 ----
     R0701 Runtime "argument {index} of `{function}` is out of range" "" []
@@ -1527,7 +1729,7 @@ pub fn fill_template(template: &str, args: &[(&'static str, String)]) -> String 
     out
 }
 
-/// 診断コードの表に属さない、報告の定型の文（設計書 02-10「文言の言語」）。
+/// 診断コードの表に属さない、報告の定型の文（設計書 02-10「Message language」）。
 pub mod text {
     /// 明示的な失敗終了の主文と注記。原因と説明は別々の注記に保持する。
     pub const DIE_MESSAGE: &str = "explicit failure exit";
@@ -1547,7 +1749,7 @@ pub mod text {
     pub const TRACE_OMITTED: &str = "... {count} frames omitted ...";
     /// 書き出しの失敗を先の報告に加えるときの注記。`{stream}` と `{reason}` を置き換える
     pub const FLUSH_FAILED_NOTE: &str = "also failed to write to {stream}: {reason}";
-    /// 止める途中の解放の失敗を先の報告に加えるときの注記（02-10「解放の失敗の報告」）
+    /// 止める途中の解放の失敗を先の報告に加えるときの注記（02-10「Reporting release failures」）
     pub const RELEASE_WHILE_STOPPING: &str =
         "while stopping, failed to release `{resource}` opened at {location}: {reason}";
     /// `Process.exit` で止める途中の解放の失敗の最後の注記。`{code}` を置き換える
@@ -1560,7 +1762,7 @@ pub mod text {
     pub const DENIED_WARNING_NOTE: &str = "treated as an error because of `--deny-warnings`";
     /// 文章の形式で 50 件を超えたときの行。`{count}` を置き換える
     pub const TOO_MANY: &str = "{count} more diagnostics not shown";
-    /// 件数の行（02-10「文章の形式」）。`{verb}` は `run`・`check`・`test`
+    /// 件数の行（02-10「Text format」）。`{verb}` は `run`・`check`・`test`
     pub const SUMMARY_ONE: &str = "could not {verb} {file} due to 1 previous error";
     pub const SUMMARY_MANY: &str = "could not {verb} {file} due to {count} previous errors";
     /// 誤りの件数の行に続ける警告の件数
@@ -1569,7 +1771,7 @@ pub mod text {
     /// 警告だけがあるときの件数の行
     pub const WARNINGS_ONLY_ONE: &str = "1 warning emitted";
     pub const WARNINGS_ONLY_MANY: &str = "{count} warnings emitted";
-    /// 処理系の不具合の報告（02-10「処理系の不具合と処理系の制限の報告」）
+    /// 処理系の不具合の報告（02-10「Reporting internal errors and implementation limits」）
     pub const INTERNAL_MESSAGE: &str = "internal compiler error";
     pub const INTERNAL_VERSION: &str = "benitoite {version}";
     pub const INTERNAL_STAGE: &str = "the error occurred in the {stage} stage";

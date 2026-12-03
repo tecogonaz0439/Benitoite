@@ -1,0 +1,4 @@
++                    continue;
++            .expect("standard function");
++        let binding = resolved.decls.get(function.id).expect("resolved function");
++        let scheme = out.decl_types.get(*binding).expect("standard signature");

@@ -1,4 +1,4 @@
-//! 基本のパターンの解析（設計書 02-03「入れ子の深さ」）。
+//! 基本のパターンの解析（設計書 02-03「Nesting depth」）。
 use super::{
     CommaList, Fail, PResult, Parser, comma_list, pattern_literal_of, patterns_ext, records, text,
 };
@@ -103,7 +103,7 @@ fn parse_ctor(p: &mut Parser, counter: &mut PatternCounter) -> PResult<Box<Patte
     };
     Ok(finish_ctor(p, start, path, has_parens, args))
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn finish_ctor(
     p: &mut Parser,
@@ -131,7 +131,7 @@ fn push_pattern(
     out.push(*pattern);
     Ok(())
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn parse_paren(p: &mut Parser, counter: &mut PatternCounter) -> PResult<Box<Pattern>> {
     let start = p.pos;

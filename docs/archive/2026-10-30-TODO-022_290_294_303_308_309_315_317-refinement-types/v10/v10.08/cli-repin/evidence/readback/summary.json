@@ -1,0 +1,1523 @@
+{
+  "candidate": "5beeec48237a76ea28af6f566c295c8745fdfbb5",
+  "expected_sha256": "caf335eb96b5a5bd25f24fd4337b7e65fd3e8980603c2ab99268170a1b3856b7",
+  "manifest_sha256": "5cee2a0d3cfc6264de2fc0d17f82d4bb9e91a0c99ed41f4b431e7e477cd9da11",
+  "observations_sha256": "d3ba87fa8b7ab9ae9958ab1a330e0a86fd1a5c01b8a7b2958e8dadc47566839f",
+  "targets": 568,
+  "observations": 568,
+  "unique_pids": 568,
+  "statuses": {
+    "captured": 568
+  },
+  "exits": {
+    "0": 299,
+    "2": 245,
+    "1": 24
+  },
+  "timeouts": 0,
+  "blocked": 0,
+  "files": 4523,
+  "file_bytes": 28216983,
+  "referenced_file_checks": 3026,
+  "unique_referenced_files": 3026,
+  "checks": {
+    "568対象と観測ID一致": 1,
+    "全821台帳ID一致": 1,
+    "PID重複なし": 1,
+    "固定binary開始終了指紋": 1,
+    "718固定書類の再ハッシュ": 718,
+    "status captured・非timeout・整数終了": 568,
+    "開始終了時刻・PID": 568,
+    "行を順次起動": 568,
+    "各起動binary指紋": 568,
+    "行別result原本一致": 568,
+    "argv原票一致": 568,
+    "cwd配置": 568,
+    "固定環境": 568,
+    "開発用変数の削除": 568,
+    "応答入力を送っていない": 568,
+    "OSへ渡したargv生バイト": 568,
+    "入力コピー台帳一致": 568,
+    "入力原本SHA": 921,
+    "入力置換と配置SHA": 921,
+    "参照生ファイルbytes/SHA": 3026,
+    "埋込テキストと生バイト": 1136,
+    "ストリームイベント範囲": 628,
+    "ストリームイベント連続": 628,
+    "ストリームイベント全バイト": 1136,
+    "子完了前preflight読取": 84,
+    "継続状態を前行afterから保存": 8,
+    "unchanged操作の全snapshot不変": 1,
+    "O096実行後ファイル契約": 18,
+    "実行スクリプト0755": 2,
+    "0444と非root所有者": 2,
+    "承認3行5診断全構造": 3,
+    "producer候補版とtarget": 1,
+    "HTTP要求固定契約": 1
+  },
+  "integrity_issues": [],
+  "machine_assertion_difference_count": 18,
+  "machine_assertion_difference_rows": [
+    "DET-L13/different-arity",
+    "DET-L14/refinement-syntax-s8-range-parameter-accepted",
+    "DET-L24/unreachable-name",
+    "O097/detail",
+    "O101/unobserved-settings",
+    "O106/dependency-only",
+    "O106/language-only",
+    "O124/s16-negative-outside",
+    "O124/s32-negative-outside",
+    "O124/s64-negative-outside",
+    "O124/s8-negative-outside",
+    "O164/implicit--project-root",
+    "O164/implicit--root",
+    "O164/run--project-root",
+    "O164/run--root"
+  ],
+  "continuations": [
+    {
+      "id": "O095/unchanged",
+      "prior": "O095/add",
+      "copied": [],
+      "equal_other_file_content_and_mode": true
+    },
+    {
+      "id": "O095/update",
+      "prior": "O095/unchanged",
+      "copied": [
+        "deps/words/Value.bnt"
+      ],
+      "equal_other_file_content_and_mode": true
+    },
+    {
+      "id": "O109/directory-update",
+      "prior": "O109/directory",
+      "copied": [
+        "deps/words/Value.bnt"
+      ],
+      "equal_other_file_content_and_mode": true
+    },
+    {
+      "id": "O109/main-update",
+      "prior": "O109/main",
+      "copied": [
+        "deps/words/Value.bnt"
+      ],
+      "equal_other_file_content_and_mode": true
+    },
+    {
+      "id": "O109/settings-no-main-update",
+      "prior": "O109/settings-no-main",
+      "copied": [
+        "deps/words/Value.bnt"
+      ],
+      "equal_other_file_content_and_mode": true
+    },
+    {
+      "id": "O109/settings-with-main-update",
+      "prior": "O109/settings-with-main",
+      "copied": [
+        "deps/words/Value.bnt"
+      ],
+      "equal_other_file_content_and_mode": true
+    },
+    {
+      "id": "O109/move",
+      "prior": "O109/move-before",
+      "copied": [],
+      "equal_other_file_content_and_mode": true
+    },
+    {
+      "id": "O109/move-after",
+      "prior": "O109/move",
+      "copied": [],
+      "equal_other_file_content_and_mode": true
+    }
+  ],
+  "producers": [
+    {
+      "value": {
+        "build": {
+          "commit": "5beeec48237a76ea28af6f566c295c8745fdfbb5",
+          "dirty": null,
+          "provenance": {
+            "commit": "git",
+            "dirty": "notCollected"
+          },
+          "target": "x86_64-unknown-linux-gnu"
+        },
+        "name": "benitoite",
+        "version": "0.0.14"
+      },
+      "occurrences": 398
+    }
+  ],
+  "preflight_events": [
+    {
+      "id": "O135/codec-valid",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 1841,
+        "monotonic_ns": 1071772433866626,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071772435179554
+    },
+    {
+      "id": "O135/codec-low",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 1833,
+        "monotonic_ns": 1071772493652066,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071772495011657
+    },
+    {
+      "id": "O135/codec-high",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 1837,
+        "monotonic_ns": 1071772553464196,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071772554847956
+    },
+    {
+      "id": "O135/codec-whole",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 1841,
+        "monotonic_ns": 1071772613265028,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071772614523074
+    },
+    {
+      "id": "O135/codec-kind",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 1837,
+        "monotonic_ns": 1071772672082486,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071772673478057
+    },
+    {
+      "id": "O135/codec-extra",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 1841,
+        "monotonic_ns": 1071772732132811,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071772733525885
+    },
+    {
+      "id": "O143/range_get_matches_the_retained_list_index",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2205,
+        "monotonic_ns": 1071774769991476,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071774771031350
+    },
+    {
+      "id": "O145/run-default",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 1841,
+        "monotonic_ns": 1071775254713943,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071775255867928
+    },
+    {
+      "id": "O145/run-25000",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 1836,
+        "monotonic_ns": 1071775311043610,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071775311946176
+    },
+    {
+      "id": "O153/run-cli-limits",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 1826,
+        "monotonic_ns": 1071777275190316,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071777275786908
+    },
+    {
+      "id": "O154/run-default",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 1841,
+        "monotonic_ns": 1071777473770312,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071777474936158
+    },
+    {
+      "id": "O154/run-100000",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 1841,
+        "monotonic_ns": 1071777529491751,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071777530715706
+    },
+    {
+      "id": "O082/project-from-work",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2383,
+        "monotonic_ns": 1071779589740277,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071779590902242
+    },
+    {
+      "id": "O082/project-from-entry",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2354,
+        "monotonic_ns": 1071779636672635,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071779637827530
+    },
+    {
+      "id": "O083/work-run",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2763,
+        "monotonic_ns": 1071779683847450,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071779684589341
+    },
+    {
+      "id": "O083/entry-run",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2729,
+        "monotonic_ns": 1071779774338563,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071779775475039
+    },
+    {
+      "id": "O092/dynamic-unregistered",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2367,
+        "monotonic_ns": 1071780262630185,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071780263391347
+    },
+    {
+      "id": "O092/empty",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2302,
+        "monotonic_ns": 1071780308890083,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071780309722474
+    },
+    {
+      "id": "O092/second-atom",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2326,
+        "monotonic_ns": 1071780355463087,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071780356103568
+    },
+    {
+      "id": "O092/outside",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2310,
+        "monotonic_ns": 1071780402319476,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071780403166498
+    },
+    {
+      "id": "O092/suffix",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2311,
+        "monotonic_ns": 1071780481805358,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071780482584052
+    },
+    {
+      "id": "O093/dot-stem",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2319,
+        "monotonic_ns": 1071780528223756,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071780529133188
+    },
+    {
+      "id": "O093/dot-prefix",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2327,
+        "monotonic_ns": 1071780574449321,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071780575247465
+    },
+    {
+      "id": "O093/parent-pattern",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2343,
+        "monotonic_ns": 1071780620867584,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071780621752033
+    },
+    {
+      "id": "O093/dot-pattern",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2331,
+        "monotonic_ns": 1071780666770799,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071780667565754
+    },
+    {
+      "id": "O093/empty-pattern-component",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2379,
+        "monotonic_ns": 1071780713289562,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071780714037173
+    },
+    {
+      "id": "O093/trailing-slash-pattern",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2375,
+        "monotonic_ns": 1071780759303658,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071780759922314
+    },
+    {
+      "id": "O093/nonterminal-tree",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2351,
+        "monotonic_ns": 1071780805695104,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071780806486910
+    },
+    {
+      "id": "O093/one-glob",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2319,
+        "monotonic_ns": 1071780851471180,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071780852223770
+    },
+    {
+      "id": "O093/terminal-tree",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2339,
+        "monotonic_ns": 1071780897877004,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071780898734598
+    },
+    {
+      "id": "O093/home-user",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2323,
+        "monotonic_ns": 1071780944380606,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071780945356368
+    },
+    {
+      "id": "O093/unknown-base",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2335,
+        "monotonic_ns": 1071780991105441,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071780991719075
+    },
+    {
+      "id": "O093/parent-target",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2339,
+        "monotonic_ns": 1071781036841610,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071781037761356
+    },
+    {
+      "id": "O093/dot-target",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2327,
+        "monotonic_ns": 1071781083349492,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071781084234945
+    },
+    {
+      "id": "O093/empty-target-component",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2375,
+        "monotonic_ns": 1071781129713945,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071781130580790
+    },
+    {
+      "id": "O093/trailing-slash-target",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2371,
+        "monotonic_ns": 1071781176228960,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071781177234102
+    },
+    {
+      "id": "O094/fixed-home",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2327,
+        "monotonic_ns": 1071781222713802,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071781223594392
+    },
+    {
+      "id": "O096/readTextIn-run",
+      "event": {
+        "stream": "stderr",
+        "offset": 910,
+        "bytes": 2495,
+        "monotonic_ns": 1071781488343112,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071781489758315
+    },
+    {
+      "id": "O096/readBytesIn-run",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 3410,
+        "monotonic_ns": 1071781581153233,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071781582508391
+    },
+    {
+      "id": "O096/writeTextIn-run",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 3412,
+        "monotonic_ns": 1071781673714284,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071781675144466
+    },
+    {
+      "id": "O096/appendTextIn-run",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 3417,
+        "monotonic_ns": 1071781765229591,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071781766660335
+    },
+    {
+      "id": "O096/writeBytesIn-run",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 3417,
+        "monotonic_ns": 1071781856951721,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071781858478366
+    },
+    {
+      "id": "O096/appendBytesIn-run",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 3422,
+        "monotonic_ns": 1071781948617255,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071781950150841
+    },
+    {
+      "id": "O096/http-retained",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2317,
+        "monotonic_ns": 1071782050708980,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071782052588682
+    },
+    {
+      "id": "O097/resolved",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2319,
+        "monotonic_ns": 1071782201416078,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071782202419904
+    },
+    {
+      "id": "O097/detail",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2311,
+        "monotonic_ns": 1071782250048538,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071782251104951
+    },
+    {
+      "id": "O097/work-dynamic",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2335,
+        "monotonic_ns": 1071782296816668,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071782297828234
+    },
+    {
+      "id": "O097/home-target-dynamic",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2261,
+        "monotonic_ns": 1071782342864653,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071782343868806
+    },
+    {
+      "id": "O097/home-pattern-dynamic",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2264,
+        "monotonic_ns": 1071782388956636,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071782390016234
+    },
+    {
+      "id": "O107/project-run",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 1989,
+        "monotonic_ns": 1071783811282394,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071783811983995
+    },
+    {
+      "id": "O107/singleFile-run",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 1829,
+        "monotonic_ns": 1071783938412321,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071783939117198
+    },
+    {
+      "id": "O113/caller-run",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2075,
+        "monotonic_ns": 1071785125475474,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071785126623636
+    },
+    {
+      "id": "O113/parameters-run",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2091,
+        "monotonic_ns": 1071785218435051,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071785219775456
+    },
+    {
+      "id": "O113/closures-run",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2083,
+        "monotonic_ns": 1071785311569843,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071785312552590
+    },
+    {
+      "id": "O113/resume-run",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2075,
+        "monotonic_ns": 1071785404949776,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071785406248512
+    },
+    {
+      "id": "O113/method-run",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2075,
+        "monotonic_ns": 1071785498809105,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071785500104690
+    },
+    {
+      "id": "O113/expected-result-run",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2111,
+        "monotonic_ns": 1071785591535812,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071785592557941
+    },
+    {
+      "id": "O115/fixed-preflight",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2807,
+        "monotonic_ns": 1071787756909211,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071787758223296
+    },
+    {
+      "id": "O163/project",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2314,
+        "monotonic_ns": 1071788688232767,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071788689596123
+    },
+    {
+      "id": "O163/single",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2348,
+        "monotonic_ns": 1071788735023782,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071788736062956
+    },
+    {
+      "id": "O163/cli",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2300,
+        "monotonic_ns": 1071788781541458,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071788782740719
+    },
+    {
+      "id": "O166/legacy-runtime",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 1829,
+        "monotonic_ns": 1071789221438920,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071789222644533
+    },
+    {
+      "id": "O166/legacy-dynamic-0",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 1837,
+        "monotonic_ns": 1071789268688204,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071789269897243
+    },
+    {
+      "id": "O166/legacy-dynamic-1",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 1837,
+        "monotonic_ns": 1071789316135050,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071789317306243
+    },
+    {
+      "id": "O166/legacy-dynamic-2",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 1837,
+        "monotonic_ns": 1071789363462806,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071789364410696
+    },
+    {
+      "id": "O166/legacy-dynamic-3",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 1837,
+        "monotonic_ns": 1071789410588143,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071789411693645
+    },
+    {
+      "id": "O166/legacy-dynamic-4",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 1837,
+        "monotonic_ns": 1071789457911386,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071789459081011
+    },
+    {
+      "id": "O166/legacy-dynamic-5",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 1837,
+        "monotonic_ns": 1071789505315114,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071789506379737
+    },
+    {
+      "id": "DET-L20/show",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2055,
+        "monotonic_ns": 1071791952137461,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071791953559536
+    },
+    {
+      "id": "DET-L21/range_integer_boundaries_and_error_show_are_preserved",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2268,
+        "monotonic_ns": 1071792100754224,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071792101971374
+    },
+    {
+      "id": "DET-L25/refinement_check_runs",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2117,
+        "monotonic_ns": 1071792478396434,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071792479721115
+    },
+    {
+      "id": "DET-L25/refinement_check_value_evaluated_once",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2181,
+        "monotonic_ns": 1071792529195011,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071792530518478
+    },
+    {
+      "id": "DET-L26/bounded_generators_meet_their_refinements",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2315,
+        "monotonic_ns": 1071792610362957,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071792614056239
+    },
+    {
+      "id": "DET-L26/refine_shrinker_skips_failing_candidates",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2190,
+        "monotonic_ns": 1071792682865356,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071792684513924
+    },
+    {
+      "id": "DET-R07/nul-pattern",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2343,
+        "monotonic_ns": 1071792976227562,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071792977337416
+    },
+    {
+      "id": "DET-R07/nul-target",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2339,
+        "monotonic_ns": 1071793022409048,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071793023416978
+    },
+    {
+      "id": "DET-R07/backslash-pattern",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2367,
+        "monotonic_ns": 1071793068500375,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071793069611247
+    },
+    {
+      "id": "DET-R07/backslash-target",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 2363,
+        "monotonic_ns": 1071793114825661,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071793115835867
+    },
+    {
+      "id": "DET-R21/work-absolute",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 1942,
+        "monotonic_ns": 1071793802455766,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071793803207546
+    },
+    {
+      "id": "DET-R21/work-home",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 1927,
+        "monotonic_ns": 1071793846319249,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071793847613330
+    },
+    {
+      "id": "DET-R21/tmp-absolute",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 1937,
+        "monotonic_ns": 1071793964859445,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071793965522429
+    },
+    {
+      "id": "DET-R21/tmp-home",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 1922,
+        "monotonic_ns": 1071794010498750,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071794011061440
+    },
+    {
+      "id": "DET-R21/secrets-absolute",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 1844,
+        "monotonic_ns": 1071794126361777,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071794127052948
+    },
+    {
+      "id": "DET-R21/secrets-home",
+      "event": {
+        "stream": "stderr",
+        "offset": 0,
+        "bytes": 1828,
+        "monotonic_ns": 1071794170630444,
+        "preflight": {
+          "child_alive": true,
+          "child_poll": null,
+          "stdin": "EOF",
+          "response_input_sent": false
+        }
+      },
+      "finished": 1071794171199743
+    }
+  ],
+  "http_request_hex": "504f5354202f72657461696e65643f713d25324620485454502f312e310d0a636f6e74656e742d6c656e6774683a20390d0a757365722d6167656e743a20757265712f332e342e320d0a6163636570743a202a2f2a0d0a686f73743a203132372e302e302e313a33363435390d0a782d70726f62653a206f6e650d0a782d70726f62653a2074776f0d0a0d0a706f73746564e78cab",
+  "http": {
+    "connections": [
+      {
+        "listener": "retained",
+        "peer": [
+          "127.0.0.1",
+          38646
+        ],
+        "received_monotonic_ns": 1071782051224232,
+        "file": "cases/O096/http-retained/http-retained-000.request.bin",
+        "bytes": 149,
+        "sha256": "b986b3858d51dae6d09179a7acc07fdfbd99509b407c4e0f1c7fe6f0d3d7da5e"
+      }
+    ],
+    "retained_connections": 1,
+    "decoy_connections": 0,
+    "errors": [],
+    "response_sha256": "2ca12b29de1d2035a8a3b30af830d0e0213d24360d9d23b78c4ece2394d040bb",
+    "response_gated_on_preflight": true,
+    "response_sent": true
+  }
+}

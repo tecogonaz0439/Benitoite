@@ -1,5 +1,5 @@
-//! `benitoite test` の CLI のテスト（設計書 06-01「`test` のコマンドライン（初回リリース版）」、06-04「テストの実行」
-//! 「結果の報告」、02-10「実行時エラーと資源の不足の報告」）。
+//! `benitoite test` の CLI のテスト（設計書 06-01「`test` command line (first release)」、06-04「Test execution」
+//! 「Reporting results」、02-10「Reporting runtime errors and resource exhaustion」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(
     clippy::unwrap_used,
@@ -16,6 +16,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use benitoite::cli::{self, CliEnv, Command, DevPanic, ToolCommand};
+use benitoite::modules::EntryForm;
 use benitoite::runtime::heap::HeapConfig;
 use benitoite::runtime::io::services::InterruptSource;
 use benitoite::runtime::run::{NoInterrupt, OutputTarget, StdinSource};
@@ -97,6 +98,7 @@ fn run_with(
         heap: HeapConfig::default(),
         dev_panic: DevPanic::None,
         dev_alloc_stats: false,
+        dev_proof_attempts: false,
     };
     let command = Command::Tool {
         tool: ToolCommand::Test,
@@ -186,7 +188,7 @@ warning: 1 warning emitted
     )
 }
 
-// 関門: 成功と失敗の混じったファイルの文章の形の全体（設計書 06-04「結果の報告」）。
+// 関門: 成功と失敗の混じったファイルの文章の形の全体（設計書 06-04「Reporting results」）。
 // 説明の有無、理由ごとの詳細、捕らえた出力の節、成功したテストの出力を示さないこと、空の行の置き方を一度に確かめる。
 #[test]
 fn mixed_results_are_reported_in_the_text_form() {
@@ -248,7 +250,7 @@ test result: FAILED. 2 passed; 5 failed
     assert_eq!(out.stdout, expected);
 }
 
-// 関門: JSON Lines の項目と順（設計書 06-04「結果の報告」）。`"runtime"` は実行時エラーの報告の
+// 関門: JSON Lines の項目と順（設計書 06-04「Reporting results」）。`"runtime"` は実行時エラーの報告の
 // JSON の項目をそのまま持つ。
 #[test]
 fn json_lines_have_the_fields_in_order() {
@@ -367,7 +369,7 @@ fn a_file_without_tests_writes_only_the_summary() {
     }
 }
 
-// 関門: ディレクトリの下をパスの辞書順に扱い、根を指定したディレクトリにする（設計書 06-01「ディレクトリの指定（初回リリース版）」）。
+// 関門: ディレクトリの下をパスの辞書順に扱い、根を指定したディレクトリにする（設計書 06-01「Specifying directories (first release)」）。
 // 下の階層のファイルが、指定したディレクトリからの名前でモジュールを取り込める。
 #[test]
 fn a_directory_is_expanded_in_path_order_with_itself_as_the_root() {
@@ -410,6 +412,19 @@ fn a_directory_is_expanded_in_path_order_with_itself_as_the_root() {
         assert_eq!(entry.root, root);
         assert_eq!(entry.display_name, path.display().to_string());
     }
+    assert_eq!(
+        entries
+            .iter()
+            .map(|entry| (&entry.requested, entry.form))
+            .collect::<Vec<_>>(),
+        [
+            (&paths[0], EntryForm::SingleFile),
+            (&paths[1], EntryForm::Project),
+            (&paths[1], EntryForm::Project),
+            (&paths[1], EntryForm::Project),
+            (&paths[2], EntryForm::SingleFile),
+        ]
+    );
     let args: Vec<_> = paths.iter().map(|path| path.to_str().unwrap()).collect();
     let repeated = run(&dir, &args);
     assert_eq!(repeated.exit, 0, "{}", repeated.stderr);
@@ -446,7 +461,7 @@ fn tests_of_imported_modules_run_only_when_their_file_is_given() {
 }
 
 // 関門: 同じ入口のテストは準備済みの成果物を共有し、次の入口は実行後に準備する
-// （設計書 02-11「テストの実行」）。入口・依存の再読や全入口の先行準備を出力で検出する。
+// （設計書 02-11「Test execution」）。入口・依存の再読や全入口の先行準備を出力で検出する。
 #[test]
 fn prepared_sources_are_reused_and_the_next_file_is_prepared_after_execution() {
     let dir = Directory::new("prepared");
@@ -1025,7 +1040,7 @@ fn deny_warnings_skips_a_file_with_warnings() {
 }
 
 // 関門: 終了状態は集計の成功数だけで決めず、検査拒否をテスト失敗より、
-// 実行環境の不具合をその両方より優先する（設計書 06-01「`test` のコマンドライン（初回リリース版）」）。
+// 実行環境の不具合をその両方より優先する（設計書 06-01「`test` command line (first release)」）。
 #[test]
 fn exit_status_prioritizes_internal_and_check_errors_over_test_failures() {
     use benitoite::runtime::io::event::{InterruptGuard, Wakeup};
@@ -1141,7 +1156,7 @@ fn max_call_stack_limits_each_test() {
     );
 }
 
-// 関門: 起動したタスクの中の失敗では、起動の履歴の最後の段がテストの関数の名前になる（設計書 02-10「実行時エラーと資源の不足の報告」）。
+// 関門: 起動したタスクの中の失敗では、起動の履歴の最後の段がテストの関数の名前になる（設計書 02-10「Reporting runtime errors and resource exhaustion」）。
 // テストの関数のタスクで起きたときは空の配列。`run` の経路は `main` のまま。
 #[test]
 fn task_origins_end_at_the_test_function() {
@@ -1205,6 +1220,7 @@ fn task_origins_end_at_the_test_function() {
         heap: HeapConfig::default(),
         dev_panic: DevPanic::None,
         dev_alloc_stats: false,
+        dev_proof_attempts: false,
     };
     let command = cli::parse_args(vec![
         OsString::from("run"),
@@ -1220,7 +1236,7 @@ fn task_origins_end_at_the_test_function() {
     );
 }
 
-// 関門: 行き詰まりの報告で、待つ最初のタスクをテストの関数の名前で示す（設計書 02-10「実行時エラーと資源の不足の報告」）。
+// 関門: 行き詰まりの報告で、待つ最初のタスクをテストの関数の名前で示す（設計書 02-10「Reporting runtime errors and resource exhaustion」）。
 #[test]
 fn deadlock_reports_name_the_first_task_after_the_test_function() {
     let dir = Directory::new("deadlock");
@@ -1438,20 +1454,35 @@ fn check_does_not_run_user_code_or_write_result_lines() {
 fn check_report_and_execution_select_the_same_entries_and_functions() {
     use serde_json::{Value, json};
     let dir = Directory::new("selection-parity");
-    dir.write("suite/package.bnt", "language \"0.0.13\"\n");
+    dir.write(
+        "suite/package.bnt",
+        "language \"0.0.14\"\nlimits\n  wasm-fuel \"7\"\nend limits\n",
+    );
     dir.write("suite/Lib/Text.bnt", "public function message() -> String\n  return \"hello\"\nend function\n@test\nfunction libTest() -> Unit\nend function\n");
     dir.write("suite/tests.bnt", "import Lib.Text\n@test\nfunction usesLib() -> Unit uses Assert.Check\n  Assert.equal(actual: Text.message(), expected: \"hello\")\nend function\n");
     dir.write(
         "suite/none.bnt",
         "function helper() -> Unit\nend function\n",
     );
-    dir.write("suite/deps/package.bnt", "language \"0.0.13\"\n");
+    dir.write("suite/deps/package.bnt", "language \"0.0.14\"\n");
     dir.write(
         "suite/deps/tests.bnt",
         "@test\nfunction packageTest() -> Unit\nend function\n",
     );
     dir.write("suite/notes.txt", "not a script\n");
     fs::create_dir(dir.0.join("empty")).unwrap();
+    let invalid_limits = "limits\n  proof-steps \"0\"\nend limits\n";
+    dir.write("broken/package.bnt", invalid_limits);
+    dir.write(
+        "broken/tests.bnt",
+        "@test\nfunction noMain() -> Unit\nend function\n",
+    );
+    dir.write("config-only/package.bnt", invalid_limits);
+    dir.write(
+        "valid-config-only/package.bnt",
+        "limits\n  proof-steps \"1\"\nend limits\n",
+    );
+    fs::create_dir_all(dir.0.join("unreadable-config/package.bnt")).unwrap();
     // 入口ごとに指定番号・表示パス・根・関数列を固定する。表示パスだけでは重複を識別しない。
     let lib_direct = json!([
         0,
@@ -1494,6 +1525,19 @@ fn check_report_and_execution_select_the_same_entries_and_functions() {
             0,
         ),
         (vec!["empty"], json!([]), 0),
+        (vec!["valid-config-only"], json!([]), 0),
+        (
+            vec!["broken/tests.bnt"],
+            json!([[0, "<dir>/broken/tests.bnt", "<dir>/broken", ["noMain"]]]),
+            0,
+        ),
+        (
+            vec!["broken"],
+            json!([[0, "<dir>/broken/tests.bnt", "<dir>/broken", null]]),
+            2,
+        ),
+        (vec!["config-only"], json!([]), 2),
+        (vec!["unreadable-config"], json!([]), 2),
         (
             vec!["suite/none.bnt"],
             json!([[0, "<dir>/suite/none.bnt", "<dir>/suite", []]]),
@@ -1536,6 +1580,12 @@ fn check_report_and_execution_select_the_same_entries_and_functions() {
         ));
     }
     for (paths, expected, exit) in cases {
+        let requested = paths[0];
+        let expected_requests: Vec<_> = paths
+            .iter()
+            .enumerate()
+            .map(|(index, path)| json!({"requestIndex": index, "path": format!("<dir>/{path}")}))
+            .collect();
         let paths: Vec<_> = paths.iter().map(|path| dir.path(path)).collect();
         let mut args: Vec<_> = paths.iter().map(String::as_str).collect();
         args.extend(["--check", "--report=json"]);
@@ -1544,6 +1594,7 @@ fn check_report_and_execution_select_the_same_entries_and_functions() {
         assert_eq!(out.stderr, "");
         let report: Value = serde_json::from_str(&out.stdout).unwrap();
         assert_eq!(report["kind"], "testCheckReport");
+        assert_eq!(report["requestedTargets"], json!(expected_requests));
         assert_eq!(
             report["status"],
             if exit == 0 { "ok" } else { "checkError" }
@@ -1569,7 +1620,10 @@ fn check_report_and_execution_select_the_same_entries_and_functions() {
             assert_eq!(target["targetId"], format!("t{index}"));
             if expected[index][3].is_null() {
                 assert_eq!(target["tests"], Value::Null);
-                assert_eq!(target["sourceId"], Value::Null);
+                assert_eq!(
+                    target["sourceId"].is_null(),
+                    target["entry"] == "<dir>/suite/missing.bnt"
+                );
             } else if expected[index][3] == json!([]) {
                 assert_eq!(target["tests"], json!([]));
             }
@@ -1577,6 +1631,14 @@ fn check_report_and_execution_select_the_same_entries_and_functions() {
             assert_eq!(set["targetId"], target["targetId"]);
             for source in set["sourceIds"].as_array().unwrap() {
                 assert!(source.as_str().unwrap().starts_with(&format!("t{index}:")));
+            }
+            if target["entry"] == "<dir>/suite/Lib/Text.bnt" {
+                let fuel = &target["limits"]["wasmFuel"];
+                if target["root"] == "<dir>/suite" {
+                    assert_eq!(*fuel, json!({"value": 7, "source": "entryPackage"}));
+                } else {
+                    assert_eq!(fuel["source"], "default");
+                }
             }
         }
         let expected_tests: Vec<_> = expected
@@ -1606,9 +1668,31 @@ fn check_report_and_execution_select_the_same_entries_and_functions() {
         let executed = run(&dir, &args);
         assert_eq!(
             executed.exit, exit,
-            "{} {}",
+            "{paths:?}: {} {}",
             executed.stdout, executed.stderr
         );
+        if matches!(requested, "broken" | "config-only" | "unreadable-config") {
+            let diagnostics: Vec<Value> = executed
+                .stderr
+                .lines()
+                .map(|line| serde_json::from_str(line).unwrap())
+                .collect();
+            for diagnostics in [&diagnostics, report["diagnostics"].as_array().unwrap()] {
+                assert_eq!(diagnostics.len(), 1, "{paths:?}: {diagnostics:?}");
+                let diagnostic = &diagnostics[0];
+                let config = format!("<dir>/{requested}/package.bnt");
+                if requested == "unreadable-config" {
+                    assert_eq!(diagnostic["code"], "E0101");
+                    assert_eq!(diagnostic["primary"], Value::Null);
+                    assert!(diagnostic["message"].as_str().unwrap().contains(&config));
+                } else {
+                    assert_eq!(diagnostic["code"], "E0930");
+                    assert_eq!(diagnostic["primary"]["file"], config);
+                    assert_eq!(diagnostic["primary"]["start"]["line"], 2);
+                    assert_eq!(diagnostic["primary"]["start"]["column"], 15);
+                }
+            }
+        }
         let mut lines: Vec<Value> = executed
             .stdout
             .lines()
@@ -1616,7 +1700,7 @@ fn check_report_and_execution_select_the_same_entries_and_functions() {
             .collect();
         assert_eq!(
             lines.pop().unwrap(),
-            json!({"kind":"testSummary", "passed":expected_tests.len(), "failed":0, "filesNotRun":usize::from(exit != 0), "interrupted":false})
+            json!({"kind":"testSummary", "passed":expected_tests.len(), "failed":0, "filesNotRun":expected.as_array().unwrap().iter().filter(|row| row[3].is_null()).count(), "interrupted":false})
         );
         let actual_tests: Vec<_> = lines
             .iter()
@@ -1632,6 +1716,29 @@ fn check_report_and_execution_select_the_same_entries_and_functions() {
         assert_eq!(checked.exit, exit);
         assert_eq!(checked.stdout, "");
         assert_eq!(checked.stderr, executed.stderr);
+        if requested == "config-only" {
+            assert_eq!(
+                report["diagnosticTargets"],
+                json!([{"diagnosticIndex": 0, "targetId": null}])
+            );
+            let root = paths[0].as_str();
+            for options in [
+                vec![root],
+                vec!["--allow-effects=Assert.Check", root],
+                vec!["--doc", root],
+            ] {
+                let out = run(&dir, &options);
+                assert_eq!(out.exit, 2, "{options:?}: {} {}", out.stdout, out.stderr);
+                assert_eq!(out.stdout, "test result: FAILED. 0 passed; 0 failed\n");
+                assert!(out.stderr.contains("E0930"), "{options:?}: {}", out.stderr);
+            }
+            let out = run(&dir, &["--doc", "--check", "--report=json", root]);
+            assert_eq!(out.exit, 2, "{} {}", out.stdout, out.stderr);
+            let doc: Value = serde_json::from_str(&out.stdout).unwrap();
+            assert_eq!(doc["schemaVersion"], 2);
+            assert_eq!(doc["diagnostics"], report["diagnostics"]);
+            assert_eq!(doc["targets"], json!([]));
+        }
     }
 }
 
@@ -1828,7 +1935,7 @@ fn an_unreadable_directory_runs_no_tests() {
     assert_eq!(error.kind(), std::io::ErrorKind::PermissionDenied);
 }
 
-/// 別のプロセスでの中断の要求（07-03「中断の要求のテスト（初回リリース版）」の最後の段落）。
+/// 別のプロセスでの中断の要求（07-03「Interrupt request testing (first release)」の最後の段落）。
 #[cfg(unix)]
 mod process_interrupt {
     use std::io::Read;
@@ -1953,7 +2060,7 @@ fn result_lines_escape_file_names_only_in_text_output() {
 #[test]
 fn directory_walk_skips_settings_and_nested_package_roots() {
     let dir = Directory::new("package-roots");
-    dir.write("package.bnt", "language \"0.0.13\"\n");
+    dir.write("package.bnt", "language \"0.0.14\"\n");
     dir.write(
         "tests.bnt",
         "@test\nfunction rootTest() -> Unit\n()\nend function\n",
@@ -1964,7 +2071,7 @@ fn directory_walk_skips_settings_and_nested_package_roots() {
     );
     dir.write(
         "deps/textkit/package.bnt",
-        "language \"0.0.13\"\npackage Textkit\nend package\n",
+        "language \"0.0.14\"\npackage Textkit\nend package\n",
     );
     dir.write(
         "deps/textkit/tests.bnt",
@@ -2186,6 +2293,31 @@ fn check_report_usage_errors_scan_options_in_both_orders() {
     let dir = Directory::new("report-usage");
     for (options, detail, json) in [
         (
+            vec!["--secrets=/example/private", "--report=json", "--check"],
+            "option `--secrets` is not accepted with `test --check`",
+            true,
+        ),
+        (
+            vec!["--check", "--report=json", "--tmp=~/cache"],
+            "option `--tmp` is not accepted with `test --check`",
+            true,
+        ),
+        (
+            vec!["--check", "--proof-steps=0", "--report=json", "--bogus"],
+            "invalid value `0` for `--proof-steps`",
+            true,
+        ),
+        (
+            vec!["--check", "--bogus", "--report=json", "--proof-steps=0"],
+            "unknown option `--bogus`",
+            true,
+        ),
+        (
+            vec!["--check", "--proof-steps", "--report=json"],
+            "invalid value `` for `--proof-steps`",
+            false,
+        ),
+        (
             vec!["--report=json"],
             "`--report=json` requires `test --check`",
             true,
@@ -2234,6 +2366,26 @@ fn check_report_usage_errors_scan_options_in_both_orders() {
             vec!["--check", "--report=json", "--allow-effects="],
             "option `--allow-effects` is not accepted with `test --check`",
             true,
+        ),
+        (
+            vec!["--preflight=json", "--check", "--report=json"],
+            "option `--preflight` is not accepted with `test --check`",
+            true,
+        ),
+        (
+            vec!["--preflight", "json"],
+            "missing value for `--preflight`",
+            false,
+        ),
+        (
+            vec!["--preflight=xml"],
+            "invalid value `xml` for `--preflight`",
+            false,
+        ),
+        (
+            vec!["--preflight=text", "--preflight=json"],
+            "option `--preflight` may only be specified once",
+            false,
         ),
     ] {
         let mut args = options;
@@ -2318,10 +2470,18 @@ fn check_report_keeps_completed_and_unstarted_targets_on_interrupt() {
                 target["status"],
                 if index < before { "ok" } else { "interrupted" }
             );
+            // 着手しなかった入口に、既定の上限や件数 0 の会計を補わない。
             if index < before {
+                assert_eq!(
+                    target["limits"]["maxCallStack"]["source"], "default",
+                    "{target}"
+                );
                 assert_eq!(target["tests"][0]["function"], "one");
+                assert_eq!(target["proofSteps"]["conditions"]["total"], 0);
             } else {
                 assert_eq!(target["tests"], serde_json::Value::Null);
+                assert_eq!(target["proofSteps"], serde_json::Value::Null);
+                assert_eq!(target.get("limits"), Some(&serde_json::Value::Null));
                 assert_eq!(target["sourceId"], serde_json::Value::Null);
                 assert_eq!(target["processShellReference"], "unknown");
                 assert_eq!(
@@ -2550,6 +2710,88 @@ fn json_lines(out: &Outcome) -> Vec<serde_json::Value> {
         .collect()
 }
 
+// 文書例は元の設定と同じ CLI 指定で検査するため、版 2 では上限欄でなく例の成否で照合する
+// （設計書 06-04「Doc examples」、06-01「Non-executing inspection report for tests」）。
+#[test]
+fn doc_check_uses_the_same_proof_override_as_its_entry() {
+    use serde_json::{Value, json};
+
+    let dir = Directory::new("doc-proof-override");
+    dir.write(
+        "suite/package.bnt",
+        "limits\nproof-steps \"1\"\nend limits\n",
+    );
+    let proof = "function shift(x: Integer{v | v > 0}) -> Integer{v | v > 1}\n  return x + 1\nend function\n";
+    let source = documentation(
+        " test",
+        &format!("{proof}@test\nfunction inline() -> Unit\nend function\n"),
+        None,
+    ) + proof
+        + "@test\nfunction ordinary() -> Unit\nend function\n";
+    let file = dir.write("suite/nested/Docs.bnt", &source);
+    let suite = dir.path("suite");
+
+    for (cli, exit) in [(Some("--proof-steps=3000"), 0), (None, 2)] {
+        let mut args = vec!["--doc", "--check", "--report=json", &suite, &file];
+        args.extend(cli);
+        let out = run(&dir, &args);
+        assert_eq!(out.stderr, "");
+        let report: Value = serde_json::from_str(&out.stdout).unwrap();
+        assert_eq!(out.exit, exit, "{}", report["diagnostics"]);
+        assert_eq!(report["schemaVersion"], 2);
+        assert_eq!(report["executed"], false);
+        assert_eq!(
+            report["requestedTargets"],
+            json!([
+                {"requestIndex": 0, "path": "<dir>/suite"},
+                {"requestIndex": 1, "path": "<dir>/suite/nested/Docs.bnt"}
+            ])
+        );
+        let targets = report["targets"].as_array().unwrap();
+        assert_eq!(targets.len(), 2);
+        for (target, rejected) in targets.iter().zip([exit != 0, false]) {
+            assert_eq!(target["complete"], !rejected, "{target}");
+            let example = &target["docExamples"][0];
+            assert_eq!(example["complete"], !rejected, "{example}");
+            if rejected {
+                assert_eq!(target["tests"], Value::Null);
+                assert_eq!(example["observedDiagnostics"][0]["code"], "E0475");
+                let primary = &example["observedDiagnostics"][0]["primary"];
+                assert_eq!(primary["file"], "<dir>/suite/nested/Docs.bnt");
+                assert_eq!(primary["start"]["offset"], source.find("x + 1").unwrap());
+            } else {
+                assert_eq!(target["tests"][0]["function"], "ordinary");
+                assert_eq!(example["tests"][0]["function"], "inline");
+                assert!(target["tests"][0].get("contracts").is_none());
+                assert!(example["tests"][0].get("contracts").is_none());
+            }
+            for object in [&report, target, example] {
+                for field in ["limits", "proofSteps", "contracts"] {
+                    assert!(object.get(field).is_none(), "{field}: {object}");
+                }
+            }
+        }
+        // 例の位置・対象の結び付けを保ち、入口の形は Target にだけ置く。
+        for (index, (target, (form, source, root))) in targets
+            .iter()
+            .zip([
+                ("project", "projectRoot", "<dir>/suite"),
+                ("singleFile", "entryParent", "<dir>/suite/nested"),
+            ])
+            .enumerate()
+        {
+            assert_eq!(target["requestIndex"], index);
+            assert_eq!(target["entry"], "<dir>/suite/nested/Docs.bnt");
+            assert_eq!(target["root"], root);
+            assert_eq!(target["entryForm"], form);
+            assert_eq!(target["rootSource"], source);
+            let example = &target["docExamples"][0];
+            assert!(example.get("entryForm").is_none(), "{example}");
+            assert!(example.get("rootSource").is_none(), "{example}");
+        }
+    }
+}
+
 #[test]
 fn doc_modes_share_discovery_and_version_two_reports() {
     let dir = Directory::new("doc-modes");
@@ -2570,7 +2812,16 @@ fn doc_modes_share_discovery_and_version_two_reports() {
     source.push_str("//! \x60\x60\x60text\n//! skipped\n//! \x60\x60\x60\n");
     source.push_str("@test\nfunction ordinary() -> Unit\n  return ()\nend function\n");
     let file = dir.write("Docs.bnt", &source);
-    let checked = run(&dir, &["--doc", "--check", "--report=json", &file]);
+    let checked = run(
+        &dir,
+        &[
+            "--doc",
+            "--check",
+            "--report=json",
+            &file,
+            "--proof-steps=7",
+        ],
+    );
     assert_eq!(checked.exit, 0, "{} {}", checked.stdout, checked.stderr);
     assert_eq!(checked.stderr, "");
     let report: serde_json::Value = serde_json::from_str(&checked.stdout).unwrap();
@@ -2703,6 +2954,26 @@ fn doc_prepares_all_entries_and_limits_before_any_execution() {
     assert_eq!(lines.len(), 1);
     assert_eq!(lines[0]["filesNotRun"], 2);
     assert_eq!(lines[0]["passed"], 0);
+    let with_preflight = run(
+        &dir,
+        &[
+            "--doc",
+            "--allow-effects=File.Write",
+            "--diagnostics=json",
+            "--preflight=json",
+            &good,
+            &late,
+        ],
+    );
+    assert_eq!(
+        (
+            with_preflight.exit,
+            with_preflight.stdout,
+            with_preflight.stderr
+        ),
+        (denied.exit, denied.stdout, denied.stderr)
+    );
+    assert!(!dir.0.join("marker.txt").exists());
 
     let allowed = run(
         &dir,
@@ -2878,13 +3149,54 @@ fn doc_report_preserves_partial_unknowns_and_option_rejections() {
     assert_eq!(report["targets"][0]["docExamples"], serde_json::Value::Null);
 }
 
-// 元入口の環境だけを継承し、通常のimport境界・収集範囲・実行入口の制限を保つ。
+// 関門: 文書例だけの既存試験では、同じ対象の通常診断との順序や所属が入れ替わっても検出できない。
 #[test]
-fn doc_inherits_headers_and_directory_root_without_recursing_into_imported_docs() {
-    let dir = Directory::new("doc-environment");
+fn doc_check_report_preserves_entry_then_example_diagnostics() {
+    use serde_json::{Value, json};
+
+    let dir = Directory::new("doc-diagnostic-order");
+    let source = documentation(
+        " check",
+        "function example() -> Integer\n  return missing()\nend function\n",
+        None,
+    ) + "function entry() -> Integer\n  return \"wrong\"\nend function\n";
+    let file = dir.write("Docs.bnt", &source);
+    let run_format = |format| {
+        let out = run(&dir, &["--doc", "--check", format, &file]);
+        assert_eq!(out.exit, 2, "{} {}", out.stdout, out.stderr);
+        out
+    };
+
+    let diagnostics = run_format("--diagnostics=json");
+    let ordinary_output: Vec<Value> = diagnostics
+        .stderr
+        .lines()
+        .map(|line| serde_json::from_str(line).unwrap())
+        .collect();
+    let report: Value = serde_json::from_str(&run_format("--report=json").stdout).unwrap();
+    let codes = |items: &[Value]| items.iter().map(|d| d["code"].clone()).collect::<Vec<_>>();
+    assert_eq!(report["schemaVersion"], 2);
+    assert_eq!(codes(&ordinary_output), [json!("E0401"), json!("E0301")]);
+    assert_eq!(
+        codes(report["diagnostics"].as_array().unwrap()),
+        codes(&ordinary_output)
+    );
+    let example_id = report["targets"][0]["docExamples"][0]["id"]
+        .as_str()
+        .unwrap();
+    assert_eq!(
+        report["diagnosticTargets"],
+        json!([
+            {"diagnosticIndex": 0, "targetId": "t0"},
+            {"diagnosticIndex": 1, "targetId": "t0", "docExampleId": example_id},
+        ])
+    );
+}
+
+fn write_documented_words(dir: &Directory) {
     dir.write(
         "deps/words/package.bnt",
-        "language \"0.0.13\"\npackage Words\nend package\n",
+        "language \"0.0.14\"\npackage Words\nend package\n",
     );
     let imported_doc = documentation(
         " test",
@@ -2893,24 +3205,106 @@ fn doc_inherits_headers_and_directory_root_without_recursing_into_imported_docs(
     );
     dir.write(
         "deps/words/Word.bnt",
-        &(imported_doc.clone() + "public function number() -> Integer\n  return 7\nend function\n"),
+        &(imported_doc + "public function number() -> Integer\n  return 7\nend function\n"),
     );
+}
+
+#[test]
+fn doc_inherits_explicit_entry_headers_without_recursing_into_imported_docs() {
+    let dir = Directory::new("doc-entry-environment");
+    write_documented_words(&dir);
     let source = documentation(
         " test",
         "import Words.Word\n@test\nfunction number() -> Unit uses Assert.Check\n  Assert.equal(actual: Word.number(), expected: 7)\nend function\n",
         None,
-    ) + "language \"0.0.13\"\ndependency Words\n  path \"deps/words\"\nend dependency\n";
-    let file = dir.write("Docs.bnt", &source);
-    let out = run(&dir, &["--doc", "--diagnostics=json", &file]);
+    ) + "language \"0.0.14\"\ndependency Words\n  path \"deps/words\"\nend dependency\n";
+    dir.write("Docs.bnt", &source);
+    let out = run(&dir, &["--doc", "--diagnostics=json", &dir.path("")]);
     assert_eq!(out.exit, 0, "{} {}", out.stdout, out.stderr);
     assert_eq!(json_lines(&out).last().unwrap()["passed"], 1);
+}
 
-    // ディレクトリ選択の共通の根とpackage.bntの依存も引き継ぐ。
+#[test]
+fn doc_inherits_only_settings_observed_by_the_project() {
+    let dir = Directory::new("doc-only-observed-settings");
+    write_documented_words(&dir);
+    let code = "dependency Words\n  path \"deps/words\"\nend dependency\nimport Words.Word\n";
+    dir.write(
+        "Docs.bnt",
+        &(documentation(" check", code, None)
+            + &documentation(" error", code, Some(("diagnostic", "E0933\n")))),
+    );
+    let out = run(&dir, &["--doc", "--check", "--report=json", &dir.path("")]);
+    assert_eq!(out.exit, 2, "{} {}", out.stdout, out.stderr);
+    let report: serde_json::Value = serde_json::from_str(&out.stdout).unwrap();
+    assert_eq!(report["status"], "checkError");
+    for (index, line) in [(0, 2), (1, 8)] {
+        let example = &report["targets"][0]["docExamples"][index];
+        assert_eq!(example["complete"], false);
+        let observed = &example["observedDiagnostics"][0];
+        assert_eq!(observed["code"], "E0933");
+        assert_eq!(observed["primary"]["file"], "<dir>/Docs.bnt");
+        assert_eq!(observed["primary"]["start"]["line"], line);
+        assert_eq!(
+            observed["helps"],
+            serde_json::json!([{
+                "message": "Declare the dependency in the original project entry or its settings, not only in the documentation example. This preparation error cannot satisfy a documentation example's expected static error.",
+                "edits": []
+            }]),
+            "{observed}"
+        );
+    }
+}
+
+#[test]
+fn doc_inherits_original_configuration_diagnostics_but_single_file_reads_no_settings() {
+    let dir = Directory::new("doc-invalid-configuration");
+    dir.write("package.bnt", "limits\n  proof-steps \"0\"\nend limits\n");
+    let file = dir.write(
+        "Docs.bnt",
+        &documentation(
+            " error",
+            "import Missing.Module\n",
+            Some(("diagnostic", "E0318\n")),
+        ),
+    );
+    let out = run(
+        &dir,
+        &["--doc", "--check", "--diagnostics=json", &dir.path("")],
+    );
+    assert_eq!(out.exit, 2, "{} {}", out.stdout, out.stderr);
+    let diagnostics: Vec<serde_json::Value> = out
+        .stderr
+        .lines()
+        .map(|line| serde_json::from_str(line).unwrap())
+        .collect();
+    assert_eq!(diagnostics.len(), 1, "{}", out.stderr);
+    assert_eq!(diagnostics[0]["code"], "E0930");
+    assert_eq!(diagnostics[0]["primary"]["file"], "<dir>/package.bnt");
+    assert_eq!(diagnostics[0]["primary"]["start"]["line"], 2);
+
+    let out = run(&dir, &["--doc", "--check", "--report=json", &file]);
+    assert_eq!(out.exit, 0, "{} {}", out.stdout, out.stderr);
+    let report: serde_json::Value = serde_json::from_str(&out.stdout).unwrap();
+    assert_eq!(report["targets"][0]["docExamples"][0]["complete"], true);
+    assert!(
+        !report["sources"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|source| { source["displayPath"] == "<dir>/package.bnt" })
+    );
+}
+
+// 収集の根から依存を読み、取り込んだモジュールの doc は実行しない（設計書 06-04「Test execution」）。
+#[test]
+fn doc_inherits_headers_and_directory_root_without_recursing_into_imported_docs() {
+    let dir = Directory::new("doc-directory-environment");
+    write_documented_words(&dir);
     dir.write(
         "package.bnt",
-        "language \"0.0.13\"\ndependency Words\n  path \"deps/words\"\nend dependency\n",
+        "language \"0.0.14\"\ndependency Words\n  path \"deps/words\"\nend dependency\n",
     );
-    fs::remove_file(&file).unwrap();
     dir.write("nested/Docs.bnt", &documentation(" test", "import Words.Word\n@test\nfunction number() -> Unit uses Assert.Check\n  Assert.equal(actual: Word.number(), expected: 7)\nend function\n", None));
     let out = run(
         &dir,
@@ -2918,6 +3312,74 @@ fn doc_inherits_headers_and_directory_root_without_recursing_into_imported_docs(
     );
     assert_eq!(out.exit, 0, "{} {}", out.stdout, out.stderr);
     assert_eq!(json_lines(&out).last().unwrap()["passed"], 1);
+
+    let proof = "@proofSteps(1)\nfunction requirePositive(x: Integer) -> Integer{v | 0 < v}\n  return x\nend function\n";
+    let dependency = proof.replace(
+        "function requirePositive",
+        "public function requirePositive",
+    );
+    dir.write("deps/words/Proof.bnt", &dependency);
+    dir.write(
+        "package.bnt",
+        "dependency Words\n  path \"deps/words\"\nend dependency\n",
+    );
+    let source = documentation(
+        " error",
+        &format!("// 雪\n{proof}"),
+        Some(("diagnostic", "E0475\n")),
+    ) + &documentation(
+        " error",
+        "import Words.Proof\n",
+        Some(("diagnostic", "E0475\n")),
+    ) + "language \"0.0.14\"\n";
+    let source = source.replace('\n', "\r\n");
+    dir.write("nested/Docs.bnt", &source);
+    let out = run(&dir, &["--doc", "--check", "--report=json", &dir.path("")]);
+    assert_eq!(out.exit, 0, "{}", out.stderr);
+    let report: serde_json::Value = serde_json::from_str(&out.stdout).unwrap();
+    let examples = report["targets"][0]["docExamples"].as_array().unwrap();
+    assert_eq!(examples.len(), 2);
+    for (example, path, body, proof_line, use_line) in [
+        (&examples[0], "<dir>/nested/Docs.bnt", source.as_str(), 3, 5),
+        (
+            &examples[1],
+            "<dir>/deps/words/Proof.bnt",
+            dependency.as_str(),
+            1,
+            3,
+        ),
+    ] {
+        assert_eq!(example["complete"], true, "{example}");
+        let obs = &example["observedDiagnostics"][0];
+        assert_eq!(obs["code"], "E0475", "{example}");
+        for (location, line, offset) in [
+            (
+                &obs["primary"],
+                use_line,
+                body.find("return x").unwrap() + "return ".len(),
+            ),
+            (
+                &obs["secondary"][0],
+                proof_line,
+                body.find("@proofSteps(").unwrap() + "@proofSteps(".len(),
+            ),
+        ] {
+            assert_eq!(location["file"], path);
+            assert_eq!(location["start"]["line"], line);
+            assert_eq!(location["start"]["offset"], offset);
+            assert_eq!(location["end"]["offset"], offset + 1);
+        }
+    }
+    let sources = report["sources"].as_array().unwrap();
+    for path in ["<dir>/package.bnt", "<dir>/deps/words/package.bnt"] {
+        let copies: Vec<_> = sources
+            .iter()
+            .filter(|entry| entry["displayPath"] == path)
+            .collect();
+        assert_eq!(copies.len(), 3, "{path}");
+        assert_eq!(copies[0]["contentHash"], copies[1]["contentHash"]);
+        assert_eq!(copies[0]["contentHash"], copies[2]["contentHash"]);
+    }
 
     let source = documentation(" error", "import Entry\n", Some(("diagnostic", "E0320\n")))
         + "function main() -> Unit\n  return ()\nend function\n";
@@ -2985,7 +3447,7 @@ fn doc_text_reports_escape_control_characters_in_example_ids() {
 
 // 関門: 実行用コンパイルの回数と Store の隔離を CLI の通常/doc/複数入口で照合する。
 // 外部ランタイム単体のテストでは、test 起動が同じ所有者を渡し忘れる退行を捕まえない。
-// spec: 06-04 テストの実行
+// spec: 06-04 Test execution
 #[test]
 fn external_session_shares_preparation_and_isolates_each_test() {
     let dir = Directory::new("external-session");

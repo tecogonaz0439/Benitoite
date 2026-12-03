@@ -1,77 +1,22 @@
 import Benitoite.Exchange.Convert
+import Benitoite.Exchange.Refined
+import Benitoite.Interval.SurfaceSyntax
+import Benitoite.Interval.UniqueJson
 import Benitoite.Interval.BudgetWhole
 import Benitoite.Interval.EvalClosed
+import Benitoite.Release.Refinement.IntervalReport
 
 /-!
-# interval-corpus 初版1の読者
+# 区間の交換の読者
 
-Surface 14の読者と変換を再利用するが、旧corpus・sidecarの入口は変更しない。
+区間 corpus の埋め込み表層を読み、型の篩を消して区間の構文へ写す。
 受理済みprofileはbase/flow/width/range/domain。標準表は明示した宣言と規則を照合する。
 交換の検証は解析予算の外側で行う。番号の全列挙を解析の事前走査には使わない
-（設計書07-04「区間解析の独立交換の読者」）。
+（設計書07-04「Standalone exchange reader for interval analysis」）。
 -/
 namespace Benitoite.Interval.Exchange
 open Lean
 open Benitoite.Release Benitoite.Surface
-
-/- Json.parseは同じ欄の後の値を残す。重複を消す前に拒否するため、文字列と数値の
-トークンは既存のJSON読者を使い、容器の読み取りだけをここで定める。 -/
-namespace UniqueJson
-open Std.Internal.Parsec Std.Internal.Parsec.String
-
-mutual
-  private partial def value : Parser Json := do
-    let c ← peek!
-    if c == '{' then
-      skip; ws
-      if (← peek!) == '}' then
-        skip; ws
-        return Json.mkObj []
-      object []
-    else if c == '[' then
-      skip; ws
-      if (← peek!) == ']' then
-        skip; ws
-        return .arr #[]
-      array #[]
-    else
-      Json.Parser.anyCore
-
-  private partial def object (fields : List (String × Json)) : Parser Json := do
-    Json.Parser.lookahead (· == '"') "object key"
-    skip
-    let key ← Json.Parser.str
-    if fields.any (·.1 == key) then fail s!"duplicate JSON field: {key}"
-    ws
-    Json.Parser.lookahead (· == ':') ":"
-    skip; ws
-    let item ← value
-    let fields := (key, item) :: fields
-    let c ← any
-    if c == '}' then
-      ws
-      return Json.mkObj fields.reverse
-    else if c == ',' then
-      ws
-      object fields
-    else fail "expected ',' or '}'"
-
-  private partial def array (items : Array Json) : Parser Json := do
-    let item ← value
-    let c ← any
-    if c == ']' then
-      ws
-      return .arr (items.push item)
-    else if c == ',' then
-      ws
-      array (items.push item)
-    else fail "expected ',' or ']'"
-end
-
-/-- 生のJSONのすべての容器で重複欄を検査する入口。 -/
-def parse (raw : String) : Except String Json :=
-  (do ws; let j ← value; eof; pure j : Parser Json).run raw
-end UniqueJson
 
 /-- 必須欄を補完せず、すべての階層で余剰欄を拒否する。 -/
 private def fields (label : String) (keys : List String) (j : Json) : Except String Unit := do
@@ -91,10 +36,6 @@ private def fieldsOptional (label : String) (required optional : List String) (j
 
 /-- Surfaceの復号器が読まなかった欄・曖昧な構成子も、深い位置で拒否する。 -/
 private def surface [FromJson α] [ToJson α] (j : Json) : Except String α := do
-  -- 埋め込みの Surface は版14（範囲のない旧版）か版15である。版14は `decodeCorpus` が範囲の欄を全て拒否してあり、
-  -- 欠けた欄に明示の Top と空の範囲の列を加えてから読む。版15は欠けた欄がないことを `decodeCorpus` が確かめてあり、
-  -- この変換は何も変えない（`Exchange.legacyRangesMissing`。設計書 07-04「交換の形式の版」）。
-  let j := Benitoite.Exchange.legacyRangesMissing j
   let value : α ← fromJson? j
   if toJson value != j then throw "noncanonical Surface fields or constructor"
   pure value
@@ -135,9 +76,85 @@ def readInterval (j : Json) (kind : IntKind := .integer64) : Except String (Inte
 private def unique [BEq α] (label : String) (xs : List α) : Except String Unit := do
   if xs.eraseDups.length != xs.length then throw s!"duplicate {label}"
 
+private def sourceBodyOwner (key : String) : Except String (Option String) := do
+  if key.isEmpty then throw "empty body key"
+  match key.splitOn "%body:" with
+  | [_] => pure none
+  | [owner, suffix] =>
+    let [preorder, ordinal] := suffix.splitOn ":" | throw "invalid separate body key"
+    if owner.isEmpty then throw "empty separate body owner"
+    let _ ← decimalNat (toJson preorder)
+    let _ ← decimalNat (toJson ordinal)
+    pure (some owner)
+  | _ => throw "invalid separate body key"
+
+private def sourceInputs (kind : String) (version : Nat) (raw : String) :
+    Except String (List Json) := do
+  let j ← UniqueJson.parse raw
+  if (← j.getObjValAs? String "kind") != kind then throw "unexpected source artifact kind"
+  if (← j.getObjValAs? Nat "version") != version then throw "unsupported source artifact version"
+  pure (← (← j.getObjVal? "inputs").getArr?).toList
+
+private def requiredSourceField (j : Json) (key : String) : Except String Json := do
+  let .ok value := j.getObjVal? key | throw s!"missing source field: {key}"
+  pure value
+
+/-- 生の Rust 観測の在庫で、全体・元定義・別本体とその所有キーを検査する。 -/
+def validateSourceObservations (raw : String) : Except String Unit := do
+  for input in ← sourceInputs "interval-source-observations" 2 raw do
+    let rows ← input.getObjValAs? (Array Json) "bodies"
+    let mut keys := []
+    let mut whole := false
+    for row in rows do
+      if whole then throw "observation after whole"
+      let kind ← (← requiredSourceField row "kind").getStr?
+      let key ← (← requiredSourceField row "definition").getStr?
+      if kind == "whole" then
+        if !key.isEmpty then throw "nonempty whole observation key"
+        whole := true
+      else
+        if kind != "definition" && kind != "separate" then throw "unknown observation kind"
+        if (← sourceBodyOwner key).isSome != (kind == "separate") then
+          throw "observation kind does not match body key"
+        let state ← (← requiredSourceField row "coverage").getStr?
+        if state != "Prepared" && !(state.startsWith "Stopped(" && state.endsWith ")" &&
+            state.length > "Stopped()".length) then throw "invalid interval coverage"
+        keys := key :: keys
+    if !whole then throw "missing whole observation"
+    unique "observation body" keys
+
+/-- 生の Rust manifest の除外の各行で、必須欄・所有キー・件数を検査する。 -/
+def validateSourceExclusions (raw : String) : Except String Unit := do
+  for input in ← sourceInputs "interval-source-manifest" 1 raw do
+    let rows ← (← requiredSourceField input "excluded").getArr?
+    let mut definitions := []
+    let mut count := 0
+    for row in rows do
+      fields "source exclusion" ["definition", "reasons", "bodies"] row
+      let defName ← row.getObjValAs? String "definition"
+      if (← sourceBodyOwner defName).isSome then throw "excluded separate body as definition"
+      let reasons ← row.getObjValAs? (List String) "reasons"
+      if reasons != ["outsideGeneratedTester"] && reasons != ["outsideRangeVariable"] &&
+          reasons != ["outsideGeneratedTester", "outsideRangeVariable"] then
+        throw "unsupported or unordered source exclusion reasons"
+      let bodies ← row.getObjValAs? (List String) "bodies"
+      let root :: children := bodies | throw "missing excluded root"
+      if root != defName then throw "excluded root does not match definition"
+      for key in children do
+        if (← sourceBodyOwner key) != some defName then throw "wrong excluded body owner"
+      unique "excluded body" bodies
+      definitions := defName :: definitions
+      count := count + bodies.length
+    unique "excluded definition" definitions
+    let counts ← input.getObjVal? "counts"
+    if (← decimalNat (← counts.getObjVal? "excludedDefinitions")) != rows.size then
+      throw "excluded definition count differs"
+    if (← decimalNat (← counts.getObjVal? "excludedBodies")) != count then
+      throw "excluded body count differs"
+
 private def readType (j : Json) : Except String Ty := do
   let ty : Benitoite.Exchange.Ty ← surface j
-  ty.toRelease
+  pure (SurfaceSyntax.eraseTy (← ty.toRelease))
 
 private def readCap (j : Json) : Except String Budget.Cap := do
   fields "cap" ["operations", "items"] j
@@ -206,7 +223,7 @@ private def readOperation (standards : List StandardBinding) (j : Json) : Except
     if (IntKind.ofType type).isNone then throw "warning requires integer type"
     return .neg type
   fields "operation" ["binary", "type"] j
-  let op ← Benitoite.Exchange.binOp (← j.getObjValAs? String "binary")
+  let op := SurfaceSyntax.eraseBinOp (← Benitoite.Exchange.binOp (← j.getObjValAs? String "binary"))
   let type ← readType (← j.getObjVal? "type")
   if (IntKind.ofType type).isNone then throw "warning requires integer type"
   return .binary op type
@@ -219,7 +236,7 @@ private def readWarning (standards : List StandardBinding) (j : Json) : Except S
     | "outsideDomain" => pure .outsideDomain | _ => throw "unknown warning cause"
   pure ⟨← readKey (← j.getObjVal? "key"), operation, cause⟩
 
-/-- 正常値の直積・失敗可能性・候補・停止・実消費。解析結果から期待値を作らない。 -/
+/-- 正常値・返却値の区間、失敗可能性・候補・停止・実消費を独立に指定する。 -/
 structure Expected where
   integer : Interval
   boolean : Bool × Bool
@@ -228,10 +245,12 @@ structure Expected where
   warnings : List IntervalWarning
   coverage : BudgetAnalysis.Coverage
   after : Budget.State
+  widths : Json
+  nonIntegerOther : Bool
+  returnedInteger : Interval
+  returnedWidths : Json
   independent : List Json := []
   context : Option Json := none
-  widths : Option Json := none
-  nonIntegerOther : Option Bool := none
 
 /-- 正常範囲の期待と、解析を始めなかったことの期待を区別する。 -/
 inductive BodyExpected where
@@ -260,12 +279,12 @@ def coverageJson : BudgetAnalysis.Coverage → Json
   | .stopped reason => Json.mkObj [("stopped", haltJson reason)]
 
 def typeJson (type : Ty) : Json :=
-  match Benitoite.Exchange.fromTy [] type with
+  match Benitoite.Exchange.fromTy [] (Benitoite.Release.Refinement.embedTy type) with
   | .ok value => toJson value
   | .error reason => Json.mkObj [("unavailableType", toJson reason)]
 
 def operationJson : TargetOperation → Json
-  | .binary op type => Json.mkObj [("binary", toJson (Benitoite.Exchange.operatorName (.binary op))), ("type", typeJson type)]
+  | .binary op type => Json.mkObj [("binary", toJson (Benitoite.Exchange.operatorName (.binary (SurfaceSyntax.liftBinOp op)))), ("type", typeJson type)]
   | .neg type => Json.mkObj [("neg", typeJson type)]
   | .standard binding => Json.mkObj [("standard", toJson binding.declaration)]
 
@@ -282,19 +301,12 @@ def stateJson (state : Budget.State) : Json := Json.mkObj [
   ("whole", Json.mkObj [("operations", toJson (toString state.whole.operations)),
     ("saved", toJson (toString state.whole.saved)), ("peak", toJson (toString state.whole.peak))])]
 
-private def readWidths (j : Json) : Except String Json := do
-  fields "widths" (widthKinds.map kindName) j
+private def readWidths (key : String) (j : Json) : Except String Json := do
+  let widths ← j.getObjVal? key
+  fields key (widthKinds.map kindName) widths
   let values ← widthKinds.mapM fun kind => do
-    pure (kindName kind, intervalJson (← readInterval (← j.getObjVal? (kindName kind)) kind))
+    pure (kindName kind, intervalJson (← readInterval (← widths.getObjVal? (kindName kind)) kind))
   pure (Json.mkObj values)
-
-private def readWidthFields (profile : String) (j : Json) : Except String (Option Json × Option Bool) := do
-  if ["base", "flow"].contains profile then
-    if (j.getObjVal? "widths").isOk || (j.getObjVal? "nonIntegerOther").isOk then
-      throw "width fields require width/range/domain profile"
-    return (none, none)
-  return (some (← readWidths (← j.getObjVal? "widths")),
-    some (← j.getObjValAs? Bool "nonIntegerOther"))
 
 private def readContextExpected (j : Json) : Except String Json := do
   fields "analysis context" ["budget", "next", "identities", "unsupported"] j
@@ -305,20 +317,21 @@ private def readContextExpected (j : Json) : Except String Json := do
     ("unsupported", toJson (← j.getObjValAs? Bool "unsupported"))])
 
 /-- 独立入力は親の出力から区別し、保存順・元キー・未知理由を照合する。 -/
-private def readIndependentExpected (profile : String) (standards : List StandardBinding) (j : Json) : Except String Json := do
-  fieldsOptional "independent expected" ["key", "integer", "boolean", "other", "warnings", "coverage"] ["widths", "nonIntegerOther"] j
-  let (widths, nonIntegerOther) ← readWidthFields profile j
+private def readIndependentExpected (standards : List StandardBinding) (j : Json) : Except String Json := do
+  fields "independent expected" ["key", "integer", "boolean", "other", "widths", "nonIntegerOther",
+    "returnedInteger", "returnedWidths", "warnings", "coverage"] j
   let boolean ← (← j.getObjVal? "boolean").getArr?
   if boolean.size != 2 then throw "boolean range must have two flags"
   let flags : List Bool ← boolean.toList.mapM fromJson?
   let warnings ← (← (← j.getObjVal? "warnings").getArr?).toList.mapM (readWarning standards)
-  pure (Json.mkObj ([("key", keyJson (← readKey (← j.getObjVal? "key"))),
+  pure (Json.mkObj [("key", keyJson (← readKey (← j.getObjVal? "key"))),
     ("integer", intervalJson (← readInterval (← j.getObjVal? "integer"))),
     ("boolean", toJson flags), ("other", toJson (← j.getObjValAs? Bool "other")),
+    ("widths", ← readWidths "widths" j), ("nonIntegerOther", toJson (← j.getObjValAs? Bool "nonIntegerOther")),
+    ("returnedInteger", intervalJson (← readInterval (← j.getObjVal? "returnedInteger"))),
+    ("returnedWidths", ← readWidths "returnedWidths" j),
     ("warnings", toJson (warnings.map warningJson)),
-    ("coverage", coverageJson (← readCoverage (← j.getObjVal? "coverage")))] ++
-      (widths.toList.map fun w => ("widths", w)) ++
-      (nonIntegerOther.toList.map fun b => ("nonIntegerOther", toJson b))))
+    ("coverage", coverageJson (← readCoverage (← j.getObjVal? "coverage")))])
 
 /-- 具体値の期待は整数の幅と、構造値の所有元・構成子・型引数を保持する。 -/
 private def readConcreteExpected : Nat → Json → Except String Json
@@ -411,10 +424,14 @@ private def readEvaluationExpected (standards : List StandardBinding) (j : Json)
   pure (Json.mkObj [("outcome", ← readOutcomeExpected (← j.getObjVal? "outcome")),
     ("trace", toJson (← (← (← j.getObjVal? "trace").getArr?).toList.mapM (readEventExpected standards)))])
 
+/-- 比較を構成する五つのプロファイル。解析結果の必須欄は共通である。 -/
+def requiredProfiles : List String := ["base", "flow", "width", "range", "domain"]
+
 /-- 解析を実行せず、独立に指定した期待結果を読む。 -/
 def readExpected (j : Json) (profile : String := "base") (standards : List StandardBinding := []) : Except String Expected := do
-  fieldsOptional "expected" ["integer", "boolean", "other", "mayFail", "warnings", "coverage", "after"] ["independent", "context", "widths", "nonIntegerOther"] j
-  let (widths, nonIntegerOther) ← readWidthFields profile j
+  if !requiredProfiles.contains profile then throw "unsupported interval profile"
+  fieldsOptional "expected" ["integer", "boolean", "other", "mayFail", "warnings", "coverage", "after",
+    "widths", "nonIntegerOther", "returnedInteger", "returnedWidths"] ["independent", "context"] j
   let boolean ← (← j.getObjVal? "boolean").getArr?
   if boolean.size != 2 then throw "boolean range must have two flags"
   pure ⟨← readInterval (← j.getObjVal? "integer"),
@@ -422,12 +439,14 @@ def readExpected (j : Json) (profile : String := "base") (standards : List Stand
     ← j.getObjValAs? Bool "other", ← j.getObjValAs? Bool "mayFail",
     ← (← (← j.getObjVal? "warnings").getArr?).toList.mapM (readWarning standards),
     ← readCoverage (← j.getObjVal? "coverage"), ← readState (← j.getObjVal? "after"),
+    ← readWidths "widths" j, ← j.getObjValAs? Bool "nonIntegerOther",
+    ← readInterval (← j.getObjVal? "returnedInteger"), ← readWidths "returnedWidths" j,
     ← match j.getObjVal? "independent" with
       | .error _ => pure []
-      | .ok value => (← value.getArr?).toList.mapM (readIndependentExpected profile standards),
+      | .ok value => (← value.getArr?).toList.mapM (readIndependentExpected standards),
     ← match j.getObjVal? "context" with
       | .error _ => pure none
-      | .ok value => some <$> readContextExpected value, widths, nonIntegerOther⟩
+      | .ok value => some <$> readContextExpected value⟩
 
 private def readBodyExpected (profile : String) (standards : List StandardBinding) (j : Json) : Except String BodyExpected := do
   if let .ok stop := j.getObjVal? "notAnalyzed" then
@@ -474,6 +493,7 @@ private def readInputExpected (j : Json) : Except String Json := do
 /-- 根の本体と、その元の全出現の型・対象演算の対応。 -/
 structure Definition where
   input : BudgetWhole.Definition
+  rangeParams : List Benitoite.Scope.Domain.Kind
   type : Ty
   types : List (OperationKey × Ty)
   sourceKeys : List OperationKey
@@ -552,7 +572,7 @@ private def readStandard (profile : String) (j : Json) : Except String StandardB
     if [names.owner, names.checkedConstructor, names.result, names.error, names.ok, names.err,
         names.invalidBounds, names.outOfRange].any String.isEmpty then throw "empty Range identity"
     let record : Benitoite.Exchange.RecordConDecl ← surface (← n.getObjVal? "record")
-    let recordArgs ← record.args.mapM Benitoite.Exchange.Ty.toRelease
+    let recordArgs ← record.args.mapM fun a => SurfaceSyntax.eraseTy <$> a.toRelease
     if record.data != names.owner || record.ntys != 0 ||
         record.fields != ["minimum", "maximum", "value"] || recordArgs.map typeJson != (List.replicate 3 (.base .integer)).map typeJson then
       throw "invalid Range record declaration"
@@ -565,7 +585,7 @@ private def readStandard (profile : String) (j : Json) : Except String StandardB
   let owner ← r.getObjValAs? String "owner"
   let constructor ← r.getObjValAs? String "constructor"
   let record : Benitoite.Exchange.RecordConDecl ← surface (← r.getObjVal? "record")
-  let recordArgs ← record.args.mapM Benitoite.Exchange.Ty.toRelease
+  let recordArgs ← record.args.mapM fun a => SurfaceSyntax.eraseTy <$> a.toRelease
   if owner.isEmpty || constructor.isEmpty || record.data != owner || record.ntys != 0 ||
       record.fields != ["minimum", "maximum", "value"] || recordArgs.map typeJson != (List.replicate 3 (.base .integer)).map typeJson then
     throw "invalid Range record declaration"
@@ -577,9 +597,15 @@ private def readApiAt (j : Json) : Except String (OperationKey × String) := do
   pure (← readKey (← j.getObjVal? "key"), ← j.getObjValAs? String "declaration")
 
 /-- 親・独立入力・別本体の期待でも、元の出現と演算の一致を失わない。 -/
-private def validateExpected (env : AbstractEnv) (occurrences : List (OperationKey × Benitoite.Surface.Expr))
+private def validateExpected (env : AbstractEnv) (definition : String)
+    (occurrences : List (OperationKey × Benitoite.Surface.Expr))
     (bodyExpected : BodyExpected) : Except String Unit := do
   let .analyzed expected := bodyExpected | return ()
+  if let some context := expected.context then
+    let next ← readKey (← context.getObjVal? "next")
+    let identities ← (← (← context.getObjVal? "identities").getArr?).toList.mapM readKey
+    if next.definition != definition || identities.any (·.definition != definition) then
+      throw "analysis context key outside definition"
   let validateWarnings := fun (warnings : List IntervalWarning) => do
     unique "warning key and cause" (warnings.map fun w =>
       (keyId w.key, match w.cause with | .zeroDivisor => 0 | .overflow => 1 | .outsideDomain => 2))
@@ -598,9 +624,10 @@ private def validateExpected (env : AbstractEnv) (occurrences : List (OperationK
     if !occurrences.any (·.1 == key) then throw "independent input key outside definition"
     validateWarnings (← (← (← child.getObjVal? "warnings").getArr?).toList.mapM (readWarning env.standards))
 
-private def readDefinition (profile : String) (env : AbstractEnv) (module : String) (constants : List (String × Benitoite.Surface.Expr)) (j : Json) :
+private def readDefinition (profile : String) (env : AbstractEnv) (module : String) (constants : List (String × Benitoite.Release.Refinement.Surface.Expr)) (j : Json) :
     Except String Definition := do
-  fieldsOptional "definition" ["name", "kind", "params", "type", "body", "types", "sourceKeys", "expected"] ["evaluation"] j
+  fieldsOptional "definition" ["name", "kind", "rangeParams", "params", "type", "body", "types",
+    "sourceKeys", "expected"] ["evaluation"] j
   let name ← j.getObjValAs? String "name"
   let ordinary := name.startsWith (module ++ ".") && name != module ++ "." && !name.contains '%'
   let method := match name.splitOn ":" with
@@ -611,12 +638,14 @@ private def readDefinition (profile : String) (env : AbstractEnv) (module : Stri
   let kind ← match ← j.getObjValAs? String "kind" with
     | "function" => pure BodyKind.function | "constant" => pure .constant
     | _ => throw "unknown root body kind"
+  let rangeParams ← j.getObjValAs? (List Benitoite.Scope.Domain.Kind) "rangeParams"
+  if kind == .constant && !rangeParams.isEmpty then throw "constant cannot have range parameters"
   let params ← (← (← j.getObjVal? "params").getArr?).toList.mapM readType
   if kind == .constant && !params.isEmpty then throw "constant cannot have parameters"
   let type ← readType (← j.getObjVal? "type")
   let body : Benitoite.Exchange.Block ← surface (← j.getObjVal? "body")
   Benitoite.Exchange.validateIntegerConstants (toJson body)
-  let body ← body.toSurface constants
+  let body := SurfaceSyntax.eraseBlock (← body.toSurface constants)
   let rawTypes ← (← j.getObjVal? "types").getArr?
   let types ← rawTypes.toList.mapM readTypedKey
   unique "type key" (types.map (keyId ∘ Prod.fst))
@@ -631,13 +660,13 @@ private def readDefinition (profile : String) (env : AbstractEnv) (module : Stri
     if (targetOperationAt env k e).isSome then some k else none
   if sourceKeys.map keyId != targets.map keyId then throw "missing or invalid target correspondence"
   let expected ← readBodyExpected profile env.standards (← j.getObjVal? "expected")
-  validateExpected env occurrences expected
-  pure ⟨⟨name, kind, params, body, env⟩, type, types, sourceKeys, expected,
+  validateExpected env name occurrences expected
+  pure ⟨⟨name, kind, params, body, env⟩, rangeParams, type, types, sourceKeys, expected,
     ← match j.getObjVal? "evaluation" with
       | .error _ => pure none
       | .ok value => some <$> readEvaluationExpected env.standards value⟩
 
-private def readModule (profile : String) (env : AbstractEnv) (constants : List (String × Benitoite.Surface.Expr))
+private def readModule (profile : String) (env : AbstractEnv) (constants : List (String × Benitoite.Release.Refinement.Surface.Expr))
     (entry : Bool) (j : Json) : Except String Module := do
   fields "module" ["name", "definitions"] j
   let name ← j.getObjValAs? String "name"
@@ -671,14 +700,16 @@ private def readInput (profile : String) (j : Json) : Except String Input := do
       standards := standards
       apiAt := fun key => (apiAt.find? (fun row => row.1 == key)).map Prod.snd }
   let constants ← (← (← j.getObjVal? "constants").getArr?).toList.mapM fun raw => do
-    let c : Benitoite.Exchange.ConstantEntry ← surface raw
+    -- 区間の独立交換には証明の上限の欄がない。厳密な照合は旧来の欄に対して行う。
+    fields "constant" ["package", "name", "ty", "body"] raw
+    let c : Benitoite.Exchange.ConstantEntry ← surface (raw.setObjVal! "effectiveProofSteps" Json.null)
     Benitoite.Exchange.validateIntegerConstants raw
     let _ ← c.ty.toRelease
     pure c
   unique "constant" (constants.map (·.name))
   let (_, expanded) ← (constants.forM fun c => Benitoite.Exchange.expandConstant constants c.name).run {}
   -- 実行開始のモジュールだけが空名を持つ。元の定義キーの先頭の . を保つ。
-  -- （設計書 07-04「区間解析の独立交換の読者」）。
+  -- （設計書 07-04「Standalone exchange reader for interval analysis」）。
   let modules ← (← (← j.getObjVal? "modules").getArr?).toList.zipIdx.mapM fun (raw, index) =>
     readModule profile env expanded.cache (index == 0) raw
   unique "module" (modules.map (·.name))
@@ -709,7 +740,7 @@ private def readInput (profile : String) (j : Json) : Except String Input := do
   for (definition, expected) in expectedBodies do
     let some entry := embedded.find? (·.definition == definition)
       | throw "expected body outside embedded manifest"
-    validateExpected (BudgetWhole.entryEnv entry env)
+    validateExpected (BudgetWhole.entryEnv entry env) definition
       (numbered (bodyRootKey definition) (bodyRoot entry.body)) expected
   pure ⟨name, ← decimalNat (← j.getObjVal? "fuel"), ← readLimits (← j.getObjVal? "limits"),
     ← readState (← j.getObjVal? "initial"), constants, modules, expectedBodies,
@@ -717,29 +748,33 @@ private def readInput (profile : String) (j : Json) : Except String Input := do
       | .error _ => pure none
       | .ok value => some <$> readInputExpected value⟩
 
+/-- 独立した区間の入力と報告の版（設計書 07-04「Standalone exchange reader for interval analysis」）。 -/
+def exchangeVersion : Nat := 3
+
+/-- 区間の交換が埋め込む表層の形の版。通常の corpus の交換の版とは別に定める
+（設計書 07-04「Exchange format versions」）。 -/
+def embeddedSurfaceVersion : Nat := 18
+
 /-- JSONからの復号。生の入力には重複欄を失わないreadCorpusを使う。 -/
 def decodeCorpus (j : Json) : Except String Corpus := do
   fields "interval corpus" ["kind", "version", "surfaceVersion", "traversalVersion", "profile", "inputs"] j
   if (← j.getObjValAs? String "kind") != "interval-corpus" then throw "unknown corpus kind"
-  if (← j.getObjValAs? Nat "version") != 1 then throw "unsupported interval corpus version"
+  if (← j.getObjValAs? Nat "version") != exchangeVersion then throw "unsupported interval corpus version"
   let surfaceVersion ← j.getObjValAs? Nat "surfaceVersion"
-  if surfaceVersion != 14 && surfaceVersion != 15 then throw "unsupported Surface version"
-  if surfaceVersion == 14 then
-    -- 範囲のない旧版。埋め込みの Surface に範囲の欄を置かせない。
-    Benitoite.Exchange.rejectFields Benitoite.Exchange.rangeFields j
-  else
-    -- 版15は範囲の欄を必須とし、範囲の変数を置かせず、範囲の正規形を確かめる（L50.2）。
-    Benitoite.Exchange.rejectFields ["rvar"] j
-    Benitoite.Exchange.validateRanges 0 j
-    if Benitoite.Exchange.legacyRangesMissing j != j then throw "missing range fields in Surface 15"
+  if surfaceVersion != embeddedSurfaceVersion then
+    throw "unsupported Surface version; regenerate with the current exchange version"
+  -- 定義の rangeParams の配列長を宣言の深さとして使う。欄の有無と要素の種類は readDefinition で照合する。
+  -- 定義の外は深さ 0 から検査し、固定範囲の整形式と正規形も確認する。
+  Benitoite.Exchange.validateRanges 0 j
   if (← j.getObjValAs? Nat "traversalVersion") != 1 then throw "unsupported traversal version"
   let profile ← j.getObjValAs? String "profile"
-  if !["base", "flow", "width", "range", "domain"].contains profile then throw "unsupported interval profile"
-  let inputs ← (← (← j.getObjVal? "inputs").getArr?).toList.mapM (readInput profile)
+  if !requiredProfiles.contains profile then throw "unsupported interval profile"
+  -- Result の構成子の名前は、コーパスの交換と同じく篩付きの表層の名前へ写して読む。
+  let inputs ← (← (Benitoite.Exchange.CanonicalNames.resultJson j).getObjVal? "inputs" >>= Json.getArr?).toList.mapM (readInput profile)
   unique "input" (inputs.map (·.name))
   pure ⟨inputs, profile⟩
 
-/-- 生のinterval-corpus初版1を、重複欄を失わずに読む。 -/
+/-- 生の区間の交換を、重複欄を失わずに読む。 -/
 def readCorpus (raw : String) : Except String Corpus := do
   decodeCorpus (← UniqueJson.parse raw)
 
@@ -751,49 +786,88 @@ structure Comparison where
 
 private def countJson (n : Nat) : Json := toJson (toString n)
 
-private def widthsJson (value : BaseApprox) : Json :=
+private def widthsJson (value : BaseValueApprox) : Json :=
   Json.mkObj (widthKinds.map fun kind => (kindName kind, intervalJson (value.rangeKind kind)))
 
-private def approximationJson (value : BaseApprox) : List (String × Json) := [
+private def approximationJson (value returned : BaseValueApprox) : List (String × Json) := [
   ("integer", intervalJson value.integer), ("boolean", toJson [value.boolean.1, value.boolean.2]),
   ("other", toJson value.other), ("widths", widthsJson value),
-  ("nonIntegerOther", toJson value.nonIntegerOther)]
+  ("nonIntegerOther", toJson value.nonIntegerOther),
+  ("returnedInteger", intervalJson returned.integer), ("returnedWidths", widthsJson returned)]
 
 private def contextJson (ctx : BudgetAnalysis.Context) : Json := Json.mkObj [
   ("budget", stateJson ctx.budget), ("next", keyJson ctx.next),
   ("identities", toJson (ctx.identitiesRev.reverse.map (keyJson ∘ Prod.fst))),
   ("unsupported", toJson ctx.unsupported)]
 
-private def independentJson (extended : Bool) (value : BudgetAnalysis.IndependentResult) : Json :=
-  let approx := match value.result with | .ok approx => approx | .error _ => baseUnknown
+private def independentJson (value : BudgetAnalysis.IndependentResult) : Json :=
   let coverage := match value.result with
     | .error reason => BudgetAnalysis.Coverage.stopped reason
     | .ok _ => if value.unsupported then .unsupported else .complete
-  Json.mkObj ((approximationJson approx).filter (fun p => extended || !["widths", "nonIntegerOther"].contains p.1) ++ [("key", keyJson value.key),
+  Json.mkObj (approximationJson value.approx.normalValue value.returned ++ [("key", keyJson value.key),
     ("warnings", toJson (value.warningsRev.reverse.map warningJson)),
     ("coverage", coverageJson coverage)])
 
-private def actualJson (extended : Bool) (output : BudgetAnalysis.Report) : Json :=
-  Json.mkObj (approximationJson output.approx ++ [
-    ("mayFail", toJson output.approx.mayFail),
+/-- 別本体の型は元の全型表から読む。評価器の型推測や期待値から補わない。 -/
+private def blockResultType (types : List (OperationKey × Ty)) : OperationKey → Block → Option Ty
+  | key, .last _ => (types.find? (·.1 == key)).map Prod.snd
+  | _, .empty | _, .lastBind .. | _, .lastDiscard .. | _, .lastPat .. => some (.base .unit)
+  | key, .builderBind _ rest => blockResultType types key rest
+  | key, .bind _ _ source rest | key, .bindPat _ _ _ source rest
+  | key, .discard source rest | key, .seq source rest =>
+    blockResultType types (advanceKey key (surfaceSize source)) rest
+
+private def reportedBodyTypes (input : Input) (name : String) : Option (Ty × Ty) := do
+  let definitions := input.modules.flatMap (·.definitions)
+  if let some root := definitions.find? (·.input.name == name) then return (root.type, root.type)
+  let (owner, entry) ← definitions.findSome? fun d =>
+    ((bodyManifest d.input.name d.input.body).find? (·.definition == name)).map (d, ·)
+  let normalType ← blockResultType owner.types ⟨owner.input.name, entry.parentStart⟩ entry.body
+  if entry.kind == .lazy then return (normalType, normalType)
+  -- ラムダ自身と、その内側の節の return には最も内側のラムダの宣言型を使う。
+  let returnType := (numbered (bodyRootKey owner.input.name) (bodyRoot owner.input.body)).foldl
+    (fun ret (key, expr) => match expr with
+      | .lam _ _ result _ _ =>
+        if key.surfacePreorder ≤ entry.owner.surfacePreorder &&
+            entry.owner.surfacePreorder < key.surfacePreorder + surfaceSize expr then result else ret
+      | _ => ret) owner.type
+  return (normalType, returnType)
+
+private def sharedValueJson : Shared.ValueApprox → Json
+  | .bottom => toJson "bottom"
+  | .unknown => toJson "unknown"
+  | .integer kind range => Json.mkObj [("kind", toJson (kindName kind)), ("interval", intervalJson range)]
+  | .boolean no yes => Json.mkObj [("boolean", toJson [no,yes])]
+
+/-- 共有近似の返却域には同じ本体の保存列だけを合流する。親と各要素の比較欄は個別に残す。 -/
+private def reportFlowJson (normalType returnType : Ty) (output : BudgetAnalysis.Report) : Json :=
+  let returned := output.context.independentRev.foldl
+    (fun total child => total.join child.returned) output.returned
+  let flow := output.sharedFlow normalType (returned.toShared returnType)
+  Json.mkObj [("normal", sharedValueJson flow.normal),
+    ("returned", sharedValueJson flow.returned), ("mayFail", toJson flow.mayFail)]
+
+private def actualJson (normalType returnType : Ty) (output : BudgetAnalysis.Report) : Json :=
+  Json.mkObj (approximationJson output.approx.normalValue output.returned ++ [
+    ("mayFail", toJson output.approx.mayFail), ("flow", reportFlowJson normalType returnType output),
     ("warnings", toJson (output.context.warningsRev.reverse.map warningJson)),
     ("coverage", coverageJson output.coverage), ("after", stateJson output.after),
-    ("independent", toJson (output.context.independentRev.reverse.map (independentJson extended))),
+    ("independent", toJson (output.context.independentRev.reverse.map independentJson)),
     ("context", contextJson output.context)])
 
-private def expectedJson (expected : Expected) : Json := Json.mkObj ([
+private def expectedJson (expected : Expected) : Json := Json.mkObj [
   ("integer", intervalJson expected.integer), ("boolean", toJson [expected.boolean.1, expected.boolean.2]),
+  ("widths", expected.widths), ("nonIntegerOther", toJson expected.nonIntegerOther),
+  ("returnedInteger", intervalJson expected.returnedInteger), ("returnedWidths", expected.returnedWidths),
   ("other", toJson expected.other), ("warnings", toJson (expected.warnings.map warningJson)),
   ("coverage", coverageJson expected.coverage), ("after", stateJson expected.after),
-  ("independent", toJson expected.independent), ("context", expected.context.getD Json.null)] ++
-    (expected.widths.toList.map fun w => ("widths", w)) ++
-    (expected.nonIntegerOther.toList.map fun b => ("nonIntegerOther", toJson b)))
+  ("independent", toJson expected.independent), ("context", expected.context.getD Json.null)]
 
 /-- mayFailは評価失敗との逆向きの保証を持たず、一致の判定から除く。 -/
 private def differences (actual : Json) (expected : Expected) : List String :=
   let wanted := expectedJson expected
-  (["integer", "boolean", "other", "warnings", "coverage", "after", "independent", "context"] ++
-    (if expected.widths.isSome then ["widths", "nonIntegerOther"] else [])).filter fun field =>
+  ["integer", "boolean", "other", "warnings", "coverage", "after", "independent", "context",
+    "widths", "nonIntegerOther", "returnedInteger", "returnedWidths"].filter fun field =>
       (actual.getObjVal? field).toOption != (wanted.getObjVal? field).toOption
 
 private def expectedFor (input : Input) (name : String) : Option BodyExpected :=
@@ -813,44 +887,29 @@ private def unknownReasons (output : BudgetAnalysis.Report) : List Json :=
     | .ok _ => if child.unsupported then
         some (Json.mkObj [("key", keyJson child.key), ("reason", toJson "unsupported")]) else none
 
-private def bodyComparison (input : Input) (body : BudgetWhole.BodyOutput) : Json × Bool :=
-  let actual := actualJson ((expectedFor input body.definition).any fun e =>
-    match e with | .analyzed value => value.widths.isSome | .notAnalyzed _ => false) body.output
+private def bodyComparison (input : Input) (body : BudgetWhole.BodyOutput)
+    (types : Option (Ty × Ty)) : Json × Bool := Id.run do
   let eligible := BudgetWhole.comparisonEligible body
+  let header := [("definition", toJson body.definition), ("comparisonEligible", toJson (eligible && types.isSome)),
+    ("excluded", toJson (if eligible then ([] : List String) else ["depth"])),
+    ("unknownReasons", toJson (unknownReasons body.output))]
+  let some (normalType, returnType) := types
+    | return (Json.mkObj (header ++ [("mismatches", toJson ["missing body type"])]), false)
+  let actual := actualJson normalType returnType body.output
   let mismatch := match expectedFor input body.definition with
     | some (.notAnalyzed _) => ["notAnalyzed"]
     | some (.analyzed expected) => if eligible then differences actual expected else []
     | none => if eligible then ["missing body expectation"] else []
-  (Json.mkObj [("definition", toJson body.definition), ("comparisonEligible", toJson eligible),
-    ("excluded", toJson (if eligible then ([] : List String) else ["depth"])),
-    ("actual", actual), ("unknownReasons", toJson (unknownReasons body.output)),
-    ("mismatches", toJson mismatch)], mismatch.isEmpty)
-
-/-- 別本体の型は元の全型表から読む。評価器の型推測や期待値から補わない。 -/
-private def blockResultType (types : List (OperationKey × Ty)) : OperationKey → Block → Option Ty
-  | key, .last _ => (types.find? (·.1 == key)).map Prod.snd
-  | _, .empty | _, .lastBind .. | _, .lastDiscard .. | _, .lastPat .. => some (.base .unit)
-  | key, .builderBind _ rest => blockResultType types key rest
-  | key, .bind _ _ source rest | key, .bindPat _ _ _ source rest
-  | key, .discard source rest | key, .seq source rest =>
-    blockResultType types (advanceKey key (surfaceSize source)) rest
-
-private def reportedBodyType (input : Input) (name : String) : Option Ty := do
-  let definitions := input.modules.flatMap (·.definitions)
-  if let some root := definitions.find? (·.input.name == name) then return root.type
-  let owner ← definitions.find? fun d => (bodyManifest d.input.name d.input.body).any (·.definition == name)
-  let entry ← (bodyManifest owner.input.name owner.input.body).find? (·.definition == name)
-  blockResultType owner.types ⟨owner.input.name, entry.parentStart⟩ entry.body
+  return (Json.mkObj (header ++ [("actual", actual), ("mismatches", toJson mismatch)]), mismatch.isEmpty)
 
 /-- Topかどうかは根の型の正常成分で判定する。BottomはTopに数えない。 -/
-private def informative (input : Input) (body : BudgetWhole.BodyOutput) : Bool :=
-  match reportedBodyType input body.definition with
-  | some (.base .integer) => body.output.approx.integer != top
-  | some (.base .boolean) => body.output.approx.boolean != (true, true)
-  | some ty => match IntKind.ofType ty with
+private def informative (body : BudgetWhole.BodyOutput) (type : Ty) : Bool :=
+  match type with
+  | .base .integer => body.output.approx.integer != top
+  | .base .boolean => body.output.approx.boolean != (true, true)
+  | ty => match IntKind.ofType ty with
     | some kind => body.output.approx.rangeKind kind != top kind
     | none => !body.output.approx.nonIntegerOther
-  | none => false
 
 /-- 数学的な全列挙は検証用であり、予算付き駆動への先行入力にはしない。 -/
 private def inputManifest (input : Input) : List String :=
@@ -913,8 +972,9 @@ private def analyzeInput (input : Input) : Json × Bool × Nat × Nat × Nat × 
   let modules := input.modules.map fun m => BudgetWhole.Module.mk (m.definitions.map (·.input))
   let result := BudgetWhole.analyze input.limits input.initial input.fuel modules
   let bodies := BudgetWhole.bodyOutputs result
-  let compared := bodies.map (bodyComparison input)
-  let eligible := bodies.filter BudgetWhole.comparisonEligible
+  let typedBodies := bodies.map fun body => (body, reportedBodyTypes input body.definition)
+  let compared := typedBodies.map fun (body, types) => bodyComparison input body types
+  let eligible := typedBodies.filter fun (body, types) => BudgetWhole.comparisonEligible body && types.isSome
   let exclusions := BudgetWhole.excludedBodies result
   let phaseDepth := (BudgetWhole.phaseStops result).filter (· == .depth)
   let independentDepth := bodies.flatMap fun b => b.output.context.independentRev.filterMap fun c =>
@@ -939,7 +999,7 @@ private def analyzeInput (input : Input) : Json × Bool × Nat × Nat × Nat × 
         (expected.getObjVal? field).toOption != (final.getObjVal? field).toOption
   let good := compared.all Prod.snd && unproduced.all Prod.snd && extraExpected.isEmpty && inputMismatch.isEmpty
   let excluded := exclusions.length
-  let nonTop := (eligible.filter (informative input)).length
+  let nonTop := (eligible.filter fun (body, types) => types.any (fun pair => informative body pair.1)).length
   return (Json.mkObj [("name", toJson input.name), ("fuel", countJson input.fuel),
     ("manifest", toJson manifest), ("bodies", toJson (compared.map Prod.fst)),
     ("phaseStops", phases), ("progress", toJson progress),
@@ -957,9 +1017,6 @@ private def analyzeInput (input : Input) : Json × Bool × Nat × Nat × Nat × 
     ("bodyStops", toJson ((BudgetWhole.bodyStops result).map haltJson)),
     ("after", after), ("matched", toJson good)],
     good, eligible.length, nonTop, excluded, phaseDepth.length)
-
-/-- 必須profileの集合と、今回の呼び出しが実際に比較した範囲を区別する。 -/
-def requiredProfiles : List String := ["base", "flow", "width", "range", "domain"]
 
 private def profileManifest (corpus : Corpus) (compared excluded : Nat) : Json := Json.mkObj [
   ("requiredProfiles", toJson requiredProfiles), ("profile", toJson corpus.profile),
@@ -980,7 +1037,7 @@ def analyzeCorpus (corpus : Corpus) : Comparison := Id.run do
     (if informative == 0 then ["allTop"] else []) ++
     (if excluded + phaseDepth != 0 then ["depthExclusions"] else [])
   let accepted := matched && reasons.isEmpty
-  return ⟨Json.mkObj [("kind", toJson "interval-report"), ("version", toJson (1 : Nat)),
+  return ⟨Json.mkObj [("kind", toJson "interval-report"), ("version", toJson exchangeVersion),
     ("mode", toJson "analyze"), ("profile", toJson corpus.profile),
     ("profileManifest", profileManifest corpus count excluded),
     ("initialFuel", countJson (initialFuel corpus)), ("inputs", toJson (results.map Prod.fst)),
@@ -1068,7 +1125,7 @@ def evalCorpus (corpus : Corpus) : Comparison := Id.run do
   let excluded := (results.map (fun row => row.2.2.2)).foldl (· + ·) 0
   let reasons := if count == 0 then ["emptyComparison"] else []
   let accepted := matched && reasons.isEmpty
-  return ⟨Json.mkObj [("kind", toJson "interval-report"), ("version", toJson (1 : Nat)),
+  return ⟨Json.mkObj [("kind", toJson "interval-report"), ("version", toJson exchangeVersion),
     ("mode", toJson "eval"), ("profile", toJson corpus.profile),
     ("profileManifest", profileManifest corpus count excluded),
     ("initialFuel", countJson (initialFuel corpus)), ("inputs", toJson (results.map Prod.fst)),

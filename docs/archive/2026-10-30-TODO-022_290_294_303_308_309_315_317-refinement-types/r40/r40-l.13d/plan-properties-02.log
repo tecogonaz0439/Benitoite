@@ -1,0 +1,8 @@
+Benitoite/Release/Refinement/Surface/MixedCallPlanProperties.lean:92:8: error: Type mismatch: After simplification, term
+  ih (first + 1) offset
+ has type
+  (first + 1 + offset, m) ∈ indexedEvaluations (first + 1) rest ↔ rest[offset]? = some (ArgPlan.evaluate m)
+but is expected to have type
+  (first + 1 + offset, m) = (first, a) ∨ (first + 1 + offset, m) ∈ indexedEvaluations (first + 1) rest ↔
+    rest[offset]? = some (ArgPlan.evaluate m)
+[lake-locked] wait=1049s run=1s rc=1

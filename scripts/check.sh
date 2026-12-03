@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 完了条件の共通の検査（設計書 07-03「実装の規約と静的な検査」）。
+# 完了条件の共通の検査（設計書 07-03「Implementation conventions and static checks」）。
 #
 #   scripts/check.sh                 work として変更に関係する作業末の検査を選ぶ
 #   scripts/check.sh --level work|stage|change|release  作業・段・改造・公開候補の検査
@@ -38,13 +38,15 @@ none=0
 level=""
 tests=()
 seen_options=" "
+adoption_syntax_path="docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.05/verify_adoption.py"
+s10_syntax_dir="${adoption_syntax_path%/*/*}/k10.06"
 check_names="rust default_lib long release_stack licenses heap spec_examples reference_examples skill spec_coverage skill_eval python formal policy_selftest"
-work_names="fmt lint_default lint_heap doc_default lib_default tests_related source_rules skill_generated spec_tally spec_examples reference_examples skill_docs python_syntax migrate_selftests skill_eval_selftest licenses policy_selftest heap_local stress_local heap_checks formal_build release_stack advisories"
+work_names="fmt lint_default lint_heap doc_default lib_default tests_related source_rules skill_generated spec_tally heading_refs spec_examples reference_examples skill_docs python_syntax migrate_selftests skill_eval_selftest licenses policy_selftest heap_local stress_local heap_checks formal_build release_stack advisories"
 stage_names="tests_related heap_local stress_local policy_selftest advisories"
-change_names="fmt lint_default lint_heap test_default_all test_heap_all test_stress doc_default source_rules skill_generated spec_tally spec_examples reference_examples skill_docs python_syntax migrate_selftests skill_eval_selftest licenses policy_selftest long_only heap_checks formal_build release_stack advisories"
+change_names="fmt lint_default lint_heap test_default_all test_heap_all test_stress doc_default source_rules skill_generated spec_tally heading_refs spec_examples reference_examples skill_docs python_syntax migrate_selftests skill_eval_selftest licenses policy_selftest long_only heap_checks formal_build release_stack advisories"
 release_names="release_stack advisories"
 # work の既存の実行順を保ち、change 固有の全件検査を lib の位置へ並べる。
-unit_names="fmt lint_default lint_heap lib_default tests_related test_default_all test_heap_all test_stress doc_default source_rules skill_generated spec_tally spec_examples reference_examples skill_docs python_syntax migrate_selftests skill_eval_selftest licenses policy_selftest heap_local stress_local long_only heap_checks formal_build release_stack advisories"
+unit_names="fmt lint_default lint_heap lib_default tests_related test_default_all test_heap_all test_stress doc_default source_rules skill_generated spec_tally heading_refs spec_examples reference_examples skill_docs python_syntax migrate_selftests skill_eval_selftest licenses policy_selftest heap_local stress_local long_only heap_checks formal_build release_stack advisories"
 
 usage() {
     printf 'error: %s\n' "$1" >&2
@@ -246,10 +248,24 @@ check_skill_generated() {
 
 # 構文木を読むだけにし、__pycache__ を作らない。
 check_python_tools() {
+    local adoption="$adoption_syntax_path"
+    if [ ! -f "$adoption" ]; then
+        adoption="docs/archive/${adoption_syntax_path#docs/}"
+    fi
+    if [ ! -f "$adoption" ]; then
+        printf '%s\n' "missing Python source: $adoption_syntax_path or $adoption" >&2
+        return 1
+    fi
+    local syntax_paths=("$adoption") s10
+    for s10 in "$s10_syntax_dir"/*.py "docs/archive/${s10_syntax_dir#docs/}"/*.py; do
+        if [ -f "$s10" ]; then
+            syntax_paths+=("$s10")
+        fi
+    done
     python3 -c 'import ast, sys
 for path in sys.argv[1:]:
     with open(path, encoding="utf-8") as source:
-        ast.parse(source.read(), path)' tools/bench/*.py tools/bench/compare/*.py tools/bench/compare/scenarios/*.py tools/skill-eval/*.py tools/spec-coverage/*.py tools/syntax-measure/*.py tools/syntax-measure/bntmeasure/*.py tools/source-migrate/*.py tools/try-actions-migrate/*.py tools/derive/*.py
+        ast.parse(source.read(), path)' tools/bench/*.py tools/bench/compare/*.py tools/bench/compare/scenarios/*.py tools/skill-eval/*.py tools/spec-coverage/*.py tools/syntax-measure/*.py tools/syntax-measure/bntmeasure/*.py tools/source-migrate/*.py tools/try-actions-migrate/*.py tools/derive/*.py "${syntax_paths[@]}"
 }
 
 check_formal() {
@@ -286,10 +302,24 @@ reason() {
 
 classify() {
     local file="$1"
+    # 従来の分類を変えず、参照を書く側と参照先のどちらの変更でも見出しを照合する。
+    if [ "$level" = work ] || [ "$level" = change ]; then
+        case "$file" in
+            formal/reviews/*) ;;
+            crates/*|formal/*|scripts/*|tools/*|fuzz/*|docs/design/README.md|docs/design/[0-9][0-9]-*/*.md)
+                select_check heading_refs "$file" ;;
+        esac
+    fi
+    # 既存の分類を残し、最終段の読者だけの差分でも局所試験を選ぶ
+    # （設計書 07-03「Implementation conventions and static checks」）。
+    case "$file" in
+        crates/benitoite/tests/desugar_export/check_named.py|formal/tests/p1_scope.py|formal/tests/test_named_final.py)
+            select_check policy_selftest "$file" ;;
+    esac
     case "$file" in
         scripts/check.sh|scripts/check/*)
             select_check policy_selftest "$file" ;;
-        scripts/check-formal.sh) select_check formal "$file" ;;
+        scripts/check-formal.sh|scripts/check-formal-worker.sh) select_check formal "$file" ;;
         scripts/release/about.toml|scripts/release/about.hbs) select_check licenses "$file" ;;
         scripts/*|.cargo/*|rust-toolchain.toml|clippy.toml|rustfmt.toml)
             select_check full "$file"
@@ -337,10 +367,15 @@ classify() {
             ;;
         formal/*)
             select_check formal "$file" ;;
+        "$adoption_syntax_path"|"docs/archive/${adoption_syntax_path#docs/}"|"$s10_syntax_dir"/*.py|"docs/archive/${s10_syntax_dir#docs/}"/*.py)
+            select_check python_syntax "$file"
+            select_check policy_selftest "$file" ;;
+        "$s10_syntax_dir/old_probe.rs"|"docs/archive/${s10_syntax_dir#docs/}/old_probe.rs")
+            select_check policy_selftest "$file" ;;
         docs/*|*.md|assets/*|.claude/*|.agents/*|LICENSE*|NOTICE*)
             ;;
         # 検査に響かないファイル。.gitignore は追跡するファイルを変えず、変えても処理系と道具の
-        # 振る舞いは変わらない（設計書 07-03「実装の規約と静的な検査」）。
+        # 振る舞いは変わらない（設計書 07-03「Implementation conventions and static checks」）。
         .gitignore)
             ;;
         *)
@@ -418,7 +453,7 @@ fi
 # ファイルの種類の和集合を、水準ごとの実行単位へ対応させる。
 if { [ "$level" = work ] || [ "$level" = change ]; } && [ -z "$only" ]; then
     kinds=()
-    for check in $check_names advisories; do
+    for check in $check_names advisories python_syntax heading_refs; do
         if has "$check"; then kinds+=("$check" "$(reason "$check")"); fi
         unset "sel_$check"
     done
@@ -439,7 +474,7 @@ if { [ "$level" = work ] || [ "$level" = change ]; } && [ -z "$only" ]; then
             skill_eval) units=skill_eval_selftest ;;
             skill) units="skill_generated skill_docs" ;;
             spec_coverage) units=spec_tally ;;
-            advisories|licenses|spec_examples|reference_examples|policy_selftest) units="$kind" ;;
+            advisories|licenses|spec_examples|reference_examples|policy_selftest|python_syntax|heading_refs) units="$kind" ;;
         esac
         if [ "$level" = change ]; then
             case "$kind" in
@@ -521,7 +556,7 @@ unit_command() {
                 fi
                 return ;;
             check_python_tools)
-                printf '%s\n' '      command: check_python_tools (python3 -c ast.parse for tools/{bench,bench/compare,bench/compare/scenarios,skill-eval,spec-coverage,syntax-measure,syntax-measure/bntmeasure,source-migrate,try-actions-migrate,derive}/*.py)'
+                printf '%s\n' '      command: check_python_tools (python3 -c ast.parse for tools/{bench,bench/compare,bench/compare/scenarios,skill-eval,spec-coverage,syntax-measure,syntax-measure/bntmeasure,source-migrate,try-actions-migrate,derive}/*.py and K10.05/K10.06 scripts (active or archived))'
                 return ;;
         esac
         printf '      command:'
@@ -544,7 +579,7 @@ run_units() {
         has "$unit" || continue
         if [ "$action" = plan ]; then
             case "$unit" in
-                fmt|source_rules|python_syntax) estimate='seconds' ;;
+                fmt|source_rules|python_syntax|heading_refs) estimate='seconds' ;;
                 lint_default|lint_heap) estimate='~1-3 min (cache dependent)' ;;
                 lib_default) estimate='~1 min' ;;
                 tests_related|spec_examples|reference_examples|skill_docs|heap_local|stress_local) estimate='target dependent' ;;
@@ -579,6 +614,7 @@ run_units() {
             spec_tally)
                 unit_command "$action" "$unit" python3 tools/spec-coverage/spec_coverage.py --self-test
                 unit_command "$action" "$unit" python3 tools/spec-coverage/spec_coverage.py ;;
+            heading_refs) unit_command "$action" "$unit" python3 -B scripts/check/check_headings.py --include-lean ;;
             spec_examples|reference_examples|skill_docs) unit_command "$action" "$unit" cargo test -q -p benitoite --test "$unit" ;;
             python_syntax) unit_command "$action" "$unit" check_python_tools ;;
             migrate_selftests)

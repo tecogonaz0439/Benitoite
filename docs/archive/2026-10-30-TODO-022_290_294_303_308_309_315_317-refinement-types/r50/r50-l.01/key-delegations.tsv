@@ -1,0 +1,201 @@
+ファイル	行:列	定義・補題	規則	構成子・分岐	呼出し・計算	区分	位置	index	Γ	Φ・前提列	Rust の来歴
+CheckInfer	115:41	def:closeCallResult	K24	共通	resultPath!	子への移動	p/19	0	env	facts	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	138:105	def:coerceExpr	K04	定義本体	coercionPath!	子への移動	p/20	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	143:113	def:coerceExpr	K04	定義本体	coercionPath!	子への移動	p/20	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	145:122	def:coerceExpr	K04	定義本体	coercionPath!	子への移動	p/20	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	168:82	def:coerceBlock	K03	定義本体	coercionPath!	子への移動	p/20	0	Γ	Φ	Body{owner,last}, route=Type, leaf（B_Sub）
+CheckInfer	209:15	def:joinType	K16	定義本体	reverseJoinCertificate!	生成・読取	p	委譲先の (p/19, 1)	Γ	Φ	Join{expression,truth_to_false}（番号0は真→偽、1は偽→真）
+CheckInfer	262:18	def:branchProofs	K15	外側の事実／追加候補	branchCandidateIndex!	生成・読取	p	factIndex Φ.length width value i（i = Φ.length + 追加候補の元の位置）	Γ と条件の型 t	(Γ.extend t).facts ++ boolCond (.var 0) value :: Φ.map Pred.lift	BranchFact。採用した証明は同じ前提・ゴール・鍵のまま案内へ渡す
+CheckInfer	306:5	def:branchFacts	K15	.and／条件／候補選択	branchProofs	生成・読取	p	factIndex Φ.length width value i（採否前の事実の列）	Γ と条件の型 t	(Γ.extend t).facts ++ boolCond (.var 0) value :: Φ.map Pred.lift	BranchFact（同じ文脈の証明書を案内へ渡す）
+CheckInfer	311:5	def:branchFacts	K15	.and／条件／候補選択	branchProofs	生成・読取	p	factIndex Φ.length width value i（採否前の事実の列）	Γ と条件の型 t	(Γ.extend t).facts ++ boolCond (.var 0) value :: Φ.map Pred.lift	BranchFact（同じ文脈の証明書を案内へ渡す）
+CheckInfer	345:26	def:condition	K15	.and／条件／候補選択	branchProofs	生成・読取	p	factIndex Φ.length width value i（採否前の事実の列）	Γ と条件の型 t	(Γ.extend t).facts ++ boolCond (.var 0) value :: Φ.map Pred.lift	BranchFact（同じ文脈の証明書を案内へ渡す）
+CheckInfer	347:20	def:condition	K15	.and／条件／候補選択	branchFacts	生成・読取	p	factIndex Φ.length width value i（採否前の事実の列）	Γ と条件の型 t	(Γ.extend t).facts ++ boolCond (.var 0) value :: Φ.map Pred.lift	BranchFact（同じ文脈の証明書を案内へ渡す）
+CheckInfer	411:117	def:inferJoinFuel	K23	fuel+1, right :: rest	resultPath!	子への移動	p/19	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	427:22	def:inferJoinParts	K23	v::x::xs	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ0	対象外	交換行0（形成又は既成案内の独立検査）
+CheckInfer	500:28	def:inferExprFuel	K03	.funName _ _ _ _ | .primName _ _ _ _ | .opName _ _ _	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckInfer	504:27	def:inferExprFuel	K03	.externalName _ _	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckInfer	508:28	def:inferExprFuel	K12	.funDicts _ _ _ ds names ps _ | .opDicts _ _ ds names ps _ | .methName _ _ _ _ ds names ps _	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckInfer	517:128	def:inferExprFuel	K12	.funDicts _ _ _ ds names ps _ | .opDicts _ _ ds names ps _ | .methName _ _ _ _ ds names ps _	resultPath!	子への移動	p/19	0	env [env = bindParams (hideConts Γ) ps]	facts [facts = liftMany k Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	557:36	def:inferExprFuel	K13	.conCall c ts args | .record c ts _ args	recordProof!	生成・読取	p	0	env [env = bindParams Γ ss.types]	(env.facts ++ facts) [env = bindParams Γ ss.types / facts = liftMany k Φ]	Expression(NodeId), route=Value, leaf（実値に開いたゴール）
+CheckInfer	571:58	def:inferExprFuel	K13	.recordUpdate c ts n positions base args	firstArgumentsPath!	子への移動	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams (bindParams Γ (source :: ss.types)) δ]	facts [facts = liftMany δ.length (liftMany k Φ)]	record/updateはRecordField{record,index}、conCallはArgument{call,index}（実際の宣言順）
+CheckInfer	581:36	def:inferExprFuel	K13	.recordUpdate c ts n positions base args	recordProof!	生成・読取	p	0	env [env = bindParams (bindParams Γ (source :: ss.types)) δ]	(env.facts ++ facts) [env = bindParams (bindParams Γ (source :: ss.types)) δ / facts = liftMany δ.length (liftMany k Φ)]	Expression(NodeId), route=Value, leaf（実値に開いたゴール）
+CheckInfer	586:33	def:inferExprFuel	K11	.call f _ positions args	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckInfer	595:56	def:inferExprFuel	K11	.call f _ positions args / 直接・値	resultPath!	子への移動	p/19	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	602:43	def:inferExprFuel	K11	.call f _ positions args / 直接・一般式	closeCallResult	生成・読取	p	旧候補0、内部生成は対象外	env [env = bindParams Γ ss.types]	facts [facts = liftMany k Φ]	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckInfer	604:357	def:inferExprFuel	K11	.call f _ positions args / 直接・一般式	resultPath!	子への移動	p/19	0	env [env = bindParams Γ ss.types]	facts [facts = liftMany k Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	610:69	def:inferExprFuel	K11	.call f _ positions args / 間接	firstArgumentsPath!	子への移動	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ (.dependentFn t :: ss.types)]	facts [facts = liftMany k Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInfer	612:42	def:inferExprFuel	K11	.call f _ positions args / 間接	closeCallResult	生成・読取	p	旧候補0、内部生成は対象外	env [env = bindParams Γ (.dependentFn t :: ss.types)]	facts [facts = liftMany k Φ]	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckInfer	614:374	def:inferExprFuel	K11	.call f _ positions args / 間接	resultPath!	子への移動	p/19	0	env [env = bindParams Γ (.dependentFn t :: ss.types)]	facts [facts = liftMany k Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	618:31	def:inferExprFuel	K18	.binary op t lhs rhs	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckInfer	622:67	def:inferExprFuel	K18	.binary op t lhs rhs	firstArgumentsPath!	子への移動	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ [t,t]]	facts [facts = liftMany 2 Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInfer	624:150	def:inferExprFuel	K18	.binary op t lhs rhs	resultPath!	子への移動	p/19	0	env [env = bindParams Γ [t,t]]	facts [facts = liftMany 2 Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	625:303	def:inferExprFuel	K18	.binary op t lhs rhs	resultPath!	子への移動	p/19	0	env [env = bindParams Γ [t,t]]	facts [facts = liftMany 2 Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	628:31	def:inferExprFuel	K18	.binary op t lhs rhs	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckInfer	635:67	def:inferExprFuel	K18	.binary op t lhs rhs	firstArgumentsPath!	子への移動	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ types]	facts [facts = liftMany 2 Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInfer	637:40	def:inferExprFuel	K18	.binary op t lhs rhs	closeCallResult	生成・読取	p	旧候補0、内部生成は対象外	env [env = bindParams Γ types]	facts [facts = liftMany 2 Φ]	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckInfer	640:210	def:inferExprFuel	K18	.binary op t lhs rhs	resultPath!	子への移動	p/19	0	env [env = bindParams Γ types]	facts [facts = liftMany 2 Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	645:31	def:inferExprFuel	K18	.neg t e	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckInfer	650:142	def:inferExprFuel	K18	.neg t e	resultPath!	子への移動	p/19	0	env [env = bindParams Γ [t]]	facts [facts = liftMany 1 Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	654:31	def:inferExprFuel	K18	.neg t e	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckInfer	660:40	def:inferExprFuel	K18	.neg t e	closeCallResult	生成・読取	p	旧候補0、内部生成は対象外	env [env = bindParams Γ types]	facts [facts = liftMany 1 Φ]	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckInfer	663:207	def:inferExprFuel	K18	.neg t e	resultPath!	子への移動	p/19	0	env [env = bindParams Γ types]	facts [facts = liftMany 1 Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	670:28	def:inferExprFuel	K15	.and／条件／候補選択	branchFacts	生成・読取	p	factIndex Φ.length width value i（採否前の事実の列）	Γ と条件の型 t	(Γ.extend t).facts ++ boolCond (.var 0) value :: Φ.map Pred.lift	BranchFact（同じ文脈の証明書を案内へ渡す）
+CheckInfer	681:29	def:inferExprFuel	K15	.and／条件／候補選択	branchProofs	生成・読取	p/27	factIndex Φ.length width value i（採否前の事実の列）	Γ と条件の型 t	(Γ.extend t).facts ++ boolCond (.var 0) value :: Φ.map Pred.lift	BranchFact（同じ文脈の証明書を案内へ渡す）
+CheckInfer	727:118	def:inferExprFuel	K14	.list t es	resultPath!	子への移動	p/19	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	728:116	def:inferExprFuel	K14	.list t es	resultPath!	子への移動	p/19	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	736:38	def:inferExprFuel	K16	.ite cond yes no	condition	生成・読取	p	条件の型0・事実factIndex	Γ	Φ	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckInfer	746:38	def:inferExprFuel	K16	.elseIf cond yes no	condition	生成・読取	p	条件の型0・事実factIndex	Γ	Φ	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckInfer	756:37	def:inferExprFuel	K16	.ifOnly cond yes	condition	生成・読取	p	条件の型0・事実factIndex	Γ	Φ	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckInfer	811:20	def:inferExprFuel	K20	.handleE body cs	fixedEffects	生成・読取	p	開始indexなし。委譲先が割当	対象外	対象外	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckInfer	822:26	def:inferExprFuel	K21	.pipe lhs rhs	inferPipeFuel	生成・読取	p	K10と結果0	Γ	Φ	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckInfer	826:29	def:inferExprFuel	K21	.partialCall f@(.primName _ _ _ _) [] (.expr none 0 root (.expr none 1 source .nil)) ret eff	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckInfer	831:50	def:inferExprFuel	K21	.partialCall f@(.primName _ _ _ _) [] (.expr none 0 root (.expr none 1 source .nil)) ret eff	resultPath!	子への移動	p/19	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	835:29	def:inferExprFuel	K21	.partialCall f@(.primName _ _ _ _) [] (.expr none 0 target .nil) ret eff	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckInfer	840:50	def:inferExprFuel	K21	.partialCall f@(.primName _ _ _ _) [] (.expr none 0 target .nil) ret eff	resultPath!	子への移動	p/19	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	841:46	def:inferExprFuel	K21	.partialCall f names args ret eff	inferPartialFuel	生成・読取	p	K10と結果0	Γ	Φ	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckInfer	842:34	def:inferExprFuel	K21	.partialCon c ts args	inferPartialConFuel	生成・読取	p	K10と結果0	Γ	Φ	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckInfer	853:48	def:inferExprFuel	K22	.tryResultDie .. | .tryOptionDie ..	inferDieFuel	生成・読取	p	K10と結果0/1	Γ	Φ	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckInfer	854:48	def:inferExprFuel	K21	.listSpread t f before spread after	inferSpreadFuel	生成・読取	p	K10と結果0	Γ	Φ	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckInfer	855:39	def:inferExprFuel	K23	.interpolation parts es fs	inferInterpolationFuel	生成・読取	p	補間の各構成子で割当	Γ	Φ	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckInfer	1032:56	def:inferPipeFuel	K21	.conCall c ts args	firstArgumentsPath!	子への移動	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ (sl.type :: ss.types)]	facts [facts = liftMany k Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInfer	1045:33	def:inferPipeFuel	K21	.call f _ positions args / directCallee=some _	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckInfer	1050:69	def:inferPipeFuel	K21	.call f _ positions args / directCallee=some _	firstArgumentsPath!	子への移動	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ (sl.type :: ss.types)]	facts [facts = liftMany k Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInfer	1051:42	def:inferPipeFuel	K21	.call f _ positions args / directCallee=some _	closeCallResult	生成・読取	p	旧候補0、内部生成は対象外	env [env = bindParams Γ (sl.type :: ss.types)]	facts [facts = liftMany k Φ]	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckInfer	1053:306	def:inferPipeFuel	K21	.call f _ positions args / directCallee=some _	resultPath!	子への移動	p/19	0	env [env = bindParams Γ (sl.type :: ss.types)]	facts [facts = liftMany k Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	1060:69	def:inferPipeFuel	K21	.call f _ positions args / directCallee=none	firstArgumentsPath!	子への移動	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ (sl.type :: .dependentFn t :: ss.types)]	facts [facts = liftMany k Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInfer	1061:42	def:inferPipeFuel	K21	.call f _ positions args / directCallee=none	closeCallResult	生成・読取	p	旧候補0、内部生成は対象外	env [env = bindParams Γ (sl.type :: .dependentFn t :: ss.types)]	facts [facts = liftMany k Φ]	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckInfer	1063:376	def:inferPipeFuel	K21	.call f _ positions args / directCallee=none	resultPath!	子への移動	p/19	0	env [env = bindParams Γ (sl.type :: .dependentFn t :: ss.types)]	facts [facts = liftMany k Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	1067:33	def:inferPipeFuel	K21	rhs / directCallee=some _	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckInfer	1071:42	def:inferPipeFuel	K21	rhs / directCallee=some _	closeCallResult	生成・読取	p	旧候補0、内部生成は対象外	env [env = bindParams Γ [sl.type]]	facts [facts = liftMany 1 Φ]	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckInfer	1073:269	def:inferPipeFuel	K21	rhs / directCallee=some _	resultPath!	子への移動	p/19	0	env [env = bindParams Γ [sl.type]]	facts [facts = liftMany 1 Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	1078:69	def:inferPipeFuel	K21	rhs / directCallee=none	firstArgumentsPath!	子への移動	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ [sl.type,.dependentFn t]]	facts [facts = liftMany 2 Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInfer	1079:42	def:inferPipeFuel	K21	rhs / directCallee=none	closeCallResult	生成・読取	p	旧候補0、内部生成は対象外	env [env = bindParams Γ [sl.type,.dependentFn t]]	facts [facts = liftMany 2 Φ]	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckInfer	1081:341	def:inferPipeFuel	K21	rhs / directCallee=none	resultPath!	子への移動	p/19	0	env [env = bindParams Γ [sl.type,.dependentFn t]]	facts [facts = liftMany 2 Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	1095:16	def:inferPartialFuel	K21	定義本体	inferFixedFuel	子への移動	p/(直接なら0、間接なら1)	式p/0、残りはHoleArgsの規則で割当	gh [gh = hideConts Γ]	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1099:27	def:inferPartialFuel	K21	定義本体	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckInfer	1109:86	def:inferPartialFuel	K21	定義本体	firstArgumentsPath!	子への移動	直接はp、間接はp/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams (bindParams gh ps) (as.map (Ty.shiftV m 0))]	facts [facts = liftMany n (liftMany m Φ)]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInfer	1112:185	def:inferPartialFuel	K21	定義本体	resultPath!	子への移動	p/19	0	env [env = bindParams (bindParams gh ps) (as.map (Ty.shiftV m 0))]	facts [facts = liftMany n (liftMany m Φ)]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	1113:170	def:inferPartialFuel	K21	定義本体	resultPath!	子への移動	p/19	0	env [env = bindParams (bindParams gh ps) (as.map (Ty.shiftV m 0))]	facts [facts = liftMany n (liftMany m Φ)]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	1140:132	def:inferPartialConFuel	K21	定義本体	resultPath!	子への移動	p/19	0	env [env = bindParams (bindParams (hideConts Γ) ps) (ss.types.map (Ty.shiftV m 0))]	facts [facts = liftMany n (liftMany m Φ)]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	1154:27	def:inferDieFuel	K22	.tryResultDie t ok err dict showMethod exit source message	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckInfer	1155:27	def:inferDieFuel	K22	.tryResultDie t ok err dict showMethod exit source message	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckInfer	1160:75	def:inferDieFuel	K22	.tryResultDie t ok err dict showMethod exit source message	firstArgumentsPath!	子への移動	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	gsEnv [gsEnv = bindParams Γ ([st,e1] ++ (if message.isSome then [.base .string] else []))]	(liftMany k Φ)	Argument{call,index}（表示用と終了用を別の来歴として保持。鍵の衝突候補）
+CheckInfer	1161:83	def:inferDieFuel	K22	.tryResultDie t ok err dict showMethod exit source message	secondArgumentsPath!	子への移動	p/23	値は列の根/2^i/1の0、型は列の根/2^i/3の0	gxEnv [gxEnv = bindParams Γ ([st,e1,.base .string] ++ (if message.isSome then [.base .string] else []))]	(liftMany (k+1) Φ)	Argument{call,index}（表示用と終了用を別の来歴として保持。鍵の衝突候補）
+CheckInfer	1171:146	def:inferDieFuel	K22	.tryResultDie t ok err dict showMethod exit source message	resultPath!	子への移動	p/19	0	gsEnv [gsEnv = bindParams Γ ([st,e1] ++ (if message.isSome then [.base .string] else []))]	(liftMany k Φ)	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	1176:27	def:inferDieFuel	K22	.tryOptionDie t someCon noneCon exit source message	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckInfer	1180:64	def:inferDieFuel	K22	.tryOptionDie t someCon noneCon exit source message	firstArgumentsPath!	子への移動	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ ([st,.base .string] ++ (if message.isSome then [.base .string] else []))]	facts [facts = liftMany k Φ]	Argument{call,index}（表示用と終了用を別の来歴として保持。鍵の衝突候補）
+CheckInfer	1189:132	def:inferDieFuel	K22	.tryOptionDie t someCon noneCon exit source message	resultPath!	子への移動	p/19	0	env [env = bindParams Γ ([st,.base .string] ++ (if message.isSome then [.base .string] else []))]	facts [facts = liftMany k Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	1199:24	def:inferSpreadFuel	K21	共通	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckInfer	1210:58	def:inferSpreadFuel	K21	共通 / [],[]	firstArgumentsPath!	子への移動	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ (sb.types ++ ss.type :: sa.types)]	facts [facts = liftMany k Φ]	Argument{call,index}（Spreadの合成呼出し別。前置・展開・後置を元の式へ対応）
+CheckInfer	1213:65	def:inferSpreadFuel	K21	共通 / [], _::_	firstArgumentsPath!	子への移動	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ (sb.types ++ ss.type :: sa.types)]	facts [facts = liftMany k Φ]	Argument{call,index}（Spreadの合成呼出し別。前置・展開・後置を元の式へ対応）
+CheckInfer	1216:103	def:inferSpreadFuel	K21	共通 / [], _::_	resultPath!	子への移動	p/19	0	env [env = bindParams Γ (sb.types ++ ss.type :: sa.types)]	facts [facts = liftMany k Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	1218:65	def:inferSpreadFuel	K21	共通 / _::_,[]	firstArgumentsPath!	子への移動	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ (sb.types ++ ss.type :: sa.types)]	facts [facts = liftMany k Φ]	Argument{call,index}（Spreadの合成呼出し別。前置・展開・後置を元の式へ対応）
+CheckInfer	1221:103	def:inferSpreadFuel	K21	共通 / _::_,[]	resultPath!	子への移動	p/19	0	env [env = bindParams Γ (sb.types ++ ss.type :: sa.types)]	facts [facts = liftMany k Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	1223:65	def:inferSpreadFuel	K21	共通 / _::_,_::_	firstArgumentsPath!	子への移動	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ (sb.types ++ ss.type :: sa.types)]	facts [facts = liftMany k Φ]	Argument{call,index}（Spreadの合成呼出し別。前置・展開・後置を元の式へ対応）
+CheckInfer	1226:74	def:inferSpreadFuel	K21	共通 / _::_,_::_	secondArgumentsPath!	子への移動	p/23	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env' [env' = env.extend r]	facts' [facts' = facts.map Pred.lift]	Argument{call,index}（Spreadの合成呼出し別。前置・展開・後置を元の式へ対応）
+CheckInfer	1229:116	def:inferSpreadFuel	K21	共通 / _::_,_::_	resultPath!	子への移動	p/19	0	env' [env' = env.extend r]	facts' [facts' = facts.map Pred.lift]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	1243:24	def:inferInterpolationFuel	K23	共通	inferInterpPartsFuel	生成・読取	p/24	変換ではK10、残りp/0	(bindParams Γ as)	(liftMany k Φ)	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckInfer	1284:27	def:inferInterpPartsFuel	K23	.converted _ :: ps | .formatted _ _ :: ps	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ0	対象外	交換行0（形成又は既成案内の独立検査）
+CheckInfer	1364:17	def:inferBlockExpectedFuel	K03	body	inferBlockFuel	生成・読取	p	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	122:41	def:closeCallResult	K24	共通	resultPath!	子への移動	p/19	0	env	facts	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	145:105	def:coerceExpr	K04	定義本体	coercionPath!	子への移動	p/20	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	150:113	def:coerceExpr	K04	定義本体	coercionPath!	子への移動	p/20	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	152:122	def:coerceExpr	K04	定義本体	coercionPath!	子への移動	p/20	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	175:82	def:coerceBlock	K03	定義本体	coercionPath!	子への移動	p/20	0	Γ	Φ	Body{owner,last}, route=Type, leaf（B_Sub）
+CheckOpenInfer	216:15	def:joinType	K16	定義本体	reverseJoinCertificate!	生成・読取	p	委譲先の (p/19, 1)	Γ	Φ	Join{expression,truth_to_false}（番号0は真→偽、1は偽→真）
+CheckOpenInfer	269:18	def:branchProofs	K15	外側の事実／追加候補	branchCandidateIndex!	生成・読取	p	factIndex Φ.length width value i（i = Φ.length + 追加候補の元の位置）	Γ と条件の型 t	(Γ.extend t).facts ++ boolCond (.var 0) value :: Φ.map Pred.lift	BranchFact。採用した証明は同じ前提・ゴール・鍵のまま案内へ渡す
+CheckOpenInfer	313:5	def:branchFacts	K15	.and／条件／候補選択	branchProofs	生成・読取	p	factIndex Φ.length width value i（採否前の事実の列）	Γ と条件の型 t	(Γ.extend t).facts ++ boolCond (.var 0) value :: Φ.map Pred.lift	BranchFact（同じ文脈の証明書を案内へ渡す）
+CheckOpenInfer	318:5	def:branchFacts	K15	.and／条件／候補選択	branchProofs	生成・読取	p	factIndex Φ.length width value i（採否前の事実の列）	Γ と条件の型 t	(Γ.extend t).facts ++ boolCond (.var 0) value :: Φ.map Pred.lift	BranchFact（同じ文脈の証明書を案内へ渡す）
+CheckOpenInfer	352:26	def:condition	K15	.and／条件／候補選択	branchProofs	生成・読取	p	factIndex Φ.length width value i（採否前の事実の列）	Γ と条件の型 t	(Γ.extend t).facts ++ boolCond (.var 0) value :: Φ.map Pred.lift	BranchFact（同じ文脈の証明書を案内へ渡す）
+CheckOpenInfer	354:20	def:condition	K15	.and／条件／候補選択	branchFacts	生成・読取	p	factIndex Φ.length width value i（採否前の事実の列）	Γ と条件の型 t	(Γ.extend t).facts ++ boolCond (.var 0) value :: Φ.map Pred.lift	BranchFact（同じ文脈の証明書を案内へ渡す）
+CheckOpenInfer	418:117	def:inferJoinFuel	K23	fuel+1, right :: rest	resultPath!	子への移動	p/19	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	434:22	def:inferJoinParts	K23	v::x::xs	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ0	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenInfer	507:28	def:inferExprFuel	K03	.funName _ _ _ _ | .primName _ _ _ _ | .opName _ _ _	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenInfer	511:27	def:inferExprFuel	K03	.externalName _ _	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenInfer	515:28	def:inferExprFuel	K12	.funDicts _ _ _ ds names ps _ | .opDicts _ _ ds names ps _ | .methName _ _ _ _ ds names ps _	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenInfer	524:128	def:inferExprFuel	K12	.funDicts _ _ _ ds names ps _ | .opDicts _ _ ds names ps _ | .methName _ _ _ _ ds names ps _	resultPath!	子への移動	p/19	0	env [env = bindParams (hideConts Γ) ps]	facts [facts = liftMany k Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	564:36	def:inferExprFuel	K13	.conCall c ts args | .record c ts _ args	recordProof!	生成・読取	p	0	env [env = bindParams Γ ss.types]	(env.facts ++ facts) [env = bindParams Γ ss.types / facts = liftMany k Φ]	Expression(NodeId), route=Value, leaf（実値に開いたゴール）
+CheckOpenInfer	578:58	def:inferExprFuel	K13	.recordUpdate c ts n positions base args	firstArgumentsPath!	子への移動	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams (bindParams Γ (source :: ss.types)) δ]	facts [facts = liftMany δ.length (liftMany k Φ)]	record/updateはRecordField{record,index}、conCallはArgument{call,index}（実際の宣言順）
+CheckOpenInfer	588:36	def:inferExprFuel	K13	.recordUpdate c ts n positions base args	recordProof!	生成・読取	p	0	env [env = bindParams (bindParams Γ (source :: ss.types)) δ]	(env.facts ++ facts) [env = bindParams (bindParams Γ (source :: ss.types)) δ / facts = liftMany δ.length (liftMany k Φ)]	Expression(NodeId), route=Value, leaf（実値に開いたゴール）
+CheckOpenInfer	593:33	def:inferExprFuel	K11	.call f _ positions args	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenInfer	602:56	def:inferExprFuel	K11	.call f _ positions args / 直接・値	resultPath!	子への移動	p/19	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	609:43	def:inferExprFuel	K11	.call f _ positions args / 直接・一般式	closeCallResult	生成・読取	p	旧候補0、内部生成は対象外	env [env = bindParams Γ ss.types]	facts [facts = liftMany k Φ]	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckOpenInfer	611:357	def:inferExprFuel	K11	.call f _ positions args / 直接・一般式	resultPath!	子への移動	p/19	0	env [env = bindParams Γ ss.types]	facts [facts = liftMany k Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	617:69	def:inferExprFuel	K11	.call f _ positions args / 間接	firstArgumentsPath!	子への移動	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ (.dependentFn t :: ss.types)]	facts [facts = liftMany k Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckOpenInfer	619:42	def:inferExprFuel	K11	.call f _ positions args / 間接	closeCallResult	生成・読取	p	旧候補0、内部生成は対象外	env [env = bindParams Γ (.dependentFn t :: ss.types)]	facts [facts = liftMany k Φ]	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckOpenInfer	621:374	def:inferExprFuel	K11	.call f _ positions args / 間接	resultPath!	子への移動	p/19	0	env [env = bindParams Γ (.dependentFn t :: ss.types)]	facts [facts = liftMany k Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	625:31	def:inferExprFuel	K18	.binary op t lhs rhs	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenInfer	629:67	def:inferExprFuel	K18	.binary op t lhs rhs	firstArgumentsPath!	子への移動	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ [t,t]]	facts [facts = liftMany 2 Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckOpenInfer	631:150	def:inferExprFuel	K18	.binary op t lhs rhs	resultPath!	子への移動	p/19	0	env [env = bindParams Γ [t,t]]	facts [facts = liftMany 2 Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	632:303	def:inferExprFuel	K18	.binary op t lhs rhs	resultPath!	子への移動	p/19	0	env [env = bindParams Γ [t,t]]	facts [facts = liftMany 2 Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	635:31	def:inferExprFuel	K18	.binary op t lhs rhs	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenInfer	642:67	def:inferExprFuel	K18	.binary op t lhs rhs	firstArgumentsPath!	子への移動	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ types]	facts [facts = liftMany 2 Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckOpenInfer	644:40	def:inferExprFuel	K18	.binary op t lhs rhs	closeCallResult	生成・読取	p	旧候補0、内部生成は対象外	env [env = bindParams Γ types]	facts [facts = liftMany 2 Φ]	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckOpenInfer	647:210	def:inferExprFuel	K18	.binary op t lhs rhs	resultPath!	子への移動	p/19	0	env [env = bindParams Γ types]	facts [facts = liftMany 2 Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	652:31	def:inferExprFuel	K18	.neg t e	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenInfer	657:142	def:inferExprFuel	K18	.neg t e	resultPath!	子への移動	p/19	0	env [env = bindParams Γ [t]]	facts [facts = liftMany 1 Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	661:31	def:inferExprFuel	K18	.neg t e	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenInfer	667:40	def:inferExprFuel	K18	.neg t e	closeCallResult	生成・読取	p	旧候補0、内部生成は対象外	env [env = bindParams Γ types]	facts [facts = liftMany 1 Φ]	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckOpenInfer	670:207	def:inferExprFuel	K18	.neg t e	resultPath!	子への移動	p/19	0	env [env = bindParams Γ types]	facts [facts = liftMany 1 Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	677:28	def:inferExprFuel	K15	.and／条件／候補選択	branchFacts	生成・読取	p	factIndex Φ.length width value i（採否前の事実の列）	Γ と条件の型 t	(Γ.extend t).facts ++ boolCond (.var 0) value :: Φ.map Pred.lift	BranchFact（同じ文脈の証明書を案内へ渡す）
+CheckOpenInfer	688:29	def:inferExprFuel	K15	.and／条件／候補選択	branchProofs	生成・読取	p/27	factIndex Φ.length width value i（採否前の事実の列）	Γ と条件の型 t	(Γ.extend t).facts ++ boolCond (.var 0) value :: Φ.map Pred.lift	BranchFact（同じ文脈の証明書を案内へ渡す）
+CheckOpenInfer	734:118	def:inferExprFuel	K14	.list t es	resultPath!	子への移動	p/19	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	735:116	def:inferExprFuel	K14	.list t es	resultPath!	子への移動	p/19	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	743:38	def:inferExprFuel	K16	.ite cond yes no	condition	生成・読取	p	条件の型0・事実factIndex	Γ	Φ	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckOpenInfer	753:38	def:inferExprFuel	K16	.elseIf cond yes no	condition	生成・読取	p	条件の型0・事実factIndex	Γ	Φ	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckOpenInfer	763:37	def:inferExprFuel	K16	.ifOnly cond yes	condition	生成・読取	p	条件の型0・事実factIndex	Γ	Φ	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckOpenInfer	818:20	def:inferExprFuel	K20	.handleE body cs	fixedEffects	生成・読取	p	開始indexなし。委譲先が割当	対象外	対象外	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckOpenInfer	829:26	def:inferExprFuel	K21	.pipe lhs rhs	inferPipeFuel	生成・読取	p	K10と結果0	Γ	Φ	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckOpenInfer	833:29	def:inferExprFuel	K21	.partialCall f@(.primName _ _ _ _) [] (.expr none 0 root (.expr none 1 source .nil)) ret eff	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenInfer	838:50	def:inferExprFuel	K21	.partialCall f@(.primName _ _ _ _) [] (.expr none 0 root (.expr none 1 source .nil)) ret eff	resultPath!	子への移動	p/19	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	842:29	def:inferExprFuel	K21	.partialCall f@(.primName _ _ _ _) [] (.expr none 0 target .nil) ret eff	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenInfer	847:50	def:inferExprFuel	K21	.partialCall f@(.primName _ _ _ _) [] (.expr none 0 target .nil) ret eff	resultPath!	子への移動	p/19	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	848:46	def:inferExprFuel	K21	.partialCall f names args ret eff	inferPartialFuel	生成・読取	p	K10と結果0	Γ	Φ	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckOpenInfer	849:34	def:inferExprFuel	K21	.partialCon c ts args	inferPartialConFuel	生成・読取	p	K10と結果0	Γ	Φ	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckOpenInfer	860:48	def:inferExprFuel	K22	.tryResultDie .. | .tryOptionDie ..	inferDieFuel	生成・読取	p	K10と結果0/1	Γ	Φ	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckOpenInfer	861:48	def:inferExprFuel	K21	.listSpread t f before spread after	inferSpreadFuel	生成・読取	p	K10と結果0	Γ	Φ	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckOpenInfer	862:39	def:inferExprFuel	K23	.interpolation parts es fs	inferInterpolationFuel	生成・読取	p	補間の各構成子で割当	Γ	Φ	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckOpenInfer	1086:56	def:inferPipeFuel	K21	.conCall c ts args	firstArgumentsPath!	子への移動	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ (sl.type :: ss.types)]	facts [facts = liftMany k Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckOpenInfer	1099:33	def:inferPipeFuel	K21	.call f _ positions args / directCallee=some _	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenInfer	1104:69	def:inferPipeFuel	K21	.call f _ positions args / directCallee=some _	firstArgumentsPath!	子への移動	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ (sl.type :: ss.types)]	facts [facts = liftMany k Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckOpenInfer	1105:42	def:inferPipeFuel	K21	.call f _ positions args / directCallee=some _	closeCallResult	生成・読取	p	旧候補0、内部生成は対象外	env [env = bindParams Γ (sl.type :: ss.types)]	facts [facts = liftMany k Φ]	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckOpenInfer	1107:306	def:inferPipeFuel	K21	.call f _ positions args / directCallee=some _	resultPath!	子への移動	p/19	0	env [env = bindParams Γ (sl.type :: ss.types)]	facts [facts = liftMany k Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	1114:69	def:inferPipeFuel	K21	.call f _ positions args / directCallee=none	firstArgumentsPath!	子への移動	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ (sl.type :: .dependentFn t :: ss.types)]	facts [facts = liftMany k Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckOpenInfer	1115:42	def:inferPipeFuel	K21	.call f _ positions args / directCallee=none	closeCallResult	生成・読取	p	旧候補0、内部生成は対象外	env [env = bindParams Γ (sl.type :: .dependentFn t :: ss.types)]	facts [facts = liftMany k Φ]	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckOpenInfer	1117:376	def:inferPipeFuel	K21	.call f _ positions args / directCallee=none	resultPath!	子への移動	p/19	0	env [env = bindParams Γ (sl.type :: .dependentFn t :: ss.types)]	facts [facts = liftMany k Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	1121:33	def:inferPipeFuel	K21	rhs / directCallee=some _	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenInfer	1125:42	def:inferPipeFuel	K21	rhs / directCallee=some _	closeCallResult	生成・読取	p	旧候補0、内部生成は対象外	env [env = bindParams Γ [sl.type]]	facts [facts = liftMany 1 Φ]	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckOpenInfer	1127:269	def:inferPipeFuel	K21	rhs / directCallee=some _	resultPath!	子への移動	p/19	0	env [env = bindParams Γ [sl.type]]	facts [facts = liftMany 1 Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	1132:69	def:inferPipeFuel	K21	rhs / directCallee=none	firstArgumentsPath!	子への移動	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ [sl.type,.dependentFn t]]	facts [facts = liftMany 2 Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckOpenInfer	1133:42	def:inferPipeFuel	K21	rhs / directCallee=none	closeCallResult	生成・読取	p	旧候補0、内部生成は対象外	env [env = bindParams Γ [sl.type,.dependentFn t]]	facts [facts = liftMany 2 Φ]	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckOpenInfer	1135:341	def:inferPipeFuel	K21	rhs / directCallee=none	resultPath!	子への移動	p/19	0	env [env = bindParams Γ [sl.type,.dependentFn t]]	facts [facts = liftMany 2 Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	1149:16	def:inferPartialFuel	K21	定義本体	inferFixedFuel	子への移動	p/(直接なら0、間接なら1)	式p/0、残りはHoleArgsの規則で割当	gh [gh = hideConts Γ]	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1153:27	def:inferPartialFuel	K21	定義本体	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenInfer	1163:86	def:inferPartialFuel	K21	定義本体	firstArgumentsPath!	子への移動	直接はp、間接はp/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams (bindParams gh ps) (as.map (Ty.shiftV m 0))]	facts [facts = liftMany n (liftMany m Φ)]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckOpenInfer	1166:185	def:inferPartialFuel	K21	定義本体	resultPath!	子への移動	p/19	0	env [env = bindParams (bindParams gh ps) (as.map (Ty.shiftV m 0))]	facts [facts = liftMany n (liftMany m Φ)]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	1167:170	def:inferPartialFuel	K21	定義本体	resultPath!	子への移動	p/19	0	env [env = bindParams (bindParams gh ps) (as.map (Ty.shiftV m 0))]	facts [facts = liftMany n (liftMany m Φ)]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	1194:132	def:inferPartialConFuel	K21	定義本体	resultPath!	子への移動	p/19	0	env [env = bindParams (bindParams (hideConts Γ) ps) (ss.types.map (Ty.shiftV m 0))]	facts [facts = liftMany n (liftMany m Φ)]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	1208:27	def:inferDieFuel	K22	.tryResultDie t ok err dict showMethod exit source message	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenInfer	1209:27	def:inferDieFuel	K22	.tryResultDie t ok err dict showMethod exit source message	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenInfer	1214:75	def:inferDieFuel	K22	.tryResultDie t ok err dict showMethod exit source message	firstArgumentsPath!	子への移動	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	gsEnv [gsEnv = bindParams Γ ([st,e1] ++ (if message.isSome then [.base .string] else []))]	(liftMany k Φ)	Argument{call,index}（表示用と終了用を別の来歴として保持。鍵の衝突候補）
+CheckOpenInfer	1215:83	def:inferDieFuel	K22	.tryResultDie t ok err dict showMethod exit source message	secondArgumentsPath!	子への移動	p/23	値は列の根/2^i/1の0、型は列の根/2^i/3の0	gxEnv [gxEnv = bindParams Γ ([st,e1,.base .string] ++ (if message.isSome then [.base .string] else []))]	(liftMany (k+1) Φ)	Argument{call,index}（表示用と終了用を別の来歴として保持。鍵の衝突候補）
+CheckOpenInfer	1225:146	def:inferDieFuel	K22	.tryResultDie t ok err dict showMethod exit source message	resultPath!	子への移動	p/19	0	gsEnv [gsEnv = bindParams Γ ([st,e1] ++ (if message.isSome then [.base .string] else []))]	(liftMany k Φ)	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	1230:27	def:inferDieFuel	K22	.tryOptionDie t someCon noneCon exit source message	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenInfer	1234:64	def:inferDieFuel	K22	.tryOptionDie t someCon noneCon exit source message	firstArgumentsPath!	子への移動	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ ([st,.base .string] ++ (if message.isSome then [.base .string] else []))]	facts [facts = liftMany k Φ]	Argument{call,index}（表示用と終了用を別の来歴として保持。鍵の衝突候補）
+CheckOpenInfer	1243:132	def:inferDieFuel	K22	.tryOptionDie t someCon noneCon exit source message	resultPath!	子への移動	p/19	0	env [env = bindParams Γ ([st,.base .string] ++ (if message.isSome then [.base .string] else []))]	facts [facts = liftMany k Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	1253:24	def:inferSpreadFuel	K21	共通	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenInfer	1264:58	def:inferSpreadFuel	K21	共通 / [],[]	firstArgumentsPath!	子への移動	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ (sb.types ++ ss.type :: sa.types)]	facts [facts = liftMany k Φ]	Argument{call,index}（Spreadの合成呼出し別。前置・展開・後置を元の式へ対応）
+CheckOpenInfer	1267:65	def:inferSpreadFuel	K21	共通 / [], _::_	firstArgumentsPath!	子への移動	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ (sb.types ++ ss.type :: sa.types)]	facts [facts = liftMany k Φ]	Argument{call,index}（Spreadの合成呼出し別。前置・展開・後置を元の式へ対応）
+CheckOpenInfer	1270:103	def:inferSpreadFuel	K21	共通 / [], _::_	resultPath!	子への移動	p/19	0	env [env = bindParams Γ (sb.types ++ ss.type :: sa.types)]	facts [facts = liftMany k Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	1272:65	def:inferSpreadFuel	K21	共通 / _::_,[]	firstArgumentsPath!	子への移動	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ (sb.types ++ ss.type :: sa.types)]	facts [facts = liftMany k Φ]	Argument{call,index}（Spreadの合成呼出し別。前置・展開・後置を元の式へ対応）
+CheckOpenInfer	1275:103	def:inferSpreadFuel	K21	共通 / _::_,[]	resultPath!	子への移動	p/19	0	env [env = bindParams Γ (sb.types ++ ss.type :: sa.types)]	facts [facts = liftMany k Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	1277:65	def:inferSpreadFuel	K21	共通 / _::_,_::_	firstArgumentsPath!	子への移動	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ (sb.types ++ ss.type :: sa.types)]	facts [facts = liftMany k Φ]	Argument{call,index}（Spreadの合成呼出し別。前置・展開・後置を元の式へ対応）
+CheckOpenInfer	1280:74	def:inferSpreadFuel	K21	共通 / _::_,_::_	secondArgumentsPath!	子への移動	p/23	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env' [env' = env.extend r]	facts' [facts' = facts.map Pred.lift]	Argument{call,index}（Spreadの合成呼出し別。前置・展開・後置を元の式へ対応）
+CheckOpenInfer	1283:116	def:inferSpreadFuel	K21	共通 / _::_,_::_	resultPath!	子への移動	p/19	0	env' [env' = env.extend r]	facts' [facts' = facts.map Pred.lift]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	1297:24	def:inferInterpolationFuel	K23	共通	inferInterpPartsFuel	生成・読取	p/24	変換ではK10、残りp/0	(bindParams Γ as)	(liftMany k Φ)	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckOpenInfer	1338:27	def:inferInterpPartsFuel	K23	.converted _ :: ps | .formatted _ _ :: ps	headInfo	形成・独立検査	p	対象外（頭の形成、又は内部診断）	Γ0	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenInfer	1382:17	def:inferBlockExpectedFuel	K03	body	inferBlockFuel	生成・読取	p	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInferCertificates	416:48	notation:elementValuePath!	K09	位置の計算	root ++	子への移動	p/0	呼出元が割当	対象外	対象外	ListElement{list,index}（値の列。要素の導入・包含を分離）
+CheckInferCertificates	417:47	notation:elementTypePath!	K09	位置の計算	root ++	子への移動	p/2	呼出元が割当	対象外	対象外	ListElement{list,index}（値の列。要素の導入・包含を分離）
+CheckInferCertificates	453:51	def:inferElems	K09	v :: vs, a	elementValuePath!	子への移動	p/0	値の篩は0、入れ子はK09	Γ	Φ	ListElement{list,index}（値の列。要素の導入・包含を分離）
+CheckInferCertificates	455:45	def:inferElems	K09	v :: vs, a	elementTypePath!	子への移動	p/2	1（型の芯、依存列と型引数の残りではK05/K07/K08の番号を適用）	Γ	Φ	ListElement{list,index}（値の列。要素の導入・包含を分離）

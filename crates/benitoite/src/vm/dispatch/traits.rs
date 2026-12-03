@@ -1,4 +1,4 @@
-//! 型クラスの辞書とメソッドの呼び出し（設計書 02-07「辞書とメソッドの呼び出し」、02-08「実行の手順」）。
+//! 型クラスの辞書とメソッドの呼び出し（設計書 02-07「Dictionaries and method calls」、02-08「Execution procedure」）。
 
 use crate::bytecode::program::{DictRecipe, ImplIdx, ImplInfo};
 
@@ -117,7 +117,7 @@ fn project_super<'e>(
 
 // 辞書の式はコンパイル済みプログラムの構造であり、再帰で辿ってよい。
 // 計算の途中では区間を閉じないので、子の辞書を局所に保ったまま次の辞書を確保できる
-// （設計書 02-07「辞書とメソッドの呼び出し」）。
+// （設計書 02-07「Dictionaries and method calls」）。
 fn recipe_value<'e>(
     program: &CompiledProgram,
     ctx: &NoGcCtx<'e>,

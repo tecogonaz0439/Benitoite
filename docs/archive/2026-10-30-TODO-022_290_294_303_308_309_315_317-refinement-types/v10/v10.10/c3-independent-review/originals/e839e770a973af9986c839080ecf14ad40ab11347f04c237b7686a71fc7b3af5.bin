@@ -1,0 +1,9 @@
+// spec: 01-06 Operator typing
+function bad() -> Unit
+    bind add <- lambda(left, right) return left + right end lambda
+    return ()
+end function
+
+function main() -> Unit
+    return ()
+end function

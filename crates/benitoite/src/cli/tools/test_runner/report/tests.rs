@@ -49,7 +49,7 @@ fn test_fn(description: Option<&str>, location: Span) -> TestFn {
 }
 
 // 関門: `"assert"` の詳細の注記の並び（解放の注記を末尾呼び出しの注記の前に置く）と、位置の行の字下げが溝の幅
-// （行番号の桁数）に従うこと、起動の履歴の節が履歴の名前の欄と揃うこと（設計書 06-04「結果の報告」）。
+// （行番号の桁数）に従うこと、起動の履歴の節が履歴の名前の欄と揃うこと（設計書 06-04「Reporting results」）。
 #[test]
 fn assert_details_put_release_notes_before_the_tail_note() {
     let (table, call, name) = sources();
@@ -97,7 +97,7 @@ fn assert_details_put_release_notes_before_the_tail_note() {
         json.contains("\"taskOrigins\":[{\"function\":\"check\",\"location\":null}]}"),
         "{json}"
     );
-    // JSON の notes も、解放の注記の後に末尾呼び出しの注記を置く（06-04「結果の報告」）。
+    // JSON の notes も、解放の注記の後に末尾呼び出しの注記を置く（06-04「Reporting results」）。
     assert!(
         json.contains(&format!(
             "\"notes\":[\"release note\",\"{}\"],\"trace\":",
@@ -123,7 +123,7 @@ fn exit_json(reports: Vec<crate::diag::Diagnostic>) -> String {
 }
 
 // 関門: `"exit"` の notes が解放の失敗の報告ごとに RELEASE_WHILE_STOPPING と同じ文を並べ、報告がなければ空の配列に
-// なること（設計書 06-04「結果の報告」）。
+// なること（設計書 06-04「Reporting results」）。
 #[test]
 fn exit_json_notes_list_release_failures() {
     let mut report = crate::diag::DiagBuilder::new(crate::diag::DiagCode::R0401).build();
@@ -228,7 +228,7 @@ fn a_passing_test_has_no_failure_details() {
     );
 }
 
-// 関門: 集計の `ok` は、失敗も実行しなかったファイルも中断もないときだけ（設計書 06-04「結果の報告」）。
+// 関門: 集計の `ok` は、失敗も実行しなかったファイルも中断もないときだけ（設計書 06-04「Reporting results」）。
 #[test]
 fn summary_is_ok_only_when_the_exit_status_is_zero() {
     let cases = [

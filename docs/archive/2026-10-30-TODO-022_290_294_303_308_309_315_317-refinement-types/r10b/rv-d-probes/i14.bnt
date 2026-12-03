@@ -1,0 +1,13 @@
+type Pos = Integer{v | 0 < v}
+type Fn = function(x: Pos) -> Unit
+trait Sh[T]
+  function sh(x: T) -> String
+end trait
+implement Sh[Fn]
+  function sh(x: Fn) -> String
+    return "a"
+  end function
+end implement
+function main() -> Unit
+  ()
+end function

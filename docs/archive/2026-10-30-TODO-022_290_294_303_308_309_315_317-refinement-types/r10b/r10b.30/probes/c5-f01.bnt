@@ -1,0 +1,19 @@
+import Benitoite.Unofficial.IO.Console
+function show(a: Integer, b: Integer{v | a < v}) -> Unit uses Console.Write
+  Console.writeLine("${Integer.toString(a)} < ${Integer.toString(b)}")
+end function
+function pos(x: Integer{v | 0 < v}) -> Unit uses Console.Write
+  show(a: 0, b: x)
+end function
+function neg(x: Integer{v | v < 0}) -> Unit uses Console.Write
+  ()
+end function
+function callAll(fs: List[function(x: Integer) -> Unit uses Console.Write]) -> Unit uses Console.Write
+  List.forEach(xs: fs, f: lambda(value: function(x: Integer) -> Unit uses Console.Write) -> Unit uses Console.Write
+    value(x: -5)
+  end lambda)
+end function
+function main() -> Unit uses Console.Write
+  bind fs <- [pos, neg]
+  callAll(fs: fs)
+end function

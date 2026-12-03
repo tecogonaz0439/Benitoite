@@ -1,0 +1,12 @@
+data Duo[A, B]
+ Mk(A, B)
+end data
+function dup[T](x: T) -> Duo[T, T]
+ return Duo.Mk(x, x)
+end function
+function f() -> Unit
+ bind _ <- dup(dup(dup(dup(dup(dup(dup(dup(dup(dup(dup(dup(1 + 2))))))))))))
+end function
+function main() -> Unit
+ ()
+end function

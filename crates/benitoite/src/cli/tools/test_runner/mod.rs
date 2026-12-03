@@ -1,5 +1,5 @@
-//! `benitoite test`（設計書 06-04「テストの実行」「結果の報告」、06-01「`test` のコマンドライン（初回リリース版）」、
-//! 02-11「テストの実行」）。テストは一つずつ別の実行として順に動かす。
+//! `benitoite test`（設計書 06-04「Test execution」「Reporting results」、06-01「`test` command line (first release)」、
+//! 02-11「Test execution」）。テストは一つずつ別の実行として順に動かす。
 
 mod check_report;
 mod docs;
@@ -17,7 +17,7 @@ use crate::ir::InternalError;
 use crate::runtime::assert::AssertOp;
 use crate::runtime::report::FaultThread;
 
-/// テストの関数一つ（06-04「テストの関数」）。
+/// テストの関数一つ（06-04「Test functions」）。
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct TestFn {
     /// 関数の名前
@@ -31,7 +31,7 @@ pub struct TestFn {
     pub kind: MainKind,
 }
 
-/// 失敗の理由と詳細（06-04「結果の報告」の表）。
+/// 失敗の理由と詳細（06-04「Reporting results」の表）。
 #[derive(Clone, PartialEq, Debug)]
 pub enum Failure {
     /// `Assert` の確認の失敗
@@ -70,7 +70,7 @@ pub struct TestResult {
     pub stderr: Vec<u8>,
 }
 
-/// 集計（06-04「結果の報告」）。
+/// 集計（06-04「Reporting results」）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub struct Summary {
     pub passed: u32,
@@ -81,7 +81,7 @@ pub struct Summary {
     pub interrupted: bool,
 }
 
-/// 報告の文（02-10「文言の言語」、06-04「結果の報告」）。`{名前}` は埋める値。
+/// 報告の文（02-10「Message language」、06-04「Reporting results」）。`{名前}` は埋める値。
 pub mod text {
     pub const TEST_LINE: &str = "test {file}: {name} ... {outcome}";
     pub const OUTCOME_OK: &str = "ok";
@@ -109,30 +109,44 @@ pub mod text {
     pub(super) const RELEASE_STOPPING_REASON_SEPARATOR: &str = ": ";
 }
 
-use std::path::{Path, PathBuf};
+use std::{
+    collections::BTreeMap,
+    path::{Path, PathBuf},
+};
 
-use super::args::PathArgs;
+use super::args::{PathArgs, PathTool};
 use crate::base::FileId;
-use crate::cli::CliEnv;
-use crate::modules::EntrySpec;
+use crate::cli::check_report::RenderedContract;
+use crate::cli::{
+    CliEnv, EffectLimit, PreflightFormat, WasmOptions, execution_vm_config, wasm::WasmStatistics,
+};
+use crate::external::{ExternalSession, stats::ExecutionOptions};
+use crate::modules::settings::{ExecutionLimits, LimitOverrides};
+use crate::modules::{DirEntryName, EntryForm, EntrySpec, ModuleFs, RealFs};
 use crate::pipeline::CheckedProgram;
+use crate::pipeline::proof_steps::ProofStepAliases;
 
-/// `benitoite test` を実行し、終了状態を返す（本章「結果の報告」）。
+/// `benitoite test` を実行し、終了状態を返す（設計書 06-04「Reporting results」）。
 pub fn run_test_command(args: PathArgs, env: CliEnv) -> u8 {
-    run_test_with_externals(args, env, Default::default())
+    run_test_with_externals(
+        args,
+        env,
+        &WasmOptions::default(),
+        &mut WasmStatistics::default(),
+    )
 }
 pub(super) fn run_test_with_externals(
     args: PathArgs,
     env: CliEnv,
-    externals: crate::external::stats::ExecutionOptions,
+    wasm: &WasmOptions,
+    statistics: &mut WasmStatistics,
 ) -> u8 {
     if args.doc {
-        return docs::run(args, env, externals);
+        return docs::run(args, env, wasm, statistics);
     }
     if args.report.is_some() {
         return check_report::run(args, env);
     }
-    let mut env = env;
     let format = args.diagnostics;
     let selection = select_test_entries(&args.paths);
     let entries = match selection.completion {
@@ -148,49 +162,21 @@ pub(super) fn run_test_with_externals(
             return EXIT_CHECK;
         }
     };
-    // 読み口はコマンドラインを解釈した後、最初の検査の前に一度だけ作る。
-    let interrupt = match env.interrupt.take() {
-        Some(interrupt) => interrupt,
-        None => match run::process_interrupt() {
-            Ok(interrupt) => interrupt,
-            Err(error) => {
-                return write_internal(
-                    &env,
-                    format,
-                    &SourceTable::new(),
-                    text::STAGE_TEST,
-                    &error.to_string(),
-                    None,
-                    FaultThread::Stage,
-                );
-            }
-        },
-    };
-    let mut externals = externals;
-    externals.session = Some(Rc::new(crate::external::ExternalSession::new(
-        interrupt.shared_flag(),
-    )));
-    let mut runner = Runner {
-        env,
-        format,
-        max_call_stack: args.max_call_stack.unwrap_or(DEFAULT_MAX_CALL_STACK),
-        deny_warnings: args.deny_warnings,
-        mode: if args.check {
-            PrepareMode::Inspect
-        } else if let Some(allowed) = &args.allow_effects {
-            PrepareMode::ExecuteLimited(allowed)
-        } else {
-            PrepareMode::Execute
-        },
-        interrupt: SharedInterrupt(Rc::new(interrupt)),
-        summary: Summary::default(),
-        failures: Vec::new(),
-        wrote_test_line: false,
-        externals,
+    let mut runner = match Runner::new(&args, env, wasm, statistics) {
+        Ok(runner) => runner,
+        Err(code) => return code,
     };
     if args.allow_effects.is_some() {
-        return runner.run_limited(entries);
+        return runner.run_limited(entries, &selection.empty_projects);
     }
+    let rejected = match runner.validate_empty_projects(&selection.empty_projects) {
+        Ok(rejected) => rejected,
+        Err(EXIT_INTERRUPTED) => {
+            runner.summary.interrupted = true;
+            return runner.finish();
+        }
+        Err(code) => return code,
+    };
     for selected in &entries {
         let entry = &selected.entry;
         if runner.interrupt.requested() {
@@ -201,7 +187,7 @@ pub(super) fn run_test_with_externals(
             Ok(prepared) => prepared,
             Err(code) => return code,
         };
-        match runner.run_prepared(entry, prepared) {
+        match runner.run_prepared(selected, prepared) {
             Flow::Continue => {}
             Flow::Interrupted => {
                 runner.summary.interrupted = true;
@@ -210,7 +196,7 @@ pub(super) fn run_test_with_externals(
             Flow::Exit(code) => return code,
         }
     }
-    runner.finish()
+    runner.finish_with_project_rejection(rejected)
 }
 
 /// 与えたパスから、テストするファイルの並びを作る（本章「ファイルごとの手順」の 1）。
@@ -228,9 +214,10 @@ pub fn test_entries(paths: &[PathBuf]) -> Result<Vec<EntrySpec>, (PathBuf, std::
 }
 
 // 完了と失敗を一つの結果で表し、失敗前に選び終えた入口を呼び出し元へ渡す。
-// 探索失敗時の部分結果を使って検査や実行を始めてはならない（設計書 06-04「テストの実行」）。
+// 探索失敗時の部分結果を使って検査や実行を始めてはならない（設計書 06-04「Test execution」）。
 struct EntrySelection {
     entries: Vec<SelectedEntry>,
+    empty_projects: Vec<PathBuf>,
     completion: Result<(), SelectionFailure>,
 }
 
@@ -247,6 +234,7 @@ struct SelectionFailure {
 
 fn select_test_entries(paths: &[PathBuf]) -> EntrySelection {
     let mut entries = Vec::new();
+    let mut empty_projects = Vec::new();
     for (request_index, path) in paths.iter().enumerate() {
         if path.is_dir() {
             let files = match test_files(path) {
@@ -254,6 +242,7 @@ fn select_test_entries(paths: &[PathBuf]) -> EntrySelection {
                 Err(failure) => {
                     return EntrySelection {
                         entries,
+                        empty_projects,
                         completion: Err(SelectionFailure {
                             request_index,
                             path: failure.0,
@@ -262,15 +251,20 @@ fn select_test_entries(paths: &[PathBuf]) -> EntrySelection {
                     };
                 }
             };
-            // 根のディレクトリを指定したディレクトリにし、表示名はディレクトリのパスに相対パスを続ける（06-04「テストの実行」）。
-            for file in files {
-                let relative = file.strip_prefix(path).unwrap_or(&file);
+            if files.paths.is_empty() && files.root_has_config {
+                empty_projects.push(path.clone());
+            }
+            // 各入口から同じ設定を読めるよう、根と元の指定は走査を始めたディレクトリにする
+            // （設計書 06-04「Test execution」）。
+            for file in files.paths {
                 entries.push(SelectedEntry {
                     request_index,
                     entry: EntrySpec {
-                        display_name: path.join(relative).display().to_string(),
-                        path: file.clone(),
+                        display_name: file.display().to_string(),
+                        path: file,
                         root: path.clone(),
+                        requested: path.clone(),
+                        form: EntryForm::Project,
                     },
                 });
             }
@@ -284,6 +278,7 @@ fn select_test_entries(paths: &[PathBuf]) -> EntrySelection {
                 Err(EntryError::NoMainFile { dir }) => {
                     return EntrySelection {
                         entries,
+                        empty_projects,
                         completion: Err(SelectionFailure {
                             request_index,
                             path: dir,
@@ -296,17 +291,56 @@ fn select_test_entries(paths: &[PathBuf]) -> EntrySelection {
     }
     EntrySelection {
         entries,
+        empty_projects,
         completion: Ok(()),
     }
 }
 
 // パッケージの中のソースは、そのパッケージを根として検査する。走査の段で枝を除き、
-// そこにある読めないディレクトリも入口の探索には含めない（設計書 06-04「テストの実行」）。
-fn test_files(root: &std::path::Path) -> Result<Vec<PathBuf>, (PathBuf, std::io::Error)> {
-    super::args::collect_bnt_files(root, true)
+// そこにある読めないディレクトリも入口の探索には含めない（設計書 06-04「Test execution」）。
+fn test_files(root: &Path) -> Result<super::args::BntFiles, (PathBuf, std::io::Error)> {
+    super::args::collect_bnt_files(root, PathTool::Test)
 }
 
-/// 実行を始めるファイル `entry` のトップレベルの `@test` の関数を、宣言の順に集める（06-04「テストの実行」の
+// 入口が一つもなくても設定と依存は検査する。空の入口を検査にだけ使い、対象の件数には含めない
+// （設計書 06-09「Settings file checking」「Dependency resolution」、06-04「Test execution」）。
+fn check_empty_project(root: &Path, request: pipeline::CheckRequest<'_>) -> CheckResult {
+    let entry = EntrySpec {
+        path: root.join("\0benitoite-test-config"),
+        display_name: root.join(".benitoite-test-config").display().to_string(),
+        root: root.to_path_buf(),
+        requested: root.to_path_buf(),
+        form: EntryForm::Project,
+    };
+    pipeline::check_reachable_with_details(&entry, &EmptyProjectFs(&entry.path), request).0
+}
+
+// NUL を含む仮の入口は OS に渡さない。設定と依存は通常の実ファイルから読む。
+struct EmptyProjectFs<'a>(&'a Path);
+
+impl ModuleFs for EmptyProjectFs<'_> {
+    fn read_file(&self, path: &Path) -> std::io::Result<Vec<u8>> {
+        if path == self.0 {
+            Ok(Vec::new())
+        } else {
+            RealFs.read_file(path)
+        }
+    }
+
+    fn list_dir(&self, path: &Path) -> std::io::Result<Vec<DirEntryName>> {
+        RealFs.list_dir(path)
+    }
+
+    fn canonicalize(&self, path: &Path) -> std::io::Result<PathBuf> {
+        if path == self.0 {
+            Ok(path.to_path_buf())
+        } else {
+            RealFs.canonicalize(path)
+        }
+    }
+}
+
+/// 実行を始めるファイル `entry` のトップレベルの `@test` の関数を、宣言の順に集める（06-04「Test execution」の
 /// 「取り込むモジュールのテストの関数は実行しない」）。
 /// 入口の AST、テストの束縛か型が欠けていれば、処理系の不具合を返す。
 pub fn collect_tests(
@@ -329,7 +363,7 @@ pub fn collect_tests(
         let Some(attr) = top.attrs.iter().find(|attr| attr.name.text == "test") else {
             continue;
         };
-        // 検査成功後の欠落でテストを除外すると、未実行のまま成功として報告してしまう（設計書 06-04「テストの実行」）。
+        // 検査成功後の欠落でテストを除外すると、未実行のまま成功として報告してしまう（設計書 06-04「Test execution」）。
         let &binding = checked
             .resolved
             .decls
@@ -388,9 +422,9 @@ use crate::runtime::{RuntimeError, Stop, panic as panic_boundary, report as runt
 use crate::syntax::ast::Item;
 use crate::types::builtin::BuiltinTypeId as BuiltinTy;
 use crate::types::{Ty, TyCon};
-use crate::vm::{DEFAULT_MAX_CALL_STACK, StopInfo};
+use crate::vm::StopInfo;
 
-// 一回の `test` の実行で作った中断の要求の読み口を、テストごとの `RunEnv` で共有する包み（設計書 02-11「テストの実行」）。
+// 一回の `test` の実行で作った中断の要求の読み口を、テストごとの `RunEnv` で共有する包み（設計書 02-11「Test execution」）。
 // 待ちを起こす読み口と Wasm の見張りに使う共有の印も渡し、どちらの実行中も中断できるようにする。
 #[derive(Debug, Clone)]
 struct SharedInterrupt(Rc<Box<dyn InterruptSource>>);
@@ -419,6 +453,8 @@ enum Flow {
 // 大きなスタックのスレッドで作り、呼び出し側へ返すもの。検査の AST はそのスレッドで捨てる。
 struct Prepared {
     declaration_compilations: u64,
+    proof_step_aliases: crate::pipeline::proof_steps::ProofStepAliases,
+    config_snapshot: Option<crate::modules::settings::ConfigSnapshot>,
     result: CheckResult,
     compiled: Option<Result<Compiled, PrepareError>>,
     inspection: Option<Result<TestInspection, InternalError>>,
@@ -427,14 +463,17 @@ struct Prepared {
 struct TestInspection {
     program: crate::cli::inspection::ProgramInspection,
     tests: Vec<TestFn>,
+    contracts: Option<Vec<serde_json::Value>>,
 }
 
-// 非実行の検査は実行用の成果物を作らない（設計書 06-04「テストの非実行の検査」）。
+// 非実行の検査は実行用の成果物を作らない（設計書 06-04「Non-executing test inspection」）。
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum PrepareMode<'a> {
     Inspect,
-    Execute,
-    ExecuteLimited(&'a crate::cli::EffectLimit),
+    Execute {
+        allowed: Option<&'a EffectLimit>,
+        preflight: Option<PreflightFormat>,
+    },
 }
 
 struct Compiled {
@@ -442,13 +481,16 @@ struct Compiled {
     tests: Vec<PreparedTest>,
     assert: Arc<AssertTable>,
     input: RunInput,
+    limits: ExecutionLimits,
+    proof_steps: Option<Result<serde_json::Value, InternalError>>,
 }
 
 // 原型を全件確認した一覧だけを実行へ渡し、先のテストの後で欠落に気付くことを防ぐ
-// （設計書 02-11「テストの実行」）。
+// （設計書 02-11「Test execution」）。
 struct PreparedTest {
     test: TestFn,
     proto: crate::bytecode::program::ProtoIdx,
+    contract: Option<Result<RenderedContract, InternalError>>,
 }
 
 enum PrepareError {
@@ -462,19 +504,219 @@ enum PrepareError {
 struct Runner<'a> {
     env: CliEnv,
     format: DiagFormat,
-    max_call_stack: u64,
-    deny_warnings: bool,
+    inputs: Option<RunInputs>,
+    check: TestCheck,
     mode: PrepareMode<'a>,
     interrupt: SharedInterrupt,
     summary: Summary,
     /// 文章の形の失敗の詳細。ソースの表が使えるうちに文字列にして溜める。
     failures: Vec<String>,
     wrote_test_line: bool,
-    externals: crate::external::stats::ExecutionOptions,
+    session: Option<Rc<ExternalSession>>,
+    statistics: &'a mut WasmStatistics,
 }
 
-impl Runner<'_> {
-    fn run_limited(mut self, entries: Vec<SelectedEntry>) -> u8 {
+struct RunInputs {
+    bases: run::RunBases,
+    project_roots: BTreeMap<PathBuf, crate::types::scope::Path>,
+}
+
+impl RunInputs {
+    fn entry<'a>(&'a mut self, entry: &'a EntrySpec) -> EntryInput<'a> {
+        EntryInput {
+            entry,
+            inputs: self,
+            resolved: None,
+        }
+    }
+}
+
+struct EntryInput<'a> {
+    entry: &'a EntrySpec,
+    inputs: &'a mut RunInputs,
+    resolved: Option<RunInput>,
+}
+
+impl EntryInput<'_> {
+    fn get(&mut self) -> Result<RunInput, PrepareError> {
+        if let Some(input) = &self.resolved {
+            return Ok(input.clone());
+        }
+        let prepare_error = |message| PrepareError::Internal {
+            stage: text::STAGE_TEST,
+            message,
+        };
+        let project_roots = &mut self.inputs.project_roots;
+        let project_root = match self.entry.form {
+            EntryForm::Project => project_roots.get(&self.entry.root),
+            EntryForm::SingleFile => None,
+        };
+        let input = run::run_input_at(self.entry, Vec::new(), &self.inputs.bases, project_root)
+            .map_err(|error| match error {
+                run::RunInputError::Input(error) => prepare_error(error.to_string()),
+                run::RunInputError::Registration(_) => {
+                    prepare_error("registration error while selecting an entry".into())
+                }
+            })?;
+        if self.entry.form == EntryForm::Project && project_root.is_none() {
+            let root = input
+                .path_env
+                .lookup(crate::types::scope::expr::PathBase::Root)
+                .ok_or_else(|| prepare_error("resolved project root missing".into()))?;
+            project_roots.insert(self.entry.root.clone(), root.clone());
+        }
+        // 文書例の仮のファイル名は実行の起点に使えないため、元の入口の入力を保存する
+        // （設計書 06-04「Doc examples」、02-09「Fixing path bases and preparing execution」）。
+        self.resolved = Some(input.clone());
+        Ok(input)
+    }
+}
+
+struct TestCheck {
+    options: CheckOptions,
+    limits: LimitOverrides,
+}
+
+impl TestCheck {
+    fn new(args: &PathArgs) -> Self {
+        Self::with_limits(
+            args,
+            LimitOverrides {
+                proof_steps: args.proof_steps,
+                ..LimitOverrides::default()
+            },
+        )
+    }
+
+    fn with_limits(args: &PathArgs, limits: LimitOverrides) -> Self {
+        Self {
+            options: CheckOptions {
+                require_main: false,
+                deny_warnings: args.deny_warnings,
+            },
+            limits,
+        }
+    }
+
+    fn request(&self, capture_config: bool) -> pipeline::CheckRequest<'_> {
+        pipeline::CheckRequest {
+            options: self.options,
+            limits: &self.limits,
+            proof_attempts: false,
+            capture_config,
+        }
+    }
+}
+
+impl<'a> Runner<'a> {
+    fn new(
+        args: &'a PathArgs,
+        mut env: CliEnv,
+        wasm: &WasmOptions,
+        statistics: &'a mut WasmStatistics,
+    ) -> Result<Self, u8> {
+        let format = args.diagnostics;
+        let internal = |env: &CliEnv, message: &str| {
+            write_internal(
+                env,
+                format,
+                &SourceTable::new(),
+                text::STAGE_TEST,
+                message,
+                None,
+                FaultThread::Stage,
+            )
+        };
+        // 読み口はコマンドラインを解釈した後、最初の検査の前に一度だけ作る。
+        let interrupt = match env.interrupt.take() {
+            Some(interrupt) => interrupt,
+            None => run::process_interrupt().map_err(|e| internal(&env, &e.to_string()))?,
+        };
+        let (check, mode, inputs, session) = if args.check {
+            (TestCheck::new(args), PrepareMode::Inspect, None, None)
+        } else {
+            let limits = wasm
+                .overrides(
+                    args.proof_steps,
+                    args.max_call_stack,
+                    args.max_call_stack_text.as_deref(),
+                )
+                .map_err(|message| internal(&env, message))?;
+            let bases =
+                run::resolve_run_bases(env.working_directory.clone(), &args.path_registrations)
+                    .map_err(|error| match error {
+                        run::RunInputError::Input(error) => internal(&env, &error.to_string()),
+                        run::RunInputError::Registration(error) => {
+                            crate::cli::registration::report_resolution_error(&env, error)
+                        }
+                    })?;
+            let inputs = RunInputs {
+                bases,
+                project_roots: BTreeMap::new(),
+            };
+            let session = Rc::new(ExternalSession::new(interrupt.shared_flag()));
+            let mode = PrepareMode::Execute {
+                allowed: args.allow_effects.as_ref(),
+                preflight: args.preflight,
+            };
+            (
+                TestCheck::with_limits(args, limits),
+                mode,
+                Some(inputs),
+                Some(session),
+            )
+        };
+        Ok(Self {
+            env,
+            format,
+            inputs,
+            check,
+            mode,
+            interrupt: SharedInterrupt(Rc::new(interrupt)),
+            summary: Summary::default(),
+            failures: Vec::new(),
+            wrote_test_line: false,
+            session,
+            statistics,
+        })
+    }
+
+    fn execution_options(
+        &mut self,
+        limits: &ExecutionLimits,
+        selected: &SelectedEntry,
+    ) -> ExecutionOptions {
+        self.statistics.execution(
+            limits,
+            self.session.clone(),
+            selected.request_index,
+            &selected.entry.display_name,
+        )
+    }
+
+    fn validate_empty_projects(&self, roots: &[PathBuf]) -> Result<bool, u8> {
+        let mut rejected = false;
+        for root in roots {
+            if self.interrupt.requested() {
+                return Err(EXIT_INTERRUPTED);
+            }
+            let checked = check_empty_project(root, self.check.request(false));
+            match report_check(
+                &checked,
+                &self.env,
+                self.format,
+                Verb::Test,
+                &root.display().to_string(),
+            ) {
+                None => {}
+                Some(EXIT_CHECK) => rejected = true,
+                Some(code) => return Err(code),
+            }
+        }
+        Ok(rejected)
+    }
+
+    fn run_limited(mut self, entries: Vec<SelectedEntry>, empty_projects: &[PathBuf]) -> u8 {
         let count = match u32::try_from(entries.len()) {
             Ok(count) => count,
             Err(_) => {
@@ -490,24 +732,26 @@ impl Runner<'_> {
             }
         };
         let mut ready = Vec::new();
-        let mut rejected = false;
+        let mut rejected = match self.validate_empty_projects(empty_projects) {
+            Ok(rejected) => rejected,
+            Err(code) => return self.reject_all(count, code),
+        };
         for selected in entries {
             if self.interrupt.requested() {
                 return self.reject_all(count, EXIT_INTERRUPTED);
             }
-            let entry = selected.entry;
-            let prepared = match self.prepare(&entry) {
+            let prepared = match self.prepare(&selected.entry) {
                 Ok(prepared) => prepared,
                 Err(code) => return self.reject_all(count, code),
             };
-            match self.validate_prepared(&entry, &prepared) {
-                Ok(true) => ready.push((entry, prepared)),
+            match self.validate_prepared(&selected.entry, &prepared) {
+                Ok(true) => ready.push((selected, prepared)),
                 Ok(false) => rejected = true,
                 Err(code) => return self.reject_all(count, code),
             }
         }
         // 全入口の準備から最初のファイルの実行へ進む前にも確認する
-        // （設計書 02-11「テストの実行」）。拒否の報告直前には読み直さない。
+        // （設計書 02-11「Test execution」）。拒否の報告直前には読み直さない。
         if self.interrupt.requested() {
             return self.reject_all(count, EXIT_INTERRUPTED);
         }
@@ -515,9 +759,9 @@ impl Runner<'_> {
             return self.reject_all(count, EXIT_CHECK);
         }
         // 検査した成果物だけを消費する。再探索・再検査・再コンパイルを挟まない
-        // （設計書 02-11「テストの実行」）。
-        for (entry, prepared) in ready {
-            match self.execute_prepared(&entry, prepared) {
+        // （設計書 02-11「Test execution」）。
+        for (selected, prepared) in ready {
+            match self.execute_prepared(&selected, prepared) {
                 Flow::Continue => {}
                 Flow::Interrupted => {
                     self.summary.interrupted = true;
@@ -532,7 +776,7 @@ impl Runner<'_> {
     fn reject_all(mut self, count: u32, code: u8) -> u8 {
         self.summary.files_not_run = count;
         self.summary.interrupted = code == EXIT_INTERRUPTED;
-        self.write_summary();
+        self.write_summary(code);
         code
     }
 
@@ -548,12 +792,14 @@ impl Runner<'_> {
         ))
     }
 
-    fn prepare(&self, entry: &EntrySpec) -> Result<Prepared, u8> {
+    fn prepare(&mut self, entry: &EntrySpec) -> Result<Prepared, u8> {
+        let mut input = self.inputs.as_mut().map(|inputs| inputs.entry(entry));
         prepare_entry(
             entry,
-            self.deny_warnings,
+            self.check.request(false),
             self.mode,
-            &self.env.working_directory,
+            input.as_mut(),
+            None,
         )
         .map_err(|diagnostic| {
             write_report(&self.env, self.format, &SourceTable::new(), &diagnostic);
@@ -562,11 +808,10 @@ impl Runner<'_> {
     }
 
     // 診断は準備時に一度だけ出し、上限付きでは全入口の開始条件として使う
-    // （設計書 06-04「テストの実行」）。
+    // （設計書 06-04「Test execution」）。
     fn validate_prepared(&mut self, entry: &EntrySpec, prepared: &Prepared) -> Result<bool, u8> {
-        if let Some(stats) = &self.externals.stats {
-            stats.declarations_compiled(prepared.declaration_compilations);
-        }
+        self.statistics
+            .declarations_compiled(prepared.declaration_compilations);
         let sources = &prepared.result.sources;
         match report_check(
             &prepared.result,
@@ -672,25 +917,27 @@ impl Runner<'_> {
         Ok(())
     }
 
-    // 準備した成果物を消費し、検査したソースを開き直さず実行する（設計書 02-11「テストの実行」）。
-    fn run_prepared(&mut self, entry: &EntrySpec, prepared: Prepared) -> Flow {
-        match self.validate_prepared(entry, &prepared) {
-            Ok(true) if self.mode != PrepareMode::Inspect => self.execute_prepared(entry, prepared),
+    // 準備した成果物を消費し、検査したソースを開き直さず実行する（設計書 02-11「Test execution」）。
+    fn run_prepared(&mut self, selected: &SelectedEntry, prepared: Prepared) -> Flow {
+        match self.validate_prepared(&selected.entry, &prepared) {
+            Ok(true) if self.mode != PrepareMode::Inspect => {
+                self.execute_prepared(selected, prepared)
+            }
             Ok(_) => Flow::Continue,
             Err(code) => Flow::Exit(code),
         }
     }
 
-    fn execute_prepared(&mut self, entry: &EntrySpec, prepared: Prepared) -> Flow {
+    fn execute_prepared(&mut self, selected: &SelectedEntry, prepared: Prepared) -> Flow {
         let sources = prepared.result.sources;
         let Some(Ok(mut compiled)) = prepared.compiled else {
             return self.internal(&sources, "check", "validated compilation result missing");
         };
-        for PreparedTest { test, proto } in std::mem::take(&mut compiled.tests) {
+        for test in std::mem::take(&mut compiled.tests) {
             if self.interrupt.requested() {
                 return Flow::Interrupted;
             }
-            let result = match self.execute_test(&compiled, test, proto, &sources) {
+            let result = match self.execute_test(selected, &compiled, test, &sources, None) {
                 Ok(result) => result,
                 Err(flow) => return flow,
             };
@@ -700,51 +947,65 @@ impl Runner<'_> {
                 &mut self.summary.passed
             };
             // 形式1の整数へ収まらない実数を、飽和した件数の成功として報告しない
-            // （設計書 06-04「結果の報告」）。
+            // （設計書 06-04「Reporting results」）。
             let Some(next) = count.checked_add(1) else {
                 return self.internal(&sources, text::STAGE_TEST, "test count exceeds u32");
             };
             *count = next;
-            self.write_result(&entry.display_name, &result, &sources);
+            self.write_result(&selected.entry.display_name, &result, &sources);
         }
         Flow::Continue
     }
 
     fn execute_test(
-        &self,
+        &mut self,
+        selected: &SelectedEntry,
         compiled: &Compiled,
-        test: TestFn,
-        proto: crate::bytecode::program::ProtoIdx,
+        prepared: PreparedTest,
         sources: &SourceTable,
+        doc: Option<&str>,
     ) -> Result<TestResult, Flow> {
+        let target = TestTarget {
+            proto: prepared.proto,
+            kind: prepared.test.kind,
+            assert: Arc::clone(&compiled.assert),
+        };
+        let preparation =
+            self.write_preflight(selected, compiled, &prepared, Some(&target), sources, doc)?;
+        let test = prepared.test;
         let stdout = Arc::new(Mutex::new(Vec::new()));
         let stderr = Arc::new(Mutex::new(Vec::new()));
-        let end = run::run_test_with_externals(
-            &compiled.program,
-            TestTarget {
-                proto,
-                kind: test.kind,
-                assert: Arc::clone(&compiled.assert),
+        // 起点が足りない場合も、通常のテスト実行と同じ失敗として数える
+        // （設計書 02-09「Fixing path bases and preparing execution」、06-04「Reporting results」）。
+        let end = match preparation {
+            Some(run) => run::TestEnd {
+                run: *run,
+                check_failure: None,
+                release_failures: Vec::new(),
             },
-            RunEnv {
-                input: compiled.input.clone(),
-                stdin: StdinSource::Empty,
-                stdout: OutputTarget::Capture(Arc::clone(&stdout)),
-                stderr: OutputTarget::Capture(Arc::clone(&stderr)),
-                interrupt: Box::new(self.interrupt.clone()),
-                // `RuntimeParts` は Clone できないので、テストごとの `RunEnv` には常に実際の実装を使う
-                // （設計書 02-11「テストの実行」）。
-                parts: None,
-                mode: self.env.mode,
-                vm: crate::vm::VmConfig {
-                    max_call_stack_bytes: self.max_call_stack,
-                    ..crate::vm::VmConfig::default()
-                },
-                heap: self.env.heap,
-                dev_panic_after_first_write: false,
-            },
-            self.externals.clone(),
-        );
+            None => {
+                let externals = self.execution_options(&compiled.limits, selected);
+                run::run_test_with_externals(
+                    &compiled.program,
+                    target,
+                    RunEnv {
+                        input: compiled.input.clone(),
+                        stdin: StdinSource::Empty,
+                        stdout: OutputTarget::Capture(Arc::clone(&stdout)),
+                        stderr: OutputTarget::Capture(Arc::clone(&stderr)),
+                        interrupt: Box::new(self.interrupt.clone()),
+                        // `RuntimeParts` は Clone できないので、テストごとの `RunEnv` には常に実際の実装を使う
+                        // （設計書 02-11「Test execution」）。
+                        parts: None,
+                        mode: self.env.mode,
+                        vm: execution_vm_config(&compiled.limits),
+                        heap: self.env.heap,
+                        dev_panic_after_first_write: false,
+                    },
+                    externals,
+                )
+            }
+        };
         match end.run.end {
             EndKind::Interrupted => {
                 for diag in &end.run.reports {
@@ -803,22 +1064,27 @@ impl Runner<'_> {
     }
 
     fn finish(self) -> u8 {
-        if self.mode != PrepareMode::Inspect {
-            self.write_summary();
-        }
-        // 06-01「`test` のコマンドライン（初回リリース版）」の終了状態の表の、当たる行のうち最も上の行。
-        if self.summary.interrupted {
+        self.finish_with_project_rejection(false)
+    }
+
+    fn finish_with_project_rejection(self, rejected: bool) -> u8 {
+        // 06-01「`test` command line (first release)」の終了状態の表の、当たる行のうち最も上の行。
+        let code = if self.summary.interrupted {
             EXIT_INTERRUPTED
-        } else if self.summary.files_not_run > 0 {
+        } else if rejected || self.summary.files_not_run > 0 {
             EXIT_CHECK
         } else if self.summary.failed > 0 {
             EXIT_FAILURE
         } else {
             EXIT_OK
+        };
+        if self.mode != PrepareMode::Inspect {
+            self.write_summary(code);
         }
+        code
     }
 
-    fn write_summary(&self) {
+    fn write_summary(&self, code: u8) {
         let mut output = String::new();
         match self.format {
             DiagFormat::Text => {
@@ -833,7 +1099,10 @@ impl Runner<'_> {
                         output.push('\n');
                     }
                 }
-                output.push_str(&report::text_summary(&self.summary));
+                output.push_str(&report::text_summary_with_outcome(
+                    &self.summary,
+                    code == EXIT_OK,
+                ));
             }
             DiagFormat::Json => {
                 output.push_str(&report::json_summary(&self.summary));
@@ -844,16 +1113,17 @@ impl Runner<'_> {
     }
 }
 
-// 報告の形式によらず、同じ段の境界と破棄の位置を使う（設計書 02-11「テストの実行」）。
+// 報告の形式によらず、同じ段の境界と破棄の位置を使う（設計書 02-11「Test execution」）。
 fn prepare_entry(
     entry: &EntrySpec,
-    deny_warnings: bool,
+    request: pipeline::CheckRequest<'_>,
     mode: PrepareMode<'_>,
-    working_directory: &Path,
+    input: Option<&mut EntryInput<'_>>,
+    observation: Option<&crate::cli::check_report::CheckObservation>,
 ) -> Result<Prepared, Box<Diagnostic>> {
     let prepared = panic_boundary::catch(|| {
         pipeline::on_large_stack(|| {
-            panic_boundary::catch(|| prepare(entry, deny_warnings, mode, working_directory))
+            panic_boundary::catch(|| prepare(entry, request, mode, input, observation))
         })
     });
     let diagnostic = match prepared {
@@ -880,21 +1150,16 @@ fn prepare_entry(
     Err(Box::new(diagnostic))
 }
 
-// 検査からコンパイルまで（設計書 06-04「テストの実行」）。大きなスタックのスレッドで行う。
+// 検査からコンパイルまで（設計書 06-04「Test execution」）。大きなスタックのスレッドで行う。
 fn prepare(
     entry: &EntrySpec,
-    deny_warnings: bool,
+    request: pipeline::CheckRequest<'_>,
     mode: PrepareMode<'_>,
-    working_directory: &Path,
+    input: Option<&mut EntryInput<'_>>,
+    observation: Option<&crate::cli::check_report::CheckObservation>,
 ) -> Prepared {
-    let (checked, declaration_compilations) = pipeline::check_with_external_compilation_count(
-        entry,
-        &crate::modules::RealFs,
-        CheckOptions {
-            require_main: false,
-            deny_warnings,
-        },
-    );
+    let (checked, details) =
+        pipeline::check_reachable_with_details(entry, &crate::modules::RealFs, request);
     let inspection = if mode == PrepareMode::Inspect {
         if let (Some(program), Some(file), None) = (
             checked.program.as_ref(),
@@ -902,8 +1167,30 @@ fn prepare(
             prelude_error(&checked),
         ) {
             Some(collect_tests(program, file).and_then(|tests| {
-                crate::cli::inspection::inspect_tests(program, &tests)
-                    .map(|program| TestInspection { program, tests })
+                let inspected = crate::cli::inspection::inspect_tests(program, &tests)?;
+                // 版 1 の報告だけが原子の出どころを読む。AST は段のスレッドで破棄する
+                // （設計書 06-01「Non-executing inspection report for tests」、02-01「Function calls and the language implementation stack」）。
+                let contracts = observation
+                    .map(|observe| {
+                        inspected
+                            .tests
+                            .iter()
+                            .map(|contract| {
+                                crate::cli::check_report::contracts_value(
+                                    contract,
+                                    program,
+                                    &checked.sources,
+                                    observe,
+                                )
+                            })
+                            .collect::<Result<Vec<_>, _>>()
+                    })
+                    .transpose()?;
+                Ok(TestInspection {
+                    program: inspected,
+                    tests,
+                    contracts,
+                })
             }))
         } else {
             None
@@ -912,7 +1199,7 @@ fn prepare(
         None
     };
     let mut compiled = None;
-    if mode != PrepareMode::Inspect
+    if let PrepareMode::Execute { allowed, preflight } = mode
         && let (Some(program), Some(file), None) = (
             checked.program.as_ref(),
             checked.entry,
@@ -922,22 +1209,24 @@ fn prepare(
         compiled = Some(compile_tests(
             program,
             file,
-            &checked.sources,
-            entry,
-            working_directory,
-            match mode {
-                PrepareMode::ExecuteLimited(allowed) => Some(allowed),
-                PrepareMode::Inspect | PrepareMode::Execute => None,
-            },
+            &checked,
+            input,
+            allowed,
+            preflight.map(|_| &details.proof_step_aliases),
         ));
     }
     Prepared {
-        declaration_compilations,
+        declaration_compilations: details.declaration_compilations,
+        proof_step_aliases: details.proof_step_aliases,
+        config_snapshot: details.config_snapshot,
         result: CheckResult {
             sources: checked.sources,
             entry: checked.entry,
             diagnostics: checked.diagnostics,
             interval_analysis: checked.interval_analysis,
+            proof_steps: checked.proof_steps,
+            limits: checked.limits,
+            typecheck_started: checked.typecheck_started,
             program: None,
         },
         compiled,
@@ -948,26 +1237,28 @@ fn prepare(
 fn compile_tests(
     program: &CheckedProgram,
     file: FileId,
-    sources: &Arc<SourceTable>,
-    entry: &EntrySpec,
-    working_directory: &Path,
-    allowed: Option<&crate::cli::EffectLimit>,
+    checked: &CheckResult,
+    input: Option<&mut EntryInput<'_>>,
+    allowed: Option<&EffectLimit>,
+    preflight: Option<&ProofStepAliases>,
 ) -> Result<Compiled, PrepareError> {
     let tests = collect_tests(program, file).map_err(|error| PrepareError::Internal {
         stage: error.stage,
         message: error.message,
     })?;
-    compile_selected(program, tests, sources, entry, working_directory, allowed)
+    compile_selected(program, tests, checked, input, allowed, preflight, Ok)
 }
 
 fn compile_selected(
     program: &CheckedProgram,
     tests: Vec<TestFn>,
-    sources: &Arc<SourceTable>,
-    entry: &EntrySpec,
-    working_directory: &Path,
-    allowed: Option<&crate::cli::EffectLimit>,
+    checked: &CheckResult,
+    input: Option<&mut EntryInput<'_>>,
+    allowed: Option<&EffectLimit>,
+    preflight: Option<&ProofStepAliases>,
+    location: impl Fn(Span) -> Result<Span, InternalError>,
 ) -> Result<Compiled, PrepareError> {
+    let sources = &checked.sources;
     if let Some(allowed) = allowed {
         let diagnostics = tests
             .iter()
@@ -1000,24 +1291,32 @@ fn compile_selected(
         stage: error.stage,
         message: error.message,
     })?;
-    let program = pipeline::compile(&core, Arc::clone(sources)).map_err(|error| match error {
+    let compiled_program = pipeline::compile(&core, Arc::clone(sources), &program.types.narrowed)
+        .map_err(|error| match error {
         CompileError::Limit(diags) => PrepareError::Limit(diags),
         CompileError::Internal(error) => PrepareError::Internal {
             stage: error.stage,
             message: error.message,
         },
     })?;
-    let input =
-        run::run_input(entry, Vec::new(), working_directory.to_path_buf()).map_err(|error| {
-            PrepareError::Internal {
-                stage: text::STAGE_TEST,
-                message: error.to_string(),
-            }
-        })?;
+    let input = input
+        .ok_or_else(|| PrepareError::Internal {
+            stage: text::STAGE_TEST,
+            message: "execution input missing".into(),
+        })?
+        .get()?;
+    let limits = checked
+        .limits
+        .as_ref()
+        .ok_or_else(|| PrepareError::Internal {
+            stage: text::STAGE_TEST,
+            message: "execution limits missing after successful check".into(),
+        })?
+        .clone();
     let tests = tests
         .into_iter()
         .map(|test| {
-            let proto = program
+            let proto = compiled_program
                 .top_fns
                 .iter()
                 .find(|(binding, _)| *binding == test.binding)
@@ -1026,14 +1325,25 @@ fn compile_selected(
                     stage: text::STAGE_TEST,
                     message: "test function prototype missing".into(),
                 })?;
-            Ok(PreparedTest { test, proto })
+            // 検査した AST から位置を取り出す。描画の結果は全入口の許可照合の後で使う
+            // （設計書 06-04「Test execution」「Doc examples」）。
+            let contract =
+                preflight.map(|_| report::preflight_contract(program, &test, sources, &location));
+            Ok(PreparedTest {
+                test,
+                proto,
+                contract,
+            })
         })
         .collect::<Result<Vec<_>, PrepareError>>()?;
     Ok(Compiled {
-        program,
+        program: compiled_program,
         tests,
         assert: Arc::new(assert),
         input,
+        limits,
+        proof_steps: preflight
+            .map(|aliases| report::preflight_proof_steps(checked, aliases, location)),
     })
 }
 
@@ -1052,7 +1362,7 @@ fn failure_of(
 ) -> Result<Option<Failure>, &'static str> {
     let run = end.run;
     // 捕らえる出力先が失敗するのはミューテックスが毒されたときだけであり、
-    // 書き出し用のスレッドの panic は先に処理系の不具合になる（設計書 02-09「panic 境界」）。
+    // 書き出し用のスレッドの panic は先に処理系の不具合になる（設計書 02-09「Panic boundary」）。
     if matches!(run.end, EndKind::Returned | EndKind::MainError) && !run.reports.is_empty() {
         return Err("output capture failed");
     }
@@ -1122,7 +1432,7 @@ fn failure_of(
     Ok(Some(failure))
 }
 
-// タスクの起動の履歴の最後の段（`main` の段）をテストの関数の名前にする（06-04「結果の報告」）。空の並びは空のまま。
+// タスクの起動の履歴の最後の段（`main` の段）をテストの関数の名前にする（06-04「Reporting results」）。空の並びは空のまま。
 fn rename_main_task(origins: &mut [TraceFrame], function: &str) {
     if let Some(last) = origins.last_mut() {
         last.name = FrameName::Named(function.to_owned());

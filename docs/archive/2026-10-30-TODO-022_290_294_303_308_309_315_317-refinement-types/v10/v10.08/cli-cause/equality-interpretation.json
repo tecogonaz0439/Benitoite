@@ -1,0 +1,118 @@
+{
+  "original_input_sha256": "b2c3911d5a8b9529695476c7b013b6e5f64bd300cca9b49dbe8389b0bf7046ee",
+  "fixtures_reconstructed_and_sha_verified": 12,
+  "semantic_mismatches": 2,
+  "records": [
+    {
+      "id": "match-failure-dynamic",
+      "condition": "match Scope.AtDetail.failure(detail) with\n    case Scope.AtFailure.DynamicCondition -> true\n    case _ -> false\n  end match",
+      "fixture_sha256": "69a21f10083b9499d496fe87a8ec2b583b0e60228af6dd3e920ccdc2e00e1624",
+      "required_by_language_contract": true,
+      "observed_boolean": true,
+      "contract_matched": true,
+      "why": "仕様どおり"
+    },
+    {
+      "id": "match-failure-static",
+      "condition": "match Scope.AtDetail.failure(detail) with\n    case Scope.AtFailure.StaticIndex -> true\n    case _ -> false\n  end match",
+      "fixture_sha256": "12ae0e18068fd8a3ee49b135e608f1e53d1a1607a4dafa3a07bdf237d810698f",
+      "required_by_language_contract": false,
+      "observed_boolean": false,
+      "contract_matched": true,
+      "why": "仕様どおり"
+    },
+    {
+      "id": "match-pattern-base-root",
+      "condition": "match Scope.AtDetail.patternBase(detail) with\n    case Option.Some(Scope.PathBase.Root) -> true\n    case _ -> false\n  end match",
+      "fixture_sha256": "2786c379169b311ada7791551cb05bf91c44397a7303a6aa72f449378033533d",
+      "required_by_language_contract": true,
+      "observed_boolean": true,
+      "contract_matched": true,
+      "why": "仕様どおり"
+    },
+    {
+      "id": "match-pattern-base-cwd",
+      "condition": "match Scope.AtDetail.patternBase(detail) with\n    case Option.Some(Scope.PathBase.Cwd) -> true\n    case _ -> false\n  end match",
+      "fixture_sha256": "f68ac96a602aa8adfa1bc8577df5bfbcba258ced5f9fb66e650f1cb5cf1d22a4",
+      "required_by_language_contract": false,
+      "observed_boolean": false,
+      "contract_matched": true,
+      "why": "仕様どおり"
+    },
+    {
+      "id": "failure-source-eq-self",
+      "condition": "Scope.AtFailure.DynamicCondition = Scope.AtFailure.DynamicCondition",
+      "fixture_sha256": "a7c6edb3e6ae32835a2b1826c72da4a27afcd3b15f8dedeaed7c3a453523c8e7",
+      "required_by_language_contract": true,
+      "observed_boolean": true,
+      "contract_matched": true,
+      "why": "仕様どおり"
+    },
+    {
+      "id": "failure-source-eq-other",
+      "condition": "Scope.AtFailure.DynamicCondition = Scope.AtFailure.StaticIndex",
+      "fixture_sha256": "eac29864d8d4a29875eb12537d35f7b175aad4f0ee7bf9810acf3a7571ee34b3",
+      "required_by_language_contract": false,
+      "observed_boolean": false,
+      "contract_matched": true,
+      "why": "仕様どおり"
+    },
+    {
+      "id": "failure-result-eq-itself",
+      "condition": "Scope.AtDetail.failure(detail) = Scope.AtDetail.failure(detail)",
+      "fixture_sha256": "7c4bb029a5d7b1d7fb6f57a38707f11b458a47dbb8909c32e8cddb278fb72fe3",
+      "required_by_language_contract": true,
+      "observed_boolean": true,
+      "contract_matched": true,
+      "why": "仕様どおり"
+    },
+    {
+      "id": "failure-result-eq-source",
+      "condition": "Scope.AtDetail.failure(detail) = Scope.AtFailure.DynamicCondition",
+      "fixture_sha256": "5e2b96a0ce412393a08c5a95427d60e412819cc0a6f1c4bea2c861b9cbaccd44",
+      "required_by_language_contract": true,
+      "observed_boolean": false,
+      "contract_matched": false,
+      "why": "即値Tag対空heap ctorの不一致"
+    },
+    {
+      "id": "base-source-eq-self",
+      "condition": "Option.Some(Scope.PathBase.Root) = Option.Some(Scope.PathBase.Root)",
+      "fixture_sha256": "516ced8907f8573ea94ce161aabe5a5ae5f5ae0db6dedd8adefcbf5a9d8a29d3",
+      "required_by_language_contract": true,
+      "observed_boolean": true,
+      "contract_matched": true,
+      "why": "仕様どおり"
+    },
+    {
+      "id": "base-source-eq-other",
+      "condition": "Option.Some(Scope.PathBase.Root) = Option.Some(Scope.PathBase.Cwd)",
+      "fixture_sha256": "a3e0bcc0a10e9c164629fa0c12720ccae27f245ceb49e14099625ef37f754d41",
+      "required_by_language_contract": false,
+      "observed_boolean": false,
+      "contract_matched": true,
+      "why": "仕様どおり"
+    },
+    {
+      "id": "base-result-eq-itself",
+      "condition": "Scope.AtDetail.patternBase(detail) = Scope.AtDetail.patternBase(detail)",
+      "fixture_sha256": "3fb945ef3bd14a55644d37d49347dd3b5f65355b91efb2cd4045b6a817b1bdc1",
+      "required_by_language_contract": true,
+      "observed_boolean": true,
+      "contract_matched": true,
+      "why": "仕様どおり"
+    },
+    {
+      "id": "base-result-eq-source",
+      "condition": "Scope.AtDetail.patternBase(detail) = Option.Some(Scope.PathBase.Root)",
+      "fixture_sha256": "fd5654438a7b21c2260c685d280f319cf42a258697fd8163b332e239fefc0ca4",
+      "required_by_language_contract": true,
+      "observed_boolean": false,
+      "contract_matched": false,
+      "why": "即値Tag対空heap ctorの不一致"
+    }
+  ],
+  "product_executed_by_reader": false,
+  "binary_sha256": "dddb9b1c2109023051202669f5b7c0a6fd0e36c12163c941023b98d937821e46",
+  "candidate_commit": "5beeec48237a76ea28af6f566c295c8745fdfbb5"
+}

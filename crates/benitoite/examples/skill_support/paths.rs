@@ -1,4 +1,4 @@
-//! 埋め込みの一覧に並べる Skill のパスの決め方（設計書 06-06「同梱の Agent Skill の構成」）。
+//! 埋め込みの一覧に並べる Skill のパスの決め方（設計書 06-06「Bundled Agent Skill layout」）。
 //! 生成の道具（`examples/gen_skill.rs`）と古くないことのテスト（`tests/skill_docs.rs`）が `#[path]` で読み、
 //! 両方が同じ並びと同じ判定を使う。
 

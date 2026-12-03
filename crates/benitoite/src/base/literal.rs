@@ -1,9 +1,9 @@
 //! 型検査・テストの実行器・Trait.showString／Trait.showCharacter の組み込みの関数が共有する値の表記と、リテラルのエスケープ。
-//! 設計書 02-10「文言の言語」、06-04「結果の報告」、03-06「標準の型クラス（初回リリース版）」、01-01「文字列リテラル」「文字リテラル」。
+//! 設計書 02-10「Message language」、06-04「Reporting results」、03-06「Standard type classes (first release)」、01-01「String literals」「Character literals」。
 
 /// `Show.show` の形の記号と、値の続きを省いたときや型が分からないときの表記。
 pub(crate) mod text {
-    /// 書き出しの上限で値の続きを省いたことを示す末尾の記号（設計書 06-04「結果の報告」）。
+    /// 書き出しの上限で値の続きを省いたことを示す末尾の記号（設計書 06-04「Reporting results」）。
     pub const ELLIPSIS: &str = "…";
     pub const TRUE: &str = "true";
     pub const FALSE: &str = "false";

@@ -1,0 +1,34 @@
+import Benitoite.Unofficial.IO.File
+import Benitoite.Unofficial.Failure
+function narrow(f: function(x: Integer{v | v = 7}) -> Unit) -> Unit
+  f(x: 7)
+end function
+function widen(f: function(x: Integer) -> Integer) -> Integer
+  return f(x: 1)
+end function
+function reads(f: function() -> Unit uses File.Read["/data/**"]) -> Unit uses File.Read["/data/**"]
+  f()
+end function
+function fails(f: function() -> Unit uses Failure.Fail[Integer]) -> Unit uses Failure.Fail[Integer]
+  f()
+end function
+function run() -> Unit uses File.Read["/data/**"], Failure.Fail[Integer]
+  narrow(f: lambda(x: Integer) -> Unit
+    ()
+  end lambda)
+  bind n <- widen(f: lambda(x: Integer) -> Integer{v | v = 7}
+    return 7
+  end lambda)
+  bind fs: List[function(x: Integer{v | v = 7}) -> Integer] <- [lambda(x: Integer) -> Integer{v | v = 7}
+    return 7
+  end lambda]
+  reads(f: lambda() -> Unit uses File.Read["/data/input"]
+    ()
+  end lambda)
+  fails(f: lambda() -> Unit
+    ()
+  end lambda)
+end function
+function main() -> Unit
+  ()
+end function

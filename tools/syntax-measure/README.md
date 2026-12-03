@@ -1,8 +1,8 @@
 # syntax-measure
 
-構文の案ごとに、LLM のコーディングエージェントが書いたスクリプトの構文の誤りの率と、診断を読んで 1 回で直せた率を測る道具である。二段階に分けた構文の測定のうち、第一段階（初回リリース版の実装プランを作る前の、構文だけの測定）に使う。第二段階は docs/todo の TODO-017 である。型・エフェクト・名前解決は検査しない。
+構文の案ごとに、LLM のコーディングエージェントが書いたスクリプトの構文の誤りの率と、診断を読んで 1 回で直せた率を測る道具である。二段階に分けた構文の測定のうち、第一段階（初回リリース版の実装プランを作る前の、構文だけの測定）に使う。第二段階は [Skill の評価](../skill-eval/README.md)で、構文だけでなく課題の達成までを比較する。型・エフェクト・名前解決は検査しない。
 
-Python 3（標準ライブラリだけ）で動く。字句解析器・EBNF の読み込み・照合器は、`tools/grammar-check/syntax_engine.py` を写した `bntmeasure/syntax_engine.py` を使う。`tools/grammar-check/` は、言語仕様と付録の例の検査を `crates/benitoite/tests/spec_examples.rs` に移した C13 で削除した。削除前の版はコミット `1ec95436c409f689a217607bd051c681b90f660a` にある。
+Python 3（標準ライブラリだけ）で動く。字句解析器・EBNF の読み込み・照合器は、`tools/grammar-check/syntax_engine.py` を写した `bntmeasure/syntax_engine.py` を使う。`tools/grammar-check/` は、言語仕様と付録の例の検査を `crates/benitoite/tests/spec_examples.rs` に移した際に削除した。削除前の版はコミット `1ec95436c409f689a217607bd051c681b90f660a` にある。
 
 V00 は、2026-09-29 の構文の変更より前の構文であり、コミット c93ebf7 の時点で凍結した。設計書は、この測定の途中の結果を受けて V15 の構文（戻り値の型を書く `->`、`bind`・`shadow`、`data … end data`、`match … with case`）を採った。測定を再現できるように、この道具は設計書の現在の 01-01・01-02 と grammar-check の定数を読まない。基準の文法は `variants/V00/baseline-syntax.md`（c93ebf7 の `doc/design/01-spec/01-02-syntax.md` の写し）から、字句の規則は `bntmeasure/syntax_engine.py` の `BASELINE_*` から読む。これらの写しを直さない。`variants/` の写しに残る ADR・OPEN の番号は、初回リリース版の設計書の写し（`docs/archive/2026-10-09-design-first-release/` の `decisions/` と `open-issues.md`）を指す。
 
@@ -12,7 +12,7 @@ V00 は、2026-09-29 の構文の変更より前の構文であり、コミッ�
 
 | ID | 内容 |
 |---|---|
-| V00 | 基準。変更前（c93ebf7）の 01-02「初回リリース版の文法の全体」（`variants/V00/baseline-syntax.md`）と 01-01 の字句の規則 |
+| V00 | 基準。変更前（c93ebf7）の 01-02「Full first-release grammar」（`variants/V00/baseline-syntax.md`）と 01-01 の字句の規則 |
 | V01 | C 系の構文の全体。ブロックを `{ }` で囲む（関数、型・レコード・型クラス・実装・エフェクトの宣言、ラムダ `lambda(x) { ... }`、`if c { ... } else { ... }`、`with x = e { ... }`、`lazy { ... }`、`handle { ... } with { case op(x): ... }`）。パターンマッチは `switch e { case p: ... }`（ガードは `case p if g:`）。演算子は `==`・`!=`・`&&`・`||`・`!`、整数の除算は `/`、剰余は `%` |
 | V02 | 省略形のキーワード `fn`（宣言と関数の型）・`pub`・`impl`。閉じる語も `end fn`・`end impl` になる。`lambda` はそのまま |
 | V03 | 基準の構文に加え、`fn`・`pub`・`impl` を予約する。使うと「`fn` is not a keyword in Benitoite; write `function`」などの専用の診断を出す |
@@ -52,11 +52,11 @@ error: expected `end if`, found `end case`
   |   ^^^^^^^^
 ```
 
-- 字句の誤りのうち、他の言語の記号（`{`・`==`・`&&`・`%`・`=>`・`?`・`;`・`|`・`..=` など）には、01-01 の「演算子と区切り記号」が定める修正案を示す。案がその記号を正しい字句にしたときは、その修正案を除く。案で使わなくなった基準の記号への逆向きの修正案（V12 の `<>` など）は作っていない。
-- 照合の誤りは、読めなかった位置のうち最も先の位置で、期待した字句（「式」「型」「パターン」などの規則の呼び名にまとめる）と見つけた字句を示す。`end` を期待したときは、閉じるべき構文の名前（`end function` など）を示す。
-- 専用の診断: `end` の後の構文の名前の取り違えと書き忘れ、括弧の組（V11 以外）、値の後の `.`、予約語（V03・V04）、`@test`（V14）、`bind` と `shadow` の有効範囲（V06・V15）、書けない属性の名前（01-02「属性」。`@test` と `@deprecated` だけを書ける）。
+- 字句の誤りのうち、他の言語の記号（`{`・`==`・`&&`・`%`・`=>`・`?`・`;`・`|`・`..=` など）には、01-01「Operators and delimiters」が定める修正案を示す。案がその記号を正しい字句にしたときは、その修正案を除く。案で使わなくなった基準の記号への逆向きの修正案（V12 の `<>` など）は作っていない。
+- 照合の誤りは、読めなかった位置のうち最も先の位置で、期待した字句（`式`・`型`・`パターン`などの規則の呼び名にまとめる）と見つけた字句を示す。`end` を期待したときは、閉じるべき構文の名前（`end function` など）を示す。
+- 専用の診断: `end` の後の構文の名前の取り違えと書き忘れ、括弧の組（V11 以外）、値の後の `.`、予約語（V03・V04）、`@test`（V14）、`bind` と `shadow` の有効範囲（V06・V15）、書けない属性の名前（01-02「Attributes (first release)」。`@test` と `@deprecated` だけを書ける）。
 
-診断の文は正確さより分かりやすさを優先した近似であり、実際の処理系の診断（[診断エンジン](../../docs/design/02-impl/02-10-diagnostics.md)）とは一致しない。期待した字句の一覧は四つまで示し、演算子が三つ以上並ぶときは「an operator」にまとめる。
+診断の文は正確さより分かりやすさを優先した近似であり、実際の処理系の診断（[Diagnostics engine](../../docs/design/02-impl/02-10-diagnostics.md)）とは一致しない。期待した字句の一覧は四つまで示し、演算子が三つ以上並ぶときは「an operator」にまとめる。
 
 記録には、1 回目の誤りの分類を残す。分類は、字句の修正案の種類（`brace-block`・`c-equality`・`c-logic`・`percent-remainder`・`fat-arrow`・`question-mark`・`semicolon`・`pipe-alternative`・`range-syntax`）、予約語（`reserved-abbrev`・`reserved-loop`・`reserved-as`・`reserved-where`・`reserved-async`）、構造（`end-mismatch`・`bare-end`・`missing-end`・`missing-then` などの `missing-<語>`、`tuple-parens`・`value-dot`・`return-type-syntax`・`type-for-data`・`test-attribute`・`unknown-attribute`）、有効範囲（`bind-rebound`・`shadow-unbound`）、他の言語のキーワードを名前として書いたもの（`foreign-keyword:<語>`。`fn`・`for`・`match`・`let` など）、そのほか（`keyword-as-name:<語>`・`unexpected-symbol:<記号>`・`unexpected-line-break` など）である。`Some(x)` のような修飾しない構成子は構文としては正しいので、この測定では検出しない。
 

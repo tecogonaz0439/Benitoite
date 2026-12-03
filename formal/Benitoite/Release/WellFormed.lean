@@ -12,7 +12,7 @@ import Benitoite.Release.TypeVariables
 E-Fun と E-Op が閉じた型だけを置き換えることを、この条件で示す。
 
 項と宣言の型は、範囲の変数の個数の文脈 0 の `Ty.VarsIn 0` で読む。利用者の宣言と項には、不透明型と効果の名前の
-原子の範囲の位置に範囲の変数（`Scope.Signature.Ix.rvar`）を置けない（問 3 の P1、設計書 01-12「型付け規則」）。
+原子の範囲の位置に範囲の変数（`Scope.Signature.Ix.rvar`）を置けない（設計書 01-12「Typing rules」）。
 -/
 
 namespace Benitoite.Release
@@ -99,8 +99,8 @@ def OpDecl.Scoped (od : OpDecl) : Prop :=
     Ty.VarsIn 0 od.tparams.length (fun _ => False) od.ret
 
 /-- 組み込みの関数の型は、宣言した型パラメータとエフェクト変数と範囲の変数だけを使う（`sig_scoped`・表層の `hsig`
-が読む形）。範囲の位置は署名の範囲の変数の個数 `s.nranges` の文脈で読み、範囲の変数の番号の上限を確かめる（問 18
-の行 4）。さらに次の二つの位置の条件を課す。
+が読む形）。範囲の位置は署名の範囲の変数の個数 `s.nranges` の文脈で読み、範囲の変数の番号の上限を確かめる
+（`PrimSig.ScopedRanges`）。さらに次の二つの位置の条件を課す。
 
 - 引数の範囲の変数は最上位の対象の位置（不透明型の引数）だけに置く（`PrimSig.TargetRangesOnly`）。具体化は引数の
   最上位の対象の位置だけを具体化するので、具体化した引数の型が範囲の変数を持たないための条件である（V-Prim の正則性）。
@@ -117,8 +117,8 @@ def PrimSig.Scoped (s : PrimSig) : Prop :=
     (∀ l, s.opEff = some l → Ty.VarsIn 0 s.ntys (· < s.neffs) s.ret)
 
 /-- 組み込みの関数の型は、宣言した型パラメータとエフェクト変数と範囲の変数だけを使う。範囲の位置は署名の範囲の
-変数の個数 `s.nranges` の文脈で読み、範囲の変数の番号の上限を確かめる（問 18 の行 4）。範囲の変数を置く位置は
-制限しない（引数の対象の位置だけを具体化することは `PrimSig.inst` の定義が受け持つ。RV-PL10 重大1）。 -/
+変数の個数 `s.nranges` の文脈で読み、範囲の変数の番号の上限を確かめる。範囲の変数を置く位置は
+制限しない（引数の対象の位置だけを具体化することは `PrimSig.inst` の定義が受け持つ）。 -/
 def PrimSig.ScopedRanges (s : PrimSig) : Prop :=
   NamesWF s.names s.params ∧
     Ty.VarsInList s.nranges s.ntys (· < s.neffs) s.params ∧ Ty.VarsIn s.nranges s.ntys (· < s.neffs) s.ret ∧

@@ -13,7 +13,7 @@ cargo install cargo-fuzz --version 0.13.2 --locked
 
 ルートの Cargo ワークスペースは `fuzz/` を除外する。通常の検査は `rust-toolchain.toml` の stable 版で行い、fuzzing だけ `cargo +nightly fuzz` を使う。
 
-`libfuzzer-sys` は `0.4.13` に固定している。ライセンスは `(MIT OR Apache-2.0) AND NCSA` であり、NCSA はこの fuzzing 用クレートに限って認める（[ロードマップ](../docs/design/00-overview/00-03-roadmap.md)の「利用する既存の OSS のライセンス」、実装プラン 00-02「依存するクレート」）。処理系のクレートはパス依存として参照する。
+`libfuzzer-sys` は `0.4.13` に固定している。ライセンスは `(MIT OR Apache-2.0) AND NCSA` であり、NCSA はこの fuzzing 用クレートに限って認める（[00-03「Licenses of existing OSS dependencies」](../docs/design/00-overview/00-03-roadmap.md#licenses-of-existing-oss-dependencies)）。処理系のクレートはパス依存として参照する。
 
 ## 短時間の実行
 
@@ -44,7 +44,7 @@ cargo +nightly fuzz run check_bytes -- -max_total_time=3600
 | `check_mutated` | 既存のテスト用スクリプトを変形したバイト列に対し、`check_bytes` と同じ性質を確かめる。 |
 | `compile_ok` | 検査に誤りがなければ `desugar_checked` が成功し、`ir::check::check_program` が空を返し、`compile` が成功または処理系の制限を返すことを確かめる。 |
 | `check_modules` | 複数のファイルを `pipeline::check_files` に渡し、`compile_ok` と同じ三つの性質を確かめる。 |
-| `format` | 入力を一つのファイルとして `format_source`（利用者のソース）で整形する。panic と整形後の検証の失敗が起きないこと、構文の誤りがなければ、整形の結果を整形しても変わらないことと、整形の前後で `check_text` の診断のコードと文言の並びが同じことを確かめる（07-03「fuzzing」）。 |
+| `format` | 入力を一つのファイルとして `format_source`（利用者のソース）で整形する。panic と整形後の検証の失敗が起きないこと、構文の誤りがなければ、整形の結果を整形しても変わらないことと、整形の前後で `check_text` の診断のコードと文言の並びが同じことを確かめる（07-03「Fuzzing」）。 |
 
 すべての対象で `require_main = true`、`deny_warnings = false` とする。`format` を除く対象では、診断の主な位置と補助の位置について、ソースの表にファイルがあり、`start <= end <= 内容の長さ` であることを確かめる。
 

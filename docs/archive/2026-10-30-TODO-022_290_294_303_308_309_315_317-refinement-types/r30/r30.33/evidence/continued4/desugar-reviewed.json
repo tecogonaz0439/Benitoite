@@ -1,0 +1,18 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "-p",
+    "benitoite",
+    "--test",
+    "desugar_export"
+  ],
+  "exit": 0,
+  "seconds": 14.654,
+  "bytes": 3596,
+  "sha256": "77f0ab8a979dc191e7f18bc2831103d87e20d6a57a50c2f3e817838fa8ab05a1",
+  "lines": [
+    "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+    "test result: ok. 58 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 14.51s"
+  ]
+}

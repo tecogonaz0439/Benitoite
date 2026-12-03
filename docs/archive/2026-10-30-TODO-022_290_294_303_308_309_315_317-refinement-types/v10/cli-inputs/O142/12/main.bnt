@@ -1,0 +1,10 @@
+import Benitoite.Unofficial.NonEmptyList
+function use(xs: List[Integer]) -> Integer
+  return match xs with
+    case [h, ..rest] -> h
+    case [] -> 0
+  end match
+end function
+function main() -> Unit
+  ()
+end function

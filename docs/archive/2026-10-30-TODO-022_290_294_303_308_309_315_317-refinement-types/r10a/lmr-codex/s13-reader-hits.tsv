@@ -1,0 +1,176 @@
+db211208c:formal/Benitoite/Release/Refinement/Surface/Check.lean:102:        | e@(.methName _ _ _ _ ds names ps []), [] => match head q rows C Γ path e h 0 with
+db211208c:formal/Benitoite/Release/Refinement/Surface/Check.lean:682:            match head q rows C Γ path (.methName dict showMethod [] [] [] [] []) h 0,
+db211208c:formal/Benitoite/Release/Refinement/Surface/Check.lean:702:            match head q rows C Γ path (.methName dict showMethod [] [] [] [] []) h 0,
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckAdmissible.lean:337:def methodRowsCheck (q : CheckFormation.Input) (caller : List Bool) (C : TypeCtx) (nv : Nat)
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckAdmissible.lean:344:theorem methodRowsCheck_sound {q : CheckFormation.Input} {caller : List Bool} {C : TypeCtx} {nv : Nat} {ms : MethSig} {es : List Eff}
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckAdmissible.lean:347:    (h : methodRowsCheck q caller C nv ms es = true) :
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckAdmissible.lean:349:  simp only [methodRowsCheck, Bool.and_eq_true, decide_eq_true_eq] at h
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:686:  | .methName d _ ts es _ _ _ _ => DictSupport q.atoms d ∧
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:748:  | .methName d m ts es us _names _ps [], .method owner target dg => do
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:756:              CheckAdmissible.methodRowsCheck q caller C Γ.length ms es)))))
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:886:  case methName.method d m ts es dictionaries names params xs owner target dg =>
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:913:          (CheckAdmissible.methodRowsCheck_sound hs.1 hs.2.1 hs.2.2.1 hi.2.2 hc.2.2.2.2) hkr
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:931:  | .funDicts _ _ _ ds _ _ _ | .opDicts _ _ ds _ _ _ | .methName _ _ _ _ ds _ _ _ => ds
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:992:  case methName.method d m ts es dictionaries names params xs owner target dg =>
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:34:def BlockCheckerSound (check : BlockChecker) : Prop :=
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:41:def checkBodyTel (check : BlockChecker) (q : Check.Input) (rows : List Bool) (C : TypeCtx)
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:44:  | .param _ a rest, body => checkBodyTel check q rows C (Γ.extend a) (Φ.map Pred.lift) path rest body
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:46:theorem checkBodyTel_sound {check : BlockChecker} (hs : BlockCheckerSound check) {q rows C Γ Φ path t body}
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:49:    (h : checkBodyTel check q rows C Γ Φ path t body = true) :
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:53:  | param name a rest => exact .param (checkBodyTel_sound hs hq (hΓ.extend ht.1) ht.2 hb h)
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:68:            checkBodyTel check q (telQ d.neffs d.toFunDecl.tel) d.tparams [] [] (path ++ [1]) d.toFunDecl.tel d.body)))))
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:70:theorem checkDefWith_sound {check : BlockChecker} (hs : BlockCheckerSound check) {q path d}
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:85:  exact checkBodyTel_sound hs hq (Check.CtxSupport.empty _) hd.signature hd.body hh.2.2.2.2
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:130:def checkMethods (check : BlockChecker) (q : Check.Input) (i : ImplName) (path : List Nat)
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:139:            (decide (ms.rkinds = []) && checkBodyTel check bodyQ (telQ ms.neffs ms.tel) (ms.tparams ++ TypeCtx.values id.tparams)
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:166:def checkImplWith (check : BlockChecker) (q : Check.Input) (i : ImplName) (path : List Nat) (id : ImplDecl)
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:173:          (checkMethods check q i (path ++ [1]) id cd views && checkSupers q (path ++ [2]) id cd)))
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:175:private theorem checkMethods_body {check : BlockChecker} (hs : BlockCheckerSound check)
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:178:    (h : checkMethods check q i path id cd views = true) :
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:193:    have hbody := checkBodyTel_sound (check := check)
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:201:private theorem checkMethods_flags {check q i path id cd views}
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:203:    (h : checkMethods check q i path id cd views = true) :
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:220:private theorem checkMethods_contracts {check q i path id cd views}
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:222:    (h : checkMethods check q i path id cd views = true) :
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:262:theorem checkImplWith_sound {check : BlockChecker} (hs : BlockCheckerSound check) {q i path id views}
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:264:    (h : checkImplWith check q i path id views = .ok ()) : id.WellTyped q.D q.B q.opPrim views := by
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:271:    refine ⟨cd, hcd, checkMethods_flags hn hcd hh.2.2.1, hsup.1,
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:276:    exact checkMethods_body hs hq hi hcd hm
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:280:theorem checkImplWith_contracts {check q i path id views} (hn : ImplNamesComplete q id)
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:281:    (h : checkImplWith check q i path id views = .ok ()) : ContractsMatch q i id := by
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:285:  exact checkMethods_contracts hn hcd hh.2.2.1
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:145:    checkImpl input "implementation" [] implementation = .ok () ∧
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:146:    (match checkImpl {input with methodParamNames := fun _ _ => ["other"]} "implementation" [] implementation with
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:155:    checkImpl_sound input_sound implementation_support implementation_names implementation_accept_reject.1,
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:156:    checkImpl_contracts implementation_names implementation_accept_reject.1⟩
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarations.lean:49:def MethodsStopped (q : Check.Input) (i : ImplName) (path : List Nat)
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarations.lean:118:  if (checkImplWith structuralChecker q i path id views).toBool then
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarations.lean:125:def checkImpl (q : Check.Input) (i : ImplName) (path : List Nat) (id : ImplDecl)
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarations.lean:127:  diagnosed (checkImplWith bodyChecker q i path id views)
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarations.lean:140:theorem checkImpl_ok {q i path id views} (h : checkImpl q i path id views = .ok ()) :
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarations.lean:141:    checkImplWith bodyChecker q i path id views = .ok () := diagnosed_ok h
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarations.lean:254:theorem checkImpl_unknown {q i path id views error} (h : checkImpl q i path id views = .error error)
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarations.lean:256:    ∃ cd, q.D.classes id.cls = some cd ∧ MethodsStopped q i (path ++ [1]) id cd views := by
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationsSound.lean:7:private theorem bodyChecker_sound : BlockCheckerSound bodyChecker := by
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationsSound.lean:40:theorem checkImpl_sound {q i path id views} (hq : q.Sound) (hi : ImplSupport q id)
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationsSound.lean:42:    (h : checkImpl q i path id views = .ok ()) : id.WellTyped q.D q.B q.opPrim views :=
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationsSound.lean:43:  checkImplWith_sound bodyChecker_sound hq hi hn (checkImpl_ok h)
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationsSound.lean:45:theorem checkImpl_contracts {q i path id views} (hn : ImplNamesComplete q id)
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationsSound.lean:46:    (h : checkImpl q i path id views = .ok ()) : ContractsMatch q i id :=
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationsSound.lean:47:  checkImplWith_contracts hn (checkImpl_ok h)
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckExprHeadSound.lean:87:theorem methName_step {h cs} : ExprSoundAt (.node .E_MethName h cs) := by
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:95:private def headInfo (q : Check.Input) (rows : List Bool) (C : TypeCtx) (Γ : Ctx)
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:97:  let hg ← need path "call head cannot be resolved" (inferHeadGuide q C Γ path e)
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:203:      let (t,_,hg) ← headInfo q rows C Γ0 path (.primName b ts [] [])
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:276:          let (t, _, hg) ← headInfo q rows C Γ path e
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:280:          let (t, _, _) ← headInfo q rows C Γ path e
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:282:      | .funDicts _ _ _ ds names ps _ | .opDicts _ _ ds names ps _ | .methName _ _ _ _ ds names ps _ => do
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:284:          let (t, _, hg) ← headInfo q rows C Γ path e
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:360:              let (t, ds, hg) ← headInfo q rows C Γ path f
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:381:          let (sg, _, hg) ← headInfo q rows C Γ path (.primName b ts [] [])
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:391:          let (sg, _, hg) ← headInfo q rows C Γ path (.primName b ts [] [])
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:523:          let (t, ds, hg) ← headInfo q rows C Γ path f
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:532:          let (t, ds, hg) ← headInfo q rows C Γ path f
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:737:              let (t, ds, hg) ← headInfo q rows C Γ path f
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:759:              let (t, ds, hg) ← headInfo q rows C Γ path rhs
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:791:        let (t, ds, hg) ← headInfo q rows C Γ path f
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:846:          let (ts,_,hs) ← headInfo q rows C Γ path (.methName dict showMethod [] [] [] [] [])
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:847:          let (tx,_,hx) ← headInfo q rows C Γ path (.primName exit [t] [] [])
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:868:          let (tx,_,hx) ← headInfo q rows C Γ path (.primName exit [t] [] [])
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:891:      let (sg,ds,hg) ← headInfo q rows C Γ path f
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:976:          let (t,ds,hg) ← headInfo q rows C Γ0 path f
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckInferCertificates.lean:248:def inferHeadGuide (q : Check.Input) (C : TypeCtx) (Γ : Ctx) (path : List Nat) : Expr → Option HeadGuide
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckInferCertificates.lean:249:  | .methName d _ _ _ _ _ _ _ => do
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean:88:        | e@(.methName _ _ _ _ ds names ps []), [] => match head q rows C Γ path e h 0 with
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean:667:            match head q rows C Γ path (.methName dict showMethod [] [] [] [] []) h 0,
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean:687:            match head q rows C Γ path (.methName dict showMethod [] [] [] [] []) h 0,
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpenAdmissible.lean:61:def methodRowsCheck (q : CheckFormation.Input) (caller : List Bool) (C : TypeCtx) (nv : Nat)
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpenAdmissible.lean:68:theorem methodRowsCheck_sound {q : CheckFormation.Input} {caller : List Bool} {C : TypeCtx} {nv : Nat} {ms : MethSig} {es : List Eff}
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpenAdmissible.lean:71:    (h : methodRowsCheck q caller C nv ms es = true) :
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpenAdmissible.lean:73:  simp only [methodRowsCheck, Bool.and_eq_true, decide_eq_true_eq] at h
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:434:  | .methName d m ts es us _names _ps [], .method owner target dg => do
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:443:              CheckOpenAdmissible.methodRowsCheck q caller C Γ.length ms es))))))
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:570:  case methName.method d m ts es dictionaries names params xs owner target dg =>
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:598:          (CheckOpenAdmissible.methodRowsCheck_sound hs.1 hs.2.1 hs.2.2.1 hi.2.2 hc.2.2.2.2).sound hkr
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:668:  case methName.method d m ts es dictionaries names params xs owner target dg =>
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpenExprHeadSound.lean:88:theorem methName_step {h cs} : ExprSoundAt (.node .E_MethName h cs) := by
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:98:private def headInfo (q : Check.Input) (rows : List Bool) (C : TypeCtx) (Γ : Ctx)
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:100:  let hg ← need path "call head cannot be resolved" (inferHeadGuide q C Γ path e)
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:206:      let (t,_,hg) ← headInfo q rows C Γ0 path (.primName b ts [] [])
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:279:          let (t, _, hg) ← headInfo q rows C Γ path e
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:283:          let (t, _, _) ← headInfo q rows C Γ path e
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:285:      | .funDicts _ _ _ ds names ps _ | .opDicts _ _ ds names ps _ | .methName _ _ _ _ ds names ps _ => do
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:287:          let (t, _, hg) ← headInfo q rows C Γ path e
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:363:              let (t, ds, hg) ← headInfo q rows C Γ path f
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:384:          let (sg, _, hg) ← headInfo q rows C Γ path (.primName b ts [] [])
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:394:          let (sg, _, hg) ← headInfo q rows C Γ path (.primName b ts [] [])
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:526:          let (t, ds, hg) ← headInfo q rows C Γ path f
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:535:          let (t, ds, hg) ← headInfo q rows C Γ path f
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:740:              let (t, ds, hg) ← headInfo q rows C Γ path f
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:762:              let (t, ds, hg) ← headInfo q rows C Γ path rhs
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:794:        let (t, ds, hg) ← headInfo q rows C Γ path f
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:849:          let (ts,_,hs) ← headInfo q rows C Γ path (.methName dict showMethod [] [] [] [] [])
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:850:          let (tx,_,hx) ← headInfo q rows C Γ path (.primName exit [t] [] [])
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:871:          let (tx,_,hx) ← headInfo q rows C Γ path (.primName exit [t] [] [])
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:894:      let (sg,ds,hg) ← headInfo q rows C Γ path f
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:979:          let (t,ds,hg) ← headInfo q rows C Γ0 path f
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpenSound.lean:37:    case E_MethName => exact methName_step
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:82:          (.methName dict showMethod [] [] [] [] []) from ⟨hsrc.2.1, trivial, by simp⟩) hg.1 hshow
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:123:          (.methName dict showMethod [] [] [] [] []) from ⟨hsrc.2.1, trivial, by simp⟩) hg.1 hshow
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckProgramSound.lean:23:    checkNamed p.impls (fun path n id => checkImpl q n path id (p.methodViews n)) [1] q.impls 0 = .ok () := by
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckProgramSound.lean:50:    exact checkImpl_sound hq (hi n id hget) (him n id hget) hp
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckProgramSound.lean:70:  exact checkImpl_contracts (him i id hget) hp
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckSound.lean:36:    case E_MethName => exact methName_step
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckSource.lean:19:    | e@(.funDicts _ _ _ ds _ ps _) | e@(.opDicts _ _ ds _ ps _) | e@(.methName _ _ _ _ ds _ ps _) =>
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckTables.lean:18:    CheckDeclarations.checkImpl q n path id (p.methodViews n)) [1] q.impls 0
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckTables.lean:57:    CheckDeclarations.MethodsStopped q n (path ++ [1]) id cd (p.methodViews n))
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckTables.lean:67:    CheckDeclarations.MethodsStopped q n (path ++ [1]) id cd (p.methodViews n))
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckTables.lean:98:        obtain ⟨cd, hcd, hs⟩ := CheckDeclarations.checkImpl_unknown hc hu
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:81:          (.methName dict showMethod [] [] [] [] []) from ⟨hsrc.2.1, trivial, by simp⟩) hg.1 hshow
+db211208c:formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:122:          (.methName dict showMethod [] [] [] [] []) from ⟨hsrc.2.1, trivial, by simp⟩) hg.1 hshow
+db211208c:formal/Benitoite/Release/Refinement/Surface/Desugar.lean:81:  | .methName d m ss es us _ _ rs => some (.meth d.toVal m ss es (DictEv.toValList us) rs)
+db211208c:formal/Benitoite/Release/Refinement/Surface/Desugar.lean:256:    | .methName d m ss es us names ps rs => .ret (.lam names ps
+db211208c:formal/Benitoite/Release/Refinement/Surface/Identity.lean:16:    | .local _ | .funName _ _ _ _ | .funDicts _ _ _ _ _ _ _ | .methName ..
+db211208c:formal/Benitoite/Release/Refinement/Surface/MethodRangeExamples.lean:42:def source : Expr := .methName (.local 0) "probe" [] [] [] ["value"] [unitTy] [.fixed .top]
+db211208c:formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:136:      (.call (.methName (.super (.super (.local 2) "Applicative2") "Functor2")
+db211208c:formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:649:      (.methName (.super (.super (.local 2) "Applicative2") "Functor2") "map" [t0, t1, t2] [row] [] ["x", "f"]
+db211208c:formal/Benitoite/Release/Refinement/Surface/OpenMethodRangeExamples.lean:105:    (.methName (.local 0) "get" [typeArg] [rowArg] [] [] [] [.rvar 0])
+db211208c:formal/Benitoite/Release/Refinement/Surface/OpenMethodRangeExamples.lean:137:  .methName (.local 0) "get" [typeArg] [rowArg] [] [] [] [.rvar 0]
+db211208c:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:174:      CallHeadTy D B ks Q C Γ (.methName d m ss es us names ps xs)
+db211208c:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:212:    CallHeadTy D B ks Q C Γ (.methName d m ss es us names ps)
+db211208c:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:222:    (h : CallHeadTy D B ks Q C Γ (.methName d m ss es us names ps xs) t ds) :
+db211208c:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:237:    (h : CallHeadTy D B ks Q C Γ (.methName d m ss es us names ps xs) t ds)
+db211208c:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:362:        CallHeadTy D B ks Q C Γ (.methName d m ss es us names ps xs) t us →
+db211208c:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:369:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.methName d m ss es us names ps xs) (.fn names ps r ε) Eff.empty
+db211208c:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:919:        CallHeadTy D B ks Q C Γ (.methName dict showMethod [] [] [] [] []) ts [] →
+db211208c:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:937:        CallHeadTy D B ks Q C Γ (.methName dict showMethod [] [] [] [] []) ts [] →
+db211208c:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:424:    (hh1 : CallHeadTy D B ks Q C Γ (.methName dict showMethod [] [] [] [] []) ts [])
+db211208c:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:490:    (hh1 : CallHeadTy D B ks Q C Γ (.methName dict showMethod [] [] [] [] []) ts [])
+db211208c:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationSourceCode.lean:115:    | .methName .., _, _ => Code.refl _
+db211208c:formal/Benitoite/Release/Refinement/Surface/Property1.lean:499:      have hdc1 : directCallee (.methName dict showMethod [] [] [] [] []) =
+db211208c:formal/Benitoite/Release/Refinement/Surface/Property1.lean:554:      have hdc1 : directCallee (.methName dict showMethod [] [] [] [] []) =
+db211208c:formal/Benitoite/Release/Refinement/Surface/RangeCheckBoundary.lean:10:theorem check_methName_nonempty_ranges {q D B sat admits admitsR rows C Γ path d m ts es ds ns ps r rs}
+db211208c:formal/Benitoite/Release/Refinement/Surface/RangeCheckBoundary.lean:13:      (.methName d m ts es ds ns ps (r :: rs)) g = none := by
+db211208c:formal/Benitoite/Release/Refinement/Surface/RangeCheckBoundary.lean:27:theorem checkOpen_methName_nonempty_ranges {q D source sat admits admitsR rows C Γ path d m ts es ds ns ps r rs}
+db211208c:formal/Benitoite/Release/Refinement/Surface/RangeCheckBoundary.lean:30:      (.methName d m ts es ds ns ps (r :: rs)) g = none := by
+db211208c:formal/Benitoite/Release/Refinement/Surface/RangeMap.lean:35:    | .methName dict m tys effs dicts names params ranges => .methName (mapDict ρ dict) m (tys.map (Ty.rawMapRanges ρ)) (effs.map (Eff.rawMapRanges ρ)) (mapDicts ρ dicts) names (params.map (Ty.rawMapRanges ρ)) (ranges.map (mapIx ρ))
+db211208c:formal/Benitoite/Release/Refinement/Surface/RangeSyntaxLemmas.lean:13:theorem desugar_methName_ranges (op : OpPrim) (p : Position)
+db211208c:formal/Benitoite/Release/Refinement/Surface/RangeSyntaxLemmas.lean:16:    desugarExpr op p (.methName d m ts es ds names ps rs) =
+db211208c:formal/Benitoite/Release/Refinement/Surface/RangeSyntaxLemmas.lean:31:theorem direct_methName_ranges (d : DictEv) (m : MethName) (ts : List Ty) (es : List Eff)
+db211208c:formal/Benitoite/Release/Refinement/Surface/RangeSyntaxLemmas.lean:33:    directCallee (.methName d m ts es ds names ps rs) =
+db211208c:formal/Benitoite/Release/Refinement/Surface/RangeSyntaxLemmas.lean:48:theorem desugar_methName_no_ranges (op : OpPrim) (p : Position)
+db211208c:formal/Benitoite/Release/Refinement/Surface/RangeSyntaxLemmas.lean:51:    desugarExpr op p (.methName d m ts es ds names ps) =
+db211208c:formal/Benitoite/Release/Refinement/Surface/RangeSyntaxLemmas.lean:55:  desugar_methName_ranges op p d m ts es ds names ps []
+db211208c:formal/Benitoite/Release/Refinement/Surface/Rules.lean:134:      CallHeadTy D B Q C Γ (.methName d m ss es us names ps (rs.map RangeIx.fixed)) (instantiatedTel (ms.instTel rs) (ss ++ [τ]) es) us
+db211208c:formal/Benitoite/Release/Refinement/Surface/Rules.lean:165:    CallHeadTy D B Q C Γ (.methName d m ss es us names ps) (instantiatedTel ms.tel (ss ++ [τ]) es) us :=
+db211208c:formal/Benitoite/Release/Refinement/Surface/Rules.lean:170:    (h : CallHeadTy D B Q C Γ (.methName d m ss es us names ps xs) t ds) :
+db211208c:formal/Benitoite/Release/Refinement/Surface/Rules.lean:184:    (h : CallHeadTy D B Q C Γ (.methName d m ss es us names ps xs) t ds)
+db211208c:formal/Benitoite/Release/Refinement/Surface/Rules.lean:195:    (h : CallHeadTy D B Q C Γ (.methName d m ss es us names ps) t ds) :
+db211208c:formal/Benitoite/Release/Refinement/Surface/Rules.lean:346:        CallHeadTy D B Q C Γ (.methName d m ss es us names ps rs) t us →
+db211208c:formal/Benitoite/Release/Refinement/Surface/Rules.lean:353:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.methName d m ss es us names ps rs) (.fn names ps r ε) Eff.empty
+db211208c:formal/Benitoite/Release/Refinement/Surface/Rules.lean:903:        CallHeadTy D B Q C Γ (.methName dict showMethod [] [] [] [] []) ts [] →
+db211208c:formal/Benitoite/Release/Refinement/Surface/Rules.lean:921:        CallHeadTy D B Q C Γ (.methName dict showMethod [] [] [] [] []) ts [] →
+db211208c:formal/Benitoite/Release/Refinement/Surface/ScopeNumbering.lean:202:    | .local .. | .builderOp .. | .constE .. | .funName .. | .funDicts .. | .methName .. | .primName .. | .opName .. | .opDicts .. | .raise .. | .nullCon .. | .conValue .. | .literal .. | .negInt .. | .negFloat .. | .negDecimal .. | .negInteger8 .. | .negInteger16 .. | .negInteger32 .. | .negFloat32 .. | .unit .. | .conCall .. | .record .. | .recordUpdate .. | .pipe .. | .partialCall .. | .partialCon .. | .binary .. | .neg .. | .not .. | .and .. | .or .. | .list .. | .listSpread .. | .interpolation .. | .tryResult .. | .tryOption .. | .tryResultDie .. | .tryOptionDie .. | .resume .. | .externalName .. =>
+db211208c:formal/Benitoite/Release/Refinement/Surface/Scoped.lean:38:    | .methName d _ ss es us names ps rs => d.Scoped nt ne nv (nr := nr) ∧ scopedTypes nr nt ne nv ss ∧
+db211208c:formal/Benitoite/Release/Refinement/Surface/SourceRename.lean:38:    | .methName dict m tys effs dicts names params ranges => .methName (renameDict ξ dict) m (tys.map (renameTy ξ)) (effs.map (renameEff ξ)) (renameDicts ξ dicts) names (params.map (renameTy ξ)) ranges
+db211208c:formal/Benitoite/Release/Refinement/Surface/Syntax.lean:146:    | methName (dict : DictEv) (m : MethName) (tys : List Ty) (effs : List Eff)

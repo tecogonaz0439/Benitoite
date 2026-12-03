@@ -1,0 +1,9 @@
+function needl(xs: List[String{v | v = "a"}]) -> Unit
+  ()
+end function
+function bad(x: String{v | v = "a"}) -> Unit
+  needl([x + x])
+end function
+function main() -> Unit
+  ()
+end function

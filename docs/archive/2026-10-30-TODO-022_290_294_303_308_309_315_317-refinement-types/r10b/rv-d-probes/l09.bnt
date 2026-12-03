@@ -1,0 +1,10 @@
+function need(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function f(xs: List[Integer]) -> Unit
+  bind ys <- List.map(xs: xs, f: lambda(value) need(n: value) end lambda)
+  ()
+end function
+function main() -> Unit
+  ()
+end function

@@ -4,7 +4,7 @@ import Benitoite.Release.Syntax
 # 構築器の構文データ
 
 表層の式・宣言に依存せず、構築器の種類の表を保持する。
-対応する定義は設計書 01-12「構築器の分類と環境の対応」である。
+対応する定義は設計書 01-12「Builder classification and environment correspondence」である。
 -/
 namespace Benitoite.Surface
 open Benitoite.Release

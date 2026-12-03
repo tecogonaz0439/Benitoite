@@ -5,7 +5,7 @@ import Benitoite.Interval.BudgetTraversal
 
 入力からある警告は現在の部分木に属するとは限らないため、追加分だけを扱う。
 番号の走査と警告の保存のどちらで停止しても、保存済みの位置と対象演算を保つ。
-（設計書 01-12「区間解析の予算付きの式とフロー」）。
+（設計書 01-12「Budgeted expressions and flow for interval analysis」）。
 -/
 namespace Benitoite.Interval.BudgetAnalysis
 open Benitoite.Surface Benitoite.Release Budget

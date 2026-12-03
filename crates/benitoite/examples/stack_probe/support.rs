@@ -1,4 +1,4 @@
-//! 測定と回帰テストで同じ上限の入力を使う（設計書 02-03「入れ子の深さ」）。lib の単体テスト
+//! 測定と回帰テストで同じ上限の入力を使う（設計書 02-03「Nesting depth」）。lib の単体テスト
 //! （`pipeline` の `mod tests`）も `#[path]` でこのファイルを読む。
 
 /// 測る形の名前と、構文解析器が数える深さ `k * n + c` の `k` と `c`。
@@ -55,6 +55,25 @@ pub const SHAPES: &[(&str, usize, usize)] = &[
     // 引数の型は深さ 3。List の引数と関数の戻り値は一段ずつ増える。
     ("list-type", 1, 3),
     ("function-type", 1, 3),
+    // 篩の型式は基を括弧で包むたびに一段、篩の段と述語で一段増える。型の入れ子は
+    // 一巡ごとに二段（内側の型と篩の型）増えるので 2n + 2。以前の式 n + 3 は
+    // 検査の段の数え方と合わず、max で E0208 になった。
+    ("refined-type", 2, 2),
+    // 述語の `and` の連なりは一段ずつ深さを数えるが、解析はループで下りる。
+    // 外側の括弧の三段と、篩の述語の一段を足して n + 7。
+    ("refinement-predicate", 1, 7),
+    // 要素型の篩の比較まで通す。Listの各段と内側の篩・述語で n + 5。
+    ("refinement-decomposition", 1, 5),
+    // 名前付きの列は一段ずつ増える。値は局所で二項演算の子を含まないので n + 3。
+    ("named-refinement-arguments", 1, 3),
+    // dataの相互参照の長さそのもの。構文の深さは一定で、変性の伝播を測る。
+    ("mutual-data-variance", 1, 0),
+    // 証明の判定の形。深さは述語の節の数（証明書の形は前提の数）そのもので、
+    // 構文解析の入れ子は使わない。`source` はこれらの形を作らない。
+    ("proof-conjunction", 1, 0),
+    ("proof-disjunction", 1, 0),
+    ("proof-negation", 1, 0),
+    ("proof-certificate", 1, 0),
 ];
 
 /// 形 `shape` を入れ子の上限 `max_depth` の内側に収める繰り返しの数 `n` を返す。
@@ -96,6 +115,43 @@ pub fn source(shape: &str, n: usize) -> Result<String, String> {
                 .collect::<Vec<_>>()
                 .join(",");
             format!("f({args})")
+        }
+        "refinement-decomposition" => {
+            let from = nest("List[", "Integer{v | 0 < v}", "]", n);
+            let to = nest("List[", "Integer{v | 0 <= v}", "]", n);
+            return Ok(format!(
+                "function f(x: {from}) -> {to}\n return x\nend function\n"
+            ));
+        }
+        "named-refinement-arguments" => {
+            let params = (0..n)
+                .map(|i| format!("x{i}: Integer{{v | 0 < v}}"))
+                .collect::<Vec<_>>()
+                .join(",");
+            let args = (0..n)
+                .map(|i| format!("x{i}: x"))
+                .collect::<Vec<_>>()
+                .join(",");
+            return Ok(format!(
+                "function need({params}) -> Unit\n ()\nend function\nfunction f(x: Integer{{v | 0 < v}}) -> Unit\n need({args})\nend function\n"
+            ));
+        }
+        "mutual-data-variance" => {
+            let count = n.max(1);
+            for i in 0..count {
+                let next = i
+                    .saturating_add(1)
+                    .checked_rem(count)
+                    .ok_or("zero data count")?;
+                // 葉は先頭だけに置き、共変の情報を相互参照の全周へ伝える。
+                let leaf = if i == 0 { " Leaf(T)\n" } else { "" };
+                declarations.push_str(&format!(
+                    "data D{i}[T]\n Next(D{next}[T])\n{leaf}end data\n"
+                ));
+            }
+            return Ok(format!(
+                "{declarations}function f(x: D0[Integer{{v | 0 < v}}]) -> D0[Integer{{v | 0 <= v}}]\n return x\nend function\n"
+            ));
         }
         "fields" => {
             let fields = (0..n)
@@ -201,13 +257,31 @@ pub fn source(shape: &str, n: usize) -> Result<String, String> {
         "unary" => nest("not ", "true", "", n),
         "parentheses" => nest("(", "()", ")", n),
         "nested-list" => nest("[", "0", "]", n),
-        "list-type" | "function-type" => {
-            let ty = if shape == "list-type" {
-                nest("List[", "Integer", "]", n)
-            } else {
-                nest("function() -> ", "Integer", "", n)
+        "list-type" | "function-type" | "refined-type" | "refinement-predicate" => {
+            let ty = match shape {
+                "list-type" => nest("List[", "Integer", "]", n),
+                "function-type" => nest("function() -> ", "Integer", "", n),
+                "refined-type" => {
+                    // 篩の基を括弧で包み、その外側に篩を重ねる。一巡ごとに型の子が一段深くなる。
+                    nest("(", "Integer", "){x | true}", n)
+                }
+                "refinement-predicate" => {
+                    // 外側の括弧を三段置き、その中の `and` の連なりを長くする。
+                    // `and` をループで下りていれば、深さが増えても解析の再帰は増えない。
+                    let conjunction = format!("{}true", "true and ".repeat(n));
+                    format!("Integer{{x | ((({conjunction})))}}")
+                }
+                _ => return Err(format!("unknown shape: {shape}")),
             };
-            return Ok(format!("function f(x: {ty}) -> Unit\n ()\nend function\n"));
+            // 新しい形の束縛名は引数名と重ねない（R1 の拒否に測定を巻き込まない）。
+            let parameter = if matches!(shape, "refined-type" | "refinement-predicate") {
+                "v"
+            } else {
+                "x"
+            };
+            return Ok(format!(
+                "function f({parameter}: {ty}) -> Unit\n ()\nend function\n"
+            ));
         }
         _ => return Err(format!("unknown shape: {shape}")),
     };

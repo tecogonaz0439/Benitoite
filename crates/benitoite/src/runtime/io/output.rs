@@ -1,4 +1,4 @@
-//! 出力のバッファと書き出し用のスレッド（設計書 02-09「出力のバッファ」）。
+//! 出力のバッファと書き出し用のスレッド（設計書 02-09「Output buffering」）。
 
 use std::collections::VecDeque;
 use std::io::Write;
@@ -84,7 +84,7 @@ impl OutputPort {
         Self::with_thread(stream, is_terminal, shared, spawned)
     }
 
-    /// 起動の結果を口へ記録し、準備の失敗を実行前に扱えるようにする（設計書 02-09「出力のバッファ」）。
+    /// 起動の結果を口へ記録し、準備の失敗を実行前に扱えるようにする（設計書 02-09「Output buffering」）。
     pub(crate) fn with_thread(
         stream: Stream,
         is_terminal: bool,
@@ -96,7 +96,7 @@ impl OutputPort {
             Ok(thread) => Some(thread),
             Err(error) => {
                 // 起動に失敗した口も安全に閉じられ、開始前に失敗を報告できるよう記録を保つ
-                // （設計書 02-09「出力のバッファ」「プログラムの実行の流れ」）。
+                // （設計書 02-09「Output buffering」「Program execution flow」）。
                 shared
                     .state
                     .lock()
@@ -118,11 +118,11 @@ impl OutputPort {
         }
     }
 
-    /// 実行前に起動の失敗を報告するための読み口（設計書 02-09「プログラムの実行の流れ」）。
+    /// 実行前に起動の失敗を報告するための読み口（設計書 02-09「Program execution flow」）。
     pub(crate) fn start_error(&self) -> Option<&str> {
         self.start_error.as_deref()
     }
-    /// 書き込む（設計書 02-09「出力のバッファ」の規則）。失敗が記録されていれば、それを返す（書いたものは捨てる）。
+    /// 書き込む（設計書 02-09「Output buffering」の規則）。失敗が記録されていれば、それを返す（書いたものは捨てる）。
     pub fn write(&mut self, task: TaskId, text: &[u8]) -> Result<Accept, WriteFailure> {
         let state = writer_state(&self.shared);
         if let Some(failure) = state.failure.clone() {
@@ -139,7 +139,7 @@ impl OutputPort {
         Ok(Accept::Accepted)
     }
     /// 警告で受け付けを止めないよう、容量がなければ預けずに捨てる。預かった書き込みを追い越さない
-    /// （設計書 03-09「失敗の種類」、設計書 02-09「出力のバッファ」）。
+    /// （設計書 03-09「Failure kinds」、設計書 02-09「Output buffering」）。
     pub(crate) fn write_if_room(&mut self, text: &[u8]) -> Result<bool, WriteFailure> {
         let state = writer_state(&self.shared);
         if let Some(failure) = state.failure.clone() {
@@ -224,7 +224,7 @@ impl OutputPort {
                 ready.push(task);
             }
         }
-        // 小さい書き込みを受け付けた後にも待ちが残る場合、容量を再び空ける（設計書 02-09「出力のバッファ」）。
+        // 小さい書き込みを受け付けた後にも待ちが残る場合、容量を再び空ける（設計書 02-09「Output buffering」）。
         if !self.deferred.is_empty() {
             self.request_transfer();
         }
@@ -311,7 +311,7 @@ fn writer_loop(shared: Arc<WriterShared>, mut sink: Box<dyn Write + Send>, wakeu
             };
             state.in_flight = size(bytes.len());
             drop(state);
-            // 出力先の待ちの間も VM は容量と失敗を読めるようにする（設計書 02-09「出力のバッファ」）。
+            // 出力先の待ちの間も VM は容量と失敗を読めるようにする（設計書 02-09「Output buffering」）。
             sink.write_all(&bytes)
                 .and_then(|()| sink.flush())
                 .map_err(|error| WriteFailure::Io(error.to_string()))?;

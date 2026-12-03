@@ -1,0 +1,60 @@
+{
+  "candidate": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+  "node": "m1macmini",
+  "part": {
+    "id": "surface-all-0000",
+    "sha256": "b71039f9fc5411189242532dc0e9ac8ae3fb2aa952485be247126b30c438768e",
+    "wall_nanos": 96024264416,
+    "input_count": 40,
+    "input_weight": 40
+  },
+  "groups": {
+    "golden": 40
+  },
+  "stage": {
+    "wallSeconds": 107.587,
+    "peakRssBytes": 8061157376,
+    "rawRssUnit": "bytes",
+    "scopePeakBytes": null,
+    "scopeMemoryMaxBytes": null,
+    "scopeSwapMaxBytes": null
+  },
+  "freeBytes": 305956917248,
+  "files": {
+    "wrapper.json": {
+      "source": "farm/m1macmini-pilot.json",
+      "bytes": 2435,
+      "sha256": "928daf14695b52c713d6e9fb4dca4289eb40b298662ba8661338b13f4dfa62c3"
+    },
+    "status.json": {
+      "source": "logs/m1macmini/pilot/status.json",
+      "bytes": 985,
+      "sha256": "bcdc166b947b79d251a4ef804f0ea520849611f78d1a375e1a3f9598062444ec"
+    },
+    "stage.log": {
+      "source": "logs/m1macmini/pilot/stage.log",
+      "bytes": 17098,
+      "sha256": "17ab14f05c13aae38d2a59b0d7636346c928f74d5c6e831aca74e92a4d396910"
+    },
+    "part.json": {
+      "source": "results-m1macmini/surface-all-0000/part.json",
+      "bytes": 200686,
+      "sha256": "b71039f9fc5411189242532dc0e9ac8ae3fb2aa952485be247126b30c438768e"
+    },
+    "pilot-decision.json": {
+      "source": "pilot-decision.json",
+      "bytes": 1489,
+      "sha256": "5b0509e8a70df988382b0a96b1b4898baa707b8890358fa3398c1cbfeb2ddd9e"
+    },
+    "stage08-receipt.json": {
+      "source": "stage08-receipt.json",
+      "bytes": 4975,
+      "sha256": "99324811bc2282212ba20eb2e477468df350510be97d111c4760bb0323438a38"
+    },
+    "parts.tsv": {
+      "source": "parts.tsv",
+      "bytes": 5815,
+      "sha256": "1b5c745b56a45de54d28edc983eab023917af12c0dc9f357fe86a7c626d65d50"
+    }
+  }
+}

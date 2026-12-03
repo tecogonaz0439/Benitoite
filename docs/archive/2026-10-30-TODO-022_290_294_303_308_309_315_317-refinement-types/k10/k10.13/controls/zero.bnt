@@ -1,0 +1,17 @@
+function need(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+
+function probe() -> Unit
+  bind y <- 0
+  ()
+end function
+
+function opened[range R: path]() -> Unit
+  bind y <- 0
+  ()
+end function
+
+function main() -> Unit
+  ()
+end function

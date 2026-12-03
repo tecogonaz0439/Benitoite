@@ -1,0 +1,130 @@
+Benitoite.Release.Refinement.Surface.Expr.valueOf? :
+  Benitoite.Release.Refinement.Surface.Expr → Option Benitoite.Release.Refinement.Val
+Benitoite.Release.Refinement.Val.toTerm? : Benitoite.Release.Refinement.Val → Option Benitoite.Release.Refinement.Term
+Benitoite.Release.Refinement.valueBindingRelation? (a : Benitoite.Release.Refinement.Ty)
+  (cs : List Benitoite.Release.ConName) (x y : Benitoite.Release.Refinement.Term) :
+  Option Benitoite.Release.Refinement.Pred
+Benitoite.Release.Refinement.valueBindingType (a : Benitoite.Release.Refinement.Ty)
+  (cs : List Benitoite.Release.ConName) (u : Benitoite.Release.Refinement.Term) : Benitoite.Release.Refinement.Ty
+Benitoite.Release.Refinement.bindingRelationEnabled (s : Benitoite.Release.Refinement.Sort)
+  (cs : List Benitoite.Release.ConName) : Bool
+Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingValue? (a : Benitoite.Release.Refinement.Ty)
+  (cs : List Benitoite.Release.ConName) (u : Benitoite.Release.Refinement.Term)
+  (effect : Benitoite.Release.Refinement.Eff) (child : Benitoite.Release.Refinement.Surface.Check.Guide)
+  (actions : List Benitoite.Release.Refinement.StepAccounting.Action) :
+  Option (Benitoite.Release.Refinement.Ty × Benitoite.Release.Refinement.Surface.Check.Guide)
+Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingAt?
+  (D : Benitoite.Release.Refinement.Surface.Declarations) (Γ : Benitoite.Release.Refinement.Ctx)
+  (Φ : List Benitoite.Release.Refinement.Pred) (path : List Nat) (e : Benitoite.Release.Refinement.Surface.Expr)
+  (a : Benitoite.Release.Refinement.Ty) (effect : Benitoite.Release.Refinement.Eff)
+  (child : Benitoite.Release.Refinement.Surface.Check.Guide) :
+  Option
+    (Benitoite.Release.Refinement.Ty ×
+      Benitoite.Release.Refinement.Surface.Check.Guide × Benitoite.Release.Refinement.Term)
+Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingSeed?
+  (D : Benitoite.Release.Refinement.Surface.Declarations) (e : Benitoite.Release.Refinement.Surface.Expr)
+  (target : Benitoite.Release.Refinement.Ty) : Option Benitoite.Release.Refinement.Ty
+Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingAs? (atoms : List Benitoite.Release.Refinement.Atom)
+  (D : Benitoite.Release.Refinement.Surface.Declarations) (Γ : Benitoite.Release.Refinement.Ctx)
+  (Φ : List Benitoite.Release.Refinement.Pred) (path : List Nat) (e : Benitoite.Release.Refinement.Surface.Expr)
+  (effect : Benitoite.Release.Refinement.Eff) (target : Benitoite.Release.Refinement.Ty)
+  (asType : Benitoite.Release.Refinement.Ty → Benitoite.Release.Refinement.Surface.Check.Guide) :
+  Option Benitoite.Release.Refinement.Surface.Check.Guide
+Benitoite.Release.Refinement.Surface.CheckInfer.Sequence : Type
+Benitoite.Release.Refinement.Surface.CheckOpenInfer.Sequence : Type
+Benitoite.Release.Refinement.Surface.LetBindingSource.eligibleLet
+  (info : Benitoite.Release.Refinement.Surface.LetBindingSource.LetSourceInfo)
+  (e : Benitoite.Release.Refinement.Surface.Expr) : Bool
+Benitoite.Release.Refinement.Surface.LetBindingSource.completeLetType
+  (constructors : Benitoite.Release.DataName → List Benitoite.Release.ConName)
+  (info : Benitoite.Release.Refinement.Surface.LetBindingSource.LetSourceInfo) (a : Benitoite.Release.Refinement.Ty)
+  (e : Benitoite.Release.Refinement.Surface.Expr) : Benitoite.Release.Refinement.Ty
+Benitoite.Release.Refinement.Surface.LetBindingSource.containsRelation (a : Benitoite.Release.Refinement.Ty)
+  (p : Benitoite.Release.Refinement.Pred) : Bool
+Benitoite.Release.Refinement.Surface.LetBindingSource.completeBlock
+  (cs : Benitoite.Release.DataName → List Benitoite.Release.ConName)
+  (table : Benitoite.Release.Refinement.Surface.LetBindingSource.LetSourceTable) (path : List Nat) :
+  Benitoite.Release.Refinement.Surface.Block → Benitoite.Release.Refinement.Surface.Block
+Benitoite.Release.Refinement.Surface.LetBindingSource.completeProgram
+  (info : Benitoite.Release.Refinement.Surface.LetBindingSource.ProgramSource)
+  (p : Benitoite.Release.Refinement.Surface.Program) : Benitoite.Release.Refinement.Surface.Program
+Benitoite.Release.Refinement.Surface.LetBindingSource.completeProgram_desugar_eq
+  (info : Benitoite.Release.Refinement.Surface.LetBindingSource.ProgramSource)
+  (p : Benitoite.Release.Refinement.Surface.Program) (prim : Benitoite.Release.Refinement.Surface.OpPrim) :
+  Benitoite.Release.Refinement.Surface.desugarProgram prim
+      (Benitoite.Release.Refinement.Surface.LetBindingSource.completeProgram info p) =
+    Benitoite.Release.Refinement.Surface.desugarProgram prim p
+Benitoite.Release.Refinement.ValueSlot.retainableAt (s : Benitoite.Release.Refinement.Sort)
+  (cs : List Benitoite.Release.ConName) (i : Nat) (p : Benitoite.Release.Refinement.Pred) : Bool
+Benitoite.Release.Refinement.ValueSlot.transferLeaf_complete (facts : List Benitoite.Release.Refinement.Pred)
+  (s : Benitoite.Release.Refinement.Sort) (cs : List Benitoite.Release.ConName) (i : Nat)
+  (p : Benitoite.Release.Refinement.Pred) (u : Benitoite.Release.Refinement.Term)
+  (retained : Benitoite.Release.Refinement.ValueSlot.retainableAt s cs i p = true) :
+  Benitoite.Release.Refinement.Certificate.check
+      (p :: Benitoite.Release.Refinement.fieldRelation s cs none (Benitoite.Release.Refinement.Term.var i) u :: facts)
+      (Benitoite.Release.Refinement.ValueSlot.replacePred i u p)
+      (Benitoite.Release.Refinement.Certificate.leaf
+        { predicate := Benitoite.Release.Refinement.ValueSlot.replacePred i u p,
+          lemma := Benitoite.Release.Refinement.BuiltinLemma.valueSlotTransfer s cs i p, arguments := [u],
+          references := [] }) =
+    true
+Benitoite.Release.Refinement.Surface.CheckOuterValues.Slot : Type
+Benitoite.Release.Refinement.Surface.CheckOuterValues.slots (D : Benitoite.Release.Refinement.Surface.Declarations)
+  (n : Nat) (types : List Benitoite.Release.Refinement.Ty) (terms : List (Option Benitoite.Release.Refinement.Term)) :
+  List Benitoite.Release.Refinement.Surface.CheckOuterValues.Slot
+Benitoite.Release.Refinement.Surface.CheckOuterValues.retainableLayer
+  (slots : List Benitoite.Release.Refinement.Surface.CheckOuterValues.Slot) (p : Benitoite.Release.Refinement.Pred) :
+  Bool
+Benitoite.Release.Refinement.Surface.CheckOuterValues.replaceLayer
+  (slots : List Benitoite.Release.Refinement.Surface.CheckOuterValues.Slot) (p : Benitoite.Release.Refinement.Pred) :
+  Benitoite.Release.Refinement.Pred
+Benitoite.Release.Refinement.Surface.CheckOuterValues.valueSlotsFree (n c : Nat) :
+  Benitoite.Release.Refinement.Ty → Bool
+Benitoite.Release.Refinement.Surface.CheckOuterValues.outerValues?
+  (D : Benitoite.Release.Refinement.Surface.Declarations) (n : Nat) (types : List Benitoite.Release.Refinement.Ty)
+  (terms : List (Option Benitoite.Release.Refinement.Term)) (a : Benitoite.Release.Refinement.Ty) :
+  Option (Benitoite.Release.Refinement.Ty × Benitoite.Release.Refinement.Surface.CheckSubtyping.LeCertificate)
+Benitoite.Release.Refinement.Surface.CheckOuterValues.outerTypeWithValues
+  (D : Benitoite.Release.Refinement.Surface.Declarations) (n : Nat) (types : List Benitoite.Release.Refinement.Ty)
+  (terms : List (Option Benitoite.Release.Refinement.Term)) (a : Benitoite.Release.Refinement.Ty) :
+  Benitoite.Release.Refinement.Ty
+Benitoite.Release.Refinement.Ty.refinementPredicates :
+  Benitoite.Release.Refinement.Ty → List Benitoite.Release.Refinement.Pred
+Benitoite.Release.Refinement.Ty.core : Benitoite.Release.Refinement.Ty → Benitoite.Release.Refinement.Ty
+Benitoite.Release.Refinement.Ty.refineNorm (a : Benitoite.Release.Refinement.Ty)
+  (p : Benitoite.Release.Refinement.Pred) : Benitoite.Release.Refinement.Ty
+Benitoite.Release.Refinement.Surface.ValueBindingAcceptanceExamples.dependent_named :
+  Benitoite.Release.Refinement.Surface.ValueBindingAcceptanceExamples.closed✝
+        (Benitoite.Release.Refinement.Surface.ValueBindingAcceptanceExamples.call✝
+          Benitoite.Release.Refinement.Surface.ValueBindingAcceptanceExamples.one✝) =
+      true ∧
+    Benitoite.Release.Refinement.Surface.ValueBindingAcceptanceExamples.opened✝
+          (Benitoite.Release.Refinement.Surface.ValueBindingAcceptanceExamples.call✝
+            Benitoite.Release.Refinement.Surface.ValueBindingAcceptanceExamples.one✝) =
+        true ∧
+      (match
+          Benitoite.Release.Refinement.Surface.Check.checkExpr
+            Benitoite.Release.Refinement.Surface.ValueBindingAcceptanceExamples.input✝ [] [] [] none
+            Benitoite.Release.Refinement.Surface.Position.other []
+            (Benitoite.Release.Refinement.Surface.ValueBindingAcceptanceExamples.call✝
+              Benitoite.Release.Refinement.Surface.ValueBindingAcceptanceExamples.three✝) with
+        | Except.error error => error.kind = Benitoite.Release.Refinement.Surface.Check.ErrorKind.rejected
+        | Except.ok a => False) ∧
+        Benitoite.Release.Refinement.Surface.ValueBindingAcceptanceExamples.opened✝
+              (Benitoite.Release.Refinement.Surface.ValueBindingAcceptanceExamples.call✝
+                Benitoite.Release.Refinement.Surface.ValueBindingAcceptanceExamples.three✝) =
+            false ∧
+          Benitoite.Release.Refinement.Surface.ValueBindingAcceptanceExamples.closed✝
+              (Benitoite.Release.Refinement.Surface.ValueBindingAcceptanceExamples.call✝
+                (Benitoite.Release.Refinement.Surface.Expr.literal
+                  (Benitoite.Release.Refinement.Surface.Literal.boolean true))) =
+            false
+Benitoite.Release.Refinement.Surface.ValueBindingAcceptanceExamples.dependent_program :
+  Benitoite.Release.Refinement.Surface.ValueBindingAcceptanceExamples.programAccepted✝
+        Benitoite.Release.Refinement.Surface.ValueBindingAcceptanceExamples.one✝ =
+      true ∧
+    Benitoite.Release.Refinement.Surface.ValueBindingAcceptanceExamples.programAccepted✝
+        Benitoite.Release.Refinement.Surface.ValueBindingAcceptanceExamples.three✝ =
+      false
+
+A1_MEASUREMENT {"argv": ["lake", "env", "lean", "-M", "12288", "../docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/A4-handoff.lean"], "exit": 0, "timeout": false, "wall_seconds": 11.19, "ru_maxrss": 2454749184, "ru_maxrss_unit": "bytes", "source": "os.wait4(command_pid)"}

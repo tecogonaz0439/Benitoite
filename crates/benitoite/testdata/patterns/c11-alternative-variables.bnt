@@ -1,4 +1,4 @@
-// spec: 01-05 パターンの拡張（初回リリース版）
+// spec: 01-05 Pattern extensions (first release)
 function f(xs: List[Integer]) -> Unit
   match xs with
     case [x], [y] -> ()

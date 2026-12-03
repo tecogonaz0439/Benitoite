@@ -1,5 +1,5 @@
-//! 仮想機械（設計書 02-08）。言語の関数の呼び出しで Rust の関数を入れ子に呼ばない（設計書 02-08「枠の積み重ね」）。
-//! 命令の型と命令ごとの処理は設計書 02-07「命令」で定める。本モジュールは命令の集合に依存しない部分を持つ。
+//! 仮想機械（設計書 02-08）。言語の関数の呼び出しで Rust の関数を入れ子に呼ばない（設計書 02-08「Frame stacks」）。
+//! 命令の型と命令ごとの処理は設計書 02-07「Instructions」で定める。本モジュールは命令の集合に依存しない部分を持つ。
 
 pub mod budget;
 pub mod dispatch;
@@ -15,13 +15,13 @@ use crate::runtime::{ReleaseFailure, Stop};
 
 use self::state::RunState;
 
-/// 枠一つの大きさとして数える固定の定数（02-08「呼び出しの入れ子の上限」）。
+/// 枠一つの大きさとして数える固定の定数（02-08「Call nesting limit」）。
 pub const FRAME_COST: u64 = 96;
 /// レジスタ一つの大きさとして数える固定の定数。
 pub const REG_COST: u64 = 32;
 /// 呼び出しの入れ子の上限の既定（1 GiB）。
 pub const DEFAULT_MAX_CALL_STACK: u64 = 1_073_741_824;
-/// タスクごとの呼び出しの回数の予算の初めの値（02-08「タスクの切り替え」）。性能の測定で見直す（docs/todo の TODO-034）。
+/// タスクごとの呼び出しの回数の予算の初めの値（設計書 02-08「Task switching」）。見直すときは切り替えの頻度と性能を測る。
 pub const DEFAULT_CALL_BUDGET: u32 = 2_500;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -46,7 +46,7 @@ pub struct InstrRef {
     pub pc: u32,
 }
 
-/// 世代付きのタスクの番号（設計書 02-08「実行ごとの状態のうち VM が使うもの」）。所有しない参照に使う。引いた世代が合わなければ、
+/// 世代付きのタスクの番号（設計書 02-08「Parts of per-run state used by the VM」）。所有しない参照に使う。引いた世代が合わなければ、
 /// そのタスクは終わってタスクの表から除かれている。
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub struct TaskId {
@@ -54,18 +54,18 @@ pub struct TaskId {
     pub generation: u32,
 }
 
-/// 送り出しの列の要求の番号（設計書 02-09「IO 実行器」）。一つの実行の中で使い回さない。
+/// 送り出しの列の要求の番号（設計書 02-09「IO executor」）。一つの実行の中で使い回さない。
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub struct RequestId(pub u64);
 
-/// IO の命令の実行の方式（設計書 02-08「IO の命令」）。
+/// IO の命令の実行の方式（設計書 02-08「IO instructions」）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum ExecMode {
     Direct,
     Request,
 }
 
-/// 実行時エラーの情報の記録の、呼び出しの枠一つ分（02-08「実行時エラーの情報の記録」）。
+/// 実行時エラーの情報の記録の、呼び出しの枠一つ分（02-08「Recording runtime error information」）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct FrameRecord {
     /// 実行中の関数の値の原型
@@ -83,7 +83,7 @@ pub struct SpawnRecord {
     pub spawned_at: InstrRef,
 }
 
-/// 行き詰まりで待っていたものの種類（02-08「実行時エラーの情報の記録」）。
+/// 行き詰まりで待っていたものの種類（02-08「Recording runtime error information」）。
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum DeadlockWaitKind {
     /// `Task.await`・`Task.all` などの組み込みの関数。修飾した名前
@@ -117,7 +117,7 @@ pub struct StopInfo {
     pub deadlock: Vec<DeadlockWaiter>,
 }
 
-/// `main` の終わり方（02-09「プログラムの実行の流れ」）。値は区間の外へ出せないので、VM が区間の中で変える。
+/// `main` の終わり方（02-09「Program execution flow」）。値は区間の外へ出せないので、VM が区間の中で変える。
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum MainOutcome {
     /// `()` または `Result.Ok(())`
@@ -126,7 +126,7 @@ pub enum MainOutcome {
     Error(String),
 }
 
-/// 止める手順の始まりの理由（02-08「止める手順」）。
+/// 止める手順の始まりの理由（02-08「Shutdown procedure」）。
 #[derive(Clone, PartialEq, Debug)]
 pub enum StopReason {
     /// 実行時エラーか資源の不足
@@ -139,7 +139,7 @@ pub enum StopReason {
     },
     /// 中断の要求（終了状態 130）
     Interrupted,
-    /// テストの確認の失敗（`Assert.Check`。設計書 02-11「テストの実行」）
+    /// テストの確認の失敗（`Assert.Check`。設計書 02-11「Test execution」）
     CheckFailed(String),
 }
 
@@ -152,7 +152,7 @@ pub struct StopEnd {
 }
 
 /// 既定の失敗終了の原因・任意の説明・ソース位置。ヒープの寿命を越えるため文字列を所有する
-/// （設計書 06-01「終了状態」）。
+/// （設計書 06-01「Exit status」）。
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct DieFailure {
     pub cause: String,
@@ -160,7 +160,7 @@ pub struct DieFailure {
     pub at: crate::base::Span,
 }
 
-/// VM の実行関数の結果（02-08「IO の命令」の最後の段落）。
+/// VM の実行関数の結果（02-08「IO instructions」の最後の段落）。
 #[derive(Clone, PartialEq, Debug)]
 pub enum VmStep {
     /// 要求と応答の方式で、要求を返して止まった。応答を待つために空の並びを返すこともある
@@ -196,7 +196,7 @@ impl<'p> Vm<'p> {
             state: RunState::new(config, program.consts.len()),
         }
     }
-    /// `main` の関数の値を引数なしで呼ぶ呼び出しの枠一つを積んだ最初のタスクを作る（02-08「実行の開始と終わり」）。
+    /// `main` の関数の値を引数なしで呼ぶ呼び出しの枠一つを積んだ最初のタスクを作る（02-08「Starting and ending execution」）。
     /// `CompiledProgram::main` が `None` のプログラムでは、枠を積まずに `Stop::Internal` の記録を返す
     /// （`main` のないプログラムを実行する経路は、`main` を検査した後の `check`・`run` にはない）。
     /// 記録を `Box` に入れるのは、`StopInfo` が大きく、Clippy の `result_large_err` に当たるからである。
@@ -211,7 +211,7 @@ impl<'p> Vm<'p> {
         self.start_entry(main.ok_or_else(|| state::internal("program has no main")))
     }
 
-    // `main` とテストの関数に共通の、最初のタスクを作る手順（02-08「実行の開始と終わり」、02-11「テストの実行」）。
+    // `main` とテストの関数に共通の、最初のタスクを作る手順（02-08「Starting and ending execution」、02-11「Test execution」）。
     fn start_entry(&mut self, entry: Result<ProtoIdx, Stop>) -> Result<(), Box<StopInfo>> {
         let result = (|| {
             let main = entry?;
@@ -281,7 +281,7 @@ use crate::runtime::assert::{AssertTable, CheckFailure};
 
 impl<'p> Vm<'p> {
     /// テストの関数 `proto` を引数なしで呼ぶ呼び出しの枠一つを積んだ最初のタスクを作り、`Assert` の操作の表を置く
-    /// （02-11「テストの実行」）。最初のタスクの戻り値は、`CompiledProgram::main_kind` の代わりに `kind` で読む。
+    /// （02-11「Test execution」）。最初のタスクの戻り値は、`CompiledProgram::main_kind` の代わりに `kind` で読む。
     /// `proto` が表にないときは、枠を積まずに `Stop::Internal` の記録を返す。
     pub fn start_test(
         &mut self,

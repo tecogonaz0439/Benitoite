@@ -2,7 +2,7 @@
 
 測定の手順（静かな計算機の準備から所見の書き方まで）は、スキル `benchmark`（`.claude/skills/benchmark/SKILL.md`）にまとめてある。
 
-`programs/` に、既存の 8 本と初回リリース版で加えた 7 本の Benitoite のスクリプトを置く。比較対象を持つものには、各言語で同じ計算をする版も置く。Benitoite の既存のスクリプトと、呼び出しの上限を調べる `depth.bnt` は、C05 で初回リリース版の構文と名前に移した。`run.py` は出力の照合と性能測定を行う。測定結果は `results/` に保存する。
+`programs/` に、既存の 8 本と初回リリース版で加えた 7 本の Benitoite のスクリプトを置く。比較対象を持つものには、各言語で同じ計算をする版も置く。Benitoite の既存のスクリプトと、呼び出しの上限を調べる `depth.bnt` は、初回リリース版の構文と名前で記述する。`run.py` は出力の照合と性能測定を行う。測定結果は `results/` に保存する。
 
 ## 前提と準備
 
@@ -48,7 +48,7 @@ python3 tools/bench/run.py --benitoite target/release/benitoite \
 
 `--verify` は、各 `.args.small` の引数で Benitoite と見つかった比較対象を実行し、標準出力のバイト列が一致するかを調べる。終了状態が 0 でない場合、または出力が一致しない場合は失敗する。見つからない Ruby、Lua、Rust、OCaml の実行器は飛ばし、その理由を表示する。
 
-`lines.args.small` は `tools/bench/programs/lines-small.txt` を指す。C10 の差分テストはこのファイルを VM と参照インタプリタの双方から読み、成功する分岐の出力と終わり方を比較する。`run.py --verify` は Benitoite CLI と比較対象を別プロセスで起動して出力を照合する。
+`lines.args.small` は `tools/bench/programs/lines-small.txt` を指す。VM と参照インタプリタの差分テストはこのファイルを VM と参照インタプリタの双方から読み、成功する分岐の出力と終わり方を比較する。`run.py --verify` は Benitoite CLI と比較対象を別プロセスで起動して出力を照合する。
 
 現在の `list` は Benitoite では永続ベクタ、OCaml では連結リストを使う。Python・Ruby・Lua・Rust の版では各言語の標準の配列または `Vec` を使う。データ構造は異なるが、range で値を作り、map・filter・fold の順に同じ計算を行う。最小実行版の記録では Benitoite も連結リストであった。
 
@@ -71,7 +71,7 @@ python3 tools/bench/run.py --benitoite target/release/benitoite \
   --benitoite-alloc target/alloc-stats/release/benitoite
 ```
 
-`--benitoite-alloc` を指定したときだけ確保と回収の統計を取り、各ベンチマークを一回実行した値を記録する（確保の回数は実行ごとに変わらない）。あわせて、`tools/bench/programs/depth.bnt`（末尾でない再帰）で、既定の呼び出しの情報の上限（1 GiB）に達する段数を 1% の精度で探して記録する（[07-02「測る項目」](../../docs/design/07-quality/07-02-performance.md)）。
+`--benitoite-alloc` を指定したときだけ確保と回収の統計を取り、各ベンチマークを一回実行した値を記録する（確保の回数は実行ごとに変わらない）。あわせて、`tools/bench/programs/depth.bnt`（末尾でない再帰）で、既定の呼び出しの情報の上限（1 GiB）に達する段数を 1% の精度で探して記録する（[07-02「Metrics」](../../docs/design/07-quality/07-02-performance.md)）。
 
 `run.py` は Benitoite について `run` と `check` の時間を別に測る。`run` の中央値から `check` の中央値を引いた値を、検査とコード生成を除く実行時間の近似として記録する。この差は別々の実行の中央値から求めるため、正確な段別計測ではない。起動から終了までの時間には `main` が `()` を返すだけの Benitoite プログラムを使う。検査時間には、一万個の関数を含む一万行程度の一時ファイルを使う。
 
@@ -109,7 +109,7 @@ python3 tools/bench/gate.py --version head=target/release/examples/bench_run \
 
 JSON の `inputs` に入力、`versions` と `legacy` に比べた実行ファイルのパス、`revision` に測定を走らせたリポジトリのコミット、`system` に計算機の情報、`samples` に `LABEL/fib`・`LABEL/loop` ごとのナノ秒の標本を記録する。`wall` はプロセスの起動から終了まで、`run` は標準エラーの `bench-run:` 行の `run_nanos` である。統計行が欠けていたり、必要な項目を読めなかったりした版は失敗とする。最小実行版の `legacy` には `wall` だけを記録し、`run` の配列は空にする。
 
-`summaries` に各組の `wall`・`run` の中央値（`median`）と最小値（`min`）をナノ秒で記録し（`legacy` の組は `wall` だけ）、同じ値を秒で表示する。[07-02「性能の関門」](../../docs/design/07-quality/07-02-performance.md#性能の関門)に従い、本測定では実行の段の中央値を、変更ごとの短い測定では最小値を変更の前の版と比べる。本測定で fib または loop が基準より 5% を超えて遅くなった場合は、理由を記録し、設計者の合意を得る。経過時間と実行の段の時間は、それぞれ同じ項目どうしで比較する。
+`summaries` に各組の `wall`・`run` の中央値（`median`）と最小値（`min`）をナノ秒で記録し（`legacy` の組は `wall` だけ）、同じ値を秒で表示する。[07-02「Performance gate」](../../docs/design/07-quality/07-02-performance.md#performance-gate)に従い、本測定では実行の段の中央値を、変更ごとの短い測定では最小値を変更の前の版と比べる。本測定で fib または loop が基準より 5% を超えて遅くなった場合は、理由を記録し、設計者の合意を得る。経過時間と実行の段の時間は、それぞれ同じ項目どうしで比較する。
 
 ## CPU プロファイル
 
@@ -139,7 +139,7 @@ Ruby の通常版と YJIT 版は、`ruby` が見つかった場合に `ruby --ve
 
 プロファイルは `results/profiles/<日付>-<コミット短縮名>/` に置く。測定前後の条件を揃え、記録には実行環境とコマンドの変更を追記する。
 
-記録は、ファイル名と本文で、測ったリビジョンをコミットの番号で参照する。初回リリース（`0.0.1`）で公開する履歴は、それまでのコミットを一つに集約したものである。このため、2026-10-09 までの記録が参照するコミットの番号とタグの多くは、公開する履歴になく、設計者の手元のリポジトリの開発の履歴にだけ残る。記録は測ったときの事実のまま残し、番号を書き換えない（[05-01「リリースの形と公開するリポジトリ」](../../docs/design/05-platform/05-01-distribution.md)）。同じく、`results/` の記録に残る ADR・OPEN の番号は初回リリース版の設計書の写し（`docs/archive/2026-10-09-design-first-release/` の `decisions/` と `open-issues.md`）を、作業の ID は初回リリース版の実装プラン（`docs/archive/2026-10-09-implement-first-release/`）を指す。
+記録は、ファイル名と本文で、測ったリビジョンをコミットの番号で参照する。初回リリース（`0.0.1`）で公開する履歴は、それまでのコミットを一つに集約したものである。このため、2026-10-09 までの記録が参照するコミットの番号とタグの多くは、公開する履歴になく、設計者の手元のリポジトリの開発の履歴にだけ残る。記録は測ったときの事実のまま残し、番号を書き換えない（[05-01「Release format and public repository」](../../docs/design/05-platform/05-01-distribution.md)）。同じく、`results/` の記録に残る ADR・OPEN の番号は初回リリース版の設計書の写し（`docs/archive/2026-10-09-design-first-release/` の `decisions/` と `open-issues.md`）を、作業の ID は初回リリース版の実装プラン（`docs/archive/2026-10-09-implement-first-release/`）を指す。
 
 ## グラフ付きの記録
 
@@ -147,7 +147,7 @@ Ruby の通常版と YJIT 版は、`ruby` が見つかった場合に `ruby --ve
 
 ## 初回リリース版のベンチマーク
 
-`--verify` は追加した七つのスクリプトも検査し、小さな入力で実行する。`trait`・`listget`・`map` は、見つかった比較対象すべてと標準出力を照合する。`handler` は `tail` と `saved` の出力も照合する。既存の C10 の差分テストは `.args.small` を見つけて追加のスクリプトを VM と参照インタプリタで比較する。`map.args.small` は 32 鍵である。`http` には `.args.small` を置かず、check.sh の中ではサーバを動かさない。`--verify` は `http.bnt` の check と、計算タスク有無・クライアント数 1 と 8 の各組で 16 要求の応答を確認する。`--verify` にもビルド済みの `bench_run` が要る。`tasks` は参照インタプリタが `TaskGroup.spawn` を扱わないので `Excluded` になる。
+`--verify` は追加した七つのスクリプトも検査し、小さな入力で実行する。`trait`・`listget`・`map` は、見つかった比較対象すべてと標準出力を照合する。`handler` は `tail` と `saved` の出力も照合する。VM と参照インタプリタの差分テストは `.args.small` を見つけて追加のスクリプトを VM と参照インタプリタで比較する。`map.args.small` は 32 鍵である。`http` には `.args.small` を置かず、check.sh の中ではサーバを動かさない。`--verify` は `http.bnt` の check と、計算タスク有無・クライアント数 1 と 8 の各組で 16 要求の応答を確認する。`--verify` にもビルド済みの `bench_run` が要る。`tasks` は参照インタプリタが `TaskGroup.spawn` を扱わないので `Excluded` になる。
 
 | 名前 | 引数 | 処理 |
 |---|---|---|
@@ -219,7 +219,7 @@ python3 tools/bench/run.py --benitoite target/release/benitoite \
 
 差で求める近似は、負になっても 0 に丸めず記録する。`bench_run` 内の `total_nanos` は、OS によるプロセスの起動と終了を含まない。起動から終了までの時間は、既存の CLI の外から測る表で確認する。
 
-RSS を取れなければ `—` とし、記録に理由を書く。macOS のサンドボックスで `/usr/bin/time` の統計が拒まれる場合には、`bench_run` を単独で実行し直して段別の統計だけを取る。中間表現の最適化の有無と、musl・glibc の比較は、C16 の範囲ではなく、すべての作業を終えた後に行う。
+RSS を取れなければ `—` とし、記録に理由を書く。macOS のサンドボックスで `/usr/bin/time` の統計が拒まれる場合には、`bench_run` を単独で実行し直して段別の統計だけを取る。この手順では、中間表現の最適化の有無や musl と glibc の違いは比較しない。
 
 ## 本測定を行わず道具を確かめる
 
@@ -245,7 +245,7 @@ Benitoite と OCaml は永続の順序付き Map・Set、Rust は可変の BTree
 
 ## HTTP の測り方
 
-HTTP は Benitoite のサーバと Python 標準ライブラリのクライアントで測る。言語の時計 `Clock.monotonicMilliseconds` はミリ秒までしか測れず、ループバックの応答時間には粗い。そのため、2026-10-08 の設計者の判断に従い、run.py が処理系の外で `time.perf_counter_ns` を使う（[07-02「初回リリース版の完了時の測定」](../../docs/design/07-quality/07-02-performance.md)）。処理系の src は変更しない。
+HTTP は Benitoite のサーバと Python 標準ライブラリのクライアントで測る。言語の時計 `Clock.monotonicMilliseconds` はミリ秒までしか測れず、ループバックの応答時間には粗い。そのため、2026-10-08 の設計者の判断に従い、run.py が処理系の外で `time.perf_counter_ns` を使う（[07-02「First-release completion measurements」](../../docs/design/07-quality/07-02-performance.md)）。処理系の src は変更しない。
 
 サーバは `Http.listen("127.0.0.1", 0)` で待ち受け、`Http.listenerPort` の値を標準出力の最初の一行に書く。run.py は `bench_run` でサーバを起動し、ポートを読んでから指定数の GET 要求を送る。サーバは要求ごとに応答タスクを起動し、全応答の完了を待って終了する。計算ありの場合は、終了の印を読むまで整数の更新を続ける別のタスクを動かす。計算は呼び出しの予算によってほかのタスクへ切り替わる。
 
@@ -253,7 +253,7 @@ HTTP は Benitoite のサーバと Python 標準ライブラリのクライア�
 
 HTTP の表と線形目盛のグラフは、計算タスク有無・クライアント数・呼び出し予算の組ごとに示す。「応答最大」は各実行で求めた最大の応答時間の、10 回の中央値であり、全実行を合わせた最大値ではない。時間切れ（起動から終了まで既定 30 秒）や失敗ではサーバを止めて終了を待ち、誤りを報告する。HTTP には比較対象の言語の版を置かない。
 
-L41 で置いた仮の入力は Map 200,000 鍵、HTTP 1,000 要求である。Map 10,000 鍵の実行時間 0.063 秒から、20 倍を約 1.26 秒と見積もった。HTTP 100 要求・1 クライアントは計算なし 0.022 秒、計算あり 0.256 秒であり、1,000 要求を約 0.22 秒・2.56 秒と見積もった。これらは L41 時点の単純な比例の見積もりであり、木の高さ、回収、並行数、予算の影響は含まない。2026-10-09 の短い試行で、入力を調整した（下記「入力の調整」）。
+最初に仮定した入力は Map 200,000 鍵、HTTP 1,000 要求である。Map 10,000 鍵の実行時間 0.063 秒から、20 倍を約 1.26 秒と見積もった。HTTP 100 要求・1 クライアントは計算なし 0.022 秒、計算あり 0.256 秒であり、1,000 要求を約 0.22 秒・2.56 秒と見積もった。これらは 入力の調整前に単純な比例で出した見積もりであり、木の高さ、回収、並行数、予算の影響は含まない。2026-10-09 の短い試行で、入力を調整した（下記「入力の調整」）。
 
 ## 入力の調整
 
@@ -285,9 +285,15 @@ handler の単一の操作数を増やすと、1 秒になる前に既定の呼�
 タスク一個あたりの近似には同じ方式での 0 タスクとの差を使う。
 ラッパーの起動時間は `bench_run` の `run_nanos` に含まれず、CLI の通常の時間測定にもラッパーを入れない。
 
-## WASM の比較（docs/todo の TODO-212・TODO-232）
+## WASM の比較
 
 リポジトリの根で実行する。`wasm_bench.py` は、組み込み版 A、Benitoite で書いた Json の B、WASM の C を比較する。プログラムは `wasm/` に置き、検証用のパッケージを `testdata/packages/libraries.files/` から読み込む。既存の `run.py` の課題の一覧とゴールデンの探索には加えない。
+
+通常の起動と `--probe` は、依存を持つ 6 本（`json-b`・`json-c`・`hash-c-fast`・`hash-c-list`・`regex-c-once`・`regex-c-resource`）に、`target/` の下で別々の一時プロジェクトを用意する。元の台本から依存ブロックだけを `package.bnt` に移し、残りを `main.bnt` に書く。`path` は元の台本の位置から解決した依存先を指すように書き換え、共通の `Runner.bnt` を各プロジェクトへ写す。処理系にはプロジェクトのディレクトリを渡す。依存がない台本には元のファイルを渡す。いずれも作業ディレクトリはリポジトリの根のままである。
+
+一時プロジェクトは起動ごとに計時の前に作り、その起動中の検証・較正・計時で使い回す。計時の外で削除し、Git には登録しない。想定した依存ブロックがない場合や別の先頭項目がある場合は、準備の段階で失敗する。
+
+台本の起動を記録する各行は、実際に実行した `command` に加え、元の台本を `source`、解決した依存先を `dependency` にリポジトリ相対パスで記す。依存がない台本では `dependency` は `null` である。一時プロジェクトの削除後も、この二欄で元の入力を特定できる。
 
 ### 入力の生成と短い動作確認
 
@@ -380,7 +386,7 @@ python3 tools/bench/rss.py target/release/examples/wasm_cost compile target/wasm
 
 `wasm_cost` は処理系と同じ `engine_config()` と既定の上限値を使う。ただし `StoreLimits` はメモリ一つごとに上限を当て、処理系の制限器は Store 全体の成長の合計を数えるので、上限の数え方は異なる。呼び出しの費用を測る関数はメモリを成長させない。`instantiate` の計時には `Store` の作成を含む。`fuel` のナノ秒/燃料は無限ループの命令列の値、`fuzzy` の値は距離計算の命令列と文字列の受け渡しを含む値であり、同じ換算率として読まない。
 
-V8 の Markdown の表には次の欄を使い、同じ表の横に設定した上限、呼び出し回数、燃料・線形メモリ・引数と戻り値の受け渡しの最大と合計、達した上限を書く。
+WASM の比較結果の Markdown の表には次の欄を使い、同じ表の横に設定した上限、呼び出し回数、燃料・線形メモリ・引数と戻り値の受け渡しの最大と合計、達した上限を書く。
 
 | 課題 | 入力のバイト数・節点数 | 実装 | 反復数 | 標本数 | 初回 ms（中央値/最小） | 一回 ms（中央値/最小） | プロセス秒（中央値/最小） | RSS bytes（中央値/最小） | 終了・上限 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -466,7 +472,7 @@ python3 tools/bench/wit_transfer_bench.py --iterations 5 --rounds 20 \
   --output tools/bench/results/YYYY-MM-DD-wit-transfer.json
 ```
 
-保存した版は `target/p3a-versions/start/manifest.json`、`target/p3a-versions/numbers/manifest.json` と `target/p3a-versions/adapter/manifest.json` から読む。開始前の start 版は短い数と Bytes の typed 用スクリプトだけを実行する。これらは旧い型と構文だけで書き、補助用の宣言は含まない。版・HEAD・差分の記録・機能・バイナリの位置・strip 前後の大きさと SHA-256 を JSON に残し、保存済みの各バイナリの大きさと SHA-256 を実体と照合する。中間版を `target/release/` から復元しない。`--versions-dir` で保存先を変えられる。初期の numbers 版が対応しない WIT の契約は、その版の静的検査の E1008・E1009・E1010 を `unavailable` に記録する。静的検査のほかの失敗は測定を止める。保存版の実行失敗は `measurements` に `status: failed`、`failure_kind`（資源上限・時間切れ・内部エラー・その他の実行失敗）、終了状態、標準出力・標準エラー、診断と取得できた統計を残し、次の試行へ進む。P36a の adapter 版がインスタンス数の上限で失敗しても、残る契約の記録は続ける。成功したが結果・経路が違う場合と、最終版の失敗は検証エラーとする。集計には成功・失敗の試行数を残し、時間・RSS の中央値は成功だけから計算する。全試行が失敗した集計の中央値は `null` とする。numbers 版で実行できる補助対象の宣言は dynamic として照合する。
+保存した版は `target/p3a-versions/start/manifest.json`、`target/p3a-versions/numbers/manifest.json` と `target/p3a-versions/adapter/manifest.json` から読む。開始前の start 版は短い数と Bytes の typed 用スクリプトだけを実行する。これらは旧い型と構文だけで書き、補助用の宣言は含まない。版・HEAD・差分の記録・機能・バイナリの位置・strip 前後の大きさと SHA-256 を JSON に残し、保存済みの各バイナリの大きさと SHA-256 を実体と照合する。中間版を `target/release/` から復元しない。`--versions-dir` で保存先を変えられる。初期の numbers 版が対応しない WIT の契約は、その版の静的検査の E1008・E1009・E1010 を `unavailable` に記録する。静的検査のほかの失敗は測定を止める。保存版の実行失敗は `measurements` に `status: failed`、`failure_kind`（資源上限・時間切れ・内部エラー・その他の実行失敗）、終了状態、標準出力・標準エラー、診断と取得できた統計を残し、次の試行へ進む。正規 ABI のアダプターを使う中間版がインスタンス数の上限で失敗しても、残る契約の記録は続ける。成功したが結果・経路が違う場合と、最終版の失敗は検証エラーとする。集計には成功・失敗の試行数を残し、時間・RSS の中央値は成功だけから計算する。全試行が失敗した集計の中央値は `null` とする。numbers 版で実行できる補助対象の宣言は dynamic として照合する。
 
 開始前の実行ファイルがない場合は、次をリポジトリの根で一度だけ実行する。既存の `start/` を上書きしない。git worktree を作らず、アーカイブのソースとビルド生成物を `target/p3a-versions/` の中に置く。保存後の測定はこのバイナリを直接読み、再ビルドしない。
 

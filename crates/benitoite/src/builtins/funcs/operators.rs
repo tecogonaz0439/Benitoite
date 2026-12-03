@@ -1,4 +1,4 @@
-//! 基本型の演算子と構造の等しさ（設計書 01-04、01-06「等値の型」）。
+//! 基本型の演算子と構造の等しさ（設計書 01-04、01-06「Equality types」）。
 
 use crate::builtins::iface::{BuiltinDecl, builtin};
 use crate::runtime::RuntimeError;
@@ -471,7 +471,7 @@ pub const DECLS: &[BuiltinDecl] = &[
     ne::DECL,
 ];
 
-/// Decimal の命令と組み込みの関数で、停止理由を揃える（設計書 01-04「Decimal（初回リリース版）」）。
+/// Decimal の命令と組み込みの関数で、停止理由を揃える（設計書 01-04「Decimal (first release)」）。
 pub(crate) fn decimal_error(error: crate::base::decimal::DecimalError) -> Stop {
     match error {
         crate::base::decimal::DecimalError::Overflow => {
@@ -548,7 +548,7 @@ pub(super) mod tests {
         }
     }
 
-    // 組み込みの関数は関数ごとの単体テストで確かめる（設計書 07-03「差分テスト」）。
+    // 組み込みの関数は関数ごとの単体テストで確かめる（設計書 07-03「Differential testing」）。
     // 関門: 数としての比較・桁数の保持・エラーの対応づけを守る。base のテストだけでは
     // 誤った関数や停止理由への接続を捕まえられず、公開の口も加えない。
     use super::*;

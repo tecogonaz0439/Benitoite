@@ -1,0 +1,9 @@
+function first[T](xs: List[T], d: T) -> T
+  return d
+end function
+function f() -> Integer{v | 0 < v}
+  return first(xs: [1, 2], d: 3)
+end function
+function main() -> Unit
+  ()
+end function

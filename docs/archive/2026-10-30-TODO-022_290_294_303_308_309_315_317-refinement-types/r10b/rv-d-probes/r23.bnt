@@ -1,0 +1,11 @@
+record P[A]
+  x: A
+  n: Integer
+  m: Integer{v | n < v}
+end record
+function f(p: P[Integer{v | 0 < v}]) -> P[Integer{v | 0 < v}]
+  return P(..p, x: 0)
+end function
+function main() -> Unit
+  ()
+end function

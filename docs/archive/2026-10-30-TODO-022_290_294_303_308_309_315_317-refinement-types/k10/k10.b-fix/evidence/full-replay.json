@@ -1,0 +1,1000 @@
+{
+  "before": {
+    "awaitingLeanEntry": 35890,
+    "leanRebuilt": 64235,
+    "present": 39,
+    "notRebuiltLeanAccepted": 92
+  },
+  "projected": {
+    "notRebuiltLeanAccepted": 35362,
+    "leanRebuilt": 64235,
+    "present": 39,
+    "outsideFormalScope": 73,
+    "comparisonStop": 546,
+    "p1Violation": 1
+  },
+  "groups": {
+    "random": {
+      "notRebuiltLeanAccepted": 31753,
+      "leanRebuilt": 63920,
+      "present": 5
+    },
+    "golden-only": {
+      "notRebuiltLeanAccepted": 137,
+      "leanRebuilt": 7,
+      "outsideFormalScope": 21
+    },
+    "golden": {
+      "notRebuiltLeanAccepted": 2507,
+      "leanRebuilt": 304,
+      "comparisonStop": 546,
+      "outsideFormalScope": 52,
+      "present": 1
+    },
+    "entry-acceptance": {
+      "notRebuiltLeanAccepted": 12,
+      "p1Violation": 1
+    },
+    "at-entry": {
+      "notRebuiltLeanAccepted": 95,
+      "leanRebuilt": 2
+    },
+    "interval": {
+      "notRebuiltLeanAccepted": 842,
+      "present": 32
+    },
+    "comparison-local": {
+      "present": 1,
+      "notRebuiltLeanAccepted": 16,
+      "leanRebuilt": 2
+    }
+  },
+  "exceptions": [
+    {
+      "id": "0015",
+      "group": "golden",
+      "key": "testdata/packages/json-wasm-same",
+      "relations": 546,
+      "bodies": 55,
+      "classification": "comparisonStop",
+      "reason": "real entry did not confirm this body: {'group': 'golden', 'input': 'testdata/packages/json-wasm-same'} fn:43"
+    },
+    {
+      "id": "0029",
+      "group": "golden",
+      "key": "testdata/concurrency/c12-all-results.bnt",
+      "relations": 4,
+      "bodies": 1,
+      "classification": "outsideFormalScope",
+      "reason": "failed, stopped or outside at the CLI entry point",
+      "rust": {
+        "status": "accepted"
+      },
+      "lean": {
+        "status": "notRun",
+        "reason": "Rust found material outside the formalized scope",
+        "evidence": "formal-check"
+      },
+      "surface": {
+        "outsideNames": [
+          "Task.all"
+        ],
+        "original": null,
+        "batch": null
+      }
+    },
+    {
+      "id": "0030",
+      "group": "golden",
+      "key": "testdata/concurrency/c12-allok-results.bnt",
+      "relations": 1,
+      "bodies": 1,
+      "classification": "outsideFormalScope",
+      "reason": "failed, stopped or outside at the CLI entry point",
+      "rust": {
+        "status": "accepted"
+      },
+      "lean": {
+        "status": "notRun",
+        "reason": "Rust found material outside the formalized scope",
+        "evidence": "formal-check"
+      },
+      "surface": {
+        "outsideNames": [
+          "Task.allOk"
+        ],
+        "original": null,
+        "batch": null
+      }
+    },
+    {
+      "id": "0031",
+      "group": "golden",
+      "key": "testdata/concurrency/c12-cancelled-await.bnt",
+      "relations": 1,
+      "bodies": 1,
+      "classification": "outsideFormalScope",
+      "reason": "failed, stopped or outside at the CLI entry point",
+      "rust": {
+        "status": "accepted"
+      },
+      "lean": {
+        "status": "notRun",
+        "reason": "Rust found material outside the formalized scope",
+        "evidence": "formal-check"
+      },
+      "surface": {
+        "outsideNames": [
+          "Task.await",
+          "TaskGroup.open",
+          "TaskGroup.spawn"
+        ],
+        "original": null,
+        "batch": null
+      }
+    },
+    {
+      "id": "0032",
+      "group": "golden",
+      "key": "testdata/concurrency/c12-cancelled-reader.bnt",
+      "relations": 1,
+      "bodies": 1,
+      "classification": "outsideFormalScope",
+      "reason": "failed, stopped or outside at the CLI entry point",
+      "rust": {
+        "status": "accepted"
+      },
+      "lean": {
+        "status": "notRun",
+        "reason": "Rust found material outside the formalized scope",
+        "evidence": "formal-check"
+      },
+      "surface": {
+        "outsideNames": [
+          "Task.race"
+        ],
+        "original": null,
+        "batch": null
+      }
+    },
+    {
+      "id": "0033",
+      "group": "golden",
+      "key": "testdata/concurrency/c12-deadlock.bnt",
+      "relations": 1,
+      "bodies": 1,
+      "classification": "outsideFormalScope",
+      "reason": "failed, stopped or outside at the CLI entry point",
+      "rust": {
+        "status": "accepted"
+      },
+      "lean": {
+        "status": "notRun",
+        "reason": "Rust found material outside the formalized scope",
+        "evidence": "formal-check"
+      },
+      "surface": {
+        "outsideNames": [
+          "Task.await",
+          "TaskGroup.open",
+          "TaskGroup.spawn"
+        ],
+        "original": null,
+        "batch": null
+      }
+    },
+    {
+      "id": "0034",
+      "group": "golden",
+      "key": "testdata/concurrency/c12-group-join-await.bnt",
+      "relations": 2,
+      "bodies": 1,
+      "classification": "outsideFormalScope",
+      "reason": "failed, stopped or outside at the CLI entry point",
+      "rust": {
+        "status": "accepted"
+      },
+      "lean": {
+        "status": "notRun",
+        "reason": "Rust found material outside the formalized scope",
+        "evidence": "formal-check"
+      },
+      "surface": {
+        "outsideNames": [
+          "Task.await",
+          "TaskGroup.open",
+          "TaskGroup.spawn"
+        ],
+        "original": null,
+        "batch": null
+      }
+    },
+    {
+      "id": "0035",
+      "group": "golden",
+      "key": "testdata/concurrency/c12-group-released.bnt",
+      "relations": 1,
+      "bodies": 1,
+      "classification": "outsideFormalScope",
+      "reason": "failed, stopped or outside at the CLI entry point",
+      "rust": {
+        "status": "accepted"
+      },
+      "lean": {
+        "status": "notRun",
+        "reason": "Rust found material outside the formalized scope",
+        "evidence": "formal-check"
+      },
+      "surface": {
+        "outsideNames": [
+          "TaskGroup.open",
+          "TaskGroup.spawn"
+        ],
+        "original": null,
+        "batch": null
+      }
+    },
+    {
+      "id": "0036",
+      "group": "golden",
+      "key": "testdata/concurrency/c12-inherited-handler.bnt",
+      "relations": 1,
+      "bodies": 1,
+      "classification": "outsideFormalScope",
+      "reason": "failed, stopped or outside at the CLI entry point",
+      "rust": {
+        "status": "accepted"
+      },
+      "lean": {
+        "status": "notRun",
+        "reason": "Rust found material outside the formalized scope",
+        "evidence": "formal-check"
+      },
+      "surface": {
+        "outsideNames": [
+          "TaskGroup.open",
+          "TaskGroup.spawn"
+        ],
+        "original": null,
+        "batch": null
+      }
+    },
+    {
+      "id": "0037",
+      "group": "golden",
+      "key": "testdata/concurrency/c12-race-and-timeout.bnt",
+      "relations": 2,
+      "bodies": 1,
+      "classification": "outsideFormalScope",
+      "reason": "failed, stopped or outside at the CLI entry point",
+      "rust": {
+        "status": "accepted"
+      },
+      "lean": {
+        "status": "notRun",
+        "reason": "Rust found material outside the formalized scope",
+        "evidence": "formal-check"
+      },
+      "surface": {
+        "outsideNames": [
+          "Task.race",
+          "Task.withTimeout"
+        ],
+        "original": null,
+        "batch": null
+      }
+    },
+    {
+      "id": "0124",
+      "group": "golden",
+      "key": "testdata/network/address-in-use.bnt",
+      "relations": 2,
+      "bodies": 1,
+      "classification": "outsideFormalScope",
+      "reason": "failed, stopped or outside at the CLI entry point",
+      "rust": {
+        "status": "accepted"
+      },
+      "lean": {
+        "status": "notRun",
+        "reason": "Rust found material outside the formalized scope",
+        "evidence": "formal-check"
+      },
+      "surface": {
+        "outsideNames": [
+          "Benitoite.Network.Http.serve"
+        ],
+        "original": null,
+        "batch": null
+      }
+    },
+    {
+      "id": "0125",
+      "group": "golden",
+      "key": "testdata/network/redirect.bnt",
+      "relations": 4,
+      "bodies": 2,
+      "classification": "outsideFormalScope",
+      "reason": "failed, stopped or outside at the CLI entry point",
+      "rust": {
+        "status": "accepted"
+      },
+      "lean": {
+        "status": "notRun",
+        "reason": "Rust found material outside the formalized scope",
+        "evidence": "formal-check"
+      },
+      "surface": {
+        "outsideNames": [
+          "Task.await",
+          "TaskGroup.open",
+          "TaskGroup.spawn"
+        ],
+        "original": null,
+        "batch": null
+      }
+    },
+    {
+      "id": "0126",
+      "group": "golden",
+      "key": "testdata/network/routes-and-post.bnt",
+      "relations": 12,
+      "bodies": 3,
+      "classification": "outsideFormalScope",
+      "reason": "failed, stopped or outside at the CLI entry point",
+      "rust": {
+        "status": "accepted"
+      },
+      "lean": {
+        "status": "notRun",
+        "reason": "Rust found material outside the formalized scope",
+        "evidence": "formal-check"
+      },
+      "surface": {
+        "outsideNames": [
+          "Task.await",
+          "TaskGroup.open",
+          "TaskGroup.spawn"
+        ],
+        "original": null,
+        "batch": null
+      }
+    },
+    {
+      "id": "0127",
+      "group": "golden",
+      "key": "testdata/network/todo194-json-parse-server.bnt",
+      "relations": 12,
+      "bodies": 3,
+      "classification": "outsideFormalScope",
+      "reason": "failed, stopped or outside at the CLI entry point",
+      "rust": {
+        "status": "accepted"
+      },
+      "lean": {
+        "status": "notRun",
+        "reason": "Rust found material outside the formalized scope",
+        "evidence": "formal-check"
+      },
+      "surface": {
+        "outsideNames": [
+          "Task.await",
+          "TaskGroup.open",
+          "TaskGroup.spawn"
+        ],
+        "original": null,
+        "batch": null
+      }
+    },
+    {
+      "id": "0128",
+      "group": "golden",
+      "key": "testdata/network/todo198-cancelled-accept-reregisters.bnt",
+      "relations": 4,
+      "bodies": 2,
+      "classification": "outsideFormalScope",
+      "reason": "failed, stopped or outside at the CLI entry point",
+      "rust": {
+        "status": "accepted"
+      },
+      "lean": {
+        "status": "notRun",
+        "reason": "Rust found material outside the formalized scope",
+        "evidence": "formal-check"
+      },
+      "surface": {
+        "outsideNames": [
+          "Task.await",
+          "Task.withTimeout",
+          "TaskGroup.open",
+          "TaskGroup.spawn"
+        ],
+        "original": null,
+        "batch": null
+      }
+    },
+    {
+      "id": "0129",
+      "group": "golden",
+      "key": "testdata/network/unanswered-exchange.bnt",
+      "relations": 1,
+      "bodies": 1,
+      "classification": "outsideFormalScope",
+      "reason": "failed, stopped or outside at the CLI entry point",
+      "rust": {
+        "status": "accepted"
+      },
+      "lean": {
+        "status": "notRun",
+        "reason": "Rust found material outside the formalized scope",
+        "evidence": "formal-check"
+      },
+      "surface": {
+        "outsideNames": [
+          "Task.await",
+          "TaskGroup.open",
+          "TaskGroup.spawn"
+        ],
+        "original": null,
+        "batch": null
+      }
+    },
+    {
+      "id": "0178",
+      "group": "golden",
+      "key": "testdata/test/runtime_error.bnt",
+      "relations": 1,
+      "bodies": 1,
+      "classification": "outsideFormalScope",
+      "reason": "failed, stopped or outside at the surface entry point",
+      "rust": {
+        "status": "accepted"
+      },
+      "lean": {
+        "status": "notRun",
+        "reason": "outsideNames before either Lean reader ran",
+        "evidence": "_surface"
+      },
+      "surface": {
+        "outsideNames": [
+          "Task.all"
+        ],
+        "original": null,
+        "batch": null
+      }
+    },
+    {
+      "id": "0179",
+      "group": "golden",
+      "key": "testdata/test/task_assert.bnt",
+      "relations": 2,
+      "bodies": 1,
+      "classification": "outsideFormalScope",
+      "reason": "failed, stopped or outside at the surface entry point",
+      "rust": {
+        "status": "accepted"
+      },
+      "lean": {
+        "status": "notRun",
+        "reason": "outsideNames before either Lean reader ran",
+        "evidence": "_surface"
+      },
+      "surface": {
+        "outsideNames": [
+          "Task.all"
+        ],
+        "original": null,
+        "batch": null
+      }
+    },
+    {
+      "id": "0232",
+      "group": "golden-only",
+      "key": "tools/bench/programs/http.bnt",
+      "relations": 8,
+      "bodies": 3,
+      "classification": "outsideFormalScope",
+      "reason": "failed, stopped or outside at the CLI entry point",
+      "rust": {
+        "status": "accepted"
+      },
+      "lean": {
+        "status": "notRun",
+        "reason": "Rust found material outside the formalized scope",
+        "evidence": "formal-check"
+      },
+      "surface": {
+        "outsideNames": [
+          "Task.await",
+          "TaskGroup.open",
+          "TaskGroup.spawn"
+        ],
+        "original": null,
+        "batch": null
+      }
+    },
+    {
+      "id": "0240",
+      "group": "golden-only",
+      "key": "tools/bench/programs/tasks.bnt",
+      "relations": 13,
+      "bodies": 3,
+      "classification": "outsideFormalScope",
+      "reason": "failed, stopped or outside at the CLI entry point",
+      "rust": {
+        "status": "accepted"
+      },
+      "lean": {
+        "status": "notRun",
+        "reason": "Rust found material outside the formalized scope",
+        "evidence": "formal-check"
+      },
+      "surface": {
+        "outsideNames": [
+          "Task.await",
+          "TaskGroup.open",
+          "TaskGroup.spawn"
+        ],
+        "original": null,
+        "batch": null
+      }
+    },
+    {
+      "id": "0245",
+      "group": "entry-acceptance",
+      "key": "contravariant-paren-head-counterpart",
+      "relations": 1,
+      "bodies": 1,
+      "classification": "p1Violation",
+      "reason": "Rust accepted; Lean rejected the unmodified counterpart",
+      "rust": {
+        "status": "accepted"
+      },
+      "lean": {
+        "status": "rejected",
+        "reason": "type or certificate check failed",
+        "path": [
+          0,
+          2,
+          1
+        ]
+      },
+      "surface": {
+        "key": {
+          "group": "entry-acceptance",
+          "input": "contravariant-paren-head-counterpart"
+        },
+        "outsideNames": [],
+        "rustExcluded": [],
+        "rustDiagnostic": null,
+        "original": {
+          "result": {
+            "ok": false,
+            "error": {
+              "reason": "type or certificate check failed",
+              "path": [
+                0,
+                2,
+                1
+              ]
+            }
+          },
+          "reason": null
+        },
+        "batch": {
+          "reason": "no progress: no new or changed pending query",
+          "counts": {
+            "tailMatchNormalized": 0,
+            "preparationFailure": 0,
+            "outOfScope": 0,
+            "mismatched": 1,
+            "matched": 2,
+            "lazyRestriction": 0
+          },
+          "reused": 0,
+          "additionalQueries": 6,
+          "report": {
+            "path": "input-0000/batch/report-1.json",
+            "bytes": 42473,
+            "sha256": "87d8bb2454f35a38b31191fcfef07196fd5e822d5df026344f5889e5e6027bce"
+          }
+        }
+      }
+    }
+  ],
+  "version": "1a7884f28691e3d863b62886ed387648936e408e",
+  "remoteFiles": {
+    "d-0-311.exit": {
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    "d-0-311.stdout": {
+      "bytes": 5326,
+      "sha256": "c29827f582ffe34a6c6f5d63bbb2ceb360d045c364c507b3b26ede8ae18f36a3"
+    },
+    "d-311-471.exit": {
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    "d-311-471.stdout": {
+      "bytes": 2280,
+      "sha256": "b690ea7eaa31dad8d50434af972c942e24646c939fe88f2edf6121d19bfbf6fa"
+    },
+    "d-collect.exit": {
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    "d-collect.stdout": {
+      "bytes": 40,
+      "sha256": "cd140f4f2c6420083c8f68274791a2cd9f8e69c9f97fe72278a991a7cfc2f39c"
+    },
+    "r-0-311.exit": {
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    "r-0-311.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "r-1111-1271.exit": {
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    "r-1111-1271.stdout": {
+      "bytes": 2279,
+      "sha256": "09c76bb655a6f94e760c8383b82f947c2eafff5e0140004bb8eb40e7e590f539"
+    },
+    "r-1271-1311.exit": {
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    "r-1271-1311.stdout": {
+      "bytes": 599,
+      "sha256": "aeccf2623719ce1aa07619b9b1ff495d340b9b58c7ca5a569af5a792c22c4de1"
+    },
+    "r-311-471.exit": {
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    "r-311-471.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "r-314-326.exit": {
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    "r-314-326.stdout": {
+      "bytes": 204,
+      "sha256": "8577cc4dea3bc89b2d8cb788f550420d75e3ed36422eb407f93b5bd21b6bda5f"
+    },
+    "r-471-631.exit": {
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    "r-471-631.stdout": {
+      "bytes": 2278,
+      "sha256": "7b348fcb39a3234b92a9de8149ca678085955d9b11544d610087b8c20f834a3b"
+    },
+    "r-631-791.exit": {
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    "r-631-791.stdout": {
+      "bytes": 2278,
+      "sha256": "8c54d10ec58073b8b71c9be85ae3491e2cba79e3bfd25910307d2061185e8691"
+    },
+    "r-791-951.exit": {
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    "r-791-951.stdout": {
+      "bytes": 2279,
+      "sha256": "3edede274dca7691c7b78198ce665c6b0046f644a20336b74df5ba6c7ebf99f1"
+    },
+    "r-951-1111.exit": {
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    "r-951-1111.stdout": {
+      "bytes": 2279,
+      "sha256": "ed4f31c996c6d2c954fdf04705f85d54e14edc6a5a662d5fd8c98fd7e7ab41d6"
+    },
+    "replay/acceptance.json": {
+      "bytes": 35036653,
+      "sha256": "cb48b29147180d17835ae3063ccc05f490405263c887ac5b0c418a5a77703333"
+    },
+    "replay/pending.json": {
+      "bytes": 2027,
+      "sha256": "f2640a7cc1b5bd15cae845e08531597e0c8644a089c250be92336db4ab06c844"
+    },
+    "replay/0015/attempt-0000/status.json": {
+      "bytes": 786,
+      "sha256": "332bc2590604bff7f67b093cf38e25947c0fe30adcbb7db52df86d24b7010add"
+    },
+    "replay/0015/attempt-0000/surface.stdout": {
+      "bytes": 758,
+      "sha256": "b774a6116705319a660ab8a18b2f6d782bb9053263695f3bb4c9cd3c496973bd"
+    },
+    "replay/0015/attempt-0000/surface.exit.json": {
+      "bytes": 406,
+      "sha256": "ba22f43ef3c0cad008a0191966d4c936f021611923a6dd7e0adc9f157172b802"
+    },
+    "replay/0015/attempt-0000/surface/proof-report.json": {
+      "bytes": 53159,
+      "sha256": "36a5996682538efaf52e72d4a9b9a90bcbb5fc1f54052ea5060ef6f3327e322a"
+    },
+    "replay/0015/attempt-0000/surface/input-0000/program/report-0.json": {
+      "bytes": 26626185,
+      "sha256": "a02e10733d59db62b08ef23694b97e7ace7f8190b0fd0f41ffa4d741cf936bcb"
+    },
+    "replay/0015/attempt-0000/surface/input-0000/program/report-1.json": {
+      "bytes": 27019219,
+      "sha256": "216cfc3e71be988947ae98eee1b0d76d6198fd20cb79e5f0f01f7f727c0b8f05"
+    },
+    "replay/0015/attempt-0000/surface/input-0000/program/queries-0/queries.json": {
+      "bytes": 267234,
+      "sha256": "e2e37003e145d88cc7bb11fc416a97d6242ba719e756294bd4eae3caa53ead66"
+    },
+    "replay/0015/attempt-0000/cli.stdout": {
+      "bytes": 13135840,
+      "sha256": "6baaf08c143e01e3de6724eb38e787e8806cf7b87736e8fab5dcd968aa379441"
+    },
+    "replay/0015/attempt-0000/cli.exit.json": {
+      "bytes": 383,
+      "sha256": "99394626e20368d3ef95ab7762bb6b1463cd93c3a471dc18a31938fab58f5b1f"
+    },
+    "replay/0015/attempt-0000/exchange/corpus.json": {
+      "bytes": 586897,
+      "sha256": "49317f9e676de07aa39a579929263c3d86b084c8e0590e2e5d2d9c82031adbd5"
+    },
+    "replay/0015/attempt-0000/surface/input-0000/exchange/corpus.json": {
+      "bytes": 586898,
+      "sha256": "1755392a0baf762e3e7ae344f0d285ce8b68ed3bd218d1765f683d2a39fb69ed"
+    },
+    "replay/0015/attempt-0000/surface/input-0000/exchange/builtins.json": {
+      "bytes": 9289,
+      "sha256": "0b117e5a8159008baca32f3b69861a028ecf4def5c6b4dec4535100f020aa532"
+    },
+    "replay/0015/attempt-0000/surface/input-0000/exchange/stdlib.json": {
+      "bytes": 29476,
+      "sha256": "39f6c61edf2d2d01eb20fb11a741690254ccbecb1da6f3fe2b6ebcdbb3324d35"
+    },
+    "replay/0015/attempt-0000/surface/input-0000/program/response-0-0.json": {
+      "bytes": 14995632,
+      "sha256": "803360cf309722040cea14e081f6c467ec6d4b6ae1c2a9ab567978cdadc9c3ec"
+    },
+    "replay/0015/attempt-0000/surface/input-0000/program/certificates-1/certificates.json": {
+      "bytes": 17270693,
+      "sha256": "cc10b145500c7947406c0742e3821128df7ecb69bebe0dfe79862a0003b63769"
+    },
+    "replay/0015/attempt-0000/surface/input-0000/program/queries-1/index.json": {
+      "bytes": 627,
+      "sha256": "5e0cbee3ab9b75e15de06a08b05a293214e100f0e398398e01e13da9be109ca9"
+    },
+    "replay/0015/attempt-0000/surface/input-0000/batch/report-0.json": {
+      "bytes": 28465006,
+      "sha256": "f383e5466fb424f1071b78a2dd373aee9ed5994be35bcb833566d070c054d253"
+    },
+    "replay/0015/attempt-0000/surface/input-0000/batch/queries-0/index.json": {
+      "bytes": 36895,
+      "sha256": "53b99b0e16e77f28b6e8d73b2f3d77cbe59a4119e6852e8821f83b73c909ab24"
+    },
+    "replay/0245/attempt-0000/status.json": {
+      "bytes": 731,
+      "sha256": "8a796fe30e9599e1d4efd2ddb3088ebad622b8f8e41795df855ee252227fc4ec"
+    },
+    "replay/0245/attempt-0000/surface.stdout": {
+      "bytes": 898,
+      "sha256": "762e7a5d8a54a572bd71b4877a4c38f594ff9e490075c6384b3116c3fa85ac17"
+    },
+    "replay/0245/attempt-0000/surface.exit.json": {
+      "bytes": 406,
+      "sha256": "2b821ad389d713301e7ce41024396b21fcfc9d1c535966659fc24b744dcb7507"
+    },
+    "replay/0245/attempt-0000/surface/proof-report.json": {
+      "bytes": 12494,
+      "sha256": "2c93c21898b35629634d6eb7ff5da2eea9e5a91de105cd6234e73f8a58f32dee"
+    },
+    "replay/0245/attempt-0000/surface/input-0000/program/report-0.json": {
+      "bytes": 9326,
+      "sha256": "6f3744080c146f4c12b37dfd4ccaf3e20a7ae0ae09d8ba3883849a8b2129833e"
+    },
+    "replay/0245/attempt-0000/surface/input-0000/program/report-1.json": {
+      "bytes": 18231,
+      "sha256": "8d5f19bd3c8dc2f47c0d455438100ab487c276158f7cebaeaa63b4975e3e173f"
+    },
+    "replay/0245/attempt-0000/surface/input-0000/program/queries-0/queries.json": {
+      "bytes": 6022,
+      "sha256": "4ad8048a64675d859d66b4782cc1c94712656be10f837e002952f812c18df1e9"
+    },
+    "replay/0245/attempt-0000/surface/input-0000/batch/report-1.json": {
+      "bytes": 42473,
+      "sha256": "87d8bb2454f35a38b31191fcfef07196fd5e822d5df026344f5889e5e6027bce"
+    }
+  },
+  "sourceLedger": {
+    "bytes": 359661542,
+    "sha256": "1dc44314b0f2d0f6ec7d259ecd68adcc2f3633587a3c77cf165201a17f55dd23"
+  },
+  "sourcePlan": {
+    "bytes": 4303014,
+    "sha256": "a3e3499b71360df68b7f5d584e2d24679579880e48be92bb57c0ab7a09e0a51c"
+  },
+  "localFiles": {
+    "check.json": {
+      "bytes": 423845,
+      "sha256": "eaf7e0bfc5266ce86f8fa68108bd6818446660a73efe4336dd4793c7f2303f54"
+    },
+    "inventory.jsonl": {
+      "bytes": 1824531,
+      "sha256": "0a75531ccfc30b806c096d5d5145b318768331b0da404071ece17191adf246b1"
+    },
+    "trace.jsonl": {
+      "bytes": 1452758,
+      "sha256": "1eefb426edc82d402adf71d831b31e9698e546134318cadeda1af7af8749dd8f"
+    },
+    "stop-queries.json": {
+      "bytes": 35320,
+      "sha256": "e5477ffca102f538e3e77204117cc1876326fe9dab7db1a2eaf88a9b21c5b89c"
+    },
+    "stop-queries.answers.json": {
+      "bytes": 1629,
+      "sha256": "abd3da14166724553045fd2c22e659b676822f8332dd879974cb8bebc793eb18"
+    },
+    "without-conjunction.json": {
+      "bytes": 12468,
+      "sha256": "9d42720d154d4fa651bd68842d890a8858415a8455e4be637ac41104fd736606"
+    },
+    "without-conjunction.answers.json": {
+      "bytes": 2147915,
+      "sha256": "611d4b0ae37361963e1f47bf135b464ec299ec49d1a9828a12b70e1b5fa98000"
+    },
+    "plan-v3/excluded.json": {
+      "bytes": 995,
+      "sha256": "b4c3a2eda1a36de6ad8fa5be8267c99c6f7dbded97f0b48de9a2f189eb7d5b74"
+    },
+    "plan-v3/plan.json": {
+      "bytes": 4302200,
+      "sha256": "f2c01fd08411e9dfd8824fd47cb4bd3c27b83bb50d85955be43ee13deef84ebe"
+    }
+  },
+  "comparisonStops": [
+    {
+      "path": [
+        0,
+        54,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        2
+      ],
+      "index": 11,
+      "used": 1000000,
+      "response": "comparisonStepsExhausted",
+      "round0Obligation": "branchFact",
+      "round0Status": "required",
+      "round1Occurrences": 0,
+      "stepsWithoutConstructorConjunction": 10056
+    },
+    {
+      "path": [
+        0,
+        54,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        2
+      ],
+      "index": 22,
+      "used": 1000000,
+      "response": "comparisonStepsExhausted",
+      "round0Obligation": "branchFact",
+      "round0Status": "required",
+      "round1Occurrences": 0,
+      "stepsWithoutConstructorConjunction": 13950
+    },
+    {
+      "path": [
+        0,
+        54,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        2
+      ],
+      "index": 12,
+      "used": 1000000,
+      "response": "comparisonStepsExhausted",
+      "round0Obligation": "branchFact",
+      "round0Status": "required",
+      "round1Occurrences": 0,
+      "stepsWithoutConstructorConjunction": 10392
+    },
+    {
+      "path": [
+        0,
+        54,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        2
+      ],
+      "index": 24,
+      "used": 1000000,
+      "response": "comparisonStepsExhausted",
+      "round0Obligation": "branchFact",
+      "round0Status": "required",
+      "round1Occurrences": 0,
+      "stepsWithoutConstructorConjunction": 14511
+    }
+  ],
+  "afterP1Fix": {
+    "commit": "f06235dccbbdfd8dcc68797441f0534efaf24f57",
+    "input": "entry-acceptance/contravariant-paren-head-counterpart",
+    "moved": {
+      "from": "p1Violation",
+      "to": "notRebuiltLeanAccepted",
+      "relations": 1
+    },
+    "projected": {
+      "notRebuiltLeanAccepted": 35363,
+      "leanRebuilt": 64235,
+      "present": 39,
+      "outsideFormalScope": 73,
+      "comparisonStop": 546,
+      "p1Violation": 0
+    },
+    "evidence": "p1-0245-fixed/"
+  }
+}

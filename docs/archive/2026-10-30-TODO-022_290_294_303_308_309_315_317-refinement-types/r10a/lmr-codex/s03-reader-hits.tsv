@@ -1,0 +1,812 @@
+file	line	declaration	source
+formal/Benitoite/Release/Refinement/AtStateLeaves.lean	35	result_ok	      (cd.args.map (Ty.subst [.scoped name kind index,shape.errorType] [])) := by
+formal/Benitoite/Release/Refinement/AtStateLeaves.lean	36	result_ok	    simpa [hargs,Ty.subst,Ty.substAt,substTypeAt,typeEnvAt,Ty.bind,Ty.rawBind,Ty.norm] using
+formal/Benitoite/Release/Refinement/AtStateLeaves.lean	50	result_error	      (cd.args.map (Ty.subst [.scoped name kind index,shape.errorType] [])) := by
+formal/Benitoite/Release/Refinement/AtStateLeaves.lean	51	result_error	    simpa [hargs,Ty.subst,Ty.substAt,substTypeAt,typeEnvAt,Ty.bind,Ty.rawBind,herror] using
+formal/Benitoite/Release/Refinement/BuilderStateLeaves.lean	85	StateTyE.builder_new	      (.run (.mk q.capture (body.subst builderValueSubst (builderLocalSubst l))) k (μ.set l (.builder kind.empty))) ∧
+formal/Benitoite/Release/Refinement/BuilderStateLeaves.lean	87	StateTyE.builder_new	      (.run (.mk q.capture (body.subst builderValueSubst (builderLocalSubst l))) k (μ.set l (.builder kind.empty))) := by
+formal/Benitoite/Release/Refinement/BuilderStateLeaves.lean	142	StateTyE.builder_new	          Comp.RangesScoped.subst _ hviewRange.2 builderValueSubst
+formal/Benitoite/Release/Refinement/BuilderStateLeaves.lean	157	close_builder_operation	      (.builderOp (substKind cap.env kind) op (ref.subst ρ) (closeVals cap args))
+formal/Benitoite/Release/Refinement/BuilderStateLeaves.lean	169	close_builder_operation	    have hk' := hk.subst cap.env
+formal/Benitoite/Release/Refinement/BuilderStateLeaves.lean	170	close_builder_operation	    have hr' := hr.subst hw hlocal
+formal/Benitoite/Release/Refinement/CanonicalValues.lean	145	HasTypeVQ.inv_atError	      HasTypeVsQ P B Ψ Q C [] Φ vs (cd.args.map (Ty.subst us []))) ∨
+formal/Benitoite/Release/Refinement/CaptureTransport.lean	155	HasTypeCQ.normConts	      (m.subst Val.var LocalRef.bound) a.norm (Eff.norm e)
+formal/Benitoite/Release/Refinement/CaptureTransport.lean	162	HasTypeVQ.normConts	    HasTypeVQ P B Ψ Q C (Refinement.normConts Γ) Φ (v.subst Val.var LocalRef.bound) a.norm := by
+formal/Benitoite/Release/Refinement/CaptureTransport.lean	166	HasTypeVQ.normConts	  simpa only [substTyValues_var] using h.subst hA hw hm
+formal/Benitoite/Release/Refinement/CloseTyping.lean	149	close_value_aux	      have he : (cd.args.map (Ty.subst ts [])).map cap.closeTy =
+formal/Benitoite/Release/Refinement/CloseTyping.lean	150	close_value_aux	          cd.args.map (Ty.subst (ts.map cap.closeTy) []) := by
+formal/Benitoite/Release/Refinement/CloseTyping.lean	155	close_value_aux	      exact .V_Con hcon (by simpa only [List.length_map] using hn) (hk.subst cap.env) hargs hh
+formal/Benitoite/Release/Refinement/CloseTyping.lean	162	close_value_aux	      have he : (id.dictTys.map (Ty.subst ts [])).map cap.closeTy =
+formal/Benitoite/Release/Refinement/CloseTyping.lean	163	close_value_aux	          id.dictTys.map (Ty.subst (ts.map cap.closeTy) []) := by
+formal/Benitoite/Release/Refinement/CloseTyping.lean	172	close_value_aux	        (hk.subst cap.env) hargs htarget hv' ha'
+formal/Benitoite/Release/Refinement/CloseTyping.lean	217	close_value_aux	      simpa only [closeVal, Val.subst, Capture.closeTy, Capture.closeEff] using
+formal/Benitoite/Release/Refinement/CloseTyping.lean	218	close_value_aux	        hleaf.subst hB.substitutions hw hc.substOk
+formal/Benitoite/Release/Refinement/ClosureTyping.lean	58	SubstOk.openValue	theorem SubstOk.openValue {P B Ψ Q C Γ Φ v a R}
+formal/Benitoite/Release/Refinement/ClosureTyping.lean	61	SubstOk.openValue	    SubstOk P B Ψ Q C (Γ.extend a) (Φ.map Pred.lift) Γ Φ R (openValue v) := by
+formal/Benitoite/Release/Refinement/ClosureTyping.lean	89	SubstOk.annotation	theorem SubstOk.annotation {P B Ψ Q C Γ Φ Δ Ξ R ν a}
+formal/Benitoite/Release/Refinement/ClosureTyping.lean	90	SubstOk.annotation	    (h : SubstOk P B Ψ Q C Γ Φ Δ Ξ R ν) (ha : Ty.Annotation P C Γ a) :
+formal/Benitoite/Release/Refinement/ClosureTyping.lean	97	SubstOk.telAnnotation	theorem SubstOk.telAnnotation {P B Ψ Q C Γ Φ Δ Ξ R ν t}
+formal/Benitoite/Release/Refinement/ClosureTyping.lean	98	SubstOk.telAnnotation	    (h : SubstOk P B Ψ Q C Γ Φ Δ Ξ R ν)
+formal/Benitoite/Release/Refinement/ClosureTyping.lean	140	HasTypeTelArgsQ.of_arguments	        have hs0 : SubstOk P B Ψ Q C (Γ.extend x) (Φ.map Pred.lift) Γ Φ none (openValue v) :=
+formal/Benitoite/Release/Refinement/ClosureTyping.lean	141	HasTypeTelArgsQ.of_arguments	          SubstOk.openValue hv' hx hΓ
+formal/Benitoite/Release/Refinement/ClosureTyping.lean	148	CaptureOk.substOk	    SubstOk P B Ψ Qempty [] Γ Φ [] [] R cap.env := by
+formal/Benitoite/Release/Refinement/ClosureTyping.lean	243	closeVal_observation	      (closeVal cap v).toTerm? = (v.subst cap.env).toTerm? := by
+formal/Benitoite/Release/Refinement/ClosureTyping.lean	245	closeVal_observation	    all_goals simp only [closeVal,Val.subst,Val.toTerm?,closeVals_observations]
+formal/Benitoite/Release/Refinement/ClosureTyping.lean	548	HasTypeCQ.builderBody_image	      (body.subst builderValueSubst LocalRef.bound)
+formal/Benitoite/Release/Refinement/ClosureTyping.lean	551	HasTypeCQ.builderBody_image	  have hs : SubstOk P B Ψ Q C Γ.extendNone (Φ.map Pred.lift) Γ Φ
+formal/Benitoite/Release/Refinement/ClosureTyping.lean	595	HasTypeCQ.builderBody_image	  exact hb.subst hA hw hs hf LocalRef.bound hl
+formal/Benitoite/Release/Refinement/Context/Declarations.lean	112	Tel.annotation_open	  have hs := (SubstOk.openValue (R := none) hv ha hΓ).telAnnotation ht
+formal/Benitoite/Release/Refinement/Context/Declarations.lean	128	TypeArgsKindedAt.subst	theorem TypeArgsKindedAt.subst {P D ts ks} (h : TypeArgsKindedAt P D ts ks) (ν : Nat → Val) :
+formal/Benitoite/Release/Refinement/Context/Facts.lean	105	Ctx.Regular.facts	  have ho := SubstOk.openValue (R := none) hv ha h.wf
+formal/Benitoite/Release/Refinement/ContextNormEq.lean	15	Ctx.NormEq.substOk	    SubstOk P B Ψ Q C Γ Φ Δ Φ R Val.var := by
+formal/Benitoite/Release/Refinement/ContextNormEq.lean	34	Ctx.NormEq.comp	    HasTypeCQ P B Ψ Q C Δ Φ (R.map Ty.norm) (m.subst Val.var LocalRef.bound)
+formal/Benitoite/Release/Refinement/ContextNormEq.lean	40	Ctx.NormEq.comp	  have hh := ht.subst ha hw (h.substOk hc)
+formal/Benitoite/Release/Refinement/ContextNormEq.lean	53	Ctx.NormEq.resume	      (.resume (.var i) (v.subst Val.var LocalRef.bound)) t.norm (Eff.norm e)
+formal/Benitoite/Release/Refinement/ContextNormEq.lean	65	Ctx.NormEq.lambda	    HasTypeVQ P B Ψ Q C Δ Φ ((Val.lam ns ps body).subst Val.var LocalRef.bound)
+formal/Benitoite/Release/Refinement/ContextNormEq.lean	68	Ctx.NormEq.lambda	  have out := hs.subst ha hw (h.substOk (R := none) hc)
+formal/Benitoite/Release/Refinement/Coverage.lean	60	substTy_norm	theorem substTy_norm (ts : List Ty) (a : Ty) : (substTy ts a).norm = a.subst ts [] := rfl
+formal/Benitoite/Release/Refinement/Coverage.lean	1211	shapeStep_con	    (hx : InhabitsAll P (cd.args.map (Ty.subst ts [])) xs)
+formal/Benitoite/Release/Refinement/Coverage.lean	1306	publicTree_inhabits	      · simpa [Ty.subst, Ty.substAt, substTypeAt, Ty.bind, Ty.rawBind, typeEnvAt,
+formal/Benitoite/Release/Refinement/CoverageRefinement.lean	234	CaptureOk.variable_coverage	  have ht := hv.subst hA hstore hc.substOk (by
+formal/Benitoite/Release/Refinement/DependentBeta.lean	24	HasTypeCQ.open_one	      (body.subst (openValue v) LocalRef.bound)
+formal/Benitoite/Release/Refinement/DependentBeta.lean	26	HasTypeCQ.open_one	  apply hb.subst hA hΨ (SubstOk.openValue hv hx hΓ)
+formal/Benitoite/Release/Refinement/DependentBeta.lean	62	HasTypeTelArgsQ.one	  have h := (SubstOk.openValue (R := none) hv hx hΓ).telAnnotation hr
+formal/Benitoite/Release/Refinement/DependentBeta.lean	248	StateTyE.dependent_beta_one	  have htav := (SubstOk.openValue (R := none) hv
+formal/Benitoite/Release/Refinement/ExternalModelExamples.lean	120	nested_properties	      have sub : (Ty.tvar 0).subst [t] [] = t := by
+formal/Benitoite/Release/Refinement/ExternalModelExamples.lean	121	nested_properties	        simpa only [Ty.Canonical,Ty.subst,Ty.substAt,substTypeAt,Ty.bind,Ty.rawBind,typeEnvAt,
+formal/Benitoite/Release/Refinement/ExternalModelExamples.lean	276	nested_carrier	      have sub : (Ty.tvar 0).subst [t] [] = t := by
+formal/Benitoite/Release/Refinement/ExternalModelExamples.lean	277	nested_carrier	        simpa only [Ty.Canonical,Ty.subst,Ty.substAt,substTypeAt,Ty.bind,Ty.rawBind,typeEnvAt,
+formal/Benitoite/Release/Refinement/ExternalModelExamples.lean	293	nested_carrier	      · change ExternalCarrierFields _ _ _ [_] [Ty.subst [t] [] (.tvar 0)]
+formal/Benitoite/Release/Refinement/ExternalModelExamples.lean	351	nested_check	      have sub : Ty.subst [nestedType true n (filtered (.base .integer) b)] [] (.tvar 0) =
+formal/Benitoite/Release/Refinement/ExternalModelExamples.lean	353	nested_check	        simpa only [Ty.subst,Ty.substAt,substTypeAt,Ty.bind,Ty.rawBind,typeEnvAt,
+formal/Benitoite/Release/Refinement/ExternalNominal.lean	170	subst	theorem subst (ts : List Ty) (es : List Eff) : Preserves (Ty.subst ts es) := substAt 0 ts es
+formal/Benitoite/Release/Refinement/ExternalNominal.lean	213	transformations	      Ty.subst ts es,
+formal/Benitoite/Release/Refinement/ExternalNominal.lean	286	map_fn_declarations	      Ty.subst ts es,
+formal/Benitoite/Release/Refinement/FailureTypingExamples.lean	51	result_values_typed	    · simpa [Ty.subst, Ty.substAt, substTypeAt, Ty.bind, Ty.rawBind, typeEnvAt, Ty.norm] using (HasTypeVsQ.cons hv HasTypeVsQ.nil)
+formal/Benitoite/Release/Refinement/FailureTypingExamples.lean	57	result_values_typed	    · simpa [Ty.subst, Ty.substAt, substTypeAt, Ty.bind, Ty.rawBind, typeEnvAt, Ty.norm] using (HasTypeVsQ.cons hv HasTypeVsQ.nil)
+formal/Benitoite/Release/Refinement/FailureTypingExamples.lean	134	fromResult_typed	    simpa [Ty.subst, Ty.substAt, substTypeAt, Ty.bind, Ty.rawBind, typeEnvAt, Ty.norm] using h
+formal/Benitoite/Release/Refinement/FailureTypingExamples.lean	138	fromResult_typed	    simpa [Ty.subst, Ty.substAt, substTypeAt, Ty.bind, Ty.rawBind, typeEnvAt, Ty.norm] using h
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1204	tel_target_arguments	      have hmore' := (SubstOk.openValue (R := none) hv' hy (by simp [Ctx.WF])).telAnnotation hmore
+formal/Benitoite/Release/Refinement/HandlerPreservation.lean	144	close_atomic_const	    (h : closeVal cap v = .const c) (ρ : Nat → LocalRef) : v.subst cap.env ρ = .const c := by
+formal/Benitoite/Release/Refinement/HandlerPreservation.lean	148	close_atomic_loc	    (h : closeVal cap v = .loc l) (ρ : Nat → LocalRef) : v.subst cap.env ρ = .loc l := by
+formal/Benitoite/Release/Refinement/HandlerPreservation.lean	177	resume_closed	  have hh := hbody.subst (Δ := []) (Ξ := []) (σ := cap.env) hA hw (by
+formal/Benitoite/Release/Refinement/HandlerPreservation.lean	178	resume_closed	      change SubstOk P B Ψ Qempty [] Γ Φ [] [] (cap.closeR Rs) cap.env
+formal/Benitoite/Release/Refinement/HandlerPreservation.lean	186	resume_closed	  have hvs : v.subst cap.env ρ = .const c := close_atomic_const hvv ρ
+formal/Benitoite/Release/Refinement/HandlerPreservation.lean	187	resume_closed	  have hks : kv.subst cap.env ρ = .loc l := close_atomic_loc hkv ρ
+formal/Benitoite/Release/Refinement/HandlerPreservation.lean	188	resume_closed	  simp only [Comp.subst,hvs,hks] at hh
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	462	builder_allocate_example	  exact ⟨l,by simpa only [Closure.pure,Closure.capture,hempty,Comp.subst,Val.subst] using h.2⟩
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	611	builder_steps_keep_ordinary	      (.run (Closure.mk Capture.empty ((Comp.ret (.const .unit)).subst builderValueSubst (builderLocalSubst 0)))
+formal/Benitoite/Release/Refinement/LeafInputs.lean	776	call_inputs	    ((State.run q k μ)).Inputs P B σ Eb ∧ ((State.run (.mk q.capture (body.subst builderValueSubst (builderLocalSubst l))) k (μ.set l (.builder kind.empty)))).Inputs P B σ Eb := by
+formal/Benitoite/Release/Refinement/LegacyCollectionCases.lean	13	con_case	      (.values κ Ψ Q C Γ vs (cd.args.map (Benitoite.Release.Ty.subst ts [])))) :
+formal/Benitoite/Release/Refinement/LegacyCollectionCases.lean	68	dict_case	      (.value κ Ψ Q C Γ (.dict i ts vs) (.dict id.cls (id.target.subst ts []))))
+formal/Benitoite/Release/Refinement/LegacyCollectionCases.lean	71	dict_case	      (.values κ Ψ Q C Γ vs (id.dictTys.map (Benitoite.Release.Ty.subst ts [])))) :
+formal/Benitoite/Release/Refinement/LegacyCollectionCases.lean	73	dict_case	      (.value κ Ψ Q C Γ (.dict i ts vs) (.dict id.cls (id.target.subst ts []))) := by
+formal/Benitoite/Release/Refinement/LegacyEmbedding.lean	20	LegacyRule.embed_comp	      (inputs (.values κ Ψ Q C Γ ws (ms.params.map (Benitoite.Release.Ty.subst (ss ++ [τ]) es))) (by simp)).regular
+formal/Benitoite/Release/Refinement/LegacyEmbeddingExamples.lean	76	operation_from_value_rule	        simp [Benitoite.Release.fnTy,Benitoite.Release.Ty.subst,Benitoite.Release.Ty.substAt,
+formal/Benitoite/Release/Refinement/LegacyMethodEmbedding.lean	86	meth_case	      (ms.ret.subst (ss ++ [τ]) es) (Benitoite.Release.Eff.substAt 0 (ss ++ [τ]) es ms.eff) L))
+formal/Benitoite/Release/Refinement/LegacyMethodEmbedding.lean	98	meth_case	      (ms.params.map (Benitoite.Release.Ty.subst (ss ++ [τ]) es))))
+formal/Benitoite/Release/Refinement/LegacyMethodEmbedding.lean	101	meth_case	      (ms.params.map (Benitoite.Release.Ty.subst (ss ++ [τ]) es)))) :
+formal/Benitoite/Release/Refinement/LegacyMethodEmbedding.lean	103	meth_case	      (ms.ret.subst (ss ++ [τ]) es) (Benitoite.Release.Eff.substAt 0 (ss ++ [τ]) es ms.eff) L) := by
+formal/Benitoite/Release/Refinement/LegacyMethodEmbedding.lean	143	meth_case	  have namesInst : Benitoite.Release.NamesWF ms.names (ms.params.map (Benitoite.Release.Ty.subst (ss ++ [τ]) es)) :=
+formal/Benitoite/Release/Refinement/LegacyMethodEmbedding.lean	159	meth_case	      legacy_instantiated_annotation ms.names ms.params ms.ret ms.eff (ss ++ [τ]) es (by simpa only [Benitoite.Release.fnTy,Benitoite.Release.Ty.subst,
+formal/Benitoite/Release/Refinement/LegacyMethodEmbedding.lean	180	meth_case	    (ms.params.map (Benitoite.Release.Ty.subst (ss ++ [τ]) es))
+formal/Benitoite/Release/Refinement/LegacyMethodEmbedding.lean	181	meth_case	    (ms.ret.subst (ss ++ [τ]) es) (Benitoite.Release.Eff.substAt 0 (ss ++ [τ]) es ms.eff)
+formal/Benitoite/Release/Refinement/LegacyPatternCoverage.lean	25	old_public_args	    old.args.map (Benitoite.Release.Ty.subst [] []) = as.map ScopePublic.PublicTy.oldTy := by
+formal/Benitoite/Release/Refinement/LegacyPatternCoverage.lean	28	old_public_args	  have e : old.args.map (fun x => Ty.subst [] [] (embedTy x)) = (old.args.map embedTy).map (Ty.subst [] []) := by
+formal/Benitoite/Release/Refinement/LegacyPatternCoverage.lean	52	legacy_public	      have hs : (Benitoite.Release.Ty.tvar 0).subst [a.oldTy] [] = a.oldTy := by
+formal/Benitoite/Release/Refinement/LegacyPatternCoverage.lean	55	legacy_public	        simp [embedTy, embedTys, ScopePublic.PublicTy.embed_oldTy, Ty.subst, Ty.substAt, substTypeAt,
+formal/Benitoite/Release/Refinement/LegacyPatternCoverage.lean	144	legacy_inhabits	      apply ih (old.args.map (Benitoite.Release.Ty.subst as []))
+formal/Benitoite/Release/Refinement/LegacyRangeAlgebra.lean	196	legacy_primitive_type	      ((Benitoite.Release.Ty.fn s0.names s0.params s0.ret s0.eff).instR rs).subst ts es := by
+formal/Benitoite/Release/Refinement/LegacyRegularity.lean	112	LegacyRule	      LegacyRule K P0 B0 (.value κ Ψ Q C Γ (.con c ts args) (.data cd.data ts)) [(.values κ Ψ Q C Γ args (cd.args.map (Benitoite.Release.Ty.subst ts [])))]
+formal/Benitoite/Release/Refinement/LegacyRegularity.lean	144	LegacyRule	      LegacyRule K P0 B0 (.value κ Ψ Q C Γ (.dict i ts vs) (.dict id.cls (id.target.subst ts []))) [(.values κ Ψ Q C Γ vs (id.dictTys.map (Benitoite.Release.Ty.subst ts [])))]
+formal/Benitoite/Release/Refinement/LegacyRegularity.lean	254	LegacyRule	      LegacyRule K P0 B0 (.comp κ Ψ Q C Γ R (.meth v m ss es ws) (ms.ret.subst (ss ++ [τ]) es) (Benitoite.Release.Eff.substAt 0 (ss ++ [τ]) es ms.eff) Δ) [(.value κ Ψ Q C Γ v (.dict cl τ)), (.values κ Ψ Q C Γ ws (ms.params.map (Benitoite.Release.Ty.subst (ss ++ [τ]) es)))]
+formal/Benitoite/Release/Refinement/LegacyRegularity.lean	304	LegacyRule.old	  | @V_Con κ Ψ Q C Γ c ts args cd p0 p1 => exact Benitoite.Release.HasTypeVQ.V_Con p0 p1 (hc (.values κ Ψ Q C Γ args (cd.args.map (Benitoite.Release.Ty.subst ts []))) (by simp))
+formal/Benitoite/Release/Refinement/LegacyRegularity.lean	311	LegacyRule.old	  | @V_Dict κ Ψ Q C Γ i ts vs id p0 p1 => exact Benitoite.Release.HasTypeVQ.V_Dict p0 p1 (hc (.values κ Ψ Q C Γ vs (id.dictTys.map (Benitoite.Release.Ty.subst ts []))) (by simp))
+formal/Benitoite/Release/Refinement/LegacyRegularity.lean	336	LegacyRule.old	  | @C_Meth κ Ψ Q C Δ Γ R v cl τ cd m ms ss es ws p0 p1 p2 p3 p4 p5 _p6 _p7 => exact Benitoite.Release.HasTypeCQ.C_Meth (hc (.value κ Ψ Q C Γ v (.dict cl τ)) (by simp)) p0 p1 p2 p3 p4 p5 (hc (.values κ Ψ Q C Γ ws (ms.params.map (Benitoite.Release.Ty.subst (ss ++ [τ]) es))) (by simp))
+formal/Benitoite/Release/Refinement/LegacyTypeAlgebra.lean	88	legacy_subst	    embedTy (a.subst ts []) = (embedTy a).subst (embedTys ts) [] := by
+formal/Benitoite/Release/Refinement/LegacyTypeAlgebra.lean	89	legacy_subst	  simp only [Benitoite.Release.Ty.subst,Benitoite.Release.Ty.substAt_eq_bind,
+formal/Benitoite/Release/Refinement/LegacyTypeAlgebra.lean	90	legacy_subst	    Benitoite.Release.Ty.bind,Ty.subst,Ty.substAt,substTypeAt,Ty.bind,embedTy_norm]
+formal/Benitoite/Release/Refinement/LegacyTypeAlgebra.lean	103	legacy_subst_rows	    embedTy (a.subst ts es) = (embedTy a).subst (embedTys ts) (es.map embedEff) := by
+formal/Benitoite/Release/Refinement/LegacyTypeAlgebra.lean	104	legacy_subst_rows	  simp only [Benitoite.Release.Ty.subst,Benitoite.Release.Ty.substAt_eq_bind,
+formal/Benitoite/Release/Refinement/LegacyTypeAlgebra.lean	105	legacy_subst_rows	    Benitoite.Release.Ty.bind,Ty.subst,Ty.substAt,substTypeAt,Ty.bind,embedTy_norm]
+formal/Benitoite/Release/Refinement/LegacyTypeAlgebra.lean	175	legacy_substEff	    embedEff (Benitoite.Release.Eff.substAt 0 ts es e) = Eff.subst (embedTys ts) (es.map embedEff) (embedEff e) := by
+formal/Benitoite/Release/Refinement/LegacyTypeAlgebra.lean	177	legacy_substEff	    Eff.subst,Eff.substAt,substRowAt,Eff.bind,embedEff_norm]
+formal/Benitoite/Release/Refinement/LegacyTypeAlgebra.lean	195	legacy_instantiatedTel	      signatureTel ns (embedTys (ps.map (Benitoite.Release.Ty.subst ts es)))
+formal/Benitoite/Release/Refinement/LegacyTypeAlgebra.lean	196	legacy_instantiatedTel	        (embedTy (r.subst ts es)) (embedEff (Benitoite.Release.Eff.substAt 0 ts es e)) := by
+formal/Benitoite/Release/Refinement/LegacyTypeAlgebra.lean	199	legacy_instantiatedTel	  · simp only [embedTys_eq_map,List.map_map,Function.comp_def,legacy_subst_rows,Ty.subst,Ty.substAt,substTypeAt]
+formal/Benitoite/Release/Refinement/LegacyTypeAlgebra.lean	211	legacy_instantiated_annotation	  simpa only [Benitoite.Release.fnTy,Benitoite.Release.Ty.subst,Benitoite.Release.Ty.substAt,
+formal/Benitoite/Release/Refinement/LegacyTypeAlgebra.lean	220	legacy_instantiated_norm	  have hn : NamesWF ns (embedTys (ps.map (Benitoite.Release.Ty.subst ts es))) :=
+formal/Benitoite/Release/Refinement/LegacyTypeAlgebra.lean	223	legacy_instantiated_norm	  simp only [Benitoite.Release.fnTy,Benitoite.Release.Ty.subst,Benitoite.Release.Ty.substAt,
+formal/Benitoite/Release/Refinement/MatchFacts.lean	535	constructor_test_false	    (hc : P.cons c = some cd) (hp : PatTys P ps (cd.args.map (Ty.subst ts [])) δ)
+formal/Benitoite/Release/Refinement/MatchPaths.lean	220	closeVal_const_subst	    (h : closeVal cap v = .const c) : v.subst cap.env = .const c := by
+formal/Benitoite/Release/Refinement/MatchPaths.lean	221	closeVal_const_subst	  cases v <;> simp only [closeVal,Val.subst] at h ⊢ <;> first | exact h | cases h
+formal/Benitoite/Release/Refinement/MatchPaths.lean	249	ClosureTy.ret_const	    have hh := ht.subst hA hw hc.substOk
+formal/Benitoite/Release/Refinement/MeaningTransport.lean	33	fields_meaning	    (source : ValueMeanings P η (fields.map (Ty.subst as [])) xs) :
+formal/Benitoite/Release/Refinement/MeaningTransport.lean	34	fields_meaning	    ValueMeanings P η (fields.map (Ty.subst bs [])) xs := by
+formal/Benitoite/Release/Refinement/MeaningTransport.lean	195	valueMeaning_field_mono	    (source : ValueMeaning P η (a.subst as []) v) : ValueMeaning P η (a.subst bs []) v :=
+formal/Benitoite/Release/Refinement/MeaningTransportObstruction.lean	84	source_meaning	    change ValueMeaning boxProgram η ((Ty.tvar 0).subst [sourceArgument.norm] []) (.const .unit)
+formal/Benitoite/Release/Refinement/MeaningTransportObstruction.lean	85	source_meaning	    simpa [Ty.subst, Ty.substAt, substTypeAt, typeEnvAt, Ty.bind, Ty.rawBind,
+formal/Benitoite/Release/Refinement/MembershipTargets.lean	254	typed	    · simpa [Ty.subst,Ty.substAt,substTypeAt,Ty.bind,Ty.rawBind,typeEnvAt,
+formal/Benitoite/Release/Refinement/MembershipWiden.lean	58	subst_opaque	    (Ty.opaque o ix).subst ts es = .opaque o ix := by
+formal/Benitoite/Release/Refinement/MembershipWiden.lean	59	subst_opaque	  simp [Ty.subst,Ty.substAt,substTypeAt,Ty.bind,Ty.rawBind,typeEnvAt,Ty.norm]
+formal/Benitoite/Release/Refinement/MembershipWiden.lean	62	subst_scoped	    (Ty.scoped o k ix).subst ts es = .scoped o k ix := by
+formal/Benitoite/Release/Refinement/MembershipWiden.lean	63	subst_scoped	  simp [Ty.subst,Ty.substAt,substTypeAt,Ty.bind,Ty.rawBind,typeEnvAt,Ty.norm]
+formal/Benitoite/Release/Refinement/MembershipWiden.lean	70	HasTypeVQ.widen_instTarget_covers	    (h : HasTypeVQ P B Ψ Q C [] Φ v ((p.instTarget rs).subst ts es)) :
+formal/Benitoite/Release/Refinement/MembershipWiden.lean	72	HasTypeVQ.widen_instTarget_covers	      ((p.instTarget (List.replicate n S)).subst ts es) := by
+formal/Benitoite/Release/Refinement/MembershipWiden.lean	98	HasTypeVsQ.widen_covers	    (h : HasTypeVsQ P B Ψ Q C [] Φ ws ((ps.map (Ty.instTarget rs)).map (Ty.subst ts es))) :
+formal/Benitoite/Release/Refinement/MembershipWiden.lean	100	HasTypeVsQ.widen_covers	      ((ps.map (Ty.instTarget (List.replicate n S))).map (Ty.subst ts es)) := by
+formal/Benitoite/Release/Refinement/MembershipWiden.lean	112	HasTypeVsQ.widen_covers	      ((sg.params.map (Ty.instTarget rs)).map (Ty.subst ts es)))
+formal/Benitoite/Release/Refinement/MembershipWiden.lean	115	HasTypeVsQ.widen_covers	      HasTypeVsQ P B Ψ Q C [] Φ ws (clause.params.map (Ty.subst ts es)) := by
+formal/Benitoite/Release/Refinement/MethodClosure.lean	59	HasTypeCQ.method_apply_all	        ((id.dictTys.map (Ty.subst us [])).map Capture.empty.closeTy) := by
+formal/Benitoite/Release/Refinement/MethodClosure.lean	60	HasTypeCQ.method_apply_all	      have hm : (id.dictTys.map (Ty.subst us [])).map Capture.empty.closeTy =
+formal/Benitoite/Release/Refinement/MethodClosure.lean	61	HasTypeCQ.method_apply_all	          id.dictTys.map (Ty.subst us []) := by
+formal/Benitoite/Release/Refinement/MethodClosure.lean	62	HasTypeCQ.method_apply_all	        conv => rhs; rw [←List.map_id (id.dictTys.map (Ty.subst us []))]
+formal/Benitoite/Release/Refinement/MethodClosure.lean	70	HasTypeCQ.method_apply_all	    have ht : Ty.Annotation P [] (bindParams [] (id.dictTys.map (Ty.subst us [])))
+formal/Benitoite/Release/Refinement/MethodClosure.lean	83	HasTypeCQ.method_apply_all	        (bindParams [] (id.dictTys.map (Ty.subst us []))) [] (Capture.empty.extendMany vs) := by
+formal/Benitoite/Release/Refinement/MethodTypeComposition.lean	115	Ty.subst_shift_prefix	    (shiftTypes ss.length 0 a).subst (ss++us) es = a.subst us [] := by
+formal/Benitoite/Release/Refinement/MethodTypeComposition.lean	137	methodTel_comp	    (heq : τ.norm = (target.subst us []).norm) :
+formal/Benitoite/Release/Refinement/MethodTypeComposition.lean	160	methodTel_comp	      change (shiftTypes ss.length 0 target).subst (ss++us) es = _
+formal/Benitoite/Release/Refinement/MethodTypeComposition.lean	176	method_dictionary_context	      bindParams [] (id.dictTys.map (Ty.subst us [])) := by
+formal/Benitoite/Release/Refinement/MethodTypeComposition.lean	191	dependent_result_close	    cap.closeTy (a.subst ts []) = a.subst (ts.map cap.closeTy) [] :=
+formal/Benitoite/Release/Refinement/ModelHttpApplications.lean	51	typed	    · simpa [Ty.subst,Ty.substAt,substTypeAt,Ty.bind,Ty.rawBind,typeEnvAt,
+formal/Benitoite/Release/Refinement/NestedContinuation.lean	61	HasTypeVQ.con_list_cont_field_empty	    (hi : a.subst ts [] = .list (.cont b t e)) :
+formal/Benitoite/Release/Refinement/PatternBindingExamples.lean	26	head_rest_close_typed	      (closeVal cap v).toTerm? = (v.subst cap.env).toTerm? ∧
+formal/Benitoite/Release/Refinement/PatternBindingExamples.lean	27	head_rest_close_typed	      (closeVal cap (.list rest)).toTerm? = ((Val.list rest).subst cap.env).toTerm? ∧
+formal/Benitoite/Release/Refinement/PatternBindingSupport.lean	159	constructor_values	    HasTypeVsQ P B Ψ Q C Γ Φ vs (cd.args.map (Ty.subst ts [])) := by
+formal/Benitoite/Release/Refinement/PatternBindingSupport.lean	175	constructor_values	    have heq : a = t.subst ts [] := by simpa [List.getElem?_map,ht] using hi.symm
+formal/Benitoite/Release/Refinement/PatternBindings.lean	33	pattern_bindings_aux	          have heq : (cd.args.map (Ty.subst ts [])).map Ty.norm = cd.args.map (Ty.subst ts []) := by
+formal/Benitoite/Release/Refinement/PatternBindings.lean	39	pattern_bindings_aux	          have hts : Ty.subst (Ty.normTys ts) [] = Ty.subst ts [] := funext (fun a => Ty.subst_norm_images a ts)
+formal/Benitoite/Release/Refinement/PatternBindings.lean	54	pattern_bindings_aux	          have heq : (cd.args.map (Ty.subst [] [])).map Ty.norm = atErrorFields := by rw [hargs]; rfl
+formal/Benitoite/Release/Refinement/PatternBindings.lean	199	pattern_length_close	      (closeVal cap v).toTerm? = (v.subst cap.env).toTerm? ∧
+formal/Benitoite/Release/Refinement/PatternBindings.lean	200	pattern_length_close	      (closeVal cap (.list rest)).toTerm? = ((Val.list rest).subst cap.env).toTerm? ∧
+formal/Benitoite/Release/Refinement/PatternMatchAnnotations.lean	80	annotations_aux	          have hfield : TypeAnnotations P [] Γ (cd.args.map (Ty.subst ts [])) := by
+formal/Benitoite/Release/Refinement/PatternMatchAnnotations.lean	91	annotations_aux	          have heq : (cd.args.map (Ty.subst ts [])).map cap.closeTy = cd.args.map (Ty.subst (ts.map cap.closeTy) []) := by
+formal/Benitoite/Release/Refinement/PatternMatchAnnotations.lean	97	annotations_aux	          have hann : TypeAnnotations P [] Γ ((cd.args.map (Ty.subst ts [])).map (annotationType normal)) := by
+formal/Benitoite/Release/Refinement/PatternMatchAnnotations.lean	112	annotations_aux	          have hfield : TypeAnnotations P [] Γ (cd.args.map (Ty.subst [] [])) := by
+formal/Benitoite/Release/Refinement/PatternMatchAnnotations.lean	116	annotations_aux	          have heq : (cd.args.map (Ty.subst [] [])).map cap.closeTy = atErrorFields := by rw [hargs]; rfl
+formal/Benitoite/Release/Refinement/PatternMatchAnnotations.lean	117	annotations_aux	          have hann : TypeAnnotations P [] Γ ((cd.args.map (Ty.subst [] [])).map (annotationType normal)) := by
+formal/Benitoite/Release/Refinement/PatternTypeSubst.lean	55	PatTy.substAt	      have he : (cd.args.map (Ty.subst xs [])).map (Ty.substAt c ts es) =
+formal/Benitoite/Release/Refinement/PatternTypeSubst.lean	56	PatTy.substAt	          cd.args.map (Ty.subst (xs.map (Ty.substAt c ts es)) []) := by
+formal/Benitoite/Release/Refinement/PatternTypeSubst.lean	148	reflect_type	      have he : (cd.args.map (Ty.subst xs [])).map (Ty.substAt c ts es) =
+formal/Benitoite/Release/Refinement/PatternTypeSubst.lean	149	reflect_type	          cd.args.map (Ty.subst (xs.map (Ty.substAt c ts es)) []) := by
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	686	Ty.dataIn_subst	    (hts : ∀ t ∈ ts, t.DataIn N) : (a.subst ts []).DataIn N := by
+formal/Benitoite/Release/Refinement/RangeCommute.lean	274	Val.mapRangesN_subst	      (τ : Nat → LocalRef) : (Val.subst σ v τ).mapRangesN ρ = Val.subst σ (v.mapRangesN ρ) τ := by
+formal/Benitoite/Release/Refinement/RangeCommute.lean	275	Val.mapRangesN_subst	    cases v <;> simp only [Val.subst, Val.mapRangesN, List.map_map, Function.comp_def, List.length_map,
+formal/Benitoite/Release/Refinement/RangeCommute.lean	286	Comp.mapRangesN_subst	      (τ : Nat → LocalRef) : (Comp.subst σ m τ).mapRangesN ρ = Comp.subst σ (m.mapRangesN ρ) τ := by
+formal/Benitoite/Release/Refinement/RangeCommute.lean	289	Comp.mapRangesN_subst	      cases bs <;> simp only [Comp.subst, Comp.mapRangesN, Val.mapRangesN_subst _ ρ σ hσ τ,
+formal/Benitoite/Release/Refinement/RangeCommute.lean	291	Comp.mapRangesN_subst	    all_goals simp only [Comp.subst, Comp.mapRangesN, List.map_map, Function.comp_def,
+formal/Benitoite/Release/Refinement/RangeCommute.lean	319	Comp.subst_instR	    (τ : Nat → LocalRef) : (Comp.subst σ m τ).instR us = Comp.subst σ (m.instR us) τ := by
+formal/Benitoite/Release/Refinement/RangeCommute.lean	375	Val.mapRangesN_subst'	      (Val.subst σ v τ).mapRangesN ρ = Val.subst (fun i => (σ i).mapRangesN ρ) (v.mapRangesN ρ) τ := by
+formal/Benitoite/Release/Refinement/RangeCommute.lean	376	Val.mapRangesN_subst'	    cases v <;> simp only [Val.subst, Val.mapRangesN, List.map_map, Function.comp_def, List.length_map,
+formal/Benitoite/Release/Refinement/RangeCommute.lean	387	Comp.mapRangesN_subst'	      (Comp.subst σ m τ).mapRangesN ρ = Comp.subst (fun i => (σ i).mapRangesN ρ) (m.mapRangesN ρ) τ := by
+formal/Benitoite/Release/Refinement/RangeCommute.lean	390	Comp.mapRangesN_subst'	      cases bs <;> simp only [Comp.subst, Comp.mapRangesN, Val.mapRangesN_subst' _ ρ σ hσ τ, Ty.mapRanges_substTyValues,
+formal/Benitoite/Release/Refinement/RangeCommute.lean	392	Comp.mapRangesN_subst'	    all_goals simp only [Comp.subst, Comp.mapRangesN, List.map_map, Function.comp_def,
+formal/Benitoite/Release/Refinement/RangeCommute.lean	423	Comp.subst_instR'	    (Comp.subst σ m τ).instR us = Comp.subst (fun i => (σ i).instR us) (m.instR us) τ := by
+formal/Benitoite/Release/Refinement/ReadLocalRefs.lean	142	LocalRef.HasKind.localRefs	    (hΨ : Ψ.BuilderPlaces places) : LocalRef.Allowed depth places (r.subst ρ) := by
+formal/Benitoite/Release/Refinement/ReferenceCalls.lean	125	HasTypeTelArgsQ.pullback	        have ht' := (SubstOk.openValue (R := none) hvx hx (by simp [Ctx.WF])).telAnnotation htr
+formal/Benitoite/Release/Refinement/ReferenceCalls.lean	127	HasTypeTelArgsQ.pullback	          ((SubstOk.openValue (R := none) hv hy (by simp [Ctx.WF])).transport (by simp))
+formal/Benitoite/Release/Refinement/RequestDelta.lean	79	scopeError_safe	  · simpa [atErrorType,Ty.subst,Ty.substAt,substTypeAt,Ty.bind,Ty.rawBind,typeEnvAt,rawBindTys,
+formal/Benitoite/Release/Refinement/RuntimeBuilderScope.lean	57	builder_local_scope	    (match ref.subst (upLocalSubst c (builderLocalSubst l)) with | .bound i => i < nv | .loc _ => True) := by
+formal/Benitoite/Release/Refinement/RuntimeBuilderScope.lean	63	builder_local_scope	    · simpa only [LocalRef.subst,upLocalSubst,hi,↓reduceIte] using Nat.lt_of_lt_of_le hi hc
+formal/Benitoite/Release/Refinement/RuntimeBuilderScope.lean	64	builder_local_scope	    · simp only [LocalRef.subst,upLocalSubst,hi,↓reduceIte]
+formal/Benitoite/Release/Refinement/RuntimeBuilderScope.lean	75	Val.ClosedAt.builder_subst_scope	      (v.subst (upSubst c builderValueSubst) (upLocalSubst c (builderLocalSubst l))).ClosedAt nt nv nr ∧ (v.subst (upSubst c builderValueSubst) (upLocalSubst c (builderLocalSubst l))).Adequate σ := by
+formal/Benitoite/Release/Refinement/RuntimeBuilderScope.lean	110	Val.ClosedAt.builder_subst_scope	      simpa only [Val.subst,upSubst_add,upLocalSubst_add,
+formal/Benitoite/Release/Refinement/RuntimeBuilderScope.lean	119	Val.ClosedAt.builder_subst_scope	      simpa only [Val.subst,upSubst_add,upLocalSubst_add,
+formal/Benitoite/Release/Refinement/RuntimeBuilderScope.lean	136	Comp.ClosedAt.builder_subst_scope	      (m.subst (upSubst c builderValueSubst) (upLocalSubst c (builderLocalSubst l))).ClosedAt nt nv nr ∧ (m.subst (upSubst c builderValueSubst) (upLocalSubst c (builderLocalSubst l))).Adequate σ := by
+formal/Benitoite/Release/Refinement/RuntimeBuilderScope.lean	147	Comp.ClosedAt.builder_subst_scope	      simpa only [Comp.subst,upSubst_add,upLocalSubst_add,
+formal/Benitoite/Release/Refinement/RuntimeBuilderScope.lean	181	Comp.ClosedAt.builder_subst_scope	      cases kind <;> simp only [Comp.subst,upSubst_add,upLocalSubst_add,
+formal/Benitoite/Release/Refinement/SafeCheckErasure.lean	16	Stable	  values : ∀ ν ρ, m.subst ν ρ = m ∧ n.subst ν ρ = n
+formal/Benitoite/Release/Refinement/SafeCheckErasure.lean	122	Code.subst	  theorem Code.subst {m n} (h : Code m n) (ν : Nat → Val) (ρ : Nat → LocalRef) :
+formal/Benitoite/Release/Refinement/SafeCheckErasure.lean	123	Code.subst	      Code (m.subst ν ρ) (n.subst ν ρ) := by
+formal/Benitoite/Release/Refinement/SafeCheckErasure.lean	127	Code.subst	    | builder h => exact .builder (h.subst _ _)
+formal/Benitoite/Release/Refinement/SafeCheckErasure.lean	128	Code.subst	    | letIn h g => exact .letIn (h.subst _ _) (g.subst _ _)
+formal/Benitoite/Release/Refinement/SafeCheckErasure.lean	129	Code.subst	    | ite h g => exact .ite (h.subst _ _) (g.subst _ _)
+formal/Benitoite/Release/Refinement/SafeCheckErasure.lean	130	Code.subst	    | matchC h => exact .matchC (h.subst _ _)
+formal/Benitoite/Release/Refinement/SafeCheckErasure.lean	131	Code.subst	    | lazyC h => exact .lazyC (h.subst _ _)
+formal/Benitoite/Release/Refinement/SafeCheckErasure.lean	132	Code.subst	    | use h => exact .use (h.subst _ _)
+formal/Benitoite/Release/Refinement/SafeCheckErasure.lean	133	Code.subst	    | handle h g => exact .handle (h.subst _ _) (g.subst _ _)
+formal/Benitoite/Release/Refinement/SafeCheckErasure.lean	134	Arms.subst	  theorem Arms.subst {as bs} (h : Arms as bs) (ν : Nat → Val) (ρ : Nat → LocalRef) :
+formal/Benitoite/Release/Refinement/SafeCheckErasure.lean	138	Arms.subst	    | plain h g => exact .plain (h.subst _ _) (g.subst _ _)
+formal/Benitoite/Release/Refinement/SafeCheckErasure.lean	139	Arms.subst	    | guard h g k => exact .guard (h.subst _ _) (g.subst _ _) (k.subst _ _)
+formal/Benitoite/Release/Refinement/SafeCheckErasure.lean	140	Clauses.subst	  theorem Clauses.subst {cs ds} (h : Clauses cs ds) (ν : Nat → Val) (ρ : Nat → LocalRef) :
+formal/Benitoite/Release/Refinement/SafeCheckErasure.lean	144	Clauses.subst	    | op h g => exact .op (h.subst _ _) (g.subst _ _)
+formal/Benitoite/Release/Refinement/SafeCheckErasure.lean	145	Clauses.subst	    | fail h g => exact .fail (h.subst _ _) (g.subst _ _)
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	114	ok_in_context	  · simpa [Ty.subst,Ty.substAt,substTypeAt,Ty.bind,Ty.rawBind,typeEnvAt,nu]
+formal/Benitoite/Release/Refinement/SafeCheckReflection.lean	237	run_reflect_core	    simpa only [hc] using ClosureRel.code (hbody.subst builderValueSubst _)
+formal/Benitoite/Release/Refinement/SafeCheckSimulation.lean	344	externalCheck_program	            (externalCheckFields_program P vs (cd.args.map (Ty.subst ts [])))
+formal/Benitoite/Release/Refinement/SafeCheckSimulation.lean	462	run_step	    simpa only [hc] using ClosureRel.code (hbody.subst builderValueSubst _)
+formal/Benitoite/Release/Refinement/ScopeDelta.lean	58	result_typed	    · simpa [Ty.subst,Ty.substAt,substTypeAt,Ty.bind,Ty.rawBind,typeEnvAt,ne]
+formal/Benitoite/Release/Refinement/ScopeDelta.lean	62	result_typed	    · simpa [Ty.subst,Ty.substAt,substTypeAt,Ty.bind,Ty.rawBind,typeEnvAt,na]
+formal/Benitoite/Release/Refinement/StandardCollectionBodies.lean	82	collectionPairProjection	    Ty.norm,Tel.norm,Ty.normTys,Ty.subst,Ty.substAt,substTypeAt,typeEnvAt,SubstEnv.up,SubstEnv.rangesOnly,
+formal/Benitoite/Release/Refinement/StandardCollectionRefinedBodies.lean	67	collectionPairProjection	    Ty.norm,Tel.norm,Ty.normTys,Ty.subst,Ty.substAt,substTypeAt,typeEnvAt,SubstEnv.up,SubstEnv.rangesOnly,
+formal/Benitoite/Release/Refinement/StandardDecodeBodies.lean	72	input_annotation	    localExtend,LocalCtx.extend,liftMany,Pred.lift,Ty.subst,Ty.substAt,substTypeAt,
+formal/Benitoite/Release/Refinement/StandardDecodeBodies.lean	179	constraint_error_typed	  simpa only [List.map_cons,List.map_nil,Ty.subst,Ty.substAt,substTypeAt,Ty.bind,Ty.rawBind,
+formal/Benitoite/Release/Refinement/StandardDecodeBodies.lean	243	single_alternative	    (hp : PatTys recordProgram ps (cd.args.map (Ty.subst ts [])) δ)
+formal/Benitoite/Release/Refinement/StandardDecodeBodies.lean	738	postprocess_all	          simpa [errorType,Ty.subst,Ty.substAt,substTypeAt,Ty.bind,Ty.rawBind,typeEnvAt,Ty.norm,Ty.normTys,rawBindTys] using vt
+formal/Benitoite/Release/Refinement/StandardListRemainingResponse.lean	288	option_safe	   · simpa [Ty.subst,Ty.substAt,substTypeAt,Ty.bind,Ty.rawBind,typeEnvAt,SubstEnv.up] using
+formal/Benitoite/Release/Refinement/StandardMapSet.lean	787	pair_typed	  · simpa [Ty.subst,Ty.substAt,substTypeAt,Ty.bind,Ty.rawBind,typeEnvAt,SubstEnv.up] using
+formal/Benitoite/Release/Refinement/StandardMapSet.lean	819	option_typed	    · simpa [Ty.subst,Ty.substAt,substTypeAt,Ty.bind,Ty.rawBind,typeEnvAt,SubstEnv.up] using
+formal/Benitoite/Release/Refinement/StandardMapSet.lean	869	pair_fields	        · simpa [Ty.subst,Ty.substAt,substTypeAt,Ty.bind,Ty.rawBind,typeEnvAt,an] using hkt
+formal/Benitoite/Release/Refinement/StandardMapSet.lean	870	pair_fields	        · simpa [Ty.subst,Ty.substAt,substTypeAt,Ty.bind,Ty.rawBind,typeEnvAt,bn] using hwt
+formal/Benitoite/Release/Refinement/StandardModelCollectionBodies.lean	70	collectionPairProjection	    Ty.norm,Tel.norm,Ty.normTys,Ty.subst,Ty.substAt,substTypeAt,typeEnvAt,SubstEnv.up,SubstEnv.rangesOnly,
+formal/Benitoite/Release/Refinement/StandardModelCollectionBodies.lean	568	collectionHigherRow	    Ty.norm,Tel.norm,Ty.normTys,Ty.subst,Ty.substAt,substTypeAt,typeEnvAt,SubstEnv.up,SubstEnv.rangesOnly,
+formal/Benitoite/Release/Refinement/StandardModelCoreBodies.lean	93	toListMap	    Ty.norm,Tel.norm,Ty.normTys,Ty.subst,Ty.substAt,substTypeAt,typeEnvAt,SubstEnv.up,SubstEnv.rangesOnly,
+formal/Benitoite/Release/Refinement/StandardModelSafeBodies.lean	465	error_result	 simpa [emptyErrorType,Ty.subst,Ty.substAt,substTypeAt,Ty.bind,Ty.rawBind,
+formal/Benitoite/Release/Refinement/StandardModelSafeBodies.lean	475	ok_result	 simpa [nonempty,nonemptyType,nonemptyPredicate,a,Ty.subst,Ty.substAt,substTypeAt,Ty.bind,Ty.rawBind,
+formal/Benitoite/Release/Refinement/StandardOrdinaryCoreProgram.lean	589	ConAt.declaration	 simp_all [FunctionNames.definition,ConAt.context,ConAt.name,ConAt.owner,ConAt.count,ConAt.fields,ConAt.args,ConAt.inputs,ConAt.result,ConAt.declaration,Prim.context,Prim.source,Prim.name,Prim.args,Prim.names,Prim.inputs,Prim.result,StandardCollections.MapAPI.signature,StandardCollections.MapAPI.names,StandardCollections.MapAPI.inputs,StandardCollections.MapAPI.result,StandardCollections.SetAPI.signature,StandardCollections.SetAPI.names,StandardCollections.SetAPI.inputs,StandardCollections.SetAPI.result,StandardListResponse.API.signature,StandardListResponse.API.names,StandardListResponse.API.inputs,StandardListResponse.API.result,StandardOrderResponse.signature,StandardOrderResponse.Kind.base,DataId.owner,DataId.count,Ref.context,Ref.source,Ref.name,Ref.args,Ref.names,Ref.inputs,Ref.result,Ref.effect,Ref.rows,API.context,API.effect,API.neffs,API.names,API.inputs,API.result,API.definition,keyParam,ci,cl,cx,ne,result,rangeResult,lengthResult,indexResult,nonemptyResult,pair,int,bool,unit,listMapDefinition,pairDefinition,Ty.subst,Ty.substAt,substTypeAt,empty_range,row_self,StandardOrdinaryListBodies.Op.name,StandardOrdinaryListBodies.Op.helperName,StandardOrdinaryListBodies.Op.count,StandardOrdinaryListBodies.Op.context,StandardOrdinaryListBodies.Op.args,StandardOrdinaryListBodies.Op.result,StandardOrdinaryListBodies.Op.callback,StandardOrdinaryListBodies.Op.label,StandardOrdinaryListBodies.Op.names,StandardOrdinaryListBodies.Op.inputs,StandardOrdinaryListBodies.Op.publicNames,StandardOrdinaryListBodies.Op.publicInputs,StandardOrdinaryListBodies.Op.tel,StandardOrdinaryListBodies.Op.publicTel,StandardOrdinaryListBodies.Op.definition,StandardOrdinaryListBodies.Op.publicDefinition,StandardOrdinaryListBodies.getSignature,StandardActualListBodies.additionSignature,Getter.record,Getter.position,Getter.result,Getter.field,Getter.name,Getter.pattern,Getter.alts,
+formal/Benitoite/Release/Refinement/StandardOrdinaryCoreProgram.lean	838	constructor_typed	  | (solve | simpa [ConAt.fields,ConAt.args,ConAt.inputs,ConAt.declaration,Record.fields,int,Ty.subst,Ty.substAt,substTypeAt,Ty.bind,Ty.rawBind,rawBindTys,typeEnvAt,SubstEnv.up,Eff.rawBind,Ty.norm,Ty.normTys] using values)
+formal/Benitoite/Release/Refinement/StandardPureResults.lean	151	Kind.typed	   · simpa [Ty.subst,Ty.substAt,substTypeAt,Ty.bind,Ty.rawBind,typeEnvAt,k.normal]
+formal/Benitoite/Release/Refinement/StandardRecordFields.lean	99	record_valid	  simp [nonnegative,Ty.subst,Ty.substAt,substTypeAt,typeEnvAt,Ty.bind,Ty.rawBind,
+formal/Benitoite/Release/Refinement/StandardSafeBodies.lean	353	error_result	 simpa [emptyErrorType,Ty.subst,Ty.substAt,substTypeAt,Ty.bind,Ty.rawBind,
+formal/Benitoite/Release/Refinement/StandardSafeBodies.lean	362	ok_result	 simpa [nonempty,nonemptyType,nonemptyPredicate,a,Ty.subst,Ty.substAt,substTypeAt,Ty.bind,Ty.rawBind,
+formal/Benitoite/Release/Refinement/StandardVariance.lean	328	covariant_positions	      ((Ty.fn ["value"] [.tvar 0] (.data "Test.Property.ShrinkStep" [.tvar 0]) Eff.empty).subst as [])
+formal/Benitoite/Release/Refinement/StandardVariance.lean	329	covariant_positions	      ((Ty.fn ["value"] [.tvar 0] (.data "Test.Property.ShrinkStep" [.tvar 0]) Eff.empty).subst bs []) := by
+formal/Benitoite/Release/Refinement/StepLeafSelection.lean	93	step_builder_new_selected	      some (none,.run (.mk q.capture (body.subst builderValueSubst (builderLocalSubst μ.selectFresh))) k
+formal/Benitoite/Release/Refinement/StepLeafSelection.lean	96	step_builder_new_selected	      (.run (.mk q.capture (body.subst builderValueSubst (builderLocalSubst μ.selectFresh))) k
+formal/Benitoite/Release/Refinement/SubstAgreement.lean	161	LocalRef.HasKind.subst_congr	    (hs : LocalSubstAgree L ρ η) : r.subst ρ = r.subst η := by
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	35	checkAt_subst_congr	    (hb : bases.map (fun v => v.subst σ ρ) = bases.map (fun v => v.subst τ η))
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	36	checkAt_subst_congr	    (hp : pattern.subst σ ρ = pattern.subst τ η) (hv : input.subst σ ρ = input.subst τ η) :
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	37	checkAt_subst_congr	    (Comp.checkAt kind name shape bases pattern input index).subst σ ρ =
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	38	checkAt_subst_congr	      (Comp.checkAt kind name shape bases pattern input index).subst τ η := by
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	40	checkAt_subst_congr	  | none => simp only [Comp.subst,he,hp,hv]
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	43	checkAt_subst_congr	    simp only [Comp.subst,he,hb,hp,hv]
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	48	HasTypeVQ.subst_congr	      v.subst σ ρ = v.subst τ η := by
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	54	HasTypeVQ.subst_congr	      simp only [Val.subst,substTypes_congr (Ty.Sorted.references hsorted).1 hs]
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	57	HasTypeVQ.subst_congr	      simp only [Val.subst,telBindValues_congr ha.sorted.references hs]
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	59	HasTypeVQ.subst_congr	    | .V_Fun hd hn hr had hi => simp only [Val.subst,hi.types.subst_congr hs,hi.rows.subst_congr hs]
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	60	HasTypeVQ.subst_congr	    | .V_Prim hb hr hn had hi => simp only [Val.subst,hi.types.subst_congr hs,hi.rows.subst_congr hs]
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	61	HasTypeVQ.subst_congr	    | .V_Op ho hn had hi => simp only [Val.subst,hi.types.subst_congr hs]
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	62	HasTypeVQ.subst_congr	    | .V_OpR ho hn hf had hi => simp only [Val.subst,hi.types.subst_congr hs]
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	63	HasTypeVQ.subst_congr	    | .V_ExternalRef hd hw had hi => simp only [Val.subst,hi.types.subst_congr hs]
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	65	HasTypeVQ.subst_congr	      simp only [Val.subst,substTypes_congr ha.sorted.references hs]
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	67	HasTypeVQ.subst_congr	      simp only [Val.subst,HasTypeEachQ.subst_congr (ρ := ρ) (η := η) hk hs,HasTypeEachQ.subst_congr (ρ := ρ) (η := η) hv hs]
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	68	HasTypeVQ.subst_congr	    | .V_Set hv hsat ha => simp only [Val.subst,HasTypeEachQ.subst_congr (ρ := ρ) (η := η) hv hs]
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	70	HasTypeVQ.subst_congr	      simp only [Val.subst,hts.subst_congr hs,HasTypeVsQ.subst_congr (ρ := ρ) (η := η) hv hs]
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	72	HasTypeVQ.subst_congr	      simp only [Val.subst,substTyValues_congr ha.sorted.references.2.1 hs,
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	75	HasTypeVQ.subst_congr	      simp only [Val.subst,substTypes_congr ha.sorted.references hs,HasTypeVsQ.subst_congr (ρ := ρ) (η := η) hv hs]
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	76	HasTypeVQ.subst_congr	    | .V_Super hv hc hm hd => simp only [Val.subst,HasTypeVQ.subst_congr (ρ := ρ) (η := η) hv hs]
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	77	HasTypeVQ.subst_congr	    | .V_List hv hw hsorted hd => simp only [Val.subst,HasTypeEachQ.subst_congr (ρ := ρ) (η := η) hv hs]
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	100	HasTypeCQ.subst_congr	      (hL : LocalSubstAgree L ρ η) : m.subst σ ρ = m.subst τ η := by
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	103	HasTypeCQ.subst_congr	      simp only [Comp.subst,substKind_congr ha.sorted.references hs]
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	106	HasTypeCQ.subst_congr	      simp only [Comp.subst,substKind_congr ha.sorted.references hs,hr.subst_congr hL,HasTypeVsQ.subst_congr (ρ := ρ) (η := η) hargs hs]
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	107	HasTypeCQ.subst_congr	    | .C_Return hv => simp only [Comp.subst,HasTypeVQ.subst_congr (ρ := ρ) (η := η) hv hs]
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	108	HasTypeCQ.subst_congr	    | .C_Let hm hn hd => simp only [Comp.subst,HasTypeCQ.subst_congr hm hs hL,
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	110	HasTypeCQ.subst_congr	    | .C_App hf hargs => simp only [Comp.subst,HasTypeVQ.subst_congr (ρ := ρ) (η := η) hf hs,HasTypeVsQ.subst_congr (ρ := ρ) (η := η) hargs hs]
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	111	HasTypeCQ.subst_congr	    | .C_DependentApp hf hargs => simp only [Comp.subst,HasTypeVQ.subst_congr (ρ := ρ) (η := η) hf hs,HasTypeTelArgsQ.subst_congr (ρ := ρ) (η := η) hargs hs]
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	112	HasTypeCQ.subst_congr	    | .C_If hv ht hm hn => simp only [Comp.subst,HasTypeVQ.subst_congr (ρ := ρ) (η := η) hv hs,
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	114	HasTypeCQ.subst_congr	    | .C_Match hv ho har hdecl hx => simp only [Comp.subst,HasTypeVQ.subst_congr (ρ := ρ) (η := η) hv hs,HasTypeArmsQ.subst_congr har hs hL]
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	115	HasTypeCQ.subst_congr	    | .C_Lazy hb ha => simp only [Comp.subst,HasTypeCQ.subst_congr (ρ := ρ) (η := η) hb hs.hide (LocalSubstAgree.empty _ _)]
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	116	HasTypeCQ.subst_congr	    | .C_Escape hv ha => simp only [Comp.subst,HasTypeVQ.subst_congr (ρ := ρ) (η := η) hv hs]
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	117	HasTypeCQ.subst_congr	    | .C_Use hv hr hm he => simp only [Comp.subst,HasTypeVQ.subst_congr (ρ := ρ) (η := η) hv hs,HasTypeCQ.subst_congr hm hs hL]
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	118	HasTypeCQ.subst_congr	    | .C_Handle hm he hc => simp only [Comp.subst,HasTypeCQ.subst_congr hm hs hL,HasTypeClausesQ.subst_congr hc hs hL]
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	119	HasTypeCQ.subst_congr	    | .C_Handle_Fail hm he hn hc => simp only [Comp.subst,HasTypeCQ.subst_congr hm hs hL,HasFailureClause.subst_congr hc hs hL]
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	121	HasTypeCQ.subst_congr	      simp only [Comp.subst,Val.subst,hs _ _ hi,HasTypeVQ.subst_congr (ρ := ρ) (η := η) hv hs]
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	122	HasTypeCQ.subst_congr	    | .C_ResumeL hl hv hd => simp only [Comp.subst,Val.subst,HasTypeVQ.subst_congr (ρ := ρ) (η := η) hv hs]
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	123	HasTypeCQ.subst_congr	    | .C_ResumeLNorm hl hr hv hd => simp only [Comp.subst,Val.subst,HasTypeVQ.subst_congr (ρ := ρ) (η := η) hv hs]
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	128	HasTypeCQ.subst_congr	      simp only [Comp.subst,HasTypeVQ.subst_congr (ρ := ρ) (η := η) hv hs,hts,hes,HasTypeVsQ.subst_congr (ρ := ρ) (η := η) hvs hs]
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	132	HasTypeCQ.subst_congr	      simp only [Comp.subst,HasTypeVQ.subst_congr (ρ := ρ) (η := η) hv hs,hts,hes,HasTypeVsQ.subst_congr (ρ := ρ) (η := η) hvs hs]
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	134	HasTypeCQ.subst_congr	      simp only [Comp.subst,had.types_nil hw,List.map_nil,HasTypeTelArgsQ.subst_congr (ρ := ρ) (η := η) hargs hs]
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	155	TelBodyTy.subst_congr	      body.subst (upSubst (telBinders t) σ) (upLocalSubst (telBinders t) ρ) =
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	156	TelBodyTy.subst_congr	        body.subst (upSubst (telBinders t) τ) (upLocalSubst (telBinders t) η) := by
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	167	AtCallAdmissible.subst_congr	      bases.map (fun v => v.subst σ ρ) = bases.map (fun v => v.subst τ η) ∧
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	168	AtCallAdmissible.subst_congr	      pattern.subst σ ρ = pattern.subst τ η ∧ input.subst σ ρ = input.subst τ η := by
+formal/Benitoite/Release/Refinement/SubstTyping.lean	23	SubstOk.images	private theorem SubstOk.images {P B store Q C Γ Φ Δ Ξ R σ}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	24	SubstOk.images	    (h : SubstOk P B store Q C Γ Φ Δ Ξ R σ) : TypedImages P B store Q C Γ Δ Ξ σ := by
+formal/Benitoite/Release/Refinement/SubstTyping.lean	74	SubstOk.observations	theorem SubstOk.observations {P B store Q C Γ Φ Δ Ξ R σ}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	75	SubstOk.observations	    (h : SubstOk P B store Q C Γ Φ Δ Ξ R σ) :
+formal/Benitoite/Release/Refinement/SubstTyping.lean	78	SubstOk.references	theorem SubstOk.references {P B store Q C Γ Φ Δ Ξ R σ}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	79	SubstOk.references	    (h : SubstOk P B store Q C Γ Φ Δ Ξ R σ) :
+formal/Benitoite/Release/Refinement/SubstTyping.lean	82	SubstOk.declaration	theorem SubstOk.declaration {P B store Q C Γ Φ Δ Ξ R σ}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	83	SubstOk.declaration	    (h : SubstOk P B store Q C Γ Φ Δ Ξ R σ) :
+formal/Benitoite/Release/Refinement/SubstTyping.lean	87	SubstOk.transport	theorem SubstOk.transport {P B store Q C Γ Φ Δ Ξ R σ}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	88	SubstOk.transport	    (h : SubstOk P B store Q C Γ Φ Δ Ξ R σ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	161	TypedImages.observation	    (v.subst σ ρ).toTerm? = some (termBind (valEnv σ).values t) := by
+formal/Benitoite/Release/Refinement/SubstTyping.lean	166	SubstOk.observation	theorem SubstOk.observation {P B store Q C Γ Φ Δ Ξ R σ v a t sort}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	167	SubstOk.observation	    (h : SubstOk P B store Q C Γ Φ Δ Ξ R σ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	170	SubstOk.observation	    (v.subst σ ρ).toTerm? = some (termBind (valEnv σ).values t) := by
+formal/Benitoite/Release/Refinement/SubstTyping.lean	264	TypedImages.signature	  refine ⟨ht.source, h.typeAnnotations ht.types, ht.kinds.subst σ, h.rowAnnotations ht.rows, ?_, ?_, ?_, ?_⟩
+formal/Benitoite/Release/Refinement/SubstTyping.lean	392	SubstOk.hide	theorem SubstOk.hide {P B Ψ Q C Γ Φ Δ Ξ R0 ν}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	393	SubstOk.hide	    (h : SubstOk P B Ψ Q C Γ Φ Δ Ξ R0 ν)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	396	SubstOk.hide	    SubstOk P B Ψ' Q C (hideConts Γ) Φ (hideConts Δ) Ξ R1 ν := by
+formal/Benitoite/Release/Refinement/SubstTyping.lean	446	SubstOk.extendNone	theorem SubstOk.extendNone {P B Ψ Q C Γ Φ Δ Ξ R0 ν}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	447	SubstOk.extendNone	    (h : SubstOk P B Ψ Q C Γ Φ Δ Ξ R0 ν)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	449	SubstOk.extendNone	    SubstOk P B Ψ Q C Γ.extendNone (Φ.map Pred.lift) Δ.extendNone (Ξ.map Pred.lift)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	463	SubstOk.wf	theorem SubstOk.wf {P B Ψ Q C Γ Φ Δ Ξ R0 ν a}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	464	SubstOk.wf	    (h : SubstOk P B Ψ Q C Γ Φ Δ Ξ R0 ν) (hw : a.WF 0 C.length Γ.length)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	466	SubstOk.wf	  have h0 : SubstOk P B Ψ Q C Γ [] Δ Ξ R0 ν := h
+formal/Benitoite/Release/Refinement/SubstTyping.lean	470	SubstOk.extendNorm	private theorem SubstOk.extendNorm {P B Ψ Q C Γ Φ Δ Ξ R0 ν}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	471	SubstOk.extendNorm	    (h : SubstOk P B Ψ Q C Γ Φ Δ Ξ R0 ν)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	475	SubstOk.extendNorm	    SubstOk P B Ψ Q C (Γ.extend x) (Φ.map Pred.lift) (Δ.extend y) (Ξ.map Pred.lift)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	515	SubstOk.upValue	theorem SubstOk.upValue {P B Ψ Q C Γ Φ Δ Ξ R0 ν}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	516	SubstOk.upValue	    (h : SubstOk P B Ψ Q C Γ Φ Δ Ξ R0 ν)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	518	SubstOk.upValue	    SubstOk P B Ψ Q C (Γ.extend x) (Φ.map Pred.lift)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	525	SubstOk.up	theorem SubstOk.up {P B Ψ Q C Γ Φ Δ Ξ R0 ν}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	526	SubstOk.up	    (h : SubstOk P B Ψ Q C Γ Φ Δ Ξ R0 ν)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	530	SubstOk.up	    SubstOk P B Ψ Q C (Γ.extend x) (Φ.map Pred.lift)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	534	SubstOk.upN	theorem SubstOk.upN {P B Ψ Q C Γ Φ Δ Ξ R0 ν}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	535	SubstOk.upN	    (h : SubstOk P B Ψ Q C Γ Φ Δ Ξ R0 ν)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	539	SubstOk.upN	    SubstOk P B Ψ Q C (Γ.extendMany ps) (liftMany ps.length Φ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	546	SubstOk.upN	    change SubstOk P B Ψ Q C Γ Φ Δ Ξ (R0.map (Ty.shiftV 0 0)) (upSubst 0 ν)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	563	SubstOk.upNValue	theorem SubstOk.upNValue {P B Ψ Q C Γ Φ Δ Ξ R0 ν}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	564	SubstOk.upNValue	    (h : SubstOk P B Ψ Q C Γ Φ Δ Ξ R0 ν) (hA : Builtins.ValueAssumptions P B)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	566	SubstOk.upNValue	    SubstOk P B Ψ Q C (Γ.extendMany ps) (liftMany ps.length Φ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	572	SubstOk.upNValue	    change SubstOk P B Ψ Q C Γ Φ Δ Ξ (R0.map (Ty.shiftV 0 0)) (upSubst 0 ν)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	580	SubstOk.store	theorem SubstOk.store {P B Ψ Ψ' Q C Γ Φ Δ Ξ R0 ν}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	581	SubstOk.store	    (h : SubstOk P B Ψ Q C Γ Φ Δ Ξ R0 ν) (hA : Builtins.ValueAssumptions P B)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	582	SubstOk.store	    (hw : Ψ.WF) (hp : Ψ.PreservesNormals Ψ') : SubstOk P B Ψ' Q C Γ Φ Δ Ξ R0 ν := by
+formal/Benitoite/Release/Refinement/SubstTyping.lean	610	TypedImages.hide_substOk	    SubstOk P B Ψ' Q C (hideConts Γ) Φ (hideConts Δ) Ξ R0 ν := by
+formal/Benitoite/Release/Refinement/SubstTyping.lean	657	SubstOk.params	theorem SubstOk.params {P B Ψ Q C Γ Φ Δ Ξ R0 ν}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	658	SubstOk.params	    (h : SubstOk P B Ψ Q C Γ Φ Δ Ξ R0 ν)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	660	SubstOk.params	    SubstOk P B Ψ Q C (bindParams Γ ps) (liftMany ps.length Φ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	735	SubstOk.shiftEAt	theorem SubstOk.shiftEAt {P B Ψ Q C Γ Φ Δ Ξ R0 ν C' k c}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	736	SubstOk.shiftEAt	    (h : SubstOk P B Ψ Q C Γ Φ Δ Ξ R0 ν) (hA : Builtins.TypeAssumptions P B)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	738	SubstOk.shiftEAt	    SubstOk P B Ψ Q C' (Γ.shiftEAt k c) Φ (Δ.shiftEAt k c) Ξ (R0.map (shiftTypes k c))
+formal/Benitoite/Release/Refinement/SubstTyping.lean	751	SubstOk.shiftE	theorem SubstOk.shiftE {P B Ψ Q C Γ Φ Δ Ξ R0 ν}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	752	SubstOk.shiftE	    (h : SubstOk P B Ψ Q C Γ Φ Δ Ξ R0 ν) (hA : Builtins.TypeAssumptions P B)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	754	SubstOk.shiftE	    SubstOk P B Ψ Q (extra++C) (Γ.shiftE extra.length) Φ (Δ.shiftE extra.length) Ξ
+formal/Benitoite/Release/Refinement/SubstTyping.lean	760	SubstOk.clause	theorem SubstOk.clause {P B Ψ Q C Γ Φ Δ Ξ R0 ν}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	761	SubstOk.clause	    (h : SubstOk P B Ψ Q C Γ Φ Δ Ξ R0 ν) (hA : Builtins.ValueAssumptions P B) (hstore : Ψ.WF)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	766	SubstOk.clause	    SubstOk P B Ψ Q C ((Γ.extendMany ps).extendOption cont) (liftMany (ps.length+1) Φ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	780	SubstOk.clauseValue	theorem SubstOk.clauseValue {P B Ψ Q C Γ Φ Δ Ξ R0 ν}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	781	SubstOk.clauseValue	    (h : SubstOk P B Ψ Q C Γ Φ Δ Ξ R0 ν) (hA : Builtins.ValueAssumptions P B) (hw : Ψ.WF)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	783	SubstOk.clauseValue	    SubstOk P B Ψ Q C ((Γ.extendMany ps).extendOption cont) (liftMany (ps.length+1) Φ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	814	SubstOk.poly	theorem SubstOk.poly {P B Ψ Q C Γ Φ Δ Ξ R0 ν}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	815	SubstOk.poly	    (h : SubstOk P B Ψ Q C Γ Φ Δ Ξ R0 ν) (hA : Builtins.SubstitutionAssumptions P B)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	817	SubstOk.poly	    SubstOk P B (hideBuilders Ψ) Q (extra++C) (Γ.shiftE extra.length) Φ
+formal/Benitoite/Release/Refinement/SubstTyping.lean	833	SubstOk.fixedParameters	private theorem SubstOk.fixedParameters {P B Ψ Q C Γ Φ Δ Ξ R0 ν nt n ps}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	835	SubstOk.fixedParameters	    (h : SubstOk P B Ψ Q C Γ Φ Δ Ξ R0 (upSubst n ν))
+formal/Benitoite/Release/Refinement/SubstTyping.lean	837	SubstOk.fixedParameters	    SubstOk P B Ψ Q C (Γ.extendMany ps) (liftMany ps.length Φ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	879	SubstOk.handler_clause	theorem SubstOk.handler_clause {P B Ψ Q C Γ Φ Δ Ξ R0 ν}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	880	SubstOk.handler_clause	    (h : SubstOk P B Ψ Q C Γ Φ Δ Ξ R0 ν) (hA : Builtins.SubstitutionAssumptions P B)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	882	SubstOk.handler_clause	    SubstOk P B (hideBuilders Ψ) Q (sg.tparams++C) (sg.context Γ t e)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	888	SubstOk.handler_clause	  have hp := SubstOk.fixedParameters (ν := μ) hs.1 (by
+formal/Benitoite/Release/Refinement/SubstTyping.lean	898	SubstOk.handler_conditions	theorem SubstOk.handler_conditions {P B Ψ Q C Γ Φ Δ Ξ R0 ν}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	899	SubstOk.handler_conditions	    (h : SubstOk P B Ψ Q C Γ Φ Δ Ξ R0 ν) (hA : Builtins.SubstitutionAssumptions P B)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	918	SubstOk.handler_failure	theorem SubstOk.handler_failure {P B Ψ Q C Γ Φ Δ Ξ R0 ν}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	919	SubstOk.handler_failure	    (h : SubstOk P B Ψ Q C Γ Φ Δ Ξ R0 ν) (hA : Builtins.SubstitutionAssumptions P B)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	921	SubstOk.handler_failure	    SubstOk P B (hideBuilders Ψ) Q (TypeCtx.valueParam::C) (failureContext Γ E) (liftMany 2 Φ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	929	SubstOk.failure_conditions	theorem SubstOk.failure_conditions {P B Ψ Q C Γ Φ Δ Ξ R0 ν}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	930	SubstOk.failure_conditions	    (h : SubstOk P B Ψ Q C Γ Φ Δ Ξ R0 ν) (hA : Builtins.SubstitutionAssumptions P B)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	970	ReturnFreeImages	private def ReturnFreeImages (P : Program) (B : Builtins) (Ψ : StoreTy) (Q : NoFailCtx)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	972	ReturnFreeImages	  ∀ R, SubstOk P B Ψ Q C Γ [] Δ Ξ R ν
+formal/Benitoite/Release/Refinement/SubstTyping.lean	974	ReturnFreeImages.up	private theorem ReturnFreeImages.up {P B Ψ Q C Γ Δ Ξ ν}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	975	ReturnFreeImages.up	    (h : ReturnFreeImages P B Ψ Q C Γ Δ Ξ ν) (hA : Builtins.ValueAssumptions P B)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	977	ReturnFreeImages.up	    ReturnFreeImages P B Ψ Q C (Γ.extend a) (Δ.extend (substTyValues ν a))
+formal/Benitoite/Release/Refinement/SubstTyping.lean	985	SubstOk.add_conditions	theorem SubstOk.add_conditions {P B store Q C Γ Φ Δ Ξ R ν} (added : List Pred)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	986	SubstOk.add_conditions	    (h : SubstOk P B store Q C Γ Φ Δ Ξ R ν)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	988	SubstOk.add_conditions	    SubstOk P B store Q C Γ Φ Δ (added ++ Ξ) R ν := by
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1001	SubstOk.raw_bool_annotation	theorem SubstOk.raw_bool_annotation {P B store Q C Γ Φ Δ Ξ R ν p}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1002	SubstOk.raw_bool_annotation	    (h : SubstOk P B store Q C Γ Φ Δ Ξ R ν)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1012	subst_value	      HasTypeVQ P B store Q C Δ Ξ (v.subst σ ρ) (substTyValues σ a) := by
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1029	subst_value	        (show ReturnFreeImages P B (hideBuilders store) Q C (hideConts Γ) (hideConts Δ) Ξ σ from
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1032	subst_value	      simpa only [Val.subst, substTyValues, Ty.bind, Ty.rawBind, Ty.norm, Tel.bind, Ty.norm_foldFn, Tel.norm_idem, Ty.norm_idem] using
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1037	subst_value	      simpa only [Val.subst, he] using
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1044	subst_value	      simpa only [Val.subst, instantiatedTel_subst hi.source] using hh.V_Normal
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1047	subst_value	      simpa only [Val.subst, instantiatedTel_subst hi.source] using hh.V_Normal
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1051	subst_value	      simpa only [Val.subst, List.map_nil, instantiatedTel_subst hi.source] using hh.V_Normal
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1055	subst_value	      simpa only [Val.subst, List.map_nil, instantiatedTel_subst hi.source] using hh.V_Normal
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1059	subst_value	      simpa only [Val.subst, List.map_nil, instantiatedTel_subst hi.source] using hh.V_Normal
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1061	subst_value	      simpa only [Val.subst, substTyValues, Ty.bind_external, substTyValues_eq_bind] using
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1071	subst_value	      simpa only [Val.subst, hs.errorType_eq, atErrorType, substTyValues, Ty.bind, Ty.rawBind, rawBindTys,
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1081	subst_value	      have he : (id.dictTys.map (Ty.subst ts [])).map (substTyValues σ) =
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1082	subst_value	          id.dictTys.map (Ty.subst (ts.map (substTyValues σ)) []) := by
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1088	subst_value	      simpa only [Val.subst] using HasTypeVQ.V_Dict hi hs' (ht.typeAnnotations hts) (hk.subst σ) hw htarget hv' ha'
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1091	subst_value	      simp only [Val.subst, substTyValues, Ty.bind_fn, Eff.bind_singleFail] at hh ⊢
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1096	subst_value	      simpa only [Val.subst, he] using
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1101	subst_value	      simpa only [Val.subst, he] using
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1106	subst_value	      have he : (cd.args.map (Ty.subst ts [])).map (substTyValues σ) =
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1107	subst_value	          cd.args.map (Ty.subst (ts.map (substTyValues σ)) []) := by
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1111	subst_value	      simp only [Val.subst, substTyValues, Ty.bind_data]
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1112	subst_value	      exact .V_Con hc (by simpa only [List.length_map] using hn) (hk.subst σ) hw hh (by simpa only [substTyValues_eq_bind, substTyValues, Ty.bind_data] using ht.annotation ha)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1158	subst_comp	      (ht : SubstOk P B store Q C Γ Φ Δ Ξ (R.map (substTyValues σ)) σ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1161	subst_comp	      HasTypeCQ P B store Q C Δ Ξ (R.map (substTyValues σ)) (m.subst σ ρ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1165	subst_comp	      simp only [Comp.subst]
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1167	subst_comp	        (by simpa only [BuilderKind.contents_subst, List.map_cons, List.map_nil] using hk.subst σ) ?_ (hd.bind_values ht.declaration)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1176	subst_comp	      simp only [Comp.subst]
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1179	subst_comp	        (by simpa only [BuilderKind.contents_subst, List.map_cons, List.map_nil] using hk.subst σ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1180	subst_comp	        (hr.subst hstore hL)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1257	subst_comp	      have hv' : HasTypeVQ P B store Q C Δ Ξ (v.subst σ ρ) (substTyValues σ b) := by
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1261	subst_comp	        (.resume (σ i) (v.subst σ ρ)) (substTyValues σ t) (substEffValues σ ε) L'
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1279	subst_comp	      have hv' : HasTypeVQ P B store Q C Δ Ξ (v.subst σ ρ) (substTyValues σ b) := by
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1285	subst_comp	        (.resume (σ i) (v.subst σ ρ)) (substTyValues σ t) (substEffValues σ ε) L'
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1310	subst_comp	      simp only [Comp.subst, Val.subst, hb, hr, he] at hv' ⊢
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1325	subst_comp	      simp only [Comp.subst, Val.subst, substTyValues_norm_source, substEffValues_norm_source, hb, hr, he] at hv' ⊢
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1359	subst_comp	      cases bases <;> simpa [Comp.subst, substTyValues, Ty.bind, Ty.rawBind, rawBindTys,
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1380	subst_arms	      (ht : SubstOk P B store Q C Γ Φ Δ Ξ (R.map (substTyValues σ)) σ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1411	subst_arms	        (by simpa only [SubstOk,Option.map_map,Function.comp_def,Ty.bind_shiftV_values] using hparamsF)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1454	subst_arms	          (by simpa only [SubstOk,Option.map_map,Function.comp_def,Ty.bind_shiftV_values] using
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1463	subst_clauses	      (ht : SubstOk P B store Q C Γ Φ Δ Ξ (R.map (substTyValues σ)) σ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1476	subst_clauses	      simpa only [Clause.substList,Comp.subst,hN,hK,Ty.bind_shiftV_values,Eff.bind_shiftV_values,
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1482	subst_failure	      (ht : SubstOk P B store Q C Γ Φ Δ Ξ (R.map (substTyValues σ)) σ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1495	subst_failure	      simpa only [Clause.substList,Comp.subst,Ty.bind_shiftV_values,Eff.bind_shiftV_values,
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1509	subst_telArgs	        (Tel.bind (Tel.argumentsEnv (v.subst σ ρ)) (Tel.bind (valEnv σ).up rest)) _ _
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1516	subst_telBody	      {Δ Ξ σ} (ht : ReturnFreeImages P B store Q C Γ Δ Ξ σ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1519	subst_telBody	        (body.subst (upSubst (telBinders t) σ) (upLocalSubst (telBinders t) ρ)) := by
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1522	subst_telBody	      have hx : SubstOk P B store Q C Γ Φ Δ Ξ (some (substTyValues σ a)) σ := ht _
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1542	subst_at_call	        (match bases with | none => none | some b => some (b.subst σ ρ))
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1543	subst_at_call	        (pattern.subst σ ρ) (input.subst σ ρ) index := by
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1581	HasTypeVQ.subst	theorem HasTypeVQ.subst {P B store Q C Γ Φ v a Δ Ξ R σ}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1585	HasTypeVQ.subst	    (ht : SubstOk P B store Q C Γ Φ Δ Ξ R σ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1588	HasTypeVQ.subst	    HasTypeVQ P B store Q C Δ Ξ (v.subst σ ρ) (substTyValues σ a) :=
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1591	HasTypeVsQ.subst	theorem HasTypeVsQ.subst {P B store Q C Γ Φ vs as Δ Ξ R σ}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1595	HasTypeVsQ.subst	    (ht : SubstOk P B store Q C Γ Φ Δ Ξ R σ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1601	HasTypeEachQ.subst	theorem HasTypeEachQ.subst {P B store Q C Γ Φ vs a Δ Ξ R σ}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1605	HasTypeEachQ.subst	    (ht : SubstOk P B store Q C Γ Φ Δ Ξ R σ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1611	HasTypeCQ.subst	theorem HasTypeCQ.subst {P B store Q C Γ Φ R m a e L L' Δ Ξ σ}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1615	HasTypeCQ.subst	    (ht : SubstOk P B store Q C Γ Φ Δ Ξ (R.map (substTyValues σ)) σ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1618	HasTypeCQ.subst	    HasTypeCQ P B store Q C Δ Ξ (R.map (substTyValues σ)) (m.subst σ ρ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1621	HasTypeTelArgsQ.subst	theorem HasTypeTelArgsQ.subst {P B store Q C Γ Φ vs t a e Δ Ξ R0 σ}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1624	HasTypeTelArgsQ.subst	    (ht : SubstOk P B store Q C Γ Φ Δ Ξ R0 σ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1631	HasTypeArmsQ.subst	theorem HasTypeArmsQ.subst {P B store Q C Γ Φ R obs arms a b e L L' Δ Ξ σ}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1634	HasTypeArmsQ.subst	    (ht : SubstOk P B store Q C Γ Φ Δ Ξ (R.map (substTyValues σ)) σ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1642	TelBodyTy.subst	theorem TelBodyTy.subst {P B Ψ Q C Γ Φ t body Δ Ξ ν}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1644	TelBodyTy.subst	    (hw : Ψ.WF) (ht : ∀ R0, SubstOk P B Ψ Q C Γ Φ Δ Ξ R0 ν)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1648	TelBodyTy.subst	      (body.subst (upSubst (telBinders t) ν) (upLocalSubst (telBinders t) ρ)) :=
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1652	HasTypeClausesQ.subst	theorem HasTypeClausesQ.subst {P B store Q C Γ Φ R eb cs t e L L' Δ Ξ σ}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1655	HasTypeClausesQ.subst	    (ht : SubstOk P B store Q C Γ Φ Δ Ξ (R.map (substTyValues σ)) σ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1662	HasFailureClause.subst	theorem HasFailureClause.subst {P B store Q C Γ Φ E R cs t e L L' Δ Ξ σ}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1665	HasFailureClause.subst	    (ht : SubstOk P B store Q C Γ Φ Δ Ξ (R.map (substTyValues σ)) σ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1672	SubstOk.transport_extendNone	theorem SubstOk.transport_extendNone {P B store Q C Γ Φ Δ Ξ R σ}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1673	SubstOk.transport_extendNone	    (h : SubstOk P B store Q C Γ Φ Δ Ξ R σ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1680	HasTypeVQ.subst_under_none	theorem HasTypeVQ.subst_under_none {P B store Q C Γ Φ v a Δ Ξ R σ}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1684	HasTypeVQ.subst_under_none	    (ht : SubstOk P B store Q C Γ Φ Δ Ξ R σ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1688	HasTypeVQ.subst_under_none	      (v.subst (upSubst 1 σ) (upLocalSubst 1 ρ)) (substTyValues (upSubst 1 σ) a) :=
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1692	HasTypeVsQ.subst_under_none	theorem HasTypeVsQ.subst_under_none {P B store Q C Γ Φ vs as Δ Ξ R σ}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1696	HasTypeVsQ.subst_under_none	    (ht : SubstOk P B store Q C Γ Φ Δ Ξ R σ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1704	HasTypeEachQ.subst_under_none	theorem HasTypeEachQ.subst_under_none {P B store Q C Γ Φ vs a Δ Ξ R σ}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1708	HasTypeEachQ.subst_under_none	    (ht : SubstOk P B store Q C Γ Φ Δ Ξ R σ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1716	HasTypeCQ.subst_under_none	theorem HasTypeCQ.subst_under_none {P B store Q C Γ Φ m a e L L' Δ Ξ σ} {R : Option Ty}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1719	HasTypeCQ.subst_under_none	    (ht : SubstOk P B store Q C Γ Φ Δ Ξ (R.map (substTyValues σ)) σ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1724	HasTypeCQ.subst_under_none	      (m.subst (upSubst 1 σ) (upLocalSubst 1 ρ))
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1732	HasTypeTelArgsQ.subst_under_none	theorem HasTypeTelArgsQ.subst_under_none {P B store Q C Γ Φ vs t a e Δ Ξ R0 σ}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1735	HasTypeTelArgsQ.subst_under_none	    (ht : SubstOk P B store Q C Γ Φ Δ Ξ R0 σ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1744	HasTypeArmsQ.subst_under_none	theorem HasTypeArmsQ.subst_under_none {P B store Q C Γ Φ obs cs a t e L L' Δ Ξ σ} {R : Option Ty}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1747	HasTypeArmsQ.subst_under_none	    (ht : SubstOk P B store Q C Γ Φ Δ Ξ (R.map (substTyValues σ)) σ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1754	HasTypeArmsQ.subst_under_none	  have hh := h.subst hA hw (by
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1759	HasTypeClausesQ.subst_under_none	theorem HasTypeClausesQ.subst_under_none {P B store Q C Γ Φ cs eb t e L L' Δ Ξ σ} {R : Option Ty}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1762	HasTypeClausesQ.subst_under_none	    (ht : SubstOk P B store Q C Γ Φ Δ Ξ (R.map (substTyValues σ)) σ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1769	HasTypeClausesQ.subst_under_none	  have hh := h.subst hA hw (by
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1774	HasFailureClause.subst_under_none	theorem HasFailureClause.subst_under_none {P B store Q C Γ Φ E cs t e L L' Δ Ξ σ} {R : Option Ty}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1777	HasFailureClause.subst_under_none	    (ht : SubstOk P B store Q C Γ Φ Δ Ξ (R.map (substTyValues σ)) σ)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1783	HasFailureClause.subst_under_none	  have hh := h.subst hA hw (by
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1788	SubstOk.signature	theorem SubstOk.signature {P B Ψ Q C Γ Φ Δ Ξ R ν t ks ts es}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1789	SubstOk.signature	    (h : SubstOk P B Ψ Q C Γ Φ Δ Ξ R ν)
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1793	SubstOk.methodRows	theorem SubstOk.methodRows {P B Ψ Q C Γ Φ Δ Ξ R ν ms es}
+formal/Benitoite/Release/Refinement/SubstTyping.lean	1794	SubstOk.methodRows	    (h : SubstOk P B Ψ Q C Γ Φ Δ Ξ R ν)
+formal/Benitoite/Release/Refinement/SubstTypingObstruction.lean	98	images_typed	/-- 契約の SubstOk が要求する正規化後の像でも、同じ型付き像が使える。 -/
+formal/Benitoite/Release/Refinement/SubstTypingObstruction.lean	218	subst_ok	theorem subst_ok {P B store Q R0} : SubstOk P B store Q [] Γ Φ Δ Φ R0 σ := by
+formal/Benitoite/Release/Refinement/SubstTypingObstruction.lean	234	substituted_lambda_typed	    HasTypeVQ P B store Q [] Δ Φ (sourceVal.subst σ) (substTyValues σ resultTy) :=
+formal/Benitoite/Release/Refinement/SubstTypingObstruction.lean	235	substituted_lambda_typed	  ((source_v_sub (store := StoreTy.empty)).subst hA StoreTy.WF.empty (subst_ok (R0 := none)) conditions_image).weaken_empty hA.toValueAssumptions
+formal/Benitoite/Release/Refinement/SubstTypingObstruction.lean	239	substituted_return_typed	      ((Comp.ret sourceVal).subst σ) (substTyValues σ resultTy) (substEffValues σ Eff.empty) Δl :=
+formal/Benitoite/Release/Refinement/SubstTypingObstruction.lean	240	substituted_return_typed	  ((source_c_sub (store := StoreTy.empty) (Δl := [])).subst hA StoreTy.WF.empty subst_ok conditions_image LocalRef.bound (.empty _ _ _ _)).weaken_empty hA.toValueAssumptions
+formal/Benitoite/Release/Refinement/SubstTypingObstruction.lean	280	substituted_lambda_under_none	      ((sourceVal.rename (fun i => i+1)).subst (upSubst 1 σ) (upLocalSubst 1 LocalRef.bound))
+formal/Benitoite/Release/Refinement/SubstTypingObstruction.lean	287	substituted_lambda_under_none	  simpa only [shiftIndex_add] using (hs.subst_under_none hA StoreTy.WF.empty (subst_ok (R0 := none)) conditions_image).weaken_empty hA.toValueAssumptions
+formal/Benitoite/Release/Refinement/SubstTypingObstruction.lean	291	substituted_return_under_none	      ((Comp.ret (sourceVal.rename (fun i => i+1))).subst (upSubst 1 σ) (upLocalSubst 1 LocalRef.bound))
+formal/Benitoite/Release/Refinement/SubstTypingObstruction.lean	298	substituted_return_under_none	          exact .hyp (List.mem_append_right _ (List.mem_map.mpr ⟨p,hp,rfl⟩))))).subst_under_none (R := none)
+formal/Benitoite/Release/Refinement/SuperClosure.lean	32	HasTypeVQ.super_dictionary	  have hlink : id.cls = cl ∧ τ.norm = (id.target.subst us []).norm := by
+formal/Benitoite/Release/Refinement/SuperClosure.lean	58	HasTypeVQ.super_dictionary	    (u.substTy us []) (.dict s (id.target.subst us [])) at hs02
+formal/Benitoite/Release/Refinement/SuperClosure.lean	60	HasTypeVQ.super_dictionary	  change HasTypeVQ P B Ψ Qempty [] (bindParams [] (id.dictTys.map (Ty.subst us []))) []
+formal/Benitoite/Release/Refinement/SuperClosure.lean	61	HasTypeVQ.super_dictionary	    (u.substTy us []) (.dict s (id.target.subst us [])) at hs02
+formal/Benitoite/Release/Refinement/SuperClosure.lean	74	HasTypeVQ.super_dictionary	    (.dict s ((Capture.empty.extendMany vs).closeTy (id.target.subst us []))) at hclosed
+formal/Benitoite/Release/Refinement/Surface/Aliases.lean	37	AliasDecl.expand	  Ty.bind (SubstEnv.valuesOnly (aliasValueEnv vs)) (Ty.instR rs (a.body.subst ts []))
+formal/Benitoite/Release/Refinement/Surface/Aliases.lean	221	AliasDecl.subst_formation	    (a.body.subst ts []).WF a.rangeParams.length C.length (a.typeContext ts).length ∧
+formal/Benitoite/Release/Refinement/Surface/Aliases.lean	222	AliasDecl.subst_formation	      (a.body.subst ts []).Sorted (a.typeContext ts) ∧
+formal/Benitoite/Release/Refinement/Surface/Aliases.lean	223	AliasDecl.subst_formation	      (a.body.subst ts []).Declared P C (a.typeContext ts) := by
+formal/Benitoite/Release/Refinement/Surface/Aliases.lean	252	AliasDecl.subst_formation	  · simpa only [Ty.subst, Ty.substAt, substTypeAt, Ty.bind, f, typeEnvAt_zero_eq_typesOnly, SubstEnv.typesOnly] using
+formal/Benitoite/Release/Refinement/Surface/Aliases.lean	254	AliasDecl.subst_formation	  · simpa only [Ty.subst, Ty.substAt, substTypeAt, Ty.bind, f, typeEnvAt_zero_eq_typesOnly, SubstEnv.typesOnly] using
+formal/Benitoite/Release/Refinement/Surface/Aliases.lean	277	AliasDecl.expand_annotation_monomorphic	  have he : a.body.subst ts [] = a.body.norm := Ty.substAt_nil_of_wf ts a.body hw0
+formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean	166	dict_sound	        have hsub : ∀ b ∈ id.dictTys, CheckFormation.substTy q ts [] b = b.subst ts [] :=
+formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean	168	dict_sound	        have hdts : id.dictTys.map (CheckFormation.substTy q ts []) = id.dictTys.map (Ty.subst ts []) :=
+formal/Benitoite/Release/Refinement/Surface/CheckExprPartialSound.lean	234	partialCon_step	          cd.args.map (Ty.subst (shiftTs (args.holeTypes.length + (h.tys 0).length) ts) []) :=
+formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean	106	dict_sound	        have hsub : ∀ b ∈ id.dictTys, CheckFormation.substTy q ts [] b = b.subst ts [] :=
+formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean	108	dict_sound	        have hdts : id.dictTys.map (CheckFormation.substTy q ts []) = id.dictTys.map (Ty.subst ts []) :=
+formal/Benitoite/Release/Refinement/Surface/CheckOpenExamples.lean	33	alias_expands	  simp [AliasDecl.expandOpen, pathAlias, Ty.subst, Ty.substAt, substTypeAt,
+formal/Benitoite/Release/Refinement/Surface/CheckOpenExprPartialSound.lean	236	partialCon_step	          cd.args.map (Ty.subst (shiftTs (args.holeTypes.length + (h.tys 0).length) ts) []) :=
+formal/Benitoite/Release/Refinement/Surface/CheckPatterns.lean	213	patRaw_checked	            have hsub : cd.args.map (CheckFormation.substTy q ts []) = cd.args.map (Ty.subst ts []) :=
+formal/Benitoite/Release/Refinement/Surface/CheckSoundSupport.lean	81	substituted_types_eq	    as.map (CheckFormation.substTy q.formation ts []) = as.map (Ty.subst ts []) := by
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean	305	ok_typed	      simp [boundVars, Ty.subst, Ty.substAt, shiftTs, Ty.shiftV, substTypeAt, Ty.bind, Ty.rawBind, typeEnvAt, Ty.norm]
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean	319	err_typed	      simp [boundVars, Ty.subst, Ty.substAt, shiftTs, Ty.shiftV, substTypeAt, Ty.bind, Ty.rawBind, typeEnvAt, Ty.norm]
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean	412	cases_typed	    (hsub0 : Ty.subst [a, x] [] (.tvar 0) = a) (hsub1 : Ty.subst [a, x] [] (.tvar 1) = x)
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean	515	map_body	    (by simp [Ty.subst, Ty.substAt, substTypeAt, Ty.bind, Ty.rawBind, typeEnvAt, Ty.norm])
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean	516	map_body	    (by simp [Ty.subst, Ty.substAt, substTypeAt, Ty.bind, Ty.rawBind, typeEnvAt, Ty.norm])
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean	546	flatMap_body	    (by simp [Ty.subst, Ty.substAt, substTypeAt, Ty.bind, Ty.rawBind, typeEnvAt, Ty.norm])
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean	547	flatMap_body	    (by simp [Ty.subst, Ty.substAt, substTypeAt, Ty.bind, Ty.rawBind, typeEnvAt, Ty.norm])
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean	570	apply_body	    (by simp [Ty.subst, Ty.substAt, substTypeAt, Ty.bind, Ty.rawBind, typeEnvAt, Ty.norm])
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean	571	apply_body	    (by simp [Ty.subst, Ty.substAt, substTypeAt, Ty.bind, Ty.rawBind, typeEnvAt, Ty.norm])
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean	577	apply_body	      (by simp [Ty.subst, Ty.substAt, substTypeAt, Ty.bind, Ty.rawBind, typeEnvAt, Ty.norm])
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean	578	apply_body	      (by simp [Ty.subst, Ty.substAt, substTypeAt, Ty.bind, Ty.rawBind, typeEnvAt, Ty.norm])
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean	756	super_dict	    (by simp [htarget, Ty.subst, Ty.substAt, substTypeAt, Ty.bind, Ty.rawBind, typeEnvAt, Ty.norm]; exact ⟨trivial, trivial, ⟨2, data_arity hn⟩⟩)
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean	757	super_dict	  simpa [htarget, Ty.subst, Ty.substAt, substTypeAt, Ty.bind, Ty.rawBind, typeEnvAt, Ty.norm] using h
+formal/Benitoite/Release/Refinement/Surface/OpenPatterns.lean	82	pattern_fields_ranges	    (cd.args.map (Ty.subst xs [])).map (Ty.mapRanges ρ) =
+formal/Benitoite/Release/Refinement/Surface/OpenPatterns.lean	83	pattern_fields_ranges	      cd.args.map (Ty.subst (xs.map (Ty.mapRanges ρ)) []) := by
+formal/Benitoite/Release/Refinement/Surface/OpenPatterns.lean	89	pattern_fields_ranges	  change (a.subst xs []).mapRanges ρ = _ at comm
+formal/Benitoite/Release/Refinement/Surface/OpenPatterns.lean	95	pattern_fields_ranges	  simpa only [Ty.subst, Ty.substAt_norm_source, List.map_nil, Function.comp_apply] using comm
+formal/Benitoite/Release/Refinement/Surface/OpenPatterns.lean	780	pattern_any_subst	private theorem pattern_any_subst (ts : List Ty) : patternAnyType.subst ts [] = patternAnyType := by
+formal/Benitoite/Release/Refinement/Surface/OpenPatterns.lean	781	pattern_any_subst	  simp [patternAnyType, Ty.subst, Ty.substAt, substTypeAt, Ty.bind, Ty.rawBind,
+formal/Benitoite/Release/Refinement/Surface/OpenPatterns.lean	860	pattern_reflect_type	        have hargs : InhabitsAll Q (qd.args.map (Ty.subst xs [])) vs := by
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	71	DictEv.HasType	        DictEv.HasTypes D B ks C Γ ds (is.dictTys.map (Ty.subst ts [])) →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	72	DictEv.HasType	        Ty.AnnotationR D.core ks C Γ (.dict is.cls (is.target.subst ts [])) →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	73	DictEv.HasType	        DictEv.HasType D B ks C Γ (.impl i ts ds) (.dict is.cls (is.target.subst ts []))
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	349	HasTypeQ	        ps = cd.args.map (Ty.subst ts []) → ps ≠ [] →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	353	HasTypeQ	          (cd.args.map (Ty.subst (shiftTs ps.length ts) [])) →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	396	HasTypeQ	          (cd.args.map (Ty.subst (shiftTs as.length ts) [])) →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	410	HasTypeQ	          (cd.args.map (Ty.subst (shiftTs (as.length + 1 + δ.length) ts) [])) →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	423	HasTypeQ	          (cd.args.map (Ty.subst (shiftTs as.length ts) [])) →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	441	HasTypeQ	          (cd.args.map (Ty.subst (shiftTs (as.length + 1 + δ.length) ts) [])) →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	457	HasTypeQ	          (cd.args.map (Ty.subst (shiftTs as.length ts) [])) →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	524	HasTypeQ	          (.var as.length :: boundVars as.length) (cd.args.map (Ty.subst (shiftTs (as.length + 1) ts) [])) →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	532	HasTypeQ	        ValsTys D B ks C Γ 1 (bindParams Γ [tl]) (liftMany 1 Φ) [.var 0] (cd.args.map (Ty.subst (shiftTs 1 ts) [])) →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	694	HasTypeQ	          (cd.args.map (Ty.subst (shiftTs (args.holeTypes.length + as.length) ts) [])) →
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean	47	constructor_subst_ranges	    (args.map (Ty.subst (shiftTs n ts) [])).map (rangeTy rs) =
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean	48	constructor_subst_ranges	      args.map (Ty.subst (shiftTs n (ts.map (rangeTy rs))) []) := by
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean	60	constructor_value_core	      (cd.args.map (Ty.subst (shiftTs as.length ts) [])))
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean	87	constructor_sequence_core	      (cd.args.map (Ty.subst (shiftTs as.length ts) [])))
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean	107	conCall_core	      (boundVars as.length) (cd.args.map (Ty.subst (shiftTs as.length ts) [])))
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean	126	record_core	      (cd.args.map (Ty.subst (shiftTs as.length ts) [])))
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean	144	conValue_core	      (liftMany ps.length Φ) (boundVars ps.length) (cd.args.map (Ty.subst (shiftTs ps.length ts) [])))
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean	181	recordRefined_core	      (cd.args.map (Ty.subst (shiftTs as.length ts) [])))
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean	238	constructor_at_core	    (hvals : ValsTys D B ks C Γ0 k Γ Φ vs (cd.args.map (Ty.subst ts [])))
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean	244	constructor_at_core	  have hargs : (cd.args.map (Ty.subst ts [])).map (rangeTy σ.val) =
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean	245	constructor_at_core	      cd.args.map (Ty.subst (ts.map (rangeTy σ.val)) []) := by
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean	354	recordUpdate_core	      (cd.args.map (Ty.subst (shiftTs (as.length + 1 + δ.length) ts) [])))
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean	385	recordUpdateRefined_core	      (cd.args.map (Ty.subst (shiftTs (as.length + 1 + δ.length) ts) [])))
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean	459	pipeConCall_core	      (cd.args.map (Ty.subst (shiftTs (as.length + 1) ts) [])))
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean	481	pipeConValue_core	      (cd.args.map (Ty.subst (shiftTs 1 ts) [])))
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceDict.lean	17	rangeTy_subst_closed	    rangeTy rs (a.subst ts []) = a.subst (ts.map (rangeTy rs)) [] := by
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceDict.lean	30	rangeTy_subst_closed	    simpa only [rangeTy, Ty.instR, Ty.substRAt, Ty.subst, Ty.substAt_norm_source,
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceDict.lean	84	DictEv.HasType.core	      have he : (is.dictTys.map (Ty.subst ts [])).map (rangeTy σ.val) =
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceDict.lean	85	DictEv.HasType.core	          is.dictTys.map (Ty.subst (ts.map (rangeTy σ.val)) []) := by
+formal/Benitoite/Release/Refinement/Surface/OpenSurfacePartialCon.lean	18	partialCon_core	      (cd.args.map (Ty.subst (shiftTs (args.holeTypes.length + as.length) ts) [])))
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean	60	tryResult_kernel	            (List.map Pred.lift (List.map Pred.lift Φ)) (.var 0) ((Ty.tvar 1).subst (shiftTs 2 [u, e']) []) := by
+formal/Benitoite/Release/Refinement/Surface/PredicateOverlayExternal.lean	157	data_payload	      ∀ v, HasTypeVQ P B Ψ Q [] [] [] v (a.subst ts []) → ABIValueShape v) : ABIValueShape v := by
+formal/Benitoite/Release/Refinement/Surface/PredicateOverlayExternal.lean	228	abi_value_shape	    have normal : (field.subst ts []).norm = field.subst ts [] := Ty.norm_idem _
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionResponse.lean	29	instantiated	      .param "receiver" (projection.input.subst types [])
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionResponse.lean	35	instantiated	    Ty.subst, Ty.substAt, substTypeAt, Ty.bind, Ty.rawBind, rawBindTys,
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	28	scalar_substitution	    (related : Value source rows (v.subst left locals) (w.subst right locals)) :
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	29	scalar_substitution	    Code source rows ((scalarCall api positions values).subst left locals)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	30	scalar_substitution	      ((Comp.app (.prim key [] [] []) [w]).subst right locals) := by
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	31	scalar_substitution	  simp only [scalarCall_subst, Comp.subst, Val.subst, Val.substList, List.map_nil]
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	32	scalar_substitution	  exact .scalar lookup (by simpa only [subst_values_length] using count) (inputs.subst left locals) (simpleValues.subst left locals simple) related
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	101	projected_subst	    (related : Value source rows (root.subst ν ρ) (target.subst ξ ρ)) :
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	102	projected_subst	    Code source rows ((sourceCall api positions computations).subst ν ρ)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	103	projected_subst	      ((Comp.app (.prim key types [] []) [target]).subst ξ ρ) := by
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	104	projected_subst	  simp only [sourceCall_subst, Comp.subst, Val.subst, Val.substList, List.map_nil]
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	105	projected_subst	  exact Code.projected lookup (by simpa only [step_references] using route) (arguments.subst ν ρ) inputs
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	107	projected_subst	    (simple.subst ν ρ imagesSimple) related
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	450	Value.subst	  theorem Value.subst {source rows v w} (h : Value source rows v w)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	452	Value.subst	      Value source rows (v.subst ν ρ) (w.subst ξ ρ) := by
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	457	Value.subst	      simp only [Val.subst, substTy_fn_eq hv, substEff_fn_eq hv]
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	460	Value.subst	      simp only [Val.subst, substTy_fn_eq hv, substEff_fn_eq hv]
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	463	Value.subst	      simp only [Val.subst, substTy_fn_eq hv]
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	464	Value.subst	      exact .lam (Code.subst h _ _ _ (related_upSubst hv _) (simple_upSubst simple _))
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	466	Value.subst	      simp only [Val.subst, valueEnvs hv]
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	467	Value.subst	      exact .dependentLam (Code.subst h _ _ _ (related_upSubst hv _) (simple_upSubst simple _))
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	470	Value.subst	      simp only [Val.subst, substTy_fn_eq hv]
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	471	Value.subst	      exact .con (Values.subst h ν ξ ρ hv simple)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	472	Value.subst	    | list h => exact .list (Values.subst h ν ξ ρ hv simple)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	474	Value.subst	      simp only [Val.subst, substTy_fn_eq hv]
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	477	Value.subst	      simp only [Val.subst, substTy_fn_eq hv]
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	480	Value.subst	    | map h g => exact .map (Values.subst h ν ξ ρ hv simple) (Values.subst g ν ξ ρ hv simple)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	481	Value.subst	    | set h => exact .set (Values.subst h ν ξ ρ hv simple)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	484	Value.subst	      simp only [Val.subst, substTy_fn_eq hv]
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	485	Value.subst	      exact .dictionary (Values.subst h ν ξ ρ hv simple)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	486	Value.subst	    | super h => exact .super (Value.subst h ν ξ ρ hv simple)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	488	Value.subst	      simp only [Val.subst, substTy_fn_eq hv]
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	491	Value.subst	      simp only [Val.subst, substTy_fn_eq hv]
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	499	Values.subst	  theorem Values.subst {source rows vs ws} (h : Values source rows vs ws)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	504	Values.subst	    | cons h g => exact .cons (Value.subst h ν ξ ρ hv simple) (Values.subst g ν ξ ρ hv simple)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	505	Code.subst	  theorem Code.subst {source rows m n} (h : Code source rows m n)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	507	Code.subst	      Code source rows (m.subst ν ρ) (n.subst ξ ρ) := by
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	510	Code.subst	      simp only [Comp.subst, substKind_fn_eq hv]
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	511	Code.subst	      exact .builder (Code.subst h _ _ _ (related_upSubst hv _) (simple_upSubst simple _))
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	513	Code.subst	      simp only [Comp.subst, substKind_fn_eq hv]
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	514	Code.subst	      exact .builderOp (Values.subst h ν ξ ρ hv simple)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	515	Code.subst	    | ret h => exact .ret (Value.subst h ν ξ ρ hv simple)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	516	Code.subst	    | letIn h g => exact .letIn (Code.subst h ν ξ ρ hv simple) (Code.subst g _ _ _ (related_upSubst hv _) (simple_upSubst simple _))
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	517	Code.subst	    | app h g => exact .app (Value.subst h ν ξ ρ hv simple) (Values.subst g ν ξ ρ hv simple)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	518	Code.subst	    | ite h g k => exact .ite (Value.subst h ν ξ ρ hv simple) (Code.subst g ν ξ ρ hv simple) (Code.subst k ν ξ ρ hv simple)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	519	Code.subst	    | matchC h g => exact .matchC (Value.subst h ν ξ ρ hv simple) (Arms.subst g ν ξ ρ hv simple)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	520	Code.subst	    | lazyC h => exact .lazyC (Code.subst h ν ξ ρ hv simple)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	521	Code.subst	    | escape h => exact .escape (Value.subst h ν ξ ρ hv simple)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	522	Code.subst	    | use h g => exact .use (Value.subst h ν ξ ρ hv simple) (Code.subst g ν ξ ρ hv simple)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	523	Code.subst	    | handle h g => exact .handle (Code.subst h ν ξ ρ hv simple) (Clauses.subst g ν ξ ρ hv simple)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	524	Code.subst	    | resume h g => exact .resume (Value.subst h ν ξ ρ hv simple) (Value.subst g ν ξ ρ hv simple)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	526	Code.subst	      simp only [Comp.subst, substTy_fn_eq hv]
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	527	Code.subst	      exact .externalCall (Values.subst h ν ξ ρ hv simple)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	532	Code.subst	        simp only [Comp.subst, substTy_fn_eq hv]
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	533	Code.subst	        exact .checkAt .none (Value.subst hp ν ξ ρ hv simple) (Value.subst hw ν ξ ρ hv simple)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	535	Code.subst	        simp only [Comp.subst, substTy_fn_eq hv]
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	536	Code.subst	        exact .checkAt (.some (Value.subst h ν ξ ρ hv simple)) (Value.subst hp ν ξ ρ hv simple) (Value.subst hw ν ξ ρ hv simple)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	538	Code.subst	      simp only [Comp.subst, substTy_fn_eq hv, substEff_fn_eq hv]
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	539	Code.subst	      exact .method (Value.subst h ν ξ ρ hv simple) (Values.subst g ν ξ ρ hv simple)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	541	Code.subst	      exact scalar_substitution hk count inputs simpleValues ν ξ ρ simple (Value.subst related ν ξ ρ hv simple)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	544	Code.subst	        (Value.subst related ν ξ ρ hv simple)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	545	Arms.subst	  theorem Arms.subst {source rows as bs} (h : Arms source rows as bs)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	550	Arms.subst	    | plain h g => exact .plain (Code.subst h _ _ _ (related_upSubst hv _) (simple_upSubst simple _)) (Arms.subst g ν ξ ρ hv simple)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	554	Arms.subst	      · exact Code.subst h (upSubst (Benitoite.Release.Arm.bindersOf alts) ν)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	556	Arms.subst	      · exact Code.subst g (upSubst (Benitoite.Release.Arm.bindersOf alts) ν)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	558	Arms.subst	      · exact Arms.subst k ν ξ ρ hv simple
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	559	Clauses.subst	  theorem Clauses.subst {source rows cs ds} (h : Clauses source rows cs ds)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	565	Clauses.subst	      exact .operation (Code.subst h _ _ _ (related_upSubst (fun i => Value.shiftE (hv i) _ _) _)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	566	Clauses.subst	        (simple_upSubst (fun i => (simple i).shiftE _ _) _)) (Clauses.subst g ν ξ ρ hv simple)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	569	Clauses.subst	      exact .fail (Code.subst h _ _ _ (related_upSubst (fun i => Value.shiftE (hv i) _ _) _)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean	570	Clauses.subst	        (simple_upSubst (fun i => (simple i).shiftE _ _) _)) (Clauses.subst g ν ξ ρ hv simple)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationBackward.lean	270	backward_builder	    have body : Code source rows (m.subst builderValueSubst (builderLocalSubst location))
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationBackward.lean	271	backward_builder	        (n.subst builderValueSubst (builderLocalSubst location)) :=
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationBackward.lean	272	backward_builder	      hm.subst _ _ _ (fun i => Value.refl _) simple_builder_substitution
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationBackward.lean	279	backward_builder	      ⟨ClosureAvoid.mk.mpr ⟨capture,CodeAvoid.subst (show CodeAvoid _ m from code) _ _ (fun i => by
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationConstantResults.lean	50	constant_result_noMint	          simpa [Ty.subst,Ty.substAt,substTypeAt,Ty.bind,Ty.rawBind,typeEnvAt,SubstEnv.up,shape.normal] using fields
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationForward.lean	242	forward_builder	      ⟨ClosureAvoid.mk.mpr ⟨capture,CodeAvoid.subst (show CodeAvoid _ m from code) _ _ (fun i => by
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	140	ValueAvoid.subst	  theorem ValueAvoid.subst {keys value} (h : ValueAvoid keys value) (ν : Nat → Val) (ρ : Nat → LocalRef)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	141	ValueAvoid.subst	      (avoid : ∀ i, ValueAvoid keys (ν i)) : ValueAvoid keys (value.subst ν ρ) := by
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	144	ValueAvoid.subst	    | lam names params body => exact CodeAvoid.subst (body := body) h (upSubst params.length ν) (upLocalSubst params.length ρ) (valuesAvoid_upSubst avoid params.length)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	145	ValueAvoid.subst	    | dependentLam signature body => exact CodeAvoid.subst (body := body) h (upSubst (telBinders signature) ν) (upLocalSubst (telBinders signature) ρ) (valuesAvoid_upSubst avoid (telBinders signature))
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	146	ValueAvoid.subst	    | con c ts values => exact valuesNames_avoid.mpr ((valuesNames_avoid.mp h).subst ν ρ avoid)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	147	ValueAvoid.subst	    | list values => exact valuesNames_avoid.mpr ((valuesNames_avoid.mp h).subst ν ρ avoid)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	148	ValueAvoid.subst	    | setV values => exact valuesNames_avoid.mpr ((valuesNames_avoid.mp h).subst ν ρ avoid)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	149	ValueAvoid.subst	    | dict name ts values => exact valuesNames_avoid.mpr ((valuesNames_avoid.mp h).subst ν ρ avoid)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	152	ValueAvoid.subst	      exact NamesAvoid.append.mpr ⟨valuesNames_avoid.mpr ((valuesNames_avoid.mp left).subst ν ρ avoid),
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	153	ValueAvoid.subst	        valuesNames_avoid.mpr ((valuesNames_avoid.mp right).subst ν ρ avoid)⟩
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	154	ValueAvoid.subst	    | super value superclass => exact ValueAvoid.subst (value := value) h ν ρ avoid
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	157	ValuesAvoid.subst	  theorem ValuesAvoid.subst {keys values} (h : ValuesAvoid keys values) (ν : Nat → Val) (ρ : Nat → LocalRef)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	163	ValuesAvoid.subst	      exact ValuesAvoid.cons.mpr ⟨head.subst ν ρ avoid,ValuesAvoid.subst tail ν ρ avoid⟩
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	165	CodeAvoid.subst	  theorem CodeAvoid.subst {keys body} (h : CodeAvoid keys body) (ν : Nat → Val) (ρ : Nat → LocalRef)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	166	CodeAvoid.subst	      (avoid : ∀ i, ValueAvoid keys (ν i)) : CodeAvoid keys (body.subst ν ρ) := by
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	168	CodeAvoid.subst	    | builderLet kind body => exact CodeAvoid.subst (body := body) h (upSubst 1 ν) (upLocalSubst 1 ρ) (valuesAvoid_upSubst avoid 1)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	169	CodeAvoid.subst	    | builderOp kind op localRef values => exact valuesNames_avoid.mpr ((valuesNames_avoid.mp h).subst ν ρ avoid)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	170	CodeAvoid.subst	    | ret value => exact ValueAvoid.subst (value := value) h ν ρ avoid
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	171	CodeAvoid.subst	    | escape value => exact ValueAvoid.subst (value := value) h ν ρ avoid
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	174	CodeAvoid.subst	      exact NamesAvoid.append.mpr ⟨CodeAvoid.subst (body := left) hl ν ρ avoid,CodeAvoid.subst (body := right) hr (upSubst 1 ν) (upLocalSubst 1 ρ) (valuesAvoid_upSubst avoid 1)⟩
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	177	CodeAvoid.subst	      exact NamesAvoid.append.mpr ⟨ValueAvoid.subst (value := function) hf ν ρ avoid,
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	178	CodeAvoid.subst	        valuesNames_avoid.mpr ((valuesNames_avoid.mp hargs).subst ν ρ avoid)⟩
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	182	CodeAvoid.subst	      exact NamesAvoid.append.mpr ⟨NamesAvoid.append.mpr ⟨ValueAvoid.subst (value := value) hv ν ρ avoid,
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	183	CodeAvoid.subst	        CodeAvoid.subst (body := yes) hy ν ρ avoid⟩,CodeAvoid.subst (body := no) hn ν ρ avoid⟩
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	186	CodeAvoid.subst	      exact NamesAvoid.append.mpr ⟨ValueAvoid.subst (value := value) hv ν ρ avoid,ArmsAvoid.subst (arms := arms) ha ν ρ avoid⟩
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	187	CodeAvoid.subst	    | lazyC body => exact CodeAvoid.subst (body := body) h ν ρ avoid
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	190	CodeAvoid.subst	      exact NamesAvoid.append.mpr ⟨ValueAvoid.subst (value := value) hv ν ρ avoid,CodeAvoid.subst (body := body) hm ν ρ avoid⟩
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	193	CodeAvoid.subst	      exact NamesAvoid.append.mpr ⟨CodeAvoid.subst (body := body) hm ν ρ avoid,ClausesAvoid.subst (clauses := clauses) hh ν ρ avoid⟩
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	196	CodeAvoid.subst	      exact NamesAvoid.append.mpr ⟨ValueAvoid.subst (value := continuation) hk ν ρ avoid,ValueAvoid.subst (value := value) hv ν ρ avoid⟩
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	197	CodeAvoid.subst	    | externalCall f ts values => exact valuesNames_avoid.mpr ((valuesNames_avoid.mp h).subst ν ρ avoid)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	203	CodeAvoid.subst	        exact NamesAvoid.append.mpr ⟨ValueAvoid.subst (value := pattern) hp ν ρ avoid,
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	204	CodeAvoid.subst	          ValueAvoid.subst (value := input) hi ν ρ avoid⟩
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	208	CodeAvoid.subst	        exact NamesAvoid.append.mpr ⟨NamesAvoid.append.mpr ⟨ValueAvoid.subst (value := value) hb ν ρ avoid,
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	209	CodeAvoid.subst	          ValueAvoid.subst (value := pattern) hp ν ρ avoid⟩,ValueAvoid.subst (value := input) hi ν ρ avoid⟩
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	212	CodeAvoid.subst	      exact NamesAvoid.append.mpr ⟨ValueAvoid.subst (value := dictionary) hd ν ρ avoid,
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	213	CodeAvoid.subst	        valuesNames_avoid.mpr ((valuesNames_avoid.mp ha).subst ν ρ avoid)⟩
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	215	ArmsAvoid.subst	  theorem ArmsAvoid.subst {keys arms} (h : ArmsAvoid keys arms) (ν : Nat → Val) (ρ : Nat → LocalRef)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	223	ArmsAvoid.subst	          exact NamesAvoid.append.mpr ⟨CodeAvoid.subst (body := body) hm _ _ (valuesAvoid_upSubst avoid _),
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	224	ArmsAvoid.subst	            ArmsAvoid.subst (arms := rest) tail ν ρ avoid⟩
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	229	ArmsAvoid.subst	            ⟨CodeAvoid.subst (body := guard) hg _ _ (valuesAvoid_upSubst avoid _),
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	230	ArmsAvoid.subst	             CodeAvoid.subst (body := body) hm _ _ (valuesAvoid_upSubst avoid _)⟩,
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	231	ArmsAvoid.subst	            ArmsAvoid.subst (arms := rest) tail ν ρ avoid⟩
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	233	ClausesAvoid.subst	  theorem ClausesAvoid.subst {keys clauses} (h : ClausesAvoid keys clauses) (ν : Nat → Val) (ρ : Nat → LocalRef)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	242	ClausesAvoid.subst	          CodeAvoid.subst (body := body) hm _ _ (valuesAvoid_upSubst (fun i => (avoid i).shiftE ntypes 0) _)⟩,
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	243	ClausesAvoid.subst	          ClausesAvoid.subst (clauses := rest) tail ν ρ avoid⟩
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	246	ClausesAvoid.subst	        exact NamesAvoid.append.mpr ⟨CodeAvoid.subst (body := body) hm _ _ (valuesAvoid_upSubst (fun i => (avoid i).shiftE 1 0) _),
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean	247	ClausesAvoid.subst	          ClausesAvoid.subst (clauses := rest) tail ν ρ avoid⟩
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationProjectionAlgebra.lean	58	getter_subst	    (getterCall step).subst (upSubst 1 images) (upLocalSubst 1 locals) =
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationProjectionAlgebra.lean	60	getter_subst	  simp only [getterCall, Comp.subst, Val.subst, Val.substList, List.map_nil, mapStepTypes,
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationProjectionAlgebra.lean	116	GetterCode.subst	theorem GetterCode.subst {source body root steps} (getters : GetterCode source body root steps)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationProjectionAlgebra.lean	118	GetterCode.subst	    GetterCode source (body.subst images locals) (root.subst images locals)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationProjectionAlgebra.lean	123	GetterCode.subst	    simp only [Comp.subst, getter_subst]
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationProjectionAlgebra.lean	179	ProjectionArguments.subst	theorem ProjectionArguments.subst {source root steps computations values}
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationProjectionAlgebra.lean	181	ProjectionArguments.subst	    ProjectionArguments source (root.subst images locals) (steps.map (mapStepTypes (substTyValues images)))
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationProjectionAlgebra.lean	182	ProjectionArguments.subst	      (computations.map (fun computation => computation.subst images locals)) values := by
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationProjectionAlgebra.lean	186	ProjectionArguments.subst	  | target head tail ih => exact .target (head.subst images locals) ih
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationProjectionArgumentsControl.lean	14	projectionValues	  symbolic.map (Val.subst (fun _ => .const constant))
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationProjectionArgumentsControl.lean	56	ProjectionArguments.return_path	    simpa only [projectionValues,List.map_cons,Val.subst,List.append_assoc,List.singleton_append] using tailPath
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationProjectionArgumentsControl.lean	81	ProjectionArguments.return_path	    simpa only [projectionValues,List.map_cons,Val.subst,List.append_assoc,List.singleton_append] using tailPath
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationProjectionArgumentsControl.lean	114	ScalarInputs.projection_values	  have mapped := inputs.map (Val.subst (fun _ => .const constant)) (fun _ => rfl)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationProjectionArgumentsControl.lean	115	ScalarInputs.projection_values	  have fields := recordFields_map (Val.subst (fun _ => .const constant)) api.inputs.length positions symbolic (.const .unit)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationProjectionArgumentsControl.lean	116	ScalarInputs.projection_values	  simpa only [fields,Val.subst,projectionValues] using mapped
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationProjectionValidity.lean	62	data_bind_shape	    (actual : (type.subst arguments []).norm.core = .data owner arguments') (types : List Ty) :
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationProjectionValidity.lean	68	data_bind_shape	    simpa only [Ty.subst, Ty.substAt, substTypeAt, Ty.bind, Ty.norm_idem] using actual
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationResponseSteps.lean	342	external_check_cons	            (external_check_fields_cons types values (declaration.args.map (Ty.subst parameters [])))
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationScalarInputs.lean	252	shift_substitution	    (body.rename (· + depth)).subst (upSubst depth values) (upLocalSubst depth locals) =
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationScalarInputs.lean	253	shift_substitution	      (body.subst values locals).rename (· + depth) := by
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationScalarInputs.lean	266	letChain_substitution	    (letChain depth computations body).subst (upSubst depth values) (upLocalSubst depth locals) =
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationScalarInputs.lean	267	letChain_substitution	      letChain depth (computations.map (fun computation => computation.subst values locals))
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationScalarInputs.lean	268	letChain_substitution	        (body.subst (upSubst (depth+computations.length) values) (upLocalSubst (depth+computations.length) locals)) := by
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationScalarInputs.lean	272	letChain_substitution	    simp only [letChain, Comp.subst, shift_substitution, upSubst_add, upLocalSubst_add,
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationScalarInputs.lean	276	substitutionList_map	    Val.substList images values locals = values.map (fun value => value.subst images locals) := by
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationScalarInputs.lean	287	boundVars_substitution	  simp only [Val.subst, upSubst, low, ite_true]
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationScalarInputs.lean	292	scalarCall_subst	    (scalarCall api positions values).subst images locals =
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationScalarInputs.lean	294	scalarCall_subst	  have fields := recordFields_map (fun value : Val => value.subst (upSubst values.length images)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationScalarInputs.lean	300	scalarCall_subst	    simpa only [← substitutionList_map, boundVars_substitution, Val.subst] using fields
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationScalarInputs.lean	305	scalarCall_subst	    Comp.subst, Val.subst, List.map_nil, fixed, substitutionList_map,
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationScalarInputs.lean	345	ScalarInputs.subst	theorem ScalarInputs.subst {api entry positions values value}
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationScalarInputs.lean	349	ScalarInputs.subst	      (value.subst images locals) := by
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationScalarInputs.lean	350	ScalarInputs.subst	  simpa only [recordFields_map, Val.subst, ← substitutionList_map] using
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationScalarInputs.lean	351	ScalarInputs.subst	    inputs.map (fun value => value.subst images locals) (fun _ => rfl)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationScalarInputs.lean	430	sourceCall_subst	    (sourceCall api positions computations).subst images locals =
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationScalarInputs.lean	431	sourceCall_subst	      sourceCall api positions (computations.map (fun computation => computation.subst images locals)) := by
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationScalarInputs.lean	432	sourceCall_subst	  have fields := recordFields_map (fun value : Val => value.subst (upSubst computations.length images)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationScalarInputs.lean	438	sourceCall_subst	    simpa only [← substitutionList_map, boundVars_substitution, Val.subst] using fields
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationScalarInputs.lean	443	sourceCall_subst	    Comp.subst, Val.subst, List.map_nil, fixed] using chain
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationStructure.lean	552	structural_builder	  have body : Code source rows (m.subst builderValueSubst (builderLocalSubst location))
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationStructure.lean	553	structural_builder	      (n.subst builderValueSubst (builderLocalSubst location)) :=
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationStructure.lean	554	structural_builder	    hm.subst _ _ _ (fun i => Value.refl _) simple_builder_substitution
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationValueShift.lean	102	local_value_shift	    (reference.rename (shiftIndex count cutoff)).subst left =
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationValueShift.lean	103	local_value_shift	      (reference.subst right).rename (shiftIndex count cutoff) := by
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationValueShift.lean	112	value_substitution_shift	      (value.rename (shiftIndex count cutoff)).subst left localLeft =
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationValueShift.lean	113	value_substitution_shift	        (value.subst right localRight).rename (shiftIndex count cutoff) := by
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationValueShift.lean	117	value_substitution_shift	      simp only [Val.rename, Val.subst, List.map_map, Function.comp_def, type_value_shift _ same,
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationValueShift.lean	121	value_substitution_shift	      simp only [Val.rename, Val.subst, telescope_value_shift _ same, telBinders_rawBind, telBinders_bind,
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationValueShift.lean	124	value_substitution_shift	    all_goals simp only [Val.rename, Val.subst, List.map_map, Function.comp_def,
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationValueShift.lean	143	code_substitution_shift	      (computation.rename (shiftIndex count cutoff)).subst left localLeft =
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationValueShift.lean	144	code_substitution_shift	        (computation.subst right localRight).rename (shiftIndex count cutoff) := by
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationValueShift.lean	147	code_substitution_shift	      simp only [Comp.rename, Comp.subst, kind_value_shift _ same, upRen_shiftIndex]
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationValueShift.lean	150	code_substitution_shift	      simp only [Comp.rename, Comp.subst, code_substitution_shift body _ _ _ _ _ _ same locals, upRen_shiftIndex]
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationValueShift.lean	153	code_substitution_shift	      cases bases <;> simp only [Comp.rename, Comp.subst, type_value_shift _ same,
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationValueShift.lean	155	code_substitution_shift	    all_goals simp only [Comp.rename, Comp.subst, List.map_map, Function.comp_def,
+formal/Benitoite/Release/Refinement/Surface/Property1.lean	329	HasTypeQ.desugar	                (List.map Pred.lift (List.map Pred.lift Φ)) (.var 0) ((Ty.tvar 1).subst (shiftTs 2 [u, e']) []) := by
+formal/Benitoite/Release/Refinement/Surface/Property1Match.lean	93	subst_tvar1	theorem subst_tvar1 (a b : Ty) : (Ty.tvar 1).subst [a, b] [] = b.norm := by
+formal/Benitoite/Release/Refinement/Surface/Property1Match.lean	94	subst_tvar1	  simp [Ty.subst, Ty.substAt, substTypeAt, Ty.bind, Ty.rawBind, typeEnvAt]
+formal/Benitoite/Release/Refinement/Surface/RangeAliases.lean	86	AliasDecl.expandOpen	  Ty.bind (.valuesOnly (aliasValueEnv vs)) ((a.body.subst ts []).mapRanges (aliasRangeEnv xs))
+formal/Benitoite/Release/Refinement/Surface/RangeAliases.lean	107	AliasDecl.expandOpen_annotation	      ((a.body.subst ts []).mapRanges (aliasRangeEnv xs)) := by
+formal/Benitoite/Release/Refinement/Surface/RangeAliases.lean	132	pathAlias_expandOpen_annotation	  simp [AliasDecl.expandOpen, pathAlias, Ty.subst, Ty.substAt, substTypeAt,
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	27	DictEv.HasType	        DictEv.HasTypes D B C Γ ds (is.dictTys.map (Ty.subst ts [])) →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	28	DictEv.HasType	        Ty.Annotation D.core C Γ (.dict is.cls (is.target.subst ts [])) →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	29	DictEv.HasType	        DictEv.HasType D B C Γ (.impl i ts ds) (.dict is.cls (is.target.subst ts []))
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	332	HasTypeQ	        ps = cd.args.map (Ty.subst ts []) → ps ≠ [] →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	336	HasTypeQ	          (cd.args.map (Ty.subst (shiftTs ps.length ts) [])) →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	379	HasTypeQ	          (cd.args.map (Ty.subst (shiftTs as.length ts) [])) →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	393	HasTypeQ	          (cd.args.map (Ty.subst (shiftTs (as.length + 1 + δ.length) ts) [])) →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	406	HasTypeQ	          (cd.args.map (Ty.subst (shiftTs as.length ts) [])) →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	424	HasTypeQ	          (cd.args.map (Ty.subst (shiftTs (as.length + 1 + δ.length) ts) [])) →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	440	HasTypeQ	          (cd.args.map (Ty.subst (shiftTs as.length ts) [])) →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	507	HasTypeQ	          (.var as.length :: boundVars as.length) (cd.args.map (Ty.subst (shiftTs (as.length + 1) ts) [])) →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	515	HasTypeQ	        ValsTys D B C Γ 1 (bindParams Γ [tl]) (liftMany 1 Φ) [.var 0] (cd.args.map (Ty.subst (shiftTs 1 ts) [])) →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	677	HasTypeQ	          (cd.args.map (Ty.subst (shiftTs (args.holeTypes.length + as.length) ts) [])) →
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean	396	okAlt_ty	      (by simpa [okDecl, Ty.subst, Ty.substAt, hs] using
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean	413	okAlt_ty	      (by simpa [okDecl, Ty.subst, Ty.substAt, hs] using
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean	446	errAlt_ty	      (by simpa [errDecl, Ty.subst, Ty.substAt, hs] using
+formal/Benitoite/Release/Refinement/TelApplication.lean	36	TelLe.open_done	  have transport := (SubstOk.openValue (R := none) hv hb hΓ).transport (by
+formal/Benitoite/Release/Refinement/TelApplication.lean	52	TelLe.open_tail	  have transport := (SubstOk.openValue (R := none) hv hb hΓ).transport (by
+formal/Benitoite/Release/Refinement/TelApplication.lean	122	TelClosure.apply	        have transport := (SubstOk.openValue (R := none) hv hy hΓ).transport (by
+formal/Benitoite/Release/Refinement/TypeArgumentRegularity.lean	69	HasTypeVQ.raise_subst_wf	    (a.subst [t] []).WF 0 C.length Γ.length := by
+formal/Benitoite/Release/Refinement/TypeArgumentRegularity.lean	76	HasTypeVQ.raise_subst_le	    Ty.LeQ P (Γ.bindTypes (typeEnvAt 0 [t] [])) Φ (a.subst [t] []) (b.subst [t] []) :=
+formal/Benitoite/Release/Refinement/TypeArgumentRegularity.lean	82	HasTypeVQ.op_subst_wf	    (a.subst ts []).WF 0 C.length Γ.length :=
+formal/Benitoite/Release/Refinement/TypeArgumentRegularity.lean	88	HasTypeVQ.op_subst_le	    Ty.LeQ P (Γ.bindTypes (typeEnvAt 0 ts [])) Φ (a.subst ts []) (b.subst ts []) :=
+formal/Benitoite/Release/Refinement/TypeArgumentRegularity.lean	95	HasTypeVQ.op_return_subst	      ((Comp.ret (.var 0)).substTy ts []) ((Ty.tvar 0).subst ts []) Eff.empty [] := by
+formal/Benitoite/Release/Refinement/TypeArgumentRegularity.lean	104	HasTypeCQ.method_subst_wf	    (a.subst (ss++ts) es).WF 0 C.length Γ.length := by
+formal/Benitoite/Release/Refinement/TypeArgumentRegularity.lean	112	HasTypeCQ.method_subst_le	    Ty.LeQ P (Γ.bindTypes (typeEnvAt 0 (ss++ts) es)) Φ (a.subst (ss++ts) es) (b.subst (ss++ts) es) :=
+formal/Benitoite/Release/Refinement/TypeArgumentRegularity.lean	118	HasTypeCQ.method_return_subst	      ((Comp.ret (.var 0)).substTy (ss++ts) es) ((Ty.tvar 0).subst (ss++ts) es) Eff.empty [] := by
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	656	HasTypeVQ.dict_callInputs	      a.norm.core = .dict id.cls (id.target.subst ts []).norm ∧
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	659	HasTypeVQ.dict_callInputs	      HasTypeVsQ P B Ψ Q C Γ Φ vs (id.dictTys.map (Ty.subst ts [])) := by
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	683	dict_call_link	    ∃ id, P.impls i = some id ∧ id.cls = cl ∧ τ.norm = (id.target.subst ts []).norm := by
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	694	method_body_input	      τ.norm = (id.target.subst us []).norm ∧
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	695	method_body_input	      HasTypeVsQ P B Ψ Q [] [] Φ vs (id.dictTys.map (Ty.subst us [])) ∧
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	698	method_body_input	  have hlink : id.cls = cl ∧ τ.norm = (id.target.subst us []).norm := by
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	736	method_input_aux	      τ.norm = (id.target.subst us []).norm ∧
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	737	method_input_aux	      HasTypeVsQ P B Ψ Q [] [] Φ vs (id.dictTys.map (Ty.subst us [])) ∧
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	762	HasTypeCQ.method_body_input	      τ.norm = (id.target.subst us []).norm ∧
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	763	HasTypeCQ.method_body_input	      HasTypeVsQ P B Ψ Q [] [] Φ vs (id.dictTys.map (Ty.subst us [])) ∧
+formal/Benitoite/Release/Refinement/TypeSubstCodeNormal.lean	35	Val.subst_var_typeSubst	      (v.substTyAt c ts es).subst Val.var LocalRef.bound = v.substTyAt c ts es := by
+formal/Benitoite/Release/Refinement/TypeSubstCodeNormal.lean	36	Val.subst_var_typeSubst	    cases v <;> simp only [Val.substTyAt,Val.subst,
+formal/Benitoite/Release/Refinement/TypeSubstCodeNormal.lean	48	Comp.subst_var_typeSubst	      (m.substTyAt c ts es).subst Val.var LocalRef.bound = m.substTyAt c ts es := by
+formal/Benitoite/Release/Refinement/TypeSubstCodeNormal.lean	53	Comp.subst_var_typeSubst	        dsimp only [Comp.substTyAt,Comp.subst]
+formal/Benitoite/Release/Refinement/TypeSubstCodeNormal.lean	64	Comp.subst_var_typeSubst	        dsimp only [Comp.substTyAt,Comp.subst]
+formal/Benitoite/Release/Refinement/TypeSubstCodeNormal.lean	65	Comp.subst_var_typeSubst	        simp only [LocalRef.subst,Val.substList_var_typeSubst]
+formal/Benitoite/Release/Refinement/TypeSubstCodeNormal.lean	73	Comp.subst_var_typeSubst	      cases bases <;> dsimp only [Comp.substTyAt,Comp.subst]
+formal/Benitoite/Release/Refinement/TypeSubstCodeNormal.lean	75	Comp.subst_var_typeSubst	    all_goals simp only [Comp.substTyAt,Comp.subst,
+formal/Benitoite/Release/Refinement/TypeSubstFormation.lean	77	subst_comp	    (a.subst xs []).bind θ = a.subst (xs.map (Ty.bind θ)) [] := by
+formal/Benitoite/Release/Refinement/TypeSubstFormation.lean	981	Ty.subst_substAt	    (a.subst ts es).substAt c us fs =
+formal/Benitoite/Release/Refinement/TypeSubstFormation.lean	982	Ty.subst_substAt	      a.subst (ts.map (Ty.substAt c us fs)) (es.map (Eff.substAt c us fs)) := by
+formal/Benitoite/Release/Refinement/TypeSubstFormation.lean	989	Ty.subst_substAt	    Ty.subst, Ty.substAt, substTypeAt, Ty.bind] using h
+formal/Benitoite/Release/Refinement/TypeSubstTyping.lean	281	case_V_Dict	              HasTypeVsQ P B Ψ Q C Γ Φ vs (List.map (Ty.subst ts []) id.dictTys) →
+formal/Benitoite/Release/Refinement/TypeSubstTyping.lean	282	case_V_Dict	                Ty.Annotation P C Γ (Ty.dict id.cls (Ty.subst ts [] id.target)) →
+formal/Benitoite/Release/Refinement/TypeSubstTyping.lean	283	case_V_Dict	                  VsGoal P B Ψ Q C Γ Φ vs (List.map (Ty.subst ts []) id.dictTys) →
+formal/Benitoite/Release/Refinement/TypeSubstTyping.lean	284	case_V_Dict	                    VGoal P B Ψ Q C Γ Φ (Val.dict i ts vs) (Ty.dict id.cls (Ty.subst ts [] id.target)) := by
+formal/Benitoite/Release/Refinement/TypeSubstTyping.lean	292	case_V_Dict	  have comm : (id.dictTys.map (Ty.subst ts [])).map (Ty.substAt C1.length us fs) =
+formal/Benitoite/Release/Refinement/TypeSubstTyping.lean	293	case_V_Dict	      id.dictTys.map (Ty.subst (ts.map (Ty.substAt C1.length us fs)) []) := by
+formal/Benitoite/Release/Refinement/TypeSubstTyping.lean	352	case_V_Con	          HasTypeVsQ P B Ψ Q C Γ Φ vs (List.map (Ty.subst ts []) cd.args) →
+formal/Benitoite/Release/Refinement/TypeSubstTyping.lean	354	case_V_Con	              VsGoal P B Ψ Q C Γ Φ vs (List.map (Ty.subst ts []) cd.args) →
+formal/Benitoite/Release/Refinement/TypeSubstTyping.lean	359	case_V_Con	  have comm : (cd.args.map (Ty.subst ts [])).map (Ty.substAt C1.length us fs) =
+formal/Benitoite/Release/Refinement/TypeSubstTyping.lean	360	case_V_Con	      cd.args.map (Ty.subst (ts.map (Ty.substAt C1.length us fs)) []) := by
+formal/Benitoite/Release/Refinement/TypedMeaning.lean	14	constructor_meaning	    (fields : ValueMeanings P η (cd.args.map (Ty.subst ts [])) vs) :
+formal/Benitoite/Release/Refinement/TypedMeaning.lean	18	constructor_meaning	  have he : Ty.subst (Ty.normTys ts) [] = Ty.subst ts [] := funext (fun a => Ty.subst_norm_images a ts)
+formal/Benitoite/Release/Refinement/ValueInversion.lean	377	HasTypeVQ.inv_dict	      (HasTypeVsQ P B Ψ Q C Γ Φ vs (id.dictTys.map (Ty.subst ts []))) ∧
+formal/Benitoite/Release/Refinement/ValueInversion.lean	378	HasTypeVQ.inv_dict	      (Ty.Annotation P C Γ (.dict id.cls (id.target.subst ts []))) ∧
+formal/Benitoite/Release/Refinement/ValueInversion.lean	379	HasTypeVQ.inv_dict	      T.norm.core = (Ty.dict id.cls (id.target.subst ts [])).norm.core  := by
+formal/Benitoite/Release/Refinement/ValueInversion.lean	430	HasTypeVQ.inv_super	      HasTypeVsQ P B Ψ Q C Γ Φ vs (d.dictTys.map (Ty.subst ts [])) := by

@@ -1,0 +1,10 @@
+function build(o: Option[Integer]) -> Boolean
+ bind x <- match o with
+ case Option.Some(n) -> lazy (n + 3) end lazy
+ case Option.None -> lazy 5 end lazy
+ end match
+ return Lazy.force(x) = 5
+end function
+function main() -> Unit
+ ()
+end function

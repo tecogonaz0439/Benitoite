@@ -1,0 +1,30 @@
+import Benitoite.Unofficial.Scope
+function legacy(error: Scope.ScopeError) -> Integer
+ return match error with
+  case Scope.ScopeError.InvalidPattern(_, _) -> 1
+  case Scope.ScopeError.InvalidTarget(_, _) -> 2
+  case Scope.ScopeError.InvalidPortRange(_, _) -> 3
+  case Scope.ScopeError.InvalidPort(_) -> 4
+  case Scope.ScopeError.OutsideScope(_, _) -> 5
+  case Scope.ScopeError.PortOutsideScope(_, _, _) -> 6
+  case Scope.ScopeError.At(_) -> 99
+ end match
+end function
+function inspect(pattern: String, path: String, expected: Integer) -> Boolean
+ bind plain <- match Scope.checkPath(pattern: pattern, path: path) with
+  case Result.Ok(_) -> 0
+  case Result.Error(error) -> legacy(error)
+ end match
+ bind checked <- match Scope.checkPathIn(pattern: pattern, path: path) with
+  case Result.Ok(_) -> 0
+  case Result.Error(error) -> legacy(error)
+ end match
+ return plain = expected and checked = expected
+end function
+function main() -> Result[Unit, String]
+ if not inspect(pattern: "/bad//path", path: "/x", expected: 1) then return Result.Error("pattern") end if
+ if not inspect(pattern: "/data/**", path: "relative", expected: 2) then return Result.Error("target") end if
+ if not inspect(pattern: "/data/**", path: "/other", expected: 5) then return Result.Error("membership") end if
+ if not inspect(pattern: "/data/**", path: "/data/x", expected: 0) then return Result.Error("success") end if
+ return Result.Ok(())
+end function

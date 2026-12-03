@@ -5,7 +5,7 @@ import Benitoite.Release.WellFormed
 # 宣言の全行を具体化する許容条件
 
 署名全体から得た Q を呼び出し側へ写す。型代入の補助に使う RowTransport と区別し、
-全具体化では型・行の個数と再帰的な範囲を確認する（0.0.8 の R47）。
+全具体化では型・行の個数と再帰的な範囲を確認する（設計書 01-12「Syntax」）。
 -/
 
 namespace Benitoite.Release

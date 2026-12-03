@@ -1,4 +1,4 @@
-//! 内部層の入口で確保器の不変条件を検査する（設計書 07-03「テストの設計の原則」）。
+//! 内部層の入口で確保器の不変条件を検査する（設計書 07-03「Test design principles」）。
 //! H1・H2・H9・H12 と O1〜O6、A1〜A3、L1〜L2 を内容・集合・計数で確かめる。
 //! T1: 毒を読むテストは塊の小さな対象だけを扱い、塊の所有者を生かしたまま読む。
 
@@ -218,7 +218,7 @@ fn identity_and_immediates() {
         assert!(!core.same_object(a, value));
         assert!(!core.same_object(value, a));
     }
-    // 空き領域を再利用しても、確保ごとの識別を引き継がない（設計書 02-09「メモリの管理」）。
+    // 空き領域を再利用しても、確保ごとの識別を引き継がない（設計書 02-09「Memory management」）。
     core.free_object(a_ptr).unwrap();
     let replacement = core.alloc_str(Epoch::new(), "same").unwrap();
     #[cfg(not(feature = "heap-per-object"))]

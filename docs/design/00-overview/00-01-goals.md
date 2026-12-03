@@ -1,104 +1,103 @@
-# 目的と設計原則
+# Goals and design principles
 
-## 目的と範囲
+## Purpose and scope
 
-目指す方向、保証の範囲、目的の優先順位、想定する利用者、言語全体に通す設計原則、目的が衝突したときの判断基準を定める。
+This chapter specifies the direction, scope of guarantees, goal priorities, target users, language-wide design principles, and criteria for resolving conflicts between goals.
 
-## 前提
+## Background
 
-言語の名称は `Benitoite`（ベニトアイト）とする。CLI のコマンドの名前は `benitoite`、スクリプトのファイルの拡張子は `.bnt` とする。本章でいう「利用者」は Benitoite のスクリプトを使う人を、「設計者」は Benitoite を設計・実装する人を指す。
+The name of the language is `Benitoite`. The CLI command name is `benitoite`, and the script file extension is `.bnt`. In this chapter, "user" refers to a person who uses Benitoite scripts, and "designer" refers to the person who designs and implements Benitoite.
 
-## 仕様
+## Specification
 
-### 目指す方向
+### Direction
 
-> 怠惰・短気・傲慢を再び
-> （Laziness, Impatience, and Hubris — Again）
+> Laziness, Impatience, and Hubris — Again
 
-上はこの方向を一言で示す標語である。三つの美徳の英語表記は、Larry Wall らの『Programming Perl』での呼び方に合わせる。Perl の文書 `perlglossary` は、同書の第 4 版の用語集に基づき、laziness・impatience・hubris をプログラマの三つの美徳と定義している。
+The motto above summarizes the direction in one line. The English names of the three virtues follow *Programming Perl* by Larry Wall et al. Perl's `perlglossary` documentation, based on the glossary of the 4th edition of that book, defines laziness, impatience, and hubris as the three virtues of a programmer.
 
-【方針】Benitoite は、利用者が「怠惰・短気・傲慢」（Larry Wall のいうプログラマの三大美徳）のままで、言語の詳細を学ばずに、LLM によるスクリプトの作成・修正を通じて作業を自動化できることを目指す。利用者は、行いたい作業と、スクリプトに許可する操作を決める。言語処理系（以下、処理系）は、スクリプトが型とエフェクトの規則に適合しているかを検査する。LLM は、コードの作成・修正と、診断の説明を担う。
+[Provisional] Benitoite aims to let users remain "lazy, impatient, and hubristic" (Larry Wall's three virtues of a programmer) and automate tasks by having an LLM write and modify scripts without learning the details of the language. The user decides the task to perform and the operations permitted to the script. The language implementation checks whether the script conforms to the type and effect rules. The LLM handles writing and modifying code and explaining diagnostics.
 
-標語の「怠惰・短気・傲慢のままで」は、利用者に求める習得・調査・再確認の負担を減らす、という本言語の設計上の解釈である。三つの美徳と、減らしたい負担、設計上の目標の対応は次のとおりである。
+In this language's design, "remaining lazy, impatient, and hubristic" means reducing the burdens of learning, investigation, and re-verification placed on users. The correspondence between the three virtues, the user burdens to reduce, and the design goals is as follows:
 
-| 標語 | 減らしたい利用者の負担 | 設計上の目標 |
+| Motto | User burden to reduce | Design goal |
 |---|---|---|
-| 怠惰 | 言語の習得と、定型的なコードの作成 | 作業の指示から LLM がコードを作成・修正し、処理系がそれを検査できる |
-| 短気 | 試行錯誤と、失敗の原因の調査 | 静的に検出できる誤りを実行前に報告し、実行時の失敗には、原因と対処の判断に必要な情報を付ける |
-| 傲慢 | 修正のたびにコード全体を読み直すこと | 既存の契約への違反と、契約そのものの変更を確認でき、修正の影響を判断する材料を得られる |
+| Laziness | Learning the language and writing boilerplate code | An LLM can write and modify code from task instructions, and the language implementation can check it |
+| Impatience | Trial and error and investigating causes of failures | Statically detectable errors are reported before execution, and runtime failures include information needed to judge causes and remedies |
+| Hubris | Re-reading the entire codebase after every modification | Violations of existing contracts and changes to contracts themselves can be confirmed, providing evidence to assess the impact of edits |
 
-この方向は最終的に到達できるかどうかが分からない目標である。
+Whether this direction can ultimately be reached is not known in advance.
 
-### 保証の範囲
+### Scope of guarantees
 
-【方針】静的検査で確認するのは、言語仕様が定める型とエフェクトの規則にスクリプトが適合していることである。検査を通ったことだけを根拠に、処理結果が利用者の意図に合うこと、外部との通信やファイル操作が成功すること、処理が終了することは保証しない。例えば、集計の条件を「以上」から「超える」へ変えても、型とエフェクトは変わらないことがある。
+[Provisional] Static checking verifies that a script conforms to the type and effect rules specified by the language specification. Passing static checks alone does not guarantee that the result matches the user's intent, that external communication or file operations succeed, or that execution terminates. For example, changing an aggregation condition from "greater than or equal to" to "greater than" can leave types and effects unchanged.
 
-【方針】エフェクトの静的な追跡と、実行時に許可する操作の制御（権限）は、別の機構として区別する。同じ「ファイルの読み取り」というエフェクトでも、読む対象は実行時まで確定しないことがある。利用者には、実行前に確認できる操作の範囲と、実行時まで確定しない事項とを分けて示す。
+[Provisional] Static tracking of effects and runtime control over permitted operations (permissions) are distinguished as separate mechanisms. Even under the same "file read" effect, the target file read can remain undetermined until runtime. Users are shown separately the scope of operations verifiable before execution and what remains undetermined until runtime.
 
-【方針】範囲付きのエフェクトは、操作の対象の静的な上限を表す。実体・副次的な通信・内容の流れは保証せず、情報フロー制御（information-flow control）は実装していない。理由: 型とエフェクトの検査が保証する範囲を、実体や情報の流れの制限と区別するためである。詳細は[セキュリティモデル](../07-quality/07-01-security-model.md#各機構が保証すること)で定める。
+[Provisional] Scoped effects express static upper bounds on operation targets. For path bounds, target membership is interpreted under the fixed per-run path bases and secret ranges (σ, the `PathEnv` specified in [Runtime](../02-impl/02-09-runtime.md#fixing-path-bases-and-preparing-execution)). They do not guarantee underlying entities, secondary communication, or content flow, and information-flow control is not implemented. Rationale: To keep the guarantees of type and effect checking distinct from entity isolation and information-flow restrictions. Details are specified in [Security model](../07-quality/07-01-security-model.md#what-each-mechanism-guarantees).
 
-【決定】実行時の権限制御と、それを OS のサンドボックスでも強制する仕組みは、処理系をサーバとして動かす形（サーバモード）とあわせて、初回リリース版の後に提供する。理由: 許可の与え方は、設定をサーバの側で持つサーバモードの設計と切り離せず、先に権限制御だけを入れると許可の与え方を二度設計することになるからである。それまでの版が提供する保証は静的検査だけであり、スクリプトは処理系を起動した利用者の OS の権限で行える操作をすべて行える。スクリプトが触れる範囲の制限は、処理系を起動する側（Agent Skills を実行するハーネスのサンドボックス、コンテナ、OS の権限）に委ねる。実行時の権限制御を持たない版も、宣言する保証の範囲をロードマップに示したうえで、利用者に提供してよい。
+[Decision] Runtime permission control and enforcement via an OS sandbox are provided after the first release together with running the language implementation as a server (server mode). Rationale: Granting permissions is inseparable from the server-mode design that holds configuration on the server side; introducing permission control earlier would require designing permission grants twice. Earlier releases guarantee only static checking, and scripts can perform any operation allowed by the OS privileges of the user who starts the language implementation. Restricting what a script can touch is delegated to the caller (the sandbox of the harness running Agent Skills, a container, or OS permissions). Releases without runtime permission control may be provided to users once their declared scope of guarantees is stated in the roadmap.
 
-初回リリース版が宣言する保証の範囲は[ロードマップ](00-03-roadmap.md)で定める。
+The scope of guarantees declared for the first release is specified in [Roadmap](00-03-roadmap.md).
 
-### 目的と優先順位
+### Goals and priorities
 
-【方針】Benitoite の目的は次の二つである。
+[Provisional] Benitoite has two goals:
 
-| 目的 | 位置づけ |
+| Goal | Role |
 |---|---|
-| Perl の精神を受け継ぎ、利用者が「怠惰・短気・傲慢」のままで使えるスクリプト言語であること | 表向きの目的 |
-| 設計者自身が、関数型プログラミング（型システム・エフェクト・永続データ構造など）と言語処理系（解析器・仮想機械・ランタイムなど）を学ぶこと | 実質的な目的 |
+| Inherit the spirit of Perl and provide a scripting language users can use while remaining "lazy, impatient, and hubristic" | Stated goal |
+| Enable the designer to study functional programming (type systems, effects, persistent data structures, and so on) and language implementations (parsers, virtual machines, runtimes, and so on) | Substantive goal |
 
-「表向き」「実質的」は呼び名であり、どちらも実際に追う目的として扱う。
+"Stated" and "substantive" are labels; both are pursued as real goals.
 
-【決定】設計者は処理系を手で実装しない。処理系は LLM が実装する。実質的な目的の学習は、設計書を作る過程と、LLM が書いた実装を読み、必要なときに LLM へその実装を選んだ理由を質問することで行う。
+[Decision] The designer does not implement the language implementation by hand; LLMs implement it. Study toward the substantive goal is carried out through writing the design documents, reading LLM-written implementations, and asking LLMs why particular implementation choices were made when needed.
 
-表向きの目的は、目指す方向をそのまま目的として定めたものである。Agent Skills から実行できることは、この目的を実現する手段として位置付ける。Agent Skills では LLM がスクリプトを書いて実行するので、利用者は言語を学ばずに済み、目指す方向で LLM に割り当てた分担が成り立つ。Agent Skills からの実行の詳細は [Agent Skills](../06-tooling/06-06-agent-skills.md) で定める。
+The stated goal directly restates the direction as a goal. Executability from Agent Skills is positioned as a means to realize this goal: in Agent Skills, an LLM writes and runs scripts so users need not learn the language, fulfilling the division of roles assigned to LLMs in the direction. Details of execution from Agent Skills are specified in [Agent Skills support](../06-tooling/06-06-agent-skills.md).
 
-### 想定する利用者と接点
+### Target users and touchpoints
 
-【方針】想定する利用者はプログラマに限らない。利用者は LLM にスクリプトを書かせ、次の二つの接点で Benitoite に関わる。
+[Provisional] Target users are not limited to programmers. Users have an LLM write scripts and interact with Benitoite at two touchpoints:
 
-1. **主な接点**: コードを読まずに、実行前にスクリプトが行いうること（エフェクトと権限）を確認し、実行後に結果と失敗の理由を確認する。権限の確認は、実行時の権限制御とあわせてサーバモードで提供する（前述の「保証の範囲」）。
-2. **副次的な接点**: 出力する文字列の書式など、コードの表面の一部をときどき直接直す。
+1. **Primary touchpoint**: Without reading code, inspect what the script can do before execution (effects and permissions) and inspect the results and failure reasons after execution. Permission inspection is provided together with runtime permission control in server mode (see "Scope of guarantees" above).
+2. **Secondary touchpoint**: Occasionally edit small surface parts of code directly, such as output string formatting.
 
-コードを書くのは主に LLM である。処理系が出す情報の第一の読み手は、用途によって分ける。コードの誤りの診断は LLM を第一、人間を第二の読み手とする。権限の説明と実行結果は、利用者が判断に使うので、人間を第一の読み手とする。
+Code is written primarily by LLMs. The primary reader of outputs from the language implementation depends on purpose: diagnostics for code errors target LLMs as primary readers and humans as secondary readers, whereas permission explanations and execution results are used by users for judgment and target humans as primary readers.
 
-### 設計原則
+### Design principles
 
-【方針】言語の各章は次の原則に従う。原則どうしが衝突したときは、番号の小さいものを優先する。
+[Provisional] Every chapter of the language follows these principles. When principles conflict, the lower-numbered principle takes precedence.
 
-1. **静的に検出できる誤りを実行前に報告する**: 型検査・エフェクト検査で検出できる誤りを、実行時まで持ち越さない。
-2. **変更後も契約を検査し、契約と権限の変更を見落とさせない**: コードを修正したら、型とエフェクトの契約への適合を再検査する。契約そのものを変えた場合は、既存の契約への適合とは区別して示す。LLM が実装と契約を同時に変えると、変更後の契約で検査が通っても、以前の契約を守ったことにはならないからである。実行に必要な権限の変更も、エフェクトの変更とは別に確認できることを目指す。
-3. **利用者が許可する操作と実行結果を理解でき、直接編集する箇所を壊しにくくする**: 権限の説明と実行結果は、プログラマでない人にも読める形で示す。文字列補間のように利用者が直接直しうる箇所は、完成形に近い見た目にし、誤りを実行前に検出する。
-4. **記述量の少なさより、検査と診断の明確さを優先する**: 書き手は主に LLM なので、記述量を減らすことより、処理系が検査でき、診断が明確になることを優先する。
-5. **同じ役割の構文を、必要な理由なく増やさない**: 同じ役割の書き方が複数あると、LLM の出力が揺れ、差分の確認が難しくなる。上位の原則（特に原則 3）に資する場合は、重複を認めてよい。
-6. **簡単なことは簡単に、難しいことも可能に**: テキスト処理・コマンドの実行・短いスクリプトを簡潔に書ける。
+1. **Report statically detectable errors before execution**: Do not defer errors detectable by type checking or effect checking until runtime.
+2. **Re-check contracts after edits and prevent overlooked contract or permission changes**: After code is edited, re-check conformance to type and effect contracts. When a contract itself changes, distinguish that from conformance to an existing contract, because if an LLM edits implementation and contract together, passing checks against the new contract does not mean the old contract was preserved. Aim also to make changes to required runtime permissions verifiable separately from effect changes.
+3. **Make permitted operations and results understandable to users and make directly edited regions hard to break**: Present permission explanations and results in a form readable by non-programmers. Give regions users can edit directly, such as string interpolation, a surface form close to the final output and detect mistakes before execution.
+4. **Prioritize clarity of checking and diagnostics over brevity**: Because authors are primarily LLMs, prioritize checkability by the language implementation and clear diagnostics over minimizing character count.
+5. **Do not add redundant syntax with the same role without necessity**: Multiple ways to write the same construct cause LLM output to drift and make diff inspection harder. Duplication may be permitted when it serves a higher-priority principle (especially Principle 3).
+6. **Make easy things easy and hard things possible**: Text processing, running commands, and short scripts can be written concisely.
 
-原則 2 を具体化する方針として、共有された可変状態を制限する。共有された可変状態を減らすと、修正の影響が及ぶ範囲を型とエフェクトから追いやすくなる。ただし、影響が離れた箇所に及ばないことまでは保証しない。
+As a policy implementing Principle 2, shared mutable state is restricted. Limiting shared mutable state makes it easier to trace the reach of an edit from types and effects, although it does not guarantee that impacts cannot reach distant code.
 
-### 構文の判断基準
+### Syntax selection criteria
 
-【方針】表層構文は、次の二点で評価して選ぶ。設計者の好みは基準にしない。
+[Provisional] Surface syntax is evaluated and chosen on two criteria; the designer's personal preference is not a criterion:
 
-1. LLM による生成・修正の成功率。構文解析と型検査の通過だけでなく、課題の期待結果を満たすことまで含めて測る。
-2. 人間による読みやすさ
+1. Success rate of LLM generation and modification, measured through not only parsing and type checking but also achieving the expected task result.
+2. Readability for humans.
 
-1 を満たしやすいと見込む構文の性質は、次のとおりである。
+Properties expected to favor Criterion 1 are:
 
-- 学習データに多い既存言語の見た目に近い
-- 暗黙に文脈で意味が変わる箇所が少ない
-- ブロックの範囲が字面で閉じており、編集する範囲を判断しやすい
+- Visual similarity to existing languages well represented in training data
+- Few places where meaning changes implicitly with context
+- Lexically closed block boundaries that make edit ranges easy to identify
 
-この見込みから、表層構文の骨格（ドット記法の扱いを含む）を、学習データに多い関数型言語（Rust、Scala 3、Gleam など）の見た目に近づけて決めた。ただし、ブロックは波括弧で囲まず、キーワードで始めて `end` とその構文の名前（`end function`・`end if` など）で閉じる（[構文](../01-spec/01-02-syntax.md)の「ブロックと文」）。この見込みは仮説であり、測定では確かめていない（docs/todo の TODO-017）。
+Based on this expectation, the skeleton of the surface syntax (including dot notation) was shaped close to functional languages well represented in training data (such as Rust, Scala 3, and Gleam), except that blocks are not delimited by braces and instead open with a keyword and close with `end` followed by that construct's keyword (`end function`, `end if`, and so on; see "Blocks and statements" in [Syntax](../01-spec/01-02-syntax.md)). This expectation is a hypothesis and has not yet been confirmed by measurement (TODO-017 in docs/todo).
 
-### 目的が衝突したときの判断基準
+### Resolution criteria when goals conflict
 
-【方針】表向きの目的と実質的な目的が衝突したとき（例: 既製品を使えば早いが、自作すると学べる）は、次の線引きで両立させる。ここでいう「自作」は、既存の OSS を使わずにこのプロジェクトで設計・実装することを指す。実装を行うのは LLM である。
+[Provisional] When the stated goal and the substantive goal conflict (for example, using an existing library is faster, whereas building in-house teaches more), they are balanced along the following boundary. Here "in-house" means designing and implementing within this project without using existing OSS; implementation is performed by LLMs.
 
-- 言語の中核（型システム・エフェクト・コレクション）は自作する。
-- 言語処理系の主要部（字句解析器・構文解析器、中間表現・バイトコード・VM）も、実質的な目的の学習の対象なので自作する。
-- それ以外の基盤（GC、プラグインの実行環境など）は既存の OSS を使う。
+- The language core (type system, effects, collections) is built in-house.
+- Major parts of the language implementation (lexer, parser, intermediate representations, bytecode, VM) are targets of the substantive learning goal and are built in-house.
+- Other infrastructure (such as GC and plugin execution environments) uses existing OSS.
 
-【方針】中核の自作に時間がかかり、利用者向けの機能を出す時期と衝突した場合は、提供する機能の範囲と時期を調整する。提供済みの機能について宣言した保証を、学習目的を理由に弱めない。
+[Provisional] If building the core in-house takes time and conflicts with the delivery schedule for user-facing features, adjust feature scope and schedule. Do not weaken declared guarantees of delivered features for the sake of learning goals.

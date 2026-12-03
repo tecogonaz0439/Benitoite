@@ -1,0 +1,32 @@
+[
+  {
+    "suite": "named",
+    "command": [
+      "python3",
+      "-B",
+      "formal/tests/test_named_exchange.py"
+    ],
+    "exit": 0,
+    "seconds": 11.162
+  },
+  {
+    "suite": "batch2",
+    "command": [
+      "python3",
+      "-B",
+      "formal/tests/test_batch2_exchange.py"
+    ],
+    "exit": 0,
+    "seconds": 1.806
+  },
+  {
+    "suite": "batch3",
+    "command": [
+      "python3",
+      "-B",
+      "formal/tests/test_batch3_exchange.py"
+    ],
+    "exit": 1,
+    "seconds": 3.703
+  }
+]

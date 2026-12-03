@@ -1,0 +1,6 @@
+function bad(b: Boolean{v | v = true}) -> Boolean
+  return b and b
+end function
+function main() -> Unit
+  ()
+end function

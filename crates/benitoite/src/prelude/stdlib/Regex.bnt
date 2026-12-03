@@ -102,10 +102,13 @@ end function
 // 部分の数でリストの上限に達しないよう、4096 部分ごとに一度だけ結合する。
 // まとまりと最後の結合で各部分のバイトを二度だけ写す。
 // 文字列の上限は組み込みの関数から得て、累積の長さが超えたら結合の上限検査で止める
-// （設計書 03-08「Regex」、02-09「一つの操作で作る値の大きさの上限」）。
+// （設計書 03-08「Regex」、02-09「Single-operation value size limits」）。
 function appendPart(parts: Pair[Pair[List[String], List[String]], Integer], part: String) -> Pair[Pair[List[String], List[String]], Integer]
   bind Pair(Pair(pending, chunks), bytes) <- parts
-  bind next <- List.append(xs: pending, x: part)
+  // append の結果の長さの篩をここで忘れる。標準の本体は篩の層を分けて解かない
+  // （設計書 02-05「Constraint solving」）ので、下の if の両枝で Pair の型引数を
+  // 篩の無い pending と同じ型にそろえる。長さの関係はこの本体で使わない。
+  bind next: List[String] <- List.append(xs: pending, x: part)
   bind nextBytes <- bytes + String.byteLength(part)
   if nextBytes > maxStringBytes() then
     bind _ <- finishParts(Pair(Pair(next, chunks), nextBytes))

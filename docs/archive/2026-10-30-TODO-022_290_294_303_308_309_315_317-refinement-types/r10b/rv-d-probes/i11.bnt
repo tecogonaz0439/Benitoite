@@ -1,0 +1,11 @@
+trait C[T]
+  function f(x: T) -> T
+end trait
+implement C[Integer]
+  function f(x: Integer{v | 0 < v}) -> Integer
+    return x
+  end function
+end implement
+function main() -> Unit
+  ()
+end function

@@ -4,7 +4,7 @@ import Benitoite.Release.Effect
 # 型と行の同時代入
 
 入力の Fail の型を再帰して置き換え、選んだ行の像を合流する。
-挿入した像には同じ代入を再適用しない（設計書 01-12「コア計算と脱糖」）。
+挿入した像には同じ代入を再適用しない（設計書 01-12「Core calculus and desugaring」）。
 -/
 
 namespace Benitoite.Release

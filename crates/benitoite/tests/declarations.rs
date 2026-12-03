@@ -1,4 +1,4 @@
-//! 宣言の公開境界と、生成道具が読む JSON 契約（設計書 02-01「宣言だけの収集」）。
+//! 宣言の公開境界と、生成道具が読む JSON 契約（設計書 02-01「Declaration-only collection」）。
 // テストの失敗は panic で表す（AGENTS.md「`#[allow]` を書いてよい箇所」）。
 #![allow(clippy::unwrap_used, clippy::panic, clippy::indexing_slicing)]
 
@@ -7,7 +7,7 @@ mod derive_inventory;
 #[path = "declarations/interval_widths.rs"]
 mod interval_widths;
 use benitoite::{
-    modules::{EntrySpec, RealFs},
+    modules::{EntryForm, EntrySpec, RealFs},
     pipeline::{self, CheckOptions, declarations::collect_declarations},
 };
 use serde_json::{Value, json};
@@ -16,7 +16,7 @@ use std::path::PathBuf;
 // 関門: 書式の後検査が回復の未知だけを抑え、既知の構造・自身の契約・正常な結果と、
 // どの型にも適合しない書式の診断を残す。
 // zonk後の型だけを見る退行、部分の誤りで全体を抑える退行を捕まえる。
-// C2の書式なしの例はE0468を通らない。公開入口を使い差し込み口は増やさない。
+// 書式なしの例はE0468を通らない。公開入口を使い差し込み口は増やさない。
 #[test]
 fn interpolation_formats_preserve_recovery() {
     use benitoite::diag::DiagCode as C;
@@ -111,10 +111,13 @@ impl Project {
         std::fs::write(path, source).unwrap();
     }
     fn entry(&self) -> EntrySpec {
+        let path = self.0.join("main.bnt");
         EntrySpec {
-            path: self.0.join("main.bnt"),
-            display_name: self.0.join("main.bnt").to_string_lossy().into_owned(),
+            requested: path.clone(),
+            display_name: path.to_string_lossy().into_owned(),
+            path,
             root: self.0.clone(),
+            form: EntryForm::SingleFile,
         }
     }
 }
@@ -123,6 +126,606 @@ impl Drop for Project {
         if let Err(error) = std::fs::remove_dir_all(&self.0) {
             eprintln!("temporary project cleanup failed: {error}");
         }
+    }
+}
+
+// 採取した宣言が見つからない場合は、その宣言を特定して試験を失敗させる。
+#[allow(clippy::expect_used)]
+mod standard_declarations {
+    use super::*;
+    use benitoite::{
+        base::{BindingId, ModuleId, NodeId},
+        modules::ModuleKind,
+        pipeline::CheckedProgram,
+        resolve::DeclSite,
+        syntax::ast as a,
+        types::{ClassConstraint, ParamKind, builtin::FAILURE},
+    };
+    use std::{
+        collections::{BTreeMap, BTreeSet},
+        fmt::Debug,
+    };
+
+    fn same_keys<K: Ord + Debug>(table: &str, expected: &BTreeSet<K>, actual: &BTreeSet<K>) {
+        assert_eq!(
+            (
+                expected.difference(actual).collect::<Vec<_>>(),
+                actual.difference(expected).collect::<Vec<_>>()
+            ),
+            (vec![], vec![]),
+            "{table}: (missing, extra)"
+        );
+    }
+
+    fn same_rows<'a, K: Ord + Copy + Debug, V: 'a + PartialEq + Debug>(
+        table: &str,
+        declared: impl Iterator<Item = (K, &'a V)>,
+        checked: impl Iterator<Item = (K, &'a V)>,
+    ) {
+        let declared: BTreeMap<_, _> = declared.collect();
+        let checked: BTreeMap<_, _> = checked.collect();
+        same_keys(
+            table,
+            &declared.keys().copied().collect(),
+            &checked.keys().copied().collect(),
+        );
+        for (key, expected) in declared {
+            assert_eq!(checked[&key], expected, "{table} {key:?}");
+        }
+    }
+
+    #[derive(Default)]
+    struct SourceRows {
+        schemes: BTreeSet<BindingId>,
+        data: BTreeSet<BindingId>,
+        aliases: BTreeSet<BindingId>,
+        classes: BTreeSet<BindingId>,
+        impls: BTreeSet<NodeId>,
+        effects: BTreeSet<BindingId>,
+        constants: BTreeSet<BindingId>,
+        proof_steps: BTreeSet<BindingId>,
+    }
+
+    fn check_params(
+        p: &CheckedProgram,
+        id: BindingId,
+        label: &str,
+        type_params: &[a::TypeParamDecl],
+        params: &[a::Param],
+    ) {
+        let scheme = p.types.decl_types.get(id).expect("checked scheme");
+        let mut types = Vec::new();
+        let mut effects = Vec::new();
+        let mut ranges = Vec::new();
+        let mut classes = Vec::new();
+        for param in type_params {
+            let name = param.name.text.as_str();
+            let kind = match param.kind {
+                a::TypeParamKind::Value => Some(ParamKind::Value),
+                a::TypeParamKind::Ctor { arity } => Some(ParamKind::Ctor { arity }),
+                a::TypeParamKind::Effect => {
+                    effects.push(name);
+                    None
+                }
+                a::TypeParamKind::Range(kind) => {
+                    ranges.push(kind);
+                    None
+                }
+            };
+            if let Some(kind) = kind {
+                let mut builtin = None;
+                for constraint in &param.constraints {
+                    match constraint {
+                        a::ConstraintRef::Class(class) => classes.push(ClassConstraint {
+                            param: u32::try_from(types.len()).expect("type parameter index"),
+                            class: *p.resolved.refs.get(class.id).expect("class constraint"),
+                        }),
+                        a::ConstraintRef::Builtin { kind, .. } => {
+                            if builtin != Some(a::BuiltinConstraint::Key) {
+                                builtin = Some(*kind);
+                            }
+                        }
+                    }
+                }
+                types.push((name, kind, builtin));
+            } else {
+                assert!(
+                    param.constraints.is_empty(),
+                    "{label}: row or range constraint"
+                );
+            }
+        }
+        let actual_types: Vec<_> = scheme
+            .type_params
+            .iter()
+            .map(|p| (p.name.as_str(), p.kind, p.builtin))
+            .collect();
+        assert_eq!(actual_types, types, "{label}: type parameters");
+        assert_eq!(scheme.effect_params, effects, "{label}: effect parameters");
+        assert_eq!(
+            scheme.class_constraints, classes,
+            "{label}: class constraints"
+        );
+        // ソースにない組込みの範囲パラメータは登録との照合で扱う。
+        if !ranges.is_empty() {
+            let actual = p
+                .types
+                .range_signatures
+                .get(id)
+                .expect("checked range parameters");
+            assert_eq!(actual.kinds, ranges, "{label}: range parameters");
+        }
+        let names: Vec<_> = params
+            .iter()
+            .map(|param| param.name.text.as_str())
+            .collect();
+        assert_eq!(scheme.param_names, names, "{label}: parameter names");
+        assert_eq!(scheme.params.len(), names.len(), "{label}: parameter types");
+    }
+
+    impl SourceRows {
+        fn read(&mut self, p: &CheckedProgram, module: ModuleId, top: &a::TopDecl) {
+            let bind = |node, name: &a::Name| {
+                let id = *p.resolved.decls.get(node).expect("source binding");
+                let binding = p.resolved.bindings.get(id).expect("resolved binding");
+                assert_eq!(
+                    (binding.module, binding.decl, &binding.name),
+                    (module, DeclSite::Node(node), &name.text)
+                );
+                id
+            };
+            let ty = &p.types;
+            let scheme = |id| ty.decl_types.get(id).expect("checked scheme");
+            let attrs = |name| top.attrs.iter().find(|a| a.name.text == name);
+            let data = |id, params: &[a::TypeParamDecl]| {
+                let adt = ty.adts.get(id).expect("checked data");
+                let binding = p.resolved.bindings.get(id).expect("data binding");
+                assert_eq!(
+                    (adt.module, adt.binding, &adt.name),
+                    (module, id, &binding.name)
+                );
+                assert_eq!(
+                    adt.extensible,
+                    attrs("extensible").is_some(),
+                    "{}",
+                    adt.name
+                );
+                assert_eq!(binding.opaque, attrs("opaque").is_some(), "{}", adt.name);
+                let names: Vec<_> = params.iter().map(|p| p.name.text.as_str()).collect();
+                assert_eq!(adt.type_params, names, "{}", adt.name);
+                assert_eq!(
+                    ty.data_variances.get(id).expect("inferred variance").len(),
+                    names.len(),
+                    "{}",
+                    adt.name
+                );
+                adt
+            };
+            match &top.item {
+                a::Item::Fn(f) => {
+                    let id = bind(f.id, &f.name);
+                    check_params(p, id, &f.name.text, &f.type_params, &f.params);
+                    assert!(self.schemes.insert(id));
+                    if let Some(attr) = attrs("proofSteps") {
+                        let steps = attr.integer.as_ref().expect("proof steps attribute");
+                        let value = steps.digits.replace('_', "").parse().expect("proof steps");
+                        let actual = ty.proof_steps.get(id).expect("checked proof steps");
+                        assert_eq!((actual.value, actual.span), (value, steps.span));
+                        assert!(self.proof_steps.insert(id));
+                    }
+                }
+                a::Item::Const(c) => {
+                    let id = bind(c.id, &c.name);
+                    assert!(self.schemes.insert(id) && self.constants.insert(id));
+                }
+                a::Item::Alias(a) => assert!(self.aliases.insert(bind(a.id, &a.name))),
+                a::Item::Data(d) => {
+                    let id = bind(d.id, &d.name);
+                    let adt = data(id, &d.type_params);
+                    assert!(adt.record.is_none(), "{}", adt.name);
+                    assert_eq!(adt.ctors.len(), d.variants.len(), "{}", adt.name);
+                    for (tag, (variant, ctor)) in d.variants.iter().zip(&adt.ctors).enumerate() {
+                        let id = bind(variant.id, &variant.name);
+                        let tag = u32::try_from(tag).expect("constructor tag");
+                        assert_eq!(
+                            (ctor.binding, ctor.tag, &ctor.name),
+                            (id, tag, &variant.name.text)
+                        );
+                        assert_eq!(ctor.fields.len(), variant.fields.len(), "{}", ctor.name);
+                        assert_eq!(scheme(id).params, ctor.fields, "{}", ctor.name);
+                        assert!(self.schemes.insert(id));
+                    }
+                    assert!(self.data.insert(id));
+                }
+                a::Item::Record(r) => {
+                    let id = bind(r.id, &r.name);
+                    let adt = data(id, &r.type_params);
+                    let [ctor] = adt.ctors.as_slice() else {
+                        panic!("record constructor {}", adt.name)
+                    };
+                    assert_eq!((ctor.binding, ctor.tag, &ctor.name), (id, 0, &r.name.text));
+                    let fields = adt.record.as_ref().expect("record fields");
+                    assert_eq!(fields.len(), r.fields.len(), "{}", adt.name);
+                    assert_eq!(ctor.fields.len(), fields.len(), "{}", adt.name);
+                    let constructor = scheme(id);
+                    assert_eq!(constructor.params, ctor.fields, "{}", adt.name);
+                    let names: Vec<_> = r
+                        .fields
+                        .iter()
+                        .map(|field| field.name.text.as_str())
+                        .collect();
+                    assert_eq!(constructor.param_names, names, "{}", adt.name);
+                    for ((field, info), ty) in r.fields.iter().zip(fields).zip(&ctor.fields) {
+                        let id = bind(field.id, &field.name);
+                        assert_eq!((info.binding, &info.name), (id, &field.name.text));
+                        let getter = scheme(id);
+                        assert_eq!(
+                            getter.params.as_slice(),
+                            std::slice::from_ref(&constructor.ret)
+                        );
+                        assert_eq!(&getter.ret, ty, "{}.{}", adt.name, info.name);
+                        assert!(self.schemes.insert(id));
+                    }
+                    assert!(self.data.insert(id) && self.schemes.insert(id));
+                }
+                a::Item::Trait(c) => {
+                    let id = bind(c.id, &c.name);
+                    let def = ty.traits.get(id).expect("checked class");
+                    let methods: Vec<_> = c
+                        .methods
+                        .iter()
+                        .map(|method| {
+                            let id = bind(method.id, &method.name);
+                            assert!(self.schemes.insert(id));
+                            id
+                        })
+                        .collect();
+                    let supers: Vec<_> = c
+                        .param
+                        .constraints
+                        .iter()
+                        .map(|constraint| {
+                            let a::ConstraintRef::Class(class) = constraint else {
+                                panic!("super constraint {constraint:?}")
+                            };
+                            *p.resolved
+                                .refs
+                                .get(class.id)
+                                .expect("super class reference")
+                        })
+                        .collect();
+                    assert_eq!(def.methods, methods, "{}", c.name.text);
+                    assert_eq!(def.supers, supers, "{}", c.name.text);
+                    assert!(self.classes.insert(id));
+                }
+                a::Item::Impl(i) => {
+                    let def = ty.impls.get(i.id).expect("checked implementation");
+                    let class = *p.resolved.refs.get(i.class.id).expect("class reference");
+                    assert_eq!((def.decl, def.module, def.class), (i.id, module, class));
+                    let class = ty.traits.get(class).expect("implemented class");
+                    let mut methods = BTreeMap::new();
+                    for method in &i.fns {
+                        let id = bind(method.decl.id, &method.decl.name);
+                        let key = *p.resolved.refs.get(method.id).expect("method reference");
+                        assert!(methods.insert(key, id).is_none());
+                        assert!(self.schemes.insert(id));
+                    }
+                    let expected: Vec<_> = class.methods.iter().map(|key| methods[key]).collect();
+                    assert_eq!(def.methods, expected, "implementation {:?}", i.id);
+                    assert_eq!(methods.len(), expected.len(), "implementation {:?}", i.id);
+                    assert_eq!(
+                        def.supers.len(),
+                        class.supers.len(),
+                        "implementation {:?}",
+                        i.id
+                    );
+                    assert!(self.impls.insert(i.id));
+                }
+                a::Item::Effect(e) => {
+                    let id = bind(e.id, &e.name);
+                    let def = ty.effects.get(id).expect("checked effect");
+                    let ops: Vec<_> = e
+                        .ops
+                        .iter()
+                        .map(|op| {
+                            let id = bind(op.id, &op.name);
+                            check_params(p, id, &op.name.text, &op.type_params, &op.params);
+                            assert!(self.schemes.insert(id));
+                            id
+                        })
+                        .collect();
+                    assert_eq!(def.ops, ops, "{}", e.name.text);
+                    assert!(self.effects.insert(id));
+                }
+                a::Item::ExternalType(_) | a::Item::Error(_) => {
+                    panic!("unexpected standard declaration: {:?}", top.item)
+                }
+            }
+            if let Some(id) = p.resolved.decls.get(top.item.id()) {
+                let b = p.resolved.bindings.get(*id).expect("declaration binding");
+                assert_eq!(
+                    b.public,
+                    top.public.is_some() && top.package.is_none(),
+                    "{}",
+                    b.name
+                );
+                assert_eq!(b.package, top.package.is_some(), "{}", b.name);
+            } else {
+                assert!(
+                    matches!(top.item, a::Item::Impl(_)),
+                    "missing top-level binding"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn complete_standard_declarations_agree_with_type_checking() {
+        let project = Project::new();
+        let mut text = String::new();
+        let mut modules = BTreeSet::new();
+        for module in benitoite::prelude::STDLIB {
+            assert!(modules.insert(format!("Benitoite.{}", module.path.join("."))));
+            if !module.prelude {
+                let prefix = if module.unofficial { "Unofficial." } else { "" };
+                text.push_str(&format!(
+                    "import Benitoite.{prefix}{}\n",
+                    module.path.join(".")
+                ));
+            }
+        }
+        assert!(!modules.is_empty());
+        project.write("main.bnt", &text);
+        let entry = project.entry();
+        let inventory = collect_declarations(&entry, &RealFs);
+        let result = pipeline::check(
+            &entry,
+            &RealFs,
+            CheckOptions {
+                require_main: false,
+                deny_warnings: false,
+            },
+        );
+        let declared = inventory
+            .inventory
+            .unwrap_or_else(|| panic!("{:?}", inventory.diagnostics));
+        let checked = result
+            .program
+            .unwrap_or_else(|| panic!("{:?}", result.diagnostics));
+        assert_eq!(declared.modules, checked.modules);
+        let stdlib = declared
+            .modules
+            .iter()
+            .filter(|m| matches!(m.kind, ModuleKind::Prelude | ModuleKind::Stdlib))
+            .collect::<Vec<_>>();
+        same_keys(
+            "modules",
+            &modules,
+            &stdlib.iter().map(|m| m.name.dotted()).collect(),
+        );
+
+        let mut source = SourceRows::default();
+        for module in stdlib {
+            let index = usize::try_from(module.id.0).expect("module index");
+            let ast = &declared.asts[index];
+            assert_eq!(ast, &checked.asts[index], "{}", module.name.dotted());
+            for top in &ast.decls {
+                source.read(&checked, module.id, top);
+            }
+        }
+        let failure = |name| {
+            checked
+                .resolved
+                .stdlib(&format!("Benitoite.{}.{name}", FAILURE.module))
+                .expect("standard failure declaration")
+        };
+        let (fail, raise) = (failure(FAILURE.effect), failure(FAILURE.operation));
+        let actual = &checked.types;
+        let expected = &declared.types;
+        let effect = actual.effects.get(fail).expect("checked Fail");
+        assert_eq!(effect.ops, [raise]);
+        assert!(effect.issuers.is_empty());
+        assert_eq!(actual.decl_types.get(raise), Some(&FAILURE.scheme()));
+        assert!(source.effects.insert(fail) && source.schemes.insert(raise));
+
+        same_keys(
+            "schemes",
+            &source.schemes,
+            &actual.decl_types.iter().map(|(id, _)| id).collect(),
+        );
+        same_keys(
+            "data",
+            &source.data,
+            &actual.adts.adts.iter().map(|(id, _)| id).collect(),
+        );
+        same_keys(
+            "variance",
+            &source.data,
+            &actual.data_variances.iter().map(|(id, _)| id).collect(),
+        );
+        same_keys(
+            "aliases",
+            &source.aliases,
+            &actual.alias_declarations.iter().map(|(id, _)| id).collect(),
+        );
+        same_keys(
+            "classes",
+            &source.classes,
+            &actual.traits.iter().map(|(id, _)| id).collect(),
+        );
+        same_keys(
+            "implementations",
+            &source.impls,
+            &actual.impls.iter().map(|(id, _)| id).collect(),
+        );
+        same_keys(
+            "effects",
+            &source.effects,
+            &actual.effects.iter().map(|(id, _)| id).collect(),
+        );
+        same_keys(
+            "constants",
+            &source.constants,
+            &actual.consts.iter().map(|(id, _)| id).collect(),
+        );
+        same_keys(
+            "proof steps",
+            &source.proof_steps,
+            &actual.proof_steps.iter().map(|(id, _)| id).collect(),
+        );
+        assert!(
+            actual.testers.iter().next().is_none(),
+            "standard testers are source functions"
+        );
+        assert!(actual.skipped_bodies.is_empty());
+
+        same_rows(
+            "schemes",
+            expected.decl_types.iter(),
+            actual.decl_types.iter(),
+        );
+        same_rows("data", expected.adts.adts.iter(), actual.adts.adts.iter());
+        same_rows(
+            "variance",
+            expected.data_variances.iter(),
+            actual.data_variances.iter(),
+        );
+        same_rows(
+            "record refinements",
+            expected.record_refinements.iter(),
+            actual.record_refinements.iter(),
+        );
+        same_rows("classes", expected.traits.iter(), actual.traits.iter());
+        same_rows(
+            "implementations",
+            expected.impls.iter(),
+            actual.impls.iter(),
+        );
+        same_rows("effects", expected.effects.iter(), actual.effects.iter());
+        same_rows(
+            "ranges",
+            expected.range_signatures.iter(),
+            actual.range_signatures.iter(),
+        );
+        same_rows(
+            "proof steps",
+            expected.proof_steps.iter(),
+            actual.proof_steps.iter(),
+        );
+        for (id, alias) in actual.alias_declarations.iter() {
+            let other = expected
+                .alias_declarations
+                .get(id)
+                .expect("declaration-only alias");
+            assert_eq!(
+                (&alias.body, &alias.value_params),
+                (&other.body, &other.value_params),
+                "alias {id:?}"
+            );
+        }
+        assert_eq!(
+            expected.alias_declarations.iter().count(),
+            source.aliases.len()
+        );
+        for (id, fields) in actual.record_field_types.iter() {
+            let other = expected
+                .record_field_types
+                .get(id)
+                .expect("declaration-only fields");
+            assert_eq!(
+                (&fields.types, &fields.dependent),
+                (&other.types, &other.dependent),
+                "declared fields {id:?}"
+            );
+        }
+        assert_eq!(
+            expected.record_field_types.iter().count(),
+            actual.record_field_types.iter().count()
+        );
+        eprintln!(
+            "standard declarations: {} modules, {} schemes, {} data, {} aliases, {} classes, {} implementations, {} effects (including Fail), {} constants, {} proof-step declarations",
+            modules.len(),
+            source.schemes.len(),
+            source.data.len(),
+            source.aliases.len(),
+            source.classes.len(),
+            source.impls.len(),
+            source.effects.len(),
+            source.constants.len(),
+            source.proof_steps.len(),
+        );
+    }
+}
+
+// 関門: 外部宣言の照合で、型検査済みの対象値をWasmから偽造できないことを守る。
+// 通常のopaqueレコードと異なり、組込みの対象型は型表に構成子を持たない。
+// 宣言収集だけではABIを照合しないため、実際のpipeline::checkまで通す。
+#[test]
+fn external_cannot_return_path_bases_or_path_in() {
+    use benitoite::diag::DiagCode as C;
+    let p = Project::new();
+    std::fs::write(
+        p.0.join("value.wasm"),
+        wat::parse_str(
+            r#"(component
+                (core module $m
+                    (func (export "value") (result i64) i64.const 0))
+                (core instance $i (instantiate $m))
+                (func (export "value") (result s64)
+                    (canon lift (core func $i "value"))))"#,
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    for (declarations, result_type, expected) in [
+        ("", "Integer", None),
+        ("", "Scope.PathBases", Some(C::E1010)),
+        ("", "Scope.PathIn", Some(C::E1010)),
+        ("", "Scope.PathIn[\"/data/**\"]", Some(C::E1010)),
+        ("", "Scope.PathIn[\"{root}/data/**\"]", Some(C::E1010)),
+        ("", "Http.RequestIn", Some(C::E1010)),
+        (
+            "",
+            "Http.RequestIn[\"example.com\", 80..443]",
+            Some(C::E1010),
+        ),
+        (
+            "record Box\n value: Scope.PathBases\nend record\n",
+            "Box",
+            Some(C::E1010),
+        ),
+        ("", "List[Scope.PathIn]", Some(C::E1010)),
+        ("", "Option[Http.RequestIn]", Some(C::E1010)),
+        ("", "Result[Scope.PathBases, String]", Some(C::E1010)),
+    ] {
+        p.write(
+            "main.bnt",
+            &format!(
+                "import Benitoite.Unofficial.Scope\nimport Benitoite.Unofficial.Network.Http\n{declarations}@external(\"wasm\", \"value.wasm\", \"value\")\nfunction value() -> {result_type}\n"
+            ),
+        );
+        let result = pipeline::check(
+            &p.entry(),
+            &RealFs,
+            CheckOptions {
+                require_main: false,
+                deny_warnings: false,
+            },
+        );
+        let errors: Vec<_> = result.diagnostics.iter().filter(|d| d.is_error()).collect();
+        assert_eq!(
+            errors.len(),
+            usize::from(expected.is_some()),
+            "{result_type}: {:?}",
+            result.diagnostics
+        );
+        assert_eq!(
+            errors.iter().filter_map(|d| d.code).collect::<Vec<_>>(),
+            expected.into_iter().collect::<Vec<_>>(),
+            "{result_type}: {:?}",
+            result.diagnostics
+        );
+        assert_eq!(result.program.is_some(), expected.is_none());
     }
 }
 
@@ -146,11 +749,6 @@ fn checked_lists_hide_representation_and_bind_indices_to_their_list() {
             "Range",
             "CheckedIndex",
             vec![("values", "[7]"), ("index", "0"), ("element", "7")],
-        ),
-        (
-            "NonEmptyList",
-            "NonEmptyList",
-            vec![("first", "7"), ("rest", "[]")],
         ),
     ] {
         let ctor = format!("{module}.{name}");
@@ -196,6 +794,41 @@ fn checked_lists_hide_representation_and_bind_indices_to_their_list() {
             assert_eq!(codes, [C::E0340], "{expr}: {:?}", checked.diagnostics);
             assert!(checked.program.is_none());
         }
+    }
+    // 別名は値・構成子・名前空間ではない（resolve::lookup と E0304）。
+    // モジュール直下にも旧の欄の関数は無い（E0303）。Checked* の境界とは分けて確かめる。
+    for (expr, expected) in [
+        ("NonEmptyList.NonEmptyList(first: 7, rest: [])", C::E0304),
+        ("NonEmptyList.NonEmptyList(..value, first: 7)", C::E0304),
+        (
+            "match value with case NonEmptyList.NonEmptyList(first: _, rest: _) -> () end match",
+            C::E0304,
+        ),
+        ("NonEmptyList.NonEmptyList", C::E0304),
+        ("NonEmptyList.NonEmptyList.first(value)", C::E0304),
+        ("NonEmptyList.NonEmptyList.rest(value)", C::E0304),
+        ("NonEmptyList.first(value)", C::E0303),
+        ("NonEmptyList.rest(value)", C::E0303),
+    ] {
+        let source = format!(
+            "import Benitoite.Unofficial.NonEmptyList\nfunction sample(value: NonEmptyList.NonEmptyList[Integer]) -> Unit\nbind _ <- {expr}\nend function\n"
+        );
+        let checked = pipeline::check_text(
+            "nonempty-alias.bnt",
+            source.as_bytes(),
+            CheckOptions {
+                require_main: false,
+                deny_warnings: false,
+            },
+        );
+        let codes: Vec<_> = checked
+            .diagnostics
+            .iter()
+            .filter(|d| d.is_error())
+            .filter_map(|d| d.code)
+            .collect();
+        assert_eq!(codes, [expected], "{expr}: {:?}", checked.diagnostics);
+        assert!(checked.program.is_none());
     }
     let checked = pipeline::check_text("checked-index.bnt", b"import Benitoite.Unofficial.Range\nfunction sample(value: Range.CheckedIndex[Integer]) -> Integer\nreturn Range.get(value, [99])\nend function\n", CheckOptions { require_main: false, deny_warnings: false });
     let codes: Vec<_> = checked
@@ -316,6 +949,376 @@ fn config() -> Value {
     json!({"version":1,"targets":[{"source":"People.bnt","type":"People.Person","region":"person","json":{"encode":"encodePerson","decode":"decodePerson"},"property":{"generator":"genPerson","shrinker":"shrinkPerson"},"fields":{}}]})
 }
 
+// 在庫の実装を呼び戻さず、公開名と明示した構成子だけで読み戻す共通の試験用の読者。
+struct InventoryTypeReader<'a>(&'a pipeline::declarations::DeclarationInventory);
+impl InventoryTypeReader<'_> {
+    fn binding(&self, name: &str) -> benitoite::base::BindingId {
+        self.0
+            .resolved
+            .bindings
+            .iter()
+            .find(|(_, b)| {
+                if !matches!(
+                    b.kind,
+                    benitoite::resolve::BindingKind::BuiltinType(_)
+                        | benitoite::resolve::BindingKind::Record
+                        | benitoite::resolve::BindingKind::Data
+                        | benitoite::resolve::BindingKind::Ctor { .. }
+                        | benitoite::resolve::BindingKind::Alias
+                ) {
+                    return false;
+                }
+                let module = self.0.modules.get(b.module).unwrap().name.dotted();
+                format!("{module}.{}", b.name) == name
+            })
+            .unwrap()
+            .0
+    }
+    fn term(&self, v: &Value) -> benitoite::types::refine::Term {
+        use benitoite::types::refine::{FieldRef, Measure, Sort, Term, TermVar};
+        match v["tag"].as_str().unwrap() {
+            "self" => Term::Var(TermVar::Bound(0)),
+            "argument" => Term::Var(TermVar::Bound(
+                u32::try_from(v["index"].as_u64().unwrap())
+                    .unwrap()
+                    .checked_add(1)
+                    .unwrap(),
+            )),
+            "integer" => Term::Integer(v["value"].as_str().unwrap().parse().unwrap()),
+            "measure" => Term::Measure(
+                match v["measure"].as_str().unwrap() {
+                    "listLength" => Measure::ListLength,
+                    "mapSize" => Measure::MapSize,
+                    other => panic!("unexpected measure: {other}"),
+                },
+                Box::new(self.term(&v["of"])),
+            ),
+            "field" => Term::Field(
+                FieldRef {
+                    owner: self.binding(v["record"].as_str().unwrap()),
+                    constructor: self.binding(v["constructor"].as_str().unwrap()),
+                    position: u32::try_from(v["index"].as_u64().unwrap()).unwrap(),
+                    result: match v["sort"].as_str().unwrap() {
+                        "integer" => Sort::Integer,
+                        other => panic!("unexpected sort: {other}"),
+                    },
+                },
+                Box::new(self.term(&v["of"])),
+            ),
+            "add" => Term::Add(
+                Box::new(self.term(&v["left"])),
+                Box::new(self.term(&v["right"])),
+            ),
+            "neg" => Term::Neg(Box::new(self.term(&v["value"]))),
+            other => panic!("unexpected term: {other}"),
+        }
+    }
+    fn predicate(&self, v: &Value) -> benitoite::types::refine::Pred {
+        use benitoite::types::refine::Pred;
+        match v["tag"].as_str().unwrap() {
+            "true" => Pred::True,
+            "false" => Pred::False,
+            "eq" => Pred::Eq(self.term(&v["left"]), self.term(&v["right"])),
+            "le" => Pred::Le(self.term(&v["left"]), self.term(&v["right"])),
+            "lt" => Pred::Lt(self.term(&v["left"]), self.term(&v["right"])),
+            "and" => Pred::And(
+                Box::new(self.predicate(&v["left"])),
+                Box::new(self.predicate(&v["right"])),
+            ),
+            "or" => Pred::Or(
+                Box::new(self.predicate(&v["left"])),
+                Box::new(self.predicate(&v["right"])),
+            ),
+            "not" => Pred::Not(Box::new(self.predicate(&v["value"]))),
+            other => panic!("unexpected predicate: {other}"),
+        }
+    }
+    fn ty(&self, v: &Value) -> benitoite::types::Ty {
+        use benitoite::{
+            resolve::BindingKind,
+            types::{Ty, TyCon, builtin::RangeIndex, refine::BinderName},
+        };
+        match v["tag"].as_str().unwrap() {
+            "application" => {
+                let id = self.binding(v["head"]["name"].as_str().unwrap());
+                let kind = self.0.resolved.bindings.get(id).unwrap().kind;
+                let con = if let BindingKind::BuiltinType(id) = kind {
+                    TyCon::Builtin(id)
+                } else if matches!(kind, BindingKind::Data | BindingKind::Record) {
+                    TyCon::Adt(id)
+                } else {
+                    panic!("unexpected type: {kind:?}")
+                };
+                assert_eq!(v["ix"], json!({"fixed":"top"}));
+                Ty::Con(
+                    con,
+                    v["arguments"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .map(|t| self.ty(t))
+                        .collect(),
+                    RangeIndex::TOP,
+                )
+            }
+            "parameter" => Ty::Param(u32::try_from(v["index"].as_u64().unwrap()).unwrap()),
+            "refined" => Ty::refined(
+                self.ty(&v["base"]),
+                BinderName(v["binder"].as_str().unwrap().into()),
+                self.predicate(&v["predicate"]),
+            ),
+            "function" => Ty::Fn(Box::new(self.function(v))),
+            other => panic!("unexpected type tag: {other}"),
+        }
+    }
+    fn function(&self, v: &Value) -> benitoite::types::FnTy {
+        use benitoite::types::{EffectSet, FnTy};
+        let ps = v["params"].as_array().unwrap();
+        assert_eq!(v["effects"], json!({"names":[],"vars":[],"failures":[]}));
+        FnTy {
+            param_names: ps
+                .iter()
+                .map(|p| p["name"].as_str().unwrap().into())
+                .collect(),
+            params: ps.iter().map(|p| self.ty(&p["type"])).collect(),
+            ret: self.ty(&v["returnType"]),
+            effects: EffectSet::empty(),
+        }
+    }
+}
+
+// 関門: 在庫の公開 JSON 境界で、引数・結果・前の引数を参照する篩を守る。
+// 従来の範囲の例は述語を持たず、基だけを書く退行を捕まえない。
+// 独立した読者で宣言の型へ戻し、本番の差し込み口は追加しない。
+#[test]
+fn inventory_writes_refined_signatures() {
+    let p = Project::new();
+    p.write("main.bnt", "import People\n");
+    p.write("People.bnt", "public record Person\n name: String\nend record\n\
+        public function argument(value: Integer{x | x >= 0}) -> Integer\n return value\nend function\n\
+        public function result(value: Integer) -> Integer{r | r >= 1}\n return value\nend function\n\
+        public function dependent(n: Integer, values: List[Integer]{xs | List.length(xs) = n}) -> List[Integer]{r | List.length(r) = n}\n return values\nend function\n\
+        public function callback(f: function(value: Integer{x | x >= 0}) -> Integer{r | r > 0}) -> Integer\n return 1\nend function\n");
+    let c = config();
+    let inv = derive_inventory::inventory(&p.0, &c, &serde_json::to_vec(&c).unwrap()).unwrap();
+    let wire: Value = serde_json::from_str(&derive_inventory::to_string(&inv).unwrap()).unwrap();
+    assert_eq!(wire["version"], 5);
+    let collected = collect_declarations(&p.entry(), &RealFs);
+    let original = collected.inventory.unwrap();
+    for name in ["argument", "result", "dependent", "callback"] {
+        let (id, _) = original
+            .resolved
+            .bindings
+            .iter()
+            .find(|(_, b)| b.name == name)
+            .unwrap();
+        let scheme = original.types.decl_types.get(id).unwrap();
+        let signature = &wire["functions"][format!("People.{name}")]["signature"];
+        let read = InventoryTypeReader(&original).function(signature);
+        assert_eq!(read.param_names, scheme.param_names, "{name}");
+        assert_eq!(read.params, scheme.params, "{name}");
+        assert_eq!(read.ret, scheme.ret, "{name}");
+        assert_eq!(read.effects, scheme.effects, "{name}");
+    }
+    let dependent = &wire["functions"]["People.dependent"]["signature"];
+    assert_eq!(dependent["params"][1]["type"]["binder"], "xs");
+    assert_eq!(
+        dependent["params"][1]["type"]["predicate"],
+        json!({"tag":"eq",
+        "left":{"tag":"measure","measure":"listLength","of":{"tag":"self"}},
+        "right":{"tag":"argument","index":0}})
+    );
+    assert_eq!(
+        dependent["returnType"]["predicate"]["right"],
+        json!({"tag":"argument","index":1})
+    );
+    // 非公開の標準の宣言を除いて在庫を成功させる退行も捕まえる。
+    assert!(
+        wire["functions"]
+            .as_object()
+            .unwrap()
+            .values()
+            .any(|f| f["visibility"] == "private"
+                && f["name"].as_str().unwrap().starts_with("Benitoite."))
+    );
+}
+
+// 関門: 元の欄の型・全体へ移した述語・別名の境界を、実際の在庫の出力で守る。
+// 署名だけの例では消された欄の篩を検出できない。読者と準備は署名の試験と共有する。
+// 受理の表と同じ試験で、発行済みの PathBases の偽造につながる欄を拒否する。
+#[test]
+fn inventory_reads_refined_fields_and_aliases() {
+    use benitoite::types::refine::{Pred, Term, TermVar};
+    let p = Project::new();
+    p.write("main.bnt", "import People\n");
+    let plain = "public record Person\n name: String\nend record\n";
+    let source = format!(
+        "{plain}\npublic record Span\n low: Integer{{l | 0 <= l}}\n high: Integer{{h | low <= h}}\nend record\npublic type Window = Span{{s | Span.high(s) - Span.low(s) <= 10}}\n"
+    );
+    p.write("People.bnt", &source);
+    let mut c = config();
+    c["targets"][0]["type"] = json!("People.Span");
+    let inv = derive_inventory::inventory(&p.0, &c, &serde_json::to_vec(&c).unwrap()).unwrap();
+    let wire: Value = serde_json::from_str(&derive_inventory::to_string(&inv).unwrap()).unwrap();
+    let collected = collect_declarations(&p.entry(), &RealFs);
+    let original = collected.inventory.unwrap();
+    let reader = InventoryTypeReader(&original);
+    let span = reader.binding("People.Span");
+    let fields = original.types.record_field_types.get(span).unwrap();
+    let record = &wire["records"]["People.Span"];
+    for (field, ty) in record["fields"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .zip(&fields.types)
+    {
+        assert_eq!(&reader.ty(&field["type"]), ty);
+    }
+    assert_eq!(record["fields"].as_array().unwrap().len(), 2);
+    // Lean の record の欄の文脈と同じく、自己は0、前の欄は1である。
+    assert_eq!(
+        reader.predicate(&record["fields"][0]["type"]["predicate"]),
+        Pred::Le(Term::Integer(0), Term::Var(TermVar::Bound(0)))
+    );
+    assert_eq!(
+        reader.predicate(&record["fields"][1]["type"]["predicate"]),
+        Pred::Le(Term::Var(TermVar::Bound(1)), Term::Var(TermVar::Bound(0)))
+    );
+    assert_eq!(
+        reader.predicate(&record["recordPredicate"]),
+        *original.types.record_refinements.get(span).unwrap()
+    );
+    assert_ne!(record["recordPredicate"]["tag"], "true");
+    // 全体の述語の項は名前の文字列ではなく、自己を対象にした欄の射影である。
+    assert_eq!(record["recordPredicate"]["left"]["right"]["tag"], "field");
+    assert_eq!(
+        record["recordPredicate"]["left"]["right"]["of"],
+        json!({"tag":"self"})
+    );
+    let plain_row = wire["records"]["People.Person"].clone();
+    assert!(plain_row.get("recordPredicate").is_none());
+    p.write("People.bnt", plain);
+    let plain_inv =
+        derive_inventory::inventory(&p.0, &config(), &serde_json::to_vec(&config()).unwrap())
+            .unwrap();
+    assert_eq!(plain_inv["records"]["People.Person"], plain_row);
+    assert_eq!(
+        plain_row
+            .as_object()
+            .unwrap()
+            .keys()
+            .map(String::as_str)
+            .collect::<std::collections::BTreeSet<_>>(),
+        std::collections::BTreeSet::from([
+            "type",
+            "module",
+            "name",
+            "span",
+            "public",
+            "package",
+            "visibility",
+            "opaque",
+            "canConstruct",
+            "canInspect",
+            "typeParams",
+            "fields",
+            "dependencies"
+        ])
+    );
+    c["targets"][0]["type"] = json!("People.Person");
+    for field in ["Scope.PathBases", "List[Scope.PathBases]", "Bases"] {
+        p.write("People.bnt",&format!("import Benitoite.Unofficial.Scope\npublic type Bases = Scope.PathBases\npublic record Person\n name: {field}\nend record\n"));
+        let collected = collect_declarations(&p.entry(), &RealFs);
+        assert!(
+            collected.inventory.is_some(),
+            "{field}: {:?}",
+            collected.diagnostics
+        );
+        let error =
+            derive_inventory::inventory(&p.0, &c, &serde_json::to_vec(&c).unwrap()).unwrap_err();
+        assert!(
+            error
+                .to_string()
+                .contains("unsupported JSON field type: PathBases"),
+            "{field}: {error}"
+        );
+    }
+    p.write("People.bnt", &source);
+    c["targets"][0]["type"] = json!("People.Window");
+    let alias = derive_inventory::inventory(&p.0, &c, &serde_json::to_vec(&c).unwrap()).unwrap();
+    let alias: Value = serde_json::from_str(&derive_inventory::to_string(&alias).unwrap()).unwrap();
+    let target = &alias["targets"][0];
+    assert_eq!(target["type"], "People.Window");
+    assert_eq!(target["baseRecord"], "People.Span");
+    let alias_type = reader.ty(&target["aliasType"]);
+    assert_eq!(
+        &alias_type,
+        original
+            .types
+            .alias_types
+            .get(reader.binding("People.Window"))
+            .unwrap()
+    );
+    let benitoite::types::Ty::Refined(refined) = alias_type else {
+        panic!("expected a refined alias")
+    };
+    assert_eq!(refined.binder().0, "s");
+    let field = |position| {
+        benitoite::types::refine::Term::Field(
+            benitoite::types::refine::FieldRef {
+                owner: span,
+                constructor: span,
+                position,
+                result: benitoite::types::refine::Sort::Integer,
+            },
+            Box::new(Term::Var(TermVar::Bound(0))),
+        )
+    };
+    assert_eq!(
+        refined.pred(),
+        &Pred::Le(
+            Term::Add(Box::new(field(1)), Box::new(Term::Neg(Box::new(field(0))))),
+            Term::Integer(10)
+        )
+    );
+    assert_eq!(
+        refined.base(),
+        &original.types.decl_types.get(span).unwrap().ret
+    );
+    assert_eq!(target["aliasType"]["predicate"]["tag"], "le");
+    assert_eq!(target["aliasType"]["predicate"]["left"]["tag"], "add");
+    assert_eq!(
+        target["aliasType"]["predicate"]["left"]["left"]["record"],
+        "People.Span"
+    );
+    assert_eq!(target["fields"], record["fields"]);
+    assert_eq!(target["recordPredicate"], record["recordPredicate"]);
+    p.write("People.bnt",&format!("{source}\npublic record Box[T]\n value: T\n n: Integer\nend record\npublic type WindowBox[A] = Box[A]{{b | 0 <= Box.n(b)}}\npublic type IntegerBox = Box[Integer]{{b | 0 <= Box.n(b)}}\n"));
+    for (name, expected, parameters) in [
+        (
+            "WindowBox",
+            json!({"tag":"parameter","index":0}),
+            json!([{"name":"A","kind":{"tag":"value"},"builtin":null}]),
+        ),
+        (
+            "IntegerBox",
+            json!({"tag":"application","head":{"tag":"named","name":"Benitoite.Integer.Integer"},"arguments":[],"ix":{"fixed":"top"}}),
+            json!([]),
+        ),
+    ] {
+        c["targets"][0]["type"] = json!(format!("People.{name}"));
+        let generic =
+            derive_inventory::inventory(&p.0, &c, &serde_json::to_vec(&c).unwrap()).unwrap();
+        assert_eq!(
+            generic["targets"][0]["fields"][0]["type"], expected,
+            "{name}"
+        );
+        assert_eq!(generic["targets"][0]["typeParams"], parameters, "{name}");
+        assert_eq!(generic["targets"][0]["baseRecord"], "People.Box");
+        assert!(generic["targets"][0].get("recordPredicate").is_none());
+    }
+}
+
 #[test]
 fn inventory_json_preserves_resolved_types_order_spans_and_input_hashes() {
     let p = Project::new();
@@ -323,14 +1326,22 @@ fn inventory_json_preserves_resolved_types_order_spans_and_input_hashes() {
     let source = "import Other as O\r\n// 日本語\r\npublic type Text = String\r\npublic record Person\r\n name: Text\r\n address: O.Address\r\n history: List[Option[Map[String, O.Address]]]\r\n opaque: function(value: Integer) -> Integer\r\nend record\r\nfunction pending() -> Unit\r\n missingGenerated()\r\nend function\r\n";
     p.write("People.bnt", source);
     p.write(
-        "Helpers.bnt",
+        "package.bnt",
+        "dependency Kit\npath \"deps/toolkit\"\nend dependency\n",
+    );
+    p.write(
+        "deps/toolkit/package.bnt",
+        "language \"0.0.14\"\npackage Toolkit\nend package\n",
+    );
+    p.write(
+        "deps/toolkit/Helpers.bnt",
         "public function text(value: String) -> String\n return missingGenerated()\nend function\n",
     );
     let mut c = config();
-    c["targets"][0]["fields"] = json!({"name":{"encode":"Helpers.text","decode":"Helpers.text"},"opaque":{"encode":"Benitoite.Unofficial.Failure.toResult","decode":"Benitoite.Unofficial.Failure.toResult"}});
+    c["targets"][0]["fields"] = json!({"name":{"encode":"Kit.Helpers.text","decode":"Kit.Helpers.text"},"opaque":{"encode":"Benitoite.Unofficial.Failure.toResult","decode":"Benitoite.Unofficial.Failure.toResult"}});
     let bytes = serde_json::to_vec(&c).unwrap();
     let first = derive_inventory::inventory(&p.0, &c, &bytes).unwrap();
-    assert_eq!(first["version"], 4);
+    assert_eq!(first["version"], 5);
     let target = &first["targets"][0];
     let failure = &target["customFunctions"]["Benitoite.Unofficial.Failure.toResult"];
     assert_eq!(failure["name"], "Benitoite.Failure.toResult");
@@ -350,12 +1361,11 @@ fn inventory_json_preserves_resolved_types_order_spans_and_input_hashes() {
         .unwrap();
     assert_eq!(module["imports"][0]["alias"], "O");
     assert_eq!(module["imports"][0]["module"], "Other");
+    let helper = &target["customFunctions"]["Kit.Helpers.text"];
+    assert_eq!(helper["name"], "Kit.Helpers.text");
+    assert_eq!(helper["signature"]["params"][0]["name"], "value");
     assert_eq!(
-        target["customFunctions"]["Helpers.text"]["signature"]["params"][0]["name"],
-        "value"
-    );
-    assert_eq!(
-        target["customFunctions"]["Helpers.text"]["signature"]["returnType"],
+        helper["signature"]["returnType"],
         json!({"tag":"application","head":{"tag":"named","name":"Benitoite.String.String"},"arguments":[],"ix":{"fixed":"top"}})
     );
     assert_eq!(target["module"], "People");
@@ -400,6 +1410,26 @@ fn inventory_json_preserves_resolved_types_order_spans_and_input_hashes() {
             .unwrap()["sha256"],
         "e5f5146f75423577203b7e707855332fdffef15df5012d6144df19a476867a72"
     );
+    let inputs = first["inputs"].as_array().unwrap();
+    for (path, sha256) in [
+        (
+            "package.bnt",
+            "a5481cdb9a969e6f456ae8a7efb5069b529d771eeae0d8dd02f54f9802b092d6",
+        ),
+        (
+            "deps/toolkit/package.bnt",
+            "dce6c093193ba8c93ce50ee5d8edb49153973df141128ee5ac4f21962d58e840",
+        ),
+        (
+            "deps/toolkit/Helpers.bnt",
+            "d49a9496be9b982efa9b58da2f129dc273e86117c0729546d2ed115101800c13",
+        ),
+    ] {
+        assert_eq!(
+            inputs.iter().find(|input| input["path"] == path),
+            Some(&json!({"path": path, "sha256": sha256, "kind": "file"})),
+        );
+    }
     assert_eq!(
         first["records"]["Other.Address"]["fields"][0]["name"],
         "city"
@@ -616,7 +1646,7 @@ end function
     );
     let c = config();
     let inv = derive_inventory::inventory(&p.0, &c, &serde_json::to_vec(&c).unwrap()).unwrap();
-    assert_eq!(inv["version"], 4);
+    assert_eq!(inv["version"], 5);
     let path = json!({"fixed":{"path":{"tree":["data"]}}});
     let fields = &inv["targets"][0]["fields"];
     assert_eq!(fields[0]["type"]["ix"], path);
@@ -870,24 +1900,28 @@ fn file_uses_loading_merges_functions_and_rejects_config_declarations() {
         files.push((path, body.as_bytes()));
         // 最初の要素を入口にする公開 API の規則を保つ。
         files.sort_by_key(|(name, _)| *name != "main.bnt");
-        let result = pipeline::check_files(
-            &files,
-            CheckOptions {
-                require_main: true,
-                deny_warnings: false,
-            },
-        );
+        let options = CheckOptions {
+            require_main: true,
+            deny_warnings: false,
+        };
+        let result = if path == "package.bnt" {
+            pipeline::check_files_in_project(&files, options)
+        } else {
+            pipeline::check_files(&files, options)
+        };
         let errors: Vec<_> = result.diagnostics.iter().filter(|d| d.is_error()).collect();
         assert_eq!(
-            errors.iter().filter_map(|d| d.code).collect::<Vec<_>>(),
-            expected.into_iter().collect::<Vec<_>>(),
+            errors.iter().map(|d| d.code).collect::<Vec<_>>(),
+            expected.into_iter().map(Some).collect::<Vec<_>>(),
             "{path}: {errors:?}"
         );
         assert_eq!(result.program.is_some(), expected.is_none());
         if let Some(error) = errors.first() {
             let span = error.primary.as_ref().unwrap().span;
+            let source = result.sources.get(span.file).unwrap();
+            assert_eq!(source.name(), path);
             assert_eq!(span.start.0, 0);
-            assert!(span.end.0 >= 4);
+            assert_eq!(span.end.0, u32::try_from("uses Log".len()).unwrap());
         }
     }
     let result = pipeline::check_text(
@@ -1442,7 +2476,7 @@ fn diagnosed_binding_recovery_preserves_own_contracts() {
 }
 
 // 関門: 複合型の未知の部分と、既知の外側・別の欄・宣言した結果の誤りを区別する。
-// C1の単純な束縛では、要素や関数の部分がzonkで失われる退行を捕まえられない。
+// 単純な束縛では、要素や関数の部分がzonkで失われる退行を捕まえられない。
 // 公開の検査入口を使い、原因の位置と独立した誤りの位置を固定する。
 #[test]
 fn diagnosed_recovery_preserves_partial_structure() {

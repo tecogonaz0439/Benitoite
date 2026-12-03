@@ -1,0 +1,25 @@
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function needEq(a: Integer, b: Integer{v | v = a}) -> Unit
+  ()
+end function
+function lt(a: Integer, b: Integer{v | a < v}) -> Unit
+  ()
+end function
+function pick(a: Integer, b: Integer) -> Integer{v | v = b}
+  return b
+end function
+function idf(x: Integer) -> Integer{v | v = x}
+  return x
+end function
+function g() -> Integer
+  return 0
+end function
+function lt3(a: Integer, b: Integer, c: Integer{v | b < v}) -> Unit
+  ()
+end function
+function main() -> Unit
+  bind h <- lt3(a: 0, c: _, b: 5)
+  h(c: 1)
+end function

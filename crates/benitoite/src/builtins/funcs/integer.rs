@@ -1,4 +1,4 @@
-//! 整数の変換と演算（設計書 01-04「Integer」「型の変換」、03-06「Integer」）。
+//! 整数の変換と演算（設計書 01-04「Integer」「Type conversions」、03-06「Integer」）。
 
 use crate::builtins::iface::{BuiltinDecl, builtin};
 use crate::runtime::RuntimeError;
@@ -30,7 +30,7 @@ builtin! {
     name = "Integer.toFloat",
     pure fn to_float(ctx, n: i64) -> f64 {
         let _ = ctx;
-        // i64 の全範囲は f64 の有限範囲に収まる（設計書 01-04「型の変換」）。
+        // i64 の全範囲は f64 の有限範囲に収まる（設計書 01-04「Type conversions」）。
         Ok(n as f64)
     }
 }
@@ -179,7 +179,7 @@ pub const DECLS: &[BuiltinDecl] = &[
     shift_right_unsigned::DECL,
 ];
 
-// シフトの量は値の幅で検査し、引数の位置は 0 から数える（設計書 01-04「ビット演算（初回リリース版）」）。
+// シフトの量は値の幅で検査し、引数の位置は 0 から数える（設計書 01-04「Bitwise operations (first release)」）。
 pub(super) fn shift_amount(n: i64, maximum: u32, function: &'static str) -> Result<u32, Stop> {
     u32::try_from(n)
         .ok()

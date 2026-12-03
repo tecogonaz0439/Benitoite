@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 9,
   "inputs": [
     {
       "group": "golden",
@@ -7,6 +7,7 @@
       "matches": [
         {
           "node": 1,
+          "rangeParams": [],
           "scrutineeTy": {
             "fn": {
               "names": [
@@ -44,23 +45,30 @@
               "guarded": false
             }
           ],
-          "coverageView": [],
+          "coverageView": [
+            "Benitoite.IOErrorKind.IOErrorKind",
+            "Benitoite.NetworkErrorKind.NetworkErrorKind",
+            "Benitoite.Json.ParseError",
+            "Benitoite.Csv.ParseError",
+            "Benitoite.Json.Codec.ConversionError"
+          ],
           "package": "author"
         }
       ],
       "bindings": [
         {
           "node": 2,
+          "rangeParams": [],
           "kind": "bind",
           "ty": {
             "data": {
-              "name": "Pair",
+              "name": "Fixture.Pair",
               "args": []
             }
           },
           "pattern": {
             "record": {
-              "name": "Pair",
+              "name": "Fixture.Pair",
               "n": 2,
               "positions": [
                 1,
@@ -72,7 +80,13 @@
               ]
             }
           },
-          "coverageView": [],
+          "coverageView": [
+            "Benitoite.IOErrorKind.IOErrorKind",
+            "Benitoite.NetworkErrorKind.NetworkErrorKind",
+            "Benitoite.Json.ParseError",
+            "Benitoite.Csv.ParseError",
+            "Benitoite.Json.Codec.ConversionError"
+          ],
           "package": "author"
         }
       ]

@@ -1,0 +1,134 @@
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function needEq(a: Integer, b: Integer{v | v = a}) -> Unit
+  ()
+end function
+function lt(a: Integer, b: Integer{v | a < v}) -> Unit
+  ()
+end function
+function pick(a: Integer, b: Integer) -> Integer{v | v = b}
+  return b
+end function
+function idf(x: Integer) -> Integer{v | v = x}
+  return x
+end function
+function g() -> Integer
+  return 0
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+function two[T](a: T, b: T) -> T
+  return a
+end function
+function snd[T](a: T, b: T) -> T
+  return b
+end function
+function f(m: Integer{v | 0 < v}, x: Integer) -> Unit
+  bind y0 <- m
+  bind y1 <- if x < 1 then y0 else m end if
+  bind y2 <- if x < 2 then y1 else m end if
+  bind y3 <- if x < 3 then y2 else m end if
+  bind y4 <- if x < 4 then y3 else m end if
+  bind y5 <- if x < 5 then y4 else m end if
+  bind y6 <- if x < 6 then y5 else m end if
+  bind y7 <- if x < 7 then y6 else m end if
+  bind y8 <- if x < 8 then y7 else m end if
+  bind y9 <- if x < 9 then y8 else m end if
+  bind y10 <- if x < 10 then y9 else m end if
+  bind y11 <- if x < 11 then y10 else m end if
+  bind y12 <- if x < 12 then y11 else m end if
+  bind y13 <- if x < 13 then y12 else m end if
+  bind y14 <- if x < 14 then y13 else m end if
+  bind y15 <- if x < 15 then y14 else m end if
+  bind y16 <- if x < 16 then y15 else m end if
+  bind y17 <- if x < 17 then y16 else m end if
+  bind y18 <- if x < 18 then y17 else m end if
+  bind y19 <- if x < 19 then y18 else m end if
+  bind y20 <- if x < 20 then y19 else m end if
+  bind y21 <- if x < 21 then y20 else m end if
+  bind y22 <- if x < 22 then y21 else m end if
+  bind y23 <- if x < 23 then y22 else m end if
+  bind y24 <- if x < 24 then y23 else m end if
+  bind y25 <- if x < 25 then y24 else m end if
+  bind y26 <- if x < 26 then y25 else m end if
+  bind y27 <- if x < 27 then y26 else m end if
+  bind y28 <- if x < 28 then y27 else m end if
+  bind y29 <- if x < 29 then y28 else m end if
+  bind y30 <- if x < 30 then y29 else m end if
+  bind y31 <- if x < 31 then y30 else m end if
+  bind y32 <- if x < 32 then y31 else m end if
+  bind y33 <- if x < 33 then y32 else m end if
+  bind y34 <- if x < 34 then y33 else m end if
+  bind y35 <- if x < 35 then y34 else m end if
+  bind y36 <- if x < 36 then y35 else m end if
+  bind y37 <- if x < 37 then y36 else m end if
+  bind y38 <- if x < 38 then y37 else m end if
+  bind y39 <- if x < 39 then y38 else m end if
+  bind y40 <- if x < 40 then y39 else m end if
+  bind y41 <- if x < 41 then y40 else m end if
+  bind y42 <- if x < 42 then y41 else m end if
+  bind y43 <- if x < 43 then y42 else m end if
+  bind y44 <- if x < 44 then y43 else m end if
+  bind y45 <- if x < 45 then y44 else m end if
+  bind y46 <- if x < 46 then y45 else m end if
+  bind y47 <- if x < 47 then y46 else m end if
+  bind y48 <- if x < 48 then y47 else m end if
+  bind y49 <- if x < 49 then y48 else m end if
+  bind y50 <- if x < 50 then y49 else m end if
+  bind y51 <- if x < 51 then y50 else m end if
+  bind y52 <- if x < 52 then y51 else m end if
+  bind y53 <- if x < 53 then y52 else m end if
+  bind y54 <- if x < 54 then y53 else m end if
+  bind y55 <- if x < 55 then y54 else m end if
+  bind y56 <- if x < 56 then y55 else m end if
+  bind y57 <- if x < 57 then y56 else m end if
+  bind y58 <- if x < 58 then y57 else m end if
+  bind y59 <- if x < 59 then y58 else m end if
+  bind y60 <- if x < 60 then y59 else m end if
+  bind y61 <- if x < 61 then y60 else m end if
+  bind y62 <- if x < 62 then y61 else m end if
+  bind y63 <- if x < 63 then y62 else m end if
+  bind y64 <- if x < 64 then y63 else m end if
+  bind y65 <- if x < 65 then y64 else m end if
+  bind y66 <- if x < 66 then y65 else m end if
+  bind y67 <- if x < 67 then y66 else m end if
+  bind y68 <- if x < 68 then y67 else m end if
+  bind y69 <- if x < 69 then y68 else m end if
+  bind y70 <- if x < 70 then y69 else m end if
+  bind y71 <- if x < 71 then y70 else m end if
+  bind y72 <- if x < 72 then y71 else m end if
+  bind y73 <- if x < 73 then y72 else m end if
+  bind y74 <- if x < 74 then y73 else m end if
+  bind y75 <- if x < 75 then y74 else m end if
+  bind y76 <- if x < 76 then y75 else m end if
+  bind y77 <- if x < 77 then y76 else m end if
+  bind y78 <- if x < 78 then y77 else m end if
+  bind y79 <- if x < 79 then y78 else m end if
+  bind y80 <- if x < 80 then y79 else m end if
+  bind y81 <- if x < 81 then y80 else m end if
+  bind y82 <- if x < 82 then y81 else m end if
+  bind y83 <- if x < 83 then y82 else m end if
+  bind y84 <- if x < 84 then y83 else m end if
+  bind y85 <- if x < 85 then y84 else m end if
+  bind y86 <- if x < 86 then y85 else m end if
+  bind y87 <- if x < 87 then y86 else m end if
+  bind y88 <- if x < 88 then y87 else m end if
+  bind y89 <- if x < 89 then y88 else m end if
+  bind y90 <- if x < 90 then y89 else m end if
+  bind y91 <- if x < 91 then y90 else m end if
+  bind y92 <- if x < 92 then y91 else m end if
+  bind y93 <- if x < 93 then y92 else m end if
+  bind y94 <- if x < 94 then y93 else m end if
+  bind y95 <- if x < 95 then y94 else m end if
+  bind y96 <- if x < 96 then y95 else m end if
+  bind y97 <- if x < 97 then y96 else m end if
+  bind y98 <- if x < 98 then y97 else m end if
+  bind y99 <- if x < 99 then y98 else m end if
+  bind y100 <- if x < 100 then y99 else m end if
+  needPositive(n: y100)
+end function
+function main() -> Unit
+  ()
+end function

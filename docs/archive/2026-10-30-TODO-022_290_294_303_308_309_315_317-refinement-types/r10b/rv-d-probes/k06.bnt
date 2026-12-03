@@ -1,0 +1,13 @@
+record Span
+  low: Integer
+  high: Integer{h | low <= h}
+end record
+function need(s: Span{x | Span.low(x) <= Span.high(x)}) -> Unit
+  ()
+end function
+function app(g: function(low: Integer, high: Integer{h | low <= h}) -> Span) -> Unit
+  need(s: g(low: 1, high: 5))
+end function
+function main() -> Unit
+  ()
+end function

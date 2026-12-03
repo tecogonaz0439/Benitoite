@@ -1,4 +1,4 @@
-// spec: 01-03 修飾された名前の解決
+// spec: 01-03 Resolution of qualified names
 function main() -> Unit
   bind _ <- List.mapFrom([1], lambda(value) return value end lambda, 0, [])
   return ()

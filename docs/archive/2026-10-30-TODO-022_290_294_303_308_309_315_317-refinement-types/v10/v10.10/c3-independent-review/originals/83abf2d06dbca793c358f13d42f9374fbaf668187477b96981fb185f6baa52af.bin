@@ -1,0 +1,6 @@
+// spec: 01-03 Resolution of unqualified names
+import Benitoite.Unofficial.IO.Console
+
+function invalid() -> Unit uses Console.Write, Integer
+  return ()
+end function

@@ -1,0 +1,17 @@
+{
+  "planSha256": "ed3674a6c83cc282667a44a6746a51e4badfb997f78c2cf190b17360ae3bb17f",
+  "bodyLimitsSha256": "bdd6cb62b3cbbc99506cf12392c93cdb5750f809b691b2d7bf7089335993d1b4",
+  "partsSha256": "1b5c745b56a45de54d28edc983eab023917af12c0dc9f357fe86a7c626d65d50",
+  "scriptSha256": "eaf9c2fcf5d8e1e759a12785f9bea2685f79fdc658af074789cd409ac259b1ab",
+  "candidateCommit": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "candidateTree": "498a7086df56c14e50801f92925781d4a398b79f",
+  "run": "f-final-c3-20261202",
+  "stage08ReceiptSha256": "09cb2601803dadffa491dfc82c0fa06802300240a30450e2866bf85ff0129477",
+  "approvalStatus": "approved",
+  "approvalAuthority": "operator",
+  "reviewer": "Codex（取りまとめ、C3のV10.06〜.08の完了と実計画を照合）",
+  "date": "2026-12-02T19:41:07+09:00",
+  "scopeDecision": "C3で入力束を配布し、M1はsurface-all-0000、Intelはsurface-all-0001、中央はsurface-all-0002を各一回実行する。各機40入力、並列数1。三機の実測が揃ったら正式全件の範囲と所要を設計者に提示する。",
+  "timing": "C2で観測した各40入力の試行はM1が108秒、Intelが182秒、中央が149秒。C3の実時間と空きはこの試行で測る。配布・読戻しを含め約10〜20分を見込む。",
+  "retryPolicy": "none"
+}

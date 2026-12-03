@@ -1,0 +1,14 @@
+function idT[T](x: T) -> T
+ return x
+end function
+function build() -> Boolean
+ bind x <- match true with
+ case true -> block bind n <- 2
+ Option.Some(n + 3) end block
+ case false -> Option.Some(5)
+ end match
+ return idT(x) = Option.Some(5)
+end function
+function main() -> Unit
+ ()
+end function

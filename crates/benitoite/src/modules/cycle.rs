@@ -1,4 +1,4 @@
-//! 明示の積み重ねによる依存グラフの探索（設計書 02-04「依存グラフと循環の検出」）。
+//! 明示の積み重ねによる依存グラフの探索（設計書 02-04「Dependency graph and cycle detection」）。
 
 use std::collections::BTreeMap;
 
@@ -22,7 +22,7 @@ pub(super) fn detect(modules: &ModuleTable, asts: &[ast::Module]) -> Vec<Diagnos
         .map(|import| (import.id, find::import_span(import)))
         .collect();
     // active は道筋の位置、done は探索済みの印。平行する import の辺も一つずつ辿る
-    // （設計書 02-04「依存グラフと循環の検出」）。
+    // （設計書 02-04「Dependency graph and cycle detection」）。
     let mut active = BTreeMap::new();
     let mut done = std::collections::BTreeSet::new();
     for root in modules.iter() {

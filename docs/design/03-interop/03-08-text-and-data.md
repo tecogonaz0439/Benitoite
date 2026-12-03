@@ -1,74 +1,74 @@
-# テキストとデータの処理
+# Text and data processing
 
-## 目的と範囲
+## Purpose and scope
 
-テキストとデータを扱う純粋なモジュール（`Benitoite.Path`・`Benitoite.Json`・`Benitoite.Regex`・`Benitoite.Csv`・`Benitoite.Time`・`Benitoite.Encoding`・`Benitoite.Hash`）の範囲、型、関数を定める。
+Specifies the scope, types, and functions of pure modules for text and data processing (`Benitoite.Path`, `Benitoite.Json`, `Benitoite.Regex`, `Benitoite.Csv`, `Benitoite.Time`, `Benitoite.Encoding`, and `Benitoite.Hash`).
 
-各モジュールの実装に使うクレートも示す。
+Also identifies the crates used to implement each module.
 
-## 前提
+## Background
 
-本章のモジュールは、どれも IO を行わない純粋なモジュールであり、prelude に入らない。使うには `import Benitoite.Unofficial.Json` のように取り込む（[標準ライブラリ](03-06-stdlib.md)の「名前空間と prelude（初回リリース版）」）。ファイルを読み書きする操作は[IO のモジュール](03-07-io-modules.md)の `File` で行い、本章のモジュールは読み書きした文字列やバイト列を扱う。標準ライブラリの作り方は[ライブラリの構成](03-01-library-structure.md)で定める。
+All modules in this chapter are pure modules that perform no IO and are not included in the prelude. To use them, import them as `import Benitoite.Unofficial.Json` ("Namespace and prelude (first release)" in [Standard library](03-06-stdlib.md)). File reading and writing operations are performed by `File` in [IO modules](03-07-io-modules.md), while the modules in this chapter operate on strings and byte sequences read or written. How the standard library is built is specified in [Library structure](03-01-library-structure.md).
 
-## 仕様
+## Specification
 
-関数一覧の表の `f(a, b)` は、関数とパラメータを示す記法である。実際のコードでは、複数の引数を取る通常の関数は宣言のパラメータ名を付けて名前付きで呼ぶ。
+The notation `f(a, b)` in function tables shows functions and their parameters. In actual code, ordinary functions taking multiple arguments are called with named arguments using their declared parameter names.
 
-### 各モジュールの範囲
+### Scope of each module
 
-初回リリース版では、本章のモジュールはどれも非公式のモジュールであり、`import Benitoite.Unofficial.Json` の形で取り込む（[標準ライブラリ](03-06-stdlib.md)の「標準のモジュールと非公式のモジュール（初回リリース版）」）。本章は、`Unofficial` を挟まない名前（`Benitoite.Json`）で書く。
+In the first release, all modules in this chapter are unofficial modules imported as `import Benitoite.Unofficial.Json` ("Standard modules and unofficial modules (first release)" in [Standard library](03-06-stdlib.md)). This chapter refers to them without `Unofficial` (`Benitoite.Json`).
 
-【方針】各モジュールには、次の機能を入れる。
+[Provisional] Each module includes the following capabilities:
 
-| モジュール | 機能 | 実装 |
+| Module | Capabilities | Implementation |
 |---|---|---|
-| `Benitoite.Path` | パスの結合、親のディレクトリ・ファイルの名前・拡張子への分解、正規化（`.` と `..` の除去）。文字列の操作だけを行い、ファイルシステムを読まない | Rust の標準ライブラリ |
-| `Benitoite.Json` | JSON の値を表す型、文字列からの解析、文字列化（整形あり・なし） | `serde_json`・`serde_core` |
-| `Benitoite.Regex` | 正規表現の値の型（組み立てると失敗しうるので `Result` で返す）、照合、検索、置換、分割 | `regex` |
-| `Benitoite.Csv` | CSV の解析と書き出し | `csv-core` |
-| `Benitoite.Time` | 時刻の型、ISO 8601 の形の書式と解析、UTC と時差（オフセット）での表示 | `jiff` |
-| `Benitoite.Encoding` | Base64 の符号化と復号（`Bytes` と `String` の間）。16 進数は `Bytes.toHex`・`Bytes.fromHex`（[標準ライブラリ](03-06-stdlib.md)）で行う | `base64` |
+| `Benitoite.Path` | Joining paths, splitting into parent directory / file name / extension, normalization (removing `.` and `..`); string operations only, without reading the filesystem | Rust standard library |
+| `Benitoite.Json` | Type representing JSON values, parsing from strings, stringifying (compact and pretty-printed) | `serde_json`, `serde_core` |
+| `Benitoite.Regex` | Regular expression value type (construction returns `Result` because it can fail), matching, searching, replacing, splitting | `regex` |
+| `Benitoite.Csv` | Parsing and formatting CSV | `csv-core` |
+| `Benitoite.Time` | Time types, ISO 8601 formatting and parsing, display in UTC and with offsets | `jiff` |
+| `Benitoite.Encoding` | Base64 encoding and decoding (between `Bytes` and `String`); hexadecimal conversion uses `Bytes.toHex` and `Bytes.fromHex` ([Standard library](03-06-stdlib.md)) | `base64` |
 | `Benitoite.Hash` | SHA-256 | `sha2` |
 
-- 【方針】`Benitoite.Regex` は、照合の時間が入力の長さに比例するエンジン（`regex` クレート）を使う。このクレートは、先読み・後読みと後方参照を持たない代わりに、最悪の場合の照合の時間を、正規表現の大きさと入力の長さの積に比例する範囲に抑える（`regex` クレートの README）。利用者が渡した正規表現で、照合の時間が爆発することはない。
-- 【方針】`Benitoite.Time` は、IANA のタイムゾーンの名前（`Asia/Tokyo` など）を扱わない。時刻は UTC と、時差を指定した表示だけで扱う。
-- UTF-8 以外の文字コードとの変換は、初回リリース版に含めない。
+- [Provisional] `Benitoite.Regex` uses an engine (`regex` crate) whose matching time is linear in input length. In exchange for omitting lookahead, lookbehind, and backreferences, this crate bounds worst-case matching time proportionally to the product of regex size and input length (`regex` crate README). Matching time therefore never explodes on user-supplied regular expressions.
+- [Provisional] `Benitoite.Time` does not handle IANA time-zone names (such as `Asia/Tokyo`); time is handled only in UTC and with explicit offsets.
+- Conversion to and from character encodings other than UTF-8 is excluded from the first release.
 
-【方針】初回リリース版には、gzip、URL の解析、YAML・TOML・XML、SQLite を入れない。
+[Provisional] gzip, URL parsing, YAML/TOML/XML, and SQLite are excluded from the first release.
 
-### 共通の規則
+### Common rules
 
-【方針】本章のモジュールに共通する規則は次のとおりである。
+[Provisional] Rules common to all modules in this chapter are as follows:
 
-- 本章の型は、モジュールの名前で修飾して書く（`Json.Value`、`Regex.Pattern`）。構成子は型の名前でも修飾して書く（`Json.Value.Null`）。レコードのフィールドは、型のモジュールの関数で取り出す（`Json.ParseError.line(e)`）。
-- 入力の形が正しくないことによる失敗は `Result.Error` で返す。失敗の値の型は、モジュールごとの `ParseError`・`ConversionError` のレコードか、人間が読める理由の `String` である。理由の文面は処理系の版によって変わりうる。
-- 文字列の位置は、名前に単位を含める（[基本型の意味論](../01-spec/01-04-types-basic.md)の「String」）。本章でバイト位置を返すものは、名前に `byte` を含める。
-- 本章の関数は、どれも純粋であり、エフェクトを持たない。関数を引数にとる関数だけが、受け取った関数のエフェクト変数を持つ。
+- Types in this chapter are written qualified by module name (`Json.Value`, `Regex.Pattern`), constructors are also qualified by type name (`Json.Value.Null`), and record fields are accessed via functions in the type's module (`Json.ParseError.line(e)`).
+- Failures caused by malformed input are returned as `Result.Error`. The failure value type is either a per-module `ParseError` or `ConversionError` record, or a human-readable reason `String`. Reason wording can vary across language implementation versions.
+- String positions include their unit in their names ("String" in [Basic types semantics](../01-spec/01-04-types-basic.md)). Functions in this chapter returning byte offsets include `byte` in their names.
+- All functions in this chapter are pure and carry no effects; only functions taking a function argument carry the callback's effect variable.
 
 ### Path
 
-【方針】`Benitoite.Path` は、パスを `String` のまま扱い、文字列の操作だけで結合と分解を行う。ファイルシステムを読まないので、シンボリックリンクを解決せず、パスが指すものがあるかも確かめない。区切りと根の書き方は、処理系を動かしている OS の規則に従う（Unix では `/`、Windows では `\` と `/` の両方を区切りとし、`C:` などの接頭辞を根の一部とする）。
+[Provisional] `Benitoite.Path` manipulates paths as `String` values using string operations alone. Because it does not read the filesystem, it neither resolves symbolic links nor checks whether a path exists. Separators and root syntax follow the rules of the OS running the language implementation (on Unix, `/`; on Windows, both `\` and `/` are separators and prefixes such as `C:` are part of the root).
 
-| 関数 | 型 | 値 |
+| Function | Type | Value |
 |---|---|---|
-| `Path.join(base, child)` | `function(base: String, child: String) -> String` | `base` の後に区切りを挟んで `child` を続けたパス。`base` が区切りで終わるときは区切りを重ねない。`base` が空なら `child`。`child` が絶対パスなら `child` |
-| `Path.joinAll(parts)` | `function(parts: List[String]) -> String` | `parts` を先頭から順に `Path.join` でつないだパス。空のリストなら `""` |
-| `Path.parent(p)` | `function(p: String) -> Option[String]` | 最後の構成要素を除いたパス。根だけのパスと空のパスなら `Option.None` |
-| `Path.fileName(p)` | `function(p: String) -> Option[String]` | 最後の構成要素。最後が `..` のとき、`.` だけのとき、根だけのとき、空のときは `Option.None` |
-| `Path.stem(p)` | `function(p: String) -> Option[String]` | `Path.fileName(p)` から、最後の `.` とその後を除いた部分。`.` で始まり、ほかに `.` を含まない名前（`.bashrc`）は、名前全体 |
-| `Path.extension(p)` | `function(p: String) -> Option[String]` | `Path.fileName(p)` の最後の `.` より後の部分（`.` を含まない）。拡張子がなければ `Option.None` |
-| `Path.withExtension(p, extension)` | `function(p: String, extension: String) -> String` | 拡張子を `extension` に替えたパス。`extension` が `""` なら拡張子を除く。ファイルの名前がないパス（空、根、`.`、最後が `..`）は、そのまま返す。`extension` が区切りを含むときは、実行時エラー（引数が定義域の外） |
-| `Path.isAbsolute(p)` | `function(p: String) -> Boolean` | 絶対パスか |
-| `Path.components(p)` | `function(p: String) -> List[String]` | 構成要素の並び。絶対パスでは、先頭に根（Unix では `/`）を置く。`.` の構成要素と、重なった区切りは除く |
-| `Path.normalize(p)` | `function(p: String) -> String` | `.` の構成要素を除き、`..` を直前の構成要素と打ち消したパス。打ち消す構成要素がない `..` は、相対パスでは残し、絶対パスでは除く。結果が空なら `"."` |
+| `Path.join(base, child)` | `function(base: String, child: String) -> String` | Path joining `child` after `base` with a separator; does not duplicate a separator if `base` ends with one; returns `child` if `base` is empty or `child` is absolute |
+| `Path.joinAll(parts)` | `function(parts: List[String]) -> String` | Path joining `parts` from front to back with `Path.join`; `""` for an empty list |
+| `Path.parent(p)` | `function(p: String) -> Option[String]` | Path with its final component removed; `Option.None` for a root-only path or empty path |
+| `Path.fileName(p)` | `function(p: String) -> Option[String]` | Final component; `Option.None` if ending in `..`, `.` alone, root only, or empty |
+| `Path.stem(p)` | `function(p: String) -> Option[String]` | `Path.fileName(p)` without the last `.` and what follows; names starting with `.` and containing no other `.` (`.bashrc`) return the whole name |
+| `Path.extension(p)` | `function(p: String) -> Option[String]` | Part of `Path.fileName(p)` after the last `.` (excluding `.`); `Option.None` if no extension |
+| `Path.withExtension(p, extension)` | `function(p: String, extension: String) -> String` | Path with extension replaced by `extension`; removes extension if `extension` is `""`; returns unchanged if the path has no file name (empty, root, `.`, ending in `..`); runtime error (argument out of domain) if `extension` contains a separator |
+| `Path.isAbsolute(p)` | `function(p: String) -> Boolean` | Whether the path is absolute |
+| `Path.components(p)` | `function(p: String) -> List[String]` | List of components; absolute paths start with the root (`/` on Unix); `.` components and redundant separators are removed |
+| `Path.normalize(p)` | `function(p: String) -> String` | Path with `.` components removed and `..` cancelling the preceding component; uncancelled `..` is kept in relative paths and dropped in absolute paths; returns `"."` if empty |
 
-- `Path.normalize` は字面だけで打ち消すので、シンボリックリンクを含むパスでは、ファイルシステムの上の同じ場所を指すとは限らない。シンボリックリンクを解決した絶対パスは `File.canonicalize`（[IO のモジュール](03-07-io-modules.md)）で得る。
-- `Path.join` は、`child` が空なら `base` の後に区切りを付けたパスを返す（`Path.join(base: "a", child: "")` は `"a/"`。`base` が空か区切りで終わるときは `base` のまま）。
-- 相対パスを絶対パスにするには、`Process.workingDirectory`（[IO のモジュール](03-07-io-modules.md)）と `Path.join` を組み合わせる。
+- Because `Path.normalize` cancels purely syntactically, paths containing symbolic links do not necessarily refer to the same filesystem location. Use `File.canonicalize` ([IO modules](03-07-io-modules.md)) for an absolute path with symbolic links resolved.
+- When `child` is empty, `Path.join` appends a separator after `base` (`Path.join(base: "a", child: "")` is `"a/"`; if `base` is empty or already ends with a separator, `base` is returned unchanged).
+- To convert a relative path to an absolute path, combine `Process.workingDirectory` ([IO modules](03-07-io-modules.md)) with `Path.join`.
 
 ### Json
 
-【方針】`Benitoite.Json` は、JSON の値を代数的データ型 `Json.Value` で表す。
+[Provisional] `Benitoite.Json` represents JSON values with algebraic data type `Json.Value`.
 
 ```text
 data Value
@@ -89,34 +89,34 @@ record ParseError
 end record
 ```
 
-【決定】`Json.ParseError` は `@extensible` を付けたレコードである。標準ライブラリの外からの `match` には、将来の形を覆うガードのない変数または `_` の分岐を必要とし、レコードパターンで分解する `bind` は拒否する。構築・更新・getter の契約と、現在の欄は変えない。欄の追加を互換とする保証は含まない（[代数的データ型とパターンマッチ](../01-spec/01-05-data-types.md)の「拡張可能な型」）。理由: 解析の失敗を表す型にも、既知の分解形だけを前提にしない使用条件を適用するためである。
+[Decision] `Json.ParseError` is a record annotated with `@extensible`. Using `match` outside the standard library requires an unguarded variable or `_` branch covering future shapes, and `bind` destructuring with a record pattern is rejected. Construction, update, and getter contracts and current fields are unchanged. Compatibility for adding fields is not guaranteed ("Extensible types" in [Algebraic data types and pattern matching](../01-spec/01-05-data-types.md)). Rationale: Applies the rule against assuming only known destructuring shapes to parse-failure types as well.
 
-【決定】`Json.ParseError` の `Trait.Show` の実装は、Json のモジュールに置く。同モジュールは `Benitoite.Trait` を import する。`Show.show` は `ParseError.message` の文字列をそのまま返し、行番号・列番号や引用符を加えない。
+[Decision] The `Trait.Show` implementation for `Json.ParseError` resides in the `Json` module, which imports `Benitoite.Trait`. `Show.show` returns `ParseError.message` directly without adding line/column numbers or quotes.
 
-- 小数点と指数を持たない数で、`Integer` の範囲に収まるものは `Json.Value.Integer`、それ以外の数は `Json.Value.Float` とする。`Float` の範囲も超える数は、解析の誤りとする。整数か浮動小数点かは数の元の字面で決めるので、`-0` は `Json.Value.Integer(0)`、`-0.0` は `Json.Value.Float(-0.0)` になる。絶対値が小さすぎて 0 に丸められる数は誤りにせず、符号を保った 0 の `Json.Value.Float` にする（`1e-400` は `Json.Value.Float(0.0)`、`-1e-400` は `Json.Value.Float(-0.0)`）。`Float.parse` と同じである（[基本型の意味論](../01-spec/01-04-types-basic.md)）。
-- オブジェクトは `Map` で表すので、メンバは鍵の順序で並ぶ。入力に同じ鍵が二つ以上あれば、後のメンバの値を使う（`Map.fromList` と同じ）。鍵はどの文字列でもよく、鍵の文字列によってメンバの値の読み方を変えない。
-- 入力に誤りが複数あるときは、入力の先頭から読んで最初の誤りを `Json.ParseError` として返す。捨てられる重複した鍵の値の中にある範囲外の数も誤りとする。
-- `Json.Value` は等値の型である。`Json.Value.Float` を含むので、鍵の型ではない。
-- `line` と `column` は 1 から数える。`column` は、その行の中の文字位置に 1 を足した値である。誤りの位置は、誤りを見つけた文字の位置である。ただし、数が `Float` の範囲を超える誤りは、その数の最初の文字の位置とする。入力が途中で終わった誤り（閉じていない配列・オブジェクト・文字列、値のない入力）は、入力の最後の文字の直後の位置とする。行の区切りは LF だけとする。
+- Numbers without a decimal point or exponent that fit in `Integer` become `Json.Value.Integer`; all other numbers become `Json.Value.Float`. Numbers exceeding `Float`'s range are parse errors. Integer vs. floating-point is determined from the original lexical form, so `-0` becomes `Json.Value.Integer(0)` and `-0.0` becomes `Json.Value.Float(-0.0)`. Numbers too small in magnitude that round to 0 are not errors and become signed zero `Json.Value.Float` (`1e-400` is `Json.Value.Float(0.0)`, `-1e-400` is `Json.Value.Float(-0.0)`), matching `Float.parse` ([Basic types semantics](../01-spec/01-04-types-basic.md)).
+- Because objects are represented as `Map`, members are ordered by key order. When the input contains duplicate keys, the later member's value is used (matching `Map.fromList`). Any string is accepted as a key, and key names never alter how member values are parsed.
+- When an input contains multiple errors, reading from the beginning reports the first error as `Json.ParseError`. Out-of-range numbers inside discarded duplicate-key values are still errors.
+- `Json.Value` is an equality type; because it contains `Json.Value.Float`, it is not a key type.
+- `line` and `column` are 1-based; `column` is the character position within the line plus 1. Error positions point to the character where the error was detected, except that numbers overflowing `Float` point to the first character of that number, and unexpected EOF errors (unclosed array, object, or string, or missing value) point immediately after the last character of input. Only LF is treated as a line break.
 
-| 関数 | 型 | 値 |
+| Function | Type | Value |
 |---|---|---|
-| `Json.parse(text)` | `function(text: String) -> Result[Json.Value, Json.ParseError]` | `text` を JSON として読んだ値。前後の空白を許す |
-| `Json.stringify(value)` | `function(value: Json.Value) -> String` | 空白を入れない JSON の文字列 |
-| `Json.stringifyPretty(value)` | `function(value: Json.Value) -> String` | 改行を入れ、入れ子ごとに 2 個の空白で字下げした JSON の文字列 |
-| `Json.get(value, k)` | `function(value: Json.Value, k: String) -> Option[Json.Value]` | `value` がオブジェクトなら、`k` のメンバの値。オブジェクトでないか、`k` がなければ `Option.None` |
-| `Json.at(value, index)` | `function(value: Json.Value, index: Integer) -> Option[Json.Value]` | `value` が配列なら、位置 `index`（0 から数える）の要素。配列でないか、範囲の外なら `Option.None` |
-| `Json.asString(value)` | `function(value: Json.Value) -> Option[String]` | `Json.Value.String` の中身 |
-| `Json.asInteger(value)` | `function(value: Json.Value) -> Option[Integer]` | `Json.Value.Integer` の中身 |
-| `Json.asFloat(value)` | `function(value: Json.Value) -> Option[Float]` | `Json.Value.Float` の中身。`Json.Value.Integer` なら `Float` に変換した値 |
-| `Json.asBoolean(value)` | `function(value: Json.Value) -> Option[Boolean]` | `Json.Value.Boolean` の中身 |
-| `Json.asArray(value)` | `function(value: Json.Value) -> Option[List[Json.Value]]` | `Json.Value.Array` の中身 |
-| `Json.asObject(value)` | `function(value: Json.Value) -> Option[Map[String, Json.Value]]` | `Json.Value.Object` の中身 |
+| `Json.parse(text)` | `function(text: String) -> Result[Json.Value, Json.ParseError]` | Value parsed from `text` as JSON; leading and trailing whitespace allowed |
+| `Json.stringify(value)` | `function(value: Json.Value) -> String` | Compact JSON string without whitespace |
+| `Json.stringifyPretty(value)` | `function(value: Json.Value) -> String` | JSON string with newlines and 2-space indentation per nesting level |
+| `Json.get(value, k)` | `function(value: Json.Value, k: String) -> Option[Json.Value]` | Value of member `k` if `value` is an object; `Option.None` if not an object or `k` is absent |
+| `Json.at(value, index)` | `function(value: Json.Value, index: Integer) -> Option[Json.Value]` | Element at 0-based `index` if `value` is an array; `Option.None` if not an array or out of bounds |
+| `Json.asString(value)` | `function(value: Json.Value) -> Option[String]` | Contents of `Json.Value.String` |
+| `Json.asInteger(value)` | `function(value: Json.Value) -> Option[Integer]` | Contents of `Json.Value.Integer` |
+| `Json.asFloat(value)` | `function(value: Json.Value) -> Option[Float]` | Contents of `Json.Value.Float`, or `Json.Value.Integer` converted to `Float` |
+| `Json.asBoolean(value)` | `function(value: Json.Value) -> Option[Boolean]` | Contents of `Json.Value.Boolean` |
+| `Json.asArray(value)` | `function(value: Json.Value) -> Option[List[Json.Value]]` | Contents of `Json.Value.Array` |
+| `Json.asObject(value)` | `function(value: Json.Value) -> Option[Map[String, Json.Value]]` | Contents of `Json.Value.Object` |
 
-- `Json.stringify` と `Json.stringifyPretty` は、メンバを鍵の順序で書くので、同じ値からは同じ文字列を作る。文字列の中の制御文字、`"`、`\` はエスケープする。それ以外の文字は、エスケープせずにそのまま書く。
-- `Json.stringify` と `Json.stringifyPretty` は、有限の `Float` を、必ず小数点（`.`）か指数を含む形で書く（`1.0`、`-0.0`、`1e+300` など）。書いた文字列を読み直すと、同じ `Json.Value.Float` になる。
-- JSON は NaN と無限大を表せない。`Json.stringify` と `Json.stringifyPretty` は、これらの `Float` を `null` と書く。値の失敗を返さないのは、文字列化をどの値にも使えるようにするためである。
-- 入力は `String` なので、正しくない UTF-8 は `Json.parse` に届かない。ファイルの内容が正しい UTF-8 でないときは、`File.readText` が失敗する。
+- `Json.stringify` and `Json.stringifyPretty` write object members in key order, producing identical strings for identical values. Control characters, `"`, and `\` inside strings are escaped; all other characters are written verbatim.
+- `Json.stringify` and `Json.stringifyPretty` always write finite `Float` values with a decimal point (`.`) or exponent (`1.0`, `-0.0`, `1e+300`, etc.) so re-parsing produces the same `Json.Value.Float`.
+- JSON cannot represent NaN or infinity; `Json.stringify` and `Json.stringifyPretty` write those `Float` values as `null` rather than returning a failure so stringification works on any value.
+- Because input is `String`, invalid UTF-8 never reaches `Json.parse`; invalid UTF-8 in a file causes `File.readText` to fail.
 
 ```text
 import Benitoite.Unofficial.IO.File
@@ -137,35 +137,35 @@ end function
 
 ### Regex
 
-【方針】`Benitoite.Regex` は、組み立てた正規表現を不透明型 `Regex.Pattern` で、一つの一致を不透明型 `Regex.Match` で表す。`Regex.Match` は、一致の全体と捕獲グループの位置を持つ。どちらの型も等値の型ではない。
+[Provisional] `Benitoite.Regex` represents compiled regular expressions with opaque type `Regex.Pattern` and a single match with opaque type `Regex.Match`. `Regex.Match` holds the overall match and capture-group positions. Neither type is an equality type.
 
-| 関数 | 型 | 値 |
+| Function | Type | Value |
 |---|---|---|
-| `Regex.compile(source)` | `function(source: String) -> Result[Regex.Pattern, String]` | `source` を組み立てた正規表現。構文が正しくなければ、理由の文字列の `Result.Error` |
-| `Regex.isMatch(pattern, text)` | `function(pattern: Regex.Pattern, text: String) -> Boolean` | `text` のどこかに一致する部分があるか |
-| `Regex.find(pattern, text)` | `function(pattern: Regex.Pattern, text: String) -> Option[Regex.Match]` | 最も左で始まる一致 |
-| `Regex.findAll(pattern, text)` | `function(pattern: Regex.Pattern, text: String) -> List[Regex.Match]` | 重ならない一致を、左から順に並べたリスト |
-| `Regex.matchText(m)` | `function(m: Regex.Match) -> String` | 一致した部分の文字列 |
-| `Regex.matchByteStart(m)` | `function(m: Regex.Match) -> Integer` | 一致した部分の始まりのバイト位置 |
-| `Regex.matchByteEnd(m)` | `function(m: Regex.Match) -> Integer` | 一致した部分の終わりのバイト位置 |
-| `Regex.group(m, index)` | `function(m: Regex.Match, index: Integer) -> Option[String]` | 番号 `index` の捕獲グループに一致した部分。0 は一致の全体。グループがないか、一致に加わらなかったときは `Option.None` |
-| `Regex.namedGroup(m, name)` | `function(m: Regex.Match, name: String) -> Option[String]` | 名前 `name` の捕獲グループ（`(?P<name>…)`）に一致した部分 |
-| `Regex.replaceFirst(pattern, text, replacement)` | `function(pattern: Regex.Pattern, text: String, replacement: String) -> String` | 最初の一致を `replacement` に置き換えた文字列 |
-| `Regex.replaceAll(pattern, text, replacement)` | `function(pattern: Regex.Pattern, text: String, replacement: String) -> String` | すべての一致を `replacement` に置き換えた文字列 |
-| `Regex.replaceAllWith(pattern, text, f)` | `function[effect E](pattern: Regex.Pattern, text: String, f: function(matched: Regex.Match) -> String uses E) -> String uses E` | すべての一致を、その一致を `f` に渡した値に置き換えた文字列 |
-| `Regex.split(pattern, text)` | `function(pattern: Regex.Pattern, text: String) -> List[String]` | 一致を区切りとして分けた部分のリスト |
+| `Regex.compile(source)` | `function(source: String) -> Result[Regex.Pattern, String]` | Regular expression compiled from `source`, or `Result.Error` with a reason string on syntax error |
+| `Regex.isMatch(pattern, text)` | `function(pattern: Regex.Pattern, text: String) -> Boolean` | Whether any part of `text` matches |
+| `Regex.find(pattern, text)` | `function(pattern: Regex.Pattern, text: String) -> Option[Regex.Match]` | Leftmost match |
+| `Regex.findAll(pattern, text)` | `function(pattern: Regex.Pattern, text: String) -> List[Regex.Match]` | List of non-overlapping matches from left to right |
+| `Regex.matchText(m)` | `function(m: Regex.Match) -> String` | Matched substring |
+| `Regex.matchByteStart(m)` | `function(m: Regex.Match) -> Integer` | Starting byte offset of matched substring |
+| `Regex.matchByteEnd(m)` | `function(m: Regex.Match) -> Integer` | Ending byte offset of matched substring |
+| `Regex.group(m, index)` | `function(m: Regex.Match, index: Integer) -> Option[String]` | Substring matched by capture group `index` (0 is the entire match); `Option.None` if the group does not exist or did not participate |
+| `Regex.namedGroup(m, name)` | `function(m: Regex.Match, name: String) -> Option[String]` | Substring matched by named capture group `name` (`(?P<name>…)`) |
+| `Regex.replaceFirst(pattern, text, replacement)` | `function(pattern: Regex.Pattern, text: String, replacement: String) -> String` | String with the first match replaced by `replacement` |
+| `Regex.replaceAll(pattern, text, replacement)` | `function(pattern: Regex.Pattern, text: String, replacement: String) -> String` | String with all matches replaced by `replacement` |
+| `Regex.replaceAllWith(pattern, text, f)` | `function[effect E](pattern: Regex.Pattern, text: String, f: function(matched: Regex.Match) -> String uses E) -> String uses E` | String with each match replaced by the result of passing it to `f` |
+| `Regex.split(pattern, text)` | `function(pattern: Regex.Pattern, text: String) -> List[String]` | List of pieces split around matches |
 
-- `Regex.matchByteStart` と `Regex.matchByteEnd` は、照合した文字列の中のバイト位置（[基本型の意味論](../01-spec/01-04-types-basic.md)）であり、一致した部分は半開区間 `[matchByteStart, matchByteEnd)` である。`String.byteSlice` にそのまま渡せる。
-- 正規表現の構文は `regex` クレートの構文である。先読み・後読みと後方参照は書けない。大文字と小文字を区別しない照合などは、`(?i)` のような正規表現の中の指定で行う。
-- 照合の時間は、最悪で、一回の照合（`Regex.isMatch`・`Regex.find`・`Regex.replaceFirst`）では入力の長さとパターンの大きさの積に比例し、すべての一致を求める照合（`Regex.findAll`・`Regex.replaceAll`・`Regex.replaceAllWith`・`Regex.split`）では入力の長さの 2 乗とパターンの大きさの積に比例する。一致ごとの探索が入力の終わりまで走査しうるからである（出典: `regex` クレート 1.13.1 の文書の「Iterating over matches」）。処理系は、入力の長さと照合の時間に上限を設けない。信頼できない入力とパターンの両方ですべての一致を求めると、2 乗の時間がかかりうる。
-- `Regex.replaceFirst` と `Regex.replaceAll` の `replacement` は、書いたとおりの文字列として扱い、`$1` のようなグループの参照を展開しない。Benitoite の文字列リテラルでは `$` が文字列補間を始めるので、参照の記法を持ち込むと書き誤りを招く。グループを使って置き換えるときは、`Regex.replaceAllWith` と `Regex.group` を使う。
-- `Regex.findAll`・`Regex.replaceAll`・`Regex.replaceAllWith`・`Regex.split` は、標準ライブラリのソースの末尾呼び出しで繰り返す。一回の探索は、入力全体と開始のバイト位置を受け取る非公開の組み込みの関数で行う。`findAt` は捕獲グループを含む一つの `Match`、`spanAt` は一致の範囲だけを返す。入力を切り出さずに探すので、`\b`・`^` などの前後の文脈を保つ。直前の一致の終わりと同じ位置の空の一致は捨て、次の文字の境目から探し直す。入力の終わりでは探し直さずに一致なしとする。ほかの公開の関数は組み込みで実装する。非公開の組み込みの関数 `Regex.maxStringBytes` は、処理系の文字列の上限（バイト）を返す。
-- 繰り返す照合では、一致の間の呼び出しで中断の要求と取り消しを調べ、予算を使い切るとタスクを切り替える。このため、Ctrl-C と `Task.withTimeout` の取り消しが一致の間で効く（[仮想機械](../02-impl/02-08-vm.md)の「タスクの切り替え」）。一回の探索の途中では中断も取り消しも調べず、最悪の照合の時間は変わらない。理由: 組み込みの関数の中ではタスクを切り替えず、繰り返しをソースの呼び出しに移すことで既存の切り替えの規則を使えるからである。
-- `Regex.replaceAllWith` は、一致を一つ求めるごとに、その一致を左から順に `f` に渡す（[標準ライブラリ](03-06-stdlib.md)の「関数を引数にとる関数の共通の規則」）。置換結果は、元の文字列の一致の間の部分と置き換えた文字列を 4,096 部分ごとに `String.join` でつなぎ、最後にまとまりをもう一度つなぐ。`Regex.replaceAll` も同じ組み立て方を使う。結合では各部分のバイトを二回写す。入力の切り出しも各部分を一度ずつ写すだけなので、組み立ては一致の数に対して 2 乗にならない。
-- `Regex.findAll`・`Regex.split` の結果のリストが 2^24 要素を超えるときは、組み立ての途中で `List.append` が資源の不足を返す。報告の関数の名前は `List.append` になる。置換の部分の累積バイト数を各部分の追加時に更新し、2^30 バイトを超えた時点で結合を試す。この上限の値は `Regex.maxStringBytes` から得る。理由: 処理系の定数と標準ライブラリの判定の値が食い違うことを防ぐためである。まとまりか最後の `String.join` が資源の不足を返し、報告の関数の名前は `String.join` になる。`Regex.replaceAllWith` では、止まる前の一致には `f` を呼ぶ。一回の `findAt` が作る `Match` は一つだけであり、全一致の捕獲グループを一度に確保しない（[ランタイム](../02-impl/02-09-runtime.md)の「一つの操作で作る値の大きさの上限」）。
-- `Regex.compile` が返す誤りの文面は、4 KiB（4,096 バイト）以下とする。長い文面は正規表現の全文と位置の表示を省き、`regex parse error:` の行、`(pattern omitted; error message truncated)` の行、元の文面の最後の行（誤りの種類）を残す。それでも長ければ、最後の行を文字の境目で切って全体を 4 KiB 以下にする。短い文面は変えない。理由: 正規表現の長さ自体に新しい上限を設けず、診断に使う値の大きさを抑えるためである。切り詰める前に外部クレートが作る一時の表示用文字列の大きさは、この上限では抑えない。
-- 正規表現は、バックスラッシュを多く含むので、raw 文字列（`r"\d+"`。[字句構造](../01-spec/01-01-lexical.md)）で書くことを勧める。
-- 【決定】`Regex.compile` の直接呼び出しは、定数式として取得できるsourceを追加検査する。構文不良はE0457、実行時と同じRegexBuilderが返すコンパイル資源制限はE0458とする。importの別名も対象である。動的な引数、局所関数値、穴、部分適用、高階呼び出し、パイプは実行時に検査する。取得予算と組み立て予算の上限を超えた追加検査も実行時へ残す（[型検査](../02-impl/02-05-typechecker.md)の「本体の後の検査」）。受理後もResultと実行時検査を保つ。失敗値の例は、通常関数のString引数を `Regex.compile(source)` へ渡し、その関数へ不正な文字列を渡す。テスト・matchにも例外は設けない。
+- `Regex.matchByteStart` and `Regex.matchByteEnd` are byte offsets in the matched string ([Basic types semantics](../01-spec/01-04-types-basic.md)); the matched slice is the half-open interval `[matchByteStart, matchByteEnd)`, passable directly to `String.byteSlice`.
+- Regular expression syntax is that of the `regex` crate: lookahead, lookbehind, and backreferences cannot be written, and flags such as case-insensitive matching are specified inline (`(?i)`).
+- Worst-case matching time is proportional to input length times pattern size for single-match operations (`Regex.isMatch`, `Regex.find`, `Regex.replaceFirst`), and proportional to input length squared times pattern size for find-all operations (`Regex.findAll`, `Regex.replaceAll`, `Regex.replaceAllWith`, `Regex.split`), because each per-match search can scan to the end of the input (source: "Iterating over matches" in `regex` crate 1.13.1 docs). The language implementation imposes no limits on input length or match time; running find-all operations with both untrusted input and untrusted patterns can take quadratic time.
+- `replacement` in `Regex.replaceFirst` and `Regex.replaceAll` is treated literally without expanding group references such as `$1`. Because `$` introduces string interpolation in Benitoite string literals, introducing reference syntax would cause writing mistakes; use `Regex.replaceAllWith` and `Regex.group` when replacing with capture groups.
+- `Regex.findAll`, `Regex.replaceAll`, `Regex.replaceAllWith`, and `Regex.split` iterate via tail calls in standard library source. Each single search is performed by a private built-in function taking the full input and starting byte offset: `findAt` returns one `Match` with capture groups, and `spanAt` returns only the match range. Because the input is not sliced, surrounding context such as `\b` and `^` is preserved. An empty match at the exact ending offset of the previous match is discarded and search resumes from the next character boundary; at end of input, search stops with no match. All other public functions are implemented as built-in functions. Private built-in function `Regex.maxStringBytes` returns the language implementation's string size limit in bytes.
+- Repeated matching checks interrupt requests and cancellation at calls between matches and switches tasks when the budget runs out, so Ctrl-C and `Task.withTimeout` cancellation take effect between matches ("Task switching" in [Virtual machine](../02-impl/02-08-vm.md)). Neither interruption nor cancellation is checked mid-search, and worst-case matching time is unchanged. Rationale: Moving iteration into source calls avoids task switching inside built-in functions while reusing existing switching rules.
+- `Regex.replaceAllWith` passes each match to `f` from left to right as it is found ("Common rules for functions taking functions" in [Standard library](03-06-stdlib.md)). Replacement output joins slices between matches and replacement strings with `String.join` in chunks of 4,096 pieces, then joins the chunks once at the end; `Regex.replaceAll` uses the same assembly. Joining copies each piece's bytes twice, and slicing copies each input piece once, avoiding quadratic assembly time in the number of matches.
+- If the result list of `Regex.findAll` or `Regex.split` exceeds 2^24 elements, `List.append` halts with resource exhaustion during assembly, reporting function name `List.append`. Cumulative replacement byte count is updated as each piece is appended, attempting to join once it exceeds 2^30 bytes, obtaining that limit from `Regex.maxStringBytes`. Rationale: Prevents divergence between the language implementation's constant and the standard library's check value. A chunk or final `String.join` halts with resource exhaustion, reporting function name `String.join`. In `Regex.replaceAllWith`, `f` is invoked on matches preceding the halt. Each `findAt` call creates only one `Match`, never allocating capture groups for all matches at once ("Single-operation value size limits" in [Runtime](../02-impl/02-09-runtime.md)).
+- Error messages returned by `Regex.compile` are at most 4 KiB (4,096 bytes). Longer messages drop the full pattern and caret position, keeping the `regex parse error:` line, a `(pattern omitted; error message truncated)` line, and the final line (error kind) of the original message; if still too long, the final line is truncated on a character boundary to fit within 4 KiB. Shorter messages are unchanged. Rationale: Bounds diagnostic value size without adding a new limit on regex length itself. Temporary display strings constructed by the external crate before truncation are not bounded by this limit.
+- Because regular expressions contain many backslashes, writing them as raw strings (`r"\d+"`; [Lexical structure](../01-spec/01-01-lexical.md)) is recommended.
+- [Decision] Direct calls to `Regex.compile` perform additional checking on `source` when obtainable as a constant expression: malformed syntax reports `E0457`, and compile resource limits from the same `RegexBuilder` as runtime report `E0458`. `import` aliases are included. Dynamic arguments, local function values, holes, partial applications, higher-order calls, and pipes are checked at runtime. Additional checks exceeding extraction or construction budgets are likewise left to runtime ("Post-body checks" in [Type checker](../02-impl/02-05-typechecker.md)). Even after acceptance, `Result` and runtime checking are retained. To produce a failure value in examples, pass a normal function's `String` parameter to `Regex.compile(source)` and pass an invalid string to that function. No exceptions are made for tests or `match`.
 
 ```text
 import Benitoite.Unofficial.Regex
@@ -178,50 +178,54 @@ end function
 
 ### Json.Codec
 
-【決定】`Benitoite.Unofficial.Json.Codec` は、通常の `Result` を返す純粋な変換を提供する。`PathPart` は `Field(String)`・`Index(Integer)`・`Key(String)`、`ConversionError` は `path: List[PathPart]`・`expected: String`・`found: String`・`reason: String` の公開レコードとする。`ConversionError` には `@extensible` を付ける。`Trait.Show` は外側からの経路と expected・found を表示し、reason と入力の値全体は自動で表示しない。理由: 変換に失敗した位置と種類を、入力の内容を複製せずに確認できるようにするためである。
+[Decision] `Benitoite.Unofficial.Json.Codec` provides pure conversions returning ordinary `Result`. `PathPart` has `Field(String)`, `Index(Integer)`, and `Key(String)`, and `ConversionError` is a public record with `path: List[PathPart]`, `expected: String`, `found: String`, and `reason: String`, annotated with `@extensible`. `Trait.Show` displays the outer-to-inner path together with `expected` and `found`, without automatically displaying `reason` or the full input value. Rationale: Lets callers inspect the location and kind of conversion failure without duplicating input contents.
 
-基本型の `encodeString/decodeString`・`encodeBoolean/decodeBoolean`・`encodeInteger/decodeInteger`・`encodeFloat/decodeFloat` は、対応する `Json.Value` の構成子だけを変換する。Integer と Float の暗黙の相互変換は行わず、Float の符号化・復号の両方で NaN と無限大を拒否する。
+Basic-type functions `encodeString/decodeString`, `encodeBoolean/decodeBoolean`, `encodeInteger/decodeInteger`, and `encodeFloat/decodeFloat` convert only the matching `Json.Value` constructors. No implicit conversion between `Integer` and `Float` is performed, and both encoding and decoding `Float` reject NaN and infinity.
 
-| 関数 | 引数と変換 |
+| Function | Arguments and conversion |
 |---|---|
-| `encodeList[T]` / `decodeList[T]` | `value` と純粋な `encode` / `decode` を取り、添字順で処理する。最初の失敗へ `Index` を前置する |
-| `encodeMap[T]` / `decodeMap[T]` | String 鍵の Map を鍵順で処理し、最初の失敗へ `Key` を前置する |
-| `encodeOption[T]` / `decodeOption[T]` | None は Null、Some は要素の変換とする。復号では Null を None とする |
-| `decodeObject` | Object を取り出す。種類の不一致は空の経路の Error とする |
-| `decodeField[T]` | `members`・`key`・`decode`・ゼロ引数の `decodeMissing` を取り、存在の有無で一方だけを呼ぶ。失敗へ JSON キーの `Field` を前置する |
-| `missing[T]` | 必須欄の欠落を Error とする。欄の経路は呼び出し側が付ける |
-| `rejectExtra` | 全欄の変換後に呼び、`keys` にない最初の鍵を鍵順で拒否する。経路には `Key` を使い、入力の鍵を引用・エスケープして表示する |
-| `kind`・`error`・`prepend` | 入力内容を含めない種類名、相対経路のエラーの構築、外側の経路の追加を行う |
+| `encodeList[T]` / `decodeList[T]` | Takes `value` and pure `encode`/`decode`, processing in index order; prepends `Index` on the first failure |
+| `encodeMap[T]` / `decodeMap[T]` | Processes a `String`-keyed `Map` in key order; prepends `Key` on the first failure |
+| `encodeOption[T]` / `decodeOption[T]` | `None` maps to `Null` and `Some` converts the element; decoding maps `Null` to `None` |
+| `decodeObject` | Extracts an `Object`; a kind mismatch returns `Error` with an empty path |
+| `decodeField[T]` | Takes `members`, `key`, `decode`, and zero-parameter `decodeMissing`, calling only one based on key presence; prepends JSON key `Field` on failure |
+| `missing[T]` | Returns `Error` for a missing required field; the caller attaches the field path |
+| `rejectExtra` | Called after converting all fields; rejects the first key absent from `keys` in key order, using `Key` in the path and quoting/escaping the input key for display |
+| `kind`, `error`, `prepend` | Returns a kind name without input contents, constructs a relative-path error, and prepends an outer path segment |
 
-コンテナへ渡す関数の契約名は `value`、戻り値は `Result[..., ConversionError]` とする。各コンテナの変換も Result を返し、最初の失敗の後に残りの要素を変換しない。欄の欠落と Null の扱いは別に指定する。自動生成した Option 欄では、両方を None とする。
+Functions passed to containers have contract name `value` and return `Result[..., ConversionError]`. Container conversions also return `Result` and stop converting remaining elements after the first failure. Missing fields and `Null` are configured separately; auto-generated `Option` fields treat both as `None`.
 
-【決定】外部の [生成道具](../../../tools/derive/README.md) は、型パラメータのない非循環レコードから `encodePerson(value: Person) -> Result[Json.Value, Codec.ConversionError]`・`decodePerson(value: Json.Value) -> Result[Person, Codec.ConversionError]` の形の通常の関数を生成する。型と同じモジュールへ置き、公開かどうかも型に合わせる。別モジュールのレコードには公開の生成関数を持つ target を指定する。
+[Decision] The external derivation tool ([Generated-region management](../../../tools/derive/README.md)) generates ordinary functions of the form `encodePerson(value: Person) -> Result[Json.Value, Codec.ConversionError]` and `decodePerson(value: Json.Value) -> Result[Person, Codec.ConversionError]` for non-cyclic records without type parameters. They are placed in the same module as the type with matching visibility. Records in another module require specifying a target that has public generated functions.
 
-対応する欄は基本四型、レコード、List、String 鍵の Map、区別を失わない Option の組み合わせである。入れ子 Option と、Null を成功として受け入れる要素を持つ Option の自動変換を拒否する。未対応型は欄全体のカスタム変換を要求する。`json.keys` は JSON キーを改名し、同じキーへの重複を拒否する。
+Supported fields are combinations of the four basic types, records, `List`, `String`-keyed `Map`, and `Option` without loss of distinction. Automatic conversion is rejected for nested `Option` and for `Option` whose element type accepts `Null` as success. Unsupported types require a custom conversion for the entire field. `json.keys` renames JSON keys and rejects duplicate target keys.
 
-レコードの欄は宣言順に変換し、失敗には JSON キーの Field を前置する。必須欄の欠落・Null・種類の不一致を拒否し、暗黙の既定値を入れない。全欄が成功した後に余分なキーを鍵順で拒否する。カスタムの encode/decode は純粋・単相な一引数の関数を対で指定し、必要ならゼロ引数の decodeMissing で欠落の扱いを置き換える。通常の型検査も生成後に行う。カスタムの戻す失敗は相対経路とし、呼び出し側が Field を前置する。
+Record fields are converted in declaration order, prepending JSON key `Field` on failure. Missing required fields, `Null`, and kind mismatches are rejected with no implicit defaults. After all fields succeed, extra keys are rejected in key order. Custom `encode`/`decode` are specified as a pair of pure monomorphic single-parameter functions, optionally with zero-parameter `decodeMissing` to customize missing-field handling. Ordinary type checking runs after generation as well. Failures returned by custom decoders carry relative paths, to which callers prepend `Field`.
 
-【決定】対応型の値に対し、カスタム変換も往復の条件を満たす場合に `decode(encode(x)) = Ok(x)` を受け入れ条件とする。任意の JSON の字面の保存、重複キーの検出、parse/stringify を挟んだ数の表現の保存は保証しない。ParseError と ConversionError は区別し、文字列の parse と値の decode は利用者が明示して組み合わせる。Codec は Fail を要求せず、型付き失敗を選ぶ場合は利用箇所で `Failure.fromResult` を呼ぶ。
+[Decision] Records with outer field refinements, whole-record predicates, and refined aliases of records (such as `Window = Span{s | Span.high(s) - Span.low(s) <= 10}`) can also be JSON conversion targets. Generated modules import `Benitoite.Unofficial.Refinement`. Generated `decode` first converts all fields into an unrefined private `Raw` record and rejects extra keys. Only after all conversions succeed does it check fields in declaration order with `Refinement.check`, using already-checked preceding fields in dependent field conditions. Next it constructs the base record, checks any whole-record predicate, and—for a refined-alias target—checks the alias refinement last. No refinement check is skipped. Generated bodies for targets without refinements are unchanged.
 
-### レコードのProperty生成器
+Field check failures produce `ConversionError` with path `Field(<JSON key>)`, while whole-record and alias check failures use an empty path. `expected` is `Refinement.CheckError.expected`, `found` is the original JSON kind name, and `reason` is `"refinement not satisfied"`. For dependent fields, `expected` names preceding fields read by the predicate using the local names in generated `decode` (such as `Integer{h | deriveValue0 <= h}`). Ordinary conversion errors (including extra keys) are returned before refinement checks. Supported refinement predicates for derivation are boolean connectives and comparisons over self, preceding fields, record projections, `Integer`/`Boolean`/`String`/`Unit` constants, linear `Integer` arithmetic, and standard length/size measures. Unsupported terms and predicates (including floating-point classifications), refinements inside container elements or function types, and alias constraints are rejected with `derive.unsupported_refinement`. Rationale: Because refined values can only be constructed through refinement checks, reading all fields into an unrefined `Raw` record first establishes a clear ordering between ordinary conversion errors and refinement failures.
 
-【決定】[外部生成の道具](../../../tools/derive/README.md#property-generation-contracts)は、値の型パラメータを持つレコードと、同一モジュール内の自己再帰・相互再帰の生成器を、通常の関数として生成する。再帰の辺は型パラメータを同じ順に渡すものに限り、List・Option・String鍵Mapを通る再帰を扱う。JSON変換の非循環・単相の範囲は変えない。任意のdata、高カインド、関数・リソースを通る再帰、モジュール間の循環、再帰で型引数の形が変わる型は自動生成の対象外とする。通常の宣言や手書きの関数の禁止ではない。
+[Decision] For values of supported types, `decode(encode(x)) = Ok(x)` is the acceptance condition whenever custom conversions also satisfy round-tripping. Preserving arbitrary JSON lexical formatting, detecting duplicate keys, or preserving number representation across parse/stringify is not guaranteed. `ParseError` and `ConversionError` are distinct, and callers explicitly compose string parsing with value decoding. `Codec` does not require `Fail`; callers wanting typed failures invoke `Failure.fromResult` at use sites.
 
-使用する型パラメータのGenを宣言順の普通の引数に取る。引数名は最初からelement・element2・element3とし、使わないphantomの番号は省く。例えば `genBox[T](element: Property.Gen[T]) -> Property.Gen[Box[T]]` とする。phantomの型引数は戻り値を受けるbindの型注釈で指定できる。縮小器だけに必要なequalityを生成器へ要求しない。理由: 値の作成と比較は別の契約であり、比較できない型も生成に使えるためである。
+### Property generators for records
 
-【決定】宣言inventory版4の解決済みの型の木から、宣言の同一性・型引数付きの辺・強連結成分を一度求める。成分内のレコード一つを1節点、必須のレコード欄の最小量を加算、Noneと空List/Mapを子0として有限基底の最小量を固定点で求める。必須欄だけの循環が残れば、生成前に有限基底なしとして拒否する。
+[Decision] The external derivation tool ("Property generation contracts" in [Generated-region management](../../../tools/derive/README.md#property-generation-contracts)) generates ordinary functions as generators for records with value type parameters and for self-recursive and mutually recursive records within the same module. Recursive edges are restricted to those passing type parameters in the same order and cover recursion through `List`, `Option`, and `String`-keyed `Map`. The non-cyclic monomorphic scope of JSON conversion is unchanged. Arbitrary `data`, higher-kinded types, recursion through functions or resources, cross-module cycles, and non-regular recursion changing type-argument shapes are excluded from automatic generation (without forbidding ordinary declarations or handwritten functions).
 
-再帰する成分ごとの予算は最小量にmax(size, 0)を足した量とする。内部の補助関数は予算と乱数状態から値・実消費節点数・次の乱数状態を返す。後続の必須欄・要素の最小量を予約してから子を生成し、渡した予算全体ではなく実消費量を引く。Option.Someは子の最小量が収まるときだけ選び、List/Mapの要素数も残量に収まる範囲とする。別の再帰成分には独立した予算を使い、非再帰の容器には既存のsizeの意味を保つ。子の生成器を作る処理はGen.run内へ遅らせ、生成器の作成だけで再帰し続けない。乱数は欄順・要素順に渡し、Mapは鍵の後に値を生成する。この予算は再帰節点数を抑えるものであり、文字列の容量や独自生成器内部の停止を保証しない。
+Generators take ordinary parameters for `Gen` of each used type parameter in declaration order, named `element`, `element2`, `element3`, ..., skipping unused phantom indices—for example, `genBox[T](element: Property.Gen[T]) -> Property.Gen[Box[T]]`. Phantom type arguments can be specified via a type annotation on the receiving `bind`. `equality`, needed only by shrinkers, is not required on generators. Rationale: Constructing values and comparing them are separate contracts, allowing non-comparable types to be generated.
 
-【決定】縮小器は使用する型パラメータのShrinkerを宣言順に受け取り、phantomには要求しない。標準のList・Option・String鍵Mapの縮小に必要なequalityは外側の署名へ伝え、直接の値の欄だけの型パラメータには要求しない。再帰するfactoryはcandidatesの要求まで組み立てない。再帰する容器の削除を欄順に出した後、宣言順に一欄だけを縮小する。容器内の削除順と葉の縮小順は標準Propertyの規則を使う。必須レコード欄は、その欄自体を縮小し、親を同型の子へ置き換える規則を追加しない。
+[Decision] From resolved type trees in declaration inventory version 5, declaration identities, type-argument-annotated edges, and strongly connected components are computed once. Counting each record in a component as 1 node, summing minima of required record fields, and treating `None` and empty `List`/`Map` as 0 children, the minimal finite-base size is computed as a fixpoint. A refined `List` field with lower length bound `m` has minimal size `m` times the element's minimal size (0 if `m = 0`, even when elements have no finite base). An empty length interval reports `derive.empty_refinement`, and a non-simple-interval length refinement reports `derive.unsupported_refinement` when checking any target reaching that field. Cycles consisting solely of required fields are rejected before generation as having no finite base.
 
-標準の生成規則は自己候補と再帰節点数が増える候補を出さず、同じ節点数では葉の既存の順を保つ。独自Shrinkerの停止や候補間の往復は保証せず、Property.checkのmaxShrinks・maxShrinkWork・limitReachedを保つ。型パラメータにequalityを要求しない直接の欄では、渡すShrinker自身が自己候補を除く契約を担う。理由: 比較できない型にも通常のShrinkerを渡せる公開の署名を維持するためである。
+Each recursive component receives budget equal to its minimal size plus `max(size, 0)`. Internal helpers take budget and RNG state and return the value, actual nodes consumed, and next RNG state. After reserving minimal sizes for subsequent required fields/elements, children are generated and actual consumption (not the entire passed budget) is subtracted. `Option.Some` is chosen only when the child's minimal size fits, and `List`/`Map` lengths stay within remaining budget. Distinct recursive components use independent budgets, and non-recursive containers retain existing `size` semantics. Constructing child generators is deferred into `Gen.run` so creating a generator never recurses infinitely. RNG state threads in field and element order, generating `Map` keys before values. This budget bounds recursive node counts and does not guarantee string capacity or termination inside custom generators.
 
-【決定】Show・Orderは、値の型パラメータと同一モジュール内の正則な自己再帰・相互再帰のレコードにも生成する。生成予定の実装の頭を先に登録し、欄の辞書の要求を固定点まで型パラメータの制約へ伝える。phantomに不要な制約を要求せず、Orderからequalityを導かない。Showは型名・欄名と宣言順、Orderは欄順の辞書式比較を使い、再帰欄にも通常の関数とimplementを適用する。新しい再帰辞書のコア値は作らない。深い有限値での表示量・スタックの上限と、独自の辞書の停止は保証しない。
+[Decision] Shrinkers accept `Shrinker` parameters for used type parameters in declaration order, omitting phantoms. `equality` required for shrinking standard `List`, `Option`, and `String`-keyed `Map` is propagated to outer signatures, without requiring it for type parameters used only in direct value fields. Recursive factories defer assembly until `candidates` is requested. After emitting recursive container deletions in field order, one field at a time is shrunk in declaration order; deletion order inside containers and leaf shrinking order follow standard `Property` rules. Required record fields shrink in place without adding rules replacing a parent with a same-typed child.
+
+Standard generation rules emit neither self-candidates nor candidates increasing recursive node count, preserving existing leaf order at equal node count. Termination or cycling of custom shrinkers is not guaranteed, while `Property.check`'s `maxShrinks`, `maxShrinkWork`, and `limitReached` are preserved. For direct fields not requiring `equality` on type parameters, the passed `Shrinker` itself bears the contract of excluding self-candidates. Rationale: Preserves public signatures accepting ordinary shrinkers even for non-comparable types.
+
+[Decision] `Show` and `Order` are also generated for records with value type parameters and regular self-recursive or mutually recursive records in the same module. Planned implementation headers are registered first, propagating field dictionary requirements to type-parameter constraints until a fixpoint. Phantoms incur no unnecessary constraints, and `Order` does not imply `equality`. `Show` uses type/field names in declaration order, `Order` uses lexicographic field order, and recursive fields use ordinary functions and `implement` without introducing new recursive dictionary core values. Display sizes or stack limits on deeply nested finite values and termination of custom dictionaries are not guaranteed.
 
 ### Csv
 
-【方針】`Benitoite.Csv` は、RFC 4180 の CSV を読み書きする。RFC 4180 との違い（受け付ける入力と、書く行の終わり）は、下の箇条に書く。値はどれも `String` として扱い、数への変換は利用者が `Integer.parse` などで行う。
+[Provisional] `Benitoite.Csv` reads and writes RFC 4180 CSV. Differences from RFC 4180 (accepted inputs and written line endings) are specified in the bullet points below. All values are treated as `String`; conversion to numbers uses `Integer.parse` and the like.
 
 ```text
 @extensible
@@ -231,29 +235,29 @@ record ParseError
 end record
 ```
 
-【決定】`Csv.ParseError` にも `@extensible` を付ける。外部からの照合・束縛の条件、構築・更新・getter の契約、欄の追加に関する保証の範囲は、`Json.ParseError` と同じである。
+[Decision] `Csv.ParseError` is also annotated with `@extensible`. External matching/binding requirements, construction/update/getter contracts, and guarantees on adding fields are identical to `Json.ParseError`.
 
-【決定】`Csv.ParseError` の `Trait.Show` の実装は、Csv のモジュールに置く。同モジュールは `Benitoite.Trait` を import する。`Show.show` は `ParseError.message` の文字列をそのまま返し、行番号や引用符を加えない。
+[Decision] The `Trait.Show` implementation for `Csv.ParseError` resides in the `Csv` module, which imports `Benitoite.Trait`. `Show.show` returns `ParseError.message` directly without adding line numbers or quotes.
 
-| 関数 | 型 | 値 |
+| Function | Type | Value |
 |---|---|---|
-| `Csv.parse(text)` | `function(text: String) -> Result[List[List[String]], Csv.ParseError]` | 行のリスト。各行はフィールドのリスト |
-| `Csv.parseWith(text, delimiter)` | `function(text: String, delimiter: Character) -> Result[List[List[String]], Csv.ParseError]` | 区切りを `delimiter`（`'\t'` など）とした `Csv.parse` |
-| `Csv.parseWithHeader(text)` | `function(text: String) -> Result[List[Map[String, String]], Csv.ParseError]` | 最初の行を見出しとし、残りの各行を、見出しの名前からフィールドへのマップにしたリスト |
-| `Csv.format(rows)` | `function(rows: List[List[String]]) -> String` | `rows` を CSV の文字列にしたもの |
-| `Csv.formatWith(rows, delimiter)` | `function(rows: List[List[String]], delimiter: Character) -> String` | 区切りを `delimiter` とした `Csv.format` |
+| `Csv.parse(text)` | `function(text: String) -> Result[List[List[String]], Csv.ParseError]` | List of rows, each a list of fields |
+| `Csv.parseWith(text, delimiter)` | `function(text: String, delimiter: Character) -> Result[List[List[String]], Csv.ParseError]` | `Csv.parse` using `delimiter` (such as `'\t'`) as separator |
+| `Csv.parseWithHeader(text)` | `function(text: String) -> Result[List[Map[String, String]], Csv.ParseError]` | Treats the first row as headers and returns a list of maps from header name to field for remaining rows |
+| `Csv.format(rows)` | `function(rows: List[List[String]]) -> String` | Formats `rows` as a CSV string |
+| `Csv.formatWith(rows, delimiter)` | `function(rows: List[List[String]], delimiter: Character) -> String` | `Csv.format` using `delimiter` as separator |
 
-- 行の終わりは、LF、CR LF、CR 単独のどれも受け付ける。入力の先頭の BOM（U+FEFF）は一つだけ読み飛ばす。最後の行の後の改行はあってもなくてもよい。引用符で囲んだフィールドの中の改行と、`""`（引用符一つ）を受け付ける。
-- 解析は、RFC 4180 に合わない次の入力も誤りにせず受け付ける。引用符で始まらないフィールドの中の引用符は、そのまま文字として読む（`a"b` は `a"b`）。閉じた引用符の後に、区切り・行の終わり・引用符のどれでもない文字が来るときは、その文字から後をフィールドに加える（後の引用符もそのまま文字として読む。`"abc"x` は `abcx`、`"a"b"c` は `ab"c`）。引用符の使い方で誤りにするのは、閉じていない引用符だけである。理由: 実装に使う `csv-core`（0.1.13）の解析の振る舞いに合わせる（`csv_core::Reader` の状態遷移。csv-core 0.1.13 の `src/reader.rs` の `transition_nfa`）。
-- 閉じていない引用符は、解析の誤りとする。`line` は、誤りを含むレコードを始めた行の番号（1 から数える）である。引用符の中の改行でレコードが複数行にまたがるときも、引用符を開いたレコードを始めた行を指す。`Csv.parseWithHeader` で、複数行にまたがるレコードのフィールドの数が見出しと違うときも、そのレコードを始めた行を指す。
-- `Csv.parseWithHeader` は、見出しに同じ名前が二つ以上あるとき、見出しとフィールドの数が違う行があるときを、解析の誤りとする。`Csv.parse` は、行ごとにフィールドの数が違ってもよい。
-- `Csv.format` は、区切り、引用符、CR、LF を含むフィールドを引用符で囲む。行の終わりは LF とする（RFC 4180 は CR LF とするが、スクリプトが扱うファイルとの揃いを優先する）。空のフィールド一つだけの行（`[""]`）は、引用符で囲んで `""` と書く（`Csv.parse` は空の行を飛ばすので、空の行に書くと読み直したときに行が消える）。フィールドのない行（`[]`）は空の行に書く。最初の行の先頭のフィールドが BOM で始まるときは、そのフィールドを引用符で囲み、読み直したときに BOM が読み飛ばされないようにする。
-- `delimiter` に引用符（`"`）、CR、LF を指定すると、実行時エラー（引数が定義域の外。[評価意味論](../01-spec/01-08-evaluation.md)）とする。
-- `Csv.parseWith` と `Csv.formatWith` の `delimiter` は ASCII の文字に限る。ASCII でない文字を指定すると、実行時エラー（引数が定義域の外）とする。理由: `Csv.formatWith` で書いたものを、同じ区切りの `Csv.parseWith` で読み戻せるようにするため。
+- LF, CR LF, and bare CR line endings are all accepted. One leading BOM (U+FEFF) at the start of input is skipped. A trailing newline after the last row may be present or omitted. Newlines inside quoted fields and `""` (a single quote) are accepted.
+- Parsing also accepts the following non-RFC 4180 inputs without error: quotes inside an unquoted field are read literally (`a"b` yields `a"b`), and characters other than delimiter, line ending, or quote following a closing quote are appended to the field (with subsequent quotes also read literally: `"abc"x` yields `abcx`, `"a"b"c` yields `ab"c`). The only quote error is an unclosed quote. Rationale: Matches the parsing behavior of the `csv-core` (0.1.13) crate used in the implementation (`csv_core::Reader` state transitions in `transition_nfa`, `src/reader.rs` of `csv-core` 0.1.13).
+- An unclosed quote is a parse error. `line` is the 1-based line number where the erroneous record started; when a record spans multiple lines due to quoted newlines, `line` points to the starting line of the record containing the opening quote. Likewise, in `Csv.parseWithHeader`, when a multi-line record's field count differs from the header count, `line` points to the record's starting line.
+- `Csv.parseWithHeader` treats duplicate header names and rows whose field count differs from the header as parse errors. In `Csv.parse`, field counts may vary between rows.
+- `Csv.format` quotes fields containing the delimiter, quotes, CR, or LF. Line endings are LF (RFC 4180 uses CR LF, but consistency with script-processed files takes precedence). A row with a single empty field (`[""]`) is quoted as `""` (because `Csv.parse` skips blank lines, writing a blank line would drop the row on re-parsing). A row with zero fields (`[]`) is written as a blank line. If the first field of the first row starts with BOM, it is quoted so the BOM is not skipped on re-parsing.
+- Passing a quote (`"`), CR, or LF as `delimiter` is a runtime error (argument out of domain; [Evaluation semantics](../01-spec/01-08-evaluation.md)).
+- `delimiter` for `Csv.parseWith` and `Csv.formatWith` is restricted to ASCII characters; passing a non-ASCII character is a runtime error (argument out of domain). Rationale: Ensures output written by `Csv.formatWith` can be parsed back with the same delimiter by `Csv.parseWith`.
 
 ### Time
 
-【方針】`Benitoite.Time` は、時刻を型 `Time.Instant` で表し、暦の上の日付と時刻を型 `Time.DateTime` で表す。IANA のタイムゾーンの名前は扱わず、時差（UTC からのずれ）を分の数で指定する。現在の時刻と、実行している環境の時差は `Clock`（[IO のモジュール](03-07-io-modules.md)）で得る。
+[Provisional] `Benitoite.Time` represents instants with `Time.Instant` and calendar dates/times with `Time.DateTime`. IANA time-zone names are not handled; offsets from UTC are specified in minutes. Current time and the local environment's offset are obtained from `Clock` ([IO modules](03-07-io-modules.md)).
 
 ```text
 record Instant
@@ -272,65 +276,65 @@ record DateTime
 end record
 ```
 
-- `Time.Instant` は、1970-01-01T00:00:00Z からの経過をナノ秒で表す。`Integer` の範囲に収まるので、表せる時刻はおよそ 1677 年から 2262 年までである。フィールドがどれも `Integer` なので、`Time.Instant` と `Time.DateTime` は鍵の型であり、`Map` の鍵にできる。
-- 時刻の前後は、`Time.Instant.unixNanoseconds(t)` を比べて判定する。
-- うるう秒は扱わない。
+- `Time.Instant` represents elapsed nanoseconds since 1970-01-01T00:00:00Z. Because it fits in `Integer`, representable times span roughly from year 1677 to 2262. Because all fields are `Integer`, `Time.Instant` and `Time.DateTime` are key types and can be used as `Map` keys.
+- Compare instants by comparing `Time.Instant.unixNanoseconds(t)`.
+- Leap seconds are not handled.
 
-| 関数 | 型 | 値 |
+| Function | Type | Value |
 |---|---|---|
-| `Time.fromUnixSeconds(seconds)` | `function(seconds: Integer) -> Time.Instant` | 1970-01-01T00:00:00Z から `seconds` 秒後の時刻 |
-| `Time.fromUnixMilliseconds(milliseconds)` | `function(milliseconds: Integer) -> Time.Instant` | 同じく `milliseconds` ミリ秒後の時刻 |
-| `Time.toUnixSeconds(t)` | `function(t: Time.Instant) -> Integer` | 経過の秒数（負の無限大の向きへ切り捨てる） |
-| `Time.toUnixMilliseconds(t)` | `function(t: Time.Instant) -> Integer` | 経過のミリ秒数（負の無限大の向きへ切り捨てる） |
-| `Time.addMilliseconds(t, milliseconds)` | `function(t: Time.Instant, milliseconds: Integer) -> Time.Instant` | `t` の `milliseconds` ミリ秒後の時刻 |
-| `Time.differenceMilliseconds(a, b)` | `function(a: Time.Instant, b: Time.Instant) -> Integer` | `a` から `b` を引いた経過のミリ秒数（負の無限大の向きへ切り捨てる） |
-| `Time.toDateTime(t, offsetMinutes)` | `function(t: Time.Instant, offsetMinutes: Integer) -> Time.DateTime` | 時差 `offsetMinutes` 分の地域で見た `t` の日付と時刻 |
-| `Time.fromDateTime(dt)` | `function(dt: Time.DateTime) -> Result[Time.Instant, String]` | `dt` が表す時刻。存在しない日付（2 月 30 日など）や範囲の外の値は `Result.Error`。ただし `offsetMinutes` の範囲の外は実行時エラー（下の箇条） |
-| `Time.formatISO8601(t, offsetMinutes)` | `function(t: Time.Instant, offsetMinutes: Integer) -> String` | ISO 8601 の形の文字列（`2026-09-28T12:34:56.789+09:00`）。時差が 0 なら末尾を `Z` にする。秒の端数は、0 でなければ必要な桁まで書く |
-| `Time.parseISO8601(text)` | `function(text: String) -> Result[Time.Instant, String]` | ISO 8601 の形の文字列が表す時刻。時差（`+09:00` など）か `Z` を必須とする。受け付ける形は下の箇条 |
-| `Time.format(t, offsetMinutes, pattern)` | `function(t: Time.Instant, offsetMinutes: Integer, pattern: String) -> Result[String, String]` | `pattern` の指定に従って書いた文字列。`pattern` に知らない指定があれば `Result.Error` |
+| `Time.fromUnixSeconds(seconds)` | `function(seconds: Integer) -> Time.Instant` | Instant `seconds` seconds after 1970-01-01T00:00:00Z |
+| `Time.fromUnixMilliseconds(milliseconds)` | `function(milliseconds: Integer) -> Time.Instant` | Instant `milliseconds` milliseconds after 1970-01-01T00:00:00Z |
+| `Time.toUnixSeconds(t)` | `function(t: Time.Instant) -> Integer` | Elapsed seconds (floored toward negative infinity) |
+| `Time.toUnixMilliseconds(t)` | `function(t: Time.Instant) -> Integer` | Elapsed milliseconds (floored toward negative infinity) |
+| `Time.addMilliseconds(t, milliseconds)` | `function(t: Time.Instant, milliseconds: Integer) -> Time.Instant` | Instant `milliseconds` milliseconds after `t` |
+| `Time.differenceMilliseconds(a, b)` | `function(a: Time.Instant, b: Time.Instant) -> Integer` | Elapsed milliseconds from `b` to `a` (`a - b`, floored toward negative infinity) |
+| `Time.toDateTime(t, offsetMinutes)` | `function(t: Time.Instant, offsetMinutes: Integer) -> Time.DateTime` | Date and time of `t` at UTC offset `offsetMinutes` minutes |
+| `Time.fromDateTime(dt)` | `function(dt: Time.DateTime) -> Result[Time.Instant, String]` | Instant represented by `dt`; non-existent dates (such as Feb 30) or out-of-range values return `Result.Error`, except out-of-range `offsetMinutes` is a runtime error (bullet below) |
+| `Time.formatISO8601(t, offsetMinutes)` | `function(t: Time.Instant, offsetMinutes: Integer) -> String` | ISO 8601 string (`2026-09-28T12:34:56.789+09:00`); uses trailing `Z` when offset is 0; writes only needed fractional-second digits if non-zero |
+| `Time.parseISO8601(text)` | `function(text: String) -> Result[Time.Instant, String]` | Instant represented by an ISO 8601 string; requires an offset (`+09:00`, etc.) or `Z`; accepted forms are detailed below |
+| `Time.format(t, offsetMinutes, pattern)` | `function(t: Time.Instant, offsetMinutes: Integer, pattern: String) -> Result[String, String]` | String formatted per `pattern`; returns `Result.Error` if `pattern` contains an unknown specifier |
 
-- `Time.addMilliseconds` などの計算の結果が `Time.Instant` の範囲を超えたときは、実行時エラーとする（`Integer` の溢れと同じ扱い。[基本型の意味論](../01-spec/01-04-types-basic.md)）。
-- `offsetMinutes` は、-1439 以上 1439 以下でなければならない。範囲の外の値を渡すと実行時エラーとする。`Time.fromDateTime` に渡す `Time.DateTime` の `offsetMinutes` も同じである。
-- `Time.parseISO8601` は、実装に使う `jiff` の `Timestamp` の解析が受け付ける形を、そのまま受け付ける。表の例の形（`2026-09-28T12:34:56.789+09:00`）のほかに、分と秒の省略、区切りを書かない基本形式、秒を含む時差（±25:59:59 まで）、`[Asia/Tokyo]` のような注記（読み飛ばし、タイムゾーンの名前は解決しない）などを受け付ける。秒の `60` は `59` として読む。解析した時刻が `Time.Instant` の範囲の外なら `Result.Error` とする。
-- 【決定】`Time.format` の `pattern` は、strftime の形の指定を使い、次の表の指定だけを受け付ける。表にない指定を含む `pattern` には `Result.Error` を返す。`%` で始まらない文字は、そのまま書く。
+- When arithmetic such as `Time.addMilliseconds` exceeds the range of `Time.Instant`, it is a runtime error (same handling as `Integer` overflow; [Basic types semantics](../01-spec/01-04-types-basic.md)).
+- `offsetMinutes` must be between -1439 and 1439 inclusive; passing a value outside this range is a runtime error. The same applies to `offsetMinutes` of `Time.DateTime` passed to `Time.fromDateTime`.
+- `Time.parseISO8601` accepts the forms accepted by `jiff`'s `Timestamp` parser used in the implementation: in addition to the table example (`2026-09-28T12:34:56.789+09:00`), omitted minutes/seconds, basic format without separators, offsets with seconds (up to ±25:59:59), and annotations such as `[Asia/Tokyo]` (skipped without resolving time-zone names). Second `60` is parsed as `59`. Parsed times outside `Time.Instant`'s range return `Result.Error`.
+- [Decision] `pattern` in `Time.format` uses strftime-style specifiers and accepts only the specifiers in the following table; patterns containing any unlisted specifier return `Result.Error`. Characters not starting with `%` are written verbatim.
 
-  | 指定 | 書くもの |
+  | Specifier | Output |
   |---|---|
-  | `%Y` | 年。4 桁に満たなければ 0 で埋める（`0042`）。負の年は `-` を付ける |
-  | `%m`・`%d` | 月・日（2 桁、`01`〜） |
-  | `%H`・`%I` | 時（`%H` は 24 時間制の `00`〜`23`、`%I` は 12 時間制の `01`〜`12`） |
-  | `%p` | 午前か午後（`AM`・`PM`） |
-  | `%M`・`%S` | 分・秒（2 桁） |
-  | `%f` | 秒の端数のナノ秒（9 桁） |
-  | `%j` | 年の初めからの日（3 桁、`001`〜`366`） |
-  | `%a`・`%A` | 曜日の英語の名前（`%a` は `Mon`、`%A` は `Monday`） |
-  | `%b`・`%B` | 月の英語の名前（`%b` は `Jan`、`%B` は `January`） |
-  | `%z`・`%:z` | 時差（`%z` は `+0900`、`%:z` は `+09:00`） |
+  | `%Y` | Year, zero-padded to 4 digits (`0042`); negative years prefixed with `-` |
+  | `%m`, `%d` | Month and day (2 digits, `01`–) |
+  | `%H`, `%I` | Hour (`%H` 24-hour `00`–`23`, `%I` 12-hour `01`–`12`) |
+  | `%p` | AM or PM (`AM`, `PM`) |
+  | `%M`, `%S` | Minute and second (2 digits) |
+  | `%f` | Fractional-second nanoseconds (9 digits) |
+  | `%j` | Day of year (3 digits, `001`–`366`) |
+  | `%a`, `%A` | English weekday name (`%a` is `Mon`, `%A` is `Monday`) |
+  | `%b`, `%B` | English month name (`%b` is `Jan`, `%B` is `January`) |
+  | `%z`, `%:z` | Offset (`%z` is `+0900`, `%:z` is `+09:00`) |
   | `%%` | `%` |
 
-  曜日と月の名前は、地域の設定に依らない。実装は `jiff` の書式の機能を使ってよいが、`pattern` を表と照らし合わせてから渡す。
+  Weekday and month names do not depend on locale settings. Implementations may use `jiff`'s formatting facility, validating `pattern` against the table before passing it.
 
 ### Encoding
 
-【方針】`Benitoite.Encoding` は、バイト列と Base64 の文字列を相互に変換する。16 進数の表記との変換は、`Bytes.toHex` と `Bytes.fromHex`（[標準ライブラリ](03-06-stdlib.md)の「Bytes と ByteOrder（初回リリース版）」）で行い、本章のモジュールには置かない。文字列とバイト列の変換は `String.toUTF8` と `String.fromUTF8` で行う。
+[Provisional] `Benitoite.Encoding` converts between byte sequences and Base64 strings. Hexadecimal conversion uses `Bytes.toHex` and `Bytes.fromHex` ("Bytes and ByteOrder (first release)" in [Standard library](03-06-stdlib.md)) and is not placed in this chapter's modules. String-to-bytes conversion uses `String.toUTF8` and `String.fromUTF8`.
 
-| 関数 | 型 | 値 |
+| Function | Type | Value |
 |---|---|---|
-| `Encoding.base64Encode(b)` | `function(b: Bytes) -> String` | 標準の文字の表（RFC 4648 の 4 節）で、`=` の詰め物を付けた Base64 の文字列 |
-| `Encoding.base64Decode(text)` | `function(text: String) -> Result[Bytes, String]` | 標準の文字の表の Base64 を読んだバイト列。`=` の詰め物を必須とする。空白や改行を含むか、形が正しくなければ `Result.Error` |
-| `Encoding.base64UrlEncode(b)` | `function(b: Bytes) -> String` | URL とファイルの名前に使える文字の表（RFC 4648 の 5 節）で、詰め物を付けない Base64 の文字列 |
-| `Encoding.base64UrlDecode(text)` | `function(text: String) -> Result[Bytes, String]` | URL 用の文字の表の、詰め物のない Base64 を読んだバイト列 |
+| `Encoding.base64Encode(b)` | `function(b: Bytes) -> String` | Standard-alphabet (RFC 4648 Section 4) Base64 string with `=` padding |
+| `Encoding.base64Decode(text)` | `function(text: String) -> Result[Bytes, String]` | Byte sequence decoded from standard-alphabet Base64; requires `=` padding; returns `Result.Error` on whitespace, newlines, or invalid input |
+| `Encoding.base64UrlEncode(b)` | `function(b: Bytes) -> String` | URL- and filename-safe alphabet (RFC 4648 Section 5) Base64 string without padding |
+| `Encoding.base64UrlDecode(text)` | `function(text: String) -> Result[Bytes, String]` | Byte sequence decoded from unpadded URL-safe Base64 |
 
 ### Hash
 
-【方針】`Benitoite.Hash` は、SHA-256 のハッシュ値を求める。
+[Provisional] `Benitoite.Hash` computes SHA-256 hash values.
 
-| 関数 | 型 | 値 |
+| Function | Type | Value |
 |---|---|---|
-| `Hash.sha256(b)` | `function(b: Bytes) -> Bytes` | `b` の SHA-256 のハッシュ値（32 バイト） |
+| `Hash.sha256(b)` | `function(b: Bytes) -> Bytes` | SHA-256 hash value of `b` (32 bytes) |
 
-`Hash.sha256` は `Bytes` を受け取るので、ファイルのハッシュを求めるにはファイル全体を一つの値に読む。そのため、1 GiB を超えるファイルには使えない（[ランタイム](../02-impl/02-09-runtime.md)の「一つの操作で作る値の大きさの上限」）。初回リリース版は、少しずつ計算するハッシュの関数を持たない。
+Because `Hash.sha256` takes `Bytes`, hashing a file reads the entire file into one value and therefore cannot be used on files exceeding 1 GiB ("Single-operation value size limits" in [Runtime](../02-impl/02-09-runtime.md)). The first release provides no incremental hashing functions.
 
 ```text
 import Benitoite.Unofficial.Hash

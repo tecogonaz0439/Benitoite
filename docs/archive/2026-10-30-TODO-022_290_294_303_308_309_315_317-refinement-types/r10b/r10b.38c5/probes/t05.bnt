@@ -1,0 +1,31 @@
+type Pos = Integer{v | 0 < v}
+type Month = Integer{v | 1 <= v and v <= 12}
+function need(n: Pos) -> Unit
+  ()
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+trait Desc[T]
+  function desc(x: T) -> String
+end trait
+implement Desc[Integer]
+  function desc(x: Integer) -> String
+    return Integer.toString(x)
+  end function
+end implement
+function describe[T: Desc](x: T) -> T
+  bind s <- Desc.desc(x)
+  return x
+end function
+function describeS[T: Desc](x: T) -> String
+  return Desc.desc(x)
+end function
+function f() -> Unit
+  bind xs: List[Pos] <- [5]
+  bind s <- describeS(x: 5)
+  ()
+end function
+function main() -> Unit
+  ()
+end function

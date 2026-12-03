@@ -1,0 +1,36 @@
+@external("wasm", "x.wasm", "cell")
+type Cell
+@external("wasm", "x.wasm", "cell")
+type SameResource
+@external("wasm", "x.wasm", "other")
+type OtherResource
+@external("wasm", "y.wasm", "cell")
+type OtherComponent
+
+type Alias = Cell
+type SecondAlias = Alias
+record Envelope[T]
+  cell: T
+end record
+type Batch[T] = List[Option[Result[Envelope[T], String]]]
+
+@external("wasm", "x.wasm", "transfer")
+function transfer(x: Batch[Alias]) -> Batch[SecondAlias] uses State
+
+@external("wasm", "x.wasm", "scalar")
+function scalar(x: Integer{v | 0 <= v}) -> Integer
+
+function probe(x: Batch[Cell]) -> Batch[Cell] uses State
+  return match x with
+    case [] -> transfer(x)
+    case _ -> x
+  end match
+end function
+
+function proof(x: Integer{v | 0 < v}) -> Integer
+  return scalar(x)
+end function
+
+function main() -> Unit
+  ()
+end function

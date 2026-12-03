@@ -149,6 +149,11 @@ impl Summary {
             match ty {
                 TypeExpr::Named(ty) => pending.extend(&ty.args),
                 TypeExpr::Paren(ty) => pending.push(&ty.inner),
+                TypeExpr::Refined(ty) => {
+                    // 篩の述語は式であり、この走査は型の中の `uses` だけを集める。
+                    // 基の型の `uses` は同じく公開の契約に含まれる。
+                    pending.push(&ty.base);
+                }
                 TypeExpr::Fn(ty) => {
                     self.uses(names, &variables, ty.uses.as_ref());
                     pending.extend(&ty.params);

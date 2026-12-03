@@ -1,6 +1,6 @@
-// spec: 01-06 演算子の型付け
+// spec: 01-06 Operator typing
 // spec: 01-04 String
-// spec: 01-04 型の変換
+// spec: 01-04 Type conversions
 function main() -> Unit
     bind integer: Integer <- 4
     bind decimal: Float <- 2.5

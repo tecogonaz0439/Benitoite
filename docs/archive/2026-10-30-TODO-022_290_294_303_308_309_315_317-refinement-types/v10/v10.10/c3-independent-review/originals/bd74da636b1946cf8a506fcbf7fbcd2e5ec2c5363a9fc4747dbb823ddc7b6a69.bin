@@ -1,0 +1,4 @@
+// spec: 01-02 Returning `Result.Error` and `Option.None` to the caller (first release)
+function main() -> Unit
+  bind n <- try { work() } catch
+end function

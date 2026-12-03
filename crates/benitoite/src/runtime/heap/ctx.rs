@@ -1,4 +1,4 @@
-//! 実行ごとのヒープ（Heap）と、回収しない区間の文脈（ValueCtx・NoGcCtx・SlotOps）（設計書 02-09「メモリの管理」）。
+//! 実行ごとのヒープ（Heap）と、回収しない区間の文脈（ValueCtx・NoGcCtx・SlotOps）（設計書 02-09「Memory management」）。
 
 use std::ops::Deref;
 
@@ -260,7 +260,7 @@ impl Heap {
     /// ```
     ///
     /// `SlotOps` の借用を `host_mut` の外へ持ち出す（H2・H7）:
-    /// 値の寿命の例では扱わない、操作用の文脈の寿命を確かめる（設計書 02-09「メモリの管理」）。
+    /// 値の寿命の例では扱わない、操作用の文脈の寿命を確かめる（設計書 02-09「Memory management」）。
     ///
     /// ```rust,compile_fail
     /// use benitoite::runtime::heap::{Heap, HeapConfig, HostData, Trace, Tracer};
@@ -340,7 +340,7 @@ impl Heap {
     pub fn stats(&self) -> HeapStats {
         self.core.stats()
     }
-    /// ヒープの検証器（設計書 07-03「ヒープとランタイムの確かめ方（初回リリース版）」）。`heap-verify` を無効にした構成では何もせず `Ok` を返す。
+    /// ヒープの検証器（設計書 07-03「Verifying the heap and runtime (first release)」）。`heap-verify` を無効にした構成では何もせず `Ok` を返す。
     /// すべての対象の頭と、対象と根の `Slot` が指す先を確かめる。
     pub fn verify(&self, roots: &dyn Trace) -> Result<(), HeapFault> {
         self.core.verify(roots)
@@ -379,7 +379,7 @@ impl<'e> NoGcCtx<'e> {
     pub fn store(&self, dst: &mut Slot, v: Value<'e>) {
         self.values.core.slot_store(dst, v)
     }
-    /// `dst` を空（`Unit`）にする。使わなくなったレジスタを根から除くときに使う（02-08「枠を降ろす原因と処理」）。
+    /// `dst` を空（`Unit`）にする。使わなくなったレジスタを根から除くときに使う（02-08「Causes and handling of frame unwinding」）。
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     pub fn clear(&self, dst: &mut Slot) {
@@ -408,13 +408,13 @@ impl<'e> NoGcCtx<'e> {
         x.discard(&mut d);
     }
     /// 回収の要求が、前にこの関数を呼んだ後に新しく立ったかを返す（一度だけ真を返す）。
-    /// VM は真を受けたら予算を 0 にして遅い経路に入る（設計書 02-08「タスクの切り替え」）。
+    /// VM は真を受けたら予算を 0 にして遅い経路に入る（設計書 02-08「Task switching」）。
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     pub fn take_collect_signal(&self) -> bool {
         self.values.core.take_collect_signal()
     }
-    /// 回収の要求が立っているか。続けて戻る処理と後始末の回収の位置が調べる（設計書 02-08「タスクの切り替え」）。
+    /// 回収の要求が立っているか。続けて戻る処理と後始末の回収の位置が調べる（設計書 02-08「Task switching」）。
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     pub fn collect_requested(&self) -> bool {
@@ -479,12 +479,12 @@ impl<'e> ValueCtx<'e> {
         let before = if at_start { spaces } else { 0 };
         let after = if at_start { 0 } else { spaces };
         // 全長を検査し、共通の確保器が計上を済ませてから各部分を直接写す
-        // （設計書 02-09「一つの操作で作る値の大きさの上限」）。
+        // （設計書 02-09「Single-operation value size limits」）。
         self.core
             .alloc_str_space_padded(self.epoch, len.get(), before, s, after)
     }
     /// 外部から受け取ったバイト列を文字列の値にする。上限を超えれば `Err(Stop)`、
-    /// 正しい UTF-8 でなければ `Ok(None)`（呼び出し側が `IOErrorKind.InvalidUTF8` にする。設計書 01-09「IO の失敗の種類」）。
+    /// 正しい UTF-8 でなければ `Ok(None)`（呼び出し側が `IOErrorKind.InvalidUTF8` にする。設計書 01-09「Kinds of IO failures」）。
     pub fn alloc_str_utf8(
         &self,
         bytes: &[u8],
@@ -506,7 +506,7 @@ impl<'e> ValueCtx<'e> {
     }
 
     // 予約前の追加長には不変対象の長さだけが必要である。共有した断片ごとの UTF-8 の
-    // 再走査を避け、内容を写すときは str を通す（設計書 02-09「構築器の物理バッファ」）。
+    // 再走査を避け、内容を写すときは str を通す（設計書 02-09「Physical buffers of builders」）。
     pub(super) fn str_byte_len(&self, v: Value<'e>) -> Option<u32> {
         if self.core.kind(v) != Some(ObjKind::Str) {
             return None;
@@ -541,7 +541,7 @@ impl<'e> ValueCtx<'e> {
     ) -> Result<Value<'e>, Stop> {
         u32::try_from(items.len())
             .map_err(|_| Stop::Internal("fields length exceeds u32".into()))?;
-        // 内部参照の開始は内部層の allocated が方式へ通知する（設計書 02-09「メモリの管理」、H6）。
+        // 内部参照の開始は内部層の allocated が方式へ通知する（設計書 02-09「Memory management」、H6）。
         self.core.alloc_fields(self.epoch, kind, tag, items)
     }
     /// 値の並びを持つ対象の種類と `tag`。それ以外の値には `None`。
@@ -571,7 +571,7 @@ impl<'e> ValueCtx<'e> {
     }
 }
 
-// 合計が表現できないときも上限超過として返す（設計書 02-09「一つの操作で作る値の大きさの上限」）。
+// 合計が表現できないときも上限超過として返す（設計書 02-09「Single-operation value size limits」）。
 fn checked_parts_len(
     mut lengths: impl Iterator<Item = usize>,
     function: &'static str,
@@ -616,7 +616,7 @@ impl<'e> NoGcCtx<'e> {
     }
 
     // ValueCtx は Host の読取・変更を持たないため、可変借用中の Host への別名参照は
-    // 作れない。不変の入力だけを読む（設計書 02-09「構築器の物理バッファ」）。
+    // 作れない。不変の入力だけを読む（設計書 02-09「Physical buffers of builders」）。
     pub(super) fn host_mut_with_values<T: HostData, R>(
         &mut self,
         v: Value<'e>,
@@ -732,7 +732,7 @@ mod tests {
     // 内部層の既存のテストは公開層の検査の抜けを捕まえない。上限超過時の確保数も確認し、
     // 本番の公開範囲を広げない。大きさは定数の表明とは別にテストでも測り、出力する。
 
-    // heap-verify は対象の世代を値に加えるため、通常構成だけで 16 バイトを要求する（設計書 02-08「値の表現」）。
+    // heap-verify は対象の世代を値に加えるため、通常構成だけで 16 バイトを要求する（設計書 02-08「Value representation」）。
     #[cfg(not(feature = "heap-verify"))]
     #[test]
     fn r06_value_and_slot_sizes_are_sixteen_bytes() {
@@ -1209,7 +1209,7 @@ mod tests {
                 assert_eq!(ctx.cell_version(cell), Some(version));
             }
             assert_eq!(ctx.cell_get(cell).unwrap().as_bool(), Some(true));
-            // 自己参照も版を進め、一つの実行の中で循環を作れる（設計書 02-08「可変のセル」）。
+            // 自己参照も版を進め、一つの実行の中で循環を作れる（設計書 02-08「Mutable cells」）。
             ctx.cell_set(cell, cell).unwrap();
             assert!(ctx.same_object(ctx.cell_get(cell).unwrap(), cell));
             assert_eq!(ctx.cell_version(cell), Some(3));

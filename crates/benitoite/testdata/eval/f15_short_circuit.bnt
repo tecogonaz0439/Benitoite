@@ -1,6 +1,6 @@
 // spec: 01-04 Boolean
-// spec: 01-08 正格評価
-// spec: 01-08 評価順序
+// spec: 01-08 Strict evaluation
+// spec: 01-08 Evaluation order
 import Benitoite.Unofficial.IO.Console
 function log_true() -> Boolean uses Console.Write
  Console.writeLine("right evaluated")

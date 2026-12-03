@@ -1,30 +1,30 @@
-# 字句構造
+# Lexical structure
 
-## 目的と範囲
+## Purpose and scope
 
-ソースファイルの文字の並びを、字句（トークン）の並びに分ける規則を定める。対象は、文字集合、空白と改行、コメント、識別子、キーワード、リテラル（整数・浮動小数・文字列・文字）、演算子と区切り記号、改行による文の区切りである。
+This chapter specifies the rules for splitting a source file's sequence of characters into a sequence of tokens. It covers the character set, whitespace and line breaks, comments, identifiers, keywords, literals (integer, floating-point, string, and character), operators and delimiters, and statement separation by line breaks.
 
-本章は、初回リリース版の字句と、その後に加えた幅付きの数の接尾辞・`die` の予約を定める。
+This chapter specifies the lexical elements of the first release as well as the sized numeric literal suffixes and the reservation of `die` added afterward.
 
-## 前提
+## Background
 
-表層構文の骨格は次のとおりである。文は改行で区切る。外部に作用する処理は直接形式で書き、外部に作用する関数も普通の関数として呼ぶ。関数は `f(x: x, y: y)` の形で適用し、カリー化しない。字句の並びから式・文を組み立てる規則は[構文](01-02-syntax.md)で、リテラルが表す値の範囲と意味は[基本型の意味論](01-04-types-basic.md)で定める。
+The skeleton of the surface syntax is as follows. Statements are separated by line breaks. Operations with external effects are written in direct style, and functions with external effects are called like ordinary functions. Functions are applied in the form `f(x: x, y: y)` and are not curried. The rules for assembling expressions and statements from token sequences are specified in [Syntax](01-02-syntax.md), and the value ranges and semantics of literals are specified in [Basic types semantics](01-04-types-basic.md).
 
-本章の規則は、構文の判断基準（[目的と設計原則](../00-overview/00-01-goals.md)）のうち、「暗黙に文脈で意味が変わる箇所が少ない」ことを優先して定める。そのため、字面が似ていて意味が違う書き方や、見えない文字による違いは、別の意味に解釈せず誤りとして報告する。
+Among the syntax selection criteria ([Goals and design principles](../00-overview/00-01-goals.md)), the rules in this chapter prioritize having few places where meaning changes implicitly by context. Therefore, forms that look alike but mean different things, or differences caused by invisible characters, are reported as errors rather than interpreted with another meaning.
 
-## 仕様
+## Specification
 
-### ソースファイルと文字集合
+### Source files and character set
 
-【方針】ソースファイルは UTF-8 で符号化したテキストでなければならない。不正な UTF-8 のバイト列を含むファイルは、字句解析の誤りとする。ファイルの先頭にある U+FEFF（バイト順マーク）は無視する。それ以外の位置の U+FEFF は誤りとする。
+[Provisional] A source file must be UTF-8 encoded text. A file containing an invalid UTF-8 byte sequence is a lexical error. A leading U+FEFF (byte order mark) at the start of a file is ignored. U+FEFF at any other position is an error.
 
-【方針】文字列リテラル・文字リテラル・コメントの外に置ける文字は、ASCII の印字可能文字（U+0021〜U+007E）、空白（U+0020）、タブ（U+0009）、改行だけである。それ以外の文字（全角空白 U+3000、ノーブレークスペース U+00A0、制御文字など）をそれらの外に書くと、字句解析の誤りとする。見えない文字や見た目の似た文字によって、字面と意味が食い違うことを避けるためである。文字列リテラル・文字リテラル・コメントの中には、次の段落と後述の制限を除き、任意の Unicode の文字を書ける。
+[Provisional] Outside string literals, character literals, and comments, only printable ASCII characters (U+0021–U+007E), space (U+0020), tab (U+0009), and line breaks may appear. Writing any other character (such as full-width space U+3000, non-breaking space U+00A0, or control characters) outside them is a lexical error, to prevent invisible or visually similar characters from causing surface appearance and meaning to diverge. Inside string literals, character literals, and comments, any Unicode character can be written except as restricted in the next paragraph and below.
 
-【決定】双方向の制御文字（bidirectional control characters）である U+061C、U+200E、U+200F、U+202A〜U+202E、U+2066〜U+2069 と、ファイルの先頭以外の U+FEFF は、文字列リテラル・文字リテラル・コメントの中でも字句解析の誤りとする。これらの文字を値として文字列や `Character` に含めるときは、エスケープ `\u{...}` で書く。右から左に書く文字（アラビア文字、ヘブライ文字）そのものは、文字列リテラル・文字リテラル・コメントの中に書ける。
+[Decision] Bidirectional control characters — U+061C, U+200E, U+200F, U+202A–U+202E, U+2066–U+2069 — and U+FEFF anywhere other than the start of a file are lexical errors even inside string literals, character literals, and comments. To include these characters as values in a string or `Character`, write the escape `\u{...}`. Right-to-left script characters themselves (Arabic, Hebrew) can be written inside string literals, character literals, and comments.
 
-### シェバンの行（初回リリース版）
+### Shebang lines (first release)
 
-【決定】ソースファイルの先頭（先頭の U+FEFF があればその直後）が `#!` で始まるとき、`#!` から最初の改行の直前までを、シェバンの行（shebang line）として読み飛ばす。シェバンの行は字句にならず、プログラムの意味に影響しない。シェバンの行の改行は残し、行の番号はシェバンの行を 1 行目として数える。シェバンの行の中には、コメントと同じく任意の Unicode の文字を書ける（前節の双方向の制御文字などの制限は同じく適用する）。
+[Decision] When a source file starts with `#!` (immediately after a leading U+FEFF if present), everything from `#!` up to immediately before the first line break is skipped as a shebang line. A shebang line produces no token and does not affect program meaning. The line break of the shebang line is kept, and line numbering counts the shebang line as line 1. Like comments, a shebang line can contain any Unicode character (subject to the same restrictions on bidirectional control characters and U+FEFF in the preceding section).
 
 ```text
 #!/usr/bin/env benitoite
@@ -37,50 +37,50 @@ function main() -> Unit uses Console.Write
 end function
 ```
 
-- シェバンの行は、どのソースファイルにも書ける。取り込むモジュールのファイルに書いても誤りとしない。
-- ファイルの先頭以外の `#` は、字句解析の誤りとする。
-- OS は、ファイルの 0 バイト目が `#!` でなければシェバンとして扱わない。先頭に U+FEFF を置いたファイルのシェバンの行は、字句解析では受け付けるが、OS からの起動には効かない。シェバンの行の推奨の形と、CLI での扱いは[CLI](../06-tooling/06-01-cli.md)で定める。
+- A shebang line can be written in any source file; writing one in an imported module file is not an error.
+- `#` anywhere other than the start of a file is a lexical error.
+- An OS treats a file as having a shebang only when byte 0 of the file is `#!`. A shebang line in a file with a leading U+FEFF is accepted by the lexer, but does not work for OS launch. The recommended form of a shebang line and its handling in the CLI are specified in [CLI](../06-tooling/06-01-cli.md).
 
-### 改行
+### Line breaks
 
-【方針】改行は、LF（U+000A）と、CR LF（U+000D U+000A）の並びである。どちらも一つの改行として扱う。LF を伴わない CR は誤りとする。
+[Provisional] A line break is LF (U+000A) or the sequence CR LF (U+000D U+000A). Both are treated as a single line break. CR not followed by LF is an error.
 
-改行は、原則として文の区切りになる。改行を区切りとして扱う規則と扱わない規則は、後述の「改行による区切り」で定める。
+In principle, a line break separates statements. The rules governing when a line break is treated as a separator and when it is not are specified in "Line breaks as separators" below.
 
-### 空白
+### Whitespace
 
-【方針】空白（U+0020）とタブ（U+0009）は字句を区切るだけで、それ自体は字句にならない。行頭の字下げの量は、意味に影響しない。
+[Provisional] Space (U+0020) and tab (U+0009) only separate tokens and do not themselves produce tokens. The amount of leading indentation on a line does not affect meaning.
 
-### コメント
+### Comments
 
-【方針】コメントは `//` から行末までである。コメントは字句の区切りとしてだけ働き、プログラムの意味に影響しない。複数行にわたるコメントの構文（`/* */` など）は設けない。同じ役割の構文を増やさない（原則 5）ためである。
+[Provisional] A comment runs from `//` to the end of the line. A comment acts only as a token separator and does not affect program meaning. Multiline comment syntax (such as `/* */`) is not provided, to avoid adding multiple syntaxes for the same role (principle 5).
 
-文字列リテラルの中の `//` は、コメントの始まりではない。
+`//` inside a string literal does not begin a comment.
 
-【決定】`///` で始まるコメントと `//!` で始まるコメントを、ドキュメントコメントとする。`///` は直後の宣言の説明を、`//!` はそのファイルのモジュールの説明を書く。ドキュメントコメントも、字句の区切りとしてはほかのコメントと同じく働き、改行による区切りの判定（後述）でも、コメントだけの行として扱う。字句解析器は、ドキュメントコメントの中身を、構文解析器が宣言に結び付けられる形で残す。本文の位置は、接頭辞・その直後の空白・CR LFを除く前のソース上のUTF-8バイト範囲と対応させて保持する。ドキュメントコメントを書ける位置は[構文](01-02-syntax.md)の「ドキュメントコメント（初回リリース版）」で定める。`/` を 4 つ以上並べて始まるコメント（`////`）は、ドキュメントコメントではなく普通のコメントである。
+[Decision] Comments beginning with `///` and `//!` are documentation comments. `///` documents the immediately following declaration, and `//!` documents the file's module. Documentation comments act like other comments as token separators and are also treated as comment-only lines in line-break separation (below). The lexer preserves the contents of documentation comments in a form that the parser can attach to declarations. Body spans are retained in correspondence with the source UTF-8 byte ranges before stripping the prefix, the single space immediately following it, and CR LF. Valid positions for documentation comments are specified in "Documentation comments (first release)" in [Syntax](01-02-syntax.md). A comment starting with four or more `/` characters (`////`) is an ordinary comment, not a documentation comment.
 
-### 字句の種類
+### Token kinds
 
-字句は、識別子、キーワード、リテラル、演算子と区切り記号、改行字句（NEWLINE）のいずれかである。字句解析器は、ソースを先頭から読み、各位置で最も長く一致する字句を取り出す。
+A token is one of an identifier, a keyword, a literal, an operator or delimiter, or a newline token (`NEWLINE`). The lexer scans the source from the beginning and takes the longest matching token at each position.
 
-### 識別子
+### Identifiers
 
-【方針】識別子は、先頭の文字の種類で次の二つに分ける。
+[Provisional] Identifiers are divided into two kinds by their leading character:
 
-| 種類 | 形 | 用途 |
+| Kind | Form | Use |
 |---|---|---|
-| 小文字識別子 | 英小文字または `_` で始まり、英字・数字・`_` が続く | 変数、関数、引数 |
-| 大文字識別子 | 英大文字で始まり、英字・数字・`_` が続く | 型、データ構成子、モジュール、エフェクト |
+| Lowercase identifier | Begins with an ASCII lowercase letter or `_`, followed by ASCII letters, digits, or `_` | Variables, functions, arguments |
+| Uppercase identifier | Begins with an ASCII uppercase letter, followed by ASCII letters, digits, or `_` | Types, data constructors, modules, effects |
 
-`_` 一文字だけのものは識別子ではなく、区切り記号（ワイルドカードとプレースホルダ）である。`_` で始まり 2 文字以上のもの（`_unused` など）は小文字識別子である。
+A single `_` alone is not an identifier, but a delimiter (wildcard and placeholder). A name starting with `_` of two or more characters (such as `_unused`) is a lowercase identifier.
 
-識別子は ASCII の文字だけからなる。識別子の長さに上限は設けない。
+Identifiers consist solely of ASCII characters. There is no limit on identifier length.
 
-先頭の文字で種類を分けるのは、パターンの中の名前が、新しい変数の束縛なのか、データ構成子との照合なのかを、字面だけで判定できるようにするためである（[代数的データ型とパターンマッチ](01-05-data-types.md)）。
+Dividing kinds by leading character makes it possible to tell from spelling alone whether a name in a pattern binds a new variable or matches a data constructor ([Algebraic data types and pattern matching](01-05-data-types.md)).
 
-### キーワード
+### Keywords
 
-【決定】次の 36 の語はキーワードである。`record` 以外は識別子として使えない。キーワードでない予約語はない（[字句解析器と構文解析器](../02-impl/02-03-frontend.md)の「字句」）。
+[Decision] The following 36 words are keywords. None except `record` can be used as an identifier. There are no reserved words other than keywords ("Tokens" in [Lexer and parser](../02-impl/02-03-frontend.md)).
 
 ```text
 and  bind  block  case  data  die  div  effect  else  end  false  function  if  lambda  match
@@ -88,131 +88,131 @@ mod  not  or  return  shadow  then  true  type  uses  with
 const  do  handle  implement  import  lazy  public  record  resume  trait  try
 ```
 
-【決定】`record` は、名前を要求する位置では小文字の名前としても使える。パラメータ名、引数のラベル、値への参照、束縛の名前を同じように扱う。レコードの欄名には使えず、宣言・構築・更新・パターンのいずれでも拒否する。宣言を始める位置ではレコード宣言を表す。理由: `Log.emit(record: ...)` の明示的な契約名を通常の関数型と呼び出しで使うためである。
+[Decision] `record` can also be used as a lowercase name in positions that expect a name. Parameter names, argument labels, value references, and binding names are treated uniformly. It cannot be used as a record field name and is rejected in declarations, construction, update, and patterns. In a position that begins a declaration, it introduces a record declaration. Rationale: To allow using the explicit contract name in `Log.emit(record: ...)` with ordinary function types and calls.
 
-`effect` は、エフェクト変数の宣言と、エフェクトの宣言に使う。`end` はブロックを閉じるのに、`lambda` はラムダに、`then` は `if` に、`match`・`with`・`case` はパターンで分岐する式に、`bind`・`shadow` は局所の束縛の文に、`data` は代数的データ型の宣言に、`type` は型の別名の宣言に、`and`・`or`・`not` は論理演算子に、`div`・`mod` は整数の除算と剰余の演算子に、`return` は関数とラムダの本体から値を返すのに使う。`with` は、リソーススコープにも使う。`handle` と `resume` は、利用者が定義するエフェクトとハンドラの構文に使う。`block` はブロック式に、`lazy` は明示遅延に、`do` はリソーススコープの `with` の束縛の並びと本体を区切るのに使う。`trait` と `implement` は型クラスとその実装に、`try` は `Result.Error` と `Option.None` を呼び出し元へ返す構文に、`record` はレコードの宣言に、`const` は定数の宣言に、`import` と `public` はモジュールの取り込みと公開に使う。
+`effect` is used for effect variable declarations and effect declarations. `end` closes blocks; `lambda` introduces lambdas; `then` is used in `if`; `match`, `with`, and `case` are used for pattern-matching expressions; `bind` and `shadow` are used for local binding statements; `data` declares algebraic data types; `type` declares type aliases; `and`, `or`, and `not` are logical operators; `div` and `mod` are integer division and remainder operators; `return` returns a value from function and lambda bodies. `with` is also used for resource scopes. `handle` and `resume` are used for user-defined effects and handlers. `block` introduces block expressions; `lazy` introduces explicit laziness; `do` separates the binding list of a resource-scope `with` from its body. `trait` and `implement` are used for type classes and their implementations; `try` is used for returning `Result.Error` and `Option.None` to the caller; `record` declares records; `const` declares constants; `import` and `public` are used for module imports and visibility.
 
-【方針】キーワード `function`・`public`・`implement` の省略形（`fn`・`pub`・`impl`）と `mut` は予約しない。キーワードは省略しない語にする。
+[Provisional] Abbreviations of the keywords `function`, `public`, and `implement` (`fn`, `pub`, `impl`) and `mut` are not reserved. Keywords are written without abbreviation.
 
-【決定】`as` はキーワードにしない。`as` は import の宣言の中でだけ意味を持つ語であり、それ以外の位置では識別子として使える。`permissions` もキーワードにしない。`language`・`dependency`・`package` と、そのブロックの欄の名前も予約しない。これらは、[構文](01-02-syntax.md)の「ファイルの先頭の部分」で定めた位置でだけ意味を持つ。
+[Decision] `as` is not a keyword. `as` has meaning only inside `import` declarations and can be used as an identifier elsewhere. `permissions` is not a keyword either. `language`, `dependency`, `package`, and the field names inside their blocks are not reserved; they have meaning only in the positions specified in "File header" in [Syntax](01-02-syntax.md).
 
-`equality`・`key`・`ordered` もキーワードにしない。型パラメータの制約の位置で組み込みの制約として読み、`ordered` は標準ライブラリのソースに限る（[構文](01-02-syntax.md)の「型クラス（初回リリース版）」）。ほかの位置では識別子として使える。
+`equality`, `key`, and `ordered` are not keywords either. They are parsed as built-in constraints in type parameter constraint positions, with `ordered` restricted to standard library source ("Type classes (first release)" in [Syntax](01-02-syntax.md)). Elsewhere they can be used as identifiers.
 
-【決定】`die` はキーワードであり、[構文](01-02-syntax.md)で定める `try` の失敗時の処置にだけ使う。名前や単独の式としては使えない。`Die`・`died`・`dieLater` はキーワードではなく、識別子として使える。
+[Decision] `die` is a keyword and can be used only in the failure action of `try` specified in [Syntax](01-02-syntax.md). It cannot be used as a name or standalone expression. `Die`, `died`, and `dieLater` are not keywords and can be used as identifiers.
 
-【決定】`die` を識別子として使ったときは、その語がキーワードであり名前に使えないことを E0216 で示す。変数・関数・引数・ラベル・フィールド・import の別名・ドットの後の名前にも、同じ規則を適用する。ほかのキーワードも名前には使えないが、位置によって E0201・E0203・E0246 などで拒否する。
+[Decision] When `die` is used as an identifier, E0216 reports that it is a keyword and cannot be used as a name. The same rule applies to variables, functions, arguments, labels, fields, import aliases, and names after a dot. Other keywords also cannot be used as names, and are rejected with E0201, E0203, E0246, or similar depending on position.
 
-【決定】属性の名前は `@` の後の小文字識別子として読み、キーワードにはしない。`external`・`test`・`deprecated`・`builtin`・`extensible` は属性の位置でだけ特別に扱う（[構文](01-02-syntax.md)の「属性（初回リリース版）」）。`extensible` は普通の識別子としても使える。引数なしの `@extensible` は、`data` とレコードの宣言に付けられる。
+[Decision] Attribute names are parsed as lowercase identifiers after `@` and are not keywords. `external`, `test`, `deprecated`, `builtin`, and `extensible` are handled specially only in attribute position ("Attributes (first release)" in [Syntax](01-02-syntax.md)). `extensible` can also be used as an ordinary identifier. Argumentless `@extensible` can be attached to `data` and record declarations.
 
-【方針】他の言語の制御構文に当たる語（`for`・`while`・`loop`・`break`・`continue`）と、`where`・`switch` は予約しない。`as` も予約しない（import の宣言の中でだけ意味を持つ）。`switch` を予約しないのは、パターンで分岐する式のキーワードを `match` にしたからである。
+[Provisional] Control-flow words from other languages (`for`, `while`, `loop`, `break`, `continue`), `where`, and `switch` are not reserved. `as` is also not reserved (it has meaning only inside `import` declarations). `switch` is not reserved because `match` is the keyword for pattern-branching expressions.
 
-【決定】`async`・`await`・`spawn`・`select` は予約しない。並行処理は `Task.await`・`TaskGroup.spawn`・`Task.race` などの関数とリソーススコープで書く。これらの語も普通の名前として使える。
+[Decision] `async`, `await`, `spawn`, and `select` are not reserved. Concurrency is written using functions such as `Task.await`, `TaskGroup.spawn`, and `Task.race` together with resource scopes. These words can be used as ordinary names.
 
-【決定】`let`・`of`・`when` はキーワードにせず、予約もしない。文の頭に `let x = e` と書いたときと、`case 対象 of` と書いたときは、構文の誤りの診断で `bind`・`shadow` と `match … with` の書き方を修正案として示す（[構文](01-02-syntax.md)の「ブロックと文」「パターンマッチ」）。
+[Decision] `let`, `of`, and `when` are neither keywords nor reserved. Writing `let x = e` at the start of a statement or `case target of` produces syntax-error diagnostics suggesting `bind`/`shadow` or `match ... with` ("Blocks and statements" and "Pattern matching" in [Syntax](01-02-syntax.md)).
 
-【方針】使う予定の決まっていない構文の語（`class`・`instance`・`var`・`mutable`・`module`・`derive`）は予約しない。その語を使う構文を加えると決めたときに、キーワードにする。
+[Provisional] Words for syntax with no planned use (`class`, `instance`, `var`, `mutable`, `module`, `derive`) are not reserved. A word becomes a keyword only if a decision is made to add syntax that uses it.
 
-### 整数リテラル
+### Integer literals
 
-【方針】整数リテラルは次のいずれかの形をとる。
+[Provisional] An integer literal has one of the following forms:
 
-| 形 | 例 |
+| Form | Examples |
 |---|---|
-| 10 進 | `0`、`42`、`1_000_000` |
-| 16 進 | `0xff`、`0xFF_FF` |
-| 8 進 | `0o755` |
-| 2 進 | `0b1010_0101` |
+| Decimal | `0`, `42`, `1_000_000` |
+| Hexadecimal | `0xff`, `0xFF_FF` |
+| Octal | `0o755` |
+| Binary | `0b1010_0101` |
 
-- 10 進の整数リテラルは、`0` 自身を除き、`0` で始めてはならない（`007` は誤り）。8 進数と誤読されることを避けるためである。
-- 16 進・8 進・2 進の接頭辞は小文字（`0x`・`0o`・`0b`）に限る。16 進の数字には大文字と小文字のどちらも使える。
-- `_` は桁の区切りであり、値に影響しない。`_` は二つの数字のあいだにだけ置ける。接頭辞の直後、先頭、末尾、`_` の連続は誤りとする。
-- 整数リテラルは符号を含まない。`-1` は、単項の `-` を整数リテラル `1` に適用した式である（[構文](01-02-syntax.md)）。
+- A decimal integer literal other than `0` itself must not start with `0` (`007` is an error), to avoid misreading as octal.
+- Hexadecimal, octal, and binary prefixes are lowercase only (`0x`, `0o`, `0b`). Hexadecimal digits can be uppercase or lowercase.
+- `_` is a digit separator and does not affect value. `_` can appear only between two digits; placing `_` immediately after a prefix, at the start, at the end, or consecutively is an error.
+- Integer literals do not include a sign. `-1` is an expression applying unary `-` to the integer literal `1` ([Syntax](01-02-syntax.md)).
 
-整数リテラルが表す値の範囲と、範囲を超えたリテラルの扱いは、[基本型の意味論](01-04-types-basic.md)で定める。
+The value ranges represented by integer literals and the handling of out-of-range literals are specified in [Basic types semantics](01-04-types-basic.md).
 
-【決定】数字列の直後に、次の小文字の接尾辞を一つ付けられる。接尾辞を付けない整数リテラルは、常に `Integer` の値である。基数、先頭の零、数字間の `_` の規則は、接尾辞の有無によらず同じである。
+[Decision] One of the following lowercase suffixes can be attached immediately after the digit sequence. An integer literal without a suffix always has type `Integer`. The rules for radix, leading zero, and `_` between digits are the same regardless of whether a suffix is present.
 
-| 接尾辞 | 型 | 例 |
+| Suffix | Type | Examples |
 |---|---|---|
-| `s8`・`s16`・`s32`・`s64` | `Integer8`・`Integer16`・`Integer32`・`Integer64`（別名 `Integer`） | `42s32`、`0o177s8`、`1_000s16` |
-| `u8`・`u16`・`u32`・`u64` | `UnsignedInteger8`（別名 `Byte`）・`UnsignedInteger16`・`UnsignedInteger32`・`UnsignedInteger64` | `0xffu8`、`0b1010u16`、`18446744073709551615u64` |
+| `s8`, `s16`, `s32`, `s64` | `Integer8`, `Integer16`, `Integer32`, `Integer64` (alias `Integer`) | `42s32`, `0o177s8`, `1_000s16` |
+| `u8`, `u16`, `u32`, `u64` | `UnsignedInteger8` (alias `Byte`), `UnsignedInteger16`, `UnsignedInteger32`, `UnsignedInteger64` | `0xffu8`, `0b1010u16`, `18446744073709551615u64` |
 
-理由: 数の幅と符号を字面に残し、求められる型によってリテラルの型が変わることを避ける。
+Rationale: To keep width and signedness visible in the surface text and prevent a literal's type from changing based on the expected type.
 
-### 浮動小数リテラル
+### Floating-point literals
 
-【方針】浮動小数リテラルは、10 進の数字列、小数点 `.`、10 進の数字列の並びに、任意で指数部を続けた形をとる。指数部は `e` または `E`、任意の符号（`+` または `-`）、10 進の数字列からなる。小数点を持たず、指数部だけを持つ形（`1e10`）も浮動小数リテラルである。
+[Provisional] A floating-point literal consists of a decimal digit sequence, a decimal point `.`, and a decimal digit sequence, optionally followed by an exponent. The exponent consists of `e` or `E`, an optional sign (`+` or `-`), and a decimal digit sequence. A form without a decimal point that has only an exponent (`1e10`) is also a floating-point literal.
 
-- 小数点の前後には、それぞれ一つ以上の数字が必要である。`1.` と `.5` は誤りとする。
-- 小数点の前の数字列（小数点を持たない形では、指数部の前の数字列）は、整数リテラルと同じく、`0` 自身を除き `0` で始めてはならない（`00.5` と `01e5` は誤り、`0.5` と `0e5` は正しい）。小数点の後の数字列と指数部の数字列は `0` で始めてよい（`1.05`、`1e05`）。
-- 桁の区切り `_` の規則は整数リテラルと同じである。
-- 16 進の浮動小数リテラルは設けない。
+- At least one digit is required both before and after the decimal point; `1.` and `.5` are errors.
+- The digit sequence before the decimal point (or before the exponent when there is no decimal point) must not start with `0` except for `0` itself (`00.5` and `01e5` are errors; `0.5` and `0e5` are valid). The digit sequences after the decimal point and in the exponent may start with `0` (`1.05`, `1e05`).
+- The rules for the digit separator `_` are the same as for integer literals.
+- Hexadecimal floating-point literals are not provided.
 
-浮動小数リテラルが表す値と丸めは、[基本型の意味論](01-04-types-basic.md)で定める。
+The values and rounding of floating-point literals are specified in [Basic types semantics](01-04-types-basic.md).
 
-【決定】浮動小数リテラルには、小文字の接尾辞 `f32`・`f64` を一つ付けられる（`1.5f32`、`1e-3f32`、`2.0f64`）。型は、それぞれ `Float32`・`Float64`（別名 `Float`）である。接尾辞を付けない場合は、常に `Float` である。小数点か指数部が必要であり、`1f32` は誤りとする。`1.0f32` と書かなければならない。
+[Decision] A floating-point literal can take one lowercase suffix `f32` or `f64` (`1.5f32`, `1e-3f32`, `2.0f64`), giving type `Float32` or `Float64` (alias `Float`), respectively. Without a suffix, the type is always `Float`. Either a decimal point or an exponent is required; `1f32` is an error and must be written `1.0f32`.
 
-理由: 整数と浮動小数の字句の区別を保ち、型を示す部分だけを加える。
+Rationale: To preserve the lexical distinction between integers and floating-point numbers and add only the part indicating type.
 
-### Decimal リテラル（初回リリース版）
+### Decimal literals (first release)
 
-【決定】`Decimal`（[基本型の意味論](01-04-types-basic.md)）のリテラルを設ける。`Decimal` のリテラルは、10 進の数字列か、10 進の数字列・小数点 `.`・10 進の数字列の並びに、接尾辞 `m` を続けた形をとる（`12m`、`1.25m`、`1_000.50m`）。
+[Decision] Literals for `Decimal` ([Basic types semantics](01-04-types-basic.md)) are provided. A `Decimal` literal consists of a decimal digit sequence, or a decimal digit sequence, decimal point `.`, and decimal digit sequence, followed by the suffix `m` (`12m`, `1.25m`, `1_000.50m`).
 
-- 小数点の前後の数字、先頭の `0`、桁の区切り `_` の規則は、浮動小数リテラルと同じである。
-- 指数部は持たない（`1e3m` は誤り）。16 進・8 進・2 進の形は設けない。
-- 接尾辞は小文字の `m` に限る（`1.5M` は誤り）。
+- The rules for digits around the decimal point, leading `0`, and the digit separator `_` are the same as for floating-point literals.
+- Exponents are not allowed (`1e3m` is an error). Hexadecimal, octal, and binary forms are not provided.
+- The suffix must be lowercase `m` (`1.5M` is an error).
 
-### 数値リテラルの直後の文字
+### Characters immediately following numeric literals
 
-【決定】数の直後に続く英字・数字・`_` は、数と一続きに読み、上記の接尾辞の最長の完全一致だけを認める。接尾辞に当たらない部分や、接尾辞の後の識別子の文字を含む形は、字句解析の誤りとする。二つの字句に分けることはしない。`12abc`・`0xfg`・`1s128`・`1S8`・`1u8x`・`1_s8`・`1.0s32` は誤りである。浮動小数リテラルの直後に `.` と数字が続く場合（`1.5.2`）も誤りとする。
+[Decision] Letters, digits, and `_` immediately following a number are scanned as part of the same token, and only a longest exact match against the suffixes above is accepted. Any trailing text that is not a valid suffix, or identifier characters following a suffix, is a lexical error; it is not split into two tokens. `12abc`, `0xfg`, `1s128`, `1S8`, `1u8x`, `1_s8`, and `1.0s32` are errors. A floating-point literal immediately followed by `.` and a digit (`1.5.2`) is also an error.
 
-十六進の末尾の `f32`・`f64` は十六進の数字として読む。例えば `0xfff32` は、接尾辞なしの十六進整数である。整数に浮動小数の接尾辞を付けた形としては読まない。
+Trailing `f32` or `f64` on a hexadecimal literal is read as hexadecimal digits. For example, `0xfff32` is an unsuffixed hexadecimal integer; it is not read as an integer with a floating-point suffix.
 
-10 進の数字列か小数点を含む 10 進の数の直後の `m` は、`Decimal` のリテラルの接尾辞として同じ字句に含める。接尾辞の重複は認めない。接尾辞の直後に識別子に使える文字が続けば、同じく字句解析の誤りとする（`1.5mm`・`1u8m`・`2mod` は誤り。`2 mod 3` のように空白で区切る）。
+An `m` immediately following a decimal digit sequence or a decimal number containing a decimal point is included in the same token as the `Decimal` literal suffix. Duplicate suffixes are rejected. Identifier characters immediately following a suffix are likewise a lexical error (`1.5mm`, `1u8m`, and `2mod` are errors; write `2 mod 3` with whitespace).
 
-### 文字列リテラル
+### String literals
 
-【方針】文字列リテラルは、二重引用符 `"` で囲んだ文字の並びである。一つの文字列リテラルは一行に収めなければならず、リテラルの途中で改行すると誤りとする。複数行の文字列と raw 文字列は、後述する。
+[Provisional] A string literal is a sequence of characters enclosed in double quotes `"`. A single string literal must fit on one line; a line break inside a literal is an error. Multiline strings and raw strings are specified below.
 
-文字列リテラルの中では、次のエスケープシーケンスを使える。
+The following escape sequences can be used inside string literals:
 
-| エスケープ | 表す文字 |
+| Escape | Character represented |
 |---|---|
-| `\n` | LF（U+000A） |
-| `\r` | CR（U+000D） |
-| `\t` | タブ（U+0009） |
+| `\n` | LF (U+000A) |
+| `\r` | CR (U+000D) |
+| `\t` | Tab (U+0009) |
 | `\\` | `\` |
 | `\"` | `"` |
 | `\$` | `$` |
-| `\u{H}` | Unicode のスカラー値 H。H は 1〜6 桁の 16 進数で、サロゲート（U+D800〜U+DFFF）と U+10FFFF を超える値は誤り |
+| `\u{H}` | Unicode scalar value H, where H is 1 to 6 hex digits; surrogates (U+D800–U+DFFF) and values above U+10FFFF are errors |
 
-上の表にない `\` の後続は誤りとする。
+Any character after `\` not listed above is an error.
 
-制御文字（U+0000〜U+001F と U+007F）は、タブを除き、文字列リテラルの中に直接書けない。エスケープで書く。
+Control characters (U+0000–U+001F and U+007F), except tab, cannot be written directly in a string literal; write them using escapes.
 
-【決定】文字列リテラルの中の `${` から、対応する `}` までを、文字列補間（string interpolation）の式とする。`$` の後に `{` が続かない場合は、`$` はそのまま文字として扱う。
+[Decision] Inside a string literal, the span from `${` to the matching `}` is a string interpolation expression. When `$` is not followed by `{`, `$` is treated as a literal character.
 
-- `${` と `}` の間には、式を一つ書き、その後に任意の書式 `:spec` を書ける。空の `${}` は誤りとする。式と書式の区切りは[構文](01-02-syntax.md)の「文字列補間（初回リリース版）」で定める。書式内にもコメントと物理改行は書けない。
-- 式の中には、ほかの文字列リテラル（その中の文字列補間を含む）を書ける。字句解析は、`${` の後を通常の字句の規則で字句に分け、文字リテラル・文字列リテラルの外で最初に現れる `}` で、文字列リテラルの残りに戻る。`{` と `}` は、文字列補間の区切りのほかには字句として使わない。
-- 文字列補間の式の中には、コメントを書けない。`//` は、`${` と `}` の間では誤りとする。
-- 文字列リテラルは一行に収める規則は、文字列補間の式にも適用する。式の途中で改行すると誤りとする。
-- `${` を文字として書くときは、`\$` でエスケープする。
+- Between `${` and `}`, write one expression optionally followed by a format specification `:spec`. An empty `${}` is an error. The separation between expression and format specification is specified in "String interpolation (first release)" in [Syntax](01-02-syntax.md). Comments and physical line breaks cannot be written inside a format specification either.
+- Other string literals (including nested string interpolations) can appear inside the expression. After `${`, the lexer tokenizes using ordinary lexical rules and returns to the remainder of the string literal at the first `}` outside character and string literals. `{` and `}` are not used as tokens anywhere other than as string-interpolation delimiters.
+- Comments cannot be written inside a string interpolation expression; `//` between `${` and `}` is an error.
+- The rule that a string literal fits on one line also applies to string interpolation expressions; a line break inside the expression is an error.
+- To write `${` literally, escape it with `\$`.
 
-【方針】字句解析器は、文字列補間を含む文字列リテラルを、次の字句と、式の字句の並びに分ける。文字列補間を含まない文字列リテラルは、一つの字句（文字列リテラル）である。
+[Provisional] The lexer splits a string literal containing string interpolation into the following tokens interleaved with the tokens of each expression. A string literal without string interpolation is a single token (a string literal).
 
-| 字句 | 範囲 | 例 `"a${x}b${y}c"` での範囲 |
+| Token | Span | Span in example `"a${x}b${y}c"` |
 |---|---|---|
-| 補間の開始（StrStart） | 開きの `"` から、最初の `${` まで | `"a${` |
-| 補間の中間（StrMid） | 式の後の `}` から、次の `${` まで | `}b${` |
-| 補間の終わり（StrEnd） | 最後の式の後の `}` から、閉じの `"` まで | `}c"` |
+| Interpolation start (`StrStart`) | From opening `"` through the first `${` | `"a${` |
+| Interpolation middle (`StrMid`) | From `}` after an expression through the next `${` | `}b${` |
+| Interpolation end (`StrEnd`) | From `}` after the last expression through closing `"` | `}c"` |
 
-各字句が表す文字列（上の例では `a`・`b`・`c`）は、エスケープを解いた後の文字の並びである。文法での扱いは[構文](01-02-syntax.md)の「文字列補間（初回リリース版）」で定める。
+The string value represented by each token (`a`, `b`, `c` in the example above) is the character sequence after unescaping. Grammar rules are specified in "String interpolation (first release)" in [Syntax](01-02-syntax.md).
 
-式の型と、値を文字列にする規則は[型システム](01-06-type-system.md)と[基本型の意味論](01-04-types-basic.md)で定める。
+Expression typing and value-to-string conversion rules are specified in [Type system](01-06-type-system.md) and [Basic types semantics](01-04-types-basic.md).
 
-### 複数行の文字列と raw 文字列（初回リリース版）
+### Multiline strings and raw strings (first release)
 
-【決定】複数行の文字列 `"""…"""` と、raw 文字列 `r"…"`・`r"""…"""` を設ける。普通の文字列リテラル `"…"` は、一行に収める。
+[Decision] Multiline strings `"""..."""` and raw strings `r"..."` and `r"""..."""` are provided. Ordinary string literals `"..."` fit on a single line.
 
 ```text
 bind page <- """
@@ -223,36 +223,36 @@ bind page <- """
 bind digits <- r"\d+"
 ```
 
-【方針】複数行の文字列の規則は次のとおりである。
+[Provisional] The rules for multiline strings are as follows:
 
-- `"""` で始め、`"""` の直後で改行する。`"""` の後に、同じ行に文字を書くと誤りとする。
-- 行の先頭から空白（U+0020 とタブ）だけを置き、その後に `"""` を書いた行で閉じる。`"""` の後には、同じ行に式の続き（`)` や `,` など）を書いてよい。
-- 閉じる `"""` の前の空白の並びを、各行の先頭から除く。空白だけの行を除き、その空白の並びで始まらない行は誤りとする。空白とタブの違いも一致しなければ誤りとする。空白だけの行は、除いた後に空の行になる。
-- 開く `"""` の直後の改行は内容に含めない。閉じる `"""` の前の改行は内容に含める。上の例の `page` は、`<html>` の行から `</html>` の行までの三行で、それぞれ改行で終わる。
-- 行末の `\` は、その行の改行を内容に含めないことを表す。
-- エスケープシーケンスと文字列補間（`${…}`）は、普通の文字列リテラルと同じく使え、インデントを除いた後に解く。`"` と `""` はエスケープせずに書ける。`"""` を内容に書くときは `\"""` と書く。文字列補間の式は、普通の文字列リテラルと同じく一行に収める。
-- 改行は、ソースの改行によらず U+000A として内容に入る。
+- Begin with `"""` followed immediately by a line break. Writing characters on the same line after the opening `"""` is an error.
+- Close on a line containing only leading whitespace (U+0020 and tab) followed by `"""`. Continuation of the expression (such as `)` or `,`) may follow the closing `"""` on the same line.
+- The whitespace sequence preceding the closing `"""` is stripped from the start of every line. Every non-whitespace-only line that does not begin with that exact whitespace sequence is an error; mismatches between spaces and tabs are also errors. Whitespace-only lines become empty lines after stripping.
+- The line break immediately after the opening `"""` is excluded from the content. The line break before the closing `"""` is included in the content. In the example above, `page` consists of three lines from `<html>` through `</html>`, each ending with a line break.
+- A trailing `\` at the end of a line omits that line's line break from the content.
+- Escape sequences and string interpolation (`${...}`) work as in ordinary string literals and are processed after stripping indentation. `"` and `""` can be written unescaped; write `\"""` to include `"""` in the content. String interpolation expressions fit on a single line, just as in ordinary string literals.
+- Line breaks enter the content as U+000A regardless of the source file's line-ending style.
 
-【方針】raw 文字列の規則は次のとおりである。
+[Provisional] The rules for raw strings are as follows:
 
-- `r"…"` は、エスケープシーケンスと文字列補間を処理しない。`\` と `$` は、そのまま文字として内容に入る。中に `"` と改行を書けない。
-- `r"""…"""` は、複数行の raw 文字列である。開き方、閉じ方、インデントを除く規則、改行の扱いは、複数行の文字列と同じである。ただし、行末の `\` も処理しない。中に `"""` を書けない。
-- `r` と `"` の間に空白を置けない。`r"` は、識別子 `r` の後に文字列リテラルが続く並びと同じ文字の並びだが、その並びを正しい式とする文法はないので、字句の段で raw 文字列の始まりとして読む。
+- `r"..."` does not process escape sequences or string interpolation. `\` and `$` enter the content verbatim. Neither `"` nor line breaks can appear inside it.
+- `r"""..."""` is a multiline raw string. Its opening, closing, indentation stripping, and line-break handling are the same as for multiline strings, except that a trailing `\` is not processed either. `"""` cannot appear inside it.
+- Whitespace cannot appear between `r` and `"`. Although `r"` has the same character sequence as identifier `r` followed by a string literal, no grammar rule makes that sequence a valid expression, so it is lexed as the start of a raw string.
 
-複数行の文字列と raw 文字列は、文字列補間を含まなければ、一つの文字列リテラルの字句である。複数行の文字列の中の改行には、改行による区切りの規則（後述）は働かない。
+Multiline strings and raw strings without string interpolation are single string-literal tokens. Line breaks inside multiline strings are not subject to the line-break separation rules (below).
 
-### 文字リテラル
+### Character literals
 
-【方針】文字リテラルは、一重引用符 `'` で囲んだ、Unicode のスカラー値 1 個である（`'a'`、`'あ'`、`'\n'`）。値の型は `Character` である（[基本型の意味論](01-04-types-basic.md)）。
+[Provisional] A character literal is a single Unicode scalar value enclosed in single quotes `'` (`'a'`, `'あ'`, `'\n'`). Its type is `Character` ([Basic types semantics](01-04-types-basic.md)).
 
-- 引用符の中には、1 個の文字か、1 個のエスケープシーケンスを書く。空の文字リテラル（`''`）と、2 個以上の文字を含む文字リテラルは誤りとする。
-- エスケープシーケンスは、文字列リテラルと同じもの（`\$` を含む）に `\'`（`'` を表す）を加えたものである。`"` は文字リテラルの中にそのまま書ける。文字列リテラルの中では、`'` をそのまま書け、`\'` は誤りである。
-- 制御文字と双方向の制御文字の制限は、文字列リテラルと同じである（前述の「ソースファイルと文字集合」）。文字リテラルが表せる値は、Unicode のスカラー値のすべてである。直接書けない文字は、エスケープで書く。
-- 見た目の 1 文字が複数のスカラー値からなる場合（結合文字を含む文字や、複数のスカラー値を結合した絵文字）は、文字リテラルに書けない。この誤りを報告するときは、文字列リテラルを使うよう診断で示す。
+- Write either one character or one escape sequence inside the quotes. An empty character literal (`''`) or one containing two or more characters is an error.
+- Escape sequences are the same as for string literals (including `\$`) plus `\'` (representing `'`). `"` can be written directly in a character literal. Inside a string literal, `'` can be written directly and `\'` is an error.
+- Restrictions on control characters and bidirectional control characters are the same as for string literals ("Source files and character set" above). A character literal can represent any Unicode scalar value; characters that cannot be written directly are written using escapes.
+- A single visual character composed of multiple scalar values (a character with combining marks or an emoji composed of multiple scalar values) cannot be written in a character literal. When reporting this error, the diagnostic indicates using a string literal instead.
 
-### 演算子と区切り記号
+### Operators and delimiters
 
-【方針】演算子と区切り記号は次のとおりである。
+[Provisional] The operators and delimiters are as follows:
 
 ```text
 +   -   *   /
@@ -261,47 +261,47 @@ bind digits <- r"\d+"
 (   )   [   ]   _
 ```
 
-このほかに、属性（[構文](01-02-syntax.md)の「属性（初回リリース版）」）の `@` がある。
+In addition, `@` is used for attributes ("Attributes (first release)" in [Syntax](01-02-syntax.md)).
 
-`=` は、等しいの比較演算子と、`with` の束縛・定数の宣言・型の別名の宣言に使う。`<-` は、局所の束縛の文（`bind x <- e`、`shadow x <- e`）の矢印である。最も長く一致する字句を取り出す規則（前述の「字句の種類」）により、`x <-1` は `x`・`<-`・`1` の並びであり、`x < -1` とは読まない。`x` と `-1` を比べるときは、`<` と `-` の間に空白を置く。`->` は、関数の型と、関数の宣言とラムダの戻り値の型の前と、`match` と `handle` の分岐のパターンと本体の間に使う。論理演算子は、キーワードの `and`・`or`・`not` である。整数の除算と剰余の演算子は、キーワードの `div`・`mod` である。
+`=` is used for the equality comparison operator and in `with` bindings, constant declarations, and type alias declarations. `<-` is the arrow in local binding statements (`bind x <- e`, `shadow x <- e`). By the longest-match rule ("Token kinds" above), `x <-1` is tokenized as `x`, `<-`, `1`, not `x < -1`; to compare `x` with `-1`, place whitespace between `<` and `-`. `->` is used before the return type in function types, function declarations, and lambdas, and between pattern and body in `match` and `handle` branches. The logical operators are the keywords `and`, `or`, and `not`. Integer division and remainder operators are the keywords `div` and `mod`.
 
-上に挙げていない記号（`|` 単独、`%`、`;`、`#`、`?`、`~`、`^`、`` ` `` など）と、`{`・`}`・`==`・`!=`・`&&`・`||`・`!`・`=>` を文字列リテラル・文字リテラル・コメントの外に書くと、誤りとする。これらは字句として受け付けない記号であり、示す修正案が記号の置かれた文脈で変わるので、字句解析器ではなく構文解析器が報告する（[字句解析器と構文解析器](../02-impl/02-03-frontend.md)の「字句の誤り」）。他の言語の書き方を持ち込んだ誤りには、次の修正案を示す。`;` には文を改行で区切ること、`{`・`}` にはブロックを `end` と構文の名前で閉じること、`==`・`!=` には `=`・`<>`、`&&`・`||`・`!` には `and`・`or`・`not`、`%` には `mod`、`=>` には `match` の分岐を `case パターン ->` と書くこと、`?` には前置の `try` を使うこと。
+Writing symbols not listed above (standalone `|`, `%`, `;`, `#`, `?`, `~`, `^`, `` ` ``, and so on) or `{`, `}`, `==`, `!=`, `&&`, `||`, `!`, `=>` outside string literals, character literals, and comments is an error. These symbols are not accepted as tokens; because the suggestion depends on the syntactic context where the symbol appears, they are reported by the parser rather than the lexer ("Lexical errors" in [Lexer and parser](../02-impl/02-03-frontend.md)). When constructs from other languages are used, diagnostics suggest the following: for `;`, separate statements with line breaks; for `{` and `}`, close blocks with `end` and the construct name; for `==` and `!=`, use `=` and `<>`; for `&&`, `||`, and `!`, use `and`, `or`, and `not`; for `%`, use `mod`; for `=>`, write `match` branches as `case pattern ->`; for `?`, use prefix `try`.
 
-次の記号もある。`..` はレコードの構築とパターンに使う。`&` は型パラメータの複数の型クラスの制約をつなぐのに使う。
+The following symbols also exist: `..` is used in record construction and patterns, and `&` joins multiple type class constraints on a type parameter.
 
 ```text
 ..  &
 ```
 
-各演算子の優先順位と結合性は[構文](01-02-syntax.md)で、型と意味は[基本型の意味論](01-04-types-basic.md)と[型システム](01-06-type-system.md)で定める。
+Operator precedence and associativity are specified in [Syntax](01-02-syntax.md), and types and semantics are specified in [Basic types semantics](01-04-types-basic.md) and [Type system](01-06-type-system.md).
 
-### 改行による区切り
+### Line breaks as separators
 
-【決定】短いラムダ（[構文](01-02-syntax.md)の「ラムダ」）の行末では、そのラムダの開きを閉じてから外側の括弧・ブロックと継続の規則を適用する。外側の丸括弧・角括弧のために改行を空白として扱っても、短いラムダの一物理行の条件は維持する。末尾の行コメントの後の改行は本体の外側である。明示の終端付きのラムダは、従来どおり終端までブロックを開いたままにする。
+[Decision] At the end of a line containing a short lambda ("Lambdas" in [Syntax](01-02-syntax.md)), the opening of that lambda is closed before applying the rules for outer brackets, blocks, and continuation. Even when outer parentheses or square brackets treat line breaks as whitespace, the single-physical-line condition for a short lambda is maintained. A line break after a trailing line comment is outside the body. A lambda with an explicit closing delimiter keeps its block open until that delimiter, as before.
 
-【決定】文は改行で区切り、`;` は使わない。
+[Decision] Statements are separated by line breaks; `;` is not used.
 
-【方針】字句解析器は、改行の位置に改行字句 NEWLINE を置くか、改行を空白として扱うかを、次の規則で判定する。短いラムダの境界を判定した後は、改行の直前の字句、直後の字句、開いている括弧とブロックの種類を使う。コメントだけの行と空の行は、通常の継続の判定では存在しないものとして扱う。ただし、ラムダの物理行と終端の直後の判定では数える。
+[Provisional] The lexer decides whether to emit a `NEWLINE` token or treat a line break as whitespace using the following rules. After resolving short-lambda boundaries, it uses the token immediately before the line break, the token immediately after it, and the kinds of open brackets and blocks. Comment-only lines and blank lines are treated as absent during ordinary continuation decisions, though they are counted when checking a lambda's physical line and the position immediately after its end.
 
-開いている括弧とブロックは、次のように数える。
+Open brackets and blocks are tracked as follows:
 
-- 丸括弧 `(` と角括弧 `[` は、対応する閉じ括弧で閉じる。
-- キーワード `lambda`・`if`・`match`・`with`・`block`・`lazy`・`handle` は、ブロックを開く。ブロックは、`end` とその語（`end lambda`・`end if` など）で閉じる。短いラムダの開きは、前述の境界で閉じる。ただし、`else` の直後の `if` は、同じ `if` の続きなので、新しいブロックを開かない。
-- 改行とコメントを除いて次に現れる字句が `case` である `with` は、`match` と `handle` の分岐の並びの始まりであり、新しいブロックを開かない。それ以外の `with` は、リソーススコープであり、ブロックを開く（[構文](01-02-syntax.md)の「リソーススコープ（初回リリース版）」）。
-- `match` と `handle` の分岐の `case` の後、分岐の `->` までに現れる `if` はガード（[構文](01-02-syntax.md)の「パターンの拡張（初回リリース版）」）であり、ブロックを開かない。
-- 関数の宣言、型・レコード・型クラス・実装・エフェクトの宣言は、丸括弧の中に現れないので、開きとして数えない。
+- Parentheses `(` and square brackets `[` are closed by their matching closing brackets.
+- The keywords `lambda`, `if`, `match`, `with`, `block`, `lazy`, and `handle` open a block. A block is closed by `end` followed by that keyword (`end lambda`, `end if`, and so on). A short lambda's opening closes at the boundary above. However, `if` immediately following `else` continues the same `if` and does not open a new block.
+- A `with` whose next token (skipping line breaks and comments) is `case` begins the branch list of `match` or `handle` and does not open a new block. Any other `with` is a resource scope and opens a block ("Resource scopes (first release)" in [Syntax](01-02-syntax.md)).
+- An `if` appearing after `case` and before the branch's `->` in `match` or `handle` is a guard ("Pattern extensions (first release)" in [Syntax](01-02-syntax.md)) and does not open a block.
+- Function, type, record, type class, implementation, and effect declarations do not appear inside parentheses and are not counted as open blocks.
 
-【決定】`return` の直後の物理改行は、以下の規則に優先して NEWLINE にする。括弧内でも、次の字句が演算子でも同じであり、行末のコメント・空行・コメントだけの行を挟んでも値を次行から読み始めない。連続する NEWLINE は一つにまとめる。値を取らない処置 `or return` もこの規則で終わる。`or` の前後は下記の演算子の規則で継続する。理由: 値を必須とする `return` の書き始めを一通りに読み、値の欠落を実行前に報告するためである。
+[Decision] A physical line break immediately after `return` becomes `NEWLINE` with priority over the rules below. This holds even inside brackets or when the next token is an operator, and even across trailing comments, blank lines, or comment-only lines, so a return value is never started on a subsequent line. Consecutive `NEWLINE` tokens are collapsed into one. The value-less action `or return` also ends under this rule; continuation around `or` follows the operator rules below. Rationale: To keep the start of a value-requiring `return` unambiguous and report a missing value before execution.
 
-1. 開いている括弧とブロックのうち最も内側のものが `(` または `[` であれば、改行は空白として扱う。最も内側のものがキーワードで開いたブロックであれば、括弧の外と同じく、以下の規則で判定する。
-2. 改行の直前の字句が、式や文の終わりになりえない字句であれば、改行は空白として扱う。該当する字句は、二項演算子（`+ - * / div mod = <> < <= > >= and or |>`）、`not`、`->`、`<-`、`:`、`,`、`.`、開き括弧（`(`、`[`）、`&`、キーワード `bind`・`block`・`case`・`const`・`data`・`do`・`effect`・`else`・`function`・`handle`・`if`・`implement`・`import`・`lambda`・`lazy`・`match`・`public`・`shadow`・`then`・`trait`・`try`・`type`・`uses`・`with` である。ただし、`end` の直後のキーワード（`end if`・`end function` などの構文の名前）は、ブロックの終わりなので、この規則の字句に含めない。
-   `record` は値の名前にもなるため、この規則の字句に含めない。レコード宣言では、`record` と型名の間に NEWLINE を置いてよい（[構文](01-02-syntax.md)の `RecordDecl`）。値の名前として使うときは、次の行が大文字識別子で始まる場合も文の区切りを保つ（規則 1・3 による継続は除く）。
-3. 改行の直後の字句が、式の始まりになりえない継続の字句であれば、改行は空白として扱う。該当する字句は、`-` を除く二項演算子（`+ * / div mod = <> < <= > >= and or |>`）、`.`、`->`、`<-`、キーワード `then`・`else`・`do` である。`with` は、リソーススコープの始まりとして式の始まりになりうるので、この規則の字句に含めない。
-4. 上のどれにも当たらなければ、改行の位置に NEWLINE を置く。連続する NEWLINE は一つにまとめる。
+1. If the innermost open bracket or block is `(` or `[`, the line break is treated as whitespace. If the innermost open construct is a keyword-opened block, the rules below apply just as outside brackets.
+2. If the token immediately before the line break cannot end an expression or statement, the line break is treated as whitespace. These tokens are binary operators (`+ - * / div mod = <> < <= > >= and or |>`), `not`, `->`, `<-`, `:`, `,`, `.`, opening brackets (`(`, `[`), `&`, and the keywords `bind`, `block`, `case`, `const`, `data`, `do`, `effect`, `else`, `function`, `handle`, `if`, `implement`, `import`, `lambda`, `lazy`, `match`, `public`, `shadow`, `then`, `trait`, `try`, `type`, `uses`, and `with`. However, a keyword immediately following `end` (the construct name in `end if`, `end function`, and so on) ends a block and is excluded from this rule.
+   `record` is excluded from this rule because it can also be a value name. In a record declaration, `NEWLINE` may appear between `record` and the type name (`RecordDecl` in [Syntax](01-02-syntax.md)). When used as a value name, statement separation is preserved even if the next line begins with an uppercase identifier (except for continuation under rules 1 and 3).
+3. If the token immediately after the line break is a continuation token that cannot begin an expression, the line break is treated as whitespace. These tokens are binary operators other than `-` (`+ * / div mod = <> < <= > >= and or |>`), `.`, `->`, `<-`, and the keywords `then`, `else`, and `do`. `with` is excluded from this rule because it can begin an expression as a resource scope.
+4. Otherwise, a `NEWLINE` token is emitted at the line break. Consecutive `NEWLINE` tokens are collapsed into one.
 
-規則 3 で `-` を除くのは、`-` が単項演算子として式の始まりになりうるからである。`not` も同じ理由で規則 3 に含めない。行頭の `-` は新しい文の始まりとして扱う。前の行の続きのつもりで行頭に `-` を書くと、多くの場合は値が Unit でない式文になり、型検査で誤りとして報告される（[構文](01-02-syntax.md)の「ブロックと文」）。ただし、その行がブロックの最後の文であれば、`-` で始まる式の値がブロックの値になり、型が合えば誤りにならない。
+Rule 3 excludes `-` because `-` can begin an expression as a unary operator; `not` is excluded for the same reason. A `-` at the start of a line is treated as beginning a new statement. If written intending to continue the previous line, it typically produces a non-`Unit` expression statement and is reported as a type error ("Blocks and statements" in [Syntax](01-02-syntax.md)). However, if that line is the last statement of a block, the expression starting with `-` becomes the block's value and is not an error if the type matches.
 
-この規則により、次の書き方はどれも意図どおりに読める。
+Under these rules, all of the following forms parse as intended:
 
 ```text
 bind total <- price
@@ -330,9 +330,9 @@ List.forEach(xs: items, f: lambda(value)
 end lambda)
 ```
 
-`match` の例では、`with` と `->` の直後の改行を規則 2 で空白として扱う。分岐の本体の文どうしの間と、次の `case` の前の改行は、NEWLINE になる。最後の例では、`lambda` のブロックが `(` の内側で開いているので、`bind` の文と `Console.writeLine` の文の間の改行が、文の区切りとして働く。
+In the `match` example, the line breaks immediately after `with` and `->` are treated as whitespace by rule 2. Line breaks between statements in a branch body and before the next `case` become `NEWLINE`. In the last example, because the `lambda` block is opened inside `(`, the line break between the `bind` statement and the `Console.writeLine` statement acts as a statement separator.
 
-関数の宣言の戻り値の型は、`->` から次の行に書いてもよい。`->` は規則 3 の字句なので、`)` の後の改行を空白として扱う。
+A function declaration's return type may start on the next line from `->`. Because `->` is a rule 3 token, the line break after `)` is treated as whitespace.
 
 ```text
 function double(x: Integer)
@@ -341,4 +341,4 @@ function double(x: Integer)
 end function
 ```
 
-一方、`match 対象` の後で改行して、次の行の頭に `with` を書く形は認めない。`with` は規則 3 の字句ではないので、改行が NEWLINE になり、`match` の式が `with` を欠いたまま終わるからである。この形は構文エラーとして報告し、`with` を前の行の末尾に書くよう診断で示す。
+On the other hand, breaking the line after `match target` and writing `with` at the start of the next line is not allowed. Because `with` is not a rule 3 token, the line break becomes `NEWLINE`, leaving the `match` expression without `with`. This form is reported as a syntax error, and the diagnostic indicates writing `with` at the end of the preceding line.

@@ -1,0 +1,160 @@
+{
+  "probe": {
+    "symbol": "probe",
+    "owner": "root",
+    "file": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10-p.01/inputs/branch/project/9000/main.bnt",
+    "start": {
+      "line": 6,
+      "offset": 91,
+      "column": 10
+    },
+    "end": {
+      "line": 6,
+      "offset": 96,
+      "column": 15
+    },
+    "attribute": 9000,
+    "value": 9000,
+    "source": "function"
+  },
+  "corpus": "照合済み",
+  "bodies": [
+    {
+      "symbol": "need",
+      "owner": "root",
+      "file": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10-p.01/inputs/branch/project/9000/main.bnt",
+      "start": {
+        "line": 1,
+        "offset": 9,
+        "column": 10
+      },
+      "end": {
+        "line": 1,
+        "offset": 13,
+        "column": 14
+      },
+      "attribute": null,
+      "value": 17000,
+      "source": "entryPackage",
+      "definition": "need",
+      "key": "fn:43"
+    },
+    {
+      "symbol": "probe",
+      "owner": "root",
+      "file": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10-p.01/inputs/branch/project/9000/main.bnt",
+      "start": {
+        "line": 6,
+        "offset": 91,
+        "column": 10
+      },
+      "end": {
+        "line": 6,
+        "offset": 96,
+        "column": 15
+      },
+      "attribute": 9000,
+      "value": 9000,
+      "source": "function",
+      "definition": "probe",
+      "key": "fn:44"
+    },
+    {
+      "symbol": "main",
+      "owner": "root",
+      "file": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10-p.01/inputs/branch/project/9000/main.bnt",
+      "start": {
+        "line": 12,
+        "offset": 212,
+        "column": 10
+      },
+      "end": {
+        "line": 12,
+        "offset": 216,
+        "column": 14
+      },
+      "attribute": null,
+      "value": 17000,
+      "source": "entryPackage",
+      "definition": "main",
+      "key": "fn:45"
+    }
+  ],
+  "queryBodies": [
+    {
+      "body": {
+        "symbol": "need",
+        "owner": "root",
+        "file": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10-p.01/inputs/branch/project/9000/main.bnt",
+        "start": {
+          "line": 1,
+          "offset": 9,
+          "column": 10
+        },
+        "end": {
+          "line": 1,
+          "offset": 13,
+          "column": 14
+        },
+        "attribute": null,
+        "value": 17000,
+        "source": "entryPackage",
+        "definition": "need",
+        "key": "fn:43"
+      },
+      "issued": 0,
+      "observations": 0,
+      "operations": "照会・応答がなければ対象外。内部観測は未出力"
+    },
+    {
+      "body": {
+        "symbol": "probe",
+        "owner": "root",
+        "file": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10-p.01/inputs/branch/project/9000/main.bnt",
+        "start": {
+          "line": 6,
+          "offset": 91,
+          "column": 10
+        },
+        "end": {
+          "line": 6,
+          "offset": 96,
+          "column": 15
+        },
+        "attribute": 9000,
+        "value": 9000,
+        "source": "function",
+        "definition": "probe",
+        "key": "fn:44"
+      },
+      "issued": 0,
+      "observations": 16,
+      "operations": "照会・応答がなければ対象外。内部観測は未出力"
+    },
+    {
+      "body": {
+        "symbol": "main",
+        "owner": "root",
+        "file": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10-p.01/inputs/branch/project/9000/main.bnt",
+        "start": {
+          "line": 12,
+          "offset": 212,
+          "column": 10
+        },
+        "end": {
+          "line": 12,
+          "offset": 216,
+          "column": 14
+        },
+        "attribute": null,
+        "value": 17000,
+        "source": "entryPackage",
+        "definition": "main",
+        "key": "fn:45"
+      },
+      "issued": 0,
+      "observations": 0,
+      "operations": "照会・応答がなければ対象外。内部観測は未出力"
+    }
+  ]
+}

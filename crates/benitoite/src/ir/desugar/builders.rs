@@ -1,4 +1,4 @@
-//! 構築器を通常値と区別した専用コアへ移す（設計書 02-06「脱糖」）。
+//! 構築器を通常値と区別した専用コアへ移す（設計書 02-06「Desugaring」）。
 use super::*;
 use crate::resolve::builders::BuilderOp;
 use crate::typeck::BuilderOperation;
@@ -27,7 +27,7 @@ impl State<'_> {
         let mut pending = vec![];
         let mut args = vec![];
         // ソース順の通常引数を一度ずつ評価し、専用操作は再開後の同じ局所欄を読む。
-        // 構築器の番号を通常の値の let へ変換しない（設計書 01-12「構築器の専用操作と脱糖」）。
+        // 構築器の番号を通常の値の let へ変換しない（設計書 01-12「Dedicated builder operations and desugaring」）。
         for node in &op.args {
             let arg = call
                 .args

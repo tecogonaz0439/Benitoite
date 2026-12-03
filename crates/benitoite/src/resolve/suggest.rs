@@ -1,4 +1,4 @@
-//! 綴りの近い名前の候補（設計書 02-04「誤りと修正案」）。
+//! 綴りの近い名前の候補（設計書 02-04「Errors and suggestions」）。
 
 /// 候補にする編集距離の上限。
 const MAX_DISTANCE: usize = 2;

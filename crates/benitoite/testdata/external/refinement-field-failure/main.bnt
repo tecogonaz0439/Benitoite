@@ -1,0 +1,21 @@
+// spec: 01-02 External function declarations
+record Point
+  byteStart: Integer
+  y: Integer
+end record
+data RawBox
+  Circle(Integer)
+  Rect(Point)
+  Empty
+end data
+data Box
+  Circle(Integer{x | 0 < x})
+  Rect(Point)
+  Empty
+end data
+@external("wasm", "x.wasm", "bnt:test/shapes#echo-shape")
+function receive(s: RawBox) -> Box
+function main() -> Unit
+  bind _ <- receive(RawBox.Circle(-1))
+  ()
+end function

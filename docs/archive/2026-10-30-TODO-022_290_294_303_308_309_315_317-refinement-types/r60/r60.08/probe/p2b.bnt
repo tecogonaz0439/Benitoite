@@ -1,0 +1,6 @@
+type Bounded(n: Integer) = Integer{i | 0 <= i and i < n}
+
+function main() -> Unit
+  bind g <- lambda(n: Integer) -> Bounded(n) n
+  ()
+end function

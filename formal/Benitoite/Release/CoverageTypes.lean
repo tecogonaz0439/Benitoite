@@ -4,7 +4,7 @@ import Benitoite.Release.Lemmas.TySubst
 # 網羅性が観察する型の形
 
 潜在効果を消した型の等しさから、パターン照合の値の所属を移す。
-正規化前の計算できる代入を網羅性判定へ接続する（設計書 07-04「01-12 との対応」）。
+正規化前の計算できる代入を網羅性判定へ接続する（設計書 07-04「Correspondence with 01-12」）。
 -/
 namespace Benitoite.Release.Coverage
 

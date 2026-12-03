@@ -1,155 +1,158 @@
-# パッケージ
+# Packages
 
-## 目的と範囲
+## Purpose and scope
 
-`package.bnt` の役割、先頭の部分の読み込みの検査、言語の版の照合、`test` と `fmt` の扱いを定める。依存の解決、パッケージの構成、中身のハッシュ、`benitoite package` の記述の編集と報告も定める。
+This chapter specifies the role of `package.bnt`, checking of file headers during loading, language version matching, and handling in `test` and `fmt`. It also specifies dependency resolution, package layout, content hashes, and editing and reporting by `benitoite package`.
 
-## 前提
+## Background
 
-構文は[構文](../01-spec/01-02-syntax.md)の「ファイルの先頭の部分」、書ける場所と版の意味は[名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)の「依存の記述と `package.bnt`」に従う。根のディレクトリは、[CLI](06-01-cli.md)の指定から決める。
+Syntax follows "File header" in [Syntax](../01-spec/01-02-syntax.md), and allowed locations and version semantics follow "Dependency declarations and `package.bnt`" in [Names, scope, and modules](../01-spec/01-03-names-modules.md). The root directory is determined from the path specified to [CLI](06-01-cli.md).
 
-## 仕様
+## Specification
 
-### 根の設定とパッケージの設定
+### Entry settings and package settings
 
-【決定】根の直下の `package.bnt` は、入口の先頭に書く設定を切り出したファイルである。親を遡って探さない。中身は `language`・`dependency`・`package` に限る。依存の `path` は読み込みのときに解決する。
+Entry settings are the settings read from `package.bnt` directly under the root directory selected for a project entry. Package settings are the settings read from `package.bnt` at a dependency’s package root. A package’s own `package.bnt` serves as entry settings when that package is checked at its own root, and as package settings when it is loaded as a dependency. These names distinguish loading roles; the rules for a `package` block apply in either role.
 
-根の設定の例:
+[Decision] A project’s settings file `package.bnt` sits directly under its root and can hold settings separately from the entry header. Parent directories are not searched. In addition to `language`, `dependency`, and `package`, it can contain one `limits` block with uninterpolated string values. The block can be empty. Entry keys are `proof-steps`, `max-call-stack`, `wasm-memory`, `wasm-fuel`, and `wasm-transfer`. Only `proof-steps` is allowed in dependency settings. Dependency paths are resolved at load time. Package commands check settings syntax and values before editing.
+
+Example of entry settings:
 
 ```text
-language "0.0.13"
+language "0.0.14"
 
 dependency Textkit
   path "../textkit"
 end dependency
 ```
 
-【決定】パッケージ自体の設定には、名前を示す `package` のブロックと、独立した `language` の一行を書く。`license` の欄は任意である。パッケージの設定に依存を書けない。理由: この版では依存の依存を扱わないためである。
+[Decision] A package's own settings contain a `package` block naming the package and a separate `language` line. The `license` field is optional. Dependencies cannot be declared in package settings. Rationale: Transitive dependencies are not handled in this release.
 
-【決定】根の `package.bnt` に `package` のブロックがあるときは、パッケージを自分の根で検査する場合も、入口と根のモジュールの `@external` のパスを根の `wasm/` の下に限る。`package` のブロックのない根の設定では、この制限を当てない。パスの照合は[外部の関数](../03-interop/03-10-external-functions.md)に従う。理由: 自分の根では通る宣言が、依存として読まれたときに初めて拒否されるのを防ぐためである。
+[Decision] When the root `package.bnt` contains a `package` block, even when checking the package at its own root, `@external` paths in the entry point and root modules are restricted to under the root's `wasm/`. Entry settings without a `package` block do not apply this restriction. Path verification follows [External functions](../03-interop/03-10-external-functions.md). Rationale: Prevents declarations that pass at their own root from failing only when loaded as a dependency.
 
 ```text
-language "0.0.13"
+language "0.0.14"
 
 package Textkit
   license "MIT"
 end package
 ```
 
-### 設定ファイルの検査
+### Settings file checking
 
-【決定】入口の解析の直後、import の解決より前に、根の項目の一覧を読み、名前が `package.bnt` に完全に一致する非ディレクトリの項目があれば読み込む。入口と設定ファイルの言語の版を、それぞれ処理系の版と照合する。設定ファイルもソース表とモジュール表に加える（[ソース管理と位置情報](../02-impl/02-02-source-and-spans.md)）。
+[Decision] After parsing a project entry and before resolving imports, the loader checks `package.bnt` at the selected root. A directory of that name is not treated as absent settings. Single-file entries do not load adjacent settings or search parents. The loader checks the language versions of the entry and any loaded settings separately and adds the settings file to the source and module tables.
 
-【決定】互換性を壊した版の表には、次の変更を登録する。
+[Decision] The breaking-change version table registers the following changes:
 
-| 版 | 登録する変更 | 案内 |
+| Version | Registered change | Guidance |
 |---|---|---|
-| `0.0.5` | 名前付き呼び出し・名前必須の関数型・関数値の名前と順の適合・高階の契約名への変更 | 名前付き引数と名前付き関数型について、CHANGELOG の 0.0.5 の節を参照する |
-| `0.0.6` | die の予約・四つの標準失敗型への @extensible の指定・return 直後の改行継続の廃止 | die という名前の変更、@extensible の値を扱うパターン、return の値の開始位置、try の処置を見直し、CHANGELOG を参照する |
-| `0.0.7` | `Command.environment` の明示設定で `DYLD_`・`LD_` から始まる名前を ASCII の大小を区別せず拒否する変更（`LD_RUN_PATH` を含む） | これらの環境変数の明示設定を見直し、CHANGELOG を参照する |
-| `0.0.8` | Character の全域を覆う範囲の後の到達しない分岐を拒否する変更 | 到達しない分岐の処置と、E0601 の文字の反例の期待値の更新を促し、CHANGELOG の 0.0.8 の節を参照する |
-| `0.0.9` | Regex.compile の不正な定数の source と、Scope の不正な既知の引数を直接呼び出しで拒否する変更 | Result.Error を試すときは通常の関数の引数を経由させ、定数のパターン・language 宣言・依存のハッシュを見直し、CHANGELOG の 0.0.9 の節を参照する |
-| `0.0.10` | block の予約と Integer 全域を覆う区間の後の到達しない分岐の拒否 | その二点に加え、Log/SourceLocation の prelude 名、Log の明示許可、--deny-warnings での幅付き整数の警告、derive の版3記録を確認し、CHANGELOG の 0.0.10 の節を参照する |
-| `0.0.11` | derive の inventory3・生成器3.1.0、try-actions の inventory/manifest2、package の Log とファイルの宣言の集計への変更 | 旧 derive 記録を元の本文・ハッシュ検証付きの新しい preview で再確認し、確認済み manifest のハッシュで apply して check する。try-actions の旧 manifest を再生成・再確認する。Log の記録と package update のエフェクトの増減を確認し、CHANGELOG の 0.0.11 の節を参照する |
-| `0.0.12` | 各 WASM Store の生存するコンポーネントハンドル（component handle）を 100,000 個に制限し、超過を R0906 で停止する変更 | ゲストの不要なハンドルを解放し、--deny-warnings での局所区間警告、報告の intervalAnalysis、ファイル単位の uses を持つ JSON/Property の derive 対象も見直す。ソースの確認後に language 宣言と依存ハッシュを更新し、CHANGELOG の 0.0.12 の節を参照する |
-| `0.0.13` | File.Read・File.Write・Http.Connect に範囲付きの操作が加わり、従来の操作だけを処理するハンドラは部分ハンドラとなってエフェクトが残る変更 | File.Read は13操作、File.Write は16操作、Http.Connect は send と sendIn を宣言し、全操作を処理しないハンドラでは契約にそのエフェクトが残る事実を示す |
+| `0.0.5` | Named calls, named-parameter function types, function-value name/order matching, and higher-order contract names | Refer to the 0.0.5 section of CHANGELOG for named arguments and named function types |
+| `0.0.6` | Reserving `die`, `@extensible` on the four standard failure types, and removing newline continuation right after `return` | Review renaming `die`, patterns handling `@extensible` values, `return` value start positions, and `try` actions, and refer to CHANGELOG |
+| `0.0.7` | ASCII case-insensitive rejection of explicit `Command.environment` names starting with `DYLD_` or `LD_` (including `LD_RUN_PATH`) | Review explicit settings of these environment variables and refer to CHANGELOG |
+| `0.0.8` | Rejecting unreachable branches after ranges covering all of `Character` | Prompt handling unreachable branches and updating expected character counterexamples of E0601, and refer to the 0.0.8 section of CHANGELOG |
+| `0.0.9` | Rejecting invalid constant `source` in `Regex.compile` and invalid known arguments in `Scope` on direct calls | Route `Result.Error` tests through ordinary function parameters and review constant patterns, `language` declarations, and dependency hashes, referring to the 0.0.9 section of CHANGELOG |
+| `0.0.10` | Reserving `block` and rejecting unreachable branches after intervals covering all of `Integer` | In addition to those two, check `Log`/`SourceLocation` prelude names, explicit `Log` allowance, sized-integer warnings under `--deny-warnings`, and derive version-3 records, referring to the 0.0.10 section of CHANGELOG |
+| `0.0.11` | Updating derive to inventory 3 / generator 3.1.0, try-actions to inventory/manifest 2, and `package` to aggregate `Log` and file-level declarations | Re-verify old derive records with a new `preview` with original-body/hash checks and `apply` with the confirmed manifest hash then `check`; regenerate and re-confirm old try-actions manifests; review `Log` records and `package update` effect diffs, referring to the 0.0.11 section of CHANGELOG |
+| `0.0.12` | Limiting live component handles per WASM `Store` to 100,000, halting with R0906 on overflow | Release unused guest handles and also review local interval warnings under `--deny-warnings`, `intervalAnalysis` in reports, and JSON/Property derive targets with file-level `uses`; after reviewing source, update `language` declarations and dependency hashes, referring to the 0.0.12 section of CHANGELOG |
+| `0.0.13` | Adding scoped operations to `File.Read`, `File.Write`, and `Http.Connect`, making handlers that handle only legacy operations partial handlers that leave the effect in contracts | State that `File.Read` declares 13 operations, `File.Write` 16, and `Http.Connect` `send` and `sendIn`, and that handlers not covering all operations leave the effect in contracts |
+| `0.0.14` | File targets no longer read adjacent `package.bnt` and reject `dependency`; `ScopeError` adds `At`; ten `Range` functions rename `value` to `checked`; `NonEmptyList` becomes a refinement type of `List` and cannot be a type class implementation target | Use the project directory with `run`, `check`, or `test` when using settings or dependencies. Add a `ScopeError.At` arm to matches that covered only the six earlier constructors. Keep the absolute Path APIs for absolute paths and use the At APIs with explicit bases for relative paths. Change `value:` to `checked:` in affected named `Range` calls and update corresponding function type parameter names. Where the expected function type still requires `value`, pass a lambda with an annotated `value` parameter or a helper function with that parameter name. Implement user-defined type classes for `List` instead of `NonEmptyList` and handle non-emptiness separately. Annotate `NonEmptyList` types in invariant positions such as `Reference` and `Set`. Replace partial applications of `Property.integer` that fix one bound, even in a pipe, with a lambda with an annotated parameter. Rewrite host patterns naming only IPv4-mapped IPv6 addresses in IPv4 form to avoid W0405 under `--deny-warnings`. Review source and dependencies, then update `language` to the current version and recompute dependency hashes with `benitoite package update`. See the 0.0.14 section of CHANGELOG. |
 
-0.0.12 までの案内は CHANGELOG を参照する。0.0.5 と 0.0.8〜0.0.12 の案内は該当する節を名指し、0.0.6・0.0.7 の案内は節を名指さない。0.0.7・0.0.8・0.0.10・0.0.11・0.0.12 の案内は、スクリプトを見直した後に `language` を現在の処理系の版へ更新し、依存のハッシュを更新するよう促す。0.0.9 の案内は language 宣言と依存のハッシュの見直しを促す。0.0.5・0.0.6 の案内は、宣言とハッシュの更新を促さない。宣言の更新先を変更の版に固定しない。0.0.13 の案内は CHANGELOG を参照せず、宣言とハッシュの更新も促さない。
+Guidance through 0.0.12 refers to CHANGELOG: 0.0.5 and 0.0.8–0.0.12 name the corresponding section, whereas 0.0.6 and 0.0.7 do not. Guidance for 0.0.7, 0.0.8, 0.0.10, 0.0.11, and 0.0.12 prompts updating `language` to the current language implementation version and updating dependency hashes after reviewing scripts; 0.0.9 prompts reviewing `language` declarations and dependency hashes; 0.0.5 and 0.0.6 prompt neither. Target versions for updating declarations are not pinned to the change version. Guidance for 0.0.13 neither refers to CHANGELOG nor prompts updating declarations or hashes. Guidance for 0.0.14 names its CHANGELOG section and prompts updating `language` declarations to the current version and recomputing dependency hashes with `benitoite package update` after reviewing source and dependencies.
 
-【決定】宣言した版より後で、処理系の版以下の互換性を壊す変更をすべて選び、版順に E0908 の案内へ列挙する。主文は最初に該当する版を示す。注記は各変更の版と要約を `版: 要約` の形で示し、修正案は同じ順で変更ごとの案内を示す。0.0.12 までの案内は移行の方法を示し、0.0.13 の案内は変更の事実だけを示す。修正案にソースの置き換えは付けない。宣言より後の変更が該当しなければ受理し、処理系より新しい宣言には E0907 を出す。`language` のないファイルは現在の規則で読み、古い宣言を自動で書き換えない。理由: 最初の変更だけを案内すると、後の変更を見落とすためである。`0.1.0` の公開までは移行の案内を書かないため、0.0.13 の案内は変更の事実だけとし、過去の案内は保つ。
+[Decision] All breaking changes strictly after the declared version and at or before the language implementation version are selected and listed in version order in E0908 guidance. The primary message names the earliest applicable version; notes list each change's version and summary as `version: summary`; suggestions list per-change guidance in the same order. The historical 0.0.13 guidance states only the fact of the change. Guidance for 0.0.14 gives migration steps and refers to its CHANGELOG section. No source-replacement edits are attached to suggestions. If no breaking change applies after the declaration, the version is accepted; declarations newer than the language implementation emit E0907. Files without `language` are read under current rules, and old declarations are never rewritten automatically. Rationale: Reporting only the first change would cause later changes to be missed.
 
-【決定】読み込みの段は、書けるファイルの種類、入口と設定ファイルの二か所への記述、設定ファイルの import・宣言、パッケージの版の欠落と依存を検査する。診断は E0907〜E0918・E0921・E0922 を使う。入口が `package.bnt` のときは E0913 とし、同じファイルを二度読まない。依存を入口と設定ファイルの両方に書いたときは E0911 を出し、入口の依存だけを辿る。設定ファイルの依存が原因になる E0922 は重ねて報告しない。
+[Decision] The loading stage checks allowed file kinds, declarations in both the entry point and the settings file, `import`s and declarations in settings files, and missing package versions and dependencies, using diagnostics E0907–E0918, E0921, and E0922. Using `package.bnt` as entry point emits E0913 without reading the same file twice. Declaring dependencies in both entry point and settings file emits E0911 and follows only the entry point's dependencies, without duplicating E0922 caused by the settings file's dependencies.
 
-依存の `path` の欠落は、構文解析の E0904 だけで報告する。その依存の読み込みを飛ばし、E0916 を重ねない。
+A missing dependency `path` is reported solely by the parser as E0904; loading skips that dependency without duplicating E0916.
 
-### `test` と `fmt` の扱い
+### Handling of `test` and `fmt`
 
-【決定】`test` のディレクトリの走査は `package.bnt` を入口にせず、直下にそれを持つ下位ディレクトリにも入らない。パッケージのテストには、パッケージの根を指定する。理由: パッケージのソースを、利用する側の根から解決して検査しないためである。
+[Decision] Directory traversal in `test` does not treat `package.bnt` as an entry point and does not enter subdirectories containing `package.bnt` directly inside them. To test a package, specify the package root. Rationale: Prevents resolving and checking a package's source from the consumer's root. Even when no entry point is found, `test` checks the selected entry settings and exits with exit status 2 on a settings error. `fmt` formats settings but does not validate their values or placement.
 
-【決定】`fmt` は `package.bnt` も整形する。先頭の部分の字下げと空の行は、[フォーマッタ](06-03-formatter.md)に従う。ファイルの種類に応じた検査は行わない。
+[Decision] `fmt` also formats `package.bnt`. Header indentation and blank lines follow [Formatter](06-03-formatter.md), without file-kind checks.
 
-### パッケージの構成
+### Package layout
 
-【決定】パッケージの根には `package.bnt` を置き、取り込める `.bnt` のモジュールを、大文字で始まる名前のファイルとディレクトリで構成する。根に `Slug.bnt` を置けば、別名 `Textkit` から `import Textkit.Slug` で取り込める。`Internal/Words.bnt` は、パッケージの内部から `import Internal.Words` で取り込む。
+[Decision] Place `package.bnt` at the package root and organize importable `.bnt` modules as files and directories whose names start with an uppercase letter. Placing `Slug.bnt` at the root makes it importable as `import Textkit.Slug` via alias `Textkit`. `Internal/Words.bnt` is imported internally within the package as `import Internal.Words`.
 
-パッケージには使用許諾と説明の文書も置ける。
+License and documentation files can also be placed in a package.
 
-### 依存の解決
+### Dependency resolution
 
-【決定】`path` は記述を書いた根のディレクトリからの相対パスとして解決し、根の外を指してよい。絶対パスもそのまま使える。各依存の根を正規化する。正規化した依存の根が根そのものかその祖先なら E0922 とする。別の依存の根と同じか、一方が他方を含む場合も E0922 とし、後の依存の `path` と先の依存の別名の位置を示す。重なりの検査は設定ファイルやハッシュの検査の成否によらず行う。重なりがなければ記述の順に、import の有無によらず `package.bnt` を読み込む。読むにはモジュールと同じファイルシステムの操作を使う。ディレクトリや設定ファイルを読めなければ E0916 とし、OS の文言に依存しない、誤りの種類ごとの英文を注記する。設定ファイルがなければ E0917 とする。`package` のブロックがないときも E0917 とする。理由: 手元で開発するパッケージと、根の下へ写したパッケージを同じ記述で使うためである。
+[Decision] `path` is resolved relative to the root directory where the declaration is written and may point outside the root; absolute paths also work directly. Each dependency root is canonicalized. If a canonicalized dependency root equals the root itself or an ancestor of it, E0922 is reported. If it equals another dependency root or one contains the other, E0922 is also reported, pointing to the later dependency's `path` and the earlier dependency's alias. Overlap checks run regardless of settings-file or hash check results. Without overlaps, `package.bnt` is loaded in declaration order regardless of whether the dependency is imported, using the same filesystem operations as modules. Unreadable directories or settings files emit E0916 with an OS-independent English note per error kind. A missing settings file emits E0917; a settings file lacking a `package` block also emits E0917. Rationale: Allows locally developed packages and packages copied under the root to use the same declaration syntax.
 
-【決定】依存の設定には根の設定と同じ検査を当てる。`language` を処理系の版と照合し、`package` と `language` を必須とし、依存の依存は許さない。依存の表は別名、元の記述とその位置（`path`・`hash` を含む）、正規化した根、表示の根、パッケージの名前、設定ファイルの ID を持つ。
+[Decision] Dependency settings are checked when loaded: `language` is checked against the language implementation version, `package` and `language` are required, and transitive dependencies are forbidden. The dependency table records alias, original declaration and spans (including `path` and `hash`), canonicalized root, display root, package name, and settings-file ID.
 
-【決定】依存のモジュールの取り込みは、[名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)の「依存のパッケージの取り込み」に従う。根のモジュールとして選んだファイルが依存の根の下にあれば E0921 とする。依存の別名と正規化した相対パスの各段が大文字で始まる識別子であれば、別名を使う取り込み方と import のパスを置き換える編集を示す。書けない名前になる場合は修正案と編集を付けず、パッケージの注記だけを付ける。同じファイルをパッケージとして選ぶ場合は取り込める。パッケージのモジュールも全体の名前解決と型検査に入れる。依存のモジュールと設定ファイルの警告は表示せず、誤りは表示する。`--deny-warnings` も依存の警告には当てない。依存の非公開の名前を使ったときは、依存を編集して `public` を付ける修正案を出さず、公開の名前を使うよう注記する。理由: 利用者が修正する根のソースの警告と、依存のソースの警告を区別するためである。
+[Decision] Importing dependency modules follows "Importing dependency packages" in [Names, scope, and modules](../01-spec/01-03-names-modules.md). If a file selected as a root module lies under a dependency root, E0921 is emitted. If the dependency alias and every segment of the normalized relative path are identifiers starting with an uppercase letter, a suggestion and edit rewriting the `import` path via the alias are provided; if the name cannot be written as a valid identifier path, only a package note is attached without suggestion or edit. Selecting the same file via the package is accepted. Package modules participate in whole-program name resolution and type checking. Warnings in dependency modules and settings files are suppressed while errors are reported, and `--deny-warnings` does not apply to dependency warnings. Using a private name from a dependency emits a note advising use of a public name rather than suggesting editing the dependency to add `public`. Rationale: Distinguishes warnings in user-edited root source from warnings in dependency source.
 
-### 中身のハッシュ
+### Content hash
 
-【決定】`hash` を書いた依存は、設定ファイルを検査した直後、モジュールを読む前に中身を照合する。記述の値と計算した値が違えば E0919 とし、`hash` の値の位置、期待した値、計算した値、別名とパッケージの名前を示す。照合に失敗した入口では import を解決しない。書式の誤った `hash` は構文解析器が E0906 を出し、ハッシュの計算を行わない。`hash` を省略した依存では計算もハッシュのための検査も行わず、警告も出さない。理由: 開発中の手元のパッケージでは照合を省略でき、値を書いた依存では意図しない中身の変更を読み込み時に報告するためである。
+[Decision] For dependencies declaring `hash`, contents are verified immediately after checking the settings file and before loading modules. A mismatch between declared and computed values emits E0919 showing the `hash` value span, expected value, computed value, alias, and package name; imports are not resolved for an entry point whose verification failed. Malformed `hash` syntax is reported by the parser as E0906 without computing a hash. Dependencies omitting `hash` perform neither hashing nor hash checks and emit no warnings. Rationale: Lets in-development local packages omit verification while reporting unintended content changes at load time when a hash is declared.
 
-【決定】パッケージの根の直下のファイルを調べ、下位ディレクトリは、各段で名前が ASCII の大文字で始まるものを辿る。例外として、根の直下の `wasm/` に入った後は、小文字の名前も含めてすべてのディレクトリを辿る。`Mod/wasm/` のように、根の直下以外の `wasm` は例外にしない。名前が `.` で始まる項目は辿らず、含めない。辿った範囲では、次の一覧に当たるファイルを含める。各ディレクトリの項目は、名前の UTF-8 のバイト列の辞書順で検査し、計算できない理由も列挙順に依存させない。
+[Decision] Files directly under the package root are inspected, and subdirectories whose names start with an ASCII uppercase letter at each segment are traversed. As an exception, once inside `wasm/` directly under the root, all subdirectories including lowercase-named ones are traversed; `wasm` elsewhere (such as `Mod/wasm/`) is not an exception. Entries whose names start with `.` are neither traversed nor included. Within traversed scope, files matching the table below are included. Entries in each directory are inspected in UTF-8 byte lexicographical order of names so failure reasons never depend on enumeration order.
 
-| ファイルの名前 | 大文字と小文字の扱い |
+| File name | Case sensitivity |
 |---|---|
-| `.bnt`・`.wasm` で終わる | 区別する |
-| `LICENSE`・`COPYING`・`README` で始まる | ASCII の大文字と小文字を区別しない |
+| Ending with `.bnt` or `.wasm` | Case-sensitive |
+| Starting with `LICENSE`, `COPYING`, or `README` | ASCII case-insensitive |
 
-`package.bnt` も `.bnt` として含める。`License.md`・`readme.md` は含めるが、根の直下の `rust/`・`wit/`・`target/` の下は辿らない。`wasm/impl/x.wasm` は含める。理由: ソース、コンポーネント、使用許諾と説明の文書を照合し、元の Rust のソースやビルドの生成物を対象にしないためである。
+`package.bnt` is included as a `.bnt` file; `License.md` and `readme.md` are included, while `rust/`, `wit/`, and `target/` directly under the root are not traversed; `wasm/impl/x.wasm` is included. Rationale: Verifies source, components, licenses, and documentation without hashing original Rust source or build artifacts.
 
-【決定】パッケージのハッシュは次の手順で計算する。
+[Decision] Package hashes are computed as follows:
 
-1. 含めるファイルのパスを、パッケージの根からの相対パスを `/` で区切った UTF-8 の文字列とする。Unicode の正規化はしない。
-2. パスを UTF-8 のバイト列の辞書順に並べる。
-3. ファイルごとに「中身の SHA-256 を小文字の 16 進で書いた 64 文字、空白（U+0020）二つ、パス、改行（U+000A）」の一行を作る。この順に連結したバイト列を要約とする。中身はバイト列のまま読み、改行を変換しない。
-4. 要約の SHA-256 を小文字の 16 進で書いた 64 文字の前に `sha256:` を付ける。
+1. Express each included file's path as a UTF-8 string relative to the package root separated by `/`, without Unicode normalization.
+2. Sort paths in UTF-8 byte lexicographical order.
+3. For each file, form a line consisting of the 64 lowercase hexadecimal digits of its content SHA-256, two spaces (U+0020), the path, and a newline (U+000A); concatenate these lines in order to form the summary byte sequence. Contents are read as raw bytes without newline conversion.
+4. Prefix `sha256:` to the 64 lowercase hexadecimal digits of the summary's SHA-256.
 
-理由: パスと中身をともに照合し、列挙の順や根の実パスに依存しない値にするためである。要約の形は [Go の dirhash の `Hash1`](https://github.com/golang/mod/blob/v0.28.0/sumdb/dirhash/hash.go) と同じである（2026-10-13 に確認）。Go の `HashDir` と比べると、パスの前にモジュールの名前と版を付けず、要約のハッシュを base64 ではなく 16 進で書き、接頭辞を `sha256:` とし、対象を許す一覧で決める。
+Rationale: Verifies both paths and contents while keeping the value independent of enumeration order or real root path. The summary format matches Go's dirhash [`Hash1`](https://github.com/golang/mod/blob/v0.28.0/sumdb/dirhash/hash.go) (verified 2026-10-13); compared to Go's `HashDir`, it omits module name and version prefixes from paths, encodes the summary hash in hexadecimal rather than base64, prefixes `sha256:`, and selects targets via an allow-list.
 
-パッケージの根で、含めるパスを上記の順に指定し、`sha256sum <並べたパス…> | sha256sum` を実行すると、出力の先頭 64 文字で確かめられる。例えば対象が `Value.bnt` と `package.bnt` なら、次のコマンドを使う。パスにバックスラッシュがある場合は、`sha256sum` が出力するパスのエスケープを取り除いてから要約を照合する。
+At the package root, passing included paths in the order above to `sha256sum <sorted-paths...> | sha256sum` verifies the hash via the first 64 characters of output; for example, for `Value.bnt` and `package.bnt`, run the command below. If any path contains a backslash, strip `sha256sum`'s path escaping before verifying the summary.
 
 ```sh
 sha256sum Value.bnt package.bnt | sha256sum
 ```
 
-【決定】計算できないときは E0920 とし、`hash` の値の位置、次の理由の注記、別名とパッケージの名前を示す。根で一覧を読めない場合のパスは `.` とする。
+[Decision] When computation fails, E0920 is emitted showing the `hash` value span, the reason note below, alias, and package name (using `.` as path if the root listing cannot be read):
 
-| 注記 | 条件 |
+| Note | Condition |
 |---|---|
-| `symlink` | 辿るディレクトリの項目がシンボリックリンクである。含める一覧に当たるかによらず拒否する。名前が `.` で始まる項目は除く。列挙できた項目の正規化が存在しないパスとして失敗した場合も、壊れたリンクとしてこの注記を使う |
-| `case` | 含めるファイルの二つの相対パスを Unicode の小文字にした形（Rust の `str::to_lowercase`）が同じである |
-| `name` | 含める相対パスに改行（U+000A）がある |
-| `too_many` | 含めるファイルの数が 10,000 を超える |
-| `too_many_entries` | 辿ったディレクトリで列挙した項目の数が 100,000 を超える。含めないファイル、隠れた項目、下りないディレクトリの項目自体も数える |
-| `too_large` | 含めるファイルのバイト数の合計が 128 MiB（134,217,728 バイト）を超える |
-| `read` | 項目の一覧・正規化したパス・中身を読めないか、含める項目が普通のファイルでない |
+| `symlink` | An entry in a traversed directory is a symbolic link, rejected regardless of allow-list membership (excluding entries starting with `.`); also used for broken links when canonicalizing an enumerated entry fails as non-existent |
+| `case` | Two included files have identical relative paths when lowercased with Unicode lowercasing (Rust `str::to_lowercase`) |
+| `name` | An included relative path contains a newline (U+000A) |
+| `too_many` | Number of included files exceeds 10,000 |
+| `too_many_entries` | Number of enumerated entries across traversed directories exceeds 100,000 (counting excluded files, hidden entries, and untraversed directory entries themselves) |
+| `too_large` | Total byte count of included files exceeds 128 MiB (134,217,728 bytes) |
+| `read` | Directory listing, canonical path, or contents cannot be read, or an included entry is not a regular file |
 
-理由: 同じパスとして扱われうる内容の混在と、要約の行の曖昧さを拒否し、検査のたびに読む量と、項目ごとの正規化の回数を制限するためである。上限ちょうどは許す。走査の項目数の上限は、含めるファイル数の上限の 10 倍とする。一ファイルの読み込みは既存の 256 MiB の制限に従うが、ハッシュの合計の制限を先に超えた場合は `too_large` とする。
+Rationale: Rejects potentially colliding paths and ambiguous summary lines while bounding bytes read and canonicalizations per check. Exact limits are allowed. The enumerated-entry limit is 10× the included-file limit. Individual file reads obey the existing 256 MiB limit, reporting `too_large` if the total hash limit is exceeded first.
 
-128 MiB の上限を確認する測定では、ハッシュの計算に 0.090 秒かかった（2026-10-13、macOS 27.0.1、aarch64、rustc 1.98.1、release の既定の構成）。入力は `package.bnt` と、合計がちょうど 134,217,728 バイトになるゼロ埋めの `large.wasm` の二ファイルである。一時的な測定用プログラムで、本番と同じ `package_hash` と `RealFs` を呼び、走査から計算の完了までを一回測った。事前に `sha256sum` で同じ値になることを照合しており、キャッシュが冷えた条件の測定ではない。多数の小さなファイルでは項目の列挙とパスの正規化の費用が増えるので、この値から全パッケージの所要時間は保証しない。
+In a measurement verifying the 128 MiB limit, hashing took 0.090 seconds (2026-10-13, macOS 27.0.1, aarch64, rustc 1.98.1, default release profile) on two files: `package.bnt` and a zero-filled `large.wasm` totaling exactly 134,217,728 bytes. A temporary harness called production `package_hash` and `RealFs` once from traversal through completion; exact agreement with `sha256sum` was checked beforehand, so this was not a cold-cache measurement. Because many small files increase entry-enumeration and path-canonicalization overhead, this figure does not guarantee hashing time for all packages.
 
-【決定】UTF-8 として正しくない名前のファイルは処理系が読まず、ハッシュにも含めない。空のディレクトリと実行の属性は値に含めない。理由: 処理系が指定できないファイルを対象にせず、パスと中身だけを照合するためである。
+[Decision] Files whose names are not valid UTF-8 are neither read by the language implementation nor included in hashes. Empty directories and executable bits are excluded from the value. Rationale: Excludes files the language implementation cannot reference and verifies only paths and contents.
 
-ハッシュの計算とモジュールの読み込みの間に、処理系の外でファイルが書き換えられることは防がない。
+Modifications to files outside the language implementation between hash computation and module loading are not prevented.
 
 ### `benitoite package`
 
-【決定】`add` は新しい別名の依存を加え、`update` は指定した依存のハッシュとエフェクトの記録を計算し直す。別名なしの更新は `hash` のある依存だけを対象とする。書き込み先の選択と引数は [CLI](06-01-cli.md)の「`package` のコマンドライン」に従う。既存の別名を追加したときは E0923、指定した別名がないときは E0924 とする。理由: ハッシュを省いた開発中の依存を一括更新で変更せず、照合を始めるときは別名を明示させるためである。
+[Decision] `add` adds a dependency under a new alias, and `update` recomputes the hash and recorded effects of specified dependencies; `update` without an alias targets only dependencies with a `hash`. Target-file selection and arguments follow "`package` command line" in [CLI](06-01-cli.md). Adding an existing alias emits E0923, and updating a missing alias emits E0924. Rationale: Avoids modifying unhashed in-development dependencies during batch updates while requiring an explicit alias when starting hash verification.
 
-【決定】命令は書き換えるファイルを字句解析・構文解析し、字句か構文の誤りがあれば書かない。先頭の欄の診断だけでは編集を拒否せず、誤った `hash` と、形の誤った `effects` も更新できる。先頭の項目と、その直前の空行を挟まずに続く説明のコメント、項目の間のコメント、最後の項目の行末のコメントを一つの範囲として編集する。シェバンと `//!` は入口に残す。項目がないときはそれらと続く空行の後に挿入する。コメントだけの既存の設定への `move` は、最後のコメントの後に挿入する。範囲だけを整形し、前後の空行を一つにする。範囲外の字句とコメントは保ち、範囲外の改行が CR LF なら、挿入する範囲にも CR LF を使う。編集後は再解析し、追加した別名とハッシュ・エフェクトの値を確かめる。理由: 本体の変更を混ぜず、記述だけを変更した差分にするためである。
+[Decision] Commands lex and parse the target file and do not write if lexical or syntax errors exist. Header-field diagnostics alone do not block editing, allowing malformed `hash` and `effects` to be updated. Header items, leading explanatory comments contiguous without blank lines, inter-item comments, and trailing comments on the last item are edited as a single region. Shebangs and `//!` remain in entry points; when no items exist, new items are inserted after them and any following blank line. `move` into an existing comment-only settings file inserts after the last comment. Only the edited region is formatted with one blank line before and after; outside tokens and comments are preserved, and CR LF outside the region causes CR LF to be used inside the inserted region. After editing, the file is re-parsed to verify the added alias, hash, and effects. Rationale: Keeps diffs restricted to header declarations without touching body code.
 
-【決定】追加・更新は、書き込み後のバイト列を仮にファイルシステムへ重ね、通常の読み込みと同じ依存の検査を通す。入口がない根には使われていない名前の空の入口を仮に見せる。対象の依存の記述と、その依存の根の設定ファイルの誤りを、`path` に `..` やシンボリックリンクを含む場合も報告し、本体のほかの import や宣言の誤りや、対象外の依存の設定の誤りで編集を止めない。検証の診断が仮の編集後の位置を指す場合は、まだ書き込んでいない提案の位置であることを注記する。ハッシュを計算できないときは、値の位置がまだなくても E0920 とし、書かない。一括更新も全対象を検証した後に一度だけ書く。理由: 依存の規則を命令の側で別に実装せず、不完全な更新を残さないためである。
+[Decision] `add` and `update` overlay the post-edit bytes virtually onto the filesystem and run ordinary loading dependency checks; a root lacking an entry point is shown an empty virtual entry point under an unused name. Errors in the target dependency declaration and its dependency root's settings file are reported even when `path` contains `..` or symlinks, while unrelated body import/declaration errors or errors in other dependencies' settings do not block editing. When a verification diagnostic points to a span in the virtual post-edit buffer, a note states that it is a proposed unapplied span. If hashing fails, E0920 is reported without writing even when no value span yet exists. Batch updates also write once only after verifying all targets. Rationale: Avoids reimplementing dependency rules in the command and prevents partial updates.
 
-【決定】本節のエフェクトの報告でいう「公開」は `public` だけを指し、`public(package)` の宣言を数えない。理由: パッケージを使う側から見える契約を示すためである。
+[Decision] In effect reporting in this section, "public" means `public` only and excludes `public(package)` declarations. Rationale: Shows the contract visible to consumers of the package.
 
-【決定】エフェクトの報告は型検査を行わず、公開のトップレベルの関数と公開の型クラスのメソッドの宣言、公開の型の別名の右辺、公開のレコードと公開の `data` の構成子の欄の型を読む。直接の `uses` と、引数・戻り値・別名の右辺・レコードや `data` の構成子の欄に入れ子になった関数の型の `uses` の組み込みのエフェクトの和を、利用者が書く名前の辞書順で示す。標準ライブラリの表にある正式な import の名前から組み込みを識別し（例: `Benitoite.Unofficial.IO.Console`）、標準ライブラリの表にない import の名前を通したエフェクトは数えない。`State`・`IO.All` と prelude の裸の `Log`・`Benitoite.Log` は import なしで識別する。裸の `Log` は、同名のトップレベルの宣言や別の import があれば標準の `Log` と数えない。`Benitoite.Log` は、根の `Benitoite` が同名の宣言や import に隠されていなければ識別する。標準の `Log` の正式な import とその別名を経由する参照も同じ `Log` として示す。型検査なしの集計なので、検査では拒否するエフェクトの import の別名も、構文どおりに数える。`IO.All` は展開しない。エフェクト変数と利用者が定義したエフェクトは数えない。ハッシュの走査が含める `.bnt` のうち、根の `package.bnt` と `wasm/` の下を除いた全ファイルを読む。字句か構文の誤りで集計が欠ける場合は、診断を出して書かない。理由: import で使われていない公開の契約も確認し、型の誤りがある開発中のパッケージでも宣言したエフェクトを示すためである。
+[Decision] Effect reporting performs no type checking, inspecting types in public top-level functions, public type class methods, right-hand sides of public type aliases, and constructor fields of public records and public `data` types. It reports the union of built-in effects from direct `uses` and nested function-type `uses` in parameters, return types, alias right-hand sides, and record/`data` fields, sorted lexicographically by user-written names. Built-ins are identified from official standard-library import names (e.g., `Benitoite.Unofficial.IO.Console`), ignoring effects imported through names absent from the standard-library table. `State`, `IO.All`, and prelude bare `Log` and `Benitoite.Log` are recognized without imports; bare `Log` is not counted as standard `Log` if shadowed by a same-named top-level declaration or another import, and `Benitoite.Log` is recognized unless root `Benitoite` is shadowed by a same-named declaration or import. References via official imports of standard `Log` and their aliases are likewise shown as `Log`. Because aggregation runs without type checking, effect import aliases rejected during checking are still counted syntactically. `IO.All` is not expanded, and effect variables and user-defined effects are not counted. All `.bnt` files included by hash traversal except root `package.bnt` and files under `wasm/` are read; if lexical or syntax errors make aggregation incomplete, diagnostics are emitted without writing. Rationale: Reviews public contracts even when unused by imports and reports declared effects on in-development packages with type errors.
 
-【決定】外部へ公開したトップレベルの関数が一つでもあるファイルでは、ファイル単位の `uses` にある識別可能な組み込みのエフェクトを、個別の `uses` と同じ識別規則で一度だけ集計の和へ加える。`public(package)` の関数だけ、非公開の関数だけ、または型クラス・型の宣言だけのファイルでは加えない。ファイルの宣言を型クラスのメソッドや入れ子の関数型へ複写せず、それらに明示された `uses` の集計は保つ。理由: ファイルの宣言によって外部公開の関数へ追加された契約を記録し、追加の対象ではない宣言と区別するためである。
+[Decision] In any file containing at least one externally public top-level function, identifiable built-in effects in file-level `uses` are added once to the union by the same identification rules as individual `uses`. Files containing only `public(package)` functions, private functions, or type class/type declarations do not add them. File-level declarations are not copied into type class methods or nested function types, while explicit `uses` on those remain counted. Rationale: Records contracts added to externally public functions by file-level declarations while distinguishing declarations not subject to them.
 
-ファイル単位の `uses` だけを変更した場合も、記録と `update` の増減へ反映する。また、裸の `Log` の識別に対応したため、ファイルの宣言を使わない既存ソースでも、以前は記録されなかった `Log` が更新時に加わることがある。
+Changes solely to file-level `uses` are also reflected in records and `update` diffs. Furthermore, because bare `Log` recognition was added, updating existing source without file-level declarations can add previously unrecorded `Log`.
 
-【決定】命令は `effects "Console.Write, File.Read"` の形で、辞書順の組み込みのエフェクトを記録する。空の集合は `effects ""` とする。`update` は記録を更新前の集合として、加わったものを `+`、なくなったものを `-` で示す。記録がないか形が誤っていれば更新前が不明であることを明示して現在の集合を示す。読み込みは欄の形だけを検査し、中身をパッケージと照合しない。理由: 更新の時点で手元のパッケージは既に変わっており、古いハッシュから古いエフェクトを復元できないためである。
+[Decision] Commands record sorted built-in effects as `effects "Console.Write, File.Read"` (`effects ""` for the empty set). `update` compares against the recorded set as the prior set, marking additions with `+` and removals with `-`; if absent or malformed, it notes that the prior set is unknown and shows the current set. Loading checks only field syntax without comparing contents against the package. Rationale: By update time the local package has already changed, and old effects cannot be reconstructed from an old hash.
 
-【決定】全ソースの `@external` が指すコンポーネントを重複なくパスの辞書順に並べ、パッケージの `wasm/` の制限と取り込みがないことを検査する。成功は `(no imports)`、失敗は理由を示す。コンポーネントの誤りだけでは書き込みを止めない。実際に使う宣言の照合は `check` が行う。理由: 記述の編集時に現状を報告し、関数の型の照合は通常の検査の責任として保つためである。コンポーネントの検査は Cranelift によるコンパイルを含むので、その大きさによって時間が掛かる。
+[Decision] Components referenced by `@external` across all sources are deduplicated in lexicographical path order and checked for the package `wasm/` restriction and absence of imports, reporting `(no imports)` on success or the failure reason on error. Component errors alone do not block writing; actual declaration matching remains `check`'s responsibility. Rationale: Reports current status during editing while keeping function-type verification in ordinary checking. Because component inspection includes Cranelift compilation, duration scales with component size.
 
-【決定】`move` は入口の先頭の項目と範囲内のコメントを `package.bnt` へ移す。入口に項目がなければ E0925、移す先に既に `language` か `dependency` があれば E0926 とし、書かない。コメントと `package` のブロックだけの設定には、その後に空行を一つ挟んで追加する。`package` のブロックと依存が混ざるときは E0915 とする。`package.bnt` 自体を入口に指定したときは E0928 とする。理由: 既存の記述を上書きせず、同じ設定の二か所への記述と依存の依存を作らないためである。
+[Decision] `move` moves the entry point's header items and in-region comments into `package.bnt`. It emits E0925 if the entry point has no items and E0926 if the destination already has `language` or `dependency`, without writing. Settings containing only comments and a `package` block have items appended after one blank line. Mixing a `package` block with dependencies emits E0915, and specifying `package.bnt` itself as entry point emits E0928. Rationale: Avoids overwriting existing declarations, duplicate settings across two files, and transitive dependencies.
 
-【決定】既存ファイルは、同じディレクトリに 0600 の一時ファイルを作り、書き終えて元の許可を写した後に rename で置き換える。所有者が実行した利用者と違う、所有者の書き込みの許可がない、固いリンクが二つ以上ある場合は拒否する。新規の `package.bnt` は入口の許可から実行のビットを落として写した一時ファイルから hard link で作り、並行して作られたファイルを上書きしない。読み込みの失敗は E0101、書き込みの失敗は E0126 とする。`move` は設定、入口の順に書き、入口で失敗したら設定の古いバイト列を復元する。新しく作った設定なら消す。復元にも失敗したら、両方に記述が残って次の検査で E0911 になりうることを診断に示す。新規作成後に一時ファイルを消せなかった場合は作成した設定を消して失敗とし、その削除も失敗した場合は入口がまだ変わっていないことを注記する。理由: 書き込み途中の内容と、移動が片側だけ済んだ内容を可能な範囲で残さないためである。
+[Decision] Existing files are updated via a 0600 temporary file in the same directory, copying original permissions after writing and replacing via rename; files owned by another user, lacking owner write permission, or having two or more hard links are rejected. A new `package.bnt` is created via hard link from a temporary file copying the entry point's permissions without execute bits so concurrently created files are never overwritten. Read failures emit E0101 and write failures E0126. `move` writes settings first and entry point second, restoring old settings bytes (or deleting newly created settings) if writing the entry point fails; if restoration also fails, the diagnostic warns that duplicate items remain and can trigger E0911 on the next check. If removing the temporary file fails after creating a new settings file, the created settings file is deleted and the command fails, noting if that deletion also fails that the entry point remains unchanged. Rationale: Minimizes partial writes and half-completed moves.

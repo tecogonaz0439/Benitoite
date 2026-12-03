@@ -1,0 +1,6 @@
+function need[U](xs: List[Integer], acc: List[U]{a | List.length(a) = 1}) -> Unit
+ ()
+end function
+function main() -> Unit
+ need(xs: [1], acc: [1])
+end function

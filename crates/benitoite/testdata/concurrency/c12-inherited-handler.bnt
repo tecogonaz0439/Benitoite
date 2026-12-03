@@ -1,4 +1,4 @@
-// spec: 01-11 タスクとハンドラ
+// spec: 01-11 Tasks and handlers
 // 関門: 外側の集まりへ加えた子にもハンドラを引き継ぎ handle が待つ規則を守り、記録の早期破棄を捕まえる。
 // CLI への接続と診断・出力を守る。段ごとのテストではこの接続を通らず、専用の差し込み口は要らない。
 import Benitoite.Unofficial.IO.Console

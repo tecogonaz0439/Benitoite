@@ -7,7 +7,8 @@ use super::*;
 use benitoite::typeck::{
     ScopeAcceptError, ScopeCap, ScopeCoverFailure, ScopeInputStop, ScopeLimits, ScopeRequired,
 };
-use benitoite::types::scope::{PathKind, PathPattern, Range};
+use benitoite::types::builtin::RangeIndex;
+use benitoite::types::scope::{PathKind, PathPattern, Range, expr::RangeExpr};
 
 const EXPECTED: &str = include_str!("range-budget/expected.json");
 const LAST_RUN: &str = include_str!("range-budget/last-run.bnt");
@@ -53,7 +54,7 @@ fn export_range_budget_sources() {
     let expected: Value = serde_json::from_str(EXPECTED).unwrap();
     let root = export_directory("range-budget").join("range-budget");
     fs::create_dir_all(&root).unwrap();
-    let stdlib = exchange::complete_stdlib();
+    let stdlib = exchange::complete_stdlib().expect("checked standard library");
     let mut manifest = Vec::new();
     for case in expected["cases"].as_array().unwrap() {
         let name = case["name"].as_str().unwrap();
@@ -127,14 +128,21 @@ fn export_range_budget_sources() {
             let requirement = &requirements[0][0];
             let kind = match requirement {
                 ScopeRequired::Known(_) => "known",
+                ScopeRequired::PendingIndex(_) => panic!("unexpected pending index"),
                 ScopeRequired::Unknown => "unknown",
                 ScopeRequired::Exceeded => "exceeded",
             };
-            let required = range_text(requirement.index());
+            let required = range_text(match requirement.index().unwrap().range() {
+                Some(RangeExpr::Absolute(range)) => range.clone(),
+                other => {
+                    panic!("unexpected range: {other:?}")
+                }
+            });
             let contract = match requirement {
                 ScopeRequired::Known(range) => range.clone(),
+                ScopeRequired::PendingIndex(_) => panic!("unexpected pending index"),
                 ScopeRequired::Unknown | ScopeRequired::Exceeded => {
-                    Range::Path(PathPattern::parse("/data/**").unwrap())
+                    RangeIndex::fixed(Range::Path(PathPattern::parse("/data/**").unwrap()))
                 }
             };
             let reason = match analysis.accept_call(call, &[contract]) {
@@ -151,7 +159,7 @@ fn export_range_budget_sources() {
                 Err(ScopeAcceptError::InputStopped(stop)) => panic!("{name}: {stop:?}"),
             };
             // Top は予算や由来によらず受理する。
-            assert!(analysis.accept_call(call, &[Range::Top]).is_ok());
+            assert!(analysis.accept_call(call, &[RangeIndex::TOP]).is_ok());
             rows.push(json!({
                 "rule":call.declaration.name(), "preorder":complete.then_some(call.preorder),
                 "required":required, "kind":kind, "reason":reason
@@ -164,41 +172,38 @@ fn export_range_budget_sources() {
             "stops":analysis.metrics.stops.iter().map(|(key,s)| json!({"preorder":key,"reason":stop(Some(*s))})).collect::<Vec<_>>(),
             "auxiliaryFirstStopExpected":case["firstStopPreorder"],
             "auxiliaryFirstStopActual":observed_first_stop,
-            "auxiliaryFirstStopMatches":case.get("firstStopPreorder").is_none_or(|v| v.as_u64() == observed_first_stop)
+            "auxiliaryFirstStopMatches":case.get("firstStopPreorder").is_none_or(|v| v.as_u64() == observed_first_stop),
+            "scopeRuns":named::scope_runs(&analysis)
         });
         fs::write(
             directory.join("rust.json"),
-            exchange::to_vec(&report).unwrap(),
+            exchange::to_vec(exchange::Document::Record, &report).unwrap(),
         )
         .unwrap();
         if complete {
             let core = pipeline::desugar_checked(&program).unwrap();
             assert!(benitoite::ir::check::check_program(&core).is_empty());
-            let definitions = exchange::named_definitions(&program, &core);
+            let (definitions, constants, coverage) = exchange::named_program_parts(&program, &core);
             assert_eq!(definitions.len(), 1, "{name}");
             assert!(definitions[0]["scope"].get("inScope").is_some(), "{name}");
             let mut input = named::input(name, definitions);
-            let table = exchange::named_builtin_tables(&program, &input, &stdlib);
-            exchange::attach_metadata(&mut input, &table, &mut Value::Null);
+            input["constants"] = constants;
+            let mut coverage = json!({"group":"golden","name":name,"matches":coverage.matches,
+                "bindings":coverage.bindings});
+            let table = exchange::attach_metadata(&program, &mut input, &stdlib, &mut coverage)
+                .expect("exchange metadata");
             input["scopeAcceptance"]["limits"] = case["limits"].clone();
-            let corpus = json!({"version":15,"operators":exchange::operators(),"inputs":[input],"annotations":{"tailMatch":[0,0]}});
-            fs::write(
-                directory.join("corpus.json"),
-                exchange::to_vec(&corpus).unwrap(),
-            )
-            .unwrap();
-            fs::write(
-                directory.join("builtins.json"),
-                exchange::to_vec(&json!({"version":7,"inputs":[table]})).unwrap(),
-            )
-            .unwrap();
-            fs::write(directory.join("stdlib.json"), exchange::to_vec(&json!({"version":7,"inputs":[{"group":"golden","name":name,"functions":[],"impls":[]}]})).unwrap()).unwrap();
+            named::write_v19_source(&directory, "", &program, &core, input, &table, coverage);
         }
         manifest.push(json!({"name":name,"source":case["source"],"rustCalls":calls.len(),"numberingComplete":complete,"lean":case["lean"]["comparison"]}));
     }
     fs::write(
         root.join("manifest.json"),
-        exchange::to_vec(&json!({"version":1,"inputs":manifest})).unwrap(),
+        exchange::to_vec(
+            exchange::Document::Record,
+            &json!({"version":1,"inputs":manifest}),
+        )
+        .unwrap(),
     )
     .unwrap();
     fs::write(root.join("expected.json"), EXPECTED).unwrap();

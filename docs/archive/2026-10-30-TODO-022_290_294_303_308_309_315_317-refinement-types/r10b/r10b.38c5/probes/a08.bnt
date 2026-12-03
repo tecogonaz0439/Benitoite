@@ -1,0 +1,19 @@
+type Pos = Integer{v | 0 < v}
+function need(n: Pos) -> Unit
+  ()
+end function
+function needSmall(n: Integer{v | v < 3}) -> Unit
+  ()
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+function f() -> Unit
+  match idT(x: Option.Some(0)) with
+    case Option.Some(y) -> need(n: y)
+    case Option.None -> ()
+  end match
+end function
+function main() -> Unit
+  ()
+end function

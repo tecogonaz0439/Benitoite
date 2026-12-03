@@ -1,4 +1,4 @@
-//! HTTP/1.1 のサーバの接続の層（設計書 02-09「IO 実行器」、03-09「実装に使うクレート」「サーバ」「失敗の種類」）。
+//! HTTP/1.1 のサーバの接続の層（設計書 02-09「IO executor」、03-09「Crates used in the implementation」「Server」「Failure kinds」）。
 //! `mio` の型は、このモジュールと `runtime::io::event` の外に出さない。
 
 use super::event::{self, Wakeup};
@@ -16,21 +16,21 @@ use std::net::ToSocketAddrs;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-/// 受け付ける要求の本体の大きさの上限（16 MiB。03-09「要求と応答の型」）。
+/// 受け付ける要求の本体の大きさの上限（16 MiB。03-09「Request and response types」）。
 /// 超えた要求には、処理系が状態コード 413 の応答を返す。
 pub const MAX_REQUEST_BODY_BYTES: u64 = 16_777_216;
-/// 資源の不足で受け付けをやり直すまで待つ時間の最初の値（ミリ秒。03-09「失敗の種類」）。
+/// 資源の不足で受け付けをやり直すまで待つ時間の最初の値（ミリ秒。03-09「Failure kinds」）。
 pub const ACCEPT_RETRY_INITIAL_MILLIS: u64 = 5;
 /// 資源の不足で受け付けをやり直すまで待つ時間の上限（ミリ秒）。
 pub const ACCEPT_RETRY_MAX_MILLIS: u64 = 1_000;
 const MAX_HEAD_BYTES: usize = 65_536;
 const MAX_HEADERS: usize = 100;
-/// 拒否の応答の後に読み捨てる量の上限（03-09「サーバの接続と要求の読み方」）。
+/// 拒否の応答の後に読み捨てる量の上限（03-09「Server connections and reading requests」）。
 const LINGER_MAX_BYTES: usize = 1_048_576;
 /// 拒否の応答を書き終えてから接続を閉じるまでの上限（ミリ秒）。
 const LINGER_MILLIS: u64 = 2_000;
 // Linux の accept は、新しい接続に既に生じたネットワークの失敗も返す。
-// 待ち受け自体の失敗にせず、次の接続へ進む（設計書 03-09「失敗の種類」、Linux accept(2)）。
+// 待ち受け自体の失敗にせず、次の接続へ進む（設計書 03-09「Failure kinds」、Linux accept(2)）。
 #[cfg(target_os = "linux")]
 const PER_CONNECTION_ACCEPT_ERRORS: &[rustix::io::Errno] = &[
     rustix::io::Errno::NETDOWN,
@@ -44,7 +44,7 @@ const PER_CONNECTION_ACCEPT_ERRORS: &[rustix::io::Errno] = &[
 ];
 #[cfg(not(target_os = "linux"))]
 const PER_CONNECTION_ACCEPT_ERRORS: &[rustix::io::Errno] = &[];
-// 解放は利用者の timeout とは独立に終える（設計書 03-09「サーバ」）。
+// 解放は利用者の timeout とは独立に終える（設計書 03-09「Server」）。
 const RELEASE_TIMEOUT: Duration = Duration::from_secs(3);
 
 mod text {
@@ -53,7 +53,7 @@ mod text {
     pub const EMPTY_ADDRESSES: &str = "host resolved to no addresses";
     pub const WRITE_ZERO: &str = "connection closed during response";
     pub const RELEASE_TIMEOUT: &str = "HTTP exchange release timed out";
-    // 理由の句を RFC 9110 と RFC 6585 §3〜§5 の表に揃える（設計書 03-09「サーバの接続と要求の読み方」）。
+    // 理由の句を RFC 9110 と RFC 6585 §3〜§5 の表に揃える（設計書 03-09「Server connections and reading requests」）。
     pub(super) fn reason(status: u16) -> &'static str {
         match status {
             100 => "Continue",
@@ -148,7 +148,7 @@ impl From<io::Error> for Failure {
 }
 
 /// 接続から読んだ要求の写し。言語の値を含めず、リソースの添え物に保存する
-/// （設計書 03-09「サーバの接続と要求の読み方」）。
+/// （設計書 03-09「Server connections and reading requests」）。
 #[derive(Clone, Debug)]
 pub(crate) struct RequestData {
     pub method: String,
@@ -197,7 +197,7 @@ fn internal_io(e: io::Error) -> Stop {
     Stop::Internal(format!("HTTP readiness registration failed: {e}"))
 }
 
-/// 非同期の待ち受けと、要求を読みかけている接続を所有する（設計書 03-09「サーバ」）。
+/// 非同期の待ち受けと、要求を読みかけている接続を所有する（設計書 03-09「Server」）。
 #[derive(Debug)]
 pub(crate) struct Listener {
     socket: Option<mio::net::TcpListener>,
@@ -224,7 +224,7 @@ impl Drop for Listener {
     }
 }
 
-/// 名前の解決と待ち受けの開始を行う。作業用のスレッドから呼ぶ（設計書 02-09「IO 実行器」）。
+/// 名前の解決と待ち受けの開始を行う。作業用のスレッドから呼ぶ（設計書 02-09「IO executor」）。
 pub(crate) fn listen(host: &str, port: u16) -> Result<Listener, Failure> {
     if host.is_empty() || host.contains(['/', '\0', ' ', '[', ']']) {
         return Err(Failure {
@@ -294,7 +294,7 @@ fn resource<T: OsResource>(
         .downcast_mut()
         .ok_or_else(|| Stop::Internal("HTTP resource handle kind mismatch".into()))
 }
-/// 開いている待ち受けのポートを読む（設計書 03-09「サーバ」）。
+/// 開いている待ち受けのポートを読む（設計書 03-09「Server」）。
 pub(crate) fn listener_port(table: &mut ResourceTable, id: ResourceId) -> Result<u16, Stop> {
     resource::<Listener>(table, id, ResourceKind::HttpListener)?
         .socket
@@ -328,7 +328,7 @@ impl Lingering {
         let mut bytes = [0; 8192];
         loop {
             // 準備の通知を取りこぼさないよう、上限を超えなければ WouldBlock まで読む。
-            // 解析用の入力には足さず、残りの要求を捨てる（設計書 03-09「サーバの接続と要求の読み方」）。
+            // 解析用の入力には足さず、残りの要求を捨てる（設計書 03-09「Server connections and reading requests」）。
             match socket.read(&mut bytes) {
                 Ok(0) => return ConnectionStep::Dropped,
                 Ok(n) => {
@@ -372,7 +372,7 @@ impl Connection {
         if self.rejection.is_none() {
             loop {
                 // 100 と最終の応答が混ざらないよう、100 を書き切るまで要求を進めない
-                // （設計書 03-09「サーバの接続と要求の読み方」）。
+                // （設計書 03-09「Server connections and reading requests」）。
                 if let Some(buffer) = &mut self.interim {
                     match buffer.advance(socket) {
                         Ok(true) => self.interim = None,
@@ -448,7 +448,7 @@ pub(crate) enum AcceptStep {
     Accepted(Box<Exchange>, RequestData),
     Failed(Failure),
 }
-/// 接続を WouldBlock まで進め、要求か再試行の待ちを返す（設計書 03-09「失敗の種類」）。
+/// 接続を WouldBlock まで進め、要求か再試行の待ちを返す（設計書 03-09「Failure kinds」）。
 pub(crate) fn accept(
     table: &mut ResourceTable,
     id: ResourceId,
@@ -456,7 +456,7 @@ pub(crate) fn accept(
 ) -> Result<(AcceptStep, Option<String>), Stop> {
     let listener = resource::<Listener>(table, id, ResourceKind::HttpListener)?;
     // 登録は VM が待ちを公開した後に行う。そこでの OS の失敗も、この入口で
-    // accept と同じ分類・警告・タイマーの規則に従って扱う（03-09「失敗の種類」）。
+    // accept と同じ分類・警告・タイマーの規則に従って扱う（03-09「Failure kinds」）。
     let mut warning = if let Some(e) = listener.registration_failure.take() {
         if resource_shortage(&e) {
             listener.retry(now, &e)?
@@ -571,7 +571,7 @@ impl Listener {
     }
 }
 fn resource_shortage(e: &io::Error) -> bool {
-    // errno の値は macOS と Linux で異なる（設計書 02-09「組み込みの操作とハンドラ表」）。
+    // errno の値は macOS と Linux で異なる（設計書 02-09「Built-in operations and handler tables」）。
     #[cfg(target_os = "macos")]
     const ERRORS: &[i32] = &[24, 23, 55, 12];
     #[cfg(not(target_os = "macos"))]
@@ -583,7 +583,7 @@ fn per_connection_accept_error(e: &io::Error) -> bool {
         .is_some_and(|errno| PER_CONNECTION_ACCEPT_ERRORS.contains(&errno))
 }
 
-/// 一つの要求に対応する接続と書きかけの応答を所有する（設計書 03-09「サーバ」）。
+/// 一つの要求に対応する接続と書きかけの応答を所有する（設計書 03-09「Server」）。
 #[derive(Debug)]
 pub(crate) struct Exchange {
     socket: Option<mio::net::TcpStream>,
@@ -600,7 +600,7 @@ impl OsResource for Exchange {
     }
     fn release(mut self: Box<Self>) -> Result<(), String> {
         // 途中の応答を完送すると、読まない相手が作業用スレッドを塞ぐ。
-        // 既に送った応答へ 500 も重ねない（設計書 03-09「サーバ」）。
+        // 既に送った応答へ 500 も重ねない（設計書 03-09「Server」）。
         if self.responded
             || self
                 .response
@@ -646,7 +646,7 @@ fn write_release_response(socket: &std::net::TcpStream) -> io::Result<()> {
 }
 impl Exchange {
     /// 書き込み用の接続を VM と共有する。停止時に作業用スレッドを待たず shutdown するためである。
-    /// 記述子を複製せず、通常の応答の間は共有のための領域も作らない（02-09「リソースの追跡」）。
+    /// 記述子を複製せず、通常の応答の間は共有のための領域も作らない（02-09「Resource tracking」）。
     pub(super) fn prepare_release(&mut self) -> io::Result<Option<Arc<std::net::TcpStream>>> {
         self.disarm()?;
         if let Some(socket) = self.socket.take() {
@@ -680,7 +680,7 @@ impl Drop for Exchange {
     }
 }
 
-/// 停止中の Exchange は 500 を送らず閉じる。既に始めた解放の完了も待たない（02-09「リソースの追跡」）。
+/// 停止中の Exchange は 500 を送らず閉じる。既に始めた解放の完了も待たない（02-09「Resource tracking」）。
 pub(crate) fn stop_exchange(table: &mut ResourceTable, id: ResourceId) -> bool {
     let Some(entry) = table.entries.get_mut(&id) else {
         return false;
@@ -713,7 +713,7 @@ pub(crate) fn stop_exchange(table: &mut ResourceTable, id: ResourceId) -> bool {
     true
 }
 
-/// 応答の途中の位置を保存し、書き終えたら接続を閉じる（設計書 03-09「サーバ」）。
+/// 応答の途中の位置を保存し、書き終えたら接続を閉じる（設計書 03-09「Server」）。
 pub(crate) fn respond(
     table: &mut ResourceTable,
     id: ResourceId,
@@ -732,7 +732,7 @@ pub(crate) fn respond(
 }
 
 /// 応答の再開の結果。未開始なら引数の検査へ戻り、書きかけなら保存した応答だけを進める
-/// （設計書 03-09「サーバ」）。
+/// （設計書 03-09「Server」）。
 pub(crate) enum Resume {
     /// 応答は未開始であり、引数の検査と組み立てが必要である。
     NotStarted,
@@ -741,7 +741,7 @@ pub(crate) enum Resume {
 }
 
 /// 書きかけの応答を、その応答を始めたタスクの再開のときだけ、組み立て直さずに続きを書く
-/// （設計書 03-09「サーバ」）。未開始のときと別のタスクの呼び出しのときは、ここでは誤りを返さず、
+/// （設計書 03-09「Server」）。未開始のときと別のタスクの呼び出しのときは、ここでは誤りを返さず、
 /// 引数の検査の後に `respond` で検査する。
 pub(crate) fn resume(
     table: &mut ResourceTable,
@@ -877,7 +877,7 @@ impl RequestReader {
                         return ParseStep::Reject(400);
                     };
                     // 起点形と絶対形の文法は断片を含まない。RFC 9112 §3.2・§3.2.1・§3.2.2 に従い、
-                    // # を取り除いて処理せず、変換前の対象を 400 で拒む（設計書 03-09「サーバの接続と要求の読み方」）。
+                    // # を取り除いて処理せず、変換前の対象を 400 で拒む（設計書 03-09「Server connections and reading requests」）。
                     if target.contains('#') {
                         return ParseStep::Reject(400);
                     }
@@ -936,7 +936,7 @@ impl RequestReader {
                         }
                         result.headers.push((name, value.into()));
                     }
-                    // HTTP/1.0 は Host を求めず、重複と使えない文字は版を問わず拒む（設計書 03-09「サーバの接続と要求の読み方」）。
+                    // HTTP/1.0 は Host を求めず、重複と使えない文字は版を問わず拒む（設計書 03-09「Server connections and reading requests」）。
                     if (http11 && hosts != 1) || hosts > 1 {
                         return ParseStep::Reject(400);
                     }
@@ -946,7 +946,7 @@ impl RequestReader {
                     if length.is_some_and(|n| n > MAX_REQUEST_BODY_BYTES) {
                         return ParseStep::Reject(413);
                     }
-                    // RFC 9110 §10.1.1 により本体のバイトを既に受け取っていれば 100 を省いてよく、HTTP/1.0 の Expect は無視する（設計書 03-09「サーバの接続と要求の読み方」）。
+                    // RFC 9110 §10.1.1 により本体のバイトを既に受け取っていれば 100 を省いてよく、HTTP/1.0 の Expect は無視する（設計書 03-09「Server connections and reading requests」）。
                     self.send_continue = http11
                         && expect_continue
                         && (chunked || length.unwrap_or(0) > 0)
@@ -1053,7 +1053,7 @@ fn valid_host_characters(value: &str) -> bool {
         .all(|b| b.is_ascii_alphanumeric() || b"-._~!$&'()*+,;=:[]%".contains(&b))
 }
 // 対象全体を変換前に確かめ、方法ごとの形の誤りと、生で許さない文字を拒む
-// （設計書 03-09「サーバの接続と要求の読み方」）。
+// （設計書 03-09「Server connections and reading requests」）。
 fn acceptable_target(method: &str, target: &str) -> bool {
     if target
         .bytes()
@@ -1082,7 +1082,7 @@ fn acceptable_target(method: &str, target: &str) -> bool {
             .get(..8)
             .is_some_and(|s| s.eq_ignore_ascii_case("https://"))
 }
-// RFC 9112 §3.2.2 によりサーバは絶対形を受け付け、scheme と authority を外す（設計書 03-09「サーバの接続と要求の読み方」）。
+// RFC 9112 §3.2.2 によりサーバは絶対形を受け付け、scheme と authority を外す（設計書 03-09「Server connections and reading requests」）。
 fn origin_target<'a>(method: &str, target: &'a str) -> Option<Cow<'a, str>> {
     let rest = if target
         .get(..7)
@@ -1110,7 +1110,7 @@ fn origin_target<'a>(method: &str, target: &'a str) -> Option<Cow<'a, str>> {
         .unwrap_or("");
     // RFC 9112 §3.3 ではパスもクエリもない OPTIONS の絶対形と * が同じ対象 URI になる。
     // §3.2.4 の中継の変換と同じ結果にし、? だけでもクエリの部分があれば変えない
-    // （設計書 03-09「サーバの接続と要求の読み方」）。
+    // （設計書 03-09「Server connections and reading requests」）。
     if method == "OPTIONS" && path.is_empty() {
         Some(Cow::Borrowed("*"))
     } else if path.starts_with('/') {
@@ -1156,7 +1156,7 @@ fn parse_query(s: &str) -> Option<Vec<(String, String)>> {
         .collect()
 }
 
-/// 応答の本体と区切りを決める要求の方法の分類（設計書 03-09「サーバの接続と要求の読み方」、
+/// 応答の本体と区切りを決める要求の方法の分類（設計書 03-09「Server connections and reading requests」、
 /// RFC 9110 §8.6・§9.3.6、RFC 9112 §6.3）。
 #[derive(Clone, Copy, Debug)]
 pub(crate) enum ResponseFraming {
@@ -1166,7 +1166,7 @@ pub(crate) enum ResponseFraming {
 }
 impl ResponseFraming {
     /// 方法は大文字と小文字を区別し、応答の区切りに関わる方法だけを残す
-    /// （設計書 03-09「サーバの接続と要求の読み方」、RFC 9110 §9.1）。
+    /// （設計書 03-09「Server connections and reading requests」、RFC 9110 §9.1）。
     pub(crate) fn from_method(method: &str) -> Self {
         match method {
             "HEAD" => Self::Head,
@@ -1176,7 +1176,7 @@ impl ResponseFraming {
     }
     // 本体と content-length の表。CONNECT への 2xx、状態の規則（204・304・205）、HEAD の順に適用する。
     // CONNECT への 2xx は content-length を禁止するため、205 の長さ 0 より先に当てる
-    // （設計書 03-09「サーバの接続と要求の読み方」、RFC 9110 §8.6・§9.3.6・§15.3.6、RFC 9112 §6.3）。
+    // （設計書 03-09「Server connections and reading requests」、RFC 9110 §8.6・§9.3.6・§15.3.6、RFC 9112 §6.3）。
     fn body_and_length(self, status: u16, body: &[u8]) -> (&[u8], Option<usize>) {
         match (status, self) {
             (200..=299, Self::Connect) => (&[], None),
@@ -1189,7 +1189,7 @@ impl ResponseFraming {
 }
 
 // 区切りと接続は処理系が決める。chunked の区切りと、閉じる接続や切り替えなしの実際に
-// 合わないヘッダを除く（設計書 03-09「サーバの接続と要求の読み方」、RFC 9112 §6.2・§6.3、RFC 9110 §7.6.1・§7.8）。
+// 合わないヘッダを除く（設計書 03-09「Server connections and reading requests」、RFC 9112 §6.2・§6.3、RFC 9110 §7.6.1・§7.8）。
 fn replaced_response_header(name: &str, connection_options: &[String]) -> bool {
     [
         "content-length",
@@ -1210,7 +1210,7 @@ fn replaced_response_header(name: &str, connection_options: &[String]) -> bool {
                 .is_ok())
 }
 
-/// 全長の上限を検査してから応答を組み立て、処理系が付けるヘッダを置き換える（02-09「一つの操作で作る値の大きさの上限」）。
+/// 全長の上限を検査してから応答を組み立て、処理系が付けるヘッダを置き換える（02-09「Single-operation value size limits」）。
 pub(crate) fn response_bytes(
     status: u16,
     headers: &[(String, String)],
@@ -1231,7 +1231,7 @@ pub(crate) fn response_bytes(
     connection_options.sort_unstable();
     let (body, content_length) = framing.body_and_length(status, body);
     let mut head = format!("HTTP/1.1 {status} {}\r\n", text::reason(status));
-    // 応答の全長を調べてから大きな領域を作る（02-09「一つの操作で作る値の大きさの上限」）。固定の頭だけを先に作る。
+    // 応答の全長を調べてから大きな領域を作る（02-09「Single-operation value size limits」）。固定の頭だけを先に作る。
     let tail = match content_length {
         Some(length) => format!("content-length: {length}\r\nconnection: close\r\n\r\n"),
         None => "connection: close\r\n\r\n".into(),
@@ -1274,7 +1274,7 @@ fn error_response(status: u16) -> Vec<u8> {
 }
 
 /// 待ちの対応は言語の値を含まない。取り消しと準備の後に、その操作の対応を外し、
-/// 最後の待ちならリソースの登録を手放す（設計書 02-09「タスクの待ちと取り消し」）。
+/// 最後の待ちならリソースの登録を手放す（設計書 02-09「Task waiting and cancellation」）。
 #[derive(Debug, Default)]
 pub(crate) struct ReadinessState {
     pub tokens: BTreeMap<usize, BTreeSet<ExtOpId>>,
@@ -1285,12 +1285,12 @@ pub(crate) struct ReadinessState {
     pub resource_ops: BTreeMap<ResourceId, BTreeSet<ExtOpId>>,
 }
 /// 登録した準備のトークンと、資源不足の再試行か閉じる途中の接続の最も早い期限のうち早い方
-/// （設計書 02-09「IO 実行器」、03-09「サーバの接続と要求の読み方」）。
+/// （設計書 02-09「IO executor」、03-09「Server connections and reading requests」）。
 pub(crate) struct Armed {
     pub tokens: Vec<usize>,
     pub deadline: Option<u64>,
 }
-/// リソースの接続を登録し、VM が操作と対応付けるトークンと期限を返す（設計書 02-09「IO 実行器」）。
+/// リソースの接続を登録し、VM が操作と対応付けるトークンと期限を返す（設計書 02-09「IO executor」）。
 pub(crate) fn arm(
     table: &mut ResourceTable,
     id: ResourceId,
@@ -1342,7 +1342,7 @@ pub(crate) fn arm(
                 }
                 if let Some(socket) = &mut connection.socket {
                     // 100 の書き込み待ちでは読み込みを止めているため、READABLE を登録すると
-                    // 未読の本体で空回りする（設計書 03-09「サーバの接続と要求の読み方」）。
+                    // 未読の本体で空回りする（設計書 03-09「Server connections and reading requests」）。
                     let interest = if connection.lingering.is_some() {
                         // 送信側を閉じた後は、相手の FIN か要求の残りを待つ（RFC 9112 §9.6）。
                         mio::Interest::READABLE
@@ -1363,7 +1363,7 @@ pub(crate) fn arm(
                             }
                             listener.registration_failure = Some(e);
                             // 即時のタイマーで Http.accept に戻し、通常の警告と再試行へ接続する。
-                            // 登録の失敗した接続は、資源が戻るまで所有を保つ（03-09「失敗の種類」）。
+                            // 登録の失敗した接続は、資源が戻るまで所有を保つ（03-09「Failure kinds」）。
                             return Ok(Armed {
                                 tokens,
                                 deadline: Some(0),
@@ -1425,7 +1425,7 @@ pub(crate) fn arm(
         }
     }
 }
-/// 最後の準備の待ちを除いたリソースの登録を外す（設計書 02-09「IO 実行器」）。
+/// 最後の準備の待ちを除いたリソースの登録を外す（設計書 02-09「IO executor」）。
 pub(crate) fn disarm(
     table: &mut ResourceTable,
     id: ResourceId,

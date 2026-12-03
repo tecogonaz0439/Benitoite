@@ -1,4 +1,4 @@
-//! タスクの観察できる結果と、切り替え・待ちをまたぐ根を確かめる（設計書 02-08「タスクの切り替え」）。
+//! タスクの観察できる結果と、切り替え・待ちをまたぐ根を確かめる（設計書 02-08「Task switching」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(
     clippy::unwrap_used,
@@ -25,11 +25,21 @@ pub(super) fn compile(source: &str) -> CompiledProgram {
         },
     );
     assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
-    let core = pipeline::desugar_checked(&checked.program.unwrap()).unwrap();
-    pipeline::compile(&core, checked.sources).unwrap()
+    let program = checked.program.unwrap();
+    let core = pipeline::desugar_checked(&program).unwrap();
+    pipeline::compile(&core, checked.sources, &program.types.narrowed).unwrap()
 }
 pub(super) fn services() -> TestIo {
     TestIo::new(RunInput {
+        path_env: crate::types::scope::expr::PathEnv::new(
+            crate::types::scope::Path::parse("/scripts").unwrap(),
+            crate::types::scope::Path::parse("/work").unwrap(),
+            Some(crate::types::scope::Path::parse("/home").unwrap()),
+            None,
+            None,
+            None,
+        )
+        .unwrap(),
         arguments: vec![],
         working_directory: "/".into(),
         script_directory: "/".into(),
@@ -658,7 +668,7 @@ fn cleanup_terminates_when_a_traversal_error_does_not_advance() {
             LoopExit::Return
         );
     });
-    // タスクの切り替えは回収を先に返すことがある。実行の入口でその再開も通す（設計書 02-08「タスクの切り替え」）。
+    // タスクの切り替えは回収を先に返すことがある。実行の入口でその再開も通す（設計書 02-08「Task switching」）。
     assert_eq!(
         vm.run(runtime),
         VmStep::Stopped(StopEnd {
@@ -1422,7 +1432,7 @@ fn test_timer(state: &mut RunState, millis: u64) -> Result<Control, Stop> {
 mod interrupt;
 
 // 全段を保持し、最新の起動から親へ並べる契約を、異なる二つの起動位置で確かめる
-// （設計書 02-08「実行時エラーの情報の記録」）。
+// （設計書 02-08「Recording runtime error information」）。
 #[test]
 fn deep_spawn_history_keeps_all_origins_in_child_to_parent_order() {
     let source = r#"

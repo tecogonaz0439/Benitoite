@@ -1,0 +1,10 @@
+function need(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function f(c: Boolean) -> Unit
+  bind h <- if c then lambda(x: Integer{v | 0 < v}) need(n: x) end lambda else lambda(x: Integer) () end lambda end if
+  h(x: 0)
+end function
+function main() -> Unit
+  ()
+end function

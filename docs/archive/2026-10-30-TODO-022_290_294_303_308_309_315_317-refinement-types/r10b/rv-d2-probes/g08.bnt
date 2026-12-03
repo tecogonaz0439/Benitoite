@@ -1,0 +1,14 @@
+data Box
+  Box(Integer{v | 0 < v})
+end data
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function f() -> Unit
+  bind b <- Box.Box(3)
+  bind Box.Box(n) <- b
+  needPos(n: n)
+end function
+function main() -> Unit
+  ()
+end function

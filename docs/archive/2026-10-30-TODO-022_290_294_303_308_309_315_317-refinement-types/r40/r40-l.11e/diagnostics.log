@@ -1,0 +1,740 @@
+{"tailAppendLocalJson":
+ {"tables":
+  {"unknownBuiltins": [],
+   "records": true,
+   "outside": [],
+   "implNames": true,
+   "constructors": true},
+  "queries": 1,
+  "failed":
+  [{"premises":
+    [{"or":
+      {"right":
+       {"eq":
+        {"right": {"integer": {"value": 0}},
+         "left":
+         {"measure":
+          {"operation": "listLength", "argument": {"var": {"index": 3}}}}}},
+       "left":
+       {"not":
+        {"argument":
+         {"constructorIs":
+          {"value": {"var": {"index": 1}}, "constructor": "Option.None"}}}}}},
+     {"or":
+      {"right":
+       {"eq":
+        {"right":
+         {"add":
+          {"right": {"integer": {"value": -1}},
+           "left":
+           {"measure":
+            {"operation": "listLength", "argument": {"var": {"index": 3}}}}}},
+         "left":
+         {"measure":
+          {"operation": "listLength",
+           "argument":
+           {"field":
+            {"ref":
+             {"result": "list",
+              "position": 0,
+              "owner": "Option",
+              "constructor": "Option.Some"},
+             "receiver": {"var": {"index": 1}}}}}}}},
+       "left":
+       {"not":
+        {"argument":
+         {"constructorIs":
+          {"value": {"var": {"index": 1}}, "constructor": "Option.Some"}}}}}},
+     {"or":
+      {"right":
+       {"eq":
+        {"right": {"integer": {"value": 0}},
+         "left":
+         {"measure":
+          {"operation": "listLength", "argument": {"var": {"index": 3}}}}}},
+       "left":
+       {"not":
+        {"argument":
+         {"constructorIs":
+          {"value": {"var": {"index": 2}}, "constructor": "Option.None"}}}}}},
+     {"or":
+      {"right":
+       {"eq":
+        {"right":
+         {"add":
+          {"right": {"integer": {"value": -1}},
+           "left":
+           {"measure":
+            {"operation": "listLength", "argument": {"var": {"index": 3}}}}}},
+         "left":
+         {"measure":
+          {"operation": "listLength",
+           "argument":
+           {"field":
+            {"ref":
+             {"result": "list",
+              "position": 0,
+              "owner": "Option",
+              "constructor": "Option.Some"},
+             "receiver": {"var": {"index": 2}}}}}}}},
+       "left":
+       {"not":
+        {"argument":
+         {"constructorIs":
+          {"value": {"var": {"index": 2}}, "constructor": "Option.Some"}}}}}},
+     {"eq":
+      {"right":
+       {"add":
+        {"right": {"integer": {"value": 1}},
+         "left":
+         {"measure":
+          {"operation": "listLength", "argument": {"var": {"index": 4}}}}}},
+       "left":
+       {"measure":
+        {"operation": "listLength", "argument": {"var": {"index": 3}}}}}},
+     {"eq":
+      {"right":
+       {"measure":
+        {"operation": "listLength",
+         "argument":
+         {"field":
+          {"ref":
+           {"result": "list",
+            "position": 0,
+            "owner": "Option",
+            "constructor": "Option.Some"},
+           "receiver": {"var": {"index": 1}}}}}},
+       "left":
+       {"measure":
+        {"operation": "listLength", "argument": {"var": {"index": 0}}}}}},
+     {"constructorIs":
+      {"value": {"var": {"index": 1}}, "constructor": "Option.Some"}},
+     {"not":
+      {"argument":
+       {"constructorIs":
+        {"value": {"var": {"index": 1}}, "constructor": "Option.None"}}}}],
+    "path": [0, 0, 1, 1, 1, 0, 1, 1, 0, 0],
+    "goal":
+    {"eq":
+     {"right":
+      {"measure":
+       {"operation": "listLength", "argument": {"var": {"index": 4}}}},
+      "left":
+      {"measure":
+       {"operation": "listLength", "argument": {"var": {"index": 0}}}}}},
+    "generated":
+    {"entry":
+     {"path": [0, 0, 1, 1, 1, 0, 1, 1, 0, 0],
+      "index": 0,
+      "certificate":
+      {"refute":
+       {"proof":
+        {"consume":
+         {"next":
+          {"consume":
+           {"next":
+            {"discardTodo":
+             {"next":
+              {"consume":
+               {"next":
+                {"cases":
+                 {"right":
+                  {"consume":
+                   {"next":
+                    {"consume":
+                     {"next":
+                      {"consume":
+                       {"next":
+                        {"consume":
+                         {"next":
+                          {"discardTodo":
+                           {"next":
+                            {"consume":
+                             {"next":
+                              {"discardTodo":
+                               {"next":
+                                {"consume":
+                                 {"next":
+                                  {"consume":
+                                   {"next":
+                                    {"consume":
+                                     {"next":
+                                      {"consume":
+                                       {"next":
+                                        {"consume":
+                                         {"next":
+                                          {"consume":
+                                           {"next":
+                                            {"consume":
+                                             {"next":
+                                              {"consume":
+                                               {"next":
+                                                {"consume":
+                                                 {"next":
+                                                  {"consume":
+                                                   {"next":
+                                                    {"consume":
+                                                     {"next":
+                                                      {"cases":
+                                                       {"right":
+                                                        {"consume":
+                                                         {"next":
+                                                          {"derive":
+                                                           {"step":
+                                                            {"combine":
+                                                             {"terms":
+                                                              [[0, 1],
+                                                               [2, 1],
+                                                               [4, 1],
+                                                               [8, 1]],
+                                                              "expected":
+                                                              {"coefficients":
+                                                               [0,
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                0],
+                                                               "bound": -1}}},
+                                                            "next":
+                                                            {"closeLinear":
+                                                             {"index": 9}}}}}},
+                                                        "left":
+                                                        {"consume":
+                                                         {"next":
+                                                          {"derive":
+                                                           {"step":
+                                                            {"combine":
+                                                             {"terms":
+                                                              [[1, 1],
+                                                               [3, 1],
+                                                               [5, 1],
+                                                               [8, 1]],
+                                                              "expected":
+                                                              {"coefficients":
+                                                               [0,
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                0],
+                                                               "bound": -1}}},
+                                                            "next":
+                                                            {"closeLinear":
+                                                             {"index":
+                                                              9}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}},
+                  "left":
+                  {"consume":
+                   {"next":
+                    {"consume":
+                     {"next":
+                      {"discardTodo":
+                       {"next":
+                        {"consume":
+                         {"next":
+                          {"discardTodo":
+                           {"next":
+                            {"consume":
+                             {"next":
+                              {"consume":
+                               {"next":
+                                {"consume":
+                                 {"next":
+                                  {"consume":
+                                   {"next":
+                                    {"consume":
+                                     {"next":
+                                      {"consume":
+                                       {"next":
+                                        {"consume":
+                                         {"next":
+                                          {"consume":
+                                           {"next":
+                                            {"consume":
+                                             {"next":
+                                              {"consume":
+                                               {"next":
+                                                {"closeAtom":
+                                                 {"positive": 5,
+                                                  "negative":
+                                                  0}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}},
+      "actions": []},
+     "decision":
+     "Benitoite.Release.Refinement.Surface.CheckSubtyping.Decision.proved"},
+    "decision":
+    "Benitoite.Release.Refinement.Surface.CheckSubtyping.Decision.rejected"}],
+  "entry":
+  "Benitoite.Release.Refinement.Surface.CheckAccept.EntryError.typing\n  { path := [0, 0, 1],\n    reason := \"type or certificate check failed\",\n    kind := Benitoite.Release.Refinement.Surface.Check.ErrorKind.rejected }",
+  "all":
+  [{"premises":
+    [{"or":
+      {"right":
+       {"eq":
+        {"right": {"integer": {"value": 0}},
+         "left":
+         {"measure":
+          {"operation": "listLength", "argument": {"var": {"index": 3}}}}}},
+       "left":
+       {"not":
+        {"argument":
+         {"constructorIs":
+          {"value": {"var": {"index": 1}}, "constructor": "Option.None"}}}}}},
+     {"or":
+      {"right":
+       {"eq":
+        {"right":
+         {"add":
+          {"right": {"integer": {"value": -1}},
+           "left":
+           {"measure":
+            {"operation": "listLength", "argument": {"var": {"index": 3}}}}}},
+         "left":
+         {"measure":
+          {"operation": "listLength",
+           "argument":
+           {"field":
+            {"ref":
+             {"result": "list",
+              "position": 0,
+              "owner": "Option",
+              "constructor": "Option.Some"},
+             "receiver": {"var": {"index": 1}}}}}}}},
+       "left":
+       {"not":
+        {"argument":
+         {"constructorIs":
+          {"value": {"var": {"index": 1}}, "constructor": "Option.Some"}}}}}},
+     {"or":
+      {"right":
+       {"eq":
+        {"right": {"integer": {"value": 0}},
+         "left":
+         {"measure":
+          {"operation": "listLength", "argument": {"var": {"index": 3}}}}}},
+       "left":
+       {"not":
+        {"argument":
+         {"constructorIs":
+          {"value": {"var": {"index": 2}}, "constructor": "Option.None"}}}}}},
+     {"or":
+      {"right":
+       {"eq":
+        {"right":
+         {"add":
+          {"right": {"integer": {"value": -1}},
+           "left":
+           {"measure":
+            {"operation": "listLength", "argument": {"var": {"index": 3}}}}}},
+         "left":
+         {"measure":
+          {"operation": "listLength",
+           "argument":
+           {"field":
+            {"ref":
+             {"result": "list",
+              "position": 0,
+              "owner": "Option",
+              "constructor": "Option.Some"},
+             "receiver": {"var": {"index": 2}}}}}}}},
+       "left":
+       {"not":
+        {"argument":
+         {"constructorIs":
+          {"value": {"var": {"index": 2}}, "constructor": "Option.Some"}}}}}},
+     {"eq":
+      {"right":
+       {"add":
+        {"right": {"integer": {"value": 1}},
+         "left":
+         {"measure":
+          {"operation": "listLength", "argument": {"var": {"index": 4}}}}}},
+       "left":
+       {"measure":
+        {"operation": "listLength", "argument": {"var": {"index": 3}}}}}},
+     {"eq":
+      {"right":
+       {"measure":
+        {"operation": "listLength",
+         "argument":
+         {"field":
+          {"ref":
+           {"result": "list",
+            "position": 0,
+            "owner": "Option",
+            "constructor": "Option.Some"},
+           "receiver": {"var": {"index": 1}}}}}},
+       "left":
+       {"measure":
+        {"operation": "listLength", "argument": {"var": {"index": 0}}}}}},
+     {"constructorIs":
+      {"value": {"var": {"index": 1}}, "constructor": "Option.Some"}},
+     {"not":
+      {"argument":
+       {"constructorIs":
+        {"value": {"var": {"index": 1}}, "constructor": "Option.None"}}}}],
+    "path": [0, 0, 1, 1, 1, 0, 1, 1, 0, 0],
+    "goal":
+    {"eq":
+     {"right":
+      {"measure":
+       {"operation": "listLength", "argument": {"var": {"index": 4}}}},
+      "left":
+      {"measure":
+       {"operation": "listLength", "argument": {"var": {"index": 0}}}}}},
+    "generated":
+    {"entry":
+     {"path": [0, 0, 1, 1, 1, 0, 1, 1, 0, 0],
+      "index": 0,
+      "certificate":
+      {"refute":
+       {"proof":
+        {"consume":
+         {"next":
+          {"consume":
+           {"next":
+            {"discardTodo":
+             {"next":
+              {"consume":
+               {"next":
+                {"cases":
+                 {"right":
+                  {"consume":
+                   {"next":
+                    {"consume":
+                     {"next":
+                      {"consume":
+                       {"next":
+                        {"consume":
+                         {"next":
+                          {"discardTodo":
+                           {"next":
+                            {"consume":
+                             {"next":
+                              {"discardTodo":
+                               {"next":
+                                {"consume":
+                                 {"next":
+                                  {"consume":
+                                   {"next":
+                                    {"consume":
+                                     {"next":
+                                      {"consume":
+                                       {"next":
+                                        {"consume":
+                                         {"next":
+                                          {"consume":
+                                           {"next":
+                                            {"consume":
+                                             {"next":
+                                              {"consume":
+                                               {"next":
+                                                {"consume":
+                                                 {"next":
+                                                  {"consume":
+                                                   {"next":
+                                                    {"consume":
+                                                     {"next":
+                                                      {"cases":
+                                                       {"right":
+                                                        {"consume":
+                                                         {"next":
+                                                          {"derive":
+                                                           {"step":
+                                                            {"combine":
+                                                             {"terms":
+                                                              [[0, 1],
+                                                               [2, 1],
+                                                               [4, 1],
+                                                               [8, 1]],
+                                                              "expected":
+                                                              {"coefficients":
+                                                               [0,
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                0],
+                                                               "bound": -1}}},
+                                                            "next":
+                                                            {"closeLinear":
+                                                             {"index": 9}}}}}},
+                                                        "left":
+                                                        {"consume":
+                                                         {"next":
+                                                          {"derive":
+                                                           {"step":
+                                                            {"combine":
+                                                             {"terms":
+                                                              [[1, 1],
+                                                               [3, 1],
+                                                               [5, 1],
+                                                               [8, 1]],
+                                                              "expected":
+                                                              {"coefficients":
+                                                               [0,
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                0],
+                                                               "bound": -1}}},
+                                                            "next":
+                                                            {"closeLinear":
+                                                             {"index":
+                                                              9}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}},
+                  "left":
+                  {"consume":
+                   {"next":
+                    {"consume":
+                     {"next":
+                      {"discardTodo":
+                       {"next":
+                        {"consume":
+                         {"next":
+                          {"discardTodo":
+                           {"next":
+                            {"consume":
+                             {"next":
+                              {"consume":
+                               {"next":
+                                {"consume":
+                                 {"next":
+                                  {"consume":
+                                   {"next":
+                                    {"consume":
+                                     {"next":
+                                      {"consume":
+                                       {"next":
+                                        {"consume":
+                                         {"next":
+                                          {"consume":
+                                           {"next":
+                                            {"consume":
+                                             {"next":
+                                              {"consume":
+                                               {"next":
+                                                {"closeAtom":
+                                                 {"positive": 5,
+                                                  "negative":
+                                                  0}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}},
+      "actions": []},
+     "decision":
+     "Benitoite.Release.Refinement.Surface.CheckSubtyping.Decision.proved"},
+    "decision":
+    "Benitoite.Release.Refinement.Surface.CheckSubtyping.Decision.rejected"}]},
+ "lengthMapLocalJson":
+ {"tables":
+  {"unknownBuiltins": [],
+   "records": true,
+   "outside": [],
+   "implNames": true,
+   "constructors": true},
+  "queries": 1,
+  "failed":
+  [{"premises":
+    [{"le":
+      {"right": {"var": {"index": 0}},
+       "left": {"integer": {"value": -9223372036854775808}}}},
+     {"le":
+      {"right": {"integer": {"value": 9223372036854775807}},
+       "left": {"var": {"index": 0}}}},
+     {"eq":
+      {"right":
+       {"measure":
+        {"operation": "listLength", "argument": {"var": {"index": 1}}}},
+       "left": {"var": {"index": 0}}}},
+     {"eq":
+      {"right":
+       {"measure":
+        {"operation": "listLength", "argument": {"var": {"index": 3}}}},
+       "left":
+       {"measure":
+        {"operation": "listLength", "argument": {"var": {"index": 1}}}}}}],
+    "path": [0, 0, 1, 1, 1, 0],
+    "goal":
+    {"eq":
+     {"right":
+      {"measure":
+       {"operation": "listLength", "argument": {"var": {"index": 3}}}},
+      "left": {"var": {"index": 0}}}},
+    "generated":
+    {"entry":
+     {"path": [0, 0, 1, 1, 1, 0],
+      "index": 0,
+      "certificate":
+      {"refute":
+       {"proof":
+        {"consume":
+         {"next":
+          {"consume":
+           {"next":
+            {"consume":
+             {"next":
+              {"consume":
+               {"next":
+                {"consume":
+                 {"next":
+                  {"consume":
+                   {"next":
+                    {"consume":
+                     {"next":
+                      {"consume":
+                       {"next":
+                        {"consume":
+                         {"next":
+                          {"consume":
+                           {"next":
+                            {"consume":
+                             {"next":
+                              {"consume":
+                               {"next":
+                                {"cases":
+                                 {"right":
+                                  {"consume":
+                                   {"next":
+                                    {"derive":
+                                     {"step":
+                                      {"combine":
+                                       {"terms": [[2, 1], [4, 1], [6, 1]],
+                                        "expected":
+                                        {"coefficients":
+                                         [0, 0, 0, 0, 0, 0, 0, 0],
+                                         "bound": -1}}},
+                                      "next": {"closeLinear": {"index": 7}}}}}},
+                                  "left":
+                                  {"consume":
+                                   {"next":
+                                    {"derive":
+                                     {"step":
+                                      {"combine":
+                                       {"terms": [[3, 1], [5, 1], [6, 1]],
+                                        "expected":
+                                        {"coefficients":
+                                         [0, 0, 0, 0, 0, 0, 0, 0],
+                                         "bound": -1}}},
+                                      "next":
+                                      {"closeLinear":
+                                       {"index":
+                                        7}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}},
+      "actions": []},
+     "decision":
+     "Benitoite.Release.Refinement.Surface.CheckSubtyping.Decision.proved"},
+    "decision":
+    "Benitoite.Release.Refinement.Surface.CheckSubtyping.Decision.rejected"}],
+  "entry":
+  "Benitoite.Release.Refinement.Surface.CheckAccept.EntryError.typing\n  { path := [0, 0, 1],\n    reason := \"type or certificate check failed\",\n    kind := Benitoite.Release.Refinement.Surface.Check.ErrorKind.rejected }",
+  "all":
+  [{"premises":
+    [{"le":
+      {"right": {"var": {"index": 0}},
+       "left": {"integer": {"value": -9223372036854775808}}}},
+     {"le":
+      {"right": {"integer": {"value": 9223372036854775807}},
+       "left": {"var": {"index": 0}}}},
+     {"eq":
+      {"right":
+       {"measure":
+        {"operation": "listLength", "argument": {"var": {"index": 1}}}},
+       "left": {"var": {"index": 0}}}},
+     {"eq":
+      {"right":
+       {"measure":
+        {"operation": "listLength", "argument": {"var": {"index": 3}}}},
+       "left":
+       {"measure":
+        {"operation": "listLength", "argument": {"var": {"index": 1}}}}}}],
+    "path": [0, 0, 1, 1, 1, 0],
+    "goal":
+    {"eq":
+     {"right":
+      {"measure":
+       {"operation": "listLength", "argument": {"var": {"index": 3}}}},
+      "left": {"var": {"index": 0}}}},
+    "generated":
+    {"entry":
+     {"path": [0, 0, 1, 1, 1, 0],
+      "index": 0,
+      "certificate":
+      {"refute":
+       {"proof":
+        {"consume":
+         {"next":
+          {"consume":
+           {"next":
+            {"consume":
+             {"next":
+              {"consume":
+               {"next":
+                {"consume":
+                 {"next":
+                  {"consume":
+                   {"next":
+                    {"consume":
+                     {"next":
+                      {"consume":
+                       {"next":
+                        {"consume":
+                         {"next":
+                          {"consume":
+                           {"next":
+                            {"consume":
+                             {"next":
+                              {"consume":
+                               {"next":
+                                {"cases":
+                                 {"right":
+                                  {"consume":
+                                   {"next":
+                                    {"derive":
+                                     {"step":
+                                      {"combine":
+                                       {"terms": [[2, 1], [4, 1], [6, 1]],
+                                        "expected":
+                                        {"coefficients":
+                                         [0, 0, 0, 0, 0, 0, 0, 0],
+                                         "bound": -1}}},
+                                      "next": {"closeLinear": {"index": 7}}}}}},
+                                  "left":
+                                  {"consume":
+                                   {"next":
+                                    {"derive":
+                                     {"step":
+                                      {"combine":
+                                       {"terms": [[3, 1], [5, 1], [6, 1]],
+                                        "expected":
+                                        {"coefficients":
+                                         [0, 0, 0, 0, 0, 0, 0, 0],
+                                         "bound": -1}}},
+                                      "next":
+                                      {"closeLinear":
+                                       {"index":
+                                        7}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}},
+      "actions": []},
+     "decision":
+     "Benitoite.Release.Refinement.Surface.CheckSubtyping.Decision.proved"},
+    "decision":
+    "Benitoite.Release.Refinement.Surface.CheckSubtyping.Decision.rejected"}]}}

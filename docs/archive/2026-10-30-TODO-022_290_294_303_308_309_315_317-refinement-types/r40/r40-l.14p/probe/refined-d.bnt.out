@@ -1,0 +1,11 @@
+error[E0474]: the refinement condition is not satisfied
+  --> refined-d.bnt:5:57
+   |
+ 5 |       bind ok: List[Integer]{v | 0 < List.length(v)} <- nonempty
+   |                                                         ^^^^^^^^
+
+error[E0414]: no `main` function
+   = help: define `function main() -> Unit` in the file where execution starts
+
+error: could not check refined-d.bnt due to 2 previous errors
+exit=2

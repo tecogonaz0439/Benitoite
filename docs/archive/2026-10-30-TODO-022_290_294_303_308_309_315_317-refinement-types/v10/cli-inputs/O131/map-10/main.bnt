@@ -1,0 +1,8 @@
+function probe(xs: List[Integer], f: function(value: Integer) -> Integer) -> Integer{v | v = List.length(xs)}
+  bind m: List[Integer]{v | List.length(v) = List.length(xs)} <- List.map(xs: xs, f: f)
+  bind n: Integer{v | v = List.length(m)} <- List.length(xs: m)
+  return n
+end function
+function main() -> Unit
+  ()
+end function

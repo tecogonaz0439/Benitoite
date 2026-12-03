@@ -1,4 +1,4 @@
-//! 値（設計書 02-08「値の表現」）。値は 16 バイトの列挙型であり、`Send` にしない。
+//! 値（設計書 02-08「Value representation」）。値は 16 バイトの列挙型であり、`Send` にしない。
 
 use std::any::Any;
 use std::fmt::Debug;
@@ -18,12 +18,12 @@ impl<'e> Epoch<'e> {
     }
 }
 
-/// 引数のない構成子のタグ。型の宣言の中で 0 から数えた番号である（設計書 02-07「コンパイル済みプログラム」）。
-/// 構成子の表の位置（`CtorIdx`。設計書 02-07「コンパイル済みプログラム」）とは別の値である。
+/// 引数のない構成子のタグ。型の宣言の中で 0 から数えた番号である（設計書 02-07「Compiled program」）。
+/// 構成子の表の位置（`CtorIdx`。設計書 02-07「Compiled program」）とは別の値である。
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub struct CtorTag(pub u32);
 
-/// 実行ごとのリソースの表の番号（02-09「リソースの追跡」）。一つの実行の中で使い回さない。
+/// 実行ごとのリソースの表の番号（02-09「Resource tracking」）。一つの実行の中で使い回さない。
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub struct ResourceId(pub u64);
 
@@ -34,7 +34,7 @@ pub struct ObjRef<'e> {
     /// 確保の世代（機能 `heap-verify`）。対象の頭の世代と比べ、解放後の使用を見つける
     #[cfg(feature = "heap-verify")]
     generation: u32,
-    // 読み出しは不要だが、区間の寿命を型に保持する（設計書 02-09「メモリの管理」）。
+    // 読み出しは不要だが、区間の寿命を型に保持する（設計書 02-09「Memory management」）。
     _epoch: Epoch<'e>,
 }
 
@@ -66,7 +66,7 @@ impl<'e> ObjRef<'e> {
     }
 }
 
-/// 値（設計書 02-08「値の表現」）。`Obj` のほかは即値である。
+/// 値（設計書 02-08「Value representation」）。`Obj` のほかは即値である。
 #[derive(Clone, Copy, Debug)]
 pub enum Value<'e> {
     Int(i64),
@@ -254,7 +254,7 @@ impl<'e> Value<'e> {
     }
 }
 
-/// ヒープの対象の種類（対象の頭に置く。設計書 02-08「値の表現」）。
+/// ヒープの対象の種類（対象の頭に置く。設計書 02-08「Value representation」）。
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum ObjKind {
     /// 文字列。中身は常に正しい UTF-8
@@ -263,9 +263,9 @@ pub enum ObjKind {
     Decimal,
     /// 値の並びを持つ対象（下の `FieldsKind`）
     Fields(FieldsKind),
-    /// `Reference` のセル。中身の値と版の番号を持ち、その場で書き換える（設計書 02-08「可変のセル」）
+    /// `Reference` のセル。中身の値と版の番号を持ち、その場で書き換える（設計書 02-08「Mutable cells」）
     Cell,
-    /// 組み込みの関数が作った、言語の値を含まない Rust の値（`Regex.Pattern` など。設計書 02-08「値の表現」）
+    /// 組み込みの関数が作った、言語の値を含まない Rust の値（`Regex.Pattern` など。設計書 02-08「Value representation」）
     Opaque,
     /// VM とランタイムが定める、言語の値を含む Rust の値（タスク、継続、ハンドラの記録、`Lazy`）
     Host,
@@ -276,13 +276,13 @@ pub enum ObjKind {
 pub enum FieldsKind {
     /// 構成子を適用した値（レコード、`Pair`・`Triple` を含む）。`tag` は構成子のタグ
     Ctor,
-    /// 関数の値。`tag` は原型の番号（`ProtoIdx` の値。設計書 02-07「コンパイル済みプログラム」）、並びは捕捉した値
+    /// 関数の値。`tag` は原型の番号（`ProtoIdx` の値。設計書 02-07「Compiled program」）、並びは捕捉した値
     Func,
-    /// 型クラスの辞書。`tag` は実装の番号（`ImplIdx` の値）、並びは実装の制約の辞書（設計書 02-08「値の表現」）
+    /// 型クラスの辞書。`tag` は実装の番号（`ImplIdx` の値）、並びは実装の制約の辞書（設計書 02-08「Value representation」）
     Dict,
-    /// 永続ベクタのノードと葉（設計書 03-06「List の内部の表現」）
+    /// 永続ベクタのノードと葉（設計書 03-06「Internal representation of List」）
     ListNode,
-    /// マップの木のノード（設計書 02-08「値の表現」）
+    /// マップの木のノード（設計書 02-08「Value representation」）
     MapNode,
     /// 集合の木のノード
     SetNode,
@@ -305,7 +305,7 @@ pub trait OpaqueData: Any + Debug {
 /// `ObjKind::Host` の対象が持つ Rust の値。持つ `Slot` を `Trace` ですべて訪れる（不変条件 H5）。
 /// 書き換えは `NoGcCtx::host_mut` だけで行う（不変条件 H7）。
 /// 対象を解放するときに内部の層が Rust の値を `drop` するが、`Drop` の実装でリソースの解放やタスクの取り消しなど
-/// 言語の後始末を行ってはならない。後始末は VM が枠を降ろす処理と止める手順で行う（設計書 02-09「メモリの管理」）。
+/// 言語の後始末を行ってはならない。後始末は VM が枠を降ろす処理と止める手順で行う（設計書 02-09「Memory management」）。
 pub trait HostData: Trace + Any + Debug {
     /// この対象だけが所有する別の領域の容量（バイト）を返す。`Rc` などで共有する領域は数えない。
     /// 返す値は `host_mut` の閉包の中でだけ変わってよい。数え直しはその前後だけで行う。

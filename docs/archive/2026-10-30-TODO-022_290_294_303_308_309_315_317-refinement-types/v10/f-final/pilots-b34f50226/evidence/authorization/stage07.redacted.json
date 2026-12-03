@@ -1,0 +1,40 @@
+{
+  "candidateCommit": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "candidateTree": "498a7086df56c14e50801f92925781d4a398b79f",
+  "complete": true,
+  "reviewer": "Codex（取りまとめ）",
+  "date": "2026-12-02",
+  "scope": "V10.07の回帰18単位と手元分の許諾・勧告。",
+  "base": "80e8127a4f7edff946529153b2002666cc35edc1",
+  "host": "mpgz690edgew",
+  "c3FreshUnits": [
+    "python_syntax",
+    "policy_selftest",
+    "heading_refs"
+  ],
+  "c2CitedUnits": [
+    "fmt",
+    "lint_default",
+    "lint_heap",
+    "test_default_all",
+    "test_heap_all",
+    "test_stress",
+    "doc_default",
+    "source_rules",
+    "skill_generated",
+    "spec_tally",
+    "migrate_selftests",
+    "skill_eval_selftest",
+    "long_only",
+    "heap_checks",
+    "formal_build"
+  ],
+  "limits": {
+    "memory": 25769803776,
+    "swap": 0
+  },
+  "regressionSourceSha256": "f18e640cfd8b8abb082c832f5c390892a6850238d373dc0c0f976e2f47ef1a2b",
+  "localCheckCitationsSha256": "ce2d343f8cbfecdd6fb4d1e744578f132666754639ca76b3603086b9f5d4cda5",
+  "sourceC2": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+  "fullAuthorization": false
+}

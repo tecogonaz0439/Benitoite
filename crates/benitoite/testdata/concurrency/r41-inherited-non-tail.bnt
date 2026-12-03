@@ -1,4 +1,4 @@
-// spec: 01-11 タスクとハンドラ
+// spec: 01-11 Tasks and handlers
 // 関門: 起動の位置は taskOrigins にだけ残し、子の最初の段は位置なしで報告する（ADR 0325）。
 effect Probe
   function ask(n: Integer) -> Integer

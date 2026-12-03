@@ -1,0 +1,398 @@
+== host=mpgz690edgew branch=m014/r40.final tip=d02b013967d33f047e1fdf47d18fb071a9ef9bad args=--level work --base 7ca3d39e081cf5846ab7f7a02e3a3a683d10b05f --only tests_related --test golden --test random_programs --test cli_process --test desugar_export --test checked_args --test runtime_builtins --test reference_examples --test skill_docs --test vm_reference_cells --test l13_external_commands --test l30_http_server --test build_info --test external_signals --test fmt_command --test http_descriptor_exhaustion --test interrupt_process --test l10_console_clock_process --test l24_time --test l31_http_serve_and_helpers --test named_arguments --test network_faults --test open_062_http --test package_command --test skill_examples --test stdlib_doc_examples --test test_command --test verify
+== plan: level work against 7ca3d39e081cf5846ab7f7a02e3a3a683d10b05f (changed files not classified) (partial selection: --only tests_related)
+   [tests_related] because of --only (estimate: target dependent)
+      command: cargo test -p benitoite --test golden --test random_programs --test cli_process --test desugar_export --test checked_args --test runtime_builtins --test reference_examples --test skill_docs --test vm_reference_cells --test l13_external_commands --test l30_http_server --test build_info --test external_signals --test fmt_command --test http_descriptor_exhaustion --test interrupt_process --test l10_console_clock_process --test l24_time --test l31_http_serve_and_helpers --test named_arguments --test network_faults --test open_062_http --test package_command --test skill_examples --test stdlib_doc_examples --test test_command --test verify
+   later: stage checks named connections; change covers full regression; release checks the candidate
+== tests_related
+   Compiling benitoite v0.0.13 (<repo>/crates/benitoite)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 31.40s
+     Running tests/build_info.rs (target/debug/deps/build_info-7d26bd4dd1d52219)
+
+running 5 tests
+test build_inputs_and_git_collection ... ignored, long: builds a temporary crate for the build input and Git acceptance table
+test git_failures ... ignored, long: builds temporary crates to check Git collection failures
+test git_states ... ignored, long: builds temporary crates to check Git state and recollection
+test loose_ref_refresh ... ignored, long: builds temporary crates to check Git state and recollection
+test packed_ref_refresh ... ignored, long: builds temporary crates to check Git state and recollection
+
+test result: ok. 0 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checked_args.rs (target/debug/deps/checked_args-802eb56ce975f12d)
+
+running 11 tests
+test log_record_parameter_is_an_ordinary_contextual_name ... ok
+test constant_origins_follow_cached_transitive_values ... ok
+test constant_origin_labels_are_bounded_and_keep_chain_endpoints ... ok
+test range_checked_integer_hides_all_representation_operations ... ok
+test regex_pattern_count_is_shared_and_cached_failures_survive_exhaustion ... ok
+test scope_direct_binding_boundary_origins_and_opaque_representation ... ok
+test source_location_requires_the_standard_direct_zero_argument_call ... ok
+test regex_constants_reject_only_known_direct_standard_calls ... ok
+test additional_budgets_fall_back_to_runtime_and_do_not_reset_per_body ... ok
+test scoped_value_checks_report_known_bad_arguments_after_body_checking ... ok
+test scope_constants_follow_shared_runtime_contract_and_positions ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.81s
+
+     Running tests/cli_process.rs (target/debug/deps/cli_process-ee42ed9a48b88a7a)
+
+running 46 tests
+test check_rejects_a_script_piped_to_dev_stdin ... ok
+test check_rejects_a_fifo_module_without_blocking ... ok
+test check_report_panics_preserve_failure_and_single_output ... ok
+test check_usage_reports_respect_option_scope_and_argument_order ... ok
+test check_report_write_failures_exit_once_without_stderr_fallback ... ok
+test log_default_output_runs_through_the_real_cli_in_both_modes ... ok
+test log_main_report_and_effect_limits_keep_schema_one ... ok
+test handled_process_exit_outside_default_range_has_no_domain_warning ... ok
+test file_effects_reach_main_reports_and_limit_origins ... ok
+test die_source_reports_cause_message_and_location_once ... ok
+test failure_entry_help_uses_resolved_standard_effect ... ok
+test main_check_reports_warnings_without_execution ... ok
+test cli_process_contracts ... ok
+test main_check_reports_sources_without_execution ... ok
+test run_failure_contracts_are_checked_before_effect_limits ... ok
+test die_reports_precede_real_release_and_flush_failures ... ok
+test main_check_reports_failures_without_execution ... ok
+test scoped_diagnostics::scoped_file_input_limit_reports_the_called_operation ... ok
+test main_check_reports_contracts_without_execution ... ok
+test scoped_reports::aggregate_bounds_union_contracts_and_omit_unfinished_results ... ok
+test run_effect_limits_recheck_changed_sources ... ok
+test main_check_reports_shell_without_execution ... ok
+test scoped_reports::handled_user_value_preserves_only_the_scoped_io_contract ... ok
+test scoped_reports::scoped_allow_effect_arguments_are_usage_errors_before_execution ... ok
+test run_effect_limits_check_declared_contracts_before_execution ... ok
+test shift_domain_warning_does_not_duplicate_a_child_overflow ... ok
+test skill_document_output_failures_exit_one ... ok
+test skill_document_usage_errors_do_not_open_paths_or_write_documents ... ok
+test shared_decisions_are_accepted_by_all_cli_modes ... ok
+test skill_documents_need_no_writable_directory ... ok
+test test_check_report_catches_tool_panics_as_a_single_report ... ok
+test test_doc_uses_version_two_and_keeps_check_nonexecuting ... ok
+test tool_panics_are_internal_reports ... ok
+test unreadable_path_controls_are_escaped_in_the_header ... ok
+test skill_documents_match_the_embedded_bundle_and_installed_bytes ... ok
+test scoped_diagnostics::scoped_diagnostic_fields_and_effect_repairs_reach_cli ... ok
+test scoped_contracts_reach_reports_and_name_limits ... ok
+test width_interval_warnings_preserve_cli_acceptance_and_prevent_denied_execution ... ok
+test main_control_flow_reports_match_effect_limits ... ok
+test shift_domain_warnings_reach_cli_renderers_only_for_disjoint_arguments ... ok
+test scoped_diagnostics::scoped_projection_and_widening_guidance_repairs_are_accepted ... ok
+test scoped_reports::declared_bounds_preserve_normal_forms_in_all_report_readers ... ok
+test expanded_type_limits ... ok
+test interval_reports_keep_coverage_and_counts_independent_of_acceptance ... ok
+test expanded_types_at_the_limits_are_usable ... ok
+test scoped_diagnostics::complete_handler_names_and_every_missing_clause_reach_reports_and_limits ... ok
+
+test result: ok. 46 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.91s
+
+
+running 72 tests
+test exchange::scope_export::rejects_range_index_equal_to_signature_bound - should panic ... ok
+test exchange::exchange_fields_follow_the_document_kind ... ok
+     Running tests/desugar_export.rs (target/debug/deps/desugar_export-0f526ce4d8f78e06)
+test export_accepts_refined_type_in_user_positions ... ok
+test batch3::export_batch3_scope ... ok
+test batch3::export_batch3_range ... ok
+test batch3::export_batch4_blocks ... ok
+test batch5::export_batch5_formats ... ok
+test batch3::export_batch3_solve ... ok
+test batch3::export_batch4_log_standard ... ok
+test export_desugar_corpus ... ignored, formal: scripts/check-formal.sh が走らせる
+test export_class_inference_core_arguments ... ok
+test export_accepts_generated_guard_local_handler ... ok
+test export_accepts_generated_placeholder_escapes ... ok
+test export_batch2_character ... ok
+test batch3::export_batch4_checked_lists ... ok
+test export_independent_program_exchange ... ok
+test export_batch2_failure ... ok
+test export_operator_reference_core_arguments ... ok
+test export_pipe_left_operand_closes_call_result ... ok
+test export_preserves_decimal_mantissas_as_exact_json_integers ... ok
+test export_named_declarations_smoke ... ok
+test export_corpus_sample_with_refined_stdlib ... ok
+test export_named_types_smoke ... ok
+test export_records_generated_tester_outside ... ok
+test export_preserves_range_parameter_context ... ok
+test export_checked_records_match_lean_types ... ok
+test export_refinement_mapping_failure_stops ... ok
+test batch3::export_batch3_monad2 ... ok
+test export_refinement_predicates_match_lean_json ... ok
+test export_preserves_float64_bits_and_numeric_strings ... ok
+test export_refinement_unwritable_constructor_stops ... ok
+test export_refinement_variables_follow_lean_closing ... ok
+test export_rejects_dependent_function_type - should panic ... ok
+test export_rejects_constref_in_value_position ... ok
+test export_rejects_refined_record_field - should panic ... ok
+test export_refined_call_results_follow_lean_closing ... ok
+test export_scope_tables_smoke ... ok
+test export_known_scope_failures_as_excluded ... ok
+test export_batch2_op ... ok
+test export_refined_comparisons_match_lean_json ... ok
+test export_refined_positions_are_covered ... ok
+test export_unannotated_binding_keeps_the_pre_relation_type ... ok
+test named::export_checked_positional_constructor_holes ... ok
+test export_refined_types_in_destructured_positions ... ok
+test export_width_smoke ... ok
+test named::export_extensible_package ... ok
+test named::export_extensible_source ... ok
+test named::export_hole_argument_plans ... ok
+test named::export_named_annotation_without_named_calls ... ok
+test named::export_named_calls_smoke ... ok
+test named::export_named_static_calls_smoke ... ok
+test named::export_refined_stdlib_header_and_builtin ... ok
+test named::standard_library_calls_require_named_arguments ... ok
+test batch3::export_batch3_builders ... ok
+test scope_tables::atom_order_tests::exports_effect_atoms_in_lean_code_order ... ok
+test scope_tables::exports_closed_candidate_atoms_from_signatures_and_calls ... ok
+test named::export_generated_record_property ... ok
+test scope_tables::exports_closed_type_and_atom_indices_without_losing_ip_precision ... ok
+test scope_tables::exports_the_same_non_top_call_ranges_before_and_after_desugaring ... ok
+test scope_tables::at_entry::exports_at_runtime_correspondence ... ok
+test range_budget::export_range_budget_sources ... ok
+test scope_tables::records_range_variables_outside_signatures_and_rejects_invalid_signature_indices ... ok
+test scope_tables::exports_all_unused_operations_from_complete_stdlib ... ok
+test named::export_general_named_programs ... ok
+test scope_tables::exports_request_content_as_the_same_record_type_in_declarations_and_signatures ... ok
+test scope_tables::exports_used_path_checks_with_range_variables_only_in_signatures ... ok
+test interval::vm::export_interval_vm ... ok
+test interval::export_interval_range ... ok
+test export_interval_identity ... ok
+test scope_tables::at_entry::exports_at_entry_comparison ... ok
+test range_sources::export_range_sources ... ok
+test export_interval_manifest ... ok
+
+test result: ok. 71 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 19.54s
+
+     Running tests/external_signals.rs (target/debug/deps/external_signals-4183e7aab7e40380)
+
+running 3 tests
+test wasmtime_process_probe ... ok
+test rust_stack_overflow_after_wasm_call_is_detected ... ok
+test interrupts_during_wasm_have_exit_status_130 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.12s
+
+     Running tests/fmt_command.rs (target/debug/deps/fmt_command-d47fe8883d5a4775)
+
+running 23 tests
+test a_link_given_directly_rewrites_its_target_and_keeps_the_link ... ok
+test execute_permission_is_kept ... ok
+test check_escapes_terminal_controls_in_the_file_name ... ok
+test check_reports_without_rewriting ... ok
+test fmt_rejects_a_fifo_without_blocking ... ok
+test directory_expands_to_sorted_bnt_files_only ... ok
+test directory_walk_formats_package_settings ... ok
+test rewrites_changed_files_and_leaves_canonical_files_untouched ... ok
+test opaque_attribute_survives_formatting_with_docs_and_visibility ... ok
+test syntax_errors_and_unreadable_files_do_not_stop_other_files ... ok
+test unreadable_directory_is_reported_and_other_paths_continue ... ok
+test preserves_static_interpolation_formats ... ok
+test unwritable_directory_keeps_the_original_and_leaves_no_temp_file ... ok
+test file_effect_declarations_keep_source_contracts ... ok
+test invalid_scope_elements_keep_original_whitespace ... ok
+test usage_errors_have_two_lines_and_exit_two ... ok
+test json_diagnostics_are_one_object_per_line ... ok
+test saves_short_lambdas_on_their_original_line ... ok
+test scope_arguments_keep_lexemes_and_grouping ... ok
+test fmt_refuses_read_only_and_hard_linked_targets_but_check_does_not ... ok
+test block_expressions_format_nested_statements_and_keep_values ... ok
+test builder_annotations_and_direct_operations_survive_formatting ... ok
+test fmt_keeps_parenthesized_effectful_function_type_arguments ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/golden.rs (target/debug/deps/golden-a62b026f8379b5ed)
+
+running 2 tests
+test testdata_components_match_their_text ... ok
+test golden_suite has been running for over 60 seconds
+test golden_suite ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 83.34s
+
+     Running tests/http_descriptor_exhaustion.rs (target/debug/deps/http_descriptor_exhaustion-2753cf0516cb2fda)
+
+running 1 test
+test descriptor_exhaustion_preserves_server_and_recovers_in_both_modes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+
+     Running tests/interrupt_process.rs (target/debug/deps/interrupt_process-8537ce948d4f5df5)
+
+running 11 tests
+test sigint_interrupts_with_an_open_reader ... ok
+test sigterm_interrupts_timers_in_parent_and_child_tasks ... ok
+test second_sigint_terminates_during_file_writer_release ... ok
+test sigint_interrupts_stdin_and_preserves_output_after_the_ready_line ... ok
+test first_signal_releases_buffered_file_writer ... ok
+test sigint_interrupts_external_wasm_without_a_trap_report ... ok
+test second_sigint_terminates_without_waiting_for_blocked_stdout ... ok
+test sigint_interrupts_tail_recursive_computation ... ok
+test sigint_interrupts_regex_find_all_between_matches ... ok
+test sigint_at_sort_end_overrides_a_unit_return ... ok
+test sigint_at_sort_end_overrides_a_result_error_return ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.57s
+
+     Running tests/l10_console_clock_process.rs (target/debug/deps/l10_console_clock_process-41e5c7be78f7c2bb)
+
+running 3 tests
+test real_clock_reads_tz_without_changing_parent_environment ... ok
+test command_defaults_record_update_and_instant_accessor ... ok
+test result_conversion_does_not_hide_release_failure_or_die ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+
+     Running tests/l13_external_commands.rs (target/debug/deps/l13_external_commands-3710d3c31c484a0e)
+
+running 7 tests
+test cli_survives_child_closing_input_early ... ok
+test captured_attached_output_follows_console_and_uses_command_input ... ok
+test cli_attached_inherits_streams_and_command_input_overrides_stdin ... ok
+test cli_preserves_inherited_loader_environment_and_allows_other_names ... ok
+test attached_output_larger_than_buffer_keeps_later_writes_in_order ... ok
+test cli_rejects_explicit_loader_environment_before_starting_child ... ok
+test timeout_returns_before_child_finishes_and_child_is_not_terminated ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.19s
+
+     Running tests/l24_time.rs (target/debug/deps/l24_time-26ac31e949069763)
+
+running 1 test
+test record_accessors_and_map_keys_follow_source_declarations ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/l30_http_server.rs (target/debug/deps/l30_http_server-f575e8232a01cdc9)
+
+running 12 tests
+test expect_continue_arrives_before_body_and_final_response_in_both_modes ... ok
+test closing_listener_wakes_its_waiting_accept ... ok
+test invalid_and_slow_connections_do_not_stop_the_same_accept ... ok
+test disconnected_exchange_release_does_not_stop_the_program ... ok
+test relay_of_chunked_response_uses_content_length_in_both_modes ... ok
+test accepting_allows_computation_and_sleep_and_can_be_interrupted ... ok
+test exchange_scope_sends_500_and_explicit_close_returns_success ... ok
+test rejected_connections_preserve_responses_with_unread_body_in_both_modes ... ok
+test respond_twice_and_access_after_close_are_runtime_errors ... ok
+test response_framing_uses_request_method_and_status_in_both_modes ... ok
+test roundtrip_content_length_and_chunked_in_both_modes ... ok
+test integration_scripts_compile ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.66s
+
+     Running tests/l31_http_serve_and_helpers.rs (target/debug/deps/l31_http_serve_and_helpers-896c7fb378eb11d4)
+
+running 6 tests
+test serve_returns_network_error_when_port_is_in_use ... ok
+test serve_responds_to_all_simultaneous_requests ... ok
+test serve_inherits_tail_resuming_handler ... ok
+test computing_handler_allows_another_request_to_run ... ok
+test handler_runtime_error_and_non_tail_inherited_clause_stop_every_task ... ok
+test route_and_helpers_work_with_listen_and_serve_in_both_modes ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.20s
+
+     Running tests/named_arguments.rs (target/debug/deps/named_arguments-33912dabddac2d42)
+
+running 22 tests
+test deferred_list_elements_determine_named_callback_contracts ... ok
+test known_local_values_and_explicit_higher_order_contracts_keep_their_names ... ok
+test nested_dictionary_arguments_wait_for_numeric_defaulting ... ok
+test builders_require_import_in_the_using_module ... ok
+test final_higher_order_contracts_preserve_parameter_order ... ok
+test named_partial_application_keeps_return_try_and_resume_inside_its_lambda ... ok
+test class_implementations_require_declaration_names_in_order ... ok
+test positional_callbacks_preserve_core_contracts ... ok
+test constructor_function_values_and_direct_holes_keep_the_original_parameter_names ... ok
+test record_syntax_checks_constructor_kind_and_keeps_real_record_errors ... ok
+test unresolved_contracts_suppress_dependent_class_ambiguity_and_keep_child_errors ... ok
+test new_contract_boundaries_check_implementations_in_imported_modules ... ok
+test unresolved_special_calls_explain_where_to_put_the_contract ... ok
+test final_call_rules_reject_positional_arguments_in_all_three_paths ... ok
+test unresolved_contracts_wait_for_the_same_body_and_never_invent_names ... ok
+test block_expressions_preserve_scope_effects_and_escape_diagnostics ... ok
+test ordinary_named_calls_report_exact_causes_at_the_public_boundary ... ok
+test operations_use_declared_names_and_handlers_bind_independent_local_names ... ok
+test binary_traits_preserve_error_types_kinds_and_callback_names ... ok
+test named_holes_and_pipe_insertion_keep_exact_contracts_and_causes ... ok
+test string_builders_keep_second_class_values_and_capture_boundaries ... ok
+test list_and_bytes_builders_keep_types_and_boundaries ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.87s
+
+     Running tests/network_faults.rs (target/debug/deps/network_faults-9be43f436ca5a397)
+
+running 3 tests
+test an_unmatched_host_reaches_the_loopback_server ... ok
+test listen_and_serve_return_host_not_found_before_listening ... ok
+test get_send_and_send_in_expose_all_four_fault_kinds_through_run_and_cli ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.99s
+
+     Running tests/open_062_http.rs (target/debug/deps/open_062_http-1b5681b46e5ac115)
+
+running 4 tests
+test open_062_r14_client_header_returns_invalid_http_data ... ok
+test open_062_r14_query_rejects_invalid_utf8_and_keeps_malformed_escape ... ok
+test open_062_r14_server_header_rejects_invalid_utf8 ... ok
+test open_062_r04_blocked_stdout_does_not_block_http_accept ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.18s
+
+     Running tests/package_command.rs (target/debug/deps/package_command-713a9dc5cf2a88c9)
+
+running 16 tests
+test explicit_missing_config_and_directory_move_do_not_edit_the_entry ... ok
+test command_preconditions_reject_unwritable_or_missing_destinations_and_package_dependencies ... ok
+test package_syntax_errors_and_hash_errors_abort_updates_atomically ... ok
+test move_appends_to_comment_only_config_without_reformatting_comments ... ok
+test move_preserves_check_results_and_rolls_back_when_entry_is_read_only ... ok
+test config_destination_root_only_and_unhashed_dependencies ... ok
+test rejected_commands_do_not_write_files_and_support_json_diagnostics ... ok
+test components_are_reported_and_invalid_components_do_not_prevent_add ... ok
+test usage_errors_and_terminal_controls_do_not_change_other_files ... ok
+test add_and_update_record_hashes_effect_deltas_and_unchanged_state ... ok
+test update_repairs_malformed_effects_and_reports_unknown_previous_contract ... ok
+test file_uses_package_records_deltas_without_type_checking ... ok
+test adding_to_existing_headers_ignores_unrelated_import_errors_and_bulk_updates_are_atomic ... ok
+test add_validates_only_the_target_dependency_config_and_marks_proposed_locations ... ok
+test file_uses_package_counts_only_files_with_public_top_level_functions ... ok
+test package_identifies_log_consistently_in_individual_and_file_uses ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.13s
+
+     Running tests/random_programs.rs (target/debug/deps/random_programs-4b74997d1362e2c3)
+
+running 7 tests
+test row_fallback_preserves_guard_alternatives_and_list_bindings ... ok
+test shared_bridge_values_are_compared_with_small_observations ... ok
+test shared_decisions_execute_previous_exponential_cases ... ok
+test seed_reproduces_source ... ok
+test detects_and_shrinks_changed_output ... ok
+test constrained_operation_call_forms_differential ... ok
+test random_differential has been running for over 60 seconds
+test random_differential ... FAILED
+
+failures:
+
+---- random_differential stdout ----
+programs: 300, counterexamples: 0, elapsed: 77.311069032s, per program: 257.703563ms, gc-stress: false, coverage: {"alternative": 114, "bind-pattern": 51, "boolean": 1105, "closure": 151, "constant": 185, "data": 521, "dictionary": 22, "division-zero": 11, "force": 178, "function": 202, "guard": 114, "handler-state": 85, "if": 563, "integer": 2255, "lambda": 230, "lazy": 183, "list": 592, "list-pattern": 114, "match": 511, "nested-handle": 86, "no-resume": 31, "non-tail-resume": 24, "option": 724, "overflow": 11, "pair": 104, "range": 114, "record": 275, "record-update": 90, "recursion": 129, "reference-get": 129, "reference-new": 44, "reference-set": 129, "reference-update": 44, "result": 335, "string": 590, "tail-resume": 42, "trait": 22, "triple": 112, "try-option": 51, "try-result": 51}
+
+thread 'random_differential' (256079) panicked at crates/benitoite/tests/random_programs.rs:227:9:
+random differential exceeded the 60 second budget: 77.311069032s
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    random_differential
+
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 77.31s
+
+error: test failed, to rerun pass `-p benitoite --test random_programs`
+FAILED: tests_related
+real 280.51
+user 1264.63
+sys 38.39
+exit=1

@@ -1,0 +1,10 @@
+record C
+  n: Integer
+  r: Reference[Integer{v | n < v}]
+end record
+function f(r: Reference[Integer]) -> C
+  return C(n: 0, r: r)
+end function
+function main() -> Unit
+  ()
+end function

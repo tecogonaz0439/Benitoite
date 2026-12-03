@@ -1,0 +1,341 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "80e8127a4f7edff946529153b2002666cc35edc1",
+  "candidate_commit": "138d6785cb6e70880d55d47187ee5e94b04678a1",
+  "counts": {
+    "limited_cli_source_positions": 9,
+    "package_command_positions": 6,
+    "cli_process_shared_positions": 2,
+    "test_command_doc_positions": 1,
+    "memory_source_positions": 2,
+    "named_check_path_source_positions": 1,
+    "shared_doc_examples_source_positions": 1
+  },
+  "method": "ソース位置を母数にする。ループ展開後の起動回数、crate設定実ファイル数、製品観測と区別する。",
+  "callsites": [
+    {
+      "id": "limited-cli/package/after-effect-update",
+      "class": "limited_cli",
+      "test_file": "crates/benitoite/tests/package_command.rs",
+      "test_name": "add_and_update_record_hashes_effect_deltas_and_unchanged_state",
+      "baseline": {
+        "line": 145,
+        "text": "success(&dir.command(&[\"check\", \"main.bnt\"]));",
+        "source_sha256": "d6a62d32123d639e340b0242a95c7698cfc5143368f3caf957568bae4fa9b795"
+      },
+      "candidate": {
+        "line": 172,
+        "text": "success(&dir.command(&[\"check\", \".\"]));",
+        "source_sha256": "4b21777dcbc562d2a1d7718394bbd4af489cf6a6d42ecaf32beb8dc233c3bb1d"
+      },
+      "entry_change": "main.bntのファイル指定→同じ一時rootのディレクトリ指定",
+      "settings_and_dependency": "root設定なし。mainのdependency Textからdeps/words/package.bntへ到達する。",
+      "limits": "この六位置にCLIの上限指定、root/dependencyのlimits blockはない。一般の既定値を変更する呼出しではない。",
+      "runtime_observed": false
+    },
+    {
+      "id": "limited-cli/package/before-move",
+      "class": "limited_cli",
+      "test_file": "crates/benitoite/tests/package_command.rs",
+      "test_name": "move_preserves_check_results_and_rolls_back_when_entry_is_read_only",
+      "baseline": {
+        "line": 195,
+        "text": "success(&dir.command(&[\"check\", \"main.bnt\"]));",
+        "source_sha256": "d6a62d32123d639e340b0242a95c7698cfc5143368f3caf957568bae4fa9b795"
+      },
+      "candidate": {
+        "line": 303,
+        "text": "success(&dir.command(&[\"check\", \".\"]));",
+        "source_sha256": "4b21777dcbc562d2a1d7718394bbd4af489cf6a6d42ecaf32beb8dc233c3bb1d"
+      },
+      "entry_change": "main.bntのファイル指定→同じ一時rootのディレクトリ指定",
+      "settings_and_dependency": "root設定なし。language/dependencyを持つmainからWordsへ到達する。",
+      "limits": "この六位置にCLIの上限指定、root/dependencyのlimits blockはない。一般の既定値を変更する呼出しではない。",
+      "runtime_observed": false
+    },
+    {
+      "id": "limited-cli/package/after-move",
+      "class": "limited_cli",
+      "test_file": "crates/benitoite/tests/package_command.rs",
+      "test_name": "move_preserves_check_results_and_rolls_back_when_entry_is_read_only",
+      "baseline": {
+        "line": 221,
+        "text": "success(&dir.command(&[\"check\", \"main.bnt\"]));",
+        "source_sha256": "d6a62d32123d639e340b0242a95c7698cfc5143368f3caf957568bae4fa9b795"
+      },
+      "candidate": {
+        "line": 329,
+        "text": "success(&dir.command(&[\"check\", \".\"]));",
+        "source_sha256": "4b21777dcbc562d2a1d7718394bbd4af489cf6a6d42ecaf32beb8dc233c3bb1d"
+      },
+      "entry_change": "main.bntのファイル指定→同じ一時rootのディレクトリ指定",
+      "settings_and_dependency": "moveで生成したroot package.bntのlanguage/dependencyと、Wordsの設定を読む。",
+      "limits": "この六位置にCLIの上限指定、root/dependencyのlimits blockはない。一般の既定値を変更する呼出しではない。",
+      "runtime_observed": false
+    },
+    {
+      "id": "limited-cli/package/comment-config",
+      "class": "limited_cli",
+      "test_file": "crates/benitoite/tests/package_command.rs",
+      "test_name": "move_appends_to_comment_only_config_without_reformatting_comments",
+      "baseline": {
+        "line": 468,
+        "text": "success(&dir.command(&[\"check\", \"main.bnt\"]));",
+        "source_sha256": "d6a62d32123d639e340b0242a95c7698cfc5143368f3caf957568bae4fa9b795"
+      },
+      "candidate": {
+        "line": 745,
+        "text": "success(&dir.command(&[\"check\", \".\"]));",
+        "source_sha256": "4b21777dcbc562d2a1d7718394bbd4af489cf6a6d42ecaf32beb8dc233c3bb1d"
+      },
+      "entry_change": "main.bntのファイル指定→同じ一時rootのディレクトリ指定",
+      "settings_and_dependency": "コメントに追記したroot設定のlanguageを読む。fixtureにある未宣言のWordsを依存として採用しない。",
+      "limits": "この六位置にCLIの上限指定、root/dependencyのlimits blockはない。一般の既定値を変更する呼出しではない。",
+      "runtime_observed": false
+    },
+    {
+      "id": "limited-cli/package/invalid-effects",
+      "class": "limited_cli",
+      "test_file": "crates/benitoite/tests/package_command.rs",
+      "test_name": "update_repairs_malformed_effects_and_reports_unknown_previous_contract",
+      "baseline": {
+        "line": 479,
+        "text": "error(&dir.command(&[\"check\", \"main.bnt\"]), \"E0929\");",
+        "source_sha256": "d6a62d32123d639e340b0242a95c7698cfc5143368f3caf957568bae4fa9b795"
+      },
+      "candidate": {
+        "line": 756,
+        "text": "error(&dir.command(&[\"check\", \".\"]), \"E0929\");",
+        "source_sha256": "4b21777dcbc562d2a1d7718394bbd4af489cf6a6d42ecaf32beb8dc233c3bb1d"
+      },
+      "entry_change": "main.bntのファイル指定→同じ一時rootのディレクトリ指定",
+      "settings_and_dependency": "mainのdependency effectsのE0929を検査。設定/依存の実読取範囲はこの診断だけからは断定しない。",
+      "limits": "この六位置にCLIの上限指定、root/dependencyのlimits blockはない。一般の既定値を変更する呼出しではない。",
+      "runtime_observed": false
+    },
+    {
+      "id": "limited-cli/package/repaired-effects",
+      "class": "limited_cli",
+      "test_file": "crates/benitoite/tests/package_command.rs",
+      "test_name": "update_repairs_malformed_effects_and_reports_unknown_previous_contract",
+      "baseline": {
+        "line": 484,
+        "text": "success(&dir.command(&[\"check\", \"main.bnt\"]));",
+        "source_sha256": "d6a62d32123d639e340b0242a95c7698cfc5143368f3caf957568bae4fa9b795"
+      },
+      "candidate": {
+        "line": 761,
+        "text": "success(&dir.command(&[\"check\", \".\"]));",
+        "source_sha256": "4b21777dcbc562d2a1d7718394bbd4af489cf6a6d42ecaf32beb8dc233c3bb1d"
+      },
+      "entry_change": "main.bntのファイル指定→同じ一時rootのディレクトリ指定",
+      "settings_and_dependency": "package update後のdependency TextとWordsの設定。effects File.Readの修復を維持する。",
+      "limits": "この六位置にCLIの上限指定、root/dependencyのlimits blockはない。一般の既定値を変更する呼出しではない。",
+      "runtime_observed": false
+    },
+    {
+      "id": "limited-cli/report-helper/report",
+      "class": "limited_cli",
+      "test_file": "crates/benitoite/tests/cli_process.rs",
+      "test_name": "main_check_reports_sources_without_execution",
+      "helper": "check_main_reports_with_entry_form",
+      "baseline": {
+        "line": 943,
+        "text": "let output = invocation.arg(&script).output().unwrap();",
+        "source_sha256": "dfab614ad957c193e9f05832406f370e61f807e6dfea7ac5ed4c67dcac6ca778"
+      },
+      "candidate": {
+        "line": 1300,
+        "text": "let output = invocation.arg(requested).output().unwrap();",
+        "source_sha256": "3302dcb243f81c37f9f2c56af5f08f200f0f353855441e6a5f76b6bcc3ca12c4"
+      },
+      "entry_change": "dependency-packageだけEntryForm::Project。main.bntを作り、directory.pathをrequestedへ渡す。他のケースはSingleFileを維持する。",
+      "settings_and_dependency": "root package.bntのTk path deps/kit、deps/kit/package.bnt、deps/kit/Helper.bnt。sources全件のbyte hashとfiles全件の包含、main、entryForm/rootSourceを報告で照合するテスト。",
+      "limits": "該当ケースの明示上限なし。checkは観測でありプログラム本体を実行しないことをmust-not-existでも検査する。",
+      "runtime_observed": false
+    },
+    {
+      "id": "limited-cli/report-helper/ordinary",
+      "class": "limited_cli",
+      "test_file": "crates/benitoite/tests/cli_process.rs",
+      "test_name": "main_check_reports_sources_without_execution",
+      "helper": "check_main_reports_with_entry_form",
+      "baseline": {
+        "line": 960,
+        "text": "let ordinary = ordinary.arg(&script).output().unwrap();",
+        "source_sha256": "dfab614ad957c193e9f05832406f370e61f807e6dfea7ac5ed4c67dcac6ca778"
+      },
+      "candidate": {
+        "line": 1317,
+        "text": "let ordinary = ordinary.arg(requested).output().unwrap();",
+        "source_sha256": "3302dcb243f81c37f9f2c56af5f08f200f0f353855441e6a5f76b6bcc3ca12c4"
+      },
+      "entry_change": "dependency-packageだけEntryForm::Project。main.bntを作り、directory.pathをrequestedへ渡す。他のケースはSingleFileを維持する。",
+      "settings_and_dependency": "root package.bntのTk path deps/kit、deps/kit/package.bnt、deps/kit/Helper.bnt。sources全件のbyte hashとfiles全件の包含、main、entryForm/rootSourceを報告で照合するテスト。",
+      "limits": "該当ケースの明示上限なし。checkは観測でありプログラム本体を実行しないことをmust-not-existでも検査する。",
+      "runtime_observed": false
+    },
+    {
+      "id": "limited-cli/doc-entry",
+      "class": "limited_cli",
+      "test_file": "crates/benitoite/tests/test_command.rs",
+      "baseline_test_name": "doc_inherits_headers_and_directory_root_without_recursing_into_imported_docs",
+      "test_name": "doc_inherits_explicit_entry_headers_without_recursing_into_imported_docs",
+      "baseline": {
+        "line": 2904,
+        "text": "let out = run(&dir, &[\"--doc\", \"--diagnostics=json\", &file]);",
+        "source_sha256": "221d45ac3eb677186a55637dc9179f770344cc7efe61e5f6660b7e7468ed53e7"
+      },
+      "candidate": {
+        "line": 3222,
+        "text": "let out = run(&dir, &[\"--doc\", \"--diagnostics=json\", &dir.path(\"\")]);",
+        "source_sha256": "dc091261344256e7e705f4b8b4eed656180d9eeac44d7dad02cbf02572f25891"
+      },
+      "entry_change": "Docs.bnt明示→文書例を持つ同じrootのディレクトリ。旧後半のdirectory-root対照は別の元名テストに残る。",
+      "settings_and_dependency": "入口のdependency Wordsを継承しdeps/words/package.bntとWord.bntへ到達する。importしたWord.bntの文書例は再帰実行しない。",
+      "limits": "元一位置に明示上限なし。現行の別directory-root対照では@proofSteps(1)の位置・依存元位置と設定sourceの同じhashを追加検査する。",
+      "runtime_observed": false
+    },
+    {
+      "id": "memory/declarations",
+      "class": "memory_callsite",
+      "test_file": "crates/benitoite/tests/declarations.rs",
+      "test_name": "file_uses_loading_merges_functions_and_rejects_config_declarations",
+      "baseline": {
+        "line": 873,
+        "text": "let result = pipeline::check_files(",
+        "source_sha256": "55e99e5a82a327a507e95605f87192dc97330fcc6bebc40ae62f1f427121c27c"
+      },
+      "candidate": {
+        "line": 1908,
+        "text": "pipeline::check_files_in_project(&files, options)",
+        "source_sha256": "4dd3c6e643fd843b96f6cb70e719504e28d16089a7e3281c102e8856864088fa"
+      },
+      "entry_change": "package.bntのケースだけcheck_files_in_project。main/Helperの二ケースはcheck_filesを維持する。",
+      "settings_and_dependency": "mainを先頭へsortし、uses Logを含むpackage.bntをE0912で拒む。依存宣言なし。",
+      "limits": "require_main=true/deny_warnings=false。明示上限なし。",
+      "runtime_observed": false
+    },
+    {
+      "id": "memory/spec",
+      "class": "memory_callsite",
+      "test_file": "crates/benitoite/tests/spec_examples.rs",
+      "test_name": "spec_and_appendix_examples_are_readable",
+      "helper": "check_local_bindings",
+      "baseline": {
+        "line": 502,
+        "text": "let checked = pipeline::check_files(",
+        "source_sha256": "24d29e29829bf06b71adb9486d92a5f35c78e0fd18c0fa3e64b2d8c8fb5c193e"
+      },
+      "candidate": {
+        "line": 510,
+        "text": "pipeline::check_files_in_project(&files, options)",
+        "source_sha256": "83b1389f5c9d889d4d6c1c2fbbb0a5582fc92cf228d0273379dff7f8cb7b45bb"
+      },
+      "entry_change": "構文ASTにdependencyがあれば仮project。無ければcheck_filesで単体。",
+      "settings_and_dependency": "依存alias/pathから仮のdependency側package.bntとimport moduleを構成し、入口を先頭に保つ。字句/構文/読込み失敗を束縛検査済みと数えない。実際の依存本体の動作検査とは別。",
+      "limits": "require_main=false/deny_warnings=false。上限を指定する呼出しではない。",
+      "runtime_observed": false
+    },
+    {
+      "id": "check-path/named",
+      "class": "named_check_path",
+      "test_file": "crates/benitoite/tests/desugar_export/named.rs",
+      "test_name": "export_extensible_package",
+      "baseline": {
+        "line": 657,
+        "text": "let checked = pipeline::check_path(",
+        "source_sha256": "0aea7a5ee88e74b893ac51bb6524c31b024b603cd8c99bf3087a68469729b543"
+      },
+      "candidate": {
+        "line": 1131,
+        "text": "let checked = pipeline::check_path(",
+        "source_sha256": "a964fe62b48c46e2debc45010fe14f40732c9ff9a90723eeed7e5d5a91ac8f6a"
+      },
+      "entry_change": "B0 root.join(\"main.bnt\")→C1 &root。APIは同じcheck_path。",
+      "settings_and_dependency": "root設定のDep path dep、dep/package.bnt、dep/Inspect.bntのIOErrorKindとanswerを読む。検査誤り0、型のextensible性、定数宣言の所属を交換へ保持する対照。",
+      "limits": "require_main=false/deny_warnings=false。明示上限なし。",
+      "runtime_observed": false
+    }
+  ],
+  "separate_current_additions": [
+    {
+      "file": "crates/benitoite/tests/package_command.rs",
+      "lines": [
+        138,
+        143,
+        161
+      ],
+      "description": "旧六位置のほかに追加された移行/hash不一致のcheck .。六位置の代わりに九位置を旧数として数え直さない。"
+    }
+  ],
+  "shared_document_runner": {
+    "file": "crates/benitoite/tests/doc_examples/mod.rs",
+    "current_entry_function": "execute_now",
+    "current_line": 108,
+    "selection_function": "needs_project",
+    "selection_line": 140,
+    "invocation_line": 192,
+    "rules": [
+      "filesにroot package.bntがあればproject",
+      "ソースのAST headerにDependencyがあればproject",
+      "残りはmain.bntのsingle-file"
+    ],
+    "execution_test_names": [
+      "reference_examples::code_examples_in_the_language_reference_behave_as_written",
+      "skill_examples::code_examples_in_hand_written_documents_behave_as_written",
+      "spec_examples::numeric_spec_examples_behave_as_written"
+    ],
+    "runtime_observed": false
+  },
+  "fmt_separate": {
+    "file": "crates/benitoite/tests/fmt_command.rs",
+    "test_name": "directory_walk_formats_package_settings",
+    "limited_cli_count": 0,
+    "description": "設定だけのディレクトリと直接指定した設定の整形は意味上の設定評価/依存検査を追加しない。syntax error/要整形を分ける。",
+    "runtime_observed": false
+  },
+  "source_context": [
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/study/riders-303-290-309.md",
+      "commit": "138d6785cb6e70880d55d47187ee5e94b04678a1",
+      "bytes": 150070,
+      "sha256": "5b311f4087b235e69e5f76ef9d4cd6dfa77aebcc0d631c49697bcda4d6c1cf1a"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/checks.md",
+      "commit": "138d6785cb6e70880d55d47187ee5e94b04678a1",
+      "bytes": 77672,
+      "sha256": "1b7243fec05fb1cd256515f26c58b5ddf9c22d40db26629c6000bc9ccec0b829"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/detail.md",
+      "commit": "138d6785cb6e70880d55d47187ee5e94b04678a1",
+      "bytes": 29294,
+      "sha256": "8ddb82860465a503382b611ba54fac7c921a48f2aa11846cffea8540ea317788"
+    }
+  ],
+  "independent_checks": {
+    "baseline_git_tree_package_paths_and_blobs": 52,
+    "candidate_git_tree_package_paths_and_blobs": 57,
+    "original_retained": 52,
+    "added": 5,
+    "removed": 0,
+    "unchanged_bytes": 5,
+    "version_only_changed": 46,
+    "hash_changed": 1,
+    "root_config_static_roles": 17,
+    "dependency_path_targets": 40,
+    "role_overlap": 1,
+    "contained_only": 1,
+    "original_limits_blocks": 0,
+    "candidate_limits_blocks": 4,
+    "listed_document_examples": 115,
+    "project_example_candidates": 2,
+    "limited_cli_source_positions": 9,
+    "memory_source_positions": 2,
+    "named_check_path_source_positions": 1,
+    "product_executions": 0
+  },
+  "c2_checked": false
+}

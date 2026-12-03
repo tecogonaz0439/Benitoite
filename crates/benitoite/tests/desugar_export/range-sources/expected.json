@@ -3,6 +3,7 @@
   "baseline": "c3ca4504dae42271df7336aca41d0a6d5447d0e3",
   "basis": "公開契約とScope規則から比較実行前に手書き。Rust/Lean出力を期待値へ使わない",
   "rule": "期待値だけを変更しない。誤りは初稿・不一致を保存して入力側を訂正するか停止する",
+  "p1OutsideRule": "p1Outside は Rust が受理した入力の対象外名。記載のない入力は空。",
   "cases": [
     {
       "name": "host-one",
@@ -212,6 +213,11 @@
       "exit": 0,
       "definitions": 2,
       "nonTopRangesMinimum": 0,
+      "standardBodyKeys": [
+        "Benitoite.Scope.checkEndpoint",
+        "Benitoite.Scope.checkHost",
+        "stdlib:Benitoite.Scope.stringError"
+      ],
       "surface": {
         "ok": true
       },
@@ -308,7 +314,7 @@
         "E0519"
       ],
       "reason": "unknownSource",
-      "comparison": "required",
+      "comparison": "rust-rejects-lean-accepts",
       "leanCase": "widen-request",
       "requiredIndex": "top",
       "contract": {
@@ -483,6 +489,7 @@
       "sha256": "646a4b95bbc25990430c898a2defc9c86e85a3b877614781cdee1fb5affdb7f9",
       "exit": 0,
       "definitions": 2,
+      "standardBodyKeys": ["Benitoite.Network.Http.clientRequest"],
       "nonTopRangesMinimum": 1,
       "surface": {
         "ok": true
@@ -504,7 +511,7 @@
       "comparison": "source-only-required",
       "addition": {
         "date": "2026-10-29",
-        "decisionBy": "K10.2b担当",
+        "decisionBy": "範囲の由来の固定期待の作成担当",
         "reason": "初稿のwiden結果の射影は新たな由来を持たずTopを要求する拒否として保持する。手書き期待であり出力を使わない"
       }
     },
@@ -523,7 +530,7 @@
       "leanAtomReason": "budgetExceeded",
       "addition": {
         "date": "2026-10-29",
-        "decisionBy": "K10.2b担当",
+        "decisionBy": "範囲の由来の固定期待の作成担当",
         "reason": "513個の検査結果の由来で本体items上限512を超えた後、Topの効果原子を狭い宣言へ渡す。Rustは原子の由来を問わずunknownSource、Lean入口はtypingを報告する期待"
       }
     },
@@ -608,7 +615,7 @@
   ],
   "nonTopRangesAddition": {
     "date": "2026-10-29",
-    "decisionBy": "K10.2b担当",
+    "decisionBy": "範囲の由来の固定期待の作成担当",
     "reason": "部分的なTopへの退行も拒否するためソースの注釈・署名と呼び出しから手で数えた完全件数を追加。初稿の下限と既存の期待は保持する",
     "counting": "単純検査=bind型1+表層call範囲1+core call範囲1=3。request-retained=検査3+widen(bind型1+両callの2範囲ずつ)5+射影2回の両call範囲4=12。path-widen=検査3+widen5+射影2=10。shorthand=両headerの引数型2+両headerの効果原子4+両call範囲2=8。request-errors=検査3、mainは範囲なし。candidates・scopeAcceptanceのpattern/hostは除外"
   }

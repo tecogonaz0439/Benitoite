@@ -5,22 +5,21 @@ import Benitoite.Interval.Identity
 /-!
 # Scope の成功の局所解析の評価関係と抽象値（採用定義）
 
-0.0.13 の L00 の比較の後、設計者が採用した局所解析の骨格である（L00.08 の一括の問い、問 14・15）。
-L00.05 の形を、具体の値の表現によらない形で置く。具体の値の型 `V` と、事実と値の対応 `FactModels V` は
-利用側が与える（モデルは `Scope.InferenceExamples`、本番の接続は L40）。
+局所解析の骨格を、具体の値の表現によらない形で置く（設計書 01-12「Local Scope analysis state and rule tables」）。具体の値の型 `V` と、事実と値の対応 `FactModels V` は
+利用側が与える（モデルは `Scope.InferenceExamples`、本番の接続は `Surface.ScopeConnection`）。
 
 - 評価関係: 解決済みの標準の束縛が選ぶ規則の表（`ScopeTable`）と、その表を引いて規則を適用する一つの関係
   （`EvalScope`。構成子は `apply` だけ）。規則は表の項目（`ScopeRule`）であり、項目ごとの健全性（`RuleSound`）から
   適用全体の健全性（`apply_sound`）を導く。規則を加えても評価関係の構成子は増えない。
 - 抽象値: 対象の種類（`Kind`）と、既知の範囲または未知（`Bound`）を持つ由来（`Origin`）と、その由来を持つ
-  Result・同じ成功値・射影した条件の事実（`ScopeFact`）。未知は Top の添字になる（判断 9）。
+  Result・同じ成功値・射影した条件の事実（`ScopeFact`）。未知は Top の添字になる。
 - 局所位置: 既存の `Interval.BindingScope`（束縛番号）と `Interval.OperationKey`（呼び出しの同定）を共有し、
   別の番号付けを作らない。Scope の事実は Range の事実と別の成分に置き（`LocalState`）、必須の判定
-  （`ScopeState.requiredIndex`）は Range の成分を読まない（判断 9 の「警告の解析の結果を型の受理条件へ
-  流用しない」）。
+  （`ScopeState.requiredIndex`）は Range の成分を読まない（警告の解析の結果を型の受理条件へ
+  流用しない）。
 
 本モジュールは区間解析の評価関係（`Interval.Eval`）と警告の解析を import しない。予算の計上点・忘却の費用・
-上限の値（DET-08）は L40 と R20 で置く（問 24）。
+上限の値は `Surface.ScopeState` が定める（設計書 01-12「Local Scope analysis budgets and forgetting」）。
 -/
 
 namespace Benitoite.Scope.Inference
@@ -38,7 +37,7 @@ inductive Bound where
   | unknown
   deriving DecidableEq, Repr
 
-/-- 型の添字。未知は Top（判断 9）。 -/
+/-- 型の添字。未知は Top。 -/
 def Bound.index : Bound → Range
   | .known r => r
   | .unknown => .top
@@ -162,7 +161,7 @@ def ScopeState.Models (M : FactModels V) (st : ScopeState) (env : List (Option V
   ∀ index fact, st.facts[index]? = some (some fact) →
     ∃ id value, st.scope.idAt index = some id ∧ env[index]? = some (some value) ∧ M.fact fact id value
 
-/-- ラムダ、handle の保護本体と節、Task の入口。位置と番号を残し、由来を仮定しない（判断 9）。 -/
+/-- ラムダ、handle の保護本体と節、Task の入口。位置と番号を残し、由来を仮定しない（設計書 01-12「Local Scope analysis state and rule tables」）。 -/
 def ScopeState.empty (scope : Interval.BindingScope) : ScopeState :=
   ⟨scope, List.replicate scope.positions.length none⟩
 

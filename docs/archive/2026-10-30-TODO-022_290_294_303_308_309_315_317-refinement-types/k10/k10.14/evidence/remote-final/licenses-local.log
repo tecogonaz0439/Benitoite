@@ -1,0 +1,7 @@
+== plan: level work against 2a659ff5e8f74ad8a2e1f0a8baa5271e6fd42719 (changed files not classified) (partial selection: --only licenses)
+   [licenses] because of --only (estimate: seconds to a few min)
+      command: check_licenses (Python compares deny.toml and scripts/release/about.toml; cargo deny --version; cargo deny check licenses)
+   later: stage checks named connections; change covers full regression; release checks the candidate
+== licenses
+licenses ok
+selected checks passed

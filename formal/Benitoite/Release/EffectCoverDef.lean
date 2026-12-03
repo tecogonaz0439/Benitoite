@@ -4,10 +4,10 @@ import Benitoite.Release.TypeComposition
 /-!
 # 原子と効果の被覆の定義
 
-原子の被覆 `Atom.Covers` と効果の被覆 `Eff.Covers`（判断 5 の一原子の被覆）の定義と、型付けの規則が使う基本の
+原子の被覆 `Atom.Covers` と効果の被覆 `Eff.Covers`（一原子の被覆。設計書 01-12「Domain and covering of operation target ranges」）の定義と、型付けの規則が使う基本の
 補題（反射・推移・構造上の包含からの被覆・正規化・和・空・代入）を置く。型付けの包含の規則（C-Sub・C-Eff と
 関数の型の効果の包含 `Ty.Le`）がこの関係を使うので、型付けの規則（`Release/Typing.lean`）より前に置く。
-許可の関係・健全性・旧の効果の系・例は `Release/EffectCover.lean` にある（設計書 01-12「エフェクトの名前と開始状態」）。
+許可の関係・健全性・旧の効果の系・例は `Release/EffectCover.lean` にある（設計書 01-12「Effect names and initial state」）。
 -/
 
 namespace Benitoite.Release
@@ -15,8 +15,8 @@ namespace Benitoite.Release
 /-! ## 原子の被覆 -/
 
 /-- 原子の被覆（引数は外側が先）。同じ名前の閉じた範囲の原子どうしは範囲の被覆で覆う。範囲の変数の原子と行の
-原子は同じ原子だけが覆う。名前の違う原子、閉じた範囲と範囲の変数の組、名前と行の組は覆わない（判断 5 の
-「未確定の行変数を範囲原子で覆わない」。範囲の変数も具体化の前は覆わない）。 -/
+原子は同じ原子だけが覆う。名前の違う原子、閉じた範囲と範囲の変数の組、名前と行の組は覆わない（未確定の行変数を範囲原子で覆わない。範囲の変数も具体化の前は覆わない。
+設計書 01-12「Effect names and initial state」）。 -/
 def Atom.Covers : Atom → Atom → Prop
   | .name l (.fixed r), .name m (.fixed s) => l = m ∧ r.Covers s
   | .name l (.rvar i), .name m (.rvar j) => l = m ∧ i = j
@@ -66,7 +66,7 @@ theorem Atom.covers_rvar_iff {a : Atom} {l : EffName} {j : Nat} :
     · intro h; cases h; exact ⟨rfl, rfl⟩
   · simp
 
-/-- 行の原子を覆うのは、同じ行の原子だけである（判断 5）。 -/
+/-- 行の原子を覆うのは、同じ行の原子だけである（設計書 01-12「Effect names and initial state」）。 -/
 theorem Atom.covers_rho_iff {a : Atom} {j : Nat} : a.Covers (.rho j) ↔ a = .rho j := by
   rcases a with ⟨m, r | i⟩ | i <;> simp [Atom.Covers]
 
@@ -77,7 +77,7 @@ theorem Atom.Covers.name_right {a : Atom} {l : EffName} {ix : Scope.Signature.Ix
   | fixed s => obtain ⟨r, rfl, -⟩ := Atom.covers_fixed_iff.mp h; exact ⟨_, rfl⟩
   | rvar j => exact ⟨_, Atom.covers_rvar_iff.mp h⟩
 
-/-- Top の名前の原子を覆うのは、同じ名前の Top の原子だけである（L10.4 の `Range.not_covers_top`）。 -/
+/-- Top の名前の原子を覆うのは、同じ名前の Top の原子だけである（`Range.not_covers_top` の効果の原子の版）。 -/
 theorem Atom.covers_nameTop_iff {a : Atom} {l : EffName} : a.Covers (.nameTop l) ↔ a = .nameTop l := by
   rw [Atom.covers_fixed_iff]
   constructor
@@ -115,8 +115,8 @@ theorem Atom.Covers.sound_fixed {r s : Scope.Domain.Range} {l m : EffName}
 /-! ## 効果の被覆 -/
 
 /-- 効果の被覆（引数は外側が先）。ε' の各原子を ε のいずれか一原子が覆い、ε' の Fail の型が ε に属する。
-Fail の型は構造上の所属で比べる（判断 5 の「Fail の型と行変数の規則は保つ」）。一原子を複数の原子の和で覆う
-判定はしない。構造上の包含 `Eff.Sub` とは別の関係である（問 13）。 -/
+Fail の型は構造上の所属で比べる（Fail の型と行変数の規則は保つ）。一原子を複数の原子の和で覆う
+判定はしない。構造上の包含 `Eff.Sub` とは別の関係である（設計書 01-12「Effect names and initial state」）。 -/
 def Eff.Covers (ε ε' : Eff) : Prop :=
   (∀ a, Eff.mem ε' a → ∃ b, Eff.mem ε b ∧ b.Covers a) ∧ (∀ t, Eff.memFail ε' t → Eff.memFail ε t)
 
@@ -146,7 +146,7 @@ theorem Eff.Covers.nameTop {ε ε' : Eff} (h : ε.Covers ε') {l : EffName} (hm 
   obtain ⟨b, hb, hbc⟩ := h.1 _ hm
   rwa [Atom.covers_nameTop_iff.mp hbc] at hb
 
-/-- 内側の行の原子は、外側の同じ行の原子だけが覆う（判断 5）。 -/
+/-- 内側の行の原子は、外側の同じ行の原子だけが覆う（設計書 01-12「Effect names and initial state」）。 -/
 theorem Eff.Covers.rho {ε ε' : Eff} (h : ε.Covers ε') {i : Nat} (hm : Eff.mem ε' (.rho i)) :
     Eff.mem ε (.rho i) := by
   obtain ⟨b, hb, hbc⟩ := h.1 _ hm

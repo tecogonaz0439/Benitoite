@@ -1,0 +1,12 @@
+function needFalse(b: Boolean{v | v = false}) -> Unit
+  ()
+end function
+function f(b: Boolean) -> Unit
+  if b then
+    return ()
+  end if
+  needFalse(b)
+end function
+function main() -> Unit
+  ()
+end function

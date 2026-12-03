@@ -1,0 +1,7 @@
+record R
+  n: Integer
+  m: Map[Integer{v | n < v}, String]
+end record
+function main() -> Unit
+  ()
+end function

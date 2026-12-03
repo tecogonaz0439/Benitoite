@@ -1,0 +1,14 @@
+function hof(f: function(x: Integer) -> Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function f(c: Boolean) -> Unit
+  hof(f: lambda(x)
+    if c then
+      return 0
+    end if
+    return 1
+  end lambda)
+end function
+function main() -> Unit
+  ()
+end function

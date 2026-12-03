@@ -1,0 +1,9 @@
+function need(x: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function bad() -> Unit
+  0 |> need()
+end function
+function main() -> Unit
+  ()
+end function

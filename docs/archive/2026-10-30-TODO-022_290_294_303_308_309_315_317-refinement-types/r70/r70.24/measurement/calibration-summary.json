@@ -1,0 +1,1642 @@
+{
+  "collectionExit": 0,
+  "binaryUnchanged": true,
+  "wallSeconds": 0.282255416,
+  "groups": [
+    {
+      "layer": "real",
+      "cohort": "refined",
+      "point": "100000",
+      "verdicts": {
+        "accepted": 2,
+        "rejected": 0,
+        "failed": 0,
+        "unrun": 0
+      },
+      "pairedWith100000": 2,
+      "lostFrom100000": [],
+      "gainedFrom100000": [],
+      "proofMissing": 0,
+      "zeroObligations": 0,
+      "withoutProofQueries": 0,
+      "e0475Diagnostics": 0,
+      "queries": 46,
+      "queriesBySource": {
+        "commandLine": 46,
+        "default": 0,
+        "entryPackage": 0,
+        "dependencyPackage": 0,
+        "function": 0
+      },
+      "obligationsWithQueriesBySource": {
+        "commandLine": 46,
+        "default": 0,
+        "entryPackage": 0,
+        "dependencyPackage": 0,
+        "function": 0
+      },
+      "conditionUsed": {
+        "count": 329,
+        "p50": 0,
+        "p90": 2247,
+        "p95": 7601,
+        "p99": 9143,
+        "p100": 20621
+      },
+      "conditionMaxQuery": {
+        "count": 46,
+        "p50": 3989,
+        "p90": 9142,
+        "p95": 9197,
+        "p99": 20621,
+        "p100": 20621
+      },
+      "certificateNodesAllAttempts": 1280,
+      "selectedCertificateNodes": 1280,
+      "hitQueries": 0,
+      "obligationsProvedAfterExhaustion": 0,
+      "acceptedObligationsProvedAfterExhaustion": 0,
+      "measuredRss": 2,
+      "maxRss": 43319296,
+      "wallSeconds": 0.06824374999999999
+    },
+    {
+      "layer": "real",
+      "cohort": "no-query",
+      "point": "100000",
+      "verdicts": {
+        "accepted": 5,
+        "rejected": 0,
+        "failed": 0,
+        "unrun": 0
+      },
+      "pairedWith100000": 5,
+      "lostFrom100000": [],
+      "gainedFrom100000": [],
+      "proofMissing": 0,
+      "zeroObligations": 0,
+      "withoutProofQueries": 5,
+      "e0475Diagnostics": 0,
+      "queries": 0,
+      "queriesBySource": {
+        "commandLine": 0,
+        "default": 0,
+        "entryPackage": 0,
+        "dependencyPackage": 0,
+        "function": 0
+      },
+      "obligationsWithQueriesBySource": {
+        "commandLine": 0,
+        "default": 0,
+        "entryPackage": 0,
+        "dependencyPackage": 0,
+        "function": 0
+      },
+      "conditionUsed": {
+        "count": 165,
+        "p50": 0,
+        "p90": 0,
+        "p95": 0,
+        "p99": 0,
+        "p100": 0
+      },
+      "conditionMaxQuery": {
+        "count": 0,
+        "p50": null,
+        "p90": null,
+        "p95": null,
+        "p99": null,
+        "p100": null
+      },
+      "certificateNodesAllAttempts": 0,
+      "selectedCertificateNodes": 0,
+      "hitQueries": 0,
+      "obligationsProvedAfterExhaustion": 0,
+      "acceptedObligationsProvedAfterExhaustion": 0,
+      "measuredRss": 5,
+      "maxRss": 41107456,
+      "wallSeconds": 0.12449195900000001
+    },
+    {
+      "layer": "boundary",
+      "cohort": null,
+      "point": "100000",
+      "verdicts": {
+        "accepted": 1,
+        "rejected": 2,
+        "failed": 0,
+        "unrun": 0
+      },
+      "pairedWith100000": 3,
+      "lostFrom100000": [],
+      "gainedFrom100000": [],
+      "proofMissing": 0,
+      "zeroObligations": 0,
+      "withoutProofQueries": 0,
+      "e0475Diagnostics": 3,
+      "queries": 14,
+      "queriesBySource": {
+        "commandLine": 12,
+        "default": 0,
+        "entryPackage": 0,
+        "dependencyPackage": 0,
+        "function": 2
+      },
+      "obligationsWithQueriesBySource": {
+        "commandLine": 10,
+        "default": 0,
+        "entryPackage": 0,
+        "dependencyPackage": 0,
+        "function": 1
+      },
+      "conditionUsed": {
+        "count": 11,
+        "p50": 1237,
+        "p90": 200000,
+        "p95": 200000,
+        "p99": 200000,
+        "p100": 200000
+      },
+      "conditionMaxQuery": {
+        "count": 11,
+        "p50": 1237,
+        "p90": 100000,
+        "p95": 100000,
+        "p99": 100000,
+        "p100": 100000
+      },
+      "certificateNodesAllAttempts": 1380,
+      "selectedCertificateNodes": 469,
+      "hitQueries": 6,
+      "obligationsProvedAfterExhaustion": 0,
+      "acceptedObligationsProvedAfterExhaustion": 0,
+      "measuredRss": 3,
+      "maxRss": 20480000,
+      "wallSeconds": 0.04955812400000001
+    }
+  ],
+  "runs": [
+    {
+      "id": "bounded",
+      "point": "100000",
+      "layer": "real",
+      "verdict": "accepted",
+      "process": {
+        "exit": 0,
+        "timeout": false,
+        "wallSeconds": 0.052203707999999995,
+        "peakRss": 43319296,
+        "rssUnit": "byte"
+      },
+      "proof": {
+        "counting": "proof-steps-v1",
+        "entryLimit": {
+          "source": "commandLine",
+          "value": 100000
+        },
+        "packageLimits": [],
+        "functionLimits": [],
+        "queriesBySource": {
+          "commandLine": 43,
+          "default": 0,
+          "entryPackage": 0,
+          "dependencyPackage": 0,
+          "function": 0
+        },
+        "obligationsWithQueriesBySource": {
+          "commandLine": 43,
+          "default": 0,
+          "entryPackage": 0,
+          "dependencyPackage": 0,
+          "function": 0
+        },
+        "attemptOutcomes": {
+          "proved": 43,
+          "refuted": 0,
+          "unproved": 0,
+          "stepsExceeded": 0,
+          "representation": 0
+        },
+        "queries": 43,
+        "obligations": 315,
+        "obligationsWithoutQueries": 272,
+        "workSteps": 240234,
+        "selectedSteps": 240234,
+        "selectedMeasures": {
+          "inputNodes": {
+            "maxPerQuery": 108,
+            "total": 1954,
+            "unit": "node"
+          },
+          "generatedConstraints": {
+            "maxPerQuery": 52,
+            "total": 632,
+            "unit": "constraint"
+          },
+          "appendedFacts": {
+            "maxPerQuery": 52,
+            "total": 632,
+            "unit": "fact"
+          },
+          "branches": {
+            "maxPerQuery": 12,
+            "total": 64,
+            "unit": "branch"
+          },
+          "certificateNodes": {
+            "maxPerQuery": 90,
+            "total": 1244,
+            "unit": "node"
+          }
+        },
+        "certificateNodesAllAttempts": 1244,
+        "usedPerObligation": {
+          "count": 315,
+          "p50": 0,
+          "p90": 2576,
+          "p95": 7602,
+          "p99": 9143,
+          "p100": 20621
+        },
+        "maxQueryPerObligation": {
+          "count": 43,
+          "p50": 6371,
+          "p90": 9142,
+          "p95": 9197,
+          "p99": 20621,
+          "p100": 20621
+        },
+        "hitQueries": [],
+        "provedAfterExhaustion": []
+      },
+      "status": "ok",
+      "producer": {
+        "build": {
+          "commit": "3a19839dd654d2dbf71fb7f261527b2351b4e99b",
+          "dirty": null,
+          "provenance": {
+            "commit": "git",
+            "dirty": "notCollected"
+          },
+          "target": "aarch64-apple-darwin"
+        },
+        "name": "benitoite",
+        "version": "0.0.13"
+      },
+      "diagnostics": [],
+      "e0475": [],
+      "inventoryCountMatch": true,
+      "evidence": {
+        "report.json": {
+          "bytes": 174050,
+          "sha256": "2d8649286cca9b310112dcef2dd5425b49fc112d071bf731e5189f44b1b02b04"
+        },
+        "stderr.txt": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "id": "people",
+      "point": "100000",
+      "layer": "real",
+      "verdict": "accepted",
+      "process": {
+        "exit": 0,
+        "timeout": false,
+        "wallSeconds": 0.053757250000000006,
+        "peakRss": 41107456,
+        "rssUnit": "byte"
+      },
+      "proof": {
+        "counting": "proof-steps-v1",
+        "entryLimit": {
+          "source": "commandLine",
+          "value": 100000
+        },
+        "packageLimits": [],
+        "functionLimits": [],
+        "queriesBySource": {
+          "commandLine": 0,
+          "default": 0,
+          "entryPackage": 0,
+          "dependencyPackage": 0,
+          "function": 0
+        },
+        "obligationsWithQueriesBySource": {
+          "commandLine": 0,
+          "default": 0,
+          "entryPackage": 0,
+          "dependencyPackage": 0,
+          "function": 0
+        },
+        "attemptOutcomes": {
+          "proved": 0,
+          "refuted": 0,
+          "unproved": 0,
+          "stepsExceeded": 0,
+          "representation": 0
+        },
+        "queries": 0,
+        "obligations": 114,
+        "obligationsWithoutQueries": 114,
+        "workSteps": 0,
+        "selectedSteps": 0,
+        "selectedMeasures": {
+          "inputNodes": {
+            "maxPerQuery": 0,
+            "total": 0,
+            "unit": "node"
+          },
+          "generatedConstraints": {
+            "maxPerQuery": 0,
+            "total": 0,
+            "unit": "constraint"
+          },
+          "appendedFacts": {
+            "maxPerQuery": 0,
+            "total": 0,
+            "unit": "fact"
+          },
+          "branches": {
+            "maxPerQuery": 0,
+            "total": 0,
+            "unit": "branch"
+          },
+          "certificateNodes": {
+            "maxPerQuery": 0,
+            "total": 0,
+            "unit": "node"
+          }
+        },
+        "certificateNodesAllAttempts": 0,
+        "usedPerObligation": {
+          "count": 114,
+          "p50": 0,
+          "p90": 0,
+          "p95": 0,
+          "p99": 0,
+          "p100": 0
+        },
+        "maxQueryPerObligation": {
+          "count": 0,
+          "p50": null,
+          "p90": null,
+          "p95": null,
+          "p99": null,
+          "p100": null
+        },
+        "hitQueries": [],
+        "provedAfterExhaustion": []
+      },
+      "status": "ok",
+      "producer": {
+        "build": {
+          "commit": "3a19839dd654d2dbf71fb7f261527b2351b4e99b",
+          "dirty": null,
+          "provenance": {
+            "commit": "git",
+            "dirty": "notCollected"
+          },
+          "target": "aarch64-apple-darwin"
+        },
+        "name": "benitoite",
+        "version": "0.0.13"
+      },
+      "diagnostics": [],
+      "e0475": [],
+      "inventoryCountMatch": true,
+      "evidence": {
+        "report.json": {
+          "bytes": 66275,
+          "sha256": "48ad2b999d8700dcbe7c1d1201e1d06dcac0d4647c4438ae027c196a9dd3ed96"
+        },
+        "stderr.txt": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "id": "listget",
+      "point": "100000",
+      "layer": "real",
+      "verdict": "accepted",
+      "process": {
+        "exit": 0,
+        "timeout": false,
+        "wallSeconds": 0.016554959000000008,
+        "peakRss": 22052864,
+        "rssUnit": "byte"
+      },
+      "proof": {
+        "counting": "proof-steps-v1",
+        "entryLimit": {
+          "source": "commandLine",
+          "value": 100000
+        },
+        "packageLimits": [],
+        "functionLimits": [],
+        "queriesBySource": {
+          "commandLine": 0,
+          "default": 0,
+          "entryPackage": 0,
+          "dependencyPackage": 0,
+          "function": 0
+        },
+        "obligationsWithQueriesBySource": {
+          "commandLine": 0,
+          "default": 0,
+          "entryPackage": 0,
+          "dependencyPackage": 0,
+          "function": 0
+        },
+        "attemptOutcomes": {
+          "proved": 0,
+          "refuted": 0,
+          "unproved": 0,
+          "stepsExceeded": 0,
+          "representation": 0
+        },
+        "queries": 0,
+        "obligations": 13,
+        "obligationsWithoutQueries": 13,
+        "workSteps": 0,
+        "selectedSteps": 0,
+        "selectedMeasures": {
+          "inputNodes": {
+            "maxPerQuery": 0,
+            "total": 0,
+            "unit": "node"
+          },
+          "generatedConstraints": {
+            "maxPerQuery": 0,
+            "total": 0,
+            "unit": "constraint"
+          },
+          "appendedFacts": {
+            "maxPerQuery": 0,
+            "total": 0,
+            "unit": "fact"
+          },
+          "branches": {
+            "maxPerQuery": 0,
+            "total": 0,
+            "unit": "branch"
+          },
+          "certificateNodes": {
+            "maxPerQuery": 0,
+            "total": 0,
+            "unit": "node"
+          }
+        },
+        "certificateNodesAllAttempts": 0,
+        "usedPerObligation": {
+          "count": 13,
+          "p50": 0,
+          "p90": 0,
+          "p95": 0,
+          "p99": 0,
+          "p100": 0
+        },
+        "maxQueryPerObligation": {
+          "count": 0,
+          "p50": null,
+          "p90": null,
+          "p95": null,
+          "p99": null,
+          "p100": null
+        },
+        "hitQueries": [],
+        "provedAfterExhaustion": []
+      },
+      "status": "ok",
+      "producer": {
+        "build": {
+          "commit": "3a19839dd654d2dbf71fb7f261527b2351b4e99b",
+          "dirty": null,
+          "provenance": {
+            "commit": "git",
+            "dirty": "notCollected"
+          },
+          "target": "aarch64-apple-darwin"
+        },
+        "name": "benitoite",
+        "version": "0.0.13"
+      },
+      "diagnostics": [],
+      "e0475": [],
+      "inventoryCountMatch": true,
+      "evidence": {
+        "report.json": {
+          "bytes": 19640,
+          "sha256": "22e54c4d6e99ffa89c8f5fc85b17fff86e5fe29aabb69d8d6a5a99f8739d3742"
+        },
+        "stderr.txt": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "id": "lines",
+      "point": "100000",
+      "layer": "real",
+      "verdict": "accepted",
+      "process": {
+        "exit": 0,
+        "timeout": false,
+        "wallSeconds": 0.01526712500000002,
+        "peakRss": 21757952,
+        "rssUnit": "byte"
+      },
+      "proof": {
+        "counting": "proof-steps-v1",
+        "entryLimit": {
+          "source": "commandLine",
+          "value": 100000
+        },
+        "packageLimits": [],
+        "functionLimits": [],
+        "queriesBySource": {
+          "commandLine": 0,
+          "default": 0,
+          "entryPackage": 0,
+          "dependencyPackage": 0,
+          "function": 0
+        },
+        "obligationsWithQueriesBySource": {
+          "commandLine": 0,
+          "default": 0,
+          "entryPackage": 0,
+          "dependencyPackage": 0,
+          "function": 0
+        },
+        "attemptOutcomes": {
+          "proved": 0,
+          "refuted": 0,
+          "unproved": 0,
+          "stepsExceeded": 0,
+          "representation": 0
+        },
+        "queries": 0,
+        "obligations": 2,
+        "obligationsWithoutQueries": 2,
+        "workSteps": 0,
+        "selectedSteps": 0,
+        "selectedMeasures": {
+          "inputNodes": {
+            "maxPerQuery": 0,
+            "total": 0,
+            "unit": "node"
+          },
+          "generatedConstraints": {
+            "maxPerQuery": 0,
+            "total": 0,
+            "unit": "constraint"
+          },
+          "appendedFacts": {
+            "maxPerQuery": 0,
+            "total": 0,
+            "unit": "fact"
+          },
+          "branches": {
+            "maxPerQuery": 0,
+            "total": 0,
+            "unit": "branch"
+          },
+          "certificateNodes": {
+            "maxPerQuery": 0,
+            "total": 0,
+            "unit": "node"
+          }
+        },
+        "certificateNodesAllAttempts": 0,
+        "usedPerObligation": {
+          "count": 2,
+          "p50": 0,
+          "p90": 0,
+          "p95": 0,
+          "p99": 0,
+          "p100": 0
+        },
+        "maxQueryPerObligation": {
+          "count": 0,
+          "p50": null,
+          "p90": null,
+          "p95": null,
+          "p99": null,
+          "p100": null
+        },
+        "hitQueries": [],
+        "provedAfterExhaustion": []
+      },
+      "status": "ok",
+      "producer": {
+        "build": {
+          "commit": "3a19839dd654d2dbf71fb7f261527b2351b4e99b",
+          "dirty": null,
+          "provenance": {
+            "commit": "git",
+            "dirty": "notCollected"
+          },
+          "target": "aarch64-apple-darwin"
+        },
+        "name": "benitoite",
+        "version": "0.0.13"
+      },
+      "diagnostics": [],
+      "e0475": [],
+      "inventoryCountMatch": true,
+      "evidence": {
+        "report.json": {
+          "bytes": 15389,
+          "sha256": "1fda4a520d3a00291a51137a799795fdbec9d246dca93dd2fb580ed552fd7f02"
+        },
+        "stderr.txt": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "id": "skill-csv",
+      "point": "100000",
+      "layer": "real",
+      "verdict": "accepted",
+      "process": {
+        "exit": 0,
+        "timeout": false,
+        "wallSeconds": 0.022711291999999994,
+        "peakRss": 26968064,
+        "rssUnit": "byte"
+      },
+      "proof": {
+        "counting": "proof-steps-v1",
+        "entryLimit": {
+          "source": "commandLine",
+          "value": 100000
+        },
+        "packageLimits": [],
+        "functionLimits": [],
+        "queriesBySource": {
+          "commandLine": 0,
+          "default": 0,
+          "entryPackage": 0,
+          "dependencyPackage": 0,
+          "function": 0
+        },
+        "obligationsWithQueriesBySource": {
+          "commandLine": 0,
+          "default": 0,
+          "entryPackage": 0,
+          "dependencyPackage": 0,
+          "function": 0
+        },
+        "attemptOutcomes": {
+          "proved": 0,
+          "refuted": 0,
+          "unproved": 0,
+          "stepsExceeded": 0,
+          "representation": 0
+        },
+        "queries": 0,
+        "obligations": 35,
+        "obligationsWithoutQueries": 35,
+        "workSteps": 0,
+        "selectedSteps": 0,
+        "selectedMeasures": {
+          "inputNodes": {
+            "maxPerQuery": 0,
+            "total": 0,
+            "unit": "node"
+          },
+          "generatedConstraints": {
+            "maxPerQuery": 0,
+            "total": 0,
+            "unit": "constraint"
+          },
+          "appendedFacts": {
+            "maxPerQuery": 0,
+            "total": 0,
+            "unit": "fact"
+          },
+          "branches": {
+            "maxPerQuery": 0,
+            "total": 0,
+            "unit": "branch"
+          },
+          "certificateNodes": {
+            "maxPerQuery": 0,
+            "total": 0,
+            "unit": "node"
+          }
+        },
+        "certificateNodesAllAttempts": 0,
+        "usedPerObligation": {
+          "count": 35,
+          "p50": 0,
+          "p90": 0,
+          "p95": 0,
+          "p99": 0,
+          "p100": 0
+        },
+        "maxQueryPerObligation": {
+          "count": 0,
+          "p50": null,
+          "p90": null,
+          "p95": null,
+          "p99": null,
+          "p100": null
+        },
+        "hitQueries": [],
+        "provedAfterExhaustion": []
+      },
+      "status": "ok",
+      "producer": {
+        "build": {
+          "commit": "3a19839dd654d2dbf71fb7f261527b2351b4e99b",
+          "dirty": null,
+          "provenance": {
+            "commit": "git",
+            "dirty": "notCollected"
+          },
+          "target": "aarch64-apple-darwin"
+        },
+        "name": "benitoite",
+        "version": "0.0.13"
+      },
+      "diagnostics": [],
+      "e0475": [],
+      "inventoryCountMatch": true,
+      "evidence": {
+        "report.json": {
+          "bytes": 30971,
+          "sha256": "c859ec1a85732cd319f00e310c257daf62ae741d63266eee617983a19fedc7d6"
+        },
+        "stderr.txt": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "id": "range",
+      "point": "100000",
+      "layer": "real",
+      "verdict": "accepted",
+      "process": {
+        "exit": 0,
+        "timeout": false,
+        "wallSeconds": 0.016040042000000004,
+        "peakRss": 28180480,
+        "rssUnit": "byte"
+      },
+      "proof": {
+        "counting": "proof-steps-v1",
+        "entryLimit": {
+          "source": "commandLine",
+          "value": 100000
+        },
+        "packageLimits": [],
+        "functionLimits": [],
+        "queriesBySource": {
+          "commandLine": 3,
+          "default": 0,
+          "entryPackage": 0,
+          "dependencyPackage": 0,
+          "function": 0
+        },
+        "obligationsWithQueriesBySource": {
+          "commandLine": 3,
+          "default": 0,
+          "entryPackage": 0,
+          "dependencyPackage": 0,
+          "function": 0
+        },
+        "attemptOutcomes": {
+          "proved": 3,
+          "refuted": 0,
+          "unproved": 0,
+          "stepsExceeded": 0,
+          "representation": 0
+        },
+        "queries": 3,
+        "obligations": 14,
+        "obligationsWithoutQueries": 11,
+        "workSteps": 6150,
+        "selectedSteps": 6150,
+        "selectedMeasures": {
+          "inputNodes": {
+            "maxPerQuery": 23,
+            "total": 69,
+            "unit": "node"
+          },
+          "generatedConstraints": {
+            "maxPerQuery": 6,
+            "total": 18,
+            "unit": "constraint"
+          },
+          "appendedFacts": {
+            "maxPerQuery": 6,
+            "total": 18,
+            "unit": "fact"
+          },
+          "branches": {
+            "maxPerQuery": 2,
+            "total": 6,
+            "unit": "branch"
+          },
+          "certificateNodes": {
+            "maxPerQuery": 12,
+            "total": 36,
+            "unit": "node"
+          }
+        },
+        "certificateNodesAllAttempts": 36,
+        "usedPerObligation": {
+          "count": 14,
+          "p50": 0,
+          "p90": 2050,
+          "p95": 2050,
+          "p99": 2050,
+          "p100": 2050
+        },
+        "maxQueryPerObligation": {
+          "count": 3,
+          "p50": 2050,
+          "p90": 2050,
+          "p95": 2050,
+          "p99": 2050,
+          "p100": 2050
+        },
+        "hitQueries": [],
+        "provedAfterExhaustion": []
+      },
+      "status": "ok",
+      "producer": {
+        "build": {
+          "commit": "3a19839dd654d2dbf71fb7f261527b2351b4e99b",
+          "dirty": null,
+          "provenance": {
+            "commit": "git",
+            "dirty": "notCollected"
+          },
+          "target": "aarch64-apple-darwin"
+        },
+        "name": "benitoite",
+        "version": "0.0.13"
+      },
+      "diagnostics": [],
+      "e0475": [],
+      "inventoryCountMatch": true,
+      "evidence": {
+        "report.json": {
+          "bytes": 23021,
+          "sha256": "9bae9ab831c7d69faf456a45890529db88ea6837f8916d784158811695bcfa1e"
+        },
+        "stderr.txt": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "id": "textkit",
+      "point": "100000",
+      "layer": "real",
+      "verdict": "accepted",
+      "process": {
+        "exit": 0,
+        "timeout": false,
+        "wallSeconds": 0.016201332999999984,
+        "peakRss": 22003712,
+        "rssUnit": "byte"
+      },
+      "proof": {
+        "counting": "proof-steps-v1",
+        "entryLimit": {
+          "source": "commandLine",
+          "value": 100000
+        },
+        "packageLimits": [
+          {
+            "alias": "Textkit",
+            "conditions": {
+              "proved": 0,
+              "refuted": 0,
+              "representation": 0,
+              "stepsExceeded": 0,
+              "total": 0,
+              "unproved": 0
+            },
+            "limit": {
+              "source": "commandLine",
+              "value": 100000
+            },
+            "package": "Textkit"
+          }
+        ],
+        "functionLimits": [],
+        "queriesBySource": {
+          "commandLine": 0,
+          "default": 0,
+          "entryPackage": 0,
+          "dependencyPackage": 0,
+          "function": 0
+        },
+        "obligationsWithQueriesBySource": {
+          "commandLine": 0,
+          "default": 0,
+          "entryPackage": 0,
+          "dependencyPackage": 0,
+          "function": 0
+        },
+        "attemptOutcomes": {
+          "proved": 0,
+          "refuted": 0,
+          "unproved": 0,
+          "stepsExceeded": 0,
+          "representation": 0
+        },
+        "queries": 0,
+        "obligations": 1,
+        "obligationsWithoutQueries": 1,
+        "workSteps": 0,
+        "selectedSteps": 0,
+        "selectedMeasures": {
+          "inputNodes": {
+            "maxPerQuery": 0,
+            "total": 0,
+            "unit": "node"
+          },
+          "generatedConstraints": {
+            "maxPerQuery": 0,
+            "total": 0,
+            "unit": "constraint"
+          },
+          "appendedFacts": {
+            "maxPerQuery": 0,
+            "total": 0,
+            "unit": "fact"
+          },
+          "branches": {
+            "maxPerQuery": 0,
+            "total": 0,
+            "unit": "branch"
+          },
+          "certificateNodes": {
+            "maxPerQuery": 0,
+            "total": 0,
+            "unit": "node"
+          }
+        },
+        "certificateNodesAllAttempts": 0,
+        "usedPerObligation": {
+          "count": 1,
+          "p50": 0,
+          "p90": 0,
+          "p95": 0,
+          "p99": 0,
+          "p100": 0
+        },
+        "maxQueryPerObligation": {
+          "count": 0,
+          "p50": null,
+          "p90": null,
+          "p95": null,
+          "p99": null,
+          "p100": null
+        },
+        "hitQueries": [],
+        "provedAfterExhaustion": []
+      },
+      "status": "ok",
+      "producer": {
+        "build": {
+          "commit": "3a19839dd654d2dbf71fb7f261527b2351b4e99b",
+          "dirty": null,
+          "provenance": {
+            "commit": "git",
+            "dirty": "notCollected"
+          },
+          "target": "aarch64-apple-darwin"
+        },
+        "name": "benitoite",
+        "version": "0.0.13"
+      },
+      "diagnostics": [],
+      "e0475": [],
+      "inventoryCountMatch": true,
+      "evidence": {
+        "report.json": {
+          "bytes": 15186,
+          "sha256": "58e7e7a1600aad205097078d11a1bda33eb2b061916cc612574eb46fc58c058b"
+        },
+        "stderr.txt": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "id": "steps-function",
+      "point": "100000",
+      "layer": "boundary",
+      "verdict": "rejected",
+      "process": {
+        "exit": 2,
+        "timeout": false,
+        "wallSeconds": 0.016537582999999995,
+        "peakRss": 20480000,
+        "rssUnit": "byte"
+      },
+      "proof": {
+        "counting": "proof-steps-v1",
+        "entryLimit": {
+          "source": "commandLine",
+          "value": 100000
+        },
+        "packageLimits": [],
+        "functionLimits": [
+          {
+            "limit": {
+              "source": "function",
+              "value": 1000
+            },
+            "location": {
+              "end": {
+                "column": 17,
+                "line": 4,
+                "offset": 249
+              },
+              "file": "crates/benitoite/testdata/types/refinement-e0475-steps-exhausted.bnt",
+              "label": "",
+              "start": {
+                "column": 10,
+                "line": 4,
+                "offset": 242
+              }
+            },
+            "symbol": "limited"
+          }
+        ],
+        "queriesBySource": {
+          "commandLine": 2,
+          "default": 0,
+          "entryPackage": 0,
+          "dependencyPackage": 0,
+          "function": 2
+        },
+        "obligationsWithQueriesBySource": {
+          "commandLine": 1,
+          "default": 0,
+          "entryPackage": 0,
+          "dependencyPackage": 0,
+          "function": 1
+        },
+        "attemptOutcomes": {
+          "proved": 0,
+          "refuted": 0,
+          "unproved": 0,
+          "stepsExceeded": 4,
+          "representation": 0
+        },
+        "queries": 4,
+        "obligations": 2,
+        "obligationsWithoutQueries": 0,
+        "workSteps": 202000,
+        "selectedSteps": 101000,
+        "selectedMeasures": {
+          "inputNodes": {
+            "maxPerQuery": 86,
+            "total": 172,
+            "unit": "node"
+          },
+          "generatedConstraints": {
+            "maxPerQuery": 49,
+            "total": 49,
+            "unit": "constraint"
+          },
+          "appendedFacts": {
+            "maxPerQuery": 49,
+            "total": 49,
+            "unit": "fact"
+          },
+          "branches": {
+            "maxPerQuery": 2,
+            "total": 2,
+            "unit": "branch"
+          },
+          "certificateNodes": {
+            "maxPerQuery": 6,
+            "total": 6,
+            "unit": "node"
+          }
+        },
+        "certificateNodesAllAttempts": 50,
+        "usedPerObligation": {
+          "count": 2,
+          "p50": 2000,
+          "p90": 200000,
+          "p95": 200000,
+          "p99": 200000,
+          "p100": 200000
+        },
+        "maxQueryPerObligation": {
+          "count": 2,
+          "p50": 1000,
+          "p90": 100000,
+          "p95": 100000,
+          "p99": 100000,
+          "p100": 100000
+        },
+        "hitQueries": [
+          {
+            "obligation": 0,
+            "query": 0,
+            "location": {
+              "end": {
+                "column": 11,
+                "line": 5,
+                "offset": 455
+              },
+              "file": "crates/benitoite/testdata/types/refinement-e0475-steps-exhausted.bnt",
+              "label": "",
+              "start": {
+                "column": 10,
+                "line": 5,
+                "offset": 454
+              }
+            },
+            "certificateNodes": 0,
+            "context": "full",
+            "limit": {
+              "source": "function",
+              "value": 1000
+            },
+            "outcome": "stepsExceeded",
+            "route": "value",
+            "used": 1000
+          },
+          {
+            "obligation": 0,
+            "query": 1,
+            "location": {
+              "end": {
+                "column": 11,
+                "line": 5,
+                "offset": 455
+              },
+              "file": "crates/benitoite/testdata/types/refinement-e0475-steps-exhausted.bnt",
+              "label": "",
+              "start": {
+                "column": 10,
+                "line": 5,
+                "offset": 454
+              }
+            },
+            "certificateNodes": 0,
+            "context": "full",
+            "limit": {
+              "source": "function",
+              "value": 1000
+            },
+            "outcome": "stepsExceeded",
+            "route": "type",
+            "used": 1000
+          },
+          {
+            "obligation": 1,
+            "query": 0,
+            "location": {
+              "end": {
+                "column": 11,
+                "line": 8,
+                "offset": 693
+              },
+              "file": "crates/benitoite/testdata/types/refinement-e0475-steps-exhausted.bnt",
+              "label": "",
+              "start": {
+                "column": 10,
+                "line": 8,
+                "offset": 692
+              }
+            },
+            "certificateNodes": 44,
+            "context": "full",
+            "limit": {
+              "source": "commandLine",
+              "value": 100000
+            },
+            "outcome": "stepsExceeded",
+            "route": "value",
+            "used": 100000
+          },
+          {
+            "obligation": 1,
+            "query": 1,
+            "location": {
+              "end": {
+                "column": 11,
+                "line": 8,
+                "offset": 693
+              },
+              "file": "crates/benitoite/testdata/types/refinement-e0475-steps-exhausted.bnt",
+              "label": "",
+              "start": {
+                "column": 10,
+                "line": 8,
+                "offset": 692
+              }
+            },
+            "certificateNodes": 6,
+            "context": "full",
+            "limit": {
+              "source": "commandLine",
+              "value": 100000
+            },
+            "outcome": "stepsExceeded",
+            "route": "type",
+            "used": 100000
+          }
+        ],
+        "provedAfterExhaustion": []
+      },
+      "status": "checkError",
+      "producer": {
+        "build": {
+          "commit": "3a19839dd654d2dbf71fb7f261527b2351b4e99b",
+          "dirty": null,
+          "provenance": {
+            "commit": "git",
+            "dirty": "notCollected"
+          },
+          "target": "aarch64-apple-darwin"
+        },
+        "name": "benitoite",
+        "version": "0.0.13"
+      },
+      "diagnostics": [
+        "E0475",
+        "E0475"
+      ],
+      "e0475": [
+        {
+          "end": {
+            "column": 11,
+            "line": 5,
+            "offset": 455
+          },
+          "file": "crates/benitoite/testdata/types/refinement-e0475-steps-exhausted.bnt",
+          "label": "",
+          "start": {
+            "column": 10,
+            "line": 5,
+            "offset": 454
+          }
+        },
+        {
+          "end": {
+            "column": 11,
+            "line": 8,
+            "offset": 693
+          },
+          "file": "crates/benitoite/testdata/types/refinement-e0475-steps-exhausted.bnt",
+          "label": "",
+          "start": {
+            "column": 10,
+            "line": 8,
+            "offset": 692
+          }
+        }
+      ],
+      "inventoryCountMatch": true,
+      "evidence": {
+        "report.json": {
+          "bytes": 17098,
+          "sha256": "c98cd6459217a74f1c5746abe16e4f572a1c3448143d04e6f2c076e850bd2218"
+        },
+        "stderr.txt": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "id": "disequality-10",
+      "point": "100000",
+      "layer": "boundary",
+      "verdict": "rejected",
+      "process": {
+        "exit": 2,
+        "timeout": false,
+        "wallSeconds": 0.01646591599999997,
+        "peakRss": 20348928,
+        "rssUnit": "byte"
+      },
+      "proof": {
+        "counting": "proof-steps-v1",
+        "entryLimit": {
+          "source": "commandLine",
+          "value": 100000
+        },
+        "packageLimits": [],
+        "functionLimits": [],
+        "queriesBySource": {
+          "commandLine": 2,
+          "default": 0,
+          "entryPackage": 0,
+          "dependencyPackage": 0,
+          "function": 0
+        },
+        "obligationsWithQueriesBySource": {
+          "commandLine": 1,
+          "default": 0,
+          "entryPackage": 0,
+          "dependencyPackage": 0,
+          "function": 0
+        },
+        "attemptOutcomes": {
+          "proved": 0,
+          "refuted": 0,
+          "unproved": 0,
+          "stepsExceeded": 2,
+          "representation": 0
+        },
+        "queries": 2,
+        "obligations": 1,
+        "obligationsWithoutQueries": 0,
+        "workSteps": 200000,
+        "selectedSteps": 100000,
+        "selectedMeasures": {
+          "inputNodes": {
+            "maxPerQuery": 179,
+            "total": 179,
+            "unit": "node"
+          },
+          "generatedConstraints": {
+            "maxPerQuery": 890,
+            "total": 890,
+            "unit": "constraint"
+          },
+          "appendedFacts": {
+            "maxPerQuery": 890,
+            "total": 890,
+            "unit": "fact"
+          },
+          "branches": {
+            "maxPerQuery": 10,
+            "total": 10,
+            "unit": "branch"
+          },
+          "certificateNodes": {
+            "maxPerQuery": 367,
+            "total": 367,
+            "unit": "node"
+          }
+        },
+        "certificateNodesAllAttempts": 1234,
+        "usedPerObligation": {
+          "count": 1,
+          "p50": 200000,
+          "p90": 200000,
+          "p95": 200000,
+          "p99": 200000,
+          "p100": 200000
+        },
+        "maxQueryPerObligation": {
+          "count": 1,
+          "p50": 100000,
+          "p90": 100000,
+          "p95": 100000,
+          "p99": 100000,
+          "p100": 100000
+        },
+        "hitQueries": [
+          {
+            "obligation": 0,
+            "query": 0,
+            "location": {
+              "end": {
+                "column": 11,
+                "line": 2,
+                "offset": 416
+              },
+              "file": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r70/r70.24/sources/disequality-10.bnt",
+              "label": "",
+              "start": {
+                "column": 10,
+                "line": 2,
+                "offset": 415
+              }
+            },
+            "certificateNodes": 867,
+            "context": "full",
+            "limit": {
+              "source": "commandLine",
+              "value": 100000
+            },
+            "outcome": "stepsExceeded",
+            "route": "value",
+            "used": 100000
+          },
+          {
+            "obligation": 0,
+            "query": 1,
+            "location": {
+              "end": {
+                "column": 11,
+                "line": 2,
+                "offset": 416
+              },
+              "file": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r70/r70.24/sources/disequality-10.bnt",
+              "label": "",
+              "start": {
+                "column": 10,
+                "line": 2,
+                "offset": 415
+              }
+            },
+            "certificateNodes": 367,
+            "context": "full",
+            "limit": {
+              "source": "commandLine",
+              "value": 100000
+            },
+            "outcome": "stepsExceeded",
+            "route": "type",
+            "used": 100000
+          }
+        ],
+        "provedAfterExhaustion": []
+      },
+      "status": "checkError",
+      "producer": {
+        "build": {
+          "commit": "3a19839dd654d2dbf71fb7f261527b2351b4e99b",
+          "dirty": null,
+          "provenance": {
+            "commit": "git",
+            "dirty": "notCollected"
+          },
+          "target": "aarch64-apple-darwin"
+        },
+        "name": "benitoite",
+        "version": "0.0.13"
+      },
+      "diagnostics": [
+        "E0475"
+      ],
+      "e0475": [
+        {
+          "end": {
+            "column": 11,
+            "line": 2,
+            "offset": 416
+          },
+          "file": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r70/r70.24/sources/disequality-10.bnt",
+          "label": "",
+          "start": {
+            "column": 10,
+            "line": 2,
+            "offset": 415
+          }
+        }
+      ],
+      "inventoryCountMatch": true,
+      "evidence": {
+        "report.json": {
+          "bytes": 14790,
+          "sha256": "679333d190452c9351fb8a47b8cc862998ed72a232144b763501b3af40569b95"
+        },
+        "stderr.txt": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "id": "width-bounds",
+      "point": "100000",
+      "layer": "boundary",
+      "verdict": "accepted",
+      "process": {
+        "exit": 0,
+        "timeout": false,
+        "wallSeconds": 0.016554625000000045,
+        "peakRss": 20447232,
+        "rssUnit": "byte"
+      },
+      "proof": {
+        "counting": "proof-steps-v1",
+        "entryLimit": {
+          "source": "commandLine",
+          "value": 100000
+        },
+        "packageLimits": [],
+        "functionLimits": [],
+        "queriesBySource": {
+          "commandLine": 8,
+          "default": 0,
+          "entryPackage": 0,
+          "dependencyPackage": 0,
+          "function": 0
+        },
+        "obligationsWithQueriesBySource": {
+          "commandLine": 8,
+          "default": 0,
+          "entryPackage": 0,
+          "dependencyPackage": 0,
+          "function": 0
+        },
+        "attemptOutcomes": {
+          "proved": 8,
+          "refuted": 0,
+          "unproved": 0,
+          "stepsExceeded": 0,
+          "representation": 0
+        },
+        "queries": 8,
+        "obligations": 8,
+        "obligationsWithoutQueries": 0,
+        "workSteps": 9913,
+        "selectedSteps": 9913,
+        "selectedMeasures": {
+          "inputNodes": {
+            "maxPerQuery": 14,
+            "total": 112,
+            "unit": "node"
+          },
+          "generatedConstraints": {
+            "maxPerQuery": 6,
+            "total": 48,
+            "unit": "constraint"
+          },
+          "appendedFacts": {
+            "maxPerQuery": 6,
+            "total": 48,
+            "unit": "fact"
+          },
+          "branches": {
+            "maxPerQuery": 2,
+            "total": 16,
+            "unit": "branch"
+          },
+          "certificateNodes": {
+            "maxPerQuery": 12,
+            "total": 96,
+            "unit": "node"
+          }
+        },
+        "certificateNodesAllAttempts": 96,
+        "usedPerObligation": {
+          "count": 8,
+          "p50": 1237,
+          "p90": 1288,
+          "p95": 1288,
+          "p99": 1288,
+          "p100": 1288
+        },
+        "maxQueryPerObligation": {
+          "count": 8,
+          "p50": 1237,
+          "p90": 1288,
+          "p95": 1288,
+          "p99": 1288,
+          "p100": 1288
+        },
+        "hitQueries": [],
+        "provedAfterExhaustion": []
+      },
+      "status": "ok",
+      "producer": {
+        "build": {
+          "commit": "3a19839dd654d2dbf71fb7f261527b2351b4e99b",
+          "dirty": null,
+          "provenance": {
+            "commit": "git",
+            "dirty": "notCollected"
+          },
+          "target": "aarch64-apple-darwin"
+        },
+        "name": "benitoite",
+        "version": "0.0.13"
+      },
+      "diagnostics": [],
+      "e0475": [],
+      "inventoryCountMatch": true,
+      "evidence": {
+        "report.json": {
+          "bytes": 20146,
+          "sha256": "5cc84ec10346ee40041debd983d028edf474ca616014dfcd836985e9d6710246"
+        },
+        "stderr.txt": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    }
+  ]
+}

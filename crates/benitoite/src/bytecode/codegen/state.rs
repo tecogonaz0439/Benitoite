@@ -1,4 +1,4 @@
-//! 原型ごとのレジスタと束縛の管理（設計書 02-07「レジスタの割り当て」）。
+//! 原型ごとのレジスタと束縛の管理（設計書 02-07「Register allocation」）。
 
 use super::*;
 use std::cell::Cell;
@@ -15,7 +15,7 @@ pub(super) fn count(n: usize) -> CgResult<u32> {
     u32::try_from(n).map_err(|_| internal("table size exceeds 32 bits"))
 }
 
-// 制限に当たっても他の原型の生成を続ける。丸めた命令は実行に渡さない（02-07「処理系の制限」）。
+// 制限に当たっても他の原型の生成を続ける。丸めた命令は実行に渡さない（02-07「Implementation limits」）。
 pub(super) fn r16(n: u32) -> u16 {
     u16::try_from(n).unwrap_or(u16::MAX)
 }
@@ -63,6 +63,7 @@ pub(super) struct FnGen<'p> {
     pub instructions: Rc<Cell<usize>>,
     pub boundary: bool,
     pub method_body: bool,
+    pub range_params: u16,
     pub code: Vec<Instr>,
     pub positions: Vec<Option<Span>>,
     pub method_traits: Vec<Option<TraitIdx>>,
@@ -96,6 +97,7 @@ pub(super) fn empty_proto() -> Proto {
         handlers: Vec::new(),
         num_regs: 0,
         num_params: 0,
+        range_params: 0,
         captures: Vec::new(),
         builder_slots: 0,
         builder_sites: Vec::new(),
@@ -116,6 +118,7 @@ impl<'p> FnGen<'p> {
             instructions: Rc::new(Cell::new(0)),
             boundary,
             method_body: matches!(def.kind, DefKind::Method { .. }),
+            range_params: 0,
             code: Vec::new(),
             positions: Vec::new(),
             method_traits: Vec::new(),
@@ -172,7 +175,7 @@ impl<'p> FnGen<'p> {
         }
     }
     pub fn emit(&mut self, instr: Instr, origin: Option<Span>) -> CgResult<usize> {
-        // 定義の補助本体も同じ計数器を使い、符号化前・確保前に数える（02-07「処理系の制限」）。
+        // 定義の補助本体も同じ計数器を使い、符号化前・確保前に数える（02-07「Implementation limits」）。
         let next = self
             .instructions
             .get()

@@ -1,6 +1,9 @@
-//! 区間比較の実ソースを既存の型付き交換へ渡す（設計書 07-04「01-12 との対応」）。
+//! 区間比較の実ソースを既存の型付き交換へ渡す（設計書 07-04「Correspondence with 01-12」）。
 use super::*;
 use benitoite::resolve::BindingKind;
+
+const CORPUS_VERSION: u32 = 3;
+const EMBEDDED_SURFACE_VERSION: u32 = 18;
 
 #[path = "interval/manifest.rs"]
 pub(crate) mod manifest;
@@ -8,7 +11,7 @@ pub(crate) mod manifest;
 /// 全件入口の局所入力と、区間の予算入力を持ち主の境界で検査する。
 pub(super) fn export_interval_manifest() {
     let output = export_directory("interval-manifest");
-    let stdlib = exchange::complete_stdlib();
+    let stdlib = exchange::complete_stdlib().expect("checked standard library");
     let mut stream = CorpusStream::new(&output, "manifest-");
     let options = CheckOptions {
         require_main: false,
@@ -46,7 +49,7 @@ pub(super) fn export_interval_manifest() {
     assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
     stream.export("manifest", "modules", checked, &stdlib);
     // 全件入口と同じ生成器の一入力を局所で通し、辞書や特殊構文も全列挙に含める。
-    // ignored の全件書き出しは K1/K2 に残す。
+    // 全件書き出しは局所入力の検査と分けて ignored にする。
     for seed in [0, 965] {
         let generated = generator::generate_formal(seed);
         let name = format!("random-{seed}.bnt");
@@ -89,12 +92,15 @@ pub(super) fn export_interval_manifest() {
         fs::write(output.join(format!("{name}.bnt")), text).unwrap();
     }
     // 全件で発見した外部型の四入力と、幅付き警告の追加入力を同じ境界で検査する。
+    // 評価関係の対象外の二入力も、除外として数えられることを同じ入口で確かめる。
     for name in [
         "testdata/external/resource",
         "testdata/external/wit-docs-declarations",
         "testdata/packages/json-wasm-same",
         "testdata/packages/wasm-regex-same",
         "testdata/warnings/local-width-intervals.bnt",
+        "testdata/eval/range-selection-waits.bnt",
+        "testdata/eval/tester-outside-refinement.bnt",
     ] {
         let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(name);
         let checked = pipeline::check_path(&path, options).unwrap();
@@ -112,24 +118,7 @@ pub(super) fn export_interval_manifest() {
     )
     .unwrap();
     let inputs = manifest["inputs"].as_array().unwrap();
-    assert_eq!(inputs.len(), 16);
-    assert_eq!(
-        inputs
-            .iter()
-            .map(|i| i["counts"]["excludedDefinitions"]
-                .as_str()
-                .unwrap_or("0")
-                .parse::<usize>()
-                .unwrap())
-            .sum::<usize>(),
-        12
-    );
-    assert!(
-        inputs
-            .iter()
-            .filter(|i| i["checker"] == "succeeded")
-            .all(|i| i["enumerationComplete"] == true)
-    );
+    assert_eq!(inputs.len(), 18);
     let input = |name| inputs.iter().find(|i| i["name"] == name).unwrap();
     assert_eq!(input("invalid")["checker"], "failed");
     assert_eq!(input("empty")["counts"]["inputDefinitions"], "0");
@@ -138,8 +127,133 @@ pub(super) fn export_interval_manifest() {
         assert_eq!(input(name)["counts"]["informativeBodies"], "0");
     }
     assert_ne!(input("bodyBudget")["counts"]["bodyBudgetExceeded"], "0");
+    assert_eq!(input("bodyBudget")["counts"]["topBodies"], "1");
+    assert_eq!(input("bodyBudget")["counts"]["informativeBodies"], "0");
     assert_ne!(input("wholeBudget")["counts"]["wholeBudgetSkipped"], "0");
     assert_eq!(input("wholeBudget")["counts"]["inputDefinitions"], "16");
+    let observations: Value = serde_json::from_slice(
+        &fs::read(output.join("manifest-interval/interval-observations.json")).unwrap(),
+    )
+    .unwrap();
+    let stopped = observations["inputs"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["name"] == "interval-budget:bodyBudget")
+        .unwrap()["bodies"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["definition"] == ".many0")
+        .unwrap();
+    assert!(
+        stopped["coverage"]
+            .as_str()
+            .unwrap()
+            .starts_with("Stopped("),
+        "{stopped:?}"
+    );
+    assert_full_return(&stopped["value"]);
+    // 宣言の範囲内にない変数と生成した判定関数の除外を元の名で確かめる
+    // （設計書 07-04「Exchange format versions」）。
+    for row in inputs {
+        let name = row["name"].as_str().unwrap();
+        if name == "invalid" {
+            assert_eq!(row["checker"], "failed");
+            assert_eq!(row["excluded"], json!([]));
+            assert_eq!(row["counts"]["excludedDefinitions"], "0");
+            assert_eq!(row["counts"]["excludedBodies"], "0");
+        } else {
+            assert_eq!(row["checker"], "succeeded", "{name}");
+            let expected = match name {
+                "testdata/eval/range-selection-waits.bnt" => {
+                    // size の引数の R は宣言の内側であり、比較から外してはならない。
+                    vec![(".main", ["outsideRangeVariable"])]
+                }
+                "testdata/eval/tester-outside-refinement.bnt" => vec![
+                    (".show", ["outsideGeneratedTester"]),
+                    (".main", ["outsideGeneratedTester"]),
+                ],
+                _ => Vec::new(),
+            };
+            let actual = row["excluded"].as_array().unwrap();
+            assert_eq!(row["enumerationComplete"], true, "{name}");
+            assert_eq!(
+                row["counts"]["excludedDefinitions"],
+                expected.len().to_string(),
+                "{name}"
+            );
+            assert_eq!(actual.len(), expected.len(), "{name}");
+            let mut body_count = 0;
+            for (excluded, (definition, reasons)) in actual.iter().zip(expected) {
+                assert_eq!(excluded["definition"], definition, "{name}");
+                assert_eq!(excluded["reasons"], json!(reasons), "{name} {definition}");
+                let bodies =
+                    if name.ends_with("tester-outside-refinement.bnt") && definition == ".main" {
+                        vec![".main", ".main%body:16:0"]
+                    } else {
+                        vec![definition]
+                    };
+                assert_eq!(excluded["bodies"], json!(bodies), "{name} {definition}");
+                body_count += bodies.len();
+            }
+            assert_eq!(
+                row["counts"]["excludedBodies"],
+                body_count.to_string(),
+                "{name}"
+            );
+        }
+    }
+    let [size, main] = input("testdata/eval/range-selection-waits.bnt")["definitions"]
+        .as_array()
+        .unwrap()
+        .as_slice()
+    else {
+        panic!("expected the ranged definition and main");
+    };
+    assert_eq!(size["name"], ".size");
+    assert_eq!(main["name"], ".main");
+    // 除外が空で、以前に除外された元定義がすべて残ることを確認する。
+    for (id, names) in [
+        (
+            "random:random-0.bnt",
+            &[".formalPatternLists", ".formalPatternNested"][..],
+        ),
+        (
+            "random:random-965.bnt",
+            &[".formalPatternLists", ".formalPatternNested"],
+        ),
+        ("golden:testdata/packages/wasm-regex-same", &[".compare"]),
+        (
+            "golden:testdata/packages/json-wasm-same",
+            &[
+                ".compare",
+                ".pointers",
+                ".length",
+                ".main",
+                "PureJson.Parser.ident",
+                "PureJson.Parser.accept",
+                "PureJson.Scan.input",
+                "PureJson.Numbers.written",
+                "PureJson.Numbers.trimZeros",
+                "PureJson.Writer.writeFrom",
+                "WasmJson.Nodes.flattenFrom",
+                "WasmJson.Nodes.accept",
+            ],
+        ),
+    ] {
+        let (group, name) = id.split_once(':').unwrap();
+        let row = input(name);
+        assert_eq!(row["group"], group);
+        assert_eq!(row["excluded"], json!([]));
+        let definitions = row["definitions"].as_array().unwrap();
+        for definition in names {
+            assert!(
+                definitions.iter().any(|d| d["name"] == *definition),
+                "{id}: missing {definition}"
+            );
+        }
+    }
     assert!(
         input("modules")["definitions"]
             .as_array()
@@ -171,16 +285,16 @@ const RANGE_BUDGET_CASES: &[(&str, &str)] = &[
     ),
 ];
 
-// 関門: 実交換の型・構成子宣言から得るRangeNamesを、固定表とX02/X03bへ渡す。
+// 関門: 実交換の型・構成子宣言から得るRangeNamesを、固定表、区間解析の比較、VM の観測に渡す。
 // 既存のVM/goldenには表層番号や誤った構成子の同定を検出する期待値がない。
 // 本物のpipelineと交換を使い、本番の認定・型・署名は変えない。
 #[test]
 fn export_interval_range() {
     let output = export_directory("interval-range");
     fs::create_dir_all(&output).unwrap();
-    let stdlib = exchange::complete_stdlib();
+    let stdlib = exchange::complete_stdlib().expect("checked standard library");
     let mut intervals = manifest::Export::new(&output.join("interval"));
-    let mut export = named::Export::new();
+    let mut export = named::Export::for_exchange();
     let mut bindings = Vec::new();
     let prelude = include_str!("interval/budget-prelude.bnt");
     let mut sources = vec![
@@ -236,17 +350,14 @@ fn export_interval_range() {
     }
     fs::write(
         output.join("range-bindings.json"),
-        exchange::to_vec(&json!({"version":1,"inputs":bindings})).unwrap(),
+        exchange::to_vec(
+            exchange::Document::Record,
+            &json!({"version":1,"inputs":bindings}),
+        )
+        .unwrap(),
     )
     .unwrap();
-    let annotations = export_annotations(&export.inputs);
-    write_exchange(
-        &output,
-        export.inputs,
-        export.tables,
-        export.declarations,
-        annotations,
-    );
+    export.write_to(&output, "");
     intervals.finish();
     eprintln!("Range interval export: 11 inputs; {}", output.display());
 }
@@ -413,10 +524,52 @@ fn typed_calls(p: &pipeline::CheckedProgram) -> Vec<Value> {
     out
 }
 
+// 以前に射影の依存する関数型を理由に除外した定義。元の出現と型の照合を全件に要求する。
+const DEPENDENT_RANGE_DEFINITIONS: &[&str] = &[
+    ".lowerValue",
+    ".upperValue",
+    ".singletonValue",
+    ".integerMinValue",
+    ".integerMaxValue",
+    ".reversedBetweenValue",
+    ".reversedOutsideValue",
+    ".belowValue",
+    ".aboveValue",
+    ".nestedInner",
+    ".nestedOuter",
+    ".unrelated",
+    ".threeFields",
+    ".increment",
+    ".incrementOverflow",
+    ".lowerOnlyOk",
+    ".upperOnlyOk",
+    ".singletonOnlyOk",
+    ".integerMinOnlyOk",
+    ".integerMaxOnlyOk",
+    ".incrementOnlyOk",
+    ".incrementOverflowOnlyOk",
+    ".lowerFields",
+    ".upperFields",
+    ".singletonFields",
+    ".integerMinFields",
+    ".integerMaxFields",
+    ".nestedInnerOnlyOk",
+    ".nestedOuterOnlyOk",
+    ".unrelatedOnlyOk",
+];
+
 fn assert_range_types(binding: &Value) {
     let names = &binding["rangeNames"];
     let integer = json!({"base":{"name":"Integer"}});
-    let owner = json!({"data":{"name":names["owner"],"args":[]}});
+    let field = |position| {
+        json!({"field":{"ref":{"owner":names["owner"],
+        "constructor":names["checkedConstructor"],"position":position,"result":"integer"},
+        "receiver":{"var":{"index":0}}}})
+    };
+    // Lean: InternalContracts.checkedIntegerType。成功の型引数だけに全体の篩が入る。
+    let owner = json!({"refined":{"base":{"data":{"name":names["owner"],"args":[]}},
+        "predicate":{"and":{"left":{"le":{"left":field(0),"right":field(2)}},
+        "right":{"le":{"left":field(2),"right":field(1)}}}}}});
     let result = json!({"data":{"name":names["result"],"args":[owner,{"data":{"name":names["error"],"args":[]}}]}});
     for call in binding["typedCalls"].as_array().unwrap() {
         let (ret, args) = if call["callee"] == binding["checkDeclaration"] {
@@ -491,10 +644,12 @@ pub(super) fn export_interval_identity() {
         .into_iter()
         .map(|(label, text)| (label.to_owned(), text.to_owned()))
         .collect();
+    cases.push(("return-widths".to_owned(), return_width_source()));
     cases.extend(contract_cases());
     let mut records = Vec::new();
     let mut inputs = Vec::new();
-    let stdlib = exchange::complete_stdlib();
+    let mut restored = Vec::new();
+    let stdlib = exchange::complete_stdlib().expect("checked standard library");
     let mut manifests = manifest::Export::new(&output);
     for (label, text) in cases {
         let checked = pipeline::check_text(
@@ -527,15 +682,26 @@ pub(super) fn export_interval_identity() {
                 .any(benitoite::diag::Diagnostic::is_error),
             "{label}: {diagnostics:?}"
         );
+        if label == "return-widths" {
+            assert_return_observations(&observed);
+        }
         let core = pipeline::desugar_checked(p).unwrap();
-        let definitions = exchange::definitions_recorded(p, &core, true).0;
+        let definitions = exchange::definitions_recorded(p, &core, true)
+            .expect("exchange definitions")
+            .0;
         let table =
-            exchange::named_builtin_tables(p, &json!({"name":label,"definitions":[]}), &stdlib);
+            exchange::named_builtin_tables(p, &json!({"name":label,"definitions":[]}), &stdlib)
+                .unwrap_or_else(|error| panic!("{error}"));
         let standards = standard_bindings(p, &table);
         fs::write(output.join(format!("{label}.bnt")), &text).unwrap();
         for raw in definitions {
             let mut connected = source::connect(&raw, &observed);
             let api_at = source::standard_sites(&mut connected, &standards);
+            let name = raw["name"].as_str().unwrap();
+            if label == "range-identity" && DEPENDENT_RANGE_DEFINITIONS.contains(&name) {
+                source::assert_range_projection(&connected, &standards, &api_at);
+                restored.push(name.to_owned());
+            }
             inputs.push(source::reader_input(
                 &raw, &connected, &label, &standards, api_at,
             ));
@@ -565,32 +731,165 @@ pub(super) fn export_interval_identity() {
             records.push(json!({"input":label,"name":raw["name"],"correspondence":connected.correspondence,"candidates":connected.candidates,"embedded":connected.embedded}));
             if label == "point" {
                 let zero = json!({"operations":"0","temporary":"0","saved":"0","peak":"0"});
+                let bottom_widths = integer_widths();
                 let expected = json!({"integer":{"closed":["42","42"]},"boolean":[false,false],"other":false,"mayFail":false,
+                    "nonIntegerOther":false,"widths":bottom_widths,"returnedInteger":"bottom","returnedWidths":bottom_widths,
                     "warnings":[],"coverage":"complete","after":{"body":zero,"whole":{"operations":"8","saved":"3","peak":"7"}},
                     "context":{"budget":{"body":{"operations":"7","temporary":"0","saved":"3","peak":"7"},"whole":{"operations":"8","saved":"0","peak":"7"}},
                         "next":[".point","2"],"identities":[[".point","0"],[".point","1"]],"unsupported":false}});
                 fs::write(
                     output.join("point.json"),
-                    exchange::to_vec(&source::corpus(&raw, connected, expected)).unwrap(),
+                    exchange::to_vec(
+                        exchange::Document::Interval,
+                        &source::corpus(&raw, connected, expected),
+                    )
+                    .unwrap(),
                 )
                 .unwrap();
             }
         }
     }
+    assert_eq!(restored, DEPENDENT_RANGE_DEFINITIONS);
+    // 全定義の outside が空であり、固定した各名を元位置で照合した。
+    fs::write(output.join("outside-dependent.json"), b"[]").unwrap();
+    eprintln!(
+        "Interval identity: {} restored Range definitions",
+        restored.len()
+    );
     fs::write(
         output.join("reader-corpus.json"),
-        exchange::to_vec(&json!({
-        "kind":"interval-corpus","version":1,"surfaceVersion":15,"traversalVersion":1,
-        "profile":"domain","inputs":inputs}))
+        exchange::to_vec(
+            exchange::Document::Interval,
+            &json!({
+        "kind":"interval-corpus","version":CORPUS_VERSION,"surfaceVersion":EMBEDDED_SURFACE_VERSION,"traversalVersion":1,
+        "profile":"domain","inputs":inputs}),
+        )
         .unwrap(),
     )
     .unwrap();
     fs::write(
         output.join("correspondence.json"),
-        exchange::to_vec(&json!(records)).unwrap(),
+        exchange::to_vec(exchange::Document::Interval, &json!(records)).unwrap(),
     )
     .unwrap();
     manifests.finish();
+}
+
+const RETURN_CASES: [(&str, &str, &str); 7] = [
+    ("Integer", "19", "19"),
+    ("Integer8", "-127", "-127s8"),
+    ("Integer16", "-256", "-256s16"),
+    ("Integer32", "-65537", "-65537s32"),
+    ("UnsignedInteger16", "65535", "65535u16"),
+    ("UnsignedInteger32", "4294967295", "4294967295u32"),
+    (
+        "UnsignedInteger64",
+        "18446744073709551615",
+        "18446744073709551615u64",
+    ),
+];
+
+fn integer_widths() -> Value {
+    json!({
+        "Integer8":"bottom","Integer16":"bottom","Integer32":"bottom",
+        "UnsignedInteger16":"bottom","UnsignedInteger32":"bottom","UnsignedInteger64":"bottom",
+    })
+}
+
+fn return_width_source() -> String {
+    let mut source = String::from(
+        "function separate() -> UnsignedInteger64\n\
+         if false then\n bind _ <- lambda() return 23u64 end lambda\n end if\n\
+         return 11u64\nend function\n\
+         function skipped(flag: Boolean) -> Integer\n match flag with\n\
+         case true -> return 5\n case false -> ()\n end match\n return 3\nend function\n",
+    );
+    for (ty, _, literal) in RETURN_CASES {
+        source.push_str(&format!(
+            "const normal{ty}: {ty} = {literal}\n\
+             function early{ty}() -> {ty}\n return {literal}\nend function\n"
+        ));
+    }
+    source
+}
+
+fn assert_return_observations(observed: &[Value]) {
+    let value = |name: &str| {
+        &observed
+            .iter()
+            .find(|row| row["definition"] == name)
+            .unwrap_or_else(|| panic!("missing interval observation for {name}"))["value"]
+    };
+    let empty_widths = integer_widths();
+    for (ty, point, _) in RETURN_CASES {
+        let mut widths = integer_widths();
+        let point = json!({"closed":[point,point]});
+        let integer = if ty == "Integer" {
+            point
+        } else {
+            widths[ty] = point;
+            json!("bottom")
+        };
+        let normal = value(&format!(".normal{ty}"));
+        let early = value(&format!(".early{ty}"));
+        assert_eq!(normal["integer"], integer, "{ty}");
+        assert_eq!(normal["widths"], widths, "{ty}");
+        assert_eq!(normal["returnedInteger"], "bottom", "{ty}");
+        assert_eq!(normal["returnedWidths"], empty_widths, "{ty}");
+        assert_eq!(early["integer"], "bottom", "{ty}");
+        assert_eq!(early["widths"], empty_widths, "{ty}");
+        assert_eq!(early["returnedInteger"], integer, "{ty}");
+        assert_eq!(early["returnedWidths"], widths, "{ty}");
+    }
+    let parent = value(".separate");
+    assert_eq!(parent["returnedInteger"], "bottom");
+    let mut parent_widths = integer_widths();
+    parent_widths["UnsignedInteger64"] = json!({"closed":["11","11"]});
+    assert_eq!(parent["returnedWidths"], parent_widths);
+    let embedded: Vec<_> = observed
+        .iter()
+        .filter(|row| {
+            row["definition"]
+                .as_str()
+                .is_some_and(|name| name.starts_with(".separate%body:"))
+        })
+        .collect();
+    let [embedded] = embedded.as_slice() else {
+        panic!("expected one body owned by .separate, got {embedded:?}");
+    };
+    assert_eq!(embedded["kind"], "separate");
+    let embedded = &embedded["value"];
+    let mut embedded_widths = integer_widths();
+    embedded_widths["UnsignedInteger64"] = json!({"closed":["23","23"]});
+    assert_eq!(embedded["integer"], "bottom");
+    assert_eq!(embedded["widths"], empty_widths);
+    assert_eq!(embedded["returnedInteger"], "bottom");
+    assert_eq!(embedded["returnedWidths"], embedded_widths);
+    let skipped = observed
+        .iter()
+        .find(|row| row["definition"] == ".skipped")
+        .unwrap();
+    assert_eq!(skipped["coverage"], "Prepared");
+    assert_eq!(skipped["unsupported"], true);
+    assert_full_return(&skipped["value"]);
+}
+
+fn assert_full_return(value: &Value) {
+    assert_eq!(
+        value["returnedInteger"],
+        json!({"closed":["-9223372036854775808","9223372036854775807"]}),
+    );
+    assert_eq!(
+        value["returnedWidths"],
+        json!({
+            "Integer8":{"closed":["-128","127"]},
+            "Integer16":{"closed":["-32768","32767"]},
+            "Integer32":{"closed":["-2147483648","2147483647"]},
+            "UnsignedInteger16":{"closed":["0","65535"]},
+            "UnsignedInteger32":{"closed":["0","4294967295"]},
+            "UnsignedInteger64":{"closed":["0","18446744073709551615"]},
+        }),
+    );
 }
 
 // 七種の全演算・四種の負号と、シフト27宣言を同じ実交換の境界で扱う。
@@ -699,6 +998,7 @@ fn standard_bindings(p: &pipeline::CheckedProgram, table: &Value) -> Vec<Value> 
             | BindingKind::Record
             | BindingKind::Field { .. }
             | BindingKind::Ctor { .. }
+            | BindingKind::Tester { .. }
             | BindingKind::Trait
             | BindingKind::Method { .. }
             | BindingKind::Effect
@@ -707,7 +1007,9 @@ fn standard_bindings(p: &pipeline::CheckedProgram, table: &Value) -> Vec<Value> 
             | BindingKind::Module(_)
             | BindingKind::NamespaceRoot
             | BindingKind::TypeParam { .. }
+            | BindingKind::RangeParam { .. }
             | BindingKind::EffectVar { .. }
+            | BindingKind::RefinementBinder
             | BindingKind::Local(_) => panic!("standard must be a pure function: {name}"),
         };
         Some(

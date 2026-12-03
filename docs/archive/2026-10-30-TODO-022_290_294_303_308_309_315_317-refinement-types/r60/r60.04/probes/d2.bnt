@@ -1,0 +1,6 @@
+function f(x1: Integer{v | v = 0 or v = 1}, x2: Integer{v | v = 0 or v = 2}, s: Integer{v | v = x1 + x2}) -> Integer{v | v <= 3}
+  return s
+end function
+function main() -> Unit
+  ()
+end function

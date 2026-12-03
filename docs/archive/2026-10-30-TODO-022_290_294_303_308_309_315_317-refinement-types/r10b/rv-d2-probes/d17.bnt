@@ -1,0 +1,9 @@
+function h(n: Integer{v | 0 < v}) -> Result[Integer, String]
+  bind a <- n
+  bind b <- a
+  bind r: Result[Integer, String] <- Result.Ok(b)
+  return r
+end function
+function main() -> Unit
+  ()
+end function

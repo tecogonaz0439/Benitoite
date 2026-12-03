@@ -1,0 +1,16 @@
+原出力: B2-build-03.log
+bytes=225253
+sha256=0917c5b79854486e54f19ef86915b1410c540407c8fdfdce9cd56c30ed3b1124
+
+ℹ [2513/2515] Replayed surfaceCheckAll:exe
+info: stderr:
+ld64.lld: warning: directory not found for option -L/usr/local/lib
+ℹ [2514/2515] Replayed intervalDiff:exe
+info: stderr:
+ld64.lld: warning: directory not found for option -L/usr/local/lib
+ℹ [2515/2515] Built surfaceCheck:exe (1.7s)
+info: stderr:
+ld64.lld: warning: directory not found for option -L/usr/local/lib
+Build completed successfully (2515 jobs).
+
+A1_MEASUREMENT {"argv": ["lake", "build"], "exit": 0, "timeout": false, "wall_seconds": 2.519, "ru_maxrss": 1055031296, "ru_maxrss_unit": "bytes", "source": "os.wait4(command_pid)"}

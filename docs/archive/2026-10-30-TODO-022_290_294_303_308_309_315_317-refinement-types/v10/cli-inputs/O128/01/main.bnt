@@ -1,0 +1,5 @@
+function main() -> Unit
+  bind f: Float{v | 0.0 < v} <- 1.5
+  bind g: Float32{v | v < 0.0f32} <- -2.5f32
+  ()
+end function

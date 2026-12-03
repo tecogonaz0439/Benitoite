@@ -1,0 +1,22 @@
+@external("wasm", "x.wasm", "bnt:test/primary#cell")
+type Cell
+@external("wasm", "x.wasm", "bnt:test/primary#cell")
+type CellTwin
+@external("wasm", "x.wasm", "bnt:test/alias#renamed")
+type RenamedCell
+@external("wasm", "x.wasm", "bnt:test/other#cell")
+type OtherCell
+@external("wasm", "copy.wasm", "bnt:test/primary#cell")
+type CopyCell
+type CellAlias = Cell
+
+@external("wasm", "x.wasm", "read")
+function readCell(cell: Cell) -> Integer uses State
+@external("wasm", "x.wasm", "read")
+function readTwin(cell: CellTwin) -> Integer uses State
+@external("wasm", "x.wasm", "read")
+function readRenamed(cell: RenamedCell) -> Integer uses State
+@external("wasm", "x.wasm", "read")
+function readAlias(cell: CellAlias) -> Integer uses State
+@external("wasm", "x.wasm", "make")
+function makeTwin() -> CellTwin uses State

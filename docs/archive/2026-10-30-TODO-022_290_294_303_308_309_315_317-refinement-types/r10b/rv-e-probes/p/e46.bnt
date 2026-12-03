@@ -1,0 +1,15 @@
+import Benitoite.Unofficial.IO.Console
+function need(n: Integer{v | 0 < v}) -> Unit uses Console.Write
+  Console.writeLine("need got ${n}")
+end function
+record Box
+  m: Integer{v | 0 < v}
+end record
+function f(b: Box) -> Unit uses Console.Write
+  match b with
+    case Box(m: k) -> need(n: k)
+  end match
+end function
+function main() -> Unit uses Console.Write
+  ()
+end function

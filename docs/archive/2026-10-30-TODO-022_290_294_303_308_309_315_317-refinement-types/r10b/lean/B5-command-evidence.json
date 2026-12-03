@@ -1,0 +1,784 @@
+{
+  "base": "78bde0759ac6cf91c18c09c356fdd07d5613b390",
+  "commands": [
+    {
+      "log": "B5-acceptance-audit.log",
+      "size": 1942,
+      "sha256": "c943750dee591f76ab357007e43ed8b76d5588ab84db68b540b0beb7bd5f7eb0",
+      "argv": [
+        "python3",
+        "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/audit-acceptance.py",
+        "--base",
+        "78bde0759ac6cf91c18c09c356fdd07d5613b390",
+        "--target",
+        "WORKTREE",
+        "--output",
+        "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B5-acceptance.json",
+        "--baseline",
+        "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/baseline-acceptance.json",
+        "--raw-dir",
+        "<checkpoints>/B5-acceptance"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 12.668,
+      "interrupted": false,
+      "ru_maxrss": 62554112,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-audit-selftest.log",
+      "size": 1004,
+      "sha256": "266c2b65dba6dcdae14a59a56ed2133e143150a755d71b089b55fb1181b867c9",
+      "argv": [
+        "python3",
+        "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B5-audit-selftest.py"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 0.511,
+      "interrupted": false,
+      "ru_maxrss": 17350656,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-axioms-audit-02.log",
+      "size": 570,
+      "sha256": "71a9675b098062e0485a5ab845404c3b807d20f5a7e4fe3a295129704673a2e6",
+      "argv": [
+        "python3",
+        "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/audit-axioms.py",
+        "--source",
+        "B5-axioms.lean",
+        "--log",
+        "B5-axioms.log",
+        "--report",
+        "B5-axiom-dependencies.json"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 0.512,
+      "interrupted": false,
+      "ru_maxrss": 14385152,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-axioms-audit.log",
+      "size": 1791,
+      "sha256": "7a52303e00bf8a821ae892632e305406d3cacd7ce64c58c716d88052c8a154cc",
+      "argv": [
+        "python3",
+        "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/audit-axioms.py",
+        "--source",
+        "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B5-axioms.lean",
+        "--log",
+        "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B5-axioms.log",
+        "--report",
+        "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B5-axiom-dependencies.json"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 0.512,
+      "interrupted": false,
+      "ru_maxrss": 12238848,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-axioms.log",
+      "size": 141346,
+      "sha256": "26585171e779a4cc8faea9d8b5067d1fb09d7be7a2dcfe57dfaada18d7f2311a",
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "../docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B5-axioms.lean"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 1.516,
+      "interrupted": false,
+      "ru_maxrss": 2522136576,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-budget-probe.log",
+      "size": 825,
+      "sha256": "eb8db8e382b52c21ddd26e537cf8bc7c84b7898c375e6fc8bc4c26cc71857fc7",
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "<checkpoints>/B5-budget-probe.lean"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 38.5,
+      "ru_maxrss": 3326083072,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-build-01.log",
+      "size": 222333,
+      "sha256": "c7697efc41922ceb59594108310be1176915d387d37e7cc761a1ede8adfb2ce2",
+      "argv": [
+        "lake",
+        "build"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 90.738,
+      "ru_maxrss": 3996516352,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-build-02.log",
+      "size": 240081,
+      "sha256": "cd9b142f0822a6503cb064f144200608c037ab92f1e6b394d8fb0bda15e76543",
+      "argv": [
+        "lake",
+        "build"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 331.221,
+      "ru_maxrss": 6984433664,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-build-03.log",
+      "size": 227659,
+      "sha256": "62fd14569627937f06091adc88970e3cfb515355225c9dd91e90f484f2391166",
+      "argv": [
+        "lake",
+        "build"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 178.971,
+      "interrupted": false,
+      "ru_maxrss": 5953994752,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-build-04.log",
+      "size": 227505,
+      "sha256": "ce90c663d861ff4dc8a79e7affa5ac92c6e313f6af80fa1d9b812859714f571b",
+      "argv": [
+        "lake",
+        "build"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 2.545,
+      "interrupted": false,
+      "ru_maxrss": 1059127296,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-command-interrupt-child.log",
+      "size": 295,
+      "sha256": "6da8eb83c8225fa67aec5e54fda254a09501da67c7fc62c5a95bd0d395270d42",
+      "argv": [
+        "/Library/Developer/CommandLineTools/usr/bin/python3",
+        "-c",
+        "import time; time.sleep(2)"
+      ],
+      "exit": -15,
+      "timeout": false,
+      "wall_seconds": 0.506,
+      "interrupted": true,
+      "ru_maxrss": 8552448,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-command-selftest-02.log",
+      "size": 605,
+      "sha256": "2dd0b95d7a831dd54003ec96db0d4cdd55f2dec8666639f9f4c93507ff49cc2c",
+      "argv": [
+        "python3",
+        "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B5-command-selftest.py",
+        "--raw-dir",
+        "<checkpoints>/B5-command-retest"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 2.548,
+      "interrupted": false,
+      "ru_maxrss": 12812288,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-command-selftest.log",
+      "size": 697,
+      "sha256": "6410e6b981798ba1ebefcf4a588889f7391ca9f677ad42b05b6ed24f4f0f85e1",
+      "argv": [
+        "python3",
+        "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B5-command-selftest.py",
+        "--raw-dir",
+        "<checkpoints>"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 0.508,
+      "interrupted": false,
+      "ru_maxrss": 12959744,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-command-timeout-child.log",
+      "size": 295,
+      "sha256": "012f293aece644bf9cb3b60c32763bfb584984ac34c262e9f1856b4b92d4ea11",
+      "argv": [
+        "/Library/Developer/CommandLineTools/usr/bin/python3",
+        "-c",
+        "import time; time.sleep(2)"
+      ],
+      "exit": -15,
+      "timeout": true,
+      "wall_seconds": 1.507,
+      "interrupted": false,
+      "ru_maxrss": 8536064,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-contracts-01.log",
+      "size": 2343418,
+      "sha256": "d0e5c6d60f02790b42c277f6baf1e14891c0f4e7ea01218ed2304744d5ee8584",
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 218.958,
+      "ru_maxrss": 8236384256,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-delta-concrete-probe.log",
+      "size": 4363,
+      "sha256": "767e3d903d37eafd98a5c97d4bfe3179786e61f0b32aff72454461c6c15208f1",
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "<checkpoints>/B5-delta-concrete-probe.lean"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 3.042,
+      "interrupted": false,
+      "ru_maxrss": 1959706624,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-delta-probe-02.log",
+      "size": 1785,
+      "sha256": "a47aff9ddcf08b018a1cb0168906669633bdd2016b1194f3ae94fa097f8a8a0b",
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "<checkpoints>/B5-delta-probe.lean"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 4.572,
+      "ru_maxrss": 1965539328,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-delta-probe.log",
+      "size": 1641,
+      "sha256": "b555e11adbeb6a8cb0af40abe26faf1cfbd8b4964dec7c8e552246744e4d5bcd",
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "<checkpoints>/B5-delta-probe.lean"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 8.606,
+      "ru_maxrss": 1973633024,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-delta-table-probe.log",
+      "size": 336,
+      "sha256": "2d868cc61ae5f4c138b51e53ba3c214b66bef49949000f3aa0cd23aaae18c1ba",
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "<checkpoints>/B5-delta-table-probe.lean"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 14.69,
+      "interrupted": false,
+      "ru_maxrss": 2067808256,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-head-self-audit.log",
+      "size": 803,
+      "sha256": "7fca9a8e9eaa9ccc011f349eafa109b65a5e65b00599b439b0428b0a166b0269",
+      "argv": [
+        "python3",
+        "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/audit-b5-signatures.py",
+        "--base",
+        "78bde0759ac6cf91c18c09c356fdd07d5613b390",
+        "--target",
+        "HEAD",
+        "--report",
+        "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B5-head-self-audit.json"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 25.347,
+      "interrupted": false,
+      "ru_maxrss": 64471040,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-math-probe-high.log",
+      "size": 4789,
+      "sha256": "f80e3c53de8228ecfb5a3214afb45183919bd71d6c3b695ba99857cfb5fbc0e6",
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "<checkpoints>/B5-math-probe-high.lean"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 110.574,
+      "ru_maxrss": 6628950016,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-math-probe.log",
+      "size": 1658,
+      "sha256": "780fe1151257ff899fe490444f7d04873d687db027318a04a9ed60ad327a99cf",
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "<checkpoints>/B5-math-probe.lean"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 53.345,
+      "ru_maxrss": 3431776256,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-replay.log",
+      "size": 1723,
+      "sha256": "2c79b5a2ac6819e9a8e84ada19817cd5245103b081209e32ad88d74a84a2c9f7",
+      "argv": [
+        "env",
+        "BENITOITE_B5_REPLAY_DIR=../docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean",
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "../docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B5-replay.lean"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 3.545,
+      "interrupted": false,
+      "ru_maxrss": 1960083456,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-signatures-audit.log",
+      "size": 805,
+      "sha256": "67e9f45bb71a0e2e0138a53a1e7f982be07b0669592b9394d3337fba725a0966",
+      "argv": [
+        "python3",
+        "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/audit-b5-signatures.py",
+        "--base",
+        "78bde0759ac6cf91c18c09c356fdd07d5613b390",
+        "--target",
+        "WORKTREE",
+        "--report",
+        "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B5-signatures.json"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 28.432,
+      "interrupted": false,
+      "ru_maxrss": 105693184,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-structure-audit-02.log",
+      "size": 949,
+      "sha256": "8feb8883125848952d5c72a5cd7462bf771932925848b1833e996182afd58422",
+      "argv": [
+        "python3",
+        "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/audit-b5-structure.py",
+        "--base",
+        "78bde0759ac6cf91c18c09c356fdd07d5613b390",
+        "--target",
+        "WORKTREE",
+        "--report",
+        "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B5-structure.json"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 0.512,
+      "interrupted": false,
+      "ru_maxrss": 18792448,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-structure-audit.log",
+      "size": 759,
+      "sha256": "86fe96bfd8ba37d0ea13d8a052b777b5efeb56f1390ac01994a8d2e76522bc5a",
+      "argv": [
+        "python3",
+        "docs/2026-10-30-TODO-022_290_294303_308_309_315_317-refinement-types/r10b/lean/audit-b5-structure.py",
+        "--base",
+        "78bde0759ac6cf91c18c09c356fdd07d5613b390",
+        "--target",
+        "WORKTREE",
+        "--report",
+        "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B5-structure.json"
+      ],
+      "exit": 2,
+      "timeout": false,
+      "wall_seconds": 0.513,
+      "interrupted": false,
+      "ru_maxrss": 8617984,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-trial-01.log",
+      "size": 604,
+      "sha256": "96fcac761ef84b69a79d2b9008abb2c04cbf7b5a424673577558a50280f62cbd",
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "<checkpoints>/B5-trial.lean"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 0.506,
+      "ru_maxrss": 381911040,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-trial-02.log",
+      "size": 529,
+      "sha256": "76eaa37e81efa14d99fc028f9e51d771bea7e95308a606129046462b31abdfd3",
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "<checkpoints>/B5-trial.lean"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 12.14,
+      "ru_maxrss": 2439348224,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-trial-03.log",
+      "size": 402,
+      "sha256": "b2028277c1c6eb299f53bac490850205fa9771a106da4e6f950f739d7c9b3c49",
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "<checkpoints>/B5-trial.lean"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 48.032,
+      "ru_maxrss": 2800664576,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-trial-04.log",
+      "size": 810678,
+      "sha256": "cefbd0588b8d46ea39f7316c0bc0f882b877491423fa308e5fc1b219595827a4",
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "<checkpoints>/B5-trial.lean"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 29.933,
+      "ru_maxrss": 2799714304,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-trial-05.log",
+      "size": 534,
+      "sha256": "b5385ef0d8007da589d9f0dd9d03980a5aed6097624a8654491a83c2b4821dae",
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "<checkpoints>/B5-trial.lean"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 77.024,
+      "ru_maxrss": 3374333952,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-trial-06.log",
+      "size": 62243,
+      "sha256": "746476f525ef1fdfbc140d7092dc865ac3a334db1642899a879b4e393bd111bd",
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "<checkpoints>/B5-trial.lean"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 48.246,
+      "ru_maxrss": 3376496640,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-trial-07.log",
+      "size": 6403,
+      "sha256": "eab08081c0db96ec52e8f3e362ebbe28497e9bef2bf7ebb76dd432747abd2a9b",
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "<checkpoints>/B5-trial.lean"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 60.853,
+      "ru_maxrss": 3422633984,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-trial-08.log",
+      "size": 416,
+      "sha256": "cbe3dbd4c7558f28827b3504da1d47eb3ca14ce5e557b256d0ad82cd3d9f099b",
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "<checkpoints>/B5-trial-frozen.lean"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 12.184,
+      "ru_maxrss": 2630434816,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-trial-09.log",
+      "size": 292,
+      "sha256": "32c87b93e0b8ca1f2aef3508a5527f678c789a0d2ed39d37e52c19c12c2b40ec",
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "<checkpoints>/B5-trial-frozen.lean"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 12.184,
+      "ru_maxrss": 2663415808,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-work-dry-run.log",
+      "size": 1113,
+      "sha256": "7d187a44a0b497e9b48c26621e2ba86fc44e6bc50ccefa09f2ef2799d5b0e0c0",
+      "argv": [
+        "scripts/check.sh",
+        "--level",
+        "work",
+        "--base",
+        "78bde0759ac6cf91c18c09c356fdd07d5613b390",
+        "--dry-run"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 0.507,
+      "interrupted": false,
+      "ru_maxrss": 18350080,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-work.log",
+      "size": 6091,
+      "sha256": "c49c1e76a4e77a96c37370bafdf72641af93f885b062a775907adce7941fbe81",
+      "argv": [
+        "scripts/check.sh",
+        "--level",
+        "work",
+        "--base",
+        "78bde0759ac6cf91c18c09c356fdd07d5613b390",
+        "--only",
+        "formal_build,spec_tally"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 1.013,
+      "interrupted": false,
+      "ru_maxrss": 92880896,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    }
+  ],
+  "withoutMeasurementFooter": [
+    {
+      "log": "B5-delta-probe-03.log",
+      "size": 1424,
+      "sha256": "e8446abf08e11dbaf01ef0f1d2eb3ec017e1c74ba811f3ad350083170c05f6aa"
+    }
+  ],
+  "interruptedTrial": {
+    "log": "B5-delta-probe-03.log",
+    "reason": "任意の値列に対するFloatのδのcbv全展開を中断した。終了130の親だけが終了し、子への手元のシグナルはOperation not permittedで拒否された。ユーザーへ手元での停止を依頼し、22:45:56 UTCには子の終了をlsofで確認した。原因を断定しない。",
+    "creation_time_utc": "2026-11-14T22:16:53.919849+00:00",
+    "interruption_request_seconds": 405.602,
+    "confirmed_no_remaining_processes_utc": "2026-11-14T22:45:56+00:00",
+    "upper_bound_seconds_until_confirmation": 1743,
+    "ru_maxrss": null,
+    "fix": "run-command.pyがSIGINT/SIGTERMを受けて子のプロセス群へ転送し、回収と計時の記録を残す。自己検査で中断130と時間上限124を確認した。Floatのδは既存complete_deltaから供給し、具体的なビットの応答だけを計算する。",
+    "observed_errors": "生ログにはwhnfで4000000 heartbeatに達した誤りが4件ある。回収していないプロセスの終了状態は未確認。"
+  },
+  "note": "試行の期待した反例抽出の失敗と、Gの最終成功を区別する。子を回収できなかった一試行のRSS・正確な終了時刻は未測定で、成功や0秒として数えない。自己検査の子の時間上限は意図したtimeoutであり、Leanの40分上限の超過ではない。",
+  "finalValidationCommands": [
+    {
+      "log": "B5-final-validation-01.log",
+      "size": 1294,
+      "sha256": "f5b00641e105b39397d0b574507255fec3f82853fcbe4987314b1987ede9122f",
+      "argv": [
+        "python3",
+        "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B5-final-validate.py",
+        "--base",
+        "78bde0759ac6cf91c18c09c356fdd07d5613b390",
+        "--checkpoints",
+        "<checkpoints>",
+        "--report",
+        "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B5-final-validation.json"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 1.014,
+      "interrupted": false,
+      "ru_maxrss": 21512192,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    },
+    {
+      "log": "B5-final-validation-02.log",
+      "size": 1291,
+      "sha256": "57a63aed3666fa70b2647eba40bb1cb0bbee3e3521934cdb4462b8bfcb853f57",
+      "argv": [
+        "python3",
+        "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B5-final-validate.py",
+        "--base",
+        "78bde0759ac6cf91c18c09c356fdd07d5613b390",
+        "--checkpoints",
+        "<checkpoints>",
+        "--report",
+        "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B5-final-recheck.json"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 1.523,
+      "interrupted": false,
+      "ru_maxrss": 21708800,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)"
+    }
+  ]
+}

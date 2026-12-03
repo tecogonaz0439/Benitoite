@@ -1,0 +1,235 @@
+[
+  {
+    "path": "crates/benitoite/testdata/types/refinement-e0481-coefficient-representation.diag.json",
+    "old": [
+      {
+        "kind": "check",
+        "severity": "error",
+        "code": "E0481",
+        "message": "the refinement condition needs a coefficient outside the supported range",
+        "primary": {
+          "file": "testdata/types/refinement-e0481-coefficient-representation.bnt",
+          "start": {
+            "line": 4,
+            "column": 10,
+            "offset": 373
+          },
+          "end": {
+            "line": 4,
+            "column": 11,
+            "offset": 374
+          },
+          "label": ""
+        },
+        "secondary": [],
+        "notes": [
+          "coefficients are limited to signed 128-bit integers",
+          "used 6202 of 100000 proof steps for this proof query (limit: the default; counting: proof-steps-v1)"
+        ],
+        "helps": [
+          {
+            "message": "split the condition with an explicit `if` or `match` so that each branch needs smaller coefficients",
+            "edits": []
+          },
+          {
+            "message": "use smaller constants or move the large arithmetic out of the refinement",
+            "edits": []
+          }
+        ]
+      },
+      {
+        "kind": "check",
+        "severity": "error",
+        "code": "E0481",
+        "message": "the refinement condition needs a coefficient outside the supported range",
+        "primary": {
+          "file": "testdata/types/refinement-e0481-coefficient-representation.bnt",
+          "start": {
+            "line": 8,
+            "column": 10,
+            "offset": 555
+          },
+          "end": {
+            "line": 8,
+            "column": 11,
+            "offset": 556
+          },
+          "label": ""
+        },
+        "secondary": [],
+        "notes": [
+          "coefficients are limited to signed 128-bit integers",
+          "used 6202 of 50000 proof steps for this proof query (limit: the function's `@proofSteps` attribute; counting: proof-steps-v1)"
+        ],
+        "helps": [
+          {
+            "message": "split the condition with an explicit `if` or `match` so that each branch needs smaller coefficients",
+            "edits": []
+          },
+          {
+            "message": "use smaller constants or move the large arithmetic out of the refinement",
+            "edits": []
+          }
+        ]
+      }
+    ],
+    "new": [
+      {
+        "kind": "check",
+        "severity": "error",
+        "code": "E0481",
+        "message": "the refinement condition needs a coefficient outside the supported range",
+        "primary": {
+          "file": "testdata/types/refinement-e0481-coefficient-representation.bnt",
+          "start": {
+            "line": 4,
+            "column": 10,
+            "offset": 373
+          },
+          "end": {
+            "line": 4,
+            "column": 11,
+            "offset": 374
+          },
+          "label": ""
+        },
+        "secondary": [],
+        "notes": [
+          "coefficients are limited to signed 128-bit integers",
+          "used 6203 of 100000 proof steps for this proof query (limit: the default; counting: proof-steps-v1)"
+        ],
+        "helps": [
+          {
+            "message": "split the condition with an explicit `if` or `match` so that each branch needs smaller coefficients",
+            "edits": []
+          },
+          {
+            "message": "use smaller constants or move the large arithmetic out of the refinement",
+            "edits": []
+          }
+        ]
+      },
+      {
+        "kind": "check",
+        "severity": "error",
+        "code": "E0481",
+        "message": "the refinement condition needs a coefficient outside the supported range",
+        "primary": {
+          "file": "testdata/types/refinement-e0481-coefficient-representation.bnt",
+          "start": {
+            "line": 8,
+            "column": 10,
+            "offset": 555
+          },
+          "end": {
+            "line": 8,
+            "column": 11,
+            "offset": 556
+          },
+          "label": ""
+        },
+        "secondary": [],
+        "notes": [
+          "coefficients are limited to signed 128-bit integers",
+          "used 6203 of 50000 proof steps for this proof query (limit: the function's `@proofSteps` attribute; counting: proof-steps-v1)"
+        ],
+        "helps": [
+          {
+            "message": "split the condition with an explicit `if` or `match` so that each branch needs smaller coefficients",
+            "edits": []
+          },
+          {
+            "message": "use smaller constants or move the large arithmetic out of the refinement",
+            "edits": []
+          }
+        ]
+      }
+    ],
+    "changes": [
+      {
+        "path": "/0/notes/1",
+        "old": "used 6202 of 100000 proof steps for this proof query (limit: the default; counting: proof-steps-v1)",
+        "new": "used 6203 of 100000 proof steps for this proof query (limit: the default; counting: proof-steps-v1)"
+      },
+      {
+        "path": "/1/notes/1",
+        "old": "used 6202 of 50000 proof steps for this proof query (limit: the function's `@proofSteps` attribute; counting: proof-steps-v1)",
+        "new": "used 6203 of 50000 proof steps for this proof query (limit: the function's `@proofSteps` attribute; counting: proof-steps-v1)"
+      }
+    ],
+    "approved": false
+  },
+  {
+    "path": "crates/benitoite/testdata/types/refinement-o069-standard-signature.diag.json",
+    "old": [
+      {
+        "kind": "check",
+        "severity": "error",
+        "code": "E0474",
+        "message": "the refinement condition is not satisfied",
+        "primary": {
+          "file": "testdata/types/refinement-o069-standard-signature.bnt",
+          "start": {
+            "line": 5,
+            "column": 38,
+            "offset": 148
+          },
+          "end": {
+            "line": 5,
+            "column": 39,
+            "offset": 149
+          },
+          "label": ""
+        },
+        "secondary": [],
+        "notes": [
+          "the given value's type requires `0 < v` here, so the destination's type must guarantee it",
+          "required by argument `f` of `map`",
+          "in parameter `value` of the function type, which is checked in the opposite direction",
+          "known facts: `List.length([0, 1]) = 2`, 1 that refer to call arguments or unnamed values",
+          "counterexample: v = 0"
+        ],
+        "helps": []
+      }
+    ],
+    "new": [
+      {
+        "kind": "check",
+        "severity": "error",
+        "code": "E0474",
+        "message": "the refinement condition is not satisfied",
+        "primary": {
+          "file": "testdata/types/refinement-o069-standard-signature.bnt",
+          "start": {
+            "line": 5,
+            "column": 38,
+            "offset": 148
+          },
+          "end": {
+            "line": 5,
+            "column": 39,
+            "offset": 149
+          },
+          "label": ""
+        },
+        "secondary": [],
+        "notes": [
+          "the given value's type requires `0 < v` here, so the destination's type must guarantee it",
+          "required by argument `f` of `map`",
+          "in parameter `value` of the function type, which is checked in the opposite direction",
+          "known facts: 1 that refer to call arguments or unnamed values",
+          "counterexample: v = 0"
+        ],
+        "helps": []
+      }
+    ],
+    "changes": [
+      {
+        "path": "/0/notes/3",
+        "old": "known facts: `List.length([0, 1]) = 2`, 1 that refer to call arguments or unnamed values",
+        "new": "known facts: 1 that refer to call arguments or unnamed values"
+      }
+    ],
+    "approved": false
+  }
+]

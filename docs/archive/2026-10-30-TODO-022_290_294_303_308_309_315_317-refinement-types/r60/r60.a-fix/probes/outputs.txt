@@ -1,0 +1,127 @@
+== u1-bytes.bnt
+error[E0469]: this expression cannot be used in a refinement type (a function call)
+error: could not check u1-bytes.bnt due to 1 previous error
+exit 2
+== u10-list-set.bnt
+error[E0469]: this expression cannot be used in a refinement type (this expression)
+error[E0469]: this expression cannot be used in a refinement type (a function call)
+error: could not check u10-list-set.bnt due to 2 previous errors
+exit 2
+== u11-float-special.bnt
+error[E0469]: this expression cannot be used in a refinement type (the operator `*`)
+error[E0474]: the refinement condition is not satisfied
+   = note: the destination requires `v < -0.0`
+   = note: required by argument `x` of `g`
+   = note: known facts: none
+   = note: the known facts do not imply the condition; no counterexample was confirmed (an atom in the query has no value in the candidate)
+   = help: check the value at runtime with `Refinement.check` and handle the failure
+   = help: state the needed fact in an annotation where the value is bound
+error[E0474]: the refinement condition is not satisfied
+   = note: the destination requires `v < 3.4e+38f32`
+   = note: required by argument `x` of `h`
+   = note: known facts: none
+   = note: the known facts do not imply the condition; no counterexample was confirmed (an atom in the query has no value in the candidate)
+   = help: check the value at runtime with `Refinement.check` and handle the failure
+   = help: state the needed fact in an annotation where the value is bound
+error[E0474]: the refinement condition is not satisfied
+   = note: the destination requires `v < 1.0e+21`
+   = note: required by argument `x` of `k`
+   = note: known facts: none
+   = note: the known facts do not imply the condition; no counterexample was confirmed (an atom in the query has no value in the candidate)
+   = help: check the value at runtime with `Refinement.check` and handle the failure
+   = help: state the needed fact in an annotation where the value is bound
+error: could not check u11-float-special.bnt due to 4 previous errors
+exit 2
+== u12-char-escape.bnt
+error[E0474]: the refinement condition is not satisfied
+   = note: the destination requires `v <> '\n'`
+   = note: required by argument `c` of `f`
+   = note: known facts: none
+   = note: the known facts do not imply the condition; no counterexample was confirmed (a key of the candidate cannot be realized)
+   = note: building concrete values for some terms of the condition is not supported, so a counterexample cannot be confirmed
+   = help: check the value at runtime with `Refinement.check` and handle the failure
+   = help: state the needed fact in an annotation where the value is bound
+error[E0474]: the refinement condition is not satisfied
+   = note: the destination requires `v <> "\u{1b}[0m"`
+   = note: required by argument `s` of `g`
+   = note: known facts: none
+   = note: the known facts do not imply the condition; no counterexample was confirmed (a key of the candidate cannot be realized)
+   = note: building concrete values for some terms of the condition is not supported, so a counterexample cannot be confirmed
+   = help: check the value at runtime with `Refinement.check` and handle the failure
+   = help: state the needed fact in an annotation where the value is bound
+error: could not check u12-char-escape.bnt due to 2 previous errors
+exit 2
+== u2-bytes-length.bnt
+error[E0474]: the refinement condition is not satisfied
+   = note: the destination requires `Bytes.length(b) = 0`
+   = note: required by argument `x` of `f`
+   = note: known facts: none
+   = note: the known facts do not imply the condition; no counterexample was confirmed (a key of the candidate cannot be realized)
+   = note: building concrete values for some terms of the condition is not supported, so a counterexample cannot be confirmed
+   = help: check the value at runtime with `Refinement.check` and handle the failure
+   = help: state the needed fact in an annotation where the value is bound
+error: could not check u2-bytes-length.bnt due to 1 previous error
+exit 2
+== u3-map.bnt
+error[E0469]: this expression cannot be used in a refinement type (a function call)
+error: could not check u3-map.bnt due to 1 previous error
+exit 2
+== u4-map-size.bnt
+error[E0474]: the refinement condition is not satisfied
+   = note: the destination requires `Map.size(m) = 0`
+   = note: required by argument `x` of `f`
+   = note: known facts: none
+   = note: the known facts do not imply the condition; no counterexample was confirmed (the candidate needs a non-empty collection)
+   = help: check the value at runtime with `Refinement.check` and handle the failure
+   = help: state the needed fact in an annotation where the value is bound
+error: could not check u4-map-size.bnt due to 1 previous error
+exit 2
+== u5-decimal-arith.bnt
+error[E0474]: the refinement condition is not satisfied
+   = note: the destination requires `1.5m < v`
+   = note: the returned value must match the declared return type
+   = note: known facts: `0.0m < x`
+   = note: the known facts do not imply the condition; no counterexample was confirmed (an atom in the query has no value in the candidate)
+   = help: check the value at runtime with `Refinement.check` and handle the failure
+   = help: state the needed fact in an annotation where the value is bound
+error[E0474]: the refinement condition is not satisfied
+   = note: the destination requires `v < 100.0m`
+   = note: the returned value must match the declared return type
+   = note: known facts: none
+   = note: the known facts do not imply the condition; no counterexample was confirmed (an atom in the query has no value in the candidate)
+   = help: check the value at runtime with `Refinement.check` and handle the failure
+   = help: state the needed fact in an annotation where the value is bound
+error: could not check u5-decimal-arith.bnt due to 2 previous errors
+exit 2
+== u6-path-member.bnt
+error[E0474]: the refinement condition is not satisfied
+   = note: the destination requires `Scope.pathMatches(pattern: "/data/**", path: v)`
+   = note: required by argument `p` of `f`
+   = note: known facts: none
+   = note: the known facts do not imply the condition; no counterexample was confirmed (a key of the candidate cannot be realized)
+   = note: building concrete values for some terms of the condition is not supported, so a counterexample cannot be confirmed
+   = help: check the value at runtime with `Refinement.check` and handle the failure
+   = help: state the needed fact in an annotation where the value is bound
+error: could not check u6-path-member.bnt due to 1 previous error
+exit 2
+== u7-host-member.bnt
+error[E0474]: the refinement condition is not satisfied
+   = note: the destination requires `Scope.hostMatches(pattern: "*.example.com", host: v)`
+   = note: required by argument `h` of `f`
+   = note: known facts: none
+   = note: the known facts do not imply the condition; no counterexample was confirmed (a key of the candidate cannot be realized)
+   = note: building concrete values for some terms of the condition is not supported, so a counterexample cannot be confirmed
+   = help: check the value at runtime with `Refinement.check` and handle the failure
+   = help: state the needed fact in an annotation where the value is bound
+error: could not check u7-host-member.bnt due to 1 previous error
+exit 2
+== u8-endpoint.bnt
+error[E0303]: `Scope` has no member `endpointMatches`
+   = note: `Scope` has: `checkEndpoint`, `checkHost`, `checkPath`, `checkPathIn`, `checkPathInAt`, `endpointHost`, `endpointHostPattern`, `endpointMaximumPort`, `endpointMinimumPort`, `endpointPort`, `host`, `hostMatches`, `hostPattern`, `path`, `pathInValue`, `pathMatches`, `pathPattern`, `widenPathIn`
+error: could not check u8-endpoint.bnt due to 1 previous error
+exit 2
+== u9-path-scope.bnt
+error[E0303]: `Scope` has no member `pathText`
+   = note: `Scope` has: `checkEndpoint`, `checkHost`, `checkPath`, `checkPathIn`, `checkPathInAt`, `endpointHost`, `endpointHostPattern`, `endpointMaximumPort`, `endpointMinimumPort`, `endpointPort`, `host`, `hostMatches`, `hostPattern`, `path`, `pathInValue`, `pathMatches`, `pathPattern`, `widenPathIn`
+error: could not check u9-path-scope.bnt due to 1 previous error
+exit 2

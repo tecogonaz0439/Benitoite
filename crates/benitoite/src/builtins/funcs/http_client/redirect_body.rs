@@ -1,4 +1,4 @@
-//! 3xx の本体を、ureq のリダイレクト処理より前に検査する（設計書 03-09「失敗の種類」）。
+//! 3xx の本体を、ureq のリダイレクト処理より前に検査する（設計書 03-09「Failure kinds」）。
 
 use std::io;
 use std::time::Instant;
@@ -76,7 +76,7 @@ impl<T: Transport> Transport for CheckedTransport<T> {
 
     fn await_input(&mut self, timeout: NextTimeout) -> Result<bool, ureq::Error> {
         // 非追従の応答は通常の本体の読取りが検査する。読み捨てる追従応答に
-        // 特有の失敗・上限へ変えない（設計書 03-09「クライアント」）。
+        // 特有の失敗・上限へ変えない（設計書 03-09「Client」）。
         if !self.check_redirects {
             return self.inner.await_input(timeout);
         }
@@ -181,7 +181,7 @@ impl<T> CheckedTransport<T> {
                         .size
                         .saturating_add(u64::try_from(decoded).unwrap_or(u64::MAX));
                     // 読み捨てる本体は言語の値を作らない。上限超過は応答を得られない
-                    // 失敗として Other にする（設計書 03-09「クライアント」）。
+                    // 失敗として Other にする（設計書 03-09「Client」）。
                     if self.size > crate::runtime::MAX_STRING_BYTES {
                         return Err(ureq::Error::BodyExceedsLimit(
                             crate::runtime::MAX_STRING_BYTES,

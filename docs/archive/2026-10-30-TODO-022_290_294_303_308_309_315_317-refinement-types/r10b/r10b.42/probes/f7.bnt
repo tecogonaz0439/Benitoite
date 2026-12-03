@@ -1,0 +1,13 @@
+data PosBox
+  Box(Integer{v | 0 < v})
+end data
+
+function unwrap(box: PosBox) -> Integer{v | 0 < v}
+  match box with
+    case PosBox.Box(value) -> return value
+  end match
+end function
+
+function main() -> Unit
+  ()
+end function

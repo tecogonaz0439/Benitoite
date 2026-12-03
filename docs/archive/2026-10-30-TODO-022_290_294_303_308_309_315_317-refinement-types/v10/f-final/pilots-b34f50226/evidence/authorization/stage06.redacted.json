@@ -1,0 +1,167 @@
+{
+  "candidateCommit": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "candidateTree": "498a7086df56c14e50801f92925781d4a398b79f",
+  "reviewer": "Codex（取りまとめ）",
+  "date": "2026-12-02",
+  "complete": true,
+  "scope": "V10.06の三機ビルド・中央のprepareと事前17段。",
+  "builds": {
+    "mpgz690edgew": {
+      "exit": 0,
+      "receiptSha256": "9bd39382b31bc3fec7fb2457797498f79c46dac6926bf6b97885450a54edd8b7"
+    },
+    "intelmacmini": {
+      "exit": 0,
+      "receiptSha256": "b5bc80943144d57976f4485f70464c9cd4f264e5b3083c67e938e4b8a16d0f33"
+    },
+    "m1macmini": {
+      "exit": 0,
+      "receiptSha256": "8018a5fccb69b6f6c5aa6d0af40c6dc319b300cb982546769622d803e1638711"
+    }
+  },
+  "planSha256": "ed3674a6c83cc282667a44a6746a51e4badfb997f78c2cf190b17360ae3bb17f",
+  "prepareReceiptSha256": "e9efa7f6c0bba29292f9284a83d7148eec3a963468ceca2c57cb9bb1921e5ed8",
+  "prepareArchiveSha256": "e916774cd24655038adeb60da5e86ede6e8d1f8013f04b0f0f6b474ad3cf649f",
+  "sourceIndependentReadbackSha256": "c61ff8e9c199ff734da17f8c125d757dcb91c9dc32fa971783771b91fa45739b",
+  "preflightSummarySha256": "57db592caf302786b63e2605a78b7c1961d283ea8ef74dc3bb6f6210804e18a1",
+  "prepareExports": 12,
+  "outcomeLogsIncludingCopies": 24,
+  "osAndMonitorExitZero": true,
+  "stages": [
+    {
+      "id": "interval",
+      "state": "finished",
+      "exit": 0,
+      "wallSeconds": 0.407
+    },
+    {
+      "id": "s10-capture",
+      "state": "finished",
+      "exit": 0,
+      "wallSeconds": 434.156
+    },
+    {
+      "id": "above-run",
+      "state": "finished",
+      "exit": 0,
+      "wallSeconds": 236.817
+    },
+    {
+      "id": "above-count",
+      "state": "finished",
+      "exit": 0,
+      "wallSeconds": 25.729
+    },
+    {
+      "id": "width-independent",
+      "state": "finished",
+      "exit": 0,
+      "wallSeconds": 36.789
+    },
+    {
+      "id": "named-independent",
+      "state": "finished",
+      "exit": 0,
+      "wallSeconds": 106.448
+    },
+    {
+      "id": "extensible-independent",
+      "state": "finished",
+      "exit": 0,
+      "wallSeconds": 139.947
+    },
+    {
+      "id": "try-independent",
+      "state": "finished",
+      "exit": 0,
+      "wallSeconds": 119.374
+    },
+    {
+      "id": "batch2-independent",
+      "state": "finished",
+      "exit": 0,
+      "wallSeconds": 29.767
+    },
+    {
+      "id": "batch3-independent",
+      "state": "finished",
+      "exit": 0,
+      "wallSeconds": 46.284
+    },
+    {
+      "id": "batch4-independent",
+      "state": "finished",
+      "exit": 0,
+      "wallSeconds": 92.573
+    },
+    {
+      "id": "range-independent",
+      "state": "finished",
+      "exit": 0,
+      "wallSeconds": 19.767
+    },
+    {
+      "id": "certificate-scan",
+      "state": "finished",
+      "exit": 0,
+      "wallSeconds": 12.801
+    },
+    {
+      "id": "proof-recheck",
+      "state": "finished",
+      "exit": 0,
+      "wallSeconds": 38.388
+    },
+    {
+      "id": "record-projection",
+      "state": "finished",
+      "exit": 0,
+      "wallSeconds": 4.958
+    },
+    {
+      "id": "proof-rust-clippy",
+      "state": "finished",
+      "exit": 0,
+      "wallSeconds": 44.912
+    },
+    {
+      "id": "proof-rust-test",
+      "state": "finished",
+      "exit": 0,
+      "wallSeconds": 3.466
+    }
+  ],
+  "limitsGiBAndSwap0": {
+    "24": 16,
+    "64": 1
+  },
+  "above": {
+    "inputs": 5,
+    "queries": 56
+  },
+  "surface": {
+    "inputs": 1951,
+    "groups": {
+      "golden": 951,
+      "random": 1000
+    },
+    "parts": 68,
+    "row_kinds": {
+      "program": 1951,
+      "definition": 41948,
+      "implementation": 10023
+    },
+    "fixed_matched": {
+      "golden": 1193,
+      "random": 50778
+    }
+  },
+  "namedReference": {
+    "inputs": 1951,
+    "definitions": 74127,
+    "coverage": 22535
+  },
+  "namedFinalExecuted": false,
+  "adoptedFormalParts": [],
+  "fullAuthorization": false
+}

@@ -1,0 +1,7 @@
+# 段14の開始目録
+
+基準 `02aab22dc`。編集前のgit grep `checkClausesAt|ClausesSoundAt|clauseSig|clauseSyntaxCheck|opName|opDicts|consRanges|BodyTyR|bodyResult`。234行、直接58モジュール、直接集合を除く下流410モジュール。字句件数は意味上の読者・帰納の腕とは区別する。
+
+操作頭はCheckArguments/CheckOpenArgumentsと両ExprHeadSound、推論は共有headを利用する。節はCheck/CheckOpenと両CollectionSound、Guideによる帰納の入力を両SoundBase/Soundが供給する。支持はCheckSource/CheckSupport、形成と範囲写像はCheckOpenFormation/CheckOpenRangeSupport、閉じた本体との接続はCheckDeclarations/CheckOpenDeclarations/CheckDeclarationsSoundを調べる。
+
+旧閉判断には範囲束縛節がなく、BodyTyR []は段12aで開判断も受ける。一般の閉入口は空の範囲文脈の開いた有限導出へ接続し、旧閉判断の系を保持する。

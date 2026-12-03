@@ -1,0 +1,19 @@
+# 段11の形式化の変更ファイル
+
+- `formal/Benitoite.lean`
+- `formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean`
+- `formal/Benitoite/Release/Refinement/Surface/MethodBodyRangeExamples.lean`
+- `formal/Benitoite/Release/Refinement/Surface/MethodRangeCheck.lean`
+- `formal/Benitoite/Release/Refinement/Surface/MethodRangeExamples.lean`
+- `formal/Benitoite/Release/Refinement/Surface/OpenMethodRangeExamples.lean`
+- `formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean`
+- `formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean`
+- `formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean`
+- `formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSequence.lean`
+- `formal/Benitoite/Release/Refinement/Surface/PredicateSimulationProgram.lean`
+- `formal/Benitoite/Release/Refinement/Surface/Program.lean`
+- `formal/Benitoite/Release/Refinement/Surface/Property1Calls.lean`
+- `formal/Benitoite/Release/Refinement/Surface/Rules.lean`
+- `formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean`
+- `formal/Benitoite/Release/Refinement/Surface/Theorems.lean`
+- `formal/Benitoite/Release/Refinement/SurfaceLibrary.lean`

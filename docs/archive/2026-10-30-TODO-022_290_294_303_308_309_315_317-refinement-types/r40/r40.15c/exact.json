@@ -1,0 +1,36 @@
+[
+  {
+    "name": "refinement-exact",
+    "command": [
+      "cargo",
+      "test",
+      "-p",
+      "benitoite",
+      "--test",
+      "refinement_domains",
+      "--",
+      "--exact",
+      "unresolved_refinement_types_require_annotations"
+    ],
+    "filter": null,
+    "status": 0,
+    "seconds": 2.661320583
+  },
+  {
+    "name": "golden-exact",
+    "command": [
+      "cargo",
+      "test",
+      "-p",
+      "benitoite",
+      "--test",
+      "golden",
+      "--",
+      "--exact",
+      "golden_suite"
+    ],
+    "filter": "refine-context-undetermined",
+    "status": 0,
+    "seconds": 0.4769245
+  }
+]

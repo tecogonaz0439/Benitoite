@@ -1,0 +1,13 @@
+移動の定義・全証明・署名が同一: RangeCommute.lean → RangeCommuteBase.lean (55定理)
+移動の定義・全証明・署名が同一: Surface/OpenRangeRename.lean → RangeValueShift.lean (15定理)
+既存の署名の変更: 62件、追加は代入像・捕捉・閉包・値の範囲閉性だけ
+開始版とファイル全体が同一: 22件（規則・主な言明・旧入力・信頼条件）
+下層のimport閉包: RangeValueShift: 186、SubstTyping・表層moduleへの依存なし
+下層のimport閉包: RangeCommuteBase: 191、SubstTyping・表層moduleへの依存なし
+下層のimport閉包: RangeScopedCode: 192、SubstTyping・表層moduleへの依存なし
+下層のimport閉包: ValueSubstRanges: 206、SubstTyping・表層moduleへの依存なし
+新規3moduleは既定のBenitoiteのimport閉包内
+公開17入口・私用の相互証明10判断: 全像の範囲閉性の前提あり
+写し: text の例のブロックは開始版と同一
+01-12の値・計算の代入の写し: Leanの完全な署名と一致
+判定: OK

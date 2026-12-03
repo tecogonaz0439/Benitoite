@@ -5,7 +5,7 @@ import Benitoite.Release.TypeSubstLemmas
 # エフェクトの集合と型の包含の基本の補題
 
 契約名を持つ関数型について、包含・置換・変数移動で同じ名前の並びを保持する。
-型付けの基礎となる包含の性質を示す（設計書 01-12「型付け規則」）。
+型付けの基礎となる包含の性質を示す（設計書 01-12「Typing rules」）。
 -/
 
 namespace Benitoite.Release

@@ -1,0 +1,29 @@
+SAME whole-file MainStatements.lean sha256=875777b82c4d3bd789b30408a7e53440c1127c4c3b1bb3514f8a638673351ba8
+SAME whole-file MainTheorems.lean sha256=8417f0bafe1a88f842c57c9aa51b14c523cec86b34f2054373fb6d9e1463b8de
+SAME whole-file MainEffects.lean sha256=6206a47f96aa1187ae88b662bbd1c76f58d988bafe11688eb58a3c2c6a130f9e
+SAME whole-file Typing.lean sha256=7f26fcd9df8e1de9b1b3925b4ee7061bca9fd2ada57d1fe34d46b27ea3ab16a6
+SAME whole-file Semantics.lean sha256=5f994dff7a4c1f83a13efb25e85241e400eb4a47a38b0afb3bc96b18868f6532
+SAME whole-file Step.lean sha256=b3de55a7f70058bdc5b30b9a0792a8186d850accd12f6d74541e5d67d9b44096
+SAME whole-file External.lean sha256=24b051ba16895b58f984defa62cc70d71609bca023c84bc9130574364edb71aa
+SAME whole-file Surface/Rules.lean sha256=c12c3e2a754dea7f09a9de4b6c41532ef5b03aec54adef6c9b258d9f2a90fc1f
+SAME whole-file Surface/OpenSurface.lean sha256=1fc889c1afc47880159db8ceaba01c3c30154b1c04425343139b233740e5073b
+SAME statement Surface/Theorems.lean:desugar_typed
+SAME statement Surface/PredicateSimulationForward.lean:StateRel.forward
+SAME statement Surface/PredicateSimulationForward.lean:Setting.forward
+SAME statement Surface/PredicateSimulationBackward.lean:StateRel.backward
+SAME statement Surface/PredicateSimulationBackward.lean:Setting.backward
+SAME statement Surface/CheckAccept.lean:checkProgramAccepted_sound
+SAME statement Surface/Property1.lean:HasTypeQ.desugar
+SAME statement Surface/OpenSurfaceProperty1.lean:HasTypeQ.desugar
+SAME statement Surface/ScopedProof.lean:HasTypeQ.scoped_ranges
+SAME statement Surface/OpenSurfaceScoped.lean:HasTypeQ.scoped
+SAME statement Surface/CheckExprCallSound.lean:callDirectValues_step
+SAME statement Surface/CheckExprCallSound.lean:callExternal_step
+SAME statement Surface/CheckOpenExprCallSound.lean:callDirectValues_step
+SAME statement Surface/CheckOpenExprCallSound.lean:callExternal_step
+SAME statement Surface/MethodRangeExamples.lean:call_typed
+SAME statement Surface/Monad2Examples.lean:generic_body
+PASS: main statements, core typing rules, desugar_typed, checkProgramAccepted_sound
+real 0.27
+user 0.13
+sys 0.10

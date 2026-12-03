@@ -1,0 +1,7 @@
+type PosOpt = Option[Integer{v | 0 < v}]
+function g(n: Integer) -> PosOpt
+  return Option.Some(n)
+end function
+function main() -> Unit
+  ()
+end function

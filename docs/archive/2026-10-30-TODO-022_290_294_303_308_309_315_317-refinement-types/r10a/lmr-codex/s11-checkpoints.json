@@ -1,0 +1,157 @@
+[
+  {
+    "checkpoint": "s11-101.patch",
+    "run": "s11-closed-target-03",
+    "build_finished": "2026-11-13T15:22:06.631660+09:00",
+    "wall_seconds": 0.727,
+    "bytes": 37300,
+    "sha256": "b5692621540ff7e946c0bf62fd21e1b64cfa71e885eb14b7fb5383fb577d50e0",
+    "command": [
+      "lake",
+      "build",
+      "Benitoite.Release.Refinement.Surface.Property1Calls"
+    ]
+  },
+  {
+    "checkpoint": "s11-201.patch",
+    "run": "s11-open-02",
+    "build_finished": "2026-11-13T15:22:19.764422+09:00",
+    "wall_seconds": 0.5,
+    "bytes": 40143,
+    "sha256": "873de95e434ab87378e20f91bafc08c4dd6ebf7cb3f88838e54f6efb12aa3f9e",
+    "command": [
+      "lake",
+      "build",
+      "Benitoite.Release.Refinement.Surface.OpenSurface",
+      "Benitoite.Release.Refinement.Surface.OpenSurfaceSequence"
+    ]
+  },
+  {
+    "checkpoint": "s11-202.patch",
+    "run": "s11-open-04",
+    "build_finished": "2026-11-13T15:23:14.756919+09:00",
+    "wall_seconds": 24.909,
+    "bytes": 41461,
+    "sha256": "966848d8e5e6a8ba63a1667891e11e5a8b5d3e902152fdc1610e0f147ab7ce81",
+    "command": [
+      "lake",
+      "build",
+      "Benitoite.Release.Refinement.Surface.OpenSurfaceCalls",
+      "Benitoite.Release.Refinement.Surface.OpenSurfaceScoped"
+    ]
+  },
+  {
+    "checkpoint": "s11-001.patch",
+    "run": "s11-target-range-check",
+    "build_finished": "2026-11-13T15:23:39.642408+09:00",
+    "wall_seconds": 0.475,
+    "bytes": 41461,
+    "sha256": "966848d8e5e6a8ba63a1667891e11e5a8b5d3e902152fdc1610e0f147ab7ce81",
+    "command": [
+      "lake",
+      "build",
+      "Benitoite.Release.Refinement.Surface.MethodRangeCheck"
+    ]
+  },
+  {
+    "checkpoint": "s11-102.patch",
+    "run": "s11-closed-target-07",
+    "build_finished": "2026-11-13T15:26:20.648024+09:00",
+    "wall_seconds": 0.709,
+    "bytes": 53151,
+    "sha256": "01bc2dda39ba34c9f123adfd997152f96b73e6abddffdceb4da977110ac19ac6",
+    "command": [
+      "lake",
+      "build",
+      "Benitoite.Release.Refinement.Surface.MethodRangeExamples"
+    ]
+  },
+  {
+    "checkpoint": "s11-301.patch",
+    "run": "s11-target-bodies-03",
+    "build_finished": "2026-11-13T15:27:05.415838+09:00",
+    "wall_seconds": 116.949,
+    "bytes": 59293,
+    "sha256": "cbfdb47d5d6884d0949db36273587feeca0c4bbb141bd7cae168da23c61296f3",
+    "command": [
+      "lake",
+      "build",
+      "Benitoite.Release.Refinement.Surface.Program",
+      "Benitoite.Release.Refinement.Surface.Theorems",
+      "Benitoite.Release.Refinement.Surface.CheckDeclarationBase",
+      "Benitoite.Release.Refinement.SurfaceLibrary",
+      "Benitoite.Release.Refinement.Surface.Monad2Examples"
+    ]
+  },
+  {
+    "checkpoint": "s11-203.patch",
+    "run": "s11-open-07",
+    "build_finished": "2026-11-13T15:27:33.096150+09:00",
+    "wall_seconds": 1.075,
+    "bytes": 64359,
+    "sha256": "5f00c3ca93c865e10f6274614151fac030f5752e3e27346d2caf6f8c547f0e1b",
+    "command": [
+      "lake",
+      "build",
+      "Benitoite.Release.Refinement.Surface.OpenMethodRangeExamples"
+    ]
+  },
+  {
+    "checkpoint": "s11-103.patch",
+    "run": "s11-closed-target-09",
+    "build_finished": "2026-11-13T15:28:51.987346+09:00",
+    "wall_seconds": 0.605,
+    "bytes": 66515,
+    "sha256": "f1702b74a8ca419afcbfc8a422fbaf825880797e9b85327c29c29871f177c343",
+    "command": [
+      "lake",
+      "build",
+      "Benitoite.Release.Refinement.Surface.MethodRangeExamples",
+      "Benitoite.Release.Refinement.Surface.ScopedProof"
+    ]
+  },
+  {
+    "checkpoint": "s11-204.patch",
+    "run": "s11-open-10",
+    "build_finished": "2026-11-13T15:29:03.182499+09:00",
+    "wall_seconds": 1.077,
+    "bytes": 66274,
+    "sha256": "6a96c6a4353dd51099a7a8ec07a43f2cba9396ee641da1b0dd51928cea2a4743",
+    "command": [
+      "lake",
+      "build",
+      "Benitoite.Release.Refinement.Surface.OpenMethodRangeExamples"
+    ]
+  },
+  {
+    "checkpoint": "s11-002.patch",
+    "run": "s11-target-combined",
+    "build_finished": "2026-11-13T15:29:50.226811+09:00",
+    "wall_seconds": 3.936,
+    "bytes": 66274,
+    "sha256": "6a96c6a4353dd51099a7a8ec07a43f2cba9396ee641da1b0dd51928cea2a4743",
+    "command": [
+      "lake",
+      "build",
+      "Benitoite.Release.Refinement.Surface.MethodRangeCheck",
+      "Benitoite.Release.Refinement.Surface.MethodRangeExamples",
+      "Benitoite.Release.Refinement.Surface.OpenMethodRangeExamples",
+      "Benitoite.Release.Refinement.Surface.MethodBodyRangeExamples",
+      "Benitoite.Release.Refinement.Surface.ScopedProof",
+      "Benitoite.Release.Refinement.Surface.OpenSurfaceScoped"
+    ]
+  },
+  {
+    "checkpoint": "s11-003.patch",
+    "run": "s11-target-predicate-program",
+    "build_finished": "2026-11-13T15:35:17.408603+09:00",
+    "wall_seconds": 1.174,
+    "bytes": 67245,
+    "sha256": "3412b0f2228a9bc07b892c4396188f36ac89ede4ac27314c195b068712807d9d",
+    "command": [
+      "lake",
+      "build",
+      "Benitoite.Release.Refinement.Surface.PredicateSimulationProgram"
+    ]
+  }
+]

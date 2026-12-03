@@ -1,5 +1,6 @@
-//! パターンの検査: 網羅性、選ばれない分岐、必ず照合するパターン（設計書 02-05「本体の後の検査」、01-05）。
+//! パターンの検査: 網羅性、選ばれない分岐、必ず照合するパターン（設計書 02-05「Post-body checks」、01-05）。
 
+use std::borrow::Cow;
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::hash::{DefaultHasher, Hash, Hasher};
 
@@ -8,6 +9,8 @@ use super::limits::{
 };
 use crate::base::{BindingId, ModuleId};
 use crate::modules::ModuleTable;
+use crate::types::builtin::{BuiltinTypeId as B, RangeIndex};
+use crate::types::refine::{Measure, Pred, Term, TermVar};
 
 /// 本体からパッケージ外にある、将来の形を考慮する ADT の集合。
 /// 型表を複製せず、一つのソース照合の間は同じ集合を参照する。
@@ -56,7 +59,7 @@ pub enum Pat {
 pub struct ArmPats {
     /// コンマで並べた選択肢
     pub alts: Vec<Pat>,
-    /// ガードを持つか。ガードの付いた分岐の行は、後の分岐を覆うものに数えない（02-05「本体の後の検査」）
+    /// ガードを持つか。ガードの付いた分岐の行は、後の分岐を覆うものに数えない（02-05「Post-body checks」）
     pub guarded: bool,
 }
 
@@ -69,7 +72,7 @@ pub enum MatchIssue {
         future_types: BTreeSet<BindingId>,
     },
     /// `arm` 番目の分岐の `alt` 番目の選択肢（どちらも 0 から数える）は選ばれない。
-    /// `covered_by` は覆っている前の分岐の番号（昇順。02-05「本体の後の検査」の選び方）
+    /// `covered_by` は覆っている前の分岐の番号（昇順。02-05「Post-body checks」の選び方）
     Unreachable {
         arm: usize,
         alt: usize,
@@ -79,7 +82,7 @@ pub enum MatchIssue {
 
 use crate::types::{AdtTable, Ty};
 
-/// 仕事量の予算を超えて判定をやめたこと（設計書 02-05「本体の後の検査」）。
+/// 仕事量の予算を超えて判定をやめたこと（設計書 02-05「Post-body checks」）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Undecided;
 
@@ -229,6 +232,8 @@ impl<'a> Search<'a> {
                     pending.push(&f.ret);
                     pending.extend(&f.effects.failures);
                 }
+                // パターンの形は基の型で決まる。
+                Ty::Refined(r) => pending.push(r.base()),
                 Ty::Param(_) | Ty::Rigid { .. } => {}
             }
         }
@@ -278,8 +283,282 @@ fn pattern_cost<'p>(
     Ok((cells, bytes))
 }
 
+/// 篩型の長さの初期領域として扱う最大の長さ。
+///
+/// Lean の `initialDomain` は `.integer n` の `n` をそのまま長さの問いにするので、
+/// 大きな `n` は問いの列をその長さだけ作る。処理系では問いの列と反例の表示を
+/// 有界に保つため、これを超える長さを「判定できない」として扱い、値を取りこぼした
+/// 網羅と判定しない（`InitialDomain.length` の枝の Lean より狭い点）。
+const MAX_DOMAIN_LENGTH: usize = 1 << 10;
+
+/// 網羅性の初期の領域（Lean の `Coverage.InitialDomain`）。
+///
+/// 照合する式の型の**頂上の篩**だけから選び、分岐や腕の事実（文脈）は読まない
+/// （`L/Coverage.lean` の `initialDomain`。設計書 02-05「Post-body checks」）。
+/// 篩を読まない形は `Plain` として、従来どおり元の型で行列を判定する。
+enum InitialDomain<'a> {
+    /// 篩を読まない通常の行列判定。基の型は元の型のまま。
+    Plain,
+    /// 値を持たない型 `a{v | false}`。どのパターンも値を持たない。
+    Empty,
+    /// 月の範囲 `1 <= v and v <= 12` を持つ整数。
+    Month(&'a Ty),
+    /// 非空のリスト `0 < List.length(v)`。
+    Nonempty(&'a Ty),
+    /// 長さが閉じた整数 `n` に等しいリスト。
+    Length(&'a Ty, usize),
+    /// 長さが負の整数に等しいリスト。値を持たないが、Lean の判定は空のリストの
+    /// 問いを残す（`exactLengthPattern n.toNat` が `[]` になる）。
+    LengthNegative(&'a Ty),
+}
+
+/// 型の頂上の篩から初期の領域を選ぶ。
+///
+/// 述語は構文で比べる（Lean の `predEq`）。連言は右に入れ子に正規化されており、
+/// 月の範囲は `and` の二つの葉として現れる。
+fn initial_domain(ty: &Ty) -> Result<InitialDomain<'_>, Undecided> {
+    let Ty::Refined(refined) = ty else {
+        return Ok(InitialDomain::Plain);
+    };
+    let base = refined.base();
+    let pred = refined.pred();
+    // 空の篩は基の型によらず値を持たない。
+    if matches!(pred, Pred::False) {
+        return Ok(InitialDomain::Empty);
+    }
+    if let Ty::Con(TyCon::Builtin(id), args, index) = base {
+        // 範囲の添字を持つ型は Lean の `Ty.base` ではないので、篩を読まない形として扱う。
+        let plain_index = *index == RangeIndex::TOP;
+        if *id == B::INTEGER && args.is_empty() && plain_index && is_month_predicate(pred) {
+            return Ok(InitialDomain::Month(base));
+        }
+        if *id == B::LIST && args.len() == 1 && plain_index {
+            if is_nonempty_predicate(pred) {
+                return Ok(InitialDomain::Nonempty(base));
+            }
+            if let Some(n) = length_predicate(pred) {
+                if n < 0 {
+                    return Ok(InitialDomain::LengthNegative(base));
+                }
+                let Ok(n) = usize::try_from(n) else {
+                    return Err(Undecided);
+                };
+                if n > MAX_DOMAIN_LENGTH {
+                    return Err(Undecided);
+                }
+                return Ok(InitialDomain::Length(base, n));
+            }
+        }
+    }
+    Ok(InitialDomain::Plain)
+}
+
+/// 篩で網羅と判定した `match` か（初期の領域が `Plain` でないか）。
+///
+/// 判定の木への変換は、この形の `match` と `bind` だけに値の届かない枝を許す。
+/// `Plain` の `match` では、今までどおり行の無い枝を処理系の不具合にする。
+pub(super) fn narrowed_domain(ty: &Ty) -> bool {
+    match initial_domain(ty) {
+        Ok(InitialDomain::Plain) | Err(Undecided) => false,
+        Ok(_) => true,
+    }
+}
+
+/// 月の範囲の述語 `1 <= v and v <= 12` か。
+fn is_month_predicate(pred: &Pred) -> bool {
+    let Pred::And(left, right) = pred else {
+        return false;
+    };
+    matches!(
+        (&**left, &**right),
+        (
+            Pred::Le(Term::Integer(1), Term::Var(TermVar::Bound(0))),
+            Pred::Le(Term::Var(TermVar::Bound(0)), Term::Integer(12))
+        )
+    )
+}
+
+/// 非空のリストの述語 `0 < List.length(v)` か。
+fn is_nonempty_predicate(pred: &Pred) -> bool {
+    matches!(
+        pred,
+        Pred::Lt(Term::Integer(0), Term::Measure(Measure::ListLength, measured))
+            if matches!(**measured, Term::Var(TermVar::Bound(0)))
+    )
+}
+
+/// 長さの等号 `List.length(v) = n` の `n`。他の形は `None`。
+fn length_predicate(pred: &Pred) -> Option<i128> {
+    let Pred::Eq(Term::Measure(Measure::ListLength, measured), Term::Integer(n)) = pred else {
+        return None;
+    };
+    matches!(**measured, Term::Var(TermVar::Bound(0))).then_some(*n)
+}
+
+impl<'a> InitialDomain<'a> {
+    /// 行列の判定に渡す基の型。空の領域は値を持たないので `None`。
+    ///
+    /// 篩を読まない形は元の型（篩を含む）をそのまま使う。四つの形は Lean の
+    /// `InitialDomain.baseType` と同じく基の型を使う。
+    fn base_type(&self, ty: &'a Ty) -> Option<&'a Ty> {
+        match self {
+            Self::Plain => Some(ty),
+            Self::Empty => None,
+            Self::Month(base)
+            | Self::Nonempty(base)
+            | Self::Length(base, _)
+            | Self::LengthNegative(base) => Some(*base),
+        }
+    }
+
+    /// 初期の領域を表す問いのパターン（Lean の `InitialDomain.query`）。
+    fn query(&self) -> Pat {
+        match self {
+            Self::Plain | Self::Empty => Pat::Wild,
+            Self::Month(_) => month_pattern(),
+            Self::Nonempty(_) => nonempty_pattern(),
+            Self::Length(_, n) => exact_length_pattern(*n),
+            Self::LengthNegative(_) => empty_list_pattern(),
+        }
+    }
+
+    /// 候補のパターンを初期の領域へ制限する（Lean の `InitialDomain.target`）。
+    ///
+    /// `None` は、そのパターンが初期の領域の値を持たないことを示す。篩を読まない形は
+    /// 元のパターンをそのまま返し、腕ごとの複製を作らない。
+    fn target<'p>(&self, pat: &'p Pat) -> Option<Cow<'p, Pat>> {
+        match self {
+            Self::Plain => Some(Cow::Borrowed(pat)),
+            Self::Empty | Self::LengthNegative(_) => None,
+            Self::Month(_) => month_target(pat).map(Cow::Owned),
+            Self::Nonempty(_) => nonempty_target(pat).map(Cow::Owned),
+            Self::Length(_, n) => length_target(*n, pat).map(Cow::Owned),
+        }
+    }
+}
+
+/// 月の範囲のパターン（Lean の `monthPattern`）。
+fn month_pattern() -> Pat {
+    Pat::IntegerRange(1, 12)
+}
+
+/// 非空のリストのパターン `[_, ..]`（Lean の `headRestPattern`）。
+fn nonempty_pattern() -> Pat {
+    Pat::List {
+        before: vec![Pat::Wild],
+        rest: true,
+        after: Vec::new(),
+    }
+}
+
+/// 長さが `n` に等しいリストのパターン（Lean の `exactLengthPattern`）。
+fn exact_length_pattern(n: usize) -> Pat {
+    Pat::List {
+        before: vec![Pat::Wild; n],
+        rest: false,
+        after: Vec::new(),
+    }
+}
+
+/// 空のリストのパターン。
+fn empty_list_pattern() -> Pat {
+    Pat::List {
+        before: Vec::new(),
+        rest: false,
+        after: Vec::new(),
+    }
+}
+
+/// 月の初期の領域へ候補を制限する（Lean の `monthTarget`）。
+fn month_target(pat: &Pat) -> Option<Pat> {
+    match pat {
+        Pat::Wild => Some(month_pattern()),
+        Pat::Integer(n) => {
+            if (1..=12).contains(n) {
+                Some(pat.clone())
+            } else {
+                None
+            }
+        }
+        Pat::IntegerRange(lo, hi) => {
+            let lo = (*lo).max(1);
+            let hi = (*hi).min(12);
+            (lo <= hi).then_some(Pat::IntegerRange(lo, hi))
+        }
+        Pat::Character(_)
+        | Pat::String(_)
+        | Pat::Boolean(_)
+        | Pat::Unit
+        | Pat::Ctor { .. }
+        | Pat::CharacterRange(..)
+        | Pat::List { .. } => Some(pat.clone()),
+    }
+}
+
+/// 非空のリストの初期の領域へ候補を制限する（Lean の `InitialDomain.target` の
+/// `.nonempty` の枝）。
+fn nonempty_target(pat: &Pat) -> Option<Pat> {
+    match pat {
+        Pat::Wild => Some(nonempty_pattern()),
+        Pat::List {
+            before,
+            rest: false,
+            after,
+        } if before.is_empty() && after.is_empty() => None,
+        Pat::List {
+            before,
+            rest: true,
+            after,
+        } if before.is_empty() && after.is_empty() => Some(nonempty_pattern()),
+        Pat::Ctor { .. }
+        | Pat::Integer(_)
+        | Pat::Character(_)
+        | Pat::String(_)
+        | Pat::Boolean(_)
+        | Pat::Unit
+        | Pat::IntegerRange(..)
+        | Pat::CharacterRange(..)
+        | Pat::List { .. } => Some(pat.clone()),
+    }
+}
+
+/// 長さ `n` の初期の領域へ候補を制限する（Lean の `InitialDomain.target` の
+/// `.length` の枝）。制限した候補は長さを問いの形に合わせて埋める。
+fn length_target(n: usize, pat: &Pat) -> Option<Pat> {
+    match pat {
+        Pat::Wild => Some(exact_length_pattern(n)),
+        Pat::List {
+            before,
+            rest,
+            after,
+        } => {
+            let count = before.len().saturating_add(after.len());
+            let fits = if *rest { count <= n } else { count == n };
+            if !fits {
+                return None;
+            }
+            let mut args = before.clone();
+            args.resize(n.saturating_sub(after.len()), Pat::Wild);
+            args.extend(after.iter().cloned());
+            Some(Pat::List {
+                before: args,
+                rest: false,
+                after: Vec::new(),
+            })
+        }
+        Pat::Character(_)
+        | Pat::String(_)
+        | Pat::Boolean(_)
+        | Pat::Unit
+        | Pat::Ctor { .. }
+        | Pat::Integer(_)
+        | Pat::IntegerRange(..)
+        | Pat::CharacterRange(..) => Some(pat.clone()),
+    }
+}
+
 /// 公開の交換結果は抽象的な形を保ち、ソース診断だけで具体的な整数を選ぶ。
-/// （設計書 02-05「本体の後の検査」）。
+/// （設計書 02-05「Post-body checks」）。
 pub(super) fn check_match_diagnostic(
     scrutinee: &Ty,
     arms: &[ArmPats],
@@ -321,13 +600,22 @@ fn check_match_with(
     adts: &AdtTable,
     search: &mut Search,
 ) -> Result<MatchCheck, Undecided> {
+    let domain = initial_domain(scrutinee)?;
     let mut issues = Vec::new();
     let mut covering = Vec::new();
     let mut rows = Vec::new();
     for (arm, a) in arms.iter().enumerate() {
         let previous_len = rows.len();
         for (alt, pat) in a.alts.iter().enumerate() {
-            if useful(scrutinee, &rows, pat, adts, search)?.is_none() {
+            // 初期の領域の値を持たないパターンは、先行の腕がなくても選ばれない。
+            // 行にはそのまま積み、後の腕の被覆の判定から外さない。
+            let covered = match (domain.target(pat), domain.base_type(scrutinee)) {
+                (Some(target), Some(base)) => {
+                    useful(base, &rows, target.as_ref(), adts, search)?.is_none()
+                }
+                (Some(_), None) | (None, _) => true,
+            };
+            if covered {
                 let positions = covering_alternatives(scrutinee, arms, arm, alt, adts, search)?;
                 let mut covered_by = positions
                     .iter()
@@ -343,7 +631,7 @@ fn check_match_with(
                     covered_by,
                 });
             }
-            // 同じ分岐の前の選択肢はガードによらず後の選択肢を覆う（01-05「選ばれない分岐の検査」）。
+            // 同じ分岐の前の選択肢はガードによらず後の選択肢を覆う（01-05「Unreachable branch checking」）。
             pattern_cost(std::iter::once(pat), search)?;
             rows.push(pat.clone());
         }
@@ -351,7 +639,12 @@ fn check_match_with(
             rows.truncate(previous_len);
         }
     }
-    if let Some(witness) = useful(scrutinee, &rows, &Pat::Wild, adts, search)? {
+    let witness = match domain.base_type(scrutinee) {
+        Some(base) => useful(base, &rows, &domain.query(), adts, search)?,
+        // 空の領域は値を持たないので、空の腕も網羅する。
+        None => None,
+    };
+    if let Some(witness) = witness {
         issues.push(MatchIssue::NonExhaustive {
             witness: witness.text,
             future_types: witness.future_types,
@@ -372,7 +665,20 @@ pub fn check_binding(
     view: &CoverageView,
 ) -> Result<BindingCheck, Undecided> {
     let mut search = Search::new(MAX_COVERAGE_WORK, view);
-    let witness = useful(ty, std::slice::from_ref(pat), &Pat::Wild, adts, &mut search)?;
+    let domain = initial_domain(ty)?;
+    // 束縛の左辺も、照合する値の型の初期の領域で判定する（Lean の
+    // `irrefutableWithView` は `domainReport` を読む）。空の領域はどのパターンも
+    // 反例を持たない。
+    let witness = match domain.base_type(ty) {
+        Some(base) => useful(
+            base,
+            std::slice::from_ref(pat),
+            &domain.query(),
+            adts,
+            &mut search,
+        )?,
+        None => None,
+    };
     let future_types = witness
         .as_ref()
         .map(|w| w.future_types.clone())
@@ -384,10 +690,10 @@ pub fn check_binding(
     })
 }
 
-use crate::types::{TyCon, builtin::BuiltinTypeId as B};
+use crate::types::TyCon;
 
 // 区間と長さも構成子と同じ特殊化で扱う。各列で行列と候補の両方から境界を求める
-// （設計書 02-05「本体の後の検査」）。
+// （設計書 02-05「Post-body checks」）。
 #[derive(Clone)]
 enum Shape {
     Ctor {
@@ -556,7 +862,7 @@ fn shapes(
         Ty::Con(TyCon::Builtin(b), _, _) if *b == B::INTEGER || *b == B::CHARACTER => {
             let character = *b == B::CHARACTER;
             // 整列した端点を一度だけ走査し、各最小区間の被覆を活動区間数で求める。
-            // max64+1 は i128 のまま保ち、Integer の値へ戻さない（02-05「本体の後の検査」）。
+            // max64+1 は i128 のまま保ち、Integer の値へ戻さない（02-05「Post-body checks」）。
             search.enumerate(column.len().saturating_mul(2).saturating_add(4))?;
             let mut events = Vec::new();
             for p in column {
@@ -659,6 +965,8 @@ fn shapes(
             });
             result
         }
+        // パターンの形は基の型で決まる。
+        Ty::Refined(r) => return shapes(r.base(), column, adts, search),
         Ty::Con(..) | Ty::Fn(_) | Ty::Param(_) | Ty::App(..) | Ty::Rigid { .. } => {
             vec![Shape::Other]
         }
@@ -826,7 +1134,7 @@ fn usefulness(
     search: &mut Search,
 ) -> Result<Option<Vec<Witness>>, Undecided> {
     // 再帰の戻り先を明示したスタックに置く。深い構成子やリストでも、鍵の複製と
-    // ハッシュの再帰を探索の再帰と重ねない（07-03「テストの設計の原則」の深い入力）。
+    // ハッシュの再帰を探索の再帰と重ねない（07-03「Test design principles」の深い入力）。
     let mut pending = Vec::new();
     let mut step = enter(input, adts, search)?;
     loop {
@@ -909,7 +1217,7 @@ fn enter(mut input: SearchInput, adts: &AdtTable, search: &mut Search) -> Result
     search.charge(1)?;
     // Lean の usefulFuel と同じく、長さの違う行を被覆と記憶の判定より先に除く。
     input.matrix.retain(|row| row.len() == input.query.len());
-    // 不整合は有用の側に倒し、問いの形を返す（02-05「本体の後の検査」）。
+    // 不整合は有用の側に倒し、問いの形を返す（02-05「Post-body checks」）。
     if input.types.len() != input.query.len() {
         return Ok(Step::Done(input.fallback(adts)));
     }
@@ -1167,6 +1475,14 @@ fn covering_alternatives(
     let Some(target) = arms.get(arm).and_then(|a| a.alts.get(alt)) else {
         return Ok(vec![]);
     };
+    // 初期の領域の値を持たない候補は、先行の腕がなくても選ばれない。
+    let domain = initial_domain(ty)?;
+    let Some(base) = domain.base_type(ty) else {
+        return Ok(vec![]);
+    };
+    let Some(target) = domain.target(target) else {
+        return Ok(vec![]);
+    };
     let previous = arms
         .iter()
         .enumerate()
@@ -1181,17 +1497,25 @@ fn covering_alternatives(
         })
         .collect::<Vec<_>>();
     for (position, p) in &previous {
-        if useful(ty, std::slice::from_ref(*p), target, adts, search)?.is_none() {
+        if useful(
+            base,
+            std::slice::from_ref(*p),
+            target.as_ref(),
+            adts,
+            search,
+        )?
+        .is_none()
+        {
             return Ok(vec![*position]);
         }
     }
     let mut rows = vec![];
     for (k, (_, p)) in previous.iter().enumerate() {
         rows.push((*p).clone());
-        if useful(ty, &rows, target, adts, search)?.is_none() {
+        if useful(base, &rows, target.as_ref(), adts, search)?.is_none() {
             let mut positions = vec![];
             for (position, p) in previous.iter().take(k.saturating_add(1)) {
-                if overlaps(ty, p, target, adts, search)? {
+                if overlaps(base, p, target.as_ref(), adts, search)? {
                     positions.push(*position);
                 }
             }
@@ -1205,7 +1529,7 @@ fn covering_alternatives(
 mod tests {
     // 公開の判定 API の契約を表で確かめる。型検査の例だけでは、合成による被覆の
     // 最小の接頭辞と、長さごとの前後の要素の対応の誤りを区別できない。
-    // 期待値を独立に書き、本番の差し込み口を増やさない（設計書 07-03「テストの設計の原則」）。
+    // 期待値を独立に書き、本番の差し込み口を増やさない（設計書 07-03「Test design principles」）。
     #![allow(
         clippy::unwrap_used,
         clippy::indexing_slicing,
@@ -1567,7 +1891,7 @@ mod tests {
             vec![unreachable(1, 0, &[0])]
         );
     }
-    // spec: 01-05 選ばれない分岐の検査
+    // spec: 01-05 Unreachable branch checking
     #[test]
     fn guarded_alternatives_cover_only_later_alternatives_in_the_same_arm() {
         let ty = builtin(B::INTEGER);
@@ -1600,7 +1924,7 @@ mod tests {
             assert_eq!(checked_issues(&ty, &arms, &table), expected);
         }
     }
-    // spec: 02-05 本体の後の検査
+    // spec: 02-05 Post-body checks
     #[test]
     fn inconsistent_constructor_matrices_remain_useful() {
         let (ty, table) = option();

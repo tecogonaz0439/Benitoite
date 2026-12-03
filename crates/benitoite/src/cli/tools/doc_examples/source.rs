@@ -1,5 +1,5 @@
 //! docの本文・仮想入力と元ソースのUTF-8位置の対応
-//! （設計書 02-02「docの位置対応」、07-04「01-12 との対応」）。
+//! （設計書 02-02「Position mapping for doc comments」、07-04「Correspondence with 01-12」）。
 
 use std::ops::Range;
 
@@ -77,29 +77,32 @@ impl SourceMap {
 
     /// 一次・補助位置を元ソースへ戻す。別のファイルの位置はそのまま保つ。
     pub fn map_span(&self, virtual_file: FileId, span: Span) -> Span {
+        match self.map_span_checked(virtual_file, span) {
+            Some(mapped) => mapped,
+            None => self.fallback,
+        }
+    }
+
+    /// 確認の出どころを元の一節にまとめないため、不正な位置は失敗として返す
+    /// （設計書 06-04「Doc examples」）。
+    pub(in crate::cli) fn map_span_checked(
+        &self,
+        virtual_file: FileId,
+        span: Span,
+    ) -> Option<Span> {
         if span.file != virtual_file {
-            return span;
+            return Some(span);
         }
-        let Some(start) = usize::try_from(span.start.0).ok() else {
-            return self.fallback;
-        };
-        let Some(end) = usize::try_from(span.end.0).ok() else {
-            return self.fallback;
-        };
+        let start = usize::try_from(span.start.0).ok()?;
+        let end = usize::try_from(span.end.0).ok()?;
         if start > end || end > self.length {
-            return self.fallback;
+            return None;
         }
-        let Some(start_pos) = self.point(start, false) else {
-            return self.fallback;
-        };
-        let Some(end_pos) = self.point(end, start != end) else {
-            return self.fallback;
-        };
-        Span {
+        Some(Span {
             file: self.fallback.file,
-            start: start_pos,
-            end: end_pos,
-        }
+            start: self.point(start, false)?,
+            end: self.point(end, start != end)?,
+        })
     }
 
     fn range(&self, range: Range<usize>) -> Span {

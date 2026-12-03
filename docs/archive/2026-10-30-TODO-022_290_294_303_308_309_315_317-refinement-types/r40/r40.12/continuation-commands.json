@@ -1,0 +1,307 @@
+[
+  {
+    "name": "lib-list",
+    "cmd": "cargo test -p benitoite --lib -- --list",
+    "env": {},
+    "rc": 0,
+    "seconds": 6.08
+  },
+  {
+    "name": "refinement_domains-list",
+    "cmd": "cargo test -p benitoite --test refinement_domains -- --list",
+    "env": {},
+    "rc": 0,
+    "seconds": 3.97
+  },
+  {
+    "name": "desugar_export-list",
+    "cmd": "cargo test -p benitoite --test desugar_export -- --list",
+    "env": {},
+    "rc": 0,
+    "seconds": 1.77
+  },
+  {
+    "name": "runtime_builtins-list",
+    "cmd": "cargo test -p benitoite --test runtime_builtins -- --list",
+    "env": {},
+    "rc": 0,
+    "seconds": 1.83
+  },
+  {
+    "name": "stdlib_doc_examples-list",
+    "cmd": "cargo test -p benitoite --test stdlib_doc_examples -- --list",
+    "env": {},
+    "rc": 0,
+    "seconds": 1.48
+  },
+  {
+    "name": "declarations-list",
+    "cmd": "cargo test -p benitoite --test declarations -- --list",
+    "env": {},
+    "rc": 0,
+    "seconds": 2.18
+  },
+  {
+    "name": "checked_args-list",
+    "cmd": "cargo test -p benitoite --test checked_args -- --list",
+    "env": {},
+    "rc": 0,
+    "seconds": 1.36
+  },
+  {
+    "name": "golden-list",
+    "cmd": "cargo test -p benitoite --test golden -- --list",
+    "env": {},
+    "rc": 0,
+    "seconds": 1.85
+  },
+  {
+    "name": "property_library-list",
+    "cmd": "cargo test -p benitoite --test property_library -- --list",
+    "env": {},
+    "rc": 0,
+    "seconds": 1.51
+  },
+  {
+    "name": "typeck-tests-refinement-range_projection_signatures_match_lean",
+    "cmd": "cargo test -p benitoite --lib -- --exact typeck::tests::refinement::range_projection_signatures_match_lean",
+    "env": {},
+    "rc": 0,
+    "seconds": 0.32
+  },
+  {
+    "name": "typeck-tests-refinement-checked_names_denote_lean_refined_types",
+    "cmd": "cargo test -p benitoite --lib -- --exact typeck::tests::refinement::checked_names_denote_lean_refined_types",
+    "env": {},
+    "rc": 0,
+    "seconds": 0.27
+  },
+  {
+    "name": "typeck-tests-refinement-range_checked_records_match_lean_predicates",
+    "cmd": "cargo test -p benitoite --lib -- --exact typeck::tests::refinement::range_checked_records_match_lean_predicates",
+    "env": {},
+    "rc": 0,
+    "seconds": 0.74
+  },
+  {
+    "name": "typeck-effects-tests-all_standard_library_sources_are_checked_without_diagnostics",
+    "cmd": "cargo test -p benitoite --lib -- --exact typeck::effects::tests::all_standard_library_sources_are_checked_without_diagnostics",
+    "env": {},
+    "rc": 0,
+    "seconds": 0.44
+  },
+  {
+    "name": "ir-desugar-tests-all_stdlib_sources_and_module_definition_order_and_names",
+    "cmd": "cargo test -p benitoite --lib -- --exact ir::desugar::tests::all_stdlib_sources_and_module_definition_order_and_names",
+    "env": {},
+    "rc": 0,
+    "seconds": 0.49
+  },
+  {
+    "name": "resolve-tests-all_stdlib_sources_resolve",
+    "cmd": "cargo test -p benitoite --lib -- --exact resolve::tests::all_stdlib_sources_resolve",
+    "env": {},
+    "rc": 0,
+    "seconds": 0.21
+  },
+  {
+    "name": "pipeline-tests-cli_entry_checks_reachable_standard_bodies_only",
+    "cmd": "cargo test -p benitoite --lib -- --exact pipeline::tests::cli_entry_checks_reachable_standard_bodies_only",
+    "env": {},
+    "rc": 0,
+    "seconds": 0.21
+  },
+  {
+    "name": "typeck-tests-variance-inferred_variances_verify",
+    "cmd": "cargo test -p benitoite --lib -- --exact typeck::tests::variance::inferred_variances_verify",
+    "env": {},
+    "rc": 0,
+    "seconds": 0.21
+  },
+  {
+    "name": "refinement_domains-range_checked_projection_facts_follow_lean_entry",
+    "cmd": "cargo test -p benitoite --test refinement_domains -- --exact range_checked_projection_facts_follow_lean_entry",
+    "env": {},
+    "rc": 0,
+    "seconds": 0.8
+  },
+  {
+    "name": "refinement_domains-range_checked_type_positions_follow_lean_entry",
+    "cmd": "cargo test -p benitoite --test refinement_domains -- --exact range_checked_type_positions_follow_lean_entry",
+    "env": {},
+    "rc": 0,
+    "seconds": 0.91
+  },
+  {
+    "name": "refinement_domains-range_get_matches_the_retained_list_index",
+    "cmd": "cargo test -p benitoite --test refinement_domains -- --exact range_get_matches_the_retained_list_index",
+    "env": {},
+    "rc": 0,
+    "seconds": 0.32
+  },
+  {
+    "name": "refinement_domains-range_integer_boundaries_and_error_show_are_preserved",
+    "cmd": "cargo test -p benitoite --test refinement_domains -- --exact range_integer_boundaries_and_error_show_are_preserved",
+    "env": {},
+    "rc": 0,
+    "seconds": 0.32
+  },
+  {
+    "name": "stdlib_doc_examples-standard_doc_examples_behave_as_written",
+    "cmd": "cargo test -p benitoite --test stdlib_doc_examples -- --exact standard_doc_examples_behave_as_written",
+    "env": {},
+    "rc": 0,
+    "seconds": 1.45
+  },
+  {
+    "name": "runtime_builtins-checked_lists_preserve_inputs_and_error_boundaries",
+    "cmd": "cargo test -p benitoite --test runtime_builtins -- --exact checked_lists_preserve_inputs_and_error_boundaries",
+    "env": {},
+    "rc": 0,
+    "seconds": 0.44
+  },
+  {
+    "name": "runtime_builtins-checked_lists_share_elements_and_map_effects_in_order",
+    "cmd": "cargo test -p benitoite --test runtime_builtins -- --exact checked_lists_share_elements_and_map_effects_in_order",
+    "env": {},
+    "rc": 0,
+    "seconds": 0.37
+  },
+  {
+    "name": "desugar_export-batch3-export_batch3_range",
+    "cmd": "cargo test -p benitoite --test desugar_export -- --exact batch3::export_batch3_range",
+    "env": {},
+    "rc": 0,
+    "seconds": 0.61
+  },
+  {
+    "name": "desugar_export-batch3-export_batch4_checked_lists",
+    "cmd": "cargo test -p benitoite --test desugar_export -- --exact batch3::export_batch4_checked_lists",
+    "env": {},
+    "rc": 0,
+    "seconds": 1.15
+  },
+  {
+    "name": "desugar_export-export_interval_identity",
+    "cmd": "cargo test -p benitoite --test desugar_export -- --exact export_interval_identity",
+    "env": {},
+    "rc": 0,
+    "seconds": 5.71
+  },
+  {
+    "name": "desugar_export-export_interval_manifest",
+    "cmd": "cargo test -p benitoite --test desugar_export -- --exact export_interval_manifest",
+    "env": {},
+    "rc": 0,
+    "seconds": 9.92
+  },
+  {
+    "name": "desugar_export-interval-export_interval_range",
+    "cmd": "cargo test -p benitoite --test desugar_export -- --exact interval::export_interval_range",
+    "env": {},
+    "rc": 0,
+    "seconds": 4.34
+  },
+  {
+    "name": "desugar_export-interval-vm-export_interval_vm",
+    "cmd": "cargo test -p benitoite --test desugar_export -- --exact interval::vm::export_interval_vm",
+    "env": {},
+    "rc": 0,
+    "seconds": 4.62
+  },
+  {
+    "name": "declarations-checked_lists_hide_representation_and_bind_indices_to_their_list",
+    "cmd": "cargo test -p benitoite --test declarations -- --exact checked_lists_hide_representation_and_bind_indices_to_their_list",
+    "env": {},
+    "rc": 0,
+    "seconds": 1.01
+  },
+  {
+    "name": "checked_args-range_checked_integer_hides_all_representation_operations",
+    "cmd": "cargo test -p benitoite --test checked_args -- --exact range_checked_integer_hides_all_representation_operations",
+    "env": {},
+    "rc": 0,
+    "seconds": 0.38
+  },
+  {
+    "name": "golden-opaque-equality",
+    "cmd": "cargo test -p benitoite --test golden -- --exact golden_suite",
+    "env": {
+      "BENITOITE_GOLDEN_FILTER": "test/opaque-wrapper-equality.bnt"
+    },
+    "rc": 101,
+    "seconds": 0.38
+  },
+  {
+    "name": "golden-opaque-key",
+    "cmd": "cargo test -p benitoite --test golden -- --exact golden_suite",
+    "env": {
+      "BENITOITE_GOLDEN_FILTER": "test/opaque-wrapper-key.bnt"
+    },
+    "rc": 0,
+    "seconds": 0.56
+  },
+  {
+    "name": "refinement_domains-all",
+    "cmd": "cargo test -p benitoite --test refinement_domains",
+    "env": {},
+    "rc": 0,
+    "seconds": 8.44
+  },
+  {
+    "name": "desugar_export-all",
+    "cmd": "cargo test -p benitoite --test desugar_export",
+    "env": {},
+    "rc": 0,
+    "seconds": 16.49
+  },
+  {
+    "name": "property_library-all",
+    "cmd": "cargo test -p benitoite --test property_library",
+    "env": {},
+    "rc": 0,
+    "seconds": 8.11
+  },
+  {
+    "name": "golden-all",
+    "cmd": "cargo test -p benitoite --test golden",
+    "env": {},
+    "rc": 101,
+    "seconds": 81.92
+  },
+  {
+    "name": "interval-all",
+    "cmd": "cargo test -p benitoite --lib -- typeck::interval",
+    "env": {},
+    "rc": 0,
+    "seconds": 44.35
+  },
+  {
+    "name": "build",
+    "cmd": "cargo build -p benitoite --all-targets",
+    "env": {},
+    "rc": 0,
+    "seconds": 30.83
+  },
+  {
+    "name": "clippy",
+    "cmd": "cargo clippy -p benitoite --all-targets -- -D warnings",
+    "env": {},
+    "rc": 0,
+    "seconds": 20.63
+  },
+  {
+    "name": "fmt",
+    "cmd": "cargo fmt --all -- --check",
+    "env": {},
+    "rc": 0,
+    "seconds": 10.46
+  },
+  {
+    "name": "lib-all",
+    "cmd": "cargo test -p benitoite --lib",
+    "env": {},
+    "rc": 101,
+    "seconds": 141.38
+  }
+]

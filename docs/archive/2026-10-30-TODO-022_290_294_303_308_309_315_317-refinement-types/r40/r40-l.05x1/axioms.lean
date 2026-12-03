@@ -1,0 +1,53 @@
+import Benitoite.Release.Refinement.StandardMapSizeRelations
+import Benitoite.Release.Refinement.MainEffects
+import Benitoite.Release.Refinement.Surface.CheckAccept
+
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.size
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.length
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.sizePredicate
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.setPredicate
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.removePredicate
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.projectionPredicate
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.API
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.API.base
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.API.name
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.API.predicate
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.API.signature
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.sizeSignature
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.setSignature
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.removeSignature
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.keysSignature
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.valuesSignature
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.signature_erases
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.API.tel
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.api_tel
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.size_eval
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.set_eval
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.remove_eval
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.projection_eval
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.size_value
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.set_value
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.remove_value
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.projection_value
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.size_response
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.set_response
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.remove_response
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.keys_response
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.values_response
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.response
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.lookup
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.lookup_name
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.withSignatures
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.withSignatures_delta
+#print axioms Benitoite.Release.Refinement.StandardMapSizeRelations.withSignatures_sig
+#print axioms Benitoite.Release.Refinement.preservation
+#print axioms Benitoite.Release.Refinement.steps_preservation
+#print axioms Benitoite.Release.Refinement.progress
+#print axioms Benitoite.Release.Refinement.step_sound
+#print axioms Benitoite.Release.Refinement.initial_typing
+#print axioms Benitoite.Release.Refinement.step_target_sound
+#print axioms Benitoite.Release.Refinement.reachable_target_sound
+#print axioms Benitoite.Release.Refinement.reachable_target_sound_event
+#print axioms Benitoite.Release.Refinement.effect_soundness
+#print axioms Benitoite.Release.Refinement.effect_soundness_noLamNames
+#print axioms Benitoite.Release.Refinement.Surface.CheckAccept.checkProgramAccepted_sound

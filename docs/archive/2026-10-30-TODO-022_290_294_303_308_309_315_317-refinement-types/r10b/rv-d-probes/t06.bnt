@@ -1,0 +1,13 @@
+data Shape
+  Circle(Float)
+  Square(Float)
+end data
+function app(p: function(value: Shape) -> Boolean{v | v = true}) -> Unit
+  ()
+end function
+function f() -> Unit
+  app(p: lambda(value) Shape.isCircle(value) end lambda)
+end function
+function main() -> Unit
+  ()
+end function

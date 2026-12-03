@@ -1,0 +1,1291 @@
+import Benitoite.Unofficial.Range
+function part0() -> Unit
+ bind result0 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x0 <- match result0 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result1 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x1 <- match result1 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result2 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x2 <- match result2 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result3 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x3 <- match result3 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result4 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x4 <- match result4 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result5 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x5 <- match result5 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result6 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x6 <- match result6 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result7 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x7 <- match result7 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result8 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x8 <- match result8 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result9 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x9 <- match result9 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result10 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x10 <- match result10 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result11 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x11 <- match result11 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result12 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x12 <- match result12 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result13 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x13 <- match result13 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result14 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x14 <- match result14 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result15 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x15 <- match result15 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result16 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x16 <- match result16 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result17 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x17 <- match result17 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result18 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x18 <- match result18 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result19 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x19 <- match result19 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result20 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x20 <- match result20 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result21 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x21 <- match result21 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result22 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x22 <- match result22 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result23 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x23 <- match result23 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result24 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x24 <- match result24 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result25 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x25 <- match result25 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result26 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x26 <- match result26 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result27 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x27 <- match result27 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result28 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x28 <- match result28 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result29 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x29 <- match result29 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result30 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x30 <- match result30 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result31 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x31 <- match result31 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result32 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x32 <- match result32 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result33 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x33 <- match result33 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result34 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x34 <- match result34 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result35 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x35 <- match result35 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result36 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x36 <- match result36 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result37 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x37 <- match result37 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result38 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x38 <- match result38 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result39 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x39 <- match result39 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result40 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x40 <- match result40 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result41 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x41 <- match result41 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result42 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x42 <- match result42 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result43 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x43 <- match result43 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result44 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x44 <- match result44 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result45 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x45 <- match result45 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result46 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x46 <- match result46 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result47 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x47 <- match result47 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result48 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x48 <- match result48 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result49 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x49 <- match result49 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result50 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x50 <- match result50 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result51 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x51 <- match result51 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result52 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x52 <- match result52 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result53 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x53 <- match result53 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result54 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x54 <- match result54 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result55 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x55 <- match result55 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result56 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x56 <- match result56 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result57 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x57 <- match result57 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result58 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x58 <- match result58 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result59 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x59 <- match result59 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result60 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x60 <- match result60 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result61 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x61 <- match result61 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result62 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x62 <- match result62 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result63 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x63 <- match result63 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+end function
+function part1() -> Unit
+ bind result64 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x64 <- match result64 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result65 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x65 <- match result65 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result66 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x66 <- match result66 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result67 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x67 <- match result67 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result68 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x68 <- match result68 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result69 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x69 <- match result69 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result70 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x70 <- match result70 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result71 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x71 <- match result71 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result72 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x72 <- match result72 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result73 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x73 <- match result73 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result74 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x74 <- match result74 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result75 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x75 <- match result75 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result76 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x76 <- match result76 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result77 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x77 <- match result77 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result78 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x78 <- match result78 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result79 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x79 <- match result79 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result80 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x80 <- match result80 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result81 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x81 <- match result81 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result82 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x82 <- match result82 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result83 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x83 <- match result83 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result84 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x84 <- match result84 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result85 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x85 <- match result85 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result86 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x86 <- match result86 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result87 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x87 <- match result87 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result88 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x88 <- match result88 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result89 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x89 <- match result89 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result90 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x90 <- match result90 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result91 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x91 <- match result91 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result92 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x92 <- match result92 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result93 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x93 <- match result93 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result94 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x94 <- match result94 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result95 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x95 <- match result95 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result96 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x96 <- match result96 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result97 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x97 <- match result97 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result98 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x98 <- match result98 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result99 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x99 <- match result99 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result100 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x100 <- match result100 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result101 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x101 <- match result101 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result102 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x102 <- match result102 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result103 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x103 <- match result103 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result104 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x104 <- match result104 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result105 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x105 <- match result105 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result106 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x106 <- match result106 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result107 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x107 <- match result107 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result108 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x108 <- match result108 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result109 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x109 <- match result109 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result110 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x110 <- match result110 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result111 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x111 <- match result111 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result112 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x112 <- match result112 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result113 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x113 <- match result113 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result114 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x114 <- match result114 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result115 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x115 <- match result115 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result116 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x116 <- match result116 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result117 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x117 <- match result117 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result118 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x118 <- match result118 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result119 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x119 <- match result119 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result120 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x120 <- match result120 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result121 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x121 <- match result121 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result122 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x122 <- match result122 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result123 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x123 <- match result123 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result124 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x124 <- match result124 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result125 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x125 <- match result125 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result126 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x126 <- match result126 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result127 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x127 <- match result127 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+end function
+function part2() -> Unit
+ bind result128 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x128 <- match result128 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result129 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x129 <- match result129 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result130 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x130 <- match result130 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result131 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x131 <- match result131 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result132 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x132 <- match result132 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result133 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x133 <- match result133 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result134 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x134 <- match result134 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result135 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x135 <- match result135 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result136 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x136 <- match result136 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result137 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x137 <- match result137 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result138 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x138 <- match result138 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result139 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x139 <- match result139 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result140 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x140 <- match result140 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result141 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x141 <- match result141 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result142 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x142 <- match result142 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result143 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x143 <- match result143 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result144 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x144 <- match result144 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result145 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x145 <- match result145 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result146 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x146 <- match result146 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result147 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x147 <- match result147 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result148 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x148 <- match result148 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result149 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x149 <- match result149 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result150 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x150 <- match result150 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result151 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x151 <- match result151 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result152 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x152 <- match result152 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result153 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x153 <- match result153 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result154 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x154 <- match result154 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result155 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x155 <- match result155 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result156 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x156 <- match result156 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result157 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x157 <- match result157 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result158 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x158 <- match result158 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result159 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x159 <- match result159 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result160 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x160 <- match result160 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result161 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x161 <- match result161 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result162 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x162 <- match result162 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result163 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x163 <- match result163 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result164 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x164 <- match result164 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result165 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x165 <- match result165 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result166 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x166 <- match result166 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result167 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x167 <- match result167 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result168 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x168 <- match result168 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result169 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x169 <- match result169 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result170 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x170 <- match result170 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result171 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x171 <- match result171 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result172 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x172 <- match result172 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result173 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x173 <- match result173 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result174 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x174 <- match result174 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result175 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x175 <- match result175 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result176 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x176 <- match result176 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result177 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x177 <- match result177 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result178 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x178 <- match result178 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result179 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x179 <- match result179 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result180 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x180 <- match result180 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result181 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x181 <- match result181 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result182 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x182 <- match result182 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result183 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x183 <- match result183 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result184 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x184 <- match result184 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result185 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x185 <- match result185 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result186 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x186 <- match result186 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result187 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x187 <- match result187 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result188 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x188 <- match result188 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result189 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x189 <- match result189 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result190 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x190 <- match result190 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result191 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x191 <- match result191 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+end function
+function part3() -> Unit
+ bind result192 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x192 <- match result192 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result193 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x193 <- match result193 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result194 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x194 <- match result194 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result195 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x195 <- match result195 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result196 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x196 <- match result196 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result197 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x197 <- match result197 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result198 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x198 <- match result198 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result199 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x199 <- match result199 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result200 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x200 <- match result200 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result201 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x201 <- match result201 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result202 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x202 <- match result202 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result203 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x203 <- match result203 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result204 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x204 <- match result204 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result205 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x205 <- match result205 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result206 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x206 <- match result206 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result207 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x207 <- match result207 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result208 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x208 <- match result208 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result209 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x209 <- match result209 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result210 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x210 <- match result210 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result211 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x211 <- match result211 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result212 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x212 <- match result212 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result213 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x213 <- match result213 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result214 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x214 <- match result214 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result215 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x215 <- match result215 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result216 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x216 <- match result216 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result217 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x217 <- match result217 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result218 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x218 <- match result218 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result219 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x219 <- match result219 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result220 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x220 <- match result220 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result221 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x221 <- match result221 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result222 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x222 <- match result222 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result223 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x223 <- match result223 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result224 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x224 <- match result224 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result225 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x225 <- match result225 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result226 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x226 <- match result226 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result227 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x227 <- match result227 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result228 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x228 <- match result228 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result229 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x229 <- match result229 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result230 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x230 <- match result230 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result231 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x231 <- match result231 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result232 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x232 <- match result232 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result233 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x233 <- match result233 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result234 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x234 <- match result234 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result235 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x235 <- match result235 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result236 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x236 <- match result236 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result237 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x237 <- match result237 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result238 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x238 <- match result238 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result239 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x239 <- match result239 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result240 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x240 <- match result240 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result241 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x241 <- match result241 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result242 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x242 <- match result242 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result243 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x243 <- match result243 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result244 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x244 <- match result244 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result245 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x245 <- match result245 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result246 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x246 <- match result246 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result247 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x247 <- match result247 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result248 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x248 <- match result248 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result249 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x249 <- match result249 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result250 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x250 <- match result250 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result251 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x251 <- match result251 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result252 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x252 <- match result252 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result253 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x253 <- match result253 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result254 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x254 <- match result254 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+ bind result255 <- Range.checkInteger(minimum: 0, maximum: 10, value: 5)
+ bind x255 <- match result255 with
+  case Result.Ok(checked) -> Range.value(checked) + 1
+  case Result.Error(_) -> 0
+ end match
+end function
+function main() -> Unit
+end function

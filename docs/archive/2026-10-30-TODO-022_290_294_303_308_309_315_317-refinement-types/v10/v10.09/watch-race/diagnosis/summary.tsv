@@ -1,0 +1,10 @@
+run	group	concurrency	children	intended_0	intended_7	instrumented	ps_samples	ps_missing_samples	ps_missing_children	missing_reaper_alive_at_ps_end	watch_failures	monitor_0	monitor_2	monitor_7	raw_wait4_0	raw_wait4_7	driver_errors	skipped	wall_seconds_run
+pilot	unmodified-1	1	20	10	10	False					0	10	0	10			0	0	17.451893852790818
+pilot	unmodified-5	5	50	25	25	False					0	25	0	25			0	0	17.451893852790818
+pilot	natural-trace-1	1	20	10	10	True	11	3	3	0	0	10	0	10	10	10	0	0	17.451893852790818
+pilot	natural-trace-5	5	50	25	25	True	27	6	6	0	0	25	0	25	25	25	0	0	17.451893852790818
+pilot	controlled-notification-delay	1	4	2	2	True	4	4	4	4	4	0	4	0	2	2	0	0	17.451893852790818
+series	unmodified-1	1	100	50	50	False					0	50	0	50			0	0	104.11723291105591
+series	unmodified-5	5	500	250	250	False					0	250	0	250			0	0	104.11723291105591
+series	natural-trace-1	1	100	50	50	True	56	15	15	0	0	50	0	50	50	50	0	0	104.11723291105591
+series	natural-trace-5	5	500	250	250	True	294	78	78	0	0	250	0	250	250	250	0	0	104.11723291105591

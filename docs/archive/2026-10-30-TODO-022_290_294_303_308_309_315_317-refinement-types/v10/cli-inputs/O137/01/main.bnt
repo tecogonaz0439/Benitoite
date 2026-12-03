@@ -1,0 +1,12 @@
+function addOne(x: Integer) -> Unit
+  bind y: Integer{v | x < v} <- x + 1
+  ()
+end function
+function negate(x: Integer) -> Unit
+  bind y: Integer{v | v = -x} <- -x
+  ()
+end function
+function main() -> Unit
+  addOne(x: 0)
+  ()
+end function

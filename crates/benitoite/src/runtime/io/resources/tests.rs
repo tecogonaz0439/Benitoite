@@ -1,4 +1,4 @@
-//! リソース表の遷移、所有の受け渡し、解放が一度だけ行われる契約（設計書 02-09「リソースの追跡」）。
+//! リソース表の遷移、所有の受け渡し、解放が一度だけ行われる契約（設計書 02-09「Resource tracking」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(
     clippy::unwrap_used,
@@ -163,7 +163,7 @@ fn os_state_transitions_and_one_release_job() {
 }
 
 // 関門: 貸し出し中の解放を求めた最初の呼び手を保持する契約
-// （設計書 02-09「リソースの追跡」の release_starter の方針）。後続の呼び手で
+// （設計書 02-09「Resource tracking」の release_starter の方針）。後続の呼び手で
 // 番号を上書きする退行を捕まえる。既存の遷移テストは呼び手を記録せず、VM の
 // close のテストは貸し出し中の AfterReturn を通らない。本番の差し込み口は要らない。
 #[test]
@@ -393,7 +393,7 @@ fn deferred_release_jobs_keep_start_order_and_failure_after_immediate_return() {
     assert!(table.take_release_failure(id).is_none());
 }
 
-// 関門: Released の全経路で要求の添え物を除く（設計書 03-09「サーバ」）。
+// 関門: Released の全経路で要求の添え物を除く（設計書 03-09「Server」）。
 // OS 資源の Drop だけでは別の表に残った要求を検出できない。
 #[test]
 fn released_resources_remove_attachments_on_every_path() {

@@ -1,0 +1,10 @@
+import Benitoite.Unofficial.Scope
+function need(path: String{q | Scope.pathMatches(pattern: "/data/**", path: q)}) -> Unit
+  ()
+end function
+function use(s: String{t | 6 <= String.byteLength(t) and String.characterCount(t) = String.byteLength(t)}) -> Unit
+  return need(path: s)
+end function
+function main() -> Unit
+  ()
+end function

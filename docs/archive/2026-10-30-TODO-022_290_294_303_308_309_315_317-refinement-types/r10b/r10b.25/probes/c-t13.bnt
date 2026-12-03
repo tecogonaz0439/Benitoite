@@ -1,0 +1,11 @@
+function g(n: Integer{v | 0 < v}) -> Integer
+  return n
+end function
+function f(r: Result[Integer, String]) -> Result[Unit, String]
+  bind n <- try r or return
+  bind m <- g(n)
+  return Result.Ok(())
+end function
+function main() -> Unit
+  ()
+end function

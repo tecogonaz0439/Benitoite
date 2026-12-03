@@ -1,0 +1,4 @@
+type Arithmetic = Integer{v | v * 2 = 4 and 0 <= v + 1}
+function main() -> Unit
+  ()
+end function

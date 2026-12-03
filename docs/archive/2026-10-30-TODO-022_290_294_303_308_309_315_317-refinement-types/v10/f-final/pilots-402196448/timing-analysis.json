@@ -1,0 +1,170 @@
+{
+  "candidate": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+  "tree": "d60020d86ba5ed277fd3aa3ef9fcb061fd2255a2",
+  "machines": {
+    "mpgz690edgew": {
+      "part": "surface-all-0002",
+      "inputs": 40,
+      "comparison_rows": 145,
+      "counts": {
+        "accepted": 145,
+        "rejected": 0,
+        "matched": 145,
+        "mismatched": 0,
+        "knownNarrower": 0,
+        "expectedRejection": 0,
+        "notComparable": 0,
+        "excluded": 0,
+        "notReached": 0,
+        "preparationFailed": 0
+      },
+      "wrapper_seconds": 153.9508146699518,
+      "stage_seconds": 148.6,
+      "part_seconds": 138.998367101,
+      "stage_minus_part_seconds": 9.60163289899998,
+      "child_count": 124,
+      "child_wall_sum_seconds": 80.811357348,
+      "part_minus_child_sum_seconds": 58.18700975300001,
+      "child_groups": {
+        "surfaceCheck/queries-or-recheck": {
+          "count": 42,
+          "wall_seconds": 27.876831134
+        },
+        "surfaceCheckAll/queries-or-recheck": {
+          "count": 40,
+          "wall_seconds": 27.645851004000004
+        },
+        "surfaceCheck/production": {
+          "count": 40,
+          "wall_seconds": 24.681619136
+        },
+        "answer_proof_queries/queries-or-recheck": {
+          "count": 2,
+          "wall_seconds": 0.607056074
+        }
+      },
+      "longest_child_seconds": 1.142525305,
+      "proof_answer_and_recheck_count": 4,
+      "proof_answer_and_recheck_seconds": 2.522533963,
+      "process_peak_bytes": 6361944064,
+      "scope_peak_bytes": 7052636160,
+      "scope_memory_max_bytes": 68719476736,
+      "scope_swap_max_bytes": 0,
+      "part_child_peak_bytes": null,
+      "started": "2026-12-02T05:16:40.621741+00:00",
+      "ended": "2026-12-02T05:19:09.221927+00:00"
+    },
+    "m1macmini": {
+      "part": "surface-all-0000",
+      "inputs": 40,
+      "comparison_rows": 70,
+      "counts": {
+        "accepted": 46,
+        "rejected": 0,
+        "matched": 46,
+        "mismatched": 0,
+        "knownNarrower": 0,
+        "expectedRejection": 0,
+        "notComparable": 12,
+        "excluded": 12,
+        "notReached": 0,
+        "preparationFailed": 0
+      },
+      "wrapper_seconds": 112.216000916,
+      "stage_seconds": 107.587,
+      "part_seconds": 96.024264416,
+      "stage_minus_part_seconds": 11.56273558400001,
+      "child_count": 48,
+      "child_wall_sum_seconds": 37.816065747,
+      "part_minus_child_sum_seconds": 58.20819866899999,
+      "child_groups": {
+        "surfaceCheck/queries-or-recheck": {
+          "count": 16,
+          "wall_seconds": 13.372538290000001
+        },
+        "surfaceCheckAll/queries-or-recheck": {
+          "count": 16,
+          "wall_seconds": 13.455757291
+        },
+        "surfaceCheck/production": {
+          "count": 16,
+          "wall_seconds": 10.987770166
+        }
+      },
+      "longest_child_seconds": 2.316622333,
+      "proof_answer_and_recheck_count": 0,
+      "proof_answer_and_recheck_seconds": 0.0,
+      "process_peak_bytes": 8061157376,
+      "scope_peak_bytes": null,
+      "scope_memory_max_bytes": null,
+      "scope_swap_max_bytes": null,
+      "part_child_peak_bytes": 360366080,
+      "started": "2026-12-02T05:18:08.790620+00:00",
+      "ended": "2026-12-02T05:19:56.376058+00:00"
+    },
+    "intelmacmini": {
+      "part": "surface-all-0001",
+      "inputs": 40,
+      "comparison_rows": 83,
+      "counts": {
+        "accepted": 66,
+        "rejected": 0,
+        "matched": 66,
+        "mismatched": 0,
+        "knownNarrower": 0,
+        "expectedRejection": 0,
+        "notComparable": 0,
+        "excluded": 17,
+        "notReached": 0,
+        "preparationFailed": 0
+      },
+      "wrapper_seconds": 191.04010276682675,
+      "stage_seconds": 182.431,
+      "part_seconds": 158.798248904,
+      "stage_minus_part_seconds": 23.63275109600002,
+      "child_count": 69,
+      "child_wall_sum_seconds": 82.415118206,
+      "part_minus_child_sum_seconds": 76.38313069799999,
+      "child_groups": {
+        "surfaceCheck/queries-or-recheck": {
+          "count": 23,
+          "wall_seconds": 27.570710958999996
+        },
+        "surfaceCheckAll/queries-or-recheck": {
+          "count": 23,
+          "wall_seconds": 27.886020865
+        },
+        "surfaceCheck/production": {
+          "count": 23,
+          "wall_seconds": 26.958386382000004
+        }
+      },
+      "longest_child_seconds": 1.27598059,
+      "proof_answer_and_recheck_count": 0,
+      "proof_answer_and_recheck_seconds": 0.0,
+      "process_peak_bytes": 6359199744,
+      "scope_peak_bytes": null,
+      "scope_memory_max_bytes": null,
+      "scope_swap_max_bytes": null,
+      "part_child_peak_bytes": 354193408,
+      "started": "2026-12-02T05:18:53.797814+00:00",
+      "ended": "2026-12-02T05:21:56.229301+00:00"
+    }
+  },
+  "historical": {
+    "central": {
+      "stage_seconds_rounded": 58,
+      "part_seconds": 50.367386053,
+      "part": "surface-all-0014"
+    },
+    "m1": {
+      "stage_seconds_rounded": 61,
+      "part_seconds": 52.676561958,
+      "part": "surface-all-0003"
+    }
+  },
+  "difference_is_not_same_input_regression_measurement": true,
+  "parent_cpu_and_io_subphase_times_observed": false,
+  "previous_or_preflight_results_adopted_as_new_results": false,
+  "product_executions": 0
+}

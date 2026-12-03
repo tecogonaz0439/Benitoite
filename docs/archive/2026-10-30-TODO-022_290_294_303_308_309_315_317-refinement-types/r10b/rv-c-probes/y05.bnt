@@ -1,0 +1,15 @@
+import Benitoite.Unofficial.IO.Console
+function show(a: Integer, b: Integer{v | a < v}) -> Unit uses Console.Write
+  Console.writeLine("${Integer.toString(a)} < ${Integer.toString(b)}")
+end function
+function mk(n: Integer) -> Option[function(x: Integer{v | n < v}) -> Unit uses Console.Write]
+  return Option.Some(lambda(x: Integer{v | n < v}) -> Unit uses Console.Write
+    show(a: n, b: x)
+  end lambda)
+end function
+function main() -> Unit uses Console.Write
+  match mk(n: 5) with
+    case Option.Some(h) -> h(x: 1)
+    case Option.None -> ()
+  end match
+end function

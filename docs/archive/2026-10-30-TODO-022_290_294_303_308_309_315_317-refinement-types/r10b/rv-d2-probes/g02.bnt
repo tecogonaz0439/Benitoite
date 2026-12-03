@@ -1,0 +1,18 @@
+record Span
+  low: Integer
+  high: Integer{h | low <= h}
+end record
+function needLe(a: Integer, b: Integer{v | a <= v}) -> Unit
+  ()
+end function
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function f() -> Unit
+  bind s <- Span(low: 1, high: 5)
+  bind Span(low: l, high: h) <- s
+  needLe(a: l, b: h)
+end function
+function main() -> Unit
+  ()
+end function

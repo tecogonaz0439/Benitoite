@@ -1,8 +1,10 @@
-//! IO 実行器（設計書 02-09「IO 実行器」「タスクの待ちと取り消し」「リソースの追跡」「出力のバッファ」）。
+//! IO 実行器（設計書 02-09「IO executor」「Task waiting and cancellation」「Resource tracking」「Output buffering」）。
 
 pub mod event;
 pub mod ops;
 pub mod output;
+#[cfg(test)]
+pub(crate) mod resource_trace_test;
 pub mod resources;
 pub mod services;
 
@@ -17,16 +19,16 @@ use crate::vm::{InstrRef, RequestId, TaskId};
 pub struct Request {
     pub id: RequestId,
     pub task: TaskId,
-    /// 操作（`io` の権限の組み込みの関数。設計書 02-08「組み込みの関数の呼び出し」）
+    /// 操作（`io` の権限の組み込みの関数。設計書 02-08「Calling built-in functions」）
     pub op: &'static BuiltinDecl,
     /// 呼び出しの命令。引数と結果のレジスタは、この命令の被演算子を読む
-    /// `CompiledProgram::builtin_call_operands` で決まる（設計書 02-07「命令」）。
+    /// `CompiledProgram::builtin_call_operands` で決まる（設計書 02-07「Instructions」）。
     pub site: InstrRef,
     /// この呼び出しだけに属する既定の失敗終了の情報
     pub die_failure: Option<crate::vm::DieFailure>,
 }
 
-/// 外部の操作に移る前の要求の段階（設計書 02-09「IO 実行器」）。
+/// 外部の操作に移る前の要求の段階（設計書 02-09「IO executor」）。
 #[derive(Debug)]
 pub enum RequestPhase {
     /// 送り出しの列にある
@@ -74,11 +76,11 @@ pub enum DispatchAction {
 pub enum WaitPoint {
     /// 要求を置いたタスクを待たせる位置
     Park,
-    /// 予算を使い切った遅い経路から移る切り替えの境界（設計書 02-08「タスクの切り替え」）
+    /// 予算を使い切った遅い経路から移る切り替えの境界（設計書 02-08「Task switching」）
     SlowPath,
 }
 
-/// 列を処理する部品（設計書 02-09「IO 実行器」）。
+/// 列を処理する部品（設計書 02-09「IO executor」）。
 pub trait Dispatcher: std::fmt::Debug {
     fn on_wait_point(&mut self, queue: &mut DispatchQueue, at: WaitPoint) -> DispatchAction;
 }

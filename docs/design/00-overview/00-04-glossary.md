@@ -1,348 +1,390 @@
-# 用語集
+# Glossary
 
-## 目的と範囲
+## Purpose and scope
 
-本設計書で使う術語を定義する。
+This chapter defines the technical terms used in this design document.
 
-語を次の三つに分けて定義する。
+Terms are divided into three groups:
 
-- 関数型プログラミングの語: 関数型プログラミングで広く使われる概念。一般的な意味を定義し、Benitoite での扱いを添える。
-- 言語処理系の語: 言語処理系の設計と実装で広く使われる概念。一般的な意味を定義し、Benitoite での扱いを添える。
-- Benitoite の仕様と設計の語: 本設計書が定めた語と、Benitoite に固有の意味で使う語。定義は、その語の意味を定めている章（「定める章」）の要約であり、本章と定める章が食い違うときは、定める章を正とし、本章を直す。
+- Functional programming terms: concepts widely used in functional programming. Each entry defines the general meaning and describes how Benitoite handles it.
+- Language implementation terms: concepts widely used in the design and implementation of language implementations. Each entry defines the general meaning and describes how Benitoite handles it.
+- Benitoite specification and design terms: terms defined by this design document and terms used with Benitoite-specific meanings. Each definition summarizes the chapter that specifies the term ("Defining chapter"); if this chapter and the defining chapter disagree, the defining chapter is authoritative and this chapter is updated to match.
 
-## 前提
+## Background
 
-本設計書は、術語を次のように書く。
+This design document uses technical terms according to the following conventions:
 
-- 同じ概念には、章をまたいで同じ語を使う。語は本章の表の語に揃える。
-- 直訳の術語より、意味の通る平易な語を選ぶ（`match` の arm を「分岐」と呼ぶ、など）。
-- 各文書でその語が最初に現れる箇所に、原語を全角の括弧で添える（`脱糖（desugaring）`）。見出しとリンクの文字には添えない。
-- 「言語処理系」は、略して「処理系」と書く。設計書の初出（[README](../README.md) と[目的と設計原則](00-01-goals.md)）と本章では、両方を示す。
-- 日本語の訳語が定まっていない語は、原語か片仮名で書く（`span`、`fuzzing`、`fine-grain call-by-value`）。
+- Use the same term for the same concept across chapters, matching the terms in the tables of this chapter.
+- Choose plain, clear terms over literal translations (for example, call an arm of `match` a "branch").
+- In the Japanese translation (`docs/ja/design/`), every occurrence of a glossary term used as a technical term is accompanied by the corresponding English term in full-width parentheses (`脱糖（desugaring）`). Headings, link text, code, already-English terms, and occurrences used as ordinary Japanese words (such as general uses of 利用者, 設計者, 実行, 検査, 段, 操作, or 公開) are excluded.
+- In the Japanese translation, "言語処理系" ("language implementation") is abbreviated as "処理系"; both forms are shown at first mention in [README](../README.md), [Goals and design principles](00-01-goals.md), and this chapter.
+- In the Japanese translation, terms without an established Japanese translation are written in English or katakana (`span`, `fuzzing`, `fine-grain call-by-value`).
 
-原語の欄が「—」の語は、本設計書で定めた語である。
+Terms marked with `†` are defined by this design document (entries that had no fixed external equivalent in the original Japanese glossary).
 
-## 仕様
+## Specification
 
-### 関数型プログラミング
+### Functional programming
 
-| 語 | 原語 | 定義 | Benitoite での扱い |
-|---|---|---|---|
-| 関数型プログラミング | functional programming | 関数を値として扱い、状態の変更や外部への作用をできるだけ避けて、関数の適用と組み合わせで計算を表すプログラミングの方式。純粋な関数、変更しないデータ、高階関数、代数的データ型とパターンマッチ、型推論などを備える言語が多い | Benitoite は関数型のスクリプト言語である。設計者が学ぶ対象の一つでもある（[目的と設計原則](00-01-goals.md)） |
-| 純粋 | pure | 関数の結果が引数だけで決まり、外部に作用しないこと | 関数の型のエフェクトが空集合であることを純粋という。`uses` を書かない関数は純粋である（[型システム](../01-spec/01-06-type-system.md)） |
-| 高階関数 | higher-order function | 関数を引数にとるか、関数を結果として返す関数 | `List.map` など。受け取る関数のエフェクトは、エフェクト変数で自分のエフェクトに含める（[型システム](../01-spec/01-06-type-system.md)） |
-| ラムダ | lambda | 名前のない関数を、式として書いたもの | `lambda(x) ... end lambda` の形で書く（[構文](../01-spec/01-02-syntax.md)） |
-| クロージャ | closure | 関数と、その関数が参照する外側の変数の値の組。関数が作られた後も、外側の変数を参照できる | ラムダの値はクロージャである。外側の値は、作るときに写して持つ（[バイトコードとコード生成](../02-impl/02-07-bytecode.md)の平らなクロージャ） |
-| カリー化 | currying | 複数の引数をとる関数を、引数を一つずつ受け取る関数の連なりとして扱うこと | Benitoite の関数はカリー化しない（[構文](../01-spec/01-02-syntax.md)、[評価意味論](../01-spec/01-08-evaluation.md)） |
-| 部分適用 | partial application | 関数の引数の一部だけを与え、残りの引数を受け取る関数を作ること | プレースホルダ `_` で明示する（[構文](../01-spec/01-02-syntax.md)） |
-| 代数的データ型 | algebraic data type | いくつかの構成子の並びで値の形を定める型。各構成子は引数を持ちうる | `data 名前 … end data` で宣言する（[代数的データ型とパターンマッチ](../01-spec/01-05-data-types.md)） |
-| 拡張可能な型 | extensible type | `@extensible` を付け、定義したパッケージの外からの照合に将来の形を覆うパターンを必要とする data またはレコード | ガードのない変数か `_` で将来の形を覆う。レコードの欄の追加の互換性は保証しない（[代数的データ型とパターンマッチ](../01-spec/01-05-data-types.md#拡張可能な型)） |
-| データ構成子、構成子 | data constructor | 代数的データ型の値を作る名前 | 型名で修飾して書く（`Shape.Circle`、`Option.Some`、`Result.Error`）。ただし、構成子が一つだけで、その名前が型の名前と同じ型（`Pair`・`Triple`）の構成子と、レコードの構築は、修飾せずに書ける（[名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)、[代数的データ型とパターンマッチ](../01-spec/01-05-data-types.md)） |
-| パターンマッチ | pattern matching | 値をパターンに照合し、照合したパターンに応じて処理を選ぶこと。構成子の引数を変数に束縛して取り出せる | `match` 式で、上から順に照合し、最初に照合した分岐を選ぶ（[代数的データ型とパターンマッチ](../01-spec/01-05-data-types.md)） |
-| ワイルドカード | wildcard | すべての値に照合し、何も束縛しないパターン | `_` と書く（[代数的データ型とパターンマッチ](../01-spec/01-05-data-types.md)） |
-| 網羅性の検査 | exhaustiveness checking | パターンマッチが、対象の型のどの値にも照合するパターンを持つかを、実行前に調べること | 網羅は、対象の型の値の形をしたどの値にもガードのない分岐のパターンが照合することと定め、型検査はそれより保守的な判定の規則で判定する。網羅したと判定しない `match` は型検査の誤りとする（[代数的データ型とパターンマッチ](../01-spec/01-05-data-types.md)） |
-| 値の形 | — | 値を構成子とリテラルの形だけで見たもの。宣言の構成子に、引数の型の値の形をした値を与えた値は、その型の値の形をしている。パターンで区別できない型（関数の型、型パラメータなど）には、どの値も属する | 網羅性の意味の定義に使う（[コア計算と脱糖](../01-spec/01-12-core-calculus.md)の「型付け規則」） |
-| 有用性 | usefulness | パターンの並び q がパターンの行列 P に対して有用であるとは、q に照合し、P のどの行にも照合しない値の並びがあること。網羅性と選ばれない分岐の検査を、有用性の判定に帰着させる | 型検査は、型ごとの構成子の規則に従う手順で判定する。手順が有用でないと答えれば、意味の定義でも有用でない（[型検査器](../02-impl/02-05-typechecker.md)の「本体の後の検査」） |
-| 多相 | polymorphism | 一つの名前を、使うたびに異なる型で使えること | 多相な名前は、トップレベルの関数・構成子・標準ライブラリの関数と、レコードのフィールドを取り出す関数・型クラスのメソッドに限る（[型システム](../01-spec/01-06-type-system.md)） |
-| 型パラメータ | type parameter | 関数や型の宣言で宣言し、使うたびに型で置き換える名前 | `function f[T](...)` の `T`（[型システム](../01-spec/01-06-type-system.md)） |
-| HM 型推論 | Hindley–Milner type inference | 型注釈のない式の型を、単一化によって決める型推論の方式 | 関数の本体の中の型を決めるのに使う（[型システム](../01-spec/01-06-type-system.md)） |
-| 単一化 | unification | 二つの型を等しくするように、型変数に型を割り当てること | [型検査器](../02-impl/02-05-typechecker.md) |
-| 型変数 | type variable | 型推論の途中で、まだ決まっていない型を表すもの | 利用者が書く型には現れない（[型システム](../01-spec/01-06-type-system.md)） |
-| 型注釈 | type annotation | プログラムに書き込んだ型 | トップレベルの関数には必須、関数の本体の中では任意（[型システム](../01-spec/01-06-type-system.md)） |
-| エフェクト | effect | 計算が、値を返すことのほかに起こしうる作用（入出力、状態の変更など）。型でそれを追跡する方式をエフェクトシステムという | 関数の型が、起こしうるエフェクトの集合を持つ。エフェクトはモジュールの中で宣言し、`Console.Write`・`File.Read` などの組み込みのエフェクトと、利用者が宣言したエフェクトがある（[型システム](../01-spec/01-06-type-system.md)、[エフェクト](../01-spec/01-07-effects.md)） |
-| ファイル単位のエフェクトの宣言 | file-level effect declaration | ファイルの直下の関数の最外側の効果行へ一律に合併するための宣言。元の宣言は関数の個別の `uses` と区別して保持する | [01-02](../01-spec/01-02-syntax.md#ファイルの先頭の部分)、[01-07](../01-spec/01-07-effects.md#ファイル単位のエフェクトの宣言) |
-| 直接形式 | direct style | 外部に作用する処理を、普通の関数の呼び出しとして書き、結果をそのまま使う書き方。作用を値として組み立ててから実行する書き方（モナドの形）と対比する | Benitoite の表層の書き方である（[エフェクト](../01-spec/01-07-effects.md)） |
-| ケーパビリティ | capability | 操作を行う権利を表す値。値を渡された箇所だけが、その操作を行える | Benitoite はケーパビリティの値を設けず、影響の大きい操作をエフェクトで制限する（[エフェクト](../01-spec/01-07-effects.md)） |
-| 代数的エフェクト、ハンドラ | algebraic effect, handler | 代数的エフェクトは、操作の集まりとして宣言するエフェクト。ハンドラは、計算の中で呼んだ操作を受け取り、その意味を与える構文。ハンドラは、操作の後の続き（継続）を再開して、操作の結果を返せる | 継続は一度だけ再開できる（[エフェクト](../01-spec/01-07-effects.md)） |
-| 末尾で再開する節 | tail-resumptive clause | ハンドラの節のうち、節の本体のどの終わり方も末尾位置の `resume(v)` であり、内側のラムダを除いて `return` と失敗を返す `try`（裸または `or return`）を含まないもの。タスクが引き継いだハンドラで処理する操作の節は、これに限る | [並行処理](../01-spec/01-11-concurrency.md) |
-| 正格評価 | strict evaluation | 関数を呼び出す前に、すべての引数を評価する評価の方式 | Benitoite の評価の方式である（[評価意味論](../01-spec/01-08-evaluation.md)） |
-| 短絡評価 | short-circuit evaluation | 論理演算で、左のオペランドで結果が決まれば右のオペランドを評価しないこと | `and` と `or`（[基本型の意味論](../01-spec/01-04-types-basic.md)） |
-| 末尾位置 | tail position | その位置の式の値が、そのまま関数の本体の値になる位置 | 末尾位置になる構文は[評価意味論](../01-spec/01-08-evaluation.md)で定める |
-| 早期リターン | early return | 関数の宣言やラムダの本体の途中の `return` で、呼び出しを終えること | 途中の `return` の式は末尾位置にない（[評価意味論](../01-spec/01-08-evaluation.md)） |
-| 必ず抜ける文 | — | どの道筋でも `return` で関数の宣言やラムダの呼び出しを終える文。戻り値の型が `Unit` でない関数の本体は、必ず抜けなければならない | [型システム](../01-spec/01-06-type-system.md) |
-| 末尾呼び出し | tail call | 末尾位置にある関数の呼び出し。呼び出しから戻った後に続ける計算がない | すべての末尾呼び出しで、呼び出しを続けても記憶域が増えないことを保証する（[評価意味論](../01-spec/01-08-evaluation.md)） |
-| 継続 | continuation | ある計算の結果を受け取った後に続ける、残りの計算 | コア計算の抽象機械では、枠の並びで表す（[コア計算と脱糖](../01-spec/01-12-core-calculus.md)） |
-| モナド | monad | 値をそのまま結果とする計算を作る操作（単位）と、計算の結果を次の計算に渡す操作（bind）を持ち、左単位則・右単位則・結合則を満たす構造 | コア計算の `return` と `let` がこれに当たる。コア計算の `return` は、表層の `return` とは別のものである（[コア計算と脱糖](../01-spec/01-12-core-calculus.md)） |
-| 単位、bind | unit (return), bind | モナドの二つの操作 | 同上。モナドの bind は、表層の束縛の文の `bind`（[名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)）とは別のものである |
-| 左単位則、右単位則、結合則 | left identity, right identity, associativity | モナドの操作が満たす三つの等式 | 処理系が左辺を右辺に置き換えてよい等式として現れる（[コア計算と脱糖](../01-spec/01-12-core-calculus.md)） |
-| 自由モナド | free monad | 計算を、操作と「その後の続き」を表すデータの組み合わせとして表し、解釈器が一つずつ実行する形のモナド | Freer モナドの元になる形 |
-| Freer モナド | freer monad | 自由モナドの一種で、操作とその後の続きの組を解釈器が扱う形のもの | IO の「要求と応答」の方式が、これを実行時に実現する（[仮想機械](../02-impl/02-08-vm.md)、[ランタイム](../02-impl/02-09-runtime.md)） |
-| 永続データ構造 | persistent data structure | 変更の操作が元の値を変えず、新しい値を返すデータ構造。古い値も使い続けられる | `List`・`Map`・`Set` などの永続コレクションがこれに当たる（[標準ライブラリ](../03-interop/03-06-stdlib.md)） |
-| 構造共有 | structural sharing | 永続データ構造で、複数の値が同じ部分を写さずに共有すること | 更新したリストが、変わらない木のノードと葉を元のリストと共有する（[標準ライブラリ](../03-interop/03-06-stdlib.md)の「List の内部の表現」） |
-| 単方向の連結リスト | singly linked list | 要素と、次の要素への参照を持つセルの連なり | `List[T]` の内部の表現には使わず、永続ベクタを使う（[標準ライブラリ](../03-interop/03-06-stdlib.md)） |
-| 永続ベクタ | persistent vector | 添字での参照と末尾への追加を対数時間で行い、更新しても元の値を変えない列のデータ構造。分岐の多い木で表す | `List[T]` の内部の表現。RRB 木で表す（[標準ライブラリ](../03-interop/03-06-stdlib.md)） |
-| 組 | — | 名前を付けずに値を並べた値。`Pair`（2 要素）と `Triple`（3 要素）だけを設け、4 要素以上はレコードで書く | [代数的データ型とパターンマッチ](../01-spec/01-05-data-types.md) |
-| ガード | guard | `match` の分岐のパターンの後に `if` で書く条件（`case n if n > 0 ->`）。パターンが照合しても、条件が `false` ならその分岐を選ばない | [代数的データ型とパターンマッチ](../01-spec/01-05-data-types.md) |
-| 選択肢 | alternative | `match` の一つの分岐に、コンマで区切って並べたパターンの一つ（`case 1, 2 ->`）。左から順に調べ、どれかが照合すればその分岐を選ぶ。すべての選択肢は、同じ名前の変数を同じ型で束縛する | [代数的データ型とパターンマッチ](../01-spec/01-05-data-types.md) |
-| 範囲のパターン | range pattern | `下端..上端` の形のパターン（`1..9`、`'a'..'z'`）。両端を含む範囲の `Integer` か `Character` の値に照合する | [代数的データ型とパターンマッチ](../01-spec/01-05-data-types.md) |
-| リストのパターン | list pattern | `[` `]` で要素のパターンを並べたパターン（`[]`、`[first, ..rest]`）。`..` を含まなければ長さが要素の数と等しいリストに、含めば長さがそれ以上のリストに照合する。`..` の後の名前は、前と後の要素に照合しなかった部分のリストを束縛する | [代数的データ型とパターンマッチ](../01-spec/01-05-data-types.md) |
-| 必ず照合するパターン | irrefutable pattern | 型のどの値にも照合するパターン。束縛の文の左辺に書ける | [代数的データ型とパターンマッチ](../01-spec/01-05-data-types.md) |
-| 鍵の型、鍵の順序 | — | マップの鍵と集合の要素に使える型（`Float` を含まない等値の型）と、その値に定める全順序。型パラメータは、組み込みの制約 `key` を付けたときに鍵の型として扱う | [型システム](../01-spec/01-06-type-system.md)、[標準ライブラリ](../03-interop/03-06-stdlib.md) |
-| バイト順 | byte order, endianness | 複数のバイトで表した数の、バイトを並べる順序。上位のバイトが先（ビッグエンディアン）か、下位のバイトが先（リトルエンディアン）か | `ByteOrder` の型で指定する（[標準ライブラリ](../03-interop/03-06-stdlib.md)） |
+| Term | Definition | In Benitoite |
+|---|---|---|
+| functional programming | A programming style that treats functions as values, avoids mutating state and external side effects wherever possible, and expresses computation through function application and composition. Many functional languages provide pure functions, immutable data, higher-order functions, algebraic data types, pattern matching, and type inference. | Benitoite is a functional scripting language and is also one of the subjects the designer studies ([Goals and design principles](00-01-goals.md)). |
+| pure | A property of a function whose result depends only on its arguments and that causes no external effects. | A function whose effect set is empty is pure. A function without `uses` is pure ([Type system](../01-spec/01-06-type-system.md)). |
+| higher-order function | A function that takes a function as an argument or returns a function as its result. | `List.map` and similar functions. Effects of a function argument are propagated into the function's own effects through an effect variable ([Type system](../01-spec/01-06-type-system.md)). |
+| lambda | An anonymous function written as an expression. | Written in the form `lambda(x) ... end lambda` ([Syntax](../01-spec/01-02-syntax.md)). |
+| closure | A pair of a function and the values of outer variables it references, allowing the function to refer to outer variables after it is created. | The value of a lambda is a closure. Outer values are copied when the closure is created (flat closure in [Bytecode and code generation](../02-impl/02-07-bytecode.md)). |
+| currying | Treating a multi-argument function as a chain of functions that each take one argument. | Benitoite functions are not curried ([Syntax](../01-spec/01-02-syntax.md), [Evaluation semantics](../01-spec/01-08-evaluation.md)). |
+| partial application | Supplying only some arguments to a function to create a function that takes the remaining arguments. | Expressed explicitly with the placeholder `_` ([Syntax](../01-spec/01-02-syntax.md)). |
+| algebraic data type | A type whose value shapes are defined by a list of constructors, each of which can take arguments. | Declared with `data Name ... end data` ([Algebraic data types and pattern matching](../01-spec/01-05-data-types.md)). |
+| variance | The property describing how a subtyping relation on type arguments corresponds to a subtyping relation on the enclosing type: same direction is covariance, reversed direction is contravariance, and requiring equality of type arguments is invariance. | Formalized `data` declarations verify the variance list in the declaration table: covariant and contravariant positions compare by subtyping, and invariant positions compare by equality after normalization. Type parameters not appearing in fields are invariant ([Core calculus and desugaring](../01-spec/01-12-core-calculus.md#refinement-normal-forms-and-constraint-interpretation)). The English term and definition are verified in the [Rust Reference](https://doc.rust-lang.org/reference/subtyping.html#variance); Japanese usage of "変性" is confirmed in [C# Variance in Delegates](https://learn.microsoft.com/ja-jp/dotnet/csharp/programming-guide/concepts/covariance-contravariance/variance-in-delegates). Official Japanese Scala documentation calls the same concept [変位指定](https://docs.scala-lang.org/ja/tour/variances.html) and uses `+A` and `-A`. |
+| extensible type | A `data` or `record` type annotated with `@extensible` that requires matching outside its defining package to include a pattern covering future shapes. | Future shapes are covered with an unguarded variable or `_`. Adding record fields is not guaranteed to be compatible ([Algebraic data types and pattern matching](../01-spec/01-05-data-types.md#extensible-types)). |
+| data constructor, constructor | A name that constructs a value of an algebraic data type. | Written qualified with the type name (`Shape.Circle`, `Option.Some`, `Result.Error`). However, constructors of single-constructor types whose constructor has the same name as the type (`Pair`, `Triple`) and record construction can be written unqualified ([Names, scopes, and modules](../01-spec/01-03-names-modules.md), [Algebraic data types and pattern matching](../01-spec/01-05-data-types.md)). |
+| pattern matching | Matching a value against patterns and selecting handling according to the matched pattern, binding constructor arguments to variables. | Evaluated top to bottom in a `match` expression, selecting the first matching branch ([Algebraic data types and pattern matching](../01-spec/01-05-data-types.md)). |
+| wildcard | A pattern that matches every value and binds nothing. | Written `_` ([Algebraic data types and pattern matching](../01-spec/01-05-data-types.md)). |
+| exhaustiveness checking | Checking before execution that a pattern match has patterns matching every value of the target type. | Exhaustiveness is defined as every value having a value shape of the target type being matched by an unguarded branch pattern; type checking uses a more conservative decision rule. A `match` not determined to be exhaustive is a type error ([Algebraic data types and pattern matching](../01-spec/01-05-data-types.md)). |
+| value shape † | A view of a value solely by its constructor and literal shape. Applying a declared constructor to values having the value shapes of its argument types produces a value of that type's value shape. Types that cannot be distinguished by patterns (function types, type parameters, and so on) contain every value. | Used in the semantic definition of exhaustiveness ("Typing rules" in [Core calculus and desugaring](../01-spec/01-12-core-calculus.md)). |
+| usefulness | A pattern sequence `q` is useful with respect to a pattern matrix `P` if there exists a sequence of values that matches `q` and matches no row of `P`. Exhaustiveness and unreachable branch checking reduce to usefulness. | Type checking decides usefulness with a procedure following per-type constructor rules; if the procedure answers not useful, it is also semantically not useful ("Post-body checks" in [Type checker](../02-impl/02-05-typechecker.md)). |
+| polymorphism | Using a single name at different types at different use sites. | Polymorphic names are restricted to top-level functions, constructors, standard library functions, record field accessor functions, and type class methods ([Type system](../01-spec/01-06-type-system.md)). |
+| type parameter | A name declared on a function or type declaration and replaced with a type at each use site. | `T` in `function f[T](...)` ([Type system](../01-spec/01-06-type-system.md)). |
+| Hindley–Milner type inference | A type inference method that determines types of unannotated expressions through unification. | Used to determine types inside function bodies ([Type system](../01-spec/01-06-type-system.md)). |
+| unification | Assigning types to type variables so that two types become equal. | [Type checker](../02-impl/02-05-typechecker.md). |
+| type variable | A variable representing an as-yet-undetermined type during type inference. | Does not appear in user-written types ([Type system](../01-spec/01-06-type-system.md)). |
+| type annotation | A type written explicitly in a program. | Required on top-level functions and optional inside function bodies ([Type system](../01-spec/01-06-type-system.md)). In the formalization with refinements, `Annotation` checks bounds, observation kinds, references, and declarations; in the translation from the legacy judgment, original operation signatures of ordinary clauses are also checked in the operation's own type context. Declaration well-formedness (including matching between implementation dictionary kinds and the leading dictionary kind of operations) and body typing are distinguished by `WellFormed` and `WellTyped` ([Core calculus and desugaring](../01-spec/01-12-core-calculus.md#well-formedness-of-definitions-and-programs-with-refinements)). |
+| effect | An action a computation can perform in addition to returning a value (such as IO or state mutation). A system that tracks effects in types is called an effect system. | Function types carry the set of effects they can perform. Effects are declared in modules, including built-in effects such as `Console.Write` and `File.Read` as well as user-declared effects ([Type system](../01-spec/01-06-type-system.md), [Effects](../01-spec/01-07-effects.md)). |
+| file-level effect declaration | A declaration that merges effects uniformly into the outermost effect row of every top-level function in a file. The original declaration is retained separately from individual function `uses`. | [Syntax](../01-spec/01-02-syntax.md#file-header), [Effects](../01-spec/01-07-effects.md#file-level-effect-declarations). |
+| direct style | Writing effectful operations as ordinary function calls and using their results directly, contrasted with monadic style that constructs effectful actions as values before running them. | The surface style of Benitoite ([Effects](../01-spec/01-07-effects.md)). |
+| capability | A value representing the right to perform an operation; only code passed the value can perform that operation. | Benitoite does not introduce capability values and restricts high-impact operations through effects ([Effects](../01-spec/01-07-effects.md)). |
+| algebraic effect, handler | An algebraic effect is an effect declared as a set of operations. A handler is a construct that intercepts operations called during a computation and gives them meaning; a handler can resume the remaining computation (continuation) to return the operation's result. | Continuations can be resumed at most once ([Effects](../01-spec/01-07-effects.md)). |
+| tail-resumptive clause | A handler clause in which every exit of the clause body is a `resume(v)` in tail position, containing no `return` and no failing-return `try` (bare or `or return`) outside inner lambdas. Clauses handling operations in handlers inherited by tasks are restricted to this form. | [Concurrency](../01-spec/01-11-concurrency.md). |
+| strict evaluation | An evaluation strategy that evaluates all arguments before calling a function. | Benitoite's evaluation strategy ([Evaluation semantics](../01-spec/01-08-evaluation.md)). |
+| short-circuit evaluation | In logical operations, not evaluating the right operand when the left operand already determines the result. | `and` and `or` ([Basic types semantics](../01-spec/01-04-types-basic.md)). |
+| tail position | A position where the value of the expression directly becomes the value of the enclosing function body. | Constructs that place expressions in tail position are specified in [Evaluation semantics](../01-spec/01-08-evaluation.md). |
+| early return | Exiting a function declaration or lambda call mid-body with `return`. | A mid-body `return` expression is not in tail position ([Evaluation semantics](../01-spec/01-08-evaluation.md)). |
+| terminating statement † | A statement that terminates the enclosing function declaration or lambda call with `return` along every path. The body of a function whose return type is not `Unit` must be a terminating statement. | [Type system](../01-spec/01-06-type-system.md). |
+| tail call | A function call in tail position, with no remaining computation after the call returns. | All tail calls are guaranteed not to grow memory even under arbitrarily deep recursion ([Evaluation semantics](../01-spec/01-08-evaluation.md)). |
+| continuation | The remaining computation to be performed after receiving the result of a computation. | Represented as a sequence of frames in the core calculus abstract machine ([Core calculus and desugaring](../01-spec/01-12-core-calculus.md)). |
+| monad | A structure providing an operation (unit) that wraps a value into a computation and an operation (bind) that passes the result of a computation to the next computation, satisfying left identity, right identity, and associativity. | Corresponds to `return` and `let` in the core calculus. Core calculus `return` is distinct from surface `return` ([Core calculus and desugaring](../01-spec/01-12-core-calculus.md)). |
+| unit (return), bind | The two operations of a monad. | Same as above. Monadic bind is distinct from the surface binding statement `bind` ([Names, scopes, and modules](../01-spec/01-03-names-modules.md)). |
+| left identity, right identity, associativity | The three equations satisfied by monad operations. | Appear as equations where the language implementation may replace the left-hand side with the right-hand side ([Core calculus and desugaring](../01-spec/01-12-core-calculus.md)). |
+| free monad | A monad representing computations as data pairing operations with their remaining continuations, executed step by step by an interpreter. | The basis of the freer monad. |
+| freer monad | A variant of the free monad in which an interpreter handles pairs of an operation and its continuation. | Realized at runtime by the request-and-response mode of IO ([Virtual machine](../02-impl/02-08-vm.md), [Runtime](../02-impl/02-09-runtime.md)). |
+| persistent data structure | A data structure whose update operations return a new value without mutating the original, so the old value remains usable. | Persistent collections such as `List`, `Map`, and `Set` ([Standard library](../03-interop/03-06-stdlib.md)). |
+| structural sharing | Sharing unchanged parts among multiple values of a persistent data structure without copying them. | An updated list shares unchanged tree nodes and leaves with the original list ("Internal representation of List" in [Standard library](../03-interop/03-06-stdlib.md)). |
+| singly linked list | A chain of cells, each holding an element and a reference to the next element. | Not used as the internal representation of `List[T]`; a persistent vector is used instead ([Standard library](../03-interop/03-06-stdlib.md)). |
+| persistent vector | A sequence data structure supporting logarithmic-time indexing and appending without mutating the original, represented as a high-branching tree. | Internal representation of `List[T]`, implemented as an RRB tree ([Standard library](../03-interop/03-06-stdlib.md)). |
+| tuple † | A value grouping unnamed values in order. Only `Pair` (2 elements) and `Triple` (3 elements) are provided; 4 or more elements use a record. | [Algebraic data types and pattern matching](../01-spec/01-05-data-types.md). |
+| guard | A condition written with `if` after a `match` branch pattern (`case n if n > 0 ->`). Even if the pattern matches, the branch is not selected when the guard evaluates to `false`. | [Algebraic data types and pattern matching](../01-spec/01-05-data-types.md). |
+| alternative | One of several comma-separated patterns in a single `match` branch (`case 1, 2 ->`). Tested from left to right; if any matches, the branch is selected. All alternatives bind the same variable names with the same types. | [Algebraic data types and pattern matching](../01-spec/01-05-data-types.md). |
+| range pattern | A pattern of the form `low..high` (`1..9`, `'a'..'z'`) matching inclusive ranges of `Integer` or `Character` values. | [Algebraic data types and pattern matching](../01-spec/01-05-data-types.md). |
+| list pattern | A pattern listing element patterns in `[` `]` (`[]`, `[first, ..rest]`). Without `..`, it matches lists of that exact length; with `..`, it matches lists of at least that length, binding the remaining elements to the name after `..`. | [Algebraic data types and pattern matching](../01-spec/01-05-data-types.md). |
+| irrefutable pattern | A pattern that matches every value of its type. Can be written on the left-hand side of a binding statement. | [Algebraic data types and pattern matching](../01-spec/01-05-data-types.md). |
+| key type, key order † | A type usable as map keys and set elements (an equality type containing no `Float`) and the total order defined on its values. A type parameter is treated as a key type when constrained with the built-in constraint `key`. | [Type system](../01-spec/01-06-type-system.md), [Standard library](../03-interop/03-06-stdlib.md). |
+| byte order, endianness | The order of bytes in a multi-byte numeric representation: most-significant byte first (big-endian) or least-significant byte first (little-endian). | Specified with the `ByteOrder` type ([Standard library](../03-interop/03-06-stdlib.md)). |
 
-### 言語処理系
+### Language implementation
 
-| 語 | 原語 | 定義 | Benitoite での扱い |
-|---|---|---|---|
-| 言語処理系、処理系 | language processor, language implementation | プログラミング言語で書いたプログラムを解析し、変換し、実行するプログラムの総称。コンパイラ、インタプリタ、仮想機械などを含む | 本設計書では略して「処理系」と書き、Benitoite のスクリプトを検査・実行するプログラムを指す（[全体像](00-02-architecture.md)） |
-| 字句、字句解析 | token, lexical analysis | ソースの文字の並びを区切った単位を字句と呼び、文字の並びを字句の並びに分けることを字句解析と呼ぶ | 字句の規則は[字句構造](../01-spec/01-01-lexical.md)で、実装は[字句解析器と構文解析器](../02-impl/02-03-frontend.md)で定める |
-| 識別子 | identifier | 名前を表す字句 | 先頭の文字で小文字識別子と大文字識別子に分ける（[字句構造](../01-spec/01-01-lexical.md)） |
-| 構文解析 | parsing | 字句の並びから、文法に従ってプログラムの構造を組み立てること | [字句解析器と構文解析器](../02-impl/02-03-frontend.md) |
-| 糖衣、糖衣構文 | syntactic sugar | ほかの構文の組み合わせで書けるものを、短く書けるようにした構文 | パイプとプレースホルダ（[構文](../01-spec/01-02-syntax.md)） |
-| 脱糖 | desugaring | 糖衣構文を、より小さな構文の組み合わせに書き換えること。広くは、表層の構文を処理系の内部の小さな言語に移すこと | 表層の構文をコア計算と処理系の中間表現に移す（[コア計算と脱糖](../01-spec/01-12-core-calculus.md)、[中間表現と脱糖](../02-impl/02-06-ir-and-lowering.md)） |
-| 抽象構文木、AST | abstract syntax tree | プログラムの構文の構造を、意味に関わる部分だけで表した木 | すべてのノードが span を持つ（[字句解析器と構文解析器](../02-impl/02-03-frontend.md)） |
-| 具象構文木 | concrete syntax tree | 空白・改行・コメントを含むすべての字句を持ち、ソースを元どおりに復元できる木 | 作らない。コメントは AST の外に持つ（[字句解析器と構文解析器](../02-impl/02-03-frontend.md)） |
-| フォーマッタ、正規形 | formatter, canonical form | フォーマッタは、ソースの書き方（空白、字下げ、空の行など）を決まった規則に揃えるプログラム。正規形は、その規則で整えた結果の書き方 | CLI の `fmt` で使う。設定を持たず、書き手の改行の位置を保ち、空白と字下げだけを変える（[フォーマッタ](../06-tooling/06-03-formatter.md)） |
-| 再帰下降 | recursive descent | 文法の規則ごとに関数を書き、関数が互いに呼び合って構文を解析する方式 | 構文解析器の方式（[字句解析器と構文解析器](../02-impl/02-03-frontend.md)） |
-| Pratt 法 | Pratt parsing | 演算子ごとの結合の強さの表を使って、式を解析する方式 | 式の演算子の解析に使う（[字句解析器と構文解析器](../02-impl/02-03-frontend.md)） |
-| span | span | ソース上の範囲 | ファイル ID と、開始と終了のバイトの位置の組（[ソース管理と位置情報](../02-impl/02-02-source-and-spans.md)） |
-| 束縛、有効範囲 | binding, scope | 名前と、それが指すものの組を束縛と呼び、束縛した名前を参照できるプログラムの範囲を有効範囲と呼ぶ | [名前・スコープ・モジュール](../01-spec/01-03-names-modules.md) |
-| 名前空間 | namespace | 名前が衝突するかを判定する範囲 | 一つのモジュールのトップレベルの大文字の名前は、型・エフェクトと、レコード・型クラス・型の別名・取り込んだモジュールの名前で一つの名前空間を共有する。標準ライブラリは名前空間 `Benitoite` の下に置く（[名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)） |
-| シャドーイング | shadowing | 内側の束縛が、外側の同じ名前を隠すこと | 局所の名前を隠す束縛は、束縛の文の `shadow` でだけ書ける。ラムダの引数、`match` の分岐のパターンの変数、`handle` の節の引数、`with` の束縛が局所の名前を隠すことは誤りとする。トップレベルの関数と定数は `bind` で隠してよい（[名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)） |
-| 型検査 | type checking | プログラムが型の規則に適合するかを、実行前に調べること | Benitoite の型検査は、型推論とエフェクトの検査とパターンマッチの検査を含む（[型検査器](../02-impl/02-05-typechecker.md)） |
-| 区間解析 | interval analysis | 値の集合を上下端の区間で近似する静的解析 | 有界整数の正常値を有限の閉区間で近似し、局所の束縛・比較・分岐と、認定した標準呼び出しの規則を警告に使う。型とエフェクトの規則は変えない（[型検査器](../02-impl/02-05-typechecker.md#区間解析の範囲と保証)） |
-| function summary | function summary | 関数の本体を呼び出しごとに解析せず、入力と結果の関係を使うための規則 | 標準の `Range.checkInteger` と `Range.value` について、固定端点・同じ成功値・射影の関係を使う。一般の関数の本体から生成する規則ではない（[型検査器](../02-impl/02-05-typechecker.md#区間解析のrangeの標準呼び出し)） |
-| 型付け規則 | typing rule | 項に型が付く条件を、前提と結論の形で定める規則 | [コア計算と脱糖](../01-spec/01-12-core-calculus.md) |
-| 制約 | constraint | 型推論で、型が満たすべき条件として集めるもの | 型が等しい、値が流れ込む、演算子の型の集まり、等値の型、エフェクトの包含（[型検査器](../02-impl/02-05-typechecker.md)） |
-| 出現検査 | occurs check | 型変数を、それ自身を含む型と等しくしようとしていないかを調べること | [型検査器](../02-impl/02-05-typechecker.md) |
-| 有用性 | usefulness | パターンの並びが、既にあるパターンの行列のどの行にも照合しない値に照合しうること | 網羅性と選ばれない分岐の検査に使う（[型検査器](../02-impl/02-05-typechecker.md)） |
-| 中間表現 | intermediate representation | 言語処理系が、ソースと出力（機械語やバイトコード）の間で持つプログラムの表現 | コア IR と下位 IR の二段階（[中間表現と脱糖](../02-impl/02-06-ir-and-lowering.md)） |
-| 判定の木 | decision tree | パターンマッチを、値の一部の構成子や定数で分岐する節の入れ子に変換したもの | `match` をこれにコンパイルする（[中間表現と脱糖](../02-impl/02-06-ir-and-lowering.md)） |
-| バイトコード | bytecode | 仮想機械が実行する命令の列 | 64 ビット固定長の命令（[バイトコードとコード生成](../02-impl/02-07-bytecode.md)） |
-| 仮想機械、VM | virtual machine | バイトコードを読んで実行するプログラム | 自作のバイトコード VM で実行する（[仮想機械](../02-impl/02-08-vm.md)） |
-| レジスタ型、スタック型 | register-based, stack-based | バイトコードの命令の形。レジスタ型は命令が操作対象のレジスタの番号を持ち、スタック型は値をスタックに積み降ろしする | レジスタ型である（[バイトコードとコード生成](../02-impl/02-07-bytecode.md)） |
-| 関数の原型 | function prototype | 関数ごとに持つ、命令列・使う定数の番号の並び・分岐表・レジスタの数・位置の表などの組 | [バイトコードとコード生成](../02-impl/02-07-bytecode.md) |
-| 分岐表 | branch table | 値のタグから跳ぶ先の命令を引く表。`match` の分岐を一つの命令で選ぶために使う | [バイトコードとコード生成](../02-impl/02-07-bytecode.md) |
-| 平らなクロージャ | flat closure | クロージャが参照する外側の変数の値を、クロージャを作るときに写して持つ方式 | [バイトコードとコード生成](../02-impl/02-07-bytecode.md) |
-| 最長一致 | longest match | 字句や名前の並びを、規則に合う限りできるだけ長く読み取ること | 字句の区切りと、型の `uses` の後の名前の並びで使う（[字句構造](../01-spec/01-01-lexical.md)、[構文](../01-spec/01-02-syntax.md)） |
-| 呼び出しの枠 | call frame | 関数を呼び出すたびに積む、その呼び出しの実行の記録（呼び出された関数、次に実行する位置、局所の値など） | VM は呼び出しの枠をデータとして持ち、処理系のスタックを使わない（[仮想機械](../02-impl/02-08-vm.md)）。コア計算の「枠」とは別の語である |
-| ガベージコレクション、GC | garbage collection | 使われなくなったメモリを自動で回収すること | 回収を安全点に限るマーク・スイープで回収する。GC は、目的と設計原則の線引きの例外として自作する（[ランタイム](../02-impl/02-09-runtime.md)の「メモリの管理」、[ロードマップ](00-03-roadmap.md)） |
-| 参照カウント | reference counting | 値ごとに、その値を指す参照の数を数え、数が 0 になった時点で値を解放する方式。参照が循環する値は解放されない | 言語の値の管理には使わず、マーク・スイープを使う（[ランタイム](../02-impl/02-09-runtime.md)） |
-| マーク・スイープ | mark-sweep | 根から辿れる対象に印を付け（mark）、印のない対象をまとめて解放する（sweep）GC の方式。対象を動かさない形では、対象の番地が変わらない | メモリの管理に使う。対象を動かさない形で、回収を安全点に限って行う（[ランタイム](../02-impl/02-09-runtime.md)の「メモリの管理」） |
-| 根 | root | GC が、生きている対象を辿り始める起点。VM のレジスタ、実行ごとの状態が持つ値など | [ランタイム](../02-impl/02-09-runtime.md)の「メモリの管理」 |
-| 安全点 | safepoint | この先使う値がすべて根から辿れ、対象の初期化と所有の移動が終わっている、実行の中の位置。GC はここでだけ回収する | タスクの切り替えの位置と、続けて戻る処理と後始末の途中に置く（[仮想機械](../02-impl/02-08-vm.md)の「タスクの切り替え」） |
-| abort | abort | プロセスを、後始末や巻き戻しをせずに直ちに終わらせること。Rust の標準ライブラリは、ヒープの確保に失敗したとき、標準エラー出力にメッセージを書いて abort する | ヒープの確保に失敗したとき、処理系はこれで終わる。終了状態は OS が決める（[ランタイム](../02-impl/02-09-runtime.md)、[CLI](../06-tooling/06-01-cli.md)） |
-| 再入可能性 | reentrancy | 処理系を、複数の実行や複数のスレッドから同時に使えること | コンパイル済みプログラムを共有し、実行中の状態を実行ごとに分ける（[パイプライン](../02-impl/02-01-pipeline.md)） |
-| 抽象機械 | abstract machine | 状態と、状態のあいだの遷移の規則で、プログラムの実行を定めるもの | コア計算の抽象機械の状態は、計算と継続の組である（[コア計算と脱糖](../01-spec/01-12-core-calculus.md)） |
-| 進行と保存 | progress and preservation | 型が付いた状態は、終わっているか遷移でき（進行）、遷移した先も型が付く（保存）という性質。型の健全性を示す標準的な二つの性質 | 形式検証の段階 1 で反例を探し、段階 2 で証明する（[コア計算と脱糖](../01-spec/01-12-core-calculus.md)、[形式意味論と検証](../07-quality/07-04-formal-semantics.md)） |
-| 証明支援系 | proof assistant | 定義と定理を形式的な言語で書き、定理の証明が正しいことを機械で検査する道具。Lean・Rocq（旧 Coq）・Agda など | 形式検証の段階 2 に Lean 4 を使う（[形式意味論と検証](../07-quality/07-04-formal-semantics.md)） |
-| 参照インタプリタ | reference interpreter | 言語の意味の定義にそのまま従って実行する、速さを求めないインタプリタ。ほかの実装の正しさを確かめる基準に使う | コア IR を実行し、テストだけに使う（[パイプライン](../02-impl/02-01-pipeline.md)） |
-| 差分テスト | differential testing | 同じ入力を二つの実装で処理し、結果を比べるテスト | 参照インタプリタと VM を比べる。IO の二つの実行方式を比べるテストは、別の種類として扱う（[処理系のテスト戦略](../07-quality/07-03-compiler-testing.md)） |
-| ゴールデンテスト | golden test | 処理の結果を、ファイルに置いた期待値と比べるテスト | [処理系のテスト戦略](../07-quality/07-03-compiler-testing.md) |
-| fuzzing | fuzzing | 自動で作った多数の入力を与えて、不具合が起きないかを調べるテスト | [処理系のテスト戦略](../07-quality/07-03-compiler-testing.md) |
-| 冪等性 | idempotence | 同じ操作を二度以上行っても、一度行ったときと結果が変わらない性質 | フォーマッタの整形は冪等である。正規形のソースを整形しても変わらないことを、ゴールデンテストと fuzzing で確かめる（[フォーマッタ](../06-tooling/06-03-formatter.md)、[処理系のテスト戦略](../07-quality/07-03-compiler-testing.md)） |
-| ベンチマーク | benchmark | 性能を測るために決めたプログラムと入力の組 | [性能](../07-quality/07-02-performance.md) |
-| 編集距離 | edit distance | 一方の文字列を他方にするのに要る、1 文字の挿入・削除・置換の最小の回数（レーベンシュタイン距離） | 見つからない名前の修正案を選ぶのに使う（[名前解決とモジュール読込](../02-impl/02-04-resolver.md)） |
-| 終了状態 | exit status | プロセスが終わるときに返す値 | 0 は成功、1 は実行の失敗、2 は検査と使い方の誤り、3 は処理系の不具合。ほかに、`Process.exit` が指定した値と、中断の要求で終えたときの 130 もある（[CLI](../06-tooling/06-01-cli.md)） |
-| シェバン、シェバンの行 | shebang | スクリプトのファイルの 1 行目に `#!` で書く、実行に使うプログラムの指定。字句解析はファイルの先頭のシェバンの行を読み飛ばす。推奨の形は `#!/usr/bin/env benitoite` | [字句構造](../01-spec/01-01-lexical.md)、[CLI](../06-tooling/06-01-cli.md) |
+| Term | Definition | In Benitoite |
+|---|---|---|
+| language processor, language implementation | General term for a program that analyzes, transforms, and executes programs written in a programming language, including compilers, interpreters, and virtual machines. | In this design document, "language implementation" refers to the program that checks and runs Benitoite scripts ([Architecture overview](00-02-architecture.md)). |
+| token, lexical analysis | A token is a unit formed by segmenting source characters; lexical analysis is the process of dividing source characters into a sequence of tokens. | Lexical rules are specified in [Lexical structure](../01-spec/01-01-lexical.md) and implementation in [Lexer and parser](../02-impl/02-03-frontend.md). |
+| identifier | A token representing a name. | Divided by its first character into lowercase identifiers and uppercase identifiers ([Lexical structure](../01-spec/01-01-lexical.md)). |
+| parsing | Constructing the syntactic structure of a program from a sequence of tokens according to a grammar. | [Lexer and parser](../02-impl/02-03-frontend.md). |
+| syntactic sugar | Syntax that expresses more concisely what can already be written using a combination of other constructs. | Pipes and placeholders ([Syntax](../01-spec/01-02-syntax.md)). |
+| desugaring | Rewriting syntactic sugar into combinations of smaller constructs; more broadly, translating surface syntax into a smaller internal language of the language implementation. | Translating surface syntax into the core calculus and the language implementation's intermediate representations ([Core calculus and desugaring](../01-spec/01-12-core-calculus.md), [Intermediate representations and desugaring](../02-impl/02-06-ir-and-lowering.md)). |
+| abstract syntax tree, AST | A tree representing only the semantically significant syntactic structure of a program. | Every node carries a span ([Lexer and parser](../02-impl/02-03-frontend.md)). |
+| concrete syntax tree | A tree retaining all tokens including whitespace, line breaks, and comments so that source can be reconstructed verbatim. | Not constructed; comments are kept outside the AST ([Lexer and parser](../02-impl/02-03-frontend.md)). |
+| formatter, canonical form | A formatter is a program that standardizes source layout (spaces, indentation, blank lines, and so on) according to fixed rules; canonical form is the resulting layout. | Used by `benitoite fmt`. Has no configuration, preserves the author's line breaks, and adjusts only spaces and indentation ([Formatter](../06-tooling/06-03-formatter.md)). |
+| recursive descent | A parsing method that defines a function per grammar rule, calling one another mutually to parse syntax. | The parsing method used by the parser ([Lexer and parser](../02-impl/02-03-frontend.md)). |
+| Pratt parsing | An expression parsing method using a table of operator binding powers. | Used to parse expression operators ([Lexer and parser](../02-impl/02-03-frontend.md)). |
+| span | A range in source text. | A file ID paired with start and end byte offsets ([Source management and spans](../02-impl/02-02-source-and-spans.md)). |
+| binding, scope | A binding pairs a name with what it denotes; a scope is the region of a program in which a bound name can be referenced. | [Names, scopes, and modules](../01-spec/01-03-names-modules.md). |
+| namespace | A scope within which name collisions are checked. | Top-level uppercase names in a module share one namespace across types, effects, records, type classes, type aliases, and imported module names. The standard library resides under the `Benitoite` namespace ([Names, scopes, and modules](../01-spec/01-03-names-modules.md)). |
+| shadowing | An inner binding hiding an outer binding with the same name. | Hiding a visible local name is permitted only with the `shadow` binding statement. Shadowing a local name in lambda parameters, `match` pattern variables, `handle` clause parameters, or `with` bindings is an error. Top-level functions and constants can be hidden with `bind` ([Names, scopes, and modules](../01-spec/01-03-names-modules.md)). |
+| type checking | Checking before execution that a program obeys the typing rules. | In Benitoite, type checking includes type inference, effect checking, and pattern-match checking ([Type checker](../02-impl/02-05-typechecker.md)). |
+| interval analysis | A static analysis that approximates sets of values by lower- and upper-bound intervals. | Approximates normal values of bounded integers with finite closed intervals and uses local bindings, comparisons, branches, and recognized standard calls for warnings, without changing type or effect rules ([Type checker](../02-impl/02-05-typechecker.md#scope-and-guarantees-of-interval-analysis)). |
+| function summary | A rule summarizing input–output relationships of a function so its body need not be re-analyzed at each call site. | Used for standard `Range.checkInteger` and `Range.value` for fixed bounds, identical success values, and projection relationships; not generated automatically from arbitrary function bodies ([Type checker](../02-impl/02-05-typechecker.md#standard-range-calls-in-interval-analysis)). |
+| typing rule | A rule specifying the conditions under which a term has a type, given as premises and a conclusion. | [Core calculus and desugaring](../01-spec/01-12-core-calculus.md). |
+| constraint | A condition collected during type inference that types must satisfy. | Type equality, value flow, operator type families, equality types, and effect subsumption ([Type checker](../02-impl/02-05-typechecker.md)). |
+| occurs check | Checking that a type variable is not unified with a type containing itself. | [Type checker](../02-impl/02-05-typechecker.md). |
+| usefulness | The property that a pattern sequence can match a value matched by no row of an existing pattern matrix. | Used for exhaustiveness and unreachable branch checking ([Type checker](../02-impl/02-05-typechecker.md)). |
+| intermediate representation | A program representation held by a language implementation between source code and output (machine code or bytecode). | Two levels: core IR and lower IR ([Intermediate representations and desugaring](../02-impl/02-06-ir-and-lowering.md)). |
+| decision tree | A nested branching tree testing constructors or constants of parts of a value, produced by compiling pattern matching. | `match` is compiled into a decision tree ([Intermediate representations and desugaring](../02-impl/02-06-ir-and-lowering.md)). |
+| bytecode | A sequence of instructions executed by a virtual machine. | Fixed-width 64-bit instructions ([Bytecode and code generation](../02-impl/02-07-bytecode.md)). |
+| virtual machine, VM | A program that reads and executes bytecode. | Executes programs on a custom bytecode VM ([Virtual machine](../02-impl/02-08-vm.md)). |
+| register-based, stack-based | Instruction formats for bytecode: register-based instructions encode target register indices, whereas stack-based instructions push and pop values on a stack. | Register-based ([Bytecode and code generation](../02-impl/02-07-bytecode.md)). |
+| function prototype | Per-function metadata bundling instruction sequence, constant table indices, branch tables, register count, and source location table. | [Bytecode and code generation](../02-impl/02-07-bytecode.md). |
+| branch table | A table mapping value tags to jump targets, used to select a `match` branch in one instruction. | [Bytecode and code generation](../02-impl/02-07-bytecode.md). |
+| flat closure | A closure representation that copies the values of referenced outer variables when the closure is created. | [Bytecode and code generation](../02-impl/02-07-bytecode.md). |
+| longest match | Reading as long a sequence of characters or names as the rules allow. | Used for token boundaries and name sequences after `uses` in types ([Lexical structure](../01-spec/01-01-lexical.md), [Syntax](../01-spec/01-02-syntax.md)). |
+| call frame | Per-call execution record pushed on each function call (callee, next instruction, local values, and so on). | The VM stores call frames as heap/data structures rather than using the Rust call stack ([Virtual machine](../02-impl/02-08-vm.md)). Distinct from a "frame" in the core calculus. |
+| garbage collection, GC | Automatic reclamation of memory that is no longer used. | Mark-sweep GC that collects only at safepoints. Implemented in-house as an exception to the goals-and-principles boundary ("Memory management" in [Runtime](../02-impl/02-09-runtime.md), [Roadmap](00-03-roadmap.md)). |
+| reference counting | Memory management that counts references to each value and frees it when the count reaches 0; cannot free reference cycles. | Not used for language values; mark-sweep is used instead ([Runtime](../02-impl/02-09-runtime.md)). |
+| mark-sweep | A GC algorithm that marks objects reachable from roots and sweeps unmarked objects; non-moving mark-sweep keeps object addresses fixed. | Used for memory management in non-moving form, collecting only at safepoints ("Memory management" in [Runtime](../02-impl/02-09-runtime.md)). |
+| root | A starting point from which GC traces live objects, such as VM registers and values held in per-run state. | "Memory management" in [Runtime](../02-impl/02-09-runtime.md). |
+| safepoint | An execution point where all values needed afterward are reachable from roots and object initialization and ownership transfers are complete; GC collects only here. | Placed at task switch points and within return/cleanup loops ("Task switching" in [Virtual machine](../02-impl/02-08-vm.md)). |
+| abort | Terminating a process immediately without cleanup or unwinding. Rust's standard library writes a message to standard error and aborts on heap allocation failure. | Used by the language implementation on heap allocation failure; exit status is OS-determined ([Runtime](../02-impl/02-09-runtime.md), [CLI](../06-tooling/06-01-cli.md)). |
+| reentrancy | The ability to use the language implementation concurrently from multiple runs or threads. | Compiled programs are shared while mutable execution state is kept per run ([Pipeline](../02-impl/02-01-pipeline.md)). |
+| abstract machine | A definition of program execution via states and transition rules between states. | A core calculus abstract machine state pairs a computation with a continuation ([Core calculus and desugaring](../01-spec/01-12-core-calculus.md)). |
+| progress and preservation | Two standard properties establishing type soundness: a well-typed state is either finished or can step (progress), and stepping preserves typing (preservation). | Tested for counterexamples in formal verification stage 1 and proved in stage 2 ([Core calculus and desugaring](../01-spec/01-12-core-calculus.md), [Formal semantics and verification](../07-quality/07-04-formal-semantics.md)). |
+| proof assistant | A tool for writing definitions and theorems in a formal language and mechanically checking proofs, such as Lean, Rocq (formerly Coq), or Agda. | Lean 4 is used in formal verification stage 2 ([Formal semantics and verification](../07-quality/07-04-formal-semantics.md)). |
+| reference interpreter | An unoptimized interpreter directly following the semantic definition, used as an oracle to verify another implementation. | Executes core IR and is used only in tests ([Pipeline](../02-impl/02-01-pipeline.md)). |
+| differential testing | Testing by feeding the same inputs to two implementations and comparing their results. | Compares the reference interpreter and the VM; comparing the two IO execution modes is treated as a separate test category ([Compiler testing strategy](../07-quality/07-03-compiler-testing.md)). |
+| golden test | A test comparing output against expected results stored in files. | [Compiler testing strategy](../07-quality/07-03-compiler-testing.md). |
+| fuzzing | Testing with large numbers of automatically generated inputs to uncover failures. | [Compiler testing strategy](../07-quality/07-03-compiler-testing.md). |
+| idempotence | The property that applying an operation two or more times produces the same result as applying it once. | Formatting is idempotent: golden tests and fuzzing verify that formatting source in canonical form leaves it unchanged ([Formatter](../06-tooling/06-03-formatter.md), [Compiler testing strategy](../07-quality/07-03-compiler-testing.md)). |
+| benchmark | A fixed pair of program and input used to measure performance. | [Performance](../07-quality/07-02-performance.md). |
+| edit distance | The minimum number of single-character insertions, deletions, or substitutions needed to transform one string into another (Levenshtein distance). | Used to choose suggestions for unknown names ([Name resolution and module loading](../02-impl/02-04-resolver.md)). |
+| exit status | The status code returned when a process ends. | 0 for success, 1 for runtime failure, 2 for check or usage error, 3 for internal error; also values specified by `Process.exit` and 130 on interrupt request ([CLI](../06-tooling/06-01-cli.md)). |
+| shebang | A `#!` specification on line 1 of a script naming the interpreter. Lexical analysis skips a leading shebang line; recommended form is `#!/usr/bin/env benitoite`. | [Lexical structure](../01-spec/01-01-lexical.md), [CLI](../06-tooling/06-01-cli.md). |
 
-### Benitoite の仕様と設計
+### Benitoite specification and design
 
-#### 全体
+#### Overall
 
-| 語 | 原語 | 定義 | 定める章 |
-|---|---|---|---|
-| 利用者 | user | Benitoite のスクリプトを使う人。プログラマに限らず、LLM にスクリプトを書かせ、許可する操作と実行結果を確かめる | [目的と設計原則](00-01-goals.md) |
-| 設計者 | designer | Benitoite を設計する人。処理系を手で実装せず、LLM が書いた実装を読んで学ぶ | [目的と設計原則](00-01-goals.md) |
-| 最小実行版 | — | 初回リリース版より前に、言語の中核の小さな部分集合を検査から実行まで一通り動かした版。利用者には提供していない | — |
-| 初回リリース版 | — | Agent Skills から実用的な作業を自動化できる、利用者に提供する最初の版。機能の範囲の名前であり、その範囲を最初にリリースする版は `0.0.1`（ソースコードだけ）である | [ロードマップ](00-03-roadmap.md) |
-| バージョン、コードネーム | version, codename | バージョンは処理系の版を表すメジャー・マイナー・パッチの三つの数。コードネームは、メジャーバージョンのまとまりに付ける名前（メジャーバージョンが 1 の間までは `San Benito`） | [ロードマップ](00-03-roadmap.md) |
-| 検査、実行 | check, run | 処理系の段のうち、型検査までを検査、それより後を実行と呼ぶ。実行は検査を通ったスクリプトに対してだけ行う | [全体像](00-02-architecture.md) |
-| 段 | stage | 処理系がスクリプトを順に処理する単位（字句解析、構文解析、名前解決、型検査など） | [パイプライン](../02-impl/02-01-pipeline.md) |
-| 診断 | diagnostic | 処理系が、誤りや注意をソース上の位置とともに報告するもの。検査の誤りと警告がある | [診断エンジン](../02-impl/02-10-diagnostics.md) |
-| 範囲引数 | scope argument | 標準の範囲付きのエフェクトの対象、または `Scope.PathIn`・`Http.RequestIn` の添字を指定する、角括弧内の閉じたパターン。型引数と区別する | [構文](../01-spec/01-02-syntax.md#エフェクトの宣言とハンドラ初回リリース版)、[エフェクト](../01-spec/01-07-effects.md#閉じた範囲引数) |
-| エフェクトの原子 | effect atom | 一つのエフェクトの名前と範囲の組。名前と正規化後の範囲で同一性を判定する | [エフェクト](../01-spec/01-07-effects.md#閉じた範囲引数) |
-| 範囲付きのエフェクト | — | 操作の対象の範囲を名前とともに表すエフェクト。`File.Read`・`File.Write` はパス、`Http.Connect` はホストとポートの組の範囲を持つ。範囲は静的な注釈であり、実行時の権限を与えない | [エフェクト](../01-spec/01-07-effects.md#閉じた範囲引数) |
-| 範囲、閉じた範囲 | range | 操作の対象の集合を表す静的な情報。範囲変数を含まず、Top、パスの完全一致か木、ホスト名・IP とポートの組を表す。範囲のパターン（区間）とは別の概念である。診断と CLI の英語では scope と書く | [エフェクト](../01-spec/01-07-effects.md#閉じた範囲引数)、[コア計算と脱糖](../01-spec/01-12-core-calculus.md#操作の対象の範囲の領域と被覆) |
-| Top | top | 操作の対象を静的に絞らない範囲。範囲の省略は Top を表し、Top を覆うのは Top だけである。具体的なパターンがその種類の全対象を含む場合も、Top と同一視しない | [エフェクト](../01-spec/01-07-effects.md#閉じた範囲引数) |
-| 範囲の添字 | — | エフェクトの原子か名前の型が持つ、範囲を表す位置の内容。閉じた範囲と、標準署名の内部の範囲変数を区別する。範囲付きの値型では、添字が異なれば別の型である。「範囲の位置」は形式化の写しで同じ概念に使う表記である | [型システム](../01-spec/01-06-type-system.md#範囲付きの不透明標準型)、[型検査器](../02-impl/02-05-typechecker.md#型とエフェクトの表現) |
-| 範囲変数、範囲の変数 | range variable | 標準署名の内部で、具体化する範囲を番号で表す変数。利用者は宣言できず、確定したプログラムの型と項には残せない。「範囲の変数」は、形式化の写しで同じ概念に使う表記である | [型検査器](../02-impl/02-05-typechecker.md#型とエフェクトの表現)、[コア計算と脱糖](../01-spec/01-12-core-calculus.md#表記) |
-| 範囲付きの値型 | — | 対象の範囲を不変の添字として持つ、認定された不透明標準型。`Scope.PathIn` と `Http.RequestIn` だけを認定し、裸の型は Top を持つ | [型システム](../01-spec/01-06-type-system.md#範囲付きの不透明標準型) |
-| 被覆 | — | 範囲では、内側の一範囲の全対象を外側の一範囲に含められると判定する関係。Top を覆うのは Top だけである。名前を持つエフェクトの原子では、同じ名前の一原子が必要な一原子を覆うこと。複数の原子の和では一原子を覆わない。効果集合の行と Fail の型は構造上の所属で調べる | [エフェクト](../01-spec/01-07-effects.md#閉じた範囲引数)、[型システム](../01-spec/01-06-type-system.md#エフェクトの包含) |
-| 構造上の包含 | — | エフェクトの集合の各原子と Fail の型が、同一の要素として外側の集合に属すること。名前と範囲が異なる原子を被覆によって同一視せず、被覆とは区別する | [型システム](../01-spec/01-06-type-system.md#エフェクトの包含)、[型検査器](../02-impl/02-05-typechecker.md#制約の種類)、[コア計算と脱糖](../01-spec/01-12-core-calculus.md#エフェクトの名前と開始状態) |
-| 許可の関係 | — | 形式化において、効果の上限が操作の名前と対象の組を許すことを表す関係 `Eff.Allows`。名前に対象の種類を与える関数と、同じ名前の閉じた範囲への対象の所属を使う。種類を持たない名前と範囲変数の原子は何も許さない。実行時の権限制御とは区別する | [コア計算と脱糖](../01-spec/01-12-core-calculus.md#エフェクトの名前と開始状態) |
-| 契約、権限 | contract, permission | 契約は、関数の型とエフェクトの注釈が表す、関数が受け取るもの・返すもの・行いうる操作の約束。権限は、利用者が実行を許可する操作の範囲 | [目的と設計原則](00-01-goals.md)、[全体像](00-02-architecture.md) |
-| 情報フロー制御 | information-flow control | 値の機密性や完全性の方針に基づいて、プログラムの中の情報の流れ（暗黙の流れを含む）を制限する仕組み。現在の処理系は実装しておらず、範囲付きのエフェクトによる操作の対象の上限とは区別する | [目的と設計原則](00-01-goals.md#保証の範囲)、[セキュリティモデル](../07-quality/07-01-security-model.md#各機構が保証すること) |
-| 実行時の権限制御 | — | 実行の途中で、利用者が許可していない操作を処理系が拒否し、実行時エラーにすること。エフェクトの静的な追跡とは別の機構である。初回リリース版には含めない | [目的と設計原則](00-01-goals.md)、[セキュリティモデル](../07-quality/07-01-security-model.md) |
-| スタンドアロンモード | standalone mode | 処理系をサーバとして動かさずに、コマンド `benitoite` にスクリプトを指定して実行する形。初回リリース版の実行の形はこれだけであり、実行時の権限制御を行わない | [ロードマップ](00-03-roadmap.md)、[CLI](../06-tooling/06-01-cli.md) |
-| サーバモード | server mode | 処理系を常に動かしておくプロセスとして動かし、スクリプトの実行を受け付ける形。実行時の権限制御、OS のサンドボックスによる強制、MCP サーバとあわせて扱う機能であり、初回リリース版には含めない | [ロードマップ](00-03-roadmap.md) |
-| OS のサンドボックス | OS sandbox | カーネルが範囲の外の操作を拒否する仕組み。初回リリース版の処理系は掛けず、スクリプトの隔離は処理系を起動する側（ハーネスのサンドボックスなど）に委ねる | [セキュリティモデル](../07-quality/07-01-security-model.md) |
-| NAT64 | NAT64 | IPv6 のクライアントと IPv4 のサーバの通信を、変換器によるアドレスとプロトコルの変換で可能にする機構（[RFC 6146](https://www.rfc-editor.org/rfc/rfc6146.html)）。網に依るアドレスやポートの変換後の宛先は、静的な対象の範囲の保証に含めない | [セキュリティモデル](../07-quality/07-01-security-model.md) |
-| ハーネス | harness | Claude Code、Codex CLI、OpenCode などの、LLM を動かして道具を実行させる外部のプログラム。Agent Skills を実行し、そのサンドボックスがスクリプトの隔離を担う | [セキュリティモデル](../07-quality/07-01-security-model.md)、[Agent Skills 対応](../06-tooling/06-06-agent-skills.md) |
-| 脅威モデル | threat model | 保証の前提として、関係する者のうちどれを信頼するか、何を守るか、どこに信頼の境界を置くかを定めたもの | [セキュリティモデル](../07-quality/07-01-security-model.md) |
-| 信頼の境界 | trust boundary | 信頼するものと信頼しないものの間で、操作を制限する位置。初回リリース版では、処理系を起動する側（ハーネスのサンドボックスなど）と処理系の間だけにある | [セキュリティモデル](../07-quality/07-01-security-model.md) |
-| プロンプトインジェクション | prompt injection | LLM が読んだ文書やウェブのページに埋め込まれた指示に従い、利用者でなく攻撃者の意図した操作を行うこと | [セキュリティモデル](../07-quality/07-01-security-model.md) |
-| 実装プラン、実装 LLM | implementation plan | 実装プランは、作業ごとに、読むべき設計書の節・作るもの・受け入れテストを示す文書。実装 LLM は、実装プランに従って処理系を実装する LLM | [ロードマップ](00-03-roadmap.md)の「設計から実装までの分担と進め方」 |
-| core、std | — | ライブラリの層の呼び名。core は言語独自の型と永続コレクション、std はファイル・プロセス・テキスト処理などを慣用的な API で提供するもの。本設計書では、両方を合わせて標準ライブラリと呼ぶ | [全体像](00-02-architecture.md) |
-| 外部の関数 | external function | 言語の外で実装した関数。現在は、取り込みのない WASM のコンポーネントの関数を `@external` で宣言し、パスと型を検査して同期に呼ぶ。宣言の型に外部の型を含む関数は `State`、含まない関数は純粋な関数として型が付く | [外部の関数](../03-interop/03-10-external-functions.md) |
-| コンポーネント | component | WebAssembly Component Model の形式で、型付きの関数などを取り込み、書き出すバイナリ。外部の関数には、取り込みのないコンポーネントだけを使う | [外部の関数](../03-interop/03-10-external-functions.md) |
-| コンポーネントハンドル（component handle） | component handle | Wasmtime が Component Model の資源などを表すためにホスト側の表で保持する項目を指す値。生存数を Store 全体で数え、解放した分は再利用できる。コアの表の要素数とは別の資源である。言語の値としてゲストの資源を参照する外部ハンドルとは区別し、言語の値にならないものも含めて Store 内の生存数を数える | [ランタイム](../02-impl/02-09-runtime.md#外部の関数の実行) |
-| WIT | Wasm Interface Type | コンポーネントのインターフェースと world を記述する言語。外部の関数の宣言の型を WIT の型と照合する | [外部の関数](../03-interop/03-10-external-functions.md) |
-| world | world | WIT で、コンポーネントの取り込みと書き出しをまとめたもの。`@external` は world の直下に書き出した関数か、world が書き出したインターフェースの中の関数を `インターフェース#関数` で指す | [外部の関数](../03-interop/03-10-external-functions.md) |
-| インターフェースの書き出し | exported interface | world が書き出す、関数と型をまとめたインターフェース。`@external` は版を含む完全な名前と `#` の後の関数か resource の名前で指定する | [外部の関数](../03-interop/03-10-external-functions.md#宣言の形) |
-| 状態を持つインスタンス | stateful instance | 外部の型を受け渡す関数のため、実行ごと・コンポーネントごとに一つ保持する Store とインスタンス。呼び出しをまたいで状態を持ち、線形メモリの上限はその寿命の合計に当てる | [外部の関数](../03-interop/03-10-external-functions.md#実行)、[ランタイム](../02-impl/02-09-runtime.md#外部の関数の実行) |
-| 解放待ちの列 | deferred destruction queue | 回収された外部の型の値の番号を保存し、次に状態を持つインスタンスへ入る前に解放するための列。言語の値を保持せず、大域の状態にしない | [ランタイム](../02-impl/02-09-runtime.md#外部の関数の実行) |
-| 速い経路 | typed fast path | 引数が 0〜3 個で、引数と戻り値が `Integer`・`Float`・`String`・`Bytes` のいずれかである関数を、Wasmtime の型付きの呼び出しで呼ぶ経路。戻り値のない関数は含めない | [外部の関数](../03-interop/03-10-external-functions.md#実行) |
-| 受け渡しの予算 | value-transfer budget | 外部の関数の引数と戻り値にそれぞれ設ける、値の受け渡しの量の上限。既定は各 256 MiB であり、動的な値の経路と速い経路では `Bytes` の数え方が異なる | [外部の関数](../03-interop/03-10-external-functions.md#実行)、[ランタイム](../02-impl/02-09-runtime.md#外部の関数の実行) |
-| パッケージ | package | `package.bnt` で名前と言語の版を宣言し、依存として取り込めるモジュールとコンポーネントをまとめたディレクトリ | [パッケージ](../06-tooling/06-09-packages.md) |
-| パッケージの根 | package root | パッケージの `package.bnt` があるディレクトリ。パッケージの中の import とコンポーネントのパスの基準になる | [パッケージ](../06-tooling/06-09-packages.md)、[名前・スコープ・モジュール](../01-spec/01-03-names-modules.md) |
-| 依存、依存の記述 | dependency | 利用するパッケージと、その取り込み方を示す記述。`dependency 別名 … end dependency` のブロックに `path` と任意の `hash`・`effects` を書く。現在は手元のパスだけを使い、依存の依存は許さない | [パッケージ](../06-tooling/06-09-packages.md) |
-| 設定ファイル | settings file | 入口の先頭に書ける設定を切り出した `package.bnt`。根とパッケージの根の直下だけを読み、import と宣言は書けない。パッケージ自体の設定には `package` のブロックも書く | [パッケージ](../06-tooling/06-09-packages.md) |
-| 言語の版、言語の版の宣言 | language version | スクリプトやパッケージを書いた時点の言語の版。`language "MAJOR.MINOR.PATCH"` と書き、処理系の版と照合する。パッケージの設定では必須、入口と根の設定では任意 | [名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)、[パッケージ](../06-tooling/06-09-packages.md) |
-| 中身のハッシュ | content hash | 許す一覧に含まれるパッケージのファイルの相対パスとバイト列から計算する SHA-256 の値。`hash` を書いた依存だけ、読み込みのたびに照合する | [パッケージ](../06-tooling/06-09-packages.md) |
-| 実験的 | experimental | 言語リファレンスで、構文の見直しによって書き方が変わりうると明記する扱い。本設計書ではパッケージと外部の関数を指す。互換性の方針に例外は設けない | [言語リファレンス](../../reference/benitoite.md#21-experimental-packages-and-external-functions)、[ロードマップ](00-03-roadmap.md) |
-| 燃料 | fuel | WASM の実行が消費する計算量の予算。一回の外部の呼び出しに既定で 10^10 を与え、実行する利用者が `--wasm-fuel` で変えられる。使い切れば資源の不足として停止する。実時間の上限ではない | [外部の関数](../03-interop/03-10-external-functions.md)、[ランタイム](../02-impl/02-09-runtime.md) |
+| Term | Definition | Defining chapter |
+|---|---|---|
+| user | A person who uses Benitoite scripts. Not limited to programmers; has an LLM write scripts and checks permitted operations and execution results. | [Goals and design principles](00-01-goals.md) |
+| designer | The person designing Benitoite, who does not implement the language implementation by hand and learns by reading LLM-written code. | [Goals and design principles](00-01-goals.md) |
+| minimal implementation † | An earlier version before the first release that ran a small core subset of the language from checking to execution; not provided to users. | — |
+| first release † | The first user-facing release scope capable of automating practical tasks from Agent Skills. It is the name of a feature scope; the first version releasing that scope is `0.0.1` (source-only). | [Roadmap](00-03-roadmap.md) |
+| version, codename | Version is the three numbers major.minor.patch of the language implementation; codename names a major-version series (`San Benito` through major version 1). | [Roadmap](00-03-roadmap.md) |
+| check, run | Stages up through type checking are called check; stages after that are called run. Run is performed only on scripts that pass check. | [Architecture overview](00-02-architecture.md) |
+| stage | A sequential processing unit applied by the language implementation to a script (lexical analysis, parsing, name resolution, type checking, and so on). | [Pipeline](../02-impl/02-01-pipeline.md) |
+| diagnostic | An error or warning reported by the language implementation together with its source location. | [Diagnostics engine](../02-impl/02-10-diagnostics.md) |
+| scope argument | A closed pattern or declared range parameter inside square brackets specifying the target of a standard scoped effect or the index of `Scope.PathIn` / `Http.RequestIn`; distinct from type arguments. | [Syntax](../01-spec/01-02-syntax.md#effect-declarations-and-handlers-first-release), [Effects](../01-spec/01-07-effects.md#closed-scope-arguments) |
+| effect atom | A pair of one effect name and its range; identity is determined by name and normalized range. | [Effects](../01-spec/01-07-effects.md#closed-scope-arguments) |
+| scoped effect † | An effect carrying a target range alongside its name (`File.Read` and `File.Write` take path ranges; `Http.Connect` takes host-and-port ranges). Ranges are static annotations and do not grant runtime permissions. | [Effects](../01-spec/01-07-effects.md#closed-scope-arguments) |
+| range, closed range | Static information representing a set of operation targets: contains no range variables and represents `Top`, an exact or tree absolute/based path, `secrets`, or a host/IP-and-port pair. Distinct from range patterns. Diagnostics and CLI English text refer to this as `scope`. | [Effects](../01-spec/01-07-effects.md#closed-scope-arguments), [Core calculus and desugaring](../01-spec/01-12-core-calculus.md#domain-and-covering-of-operation-target-ranges) |
+| range expression | Information representing an absolute range, a path base with a path condition, or `secrets`. Even a closed expression can require per-run path bases to resolve. | [Effects](../01-spec/01-07-effects.md#closed-scope-arguments), [Type checker](../02-impl/02-05-typechecker.md#representation-of-types-and-effects) |
+| path base | A kind of base directory used to resolve path conditions and relative targets: `root`, `cwd`, `home`, `work`, and `tmp`. Per-run `PathBases` holds the absolute path for each base. | [Effects](../01-spec/01-07-effects.md#closed-scope-arguments) |
+| based range | A range expressed as a path base paired with an exact or tree path condition relative to it. Different path bases remain distinct under static covering even if they resolve to the same absolute path. | [Effects](../01-spec/01-07-effects.md#closed-scope-arguments) |
+| path base symbol † | A fixed base symbol written in path ranges: `{root}`, `{cwd}`, `{home}`, `{work}`, `{tmp}`, `~` (for `home`), and standalone `{secrets}` (for the secrets range list). Not arbitrary environment variable expansion. | [Effects](../01-spec/01-07-effects.md#closed-scope-arguments) |
+| entry root directory † | The parent of the symlink-resolved starting file for a single-file entry, or the symlink-resolved selected directory for a project entry. Serves as the base for relative ranges and `{root}`, distinct from `cwd` which resolves relative target paths. | [Effects](../01-spec/01-07-effects.md#closed-scope-arguments) |
+| At † | Shorthand for `Scope.checkPathInAt` and the check it performs: resolves patterns and targets using the provided `PathBases` and checks membership in both the dynamic condition and the static index. | [Standard library](../03-interop/03-06-stdlib.md#scope) |
+| PathBases | The opaque standard type `Scope.PathBases` holding per-run fixed path bases and the secrets range list; issued by `Process.pathBases` and passed to `At` checks. | [Standard library](../03-interop/03-06-stdlib.md#scope) |
+| top | The unrestricted range that does not statically narrow operation targets. Omitting a range denotes `Top`, and only `Top` covers `Top`; a concrete pattern matching all targets of its kind is not equated with `Top`. | [Effects](../01-spec/01-07-effects.md#closed-scope-arguments) |
+| range index † | The range-position content carried by an effect atom or named type, distinguishing closed range expressions from declaration-bound range variables. For scoped value types, different indices yield distinct types. The formalization copy also refers to this as a range position. | [Type system](../01-spec/01-06-type-system.md#scoped-opaque-standard-types), [Type checker](../02-impl/02-05-typechecker.md#representation-of-types-and-effects) |
+| range variable | A variable indexing a declaration's range parameter to be instantiated with a range. Remains in types and terms under binders and is instantiated with a range of matching kind at calls. | [Type checker](../02-impl/02-05-typechecker.md#representation-of-types-and-effects), [Core calculus and desugaring](../01-spec/01-12-core-calculus.md#notation) |
+| scoped value type † | A recognized opaque standard type carrying a target range as an invariant index. Only `Scope.PathIn` and `Http.RequestIn` are recognized; bare forms have `Top`. | [Type system](../01-spec/01-06-type-system.md#scoped-opaque-standard-types) |
+| covering † | For ranges, the relation judging that all targets of an inner single range are contained in an outer single range (only `Top` covers `Top`). For named effect atoms, one atom with the same name covers a required atom; a union of multiple atoms does not cover one atom. Effect rows and `Fail` types are checked by structural membership. | [Effects](../01-spec/01-07-effects.md#closed-scope-arguments), [Type system](../01-spec/01-06-type-system.md#effect-subsumption) |
+| structural inclusion † | Each atom and `Fail` type of an effect set belonging identically to the outer set, without equating distinct names or ranges via covering. | [Type system](../01-spec/01-06-type-system.md#effect-subsumption), [Type checker](../02-impl/02-05-typechecker.md#kinds-of-constraints), [Core calculus and desugaring](../01-spec/01-12-core-calculus.md#effect-names-and-initial-state) |
+| the Eff.Allows relation † | In the formalization, the relation `Eff.Allows` stating that an effect bound permits a pair of operation name and target, using the function assigning target kinds to names and target membership in closed ranges of the same name. Names without kinds and range-variable atoms allow nothing. Distinct from runtime permission control. | [Core calculus and desugaring](../01-spec/01-12-core-calculus.md#effect-names-and-initial-state) |
+| contract, permission | A contract is the promise expressed by a function's type and effect annotations (inputs, output, and possible operations). Permission is the scope of operations the user authorizes for execution. | [Goals and design principles](00-01-goals.md), [Architecture overview](00-02-architecture.md) |
+| information-flow control | Restricting the flow of information (including implicit flows) through a program according to confidentiality or integrity policies. Not implemented by the current language implementation; distinct from target upper bounds of scoped effects. | [Goals and design principles](00-01-goals.md#scope-of-guarantees), [Security model](../07-quality/07-01-security-model.md#what-each-mechanism-guarantees) |
+| runtime permission control † | Rejecting operations unauthorized by the user during execution with a runtime error. Separate from static effect tracking; not included in the first release. | [Goals and design principles](00-01-goals.md), [Security model](../07-quality/07-01-security-model.md) |
+| standalone mode | Running the language implementation by passing a script to `benitoite` rather than as a server. The only execution mode in the first release; performs no runtime permission control. | [Roadmap](00-03-roadmap.md), [CLI](../06-tooling/06-01-cli.md) |
+| single-file entry | An entry selected by passing a source file. It does not load an adjacent settings file, and a dependency declaration in the entry is rejected. | [CLI](../06-tooling/06-01-cli.md), [Names, scopes, and modules](../01-spec/01-03-names-modules.md) |
+| project entry | An entry selected by passing a directory. The loader checks for `package.bnt` directly under that directory. For `run` and `check`, the entry file is its `main.bnt`. | [CLI](../06-tooling/06-01-cli.md), [Packages](../06-tooling/06-09-packages.md#settings-file-checking) |
+| preflight report | A text or JSON report requested with `--preflight`. It is written to standard error after required path bases are checked and before each target starts. Execution does not wait for a response. | [CLI](../06-tooling/06-01-cli.md#preflight-report) |
+| server mode | Running the language implementation as a long-lived process accepting script execution requests. Handled together with runtime permission control, OS sandbox enforcement, and MCP server; not included in the first release. | [Roadmap](00-03-roadmap.md) |
+| OS sandbox | A kernel mechanism rejecting operations outside an allowed scope. Not applied by the first-release language implementation; script isolation is delegated to the caller (such as a harness sandbox). | [Security model](../07-quality/07-01-security-model.md) |
+| NAT64 | A mechanism enabling IPv6 clients to communicate with IPv4 servers via address and protocol translation ([RFC 6146](https://www.rfc-editor.org/rfc/rfc6146.html)). Destinations after network-level address or port translation are outside static target-range guarantees. | [Security model](../07-quality/07-01-security-model.md) |
+| harness | An external program (such as Claude Code, Codex CLI, or OpenCode) that drives an LLM to run tools, executes Agent Skills, and provides sandbox isolation for scripts. | [Security model](../07-quality/07-01-security-model.md), [Agent Skills support](../06-tooling/06-06-agent-skills.md) |
+| threat model | A specification of which parties are trusted, what is protected, and where trust boundaries lie as preconditions of guarantees. | [Security model](../07-quality/07-01-security-model.md) |
+| trust boundary | A boundary between trusted and untrusted components where operations are restricted. In the first release, the only trust boundary lies between the caller (such as a harness sandbox) and the language implementation. | [Security model](../07-quality/07-01-security-model.md) |
+| prompt injection | An attack in which an LLM follows instructions embedded in documents or web pages it reads, performing operations intended by an attacker rather than the user. | [Security model](../07-quality/07-01-security-model.md) |
+| implementation plan, implementation LLM | An implementation plan specifies the design sections to read, artifacts to produce, and acceptance tests for each task. An implementation LLM is an LLM that implements the language implementation according to the plan. | "Division of work from design to implementation" in [Roadmap](00-03-roadmap.md) |
+| core, std † | Names of library layers: `core` provides language-specific types and persistent collections, and `std` provides idiomatic APIs for files, processes, text processing, and so on. Together they are called the standard library in this design document. | [Architecture overview](00-02-architecture.md) |
+| external function | A function implemented outside the language. Currently, functions from import-free WASM components declared with `@external`, path- and type-checked, and called synchronously. Functions whose signature mentions an external type have effect `State`; others are pure. | [External functions](../03-interop/03-10-external-functions.md) |
+| component | A WebAssembly Component Model binary importing and exporting typed functions and types. Only import-free components are used for external functions. | [External functions](../03-interop/03-10-external-functions.md) |
+| component handle | A value pointing to an entry held in a host-side table by Wasmtime to represent Component Model resources and similar items. Live counts are tracked across the Store and freed entries can be reused; separate from core table element counts. Distinct from external handles referencing guest resources as language values, counting live entries in the Store including non-language-value handles. | [Runtime](../02-impl/02-09-runtime.md#executing-external-functions) |
+| WIT | Wasm Interface Type: the language describing component interfaces and worlds. External function declarations are checked against WIT types. | [External functions](../03-interop/03-10-external-functions.md) |
+| world | In WIT, a bundle of a component's imports and exports. `@external` names either a function exported directly by a world or a function in an exported interface via `interface#function`. | [External functions](../03-interop/03-10-external-functions.md) |
+| exported interface | An interface bundling functions and types exported by a world. `@external` specifies it by its full versioned name followed by `#` and the function or resource name. | [External functions](../03-interop/03-10-external-functions.md#declaration-syntax) |
+| stateful instance | A single Store and instance kept per run and per component for functions passing external types. Retains state across calls, and its linear memory limit applies across its entire lifetime. | [External functions](../03-interop/03-10-external-functions.md#execution), [Runtime](../02-impl/02-09-runtime.md#executing-external-functions) |
+| deferred destruction queue | A queue storing IDs of garbage-collected external-type values to drop before the next entry into the stateful instance. Holds no language values and is not global state. | [Runtime](../02-impl/02-09-runtime.md#executing-external-functions) |
+| typed fast path | Calling an external function with 0 to 3 arguments whose parameter and return types are `Integer`, `Float`, `String`, or `Bytes` via Wasmtime's typed invocation API; excludes functions with no return value. | [External functions](../03-interop/03-10-external-functions.md#execution) |
+| value-transfer budget | Separate size limits on arguments and return values transferred across external function boundaries (default 256 MiB each). Dynamic value paths and the typed fast path count `Bytes` differently. | [External functions](../03-interop/03-10-external-functions.md#execution), [Runtime](../02-impl/02-09-runtime.md#executing-external-functions) |
+| package | A directory declaring a name and language version in `package.bnt` and bundling modules and components importable as a dependency. | [Packages](../06-tooling/06-09-packages.md) |
+| package root | The directory containing a package's `package.bnt`, serving as the base for intra-package imports and component paths. | [Packages](../06-tooling/06-09-packages.md), [Names, scopes, and modules](../01-spec/01-03-names-modules.md) |
+| dependency | A specification of a package to use and how to load it: a `dependency Alias ... end dependency` block containing `path` and optional `hash` and `effects`. Currently supports only local paths and forbids transitive dependencies. | [Packages](../06-tooling/06-09-packages.md) |
+| settings file | `package.bnt`, which factors out settings allowed in an entry file header. Read only directly under the root or package root; cannot contain imports or declarations. A package's own settings file also contains a `package` block. | [Packages](../06-tooling/06-09-packages.md) |
+| language version | The language version when a script or package was written (`language "MAJOR.MINOR.PATCH"`), checked against the language implementation version. Required in package settings, optional in entry files and entry settings without a `package` block. | [Names, scopes, and modules](../01-spec/01-03-names-modules.md), [Packages](../06-tooling/06-09-packages.md) |
+| content hash | The SHA-256 hash computed over the relative paths and bytes of allow-listed files in a package. Verified on every load only when the dependency specifies `hash`. | [Packages](../06-tooling/06-09-packages.md) |
+| experimental | Features explicitly marked in the language reference as subject to syntax changes (currently packages and external functions). Makes no exception to the compatibility policy. | [Language reference](../../reference/benitoite.md#21-experimental-packages-and-external-functions), [Roadmap](00-03-roadmap.md) |
+| fuel | Computation budget consumed by WASM execution (default `10^10` per external call, configurable via `--wasm-fuel`). Exhausting fuel stops execution as resource exhaustion; not a wall-clock limit. | [External functions](../03-interop/03-10-external-functions.md), [Runtime](../02-impl/02-09-runtime.md) |
 
-#### 構文と名前
+#### Syntax and names
 
-| 語 | 原語 | 定義 | 定める章 |
-|---|---|---|---|
-| ファイルの先頭の部分 | file header | 先頭の `//!` の後、最初の import か宣言の前にある `language`・`dependency`・`package` の項目の並び。`package` は設定ファイルにだけ書ける | [構文](../01-spec/01-02-syntax.md)、[名前・スコープ・モジュール](../01-spec/01-03-names-modules.md) |
-| 依存の別名 | dependency alias | 依存の記述でパッケージに付け、import の先頭に使う大文字の名前。パッケージ自身の名前と違ってよい。`Benitoite` は使えない | [名前・スコープ・モジュール](../01-spec/01-03-names-modules.md) |
-| 束縛の文 | — | `bind` か `shadow` で始まる文。`<-` の右の式の値を、左辺のパターンの変数に束縛する。`bind` は局所の名前として見えていない名前を束縛し、`shadow` は見えている局所の名前を隠して束縛する | [構文](../01-spec/01-02-syntax.md)、[名前・スコープ・モジュール](../01-spec/01-03-names-modules.md) |
-| 局所の名前 | — | 関数とラムダの引数、束縛の文で束縛した名前、`match` の分岐のパターンの変数、`handle` の節の引数と `with` の束縛のうち、その位置で有効なもの。トップレベルの関数と定数は含まない | [名前・スコープ・モジュール](../01-spec/01-03-names-modules.md) |
-| パイプ | pipe | `x \|> e` の形の構文。左の値を右の関数の第 1 引数（またはプレースホルダの位置）に渡す呼び出しに展開する | [構文](../01-spec/01-02-syntax.md) |
-| プレースホルダ、穴 | placeholder, hole | 呼び出しの引数の位置に書く `_`。その呼び出しを、`_` の位置を引数とするラムダに展開する | [構文](../01-spec/01-02-syntax.md) |
-| リストの展開 | spread | リストリテラルの要素に書く `..e`。`e` の値のリストの要素をその位置に並べる。一つのリストリテラルに一つまで、どの位置にも書け、リストのパターンの `..` と同じ形になる | [構文](../01-spec/01-02-syntax.md) |
-| モジュール、import | module, import | モジュールは、一つのソースファイルにある関数・型・エフェクトの集まり。根のモジュールの名前は根のディレクトリからのパスで決まる（`Lib/Text.bnt` は `Lib.Text`）。依存のモジュールの名前は依存の別名とパッケージの根からのパスで決まる。import は、ほかのモジュールや標準ライブラリのモジュールを名前で取り込み（`import Lib.Text`）、名前の最後の要素か `as` で付けた名前で修飾して使えるようにする宣言 | [名前・スコープ・モジュール](../01-spec/01-03-names-modules.md) |
-| 根のディレクトリ | root directory | 実行を始めるファイルがあるディレクトリ。根のモジュールの名前はここからのパスで決まる。import で取り込めるのは、ここより下のファイル、記述した依存のパッケージのモジュール、標準ライブラリのモジュールである。作業ディレクトリには依存しない | [名前・スコープ・モジュール](../01-spec/01-03-names-modules.md) |
-| 公開 | — | トップレベルの宣言を、ほかのモジュールから使えるようにすること。公開の段階は非公開・パッケージの中だけの公開（`public(package)`）・公開（`public`）の三つである | [名前・スコープ・モジュール](../01-spec/01-03-names-modules.md) |
-| パッケージの中だけの公開 | package visibility | `public(package)` を付けた宣言を、同じパッケージのほかのモジュールから使えるようにすること。依存では同じパッケージの根の下を範囲とし、入口と根の下のモジュールも全体を一つのパッケージとみなす | [名前・スコープ・モジュール](../01-spec/01-03-names-modules.md) |
-| 公開の段階 | visibility level | 宣言を使える範囲を表す順序。非公開 < `public(package)` < `public` とし、公開する契約に現れる名前は宣言の段階以上でなければならない | [名前・スコープ・モジュール](../01-spec/01-03-names-modules.md) |
-| 実行を始めるモジュール | — | 処理系に実行を指示したファイル（ディレクトリを指示したときはその `main.bnt`）のモジュール。プログラムの入口 `main` を持ち、ほかのモジュールから取り込めない | [名前・スコープ・モジュール](../01-spec/01-03-names-modules.md) |
-| レコード | record | 名前の付いたフィールドを持つ型。`record` で宣言し、`Person(name: "A", age: 30)` の形で作る。フィールドは型のモジュールの関数（`Person.name`）で取り出す | [代数的データ型とパターンマッチ](../01-spec/01-05-data-types.md) |
-| 定数、定数式 | constant, constant expression | 定数は、トップレベルに `const 名前: 型 = 定数式` で宣言する、値の変わらない名前。定数式は、リテラル、ほかの定数、構成子とレコードの構築、リストのリテラル、`Pair`・`Triple` の構築、基本型の演算子、定数式だけを埋め込んだ文字列補間、`Map.fromList`・`Set.fromList`・`Map.empty()`・`Set.empty()` の呼び出し（引数は定数式に限る）だけからなる式であり、値はプログラムの実行の前に定まる | [構文](../01-spec/01-02-syntax.md) |
-| 型の別名 | type alias | `type 名前 = 型` で宣言する、既存の型の別の名前。元の型と同じ型として扱う | [型システム](../01-spec/01-06-type-system.md) |
-| ドキュメントコメント | documentation comment | 宣言の説明を書く `///` のコメントと、モジュールの説明を書く `//!` のコメント。処理系が宣言に結び付けて保持する | [構文](../01-spec/01-02-syntax.md) |
-| 文字列補間 | string interpolation | 文字列リテラルの中の `${e}` に、式 `e` の値を文字列にして埋め込むこと。`${e:spec}` の書式は種類・寄せ・符号・接頭辞・ゼロ埋め・幅・精度の静的な指定である。書式と型の適合を実行前に検査し、定数式と実行時の補間で同じ書式化の規則を使う。書ける式の型は、整数の幅別の型と `Float32` を含む、`Unit` 以外の14基本型に限る | [字句構造](../01-spec/01-01-lexical.md)、[型システム](../01-spec/01-06-type-system.md) |
-| 書式 | format specification | 文字列補間の `${e:spec}` の `spec` に書く、種類・寄せ・符号・基数接頭辞・ゼロ埋め・最小幅・精度の静的な指定 | [構文](../01-spec/01-02-syntax.md#文字列補間初回リリース版) |
-| 書式化 | formatting | 値を、書式の指定に従って文字列にする操作。フォーマッタがソースの空白や改行を正規形にする「整形」と区別する | [標準ライブラリ](../03-interop/03-06-stdlib.md#書式付き補間の内部書式化)、[フォーマッタ](../06-tooling/06-03-formatter.md) |
-| 表示の幅 | display width | U+0000〜001F、U+007F〜009F、U+2028、U+2029 を幅 0 の境界とし、境界間の最大の連続部分に固定版の文字列の幅の算法を適用した結果の和。端末のカーソルの移動量や行の最大幅ではない | [標準ライブラリ](../03-interop/03-06-stdlib.md#string) |
-| 双方向の制御文字 | bidirectional control character | 文字の表示の順序を変える Unicode の制御文字（U+202A〜U+202E など）。ソースのどこに書いても字句の誤りとする | [字句構造](../01-spec/01-01-lexical.md) |
-| 標準ライブラリ | standard library | 処理系と一緒に配るモジュールの全体。名前空間 `Benitoite` の下に置く。IO を行うモジュールは `Benitoite.IO` の下に、ネットワークの操作を行うモジュールは `Benitoite.Network` の下に置き、import しなければ使えない | [標準ライブラリ](../03-interop/03-06-stdlib.md) |
-| prelude | prelude | 標準ライブラリのうち、import なしで使える部分。基本型、コレクション、`Option`・`Result` などのモジュールからなる。prelude の関数と構成子は、モジュールの名前で修飾して使い（`List.map`。構成子が型と同じ名前の `Pair`・`Triple` は修飾しない）、`Benitoite.List.map` のように完全な名前でも書ける。関数を Rust で実装するか言語で書くかとは関係しない | [名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)、[標準ライブラリ](../03-interop/03-06-stdlib.md) |
-| 標準のモジュール、非公式のモジュール | — | 標準ライブラリのモジュールの状態。非公式のモジュールは、設計者が実装を吟味する前のモジュールで、`Benitoite` の後に `Unofficial` を挟んだ取り込みの名前（`import Benitoite.Unofficial.IO.Console`）で取り込む。吟味を終えたらマイナーの版で標準のモジュールに移す。初回リリース版では、prelude のモジュールと `Benitoite.Trait` が標準、IO・ネットワーク・テキストとデータのモジュールが非公式 | [標準ライブラリ](../03-interop/03-06-stdlib.md) |
-| 組み込みの関数、標準ライブラリのソース | builtin function | 標準ライブラリの関数の実装の区分。組み込みの関数は処理系の Rust のコードで実装する関数、標準ライブラリのソースは言語で書いて処理系に埋め込む定義 | [名前解決とモジュール読込](../02-impl/02-04-resolver.md)、[標準ライブラリ](../03-interop/03-06-stdlib.md) |
+| Term | Definition | Defining chapter |
+|---|---|---|
+| file header | The sequence of `language`, `dependency`, and `package` items after leading `//!` comments and before the first import or declaration. `package` can appear only in settings files. | [Syntax](../01-spec/01-02-syntax.md), [Names, scopes, and modules](../01-spec/01-03-names-modules.md) |
+| dependency alias | An uppercase name assigned to a package in a dependency declaration and used as the leading segment of imports; can differ from the package's own name. `Benitoite` cannot be used. | [Names, scopes, and modules](../01-spec/01-03-names-modules.md) |
+| binding statement † | A statement starting with `bind` or `shadow` that binds variables in the left-hand pattern to the value of the expression right of `<-`. `bind` binds names not visible as local names; `shadow` hides visible local names. | [Syntax](../01-spec/01-02-syntax.md), [Names, scopes, and modules](../01-spec/01-03-names-modules.md) |
+| local name † | Function and lambda parameters, names bound by binding statements, `match` branch pattern variables, `handle` clause parameters, and `with` bindings in scope at a point. Excludes top-level functions and constants. | [Names, scopes, and modules](../01-spec/01-03-names-modules.md) |
+| pipe | The syntax `x \|> e`, expanding to a call passing the left value as the first argument (or placeholder position) of the function on the right. | [Syntax](../01-spec/01-02-syntax.md) |
+| placeholder, hole | `_` written in a call argument position, expanding the call into a lambda taking parameters for the `_` positions. | [Syntax](../01-spec/01-02-syntax.md) |
+| spread | `..e` written as an element of a list literal, splicing the elements of list `e` at that position. At most one per list literal, allowed at any position, matching the syntax of `..` in list patterns. | [Syntax](../01-spec/01-02-syntax.md) |
+| module, import | A module is the collection of functions, types, and effects in one source file. Root module names follow paths from the root directory (`Lib/Text.bnt` is `Lib.Text`); dependency module names combine the dependency alias and path from the package root. An `import` brings another module or standard library module into scope (`import Lib.Text`), qualified by its last segment or an `as` alias. | [Names, scopes, and modules](../01-spec/01-03-names-modules.md) |
+| root directory | The parent of the specified file for a single-file entry or the selected directory for a project entry. Root module names are resolved relative to it. The working directory is not searched as an alternative root. Imports can load files under it, declared dependency packages, and the standard library. It is distinct from the entry root directory used as a path-range base. | [Names, scopes, and modules](../01-spec/01-03-names-modules.md) |
+| visibility † | Controlling which modules can use a top-level declaration. The three levels are private, package-visible (`public(package)`), and public (`public`). | [Names, scopes, and modules](../01-spec/01-03-names-modules.md) |
+| package visibility | Making a declaration marked `public(package)` usable from other modules of the same package. For a dependency, the package is everything under its package root; the starting module and modules under the root also form one package. | [Names, scopes, and modules](../01-spec/01-03-names-modules.md) |
+| visibility level | The ordering of visibility scopes: private < `public(package)` < `public`. Every name appearing in an exposed contract must have at least the declaration's visibility level. | [Names, scopes, and modules](../01-spec/01-03-names-modules.md) |
+| starting module † | The module of the file passed to the language implementation to run (or `main.bnt` when a directory is passed). Holds the program entry point `main` and cannot be imported by other modules. | [Names, scopes, and modules](../01-spec/01-03-names-modules.md) |
+| record | A type with named fields declared with `record` and constructed as `Person(name: "A", age: 30)`. Fields are accessed via functions in the type's module (`Person.name`). | [Algebraic data types and pattern matching](../01-spec/01-05-data-types.md) |
+| constant, constant expression | A constant is an immutable top-level binding `const Name: Type = ConstExpr`. A constant expression consists solely of literals, other constants, constructor and record construction, list literals, `Pair`/`Triple` construction, basic-type operators, string interpolations embedding only constant expressions, and calls to `Map.fromList`, `Set.fromList`, `Map.empty()`, and `Set.empty()` (with constant-expression arguments); its value is determined before program execution. | [Syntax](../01-spec/01-02-syntax.md) |
+| type alias | An alternative name for an existing type declared with `type Name = Type`, treated as identical to the original type. | [Type system](../01-spec/01-06-type-system.md) |
+| documentation comment | `///` comments documenting declarations and `//!` comments documenting modules, retained and attached to declarations by the language implementation. | [Syntax](../01-spec/01-02-syntax.md) |
+| string interpolation | Embedding the formatted string value of expression `e` inside a string literal via `${e}`. A format specification `${e:spec}` statically specifies kind, alignment, sign, prefix, zero-padding, width, and precision. Format–type compatibility is checked before execution and shared between constant expressions and runtime interpolation; allowed types are the 14 basic types other than `Unit` (including sized integers and `Float32`). | [Lexical structure](../01-spec/01-01-lexical.md), [Type system](../01-spec/01-06-type-system.md) |
+| format specification | The static `spec` in `${e:spec}` in string interpolation specifying kind, alignment, sign, radix prefix, zero-padding, minimum width, and precision. | [Syntax](../01-spec/01-02-syntax.md#string-interpolation-first-release) |
+| formatting | Converting a value to a string according to a format specification; distinct from formatting source whitespace and line breaks into canonical form performed by the formatter. | [Standard library](../03-interop/03-06-stdlib.md#internal-formatting-for-formatted-interpolation), [Formatter](../06-tooling/06-03-formatter.md) |
+| display width | The sum of fixed-version string widths over maximal spans separated by zero-width boundaries at U+0000–001F, U+007F–009F, U+2028, and U+2029; not terminal cursor movement or line maximum width. | [Standard library](../03-interop/03-06-stdlib.md#string) |
+| bidirectional control character | Unicode control characters that alter visual character ordering (such as U+202A–U+202E). Rejected as lexical errors anywhere in source text. | [Lexical structure](../01-spec/01-01-lexical.md) |
+| standard library | The full set of modules shipped with the language implementation under namespace `Benitoite`. IO modules live under `Benitoite.IO` and modules performing network operations under `Benitoite.Network`, and must be imported before use. | [Standard library](../03-interop/03-06-stdlib.md) |
+| prelude | The subset of the standard library usable without `import`, comprising basic types, collections, `Option`, `Result`, and related modules. Prelude functions and constructors are used qualified by module name (`List.map`; `Pair` and `Triple` are unqualified) and can also be written fully qualified (`Benitoite.List.map`). Independent of whether a function is implemented in Rust or in Benitoite. | [Names, scopes, and modules](../01-spec/01-03-names-modules.md), [Standard library](../03-interop/03-06-stdlib.md) |
+| standard module, unofficial module † | Status of standard library modules. Unofficial modules have not yet been audited by the designer and are imported under `Benitoite.Unofficial` (`import Benitoite.Unofficial.IO.Console`), moving to standard modules in a minor release once audited. In the first release, prelude modules and `Benitoite.Trait` are standard, while IO, network, and text/data modules are unofficial. | [Standard library](../03-interop/03-06-stdlib.md) |
+| built-in function, standard library source | Implementation distinction among standard library functions: built-in functions are implemented in Rust inside the language implementation, whereas standard library source consists of Benitoite definitions embedded in the language implementation. | [Name resolution and module loading](../02-impl/02-04-resolver.md), [Standard library](../03-interop/03-06-stdlib.md) |
 
-#### 型とエフェクト
+#### Types and effects
 
-| 語 | 原語 | 定義 | 定める章 |
-|---|---|---|---|
-| 分岐 | arm | `match … with` の「`case` パターン `->` 本体」の一つ。`handle` の節も同じ形で書く | [代数的データ型とパターンマッチ](../01-spec/01-05-data-types.md) |
-| ブロック式 | block expression | `block … end block` と書く、局所の文列を評価して最後の式の値を返す式。空か末尾が束縛なら Unit。名前の範囲を作り、return の作用先と効果の除去境界は作らない | [構文](../01-spec/01-02-syntax.md#ブロック式) |
-| 第二級の値 | second-class value | 通常の変数への格納・関数からの返却・ラムダやlazyへの捕捉ができない値。第一級の値（first-class value）と対になる語である。Benitoiteの構築器は第二級の値であり、専用の局所bindと直接操作に限って使える | [型システム](../01-spec/01-06-type-system.md)の「関数内の構築器」 |
-| 構築器 | builder | 関数内で内容を追記し、不変値の写しを取り出す第二級の値。StringBuilder・ListBuilder・BytesBuilderを明示importして使う。通常の型やReferenceの公開別名ではない | [型システム](../01-spec/01-06-type-system.md)の「関数内の構築器」 |
-| `ShrinkStep` | shrink step | Propertyの縮小候補を一段ずつ表すdata。Doneは終端、Skipは候補を出さず次へ進む段、Yieldは候補と次の段を返すもの。候補の検査数と段の取得数は別々の予算で数える | [利用者プログラムのテスト](../06-tooling/06-04-test-runner.md)の「プロパティベーステスト」 |
-| 選ばれない分岐 | — | 前の分岐のパターンがすべて照合してしまうために、決して選ばれない分岐。型検査の誤りとする | [代数的データ型とパターンマッチ](../01-spec/01-05-data-types.md) |
-| 等値の型 | — | `=` と `<>` を使える型。関数の型、等値を持たない組み込みの不透明型、外部の型を含まない型である。型パラメータは、組み込みの制約 `equality` を付けたときに等値の型として扱う | [型システム](../01-spec/01-06-type-system.md) |
-| 外部の型 | external type | WIT の resource に対応する、不透明型。`@external` を付けた右辺のない `type` で宣言する。値を回収で管理し、宣言の型に含む外部の関数は `State` を持つ。等値の型ではなく、prelude の型でも 01-10 のリソースの型でもない | [外部の関数](../03-interop/03-10-external-functions.md) |
-| 不透明型 | opaque type | 構成子を宣言したモジュールの外へ公開しない型。`@opaque` のdata・レコード、組み込みの `IOError`・`NetworkError`・`Reference[T]`・`Lazy[T]`・`Task[T]`・リソースの型、標準ライブラリの `Regex.Pattern`・`Regex.Match`・`Random.Generator`、`Scope.PathIn`・`Http.RequestIn`、外部の型などを含む。不透明であることだけでは等値の可否は決まらない。`@opaque` の型は内部構造に従い、列挙した組み込みの型と外部の型は等値を持たない | [型システム](../01-spec/01-06-type-system.md)、[代数的データ型とパターンマッチ](../01-spec/01-05-data-types.md) |
-| 属性 | attribute | トップレベルの宣言の前に `@名前` の形で付けるもの。`@test` と `@deprecated` は型付けと評価の意味を変えず、処理系や道具による扱いを表す。`@external` は関数の本体か型の実体をコンポーネントが与えることを示す。標準ライブラリのソースだけに書ける `@builtin` は関数の本体を組み込みの実装が与えることを示す | [構文](../01-spec/01-02-syntax.md) |
-| テストの関数 | — | `@test` を付けた、引数のないトップレベルの関数。`benitoite test` が一つずつ別の実行として動かす | [利用者プログラムのテスト](../06-tooling/06-04-test-runner.md) |
-| 組み込みのエフェクト | — | 処理系が操作を行うエフェクト。`Benitoite.IO` の下のモジュールが宣言する `Console.Write`・`Console.Read`・`File.Read`・`File.Write`・`Process.Run`・`Process.Exit`・`Process.Environment`・`Clock.Time`・`Random.Generate`、`Benitoite.Network.Http` が宣言するネットワークのエフェクト `Http.Listen`・`Http.Connect`、prelude の `State` である。テストの期待の確認を表す `Assert.Check` も組み込みのエフェクトだが、`IO.All` には含めない。ネットワークのエフェクトも `IO.All` に含めない | [エフェクト](../01-spec/01-07-effects.md) |
-| `IO.All` | — | prelude のモジュール `IO` が宣言する、`State` と `Benitoite.IO` の下のモジュールのエフェクトをまとめたエフェクト。`uses IO.All` は、それらをすべて書いたのと同じ意味である。`Assert.Check` とネットワークのエフェクトは含まない | [エフェクト](../01-spec/01-07-effects.md) |
-| `NetworkError` | — | ネットワークの操作の失敗を表す、組み込みの不透明型。失敗の種類を `NetworkError.kind` で `NetworkErrorKind` の値として取り出せる。IO の失敗は `IOError` で表し、区別する | [エラー処理](../01-spec/01-09-errors.md) |
-| ネットワークの操作 | — | `Benitoite.Network` の下のモジュールのエフェクトの操作（HTTP の待ち受けと接続など）。本文で「IO」と書くときの `IO.All` の操作とは区別する。IO とネットワークの操作を合わせて、外部に作用する操作と呼ぶ | [エフェクト](../01-spec/01-07-effects.md)、[ネットワークのモジュール](../03-interop/03-09-network.md) |
-| 操作 | operation | エフェクトの宣言が定める、そのエフェクトを生じる関数。エフェクトを宣言したモジュールの関数であり、ほかの関数と同じく `モジュール名.操作名(引数)` の形で呼ぶ。組み込みのエフェクトの操作は、`Benitoite.IO` の下のモジュールの IO の関数と、`Benitoite.Network` の下のモジュールのネットワークの関数である | [エフェクト](../01-spec/01-07-effects.md) |
-| エフェクト変数 | effect variable | 関数の宣言で `effect E` と宣言し、使うたびにエフェクトの集合で置き換える名前。高階関数が、受け取る関数のエフェクトをそのまま自分のエフェクトとするために使う | [型システム](../01-spec/01-06-type-system.md) |
-| エフェクトの包含 | — | エフェクトの集合 X の関数を、X の名前の原子を同名の一原子で覆い、X の行と Fail の型を構造上に含む集合 Y の関数が求められる位置に使ってよいという規則。値が流れ込むすべての位置（引数、リストの要素、分岐、型注釈、関数の本体）で、型の最も外側の関数の型にだけ働く | [型システム](../01-spec/01-06-type-system.md) |
-| 型構成子 | type constructor | 型引数を与えると型になるもの。`List`・`Option`・利用者が型パラメータを付けて宣言した型など。高カインド型では、`F[_]` の型パラメータに型構成子を渡せる | [型システム](../01-spec/01-06-type-system.md) |
-| 観察可能な振る舞い、実装の詳細 | observable behavior, implementation detail | 観察可能な振る舞いは、テストの対象の利用者が目にする結果（処理系の段の公開の関数が返す結果、診断、スクリプトの出力と終了状態）。実装の詳細は、それ以外の内部の作り（非公開の関数、中間のデータの形）。テストは観察可能な振る舞いを確かめる | [処理系のテスト戦略](../07-quality/07-03-compiler-testing.md) |
-| テストダブル | test double | テストで、本物の依存の代わりに使う偽物の総称。処理系では、処理系の外にある依存（ファイル・プロセスなど）にだけ使い、テスト用のハンドラ表がこれに当たる | [処理系のテスト戦略](../07-quality/07-03-compiler-testing.md) |
-| 型クラス、実装 | type class, implementation | 型クラスは、型が持つべき操作（メソッド）の組を名前にしたもの。`trait` で宣言する。実装は、ある型についてその操作を定義したもの。`implement` で書く | [型システム](../01-spec/01-06-type-system.md) |
-| 型クラスの制約 | — | 型パラメータや型が、ある型クラスを実装していなければならないという条件。`[T: Show]` と書く。同じ位置に組み込みの制約も書ける | [型システム](../01-spec/01-06-type-system.md) |
-| 組み込みの制約 | — | 型パラメータが等値の型であること（`equality`）、または鍵の型であること（`key`）を求める制約。型クラスの制約と同じ位置に `[K: key]` と書く。型の構造から自動で満たされ、`implement` は要らない。辞書を渡さない | [型システム](../01-spec/01-06-type-system.md) |
-| 上位の型クラス | superclass | ある型クラスを実装する型が、あらかじめ実装していなければならない別の型クラス。`trait Monoid[T: Semigroup]` の `Semigroup` がこれに当たる。型クラスの制約は、上位の型クラスの制約を含む | [型システム](../01-spec/01-06-type-system.md) |
-| 標準の型クラス | — | 標準ライブラリのモジュール `Benitoite.Trait` に置く型クラス（`Show`・`Order`・`Semigroup`・`Monoid`・`Functor`・`Applicative`・`Monad`・`Functor2`・`Applicative2`・`Monad2`・`Foldable`・`Traversable`）。prelude に入らず、import して使う。学習の目的のため、既存の関数との重複を原則 5 の例外として認めた | [標準ライブラリ](../03-interop/03-06-stdlib.md) |
-| 二引数の型クラス | type class for a binary type constructor | `F[_, _]`という二引数の型構成子を受け取る型クラス。標準のFunctor2・Applicative2・Monad2は、第二の型引数を保ち、第一の型引数についてmap・pure/apply・flatMapを提供する。Resultの実装では第二の型引数はエラーの型である | [標準ライブラリ](../03-interop/03-06-stdlib.md)の「標準の型クラス（初回リリース版）」 |
-| 高カインド型 | higher-kinded type | 型構成子（`Option` のように、型を受け取って型を作るもの）を引数にとる型。型クラスの引数に `F[_]` と書く | [型システム](../01-spec/01-06-type-system.md) |
-| 孤立した実装 | orphan instance | 型クラスも対象の型も宣言していないモジュールに書いた実装。誤りとする | [型システム](../01-spec/01-06-type-system.md) |
-| 辞書渡し | dictionary passing | 型クラスの制約ごとに、実装のメソッドの組（辞書）を関数の隠れた引数として渡す、型クラスの実現の方式 | [型システム](../01-spec/01-06-type-system.md)、[コア計算と脱糖](../01-spec/01-12-core-calculus.md) |
-| ストア | store | コア計算の実行の状態の一部で、場所ごとに、可変のセルの中身と明示遅延の値（評価前の式か、評価済みの値）を持つ表 | [コア計算と脱糖](../01-spec/01-12-core-calculus.md) |
-| 可変のセル | mutable cell | 値を一つ入れ、後から書き換えられる入れ物。`Reference[T]` 型で、作る・読む・書き換える関数はエフェクト `State` を持つ | [型システム](../01-spec/01-06-type-system.md)、[エフェクト](../01-spec/01-07-effects.md) |
-| タスク | task | ほかのタスクと並行に進む計算。引数のない関数を渡して起動し、その戻り値が結果になる | [並行処理](../01-spec/01-11-concurrency.md) |
-| 構造化された並行処理 | structured concurrency | タスクを起動した関数の呼び出しや `with` のスコープが終わる時点で、そこで起動したタスクがすべて終わっていることを保証する並行処理 | [並行処理](../01-spec/01-11-concurrency.md) |
-| 幅付きの数 | — | 幅を型名とリテラルの接尾辞で示す整数・浮動小数点数。数の正の名前は `Integer8`〜`Integer64`・`UnsignedInteger8`〜`UnsignedInteger64`・`Float32`・`Float64` である。幅と符号が異なる型は区別し、暗黙に変換しない | [基本型の意味論](../01-spec/01-04-types-basic.md) |
-| 正の名前、表示名 | canonical name, display name | 数の型の正の名前は幅付きの名前、表示名は診断などで既定に使う名前である。`Integer64`・`Float64`・`UnsignedInteger8` の表示名は別名の `Integer`・`Float`・`Byte`。`UnsignedInteger` は `UnsignedInteger64` の別名で、表示名は `UnsignedInteger64`。別名は同じ型を表す | [基本型の意味論](../01-spec/01-04-types-basic.md)、[標準ライブラリ](../03-interop/03-06-stdlib.md) |
-| 小数の桁数 | scale | `Decimal` の値 `m / 10^e` の `e`。0 以上 28 以下で、`Decimal.toString` の小数点の後の桁の数になる | [基本型の意味論](../01-spec/01-04-types-basic.md) |
-| 最近接偶数丸め | round half to even | 最も近い値に丸め、ちょうど中間なら最後の桁が偶数になるほうを選ぶ丸め方 | [基本型の意味論](../01-spec/01-04-types-basic.md) |
-| 安定な並べ替え | stable sort | 等しい要素の元の順序を保つ並べ替え。`List.sort` はこれである | [標準ライブラリ](../03-interop/03-06-stdlib.md) |
+| Term | Definition | Defining chapter |
+|---|---|---|
+| refinement type | A type paired with a finite predicate constraining its values; represented in the core as `Ty.refined a p`, distinct from the surface syntax provided by the language implementation. | [Core calculus and desugaring](../01-spec/01-12-core-calculus.md#core-calculus-formalization-with-refinements) |
+| telescope | A sequence of type-annotated bindings in which later types can reference earlier bindings. Core `Tel` represents parameter lists together with a terminal result type and latent effect. | [Core calculus and desugaring](../01-spec/01-12-core-calculus.md#core-calculus-formalization-with-refinements) |
+| support | A predicate restricting effect atoms appearing inside types, type lists, effects, and telescopes. Finite support asserts the existence of a finite list covering those atoms; distinct from well-formedness of value references in predicates. | [Core calculus and desugaring](../01-spec/01-12-core-calculus.md#refinement-normal-forms-and-constraint-interpretation) |
+| normal form | The result of normalizing a core type with `Ty.norm`. `Ty.Normal` is its fixpoint judgment, distinct from type well-formedness and from source formatter canonical form. | [Core calculus and desugaring](../01-spec/01-12-core-calculus.md#refinement-normal-forms-and-constraint-interpretation) |
+| well-formedness | Core `Ty.WF nr nt nv` checks range, type, and value indices, contract names, and normal form of inner latent effects, distinct from whole-type normality. The substitution helper `WFImages` separates input/output depths and image conditions for types, rows, ranges, and values. | [Core calculus and desugaring](../01-spec/01-12-core-calculus.md#refinement-normal-forms-and-constraint-interpretation) |
+| `RowsIn`, `VarsIn` † | Formalization judgment names: `RowsIn pe` constrains row variables inside types, effects, and telescopes; `VarsIn nr nt nv pe` bundles `WF`, `RowsIn`, and range-index scoping `RangesScoped`, keeping type, row, range, and value namespaces distinct. | [Core calculus and desugaring](../01-spec/01-12-core-calculus.md#refinement-normal-forms-and-constraint-interpretation) |
+| `ValueMeaning` † | Formalization judgment name in the refinement formalization: a mutual judgment holding normal-form value shapes, meanings of all `data` fields and `List` elements, and truth of all outermost refinement predicates; distinct from the upper-approximation membership `Inhabits` read by exhaustiveness. | [Core calculus and desugaring](../01-spec/01-12-core-calculus.md#exhaustiveness-reading-refinements-and-value-meaning) |
+| `ValueApprox`, `FlowApprox` † | Formalization definition names for shared-layer value approximation and three-component flow approximation (`normal`, `returned`, `mayFail`). `possible` checks whether any value belongs to a value approximation, treating `bottom`, integer `bottom`, and both-false `Boolean` as empty. Real `Report` copies also record presence of non-integer/non-Boolean normal values; absence of normal values does not imply absence of `returned` or failure. | [Core calculus and desugaring](../01-spec/01-12-core-calculus.md#core-calculus-formalization-with-refinements) |
+| information order (`Observation.InfoLE`) | A partial order adding information to unobserved slots while preserving existing scalars, snapshots, constructor names, and slot positions and counts; used to state preservation of determined three-valued evaluation. | [Core calculus and desugaring](../01-spec/01-12-core-calculus.md#exhaustiveness-reading-refinements-and-value-meaning) |
+| strong Kleene three-valued logic | Defines `And`/`Or`/`Not` over three outcomes (true, false, unevaluable): conjunction with false and disjunction with true are determined even if the other side is unevaluable. Used for closed evaluation of finite predicates, distinct from short-circuit runtime operators. | [Core calculus and desugaring](../01-spec/01-12-core-calculus.md#closed-predicate-evaluation-and-capture) |
+| branch | One `case pattern -> body` arm of `match ... with`; `handle` clauses use the same syntax. | [Algebraic data types and pattern matching](../01-spec/01-05-data-types.md) |
+| block expression | An expression `block ... end block` evaluating a local statement sequence and returning the last expression's value (or `Unit` if empty or ending in a binding). Introduces a name scope without creating a `return` target or effect-removal boundary. | [Syntax](../01-spec/01-02-syntax.md#block-expressions) |
+| second-class value | A value that cannot be stored in ordinary variables, returned from functions, or captured by lambdas or `lazy`, contrasted with first-class values. Benitoite builders are second-class values usable only through dedicated local `bind` and direct operations. | "Function-local builders" in [Type system](../01-spec/01-06-type-system.md) |
+| builder | A second-class value to which contents are appended inside a function to produce an immutable copy (`StringBuilder`, `ListBuilder`, `BytesBuilder`, explicitly imported). Not an ordinary type or public alias of `Reference`. | "Function-local builders" in [Type system](../01-spec/01-06-type-system.md) |
+| `ShrinkStep` | A `data` type representing one step of property shrinking: `Done` ends shrinking, `Skip` advances without yielding a candidate, and `Yield` returns a candidate and the next step. Candidate checks and step fetches are budgeted separately. | "Property-based testing" in [User program testing](../06-tooling/06-04-test-runner.md) |
+| unreachable branch † | A `match` branch that can never be selected because preceding branch patterns already cover all matching values; reported as a type error. | [Algebraic data types and pattern matching](../01-spec/01-05-data-types.md) |
+| equality type † | A type supporting `=` and `<>`: any type containing no function types, no non-equality built-in opaque types, and no external types. A type parameter is treated as an equality type when given the built-in constraint `equality`. | [Type system](../01-spec/01-06-type-system.md) |
+| external type | An opaque type corresponding to a WIT resource, declared with `@external` and a right-hand-side-free `type`. Managed by GC; external functions mentioning it in their signature carry `State`. Neither an equality type, a prelude type, nor a chapter 01-10 resource type. | [External functions](../03-interop/03-10-external-functions.md) |
+| opaque type | A type whose constructors are not exposed outside its declaring module, including `@opaque` `data`/records, built-in `IOError`, `NetworkError`, `Reference[T]`, `Lazy[T]`, `Task[T]`, resource types, standard library `Regex.Pattern`, `Regex.Match`, `Random.Generator`, `Scope.PathIn`, `Http.RequestIn`, and external types. Opacity alone does not determine equality: `@opaque` types follow their internal structure, while the listed built-in and external types have no equality. | [Type system](../01-spec/01-06-type-system.md), [Algebraic data types and pattern matching](../01-spec/01-05-data-types.md) |
+| attribute | An `@name` annotation attached before a top-level declaration (or, for `@proofSteps`, before a method inside `implement`) to indicate how the language implementation and tools handle it. `@test` and `@deprecated` do not alter typing or evaluation semantics; `@external` indicates component-provided bodies/types; `@builtin` (allowed only in standard library source) indicates built-in implementations. | [Syntax](../01-spec/01-02-syntax.md) |
+| test function † | A zero-parameter top-level function annotated with `@test`, executed by `benitoite test` in separate runs. | [User program testing](../06-tooling/06-04-test-runner.md) |
+| built-in effect † | An effect whose operations are performed by the language implementation: `Console.Write`, `Console.Read`, `File.Read`, `File.Write`, `Process.Run`, `Process.Exit`, `Process.Environment`, `Clock.Time`, `Random.Generate` under `Benitoite.IO`, network effects `Http.Listen` and `Http.Connect` under `Benitoite.Network.Http`, prelude `State`, and `Assert.Check` (excluded from `IO.All`, as are network effects). | [Effects](../01-spec/01-07-effects.md) |
+| `IO.All` † | An effect declared in prelude module `IO` bundling `State` and the effects under `Benitoite.IO`. `uses IO.All` is equivalent to listing all of them; excludes `Assert.Check` and network effects. | [Effects](../01-spec/01-07-effects.md) |
+| `NetworkError` † | A built-in opaque type representing network operation failures, whose kind is inspected via `NetworkError.kind` returning `NetworkErrorKind`; distinct from `IOError`. | [Error handling](../01-spec/01-09-errors.md) |
+| network operation † | An operation of an effect under `Benitoite.Network` (such as HTTP listening and connecting); distinct from `IO.All` operations when prose says "IO". IO and network operations together are called external-effect operations. | [Effects](../01-spec/01-07-effects.md), [Network modules](../03-interop/03-09-network.md) |
+| operation | A function defined by an effect declaration that raises that effect, called like any other module function (`Module.op(args)`). Built-in effect operations are the IO functions under `Benitoite.IO` and network functions under `Benitoite.Network`. | [Effects](../01-spec/01-07-effects.md) |
+| effect variable | A name declared with `effect E` on a function declaration and instantiated with an effect set at each call, allowing higher-order functions to propagate callback effects. | [Type system](../01-spec/01-06-type-system.md) |
+| effect subsumption † | Also known as subeffecting: the rule permitting a function with effect set `X` where a function with effect set `Y` is expected whenever each named atom of `X` is covered by a same-named atom of `Y` and every row variable and `Fail` type of `X` is structurally in `Y`. Applies only at the outermost function type at value-flow positions (arguments, list elements, branches, annotations, function bodies). | [Type system](../01-spec/01-06-type-system.md) |
+| type constructor | Something that produces a type when given type arguments, such as `List`, `Option`, or a parameterized user type. Higher-kinded type parameters `F[_]` accept type constructors. | [Type system](../01-spec/01-06-type-system.md) |
+| observable behavior, implementation detail | Observable behavior is the result visible to users of the component under test (public stage outputs, diagnostics, script output, exit status); implementation details are internal mechanisms (private functions, internal representations). Tests verify observable behavior. | [Compiler testing strategy](../07-quality/07-03-compiler-testing.md) |
+| test double | General term for fakes substituted for real dependencies in tests; used only for external dependencies (files, processes, and so on), such as test handler tables. | [Compiler testing strategy](../07-quality/07-03-compiler-testing.md) |
+| type class, implementation | A type class (`trait`) names a set of methods a type provides; an implementation (`implement`) defines those methods for a specific type. | [Type system](../01-spec/01-06-type-system.md) |
+| type class constraint † | A requirement that a type parameter or type implement a type class, written `[T: Show]`; built-in constraints can appear in the same position. | [Type system](../01-spec/01-06-type-system.md) |
+| built-in constraint † | A constraint requiring a type parameter to be an equality type (`equality`) or key type (`key`), written `[K: key]` in the same position as a type class constraint. Satisfied automatically from type structure without `implement` or dictionary passing. | [Type system](../01-spec/01-06-type-system.md) |
+| superclass | A type class that a type must already implement in order to implement another type class (`Semigroup` in `trait Monoid[T: Semigroup]`). Constraints imply their superclass constraints. | [Type system](../01-spec/01-06-type-system.md) |
+| standard type class † | Type classes in `Benitoite.Trait` (`Show`, `Order`, `Semigroup`, `Monoid`, `Functor`, `Applicative`, `Monad`, `Functor2`, `Applicative2`, `Monad2`, `Foldable`, `Traversable`). Not in prelude; imported explicitly. Duplication with existing functions is allowed as an exception to Principle 5 for learning goals. | [Standard library](../03-interop/03-06-stdlib.md) |
+| type class for a binary type constructor | A type class parameterized by a binary type constructor `F[_, _]`. Standard `Functor2`, `Applicative2`, and `Monad2` preserve the second type argument and provide `map`, `pure`/`apply`, and `flatMap` over the first (for `Result`, the second argument is the error type). | "Standard type classes (first release)" in [Standard library](../03-interop/03-06-stdlib.md) |
+| higher-kinded type | A type parameterized over a type constructor (`F[_]` in type classes). Formalized kinds are `value` or `constructor` with arity; legacy declaration copies preserve kinds of class parameters and function/method type parameters ([Well-formed legacy inputs](../01-spec/01-12-core-calculus.md#well-formed-legacy-inputs)). | [Type system](../01-spec/01-06-type-system.md) |
+| orphan instance | An implementation written in a module that declares neither the type class nor the target type; rejected as an error. | [Type system](../01-spec/01-06-type-system.md) |
+| dictionary passing | Implementing type classes by passing a record (dictionary) of method implementations as hidden function arguments for each constraint. | [Type system](../01-spec/01-06-type-system.md), [Core calculus and desugaring](../01-spec/01-12-core-calculus.md) |
+| store | Part of core calculus execution state mapping locations to mutable cell contents and explicit laziness thunks (unevaluated expressions or evaluated values). | [Core calculus and desugaring](../01-spec/01-12-core-calculus.md) |
+| mutable cell | A container holding one overwritable value (`Reference[T]`); functions creating, reading, and updating it carry effect `State`. | [Type system](../01-spec/01-06-type-system.md), [Effects](../01-spec/01-07-effects.md) |
+| task | A computation running concurrently with other tasks, started with a zero-parameter function whose return value becomes the task result. | [Concurrency](../01-spec/01-11-concurrency.md) |
+| structured concurrency | Concurrency guaranteeing that all tasks started in a call or `with` scope have finished by the time that call or scope ends. | [Concurrency](../01-spec/01-11-concurrency.md) |
+| sized numeric type † | Integers and floats whose bit width is indicated in type names and literal suffixes: canonical names are `Integer8`–`Integer64`, `UnsignedInteger8`–`UnsignedInteger64`, `Float32`, and `Float64`. Different widths and signedness are distinct with no implicit conversions. | [Basic types semantics](../01-spec/01-04-types-basic.md) |
+| canonical name, display name | For numeric types, canonical names are the width-explicit names, while display names are defaults shown in diagnostics: `Integer64`, `Float64`, and `UnsignedInteger8` display as aliases `Integer`, `Float`, and `Byte`; `UnsignedInteger` aliases `UnsignedInteger64` and displays as `UnsignedInteger64`. Aliases denote the same type. | [Basic types semantics](../01-spec/01-04-types-basic.md), [Standard library](../03-interop/03-06-stdlib.md) |
+| scale | The exponent `e` (`0 <= e <= 28`) of a `Decimal` value `m / 10^e`, giving the number of digits after the decimal point in `Decimal.toString`. | [Basic types semantics](../01-spec/01-04-types-basic.md) |
+| round half to even | Rounding to the nearest value, choosing an even last digit on exact ties. | [Basic types semantics](../01-spec/01-04-types-basic.md) |
+| stable sort | A sort preserving the relative order of equal elements (`List.sort` is stable). | [Standard library](../03-interop/03-06-stdlib.md) |
 
-#### 評価とコア計算
+#### Evaluation and core calculus
 
-| 語 | 原語 | 定義 | 定める章 |
-|---|---|---|---|
-| 明示遅延 | explicit laziness | 評価を遅らせることを、専用の構文で明示すること。`lazy ... end lazy` で作り、最初の `Lazy.force` で一度だけ評価して結果を覚える。本体は純粋な式に限る | [評価意味論](../01-spec/01-08-evaluation.md) |
-| `try` | — | 標準の `Result`・`Option` の成功値を取り出す前置の構文。裸と `or return` は失敗を呼び出し元へ返し、`or die` は `Process.Exit` で終了操作を行う。例外を捕らえる構文ではない | [エラー処理](../01-spec/01-09-errors.md) |
-| 失敗時の処置 | failure action | try の入力が失敗した場合に行う処理。`or return` は失敗を呼び出し元へ返し、`or die` は原因と任意の説明を伴う終了操作を行う。処置を省略した裸の try は返す意味に固定する | [エラー処理](../01-spec/01-09-errors.md) |
-| 実行時エラー | runtime error | 実行の途中で、言語の規則が定める条件（0 による除算、整数の溢れなど）が起きて、プロセスが異常終了（クラッシュ）すること。捕捉できず、関数の型にもエフェクトにも表さない | [基本型の意味論](../01-spec/01-04-types-basic.md)、[評価意味論](../01-spec/01-08-evaluation.md) |
-| リソース、リソーススコープ | resource, resource scope | リソースは、ファイルなど、使い終えた時点で閉じる必要がある OS の資源。リソーススコープは `with x = e do ... end with` の形で、ブロックを抜けるときにリソースを逆の順に解放する構文。外部の型はこのリソースの型に含めず、回収で管理する | [リソース管理](../01-spec/01-10-resources.md) |
-| 解放 | release | リソースを閉じること。リソースの型ごとに一つ決まっている処理であり、エフェクトは `State` で、ハンドラで処理できない。`with` はブロックを抜けるときに逆の順に解放する。外部の型の値の解放はこの規則とは別であり、回収と解放待ちの列で管理する | [リソース管理](../01-spec/01-10-resources.md) |
-| 書き込みの失敗 | write failure | 標準出力や標準エラー出力への書き込みが失敗したときの実行時エラー。書き込みを呼び出した後で検出してよく、報告はソース上の位置を持たない | [エフェクト](../01-spec/01-07-effects.md)、[評価意味論](../01-spec/01-08-evaluation.md) |
-| 資源の不足 | — | 処理系が自ら設けた上限（末尾位置にない呼び出しの入れ子の大きさ、一つの操作で作る値の大きさ）に達して、プログラムが止まること。実行時エラーと同じ手順で止まる。処理系が上限を設けていないメモリが尽きたときは、この手順によらずに終わってよい | [評価意味論](../01-spec/01-08-evaluation.md) |
-| コア計算 | core calculus | Benitoite の意味を定めるための小さな言語。表層の構文をこれに脱糖し、抽象機械で実行した結果を言語の意味とする | [コア計算と脱糖](../01-spec/01-12-core-calculus.md) |
-| fine-grain call-by-value | fine-grain call-by-value | 項を値と計算に分け、計算を `return` と `let` でつなぐコア計算の形 | [コア計算と脱糖](../01-spec/01-12-core-calculus.md) |
-| 値と計算 | value and computation | コア計算の項の二つの種類。値はそれ以上実行しない項（変数、定数、関数など）、計算は実行して値を結果とする項 | [コア計算と脱糖](../01-spec/01-12-core-calculus.md) |
-| 枠 | frame | 継続の一段。`let x ⇐ □ in N` の形で、「結果を x に束縛して N を続ける」ことを表す | [コア計算と脱糖](../01-spec/01-12-core-calculus.md) |
-| 継続の型付け | continuation typing | 継続が受け取る値の型と、最後に結果とする値の型を定める規則。抽象機械の状態に型が付くことの定義に使う | [コア計算と脱糖](../01-spec/01-12-core-calculus.md) |
-| エフェクトの健全性 | effect soundness | エフェクトが空集合の計算は、実行しても IO を起こさないという性質 | [コア計算と脱糖](../01-spec/01-12-core-calculus.md) |
-| 型の情報を付けた表層の構文 | elaborated surface syntax | 名前解決と型検査を終えた表層の構文に、型検査が決めた情報（多相な名前の型引数、演算子のオペランドの型、ラムダの引数の型など）を書き込んだもの。脱糖の入力である | [コア計算と脱糖](../01-spec/01-12-core-calculus.md)、[形式意味論と検証](../07-quality/07-04-formal-semantics.md) |
-| 表層の型付け | surface typing | 型の情報を付けた表層の構文に書き込まれた情報が型の規則を満たすかを検査する判断。型推論の規則とは別の判断で、脱糖の型の保存（性質 1）の前提に使う | [コア計算と脱糖](../01-spec/01-12-core-calculus.md)、[形式意味論と検証](../07-quality/07-04-formal-semantics.md) |
-| 対象構文の評価関係 | evaluation relation for the target fragment | 区間解析の正常値と警告の健全性を述べるため、対象の表層構文の値・失敗・return・演算への到達を定める関係。未対応式は型内の任意値または失敗を許す。脱糖と Release の実行との意味の一致は証明の対象に含めない | [コア計算と脱糖](../01-spec/01-12-core-calculus.md#区間解析の対象構文の評価関係)、[形式意味論と検証](../07-quality/07-04-formal-semantics.md#区間解析の対象構文の評価関係) |
-| 構文的な到達可能性 | syntactic reachability | 一つの解析入力の根から対象の出現まで、対象構文の評価関係の具体規則だけで辿れる構文上の範囲。未知の形の内側を除く。未知の子を独立解析した結果には、その入力の根から範囲を定め直す。実行で到達できることとは異なり、到達する実行の存在や、解析が実際に訪問したことは要求しない | [コア計算と脱糖](../01-spec/01-12-core-calculus.md#区間解析の予算付きの式とフロー)、[形式意味論と検証](../07-quality/07-04-formal-semantics.md#01-12-との対応) |
-| 到達記録 | evaluation trace | 対象構文の評価関係で、正常な引数を得て実行した対象演算のキー・演算・引数・結果を実行順に保存する列（EvalTrace）。診断の呼び出しの履歴とは区別する | [コア計算と脱糖](../01-spec/01-12-core-calculus.md#区間解析の対象構文の評価関係) |
+| Term | Definition | Defining chapter |
+|---|---|---|
+| explicit laziness | Deferring evaluation explicitly with `lazy ... end lazy`; evaluated once on the first `Lazy.force` with memoization. Body must be pure. | [Evaluation semantics](../01-spec/01-08-evaluation.md) |
+| `try` † | Prefix syntax extracting the success value from standard `Result` or `Option`. Bare `try` and `or return` return failures to the caller; `or die` terminates via `Process.Exit`. Not an exception-catching construct. | [Error handling](../01-spec/01-09-errors.md) |
+| failure action | The action taken when `try`'s operand fails: `or return` returns the failure to the caller, `or die` terminates with cause and optional message, and bare `try` is permanently fixed to returning. | [Error handling](../01-spec/01-09-errors.md) |
+| runtime error | Abnormal termination (crash) of the process during execution upon a language-defined failure condition (division by zero, integer overflow, and so on). Cannot be caught and is not reflected in function types or effects. | [Basic types semantics](../01-spec/01-04-types-basic.md), [Evaluation semantics](../01-spec/01-08-evaluation.md) |
+| resource, resource scope | A resource is an OS resource (such as a file) or task group that needs to be closed when done; a resource scope (`with x = e do ... end with`) releases bound resources in reverse order when leaving the block. External types are excluded and managed by GC. | [Resource management](../01-spec/01-10-resources.md) |
+| release | Closing a resource via its single fixed per-type procedure, carrying effect `State` and not handleable by handlers. `with` releases in reverse order on block exit; external-type cleanup is separate (GC and deferred destruction queue). | [Resource management](../01-spec/01-10-resources.md) |
+| write failure | A runtime error when writing to standard output or standard error fails; may be detected after the write call and reported without a source location. | [Effects](../01-spec/01-07-effects.md), [Evaluation semantics](../01-spec/01-08-evaluation.md) |
+| resource exhaustion † | Stopping a program when a limit set by the language implementation (non-tail call nesting depth, single-operation value size) is reached, using the same shutdown procedure as runtime errors. Memory exhaustion for which the language implementation sets no limit need not follow this procedure. | [Evaluation semantics](../01-spec/01-08-evaluation.md) |
+| core calculus | A small language defining Benitoite's semantics: surface syntax is desugared to it and executed by an abstract machine. | [Core calculus and desugaring](../01-spec/01-12-core-calculus.md) |
+| fine-grain call-by-value | A core calculus style separating terms into values and computations and sequencing computations with `return` and `let`. | [Core calculus and desugaring](../01-spec/01-12-core-calculus.md) |
+| value and computation | The two term syntactic categories of the core calculus: values do not evaluate further (variables, constants, functions), while computations execute to produce values. | [Core calculus and desugaring](../01-spec/01-12-core-calculus.md) |
+| frame | One step of a continuation, written `let x ⇐ □ in N`, binding a result to `x` and continuing with `N`. | [Core calculus and desugaring](../01-spec/01-12-core-calculus.md) |
+| continuation typing | Rules assigning input and final result types to continuations, used to type abstract machine states. In the refinement formalization, `Ordinary` ensures ordinary value type arguments do not have continuation cores while continuations remain in context/location types. | [Core calculus and desugaring](../01-spec/01-12-core-calculus.md) |
+| effect soundness | The property that a computation with an empty effect set performs no IO when executed. | [Core calculus and desugaring](../01-spec/01-12-core-calculus.md) |
+| elaborated surface syntax | Surface syntax after name resolution and type checking, annotated with inferred information (type arguments, operator operand types, lambda parameter types, and so on), serving as the input to desugaring. | [Core calculus and desugaring](../01-spec/01-12-core-calculus.md), [Formal semantics and verification](../07-quality/07-04-formal-semantics.md) |
+| surface typing | A judgment verifying that annotations written on elaborated surface syntax satisfy typing rules; separate from inference rules and used as the premise for desugaring type preservation (Property 1). | [Core calculus and desugaring](../01-spec/01-12-core-calculus.md), [Formal semantics and verification](../07-quality/07-04-formal-semantics.md) |
+| evaluation relation for the target fragment | A relation defining values, failures, returns, and reached operations for the surface fragment analyzed by interval analysis, allowing any type-inhabiting value or failure for unsupported expressions; equivalence with desugaring and `Release` execution is outside its proof scope. | [Core calculus and desugaring](../01-spec/01-12-core-calculus.md#evaluation-relation-for-the-interval-analysis-target-fragment), [Formal semantics and verification](../07-quality/07-04-formal-semantics.md#evaluation-relation-for-the-interval-analysis-target-fragment) |
+| syntactic reachability | The syntactic scope reachable from an analysis input root to a target occurrence solely via concrete rules of the evaluation relation for the target fragment, excluding interiors of unknown forms (re-rooted for independently analyzed unknown children). Distinct from runtime reachability or actual analysis visitation. | [Core calculus and desugaring](../01-spec/01-12-core-calculus.md#budgeted-expressions-and-flow-for-interval-analysis), [Formal semantics and verification](../07-quality/07-04-formal-semantics.md#correspondence-with-01-12) |
+| evaluation trace | The sequence (`EvalTrace`) recording keys, operations, arguments, and results of target operations executed with normal arguments in execution order under the evaluation relation for the target fragment; distinct from diagnostic call traces. | [Core calculus and desugaring](../01-spec/01-12-core-calculus.md#evaluation-relation-for-the-interval-analysis-target-fragment) |
 
-#### 処理系の設計
+#### Compiler design
 
-| 語 | 原語 | 定義 | 定める章 |
-|---|---|---|---|
-| 合成ノード、由来位置 | — | ソースに直接書かれていない、処理系が作ったノードを合成ノードと呼ぶ。合成ノードは、それを生んだ構文の span を由来位置として持つ | [ソース管理と位置情報](../02-impl/02-02-source-and-spans.md) |
-| ノード番号 | — | 一つの検査の中で重ならないように AST の各ノードに振る番号。名前解決と型検査の結果の表の鍵にする | [字句解析器と構文解析器](../02-impl/02-03-frontend.md) |
-| 誤りの型 | — | 型検査器が、誤りを報告した箇所に置く型。どの型とも等しいものとして扱い、派生した誤りを報告しないために使う | [型検査器](../02-impl/02-05-typechecker.md) |
-| コア IR、下位 IR | — | 中間表現の二つの段階。コア IR はコア計算と同じ形であり、下位 IR は `match` を判定の木に置き換えたものである | [中間表現と脱糖](../02-impl/02-06-ir-and-lowering.md) |
-| コンパイル済みプログラム | — | コード生成の出力。生成の後に変更せず、複数の実行で共有できる | [パイプライン](../02-impl/02-01-pipeline.md) |
-| 実行ごとの状態 | — | 実行を一つ始めるたびに作る、実行中に変わる状態（呼び出しの情報、ハンドラ表、出力のバッファなど） | [パイプライン](../02-impl/02-01-pipeline.md) |
-| 補助の関数 | helper function | 標準ライブラリのソースの、モジュールで修飾しないトップレベルの関数。標準ライブラリのソースの中からだけ参照できる | [名前解決とモジュール読込](../02-impl/02-04-resolver.md)、[標準ライブラリ](../03-interop/03-06-stdlib.md) |
-| 誤りの字句 | — | 字句解析の誤りを含む字句。構文解析器はこれを誤りのノードとして扱い、構文エラーを重ねて報告しない | [字句解析器と構文解析器](../02-impl/02-03-frontend.md) |
-| 呼び出しの情報 | — | VM が持つ呼び出しの枠とレジスタの全体。大きさの合計に上限を設ける | [仮想機械](../02-impl/02-08-vm.md) |
-| IO の実行方式 | — | IO の操作を実行する二つの方式。VM がハンドラを直接呼ぶ直接呼び出しと、VM が要求を返して止まり、IO 実行器が応答を渡して再開させる要求と応答 | [ランタイム](../02-impl/02-09-runtime.md) |
-| ハンドラ表 | handler table | 組み込みのエフェクトの操作から、それを行う Rust の関数への表。言語のハンドラ（`handle` の式）とは別物であり、どのハンドラも処理しない操作を処理系が行うときに使う。本番用と、処理系のテストだけで使うテスト用がある | [ランタイム](../02-impl/02-09-runtime.md) |
-| IO 実行器 | — | VM を動かしてプログラムを最後まで実行し、IO の要求にハンドラ表で応える、ランタイムの部分。ネットワークの操作の要求にも応え、イベントループと作業用のスレッドを使う | [ランタイム](../02-impl/02-09-runtime.md) |
-| イベントループ | event loop | VM と同じスレッドで動かす、`mio` によるソケットの待ち受けと読み書き、時間の経過の待ちの仕組み | [ランタイム](../02-impl/02-09-runtime.md) |
-| 作業用のスレッド | worker thread | ファイル・外部コマンド・標準入力・HTTP のクライアントなど、ブロックする組み込みの操作を行うスレッド。言語の値に触れない | [ランタイム](../02-impl/02-09-runtime.md) |
-| 書き出し用のスレッド | writer thread | 標準出力と標準エラー出力ごとに一つ置き、VM のスレッドがバッファに加えた出力を出力先へ転送するスレッド。言語の値に触れない | [ランタイム](../02-impl/02-09-runtime.md)の「出力のバッファ」 |
-| 送り出しの列 | dispatch queue | 言語のハンドラが処理しなかった組み込みのエフェクトの操作の要求を置く、実行ごとの列。IO の二つの方式は、この列を誰がいつ処理するかだけが違う | [ランタイム](../02-impl/02-09-runtime.md)の「IO 実行器」 |
-| スケジューラ | scheduler | 進められるタスクを選び、VM と同じスレッドの上でタスクを切り替える、実行ごとの状態の一部 | [仮想機械](../02-impl/02-08-vm.md) |
-| ハンドラの連鎖 | — | タスクごとに持つ、評価中の `handle` の並び。起動したタスクに引き継ぐ | [仮想機械](../02-impl/02-08-vm.md) |
-| 区画 | segment | タスクの呼び出しの積み重ねを、`handle` の枠で区切った一続きの部分。継続を捕まえるときは、区画の所有を継続の値に移す | [仮想機械](../02-impl/02-08-vm.md) |
-| 包む枠 | wrapping frame | 一つの呼び出しを包む枠（`update` の枠、セルの更新の枠、`handle` の枠、`drop` の枠）。解放の枠とともに、呼び出しの枠とは別の並びに積み、積んだ時点の呼び出しの枠の数を深さとして持つ | [仮想機械](../02-impl/02-08-vm.md)の「枠の積み重ね」 |
-| 関数の境界 | — | 途中の `return` と失敗を返す `try`（裸または `or return`）が抜ける先になる呼び出しの枠。コア計算の `mark` に当たる | [バイトコードとコード生成](../02-impl/02-07-bytecode.md)、[仮想機械](../02-impl/02-08-vm.md) |
-| リソースの表 | resource table | 実行ごとの状態の中で、リソースの値を番号で表し、開いているか解放したかと開いた位置を持つ表 | [ランタイム](../02-impl/02-09-runtime.md) |
-| 基準のディレクトリ | base directory | 相対パスを解決する起点。CLI の `run` では処理系を起動したときの作業ディレクトリであり、テストの実行器では実行ごとに与える | [スクリプト実行と埋め込み](../02-impl/02-11-embedding.md) |
-| 中断の要求、中断の印 | interrupt request | 処理系の外からの実行の停止の求め（`SIGINT`・`SIGTERM`）と、それを受けたことを表す印。受けたら、すべてのタスクを取り消し、リソースを解放してから終える | [スクリプト実行と埋め込み](../02-impl/02-11-embedding.md) |
-| 止める手順 | — | 実行時エラー・資源の不足・`Process.exit`・中断の要求でプログラムを止めるときに、すべてのタスクの枠を辿ってリソースを解放し、出力を書き出してから終える手順 | [仮想機械](../02-impl/02-08-vm.md)、[評価意味論](../01-spec/01-08-evaluation.md) |
-| 作業の一覧 | work list | 読み込みの段が、次に読むモジュールを積む一覧。import を辿って、読むモジュールを決める | [パイプライン](../02-impl/02-01-pipeline.md) |
-| 束縛の番号、リンク | binding id, linking | 束縛の番号は、検査全体で一意な、名前の束縛を識別する番号で、宣言したモジュールの ID を持つ。リンクは、モジュールの間の参照をこの番号で結び付けること | [名前解決とモジュール読込](../02-impl/02-04-resolver.md) |
-| 依存グラフ | dependency graph | モジュールを頂点、import の宣言を辺とする有向グラフ。import の循環の検出に使う | [名前解決とモジュール読込](../02-impl/02-04-resolver.md) |
-| 単相化 | monomorphization | 多相な関数を、使う型ごとに複製して型パラメータのない関数にすること。Benitoite の処理系は行わず、辞書渡しで型クラスを実現する | [型検査器](../02-impl/02-05-typechecker.md) |
-| 合流点 | join point | 下位 IR で、複数の箇所から跳んでくる計算を一度だけ定めたもの。`join` で定め、`jump` で跳ぶ | [中間表現と脱糖](../02-impl/02-06-ir-and-lowering.md) |
+| Term | Definition | Defining chapter |
+|---|---|---|
+| synthetic node, origin span † | A synthetic node is an AST node constructed by the language implementation rather than written directly in source; its origin span is the span of the source construct that produced it. | [Source management and spans](../02-impl/02-02-source-and-spans.md) |
+| node ID † | A unique number assigned to each AST node within a check, used as the key for name resolution and type checking tables. | [Lexer and parser](../02-impl/02-03-frontend.md) |
+| core type, refinement layer † | In three-phase type inference, stripping refinements from all positions yields the core type, while the binder names and predicates attached at each position form the refinement layer; distinct from formal `Ty.core`, which strips only the top refinement. | [Type checker](../02-impl/02-05-typechecker.md#representation-of-types-and-effects) |
+| refinement obligation † | A record checking that a source type conforms to a destination contract at a value flow, holding both types, value context, value term, reason, and origin span. | [Type checker](../02-impl/02-05-typechecker.md#generating-refinement-obligations) |
+| value context † | The sequence of active local bindings, argument slots, and path facts in scope during refinement checking. | [Type checker](../02-impl/02-05-typechecker.md#generating-refinement-obligations) |
+| value term † | An internal term used by finite predicates to reference values, including terms built from value expressions, bindings, and observations. | [Type checker](../02-impl/02-05-typechecker.md#value-terms-and-binding-relations), [Core calculus and desugaring](../01-spec/01-12-core-calculus.md#observation-relations-of-value-bindings-and-value-term-substitution) |
+| argument slot † | A reference to a call's argument value identified by call node ID and declaration parameter position; the same internal representation is also used for scrutinees. | [Type checker](../02-impl/02-05-typechecker.md#simultaneous-substitution-at-calls) |
+| simultaneous substitution † | Replacing each variable in a structure with a set of images simultaneously without re-substituting into inserted images, shifting value indices when crossing binders. | [Type checker](../02-impl/02-05-typechecker.md#simultaneous-substitution-at-calls), [Core calculus and desugaring](../01-spec/01-12-core-calculus.md) |
+| type join † | Computing the type receiving values from multiple sources, trying identical type, weaker side by subtyping, and common core type in order; distinct from lower IR join points. | [Type checker](../02-impl/02-05-typechecker.md#joining-types-with-refinements) |
+| proof query † | A single leaf input to the implication decision procedure, containing a list of premises, a conclusion, and a value-variable sort table. | [Type checker](../02-impl/02-05-typechecker.md#connecting-refinement-obligations-to-decision) |
+| proof certificate † | A tree of equality, refutation, and proof nodes and root justifying an implication, produced by the solver and verified by an independent checker. | [Type checker](../02-impl/02-05-typechecker.md#implication-decision-procedure) |
+| error type † | A placeholder type placed by the type checker at an already-reported error site that unifies with any type to suppress cascading errors. | [Type checker](../02-impl/02-05-typechecker.md) |
+| core IR, lower IR † | Two stages of intermediate representation: core IR mirrors the core calculus, and lower IR replaces `match` with decision trees. | [Intermediate representations and desugaring](../02-impl/02-06-ir-and-lowering.md) |
+| compiled program † | The immutable output of code generation, shareable across multiple runs. | [Pipeline](../02-impl/02-01-pipeline.md) |
+| per-run state † | Mutable state created fresh for each execution (call stack, handler table, output buffers, and so on). | [Pipeline](../02-impl/02-01-pipeline.md) |
+| helper function | An unqualified top-level function in standard library source, referenceable only from within standard library source. | [Name resolution and module loading](../02-impl/02-04-resolver.md), [Standard library](../03-interop/03-06-stdlib.md) |
+| error token † | A token carrying a lexical error; treated as an error node by the parser to avoid duplicate syntax errors. | [Lexer and parser](../02-impl/02-03-frontend.md) |
+| call stack † | The totality of call frames and registers held by the VM, subject to a combined size limit. | [Virtual machine](../02-impl/02-08-vm.md) |
+| IO execution mode † | The two ways IO operations execute: direct mode (VM calls handlers directly) and request-and-response mode (VM yields a request and pauses until the IO executor supplies a response). | [Runtime](../02-impl/02-09-runtime.md) |
+| handler table | A table held by the language implementation mapping built-in effect operations to Rust functions, separate from language `handle` expressions, used when no language handler intercepts an operation; includes production tables and tables for language implementation tests. | [Runtime](../02-impl/02-09-runtime.md) |
+| IO executor † | The runtime component that drives the VM to completion and services IO and network operation requests via the handler table, event loop, and worker threads. | [Runtime](../02-impl/02-09-runtime.md) |
+| event loop | A `mio`-based loop running on the VM thread for socket listening, socket IO, and timers. | [Runtime](../02-impl/02-09-runtime.md) |
+| worker thread | A thread running blocking built-in operations (files, external commands, standard input, HTTP client) without touching language values. | [Runtime](../02-impl/02-09-runtime.md) |
+| writer thread | One thread each for standard output and standard error transferring buffered output written by the VM thread to the OS sink without touching language values. | "Output buffering" in [Runtime](../02-impl/02-09-runtime.md) |
+| dispatch queue | A per-run queue holding built-in effect requests unhandled by language handlers; the two IO execution modes differ only in who drains this queue and when. | "IO executor" in [Runtime](../02-impl/02-09-runtime.md) |
+| scheduler | Part of per-run state that selects runnable tasks and switches tasks on the VM thread. | [Virtual machine](../02-impl/02-08-vm.md) |
+| handler chain † | The per-task stack of active `handle` scopes, inherited by spawned child tasks. | [Virtual machine](../02-impl/02-08-vm.md) |
+| segment | A contiguous slice of a task's call stack delimited by `handle` frames; capturing a continuation transfers ownership of segments into the continuation value. | [Virtual machine](../02-impl/02-08-vm.md) |
+| wrapping frame | A frame wrapping a single call (`update`, cell update, `handle`, `drop`), pushed alongside release frames on a separate stack recording the call-frame depth at push time. | "Frame stacks" in [Virtual machine](../02-impl/02-08-vm.md) |
+| function boundary † | The call frame targeted by mid-body `return` and failing-return `try` (bare or `or return`); corresponds to core calculus `mark`. | [Bytecode and code generation](../02-impl/02-07-bytecode.md), [Virtual machine](../02-impl/02-08-vm.md) |
+| resource table | A table in per-run state numbering resource values and recording open/released state and opening location. | [Runtime](../02-impl/02-09-runtime.md) |
+| base directory | The starting point for resolving relative paths: the working directory when the language implementation was launched for CLI `run`, or supplied per run by the test runner. | [Script execution and embedding](../02-impl/02-11-embedding.md) |
+| interrupt request | A request from outside the language implementation to stop execution (`SIGINT`, `SIGTERM`) and the flag recording its receipt, causing all tasks to cancel and resources to release before ending. | [Script execution and embedding](../02-impl/02-11-embedding.md) |
+| shutdown procedure † | The common procedure on runtime error, resource exhaustion, `Process.exit`, or interrupt request that walks all task frames, releases resources, and flushes output before exiting. | [Virtual machine](../02-impl/02-08-vm.md), [Evaluation semantics](../01-spec/01-08-evaluation.md) |
+| work list | The queue of modules remaining to load during module loading, populated by following imports. | [Pipeline](../02-impl/02-01-pipeline.md) |
+| binding ID, linking | A binding ID uniquely identifies a name binding across a check and carries the declaring module ID; linking connects cross-module references via binding IDs. | [Name resolution and module loading](../02-impl/02-04-resolver.md) |
+| dependency graph | A directed graph whose vertices are modules and whose edges are imports, used to detect import cycles. | [Name resolution and module loading](../02-impl/02-04-resolver.md) |
+| monomorphization | Duplicating polymorphic functions into functions without type parameters for each concrete type instantiation; the Benitoite language implementation does not monomorphize and implements type classes via dictionary passing. | [Type checker](../02-impl/02-05-typechecker.md) |
+| join point | A shared computation target in lower IR defined once with `join` and reached from multiple paths with `jump`. | [Intermediate representations and desugaring](../02-impl/02-06-ir-and-lowering.md) |
 
-#### 診断
+#### Diagnostics
 
-| 語 | 原語 | 定義 | 定める章 |
-|---|---|---|---|
-| 診断コード | diagnostic code | 診断の種類を表す、英大文字 1 文字と 4 桁の番号（`E0401` など） | [診断エンジン](../02-impl/02-10-diagnostics.md) |
-| 修正案 | suggestion | 診断に添える、誤りの直し方を示す文（`help:`）。処理系はソースを直接書き換えない | [診断エンジン](../02-impl/02-10-diagnostics.md) |
-| 処理系の不具合 | internal error | 処理系の誤りによって処理を続けられなくなったこと。利用者のスクリプトの誤りとは区別して報告する | [診断エンジン](../02-impl/02-10-diagnostics.md) |
-| 処理系の制限 | implementation limit | プログラムに誤りはないが、処理系の上限（レジスタの数など）を超えるために実行できないこと | [診断エンジン](../02-impl/02-10-diagnostics.md) |
-| 呼び出しの履歴 | call trace | 実行時エラーが起きた時点で残っている呼び出しの枠を、内側から並べたもの。末尾呼び出しで通った関数は現れない | [診断エンジン](../02-impl/02-10-diagnostics.md) |
+| Term | Definition | Defining chapter |
+|---|---|---|
+| diagnostic code | An identifier of a diagnostic kind consisting of one uppercase letter and four digits (such as `E0401`). | [Diagnostics engine](../02-impl/02-10-diagnostics.md) |
+| suggestion | A `help:` note attached to a diagnostic showing how to fix an error; the language implementation does not edit source directly. | [Diagnostics engine](../02-impl/02-10-diagnostics.md) |
+| internal error | A condition where a bug in the language implementation prevents continuing, reported distinctly from user script errors. | [Diagnostics engine](../02-impl/02-10-diagnostics.md) |
+| implementation limit | A valid program exceeding an internal limit of the language implementation (such as register count) and therefore unable to run. | [Diagnostics engine](../02-impl/02-10-diagnostics.md) |
+| call trace | The list of remaining call frames from innermost outward when a runtime error occurs; functions passed through by tail calls do not appear. | [Diagnostics engine](../02-impl/02-10-diagnostics.md) |
 
 
-### 第二級の値の用語の出典
+### Sources for second-class value terminology
 
-第一級・第二級の区別は、Stracheyの1967年の講義ノート *Fundamental Concepts in Programming Languages* の3.5.1節「First and second class objects」に由来する。同節は、関数を変数へ代入したり、関数の結果として返したりできるかによって、その扱いを区別する。
+The distinction between first-class and second-class values originates in Section 3.5.1 ("First and second class objects") of Strachey's 1967 lecture notes *Fundamental Concepts in Programming Languages*, which distinguishes objects by whether they can be assigned to variables or returned as function results.
 
-Osvaldほかの *Gentrification Gone too Far? Affordable 2nd-Class Values for Fun and (Co-)Effect*（OOPSLA 2016）の2節は、第二級の値を変数や欄へ格納せず、関数から返さず、第一級の関数の自由変数として捕捉しない規則を示す。Benitoiteではこの語を構築器に使い、通常の引数への受け渡しと、ラムダやlazyへの捕捉も認めない。
+Section 2 of Osvald et al., *Gentrification Gone too Far? Affordable 2nd-Class Values for Fun and (Co-)Effect* (OOPSLA 2016), states rules preventing second-class values from being stored in variables or fields, returned from functions, or captured as free variables of first-class functions. Benitoite applies this term to builders, also forbidding passing them as ordinary arguments and capturing them in lambdas or `lazy`.
 
-- [Stracheyの講義ノート（1967年、2000年の再刊）](https://www.cs.cmu.edu/afs/cs/user/crary/www/819-f09/Strachey67.pdf)
-- [Osvaldほかの論文（OOPSLA 2016）](https://www.cs.purdue.edu/homes/rompf/papers/osvald-oopsla16.pdf)
+- [Strachey's lecture notes (1967, republished 2000)](https://www.cs.cmu.edu/afs/cs/user/crary/www/819-f09/Strachey67.pdf)
+- [Osvald et al. (OOPSLA 2016)](https://www.cs.purdue.edu/homes/rompf/papers/osvald-oopsla16.pdf)
+
+### Sources for refinement formalization terminology
+
+"Refinement type" follows the terminology of [LiquidHaskell Specifications](https://ucsd-progsys.github.io/liquidhaskell/specifications/). The Japanese term "篩型" also has usage in the [Japanese Erg Book](https://erg-lang.org/the-erg-book/JA/type/12_refinement.html) and continues this project's existing terminology.
+
+"Telescope" follows the [Agda documentation](https://agda.readthedocs.io/en/stable/language/telescopes.html) for sequences of bindings where later types can depend on earlier variables. This document uses the term directly and specifies as a Benitoite definition that `Tel` also carries the terminal result and effect.
+
+"Strong Kleene three-valued logic" is used for the three-valued logic whose truth tables for `And`/`Or`/`Not` also appear in [PostgreSQL documentation](https://www.postgresql.org/docs/17/functions-logical.html) and its [Japanese version](https://www.postgresql.jp/document/13/html/functions-logical.html). In this project, the third outcome is predicate unevaluability rather than SQL `NULL`; the tables in chapter 01-12 are authoritative.
+
+`ValueMeaning` is written as a formalization judgment name rather than registering "value meaning" as a general technical term. [Skorstengaard's *An Introduction to Logical Relations*](https://cs.au.dk/~birke/papers/AnIntroductionToLogicalRelations.pdf) (2019, Section 7.3) calls a type's interpretation on values a "value interpretation"; because this formalization's judgment over-approximates certain type shapes, it is not equated with full logical relations including function interpretations.
+
+"Information order" is the term used in [Niu's *Cost-sensitive programming, verification, and semantics*](https://www.cs.cmu.edu/~rwh/students/niu.pdf) (2024, Chapter 6, p. 72) for an order comparing the amount of determined information held by elements. What is proved for `Observation.InfoLE` is the partial order and preservation of determined evaluation, without claiming domain-theoretic completeness or continuity.

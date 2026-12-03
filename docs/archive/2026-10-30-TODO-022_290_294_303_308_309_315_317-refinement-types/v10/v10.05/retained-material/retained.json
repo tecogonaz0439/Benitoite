@@ -1,0 +1,239 @@
+{
+  "version": 1,
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "observation_kind": "post-archive direct-entry and explicit Git-root readback",
+  "phase05_complete_utc": "2026-12-03T01:55:03Z",
+  "nodes": [
+    {
+      "node": "node-a",
+      "before_direct": 604,
+      "after_direct": 608,
+      "before_registered": 40,
+      "after_registered": 41,
+      "before_start": "2026-12-02T16:50:20.775474+00:00",
+      "before_end": "2026-12-02T16:50:20.790913+00:00",
+      "after_start": "2026-12-03T01:57:34.838348+00:00",
+      "after_end": "2026-12-03T01:57:34.842276+00:00",
+      "added": [
+        "node-a-item-0526",
+        "node-a-item-0527",
+        "node-a-item-0528",
+        "node-a-item-0529"
+      ],
+      "absent": [],
+      "metadata_changed": [
+        {
+          "id": "node-a-item-0524",
+          "fields": [
+            "ctime_ns",
+            "mtime_ns"
+          ]
+        }
+      ],
+      "git_added": 1,
+      "git_absent": 0,
+      "git_changed": 0
+    },
+    {
+      "node": "node-b",
+      "before_direct": 149,
+      "after_direct": 151,
+      "before_registered": 9,
+      "after_registered": 9,
+      "before_start": "2026-12-02T16:50:21.163649+00:00",
+      "before_end": "2026-12-02T16:50:21.176068+00:00",
+      "after_start": "2026-12-03T01:57:35.200317+00:00",
+      "after_end": "2026-12-03T01:57:35.204476+00:00",
+      "added": [
+        "node-b-item-0134",
+        "node-b-item-0135"
+      ],
+      "absent": [],
+      "metadata_changed": [],
+      "git_added": 0,
+      "git_absent": 0,
+      "git_changed": 0
+    },
+    {
+      "node": "node-c",
+      "before_direct": 164,
+      "after_direct": 164,
+      "before_registered": 11,
+      "after_registered": 11,
+      "before_start": "2026-12-02T16:50:21.400908+00:00",
+      "before_end": "2026-12-02T16:50:21.436240+00:00",
+      "after_start": "2026-12-03T01:57:35.444348+00:00",
+      "after_end": "2026-12-03T01:57:35.473636+00:00",
+      "added": [],
+      "absent": [],
+      "metadata_changed": [],
+      "git_added": 0,
+      "git_absent": 0,
+      "git_changed": 0
+    }
+  ],
+  "before": {
+    "direct_entries": 917,
+    "registered_records": 60
+  },
+  "after": {
+    "direct_entries": 923,
+    "registered_records": 61
+  },
+  "explained_additions": [
+    {
+      "node": "node-a",
+      "id": "node-a-item-0526",
+      "kind": "directory",
+      "reason": "C3の旧表記・返された関数値等の追加観測",
+      "basis": [
+        {
+          "id": "language-implementation/supplemental-check/run-remote.py",
+          "bytes": 11926,
+          "sha256": "10ca0977f7d04e5d9805f383eb3cab1ce3c03525f229a7cce71983d6cb60c1f4"
+        },
+        {
+          "id": "language-implementation/supplemental-check/observations.json",
+          "bytes": 16254,
+          "sha256": "f029856f76d973724e81b25d2b684db1179f9a80af8254ea679deb14873040c6"
+        }
+      ],
+      "descendant_contents_rechecked": false
+    },
+    {
+      "node": "node-a",
+      "id": "node-a-item-0527",
+      "kind": "directory",
+      "reason": "C3の元入力に対する独立した正負対照",
+      "basis": [
+        {
+          "id": "language-implementation/supplemental-check/run-controls-remote.py",
+          "bytes": 5622,
+          "sha256": "2aac60926e47f8d735fbbf082842bf16b451264cf0aa38b272e4b0866647cb38"
+        },
+        {
+          "id": "language-implementation/supplemental-check/control-observations.json",
+          "bytes": 5599,
+          "sha256": "193bec88174107ff09312213ac924f7a742abc20cc1cddac26d45b50bb32cfff"
+        }
+      ],
+      "descendant_contents_rechecked": false
+    },
+    {
+      "node": "node-a",
+      "id": "node-a-item-0528",
+      "kind": "directory",
+      "reason": "C3の別名を介さない型内値引数の対照",
+      "basis": [
+        {
+          "id": "language-implementation/supplemental-check/run-nonalias-remote.py",
+          "bytes": 3725,
+          "sha256": "5a0c491c96c44d31b60c321c964f741c12c67c140925e482e78a543d3b554b92"
+        },
+        {
+          "id": "language-implementation/supplemental-check/nonalias-observation.json",
+          "bytes": 1823,
+          "sha256": "f0e08b96f401c1ef85e7a19fecca02f32f9737e2dd955c5a779d5765c9b6b105"
+        }
+      ],
+      "descendant_contents_rechecked": false
+    },
+    {
+      "node": "node-a",
+      "id": "node-a-item-0529",
+      "kind": "directory",
+      "reason": "335の既存C3試験3件と文書対応の確認出力",
+      "basis": [
+        {
+          "id": "check-335/execution.raw.json",
+          "bytes": 32425,
+          "sha256": "e85452bb065918466ec8bce419f0ffeac06e5101224585a2ea3903e17d03e73c"
+        },
+        {
+          "id": "check-335/verification.json",
+          "bytes": 531,
+          "sha256": "2e8c26a850549e135f78f451f128cc9d6a95211a139e26ceb1e6e9e315326aee"
+        }
+      ],
+      "descendant_contents_rechecked": false
+    },
+    {
+      "node": "node-b",
+      "id": "node-b-item-0134",
+      "kind": "directory",
+      "reason": "B0における元のUnit()最小形の対照",
+      "basis": [
+        {
+          "id": "language-implementation/supplemental-check/run-old-remote.py",
+          "bytes": 1806,
+          "sha256": "33943bf3d6484f35ef74103e69a085661262e6a13c10bcd0559240348f25aadd"
+        },
+        {
+          "id": "language-implementation/supplemental-check/old-observation.json",
+          "bytes": 537,
+          "sha256": "fcd6aaac56cbeafd3e0d1fce1e49cf765cd4ecc503952495305f72f5f8bc8359"
+        }
+      ],
+      "descendant_contents_rechecked": false
+    },
+    {
+      "node": "node-b",
+      "id": "node-b-item-0135",
+      "kind": "directory",
+      "reason": "B0における別名なし型内値引数の対照",
+      "basis": [
+        {
+          "id": "language-implementation/supplemental-check/run-old-nonalias-remote.py",
+          "bytes": 1748,
+          "sha256": "8bec9128903c83c5d15c9eb173036235af2196c855985a5432e345df5445b1c4"
+        },
+        {
+          "id": "language-implementation/supplemental-check/old-nonalias-observation.json",
+          "bytes": 888,
+          "sha256": "9f16534d278aad2bb20f41b73f7dfc806fc0fc0187221b25079bca0412d287d5"
+        }
+      ],
+      "descendant_contents_rechecked": false
+    }
+  ],
+  "unexplained_additions": 0,
+  "registered_addition": {
+    "node": "node-a",
+    "role": "archive validation checkout",
+    "accepted_commit": "e74c93ea80f0b6d4e6aeb0cc15acdff76958c6d8",
+    "observed_registered_HEAD": "e74c93ea80f0b6d4e6aeb0cc15acdff76958c6d8",
+    "checked_moved_tree": "71876acf5ac84a359a2c957e0297f2155edf2113",
+    "same_checkout_for_trace_correction": true
+  },
+  "additional_context": {
+    "todo335": "one additional top-level output directory in node-a",
+    "todo359": "output under the pre-existing operations directory; adds no top-level entry",
+    "old_syntax_checks": {
+      "c3_checks": 19,
+      "b0_checks": 2,
+      "total": 21,
+      "timed_out": 0
+    },
+    "those_runs_are_not_part_of_this_readback": true
+  },
+  "scope": {
+    "direct_lstat": true,
+    "git_roots": [
+      "primary",
+      "historical"
+    ],
+    "recursive_scan": false,
+    "du": false,
+    "hashes_of_descendant_artifacts_rechecked": false,
+    "worktree_cleanliness_observed": false,
+    "product_or_check_execution": false,
+    "remote_mutations": false,
+    "deletions": false
+  },
+  "preserved_observed_names": {
+    "no_longer_listed": 0,
+    "no_longer_registered": 0
+  },
+  "keep_all_decision": "取りまとめが伝達した設計者の全保存判断を引き継ぐ。今回の採取は変更や削除を承認しない。",
+  "whole_release_acceptance_changed": false
+}

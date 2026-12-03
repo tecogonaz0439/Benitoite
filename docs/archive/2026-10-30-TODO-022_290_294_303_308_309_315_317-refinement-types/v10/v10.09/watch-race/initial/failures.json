@@ -1,0 +1,251 @@
+{
+  "candidate": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+  "plan_sha256": "38fdc4230be1b4d9b79761a16581e45ea526bca4d47879612b7cabe2d2196e4e",
+  "assigned_parallel": 100,
+  "passed_parallel": 96,
+  "failed_parallel": 4,
+  "watch_failure_children": 5,
+  "parts": [
+    {
+      "id": "surface-all-0004",
+      "part_bytes": 373956,
+      "part_sha256": "e5898401c46c7823cd6ef4ef5f6d381fb053633770d9c301fa12e4a4547a111f",
+      "part_exit": {
+        "code": 1,
+        "signal": null,
+        "timedOut": false
+      },
+      "worker_process_code": 1,
+      "counts": {
+        "accepted": 109,
+        "rejected": 0,
+        "matched": 109,
+        "mismatched": 0,
+        "knownNarrower": 0,
+        "expectedRejection": 0,
+        "notComparable": 0,
+        "excluded": 6,
+        "notReached": 0,
+        "preparationFailed": 0
+      },
+      "wall_nanos": 647026633105,
+      "watch_failure_children": [
+        {
+          "part": "surface-all-0004",
+          "path": "input-0014/command-0002.log",
+          "bytes": 1574,
+          "sha256": "906d19b4b432676ffb2293563c9293fc872f0cfc995e8e8bdb6e9105afa41435",
+          "last_line": "formal plan: process-tree RSS watch failed: child is missing from the ps process list",
+          "original_os_exit": null,
+          "original_os_exit_reason": "C2 did not separately preserve wait4 status before monitor classification",
+          "source_archive_id": "first-failures-0004-0029.tgz",
+          "key": {
+            "group": "golden",
+            "input": "testdata/eval/width-unsigned-u32-add-overflow.bnt"
+          },
+          "monitor_exit": {
+            "code": 2,
+            "signal": null,
+            "timedOut": false
+          },
+          "program_basename": "surfaceCheck",
+          "merged_child_output_before_marker_bytes": 1487,
+          "merged_child_output_before_marker_sha256": "79bdd7a239347ce9d0ae3b5679e43d09d7267105b24d339bc026991bdfaaf8cb",
+          "child_output_is_not_proof_of_success": true
+        }
+      ],
+      "retry_eligibility": {
+        "eligible": false,
+        "reason": "surface-all-0004: 初回に判定の不一致・準備失敗・P1 違反、または走り直し対象外の行がある",
+        "is_execution_or_adoption": false
+      }
+    },
+    {
+      "id": "surface-all-0029",
+      "part_bytes": 2446026,
+      "part_sha256": "e232b911552c05ff4f6a2efab0f57d4928a79b14056cd3744fd2be736aeaac9b",
+      "part_exit": {
+        "code": 2,
+        "signal": null,
+        "timedOut": false
+      },
+      "worker_process_code": 1,
+      "counts": {
+        "accepted": 1297,
+        "rejected": 0,
+        "matched": 1297,
+        "mismatched": 2,
+        "knownNarrower": 0,
+        "expectedRejection": 0,
+        "notComparable": 0,
+        "excluded": 0,
+        "notReached": 0,
+        "preparationFailed": 0
+      },
+      "wall_nanos": 593593278402,
+      "watch_failure_children": [
+        {
+          "part": "surface-all-0029",
+          "path": "input-0003/command-0002.log",
+          "bytes": 190908,
+          "sha256": "fe0e49ce2ee60d83e8b467f3d64826cdbd5f1ac753106d29260bc9c8ee6a4ffe",
+          "last_line": "formal plan: process-tree RSS watch failed: child is missing from the ps process list",
+          "original_os_exit": null,
+          "original_os_exit_reason": "C2 did not separately preserve wait4 status before monitor classification",
+          "source_archive_id": "first-failures-0004-0029.tgz",
+          "key": {
+            "group": "random",
+            "input": "random-28.bnt"
+          },
+          "monitor_exit": {
+            "code": 2,
+            "signal": null,
+            "timedOut": false
+          },
+          "program_basename": "surfaceCheck",
+          "merged_child_output_before_marker_bytes": 190821,
+          "merged_child_output_before_marker_sha256": "4a6dd5b9881d86659bc19c13cbe809c865db941c468a8373db4f3cd0ca35b438",
+          "child_output_is_not_proof_of_success": true
+        },
+        {
+          "part": "surface-all-0029",
+          "path": "input-0007/command-0002.log",
+          "bytes": 182209,
+          "sha256": "56cd52d4107516c8056d6dfe4cbdd911d6451b1753a934e0abcc76bffcece144",
+          "last_line": "formal plan: process-tree RSS watch failed: child is missing from the ps process list",
+          "original_os_exit": null,
+          "original_os_exit_reason": "C2 did not separately preserve wait4 status before monitor classification",
+          "source_archive_id": "first-failures-0004-0029.tgz",
+          "key": {
+            "group": "random",
+            "input": "random-32.bnt"
+          },
+          "monitor_exit": {
+            "code": 2,
+            "signal": null,
+            "timedOut": false
+          },
+          "program_basename": "surfaceCheck",
+          "merged_child_output_before_marker_bytes": 182122,
+          "merged_child_output_before_marker_sha256": "2e9a1f4f10aa66eaef1afcb345f1140dfbc10e971417f59b0caa3cdfb9fcb267",
+          "child_output_is_not_proof_of_success": true
+        }
+      ],
+      "retry_eligibility": {
+        "eligible": true,
+        "reason": null,
+        "is_execution_or_adoption": false
+      }
+    },
+    {
+      "id": "surface-all-0043",
+      "part_bytes": 2462340,
+      "part_sha256": "c670f3e98868f254907ebb020325daaa4b709f445541849294552d06aae67814",
+      "part_exit": {
+        "code": 1,
+        "signal": null,
+        "timedOut": false
+      },
+      "worker_process_code": 1,
+      "counts": {
+        "accepted": 1297,
+        "rejected": 0,
+        "matched": 1297,
+        "mismatched": 0,
+        "knownNarrower": 0,
+        "expectedRejection": 0,
+        "notComparable": 0,
+        "excluded": 0,
+        "notReached": 0,
+        "preparationFailed": 0
+      },
+      "wall_nanos": 554340388123,
+      "watch_failure_children": [
+        {
+          "part": "surface-all-0043",
+          "path": "input-0001/command-0004.log",
+          "bytes": 9297,
+          "sha256": "d753d21d207931f1c25cb25621f7d205576212679b95252f544fe2ba37bb6b54",
+          "last_line": "formal plan: process-tree RSS watch failed: child is missing from the ps process list",
+          "original_os_exit": null,
+          "original_os_exit_reason": "C2 did not separately preserve wait4 status before monitor classification",
+          "source_archive_id": "first-failures-0043-0061.tgz",
+          "key": {
+            "group": "random",
+            "input": "random-376.bnt"
+          },
+          "monitor_exit": {
+            "code": 2,
+            "signal": null,
+            "timedOut": false
+          },
+          "program_basename": "surfaceCheck",
+          "merged_child_output_before_marker_bytes": 9210,
+          "merged_child_output_before_marker_sha256": "55be7335d30d5cef005b1d7b5e7d076a273917fc575b4dfc03b5180fa230422b",
+          "child_output_is_not_proof_of_success": true
+        }
+      ],
+      "retry_eligibility": {
+        "eligible": true,
+        "reason": null,
+        "is_execution_or_adoption": false
+      }
+    },
+    {
+      "id": "surface-all-0061",
+      "part_bytes": 2457276,
+      "part_sha256": "c8c23476e9fecf63e682bfa84600a13368111e63e59521557b1112262c43a29d",
+      "part_exit": {
+        "code": 1,
+        "signal": null,
+        "timedOut": false
+      },
+      "worker_process_code": 1,
+      "counts": {
+        "accepted": 1294,
+        "rejected": 0,
+        "matched": 1294,
+        "mismatched": 0,
+        "knownNarrower": 0,
+        "expectedRejection": 0,
+        "notComparable": 0,
+        "excluded": 0,
+        "notReached": 0,
+        "preparationFailed": 0
+      },
+      "wall_nanos": 587487873388,
+      "watch_failure_children": [
+        {
+          "part": "surface-all-0061",
+          "path": "input-0008/command-0004.log",
+          "bytes": 8598,
+          "sha256": "5d34f25626563e3ba86fc7ec756c6b6bdcd09f8e45c645ba58538872774479fc",
+          "last_line": "formal plan: process-tree RSS watch failed: child is missing from the ps process list",
+          "original_os_exit": null,
+          "original_os_exit_reason": "C2 did not separately preserve wait4 status before monitor classification",
+          "source_archive_id": "first-failures-0043-0061.tgz",
+          "key": {
+            "group": "random",
+            "input": "random-833.bnt"
+          },
+          "monitor_exit": {
+            "code": 2,
+            "signal": null,
+            "timedOut": false
+          },
+          "program_basename": "surfaceCheck",
+          "merged_child_output_before_marker_bytes": 8511,
+          "merged_child_output_before_marker_sha256": "54cb55daa0f48a8d2a8999ea563076362758f020a1e914cc41c2dda3c9535634",
+          "child_output_is_not_proof_of_success": true
+        }
+      ],
+      "retry_eligibility": {
+        "eligible": true,
+        "reason": null,
+        "is_execution_or_adoption": false
+      }
+    }
+  ],
+  "production_success": false,
+  "original_os_exit_unknown": true
+}

@@ -1,0 +1,10 @@
+function mk(n: Integer) -> Option[function(x: Integer{v | n < v}) -> Unit]
+  return Option.None
+end function
+function main() -> Unit
+  bind o <- mk(n: 5)
+  match o with
+    case Option.Some(f) -> f(x: 1)
+    case Option.None -> ()
+  end match
+end function

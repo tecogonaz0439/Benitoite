@@ -1,4 +1,4 @@
-//! 言語の値と予算付きの相対位置の形式を変換する（設計書 03-10「型の対応」）。
+//! 言語の値と予算付きの相対位置の形式を変換する（設計書 03-10「Type correspondence」）。
 //! 値は回収しない区間の中で二度走査し、量の検査を終えてから出力を確保する。
 
 use super::layout::{FieldLayout, LayoutError, LayoutKind, LayoutTable, MemoryLayout};

@@ -1,0 +1,9 @@
+import Benitoite.Unofficial.Json
+@external("wasm", "x.wasm", "bnt:test/counter@0.1.0#cell")
+type Cell
+function forge() -> Result[Cell, Json.ParseError]
+  return Json.parse("{}")
+end function
+function main() -> Unit
+  ()
+end function

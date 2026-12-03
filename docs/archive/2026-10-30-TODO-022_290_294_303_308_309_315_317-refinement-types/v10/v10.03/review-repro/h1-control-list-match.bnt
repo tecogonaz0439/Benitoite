@@ -1,0 +1,10 @@
+import Benitoite.Unofficial.Range
+function firstValue(checks: List[Range.CheckedInteger]) -> Integer
+  return match checks with
+    case [c, ..] -> Range.value(c)
+    case [] -> 0
+  end match
+end function
+function main() -> Unit
+  ()
+end function

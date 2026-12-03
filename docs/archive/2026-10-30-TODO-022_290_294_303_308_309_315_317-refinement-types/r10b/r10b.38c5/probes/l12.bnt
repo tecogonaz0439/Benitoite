@@ -1,0 +1,21 @@
+type Pos = Integer{v | 0 < v}
+type Nat = Integer{v | 0 <= v}
+type Small = Integer{v | v < 3}
+function need(n: Pos) -> Unit
+  ()
+end function
+function needL(xs: List[Pos]) -> Unit
+  ()
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+function takeL(n: Integer, xs: List[Integer{v | v < n}]) -> Unit
+  ()
+end function
+function f(m: Integer, c: Boolean) -> Unit
+  takeL(n: m, xs: [if c then m - 1 else m - 2 end if])
+end function
+function main() -> Unit
+  ()
+end function

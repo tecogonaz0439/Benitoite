@@ -1,4 +1,4 @@
-//! 専用保持先の定義・種類・handle 本体の用途を制御フローで検査する（設計書 02-07「命令」）。
+//! 専用保持先の定義・種類・handle 本体の用途を制御フローで検査する（設計書 02-07「Instructions」）。
 
 use super::instr::Opcode;
 use super::liveness::{LivenessError, reg_use, successors};

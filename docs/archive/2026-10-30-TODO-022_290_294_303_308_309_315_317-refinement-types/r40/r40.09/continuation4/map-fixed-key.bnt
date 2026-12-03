@@ -1,0 +1,6 @@
+function inspect(m: Map[Integer{v | 0 < v}, Integer], k: Integer{v | 0 < v}) -> Option[Integer]
+ return Map.get(m: m, k: k)
+end function
+function main() -> Unit
+ ()
+end function

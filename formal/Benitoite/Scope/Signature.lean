@@ -3,27 +3,27 @@ import Benitoite.Scope.Domain
 /-!
 # 範囲付きの署名の形と観測の条件（採用定義）
 
-0.0.13 の L00 の比較の後、設計者が採用した骨格のうち、署名表の範囲の位置・IO の形・観測の条件・範囲の
+採用した骨格のうち、署名表の範囲の位置・IO の形・観測の条件・範囲の
 具体化の許容を、本番の型（`Release` の `Ty`・`Atom`・`PrimSig`・`Builtins`）に依存しない形で置く
-（L00.08 の一括の問い、問 2〜5・7〜11）。L10 以降は、本番の構成子と署名をこれらの定義で拡張する。
+（設計書 01-12「Syntax」）。本番の構成子と署名は、これらの定義で拡張したものである。
 
-- 範囲の位置 `Ix`: 閉じた範囲 `fixed R` か、署名表の項目の範囲の変数 `rvar i`（問 2）。格納方式の案 (i) では、
+- 範囲の位置 `Ix`: 閉じた範囲 `fixed R` か、署名表の項目の範囲の変数 `rvar i`。格納方式の案 (i) では、
   本番の `Atom.name` と `Ty.opaque` の範囲の引数がこの型になる。旧の名前だけの原子と添字のない不透明型は
-  明示の構築関数 `Ix.top` で書き、既定引数と暗黙の変換を置かない（問 1）。プログラムの型に `rvar` を置かせない
-  条件は型の整形式性に置く（問 3。`Ix.WF 0`）。
-- IO の形 `IOShape` と観測の条件 `ShapeTargets`: 計画済みの信頼条件 `io_target` の内容である（問 7〜10）。
-  信頼条件は旧の条件（`CoreAssumptions`）と対象一致の条件（`TargetAgreement`）に分ける（S1）。両者の構造体は
-  本番の型の上で L20.3 が定め、`TargetAgreement` の唯一の欄 `io_target` は `ShapeTargets` を結論に持つ。
-- 範囲の具体化の許容 `RangeAdmissible`: 個数・範囲の変数ごとの種類・整形式性・項目ごとの制約（問 4。
+  明示の構築関数 `Ix.top` で書き、既定引数と暗黙の変換を置かない。プログラムの型に `rvar` を置かせない
+  条件は型の整形式性に置く（`Ix.WF 0`。設計書 01-12「Typing rules」）。
+- IO の形 `IOShape` と観測の条件 `ShapeTargets`: 計画済みの信頼条件 `io_target` の内容である（設計書 07-04「Assumptions of the formalization」）。
+  信頼条件は旧の条件（`CoreAssumptions`）と対象一致の条件（`TargetAgreement`）に分ける。両者の構造体は
+  本番の型の上で `Release/Assumptions.lean` が定め、`TargetAgreement` の唯一の欄 `io_target` は `ShapeTargets` を結論に持つ。
+- 範囲の具体化の許容 `RangeAdmissible`: 個数・範囲の変数ごとの種類・整形式性・項目ごとの制約（
   範囲の整形式性は型の整形式性に入れない）。
 
 `ShapeTargets` の形ごとの文言は次のとおりである。対象なしの形は対象を報告しない。旧 Top の形は宣言した種類の
 対象だけを報告する（リダイレクト・再帰・複数の対象を含めてよい）。新しい単一の対象の形は、対象の位置の引数が
-保持する同じ対象をちょうど一つ報告する（E1。問 9）。判断 15 の「対象を隠さない」は、旧 Top の形について
-「実装が作用した対象をすべて観測に含む」を信頼条件の文言として足して保つ（問 10）。この完全性は対象の
-健全性の証明に使わないので Lean の条件には書かず、`io_target` の信頼の対象の一覧に載せて R30・K10 で照合する。
+保持する同じ対象をちょうど一つ報告する。対象を隠さないことは、旧 Top の形について
+「実装が作用した対象をすべて観測に含む」を信頼条件の文言として足して保つ。この完全性は対象の
+健全性の証明に使わないので Lean の条件には書かず、`io_target` の信頼の対象の一覧（設計書 07-04「Assumptions of the formalization」）に載せて照合する。
 署名表のデータ（エフェクトの名前の種類 `effKind`、値型の名前の種類 `valKind`、具体化の制約 `admitsR`）の正しさも
-同じ一覧に加え、`Builtins.Assumptions` の欄にはしない（問 11）。
+同じ一覧に加え、`Builtins.Assumptions` の欄にはしない。
 -/
 
 namespace Benitoite.Scope.Signature
@@ -33,7 +33,7 @@ open Benitoite.Scope.Domain
 /-! ## 範囲の位置 -/
 
 /-- 署名の中の範囲の位置。`fixed` は閉じた範囲、`rvar i` は表の項目の i 番目の範囲の変数である。
-範囲の変数は組み込みの署名の中だけに現れ、利用者が宣言する範囲の変数ではない（判断 6）。 -/
+範囲の変数は組み込みの署名の中だけに現れ、利用者が宣言する範囲の変数ではない（設計書 01-12「Syntax」）。 -/
 inductive Ix where
   | fixed (r : Range)
   | rvar (i : Nat)
@@ -62,7 +62,7 @@ theorem inst_rvar {rs : List Range} {i : Nat} {r : Range} (h : rs[i]? = some r) 
     (Ix.rvar i).inst rs = .fixed r := by
   simp [inst, h]
 
-/-- 範囲の変数の番号が n 未満である（型の整形式性に置く条件。問 3 の P1）。プログラムの型は n = 0、
+/-- 範囲の変数の番号が n 未満である（型の整形式性に置く条件。設計書 01-12「Typing rules」）。プログラムの型は n = 0、
 組み込みの署名は項目の範囲の変数の個数で検査する。 -/
 def WF (n : Nat) : Ix → Prop
   | .fixed _ => True
@@ -89,7 +89,7 @@ end Ix
 
 /-! ## IO の形と観測の条件 -/
 
-/-- IO の形（language-rules B2）。`untargeted` は旧の対象なし（Console など）、`topTargeted k` は旧の対象あり
+/-- IO の形（設計書 07-04「Assumptions of the formalization」）。`untargeted` は旧の対象なし（Console など）、`topTargeted k` は旧の対象あり
 （種類 k の Top）、`single k pos` は新しい単一の対象（引数の位置 pos が種類 k の範囲付きの値型）。 -/
 inductive IOShape where
   | untargeted
@@ -132,7 +132,7 @@ end ShapeTargets
 
 /-! ## 範囲の具体化の許容 -/
 
-/-- 範囲の具体化の許容。範囲の変数ごとの種類 `ks` に置けること（個数の一致を含む。RV-L00 軽7）、
+/-- 範囲の具体化の許容。範囲の変数ごとの種類 `ks` に置けること（個数の一致を含む）、
 整形式性、項目ごとの制約 `admits`（型引数の `admits` に当たる。明示拡大の被覆などを置く）。 -/
 def RangeAdmissible (ks : List Kind) (admits : List Range → Prop) (rs : List Range) : Prop :=
   Range.FitsKinds rs ks ∧ (∀ r ∈ rs, r.WF) ∧ admits rs

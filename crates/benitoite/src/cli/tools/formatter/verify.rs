@@ -1,4 +1,4 @@
-//! 整形後の検証（設計書 06-03「整形後の検証」）。
+//! 整形後の検証（設計書 06-03「Post-format verification」）。
 
 use super::is_syntax_error;
 use crate::base::SourceKind;
@@ -60,7 +60,7 @@ pub fn verify(before: &[u8], after: &[u8], kind: SourceKind) -> Result<(), Strin
 }
 
 /// 改行を除いた字句の通し番号による、ラムダの木の対応と本体・終端の範囲。
-/// 絶対のバイト位置や行番号は整形で変わるので比較しない（06-03「整形後の検証」）。
+/// 絶対のバイト位置や行番号は整形で変わるので比較しない（06-03「Post-format verification」）。
 #[derive(Debug, PartialEq, Eq)]
 struct LambdaLayout {
     range: std::ops::Range<usize>,
@@ -82,7 +82,7 @@ fn check_syntax(
     side: &str,
 ) -> Result<Vec<LambdaLayout>, String> {
     // 字句と構文の誤り（E01nn・E02nn）だけを失敗にする。そのほかの診断は整形の前のソースにもあったもの
-    // である（設計書 06-03「整形後の検証」、設計書 06-03「構文の誤りがあるファイル」）。
+    // である（設計書 06-03「Post-format verification」、設計書 06-03「Files with syntax errors」）。
     if let Some(d) = lexed.diagnostics.iter().find(|d| is_syntax_error(d)) {
         return Err(format!("lexical error {side} formatting: {}", d.message));
     }
@@ -148,7 +148,7 @@ fn lambda_layouts(
     Ok(layouts)
 }
 
-/// `Eof` の直前の NEWLINE を除いた列。整形はファイルを改行一つで終える（06-03「行末と文字」）ので、最後の行に
+/// `Eof` の直前の NEWLINE を除いた列。整形はファイルを改行一つで終える（06-03「Line endings and characters」）ので、最後の行に
 /// 改行のなかったソースでは `Eof` の直前に NEWLINE が加わる。この NEWLINE は文を区切らないので比べない。
 fn without_final_newline(tokens: &[Token]) -> Vec<&Token> {
     let mut list: Vec<&Token> = tokens.iter().collect();
@@ -164,7 +164,7 @@ fn without_final_newline(tokens: &[Token]) -> Vec<&Token> {
     list
 }
 
-/// 比べる字句の鍵。文字列の字句は値、NEWLINE と `Eof` は種類だけ、ほかは字面（06-03「整形後の検証」）。
+/// 比べる字句の鍵。文字列の字句は値、NEWLINE と `Eof` は種類だけ、ほかは字面（06-03「Post-format verification」）。
 #[derive(PartialEq, Debug)]
 enum Key<'a> {
     Value(&'a TokenValue),

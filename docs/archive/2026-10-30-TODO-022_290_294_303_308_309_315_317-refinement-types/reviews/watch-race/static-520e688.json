@@ -1,0 +1,31 @@
+{
+  "baseline_bytes": 528889,
+  "baseline_sha256": "403fa0b08249d966f21e049c5c9934992d9c46c1e382aa970ff8b23579f9b84b",
+  "reviewed_bytes": 536871,
+  "reviewed_sha256": "520e6881d15819550f079d87540416372480d10e01926dda9736d296e2e4e7cd",
+  "changed_existing_functions": [
+    "_execute",
+    "_wait_child",
+    "_test_rss_watch_failure",
+    "_main"
+  ],
+  "added_symbols": [
+    "_ChildWaiter",
+    "_test_child_exit"
+  ],
+  "only_expected_existing_changed": true,
+  "python39_ast_parses": true,
+  "kill_tree_unchanged": true,
+  "run_child_unchanged": true,
+  "part_merge_verify_compare_unchanged": true,
+  "driver_before": "e3222ceeb90a38c2b1f534f0688e5b734561c7be0942d66c0abcab01fa71441e",
+  "driver_after": "b0aff050bd8c0cc87ffa4f31ab260773daba672d9b1766d52913d4f7ac5b3c60",
+  "reuse_definition_before": "4749d90207c0afab64900b0e10eee25043a2c175016d9311584a4f301cfe9a72",
+  "reuse_definition_after": "4749d90207c0afab64900b0e10eee25043a2c175016d9311584a4f301cfe9a72",
+  "reuse_excluded_set_unchanged": true,
+  "tests": "AST12 + waiter8 + artifact/log8, unique 28",
+  "runtime_validation": false,
+  "child_or_product_or_Git_or_SSH_execution": false,
+  "driver_changed": true,
+  "reuse_definition_unchanged": true
+}

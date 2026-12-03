@@ -1,0 +1,7 @@
+function f(r: Result[Integer, String]) -> Result[Integer{v | 0 < v}, String]
+  bind xs <- [try r, 1]
+  return Result.Ok(List.length(xs))
+end function
+function main() -> Unit
+  ()
+end function

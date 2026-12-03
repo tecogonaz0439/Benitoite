@@ -1,5 +1,5 @@
-//! `benitoite fmt` のプロセスのテスト（設計書 06-01「`fmt` のコマンドライン（初回リリース版）」「ディレクトリの指定
-//! （初回リリース版）」）。
+//! `benitoite fmt` のプロセスのテスト（設計書 06-01「`fmt` command line (first release)」「Specifying directories
+//! (first release)」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(
     clippy::unwrap_used,
@@ -309,18 +309,33 @@ fn json_diagnostics_are_one_object_per_line() {
 fn usage_errors_have_two_lines_and_exit_two() {
     let dir = TestDirectory::new("usage_errors_have_two_lines_and_exit_two");
     dir.write("a.bnt", UNFORMATTED);
-    for args in [
-        &[][..],
-        &["--deny-warnings", "a.bnt"],
-        &["--frobnicate", "a.bnt"],
-        &["--diagnostics=xml", "a.bnt"],
+    for (args, detail) in [
+        (&[][..], "missing path"),
+        (
+            &["--deny-warnings", "a.bnt"],
+            "option `--deny-warnings` is not accepted by `fmt`",
+        ),
+        (
+            &["--proof-steps=7", "a.bnt"],
+            "option `--proof-steps` is not accepted by `fmt`",
+        ),
+        (
+            &["--secrets=/example/private", "a.bnt"],
+            "option `--secrets` is not accepted by `fmt`",
+        ),
+        (&["--frobnicate", "a.bnt"], "unknown option `--frobnicate`"),
+        (
+            &["--diagnostics=xml", "a.bnt"],
+            "invalid value `xml` for `--diagnostics`",
+        ),
     ] {
         let output = fmt(&dir, args);
         assert_eq!(code(&output), 2, "{args:?}");
-        let err = stderr(&output);
-        assert_eq!(err.lines().count(), 2, "{args:?}: {err}");
-        assert!(err.starts_with("error:"), "{err}");
-        assert!(err.contains("--help"), "{err}");
+        assert_eq!(
+            stderr(&output),
+            format!("error: {detail}\nrun `benitoite --help` for usage\n"),
+            "{args:?}"
+        );
     }
     assert_eq!(dir.read("a.bnt"), UNFORMATTED);
 }
@@ -521,18 +536,44 @@ fn check_escapes_terminal_controls_in_the_file_name() {
 #[test]
 fn directory_walk_formats_package_settings() {
     let dir = TestDirectory::new("package-settings");
-    dir.write(
-        "package.bnt",
-        "language    \"0.0.6\"\npackage Textkit\n       license   \"MIT\"\nend package\n",
-    );
+    let input = |steps| {
+        format!(
+            "language    \"0.0.6\"\npackage Textkit\n       license   \"MIT\"\nend package\n  limits\n       proof-steps   \"{steps}\"\nend limits\n"
+        )
+    };
+    let expected = |steps| {
+        format!(
+            "language \"0.0.6\"\n\npackage Textkit\n  license \"MIT\"\nend package\n\nlimits\n  proof-steps \"{steps}\"\nend limits\n"
+        )
+    };
+    // 整形は設定の構文を扱う。上限の値が範囲内かは検査しない（設計書 06-09「Handling of `test` and `fmt`」）。
+    let cases = [("package.bnt", "25000"), ("nested/package.bnt", "0")];
+    for (path, steps) in cases {
+        dir.write(path, &input(steps));
+    }
     let output = fmt(&dir, &["."]);
     assert_eq!(code(&output), 0, "{}", stderr(&output));
-    assert_eq!(
-        dir.read("package.bnt"),
-        "language \"0.0.6\"\n\npackage Textkit\n  license \"MIT\"\nend package\n"
-    );
+    for (path, steps) in cases {
+        assert_eq!(dir.read(path), expected(steps));
+    }
     let output = fmt(&dir, &["--check", "."]);
     assert_eq!(code(&output), 0, "{}", stderr(&output));
+    for (path, steps) in cases {
+        assert_eq!(dir.read(path), expected(steps));
+    }
+    let output = fmt(&dir, &["."]);
+    assert_eq!(code(&output), 0, "{}", stderr(&output));
+    for (path, steps) in cases {
+        assert_eq!(dir.read(path), expected(steps));
+    }
+
+    let syntax_error = "limits\n  proof-steps 0\nend limits\n";
+    dir.write("package.bnt", syntax_error);
+    let output = fmt(&dir, &["."]);
+    assert_eq!(code(&output), 2, "{}", stderr(&output));
+    assert!(stderr(&output).contains("package.bnt:2:"));
+    assert!(stderr(&output).contains("E0201"));
+    assert_eq!(dir.read("package.bnt"), syntax_error);
 }
 
 // 属性・doc・公開修飾の順序を、保存したソースと再整形の結果で守る。

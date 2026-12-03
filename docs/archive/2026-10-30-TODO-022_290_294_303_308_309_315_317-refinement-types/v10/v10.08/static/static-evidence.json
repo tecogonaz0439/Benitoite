@@ -1,0 +1,307 @@
+{
+  "started": "2026-12-01T13:52:24.474432+00:00",
+  "finished": "2026-12-01T13:52:26.473857+00:00",
+  "candidate": "5beeec48237a76ea28af6f566c295c8745fdfbb5",
+  "tree": "bad2d429426c76af67f4235f1d95b2afaded61d4",
+  "observed_head": "e0f3e0735b7b1ae12d365b67bbda4aef26ee5fe0",
+  "observed_status": "",
+  "commands": [
+    "git show <candidate>:<path>",
+    "git ls-tree -r --name-only <candidate>",
+    "git rev-parse <candidate>:<path>",
+    "git status --short"
+  ],
+  "input_fingerprints": {
+    "Cargo.toml": {
+      "bytes": 1633,
+      "sha256": "a5eaf5d181e3bfc169e2c8e632b56bd71b943c08366bb4e2bbc858ce40269dec",
+      "blob": "0ff029fa33be0046ed2db025bccaa7ac624c0f79"
+    },
+    "crates/benitoite/Cargo.toml": {
+      "bytes": 2624,
+      "sha256": "a4d105d8058b9463760f41121df23ba91a530c5a875cf49f1c2fee41517a869e",
+      "blob": "1a8b8de2496ee0b10411fa586c0efe4836072e19"
+    },
+    "Cargo.lock": {
+      "bytes": 50695,
+      "sha256": "31aec6efdf14b4aa1205082e560cb30e71b5242848ca5192bb495ac47cbfc286",
+      "blob": "6865dae6a25e98c90ee69ad1f85d7df2549f8ad3"
+    },
+    "fuzz/Cargo.toml": {
+      "bytes": 776,
+      "sha256": "d8045b5ce1533133739c8b3e53c09c7d88fb0f7ce8252f5640028a73d14a16e2",
+      "blob": "ebcc0392ceea3d29ea8f4135cabefd153d467593"
+    },
+    "fuzz/Cargo.lock": {
+      "bytes": 50173,
+      "sha256": "1b6372ad7b0aeeb30758c73e4a053b66e7ba3bb7d633f22643301cb7df16d9a3",
+      "blob": "bd7bbeda9a3b0a386fd520847dd96c09ba19d1d7"
+    },
+    "deny.toml": {
+      "bytes": 303,
+      "sha256": "be3a44ae7ba8be1804238592020094f8c49b5e9e9ed2fc0f625d6d72f5ab5d31",
+      "blob": "c27c75a46fbc64edf46bcf676d71e280edc470a2"
+    },
+    "rust-toolchain.toml": {
+      "bytes": 66,
+      "sha256": "4d7d5425fe623392e565a964fc135c563c316ce125058199eb40b2953ba6ecbb",
+      "blob": "ef662bfeacd20bb55871ebb11e2aae21c7edde6a"
+    },
+    "formal/lean-toolchain": {
+      "bytes": 25,
+      "sha256": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b",
+      "blob": "ba8ebf2dbaf6a668cd2a0e086186d6d569b69ff5"
+    },
+    "CHANGELOG.md": {
+      "bytes": 113081,
+      "sha256": "46e624f36230ca487e8821135ff5ac5c6e5d5305fa76563a332548c7acfeebe8",
+      "blob": "74280dd957a684510be4b488cb218f4b8cea45fd"
+    },
+    "LICENSE-MIT": {
+      "bytes": 1093,
+      "sha256": "210f96e8b67c1949d65d644ee088e26e619ff4c83c2aaf67e598670b15cfee25",
+      "blob": "9baf642ee74d2cc5f8874632a5563a4eb6921063"
+    },
+    "LICENSE-APACHE": {
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+      "blob": "1b5ec8b78e237b5c3b3d812a7c0a6589d0f7161d"
+    },
+    "docs/reference/install.md": {
+      "bytes": 19689,
+      "sha256": "d0e727101e62008728967b06d0adc48701664bd19f02b50a5516e16f7a56296e",
+      "blob": "993d84460d4c6668aa49884e9616a89851b4fbcf"
+    },
+    "docs/reference/benitoite.md": {
+      "bytes": 247572,
+      "sha256": "993aabb3ddd6268e06efbce975c3bbc35a498fa276569ce5e7aeb9aabb2ffe0b",
+      "blob": "de98ba43ee9b5308b219d802ca32bd536d5b5482"
+    },
+    "docs/ja/reference/install.md": {
+      "bytes": 25180,
+      "sha256": "c2e0f8479cdf391fc034ff4b05417bac790986be6b4297dcfd9684401cf33168",
+      "blob": "227c149773211d6baada812348588e6da77eb791"
+    },
+    "docs/ja/reference/benitoite.md": {
+      "bytes": 281065,
+      "sha256": "8f0cd5afea4bc1c593052e288254c7a09917705312c6d746ef8379327313482f",
+      "blob": "28f6312ceac1da0056bc8b510fa19751326e34bd"
+    },
+    "docs/design/05-platform/05-01-distribution.md": {
+      "bytes": 14886,
+      "sha256": "dcc8890d80c4d13dfbba3fca595b602438ec21ecec2f414eb4f8d2823c4fc10b",
+      "blob": "025f7bd8bc45ee914e2ba16c0272381054a21483"
+    },
+    "crates/benitoite/src/cli/tools/skill/bundle.rs": {
+      "bytes": 11269,
+      "sha256": "a17e813db3961af0594d274c83c5a23be6764d089ec38a9d5a95131a55b938bd",
+      "blob": "17485ee6eb736fa31b127370aeb5c7d2cd40d76c"
+    },
+    "crates/benitoite/src/external/mod.rs": {
+      "bytes": 11301,
+      "sha256": "a6b88aa7676fcd7b663709a362648d36b4a0a6cf3bb71e5828619ebaa8680033",
+      "blob": "36d9d18c88afda952be522885f266a31b10cfcc4"
+    },
+    "crates/benitoite/src/external/typed.rs": {
+      "bytes": 12523,
+      "sha256": "5bda3f6f9793c2460a624a776540847fe1118716d885250ae35c4ad2873f20d2",
+      "blob": "00b6de6f20485e1e35448b2c92bc5eb1761740f3"
+    }
+  },
+  "locks": {
+    "Cargo.lock": [
+      {
+        "name": "benitoite",
+        "version": "0.0.14"
+      },
+      {
+        "name": "rustix",
+        "version": "1.1.5"
+      },
+      {
+        "name": "wasmtime",
+        "version": "49.0.4"
+      }
+    ],
+    "fuzz/Cargo.lock": [
+      {
+        "name": "benitoite",
+        "version": "0.0.14"
+      },
+      {
+        "name": "rustix",
+        "version": "1.1.5"
+      },
+      {
+        "name": "wasmtime",
+        "version": "49.0.4"
+      }
+    ]
+  },
+  "advisories_validation": [
+    {
+      "name": "workspace",
+      "state": "advisories",
+      "count": 12,
+      "ids": [
+        "RUSTSEC-2026-0422",
+        "RUSTSEC-2026-0423",
+        "RUSTSEC-2026-0424",
+        "RUSTSEC-2026-0486",
+        "RUSTSEC-2026-0566",
+        "RUSTSEC-2026-0567",
+        "RUSTSEC-2026-0568",
+        "RUSTSEC-2026-0569",
+        "RUSTSEC-2026-0570",
+        "RUSTSEC-2026-0571",
+        "RUSTSEC-2026-0572",
+        "RUSTSEC-2026-0573"
+      ],
+      "raw_json_records": 88,
+      "raw_ids": [
+        "RUSTSEC-2026-0422",
+        "RUSTSEC-2026-0423",
+        "RUSTSEC-2026-0424",
+        "RUSTSEC-2026-0486",
+        "RUSTSEC-2026-0566",
+        "RUSTSEC-2026-0567",
+        "RUSTSEC-2026-0568",
+        "RUSTSEC-2026-0569",
+        "RUSTSEC-2026-0570",
+        "RUSTSEC-2026-0571",
+        "RUSTSEC-2026-0572",
+        "RUSTSEC-2026-0573"
+      ],
+      "raw_ids_equal_report": true,
+      "count_equal_ids": true,
+      "lock_equal_candidate": true,
+      "lock_unchanged_during_run": true,
+      "ids_added_since_change": [],
+      "ids_removed_since_change": [],
+      "raw_exit": 1,
+      "databases": [
+        {
+          "url": "https://github.com/RustSec/advisory-db",
+          "fetched": "2026-12-01T10:56:17.246509Z"
+        },
+        {
+          "path": "<home>/.cargo/advisory-dbs/advisory-db-3157b0e258782691",
+          "commit": "de4a3c7e9234de943aab02d2def9a317873c6dc4"
+        }
+      ]
+    },
+    {
+      "name": "fuzz",
+      "state": "advisories",
+      "count": 11,
+      "ids": [
+        "RUSTSEC-2026-0422",
+        "RUSTSEC-2026-0423",
+        "RUSTSEC-2026-0424",
+        "RUSTSEC-2026-0566",
+        "RUSTSEC-2026-0567",
+        "RUSTSEC-2026-0568",
+        "RUSTSEC-2026-0569",
+        "RUSTSEC-2026-0570",
+        "RUSTSEC-2026-0571",
+        "RUSTSEC-2026-0572",
+        "RUSTSEC-2026-0573"
+      ],
+      "raw_json_records": 86,
+      "raw_ids": [
+        "RUSTSEC-2026-0422",
+        "RUSTSEC-2026-0423",
+        "RUSTSEC-2026-0424",
+        "RUSTSEC-2026-0566",
+        "RUSTSEC-2026-0567",
+        "RUSTSEC-2026-0568",
+        "RUSTSEC-2026-0569",
+        "RUSTSEC-2026-0570",
+        "RUSTSEC-2026-0571",
+        "RUSTSEC-2026-0572",
+        "RUSTSEC-2026-0573"
+      ],
+      "raw_ids_equal_report": true,
+      "count_equal_ids": true,
+      "lock_equal_candidate": true,
+      "lock_unchanged_during_run": true,
+      "ids_added_since_change": [],
+      "ids_removed_since_change": [],
+      "raw_exit": 1,
+      "databases": [
+        {
+          "url": "https://github.com/RustSec/advisory-db",
+          "fetched": "2026-12-01T10:56:18.921611Z"
+        },
+        {
+          "path": "<home>/.cargo/advisory-dbs/advisory-db-3157b0e258782691",
+          "commit": "de4a3c7e9234de943aab02d2def9a317873c6dc4"
+        }
+      ]
+    }
+  ],
+  "config_matches_candidate": true,
+  "config_copy_matches_candidate": true,
+  "copied_evidence": [
+    {
+      "name": "deny.original.toml",
+      "bytes": 303,
+      "sha256": "be3a44ae7ba8be1804238592020094f8c49b5e9e9ed2fc0f625d6d72f5ab5d31",
+      "changed_by_redaction": false
+    },
+    {
+      "name": "fuzz.stderr",
+      "bytes": 29005,
+      "sha256": "fa7181976040b9da0bd77995c944c1eed034af697da9923ad2dbb28064068130",
+      "changed_by_redaction": false
+    },
+    {
+      "name": "fuzz.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "changed_by_redaction": false
+    },
+    {
+      "name": "report.json",
+      "bytes": 36568,
+      "sha256": "1314f9a5bba746e098617bc05afc7da0573eca0b0a0a86a8911e6525e6f667f3",
+      "changed_by_redaction": false
+    },
+    {
+      "name": "version.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "changed_by_redaction": false
+    },
+    {
+      "name": "version.stdout",
+      "bytes": 18,
+      "sha256": "1758f5ea93d8ad3585079f05c19358b7bb969cce1bf6c7bdab6659a8cd1ef6b8",
+      "changed_by_redaction": false
+    },
+    {
+      "name": "workspace.stderr",
+      "bytes": 32006,
+      "sha256": "6dd143ae365e8bcbeabb66d8fb14af6170aef0132c53ab6da7c99f3f5fac3599",
+      "changed_by_redaction": false
+    },
+    {
+      "name": "workspace.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "changed_by_redaction": false
+    },
+    {
+      "name": "check-local.log",
+      "bytes": 69796,
+      "sha256": "cab9cddfe20bdcb2d22ed9379c7a2b40256cf2796f027f963e5abd02eb5ca0f2",
+      "changed_by_redaction": true
+    }
+  ],
+  "notes": [
+    "検査対象は指定候補のGit blobで固定した。作業木HEADは並行作業で進んでいる。",
+    "ビルド・テスト・SSH・Gitへの書き込みは実行していない。",
+    "入力ハッシュは置換前の実際のバイト列の値である。",
+    "勧告の実行記録自身に対象コミット欄がないので、候補との結び付けはlock/設定/manifestの静的照合と取りまとめの実行記録による。"
+  ]
+}

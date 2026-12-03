@@ -1,0 +1,9 @@
+function f(x: Decimal{v | 0.0m < v}) -> Decimal{v | 1.5m < v}
+  return x + 1.0m
+end function
+function g(x: Decimal) -> Decimal{v | v < 100.0m}
+  return x * 2.0m
+end function
+function main() -> Unit
+  ()
+end function

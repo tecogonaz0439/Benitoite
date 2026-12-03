@@ -1,6 +1,6 @@
-// spec: 01-08 末尾呼び出し
-// spec: 01-08 関数の呼び出し
-// spec: 01-02 ラムダ
+// spec: 01-08 Tail calls
+// spec: 01-08 Function calls
+// spec: 01-02 Lambdas
 import Benitoite.Unofficial.IO.Console
 function apply(next: function(value: Integer) -> Integer, value: Integer) -> Integer
  return next(value)

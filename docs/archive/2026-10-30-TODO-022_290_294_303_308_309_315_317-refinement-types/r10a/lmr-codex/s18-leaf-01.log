@@ -1,0 +1,14 @@
+Benitoite/Release/Refinement/Surface/ClauseRangesDesugar.lean:128:21: error: Type mismatch
+  hc
+has type
+  Eff.Covers [] []
+    (Eff.instR (u :: us ++ σ.val)
+      (Eff.shiftV (od.params.length + 1) 0 (shiftRowsTypes od.tparams.length 0 (Eff.shiftR (nr + 1) 0 e))))
+    (Eff.instR (u :: us ++ σ.val) δ)
+but is expected to have type
+  Eff.Covers
+    (rangeCtx ⟨u :: us ++ σ.val, ⋯⟩.val
+      ((od.sigR []).context (Γ.mapRanges fun i => RangeIx.rvar (shiftIndex (nr + 1) 0 i)) (Ty.shiftR (nr + 1) 0 t)
+        (Eff.shiftR (nr + 1) 0 e)))
+    (liftMany (od.params.length + 1) Φ) (?m.491 (u :: us) hu hlen hune hsumne hsigw hctx hh)
+    (rangeEff ⟨u :: us ++ σ.val, ⋯⟩.val δ)

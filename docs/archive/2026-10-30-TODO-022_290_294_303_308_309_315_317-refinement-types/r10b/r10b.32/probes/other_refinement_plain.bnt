@@ -1,0 +1,10 @@
+function f(n: Integer{v | 0 <= v and v <= 2}) -> Integer
+  return match n with
+    case 0 -> 1
+    case 1 -> 2
+    case 2 -> 3
+  end match
+end function
+function main() -> Unit
+  ()
+end function

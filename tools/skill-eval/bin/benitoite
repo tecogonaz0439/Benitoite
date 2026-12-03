@@ -1,5 +1,5 @@
 #!/bin/sh
-# Skill の評価の包みのコマンド（設計書 06-06「Skill の評価」）。
+# Skill の評価の包みのコマンド（設計書 06-06「Skill evaluation」）。
 # 評価の間は、この名前で PATH の先頭に置く。起動のたびに本物の benitoite（環境変数
 # SKILL_EVAL_REAL_BENITOITE のパス）を実行し、その終了状態をそのまま返す。あわせて、記録のファイル
 # （環境変数 SKILL_EVAL_LOG のパス）に次の形の行を一つ加える。区切りはタブである。

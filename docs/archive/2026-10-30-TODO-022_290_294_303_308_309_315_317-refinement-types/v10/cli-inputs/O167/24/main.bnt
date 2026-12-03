@@ -1,0 +1,4 @@
+type Bad = Integer{x | 0 < x < 10}
+function main() -> Unit
+  ()
+end function

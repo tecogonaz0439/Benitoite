@@ -1,0 +1,7 @@
+type Length[T] = List[T]{xs | 0 < List.length(xs)}
+function lengths(a: Length[Integer], b: List[Integer]) -> Boolean
+  return a = b
+end function
+function nested(a: List[Length[Integer]], b: List[Length[Integer]]) -> Boolean
+  return a = b
+end function

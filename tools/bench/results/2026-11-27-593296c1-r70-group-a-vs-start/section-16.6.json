@@ -1,0 +1,151 @@
+{
+  "section": "16.6",
+  "phase_seconds": {
+    "verify": 0.089351999999991,
+    "cli": 0.2131892920000098,
+    "warmup": 0.023014208999995844,
+    "probe_warmup": 0,
+    "rss": 0,
+    "stages": 0,
+    "alloc": 0,
+    "external_observer": 0
+  },
+  "measurements": {
+    "patterns-integer-100": {
+      "before": {
+        "verify": [
+          0.011373208000009072
+        ],
+        "warmup": [
+          0.01170324999998229
+        ],
+        "cli": [
+          0.011067749999995158,
+          0.011621665999996367,
+          0.011459750000000213,
+          0.011649000000005572,
+          0.01077445800001442
+        ],
+        "control_cli": [
+          0.00983850000000075,
+          0.010163417000001118,
+          0.009977875000004133,
+          0.00979045799999767,
+          0.009498500000006516
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      },
+      "after": {
+        "verify": [
+          0.011907083000011198
+        ],
+        "warmup": [
+          0.011310959000013554
+        ],
+        "cli": [
+          0.011354707999998936,
+          0.0114236660000131,
+          0.011332874999993692,
+          0.01138216600000419,
+          0.01172325000001706
+        ],
+        "control_cli": [
+          0.010047624999998561,
+          0.009582540999986122,
+          0.009723874999991722,
+          0.010186750000002576,
+          0.009891791000001149
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      }
+    }
+  },
+  "outputs": {
+    "patterns-integer-100": {
+      "commands": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/6bb207274fdf4302982bb3c5d21e5b4db018cc83-default/release/benitoite",
+          "check",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/patterns-integer-100/shared-45ece08c24196a82/main.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/593296c165f4541329748dfa03932f2c2f77617c-default/release/benitoite",
+          "check",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/patterns-integer-100/shared-45ece08c24196a82/main.bnt"
+        ]
+      },
+      "controls": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/6bb207274fdf4302982bb3c5d21e5b4db018cc83-default/release/benitoite",
+          "check",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/593296c165f4541329748dfa03932f2c2f77617c-default/release/benitoite",
+          "check",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ]
+      },
+      "verified": {
+        "before": {
+          "seconds": 0.011373208000009072,
+          "status": 0,
+          "stdout": "",
+          "stderr": "",
+          "validation": "verified",
+          "probe_verified": {
+            "seconds": 0.019425542000021778,
+            "status": 0,
+            "stdout": "{\"errors\":0,\"load_parse\":0.0021675,\"reparse\":0.001795416,\"resolve\":0.001257541,\"typeck\":0.008562041}\n",
+            "stderr": ""
+          },
+          "run_verified": {
+            "seconds": 0.013444792000001371,
+            "status": 0,
+            "stdout": "0\n99\n-1\n",
+            "stderr": ""
+          }
+        },
+        "after": {
+          "seconds": 0.011907083000011198,
+          "status": 0,
+          "stdout": "",
+          "stderr": "",
+          "validation": "verified",
+          "probe_verified": {
+            "seconds": 0.0198446249999904,
+            "status": 0,
+            "stdout": "{\"errors\":0,\"load_parse\":0.002292208,\"reparse\":0.001894916,\"resolve\":0.001312375,\"typeck\":0.008738958}\n",
+            "stderr": ""
+          },
+          "run_verified": {
+            "seconds": 0.012851500000010674,
+            "status": 0,
+            "stdout": "0\n99\n-1\n",
+            "stderr": ""
+          }
+        }
+      }
+    }
+  }
+}

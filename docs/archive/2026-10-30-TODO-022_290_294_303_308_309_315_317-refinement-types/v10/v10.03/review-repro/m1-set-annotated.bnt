@@ -1,0 +1,11 @@
+import Benitoite.Unofficial.NonEmptyList
+function first(xs: NonEmptyList.NonEmptyList[Integer]) -> Integer
+  bind s: Set[NonEmptyList.NonEmptyList[Integer]] <- Set.fromList(xs: [xs])
+  return match Set.toList(s) with
+    case [one, ..] -> NonEmptyList.head(value: one)
+    case [] -> 0
+  end match
+end function
+function main() -> Unit
+  ()
+end function

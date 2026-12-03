@@ -1,4 +1,4 @@
-//! 外部の操作の記録と完了（設計書 02-09「IO 実行器」「タスクの待ちと取り消し」「リソースの追跡」）。
+//! 外部の操作の記録と完了（設計書 02-09「IO executor」「Task waiting and cancellation」「Resource tracking」）。
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::BufRead;
@@ -75,12 +75,12 @@ pub struct Completion {
 pub struct OpRecord {
     pub kind: OpKind,
     /// 結果を渡すタスク。取り消しでは準備の待ちの記録を消し、作業用のスレッドの操作は配送先だけを外す
-    /// （設計書 02-09「タスクの待ちと取り消し」）。
+    /// （設計書 02-09「Task waiting and cancellation」）。
     pub deliver_to: Option<TaskId>,
     /// 貸したリソース（返るまで `Lent` の状態にある）
     pub lent: Option<ResourceId>,
     /// 操作を呼んだ命令。結果を入れるレジスタと、完了の処理に渡す引数のレジスタは、この命令の被演算子
-    /// （`CompiledProgram::builtin_call_operands`）で決まる（設計書 02-07「命令」）。
+    /// （`CompiledProgram::builtin_call_operands`）で決まる（設計書 02-07「Instructions」）。
     pub site: Option<InstrRef>,
 }
 
@@ -129,7 +129,7 @@ impl OpTable {
         self.records.insert(op, record);
     }
     /// 取り消したタスクの作業用のスレッドの操作から `deliver_to` を外し、記録は残す。
-    /// 準備の待ちの記録は、先に `remove_readiness` で消す（設計書 02-09「タスクの待ちと取り消し」）。
+    /// 準備の待ちの記録は、先に `remove_readiness` で消す（設計書 02-09「Task waiting and cancellation」）。
     pub fn detach_task(&mut self, task: TaskId) {
         if let Some(ops) = self.task_ops.remove(&task) {
             for op in ops {
@@ -145,7 +145,7 @@ impl OpTable {
             .map(|ops| ops.iter().copied().collect())
             .unwrap_or_default()
     }
-    /// 貸し出しのない準備の待ちの記録を消す（設計書 02-09「タスクの待ちと取り消し」）。
+    /// 貸し出しのない準備の待ちの記録を消す（設計書 02-09「Task waiting and cancellation」）。
     pub(crate) fn remove_readiness(&mut self, op: ExtOpId) -> Result<(), crate::runtime::Stop> {
         let Some(record) = self.records.get(&op) else {
             return Err(crate::vm::state::internal("readiness operation missing"));
@@ -176,7 +176,7 @@ impl OpTable {
     }
 }
 
-/// 完了を受け取る共通の処理（設計書 02-09「タスクの待ちと取り消し」）。
+/// 完了を受け取る共通の処理（設計書 02-09「Task waiting and cancellation」）。
 /// `stdin` は、標準入力の読み手を返す置き場。
 pub fn accept_completion(
     ops: &mut OpTable,
@@ -279,7 +279,7 @@ pub(crate) fn check_completion(
     Ok(())
 }
 
-/// 貸したものを panic 境界の外に保ち、成功でも panic でも返す（設計書 02-09「IO 実行器」）。
+/// 貸したものを panic 境界の外に保ち、成功でも panic でも返す（設計書 02-09「IO executor」）。
 pub(crate) fn execute_job(mut job: WorkerJob) -> Completion {
     use crate::builtins::iface::Lent;
     let outcome = crate::runtime::panic::catch(|| match job.work {

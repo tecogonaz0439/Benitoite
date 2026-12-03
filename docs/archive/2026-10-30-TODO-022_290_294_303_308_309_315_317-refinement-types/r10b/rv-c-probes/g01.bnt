@@ -1,0 +1,15 @@
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+function within[range R: path](p: Scope.PathIn[R]) -> Scope.PathIn[R]
+  return p
+end function
+function needData(p: Scope.PathIn["/data/**"]) -> Unit
+  ()
+end function
+function f(c: Boolean, a: Scope.PathIn["/data/**"], b: Scope.PathIn["/tmp/**"]) -> Unit
+  bind q <- if c then within(p: a) else within(p: b) end if
+  needData(p: q)
+end function
+function main() -> Unit
+  ()
+end function

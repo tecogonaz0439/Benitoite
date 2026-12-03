@@ -5,7 +5,7 @@ import Benitoite.Interval.Eval
 
 到達した未知の式は評価不能とし、任意の正常値や失敗へ決めない。
 値・失敗・return と trace に評価導出を添え、実行比較の入力を限定する
-（設計書 01-12「区間解析の閉じた対象入力の評価」）。
+（設計書 01-12「Closed target-input evaluation in interval analysis」）。
 -/
 namespace Benitoite.Interval
 

@@ -1,4 +1,4 @@
-// spec: 01-02 文法
+// spec: 01-02 Grammar
 import Benitoite.Unofficial.IO.Console
 
 function accepts(callback: function(action: (function() -> Unit uses Console.Write), value: Integer) -> Unit) -> Unit

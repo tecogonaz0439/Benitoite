@@ -1,4 +1,4 @@
-//! HTTP サーバを公開パイプラインと実通信で確かめる（設計書 03-09「サーバの接続と要求の読み方」）。
+//! HTTP サーバを公開パイプラインと実通信で確かめる（設計書 03-09「Server connections and reading requests」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(clippy::unwrap_used, clippy::panic, clippy::indexing_slicing)]
 // 関門: 解析・IO・準備の待ち・解放を一つの実行につなぐ。内部の解析テストでは
@@ -40,7 +40,12 @@ fn compile(source: &str) -> benitoite::bytecode::program::CompiledProgram {
     );
     assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
     let core = pipeline::desugar_checked(checked.program.as_ref().unwrap()).unwrap();
-    pipeline::compile(&core, checked.sources).unwrap()
+    pipeline::compile(
+        &core,
+        checked.sources,
+        &checked.program.as_ref().unwrap().types.narrowed,
+    )
+    .unwrap()
 }
 struct Server {
     port: u16,
@@ -65,6 +70,15 @@ impl Server {
                 &program,
                 RunEnv {
                     input: RunInput {
+                        path_env: benitoite::types::scope::expr::PathEnv::new(
+                            benitoite::types::scope::Path::parse("/scripts").unwrap(),
+                            benitoite::types::scope::Path::parse("/work").unwrap(),
+                            Some(benitoite::types::scope::Path::parse("/home").unwrap()),
+                            None,
+                            None,
+                            None,
+                        )
+                        .unwrap(),
                         arguments: vec![],
                         working_directory: "/".into(),
                         script_directory: "/".into(),

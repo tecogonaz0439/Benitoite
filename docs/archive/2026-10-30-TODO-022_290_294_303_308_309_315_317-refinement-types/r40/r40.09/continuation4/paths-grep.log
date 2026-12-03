@@ -1,0 +1,25 @@
+crates/benitoite/src/ir/desugar.rs:228:            .map(|ty| ty.erase_refinements())
+crates/benitoite/src/ir/desugar.rs:266:    fn targs(&self, node: NodeId, id: BindingId) -> Result<TypeArgs, InternalError> {
+crates/benitoite/src/ir/desugar.rs:271:                    *ty = ty.erase_refinements();
+crates/benitoite/src/ir/desugar.rs:287:            ty: ty.erase_refinements(),
+crates/benitoite/src/ir/desugar/dicts.rs:7:    pub(super) fn dict(&self, expr: &DictExpr, span: Span) -> Result<DictVal, InternalError> {
+crates/benitoite/src/ir/desugar/dicts.rs:28:                    kind: DictKind::Impl {
+crates/benitoite/src/ir/desugar/dicts.rs:102:                    DictKind::ImplParam(*constraint)
+crates/benitoite/src/ir/desugar/dicts.rs:215:    pub(super) fn dictionary_lambda(
+crates/benitoite/src/ir/desugar/exprs.rs:136:                value.ty = value.ty.erase_refinements();
+crates/benitoite/src/ir/desugar/exprs.rs:297:                    .erase_refinements();
+crates/benitoite/src/ir/desugar/exprs.rs:481:                    value.ty = value.ty.erase_refinements();
+crates/benitoite/src/ir/desugar/exprs.rs:784:                vec![TypeArg::Ty(operand.erase_refinements())],
+crates/benitoite/src/ir/desugar/exprs.rs:1499:fn basic_id(ty: &Ty) -> Result<BuiltinTypeId, InternalError> {
+crates/benitoite/src/ir/desugar/decls.rs:192:fn dictionaries(state: &mut State<'_>) -> Result<(), InternalError> {
+crates/benitoite/src/ir/desugar/decls.rs:296:    scheme.params = scheme.params.iter().map(Ty::erase_refinements).collect();
+crates/benitoite/src/ir/desugar/decls.rs:297:    scheme.ret = scheme.ret.erase_refinements();
+crates/benitoite/src/ir/desugar/decls.rs:303:            .map(Ty::erase_refinements)
+crates/benitoite/src/ir/desugar/decls.rs:318:            ctor.fields = ctor.fields.iter().map(Ty::erase_refinements).collect();
+crates/benitoite/src/ir/desugar/decls.rs:590:        TypeArg::Ty(t) => t.erase_refinements().show(&names),
+crates/benitoite/src/bytecode/codegen/emit.rs:718:fn equality(ty: &Ty, negate: bool) -> CgResult<Plan> {
+crates/benitoite/src/bytecode/codegen/emit.rs:749:        Ty::Refined(_) => return Err(internal("equality on a refinement type")),
+crates/benitoite/src/bytecode/codegen/emit.rs:1405:    fn dicts(&mut self, fg: &mut FnGen<'p>, values: &[DictVal], base: u32) -> CgResult<()> {
+crates/benitoite/src/bytecode/codegen/emit.rs:1411:    fn dict(&mut self, fg: &mut FnGen<'p>, d: &DictVal, dst: u32) -> CgResult<()> {
+crates/benitoite/src/bytecode/codegen/emit.rs:1414:            DictKind::ImplParam(i) => self.key_into(fg, Key::ImplParam(*i), dst, d.origin),
+crates/benitoite/src/bytecode/codegen/emit.rs:1426:            DictKind::Impl {

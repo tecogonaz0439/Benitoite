@@ -1,4 +1,4 @@
-"""corpus 15/sidecar 7 の範囲の独立入力を六入口で検査する（L50.2）。Cargo は起動しない。
+"""corpus 21 と table 10 の範囲の独立入力を六入口で検査する（設計書 07-04「Tools and locations」）。Cargo は起動しない。
 
 範囲付きの原子と不透明型・組み込みの呼び出しの範囲の列・型表の範囲の変数と表のデータ・必須の判定の入力
 （scopeAcceptance）を、Rust の書き出しや Lean の脱糖から作らずに手で書く。原子の種類別（パス・endpoint）、
@@ -8,6 +8,7 @@ Top でない範囲、拒否と理由（notCovered・unknownSource・budgetExcee
 
 import argparse
 import copy
+import hashlib
 import json
 from pathlib import Path
 import runpy
@@ -37,17 +38,24 @@ LAN = {"host": {"ip": {"cidr": {"family": "v4", "network": 3232235776, "prefixLe
 EPLAN = {"endpoint": {"host": LAN["host"], "ports": {"lo": 443, "hi": 443}}}
 
 
-# 交換の不透明型の名前は「識別番号:型引数の JSON」の形である（Exchange.Builtins の Ty.hasOpaqueArguments）。
-# 表のデータ（valKinds など）も同じ名前で引く。
-PATH_IN, SCOPE_ERROR_T, IO_ERROR_T, REQUEST_IN = "101:[]", "102:[]", "103:[]", "105:[]"
+PATH_IN, IO_ERROR_T, REQUEST_IN = "Scope.PathIn", "IOError", "Http.RequestIn"
+
+CATALOG_PATH = shared["ROOT"] / "formal/Benitoite/Exchange/standard/catalog.json"
+CATALOG_BYTES = CATALOG_PATH.read_bytes()
+CATALOG = json.loads(CATALOG_BYTES)
+STANDARD_TABLE = {"revision": CATALOG["revision"], "profile": CATALOG["profile"],
+                  "digest": hashlib.sha256(CATALOG_BYTES).hexdigest()}
+STANDARD_VIEW = [row["name"] for row in CATALOG["data"] if row["extensible"]]
+# 標準の Scope.ScopeError は data 型である（Scope.bnt の宣言。処理系の書き出しも data として書く）。
+SCOPE_ERROR_NAME = "Scope.ScopeError"
 
 
 def opaque(name, r=TOP):
-    return {"opaque": {"name": name, "ix": {"fixed": r}}}
+    return {"opaqueApp": {"name": name, "args": [], "ix": {"fixed": r}}}
 
 
 def opaque_var(name, i=0):
-    return {"opaque": {"name": name, "ix": {"rvar": i}}}
+    return {"opaqueApp": {"name": name, "args": [], "ix": {"rvar": i}}}
 
 
 def atom(name, r=TOP):
@@ -58,10 +66,10 @@ def result(a, e):
     return {"data": {"name": "Result", "args": [a, e]}}
 
 
-SCOPE_ERROR = opaque(SCOPE_ERROR_T)
+SCOPE_ERROR = {"data": {"name": SCOPE_ERROR_NAME, "args": []}}
 IO_ERROR = opaque(IO_ERROR_T)
 # Http.ClientRequest は五つの欄のレコード（Rust の Http.bnt と同じ欄）。検査済みの要求の値はこのレコードの値を保持し、
-# 表のデータ valContents は Http.RequestIn にこの型を与える（L40.3c）。
+# 表のデータ valContents は Http.RequestIn にこの型を与える（設計書 01-12「Held requests and built-in transitions」）。
 CLIENT_REQUEST = {"data": {"name": "Http.ClientRequest", "args": []}}
 PAIR_SS = {"data": {"name": "Pair", "args": [STR, STR]}}
 CHECK_ERROR = {"data": {"name": "Http.RequestCheckError", "args": []}}
@@ -69,7 +77,7 @@ CHECK_ERROR = {"data": {"name": "Http.RequestCheckError", "args": []}}
 
 def header(names, params, ret, eff=()):
     return {"tparams": [], "neffs": 0, "effParams": [], "names": list(names), "params": list(params),
-            "ret": ret, "eff": list(eff)}
+            "ret": ret, "eff": list(eff), 'tparamKinds': [], 'rangeParams': [], 'proofSteps': None}
 
 
 def lit(s):
@@ -85,36 +93,30 @@ def local(i):
 
 
 def prim_call(name, ranges, labels, args):
-    return {"call": {"callee": {"primName": {"name": name, "tys": [], "effs": [], "ranges": ranges}},
+    return {"call": {"callee": {"primName": {"name": name, "tys": [], "effs": [], "ranges": [{"fixed": r} for r in ranges]}},
                      "labels": labels, "positions": list(range(len(args))), "args": args}}
 
 
 def core_const(s):
-    return {"ret": {"value": {"const": {"value": {"string": {"value": s}}}}}}
+    return {"const": {"value": {"string": {"value": s}}}}
 
 
 def core_var(i):
-    return {"ret": {"value": {"var": {"index": i}}}}
+    return {"var": {"index": i}}
 
 
-def core_app(name, ranges, n):
-    # 引数は全て束縛した後で番号 n-1,…,0 になる（Surface.Desugar.boundVars）。
-    return {"app": {"callee": {"prim": {"name": name, "tys": [], "effs": [], "ranges": ranges}},
-                    "args": [{"var": {"index": i}} for i in reversed(range(n))]}}
-
-
-def let_chain(bounds, body):
-    for b in reversed(bounds):
-        body = {"letIn": {"bound": b, "body": body}}
-    return body
+def core_app(name, ranges, args):
+    # 通常の直接呼出しは、値である引数を束縛せず、契約順で適用する（01-12「Functions and calls with contract names」）。
+    return {"app": {"callee": {"prim": {"name": name, "tys": [], "effs": [], "ranges": [{"fixed": r} for r in ranges]}},
+                    "args": args}}
 
 
 def definition(key, h, body, core_body, lambda_effects=()):
     return {"name": f"{key[3:]}Def ({key})", "scope": {"inScope": {
         "surface": {"header": h, "body": body, "dictParams": [], "implementation": None, "method": None,
-                    "supers": [], "coverageView": [], "package": "author"},
+                    "supers": [], "effectiveProofSteps": None, "coverageView": STANDARD_VIEW.copy(), "package": "author"},
         "core": {"header": copy.deepcopy(h), "body": core_body, "lambdaEffects": list(lambda_effects),
-                 "supers": []}}}}
+                 "supers": []}}}, 'annotations': {}}
 
 
 def check_path_def(key, pattern, ranges, params=("raw",), param_types=(STR,)):
@@ -124,9 +126,8 @@ def check_path_def(key, pattern, ranges, params=("raw",), param_types=(STR,)):
     ty = result(opaque(PATH_IN, ranges[0]), SCOPE_ERROR)
     call = prim_call("Scope.checkPathIn", ranges, ["pattern", "path"], [pat, raw])
     body = {"bind": {"shadow": False, "ty": ty, "expr": call, "rest": {"last": {"expr": "unit"}}}}
-    # ソース順に一度ずつ評価する（リテラルは定数、局所は変数を一つずらして読む）。
     first = core_const(pattern) if isinstance(pattern, str) else core_var(pattern["local"]["index"])
-    bound = let_chain([first, core_var(1)], core_app("Scope.checkPathIn", ranges, 2))
+    bound = core_app("Scope.checkPathIn", ranges, [first, core_var(0)])
     core = {"letIn": {"bound": bound, "body": {"ret": {"value": {"const": {"value": "unit"}}}}}}
     return definition(key, header(params, param_types, UNIT), body, core)
 
@@ -136,7 +137,7 @@ def write_def(key, bound_range, call_range):
     ret = result(UNIT, IO_ERROR)
     call = prim_call("File.writeTextIn", [call_range], ["path", "text"], [local(0), lit("x")])
     body = {"last": {"expr": {"returnE": {"ret": ret, "inner": call}}}}
-    core = let_chain([core_var(0), core_const("x")], core_app("File.writeTextIn", [call_range], 2))
+    core = core_app("File.writeTextIn", [call_range], [core_var(0), core_const("x")])
     return definition(key, header(["p"], [opaque(PATH_IN, call_range)], ret, [atom("File.Write", bound_range)]),
                       body, core)
 
@@ -147,72 +148,13 @@ def check_request_def(key, host, lo, hi, ranges):
     call = prim_call("Http.checkRequestIn", ranges, ["hostPattern", "minimumPort", "maximumPort", "request"],
                      [lit(host), ilit(lo), ilit(hi), local(0)])
     body = {"bind": {"shadow": False, "ty": ty, "expr": call, "rest": {"last": {"expr": "unit"}}}}
-    consts = [core_const(host), {"ret": {"value": {"const": {"value": {"integer": {"value": lo}}}}}},
-              {"ret": {"value": {"const": {"value": {"integer": {"value": hi}}}}}}, core_var(3)]
-    bound = let_chain(consts, core_app("Http.checkRequestIn", ranges, 4))
+    args = [core_const(host), {"const": {"value": {"integer": {"value": lo}}}},
+            {"const": {"value": {"integer": {"value": hi}}}}, core_var(0)]
+    bound = core_app("Http.checkRequestIn", ranges, args)
     core = {"letIn": {"bound": bound, "body": {"ret": {"value": {"const": {"value": "unit"}}}}}}
     return definition(key, header(["req"], [CLIENT_REQUEST], UNIT), body, core)
 
 
-RESULT_DATA = {"name": "Result", "typeName": "Result", "isRecord": False, "extensible": False, "package": "stdlib",
-               "builtin": "result", "ntys": 2, "ctors": [
-                   {"name": "Ok", "constructorName": "Ok", "args": [{"tvar": {"index": 0}}], "fields": None},
-                   {"name": "Error", "constructorName": "Error", "args": [{"tvar": {"index": 1}}], "fields": None}]}
-CHECK_ERROR_DATA = {"name": "Http.RequestCheckError", "typeName": "Http.RequestCheckError", "isRecord": False,
-                    "extensible": False, "package": "stdlib", "builtin": "ordinary", "ntys": 0, "ctors": [
-                        {"name": "Http.RequestCheckError.InvalidUrl", "constructorName": "InvalidUrl",
-                         "args": [STR], "fields": None},
-                        {"name": "Http.RequestCheckError.Scope", "constructorName": "Scope",
-                         "args": [SCOPE_ERROR], "fields": None}]}
-PAIR_DATA = {"name": "Pair", "typeName": "Pair", "isRecord": True, "extensible": False, "package": "stdlib",
-             "builtin": "ordinary", "ntys": 2, "ctors": [
-                 {"name": "Pair", "constructorName": "Pair", "args": [{"tvar": {"index": 0}}, {"tvar": {"index": 1}}],
-                  "fields": ["first", "second"]}]}
-CLIENT_REQUEST_DATA = {"name": "Http.ClientRequest", "typeName": "Http.ClientRequest", "isRecord": True,
-                       "extensible": False, "package": "stdlib", "builtin": "ordinary", "ntys": 0, "ctors": [
-                           {"name": "Http.ClientRequest", "constructorName": "ClientRequest",
-                            "args": [STR, STR, {"list": {"elem": PAIR_SS}}, "bytes", INT],
-                            "fields": ["method", "url", "headers", "body", "timeoutMilliseconds"]}]}
-DATA_DECLS = [RESULT_DATA, CHECK_ERROR_DATA, PAIR_DATA, CLIENT_REQUEST_DATA]
-DATA_TYPES = [{k: d[k] for k in ("name", "typeName", "isRecord", "extensible", "package", "builtin")}
-              for d in DATA_DECLS]
-# 等値と鍵の導出の要約。always が真のときは常に導出できない（satisfiesB は !s.eq.always を求める）。Result と Pair は
-# 二つの型引数に依存する。Http.RequestCheckError は不透明型の欄を持つので等値は常に導出できない（鍵も等値を要するので
-# 導出できない）。Http.ClientRequest の欄は文字列・Pair のリスト・Bytes・整数だけなので、
-# 要約は等値・鍵とも always が偽で、型引数への依存を持たない（Lean の summarizeTy が計算する値。導出を妨げる欄がない）。
-SUMMARIES = [
-    {"name": "Result", "eq": {"always": False, "dependsOn": [0, 1]}, "key": {"always": False, "dependsOn": [0, 1]}},
-    {"name": "Http.RequestCheckError", "eq": {"always": True, "dependsOn": []},
-     "key": {"always": False, "dependsOn": []}},
-    {"name": "Pair", "eq": {"always": False, "dependsOn": [0, 1]}, "key": {"always": False, "dependsOn": [0, 1]}},
-    {"name": "Http.ClientRequest", "eq": {"always": False, "dependsOn": []},
-     "key": {"always": False, "dependsOn": []}},
-]
-
-
-def prim(name, names, params, ret, eff, kind, op_eff, rkinds, shape):
-    return {"name": name, "tparams": [], "neffs": 0, "effParams": [], "names": names, "params": params, "ret": ret,
-            "eff": eff, "kind": kind, "opEff": op_eff, "classConstraints": [], "unconvertibleTypes": [],
-            "rkinds": rkinds, "shape": shape}
-
-
-PRIMS = [
-    prim("Scope.checkPathIn", ["pattern", "path"], [STR, STR],
-         result(opaque_var(PATH_IN), SCOPE_ERROR), [], "pure", None, ["path"], "untargeted"),
-    prim("File.writeTextIn", ["path", "text"], [opaque_var(PATH_IN), STR], result(UNIT, IO_ERROR),
-         [{"name": {"value": "File.Write", "ix": {"rvar": 0}}}], "io", "File.Write", ["path"],
-         {"single": {"kind": "path", "position": 0}}),
-    prim("Http.checkRequestIn", ["hostPattern", "minimumPort", "maximumPort", "request"],
-         [STR, INT, INT, CLIENT_REQUEST], result(opaque_var(REQUEST_IN), CHECK_ERROR), [], "pure", None,
-         ["endpoint"], "untargeted"),
-]
-TABLE_DATA = {
-    "effKinds": [{"name": "File.Write", "kind": "path"}, {"name": "Http.Connect", "kind": "endpoint"}],
-    "valKinds": [{"name": PATH_IN, "kind": "path"}, {"name": REQUEST_IN, "kind": "endpoint"}],
-    "admitsR": [{"name": "Scope.checkPathIn", "rule": "any"}, {"name": "File.writeTextIn", "rule": "any"},
-                {"name": "Http.checkRequestIn", "rule": "any"}],
-    "valContents": [{"name": REQUEST_IN, "content": CLIENT_REQUEST}],
-}
 WIDE = {"body": {"operations": 1000, "items": 1000}, "whole": {"operations": 10000, "items": 10000}}
 ZERO = {"body": {"operations": 0, "items": 0}, "whole": {"operations": 0, "items": 0}}
 SCOPE = {"patterns": [{"text": "/data/**", "range": TREE}],
@@ -230,7 +172,7 @@ PATH_CASES = {
     "fn:7": (check_request_def("fn:7", "api.example.com", 443, 444, [EP443]), "notCovered"),
     "fn:8": (check_request_def("fn:8", "192.168.1.0/24", 443, 443, [EPLAN]), None),
     # 最小が最大より大きいリテラルのポートは整形式の範囲を作らないので、必須の判定は未知（Top）になる。狭い契約は
-    # unknownSource で拒否し、Top の契約は受理する。正しい順のリテラルは既知のまま読む（L40.3d）。
+    # unknownSource で拒否し、Top の契約は受理する。正しい順のリテラルは既知のまま読む。
     "fn:9": (check_request_def("fn:9", "api.example.com", 443, 80, [EP80_443]), "unknownSource"),
     "fn:10": (check_request_def("fn:10", "api.example.com", 443, 80, [TOP]), None),
     "fn:11": (check_request_def("fn:11", "api.example.com", 80, 443, [EP80_443]), None),
@@ -245,41 +187,54 @@ BUDGET_CASES = {
 
 
 def corpus_input(name, cases, limits):
-    return {"group": "golden", "name": name, "excluded": [], "dataTypes": DATA_TYPES,
+    return {"group": "golden", "name": name, "excluded": [], "dataTypes": [],
             "definitions": [copy.deepcopy(d) for d, _ in cases.values()], "constants": [], "ops": [],
             "effects": [], "primOps": [], "classes": [], "impls": [],
-            "scopeAcceptance": {**copy.deepcopy(SCOPE), "limits": limits}}
+            "issuerEffects": [], "handlerObservations": [],
+            "scopeAcceptance": {**copy.deepcopy(SCOPE), "limits": limits}, 'candidates': [], 'aliases': [], 'records': [], 'testers': [], 'externals': [], 'logicCertificates': []}
 
 
-def builtin_input(name):
-    return {"group": "golden", "name": name, "prims": copy.deepcopy(PRIMS),
-            "effects": [{"name": "State", "ops": []}, {"name": "File.Write", "ops": ["File.writeTextIn"]}],
-            "resources": [], "dataDecls": copy.deepcopy(DATA_DECLS), "summaries": copy.deepcopy(SUMMARIES),
-            "statePure": [], "supplementalData": [], "supplementalPrims": [], **copy.deepcopy(TABLE_DATA)}
+def builtin_input(name, extra_primitives=(), extra_effects=()):
+    effects = ["State", "File.Write", *extra_effects]
+    catalog_effects = {row["name"]: row for row in CATALOG["effects"]}
+    prims = [{"name": key, "kind": "primitive", "owner": None}
+             for key in ("Scope.checkPathIn", "Http.checkRequestIn", *extra_primitives)]
+    for effect in effects:
+        row = catalog_effects[effect]
+        prims.extend({"name": key, "kind": kind, "owner": effect}
+                     for kind, keys in (("operation", row["ops"]), ("issuer", row["issuers"]))
+                     for key in keys)
+    return {"group": "golden", "name": name, "primitives": prims,
+            "effects": effects, "dataDecls": []}
+
+
+def stdlib_input(name):
+    return {"group": "golden", "name": name, "functions": [], "impls": [], "standardRefs": []}
 
 
 def fixtures():
     names = [("range-paths", PATH_CASES, WIDE), ("range-budget", BUDGET_CASES, ZERO)]
     return {
-        "corpus": {"version": 15, "operators": [], "annotations": {"tailMatch": [0, 0]},
+        "corpus": {"version": 21, "standardTable": STANDARD_TABLE, "annotations": {"tailMatch": [0, 0]},
                    "inputs": [corpus_input(n, c, lim) for n, c, lim in names]},
-        "builtins": {"version": 7, "inputs": [builtin_input(n) for n, _, _ in names]},
-        "stdlib": {"version": 7, "inputs": [{"group": "golden", "name": n, "functions": [], "impls": []}
-                                            for n, _, _ in names]},
+        "builtins": {"version": 10, "standardTable": STANDARD_TABLE, "inputs": [builtin_input(n) for n, _, _ in names]},
+        "stdlib": {"version": 10, "standardTable": STANDARD_TABLE,
+                   "inputs": [stdlib_input(n) for n, _, _ in names]},
         # 範囲付きの原子を潜在効果に持つ関数の型の照合（通常の網羅性）。
-        "coverage": {"version": 7, "seedXor": 0, "randomCases": 0, "boundaryCases": 1, "kinds": {}, "cases": [
+        "coverage": {"version": 8, "seedXor": 0, "randomCases": 0, "boundaryCases": 1, "kinds": {}, "cases": [
             {"name": "ranged-function", "decls": [], "ty": {"kind": "function", "names": ["value"],
              "params": [{"kind": "integer", "args": []}], "ret": {"kind": "integer", "args": []},
              "eff": [atom("File.Write", TREE)]}, "arms": [{"guarded": False, "alts": [{"kind": "wild"}]}],
              "pattern": {"kind": "wild"}, "expected": {"exhaustive": True, "uncovered": None, "unreachable": []},
              "irrefutable": True, "irrefutableWitness": None, "coverageView": [], "package": "author"}]},
         # 範囲付きの値型の照合（プログラムの網羅性）。Ok と Error の二つの腕で網羅する。
-        "coverage-program": {"version": 7, "inputs": [
+        "coverage-program": {"version": 9, "inputs": [
             {"group": "golden", "name": "range-paths", "matches": [{"node": 1,
+             "rangeParams": [],
              "scrutineeTy": result(opaque(PATH_IN, TREE), SCOPE_ERROR),
-             "arms": [{"alts": [{"con": {"name": "Ok", "args": ["wild"]}}], "guarded": False},
-                      {"alts": [{"con": {"name": "Error", "args": ["wild"]}}], "guarded": False}],
-             "coverageView": [], "package": "author"}], "bindings": []},
+             "arms": [{"alts": [{"con": {"name": "Result.Ok", "args": ["wild"]}}], "guarded": False},
+                      {"alts": [{"con": {"name": "Result.Error", "args": ["wild"]}}], "guarded": False}],
+             "coverageView": STANDARD_VIEW.copy(), "package": "author"}], "bindings": []},
             {"group": "golden", "name": "range-budget", "matches": [], "bindings": []}]},
     }
 
@@ -295,7 +250,7 @@ def non_top_ranges(value):
         if k == "ix" and v.get("fixed", TOP) != TOP:
             count += 1
         if k == "ranges":
-            count += sum(1 for r in v if r != TOP)
+            count += sum(1 for r in v if r != {"fixed": TOP})
         count += non_top_ranges(v)
     return count
 
@@ -363,6 +318,29 @@ class RangeExchangeTests(unittest.TestCase):
                 elif tool == "coverageProgramDiff":
                     self.assertEqual((report["matched"], report["mismatched"]), (1, 0))
 
+    def test_program_coverage_reads_open_range_at_match(self):
+        document = self.data["coverage-program"]
+        row = document["inputs"][0]["matches"][0]
+        row["scrutineeTy"] = result(opaque_var(PATH_IN), SCOPE_ERROR)
+        row["rangeParams"] = ["path"]
+        process, report = self.run_tool("coverageProgramDiff")
+        self.assertEqual(process.returncode, 0, process.stderr)
+        self.assertEqual(report["matches"], dict(cases=1, matched=1, mismatched=0,
+                                                 outOfScope=0, fuelExhausted=0))
+
+        row["scrutineeTy"] = result(opaque_var(PATH_IN, 1), SCOPE_ERROR)
+        process, report = self.run_tool("coverageProgramDiff")
+        self.assertEqual(process.returncode, 2)
+        self.assertIsNone(report)
+        self.assertIn("range variable outside declaration", process.stderr)
+
+        row["scrutineeTy"] = result(opaque(PATH_IN, TREE), SCOPE_ERROR)
+        del row["rangeParams"]
+        process, report = self.run_tool("coverageProgramDiff")
+        self.assertEqual(process.returncode, 2)
+        self.assertIsNone(report)
+        self.assertIn("missing exchange field: rangeParams", process.stderr)
+
     def test_groups_are_non_top_at_both_entries(self):
         # 候補以外の範囲が群ごとに残ることを、両入口の個別報告で確かめる。
         for name, cases in (("range-paths", PATH_CASES), ("range-budget", BUDGET_CASES)):
@@ -383,7 +361,7 @@ class RangeExchangeTests(unittest.TestCase):
                                          dict(matched=len(cases), mismatched=0, outside=0, excluded=0))
                     else:
                         self.assertEqual(report["counts"], dict(matched=len(cases)-rejected,
-                            mismatched=rejected, q11=0, outOfScope=0, lazyRestriction=0, preparationFailure=0))
+                            mismatched=rejected, tailMatchNormalized=0, outOfScope=0, lazyRestriction=0, preparationFailure=0))
 
     def test_surface_check_reasons(self):
         for input_name, cases in (("range-paths", PATH_CASES), ("range-budget", BUDGET_CASES)):
@@ -408,17 +386,18 @@ class RangeExchangeTests(unittest.TestCase):
         d = data["corpus"]["inputs"][0]["definitions"][4]
         for part in ("surface", "core"):
             d["scope"]["inScope"][part]["header"]["eff"] = [atom("File.Write", ATREE)]
-        d["scope"]["inScope"]["surface"]["body"]["last"]["expr"]["returnE"]["inner"]["call"]["callee"]["primName"]["ranges"] = [TREE]
+        d["scope"]["inScope"]["surface"]["body"]["last"]["expr"]["returnE"]["inner"]["call"]["callee"]["primName"]["ranges"] = [{"fixed": TREE}]
         d["scope"]["inScope"]["surface"]["header"]["params"] = [opaque(PATH_IN, TREE)]
         result, report = self.run_tool("surfaceCheck", data, selected="fn:5")
         self.assertEqual(result.returncode, 1, result.stderr)
-        self.assertEqual(report["result"]["error"]["reason"], "effect exceeds the allowed effect")
+        self.assertEqual(report["result"]["error"]["reason"],
+                         "declared effect range does not cover the inferred range")
         # Top の原子は範囲付きの上限に覆われない。
         data = copy.deepcopy(self.data)
         d = data["corpus"]["inputs"][0]["definitions"][4]
         for part in ("surface", "core"):
             d["scope"]["inScope"][part]["header"]["eff"] = [atom("File.Write", TREE)]
-        d["scope"]["inScope"]["surface"]["body"]["last"]["expr"]["returnE"]["inner"]["call"]["callee"]["primName"]["ranges"] = [TOP]
+        d["scope"]["inScope"]["surface"]["body"]["last"]["expr"]["returnE"]["inner"]["call"]["callee"]["primName"]["ranges"] = [{"fixed": TOP}]
         d["scope"]["inScope"]["surface"]["header"]["params"] = [opaque(PATH_IN, TOP)]
         result, report = self.run_tool("surfaceCheck", data, selected="fn:5")
         self.assertEqual(result.returncode, 1, result.stderr)
@@ -436,7 +415,7 @@ class RangeExchangeTests(unittest.TestCase):
             if "ix" in out and "fixed" in out["ix"]:
                 out["ix"] = {"fixed": TOP}
             if "ranges" in out:
-                out["ranges"] = [TOP for _ in out["ranges"]]
+                out["ranges"] = [{"fixed": TOP} for _ in out["ranges"]]
             return out
         data["corpus"]["inputs"] = to_top(data["corpus"]["inputs"])
         result, report = self.run_tool("desugarDiff", data)
@@ -468,30 +447,30 @@ class RangeExchangeTests(unittest.TestCase):
             opaque_var(PATH_IN)]
         outcome, _ = self.run_tool("desugarDiff", data)
         self.assertEqual(outcome.returncode, 2)
-        self.assertIn("rvar", outcome.stderr)
-        data = copy.deepcopy(self.data)
-        data["builtins"]["inputs"][0]["prims"][0]["ret"] = result(opaque_var(PATH_IN, 1), SCOPE_ERROR)
-        outcome, _ = self.run_tool("builtinCheck", data)
-        self.assertEqual(outcome.returncode, 2)
-        self.assertIn("range variable index out of bounds", outcome.stderr)
-        data = copy.deepcopy(self.data)
-        data["builtins"]["inputs"][0]["admitsR"][0]["rule"] = {"covers": {"inner": 0, "outer": 1}}
-        outcome, _ = self.run_tool("builtinCheck", data)
-        self.assertEqual(outcome.returncode, 2)
-        self.assertIn("admitsR range index out of bounds", outcome.stderr)
-        # 最小のポートが最大より大きい区間（整形式でない範囲）は、呼び出しの範囲の列に書いても拒否する（L40.3d）。
+        self.assertIn("range variable", outcome.stderr)
+        # 標準組込みの署名と範囲条件は、入力から上書きできない。
+        for field, value in (
+            ("ret", result(opaque_var(PATH_IN, 1), SCOPE_ERROR)),
+            ("admitsR", {"covers": {"inner": 0, "outer": 1}}),
+        ):
+            data = copy.deepcopy(self.data)
+            data["builtins"]["inputs"][0]["primitives"][0][field] = value
+            outcome, _ = self.run_tool("surfaceCheck", data)
+            self.assertEqual(outcome.returncode, 2, outcome.stdout)
+            self.assertIn(f"unexpected exchange field: {field}", outcome.stderr)
+        # 最小のポートが最大より大きい区間（整形式でない範囲）は、呼び出しの範囲の列に書いても拒否する。
         data = copy.deepcopy(self.data)
         d = data["corpus"]["inputs"][0]["definitions"][5]
-        d["scope"]["inScope"]["surface"]["body"]["bind"]["expr"]["call"]["callee"]["primName"]["ranges"] = [INVERTED]
+        d["scope"]["inScope"]["surface"]["body"]["bind"]["expr"]["call"]["callee"]["primName"]["ranges"] = [{"fixed": INVERTED}]
         outcome, _ = self.run_tool("desugarDiff", data)
         self.assertEqual(outcome.returncode, 2, outcome.stdout)
-        self.assertIn("range is not well formed or not canonical", outcome.stderr)
-        # 保持する要求の型は型として書く。L40.3c より前の、型の名前の文字列を書いた入力は読まない。
+        self.assertIn("range is not well-formed and canonical", outcome.stderr)
+        # 保持する要求の型は型として書く。型の名前の文字列を書いた旧の入力は読まない。
         data = copy.deepcopy(self.data)
-        data["builtins"]["inputs"][0]["valContents"][0]["content"] = "104:[]"
-        outcome, _ = self.run_tool("builtinCheck", data)
+        data["builtins"]["inputs"][0]["valContents"] = [{"name": REQUEST_IN, "content": "104:[]"}]
+        outcome, _ = self.run_tool("surfaceCheck", data)
         self.assertEqual(outcome.returncode, 2, outcome.stdout)
-        self.assertIn("unknown type constructor", outcome.stderr)
+        self.assertIn("unexpected exchange field: valContents", outcome.stderr)
         # 旧版の入力に必須の判定の入力を置かせない。
         data = copy.deepcopy(self.data)
         data["corpus"]["version"] = 14
@@ -499,25 +478,10 @@ class RangeExchangeTests(unittest.TestCase):
         self.assertEqual(outcome.returncode, 2)
 
 
-def with_explicit_ranges(value):
-    """Surface 14 の名前の原子・不透明型・組み込みの呼び出しに明示の Top と空の範囲の列を書いた Surface 15 の形。"""
-    if isinstance(value, list):
-        return [with_explicit_ranges(v) for v in value]
-    if not isinstance(value, dict):
-        return value
-    out = {k: with_explicit_ranges(v) for k, v in value.items()}
-    if list(out) == ["name"] and isinstance(out["name"], dict) and "value" in out["name"]:
-        out["name"] = {**out["name"], "ix": {"fixed": TOP}}
-    if list(out) == ["opaque"] and isinstance(out["opaque"], dict) and "name" in out["opaque"]:
-        out["opaque"] = {**out["opaque"], "ix": {"fixed": TOP}}
-    for key in ("prim", "primName"):
-        if list(out) == [key] and isinstance(out[key], dict) and "tys" in out[key]:
-            out[key] = {**out[key], "ranges": []}
-    return out
 
 
 class IntervalSurfaceVersionTests(unittest.TestCase):
-    """区間解析の独立交換（intervalDiff）が埋め込みの Surface 15 を読む。範囲は区間解析に影響しない。"""
+    """区間解析の独立交換が現在の埋め込み Surface を読むことを確かめる。"""
 
     def setUp(self):
         self.interval = runpy.run_path(str(Path(__file__).with_name("test_interval_exchange.py")))
@@ -538,42 +502,37 @@ class IntervalSurfaceVersionTests(unittest.TestCase):
                 (saved / "report.json").write_bytes(report.read_bytes())
             (saved / "process.json").write_text(json.dumps({"exit":result.returncode,
                 "stdout":result.stdout,"stderr":result.stderr,"mode":mode},indent=2)+"\n")
-        return result, (json.loads(report.read_text()) if report.exists() else None)
+        return result, self.interval["read_interval_report"](report)
 
     def domain(self):
         # domain の profile は組み込みの呼び出し（primName）を持つ。範囲の列の欄を書き足す節点がある。
-        return self.interval["extra_fixtures"]()[2]
+        base = self.interval["extra_fixtures"]()[2]
+        # 深さで止まらないよう、test_interval_exchange.py と同じ燃料の初期値を使う。
+        self.interval["set_fuel"](base, self.interval["selected_fuel"](base))
+        return base
 
-    def test_surface15_same_analysis(self):
+    def test_current_surface_keeps_independent_analysis_and_evaluation(self):
         base = self.domain()
-        # 埋め込みの Surface に範囲の位置を持つ節点があること（全て Top の変換だけの一致を成功と数えない）。
-        explicit = with_explicit_ranges(base)
-        self.assertNotEqual(json.dumps(explicit), json.dumps(base))
-        for mode in ("analyze", "eval"):
-            with self.subTest(mode=mode):
-                old, old_report = self.run_interval(f"v14-{mode}", base, mode)
-                new = {**copy.deepcopy(explicit), "surfaceVersion": 15}
-                fresh, new_report = self.run_interval(f"v15-{mode}", new, mode)
-                # 単独の profile の受け入れの条件（全 profile の照合）は test_interval_exchange.py が受け持つ。ここでは
-                # 版14と版15の報告と終了状態が同じであること（範囲の欄は区間解析の結果を変えない）を確かめる。
-                self.assertIn(old.returncode, (0, 1), old.stderr)
-                self.assertEqual(fresh.returncode, old.returncode, fresh.stderr)
-                self.assertEqual(old_report, new_report)
-                self.assertNotIn("invalidInput", json.dumps(new_report))
+        self.assertEqual(base['surfaceVersion'], 18)
+        for mode in ('analyze', 'eval'):
+            result, report = self.run_interval(f'v18-{mode}', base, mode)
+            self.assertIn(result.returncode, (0, 1), result.stderr)
+            self.assertNotIn('invalidInput', json.dumps(report))
+            self.assertTrue(report['matched'])
 
     def test_surface_version_boundaries(self):
         base = self.domain()
-        # 版14に範囲の欄、版15に欠けた範囲の欄・範囲の変数・正規形でない範囲を置かせない。
-        cases = [("v14-ix", {**with_explicit_ranges(base), "surfaceVersion": 14}),
-                 ("v15-missing", {**copy.deepcopy(base), "surfaceVersion": 15})]
-        rvar = with_explicit_ranges(base)
-        rvar["surfaceVersion"] = 15
-        rvar["inputs"][0]["modules"][0]["definitions"][0]["params"] = [opaque_var(PATH_IN)]
-        cases.append(("v15-rvar", rvar))
+        cases = [(f'v{version}', {**copy.deepcopy(base), 'surfaceVersion': version}) for version in (14, 15, 16, 17)]
+        rvar = copy.deepcopy(base)
+        rvar['inputs'][0]['modules'][0]['definitions'][0]['params'] = [
+            {"opaque": {"name": "101:[]", "ix": {"rvar": 0}}}]
+        cases.append(('rvar', rvar))
         for label, corpus in cases:
             with self.subTest(label=label):
-                result, _ = self.run_interval(label, corpus)
+                result, report = self.run_interval(label, corpus)
                 self.assertEqual(result.returncode, 2, result.stdout)
+                if label == 'rvar':
+                    self.assertEqual(report['invalidInput'], 'range variable outside declaration')
 
 
 if __name__ == "__main__":

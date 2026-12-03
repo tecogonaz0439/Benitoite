@@ -1,0 +1,8 @@
+import Benitoite.Unofficial.Test.Property
+function fromZero(high: Integer) -> Result[Property.Gen[Integer], String]
+  bind f <- lambda(limit: Integer) return Property.integer(low: 0, high: limit) end lambda
+  return f(limit: high)
+end function
+function main() -> Unit
+  ()
+end function

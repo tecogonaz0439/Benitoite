@@ -1,0 +1,12 @@
+import Benitoite.Unofficial.IO.Console
+function need(n: Integer{v | 0 < v}) -> Unit uses Console.Write
+  Console.writeLine("need got ${n}")
+end function
+function g(x: Integer) -> Unit uses Console.Write
+  bind h <- lambda(k: Integer) return k + 1 end lambda
+  bind z: Integer{v | x < v} <- h(k: x)
+  need(n: z - x)
+end function
+function main() -> Unit uses Console.Write
+  g(x: 5)
+end function

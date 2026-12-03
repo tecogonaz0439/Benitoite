@@ -1,0 +1,7 @@
+# 子終了監視の独立レビュー依頼
+
+2026-12-02に取りまとめが依頼した範囲の要約である。C2の直接の子を終了済みなのにRSS監視失敗へ変える競合を除き、元OS終了と監視結果を別々に保存する修正を対象とする。原文の範囲と事前期待は[review-scope.json](review-scope.json)と[red-green.json](red-green.json)に保管した。
+
+確認対象は、単独のwait4所有者、Linux・Macと従来POSIXの互換、通知API不在時の安全なfallback、ps自体の故障と正常psでの根不在の区別、上限・timeout・signal・最大RSS、既存の別session子孫停止、および新しく回収済みの根へsignalしないこととする。既存子孫PID再利用一般の設計変更やMac私的APIの導入は今回の範囲から外す。
+
+成功stdoutのJSON、証明の実体、失敗ログの最終marker、既存の正規列schemaを保つことを確認する。副次ログの原指紋がpartからmerge・verifyまで残ることと、意味比較の対象を区別する。代役OSと合成資料の検査を実OS検査や本番全比較の代わりにしない。

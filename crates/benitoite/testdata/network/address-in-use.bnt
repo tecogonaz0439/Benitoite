@@ -1,5 +1,5 @@
-// spec: 01-09 ネットワークの失敗の種類（初回リリース版）
-// 設計書 03-09「失敗の種類」「サーバ」。
+// spec: 01-09 Kinds of network failures (first release)
+// 設計書 03-09「Failure kinds」「Server」。
 // 関門: OS が選んだ使用中のポートで listen と serve の Result.Error を CLI まで返す。
 import Benitoite.Unofficial.Network.Http
 import Benitoite.Unofficial.IO.Console

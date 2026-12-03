@@ -1,0 +1,35 @@
+function keepInteger8(x: Integer8) -> Integer8{v | -128s8 <= v and v <= 127s8}
+  return x
+end function
+
+function keepInteger16(x: Integer16) -> Integer16{v | -32768s16 <= v and v <= 32767s16}
+  return x
+end function
+
+function keepInteger32(x: Integer32) -> Integer32{v | -2147483648s32 <= v and v <= 2147483647s32}
+  return x
+end function
+
+function keepInteger64(x: Integer64) -> Integer64{v | -9223372036854775808s64 <= v and v <= 9223372036854775807s64}
+  return x
+end function
+
+function keepByte(x: Byte) -> Byte{v | 0u8 <= v and v <= 255u8}
+  return x
+end function
+
+function keepUnsignedInteger16(x: UnsignedInteger16) -> UnsignedInteger16{v | 0u16 <= v and v <= 65535u16}
+  return x
+end function
+
+function keepUnsignedInteger32(x: UnsignedInteger32) -> UnsignedInteger32{v | 0u32 <= v and v <= 4294967295u32}
+  return x
+end function
+
+function keepUnsignedInteger64(x: UnsignedInteger64) -> UnsignedInteger64{v | 0u64 <= v and v <= 18446744073709551615u64}
+  return x
+end function
+
+function main() -> Unit
+  ()
+end function

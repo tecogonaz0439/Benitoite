@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-03",
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "tree": "498a7086df56c14e50801f92925781d4a398b79f",
+  "original_input": {
+    "path": "../../r10b/r10b.26/probes/pos_effect.bnt",
+    "bytes": 269,
+    "sha256": "f5232a0d4901db93f9f00f5c42a1b2450d750c47e51e0adac2c4fefe5541f9f7"
+  },
+  "published_input": "pos_effect.bnt",
+  "method": "中央の既存 C3 生成物へ単入力用の補助 driver をリンクし、既存の交換入口と回答器で照合。製品・クレート・Lean の再ビルドと正式全比較の再実行は行っていない。",
+  "export_exit": 0,
+  "answer_exit": 0,
+  "final_lean_exit": 0,
+  "final_result_ok": true,
+  "initial_stage": "collected",
+  "initial_result_ok": false,
+  "queries": 6,
+  "proved": 4,
+  "unproved": 2,
+  "response_usage": {
+    "used": 1,
+    "unused": 3,
+    "unproved": 2
+  },
+  "selected_bodies": [
+    {
+      "priority": 0,
+      "path": [
+        0,
+        0,
+        1
+      ],
+      "candidate": {
+        "operatorRelations": true,
+        "closeValues": true,
+        "bindingMode": "related"
+      }
+    },
+    {
+      "priority": 0,
+      "path": [
+        0,
+        1,
+        1
+      ],
+      "candidate": {
+        "operatorRelations": true,
+        "closeValues": true,
+        "bindingMode": "related"
+      }
+    }
+  ],
+  "added_to_formal_counts": false,
+  "original_evidence": {
+    "pos359-rust-observation.json": {
+      "bytes": 45,
+      "sha256": "c3edcee5d580cad7d8decbe74c4b3ce3e54ea2f6e3f451e2814b108b4d27c0b0"
+    },
+    "pos359-proof-status.json": {
+      "bytes": 42839,
+      "sha256": "0b1ad144143aec0526bfb5ab9a2506ca14ed9a3cc4368ff9c5c7d20babde40f9"
+    },
+    "pos359-lean-result.json": {
+      "bytes": 19040,
+      "sha256": "77bacc1878ebe2b67a7d8e80029ceaacb549a41a0bd20ee2e9d1845a01e2bfbe"
+    }
+  }
+}

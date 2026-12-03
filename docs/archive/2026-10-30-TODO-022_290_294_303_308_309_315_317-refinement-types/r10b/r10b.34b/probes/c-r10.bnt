@@ -1,0 +1,10 @@
+record P
+  a: Integer
+end record
+function f(x: Integer) -> P
+ bind y <- x + 1
+ return P(a: y)
+end function
+function main() -> Unit
+  ()
+end function

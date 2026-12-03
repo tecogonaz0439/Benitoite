@@ -62,6 +62,12 @@ public function appendSteps[T](left: ShrinkStep[T], right: function() -> ShrinkS
 Appends a deferred sequence; reaching left's Done returns a Skip before calling right.
 
 ```benitoite
+public function refineShrinker[A, B](base: Shrinker[A], narrow: function(value: A) -> Result[B, Refinement.CheckError], widen: function(value: B) -> A) -> Shrinker[B]
+```
+
+Keeps only candidates accepted by narrow; rejected candidates remain bounded Skip steps.
+
+```benitoite
 public record Config
   seed: Integer
   trials: Integer
@@ -118,7 +124,7 @@ public function both[A, B](left: Gen[A], right: Gen[B]) -> Gen[Pair[A, B]]
 Generates left then right, passing the next random state and the same size.
 
 ```benitoite
-public function integer(low: Integer, high: Integer) -> Result[Gen[Integer], String]
+public function integer(low: Integer, high: Integer) -> Result[Gen[Integer{x | low <= x and x <= high}], String]
 ```
 
 Inclusive bounds, with deliberate bias to zero and endpoints; not uniform.
@@ -146,6 +152,19 @@ public function list[T](element: Gen[T]) -> Gen[List[T]]
 ```
 
 Generates 0..size elements, passing the same size to each element generator. Direct run requires size in 0..10000.
+
+```benitoite
+public function listOfLength[T](element: Gen[T], minimum: Integer, maximum: Integer) -> Result[Gen[List[T]{xs | minimum <= List.length(xs) and List.length(xs) <= maximum}], String]
+```
+
+Generates minimum..maximum elements independently of size; invalid bounds fail at construction.
+Passes size unchanged to each element generator.
+
+```benitoite
+public function stringOfLength(minimum: Integer, maximum: Integer) -> Result[Gen[String{s | minimum <= String.characterCount(s) and String.characterCount(s) <= maximum}], String]
+```
+
+Generates valid Unicode scalars with an inclusive character count, independently of size.
 
 ```benitoite
 public function option[T](element: Gen[T]) -> Gen[Option[T]]

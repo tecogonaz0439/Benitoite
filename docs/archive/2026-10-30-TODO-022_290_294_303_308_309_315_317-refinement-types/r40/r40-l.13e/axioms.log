@@ -1,0 +1,41 @@
+Host key fingerprint is: SHA256:SavVrmpOWjge1eBleK2XsVyLSsX5xPfaKar2EvlxvL8
++--[ED25519 256]--+
+|                 |
+|       . o o     |
+|      o = * + .  |
+|     . B B O o . |
+|      o S O +   .|
+|     o + * . o o.|
+|    + + . + o.o..|
+|   . *.  + ....  |
+|    ooo.o.+o  .E.|
++----[SHA256]-----+
+Host key fingerprint is: SHA256:SavVrmpOWjge1eBleK2XsVyLSsX5xPfaKar2EvlxvL8
++--[ED25519 256]--+
+|                 |
+|       . o o     |
+|      o = * + .  |
+|     . B B O o . |
+|      o S O +   .|
+|     o + * . o o.|
+|    + + . + o.o..|
+|   . *.  + ....  |
+|    ooo.o.+o  .E.|
++----[SHA256]-----+
+'Benitoite.Release.Refinement.preservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.steps_preservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.progress' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.step_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.initial_typing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.step_target_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.reachable_target_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.reachable_target_sound_event' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.effect_soundness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.effect_soundness_noLamNames' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckAccept.checkProgramAccepted_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+A-L PASS: 2 modules, 3262 declarations; axioms ⊆ [propext, Classical.choice, Quot.sound]
+[remote-lake] host-wait=1s
+[remote-lake] sync=0s run=2s rc=0 host=mpgz690edgew
+rc=0

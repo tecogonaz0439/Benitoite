@@ -1,0 +1,41 @@
+[rtk] /!\ No hook installed — run `rtk init -g` for automatic token savings
+Benitoite.Release.Refinement.ExternalRangeWitness.fully_typed_counterexample :
+  ExternalRangeWitness.program.WellFormed ∧
+    ExternalRangeWitness.program.WellTyped ExternalRangeWitness.witnessBuiltins ∧
+      ExternalRangeWitness.program.EffectsOk ExternalRangeWitness.witnessBuiltins ∧
+        Builtins.CoreAssumptions ExternalRangeWitness.program ExternalRangeWitness.witnessBuiltins ∧
+          StateTy ExternalRangeWitness.program ExternalRangeWitness.witnessBuiltins ExternalRangeWitness.environment
+              ExternalRangeWitness.source ∧
+            Step ExternalRangeWitness.program ExternalRangeWitness.witnessBuiltins ExternalRangeWitness.environment
+                ExternalRangeWitness.source none ExternalRangeWitness.destination ∧
+              ¬StateTy ExternalRangeWitness.program ExternalRangeWitness.witnessBuiltins
+                  ExternalRangeWitness.environment ExternalRangeWitness.destination
+'Benitoite.Release.Refinement.ExternalRangeWitness.fully_typed_counterexample' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.ExternalRangeWitness.preservation_obstruction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.ExternalRangeWitness.witness_core' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.ExternalRangeWitness.source_typed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.ExternalRangeWitness.program_wf' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.ExternalRangeWitness.signature_wf' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.ExternalRangeWitness.source_prepared' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.ExternalRangeWitness.response' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ExternalRangeWitness.witness_delta_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.ExternalRangeWitness.witness_io_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+[lake-locked] wait=0s run=0s rc=0

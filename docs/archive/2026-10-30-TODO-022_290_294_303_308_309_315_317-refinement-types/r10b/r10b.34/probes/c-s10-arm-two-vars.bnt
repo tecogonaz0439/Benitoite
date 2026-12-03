@@ -1,0 +1,14 @@
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+function idT[T](x: T) -> T
+  return x
+end function
+function sample[range R: path, range Q: path](values: Option[Scope.PathIn[Q]]) -> Unit uses File.Read[R]
+  match values with
+    case Option.Some(p) -> bind _ <- File.readTextIn(path: p)
+    case Option.None -> ()
+  end match
+end function
+function main() -> Unit
+  ()
+end function

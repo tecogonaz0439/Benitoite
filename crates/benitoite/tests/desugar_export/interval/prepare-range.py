@@ -1,4 +1,4 @@
-"""実交換と独立期待値をX02・X03b用に保存する。Lean/VMの比較は実行しない。"""
+"""実交換と独立期待値を区間解析と VM の比較用に保存する。この台本は比較を実行しない。"""
 import argparse
 import hashlib
 import json
@@ -11,6 +11,8 @@ DIRECTORY = Path(__file__).resolve().parent
 
 def prepare(source):
     corpus = json.loads((source / "corpus.json").read_text())
+    if corpus["version"] != 21:
+        raise ValueError("Range input requires corpus version 21")
     metadata = json.loads((source / "range-bindings.json").read_text())
     bindings = {i["name"]: i for i in metadata["inputs"]}
     definitions = {}
@@ -69,8 +71,8 @@ def prepare(source):
                 case["definitions"][role]["intervalObservation"] = {
                     "key": definition["matches"][0], "component": "normal", "excludeReturned": True}
                 # Errorのreturnは関数のreturned成分には残る。成功側のnormalとは区別する。
-    return {"version": 1, "profile": "range", "surfaceVersion": 15, "traversalVersion": 1,
-            "status": "A18aの比較入力。X01のinterval-corpusへの接続・X02の全比較・X03bのVM比較は未実施",
+    return {"version": 1, "profile": "range", "surfaceVersion": 17, "traversalVersion": 1,
+            "status": "Range の実交換と独立期待値。入力の準備だけを行い、全件の interval-corpus への接続・区間解析の比較・VM の比較は行わない。",
             "sourceHashes": {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(source.glob("*.bnt"))},
             "definitions": list(definitions.values()), "cases": expected["cases"]}
 

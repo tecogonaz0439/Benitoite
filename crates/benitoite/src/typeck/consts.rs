@@ -1,4 +1,4 @@
-//! 定数の形・型・値の順の検査と算術の警告（設計書 02-05「定数の検査と評価」「警告」）。
+//! 定数の形・型・値の順の検査と算術の警告（設計書 02-05「Constant checking and evaluation」「Warnings」）。
 mod key;
 #[cfg(test)]
 mod width_tests;
@@ -6,7 +6,8 @@ mod width_tests;
 use super::{
     context::{Body, fixed, reason},
     decls::{Decls, Scope},
-    infer::{Constraint, ReasonKind},
+    generate::flow_with_reason_value,
+    infer::{ReasonKind, ValueCtxEntry},
 };
 use crate::base::decimal::DecimalError;
 use crate::base::format::{FormatSpec as RuntimeFormatSpec, FormatValue};
@@ -21,7 +22,7 @@ use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet};
 use std::mem::size_of;
 
-/// 型やリテラルの誤りがある式は評価しない（設計書 02-05「定数の検査と評価」）。
+/// 型やリテラルの誤りがある式は評価しない（設計書 02-05「Constant checking and evaluation」）。
 pub(super) fn prevents_evaluation(diagnostic: &crate::diag::Diagnostic) -> bool {
     diagnostic.is_error()
 }
@@ -61,21 +62,48 @@ pub(super) fn check(d: &mut Decls<'_>) {
                 continue;
             }
             let before = d.diagnostics.len();
-            let Some(module) = d.resolved.bindings.get(id).map(|binding| binding.module) else {
-                continue;
+            let mut ctx = match Body::for_definition(d, id, Scope::default(), s.clone()) {
+                Ok(ctx) => ctx,
+                Err(error) => {
+                    d.report_body_error(error);
+                    continue;
+                }
             };
-            let mut ctx = Body::new(d, module, Scope::default(), s.clone());
+            if let Some(limit) = ctx.proof_limit() {
+                ctx.decls
+                    .out
+                    .selected_constant_proof_steps
+                    .insert(id, limit);
+            }
             ctx.effect = fixed(EffectSet::empty());
             ctx.ret = None;
+            // 定数の値も利用者の値である。本体と同じ根の事実から文脈を始め、
+            // 篩の位置への流れを見落とさない。
+            ctx.push_value_context(ValueCtxEntry::Fact(crate::types::refine::Pred::True));
             let ty = ctx.expr(&c.value);
             let mut r = reason(c.value.span(), ReasonKind::ConstValue);
             r.related = Some(c.ty.span());
             r.int_literal = super::generate::integer_literal(&ctx, &c.value);
-            ctx.add(Constraint::Equal {
-                expected: super::context::lift(&s.ret),
-                found: ty,
-                reason: r,
-            });
+            // 定数の値は宣言の型へ流す（S/Rules.lean の E_Const と
+            // S/CheckInfer.lean の定数の腕の coerceExpr）。値の式なら値の項を
+            // 義務へ渡し、E_Refine の述語を値について判定する。等号で結ぶと
+            // 値の項を渡せず、リテラル `1` の `0 < v` を閉じた評価で証明できない。
+            let to = super::context::lift(&s.ret);
+            // 宣言の型にも値の型にも篩が無いと確定していれば、解いた後の選別は
+            // この流れを義務にしない（`finish_refine_obligations` の両側の篩の検査）。
+            // 義務と値の項を作らず、値の流れだけを置く。宣言の型は `Ty` から作るので
+            // 型変数を含まず、値の型は解けた後でなければ篩の有無が決まらないので、
+            // 型変数が残る流れは従来どおり義務を作る
+            // （行き先に篩がないことだけを理由に除かない）。
+            let refine_free = !to.has_refinement()
+                && !ctx.solver.unresolved_type(&ty)
+                && !ctx.solver.has_refinement_reachable(&ty);
+            if refine_free {
+                super::generate::flow_without_obligation(&mut ctx, ty, to, r);
+            } else {
+                let value = super::refine_value::value_candidate(&ctx, &c.value);
+                flow_with_reason_value(&mut ctx, ty, to, r, value);
+            }
             ctx.solve();
             ctx.check_type_limits(c.value.span());
             let valid = !ctx.diagnostics.iter().any(prevents_evaluation)
@@ -87,7 +115,7 @@ pub(super) fn check(d: &mut Decls<'_>) {
             }
         }
     }
-    // 依存先が失敗した定数は後続へ渡さない。参照の循環は名前解決が拒む（02-04「宣言の検査」）。
+    // 依存先が失敗した定数は後続へ渡さない。参照の循環は名前解決が拒む（02-04「Declaration checks」）。
     let mut failed = BTreeSet::new();
     let mut budget = EvalBudget::traced();
     while !pending.is_empty() {
@@ -174,6 +202,8 @@ fn contains_param(ty: &Ty) -> bool {
                 || contains_param(&f.ret)
                 || !f.effects.vars.is_empty()
         }
+        // 型パラメータは基の型にだけ現れる。
+        Ty::Refined(r) => contains_param(r.base()),
     }
 }
 pub(super) fn std_call(d: &Decls<'_>, e: &Expr, name: &str) -> bool {
@@ -183,7 +213,7 @@ pub(super) fn std_call(d: &Decls<'_>, e: &Expr, name: &str) -> bool {
     let Some(id) = d.reference(n.id) else {
         return false;
     };
-    Some(id) == d.resolved.stdlib(name)
+    d.index.standard_names(id).contains(&name)
 }
 fn collection_call(d: &Decls<'_>, e: &Expr) -> bool {
     [
@@ -196,7 +226,7 @@ fn collection_call(d: &Decls<'_>, e: &Expr) -> bool {
     .any(|s| std_call(d, e, s))
 }
 // 誤りの式は前段で報告済みであり、定数の形の診断を重ねない。評価ではUnavailableになる
-// （設計書 02-04「位置の式の事前展開」）。
+// （設計書 02-04「Pre-expansion of source location expressions」）。
 fn bad_shape(d: &Decls<'_>, e: &Expr) -> Option<Span> {
     match e {
         Expr::Lit(_) | Expr::Unit(_) | Expr::Error(_) => None,
@@ -281,7 +311,7 @@ fn dependencies(d: &Decls<'_>, e: &Expr) -> Vec<BindingId> {
     deps
 }
 
-// 定数の検査で作る値の総量を 64 MiB に制限する（設計書 02-05「定数の検査と評価」）。
+// 定数の検査で作る値の総量を 64 MiB に制限する（設計書 02-05「Constant checking and evaluation」）。
 const CONST_EVAL_BUDGET: usize = 67_108_864;
 
 #[derive(Clone, Copy)]
@@ -294,7 +324,7 @@ impl Default for EvalLimits {
     fn default() -> Self {
         Self {
             // 検査時だけ実行時より大きい値を作らないよう、実行時と上限を揃える
-            // （設計書 02-09「一つの操作で作る値の大きさの上限」）。
+            // （設計書 02-09「Single-operation value size limits」）。
             string_bytes: crate::runtime::MAX_STRING_BYTES,
             list_len: crate::runtime::MAX_LIST_LEN,
             budget: CONST_EVAL_BUDGET,
@@ -442,7 +472,7 @@ fn eval(d: &Decls<'_>, e: &Expr, budget: &mut EvalBudget) -> EvalResult {
         | Expr::Error(_) => Err(EvalError::Unavailable),
     }
 }
-/// 取得不能と資源上限を、不良な定数式から区別する（設計書 02-05「定数の検査と評価」）。
+/// 取得不能と資源上限を、不良な定数式から区別する（設計書 02-05「Constant checking and evaluation」）。
 pub(super) enum ConstKnowledge {
     Known {
         value: V,
@@ -560,7 +590,7 @@ fn eval_call(d: &Decls<'_>, c: &CallExpr, budget: &mut EvalBudget) -> EvalResult
         }
         return Ok(V::Set(entries.into_iter().map(|(k, _, _)| k).collect()));
     }
-    // 警告だけに使う標準関数も、名前の綴りでなく束縛を照合する（02-05「警告」）。
+    // 警告だけに使う標準関数も、名前の綴りでなく束縛を照合する（02-05「Warnings」）。
     budget.slots(c.args.len(), c.span)?;
     if let Some((width, operation)) = integer_call(d, c) {
         let a = standard_argument(
@@ -588,7 +618,7 @@ fn eval_call(d: &Decls<'_>, c: &CallExpr, budget: &mut EvalBudget) -> EvalResult
     Err(EvalError::Unavailable)
 }
 // 名前付きのソース順から引数の位置を推測しない。標準の束縛を照合した呼び出しだけで
-// 宣言の名前を使う（設計書 02-05「定数の検査と評価」「警告」）。
+// 宣言の名前を使う（設計書 02-05「Constant checking and evaluation」「Warnings」）。
 pub(super) fn standard_argument<'a>(c: &'a CallExpr, index: usize, name: &str) -> Option<&'a Expr> {
     if c.args.iter().any(|a| matches!(a, Arg::Named(_))) {
         c.args
@@ -608,7 +638,7 @@ enum IntegerCall {
 }
 
 // 候補の選択と評価で同じ解決済みの束縛・幅を使う。別名は解決後に同一となるが、
-// 関数値・穴・パイプの呼び出しは直接の標準束縛ではない（設計書 02-05「警告」）。
+// 関数値・穴・パイプの呼び出しは直接の標準束縛ではない（設計書 02-05「Warnings」）。
 fn integer_call(
     d: &Decls<'_>,
     c: &CallExpr,
@@ -1066,7 +1096,7 @@ fn list_spans(d: &Decls<'_>, e: &Expr, map: bool) -> Vec<Span> {
     }
 }
 // 型の付いた Pair の構築だけは値が定数式でなくても鍵を調べる。普通の関数の第1引数を
-// 鍵とみなすと、定数式でない鍵にも警告してしまう（設計書 02-05「警告」）。
+// 鍵とみなすと、定数式でない鍵にも警告してしまう（設計書 02-05「Warnings」）。
 fn known_key(
     d: &Decls<'_>,
     e: &Expr,
@@ -1268,6 +1298,10 @@ pub(super) fn warnings(ctx: &mut Body<'_, '_>, block: &Block) {
                 if span == e.span() && condition != super::text::DIVISION_BY_ZERO =>
             {
                 if let Some(ty) = ctx.expr_types.get(e.id()) {
+                    // 演算子の結果は篩型になる（設計書 02-05「Determining refinement layers」）。警告は幅の名前だけを
+                    // 出すので、基の型へ落として表示する。
+                    let shown =
+                        super::generate::erase_refinements(ty).unwrap_or_else(|| ty.clone());
                     ctx.decls.interval.warnings.constant(
                         e.id(),
                         super::interval::arithmetic::Cause::Overflow,
@@ -1275,7 +1309,7 @@ pub(super) fn warnings(ctx: &mut Body<'_, '_>, block: &Block) {
                     );
                     diagnostics.push(
                         DiagBuilder::new(DiagCode::W0402)
-                            .arg("ty", ctx.show_type(ty))
+                            .arg("ty", ctx.show_type(&shown))
                             .primary(span)
                             .build(),
                     );
@@ -1409,7 +1443,7 @@ fn eval_name(d: &Decls<'_>, n: &NameExpr, budget: &mut EvalBudget) -> EvalResult
     if let Some(v) = d.out.consts.get(id) {
         if budget.trace && !budget.origins.contains(&id) {
             // BTreeSetの節点・辺の保存領域を保守的に数える。推移的な集合は保存しない
-            // （設計書 02-05「定数の検査と評価」）。
+            // （設計書 02-05「Constant checking and evaluation」）。
             budget.charge(64, n.span)?;
             budget.origins.insert(id);
         }
@@ -1462,7 +1496,7 @@ fn eval_interp(d: &Decls<'_>, i: &InterpExpr, budget: &mut EvalBudget) -> EvalRe
 }
 
 // 実行時と同じ本体で全長を算定し、予算を検査してから確保する
-// （設計書 02-05「定数の検査と評価」）。
+// （設計書 02-05「Constant checking and evaluation」）。
 // 型検査を通った書式では、decode・prepare・parts の失敗と未対応の値の分岐には
 // 到達しない。EvalError に内部の誤りを表す手段がないため、Unavailable へまとめる。
 fn format_value(
@@ -1617,7 +1651,7 @@ mod tests {
     // テストの失敗は panic で表す。ソースの準備の失敗もテストの失敗である。
     #![allow(clippy::expect_used, clippy::panic)]
     // 小さい上限を評価器に渡し、実際の連結と値の複製が拒否する境界を確かめる。
-    // 1 GiB の値をテストで作らないための、T7 で指定された評価器の単体テストである。
+    // 1 GiB の値を作らず、評価器が上限を超える要求を拒否することを確かめる。
     use super::*;
     use crate::base::{BytePos, FileId};
 
@@ -1741,14 +1775,14 @@ mod tests {
 
     #[test]
     fn single_value_limits_allow_the_boundary_and_reject_the_next_size() {
-        // spec: 01-06 定数の型（初回リリース版）
+        // spec: 01-06 Constant types (first release)
         let span = Span {
             file: FileId(0),
             start: BytePos(0),
             end: BytePos(1),
         };
         for (string_bytes, list_len, string_ok, list_ok) in
-            [(4, 2, true, true), (3, 1, false, false)]
+            [(4, 2, true, true), (3, 2, false, true), (4, 1, true, false)]
         {
             let limits = EvalLimits {
                 string_bytes,
@@ -1809,7 +1843,7 @@ mod tests {
 
     #[test]
     fn duplicate_key_warning_stops_at_the_second_key_when_budget_is_exhausted() {
-        // spec: 01-06 定数の型（初回リリース版）
+        // spec: 01-06 Constant types (first release)
         // 関門: fromList 全体の予算を守る。鍵ごとに予算を作り直す退行と、超過後に
         // 調査を再開する退行を捕まえる。既存の W0403 のテストは予算の境界を扱わない。
         with_const_expr(
@@ -1839,7 +1873,7 @@ mod tests {
 
     #[test]
     fn spread_list_checks_the_length_after_expansion() {
-        // spec: 01-06 定数の型（初回リリース版）
+        // spec: 01-06 Constant types (first release)
         // 関門: 展開後の全長を制限する。元のリストと展開元だけを検査する退行を捕まえる。
         // 既存の上限テストは値の複製だけを扱い、展開の組み立てには届かない。
         with_const_expr("const xs: List[Integer] = [1, ..[2, 3]]\n", |d, e| {
@@ -1901,7 +1935,7 @@ mod tests {
 
     #[test]
     fn interpolation_counts_the_output_once() {
-        // spec: 01-06 定数の型（初回リリース版）
+        // spec: 01-06 Constant types (first release)
         // 関門: 最終文字列と段の値が収まる予算で補間できることを守る。
         // 各段の累積長を重ねて数える退行を捕まえる。上限のテストとは別の契約である。
         let fragment = "a".repeat(256);

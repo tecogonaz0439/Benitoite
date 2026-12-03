@@ -1,0 +1,11 @@
+../docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10-p.01/LocalControl.lean:117:29: error(lean.invalidDottedIdent): Invalid dotted identifier notation: The expected type of `.rejected` could not be determined
+
+Hint: Using one of these would be unambiguous:
+  [apply] `Interval.OperationResult.rejected`
+  [apply] `RefinementCheck.rejected`
+  [apply] `String.Slice.Pattern.SearchStep.rejected`
+  [apply] `Std.Iterators.Types.TakeWhile.PlausibleStep.rejected`
+  [apply] `CertificateScan.Evidence.rejected`
+  [apply] `Check.ErrorKind.rejected`
+  [apply] `CheckInfer.Failure.rejected`
+  [apply] `Decision.rejected`

@@ -1,0 +1,22 @@
+type Pos = Integer{v | 0 < v}
+function need(n: Pos) -> Unit
+  ()
+end function
+function takesPos(value: Pos) -> Unit
+  ()
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+function take(n: Integer, f: function(x: Integer{v | v < n}) -> Unit) -> Unit
+  ()
+end function
+function apply[T](x: T, f: function(value: T) -> Unit) -> Unit
+  f(value: x)
+end function
+function f() -> Unit
+  apply(x: 0, f: takesPos)
+end function
+function main() -> Unit
+  ()
+end function

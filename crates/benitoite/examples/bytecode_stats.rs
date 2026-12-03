@@ -1,9 +1,9 @@
 //! スクリプトをコンパイルし、バイトコードの大きさを表示する開発用の道具。
 //!
-//! 性能の測定（設計書 07-02「測る項目」の命令の長さ）で、各ベンチマークのバイトコードの大きさを記録するために使う。
+//! 性能の測定（設計書 07-02「Metrics」の命令の長さ）で、各ベンチマークのバイトコードの大きさを記録するために使う。
 //! 使い方: `cargo run --release --example bytecode_stats -- <スクリプト>`
 //! 出力は一行で、利用者のコード（`ProtoOrigin` の `User` で始まる原型）と全体（prelude と値として使う組み込みの関数を含む）の
-//! 原型の数・命令の数・定数の数を示す。1 命令は 8 バイトである（設計書 02-07「命令」）。
+//! 原型の数・命令の数・定数の数を示す。1 命令は 8 バイトである（設計書 02-07「Instructions」）。
 
 use std::path::Path;
 use std::process::ExitCode;
@@ -90,7 +90,7 @@ fn main() -> ExitCode {
             return ExitCode::from(3);
         }
     };
-    let compiled = match compile(&core, checked.sources) {
+    let compiled = match compile(&core, checked.sources, &program.types.narrowed) {
         Ok(compiled) => compiled,
         Err(CompileError::Limit(diagnostics)) => {
             eprintln!("{}: {diagnostics:?}", text::COMPILE_ERROR);

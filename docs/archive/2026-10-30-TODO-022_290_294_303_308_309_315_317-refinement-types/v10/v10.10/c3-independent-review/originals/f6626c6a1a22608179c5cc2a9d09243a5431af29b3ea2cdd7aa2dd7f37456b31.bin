@@ -1,0 +1,6 @@
+// spec: 01-06 型の推論と型注釈
+import Benitoite.Unofficial.IO.Console
+
+function main() -> Unit uses Console.Write
+  return Console.writeLine("not an integer" + 1)
+end function

@@ -1,0 +1,8 @@
+import Benitoite.Unofficial.NonEmptyList
+function use(ne: NonEmptyList.NonEmptyList[Integer], f: function(value: Integer) -> Integer) -> Unit
+  bind mapped: List[Integer]{r | List.length(r) = List.length(ne)} <- NonEmptyList.map(value: ne, f: f)
+  ()
+end function
+function main() -> Unit
+  ()
+end function

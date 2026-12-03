@@ -1,5 +1,5 @@
 //! テストの実行器が処理する `Assert.Check` の操作
-//! （設計書 02-11「テストの実行」、06-04「期待の確認」「結果の報告」）。
+//! （設計書 02-11「Test execution」、06-04「Checking expectations」「Reporting results」）。
 //! どの言語のハンドラも処理しなかった `Assert` の操作を、VM は送り出しの列に置かずに `evaluate` へ渡す。
 
 use std::collections::{HashMap, HashSet};
@@ -12,7 +12,7 @@ use crate::resolve::BindingKind;
 use crate::types::{AdtTable, Ty};
 use crate::vm::{FrameRecord, InstrRef, SpawnRecord};
 
-/// `Assert.Check` の四つの操作（06-04「期待の確認」）。
+/// `Assert.Check` の四つの操作（06-04「Checking expectations」）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum AssertOp {
     Equal,
@@ -41,7 +41,7 @@ type FunctionInstance = (Vec<Ty>, Option<BindingId>);
 pub struct AssertTable {
     /// 組み込みの関数の表の項目と操作の対応（`Benitoite.Assert.equal` などを `lookup_builtin` で引いたもの）
     pub ops: Vec<(BuiltinId, AssertOp)>,
-    /// `Assert.equal`・`Assert.notEqual` を呼ぶ式の span → 比べる値の型（設計書 06-04「期待の確認」）
+    /// `Assert.equal`・`Assert.notEqual` を呼ぶ式の span → 比べる値の型（設計書 06-04「Checking expectations」）
     pub value_types: HashMap<Span, Ty>,
     /// 型パラメータを含む確認の位置 → 確認を書いたトップレベルの関数。
     pub owners: HashMap<Span, BindingId>,
@@ -51,11 +51,11 @@ pub struct AssertTable {
     pub instances: HashMap<BindingId, Vec<FunctionInstance>>,
     /// 型引数に型コンストラクタを含む使用がある関数。その使用を候補に写せないので、候補の集まりが欠ける。
     pub incomplete_instances: HashSet<BindingId>,
-    /// 型の中の代数的データ型とレコードを引く表（`TypeckOutput::adts` の写し。設計書 02-05「出力」）
+    /// 型の中の代数的データ型とレコードを引く表（`TypeckOutput::adts` の写し。設計書 02-05「Output」）
     pub adts: AdtTable,
 }
 
-/// 利用者のトップレベルの関数を呼ぶ位置の型引数（設計書 02-11「テストの実行」）。
+/// 利用者のトップレベルの関数を呼ぶ位置の型引数（設計書 02-11「Test execution」）。
 #[derive(Debug)]
 pub struct CallTypeArgs {
     /// 呼ばれる関数の束縛。
@@ -77,7 +77,7 @@ pub enum AssertVerdict {
     },
 }
 
-/// 確認の失敗の記録。VM が失敗を見つけた時点で、枠を一つも降ろさないうちに作る（`StopInfo` と同じ時点。設計書 02-08「実行時エラーの情報の記録」）。
+/// 確認の失敗の記録。VM が失敗を見つけた時点で、枠を一つも降ろさないうちに作る（`StopInfo` と同じ時点。設計書 02-08「Recording runtime error information」）。
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct CheckFailure {
     pub op: AssertOp,
@@ -97,7 +97,7 @@ use crate::runtime::heap::{Value, ValueCtx};
 use crate::runtime::{Stop, list, map};
 
 impl AssertTable {
-    /// 検査を通ったプログラムから表を作る（設計書 06-04「期待の確認」）。`Assert` の操作が組み込みの関数の表か
+    /// 検査を通ったプログラムから表を作る（設計書 06-04「Checking expectations」）。`Assert` の操作が組み込みの関数の表か
     /// 標準ライブラリの名前の索引にないときは、処理系の不具合として説明の文字列を返す。
     pub fn build(checked: &CheckedProgram) -> Result<AssertTable, String> {
         let mut ops = Vec::with_capacity(OPERATIONS.len());
@@ -181,7 +181,7 @@ impl AssertTable {
     }
 }
 
-/// 確認を行う（設計書 06-04「期待の確認」）。`args` は操作の引数、`site` は操作を呼んだ命令の由来位置。
+/// 確認を行う（設計書 06-04「Checking expectations」）。`args` は操作の引数、`site` は操作を呼んだ命令の由来位置。
 /// 型パラメータを含む値の比較が失敗したときだけ `frames` で枠を取得し、`program` の原型と照合する。
 pub fn evaluate<'e>(
     ctx: &ValueCtx<'e>,
@@ -198,9 +198,9 @@ pub fn evaluate<'e>(
             if equal == (op == AssertOp::Equal) {
                 return Ok(AssertVerdict::Passed);
             }
-            // 型は呼び出しの式の span で引く（設計書 06-04「期待の確認」、02-02「合成ノードの由来位置」）。
+            // 型は呼び出しの式の span で引く（設計書 06-04「Checking expectations」、02-02「Origin spans of synthetic nodes」）。
             let ty = site.and_then(|span| table.value_types.get(&span));
-            // 成り立つ確認では枠を集めない。復元した型は値の形とも照合する（設計書 02-11「テストの実行」）。
+            // 成り立つ確認では枠を集めない。復元した型は値の形とも照合する（設計書 02-11「Test execution」）。
             let recovered = if let Some(ty) = ty.filter(|ty| has_params(ty)) {
                 Some(recover_type(
                     ctx,
@@ -236,11 +236,11 @@ pub fn evaluate<'e>(
     }
 }
 
-/// 一つの値の書き出しの上限（`…` を含む）（設計書 06-04「結果の報告」）。
+/// 一つの値の書き出しの上限（`…` を含む）（設計書 06-04「Reporting results」）。
 const MAX_RENDERED_BYTES: usize = 4096;
 
 /// 値を 03-06 の `Show.show` の形に揃えて書き出す。型が分からない位置だけを値の形から書く。
-/// 4,096 バイトを超えるときは切って `…` で終える（設計書 06-04「結果の報告」）。
+/// 4,096 バイトを超えるときは切って `…` で終える（設計書 06-04「Reporting results」）。
 pub fn render_value<'e>(
     ctx: &ValueCtx<'e>,
     table: &AssertTable,
@@ -255,7 +255,7 @@ pub fn render_value<'e>(
     // 各値の最初の仕事は、数値・真偽・単位・引用符・型名・構成子名・開き記号・形の代替表記の
     // いずれかで、必ず 1 バイト以上を書く。List・Tree・Bytes の続きも一度に一要素だけを進める。
     // したがって、辿る値の数は出力の上限で抑えられる。構成子の引数の数は宣言で決まる
-    // （設計書 06-04「結果の報告」）。上限ちょうどの値を切らないため、超えたことが分かるまで書く。
+    // （設計書 06-04「Reporting results」）。上限ちょうどの値を切らないため、超えたことが分かるまで書く。
     while out.len() <= MAX_RENDERED_BYTES {
         let Some(work) = stack.pop() else {
             break;
@@ -351,9 +351,9 @@ pub fn render_value<'e>(
     Ok(out)
 }
 
-/// 実行器だけが使う報告の表記（設計書 02-10「文言の言語」）。
+/// 実行器だけが使う報告の表記（設計書 02-10「Message language」）。
 pub(crate) mod text {
-    /// `Failed` の `message` の前置き。操作の名前を続ける（設計書 06-04「期待の確認」）
+    /// `Failed` の `message` の前置き。操作の名前を続ける（設計書 06-04「Checking expectations」）
     pub const ASSERTION_FAILED: &str = "assertion failed: ";
     /// 型を復元できない構成子。`{tag}` は型の宣言の中の位置（0 から数える）。
     pub const UNKNOWN_CONSTRUCTOR: &str = "<constructor #{tag} of an unknown type>";
@@ -462,7 +462,7 @@ impl Collector<'_> {
     }
 
     /// 呼び出しが `Assert.equal`・`Assert.notEqual` の操作を名前で指すなら、比べる値の型（名前のノードの
-    /// 最初の型引数）を返す（設計書 06-04「期待の確認」）。
+    /// 最初の型引数）を返す（設計書 06-04「Checking expectations」）。
     fn compared_type(&self, call: &ast::CallExpr) -> Option<Ty> {
         let mut callee = &*call.callee;
         while let Expr::Paren(p) = callee {
@@ -499,7 +499,7 @@ impl Collector<'_> {
             })
             .collect::<Option<Vec<_>>>();
         let Some(args) = args else {
-            // 一部の使用を落とすと、残る候補だけで誤った型に決まる（設計書 02-11「テストの実行」）。
+            // 一部の使用を落とすと、残る候補だけで誤った型に決まる（設計書 02-11「Test execution」）。
             self.incomplete_instances.insert(binding);
             return None;
         };
@@ -586,7 +586,7 @@ impl Collector<'_> {
             Expr::Unary(e) => self.expr(&e.operand),
             Expr::Pipe(e) => {
                 // 脱糖はパイプの展開の計算の由来位置をパイプの式全体にするので、その span も鍵にする
-                // （02-02「合成ノードの由来位置」）。
+                // （02-02「Origin spans of synthetic nodes」）。
                 if let Expr::Call(call) = &*e.rhs {
                     self.comparison(call, e.span);
                     self.call(&call.callee, e.span);
@@ -650,14 +650,14 @@ impl Collector<'_> {
 // ---------------- 型パラメータの復元 ----------------
 
 // 枠が消えた呼び出しは、全使用箇所の型引数を辿って候補を作る。循環や多数の実体で報告が
-// 長引かないよう、探索の段数と項目数を制限する（設計書 02-11「テストの実行」）。
+// 長引かないよう、探索の段数と項目数を制限する（設計書 02-11「Test execution」）。
 const MAX_INSTANCE_DEPTH: usize = 8;
 const MAX_INSTANCES: usize = 64;
 const MAX_FIT_STEPS: usize = 4096;
 
 // 確認が関数の本体に直接あるときだけ枠から置き換え、続きは直接の呼び出し元の枠に限る。
 // 枠を失った段やラムダでは全使用箇所の候補へ進み、左右の形に合う型が一つのときだけ使う。
-// 形の照合だけでは、別の起動の型の取り違えを防げない（設計書 02-11「テストの実行」）。
+// 形の照合だけでは、別の起動の型の取り違えを防げない（設計書 02-11「Test execution」）。
 fn recover_type<'e>(
     ctx: &ValueCtx<'e>,
     table: &AssertTable,
@@ -737,7 +737,7 @@ fn recover_type<'e>(
 
 // 型引数の中のパラメータは、その名前を書いた関数の実体で置き換え、重なりを除いてから上限を調べる。
 // 展開できない使用や探索の打ち切りがあれば、候補が欠けるので途中の実体も使わない。
-// 循環は深さの上限で決めない側に倒す（設計書 02-11「テストの実行」）。
+// 循環は深さの上限で決めない側に倒す（設計書 02-11「Test execution」）。
 fn concrete_instances(table: &AssertTable, owner: BindingId) -> Option<HashSet<Vec<Ty>>> {
     if table.incomplete_instances.contains(&owner) {
         return None;
@@ -815,7 +815,7 @@ enum FitWork<'e> {
 
 // 表記と同じ基準で型と左右の値を照合する。共有した構造を展開し続けないよう、上限を超えた残りは
 // 合うとみなす。真の型の候補を退けないので、上限のために一つの型に決まることはない。
-// 候補の完全性と枠の対応は呼び出し側で確かめる（設計書 02-11「テストの実行」）。
+// 候補の完全性と枠の対応は呼び出し側で確かめる（設計書 02-11「Test execution」）。
 fn fits<'e>(
     ctx: &ValueCtx<'e>,
     table: &AssertTable,
@@ -956,6 +956,8 @@ fn has_params(ty: &Ty) -> bool {
     match ty {
         Ty::Con(_, args, _) => args.iter().any(has_params),
         Ty::Fn(f) => f.params.iter().any(has_params) || has_params(&f.ret),
+        // 値の表現は基の型と同じ。
+        Ty::Refined(r) => has_params(r.base()),
         Ty::Param(_) | Ty::App(..) | Ty::Rigid { .. } => true,
     }
 }
@@ -979,6 +981,12 @@ fn substitute(ty: &Ty, args: &[Ty]) -> Ty {
             .and_then(|i| args.get(i))
             .cloned()
             .unwrap_or_else(|| ty.clone()),
+        // 基を置換し、束縛名と述語はそのまま保って包み直す。
+        Ty::Refined(r) => Ty::refined_shared(
+            substitute(r.base(), args),
+            r.binder().clone(),
+            crate::types::refine::SharedPred::clone(r.pred_shared()),
+        ),
         Ty::App(..) | Ty::Rigid { .. } => ty.clone(),
     }
 }
@@ -1009,7 +1017,9 @@ fn render_typed<'e>(
     out: &mut Vec<Work<'e>>,
     budget: usize,
 ) -> Result<bool, Stop> {
-    let Ty::Con(con, args, _) = ty else {
+    // 篩は実行時の表現を変えないので、record 名と欄の表示には基の型を使う
+    // （設計書 06-04「Checking expectations」）。
+    let Ty::Con(con, args, _) = ty.base() else {
         return Ok(false);
     };
     let elem = |i: usize| args.get(i).map(|t| Rc::new(t.clone()));
@@ -1075,7 +1085,7 @@ fn render_typed<'e>(
             }
             let types = ctor.fields.iter().map(|f| Rc::new(substitute(f, args)));
             if let Some(record) = &def.record {
-                // レコードはフィールドの名前を宣言の順に書く（設計書 06-04「期待の確認」）。
+                // レコードはフィールドの名前を宣言の順に書く（設計書 06-04「Checking expectations」）。
                 out.push(Work::Owned(def.name.clone()));
                 out.push(Work::Text(literal_text::ARGS_OPEN));
                 for (i, ((field, value), ty)) in record.iter().zip(fields).zip(types).enumerate() {
@@ -1125,7 +1135,7 @@ fn basic_matches<'e>(ctx: &ValueCtx<'e>, id: BuiltinTypeId, value: Value<'e>) ->
     }
 }
 
-// 値の形だけから書く（設計書 06-04「期待の確認」の型が分からないとき）。
+// 値の形だけから書く（設計書 06-04「Checking expectations」の型が分からないとき）。
 fn render_shape<'e>(
     ctx: &ValueCtx<'e>,
     value: Value<'e>,
@@ -1322,7 +1332,7 @@ fn append_within(out: &mut String, text: &str, budget: usize) {
     }
 }
 
-// 逃がした後の長さで判定し、超えたら入力の残りを読まない（設計書 06-04「結果の報告」）。
+// 逃がした後の長さで判定し、超えたら入力の残りを読まない（設計書 06-04「Reporting results」）。
 fn quoted_within(chars: impl Iterator<Item = char>, quote: char, budget: usize) -> String {
     let mut out = String::new();
     out.push(quote);

@@ -1,0 +1,2820 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "tree": "498a7086df56c14e50801f92925781d4a398b79f",
+  "reading_artifacts": [
+    {
+      "id": "evidence/non-surface/results.md",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 18834,
+        "sha256": "91fbd688d8f68bab92dc37204425671ef3d622a7b34a1cc85167cc7b65078730"
+      },
+      "public": {
+        "path": "evidence/non-surface/results.md",
+        "bytes": 18834,
+        "sha256": "91fbd688d8f68bab92dc37204425671ef3d622a7b34a1cc85167cc7b65078730"
+      },
+      "normalized": {
+        "bytes": 18834,
+        "sha256": "91fbd688d8f68bab92dc37204425671ef3d622a7b34a1cc85167cc7b65078730"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "results.md",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/reproduction.md",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 4897,
+        "sha256": "c1415ab80a94487454b09ec043c0e6b669115ff0847ab8611730ee97436aa555"
+      },
+      "public": {
+        "path": "evidence/non-surface/reproduction.md",
+        "bytes": 4897,
+        "sha256": "c1415ab80a94487454b09ec043c0e6b669115ff0847ab8611730ee97436aa555"
+      },
+      "normalized": {
+        "bytes": 4897,
+        "sha256": "c1415ab80a94487454b09ec043c0e6b669115ff0847ab8611730ee97436aa555"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "reproduction.md",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/attributions.jsonl.gz",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 1651703,
+        "sha256": "6c172c6d336ddf8e0443f013474525c3099d0e1d09369e0851c9fe6fad3554aa"
+      },
+      "public": {
+        "path": "evidence/non-surface/attributions.jsonl.gz",
+        "bytes": 1651703,
+        "sha256": "6c172c6d336ddf8e0443f013474525c3099d0e1d09369e0851c9fe6fad3554aa"
+      },
+      "normalized": {
+        "bytes": 1651703,
+        "sha256": "6c172c6d336ddf8e0443f013474525c3099d0e1d09369e0851c9fe6fad3554aa"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "attributions.jsonl.gz",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/attribution-summary.json",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 1472,
+        "sha256": "c288d74cd5314ed7a69d297087ebadc6e1ee0e7bb6806ae6651d05178408768f"
+      },
+      "public": {
+        "path": "evidence/non-surface/attribution-summary.json",
+        "bytes": 1472,
+        "sha256": "c288d74cd5314ed7a69d297087ebadc6e1ee0e7bb6806ae6651d05178408768f"
+      },
+      "normalized": {
+        "bytes": 1472,
+        "sha256": "c288d74cd5314ed7a69d297087ebadc6e1ee0e7bb6806ae6651d05178408768f"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "attribution-summary.json",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/contracts.json",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 368662,
+        "sha256": "0bb3b5d681a91729344b8fb7492b831aac2010009acb73f2adb0f26bf8594bb9"
+      },
+      "public": {
+        "path": "evidence/non-surface/contracts.json",
+        "bytes": 368662,
+        "sha256": "0bb3b5d681a91729344b8fb7492b831aac2010009acb73f2adb0f26bf8594bb9"
+      },
+      "normalized": {
+        "bytes": 368662,
+        "sha256": "0bb3b5d681a91729344b8fb7492b831aac2010009acb73f2adb0f26bf8594bb9"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "contracts.public.json",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/build-reading.json",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 64297,
+        "sha256": "ba3ad7a6b0de47fce4c1fd1e971158e6b8fe4893e41251cbb92cc5e1fadae0d5"
+      },
+      "public": {
+        "path": "evidence/non-surface/build-reading.json",
+        "bytes": 64297,
+        "sha256": "ba3ad7a6b0de47fce4c1fd1e971158e6b8fe4893e41251cbb92cc5e1fadae0d5"
+      },
+      "normalized": {
+        "bytes": 64297,
+        "sha256": "ba3ad7a6b0de47fce4c1fd1e971158e6b8fe4893e41251cbb92cc5e1fadae0d5"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "build-reading.public.json",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/public-normalization.json",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 1137,
+        "sha256": "087797316f9fc0616178509f416d88e79f0d91e7dc9ad91b19c9cea2993c37bd"
+      },
+      "public": {
+        "path": "evidence/non-surface/public-normalization.json",
+        "bytes": 1137,
+        "sha256": "087797316f9fc0616178509f416d88e79f0d91e7dc9ad91b19c9cea2993c37bd"
+      },
+      "normalized": {
+        "bytes": 1137,
+        "sha256": "087797316f9fc0616178509f416d88e79f0d91e7dc9ad91b19c9cea2993c37bd"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "public-normalization.json",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/source-bases.json",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 8715,
+        "sha256": "f91ac74b5c2e230e47f0ee1d9f663b1643f805164ac128318f7dd31f4ca6be4e"
+      },
+      "public": {
+        "path": "evidence/non-surface/source-bases.json",
+        "bytes": 8715,
+        "sha256": "f91ac74b5c2e230e47f0ee1d9f663b1643f805164ac128318f7dd31f4ca6be4e"
+      },
+      "normalized": {
+        "bytes": 8715,
+        "sha256": "f91ac74b5c2e230e47f0ee1d9f663b1643f805164ac128318f7dd31f4ca6be4e"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "source-bases.json",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/new-role-source-bindings.json",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 70995,
+        "sha256": "19d802a5864f2b67fb861c9462c7548d6861627b25b2aad841dc2b1bcbccdcf9"
+      },
+      "public": {
+        "path": "evidence/non-surface/new-role-source-bindings.json",
+        "bytes": 70995,
+        "sha256": "19d802a5864f2b67fb861c9462c7548d6861627b25b2aad841dc2b1bcbccdcf9"
+      },
+      "normalized": {
+        "bytes": 70995,
+        "sha256": "19d802a5864f2b67fb861c9462c7548d6861627b25b2aad841dc2b1bcbccdcf9"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "new-role-source-bindings.json",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/projection-reading.json",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 9503837,
+        "sha256": "db9cc84aa0a5160139b83f2a1290e05f8fb49996949238d4deb41cd868973652"
+      },
+      "public": {
+        "path": "evidence/non-surface/projection-reading.json",
+        "bytes": 9503837,
+        "sha256": "db9cc84aa0a5160139b83f2a1290e05f8fb49996949238d4deb41cd868973652"
+      },
+      "normalized": {
+        "bytes": 9503837,
+        "sha256": "db9cc84aa0a5160139b83f2a1290e05f8fb49996949238d4deb41cd868973652"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "projection-reading.json",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/projection-original-index.json",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 44167,
+        "sha256": "85cf37a6f6c9474e396578575cb68ed5e38e6663db95959638225405d0efc0ed"
+      },
+      "public": {
+        "path": "evidence/non-surface/projection-original-index.json",
+        "bytes": 44167,
+        "sha256": "85cf37a6f6c9474e396578575cb68ed5e38e6663db95959638225405d0efc0ed"
+      },
+      "normalized": {
+        "bytes": 44167,
+        "sha256": "85cf37a6f6c9474e396578575cb68ed5e38e6663db95959638225405d0efc0ed"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "projection-original-index.json",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/interval-input-owners.jsonl.gz",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 9051313,
+        "sha256": "b22367032c691f5684ba8da2aa674496886155857a5ba33aa6d8e3f02be61f4d"
+      },
+      "public": {
+        "path": "evidence/non-surface/interval-input-owners.jsonl.gz",
+        "bytes": 9051313,
+        "sha256": "b22367032c691f5684ba8da2aa674496886155857a5ba33aa6d8e3f02be61f4d"
+      },
+      "normalized": {
+        "bytes": 9051313,
+        "sha256": "b22367032c691f5684ba8da2aa674496886155857a5ba33aa6d8e3f02be61f4d"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "interval-input-owners.jsonl.gz",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/interval-owner-bindings.json.gz",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 939141,
+        "sha256": "fca630bae913a0d375fc1ebcd600c4a601cb45f2c761f6a10bc2c5dc499310f2"
+      },
+      "public": {
+        "path": "evidence/non-surface/interval-owner-bindings.json.gz",
+        "bytes": 939141,
+        "sha256": "fca630bae913a0d375fc1ebcd600c4a601cb45f2c761f6a10bc2c5dc499310f2"
+      },
+      "normalized": {
+        "bytes": 939141,
+        "sha256": "fca630bae913a0d375fc1ebcd600c4a601cb45f2c761f6a10bc2c5dc499310f2"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "interval-owner-bindings.json.gz",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/observation-differences-reading.json",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 293587,
+        "sha256": "5b8919a4964d0e68c632c5b413d1d921ba8d1280c0ff4c29a2a24986ab1df406"
+      },
+      "public": {
+        "path": "evidence/non-surface/observation-differences-reading.json",
+        "bytes": 293587,
+        "sha256": "5b8919a4964d0e68c632c5b413d1d921ba8d1280c0ff4c29a2a24986ab1df406"
+      },
+      "normalized": {
+        "bytes": 293587,
+        "sha256": "5b8919a4964d0e68c632c5b413d1d921ba8d1280c0ff4c29a2a24986ab1df406"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "observation-differences-reading.json",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/observation-differences-index.json",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 3958,
+        "sha256": "e574cda69f12c130d3402ec03594844633cbf068989947f799d11d6a4196818e"
+      },
+      "public": {
+        "path": "evidence/non-surface/observation-differences-index.json",
+        "bytes": 3958,
+        "sha256": "e574cda69f12c130d3402ec03594844633cbf068989947f799d11d6a4196818e"
+      },
+      "normalized": {
+        "bytes": 3958,
+        "sha256": "e574cda69f12c130d3402ec03594844633cbf068989947f799d11d6a4196818e"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "observation-differences-index.json",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/observation-differences.jsonl.gz",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 364049,
+        "sha256": "c0a7cdf0f676d2e9ff7b78bd219c579e967093e158a7141a6c45ca0425466e28"
+      },
+      "public": {
+        "path": "evidence/non-surface/observation-differences.jsonl.gz",
+        "bytes": 364049,
+        "sha256": "c0a7cdf0f676d2e9ff7b78bd219c579e967093e158a7141a6c45ca0425466e28"
+      },
+      "normalized": {
+        "bytes": 364049,
+        "sha256": "c0a7cdf0f676d2e9ff7b78bd219c579e967093e158a7141a6c45ca0425466e28"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "observation-differences.jsonl.gz",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/remaining-sources-reading.json",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 332678,
+        "sha256": "83ea8e4081c202e3b13f0001b58fc2c5b16f6164cec1ef8a4ac8b629285d11c7"
+      },
+      "public": {
+        "path": "evidence/non-surface/remaining-sources-reading.json",
+        "bytes": 332678,
+        "sha256": "83ea8e4081c202e3b13f0001b58fc2c5b16f6164cec1ef8a4ac8b629285d11c7"
+      },
+      "normalized": {
+        "bytes": 332678,
+        "sha256": "83ea8e4081c202e3b13f0001b58fc2c5b16f6164cec1ef8a4ac8b629285d11c7"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "remaining-sources-reading.json",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/named-materials-reading.json",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 1227614,
+        "sha256": "483f72d846cba96006cbd833ac29b8af377b2cc9d885b1332c93eba63033f03a"
+      },
+      "public": {
+        "path": "evidence/non-surface/named-materials-reading.json",
+        "bytes": 1227614,
+        "sha256": "483f72d846cba96006cbd833ac29b8af377b2cc9d885b1332c93eba63033f03a"
+      },
+      "normalized": {
+        "bytes": 1227614,
+        "sha256": "483f72d846cba96006cbd833ac29b8af377b2cc9d885b1332c93eba63033f03a"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "named-materials-reading.json",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/derived-named-copies.json",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 104527,
+        "sha256": "a0c2cd2e389fbe0bf90debfbb4e1afe6e81f39f26d126872cffc18ab915fc4a0"
+      },
+      "public": {
+        "path": "evidence/non-surface/derived-named-copies.json",
+        "bytes": 104527,
+        "sha256": "a0c2cd2e389fbe0bf90debfbb4e1afe6e81f39f26d126872cffc18ab915fc4a0"
+      },
+      "normalized": {
+        "bytes": 104527,
+        "sha256": "a0c2cd2e389fbe0bf90debfbb4e1afe6e81f39f26d126872cffc18ab915fc4a0"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "derived-named-copies.json",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/alias-materials-reading.json",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 23793,
+        "sha256": "edc7b16752226aa41da96df7119ae0ab19e7e1b007397d804012c7afc3e456da"
+      },
+      "public": {
+        "path": "evidence/non-surface/alias-materials-reading.json",
+        "bytes": 23793,
+        "sha256": "edc7b16752226aa41da96df7119ae0ab19e7e1b007397d804012c7afc3e456da"
+      },
+      "normalized": {
+        "bytes": 23793,
+        "sha256": "edc7b16752226aa41da96df7119ae0ab19e7e1b007397d804012c7afc3e456da"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "alias-materials-reading.json",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/new-entry-reading.json",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 6663,
+        "sha256": "1a349b2ff4955b5a32ab69a23a1c3fd8a904f959ddb770402dc376130adb341c"
+      },
+      "public": {
+        "path": "evidence/non-surface/new-entry-reading.json",
+        "bytes": 6663,
+        "sha256": "1a349b2ff4955b5a32ab69a23a1c3fd8a904f959ddb770402dc376130adb341c"
+      },
+      "normalized": {
+        "bytes": 6663,
+        "sha256": "1a349b2ff4955b5a32ab69a23a1c3fd8a904f959ddb770402dc376130adb341c"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "new-entry-reading.json",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/new-negatives-reading.json",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 10978,
+        "sha256": "590e58f7d6c45d9fc020ca18210cbbbd3ca94264fa02d1e71e389ea2fb293f9b"
+      },
+      "public": {
+        "path": "evidence/non-surface/new-negatives-reading.json",
+        "bytes": 10978,
+        "sha256": "590e58f7d6c45d9fc020ca18210cbbbd3ca94264fa02d1e71e389ea2fb293f9b"
+      },
+      "normalized": {
+        "bytes": 10978,
+        "sha256": "590e58f7d6c45d9fc020ca18210cbbbd3ca94264fa02d1e71e389ea2fb293f9b"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "new-negatives-reading.json",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/standard-meaning.json",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 216007,
+        "sha256": "4d52d6ecdb553640320c0344d19f326ab90e5bc32f97817556907f07a2b6b58c"
+      },
+      "public": {
+        "path": "evidence/non-surface/standard-meaning.json",
+        "bytes": 216007,
+        "sha256": "4d52d6ecdb553640320c0344d19f326ab90e5bc32f97817556907f07a2b6b58c"
+      },
+      "normalized": {
+        "bytes": 216007,
+        "sha256": "4d52d6ecdb553640320c0344d19f326ab90e5bc32f97817556907f07a2b6b58c"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "standard-meaning.json",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/size-returned-originals.json",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 69223,
+        "sha256": "1b8ee416e567f7d75c3c5bb83bf586f563d3ee392b738e45c3cd222fd760f6f8"
+      },
+      "public": {
+        "path": "evidence/non-surface/size-returned-originals.json",
+        "bytes": 69223,
+        "sha256": "1b8ee416e567f7d75c3c5bb83bf586f563d3ee392b738e45c3cd222fd760f6f8"
+      },
+      "normalized": {
+        "bytes": 69223,
+        "sha256": "1b8ee416e567f7d75c3c5bb83bf586f563d3ee392b738e45c3cd222fd760f6f8"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "size-returned-originals.json",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/checked-index-actions-reading.json",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 9217,
+        "sha256": "ae996be6988a4bb5727a0527f4e720c672bd88c6e8abe7a407835ac304fd3110"
+      },
+      "public": {
+        "path": "evidence/non-surface/checked-index-actions-reading.json",
+        "bytes": 9217,
+        "sha256": "ae996be6988a4bb5727a0527f4e720c672bd88c6e8abe7a407835ac304fd3110"
+      },
+      "normalized": {
+        "bytes": 9217,
+        "sha256": "ae996be6988a4bb5727a0527f4e720c672bd88c6e8abe7a407835ac304fd3110"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "checked-index-actions-reading.json",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/budget-diagnostic-reading.json",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 6090,
+        "sha256": "6bb5eb1bac8c3def64f6a779238b81848835a6dd1b3a8a91bd5dfedd66fa277d"
+      },
+      "public": {
+        "path": "evidence/non-surface/budget-diagnostic-reading.json",
+        "bytes": 6090,
+        "sha256": "6bb5eb1bac8c3def64f6a779238b81848835a6dd1b3a8a91bd5dfedd66fa277d"
+      },
+      "normalized": {
+        "bytes": 6090,
+        "sha256": "6bb5eb1bac8c3def64f6a779238b81848835a6dd1b3a8a91bd5dfedd66fa277d"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "budget-diagnostic-reading.json",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/official-reports-reading.json.gz",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 851760,
+        "sha256": "90a88e82eced3bd2507882a573622b21e7e85e06ff4e749813bd4bde1179316b"
+      },
+      "public": {
+        "path": "evidence/non-surface/official-reports-reading.json.gz",
+        "bytes": 851760,
+        "sha256": "90a88e82eced3bd2507882a573622b21e7e85e06ff4e749813bd4bde1179316b"
+      },
+      "normalized": {
+        "bytes": 851760,
+        "sha256": "90a88e82eced3bd2507882a573622b21e7e85e06ff4e749813bd4bde1179316b"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "official-reports-reading.json.gz",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/c16-populations.json",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 14232,
+        "sha256": "38903bd35b5cf6b41eab8d6d0b3ed0b0848923f22c7dab34093db450e07c33c9"
+      },
+      "public": {
+        "path": "evidence/non-surface/c16-populations.json",
+        "bytes": 14232,
+        "sha256": "38903bd35b5cf6b41eab8d6d0b3ed0b0848923f22c7dab34093db450e07c33c9"
+      },
+      "normalized": {
+        "bytes": 14232,
+        "sha256": "38903bd35b5cf6b41eab8d6d0b3ed0b0848923f22c7dab34093db450e07c33c9"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "c16-populations.json",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/verification-final.json",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 2259,
+        "sha256": "399d727901ccd35ff2d28193a754353faaa1bfe960d14ee73c4993c5599ca733"
+      },
+      "public": {
+        "path": "evidence/non-surface/verification-final.json",
+        "bytes": 2259,
+        "sha256": "399d727901ccd35ff2d28193a754353faaa1bfe960d14ee73c4993c5599ca733"
+      },
+      "normalized": {
+        "bytes": 2259,
+        "sha256": "399d727901ccd35ff2d28193a754353faaa1bfe960d14ee73c4993c5599ca733"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "verification-final.json",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/verify-readback.py",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 5167,
+        "sha256": "4d5b968a092c24fd242fe449ceb613fde3df8c98c5e7149be1e63979c53cf8ca"
+      },
+      "public": {
+        "path": "evidence/non-surface/verify-readback.py",
+        "bytes": 5167,
+        "sha256": "4d5b968a092c24fd242fe449ceb613fde3df8c98c5e7149be1e63979c53cf8ca"
+      },
+      "normalized": {
+        "bytes": 5167,
+        "sha256": "4d5b968a092c24fd242fe449ceb613fde3df8c98c5e7149be1e63979c53cf8ca"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "verify-readback.py",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/reader-source-normalization.json",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 468,
+        "sha256": "63f2c7e75b10461564e114605c9773419e5f5c3ca563abc3d5f69e682a28f7c5"
+      },
+      "public": {
+        "path": "evidence/non-surface/reader-source-normalization.json",
+        "bytes": 468,
+        "sha256": "63f2c7e75b10461564e114605c9773419e5f5c3ca563abc3d5f69e682a28f7c5"
+      },
+      "normalized": {
+        "bytes": 468,
+        "sha256": "63f2c7e75b10461564e114605c9773419e5f5c3ca563abc3d5f69e682a28f7c5"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "reader-source-normalization.json",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/read-contracts.public.py",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 7296,
+        "sha256": "ffd66b8e0697b6c9ca8f9f56bae26e6bc28a360fcb13d843db78031e60adb4c4"
+      },
+      "public": {
+        "path": "evidence/non-surface/read-contracts.public.py",
+        "bytes": 7296,
+        "sha256": "ffd66b8e0697b6c9ca8f9f56bae26e6bc28a360fcb13d843db78031e60adb4c4"
+      },
+      "normalized": {
+        "bytes": 7296,
+        "sha256": "ffd66b8e0697b6c9ca8f9f56bae26e6bc28a360fcb13d843db78031e60adb4c4"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "read-contracts.public.py",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/read_payload_support.py",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 947,
+        "sha256": "3a16a43bcb6d49608c24dcbe0eb13c29983c787ce0a65a9f6f825cfa9d557649"
+      },
+      "public": {
+        "path": "evidence/non-surface/read_payload_support.py",
+        "bytes": 947,
+        "sha256": "3a16a43bcb6d49608c24dcbe0eb13c29983c787ce0a65a9f6f825cfa9d557649"
+      },
+      "normalized": {
+        "bytes": 947,
+        "sha256": "3a16a43bcb6d49608c24dcbe0eb13c29983c787ce0a65a9f6f825cfa9d557649"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "read_payload_support.py",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/read-actions.py",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 3562,
+        "sha256": "c955eaf8ab121bbce2a38488769a3f8b8473ea4e4277ce9cdd9572ae6e489518"
+      },
+      "public": {
+        "path": "evidence/non-surface/read-actions.py",
+        "bytes": 3562,
+        "sha256": "c955eaf8ab121bbce2a38488769a3f8b8473ea4e4277ce9cdd9572ae6e489518"
+      },
+      "normalized": {
+        "bytes": 3562,
+        "sha256": "c955eaf8ab121bbce2a38488769a3f8b8473ea4e4277ce9cdd9572ae6e489518"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "read-actions.py",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/read-new-entry.py",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 5024,
+        "sha256": "de5d61b9f181c5a549f4be6f3c4f05b3555e2916c741d043663ac80155ebfa7d"
+      },
+      "public": {
+        "path": "evidence/non-surface/read-new-entry.py",
+        "bytes": 5024,
+        "sha256": "de5d61b9f181c5a549f4be6f3c4f05b3555e2916c741d043663ac80155ebfa7d"
+      },
+      "normalized": {
+        "bytes": 5024,
+        "sha256": "de5d61b9f181c5a549f4be6f3c4f05b3555e2916c741d043663ac80155ebfa7d"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "read-new-entry.py",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/read-alias-materials.py",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 6550,
+        "sha256": "ddce7c40cbdcb592db47221363c148c212a7c2bf03edb1c6c7eda3fc1d578930"
+      },
+      "public": {
+        "path": "evidence/non-surface/read-alias-materials.py",
+        "bytes": 6550,
+        "sha256": "ddce7c40cbdcb592db47221363c148c212a7c2bf03edb1c6c7eda3fc1d578930"
+      },
+      "normalized": {
+        "bytes": 6550,
+        "sha256": "ddce7c40cbdcb592db47221363c148c212a7c2bf03edb1c6c7eda3fc1d578930"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "read-alias-materials.py",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/read-named-materials.py",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 12418,
+        "sha256": "88603f6a7c73481c1763d43ee5fd57613cd25648ba37aca38ab4649609f208e4"
+      },
+      "public": {
+        "path": "evidence/non-surface/read-named-materials.py",
+        "bytes": 12418,
+        "sha256": "88603f6a7c73481c1763d43ee5fd57613cd25648ba37aca38ab4649609f208e4"
+      },
+      "normalized": {
+        "bytes": 12418,
+        "sha256": "88603f6a7c73481c1763d43ee5fd57613cd25648ba37aca38ab4649609f208e4"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "read-named-materials.py",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/read-remaining-sources.py",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 5291,
+        "sha256": "61324bf6990bd20c31fe1cb250e5eb9fa55f95dfb83b1dc35ef4d8299c0db0bb"
+      },
+      "public": {
+        "path": "evidence/non-surface/read-remaining-sources.py",
+        "bytes": 5291,
+        "sha256": "61324bf6990bd20c31fe1cb250e5eb9fa55f95dfb83b1dc35ef4d8299c0db0bb"
+      },
+      "normalized": {
+        "bytes": 5291,
+        "sha256": "61324bf6990bd20c31fe1cb250e5eb9fa55f95dfb83b1dc35ef4d8299c0db0bb"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "read-remaining-sources.py",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/read-projections.py",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 6827,
+        "sha256": "08839c700b9e29f4569f62626c679efe3d747db4a89fab6ba89f6c1b9aab30c2"
+      },
+      "public": {
+        "path": "evidence/non-surface/read-projections.py",
+        "bytes": 6827,
+        "sha256": "08839c700b9e29f4569f62626c679efe3d747db4a89fab6ba89f6c1b9aab30c2"
+      },
+      "normalized": {
+        "bytes": 6827,
+        "sha256": "08839c700b9e29f4569f62626c679efe3d747db4a89fab6ba89f6c1b9aab30c2"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "read-projections.py",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/read-observation-differences.py",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 9597,
+        "sha256": "25bd095ef3fe70ddb3adf3b6804180e5a7579c1980218baeabc0852776674f1b"
+      },
+      "public": {
+        "path": "evidence/non-surface/read-observation-differences.py",
+        "bytes": 9597,
+        "sha256": "25bd095ef3fe70ddb3adf3b6804180e5a7579c1980218baeabc0852776674f1b"
+      },
+      "normalized": {
+        "bytes": 9597,
+        "sha256": "25bd095ef3fe70ddb3adf3b6804180e5a7579c1980218baeabc0852776674f1b"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "read-observation-differences.py",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/bind-interval-inputs.py",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 5464,
+        "sha256": "7d1ad53e729bfc422f7d5236dbec3ae98678b78980ee0b60b1382753ec984ba9"
+      },
+      "public": {
+        "path": "evidence/non-surface/bind-interval-inputs.py",
+        "bytes": 5464,
+        "sha256": "7d1ad53e729bfc422f7d5236dbec3ae98678b78980ee0b60b1382753ec984ba9"
+      },
+      "normalized": {
+        "bytes": 5464,
+        "sha256": "7d1ad53e729bfc422f7d5236dbec3ae98678b78980ee0b60b1382753ec984ba9"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "bind-interval-inputs.py",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/link-derived-named.py",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 2535,
+        "sha256": "261500f150951b3cc768419e6298855262892671e04c54a117322aa1e51d7cf7"
+      },
+      "public": {
+        "path": "evidence/non-surface/link-derived-named.py",
+        "bytes": 2535,
+        "sha256": "261500f150951b3cc768419e6298855262892671e04c54a117322aa1e51d7cf7"
+      },
+      "normalized": {
+        "bytes": 2535,
+        "sha256": "261500f150951b3cc768419e6298855262892671e04c54a117322aa1e51d7cf7"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "link-derived-named.py",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/read-new-negatives.py",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 3363,
+        "sha256": "a54d912b3f85b1ee6c97c167123209c5bfdf6e46aa6c267431f4aff787e1fced"
+      },
+      "public": {
+        "path": "evidence/non-surface/read-new-negatives.py",
+        "bytes": 3363,
+        "sha256": "a54d912b3f85b1ee6c97c167123209c5bfdf6e46aa6c267431f4aff787e1fced"
+      },
+      "normalized": {
+        "bytes": 3363,
+        "sha256": "a54d912b3f85b1ee6c97c167123209c5bfdf6e46aa6c267431f4aff787e1fced"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "read-new-negatives.py",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/read-c16-populations.py",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 2634,
+        "sha256": "5f4426eb486be91780089b35f08ba5df75afbd928b4c05e4cc94f81fb065072e"
+      },
+      "public": {
+        "path": "evidence/non-surface/read-c16-populations.py",
+        "bytes": 2634,
+        "sha256": "5f4426eb486be91780089b35f08ba5df75afbd928b4c05e4cc94f81fb065072e"
+      },
+      "normalized": {
+        "bytes": 2634,
+        "sha256": "5f4426eb486be91780089b35f08ba5df75afbd928b4c05e4cc94f81fb065072e"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "read-c16-populations.py",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/read-official-reports.py",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 4791,
+        "sha256": "0c47b5040d8dda0c731c7ac30ac92e7eeba6835c50882349e84db31ff90bdd99"
+      },
+      "public": {
+        "path": "evidence/non-surface/read-official-reports.py",
+        "bytes": 4791,
+        "sha256": "0c47b5040d8dda0c731c7ac30ac92e7eeba6835c50882349e84db31ff90bdd99"
+      },
+      "normalized": {
+        "bytes": 4791,
+        "sha256": "0c47b5040d8dda0c731c7ac30ac92e7eeba6835c50882349e84db31ff90bdd99"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "read-official-reports.py",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/build-attributions.py",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 12297,
+        "sha256": "4eefe87fbdcce5fadf5af43d3fefee53338deee51db07174f5d9730180edb70d"
+      },
+      "public": {
+        "path": "evidence/non-surface/build-attributions.py",
+        "bytes": 12297,
+        "sha256": "4eefe87fbdcce5fadf5af43d3fefee53338deee51db07174f5d9730180edb70d"
+      },
+      "normalized": {
+        "bytes": 12297,
+        "sha256": "4eefe87fbdcce5fadf5af43d3fefee53338deee51db07174f5d9730180edb70d"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "build-attributions.py",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/project-interval.py",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 6519,
+        "sha256": "6b7d026a0236b85f906befc52af12ccaaf03ac2d6c5ecd4267a66db85c71bd4e"
+      },
+      "public": {
+        "path": "evidence/non-surface/project-interval.py",
+        "bytes": 6519,
+        "sha256": "6b7d026a0236b85f906befc52af12ccaaf03ac2d6c5ecd4267a66db85c71bd4e"
+      },
+      "normalized": {
+        "bytes": 6519,
+        "sha256": "6b7d026a0236b85f906befc52af12ccaaf03ac2d6c5ecd4267a66db85c71bd4e"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "project-interval.py",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/project-observation-differences.py",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 6110,
+        "sha256": "a8fe63821c480b8c50ab5beef9e5579d64f1fada0dc95ee598a82a23d5a091a1"
+      },
+      "public": {
+        "path": "evidence/non-surface/project-observation-differences.py",
+        "bytes": 6110,
+        "sha256": "a8fe63821c480b8c50ab5beef9e5579d64f1fada0dc95ee598a82a23d5a091a1"
+      },
+      "normalized": {
+        "bytes": 6110,
+        "sha256": "a8fe63821c480b8c50ab5beef9e5579d64f1fada0dc95ee598a82a23d5a091a1"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "project-observation-differences.py",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/projection-helper.py",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 30901,
+        "sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+      },
+      "public": {
+        "path": "evidence/non-surface/projection-helper.py",
+        "bytes": 30901,
+        "sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+      },
+      "normalized": {
+        "bytes": 30901,
+        "sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "projection-helper.py",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/large-meaning-04.request.json",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 10767,
+        "sha256": "40e1a241401863e70c993fc7112fd5d9b529473238d993e296c5f355397889ee"
+      },
+      "public": {
+        "path": "evidence/non-surface/large-meaning-04.request.json",
+        "bytes": 10767,
+        "sha256": "40e1a241401863e70c993fc7112fd5d9b529473238d993e296c5f355397889ee"
+      },
+      "normalized": {
+        "bytes": 10767,
+        "sha256": "40e1a241401863e70c993fc7112fd5d9b529473238d993e296c5f355397889ee"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "large-meaning-04.request.json",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/observation-differences-08.request.json",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 864,
+        "sha256": "4d8f9bec235beb635800ce5160ca9e6cdbe785911f8ccf874daa43386f4bed2e"
+      },
+      "public": {
+        "path": "evidence/non-surface/observation-differences-08.request.json",
+        "bytes": 864,
+        "sha256": "4d8f9bec235beb635800ce5160ca9e6cdbe785911f8ccf874daa43386f4bed2e"
+      },
+      "normalized": {
+        "bytes": 864,
+        "sha256": "4d8f9bec235beb635800ce5160ca9e6cdbe785911f8ccf874daa43386f4bed2e"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "observation-differences-08.request.json",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/named-materials-by-owner-06.request.json",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 14369,
+        "sha256": "982483885e3e4a8bcef59e5aa055d5d311580db31a93d9fa4600a2addc2245e2"
+      },
+      "public": {
+        "path": "evidence/non-surface/named-materials-by-owner-06.request.json",
+        "bytes": 14369,
+        "sha256": "982483885e3e4a8bcef59e5aa055d5d311580db31a93d9fa4600a2addc2245e2"
+      },
+      "normalized": {
+        "bytes": 14369,
+        "sha256": "982483885e3e4a8bcef59e5aa055d5d311580db31a93d9fa4600a2addc2245e2"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "named-materials-by-owner-06.request.json",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/remaining-source-07.request.json",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 72127,
+        "sha256": "d1aad352a7d40005f2ce33d304b7eb0f487dab5bd833dd13c7c8744740a2d116"
+      },
+      "public": {
+        "path": "evidence/non-surface/remaining-source-07.request.json",
+        "bytes": 72127,
+        "sha256": "d1aad352a7d40005f2ce33d304b7eb0f487dab5bd833dd13c7c8744740a2d116"
+      },
+      "normalized": {
+        "bytes": 72127,
+        "sha256": "d1aad352a7d40005f2ce33d304b7eb0f487dab5bd833dd13c7c8744740a2d116"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "remaining-source-07.request.json",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/residual-scope.md",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 9029,
+        "sha256": "bf675919eb07960e4c1386cc760322000eb7a22b2e69b15d6175c331f5411566"
+      },
+      "public": {
+        "path": "evidence/non-surface/residual-scope.md",
+        "bytes": 9029,
+        "sha256": "bf675919eb07960e4c1386cc760322000eb7a22b2e69b15d6175c331f5411566"
+      },
+      "normalized": {
+        "bytes": 9029,
+        "sha256": "bf675919eb07960e4c1386cc760322000eb7a22b2e69b15d6175c331f5411566"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "residual-scope.md",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/residual-scope.json",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 26737,
+        "sha256": "458971df36bcabc48216ae144aaf56cd3b779005a5812222211f9c8f2a7b6fac"
+      },
+      "public": {
+        "path": "evidence/non-surface/residual-scope.json",
+        "bytes": 26737,
+        "sha256": "458971df36bcabc48216ae144aaf56cd3b779005a5812222211f9c8f2a7b6fac"
+      },
+      "normalized": {
+        "bytes": 26737,
+        "sha256": "458971df36bcabc48216ae144aaf56cd3b779005a5812222211f9c8f2a7b6fac"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "residual-scope.json",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/describe-residuals.py",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 6650,
+        "sha256": "91048d50db227035e3767de40da6024bf439e4646d206f064df22bcf6a88eb41"
+      },
+      "public": {
+        "path": "evidence/non-surface/describe-residuals.py",
+        "bytes": 6650,
+        "sha256": "91048d50db227035e3767de40da6024bf439e4646d206f064df22bcf6a88eb41"
+      },
+      "normalized": {
+        "bytes": 6650,
+        "sha256": "91048d50db227035e3767de40da6024bf439e4646d206f064df22bcf6a88eb41"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "describe-residuals.py",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/non-surface/final-manifest.json",
+      "role": "fixed independent non-surface reading; original upstream normalization is retained in public-normalization.json; limited fields are not promoted",
+      "original": {
+        "bytes": 14962,
+        "sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+      },
+      "public": {
+        "path": "evidence/non-surface/final-manifest.json",
+        "bytes": 14962,
+        "sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+      },
+      "normalized": {
+        "bytes": 14962,
+        "sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none at this integration layer"
+      ],
+      "upstream_source_file": "final-manifest.json",
+      "upstream_manifest_sha256": "61295ab9c4496844266df1657005d0d037b66769eb7918208776e1b778628dd8"
+    },
+    {
+      "id": "evidence/raw-meaning/all-raw-meaning-bindings.jsonl.gz",
+      "role": "all161648 raw roles with direct/derived/typed/inherited meanings and explicit value-reading limits",
+      "original": {
+        "bytes": 12964859,
+        "sha256": "b082538dbd1e60f2834a188796a0535a586e345fe87f2db92655e34073e251e7"
+      },
+      "public": {
+        "path": "evidence/raw-meaning/all-raw-meaning-bindings.jsonl.gz",
+        "bytes": 12964859,
+        "sha256": "b082538dbd1e60f2834a188796a0535a586e345fe87f2db92655e34073e251e7"
+      },
+      "normalized": {
+        "bytes": 12964859,
+        "sha256": "b082538dbd1e60f2834a188796a0535a586e345fe87f2db92655e34073e251e7"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "evidence/raw-meaning/summary.json",
+      "role": "all161648 raw roles with direct/derived/typed/inherited meanings and explicit value-reading limits",
+      "original": {
+        "bytes": 1447,
+        "sha256": "900b058105202cd618a42854c323d4832c9b0c01b5698a3318d18d17e91749e1"
+      },
+      "public": {
+        "path": "evidence/raw-meaning/summary.json",
+        "bytes": 1447,
+        "sha256": "900b058105202cd618a42854c323d4832c9b0c01b5698a3318d18d17e91749e1"
+      },
+      "normalized": {
+        "bytes": 1447,
+        "sha256": "900b058105202cd618a42854c323d4832c9b0c01b5698a3318d18d17e91749e1"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "JSON parse and UTF-8 pretty serialization"
+      ]
+    },
+    {
+      "id": "readers/finalize-independent-reading.py",
+      "role": "source of the final scoped reading summary; designer acceptance remains false",
+      "original": {
+        "bytes": 6305,
+        "sha256": "591ac97b3455834b82b1fe057c2c07bfb833085ae9415b1ab374583ffa85c7a5"
+      },
+      "public": {
+        "path": "readers/finalize-independent-reading.py",
+        "bytes": 6305,
+        "sha256": "591ac97b3455834b82b1fe057c2c07bfb833085ae9415b1ab374583ffa85c7a5"
+      },
+      "normalized": {
+        "bytes": 6305,
+        "sha256": "591ac97b3455834b82b1fe057c2c07bfb833085ae9415b1ab374583ffa85c7a5"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "readers/read-response-work-shared.py",
+      "role": "independent all6997 projected answer and actual selected part/artifact join",
+      "original": {
+        "bytes": 7046,
+        "sha256": "b2af3ad744d56d3cf090c5f15f96339ef1b9d4a613f82c1500d6b5eb68a0eec6"
+      },
+      "public": {
+        "path": "readers/read-response-work-shared.py",
+        "bytes": 7046,
+        "sha256": "b2af3ad744d56d3cf090c5f15f96339ef1b9d4a613f82c1500d6b5eb68a0eec6"
+      },
+      "normalized": {
+        "bytes": 7046,
+        "sha256": "b2af3ad744d56d3cf090c5f15f96339ef1b9d4a613f82c1500d6b5eb68a0eec6"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "readers/join-raw-meaning.py",
+      "role": "unaltered integration of each native raw with independent meaning scope; no source or gate changed",
+      "original": {
+        "bytes": 7967,
+        "sha256": "4de13a8c27a64a6379017da15c51fe1c121fb3238f348ea169b963aa07818417"
+      },
+      "public": {
+        "path": "readers/join-raw-meaning.py",
+        "bytes": 7967,
+        "sha256": "4de13a8c27a64a6379017da15c51fe1c121fb3238f348ea169b963aa07818417"
+      },
+      "normalized": {
+        "bytes": 7967,
+        "sha256": "4de13a8c27a64a6379017da15c51fe1c121fb3238f348ea169b963aa07818417"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "readers/read-intake.py",
+      "role": "unaltered original independent-reader script; input layout and scope are documented separately",
+      "original": {
+        "bytes": 4304,
+        "sha256": "7ff5c876bf91b73f28c2f51e8965771fb170aff82910c64ffc76b31ec2d97be3"
+      },
+      "public": {
+        "path": "readers/read-intake.py",
+        "bytes": 4304,
+        "sha256": "7ff5c876bf91b73f28c2f51e8965771fb170aff82910c64ffc76b31ec2d97be3"
+      },
+      "normalized": {
+        "bytes": 4304,
+        "sha256": "7ff5c876bf91b73f28c2f51e8965771fb170aff82910c64ffc76b31ec2d97be3"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "readers/index-old-evidence.py",
+      "role": "unaltered original independent-reader script; input layout and scope are documented separately",
+      "original": {
+        "bytes": 5773,
+        "sha256": "5938f6910bbd95a8014ff56608268029eddb8e5cb51cf51771976de8e9674f1f"
+      },
+      "public": {
+        "path": "readers/index-old-evidence.py",
+        "bytes": 5773,
+        "sha256": "5938f6910bbd95a8014ff56608268029eddb8e5cb51cf51771976de8e9674f1f"
+      },
+      "normalized": {
+        "bytes": 5773,
+        "sha256": "5938f6910bbd95a8014ff56608268029eddb8e5cb51cf51771976de8e9674f1f"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "readers/index-c3-evidence.py",
+      "role": "unaltered original independent-reader script; input layout and scope are documented separately",
+      "original": {
+        "bytes": 5354,
+        "sha256": "61bdc7ce9aecc90e20d86cdac2cd256623d08434412aba421dcc91ffb9898e37"
+      },
+      "public": {
+        "path": "readers/index-c3-evidence.py",
+        "bytes": 5354,
+        "sha256": "61bdc7ce9aecc90e20d86cdac2cd256623d08434412aba421dcc91ffb9898e37"
+      },
+      "normalized": {
+        "bytes": 5354,
+        "sha256": "61bdc7ce9aecc90e20d86cdac2cd256623d08434412aba421dcc91ffb9898e37"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "readers/read-close-structure.py",
+      "role": "unaltered original independent-reader script; input layout and scope are documented separately",
+      "original": {
+        "bytes": 5834,
+        "sha256": "092d4534c6562829cdede1e619a2ee850d257812661d0ff9540bbc343abbbc78"
+      },
+      "public": {
+        "path": "readers/read-close-structure.py",
+        "bytes": 5834,
+        "sha256": "092d4534c6562829cdede1e619a2ee850d257812661d0ff9540bbc343abbbc78"
+      },
+      "normalized": {
+        "bytes": 5834,
+        "sha256": "092d4534c6562829cdede1e619a2ee850d257812661d0ff9540bbc343abbbc78"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "readers/read-diagnostic-sources.py",
+      "role": "unaltered original independent-reader script; input layout and scope are documented separately",
+      "original": {
+        "bytes": 6690,
+        "sha256": "42a616ec2dc1c0e438517fe695cfa7b18c03cbcf101365d7ce025cdaa2d52b59"
+      },
+      "public": {
+        "path": "readers/read-diagnostic-sources.py",
+        "bytes": 6690,
+        "sha256": "42a616ec2dc1c0e438517fe695cfa7b18c03cbcf101365d7ce025cdaa2d52b59"
+      },
+      "normalized": {
+        "bytes": 6690,
+        "sha256": "42a616ec2dc1c0e438517fe695cfa7b18c03cbcf101365d7ce025cdaa2d52b59"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "readers/read-implementation-correspondence.py",
+      "role": "unaltered original independent-reader script; input layout and scope are documented separately",
+      "original": {
+        "bytes": 8203,
+        "sha256": "45f6063e1fd19ac57f817a63cf44b2355ec47cb9685eb7e65a12651ecbd31d06"
+      },
+      "public": {
+        "path": "readers/read-implementation-correspondence.py",
+        "bytes": 8203,
+        "sha256": "45f6063e1fd19ac57f817a63cf44b2355ec47cb9685eb7e65a12651ecbd31d06"
+      },
+      "normalized": {
+        "bytes": 8203,
+        "sha256": "45f6063e1fd19ac57f817a63cf44b2355ec47cb9685eb7e65a12651ecbd31d06"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "readers/read-old-limits.py",
+      "role": "unaltered original independent-reader script; input layout and scope are documented separately",
+      "original": {
+        "bytes": 6912,
+        "sha256": "e62b17ff7019d8d888fef12d557b262d34be40d8398f85ee14a4665c5cca90bd"
+      },
+      "public": {
+        "path": "readers/read-old-limits.py",
+        "bytes": 6912,
+        "sha256": "e62b17ff7019d8d888fef12d557b262d34be40d8398f85ee14a4665c5cca90bd"
+      },
+      "normalized": {
+        "bytes": 6912,
+        "sha256": "e62b17ff7019d8d888fef12d557b262d34be40d8398f85ee14a4665c5cca90bd"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "readers/read-shared-limits.py",
+      "role": "unaltered original independent-reader script; input layout and scope are documented separately",
+      "original": {
+        "bytes": 4520,
+        "sha256": "ddd81dc2f5cfaca9ec477b7c433918a5507a78620273905d965698c4bc133d7b"
+      },
+      "public": {
+        "path": "readers/read-shared-limits.py",
+        "bytes": 4520,
+        "sha256": "ddd81dc2f5cfaca9ec477b7c433918a5507a78620273905d965698c4bc133d7b"
+      },
+      "normalized": {
+        "bytes": 4520,
+        "sha256": "ddd81dc2f5cfaca9ec477b7c433918a5507a78620273905d965698c4bc133d7b"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "readers/read-d1-pair.py",
+      "role": "unaltered original independent-reader script; input layout and scope are documented separately",
+      "original": {
+        "bytes": 5285,
+        "sha256": "902b9da8eac715887f44fe567c9d7683e0220d1b235a76453d1c4519057215e5"
+      },
+      "public": {
+        "path": "readers/read-d1-pair.py",
+        "bytes": 5285,
+        "sha256": "902b9da8eac715887f44fe567c9d7683e0220d1b235a76453d1c4519057215e5"
+      },
+      "normalized": {
+        "bytes": 5285,
+        "sha256": "902b9da8eac715887f44fe567c9d7683e0220d1b235a76453d1c4519057215e5"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "readers/read-named-layout.py",
+      "role": "unaltered original independent-reader script; input layout and scope are documented separately",
+      "original": {
+        "bytes": 8711,
+        "sha256": "c4efe2223ba299ca81a0f5850c035e0f885bbcd4ecc595a415e136d7a7d94fee"
+      },
+      "public": {
+        "path": "readers/read-named-layout.py",
+        "bytes": 8711,
+        "sha256": "c4efe2223ba299ca81a0f5850c035e0f885bbcd4ecc595a415e136d7a7d94fee"
+      },
+      "normalized": {
+        "bytes": 8711,
+        "sha256": "c4efe2223ba299ca81a0f5850c035e0f885bbcd4ecc595a415e136d7a7d94fee"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "readers/read-nested-scope-pairs.py",
+      "role": "unaltered original independent-reader script; input layout and scope are documented separately",
+      "original": {
+        "bytes": 4488,
+        "sha256": "db421c82502d44d2a59615912c8eb1b9f6c204184273d8c5bb5816a8a952f35e"
+      },
+      "public": {
+        "path": "readers/read-nested-scope-pairs.py",
+        "bytes": 4488,
+        "sha256": "db421c82502d44d2a59615912c8eb1b9f6c204184273d8c5bb5816a8a952f35e"
+      },
+      "normalized": {
+        "bytes": 4488,
+        "sha256": "db421c82502d44d2a59615912c8eb1b9f6c204184273d8c5bb5816a8a952f35e"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "readers/read-named-prepared-copies.py",
+      "role": "unaltered original independent-reader script; input layout and scope are documented separately",
+      "original": {
+        "bytes": 3440,
+        "sha256": "dccde4e246b5853a37acd8897c0aab6c73a5558d366c158338888a6ee08bf2f5"
+      },
+      "public": {
+        "path": "readers/read-named-prepared-copies.py",
+        "bytes": 3440,
+        "sha256": "dccde4e246b5853a37acd8897c0aab6c73a5558d366c158338888a6ee08bf2f5"
+      },
+      "normalized": {
+        "bytes": 3440,
+        "sha256": "dccde4e246b5853a37acd8897c0aab6c73a5558d366c158338888a6ee08bf2f5"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "readers/attribute-raw-candidates.py",
+      "role": "unaltered original independent-reader script; input layout and scope are documented separately",
+      "original": {
+        "bytes": 19286,
+        "sha256": "34df05a826c9640eff7484a971eb4b30c5bb828eae367e180c70b12446771ce7"
+      },
+      "public": {
+        "path": "readers/attribute-raw-candidates.py",
+        "bytes": 19286,
+        "sha256": "34df05a826c9640eff7484a971eb4b30c5bb828eae367e180c70b12446771ce7"
+      },
+      "normalized": {
+        "bytes": 19286,
+        "sha256": "34df05a826c9640eff7484a971eb4b30c5bb828eae367e180c70b12446771ce7"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "readers/bind-official-reports.py",
+      "role": "unaltered original independent-reader script; input layout and scope are documented separately",
+      "original": {
+        "bytes": 4744,
+        "sha256": "121da6cd983c534aaf5787667056eb796e8d8c2687a3f8c30a4bdaf873508306"
+      },
+      "public": {
+        "path": "readers/bind-official-reports.py",
+        "bytes": 4744,
+        "sha256": "121da6cd983c534aaf5787667056eb796e8d8c2687a3f8c30a4bdaf873508306"
+      },
+      "normalized": {
+        "bytes": 4744,
+        "sha256": "121da6cd983c534aaf5787667056eb796e8d8c2687a3f8c30a4bdaf873508306"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "readers/difference-worklist.py",
+      "role": "unaltered original independent-reader script; input layout and scope are documented separately",
+      "original": {
+        "bytes": 5473,
+        "sha256": "97386d9f2c5e3f270bc9ab8cf97f8da2f58dcef459a4cb826362bf6c51e62ae8"
+      },
+      "public": {
+        "path": "readers/difference-worklist.py",
+        "bytes": 5473,
+        "sha256": "97386d9f2c5e3f270bc9ab8cf97f8da2f58dcef459a4cb826362bf6c51e62ae8"
+      },
+      "normalized": {
+        "bytes": 5473,
+        "sha256": "97386d9f2c5e3f270bc9ab8cf97f8da2f58dcef459a4cb826362bf6c51e62ae8"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "readers/read-identical-slots.py",
+      "role": "unaltered original independent-reader script; input layout and scope are documented separately",
+      "original": {
+        "bytes": 2335,
+        "sha256": "124ad66767fcae227c87a7782c74d0e3cc7571dd4e5f87b4f38e5f50e17ad673"
+      },
+      "public": {
+        "path": "readers/read-identical-slots.py",
+        "bytes": 2335,
+        "sha256": "124ad66767fcae227c87a7782c74d0e3cc7571dd4e5f87b4f38e5f50e17ad673"
+      },
+      "normalized": {
+        "bytes": 2335,
+        "sha256": "124ad66767fcae227c87a7782c74d0e3cc7571dd4e5f87b4f38e5f50e17ad673"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "readers/read-proof-assessment-deltas.py",
+      "role": "unaltered original independent-reader script; input layout and scope are documented separately",
+      "original": {
+        "bytes": 4611,
+        "sha256": "a8724bb6d5941fc68e5e74a459becb67e8ce6681d63990d951db701e6739bceb"
+      },
+      "public": {
+        "path": "readers/read-proof-assessment-deltas.py",
+        "bytes": 4611,
+        "sha256": "a8724bb6d5941fc68e5e74a459becb67e8ce6681d63990d951db701e6739bceb"
+      },
+      "normalized": {
+        "bytes": 4611,
+        "sha256": "a8724bb6d5941fc68e5e74a459becb67e8ce6681d63990d951db701e6739bceb"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "readers/read-new-proof-answer-keys.py",
+      "role": "unaltered original independent-reader script; input layout and scope are documented separately",
+      "original": {
+        "bytes": 5827,
+        "sha256": "7917f6dcab6a01c0bf2d2c5cda7b741d61f711c8ef8419aca479b551c46e7f56"
+      },
+      "public": {
+        "path": "readers/read-new-proof-answer-keys.py",
+        "bytes": 5827,
+        "sha256": "7917f6dcab6a01c0bf2d2c5cda7b741d61f711c8ef8419aca479b551c46e7f56"
+      },
+      "normalized": {
+        "bytes": 5827,
+        "sha256": "7917f6dcab6a01c0bf2d2c5cda7b741d61f711c8ef8419aca479b551c46e7f56"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "readers/read-official-differences.py",
+      "role": "unaltered original independent-reader script; input layout and scope are documented separately",
+      "original": {
+        "bytes": 3495,
+        "sha256": "513efd19c78f9fb8381541c48de0008a2f2f2391a535de01a7d883b27364c21a"
+      },
+      "public": {
+        "path": "readers/read-official-differences.py",
+        "bytes": 3495,
+        "sha256": "513efd19c78f9fb8381541c48de0008a2f2f2391a535de01a7d883b27364c21a"
+      },
+      "normalized": {
+        "bytes": 3495,
+        "sha256": "513efd19c78f9fb8381541c48de0008a2f2f2391a535de01a7d883b27364c21a"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "readers/read-four-response-costs.py",
+      "role": "unaltered original independent-reader script; input layout and scope are documented separately",
+      "original": {
+        "bytes": 4888,
+        "sha256": "2c43f38c224083cd6ce01617970a082dda76f0f15c158d25a61eb20724031df4"
+      },
+      "public": {
+        "path": "readers/read-four-response-costs.py",
+        "bytes": 4888,
+        "sha256": "2c43f38c224083cd6ce01617970a082dda76f0f15c158d25a61eb20724031df4"
+      },
+      "normalized": {
+        "bytes": 4888,
+        "sha256": "2c43f38c224083cd6ce01617970a082dda76f0f15c158d25a61eb20724031df4"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "readers/read-official-proof.py",
+      "role": "unaltered original independent-reader script; input layout and scope are documented separately",
+      "original": {
+        "bytes": 7818,
+        "sha256": "4a4e73b300296c3e31bc57df7d9a63dd19f65f25a9cdf43928c4b036fdb93352"
+      },
+      "public": {
+        "path": "readers/read-official-proof.py",
+        "bytes": 7818,
+        "sha256": "4a4e73b300296c3e31bc57df7d9a63dd19f65f25a9cdf43928c4b036fdb93352"
+      },
+      "normalized": {
+        "bytes": 7818,
+        "sha256": "4a4e73b300296c3e31bc57df7d9a63dd19f65f25a9cdf43928c4b036fdb93352"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "readers/read-new-production-relations.py",
+      "role": "unaltered original independent-reader script; input layout and scope are documented separately",
+      "original": {
+        "bytes": 4706,
+        "sha256": "5812d2e39500f4c8f4f506b16bb7eba95f0c154c3ca2688227c2fe7d44e5668f"
+      },
+      "public": {
+        "path": "readers/read-new-production-relations.py",
+        "bytes": 4706,
+        "sha256": "5812d2e39500f4c8f4f506b16bb7eba95f0c154c3ca2688227c2fe7d44e5668f"
+      },
+      "normalized": {
+        "bytes": 4706,
+        "sha256": "5812d2e39500f4c8f4f506b16bb7eba95f0c154c3ca2688227c2fe7d44e5668f"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "readers/read-input-redistribution.py",
+      "role": "unaltered original independent-reader script; input layout and scope are documented separately",
+      "original": {
+        "bytes": 3802,
+        "sha256": "6676ff407d7386426815788835e672ba6ab64b9ab0bdb09081ef82142083620d"
+      },
+      "public": {
+        "path": "readers/read-input-redistribution.py",
+        "bytes": 3802,
+        "sha256": "6676ff407d7386426815788835e672ba6ab64b9ab0bdb09081ef82142083620d"
+      },
+      "normalized": {
+        "bytes": 3802,
+        "sha256": "6676ff407d7386426815788835e672ba6ab64b9ab0bdb09081ef82142083620d"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "readers/README.md",
+      "role": "reproduction scope and original-input layout limitations",
+      "original": {
+        "bytes": 1252,
+        "sha256": "e2efde528d5751fb324f737353461df62c22650933b0ee632aa7a83d7eafa2dc"
+      },
+      "public": {
+        "path": "readers/README.md",
+        "bytes": 1252,
+        "sha256": "e2efde528d5751fb324f737353461df62c22650933b0ee632aa7a83d7eafa2dc"
+      },
+      "normalized": {
+        "bytes": 1252,
+        "sha256": "e2efde528d5751fb324f737353461df62c22650933b0ee632aa7a83d7eafa2dc"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "evidence/close-intake-readback.json",
+      "role": "independent reading; original acceptance flags retained",
+      "original": {
+        "bytes": 704,
+        "sha256": "0c6af6679010403df6b458fa50d60de641ad6c853d21e15f614b0a006f0c4778"
+      },
+      "public": {
+        "path": "evidence/close-intake-readback.json",
+        "bytes": 704,
+        "sha256": "0c6af6679010403df6b458fa50d60de641ad6c853d21e15f614b0a006f0c4778"
+      },
+      "normalized": {
+        "bytes": 704,
+        "sha256": "0c6af6679010403df6b458fa50d60de641ad6c853d21e15f614b0a006f0c4778"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "JSON parse and UTF-8 pretty serialization"
+      ]
+    },
+    {
+      "id": "evidence/close-structure-readback.json",
+      "role": "independent reading; original acceptance flags retained",
+      "original": {
+        "bytes": 917955,
+        "sha256": "fa341c7a3d60282461487ec97d5802982bf9c4dd01715873ea6aeb610e1d8040"
+      },
+      "public": {
+        "path": "evidence/close-structure-readback.json",
+        "bytes": 917955,
+        "sha256": "fa341c7a3d60282461487ec97d5802982bf9c4dd01715873ea6aeb610e1d8040"
+      },
+      "normalized": {
+        "bytes": 917955,
+        "sha256": "fa341c7a3d60282461487ec97d5802982bf9c4dd01715873ea6aeb610e1d8040"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "JSON parse and UTF-8 pretty serialization"
+      ]
+    },
+    {
+      "id": "evidence/key-count-reconciliation.json",
+      "role": "independent reading; original acceptance flags retained",
+      "original": {
+        "bytes": 2263,
+        "sha256": "7936c85ba851e9a72f95e084a3fe5de54d29876a148d3f15a85c137cec17ef46"
+      },
+      "public": {
+        "path": "evidence/key-count-reconciliation.json",
+        "bytes": 2263,
+        "sha256": "7936c85ba851e9a72f95e084a3fe5de54d29876a148d3f15a85c137cec17ef46"
+      },
+      "normalized": {
+        "bytes": 2263,
+        "sha256": "7936c85ba851e9a72f95e084a3fe5de54d29876a148d3f15a85c137cec17ef46"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "JSON parse and UTF-8 pretty serialization"
+      ]
+    },
+    {
+      "id": "evidence/implementation-correspondence-readback.json",
+      "role": "independent reading; original acceptance flags retained",
+      "original": {
+        "bytes": 84769,
+        "sha256": "ec42c07167d2da20a702fb3b3af1551dca44ba563fa5dc611269121aa3d30a4e"
+      },
+      "public": {
+        "path": "evidence/implementation-correspondence-readback.json",
+        "bytes": 84769,
+        "sha256": "ec42c07167d2da20a702fb3b3af1551dca44ba563fa5dc611269121aa3d30a4e"
+      },
+      "normalized": {
+        "bytes": 84769,
+        "sha256": "ec42c07167d2da20a702fb3b3af1551dca44ba563fa5dc611269121aa3d30a4e"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "JSON parse and UTF-8 pretty serialization"
+      ]
+    },
+    {
+      "id": "evidence/diagnostic-source-readback.json",
+      "role": "independent reading; original acceptance flags retained",
+      "original": {
+        "bytes": 1219036,
+        "sha256": "b3deafa51cbd27c8a9c5d105ff0c6ba5f45f1dcd6eccb3e2e9c76f79aabe6a64"
+      },
+      "public": {
+        "path": "evidence/diagnostic-source-readback.json",
+        "bytes": 1219036,
+        "sha256": "b3deafa51cbd27c8a9c5d105ff0c6ba5f45f1dcd6eccb3e2e9c76f79aabe6a64"
+      },
+      "normalized": {
+        "bytes": 1219036,
+        "sha256": "b3deafa51cbd27c8a9c5d105ff0c6ba5f45f1dcd6eccb3e2e9c76f79aabe6a64"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "JSON parse and UTF-8 pretty serialization"
+      ]
+    },
+    {
+      "id": "evidence/old-limits-readback.json",
+      "role": "independent reading; original acceptance flags retained",
+      "original": {
+        "bytes": 649297,
+        "sha256": "dbe0374bbd52d92e30c9b931295ea3ab1bbdefb842bf8fce94624260c0965753"
+      },
+      "public": {
+        "path": "evidence/old-limits-readback.json",
+        "bytes": 649297,
+        "sha256": "dbe0374bbd52d92e30c9b931295ea3ab1bbdefb842bf8fce94624260c0965753"
+      },
+      "normalized": {
+        "bytes": 649297,
+        "sha256": "dbe0374bbd52d92e30c9b931295ea3ab1bbdefb842bf8fce94624260c0965753"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "JSON parse and UTF-8 pretty serialization"
+      ]
+    },
+    {
+      "id": "evidence/old-above-response-roles.json",
+      "role": "independent reading; original acceptance flags retained",
+      "original": {
+        "bytes": 92903,
+        "sha256": "c8f856ef789a814e0ef4eb538edf7c25ac8ae3ae4573b29a36d6429b4e3f6933"
+      },
+      "public": {
+        "path": "evidence/old-above-response-roles.json",
+        "bytes": 92903,
+        "sha256": "c8f856ef789a814e0ef4eb538edf7c25ac8ae3ae4573b29a36d6429b4e3f6933"
+      },
+      "normalized": {
+        "bytes": 92903,
+        "sha256": "c8f856ef789a814e0ef4eb538edf7c25ac8ae3ae4573b29a36d6429b4e3f6933"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "JSON parse and UTF-8 pretty serialization"
+      ]
+    },
+    {
+      "id": "evidence/shared-limits-attribution.json",
+      "role": "independent reading; original acceptance flags retained",
+      "original": {
+        "bytes": 96813,
+        "sha256": "4c643f6e71b8b8fe142b4a7405b2139b4b20e18d235183af7e1559fffbdcf76a"
+      },
+      "public": {
+        "path": "evidence/shared-limits-attribution.json",
+        "bytes": 96813,
+        "sha256": "4c643f6e71b8b8fe142b4a7405b2139b4b20e18d235183af7e1559fffbdcf76a"
+      },
+      "normalized": {
+        "bytes": 96813,
+        "sha256": "4c643f6e71b8b8fe142b4a7405b2139b4b20e18d235183af7e1559fffbdcf76a"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "JSON parse and UTF-8 pretty serialization"
+      ]
+    },
+    {
+      "id": "evidence/new-above-final-reading.json",
+      "role": "independent reading; original acceptance flags retained",
+      "original": {
+        "bytes": 385435,
+        "sha256": "f09c722b23633e720b72c3f97acb73318194d0c1b32a4f4d7d6eaf1264a8b153"
+      },
+      "public": {
+        "path": "evidence/new-above-final-reading.json",
+        "bytes": 385435,
+        "sha256": "f09c722b23633e720b72c3f97acb73318194d0c1b32a4f4d7d6eaf1264a8b153"
+      },
+      "normalized": {
+        "bytes": 385435,
+        "sha256": "f09c722b23633e720b72c3f97acb73318194d0c1b32a4f4d7d6eaf1264a8b153"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "JSON parse and UTF-8 pretty serialization"
+      ]
+    },
+    {
+      "id": "evidence/d1-pair-readback.json",
+      "role": "independent reading; original acceptance flags retained",
+      "original": {
+        "bytes": 557548,
+        "sha256": "950da8a21929814f030c8d01314516f0443a90aa0566fccb23c017ed4bc00926"
+      },
+      "public": {
+        "path": "evidence/d1-pair-readback.json",
+        "bytes": 557548,
+        "sha256": "950da8a21929814f030c8d01314516f0443a90aa0566fccb23c017ed4bc00926"
+      },
+      "normalized": {
+        "bytes": 557548,
+        "sha256": "950da8a21929814f030c8d01314516f0443a90aa0566fccb23c017ed4bc00926"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "JSON parse and UTF-8 pretty serialization"
+      ]
+    },
+    {
+      "id": "evidence/close-child-outcome-schema.json",
+      "role": "independent reading; original acceptance flags retained",
+      "original": {
+        "bytes": 32006,
+        "sha256": "cb5a2033f68192e6d2399023126b1869c7d37c6a27a27ccc5e61b371bae42cf0"
+      },
+      "public": {
+        "path": "evidence/close-child-outcome-schema.json",
+        "bytes": 32006,
+        "sha256": "cb5a2033f68192e6d2399023126b1869c7d37c6a27a27ccc5e61b371bae42cf0"
+      },
+      "normalized": {
+        "bytes": 32006,
+        "sha256": "cb5a2033f68192e6d2399023126b1869c7d37c6a27a27ccc5e61b371bae42cf0"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "JSON parse and UTF-8 pretty serialization"
+      ]
+    },
+    {
+      "id": "evidence/proof-assessment-deltas.json",
+      "role": "independent reading; original acceptance flags retained",
+      "original": {
+        "bytes": 267794,
+        "sha256": "b41c45a0331240361cdc822c8b91ab0057028e9fe84aa8cef4697da6ed392eef"
+      },
+      "public": {
+        "path": "evidence/proof-assessment-deltas.json",
+        "bytes": 267794,
+        "sha256": "b41c45a0331240361cdc822c8b91ab0057028e9fe84aa8cef4697da6ed392eef"
+      },
+      "normalized": {
+        "bytes": 267794,
+        "sha256": "b41c45a0331240361cdc822c8b91ab0057028e9fe84aa8cef4697da6ed392eef"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "JSON parse and UTF-8 pretty serialization"
+      ]
+    },
+    {
+      "id": "evidence/official-proof-reading.json",
+      "role": "independent reading; original acceptance flags retained",
+      "original": {
+        "bytes": 49211,
+        "sha256": "045be75adb8a9a7d484accf17ffaac503c741f8aa736e46a963cbf5587a4e115"
+      },
+      "public": {
+        "path": "evidence/official-proof-reading.json",
+        "bytes": 49211,
+        "sha256": "045be75adb8a9a7d484accf17ffaac503c741f8aa736e46a963cbf5587a4e115"
+      },
+      "normalized": {
+        "bytes": 49211,
+        "sha256": "045be75adb8a9a7d484accf17ffaac503c741f8aa736e46a963cbf5587a4e115"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "JSON parse and UTF-8 pretty serialization"
+      ]
+    },
+    {
+      "id": "evidence/new-proof-answer-keys-original.json",
+      "role": "independent reading; original acceptance flags retained",
+      "original": {
+        "bytes": 570979,
+        "sha256": "dac49971dda1cda503eaec61f8ec6582e7556b73bfa5d170f68be80c884c7ac0"
+      },
+      "public": {
+        "path": "evidence/new-proof-answer-keys-original.json",
+        "bytes": 570979,
+        "sha256": "dac49971dda1cda503eaec61f8ec6582e7556b73bfa5d170f68be80c884c7ac0"
+      },
+      "normalized": {
+        "bytes": 570979,
+        "sha256": "dac49971dda1cda503eaec61f8ec6582e7556b73bfa5d170f68be80c884c7ac0"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "JSON parse and UTF-8 pretty serialization"
+      ]
+    },
+    {
+      "id": "evidence/four-response-costs.json",
+      "role": "independent reading; original acceptance flags retained",
+      "original": {
+        "bytes": 343551,
+        "sha256": "825dce4a488ceb689cffa87bd5365d103636adaaba3b0069ed44ebb4ab2684af"
+      },
+      "public": {
+        "path": "evidence/four-response-costs.json",
+        "bytes": 343551,
+        "sha256": "825dce4a488ceb689cffa87bd5365d103636adaaba3b0069ed44ebb4ab2684af"
+      },
+      "normalized": {
+        "bytes": 343551,
+        "sha256": "825dce4a488ceb689cffa87bd5365d103636adaaba3b0069ed44ebb4ab2684af"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "JSON parse and UTF-8 pretty serialization"
+      ]
+    },
+    {
+      "id": "evidence/new-production-relations.json",
+      "role": "independent reading; original acceptance flags retained",
+      "original": {
+        "bytes": 60545,
+        "sha256": "d230925483680f4680d351ee9ad36e27ea57d482d65d720298bbc29c8e7fc343"
+      },
+      "public": {
+        "path": "evidence/new-production-relations.json",
+        "bytes": 60545,
+        "sha256": "d230925483680f4680d351ee9ad36e27ea57d482d65d720298bbc29c8e7fc343"
+      },
+      "normalized": {
+        "bytes": 60545,
+        "sha256": "d230925483680f4680d351ee9ad36e27ea57d482d65d720298bbc29c8e7fc343"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "JSON parse and UTF-8 pretty serialization"
+      ]
+    },
+    {
+      "id": "evidence/os-shared-reading.json",
+      "role": "independent reading; original acceptance flags retained",
+      "original": {
+        "bytes": 2824,
+        "sha256": "49509eca361166cfb4f7e42697f7d5927ea7fe4c2c1fda6e17c2d2ae79bf6bd1"
+      },
+      "public": {
+        "path": "evidence/os-shared-reading.json",
+        "bytes": 2824,
+        "sha256": "49509eca361166cfb4f7e42697f7d5927ea7fe4c2c1fda6e17c2d2ae79bf6bd1"
+      },
+      "normalized": {
+        "bytes": 2824,
+        "sha256": "49509eca361166cfb4f7e42697f7d5927ea7fe4c2c1fda6e17c2d2ae79bf6bd1"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "JSON parse and UTF-8 pretty serialization"
+      ]
+    },
+    {
+      "id": "evidence/response-work-reconciliation.json",
+      "role": "independent reading; original acceptance flags retained",
+      "original": {
+        "bytes": 5414,
+        "sha256": "744c0e5cfb0b942aaacef29a26e327e30545ad6aef44b275767c1a6be941fc8d"
+      },
+      "public": {
+        "path": "evidence/response-work-reconciliation.json",
+        "bytes": 5414,
+        "sha256": "744c0e5cfb0b942aaacef29a26e327e30545ad6aef44b275767c1a6be941fc8d"
+      },
+      "normalized": {
+        "bytes": 5414,
+        "sha256": "744c0e5cfb0b942aaacef29a26e327e30545ad6aef44b275767c1a6be941fc8d"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "JSON parse and UTF-8 pretty serialization"
+      ]
+    },
+    {
+      "id": "evidence/final-reading.json",
+      "role": "independent reading; original acceptance flags retained",
+      "original": {
+        "bytes": 5758,
+        "sha256": "ab1ebbd5095274c72517e023b82fcc3892beddfc6803c6de18adec27e1aaa5ea"
+      },
+      "public": {
+        "path": "evidence/final-reading.json",
+        "bytes": 5758,
+        "sha256": "ab1ebbd5095274c72517e023b82fcc3892beddfc6803c6de18adec27e1aaa5ea"
+      },
+      "normalized": {
+        "bytes": 5758,
+        "sha256": "ab1ebbd5095274c72517e023b82fcc3892beddfc6803c6de18adec27e1aaa5ea"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "JSON parse and UTF-8 pretty serialization"
+      ]
+    },
+    {
+      "id": "evidence/official-differences/reading.json",
+      "role": "all89224 official differences linked to exact prior part/key bindings; full raw meaning remains separate",
+      "original": {
+        "bytes": 66129,
+        "sha256": "2f897a89588cb4d3b06f70eede6d931f3fc6101402edb029f0132f1605ac5fa3"
+      },
+      "public": {
+        "path": "evidence/official-differences/reading.json",
+        "bytes": 66129,
+        "sha256": "2f897a89588cb4d3b06f70eede6d931f3fc6101402edb029f0132f1605ac5fa3"
+      },
+      "normalized": {
+        "bytes": 66129,
+        "sha256": "2f897a89588cb4d3b06f70eede6d931f3fc6101402edb029f0132f1605ac5fa3"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "JSON parse and UTF-8 pretty serialization"
+      ]
+    },
+    {
+      "id": "evidence/official-differences/row-differences.jsonl.gz",
+      "role": "all89224 official differences linked to exact prior part/key bindings; full raw meaning remains separate",
+      "original": {
+        "bytes": 6482635,
+        "sha256": "4c384d5fd4d4ca7595cc23bfee9faefdcf3bef7b0c4f5c7d3e3b7ce1bff6b84e"
+      },
+      "public": {
+        "path": "evidence/official-differences/row-differences.jsonl.gz",
+        "bytes": 6482635,
+        "sha256": "4c384d5fd4d4ca7595cc23bfee9faefdcf3bef7b0c4f5c7d3e3b7ce1bff6b84e"
+      },
+      "normalized": {
+        "bytes": 6482635,
+        "sha256": "4c384d5fd4d4ca7595cc23bfee9faefdcf3bef7b0c4f5c7d3e3b7ce1bff6b84e"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "evidence/input-redistribution.json.gz",
+      "role": "all1832 old and1951 actual C3 input memberships, part SHA and full per-input row keys",
+      "original": {
+        "bytes": 19126075,
+        "sha256": "bfc889c883c58d0e1aadb58438dadd611f1bfd6189033afc50fb917443a0acd2"
+      },
+      "public": {
+        "path": "evidence/input-redistribution.json.gz",
+        "bytes": 362604,
+        "sha256": "6b76b8df9c3196232d27dd38cfd970e05e4ec1a809e94189ed3e8685c62eac42"
+      },
+      "normalized": {
+        "bytes": 19126075,
+        "sha256": "bfc889c883c58d0e1aadb58438dadd611f1bfd6189033afc50fb917443a0acd2"
+      },
+      "byte_identical": false,
+      "normalization": [
+        "JSON parse and UTF-8 pretty serialization",
+        "gzip with mtime=0 after normalization"
+      ]
+    },
+    {
+      "id": "evidence/official-raw-role-bindings.jsonl.gz",
+      "role": "all161648 native raw rows and exact input/role bindings; bounded per-value semantic status retained",
+      "original": {
+        "bytes": 10844373,
+        "sha256": "3513d7b3ca1563aabda02cd3545483de1fd9c0863e0c7df6049246f63d065a39"
+      },
+      "public": {
+        "path": "evidence/official-raw-role-bindings.jsonl.gz",
+        "bytes": 10844373,
+        "sha256": "3513d7b3ca1563aabda02cd3545483de1fd9c0863e0c7df6049246f63d065a39"
+      },
+      "normalized": {
+        "bytes": 10844373,
+        "sha256": "3513d7b3ca1563aabda02cd3545483de1fd9c0863e0c7df6049246f63d065a39"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "evidence/official-binding.json",
+      "role": "all10/11 fields and161648 raw values bound to original fingerprints; not a blanket semantic acceptance",
+      "original": {
+        "bytes": 2059,
+        "sha256": "1713a4c9981deee49deb6e0bcbec95d4905e657c295866b437e5af1e868e1c80"
+      },
+      "public": {
+        "path": "evidence/official-binding.json",
+        "bytes": 2059,
+        "sha256": "1713a4c9981deee49deb6e0bcbec95d4905e657c295866b437e5af1e868e1c80"
+      },
+      "normalized": {
+        "bytes": 2059,
+        "sha256": "1713a4c9981deee49deb6e0bcbec95d4905e657c295866b437e5af1e868e1c80"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "JSON parse and UTF-8 pretty serialization"
+      ]
+    },
+    {
+      "id": "evidence/old-row-index.jsonl.gz",
+      "role": "old observed all-row or entry index; original part fingerprints and pointers",
+      "original": {
+        "bytes": 3202613,
+        "sha256": "cd8de9acae4cd82054c1fcc3f83fccb2c448ab46ff546e5d6f1183172ed3118d"
+      },
+      "public": {
+        "path": "evidence/old-row-index.jsonl.gz",
+        "bytes": 3202613,
+        "sha256": "cd8de9acae4cd82054c1fcc3f83fccb2c448ab46ff546e5d6f1183172ed3118d"
+      },
+      "normalized": {
+        "bytes": 3202613,
+        "sha256": "cd8de9acae4cd82054c1fcc3f83fccb2c448ab46ff546e5d6f1183172ed3118d"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "evidence/old-proof-entry-index.jsonl.gz",
+      "role": "old observed all-row or entry index; original part fingerprints and pointers",
+      "original": {
+        "bytes": 1131856,
+        "sha256": "309e90cafa09920432ae5af4364d4515530ff86be4ef37cc1c4427e6385b40f7"
+      },
+      "public": {
+        "path": "evidence/old-proof-entry-index.jsonl.gz",
+        "bytes": 1131856,
+        "sha256": "309e90cafa09920432ae5af4364d4515530ff86be4ef37cc1c4427e6385b40f7"
+      },
+      "normalized": {
+        "bytes": 1131856,
+        "sha256": "309e90cafa09920432ae5af4364d4515530ff86be4ef37cc1c4427e6385b40f7"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "evidence/old-evidence-index-summary.json",
+      "role": "old observed all-row or entry index; original part fingerprints and pointers",
+      "original": {
+        "bytes": 41104,
+        "sha256": "b540fe532303ee99cc3b85b7cd5c769d33abd3b1da7637e285e67b633971cbb7"
+      },
+      "public": {
+        "path": "evidence/old-evidence-index-summary.json",
+        "bytes": 41104,
+        "sha256": "b540fe532303ee99cc3b85b7cd5c769d33abd3b1da7637e285e67b633971cbb7"
+      },
+      "normalized": {
+        "bytes": 41104,
+        "sha256": "b540fe532303ee99cc3b85b7cd5c769d33abd3b1da7637e285e67b633971cbb7"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "JSON parse and UTF-8 pretty serialization"
+      ]
+    },
+    {
+      "id": "evidence/raw/nested-scope-readback.json.gz",
+      "role": "actual owners, copies and representation roles; meaning limits are explicit",
+      "original": {
+        "bytes": 6595329,
+        "sha256": "03835aad765d8c13103e4bf4e1125525dcf761c1a52ec145723c13f954a3dd3d"
+      },
+      "public": {
+        "path": "evidence/raw/nested-scope-readback.json.gz",
+        "bytes": 399864,
+        "sha256": "f9cd8ceb2b05ba85c1d8903774de8356897255643767e58d7637b88fbe717adb"
+      },
+      "normalized": {
+        "bytes": 6595329,
+        "sha256": "03835aad765d8c13103e4bf4e1125525dcf761c1a52ec145723c13f954a3dd3d"
+      },
+      "byte_identical": false,
+      "normalization": [
+        "JSON parse and UTF-8 pretty serialization",
+        "gzip with mtime=0 after normalization"
+      ]
+    },
+    {
+      "id": "evidence/raw/named-layout-readback.json.gz",
+      "role": "actual owners, copies and representation roles; meaning limits are explicit",
+      "original": {
+        "bytes": 5416284,
+        "sha256": "9814d67b8a5d4d372bfc698e01b7ef20f329fd1982826ab5f8947c2a8d46c06a"
+      },
+      "public": {
+        "path": "evidence/raw/named-layout-readback.json.gz",
+        "bytes": 605377,
+        "sha256": "66d6d455a303412cc2b688e41503e159a923da815b7036858a96e71e94cacc5c"
+      },
+      "normalized": {
+        "bytes": 5416284,
+        "sha256": "9814d67b8a5d4d372bfc698e01b7ef20f329fd1982826ab5f8947c2a8d46c06a"
+      },
+      "byte_identical": false,
+      "normalization": [
+        "JSON parse and UTF-8 pretty serialization",
+        "gzip with mtime=0 after normalization"
+      ]
+    },
+    {
+      "id": "evidence/raw/named-prepared-copy-readback.json.gz",
+      "role": "actual owners, copies and representation roles; meaning limits are explicit",
+      "original": {
+        "bytes": 321384,
+        "sha256": "7f01cc4a977fb24bc107f478e27dd133a4c7c51ba93c11f3a7b4eaf8f2a836d2"
+      },
+      "public": {
+        "path": "evidence/raw/named-prepared-copy-readback.json.gz",
+        "bytes": 16769,
+        "sha256": "d43284e644fda0b1b001948b4b6aff89c04dad6b8c57c2dec831cecd2fbe2235"
+      },
+      "normalized": {
+        "bytes": 321384,
+        "sha256": "7f01cc4a977fb24bc107f478e27dd133a4c7c51ba93c11f3a7b4eaf8f2a836d2"
+      },
+      "byte_identical": false,
+      "normalization": [
+        "JSON parse and UTF-8 pretty serialization",
+        "gzip with mtime=0 after normalization"
+      ]
+    },
+    {
+      "id": "evidence/raw/c3-artifact-bindings.jsonl.gz",
+      "role": "pre-official raw candidate ledger; payload not automatically accepted",
+      "original": {
+        "bytes": 19186069,
+        "sha256": "3c600b9dee83ddffe48a6d892ec8c8968a28483ef4182234c6a7d1a4a0b50ef5"
+      },
+      "public": {
+        "path": "evidence/raw/c3-artifact-bindings.jsonl.gz",
+        "bytes": 19186069,
+        "sha256": "3c600b9dee83ddffe48a6d892ec8c8968a28483ef4182234c6a7d1a4a0b50ef5"
+      },
+      "normalized": {
+        "bytes": 19186069,
+        "sha256": "3c600b9dee83ddffe48a6d892ec8c8968a28483ef4182234c6a7d1a4a0b50ef5"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "evidence/raw/old-artifact-bindings.jsonl.gz",
+      "role": "pre-official raw candidate ledger; payload not automatically accepted",
+      "original": {
+        "bytes": 18903000,
+        "sha256": "9783dfbc6c67856cab1fafab665d97bf942086e4482d64e256bda71f07bccede"
+      },
+      "public": {
+        "path": "evidence/raw/old-artifact-bindings.jsonl.gz",
+        "bytes": 18903000,
+        "sha256": "9783dfbc6c67856cab1fafab665d97bf942086e4482d64e256bda71f07bccede"
+      },
+      "normalized": {
+        "bytes": 18903000,
+        "sha256": "9783dfbc6c67856cab1fafab665d97bf942086e4482d64e256bda71f07bccede"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "evidence/raw/part-local-row-attribution.jsonl.gz",
+      "role": "pre-official raw candidate ledger; payload not automatically accepted",
+      "original": {
+        "bytes": 5275096,
+        "sha256": "4e9f72230497f07857f539176295cebdc4ca555101f54a9f4dfe50a8e1917c43"
+      },
+      "public": {
+        "path": "evidence/raw/part-local-row-attribution.jsonl.gz",
+        "bytes": 5275096,
+        "sha256": "4e9f72230497f07857f539176295cebdc4ca555101f54a9f4dfe50a8e1917c43"
+      },
+      "normalized": {
+        "bytes": 5275096,
+        "sha256": "4e9f72230497f07857f539176295cebdc4ca555101f54a9f4dfe50a8e1917c43"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "evidence/raw/proof-role-groups.jsonl.gz",
+      "role": "pre-official raw candidate ledger; payload not automatically accepted",
+      "original": {
+        "bytes": 255208,
+        "sha256": "8f929ab38168d9e258d2d8fe7dfae78e611084cfc5bc7f16c1853b4f0230b49b"
+      },
+      "public": {
+        "path": "evidence/raw/proof-role-groups.jsonl.gz",
+        "bytes": 255208,
+        "sha256": "8f929ab38168d9e258d2d8fe7dfae78e611084cfc5bc7f16c1853b4f0230b49b"
+      },
+      "normalized": {
+        "bytes": 255208,
+        "sha256": "8f929ab38168d9e258d2d8fe7dfae78e611084cfc5bc7f16c1853b4f0230b49b"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "evidence/raw/raw-candidates.jsonl.gz",
+      "role": "pre-official raw candidate ledger; payload not automatically accepted",
+      "original": {
+        "bytes": 9347992,
+        "sha256": "9782e4b0c11af4cd1d0a10c673bc57a0bc91703a71c34d0471efd2458a0c90d2"
+      },
+      "public": {
+        "path": "evidence/raw/raw-candidates.jsonl.gz",
+        "bytes": 9347992,
+        "sha256": "9782e4b0c11af4cd1d0a10c673bc57a0bc91703a71c34d0471efd2458a0c90d2"
+      },
+      "normalized": {
+        "bytes": 9347992,
+        "sha256": "9782e4b0c11af4cd1d0a10c673bc57a0bc91703a71c34d0471efd2458a0c90d2"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "evidence/raw/summary.json",
+      "role": "pre-official raw candidate ledger; payload not automatically accepted",
+      "original": {
+        "bytes": 2775910,
+        "sha256": "5978307d8c31a079e7569211edff70bb06c5c74acd7ac6da5a75ae042ab66312"
+      },
+      "public": {
+        "path": "evidence/raw/summary.json",
+        "bytes": 2775910,
+        "sha256": "5978307d8c31a079e7569211edff70bb06c5c74acd7ac6da5a75ae042ab66312"
+      },
+      "normalized": {
+        "bytes": 2775910,
+        "sha256": "5978307d8c31a079e7569211edff70bb06c5c74acd7ac6da5a75ae042ab66312"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "JSON parse and UTF-8 pretty serialization"
+      ]
+    },
+    {
+      "id": "evidence/raw/same-fingerprint/same-fingerprint-slots.jsonl.gz",
+      "role": "same-fingerprint slots with separately checked input owners; byte equality is not a same-input assumption",
+      "original": {
+        "bytes": 1180569,
+        "sha256": "65cb1a77a2f78686a5845e66b5d7b2fbce1976c3e57c34cb0dc635eab2692986"
+      },
+      "public": {
+        "path": "evidence/raw/same-fingerprint/same-fingerprint-slots.jsonl.gz",
+        "bytes": 1180569,
+        "sha256": "65cb1a77a2f78686a5845e66b5d7b2fbce1976c3e57c34cb0dc635eab2692986"
+      },
+      "normalized": {
+        "bytes": 1180569,
+        "sha256": "65cb1a77a2f78686a5845e66b5d7b2fbce1976c3e57c34cb0dc635eab2692986"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "evidence/raw/same-fingerprint/summary.json",
+      "role": "same-fingerprint slots with separately checked input owners; byte equality is not a same-input assumption",
+      "original": {
+        "bytes": 421,
+        "sha256": "b2f83e61b6ab505b2ba085ce6052a6bbc3de05f9c47967a46b14689c417f3f90"
+      },
+      "public": {
+        "path": "evidence/raw/same-fingerprint/summary.json",
+        "bytes": 421,
+        "sha256": "b2f83e61b6ab505b2ba085ce6052a6bbc3de05f9c47967a46b14689c417f3f90"
+      },
+      "normalized": {
+        "bytes": 421,
+        "sha256": "b2f83e61b6ab505b2ba085ce6052a6bbc3de05f9c47967a46b14689c417f3f90"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "JSON parse and UTF-8 pretty serialization"
+      ]
+    },
+    {
+      "id": "raw-preparation.md",
+      "role": "scope and reproduction procedure of pre-official role attribution",
+      "original": {
+        "bytes": 5556,
+        "sha256": "7475599626cef07ffd3bb2b0b3d27fe147f2777ef26d5d095c2b3492a853c9c9"
+      },
+      "public": {
+        "path": "raw-preparation.md",
+        "bytes": 5556,
+        "sha256": "7475599626cef07ffd3bb2b0b3d27fe147f2777ef26d5d095c2b3492a853c9c9"
+      },
+      "normalized": {
+        "bytes": 5556,
+        "sha256": "7475599626cef07ffd3bb2b0b3d27fe147f2777ef26d5d095c2b3492a853c9c9"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "originals/old-named-scopes.tgz",
+      "role": "unaltered old named scope original archive; 1832 raw objects and receipt",
+      "original": {
+        "bytes": 248997,
+        "sha256": "f6da3f1c05ab55db1840eb43d559d057f79f842dc3d53325b149f274c8f047a3"
+      },
+      "public": {
+        "path": "originals/old-named-scopes.tgz",
+        "bytes": 248997,
+        "sha256": "f6da3f1c05ab55db1840eb43d559d057f79f842dc3d53325b149f274c8f047a3"
+      },
+      "normalized": {
+        "bytes": 248997,
+        "sha256": "f6da3f1c05ab55db1840eb43d559d057f79f842dc3d53325b149f274c8f047a3"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "readers/check-published-shared.py",
+      "role": "original verification of raw records and actual P public-file pins; historical input layout applies",
+      "original": {
+        "bytes": 4383,
+        "sha256": "76adfa6448675bde0d4c6194a648173a00be8e9fab1cb727eeac2f7d648cb58e"
+      },
+      "public": {
+        "path": "readers/check-published-shared.py",
+        "bytes": 4383,
+        "sha256": "76adfa6448675bde0d4c6194a648173a00be8e9fab1cb727eeac2f7d648cb58e"
+      },
+      "normalized": {
+        "bytes": 4383,
+        "sha256": "76adfa6448675bde0d4c6194a648173a00be8e9fab1cb727eeac2f7d648cb58e"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "none"
+      ]
+    },
+    {
+      "id": "evidence/published-shared-readback.json",
+      "role": "all56 shared items:43 original source records,28 P public files,15 further fixed P pins; namespaces kept separate",
+      "original": {
+        "bytes": 41344,
+        "sha256": "74070358bec3f990213f6f6f4139630a7e7c4a6fb3423a6b30a48c79163053c7"
+      },
+      "public": {
+        "path": "evidence/published-shared-readback.json",
+        "bytes": 41344,
+        "sha256": "74070358bec3f990213f6f6f4139630a7e7c4a6fb3423a6b30a48c79163053c7"
+      },
+      "normalized": {
+        "bytes": 41344,
+        "sha256": "74070358bec3f990213f6f6f4139630a7e7c4a6fb3423a6b30a48c79163053c7"
+      },
+      "byte_identical": true,
+      "normalization": [
+        "JSON parse and UTF-8 pretty serialization"
+      ]
+    }
+  ],
+  "small_originals_index": "original-objects.json",
+  "shared_evidence_index": "shared-evidence.json",
+  "external_publication_readback": "evidence/published-shared-readback.json",
+  "external_resolution": "published candidate P for external files, this publication for internal files; no working-overlay fallback",
+  "raw_and_public_fingerprints_separate": true,
+  "large_originals": "large originals stay size/SHA-only here or are shared via the current formal archive index; original part SHA is never rewritten",
+  "old_report_received": true,
+  "accepted": false
+}

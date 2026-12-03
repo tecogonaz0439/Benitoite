@@ -1,4 +1,4 @@
-//! 取り消しの要求・辿りへの移行と、取り消しを伴う待ち方（設計書 02-08「取り消し」）。
+//! 取り消しの要求・辿りへの移行と、取り消しを伴う待ち方（設計書 02-08「Cancellation」）。
 
 use super::*;
 use crate::runtime::sched::TimerId;
@@ -113,7 +113,7 @@ pub(super) fn begin(
     ctx.discard(state.returning.take());
     state.precall_done = None;
     // 完了で起きた後に要求された場合も、自分が始めた close の失敗だけを捨てる。
-    // 他の呼び手が始めた解放や with の枠には理由を残す（設計書 02-09「リソースの追跡」）。
+    // 他の呼び手が始めた解放や with の枠には理由を残す（設計書 02-09「Resource tracking」）。
     if let Some(resource) = waited_release
         && !state.resources.is_with_bound(resource)
         && state
@@ -145,7 +145,7 @@ pub(in crate::vm) fn checked_requested(ctx: &NoGcCtx<'_>, state: &RunState) -> R
         .ok_or_else(|| missing("task object missing"))
 }
 
-/// handle の記録の借用を終えてから、属するタスクへ要求を出す（設計書 02-08「枠を降ろす原因と処理」）。
+/// handle の記録の借用を終えてから、属するタスクへ要求を出す（設計書 02-08「Causes and handling of frame unwinding」）。
 #[cold]
 #[inline(never)]
 pub(in crate::vm) fn handle_members(
@@ -239,7 +239,7 @@ pub(super) fn expire(
     Ok(true)
 }
 
-/// 結果を決める前に、結果に影響しない未完了の子だけを取り消す（設計書 02-08「タスクの起動と待ち方」）。
+/// 結果を決める前に、結果に影響しない未完了の子だけを取り消す（設計書 02-08「Spawning and awaiting tasks」）。
 #[cold]
 #[inline(never)]
 pub(super) fn deliver<'e>(
@@ -330,7 +330,7 @@ pub(super) fn deliver<'e>(
         && timer.is_some()
     {
         // 子が境界を通らずに期限を過ぎて終わる場合がある。次の境界が時刻を読むまで
-        // 結果もタイマーも残す（TODO-197、設計書 02-08「タスクの起動と待ち方」）。
+        // 結果もタイマーも残す（設計書 02-08「Spawning and awaiting tasks」）。
         state.scheduling.pending_timeouts.insert(parent);
         return Ok(());
     }
@@ -341,7 +341,7 @@ pub(super) fn deliver<'e>(
             } else {
                 // AllOk が子を取り消すのは Error を得た後だけで、その Error は children に残る。
                 // 親の取り消しと全体停止は deliver_all が先に除くため、ここでは Error が必要である
-                // （設計書 01-11「タスクを起動する関数」）。
+                // （設計書 01-11「Functions that start tasks」）。
                 if results.iter().any(|(_, r)| matches!(r, Some(None))) {
                     return Err(missing("Task.allOk child cancelled without error"));
                 }
@@ -355,7 +355,7 @@ pub(super) fn deliver<'e>(
             } else {
                 // Race は勝者を得てからほかの子を取り消し、WithTimeout の取り消しは timed_out を記録する。
                 // 親の取り消しと全体停止は既に除かれているので、この分岐には勝者が残る
-                // （設計書 01-11「タスクを起動する関数」）。
+                // （設計書 01-11「Functions that start tasks」）。
                 let result = results
                     .iter()
                     .find_map(|(_, r)| r.and_then(|v| v))

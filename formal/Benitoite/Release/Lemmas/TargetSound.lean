@@ -3,16 +3,16 @@ import Benitoite.Release.ShapeOk
 import Benitoite.Release.EffectCover
 
 /-!
-# 対象一致の条件から観測の許可を導く（L20.7）
+# 対象一致の条件から観測の許可を導く（設計書 07-04「Assumptions of the formalization」）
 
-L10.5 の許可の関係 `Eff.Allows κ` の名前の種類の関数 κ を、署名の表のデータ `effKind` に具体化する
-（`Builtins.Allows`。RV-L00 中2）。対象一致の条件 `TargetAgreement` の唯一の欄 `io_target` と、旧の条件
+許可の関係 `Eff.Allows κ`（`Release/EffectCover.lean`）の名前の種類の関数 κ を、署名の表のデータ `effKind` に具体化する
+（`Builtins.Allows`。Top の許可は名前の種類に相対的である）。対象一致の条件 `TargetAgreement` の唯一の欄 `io_target` と、旧の条件
 `CoreAssumptions` の形の検査 `io_op` から、IO の組み込みの関数の一回の呼び出しが報告する観測の対象は、具体化した
-署名の効果の同じ名前の原子が許すことを示す（L00.03 のモデルの `target_sound` の本番版。`Builtins.TargetAgreement.obs_allowed`）。
+署名の効果の同じ名前の原子が許すことを示す（`Scope.SignatureExamples` のモデルの `target_sound` の本番版。`Builtins.TargetAgreement.obs_allowed`）。
 
-この補題は、継続を通した伝播と事象の遷移を含む一段の対象健全性（L30.4）の部品であり、四つの主定理は
-`TargetAgreement` に依存しない。旧 Top の形の完全性（実装が作用した対象をすべて観測に含む。問 10）は文言として
-信頼し、この補題も使わない（設計書 07-04「形式化で仮定するもの」）。
+この補題は、継続を通した伝播と事象の遷移を含む一段の対象健全性（`config_step_target_sound`）の部品であり、四つの主定理は
+`TargetAgreement` に依存しない。旧 Top の形の完全性（実装が作用した対象をすべて観測に含む）は文言として
+信頼し、この補題も使わない（設計書 07-04「Assumptions of the formalization」）。
 -/
 
 namespace Benitoite.Release
@@ -22,7 +22,7 @@ open Scope.Signature (Ix)
 variable {P : Program} {B : Builtins}
 
 /-- 効果 ε が名前 l の操作の対象 t を許す。許可の関係 `Eff.Allows` の名前の種類の関数を、署名の表のデータ
-`effKind` に具体化したもの（L10.5 の κ の具体化）。 -/
+`effKind` に具体化したもの（κ の具体化）。 -/
 abbrev Builtins.Allows (B : Builtins) (ε : Eff) (l : EffName) (t : Scope.Domain.Target) : Prop :=
   Eff.Allows B.effKind ε l t
 

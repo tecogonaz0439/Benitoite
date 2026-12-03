@@ -4,7 +4,7 @@ import Benitoite.Interval.Sound
 # guard と return の局所規則の独立例
 
 実際の土台の式・Block の解析を局所規則へ渡し、正常区間と警告順を固定値と比べる
-（設計書 01-12「区間解析のguardとreturnの局所規則」）。
+（設計書 01-12「Local rules for guard and return in interval analysis」）。
 後半の独立例は match 全体の解析と、具体評価の導出・中心二定理を使う。
 -/
 namespace Benitoite.Interval

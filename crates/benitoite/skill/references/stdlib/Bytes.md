@@ -13,7 +13,7 @@ public function empty() -> Bytes
 Returns the empty byte sequence.
 
 ```benitoite
-public function fromList(bs: List[Byte]) -> Bytes
+public function fromList(bs: List[Byte]) -> Bytes{r | Bytes.length(r) = List.length(bs)}
 ```
 
 Returns the bytes of `bs` in order.
@@ -37,7 +37,7 @@ public function fromBinary(s: String) -> Option[Bytes]
 Reads eight binary digits per byte. `_` and spaces are skipped.
 
 ```benitoite
-public function toList(b: Bytes) -> List[Byte]
+public function toList(b: Bytes) -> List[Byte]{r | List.length(r) = Bytes.length(b)}
 ```
 
 Returns the bytes as a list.
@@ -55,7 +55,7 @@ public function toBinary(b: Bytes) -> String
 Returns eight binary digits per byte, without separators.
 
 ```benitoite
-public function length(b: Bytes) -> Integer
+public function length(b: Bytes) -> Integer{r | r = Bytes.length(b)}
 ```
 
 Returns the number of bytes.

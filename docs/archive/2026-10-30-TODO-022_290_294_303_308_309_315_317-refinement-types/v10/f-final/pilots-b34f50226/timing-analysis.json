@@ -1,0 +1,368 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "tree": "498a7086df56c14e50801f92925781d4a398b79f",
+  "machines": {
+    "m1macmini": {
+      "part": "surface-all-0000",
+      "inputs": 40,
+      "rows": 70,
+      "counts": {
+        "accepted": 46,
+        "rejected": 0,
+        "matched": 46,
+        "mismatched": 0,
+        "knownNarrower": 0,
+        "expectedRejection": 0,
+        "notComparable": 12,
+        "excluded": 12,
+        "notReached": 0,
+        "preparationFailed": 0
+      },
+      "wrapper_seconds": 107.055016917,
+      "stage_seconds": 104.194,
+      "part_seconds": 95.340110958,
+      "stage_minus_part_seconds": 8.853889042000006,
+      "child_count": 48,
+      "child_wall_sum_seconds": 37.783371875,
+      "part_minus_child_seconds": 57.556739083,
+      "child_groups": {
+        "surfaceCheck": {
+          "count": 32,
+          "seconds": 24.253550751000002
+        },
+        "surfaceCheckAll": {
+          "count": 16,
+          "seconds": 13.529821124000001
+        }
+      },
+      "process_peak_bytes": 8046100480,
+      "scope_peak_bytes": null,
+      "scope_memory_max_bytes": null,
+      "scope_swap_max_bytes": null,
+      "raw_rss_unit": "bytes",
+      "part_child_peak_bytes": 360300544,
+      "memory_original_keys": [
+        "code",
+        "peakRssBytes"
+      ],
+      "memory_scope_keys_absent": true,
+      "free_bytes": 287970394112,
+      "wrapper_start": "2026-12-02T10:49:55.112151+00:00",
+      "wrapper_end": "2026-12-02T10:51:42.165900+00:00",
+      "stage_start": "2026-12-02T10:49:57.430875+00:00",
+      "stage_end": "2026-12-02T10:51:41.623527+00:00",
+      "listed_sidecars": 48,
+      "sidecar_contents_received_and_read": false,
+      "proof_runs": 46,
+      "proof_row_totals": {
+        "needed": 0,
+        "proved": 0,
+        "used": 0,
+        "unused": 0,
+        "undetermined": 0,
+        "unresolved": 0,
+        "rejectedCertificates": 0,
+        "candidateKeyVariants": 0,
+        "aboveProductionLimit": 0,
+        "comparisonLimitExceeded": 0
+      },
+      "part_sha256": "91074e7f059923cd8c6383b80eb7fef08d889684c56dbbf4503f847486ec3aeb"
+    },
+    "intelmacmini": {
+      "part": "surface-all-0001",
+      "inputs": 40,
+      "rows": 83,
+      "counts": {
+        "accepted": 66,
+        "rejected": 0,
+        "matched": 66,
+        "mismatched": 0,
+        "knownNarrower": 0,
+        "expectedRejection": 0,
+        "notComparable": 0,
+        "excluded": 17,
+        "notReached": 0,
+        "preparationFailed": 0
+      },
+      "wrapper_seconds": 175.12613638001494,
+      "stage_seconds": 172.479,
+      "part_seconds": 155.663685577,
+      "stage_minus_part_seconds": 16.815314423000018,
+      "child_count": 69,
+      "child_wall_sum_seconds": 82.417099323,
+      "part_minus_child_seconds": 73.246586254,
+      "child_groups": {
+        "surfaceCheck": {
+          "count": 46,
+          "seconds": 54.546908885
+        },
+        "surfaceCheckAll": {
+          "count": 23,
+          "seconds": 27.870190437999998
+        }
+      },
+      "process_peak_bytes": 6361366528,
+      "scope_peak_bytes": null,
+      "scope_memory_max_bytes": null,
+      "scope_swap_max_bytes": null,
+      "raw_rss_unit": "KiB",
+      "part_child_peak_bytes": 354676736,
+      "memory_original_keys": [
+        "code",
+        "peakRssBytes"
+      ],
+      "memory_scope_keys_absent": true,
+      "free_bytes": 242184167424,
+      "wrapper_start": "2026-12-02T10:49:55.733503+00:00",
+      "wrapper_end": "2026-12-02T10:52:50.860808+00:00",
+      "stage_start": "2026-12-02T10:49:58.253162+00:00",
+      "stage_end": "2026-12-02T10:52:50.732494+00:00",
+      "listed_sidecars": 69,
+      "sidecar_contents_received_and_read": false,
+      "proof_runs": 66,
+      "proof_row_totals": {
+        "needed": 0,
+        "proved": 0,
+        "used": 0,
+        "unused": 0,
+        "undetermined": 0,
+        "unresolved": 0,
+        "rejectedCertificates": 0,
+        "candidateKeyVariants": 0,
+        "aboveProductionLimit": 0,
+        "comparisonLimitExceeded": 0
+      },
+      "part_sha256": "2a7f47464d6c2b7efb065419ea2e726a0bc31f0fcf363084c25e925a2d2c457a"
+    },
+    "mpgz690edgew": {
+      "part": "surface-all-0002",
+      "inputs": 40,
+      "rows": 145,
+      "counts": {
+        "accepted": 145,
+        "rejected": 0,
+        "matched": 145,
+        "mismatched": 0,
+        "knownNarrower": 0,
+        "expectedRejection": 0,
+        "notComparable": 0,
+        "excluded": 0,
+        "notReached": 0,
+        "preparationFailed": 0
+      },
+      "wrapper_seconds": 150.8814345721621,
+      "stage_seconds": 147.086,
+      "part_seconds": 139.577769344,
+      "stage_minus_part_seconds": 7.508230656000023,
+      "child_count": 124,
+      "child_wall_sum_seconds": 80.375158802,
+      "part_minus_child_seconds": 59.20261054199999,
+      "child_groups": {
+        "surfaceCheck": {
+          "count": 82,
+          "seconds": 52.307037452999985
+        },
+        "surfaceCheckAll": {
+          "count": 40,
+          "seconds": 27.461326139
+        },
+        "answer_proof_queries": {
+          "count": 2,
+          "seconds": 0.60679521
+        }
+      },
+      "process_peak_bytes": 6363140096,
+      "scope_peak_bytes": 6410096640,
+      "scope_memory_max_bytes": 68719476736,
+      "scope_swap_max_bytes": 0,
+      "raw_rss_unit": "KiB",
+      "part_child_peak_bytes": null,
+      "memory_original_keys": [
+        "code",
+        "peakRssBytes",
+        "cgroup",
+        "scopePeakBytes",
+        "scopeMemoryMaxBytes",
+        "scopeSwapMaxBytes"
+      ],
+      "memory_scope_keys_absent": false,
+      "free_bytes": 141997699072,
+      "wrapper_start": "2026-12-02T10:49:56.135010+00:00",
+      "wrapper_end": "2026-12-02T10:52:27.016570+00:00",
+      "stage_start": "2026-12-02T10:49:59.674693+00:00",
+      "stage_end": "2026-12-02T10:52:26.760437+00:00",
+      "listed_sidecars": 124,
+      "sidecar_contents_received_and_read": false,
+      "proof_runs": 145,
+      "proof_row_totals": {
+        "needed": 24,
+        "proved": 24,
+        "used": 4,
+        "unused": 20,
+        "undetermined": 0,
+        "unresolved": 0,
+        "rejectedCertificates": 0,
+        "candidateKeyVariants": 0,
+        "aboveProductionLimit": 0,
+        "comparisonLimitExceeded": 0
+      },
+      "part_sha256": "42db0d6106c023b2332f32137a92aaa8bfdf6d8d5090df9cc765418ee61a9e16"
+    }
+  },
+  "C2_reference": {
+    "mpgz690edgew": {
+      "part": "surface-all-0002",
+      "inputs": 40,
+      "comparison_rows": 145,
+      "counts": {
+        "accepted": 145,
+        "rejected": 0,
+        "matched": 145,
+        "mismatched": 0,
+        "knownNarrower": 0,
+        "expectedRejection": 0,
+        "notComparable": 0,
+        "excluded": 0,
+        "notReached": 0,
+        "preparationFailed": 0
+      },
+      "wrapper_seconds": 153.9508146699518,
+      "stage_seconds": 148.6,
+      "part_seconds": 138.998367101,
+      "stage_minus_part_seconds": 9.60163289899998,
+      "child_count": 124,
+      "child_wall_sum_seconds": 80.811357348,
+      "part_minus_child_sum_seconds": 58.18700975300001,
+      "child_groups": {
+        "surfaceCheck/queries-or-recheck": {
+          "count": 42,
+          "wall_seconds": 27.876831134
+        },
+        "surfaceCheckAll/queries-or-recheck": {
+          "count": 40,
+          "wall_seconds": 27.645851004000004
+        },
+        "surfaceCheck/production": {
+          "count": 40,
+          "wall_seconds": 24.681619136
+        },
+        "answer_proof_queries/queries-or-recheck": {
+          "count": 2,
+          "wall_seconds": 0.607056074
+        }
+      },
+      "longest_child_seconds": 1.142525305,
+      "proof_answer_and_recheck_count": 4,
+      "proof_answer_and_recheck_seconds": 2.522533963,
+      "process_peak_bytes": 6361944064,
+      "scope_peak_bytes": 7052636160,
+      "scope_memory_max_bytes": 68719476736,
+      "scope_swap_max_bytes": 0,
+      "part_child_peak_bytes": null,
+      "started": "2026-12-02T05:16:40.621741+00:00",
+      "ended": "2026-12-02T05:19:09.221927+00:00"
+    },
+    "m1macmini": {
+      "part": "surface-all-0000",
+      "inputs": 40,
+      "comparison_rows": 70,
+      "counts": {
+        "accepted": 46,
+        "rejected": 0,
+        "matched": 46,
+        "mismatched": 0,
+        "knownNarrower": 0,
+        "expectedRejection": 0,
+        "notComparable": 12,
+        "excluded": 12,
+        "notReached": 0,
+        "preparationFailed": 0
+      },
+      "wrapper_seconds": 112.216000916,
+      "stage_seconds": 107.587,
+      "part_seconds": 96.024264416,
+      "stage_minus_part_seconds": 11.56273558400001,
+      "child_count": 48,
+      "child_wall_sum_seconds": 37.816065747,
+      "part_minus_child_sum_seconds": 58.20819866899999,
+      "child_groups": {
+        "surfaceCheck/queries-or-recheck": {
+          "count": 16,
+          "wall_seconds": 13.372538290000001
+        },
+        "surfaceCheckAll/queries-or-recheck": {
+          "count": 16,
+          "wall_seconds": 13.455757291
+        },
+        "surfaceCheck/production": {
+          "count": 16,
+          "wall_seconds": 10.987770166
+        }
+      },
+      "longest_child_seconds": 2.316622333,
+      "proof_answer_and_recheck_count": 0,
+      "proof_answer_and_recheck_seconds": 0.0,
+      "process_peak_bytes": 8061157376,
+      "scope_peak_bytes": null,
+      "scope_memory_max_bytes": null,
+      "scope_swap_max_bytes": null,
+      "part_child_peak_bytes": 360366080,
+      "started": "2026-12-02T05:18:08.790620+00:00",
+      "ended": "2026-12-02T05:19:56.376058+00:00"
+    },
+    "intelmacmini": {
+      "part": "surface-all-0001",
+      "inputs": 40,
+      "comparison_rows": 83,
+      "counts": {
+        "accepted": 66,
+        "rejected": 0,
+        "matched": 66,
+        "mismatched": 0,
+        "knownNarrower": 0,
+        "expectedRejection": 0,
+        "notComparable": 0,
+        "excluded": 17,
+        "notReached": 0,
+        "preparationFailed": 0
+      },
+      "wrapper_seconds": 191.04010276682675,
+      "stage_seconds": 182.431,
+      "part_seconds": 158.798248904,
+      "stage_minus_part_seconds": 23.63275109600002,
+      "child_count": 69,
+      "child_wall_sum_seconds": 82.415118206,
+      "part_minus_child_sum_seconds": 76.38313069799999,
+      "child_groups": {
+        "surfaceCheck/queries-or-recheck": {
+          "count": 23,
+          "wall_seconds": 27.570710958999996
+        },
+        "surfaceCheckAll/queries-or-recheck": {
+          "count": 23,
+          "wall_seconds": 27.886020865
+        },
+        "surfaceCheck/production": {
+          "count": 23,
+          "wall_seconds": 26.958386382000004
+        }
+      },
+      "longest_child_seconds": 1.27598059,
+      "proof_answer_and_recheck_count": 0,
+      "proof_answer_and_recheck_seconds": 0.0,
+      "process_peak_bytes": 6359199744,
+      "scope_peak_bytes": null,
+      "scope_memory_max_bytes": null,
+      "scope_swap_max_bytes": null,
+      "part_child_peak_bytes": 354193408,
+      "started": "2026-12-02T05:18:53.797814+00:00",
+      "ended": "2026-12-02T05:21:56.229301+00:00"
+    }
+  },
+  "single_pilot_per_machine_not_benchmark": true,
+  "C2_results_adopted_as_C3": false,
+  "worker_decision_received": true,
+  "reader_authorizes_worker": false,
+  "full_worker_completed": false,
+  "final_acceptance": false
+}

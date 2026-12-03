@@ -1,0 +1,23 @@
+import Benitoite.Unofficial.IO.Console
+function needPositive(n: Integer{v | 0 < v}) -> Unit uses Console.Write
+  Console.writeLine("${Integer.toString(n)}")
+end function
+record Pair[A]
+  first: A
+  second: A
+end record
+record F[A]
+  f: function(x: A) -> Unit uses Console.Write
+  tag: Integer
+end record
+record R[A]
+  r: Reference[A]
+  tag: Integer
+end record
+function g(b: Pair[Integer{v | 0 < v}]) -> Unit uses Console.Write
+  bind c: Pair[Integer{v | 0 < v}] <- Pair(..b, second: 0)
+  return ()
+end function
+function main() -> Unit
+  ()
+end function

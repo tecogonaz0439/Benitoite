@@ -1,0 +1,10 @@
+function idT[T](x: T) -> T
+  return x
+end function
+function f() -> Integer{v | 0 < v}
+  bind y: Integer{v | 0 < v} <- idT(5)
+  return y
+end function
+function main() -> Unit
+  ()
+end function

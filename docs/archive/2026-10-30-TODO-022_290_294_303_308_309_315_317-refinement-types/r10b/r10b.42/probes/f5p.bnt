@@ -1,0 +1,9 @@
+import Benitoite.Unofficial.IO.Process
+type Pos = Integer{v | 0 < v}
+function f(r: Result[Unit, Pos]) -> Unit uses Process.Exit
+  bind x <- try r or die
+  ()
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,4 +1,4 @@
-//! 型に導かれたソースの生成（設計書 01-12「初回リリース版の拡張」、07-03「差分テスト」）。
+//! 型に導かれたソースの生成（設計書 01-12「First-release extensions」、07-03「Differential testing」）。
 
 use std::collections::BTreeMap;
 
@@ -434,7 +434,7 @@ impl Generator {
                 {
                     let capture = self.fresh();
                     // 関数型の契約名を揃えつつ、入れ子のラムダの同名隠蔽を避ける。
-                    // 自由変数を生成関数へ渡し、戻したラムダで捕捉する（設計書 01-02「ラムダ」）。
+                    // 自由変数を生成関数へ渡し、戻したラムダで捕捉する（設計書 01-02「Lambdas」）。
                     let factory = format!("make{capture}");
                     let mut params = environment
                         .iter()
@@ -825,7 +825,7 @@ pub fn generate(seed: u64, max_stage: usize) -> Generated {
     }
 }
 
-/// C1〜C6 の差分検査用。既存の generate の乱数列と出力には影響しない。
+/// 処理系の受理を Lean の表層の検査と比べるための入力を生成する。既存の generate の乱数列と出力には影響しない。
 /// 段の追加部分を出さず、整数の観察を補間なしの呼び出しで書く。
 pub fn generate_formal(seed: u64) -> Generated {
     let mut generator = Generator {
@@ -859,10 +859,10 @@ pub fn generate_formal(seed: u64) -> Generated {
     } else {
         "Result.Error(\"failure\")"
     };
-    let groups = if control.below(2) == 0 {
-        "group = TaskGroup.open()"
+    let resources = if control.below(2) == 0 {
+        "reader = try File.openReader(\"first.txt\") or die"
     } else {
-        "group = TaskGroup.open(), second = TaskGroup.open()"
+        "reader = try File.openReader(\"first.txt\") or die, second = try File.openReader(\"second.txt\") or die"
     };
     let exit = if control.below(2) == 0 {
         "if n > 0 then return n else return 0 end if"
@@ -881,10 +881,12 @@ pub fn generate_formal(seed: u64) -> Generated {
     let controls = format!(
         "function formalOption(input: Option[Integer]) -> Option[String]\n bind n <- try input\n return Option.Some(Integer.toString(n))\nend function\n\
          function formalResult(input: Result[Integer, String]) -> Result[String, String]\n bind n <- try input\n return Result.Ok(Integer.toString(n))\nend function\n\
-         function formalWith(n: Integer) -> Integer uses State\n with {groups} do\n {exit}\n end with\nend function\n\
+         function formalWith(n: Integer) -> Integer uses File.Read, Process.Exit, State\n with {resources} do\n {exit}\n end with\nend function\n\
          function formalLazy(n: Integer) -> Integer\n bind delayed <- lazy\n bind f <- lambda(x: Integer) return x + n end lambda\n f({lazy_expr})\n end lazy\n return Lazy.force(delayed)\nend function\n"
     );
-    let mut source = String::from("import Benitoite.Unofficial.IO.Console\n");
+    let mut source = String::from(
+        "import Benitoite.Unofficial.IO.Console\nimport Benitoite.Unofficial.IO.File\nimport Benitoite.Unofficial.IO.Process\n",
+    );
     for declaration in generator.declarations.values() {
         source.push_str(declaration);
     }
@@ -898,7 +900,7 @@ pub fn generate_formal(seed: u64) -> Generated {
     source.push_str(&formal_constants(seed, &mut generator.coverage));
     source.push_str(&formal_patterns(seed, &mut generator.coverage));
     source.push_str(&format!(
-        "function main() -> Unit uses Console.Write, State\n{body}bind _ <- formalRecordUse(3)\nbind _ <- formalHandle(3)\nbind _ <- formalNested(4)\nbind _ <- formalPoly(Option.Some(5))\nbind result: Result[Integer, String] <- Result.Ok(6)\nbind _ <- formalPolyResult(result)\nbind _ <- formalRigid(Option.Some(7))\nbind _ <- formalPlaceholder(8)\nbind _ <- formalPlaceholderReturn(9)\nbind _ <- formalPlaceholderTry(Option.None)\nbind _ <- formalPlaceholderTry(Option.Some(10))\nend function\n"
+        "function main() -> Unit uses Console.Write, File.Read, Process.Exit, State\n{body}bind _ <- formalRecordUse(3)\nbind _ <- formalHandle(3)\nbind _ <- formalNested(4)\nbind _ <- formalPoly(Option.Some(5))\nbind result: Result[Integer, String] <- Result.Ok(6)\nbind _ <- formalPolyResult(result)\nbind _ <- formalRigid(Option.Some(7))\nbind _ <- formalPlaceholder(8)\nbind _ <- formalPlaceholderReturn(9)\nbind _ <- formalPlaceholderTry(Option.None)\nbind _ <- formalPlaceholderTry(Option.Some(10))\nend function\n"
     ));
     Generated {
         source,
@@ -906,7 +908,7 @@ pub fn generate_formal(seed: u64) -> Generated {
     }
 }
 
-// C6c-1: 独立した乱数源で値・式・展開の位置を選ぶ。generate からは呼ばない。
+// 独立した乱数源で値・式・展開の位置を選ぶ。generate からは呼ばない。
 fn formal_extensions(seed: u64, coverage: &mut Coverage) -> String {
     let mut random = Random(seed ^ 0xc6c1);
     let n = random.below(100);
@@ -967,7 +969,7 @@ end function
     )
 }
 
-// C5c-2: 同じ表で頭の種類と呼び出しの形を組み合わせる。
+// 同じ表で頭の種類と呼び出しの形を組み合わせる。
 // 複数の辞書の順、パイプ・穴の束縛による移動、括弧による値化を比較する。
 fn formal_direct_calls(seed: u64, coverage: &mut Coverage) -> String {
     let mut random = Random(seed ^ 0xc5c2);
@@ -1046,7 +1048,7 @@ end function
     )
 }
 
-// C4c-2 専用。通常の生成器の乱数源・分岐・宣言には触れない。
+// ブロックを含む差分検査でだけ使う。通常の生成器の乱数源・分岐・宣言には触れない。
 fn formal_handlers(random: &mut Random, coverage: &mut Coverage) -> String {
     let amount = random.below(9);
     let clause = match random.below(3) {
@@ -1189,7 +1191,7 @@ end function
     )
 }
 
-// C5c-1 専用。すべて値化してから呼び、直接呼び出しの暫定除外に依存しない。
+// 関数値の差分検査でだけ使う。すべて値化してから呼び、直接呼び出しの暫定除外に依存しない。
 fn formal_dictionaries(seed: u64, coverage: &mut Coverage) -> String {
     let mut random = Random(seed ^ 0xc5c1);
     let amount = random.below(17);
@@ -1345,7 +1347,7 @@ end function
     )
 }
 
-// C6c-2 専用。通常の generate の乱数源・宣言・分岐には触れない。
+// 型による展開の差分検査でだけ使う。通常の generate の乱数源・宣言・分岐には触れない。
 fn formal_records(seed: u64, coverage: &mut Coverage) -> String {
     let mut random = Random(seed ^ 0xc6c2);
     let a = random.below(29);
@@ -1448,7 +1450,7 @@ end function
     )
 }
 
-// C6c-3: 定数の本体と使用位置を別の乱数源で生成する。通常の generate は変えない。
+// 定数の本体と使用位置を別の乱数源で生成する。通常の generate は変えない。
 fn formal_constants(seed: u64, coverage: &mut Coverage) -> String {
     let mut random = Random(seed ^ 0xc6c3);
     let a = random.below(41);
@@ -1522,7 +1524,7 @@ end function
     )
 }
 
-// C7c: パターン拡張の専用入力。通常の generate の乱数源から独立させる。
+// パターン拡張の専用入力。通常の generate の乱数源から独立させる。
 fn formal_patterns(seed: u64, coverage: &mut Coverage) -> String {
     let mut random = Random(seed ^ 0xc7c);
     let offset = random.below(9);

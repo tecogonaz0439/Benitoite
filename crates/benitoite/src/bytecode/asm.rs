@@ -1,4 +1,4 @@
-//! テスト用のバイトコードの組み立て（設計書 02-07「命令」）。
+//! テスト用のバイトコードの組み立て（設計書 02-07「Instructions」）。
 //! 印の相対位置と表の番号を埋め、すべての原型に本番と同じ生存解析を適用する。
 
 use std::sync::Arc;
@@ -219,6 +219,8 @@ impl ProgramBuilder {
     pub(crate) fn new() -> Self {
         Self {
             program: CompiledProgram {
+                entry_bases: Default::default(),
+                ranges: Vec::new(),
                 protos: Vec::new(),
                 consts: Vec::new(),
                 top_fns: Vec::new(),
@@ -258,6 +260,7 @@ impl ProgramBuilder {
                 handlers: Vec::new(),
                 num_regs,
                 num_params,
+                range_params: 0,
                 captures: Vec::new(),
                 builder_slots: 0,
                 builder_sites: Vec::new(),
@@ -363,8 +366,17 @@ impl ProgramBuilder {
                 .map_err(|_| "too many builtin references")?,
         ));
         self.program.builtins.push(BuiltinRef {
+            refine: None,
+            hidden: 0,
             ranges: crate::builtins::table::builtin_range_signature(id)
-                .map(|s| vec![crate::types::scope::Range::Top; s.kinds.len()])
+                .map(|s| {
+                    vec![
+                        crate::bytecode::program::RangeArg::Closed(
+                            crate::types::scope::expr::RangeExpr::TOP
+                        );
+                        s.kinds.len()
+                    ]
+                })
                 .unwrap_or_default(),
             id,
             arity,
@@ -398,6 +410,7 @@ impl ProgramBuilder {
             return Err("main prototype is missing".to_owned());
         }
         self.program.main = Some(main);
+        self.program.entry_bases.insert(main, Default::default());
         for (index, name) in self.builtin_names {
             let id = lookup_builtin(&name).ok_or_else(|| format!("unknown builtin: {name}"))?;
             let index = usize::try_from(index.0).map_err(|_| "builtin index exceeds usize")?;
@@ -525,6 +538,8 @@ mod tests {
         assert_eq!(
             program.builtin(builtin).unwrap(),
             &BuiltinRef {
+                refine: None,
+                hidden: 0,
                 ranges: vec![],
                 id: BuiltinId(123),
                 arity: 1,

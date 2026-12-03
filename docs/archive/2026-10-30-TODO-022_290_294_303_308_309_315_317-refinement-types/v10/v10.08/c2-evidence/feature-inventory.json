@@ -1,0 +1,81 @@
+{
+  "candidate": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+  "auditCommit": "7589076f60dfe82bd51dbf2eabdc486d444302e0",
+  "originalAudit": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.02/audit.md",
+  "candidateCargoFeatures": [
+    "default",
+    "gc-mark-sweep",
+    "gc-stress",
+    "heap-verify",
+    "heap-per-object",
+    "alloc-stats",
+    "formal-exchange",
+    "bundled-licenses"
+  ],
+  "sourceComparison": [
+    {
+      "path": "crates/benitoite/Cargo.toml",
+      "audit": {
+        "bytes": 2624,
+        "sha256": "06e32817fe140dd8a920207c41a352a0982a5c6ab5138da78789d83fef9794b3"
+      },
+      "candidate": {
+        "bytes": 2624,
+        "sha256": "a4d105d8058b9463760f41121df23ba91a530c5a875cf49f1c2fee41517a869e"
+      },
+      "identical": false
+    },
+    {
+      "path": "crates/benitoite/src/prelude/mod.rs",
+      "audit": {
+        "bytes": 11180,
+        "sha256": "699c39199814f96fa683d0bbc2cfda69c96d71466c7cfe122a7a190396334328"
+      },
+      "candidate": {
+        "bytes": 11180,
+        "sha256": "699c39199814f96fa683d0bbc2cfda69c96d71466c7cfe122a7a190396334328"
+      },
+      "identical": true
+    },
+    {
+      "path": "crates/benitoite/src/typeck/refine_lower.rs",
+      "audit": {
+        "bytes": 69703,
+        "sha256": "e1a5e2bc581519fe021d7562873bc8aafb52944f8f0aad58f640cef853beab63"
+      },
+      "candidate": {
+        "bytes": 69703,
+        "sha256": "e1a5e2bc581519fe021d7562873bc8aafb52944f8f0aad58f640cef853beab63"
+      },
+      "identical": true
+    },
+    {
+      "path": "crates/benitoite/src/runtime/heap/mod.rs",
+      "audit": {
+        "bytes": 5144,
+        "sha256": "c3f993bddfafc9d44200f96ad3560c16307531ea51ae7190a669a81fde882031"
+      },
+      "candidate": {
+        "bytes": 5144,
+        "sha256": "c3f993bddfafc9d44200f96ad3560c16307531ea51ae7190a669a81fde882031"
+      },
+      "identical": true
+    },
+    {
+      "path": "crates/benitoite/src/builtins/funcs/mod.rs",
+      "audit": {
+        "bytes": 50630,
+        "sha256": "a5f7fe187f363c8b06180869375eca59757dd9dd17376e6cef249aeae2ca4eca"
+      },
+      "candidate": {
+        "bytes": 50630,
+        "sha256": "a5f7fe187f363c8b06180869375eca59757dd9dd17376e6cef249aeae2ca4eca"
+      },
+      "identical": true
+    }
+  ],
+  "finding": "クレートの版だけが 0.0.13 から 0.0.14 に変わった。機能表、標準モジュール・組込みの登録、測度の解決、GC の構成は .02 の棚卸しと一致する。",
+  "DET-L28": "標準モジュールを除外する利用者向けの構成が存在せず実行対象外。",
+  "O081": "設計者の決定に従い 32 ビットの実行は未実施・未閉鎖。",
+  "cliExecutions": 0
+}

@@ -1,0 +1,11 @@
+record Pair
+  left: Integer
+  right: Integer
+end record
+function f(p: Pair) -> Integer
+  bind x <- Pair.left(p)
+  return x
+end function
+function main() -> Unit
+  ()
+end function

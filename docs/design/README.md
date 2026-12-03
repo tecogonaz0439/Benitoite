@@ -1,110 +1,112 @@
-# 設計書
+# Design documents
 
-関数型スクリプト言語 Benitoite（ベニトアイト）の設計書である。CLI のコマンドの名前は `benitoite`、スクリプトの拡張子は `.bnt` とする。処理系は Rust で実装する。
+Design documents for the functional scripting language Benitoite. The CLI command name is `benitoite`, and the script file extension is `.bnt`. The language implementation is written in Rust.
 
-本設計書は、初回リリース版（`0.0.1`）の処理系が実装した内容だけを書く。まだ実装していない機能、未解決の問い、確かめていない事実は、docs/todo の項目（`TODO-nnn`）にする。docs/todo は、設計者が手元に持つ非公開の別のリポジトリであり、公開のリポジトリには含めない。
+This English edition (`docs/design/`) is the authoritative master. The Japanese translation is placed in `docs/ja/design/` ([Japanese table of contents](../ja/design/README.md)); if the two disagree, this English edition governs.
 
-## 構成と読み方
+These design documents describe only what the language implementation of the first release (`0.0.1`) implements. Unimplemented features, open questions, and unverified facts are tracked as items (`TODO-nnn`) in `docs/todo/`, a separate private repository held locally by the designer and excluded from the public repository.
 
-- `01-spec/` は言語仕様である。何が正しいプログラムで、それがどう動くかだけを定め、言語処理系（以下、処理系）の実装方式には依存しない。
-- `02-impl/` は処理系の設計である。`01-spec/` の定めをどう実装するかを扱う。
-- 本文には現在の決定を書き、判断の理由を決定の直後に「理由: 〜。」として短く添える。検討した代替案と却下した理由は、改造ごとのディレクトリ（`docs/YYYY-MM-DD-TODO-nnn_nnn_…-<改造の名前>/`。名前の決まりは AGENTS.md の「改造の進め方」）に書き、改造を終えたら `docs/archive/` に保管する。
-- 初回リリース版で加えた節は、見出しに「（初回リリース版）」と記す。処理系のコメント、テスト、道具がこの見出しを名前で参照している。
-- 章の番号は詰めない。初回リリース版に含めない機能を扱っていた章（02-12、04 の部、05-02・05-03、06-02・06-05・06-07・06-08）の番号は欠番である。
+## Structure and how to read
 
-## 凡例
+- `01-spec/` is the language specification. It defines only what constitutes a valid program and how it executes, independent of how the language implementation is built.
+- `02-impl/` is the implementation design. It specifies how the rules in `01-spec/` are implemented.
+- Chapters record current decisions, with short rationales appended immediately after as `Rationale: ...`. Considered alternatives and rejection reasons are recorded in per-change directories (`docs/YYYY-MM-DD-TODO-nnn_nnn_...-<change-name>/`, named per `AGENTS.md`) and archived under `docs/archive/` once completed.
+- Sections added for the first release carry `(first release)` in their headings. Source comments, tests, and tools reference these headings by name.
+- Chapter numbers are never compacted. Chapters whose topics were excluded from the first release (`02-12`, part `04`, `05-02`–`05-03`, `06-02`, `06-05`, `06-07`–`06-08`) remain gaps.
 
-- 【決定】合意済み
-- 【方針】暫定の既定路線
-- 関数一覧の表で `String.split(s, separator)` のように関数とパラメータを示す記法は、呼び出しのコードではない。通常の関数に複数の引数を渡すコードでは、宣言のパラメータ名を付けて `String.split(s: s, separator: separator)` のように名前付きで呼ぶ。
+## Legend
 
-## 目次
+- `[Decision]`: Agreed decision
+- `[Provisional]`: Tentative default direction
+- Notation such as `String.split(s, separator)` in function-summary tables indicates a function and its parameters rather than call syntax. In actual code, calls to ordinary functions with two or more parameters use named arguments, as in `String.split(s: s, separator: separator)`.
 
-### 概要（`00-overview/`）
+## Table of contents
 
-| 章 | 範囲 |
+### Overview (`00-overview/`)
+
+| Chapter | Scope |
 |---|---|
-| [目的と設計原則](00-overview/00-01-goals.md) | 目指す方向、保証の範囲、目的の優先順位、想定する利用者、設計原則、目的が衝突したときの判断基準 |
-| [全体像](00-overview/00-02-architecture.md) | 言語仕様・処理系・ツールチェーン・配布の関係 |
-| [ロードマップ](00-overview/00-03-roadmap.md) | バージョンとコードネーム、初回リリース版で宣言する保証、初回リリース版の範囲と完了条件、自作と既存 OSS の区分、利用する既存 OSS のライセンス、形式検証の範囲、設計から実装までの分担と進め方 |
-| [用語集](00-overview/00-04-glossary.md) | 本設計書で使う術語の定義 |
+| [Goals and design principles](00-overview/00-01-goals.md) | Direction, scope of guarantees, goal priorities, target users, design principles, conflict-resolution criteria |
+| [Architecture overview](00-overview/00-02-architecture.md) | Relationships among language specification, language implementation, toolchain, and deliverables |
+| [Roadmap](00-overview/00-03-roadmap.md) | Version and codename, guarantees declared for the first release, first-release scope and completion conditions, in-house versus existing OSS, OSS licenses, formal verification scope, division of work |
+| [Glossary](00-overview/00-04-glossary.md) | Definitions of technical terms used in these design documents |
 
-### 言語仕様（`01-spec/`）
+### Language specification (`01-spec/`)
 
-| 章 | 範囲 |
+| Chapter | Scope |
 |---|---|
-| [字句構造](01-spec/01-01-lexical.md) | 文字集合、識別子、キーワード、リテラル、コメント、空白・改行の扱い |
-| [構文](01-spec/01-02-syntax.md) | EBNF、演算子の優先順位と結合性、式と文、ドット記法・パイプ、名前付き引数と関数型、部分適用のプレースホルダ |
-| [名前・スコープ・モジュール](01-spec/01-03-names-modules.md) | 束縛、シャドーイング、可視性、モジュールと import、根のディレクトリ、標準ライブラリの名前空間、循環 import の可否、初期化順序 |
-| [基本型の意味論](01-spec/01-04-types-basic.md) | 整数・浮動小数・10 進の小数・文字列・文字・真偽値・Unit の値域と演算 |
-| [代数的データ型とパターンマッチ](01-spec/01-05-data-types.md) | ADT・レコードの定義と構築、prelude の Option・Result・List、パターンの種類、網羅性・選ばれない分岐の検査 |
-| [型システム](01-spec/01-06-type-system.md) | 型推論、型注釈、契約名と保留した呼び出し、型クラスと一貫性、可変状態とlet多相 |
-| [エフェクト](01-spec/01-07-effects.md) | エフェクトの注釈（`uses`）と検査、組み込みのエフェクト、利用者が定義するエフェクトとハンドラ、各段階で有効な規則 |
-| [評価意味論](01-spec/01-08-evaluation.md) | 式と関数の評価（関数の定義と適用、部分適用、再帰、条件分岐、局所束縛、エントリポイント）、実行時エラーによる停止、正格評価、評価順序、明示遅延、末尾呼び出しの保証 |
-| [エラー処理](01-spec/01-09-errors.md) | Result/Option、例外の有無、外部のライブラリの誤りとの対応 |
-| [リソース管理](01-spec/01-10-resources.md) | リソーススコープ構文、解放順序、エラー時の解放 |
-| [並行処理](01-spec/01-11-concurrency.md) | 採用した並行操作の意味・保証・制限 |
-| [コア計算と脱糖](01-spec/01-12-core-calculus.md) | 意味定義のためのコア言語と、表層構文からの脱糖（desugaring）の規則 |
+| [Lexical structure](01-spec/01-01-lexical.md) | Character set, identifiers, keywords, literals, comments, whitespace and line-break rules |
+| [Syntax](01-spec/01-02-syntax.md) | EBNF, operator precedence and associativity, expressions and statements, dot notation and pipes, named arguments and function types, partial-application placeholders |
+| [Names, scopes, and modules](01-spec/01-03-names-modules.md) | Bindings, shadowing, visibility, modules and imports, root directory, standard library namespace, cyclic imports, initialization order |
+| [Basic types semantics](01-spec/01-04-types-basic.md) | Value ranges and operations for integers, floats, decimals, strings, characters, booleans, and `Unit` |
+| [Algebraic data types and pattern matching](01-spec/01-05-data-types.md) | ADT and record declarations and construction, prelude `Option`/`Result`/`List`, pattern kinds, exhaustiveness and unreachable branch checking |
+| [Type system](01-spec/01-06-type-system.md) | Type inference, type annotations, contract names and deferred calls, type classes and coherence, mutable state and let-polymorphism |
+| [Effects](01-spec/01-07-effects.md) | Effect annotations (`uses`) and checking, built-in effects, user-defined effects and handlers, rules active at each stage |
+| [Evaluation semantics](01-spec/01-08-evaluation.md) | Expression and function evaluation (definition, application, partial application, recursion, conditionals, local bindings, entry point), stopping on runtime errors, strict evaluation, evaluation order, explicit laziness, tail-call guarantees |
+| [Error handling](01-spec/01-09-errors.md) | `Result`/`Option`, absence of exceptions, mapping external library errors |
+| [Resource management](01-spec/01-10-resources.md) | Resource scope syntax, release order, release on errors |
+| [Concurrency](01-spec/01-11-concurrency.md) | Semantics, guarantees, and limits of adopted concurrency operations |
+| [Core calculus and desugaring](01-spec/01-12-core-calculus.md) | Core language for defining semantics and rules for desugaring from surface syntax |
 
-### 処理系設計（`02-impl/`）
+### Implementation design (`02-impl/`)
 
-| 章 | 範囲 |
+| Chapter | Scope |
 |---|---|
-| [パイプライン](02-impl/02-01-pipeline.md) | 処理の段と段間で受け渡すデータ構造、検査報告の抽出と実行前の上限照合、VM の再入可能性、実行方式の選定 |
-| [ソース管理と位置情報](02-impl/02-02-source-and-spans.md) | ファイルID、検査報告のソース識別とハッシュ、span、合成ノードの由来位置、位置エンコーディングの変換 |
-| [字句解析器と構文解析器](02-impl/02-03-frontend.md) | 解析器の実装方式、エラー回復、AST の構造、コメント・字句の保持 |
-| [名前解決とモジュール読込](02-impl/02-04-resolver.md) | モジュールの識別と探索、依存グラフ、循環検出、型検査の単位、リンク、初期化、インクリメンタル処理 |
-| [型検査器](02-impl/02-05-typechecker.md) | 制約生成と単一化、契約名・呼び出しの対応と保留、型クラス解決と辞書挿入、エフェクト検査 |
-| [中間表現と脱糖](02-impl/02-06-ir-and-lowering.md) | 処理系のコアIR、脱糖、パターンマッチのコンパイル、初回リリース版で行う最適化 |
-| [バイトコードとコード生成](02-impl/02-07-bytecode.md) | 命令セット、スタック型/レジスタ型、定数表、クロージャ変換 |
-| [仮想機械](02-impl/02-08-vm.md) | 値の表現、呼び出し規約、末尾呼び出し、ハンドラと継続、タスクの切り替え、IO の命令、参照インタプリタ |
-| [ランタイム](02-impl/02-09-runtime.md) | メモリの管理、実行ごとの状態、組み込みの操作とハンドラ表、IO 実行器、タスクの待ちと取り消し、リソースの追跡、値の大きさの上限、出力のバッファ、中断の要求、panic 境界 |
-| [診断エンジン](02-impl/02-10-diagnostics.md) | 診断データモデル、エラーコード体系、各アダプタへの変換 |
-| [スクリプト実行と埋め込み](02-impl/02-11-embedding.md) | 実行の状態の分け方、プログラムの読み込み、CLI の一回の実行、テストの実行、実行の入力と結果、資源の上限と中断 |
+| [Pipeline](02-impl/02-01-pipeline.md) | Processing stages and inter-stage data structures, inspection report extraction and pre-execution bound checking, VM reentrancy, execution strategy selection |
+| [Source management and spans](02-impl/02-02-source-and-spans.md) | File IDs, source identification and hashes for inspection reports, spans, origin spans of synthetic nodes, location encoding conversion |
+| [Lexer and parser](02-impl/02-03-frontend.md) | Parser implementation strategy, error recovery, AST structure, retaining comments and tokens |
+| [Name resolution and module loading](02-impl/02-04-resolver.md) | Module identification and lookup, dependency graph, cycle detection, type-checking units, linking, initialization, incremental processing |
+| [Type checker](02-impl/02-05-typechecker.md) | Constraint generation and unification, contract names and deferred calls, type class resolution and dictionary insertion, effect checking |
+| [Intermediate representations and desugaring](02-impl/02-06-ir-and-lowering.md) | Core IR of the language implementation, desugaring, pattern-match compilation, optimizations in the first release |
+| [Bytecode and code generation](02-impl/02-07-bytecode.md) | Instruction set, stack-based vs register-based, constant table, closure conversion |
+| [Virtual machine](02-impl/02-08-vm.md) | Value representation, calling convention, tail calls, handlers and continuations, task switching, IO instructions, reference interpreter |
+| [Runtime](02-impl/02-09-runtime.md) | Memory management, per-run state, built-in operations and handler tables, IO executor, task waiting and cancellation, resource tracking, value size limits, output buffering, interrupt requests, panic boundary |
+| [Diagnostics engine](02-impl/02-10-diagnostics.md) | Diagnostic data model, error code system, conversion to adapters |
+| [Script execution and embedding](02-impl/02-11-embedding.md) | Separating execution state, loading programs, single CLI execution, test execution, execution inputs and results, resource limits and interruption |
 
-### 標準ライブラリ（`03-interop/`）
+### Standard library (`03-interop/`)
 
-この部は、初回リリース版の標準ライブラリの構成と範囲を定める。
+This part specifies the structure and scope of the first-release standard library.
 
-| 章 | 範囲 |
+| Chapter | Scope |
 |---|---|
-| [ライブラリの構成](03-interop/03-01-library-structure.md) | 標準ライブラリの作り方（言語で書く部分、組み込みの関数、クレートを包む関数）、IO 実行器を通す規則、使うクレートとライセンス、処理系が特別に扱う型と関数 |
-| [標準ライブラリ](03-interop/03-06-stdlib.md) | 標準ライブラリの名前空間と prelude の範囲、基本型とコレクションの関数、検査済みの長さ・添字・非空リスト、Log・SourceLocation、標準の型クラス、永続コレクションの API と実装設計 |
-| [IO のモジュール](03-interop/03-07-io-modules.md) | `Benitoite.IO` の下のモジュール（Console・File・Process・Clock・Random）、外部コマンドとシェル、ファイルのリソースの型、IOErrorKind と関数の対応 |
-| [テキストとデータの処理](03-interop/03-08-text-and-data.md) | Path・Json・Regex・Csv・Time・Encoding・Hash、再帰・多相の外部生成、宣言情報・意味ハッシュ版4と版3記録 |
-| [ネットワークのモジュール](03-interop/03-09-network.md) | `Benitoite.Network` の下のモジュール（Http）、HTTP のサーバとクライアント、失敗の種類、使うクレート |
-| [外部の関数](03-interop/03-10-external-functions.md) | 外部の関数と外部の型の宣言、パスの基準、取り込みと型の照合、実行と上限と失敗、外部の型の値の解放 |
+| [Library structure](03-interop/03-01-library-structure.md) | How the standard library is built (Benitoite source, built-in functions, crate-wrapping functions), routing through the IO executor, crates and licenses, compiler-special-cased types and functions |
+| [Standard library](03-interop/03-06-stdlib.md) | Standard library namespace and prelude scope, basic-type and collection functions, checked length/index/non-empty list, `Log` and `SourceLocation`, standard type classes, persistent collection APIs and internal design |
+| [IO modules](03-interop/03-07-io-modules.md) | Modules under `Benitoite.IO` (`Console`, `File`, `Process`, `Clock`, `Random`), external commands and shell, file resource types, mapping between `IOErrorKind` and functions |
+| [Text and data processing](03-interop/03-08-text-and-data.md) | `Path`, `Json`, `Regex`, `Csv`, `Time`, `Encoding`, `Hash`, recursive/polymorphic external derivation, declaration inventory and semantic hash v4 / v3 records |
+| [Network modules](03-interop/03-09-network.md) | Modules under `Benitoite.Network` (`Http`), HTTP server and client, failure kinds, crates used |
+| [External functions](03-interop/03-10-external-functions.md) | External function and external type declarations, path bases, loading and type matching, execution, limits, failures, and freeing external-type values |
 
-### 配布とプラットフォーム（`05-platform/`）
+### Distribution and platform (`05-platform/`)
 
-| 章 | 範囲 |
+| Chapter | Scope |
 |---|---|
-| [配布形態](05-platform/05-01-distribution.md) | リリースの形と公開するリポジトリ、対応環境、ソースからのビルド、ライセンスと第三者の OSS の表示、互換性の方針 |
+| [Distribution](05-platform/05-01-distribution.md) | Release format and public repository, supported environments, building from source, licenses and third-party OSS notices, compatibility policy |
 
-### ツールチェーン（`06-tooling/`）
+### Toolchain (`06-tooling/`)
 
-| 章 | 範囲 |
+| Chapter | Scope |
 |---|---|
-| [CLI](06-tooling/06-01-cli.md) | サブコマンド体系（run / check / test / fmt / skill / package）、版と対応形式の問い合わせ、非実行の検査報告、実行前のエフェクト上限の照合、ディレクトリの指定、シェバン、予約した名前、オプション、標準入出力、終了状態 |
-| [フォーマッタ](06-tooling/06-03-formatter.md) | 正規形（字句の間の空白、字下げ、コメント、空の行、行末と文字、複数行の文字列）、入力表現、整形後の検証、構文の誤りがあるファイルと標準ライブラリのソースの扱い、テスト |
-| [利用者プログラムのテスト](06-tooling/06-04-test-runner.md) | テストの関数と `Assert`、組み込みの操作の差し替え、テストの実行と報告、非実行の検査と契約の報告、実行前のエフェクト上限の照合、純粋な生成・縮小と性質の試行 |
-| [Agent Skills 対応](06-tooling/06-06-agent-skills.md) | 同梱する Agent Skill の構成と生成、`skill` による導入と同梱文書の取得、実行の前の確認の手順、Skill の評価、言語の文書と日本語の訳 |
-| [パッケージ](06-tooling/06-09-packages.md) | `package.bnt`、言語の版、依存の解決、パッケージの構成、中身のハッシュ、`benitoite package` |
+| [CLI](06-tooling/06-01-cli.md) | Subcommands (`run` / `check` / `test` / `fmt` / `skill` / `package`), version and capability queries, non-executing inspection reports, pre-execution effect bound checking, directory invocation, shebang, reserved names, options, standard IO, exit status |
+| [Formatter](06-tooling/06-03-formatter.md) | Canonical form (inter-token spacing, indentation, comments, blank lines, line endings and characters, multiline strings), input representation, post-format verification, handling syntax errors and standard library source, testing |
+| [User program testing](06-tooling/06-04-test-runner.md) | Test functions and `Assert`, substituting built-in operations, running and reporting tests, non-executing checks and contract reports, pre-execution effect bound checking, pure generation/shrinking and property trials |
+| [Agent Skills support](06-tooling/06-06-agent-skills.md) | Bundled Agent Skill layout and generation, installing and retrieving bundled documents via `skill`, pre-execution confirmation procedure, Skill evaluation, language docs and Japanese translations |
+| [Packages](06-tooling/06-09-packages.md) | `package.bnt`, language version, dependency resolution, package layout, content hash, `benitoite package` |
 
-### 品質と非機能要件（`07-quality/`）
+### Quality and non-functional requirements (`07-quality/`)
 
-| 章 | 範囲 |
+| Chapter | Scope |
 |---|---|
-| [セキュリティモデル](07-quality/07-01-security-model.md) | 脅威モデル、エフェクトとハンドラの保証範囲、保証が成り立つ条件、ハーネス側サンドボックスとの分担 |
-| [性能](07-quality/07-02-performance.md) | 性能の見込み、ベンチマーク集合、比較対象、測る項目、測定の環境と記録、性能の関門、初回リリース版の完了時の測定 |
-| [処理系のテスト戦略](07-quality/07-03-compiler-testing.md) | テストの設計の原則、ゴールデンテスト、型検査器・VM のテスト、参照インタプリタと VM の差分テスト、fuzzing、言語仕様の例の検査、実装の規約と静的な検査、受け入れ例と仕様項目の対応 |
-| [形式意味論と検証](07-quality/07-04-formal-semantics.md) | 形式検証の段階 2 の対象（コア計算の進行と保存、エフェクトの健全性）、進め方、道具（Lean 4）、形式化の仮定、コア計算と脱糖との対応、レビュー |
+| [Security model](07-quality/07-01-security-model.md) | Threat model, guarantee scope of effects and handlers, preconditions for guarantees, division of responsibilities with harness sandboxes |
+| [Performance](07-quality/07-02-performance.md) | Performance targets, benchmark suite, comparison languages, measured metrics, measurement environment and records, performance gates, first-release completion measurements |
+| [Compiler testing strategy](07-quality/07-03-compiler-testing.md) | Test design principles, golden tests, type checker and VM tests, differential testing between reference interpreter and VM, fuzzing, checking specification examples, implementation conventions and static checks, mapping acceptance examples to specification sections |
+| [Formal semantics and verification](07-quality/07-04-formal-semantics.md) | Formal verification stage 2 targets (progress and preservation of core calculus, effect soundness), workflow, tooling (Lean 4), formalization assumptions, correspondence with core calculus and desugaring, reviews |
 
-### 付録（`08-appendix/`）
+### Appendix (`08-appendix/`)
 
-| 章 | 範囲 |
+| Chapter | Scope |
 |---|---|
-| [実装言語の比較](08-appendix/08-01-implementation-language-comparison.md) | 処理系の実装言語に Rust を選んだ根拠となる比較（Go・Zig・Swift・Haskell） |
-| [先行事例索引](08-appendix/08-02-prior-art.md) | 参考にした言語・処理系と参考にした理由（精神的な影響、言語設計の参考、処理系・基盤の先行事例） |
-| [他の言語の調査記録](08-appendix/08-03-language-surveys.md) | 構文と意味の判断のために他の言語を調べた結果（一次資料で確かめた事実と、確かめられなかった事項） |
-| [関数型言語の構文の比較](08-appendix/08-04-fp-syntax-comparison.md) | Benitoite の基本の構文と、OCaml・F#・Haskell・Elm・Gleam・Rust・Flix・Scala 3・Roc の構文の対照（言語ごとのコード例つき） |
+| [Implementation language comparison](08-appendix/08-01-implementation-language-comparison.md) | Comparison justifying Rust as the implementation language (Go, Zig, Swift, Haskell) |
+| [Prior art index](08-appendix/08-02-prior-art.md) | Referenced languages and implementations and reasons for reference (philosophical influence, language design references, implementation/infrastructure prior art) |
+| [Language surveys](08-appendix/08-03-language-surveys.md) | Survey results of other languages informing syntax and semantics decisions (primary-source-verified facts and unverified items) |
+| [Functional language syntax comparison](08-appendix/08-04-fp-syntax-comparison.md) | Side-by-side comparison of Benitoite core syntax with OCaml, F#, Haskell, Elm, Gleam, Rust, Flix, Scala 3, and Roc (with code examples per language) |

@@ -3,10 +3,10 @@ import Benitoite.Release.WellFormed
 /-!
 # 範囲の変数の整形式性と旧の定義との対応
 
-0.0.13 の L20.2 は、型の整形式性 `Ty.WF` と変数の範囲 `Ty.VarsIn` に範囲の変数の個数の文脈 `nr` を加え、
-不透明型の範囲の位置に `Scope.Signature.Ix.WF nr` を求めた（L00.08 の一括の問い、問 3 の P1）。`Ty.VarsIn` と
+型の整形式性 `Ty.WF` と変数の範囲 `Ty.VarsIn` に範囲の変数の個数の文脈 `nr` を加え、
+不透明型の範囲の位置に `Scope.Signature.Ix.WF nr` を求める（設計書 01-12「Typing rules」）。`Ty.VarsIn` と
 `Eff.VarsIn` は、効果の名前の原子の範囲の位置にも同じ条件を求める。プログラムの型と項は `nr = 0` で読むので、
-利用者の宣言と項には範囲の変数を置けない（設計書 01-12「型付け規則」）。
+利用者の宣言と項には範囲の変数を置けない（設計書 01-12「Typing rules」）。
 
 本ファイルは、変更の前の定義を比較のためだけに `Ty.WFOld`・`Ty.VarsInOld` として写し、新しい定義が
 「旧の定義」と「範囲の位置の条件」（`Ty.OpaqueRangesIn`・`Ty.RangesIn`）の組に分解できることを示す。範囲の変数の
@@ -14,7 +14,7 @@ import Benitoite.Release.WellFormed
 うち `Ty.WF` を前提に読む `sat_unconstrained`・`sat_local`・`admits_local` についても、新しい欄が「旧の欄を
 範囲の変数のない型に制限したもの」と同値であり、旧の欄から新しい欄が従うことを示す。
 
-旧の定義の写しは比較のためだけのものであり、型付けや仮定では使わない（整理は L50.3 の旧の互換層の整理）。
+旧の定義の写しは比較のためだけのものであり、型付けや仮定では使わない。
 -/
 
 namespace Benitoite.Release
@@ -22,7 +22,7 @@ namespace Benitoite.Release
 /-! ## 変更の前の定義の写し -/
 
 mutual
-  /-- L20.2 の前の `Ty.WF`（不透明型の範囲の位置を読まない）。比較のためだけに置く。 -/
+  /-- 範囲の変数の個数の文脈を加える前の `Ty.WF`（不透明型の範囲の位置を読まない）。比較のためだけに置く。 -/
   def Ty.WFOld (n : Nat) : Ty → Prop
     | .base _ => True
     | .opaque _ _ => True
@@ -49,7 +49,7 @@ mutual
 end
 
 mutual
-  /-- L20.2 の前の `Ty.VarsIn`（不透明型と名前の原子の範囲の位置を読まない）。比較のためだけに置く。 -/
+  /-- 範囲の変数の個数の文脈を加える前の `Ty.VarsIn`（不透明型と名前の原子の範囲の位置を読まない）。比較のためだけに置く。 -/
   def Ty.VarsInOld (n : Nat) (pe : Nat → Prop) : Ty → Prop
     | .base _ | .opaque _ _ | .bytes | .ctor _ => True
     | .data _ args => Ty.VarsInListOld n pe args
@@ -385,7 +385,7 @@ end Fields
 
 /-! ## 組み込みの署名の変数の範囲（`sig_scoped`） -/
 
-/-- L20.2 の前の `PrimSig.Scoped`（範囲の位置を読まない）。比較のためだけに置く。 -/
+/-- 範囲の変数の個数の文脈を加える前の `PrimSig.Scoped`（範囲の位置を読まない）。比較のためだけに置く。 -/
 def PrimSig.ScopedOld (s : PrimSig) : Prop :=
   NamesWF s.names s.params ∧
     Ty.VarsInListOld s.ntys (· < s.neffs) s.params ∧ Ty.VarsInOld s.ntys (· < s.neffs) s.ret ∧
@@ -397,7 +397,7 @@ def PrimSig.RangesIn (nr : Nat) (s : PrimSig) : Prop :=
 
 /-- 範囲の変数のない項目（`nranges = 0`）では、`PrimSig.Scoped` は旧の定義と範囲の変数のないこと（範囲の変数 0）の
 組である。引数の位置の条件と操作の結果の条件は、範囲の変数 0 の文脈では自明に成り立つ。前提 `nranges = 0` は、
-`PrimSig.Scoped` が範囲の変数を `s.nranges` の文脈で読むようになったので要る（L20.5）。 -/
+`PrimSig.Scoped` が範囲の変数を `s.nranges` の文脈で読むので要る。 -/
 theorem PrimSig.scoped_iff_old (s : PrimSig) (h0 : s.nranges = 0) : s.Scoped ↔ s.ScopedOld ∧ s.RangesIn 0 := by
   unfold PrimSig.Scoped PrimSig.ScopedOld PrimSig.RangesIn
   rw [h0]
@@ -412,7 +412,7 @@ theorem PrimSig.scoped_iff_old (s : PrimSig) (h0 : s.nranges = 0) : s.Scoped ↔
       fun p hpm => Or.inr (Ty.VarsInList.iff.mp hp p hpm), fun _ _ => hr⟩
 
 /-- 範囲の変数のない署名だけの表（旧の像の表）では、新旧の `sig_scoped` が同値である。前提に項目の
-`nranges = 0` を加えた（L20.5）。 -/
+`nranges = 0` を置く。 -/
 theorem sig_scoped_iff_old_of_rangeFree (B : Builtins)
     (hB : ∀ b s, B.sig b = some s → s.nranges = 0 ∧ s.RangesIn 0) :
     (∀ b s, B.sig b = some s → s.Scoped) ↔ (∀ b s, B.sig b = some s → s.ScopedOld) := by

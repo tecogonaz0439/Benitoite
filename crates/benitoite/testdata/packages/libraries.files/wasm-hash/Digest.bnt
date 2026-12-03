@@ -1,4 +1,4 @@
-//! SHA-256 の WASM の検証用パッケージ（設計書 03-08「Hash」、03-10「外部の関数」）。
+//! SHA-256 の WASM の検証用パッケージ（設計書 03-08「Hash」、03-10「External functions」）。
 
 /// バイト列を速い経路で渡し、SHA-256 をバイト列で返す。
 @external("wasm", "wasm/hash.wasm", "sha256")

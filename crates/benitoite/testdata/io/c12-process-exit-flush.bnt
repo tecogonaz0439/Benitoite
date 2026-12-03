@@ -1,5 +1,5 @@
-// spec: 01-07 影響の大きい操作（初回リリース版）
-// spec: 01-10 解放の時期と順序
+// spec: 01-07 High-impact operations (first release)
+// spec: 01-10 Release timing and order
 // 関門: 明示 exit の終了状態と残った出力の書き出しを守り、正常終了への置換と出力落ちを捕まえる。
 // CLI への接続と診断・出力を守る。段ごとのテストではこの接続を通らず、専用の差し込み口は要らない。
 import Benitoite.Unofficial.IO.Console

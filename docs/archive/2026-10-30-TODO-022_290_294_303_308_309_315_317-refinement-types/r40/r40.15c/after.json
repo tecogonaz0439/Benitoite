@@ -1,0 +1,77 @@
+[
+  {
+    "input": "block-annotated.bnt",
+    "status": 0,
+    "output": ""
+  },
+  {
+    "input": "block-tester-return.bnt",
+    "status": 2,
+    "output": "error[E0407]: the type of this expression cannot be determined\n  --> docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.15c/probes/block-tester-return.bnt:9:12\n   |\n 9 |  bind p <- Opt.None\n   |            ^^^^^^^^\n   |\n   = help: add a type annotation\n\nerror: could not check docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.15c/probes/block-tester-return.bnt due to 1 previous error\n"
+  },
+  {
+    "input": "head-annotated-empty.bnt",
+    "status": 2,
+    "output": "error[E0474]: the refinement condition is not satisfied\n  --> docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.15c/probes/head-annotated-empty.bnt:3:39\n   |\n 3 |  bind _: Integer <- NonEmptyList.head([])\n   |                                       ^^\n\nerror: could not check docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.15c/probes/head-annotated-empty.bnt due to 1 previous error\n"
+  },
+  {
+    "input": "head-empty.bnt",
+    "status": 2,
+    "output": "error[E0407]: the type of this expression cannot be determined\n  --> docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.15c/probes/head-empty.bnt:3:30\n   |\n 3 |  bind _ <- NonEmptyList.head([])\n   |                              ^^\n   |\n   = help: add a type annotation\n\nerror: could not check docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.15c/probes/head-empty.bnt due to 1 previous error\n"
+  },
+  {
+    "input": "head-positive.bnt",
+    "status": 0,
+    "output": ""
+  },
+  {
+    "input": "need-annotated-empty.bnt",
+    "status": 2,
+    "output": "error[E0474]: the refinement condition is not satisfied\n  --> docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.15c/probes/need-annotated-empty.bnt:6:21\n   |\n 6 |  need(xs: [1], acc: ys)\n   |                     ^^\n\nerror: could not check docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.15c/probes/need-annotated-empty.bnt due to 1 previous error\n"
+  },
+  {
+    "input": "need-empty.bnt",
+    "status": 2,
+    "output": "error[E0407]: the type of this expression cannot be determined\n  --> docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.15c/probes/need-empty.bnt:5:21\n   |\n 5 |  need(xs: [1], acc: [])\n   |                     ^^\n   |\n   = help: add a type annotation\n\nerror: could not check docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.15c/probes/need-empty.bnt due to 1 previous error\n"
+  },
+  {
+    "input": "need-positive.bnt",
+    "status": 0,
+    "output": ""
+  },
+  {
+    "input": "outer-annotated.bnt",
+    "status": 0,
+    "output": ""
+  },
+  {
+    "input": "outer-refined.bnt",
+    "status": 2,
+    "output": "error[E0407]: the type of this expression cannot be determined\n  --> docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.15c/probes/outer-refined.bnt:8:19\n   |\n 8 |  bind g <- lambda(x)\n   |                   ^\n   |\n   = help: add a type annotation\n\nerror: could not check docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.15c/probes/outer-refined.bnt due to 1 previous error\n"
+  },
+  {
+    "input": "phantom-annotated.bnt",
+    "status": 0,
+    "output": ""
+  },
+  {
+    "input": "phantom_param.bnt",
+    "status": 2,
+    "output": "error[E0407]: the type of this expression cannot be determined\n  --> docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.15c/probes/phantom_param.bnt:5:26\n   |\n 5 |   bind x <- Phantom(tag: 1)\n   |                          ^\n   |\n   = help: add a type annotation\n\nerror: could not check docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.15c/probes/phantom_param.bnt due to 1 previous error\n"
+  },
+  {
+    "input": "range-annotated-empty.bnt",
+    "status": 2,
+    "output": "error[E0474]: the refinement condition is not satisfied\n  --> docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.15c/probes/range-annotated-empty.bnt:6:43\n   |\n 6 |   bind _ <- Range.getFrom(checked: c, ys: ys)\n   |                                           ^^\n\nerror: could not check docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.15c/probes/range-annotated-empty.bnt due to 1 previous error\n"
+  },
+  {
+    "input": "range-empty.bnt",
+    "status": 2,
+    "output": "error[E0407]: the type of this expression cannot be determined\n  --> docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.15c/probes/range-empty.bnt:5:43\n   |\n 5 |   bind _ <- Range.getFrom(checked: c, ys: [])\n   |                                           ^^\n   |\n   = help: add a type annotation\n\nerror: could not check docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.15c/probes/range-empty.bnt due to 1 previous error\n"
+  },
+  {
+    "input": "range-projection.bnt",
+    "status": 0,
+    "output": ""
+  }
+]

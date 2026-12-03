@@ -1,0 +1,12 @@
+[
+  {
+    "input": "outer-refined",
+    "status": 3,
+    "output": "probe: baseline context.rs:3047 fast path\ninternal error: internal compiler error\n   = note: benitoite 0.0.13\n   = note: the error occurred in the check stage\n   = note: refine obligation context has an unresolved type\n   = note: this is a bug in the implementation; please report it with the script that caused it, after removing any secrets\n"
+  },
+  {
+    "input": "block-tester-return",
+    "status": 3,
+    "output": "probe: baseline context.rs:3071 recorded context\ninternal error: internal compiler error\n   = note: benitoite 0.0.13\n   = note: the error occurred in the check stage\n   = note: refine obligation context has an unresolved type\n   = note: this is a bug in the implementation; please report it with the script that caused it, after removing any secrets\n"
+  }
+]

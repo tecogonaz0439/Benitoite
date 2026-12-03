@@ -1,0 +1,5 @@
+function main() -> Unit
+  bind s: String{v | String.byteLength(v) = 3} <- "abc"
+  bind t: String{v | String.characterCount(v) = 1} <- "é"
+  ()
+end function

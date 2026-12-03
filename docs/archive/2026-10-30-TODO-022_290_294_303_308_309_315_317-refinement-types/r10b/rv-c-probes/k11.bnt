@@ -1,0 +1,47 @@
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function needEq(a: Integer, b: Integer{v | v = a}) -> Unit
+  ()
+end function
+function lt(a: Integer, b: Integer{v | a < v}) -> Unit
+  ()
+end function
+function pick(a: Integer, b: Integer) -> Integer{v | v = b}
+  return b
+end function
+function idf(x: Integer) -> Integer{v | v = x}
+  return x
+end function
+function g() -> Integer
+  return 0
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+function two[T](a: T, b: T) -> T
+  return a
+end function
+function snd[T](a: T, b: T) -> T
+  return b
+end function
+function fpos(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function fneg(n: Integer{v | v < 0}) -> Unit
+  ()
+end function
+function rpos(n: Integer) -> Integer{v | 0 < v}
+  return 1
+end function
+function rneg(n: Integer) -> Integer{v | v < 0}
+  return -1
+end function
+function f(c: Boolean, p: Integer{v | 0 < v}, s: Integer{v | 5 < v}) -> Unit
+  bind r <- if c then s else p end if
+  needPositive(n: r)
+  bind t: Integer{v | 5 < v} <- r
+end function
+function main() -> Unit
+  ()
+end function

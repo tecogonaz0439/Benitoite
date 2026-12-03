@@ -1,4 +1,4 @@
-// spec: 01-09 `Result.Error` と `Option.None` を呼び出し元へ返す構文 `try`
+// spec: 01-09 `try` syntax for returning `Result.Error` and `Option.None` to the caller
 import Benitoite.Unofficial.IO.File
 record Config
   port: Integer

@@ -1,7 +1,7 @@
 //! 予算の回数・停止位置・分類を Lean の実行定義の独立期待値と比較する。
 //! 関門: 通常の診断の表では任意予算の停止位置と保存済み接頭辞を観察できない。
 //! 本物の型検査で入力を作り、既存の本体入口から内部報告までを確かめる。
-//! 生成元と再生成器は testdata/interval-budget/（設計書 02-05「区間解析の駆動と予算」）。
+//! 生成元と再生成器は testdata/interval-budget/（設計書 02-05「Driver and budgets for interval analysis」）。
 
 use super::*;
 use budget::{Cap, LimitFailure, Limits, Resource, Scope};

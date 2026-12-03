@@ -1,6 +1,6 @@
 //! 関門: 通常ソースから ScopeLower の事実・忘却・記録位置の独立した契約を検査する。
 //! Result の別名や合流値への伝播、境界での捕捉、無記録位置への外側の記録の流用を捕まえる。
-//! R20.1 の番号テストは事実を検査せず、既存の区間テストは合流の規則が違う。
+//! 問い合わせの番号のテストは事実を検査せず、既存の区間テストは合流の規則が違う。
 //! 本物の読み込み・名前解決・型検査と ScopeBodyInput::analyze だけを使う。
 #![allow(
     clippy::unwrap_used,
@@ -10,7 +10,7 @@
 )]
 
 use super::*;
-use crate::types::scope::{Kind, Range};
+use crate::types::scope::{Kind, Range, expr::RangeExpr};
 
 fn limits(operations: u64, items: u64) -> ScopeLimits {
     let cap = ScopeCap { operations, items };
@@ -98,6 +98,7 @@ fn projections(result: &ScopeAnalysis) -> Vec<Option<String>> {
             bound(&c.arguments[0]).map(|o| match &o.bound {
                 ScopeBound::Known(r) => r.suffix(),
                 ScopeBound::Unknown => "unknown".into(),
+                ScopeBound::Selected(_) => panic!("unexpected selected index"),
             })
         })
         .collect()
@@ -149,9 +150,9 @@ end function"#,
     assert_eq!(origin.kind, Kind::Path);
     assert_eq!(
         origin.bound,
-        ScopeBound::Known(Range::Path(
+        ScopeBound::Known(RangeExpr::Absolute(Range::Path(
             crate::types::scope::PathPattern::parse("/data/**").unwrap()
-        ))
+        )))
     );
     assert!(matches!(slots[1].fact, Some(ScopeFact::Result(_))));
     let err: Vec<_> = result.records[3].state.locals().collect();
@@ -285,7 +286,7 @@ end function"#,
         .map(|c| match &c.result {
             Some(ScopeFact::Result(o)) => match &o.bound {
                 ScopeBound::Known(r) => Some(r.suffix()),
-                _ => None,
+                ScopeBound::Selected(_) | ScopeBound::Unknown => None,
             },
             _ => None,
         })
@@ -302,7 +303,7 @@ end function"#,
             Some("[\"api.example\", 0..65535]".into()),
             None,
             None,
-            // L40.3d の requestLitBound は PortRange.WF を要求する。
+            // Lean の `requestLitBound` は PortRange.WF を要求する。
             // 443 > 80 なので未知。Rust の解析結果から期待値を作らない。
             None,
             None, // computedPort の演算を評価しない。
@@ -655,6 +656,12 @@ end function"#,
             "{operations}/{items}"
         );
         assert_eq!(projections(&result)[0].is_some(), known);
+        let literal = result.input.calls.last().unwrap();
+        let narrow = crate::types::builtin::RangeIndex::fixed(Range::Path(
+            crate::types::scope::PathPattern::parse("/literal/**").unwrap(),
+        ));
+        assert_eq!(result.selected_ranges(literal), Ok(vec![narrow.clone()]));
+        assert_eq!(result.accept_call(literal, &[narrow]), Ok(()));
         assert_eq!(
             result
                 .calls
@@ -666,9 +673,9 @@ end function"#,
                     ScopeFact::Result(o) => &o.bound,
                     _ => panic!("result"),
                 }),
-            Some(&ScopeBound::Known(Range::Path(
+            Some(&ScopeBound::Known(RangeExpr::Absolute(Range::Path(
                 crate::types::scope::PathPattern::parse("/literal/**").unwrap()
-            )))
+            ))))
         );
         let r = result
             .records
@@ -834,5 +841,172 @@ end function"#,
                 .map(|(scope, resource)| ScopeInputStop::BudgetExceeded { scope, resource })
         );
         assert_eq!(projections(&result).last().unwrap().is_some(), projected);
+    }
+}
+
+// 関門: 旧の由来の解析と At の成功値の解析を一つの予算で数える退行と、At の Run の事実を
+// 旧の Run の停止で消す退行を捕まえる。既存の予算の試験は旧 API だけか At だけの本体を使い、
+// 二つの費用の和と各解析の費用を区別できない。本物の型検査と analyze だけを使う。
+#[test]
+fn legacy_and_at_runs_keep_separate_budgets() {
+    let (_, output) = source(
+        r#"function sample(bases: Scope.PathBases, input: String) -> String
+ bind old <- Scope.checkPathIn(pattern: "/data/**", path: input)
+ bind checked <- Scope.checkPathInAt(bases: bases, pattern: "{root}/a", path: input)
+ return match checked with
+ case Result.Ok(value) -> Scope.pathInValue(path: value)
+ case Result.Error(_) -> "missing"
+ end match
+end function"#,
+    );
+    let body = output
+        .scope_inputs
+        .bodies
+        .iter()
+        .find(|b| b.body_key.definition == ".sample")
+        .unwrap();
+    // 旧（ScopeState.stepCost）: 旧検査 1+読み取り1+事実1 = 3、At は旧の表に規則がなく
+    // 1+読み取り2 = 3、Ok は Result の読み取りだけで1。合計7。
+    // At（AtScopeLower.actionCost）: 旧検査は unknown で0、At の検査 2+読み取り2 = 4、Ok 2。合計6。
+    // 一つの予算なら和の9で数える。
+    let body_stop = Some(ScopeInputStop::BudgetExceeded {
+        scope: ScopeBudgetScope::Body,
+        resource: ScopeBudgetResource::Operations,
+    });
+    for (operations, legacy_stop, at_stop, legacy_whole, at_whole, dispatched) in [
+        (7, None, None, 7, 6, true),
+        (6, body_stop, None, 6, 6, true),
+        (5, body_stop, body_stop, 3, 4, false),
+    ] {
+        let result = body.analyze(DEFAULT_NUMBERING_OPERATIONS, limits(operations, 100));
+        assert_eq!(result.legacy.stopped, legacy_stop, "{operations}");
+        assert_eq!(result.at.stopped, at_stop, "{operations}");
+        assert_eq!(result.legacy.whole_operations, legacy_whole, "{operations}");
+        assert_eq!(result.at.whole_operations, at_whole, "{operations}");
+        // どちらかの最後の Run の超過は、本体全体の予算の停止になる。
+        assert_eq!(result.stopped, legacy_stop.or(at_stop), "{operations}");
+        assert_eq!(
+            result.budget_stops(),
+            [
+                legacy_stop.map(|stop| (ScopeRunKind::Legacy, stop)),
+                at_stop.map(|stop| (ScopeRunKind::At, stop)),
+            ]
+            .into_iter()
+            .flatten()
+            .collect::<Vec<_>>(),
+            "{operations}"
+        );
+        // 文の右辺の射影も、At の事実が残れば At へ振り分ける。旧の Run だけの停止は
+        // At の由来を消さない。At も止まれば Top を要求し、理由は予算の超過になる。
+        let projection = result
+            .input
+            .calls
+            .iter()
+            .find(|call| call.declaration == ScopeDeclaration::PathValue)
+            .unwrap();
+        let required = result.required_ranges(projection).unwrap();
+        assert_eq!(
+            matches!(required.as_slice(), [state] if matches!(state.as_slice(), [ScopeRequired::PendingIndex(_)])),
+            dispatched,
+            "{operations}: {required:?}"
+        );
+        if !dispatched {
+            assert_eq!(required, [vec![ScopeRequired::Exceeded]]);
+        }
+    }
+}
+
+// 関門: At の解析が式の内側の with・Lazy・handle を辿らない退行を捕まえる。Lean の
+// `AtScopeLower.lowerExpr` は with の本体を通常の様式で辿り、外の At の Result の Ok の腕に2を数える。
+// 辿らないと At の Run が少なく数え、Lean が予算で拒否する入力を受理する（P1 の向き）。
+// 期待値は Lean の surfaceCheck の scopeRuns の実測（legacy 4・At 10）と同じである。
+#[test]
+fn at_run_counts_ok_arms_inside_an_expression_with() {
+    let (_, _, output, diagnostics) = crate::typeck::test_support::check_files(
+        &[(
+            ".bnt",
+            r#"import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+import Benitoite.Unofficial.IO.Process
+function sample(bases: Scope.PathBases, input: String) -> String uses File.Read, Process.Exit, State
+ bind checked <- Scope.checkPathInAt(bases: bases, pattern: "{root}/a", path: input)
+ bind _ <- [with reader = try File.openReader(input) or die do
+ match 0 with
+ case 0 -> match checked with
+ case Result.Ok(v0) -> ()
+ case Result.Error(_) -> ()
+ end match
+ case 1 -> match checked with
+ case Result.Ok(v1) -> ()
+ case Result.Error(_) -> ()
+ end match
+ case _ -> ()
+ end match
+ 0
+ end with]
+ return match checked with
+ case Result.Ok(value) -> Scope.pathInValue(path: value)
+ case Result.Error(_) -> "missing"
+ end match
+end function"#,
+        )],
+        false,
+    );
+    assert!(
+        !diagnostics.iter().any(crate::diag::Diagnostic::is_error),
+        "{diagnostics:#?}"
+    );
+    let result = analyze(&output, "sample");
+    // 旧: At の検査 1+読み取り2 = 3、最後の Ok 1。リストの中は辿らない。
+    // At: 検査 2+読み取り2 = 4、with の中の Ok の腕 2×2、最後の Ok 2。
+    assert_eq!(result.legacy.whole_operations, 4);
+    assert_eq!(result.at.whole_operations, 10);
+    assert_eq!((result.legacy.stopped, result.at.stopped), (None, None));
+}
+
+// 関門: At の解析の辿り方が Lean の `AtScopeLower.lowerExpr` から外れる退行を捕まえる。
+// 構築子・穴のある部分適用の引数は外の様式によらず At の様式で辿り、普通の呼び出しの引数は外の
+// 様式を引き継ぎ、resume の値も辿る。入力は at-entry の行と同じであり、期待値は Lean の
+// surfaceCheck の scopeRuns の実測（旧・At の全体の操作数）と同じである（設計書 02-05）。
+#[test]
+fn at_run_costs_follow_the_lean_traversal_of_expression_forms() {
+    for (name, text, legacy, at) in [
+        (
+            "walk-ctor-arg",
+            include_str!("../../../tests/desugar_export/at-entry/walk-ctor-arg.bnt"),
+            0,
+            0,
+        ),
+        (
+            "walk-partial",
+            include_str!("../../../tests/desugar_export/at-entry/walk-partial.bnt"),
+            0,
+            0,
+        ),
+        (
+            "walk-call-arg",
+            include_str!("../../../tests/desugar_export/at-entry/walk-call-arg.bnt"),
+            0,
+            7,
+        ),
+        (
+            "walk-resume",
+            include_str!("../../../tests/desugar_export/at-entry/walk-resume.bnt"),
+            3,
+            6,
+        ),
+    ] {
+        let (_, _, output, diagnostics) =
+            crate::typeck::test_support::check_files(&[(".bnt", text)], false);
+        assert!(
+            !diagnostics.iter().any(crate::diag::Diagnostic::is_error),
+            "{name}: {diagnostics:#?}"
+        );
+        let result = analyze(&output, "sample");
+        assert_eq!(
+            (result.legacy.whole_operations, result.at.whole_operations),
+            (legacy, at),
+            "{name}"
+        );
     }
 }

@@ -1,0 +1,156 @@
+F.F..
+======================================================================
+FAIL: test_checker_rejects_wrong_error_and_dictionary (__main__.Batch2ExchangeTests) (kind='error')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/formal/tests/test_batch2_exchange.py", line 91, in test_checker_rejects_wrong_error_and_dictionary
+    self.assertEqual(result.returncode, 1, result.stderr)
+AssertionError: 2 != 1 : surfaceCheck: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: unexpected opDicts field: ranges
+
+
+======================================================================
+FAIL: test_checker_rejects_wrong_error_and_dictionary (__main__.Batch2ExchangeTests) (kind='dict')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/formal/tests/test_batch2_exchange.py", line 91, in test_checker_rejects_wrong_error_and_dictionary
+    self.assertEqual(result.returncode, 1, result.stderr)
+AssertionError: 2 != 1 : surfaceCheck: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: unexpected opDicts field: ranges
+
+
+======================================================================
+FAIL: test_clause_metadata_and_scope (__main__.Batch2ExchangeTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/formal/tests/test_batch2_exchange.py", line 110, in test_clause_metadata_and_scope
+    self.assertIn('clause signature mismatch', result.stderr)
+AssertionError: 'clause signature mismatch' not found in 'desugarDiff: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: unexpected opDicts field: ranges\n'
+
+======================================================================
+FAIL: test_failure_normalization_keeps_distinct_types (__main__.Batch2ExchangeTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/formal/tests/test_batch2_exchange.py", line 126, in test_failure_normalization_keeps_distinct_types
+    self.assertEqual(result.returncode, 0, result.stderr)
+AssertionError: 2 != 0 : desugarDiff: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: unexpected opDicts field: ranges
+
+
+======================================================================
+FAIL: test_required_fields_and_old_versions (__main__.Batch2ExchangeTests) (tool='builtinCheck', file='builtins', version=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/formal/tests/test_batch2_exchange.py", line 55, in test_required_fields_and_old_versions
+    self.assertIn('version', result.stderr)
+AssertionError: 'version' not found in 'builtinCheck: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: unexpected opDicts field: ranges\n'
+
+======================================================================
+FAIL: test_required_fields_and_old_versions (__main__.Batch2ExchangeTests) (tool='builtinCheck', file='builtins', version=3)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/formal/tests/test_batch2_exchange.py", line 55, in test_required_fields_and_old_versions
+    self.assertIn('version', result.stderr)
+AssertionError: 'version' not found in 'builtinCheck: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: unexpected opDicts field: ranges\n'
+
+======================================================================
+FAIL: test_required_fields_and_old_versions (__main__.Batch2ExchangeTests) (tool='surfaceCheck', file='builtins', version=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/formal/tests/test_batch2_exchange.py", line 55, in test_required_fields_and_old_versions
+    self.assertIn('version', result.stderr)
+AssertionError: 'version' not found in 'surfaceCheck: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: unexpected opDicts field: ranges\n'
+
+======================================================================
+FAIL: test_required_fields_and_old_versions (__main__.Batch2ExchangeTests) (tool='surfaceCheck', file='builtins', version=3)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/formal/tests/test_batch2_exchange.py", line 55, in test_required_fields_and_old_versions
+    self.assertIn('version', result.stderr)
+AssertionError: 'version' not found in 'surfaceCheck: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: unexpected opDicts field: ranges\n'
+
+======================================================================
+FAIL: test_required_fields_and_old_versions (__main__.Batch2ExchangeTests) (tool='surfaceCheck', file='stdlib', version=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/formal/tests/test_batch2_exchange.py", line 55, in test_required_fields_and_old_versions
+    self.assertIn('version', result.stderr)
+AssertionError: 'version' not found in 'surfaceCheck: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: unexpected opDicts field: ranges\n'
+
+======================================================================
+FAIL: test_required_fields_and_old_versions (__main__.Batch2ExchangeTests) (tool='surfaceCheck', file='stdlib', version=3)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/formal/tests/test_batch2_exchange.py", line 55, in test_required_fields_and_old_versions
+    self.assertIn('version', result.stderr)
+AssertionError: 'version' not found in 'surfaceCheck: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: unexpected opDicts field: ranges\n'
+
+======================================================================
+FAIL: test_required_fields_and_old_versions (__main__.Batch2ExchangeTests) (tool='surfaceCheckAll', file='builtins', version=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/formal/tests/test_batch2_exchange.py", line 55, in test_required_fields_and_old_versions
+    self.assertIn('version', result.stderr)
+AssertionError: 'version' not found in 'surfaceCheckAll: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: unexpected opDicts field: ranges\n'
+
+======================================================================
+FAIL: test_required_fields_and_old_versions (__main__.Batch2ExchangeTests) (tool='surfaceCheckAll', file='builtins', version=3)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/formal/tests/test_batch2_exchange.py", line 55, in test_required_fields_and_old_versions
+    self.assertIn('version', result.stderr)
+AssertionError: 'version' not found in 'surfaceCheckAll: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: unexpected opDicts field: ranges\n'
+
+======================================================================
+FAIL: test_required_fields_and_old_versions (__main__.Batch2ExchangeTests) (tool='surfaceCheckAll', file='stdlib', version=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/formal/tests/test_batch2_exchange.py", line 55, in test_required_fields_and_old_versions
+    self.assertIn('version', result.stderr)
+AssertionError: 'version' not found in 'surfaceCheckAll: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: unexpected opDicts field: ranges\n'
+
+======================================================================
+FAIL: test_required_fields_and_old_versions (__main__.Batch2ExchangeTests) (tool='surfaceCheckAll', file='stdlib', version=3)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/formal/tests/test_batch2_exchange.py", line 55, in test_required_fields_and_old_versions
+    self.assertIn('version', result.stderr)
+AssertionError: 'version' not found in 'surfaceCheckAll: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: unexpected opDicts field: ranges\n'
+
+======================================================================
+FAIL: test_six_entries (__main__.Batch2ExchangeTests) (tool='desugarDiff')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/formal/tests/test_batch2_exchange.py", line 31, in test_six_entries
+    self.assertEqual(result.returncode, 0, result.stderr + result.stdout + json.dumps(report))
+AssertionError: 2 != 0 : desugarDiff: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: unexpected opDicts field: ranges
+null
+
+======================================================================
+FAIL: test_six_entries (__main__.Batch2ExchangeTests) (tool='builtinCheck')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/formal/tests/test_batch2_exchange.py", line 31, in test_six_entries
+    self.assertEqual(result.returncode, 0, result.stderr + result.stdout + json.dumps(report))
+AssertionError: 2 != 0 : builtinCheck: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: unexpected opDicts field: ranges
+null
+
+======================================================================
+FAIL: test_six_entries (__main__.Batch2ExchangeTests) (tool='surfaceCheck')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/formal/tests/test_batch2_exchange.py", line 31, in test_six_entries
+    self.assertEqual(result.returncode, 0, result.stderr + result.stdout + json.dumps(report))
+AssertionError: 2 != 0 : surfaceCheck: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: unexpected opDicts field: ranges
+null
+
+======================================================================
+FAIL: test_six_entries (__main__.Batch2ExchangeTests) (tool='surfaceCheckAll')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/formal/tests/test_batch2_exchange.py", line 31, in test_six_entries
+    self.assertEqual(result.returncode, 0, result.stderr + result.stdout + json.dumps(report))
+AssertionError: 2 != 0 : surfaceCheckAll: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: unexpected opDicts field: ranges
+{"preparationErrors": ["Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: unexpected opDicts field: ranges"], "counts": {"preparationFailure": 1}}
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.683s
+
+FAILED (failures=18)

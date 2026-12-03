@@ -1,0 +1,9 @@
+record Box[A]
+  value: A
+end record
+function f() -> Box[Integer{v | 0 < v}]
+  return Box(value: 0)
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,10 @@
+import Benitoite.Unofficial.Scope
+function sameLen[range R: path](a: List[Scope.PathIn[R]], b: List[Scope.PathIn[R]]{v | List.length(v) = List.length(a)}) -> Unit
+  ()
+end function
+function f[range R: path](xs: List[Scope.PathIn[R]], zs: List[Scope.PathIn[R]]) -> Unit
+  sameLen(a: xs, b: zs)
+end function
+function main() -> Unit
+  ()
+end function

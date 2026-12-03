@@ -1,5 +1,5 @@
-// spec: 01-08 評価順序
-// spec: 01-12 文字列補間
+// spec: 01-08 Evaluation order
+// spec: 01-12 String interpolation
 import Benitoite.Unofficial.IO.Console
 function text(label: String) -> String uses Console.Write
   Console.writeLine(text: label)

@@ -5,7 +5,7 @@ import Benitoite.Interval.Range
 
 シフト量の契約を、読み込み済みの標準宣言に付ける。
 定義域との不交差だけを判定し、シフト結果の値を保証しない
-（設計書 01-12「区間解析の直接引数と固定の定義域」）。
+（設計書 01-12「Direct arguments and fixed domains in interval analysis」）。
 -/
 namespace Benitoite.Interval
 open Benitoite.Release Benitoite.Surface

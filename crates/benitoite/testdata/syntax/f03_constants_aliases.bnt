@@ -1,5 +1,5 @@
-// spec: 01-02 定数（初回リリース版）
-// spec: 01-02 型の別名（初回リリース版）
+// spec: 01-02 Constants (first release)
+// spec: 01-02 Type aliases (first release)
 type UserId = Integer
 type Validator[T] = function(id: T) -> Result[T, String]
 

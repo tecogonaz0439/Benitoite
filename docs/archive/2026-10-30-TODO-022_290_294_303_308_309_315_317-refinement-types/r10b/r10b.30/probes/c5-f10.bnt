@@ -1,0 +1,7 @@
+function f(n: Integer{v | 0 < v}) -> List[Integer{v | 0 < v}]
+  bind xs <- [n + 1, n + 1]
+  return xs
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,16 +1,134 @@
-//! テストの結果の報告の文章の形と JSON Lines の形（設計書 06-04「結果の報告」）。
+//! テストの実行前の確認と結果の報告（設計書 06-04「Test execution」「Reporting results」）。
 
-use super::{Failure, Summary, TestFn, TestResult, text};
-use crate::base::SourceTable;
+use super::{
+    Compiled, Failure, Flow, PrepareMode, PreparedTest, Runner, SelectedEntry, Summary, TestFn,
+    TestResult, text,
+};
 use crate::base::literal::quoted;
+use crate::base::{SourceTable, Span};
+use crate::cli::check_report::{
+    RenderedContract, checked_proof_steps_value_at, render_contract_at,
+};
+use crate::cli::preflight::{Preflight, Target};
+use crate::cli::{inspection, write_plain};
 use crate::diag::codes::{self, fill_template};
 use crate::diag::render::{self, TextOptions};
+use crate::ir::InternalError;
+use crate::pipeline::{CheckResult, CheckedProgram, proof_steps::ProofStepAliases};
 use crate::runtime::assert::AssertOp;
+use crate::runtime::run::{self, EXIT_OK, RunEnd, TestTarget};
+
+pub(super) fn preflight_contract(
+    program: &CheckedProgram,
+    test: &TestFn,
+    sources: &SourceTable,
+    location: impl Fn(Span) -> Result<Span, InternalError>,
+) -> Result<RenderedContract, InternalError> {
+    let contract =
+        inspection::function_contract(program, test.binding, &test.function, test.location)?;
+    render_contract_at(&contract, program, sources, location)
+}
+
+pub(super) fn preflight_proof_steps(
+    checked: &CheckResult,
+    aliases: &ProofStepAliases,
+    location: impl Fn(Span) -> Result<Span, InternalError>,
+) -> Result<serde_json::Value, InternalError> {
+    if !checked.typecheck_started {
+        return Err(preflight_missing(
+            "proof steps missing after successful check",
+        ));
+    }
+    checked_proof_steps_value_at(checked, aliases, location)
+}
+
+fn preflight_missing(message: &str) -> InternalError {
+    InternalError {
+        stage: text::STAGE_TEST,
+        message: message.into(),
+    }
+}
+
+impl Runner<'_> {
+    // 起点の不足は従来の実行結果として返し、確認の書き込みの失敗は起動を止める
+    // （設計書 02-09「Fixing path bases and preparing execution」、06-01「Standard IO」）。
+    pub(super) fn write_preflight(
+        &self,
+        selected: &SelectedEntry,
+        compiled: &Compiled,
+        prepared: &PreparedTest,
+        test: Option<&TestTarget>,
+        sources: &SourceTable,
+        doc: Option<&str>,
+    ) -> Result<Option<Box<RunEnd>>, Flow> {
+        // 確認を表示しない場合も、VM に渡す前に未束縛の起点を検出する
+        // （設計書 02-09「Fixing path bases and preparing execution」）。
+        if let Err(end) = run::check_run_bases(&compiled.program, test, &compiled.input.path_env) {
+            return Ok(Some(end));
+        }
+        let PrepareMode::Execute {
+            allowed,
+            preflight: Some(format),
+        } = self.mode
+        else {
+            return Ok(None);
+        };
+        let message = (|| {
+            let contract = compiled_report(
+                &prepared.contract,
+                "preflight contract missing after successful check",
+            )?;
+            let proof_steps = compiled_report(
+                &compiled.proof_steps,
+                "preflight proof steps missing after successful check",
+            )?;
+            let function = &prepared.test.function;
+            let doc_test;
+            let target = match (doc, test) {
+                (Some(id), Some(_)) => {
+                    doc_test = format!("{id}::{function}");
+                    Target::Doc(&doc_test)
+                }
+                (Some(id), None) => Target::Doc(id),
+                (None, Some(_)) => Target::Test(function),
+                (None, None) => {
+                    return Err(preflight_missing("missing test or doc preflight target"));
+                }
+            };
+            Preflight {
+                entry: &selected.entry,
+                target,
+                contract,
+                allow_effects: allowed,
+                limits: &compiled.limits,
+                proof_steps: proof_steps.clone(),
+                path_env: &compiled.input.path_env,
+            }
+            .render(format)
+        })()
+        .map_err(|error| self.internal(sources, error.stage, &error.message))?;
+        match write_plain(&self.env.stderr, &message) {
+            EXIT_OK => Ok(None),
+            code => Err(Flow::Exit(code)),
+        }
+    }
+}
+
+fn compiled_report<'a, T>(
+    value: &'a Option<Result<T, InternalError>>,
+    missing: &str,
+) -> Result<&'a T, InternalError> {
+    match value {
+        Some(Ok(value)) => Ok(value),
+        Some(Err(error)) => Err(error.clone()),
+        None => Err(preflight_missing(missing)),
+    }
+}
 
 /// テストの名前（説明を文字列リテラルの形にしたものか、関数の名前）。
 pub fn test_name(test: &TestFn) -> String {
     match &test.description {
-        // `Trait.showString` と同じ形の文字列リテラルにする（設計書 06-04「結果の報告」）。
+        // `Trait.showString` と同じ形の文字列リテラルにする（設計書 06-04「Reporting results」）。
         Some(description) => quoted(description.chars(), '"'),
         None => test.function.clone(),
     }
@@ -151,10 +269,23 @@ pub fn text_failure(
 
 /// 集計の行（改行で終える）。
 pub fn text_summary(summary: &Summary) -> String {
+    text_summary_with_outcome(
+        summary,
+        summary.failed == 0 && summary.files_not_run == 0 && !summary.interrupted,
+    )
+}
+
+// 設定だけの拒否も、実在する入口の数を増やさずに集計の成否へ反映する（設計書 06-04「Reporting results」）。
+pub(super) fn text_summary_with_outcome(summary: &Summary, succeeded: bool) -> String {
+    let outcome = if succeeded {
+        text::OUTCOME_OK
+    } else {
+        text::OUTCOME_FAILED
+    };
     let mut line = fill_template(
         text::RESULT,
         &[
-            ("outcome", outcome(summary).to_owned()),
+            ("outcome", outcome.to_owned()),
             ("passed", summary.passed.to_string()),
             ("failed", summary.failed.to_string()),
         ],
@@ -178,7 +309,7 @@ pub fn json_test(file: &str, result: &TestResult, sources: &SourceTable) -> Stri
     let mut output = String::from("{\"kind\":\"test\",\"file\":");
     output.push_str(&render::json_string(file));
     output.push_str(",\"name\":");
-    // JSON の `name` は引用符を付けない説明か関数の名前（設計書 06-04「結果の報告」）。
+    // JSON の `name` は引用符を付けない説明か関数の名前（設計書 06-04「Reporting results」）。
     output.push_str(&render::json_string(
         test.description.as_deref().unwrap_or(&test.function),
     ));
@@ -217,21 +348,12 @@ pub fn json_summary(summary: &Summary) -> String {
     )
 }
 
-// 終了状態が 0 になるときだけ `ok`（設計書 06-04「結果の報告」）。
-fn outcome(summary: &Summary) -> &'static str {
-    if summary.failed == 0 && summary.files_not_run == 0 && !summary.interrupted {
-        text::OUTCOME_OK
-    } else {
-        text::OUTCOME_FAILED
-    }
-}
-
 fn push_line(output: &mut String, line: &str) {
     output.push_str(line);
     output.push('\n');
 }
 
-// `failure` の項目（設計書 06-04「結果の報告」）。
+// `failure` の項目（設計書 06-04「Reporting results」）。
 fn json_failure(failure: &Failure, sources: &SourceTable) -> String {
     match failure {
         Failure::Assert {
@@ -251,7 +373,7 @@ fn json_failure(failure: &Failure, sources: &SourceTable) -> String {
                 Some(span) => output.push_str(&render::json_location(*span, "", sources)),
                 None => output.push_str("null"),
             }
-            // 解放の注記を末尾呼び出しの注記の前に置く（文章の形と同じ並び。06-04「結果の報告」）。
+            // 解放の注記を末尾呼び出しの注記の前に置く（文章の形と同じ並び。06-04「Reporting results」）。
             output.push_str(",\"notes\":");
             let tail = codes::text::TRACE_TAIL_NOTE.to_owned();
             output.push_str(&json_strings(notes.iter().chain(std::iter::once(&tail))));
@@ -280,7 +402,7 @@ fn json_failure(failure: &Failure, sources: &SourceTable) -> String {
             die_failure,
             reports,
         } => {
-            // 解放の失敗の報告ごとに、RELEASE_WHILE_STOPPING と同じ文を作る（設計書 06-04「結果の報告」）。
+            // 解放の失敗の報告ごとに、RELEASE_WHILE_STOPPING と同じ文を作る（設計書 06-04「Reporting results」）。
             let notes: Vec<String> = reports
                 .iter()
                 .map(|report| {

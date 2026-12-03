@@ -1,0 +1,288 @@
+[
+ {
+  "case": "017",
+  "queriesSha256": "de554f0f135bd2bcd292d467b75d218879aa0233f76fcf8a26eea877f94b57f8",
+  "queryRows": 36,
+  "decodeSampleGoal": {
+   "and": {
+    "right": {
+     "and": {
+      "right": {
+       "and": {
+        "right": "truth",
+        "left": {
+         "and": {
+          "right": {
+           "le": {
+            "right": {
+             "integer": {
+              "value": 3
+             }
+            },
+            "left": {
+             "measure": {
+              "operation": "stringCharacters",
+              "argument": {
+               "var": {
+                "index": 0
+               }
+              }
+             }
+            }
+           }
+          },
+          "left": {
+           "le": {
+            "right": {
+             "measure": {
+              "operation": "stringCharacters",
+              "argument": {
+               "var": {
+                "index": 0
+               }
+              }
+             }
+            },
+            "left": {
+             "integer": {
+              "value": 2
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "left": {
+       "and": {
+        "right": {
+         "le": {
+          "right": {
+           "integer": {
+            "value": 3
+           }
+          },
+          "left": {
+           "measure": {
+            "operation": "listLength",
+            "argument": {
+             "var": {
+              "index": 1
+             }
+            }
+           }
+          }
+         }
+        },
+        "left": {
+         "le": {
+          "right": {
+           "measure": {
+            "operation": "listLength",
+            "argument": {
+             "var": {
+              "index": 1
+             }
+            }
+           }
+          },
+          "left": {
+           "integer": {
+            "value": 2
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "left": {
+     "and": {
+      "right": {
+       "le": {
+        "right": {
+         "integer": {
+          "value": 12
+         }
+        },
+        "left": {
+         "var": {
+          "index": 2
+         }
+        }
+       }
+      },
+      "left": {
+       "le": {
+        "right": {
+         "var": {
+          "index": 2
+         }
+        },
+        "left": {
+         "integer": {
+          "value": 3
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "decodeSampleCandidates": 6,
+  "batchInputOutcomes": [
+   {
+    "status": "checked",
+    "reasons": [],
+    "input": "tools/derive/examples/Bounded.bnt",
+    "group": "formal-check"
+   }
+  ]
+ },
+ {
+  "case": "018",
+  "queriesSha256": "9c887c6846fae3f8d9f5a3486fdbde0f72cc8526f395d70d97249bcdcdc84d4e",
+  "queryRows": 36,
+  "decodeSampleGoal": {
+   "and": {
+    "right": {
+     "and": {
+      "right": {
+       "and": {
+        "right": "truth",
+        "left": {
+         "and": {
+          "right": {
+           "le": {
+            "right": {
+             "integer": {
+              "value": 3
+             }
+            },
+            "left": {
+             "measure": {
+              "operation": "stringCharacters",
+              "argument": {
+               "var": {
+                "index": 0
+               }
+              }
+             }
+            }
+           }
+          },
+          "left": {
+           "le": {
+            "right": {
+             "measure": {
+              "operation": "stringCharacters",
+              "argument": {
+               "var": {
+                "index": 0
+               }
+              }
+             }
+            },
+            "left": {
+             "integer": {
+              "value": 2
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "left": {
+       "and": {
+        "right": {
+         "le": {
+          "right": {
+           "integer": {
+            "value": 3
+           }
+          },
+          "left": {
+           "measure": {
+            "operation": "listLength",
+            "argument": {
+             "var": {
+              "index": 1
+             }
+            }
+           }
+          }
+         }
+        },
+        "left": {
+         "le": {
+          "right": {
+           "measure": {
+            "operation": "listLength",
+            "argument": {
+             "var": {
+              "index": 1
+             }
+            }
+           }
+          },
+          "left": {
+           "integer": {
+            "value": 2
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "left": {
+     "and": {
+      "right": {
+       "le": {
+        "right": {
+         "integer": {
+          "value": 12
+         }
+        },
+        "left": {
+         "var": {
+          "index": 2
+         }
+        }
+       }
+      },
+      "left": {
+       "le": {
+        "right": {
+         "var": {
+          "index": 2
+         }
+        },
+        "left": {
+         "integer": {
+          "value": 3
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "decodeSampleCandidates": 6,
+  "batchInputOutcomes": [
+   {
+    "status": "checked",
+    "reasons": [],
+    "input": "tools/derive/examples/Bounded.bnt",
+    "group": "formal-check"
+   }
+  ]
+ }
+]

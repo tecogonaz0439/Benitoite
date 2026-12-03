@@ -1,4 +1,4 @@
-//! 普通の呼び出しと戻りは容量の伸長以外に確保しない（設計書 07-02「性能の関門」）。
+//! 普通の呼び出しと戻りは容量の伸長以外に確保しない（設計書 07-02「Performance gate」）。
 #![cfg(not(feature = "gc-stress"))]
 // このバイナリだけで System への委譲を数える
 // （AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
@@ -90,13 +90,23 @@ fn compile_source(source: &str) -> CompiledProgram {
         },
     );
     assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
-    let core = pipeline::desugar_checked(&checked.program.unwrap()).unwrap();
-    pipeline::compile(&core, checked.sources).unwrap()
+    let checked_program = checked.program.unwrap();
+    let core = pipeline::desugar_checked(&checked_program).unwrap();
+    pipeline::compile(&core, checked.sources, &checked_program.types.narrowed).unwrap()
 }
 
 fn allocations(program: &CompiledProgram) -> usize {
     let env = RunEnv {
         input: RunInput {
+            path_env: benitoite::types::scope::expr::PathEnv::new(
+                benitoite::types::scope::Path::parse("/scripts").unwrap(),
+                benitoite::types::scope::Path::parse("/work").unwrap(),
+                Some(benitoite::types::scope::Path::parse("/home").unwrap()),
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
             arguments: vec![],
             working_directory: "/".into(),
             script_directory: "/".into(),

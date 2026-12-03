@@ -1,0 +1,473 @@
+{
+ "declarations": 20,
+ "constructors": 52,
+ "problems": [],
+ "notShown": [
+  "Scope.TargetInput.Absolute",
+  "Scope.TargetInput.RelativePath",
+  "Scope.TargetInput.HomePath"
+ ],
+ "rows": [
+  {
+   "data": "Scope.AtDetail",
+   "constructor": "Scope.AtDetail",
+   "fields": [
+    "AtFailure",
+    "AtInput",
+    "AtInput",
+    "Option[RangeExpression]",
+    "Option[TargetInput]",
+    "Option[List[RangeAtom]]",
+    "Option[Target]",
+    "Option[PathBase]",
+    "Option[PathBase]"
+   ],
+   "tag": true,
+   "show": "record"
+  },
+  {
+   "data": "Scope.AtInput",
+   "constructor": "Scope.AtInput.Text",
+   "fields": [
+    "String"
+   ],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.AtInput",
+   "constructor": "Scope.AtInput.Pattern",
+   "fields": [
+    "RangeExpression"
+   ],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.PathBase",
+   "constructor": "Scope.PathBase.Root",
+   "fields": [],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.PathBase",
+   "constructor": "Scope.PathBase.Cwd",
+   "fields": [],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.PathBase",
+   "constructor": "Scope.PathBase.Home",
+   "fields": [],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.PathBase",
+   "constructor": "Scope.PathBase.Work",
+   "fields": [],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.PathBase",
+   "constructor": "Scope.PathBase.Tmp",
+   "fields": [],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.AtFailure",
+   "constructor": "Scope.AtFailure.Unbound",
+   "fields": [
+    "PathBase"
+   ],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.AtFailure",
+   "constructor": "Scope.AtFailure.SecretsUnbound",
+   "fields": [],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.AtFailure",
+   "constructor": "Scope.AtFailure.InvalidPattern",
+   "fields": [],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.AtFailure",
+   "constructor": "Scope.AtFailure.InvalidTarget",
+   "fields": [],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.AtFailure",
+   "constructor": "Scope.AtFailure.DynamicCondition",
+   "fields": [],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.AtFailure",
+   "constructor": "Scope.AtFailure.StaticIndex",
+   "fields": [],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.RangeExpression",
+   "constructor": "Scope.RangeExpression.Absolute",
+   "fields": [
+    "RangeAtom"
+   ],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.RangeExpression",
+   "constructor": "Scope.RangeExpression.Based",
+   "fields": [
+    "PathBase",
+    "PathPattern"
+   ],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.RangeExpression",
+   "constructor": "Scope.RangeExpression.Secrets",
+   "fields": [],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.TargetInput",
+   "constructor": "Scope.TargetInput.Absolute",
+   "fields": [
+    "Target"
+   ],
+   "tag": true,
+   "show": false
+  },
+  {
+   "data": "Scope.TargetInput",
+   "constructor": "Scope.TargetInput.RelativePath",
+   "fields": [
+    "List[String]"
+   ],
+   "tag": true,
+   "show": false
+  },
+  {
+   "data": "Scope.TargetInput",
+   "constructor": "Scope.TargetInput.HomePath",
+   "fields": [
+    "List[String]"
+   ],
+   "tag": true,
+   "show": false
+  },
+  {
+   "data": "Scope.RangeAtom",
+   "constructor": "Scope.RangeAtom.Top",
+   "fields": [],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.RangeAtom",
+   "constructor": "Scope.RangeAtom.Path",
+   "fields": [
+    "PathPattern"
+   ],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.RangeAtom",
+   "constructor": "Scope.RangeAtom.Host",
+   "fields": [
+    "HostPattern"
+   ],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.RangeAtom",
+   "constructor": "Scope.RangeAtom.Endpoint",
+   "fields": [
+    "EndpointPattern"
+   ],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.Target",
+   "constructor": "Scope.Target.Path",
+   "fields": [
+    "List[String]"
+   ],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.Target",
+   "constructor": "Scope.Target.Host",
+   "fields": [
+    "HostTarget"
+   ],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.Target",
+   "constructor": "Scope.Target.Endpoint",
+   "fields": [
+    "Endpoint"
+   ],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.PathPattern",
+   "constructor": "Scope.PathPattern.Exact",
+   "fields": [
+    "List[String]"
+   ],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.PathPattern",
+   "constructor": "Scope.PathPattern.Tree",
+   "fields": [
+    "List[String]"
+   ],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.NamePattern",
+   "constructor": "Scope.NamePattern.Exact",
+   "fields": [
+    "List[String]"
+   ],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.NamePattern",
+   "constructor": "Scope.NamePattern.One",
+   "fields": [
+    "List[String]"
+   ],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.NamePattern",
+   "constructor": "Scope.NamePattern.Many",
+   "fields": [
+    "List[String]"
+   ],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.IPFamily",
+   "constructor": "Scope.IPFamily.V4",
+   "fields": [],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.IPFamily",
+   "constructor": "Scope.IPFamily.V6",
+   "fields": [],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.IPAddress",
+   "constructor": "Scope.IPAddress",
+   "fields": [
+    "IPFamily",
+    "Bytes"
+   ],
+   "tag": true,
+   "show": "record"
+  },
+  {
+   "data": "Scope.CIDR",
+   "constructor": "Scope.CIDR",
+   "fields": [
+    "IPFamily",
+    "Bytes",
+    "Integer"
+   ],
+   "tag": true,
+   "show": "record"
+  },
+  {
+   "data": "Scope.IPPattern",
+   "constructor": "Scope.IPPattern.Exact",
+   "fields": [
+    "IPAddress"
+   ],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.IPPattern",
+   "constructor": "Scope.IPPattern.CIDR",
+   "fields": [
+    "CIDR"
+   ],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.HostTarget",
+   "constructor": "Scope.HostTarget.Name",
+   "fields": [
+    "List[String]"
+   ],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.HostTarget",
+   "constructor": "Scope.HostTarget.IP",
+   "fields": [
+    "IPAddress"
+   ],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.HostPattern",
+   "constructor": "Scope.HostPattern.Name",
+   "fields": [
+    "NamePattern"
+   ],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.HostPattern",
+   "constructor": "Scope.HostPattern.IP",
+   "fields": [
+    "IPPattern"
+   ],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.PortRange",
+   "constructor": "Scope.PortRange",
+   "fields": [
+    "Integer",
+    "Integer"
+   ],
+   "tag": true,
+   "show": "record"
+  },
+  {
+   "data": "Scope.Endpoint",
+   "constructor": "Scope.Endpoint",
+   "fields": [
+    "HostTarget",
+    "Integer"
+   ],
+   "tag": true,
+   "show": "record"
+  },
+  {
+   "data": "Scope.EndpointPattern",
+   "constructor": "Scope.EndpointPattern",
+   "fields": [
+    "HostPattern",
+    "PortRange"
+   ],
+   "tag": true,
+   "show": "record"
+  },
+  {
+   "data": "Scope.ScopeError",
+   "constructor": "Scope.ScopeError.InvalidPattern",
+   "fields": [
+    "String",
+    "String"
+   ],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.ScopeError",
+   "constructor": "Scope.ScopeError.InvalidTarget",
+   "fields": [
+    "String",
+    "String"
+   ],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.ScopeError",
+   "constructor": "Scope.ScopeError.InvalidPortRange",
+   "fields": [
+    "Integer",
+    "Integer"
+   ],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.ScopeError",
+   "constructor": "Scope.ScopeError.InvalidPort",
+   "fields": [
+    "Integer"
+   ],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.ScopeError",
+   "constructor": "Scope.ScopeError.OutsideScope",
+   "fields": [
+    "String",
+    "String"
+   ],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.ScopeError",
+   "constructor": "Scope.ScopeError.PortOutsideScope",
+   "fields": [
+    "Integer",
+    "Integer",
+    "Integer"
+   ],
+   "tag": true,
+   "show": true
+  },
+  {
+   "data": "Scope.ScopeError",
+   "constructor": "Scope.ScopeError.At",
+   "fields": [
+    "AtDetail"
+   ],
+   "tag": true,
+   "show": true
+  }
+ ]
+}

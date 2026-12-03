@@ -5,7 +5,7 @@ import Benitoite.Release.TypeRows
 # 型と効果に現れる変数
 
 Fail 内部の型変数と行も検査する。項の型に埋め込んだ潜在効果には正規形を要求し、
-最上位の計算の効果には要求しない（設計書 01-12「型付け規則」）。
+最上位の計算の効果には要求しない（設計書 01-12「Typing rules」）。
 -/
 
 namespace Benitoite.Release
@@ -15,7 +15,7 @@ abbrev Eff.RhosIn (pe : Nat → Prop) (e : Eff) : Prop := Eff.RowsIn pe e
 mutual
   /-- 項に書ける型の変数の範囲。継続の型は含まない。不透明型と効果の名前の原子の範囲の位置は、範囲の変数の番号が
   `nr` より小さい（`Scope.Signature.Ix.WF nr`）。プログラムの宣言と項は `nr = 0` で読み、範囲の変数を置かせない
-  （問 3 の P1）。組み込みの署名（`PrimSig.Scoped`）も、範囲の変数の個数を署名に持たせる前は `nr = 0` で読む。 -/
+  （設計書 01-12「Typing rules」）。組み込みの署名（`PrimSig.Scoped`）も、範囲の変数の個数を署名に持たせる前は `nr = 0` で読む。 -/
   def Ty.VarsIn (nr n : Nat) (pe : Nat → Prop) : Ty → Prop
     | .base _ | .bytes | .ctor _ => True
     | .opaque _ ix => ix.WF nr

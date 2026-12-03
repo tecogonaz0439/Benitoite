@@ -1,0 +1,13 @@
+// 実装の頭の `[R: path]`。実装の頭は範囲パラメータを持てないので、`range` を足す
+// 置き換えを付けず、書ける宣言を注記で示す。
+trait Named[T]
+  function name(x: T) -> String
+end trait
+implement[R: path] Named[Integer]
+  function name(x: Integer) -> String
+    return "n"
+  end function
+end implement
+function main() -> Unit
+  ()
+end function

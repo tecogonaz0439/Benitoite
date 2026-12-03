@@ -1,0 +1,7 @@
+record Pos
+  n: Integer{v | 0 < v}
+end record
+const c: Pos = Pos(n: 1)
+function main() -> Unit
+  ()
+end function

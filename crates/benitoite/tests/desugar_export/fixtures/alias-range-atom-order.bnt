@@ -1,0 +1,20 @@
+import Benitoite.Unofficial.IO.File
+import Benitoite.Unofficial.Network.Http
+
+type Eff[range P: path, range E: endpoint] = function() -> Unit uses File.Read[P], Http.Connect[E]
+
+function absolute(f: Eff["/data/**", "api.example.com", 443]) -> Unit
+  ()
+end function
+
+function based(f: Eff["{root}/data/**", "api.example.com", 443]) -> Unit
+  ()
+end function
+
+function secrets(f: Eff["{secrets}", "api.example.com", 443]) -> Unit
+  ()
+end function
+
+function main() -> Unit
+  ()
+end function

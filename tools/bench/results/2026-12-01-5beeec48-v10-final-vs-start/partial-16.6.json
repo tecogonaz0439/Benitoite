@@ -1,0 +1,145 @@
+{
+  "section": "16.6",
+  "phase_seconds": {
+    "verify": 0.17592648696154356,
+    "cli": 0.43448281614109874
+  },
+  "measurements": {
+    "patterns-integer-100": {
+      "before": {
+        "verify": [
+          0.028843767009675503
+        ],
+        "warmup": [
+          0.028909468790516257
+        ],
+        "cli": [
+          0.029216298134997487,
+          0.02914287499152124,
+          0.028954162960872054,
+          0.02900424599647522,
+          0.02896416699513793
+        ],
+        "control_cli": [
+          0.025845542084425688,
+          0.02585953800007701,
+          0.025922739878296852,
+          0.02580643887631595,
+          0.025837718043476343
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      },
+      "after": {
+        "verify": [
+          0.017667050939053297
+        ],
+        "warmup": [
+          0.01769718388095498
+        ],
+        "cli": [
+          0.017734952038154006,
+          0.01763554592616856,
+          0.017760805087164044,
+          0.017725345911458135,
+          0.017640699166804552
+        ],
+        "control_cli": [
+          0.014152956893667579,
+          0.014287967002019286,
+          0.014267680933699012,
+          0.014240670949220657,
+          0.014248328050598502
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      }
+    }
+  },
+  "outputs": {
+    "patterns-integer-100": {
+      "commands": {
+        "before": [
+          "<repo>/target/bench/builds/80e8127a4f7edff946529153b2002666cc35edc1-default/release/benitoite",
+          "check",
+          "--diagnostics=json",
+          "<repo>/target/bench/compare/inputs/patterns-integer-100/shared-45ece08c24196a82/main.bnt"
+        ],
+        "after": [
+          "<repo>/target/bench/builds/5beeec48237a76ea28af6f566c295c8745fdfbb5-default/release/benitoite",
+          "check",
+          "--diagnostics=json",
+          "<repo>/target/bench/compare/inputs/patterns-integer-100/shared-45ece08c24196a82/main.bnt"
+        ]
+      },
+      "controls": {
+        "before": [
+          "<repo>/target/bench/builds/80e8127a4f7edff946529153b2002666cc35edc1-default/release/benitoite",
+          "check",
+          "--diagnostics=json",
+          "<repo>/target/bench/compare/empty.bnt"
+        ],
+        "after": [
+          "<repo>/target/bench/builds/5beeec48237a76ea28af6f566c295c8745fdfbb5-default/release/benitoite",
+          "check",
+          "--diagnostics=json",
+          "<repo>/target/bench/compare/empty.bnt"
+        ]
+      },
+      "verified": {
+        "before": {
+          "seconds": 0.028843767009675503,
+          "status": 0,
+          "stdout": "",
+          "stderr": "",
+          "validation": "verified",
+          "probe_verified": {
+            "seconds": 0.03187046991661191,
+            "status": 0,
+            "stdout": "{\"errors\":0,\"load_parse\":0.004752311,\"reparse\":0.003443839,\"resolve\":0.002489172,\"typeck\":0.01763167}\n",
+            "stderr": ""
+          },
+          "run_verified": {
+            "seconds": 0.037764676148071885,
+            "status": 0,
+            "stdout": "0\n99\n-1\n",
+            "stderr": ""
+          }
+        },
+        "after": {
+          "seconds": 0.017667050939053297,
+          "status": 0,
+          "stdout": "",
+          "stderr": "",
+          "validation": "verified",
+          "probe_verified": {
+            "seconds": 0.03842027299106121,
+            "status": 0,
+            "stdout": "{\"errors\":0,\"load_parse\":0.005450884,\"reparse\":0.004075985,\"resolve\":0.003373212,\"typeck\":0.021657526}\n",
+            "stderr": ""
+          },
+          "run_verified": {
+            "seconds": 0.021214584121480584,
+            "status": 0,
+            "stdout": "0\n99\n-1\n",
+            "stderr": ""
+          }
+        }
+      }
+    }
+  }
+}

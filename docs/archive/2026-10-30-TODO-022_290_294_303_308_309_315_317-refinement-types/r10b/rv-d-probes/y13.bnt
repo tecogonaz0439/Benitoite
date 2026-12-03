@@ -1,0 +1,6 @@
+function f(r: Result[Integer, String]) -> Result[Integer{v | 0 < v}, String]
+  return Result.Ok(try r)
+end function
+function main() -> Unit
+  ()
+end function

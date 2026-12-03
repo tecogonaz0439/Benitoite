@@ -1,0 +1,9 @@
+const positive: Integer{v | 0 < v} = 1
+
+function observe() -> Integer
+  return positive
+end function
+
+function main() -> Unit
+  ()
+end function

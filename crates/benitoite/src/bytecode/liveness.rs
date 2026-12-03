@@ -1,4 +1,4 @@
-//! コード生成が VM に渡す生存の情報（設計書 02-08「枠を降ろす原因と処理」）。回収の方式によらず同じ情報を使う。
+//! コード生成が VM に渡す生存の情報（設計書 02-08「Causes and handling of frame unwinding」）。回収の方式によらず同じ情報を使う。
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
@@ -22,7 +22,7 @@ pub enum LiveItem {
 /// 原型一つの生存の情報。命令 i の項目は `items[starts[i]..starts[i + 1]]` である。
 /// `starts` の長さは命令の数に 1 を足した数（空の原型では空でもよい）。
 /// 命令 i の入口で生きているレジスタ（昇順）は `live_in[live_in_starts[i]..live_in_starts[i + 1]]`、
-/// 命令 i が呼び出しの命令なら、その結果のレジスタは `call_writes[i]` である（設計書 02-08「枠を降ろす原因と処理」）。
+/// 命令 i が呼び出しの命令なら、その結果のレジスタは `call_writes[i]` である（設計書 02-08「Causes and handling of frame unwinding」）。
 /// `live_in_starts` の長さは命令の数に 1 を足した数（`starts` と同じく 0 から始める。空の原型では `[0]`）、`call_writes` の長さは命令の数である。
 #[derive(Clone, PartialEq, Eq, Debug, Default)]
 pub struct LiveInfo {
@@ -172,7 +172,11 @@ pub fn reg_use(
             let builtin = program
                 .builtin(BuiltinRefIdx(u32::from(b)))
                 .ok_or_else(|| site.error("builtin reference is missing"))?;
-            site.read_range(&mut result.reads, c, u32::from(builtin.arity))?;
+            site.read_range(
+                &mut result.reads,
+                c,
+                u32::from(builtin.arity).saturating_add(u32::from(builtin.hidden)),
+            )?;
             result.write = Some(a);
         }
         Opcode::Dict => {
@@ -194,6 +198,7 @@ pub fn reg_use(
                 .trait_info(trait_idx)
                 .and_then(|info| info.methods.get(usize::from(c)))
                 .ok_or_else(|| site.error("trait or method is missing"))?;
+            // arity は辞書・範囲の値・通常の引数を含む（設計書 02-07「Compiled program」）。
             site.read_following(&mut result.reads, b, u32::from(method.arity))?;
             result.terminal = opcode == Opcode::TailMethod;
             result.write = (!result.terminal).then_some(a);
@@ -268,6 +273,7 @@ pub fn reg_use(
             let op = program
                 .op(OpIdx(u32::from(b)))
                 .ok_or_else(|| site.error("operation is missing"))?;
+            // 範囲の値も節へ渡す引数なので、安全点での使用から除かない（設計書 02-07「Register allocation」）。
             site.read_range(&mut result.reads, c, u32::from(op.arity))?;
             result.write = Some(a);
         }
@@ -478,7 +484,7 @@ pub fn compute_liveness(
     live.starts.push(0);
     live.live_in_starts.push(0);
     for (index, (current, instr)) in nodes.iter().zip(&p.code).enumerate() {
-        // 差分の項目とは別に入口の集合を保存し、過去に死んだ値も安全点で除く（設計書 02-08「枠を降ろす原因と処理」）。
+        // 差分の項目とは別に入口の集合を保存し、過去に死んだ値も安全点で除く（設計書 02-08「Causes and handling of frame unwinding」）。
         live.live_in.extend(&current.live_in);
         live.live_in_starts.push(
             u32::try_from(live.live_in.len())
@@ -635,7 +641,7 @@ impl<'a> Site<'a> {
             }
         }
         // SWITCH はすべて表の相対位置へ跳ぶ。表にないタグで default もない場合は停止する
-        // （設計書 02-07「コンパイル済みプログラム」）。
+        // （設計書 02-07「Compiled program」）。
         if instr.opcode() != Some(Opcode::Jmp) && instr.opcode() != Some(Opcode::Switch) {
             let next = self
                 .index
@@ -703,6 +709,34 @@ mod tests {
         p.positions = vec![None; code.len()];
         p.code = code;
         program
+    }
+
+    // 関門: GC の対象を持たない整数の隠れた値も、呼び出しで読むレジスタとして残す。
+    #[test]
+    fn hidden_values_are_read_by_builtin_calls() {
+        for opcode in [Opcode::Prim, Opcode::Io] {
+            let mut p = program(
+                vec![
+                    Instr::abc(opcode, 0, 0, 1),
+                    Instr::abc(Opcode::Return, 0, 0, 0),
+                ],
+                4,
+                4,
+            );
+            p.builtins.push(BuiltinRef {
+                refine: None,
+                id: BuiltinId(0),
+                arity: 1,
+                hidden: 2,
+                ranges: vec![],
+                capability: Capability::Pure,
+                op: None,
+            });
+            let live = compute_liveness(&p, ProtoIdx(0)).unwrap();
+            assert_eq!(live.live_in_at(0).unwrap(), &[1, 2, 3]);
+            p.protos[0].num_regs = 3;
+            assert!(compute_liveness(&p, ProtoIdx(0)).is_err());
+        }
     }
 
     fn metadata_program() -> CompiledProgram {
@@ -785,6 +819,7 @@ mod tests {
                 .functions
                 .push(crate::bytecode::program::ExternalRef {
                     spec: std::sync::Arc::new(crate::external::ExternalSpec {
+                        result_check: None,
                         adapter: None,
                         id: i,
                         function: "f".into(),
@@ -910,7 +945,7 @@ mod tests {
             );
             assert!(covered.insert(op as u8));
             if !matches!(op, Jmp | JmpF | Switch) {
-                // 結果を書くだけの命令と、中断中の旧値を除ける命令を取り違えない（設計書 02-08「枠を降ろす原因と処理」）。
+                // 結果を書くだけの命令と、中断中の旧値を除ける命令を取り違えない（設計書 02-08「Causes and handling of frame unwinding」）。
                 let expected =
                     if [Call, Method, Handle, Force, Update, Perform, Io, Resume].contains(&op) {
                         Some(1)
@@ -1175,6 +1210,8 @@ mod tests {
         );
         p.builtins = vec![
             BuiltinRef {
+                refine: None,
+                hidden: 0,
                 ranges: vec![],
                 id: BuiltinId(0),
                 arity: 2,
@@ -1182,6 +1219,8 @@ mod tests {
                 op: None,
             },
             BuiltinRef {
+                refine: None,
+                hidden: 0,
                 ranges: vec![],
                 id: BuiltinId(1),
                 arity: 2,
@@ -1189,6 +1228,8 @@ mod tests {
                 op: None,
             },
             BuiltinRef {
+                refine: None,
+                hidden: 0,
                 ranges: vec![],
                 id: BuiltinId(2),
                 arity: 1,
@@ -1389,6 +1430,8 @@ mod tests {
             });
             for capability in [Capability::Io, Capability::State, Capability::Pure] {
                 p.builtins.push(BuiltinRef {
+                    refine: None,
+                    hidden: 0,
                     ranges: vec![],
                     id: BuiltinId(0),
                     arity: 2,

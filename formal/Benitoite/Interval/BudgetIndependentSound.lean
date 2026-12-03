@@ -5,7 +5,7 @@ import Benitoite.Interval.BudgetIndependent
 
 独立入力に対する正常値・警告原因・位置・構文的な到達可能性の保証を、成功と停止の両方で保存する。
 親の未知の評価の trace に子の警告を押し込まない。
-（設計書 01-12「区間解析の独立入力の保存と保証」）。
+（設計書 01-12「Saving and guaranteeing independent inputs in interval analysis」）。
 -/
 namespace Benitoite.Interval.BudgetAnalysis
 open Benitoite.Surface Benitoite.Release Budget
@@ -29,7 +29,17 @@ theorem IndependentResult.Sound.cause {entry : IndependentResult} (sound : entry
     event.result = .rejected warning.cause.toFailure := by
   have h := sound.2
   rw [initial] at h
-  exact (h.2 concrete type outcome trace models eval).2 warning member event reached
+  exact (h.2 concrete type outcome trace models eval).2.1 warning member event reached
+
+/-- 返却値の所属は、保存された入力自身の環境・キー・評価から得る。 -/
+theorem IndependentResult.Sound.returned {entry : IndependentResult} (sound : entry.Sound)
+    {env concrete type outcome trace} (initial : entry.initial = some env)
+    (models : Models env concrete)
+    (eval : entry.input.Evaluates concrete entry.key type outcome trace) :
+    ReturnedCovered entry.returned outcome := by
+  have h := sound.2
+  rw [initial] at h
+  exact (h.2 concrete type outcome trace models eval).2.2
 
 /-- 入れ子を含め、保存したすべての入口に外の整数の事実が残らない。 -/
 theorem IndependentResult.Sound.forgotten {entry : IndependentResult} (sound : entry.Sound)
@@ -90,21 +100,31 @@ theorem IndependentInput.run_contract (input : IndependentInput) (fuel : Nat) :
     exact ((input.run_syntactic_reach fuel env limits ctx).member member).resolve_left (by simp [empty])
   · refine ⟨forgotten, ?_⟩
     intro concrete type outcome trace models eval
-    constructor
+    have ranges : env.ranges.Models concrete := by
+      rw [← forgotten]
+      exact range_forget_models env.ranges concrete
+    refine ⟨?_, ?_, ?_⟩
     · change NormalCovered (report (input.run fuel env limits ctx).1
         (input.run fuel env limits ctx).2).approx outcome
       apply report_normal
       intro approx ok
-      have ranges : env.ranges.Models concrete := by
-        rw [← forgotten]
-        exact range_forget_models env.ranges concrete
       exact input.run_normal fuel models ranges eval limits ctx rfl approx ok
     · intro warning member event reached
-      have ranges : env.ranges.Models concrete := by
-        rw [← forgotten]
-        exact range_forget_models env.ranges concrete
       have cause := (input.run_causal fuel models ranges eval limits ctx rfl).member member
       exact (cause.resolve_left (by simp [empty])) event reached
+    · have covered : ReturnedCovered (report (input.run fuel env limits ctx).1
+          (input.run fuel env limits ctx).2).returned outcome := by
+        apply report_returned
+        intro approx ok
+        cases input with
+        | expr source => exact expr_returned fuel models ranges eval limits ctx rfl approx ok
+        | block body => exact block_returned fuel models ranges eval limits ctx rfl approx ok
+      cases result : (input.run fuel env limits ctx).1 with
+      | error reason =>
+        exact fun value _ => BaseValueApprox.unknown_contains value
+      | ok approx =>
+        rw [result, report_ok_returned] at covered
+        simpa only [IndependentResult.returned, result] using covered
 
 /-- 保存枠の確保後は、親の候補・未対応を復元し、忘却した環境だけを記録する。 -/
 theorem captureIndependent_head (input : IndependentInput) (env : AbstractEnv)

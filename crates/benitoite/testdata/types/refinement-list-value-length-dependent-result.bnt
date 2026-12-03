@@ -1,0 +1,12 @@
+function needOne[T](acc: List[T]{a | List.length(a) = 1}) -> Unit
+  return ()
+end function
+function same[T](xs: List[T]) -> List[T]{r | List.length(r) = List.length(xs)}
+  return xs
+end function
+function probe[U](seed: U) -> Unit
+  bind ys <- same(xs: [seed])
+  return needOne(acc: ys)
+end function
+function main() -> Unit
+end function

@@ -1,6 +1,6 @@
-// spec: 01-11 タスクの集まり
-// spec: 01-11 タスクの切り替え
-// 設計書 03-09「応答を作る関数と、要求を調べる関数」「クライアント」。
+// spec: 01-11 Task groups
+// spec: 01-11 Task switching
+// 設計書 03-09「Functions for building responses and inspecting requests」「Client」。
 // 関門: CLI からソースの経路・応答とクライアントをつなぎ、要求の欄の取り違えを捕まえる。
 import Benitoite.Unofficial.Network.Http
 import Benitoite.Unofficial.Json

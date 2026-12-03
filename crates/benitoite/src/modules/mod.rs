@@ -1,6 +1,6 @@
 //! 読み込みの段: モジュールの探索と読み込み、モジュールの表、依存グラフと循環の検出
-//! （設計書 02-04「モジュールの表」「モジュールの探し方」「依存グラフと循環の検出」「標準ライブラリのソースの持ち方」、
-//! 02-02「ソースとファイル ID」）。
+//! （設計書 02-04「Module table」「Module lookup」「Dependency graph and cycle detection」「Storing standard library source」、
+//! 02-02「Sources and file IDs」）。
 
 use std::path::PathBuf;
 
@@ -9,13 +9,15 @@ use crate::diag::Diagnostic;
 use crate::syntax::ast;
 use crate::syntax::token::Comment;
 
+use settings::LoadedLimits;
+
 /// 一つの検査で読むすべてのソース（標準ライブラリのソースを含む）の大きさの和の上限（512 MiB）。
 /// 超えたら読み込みの誤り E0101 とする。ノード番号と束縛の番号を u32 に収めるための処理系の制限である
 /// （ノードと束縛は字句に対応して作るので、数はソースの大きさの和の定数倍に収まる）。
 /// ファイル一つの上限は `base::source::MAX_SOURCE_BYTES`（最小実行版のまま）。
 pub const MAX_TOTAL_SOURCE_BYTES: usize = 512 * 1024 * 1024;
 
-/// モジュールの名前の各段。利用者のモジュールは根のディレクトリからの名前（`["Lib", "Text"]`）、
+/// モジュールの名前の各段。利用者のモジュールはモジュール探索のルートディレクトリ（root directory）からの名前（`["Lib", "Text"]`）、
 /// 依存のモジュールは別名から始まる名前（`["Textkit", "Slug"]`）、
 /// 標準ライブラリのモジュールは `Benitoite` から始まる名前（`["Benitoite", "IO", "Console"]`）。
 #[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
@@ -28,14 +30,14 @@ impl ModulePath {
     }
 }
 
-/// モジュールの種類（02-04「モジュールの表」）。
+/// モジュールの種類（02-04「Module table」）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum ModuleKind {
     /// 実行を始めるモジュール
     Entry,
     /// 宣言を持たない設定ファイル `package.bnt`。
     Config,
-    /// 依存として読んだ設定ファイル。根の設定と警告の扱いを分ける。
+    /// 依存として読んだ設定ファイル。入口側の設定と警告の扱いを分ける。
     PackageConfig,
     /// import で読み込んだ利用者のモジュール
     User,
@@ -81,23 +83,31 @@ pub struct ModuleTable {
     pub modules: Vec<ModuleInfo>,
 }
 
-/// 処理系に埋め込んだ標準ライブラリのモジュール一つ（02-04「標準ライブラリのソースの持ち方」）。
+/// 処理系に埋め込んだ標準ライブラリのモジュール一つ（02-04「Storing standard library source」）。
 /// 表は `prelude` モジュールに置く。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct StdlibModuleSource {
-    /// `Benitoite` を除いたモジュールの名前の段（`&["IO", "Console"]`）。ソースは標準ライブラリの根の下の
+    /// `Benitoite` を除いたモジュールの名前の段（`&["IO", "Console"]`）。ソースは標準ライブラリの同梱ディレクトリの下の
     /// `IO/Console.bnt` であり、表示名は `<benitoite>/IO/Console.bnt` とする
     pub path: &'static [&'static str],
     /// prelude に入るか
     pub prelude: bool,
-    /// 非公式のモジュールか（設計書 03-06「標準のモジュールと非公式のモジュール（初回リリース版）」）。
+    /// 非公式のモジュールか（設計書 03-06「Standard modules and unofficial modules (first release)」）。
     /// 真なら `import Benitoite.Unofficial.<path>` で取り込み、偽なら `import Benitoite.<path>` で取り込む。
     /// `path` は、どちらでも標準に加えた後の名前の段である
     pub unofficial: bool,
     pub text: &'static str,
 }
 
-/// 実行を始めるファイル（02-02「ソースとファイル ID」）。
+/// 入口の指定の形。読むファイル名だけでは、ファイル指定とディレクトリ指定を区別できない
+/// （設計書 06-01「Specifying directories (first release)」）。
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum EntryForm {
+    SingleFile,
+    Project,
+}
+
+/// 実行を始めるファイル（02-02「Sources and file IDs」）。
 /// ディレクトリを指定したときの `main.bnt` の補いと表示名の組み立ては、呼び出し側（パイプライン）が行う。
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct EntrySpec {
@@ -105,12 +115,17 @@ pub struct EntrySpec {
     pub path: PathBuf,
     /// 表示名（コマンドラインで与えたパス、またはディレクトリのパスに `main.bnt` を続けた名前）
     pub display_name: String,
-    /// 根のディレクトリ。通常は `path` のあるディレクトリ。`test` でディレクトリを指定したときは
-    /// そのディレクトリ（01-03「実行を始めるモジュール（初回リリース版）」）
+    /// モジュール探索のルートディレクトリ（root directory）。ここでは指定したパスを正規化しない。
+    /// ディレクトリ指定では指定したディレクトリ、単体の指定では通常は
+    /// `path` の親（01-03「Starting module (first release)」）
     pub root: PathBuf,
+    /// 呼び出し側が指定したパス。補った `main.bnt` や仮の読み込み先で置き換えない。
+    pub requested: PathBuf,
+    /// 元の指定の形。収集したファイルと仮の入力でも元の形を保つ。
+    pub form: EntryForm,
 }
 
-/// ディレクトリの項目一つ（02-04「モジュールの探し方」の照合に使う）。
+/// ディレクトリの項目一つ（02-04「Module lookup」の照合に使う）。
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct DirEntryName {
     /// ファイルシステムに保存された名前
@@ -130,6 +145,10 @@ pub struct LoadOutput {
     /// 読み込みの誤り、字句の切り出しの誤り、構文解析の誤り、循環する import の誤り。
     /// ファイル ID の順に、各ファイルの中では字句の誤りを構文の誤りより先に並べる
     pub diagnostics: Vec<Diagnostic>,
+    /// 診断に誤りがないときに使える、検証済みの上限と依存の所有者。
+    pub(crate) limits: LoadedLimits,
+    /// 文書例を準備する場合だけ保持する。有効な設定を読み切れなければ再利用しない。
+    pub(crate) config_snapshot: Option<settings::ConfigSnapshot>,
 }
 
 use std::io;
@@ -141,9 +160,9 @@ use crate::base::IdGen;
 pub trait ModuleFs {
     /// ファイルの内容を読む。
     fn read_file(&self, path: &Path) -> io::Result<Vec<u8>>;
-    /// ディレクトリの項目の一覧を読む。名前はファイルシステムに保存された形で返す（02-04「モジュールの探し方」）。
+    /// ディレクトリの項目の一覧を読む。名前はファイルシステムに保存された形で返す（02-04「Module lookup」）。
     fn list_dir(&self, dir: &Path) -> io::Result<Vec<DirEntryName>>;
-    /// シンボリックリンクを解決した絶対パス（02-04「モジュールの探し方」の手順 3）。
+    /// シンボリックリンクを解決した絶対パス（02-04「Module lookup」の手順 3）。
     fn canonicalize(&self, path: &Path) -> io::Result<PathBuf>;
 }
 
@@ -196,11 +215,11 @@ impl ModuleTable {
 }
 
 /// 実行を始めるファイルから import を辿ってすべてのモジュールを読み、字句解析と構文解析を行う
-/// （02-02「ソースとファイル ID」の手順）。作業の一覧の最初に実行を始めるファイルを、続けて
-/// `stdlib` のうち prelude のモジュールを表の順に置く。入口の解析の直後には根の設定ファイルも読む。
+/// （02-02「Sources and file IDs」の手順）。作業の一覧の最初に実行を始めるファイルを、続けて
+/// `stdlib` のうち prelude のモジュールを表の順に置く。プロジェクトの場合は、入口の解析の直後に入口側の設定ファイルも読む。
 /// `stdlib` の prelude でないモジュールは、
-/// import で辿れたものだけを読む（02-01「段と段の間のデータ」）。
-/// すべてのファイルを読み終えた後、依存グラフの循環を明示の積み重ねで調べる（02-04「依存グラフと循環の検出」）。
+/// import で辿れたものだけを読む（02-01「Data between stages」）。
+/// すべてのファイルを読み終えた後、依存グラフの循環を明示の積み重ねで調べる（02-04「Dependency graph and cycle detection」）。
 /// 誤りがあっても読めたものは結果に入れる。呼び出し側は、診断に誤りが一つでもあれば名前解決に進まない。
 pub fn load_program(
     entry: &EntrySpec,
@@ -208,7 +227,20 @@ pub fn load_program(
     fs: &dyn ModuleFs,
     ids: &mut IdGen,
 ) -> LoadOutput {
-    load::load(entry, stdlib, fs, ids)
+    load::load(entry, stdlib, fs, ids, ConfigInput::Live)
+}
+
+pub(crate) use load::ConfigInput;
+
+/// 通常は観測を保管しない。文書例の入口だけが同じ設定の観測を再利用する。
+pub(crate) fn load_program_with_config(
+    entry: &EntrySpec,
+    stdlib: &[StdlibModuleSource],
+    fs: &dyn ModuleFs,
+    ids: &mut IdGen,
+    config: ConfigInput<'_>,
+) -> LoadOutput {
+    load::load(entry, stdlib, fs, ids, config)
 }
 
 mod cycle;
@@ -217,6 +249,7 @@ mod hash;
 mod internal;
 mod load;
 pub(crate) mod package;
+pub mod settings;
 mod text;
 
 #[cfg(test)]
@@ -241,6 +274,7 @@ fn internal_error(message: String) -> Diagnostic {
         task_origins: Vec::new(),
         waiting: Vec::new(),
         backtrace: None,
+        data: None,
     }
 }
 

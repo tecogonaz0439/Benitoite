@@ -1,0 +1,12 @@
+type NonEmpty[T] = List[T]{xs | 0 < List.length(xs)}
+function head[T](xs: NonEmpty[T]) -> T
+  return match xs with
+    case [x, ..rest] -> x
+  end match
+end function
+function use(xs: NonEmpty[Integer]) -> Integer
+  return head(xs: xs)
+end function
+function main() -> Unit
+  ()
+end function

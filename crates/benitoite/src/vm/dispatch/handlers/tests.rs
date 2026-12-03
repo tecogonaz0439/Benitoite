@@ -1,4 +1,4 @@
-//! ハンドラと継続を降ろす契約を VM の入口から確かめる（設計書 02-08「枠を降ろす原因と処理」）。
+//! ハンドラと継続を降ろす契約を VM の入口から確かめる（設計書 02-08「Causes and handling of frame unwinding」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(
     clippy::unwrap_used,
@@ -18,6 +18,15 @@ use crate::vm::{StopInfo, Vm};
 
 fn services() -> TestIo {
     TestIo::new(RunInput {
+        path_env: crate::types::scope::expr::PathEnv::new(
+            crate::types::scope::Path::parse("/scripts").unwrap(),
+            crate::types::scope::Path::parse("/work").unwrap(),
+            Some(crate::types::scope::Path::parse("/home").unwrap()),
+            None,
+            None,
+            None,
+        )
+        .unwrap(),
         arguments: vec![],
         working_directory: "/".into(),
         script_directory: "/".into(),
@@ -456,7 +465,7 @@ fn check_call_results_at_handle_and_resume() {
     );
 }
 
-/// 捕捉した窓の再開と破棄を短い二つの経路で通す（設計書 07-03「ヒープとランタイムの確かめ方（初回リリース版）」）。
+/// 捕捉した窓の再開と破棄を短い二つの経路で通す（設計書 07-03「Verifying the heap and runtime (first release)」）。
 pub(crate) fn check_small_continuations() {
     check_call_results_at_handle_and_resume();
     let mut b = ProgramBuilder::new();

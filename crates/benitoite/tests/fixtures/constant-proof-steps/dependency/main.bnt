@@ -1,0 +1,10 @@
+import Dep.Values
+
+function value() -> Integer
+  return Values.positive
+end function
+
+function main() -> Unit
+  bind _ <- value()
+  return ()
+end function

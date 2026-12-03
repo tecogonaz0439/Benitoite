@@ -1,0 +1,32 @@
+{
+  "baseline": "red-green.json",
+  "baseline_sha256": "c0246e49f8d9fc53a6f3d4ecfb4b950df6a93ef740777f03c645e160ce9c41d8",
+  "frozen_cases": 43,
+  "current_primary_scope": [
+    "根の終了誤認の根治",
+    "OS生終了と監視/制御結果の区別",
+    "正規ログ互換と厳密な既存読者",
+    "Linux/macOS/Python3.9での既存動作",
+    "新しくreap済みroot PID/PGIDへsignalしない",
+    "既存の別session子孫停止を保持"
+  ],
+  "outside_current_primary_scope": [
+    {
+      "cases": [
+        "R28",
+        "R29"
+      ],
+      "reason": "既存子孫PID再利用全般の根治やmacOS private API導入は今回の要件から外す"
+    }
+  ],
+  "existing_behavior_only": [
+    {
+      "case": "R31",
+      "meaning": "既存の別session子孫停止を保持する範囲。新しい完全な子孫制御を追加義務にしない"
+    }
+  ],
+  "frozen_expectations_rewritten": false,
+  "implementation_review_completed": false,
+  "product_execution": false,
+  "remote_execution": false
+}

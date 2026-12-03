@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "states": {
+    "before": {
+      "commit": "80e8127a4f7edff946529153b2002666cc35edc1",
+      "binary": "80e8127a4f7edff946529153b2002666cc35edc1-default/release/benitoite",
+      "binary_sha256": "5a9dd39707e45716ef55815c0673f557bdc7748ae53e35e4dd35edb5961f6e44",
+      "probe": "80e8127a4f7edff946529153b2002666cc35edc1-default/timing-probe",
+      "probe_sha256": "e9797189732f787fb2296747386f22807f51d8ebbdfba5a854d685ddc891a2dc"
+    },
+    "after": {
+      "commit": "5beeec48237a76ea28af6f566c295c8745fdfbb5",
+      "binary": "5beeec48237a76ea28af6f566c295c8745fdfbb5-default/release/benitoite",
+      "binary_sha256": "ed311df551b8b27b60181433f811a78c31337600cb256db186ef36cef9999df0",
+      "probe": "5beeec48237a76ea28af6f566c295c8745fdfbb5-default/timing-probe",
+      "probe_sha256": "d1eb888c5e0d343f351a9635050dd8d2b832124b96e2132fbd508b17cf9eec3a"
+    }
+  },
+  "inputs": [
+    {
+      "id": "official-0",
+      "file": "inputs/official-0/main.bnt",
+      "sha256": "497f8be84bd562dcac92c25d09cbbfbc71aa3ec6acd3d7fe47872df913dfb3f0",
+      "bytes": 71,
+      "phase": "pilot",
+      "n": 0,
+      "shape": "official",
+      "official_input": true
+    },
+    {
+      "id": "official-64",
+      "file": "inputs/official-64/main.bnt",
+      "sha256": "13ed3b42b2ce34cee3af6ad0f06d184f6193faa68587be5d4293921fc8053cbb",
+      "bytes": 12713,
+      "phase": "pilot",
+      "n": 64,
+      "shape": "official",
+      "official_input": true
+    },
+    {
+      "id": "official-128",
+      "file": "inputs/official-128/main.bnt",
+      "sha256": "3b7b038352ea0b444248e381fc65482513a61710f917e06256c8b47791ee5c20",
+      "bytes": 25469,
+      "phase": "scale",
+      "n": 128,
+      "shape": "official",
+      "official_input": false
+    },
+    {
+      "id": "official-256",
+      "file": "inputs/official-256/main.bnt",
+      "sha256": "e3563b1d4a41ef4576e03be8a9ef507f7445a4eefc3417db50f8bf09448d2611",
+      "bytes": 51197,
+      "phase": "pilot",
+      "n": 256,
+      "shape": "official",
+      "official_input": true
+    },
+    {
+      "id": "check-only-256",
+      "file": "inputs/check-only-256/main.bnt",
+      "sha256": "f2621a6db040fb0766237667f62c05d445a49c34fc3f395149f7d676158af29b",
+      "bytes": 18649,
+      "phase": "controls",
+      "n": 256,
+      "shape": "check-only",
+      "official_input": false
+    },
+    {
+      "id": "match-only-256",
+      "file": "inputs/match-only-256/main.bnt",
+      "sha256": "af3cacc17e8103c649836aac5eb053ffed278f4b0aad115b91a5e7fa0699ea8e",
+      "bytes": 45309,
+      "phase": "controls",
+      "n": 256,
+      "shape": "match-only",
+      "official_input": false
+    },
+    {
+      "id": "projection-256",
+      "file": "inputs/projection-256/main.bnt",
+      "sha256": "df385d3fa08019dbb360937d9cd2f9b9c28eda2c815b60cbaec5af12590bd925",
+      "bytes": 50173,
+      "phase": "controls",
+      "n": 256,
+      "shape": "projection",
+      "official_input": false
+    },
+    {
+      "id": "annotated-256",
+      "file": "inputs/annotated-256/main.bnt",
+      "sha256": "041c826550d51f377833ac67e40c036442b45e6bb6908a62ed7b727d39f6fc18",
+      "bytes": 53501,
+      "phase": "controls",
+      "n": 256,
+      "shape": "annotated",
+      "official_input": false
+    },
+    {
+      "id": "split64-256",
+      "file": "inputs/split64-256/main.bnt",
+      "sha256": "c2b0f89c04087afbfeecccae4679180dad4a6aabc1052f7104080f66a183da16",
+      "bytes": 51349,
+      "phase": "controls",
+      "n": 256,
+      "shape": "split64",
+      "official_input": false
+    }
+  ],
+  "default_build_root": "<repo>/target/bench/builds",
+  "generator_sha256": "b453bb47d7bb63be8829586cf4e1058d7fa94cea7eee6f2b8cff0b5a998c7666",
+  "generator_commit": "5beeec48237a76ea28af6f566c295c8745fdfbb5",
+  "probe_source_sha256": "aafe02905dbe19d46d9a0978f7a73c90bd65bbea6362657fc6c668743ec4c610",
+  "runner_sha256": "d783e248cec2b567918c0fe42706174622e8e63d4b1cecbc4e52aba4ec7cb97e",
+  "rounds": {
+    "pilot": 2,
+    "scale": 2,
+    "controls": 1
+  },
+  "command_timeout_seconds": 5,
+  "phase_budget_seconds": 20,
+  "execution_status": "not-run",
+  "build_or_cargo_allowed": false,
+  "expected": {
+    "cli_status": 0,
+    "cli_stdout": "",
+    "cli_stderr": "",
+    "probe_errors": 0
+  }
+}

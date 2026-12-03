@@ -1,5 +1,5 @@
-// spec: 01-02 属性（初回リリース版）
-// 06-04「期待の確認」「結果の報告」: Assert.equal の失敗は両方の値と位置・呼び出しの履歴を示す。
+// spec: 01-02 Attributes (first release)
+// 06-04「Checking expectations」「Reporting results」: Assert.equal の失敗は両方の値と位置・呼び出しの履歴を示す。
 
 function checkSum(values: List[Integer], expected: Integer) -> Unit uses Assert.Check
   Assert.equal(actual: List.fold(xs: values, initial: 0, f: lambda(acc, value) return acc + value end lambda), expected: expected)

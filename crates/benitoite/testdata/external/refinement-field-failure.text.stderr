@@ -1,0 +1,10 @@
+runtime error[R0602]: the result of external function `receive` does not satisfy `Box`
+  --> testdata/external/refinement-field-failure/main.bnt:17:1
+   |
+17 | function receive(s: RawBox) -> Box
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: call trace (innermost first):
+             receive at testdata/external/refinement-field-failure/main.bnt:19:13
+             main
+   = note: functions left by tail calls are not shown

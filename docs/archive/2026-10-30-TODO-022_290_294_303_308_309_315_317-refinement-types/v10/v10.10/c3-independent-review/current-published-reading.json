@@ -1,0 +1,509 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "fixed_publication_pins": {
+    "results.md": {
+      "public_path": "../../v10.09/current-readback-b34f50226/results.md",
+      "bytes": 16224,
+      "sha256": "244e74b9e87bca004e02d217fc40be518e5a3a03b531bcaf6219fe427bcc9fb1"
+    },
+    "summary.json": {
+      "public_path": "../../v10.09/current-readback-b34f50226/summary.json",
+      "bytes": 11564,
+      "sha256": "a97c2eda3da1ee277e7451934b1da01804c6936783a605b67772d095d2a53644"
+    },
+    "source-index.json": {
+      "public_path": "../../v10.09/current-readback-b34f50226/source-index.json",
+      "bytes": 11601421,
+      "sha256": "34dc1b78d3f83e65a7902fad7d19df695083bca084dfc283293f54ba18ecaf74"
+    },
+    "reading/index.json": {
+      "public_path": "../../v10.09/current-readback-b34f50226/reading/index.json",
+      "bytes": 4807,
+      "sha256": "fd6cb9af497e665e6b1a3e05d1eab66c51539eb06dc31b2327fe58af0d9189be"
+    },
+    "package-manifest.json": {
+      "public_path": "../../v10.09/current-readback-b34f50226/package-manifest.json",
+      "bytes": 10416,
+      "sha256": "88bd49626c97805a63558fb69894e2dc1e5cd2bf648ac910bec13ffd0f70a41b"
+    }
+  },
+  "summary": {
+    "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+    "tree": "498a7086df56c14e50801f92925781d4a398b79f",
+    "run": "f-final-c3-20261202",
+    "plan_sha256": "ed3674a6c83cc282667a44a6746a51e4badfb997f78c2cf190b17360ae3bb17f",
+    "worker_decision_sha256": "e4946094b07a4ce16de725e6e4d39e2b304804e33d5ef16c25e88f58b595c676",
+    "retry_policy": "none",
+    "current_core_readback_complete": true,
+    "formal_acceptance": false,
+    "unapproved_current_differences": 0,
+    "missing_current_required_content": 0,
+    "planned_units": 149,
+    "comparison_parts": 139,
+    "machine_build_parts": 18,
+    "selected_original_parts": 157,
+    "initial_attempts": 157,
+    "reruns": 0,
+    "counts": {
+      "accepted": 53399,
+      "rejected": 1,
+      "matched": 53399,
+      "mismatched": 0,
+      "knownNarrower": 0,
+      "expectedRejection": 1,
+      "notComparable": 24,
+      "excluded": 499,
+      "notReached": 0,
+      "preparationFailed": 0
+    },
+    "proof_assessments": {
+      "runs": 53399,
+      "needed": 10703,
+      "proved": 6418,
+      "used": 4140,
+      "unused": 2278,
+      "undetermined": 0,
+      "unresolved": 0,
+      "aboveProductionLimit": 56,
+      "comparisonLimitExceeded": 4
+    },
+    "unique_final_reports": 2856,
+    "surface_inputs": 1951,
+    "production": {
+      "initial": {
+        "acceptedAtBoth": 1407,
+        "comparisonOnly": 0,
+        "productionOnly": 0,
+        "acceptedAtNeither": 21
+      },
+      "rechecked": {
+        "acceptedAtBoth": 1407,
+        "comparisonOnly": 21,
+        "productionOnly": 0,
+        "acceptedAtNeither": 0
+      }
+    },
+    "surface_batch_counts": {
+      "golden": {
+        "matched": 1193
+      },
+      "random": {
+        "matched": 50778
+      }
+    },
+    "c16": {
+      "ordinary_rejected": 499,
+      "whole_budget_expected_rejection": 1,
+      "unjoined": 0
+    },
+    "independent_named": {
+      "inputs": 10,
+      "definitions": 62,
+      "surface_checks": 52,
+      "coverage": 9,
+      "non_top": 17
+    },
+    "ordinary_non_top": 127,
+    "interval": {
+      "inputs": 18,
+      "checked": 17,
+      "expected_invalid": 1,
+      "fixed_excluded_definitions": 3,
+      "fixed_excluded_bodies": 4,
+      "external_root_definitions": 11,
+      "external_bodies": 14
+    },
+    "s10": {
+      "inputs": 1951,
+      "result_inputs": 1952,
+      "counts": {
+        "sourceDeclarations": 52014,
+        "bundleBodies": 52014,
+        "withoutBudgetInCorpus": 0,
+        "accepted": 1452,
+        "rejected": 496,
+        "preparationFailed": 3,
+        "surfaceBodies": 51972,
+        "productionTerminals": 1428,
+        "aboveProductionInputs": 5,
+        "aboveProductionQueries": 56,
+        "matchedBodiesWithoutQueries": 49501,
+        "notRun": 499,
+        "outOfScope": 24
+      },
+      "query_contexts": {
+        "user": 10703
+      },
+      "per_input_journal_sha256": "e431ac80e58441278073a8e9c77702b1598e92f7dcdc4fdaf0d949c6248577bd",
+      "fixed_unassigned_inputs_with_bodies": [
+        {
+          "key": {
+            "group": "golden",
+            "input": "testdata/concurrency/c12-all-results.bnt"
+          },
+          "declarations": 1,
+          "source": "original S10 bundleBodies; no worker exchange assigned by fixed catalogue"
+        },
+        {
+          "key": {
+            "group": "golden",
+            "input": "testdata/concurrency/c12-allok-results.bnt"
+          },
+          "declarations": 2,
+          "source": "original S10 bundleBodies; no worker exchange assigned by fixed catalogue"
+        },
+        {
+          "key": {
+            "group": "golden",
+            "input": "testdata/concurrency/c12-cancelled-await.bnt"
+          },
+          "declarations": 1,
+          "source": "original S10 bundleBodies; no worker exchange assigned by fixed catalogue"
+        },
+        {
+          "key": {
+            "group": "golden",
+            "input": "testdata/concurrency/c12-cancelled-reader.bnt"
+          },
+          "declarations": 2,
+          "source": "original S10 bundleBodies; no worker exchange assigned by fixed catalogue"
+        },
+        {
+          "key": {
+            "group": "golden",
+            "input": "testdata/concurrency/c12-deadlock.bnt"
+          },
+          "declarations": 2,
+          "source": "original S10 bundleBodies; no worker exchange assigned by fixed catalogue"
+        },
+        {
+          "key": {
+            "group": "golden",
+            "input": "testdata/concurrency/c12-group-join-await.bnt"
+          },
+          "declarations": 1,
+          "source": "original S10 bundleBodies; no worker exchange assigned by fixed catalogue"
+        },
+        {
+          "key": {
+            "group": "golden",
+            "input": "testdata/concurrency/c12-group-released.bnt"
+          },
+          "declarations": 1,
+          "source": "original S10 bundleBodies; no worker exchange assigned by fixed catalogue"
+        },
+        {
+          "key": {
+            "group": "golden",
+            "input": "testdata/concurrency/c12-inherited-handler.bnt"
+          },
+          "declarations": 1,
+          "source": "original S10 bundleBodies; no worker exchange assigned by fixed catalogue"
+        },
+        {
+          "key": {
+            "group": "golden",
+            "input": "testdata/concurrency/c12-race-and-timeout.bnt"
+          },
+          "declarations": 1,
+          "source": "original S10 bundleBodies; no worker exchange assigned by fixed catalogue"
+        },
+        {
+          "key": {
+            "group": "golden",
+            "input": "testdata/concurrency/inherited_operation_task_location.bnt"
+          },
+          "declarations": 1,
+          "source": "original S10 bundleBodies; no worker exchange assigned by fixed catalogue"
+        },
+        {
+          "key": {
+            "group": "golden",
+            "input": "testdata/concurrency/r41-inherited-non-tail.bnt"
+          },
+          "declarations": 1,
+          "source": "original S10 bundleBodies; no worker exchange assigned by fixed catalogue"
+        },
+        {
+          "key": {
+            "group": "golden",
+            "input": "testdata/concurrency/r41-task-error.bnt"
+          },
+          "declarations": 2,
+          "source": "original S10 bundleBodies; no worker exchange assigned by fixed catalogue"
+        },
+        {
+          "key": {
+            "group": "golden",
+            "input": "testdata/network/address-in-use.bnt"
+          },
+          "declarations": 1,
+          "source": "original S10 bundleBodies; no worker exchange assigned by fixed catalogue"
+        },
+        {
+          "key": {
+            "group": "golden",
+            "input": "testdata/network/redirect.bnt"
+          },
+          "declarations": 2,
+          "source": "original S10 bundleBodies; no worker exchange assigned by fixed catalogue"
+        },
+        {
+          "key": {
+            "group": "golden",
+            "input": "testdata/network/respond-twice.bnt"
+          },
+          "declarations": 1,
+          "source": "original S10 bundleBodies; no worker exchange assigned by fixed catalogue"
+        },
+        {
+          "key": {
+            "group": "golden",
+            "input": "testdata/network/routes-and-post.bnt"
+          },
+          "declarations": 5,
+          "source": "original S10 bundleBodies; no worker exchange assigned by fixed catalogue"
+        },
+        {
+          "key": {
+            "group": "golden",
+            "input": "testdata/network/status-above-range.bnt"
+          },
+          "declarations": 1,
+          "source": "original S10 bundleBodies; no worker exchange assigned by fixed catalogue"
+        },
+        {
+          "key": {
+            "group": "golden",
+            "input": "testdata/network/status-below-range.bnt"
+          },
+          "declarations": 1,
+          "source": "original S10 bundleBodies; no worker exchange assigned by fixed catalogue"
+        },
+        {
+          "key": {
+            "group": "golden",
+            "input": "testdata/network/status-informational.bnt"
+          },
+          "declarations": 1,
+          "source": "original S10 bundleBodies; no worker exchange assigned by fixed catalogue"
+        },
+        {
+          "key": {
+            "group": "golden",
+            "input": "testdata/network/todo194-json-parse-server.bnt"
+          },
+          "declarations": 4,
+          "source": "original S10 bundleBodies; no worker exchange assigned by fixed catalogue"
+        },
+        {
+          "key": {
+            "group": "golden",
+            "input": "testdata/network/todo198-cancelled-accept-reregisters.bnt"
+          },
+          "declarations": 3,
+          "source": "original S10 bundleBodies; no worker exchange assigned by fixed catalogue"
+        },
+        {
+          "key": {
+            "group": "golden",
+            "input": "testdata/network/unanswered-exchange.bnt"
+          },
+          "declarations": 1,
+          "source": "original S10 bundleBodies; no worker exchange assigned by fixed catalogue"
+        },
+        {
+          "key": {
+            "group": "golden",
+            "input": "testdata/test/runtime_error.bnt"
+          },
+          "declarations": 4,
+          "source": "original S10 bundleBodies; no worker exchange assigned by fixed catalogue"
+        },
+        {
+          "key": {
+            "group": "golden",
+            "input": "testdata/test/task_assert.bnt"
+          },
+          "declarations": 2,
+          "source": "original S10 bundleBodies; no worker exchange assigned by fixed catalogue"
+        }
+      ],
+      "unassigned_bundle_body_observation_source": "original S10 result; no unassigned worker corpus fabricated",
+      "assigned_input_body_owner_attribute_and_all_query_limits_rejoined": true,
+      "whole_budget": {
+        "original_code": "E0519",
+        "rust_location": {
+          "end": 1429464,
+          "source": "budget-whole-inner",
+          "start": 1429447
+        },
+        "original_definition": ".sample",
+        "head_preorder": 82482,
+        "surface_preorder": 82481,
+        "lean_key": {
+          "surfacePreorder": 82481,
+          "definition": "fn:43"
+        },
+        "source_range_utf8_valid": true,
+        "source_excerpt": "Scope.pathInValue",
+        "matched_bodies": {
+          "bundle": 2,
+          "part": 2
+        },
+        "scope_runs": [
+          {
+            "legacy": {
+              "wholeOperations": 49159,
+              "stopped": null
+            },
+            "key": {
+              "surfacePreorder": 0,
+              "definition": "fn:43"
+            },
+            "at": {
+              "wholeOperations": 65536,
+              "stopped": {
+                "scope": "whole",
+                "resource": "operations"
+              }
+            }
+          }
+        ],
+        "actual_exit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "fixed_expected_rejection": true
+      },
+      "formal_acceptance": false
+    },
+    "read_operations": {
+      "registered_original_relative_paths": 34057,
+      "raw_file_hash_read_operations": 30648,
+      "unique_original_content_hashes": 15622,
+      "original_reference_checks": 283026
+    },
+    "manifest_references": [
+      {
+        "root": "desugar",
+        "references": 186763,
+        "locally_present": 31234,
+        "all_bytes_rehashed": false
+      },
+      {
+        "root": "coverage",
+        "references": 63,
+        "locally_present": 0,
+        "all_bytes_rehashed": false
+      },
+      {
+        "root": "interval",
+        "references": 16074,
+        "locally_present": 15,
+        "all_bytes_rehashed": false
+      }
+    ],
+    "all_manifest_payloads_copied": false,
+    "all_manifest_payloads_independently_rehashed": false,
+    "original_runtime_verify_final_exit": 0,
+    "delegated": {
+      "old_all_differences": "../../v10.10/c3-independent-review/results.md",
+      "os_and_monitoring": "../c3-os-outcomes/README.md",
+      "formal_acceptance": "取りまとめが全担当の証拠を結合して判断する"
+    },
+    "public_readback": {
+      "original_reference_checks": 270163,
+      "outcome_appearances_delegated_to_shared_os_record": 12863,
+      "normalized_content_rechecked": true,
+      "split_and_unsplit_readback_byte_identical": true
+    }
+  },
+  "obligations": {
+    "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+    "current_evidence_complete": true,
+    "formal_acceptance": false,
+    "acceptance_specific": [
+      {
+        "id": "O118",
+        "current_scope": "C16 500行、E0519の元UTF-8位置→fn:43/82481、製品倍率1と比較倍率10、5入力56照会、全独立S10",
+        "evidence": "whole-budget-content; s10-current-content; surface-current-content",
+        "current_result": "照合済み。上位受け入れは別",
+        "outside_this_record": "旧側の全差・OS/監視・独立レビューを取りまとめが結合する"
+      },
+      {
+        "id": "O120",
+        "current_scope": "同一候補の139比較/18機械別build/157初回、六入口と三区画manifestの全参照",
+        "evidence": "close; independent-current-content; non-surface outputs",
+        "current_result": "照合済み。上位受け入れは別",
+        "outside_this_record": "旧側の全差・OS/監視・独立レビューを取りまとめが結合する"
+      },
+      {
+        "id": "O121",
+        "current_scope": "全固定行/関係/終端、P1、C16、外部、非Top、倍率、S10の現在側。旧前後差は別担当",
+        "evidence": "close; surface-current-content; independent-current-content; s10-current-content",
+        "current_result": "照合済み。上位受け入れは別",
+        "outside_this_record": "旧側の全差・OS/監視・独立レビューを取りまとめが結合する"
+      },
+      {
+        "id": "O123",
+        "current_scope": "候補/木/計画と原指紋、初回=採用各1、retry none、再利用台帳空",
+        "evidence": "close; worker-history",
+        "current_result": "照合済み。上位受け入れは別",
+        "outside_this_record": "旧側の全差・OS/監視・独立レビューを取りまとめが結合する"
+      },
+      {
+        "id": "O157",
+        "current_scope": "通常外部33入力、独立交換、別本体11根/14本体、手書き2guard、旧外部2理由各0",
+        "evidence": "surface-current-content; independent-current-content; local-controls; report",
+        "current_result": "照合済み。上位受け入れは別",
+        "outside_this_record": "旧側の全差・OS/監視・独立レビューを取りまとめが結合する"
+      },
+      {
+        "id": "O165",
+        "current_scope": "通常脱糖/表層batchの非Top127と独立named17を分離、倍率1/再検査の四分類",
+        "evidence": "surface-current-content; independent-current-content",
+        "current_result": "照合済み。上位受け入れは別",
+        "outside_this_record": "旧側の全差・OS/監視・独立レビューを取りまとめが結合する"
+      },
+      {
+        "id": "O167",
+        "current_scope": "52014宣言、51972割当済本体、全属性/所有者/継承/10703照会context、照会なし49501",
+        "evidence": "s10-capture; s10-current-content",
+        "current_result": "照合済み。上位受け入れは別",
+        "outside_this_record": "旧側の全差・OS/監視・独立レビューを取りまとめが結合する"
+      },
+      {
+        "id": "O168",
+        "current_scope": "外部の正観測、固定catalog外24とRust除外499、旧外部除外0、主位置/診断を区分",
+        "evidence": "surface-current-content; local-controls; report; s10-current-content",
+        "current_result": "照合済み。上位受け入れは別",
+        "outside_this_record": "旧側の全差・OS/監視・独立レビューを取りまとめが結合する"
+      }
+    ],
+    "cli_handoffs": [
+      {
+        "id": "O084",
+        "current_scope": "CLIの三入力から保証を一般化せず、主定理/全関係の実行原票・project axioms空と既存TODO-250判断へ結ぶ",
+        "evidence": "non-surface outputs; close; 既存detail/レビュー",
+        "current_result": "CLI実観測から分離した形式化根拠を引き渡す"
+      },
+      {
+        "id": "O086",
+        "current_scope": "通常/名前付き/独立交換・元定義/別本体/手書きの外部を実原本で確認",
+        "evidence": "surface-current-content; independent-current-content; local-controls; report",
+        "current_result": "CLI実観測から分離した形式化根拠を引き渡す"
+      },
+      {
+        "id": "O157",
+        "current_scope": "通常外部33入力、独立交換、別本体11根/14本体、手書き2guard、旧外部2理由各0",
+        "evidence": "surface-current-content; independent-current-content; local-controls; report",
+        "current_result": "CLI実観測から分離した形式化根拠を引き渡す"
+      }
+    ]
+  },
+  "source_reader": "independent current-side reader; this report reuses that explicit scope",
+  "all_manifest_payloads_copied": false,
+  "formal_acceptance": false
+}

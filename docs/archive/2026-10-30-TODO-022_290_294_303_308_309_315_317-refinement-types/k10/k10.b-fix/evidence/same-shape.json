@@ -1,0 +1,292 @@
+{
+  "searched": {
+    "k10.14-probe": {
+      "rawTracePairs": 29,
+      "distinctKeys": 2103
+    },
+    "k10b-fix-run": {
+      "rawTracePairs": 8,
+      "distinctKeys": 1
+    },
+    "k10b-fix-b": {
+      "rawTracePairs": 3,
+      "distinctKeys": 10
+    }
+  },
+  "hits": [
+    {
+      "group": "entry-acceptance",
+      "key": "contravariant-paren-head-counterpart",
+      "files": [
+        "k10.14-probe/a-more-exact.v2.trace"
+      ],
+      "obligations": [
+        1
+      ],
+      "example": {
+        "event": "leaf",
+        "goal": "Lt(Var(Bound(0)), Integer(3))",
+        "premises": [
+          "Lt(Var(Bound(0)), Measure(ListLength, ListValue([Some(Integer(1)), Some(Integer(2)), Some(Integer(3))])))",
+          "Le(Integer(-9223372036854775808), Var(Bound(0)))",
+          "Le(Var(Bound(0)), Integer(9223372036854775807))",
+          "True",
+          "Eq(Measure(ListLength, ListValue([Some(Integer(1)), Some(Integer(2)), Some(Integer(3))])), Integer(3))"
+        ],
+        "siteFrom": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Lt(Var(Bound(0)), Measure(ListLength, ListValue([Some(Integer(1)), Some(Integer(2)), Some(Integer(3))]))) })"
+      }
+    }
+  ],
+  "queries": [
+    {
+      "file": "k10.14-probe/opaque-surface/input-0000/program/queries-0/queries.json",
+      "input": {
+        "name": null,
+        "kind": "program",
+        "input": "testdata/test/opaque-wrapper-key.bnt",
+        "group": "golden"
+      },
+      "rows": 0,
+      "hits": []
+    },
+    {
+      "file": "k10b-fix-replay/replay/0015/attempt-0000/surface/input-0000/program/queries-0/queries.json",
+      "input": {
+        "name": null,
+        "kind": "program",
+        "input": "testdata/packages/json-wasm-same",
+        "group": "golden"
+      },
+      "rows": 85,
+      "hits": []
+    },
+    {
+      "file": "k10b-fix-replay/replay/0245/attempt-0000/surface/input-0000/batch/queries-0/queries-2.json",
+      "input": {
+        "name": null,
+        "kind": "program",
+        "input": "contravariant-paren-head-counterpart",
+        "group": "entry-acceptance"
+      },
+      "rows": 6,
+      "hits": [
+        {
+          "path": [
+            0,
+            2,
+            1,
+            0,
+            2,
+            3,
+            0
+          ],
+          "index": 0,
+          "candidate": {
+            "operatorRelations": true,
+            "closeValues": true,
+            "bindingMode": "related"
+          }
+        },
+        {
+          "path": [
+            0,
+            2,
+            1,
+            0,
+            2,
+            3,
+            0
+          ],
+          "index": 0,
+          "candidate": {
+            "operatorRelations": true,
+            "closeValues": false,
+            "bindingMode": "related"
+          }
+        },
+        {
+          "path": [
+            0,
+            2,
+            1,
+            0,
+            2,
+            3,
+            0
+          ],
+          "index": 0,
+          "candidate": {
+            "operatorRelations": true,
+            "closeValues": true,
+            "bindingMode": "ordinary"
+          }
+        },
+        {
+          "path": [
+            0,
+            2,
+            1,
+            0,
+            2,
+            3,
+            0
+          ],
+          "index": 0,
+          "candidate": {
+            "operatorRelations": false,
+            "closeValues": true,
+            "bindingMode": "related"
+          }
+        },
+        {
+          "path": [
+            0,
+            2,
+            1,
+            0,
+            2,
+            3,
+            0
+          ],
+          "index": 0,
+          "candidate": {
+            "operatorRelations": false,
+            "closeValues": false,
+            "bindingMode": "related"
+          }
+        },
+        {
+          "path": [
+            0,
+            2,
+            1,
+            0,
+            2,
+            3,
+            0
+          ],
+          "index": 0,
+          "candidate": {
+            "operatorRelations": false,
+            "closeValues": true,
+            "bindingMode": "ordinary"
+          }
+        }
+      ]
+    },
+    {
+      "file": "k10b-fix-replay/replay/0245/attempt-0000/surface/input-0000/program/queries-0/queries.json",
+      "input": {
+        "name": null,
+        "kind": "program",
+        "input": "contravariant-paren-head-counterpart",
+        "group": "entry-acceptance"
+      },
+      "rows": 6,
+      "hits": [
+        {
+          "path": [
+            0,
+            2,
+            1,
+            0,
+            2,
+            3,
+            0
+          ],
+          "index": 0,
+          "candidate": {
+            "operatorRelations": true,
+            "closeValues": true,
+            "bindingMode": "related"
+          }
+        },
+        {
+          "path": [
+            0,
+            2,
+            1,
+            0,
+            2,
+            3,
+            0
+          ],
+          "index": 0,
+          "candidate": {
+            "operatorRelations": true,
+            "closeValues": false,
+            "bindingMode": "related"
+          }
+        },
+        {
+          "path": [
+            0,
+            2,
+            1,
+            0,
+            2,
+            3,
+            0
+          ],
+          "index": 0,
+          "candidate": {
+            "operatorRelations": true,
+            "closeValues": true,
+            "bindingMode": "ordinary"
+          }
+        },
+        {
+          "path": [
+            0,
+            2,
+            1,
+            0,
+            2,
+            3,
+            0
+          ],
+          "index": 0,
+          "candidate": {
+            "operatorRelations": false,
+            "closeValues": true,
+            "bindingMode": "related"
+          }
+        },
+        {
+          "path": [
+            0,
+            2,
+            1,
+            0,
+            2,
+            3,
+            0
+          ],
+          "index": 0,
+          "candidate": {
+            "operatorRelations": false,
+            "closeValues": false,
+            "bindingMode": "related"
+          }
+        },
+        {
+          "path": [
+            0,
+            2,
+            1,
+            0,
+            2,
+            3,
+            0
+          ],
+          "index": 0,
+          "candidate": {
+            "operatorRelations": false,
+            "closeValues": true,
+            "bindingMode": "ordinary"
+          }
+        }
+      ]
+    }
+  ]
+}

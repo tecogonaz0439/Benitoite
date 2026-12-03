@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 1,
+  "observed_at": "2026-12-03T01:29:47.216584+00:00",
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "candidate_tree": "498a7086df56c14e50801f92925781d4a398b79f",
+  "pre_move_commit": "e74c93ea80f0b6d4e6aeb0cc15acdff76958c6d8",
+  "pre_move_tree": "2ebf40e37263d6f75aa084ea3d33f5a367270be0",
+  "move_tree": "71876acf5ac84a359a2c957e0297f2155edf2113",
+  "marker": {
+    "bytes": 52015,
+    "sha256": "119704c7fb6678a755b83a29b59c05d7cdce6845d205d1718ecfcaab6aeed24e"
+  },
+  "formal_cli_inputs": {
+    "unique_paths": 513,
+    "all_three_byte_identical": true,
+    "public_identical_originals_verified": 513,
+    "scope_counts": {
+      "cli-inputs": 450,
+      "crates": 61,
+      "other_docs": 2
+    },
+    "covered_by_original_ledger": 513
+  },
+  "ledger": {
+    "rows": 718,
+    "unique_paths": 718,
+    "c3": {
+      "bytes": 84041,
+      "sha256": "487c116076534029dc29bd6560e59981519fc794c2011a0e64c739d28698d87d"
+    },
+    "pre_move": {
+      "bytes": 84041,
+      "sha256": "487c116076534029dc29bd6560e59981519fc794c2011a0e64c739d28698d87d"
+    },
+    "archive": {
+      "bytes": 84041,
+      "sha256": "487c116076534029dc29bd6560e59981519fc794c2011a0e64c739d28698d87d"
+    },
+    "c3_all_rows_original_bytes_verified": true,
+    "archive_all_rows_visible_bytes_read": true,
+    "archive_ledger_rows_matching_visible": 711,
+    "original_ledger_unchanged": true,
+    "changed_before_move": 2,
+    "changed_by_move": 5,
+    "changed_both": 0,
+    "move_link_destinations_only": true,
+    "changed_link_destinations": 13,
+    "pre_move_changes": [
+      {
+        "source": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/README.md",
+        "c3": {
+          "bytes": 137966,
+          "sha256": "d231931634765e1c1bf136e6be34f8f41131bbb21d5db53215e6eeffb759bf53"
+        },
+        "pre_move": {
+          "bytes": 139024,
+          "sha256": "a83a8fa0cd8f480f9f8b4137f01f6cb4996f48d8d2186b893dbb590d797f34aa"
+        },
+        "archive": {
+          "bytes": 139024,
+          "sha256": "a83a8fa0cd8f480f9f8b4137f01f6cb4996f48d8d2186b893dbb590d797f34aa"
+        },
+        "reason": "受け入れと監視修正の判断をREADMEへ追記"
+      },
+      {
+        "source": "docs/design/02-impl/02-05-typechecker.md",
+        "c3": {
+          "bytes": 283437,
+          "sha256": "164b98372a3b9e9d4c67442728c4770377f5c26e7b0ccc3992dd4d1b0b693da9"
+        },
+        "pre_move": {
+          "bytes": 283854,
+          "sha256": "2db0fd3e846a37df7369801ae6370d613d41b3fbe2d325db42b43eea2b1fd480"
+        },
+        "archive": {
+          "bytes": 283854,
+          "sha256": "2db0fd3e846a37df7369801ae6370d613d41b3fbe2d325db42b43eea2b1fd480"
+        },
+        "reason": "335の実装済みの文字列候補の条件を英語02-05へ追記"
+      }
+    ],
+    "moved_visible_documents": [
+      {
+        "source": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/plan.md",
+        "archive_path": "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/plan.md",
+        "c3": {
+          "bytes": 511435,
+          "sha256": "205908868ff4e045ac10e0f81438eee43551f824372396dd3aadeeb28cb40b3b"
+        },
+        "pre_move": {
+          "bytes": 511435,
+          "sha256": "205908868ff4e045ac10e0f81438eee43551f824372396dd3aadeeb28cb40b3b"
+        },
+        "archive": {
+          "bytes": 511447,
+          "sha256": "e0321bd02c405eceeb2a062092226f433808c27f36292c8b0f6b37e76d80b643"
+        },
+        "changed_links": 4
+      },
+      {
+        "source": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r70/checks.md",
+        "archive_path": "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r70/checks.md",
+        "c3": {
+          "bytes": 39279,
+          "sha256": "57ffe9dcad3a69371502db3b0aa4ec3ad7e0483241148f2e367096de05b2d421"
+        },
+        "pre_move": {
+          "bytes": 39279,
+          "sha256": "57ffe9dcad3a69371502db3b0aa4ec3ad7e0483241148f2e367096de05b2d421"
+        },
+        "archive": {
+          "bytes": 39282,
+          "sha256": "3523f8a3f99f63d85258a55e82800e6fb0da0500bb5ad865530598086b657a6f"
+        },
+        "changed_links": 1
+      },
+      {
+        "source": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/checks.md",
+        "archive_path": "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/checks.md",
+        "c3": {
+          "bytes": 77672,
+          "sha256": "1b7243fec05fb1cd256515f26c58b5ddf9c22d40db26629c6000bc9ccec0b829"
+        },
+        "pre_move": {
+          "bytes": 77672,
+          "sha256": "1b7243fec05fb1cd256515f26c58b5ddf9c22d40db26629c6000bc9ccec0b829"
+        },
+        "archive": {
+          "bytes": 77690,
+          "sha256": "953f05380229b14f953d0e3ecdff2cc2113b3b2eabd5d8a0c43320ceff9084cd"
+        },
+        "changed_links": 6
+      },
+      {
+        "source": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/detail.md",
+        "archive_path": "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/detail.md",
+        "c3": {
+          "bytes": 29294,
+          "sha256": "8ddb82860465a503382b611ba54fac7c921a48f2aa11846cffea8540ea317788"
+        },
+        "pre_move": {
+          "bytes": 29294,
+          "sha256": "8ddb82860465a503382b611ba54fac7c921a48f2aa11846cffea8540ea317788"
+        },
+        "archive": {
+          "bytes": 29297,
+          "sha256": "11002f5ff25509416b4e7b050d7ce038b3270c6f7c9c3e390232cdb1a4d5c77e"
+        },
+        "changed_links": 1
+      },
+      {
+        "source": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/units.md",
+        "archive_path": "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/units.md",
+        "c3": {
+          "bytes": 28693,
+          "sha256": "be78b4e857164d268e183224a72dd00a02801448bc654cad7c9ff7043733c78d"
+        },
+        "pre_move": {
+          "bytes": 28693,
+          "sha256": "be78b4e857164d268e183224a72dd00a02801448bc654cad7c9ff7043733c78d"
+        },
+        "archive": {
+          "bytes": 28696,
+          "sha256": "f4e595c5cd146576409bac1c2b213e995c52e1631b9e87af2e40fefbeda2b39b"
+        },
+        "changed_links": 1
+      }
+    ],
+    "classification": "718は元C3の固定由来。可視文書の元からの2差と移動リンクのみ5差を分離し、元台帳・原指紋を更新しない。"
+  },
+  "public_manifest": {
+    "path": "v10/v10.08/c3-cli/publication-files.json",
+    "bytes": 314970,
+    "sha256": "d06f0885fcbd481f9c2cd523f7dad7e8a256add350fce632b1d75ffdd1e4865f",
+    "all_files_verified": 1824
+  },
+  "public_origin_ledger": {
+    "compressed": {
+      "path": "blobs/487c116076534029dc29bd6560e59981519fc794c2011a0e64c739d28698d87d.bin.gz",
+      "bytes": 30915,
+      "sha256": "c060c869b2ac0120f156640396f6c395b10ca0429b23e0a5272ab110c6be9ea1"
+    },
+    "uncompressed": {
+      "bytes": 84041,
+      "sha256": "487c116076534029dc29bd6560e59981519fc794c2011a0e64c739d28698d87d"
+    },
+    "matches_original_c3_ledger": true
+  },
+  "acceptance_replaced_or_tests_rerun": false,
+  "public_metadata": {
+    "fixed-origins.json": {
+      "bytes": 1053,
+      "sha256": "7f33a20a32410d3d3a0c2d3d8d0303cc049fe7f54c9442ef892a26ac366b1c7e"
+    },
+    "evidence-index.json": {
+      "bytes": 2706574,
+      "sha256": "6bcce01798a6240690c6c9211eb42a7f7c752d65e170c77067d0cb71da12c645"
+    },
+    "publication-files.json": {
+      "bytes": 314970,
+      "sha256": "d06f0885fcbd481f9c2cd523f7dad7e8a256add350fce632b1d75ffdd1e4865f"
+    },
+    "capture-manifest.normalized.json.gz": {
+      "bytes": 1002,
+      "sha256": "f0eb9738fb42f86dd1fdc12cb3b68e9242e78d4905146ce88959ba0146c5fae9"
+    }
+  },
+  "fixed_expectation": {
+    "role": "採取前に固定した C3 expected.json",
+    "bytes": 1983954,
+    "sha256": "50a5823669bbaaba37675ed8c8276b50b1c2cb9ab86aa373c6d57504e10408bb"
+  }
+}

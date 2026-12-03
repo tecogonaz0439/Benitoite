@@ -1,0 +1,10 @@
+function f(n: Integer{v | 1 <= v and v <= 12}) -> Unit
+  match n with
+    case 0 ->
+      missing(n: 1)
+    case 1..12 -> ()
+  end match
+end function
+function main() -> Unit
+  ()
+end function

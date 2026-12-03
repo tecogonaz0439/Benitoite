@@ -4,7 +4,7 @@ import Benitoite.Release.Order.Types
 # 型とエフェクトの正規形
 
 型内部を先に正規化し、Fail の型の列を固定順で整列して重複を除く。
-名前と行の関数は変更しない（設計書 07-04「01-12 との対応」）。
+名前と行の関数は変更しない（設計書 07-04「Correspondence with 01-12」）。
 -/
 
 namespace Benitoite.Release

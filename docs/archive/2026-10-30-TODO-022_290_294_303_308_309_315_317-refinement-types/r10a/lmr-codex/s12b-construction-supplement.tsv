@@ -1,0 +1,619 @@
+1b2fd636c:formal/Benitoite/Release/Refinement/ApplicationInputs.lean:11:    (_hP : P.WellFormed) (_hB : B.CoreAssumptions P) (_hw : Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/ApplicationInputs.lean:45:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ApplicationInputs.lean:64:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ApplicationInputs.lean:84:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/AtStateInputs.lean:66:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/AtStateLeaves.lean:64:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P) (hσ : σ.Valid)
+1b2fd636c:formal/Benitoite/Release/Refinement/AtTargets.lean:53:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P) (hσ : σ.Valid)
+1b2fd636c:formal/Benitoite/Release/Refinement/AtTargets.lean:140:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P) (hσ : σ.Valid)
+1b2fd636c:formal/Benitoite/Release/Refinement/BuilderStateLeaves.lean:152:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/BuilderStateLeaves.lean:211:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/BuilderStateLeaves.lean:323:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean:84:private theorem model_wellFormed : modelProgram.WellFormed where
+1b2fd636c:formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean:293:    modelProgram.WellFormed ∧ modelProgram.WellTyped modelBuiltins ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean:360:    modelProgram.WellFormed ∧ modelProgram.WellTyped modelBuiltins ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean:372:    ∃ σ, σ.Valid ∧ modelProgram.WellFormed ∧ modelProgram.WellTyped modelBuiltins ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/CaptureTransport.lean:117:      have hh := (Pred.WellFormed.mk hw hs hdp).map hm.values hm.references hd
+1b2fd636c:formal/Benitoite/Release/Refinement/CapturedFacts.lean:24:    (hp : Pred.WellFormed P [] Γ p)
+1b2fd636c:formal/Benitoite/Release/Refinement/CapturedFacts.lean:43:    (hp : Pred.WellFormed P [] Γ p)
+1b2fd636c:formal/Benitoite/Release/Refinement/CloseApplication.lean:26:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/CloseApplication.lean:46:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/CloseApplication.lean:91:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/CloseApplication.lean:116:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/CloseApplication.lean:135:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/CloseApplication.lean:197:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/CloseApplication.lean:224:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/CloseApplication.lean:234:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/CloseApplication.lean:242:theorem ClosureTy.meth_view_ranges_nil {P B Ψ R q a e v name ss es ws rs} (hP : P.WellFormed)
+1b2fd636c:formal/Benitoite/Release/Refinement/CloseTyping.lean:115:      (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/CloseTyping.lean:224:      (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/CloseTyping.lean:243:      (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/CloseTyping.lean:264:      (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/CloseTyping.lean:274:      (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/CloseTyping.lean:284:      (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ClosureApply.lean:46:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ClosureApply.lean:100:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ClosureCallInputs.lean:90:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ClosureCallInputs.lean:114:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean:19:private theorem superStep_ranges (P : Program) (hP : P.WellFormed)
+1b2fd636c:formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean:61:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean:73:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean:123:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean:132:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean:186:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean:225:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean:247:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean:275:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean:318:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean:331:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean:403:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean:444:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean:460:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean:479:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean:488:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean:497:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean:511:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean:523:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean:541:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ClosureViewTyping.lean:129:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ClosureViewTyping.lean:226:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/Context/Capture.lean:107:      have hp := Pred.WellFormed.shift hm (Pred.WellFormed.mk hq.1 hq.2.1 hq.2.2)
+1b2fd636c:formal/Benitoite/Release/Refinement/Context/Capture.lean:171:      have hp := Pred.WellFormed.shift hm (Pred.WellFormed.mk hq.1 hq.2.1 hq.2.2)
+1b2fd636c:formal/Benitoite/Release/Refinement/Context/Capture.lean:249:      have hp := Pred.WellFormed.shift hm (Pred.WellFormed.mk hq.1 hq.2.1 hq.2.2)
+1b2fd636c:formal/Benitoite/Release/Refinement/Context/Facts.lean:12:theorem Pred.WellFormed.shift {P C Γ Δ p k c} (hm : ShiftMap k c Γ Δ)
+1b2fd636c:formal/Benitoite/Release/Refinement/Context/Facts.lean:13:    (h : Pred.WellFormed P C Γ p) : Pred.WellFormed P C Δ (p.shiftV k c) :=
+1b2fd636c:formal/Benitoite/Release/Refinement/Context/Facts.lean:16:private theorem wellFormed_context {P C Γ Δ p} (h : Pred.WellFormed P C Γ p)
+1b2fd636c:formal/Benitoite/Release/Refinement/Context/Facts.lean:18:    Pred.WellFormed P C Δ p := by
+1b2fd636c:formal/Benitoite/Release/Refinement/Context/Facts.lean:67:    ∀ p ∈ a.assume, Pred.WellFormed P C (Γ.extend a) p := by
+1b2fd636c:formal/Benitoite/Release/Refinement/Context/Facts.lean:118:  exact Pred.WellFormed.shift (ShiftMap.outerValue Γ (some (a.shiftV 1 0))) (h q hq)
+1b2fd636c:formal/Benitoite/Release/Refinement/Context/Facts.lean:124:  exact Pred.WellFormed.shift (ShiftMap.outerValue Γ none) (h q hq)
+1b2fd636c:formal/Benitoite/Release/Refinement/ControlLeafSelection.lean:28:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ControlLeafSelection.lean:43:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P) :
+1b2fd636c:formal/Benitoite/Release/Refinement/ControlLeafSelection.lean:62:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P) :
+1b2fd636c:formal/Benitoite/Release/Refinement/ControlLeafSelection.lean:103:    ∃ P B σ, P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ σ.Valid ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/ControlLeafSelection.lean:114:    ∃ P B σ, P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ σ.Valid ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/DependentBeta.lean:164:      have hx := Pred.WellFormed.shift hm (Pred.WellFormed.mk hq.1 hq.2.1 hq.2.2)
+1b2fd636c:formal/Benitoite/Release/Refinement/EffectSoundnessExamples.lean:30:theorem wellFormed : program.WellFormed where
+1b2fd636c:formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean:31:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : Builtins.CoreAssumptions P B)
+1b2fd636c:formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean:43:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : Builtins.CoreAssumptions P B)
+1b2fd636c:formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean:54:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : Builtins.CoreAssumptions P B)
+1b2fd636c:formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean:73:    (hP : P.WellFormed) (hPB : P.WellTyped B)
+1b2fd636c:formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean:106:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : Builtins.CoreAssumptions P B)
+1b2fd636c:formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean:128:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : Builtins.CoreAssumptions P B)
+1b2fd636c:formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean:202:theorem wellFormed : program.WellFormed where
+1b2fd636c:formal/Benitoite/Release/Refinement/ExternalRangeModelWitness.lean:123:    program.WellFormed ∧ program.WellTyped witnessBuiltins ∧ program.EffectsOk witnessBuiltins ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/ExternalRangeWitness.lean:143:theorem program_wf : program.WellFormed := by
+1b2fd636c:formal/Benitoite/Release/Refinement/ExternalStateLeaves.lean:15:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ExternalStateLeaves.lean:58:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ExternalStateLeaves.lean:113:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ExternalStateLeaves.lean:122:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ExternalStateLeaves.lean:210:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/FiniteStepPreservation.lean:10:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hdecl : P.EffectsOk B)
+1b2fd636c:formal/Benitoite/Release/Refinement/FiniteStepPreservation.lean:125:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hdecl : P.EffectsOk B)
+1b2fd636c:formal/Benitoite/Release/Refinement/FiniteStepPreservation.lean:137:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P) (hσ : σ.Valid)
+1b2fd636c:formal/Benitoite/Release/Refinement/FiniteStepPreservation.lean:168:      P.WellFormed ∧ P.WellTyped B ∧ P.EffectsOk B ∧ B.CoreAssumptions P ∧ σ.Valid ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/FirstReturn.lean:30:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hdecl : P.EffectsOk B)
+1b2fd636c:formal/Benitoite/Release/Refinement/FunctionViewGeneral.lean:29:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/HandlerGeneral.lean:137:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/HandlerGeneral.lean:224:      have hh := (Pred.WellFormed.mk hw hs hd').map hn.sortMap.values hn.sortMap.references hd
+1b2fd636c:formal/Benitoite/Release/Refinement/HandlerGeneral.lean:604:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/HandlerGeneral.lean:755:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/HandlerGeneral.lean:782:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/HandlerGeneral.lean:915:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/HandlerGeneral.lean:934:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/HandlerGeneral.lean:972:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/HandlerGeneral.lean:1375:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/HandlerGeneral.lean:1487:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/HandlerGeneral.lean:1519:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/HandlerGeneral.lean:1717:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/HandlerGeneral.lean:1733:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/HandlerGeneral.lean:1768:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/HandlerGeneral.lean:1794:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/HandlerGeneral.lean:1814:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/HandlerGeneral.lean:1843:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/HandlerGeneral.lean:1862:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/HandlerGeneral.lean:1971:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/HandlerGeneral.lean:1998:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/HandlerGeneral.lean:2057:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/HandlerGeneral.lean:2114:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean:66:private theorem model_wellFormed : modelProgram.WellFormed where
+1b2fd636c:formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean:573:    modelProgram.WellFormed ∧ modelProgram.WellTyped modelBuiltins ∧ modelBuiltins.CoreAssumptions modelProgram ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/IntervalConnection.lean:721:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/IntervalConnectionExamples.lean:361:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P) :
+1b2fd636c:formal/Benitoite/Release/Refinement/IntervalConnectionExamples.lean:379:    ∃ (P : Program) (B : Builtins) (σ : PathEnv), P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ σ.Valid ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/IntervalConnectionExamples.lean:389:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P) :
+1b2fd636c:formal/Benitoite/Release/Refinement/IntervalConnectionExamples.lean:407:    ∃ (P : Program) (B : Builtins) (σ : PathEnv), P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ σ.Valid ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/IntervalControlLeaves.lean:12:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/IntervalControlLeaves.lean:24:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/IntervalControlLeaves.lean:32:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/IntervalControlLeaves.lean:44:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/IntervalControlLeaves.lean:57:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/IntervalControlLeaves.lean:105:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/IntervalControlLeaves.lean:111:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/IntervalControlLeaves.lean:117:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/IntervalControlLeaves.lean:139:theorem boolean_mark {P B σ} (hP : P.WellFormed) (hPB : P.WellTyped B)
+1b2fd636c:formal/Benitoite/Release/Refinement/IntervalControlLeaves.lean:166:    ∃ P B σ, P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ σ.Valid ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/IntervalRelationBoundary.lean:46:      P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ σ.Valid ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/IntervalReport.lean:48:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/IntervalReport.lean:77:    P.WellFormed → P.WellTyped B → B.CoreAssumptions P →
+1b2fd636c:formal/Benitoite/Release/Refinement/IntervalReport.lean:127:example {P B σ} (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LambdaApplicationExamples.lean:177:example {P B σ} (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P) :
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:14:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:38:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:52:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:64:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:83:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:95:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:116:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:128:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:145:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:157:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:175:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:187:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:206:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:218:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:237:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:427:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:446:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:458:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:480:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:495:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:502:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:509:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:518:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:538:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:555:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:570:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:578:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:586:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:596:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:610:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:619:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:633:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:681:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:690:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:723:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:732:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:741:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:749:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:765:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:773:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:782:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:790:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:801:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:819:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:836:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P) (hσ : σ.Valid)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:844:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:853:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:862:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:871:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:881:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:889:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:897:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:914:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:1019:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:1040:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:1050:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:1059:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LeafInputs.lean:1069:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/LegacyImplementationEmbeddingExamples.lean:235:private theorem old_formed : Benitoite.Release.Program.WellFormed program := by
+1b2fd636c:formal/Benitoite/Release/Refinement/LegacyImplementationEmbeddingExamples.lean:268:    Benitoite.Release.Program.WellFormed program ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/LegacyImplementationEmbeddingExamples.lean:271:    Program.WellFormed (embedProgramWithKinds kinds program) ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/LegacyProgramEmbeddingExamples.lean:104:private theorem old_scoped : Benitoite.Release.Program.WellFormed program := by
+1b2fd636c:formal/Benitoite/Release/Refinement/LegacyProgramEmbeddingExamples.lean:121:theorem program_well_formed : Program.WellFormed (embedProgramWithKinds kinds program) :=
+1b2fd636c:formal/Benitoite/Release/Refinement/LegacyProgramTyping.lean:240:    (inputs : LegacyDeclarationInputs K P0 B0 B) (old : Benitoite.Release.Program.WellFormed P0) :
+1b2fd636c:formal/Benitoite/Release/Refinement/LegacyProgramTyping.lean:241:    Program.WellFormed (embedProgramWithKinds K P0) := by
+1b2fd636c:formal/Benitoite/Release/Refinement/LegacyTables.lean:2:import Benitoite.Release.WellFormed
+1b2fd636c:formal/Benitoite/Release/Refinement/MainEffects.lean:32:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hdecl : P.EffectsOk B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/MainEffects.lean:43:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hdecl : P.EffectsOk B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/MainEffects.lean:103:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hdecl : P.EffectsOk B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/MainEffects.lean:122:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hdecl : P.EffectsOk B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/MainProgress.lean:54:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/MainProgress.lean:87:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/MainProgress.lean:237:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/MainProgress.lean:443:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/MainProgress.lean:567:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/MainProgress.lean:589:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hdecl : P.EffectsOk B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/MainProgress.lean:623:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hdecl : P.EffectsOk B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/MainProgress.lean:731:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/MainProgress.lean:761:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hdecl : P.EffectsOk B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/MainProgress.lean:806:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/MainProgress.lean:835:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/MainProgress.lean:953:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/MainProgress.lean:990:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hdecl : P.EffectsOk B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/MainProgress.lean:1037:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hdecl : P.EffectsOk B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/MainStatements.lean:61:  P.WellFormed → P.WellTyped B → P.EffectsOk B → B.CoreAssumptions P →
+1b2fd636c:formal/Benitoite/Release/Refinement/MainStatements.lean:66:  P.WellFormed → P.WellTyped B → P.EffectsOk B → B.CoreAssumptions P →
+1b2fd636c:formal/Benitoite/Release/Refinement/MainStatements.lean:71:  P.WellFormed → P.WellTyped B → P.EffectsOk B → B.CoreAssumptions P →
+1b2fd636c:formal/Benitoite/Release/Refinement/MainStatements.lean:77:  P.WellFormed → P.WellTyped B → B.CoreAssumptions P → StepSelection B oracle externalOracle rel fresh →
+1b2fd636c:formal/Benitoite/Release/Refinement/MainStatements.lean:82:  P.WellFormed → P.WellTyped B → B.CoreAssumptions P →
+1b2fd636c:formal/Benitoite/Release/Refinement/MainStatements.lean:91:  P.WellFormed → P.WellTyped B → P.EffectsOk B → B.CoreAssumptions P →
+1b2fd636c:formal/Benitoite/Release/Refinement/MainStatements.lean:99:  P.WellFormed → P.WellTyped B → P.EffectsOk B → B.CoreAssumptions P → B.TargetAgreement P → σ.Valid →
+1b2fd636c:formal/Benitoite/Release/Refinement/MainStatements.lean:106:  P.WellFormed → P.WellTyped B → P.EffectsOk B → B.CoreAssumptions P → B.TargetAgreement P →
+1b2fd636c:formal/Benitoite/Release/Refinement/MainStatements.lean:114:  P.WellFormed → P.WellTyped B → P.EffectsOk B → B.CoreAssumptions P → B.TargetAgreement P →
+1b2fd636c:formal/Benitoite/Release/Refinement/MainStatements.lean:136:    (StandardModel.program externals).WellFormed ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/MainStepSound.lean:77:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/MainStepSound.lean:811:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/MainTargets.lean:37:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hdecl : P.EffectsOk B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/MainTargets.lean:62:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hdecl : P.EffectsOk B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/MainTheorems.lean:122:example : ∃ P B σ q a, P.WellFormed ∧ P.WellTyped B ∧ P.EffectsOk B ∧ B.CoreAssumptions P ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/MainTheorems.lean:148:    P.WellFormed ∧ P.WellTyped B ∧ P.EffectsOk B ∧ B.CoreAssumptions P ∧ B.TargetAgreement P ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/MainTheorems.lean:155:  have hP : emptyProgram.WellFormed :=
+1b2fd636c:formal/Benitoite/Release/Refinement/MatchPaths.lean:63:    Pred.WellFormed P C Γ (p.open (.boolean b)) := by
+1b2fd636c:formal/Benitoite/Release/Refinement/MatchStateExamples.lean:81:theorem two_bindings {P B σ} (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P) :
+1b2fd636c:formal/Benitoite/Release/Refinement/MatchStateExamples.lean:91:private theorem guard_prepared {P B σ} (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P) (b : Bool) :
+1b2fd636c:formal/Benitoite/Release/Refinement/MatchStateExamples.lean:102:theorem guard_execution {P B σ} (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P) (b : Bool) :
+1b2fd636c:formal/Benitoite/Release/Refinement/MatchStateExamples.lean:112:example {P B σ} (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P) :
+1b2fd636c:formal/Benitoite/Release/Refinement/MatchStateExamples.lean:116:example {P B σ} (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P) :
+1b2fd636c:formal/Benitoite/Release/Refinement/MatchStateExamples.lean:120:theorem handler_returned {P B σ} (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P) :
+1b2fd636c:formal/Benitoite/Release/Refinement/MatchStateExamples.lean:130:theorem guard_propagation {P B σ} (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P) :
+1b2fd636c:formal/Benitoite/Release/Refinement/MatchStateExamples.lean:142:example {P B σ} (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P) :
+1b2fd636c:formal/Benitoite/Release/Refinement/MatchStateExamples.lean:198:example {P B σ} (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P) :
+1b2fd636c:formal/Benitoite/Release/Refinement/MatchStateExamples.lean:202:example {P B σ} (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P) :
+1b2fd636c:formal/Benitoite/Release/Refinement/MatchStateLeaves.lean:229:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/MatchStateLeaves.lean:407:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/MethodClosure.lean:16:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/MethodClosure.lean:102:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/NormalReplyExamples.lean:191:private theorem model_wellFormed : modelProgram.WellFormed where
+1b2fd636c:formal/Benitoite/Release/Refinement/NormalReplyExamples.lean:545:    ∃ σ, σ.Valid ∧ modelProgram.WellFormed ∧ modelProgram.WellTyped modelBuiltins ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/OperationStateExamples.lean:124:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/OperationStateExamples.lean:164:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P) :
+1b2fd636c:formal/Benitoite/Release/Refinement/OperationStateExamples.lean:195:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/OperationStateExamples.lean:324:private theorem model_wellFormed : modelProgram.WellFormed where
+1b2fd636c:formal/Benitoite/Release/Refinement/PathBasesLeaves.lean:31:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/PathBasesTargets.lean:53:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/PathConditions.lean:35:    Pred.WellFormed P C Γ (boolCond t b) := by
+1b2fd636c:formal/Benitoite/Release/Refinement/PathConditions.lean:81:    (hp : Pred.WellFormed P [] Γ (boolCond t b))
+1b2fd636c:formal/Benitoite/Release/Refinement/PathFacts.lean:34:structure Pred.WellFormed (P : Program) (C : TypeCtx) (Γ : Ctx) (p : Pred) : Prop where
+1b2fd636c:formal/Benitoite/Release/Refinement/PathFacts.lean:40:  ∀ p ∈ Φ, Pred.WellFormed P C Γ p
+1b2fd636c:formal/Benitoite/Release/Refinement/PathFacts.lean:42:theorem Pred.WellFormed.map {P C Γ Δ p ν} (h : Pred.WellFormed P C Γ p)
+1b2fd636c:formal/Benitoite/Release/Refinement/PathFacts.lean:44:    (hd : DeclarationImages P C Γ Δ ν) : Pred.WellFormed P C Δ (predBind ν p) := by
+1b2fd636c:formal/Benitoite/Release/Refinement/PatternTypeSubst.lean:17:  theorem PatTy.substAt {P p a δ} (h : PatTy P p a δ) (hp : P.WellFormed)
+1b2fd636c:formal/Benitoite/Release/Refinement/PatternTypeSubst.lean:66:  theorem PatTys.substAt {P ps as δ} (h : PatTys P ps as δ) (hp : P.WellFormed)
+1b2fd636c:formal/Benitoite/Release/Refinement/PatternTypeSubst.lean:76:theorem AltsTy.substAt {P alts a δ} (h : AltsTy P alts a δ) (hp : P.WellFormed)
+1b2fd636c:formal/Benitoite/Release/Refinement/PatternTypeSubst.lean:106:private theorem reflect_type {P} (hp : P.WellFormed) (c : Nat)
+1b2fd636c:formal/Benitoite/Release/Refinement/PatternTypeSubst.lean:165:private theorem reflect_value {P} (hp : P.WellFormed) (c : Nat)
+1b2fd636c:formal/Benitoite/Release/Refinement/PatternTypeSubst.lean:178:    (hp : P.WellFormed) (h : Inhabits P (a.substAt c ts es) v) :
+1b2fd636c:formal/Benitoite/Release/Refinement/PatternTypeSubst.lean:183:    (hp : P.WellFormed) (h : InhabitsAll P (as.map (Ty.substAt c ts es)) vs) :
+1b2fd636c:formal/Benitoite/Release/Refinement/PatternTypeSubst.lean:188:    (hp : P.WellFormed) (h : InhabitsEach P (a.substAt c ts es) vs) :
+1b2fd636c:formal/Benitoite/Release/Refinement/PatternTypeSubst.lean:200:theorem Exhaustive.substAt {P a ps} (h : Exhaustive P a ps) (hp : P.WellFormed)
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtension.lean:14:- `Program.Additions P P' B`: P に無く P' にある宣言の義務。整形式・型付け・変性・効果の検査のうち、追加された宣言の
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtension.lean:75:structure Program.Additions (P P' : Program) (B : Builtins) : Prop where
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtension.lean:88:  /-- 暫定（LMR.02/03 の段の間だけ。`Program.WellFormed.opRanges` と同じ）。最後の段で外す。 -/
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtension.lean:90:  /-- 暫定（`Program.WellFormed.methRanges` と同じ）。最後の段で外す。 -/
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtension.lean:100:theorem Program.Additions.freshEffects {P P' B} (h : Program.Additions P P' B) :
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtension.lean:105:  Program.Extends P P' → Program.FreshEffects P P' B → P.WellFormed →
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtension.lean:112:  Program.Extends P P' → P.WellFormed →
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtension.lean:117:  Program.Extends P P' → Program.FreshEffects P P' B → P.WellFormed →
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtension.lean:123:  P.WellTyped B → P.WellFormed → P.EffectsOk B → Program.Extends P P' → Program.Additions P P' B →
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtension.lean:124:    P'.WellTyped B ∧ P'.WellFormed ∧ P'.EffectsOk B
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:479:照合の型の宣言と `P.WellFormed` から網羅性を移し、全ての規則を移す。 -/
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:777:theorem ScopePublic.reach_sound (h : P.Extends P') (hwf : P.WellFormed) (hp : P'.HasScopePublic) :
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:795:theorem Program.HasScopePublic.ofExtends_rev (h : P.Extends P') (hwf : P.WellFormed) (hp : P'.HasScopePublic)
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:810:theorem ResultShape.StandardError.ofExtends_rev (h : P.Extends P') (hwf : P.WellFormed) {shape : ResultShape}
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:854:  theorem Inhabits.ofExtends_rev (h : P.Extends P') (hwf : P.WellFormed) {a v} (hi : Inhabits P' a v)
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:886:  theorem InhabitsAll.ofExtends_rev (h : P.Extends P') (hwf : P.WellFormed) {as vs} (hi : InhabitsAll P' as vs)
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:891:  theorem InhabitsEach.ofExtends_rev (h : P.Extends P') (hwf : P.WellFormed) {a vs} (hi : InhabitsEach P' a vs)
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:907:      (hwf : P.WellFormed) {Ψ Q C Γ Φ v a} (typed : HasTypeVQ P B Ψ Q C Γ Φ v a) :
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:946:      (hwf : P.WellFormed) {Ψ Q C Γ Φ vs as} (typed : HasTypeVsQ P B Ψ Q C Γ Φ vs as) :
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:952:      (hwf : P.WellFormed) {Ψ Q C Γ Φ vs a} (typed : HasTypeEachQ P B Ψ Q C Γ Φ vs a) :
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:958:      (hwf : P.WellFormed) {Ψ Q C Γ Φ R m a ε Δ} (typed : HasTypeCQ P B Ψ Q C Γ Φ R m a ε Δ) :
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:991:      (hwf : P.WellFormed) {Ψ Q C Γ Φ ws t a e} (typed : HasTypeTelArgsQ P B Ψ Q C Γ Φ ws t a e) :
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:997:      (hwf : P.WellFormed) {Ψ Q C Γ Φ t body} (typed : TelBodyTy P B Ψ Q C Γ Φ t body) :
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:1003:      (hwf : P.WellFormed) {Ψ R Γ Φ cap} (typed : CaptureOk P B Ψ R Γ Φ cap) : CaptureOk P' B Ψ R Γ Φ cap := by
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:1010:      (hwf : P.WellFormed) {Ψ body t} (typed : DependentClosureTy P B Ψ body t) :
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:1015:      (hwf : P.WellFormed) {Ψ o k range snapshot target request}
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:1022:      (hwf : P.WellFormed) {Ψ Q C Γ Φ kind name shape bases pattern input index}
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:1033:      (hwf : P.WellFormed) {Ψ Q C Γ Φ R obs arms a b e Δ}
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:1043:      (hwf : P.WellFormed) {Ψ Q C Γ Φ R eb cs t e Δ}
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:1051:      (hwf : P.WellFormed) {Ψ Q C Γ Φ E R cs t e Δ}
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:1056:      (hwf : P.WellFormed) {Ψ Q C Γ Φ R env i a} (typed : ImageOk P B Ψ Q C Γ Φ R env i a) :
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:1068:    (hf : Program.FreshEffects P P' B) (hwf : P.WellFormed)
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:1079:    (hwf : P.WellFormed) {d : Def} (hd : Def.WellTyped P B d) : Def.WellTyped P' B d :=
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:1083:    (hwf : P.WellFormed) {id : ImplDecl} (hi : ImplDecl.WellTyped P B id) :
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:1123:theorem Program.WellFormed.compose {B} (h : P.Extends P') (himpls : ∀ i id, P.impls i = some id → (P.classes id.cls).isSome)
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:1124:    (hwf : P.WellFormed) (hadd : Program.Additions P P' B) : P'.WellFormed where
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:1179:    (hadd : Program.Additions P P' B) : P'.EffectsOk B := by
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:1302:    (hadd : Program.Additions P P' B) : P'.VarianceValid := by
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:1334:    (h : P.Extends P') (hf : Program.FreshEffects P P' B) (hwf : P.WellFormed) :
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:1344:    (h : P.Extends P') (hf : Program.FreshEffects P P' B) (hwf : P.WellFormed) :
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramWellFormed.lean:75:structure Program.WellFormed (P : Program) : Prop where
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramWellFormed.lean:91:theorem Program.WellFormed.op_scoped_no_ranges {P : Program} (hP : P.WellFormed)
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramWellFormed.lean:101:theorem Program.WellFormed.meth_scoped_no_ranges {P : Program} (hP : P.WellFormed)
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramWellFormed.lean:109:/-- 暫定（`Program.WellFormed.opRanges` を読む）: 形成の下では、空でない範囲の列は操作の宣言に適合しない。 -/
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramWellFormed.lean:110:theorem Program.WellFormed.op_no_ranges {P : Program} (hP : P.WellFormed) {o : OpName} {od : OpDecl}
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramWellFormed.lean:115:/-- 暫定（`Program.WellFormed.methRanges` を読む）: 形成の下では、空でない範囲の列はメソッドに適合しない。 -/
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramWellFormed.lean:116:theorem Program.WellFormed.meth_no_ranges {P : Program} (hP : P.WellFormed) {cl : ClassName} {cd : ClassDecl}
+1b2fd636c:formal/Benitoite/Release/Refinement/PublicNames.lean:174:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/RangeExternalResponses.lean:17:      (hP : P.WellFormed) (ha : a.RangesScoped 0) : v.RangesScoped 0 := by
+1b2fd636c:formal/Benitoite/Release/Refinement/RangeExternalResponses.lean:45:      (hP : P.WellFormed) (ha : a.RangesScoped 0) : Val.RangesScopedList 0 vs := by
+1b2fd636c:formal/Benitoite/Release/Refinement/RangeExternalResponses.lean:50:      (hP : P.WellFormed) (ha : ∀ a ∈ as, a.RangesScoped 0) : Val.RangesScopedList 0 vs := by
+1b2fd636c:formal/Benitoite/Release/Refinement/RangeExternalResponses.lean:79:    (hP : P.WellFormed) (ha : a.RangesScoped 0) : out.RangesClosed := by
+1b2fd636c:formal/Benitoite/Release/Refinement/RangeExternalResponses.lean:86:    (h : Builtins.ExternalAssumptions P B) (hP : P.WellFormed)
+1b2fd636c:formal/Benitoite/Release/Refinement/RangeExternalResponses.lean:93:    (h : Builtins.ExternalAssumptions P B) (hP : P.WellFormed)
+1b2fd636c:formal/Benitoite/Release/Refinement/RangeScopedRuntime.lean:120:theorem Program.WellFormed.def_body_instR_rangesScoped {P : Program} (hP : P.WellFormed)
+1b2fd636c:formal/Benitoite/Release/Refinement/RangeScopedRuntime.lean:178:theorem Program.WellFormed.impl_body_rangesScoped {P : Program} (hP : P.WellFormed)
+1b2fd636c:formal/Benitoite/Release/Refinement/RangeScopedRuntime.lean:187:theorem Program.WellFormed.impl_body_instR_rangesScoped {P : Program} (hP : P.WellFormed)
+1b2fd636c:formal/Benitoite/Release/Refinement/RangeScopedRuntime.lean:196:theorem Program.WellFormed.def_rangeClosure {P : Program} (hP : P.WellFormed)
+1b2fd636c:formal/Benitoite/Release/Refinement/ReplyState.lean:46:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ReplyState.lean:57:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P) (hσ : σ.Valid)
+1b2fd636c:formal/Benitoite/Release/Refinement/ReplyState.lean:87:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P) (hσ : σ.Valid)
+1b2fd636c:formal/Benitoite/Release/Refinement/ResourceReleaseLeaves.lean:283:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ResourceReleaseLeaves.lean:294:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ResourceReleaseLeaves.lean:307:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ResourceReleaseLeaves.lean:341:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ResourceReleaseLeaves.lean:394:example (P : Program) (hp : ScopeDeclarations.HasFile P) (hP : P.WellFormed)
+1b2fd636c:formal/Benitoite/Release/Refinement/ResourceReleaseLeaves.lean:431:example (P : Program) (hp : ScopeDeclarations.HasFile P) (hP : P.WellFormed)
+1b2fd636c:formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean:43:theorem program_wellFormed {P : Program} (h : P.WellFormed) : (eraseProgram P).WellFormed := by
+1b2fd636c:formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean:444:theorem program_preservation {P B} (hw : P.WellFormed) (typed : P.WellTyped B)
+1b2fd636c:formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean:446:    (eraseProgram P).WellFormed ∧ (eraseProgram P).WellTyped B :=
+1b2fd636c:formal/Benitoite/Release/Refinement/SafeCheckPreservationExamples.lean:13:    (eraseProgram P).WellFormed ∧ (eraseProgram P).WellTyped B := by
+1b2fd636c:formal/Benitoite/Release/Refinement/ScopeDeclarations.lean:227:theorem program_wellFormed : program.WellFormed := by
+1b2fd636c:formal/Benitoite/Release/Refinement/ScopeDeclarations.lean:289:example : HasFile program ∧ HasHttp program ∧ program.WellFormed :=
+1b2fd636c:formal/Benitoite/Release/Refinement/ScopePublicTyping.lean:347:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ScopePublicTyping.lean:379:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ScopePublicTyping.lean:393:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ScopedTargetInputs.lean:21:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ScopedTargetInputs.lean:50:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P) (valid : σ.Valid)
+1b2fd636c:formal/Benitoite/Release/Refinement/ScopedTargetInputs.lean:71:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ScopedTargetInputs.lean:119:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ScopedTargetInputs.lean:184:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P) (valid : σ.Valid)
+1b2fd636c:formal/Benitoite/Release/Refinement/ScopedTargetInputs.lean:199:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P) (valid : σ.Valid)
+1b2fd636c:formal/Benitoite/Release/Refinement/ScopedTargetInputs.lean:208:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ScopedTargetInputs.lean:233:    (hP : P.WellFormed) (hPB : P.WellTyped ModelTargets.builtins)
+1b2fd636c:formal/Benitoite/Release/Refinement/ScopedTargetInputs.lean:246:    (hP : P.WellFormed) (hPB : P.WellTyped ModelTargets.builtins)
+1b2fd636c:formal/Benitoite/Release/Refinement/ScopedTargetInputs.lean:262:    (hP : P.WellFormed) (hPB : P.WellTyped ModelHttp.builtins)
+1b2fd636c:formal/Benitoite/Release/Refinement/ScopedTargetInputs.lean:275:    (hP : P.WellFormed) (hPB : P.WellTyped ModelHttp.builtins)
+1b2fd636c:formal/Benitoite/Release/Refinement/ScopedTargetInputs.lean:291:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/ScopedTargetInputs.lean:305:    (hP : P.WellFormed) (hPB : P.WellTyped ModelHttp.builtins)
+1b2fd636c:formal/Benitoite/Release/Refinement/ScopedTargetInputs.lean:322:    (hP : P.WellFormed) (hPB : P.WellTyped Model.builtins)
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardHeadTailBodies.lean:346:      Pred.WellFormed P C Γ (.constructorIs (.var 0) ctor) :=
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardHeadTailBodies.lean:353:  have base : Pred.WellFormed P C Γ (.constructorIs (.var 0) (if which then "Option.Some" else "Option.None")) := by
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardHeadTailResponse.lean:12:    (ann : Ty.Annotation P [] [] (.refined a p)) : Pred.WellFormed P [] [] (p.open t) := by
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardListBodies.lean:516:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hdecl : P.EffectsOk B)
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardListBodies.lean:561:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hdecl : P.EffectsOk B)
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardListBodies.lean:951:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hdecl : P.EffectsOk B)
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelApplication.lean:44:theorem program_guarantees {P : Program} {B : Builtins} (hP : P.WellFormed) (hPB : P.WellTyped B)
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelApplication.lean:67:    (hw : (program externals).ExternalWF) (hadd : Program.Additions (program externals) P (complete L T A)) :
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelApplication.lean:68:    P.WellFormed ∧ P.WellTyped (complete L T A) ∧ P.EffectsOk (complete L T A) ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelApplication.lean:78:    (hw : (program externals).ExternalWF) (hadd : Program.Additions (program externals) P (complete L T A))
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelApplication.lean:116:example {P} (hP : P.WellFormed) (hPB : P.WellTyped (ExternalModels.model P))
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelApplication.lean:122:example {P} (decls : ScopeDeclarations.HasFile P) (hP : P.WellFormed) (hPB : P.WellTyped (ExternalModels.targets P))
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelApplication.lean:128:example {P} (decls : ScopeDeclarations.HasHttp P) (hP : P.WellFormed) (hPB : P.WellTyped (ExternalModels.http P))
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean:115:    Program.Additions (program externals) (userProgram externals) B := by
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelCollectionInputs.lean:405:  have hf : (program externals).WellFormed ∧ (program externals).WellTyped (builtins (program externals)) ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelComposedRows.lean:374:    (hadd : Program.Additions (program externals) P B) : P.WellTyped B := by
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelComposedRows.lean:387:    (hw : (program externals).ExternalWF) (hadd : Program.Additions (program externals) P B) : P.WellFormed :=
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelComposedRows.lean:392:    (hadd : Program.Additions (program externals) P B) : P.EffectsOk B :=
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelComposedRows.lean:452:    (B : Builtins) : Program.Additions (program externals) (program externals) B where
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelComposedRows.lean:469:    (program externals).WellTyped (builtins (program externals)) ∧ (program externals).WellFormed ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelListBodies.lean:789:      Pred.WellFormed P C Γ (.constructorIs (.var 0) ctor) :=
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelListBodies.lean:796:  have base : Pred.WellFormed P C Γ (.constructorIs (.var 0) (if which then "Option.Some" else "Option.None")) := by
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelSafeBodies.lean:269:  nonemptyPredicate,Pred.Sorted,Pred.Declared,Pred.WellFormed,Pred.WF,Pred.VarsIn,Term.HasSort,Term.Declared,
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelWellFormed.lean:384:    (hw : (program externals).ExternalWF) : (program externals).WellFormed where
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelWellFormed.lean:397:example : (program []).WellFormed ∧ (program []).WellTyped (builtins (program [])) ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardSafeBodies.lean:166:  nonemptyPredicate,Pred.Sorted,Pred.Declared,Pred.WellFormed,Pred.WF,Pred.VarsIn,Term.HasSort,Term.Declared,
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardSafeFieldGap.lean:62:private theorem goal_well_formed : Pred.WellFormed program [] gamma goal := by
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardSafeFieldGap.lean:109: Pred.WellFormed program [] gamma goal ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardSafeSlice.lean:257:  Pred.ofConjuncts,Pred.Sorted,Pred.Declared,Pred.WellFormed,Pred.WF,Pred.VarsIn,Term.HasSort,
+1b2fd636c:formal/Benitoite/Release/Refinement/StateLeaves.lean:16:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/StateLeaves.lean:37:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/StateLeaves.lean:45:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/StateLeaves.lean:53:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/StateLeaves.lean:129:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/StateLeaves.lean:188:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/StateLeaves.lean:196:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/StateLeaves.lean:204:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/StateLeaves.lean:241:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/StateLeaves.lean:268:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/StateLeaves.lean:294:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/StepLeafSelection.lean:254:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/StoreReplyLeaves.lean:112:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P) (hσ : σ.Valid)
+1b2fd636c:formal/Benitoite/Release/Refinement/SuperClosure.lean:20:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/SuperClosure.lean:100:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/SuperClosure.lean:148:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/SuperClosure.lean:191:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Aliases.lean:41:structure AliasDecl.WellFormed (P : Refinement.Program) (a : AliasDecl) : Prop where
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Aliases.lean:220:    (hwf : a.WellFormed P) (valid : P.VarianceValid) (ht : AliasTypeArgs P C a ts) :
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Aliases.lean:260:    {ts : List Ty} {vs : List Term} {rs : List RangeExpr} (hwf : a.WellFormed P) (valid : P.VarianceValid)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Aliases.lean:271:    {ts : List Ty} {vs : List Term} {rs : List RangeExpr} (hwf : a.WellFormed P) (ht : a.tparams = [])
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Aliases.lean:286:theorem windowAlias_wellFormed (P : Refinement.Program) : windowAlias.WellFormed P := by
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Aliases.lean:360:theorem pathAlias_wellFormed (P : Refinement.Program) : pathAlias.WellFormed P :=
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Aliases.lean:387:theorem sizedPathAlias_wellFormed (P : Refinement.Program) : sizedPathAlias.WellFormed P := by
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/CheckPredicateProgramExamples.lean:167:    (CheckPreparation.prepare (input pathEntry true) (program pathEntry true)).program.WellFormed where
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/CheckPredicateProgramExamples.lean:201:    (PredicateProgramSemantics.meaning (input pathEntry true) (program pathEntry true)).WellFormed ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Examples.lean:41:theorem mainProgram_wellFormed : mainProgram.WellFormed where
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Examples.lean:101:    (desugarProgram op mainProgram).WellFormed ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Examples.lean:213:  have hfact : Pred.WellFormed D.core [] (Ctx.extend [some (.base .boolean)] (.base .boolean))
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:378:    Pred.WellFormed Dc.core C (Γ.extend (.data name [a, x])) (.constructorIs (.var 0) c) := by
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:976:theorem program_wellFormed : program.WellFormed where
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:1046:    (desugarProgram op program).WellFormed ∧ (desugarProgram op program).WellTyped builtins ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/OpenPatterns.lean:17:theorem Program.WellFormed.patternRangesClosed {P : Program} (h : P.WellFormed) : PatternRangesClosed P :=
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateAccessorPaths.lean:101:theorem Chain.path {p : Program} {a : Ty} {steps : List PredicateAccessorTargets.Step} {leaf : Ty} (chain : Chain a steps leaf) (formed : p.WellFormed)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateAccessorPaths.lean:126:    (formed : p.WellFormed) (candidate : PredicateProjectionCalls.candidate target entry = some (projection, types))
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateAccessorTargets.lean:136:    (h : Resolved p source root value term steps) (hw : p.WellFormed) :
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateAccessorTargets.lean:150:theorem Parsed.accessor_conditions {p source} (target : Parsed p source) (hw : p.WellFormed) :
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateMainExamples.lean:174:    (CheckPreparation.prepare (input positiveExternals) (source positiveExternals)).program.WellFormed where
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateMainExamples.lean:202:private theorem source_wellFormed : (source positiveExternals).WellFormed where
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateMainExamples.lean:233:private theorem core_wellFormed : (linked positiveExternals).WellFormed := by
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateOverlayExternal.lean:234:    (wf : P.WellFormed) (valid : P.VarianceValid)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateOverlayExternal.lean:255:private theorem arguments {P B B' Ψ d ts vs a e} (wf : P.WellFormed) (valid : P.VarianceValid)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateOverlayExternal.lean:277:    (wf : P.WellFormed) (valid : P.VarianceValid)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateOverlayExternal.lean:289:theorem response_eq {P B B' f ts vs out obs} (wf : P.WellFormed) (valid : P.VarianceValid)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateOverlayExternalShape.lean:75:theorem value_substV {P : Program} {component unit a} (wf : P.WellFormed)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateOverlayExternalShape.lean:112:theorem tel_bind_values {P : Program} {component effect t} (wf : P.WellFormed)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateOverlayTable.lean:99:    (valid : rows.Valid P) (formed : P.WellFormed) :
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateProgramGuarantees.lean:19:    (hw : (CheckPreparation.prepare q p).program.WellFormed)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateProgramGuarantees.lean:24:    (PredicateProgramSemantics.meaning q p).WellFormed ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateProgramObservations.lean:90:    (hwf : (CheckPreparation.prepare q p).program.WellFormed) (sourceFormed : p.WellFormed)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateProgramSemantics.lean:34:    (hw : (CheckPreparation.prepare q p).program.WellFormed)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateProgramSemantics.lean:40:    (meaning q p).WellFormed ∧ (meaning q p).WellTyped (CheckPreparation.prepare q p).input.B ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean:267:theorem formed : program.WellFormed where
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateProjectionPath.lean:64:    (formed : P.WellFormed) (index : Nat) (types : List Ty) (rows : List Eff) :
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateProjectionResponse.lean:70:    (projection : Projection) (valid : Valid P projection) (formed : P.WellFormed)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateProjectionTable.lean:175:    (valid : rows.Valid P) (formed : P.WellFormed) :
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateProjectionTable.lean:272:    (valid : rows.Valid P) (formed : P.WellFormed) : StandardModel.Completion (names rows) T (assumed rows) := by
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateProjectionTable.lean:299:    (valid : rows.Valid P) (formed : P.WellFormed) :
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationABI.lean:47:    (wf : P.WellFormed) (valid : P.VarianceValid)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationABI.lean:68:    (wf : P.WellFormed) (valid : P.VarianceValid) (declared : d.WF P)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAt.lean:55:    (included : Includes externals P) (formed : P.WellFormed) (valid : P.VarianceValid) (typedProgram : P.WellTyped B)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationForward.lean:26:  wellFormed : Q.WellFormed
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationForward.lean:532:    (hP : P.WellFormed) (hPB : P.WellTyped B) (hB : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationInvariant.lean:31:    (wellFormed : Q.WellFormed) (wellTyped : Q.WellTyped D) (effects : Q.EffectsOk D)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationInvariant.lean:49:    (wellFormed : Q.WellFormed) (wellTyped : Q.WellTyped D) (effects : Q.EffectsOk D)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationInvariant.lean:92:    (wellFormed : Q.WellFormed) (wellTyped : Q.WellTyped (Check.predicateOverlay B rows))
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationInvariant.lean:133:    (wellFormed : Q.WellFormed) (wellTyped : Q.WellTyped (Check.predicateOverlay B rows))
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationProjectedSteps.lean:45:    (wellFormed : Q.WellFormed) (wellTyped : Q.WellTyped (Check.predicateOverlay B rows))
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationProjectedSteps.lean:120:    (wellFormed : Q.WellFormed) (wellTyped : Q.WellTyped (Check.predicateOverlay B rows))
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationProjectedSteps.lean:144:    (wellFormed : Q.WellFormed) (wellTyped : Q.WellTyped (Check.predicateOverlay B rows))
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationProjectedSteps.lean:173:    (wellFormed : Q.WellFormed) (wellTyped : Q.WellTyped (Check.predicateOverlay B rows))
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationProjectedSteps.lean:218:    (wellFormed : Q.WellFormed) (wellTyped : Q.WellTyped (Check.predicateOverlay B rows))
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationProjectedSteps.lean:249:    (wellFormed : Q.WellFormed) (wellTyped : Q.WellTyped (Check.predicateOverlay B rows))
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationProjectionValidity.lean:157:    (formed : source.WellFormed) (accessor : AccessorOk source.declarations step.constructor step.declaration step.position)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationProjectionValidity.lean:229:    (formed : source.WellFormed) (fields : StepFields source steps)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationProjectionValidity.lean:285:    (formed : source.WellFormed)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationProjectionValidity.lean:314:    (formed : source.WellFormed) (entryValid : entry.Valid)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationProjectionValidity.lean:335:    (formed : source.WellFormed) (selected : PredicateRowCollection.candidate source expression = some row)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationProjectionValidity.lean:350:    (formed : source.WellFormed) (same : source.declarations.core.SameTypes P)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationResponseSteps.lean:389:    (types : P.SameTypes Q) (formed : Q.WellFormed) (valid : Q.VarianceValid)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationResponseSteps.lean:416:    (types : P.SameTypes Q) (formed : Q.WellFormed) (valid : Q.VarianceValid)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationResponseSteps.lean:438:    (types : P.SameTypes Q) (formed : Q.WellFormed) (valid : Q.VarianceValid)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationResponseSteps.lean:465:    (types : P.SameTypes Q) (formed : Q.WellFormed) (valid : Q.VarianceValid)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationScalarSteps.lean:105:    (hP : P.WellFormed) (hPB : P.WellTyped (Check.predicateOverlay B rows))
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/RangeAliases.lean:101:    (hwf : a.WellFormed P) (valid : P.VarianceValid) (ht : AliasTypeArgs P C a ts)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/TesterTyping.lean:75:  have hcwf : Pred.WellFormed P C Γ1 (.constructorIs (.var 0) c) := by
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/TesterTyping.lean:107:  have hnwf : Pred.WellFormed P C Γ1 (.not (.constructorIs (.var 0) c)) := ⟨hcwf.wf, hcwf.sorted, hcwf.declared⟩
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Theorems.lean:83:structure Program.WellFormed (p : Program) : Prop where
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Theorems.lean:84:  types : p.declarations.core.WellFormed
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Theorems.lean:98:    p.WellFormed ↔
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Theorems.lean:99:      p.declarations.core.WellFormed ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Theorems.lean:202:theorem declarationsFor_realizes {op : OpPrim} {p : Program} (hwf : p.WellFormed) (v : CoverageView) :
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Theorems.lean:403:    (hwf : p.WellFormed) (hwt : p.WellTyped B opPrim)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Theorems.lean:405:    (desugarProgram opPrim p).WellFormed ∧ (desugarProgram opPrim p).WellTyped B ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceCheckedMainExamples.lean:82:    (source externals).WellFormed where
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceLibrary.lean:29:    (hwf : p.WellFormed) (v : CoverageView) :
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceLibrary.lean:49:    (hwf : p.WellFormed) (hchecked : CheckTables.CheckedUnder p q)
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceLibrary.lean:52:    Refinement.Program.Additions base (linkProgram base q.opPrim p) q.B := by
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceLibrary.lean:146:    (hwf : p.WellFormed) (hchecked : CheckTables.CheckedUnder p q) (σ : PathEnv) :
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceLibrary.lean:169:    (hwf : p.WellFormed) (hchecked : CheckTables.CheckedUnder p q) {σ : PathEnv} {ε : Eff}
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceLibrary.lean:199:    (hwf : (CheckPreparation.prepare q p).program.WellFormed) (σ : PathEnv) :
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceLibrary.lean:220:    (hwf : (CheckPreparation.prepare q p).program.WellFormed) {σ : PathEnv} {ε : Eff} (hm : (CheckPreparation.prepare q p).program.HasMain ε)
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceMain.lean:14:    (base : Refinement.Program) (hwf : p.WellFormed) (hwt : p.WellTyped B op)
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceMain.lean:16:    Refinement.Program.Additions base (desugarProgram op p) B := by
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceMain.lean:42:    (hwf : p.WellFormed) (hmain : p.HasMain ε)
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceMain.lean:92:    (hwf : p.WellFormed) (hmain : p.HasMain ε) :
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceMain.lean:100:    (hwf : p.WellFormed) (hmain : p.HasMain ε)
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceMain.lean:113:    (hwf : p.WellFormed) (hwt : p.WellTyped B op)
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceMain.lean:124:    (hwf : p.WellFormed) (hwt : p.WellTyped B op)
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceMainExamples.lean:59:    (hw : (program externals).ExternalWF) : (source externals).declarations.core.WellFormed := by
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceMainExamples.lean:74:    (source externals).WellFormed where
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceMainExamples.lean:130:    Refinement.Program.Additions (StandardModel.program []) (desugarProgram op Examples.mainProgram)
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:371:    Pred.WellFormed source.declarations.core [] armCtx (.constructorIs (.var 0) "Result.Ok") := by
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:377:    Pred.WellFormed source.declarations.core [] armCtx (.not (.constructorIs (.var 0) "Result.Ok")) :=
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:550:theorem wellFormed : source.WellFormed where
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceTargetObservedExamples.lean:70:theorem wellFormed (p : String) : (source p).WellFormed where
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceTargetReachExamples.lean:49:theorem wellFormed : source.WellFormed where
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceTargetStepExamples.lean:53:    (core p).WellFormed ∧ (core p).WellTyped (table p) ∧ (core p).EffectsOk (table p) ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:388:    Pred.WellFormed source.declarations.core [] armCtx (.constructorIs (.var 0) "Result.Ok") := by
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:394:    Pred.WellFormed source.declarations.core [] armCtx (.not (.constructorIs (.var 0) "Result.Ok")) :=
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:425:    Pred.WellFormed source.declarations.core [] armCtx (.constructorIs (.var 0) "Result.Error") := by
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:431:    Pred.WellFormed source.declarations.core [] armCtx (.not (.constructorIs (.var 0) "Result.Error")) :=
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:720:theorem wellFormed : source.WellFormed where
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstAux.lean:118:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstBindings.lean:292:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean:59:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean:81:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean:131:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean:171:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean:219:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean:247:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean:269:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean:326:    (hp : P.WellFormed) (hcs : HasTypeClausesQ P B Ψ Q [] Γ Φ Rs eb cs t ecs [])
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean:357:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean:372:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstCalls.lean:51:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstCalls.lean:122:    (P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) →
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstCalls.lean:182:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstCalls.lean:192:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstCalls.lean:203:    (P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) →
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstCalls.lean:268:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstCalls.lean:279:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstCalls.lean:353:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstCalls.lean:421:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstCalls.lean:468:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstCalls.lean:485:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstCalls.lean:515:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstCalls.lean:643:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstCalls.lean:664:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstCalls.lean:692:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstContracts.lean:38:  (P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (ClosedTypeSubstInput P B C0 C1 Γ ts es) → TypeSubstCode es (fun nr nt ne nv => v.SourceScoped nr nt ne nv) → RowTransport Q Q' es →
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstContracts.lean:45:  (P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (ClosedTypeSubstInput P B C0 C1 Γ ts es) → TypeSubstCode es (fun nr nt ne nv => scopedValues nr nt ne nv vs) → RowTransport Q Q' es →
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstContracts.lean:52:  (P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (ClosedTypeSubstInput P B C0 C1 Γ ts es) → TypeSubstCode es (fun nr nt ne nv => scopedValues nr nt ne nv vs) → RowTransport Q Q' es →
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstContracts.lean:59:  (P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (ClosedTypeSubstInput P B C0 C1 Γ ts es) → TypeSubstCode es (fun nr nt ne nv => m.SourceScoped nr nt ne nv) → RowTransport Q Q' es →
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstContracts.lean:66:  (P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (ClosedTypeSubstInput P B C0 C1 Γ ts es) → TypeSubstCode es (fun nr nt ne nv => scopedValues nr nt ne nv vs) → RowTransport Q Q' es →
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstContracts.lean:73:  (P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (ClosedTypeSubstInput P B C0 C1 Γ ts es) → TypeSubstCode es (fun nr nt ne nv => m.SourceScoped nr nt ne nv) → RowTransport Q Q' es →
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstContracts.lean:96:  (P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (ClosedTypeSubstInput P B C0 C1 Γ ts es) → TypeSubstCode es (fun nr nt ne nv => (match bases with | none => True | some b => b.SourceScoped nr nt ne nv) ∧ pattern.SourceScoped nr nt ne nv ∧ input.SourceScoped nr nt ne nv) → RowTransport Q Q' es →
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstContracts.lean:103:  (P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (ClosedTypeSubstInput P B C0 C1 Γ ts es) → TypeSubstCode es (fun nr nt ne nv => scopedArms nr nt ne nv arms) → RowTransport Q Q' es →
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstContracts.lean:110:  (P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (ClosedTypeSubstInput P B C0 C1 Γ ts es) → TypeSubstCode es (fun nr nt ne nv => scopedClauses nr nt ne nv clauses) → RowTransport Q Q' es →
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstContracts.lean:117:  (P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (ClosedTypeSubstInput P B C0 C1 Γ ts es) → TypeSubstCode es (fun nr nt ne nv => scopedClauses nr nt ne nv clauses) → RowTransport Q Q' es →
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstContracts.lean:130:  (P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => m.SourceScoped nr nt ne nv) → RowTransport Q Q' es →
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstContracts.lean:137:  (P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => m.SourceScoped nr nt ne nv) → RowTransport Q Q' es →
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstContracts.lean:144:  (P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => scopedArms nr nt ne nv arms) → RowTransport Q Q' es →
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstContracts.lean:151:  (P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => scopedClauses nr nt ne nv clauses) → RowTransport Q Q' es →
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstFormation.lean:175:    (hp : P.WellFormed) (valid : P.VarianceValid) (hm : DeclMap Γ Δ θ)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstFormation.lean:194:    (hp : P.WellFormed) (valid : P.VarianceValid) (hm : DeclMap Γ Δ θ)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstFormation.lean:207:      (hp : P.WellFormed) (valid : P.VarianceValid) (hm : DeclMap Γ Δ θ)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstFormation.lean:222:      (hp : P.WellFormed) (valid : P.VarianceValid) (hm : DeclMap Γ Δ θ)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstFormation.lean:228:      (hp : P.WellFormed) (valid : P.VarianceValid) (hm : DeclMap Γ Δ θ)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstFormation.lean:236:    (hp : P.WellFormed) (valid : P.VarianceValid) (_hm : DeclMap Γ Δ θ)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstFormation.lean:287:      (hp : P.WellFormed) (valid : P.VarianceValid) (hm : DeclMap Γ Δ θ)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstFormation.lean:315:      (hp : P.WellFormed) (valid : P.VarianceValid) (hm : DeclMap Γ Δ θ)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstFormation.lean:324:      (hp : P.WellFormed) (valid : P.VarianceValid) (hm : DeclMap Γ Δ θ)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstFormation.lean:335:      (hp : P.WellFormed) (valid : P.VarianceValid) (hm : DeclMap Γ Δ θ)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstFormation.lean:393:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstFormation.lean:402:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstFormation.lean:411:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstFormation.lean:418:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstFormation.lean:425:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstFormation.lean:435:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstFormation.lean:560:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstFormation.lean:575:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstFormation.lean:591:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstFormation.lean:600:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstFormation.lean:626:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstFormation.lean:636:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstFormation.lean:649:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstFormation.lean:662:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstFormation.lean:688:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstFormation.lean:1009:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstFormation.lean:1034:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstGateExamples.lean:52:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstGateExamples.lean:85:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstGateExamples.lean:126:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstGateExamples.lean:223:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstGateExamples.lean:248:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstGateExamples.lean:290:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) :
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstGateExamples.lean:320:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) :
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstGateExamples.lean:370:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) :
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstGateExamples.lean:395:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstGateExamples.lean:427:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstGateExamples.lean:442:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstGateExamples.lean:455:    (hf : P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstLocalSignature.lean:92:theorem ClauseSig.localRows {P B e o sg} (hp : P.WellFormed) (hb : B.CoreAssumptions P)
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstLocalSignature.lean:134:theorem OpDecl.sigR_localRows {P : Program} (hp : P.WellFormed) {o od}
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstMain.lean:8:  (P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => v.SourceScoped nr nt ne nv) → RowTransport Q Q' es →
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstMain.lean:14:  (P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => scopedValues nr nt ne nv vs) → RowTransport Q Q' es →
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstMain.lean:20:  (P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => scopedValues nr nt ne nv vs) → RowTransport Q Q' es →
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstMain.lean:26:  (P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => scopedValues nr nt ne nv vs) → RowTransport Q Q' es →
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstMain.lean:32:  (P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => (match bases with | none => True | some b => b.SourceScoped nr nt ne nv) ∧ pattern.SourceScoped nr nt ne nv ∧ input.SourceScoped nr nt ne nv) → RowTransport Q Q' es →
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstMain.lean:38:  (P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => scopedClauses nr nt ne nv clauses) → RowTransport Q Q' es →
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstTypingMotives.lean:8:  (P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => v.SourceScoped nr nt ne nv) → RowTransport Q Q' es →
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstTypingMotives.lean:13:  (P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => scopedValues nr nt ne nv vs) → RowTransport Q Q' es →
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstTypingMotives.lean:18:  (P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => scopedValues nr nt ne nv vs) → RowTransport Q Q' es →
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstTypingMotives.lean:23:  (P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => m.SourceScoped nr nt ne nv) → RowTransport Q Q' es →
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstTypingMotives.lean:28:  (P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => scopedValues nr nt ne nv vs) → RowTransport Q Q' es →
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstTypingMotives.lean:33:  (P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => m.SourceScoped nr nt ne nv) → RowTransport Q Q' es →
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstTypingMotives.lean:38:  (P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => (match bases with | none => True | some b => b.SourceScoped nr nt ne nv) ∧ pattern.SourceScoped nr nt ne nv ∧ input.SourceScoped nr nt ne nv) → RowTransport Q Q' es →
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstTypingMotives.lean:43:  (P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => scopedArms nr nt ne nv arms) → RowTransport Q Q' es →
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstTypingMotives.lean:48:  (P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => scopedClauses nr nt ne nv clauses) → RowTransport Q Q' es →
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstTypingMotives.lean:53:  (P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => scopedClauses nr nt ne nv clauses) → RowTransport Q Q' es →

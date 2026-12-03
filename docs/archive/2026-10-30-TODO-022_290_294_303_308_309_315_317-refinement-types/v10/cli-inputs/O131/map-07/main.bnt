@@ -1,0 +1,6 @@
+function probe(xs: List[Integer], p: function(value: Integer) -> Boolean, k: function(ys: List[Integer]{v | List.length(v) = List.length(xs)}) -> Integer) -> Integer
+  return k(ys: List.filter(xs: xs, p: p))
+end function
+function main() -> Unit
+  ()
+end function

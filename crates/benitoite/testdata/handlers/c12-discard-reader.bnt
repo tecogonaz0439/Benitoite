@@ -1,7 +1,7 @@
-// spec: 01-07 利用者が定義するエフェクトとハンドラ（初回リリース版）
-// spec: 01-06 エフェクトの宣言とハンドラの型付け（初回リリース版）
-// spec: 01-10 解放の時期と順序
-// spec: 01-10 解放したリソースの使用
+// spec: 01-07 User-defined effects and handlers (first release)
+// spec: 01-06 Typing effect declarations and handlers (first release)
+// spec: 01-10 Release timing and order
+// spec: 01-10 Use of released resources
 // 関門: 再開せずに捨てた本体の Reader の解放と本体の中止を守り、継続の解放漏れを捕まえる。
 // CLI への接続と診断・出力を守る。段ごとのテストではこの接続を通らず、専用の差し込み口は要らない。
 import Benitoite.Unofficial.IO.Console

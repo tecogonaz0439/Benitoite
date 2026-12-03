@@ -1,0 +1,14 @@
+import Benitoite.Unofficial.IO.Console
+record R
+  xs: List[Integer]{v | 0 < List.length(v)}
+end record
+type Month = Integer{v | 1 <= v and v <= 12}
+function idT[T](x: T) -> T
+  return x
+end function
+function main() -> Unit uses Console.Write
+  bind xs: List[Integer] <- []
+  bind ys: List[Integer]{v | 0 < List.length(v)} <- idT(x: xs)
+  bind [h, ..t] <- ys
+  Console.writeLine(Integer.toString(h))
+end function

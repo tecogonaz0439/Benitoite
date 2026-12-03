@@ -1,0 +1,16 @@
+function needl(xs: List[Integer{v | 0 < v}]) -> Unit
+  ()
+end function
+effect E
+  function op() -> Unit
+end effect
+function bad(x: Integer{v | 0 < v}) -> Unit
+  needl([handle op()
+    return x
+  with
+    case op() -> 0
+  end handle])
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,6 @@
+function f(x: Integer) -> Option[List[Integer{v | 0 < v}]]
+  return Option.Some([x, 1])
+end function
+function main() -> Unit
+  ()
+end function

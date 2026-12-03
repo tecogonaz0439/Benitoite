@@ -1,0 +1,34 @@
+--- a/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/cli-expectations.md
++++ b/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/cli-expectations.md
+@@ -555,8 +555,8 @@
+ 
+ | ケース | 配置先 ← 入力 | cwd / 環境 | `<bin>` に渡す全引数 | 期待・条件 |
+ |---|---|---|---|---|
+-| refinement-e0481-coefficient-representation | `refinement-e0481-coefficient-representation.bnt` ← `crates/benitoite/testdata/types/refinement-e0481-coefficient-representation.bnt` | `.` / 標準 | `["check", "--report=json", "refinement-e0481-coefficient-representation.bnt"]` | 終了 2。共通の検査報告。`E0481`（error、refinement-e0481-coefficient-representation.bnt [373,374)） `E0481`（error、refinement-e0481-coefficient-representation.bnt [555,556)）。診断本文と補助位置はゴールデンを参照する。 `proofSteps.conditions.representation` は 2、`stepsExceeded` は 0。 `proofSteps.work.conditionDetails` は欄自体がない。 |
+-| refinement-e0481-coefficient-representation-details | `main.bnt` ← `cli-inputs/O161/refinement-e0481-coefficient-representation-details/main.bnt` | `.` / BENITOITE_DEV_PROOF_ATTEMPTS=1 | `["check", "--report=json", "main.bnt"]` | 終了 2。共通の検査報告。`E0481`（error、main.bnt [373,374)） `E0481`（error、main.bnt [555,556)）。診断本文と補助位置はゴールデンを参照し、入力ファイル名は main.bnt に読み替える。 `proofSteps.conditions.representation` は 2、`stepsExceeded` は 0。 `proofSteps.work.conditionDetails` には `symbol` が `limited` と `inherited` の行があり、それぞれの `attempts` に `outcome: "representation"` が少なくとも一つある。 |
++| refinement-e0481-coefficient-representation | `refinement-e0481-coefficient-representation.bnt` ← `crates/benitoite/testdata/types/refinement-e0481-coefficient-representation.bnt` | `.` / 標準 | `["check", "--report=json", "refinement-e0481-coefficient-representation.bnt"]` | 終了 2。共通の検査報告。`E0481`（error、refinement-e0481-coefficient-representation.bnt [373,374)） `E0481`（error、refinement-e0481-coefficient-representation.bnt [555,556)）。診断本文と補助位置はゴールデンを参照する。 `proofSteps.conditions.representation` は 2、`stepsExceeded` は 0。 `proofSteps.work.conditionDetails` は欄自体がない。 承認済み再固定（2026-12-02）：診断二件の notes[1] の使用数は 6203（旧 6202）。ほかの全構造は維持し、[事前固定した診断全文](v10.08/cli-repin/tools/repin/diagnostic-expectations.json)で比較する。 |
++| refinement-e0481-coefficient-representation-details | `main.bnt` ← `cli-inputs/O161/refinement-e0481-coefficient-representation-details/main.bnt` | `.` / BENITOITE_DEV_PROOF_ATTEMPTS=1 | `["check", "--report=json", "main.bnt"]` | 終了 2。共通の検査報告。`E0481`（error、main.bnt [373,374)） `E0481`（error、main.bnt [555,556)）。診断本文と補助位置はゴールデンを参照し、入力ファイル名は main.bnt に読み替える。 `proofSteps.conditions.representation` は 2、`stepsExceeded` は 0。 `proofSteps.work.conditionDetails` には `symbol` が `limited` と `inherited` の行があり、それぞれの `attempts` に `outcome: "representation"` が少なくとも一つある。 承認済み再固定（2026-12-02）：通常行と同じ二件の notes[1] を 6203（旧 6202）へ限定して再固定する。診断の file 欄は main.bnt へ配置した名前だけを読み替え、[事前固定した診断全文](v10.08/cli-repin/tools/repin/diagnostic-expectations.json)の順序・重複・全欄を比較する。 |
+ | refinement-e0475-steps-exhausted | `refinement-e0475-steps-exhausted.bnt` ← `crates/benitoite/testdata/types/refinement-e0475-steps-exhausted.bnt` | `.` / 標準 | `["check", "--report=json", "refinement-e0475-steps-exhausted.bnt"]` | 終了 2。共通の検査報告。`E0475`（error、refinement-e0475-steps-exhausted.bnt [454,455)） `E0475`（error、refinement-e0475-steps-exhausted.bnt [692,693)）。診断本文と補助位置はゴールデンを参照する。 `proofSteps.conditions.stepsExceeded` は 2、`representation` は 0。 `proofSteps.work.conditionDetails` は欄自体がない。 |
+ | refinement-e0475-steps-exhausted-details | `main.bnt` ← `cli-inputs/O161/refinement-e0475-steps-exhausted-details/main.bnt` | `.` / BENITOITE_DEV_PROOF_ATTEMPTS=1 | `["check", "--report=json", "main.bnt"]` | 終了 2。共通の検査報告。`E0475`（error、main.bnt [454,455)） `E0475`（error、main.bnt [692,693)）。診断本文と補助位置はゴールデンを参照し、入力ファイル名は main.bnt に読み替える。 `proofSteps.conditions.stepsExceeded` は 2、`representation` は 0。 `proofSteps.work.conditionDetails` には `symbol` が `limited` と `inherited` の行があり、それぞれの `attempts` に `outcome: "stepsExceeded"` が少なくとも一つある。 |
+ 
+@@ -1022,7 +1022,7 @@
+ | refinement-o069-result | `refinement-o069-result.bnt` ← `crates/benitoite/testdata/types/refinement-o069-result.bnt` | `.` / 標準 | `["check", "--report=json", "refinement-o069-result.bnt"]` | 終了 2。共通の検査報告。`E0474`（error、refinement-o069-result.bnt [216,217)）。診断本文と補助位置はゴールデンを参照する。 |
+ | refinement-o069-resume | `refinement-o069-resume.bnt` ← `crates/benitoite/testdata/types/refinement-o069-resume.bnt` | `.` / 標準 | `["check", "--report=json", "refinement-o069-resume.bnt"]` | 終了 2。共通の検査報告。`E0474`（error、refinement-o069-resume.bnt [146,147)）。診断本文と補助位置はゴールデンを参照する。 |
+ | refinement-o069-set | `refinement-o069-set.bnt` ← `crates/benitoite/testdata/types/refinement-o069-set.bnt` | `.` / 標準 | `["check", "--report=json", "refinement-o069-set.bnt"]` | 終了 2。共通の検査報告。`E0401`（error、refinement-o069-set.bnt [140,141)）。診断本文と補助位置はゴールデンを参照する。 |
+-| refinement-o069-standard-signature | `refinement-o069-standard-signature.bnt` ← `crates/benitoite/testdata/types/refinement-o069-standard-signature.bnt` | `.` / 標準 | `["check", "--report=json", "refinement-o069-standard-signature.bnt"]` | 終了 2。共通の検査報告。`E0474`（error、refinement-o069-standard-signature.bnt [148,149)）。診断本文と補助位置はゴールデンを参照する。 |
++| refinement-o069-standard-signature | `refinement-o069-standard-signature.bnt` ← `crates/benitoite/testdata/types/refinement-o069-standard-signature.bnt` | `.` / 標準 | `["check", "--report=json", "refinement-o069-standard-signature.bnt"]` | 終了 2。共通の検査報告。`E0474`（error、refinement-o069-standard-signature.bnt [148,149)）。診断本文と補助位置はゴールデンを参照する。 承認済み再固定（2026-12-02）：notes[3] は known facts: 1 that refer to call arguments or unnamed values（旧文の List.length([0, 1]) = 2 だけを除去）。ほかの全構造は維持し、[事前固定した診断全文](v10.08/cli-repin/tools/repin/diagnostic-expectations.json)で比較する。 |
+ | O140/01 | — | — | — | [O140](#o140) の `01`。実行を重ねない。 |
+ | O140/02 | — | — | — | [O140](#o140) の `02`。実行を重ねない。 |
+ | O140/03 | — | — | — | [O140](#o140) の `03`。実行を重ねない。 |
+@@ -1920,3 +1920,11 @@
+ |---|---|---|---|---|---|---|
+ | （未記入） | | | | | | |
+ 
++
++## V10.08 の承認済み再固定（2026-12-02 追記）
++
++初回の「候補 CLI は未実行」は固定票を作った時点の記録である。候補 C の採取前に、[独立レビュー](../reviews/RV-V10.08-cli-inputs.md)を受け、設計者は 2026-12-02 00:02:48 JST に診断三行の再固定と残る十三根拠の指紋更新を承認した。[事前固定・承認・採取・再読の記録](v10.08/cli-repin/README.md)と、[採取結果](cli-results.md)を参照する。
++
++元の固定票と旧台帳は[元資料](v10.08/cli-repin/README.md#元資料と実使用の区別)に保存した。変更した期待は上の三行に補足した診断の notes だけである。入力513原本、配置、argv、環境、終了、符号・位置・件数、明示参照は変更していない。821表行のうち、実行指示568行は同じargvの行も個別に採取し、引用行は引用先の結果へ結び付けた。
++
++この公開用追記を含む票を、元の候補 C の厳格検証へ代入しない。実際の freeze と capture が読んだのは、元の C の同じ配置にある追記前の票であり、新台帳を --ledger で別に指定した。通常の指定は旧台帳との十五差で止まる。既知の実差に合わせた期待変更はこの追記に含めない。

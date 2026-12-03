@@ -1,0 +1,13 @@
+import Benitoite.Unofficial.IO.Console
+function show(a: Integer, b: Integer{v | a < v}) -> Unit uses Console.Write
+  Console.writeLine("${Integer.toString(a)} < ${Integer.toString(b)}")
+end function
+function main() -> Unit uses Console.Write, State
+  bind r1: Reference[Integer{v | 5 < v}] <- Reference.new(6)
+  bind r2: Reference[Integer] <- Reference.new(0)
+  bind rs <- [r2, r1]
+  List.forEach(xs: rs, f: lambda(value: Reference[Integer]) -> Unit uses State
+    Reference.set(reference: value, value: 0)
+  end lambda)
+  show(a: 5, b: Reference.get(r1))
+end function

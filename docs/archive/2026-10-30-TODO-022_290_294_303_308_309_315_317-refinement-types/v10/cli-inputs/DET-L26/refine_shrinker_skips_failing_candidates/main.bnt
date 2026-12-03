@@ -1,0 +1,89 @@
+import Benitoite.Unofficial.Refinement
+
+import Benitoite.Unofficial.Test.Property
+import Benitoite.Unofficial.IO.Random
+function expect(condition: Boolean, message: String) -> Result[Unit, String]
+  return if condition then Result.Ok(()) else Result.Error(message) end if
+end function
+function draw[T](gen: Property.Gen[T], seed: Integer, size: Integer) -> T
+  bind run <- Property.Gen.run(gen)
+  return Pair.first(run(generator: Random.fromSeed(seed), size: size))
+end function
+function samples[T](gen: Property.Gen[T], size: Integer) -> List[T]
+  return List.map(xs: List.range(start: 0, stop: 80), f: lambda(value) return draw(gen: gen, seed: value, size: size) end lambda)
+end function
+function nonASCII(value: String) -> Boolean
+  return hasNonASCII(cs: String.characters(value))
+end function
+function hasNonASCII(cs: List[Character]) -> Boolean
+  return List.any(xs: cs, p: lambda(value) return Character.toInteger(value) > 127 end lambda)
+end function
+function allFour(xs: List[Integer]) -> Boolean
+  return List.all(xs: xs, p: lambda(value) return value = 4 end lambda)
+end function
+function collect[T](steps: Property.ShrinkStep[T], acc: List[T]) -> List[T]
+  return match steps with
+    case Property.ShrinkStep.Done -> acc
+    case Property.ShrinkStep.Skip(next) -> collect(steps: next(), acc: acc)
+    case Property.ShrinkStep.Yield(value, next) -> collect(steps: next(), acc: List.append(xs: acc, x: value))
+  end match
+end function
+function main() -> Result[Unit, String]
+
+  bind start: Integer{x | 0 <= x} <- 8
+  bind shrinker: Property.Shrinker[Integer{x | 0 <= x}] <- Property.refineShrinker(base: Property.Shrinker(candidates: lambda(value: Integer)
+    return Property.ShrinkStep.Skip(lambda()
+      return Property.ShrinkStep.Yield(-1, lambda()
+        return Property.ShrinkStep.Yield(4, lambda() return Property.ShrinkStep.Done end lambda)
+      end lambda)
+    end lambda)
+  end lambda), narrow: narrowNonnegative, widen: widenNonnegative)
+  bind candidates <- Property.Shrinker.candidates(shrinker)
+  try expect(condition: refinedTrace(candidates(start)) = "S;S;Y4;D", message: "preserve Skip and Done, reject -1 and yield 4")
+  bind config <- Property.Config(seed: 0, trials: 1, size: 0, maxShrinks: 10, maxShrinkWork: 0)
+  try expect(condition: List.all(xs: [1, 2, 3, 4, 5], p: lambda(value)
+    bind budget <- value
+    return match Property.check(config: Property.Config(..config, maxShrinkWork: budget), gen: Property.constant(start), shrinker: shrinker, property: nonnegativeProperty) with
+      case Result.Error(Property.CheckFailure.Falsified(failure)) ->
+        Property.Counterexample.shrinkWork(failure) = budget
+          and Property.Counterexample.shrinks(failure) = (if budget >= 4 then 1 else 0 end if)
+          and Property.Counterexample.limitReached(failure) = (budget < 5)
+          and Property.Counterexample.original(failure) = 8
+          and Property.Counterexample.reduced(failure) = 8
+          and Property.Counterexample.message(failure) = "original"
+      case _ -> false
+    end match
+  end lambda), message: "rejected candidate consumes work without a property trial")
+  bind endless: Property.Shrinker[Integer{x | 0 <= x}] <- Property.refineShrinker(base: Property.Shrinker(candidates: lambda(value: Integer) return rejectedForever() end lambda), narrow: narrowNonnegative, widen: widenNonnegative)
+  return expect(condition: match Property.check(config: Property.Config(..config, maxShrinkWork: 7), gen: Property.constant(start), shrinker: endless, property: nonnegativeProperty) with
+    case Result.Error(Property.CheckFailure.Falsified(failure)) ->
+      Property.Counterexample.shrinkWork(failure) = 7 and Property.Counterexample.shrinks(failure) = 0
+        and Property.Counterexample.limitReached(failure) and Property.Counterexample.reduced(failure) = 8
+    case _ -> false
+  end match, message: "unending rejected candidates stop at maxShrinkWork")
+
+end function
+
+
+function narrowNonnegative(value: Integer) -> Result[Integer{x | 0 <= x}, Refinement.CheckError]
+  return Refinement.check(value: value)
+end function
+function widenNonnegative(value: Integer{x | 0 <= x}) -> Integer
+  return value
+end function
+function nonnegativeProperty(value: Integer{x | 0 <= x}) -> Result[Unit, String]
+  if value < 0 then
+    return Result.Error(Integer.toString(1 div 0))
+  end if
+  return if value = 8 then Result.Error("original") else Result.Ok(()) end if
+end function
+function refinedTrace(steps: Property.ShrinkStep[Integer{x | 0 <= x}]) -> String
+  return match steps with
+    case Property.ShrinkStep.Done -> "D"
+    case Property.ShrinkStep.Skip(next) -> "S;" + refinedTrace(next())
+    case Property.ShrinkStep.Yield(value, next) -> "Y" + Integer.toString(value) + ";" + refinedTrace(next())
+  end match
+end function
+function rejectedForever() -> Property.ShrinkStep[Integer]
+  return Property.ShrinkStep.Yield(-1, rejectedForever)
+end function

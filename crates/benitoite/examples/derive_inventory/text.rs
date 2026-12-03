@@ -1,4 +1,4 @@
-//! 生成宣言の読み取り用 example の文言（設計書 02-10「文言の言語」）。
+//! 生成宣言の読み取り用 example の文言（設計書 02-10「Message language」）。
 pub const CUSTOM_FUNCTIONS_MUST_HAVE_QUALIFIED_NAMES: &str =
     "custom functions must have qualified names";
 pub const CUSTOM_FUNCTION_IS_NOT_PUBLIC: &str = "custom function is not public";

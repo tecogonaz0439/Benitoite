@@ -1,0 +1,10 @@
+import Benitoite.Unofficial.Scope
+function check(bases: Scope.PathBases, p: String) -> Result[Scope.PathIn["{root}/data/**"], Scope.ScopeError]
+  return Scope.checkPathInAt(bases: bases, pattern: "{root}/data/**", path: p)
+end function
+function checkSecrets(bases: Scope.PathBases, p: String) -> Result[Scope.PathIn["{secrets}"], Scope.ScopeError]
+  return Scope.checkPathInAt(bases: bases, pattern: "{secrets}", path: p)
+end function
+function main() -> Unit
+  ()
+end function

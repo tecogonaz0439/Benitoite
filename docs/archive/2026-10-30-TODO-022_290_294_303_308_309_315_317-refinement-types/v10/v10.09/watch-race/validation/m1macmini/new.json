@@ -1,0 +1,83 @@
+{
+  "version": "fixed",
+  "driver_sha256": "520e6881d15819550f079d87540416372480d10e01926dda9736d296e2e4e7cd",
+  "platform": "darwin",
+  "python": "3.9.6 (default, Oct 19 2026, 19:18:13) \n[Clang 21.0.0 (clang-2100.4.1.1)]",
+  "cases": [
+    {
+      "input": "0",
+      "os_wait4_returncode": 0,
+      "monitor": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "reason": null,
+      "kill_after_wait4": 0,
+      "log_sha256": "5c5ce2fdd3156a954f60b61cab4f1cfb4e789c3d14e91794324ce7e3fc390ba9",
+      "outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      }
+    },
+    {
+      "input": "7",
+      "os_wait4_returncode": 7,
+      "monitor": {
+        "code": 7,
+        "signal": null,
+        "timedOut": false
+      },
+      "reason": null,
+      "kill_after_wait4": 0,
+      "log_sha256": "5c5ce2fdd3156a954f60b61cab4f1cfb4e789c3d14e91794324ce7e3fc390ba9",
+      "outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 7,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 7,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      }
+    },
+    {
+      "input": "signal",
+      "os_wait4_returncode": -15,
+      "monitor": {
+        "code": null,
+        "signal": 15,
+        "timedOut": false
+      },
+      "reason": null,
+      "kill_after_wait4": 0,
+      "log_sha256": "5c5ce2fdd3156a954f60b61cab4f1cfb4e789c3d14e91794324ce7e3fc390ba9",
+      "outcome": {
+        "version": 1,
+        "osExit": {
+          "code": null,
+          "signal": 15
+        },
+        "monitorExit": {
+          "code": null,
+          "signal": 15,
+          "timedOut": false
+        },
+        "reason": null
+      }
+    }
+  ]
+}

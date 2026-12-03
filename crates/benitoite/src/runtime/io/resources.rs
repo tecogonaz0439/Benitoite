@@ -1,4 +1,4 @@
-//! リソースの表と状態（設計書 02-09「リソースの追跡」）。
+//! リソースの表と状態（設計書 02-09「Resource tracking」）。
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
@@ -8,7 +8,7 @@ use crate::runtime::sched::ExtOpId;
 use crate::runtime::{ResourceKind, Stop};
 use crate::vm::{InstrRef, TaskId};
 
-/// リソースの状態（設計書 02-09「リソースの追跡」）。
+/// リソースの状態（設計書 02-09「Resource tracking」）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum ResourceState {
     Open,
@@ -24,7 +24,7 @@ pub enum ResourceState {
 pub enum ResourceContent {
     /// OS の資源。貸している間と解放した後は `None`
     Os(Option<Box<dyn OsResource>>),
-    /// `TaskGroup` が起動したタスク（所有しない番号。設計書 02-09「リソースの追跡」）
+    /// `TaskGroup` が起動したタスク（所有しない番号。設計書 02-09「Resource tracking」）
     TaskGroup(Vec<TaskId>),
 }
 
@@ -40,7 +40,7 @@ pub struct ResourceEntry {
     pub waiters: Vec<TaskId>,
     /// 解放の完了を待った側に渡す解放の失敗の理由（`finish_release` が入れ、`take_release_failure` が除く）
     pub release_failure: Option<String>,
-    /// `with` の解放の枠が失敗を受け取る印。一度立てたら下ろさない（設計書 02-09「リソースの追跡」）。
+    /// `with` の解放の枠が失敗を受け取る印。一度立てたら下ろさない（設計書 02-09「Resource tracking」）。
     pub with_bound: bool,
     /// close が待つ解放を始めたタスク。取り消された待ち手が他の呼び手の失敗を捨てないために持つ。
     pub release_starter: Option<TaskId>,
@@ -62,7 +62,7 @@ pub struct ResourceTable {
     readiness_watches: BTreeSet<ResourceId>,
     closed_watches: BTreeSet<ResourceId>,
     /// リソースに添えた、言語の値を含まない Rust の値（受け付けた HTTP の要求など）。
-    /// リソースを解放するときに除く（設計書 02-09「リソースの追跡」）。
+    /// リソースを解放するときに除く（設計書 02-09「Resource tracking」）。
     pub attachments: BTreeMap<ResourceId, Box<dyn std::any::Any + Send>>,
 }
 
@@ -88,7 +88,7 @@ pub enum ReleaseStart {
     /// 解放を行っている（`Releasing`）。完了を待つ
     InProgress,
     /// `TaskGroup`: 子のタスクの終わりを待つか取り消すかは呼び出し側の解放の枠が決める
-    /// （設計書 02-08「リソースの解放の枠」）。
+    /// （設計書 02-08「Resource release frames」）。
     /// 既に `Released` でも子の並びを返す（解放の枠が呼ばれるたびに子を評価し直すため）
     TaskGroup(Vec<TaskId>),
     /// 解放を終えてある（`Released`）
@@ -135,7 +135,7 @@ impl ResourceTable {
         );
         id
     }
-    /// `USE` が解放の枠を積むリソースに印を立てる（設計書 02-09「リソースの追跡」）。
+    /// `USE` が解放の枠を積むリソースに印を立てる（設計書 02-09「Resource tracking」）。
     pub(crate) fn mark_with_bound(&mut self, id: ResourceId) {
         if let Some(entry) = self.entries.get_mut(&id) {
             entry.with_bound = true;
@@ -146,7 +146,7 @@ impl ResourceTable {
         self.entries.get(&id).is_some_and(|entry| entry.with_bound)
     }
     /// 貸し出し中の後続の close も AfterReturn を受け取るため、最初の呼び手を保つ
-    /// （設計書 02-09「リソースの追跡」）。
+    /// （設計書 02-09「Resource tracking」）。
     pub(crate) fn mark_release_starter(&mut self, id: ResourceId, task: TaskId) {
         if let Some(entry) = self.entries.get_mut(&id) {
             entry.release_starter.get_or_insert(task);
@@ -234,7 +234,7 @@ impl ResourceTable {
     /// 呼び出し側は、ほかの処理を挟まずに `request_release` で解放を始める。
     pub fn give_back(&mut self, id: ResourceId, handle: Box<dyn OsResource>) -> bool {
         let Some(entry) = self.entries.get_mut(&id) else {
-            // 実行終了後の返却は言語の解放を呼ばず、OS の資源だけ閉じる（設計書 02-09「リソースの追跡」）。
+            // 実行終了後の返却は言語の解放を呼ばず、OS の資源だけ閉じる（設計書 02-09「Resource tracking」）。
             drop(handle);
             return false;
         };
@@ -246,7 +246,7 @@ impl ResourceTable {
             entry.state = ResourceState::Open;
             return requested;
         }
-        // 完了の共通処理は一度だけ返却する。食い違いでも既存の資源を上書きしない（設計書 02-09「タスクの待ちと取り消し」）。
+        // 完了の共通処理は一度だけ返却する。食い違いでも既存の資源を上書きしない（設計書 02-09「Task waiting and cancellation」）。
         debug_assert!(false, "resource is not lent");
         drop(handle);
         false
@@ -294,7 +294,7 @@ impl ResourceTable {
                             match exchange.prepare_release() {
                                 Ok(socket) => {
                                     // 要求は解放の開始後に使えない。添え物を停止用の接続に替える。
-                                    // Arc の共有なので OS の記述子は増えない（設計書 02-09「リソースの追跡」）。
+                                    // Arc の共有なので OS の記述子は増えない（設計書 02-09「Resource tracking」）。
                                     self.attachments.insert(id, Box::new(socket));
                                 }
                                 Err(error) => {
@@ -383,7 +383,7 @@ impl ResourceTable {
     /// 実行を終えるとき、表に残った OS の資源を閉じる（言語の解放ではない。失敗は報告しない）。
     pub fn close_all_silently(&mut self) {
         // 言語の release（書き出しなど）を呼ばない。実行終了後の返却も同じく破棄する
-        // （設計書 02-09「リソースの追跡」）。
+        // （設計書 02-09「Resource tracking」）。
         self.release_jobs.clear();
         self.entries.clear();
         self.attachments.clear();

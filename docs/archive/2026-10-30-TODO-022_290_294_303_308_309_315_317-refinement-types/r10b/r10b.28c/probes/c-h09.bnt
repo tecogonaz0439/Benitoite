@@ -1,0 +1,12 @@
+function apply[T](f: function(x: T) -> Unit, x: T) -> Unit
+  f(x: x)
+end function
+function pos(x: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function g() -> Unit
+  apply(f: pos, x: -1)
+end function
+function main() -> Unit
+  ()
+end function

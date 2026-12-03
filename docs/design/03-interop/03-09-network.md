@@ -1,48 +1,48 @@
-# ネットワークのモジュール
+# Network modules
 
-## 目的と範囲
+## Purpose and scope
 
-`Benitoite.Network` の下のネットワークの操作を行うモジュールの範囲、型、関数、エフェクトを定める。初回リリース版のモジュールは `Benitoite.Network.Http` だけである。
+Specifies the scope, types, functions, and effects of modules performing network operations under `Benitoite.Network`. In the first release, the only module is `Benitoite.Network.Http`.
 
-初回リリース版は実行時の権限制御を持たず、ネットワークの操作の許可を調べない（[エフェクト](../01-spec/01-07-effects.md)の「エフェクトの型と権限制御の区別」）。
+The first release has no runtime permission control and does not check permissions for network operations ("Distinguishing effect types from permission control" in [Effects](../01-spec/01-07-effects.md)).
 
-## 前提
+## Background
 
-エフェクトとハンドラは[エフェクト](../01-spec/01-07-effects.md)で、リソースの型と `with` は[リソース管理](../01-spec/01-10-resources.md)で、タスクと `TaskGroup` は[並行処理](../01-spec/01-11-concurrency.md)で定める。IO を行うモジュールは[IO のモジュール](03-07-io-modules.md)で、JSON の値の型 `Json.Value` は[テキストとデータの処理](03-08-text-and-data.md)で定める。
+Effects and handlers are specified in [Effects](../01-spec/01-07-effects.md), resource types and `with` in [Resource management](../01-spec/01-10-resources.md), and tasks and `TaskGroup` in [Concurrency](../01-spec/01-11-concurrency.md). Modules performing IO are specified in [IO modules](03-07-io-modules.md), and JSON value type `Json.Value` in [Text and data processing](03-08-text-and-data.md).
 
-## 仕様
+## Specification
 
-【決定】ネットワークの失敗値 `NetworkError` は、`Benitoite.Trait` の `Show` 実装で `NetworkError.message` の文字列をそのまま表示する。`try Http.get(url) or die` の原因にもこの実装を使い、失敗値を String へ変換するだけの `Result.mapError` は必要としない。終了には Process.Exit が加わる（[標準ライブラリ](03-06-stdlib.md#標準の型クラス初回リリース版)、[エラー処理](../01-spec/01-09-errors.md#失敗時に終了する処置)）。
+[Decision] The network failure value `NetworkError` displays `NetworkError.message` directly via its `Show` implementation in `Benitoite.Trait`. The cause of `try Http.get(url) or die` also uses this implementation, so `Result.mapError` solely to convert the failure value to `String` is unnecessary. Termination adds `Process.Exit` ("Standard type classes (first release)" in [Standard library](03-06-stdlib.md#standard-type-classes-first-release), "Termination action on failure" in [Error handling](../01-spec/01-09-errors.md#termination-action-on-failure)).
 
-関数一覧の表の `f(a, b)` は、関数とパラメータを示す記法である。実際のコードでは、複数の引数を取る通常の関数は宣言のパラメータ名を付けて名前付きで呼ぶ。
+The notation `f(a, b)` in function tables shows functions and their parameters. In actual code, ordinary functions taking multiple arguments are called with named arguments using their declared parameter names.
 
-### モジュールとエフェクト
+### Modules and effects
 
-【決定】ネットワークの操作を行うモジュールは、`Benitoite.IO` ではなく `Benitoite.Network` の下に置き、import しなければ使えない。`Benitoite.Network.Http` は、次の二つの組み込みのエフェクトを宣言する。
+[Decision] Modules performing network operations reside under `Benitoite.Network` rather than `Benitoite.IO` and cannot be used without `import`. `Benitoite.Network.Http` declares the following two built-in effects:
 
-| エフェクト | 表す操作 |
+| Effect | Operations represented |
 |---|---|
-| `Http.Listen` | 接続の待ち受け、要求の受け付けと応答 |
-| `Http.Connect` | HTTP のサーバへの接続と、要求の送信 |
+| `Http.Listen` | Listening for connections, accepting requests, and sending responses |
+| `Http.Connect` | Connecting to HTTP servers and sending requests |
 
-- エフェクトの名前は、`import Benitoite.Unofficial.Network.Http` で取り込んだときの書き方である。
-- 初回リリース版では、`Benitoite.Network.Http` は非公式のモジュールであり、`import Benitoite.Unofficial.Network.Http` と書いて取り込む（[標準ライブラリ](03-06-stdlib.md)の「標準のモジュールと非公式のモジュール（初回リリース版）」）。取り込んだ後の書き方（`Http.get`、`uses Http.Connect`）は変わらない。本章は、`Unofficial` を挟まない名前で書く。
-- ネットワークのエフェクトは `IO.All` に含まれない。理由: ネットワークの操作は、スクリプトを動かす機械の外の資源に触れ、機械の中の操作とは影響の及ぶ範囲が異なる。IO とネットワークの両方を使う関数は `uses IO.All, Http.Connect` のように書く。
-- ネットワークの操作も IO 実行器を通し、ハンドラで処理でき、どのハンドラも処理しなければ処理系が実際に行う（[エフェクト](../01-spec/01-07-effects.md)）。
+- These effect names are the forms used after importing with `import Benitoite.Unofficial.Network.Http`.
+- In the first release, `Benitoite.Network.Http` is an unofficial module imported via `import Benitoite.Unofficial.Network.Http` ("Standard modules and unofficial modules (first release)" in [Standard library](03-06-stdlib.md)). Usage after importing (`Http.get`, `uses Http.Connect`) is unchanged. This chapter refers to the module without `Unofficial`.
+- Network effects are excluded from `IO.All`. Rationale: Network operations touch resources outside the machine running the script, with a different impact range from local operations. Functions using both IO and network write `uses IO.All, Http.Connect`.
+- Network operations also go through the IO executor, can be handled by handlers, and are performed by the language implementation when unhandled by any handler ([Effects](../01-spec/01-07-effects.md)).
 
-### 範囲
+### Scope
 
-【決定】`Benitoite.Network.Http` に、HTTP/1.1 のサーバとクライアントを入れる。
+[Decision] `Benitoite.Network.Http` includes an HTTP/1.1 server and client.
 
-- サーバは TLS を扱わない。手元の機械の中や、TLS を終端するリバースプロキシの後ろで動かす使い方を対象とする。
-- クライアントは、`http` と `https` の URL を扱う。
-- TCP と UDP の待ち受けと接続、WebSocket、HTTP/2 は、初回リリース版に入れない。
+- The server does not handle TLS; it targets use on the local machine or behind a TLS-terminating reverse proxy.
+- The client handles `http` and `https` URLs.
+- TCP/UDP listening and connections, WebSocket, and HTTP/2 are excluded from the first release.
 
-### 要求と応答の型
+### Request and response types
 
-【決定】`Http.RequestIn` は、端点の範囲を添字に持つ組み込みの不透明型であり、型注釈で利用できる。裸の `Http.RequestIn` は Top、`Http.RequestIn["api.example", 443]` はホストとポートを組にした一つの範囲を表す。型引数と複数の範囲は持たない。利用者による構築・更新・表現のパターン・自動アクセサは認めない。添字の不変性と照合の制限は[型システム](../01-spec/01-06-type-system.md#範囲付きの不透明標準型)に従う。
+[Decision] `Http.RequestIn` is a built-in opaque type indexed by an endpoint range, usable in type annotations. Bare `Http.RequestIn` denotes `Top`, and `Http.RequestIn["api.example", 443]` denotes a single range pairing host and port. It has no type arguments and cannot take multiple ranges. User construction, updates, representation patterns, and auto-generated accessors are disallowed. Index invariance and matching restrictions follow "Scoped opaque standard types" in [Type system](../01-spec/01-06-type-system.md#scoped-opaque-standard-types).
 
-【方針】要求と応答を、次のレコードで表す。どれも `Benitoite.Network.Http` の型であり、フィールドは `Http.Request.path(request)` のように取り出す。
+[Provisional] Requests and responses are represented by the following records. All belong to `Benitoite.Network.Http`, and fields are accessed as `Http.Request.path(request)`.
 
 ```text
 record Request
@@ -68,40 +68,40 @@ record ClientRequest
 end record
 ```
 
-- `Request` はサーバが受け付けた要求、`Response` はサーバが返す応答とクライアントが受け取った応答、`ClientRequest` はクライアントが送る要求である。
-- `Request` の `method` は、受け付けた要求の方法の名前（`"GET"` など）をそのまま入れる。`path` は、要求の対象のうち `?` より前の部分であり、パーセント符号化を戻さない。絶対形は後述の規則で変換し、パスもクエリもない `OPTIONS` の絶対形では `path` を `*` とする。`query` は、`?` より後の部分を `&` と `=` で区切り、パーセント符号化を戻した組の並びである。`+` は空白に戻す。
-- 【方針】`query` の細部は次のとおりとする。パーセント符号化を戻せないもの（`%` の後が 16 進の 2 桁でないもの。`?q=%G0` や末尾の `%`）は、その `%` だけを受け取った字面のまま残し、同じ項目のほかの `%XX` と `+` は戻す（`b%20%G0` は `b %G0`）。`=` のない項目（`?a`）は、値が空の文字列の組とする。空の項目（`?a&&b` の間）は飛ばし、`=` が二つ以上ある項目（`?a=b=c`）は最初の `=` で名前と値に分ける。`?` だけの要求の対象と、`?` のない要求の対象では、`query` を空のリストとする。戻した結果が正しい UTF-8 でないクエリは、後述の「サーバの接続と要求の読み方」のとおり、HTTP として正しくない要求として扱う。
-- 受け付けた要求と受け取った応答の `headers` は、名前を小文字にそろえ、受け取った順に並べる。同じ名前の組が複数あれば、すべて残す。ただし、クライアントが受け取った応答の `headers` は、名前ごとにまとめた順（同じ名前の値どうしは受け取った順）でもよい。
-- 本体は `Bytes` で表す。文字列との変換は `String.fromUTF8`・`String.toUTF8` で行う（[標準ライブラリ](03-06-stdlib.md)）。
-- 受け付ける要求の本体の大きさには上限を設け、上限を超える要求には、処理系が状態コード 413 の応答を返す。【方針】上限は 16 MiB（16,777,216 バイト）とする。
+- `Request` is a request accepted by the server, `Response` is a response sent by the server or received by the client, and `ClientRequest` is a request sent by the client.
+- `method` of `Request` holds the received request's method name (`"GET"`, etc.) verbatim. `path` is the part of the request target before `?` without percent-decoding; absolute-form targets are converted by the rules below, and absolute-form `OPTIONS` without path or query sets `path` to `*`. `query` splits the part after `?` on `&` and `=`, returning percent-decoded pairs with `+` converted to space.
+- [Provisional] Details of `query` are as follows. Undecodable percent sequences (`%` not followed by two hex digits, such as `?q=%G0` or trailing `%`) leave that `%` verbatim while decoding other `%XX` and `+` in the same item (`b%20%G0` yields `b %G0`). Items without `=` (`?a`) form pairs with empty string values. Empty items (between `&&` in `?a&&b`) are skipped, and items with multiple `=` (`?a=b=c`) split into name and value at the first `=`. Request targets with only `?` or no `?` yield an empty `query` list. A query whose decoded result is not valid UTF-8 is treated as a malformed HTTP request per "Server connections and reading requests" below.
+- `headers` of accepted requests and received responses normalize names to lowercase and preserve received order, keeping all duplicate names. However, `headers` of responses received by the client may be grouped by name (preserving received order among values of the same name).
+- Bodies are represented as `Bytes`; convert to and from strings with `String.fromUTF8` and `String.toUTF8` ([Standard library](03-06-stdlib.md)).
+- Accepted request bodies have a size limit; requests exceeding it receive a 413 response from the language implementation. [Provisional] The limit is 16 MiB (16,777,216 bytes).
 
-### サーバ
+### Server
 
-【方針】サーバは、待ち受けのリソースの層と、要求から応答への関数を渡す `Http.serve` の二層で提供する。
+[Provisional] The server is provided in two layers: a listening resource layer and `Http.serve`, which takes a request-to-response handler function.
 
-| 関数 | 型 | 振る舞い |
+| Function | Type | Behavior |
 |---|---|---|
-| `Http.serve(host, port, handler)` | `function[effect E](host: String, port: Integer, handler: function(request: Http.Request) -> Http.Response uses E) -> Result[Unit, NetworkError] uses Http.Listen, State, E` | `host` の `port` で待ち受け、受け付けた要求ごとにタスクを起動して `handler` を呼び、その値を応答として返す。待ち受けを始められないとき、または `Http.accept` が失敗を返したとき（待ち受けを続けられないとき）に `Result.Error` を返して終わる |
-| `Http.listen(host, port)` | `function(host: String, port: Integer) -> Result[Http.Listener, NetworkError] uses Http.Listen` | `host` の `port` で待ち受けを始める |
-| `Http.listenerPort(listener)` | `function(listener: Http.Listener) -> Integer uses Http.Listen` | 待ち受けているポートの番号 |
-| `Http.accept(listener)` | `function(listener: Http.Listener) -> Result[Http.Exchange, NetworkError] uses Http.Listen` | 次の要求を待ち、受け付ける。待つ間は、ほかのタスクを進める（[並行処理](../01-spec/01-11-concurrency.md)）。一つの接続だけの失敗と資源の不足では失敗を返さない（後述の「失敗の種類」） |
-| `Http.requestOf(exchange)` | `function(exchange: Http.Exchange) -> Http.Request` | 受け付けた要求。純粋な関数である |
-| `Http.respond(exchange, response)` | `function(exchange: Http.Exchange, response: Http.Response) -> Result[Unit, NetworkError] uses Http.Listen` | 応答を送る |
-| `Http.closeListener(listener)` | `function(listener: Http.Listener) -> Result[Unit, NetworkError] uses State` | 待ち受けをやめる |
-| `Http.closeExchange(exchange)` | `function(exchange: Http.Exchange) -> Result[Unit, NetworkError] uses State` | 応答を一バイトも送っていなければ、総時間 3 秒を上限として状態コード 500 の応答を送ってから接続を閉じる。応答を書きかけていれば、続きを送らずに接続を閉じる。書き込みや接続を閉じる処理が失敗すれば、`Result.Error` を返しうる |
+| `Http.serve(host, port, handler)` | `function[effect E](host: String, port: Integer, handler: function(request: Http.Request) -> Http.Response uses E) -> Result[Unit, NetworkError] uses Http.Listen, State, E` | Listens on `host`:`port`, spawns a task per accepted request to call `handler`, and sends its return value as the response; returns `Result.Error` and ends if listening cannot start or `Http.accept` returns a failure (cannot continue listening) |
+| `Http.listen(host, port)` | `function(host: String, port: Integer) -> Result[Http.Listener, NetworkError] uses Http.Listen` | Starts listening on `host`:`port` |
+| `Http.listenerPort(listener)` | `function(listener: Http.Listener) -> Integer uses Http.Listen` | Port number being listened on |
+| `Http.accept(listener)` | `function(listener: Http.Listener) -> Result[Http.Exchange, NetworkError] uses Http.Listen` | Waits for and accepts the next request; advances other tasks while waiting ([Concurrency](../01-spec/01-11-concurrency.md)); does not return failure for single-connection failures or OS resource shortage ("Failure kinds" below) |
+| `Http.requestOf(exchange)` | `function(exchange: Http.Exchange) -> Http.Request` | The accepted request; pure function |
+| `Http.respond(exchange, response)` | `function(exchange: Http.Exchange, response: Http.Response) -> Result[Unit, NetworkError] uses Http.Listen` | Sends a response |
+| `Http.closeListener(listener)` | `function(listener: Http.Listener) -> Result[Unit, NetworkError] uses State` | Stops listening |
+| `Http.closeExchange(exchange)` | `function(exchange: Http.Exchange) -> Result[Unit, NetworkError] uses State` | If not a single byte of response has been sent, sends a 500 response within a 3-second total timeout before closing the connection; if partially written, closes without sending the rest; can return `Result.Error` if writing or closing fails |
 
-- `Http.Listener` と `Http.Exchange` はリソースの型である（[リソース管理](../01-spec/01-10-resources.md)）。`with` で束縛したときの解放は、それぞれ `Http.closeListener` と `Http.closeExchange` と同じ処理である。この二つの関数は、`Http.Listen` の操作ではなく、`State` を型に持つ組み込みの関数であり、ハンドラで処理できない。解放のエフェクトは `State` である。
-- 【方針】`Http.Exchange` の解放では、応答を一バイトも送っていないときだけ状態コード 500 を送る。書き込みの総時間の上限は 3 秒とし、部分書き込みや中断された書き込みをやり直しても期限を延ばさない。期限を超えるか書き込みに失敗したときは、接続を閉じる。応答を書きかけているときは、続きを送らずに接続を shutdown して閉じる。実行時エラーや中断の要求などの止める手順では、500 の送信も、既に始めた解放の完了の待ちも行わず、接続を shutdown して閉じる（[ランタイム](../02-impl/02-09-runtime.md)の「リソースの追跡」）。
-- 【決定】`Http.Exchange` の解放の失敗は、実行時エラーにせず、報告もしない（[リソース管理](../01-spec/01-10-resources.md)の「解放の失敗」の例外）。クライアントが接続を切っても、`with` を抜けるときの解放でサーバが止まることはない。解放の失敗を調べるときは、`Http.closeExchange` を呼んで `Result` を調べる。`Http.Listener` の解放の失敗は、ほかのリソースの型と同じく実行時エラーとする。
-- `Http.requestOf` は、受け付けた要求を返す。要求は受け付けた時点で読み終えているので、この関数は外部に作用する操作を行わない。【方針】解放した後（解放を始めた後を含む）の `Http.Exchange` に対する `Http.requestOf` と `Http.respond` は、実行時エラー（解放したリソースの使用）とする。処理系は、受け付けた要求の内容を `Http.Exchange` の解放のときに手放す。解放の後にも要求を使うときは、解放の前に `Http.requestOf` で値を得ておく。
-- `host` は、待ち受けるアドレスか名前（`"127.0.0.1"`、`"localhost"`、`"0.0.0.0"` など）である。`port` が 0 なら、OS が空いているポートを選ぶ。選ばれたポートは `Http.listenerPort` で調べる。`port` が 0 以上 65535 以下でなければ、実行時エラーとする。
-- 一つの `Http.Exchange` に `Http.respond` を二度呼ぶと、実行時エラーとする。
-- 【決定】`Http.respond` は、応答の `status` が 200 以上 599 以下でなければ実行時エラー（引数の定義域の外）とする。1xx の状態コードも実行時エラーである。理由: `Http.respond` は一つの `Http.Exchange` に一度しか応答できず、1xx は最終の応答にならない（RFC 9110 §15.2、RFC 9112 §6.3）。状態コードはスクリプトが決めるもので、要求を送る相手には選べないので、止めて知らせてよい。応答の本体の有無と `content-length` は、処理系が後述の「サーバの接続と要求の読み方」の規則で決める。
-- `Http.respond` は、応答を一度だけ検査して組み立てる。書き込みを待って再開したときは、組み立てた応答の続きを書き、検査と組み立てをやり直さない。
-- `handler` の中で実行時エラーが起きたときは、ほかのタスクと同じく、プログラム全体を止める（[並行処理](../01-spec/01-11-concurrency.md)の「失敗と停止」）。要求の処理の失敗を応答で表すときは、`handler` が状態コード 500 などの応答を返す。
-- `handler` は、`Http.serve` が起動したタスクの中で呼ぶ。そのため、`Http.serve` の呼び出しを囲む `handle` で `handler` のエフェクトを処理するときは、その操作の節を末尾で再開する節にしなければならない。そうでない節は、実行せずに実行時エラー（引き継いだハンドラの節の誤り）とする（[並行処理](../01-spec/01-11-concurrency.md)）。
+- `Http.Listener` and `Http.Exchange` are resource types ([Resource management](../01-spec/01-10-resources.md)). Release when bound with `with` performs the same processing as `Http.closeListener` and `Http.closeExchange`, respectively. These two functions are built-in functions with effect `State` rather than `Http.Listen` operations and cannot be handled by handlers. The effect of release is `State`.
+- [Provisional] Releasing `Http.Exchange` sends status 500 only when zero response bytes have been sent, with a 3-second total write timeout that is not extended on partial or interrupted writes; on timeout or write failure, it closes the connection. If a response is partially written, it shuts down and closes the connection without sending the rest. During the shutdown procedure on runtime errors, interrupt requests, etc., it neither sends 500 nor waits for an already-started release to complete, shutting down and closing the connection ("Resource tracking" in [Runtime](../02-impl/02-09-runtime.md)).
+- [Decision] Release failure of `Http.Exchange` is neither a runtime error nor reported (an exception to "Release failure" in [Resource management](../01-spec/01-10-resources.md)). Even if a client disconnects, releasing on `with` exit never halts the server. To inspect release failures, call `Http.closeExchange` and inspect its `Result`. Release failure of `Http.Listener` is a runtime error like other resource types.
+- `Http.requestOf` returns the accepted request. Because the request was fully read on accept, this function performs no external operation. [Provisional] Calling `Http.requestOf` or `Http.respond` on a released `Http.Exchange` (including after release has started) is a runtime error (use of a released resource). The language implementation drops the accepted request contents upon releasing `Http.Exchange`; to use the request after release, extract it beforehand with `Http.requestOf`.
+- `host` is the listening address or name (`"127.0.0.1"`, `"localhost"`, `"0.0.0.0"`, etc.). If `port` is 0, the OS chooses a free port, queryable via `Http.listenerPort`. `port` outside 0 through 65535 inclusive is a runtime error.
+- Calling `Http.respond` twice on the same `Http.Exchange` is a runtime error.
+- [Decision] `Http.respond` is a runtime error (argument out of domain) if `status` is not between 200 and 599 inclusive; 1xx status codes are also runtime errors. Rationale: `Http.respond` can respond only once per `Http.Exchange`, and 1xx is not a final response (RFC 9110 §15.2, RFC 9112 §6.3). Because the script chooses the status code rather than the requester, execution may halt to report it. Presence of response body and `content-length` are determined by the language implementation per the rules in "Server connections and reading requests" below.
+- `Http.respond` validates and builds the response once; when resumed after waiting for writes, it continues writing the built response without re-validating or rebuilding.
+- A runtime error inside `handler` halts the entire program just like in other tasks ("Failure and shutdown" in [Concurrency](../01-spec/01-11-concurrency.md)). To represent request-handling failures as responses, have `handler` return a response such as status 500.
+- `handler` runs inside a task spawned by `Http.serve`. Therefore, when an enclosing `handle` around `Http.serve` handles an effect of `handler`, that operation's clause must be a tail-resumptive clause; non-tail-resumptive clauses are runtime errors (invalid inherited handler clause) without executing ([Concurrency](../01-spec/01-11-concurrency.md)).
 
-【方針】`Http.serve` は、標準ライブラリのソースで、次のように書く。受け付けを繰り返し、要求ごとに `TaskGroup.spawn` でタスクを起動する。`TaskGroup.open()` は `with` の束縛の式としてだけ書ける。受け付けに失敗すると `try` で `serveLoop` を終え、`with` を抜けるときに、起動したタスクがすべて終わるのを待つ。
+[Provisional] `Http.serve` is written in standard library source as follows: it loops accepting requests and spawns a task per request via `TaskGroup.spawn`. `TaskGroup.open()` can be written only as a `with` binding expression. When accept fails, `try` exits `serveLoop`, and leaving `with` waits for all spawned tasks to finish.
 
 ```text
 public function serve[effect E](host: String, port: Integer, handler: function(request: Request) -> Response uses E) -> Result[Unit, NetworkError] uses Listen, State, E
@@ -122,51 +122,51 @@ function serveLoop[effect E](listener: Listener, group: TaskGroup, handler: func
 end function
 ```
 
-### サーバの接続と要求の読み方
+### Server connections and reading requests
 
-【方針】HTTP のサーバの接続と、要求の読み方は次のとおりとする。
+[Provisional] HTTP server connections and request reading work as follows:
 
-- 一つの接続では、一つの要求だけを受け付ける。応答を送った後か、`Http.Exchange` を解放するときに、接続を閉じる。
-- 【決定】処理系が要求を拒んで返す 400・413・431 の応答は、書き終えたら送信の側だけを閉じ、要求の残りを読み捨てる。相手が送信の側を閉じるか、読み捨てた量が 1 MiB（1,048,576 バイト）を超えるか、応答を書き終えてから 2 秒に達したら、接続を閉じる。読み書きの失敗でも閉じる。この処理は `Http.accept` を呼んでいる間にだけ進み、呼ばない間は期限を過ぎても閉じない。応答を書き終えるまでの時間には上限を設けない。`Http.Exchange` の応答と解放には、この閉じ方を当てない。理由: [RFC 9112 §9.6](https://www.rfc-editor.org/rfc/rfc9112.html#section-9.6) の段階的な閉じ方に従い、拒否した要求の未読の残りによる TCP の RST で、相手が最後の応答を失う可能性を減らす。[RFC 1122 §4.2.2.13](https://www.rfc-editor.org/rfc/rfc1122.html#section-4.2.2.13) は、閉じた後に読み続けられない実装で、未読のデータを残して閉じるか、閉じた後にデータが届く場合に、RST を送ることを勧める。
-- 【決定】HTTP/1.1 の要求は、`Host` のヘッダをちょうど一つ持たなければならない。`Host` がない HTTP/1.1 の要求と、版によらず `Host` が二つ以上ある要求は、HTTP として正しくない要求として扱う（状態コード 400）。`Host` の値は、英数字と `-._~!$&'()*+,;=:[]%` の文字だけからなるかを確かめ、ほかの文字を含めば同じく 400 とする。空の値は受け付ける。HTTP/1.0 の要求は `Host` を持たなくてよい。理由: RFC 9112 §3.2 は、`Host` のない HTTP/1.1 の要求と二つ以上ある要求を 400 で拒むことを求める。処理系は `Host` を使わず `handler` に渡すだけなので、区切りの文字や空白を入れさせないことに検査を絞り、RFC 3986 の厳密な解析はしない。
-- 要求の対象が絶対形（`GET http://example.com/path?q=1`）のときは、scheme（`http://`・`https://`）と authority を外し、起点からのパス（`/path?q=1`）にして `path` と `query` を作る。authority の後にパスがなければ `/` とする。ただし、方法が `OPTIONS`（大文字と小文字を区別する）で、authority の後にパスもクエリの部分もなければ、`path` を `*`、`query` を空のリストとする（`OPTIONS http://example.org:8001`）。`OPTIONS http://h/`・`OPTIONS http://h?x=1`・`OPTIONS http://h?` の `path` は `/` のままである。authority が空のとき、`@`（userinfo）を含むとき、`Host` と同じ文字の集まりの外の文字を含むときは、400 とする。理由: [RFC 9112 §3.2.2](https://www.rfc-editor.org/rfc/rfc9112.html#section-3.2.2) はサーバが絶対形を受け付けることを求め、外さないと `Http.pathSegments` が対象を正しく分けられない。パスもクエリもない `OPTIONS` の絶対形は、同 §3.3 で `OPTIONS *` と同じ対象 URI を表すので、同 §3.2.4 の最後の中継による変換と同じ結果を `handler` に渡す。空の authority と userinfo は RFC 9110 §4.2.1・§4.2.4 が拒むよう求める。
-- 【決定】要求の対象が `#` を含めば、形を問わず状態コード 400 の応答を返し、`handler` に渡さない。`%23` は受け付け、`path` の符号化は戻さない。理由: [RFC 9112 §3.2.1・§3.2.2](https://www.rfc-editor.org/rfc/rfc9112.html#section-3.2.1) の起点形・絶対形の文法は断片を許さず、authority 形（[§3.2.3](https://www.rfc-editor.org/rfc/rfc9112.html#section-3.2.3)）と `*` の形（[§3.2.4](https://www.rfc-editor.org/rfc/rfc9112.html#section-3.2.4)）の文法も `#` を含まない。同 §3.2 は文法に合わない要求の行を 400 か符号化した対象への 301 で拒み、黙って直して処理しないことを勧める。このため、処理系は変換前の対象を検査して 400 を返す。
-- 【決定】要求の対象として、`/` で始まる起点形（`//a` を含む）、`http://`・`https://` で始まる絶対形（scheme は大文字と小文字を区別しない）、方法が `OPTIONS` のときの `*` だけの形、方法が `CONNECT` のときの authority 形を受け付ける。方法は大文字と小文字を区別し、`CONNECT` は authority 形だけを受け付ける。authority 形は最後の `:` で host と port に分け、host が空でなく `Host` と同じ文字の集まりに合い、port が 1 桁以上の ASCII の数字で、値が 0〜65535 のときに受け付ける。それ以外の形は状態コード 400 とし、`handler` に渡さない。理由: [RFC 9112 §3.2・§3.2.1〜§3.2.4](https://www.rfc-editor.org/rfc/rfc9112.html#section-3.2) が対象の形を定め、同 [§3.2.3](https://www.rfc-editor.org/rfc/rfc9112.html#section-3.2.3)・[§3.2.4](https://www.rfc-editor.org/rfc/rfc9112.html#section-3.2.4) が authority 形を `CONNECT`、`*` の形を `OPTIONS` に限り、[RFC 9110 §9.3.6](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.3.6) が `CONNECT` の対象を host と port だけに限り、空か正しくない port の拒否を求める。port 0 を受け付けるかは `handler` に委ねる。host は `Host` と同じく文字の集まりだけを確かめ、[RFC 3986 §3.2.2](https://www.rfc-editor.org/rfc/rfc3986.html#section-3.2.2) の uri-host より緩い検査とし、厳密な解析はしない。
-- 【決定】変換前の要求の対象が `"`・`<`・`>` か 0x80 以上のバイトを含めば、形を問わず状態コード 400 とし、`handler` に渡さない。`[`・`]`・`\`・`^`・`` ` ``・`{`・`|`・`}` と、`%` の後が 16 進の 2 桁でない場合は、起点形と絶対形のパスとクエリで受け付ける。理由: [RFC 3986 §2〜§3.4](https://www.rfc-editor.org/rfc/rfc3986.html#section-2) の文法と [WHATWG URL Standard の符号化の集合](https://url.spec.whatwg.org/#percent-encoded-bytes) のどちらでも、拒む文字はパスとクエリに生で現れない。後者では `[` などは少なくともクエリに生で残りうるため、その文字はパスでも受け付け、`%` は後述のクエリの読み方に従う。
-- 要求の本体は、`content-length` と `transfer-encoding: chunked` のどちらでも読む。どちらもなければ、本体を空とする。両方があるとき、または形が正しくないときは、HTTP として正しくない要求として扱う（後述の「失敗の種類」の、状態コード 400 の応答）。
-- 要求の頭（要求の行とヘッダ）の大きさの上限を 64 KiB（65,536 バイト）、ヘッダの数の上限を 100 とする。どちらかを超えた要求には、処理系が状態コード 431 の応答を返し、`Http.accept` は失敗を返さずに次の要求を待つ。chunked の本体の後のトレーラも、頭のヘッダと同じ解析と同じ大きさと数の上限で確かめ（形が正しくなければ 400、上限を超えれば 431）、内容は捨てる。
-- `Host` の誤りと形の正しくないヘッダ（二つの `content-length` など）は、本体の大きさの上限（状態コード 413）より先に判定する。
-- 【決定】HTTP/1.1 の要求が `Expect: 100-continue` を持ち、本体を読む必要があり（`transfer-encoding: chunked` か、`content-length` が 0 より大きい）、頭を読んだ時点で本体のバイトをまだ受け取っていなければ、処理系は本体を読む前に `HTTP/1.1 100 Continue` を送る。100 を書き切るまで、続きを読まない。HTTP/1.0 の要求の `Expect` は無視する。理由: RFC 9110 §10.1.1 は、本体を待たずに 100 か最終の応答を送ることを求める。本体のバイトを既に受け取っていれば 100 を省いてよい。
-- ヘッダの値か、パーセント符号化を戻したクエリが、正しい UTF-8 でない要求は、HTTP として正しくない要求として扱う（状態コード 400）。
-- 【決定】`Http.respond` の応答の `headers` で、名前が RFC 9110 の token の文字以外を含むか、値が制御文字（水平タブを除く 0x00〜0x1F と 0x7F。CR・LF・NUL を含む）を含むときは、送る前に実行時エラー（引数の定義域の外）とする。値に許すのは、水平タブ、見える文字（0x21〜0x7E）、空白、0x80 以上のバイトである。
-- 応答の区切りと接続のヘッダは処理系が決める。応答の `headers` の `content-length`・`connection`・`transfer-encoding`・`trailer`・`keep-alive`・`proxy-connection`・`te`・`upgrade` と、利用者の `connection` の値に挙げた名前のヘッダは送らず、処理系が `connection: close` と、次の表の `content-length` を付ける。名前は大文字と小文字を区別しない。`connection` が複数あればすべての値を読み、各値をカンマで区切り、各要素の前後の空白と水平タブ（OWS）を除く。空の要素は飛ばす。理由: 処理系は本体を chunked で送らないので、`transfer-encoding` を残すと `content-length` と両方を持つ応答になり、本体の区切りが壊れる（RFC 9112 §6.2・§6.3）。接続を必ず閉じ、プロトコルを切り替えないため、接続ごとのヘッダも実際と食い違うので除く（[RFC 9110 §7.6.1・§7.8](https://www.rfc-editor.org/rfc/rfc9110.html#section-7.6.1)）。
-- 【決定】応答の本体と `content-length` は、要求の方法と状態コードから、次の表の上の行から順に当てて決める。本体を送らない場合に `Http.respond` に渡した空でない本体は、実行時エラーにせず捨てる。
+- Each connection accepts only one request and closes after sending the response or releasing `Http.Exchange`.
+- [Decision] For 400, 413, and 431 responses returned by the language implementation when rejecting a request, after finishing writing the response it shuts down only the write half and drains remaining request bytes. It closes the connection when the peer closes its write half, drained bytes exceed 1 MiB (1,048,576 bytes), or 2 seconds elapse after finishing writing the response (or on read/write error). This draining progresses only while `Http.accept` is being called; when not called, connections do not close even past the deadline. No timeout is imposed on finishing writing the response. This closing behavior is not applied to `Http.Exchange` responses or releases. Rationale: Follows graceful shutdown in [RFC 9112 §9.6](https://www.rfc-editor.org/rfc/rfc9112.html#section-9.6) to reduce the chance of TCP RST from unread rejected request bytes causing the peer to lose the final response. [RFC 1122 §4.2.2.13](https://www.rfc-editor.org/rfc/rfc1122.html#section-4.2.2.13) recommends sending RST when closing with unread data or receiving data after close on implementations that cannot continue reading.
+- [Decision] An HTTP/1.1 request must have exactly one `Host` header. HTTP/1.1 requests missing `Host` and requests of any version with two or more `Host` headers are treated as malformed HTTP requests (status 400). `Host` values are checked to consist solely of ASCII alphanumerics and `-._~!$&'()*+,;=:[]%`, returning 400 if any other character appears; empty values are accepted. HTTP/1.0 requests may omit `Host`. Rationale: RFC 9112 §3.2 requires rejecting HTTP/1.1 requests with missing or multiple `Host` headers with 400. Because the language implementation passes `Host` through to `handler` without using it, validation is narrowed to disallowing delimiters and whitespace rather than full RFC 3986 parsing.
+- For absolute-form request targets (`GET http://example.com/path?q=1`), the scheme (`http://`, `https://`) and authority are stripped to obtain the origin-form path (`/path?q=1`) for building `path` and `query`, using `/` if no path follows the authority. However, when the method is `OPTIONS` (case-sensitive) and neither path nor query follows the authority (`OPTIONS http://example.org:8001`), `path` is `*` and `query` is empty; `OPTIONS http://h/`, `OPTIONS http://h?x=1`, and `OPTIONS http://h?` keep `path` as `/`. Empty authority, `@` (userinfo), or characters outside the `Host` character set return 400. Rationale: [RFC 9112 §3.2.2](https://www.rfc-editor.org/rfc/rfc9112.html#section-3.2.2) requires servers to accept absolute-form targets, and without stripping, `Http.pathSegments` would mis-split them. Absolute-form `OPTIONS` without path or query denotes the same target URI as `OPTIONS *` (§3.3), giving `handler` the same result as final-intermediary translation (§3.2.4). RFC 9110 §4.2.1 and §4.2.4 require rejecting empty authority and userinfo.
+- [Decision] Request targets containing `#` receive status 400 regardless of form and are not passed to `handler`. `%23` is accepted without decoding `path`. Rationale: The grammars for origin-form and absolute-form in [RFC 9112 §3.2.1 and §3.2.2](https://www.rfc-editor.org/rfc/rfc9112.html#section-3.2.1) disallow fragments, and authority-form ([§3.2.3](https://www.rfc-editor.org/rfc/rfc9112.html#section-3.2.3)) and the `*` form ([§3.2.4](https://www.rfc-editor.org/rfc/rfc9112.html#section-3.2.4)) also exclude `#`. §3.2 advises rejecting syntactically invalid request-lines with 400 or a 301 to the encoded target rather than silently fixing them, so the language implementation validates the raw target and returns 400.
+- [Decision] Accepted request target forms are origin-form starting with `/` (including `//a`), absolute-form starting with `http://` or `https://` (scheme case-insensitive), asterisk-form `*` when method is `OPTIONS`, and authority-form when method is `CONNECT`. Methods are case-sensitive, and `CONNECT` accepts only authority-form. Authority-form splits on the last `:` into host and port, accepted when host is non-empty and matches the `Host` character set and port is one or more ASCII digits with value 0–65535. All other forms return status 400 without reaching `handler`. Rationale: [RFC 9112 §3.2 and §3.2.1–§3.2.4](https://www.rfc-editor.org/rfc/rfc9112.html#section-3.2) define target forms, [§3.2.3](https://www.rfc-editor.org/rfc/rfc9112.html#section-3.2.3) and [§3.2.4](https://www.rfc-editor.org/rfc/rfc9112.html#section-3.2.4) restrict authority-form to `CONNECT` and `*` to `OPTIONS`, and [RFC 9110 §9.3.6](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.3.6) restricts `CONNECT` targets to host and port and requires rejecting empty or invalid ports. Whether to accept port 0 is left to `handler`. Host validation checks only the character set like `Host`, looser than RFC 3986 §3.2.2 `uri-host` ([RFC 3986 §3.2.2](https://www.rfc-editor.org/rfc/rfc3986.html#section-3.2.2)) without strict parsing.
+- [Decision] Raw request targets containing `"`, `<`, `>`, or bytes >= 0x80 return status 400 regardless of form without reaching `handler`. `[`, `]`, `\`, `^`, `` ` ``, `{`, `|`, `}`, and `%` not followed by two hex digits are accepted in paths and queries of origin-form and absolute-form targets. Rationale: Both [RFC 3986 §2–§3.4](https://www.rfc-editor.org/rfc/rfc3986.html#section-2) grammar and [WHATWG URL Standard percent-encode sets](https://url.spec.whatwg.org/#percent-encoded-bytes) exclude the rejected characters from raw paths and queries. Because `[` and the others can remain raw at least in queries under the latter, they are accepted in paths too, and `%` follows query decoding below.
+- Request bodies are read via either `content-length` or `transfer-encoding: chunked`; if neither is present, the body is empty. Having both or malformed framing is treated as a malformed HTTP request (status 400 in "Failure kinds" below).
+- Request head (request line and headers) size is limited to 64 KiB (65,536 bytes), and header count to 100. Exceeding either causes the language implementation to return status 431, and `Http.accept` waits for the next request without returning failure. Trailers after chunked bodies are validated with the same parser and size/count limits (400 if malformed, 431 if over limit) and their contents are discarded.
+- `Host` errors and malformed headers (such as two `content-length` headers) are judged before the body size limit (status 413).
+- [Decision] If an HTTP/1.1 request carries `Expect: 100-continue`, needs to read a body (`transfer-encoding: chunked`, or `content-length` greater than 0), and no body bytes have arrived yet when the head finishes reading, the language implementation sends `HTTP/1.1 100 Continue` before reading the body, waiting until 100 is fully written before reading further. `Expect` on HTTP/1.0 requests is ignored. Rationale: RFC 9110 §10.1.1 requires sending 100 or a final response without waiting for the body; if body bytes have already arrived, 100 may be omitted.
+- Requests whose header values or percent-decoded query are not valid UTF-8 are treated as malformed HTTP requests (status 400).
+- [Decision] In `Http.respond`, if any header name in `headers` contains characters outside RFC 9110 token characters, or any value contains control characters (0x00–0x1F and 0x7F excluding horizontal tab, including CR, LF, and NUL), it is a runtime error (argument out of domain) before sending. Allowed value bytes are horizontal tab, visible characters (0x21–0x7E), space, and bytes >= 0x80.
+- Response framing and connection headers are controlled by the language implementation. `content-length`, `connection`, `transfer-encoding`, `trailer`, `keep-alive`, `proxy-connection`, `te`, `upgrade`, and any header names listed in user `connection` values are stripped from `headers`, and the language implementation adds `connection: close` and `content-length` per the table below. Names are matched case-insensitively; if multiple `connection` headers exist, all values are read, split on commas, trimmed of leading/trailing spaces and horizontal tabs (OWS), and empty items are skipped. Rationale: Because the language implementation never sends chunked responses, keeping `transfer-encoding` would produce both `transfer-encoding` and `content-length`, corrupting framing (RFC 9112 §6.2, §6.3). Because connections always close and protocols never switch, connection-specific headers would contradict reality and are removed ([RFC 9110 §7.6.1, §7.8](https://www.rfc-editor.org/rfc/rfc9110.html#section-7.6.1)).
+- [Decision] Response body and `content-length` are determined from request method and status code by matching the following table from top to bottom. Passing a non-empty body to `Http.respond` when no body is sent discards it without a runtime error.
 
-  | 場合 | 本体 | `content-length` |
+  | Case | Body | `content-length` |
   |---|---|---|
-  | `CONNECT` の要求への 2xx の応答 | 送らない | 送らない |
-  | 状態コード 204・304 | 送らない | 送らない |
-  | 状態コード 205 | 送らない | `0` |
-  | `HEAD` の要求への応答 | 送らない | 渡した本体が空でなければその長さ、空なら送らない |
-  | それ以外 | 送る | 本体の長さ |
+  | 2xx response to `CONNECT` | Not sent | Not sent |
+  | Status 204 or 304 | Not sent | Not sent |
+  | Status 205 | Not sent | `0` |
+  | Response to `HEAD` | Not sent | Length of passed body if non-empty; not sent if empty |
+  | Otherwise | Sent | Length of body |
 
-  理由: `HEAD` への応答と 204・304 の応答は本体を持たず、`CONNECT` への 2xx の応答の後は接続がトンネルになる（RFC 9112 §6.3）。RFC 9110 は、204 と `CONNECT` への 2xx に `content-length` を送ることを禁じ（§8.6・§9.3.6）、205 に本体を送ることを禁じて長さ 0 を示す方法として `content-length: 0` を挙げる（§15.3.6）。304 の `content-length` は送ってもよいが、同じ要求への 200 の応答の本体の長さと等しくなければならず、処理系は渡された本体の長さがそれと等しいかを確かめられないので送らない（§8.6）。`CONNECT` への 2xx の規則を 205 より先に当てるのは、`CONNECT` への 2xx では `content-length` そのものを送れないからである。`HEAD` の `content-length` は、`GET` の応答の本体の長さと等しくなければ送ってはならない（§8.6）ので、本体を渡されたときだけ送る。`HEAD` と `CONNECT` は要求を送る相手が選べるので、実行時エラーにすると一つの要求でサーバを止められる。要求の方法は、大文字と小文字を区別して照合する（§9.1）。
-- 処理系が返す応答の状態の行の理由の句は、RFC 9110 と RFC 6585 §3〜§5 の表に従う（431 は `Request Header Fields Too Large`）。
-- 同時に保持する接続の数（閉じる途中の接続を含む）と、クライアントが要求を送り終えるまでの時間には、上限を設けない。このため、サーバをインターネットに直接さらさず、127.0.0.1 で待ち受けるか、リバースプロキシの後ろで動かす。モジュールの説明も、利用者にこの使い方を示す。
+  Rationale: Responses to `HEAD` and 204/304 carry no body, and a 2xx response to `CONNECT` transitions the connection to a tunnel (RFC 9112 §6.3). RFC 9110 forbids sending `content-length` on 204 and 2xx to `CONNECT` (§8.6, §9.3.6), and forbids sending a body on 205 while listing `content-length: 0` to signal zero length (§15.3.6). For 304, `content-length` may be sent, but it must equal the body length of the corresponding 200 response; because the language implementation cannot verify that equality, it omits `content-length` (§8.6). The `CONNECT` 2xx rule precedes 205 because `content-length` itself cannot be sent on 2xx to `CONNECT`. For `HEAD`, `content-length` must not be sent unless it equals the `GET` response body length (§8.6), so it is sent only when a body is supplied. Because the requester chooses `HEAD` and `CONNECT`, making a body a runtime error would let a single request halt the server. Request methods are matched case-sensitively (§9.1).
+- Reason phrases in status lines of responses returned by the language implementation follow the tables in RFC 9110 and RFC 6585 §3–§5 (431 is `Request Header Fields Too Large`).
+- No limits are placed on the number of concurrent held connections (including draining connections) or time taken for clients to finish sending requests. Therefore, never expose the server directly to the Internet; listen on `127.0.0.1` or run behind a reverse proxy. Module documentation also states this usage to users.
 
-### 応答を作る関数と、要求を調べる関数
+### Functions for building responses and inspecting requests
 
-【方針】次の関数は、どれも純粋な関数である。
+[Provisional] All of the following functions are pure:
 
-| 関数 | 型 | 振る舞い |
+| Function | Type | Behavior |
 |---|---|---|
-| `Http.text(status, s)` | `function(status: Integer, s: String) -> Http.Response` | 本体を `s` の UTF-8、`content-type` を `text/plain; charset=utf-8` とした応答 |
-| `Http.html(status, s)` | `function(status: Integer, s: String) -> Http.Response` | 本体を `s` の UTF-8、`content-type` を `text/html; charset=utf-8` とした応答 |
-| `Http.json(status, value)` | `function(status: Integer, value: Json.Value) -> Http.Response` | 本体を `Json.stringify(value)` の UTF-8、`content-type` を `application/json` とした応答 |
-| `Http.pathSegments(path)` | `function(path: String) -> List[String]` | `path` を `/` で区切り、空の要素を除き、各要素のパーセント符号化を戻した並び。戻した結果が正しい UTF-8 でない要素と、`%` の後が 16 進の 2 桁でない箇所を含む要素は、要素全体を戻さずに残す |
-| `Http.header(headers, name)` | `function(headers: List[Pair[String, String]], name: String) -> Option[String]` | 名前が `name` と大文字と小文字を区別せずに一致する、最初の組の値 |
+| `Http.text(status, s)` | `function(status: Integer, s: String) -> Http.Response` | Response with UTF-8 of `s` as body and `content-type` set to `text/plain; charset=utf-8` |
+| `Http.html(status, s)` | `function(status: Integer, s: String) -> Http.Response` | Response with UTF-8 of `s` as body and `content-type` set to `text/html; charset=utf-8` |
+| `Http.json(status, value)` | `function(status: Integer, value: Json.Value) -> Http.Response` | Response with UTF-8 of `Json.stringify(value)` as body and `content-type` set to `application/json` |
+| `Http.pathSegments(path)` | `function(path: String) -> List[String]` | Splits `path` on `/`, drops empty segments, and percent-decodes each segment; segments whose decoded result is invalid UTF-8 or containing `%` not followed by two hex digits are left undecoded as a whole |
+| `Http.header(headers, name)` | `function(headers: List[Pair[String, String]], name: String) -> Option[String]` | Value of the first pair whose name matches `name` case-insensitively |
 
-経路の振り分けは組み込まず、`Http.pathSegments` の値をリストのパターンで照合して振り分ける（[代数的データ型とパターンマッチ](../01-spec/01-05-data-types.md)の「パターンの拡張（初回リリース版）」）。
+No built-in router is provided; routes are dispatched by pattern-matching `Http.pathSegments` with list patterns ("Pattern extensions (first release)" in [Algebraic data types and pattern matching](../01-spec/01-05-data-types.md)).
 
 ```text
 import Benitoite.Unofficial.Network.Http
@@ -186,95 +186,95 @@ function main() -> Result[Unit, String] uses Http.Listen, State
 end function
 ```
 
-### クライアント
+### Client
 
-【方針】クライアントの関数は次のとおりとする。
+[Provisional] Client functions are as follows:
 
-| 関数 | 型 | 振る舞い |
+| Function | Type | Behavior |
 |---|---|---|
-| `Http.get(url)` | `function(url: String) -> Result[Http.Response, NetworkError] uses Http.Connect` | `url` に `GET` の要求を送り、応答を返す。`Http.send(Http.clientRequest(method: "GET", url: url))` と同じ |
-| `Http.clientRequest(method: method, url: url)` | `function(method: String, url: String) -> Http.ClientRequest` | 後述の既定の値を入れた `Http.ClientRequest` を作る。純粋な関数である |
-| `Http.send(request)` | `function(request: Http.ClientRequest) -> Result[Http.Response, NetworkError] uses Http.Connect` | 要求を送り、応答を返す |
-| `Http.sendIn(request)` | `function(request: Http.RequestIn[H,P]) -> Result[Http.Response, NetworkError] uses Http.Connect[H,P]` | 保持した同じ要求を、保持した端点へ送り、3xx を含む応答を返す。リダイレクトを追わない |
+| `Http.get(url)` | `function(url: String) -> Result[Http.Response, NetworkError] uses Http.Connect` | Sends a `GET` request to `url` and returns the response; equivalent to `Http.send(Http.clientRequest(method: "GET", url: url))` |
+| `Http.clientRequest(method: method, url: url)` | `function(method: String, url: String) -> Http.ClientRequest` | Creates an `Http.ClientRequest` with the default values below; pure function |
+| `Http.send(request)` | `function(request: Http.ClientRequest) -> Result[Http.Response, NetworkError] uses Http.Connect` | Sends a request and returns the response |
+| `Http.sendIn(request)` | `function(request: Http.RequestIn[H,P]) -> Result[Http.Response, NetworkError] uses Http.Connect[H,P]` | Sends the stored request to the stored endpoint and returns responses including 3xx; does not follow redirects |
 
-【決定】`sendIn` の署名の H/P は説明のためのホストとポートの範囲であり、その組が一つの端点の範囲を表す。標準署名の内部では端点の範囲変数を一つ持ち、対象位置は第 1 引数である。対象入力の型から範囲を決め、同じ列で潜在効果を具体化する。関数値も期待する入力型や後の呼び出しから具体化し、入力型の制約が最後までなければ Top とする。戻り値から範囲を逆算しない。
+[Decision] `H`/`P` in `sendIn`'s signature are explanatory host and port ranges forming one endpoint range. Internally the standard signature holds one endpoint range variable with target position at the first parameter. The range is chosen from the target input's type and instantiates the latent effect with the same list. Function values are also instantiated from expected input types or subsequent calls, defaulting to `Top` if no input-type constraint ever appears; ranges are not inferred backward from return types.
 
-【決定】要求の検査・射影・明示拡大には、次の純粋な入口を提供する。次の表の H/P と H'/P' は説明のためのホストとポートの範囲であり、それぞれの組が一つの端点の範囲を表す。利用者が宣言する型引数ではない。標準署名の内部では、検査と射影は端点の範囲変数を一つ、拡大は元と行き先の二つを持つ。
+[Decision] The following pure entry points are provided for checking, projecting, and explicitly widening requests. `H`/`P` and `H'`/`P'` in the table are explanatory host and port ranges, each pair representing one endpoint range rather than user-declared type arguments. Internally, checking and projection carry one endpoint range variable, and widening carries two (source and destination).
 
-| 関数 | 型 | 振る舞い |
+| Function | Type | Behavior |
 |---|---|---|
-| `Http.checkRequestIn(hostPattern, minimumPort, maximumPort, request)` | `function(hostPattern: String, minimumPort: Integer, maximumPort: Integer, request: Http.ClientRequest) -> Result[Http.RequestIn[H,P], Http.RequestCheckError]` | `request.url` から得た実効の端点が、動的な条件と選んだ静的な範囲に属するか検査する |
-| `Http.requestInValue(request)` | `function(request: Http.RequestIn[H,P]) -> Http.ClientRequest` | 検査で保持した同じ要求のレコードを返す |
-| `Http.widenRequestIn(request)` | `function(request: Http.RequestIn[H,P]) -> Http.RequestIn[H',P']` | 戻りの注釈が元の範囲を覆う場合に、同じ検査済みの値を返す |
+| `Http.checkRequestIn(hostPattern, minimumPort, maximumPort, request)` | `function(hostPattern: String, minimumPort: Integer, maximumPort: Integer, request: Http.ClientRequest) -> Result[Http.RequestIn[H,P], Http.RequestCheckError]` | Checks whether the effective endpoint derived from `request.url` belongs to both the dynamic condition and the chosen static range |
+| `Http.requestInValue(request)` | `function(request: Http.RequestIn[H,P]) -> Http.ClientRequest` | Returns the same request record stored during checking |
+| `Http.widenRequestIn(request)` | `function(request: Http.RequestIn[H,P]) -> Http.RequestIn[H',P']` | Returns the same checked value when the return annotation covers the original range |
 
-直接呼び出しの検査は、型の制約で範囲が決まらなければ、規則が選ぶ範囲へ具体化する。ホストのパターンとポートの両端がリテラルまたは const の直接参照から既知で、正しい範囲を作る場合は、その端点の範囲を選ぶ。未知の条件や逆転した閉区間では、範囲を選ぶ必須の判定は Top を選ぶ。既知の不良による本体の後の追加拒否は、下記のとおり別に行う。たとえば `checkRequestIn(hostPattern: "api.example", minimumPort: 443, maximumPort: 443, request: raw)` の成功型は、型の制約で決まらなければ `Http.RequestIn["api.example", 443]` となる。成功値を裸の `Http.RequestIn`（Top）の引数へ直接渡すなど、型の制約から Top と決まれば、検査も Top へ具体化する。未知の条件を渡した検査の成功型は裸の `Http.RequestIn`（Top）である。
+On direct calls, if type constraints do not fix the range, checking instantiates to the range chosen by the rules: when the host pattern and both port endpoints are known from literals or direct `const` references and form a valid range, that endpoint range is chosen. For unknown conditions or inverted closed intervals, mandatory range selection chooses `Top`. Additional post-body rejection of known defects is performed separately below. For example, `checkRequestIn(hostPattern: "api.example", minimumPort: 443, maximumPort: 443, request: raw)` has success type `Http.RequestIn["api.example", 443]` unless fixed by type constraints. If type constraints fix `Top` (such as passing the success value directly to a bare `Http.RequestIn` (`Top`) parameter), checking instantiates to `Top` as well. Checking with unknown conditions has success type bare `Http.RequestIn` (`Top`).
 
-射影と拡大の元の範囲は、同じ Result の保存と同じ `Result.Ok` の照合で得た局所解析の事実から選ぶ。期待する型の注釈だけで所属を得ることはなく、事実を忘れた位置には Top を要求する。明示拡大の行き先は戻りの注釈から一意に選び、元の端点の範囲を覆う場合だけ受理する。拡大は、保持した要求のレコードと実効の端点の両方を変更しない。直接呼び出し以外の扱いと忘却の境界は[型システム](../01-spec/01-06-type-system.md#範囲付きの不透明標準型)に従う。
+Source ranges of projection and widening are chosen from local analysis facts obtained by saving the same `Result` and matching the same `Result.Ok`. Expected type annotations alone never confer membership, and positions where facts have been forgotten require `Top`. Explicit widening chooses its destination uniquely from the return annotation and is accepted only when it covers the source endpoint range. Widening alters neither the stored request record nor the effective endpoint. Handling of non-direct calls and forgetting boundaries follow "Scoped opaque standard types" in [Type system](../01-spec/01-06-type-system.md#scoped-opaque-standard-types).
 
-`checkRequestIn` の直接呼び出しでは、リテラルまたは const の直接参照から既知のホストのパターンとポートの両端を、本体の後に追加検査する。パターンの形式不良は E0459、ポートの範囲外と両端の逆転は E0461 とする。未知の引数をどの値で埋めても実行時に Error となる不良だけを拒否する。要求内の URL はこの追加検査で解析せず、`requestInValue` には追加検査する条件の引数がない。型の制約の前の必須の判定が選ぶ範囲の列と理由は、この追加拒否によって変更しない。取得の範囲・予算・対象の呼び出し形は[型検査器](../02-impl/02-05-typechecker.md#本体の後の検査)に従う。
+Direct calls to `checkRequestIn` perform additional post-body checks on host patterns and port endpoints known from literals or direct `const` references: malformed patterns report `E0459`, and out-of-range or inverted ports report `E0461`. Only defects guaranteed to produce a runtime `Error` for all values of unknown arguments are rejected. URLs inside requests are not parsed by this additional check, and `requestInValue` has no condition arguments to check additionally. The range list and reason chosen by mandatory pre-constraint selection are not altered by this additional rejection. Extraction scope, budgets, and target call forms follow "Post-body checks" in [Type checker](../02-impl/02-05-typechecker.md#post-body-checks).
 
-`Http.RequestCheckError` は、`InvalidUrl(message: String)` と `Scope(error: Scope.ScopeError)` の二つの構成子を持つ公開の data 型である。URL の形式不良・非対応の scheme などで host と port を取り出せない場合は `InvalidUrl`、host の形式と数値の正規形を含む端点の形式の不良は `Scope.InvalidTarget`、ホストのパターン・ポート・所属の失敗は `Scope` を通常の `Result.Error` で返す。通信は行わず、名前の解決もしない。
+`Http.RequestCheckError` is a public `data` type with two constructors: `InvalidUrl(message: String)` and `Scope(error: Scope.ScopeError)`. Failure to extract host and port (such as malformed URL syntax or unsupported scheme) returns `InvalidUrl`; invalid endpoint format including host format and numeric canonical form returns `Scope.InvalidTarget`; and host pattern, port, or membership failures return `Scope` as ordinary `Result.Error`. Neither network communication nor name resolution is performed.
 
-成功値は、渡された同じ `ClientRequest` のレコード（`method`・`url`・`headers`・`body`・`timeoutMilliseconds` の五欄）と、その `url` から得た実効の端点を保持する。クエリは `url` の一部として保つ。射影では欄を作り直さず、保持したレコードをそのまま返す。射影したレコードを更新しても元の成功値は変わらず、URL を変えた要求を検査済みとして扱うには再検査を要する。静的な範囲が Top でも、動的な条件と端点の所属を検査し、成功した場合だけ `Result.Ok` を作る。
+Success values retain the exact passed `ClientRequest` record (all five fields: `method`, `url`, `headers`, `body`, `timeoutMilliseconds`) together with the effective endpoint derived from its `url`. Queries are preserved as part of `url`. Projection returns the stored record directly without reconstructing fields. Updating a projected record does not modify the original success value, and a request with a modified URL requires re-checking to be treated as checked. Even when the static range is `Top`, the dynamic condition and endpoint membership are checked, producing `Result.Ok` only on success.
 
-【決定】要求の純粋な検査は、送信のための要求の妥当性検査とは分ける。検査済みの値を作る段では `url` と端点の所属を調べ、`method`・`headers`・`body`・`timeoutMilliseconds` は元の値のまま保持する。これらの欄が送信に使えるかは `Http.send`・`sendIn` の送信準備とプロトコルの検査で判断する。`sendIn` は保持した同じ五欄のレコードを読み、送信用 URI の実効 host/port と保持した端点を共通の代数で照合する。利用者指定の `Host` 欄も同じ実効 host/port を指す場合だけ受理し、不正・不一致なら送信前に `NetworkErrorKind.InvalidInput` を返す。省略時は URI から補完する。名前の大小、IPv6 の等価な表記、scheme に応じた既定ポートは、字面の等号でなく実効の端点で比べる。
+[Decision] Pure request checking is kept separate from request validity checking for sending. Creating a checked value inspects `url` and endpoint membership while keeping `method`, `headers`, `body`, and `timeoutMilliseconds` untouched; whether those fields are sendable is judged during send preparation and protocol checking in `Http.send` and `sendIn`. `sendIn` reads the same five-field stored record and compares the effective host/port of the send URI against the stored endpoint using the shared algebra. A user-supplied `Host` header is accepted only if it refers to the same effective host/port, returning `NetworkErrorKind.InvalidInput` before sending if invalid or mismatched; when omitted, it is populated from the URI. Hostname case, equivalent IPv6 notations, and scheme default ports are compared by effective endpoint rather than lexical equality.
 
-【決定】`sendIn` は 3xx を追わず、環境変数の proxy に自動接続しない。対象の観測の単位は、プログラムが接続する endpoint（DNS と OS による変換前の、保持した endpoint）一つである。DNS の問い合わせと TLS の証明書の検証に伴う OS の副次的な通信は、この観測に含めない。OS は中間証明書や失効の情報を別の宛先から取得しうるため、これらの宛先は静的な端点の範囲の保証に含まれない（[セキュリティモデル](../07-quality/07-01-security-model.md#各機構が保証すること)）。名前を解決した複数のアドレスへの接続試行の回数やソケットの相手のアドレスの族も、この一対象の数え方とは別である。通信の失敗と送信準備の失敗は `NetworkError` または既存の実行時エラーであり、純粋な検査の `RequestCheckError` に混ぜない。`requestInValue` で取り出したレコードを旧 `Http.send` に渡すことはできるが、この旧入口は保持した端点を受け取らず、リダイレクトも追従する。理由: 要求の保持と、実際の通信が作用する対象の一致は、別々に確認する必要があるためである。
+[Decision] `sendIn` does not follow 3xx responses and does not automatically connect to proxy environment variables. The observed target unit is the single endpoint to which the program connects (the stored endpoint before DNS and OS translation). Secondary OS communications accompanying DNS queries and TLS certificate verification are excluded from this observation; because the OS can fetch intermediate certificates or revocation data from other destinations, those destinations are outside static endpoint-range guarantees ("What each mechanism guarantees" in [Security model](../07-quality/07-01-security-model.md#what-each-mechanism-guarantees)). The number of connection attempts to multiple resolved addresses and the address family of the socket peer are also separate from this single-target accounting. Communication and send-preparation failures are `NetworkError` or existing runtime errors and are not mixed into pure checking's `RequestCheckError`. Records extracted via `requestInValue` can be passed to legacy `Http.send`, though that legacy entry point neither receives the stored endpoint nor disables redirect following. Rationale: Retaining a request and matching the target actually acted upon by communication need to be verified separately.
 
-【決定】射影と拡大は、同じ成功値の由来を記録する `bind` の右辺の直接呼び出しとして書く。`sendIn` の節の引数は、狭い型を持っても入口でその由来を持たないため、狭い型のまま射影・拡大すると拒否する。同じ狭い型への転送、Top の引数の射影と Top への拡大は受理する（[型システム](../01-spec/01-06-type-system.md#範囲付きの不透明標準型)）。
+[Decision] Projection and widening are written as direct calls on the right-hand side of a `bind` recording the provenance of the same success value. Because a `sendIn` handler clause parameter lacks that provenance at entry even when narrowly typed, projecting or widening it at a narrow type is rejected; forwarding to the same narrow type, projecting a `Top` argument, and widening to `Top` are accepted ("Scoped opaque standard types" in [Type system](../01-spec/01-06-type-system.md#scoped-opaque-standard-types)).
 
-ホストのパターンとポートの読取り・所属には、[エフェクト](../01-spec/01-07-effects.md#閉じた範囲引数)で定める範囲の共通の代数を使う。ホスト名の完全一致・一段・任意の正の段数のパターン、IP の完全一致と CIDR、ポートの閉区間を扱い、IP をホスト名へ変換しない。旧 `Scope.checkHost`・`checkEndpoint` も、同じ共通の代数で IP と CIDR を検査し、保存するパターンを正規化する。端点の範囲には scheme を含めず、ホストとポートの組だけを入れる。したがって、同じホストとポートの範囲は `http` と `https` の両方を覆い、固定した origin や通信内容の制限を表さない。
+Parsing and membership of host patterns and ports use the shared range algebra specified in "Closed scope arguments" in [Effects](../01-spec/01-07-effects.md#closed-scope-arguments). Exact hostname matches, single-label and arbitrary-positive-label patterns, exact IP matches, CIDRs, and closed port intervals are handled, without converting IPs to hostnames. Legacy `Scope.checkHost` and `checkEndpoint` use the same shared algebra to check IPs and CIDRs and normalize stored patterns. Endpoint ranges exclude scheme and contain only host and port; thus one host-and-port range covers both `http` and `https` and represents neither a fixed origin nor a content restriction.
 
-`checkRequestIn` の URL は、ASCII の絶対形式で scheme が `http` か `https`、ホストが空でないものに限る。字句には ASCII の英数字と `-._~:/?#[]@!$&'()*+,;=%` だけを許し、正しい二桁の16進数が続かない `%` と userinfo を拒否する。パスやクエリの非 ASCII の文字は、URL に渡す前にパーセント符号化する。ホスト名は範囲の代数と同じ ASCII のラベルに限る。断片（`#` 以後）は受理して元のレコードへ保持するが、端点には含めない。URL のポートを省略した場合と空にした場合は、`http` では80、`https` では443を実効のポートとする。ポートを明示した場合は ASCII の十進数字と0〜65535の範囲を検査し、不正な文字列や範囲外の値を既定のポートへ置き換えない。
+URLs in `checkRequestIn` are restricted to ASCII absolute forms with scheme `http` or `https` and a non-empty host. Its syntax permits only ASCII alphanumerics and `-._~:/?#[]@!$&'()*+,;=%`, rejecting userinfo and `%` not followed by two valid hex digits. Non-ASCII characters in paths or queries are percent-encoded before passing to URL. Hostnames are restricted to the same ASCII labels as the range algebra. Fragments (`#` onward) are accepted and retained in the original record, but excluded from the endpoint. When the URL port is omitted or empty, the effective port is 80 for `http` and 443 for `https`. An explicit port is checked as ASCII decimal digits in 0–65535 without replacing invalid strings or out-of-range values with the default port.
 
-URL の角括弧で囲んだ IPv6 は数値として読み、実効のホストを採択した正規形へそろえる。ただし、IPv4 射影の IPv6（`::ffff:0:0/96`）は数値で判定し、`Http.RequestCheckError.Scope` の中の `Scope.ScopeError.InvalidTarget` として拒否する。大文字、ゼロの省略、末尾の IPv4 の点の形と16進数の形のいずれでも同じ判定とする。URL から host と port を取り出せるこの場合は `InvalidUrl` にしない。IPv4 射影の範囲だけを指すパターンは受理するが、有効な対象には一致しない。IPv4 は正規形の四つの十進要素に限り、先頭0と不正な四要素を拒否する。名前として読めるホストでも、ドットで分けた全ての要素が ASCII の数字で始まり、`[0-9a-fA-FxX]` だけからなる場合は、数値風のホストとして拒否する。この判定は、省略形（`127.1` など）、整数（`2130706433` など）、十六進（`0x7f000001` など）、`0x`・`0X` だけの要素を含む形（`127.0x.0.1` など）を含む。英字で始まるラベルを含む正当なホスト名（`a0x.example` など）は、この判定では拒否しない。zone ID と IPvFuture も受理しない。URL から取り出したホストのこの不良は `Scope` の `InvalidTarget` とする。URL の元の字面は、要求のレコードの `url` にそのまま保持する。
+Bracketed IPv6 in URLs is parsed numerically and normalized to the adopted canonical form as the effective host. However, IPv4-mapped IPv6 (`::ffff:0:0/96`) is judged numerically and rejected as `Scope.ScopeError.InvalidTarget` inside `Http.RequestCheckError.Scope`, regardless of uppercase, zero omission, dotted-quad IPv4 tail, or hexadecimal tail; because host and port can be extracted from the URL, this is not `InvalidUrl`. Patterns covering only the IPv4-mapped range are accepted but match no valid targets. IPv4 is restricted to four decimal octets in canonical form, rejecting leading zeros and malformed four-part forms. Even hosts readable as names are rejected as numeric-looking hosts if every dot-separated label starts with an ASCII digit and consists solely of `[0-9a-fA-FxX]`, including shorthand (`127.1`), integer (`2130706433`), hexadecimal (`0x7f000001`), and `0x`/`0X`-only labels (`127.0x.0.1`). Valid hostnames containing labels starting with a letter (`a0x.example`) are not rejected by this rule. Zone IDs and IPvFuture are not accepted. Such host defects extracted from a URL report `Scope`'s `InvalidTarget`. The URL's original lexical string is preserved unchanged in the request record's `url`.
 
-- 【決定】`Http.send`・`sendIn` の要求の `headers` も、`Http.respond` と同じく、名前が token の文字以外を含むか値が制御文字（水平タブを除く 0x00〜0x1F と 0x7F）を含むときは、送る前に実行時エラーとする。
-- `Http.clientRequest(method: method, url: url)` は、`headers` を空のリスト、`body` を空のバイト列、`timeoutMilliseconds` を 30000 にする。ほかの値にするときは、レコードの更新で変える。
-- 状態コードが 4xx や 5xx の応答でも `Result.Ok` を返す。`Result.Error` は、名前を解決できない、接続できない、時間切れになるなど、応答を得られなかったときに返す。
-- `timeoutMilliseconds` は、要求を送り始めてから応答の本体を読み終えるまでの時間の上限である。1 未満なら実行時エラーとする。【方針】2^40 ミリ秒を超える値は 2^40 ミリ秒（約 34.8 年）として扱う。理由: 期限は現在の時刻に上限を足して計算するので、足し算が溢れない大きさに収めるためである。約 34.8 年を超える上限は、実行の時間として区別できない。
-- `url` の形式が正しくないとき、または `http` と `https` 以外の形式のときは、`NetworkErrorKind.InvalidInput` を返す。
-- 【決定】要求の方法は、標準の方法（`GET`・`HEAD`・`POST`・`PUT`・`DELETE`・`CONNECT`・`OPTIONS`・`TRACE`・`PATCH`。大文字と小文字を区別する）に限る。それ以外の方法（`PURGE`、小文字の `get` など）のとき、または方法と本体の組み合わせが正しくないとき（`GET`・`HEAD`・`CONNECT` に空でない本体）は、要求を送らずに `NetworkErrorKind.InvalidInput` を返す。
-- 【決定】名前を解決できないときは、OS の解決器が返す誤りの種類によらず `NetworkErrorKind.HostNotFound` を返す。解決が時間切れになったときは `NetworkErrorKind.TimedOut` を返す。
-- `https` の URL では、OS のルート証明書でサーバの証明書を検証する。検証に失敗したら `Result.Error` を返す。
-- 【方針】初回リリース版のクライアントは、環境変数のプロキシ（`HTTPS_PROXY`・`HTTP_PROXY`・`ALL_PROXY`・`NO_PROXY`）に従わず、接続先に直接つなぐ。
-- 【方針】`https` の URL への接続（リダイレクトで `https` に移る場合を含む）では、TLS を組み立てる前に、`graviola` が要する CPU の機能があるかを確かめる。足りなければ、`NetworkErrorKind.Other` と理由の文字列の `Result.Error` を返す。確かめる機能は、`x86_64` では `aes`・`pclmulqdq`・`bmi1`・`adx`・`avx`・`avx2`、`aarch64` では `neon`・`aes`・`pmull`・`sha2` である。`http` の URL は、機能が足りない計算機でも使える。
-- `Http.get`・`send` はリダイレクトの応答（3xx）を最大 10 回まで辿る。`sendIn` は追従せず、3xx の status・headers・body を返す。
-- 応答の本体は `Bytes` で返すので、1 GiB を超える本体は受け取れない（[ランタイム](../02-impl/02-09-runtime.md)の「一つの操作で作る値の大きさの上限」）。
-- スクリプトが組み立てたヘッダを送れるので、Basic や Bearer の認証のトークンは `headers` に書いて送れる。初回リリース版は、認証のための仕組み（秘密を渡す受け取り口、OAuth の手順、パスキーなど）を持たない。
+- [Decision] In `Http.send` and `sendIn`, if request `headers` contain a name with non-token characters or a value with control characters (0x00–0x1F and 0x7F excluding horizontal tab), it is a runtime error before sending, just like `Http.respond`.
+- `Http.clientRequest(method: method, url: url)` sets `headers` to an empty list, `body` to empty bytes, and `timeoutMilliseconds` to 30000. Use record update to change other fields.
+- Responses with 4xx or 5xx status codes still return `Result.Ok`. `Result.Error` is returned when no response could be obtained (name resolution failure, connection failure, timeout, etc.).
+- `timeoutMilliseconds` bounds the time from starting to send the request until finishing reading the response body; values less than 1 are runtime errors. [Provisional] Values exceeding 2^40 milliseconds are treated as 2^40 milliseconds (about 34.8 years). Rationale: Because deadlines are computed by adding the timeout to the current time, capping prevents addition overflow, and timeouts beyond ~34.8 years are indistinguishable in execution time.
+- Malformed `url` syntax or schemes other than `http` and `https` return `NetworkErrorKind.InvalidInput`.
+- [Decision] Request methods are restricted to standard methods (`GET`, `HEAD`, `POST`, `PUT`, `DELETE`, `CONNECT`, `OPTIONS`, `TRACE`, `PATCH`, case-sensitive). Any other method (such as `PURGE` or lowercase `get`) or invalid method-body combination (non-empty body on `GET`, `HEAD`, or `CONNECT`) returns `NetworkErrorKind.InvalidInput` without sending.
+- [Decision] When name resolution fails, `NetworkErrorKind.HostNotFound` is returned regardless of the OS resolver's error kind; when resolution times out, `NetworkErrorKind.TimedOut` is returned.
+- For `https` URLs, the server certificate is verified against OS root certificates, returning `Result.Error` on verification failure.
+- [Provisional] The first-release client ignores proxy environment variables (`HTTPS_PROXY`, `HTTP_PROXY`, `ALL_PROXY`, `NO_PROXY`) and connects directly to destinations.
+- [Provisional] Before constructing TLS for `https` URLs (including redirects switching to `https`), CPU features required by `graviola` are checked; if insufficient, `Result.Error` with `NetworkErrorKind.Other` and a reason string is returned. Checked features are `aes`, `pclmulqdq`, `bmi1`, `adx`, `avx`, and `avx2` on `x86_64`, and `neon`, `aes`, `pmull`, and `sha2` on `aarch64`. `http` URLs remain usable on machines lacking these features.
+- `Http.get` and `send` follow redirect responses (3xx) up to 10 times. `sendIn` does not follow redirects and returns the 3xx `status`, `headers`, and `body`.
+- Because response bodies are returned as `Bytes`, bodies exceeding 1 GiB cannot be received ("Single-operation value size limits" in [Runtime](../02-impl/02-09-runtime.md)).
+- Because scripts can construct headers, Basic or Bearer authentication tokens can be sent in `headers`. The first release provides no dedicated authentication mechanisms (secret-passing entry points, OAuth flows, passkeys, etc.).
 
-### 失敗の種類
+### Failure kinds
 
-`NetworkErrorKind` は `@extensible` を持ち、標準ライブラリの外の照合には[拡張可能な型](../01-spec/01-05-data-types.md#拡張可能な型)の規則を適用する。
+`NetworkErrorKind` carries `@extensible`, so matching outside the standard library obeys the rules in "Extensible types" in [Algebraic data types and pattern matching](../01-spec/01-05-data-types.md#extensible-types).
 
-【決定】通信で失敗しうる関数は `Result[T, NetworkError]` を返す（[エラー処理](../01-spec/01-09-errors.md)の「ネットワークの失敗の種類（初回リリース版）」）。各関数が返しうる `NetworkErrorKind` は、主に次のとおりである。`NetworkErrorKind.Other` は、どの関数も返しうる。
+[Decision] Functions that can fail in communication return `Result[T, NetworkError]` ("Kinds of network failures (first release)" in [Error handling](../01-spec/01-09-errors.md)). The main `NetworkErrorKind` values each function can return are as follows. Any function can return `NetworkErrorKind.Other`.
 
-| `NetworkErrorKind` | 返す主な関数 |
+| `NetworkErrorKind` | Main functions returning it |
 |---|---|
-| `HostNotFound` | `Http.get`・`Http.send`・`Http.sendIn`、`Http.listen`・`Http.serve`（待ち受ける名前を解決できない） |
-| `ConnectionRefused` | `Http.get`・`Http.send`・`Http.sendIn` |
-| `ConnectionReset` | `Http.get`・`Http.send`・`Http.sendIn`・`Http.respond` |
-| `TimedOut` | `Http.get`・`Http.send`・`Http.sendIn` |
-| `AddressInUse` | `Http.listen`・`Http.serve` |
-| `InvalidHTTPData` | `Http.get`・`Http.send`・`Http.sendIn`（応答が HTTP として正しくない） |
-| `InvalidInput` | `Http.get`・`Http.send`・`Http.sendIn`（URL の形式、標準でない方法、方法と本体の組み合わせ、`sendIn` の Host の不一致）、`Http.listen`・`Http.serve`（アドレスの形式） |
-| `PermissionDenied` | `Http.listen`・`Http.serve`（OS が待ち受けを拒んだ） |
+| `HostNotFound` | `Http.get`, `Http.send`, `Http.sendIn`, `Http.listen`, `Http.serve` (listening name cannot be resolved) |
+| `ConnectionRefused` | `Http.get`, `Http.send`, `Http.sendIn` |
+| `ConnectionReset` | `Http.get`, `Http.send`, `Http.sendIn`, `Http.respond` |
+| `TimedOut` | `Http.get`, `Http.send`, `Http.sendIn` |
+| `AddressInUse` | `Http.listen`, `Http.serve` |
+| `InvalidHTTPData` | `Http.get`, `Http.send`, `Http.sendIn` (response is not valid HTTP) |
+| `InvalidInput` | `Http.get`, `Http.send`, `Http.sendIn` (URL format, non-standard method, method-body combination, `sendIn` `Host` mismatch), `Http.listen`, `Http.serve` (address format) |
+| `PermissionDenied` | `Http.listen`, `Http.serve` (OS rejected listening) |
 
-- `https` の URL で、サーバの証明書の検証に失敗したときは `NetworkErrorKind.Other` を返し、理由を `NetworkError.message` で示す。
-- 受け付けた要求が HTTP として正しくないときは、`Http.accept` は失敗を返さず、処理系が状態コード 400 の応答を返して、次の要求を待つ。
+- When server certificate verification fails on an `https` URL, `NetworkErrorKind.Other` is returned with the reason in `NetworkError.message`.
+- When an accepted request is not valid HTTP, `Http.accept` does not return failure; the language implementation returns status 400 and waits for the next request.
 
-【決定】`Http.accept` は、受け付けの失敗を次のように分けて扱う。
+[Decision] `Http.accept` classifies accept failures as follows:
 
-| 失敗 | 当たる場合 | `Http.accept` の扱い |
+| Failure | Cases | Handling in `Http.accept` |
 |---|---|---|
-| 接続ごとの失敗 | 受け付けた接続が、要求を読み終える前に切れた、または読み取りに失敗した。受け付けのときに、OS が新しい接続に既に生じたネットワークの失敗を返した（Linux。[ランタイム](../02-impl/02-09-runtime.md)の「組み込みの操作とハンドラ表」） | その接続を捨て、失敗を返さずに次の要求を待つ |
-| 資源の不足 | OS が、開けるファイル記述子の数の上限（プロセスまたはシステム）、メモリやバッファの不足で、接続の受け付けを拒んだ | 失敗を返さず、時間をおいて受け付けをやり直す |
-| 待ち受けの失敗 | 上の二つに当たらない失敗 | `Result.Error` を返す |
+| Per-connection failure | An accepted connection closed or failed to read before finishing the request; or the OS returned a network failure already incurred by a new connection during accept (Linux; "Built-in operations and handler tables" in [Runtime](../02-impl/02-09-runtime.md)) | Discards the connection and waits for the next request without returning failure |
+| OS resource shortage | The OS rejected accept due to open file-descriptor limits (process or system) or memory/buffer shortage | Retries accept after a delay without returning failure |
+| Listener failure | Any failure not matching the two above | Returns `Result.Error` |
 
-- 資源の不足でやり直すまで待つ時間は、続けて失敗した最初の回を 5 ミリ秒とし、失敗するたびに 2 倍にして、1 秒を上限とする。受け付けに成功したら、最初の値に戻す。
-- 資源の不足で続けて失敗し始めたときに一度だけ、処理系は失敗の理由を標準エラー出力に一行書く。標準エラー出力のバッファに書く余地がなければ（[ランタイム](../02-impl/02-09-runtime.md)の「出力のバッファ」）、この行を捨て、受け付けを止めない。理由: この行は補助の情報であり、書けなくても受け付けの処理は正しい。
-- やり直すまで待つ間も、ほかのタスクを進め、中断の要求を受け付ける（[並行処理](../01-spec/01-11-concurrency.md)）。
+- Backoff delay before retrying after OS resource shortage starts at 5 milliseconds on the first consecutive failure, doubles on each failure up to a 1-second cap, and resets upon a successful accept.
+- Once when consecutive OS resource shortage failures begin, the language implementation writes one line explaining the reason to standard error. If the standard error buffer has no room ("Output buffering" in [Runtime](../02-impl/02-09-runtime.md)), this line is dropped without stopping accept. Rationale: This line is auxiliary information, and accept remains correct even if it cannot be written.
+- While waiting to retry, other tasks continue running and interrupt requests are accepted ([Concurrency](../01-spec/01-11-concurrency.md)).
 
-### 実装に使うクレート
+### Crates used in the implementation
 
-【決定】サーバは `httparse` と `mio` の上に HTTP/1.1 の層を自作し、IO 実行器のタスクの切り替えに組み込む。クライアントは `ureq` を IO 実行器の作業用のスレッドで呼び、TLS に `rustls`、暗号の provider に `rustls-graviola`、証明書の検証に `rustls-platform-verifier` を使う（[ライブラリの構成](03-01-library-structure.md)）。`graviola` が対象としない CPU では、`https` の URL を扱えない（前述の「クライアント」の、CPU の機能の確かめ）。
+[Decision] The server implements its HTTP/1.1 layer in-house on `httparse` and `mio`, integrated into the IO executor's task switching. The client calls `ureq` on IO executor worker threads, using `rustls` for TLS, `rustls-graviola` as cryptographic provider, and `rustls-platform-verifier` for certificate verification ([Library structure](03-01-library-structure.md)). On CPUs unsupported by `graviola`, `https` URLs cannot be used (CPU feature checking in "Client" above).

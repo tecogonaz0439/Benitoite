@@ -42,7 +42,7 @@ fn codes(result: &pipeline::CheckResult) -> Vec<DiagCode> {
 
 #[test]
 fn component_and_signature_errors() {
-    // spec: 01-02 外部の関数の宣言
+    // spec: 01-02 External function declarations
     // 関門: 完全な書き出しの名前と属性の区切りをパイプラインの境界で検査する。
     // 既存の表は world の直下だけを扱い、版の互換検索や空の名前の退行を捕まえない。
     let interface =
@@ -374,7 +374,7 @@ fn supported_types_and_aliases_produce_matching_plans() {
 
 // 関門: 注記の宣言をそのまま使っても引数名が構文の誤りにならない。
 // 既存の対応表は予約語と大文字の略語を含まず、この退行を捕まえない。
-// spec: 03-10 照合
+// spec: 03-10 Matching
 #[test]
 fn declaration_notes_use_lowercase_non_keyword_parameter_names() {
     for (wit_name, other_name, expected) in [
@@ -405,7 +405,7 @@ fn declaration_notes_use_lowercase_non_keyword_parameter_names() {
 
 // 関門: 照合できる大きさの型でも、診断の型の表示は 2,000 文字で止める。
 // 深さと節点数の検査は、この表示の上限を守らない。
-// spec: 03-10 型の対応
+// spec: 03-10 Type correspondence
 #[test]
 fn mismatch_type_displays_are_bounded() {
     let mut wit = "(record".to_owned();
@@ -463,7 +463,7 @@ fn mismatch_type_displays_are_bounded() {
 
 // 関門: 利用者の同名の型と標準ライブラリの型の取り違えを照合の診断で説明する。
 // E1010 の表だけでは、展開できる型の E1008・E1009 の注記を守れない。
-// spec: 03-10 型の対応
+// spec: 03-10 Type correspondence
 #[test]
 fn user_named_standard_types_are_identified_in_mismatches() {
     let source = "data Result\nOk(Integer)\nError(String)\nend data\n".to_owned()
@@ -731,7 +731,8 @@ fn dynamic_flags_transfer_budgets_count_selected_names_in_both_directions() {
     assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
     let checked = result.program.unwrap();
     let core = pipeline::desugar_checked(&checked).unwrap();
-    let mut program = pipeline::compile(&core, Arc::clone(&result.sources)).unwrap();
+    let mut program =
+        pipeline::compile(&core, Arc::clone(&result.sources), &checked.types.narrowed).unwrap();
     // 動的への事前の振り分けでも、名前の長さで数える既存の予算を保つ。
     Arc::make_mut(&mut program.externals.functions[0].spec).adapter = None;
     let table = &program.externals;
@@ -790,7 +791,7 @@ fn dynamic_flags_transfer_budgets_count_selected_names_in_both_directions() {
 
 // 関門: 構造の照合と名前の正規化を、診断と検査の成否で守る。
 // 既存の表は名前のない型だけを扱う。ABI の往復は CLI のゴールデンで確かめる。
-// spec: 03-10 型の対応
+// spec: 03-10 Type correspondence
 #[test]
 fn aggregate_types_match_structure_and_normalized_names() {
     let cases = [
@@ -847,7 +848,7 @@ fn aggregate_types_match_structure_and_normalized_names() {
     assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
 }
 
-// spec: 03-10 型の対応
+// spec: 03-10 Type correspondence
 #[test]
 fn aggregate_mismatches_report_the_first_reason_in_both_directions() {
     let cases = [
@@ -1032,7 +1033,7 @@ fn aggregate_mismatches_report_the_first_reason_in_both_directions() {
 
 // 関門: 型の宣言の連なりと共有した型の展開を、コンポーネントを読む前に抑える。
 // 構文の入れ子の上限と再帰の検出では、非再帰の深い型と指数的な展開を抑えられない。
-// spec: 03-10 型の対応
+// spec: 03-10 Type correspondence
 #[test]
 fn declaration_expansion_stops_at_depth_and_node_limits() {
     let chain = |levels: usize, branching: bool| {
@@ -1164,7 +1165,7 @@ fn declaration_expansion_stops_at_depth_and_node_limits() {
 
 // 関門: 宣言だけで分かる誤りをコンポーネントの読み込みより先に報告する。
 // 既存の未対応型の表は型の定義を辿る検査を守らない。
-// spec: 03-10 型の対応
+// spec: 03-10 Type correspondence
 #[test]
 fn recursive_types_are_rejected_before_reading_components() {
     let cases = [
@@ -1518,7 +1519,7 @@ fn generic_state_follows_instantiated_fields() {
 
 #[test]
 fn paths_are_exact_and_stay_under_their_root() {
-    use crate::modules::{EntrySpec, memfs::MemFs};
+    use crate::modules::{EntryForm, EntrySpec, memfs::MemFs};
     let bytes = wat::parse_str(ADD).unwrap();
     for (path, expected) in [
         ("", DiagCode::E1002),
@@ -1546,6 +1547,8 @@ fn paths_are_exact_and_stay_under_their_root() {
                 path: "/root/main.bnt".into(),
                 root: "/root".into(),
                 display_name: "main.bnt".into(),
+                requested: "main.bnt".into(),
+                form: EntryForm::SingleFile,
             },
             &fs,
             CheckOptions {
@@ -1573,10 +1576,10 @@ fn paths_are_exact_and_stay_under_their_root() {
     }
 }
 
-// spec: 01-02 外部の関数の宣言
+// spec: 01-02 External function declarations
 #[test]
 fn directories_lost_after_loading_are_component_read_errors() {
-    use crate::modules::{DirEntryName, EntrySpec, ModuleFs, memfs::MemFs};
+    use crate::modules::{DirEntryName, EntryForm, EntrySpec, ModuleFs, memfs::MemFs};
     use std::{
         io,
         path::{Path, PathBuf},
@@ -1614,7 +1617,7 @@ fn directories_lost_after_loading_are_component_read_errors() {
                 ),
                 (
                     "deps/lib/package.bnt",
-                    "language \"0.0.13\"\npackage Library\nend package\n",
+                    "language \"0.0.14\"\npackage Library\nend package\n",
                 ),
                 ("deps/lib/Calc.bnt", &declaration),
             ])
@@ -1629,10 +1632,17 @@ fn directories_lost_after_loading_are_component_read_errors() {
             },
             wat::parse_str(ADD).unwrap(),
         );
+        let (requested, form) = if dependency {
+            ("/root", EntryForm::Project)
+        } else {
+            ("main.bnt", EntryForm::SingleFile)
+        };
         let entry = EntrySpec {
             path: "/root/main.bnt".into(),
             root: "/root".into(),
             display_name: "main.bnt".into(),
+            requested: requested.into(),
+            form,
         };
         let result = pipeline::check(
             &entry,
@@ -1681,7 +1691,7 @@ fn directories_lost_after_loading_are_component_read_errors() {
 
 #[test]
 fn one_component_read_serves_multiple_declarations() {
-    use crate::modules::{DirEntryName, EntrySpec, ModuleFs, memfs::MemFs};
+    use crate::modules::{DirEntryName, EntryForm, EntrySpec, ModuleFs, memfs::MemFs};
     use std::{
         io,
         path::{Path, PathBuf},
@@ -1719,6 +1729,8 @@ fn one_component_read_serves_multiple_declarations() {
             path: "/root/main.bnt".into(),
             root: "/root".into(),
             display_name: "main.bnt".into(),
+            requested: "main.bnt".into(),
+            form: EntryForm::SingleFile,
         },
         &fs,
         CheckOptions {
@@ -1756,7 +1768,10 @@ fn module_roots_and_package_wasm_boundaries() {
                 "Lib/Nested.bnt",
                 nested.replace("wasm/x.wasm", "x.wasm").as_bytes(),
             ),
-            ("package.bnt", b"language \"0.0.13\"\n"),
+            (
+                "package.bnt",
+                b"language \"0.0.14\"\npackage Local\nend package\n",
+            ),
             ("x.wasm", &bytes),
         ],
         options,
@@ -1775,42 +1790,76 @@ fn module_roots_and_package_wasm_boundaries() {
         .clone()
         .unwrap();
     assert_eq!(spec.function, "Lib.Nested.externalFn");
-    for (path, expected) in [
-        ("wasm/impl/x.wasm", None),
-        ("x.wasm", Some(DiagCode::E1003)),
+    let body = "import Alias.Distance\nfunction main() -> Unit\n()\nend function\n";
+    let dependency = "dependency Alias\npath \"deps/fuzzy\"\nend dependency\n";
+    let main_with_dependency = format!("{dependency}{body}");
+    let config = "language \"0.0.14\"\npackage Fuzzy\nlicense \"MIT\"\nend package\n";
+    // どちらのヘッダを読んでも、その依存の根で照合する
+    // （設計書 01-03「Dependency declarations and `package.bnt`」、03-10「Component paths」）。
+    for (main, settings) in [
+        (main_with_dependency.as_str(), None),
+        (body, Some(dependency)),
     ] {
-        let main = "dependency Alias\npath \"deps/fuzzy\"\nend dependency\nimport Alias.Distance\nfunction main() -> Unit\n()\nend function\n";
-        let config = "language \"0.0.13\"\npackage Fuzzy\nlicense \"MIT\"\nend package\n";
-        let module = nested.replace("wasm/x.wasm", path);
-        let result = pipeline::check_files(
-            &[
+        for (path, expected) in [
+            ("wasm/impl/x.wasm", None),
+            ("x.wasm", Some(DiagCode::E1003)),
+        ] {
+            let module = nested.replace("wasm/x.wasm", path);
+            let mut files = vec![
                 ("main.bnt", main.as_bytes()),
                 ("deps/fuzzy/package.bnt", config.as_bytes()),
                 ("deps/fuzzy/Distance.bnt", module.as_bytes()),
-                ("deps/fuzzy/wasm/impl/x.wasm", &bytes),
-                ("deps/fuzzy/x.wasm", &bytes),
-            ],
-            options,
-        );
-        assert_eq!(
-            codes(&result),
-            expected.into_iter().collect::<Vec<_>>(),
-            "{path}: {:?}",
-            result.diagnostics
-        );
-        if let Some(program) = result.program {
-            let spec = program
-                .resolved
-                .externals
-                .iter()
-                .next()
-                .unwrap()
-                .1
-                .spec
-                .as_ref()
-                .unwrap();
-            assert_eq!(spec.component.display, "deps/fuzzy/wasm/impl/x.wasm");
-            assert_eq!(spec.function, "Alias.Distance.externalFn");
+                ("deps/fuzzy/wasm/impl/x.wasm", bytes.as_slice()),
+                ("deps/fuzzy/x.wasm", bytes.as_slice()),
+            ];
+            if let Some(settings) = settings {
+                files.push(("package.bnt", settings.as_bytes()));
+            }
+            let result = pipeline::check_files_in_project(&files, options);
+            assert_eq!(
+                result
+                    .diagnostics
+                    .iter()
+                    .map(|d| d.code)
+                    .collect::<Vec<_>>(),
+                expected.into_iter().map(Some).collect::<Vec<_>>(),
+                "{path}: {:?}",
+                result.diagnostics
+            );
+            for name in ["deps/fuzzy/package.bnt", "deps/fuzzy/Distance.bnt"] {
+                assert!(
+                    result
+                        .sources
+                        .iter()
+                        .any(|(_, source)| source.name() == name)
+                );
+            }
+            if let Some(diagnostic) = result.diagnostics.first() {
+                assert!(result.program.is_none());
+                let span = diagnostic.primary.as_ref().unwrap().span;
+                assert_eq!(
+                    result.sources.get(span.file).unwrap().name(),
+                    "deps/fuzzy/Distance.bnt"
+                );
+                let literal = format!("\"{path}\"");
+                let start = module.find(&literal).unwrap();
+                assert_eq!(usize::try_from(span.start.0).unwrap(), start);
+                assert_eq!(usize::try_from(span.end.0).unwrap(), start + literal.len());
+            } else {
+                let program = result.program.unwrap();
+                let spec = program
+                    .resolved
+                    .externals
+                    .iter()
+                    .next()
+                    .unwrap()
+                    .1
+                    .spec
+                    .as_ref()
+                    .unwrap();
+                assert_eq!(spec.component.display, "deps/fuzzy/wasm/impl/x.wasm");
+                assert_eq!(spec.function, "Alias.Distance.externalFn");
+            }
         }
     }
 }
@@ -1943,7 +1992,7 @@ fn mismatches_include_nested_types_and_omitted_result_sides() {
 
 // 関門: 書き出しと borrow の型の同一性を、実際のコンポーネントで確かめる。
 // 別のインターフェースの同名の型を誤って受け付ける退行も拒否する。
-// spec: 03-10 型の対応
+// spec: 03-10 Type correspondence
 #[test]
 fn exported_resource_identity_matches_borrow() {
     use wasmtime::component::{Component, Type, types::ComponentItem};
@@ -1979,8 +2028,8 @@ fn exported_resource_identity_matches_borrow() {
 
 // 関門: 外部の型の同一性・所有の方向・エフェクトをパイプラインの入口から守る。
 // 既存の外部の関数の表は、中身を見せない型と状態の契約を扱わない。
-// spec: 03-10 型の対応
-// spec: 01-07 外部の関数のエフェクト
+// spec: 03-10 Type correspondence
+// spec: 01-07 Effects of external functions
 #[test]
 fn external_types_and_effects_match_component_contracts() {
     let bytes = wat::parse_str(include_str!("../../testdata/external/resource/x.wat")).unwrap();
@@ -2351,8 +2400,9 @@ fn map_keys_and_member_mismatches() {
 fn map_program(source: &str, wat: &str) -> crate::bytecode::program::CompiledProgram {
     let result = check(source, &wat::parse_str(wat).unwrap());
     assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
-    let core = pipeline::desugar_checked(&result.program.unwrap()).unwrap();
-    pipeline::compile(&core, Arc::clone(&result.sources)).unwrap()
+    let checked = result.program.unwrap();
+    let core = pipeline::desugar_checked(&checked).unwrap();
+    pipeline::compile(&core, Arc::clone(&result.sources), &checked.types.narrowed).unwrap()
 }
 
 // 関門: Benitoite の名前から宣言位置へ写し、異なる WIT 名には位置で渡す。
@@ -2390,6 +2440,15 @@ end function
             &program,
             RunEnv {
                 input: RunInput {
+                    path_env: crate::types::scope::expr::PathEnv::new(
+                        crate::types::scope::Path::parse("/scripts").unwrap(),
+                        crate::types::scope::Path::parse("/work").unwrap(),
+                        Some(crate::types::scope::Path::parse("/home").unwrap()),
+                        None,
+                        None,
+                        None,
+                    )
+                    .unwrap(),
                     arguments: vec![],
                     working_directory: "/".into(),
                     script_directory: "/".into(),
@@ -2689,5 +2748,332 @@ fn tuple_and_multi_argument_variant_contracts() {
             "{ty}, {wit}: {:?}",
             result.diagnostics
         );
+    }
+}
+
+#[test]
+fn refinement_is_checked_on_every_route() {
+    // 関門: 成功の共有出口が、補助の早期 return と状態付きの受信も検査する。
+    // 計画の保存の試験では、呼び出しの分岐が検査を迂回する退行を捕まえない。
+    use crate::external::runtime::{ExternalRuntime, call};
+    use crate::external::stats::{Collector, ExecutionOptions};
+    use crate::runtime::heap::{Heap, HeapConfig, Value};
+    use crate::runtime::{RuntimeError, Stop};
+    let four = ADD
+        .replace("(param i64 i64)", "(param i64 i64 i64 i64)")
+        .replace(
+            "(param \"b\" s64)",
+            "(param \"b\" s64) (param \"c\" s64) (param \"d\" s64)",
+        );
+    for route in ["typed", "dynamic", "stateful", "adapter"] {
+        // Lean: externalCheckedOutcome。全経路で同じ整数 -1 を受信し、真偽を両方確かめる。
+        for succeeds in [true, false] {
+            let predicate = if succeeds { "x < 0" } else { "0 < x" };
+            let (source, bytes) = if route == "stateful" {
+                (
+                    format!(
+                        r#"@external("wasm", "wasm/x.wasm", "bnt:test/counter@0.1.0#cell")
+ type Cell
+ @external("wasm", "wasm/x.wasm", "bnt:test/counter@0.1.0#[constructor]cell")
+ function newCell(start: Integer) -> Cell uses State
+ @external("wasm", "wasm/x.wasm", "bnt:test/counter@0.1.0#[method]cell.get")
+ function receive(self: Cell) -> Integer{{x | {predicate}}} uses State
+ function main() -> Unit uses State
+   bind cell <- newCell(-1)
+   bind _ <- receive(cell)
+   ()
+ end function
+ "#
+                    ),
+                    include_bytes!("../../testdata/external/resource/x.wasm").to_vec(),
+                )
+            } else {
+                let (params, args, wat) = if route == "typed" {
+                    ("a: Integer, b: Integer", "a: -2, b: 1", ADD)
+                } else {
+                    (
+                        "a: Integer, b: Integer, c: Integer, d: Integer",
+                        "a: -2, b: 1, c: 0, d: 0",
+                        four.as_str(),
+                    )
+                };
+                (
+                    format!(
+                        "@external(\"wasm\", \"wasm/x.wasm\", \"add\")\nfunction receive({params}) -> Integer{{x | {predicate}}}\nfunction main() -> Unit\n bind _ <- receive({args})\n ()\nend function\n"
+                    ),
+                    wat::parse_str(wat).unwrap(),
+                )
+            };
+            let result = check(&source, &bytes);
+            assert_eq!(result.error_count(), 0, "{route}: {:?}", result.diagnostics);
+            let mut checked = result.program.unwrap();
+            if route == "dynamic" {
+                let declarations: Vec<_> = checked
+                    .resolved
+                    .externals
+                    .iter()
+                    .map(|(id, d)| (id, d.clone()))
+                    .collect();
+                for (id, mut decl) in declarations {
+                    Arc::make_mut(decl.spec.as_mut().unwrap()).adapter = None;
+                    checked.resolved.externals.insert(id, decl);
+                }
+            }
+            let core = pipeline::desugar_checked(&checked).unwrap();
+            let program =
+                pipeline::compile(&core, Arc::clone(&result.sources), &checked.types.narrowed)
+                    .unwrap();
+            let index = program
+                .externals
+                .functions
+                .iter()
+                .position(|r| r.spec.function == "receive")
+                .unwrap();
+            let spec = &program.externals.functions[index].spec;
+            match route {
+                "typed" => assert!(matches!(spec.route, ExternalRoute::Typed(_))),
+                "stateful" => assert_eq!(spec.route, ExternalRoute::Stateful),
+                "dynamic" => {
+                    assert_eq!(spec.route, ExternalRoute::Dynamic);
+                    assert!(spec.adapter.is_none());
+                }
+                "adapter" => {
+                    assert_eq!(spec.route, ExternalRoute::Dynamic);
+                    assert!(spec.adapter.as_ref().unwrap().fallback_reason().is_none());
+                }
+                _ => unreachable!(),
+            }
+            let stats = Collector::new();
+            let mut runtime = ExternalRuntime::configured(
+                None,
+                ExecutionOptions {
+                    stats: Some(stats.clone()),
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+            let mut heap = Heap::new(HeapConfig::default());
+            heap.epoch(|ctx| {
+                let args = if route == "stateful" {
+                    let constructor = program.externals.functions.iter().position(|r| r.spec.export == "[constructor]cell").unwrap();
+                    vec![call(&mut runtime, &program.externals, u32::try_from(constructor).unwrap(), ctx, &[Value::Int(-1)]).unwrap()]
+                } else if route == "typed" { vec![Value::Int(-2), Value::Int(1)] }
+                else { vec![Value::Int(-2), Value::Int(1), Value::Int(0), Value::Int(0)] };
+                let received = call(&mut runtime, &program.externals, u32::try_from(index).unwrap(), ctx, &args);
+                if succeeds {
+                    assert_eq!(received.unwrap().as_int(), Some(-1), "{route}");
+                } else {
+                    assert!(matches!(received, Err(ExternalFailure::Stop(Stop::Runtime(RuntimeError::ExternalRefinement { function, .. }))) if function == "receive"), "{route}");
+                }
+            });
+            assert_eq!(
+                stats.json().unwrap()["routes"][route],
+                if route == "stateful" { 2 } else { 1 }
+            );
+            // 同じ共有仕様を読む参照実行と VM の実行結果も、各経路で照合する。
+            let mut ref_io = crate::builtins::funcs::fixed_io::FixedIo::new(test_input());
+            let outcome = crate::refinterp::run(&core, &mut ref_io);
+            let expected = if succeeds {
+                None
+            } else {
+                Some(Stop::Runtime(RuntimeError::ExternalRefinement {
+                    function: "receive".into(),
+                    expected: spec.result_check.as_ref().unwrap().expected.clone(),
+                }))
+            };
+            match (&outcome, &expected) {
+                (crate::refinterp::RefOutcome::Finished(crate::vm::MainOutcome::Ok), None) => {}
+                (crate::refinterp::RefOutcome::Stopped { stop, .. }, Some(expected)) => {
+                    assert_eq!(stop, expected, "{route}")
+                }
+                _ => panic!("{route}: {outcome:?}"),
+            }
+            let mut vm = crate::vm::Vm::new(
+                &program,
+                crate::vm::VmConfig::default(),
+                HeapConfig::default(),
+            );
+            vm.start_main().unwrap();
+            let mut services = crate::vm::dispatch::test_support::TestIo::new(test_input());
+            match (
+                vm.run(services.runtime(crate::vm::ExecMode::Direct)),
+                expected,
+            ) {
+                (crate::vm::VmStep::Finished(crate::vm::MainOutcome::Ok), None) => {}
+                (crate::vm::VmStep::Stopped(end), Some(expected)) => {
+                    let crate::vm::StopReason::Error(info) = end.reason else {
+                        panic!("{end:?}")
+                    };
+                    assert_eq!(info.stop, expected, "{route}")
+                }
+                (step, expected) => panic!("{route}: {step:?}, {expected:?}"),
+            }
+        }
+    }
+}
+
+fn test_input() -> crate::runtime::io::services::RunInput {
+    crate::runtime::io::services::RunInput {
+        path_env: crate::types::scope::expr::PathEnv::new(
+            crate::types::scope::Path::parse("/scripts").unwrap(),
+            crate::types::scope::Path::parse("/work").unwrap(),
+            None,
+            None,
+            None,
+            None,
+        )
+        .unwrap(),
+        arguments: vec![],
+        script_directory: std::path::PathBuf::from("."),
+        working_directory: std::path::PathBuf::from("."),
+    }
+}
+
+#[test]
+fn result_checks_stop_on_unevaluable_predicates_and_invalid_plans() {
+    // 関門: 評価不能を成立にせず、計画と呼び出しの不整合を内部の停止として返す。
+    // 通常ソースからの偽の述語だけでは、欠けた環境や不正な arena を捕まえない。
+    use crate::bytecode::program::{ExternalRef, ExternalTable};
+    use crate::runtime::heap::{Heap, HeapConfig, Value};
+    use crate::runtime::{RuntimeError, Stop};
+    use crate::types::check_plan::{CheckId, CheckNode, EnvSlot, EnvSource};
+    use crate::types::refine::{Pred, Sort, Term, TermVar};
+
+    for row in [
+        "accepted",
+        "unevaluable",
+        "hidden",
+        "missing-argument",
+        "shape",
+        "outer-only",
+        "missing-node",
+    ] {
+        // Lean: externalCheckedOutcome / externalCheck。壊れた計画は処理系の不整合で止める。
+        let checked = check(
+            &declaration("a: Integer, b: Integer", "Integer{x | 0 < x}", "add"),
+            &wat::parse_str(ADD).unwrap(),
+        );
+        assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
+        let mut spec = checked
+            .program
+            .unwrap()
+            .resolved
+            .externals
+            .iter()
+            .next()
+            .unwrap()
+            .1
+            .spec
+            .clone()
+            .unwrap();
+        let owned = Arc::get_mut(&mut spec).unwrap();
+        let plan = Arc::get_mut(owned.result_check.as_mut().unwrap()).unwrap();
+        match row {
+            "accepted" => {}
+            "unevaluable" => {
+                let CheckNode::Refined { layer, .. } =
+                    &mut plan.nodes[usize::try_from(plan.root.0).unwrap()]
+                else {
+                    panic!("layer")
+                };
+                layer.pred = Pred::Eq(Term::Var(TermVar::Bound(99)), Term::Integer(0));
+            }
+            "hidden" | "missing-argument" => {
+                plan.env.push(EnvSlot {
+                    var: TermVar::Bound(1),
+                    source: if row == "hidden" {
+                        EnvSource::Hidden(0)
+                    } else {
+                        EnvSource::ExternalArgument(2)
+                    },
+                    shape: CheckId(0),
+                });
+            }
+            "shape" => {
+                let CheckNode::Refined { inner, .. } =
+                    plan.nodes[usize::try_from(plan.root.0).unwrap()]
+                else {
+                    panic!("layer")
+                };
+                plan.nodes[usize::try_from(inner.0).unwrap()] = CheckNode::Scalar(Sort::Boolean);
+            }
+            "outer-only" => plan.outer_only = true,
+            "missing-node" => plan.root = CheckId(u32::MAX),
+            _ => panic!("row"),
+        }
+        let table = ExternalTable {
+            components: vec![Arc::clone(&spec.component)],
+            functions: vec![ExternalRef {
+                spec,
+                component: 0,
+                arity: 2,
+            }],
+        };
+        let mut runtime = ExternalRuntime::new(None).unwrap();
+        let mut heap = Heap::new(HeapConfig::default());
+        heap.epoch(|ctx| {
+            let received = call(
+                &mut runtime,
+                &table,
+                0,
+                ctx,
+                &[Value::Int(20), Value::Int(22)],
+            );
+            match row {
+                "accepted" => assert_eq!(received.unwrap().as_int(), Some(42)),
+                "unevaluable" => assert!(
+                    matches!(
+                        received,
+                        Err(ExternalFailure::Stop(Stop::Runtime(
+                            RuntimeError::ExternalRefinement { .. }
+                        )))
+                    ),
+                    "{received:?}"
+                ),
+                _ => assert!(
+                    matches!(received, Err(ExternalFailure::Stop(Stop::Internal(_)))),
+                    "{row}: {received:?}"
+                ),
+            }
+        });
+    }
+}
+
+#[test]
+fn unit_result_refinements_are_checked_without_wit_payload() {
+    // 関門: Unit の ABI の戻り値を省いても、篩の検査を省かない。
+    use crate::runtime::heap::{Heap, HeapConfig};
+    use crate::runtime::{RuntimeError, Stop};
+    let program = map_program(
+        &declaration("a: Integer", "Unit{u | 0 < a}", "void"),
+        r#"(component (core module $m (func (export "f") (param i64)))
+            (core instance $i (instantiate $m))
+            (func (export "void") (param "a" s64) (canon lift (core func $i "f"))))"#,
+    );
+    assert!(program.externals.functions[0].spec.result.is_none());
+    assert!(program.externals.functions[0].spec.result_check.is_some());
+    for argument in [1, -1] {
+        // Lean: externalCheck.refined / externalCheck.base。Unit でも引数の環境で真偽を区別する。
+        let mut runtime = ExternalRuntime::new(None).unwrap();
+        let mut heap = Heap::new(HeapConfig::default());
+        heap.epoch(|ctx| {
+            let result = call(
+                &mut runtime,
+                &program.externals,
+                0,
+                ctx,
+                &[crate::runtime::heap::Value::Int(argument)],
+            );
+            if argument > 0 {
+                assert!(matches!(result, Ok(crate::runtime::heap::Value::Unit)));
+            } else {
+                assert!(matches!(
+                    result,
+                    Err(ExternalFailure::Stop(Stop::Runtime(
+                        RuntimeError::ExternalRefinement { .. }
+                    )))
+                ));
+            }
+        });
     }
 }

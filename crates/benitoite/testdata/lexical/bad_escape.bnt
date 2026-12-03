@@ -1,5 +1,5 @@
-// spec: 01-01 文字列リテラル
-// spec: 01-01 文字リテラル
+// spec: 01-01 String literals
+// spec: 01-01 Character literals
 function main() -> Unit
   bind _ <- "\q"
   bind _ <- "\u{110000}"

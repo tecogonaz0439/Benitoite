@@ -1,0 +1,137 @@
+case	now	now_diagnostic	final	final_diagnostic	moves_at	reason
+cases/a01_neg_list.bnt	reject	E0474	reject	E0474	.13:reject E0474	Lean の E_Neg は子と結果を同じ基の型 t で型付け、結果の篩を外で除く（S/Rules.lean）。L-R10b.b は結果に v = -x の関係を足す（lean/plan.md 第4.2節の負号の行）。x > 0 から 0 < -x は出ないので、要素は List の要素型 Integer{v | 0 < v} に適合しない。
+cases/a02_sub_list.bnt	reject	E0474	reject	E0474	.13:reject E0474	Lean の E_Binary（減算）の結果は基の整数型で、L-R10b.b が v = x - x の関係を足す（lean/plan.md 第4.2節）。x - x = 0 なので 0 < v は出ない。
+cases/a03_neg_some.bnt	reject	E0474	reject	E0474	.13:reject E0474	E_ConCall の引数と E_Refine の篩。L-R10b.b の負号の関係 v = -x と x > 0 から v > 0 は出ないので、Option の要素型 Integer{v | 0 < v} に適合しない。
+cases/a04_plain_list.bnt	accept	-	accept	-	.13:accept	E_List は要素を宣言の要素型 a で型付ける（S/Rules.lean）。x の型が既に Integer{v | 0 < v} なので要素は適合する。今の処理系は入れ子の分解が無いため E0473 で断っており、.13 の分解で受理に移る。
+cases/a05_lit_list.bnt	reject	E0474	reject	E0474	.13:reject E0474	符号付きリテラルは E_NegInt で基の整数型（S/Rules.lean）。値の式としての関係 v = -1 を足しても 0 < -1 は偽。
+cases/a06_neg_bind_list.bnt	reject	E0474	reject	E0474	.13:reject E0474	B_Bind の注釈 List[Integer{v | 0 < v}] と E_List。要素 -x の関係 v = -x から 0 < v は出ない（L-R10b.b の負号の行）。
+cases/a07_neg_return_list.bnt	reject	E0474	reject	E0474	.13:reject E0474	E_ReturnTail の結果型 List[Integer{v | 0 < v}] と E_List。要素 -x は負号の関係 v = -x を持っても正でない。
+cases/a08_ref_set.bnt	reject	E0401	reject	E0401	.13:reject E0474	参照の引数の入れ子の義務（等しい型）が .05 では E0473 として定義の位置に先に出る。.13 の分解でその義務が受理され、値の引数の E0474 が先頭になる。 .38c2: 型引数を出どころの合流から決めると、参照の不変な位置の篩と食い違う。Lean の E_CallDirect と rawTyEq に従う拒否であり、第二相の固定の層の衝突を E0401 で報告する。 .41: .38c2 の第二相の固定の層の衝突。Lean の E_CallDirect と rawTyEq に従う拒否。
+cases/a09_ref_set_lit.bnt	reject	E0401	reject	E0401	.13:reject E0474	参照の引数の入れ子の義務（等しい型）が .05 では E0473 として定義の位置に先に出る。.13 の分解でその義務が受理され、値の引数の E0474 が先頭になる。 .38c2: 型引数を出どころの合流から決めると、参照の不変な位置の篩と食い違う。Lean の E_CallDirect と rawTyEq に従う拒否であり、第二相の固定の層の衝突を E0401 で報告する。 .41: .38c2 の第二相の固定の層の衝突。Lean の E_CallDirect と rawTyEq に従う拒否。
+cases/a10_ref_set_ok.bnt	accept	-	accept	-	.13:accept	参照の引数の入れ子の義務（等しい型）が .05 では E0473 として定義の位置に先に出る。.13 の分解で両方の引数の義務が受理される。
+cases/b01_trait_zero.bnt	reject	E0474	reject	E0474	.13:reject E0474	Zero.zero() は呼び出しで値の式でなく、結果型は実装の Integer（S/Rules.lean の E_Call）。L-R10b.a の関係は値の式にしか付かないので、要素は Integer{v | 0 < v} を満たさない。
+cases/b02_trait_zero_top.bnt	reject	E0474	reject	E0474	.05:reject E0474	Zero.zero() の結果型は Integer。E_CallDirect の引数の型 Integer{v | 0 < v} に適合しない。
+cases/b03_trait_neg.bnt	reject	E0474	reject	E0474	.13:reject 未定	.41: J-R10b-7の選択T=Integerに固定するとCheckArguments.dict / rawTyEqでNeg[Integer]の辞書が一致する。E_CallDirectの結果IntegerはE_List / valTysInfoが要求する正の篩を満たさずE0474。辞書の誤りとの先後は残らない。
+cases/b04_trait_neg_ref.bnt	reject	E0401	reject	E0401	.13:reject 未定	.41: J-R10b-7の選択T=IntegerではCheckArguments.dict / rawTyEqが一致する。Neg.negの結果の基のIntegerとReferenceの不変の正の要素型が第二相の固定の層で衝突するため、E_CallDirect / rawTyEqに従ってE0401で断る。
+cases/b05_semigroup.bnt	reject	E0705	reject	未定	.13:reject 未定	Trait.Semigroup.combine(x: x, y: x) の結果型は Integer（基の型）。意味の上では x + x は正だが、Lean の規則は組合せの結果に正の関係を与えないので 0 < v は証明できない（Lean より狭い点。.39 に記録する）。加えて E0705 が出る。E0474 と E0705 の順は Lean で決まらない。 この単位でリストの値の式でない要素も行き先の要素型へ向けたため、要素の E0474 より辞書の E0705 が先に出る。どちらが先かは Lean で決まらない（最終の列は未定のまま）。 .41: CheckArguments.dictは一致する辞書を要求するが、標準のTrait.bntのSemigroup / MonoidにはIntegerの実装が無い。拒否は確定する。LeanはE0705等の診断符号と複数の不成立前提の報告順を規定しないため、final_diagnosticは未定を保つ。
+cases/b06_monoid.bnt	reject	E0705	reject	未定	.13:reject 未定	Trait.Monoid.empty() の結果型は Integer（基の型）で、正の関係が無いので 0 < v は証明できない。加えて E0705（Monoid の辞書が無い）が出る。E0474 と E0705 の順は Lean で決まらない。 この単位でリストの値の式でない要素も行き先の要素型へ向けたため、要素の E0474 より辞書の E0705 が先に出る。どちらが先かは Lean で決まらない（最終の列は未定のまま）。 .41: CheckArguments.dictは一致する辞書を要求するが、標準のTrait.bntのSemigroup / MonoidにはIntegerの実装が無い。拒否は確定する。LeanはE0705等の診断符号と複数の不成立前提の報告順を規定しないため、final_diagnosticは未定を保つ。
+cases/b07_float_neg.bnt	reject	E0474	reject	E0474	.13:reject E0474	Float の負号は J-L2a の精密な 66 名に入らない（整数の四幅の negate だけ）。L-R10b.b の一般化した E_Neg でも結果の型は基の Float。0.0 < -x は x > 0.0 から出ない。
+cases/b08_mul.bnt	reject	E0474	reject	E0474	.13:reject E0474	乗算は J-L2a の精密化の対象外（add・subtract・negate と大小比較だけ。lean/plan.md 第4.2節）。意味の上では x * x は正だが、結果は基の Integer で関係が無いので 0 < v は証明できない（Lean より狭い点。.39 に記録する）。
+cases/b09_add.bnt	reject	E0474	reject	E0474	.13:reject E0474	L-R10b.b の加算の関係は v = x + x。x < 10 から v < 10 は出ない（x + x は 10 より大きくなりうる）。
+cases/b10_mod.bnt	reject	E0474	reject	E0474	.13:reject E0474	剰余は精密化の対象外。結果は基の Integer で 0 < x mod x は出ない。
+cases/b11_div.bnt	reject	E0474	reject	E0474	.13:reject E0474	除算は J-L2a の精密化の対象外。意味の上では x > 0 で x div x = 1 だが、結果は基の Integer で関係が無いので 0 < v は証明できない（Lean より狭い点。.39 に記録する）。
+cases/b12_div_float.bnt	reject	E0474	reject	E0474	.13:reject E0474	Float の除算は J-L2a の精密化の対象外。結果は基の Float で 1.0 < x / x は出ない。
+cases/b13_string_plus.bnt	reject	E0474	reject	E0474	.13:reject E0474	String の加算は精密化の対象外（大小比較だけ）。結果は基の String で、x + x = "a" は x = "a" から出ない。
+cases/b14_width.bnt	reject	E0474	reject	E0474	.13:reject E0474	Integer8 の負号は L-R10b.b の関係 v = -x を持つ。0 < v は x > 0 から出ない。
+cases/b15_bool_and.bnt	accept	-	accept	-	-	E_And は両辺を Boolean として型付け、結果は基の Boolean（S/Rules.lean）。戻り値の型 Boolean は篩を持たないので義務は残らない。今も受理。
+cases/b16_not.bnt	reject	E0474	reject	E0474	.13:reject E0474	E_Not の結果は基の Boolean。要素型 Boolean{v | v = true} を満たす関係は無い（b = true から not b = true は出ない）。
+cases/b17_cmp.bnt	reject	E0474	reject	E0474	.13:reject E0474	L-R10b.b の大小比較の契約は refined Bool（真の枝と述語 p の同値）で、p は x < x。x < x は偽なので v = true を満たさない。
+cases/b18_if_merge.bnt	reject	E0474	reject	E0474	.13:reject E0474	E_If は両枝を同じ型 b で型付ける（S/Rules.lean）。else の枝は −x で負になりうるので、要素型 Integer{v | 0 < v} を満たさない。
+cases/b19_interp.bnt	accept	-	accept	-	-	E_Interpolation の結果は基の String（S/Rules.lean）。戻り値の型 String は篩を持たないので義務は残らない。今も受理。
+cases/b20_integer_abs.bnt	reject	E0474	reject	E0474	.13:reject E0474	Integer.minimum の結果型は基の Integer（標準の署名）。x と 0 の最小は 0 になりうるので 0 < v は出ない。
+cases/c01_unwrapor.bnt	reject	E0401	reject	E0401	.13:reject E0474	参照の引数の入れ子の義務（等しい型）が .05 では E0473 として先に出る。.13 の分解でその義務が受理され、fallback の E0474 が先頭になる。 .38c2: 型引数を出どころの合流から決めると、参照の不変な位置の篩と食い違う。Lean の E_CallDirect と rawTyEq に従う拒否であり、第二相の固定の層の衝突を E0401 で報告する。 .41: .38c2 の第二相の固定の層の衝突。Lean の E_CallDirect と rawTyEq に従う拒否。
+cases/c03_lambda_local.bnt	reject	E0474	reject	E0474	.05:reject E0474	E_Call の引数は宣言の型 Integer{v | 0 < v} で型付ける（S/Rules.lean）。リテラル 0 は 0 < 0 を満たさない。
+cases/c04_op_arg.bnt	reject	E0474	reject	E0474	.05:reject E0474	操作の引数の型は宣言の Integer{v | 0 < v}。リテラル 0 は満たさない。
+cases/c04b_op_pipe.bnt	reject	E0474	reject	E0474	.05:reject E0474	E_PipeApply は 0 を操作の引数として渡す。宣言の型 Integer{v | 0 < v} を 0 は満たさない。
+cases/c05_partial.bnt	reject	E0474	reject	E0474	.05:reject E0474	部分適用の穴は宣言の引数型 Integer{v | 0 < v} を残す（signatures.md 第11節）。f(0) の 0 は満たさない。
+cases/c06_pipe_partial.bnt	reject	E0474	reject	E0474	.05:reject E0474	部分適用の穴の型は Integer{v | 0 < v}。パイプで渡す 0 は満たさない。
+cases/c06b_pipe_call.bnt	reject	E0474	reject	E0474	.05:reject E0474	パイプは引数 0 を need の引数として渡す。宣言の型 Integer{v | 0 < v} を 0 は満たさない。
+cases/c07_trait_method_param.bnt	reject	E0474	reject	E0474	.05:reject E0474	T.f の x の宣言の型は Integer{v | 0 < v}（implement のメソッド）。0 は満たさない。
+cases/c08_record_update.bnt	reject	E0474	reject	E0474	.13:reject E0474	引数の型 Box[Integer{v | 0 < v}] の入れ子の義務（等しい型）が .05 では E0473 として先に出る。.13 の分解でその義務が受理され、欄の値の E0474 が先頭になる。
+cases/c08b_record_update_ref.bnt	reject	E0474	reject	E0474	.13:reject E0474	引数の型 Box[Integer{v | 0 < v}] の入れ子の義務（等しい型）が .05 では E0473 として先に出る。.13 の分解でその義務が受理され、欄の値の E0474 が先頭になる。
+cases/c09_record_field.bnt	reject	E0474	reject	E0474	.26:reject E0474	E_RecordRefined の全体の篩は、欄の値のスロットを欄の項にした 0 < v を判定する（S/Rules.lean・S/Basic.lean の RecordDecl.refinement）。0 は満たさない。
+cases/c10_spread.bnt	reject	E0474	reject	E0474	.13:reject E0474	E_ListSpread は後の要素を要素型 a で型付ける。0 は Integer{v | 0 < v} を満たさない。
+cases/c12_try.bnt	reject	E0442	reject	E0442	.13:reject E0442	.41: E_TryResultはR=some(data Result [u,e′])と、入力eがdata Result [t,e′]であることを同じe′で要求する。入力のIntegerを戻り先の正の誤り型へ適合させられずtryの前提が成立しないため、誤り型の不一致E0442で断る。
+cases/c13_handle_merge.bnt	reject	E0474	reject	E0474	.13:reject E0474	E_Handle の節の腕の型は 0（基の Integer）。本体の x との合流は正を保証しないので、要素は Integer{v | 0 < v} を満たさない。
+cases/c15_lit_pattern.bnt	accept	-	accept	-	.28:accept	Lean の PatTy.P_Refined は基の型で型付いたパターンを篩付きの型でも認める（Patterns.lean）。.28 で照合する値の型の頂上の篩を落としてパターンを型付けるようになり、`match x` の `case 1` を受理する。
+cases/c16_lambda_ret_unannot.bnt	reject	E0474	reject	E0474	.13:reject E0474	E_Lam の結果型は本体の型。−x の関係 v = -x から 0 < v は出ないので、期待する function() -> Integer{v | 0 < v} の結果位置に適合しない。
+cases/c16b_lambda_ret_lit.bnt	reject	E0474	reject	E0474	.13:reject E0474	E_Lam の本体はリテラル 0。結果位置の型 Integer{v | 0 < v} を 0 は満たさない。
+cases/c17_record_ctor_generic.bnt	reject	E0474	reject	E0474	.13:reject E0474	E_RecordRefined の欄は型引数 A = Integer で型付け、Box[Integer] を Box[Integer{v | 0 < v}] へ流す形になる。要素の型引数は Integer ≤ Integer{v | 0 < v} を満たさない（−x は負になりうる）。
+cases/d01_const_pipe.bnt	reject	E0433	reject	E0433	-	E_Const の本体の形は R10b で変えない。パイプを定数の本体に書く形は今の E0433（定数に使えない式）のままで、Lean の受理の差は .39 で扱う。
+cases/d02_try_option_tester.bnt	reject	E0469	未定	未定	未定	述語の Option.isSome(v) は Lean の Pred.constructorIs で表せるが、表層の述語の文法と Sort/WF の条件は未確認。処理系は E0469（関数呼び出しは篩型に使えない）で断っており、R10b の単位にこの制限を外すものが無い。受理に移すか E0469 のままかを決められない。 .41: LeanのExpr.listのように型付け済みの構文と異なり、表層のOption.isSome / Result.isOkという関数呼出しの字句をPred.constructorIsへ写す解析規則はLeanのCheckInfer / CheckOpenInferの範囲外である。この写像を確認できないため、finalの未定の欄を保つ。
+cases/d03_return_none_tester.bnt	reject	E0469	reject	未定	未定	述語が使えるなら Option.None は isSome を満たさず E0474、使えないなら E0469。どちらも拒否だが符号が決まらない（d02 と同じ未確認）。 .41: LeanのExpr.listのように型付け済みの構文と異なり、表層のOption.isSome / Result.isOkという関数呼出しの字句をPred.constructorIsへ写す解析規則はLeanのCheckInfer / CheckOpenInferの範囲外である。この写像を確認できないため、finalの未定の欄を保つ。
+cases/d04_try_result_tester.bnt	reject	E0469	未定	未定	未定	述語の Result.isOk(v) は Lean の Pred.constructorIs で表せるが、表層の述語の文法と条件は未確認。E0469 を外す単位が R10b に無いので受理か拒否かを決められない。 .41: LeanのExpr.listのように型付け済みの構文と異なり、表層のOption.isSome / Result.isOkという関数呼出しの字句をPred.constructorIsへ写す解析規則はLeanのCheckInfer / CheckOpenInferの範囲外である。この写像を確認できないため、finalの未定の欄を保つ。
+cases/e01_nested_justified.bnt	accept	-	accept	-	.13:accept	E_List と B_Bind の注釈。xs の型 List[Integer{v | 0 < v}] が注釈の型と同じなので適合する。今は入れ子の分解が無く E0473。
+cases/e02_dependent_nested.bnt	accept	-	accept	-	.13:reject E0474 .15:accept	E_CallDirect は全ての引数を束縛してから宣言の位置型で検査する。L-R10b.a はリテラルの引数と要素を元の値との関係（n = 5、要素 = 1）で束縛するので、1 < n が証明できる。.15 のリストの要素の関係と行き先の要素型への流しで受理に移る。
+cases/e03_fn_value_nested.bnt	accept	-	accept	-	.13:accept	E_CallDirect の引数 f の型 function(x: Integer{v | 0 < v}) -> Unit に、need の型がそのまま適合する。今は関数型の入れ子の分解が無く E0473。
+cases/e04_decimal_neg.bnt	reject	E0474	reject	E0474	.13:reject E0474	Decimal の負号は J-L2a の精密化の対象外（負号は整数の四幅だけ）。結果は基の Decimal で 0.0m < -x は出ない。
+cases/e05_ref_update.bnt	reject	E0401	reject	E0401	.13:reject E0474	Reference.update の f の結果型は要素型 Integer{v | 0 < v}。ラムダの本体 −value は負になりうる。 .38c2: 型引数を出どころの合流から決めると、参照の不変な位置の篩と食い違う。Lean の E_CallDirect と rawTyEq に従う拒否であり、第二相の固定の層の衝突を E0401 で報告する。 .41: .38c2 の第二相の固定の層の衝突。Lean の E_CallDirect と rawTyEq に従う拒否。
+cases/e06_map_set.bnt	reject	E0474	reject	E0474	.13:reject E0474	m の Map の入れ子の義務（等しい型）が .05 では E0473 として先に出る。.13 の分解でその義務が受理され、value の E0474 が先頭になる。
+cases/e07_lambda_annot_list.bnt	reject	E0474	reject	E0474	.13:reject E0474	注釈付きラムダの結果型 List[Integer{v | 0 < v}] に、本体 [−x] の要素が適合しない。
+cases/e08_x_plus_1.bnt	accept	-	accept	-	-	E_ReturnTail の結果型は基の Integer。加算の結果が篩を持っても（L-R10b.b）、行き先の Integer は篩を持たないので義務は残らない。今も受理。
+cases/e09_mixed_ref.bnt	accept	-	accept	-	-	同様に戻り値の型 Integer は篩を持たない。今も受理。
+cases/f01_builder_lit.bnt	reject	E0474	reject	E0474	.13:reject E0474	ListBuilder の入れ子の義務（等しい型）が .05 では E0473 として先に出る。.13 の分解でその義務が受理され、append の値の E0474 が先頭になる。
+cases/f02_builder_neg.bnt	reject	E0474	reject	E0474	.13:reject E0474	ListBuilder の入れ子の義務（等しい型）が .05 では E0473 として先に出る。.13 の分解でその義務が受理され、append の値の E0474 が先頭になる。
+cases/f03_builder_appendall.bnt	reject	E0474	reject	E0474	.13:reject E0474	ListBuilder.appendAll の values の型 List[Integer{v | 0 < v}] に、要素 0 のリストは適合しない。
+cases/f04_handler_clause_param.bnt	accept	-	accept	-	.13:accept	E_Handle の節の引数 y の型は操作の宣言の Integer{v | 0 < v}。要素 [y] は List[Integer{v | 0 < v}] に適合する。今は E0473。
+cases/f06_lazy.bnt	reject	E0474	reject	E0474	.13:reject E0474	Lazy の要素型 Integer{v | 0 < v} に、本体 −x の Lazy は適合しない（−x は負になりうる）。
+cases/f07_match_merge.bnt	reject	E0474	reject	E0474	.13:reject E0474	E_Match の腕の合流の型は x と x - x の共通の型。x - x = 0 なので要素型 Integer{v | 0 < v} を満たさない。
+cases/f08_neg_top_return_lambda_unannot.bnt	reject	E0474	reject	E0474	.13:reject E0474	注釈の無いラムダ f の結果型は基の Integer。function() -> Integer{v | 0 < v} の位置への流れは結果位置で適合しない。
+cases/g01_pipe_nested.bnt	reject	E0474	reject	E0474	.13:reject E0474	E_PipeCall は左辺 [−x] を引数の型 List[Integer{v | 0 < v}] で型付ける。−x は負になりうる。
+cases/g02_resume_nested.bnt	reject	E0474	reject	E0474	.13:reject E0474	resume の値の型は操作の結果型 List[Integer{v | 0 < v}]。要素 −x は適合しない。
+cases/g03_op_arg_nested.bnt	reject	E0474	reject	E0474	.13:reject E0474	操作の引数 xs の型は List[Integer{v | 0 < v}]。要素 −x は適合しない。
+cases/g04_neg_top_generic_pick.bnt	reject	E0401	reject	E0401	.13:reject E0474	参照の引数の入れ子の義務（等しい型）が .05 では E0473 として先に出る。.13 の分解でその義務が受理され、pick の結果の E0474 が先頭になる。 .38c2: 型引数を出どころの合流から決めると、参照の不変な位置の篩と食い違う。Lean の E_CallDirect と rawTyEq に従う拒否であり、第二相の固定の層の衝突を E0401 で報告する。 .41: .38c2 の第二相の固定の層の衝突。Lean の E_CallDirect と rawTyEq に従う拒否。
+cases/g05_neg_resume_top.bnt	reject	E0474	reject	E0474	.05:reject E0474	resume の値の型は操作の結果型 Integer{v | 0 < v}。−x は負になりうるので適合しない。
+cases/h01_range_call_lit.bnt	reject	E0474	reject	E0474	.05:reject E0474	E_CallDirect の引数 n の宣言の型 Integer{v | 0 < v} を 0 は満たさない。
+cases/h02_range_call_nested_neg.bnt	reject	E0474	reject	E0474	.13:reject E0474	引数 ns の型 List[Integer{v | 0 < v}] に要素 −x は適合しない。
+cases/h03_range_call_nested_lit.bnt	reject	E0474	reject	E0474	.13:reject E0474	引数 ns の型 List[Integer{v | 0 < v}] に要素 0 は適合しない。
+cases/h04_range_pipe.bnt	reject	E0474	reject	E0474	.05:reject E0474	パイプの n の型 Integer{v | 0 < v} を 0 は満たさない。
+cases/h05_range_partial.bnt	reject	E0474	reject	E0474	.05:reject E0474	部分適用の穴の型 Integer{v | 0 < v} を f(0) の 0 は満たさない。
+cases/i01_impl_ret_weaker.bnt	reject	E0711	reject	E0711	-	実装のメソッドの型は宣言の型と一致しなければならない（S/Basic.lean の ImplDecl・CheckVariance の対象。今の処理系は E0711）。戻り値 Integer は Integer{v | 0 < v} に一致せず、R10b はこの照合を変えない。
+cases/i02_impl_param_stronger.bnt	reject	E0711	reject	E0711	-	実装の引数 Integer{v | 0 < v} は宣言の引数 Integer と一致せず E0711。R10b はこの照合を変えない。
+cases/i03_impl_ret_same.bnt	accept	-	accept	-	.13:reject E0474	E_List は空のリストを宣言の要素型 Integer{v | 0 < v} で型付ける（検査する要素が無い）。E_ReturnTail の結果型 List[Integer{v | 0 < v}] に適合する。今は E0473。 .41: E_Listは空の要素列を明示要素型で型付け、検査する要素が無い。空リストの要素型も第二相に記録し、合成した位置と共有しない正の行き先の層を選ぶため受理する。
+cases/t00_ident.bnt	accept	-	accept	-	.05:accept	E_ReturnTail と E_Refine。x の型 Integer{v | 0 < v} が結果型と等しく、0 < x は事実から出る。今は E0473。
+cases/t02_add1.bnt	accept	-	accept	-	-	戻り値の型 Integer は篩を持たないので義務は残らない。今も受理。
+ext/j01_external_refined_ret.bnt	reject	E0821	reject	E0821	-	J-R10b-6 の案 A: R10b では @external の結果型の篩を E0821 で保つ（R30 で Lean の externalCheck を実装して外す）。宣言の位置が最初の誤り。
+ext/j02_external_refined_ret_top.bnt	reject	E0821	reject	E0821	-	J-R10b-6 の案 A により E0821 を保つ。
+ext/j03_external_refined_param.bnt	reject	E0474	reject	E0474	.05:reject E0474	引数の型 Integer{v | 0 < v} に −5 は適合しない（E_CallDirect の引数）。結果型に篩が無いので E0821 は出ない。
+ext/j04_neg_runtime_generic.bnt	reject	E0821	reject	E0821	-	J-R10b-6 の案 A により E0821 を保つ。−p を List.prepend で List[Integer{v | 0 < v}] へ流す形も正でないが、宣言の位置の E0821 が先。
+cases/stage-f1.bnt	reject	E0474	reject	E0474	.42:段末レビュー	valTelInfoとTelLe.param。関数引数の反変によりIntegerからPosへの義務を断る。
+cases/stage-f1c.bnt	reject	E0474	reject	E0474	.42:段末レビュー	valTelInfoとTelLe.param。直接の関数値も同じ契約を要求する。
+cases/stage-f1r.bnt	reject	E0401	reject	E0401	.42:段末レビュー	valTelInfoとrawTyEq。Referenceの中身は不変。
+cases/stage-f1rc.bnt	reject	E0401	reject	E0401	.42:段末レビュー	valTelInfoとrawTyEq。直接のReferenceも中身は不変。
+cases/stage-f2.bnt	reject	E0474	reject	E0474	.42:段末レビュー	inferPartialFuelのvalTelInfo。自身の第2引数を返す契約を外側の穴へ写さない。
+cases/stage-f3.bnt	reject	E0401	reject	E0401	.42:段末レビュー	E_RecordとvalTysInfo。BooleanはIntegerの欄へ渡せない。
+cases/stage-f3u.bnt	reject	E0401	reject	E0401	.42:段末レビュー	E_RecordUpdateとvalTysInfo。更新する欄でもBooleanはIntegerへ渡せない。
+cases/stage-f4.bnt	reject	E0401	reject	E0401	.42:段末レビュー	coerceExprとvalTelInfo。Setの要素の不変な型は一致しなければならない。
+cases/stage-f4l.bnt	accept	-	accept	-	.42:段末レビュー	Ty.LeQ.listとforget。Listの要素は共変で共通の弱い型を選べる。
+cases/stage-f4m.bnt	reject	E0401	reject	E0401	.42:段末レビュー	coerceExprとvalTelInfo。Mapの鍵の不変な型は一致しなければならない。
+cases/stage-f4s.bnt	accept	-	accept	-	.42:段末レビュー	Ty.LeQ.refl。Setの同じ要素型を共通型にできる。
+cases/stage-f5.bnt	reject	E0401	reject	E0401	.42:段末レビュー	E_TryResultDieのvalTelInfo。実際のSet[Pos]をShow[Set[Integer]]へ渡せない。
+cases/stage-f5c.bnt	reject	E0401	reject	E0401	.42:段末レビュー	E_TryResultDieのvalTelInfo。直接の対象にも同じ辞書の引数の適合を要求する。
+cases/stage-f6.bnt	reject	E0442	reject	E0442	.42:段末レビュー	P3とE_TryResult。合成した束縛の失敗型を戻り先から強めず、同一性を検査する。
+cases/stage-f6a.bnt	accept	-	accept	-	.42:段末レビュー	E_TryResult。出どころの失敗型Posをコピー後も保持する。
+cases/stage-f6c.bnt	reject	E0474	reject	E0474	.42:段末レビュー	coerceExpr。先行する無注釈束縛・パターンのIntegerをPosへ強めない。
+cases/stage-f6d.bnt	accept	-	accept	-	.42:段末レビュー	E_TryResultとvalTelInfo。直接の呼び出しのT=Posを全入力の義務付きで選べる。
+cases/stage2-r1.bnt	reject	E0442	reject	E0442	.43:段末レビュー二回目	E_TryResultの失敗型の同一性。対象の頂上の篩を除いても内側の失敗型を変えられない。
+cases/stage2-r1a.bnt	reject	E0442	reject	E0442	.43:段末レビュー二回目	E_TryResultの失敗型の同一性。対象の頂上の篩を除いても内側の失敗型を変えられない。
+cases/stage2-r1c.bnt	reject	E0442	reject	E0442	.43:段末レビュー二回目	E_TryResultの失敗型の同一性。対象の頂上の篩を除いても内側の失敗型を変えられない。
+cases/stage2-r1d.bnt	reject	E0442	reject	E0442	.43:段末レビュー二回目	E_TryResultの失敗型の同一性。対象の頂上の篩を除いても内側の失敗型を変えられない。
+cases/stage2-r1l.bnt	reject	E0441	reject	E0441	.43:段末レビュー二回目	E_TryResult / E_TryOptionとCheckOpen / CheckNoRangeClausesのrawTyEqは頂上の篩付きの戻り境界を断る。
+cases/stage2-r1of.bnt	reject	E0441	reject	E0441	.43:段末レビュー二回目	E_TryResult / E_TryOptionとCheckOpen / CheckNoRangeClausesのrawTyEqは頂上の篩付きの戻り境界を断る。
+cases/stage2-r1ofi.bnt	accept	-	accept	-	.43:段末レビュー二回目	E_TryResult / E_TryOption。内側の失敗型が等しく、頂上の篩の無い戻り境界を満たす。
+cases/stage2-r1ok.bnt	accept	-	accept	-	.43:段末レビュー二回目	E_TryResult / E_TryOption。内側の失敗型が等しく、頂上の篩の無い戻り境界を満たす。
+cases/stage2-r1ol.bnt	reject	E0441	reject	E0441	.43:段末レビュー二回目	E_TryResult / E_TryOptionとCheckOpen / CheckNoRangeClausesのrawTyEqは頂上の篩付きの戻り境界を断る。
+cases/stage2-r1option.bnt	accept	-	accept	-	.43:段末レビュー二回目	E_TryResult / E_TryOption。内側の失敗型が等しく、頂上の篩の無い戻り境界を満たす。
+cases/stage2-r1rf.bnt	reject	E0441	reject	E0441	.43:段末レビュー二回目	E_TryResult / E_TryOptionとCheckOpen / CheckNoRangeClausesのrawTyEqは頂上の篩付きの戻り境界を断る。
+cases/stage2-r1rfi.bnt	accept	-	accept	-	.43:段末レビュー二回目	E_TryResult / E_TryOption。内側の失敗型が等しく、頂上の篩の無い戻り境界を満たす。
+cases/stage2-r1s.bnt	reject	E0442	reject	E0442	.43:段末レビュー二回目	E_TryResultの失敗型の同一性。対象の頂上の篩を除いても内側の失敗型を変えられない。
+cases/stage2-r2.bnt	accept	-	accept	-	.43:段末レビュー二回目	inferPartialFuel / valTelInfo / closeCallResult。自身の引数の値0で結果を閉じる。外側のスロットを読まない潜在失敗型はそのまま保つ。
+cases/stage2-r2a.bnt	accept	-	accept	-	.43:段末レビュー二回目	inferPartialFuel / valTelInfo / closeCallResult。自身の引数の値0で結果を閉じる。外側のスロットを読まない潜在失敗型はそのまま保つ。
+cases/stage2-r2alias.bnt	accept	-	accept	-	.43:段末レビュー二回目	inferPartialFuel / valTelInfo / closeCallResult。自身の引数の値0で結果を閉じる。外側のスロットを読まない潜在失敗型はそのまま保つ。
+cases/stage2-r2aliasn.bnt	reject	E0474	reject	E0474	.43:段末レビュー二回目	closeCallResult / outerValues? / valTelInfo。値1や値の項の無い引数ではv=0を証明できず、潜在失敗型の不変位置も閉じられない。
+cases/stage2-r2an.bnt	reject	E0474	reject	E0474	.43:段末レビュー二回目	closeCallResult / outerValues? / valTelInfo。値1や値の項の無い引数ではv=0を証明できず、潜在失敗型の不変位置も閉じられない。
+cases/stage2-r2b.bnt	accept	-	accept	-	.43:段末レビュー二回目	inferPartialFuel / valTelInfo / closeCallResult。自身の引数の値0で結果を閉じる。外側のスロットを読まない潜在失敗型はそのまま保つ。
+cases/stage2-r2bn.bnt	reject	E0474	reject	E0474	.43:段末レビュー二回目	closeCallResult / outerValues? / valTelInfo。値1や値の項の無い引数ではv=0を証明できず、潜在失敗型の不変位置も閉じられない。
+cases/stage2-r2failure.bnt	reject	E0474	reject	E0474	.43:段末レビュー二回目	closeCallResult / outerValues? / valTelInfo。値1や値の項の無い引数ではv=0を証明できず、潜在失敗型の不変位置も閉じられない。
+cases/stage2-r2failurec.bnt	accept	-	accept	-	.43:段末レビュー二回目	inferPartialFuel / valTelInfo / closeCallResult。自身の引数の値0で結果を閉じる。外側のスロットを読まない潜在失敗型はそのまま保つ。
+cases/stage2-r2n.bnt	reject	E0474	reject	E0474	.43:段末レビュー二回目	closeCallResult / outerValues? / valTelInfo。値1や値の項の無い引数ではv=0を証明できず、潜在失敗型の不変位置も閉じられない。
+cases/stage2-r2valuefree.bnt	reject	E0474	reject	E0474	.43:段末レビュー二回目	closeCallResult / outerValues? / valTelInfo。値1や値の項の無い引数ではv=0を証明できず、潜在失敗型の不変位置も閉じられない。
+cases/stage3-r3.bnt	accept	-	accept	-	.44:段末レビュー三回目	inferPartialFuel / fnTel / valTelInfo / holeTel / E_PartialCallDep。穴の依存をBoundで保持し、最後の呼び出しの値0で閉じる。
+cases/stage3-r3n.bnt	reject	E0474	reject	E0474	.44:段末レビュー三回目	valTelInfo / closeCallResult / Ty.LeQ。穴の依存をBoundで保持しても値1はv=0を満たさない。
+cases/stage3-r3hann.bnt	accept	-	accept	-	.44:段末レビュー三回目	inferPartialFuel / fnTel / valTelInfo / holeTel / E_PartialCallDep。穴の依存をBoundで保持し、最後の呼び出しの値0で閉じる。
+cases/stage3-r3hannn.bnt	reject	E0474	reject	E0474	.44:段末レビュー三回目	valTelInfo / closeCallResult / Ty.LeQ。穴の依存をBoundで保持しても値1はv=0を満たさない。
+cases/stage3-r3p.bnt	accept	-	accept	-	.44:段末レビュー三回目	inferPartialFuel / fnTel / valTelInfo / holeTel / E_PartialCallDep。穴の依存をBoundで保持し、最後の呼び出しの値0で閉じる。
+cases/stage3-r3pn.bnt	reject	E0474	reject	E0474	.44:段末レビュー三回目	valTelInfo / closeCallResult / Ty.LeQ。穴の依存をBoundで保持しても値1はv=0を満たさない。
+cases/stage3-r3same.bnt	accept	-	accept	-	.44:段末レビュー三回目	inferPartialFuel / fnTel / valTelInfo / holeTel / E_PartialCallDep。穴の依存をBoundで保持し、最後の呼び出しの値0で閉じる。
+cases/stage3-r3samen.bnt	reject	E0474	reject	E0474	.44:段末レビュー三回目	valTelInfo / closeCallResult / Ty.LeQ。穴の依存をBoundで保持しても値1はv=0を満たさない。

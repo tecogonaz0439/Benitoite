@@ -1,10 +1,10 @@
-//! 標準ライブラリのソース（設計書 02-04「標準ライブラリのソースの持ち方」、03-06「標準ライブラリのソースの書き方」）。
+//! 標準ライブラリのソース（設計書 02-04「Storing standard library source」、03-06「Writing standard library source」）。
 //! `stdlib/` の下のソースを `include_str!` で処理系に埋め込む。
-//! 表示名 `<benitoite>/X/Y.bnt` は、読み込みの段が `path` から組み立てる（設計書 02-04「標準ライブラリのソースの持ち方」）。
+//! 表示名 `<benitoite>/X/Y.bnt` は、読み込みの段が `path` から組み立てる（設計書 02-04「Storing standard library source」）。
 
 use crate::modules::StdlibModuleSource;
 
-/// 処理系に埋め込んだ標準ライブラリのモジュール（設計書 03-06「名前空間と prelude（初回リリース版）」）。
+/// 処理系に埋め込んだ標準ライブラリのモジュール（設計書 03-06「Namespace and prelude (first release)」）。
 /// 読み込みの段は、prelude のモジュールをこの順にソースの表に置く。項目は末尾にだけ加える。
 pub const STDLIB: &[StdlibModuleSource] = &[
     StdlibModuleSource {
@@ -385,4 +385,13 @@ pub const STDLIB: &[StdlibModuleSource] = &[
         unofficial: true,
         text: include_str!("stdlib/Log.bnt"),
     },
+    StdlibModuleSource {
+        path: &["Refinement"],
+        prelude: false,
+        unofficial: true,
+        text: include_str!("stdlib/Refinement.bnt"),
+    },
 ];
+
+#[cfg(test)]
+mod tests;

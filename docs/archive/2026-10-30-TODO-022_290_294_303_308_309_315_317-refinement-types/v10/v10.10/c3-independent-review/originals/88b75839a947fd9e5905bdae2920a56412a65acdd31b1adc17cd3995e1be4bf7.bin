@@ -1,0 +1,15 @@
+// spec: 01-05 Exhaustiveness checking
+data Tree[T]
+    Leaf
+    Node(Tree[T], T, Tree[T])
+end data
+
+function describe(tree: Tree[Integer]) -> String
+    return match tree with
+        case Tree.Leaf -> "leaf"
+    end match
+end function
+
+function main() -> Unit
+    return ()
+end function

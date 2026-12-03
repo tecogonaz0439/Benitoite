@@ -1,0 +1,39 @@
+== plan: level work against 4e3d2af6c48dd17ba2e59499058dd01acb0c605e (11 changed file(s))
+   [fmt] because of crates/benitoite/src/typeck/context.rs (estimate: seconds)
+      command: cargo fmt --all --check
+   [lint_default] because of crates/benitoite/src/typeck/context.rs (estimate: ~1-3 min (cache dependent))
+      command: cargo clippy -p benitoite --lib --tests --examples --no-default-features --features gc-mark-sweep
+   [lib_default] because of crates/benitoite/src/typeck/context.rs (estimate: ~1 min)
+      command: cargo test -p benitoite --lib
+   [tests_related] because of crates/benitoite/src/typeck/context.rs (estimate: target dependent)
+      command: cargo test -p benitoite --test desugar_export --test coverage_export --test cli_process
+   [source_rules] because of crates/benitoite/src/typeck/context.rs (estimate: seconds)
+      command: check_placeholder_allows
+      command: check_unsafe_allows
+   [skill_generated] because of crates/benitoite/src/typeck/context.rs (estimate: seconds to a few min)
+      command: cargo run -q -p benitoite --example gen_skill (compare git status --porcelain before/after for crates/benitoite/skill and crates/benitoite/src/cli/tools/skill/bundle.rs)
+   [spec_tally] because of crates/benitoite/src/typeck/context.rs (estimate: seconds to a few min)
+      command: python3 tools/spec-coverage/spec_coverage.py --self-test
+      command: python3 tools/spec-coverage/spec_coverage.py
+== fmt
+== lint_default
+== lib_default
+test cli::tools::formatter::tests::command::internal_errors_win_over_other_statuses_and_leave_files_alone ... ok
+test cli::tools::formatter::tests::command::read_source_rejects_sources_over_the_limit ... ok
+test cli::tools::formatter::tests::command::replace_file_does_not_touch_an_existing_temporary_file ... ok
+test cli::tools::formatter::tests::command::replacement_refuses_a_different_owner ... ok
+test cli::tools::formatter::tests::command::temporary_file_is_private_from_creation ... ok
+test result: ok. 2206 passed; 0 failed; 34 ignored; 0 measured; 0 filtered out; finished in 138.16s
+== tests_related
+test result: ok. 78 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.74s
+test result: ok. 5 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 5.87s
+test result_annotations::export_annotation_rejection_sources ... ignored, formal: scripts/check-formal.sh が走らせる
+test result_annotations::exported_shadow_binding_type_keeps_inferred_relation ... ok
+test result_annotations::tail_match_count_follows_lean_replacements ... ok
+test result_annotations::exported_match_result_annotations_follow_return_positions ... ok
+test result: ok. 114 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 53.37s
+== source_rules
+== source_rules
+== skill_generated
+== spec_tally
+== spec_tally

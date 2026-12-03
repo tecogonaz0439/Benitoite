@@ -1,0 +1,7 @@
+function clamp(x: Decimal) -> Decimal{v | 0.0m <= v}
+  return if 0.0m <= x then x else 0.0m end if
+end function
+
+function main() -> Unit
+  ()
+end function

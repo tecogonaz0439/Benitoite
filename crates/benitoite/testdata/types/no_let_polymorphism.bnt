@@ -1,4 +1,4 @@
-// spec: 01-06 多相
+// spec: 01-06 Polymorphism
 function main() -> Unit
     bind id <- lambda(value) return value end lambda
     bind _ <- id(1)

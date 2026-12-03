@@ -1,0 +1,4 @@
+command: ["rg", "-n", "^\\s*((private|protected|noncomputable)\\s+)*axiom\\b", "formal", "--glob", "*.lean", "--glob", "!**/.lake/**"]
+exit: 1
+stdout:
+stderr:

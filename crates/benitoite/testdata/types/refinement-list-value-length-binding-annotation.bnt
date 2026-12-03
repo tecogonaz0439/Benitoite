@@ -1,0 +1,9 @@
+function needPos[T](acc: List[T]{a | 0 < List.length(a)}) -> Unit
+  return ()
+end function
+function probe(seed: Integer) -> Unit
+  bind xs: List[Integer]{v | 0 < List.length(v)} <- [seed]
+  return needPos(acc: xs)
+end function
+function main() -> Unit
+end function

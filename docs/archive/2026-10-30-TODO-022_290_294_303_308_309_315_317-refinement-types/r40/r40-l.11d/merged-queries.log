@@ -1,0 +1,13 @@
+old decoded=true type=true
+ready=true entry=Except.error (Benitoite.Release.Refinement.Surface.CheckAccept.EntryError.typing
+  { path := [0, 0, 1],
+    reason := "type or certificate check failed",
+    kind := Benitoite.Release.Refinement.Surface.Check.ErrorKind.rejected })
+path=[0, 0, 1, 0, 1] premises=2 flattened=2 keys=8 certificate=Benitoite.Release.Refinement.ProofStop.malformed
+path=[0, 0, 1, 0] premises=5 flattened=6 keys=16 certificate=Benitoite.Release.Refinement.ProofStop.malformed
+new decoded=true type=true
+ready=true entry=Except.ok ()
+path=[0, 0, 1, 0, 1] premises=2 flattened=2 keys=8 certificate=proved
+path=[0, 0, 1, 0] premises=5 flattened=6 keys=16 certificate=proved
+typeArgument accepted=true
+[lake-locked] wait=0s run=0s rc=0

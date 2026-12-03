@@ -1,0 +1,6 @@
+import Benitoite.Unofficial.Scope
+@external("wasm", "value.wasm", "typed")
+function value() -> Scope.PathIn["/data/**"]
+function main() -> Unit
+  ()
+end function

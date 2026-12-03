@@ -1,0 +1,12 @@
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function hof(k: Integer, f: function(x: Integer{v | k < v}) -> Unit) -> Unit
+  ()
+end function
+function g() -> Unit
+  hof(f: lambda(x) needPos(n: x) end lambda, k: 0)
+end function
+function main() -> Unit
+  ()
+end function

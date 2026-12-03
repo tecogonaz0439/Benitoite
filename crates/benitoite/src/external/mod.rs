@@ -20,7 +20,7 @@ mod types;
 pub(crate) use check::check_component;
 pub use check::check_externals;
 
-/// 属性の文字列と照合の結果（設計書 03-10「照合」）。
+/// 属性の文字列と照合の結果（設計書 03-10「Matching」）。
 #[derive(Clone, Debug)]
 pub struct ExternalDecl {
     pub module: ModuleId,
@@ -41,9 +41,11 @@ pub struct ExternalTypeSpec {
     pub component: Arc<ComponentSource>,
     pub instance: Option<String>,
     pub name: String,
+    /// 同じコンポーネント内で照合した WIT 資源の代表番号。
+    pub resource: u32,
 }
 
-/// 実行時にも使う宣言の型と WIT の型の対応（設計書 03-10「型の対応」）。
+/// 実行時にも使う宣言の型と WIT の型の対応（設計書 03-10「Type correspondence」）。
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum WitPlan {
     S64,
@@ -99,7 +101,7 @@ pub enum WitPlan {
     },
 }
 
-/// 宣言の型に応じて選ぶ呼び出しの経路（設計書 03-10「実行」）。
+/// 宣言の型に応じて選ぶ呼び出しの経路（設計書 03-10「Execution」）。
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum ExternalRoute {
     Dynamic,
@@ -232,7 +234,7 @@ impl ExternalRoute {
             return Self::Dynamic;
         };
         // 数のリストを含む 3 引数の具体化を省き、実行ファイルの増分を抑える
-        // （設計書 03-10「実行」）。Bytes と List[Byte] の具体化は共有する。
+        // （設計書 03-10「Execution」）。Bytes と List[Byte] の具体化は共有する。
         if params.len() == 3
             && params
                 .iter()
@@ -272,6 +274,8 @@ pub struct ExternalSpec {
     pub params: Vec<WitPlan>,
     /// None は Unit（戻り値なし）。
     pub result: Option<WitPlan>,
+    /// 消去前の宣言から作った、結果型の全入れ子の篩の検査計画。
+    pub result_check: Option<Arc<crate::types::check_plan::RefineCheckPlan>>,
     /// 照合済みの型から決めた経路。Wasmtime の状態は含めない。
     pub route: ExternalRoute,
     /// Dynamic の宣言で使う補助、または生成・配置の上限による動的への振り分け。
@@ -302,12 +306,13 @@ impl std::fmt::Debug for ExternalSpec {
             .field("export", &self.export)
             .field("params", &self.params)
             .field("result", &self.result)
+            .field("result_check", &self.result_check)
             .field("route", &self.route)
             .finish()
     }
 }
 
-/// 検査と実行で同じコードをコンパイルするための設定（設計書 03-10「照合」）。
+/// 検査と実行で同じコードをコンパイルするための設定（設計書 03-10「Matching」）。
 pub fn engine_config() -> wasmtime::Config {
     let mut config = wasmtime::Config::new();
     config

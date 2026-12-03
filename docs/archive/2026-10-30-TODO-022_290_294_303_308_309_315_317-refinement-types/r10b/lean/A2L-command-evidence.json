@@ -1,0 +1,1021 @@
+[
+  {
+    "artifact": "A2L-bool-probe-01.log",
+    "bytes": 378,
+    "sha256": "5be97134d6bf974ce4eb9015a6c5865b5e5d4cd1d0f70ab07b2ba5457a42459d",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "<checkpoints>/A2L-bool-probe.lean"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 44.897,
+    "ru_maxrss": 3454599168,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-bool-probe-02.log",
+    "bytes": 394,
+    "sha256": "7e63d7a243af15834d82acd7a6eb42a46080c9cfa0bfe20322e01c7a71d1a684",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "<checkpoints>/A2L-bool-probe.lean"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 62.479,
+    "ru_maxrss": 3475783680,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-build-01.log",
+    "bytes": 241006,
+    "sha256": "0d4e79ae01a35e825cdefbce433ae0fbe650a69c2ab5df8a3297741f211d07d8",
+    "argv": [
+      "lake",
+      "build"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 322.91,
+    "ru_maxrss": 5461131264,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-build-02.log",
+    "bytes": 238535,
+    "sha256": "b150949104bdbe2d7dd81be0787f7b6bc961dd78384ecad0af600e3a123ca5ad",
+    "argv": [
+      "lake",
+      "build"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 414.936,
+    "ru_maxrss": 5515591680,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-build-03.log",
+    "bytes": 238282,
+    "sha256": "a55dcda556e7703e71db221700247ef371dd967e9522d0a1dd1a83a8d260f84d",
+    "argv": [
+      "lake",
+      "build"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 360.691,
+    "ru_maxrss": 5492916224,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-build-04.log",
+    "bytes": 219753,
+    "sha256": "dffd52e52342df3fc201eebc30a87c8b85b14b9ec2ce76e27a9f15cf2a736773",
+    "argv": [
+      "lake",
+      "build"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 19.132,
+    "ru_maxrss": 2459582464,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-build-05.log",
+    "bytes": 2071061,
+    "sha256": "bd1771699d4dce6234b90989800227119859eb40c66a2e742a488bece61f62ab",
+    "argv": [
+      "lake",
+      "build"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 340.728,
+    "ru_maxrss": 5412208640,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-build-06.log",
+    "bytes": 225259,
+    "sha256": "59629f58ab80055694dbbeff38a8d044ad5faab34abb9225f844b79ac486f6c6",
+    "argv": [
+      "lake",
+      "build"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 68.542,
+    "ru_maxrss": 3958996992,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-build-07.log",
+    "bytes": 225094,
+    "sha256": "c6c575aa355c293483af59e41332a6e1df3945be8fb83389bd59b58a6a655d4f",
+    "argv": [
+      "lake",
+      "build"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 63.515,
+    "ru_maxrss": 3797352448,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-cases-check-01.log",
+    "bytes": 1101,
+    "sha256": "4d76b9a54da8a2bba9c9c292efc9f1557962f21d0b2f5430d5b8a6c869b7a6a6",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/LetBindingCases.lean"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 45.856,
+    "ru_maxrss": 3511025664,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-cases-check-02.log",
+    "bytes": 1630,
+    "sha256": "939ca72fa1cde7ade6c8457eb24731c131368cc674a52f48ae81fce3e61e8dd3",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/LetBindingCases.lean"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 58.983,
+    "ru_maxrss": 5691572224,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-cases-check-03.log",
+    "bytes": 222953,
+    "sha256": "427dd7d297ce8b4b8a5bd6b59141383b681898bda54c26d1803dd3010d9e019a",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/LetBindingCases.lean"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 64.921,
+    "ru_maxrss": 3480977408,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-cases-check-04.log",
+    "bytes": 600,
+    "sha256": "284bf19bdeaa2a61a593b405fedaf4f8119c5bb2ace29292575f5e988b4a4316",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/LetBindingCases.lean"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 68.359,
+    "ru_maxrss": 4000481280,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-cases-check-05.log",
+    "bytes": 266,
+    "sha256": "bf39f13b15dec79fa19827c3d826af2709afe8791c4afa94b031db31483f790b",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/LetBindingCases.lean"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 49.394,
+    "ru_maxrss": 3548168192,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-completed-replay-01.log",
+    "bytes": 2227,
+    "sha256": "d2ff66b8a00c7143836121855f278a8b36f808120344924a3422532d0f300cc9",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "../docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/A2L-replay.lean"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 1.515,
+    "ru_maxrss": 1924382720,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-completed-replay-02.log",
+    "bytes": 32669,
+    "sha256": "6f57fbbe3c7aaf4df5feb8ea60ca470c663c8cb31d08321b1ae44aedbaa525c3",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "../docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/A2L-replay.lean"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 1.515,
+    "ru_maxrss": 1927397376,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-completed-replay-03.log",
+    "bytes": 1567,
+    "sha256": "f1f6bd7eb30f99bd6f1c55f09527e7ef9f471b5f182f71f74169efb40ed391f1",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "../docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/A2L-replay.lean"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 3.033,
+    "ru_maxrss": 1956184064,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-completion-check-01.log",
+    "bytes": 74443,
+    "sha256": "a2d18a1e2d075d2aa2887120b9329b6a9d547b2db41c63947807013ccccf3052",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/LetBindingCompletion.lean"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 1.514,
+    "ru_maxrss": 794198016,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-completion-check-02.log",
+    "bytes": 3625,
+    "sha256": "14bb9207d96c723a951d25dd33c3b42c4b42534a7ec2d1a7cdc9a9cb01556216",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/LetBindingCompletion.lean"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 1.012,
+    "ru_maxrss": 797097984,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-completion-check-03.log",
+    "bytes": 26252,
+    "sha256": "e41f43c9cb360fe0838e9b876c5b359408df3a052da84213345fe0eb04ecd997",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/LetBindingCompletion.lean"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 2.525,
+    "ru_maxrss": 853344256,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-completion-check-04.log",
+    "bytes": 269,
+    "sha256": "b8539bd9ecb9a2f6b59d5b906d0841cb02e62ba603d3b566d7959336e4302b25",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/LetBindingCompletion.lean"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 1.009,
+    "ru_maxrss": 796770304,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-conditional-probe-01.log",
+    "bytes": 728,
+    "sha256": "16f736f98cb7bb16610a82642621735701a385fd3f903a5e94761419d209cc30",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "<checkpoints>/A2L-conditional-probe.lean"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 54.431,
+    "ru_maxrss": 4009148416,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-conditional-probe-02.log",
+    "bytes": 5445,
+    "sha256": "09916c19345d99b17ee02d6a32f594456ba51475aecb9f0451e5639aec297df9",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "<checkpoints>/A2L-conditional-probe.lean"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 46.859,
+    "ru_maxrss": 3486842880,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-conditional-probe-03.log",
+    "bytes": 310,
+    "sha256": "d6ad3f761f1e2184e4fa8ba977c456851ab6f9e9cfe3ec23957732303ac51c67",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "<checkpoints>/A2L-conditional-probe.lean"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 41.855,
+    "ru_maxrss": 3450945536,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-examples-check-01.log",
+    "bytes": 269,
+    "sha256": "658d43a3f0296e73c1da38e29dea4ffaa1d53e20253c1cd449edaec4b699c440",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/LetBindingExamples.lean"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 27.716,
+    "ru_maxrss": 2330804224,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-guard-probe-01.log",
+    "bytes": 427,
+    "sha256": "db843df82e33ee7b89fe6cbd3f1aba56d6b953d9b871b91e4dbe16d1b2bcca65",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "<checkpoints>/A2L-guard-probe.lean"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 11.587,
+    "ru_maxrss": 2321956864,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-guard-probe-02.log",
+    "bytes": 427,
+    "sha256": "55d6a5d4a4ed7f73f3cf777693072e96fdf452637f385e3a960f2ae533252f9e",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "<checkpoints>/A2L-guard-probe.lean"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 22.657,
+    "ru_maxrss": 2258796544,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-guard-probe-03.log",
+    "bytes": 369,
+    "sha256": "edf4ec981690a023b12428b703a5c90c2dfe2d04dd7f46956f1630639b1bbf33",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "<checkpoints>/A2L-guard-probe.lean"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 1.012,
+    "ru_maxrss": 1856225280,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-guard-probe-04.log",
+    "bytes": 550,
+    "sha256": "eeff1be6428bb328c2a987963319ec1db32b7ace8040b39384fad195dc1d8664",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "<checkpoints>/A2L-guard-probe.lean"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 59.428,
+    "ru_maxrss": 4143710208,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-guard-small-01.log",
+    "bytes": 291,
+    "sha256": "2e4433a08496e19500b549d976059c7356af41c735229da45d7693b33acafbe5",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "<checkpoints>/A2L-guard-small.lean"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 10.09,
+    "ru_maxrss": 2101231616,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-let-check-01.log",
+    "bytes": 225742,
+    "sha256": "1cbd57422539318593f0e795336e8256a166efb4f54366fbbcec8461b6306354",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/LetBindingExamples.lean"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 45.881,
+    "ru_maxrss": 2339471360,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-program-check-01.log",
+    "bytes": 276,
+    "sha256": "6363f54eacba235eb7dfcf53c193eaa3923018dd23cb6dc98d36789cb4ec09e8",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/LetBindingProgramExamples.lean"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 11.592,
+    "ru_maxrss": 2125725696,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-sound-check-01.log",
+    "bytes": 29355,
+    "sha256": "a3fc2b32ae46239b50c5ea0a96ab7983bd4f526cd7b315db543736a136fa2fd7",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/LetBindingSourceSound.lean"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 3.029,
+    "ru_maxrss": 979320832,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-sound-check-02.log",
+    "bytes": 205617,
+    "sha256": "d7ceb2aa848edfa4ba2e58e2faa8959f05e1f5db414f28e4d66093a6c5fa2873",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/LetBindingSourceSound.lean"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 3.535,
+    "ru_maxrss": 1021984768,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-sound-check-03.log",
+    "bytes": 144298,
+    "sha256": "3d42c07851c0d3ab4fea461934492af62b986c60f566703bfbe543a932df568f",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/LetBindingSourceSound.lean"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 3.032,
+    "ru_maxrss": 1038532608,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-sound-check-04.log",
+    "bytes": 6775,
+    "sha256": "00c81ac6e78ee39165984d1ccb8dd862fd69f8ef1779d74456aa5fb92799ad29",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/LetBindingSourceSound.lean"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 7.562,
+    "ru_maxrss": 1046413312,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-sound-check-05.log",
+    "bytes": 1156,
+    "sha256": "4fe95d5890a5fd64663378eed780d0c8f492f44c9369145b89b2800367f306b5",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/LetBindingSourceSound.lean"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 3.528,
+    "ru_maxrss": 1042759680,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-sound-check-06.log",
+    "bytes": 2183,
+    "sha256": "98c00195f78324365111cfb1df83a554a72263a826efcf0432f62b37d042cee3",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/LetBindingSourceSound.lean"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 3.022,
+    "ru_maxrss": 1043595264,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-sound-check-07.log",
+    "bytes": 1130,
+    "sha256": "74b77f41f9c58b0a9ea69788bb98f2bbc72f7eee22a47c7552adf97ead9d69cd",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/LetBindingSourceSound.lean"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 3.532,
+    "ru_maxrss": 1045004288,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-sound-check-08.log",
+    "bytes": 3074,
+    "sha256": "3c1aed22efca73e590133a5d9c8ea816b1444b7013692722413df02f1ea63ceb",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/LetBindingSourceSound.lean"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 7.548,
+    "ru_maxrss": 1044332544,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-sound-check-09.log",
+    "bytes": 1089,
+    "sha256": "ca486de74c3f5fe02cf578b455232565e3215f233208be1083364b23a3af2693",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/LetBindingSourceSound.lean"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 7.054,
+    "ru_maxrss": 1043234816,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-sound-check-10.log",
+    "bytes": 544,
+    "sha256": "75d23e25636e75d4f2e3cc50a03bb66d2abb6e1fe2bef729cc9d3b1c0182e53f",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/LetBindingSourceSound.lean"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 3.529,
+    "ru_maxrss": 1044529152,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-sound-check-11.log",
+    "bytes": 3424,
+    "sha256": "9b9244504be8b1f2227178e012ccc8fd75c361b540197beaa85b75b8809a77e0",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/LetBindingSourceSound.lean"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 7.049,
+    "ru_maxrss": 1049673728,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-sound-check-12.log",
+    "bytes": 1071,
+    "sha256": "261ff477eefbb76637431386005e06acb3531f9f6a7ff1ed7fa72fc427567a63",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/LetBindingSourceSound.lean"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 3.026,
+    "ru_maxrss": 1049051136,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-sound-check-13.log",
+    "bytes": 271,
+    "sha256": "2fb40f99be462aa4b818cd22d0a8448e7cb4444c0ed26accfd2993e184ef7165",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/LetBindingSourceSound.lean"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 6.059,
+    "ru_maxrss": 1047248896,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-source-check-01.log",
+    "bytes": 361,
+    "sha256": "88a6aa3978d38c6b14b40fedbee15253c4191ebbe3de7e7d3ee1b689897b63a5",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/LetBindingSource.lean"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 3.526,
+    "ru_maxrss": 788463616,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-source-check-02.log",
+    "bytes": 265,
+    "sha256": "8cba08dbd5e2a1ceb1961c30efc4ea36f3e00e577ce03c455e52b2e38da6f28b",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/LetBindingSource.lean"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 0.504,
+    "ru_maxrss": 787038208,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-source-check-03.log",
+    "bytes": 567,
+    "sha256": "db9eb1d6fafe04696079e0631eb5b1e80b06c86cb821957d12b7a872631a70fb",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/LetBindingSource.lean"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 3.536,
+    "ru_maxrss": 789594112,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-unused-proof-counterexample-02.log",
+    "bytes": 308,
+    "sha256": "91474f33df3b34709d3ecc4a93a51ccbddf6b543fab4321c34d578b262eed82e",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "<checkpoints>/A2L-unused-proof-counterexample.lean"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 19.171,
+    "ru_maxrss": 2095661056,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-unused-proof-counterexample.log",
+    "bytes": 137249,
+    "sha256": "1f3629563c2f7a07cbe7fcb89b2cb5e799a89398a6b658c33be4e4c72b1c9cec",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "<checkpoints>/A2L-unused-proof-counterexample.lean"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 12.608,
+    "ru_maxrss": 2032238592,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-value-check-01.log",
+    "bytes": 266,
+    "sha256": "b8b295d8d5164493fca001983179fcafac0440b3379beb231f5a961fa07902df",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/CheckValueBinding.lean"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 2.533,
+    "ru_maxrss": 896073728,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-axioms.log",
+    "bytes": 112769,
+    "sha256": "32e2c7085f2db59710b9dbdfb5bcb05059709420cd4175c55c640b2fd5d858a9",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "../docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/A2L-axioms.lean"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 1.516,
+    "ru_maxrss": 2390917120,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-conditional-limit.log",
+    "bytes": 329,
+    "sha256": "f0af02f83aabcad36e6556f94d67cf88098efb07a7e04b0e388b1a17e8104a79",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "../docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/A2L-conditional-limit.lean"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 1.012,
+    "ru_maxrss": 1851162624,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-work-pre-guard.log",
+    "bytes": 717,
+    "sha256": "03fd3a7fb0828c1115ee89b88bd8668c82f169f1ecb3254511725cadbaae9dc0",
+    "argv": [
+      "scripts/check.sh",
+      "--level",
+      "work",
+      "--base",
+      "c326e2a3cce276a6975e4706fcc940052603a877",
+      "--only",
+      "formal_build"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 0.507,
+    "ru_maxrss": 93454336,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  },
+  {
+    "artifact": "A2L-work.log",
+    "bytes": 717,
+    "sha256": "dc68edb03ea390524e63cc4e5939a7ab225fd7061535a27d3e755c68189c508c",
+    "argv": [
+      "scripts/check.sh",
+      "--level",
+      "work",
+      "--base",
+      "c326e2a3cce276a6975e4706fcc940052603a877",
+      "--only",
+      "formal_build"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 1.012,
+    "ru_maxrss": 97992704,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)"
+  }
+]

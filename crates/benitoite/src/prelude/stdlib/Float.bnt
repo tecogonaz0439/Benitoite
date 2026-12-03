@@ -35,3 +35,27 @@ public function round(x: Float) -> Float
 /// Returns the square root. Negative numbers give NaN.
 @builtin("Float.squareRoot")
 public function squareRoot(x: Float) -> Float
+
+/// Returns whether `x` is finite (including both signs of zero).
+@builtin("Float.isFinite")
+public function isFinite(x: Float) -> Boolean
+
+/// Returns whether `x` is a positive or negative infinity.
+@builtin("Float.isInfinite")
+public function isInfinite(x: Float) -> Boolean
+
+/// Returns whether `x` is positive infinity.
+@builtin("Float.isPositiveInfinity")
+public function isPositiveInfinity(x: Float) -> Boolean
+
+/// Returns whether `x` is negative infinity.
+@builtin("Float.isNegativeInfinity")
+public function isNegativeInfinity(x: Float) -> Boolean
+
+/// Returns whether `x` is positive zero.
+@builtin("Float.isPositiveZero")
+public function isPositiveZero(x: Float) -> Boolean
+
+/// Returns whether `x` is negative zero.
+@builtin("Float.isNegativeZero")
+public function isNegativeZero(x: Float) -> Boolean

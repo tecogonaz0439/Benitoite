@@ -1,0 +1,24 @@
+{
+  "node": "intelmacmini",
+  "role": "m1macmini/wrapper",
+  "remote_run_relative": "farm-pilots/m1macmini.json",
+  "source": "c3-full-ops/approval/receipts/m1macmini/wrapper.json",
+  "bytes": 2435,
+  "sha256": "923fc567cb0570cefe81b008ce8abc0ec9ad41bdac05bc9b66f7cf16d3e812b8",
+  "command": [
+    "/Library/Developer/CommandLineTools/usr/bin/python3",
+    "-B",
+    "<operator-evidence>/c3-full-ops/exchange-formal-record.py",
+    "send",
+    "intelmacmini",
+    "farm-pilots/m1macmini.json",
+    "<operator-evidence>/c3-full-ops/approval/receipts/m1macmini/wrapper.json",
+    "923fc567cb0570cefe81b008ce8abc0ec9ad41bdac05bc9b66f7cf16d3e812b8"
+  ],
+  "start_local_utc": "2026-12-02T11:10:33.897188+00:00",
+  "end_local_utc": "2026-12-02T11:10:34.304957+00:00",
+  "exit": 0,
+  "stdout": "intelmacmini farm-pilots/m1macmini.json 2435 923fc567cb0570cefe81b008ce8abc0ec9ad41bdac05bc9b66f7cf16d3e812b8\n",
+  "stderr": "Host key fingerprint is: SHA256:u8K+hyQL/SX2kOjMm7VYb1osqm6fmkIATSW3pYYE53A\n+--[ED25519 256]--+\n|o+E.o .          |\n|.*.+ +           |\n|. o +            |\n|.  .             |\n|.  . . .S        |\n| .. + *...       |\n|.  = B+*+        |\n|. ..=B==+.       |\n| +=+Bo=*o        |\n+----[SHA256]-----+\r\n",
+  "full_byte_readback_confirmed": true
+}

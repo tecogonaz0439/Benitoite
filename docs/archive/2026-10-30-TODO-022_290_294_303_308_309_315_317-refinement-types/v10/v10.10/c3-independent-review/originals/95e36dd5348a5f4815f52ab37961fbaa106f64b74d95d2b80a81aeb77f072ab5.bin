@@ -1,0 +1,4 @@
+// spec: 01-02 Grammar
+type Ratio = Decimal{v | 0m <= v and v <= 1m}
+
+type Even = Integer{n | 2 * (n div 2) = n}

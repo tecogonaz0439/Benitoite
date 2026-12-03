@@ -1,0 +1,9 @@
+data Wide
+  Wide(Integer{v0 | 0 < v0}, Integer{v1 | 0 < v1}, Integer{v2 | 0 < v2}, Integer{v3 | 0 < v3}, Integer{v4 | 0 < v4}, Integer{v5 | 0 < v5}, Integer{v6 | 0 < v6}, Integer{v7 | 0 < v7}, Integer{v8 | 0 < v8}, Integer{v9 | 0 < v9}, Integer{v10 | 0 < v10}, Integer{v11 | 0 < v11}, Integer{v12 | 0 < v12}, Integer{v13 | 0 < v13}, Integer{v14 | 0 < v14}, Integer{v15 | 0 < v15}, Integer{v16 | 0 < v16}, Integer{v17 | 0 < v17}, Integer{v18 | 0 < v18}, Integer{v19 | 0 < v19})
+end data
+function f() -> Wide
+  return Wide.Wide(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+end function
+function main() -> Unit
+  ()
+end function

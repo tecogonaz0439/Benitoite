@@ -1,0 +1,27 @@
+{
+  "recorded_utc": "2026-12-01",
+  "time_note": "版照会はUTC13時台（日本時間22時台）に行った。秒単位の照会日時は未保存。各コマンドは導入済み実ファイルを直接起動した。",
+  "scope": "手元の版照会だけであり、別機候補の実行版の引き渡しではない。",
+  "versions": [
+    {
+      "command": "<home>/.rustup/toolchains/1.98.1-aarch64-apple-darwin/bin/rustc --version --verbose",
+      "exit_code": 0,
+      "output": "rustc 1.98.1 (48a229cea 2026-09-01)\nbinary: rustc\ncommit-hash: 48a229ceaefd4985c50990b14116b6d856af0985\ncommit-date: 2026-09-01\nhost: aarch64-apple-darwin\nrelease: 1.98.1\nLLVM version: 22.1.8\n"
+    },
+    {
+      "command": "<home>/.rustup/toolchains/1.98.1-aarch64-apple-darwin/bin/cargo --version --verbose",
+      "exit_code": 0,
+      "output": "cargo 1.98.1 (797e8a9bc 2026-08-05)\nrelease: 1.98.1\ncommit-hash: 797e8a9bca276c1c9f9f738d2a20f484fa4eea9d\ncommit-date: 2026-08-05\nhost: aarch64-apple-darwin\nlibgit2: 1.9.4 (sys:0.21.0 vendored)\nlibcurl: 8.7.1 (sys:0.4.90+curl-8.21.0 system ssl:(SecureTransport) LibreSSL/3.3.6)\nssl: OpenSSL 3.6.3 9 Jun 2026\nos: Mac OS 27.2.1 [64-bit]\n"
+    },
+    {
+      "command": "<home>/.elan/toolchains/leanprover--lean4---v4.34.1/bin/lean --version",
+      "exit_code": 0,
+      "output": "Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)\n"
+    },
+    {
+      "command": "<home>/.elan/bin/elan --version",
+      "exit_code": 0,
+      "output": "elan 4.2.4 (227caca13 2026-08-25)\n"
+    }
+  ]
+}

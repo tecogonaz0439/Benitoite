@@ -1,0 +1,134 @@
+formal/Benitoite/Interval/Analyze.lean:123:    | .cons alts guard body rest =>
+formal/Benitoite/Interval/Analyze.lean:131:    | .cons _ arity _ body rest dictCount =>
+formal/Benitoite/Interval/BudgetAnalyze.lean:289:    | .cons alts guard body rest =>
+formal/Benitoite/Interval/BudgetAnalyze.lean:323:    | .cons alts guard body rest =>
+formal/Benitoite/Interval/BudgetCount.lean:76:  | .cons _ guard body rest => plus (countOptional guard) (plus (countBlock body) (countArms rest))
+formal/Benitoite/Interval/BudgetCount.lean:82:  | .cons _ _ _ body rest _ => plus (countBlock body) (countClauses rest)
+formal/Benitoite/Interval/BudgetDiscover.lean:125:  | .cons _ arity _ body rest dictCount =>
+formal/Benitoite/Interval/BudgetDiscover.lean:229:    | .cons alts guard body rest =>
+formal/Benitoite/Interval/BudgetDiscover.lean:244:    | .cons _ arity _ body rest dictCount =>
+formal/Benitoite/Interval/BudgetDiscoverProof.lean:152:        emit (clauseBodies owner start ordinal (.cons op arity ntys body rest dictCount)) := by
+formal/Benitoite/Interval/BudgetWalk.lean:173:    | .cons _ guard body rest => do
+formal/Benitoite/Interval/BudgetWalk.lean:182:    | .cons _ _ _ body rest _ => do skipBlock fuel body; skipClauses fuel rest
+formal/Benitoite/Interval/CallReach.lean:104:  | .cons _ guard body rest =>
+formal/Benitoite/Interval/Eval.lean:627:    armsSize (.cons alts guard body rest) = guardSize guard + blockSize body + armsSize rest := by
+formal/Benitoite/Interval/Eval.lean:1177:      EvalArms env key value (.cons alts guard body rest) type outcome trace
+formal/Benitoite/Interval/Eval.lean:1182:      EvalArms env key value (.cons alts none body rest) type outcome trace
+formal/Benitoite/Interval/Eval.lean:1189:      EvalArms env key value (.cons alts (some guard) body rest) type outcome (gt ++ bt)
+formal/Benitoite/Interval/Eval.lean:1195:      EvalArms env key value (.cons alts (some guard) body rest) type outcome (gt ++ rt)
+formal/Benitoite/Interval/Eval.lean:1201:      EvalArms env key value (.cons alts (some guard) body rest) type outcome gt
+formal/Benitoite/Interval/Eval.lean:1209:      EvalWidthArms env key kind value (.cons alts guard body rest) type outcome trace
+formal/Benitoite/Interval/Eval.lean:1214:      EvalWidthArms env key kind value (.cons alts none body rest) type outcome trace
+formal/Benitoite/Interval/Eval.lean:1221:      EvalWidthArms env key kind value (.cons alts (some guard) body rest) type outcome (gt ++ bt)
+formal/Benitoite/Interval/Eval.lean:1227:      EvalWidthArms env key kind value (.cons alts (some guard) body rest) type outcome (gt ++ rt)
+formal/Benitoite/Interval/Eval.lean:1233:      EvalWidthArms env key kind value (.cons alts (some guard) body rest) type outcome gt
+formal/Benitoite/Interval/Eval.lean:1241:      EvalResultArms env key names value tag payload (.cons alts guard body rest) type outcome trace
+formal/Benitoite/Interval/Eval.lean:1246:      EvalResultArms env key names value tag payload (.cons alts none body rest) type outcome trace
+formal/Benitoite/Interval/Eval.lean:1253:      EvalResultArms env key names value tag payload (.cons alts (some guard) body rest) type outcome (gt ++ bt)
+formal/Benitoite/Interval/Eval.lean:1259:      EvalResultArms env key names value tag payload (.cons alts (some guard) body rest) type outcome (gt ++ rt)
+formal/Benitoite/Interval/Eval.lean:1265:      EvalResultArms env key names value tag payload (.cons alts (some guard) body rest) type outcome gt
+formal/Benitoite/Interval/EvalClosed.lean:862:  | n+1, env, key, value, .cons alts guard body rest, type => do
+formal/Benitoite/Interval/EvalClosed.lean:899:  | n+1, env, key, kind, value, .cons alts guard body rest, type => do
+formal/Benitoite/Interval/EvalClosed.lean:935:  | n+1, env, key, names, value, tag, payload, .cons alts guard body rest, type => do
+formal/Benitoite/Interval/Identity.lean:35:  | .cons _ guard body rest => guard.toList ++ blockChildren body ++ armsChildren rest
+formal/Benitoite/Interval/Identity.lean:40:  | .cons _ _ _ body rest _ => blockChildren body ++ clausesChildren rest
+formal/Benitoite/Interval/Identity.lean:133:    | .cons _ guard body rest =>
+formal/Benitoite/Interval/Identity.lean:140:    | .cons _ _ _ body rest _ => preorderBlock body ++ preorderClauses rest
+formal/Benitoite/Interval/Identity.lean:297:  | .cons _ _ _ body rest _ =>
+formal/Benitoite/Interval/Range.lean:1345:    (recognized : rangeMatchAt env input (.cons alts guard body rest) = some origin) :
+formal/Benitoite/Interval/Sound.lean:553:    | .cons alts guard body rest =>
+formal/Benitoite/Interval/Sound.lean:580:    | .cons alts guard body rest =>
+formal/Benitoite/Interval/SurfaceSyntax.lean:248:    | .cons alts guard body rest => .cons (alts.map eraseAlternative) (eraseMaybeAt (under (Benitoite.Release.Arm.bindersOf (Benitoite.Release.Refinement.Surface.Alternative.toCoreList alts)) ρ) guard) (eraseBlockAt (under (Benitoite.Release.Arm.bindersOf (Benitoite.Release.Refinement.Surface.Alternative.toCoreList alts)) ρ) body) (eraseArmsAt ρ rest)
+formal/Benitoite/Interval/SurfaceSyntax.lean:253:    | .cons op arity ntys body rest dictCount => .cons op arity ntys (eraseBlockAt (under (arity+dictCount+1) ρ) body) (eraseClausesAt ρ rest) dictCount
+formal/Benitoite/Interval/SurfaceSyntax.lean:357:    | .cons alts guard body rest =>
+formal/Benitoite/Interval/SurfaceSyntax.lean:367:    | .cons op arity ntys body rest dictCount => .cons op arity ntys (liftBlock body) (liftClauses rest) dictCount
+formal/Benitoite/Interval/SyntacticReach.lean:141:  | .cons _ guard body rest =>
+formal/Benitoite/Release/Refinement/IntervalConnection.lean:635:    input.Eval env key (.cons alts guard body rest) type outcome trace ∧
+formal/Benitoite/Release/Refinement/IntervalConnection.lean:658:    input.Eval env key (.cons alts (some guard) body rest) type outcome (gt ++ bt) ∧
+formal/Benitoite/Release/Refinement/IntervalConnection.lean:680:    input.Eval env key (.cons alts (some guard) body rest) type outcome (gt ++ rt) ∧
+formal/Benitoite/Release/Refinement/IntervalConnection.lean:706:    (h : ArmsCode op position (.cons alternatives guard body rest) arms) :
+formal/Benitoite/Release/Refinement/IntervalFlowLeaves.lean:507:    EvalArms env key value (.cons alts guard body rest) type outcome trace ∧
+formal/Benitoite/Release/Refinement/IntervalFlowLeaves.lean:515:    EvalArms env key value (.cons alts guard body rest) type outcome trace ∧
+formal/Benitoite/Release/Refinement/IntervalFlowLeaves.lean:525:    EvalArms env key value (.cons alts none body rest) type outcome trace ∧
+formal/Benitoite/Release/Refinement/IntervalFlowLeaves.lean:534:    EvalArms env key value (.cons alts none body rest) type outcome trace ∧
+formal/Benitoite/Release/Refinement/IntervalFlowLeaves.lean:546:    EvalArms env key value (.cons alts (some guard) body rest) type outcome (gt ++ bt) ∧
+formal/Benitoite/Release/Refinement/IntervalFlowLeaves.lean:557:    EvalArms env key value (.cons alts (some guard) body rest) type outcome (gt ++ bt) ∧
+formal/Benitoite/Release/Refinement/IntervalFlowLeaves.lean:568:    EvalArms env key value (.cons alts (some guard) body rest) type outcome (gt ++ rt) ∧
+formal/Benitoite/Release/Refinement/IntervalFlowLeaves.lean:578:    EvalArms env key value (.cons alts (some guard) body rest) type outcome (gt ++ rt) ∧
+formal/Benitoite/Release/Refinement/IntervalFlowLeaves.lean:589:    EvalArms env key value (.cons alts (some guard) body rest) type outcome gt ∧
+formal/Benitoite/Release/Refinement/IntervalFlowLeaves.lean:599:    EvalArms env key value (.cons alts (some guard) body rest) type outcome gt ∧
+formal/Benitoite/Release/Refinement/IntervalFlowLeaves.lean:619:    EvalWidthArms env key kind value (.cons alts guard body rest) type outcome trace ∧
+formal/Benitoite/Release/Refinement/IntervalFlowLeaves.lean:627:    EvalWidthArms env key kind value (.cons alts guard body rest) type outcome trace ∧
+formal/Benitoite/Release/Refinement/IntervalFlowLeaves.lean:637:    EvalWidthArms env key kind value (.cons alts none body rest) type outcome trace ∧
+formal/Benitoite/Release/Refinement/IntervalFlowLeaves.lean:646:    EvalWidthArms env key kind value (.cons alts none body rest) type outcome trace ∧
+formal/Benitoite/Release/Refinement/IntervalFlowLeaves.lean:658:    EvalWidthArms env key kind value (.cons alts (some guard) body rest) type outcome (gt ++ bt) ∧
+formal/Benitoite/Release/Refinement/IntervalFlowLeaves.lean:669:    EvalWidthArms env key kind value (.cons alts (some guard) body rest) type outcome (gt ++ bt) ∧
+formal/Benitoite/Release/Refinement/IntervalFlowLeaves.lean:680:    EvalWidthArms env key kind value (.cons alts (some guard) body rest) type outcome (gt ++ rt) ∧
+formal/Benitoite/Release/Refinement/IntervalFlowLeaves.lean:690:    EvalWidthArms env key kind value (.cons alts (some guard) body rest) type outcome (gt ++ rt) ∧
+formal/Benitoite/Release/Refinement/IntervalFlowLeaves.lean:701:    EvalWidthArms env key kind value (.cons alts (some guard) body rest) type outcome gt ∧
+formal/Benitoite/Release/Refinement/IntervalFlowLeaves.lean:711:    EvalWidthArms env key kind value (.cons alts (some guard) body rest) type outcome gt ∧
+formal/Benitoite/Release/Refinement/IntervalFlowLeaves.lean:731:    EvalResultArms env key names value tag payload (.cons alts guard body rest) type outcome trace ∧
+formal/Benitoite/Release/Refinement/IntervalFlowLeaves.lean:739:    EvalResultArms env key names value tag payload (.cons alts guard body rest) type outcome trace ∧
+formal/Benitoite/Release/Refinement/IntervalFlowLeaves.lean:749:    EvalResultArms env key names value tag payload (.cons alts none body rest) type outcome trace ∧
+formal/Benitoite/Release/Refinement/IntervalFlowLeaves.lean:758:    EvalResultArms env key names value tag payload (.cons alts none body rest) type outcome trace ∧
+formal/Benitoite/Release/Refinement/IntervalFlowLeaves.lean:770:    EvalResultArms env key names value tag payload (.cons alts (some guard) body rest) type outcome (gt ++ bt) ∧
+formal/Benitoite/Release/Refinement/IntervalFlowLeaves.lean:781:    EvalResultArms env key names value tag payload (.cons alts (some guard) body rest) type outcome (gt ++ bt) ∧
+formal/Benitoite/Release/Refinement/IntervalFlowLeaves.lean:792:    EvalResultArms env key names value tag payload (.cons alts (some guard) body rest) type outcome (gt ++ rt) ∧
+formal/Benitoite/Release/Refinement/IntervalFlowLeaves.lean:802:    EvalResultArms env key names value tag payload (.cons alts (some guard) body rest) type outcome (gt ++ rt) ∧
+formal/Benitoite/Release/Refinement/IntervalFlowLeaves.lean:813:    EvalResultArms env key names value tag payload (.cons alts (some guard) body rest) type outcome gt ∧
+formal/Benitoite/Release/Refinement/IntervalFlowLeaves.lean:823:    EvalResultArms env key names value tag payload (.cons alts (some guard) body rest) type outcome gt ∧
+formal/Benitoite/Release/Refinement/Surface/Basic.lean:379:    | .cons _ _ body rest => body.Exits ∧ rest.Exits
+formal/Benitoite/Release/Refinement/Surface/Check.lean:822:    | .cons alts none body rest, .node .Arms_plain h [gb, gr] =>
+formal/Benitoite/Release/Refinement/Surface/Check.lean:837:    | .cons alts (some guard) body rest, .node .Arms_guarded h [gg, gb, gr] =>
+formal/Benitoite/Release/Refinement/Surface/Check.lean:862:    | .cons o n ntys body rest ndicts, .node .Clauses_cons h [gb, gr] =>
+formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:591:      | .cons alts guard body rest => do
+formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:625:      | .cons op _ _ body rest _ => do
+formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:648:      | .cons op _ _ body rest _ => do
+formal/Benitoite/Release/Refinement/Surface/CheckInferRequests.lean:82:    | .cons alts none body rest, .node .Arms_plain _ [gb,gr] =>
+formal/Benitoite/Release/Refinement/Surface/CheckInferRequests.lean:85:    | .cons alts (some guard) body rest, .node .Arms_guarded _ [gg,gb,gr] =>
+formal/Benitoite/Release/Refinement/Surface/CheckInferRequests.lean:93:    | .cons _ n nt body rest ndicts, .node .Clauses_cons _ [gb,gr] =>
+formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean:807:    | .cons alts none body rest, .node .Arms_plain h [gb, gr] =>
+formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean:822:    | .cons alts (some guard) body rest, .node .Arms_guarded h [gg, gb, gr] =>
+formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean:847:    | .cons o n ntys body rest ndicts, .node .Clauses_cons h [gb, gr] =>
+formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:594:      | .cons alts guard body rest => do
+formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:628:      | .cons op _ _ body rest _ => do
+formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:651:      | .cons op _ _ body rest _ => do
+formal/Benitoite/Release/Refinement/Surface/CheckSource.lean:69:    | .cons _ _ _ body rest _ => BlockSupport q B body ∧ ClausesSupport q B rest
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean:479:    | .cons alts none body rest =>
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean:481:    | .cons alts (some guard) body rest =>
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean:488:    | .cons o n ntys body rest ndicts =>
+formal/Benitoite/Release/Refinement/Surface/Identity.lean:67:    | .cons _ guard body rest =>
+formal/Benitoite/Release/Refinement/Surface/Identity.lean:74:    | .cons _ _ _ body rest _ => preorderBlock body ++ preorderClauses rest
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:980:        HasArmsQ D B ks opPrim Q Δ C Γ Φ R p (.cons alts none body rest) a b ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:997:        HasArmsQ D B ks opPrim Q Δ C Γ Φ R p (.cons alts (some guard) body rest) a b ε
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceArms.lean:72:    ArmsCore P B op Q Δ C Γ Φ R p (.cons alts none body rest) a b ε σ.val := by
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceArms.lean:113:    ArmsCore P B op Q Δ C Γ Φ R p (.cons alts (some guard) body rest) a b ε σ.val := by
+formal/Benitoite/Release/Refinement/Surface/PredicateCalls.lean:239:    | .cons alts guard body rest =>
+formal/Benitoite/Release/Refinement/Surface/PredicateCalls.lean:244:    | .cons op n nt body rest nd => .cons op n nt (resolveBlockWith resolver body) (resolveClausesWith resolver rest) nd
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:48:    | .cons _ guard body rest =>
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:52:    | .cons _ _ _ body rest _ => SafeBlock body ∧ SafeClauses rest
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationSourceCode.lean:295:    | .cons _ none body rest, safe =>
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationSourceCode.lean:297:    | .cons _ (some guard) body rest, safe =>
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationSourceCode.lean:302:    | .cons _ _ _ body rest _, safe =>
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:963:        HasArmsQ D B opPrim Q Δ C Γ Φ R p (.cons alts none body rest) a b ε
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:980:        HasArmsQ D B opPrim Q Δ C Γ Φ R p (.cons alts (some guard) body rest) a b ε
+formal/Benitoite/Release/Refinement/Surface/ScopeLower.lean:234:    | .cons alts guard body rest =>
+formal/Benitoite/Release/Refinement/Surface/ScopeLower.lean:248:    | .cons _ arity _ body rest dictCount =>
+formal/Benitoite/Release/Refinement/Surface/ScopeNumbering.lean:258:    | .cons alts guard body rest =>
+formal/Benitoite/Release/Refinement/Surface/ScopeNumbering.lean:285:    | .cons _ arity _ body rest dictCount =>
+formal/Benitoite/Release/Refinement/Surface/ScopeReach.lean:169:        ReachAtExpr T key envA g k env' x → ReachAtArms T scrut key env (.cons alts (some g) body rest) k env' x
+formal/Benitoite/Release/Refinement/Surface/ScopeReach.lean:172:        ReachAtArms T scrut key env (.cons alts guard body rest) k env' x
+formal/Benitoite/Release/Refinement/Surface/ScopeReach.lean:175:        ReachAtArms T scrut key env (.cons alts guard body rest) k env' x
+formal/Benitoite/Release/Refinement/Surface/ScopeReach.lean:180:        ReachAtClauses T key (.cons op arity ntys body rest dictCount) k env' x
+formal/Benitoite/Release/Refinement/Surface/ScopeReach.lean:183:        ReachAtClauses T key (.cons op arity ntys body rest dictCount) k env' x
+formal/Benitoite/Release/Refinement/Surface/ScopeReach.lean:352:    analyzeArms ok T L scrut key r (.cons alts guard body rest) =
+formal/Benitoite/Release/Refinement/Surface/ScopeReach.lean:630:    Identity.preorderArms (.cons alts guard body rest) =
+formal/Benitoite/Release/Refinement/Surface/Scoped.lean:89:    | .cons alts none body rest =>
+formal/Benitoite/Release/Refinement/Surface/Scoped.lean:91:    | .cons alts (some guard) body rest =>
+formal/Benitoite/Release/Refinement/Surface/Scoped.lean:96:    | .cons _ n ntys body rest ndicts => body.Scoped (nt + ntys) ne (nv + (ndicts + n) + 1) (nr := nr) ∧ rest.Scoped nt ne nv (nr := nr)
+formal/Benitoite/Release/Refinement/Surface/SourceRename.lean:102:    | .cons alts guard body rest => .cons alts (rewriteMaybe (upRen (Arm.bindersOf (Alternative.toCoreList alts)) ξ) guard) (rewriteBlock (upRen (Arm.bindersOf (Alternative.toCoreList alts)) ξ) body) (rewriteArms ξ rest)
+formal/Benitoite/Release/Refinement/Surface/SourceRename.lean:107:    | .cons op arity ntys body rest dictCount => .cons op arity ntys (rewriteBlock (upRen (arity + dictCount + 1) ξ) body) (rewriteClauses ξ rest) dictCount
+formal/Benitoite/Surface/Syntax.lean:460:  .cons [⟨pat, List.range pat.binders⟩] none body rest
+formal/Benitoite/Surface/Syntax.lean:507:    | .cons _ _ body rest => body.Exits ∧ rest.Exits
+formal/SurfaceCheck/Walk.lean:119:    | .cons alts guard body rest => do
+formal/SurfaceCheck/Walk.lean:127:    | .cons o n nt body rest ndicts => do

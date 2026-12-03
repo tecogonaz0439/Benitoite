@@ -1,4 +1,4 @@
-//! レコードの式とパターン（設計書 01-02「レコード（初回リリース版）」、02-03「入れ子の深さ」）。
+//! レコードの式とパターン（設計書 01-02「Records (first release)」、02-03「Nesting depth」）。
 use super::{
     CommaList, PResult, Parser, child, comma_list_tail, exprs, nth_child,
     patterns::{self, PatternCounter},
@@ -8,7 +8,7 @@ use crate::base::Span;
 use crate::diag::{DiagBuilder, DiagCode, Edit};
 use crate::syntax::{ast::*, token::TokenKind};
 
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 pub(super) fn parse_record_expr(
     p: &mut Parser,
@@ -23,7 +23,7 @@ pub(super) fn parse_record_expr(
     let spec = field_list(text::FIELD_ARG);
     let mut fields = Vec::new();
     let mut index = 0_usize;
-    // 共通の末尾の処理を使い、並び全体を読む関数の枠を再帰中に重ねない（設計書 02-03「入れ子の深さ」）。
+    // 共通の末尾の処理を使い、並び全体を読む関数の枠を再帰中に重ねない（設計書 02-03「Nesting depth」）。
     while !p.eat(TokenKind::RParen) {
         if p.aborted {
             return Err(super::Fail);
@@ -44,7 +44,7 @@ pub(super) fn parse_record_expr(
 fn open_record(p: &mut Parser) -> PResult<()> {
     p.expect(TokenKind::LParen).map(|_| ())
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn parse_base(p: &mut Parser, depth: u32) -> PResult<Option<Box<Expr>>> {
     if !p.eat(TokenKind::DotDot) {
@@ -64,7 +64,7 @@ fn field_name(p: &mut Parser) -> PResult<Name> {
     p.expect(TokenKind::Colon)?;
     Ok(name)
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn record_placeholder(p: &mut Parser) -> Box<Expr> {
     let from = p.pos;
@@ -99,7 +99,7 @@ fn push_field_arg(p: &mut Parser, depth: u32, out: &mut Vec<FieldArg>) -> PResul
     finish_field_arg(p, start, name, *value, out);
     Ok(())
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn finish_field_arg(
     p: &mut Parser,
@@ -108,7 +108,7 @@ fn finish_field_arg(
     value: Expr,
     out: &mut Vec<FieldArg>,
 ) {
-    // 大きな Expr を持つノードは再帰から戻った後に別の枠で組み立てる（設計書 02-03「入れ子の深さ」）。
+    // 大きな Expr を持つノードは再帰から戻った後に別の枠で組み立てる（設計書 02-03「Nesting depth」）。
     out.push(FieldArg {
         id: p.node_id(),
         span: p.span_from(start),
@@ -116,7 +116,7 @@ fn finish_field_arg(
         value,
     });
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn finish_expr(
     p: &mut Parser,
@@ -232,7 +232,7 @@ fn push_field_pat(
     let result = patterns::parse_pattern(p, counter);
     finish_field_pat(p, start, name, result, out)
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn finish_field_pat(
     p: &mut Parser,
@@ -251,7 +251,7 @@ fn finish_field_pat(
     });
     Ok(())
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn finish_pattern(
     p: &mut Parser,
@@ -288,7 +288,7 @@ fn finish_pattern(
 #[cfg(test)]
 // レコードの構築・更新・照合の AST と診断は公開の parse の契約である。二字句での読み分け、
 // 修正案、回復、深さの上限を本物の字句解析から確かめる。
-// 非公開の判定を呼ばない（test-audit の作成時の関門、設計書 07-03「テストの設計の原則」）。
+// 非公開の判定を呼ばない（test-audit の作成時の関門、設計書 07-03「Test design principles」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #[allow(
     clippy::unwrap_used,

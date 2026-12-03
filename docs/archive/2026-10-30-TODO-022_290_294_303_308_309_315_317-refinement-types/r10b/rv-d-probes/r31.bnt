@@ -1,0 +1,15 @@
+record H
+  n: Integer
+  r: Reference[Integer{v | n < v}]
+end record
+function poke(h: H) -> Unit uses State
+  match h with
+    case H(n: k, r: c) -> Reference.set(reference: c, value: -1000)
+  end match
+end function
+function mk() -> H uses State
+  return H(n: 0, r: Reference.new(value: 1))
+end function
+function main() -> Unit
+  ()
+end function

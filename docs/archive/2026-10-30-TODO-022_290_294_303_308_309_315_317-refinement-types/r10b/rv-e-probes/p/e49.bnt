@@ -1,0 +1,13 @@
+import Benitoite.Unofficial.IO.Console
+function need(n: Integer{v | 0 < v}) -> Unit uses Console.Write
+  Console.writeLine("need got ${n}")
+end function
+function needM(n: Integer{v | 1 <= v and v <= 12}) -> Unit
+  ()
+end function
+function f(k: Integer{v | 1 <= v and v <= 12}) -> Unit uses Console.Write
+  needM(n: k)
+end function
+function main() -> Unit uses Console.Write
+  ()
+end function

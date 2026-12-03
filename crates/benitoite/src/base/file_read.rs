@@ -1,6 +1,6 @@
 //! CLI とモジュール読込が共有する、普通のファイルの上限付き読み込み
-//! （設計書 02-04「モジュールの探し方」、06-01「`fmt` のコマンドライン（初回リリース版）」、
-//! 06-06「Skill の導入（初回リリース版）」）。
+//! （設計書 02-04「Module lookup」、06-01「`fmt` command line (first release)」、
+//! 06-06「Skill installation (first release)」）。
 
 use std::fs::File;
 use std::io::{self, Read};

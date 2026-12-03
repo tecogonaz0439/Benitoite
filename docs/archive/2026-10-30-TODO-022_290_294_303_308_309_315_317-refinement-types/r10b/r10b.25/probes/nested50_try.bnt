@@ -1,0 +1,11 @@
+function pos(x: Integer{v | 0 <= v}) -> Integer{v | 0 <= v}
+  return x
+end function
+function f(r: Result[Integer{v | 0 <= v}, String]) -> Result[Unit, String]
+  bind v: Integer{v | 0 <= v} <- try r or return
+  bind _ <- pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: v))))))))))))))))))))))))))))))))))))))))))))))))))
+  return Result.Ok(())
+end function
+function main() -> Unit
+  ()
+end function

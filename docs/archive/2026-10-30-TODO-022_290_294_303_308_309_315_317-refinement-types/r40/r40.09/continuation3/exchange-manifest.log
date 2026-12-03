@@ -1,0 +1,23 @@
+
+running 1 test
+test export_interval_manifest ... FAILED
+
+failures:
+
+---- export_interval_manifest stdout ----
+
+thread 'export_interval_manifest' (32989867) panicked at crates/benitoite/tests/desugar_export/interval.rs:119:5:
+assertion `left == right` failed
+  left: 19
+ right: 16
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    export_interval_manifest
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 59 filtered out; finished in 10.34s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running tests/desugar_export.rs (target/debug/deps/desugar_export-d06f7de8bc4d0b0d)
+error: test failed, to rerun pass `-p benitoite --test desugar_export`

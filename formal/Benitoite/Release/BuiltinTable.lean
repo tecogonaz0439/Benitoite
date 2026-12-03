@@ -1,7 +1,7 @@
 import Benitoite.Release.Typing
 
-/-! 組み込みの制約とデータ型の要約の計算（設計書 01-06「等値の型」
-「鍵の型（初回リリース版）」「組み込みの制約（初回リリース版）」）。
+/-! 組み込みの制約とデータ型の要約の計算（設計書 01-06「Equality types」
+「Key types (first release)」「Built-in constraints (first release)」）。
 宣言の型引数を展開せず、有限の要約の表を同時に更新する。 -/
 namespace Benitoite.Release
 
@@ -143,7 +143,7 @@ def orderedB : Ty → Bool
   | _ => false
 
 /-- 単項の負号が使える符号付き整数。Byte と符号なし整数は含めない。
-（設計書 01-12「型の情報を付けた表層の構文と型付け」） -/
+（設計書 01-12「Elaborated surface syntax and surface typing」） -/
 def signedIntegerB : Ty → Bool
   | .base .integer | .base .integer8 | .base .integer16 | .base .integer32 => true
   | _ => false

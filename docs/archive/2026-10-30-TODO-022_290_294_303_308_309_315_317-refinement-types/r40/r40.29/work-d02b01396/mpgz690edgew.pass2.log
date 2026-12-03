@@ -1,0 +1,169 @@
+== host=mpgz690edgew branch=m014/r40.final tip=d02b013967d33f047e1fdf47d18fb071a9ef9bad args=--level work --base 7ca3d39e081cf5846ab7f7a02e3a3a683d10b05f --only tests_related --test runtime_builtins --test reference_examples --test skill_docs --test vm_reference_cells --test skill_examples --test stdlib_doc_examples --test test_command --test verify
+== plan: level work against 7ca3d39e081cf5846ab7f7a02e3a3a683d10b05f (changed files not classified) (partial selection: --only tests_related)
+   [tests_related] because of --only (estimate: target dependent)
+      command: cargo test -p benitoite --test runtime_builtins --test reference_examples --test skill_docs --test vm_reference_cells --test skill_examples --test stdlib_doc_examples --test test_command --test verify
+   later: stage checks named connections; change covers full regression; release checks the candidate
+== tests_related
+   Compiling benitoite v0.0.13 (<repo>/crates/benitoite)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.90s
+     Running tests/reference_examples.rs (target/debug/deps/reference_examples-a69d81236b3b3d9b)
+
+running 1 test
+test code_examples_in_the_language_reference_behave_as_written ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.69s
+
+     Running tests/runtime_builtins.rs (target/debug/deps/runtime_builtins-d82b109e02f3a254)
+
+running 35 tests
+test format_invalid_internal_arguments_are_internal_errors ... ok
+test format_integer_radices_signs_and_zero_padding ... ok
+test format_fractional_rounding_uses_each_values_exact_representation ... ok
+test format_all_fourteen_heads_have_fixed_contracts_and_execute ... ok
+test format_special_values_and_display_width_alignment ... ok
+test injected_parts_wait_for_output_before_reading_stdin ... ok
+test file_in_operations_use_the_retained_path_and_preserve_values_and_errors ... ok
+test explicit_and_implicit_try_return_have_the_same_success_and_failure ... ok
+test formatted_interpolation_connects_constants_and_both_evaluators ... ok
+test log_scalar_conversions_use_explicit_instances_and_evaluate_inputs_once ... ok
+test checked_lists_share_elements_and_map_effects_in_order ... ok
+test checked_lists_preserve_inputs_and_error_boundaries ... ok
+test mixed_value_and_nonvalue_arguments_evaluate_in_source_order_once ... ok
+test map_set_map_filter_callbacks_keep_key_order ... ok
+test map_and_set_standard_traits_show_combine_and_empty ... ok
+test display_width_functions_preserve_content_and_pad_in_both_modes ... ok
+test process_path_bases_runs_without_handler_search ... ok
+test process_exit_finishes_output_and_returns_the_requested_status ... ok
+test request_in_survives_widen_and_projection ... ok
+test log_large_records_share_console_buffer_and_final_flush ... ok
+test opaque_failures_show_their_messages_in_both_io_modes ... ok
+test narrow_integer_conversions_preserve_values_and_reject_invalid_input ... ok
+test scope_path_in_checks_static_membership_and_widen_preserves_the_object ... ok
+test http_request_in_checks_endpoints_and_retains_the_same_request ... ok
+test scope_at_show_preserves_quotes_bounds_and_secrets_summary ... ok
+test narrow_integer_standard_functions_keep_floor_and_truncation_distinct ... ok
+test scope_path_in_checks_dynamic_inputs_and_preserves_the_same_ok ... ok
+test log_output_failure_uses_the_console_stop_and_exit_status ... ok
+test scoped_widen_calls_round_trip_through_both_evaluators ... ok
+test scope_checked_values_preserve_inputs_and_runtime_errors ... ok
+test display_width_padding_rejects_oversized_dynamic_targets ... ok
+test fixed_width_integer_standard_functions_report_overflow_and_zero_divisors ... ok
+test list_map_filter_callbacks_run_once_in_order ... ok
+test map_and_set_source_functions_call_in_key_order_once_and_use_the_results ... ok
+test refined_values_erase_runtime_operation_types_and_preserve_results ... ok
+
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.94s
+
+     Running tests/skill_docs.rs (target/debug/deps/skill_docs-77b6aa83673ab07c)
+
+running 8 tests
+test every_file_under_skill_is_embedded ... ok
+test syntax_chapter_without_the_heading_is_rejected ... ok
+test embedded_files_cover_every_skill_file ... ok
+test each_module_has_a_file_with_its_import_name ... ok
+test grammar_has_no_japanese_notes_and_keeps_every_rule ... ok
+test declarations_keep_extensible_and_omit_implementation_details ... ok
+test generated_documents_are_up_to_date ... ok
+test diagnostics_list_every_code_and_no_retired_code ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/skill_examples.rs (target/debug/deps/skill_examples-66634f849e885e79)
+
+running 4 tests
+test local_interval_warning_example_matches_the_golden_input ... ok
+test skill_md_is_short_and_lists_every_reference_document ... ok
+test example_checker_reports_document_and_line_of_a_wrong_output ... ok
+test code_examples_in_hand_written_documents_behave_as_written ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.29s
+
+     Running tests/stdlib_doc_examples.rs (target/debug/deps/stdlib_doc_examples-a7ec2a3e95a01405)
+
+running 1 test
+test standard_doc_examples_behave_as_written ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.75s
+
+     Running tests/test_command.rs (target/debug/deps/test_command-51f18e618b25858e)
+
+running 52 tests
+test check_rejects_explicit_execution_options_even_at_their_defaults ... ok
+test an_unreadable_directory_runs_no_tests ... ok
+test check_is_accepted_and_missing_paths_still_report_usage_errors ... ok
+test all_passing_tests_end_with_ok_and_no_failures_section ... ok
+test an_interrupt_request_ends_with_the_interrupted_summary ... ok
+test check_report_usage_errors_scan_options_in_both_orders ... ok
+test check_report_keeps_success_after_errors_and_diagnostic_indices ... ok
+test check_observes_interrupts_only_before_each_file ... ok
+test check_report_keeps_completed_and_unstarted_targets_on_interrupt ... ok
+test check_report_preserves_contracts_descriptions_locations_and_source_identity ... ok
+test a_file_with_check_errors_is_not_run_but_others_are ... ok
+test deadlock_reports_name_the_first_task_after_the_test_function ... ok
+test deny_warnings_skips_a_file_with_warnings ... ok
+test check_report_preserves_warning_promotion_and_program_shell_scope ... ok
+test a_file_without_tests_writes_only_the_summary ... ok
+test directory_walk_skips_settings_and_nested_package_roots ... ok
+test doc_report_preserves_partial_unknowns_and_option_rejections ... ok
+test check_keeps_diagnostics_and_checks_files_after_errors ... ok
+test doc_inherits_headers_and_directory_root_without_recursing_into_imported_docs ... ok
+test die_source_fails_one_test_and_keeps_running ... ok
+test doc_examples_use_public_imports_without_inheriting_private_names ... ok
+test check_does_not_run_user_code_or_write_result_lines ... ok
+test doc_text_reports_escape_control_characters_in_example_ids ... ok
+test doc_expectations_fail_per_example_and_keep_running ... ok
+test limited_test_options_reject_invalid_or_check_only_invocations ... ok
+test a_directory_is_expanded_in_path_order_with_itself_as_the_root ... ok
+test json_lines_have_the_fields_in_order ... ok
+test doc_run_checks_unhandled_effects_and_exact_stderr ... ok
+test failure_entry_contracts_are_checked_before_test_execution ... ok
+test exit_status_prioritizes_internal_and_check_errors_over_test_failures ... ok
+test doc_modes_share_discovery_and_version_two_reports ... ok
+test log_default_events_are_captured_once_by_the_test_runner ... ok
+test log_handlers_receive_expanded_source_locations ... ok
+test max_call_stack_limits_each_test ... ok
+test ordinary_test_does_not_parse_documentation_examples ... ok
+test limited_test_control_flow_matches_reported_effects ... ok
+test log_test_report_and_effect_limits_use_the_canonical_name ... ok
+test mixed_results_are_reported_in_the_text_form ... ok
+test file_effects_reach_test_contracts_but_not_outer_doc_examples ... ok
+test result_lines_escape_file_names_only_in_text_output ... ok
+test prepared_sources_are_reused_and_the_next_file_is_prepared_after_execution ... ok
+test process_interrupt::sigint_stops_the_runner_with_the_interrupted_summary ... ok
+test tests_of_imported_modules_run_only_when_their_file_is_given ... ok
+test limited_tests_consume_the_prepared_artifacts_in_order ... ok
+test task_origins_end_at_the_test_function ... ok
+test source_locations_execute_at_written_sites_and_original_doc_comments ... ok
+test limited_tests_recheck_reported_contracts_after_changes ... ok
+test property_results_use_ordinary_test_reports_and_check_never_runs_callbacks ... ok
+test doc_prepares_all_entries_and_limits_before_any_execution ... ok
+test check_report_and_execution_select_the_same_entries_and_functions ... ok
+test limited_tests_reject_every_entry_before_any_execution ... ok
+test external_session_shares_preparation_and_isolates_each_test ... ok
+
+test result: ok. 52 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.50s
+
+     Running tests/verify.rs (target/debug/deps/verify-7aee0fe4ff64cf8c)
+
+running 3 tests
+test dedicated_builder_metadata_and_handle_inputs_reject_invalid_uses ... ok
+test reference_sets_depend_on_successful_size_checked_combination ... ok
+test golden_programs_and_seeded_single_site_mutations has been running for over 60 seconds
+test golden_programs_and_seeded_single_site_mutations ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 100.27s
+
+     Running tests/vm_reference_cells.rs (target/debug/deps/vm_reference_cells-0d8c9d8f1c27344b)
+
+running 3 tests
+test path_in_in_reference_is_same_path ... ok
+test retried_update_trace_keeps_the_update_call_site ... ok
+test scripts_update_values_return_unit_and_release_frames_and_cycles ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.35s
+
+selected checks passed
+real 131.83
+user 204.55
+sys 10.73
+exit=0

@@ -1,4 +1,4 @@
-//! E1c-1: 公開の網羅性検査の出力を、独立した Lean の手順と比較する。
+//! 公開の網羅性検査の出力を、独立した Lean の手順と比較する（設計書 07-04「Properties proved」）。
 // テストの失敗は panic で表す。生成する型とパターン以外は書き出さない。
 #![allow(
     clippy::unwrap_used,
@@ -18,6 +18,9 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::PathBuf;
 use std::time::Instant;
+
+#[path = "desugar_export/catalog_identity.rs"]
+mod catalog_identity;
 
 const RANDOM_CASES: usize = 10_000;
 const MAX_DEPTH: usize = 3;
@@ -269,6 +272,8 @@ fn gen_pat(r: &mut Random, ty: &Ty, table: &AdtTable, depth: usize, nodes: &mut 
             }
             _ => panic!("unexpected builtin"),
         },
+        // 篩はパターンの形を変えないので、基の型で見る。
+        Ty::Refined(refined) => gen_pat(r, refined.base(), table, depth - 1, nodes),
         Ty::Con(TyCon::External(_), _, _)
         | Ty::Param(_)
         | Ty::App(_, _)
@@ -294,6 +299,8 @@ fn ty_json(t: &Ty) -> Value {
             json!({"kind":b.def().unwrap().name.to_lowercase(),"args":args.iter().map(ty_json).collect::<Vec<_>>()})
         }
         Ty::Param(i) => json!({"kind":"param","index":i}),
+        // 篩は旧来の書き出しの型を変えないので、基の型で見る。
+        Ty::Refined(r) => ty_json(r.base()),
         Ty::Con(TyCon::External(_), _, _) | Ty::App(_, _) | Ty::Rigid { .. } | Ty::Fn(_) => {
             panic!("external or unexpected type")
         }
@@ -781,6 +788,8 @@ fn named_ty_json(ty: &Ty) -> Value {
         Ty::Con(TyCon::Builtin(b), args, _) => {
             json!({"kind":b.def().unwrap().name.to_lowercase(),"args":args.iter().map(named_ty_json).collect::<Vec<_>>()})
         }
+        // 篩型は独立の名前付き書き出しの対象外である。
+        Ty::Refined(_) => panic!("unsupported independent named coverage type"),
         Ty::Con(TyCon::Adt(_), _, _)
         | Ty::Con(TyCon::External(_), _, _)
         | Ty::Param(_)
@@ -834,7 +843,7 @@ fn export_named_coverage() {
         dir.starts_with(&repo) && dir != repo,
         "output directory must be inside the repository"
     );
-    fs::write(dir.join("named-corpus.json"), serde_json::to_vec_pretty(&json!({"version":4,"seedXor":0,"randomCases":0,"boundaryCases":cases.len(),"kinds":{},"cases":cases})).unwrap()).unwrap();
+    fs::write(dir.join("named-corpus.json"), serde_json::to_vec_pretty(&json!({"version":8,"seedXor":0,"randomCases":0,"boundaryCases":cases.len(),"kinds":{},"cases":cases})).unwrap()).unwrap();
 }
 
 // 関門: 六入口の独立した網羅性入力にもソース由来の属性と未使用の宣言を残す。
@@ -879,14 +888,14 @@ fn source_attribute_cases(budget: &mut BudgetStats) -> Vec<Value> {
             "ctors":d.ctors.iter().map(|c| json!({"name":format!("d{}c{}",id.0,c.tag),"constructorName":c.name,"tag":c.tag,"args":c.fields.iter().map(ty_json).collect::<Vec<_>>()})).collect::<Vec<_>>()})
     }).collect();
     assert!(decls.iter().any(|d| d["typeName"] == "Unused"));
+    // 他のモジュールにも main は書けるため、検査した入口を利用側とする
+    // （設計書 07-04「Tools and locations」）。
     let root = p
-        .resolved
-        .bindings
+        .modules
         .iter()
-        .find(|(_, b)| b.name == "main")
+        .find(|module| module.kind == benitoite::modules::ModuleKind::Entry)
         .unwrap()
-        .1
-        .module;
+        .id;
     let mut cases = vec![];
     for (id, d) in open.iter().filter(|(_, d)| d.name != "Unused") {
         let ty = data(id.0, vec![]);
@@ -998,7 +1007,7 @@ fn export_coverage() {
         budget.stopped, 0,
         "coverage export must stay within the work budget"
     );
-    let corpus = json!({"budget":{"stopped":budget.stopped,"maxWork":budget.max_work},"version":4,"seedXor":0xe1c1,"randomCases":RANDOM_CASES,"boundaryCases":boundary_count,"kinds":stats.iter().map(|(kind,count)| json!({"kind":kind,"count":count})).collect::<Vec<_>>(),"cases":cases});
+    let corpus = json!({"budget":{"stopped":budget.stopped,"maxWork":budget.max_work},"version":8,"seedXor":0xe1c1,"randomCases":RANDOM_CASES,"boundaryCases":boundary_count,"kinds":stats.iter().map(|(kind,count)| json!({"kind":kind,"count":count})).collect::<Vec<_>>(),"cases":cases});
     let bytes = serde_json::to_vec(&corpus).unwrap();
     let roundtrip: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(roundtrip, corpus, "JSON must preserve i64 boundaries");
@@ -1008,7 +1017,7 @@ fn export_coverage() {
         "view coverage must stay within the work budget"
     );
     let future_boundary_count = future_cases.len() - RANDOM_CASES;
-    fs::write(dir.join("future-corpus.json"), serde_json::to_vec(&json!({"version":4,"seedXor":0xe1c1,"randomCases":RANDOM_CASES,"boundaryCases":future_boundary_count,"kinds":{},"cases":future_cases,"budget":{"stopped":future_budget.stopped,"maxWork":future_budget.max_work}})).unwrap()).unwrap();
+    fs::write(dir.join("future-corpus.json"), serde_json::to_vec(&json!({"version":8,"seedXor":0xe1c1,"randomCases":RANDOM_CASES,"boundaryCases":future_boundary_count,"kinds":{},"cases":future_cases,"budget":{"stopped":future_budget.stopped,"maxWork":future_budget.max_work}})).unwrap()).unwrap();
     println!(
         "coverage export: {} cases ({} boundary, {} random), {:.3}s, budget stopped: {}, max work per check: {}",
         cases.len(),
@@ -1026,8 +1035,20 @@ fn export_coverage() {
 fn export_batch4_integer() {
     use benitoite::base::{FileId, IdGen, SourceKind};
     use benitoite::syntax::{ast as a, lexer, newline, parser};
-    let output = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target/formal-t1-integer");
+    let repo = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .canonicalize()
+        .unwrap();
+    let output = std::env::var_os("BENITOITE_COVERAGE_DIFF_DIR").map_or_else(
+        || repo.join("target/formal-t1-integer"),
+        |dir| PathBuf::from(dir).join("batch4-integer"),
+    );
     fs::create_dir_all(&output).unwrap();
+    let output = output.canonicalize().unwrap();
+    assert!(
+        output.starts_with(&repo) && output != repo,
+        "output directory must be inside the repository"
+    );
     let table = AdtTable::default();
     let view = CoverageView::new();
     let ty = base(B::INTEGER);
@@ -1127,18 +1148,211 @@ fn export_batch4_integer() {
             json!({"exhaustive":accepted,"uncovered":if accepted { Value::Null } else { json!("_") },"unreachable":[]})
         );
         cases.push(json!({"name":name,"package":"root","coverageView":[],"decls":[],"ty":ty_json(&ty),"arms":arms.iter().map(|a| json!({"guarded":a.guarded,"alts":a.alts.iter().map(pat_json).collect::<Vec<_>>()})).collect::<Vec<_>>(),"pattern":{"kind":"wild"},"expected":expected,"irrefutable":true,"irrefutableWitness":null}));
-        let program_match = json!({"node":m.id.0,"package":"root","coverageView":[],"scrutineeTy":{"base":{"name":"Integer"}},"arms":arms.iter().map(|a| json!({"guarded":a.guarded,"alts":a.alts.iter().map(|p| { let Pat::IntegerRange(lo,hi) = p else { panic!("range") }; json!({"range":{"lo":{"integer":{"value":lo}},"hi":{"integer":{"value":hi}}}}) }).collect::<Vec<_>>()})).collect::<Vec<_>>()});
+        let program_match = json!({"node":m.id.0,"package":"root","coverageView":[],"rangeParams":[],"scrutineeTy":{"base":{"name":"Integer"}},"arms":arms.iter().map(|a| json!({"guarded":a.guarded,"alts":a.alts.iter().map(|p| { let Pat::IntegerRange(lo,hi) = p else { panic!("range") }; json!({"range":{"lo":{"integer":{"value":lo}},"hi":{"integer":{"value":hi}}}}) }).collect::<Vec<_>>()})).collect::<Vec<_>>()});
         matches.push(program_match);
         fs::write(output.join(format!("{name}.bnt")), source).unwrap();
     }
     assert_eq!(budget.stopped, 0);
-    fs::write(output.join("coverage.json"), serde_json::to_vec_pretty(&json!({"version":4,"seedXor":0,"randomCases":0,"boundaryCases":3,"kinds":{},"cases":cases})).unwrap()).unwrap();
+    fs::write(output.join("coverage.json"), serde_json::to_vec_pretty(&json!({"version":8,"seedXor":0,"randomCases":0,"boundaryCases":3,"kinds":{},"cases":cases})).unwrap()).unwrap();
     // プログラムの入口は受理済みの照合を要求する。穴は独立した拒否入力として渡す。
     let hole = matches.pop().unwrap();
-    for (name, matches) in [("accepted", matches), ("hole", vec![hole])] {
-        fs::write(output.join(format!("{name}-program.json")), serde_json::to_vec_pretty(&json!({"version":4,"inputs":[{"group":"golden","name":name,"matches":matches,"bindings":[]}]})).unwrap()).unwrap();
-        fs::write(output.join(format!("{name}-builtins.json")), serde_json::to_vec_pretty(&json!({"version":4,"inputs":[{"group":"golden","name":name,"prims":[],"effects":[],"resources":[],"dataDecls":[],"summaries":[],"statePure":[],"supplementalData":[],"supplementalPrims":[]}]})).unwrap()).unwrap();
+    let catalog = catalog_identity::manifest().expect("standard catalog");
+    let view = catalog["data"]
+        .as_array()
+        .expect("catalog data")
+        .iter()
+        .filter(|row| row["extensible"] == true)
+        .map(|row| &row["name"])
+        .collect::<Vec<_>>();
+    let standard_table = catalog_identity::identity().expect("standard catalog identity");
+    for (name, mut matches) in [("accepted", matches), ("hole", vec![hole])] {
+        for row in &mut matches {
+            assert_eq!(row["package"], "root");
+            row["coverageView"] = json!(view);
+        }
+        fs::write(output.join(format!("{name}-program.json")), serde_json::to_vec_pretty(&json!({"version":9,"inputs":[{"group":"golden","name":name,"matches":matches,"bindings":[]}]})).unwrap()).unwrap();
+        fs::write(output.join(format!("{name}-builtins.json")), serde_json::to_vec_pretty(&json!({
+            "version":10,"standardTable":standard_table,
+            "inputs":[{"group":"golden","name":name,"primitives":[],"effects":["State"],"dataDecls":[]}]
+        })).unwrap()).unwrap();
     }
+}
+
+fn refinement_comparison_table() -> Value {
+    serde_json::from_str(include_str!("desugar_export/refinement-cases.json"))
+        .expect("refinement comparison input table")
+}
+
+// 関門: Rust が拒否した元ソースの診断を、Lean の型付き対照とは独立に照合する。
+#[test]
+fn refinement_comparison_source_diagnostics() {
+    use benitoite::diag::ReportKind;
+    use benitoite::pipeline::{self, CheckOptions};
+
+    let table = refinement_comparison_table();
+    let rejected = table["required"]
+        .as_array()
+        .expect("required inputs")
+        .iter()
+        .chain(table["controls"].as_array().expect("control inputs"))
+        .filter(|row| {
+            let code = row["rust"].get("code").expect("explicit Rust expectation");
+            assert!(code.is_null() || code.is_string(), "{row}");
+            code.is_string()
+        });
+    let mut failures = Vec::new();
+    let mut count = 0;
+    for row in rejected {
+        count += 1;
+        let name = row
+            .get("key")
+            .map_or(&row["input"], |key| &key["input"])
+            .as_str()
+            .expect("input name");
+        let result = pipeline::check_text(
+            format!("{name}.bnt").as_str(),
+            row["source"].as_str().expect("source").as_bytes(),
+            CheckOptions {
+                require_main: false,
+                deny_warnings: false,
+            },
+        );
+        let errors: Vec<_> = result.diagnostics.iter().filter(|d| d.is_error()).collect();
+        let mut actual: Vec<_> = errors
+            .iter()
+            .map(|d| format!("{:?}", d.code.expect("diagnostic code")))
+            .collect();
+        actual.sort();
+        let mut expected = vec![row["rust"]["code"].as_str().expect("rejection code")];
+        if let Some(also) = row.get("also") {
+            expected.extend(
+                also.as_array()
+                    .expect("additional rejection codes")
+                    .iter()
+                    .map(|code| code.as_str().expect("diagnostic code")),
+            );
+        }
+        expected.sort_unstable();
+        let location = if let Some(start) = row["rust"].get("start") {
+            match errors.as_slice() {
+                [error] => {
+                    let span = error.primary.as_ref().expect("primary location").span;
+                    let observed = (json!(span.start.0), json!(span.end.0));
+                    println!("{name}: {actual:?} at [{}, {})", observed.0, observed.1);
+                    observed.0 == *start && observed.1 == row["rust"]["end"]
+                }
+                _ => false,
+            }
+        } else {
+            println!("{name}: {actual:?}");
+            true
+        };
+        if result.program.is_some()
+            || result
+                .diagnostics
+                .iter()
+                .any(|d| d.kind == ReportKind::Internal)
+            || actual != expected
+            || !location
+        {
+            failures.push(format!(
+                "{name}: expected {expected:?}, got {:#?}",
+                result.diagnostics
+            ));
+        }
+    }
+    assert!(count > 0, "empty source rejection comparison");
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+    println!("refinement source rejections: {count}");
+}
+
+// 関門: 書き出したコアに演算として残る定数も、実際の定数評価の結果で照合する。
+#[test]
+fn refinement_comparison_constant_values() {
+    use benitoite::pipeline::{self, CheckOptions};
+    use benitoite::types::ConstValue;
+
+    let table = refinement_comparison_table();
+    let cases = table["controls"]
+        .as_array()
+        .expect("control inputs")
+        .iter()
+        .filter(|row| row.get("constantValues").is_some());
+    let mut count = 0;
+    for row in cases {
+        let input = row["input"].as_str().expect("input name");
+        let checked = pipeline::check_text(
+            &format!("{input}.bnt"),
+            row["source"].as_str().expect("source").as_bytes(),
+            CheckOptions {
+                require_main: false,
+                deny_warnings: false,
+            },
+        );
+        assert_eq!(
+            checked.error_count(),
+            0,
+            "{input}: {:?}",
+            checked.diagnostics
+        );
+        let checked = checked.program.expect("checked program");
+        let get = |name: &str| {
+            let mut bindings = checked
+                .resolved
+                .bindings
+                .iter()
+                .filter(|(_, binding)| binding.name == name);
+            let (id, _) = bindings.next().expect("constant name");
+            assert!(bindings.next().is_none(), "{input}: duplicate {name}");
+            checked.types.consts.get(id).expect("evaluated constant")
+        };
+        for (name, expected) in row["constantValues"].as_object().expect("constant values") {
+            let value = match get(name) {
+                ConstValue::Integer(n) => json!({"integer":{"value":n}}),
+                ConstValue::Integer8(n) => json!({"integer8":{"value":n}}),
+                ConstValue::Integer16(n) => json!({"integer16":{"value":n}}),
+                ConstValue::Integer32(n) => json!({"integer32":{"value":n}}),
+                ConstValue::UnsignedInteger16(n) => json!({"unsignedInteger16":{"value":n}}),
+                ConstValue::UnsignedInteger32(n) => json!({"unsignedInteger32":{"value":n}}),
+                ConstValue::UnsignedInteger64(n) => json!({"unsignedInteger64":{"value":n}}),
+                ConstValue::Float(n) => json!({"float":{"bits":n.to_bits().to_string()}}),
+                ConstValue::Float32(n) => json!({"float32":{"bits":n.to_bits()}}),
+                ConstValue::Decimal(d) => json!({"decimal":{
+                    "mantissa":d.mantissa().to_string(), "scale":d.scale()
+                }}),
+                value @ (ConstValue::String(_)
+                | ConstValue::Character(_)
+                | ConstValue::Boolean(_)
+                | ConstValue::Unit
+                | ConstValue::Byte(_)
+                | ConstValue::Ctor { .. }
+                | ConstValue::List(_)
+                | ConstValue::Map(_)
+                | ConstValue::Set(_)) => panic!("{input}/{name}: unexpected constant {value:?}"),
+            };
+            assert_eq!(&value, expected, "{input}/{name}");
+            println!("{input}/{name}: {value}");
+            count += 1;
+        }
+        if let Some(nans) = row.get("nanValues") {
+            for (name, width) in nans.as_object().expect("NaN expectations") {
+                match (get(name), width.as_str()) {
+                    (ConstValue::Float(n), Some("float")) => {
+                        assert!(n.is_nan(), "{input}/{name}: {n}");
+                        println!("{input}/{name}: NaN {:#018x}", n.to_bits());
+                    }
+                    (ConstValue::Float32(n), Some("float32")) => {
+                        assert!(n.is_nan(), "{input}/{name}: {n}");
+                        println!("{input}/{name}: NaN {:#010x}", n.to_bits());
+                    }
+                    (value, _) => panic!("{input}/{name}: unexpected constant {value:?}"),
+                }
+                count += 1;
+            }
+        }
+    }
+    assert!(count > 0, "empty constant comparison");
+    println!("refinement constant values: {count}");
 }
 
 // 判定 API の予算だけでは届かない、実ソースの先頭・末尾・不一致の選択を守る。
@@ -1189,13 +1403,27 @@ fn scalar_source_arms_preserve_selection() {
     );
     assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
     let core = pipeline::desugar_checked(checked.program.as_ref().unwrap()).unwrap();
-    let compiled = pipeline::compile(&core, checked.sources).unwrap();
+    let compiled = pipeline::compile(
+        &core,
+        checked.sources,
+        &checked.program.as_ref().unwrap().types.narrowed,
+    )
+    .unwrap();
     let stdout = Arc::new(Mutex::new(Vec::new()));
     let stderr = Arc::new(Mutex::new(Vec::new()));
     let end = run::run_program(
         &compiled,
         RunEnv {
             input: benitoite::runtime::io::services::RunInput {
+                path_env: benitoite::types::scope::expr::PathEnv::new(
+                    benitoite::types::scope::Path::parse("/scripts").unwrap(),
+                    benitoite::types::scope::Path::parse("/work").unwrap(),
+                    Some(benitoite::types::scope::Path::parse("/home").unwrap()),
+                    None,
+                    None,
+                    None,
+                )
+                .unwrap(),
                 arguments: vec![],
                 working_directory: "/".into(),
                 script_directory: "/".into(),

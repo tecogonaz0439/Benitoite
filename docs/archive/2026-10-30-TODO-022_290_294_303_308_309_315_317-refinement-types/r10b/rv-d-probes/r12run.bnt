@@ -1,0 +1,16 @@
+import Benitoite.Unofficial.IO.Console
+record F
+  n: Integer
+  g: function(x: Integer{v | n < v}) -> Unit uses Console.Write
+end record
+function need(x: Integer{v | 0 < v}) -> Unit uses Console.Write
+  Console.writeLine("need got ${x}")
+end function
+function call(r: F) -> Unit uses Console.Write
+  match r with
+    case F(n: k, g: h) -> h(x: -1000)
+  end match
+end function
+function main() -> Unit uses Console.Write
+  call(r: F(n: 0, g: lambda(x: Integer{v | 0 < v}) need(x: x) end lambda))
+end function

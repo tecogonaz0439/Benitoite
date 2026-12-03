@@ -1,0 +1,14 @@
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+function touch[range R: path](n: Integer) -> Unit uses File.Read[R]
+  ()
+end function
+function app(f: function(n: Integer) -> Unit uses File.Read["/data/**"]) -> Unit uses File.Read["/data/**"]
+  f(n: 1)
+end function
+function sample() -> Unit uses File.Read["/data/**"]
+  app(f: touch(_))
+end function
+function main() -> Unit
+  ()
+end function

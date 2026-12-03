@@ -1,5 +1,5 @@
 //! 元 AST の全定義と交換・通常解析の範囲を別々に記録する。
-//! （設計書 02-05「区間解析の式の識別」）。
+//! （設計書 02-05「Expression identity in interval analysis」）。
 use super::*;
 use benitoite::syntax::ast::Item;
 use std::collections::BTreeSet;
@@ -18,7 +18,8 @@ impl Export {
     /// 検査できなかった入力も元の入力順で残す。
     pub(crate) fn unavailable(&mut self, group: &str, name: &str, reasons: Value) {
         let row = json!({"group":group,"name":name,"checker":"failed",
-            "reasons":reasons,"definitions":[],"counts":{"checkerSucceeded":"0","checkerFailed":"1"},
+            "reasons":reasons,"definitions":[],"excluded":[],
+            "counts":{"checkerSucceeded":"0","checkerFailed":"1","excludedDefinitions":"0","excludedBodies":"0"},
             "enumerationComplete":false});
         self.manifests.push(&row);
         self.summaries.push(&row);
@@ -28,11 +29,31 @@ impl Export {
         fs::create_dir_all(output).unwrap();
         Self {
             output: output.to_owned(),
-            manifests: exchange::InputStream::new(output, "interval-manifest"),
-            materials: exchange::InputStream::new(output, "interval-material"),
-            readers: exchange::InputStream::new(output, "interval-reader"),
-            observations: exchange::InputStream::new(output, "interval-observations"),
-            summaries: exchange::InputStream::new(output, "interval-summary"),
+            manifests: exchange::InputStream::new(
+                output,
+                "interval-manifest",
+                exchange::Document::Interval,
+            ),
+            materials: exchange::InputStream::new(
+                output,
+                "interval-material",
+                exchange::Document::Interval,
+            ),
+            readers: exchange::InputStream::new(
+                output,
+                "interval-reader",
+                exchange::Document::Interval,
+            ),
+            observations: exchange::InputStream::new(
+                output,
+                "interval-observations",
+                exchange::Document::Record,
+            ),
+            summaries: exchange::InputStream::new(
+                output,
+                "interval-summary",
+                exchange::Document::Record,
+            ),
         }
     }
 
@@ -61,7 +82,7 @@ impl Export {
             self.unavailable(group, name, json!(errors));
             return;
         };
-        let (types, diagnostics, observed) =
+        let (types, diagnostics, observations) =
             benitoite::typeck::typecheck_with_interval_observations(
                 &p.modules,
                 &p.asts,
@@ -141,16 +162,36 @@ impl Export {
             "{name}: checker definitions"
         );
         let core = pipeline::desugar_checked(p).unwrap();
-        let raw = exchange::definitions_recorded(p, &core, true).0;
+        let raw = exchange::definitions_recorded(p, &core, true)
+            .expect("exchange definitions")
+            .0;
         assert_eq!(
             roots.iter().map(|d| &d["name"]).collect::<Vec<_>>(),
             raw.iter().map(|d| &d["name"]).collect::<Vec<_>>(),
             "{name}: source order or missing definition"
         );
         let table =
-            exchange::named_builtin_tables(p, &json!({"name":name,"definitions":[]}), stdlib);
+            exchange::named_builtin_tables(p, &json!({"name":name,"definitions":[]}), stdlib)
+                .unwrap_or_else(|error| panic!("{error}"));
         let standards = standard_bindings(p, &table);
-        let whole = observed.iter().find(|row| row["kind"] == "whole").unwrap();
+        let (whole, observed) = observations
+            .split_last()
+            .expect("missing whole interval observation");
+        assert_eq!(whole["kind"], "whole", "{name}");
+        assert_eq!(whole["definition"], "", "{name}");
+        for row in observed {
+            let key = row["definition"].as_str().expect("missing body key");
+            let kind = if key.contains("%body:") {
+                "separate"
+            } else {
+                "definition"
+            };
+            assert!(
+                !key.is_empty() && row["kind"] == kind,
+                "{name}: invalid body ownership {row}"
+            );
+            observed_coverage(row);
+        }
         let mut modules = modules(p);
         let mut manifest = Vec::new();
         let mut records = Vec::new();
@@ -178,16 +219,15 @@ impl Export {
                     "missing excluded root {name}"
                 );
                 manifest.extend(bodies.iter().cloned());
-                let external = raw["outside"] == json!(["external type"]);
-                if external {
-                    excluded
-                        .push(json!({"definition":name,"reason":"externalType","bodies":bodies}));
+                let reasons = exclusion_reasons(&raw["outside"]);
+                if let Some(reasons) = &reasons {
+                    excluded.push(json!({"definition":name,"reasons":reasons,"bodies":bodies}));
                 }
                 records.push(json!({"source":root,"manifest":bodies,
-                    "outside":raw["outside"],"enumerationComplete":external}));
+                    "outside":raw["outside"],"enumerationComplete":reasons.is_some()}));
                 continue;
             }
-            let mut connected = source::connect(raw, &observed);
+            let mut connected = source::connect(raw, observed);
             sites.extend(source::standard_sites(&mut connected, &standards));
             manifest.extend(connected.manifest.iter().cloned());
             let module = modules
@@ -206,10 +246,18 @@ impl Export {
         }
         let mut unique = BTreeSet::new();
         assert!(
-            manifest.iter().all(|name| unique.insert(name)),
+            manifest.iter().all(|name| unique.insert(name.as_str())),
             "duplicate body key"
         );
-        let rows = classify(&manifest, &records, &observed);
+        let mut observed_keys = BTreeSet::new();
+        assert!(
+            observed.iter().all(|row| {
+                let key = row["definition"].as_str().expect("missing body key");
+                unique.contains(key) && observed_keys.insert(key)
+            }),
+            "{name}: unknown or duplicate observed body"
+        );
+        let rows = classify(&manifest, &records, observed, whole);
         let count = |predicate: fn(&Value) -> bool| {
             rows.iter().filter(|r| predicate(r)).count().to_string()
         };
@@ -238,7 +286,7 @@ impl Export {
         }).collect();
         let identifier = format!("{group}:{name}");
         self.observations
-            .push(&json!({"name":identifier,"bodies":observed,"warnings":warnings}));
+            .push(&json!({"name":identifier,"bodies":observations,"warnings":warnings}));
         self.manifests.push(
             &json!({"group":group,"name":name,"input":identifier,"checker":"succeeded",
             "manifest":manifest,"definitions":records,"bodies":rows,"counts":counts,
@@ -293,13 +341,32 @@ impl Export {
             &self.output.join("interval-manifest.json"),
             json!({"kind":"interval-source-manifest","version":1,"scope":"sourceModules","excludedModuleKinds":["Prelude","Stdlib"]}),
         );
-        self.materials.finish(&self.output.join("interval-material.json"),json!({"kind":"interval-source-material","version":1,"profile":"domain","expectations":"pending-X02b"}));
-        self.readers.finish(&self.output.join("interval-manifest-corpus.json"),json!({"kind":"interval-corpus","version":1,"surfaceVersion":15,"traversalVersion":1,"profile":"domain"}));
+        // 材料は期待値を持たない。期待値は独立の入力と区間の段の照合が持つので、欄はそのことを示すだけである
+        // （interval/README.md の interval-material.json の行）。
+        self.materials.finish(&self.output.join("interval-material.json"),json!({"kind":"interval-source-material","version":1,"profile":"domain","expectations":"none"}));
+        self.readers.finish(&self.output.join("interval-manifest-corpus.json"),json!({"kind":"interval-corpus","version":CORPUS_VERSION,"surfaceVersion":EMBEDDED_SURFACE_VERSION,"traversalVersion":1,"profile":"domain"}));
         self.observations.finish(
             &self.output.join("interval-observations.json"),
-            json!({"kind":"interval-source-observations","version":1}),
+            json!({"kind":"interval-source-observations","version":2}),
         );
     }
+}
+
+/// 版の外の理由を、比較から外してよい除外の名前に変える。
+/// 一覧に無い理由が一つでもあれば、除外にせず列挙を未完了のまま残す。
+fn exclusion_reasons(outside: &Value) -> Option<Vec<&'static str>> {
+    let mut reasons = Vec::new();
+    for reason in outside.as_array()? {
+        let reason = match reason.as_str()? {
+            "range variable outside the exchange version" => "outsideRangeVariable",
+            "generated tester" => "outsideGeneratedTester",
+            _ => return None,
+        };
+        reasons.push(reason);
+    }
+    reasons.sort_unstable();
+    reasons.dedup();
+    Some(reasons)
 }
 
 fn zero() -> Value {
@@ -377,20 +444,80 @@ fn definitions(p: &pipeline::CheckedProgram) -> Vec<Value> {
     result
 }
 
-fn classify(manifest: &[String], records: &[Value], observed: &[Value]) -> Vec<Value> {
+fn observed_coverage(row: &Value) -> &str {
+    let coverage = row["coverage"]
+        .as_str()
+        .expect("missing typed interval coverage");
+    assert!(
+        coverage == "Prepared" || (coverage.starts_with("Stopped(") && coverage.ends_with(')')),
+        "invalid interval coverage for {}: {coverage}",
+        row["definition"],
+    );
+    coverage
+}
+
+fn unobserved_due_to_stop(name: &str, whole: &Value) -> bool {
+    let owner = name.split("%body:").next().expect("body owner");
+    let remaining = whole["remainingDefinitions"]
+        .as_array()
+        .expect("remaining definitions");
+    let modules = whole["remainingModules"]
+        .as_array()
+        .expect("remaining modules");
+    if (remaining.iter().chain(
+        modules
+            .iter()
+            .flat_map(|m| m.as_array().expect("remaining module")),
+    ))
+    .any(|key| key == owner)
+    {
+        return whole["stopped"].is_string();
+    }
+    whole["phases"]
+        .as_array()
+        .expect("definition phases")
+        .iter()
+        .find(|phase| phase["definition"] == owner)
+        .is_some_and(|phase| {
+            ["entry", "discovery", "queue"]
+                .iter()
+                .any(|field| phase[*field]["stopped"].is_string())
+                || phase["embeddedStop"].is_string()
+        })
+}
+
+fn classify(
+    manifest: &[String],
+    records: &[Value],
+    observed: &[Value],
+    whole: &Value,
+) -> Vec<Value> {
     manifest
         .iter()
         .map(|name| {
-            let actual = observed
-                .iter()
-                .find(|r| r["definition"] == *name && r["kind"] != "whole");
+            let actual = observed.iter().find(|r| r["definition"] == *name);
+            let coverage = match actual {
+                Some(row) => observed_coverage(row),
+                None => {
+                    assert!(
+                        unobserved_due_to_stop(name, whole),
+                        "no interval observation or stop for {name}"
+                    );
+                    "notAnalyzed"
+                }
+            };
             let ty = records
                 .iter()
                 .filter_map(|r| r["bodyTypes"].as_array())
                 .flatten()
                 .find(|row| row["definition"] == *name)
                 .map(|row| &row["type"]);
-            let value = actual.map(|a| &a["value"]).filter(|v| !v.is_null());
+            // 停止時の交換上の全値域は、解析で得た値の件数に含めない。
+            let stopped = coverage.starts_with("Stopped(");
+            let value = actual
+                .filter(|_| !stopped)
+                .map(|a| &a["value"])
+                .filter(|v| !v.is_null());
             let range = value
                 .zip(ty)
                 .map(|(v, ty)| match ty["base"]["name"].as_str() {
@@ -428,9 +555,6 @@ fn classify(manifest: &[String], records: &[Value], observed: &[Value]) -> Vec<V
                         _ => v["nonIntegerOther"] == true,
                     })
             };
-            let coverage = actual
-                .and_then(|a| a["coverage"].as_str())
-                .unwrap_or("notAnalyzed");
             let bottom = value
                 .zip(ty)
                 .map(|(v, ty)| match ty["base"]["name"].as_str() {

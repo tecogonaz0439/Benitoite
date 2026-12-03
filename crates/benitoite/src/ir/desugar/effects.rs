@@ -1,4 +1,4 @@
-//! 関数の境界、解放、遅延、ハンドラを移す（設計書 01-12「初回リリース版の拡張」、02-06「コア IR」）。
+//! 関数の境界、解放、遅延、ハンドラを移す（設計書 01-12「First-release extensions」、02-06「Core IR」）。
 use super::*;
 use crate::typeck::TryKind;
 use crate::types::EffectName;
@@ -8,8 +8,8 @@ mod text {
 }
 
 impl State<'_> {
-    /// 01-12「関数の境界と `escape`：途中の `return` と `try`」の `Result` と `Option` の `try` の二つの行。
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    /// 01-12「Function boundaries and `escape`: mid-body `return` and `try`」の `Result` と `Option` の `try` の二つの行。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     pub(super) fn try_expr(&mut self, e: &ast::TryExpr) -> Result<Comp, InternalError> {
         let info = self
@@ -26,7 +26,7 @@ impl State<'_> {
         self.finish_try(e, info, input_args, pending, scrutinee)
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn finish_try(
         &mut self,
@@ -141,7 +141,7 @@ impl State<'_> {
     }
 
     // 説明と表示を失敗側にだけ束縛し、純粋な計算でも停止の順序と一回性を保つ
-    // （設計書 02-06「内部の終了報告」）。辞書と exit の選択は型検査済みの表に従う。
+    // （設計書 02-06「Internal exit reporting」）。辞書と exit の選択は型検査済みの表に従う。
     #[inline(never)]
     fn die_failure(
         &mut self,
@@ -169,6 +169,7 @@ impl State<'_> {
                         dict: self.dict(show, e.span)?,
                         method: index,
                         targs: TypeArgs::default(),
+                        ranges: Vec::new(),
                         dicts: vec![],
                         args: vec![failure.clone()],
                     })),
@@ -218,7 +219,7 @@ impl State<'_> {
         Ok(finish(pending, call, e.span))
     }
 
-    fn std_ctor(&self, name: &str) -> Result<(BindingId, u32), InternalError> {
+    pub(super) fn std_ctor(&self, name: &str) -> Result<(BindingId, u32), InternalError> {
         let id = self
             .resolved
             .stdlib(name)
@@ -235,6 +236,7 @@ impl State<'_> {
             | BindingKind::ExternalType
             | BindingKind::Record
             | BindingKind::Field { .. }
+            | BindingKind::Tester { .. }
             | BindingKind::Trait
             | BindingKind::Method { .. }
             | BindingKind::Effect
@@ -243,15 +245,17 @@ impl State<'_> {
             | BindingKind::Module(_)
             | BindingKind::NamespaceRoot
             | BindingKind::TypeParam { .. }
+            | BindingKind::RangeParam { .. }
             | BindingKind::EffectVar { .. }
-            | BindingKind::Local(_) => {
+            | BindingKind::Local(_)
+            | BindingKind::RefinementBinder => {
                 Err(error(format!("invalid stdlib constructor {name}: {id:?}")))
             }
         }
     }
 
-    /// 01-12「解放の枠と実行時エラーの継続：`with`」の `with` の行。
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    /// 01-12「Release frames and runtime-error continuations: `with`」の `with` の行。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     pub(super) fn with(
         &mut self,
@@ -288,8 +292,8 @@ impl State<'_> {
         Ok(let_comp(var, bound, comp, b.span))
     }
 
-    /// 01-12「ストア：可変のセルと明示遅延」の `lazy` の規則。
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    /// 01-12「Store: mutable cells and explicit laziness」の `lazy` の規則。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     pub(super) fn lazy(&mut self, e: &ast::LazyExpr) -> Result<Comp, InternalError> {
         let id = self.body_id()?;
@@ -314,8 +318,34 @@ impl State<'_> {
         })
     }
 
-    /// 01-12「ハンドラ」の `handle` と節の規則。`Resume` のエフェクトは節を作った後に確定する。
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    /// 節が束縛する操作の範囲パラメータの列と個数。利用者の操作の範囲パラメータだけを
+    /// 節に固有の剛な範囲の変数にする。組み込みの操作の節は保護本体の効果から選んだ
+    /// 閉じた範囲で署名を具体化するので、束縛の個数は 0 である（設計書 01-06
+    /// 「Typing effect declarations and handlers (first release)」）。
+    fn clause_range_arguments(
+        &self,
+        op: BindingId,
+        clause: NodeId,
+    ) -> Result<(Vec<crate::types::builtin::RangeIndex>, u32), InternalError> {
+        let Some(signature) = self.types.range_signatures.get(op) else {
+            return Ok((Vec::new(), 0));
+        };
+        if signature.range_count() == 0 || self.resolved.builtin_ops.get(op).is_some() {
+            return Ok((Vec::new(), 0));
+        }
+        let mut indices = Vec::with_capacity(signature.kinds.len());
+        for (index, kind) in signature.kinds.iter().enumerate() {
+            indices.push(crate::types::builtin::RangeIndex::clause_var(
+                clause,
+                number(index)?,
+                *kind,
+            ));
+        }
+        Ok((indices, number(signature.range_count())?))
+    }
+
+    /// 01-12「Handlers」の `handle` と節の規則。`Resume` のエフェクトは節を作った後に確定する。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     pub(super) fn handle(&mut self, e: &ast::HandleExpr) -> Result<Comp, InternalError> {
         let info = self
@@ -340,7 +370,7 @@ impl State<'_> {
                     self.var(None, self.ty(p.id)?)?
                 });
             }
-            let scheme = self.declared(info.op)?.clone();
+            let scheme = super::decls::erase_scheme(self.declared(info.op)?.clone());
             let rigid = scheme
                 .type_params
                 .iter()
@@ -357,7 +387,19 @@ impl State<'_> {
                     }))
                 })
                 .collect::<Result<Vec<_>, InternalError>>()?;
-            let arg = scheme.ret.subst(&rigid, &[]);
+            // 利用者の操作の範囲パラメータは、節に固有の剛な範囲の変数として節の型に現れる。
+            // 結果型の範囲変数もその列で具体化してから型引数を当てる（設計書 01-06
+            // 「Typing effect declarations and handlers (first release)」）。
+            let (clause_ranges, nranges) = self.clause_range_arguments(info.op, clause.id)?;
+            let arg = if nranges == 0 {
+                scheme.ret.subst(&rigid, &[])
+            } else {
+                let ret = scheme
+                    .ret
+                    .instantiate_indices(&clause_ranges)
+                    .ok_or_else(|| error("clause result range instantiation failed"))?;
+                ret.subst(&rigid, &[])
+            };
             let cont = ContVar {
                 id: VarId(fresh(&mut self.vars)?),
                 arg,
@@ -383,6 +425,7 @@ impl State<'_> {
                 node: clause.id,
                 op: info.op,
                 dict_params,
+                nranges,
                 params,
                 cont,
                 tail_resumptive: info.tail_resumptive,
@@ -406,7 +449,7 @@ impl State<'_> {
         })
     }
 
-    /// 01-12「ハンドラ」の `resume(v)` の規則。最も内側の節の継続を指す。
+    /// 01-12「Handlers」の `resume(v)` の規則。最も内側の節の継続を指す。
     pub(super) fn resume(&mut self, e: &ast::ResumeExpr) -> Result<Comp, InternalError> {
         let (cont, ty) = self
             .conts
@@ -463,7 +506,7 @@ fn without(eff: &EffectSet, removed: &EffectSet) -> EffectSet {
 }
 
 /// 節自身の再開のエフェクトを除いて ε を求める。入れ子のハンドラも同じ規則で求める
-/// （設計書 02-06「コア IR」の表の後の段落）。
+/// （設計書 02-06「Core IR」の表の後の段落）。
 fn handle_effect(h: &Handle<Comp>, skipped: &[VarId]) -> EffectSet {
     let mut removed = h.handled.clone();
     for clause in &h.clauses {
@@ -477,7 +520,39 @@ fn handle_effect(h: &Handle<Comp>, skipped: &[VarId]) -> EffectSet {
     for clause in &h.clauses {
         eff = eff.union(&effect_without(&clause.body, &inner));
     }
-    eff
+    // 節の本体の効果は handle の式の効果へ流れる。節が束縛した剛な範囲の変数の原子は、
+    // 外の文脈の効果に残さず同名の Top の原子に丸める（型検査の被覆で Top を要求する
+    // のと同じ扱い。設計書 01-06「Typing effect declarations and handlers (first release)」）。
+    let clauses: Vec<_> = h.clauses.iter().map(|clause| clause.node).collect();
+    widen_clause_atoms(&eff, &clauses)
+}
+/// 節が束縛した剛な範囲の変数を持つ原子を、同名の Top の原子にする。
+fn widen_clause_atoms(eff: &EffectSet, clauses: &[crate::base::NodeId]) -> EffectSet {
+    let mut out = EffectSet {
+        failures: eff.failures.clone(),
+        names: vec![],
+        vars: eff.vars.clone(),
+    };
+    for name in &eff.names {
+        let widened = if name
+            .index()
+            .clause_variable()
+            .is_some_and(|(clause, _, _)| clauses.contains(&clause))
+        {
+            match name {
+                EffectName::Builtin(id, _) => {
+                    EffectName::Builtin(*id, crate::types::builtin::RangeIndex::TOP)
+                }
+                EffectName::User(id, _) => {
+                    EffectName::User(*id, crate::types::builtin::RangeIndex::TOP)
+                }
+            }
+        } else {
+            name.clone()
+        };
+        out.insert_name(widened);
+    }
+    out
 }
 fn effect_without(c: &Comp, skipped: &[VarId]) -> EffectSet {
     match &c.kind {
@@ -517,7 +592,7 @@ fn settle_handle(h: &mut Handle<Comp>) {
         patch_resume(&mut clause.body, clause.cont.id, &eff);
     }
 }
-/// 再開を確定して外へエフェクトを求め直す。ラムダと遅延には入り込まない（`resume` はそこに書けない。設計書 02-03「文脈の制限」）。
+/// 再開を確定して外へエフェクトを求め直す。ラムダと遅延には入り込まない（`resume` はそこに書けない。設計書 02-03「Context restrictions」）。
 fn patch_resume(c: &mut Comp, target: VarId, eff: &EffectSet) {
     match &mut c.kind {
         CompKind::BuilderLet { body, .. } => {

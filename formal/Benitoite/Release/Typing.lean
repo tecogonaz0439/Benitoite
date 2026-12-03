@@ -6,21 +6,21 @@ import Benitoite.Release.EffectCoverDef
 /-!
 # 型付け規則（段階 B）
 
-設計書 01-12 の型付け規則に、「初回リリース版の拡張」の制御の構成の型付けを加える。
+設計書 01-12 の型付け規則に、01-12「First-release extensions」の制御の構成の型付けを加える。
 計算の判断は 01-12 の `Γ; R ⊢c M : A ! ε` であり、値の判断にはストアの型付け Ψ を加える。
 
 段階 A からの表現の違い:
 
-- 型付けの判断は、型パラメータの組み込みの制約の並び `C`（型の変数の番号の順）を持つ（01-12「型パラメータの組み込みの制約」）。V-Prim は
+- 型付けの判断は、型パラメータの組み込みの制約の並び `C`（型の変数の番号の順）を持つ（01-12「Built-in constraints on type parameters」）。V-Prim は
   組み込みの関数の型パラメータの制約を `C` のもとで確かめ、V-Fun は型引数が関数の型パラメータの制約を
   満たすことを確かめる。型が制約を満たすか（等値の型・鍵の型）は 01-06 に委ね、`Builtins.sat` で与える。
 - 環境 Γ の要素は `Option Ty` である。V-Lam の前提と `lazy M` の M の検査では、Γ から継続の型を持つ変数を
-  除く（01-12「ハンドラ」）。番号で表した変数を除くと番号がずれるので、要素を `none` に置き換えて表す。
+  除く（01-12「Handlers」）。番号で表した変数を除くと番号がずれるので、要素を `none` に置き換えて表す。
 - 型クラスのメソッドの型と実装の定義は、型の変数を番号で表す（`Syntax.lean` の `MethSig`・`ImplDecl`）。
   D-Impl のメソッドの本体の型付けは、メソッドの型パラメータを内側（番号 `0..g-1`）、実装の型パラメータを
   外側に並べた制約の並びで行う。
 - `handle` の節が処理する操作の型パラメータは、節の中で型の変数の番号 `0..k-1` に束縛し、制約の並びの
-  先頭に加える（01-06「エフェクトの宣言とハンドラの型付け（初回リリース版）」）。節の外側の型（環境の型、
+  先頭に加える（01-06「Typing effect declarations and handlers (first release)」）。節の外側の型（環境の型、
   `handle` の式の型、R）は、節の中では番号を k だけずらす。
 -/
 
@@ -39,8 +39,8 @@ inductive Outcome where
   | exit (n : Int)
 
 /-- 組み込みの関数の種類。ストアの規則（E-RefNew など）を使う関数は、E-Prim・E-IO を使わない
-（01-12「ストア：可変のセルと明示遅延」）。終了状態を指定したプロセスの終了の関数（`exit`）には、E-IO を使わず
-E-Exit を使う（01-12「プロセスの終了」）。 -/
+（01-12「Store: mutable cells and explicit laziness」）。終了状態を指定したプロセスの終了の関数（`exit`）には、E-IO を使わず
+E-Exit を使う（01-12「Process exit」）。 -/
 inductive PrimKind where
   | pure | io | exit | refNew | refGet | refSet | refUpdate | force
   deriving DecidableEq
@@ -57,11 +57,11 @@ structure PrimSig where
   kind : PrimKind
   /-- 組み込みのエフェクトの操作のとき、そのエフェクトの名前。 -/
   opEff : Option EffName
-  /-- 署名の範囲の変数ごとの対象の種類（問 2・4、RV-L00 軽7）。範囲の変数 `Ix.rvar i` の i 番目の種類である。
+  /-- 署名の範囲の変数ごとの対象の種類（設計書 01-12「Syntax」）。範囲の変数 `Ix.rvar i` の i 番目の種類である。
   既定は空の列（範囲の変数のない旧の項目）。既定の空の列のまま `rvar` を書いた項目は、`PrimSig.Scoped` の
   番号の上限で拒否される（範囲を書かないと黙って Top になる既定引数とは別である）。 -/
   rkinds : List Scope.Domain.Kind := []
-  /-- IO を行う項目の形（`Scope.Signature.IOShape`。問 7〜9）。対象なし（`untargeted`）、旧 Top の対象あり
+  /-- IO を行う項目の形（`Scope.Signature.IOShape`）。対象なし（`untargeted`）、旧 Top の対象あり
   （`topTargeted k`）、単一の対象（`single k p`。引数の位置 p が種類 k の範囲付きの値型）のどれかである。
   `Builtins.Assumptions` の `io_op`（形の検査 `Builtins.ShapeOk`）が効果・範囲の変数・引数と照らし合わせ、
   `io_target`（`TargetAgreement`）が観測の条件に使う。IO を行わない項目は読まない。既定は対象なし。 -/
@@ -81,10 +81,10 @@ def PrimSig.nranges (s : PrimSig) : Nat := s.rkinds.length
 /-- 組み込みの関数と、01-12 がほかの章に委ねているもの。 -/
 structure Builtins where
   sig : PrimName → Option PrimSig
-  /-- IO を行わない組み込みの関数の値 δ(b[T̄; Ē], W̄)（01-12「実行の規則」）。 -/
+  /-- IO を行わない組み込みの関数の値 δ(b[T̄; Ē], W̄)（01-12「Execution rules」）。 -/
   delta : PrimName → List Ty → List Eff → List Scope.Domain.Range → List Val → Option Outcome
   /-- IO を行う組み込みの関数の応答と、その応答で作用した対象の観測（有限列）として起こりうるもの
-  （問 8 の O1。観測は応答の関係に含める。設計書 01-12「実行の規則」）。 -/
+  （観測は応答の関係に含める。設計書 01-12「Execution rules」）。 -/
   ioResponse : PrimName → List Ty → List Eff → List Val → Outcome → List Scope.Domain.Target → Prop
   /-- 事象 `release(V)` の応答として起こりうるもの。`none` が `ok`、`some r` が `error(r)`。 -/
   releaseResponse : Val → Option ErrKind → Prop
@@ -92,17 +92,17 @@ structure Builtins where
   isResource : OpaqueName → Bool
   /-- 組み込みのエフェクトと、その操作。`State` は操作を持たない。 -/
   effects : EffName → Option (List PrimName)
-  /-- 型が組み込みの制約を満たすか（01-06「等値の型」「鍵の型（初回リリース版）」）。制約の並び `C` のもとで判定する。 -/
+  /-- 型が組み込みの制約を満たすか（01-06「Equality types」「Key types (first release)」）。制約の並び `C` のもとで判定する。 -/
   sat : List TParam → Ty → TParam → Prop
   /-- `Reference.get` と `Reference.set` の名前。`Reference.update` の遷移が使う。 -/
   refGet : PrimName
   refSet : PrimName
   /-- エフェクトの名前の対象の種類（`File.Read`・`File.Write` は path、`Http.Connect` は endpoint）。対象を持たない
-  名前は `none` である。表のデータであり、正しさは信頼の対象である（問 11、設計書 07-04「形式化で仮定するもの」）。
+  名前は `none` である。表のデータであり、正しさは信頼の対象である（設計書 07-04「Assumptions of the formalization」）。
   `Builtins.Assumptions` の欄にはしない。既定は全て `none`。 -/
   effKind : EffName → Option Scope.Domain.Kind := fun _ => none
   /-- 範囲付きの値型の名前の対象の種類（`Scope.PathIn` は path、`Http.RequestIn` は endpoint）。既存の不透明型と
-  資源の型は `none` である（RV-PL10 中3 (b)）。表のデータであり、正しさは信頼の対象である。既定は全て `none`。 -/
+  資源の型は `none` である。表のデータであり、正しさは信頼の対象である。既定は全て `none`。 -/
   valKind : OpaqueName → Option Scope.Domain.Kind := fun _ => none
   /-- 組み込みの関数ごとの範囲の具体化の制約（明示拡大の被覆など。型引数の `admits` に当たる）。全て Top の列は
   この制約によらず許す（`Builtins.RangeAdmissible`）。表のデータであり、正しさは信頼の対象である。既定は何も
@@ -120,10 +120,10 @@ noncomputable def PrimSig.inst (rs : List Scope.Domain.Range) (s : PrimSig) : Pr
   { s with params := s.params.map (Ty.instTarget rs), ret := s.ret.instR rs, eff := Eff.instR rs s.eff }
 
 
-/-- 範囲の具体化の許容（問 4、RV-L00 軽7、RV-L10 中1）。採用定義 `Scope.Signature.RangeAdmissible`（範囲の変数
+/-- 範囲の具体化の許容（設計書 07-04「Assumptions of the formalization」）。採用定義 `Scope.Signature.RangeAdmissible`（範囲の変数
 ごとの種類 `rkinds` に置けること。個数の一致を含む。整形式性と項目の制約）に、範囲の正規形を加える。項目の制約は
 表のデータ `B.admitsR b` であり、全て Top の列はこの制約によらず許す。プログラムの型の注釈の範囲の正規形と整形式性は
-解析器の側で扱い、ここでは条件にしない（問 4、設計書 07-04「形式化で仮定するもの」）。 -/
+解析器の側で扱い、ここでは条件にしない（設計書 07-04「Assumptions of the formalization」）。 -/
 def Builtins.RangeAdmissible (B : Builtins) (b : PrimName) (s : PrimSig) (rs : List Scope.Domain.Range) : Prop :=
   Scope.Signature.RangeAdmissible s.rkinds (fun rs => (∀ r ∈ rs, r = .top) ∨ B.admitsR b rs) rs ∧
     ∀ r ∈ rs, r.Canonical
@@ -161,7 +161,7 @@ def opSig (P : Program) (B : Builtins) : OpRef → Option OpSig
           | none => none
       | none => none
 
-/-- 捕捉した組み込みの操作の型を節の添字 S で具体化した操作の型（L30.1）。組み込みの操作では引数を
+/-- 捕捉した組み込みの操作の型を節の添字 S で具体化した操作の型（設計書 01-12「Handlers」）。組み込みの操作では引数を
 `Ty.instTarget` で S の列（長さは範囲の変数の個数）に具体化し、結果は `s.ret` のままにする（組み込みの操作の結果の
 型は範囲の変数を持たない。`PrimSig.Scoped` の操作の結果の条件）。利用者の操作は `opSig` と同じで S によらない。
 `Ty.instTarget` だけで書くので計算できる。 -/
@@ -176,26 +176,26 @@ def opSigAt (P : Program) (B : Builtins) (S : Scope.Domain.Range) : OpRef → Op
           | none => none
       | none => none
 
-/-- 節の添字の規則の条件（判断 11）。保護本体の効果 e が行の変数を持たず、名前 l の原子をちょうど一つ持ち、
+/-- 節の添字の規則の条件（設計書 01-12「Handlers」）。保護本体の効果 e が行の変数を持たず、名前 l の原子をちょうど一つ持ち、
 その範囲の位置が閉じた範囲 r である。 -/
 def Eff.ClauseRangeIs (e : Eff) (l : EffName) (r : Scope.Domain.Range) : Prop :=
   (∀ i, ¬ Eff.mem e (.rho i)) ∧ Eff.mem e (.name l (.fixed r)) ∧
     ∀ ix, Eff.mem e (.name l ix) → ix = .fixed r
 
 open Classical in
-/-- 節の添字の規則（判断 11）。保護本体の効果 e に名前 l の閉じた原子がちょうど一つだけあればその範囲、
+/-- 節の添字の規則（設計書 01-12「Handlers」）。保護本体の効果 e に名前 l の閉じた原子がちょうど一つだけあればその範囲、
 複数の原子・同名の Top・未確定の行の変数・同名の原子なしの場合は Top とする。節の本体や期待される出力を読まない。 -/
 noncomputable def Eff.clauseRange (e : Eff) (l : EffName) : Scope.Domain.Range :=
   if h : ∃ r, e.ClauseRangeIs l r then Classical.choose h else .top
 
-/-- 節の添字 S の許容（L30.1）。S は Top か、操作 o が組み込みの操作でエフェクトの名前 l を持ち、S が保護本体の
+/-- 節の添字 S の許容（設計書 01-12「Handlers」）。S は Top か、操作 o が組み込みの操作でエフェクトの名前 l を持ち、S が保護本体の
 効果 e についての規則の値（`Eff.ClauseRangeIs`）である。型付けは規則の値のほかに Top も許す。型の代入で行の
 変数を具体化すると規則の値が変わりうるので、代入の前に Top で型付けた節を代入の後も型付けるためである
 （`ClauseIxOk.substAt`）。 -/
 def ClauseIxOk (B : Builtins) (e : Eff) (o : OpRef) (S : Scope.Domain.Range) : Prop :=
   S = .top ∨ ∃ b s l, o = .prim b ∧ B.sig b = some s ∧ s.opEff = some l ∧ e.ClauseRangeIs l S
 
-/-- 節の操作の型（L30.1）。保護本体の効果 e から許容される節の添字 S を選び、操作の型を S で具体化する。 -/
+/-- 節の操作の型（設計書 01-12「Handlers」）。保護本体の効果 e から許容される節の添字 S を選び、操作の型を S で具体化する。 -/
 def ClauseSig (P : Program) (B : Builtins) (e : Eff) (o : OpRef) (sg : OpSig) : Prop :=
   ∃ S, ClauseIxOk B e o S ∧ opSigAt P B S o = some sg
 
@@ -250,7 +250,7 @@ def handled (P : Program) (B : Builtins) (h : List Clause) : Eff := Eff.ofAtoms 
   | .rho _ => false
 
 /-- `handled(H)` は名前の原子の範囲の位置を見ない。名前の全操作の節がそろえば、その名前のどの範囲の原子も
-除く（判断 11。範囲の一部だけの処理を加えない）。 -/
+除く（範囲の一部だけの処理を加えない。設計書 01-12「Handlers」）。 -/
 theorem handled_name (P : Program) (B : Builtins) (h : List Clause) (l : EffName)
     (r : Scope.Signature.Ix) : Eff.test (handled P B h) (.name l r) = Eff.test (handled P B h) (.nameTop l) :=
   rfl
@@ -265,7 +265,7 @@ theorem mem_handled_name_iff (P : Program) (B : Builtins) (h : List Clause) (l :
 mutual
   /-- 型の中の型の変数の番号が `n` より小さく（その位置で束縛された型の変数だけを使う）、範囲の位置の範囲の変数の
   番号が `nr` より小さい（`Scope.Signature.Ix.WF nr`）。プログラムの型は `nr = 0` で読み、範囲の変数を置かせない
-  （問 3 の P1）。 -/
+  （設計書 01-12「Typing rules」）。 -/
   def Ty.WF (nr n : Nat) : Ty → Prop
     | .base _ => True
     | .opaque _ ix => ix.WF nr
@@ -327,8 +327,8 @@ def MethodRowsAdmissible (C : List TParam) (Q : NoFailCtx) (ms : MethSig)
 
 /-! ## 型の包含 -/
 
-/-- 型の包含。関数の型だけが、潜在効果を判断 5 の一原子の被覆（`Eff.Covers`。外側が先）で広げられる（判断 10 の
-最外側の関数のエフェクトの拡大。L40.6c）。入れ子の関数型・リストの要素・値型の添字へは広げない。 -/
+/-- 型の包含。関数の型だけが、潜在効果を一原子の被覆（`Eff.Covers`。外側が先）で広げられる（最外側の
+関数のエフェクトの拡大。設計書 01-12「Typing rules」の C-Sub）。入れ子の関数型・リストの要素・値型の添字へは広げない。 -/
 def Ty.Le (a a' : Ty) : Prop :=
   a = a' ∨ ∃ names ps r ε ε', a = .fn names ps r ε ∧ a' = .fn names ps r ε' ∧ Eff.Covers ε' ε
 
@@ -522,7 +522,7 @@ mutual
   /-- `Γ ⊢v V : A`（制約の並び C とストアの型付け Ψ のもとで）。 -/
   inductive HasTypeVQ (P : Program) (B : Builtins) :
       StoreTy → NoFailCtx → List TParam → List (Option Ty) → Val → Ty → Prop
-    /-- 継続の型の変数は、`resume` の第一引数にだけ書ける（C-Resume。01-12「ハンドラ」）。 -/
+    /-- 継続の型の変数は、`resume` の第一引数にだけ書ける（C-Resume。01-12「Handlers」）。 -/
     | V_Var {Γ i a} : Γ[i]? = some (some a) → (∀ b t ε, a ≠ .cont b t ε) →
         HasTypeVQ P B Ψ Q C Γ (.var i) a
     | V_Const {Γ c} : HasTypeVQ P B Ψ Q C Γ (.const c) c.type
@@ -553,7 +553,7 @@ mutual
     型の正しさを前提に置く）。 -/
     | V_List {Γ elems a} :
         HasTypeEachQ P B Ψ Q C Γ elems a → Ty.WF 0 C.length a → HasTypeVQ P B Ψ Q C Γ (.list elems) (.list a)
-    /-- `Ψ(ℓ) = A` のとき `ℓ : A`（01-12「確かめる性質」）。 -/
+    /-- `Ψ(ℓ) = A` のとき `ℓ : A`（01-12「Properties to verify」）。 -/
     | V_LocRef {Γ l a} : Ψ l = some (.ref a) → HasTypeVQ P B Ψ Q C Γ (.loc l) (.reference a)
     | V_LocLazy {Γ l a} : Ψ l = some (.lazy a) → HasTypeVQ P B Ψ Q C Γ (.loc l) (.lazy a)
     /-- V-Map。鍵と値の型は、V-List と同じく、その位置で束縛された型の変数だけを使う。 -/
@@ -576,14 +576,14 @@ mutual
     | V_Sub {Γ v a a'} :
         HasTypeVQ P B Ψ Q C Γ v a → Ty.Le a a' → Ty.WF 0 C.length a' → HasTypeVQ P B Ψ Q C Γ v a'
     /-- V-Checked（値の所属の葉の規則）。名前 o の対象の種類（表のデータ `valKind`）が対象の種類に合い、対象が
-    範囲 R に所属するとき、検査済みの対象の値は範囲付きの値型 `o[R]` を持つ（設計書 01-12「型付け規則」）。
+    範囲 R に所属するとき、検査済みの対象の値は範囲付きの値型 `o[R]` を持つ（設計書 01-12「Typing rules」）。
     範囲の拡大は V-Sub ではなく、この規則の補題（`HasTypeVQ.checked_widen`）で行う。 -/
     | V_Checked {Γ o R t} :
         B.valKind o = some t.kind → R.Mem t →
         HasTypeVQ P B Ψ Q C Γ (.checked t) (.opaque o (.fixed R))
     /-- V-CheckedRequest（検査済みの要求の値の規則）。V-Checked の所属に加え、名前 o の値が保持する要求の型（表の
     データ `valContent`）が T のとき、保持する要求は、同じストアの型付け Ψ、空の NoFail の文脈、空の型の文脈と値の
-    文脈で型 T を持つ（閉じた値。設計書 01-12「型付け規則」）。外側の文脈を変える改名・代入・型代入は保持する要求を
+    文脈で型 T を持つ（閉じた値。設計書 01-12「Typing rules」）。外側の文脈を変える改名・代入・型代入は保持する要求を
     変えず、この前提をそのまま使える。 -/
     | V_CheckedRequest {Γ o R t req T} :
         B.valKind o = some t.kind → R.Mem t → B.valContent o = some T →
@@ -614,7 +614,7 @@ mutual
         HasTypeVsQ P B Ψ Q C Γ args (op.params kind) →
         HasTypeCQ P B Ψ Q C Γ R (.builderOp kind op ref args) (op.result kind) Eff.empty Δ
     | C_Return {Δ Γ R v a} : HasTypeVQ P B Ψ Q C Γ v a → HasTypeCQ P B Ψ Q C Γ R (.ret v) a Eff.empty Δ
-    /-- C-Sub。結果の型を `Ty.Le` で、許容エフェクトを判断 5 の一原子の被覆で広げる（L40.6c）。 -/
+    /-- C-Sub。結果の型を `Ty.Le` で、許容エフェクトを一原子の被覆で広げる（設計書 01-12「Effect names and initial state」）。 -/
     | C_Sub {Δ Γ R m a a' ε ε'} :
         HasTypeCQ P B Ψ Q C Γ R m a ε Δ → Ty.Le a a' → Eff.Covers ε' ε → Ty.WF 0 C.length a' → HasTypeCQ P B Ψ Q C Γ R m a' ε' Δ
     /-- 結果の型を変えず、計算の許容エフェクトだけを被覆で広げる。型の整形式は元の導出から引き継ぐ。 -/
@@ -633,7 +633,7 @@ mutual
         HasTypeVQ P B Ψ Q C Γ v a → HasTypeArmsQ P B Ψ Q C Γ R arms a b ε Δ →
         Exhaustive P a (unguardedPats arms) → HasTypeCQ P B Ψ Q C Γ R (.match v arms) b ε Δ
     /-- `Γ ⊢c M : A ! { }` のとき `Γ ⊢c lazy M : Lazy[A] ! { }`。M は R を持たない判断で、継続の型を持つ
-    変数を除いた環境で検査する（01-12「ストア：可変のセルと明示遅延」「関数の境界と `escape`：途中の `return` と `try`」「ハンドラ」）。 -/
+    変数を除いた環境で検査する（01-12「Store: mutable cells and explicit laziness」「Function boundaries and `escape`: mid-body `return` and `try`」「Handlers」）。 -/
     | C_Lazy {Δ Γ R m a} :
         HasTypeCQ P B Ψ.hideBuilders Q C (hideConts Γ) none m a Eff.empty [] →
         HasTypeCQ P B Ψ Q C Γ R (.lazyC m) (.lazy a) Eff.empty Δ
@@ -656,7 +656,7 @@ mutual
         HasFailureClause P B Ψ Q C Γ E R h t ec Δ →
         HasTypeCQ P B Ψ Q C Γ R (.handle m h) t (Eff.union Rest ec) Δ
     /-- C-Resume（節の変数 k）と C-ResumeL（継続の場所 κ）。継続の型の値は、`resume` の第一引数に
-    だけ書ける（01-12「ハンドラ」）。κ に `resume` するときは、κ を作った節の R が、いまの R と等しい。 -/
+    だけ書ける（01-12「Handlers」）。κ に `resume` するときは、κ を作った節の R が、いまの R と等しい。 -/
     | C_Resume {Δ Γ R i v b t ε} :
         Γ[i]? = some (some (.cont b t ε)) → HasTypeVQ P B Ψ Q C Γ v b →
         HasTypeCQ P B Ψ Q C Γ R (.resume (.var i) v) t ε Δ

@@ -1,0 +1,449 @@
+$ cargo test -p benitoite --lib -- --exact typeck::tests::refinement::collision_names_point_to_refined_definitions
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (target/debug/deps/benitoite-d363d81c5cb1e143)
+
+running 1 test
+test typeck::tests::refinement::collision_names_point_to_refined_definitions ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.20s
+
+
+
+$ cargo test -p benitoite --lib -- --exact prelude::tests::composed_names_cover_standard_registrations
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running unittests src/lib.rs (target/debug/deps/benitoite-d363d81c5cb1e143)
+
+running 1 test
+test prelude::tests::composed_names_cover_standard_registrations ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.06s
+
+
+
+$ cargo test -p benitoite --lib -- --exact typeck::effects::tests::all_standard_library_sources_are_checked_without_diagnostics
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (target/debug/deps/benitoite-d363d81c5cb1e143)
+
+running 1 test
+test typeck::effects::tests::all_standard_library_sources_are_checked_without_diagnostics ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.36s
+
+
+
+$ cargo test -p benitoite --lib -- --exact ir::desugar::tests::all_stdlib_sources_and_module_definition_order_and_names
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running unittests src/lib.rs (target/debug/deps/benitoite-d363d81c5cb1e143)
+
+running 1 test
+test ir::desugar::tests::all_stdlib_sources_and_module_definition_order_and_names ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.40s
+
+
+
+$ cargo test -p benitoite --lib -- --exact resolve::tests::all_stdlib_sources_resolve
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running unittests src/lib.rs (target/debug/deps/benitoite-d363d81c5cb1e143)
+
+running 1 test
+test resolve::tests::all_stdlib_sources_resolve ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.06s
+
+
+
+$ cargo test -p benitoite --lib -- --exact pipeline::tests::cli_entry_checks_reachable_standard_bodies_only
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running unittests src/lib.rs (target/debug/deps/benitoite-d363d81c5cb1e143)
+
+running 1 test
+test pipeline::tests::cli_entry_checks_reachable_standard_bodies_only ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.11s
+
+
+
+$ BENITOITE_GOLDEN_FILTER=test/opaque-wrapper cargo test -p benitoite --test golden -- --exact golden_suite
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running tests/golden.rs (target/debug/deps/golden-606100cd107da448)
+
+running 1 test
+test golden_suite ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.47s
+
+
+
+$ cargo test -p benitoite --test stdlib_doc_examples
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/stdlib_doc_examples.rs (target/debug/deps/stdlib_doc_examples-99c69596475193a4)
+
+running 1 test
+test standard_doc_examples_behave_as_written ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.52s
+
+
+
+$ cargo test -p benitoite --test desugar_export -- --exact batch3::export_batch4_checked_lists
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/desugar_export.rs (target/debug/deps/desugar_export-d06f7de8bc4d0b0d)
+
+running 1 test
+test batch3::export_batch4_checked_lists ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 68 filtered out; finished in 1.13s
+
+
+
+$ cargo test -p benitoite --test desugar_export
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running tests/desugar_export.rs (target/debug/deps/desugar_export-d06f7de8bc4d0b0d)
+
+running 69 tests
+test exchange::exchange_fields_follow_the_document_kind ... ok
+test exchange::scope_export::rejects_range_index_equal_to_signature_bound - should panic ... ok
+test batch3::export_batch3_scope ... ok
+test batch3::export_batch4_blocks ... ok
+test batch3::export_batch3_range ... ok
+test batch3::export_batch3_solve ... ok
+test batch5::export_batch5_formats ... ok
+test batch3::export_batch4_log_standard ... ok
+test export_class_inference_core_arguments ... ok
+test export_desugar_corpus ... ignored, formal: scripts/check-formal.sh が走らせる
+test export_accepts_refined_type_in_user_positions ... ok
+test export_accepts_generated_guard_local_handler ... ok
+test batch3::export_batch4_checked_lists ... ok
+test export_batch2_character ... ok
+test export_independent_program_exchange ... ok
+test export_batch2_failure ... ok
+test export_operator_reference_core_arguments ... ok
+test export_accepts_generated_placeholder_escapes ... ok
+test batch3::export_batch3_monad2 ... ok
+test export_preserves_decimal_mantissas_as_exact_json_integers ... ok
+test export_records_generated_tester_outside ... ok
+test export_preserves_range_parameter_context ... ok
+test export_preserves_float64_bits_and_numeric_strings ... ok
+test export_named_types_smoke ... ok
+test export_named_declarations_smoke ... ok
+test export_known_scope_failures_as_excluded ... ok
+test export_refinement_mapping_failure_stops ... ok
+test export_refinement_predicates_match_lean_json ... ok
+test export_refinement_unwritable_constructor_stops ... ok
+test export_refinement_variables_follow_lean_closing ... ok
+test export_batch2_op ... ok
+test export_rejects_constref_in_value_position ... ok
+test export_refined_call_results_follow_lean_closing ... ok
+test export_rejects_dependent_function_type - should panic ... ok
+test export_rejects_refined_record_field - should panic ... ok
+test export_scope_tables_smoke ... ok
+test export_unannotated_binding_keeps_the_pre_relation_type ... ok
+test export_refined_comparisons_match_lean_json ... ok
+test export_refined_types_in_destructured_positions ... ok
+test export_refined_positions_are_covered ... ok
+test batch3::export_batch3_builders ... ok
+test export_width_smoke ... ok
+test named::export_checked_positional_constructor_holes ... ok
+test named::export_extensible_package ... ok
+test named::export_extensible_source ... ok
+test named::export_hole_argument_plans ... ok
+test named::export_named_annotation_without_named_calls ... ok
+test named::export_named_static_calls_smoke ... ok
+test named::export_named_calls_smoke ... ok
+test named::standard_library_calls_require_named_arguments ... ok
+test named::export_refined_stdlib_header_and_builtin ... ok
+test named::export_generated_record_property ... ok
+test scope_tables::atom_order_tests::exports_effect_atoms_in_lean_code_order ... ok
+test named::export_general_named_programs ... ok
+test scope_tables::exports_closed_candidate_atoms_from_signatures_and_calls ... ok
+test scope_tables::exports_closed_type_and_atom_indices_without_losing_ip_precision ... ok
+test scope_tables::at_entry::exports_at_runtime_correspondence ... ok
+test scope_tables::exports_the_same_non_top_call_ranges_before_and_after_desugaring ... ok
+test range_budget::export_range_budget_sources ... ok
+test scope_tables::records_range_variables_outside_signatures_and_rejects_invalid_signature_indices ... ok
+test scope_tables::exports_all_unused_operations_from_complete_stdlib ... ok
+test scope_tables::exports_request_content_as_the_same_record_type_in_declarations_and_signatures ... ok
+test scope_tables::exports_used_path_checks_with_range_variables_only_in_signatures ... ok
+test interval::export_interval_range ... ok
+test export_interval_identity ... ok
+test interval::vm::export_interval_vm ... ok
+test range_sources::export_range_sources ... ok
+test scope_tables::at_entry::exports_at_entry_comparison ... ok
+test export_interval_manifest ... ok
+
+test result: ok. 68 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 20.77s
+
+
+
+$ cargo test -p benitoite --test refinement_domains
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running tests/refinement_domains.rs (target/debug/deps/refinement_domains-122372167e3c52e7)
+
+running 57 tests
+test map_set_from_list_type_argument_inference ... ok
+test list_length_precise_result_positions ... ok
+test list_append_closing_rows_follow_lean_entry ... ok
+test list_map_filter_bodies_check_as_user_definitions ... ok
+test list_map_filter_precise_results ... ok
+test o124_integer_widths_and_signs ... ok
+test float_classification_branches_follow_lean_rows ... ok
+test o127_string_character_range ... ok
+test map_set_list_conversion_contracts ... ok
+test list_head_tail_append_precise_results ... ok
+test generic_type_arguments_in_dependent_arguments ... ok
+test o126_character_value_range ... ok
+test map_set_higher_precise_results ... ok
+test o130_string_lengths ... ok
+test o129_decimal_range_and_comparison ... ok
+test o128_float_and_float32 ... ok
+test o125_byte_value_range ... ok
+test dependent_function_result_local_obligations ... ok
+test o132_bytes_length ... ok
+test o134_set_size_and_invariance ... ok
+test o131_list_length ... ok
+test o137_arithmetic_contracts ... ok
+test o135_record_fields_and_whole_condition ... ok
+test o139_named_function_and_lambda_contracts ... ok
+test o138_branch_and_short_circuit_facts ... ok
+test o133_map_size_and_variance ... ok
+test o136_dependent_endpoints_and_linear_relations ... ok
+test o141_permission_uses_and_target_membership ... ok
+test o144_logic_measure_and_target_membership ... ok
+test o143_same_length_index_is_usable ... ok
+test range_get_matches_the_retained_list_index ... ok
+test o140_higher_order_contracts ... ok
+test range_integer_boundaries_and_error_show_are_preserved ... ok
+test generic_type_arguments_from_dependent_function_results ... ok
+test refinement_check_bare_and_widened_targets ... ok
+test refinement_check_captured_environment ... ok
+test refinement_check_environment_with_data_collection ... ok
+test range_checked_projection_facts_follow_lean_entry ... ok
+test refinement_check_none_sort_target ... ok
+test o167_inference_restrictions_and_their_contrasts ... ok
+test range_checked_annotations_follow_lean_entry ... ok
+test refinement_check_on_list_length ... ok
+test range_checked_type_positions_follow_lean_entry ... ok
+test refinement_check_on_record_refinement ... ok
+test refinement_check_polymorphic_environment_two_data_types ... ok
+test range_public_projection_parameters_follow_lean_entry ... ok
+test refinement_check_polymorphic_function_value ... ok
+test refinement_check_polymorphic_set_and_map_environment ... ok
+test refinement_check_runs ... ok
+test refinement_check_on_recursive_data ... ok
+test refinement_check_value_evaluated_once ... ok
+test refinement_check_uses_runtime_environment ... ok
+test o142_nonempty_list_is_usable ... ok
+test refinement_annotations_read_inferred_locals ... ok
+test refinement_check_in_dependent_arguments ... ok
+test range_public_projection_annotations_follow_lean_entry ... ok
+test value_arguments_instantiate_dependent_calls ... ok
+
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.02s
+
+
+
+$ cargo build -p benitoite --all-targets
+   Compiling benitoite v0.0.13 (<repo>/crates/benitoite)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.97s
+
+
+$ cargo clippy -p benitoite --all-targets -- -D warnings
+    Checking benitoite v0.0.13 (<repo>/crates/benitoite)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.08s
+
+
+$ cargo fmt --all -- --check
+
+
+$ before
+[rtk] /!\ No hook installed — run `rtk init -g` for automatic token savings
+   Compiling benitoite v0.0.13 (<repo>/crates/benitoite)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.91s
+     Running tests/refinement_domains.rs (target/debug/deps/refinement_domains-122372167e3c52e7)
+
+running 1 test
+test o142_nonempty_list_is_usable ... FAILED
+
+failures:
+
+---- o142_nonempty_list_is_usable stdout ----
+
+thread 'o142_nonempty_list_is_usable' (1046405) panicked at crates/benitoite/tests/refinement_domains.rs:63:17:
+O142/map result has the original length: expected acceptance, got [
+    Diagnostic {
+        kind: Check,
+        severity: Error,
+        code: Some(
+            E0474,
+        ),
+        message: "the refinement condition is not satisfied",
+        primary: Some(
+            Label {
+                span: Span {
+                    file: FileId(
+                        0,
+                    ),
+                    start: BytePos(
+                        212,
+                    ),
+                    end: BytePos(
+                        245,
+                    ),
+                },
+                text: "",
+            },
+        ),
+        secondary: [],
+        notes: [],
+        helps: [],
+        trace: None,
+        task_origins: [],
+        waiting: [],
+        backtrace: None,
+    },
+]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    o142_nonempty_list_is_usable
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 56 filtered out; finished in 0.94s
+
+error: test failed, to rerun pass `-p benitoite --test refinement_domains`
+
+
+$ after
+[rtk] /!\ No hook installed — run `rtk init -g` for automatic token savings
+   Compiling benitoite v0.0.13 (<repo>/crates/benitoite)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.77s
+     Running tests/refinement_domains.rs (target/debug/deps/refinement_domains-122372167e3c52e7)
+
+running 1 test
+test o142_nonempty_list_is_usable ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 56 filtered out; finished in 1.80s
+
+
+
+$ collision
+[rtk] /!\ No hook installed — run `rtk init -g` for automatic token savings
+   Compiling benitoite v0.0.13 (<repo>/crates/benitoite)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.91s
+     Running unittests src/lib.rs (target/debug/deps/benitoite-d363d81c5cb1e143)
+
+running 1 test
+test typeck::tests::refinement::collision_names_point_to_refined_definitions ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.20s
+
+
+
+$ gen-skill
+[rtk] /!\ No hook installed — run `rtk init -g` for automatic token savings
+   Compiling benitoite v0.0.13 (<repo>/crates/benitoite)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.34s
+     Running `target/debug/examples/gen_skill`
+wrote <repo>/crates/benitoite/skill/references/diagnostics.md
+wrote <repo>/crates/benitoite/skill/references/grammar.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Assert.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Boolean.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Byte.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/ByteOrder.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Bytes.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/BytesBuilder.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Character.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Csv.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Decimal.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Encoding.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Failure.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Float.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Float32.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Float64.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Hash.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/IO.Clock.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/IO.Console.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/IO.File.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/IO.Process.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/IO.Random.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/IO.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/IOError.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/IOErrorKind.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Integer.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Integer16.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Integer32.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Integer64.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Integer8.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Json.Codec.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Json.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Lazy.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/List.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/ListBuilder.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Log.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Map.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Network.Http.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/NetworkError.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/NetworkErrorKind.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/NonEmptyList.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Option.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Pair.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Path.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Range.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Reference.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Refinement.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Regex.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Result.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/RoundingMode.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Scope.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Set.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/SourceLocation.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/String.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/StringBuilder.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Task.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/TaskGroup.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Test.Property.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Time.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Trait.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/Triple.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/UnsignedInteger.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/UnsignedInteger16.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/UnsignedInteger32.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/UnsignedInteger64.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/UnsignedInteger8.md
+wrote <repo>/crates/benitoite/skill/references/stdlib/index.md
+wrote <repo>/crates/benitoite/src/cli/tools/skill/bundle.rs
+
+
+$ release-stack
+[rtk] /!\ No hook installed — run `rtk init -g` for automatic token savings
++ cargo test --release -p benitoite --lib -- pipeline::tests::stages_fit_the_measured_stack_ --include-ignored
+   Compiling benitoite v0.0.13 (<repo>/crates/benitoite)
+    Finished `release` profile [optimized] target(s) in 1m 52s
+     Running unittests src/lib.rs (target/release/deps/benitoite-99b4c76687d97ca5)
+
+running 10 tests
+test pipeline::tests::stages_fit_the_measured_stack_for_statement_sequences ... ok
+test pipeline::tests::stages_fit_the_measured_stack_through_guard_fallbacks ... ok
+test pipeline::tests::stages_fit_the_measured_stack_through_deep_operators ... ok
+test pipeline::tests::stages_fit_the_measured_stack_through_recursive_types ... ok
+test pipeline::tests::stages_fit_the_measured_stack_through_deep_branches ... ok
+test pipeline::tests::stages_fit_the_measured_stack_for_flat_sequences ... ok
+test pipeline::tests::stages_fit_the_measured_stack_through_deep_records ... ok
+test pipeline::tests::stages_fit_the_measured_stack_through_deep_blocks ... ok
+test pipeline::tests::stages_fit_the_measured_stack_through_nested_patterns ... ok
+test pipeline::tests::stages_fit_the_measured_stack_through_nested_lists ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 2141 filtered out; finished in 19.00s
+
+completed 10 release-stack tests
+
+
+$ cargo test -p benitoite --lib
+test result: FAILED. 2112 passed; 6 failed; 33 ignored; 0 measured; 0 filtered out; finished in 106.37s
+    runtime::io::http::tests::continue_waits_for_writable_before_reading_body_and_sends_once
+    runtime::io::http::tests::rejected_connection_closes_only_after_discard_limit
+    runtime::io::http::tests::rejected_connection_closes_when_peer_shuts_down_write
+    runtime::io::http::tests::rejected_connection_deadline_survives_registration_retry
+    runtime::io::http::tests::resume_finishes_pending_response_without_replacement_bytes
+    runtime::io::http::tests::stopping_an_exchange_with_a_pending_or_dispatched_release_closes_without_waiting

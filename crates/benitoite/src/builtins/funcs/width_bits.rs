@@ -1,5 +1,5 @@
 //! 幅の決まった整数のビット演算とシフトを実行する
-//! （設計書 02-08「組み込みの関数の呼び出し」）。
+//! （設計書 02-08「Calling built-in functions」）。
 
 use crate::builtins::iface::{BuiltinDecl, builtin};
 

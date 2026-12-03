@@ -1,5 +1,5 @@
 //! 符号付きの幅ごとの算術を、型付きの組み込み呼び出しで実行する
-//! （設計書 01-04「Integer」、02-08「組み込みの関数の呼び出し」）。
+//! （設計書 01-04「Integer」、02-08「Calling built-in functions」）。
 
 use crate::builtins::iface::{BuiltinDecl, builtin};
 use crate::runtime::{RuntimeError, Stop};

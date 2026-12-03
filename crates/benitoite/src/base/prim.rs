@@ -1,7 +1,7 @@
 //! 基本型の演算（設計書 01-04「Integer」「Float」）。
 
-//! 値の表現によらない基本型の計算（設計書 02-05「定数の検査と評価」、01-04「型の変換」、
-//! 03-06「Map と Set（初回リリース版）」の鍵の順序）。
+//! 値の表現によらない基本型の計算（設計書 02-05「Constant checking and evaluation」、01-04「Type conversions」、
+//! 03-06「Map and Set (first release)」の鍵の順序）。
 //! 定数の評価器（typeck）と組み込みの関数（builtins）が共有し、同じ式の値を一致させる。
 
 use std::cmp::Ordering;
@@ -43,7 +43,7 @@ impl Write for NumberText {
     }
 }
 
-/// `Float.toString` の表記（01-04「型の変換」の `Float.toString` の規則）。文字列補間の `Float` の変換も同じ表記を使う。
+/// `Float.toString` の表記（01-04「Type conversions」の `Float.toString` の規則）。文字列補間の `Float` の変換も同じ表記を使う。
 pub fn float_to_text(value: f64) -> String {
     let mut result = String::new();
     // 有限値の最短仮数・指数は384バイト以内に収まり、String の fmt::Write は失敗しない。

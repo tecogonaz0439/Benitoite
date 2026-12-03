@@ -4,7 +4,7 @@ import Benitoite.Release.Coverage
 import Benitoite.Surface.FormatSpec
 
 /-!
-# 型の情報を付けた表層の構文（C1・C2・C4・C5a-1・C6a-1・C6a-2・C6a-3・C7b-2）
+# 型の情報を付けた表層の構文（設計書 01-12「Elaborated surface syntax and surface typing」）
 
 名前解決と型検査の後の情報を持つ。型とエフェクトは Release のものを使う。
 局所変数は de Bruijn の番号であり、引数の最後が番号 0 である。
@@ -30,7 +30,7 @@ inductive Operator where
   | neg
   deriving DecidableEq
 
-/-- 02-06「コア IR」の演算子の表。等値は `eq[T]`・`ne[T]`、ほかは型引数なし。 -/
+/-- 02-06「Core IR」の演算子の表。等値は `eq[T]`・`ne[T]`、ほかは型引数なし。 -/
 abbrev OpPrim := Operator → Ty → Option (PrimName × List Ty)
 
 def Operator.typeArgs : Operator → Ty → List Ty
@@ -39,7 +39,7 @@ def Operator.typeArgs : Operator → Ty → List Ty
   | _, _ => []
 
 /-- 演算子の閉じた型集合。等値の制約は組み込みの表の admits が検査する。
-表が不正な算術を含んでも、表層の規則はその型を受理しない（設計書 01-12「型の情報を付けた表層の構文と型付け」）。 -/
+表が不正な算術を含んでも、表層の規則はその型を受理しない（設計書 01-12「Elaborated surface syntax and surface typing」）。 -/
 def Operator.allowed : Operator → Ty → Bool
   | .binary .add, .base .string => true
   | .binary .add, t | .binary .sub, t | .binary .mul, t => arithmeticB t
@@ -58,7 +58,7 @@ inductive Literal where
   | character (c : Char)
   | boolean (b : Bool)
   /-- 接尾辞の幅は構成子に、符号反転前の大きさは自然数に持つ。
-  字句の読み取りと値域の検査は対象外である（設計書 07-04「01-12 との対応」）。 -/
+  字句の読み取りと値域の検査は対象外である（設計書 07-04「Correspondence with 01-12」）。 -/
   | integer8 (n : Nat)
   | integer16 (n : Nat)
   | integer32 (n : Nat)
@@ -143,7 +143,7 @@ mutual
     | .range lo hi => .range lo hi
     | .list before rest after => .list (Pattern.toCoreList before) rest (Pattern.toCoreList after)
     | .con _ c ps => .con c (Pattern.toCoreList ps)
-    -- 01-12「レコード」: R(g1:p1,…,gk:pk)、R(g1:p1,…,..) | C_R(q1,…,qn)。
+    -- 01-12「Records」: R(g1:p1,…,gk:pk)、R(g1:p1,…,..) | C_R(q1,…,qn)。
     -- qi は対応する pj'、書いていなければ _。
     | .record c n positions ps =>
         .con c (recordFields n positions (Pattern.toCoreList ps) .wild)
@@ -183,7 +183,7 @@ def Alternative.Valid (alts : List Alternative) : Prop := ∀ alt ∈ alts, alt.
 
 def Pattern.binders (p : Pattern) : Nat := p.toCore.binders
 
-/-- 変数と _ の束縛は C1 の構文を使う。 -/
+/-- 変数と _ の束縛は、パターンを使わない基本の束縛の構文を使う。 -/
 def Pattern.Nontrivial : Pattern → Prop
   | .wild | .var => False
   | _ => True
@@ -199,7 +199,7 @@ structure ClauseScope where
 def ClauseScope.slot (s : ClauseScope) (i : Nat) : Nat :=
   1 + s.arity + (s.dictCount - 1 - i)
 
-/-- 01-12「型クラス」: 型検査が決めた辞書。節の所属を普通の局所番号と区別する。 -/
+/-- 01-12「Type classes」: 型検査が決めた辞書。節の所属を普通の局所番号と区別する。 -/
 inductive DictEv where
   | impl (i : ImplName) (tys : List Ty) (args : List DictEv)
   | local (j : Nat)
@@ -210,7 +210,7 @@ inductive DictEv where
 mutual
   /-- V-Dict・受け取った辞書・V-Super。計算も let も作らない。 -/
   def DictEv.toVal : DictEv → Release.Val
-    -- 01-12「型クラス」V-Dict: I[T̄](V̄)。
+    -- 01-12「Type classes」V-Dict: I[T̄](V̄)。
     | .impl i ts ds => .dict i ts (DictEv.toValList ds)
     -- 同節の辞書の決め方: 受け取った辞書の引数 d。
     | .local j => .var j
@@ -254,7 +254,7 @@ def InterpPart.converterTypes : List InterpPart → List Ty
   | .formatted t _ :: ps => FormatSpec.converterType t :: converterTypes ps
   | _ :: ps => converterTypes ps
 
-/-- 01-06「演算子の型付け」の補間に許す型。補間の制約を持つ型変数は型パラメータと等しくなれず、
+/-- 01-06「Operator typing」の補間に許す型。補間の制約を持つ型変数は型パラメータと等しくなれず、
 本体の検査を終えた時点で具体的な型に決まる。幅付きの七種も変換を許す。 -/
 def InterpPart.Allowed : List InterpPart → Prop
   | [] => True
@@ -276,7 +276,7 @@ def InterpPart.count : List InterpPart → Nat
 def positionalNames (n : Nat) : List String :=
   (List.range n).map fun i => "arg" ++ toString (i + 1)
 
-/-- 辞書の内部名。% は表層の識別子に含まれない（設計書 01-01「識別子」）。 -/
+/-- 辞書の内部名。% は表層の識別子に含まれない（設計書 01-01「Identifiers」）。 -/
 def internalNames (n : Nat) : List String :=
   (List.range n).map fun i => "%dict" ++ toString (i + 1)
 
@@ -301,18 +301,18 @@ mutual
     | local (i : Nat)
     /-- セルは専用位置から読み、通常引数だけを Exprs に保持する。 -/
     | builderOp (op : BuilderOp) (i : Nat) (args : Exprs) (kind : BuilderKind)
-    /-- 01-12「トップレベルの定数」。宣言の型と本体を参照の位置に埋め込む（P5）。
+    /-- 01-12「Top-level constants」。宣言の型と本体を参照の位置に埋め込む（P5）。
     本体の中の定数参照も埋め込んだ有限の木。型引数を受け取らず、局所変数を捕えない。 -/
     | constE (ty : Ty) (body : Expr)
     | funName (f : FunName) (tys : List Ty) (effs : List Eff)
-    /-- 01-12「型クラス」の表の第 4 行。params は具体化した値の引数の型。 -/
+    /-- 01-12「Type classes」の表の第 4 行。params は具体化した値の引数の型。 -/
     | funDicts (f : FunName) (tys : List Ty) (effs : List Eff)
         (dicts : List DictEv) (names : List String) (params : List Ty)
     /-- 同表の第 2 行。dicts はメソッド自身の制約、params は辞書を除いた引数型。 -/
     | methName (dict : DictEv) (m : MethName) (tys : List Ty) (effs : List Eff)
         (dicts : List DictEv) (names : List String) (params : List Ty)
     /-- 組み込みの関数の名前。`ranges` は型検査器が選んだ範囲の変数の具体化（範囲の変数のない項目では空の列。
-    設計書 01-12「型の情報を付けた表層の構文と型付け」）。 -/
+    設計書 01-12「Elaborated surface syntax and surface typing」）。 -/
     | primName (b : PrimName) (tys : List Ty) (effs : List Eff) (ranges : List Scope.Domain.Range)
     | opName (o : OpName) (tys : List Ty)
     /-- 辞書は操作名を解決した位置で選ぶ。params と names は公開の値引数だけ。 -/
@@ -381,7 +381,7 @@ mutual
     /-- die の先行構文。成功型と標準の参照を持ち、囲む関数の戻り値を持たない。
     辞書と説明は入力と同じ字句スコープにある。型付けは E_TryResultDie・E_TryOptionDie、
     検査は checkExprR の die の場合で行う。処理系には未接続である
-    （設計書 01-12「die の先行モデル」、07-04「道具と置き場所」）。 -/
+    （設計書 01-12「Model of `die`」、07-04「Tools and locations」）。 -/
     | tryResultDie (successTy : Ty) (ok err : ConName) (dict : DictEv) (showMethod : MethName)
         (exit : PrimName) (e : Expr) (message : Option Expr)
     /-- Option の失敗原因は固定の String であり、Show の辞書を必要としない。 -/
@@ -480,7 +480,7 @@ def Exprs.length : Exprs → Nat
   | .cons _ es => es.length + 1
 
 mutual
-  /-- 01-06「必ず抜ける文」。呼び出しやオペランドの中まで検査しない。 -/
+  /-- 01-06「Terminating statements」。呼び出しやオペランドの中まで検査しない。 -/
   def Expr.Exits : Expr → Prop
     | .returnE _ _ => True
     -- ソース言語の定数式は return を含まない。形式化では R を保つので本体の return に
@@ -517,7 +517,7 @@ structure FunDecl where
   eff : Eff
   dictParams : List (ClassName × Nat) := []
 
-/-- 01-12「型クラス」: 制約ごとの辞書の引数を値の引数の前に置く。 -/
+/-- 01-12「Type classes」: 制約ごとの辞書の引数を値の引数の前に置く。 -/
 def FunDecl.dictTys (d : FunDecl) : List Ty :=
   d.dictParams.map fun p => .dict p.1 (.tvar p.2)
 
@@ -536,7 +536,7 @@ def ImplSig.dictTys (id : ImplSig) : List Ty :=
   id.dictParams.map fun p => .dict p.1 (.tvar p.2)
 
 structure Declarations where
-  /-- この本体のソース照合で将来の形を加える型（設計書 01-12「型の情報を付けた表層の構文と型付け」）。 -/
+  /-- この本体のソース照合で将来の形を加える型（設計書 01-12「Elaborated surface syntax and surface typing」）。 -/
   view : CoverageView := closedView
   funs : FunName → Option FunDecl
   cons : ConName → Option ConDecl
@@ -581,7 +581,7 @@ def Declarations.withView (D : Declarations) (view : CoverageView) : Declaration
     (D.withView view).impls = D.impls := rfl
 
 /-- ソース照合の追加条件。完全な宣言表で view 付き有用性がないことを要求する。
-将来の形を現在の値とせず、現在のコアの網羅性を導く（設計書 01-12「型の情報を付けた表層の構文と型付け」）。 -/
+将来の形を現在の値とせず、現在のコアの網羅性を導く（設計書 01-12「Elaborated surface syntax and surface typing」）。 -/
 def ViewExhaustive (D : Declarations) (view : CoverageView) (a : Ty)
     (ps : List Release.Pat) : Prop :=
   ∃ ctors, CtorsComplete D.patternProgram ctors ∧

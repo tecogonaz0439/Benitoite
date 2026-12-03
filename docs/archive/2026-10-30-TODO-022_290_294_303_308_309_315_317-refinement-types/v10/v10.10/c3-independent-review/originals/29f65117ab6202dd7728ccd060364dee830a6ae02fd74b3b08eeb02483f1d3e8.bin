@@ -1,0 +1,4 @@
+// spec: 01-02 文法
+function forward[range R: path](path: Scope.PathIn[R], next: function(path: Scope.PathIn[R]) -> Unit uses File.Read[R]) -> Unit uses File.Read[R]
+  return next(path: path)
+end function

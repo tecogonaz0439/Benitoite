@@ -5,7 +5,7 @@ import Benitoite.Interval.BudgetSound
 
 入口環境の忘却と全体上限の事前判定を含め、処理系が使う本体入口に
 式の入口と同じ保証を与える。根の block 式を番号0から数える
-（設計書 01-12「区間解析の予算付きの式とフロー」）。
+（設計書 01-12「Budgeted expressions and flow for interval analysis」）。
 -/
 namespace Benitoite.Interval.BudgetAnalysis
 open Benitoite.Surface Benitoite.Release Budget

@@ -1,0 +1,14 @@
+record P
+  n: Integer
+  m: Integer{v | n < v}
+  k: Integer{v | m < v}
+end record
+function g() -> P
+  return P(n: 0, m: 1, k: 2)
+end function
+function h() -> P
+  return P(n: 0, m: 1, k: 1)
+end function
+function main() -> Unit
+  ()
+end function

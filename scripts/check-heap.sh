@@ -4,11 +4,11 @@
 # 局所の heap-verify・gc-stress と必要な本スクリプトを、次の作業の前提にする前に通す。
 # work/change は heap/ の変更で heap_checks を選ぶ。コメントだけなら計画で理由と名指しを残す。
 # 最後の関係状態への成功は引用し、同じ実行を改造末で重ねない
-# （設計書 07-03「ヒープとランタイムの確かめ方（初回リリース版）」）。
+# （設計書 07-03「Verifying the heap and runtime (first release)」）。
 # runtime::heap:: の下の Miri で動かせない・遅すぎるテストには
 # #[cfg_attr(miri, ignore)] を理由のコメントとともに付け、Miri で動かせない VM のテストは
 # vm::miri_tests に置かない。絞り込みを変えるときは、設計書 07-03
-# 「ヒープとランタイムの確かめ方（初回リリース版）」を改める。
+# 「Verifying the heap and runtime (first release)」を改める。
 # 到達可能性を比べるテストは BENITOITE_HEAP_RANDOM_CASES から組み合わせの数を読み、
 # 未指定時は、check.sh の時間を抑えるため 24 列にする。
 # 到達可能性の比較は既定 24 列から 20000 列（各 320 操作）へ増やす。
@@ -17,7 +17,7 @@
 # 百万規模の確保・深い構造・解放の連鎖は、Miri でだけ 64 個に縮める。
 # Miri の絞り込みはモジュールの名前の頭で行う。VM のテストは、Miri のために選んだ
 # vm::miri_tests だけを走らせ、vm:: のほかのテストは check.sh でだけ走らせる。
-# スクリプトの全体は 10 分以内に収める（設計書 07-03「ヒープとランタイムの確かめ方（初回リリース版）」）。
+# スクリプトの全体は 10 分以内に収める（設計書 07-03「Verifying the heap and runtime (first release)」）。
 # ヒープ検証器・回収の強制・compile_fail/no_run は、局所検査と change の所定構成へ割り当てる。
 # このファイル自体の変更は自動分類できない。説明だけでも計画の --only 等で検査を名指しする。
 set -euo pipefail

@@ -1,0 +1,40 @@
+error: Benitoite/Release/Refinement/OperationRangeExamples.lean:200:2: unsolved goals
+case h_1
+a a✝ : Atom
+n✝ : EffName
+hm : Atom.name n✝ (RangeIx.fixed (RangeExpr.absolute Scope.Domain.Range.top)) = a
+hy : decide (n✝ = "Source") = true
+⊢ a = Atom.name "Source" RangeIx.top
+error: Benitoite/Release/Refinement/OperationRangeExamples.lean:221:2: unsolved goals
+case result.sorted
+⊢ sortedTys (Ctx.extend [] resultTy) []
+
+case result.declared
+⊢ declaredTys program [] (Ctx.extend [] resultTy) []
+error: Benitoite/Release/Refinement/OperationRangeExamples.lean:242:15: unsolved goals
+case sorted
+hop :
+  HasTypeVQ program builtins StoreTy.empty Qempty [] [] []
+    (Val.op "fetch" [] (RangeIx.fixed RangeExpr.top :: List.map RangeIx.fixed []))
+    (Ty.dependentFn (Tel.param "paths" resultTy (Tel.done resultTy (Eff.single "Source"))))
+⊢ sortedTys [] []
+
+case declared
+hop :
+  HasTypeVQ program builtins StoreTy.empty Qempty [] [] []
+    (Val.op "fetch" [] (RangeIx.fixed RangeExpr.top :: List.map RangeIx.fixed []))
+    (Ty.dependentFn (Tel.param "paths" resultTy (Tel.done resultTy (Eff.single "Source"))))
+⊢ declaredTys program [] [] []
+error: Benitoite/Release/Refinement/OperationRangeExamples.lean:299:5: unsolved goals
+⊢ Clause.ClosedNoLamNamesList 0 0 [Clause.mk (OpRef.user "fetch") 1 0 (Comp.resume (Val.var 0) (Val.var 1)) 1]
+error: Benitoite/Release/Refinement/OperationRangeExamples.lean:301:5: unsolved goals
+⊢ Clause.RangesScopedList 0 [Clause.mk (OpRef.user "fetch") 1 0 (Comp.resume (Val.var 0) (Val.var 1)) 1]
+error: Benitoite/Release/Refinement/OperationRangeExamples.lean:325:52: Application type mismatch: The argument
+  rfl
+has type
+  ?m.37 = ?m.37
+but is expected to have type
+  ?m.12 0 = none
+in the application
+  Step.E_Op ?m.22 ⟨rfl, ⟨?m.31, fun cap => ?m.39⟩⟩ ?m.35 rfl
+error: Benitoite/Release/Refinement/OperationRangeExamples.lean:334:36: `simp` made no progress

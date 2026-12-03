@@ -1,0 +1,7 @@
+function bad(x: Integer{v | 0 < v}) -> Unit
+  bind f: function() -> List[Integer{v | 0 < v}] <- lambda() return [-x] end lambda
+  ()
+end function
+function main() -> Unit
+  ()
+end function

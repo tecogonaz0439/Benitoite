@@ -1,4 +1,4 @@
-//! 振り分けのループ（設計書 02-08「実行の手順」）。命令ごとの処理は設計書 02-07「命令」に従う。
+//! 振り分けのループ（設計書 02-08「Execution procedure」）。命令ごとの処理は設計書 02-07「Instructions」に従う。
 
 mod cell;
 mod collections;
@@ -17,7 +17,7 @@ use crate::bytecode::program::ProtoIdx;
 #[derive(Clone, Copy, Debug)]
 pub struct LoopLocals<'p> {
     pub proto: ProtoIdx,
-    /// 実行中の原型の命令の並び（設計書 02-07「命令」）
+    /// 実行中の原型の命令の並び（設計書 02-07「Instructions」）
     pub code: &'p [Instr],
     /// 次に実行する命令の位置
     pub pc: u32,
@@ -76,20 +76,20 @@ use super::{InstrRef, MainOutcome, StopEnd, StopReason, Vm, VmConfig, VmStep};
 use crate::runtime::io::services::IoRuntime;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-// 失敗の説明の確保を、命令ごとの正常な経路へ展開しない（設計書 07-02「性能の関門」）。
+// 失敗の説明の確保を、命令ごとの正常な経路へ展開しない（設計書 07-02「Performance gate」）。
 #[cold]
 #[inline(never)]
 fn missing(message: &'static str) -> Stop {
     internal(message)
 }
 
-// 原型と窓の大きさは、呼び出しなどの境目でだけ読み直す（設計書 02-08「実行の手順」）。
+// 原型と窓の大きさは、呼び出しなどの境目でだけ読み直す（設計書 02-08「Execution procedure」）。
 struct ActiveProto<'p> {
     proto: &'p Proto,
     size: u32,
 }
 
-// `LoopLocals` の欄を増やさず、原型への参照と窓の大きさを一緒に切り替える（設計書 02-08「実行の手順」）。
+// `LoopLocals` の欄を増やさず、原型への参照と窓の大きさを一緒に切り替える（設計書 02-08「Execution procedure」）。
 struct Cursor<'p> {
     locals: LoopLocals<'p>,
     active: ActiveProto<'p>,
@@ -166,7 +166,7 @@ impl Drop for InterruptLease<'_> {
 }
 
 // 区間の外側は回収と不具合の取り出しだけを受け持つ。命令の振り分けはここ一つに置く
-// （設計書 02-08「実行の手順」）。
+// （設計書 02-08「Execution procedure」）。
 pub(super) fn run_epoch(
     program: &CompiledProgram,
     config: VmConfig,
@@ -221,13 +221,13 @@ pub(super) fn run_epoch(
             return exit;
         }
         // 呼び出しの前・戻りの後・停止の途中の出口をここに集め、区間を閉じる前に
-        // 回収済みの対象を指す Slot が窓に残らないようにする（設計書 02-08「枠を降ろす原因と処理」）。
+        // 回収済みの対象を指す Slot が窓に残らないようにする（設計書 02-08「Causes and handling of frame unwinding」）。
         match clear_dead_registers(program, state, ctx) {
             Ok(()) => return LoopExit::Collect,
             Err(stop) => state.fail(stop, None),
         }
         // 不整合を見つけた検証用の構成では、次の周回で停止の手順へ進む。
-        // その途中の回収も同じ出口を通す（設計書 02-08「止める手順」）。
+        // その途中の回収も同じ出口を通す（設計書 02-08「Shutdown procedure」）。
     }
 }
 
@@ -294,7 +294,7 @@ fn run_until_exit(
     }
 }
 
-// 中断の停止処理を通常の呼び出しへ展開しない（設計書 02-08「タスクの切り替え」）。
+// 中断の停止処理を通常の呼び出しへ展開しない（設計書 02-08「Task switching」）。
 #[cold]
 #[inline(never)]
 fn interrupt_call(state: &mut RunState, locals: Option<&LoopLocals<'_>>) -> Result<Control, Stop> {
@@ -307,7 +307,7 @@ fn interrupt_call(state: &mut RunState, locals: Option<&LoopLocals<'_>>) -> Resu
     Ok(Control::Reload)
 }
 
-// 窓以外の根（枠の func、包む枠、根の保存領域）は触れない（設計書 02-08「枠を降ろす原因と処理」）。
+// 窓以外の根（枠の func、包む枠、根の保存領域）は触れない（設計書 02-08「Causes and handling of frame unwinding」）。
 fn clear_dead_registers(
     program: &CompiledProgram,
     state: &mut RunState,
@@ -344,9 +344,9 @@ fn clear_stack(
 ) -> Result<(), Stop> {
     let top_segment = stack.segments.len().checked_sub(1);
     // 呼び出しの枠を降ろした後は、最内の呼び出し元も ReturnWork の値をまだ待つ。
-    // RETURN 自身の解放の枠を処理中なら、最内の枠は RETURN の入口である（設計書 02-08「枠を降ろす原因と処理」）。
+    // RETURN 自身の解放の枠を処理中なら、最内の枠は RETURN の入口である（設計書 02-08「Causes and handling of frame unwinding」）。
     // Escaping の最内の枠は ESCAPE の入口か、降ろす途中の呼び出し元である。
-    // 区画を抜けた直後には結果を書く予定がなく、分類できないので窓を保つ（設計書 02-08「枠を降ろす原因と処理」）。
+    // 区画を抜けた直後には結果を書く予定がなく、分類できないので窓を保つ（設計書 02-08「Causes and handling of frame unwinding」）。
     if returning.is_some_and(|work| work.stage == super::unwind::ReturnStage::Escaping) {
         return Ok(());
     }
@@ -435,7 +435,7 @@ fn frame_live_registers<'p>(
         )
     };
     // 番号は窓の相対位置であり、ret の区画内の位置とは異なる。集合全体を先に
-    // 確かめ、異常な番号の前にあるレジスタも保存する（設計書 02-08「枠を降ろす原因と処理」）。
+    // 確かめ、異常な番号の前にあるレジスタも保存する（設計書 02-08「Causes and handling of frame unwinding」）。
     if live.iter().any(|reg| u32::from(*reg) >= frame.size)
         || live.iter().zip(live.iter().skip(1)).any(|(a, b)| a >= b)
         || dest.is_some_and(|reg| u32::from(reg) >= frame.size)
@@ -446,7 +446,7 @@ fn frame_live_registers<'p>(
 }
 
 // 検証器のあるデバッグ構成へ強制展開すると一時変数の保存領域が増えるため、
-// 強制展開は最適化した構成に限る（設計書 07-02「性能の関門」）。
+// 強制展開は最適化した構成に限る（設計書 07-02「Performance gate」）。
 #[cfg_attr(debug_assertions, inline)]
 #[cfg_attr(not(debug_assertions), inline(always))]
 fn execute<'p, 'e>(
@@ -480,7 +480,7 @@ fn execute<'p, 'e>(
         .ok_or_else(|| missing("window missing"))?;
     let calls = &mut segment.calls;
     // 引数は使う分岐で復号し、通常のループで state と同時に保持する値を減らす
-    // （設計書 07-02「性能の関門」）。命令はこの match で一度だけ判定する。
+    // （設計書 07-02「Performance gate」）。命令はこの match で一度だけ判定する。
     macro_rules! binary_values {
         ($decode:expr, $operation:expr) => {{
             let [left, right] = read_pair(ctx, window, instr.b(), instr.c())?;
@@ -526,14 +526,14 @@ fn execute<'p, 'e>(
                     .constant(k)
                     .ok_or_else(|| missing("constant description missing"))?;
                 // Integer は根の表へ保存しない即値なので、値の構築と保存をここで終える。
-                // 定数表・根の表・レジスタの範囲の検査は省かない（設計書 02-08「実行の手順」）。
+                // 定数表・根の表・レジスタの範囲の検査は省かない（設計書 02-08「Execution procedure」）。
                 if let ConstDesc::Int(n) = desc {
                     write(ctx, window, instr.a(), Value::Int(*n))?;
                     return Ok(Control::Next);
                 }
                 if let Some(slot) = cached {
                     write(ctx, window, instr.a(), ctx.load(slot))?;
-                    // 作り終えた定数は確保しない（設計書 02-07「定数表」）。
+                    // 作り終えた定数は確保しない（設計書 02-07「Constant table」）。
                     return Ok(Control::Next);
                 }
                 if let ConstDesc::Float(n) = desc {
@@ -918,7 +918,7 @@ fn builder_instruction<'e>(
     Ok(())
 }
 
-// 包む枠のない戻りは ReturnWork を作らない（設計書 02-08「実行の手順」）。
+// 包む枠のない戻りは ReturnWork を作らない（設計書 02-08「Execution procedure」）。
 #[cfg_attr(debug_assertions, inline)]
 #[cfg_attr(not(debug_assertions), inline(always))]
 fn return_plain<'p>(
@@ -997,7 +997,11 @@ fn execute_builtin<'a>(
         .builtin(BuiltinRefIdx(u32::from(instr.b())))
         .ok_or_else(|| missing("builtin reference missing"))?;
     reg_ref(window, instr.a())?;
-    let regs = reg_range(instr.c(), reference.arity)?;
+    let total = reference
+        .arity
+        .checked_add(reference.hidden)
+        .ok_or_else(|| missing("builtin argument count overflow"))?;
+    let regs = reg_range(instr.c(), total)?;
     if reference.capability == Capability::Io {
         window
             .get(regs)
@@ -1029,7 +1033,55 @@ fn execute_builtin<'a>(
     Ok(BuiltinEnd::Value)
 }
 
-// `invoke` はループの外に置く。応答の片付けをループへ展開しない（設計書 07-02「性能の関門」）。
+// 隠れた範囲の値は検証器の有無によらず実行時にも確かめる（設計書 02-08「Execution procedure」）。
+#[inline(never)]
+fn resolve_call_ranges<'p>(
+    program: &'p CompiledProgram,
+    reference: &'p crate::bytecode::program::BuiltinRef,
+    args: &[Value<'_>],
+) -> Result<crate::builtins::iface::RangeRefs<'p>, Stop> {
+    use crate::bytecode::program::RangeArg;
+    let mut ranges = crate::builtins::iface::RangeRefs::new();
+    let mut hidden = 0_u16;
+    for range in &reference.ranges {
+        ranges.push(match range {
+            RangeArg::Closed(range) => range,
+            RangeArg::Hidden(i) => {
+                if *i != hidden || *i >= reference.hidden {
+                    return Err(missing("range value index is out of bounds"));
+                }
+                hidden = hidden
+                    .checked_add(1)
+                    .ok_or_else(|| missing("hidden range count overflow"))?;
+                let offset = usize::from(reference.arity)
+                    .checked_add(usize::from(*i))
+                    .ok_or_else(|| missing("hidden range offset overflow"))?;
+                let Value::Int(index) = args
+                    .get(offset)
+                    .ok_or_else(|| missing("hidden range value missing"))?
+                else {
+                    return Err(missing("range value is not an integer"));
+                };
+                let index = u32::try_from(*index)
+                    .map_err(|_| missing("range value index is out of bounds"))?;
+                program
+                    .ranges
+                    .get(
+                        usize::try_from(index)
+                            .map_err(|_| missing("range value index overflow"))?,
+                    )
+                    .ok_or_else(|| missing("range value index is out of bounds"))?
+            }
+        })?;
+    }
+    let environment = reference.refine.as_ref().map_or(0, |plan| plan.env.len());
+    if usize::from(hidden).checked_add(environment) != Some(usize::from(reference.hidden)) {
+        return Err(missing("hidden range count mismatch"));
+    }
+    Ok(ranges)
+}
+
+// `invoke` はループの外に置く。応答の片付けをループへ展開しない（設計書 07-02「Performance gate」）。
 #[inline(never)]
 fn invoke_pure<'e>(
     program: &CompiledProgram,
@@ -1045,9 +1097,26 @@ fn invoke_pure<'e>(
     if decl.arity != reference.arity || decl.capability != Capability::Pure {
         return Err(missing("builtin reference does not match declaration"));
     }
+    let ranges = resolve_call_ranges(program, reference, args)?;
+    let ordinary = args
+        .get(..usize::from(reference.arity))
+        .ok_or_else(|| missing("builtin arguments missing"))?;
+    let range_count = reference
+        .ranges
+        .iter()
+        .filter(|range| matches!(range, crate::bytecode::program::RangeArg::Hidden(_)))
+        .count();
+    let offset = usize::from(reference.arity)
+        .checked_add(range_count)
+        .ok_or_else(|| missing("refinement environment offset overflow"))?;
+    let values = args
+        .get(offset..)
+        .ok_or_else(|| missing("refinement environment missing"))?;
     let reply = (decl.raw)(
-        &mut CallCtx::new(ctx, None, None, Some(at)).with_ranges(&reference.ranges),
-        args,
+        &mut CallCtx::new(ctx, None, None, Some(at))
+            .with_ranges(ranges.as_slice())
+            .with_refinement(reference.refine.as_deref(), values),
+        ordinary,
     )?;
     match reply {
         Reply::Done(value) => Ok(value),
@@ -1084,7 +1153,7 @@ fn finish_builtin(
     }
 }
 
-// Wasmtime の処理を振り分けのループへ展開しない（設計書 07-02「性能の関門」）。
+// Wasmtime の処理を振り分けのループへ展開しない（設計書 07-02「Performance gate」）。
 #[inline(never)]
 fn external_call(
     program: &CompiledProgram,
@@ -1132,7 +1201,7 @@ fn external_call(
 }
 
 // State の操作はタスクを切り替えうるため、窓の借用を終えた後に
-// 同じ冷たい関数へ出す。通常の PRIM の振り分けには展開しない（設計書 07-02「性能の関門」）。
+// 同じ冷たい関数へ出す。通常の PRIM の振り分けには展開しない（設計書 07-02「Performance gate」）。
 enum BuiltinSlow<'a, 'p> {
     State {
         program: &'p CompiledProgram,
@@ -1159,7 +1228,7 @@ fn builtin_slow(
 }
 
 // 構築と構造の比較はループの外で行い、数値・跳躍・呼び出しの命令の経路を
-// 小さく保つ。振り分けの match は execute の一つだけである（設計書 07-02「性能の関門」）。
+// 小さく保つ。振り分けの match は execute の一つだけである（設計書 07-02「Performance gate」）。
 #[inline(never)]
 fn build_closure<'e>(
     program: &CompiledProgram,
@@ -1173,7 +1242,7 @@ fn build_closure<'e>(
 }
 
 // LAZY も同じ捕捉の表から関数を作る。保存先は呼び出し側が決める
-// （設計書 02-08「明示遅延」）。
+// （設計書 02-08「Explicit laziness」）。
 #[inline(never)]
 fn closure_value<'e>(
     program: &CompiledProgram,
@@ -1238,7 +1307,7 @@ fn build_constructor<'e>(
             return Err(missing("invalid reuse candidate"));
         }
     }
-    // マーク・スイープでは再利用しない。候補の形だけを確かめて新しく作る（設計書 02-07「その場での再利用」、02-08「実行の手順」）。
+    // マーク・スイープでは再利用しない。候補の形だけを確かめて新しく作る（設計書 02-07「In-place reuse」、02-08「Execution procedure」）。
     let value = ctx.alloc_fields(FieldsKind::Ctor, ctor.tag, &args)?;
     write(ctx, window, a, value)?;
 
@@ -1271,7 +1340,7 @@ fn cold_binary<'e, T>(
 }
 
 // 引数は窓から窓へ直接写す。末尾では写し元が写し先より後ろなので、先頭から
-// 写せば未読の引数を壊さない（設計書 02-08「実行の手順」）。
+// 写せば未読の引数を壊さない（設計書 02-08「Execution procedure」）。
 // 通常と末尾の選択は命令の分岐で確定し、手順の途中で繰り返し判定しない。
 #[inline]
 fn call<'p, 'e, const TAIL: bool>(
@@ -1335,7 +1404,7 @@ fn call<'p, 'e, const TAIL: bool>(
     let old_base_index = index(old_base)?;
     let old_end_index = index(old_end)?;
     let ret = if TAIL {
-        // 最も上の枠の終わりが regs.len() である形を使う（設計書 02-08「実行の手順」）。
+        // 最も上の枠の終わりが regs.len() である形を使う（設計書 02-08「Execution procedure」）。
         debug_assert_eq!(old_end_index, segment.regs.len());
         None
     } else {
@@ -1386,10 +1455,10 @@ fn call<'p, 'e, const TAIL: bool>(
     }
     if TAIL {
         // 拡張前の最上位の枠の終わりは regs.len()。拡張後は旧窓と新窓の大きい方になる
-        // （設計書 02-08「実行の手順」）。窓の内部の旧値は回収の前に生存集合で空にする。
-        // コード生成した原型の入口では引数だけが生きている（設計書 02-08「枠を降ろす原因と処理」）。
+        // （設計書 02-08「Execution procedure」）。窓の内部の旧値は回収の前に生存集合で空にする。
+        // コード生成した原型の入口では引数だけが生きている（設計書 02-08「Causes and handling of frame unwinding」）。
         debug_assert_eq!(old_end_index.max(end_index), segment.regs.len());
-        // 窓の外になる場所だけを必ず空にしてから縮める（設計書 02-08「枠を降ろす原因と処理」）。
+        // 窓の外になる場所だけを必ず空にしてから縮める（設計書 02-08「Causes and handling of frame unwinding」）。
         if new_size < old_size {
             shrink_tail_window(ctx, &mut segment.regs, end_index, old_end_index)?;
         }
@@ -1457,7 +1526,7 @@ fn call<'p, 'e, const TAIL: bool>(
 }
 
 // 保存して回収か切り替えへ出る二つの枝をまとめ、CALL/TAILCALL の機械語に
-// 枠の保存を二度展開しない（設計書 07-02「性能の関門」）。
+// 枠の保存を二度展開しない（設計書 07-02「Performance gate」）。
 #[cold]
 #[inline(never)]
 fn call_slow_path(
@@ -1498,7 +1567,7 @@ fn shrink_tail_window(
 }
 
 // 写し元は写し先より後ろにあり、先頭から写しても未読の引数に重ならない。
-// 最後の使用の移動はせず、写し終えた後に call が窓の外になった場所だけを空にする（設計書 02-08「実行の手順」「枠を降ろす原因と処理」）。
+// 最後の使用の移動はせず、写し終えた後に call が窓の外になった場所だけを空にする（設計書 02-08「Execution procedure」「Causes and handling of frame unwinding」）。
 #[cfg_attr(debug_assertions, inline)]
 #[cfg_attr(not(debug_assertions), inline(always))]
 fn copy_tail_arguments(
@@ -1530,7 +1599,7 @@ fn copy_tail_arguments(
 }
 
 // 確保の結果を保存してから通知する。opcode を振り分けの後まで保持しない
-// （設計書 02-08「タスクの切り替え」）。
+// （設計書 02-08「Task switching」）。
 #[cfg_attr(debug_assertions, inline)]
 #[cfg_attr(not(debug_assertions), inline(always))]
 fn after_alloc(state: &mut RunState, ctx: &NoGcCtx<'_>) -> Control {
@@ -1716,7 +1785,7 @@ fn integer_overflow() -> Stop {
     Stop::Runtime(RuntimeError::IntegerOverflow)
 }
 
-// 同じレジスタを二度使う命令でも、書き込みの前に両方を読む（設計書 02-07「命令」）。
+// 同じレジスタを二度使う命令でも、書き込みの前に両方を読む（設計書 02-07「Instructions」）。
 #[cfg_attr(debug_assertions, inline)]
 #[cfg_attr(not(debug_assertions), inline(always))]
 fn read_pair<'e>(
@@ -1729,7 +1798,7 @@ fn read_pair<'e>(
     Ok(values)
 }
 
-// 子を持たない即値は根の表を使わずに作る（設計書 02-07「定数表」）。
+// 子を持たない即値は根の表を使わずに作る（設計書 02-07「Constant table」）。
 #[cfg_attr(debug_assertions, inline)]
 #[cfg_attr(not(debug_assertions), inline(always))]
 fn immediate_constant<'e>(
@@ -1737,7 +1806,7 @@ fn immediate_constant<'e>(
     desc: &ConstDesc,
 ) -> Result<Option<Value<'e>>, Stop> {
     // Integer の読み込みは繰り返し通るので、ほかの幅の判定を振り分けの中へ展開しない。
-    // 値の種類と範囲の検査は残す（設計書 02-08「実行の手順」）。
+    // 値の種類と範囲の検査は残す（設計書 02-08「Execution procedure」）。
     if let ConstDesc::Int(n) = desc {
         return Ok(Some(Value::Int(*n)));
     }
@@ -1791,7 +1860,7 @@ fn other_immediate_constant<'e>(
 
 // ヒープの値だけを根の表へ置き、組み立て中の子は局所の積み重ねに残す。
 // 区間の中では回収が起きず、深い定数でも Rust の再帰を使わない
-// （設計書 02-07「定数表」）。
+// （設計書 02-07「Constant table」）。
 fn constant<'e>(
     program: &CompiledProgram,
     constants: &mut [Option<Slot>],
@@ -2062,6 +2131,15 @@ mod tests {
             );
             vm.start_main().unwrap();
             let mut io = TestIo::new(RunInput {
+                path_env: crate::types::scope::expr::PathEnv::new(
+                    crate::types::scope::Path::parse("/scripts").unwrap(),
+                    crate::types::scope::Path::parse("/work").unwrap(),
+                    Some(crate::types::scope::Path::parse("/home").unwrap()),
+                    None,
+                    None,
+                    None,
+                )
+                .unwrap(),
                 arguments: vec![],
                 working_directory: "/".into(),
                 script_directory: "/".into(),
@@ -2129,6 +2207,15 @@ mod tests {
         );
         vm.start_main().unwrap();
         let mut services = TestIo::new(RunInput {
+            path_env: crate::types::scope::expr::PathEnv::new(
+                crate::types::scope::Path::parse("/scripts").unwrap(),
+                crate::types::scope::Path::parse("/work").unwrap(),
+                Some(crate::types::scope::Path::parse("/home").unwrap()),
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
             arguments: vec![],
             working_directory: "/".into(),
             script_directory: "/".into(),

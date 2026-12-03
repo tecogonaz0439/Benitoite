@@ -1,0 +1,17 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "-p",
+    "benitoite",
+    "--lib"
+  ],
+  "exit": 101,
+  "seconds": 102.569,
+  "bytes": 194057,
+  "sha256": "4bfe4e847995a578009e5a0b59a4c75e9f9ce2b4005f329f26d31d03b89260ff",
+  "lines": [
+    "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s",
+    "test result: FAILED. 2074 passed; 6 failed; 33 ignored; 0 measured; 0 filtered out; finished in 101.21s"
+  ]
+}

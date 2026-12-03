@@ -1,0 +1,1745 @@
+[
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtScopeAccept.acceptBody / AtScopeLower.bindAction",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "absolute",
+    "sourceAccepted": true,
+    "leanAccepted": true,
+    "matches": true,
+    "classification": "match",
+    "exit": 0,
+    "seconds": 0.172,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "absolute-corpus.json",
+        "bytes": 32550,
+        "sha256": "6179841d57aed7c1e5280a7ac8a26614890ff3e47dd74d86a1e7aa8a04f16ac9"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79414,
+        "sha256": "ba72be7228283758d0e6566f57886981f980a13e5dd84ae62880363f921f9339"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1963,
+        "sha256": "42be5ec02cac99ac8772574d01198c03f217132d7f9253eb440b44a0e921a893"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtScopeAccept.acceptBody / AtScopeLower.bindAction",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "based",
+    "sourceAccepted": true,
+    "leanAccepted": true,
+    "matches": true,
+    "classification": "match",
+    "exit": 0,
+    "seconds": 0.117,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "based-corpus.json",
+        "bytes": 30956,
+        "sha256": "657b6c9e43f7040b13b22e07e34f467b61f57de2b221736460ea2de7df3f2505"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79059,
+        "sha256": "f40e7cb5409d03dc005cf7839573c08896a1ded9fec8acecac8eb0fee1669e68"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1960,
+        "sha256": "a777f91cf458d623bb0f2ea081ef3c68e3bf063233be4142bbd456619e4a7c28"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtScopeAccept.acceptBody / AtScopeLower.bindAction",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "secrets",
+    "sourceAccepted": true,
+    "leanAccepted": true,
+    "matches": true,
+    "classification": "match",
+    "exit": 0,
+    "seconds": 0.166,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "secrets-corpus.json",
+        "bytes": 32364,
+        "sha256": "c7355938f79667449ed61289ccf0f324241ebbacbf0f21133a90094ffba1a2a5"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79413,
+        "sha256": "8dc85496a0d8f2f570becfeb5dc12e4f11c37109c87394307f733a6a8493d0bb"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1962,
+        "sha256": "e02f31762caef521e425b0009a56483629fb97f9a7ce1359b9b5ac69b44d3138"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtScopeAccept.acceptBody / AtScopeLower.bindAction",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "based-projection",
+    "sourceAccepted": true,
+    "leanAccepted": true,
+    "matches": true,
+    "classification": "match",
+    "exit": 0,
+    "seconds": 0.163,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "based-projection-corpus.json",
+        "bytes": 32606,
+        "sha256": "fcd258d19a9ed1af80332088cbdcd2e5db76f07994330e13e45fd77a1559ce64"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79422,
+        "sha256": "46a534386cd012a855ac81223cdd8c924f93af47b6f0de5df4cfa2966a9cb098"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1971,
+        "sha256": "825542fc97c44349c6b95b815ac8088d2041531ad02b5c7cd638bd39b64da039"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtScopeLower.lowerExpr.withE / CheckAccept.checkProgramAccepted",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "with-at-value",
+    "sourceAccepted": true,
+    "leanAccepted": true,
+    "matches": true,
+    "classification": "match",
+    "exit": 0,
+    "seconds": 0.428,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "with-at-value-corpus.json",
+        "bytes": 57947,
+        "sha256": "0cca230883ca29112bd7c35982db5fbe04fdff220a9ab94b1b85446b18fe9a35"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 78348,
+        "sha256": "bb3132bebfc48487ff3ea1c695837fb0f59e562145b5d56b8e35304ea799cde2"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 13341,
+        "sha256": "ec3c4fb2c4833cf8782a05c5ec1dfb6fa2dd30713412fbadb7cc5b6eeb67c6e6"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtCallAdmissibleR.instR / AtScopeAccept.acceptBody",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "range-variable",
+    "sourceAccepted": true,
+    "leanAccepted": true,
+    "matches": true,
+    "classification": "match",
+    "exit": 0,
+    "seconds": 0.175,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "range-variable-corpus.json",
+        "bytes": 32470,
+        "sha256": "37f801e86c0cd8613d35ef993a140b3da857409d1f61716257c9806b16628f0f"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79420,
+        "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1969,
+        "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "CheckOpenArguments.ranges / CheckInput.prepareParts",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "range-minimal",
+    "sourceAccepted": true,
+    "leanAccepted": true,
+    "matches": true,
+    "classification": "match",
+    "exit": 0,
+    "seconds": 0.118,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "range-minimal-corpus.json",
+        "bytes": 31003,
+        "sha256": "c4c14d8dc7f14115fe29f478f0d2d6e080c3dc1a09f2c5a5a1b914803b13db24"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79067,
+        "sha256": "2f95bfacd9fee647c29193730bb9ce0f6e41149acff9114fbce71c1de08c78a1"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1968,
+        "sha256": "804944fa44f37b83a17f7999bc07523ee048107b56ee5e6d531c08143775050b"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "CheckInput.prepareParts / CheckOpenArguments.ranges",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "range-header",
+    "sourceAccepted": true,
+    "leanAccepted": true,
+    "matches": true,
+    "classification": "match",
+    "exit": 0,
+    "seconds": 0.069,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "range-header-corpus.json",
+        "bytes": 31049,
+        "sha256": "be41608f95992be5b6c4a33843c2af18d0ecc8915a070c0424b1961d5061a12a"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 78576,
+        "sha256": "d94101378c65f3ca01ab23d5af505956ac3a768b2955d897dab6e6c4a4c2b80b"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1967,
+        "sha256": "c367301ff2c9721a4a310d72a5a11d0c07310abe930886b4a9294547d52c07c3"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtScopeLower.transfer.widen / RangeExpr.Covers",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "based-widen",
+    "sourceAccepted": true,
+    "leanAccepted": true,
+    "matches": true,
+    "classification": "match",
+    "exit": 0,
+    "seconds": 0.392,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "based-widen-corpus.json",
+        "bytes": 36151,
+        "sha256": "064bff7437475917c4c73d4ba741989481ddf6b7ba2ccab2c32e8f84a1bdaf52"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 80172,
+        "sha256": "21713a673c48a4a837361ac7de65a645e62c17926085d6d9b99443548402f002"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1966,
+        "sha256": "0ef03b6fbe08912607541a6b4530fb83c43cffd7bcbc8dda673fd85d12813496"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtCallAdmissibleR.instR / RangeIx.Covers",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "range-widen",
+    "sourceAccepted": true,
+    "leanAccepted": true,
+    "matches": true,
+    "classification": "match",
+    "exit": 0,
+    "seconds": 0.356,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "range-widen-corpus.json",
+        "bytes": 34667,
+        "sha256": "3159a906b7efa04851fcc20c3a4b2039a745732dda27dc8d8d0d7a905708d6d1"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 80172,
+        "sha256": "ea9209440dfbcc05f2ce597ed99b3ea34071b26de4ff014b5649b2e9c14b5a6d"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1966,
+        "sha256": "5db0e6d06b713b1f11c2a50f93361b4eba757b376232470528323832ee640558"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtScopeLower.lowerExpr.con",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "expression-constructor",
+    "sourceAccepted": true,
+    "leanAccepted": true,
+    "matches": true,
+    "classification": "match",
+    "exit": 0,
+    "seconds": 0.169,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "expression-constructor-corpus.json",
+        "bytes": 33380,
+        "sha256": "518159e05c618d31b2d4cd699bc7cbef892312f59c738ab3d935ed70c4968c89"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79428,
+        "sha256": "ba9bb51e1aeb912ab0abe62220f7bbebc17801cc9f4a1552e2f061d63db2b13b"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1977,
+        "sha256": "d31c293e23f48cd94a1037d9de259dc6516cbc9bd53402053abc38ae61de6857"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtScopeLower.lowerExpr.list",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "expression-list",
+    "sourceAccepted": true,
+    "leanAccepted": true,
+    "matches": true,
+    "classification": "match",
+    "exit": 0,
+    "seconds": 0.208,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "expression-list-corpus.json",
+        "bytes": 33253,
+        "sha256": "e25fbf352bbbd76922f7cb5890e9d483a98b599cc363cc90b0e2cc965769ff8e"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79793,
+        "sha256": "77a1b1db2d8691fc7a1add4b96bf6696c94a013116e052b9e62722e169b08d55"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1970,
+        "sha256": "71759145824465c69235b5c390b6ab80bd94ce2f02b469e755970bfdde77b9f8"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtScopeLower.lowerExpr.interpolation",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "expression-interpolation",
+    "sourceAccepted": true,
+    "leanAccepted": true,
+    "matches": true,
+    "classification": "match",
+    "exit": 0,
+    "seconds": 0.172,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "expression-interpolation-corpus.json",
+        "bytes": 32809,
+        "sha256": "eef1b4a909702077324e22c62a30ffd9de86593021b09174c6b72e4ee9c465ed"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79430,
+        "sha256": "c404c47165f7fb4f03fe0a1e9f8f3b6280811166144531a4385a323919cd6cbf"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1979,
+        "sha256": "0668faa57705ba5a4f7566d8848dfe76c11150fe6373e4008be480f54b9102de"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtScopeLower.lowerExpr.binary",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "expression-binary",
+    "sourceAccepted": true,
+    "leanAccepted": true,
+    "matches": true,
+    "classification": "match",
+    "exit": 0,
+    "seconds": 0.22,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "expression-binary-corpus.json",
+        "bytes": 33614,
+        "sha256": "100403bc7ba3f32b1beff02f54107ecb55b67e3a58d9e7e0d19cdedb89774526"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79800,
+        "sha256": "42b29a67d8a0377d9f89e4cba7d35bcee96171c9e6595b607e299e4ab79a0b18"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1972,
+        "sha256": "ddb1be245b211b893dc401d03170e8a7747b51637dbb7586845a7305d53b4c98"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtScopeLower.Site.pipe",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "expression-pipe",
+    "sourceAccepted": true,
+    "leanAccepted": true,
+    "matches": true,
+    "classification": "match",
+    "exit": 0,
+    "seconds": 0.165,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "expression-pipe-corpus.json",
+        "bytes": 32626,
+        "sha256": "5a9ec0ff045ff62cacd583a6004a6bd46ff9ff458872cd204f51f928c5c6e5b2"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79421,
+        "sha256": "e9732bf831b90dad9b768f0715753cfe5785e6a72007b1c39bd3279f020a942c"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1970,
+        "sha256": "3967376085003e5a545e7779b9d264ff9c0e17e3bba08d969c7d3d65a61291a3"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtScopeLower.lowerExpr.tryResult",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "expression-try",
+    "sourceAccepted": true,
+    "leanAccepted": true,
+    "matches": true,
+    "classification": "match",
+    "exit": 0,
+    "seconds": 0.174,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "expression-try-corpus.json",
+        "bytes": 34357,
+        "sha256": "1b953cd4b2efb37aa8e20b383e05a2a26ef3caba13c4796bb703d18d840e7692"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79420,
+        "sha256": "b538ca0f3319a94258cba95c7c135f73b2bb78cd0d501f0278bcc5887ce1ba37"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1969,
+        "sha256": "243aebbb1596d5c1c9050759ab864bb0b9240bdda0e5b9359552dcd97a5734fe"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtScopeLower.lowerExpr.record",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "expression-record",
+    "sourceAccepted": true,
+    "leanAccepted": true,
+    "matches": true,
+    "classification": "match",
+    "exit": 0,
+    "seconds": 0.19,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "expression-record-corpus.json",
+        "bytes": 33993,
+        "sha256": "3247e4efc0012dd27e4468bec6ecb77fdc8674c843a1386bb0cf0fc0cd1c75bb"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79806,
+        "sha256": "58c760f82e71a16eccf8a8165392481be2797276cd1fdd64c9fd0630ddb5bc96"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1972,
+        "sha256": "d4f393a05dac604c3a9e40c6cd64fec9be281844a560efad9216de2437491060"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtScopeLower.lowerExpr.matchE",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "expression-match",
+    "sourceAccepted": true,
+    "leanAccepted": true,
+    "matches": true,
+    "classification": "match",
+    "exit": 0,
+    "seconds": 0.166,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "expression-match-corpus.json",
+        "bytes": 33072,
+        "sha256": "7b79b230b2aebce99414452b164492328a7fd9cf1b6f2341c8f0c3f2015db431"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79422,
+        "sha256": "7691e963542fea0522935e539455ef46cef860a2710540f833178f11817c4899"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1971,
+        "sha256": "c35b3bb73e5278f571851b7bd3edc44914932aa24b0e7f44fb809de836002e79"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtScopeLower.lowerExpr.lam / AtScopeLower.analyzeBody",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "expression-lambda",
+    "sourceAccepted": true,
+    "leanAccepted": true,
+    "matches": true,
+    "classification": "match",
+    "exit": 0,
+    "seconds": 0.375,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "expression-lambda-corpus.json",
+        "bytes": 35447,
+        "sha256": "abaaa3731ae15661e1774b70a7090fa7eecd387d5842996859d77f9b429e55af"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79423,
+        "sha256": "7ffa1890fa70250875d7fa52ca24a6662f3b2079a37e5c7870fb5e7ee58891a5"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1972,
+        "sha256": "832369de04086357b89a1dc084ede3a62c432fb869843d2437191f5bba1540b8"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "CheckRangeShift / AtCallAdmissibleR.instR / AtScopeAccept.acceptBody",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "clause-variable",
+    "sourceAccepted": true,
+    "leanAccepted": true,
+    "matches": true,
+    "classification": "match",
+    "exit": 0,
+    "seconds": 0.588,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "clause-variable-corpus.json",
+        "bytes": 35894,
+        "sha256": "dc7e7139132fadc15f6571420c05bc156cdb6d154033ffb41229005f07c6752c"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79421,
+        "sha256": "4cd080e3ca48287e5f0c6eac6d0e2bc5e23c3cbfef9dc92ff3f04aa03ddd4cf8"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1970,
+        "sha256": "3fdf544993653cf33acc4b8989a91db815be1fd71d4d4ba4e1924725761bf808"
+      }
+    ]
+  },
+  {
+    "accepted": false,
+    "budget": [],
+    "diagnostics": [
+      {
+        "code": "Some(E0519)",
+        "message": "the scope arguments of the annotated contract for widening `Scope.widenPathIn` (requiredUpperBound) do not satisfy scope coverage for the locally selected source (knownUpperBound) and the destination (notCovered)",
+        "notes": [
+          "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+          "reason: notCovered",
+          "requiredUpperBound: source [\"{root}/a\"]; destination [\"{cwd}/**\"]",
+          "knownUpperBound: [\"{root}/a\"]",
+          "source: successful check in .sample at surface preorder 0",
+          "scope call: .sample at surface preorder 8"
+        ]
+      }
+    ],
+    "lean": "OpenScopeAccept.covers / AtScopeAccept.acceptAt",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": {
+      "replaceTop": {
+        "based": {
+          "base": "cwd",
+          "pattern": {
+            "tree": []
+          }
+        }
+      }
+    },
+    "name": "different-base",
+    "sourceAccepted": false,
+    "leanAccepted": false,
+    "matches": true,
+    "classification": "match",
+    "exit": 1,
+    "seconds": 0.177,
+    "result": {
+      "ok": false,
+      "error": {
+        "reason": "call signature is invalid",
+        "path": [
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "inputs": [
+      {
+        "file": "different-base-corpus.json",
+        "bytes": 33328,
+        "sha256": "af82cda06802f59b2815e20ad98b3a2fab3399a8e7dbd6d22914ac7d456699c8"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79823,
+        "sha256": "b45aee21ff537ec5d17fd33d76f256e329a7d1e1795da1ec772e46ab61061f8d"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1969,
+        "sha256": "94e42e306cd97727aba2913ed047db39921d77724ccc70bd7bc6d1c9a75f9cb4"
+      }
+    ]
+  },
+  {
+    "accepted": false,
+    "budget": [],
+    "diagnostics": [
+      {
+        "code": "Some(E0519)",
+        "message": "the scope arguments of the annotated contract for widening `Scope.widenPathIn` (requiredUpperBound) do not satisfy scope coverage for the locally selected source (knownUpperBound) and the destination (notCovered)",
+        "notes": [
+          "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+          "reason: notCovered",
+          "requiredUpperBound: source [\"{root}/**\"]; destination [\"{root}/a\"]",
+          "knownUpperBound: [\"{root}/**\"]",
+          "source: successful check in .sample at surface preorder 0",
+          "scope call: .sample at surface preorder 8"
+        ]
+      }
+    ],
+    "lean": "OpenScopeAccept.covers / AtScopeAccept.acceptAt",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": {
+      "replaceTop": {
+        "based": {
+          "base": "root",
+          "pattern": {
+            "exact": [
+              "a"
+            ]
+          }
+        }
+      }
+    },
+    "name": "reverse-widen",
+    "sourceAccepted": false,
+    "leanAccepted": false,
+    "matches": true,
+    "classification": "match",
+    "exit": 1,
+    "seconds": 0.178,
+    "result": {
+      "ok": false,
+      "error": {
+        "reason": "call signature is invalid",
+        "path": [
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "inputs": [
+      {
+        "file": "reverse-widen-corpus.json",
+        "bytes": 33324,
+        "sha256": "81f03423bc034c080a0256d614a33797726e35c69f91639e101dd72a68110b7f"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79822,
+        "sha256": "cc65d798895b9a20838a77ed290660afd40a3dd5dc108c04906f866036537d16"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1968,
+        "sha256": "9bf91313b8fe452ae08cb5680e56fddb71bfe3de734e1171b3f82956d20ee6f2"
+      }
+    ]
+  },
+  {
+    "accepted": false,
+    "budget": [],
+    "diagnostics": [
+      {
+        "code": "Some(E0519)",
+        "message": "the scope arguments of the annotated contract for projection `Scope.pathInValue` (requiredUpperBound) do not cover the scope selected by the local Scope rule (knownUpperBound) (unknownSource)",
+        "notes": [
+          "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+          "reason: unknownSource",
+          "requiredUpperBound: [\"{root}/a\"]",
+          "knownUpperBound: Top (all targets)",
+          "source: no local provenance for the same successful checked value at this call",
+          "scope call: .sample at surface preorder 9"
+        ]
+      }
+    ],
+    "lean": "AtScopeState.transfer.unknown / AtScopeAccept.source?",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": {
+      "alias": true
+    },
+    "name": "alias",
+    "sourceAccepted": false,
+    "leanAccepted": false,
+    "matches": true,
+    "classification": "match",
+    "exit": 1,
+    "seconds": 0.171,
+    "result": {
+      "ok": false,
+      "cover": {
+        "reason": "unknownSource",
+        "key": {
+          "surfacePreorder": 9,
+          "definition": "fn:43"
+        }
+      }
+    },
+    "inputs": [
+      {
+        "file": "alias-corpus.json",
+        "bytes": 32777,
+        "sha256": "d9a04b60bbc16ad06cd84f22e518405124a20510e12f587ceea869ef304c3d01"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79411,
+        "sha256": "64cdc2ab923c93d3a58df8d329a168e514a2fbf81ca0eb538a639a499895f356"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1960,
+        "sha256": "492bf86c59767954093a37f8094904e3a5199226b2964e7e9f5aad530e9aacc4"
+      }
+    ]
+  },
+  {
+    "accepted": false,
+    "budget": [],
+    "diagnostics": [
+      {
+        "code": "Some(E0519)",
+        "message": "the scope arguments of the annotated contract for projection `Scope.pathInValue` (requiredUpperBound) do not cover the scope selected by the local Scope rule (knownUpperBound) (unknownSource)",
+        "notes": [
+          "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+          "reason: unknownSource",
+          "requiredUpperBound: [\"{root}/a\"]",
+          "knownUpperBound: Top (all targets)",
+          "source: no local provenance for the same successful checked value at this call",
+          "scope call: .sample at surface preorder 8"
+        ]
+      }
+    ],
+    "lean": "AtScopeState.checked? / AtScopeAccept.source_local",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": {
+      "replaceTop": {
+        "based": {
+          "base": "root",
+          "pattern": {
+            "exact": [
+              "a"
+            ]
+          }
+        }
+      }
+    },
+    "name": "success-mismatch",
+    "sourceAccepted": false,
+    "leanAccepted": false,
+    "matches": true,
+    "classification": "match",
+    "exit": 1,
+    "seconds": 0.164,
+    "result": {
+      "ok": false,
+      "cover": {
+        "reason": "unknownSource",
+        "key": {
+          "surfacePreorder": 8,
+          "definition": "fn:43"
+        }
+      }
+    },
+    "inputs": [
+      {
+        "file": "success-mismatch-corpus.json",
+        "bytes": 32906,
+        "sha256": "e71002f7da428e516f6c9c8663a444276a7de9de5e0c6807104395ac048ece6c"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79422,
+        "sha256": "baf13f9dad9b5392c972d881bdf1c699122be3a6233153640da8da8ec5f722d7"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1971,
+        "sha256": "185f3b7e701d2bd39783dffaef100eeaad046ab7553594d08524d91d70186d7e"
+      }
+    ]
+  },
+  {
+    "accepted": false,
+    "budget": [],
+    "diagnostics": [
+      {
+        "code": "Some(E0519)",
+        "message": "the scope arguments of the annotated contract for projection `Scope.pathInValue` (requiredUpperBound) do not cover the scope selected by the local Scope rule (knownUpperBound) (unknownSource)",
+        "notes": [
+          "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+          "reason: unknownSource",
+          "requiredUpperBound: [\"{root}/a\"]",
+          "knownUpperBound: Top (all targets)",
+          "source: no local provenance for the same successful checked value at this call",
+          "scope call: .sample at surface preorder 1"
+        ]
+      }
+    ],
+    "lean": "ScopeAccept.factFree / Required.unknown",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": {
+      "replaceTop": {
+        "based": {
+          "base": "root",
+          "pattern": {
+            "exact": [
+              "a"
+            ]
+          }
+        }
+      }
+    },
+    "name": "unknown",
+    "sourceAccepted": false,
+    "leanAccepted": false,
+    "matches": true,
+    "classification": "match",
+    "exit": 1,
+    "seconds": 0.094,
+    "result": {
+      "ok": false,
+      "cover": {
+        "reason": "unknownSource",
+        "key": {
+          "surfacePreorder": 1,
+          "definition": "fn:43"
+        }
+      }
+    },
+    "inputs": [
+      {
+        "file": "unknown-corpus.json",
+        "bytes": 30539,
+        "sha256": "21edbca66fc6c5692a4e6b49f2f628a07213a0a78416555af2d979548a796e71"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 78923,
+        "sha256": "0d47fe8d3119184ab43c60db7033de29d4fb956aa9e8a24f3e9303acbfce8137"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1962,
+        "sha256": "f3a838a7dcd947bd52cc5accde1041ea5319360971f7a041c7a07f173d47e4b5"
+      }
+    ]
+  },
+  {
+    "accepted": false,
+    "budget": [],
+    "diagnostics": [
+      {
+        "code": "Some(E0519)",
+        "message": "the scope arguments of the annotated contract for projection `Scope.pathInValue` (requiredUpperBound) do not cover the scope selected by the local Scope rule (knownUpperBound) (unknownSource)",
+        "notes": [
+          "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+          "reason: unknownSource",
+          "requiredUpperBound: [\"{root}/a\"]",
+          "knownUpperBound: Top (all targets)",
+          "source: no local provenance for the same successful checked value at this call",
+          "scope call: .sample at surface preorder 13"
+        ]
+      }
+    ],
+    "lean": "AtScopeLower.Plan.enter / AtScopeAccept.source?",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": {
+      "replaceTop": {
+        "based": {
+          "base": "root",
+          "pattern": {
+            "exact": [
+              "a"
+            ]
+          }
+        }
+      }
+    },
+    "name": "captured",
+    "sourceAccepted": false,
+    "leanAccepted": false,
+    "matches": true,
+    "classification": "match",
+    "exit": 1,
+    "seconds": 0.323,
+    "result": {
+      "ok": false,
+      "cover": {
+        "reason": "unknownSource",
+        "key": {
+          "surfacePreorder": 13,
+          "definition": "fn:43"
+        }
+      }
+    },
+    "inputs": [
+      {
+        "file": "captured-corpus.json",
+        "bytes": 34473,
+        "sha256": "1901ccb3390daee8799384acbb1f3b67a584ed6d0b1a36cfacd425d4d02202aa"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79414,
+        "sha256": "3d180b27f8fba781a20e650fd372f905980c40575c4f7a65563dae2712b9f7af"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1963,
+        "sha256": "a68c310e480ffeb0d2dd73e44e0d0cb9940dc6c32ec20d8b8f8f15e06da61224"
+      }
+    ]
+  },
+  {
+    "accepted": false,
+    "budget": [],
+    "diagnostics": [
+      {
+        "code": "Some(E0519)",
+        "message": "effect `pathInValue` is not covered by one surrounding atom (notCovered)",
+        "notes": [
+          "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract"
+        ]
+      }
+    ],
+    "lean": "AtScopeLower.Plan.enter / AtScopeAccept.source?",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": {
+      "clauseArgument": true
+    },
+    "name": "clause-argument",
+    "sourceAccepted": false,
+    "leanAccepted": false,
+    "matches": true,
+    "classification": "match",
+    "exit": 1,
+    "seconds": 0.597,
+    "result": {
+      "ok": false,
+      "cover": {
+        "reason": "unknownSource",
+        "key": {
+          "surfacePreorder": 16,
+          "definition": "fn:46"
+        }
+      }
+    },
+    "inputs": [
+      {
+        "file": "clause-argument-corpus.json",
+        "bytes": 35894,
+        "sha256": "86a771548d79ca6fff41f969f632876d1ede36b68bd4d3084ea5d149e4a0af7f"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79421,
+        "sha256": "b4853e7e5109fb5552e85f4dd0c759f10f62ffb429015d0624fe54f1758b5a1d"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1970,
+        "sha256": "b99afb07e64160b10912c139fa04183b34e6f84285a881f77819077bb7c48881"
+      }
+    ]
+  },
+  {
+    "accepted": false,
+    "budget": [],
+    "diagnostics": [
+      {
+        "code": "Some(E0519)",
+        "message": "the scope arguments of the annotated contract for widening `Scope.widenPathIn` (requiredUpperBound) do not satisfy scope coverage for the locally selected source (knownUpperBound) and the destination (notCovered)",
+        "notes": [
+          "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+          "reason: notCovered",
+          "requiredUpperBound: source [rvar 0]; destination [rvar 1]",
+          "knownUpperBound: [rvar 0]",
+          "source: successful check in .sample at surface preorder 0",
+          "scope call: .sample at surface preorder 8"
+        ]
+      }
+    ],
+    "lean": "OpenScopeAccept.covers / AtScopeAccept.acceptAt",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": {
+      "replaceTopIx": {
+        "rvar": 1
+      }
+    },
+    "name": "range-other",
+    "sourceAccepted": false,
+    "leanAccepted": false,
+    "matches": true,
+    "classification": "match",
+    "exit": 1,
+    "seconds": 0.145,
+    "result": {
+      "ok": false,
+      "error": {
+        "reason": "call signature is invalid",
+        "path": [
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "inputs": [
+      {
+        "file": "range-other-corpus.json",
+        "bytes": 33054,
+        "sha256": "84c76ea63d37d21754aacf589a9998273f3ce9a92f9a6a3b7b290b19dc264f3f"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79820,
+        "sha256": "d386abd2bca70a7111e68142b8de605f4649362bef8d1d5eb50bd00bf6a7eea6"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1966,
+        "sha256": "01a663cadc521972ac20517a4753052a2b8eefc6cff00550c887d03360b675b4"
+      }
+    ]
+  },
+  {
+    "accepted": false,
+    "budget": [],
+    "diagnostics": [
+      {
+        "code": "Some(E0519)",
+        "message": "the scope arguments of the annotated contract for widening `Scope.widenPathIn` (requiredUpperBound) do not satisfy scope coverage for the locally selected source (knownUpperBound) and the destination (notCovered)",
+        "notes": [
+          "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+          "reason: notCovered",
+          "requiredUpperBound: source [rvar 0]; destination [\"/data/**\"]",
+          "knownUpperBound: [rvar 0]",
+          "source: successful check in .sample at surface preorder 0",
+          "scope call: .sample at surface preorder 8"
+        ]
+      }
+    ],
+    "lean": "OpenScopeAccept.covers / AtScopeAccept.acceptAt",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": {
+      "replaceTopIx": {
+        "fixed": {
+          "path": {
+            "tree": [
+              "data"
+            ]
+          }
+        }
+      }
+    },
+    "name": "range-fixed",
+    "sourceAccepted": false,
+    "leanAccepted": false,
+    "matches": true,
+    "classification": "match",
+    "exit": 1,
+    "seconds": 0.145,
+    "result": {
+      "ok": false,
+      "error": {
+        "reason": "call signature is invalid",
+        "path": [
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "inputs": [
+      {
+        "file": "range-fixed-corpus.json",
+        "bytes": 33138,
+        "sha256": "ae2f3ac74d5d209da24581f0a59b1af559ebe3efb37e768c7248346f31760df5"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79820,
+        "sha256": "e97f0f4cd9aa82e9390789752836c8064bc824ab413a0461b2326e4836fdc804"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1966,
+        "sha256": "901c8cf01455bbd1b16eae6a97908f825ed1a7284e4edb4426e4e56918f098d2"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "ScopeLower.bindAction / ScopeAccept.factFree",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "legacy-dynamic",
+    "sourceAccepted": true,
+    "leanAccepted": true,
+    "matches": true,
+    "classification": "match",
+    "exit": 0,
+    "seconds": 0.156,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "legacy-dynamic-corpus.json",
+        "bytes": 32182,
+        "sha256": "f2cd139d9309c46e83c0738bd416793caf9add3650d4fc00dbf59a32422b32ca"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79396,
+        "sha256": "7396654aeef14b7e84a12f519fbbc916d381aeb6a565509dd22f054d64b20ae8"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1969,
+        "sha256": "2cafbd484da3111f70121562291a849b65d17ac2f4b9dfb742543c9003bb81de"
+      }
+    ]
+  },
+  {
+    "accepted": false,
+    "budget": [],
+    "diagnostics": [
+      {
+        "code": "Some(E0459)",
+        "message": "invalid constant scope pattern: expected an exact path or a trailing /** wildcard",
+        "notes": []
+      }
+    ],
+    "lean": "ScopeAccept.required / Range.parse",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": {
+      "legacyRelative": true
+    },
+    "name": "legacy-relative",
+    "sourceAccepted": false,
+    "leanAccepted": true,
+    "matches": false,
+    "classification": "Lean-more",
+    "exit": 0,
+    "seconds": 0.154,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "legacy-relative-corpus.json",
+        "bytes": 32220,
+        "sha256": "a13596bfd295df632fd865f9f4f653c75e6ab2273c7ee85d5035f0096d5251e4"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79397,
+        "sha256": "b40721bfbe321fe10ec2047922b2ac66444cdeefb33f0ba1677bff77708841e0"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1970,
+        "sha256": "258721ac9aa9b3ba7395f2f0e9cfee62406a7258dc5bbfc8524c0fb3e975751f"
+      }
+    ]
+  },
+  {
+    "accepted": false,
+    "budget": [],
+    "diagnostics": [
+      {
+        "code": "Some(E0519)",
+        "message": "the scope arguments of the annotated contract for projection `Scope.pathInValue` (requiredUpperBound) do not cover the scope selected by the local Scope rule (knownUpperBound) (unknownSource)",
+        "notes": [
+          "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+          "reason: unknownSource",
+          "requiredUpperBound: [\"/data/**\"]",
+          "knownUpperBound: Top (all targets)",
+          "source: no local provenance for the same successful checked value at this call",
+          "scope call: .sample at surface preorder 13"
+        ]
+      }
+    ],
+    "lean": "ScopeLower.bindAction / ScopeState.widen",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": {
+      "replaceTop": {
+        "path": {
+          "tree": [
+            "data"
+          ]
+        }
+      }
+    },
+    "name": "legacy-widen",
+    "sourceAccepted": false,
+    "leanAccepted": false,
+    "matches": true,
+    "classification": "match",
+    "exit": 1,
+    "seconds": 0.387,
+    "result": {
+      "ok": false,
+      "cover": {
+        "reason": "unknownSource",
+        "key": {
+          "surfacePreorder": 13,
+          "definition": "fn:43"
+        }
+      }
+    },
+    "inputs": [
+      {
+        "file": "legacy-widen-corpus.json",
+        "bytes": 35755,
+        "sha256": "83d42d9b356953313dcc5660bbb8a5b451b2e912fbfba41ab17b3e4645f765f1"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 80149,
+        "sha256": "09f9e6684e519b44890b6c020071a17b237a4e071c798aec1508ca7825d92346"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1967,
+        "sha256": "4f7cfdcd9f0913c7f8e29ac4f4c870b19f10c719f576bdd5dc5f275654646e6f"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "ScopeLower.analyzeExpr / ScopeAccept.factFree",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "legacy-expression",
+    "sourceAccepted": true,
+    "leanAccepted": true,
+    "matches": true,
+    "classification": "match",
+    "exit": 0,
+    "seconds": 0.167,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "legacy-expression-corpus.json",
+        "bytes": 32380,
+        "sha256": "c4764ecf50cbe46b54a0463bc369cfc0bf6008cb1eed4fb055f0155bcaa50b5d"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79399,
+        "sha256": "4abcaf2eb3c54b3b908341b8d31b6ac602f2069ed5c6c039132008d9dcf5e093"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1972,
+        "sha256": "5794168ccf22f5f734c65c07462ab602345d2c14d9bb103ebd11917bcb765598"
+      }
+    ]
+  },
+  {
+    "accepted": null,
+    "budget": [
+      {
+        "bodyOperations": 6,
+        "calls": [
+          {
+            "declaration": "Scope.checkPathInAt",
+            "preorder": 0,
+            "required": "Err(MissingInput(NodeId(11)))"
+          },
+          {
+            "declaration": "Scope.pathInValue",
+            "preorder": 8,
+            "required": "Ok([[PendingIndex(NodeId(11))]])"
+          }
+        ],
+        "definition": ".sample",
+        "stop": "None",
+        "wholeOperations": 6
+      }
+    ],
+    "diagnostics": [],
+    "lean": "AtScopeLower.actionCost / Run.enter / Run.admit",
+    "limitedExpected": true,
+    "limits": {
+      "body": {
+        "items": 100,
+        "operations": 6
+      },
+      "whole": {
+        "items": 100,
+        "operations": 100
+      }
+    },
+    "mutation": null,
+    "name": "budget-at-limit",
+    "sourceAccepted": true,
+    "leanAccepted": true,
+    "matches": null,
+    "classification": "budget-unconnected",
+    "exit": 0,
+    "seconds": 0.167,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "budget-at-limit-corpus.json",
+        "bytes": 32598,
+        "sha256": "7aafd7b2ac46114f074c2211c2565301484167a01002be8d26e76eb4cc195393"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79421,
+        "sha256": "e9a543348f9ed47cbe87962a5e7cb84f56e6c6c71121b0019337b1272288f3e4"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1970,
+        "sha256": "dfaac8518b08a8fd4928fff3ba72f50227c5a0e062f77fbf634a0fbc4996b169"
+      }
+    ]
+  },
+  {
+    "accepted": null,
+    "budget": [
+      {
+        "bodyOperations": 4,
+        "calls": [
+          {
+            "declaration": "Scope.checkPathInAt",
+            "preorder": 0,
+            "required": "Err(MissingInput(NodeId(11)))"
+          },
+          {
+            "declaration": "Scope.pathInValue",
+            "preorder": 8,
+            "required": "Ok([[Exceeded]])"
+          }
+        ],
+        "definition": ".sample",
+        "stop": "Some(BudgetExceeded { scope: Body, resource: Operations })",
+        "wholeOperations": 4
+      }
+    ],
+    "diagnostics": [],
+    "lean": "AtScopeLower.actionCost / Run.enter / Run.admit",
+    "limitedExpected": false,
+    "limits": {
+      "body": {
+        "items": 100,
+        "operations": 5
+      },
+      "whole": {
+        "items": 100,
+        "operations": 100
+      }
+    },
+    "mutation": null,
+    "name": "budget-past-limit",
+    "sourceAccepted": true,
+    "leanAccepted": false,
+    "matches": null,
+    "classification": "budget-unconnected",
+    "exit": 1,
+    "seconds": 0.163,
+    "result": {
+      "ok": false,
+      "cover": {
+        "reason": "unknownSource",
+        "key": {
+          "surfacePreorder": 8,
+          "definition": "fn:43"
+        }
+      }
+    },
+    "inputs": [
+      {
+        "file": "budget-past-limit-corpus.json",
+        "bytes": 32600,
+        "sha256": "f7a24bae2cd61589dded0b14be61e15453763b87ba442909241df51d9786a8e3"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79423,
+        "sha256": "cf4d040c86541c4731265e7eef79fd6c61df6db1882cd09af5306e8d4b23c557"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1972,
+        "sha256": "d6a5e6958d32b3a559813c2807f541edaf82e88288719fb5c052057a482c0f4f"
+      }
+    ]
+  },
+  {
+    "accepted": null,
+    "budget": [
+      {
+        "bodyOperations": 4,
+        "calls": [
+          {
+            "declaration": "Scope.checkPathInAt",
+            "preorder": 0,
+            "required": "Err(MissingInput(NodeId(11)))"
+          },
+          {
+            "declaration": "Scope.checkPathInAt",
+            "preorder": 10,
+            "required": "Err(MissingInput(NodeId(20)))"
+          },
+          {
+            "declaration": "Scope.pathInValue",
+            "preorder": 18,
+            "required": "Ok([[Exceeded]])"
+          }
+        ],
+        "definition": ".sample",
+        "stop": "Some(BudgetExceeded { scope: Whole, resource: Operations })",
+        "wholeOperations": 4
+      }
+    ],
+    "diagnostics": [],
+    "lean": "AtScopeLower.actionCost / Run.enter / Run.admit",
+    "limitedExpected": false,
+    "limits": {
+      "body": {
+        "items": 100,
+        "operations": 100
+      },
+      "whole": {
+        "items": 100,
+        "operations": 4
+      }
+    },
+    "mutation": null,
+    "name": "budget-whole-inner",
+    "sourceAccepted": true,
+    "leanAccepted": false,
+    "matches": null,
+    "classification": "budget-unconnected",
+    "exit": 1,
+    "seconds": 0.437,
+    "result": {
+      "ok": false,
+      "cover": {
+        "reason": "unknownSource",
+        "key": {
+          "surfacePreorder": 18,
+          "definition": "fn:43"
+        }
+      }
+    },
+    "inputs": [
+      {
+        "file": "budget-whole-inner-corpus.json",
+        "bytes": 36570,
+        "sha256": "e0ece4fc9acfd537211f52d29acfa987f65a936f86bee45b96b328b8dc2b7c63"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79424,
+        "sha256": "a8d477012105ffb620e0499c923713a7067f8be9d0281bf0b3994ce8b3259d63"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1973,
+        "sha256": "91f45f93ac51d87a17c876e0d487cd2e7144530abf9fb1bd282c411174bddd25"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "ScopeLower.checkRequest / requestValue / widenRequest",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "legacy-request",
+    "sourceAccepted": true,
+    "leanAccepted": false,
+    "matches": false,
+    "classification": "preparation",
+    "exit": 2,
+    "seconds": 0.062,
+    "result": null,
+    "inputs": [
+      {
+        "file": "legacy-request-corpus.json",
+        "bytes": 53508,
+        "sha256": "4aa97b7b56d614f8f7e694071380bd07cf083ffc22d8038b27353a7399fc9edc"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79389,
+        "sha256": "e253d882cc4f27dae2a0d8d88f446395ab6d64f62831c2c23e3b1ac881e005c7"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 13507,
+        "sha256": "4f6f672da6a37a07d6e90c01221e3a7c3a8053b3ef356a967d617a1c7f8d2bf3"
+      }
+    ]
+  }
+]

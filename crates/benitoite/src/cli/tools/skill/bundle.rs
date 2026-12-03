@@ -1,4 +1,4 @@
-//! 同梱の Agent Skill の埋め込みの一覧（設計書 06-06「同梱の Agent Skill の構成」）。
+//! 同梱の Agent Skill の埋め込みの一覧（設計書 06-06「Bundled Agent Skill layout」）。
 //! 生成の道具（`cargo run -p benitoite --example gen_skill`）が書いたファイルであり、手で直さない。
 
 use super::SkillFile;
@@ -208,6 +208,10 @@ pub const FILES: &[SkillFile] = &[
     SkillFile {
         path: "references/stdlib/Reference.md",
         text: include_str!("../../../../skill/references/stdlib/Reference.md"),
+    },
+    SkillFile {
+        path: "references/stdlib/Refinement.md",
+        text: include_str!("../../../../skill/references/stdlib/Refinement.md"),
     },
     SkillFile {
         path: "references/stdlib/Regex.md",

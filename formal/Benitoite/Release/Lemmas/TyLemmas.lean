@@ -6,7 +6,7 @@ import Benitoite.Release.TypeScopedSubst
 # 型の正しさ、ずらし、置き換えの補題（段階 B）
 
 一般の同時代入から、型の正規形・範囲・型構成子への適用の保存を導く。
-Fail 内部も同じ型と行を用いる（設計書 01-12「コア計算と脱糖」）。
+Fail 内部も同じ型と行を用いる（設計書 01-12「Core calculus and desugaring」）。
 -/
 
 namespace Benitoite.Release

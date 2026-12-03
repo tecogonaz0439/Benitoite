@@ -1,0 +1,7 @@
+// spec: 01-03 修飾された名前の解決
+function main() -> Unit
+  bind _ <- String.length("abc")
+  bind _ <- String.substring("abc", 0, 1)
+  bind _ <- String.indexOf("abc", "b")
+  return ()
+end function

@@ -1,4 +1,4 @@
-//! 完了の順序と照合を、外部操作の表の境界で確かめる（設計書 02-09「IO 実行器」）。
+//! 完了の順序と照合を、外部操作の表の境界で確かめる（設計書 02-09「IO executor」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(clippy::unwrap_used, clippy::panic, clippy::indexing_slicing)]
 use super::*;

@@ -1,0 +1,12 @@
+function remaining(xs: List[Integer], ys: List[Integer]{v | List.length(v) = List.length(xs) - 1}) -> Unit
+  ()
+end function
+function use(xs: List[Integer]) -> Unit
+  match List.tail(xs) with
+    case Option.None -> ()
+    case Option.Some(ys) -> remaining(xs: xs, ys: ys)
+  end match
+end function
+function main() -> Unit
+  ()
+end function

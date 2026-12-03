@@ -1,0 +1,9 @@
+// spec: 01-06 Explicit runtime refinement checking
+// 値全体の検査で要素の型は変わらないため、要素を個別に検査する案内にする
+// （設計書 02-10「Refinement decision diagnostics」）。
+function requirePositive(xs: List[Integer]) -> List[Integer{x | 0 < x}]
+  return xs
+end function
+
+function main() -> Unit
+end function

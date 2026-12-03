@@ -1,4 +1,4 @@
-// spec: 01-07 エフェクトの型と権限制御の区別
+// spec: 01-07 Distinguishing effect types from permission control
 import Benitoite.Unofficial.IO.Console
 
 function write_message() -> Unit uses Console.Write

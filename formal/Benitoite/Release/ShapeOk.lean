@@ -2,11 +2,11 @@ import Benitoite.Release.Assumptions
 import Benitoite.Release.RangeInst
 
 /-!
-# IO の項目の形の検査と旧の `io_op`（L20.7）
+# IO の項目の形の検査と旧の `io_op`
 
-信頼条件の欄 `io_op` の内容を形の検査 `Builtins.ShapeOk` に変えた（問 18 の行 1）。本モジュールは、形の検査から
+信頼条件の欄 `io_op` の内容を形の検査 `Builtins.ShapeOk` に変えた（設計書 07-04「Trust conditions of the formalization with refinements」）。本モジュールは、形の検査から
 証明が使う事実（`opEff`・`neffs = 0`・操作の一覧への所属、具体化した効果の名前の原子）を取り出す補題と、旧の
-`io_op` の内容との対応（L00.03 のモデルの `shapeOk_old` の本番版）を置く（設計書 07-04「形式化で仮定するもの」）。
+`io_op` の内容との対応（`Scope.SignatureExamples` のモデルの `shapeOk_old` の本番版）を置く（設計書 07-04「Assumptions of the formalization」）。
 
 - 対象なしの形と旧 Top の形は、旧 `io_op` の内容をそのまま満たす（`Builtins.ShapeOk.old`）。
 - 単一の対象の形は、Top の列で具体化した署名が旧 `io_op` の内容を満たす（`Builtins.ShapeOk.inst_top_old`）。
@@ -22,7 +22,7 @@ variable {B : Builtins} {b : PrimName} {s : PrimSig}
 
 @[simp] theorem PrimSig.inst_shape (rs : List Scope.Domain.Range) (s : PrimSig) : (s.inst rs).shape = s.shape := rfl
 
-/-- L20.7 の前の `io_op` の欄の内容。 -/
+/-- 形の検査に変える前の `io_op` の欄の内容。 -/
 def Builtins.IoOpOld (B : Builtins) (b : PrimName) (s : PrimSig) : Prop :=
   ∃ l bs, s.opEff = some l ∧ s.eff = Eff.single l ∧ s.neffs = 0 ∧ B.effects l = some bs ∧ b ∈ bs
 
@@ -59,7 +59,7 @@ theorem Builtins.ShapeOk.eff_eq (h : B.ShapeOk b s) :
     · next hs => simp only [hs]; exact h5.2.2.1
 
 /-- 形の検査を通る項目の効果は、範囲の変数を持たない名前の原子一つか、範囲の変数 0 を範囲の位置に持つ名前の
-原子一つ（範囲の変数は一つ）である。節の添字の証明（`pres_op_common` の E-OpPrim の場合。L30.1）が、呼び出しの
+原子一つ（範囲の変数は一つ）である。節の添字の証明（`pres_op_common` の E-OpPrim の場合。設計書 01-12「Handlers」）が、呼び出しの
 範囲の列を節の添字の列に一致させるのに使う。 -/
 theorem Builtins.ShapeOk.eff_cases (h : B.ShapeOk b s) :
     ∃ l bs, s.opEff = some l ∧ B.effects l = some bs ∧ b ∈ bs ∧
@@ -80,8 +80,8 @@ theorem Builtins.ShapeOk.inst_eff_mem (h : B.ShapeOk b s) (rs : List Scope.Domai
   rw [PrimSig.inst_eff, he, Eff.instR_singleAt]
   exact (Eff.mem_singleAt _ _ _).mpr rfl
 
-/-- 旧の形（対象なし・旧 Top）の項目は、旧 `io_op` の内容を満たし、範囲の変数を持たない（L00.03 の `shapeOk_old`
-の本番版）。 -/
+/-- 旧の形（対象なし・旧 Top）の項目は、旧 `io_op` の内容を満たし、範囲の変数を持たない（`Scope.SignatureExamples` の
+`shapeOk_old` の本番版）。 -/
 theorem Builtins.ShapeOk.old (h : B.ShapeOk b s) (hs : ∀ k p, s.shape ≠ .single k p) :
     B.IoOpOld b s ∧ s.rkinds = [] := by
   obtain ⟨l, bs, h1, h2, h3, h4, h5⟩ := h
@@ -95,7 +95,7 @@ theorem Builtins.ShapeOk.old (h : B.ShapeOk b s) (hs : ∀ k p, s.shape ≠ .sin
   | single k p => exact absurd hsh (hs k p)
 
 /-- 単一の対象の形の項目を Top の列で具体化した署名は、旧 `io_op` の内容を満たす（具体化した効果は名前だけの
-効果 `Eff.single l` である。L00.03 の `single_inst_top_eff` の本番版）。 -/
+効果 `Eff.single l` である。`Scope.SignatureExamples` の `single_inst_top_eff` の本番版）。 -/
 theorem Builtins.ShapeOk.inst_top_old (h : B.ShapeOk b s) {k : Scope.Domain.Kind} {p : Nat}
     (hs : s.shape = .single k p) : B.IoOpOld b (s.inst s.topRanges) ∧ s.topRanges = [.top] := by
   obtain ⟨l, bs, h1, h2, h3, h4, h5⟩ := h
@@ -141,7 +141,7 @@ theorem Builtins.ShapeOk.single (h : B.ShapeOk b s) {k : Scope.Domain.Kind} {p :
   exact ⟨l, o, h1, h6, h7, h8, h9, h10⟩
 
 /-- 単一の対象の形の項目を一つの範囲 R で具体化すると、対象の位置の引数の添字と効果の原子が同じ R を指す
-（L00.03 の `single_inst_same_range` の本番版）。 -/
+（`Scope.SignatureExamples` の `single_inst_same_range` の本番版）。 -/
 theorem Builtins.ShapeOk.single_inst (h : B.ShapeOk b s) {k : Scope.Domain.Kind} {p : Nat}
     (hs : s.shape = .single k p) (R : Scope.Domain.Range) :
     ∃ l o, s.opEff = some l ∧ B.effKind l = some k ∧ (s.inst [R]).eff = Eff.singleAt l (.fixed R) ∧

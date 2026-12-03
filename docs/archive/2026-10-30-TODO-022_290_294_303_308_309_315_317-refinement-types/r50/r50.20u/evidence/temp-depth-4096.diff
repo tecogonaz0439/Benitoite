@@ -1,0 +1,12 @@
+diff --git a/crates/benitoite/tests/desugar_export/proof_query_corpus.rs b/crates/benitoite/tests/desugar_export/proof_query_corpus.rs
+--- a/crates/benitoite/tests/desugar_export/proof_query_corpus.rs
++++ b/crates/benitoite/tests/desugar_export/proof_query_corpus.rs
+@@ -2,7 +2,7 @@
+ use serde_json::{Map, Value};
+ 
+ // 正規の core 本体は通常の JSON 読者の深さ 128 を超えることがある。
+-const MAX_DEPTH: usize = 256;
++const MAX_DEPTH: usize = 4096;
+ 
+ enum Container {
+     Array(Vec<Value>),

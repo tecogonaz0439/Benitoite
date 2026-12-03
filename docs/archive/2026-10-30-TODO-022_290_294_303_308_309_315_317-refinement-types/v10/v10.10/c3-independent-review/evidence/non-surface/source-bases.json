@@ -1,0 +1,264 @@
+{
+  "sources": [
+    {
+      "side": "old",
+      "commit": "e8e88b8d6462f0cf34307f69dd199d6bb4b3d150",
+      "path": "crates/benitoite/tests/desugar_export/interval.rs",
+      "present": true,
+      "bytes": 42460,
+      "sha256": "d30ac2a8240b42c18e4710422f5e432ef70aed33470ef7fdc3808b98e131b215",
+      "lines": 1049
+    },
+    {
+      "side": "c3",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "path": "crates/benitoite/tests/desugar_export/interval.rs",
+      "present": true,
+      "bytes": 43044,
+      "sha256": "33d92cf0f32df585c2305393b3ac36a4ec317b5e4256b8e1edcc712eea4efc45",
+      "lines": 1061
+    },
+    {
+      "side": "old",
+      "commit": "e8e88b8d6462f0cf34307f69dd199d6bb4b3d150",
+      "path": "crates/benitoite/tests/desugar_export/exchange.rs",
+      "present": true,
+      "bytes": 348405,
+      "sha256": "601b2c6fe6e44d56b853d88e9d0fa5f6af368fe8289d47d3f0ee70f64175cdad",
+      "lines": 8591
+    },
+    {
+      "side": "c3",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "path": "crates/benitoite/tests/desugar_export/exchange.rs",
+      "present": true,
+      "bytes": 363203,
+      "sha256": "d374ccf0787c0a00f68d3d1547e097c8a1a87c1181c5acf857515ba3bd437c0a",
+      "lines": 8915
+    },
+    {
+      "side": "old",
+      "commit": "e8e88b8d6462f0cf34307f69dd199d6bb4b3d150",
+      "path": "crates/benitoite/tests/desugar_export/source.rs",
+      "present": false
+    },
+    {
+      "side": "c3",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "path": "crates/benitoite/tests/desugar_export/source.rs",
+      "present": false
+    },
+    {
+      "side": "old",
+      "commit": "e8e88b8d6462f0cf34307f69dd199d6bb4b3d150",
+      "path": "crates/benitoite/tests/desugar_export/alias_ranges.rs",
+      "present": false
+    },
+    {
+      "side": "c3",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "path": "crates/benitoite/tests/desugar_export/alias_ranges.rs",
+      "present": true,
+      "bytes": 9713,
+      "sha256": "1ab0fbf41e34f5062959a251c2c89ade2a16bea2abbd631f0cede4d5f77897a2",
+      "lines": 263
+    },
+    {
+      "side": "old",
+      "commit": "e8e88b8d6462f0cf34307f69dd199d6bb4b3d150",
+      "path": "crates/benitoite/tests/desugar_export.rs",
+      "present": true,
+      "bytes": 161682,
+      "sha256": "005e9e4b775f4637e394eac4b6aebd385f6af913a469d6507eb02e84acf1a326",
+      "lines": 3902
+    },
+    {
+      "side": "c3",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "path": "crates/benitoite/tests/desugar_export.rs",
+      "present": true,
+      "bytes": 192547,
+      "sha256": "946ecaeade43abbe93eba15b343fcd31ce16e56655eec736687b8c2c99e0a3a6",
+      "lines": 4735
+    },
+    {
+      "side": "old",
+      "commit": "e8e88b8d6462f0cf34307f69dd199d6bb4b3d150",
+      "path": "crates/benitoite/tests/desugar_export/entry-acceptance/cases.json",
+      "present": true,
+      "bytes": 5749,
+      "sha256": "c0699b54de6dd24c158f09447fe28891201366e957148c833af9ec0d5e907fec",
+      "lines": 303
+    },
+    {
+      "side": "c3",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "path": "crates/benitoite/tests/desugar_export/entry-acceptance/cases.json",
+      "present": true,
+      "bytes": 6393,
+      "sha256": "0cbd708c343b4f718b43df1be0f1e1944467699d26eecc32cde8b42680b21507",
+      "lines": 337
+    },
+    {
+      "side": "old",
+      "commit": "e8e88b8d6462f0cf34307f69dd199d6bb4b3d150",
+      "path": "crates/benitoite/tests/desugar_export/entry-acceptance/controls.json",
+      "present": true,
+      "bytes": 836,
+      "sha256": "f1d4b21a807e19ac83836b7bf1aa71d6d08c982fdb3408f039f1f2d2955dc22c",
+      "lines": 46
+    },
+    {
+      "side": "c3",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "path": "crates/benitoite/tests/desugar_export/entry-acceptance/controls.json",
+      "present": true,
+      "bytes": 836,
+      "sha256": "f1d4b21a807e19ac83836b7bf1aa71d6d08c982fdb3408f039f1f2d2955dc22c",
+      "lines": 46
+    },
+    {
+      "side": "old",
+      "commit": "e8e88b8d6462f0cf34307f69dd199d6bb4b3d150",
+      "path": "crates/benitoite/src/prelude/stdlib/List.bnt",
+      "present": true,
+      "bytes": 7360,
+      "sha256": "fcd607ebe7d02dc5fc3269efb44c056de9282407658ed4943ce3765f548f5341",
+      "lines": 178
+    },
+    {
+      "side": "c3",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "path": "crates/benitoite/src/prelude/stdlib/List.bnt",
+      "present": true,
+      "bytes": 7150,
+      "sha256": "8b3a0c84f593203fd6709ec44f08029ce727a020be64217118be9e1adcea534c",
+      "lines": 173
+    },
+    {
+      "side": "old",
+      "commit": "e8e88b8d6462f0cf34307f69dd199d6bb4b3d150",
+      "path": "crates/benitoite/src/diag/codes.rs",
+      "present": true,
+      "bytes": 130934,
+      "sha256": "dd6d55a332973507af8ee096a7ee34a2f715736f60eb8c2116e29fe071a87edb",
+      "lines": 1651
+    },
+    {
+      "side": "c3",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "path": "crates/benitoite/src/diag/codes.rs",
+      "present": true,
+      "bytes": 150479,
+      "sha256": "af8d9e38015037c9a4143badf4c20d64858b81a65fa4492d7a094648c419f654",
+      "lines": 1781
+    },
+    {
+      "side": "old",
+      "commit": "e8e88b8d6462f0cf34307f69dd199d6bb4b3d150",
+      "path": "crates/benitoite/src/diag/data.rs",
+      "present": false
+    },
+    {
+      "side": "c3",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "path": "crates/benitoite/src/diag/data.rs",
+      "present": true,
+      "bytes": 8768,
+      "sha256": "c30933528db38f97c284e458a912c9607ad0b6492ab9c49b8e500ef4d518f630",
+      "lines": 242
+    },
+    {
+      "side": "old",
+      "commit": "e8e88b8d6462f0cf34307f69dd199d6bb4b3d150",
+      "path": "formal/Benitoite/Exchange/ProofAnswerData.lean",
+      "present": true,
+      "bytes": 13169,
+      "sha256": "e99bc93d229219dd73ef454746d28cfd5b17517e775055a981cb68ca7d951562",
+      "lines": 240
+    },
+    {
+      "side": "c3",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "path": "formal/Benitoite/Exchange/ProofAnswerData.lean",
+      "present": true,
+      "bytes": 13191,
+      "sha256": "fe8a82c1d7655f823a10353f038ec8ecb1fd353245a5274d21b0ef06cb8bf03a",
+      "lines": 236
+    },
+    {
+      "side": "old",
+      "commit": "e8e88b8d6462f0cf34307f69dd199d6bb4b3d150",
+      "path": "formal/Benitoite/Exchange/Version.lean",
+      "present": true,
+      "bytes": 29167,
+      "sha256": "e69f91d4d430d45a82d01e285355f55683304f7f3fd4c0c22c2d6981e7268dac",
+      "lines": 562
+    },
+    {
+      "side": "c3",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "path": "formal/Benitoite/Exchange/Version.lean",
+      "present": true,
+      "bytes": 32815,
+      "sha256": "2da6f6c1c652154e996965fd73e161ab2d6d7d220197389c18929ea6d61ee299",
+      "lines": 621
+    },
+    {
+      "side": "old",
+      "commit": "e8e88b8d6462f0cf34307f69dd199d6bb4b3d150",
+      "path": "formal/tests/test_interval_exchange.py",
+      "present": true,
+      "bytes": 79818,
+      "sha256": "a0fd9fd47f6339b2d588677cc90fc1503b96e2eb842d6b2725ba11d70714c82d",
+      "lines": 1246
+    },
+    {
+      "side": "c3",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "path": "formal/tests/test_interval_exchange.py",
+      "present": true,
+      "bytes": 80618,
+      "sha256": "8c52bf9c6ed23c6d16410434ef899558dbb7127496b98628d3160813ad19571d",
+      "lines": 1259
+    },
+    {
+      "side": "old",
+      "commit": "e8e88b8d6462f0cf34307f69dd199d6bb4b3d150",
+      "path": "formal/tests/interval_source_compare.py",
+      "present": true,
+      "bytes": 34708,
+      "sha256": "93a116cb50e89674473cd900774ba547e58240947942b41f0bb3a16df18d0327",
+      "lines": 621
+    },
+    {
+      "side": "c3",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "path": "formal/tests/interval_source_compare.py",
+      "present": true,
+      "bytes": 34789,
+      "sha256": "35caedfd8e8334ed0f0b43477a49941d90546dd39d0499d7aceb83303dfd68c5",
+      "lines": 621
+    },
+    {
+      "side": "old",
+      "commit": "e8e88b8d6462f0cf34307f69dd199d6bb4b3d150",
+      "path": "scripts/check/formal_plan.py",
+      "present": true,
+      "bytes": 502667,
+      "sha256": "199b161e3320d73c16ee0e960711710f69a9d88b6829dcb2868ae4d75ebcb00e",
+      "lines": 8663
+    },
+    {
+      "side": "c3",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "path": "scripts/check/formal_plan.py",
+      "present": true,
+      "bytes": 536871,
+      "sha256": "520e6881d15819550f079d87540416372480d10e01926dda9736d296e2e4e7cd",
+      "lines": 9321
+    }
+  ],
+  "read_only_git": true,
+  "candidate_acceptance": false
+}

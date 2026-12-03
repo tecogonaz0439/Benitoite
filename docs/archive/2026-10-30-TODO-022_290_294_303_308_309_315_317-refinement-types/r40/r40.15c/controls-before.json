@@ -1,0 +1,47 @@
+[
+  {
+    "input": "block-annotated.bnt",
+    "status": 0,
+    "output": ""
+  },
+  {
+    "input": "head-annotated-empty.bnt",
+    "status": 2,
+    "output": "error[E0474]: the refinement condition is not satisfied\n  --> docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.15c/probes/head-annotated-empty.bnt:3:39\n   |\n 3 |  bind _: Integer <- NonEmptyList.head([])\n   |                                       ^^\n\nerror: could not check docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.15c/probes/head-annotated-empty.bnt due to 1 previous error\n"
+  },
+  {
+    "input": "head-positive.bnt",
+    "status": 0,
+    "output": ""
+  },
+  {
+    "input": "need-annotated-empty.bnt",
+    "status": 2,
+    "output": "error[E0474]: the refinement condition is not satisfied\n  --> docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.15c/probes/need-annotated-empty.bnt:6:21\n   |\n 6 |  need(xs: [1], acc: ys)\n   |                     ^^\n\nerror: could not check docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.15c/probes/need-annotated-empty.bnt due to 1 previous error\n"
+  },
+  {
+    "input": "need-positive.bnt",
+    "status": 0,
+    "output": ""
+  },
+  {
+    "input": "outer-annotated.bnt",
+    "status": 0,
+    "output": ""
+  },
+  {
+    "input": "phantom-annotated.bnt",
+    "status": 0,
+    "output": ""
+  },
+  {
+    "input": "range-annotated-empty.bnt",
+    "status": 2,
+    "output": "error[E0474]: the refinement condition is not satisfied\n  --> docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.15c/probes/range-annotated-empty.bnt:6:43\n   |\n 6 |   bind _ <- Range.getFrom(checked: c, ys: ys)\n   |                                           ^^\n\nerror: could not check docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.15c/probes/range-annotated-empty.bnt due to 1 previous error\n"
+  },
+  {
+    "input": "range-projection.bnt",
+    "status": 0,
+    "output": ""
+  }
+]

@@ -1,5 +1,5 @@
-// spec: 01-07 利用者が定義するエフェクトとハンドラ（初回リリース版）
-// 06-04「期待の確認」: 利用者のハンドラが Assert.Check を処理すると、失敗する確認はテストを失敗させない。
+// spec: 01-07 User-defined effects and handlers (first release)
+// 06-04「Checking expectations」: 利用者のハンドラが Assert.Check を処理すると、失敗する確認はテストを失敗させない。
 
 function checkPositive(n: Integer) -> Unit uses Assert.Check
   Assert.isTrue(condition: n > 0, message: "not positive")

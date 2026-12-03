@@ -1,7 +1,7 @@
 import Benitoite.Interval.BudgetWhole
 
 /- BudgetWhole の件数と停止の射影を独立期待値にする
-   （設計書 02-05「区間解析の報告の集計」）。実行定義・定理・公理は変更しない。
+   （設計書 02-05「Aggregating interval analysis reports」）。実行定義・定理・公理は変更しない。
    再生成は同じディレクトリの README.md と regenerate-reference.py を参照する。 -/
 open Benitoite.Surface Benitoite.Release Benitoite.Interval
 open Budget BudgetAnalysis

@@ -5,7 +5,7 @@ import Benitoite.Interval.BudgetIndependentSound
 
 保存した入力全体の番号列が、元の本体の番号列の連続部分であることを示す。
 未取得の残りも含む入力の範囲を使い、停止時に警告の位置を失わない。
-（設計書 01-12「区間解析の独立入力の保存と保証」）。
+（設計書 01-12「Saving and guaranteeing independent inputs in interval analysis」）。
 -/
 namespace Benitoite.Interval.BudgetAnalysis
 open Benitoite.Surface Benitoite.Release Budget

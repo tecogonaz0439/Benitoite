@@ -1,6 +1,13 @@
-//! 共有の表と定数の記述（設計書 02-07「定数表」「辞書とメソッドの呼び出し」）。
+//! 共有の表と定数の記述（設計書 02-07「Constant table」「Dictionaries and method calls」）。
 
 use super::*;
+
+#[derive(PartialEq, Eq, Hash)]
+pub(super) struct BuiltinKey {
+    pub(super) id: BuiltinId,
+    pub(super) ranges: Vec<Option<crate::types::scope::expr::RangeExpr>>,
+    pub(super) plan: Option<*const crate::types::check_plan::RefineCheckPlan>,
+}
 
 #[derive(PartialEq, Eq, Hash)]
 pub(super) enum ConstKey {
@@ -78,7 +85,7 @@ pub(super) fn scalar(c: &Const) -> ConstDesc {
     }
 }
 
-// プログラム全体の表は 65536 項目以上を拒む（設計書 02-07「処理系の制限」）。
+// プログラム全体の表は 65536 項目以上を拒む（設計書 02-07「Implementation limits」）。
 fn table_limit(size: usize) -> bool {
     size >= 65536
 }
@@ -159,19 +166,21 @@ impl Gen<'_> {
                 .schemes
                 .get(*method)
                 .ok_or_else(|| internal("missing method scheme"))?;
-            // 先頭の辞書はメソッドを選ぶ V であり、引数の辞書 Ū に数えない（01-12「型クラス」）。
+            // 先頭の辞書はメソッドを選ぶ V であり、引数の辞書 Ū に数えない（01-12「Type classes」）。
             let own = scheme
                 .class_constraints
                 .len()
                 .checked_sub(1)
                 .ok_or_else(|| internal("method has no owner constraint"))?;
-            let arity = own.saturating_add(scheme.params.len());
+            let arity = count(own.saturating_add(scheme.params.len()))?
+                .checked_add(self.range_count(*method)?)
+                .ok_or_else(|| internal("method arity overflow"))?;
             let method_name = names
                 .and_then(|defs| defs.get(i))
                 .map_or("", |def| def.name.rsplit('.').next().unwrap_or(""));
             methods.push(MethodInfo {
                 name: method_name.to_string(),
-                arity: r16(count(arity)?),
+                arity: r16(arity),
             });
         }
         let mut supers = Vec::new();
@@ -271,7 +280,7 @@ impl Gen<'_> {
             .find(|op| op.binding == binding)
             .ok_or_else(|| internal("unknown operation"))?;
         // 実行時の操作は宣言の束縛で識別する。範囲はIRの静的検査まで保持し、
-        // 実行時の操作名の一部にはしない（設計書 02-06「コア IR」）。
+        // 実行時の操作名の一部にはしない（設計書 02-06「Core IR」）。
         let effect = match &op.effect {
             EffectName::User(_, _) => op
                 .name
@@ -287,11 +296,20 @@ impl Gen<'_> {
             }
         };
         let index = OpIdx(count(self.out.ops.len())?);
+        // 組込みの操作の節は範囲パラメータを束縛せず、保護本体から選んだ範囲を使う（設計書 01-06「Typing effect declarations and handlers (first release)」）。
+        let ranges = if op.builtin.is_some() {
+            0
+        } else {
+            self.range_count(binding)?
+        };
         self.op_index.insert(binding, index);
         self.out.ops.push(OpInfo {
             name: op.name.clone(),
             effect,
-            arity: r16(op.arity),
+            arity: r16(op
+                .arity
+                .checked_add(ranges)
+                .ok_or_else(|| internal("operation arity overflow"))?),
             builtin: None,
         });
         self.check_table(DiagCode::L0108, self.out.ops.len(), String::new(), "");
@@ -349,16 +367,23 @@ impl Gen<'_> {
     ) -> CgResult<BuiltinRefIdx> {
         let signature = crate::builtins::table::builtin_range_signature(id)
             .ok_or_else(|| internal("unknown builtin range signature"))?;
-        let ranges = vec![crate::types::scope::Range::Top; signature.kinds.len()];
+        let ranges = vec![
+            RangeArg::Closed(crate::types::scope::expr::RangeExpr::TOP);
+            signature.kinds.len()
+        ];
         self.scoped_builtin(id, op, &ranges)
     }
     pub(super) fn scoped_builtin(
         &mut self,
         id: BuiltinId,
         op: Option<BindingId>,
-        ranges: &[crate::types::scope::Range],
+        ranges: &[RangeArg],
     ) -> CgResult<BuiltinRefIdx> {
-        let key = (id, ranges.to_vec());
+        let key = BuiltinKey {
+            id,
+            ranges: super::emit::range_key(ranges),
+            plan: None,
+        };
         if let Some(index) = self.builtin_index.get(&key) {
             return Ok(*index);
         }
@@ -366,14 +391,24 @@ impl Gen<'_> {
         let index = BuiltinRefIdx(count(self.out.builtins.len())?);
         self.builtin_index.insert(key, index);
         self.out.builtins.push(BuiltinRef {
+            refine: None,
             id,
             ranges: ranges.to_vec(),
+            hidden: u16::try_from(
+                ranges
+                    .iter()
+                    .filter(|r| matches!(r, RangeArg::Hidden(_)))
+                    .count(),
+            )
+            .map_err(|_| internal("too many hidden range values"))?,
             arity: decl.arity,
             capability: decl.capability,
             op: None,
         });
         self.check_table(DiagCode::L0106, self.out.builtins.len(), String::new(), "");
-        let op = if decl.capability == Capability::Io {
+        let op = if decl.capability == Capability::Io
+            && !crate::builtins::table::IO_BUILTINS_WITHOUT_OPERATION.contains(&decl.name)
+        {
             Some(
                 op.or_else(|| {
                     self.input
@@ -395,6 +430,53 @@ impl Gen<'_> {
                 .ok_or_else(|| internal("invalid builtin slot"))?;
             slot.op = Some(op_index);
         }
+        Ok(index)
+    }
+    /// 計画の同一性を鍵へ含め、異なる期待型・環境の検査を共有しない。
+    #[inline(never)]
+    pub(super) fn refinement_builtin(
+        &mut self,
+        plan: &Arc<crate::types::check_plan::RefineCheckPlan>,
+    ) -> CgResult<BuiltinRefIdx> {
+        use crate::types::check_plan::EnvSource;
+        let id = crate::builtins::lookup_builtin("Refinement.check")
+            .ok_or_else(|| internal("missing refinement check builtin"))?;
+        let key = BuiltinKey {
+            id,
+            ranges: Vec::new(),
+            plan: Some(Arc::as_ptr(plan)),
+        };
+        if let Some(index) = self.builtin_index.get(&key) {
+            return Ok(*index);
+        }
+        if !plan.outer_only {
+            return Err(internal("refinement check requires an outer-only plan"));
+        }
+        for (i, slot) in plan.env.iter().enumerate() {
+            if slot.source
+                != EnvSource::Hidden(
+                    u16::try_from(i)
+                        .map_err(|_| internal("too many refinement environment values"))?,
+                )
+            {
+                return Err(internal("invalid refinement environment source"));
+            }
+        }
+        let decl = crate::builtins::builtin_decl(id)
+            .ok_or_else(|| internal("missing refinement check declaration"))?;
+        let index = BuiltinRefIdx(count(self.out.builtins.len())?);
+        self.out.builtins.push(BuiltinRef {
+            id,
+            ranges: Vec::new(),
+            hidden: u16::try_from(plan.env.len())
+                .map_err(|_| internal("too many refinement environment values"))?,
+            refine: Some(Arc::clone(plan)),
+            arity: decl.arity,
+            capability: decl.capability,
+            op: None,
+        });
+        self.builtin_index.insert(key, index);
+        self.check_table(DiagCode::L0106, self.out.builtins.len(), String::new(), "");
         Ok(index)
     }
     pub(super) fn const_ref(&mut self, binding: BindingId) -> CgResult<ConstIdx> {

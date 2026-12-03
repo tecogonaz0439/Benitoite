@@ -1,0 +1,867 @@
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Aliases.lean:19:値引数を値変数 0 として読む。値の置換は核の `Ty.bind`（`SubstEnv.valuesOnly`）、範囲の置換は `Ty.instR` を使う。
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Aliases.lean:37:  Ty.bind (SubstEnv.valuesOnly (aliasValueEnv vs)) (Ty.instR rs (a.body.subst ts []))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Aliases.lean:69:theorem instR_annotation {P : Refinement.Program} {C : TypeCtx} {Γ : Ctx} {a : Ty} {nr : Nat} {rs : List RangeExpr}
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Aliases.lean:71:    Ty.Annotation P C (Γ.rawMapRanges (rangeAt 0 rs)) (Ty.instR rs a) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Aliases.lean:73:  · rw [Ty.instR_eq_bind]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Aliases.lean:265:  have hb := instR_annotation hw hs hd hr.1
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Aliases.lean:278:  have hb := instR_annotation (C := a.tparams) (Ty.wf_norm hw) (Ty.sorted_norm hwf.bodySorted)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Check.lean:83:      | .E_Op => match e, children with
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Check.lean:114:      | .E_OpDicts => match e, children with
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:641:  ∀ rs, closedRanges xs = some rs → ∀ (a : Atom), a ∈ atoms → a.instR rs ∈ atoms
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:647:  cases a <;> simpa only [Atom.instR, RangeIx.inst_nil] using ha
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:650:    (ht : Tel.Support (· ∈ atoms) t) (hr : ∀ (a : Atom), a ∈ atoms → a.instR rs ∈ atoms) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:657:  match rs with | [] => t | _ => CheckFormation.instRangeTel q rs t
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:660:    (ht : t.Support (· ∈ q.atoms)) (hr : ∀ a ∈ q.atoms, a.instR rs ∈ q.atoms) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:664:  | cons r rs => exact CheckFormation.instRangeTel_eq (rangeTel_raw_support ht hr)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:667:    (ht : t.Support (· ∈ q.atoms)) (hr : ∀ a ∈ q.atoms, a.instR rs ∈ q.atoms) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:671:  | cons r rs => exact CheckFormation.instRangeTel_support (rangeTel_raw_support ht hr)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:729:      let t := CheckFormation.instRangeTel q rs signature.tel
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:783:    CallHeadTy D B (CheckAdmissible.NoFailCtxOf caller) C Γ source t ds := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:844:        have ht := CheckFormation.instRangeTel_support hraw
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:853:        rw [CheckFormation.instRangeTel_eq hraw] at hsig
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:854:        rw [CheckFormation.instTel_eq ht hi.1 hi.2.1, CheckFormation.instRangeTel_eq hraw]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:975:          (CheckFormation.instRangeTel_support (hi.2.2 rs hrs sg hb)) hi.1 hi.2.1, rfl⟩
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:408:    HasClausesQ auxiliaryInput.D auxiliaryInput.B auxiliaryInput.opPrim Qempty [] [] [] [] none
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckExprCollectionSound.lean:44:        have hh : CallHeadTy q.D q.B (CheckAdmissible.NoFailCtxOf rows) C Γ (.primName b ts [] []) sg [] := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckExprCollectionSound.lean:76:        have hh : CallHeadTy q.D q.B (CheckAdmissible.NoFailCtxOf rows) C Γ (.primName b ts [] []) sg [] := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckExprHeadSound.lean:43:theorem op_step {h cs} : ExprSoundAt (.node .E_Op h cs) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckExprHeadSound.lean:57:      exact .E_Op hh'.1
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckExprHeadSound.lean:113:theorem opDicts_step {h cs} : ExprSoundAt (.node .E_OpDicts h cs) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckExprHeadSound.lean:135:      exact .E_OpDicts hhead.1 hc.2.1 (annotation_sound hq hΓ hfn hc.2.2.1) hb hsub hcover
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckFormationData.lean:141:def instRangeTel (q : Input) (rs : List RangeExpr) (t : Tel) : Tel :=
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckFormationData.lean:144:theorem instRangeTel_eq {q : Input} {rs : List RangeExpr} {t : Tel}
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckFormationData.lean:146:    instRangeTel q rs t = Tel.instR rs t := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckFormationData.lean:148:  rw [Tel.instR_eq_bind]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckFormationData.lean:151:theorem instRangeTel_support {q : Input} {rs : List RangeExpr} {t : Tel}
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckFormationData.lean:153:    (instRangeTel q rs t).Support (· ∈ q.atoms) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckFormationData.lean:155:  unfold instRangeTel
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckGuide.lean:18:  | E_Op
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckGuide.lean:19:  | E_OpDicts
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:277:          let rule := match e with | .funName .. => Rule.E_Fun | .primName .. => .E_Prim | _ => .E_Op
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:291:          let rule := match e with | .funDicts .. => Rule.E_FunDicts | .opDicts .. => .E_OpDicts | _ => .E_MethName
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean:69:      | .E_Op => match e, children with
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean:100:      | .E_OpDicts => match e, children with
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:472:    OpenSurface.CallHeadTy D builtinSource.builtins q.rangeKinds (CheckAdmissible.NoFailCtxOf caller)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckOpenExprCollectionSound.lean:45:        have hh : OpenSurface.CallHeadTy q.D q.B q.formation.rangeKinds (CheckAdmissible.NoFailCtxOf rows) C Γ (.primName b ts [] []) sg [] := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckOpenExprCollectionSound.lean:77:        have hh : OpenSurface.CallHeadTy q.D q.B q.formation.rangeKinds (CheckAdmissible.NoFailCtxOf rows) C Γ (.primName b ts [] []) sg [] := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckOpenExprHeadSound.lean:44:theorem op_step {h cs} : ExprSoundAt (.node .E_Op h cs) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckOpenExprHeadSound.lean:58:      exact .E_Op hh'.1
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckOpenExprHeadSound.lean:114:theorem opDicts_step {h cs} : ExprSoundAt (.node .E_OpDicts h cs) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckOpenExprHeadSound.lean:136:      exact .E_OpDicts hhead.1 hc.2.1 (annotation_sound hq hΓ hfn hc.2.2.1) hb hsub hcover
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:280:          let rule := match e with | .funName .. => Rule.E_Fun | .primName .. => .E_Prim | _ => .E_Op
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:294:          let rule := match e with | .funDicts .. => Rule.E_FunDicts | .opDicts .. => .E_OpDicts | _ => .E_MethName
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckOpenSound.lean:35:    case E_Op => exact op_step
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckOpenSound.lean:38:    case E_OpDicts => exact opDicts_step
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckOpenSoundBase.lean:50:    OpenSurface.HasClausesQ q.D q.B q.formation.rangeKinds q.opPrim (CheckAdmissible.NoFailCtxOf rows) Δ C Γ Φ R εbody cs a ε
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckOpenSoundSupport.lean:14:    OpenSurface.CallHeadTy q.D q.B q.formation.rangeKinds (CheckAdmissible.NoFailCtxOf rows) C Γ source t ds ∧
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckSound.lean:34:    case E_Op => exact op_step
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckSound.lean:37:    case E_OpDicts => exact opDicts_step
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckSoundBase.lean:108:    HasClausesQ q.D q.B q.opPrim (CheckAdmissible.NoFailCtxOf rows) Δ C Γ Φ R εbody cs a ε
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/CheckSoundSupport.lean:11:    CallHeadTy q.D q.B (CheckAdmissible.NoFailCtxOf rows) C Γ source t ds ∧
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/MethodRangeExamples.lean:52:    Tel.instR, Tel.substRAt, Tel.mapRanges, Tel.rawMapRanges, Ty.rawMapRanges,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/MethodRangeExamples.lean:79:theorem head_typed : CallHeadTy declarations builtins Qempty [] context source telescope [] := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/MethodRangeExamples.lean:95:  have hh := CallHeadTy.methRanges (D := declarations) (B := builtins) (Q := Qempty) (C := [])
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:648:    CallHeadTy D builtins Q C4 genericCtx
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:651:  have h := CallHeadTy.meth (D := D) (B := builtins) (Q := Q) (C := C4) (Γ := genericCtx) (cd := functor2) (m := "map")
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/NoRangeScopedExamples.lean:79:-- HasClausesQ.scoped
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/NoRangeScopedExamples.lean:80:example {D op Q Δ C Γ Φ R εb cs t ε ne} (h : HasClausesQ D B op Q Δ C Γ Φ R εb cs t ε) (hs : cs.Scoped C.length ne Γ.length (nr := 0)) : scopedClauses 0 C.length ne Γ.length (desugarClauses op cs) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/NoRangeScopedExamples.lean:81:  exact HasClausesQ.scoped h hs
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenBody.lean:30:    | cons r rs => simpa only [hr, rangeCtx, rangeTy] using h.instR (r :: rs)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenBody.lean:46:    | cons r rs => simpa only [hr, rangeEff, rangeCtx] using h.instR (rs := r :: rs)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenLeafFormation.lean:68:    simp only [rangeTy, Ty.instR_eq_bind]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenLeafFormation.lean:79:    simp only [rangeEff, Eff.instR_eq_bind]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenLeafFormation.lean:92:    simp only [rangeTy, Ty.instR_eq_bind, Ty.bind]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenLeafFormation.lean:124:    simp only [rangeEff, Eff.instR, Eff.substRAt, Eff.mapRanges, Eff.row, Eff.rawMapRanges,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenLeafFormation.lean:174:      simp only [rangeTel, Tel.instR_eq_bind, Ty.WF]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenLeafFormation.lean:196:          (.dependentFn (Tel.instR (r :: rs) (instantiatedTel t ts es))) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenLeafFormation.lean:199:        simpa only [Ctx.rawMapRanges, List.length_map, Tel.instR_eq_bind, Ty.WF, Tel.bind] using
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenMethodRangeExamples.lean:104:theorem method_head : OpenSurface.CallHeadTy declarations builtins [.path] Qempty [] context
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenMethodRangeExamples.lean:113:  have h := OpenSurface.CallHeadTy.methRanges (D := declarations) (B := builtins)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenPatterns.lean:150:theorem PatTy.instR {P p a δ} (h : PatTy P p a δ) (hp : PatternRangesClosed P) (rs : List RangeExpr) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenPatterns.lean:151:    PatTy P p (a.instR rs) (δ.map (Ty.instR rs)) := h.mapRanges hp (rangeAt 0 rs)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenPatterns.lean:153:theorem PatTys.instR {P ps as δ} (h : PatTys P ps as δ) (hp : PatternRangesClosed P) (rs : List RangeExpr) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenPatterns.lean:154:    PatTys P ps (as.map (Ty.instR rs)) (δ.map (Ty.instR rs)) := h.mapRanges hp (rangeAt 0 rs)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenPatterns.lean:156:theorem AltsTy.instR {P alts a δ} (h : AltsTy P alts a δ) (hp : PatternRangesClosed P) (rs : List RangeExpr) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenPatterns.lean:157:    AltsTy P alts (a.instR rs) (δ.map (Ty.instR rs)) := h.mapRanges hp (rangeAt 0 rs)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenPatterns.lean:904:theorem Exhaustive.instR {P a ps} (h : Exhaustive P a ps) (hp : PatternRangesClosed P)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenPatterns.lean:905:    (rs : List RangeExpr) : Exhaustive P (a.instR rs) ps := h.mapRanges hp (rangeAt 0 rs)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenPatterns.lean:1013:theorem ViewExhaustive.instR {D : Declarations} {view a ps} (h : ViewExhaustive D view a ps)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenPatterns.lean:1015:    ViewExhaustive D view (a.instR rs) ps := h.mapRanges hp (rangeAt 0 rs)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenRangeCode.lean:19:theorem toTerm_instR (v : Val) (rs : List RangeExpr) : (v.instR rs).toTerm? = v.toTerm? := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenRangeCode.lean:28:theorem val_list_instR (vs : List Val) (rs : List RangeExpr) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenRangeCode.lean:29:    (Val.list vs).instR rs = .list (vs.map (Val.instR rs)) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenRangeCode.lean:33:    simp only [Val.instR, Val.substR, Val.mapRangesN]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenRangeCode.lean:35:    induction vs <;> simp_all [Val.mapRangesListN, Val.instR, Val.substR]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenRangeExchange.lean:104:theorem openRangeTel_instR {ks xs kinds rs t}
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenRangeExchange.lean:107:    Tel.instR rs (openRangeTel xs t) = Tel.instR (xs.map (closeRange rs)) t := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenRangeExchange.lean:122:    simp only [openRangeTel, Tel.instR, Tel.substRAt, Tel.mapRanges, List.map_nil, rangeAt_nil]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenRangeExchange.lean:125:    simp only [openRangeTel, Tel.instR, Tel.substRAt, Tel.mapRanges]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSignatureExchange.lean:42:    simpa only [rangeTel, Tel.instR, Tel.substRAt] using
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:134:inductive CallHeadTy (D : Declarations) (B : Builtins) (ks : List Scope.Domain.Kind)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:142:      CallHeadTy D B ks Q C Γ (.funName f ts es xs) (instantiatedTel (openRangeTel xs fd.tel) ts es) []
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:150:      CallHeadTy D B ks Q C Γ (.funDicts f ts es ds names ps xs)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:156:      CallHeadTy D B ks Q C Γ (.primName b ts es xs)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:162:      CallHeadTy D B ks Q C Γ (.opName o ts) (instantiatedTel od.tel ts []) []
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:167:      CallHeadTy D B ks Q C Γ (.opDicts o ts ds names ps) (instantiatedTel od.tel ts []) ds
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:174:      CallHeadTy D B ks Q C Γ (.methName d m ss es us names ps xs)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:178:      CallHeadTy D B ks Q C Γ (.externalName f ts) (Tel.bind (typeEnv ts) d.parameters) []
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:181:theorem CallHeadTy.meth {D B ks Q C Γ d cl τ cd m ms ss es us names ps}
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:188:    CallHeadTy D B ks Q C Γ (.methName d m ss es us names ps)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:197:theorem CallHeadTy.meth_ranges_view {D B ks Q C Γ d m ss es us names ps xs t ds}
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:198:    (h : CallHeadTy D B ks Q C Γ (.methName d m ss es us names ps xs) t ds) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:212:theorem CallHeadTy.meth_ranges_nil {D B ks Q C Γ d m ss es us names ps xs t ds}
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:213:    (h : CallHeadTy D B ks Q C Γ (.methName d m ss es us names ps xs) t ds)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:268:      CallHeadTy D B ks Q C Γ0 (.primName b [] [] []) tadd [] →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:285:      CallHeadTy D B ks Q C Γ0 f t ds →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:292:      CallHeadTy D B ks Q C Γ0 f t ds →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:324:        CallHeadTy D B ks Q C Γ (.funName f ts es rs) t [] →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:328:        CallHeadTy D B ks Q C Γ (.funDicts f ts es ds names ps rs) t ds →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:338:        CallHeadTy D B ks Q C Γ (.methName d m ss es us names ps xs) t us →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:348:        CallHeadTy D B ks Q C Γ (.primName b ts es rs) t [] →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:365:    | E_Op {ks opPrim Q Δ C Γ Φ R p o ts t} :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:366:        CallHeadTy D B ks Q C Γ (.opName o ts) t [] →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:369:    | E_OpDicts {ks opPrim Q Δ C Γ Φ R p o ts ds names ps t r ε r' e'} :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:370:        CallHeadTy D B ks Q C Γ (.opDicts o ts ds names ps) t ds →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:506:        CallHeadTy D B ks Q C Γ f t ds →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:519:        CallHeadTy D B ks Q C Γ (.primName name ts es xs) t [] →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:527:        CallHeadTy D B ks Q C Γ (.primName name ts es xs) t [] →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:581:        CallHeadTy D B ks Q C Γ f t ds →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:611:        rhs.PipeValue → CallHeadTy D B ks Q C Γ rhs t ds →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:632:        args.holeTypes ≠ [] → CallHeadTy D B ks Q C Γ f t ds →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:679:        args.holeTypes ≠ [] → CallHeadTy D B ks Q C Γ f t ds →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:750:        CallHeadTy D B ks Q C Γ (.primName b ts [] []) s [] →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:760:        CallHeadTy D B ks Q C Γ (.primName b ts [] []) s [] →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:802:        CallHeadTy D B ks Q C Γ f t ds → Ty.AnnotationR D.core ks C Γ (.list a) →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:895:        CallHeadTy D B ks Q C Γ (.methName dict showMethod [] [] [] [] []) ts [] →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:899:        CallHeadTy D B ks Q C Γ (.primName exit [t] [] []) tx [] →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:913:        CallHeadTy D B ks Q C Γ (.methName dict showMethod [] [] [] [] []) ts [] →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:918:        CallHeadTy D B ks Q C Γ (.primName exit [t] [] []) tx [] →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:933:        CallHeadTy D B ks Q C Γ (.primName exit [t] [] []) tx [] →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:947:        CallHeadTy D B ks Q C Γ (.primName exit [t] [] []) tx [] →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:970:        HasClausesQ D B ks opPrim Q Δ C Γ Φ R εbody cs t ε →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1049:  inductive HasClausesQ (D : Declarations) (B : Builtins) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1052:    | nil {ks opPrim Q Δ C Γ Φ R εb t ε} : HasClausesQ D B ks opPrim Q Δ C Γ Φ R εb .nil t ε
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1055:        ks = [] → Surface.HasClausesQ D B opPrim Q Δ C Γ Φ R εb cs t ε →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1056:        HasClausesQ D B ks opPrim Q Δ C Γ Φ R εb cs t ε
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1066:        HasClausesQ D B ks opPrim Q Δ C Γ Φ R εb cs t ε →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1067:        HasClausesQ D B ks opPrim Q Δ C Γ Φ R εb (.cons o n ntys body cs ndicts) t ε
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1136:  | E_Op h0 => exact .E_Op h0
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1137:  | E_OpDicts h0 h1 h2 h3 h4 h5 => exact .E_OpDicts h0 h1 h2 h3 h4 h5
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1233:theorem HasClausesQ.rebuild {D B ks opPrim Q Δ C Γ Φ R εb cs t ε}
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1234:    (h : HasClausesQ D B ks opPrim Q Δ C Γ Φ R εb cs t ε) : HasClausesQ D B ks opPrim Q Δ C Γ Φ R εb cs t ε := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceArms.lean:12:    (Arm.instRList rs (desugarArms op p arms)) (rangeTy rs a) (rangeTy rs b) (rangeEff rs ε) (rangeLocal rs Δ)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceArms.lean:42:  | cons r rs => exact h.instR hp (r :: rs)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceArms.lean:44:private theorem arms_plain_instR (rs : List RangeExpr) (alts : List Alt) (m : Comp) (arms : List Arm) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceArms.lean:45:    Arm.instRList rs (.mk alts none m :: arms) = .mk alts none (m.instR rs) :: Arm.instRList rs arms := by cases rs <;> rfl
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceArms.lean:47:private theorem arms_guarded_instR (rs : List RangeExpr) (alts : List Alt) (g m : Comp) (arms : List Arm) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceArms.lean:48:    Arm.instRList rs (.mk alts (some g) m :: arms) =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceArms.lean:49:      .mk alts (some (g.instR rs)) (m.instR rs) :: Arm.instRList rs arms := by cases rs <;> rfl
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceArms.lean:54:  have hn : Arm.instRList σ.val [] = [] := by cases σ.val <;> rfl
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceArms.lean:80:  rw [desugarArms, arms_plain_instR]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceArms.lean:129:  rw [desugarArms, arms_guarded_instR]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBasicExpr.lean:18:    simp only [rangeTy, rangeEff, Ty.instR, Ty.substRAt, Ty.mapRanges, Ty.rawMapRanges,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBasicExpr.lean:60:  have he : (desugarBlock op p (.last (.literal (.boolean b)))).instR rs = .ret (.const (.boolean b)) := by cases rs <;> rfl
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBasicExpr.lean:109:  rw [desugar_valueOf hv, comp_ret_instR] at he ⊢
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBasicExpr.lean:111:    ((toTerm_instR v σ.val).trans ht) (rangeCtx_pred_sorted hp σ.val)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBasicExpr.lean:134:  have hcode : (Comp.resume (.var (k + 1)) (.var 0)).instR σ.val = .resume (.var (k + 1)) (.var 0) := by cases σ.val <;> rfl
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBasicExpr.lean:135:  simpa only [ExprCore, desugarExpr, comp_let_instR, hcode] using hh
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBasicExpr.lean:161:private theorem basic_val_lam_instR (rs : List RangeExpr) (ns : List String) (ps : List Ty) (m : Comp) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBasicExpr.lean:162:    (Val.lam ns ps m).instR rs = .lam ns (ps.map (rangeTy rs)) (m.instR rs) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBasicExpr.lean:164:  | nil => have h : rangeTy [] = id := rfl; simp only [Val.instR_nil, Comp.instR_nil, h, List.map_id]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBasicExpr.lean:181:  rw [desugarExpr, comp_ret_instR, basic_val_lam_instR, rangeTy_fn, rangeEff_empty]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBasicExpr.lean:192:  have hm : (Comp.lazyC (desugarBlock op .other body)).instR σ.val =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBasicExpr.lean:193:      .lazyC ((desugarBlock op .other body).instR σ.val) := by cases σ.val <;> rfl
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBasicExpr.lean:227:  have hm : (Comp.use (.var 0) (desugarBlock op .other body)).instR σ.val =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBasicExpr.lean:228:      .use (.var 0) ((desugarBlock op .other body).instR σ.val) := by cases σ.val <;> rfl
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBasicExpr.lean:229:  simpa only [ExprCore, desugarExpr, comp_let_instR, hm] using hh
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBlocks.lean:18:  | cons r rs => exact (h.instR hp (r :: rs)).sameTypes hR.types
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBlocks.lean:25:  | cons r rs => exact ((h.instR hp (r :: rs)).exhaustive.sameTypes hR.types)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBlocks.lean:37:  have hm : (desugarBlock op p (.lastPat k pat t e)).instR σ.val =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBlocks.lean:38:      .letIn ((desugarExpr op .other e).instR σ.val)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBlocks.lean:55:  have he : (desugarBlock op p .empty).instR rs = .ret (.const .unit) := by cases rs <;> rfl
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBlocks.lean:68:  have he : (desugarBlock op p (.lastBind k t e)).instR rs =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBlocks.lean:69:      .letIn ((desugarExpr op .other e).instR rs) (.ret (.const .unit)) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBlocks.lean:70:    simp only [desugarBlock, comp_let_instR]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBlocks.lean:93:  simp only [BlockCore, desugarBlock, comp_let_instR]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBlocks.lean:104:  simp only [BlockCore, desugarBlock, comp_let_instR]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBlocks.lean:128:    | cons r rs => exact hc.instR (r :: rs)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBlocks.lean:142:  have hm : (Comp.escape (.var 0)).instR σ.val = .escape (.var 0) := by cases σ.val <;> rfl
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBlocks.lean:143:  simp only [ExprCore, desugarExpr, comp_let_instR, hm]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBlocks.lean:164:  have hm : (desugarBlock op p (.bindPat k pat t e rest)).instR σ.val =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBlocks.lean:165:      .letIn ((desugarExpr op .other e).instR σ.val)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBlocks.lean:167:          (((desugarBlock op p rest).instR σ.val).rename (upRen pat.toCore.binders (· + 1)))]) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBlocks.lean:171:      simp only [desugarBlock, Comp.instR, Comp.substR, Comp.mapRangesN,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBuilder.lean:73:  have hm : (desugarBlock op p (.builderBind k rest)).instR σ.val =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBuilder.lean:74:      .builderLet (rangeBuilder σ.val k) ((desugarBlock op p rest).instR σ.val) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBuilder.lean:102:private theorem builderOp_instR (rs : List RangeExpr) (op : BuilderOp) (k : BuilderKind)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBuilder.lean:104:    (Comp.builderOp k op (.bound i) vs).instR rs =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBuilder.lean:105:      .builderOp (rangeBuilder rs k) op (.bound i) (vs.map (Val.instR rs)) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBuilder.lean:111:    induction vs <;> simp_all [Val.mapRangesListN, Val.instR, Val.substR]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBuilder.lean:121:      (rangeLocal σ.val Δ) ((desugarExprs op args).map (Comp.instR σ.val))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBuilder.lean:126:  apply sequence_instR hA hms
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBuilder.lean:128:    rw [hren, builderOp_instR, collection_boundVars_instR, rangeBuilder_rename, rangeTy_shiftV,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceBuilder.lean:133:    rw [collection_boundVars_instR, rangeBuilder_parameters, hren, rangeBuilder_rename] at hv
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCallExpr.lean:13:    (rangeLocal rs Δ) ((desugarExprs op args).map (Comp.instR rs)) (as.map (rangeTy rs)) (rangeEff rs ε)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCallExpr.lean:22:    {D : Declarations} {R : Option Ty} (hh : CallHeadTy D B ks Q C Γ f t ds) (hd : directCallee f = some h)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCallExpr.lean:30:      (rangeLocal σ.val Δ) (ms.map (Comp.instR σ.val)) (as.map (rangeTy σ.val)) (rangeEff σ.val ε)) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCallExpr.lean:32:      ((letChain 0 ms body).instR σ.val) (rangeTy σ.val b) (rangeEff σ.val ε) (rangeLocal σ.val Δ) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCallExpr.lean:38:  exact sequence_instR hA hms hg (hb.declared.sameTypes hR.types)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCallExpr.lean:50:      (rangeLocal σ.val Δ) (ms.map (Comp.instR σ.val)) (as.map (rangeTy σ.val)) (rangeEff σ.val ε)) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCallExpr.lean:52:      ((letChain 0 ms (.app (.var j) ws)).instR σ.val) (rangeTy σ.val b)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCallExpr.lean:66:  apply sequence_instR hA hms ?_ (hb.declared.sameTypes hR.types)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCallExpr.lean:67:  rw [comp_app_instR, val_var_instR]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCallExpr.lean:71:    {D : Declarations} (hh : CallHeadTy D B ks Q C Γ f t ds)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCallExpr.lean:89:    ((desugarExpr op p (.call f labels positions args)).instR σ.val)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCallExpr.lean:93:  exact sequence_instR hA hms hg (hb.declared.sameTypes hR.types)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCallExpr.lean:125:      (rangeLocal σ.val Δ) (((desugarExpr op .other f) :: desugarExprs op args).map (Comp.instR σ.val))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCallExpr.lean:127:  have hh := sequence_instR (body := .app (.var as.length)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCallExpr.lean:129:      rw [comp_app_instR, val_var_instR]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCallExpr.lean:132:    ((desugarExpr op p (.call f labels positions args)).instR σ.val)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCallExpr.lean:140:    (hh : CallHeadTy D B ks Q C Γ (.primName b ts [] []) s [])
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCallExpr.lean:151:      (rangeLocal σ.val Δ) ([desugarExpr op .other lhs, desugarExpr op .other rhs].map (Comp.instR σ.val))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCallExpr.lean:160:    (hh : CallHeadTy D B ks Q C Γ (.primName b ts [] []) s [])
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCallExpr.lean:169:      (rangeLocal σ.val Δ) ([desugarExpr op .other e0].map (Comp.instR σ.val))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:59:theorem rangeTel_norm (rs : List RangeExpr) (t : Tel) : Tel.norm (rangeTel rs t) = Tel.instR rs t := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:61:  | nil => simp [rangeTel, Tel.instR, Tel.substRAt, Tel.mapRanges]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:91:    Tel.norm (rangeTel rs (openRangeTel xs t)) = Tel.instR (xs.map (closeRange rs)) t := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:93:  exact openRangeTel_instR hx hr ht
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:98:  simpa only [openRangeTel, List.map_nil, Tel.instR, Tel.substRAt, Tel.mapRanges, rangeAt_nil,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:108:      ((Val.prim b ts es xs).instR σ.val)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:114:  have ht : instantiatedTel (Tel.instR (xs.map (closeRange σ.val)) s.tel)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:120:  have he : (Val.prim b ts es xs).instR σ.val =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:128:      simp only [Val.instR_nil]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:133:      simpa [hσ, Val.instR, Val.substR, Val.mapRangesN, rangeTy, rangeEff, Ty.instR,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:134:        Ty.substRAt, Eff.instR, Eff.substRAt, mapIx_rangeAt] using
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:146:      ((Val.op o ts).instR σ.val)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:158:  have he : (Val.op o ts).instR σ.val = .op o (ts.map (rangeTy σ.val)) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:174:      ((Val.fnRef f ts es xs).instR σ.val)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:180:      Tel.instR (xs.map (closeRange σ.val)) fd.tel := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:191:      simp only [List.map_cons, Refinement.Def.instTel, htel, Tel.instR_eq_bind]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:206:  have he : (Val.fnRef f ts es xs).instR σ.val =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:213:      simp only [Val.instR_nil]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:218:      simpa [hσ, Val.instR, Val.substR, Val.mapRangesN, rangeTy, rangeEff, Ty.instR,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:219:        Ty.substRAt, Eff.instR, Eff.substRAt, mapIx_rangeAt] using
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:224:theorem CallHeadTy.app_value {P B ks Q C Γ Φ f t ds v dl} {D : Declarations}
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:225:    (h : CallHeadTy D B ks Q C Γ f t ds) (hd : directCallee f = some (.app v dl))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:227:    HasTypeVQ P B StoreTy.empty Q C (rangeCtx σ.val Γ) Φ (v.instR σ.val)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:259:    simpa only [rangeTy, rangeTel, Ty.instR, Ty.substRAt, Ty.mapRanges, Ty.rawMapRanges,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:260:      Ty.norm, Tel.instR, Tel.substRAt, Tel.mapRanges, Tel.norm_idem] using h.V_Normal
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:267:    simp only [rangeTy, rangeTel, Ty.instR, Ty.substRAt, Ty.mapRanges, Ty.rawMapRanges,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:268:      Ty.norm, Ty.norm_foldFn, Tel.instR, Tel.substRAt, Tel.mapRanges, Tel.norm_idem]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:271:    (hh : CallHeadTy D B ks Q C Γ e t []) (hd : directCallee e = some (.app v []))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:277:    ((desugarExpr op p e).instR σ.val) (rangeTy σ.val (.dependentFn t)) (rangeEff σ.val Eff.empty) _
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:278:  rw [he, rangeEff_empty, comp_ret_instR]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:283:    (hh : CallHeadTy D B ks Q C Γ f t ds) (hd : directCallee f = some (.app v dl))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:291:      ((((CallHead.app v dl).rename (· + k)).apply ws).instR σ.val)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:301:  simp only [CallHead.rename, CallHead.apply, comp_app_instR, ← shiftIndex_add,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:302:    OpenRangeRename.val_instR_shift]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:324:      ((((CallHead.meth d.toVal m ss es (DictEv.toValList us) xs).rename (· + k)).apply ws).instR σ.val)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:329:      Tel.instR (xs.map (closeRange σ.val)) ms.tel := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:337:      simp only [List.map_cons, MethSig.instTel, Tel.instR_eq_bind]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:370:  simp only [CallHead.rename, CallHead.apply, comp_meth_instR_ranges, Surface.renameTy_add, Surface.renameEff_add]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:371:  have hdRename : (d.toVal.rename (· + k)).instR σ.val = (d.toVal.instR σ.val).rename (· + k) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:372:    simpa only [shiftIndex_add] using OpenRangeRename.val_instR_shift d.toVal σ.val k 0
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:393:      ((((CallHead.meth d.toVal m ss es (DictEv.toValList us)).rename (· + k)).apply ws).instR σ.val)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:411:      ((((CallHead.external f ts).rename (· + k)).apply ws).instR σ.val)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:432:  have hec : (Comp.externalCall f [] ws).instR σ.val = .externalCall f [] (ws.map (Val.instR σ.val)) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:436:      simp only [Comp.instR, Comp.substR, Comp.mapRangesN, List.map_nil, vals_mapRangesN_eq_map]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:441:theorem CallHeadTy.glue_core {P B ks Q C Γ Γ0 k0 Γ' Φ' L k f t ds h ws r e b ε}
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:443:    (hh : CallHeadTy D B ks Q C Γ f t ds) (hd : directCallee f = some h)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:451:      (((h.rename (· + k)).apply ws).instR σ.val) (rangeTy σ.val b) (rangeEff σ.val ε) (rangeLocal σ.val L) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCollections.lean:8:theorem collection_list_instR (rs : List RangeExpr) (vs : List Val) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCollections.lean:9:    (Val.list vs).instR rs = .list (vs.map (Val.instR rs)) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCollections.lean:15:    induction vs <;> simp_all [Val.mapRangesListN, Val.instR, Val.substR]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCollections.lean:17:theorem collection_boundVars_instR (rs : List RangeExpr) (n : Nat) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCollections.lean:18:    (boundVars n).map (Val.instR rs) = boundVars n := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCollections.lean:19:  simp only [boundVars, List.map_map, Function.comp_def, val_var_instR]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCollections.lean:26:      (rangeLocal σ.val Δ) ((desugarExprs op es).map (Comp.instR σ.val))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCollections.lean:29:      (liftMany as.length Φ) ((boundVars as.length).map (Val.instR σ.val))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCollections.lean:41:  apply sequence_instR hA hms
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCollections.lean:42:  · rw [comp_ret_instR, collection_list_instR]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCollections.lean:56:      (rangeLocal σ.val Δ) ((desugarExprs op es).map (Comp.instR σ.val))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCollections.lean:59:      (liftMany as.length Φ) ((boundVars as.length).map (Val.instR σ.val))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCollections.lean:87:  apply sequence_instR hA hms
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCollections.lean:88:  · rw [comp_ret_instR, collection_list_instR, collection_boundVars_instR]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCollections.lean:90:    simp only [collection_boundVars_instR, rangeTy_shiftV] at hvs
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCollections.lean:113:      (rangeLocal σ.val Δ) ((desugarExprs op es).map (Comp.instR σ.val))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCollections.lean:126:      (rangeLocal σ.val Δ) ((desugarExprs op es).map (Comp.instR σ.val))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:17:theorem constructor_instR (rs : List RangeExpr) (c : ConName) (ts : List Ty) (vs : List Val) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:18:    (Val.con c ts vs).instR rs = .con c (ts.map (rangeTy rs)) (vs.map (Val.instR rs)) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:24:    induction vs <;> simp_all [Val.mapRangesListN, Val.instR, Val.substR]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:34:  simp only [ExprCore, desugarExpr, comp_ret_instR, constructor_instR,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:63:      ((Val.con c (shiftTs as.length ts) vs).instR σ.val)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:72:  rw [constructor_instR, shiftTs_rangeTy]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:90:      (rangeLocal σ.val Δ) (ms.map (Comp.instR σ.val))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:93:      ((letChain 0 ms (.ret (.con c (shiftTs as.length ts) vs))).instR σ.val)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:95:  apply sequence_instR hA hms
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:96:  · rw [comp_ret_instR]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:110:      (rangeLocal σ.val Δ) ((desugarExprs op args).map (Comp.instR σ.val))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:129:      (rangeLocal σ.val Δ) ((desugarExprs op args).map (Comp.instR σ.val))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:155:  have hm : (desugarExpr op p (.conValue c ts names ps)).instR σ.val =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:157:        ((Comp.ret (.con c (shiftTs ps.length ts) (boundVars ps.length))).instR σ.val)) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:161:      simp only [desugarExpr, Comp.instR_nil, hr, List.map_id]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:166:  rw [hideBuilders_empty, comp_ret_instR, constructor_instR, shiftTs_rangeTy]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:187:      (rangeLocal σ.val Δ) ((desugarExprs op args).map (Comp.instR σ.val))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:217:  have hto := toTerm_instR
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:224:  apply sequence_instR hA hms
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:225:  · rw [comp_ret_instR, rangeTy_shiftV]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:242:      ((Val.con c ts vs).instR σ.val) (rangeTy σ.val (.data cd.data ts)) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:250:  rw [constructor_instR, rangeTy_data]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:262:  | cons r rs => exact (h.instR hp (r :: rs)).sameTypes hR.types
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:269:  | cons r rs => exact (h.instR hp (r :: rs)).sameTypes hR.types
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:283:      (rangeLocal σ.val Δ) ((desugarExprs op args).map (Comp.instR σ.val))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:289:        (recordUpdateValues c n positions (boundVars as.length))).instR σ.val)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:304:          (recordUpdateValues c n positions (boundVars as.length))))]).instR σ.val =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:307:          (recordUpdateValues c n positions (boundVars as.length))).instR σ.val))] := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:309:  simp only [ExprCore, desugarExpr, hlen, hbn, comp_let_instR, letChain_instR, hshape]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:315:        (recordUpdateValues c n positions (boundVars as.length))).instR σ.val))])
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:361:      (rangeLocal σ.val Δ) ((desugarExprs op args).map (Comp.instR σ.val))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:396:      (rangeLocal σ.val Δ) ((desugarExprs op args).map (Comp.instR σ.val))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:416:      (recordUpdateValues c n positions (boundVars as.length))).instR σ.val)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:441:  have hto := toTerm_instR
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceConstructors.lean:463:      (rangeLocal σ.val Δ) ((desugarExprs op args).map (Comp.instR σ.val))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceControl.lean:35:  | cons r rs => exact (h.sameTypes hR.types).instR (r :: rs)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceControl.lean:42:theorem ite_instR (m n : Comp) (rs : List RangeExpr) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceControl.lean:43:    (Comp.ite (.var 0) m n).instR rs = .ite (.var 0) (m.instR rs) (n.instR rs) := by cases rs <;> rfl
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceControl.lean:51:      (((desugarBlock op p body).rename (· + 1)).instR rs)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceControl.lean:55:  simpa only [← shiftIndex_add, OpenRangeRename.comp_instR_shift] using hh
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceControl.lean:77:  simpa only [ExprCore, desugarExpr, comp_let_instR, ite_instR] using hh
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceControl.lean:107:    have hm : (desugarBlock op p (.last .unit)).instR σ.val = .ret (.const .unit) := by cases σ.val <;> rfl
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceControl.lean:120:private theorem unguarded_instR (arms : List Arm) (rs : List RangeExpr) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceControl.lean:121:    unguardedPats (Arm.instRList rs arms) = unguardedPats arms := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceControl.lean:130:        cases guard <;> simp only [Arm.instRList, Arm.mapRangesListN, unguardedPats] at ih ⊢
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceControl.lean:133:private theorem match_instR (arms : List Arm) (rs : List RangeExpr) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceControl.lean:134:    (Comp.match (.var 0) arms).instR rs = .match (.var 0) (Arm.instRList rs arms) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceControl.lean:144:      (Arm.instRList σ.val (desugarArms op p arms)) (rangeTy σ.val (a.shiftV 1 0))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceControl.lean:154:      (Arm.instRList σ.val (desugarArms op p arms)) ((rangeTy σ.val a).shiftV 1 0)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceControl.lean:162:    | cons r rs => exact ((hex.instR hp (r :: rs)).exhaustive.sameTypes hR.types)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceControl.lean:164:      (unguardedPats (Arm.instRList σ.val (desugarArms op p arms))) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceControl.lean:165:    rw [unguarded_instR, unguardedPats_desugarArms]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceControl.lean:184:  simpa only [ExprCore, desugarExpr, comp_let_instR, match_instR] using hh
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceDict.lean:30:    simpa only [rangeTy, Ty.instR, Ty.substRAt, Ty.subst, Ty.substAt_norm_source,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceDict.lean:50:    (match rs with | [] => vs | _ => Val.mapRangesListN (rangeAt 0 rs) vs) = vs.map (Val.instR rs) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceDict.lean:56:    | cons v vs ih => simp only [Val.mapRangesListN, List.map_cons, Val.instR, Val.substR] at ih ⊢; rw [ih]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceDict.lean:58:theorem val_dict_instR (rs : List RangeExpr) (i : ImplName) (ts : List Ty) (vs : List Val) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceDict.lean:59:    (Val.dict i ts vs).instR rs = .dict i (ts.map (rangeTy rs)) (vs.map (Val.instR rs)) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceDict.lean:63:    have hv : Val.instR [] = id := by funext v; exact Val.instR_nil v
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceDict.lean:64:    simp only [Val.instR_nil, ht, hv, List.map_id]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceDict.lean:66:    simp only [Val.instR, Val.substR, Val.mapRangesN]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceDict.lean:70:theorem val_super_instR (rs : List RangeExpr) (v : Val) (cl : ClassName) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceDict.lean:71:    (Val.super v cl).instR rs = .super (v.instR rs) cl := by cases rs <;> rfl
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceDict.lean:73:theorem val_var_instR (rs : List RangeExpr) (i : Nat) : (Val.var i).instR rs = .var i := by cases rs <;> rfl
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceDict.lean:78:      HasTypeVQ P B StoreTy.empty Q C (rangeCtx σ.val Γ) Φ (d.toVal.instR σ.val) (rangeTy σ.val a) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceDict.lean:91:      simp only [DictEv.toVal, val_dict_instR, rangeTy_dict, rangeTy_subst_closed σ.val is.target hclosed ts]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceDict.lean:100:      simp only [DictEv.toVal, val_var_instR, rangeTy_dict]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceDict.lean:104:      simp only [DictEv.toVal, val_var_instR, rangeTy_dict]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceDict.lean:108:      simp only [DictEv.toVal, val_super_instR, rangeTy_dict]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceDict.lean:114:        ((Surface.DictEv.toValList ds).map (Val.instR σ.val)) (as.map (rangeTy σ.val)) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceExternal.lean:7:private theorem external_value_instR (rs : List RangeExpr) (f : ExternalFunctionId) (ts : List Ty) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceExternal.lean:8:    (Val.externalRef f ts).instR rs = .externalRef f (ts.map (rangeTy rs)) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceExternal.lean:36:  rw [desugarExpr, comp_ret_instR, external_value_instR, rangeEff_empty]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceFormation.lean:89:    have ha := Surface.instR_annotation h.wf h.sorted h.declared (hr ▸ σ.property.1)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceFormation.lean:117:    simp only [rangeEff, Eff.instR, Eff.substRAt, Eff.mapRanges, Eff.rawMapRanges, Eff.empty,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceFormation.lean:131:    ((desugarExpr op p e).instR rs) (rangeTy rs a) (rangeEff rs ε) (rangeLocal rs Δ)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceFormation.lean:138:    ((desugarBlock op p body).instR rs) (rangeTy rs a) (rangeEff rs ε) (rangeLocal rs Δ)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceFormation.lean:143:  have hm : (Comp.ret (.const c)).instR rs = .ret (.const c) := by cases rs <;> rfl
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceFormation.lean:151:  have hm : (Comp.ret (.var i)).instR rs = .ret (.var i) := by cases rs <;> rfl
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceHandlers.lean:13:  | cons r rs => exact (Eff.instR_eq_bind _ _).trans ((Eff.bind_union _ _ _).trans
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceHandlers.lean:14:      (by rw [← Eff.instR_eq_bind, ← Eff.instR_eq_bind]; rfl))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceHandlers.lean:20:  | cons r rs => simpa only [rangeEff, Eff.instR_eq_bind] using h.bind (.rangesOnly (r :: rs))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceHandlers.lean:142:    simp only [rangeEff, rangeTy, Eff.instR, Eff.substRAt, Eff.mapRanges, Eff.singleFail,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceHandlers.lean:144:      Order.sortUnique, Order.insertUnique, Ty.instR, Ty.substRAt, Ty.mapRanges, Ty.norm_idem]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceHandlers.lean:149:theorem clauses_instR_ops (rs : List RangeExpr) (cs : List Clause) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceHandlers.lean:150:    (Clause.instRList rs cs).map Clause.op = cs.map Clause.op := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceHandlers.lean:156:    | cons c cs ih => cases c <;> simp only [Clause.instRList, Clause.mapRangesListN, List.map_cons, Clause.op] at ih ⊢ <;> rw [ih]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceHandlers.lean:158:theorem handled_instR_clauses (rs : List RangeExpr) (P : Refinement.Program) (B : Builtins) (cs : List Clause) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceHandlers.lean:159:    handled P B (Clause.instRList rs cs) = handled P B cs := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceHandlers.lean:160:  have hh : handles (Clause.instRList rs cs) = handles cs := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceHandlers.lean:162:    have h1 : (Clause.instRList rs cs).any (fun c => c.op == o) =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceHandlers.lean:163:        ((Clause.instRList rs cs).map Clause.op).any (· == o) := by simp [List.any_map, Function.comp_def]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceHandlers.lean:165:    simp only [handles, h1, h2, clauses_instR_ops]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceHandlers.lean:200:private theorem handler_handle_instR (rs : List RangeExpr) (m : Comp) (cs : List Clause) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceHandlers.lean:201:    (Comp.handle m cs).instR rs = .handle (m.instR rs) (Clause.instRList rs cs) := by cases rs <;> rfl
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceHandlers.lean:208:      (rangeEff σ.val εb) (Clause.instRList σ.val (desugarClauses op cs)) (rangeTy σ.val t)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceHandlers.lean:212:  rw [desugarExpr, handler_handle_instR]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceHandlers.lean:217:  simpa only [handled_instR_clauses, handled_desugarClauses hR] using hs'
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceHandlers.lean:219:private theorem handler_fail_instR (rs : List RangeExpr) (a : Ty) (m : Comp) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceHandlers.lean:220:    Clause.instRList rs [.fail a m] = [.fail (rangeTy rs a) (m.instR rs)] := by cases rs <;> rfl
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceHandlers.lean:246:  rw [desugarExpr, handler_handle_instR, handler_fail_instR, rangeEff_union]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceHandlers.lean:255:    (rangeEff rs eb) (Clause.instRList rs (desugarClauses op cs)) (rangeTy rs t) (rangeEff rs e) (rangeLocal rs Δ)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceHandlers.lean:259:  have hn : Clause.instRList rs [] = [] := by cases rs <;> rfl
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceHandlers.lean:265:def ClauseSyntax (sg : OpSig) : Prop :=
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceHandlers.lean:279:    (hs : ClauseSyntax sg) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceHandlers.lean:313:private theorem handler_clauses_cons_instR (rs : List RangeExpr) (o : OpRef) (n k : Nat) (m : Comp) (cs : List Clause) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceHandlers.lean:314:    Clause.instRList rs (.mk o n k m :: cs) = .mk o n k (m.instR rs) :: Clause.instRList rs cs := by cases rs <;> rfl
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceHandlers.lean:316:theorem clauses_cons_core {D : Declarations} {P B ks op Q Δ C Γ Φ R eb o n ntys body cs t e sg ndicts}
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceHandlers.lean:320:    (hs : ClauseSyntax sg)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceHandlers.lean:334:  rw [desugarClauses, handler_clauses_cons_instR]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceNamedValues.lean:8:theorem lam_instR (rs : List RangeExpr) (ns : List String) (ps : List Ty) (body : Comp) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceNamedValues.lean:9:    (Val.lam ns ps body).instR rs = .lam ns (ps.map (rangeTy rs)) (body.instR rs) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceNamedValues.lean:17:    {D : Declarations} (hh : CallHeadTy D B ks Q C Γ f t ds)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceNamedValues.lean:39:  rw [he, comp_ret_instR, lam_instR, rangeTy_fn, rangeEff_empty]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceNamedValues.lean:52:      simp only [rangeEff, rangeTy, Eff.singleFail, Eff.instR, Eff.substRAt, Eff.mapRanges,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceNamedValues.lean:53:        Eff.rawMapRanges, mapRangesTys, Eff.norm, Ty.normTys, Ty.instR, Ty.substRAt, Ty.mapRanges]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceNamedValues.lean:64:  have hm : (Val.raise t e).instR σ.val = .raise (rangeTy σ.val t) (rangeTy σ.val e) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceNamedValues.lean:67:  rw [desugarExpr, comp_ret_instR, hm, rangeTy_fn, hsingle, rangeEff_empty]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfacePartial.lean:13:    ((fixedComps op args).map (Comp.instR rs)) (as.map (rangeTy rs)) (rangeEff rs ε)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfacePartial.lean:22:      (ms.map (Comp.instR rs)) (as.map (rangeTy rs)) (rangeEff rs ε)) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfacePartial.lean:25:      ((ms.map (Comp.rename (· + ps.length))).map (Comp.instR rs))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfacePartial.lean:30:    OpenRangeRename.comp_instR_shift] using hh
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfacePartial.lean:34:    (hh : CallHeadTy D B ks Q C Γ f t ds)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfacePartial.lean:74:        (desugarHoleArgs op args.holeTypes.length args)).instR σ.val)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfacePartial.lean:80:    apply sequence_instR hA hcs
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfacePartial.lean:84:  simp only [ExprCore, desugarExpr, hholes, ite_false, holeLam_shift, comp_ret_instR, lam_instR,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfacePartial.lean:125:theorem dependentLam_instR (rs : List RangeExpr) (t : Tel) (body : Comp) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfacePartial.lean:126:    (Val.dependentLam t body).instR rs = .dependentLam (rangeTel rs t) (body.instR rs) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfacePartial.lean:131:    (hh : CallHeadTy D B ks Q C Γ f t ds)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfacePartial.lean:175:        (desugarHoleArgs op args.holeTypes.length args)).instR σ.val)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfacePartial.lean:180:    apply sequence_instR (R := some ret) hA hcs
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfacePartial.lean:183:  simp only [ExprCore, desugarExpr, hholes, ite_false, holeLam_dependent hdep, comp_ret_instR, rangeEff_empty]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfacePartial.lean:185:  rw [dependentLam_instR]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfacePartial.lean:218:      (((desugarExpr op .other f).rename (· + args.holeTypes.length)).instR σ.val)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfacePartial.lean:223:      (((fixedComps op args).map (Comp.rename (· + args.holeTypes.length))).map (Comp.instR σ.val))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfacePartial.lean:229:        (desugarHoleArgs op args.holeTypes.length args)).instR σ.val)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfacePartial.lean:262:    List.length_map, hl, comp_let_instR, letChain_instR]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfacePartial.lean:268:      (args.argVals (1 + as.length)) (.const .unit))).instR σ.val)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfacePartial.lean:273:      List.singleton_append, Nat.add_comm 1, comp_app_instR, val_var_instR,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfacePartial.lean:281:      (((desugarExpr op .other f).rename (· + ps.length)).instR rs)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfacePartial.lean:288:    OpenRangeRename.comp_instR_shift] using hh'
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfacePartial.lean:323:  simp only [ExprCore, desugarExpr, hholes, ite_false, holeLam_shift, comp_ret_instR, lam_instR,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfacePartial.lean:365:  simp only [ExprCore, desugarExpr, hholes, ite_false, holeLam_dependent hdep, comp_ret_instR, rangeEff_empty]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfacePartial.lean:367:  rw [dependentLam_instR]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfacePartialCon.lean:54:          (shiftTs (args.holeTypes.length + (argEvals (desugarHoleArgs op args.holeTypes.length args)).length) ts) vs))).instR σ.val)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfacePartialCon.lean:59:    apply sequence_instR hA hcs
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfacePartialCon.lean:60:    · rw [comp_ret_instR]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfacePartialCon.lean:64:  simp only [ExprCore, desugarExpr, comp_ret_instR, lam_instR, rangeTy_fn, rangeEff_empty]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfacePipe.lean:8:    {D : Declarations} (hh : CallHeadTy D B ks Q C Γ f t ds)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfacePipe.lean:66:    {D : Declarations} (hpv : rhs.PipeValue) (hh : CallHeadTy D B ks Q C Γ rhs t ds)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:38:    | .E_Op hh => exact head_expr_core hh rfl rfl hR σ
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:44:    | .E_OpDicts hh hn ha hv hl hc =>
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:95:      simpa only [ExprCore, desugar_predicateCall hvalue, comp_app_instR, List.map_cons, List.map_nil] using hresult
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:103:      simpa only [ExprCore, desugar_predicateProject hvalue, comp_app_instR, List.map_cons, List.map_nil] using hresult
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:196:        (rangeLocal σ.val Δ) ((desugarExprs op es).map (Comp.instR σ.val))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:206:        (rangeLocal σ.val Δ) ((fixedComps op args).map (Comp.instR σ.val))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:225:  theorem HasClausesQ.desugar {D B ks op Q Δ C Γ Φ R eb cs t ε}
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:226:      (h : HasClausesQ D B ks op Q Δ C Γ Φ R eb cs t ε) (hR : D.Realizes P)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:234:      simpa only [ClausesCore, hr, rangeCtx, rangeTy, rangeEff, rangeLocal, Clause.instRList, show rangeTy [] = id from rfl, Option.map_id, id_eq] using
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:235:        Benitoite.Release.Refinement.Surface.HasClausesQ.desugar hclosed hR hA
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:237:      exact clauses_cons_core hR hA σ ha hs hn hc hk hw hsyntax (hb.desugar hR hA σ) (hr.desugar hR hA σ)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:261:      ((desugarBlock op .tail body).instR σ.val) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:277:    simpa only [rangeCtx, rangeTel, Comp.instR_nil] using h.desugar_at hR hA ⟨[], hr⟩
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:9:theorem CallHeadTy.direct {D Q C Γ f t ds} (h : CallHeadTy D B ks Q C Γ f t ds) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:619:        exact Surface.HasClausesQ.scoped_ranges h hs)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:713:theorem HasClausesQ.scoped {nr : Nat} {D op Q Δ C Γ Φ R εb cs t ε ne}
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:714:    (h : HasClausesQ D B ks op Q Δ C Γ Φ R εb cs t ε) (hs : cs.Scoped C.length ne Γ.length (nr := nr)) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:718:  | .closed _ h => exact Surface.HasClausesQ.scoped_ranges h hs
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:720:    refine ⟨?_, HasClausesQ.scoped (nr := nr) hrest hs.2⟩
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSequence.lean:29:theorem comp_let_instR (rs : List RangeExpr) (m n : Comp) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSequence.lean:30:    (Comp.letIn m n).instR rs = .letIn (m.instR rs) (n.instR rs) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSequence.lean:33:theorem comp_ret_instR (rs : List RangeExpr) (v : Val) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSequence.lean:34:    (Comp.ret v).instR rs = .ret (v.instR rs) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSequence.lean:37:theorem comp_app_instR (rs : List RangeExpr) (v : Val) (vs : List Val) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSequence.lean:38:    (Comp.app v vs).instR rs = .app (v.instR rs) (vs.map (Val.instR rs)) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSequence.lean:44:    induction vs <;> simp_all [Val.mapRangesListN, Val.instR, Val.substR]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSequence.lean:47:theorem comp_meth_instR_ranges (rs : List RangeExpr) (d : Val) (m : MethName) (ts : List Ty)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSequence.lean:49:    (Comp.meth d m ts es vs xs).instR rs =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSequence.lean:50:      .meth (d.instR rs) m (ts.map (rangeTy rs)) (es.map (rangeEff rs))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSequence.lean:51:        (vs.map (Val.instR rs)) (xs.map (fun ix => ix.inst rs)) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSequence.lean:58:    simp only [Comp.instR, Comp.substR, Comp.mapRangesN, vals_mapRangesN_eq_map]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSequence.lean:61:theorem comp_meth_instR (rs : List RangeExpr) (d : Val) (m : MethName) (ts : List Ty)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSequence.lean:63:    (Comp.meth d m ts es vs).instR rs =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSequence.lean:64:      .meth (d.instR rs) m (ts.map (rangeTy rs)) (es.map (rangeEff rs)) (vs.map (Val.instR rs)) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSequence.lean:70:    simp only [Comp.instR, Comp.substR, Comp.mapRangesN, vals_mapRangesN_eq_map]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSequence.lean:73:theorem letChain_instR (rs : List RangeExpr) (depth : Nat) (ms : List Comp) (body : Comp) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSequence.lean:74:    (letChain depth ms body).instR rs = letChain depth (ms.map (Comp.instR rs)) (body.instR rs) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSequence.lean:78:    simp only [letChain, List.map_cons, comp_let_instR, ih, ← shiftIndex_add,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSequence.lean:79:      OpenRangeRename.comp_instR_shift]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSequence.lean:81:theorem sequence_instR {P B Q C Γ Φ L ms as body b ε rs} {R : Option Ty}
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSequence.lean:84:      (rangeLocal rs L) (ms.map (Comp.instR rs)) (as.map (rangeTy rs)) (rangeEff rs ε))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSequence.lean:86:      ((R.map (Ty.shiftV as.length 0)).map (rangeTy rs)) (body.instR rs)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSequence.lean:91:      ((letChain 0 ms body).instR rs) (rangeTy rs b) (rangeEff rs ε) (rangeLocal rs L) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSequence.lean:92:  rw [letChain_instR]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSequence.lean:100:      (m.instR rs) (rangeTy rs a) (rangeEff rs ε) (rangeLocal rs L))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSequence.lean:102:      ((R.map (Ty.shiftV 1 0)).map (rangeTy rs)) (n.instR rs) (rangeTy rs (b.shiftV 1 0))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSequence.lean:106:      ((Comp.letIn m n).instR rs) (rangeTy rs b) (rangeEff rs ε) (rangeLocal rs L) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSequence.lean:107:  rw [comp_let_instR]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSpreadInterp.lean:11:    (hh : CallHeadTy D B ks Q C Γ f t ds) (hd : directCallee f = some h) (hR : D.Realizes P)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSpreadInterp.lean:14:      ((spreadFinish (h.rename (· + k)) before s after).instR σ.val)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSpreadInterp.lean:19:    rw [spreadFinish, comp_ret_instR]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSpreadInterp.lean:48:    (hh : CallHeadTy D B ks Q C Γ0 (.primName b [] [] []) tadd []) (hR : D.Realizes P)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSpreadInterp.lean:51:      ((joinStringFrom op depth left rest).instR σ.val) (.base .string) (rangeEff σ.val e) (rangeLocal σ.val L) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSpreadInterp.lean:73:      ((joinStringParts op acc).instR σ.val) (.base .string) (rangeEff σ.val e) (rangeLocal σ.val L) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSpreadInterp.lean:76:    rw [joinStringParts, comp_ret_instR]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSpreadInterp.lean:77:    have hv : (Val.const (.string "")).instR σ.val = .const (.string "") := by cases σ.val <;> rfl
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSpreadInterp.lean:81:    rw [joinStringParts, joinStringFrom, comp_ret_instR]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSpreadInterp.lean:92:      ((interpolate op ps vs ((directHeads fs).map (CallHead.rename (· + k))) acc).instR σ.val)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSpreadInterp.lean:134:  apply sequence_instR hA hms ?_ (by trivial)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSpreadInterp.lean:138:    {D : Declarations} (hh : CallHeadTy D B ks Q C Γ f t ds)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSpreadInterp.lean:152:      ((desugarExprs op before ++ desugarExpr op .other s :: desugarExprs op after).map (Comp.instR σ.val))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceSpreadInterp.lean:168:  apply sequence_instR hA hsource ?_ (ha.declared.sameTypes hR.types)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:141:    simpa only [rangeTy, Ty.instR, Ty.substRAt, Ty.mapRanges, Ty.norm_idem,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:146:    (desugarExpr op p (.tryResult [u, et] ok err e)).instR rs =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:147:      .letIn ((desugarExpr op .other e).instR rs)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:150:  simp only [desugarExpr, comp_let_instR]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:185:      have hv := (hex.instR hc (r :: rs)).sameTypes hR.types
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:198:    (desugarExpr op p (.tryOption [u] someCon noneCon e)).instR rs =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:199:      .letIn ((desugarExpr op .other e).instR rs)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:202:  simp only [desugarExpr, comp_let_instR]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:237:      have hv := (hex.instR hc (r :: rs)).sameTypes hR.types
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:283:private theorem die_outer_instR (m failure : Comp) (ok failed : Pat) (rs : List RangeExpr) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:284:    (Comp.letIn m (.match (.var 0) [mkArm ok (.ret (.var 0)), mkArm failed failure])).instR rs =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:285:      .letIn (m.instR rs) (.match (.var 0) [mkArm ok (.ret (.var 0)), mkArm failed (failure.instR rs)]) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:301:    have hx := (h.instR hp (r :: rs)).sameTypes hR.types
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:313:    (hh : CallHeadTy D B ks Q C Γ (.primName exit [t] [] []) tx [])
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:333:      ((dieFailure t exit 1 (.ret (.const (.string "expected a value, got Option.None"))) none).instR σ.val)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:336:    have hcause : (Comp.ret (.const (.string "expected a value, got Option.None"))).instR σ.val =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:338:    simp only [dieFailure, comp_let_instR, hcause]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:352:  simpa only [ExprCore, desugarExpr, die_outer_instR] using hm
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:363:    (hh : CallHeadTy D B ks Q C Γ (.primName exit [t] [] []) tx [])
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:391:        (some (desugarExpr op .other m))).instR σ.val)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:394:    have hcause : ((Comp.ret (.const (.string "expected a value, got Option.None"))).rename (· + 1)).instR σ.val =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:396:    simp only [dieFailure, comp_let_instR, hcause]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:398:    · rw [(show (fun x => x + 1) = shiftIndex 1 0 from (shiftIndex_add 1).symm), OpenRangeRename.comp_instR_shift]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:414:  simpa only [ExprCore, desugarExpr, die_outer_instR] using hm
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:424:    (hh1 : CallHeadTy D B ks Q C Γ (.methName dict showMethod [] [] [] [] []) ts [])
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:429:    (hh : CallHeadTy D B ks Q C Γ (.primName exit [t] [] []) tx [])
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:456:      ((dieFailure t exit 2 (.meth (dict.toVal.rename (· + 2)) showMethod [] [] [.var 0]) none).instR σ.val)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:462:      dieFailure, comp_let_instR]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:479:  simpa only [ExprCore, desugarExpr, die_outer_instR] using hm
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:490:    (hh1 : CallHeadTy D B ks Q C Γ (.methName dict showMethod [] [] [] [] []) ts [])
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:495:    (hh : CallHeadTy D B ks Q C Γ (.primName exit [t] [] []) tx [])
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:529:        (some (desugarExpr op .other m))).instR σ.val)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:535:      dieFailure, comp_let_instR]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:537:    · rw [(show (fun x => x + 2) = shiftIndex 2 0 from (shiftIndex_add 2).symm), OpenRangeRename.comp_instR_shift]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:561:  simpa only [ExprCore, desugarExpr, die_outer_instR] using hm
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceValues.lean:52:      simpa only [bindParams_single, List.map_cons, List.map_nil, rangeCtx, rangeTy, Ty.instR, Ty.substRAt, Ty.mapRanges] using
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceValues.lean:65:  | cons r rs => simp only [rangeTy, Ty.instR, Ty.substRAt, Ty.mapRanges, Ty.rawMapRanges,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceValues.lean:70:      Tel.bind (Tel.argumentsEnv (v.instR rs)) (rangeTel rs t) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceValues.lean:74:    have he : (Tel.argumentsEnv (v.instR (r :: rs))).values = (Tel.argumentsEnv v).values := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceValues.lean:77:      | zero => exact toTerm_instR v (r :: rs)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceValues.lean:80:      Tel.bind (Tel.argumentsEnv (v.instR (r :: rs))) (Tel.mapRanges (rangeAt 0 (r :: rs)) t)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceValues.lean:84:      Tel.norm ((Tel.rawMapRanges (rangeAt 0 (r :: rs)) t).rawSubstV (Tel.argumentsEnv (v.instR (r :: rs))).values)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceValues.lean:91:      HasTypeVQ P B StoreTy.empty Q C (rangeCtx σ.val Γ) Φ (v.instR σ.val) (rangeTy σ.val a) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceValues.lean:94:      rw [val_var_instR]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceValues.lean:101:      rw [← shiftIndex_add, OpenRangeRename.val_instR_shift]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceValues.lean:108:      rw [val_list_instR, rangeTy_list]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceValues.lean:116:      have hto : (v.instR σ.val).toTerm? = some _ := (toTerm_instR v σ.val).trans ht
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceValues.lean:124:          simp only [hr, rangeTy, Ty.instR, Ty.substRAt, Ty.mapRanges, Ty.rawMapRanges,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceValues.lean:133:      HasTypeEachQ P B StoreTy.empty Q C (rangeCtx σ.val Γ) Φ (vs.map (Val.instR σ.val)) (rangeTy σ.val a) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceValues.lean:145:    HasTypeTelArgsQ P B StoreTy.empty Q C (rangeCtx σ.val Γ) Φ (vs.map (Val.instR σ.val))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceValues.lean:159:        simpa only [hr, rangeTy, rangeEff, Ty.instR, Ty.substRAt, Ty.mapRanges, Ty.rawMapRanges,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceValues.lean:160:          Ty.norm, Ty.normTys, mapRangesTys, Eff.instR, Eff.substRAt, Eff.mapRanges] using hfn'
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceValues.lean:173:    HasTypeVsQ P B StoreTy.empty Q C (rangeCtx σ.val Γ) Φ (vs.map (Val.instR σ.val)) (as.map (rangeTy σ.val)) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceValues.lean:184:    HasTypeEachQ P B StoreTy.empty Q C (rangeCtx σ.val Γ) Φ (vs.map (Val.instR σ.val)) (rangeTy σ.val a) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:27:  | .E_Op .. => cases he
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:28:  | .E_OpDicts .. => cases he
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:119:  | .E_Op .. => cases he
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:120:  | .E_OpDicts .. => cases he
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateProjectionResponse.lean:28:    instantiatedTel (Tel.instR [] projection.signature.tel) types [] =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateProjectionResponse.lean:32:    Tel.instR, Tel.substRAt, Tel.mapRanges, Tel.bind, Tel.rawBind,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateRangeLeaves.lean:13:private theorem sat_instR (S : Benitoite.Release.SummaryTable) (C : List TParam) (a : Ty) (p : TParam)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateRangeLeaves.lean:15:    ModelConstraints.sat S C (a.instR rs) p ↔ ModelConstraints.sat S C a p := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateRangeLeaves.lean:16:  rw [Ty.instR_eq_bind]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateRangeLeaves.lean:35:    StandardScalar.scalarTypeCore (a.instR rs) = StandardScalar.scalarTypeCore a := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateRangeLeaves.lean:36:  cases a <;> simp only [Ty.instR, Ty.substRAt, Ty.mapRanges, Ty.rawMapRanges, Ty.norm,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateRangeLeaves.lean:44:theorem standard_admits_instR (S : Benitoite.Release.SummaryTable) (row : StandardModel.Primitive)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateRangeLeaves.lean:46:    (row.signatureWith (ModelConstraints.sat S)).admits C (ts.map (Ty.instR rs)) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateRangeLeaves.lean:49:    apply ModelConstraints.admits_map (S := S) (f := Ty.instR rs) _ ((form _ _).mp h)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateRangeLeaves.lean:51:    exact (sat_instR S C a p rs).mpr ha
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateRangeLeaves.lean:60:  · change PublicNames.checkAdmits C (ts.map (Ty.instR rs))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateRangeLeaves.lean:61:    rw [show Ty.instR rs = Ty.bind (.rangesOnly rs) from funext fun a => Ty.instR_eq_bind a rs]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateRangeLeaves.lean:65:    (Ty.normTys ts).map (Ty.instR rs) = Ty.normTys (ts.map (fun a => a.instR rs)) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateRangeLeaves.lean:68:    simp only [Function.comp_apply, Ty.instR, Ty.substRAt, Ty.mapRanges,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateRangeLeaves.lean:82:    have ha := standard_admits_instR S row h.admits (r :: rs)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateRangeLeaves.lean:84:    simpa only [show rangeTy (r :: rs) = Ty.instR (r :: rs) from rfl] using ha
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateRangeLeaves.lean:114:    have he : a.norm.instR (r :: rs) = (rangeTy (r :: rs) a).norm := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateRangeLeaves.lean:115:      simp only [rangeTy, Ty.instR, Ty.substRAt, Ty.mapRanges, Ty.norm_rawMapRanges, Ty.norm_idem]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateRangeLeaves.lean:117:    exact sat_instR S C a.norm p (r :: rs)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateRows.lean:73:    instantiatedTel (Tel.instR [] entry.signature.tel) [] [] =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateRows.lean:78:    Tel.instR, Tel.substRAt, Tel.mapRanges,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAdministrativePath.lean:42:    ((accessorDef step.constructor step.declaration step.position constructors).body.instR []).substTy (step.types.map cap.closeTy) [] = getterMatch step := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAdministrativePath.lean:43:  rw [Comp.instR_nil]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean:578:theorem Value.instR {source rows v w} (h : Value source rows v w) (rs : List RangeExpr) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean:579:    Value source rows (v.instR rs) (w.instR rs) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean:584:theorem Code.instR {source rows m n} (h : Code source rows m n) (rs : List RangeExpr) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean:585:    Code source rows (m.instR rs) (n.instR rs) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean:672:theorem OptionalValue.instR {source rows v w} (h : OptionalValue source rows v w) (rs : List RangeExpr) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean:673:    OptionalValue source rows (v.map (Val.instR rs)) (w.map (Val.instR rs)) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean:676:  | some h => exact .some (h.instR rs)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean:678:theorem Slots.instR {source rows vs ws} (h : Slots source rows vs ws) (rs : List RangeExpr) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean:679:    Slots source rows (vs.map (Option.map (Val.instR rs))) (ws.map (Option.map (Val.instR rs))) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean:682:  | cons h g => exact .cons (h.instR rs) (Slots.instR g rs)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean:684:theorem Captures.instR {source rows cap cap'} (h : Captures source rows cap cap') (rs : List RangeExpr) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean:685:    Captures source rows (cap.instR rs) (cap'.instR rs) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean:690:    | mk h => exact .mk (h.instR (r :: rs))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean:692:theorem ClosedCode.instR {source rows q r} (h : ClosedCode source rows q r) (rs : List RangeExpr) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean:693:    ClosedCode source rows (q.instR rs) (r.instR rs) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean:698:    | mk hc hcode => exact .mk (hc.instR (s :: rs)) (hcode.instR (s :: rs))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationBackward.lean:623:      (.run (.mk ((Captures.mk Slots.nil).extendMany closedA) ((hd.body.instR _).substTy 0 _ _)) hk.markPush hμ)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationBackward.lean:624:      ⟨ClosureAvoid.mk.mpr ⟨(CaptureAvoid.empty _).extendMany argsAvoid,(bodyAvoid.instR _).substTy 0 _ _⟩,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationBackward.lean:803:  case E_Op =>
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationBackward.lean:814:    exact setting.back typed (.E_Op (q := .mk cap' (.app g ws))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationBackward.lean:816:      (.E_Op (q := .mk cap (.app f vs)) (by change Comp.app (closeVal cap f) (closeVals cap vs) = _; rw [sourceF])
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationBackward.lean:818:      (.run (.mk (hcapRel.extendMany (closedA.append (.cons (.location _) .nil))) ((clauseRel.body.instR _).substTy 0 _ []))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationBackward.lean:822:          ((clausesAvoid.find_body sourceFound).instR _).substTy 0 _ _⟩,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationBackward.lean:825:  case E_OpFail =>
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationBackward.lean:841:      exact setting.back typed (.E_OpFail (q := .mk cap' (.app g ws))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationBackward.lean:843:        (.E_OpFail (q := .mk cap (.app f vs)) (by change Comp.app (closeVal cap f) (closeVals cap vs) = _; rw [sourceF,sourceA])
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationBackward.lean:851:  case E_OpPrim =>
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationBackward.lean:861:    exact setting.back typed (.E_OpPrim (q := .mk cap' (.app g ws))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationBackward.lean:863:      (.E_OpPrim (q := .mk cap (.app f vs)) (by change Comp.app (closeVal cap f) (closeVals cap vs) = _; rw [sourceF])
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationBackward.lean:1014:        ((methodRel.instR _).substTy 0 _ _)) hk.markPush hμ)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationBackward.lean:1016:          (bodyAvoid.instR _).substTy 0 _ _⟩,avoid.2.1.markPush,avoid.2.2⟩
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationBytesProviders.lean:63:    instantiatedTel (Tel.instR [] api.signature.tel) [] [] =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationBytesProviders.lean:66:    PrimSig.tel,signatureTel,instantiatedTel,Tel.instR,Tel.substRAt,Tel.mapRanges,Tel.bind,Tel.rawBind,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationConstantInputs.lean:98:    (instantiated : instantiatedTel (Tel.instR [] signature.tel) [] [] = Ty.toTel names inputs result Eff.empty)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationConstantInputs.lean:114:    (instantiated : instantiatedTel (Tel.instR [] signature.tel) [] [] = Ty.toTel names inputs result Eff.empty)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationConstantInputs.lean:128:    (instantiated : instantiatedTel (Tel.instR [] signature.tel) [] [] = Ty.toTel names inputs result Eff.empty)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationConstantResults.lean:71:    (instantiated : instantiatedTel (Tel.instR [] signature.tel) [] [] = Ty.toTel names inputs result Eff.empty)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationDecimalProviders.lean:29:    instantiatedTel (Tel.instR [] api.signature.tel) [] [] =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationDecimalProviders.lean:33:    instantiatedTel,Tel.instR,Tel.substRAt,Tel.mapRanges,Tel.bind,Tel.rawBind,Ty.rawBind,Eff.rawBind,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationForward.lean:657:      ⟨ClosureAvoid.mk.mpr ⟨(CaptureAvoid.empty _).extendMany argsAvoid,(bodyAvoid.instR _).substTy 0 _ _⟩,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationForward.lean:804:  case E_Op =>
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationForward.lean:819:          ((clauses.find_body found).instR _).substTy 0 _ _⟩,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationForward.lean:822:  case E_OpFail =>
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationForward.lean:842:  case E_OpPrim =>
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationForward.lean:939:          (bodyAvoid.instR _).substTy 0 _ _⟩,avoid.2.1.markPush,avoid.2.2⟩
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationListArguments.lean:145:    (instantiatedTel (Tel.instR [] (optionSignatureImpl tail).tel) [a] []) r e at arguments
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationListOrder.lean:51:private theorem range_instantiated : instantiatedTel (Tel.instR [] rangeSignature.tel) [] [] =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationListOrder.lean:53:  simp [rangeSignature,PrimSig.tel,signatureTel,instantiatedTel,Tel.instR,Tel.substRAt,Tel.mapRanges,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean:121:theorem ValueAvoid.instR {keys value} (h : ValueAvoid keys value) (rs : List RangeExpr) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean:122:    ValueAvoid keys (value.instR rs) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean:125:  | cons r rs => simpa only [Val.instR,Val.substR,ValueAvoid,valueNames_mapRanges] using h
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean:127:theorem CodeAvoid.instR {keys body} (h : CodeAvoid keys body) (rs : List RangeExpr) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean:128:    CodeAvoid keys (body.instR rs) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNameAlgebra.lean:131:  | cons r rs => simpa only [Comp.instR,Comp.substR,CodeAvoid,compNames_mapRanges] using h
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNumericProviders.lean:41:      instantiatedTel (Tel.instR [] signature.tel) [] [] =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNumericProviders.lean:44:  cases kind <;> cases api <;> simp [integerSignature, monomorphicSignature, embedTy, Benitoite.Interval.IntKind.type, NamesWF, ConstantInputType.base, PrimSig.tel, signatureTel, instantiatedTel, Tel.instR, Tel.substRAt, Tel.mapRanges, Tel.bind, Tel.rawBind, Ty.rawBind, Eff.rawBind, Tel.norm, Ty.norm, Ty.normTys, Ty.toTel, Ty.shiftV, Eff.shiftV, shiftVTys, Eff.norm, Eff.empty, typeEnvAt, SubstEnv.up, substAtoms_nil, instAtoms_nil, rowFails, rawBindTys]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNumericProviders.lean:58:      instantiatedTel (Tel.instR [] signature.tel) [] [] =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNumericProviders.lean:61:  cases kind <;> cases api <;> simp [arithmeticSignature, monomorphicSignature, embedTy, Benitoite.Interval.IntKind.type, NamesWF, ConstantInputType.base, PrimSig.tel, signatureTel, instantiatedTel, Tel.instR, Tel.substRAt, Tel.mapRanges, Tel.bind, Tel.rawBind, Ty.rawBind, Eff.rawBind, Tel.norm, Ty.norm, Ty.normTys, Ty.toTel, Ty.shiftV, Eff.shiftV, shiftVTys, Eff.norm, Eff.empty, typeEnvAt, SubstEnv.up, substAtoms_nil, instAtoms_nil, rowFails, rawBindTys]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNumericProviders.lean:75:      instantiatedTel (Tel.instR [] signature.tel) [] [] =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNumericProviders.lean:77:  cases kind <;> cases api <;> simp [StandardIntegerTextResponse.signature, StandardIntegerTextResponse.input, StandardIntegerTextResponse.result, embedTy, Benitoite.Interval.IntKind.type, NamesWF, ConstantInputType.base, PrimSig.tel, signatureTel, instantiatedTel, Tel.instR, Tel.substRAt, Tel.mapRanges, Tel.bind, Tel.rawBind, Ty.rawBind, Eff.rawBind, Tel.norm, Ty.norm, Ty.normTys, Ty.toTel, Ty.shiftV, Eff.shiftV, shiftVTys, Eff.norm, Eff.empty, typeEnvAt, SubstEnv.up, substAtoms_nil, instAtoms_nil, rowFails, rawBindTys]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNumericProviders.lean:91:      instantiatedTel (Tel.instR [] signature.tel) [] [] =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNumericProviders.lean:94:  cases kind <;> cases fromInteger <;> simp [monomorphicSignature, StandardConversionResponse.result, embedTy, Benitoite.Interval.IntKind.type, NamesWF, ConstantInputType.base, PrimSig.tel, signatureTel, instantiatedTel, Tel.instR, Tel.substRAt, Tel.mapRanges, Tel.bind, Tel.rawBind, Ty.rawBind, Eff.rawBind, Tel.norm, Ty.norm, Ty.normTys, Ty.toTel, Ty.shiftV, Eff.shiftV, shiftVTys, Eff.norm, Eff.empty, typeEnvAt, SubstEnv.up, substAtoms_nil, instAtoms_nil, rowFails, rawBindTys]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNumericProviders.lean:108:      instantiatedTel (Tel.instR [] signature.tel) [] [] =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNumericProviders.lean:110:  cases single <;> cases api <;> simp [StandardFloatMathResponse.signature, StandardFloatMathResponse.base, StandardFloatMathResponse.result, NamesWF, ConstantInputType.base, PrimSig.tel, signatureTel, instantiatedTel, Tel.instR, Tel.substRAt, Tel.mapRanges, Tel.bind, Tel.rawBind, Ty.rawBind, Eff.rawBind, Tel.norm, Ty.norm, Ty.normTys, Ty.toTel, Ty.shiftV, Eff.shiftV, shiftVTys, Eff.norm, Eff.empty, typeEnvAt, SubstEnv.up, substAtoms_nil, instAtoms_nil, rowFails, rawBindTys]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNumericProviders.lean:124:      instantiatedTel (Tel.instR [] signature.tel) [] [] =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNumericProviders.lean:126:  cases kind <;> simp [StandardOrderResponse.signature, StandardOrderResponse.Kind.base, NamesWF, ConstantInputType.base, PrimSig.tel, signatureTel, instantiatedTel, Tel.instR, Tel.substRAt, Tel.mapRanges, Tel.bind, Tel.rawBind, Ty.rawBind, Eff.rawBind, Tel.norm, Ty.norm, Ty.normTys, Ty.toTel, Ty.shiftV, Eff.shiftV, shiftVTys, Eff.norm, Eff.empty, typeEnvAt, SubstEnv.up, substAtoms_nil, instAtoms_nil, rowFails, rawBindTys]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNumericProviders.lean:140:      instantiatedTel (Tel.instR [] signature.tel) [] [] =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNumericProviders.lean:142:  cases api <;> simp [StandardCharacterResponse.API.signature, StandardCharacterResponse.API.result, NamesWF, ConstantInputType.base, PrimSig.tel, signatureTel, instantiatedTel, Tel.instR, Tel.substRAt, Tel.mapRanges, Tel.bind, Tel.rawBind, Ty.rawBind, Eff.rawBind, Tel.norm, Ty.norm, Ty.normTys, Ty.toTel, Ty.shiftV, Eff.shiftV, shiftVTys, Eff.norm, Eff.empty, typeEnvAt, SubstEnv.up, substAtoms_nil, instAtoms_nil, rowFails, rawBindTys]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNumericProviders.lean:156:      instantiatedTel (Tel.instR [] signature.tel) [] [] =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationNumericProviders.lean:158:  cases kind <;> simp [StandardIntegerResponse.minMaxSig, embedTy, Benitoite.Interval.IntKind.type, NamesWF, ConstantInputType.base, PrimSig.tel, signatureTel, instantiatedTel, Tel.instR, Tel.substRAt, Tel.mapRanges, Tel.bind, Tel.rawBind, Ty.rawBind, Eff.rawBind, Tel.norm, Ty.norm, Ty.normTys, Ty.toTel, Ty.shiftV, Eff.shiftV, shiftVTys, Eff.norm, Eff.empty, typeEnvAt, SubstEnv.up, substAtoms_nil, instAtoms_nil, rowFails, rawBindTys]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:37:  | .E_Op .. => cases shape
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:38:  | .E_OpDicts .. => cases shape
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:126:  | .E_Op .. => cases shape
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:127:  | .E_OpDicts .. => cases shape
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:204:    (typed : CallHeadTy D B ks Q C Γ expression telescope dictionaries) : SafeExpr expression := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:213:  let lemma5 := Lean.mkIdent `HasClausesQ.predicate_pipe_safe
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:252:    | .E_Op .. => open_predicate_safety_case head
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:253:    | .E_OpDicts .. => open_predicate_safety_case head
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:354:  theorem HasClausesQ.predicate_pipe_safe {D B ks op Q Δ C Γ Φ R bodyEffect clauses a ε}
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:355:      (typed : HasClausesQ D B ks op Q Δ C Γ Φ R bodyEffect clauses a ε) : SafeClauses clauses := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:358:    | .closed _ closed => exact Surface.HasClausesQ.predicate_pipe_safe closed
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOperatorProviders.lean:52:    instantiatedTel (Tel.instR [] StandardByteStringResponse.signature.tel) [] [] =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOperatorProviders.lean:54:  simp [StandardByteStringResponse.signature,PrimSig.tel,signatureTel,instantiatedTel,Tel.instR,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOperatorProviders.lean:72:    instantiatedTel (Tel.instR [] api.signature.tel) [] [] =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOperatorProviders.lean:76:    instantiatedTel,Tel.instR,Tel.substRAt,Tel.mapRanges,Tel.bind,Tel.rawBind,Ty.rawBind,Eff.rawBind,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:65:    (typed : CallHeadTy D B Q C Γ expression telescope dictionaries) : SafeExpr expression := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:81:  let lemma5 := Lean.mkIdent `HasClausesQ.predicate_pipe_safe
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:120:    | .E_Op .. => predicate_safety_case head
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:121:    | .E_OpDicts .. => predicate_safety_case head
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:222:  theorem HasClausesQ.predicate_pipe_safe {D B op Q Δ C Γ Φ R bodyEffect clauses a ε}
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:223:      (typed : HasClausesQ D B op Q Δ C Γ Φ R bodyEffect clauses a ε) : SafeClauses clauses := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPureProviders.lean:9:    instantiatedTel (Tel.instR [] api.signature.tel) [] [] =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPureProviders.lean:13:    PrimSig.tel, signatureTel, instantiatedTel, Tel.instR, Tel.substRAt, Tel.mapRanges, Tel.bind, Tel.rawBind, Ty.rawBind, Eff.rawBind, Tel.norm, Ty.norm, Ty.normTys, Ty.toTel, Ty.shiftV, Eff.shiftV, shiftVTys, Eff.norm, Eff.empty, typeEnvAt, SubstEnv.up, substAtoms_nil, instAtoms_nil, rowFails, rawBindTys]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPureProviders.lean:34:    instantiatedTel (Tel.instR [] api.signature.tel) [] [] =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPureProviders.lean:38:    PrimSig.tel, signatureTel, instantiatedTel, Tel.instR, Tel.substRAt, Tel.mapRanges, Tel.bind, Tel.rawBind, Ty.rawBind, Eff.rawBind, Tel.norm, Ty.norm, Ty.normTys, Ty.toTel, Ty.shiftV, Eff.shiftV, shiftVTys, Eff.norm, Eff.empty, typeEnvAt, SubstEnv.up, substAtoms_nil, instAtoms_nil, rowFails, rawBindTys]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationResponseInputs.lean:79:  have instantiated : instantiatedTel (Tel.instR [] signature.tel) [] [] =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationResponseInputs.lean:83:      PrimSig.tel,signatureTel,instantiatedTel,Tel.instR,Tel.substRAt,Tel.mapRanges,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationScalarProviders.lean:25:    instantiatedTel (Tel.instR [] api.signature.tel) [] [] =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationScalarProviders.lean:29:    instantiatedTel, Tel.instR, Tel.substRAt, Tel.mapRanges,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationStateAvoid.lean:42:theorem CaptureAvoid.instR {keys cap} (avoid : CaptureAvoid keys cap) (ranges : List RangeExpr) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationStateAvoid.lean:43:    CaptureAvoid keys (cap.instR ranges) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationStateAvoid.lean:48:    exact slots_avoid_map avoid (fun value fresh => fresh.instR (range :: ranges))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationStateAvoid.lean:50:theorem ClosureAvoid.instR {keys q} (avoid : ClosureAvoid keys q) (ranges : List RangeExpr) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationStateAvoid.lean:51:    ClosureAvoid keys (q.instR ranges) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationStateAvoid.lean:56:    exact NamesAvoid.append.mpr ⟨avoid.capture.instR (range :: ranges),avoid.code.instR (range :: ranges)⟩
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationStateOperations.lean:74:    SynchronizedAt source rows P Q B C σ (.run q k μ) (.run r l ν) (.E_OpFail first split fresh) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationStateOperations.lean:79:    exact ⟨_,.E_OpFail second targetSplit (hμ.fresh fresh),
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationStateOperations.lean:310:      ((methodRel.instR rs).substTy 0 (methodTypes ++ types) effects)) hk.markPush hμ
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationStructure.lean:324:      · exact .run (.mk ((Captures.mk Slots.nil).extendMany ha) ((hd.body.instR rs).substTy 0 ts es))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationStructure.lean:427:    SynchronizedAt source rows P Q B C σ (.run q k μ) (.run r l ν) (.E_Op first split found fresh) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationStructure.lean:432:  exact ⟨_,.E_Op second targetSplit targetFound (hμ.fresh fresh),
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationStructure.lean:433:    .run (.mk (hcapRel.extendMany (ha.append (.cons (.location location) .nil))) ((clauseRel.body.instR rs).substTy 0 ts []))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationStructure.lean:445:    SynchronizedAt source rows P Q B C σ (.run q k μ) (.run r l ν) (.E_OpPrim first sourceSig kind split found fresh) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationStructure.lean:451:    .E_OpPrim second targetSig kind targetSplit targetFound (hμ.fresh fresh),
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:39:  | .E_Op .. => cases shape
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:40:  | .E_OpDicts .. => cases shape
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:128:  | .E_Op .. => cases shape
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:129:  | .E_OpDicts .. => cases shape
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Property1.lean:38:    | .E_Op hh =>
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Property1.lean:219:    | .E_OpDicts (ps := ps) (r := r) hh hn ha hv hle hc =>
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Property1.lean:264:      refine .C_Handle (HasBlockQ.desugar hb hR hA) ?_ (HasClausesQ.desugar hcs hR hA)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Property1.lean:1056:  theorem HasClausesQ.desugar {D op Q Δ C Γ Φ R εb cs t ε}
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Property1.lean:1057:      (h : HasClausesQ D B op Q Δ C Γ Φ R εb cs t ε) (hR : D.Realizes P) (hA : Builtins.ValueAssumptions P B) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Property1.lean:1064:      exact .cons (clauseSig_sameTypes hR hsig) hn hcount hk hw ih (HasClausesQ.desugar hrest hR hA)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Property1Calls.lean:29:theorem CallHeadTy.app_value {D Γ Φ f t ds v dl} (h : CallHeadTy D B Q C Γ f t ds)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Property1Calls.lean:106:theorem CallHeadTy.glue {D Γ Γ0 k0 Γ' Φ' R L k f t ds h ws r e b ε} (hh : CallHeadTy D B Q C Γ f t ds)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Property1Calls.lean:151:    obtain ⟨hv0, -⟩ := CallHeadTy.app_value (Φ := []) hh0 rfl hR
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Property1Calls.lean:156:theorem CallHeadTy.direct {D Γ f t ds} (h : CallHeadTy D B Q C Γ f t ds) : ∃ hd, directCallee f = some hd := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Property1Interp.lean:32:    (hh : CallHeadTy D B Q C Γ0 (.primName b [] [] []) tadd []) (hR : D.Realizes P)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Property1Spread.lean:52:    (hh : CallHeadTy D B Q C Γ f t ds) (hd : directCallee f = some h) (hR : D.Realizes P)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeAdmissibilityExample.lean:95:private theorem instantiated_argument : argument.instR [RangeExpr.top] =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeAdmissibilityExample.lean:97:  simp [argument, effect, Ty.instR, Ty.substRAt, Ty.mapRanges, Ty.rawMapRanges, mapRangesTys,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeAdmissibilityExample.lean:101:    ¬ signature.admits [] (Ty.normTys [argument.instR [RangeExpr.top]]) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeAdmissibilityExample.lean:150:    (Tel.instR [] signature.tel) [TyKind.value] [argument] [] := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeAdmissibilityExample.lean:158:      (.prim "probe" [argument.instR [RangeExpr.top]] [] []) T := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeAdmissibilityExample.lean:167:      ((desugarExpr op .other source).instR [RangeExpr.top]) T e L := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeAdmissibilityExample.lean:169:  have hm : (desugarExpr op .other source).instR [RangeExpr.top] =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeAdmissibilityExample.lean:170:      .ret (.prim "probe" [argument.instR [RangeExpr.top]] [] []) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeAdmissibilityExample.lean:171:    simp [source, desugarExpr, Comp.instR, Comp.substR, Comp.mapRangesN, Val.mapRangesN,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeAdmissibilityExample.lean:172:      Ty.instR, Ty.substRAt]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeAdmissibilityExample.lean:176:def resultType : Ty := .dependentFn (instantiatedTel (Tel.instR [] signature.tel) [argument] [])
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeAdmissibilityExample.lean:182:      (rangeTel [RangeExpr.top] telescope) ((desugarBlock op .tail body).instR [RangeExpr.top]) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeAdmissibilityExample.lean:205:      (Tel.instR [] signature.tel) [TyKind.value] [argument] [] ∧
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeAdmissibilityExample.lean:208:      (rangeTel [RangeExpr.top] telescope) ((desugarBlock op .tail body).instR [RangeExpr.top]) :=
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:17:theorem HasClausesQ.issue_rejected {D B op Q Δ C Γ Φ R εb b s l bs n ntys body cs ndicts a ε}
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:20:    ¬ HasClausesQ D B op Q Δ C Γ Φ R εb (.cons (.prim b) n ntys body cs ndicts) a ε := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:26:theorem OpenSurface.HasClausesQ.issue_rejected {D B ks op Q Δ C Γ Φ R εb b s l bs n ntys body cs ndicts a ε}
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:29:    ¬ OpenSurface.HasClausesQ D B ks op Q Δ C Γ Φ R εb (.cons (.prim b) n ntys body cs ndicts) a ε := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:32:  | closed _ h => exact Benitoite.Release.Refinement.Surface.HasClausesQ.issue_rejected hs hk hd he hm h
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:52:    HasClausesQ declarations B op Qempty [] [] [] [] none Eff.empty
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:66:    ¬ HasClausesQ declarations (StandardModel.builtins declarations.core) op Qempty [] [] [] [] none
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:73:  exact HasClausesQ.issue_rejected (l := processEnvironmentEff) (bs := bs) hs hk rfl he hm
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:77:    OpenSurface.HasClausesQ declarations B ks op Qempty [] [] [] [] none Eff.empty
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:92:    ¬ OpenSurface.HasClausesQ declarations (StandardModel.builtins declarations.core) ks op Qempty [] [] [] [] none
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:99:  exact OpenSurface.HasClausesQ.issue_rejected (l := processEnvironmentEff) (bs := bs) hs hk rfl he hm
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:123:    HasClausesQ nestedDeclarations B op Qempty [] [] [] [] none Eff.empty
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:125:    OpenSurface.HasClausesQ nestedDeclarations B [] op Qempty [] [] [] [] none Eff.empty
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:127:  have h : HasClausesQ nestedDeclarations B op Qempty [] [] [] [] none Eff.empty
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:144:    OpenSurface.HasClausesQ nestedDeclarations B ks op Qempty [] [] [] [] none Eff.empty
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:111:    instantiatedTel (Tel.instR [r] (inspectSig k).tel) [] [] =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:113:  simp [inspectSig_tel, inspectTel, targetTy, instantiatedTel, Tel.instR,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:139:    SignatureInstance P [] Γ (Tel.instR [r] (inspectSig k).tel) [] [] [] := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:141:  · simp [inspectSig_tel, inspectTel, targetTy, Tel.instR, Tel.substRAt,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:193:    OpenSurface.CallHeadTy (declarations k) (builtins k) [k] Q [] Γ
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:195:  have h := OpenSurface.CallHeadTy.prim (D := declarations k) (B := builtins k)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:210:    OpenSurface.CallHeadTy (declarations k) (builtins k) [k] Q [] Γ
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:213:  have h := OpenSurface.CallHeadTy.fn (D := declarations k) (B := builtins k)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:230:    (hh : OpenSurface.CallHeadTy (declarations k) (builtins k) [k] Q []
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:353:      (Tel.instR [r] (OpenSurface.openRangeTel [.rvar 0, .rvar 0]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:363:  have hi : instantiatedTel (Tel.instR [r] (endpointTel (.rvar 0))) [] [] =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:365:    simp [endpointTel, endpointTy, instantiatedTel, Tel.instR, Tel.substRAt,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:371:  · simp [endpointTel, endpointTy, Tel.instR, Tel.substRAt,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:410:    OpenSurface.CallHeadTy (declarations .endpoint) (StandardModel.builtins P)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:413:  have h := OpenSurface.CallHeadTy.prim (D := declarations .endpoint)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeLeafExamples.lean:64:  apply OpenSurface.CallHeadTy.prim (length_lookup D.core) (length_scoped D.core)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeMap.lean:104:    | .cons op arity ntys body rest dictCount nranges => .cons op arity ntys (mapBlock (liftRanges nranges ρ) body) (mapClauses ρ rest) dictCount nranges
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeSignatureExample.lean:34:    signature.admits C ts ∧ signature.admits C (ts.map (Ty.instR rs)) ∧
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeSignatureExample.lean:35:    builtins.sat C a p ∧ builtins.sat C (a.instR rs) p := ⟨trivial, trivial, trivial, trivial⟩
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeSignatureExample.lean:80:private theorem signature_tel : Tel.instR [] signature.tel = .done (.reference argument) Eff.empty := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeSignatureExample.lean:81:  simp [signature, PrimSig.tel, signatureTel, Tel.instR, Tel.substRAt, Tel.mapRanges,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeSignatureExample.lean:85:private theorem instantiated_tel : instantiatedTel (Tel.instR [] signature.tel) [] [] =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeSignatureExample.lean:110:    (Tel.instR [] signature.tel) [] [] [] := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeSignatureExample.lean:134:    (CallHeadTy.prim (b := "probe") (s := signature) (ts := []) (es := []) (rs := [])
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeSignatureExample.lean:169:private theorem closed_argument : argument.instR [RangeExpr.top] =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeSignatureExample.lean:172:    Ty.instR, Ty.substRAt, Ty.mapRanges, Ty.rawMapRanges, mapRangesTys, Eff.rawMapRanges,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeSignatureExample.lean:175:private theorem argument_changes : argument.norm ≠ (argument.instR [RangeExpr.top]).norm := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeSignatureExample.lean:194:      some (.done (.reference (argument.instR [RangeExpr.top])) Eff.empty) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeSignatureExample.lean:195:    simp [rangeTy, resultType, Ty.instR, Ty.substRAt, Ty.mapRanges, Ty.rawMapRanges,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeSignatureExample.lean:203:  have hx' : x = argument.instR [RangeExpr.top] := (Option.some.inj hx).symm
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeSignatureExample.lean:209:      (rangeTel [RangeExpr.top] telescope) ((desugarBlock op .tail body).instR [RangeExpr.top]) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeSignatureExample.lean:211:  have hm : (desugarBlock op .tail body).instR [RangeExpr.top] = .ret (.prim "probe" [] [] []) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeSignatureExample.lean:212:    simp [body, source, desugarBlock, desugarExpr, Comp.instR, Comp.substR,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeSignatureExample.lean:216:    simp [rangeTel, telescope, rangeTy, Tel.instR, Tel.substRAt, Tel.mapRanges,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeSignatureExample.lean:218:      Tel.norm, Ty.instR, Ty.substRAt, Ty.mapRanges]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeSignatureExample.lean:226:    (∀ C ts rs a p, signature.admits C ts ∧ signature.admits C (ts.map (Ty.instR rs)) ∧
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeSignatureExample.lean:227:      builtins.sat C a p ∧ builtins.sat C (a.instR rs) p) ∧
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeSignatureExample.lean:234:      (rangeTel [RangeExpr.top] telescope) ((desugarBlock op .tail body).instR [RangeExpr.top]) :=
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeStandard.lean:18:theorem sat_instR (P : Refinement.Program) (C : List TParam) (a : Ty) (p : TParam)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeStandard.lean:20:    (StandardModel.builtins P).sat C (a.instR rs) p ↔ (StandardModel.builtins P).sat C a p := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeStandard.lean:21:  change ModelConstraints.sat StandardModel.summaries C (a.instR rs) p ↔ _
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeStandard.lean:22:  rw [Ty.instR_eq_bind]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeStandard.lean:41:    StandardScalar.scalarTypeCore (a.instR rs) = StandardScalar.scalarTypeCore a := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeStandard.lean:42:  cases a <;> simp only [Ty.instR, Ty.substRAt, Ty.mapRanges, Ty.rawMapRanges, Ty.norm,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeStandard.lean:50:theorem admits_instR {P : Refinement.Program} {b s C ts} (hs : (StandardModel.builtins P).sig b = some s)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeStandard.lean:51:    (h : s.admits C ts) (rs : List RangeExpr) : s.admits C (ts.map (Ty.instR rs)) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeStandard.lean:55:    apply ModelConstraints.admits_map (S := StandardModel.summaries) (f := Ty.instR rs) _ ((form _ _).mp h)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeStandard.lean:57:    exact (sat_instR P C a p rs).mpr ha
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeStandard.lean:66:  · change PublicNames.checkAdmits C (ts.map (Ty.instR rs))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeStandard.lean:67:    rw [show Ty.instR rs = Ty.bind (.rangesOnly rs) from funext fun a => Ty.instR_eq_bind a rs]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeStandard.lean:78:    have he : a.norm.instR (r :: rs) = (rangeTy (r :: rs) a).norm := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeStandard.lean:79:      simp only [rangeTy, Ty.instR, Ty.substRAt, Ty.mapRanges, Ty.norm_rawMapRanges, Ty.norm_idem]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeStandard.lean:81:    exact sat_instR P C a.norm p (r :: rs)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeStandard.lean:104:    have ha := admits_instR hs h.admits (r :: rs)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeStandard.lean:105:    have he : (Ty.normTys ts).map (Ty.instR (r :: rs)) = Ty.normTys (ts.map (rangeTy (r :: rs))) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeStandard.lean:108:        simp only [Function.comp_apply, rangeTy, Ty.instR, Ty.substRAt, Ty.mapRanges,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeStandard.lean:186:    OpenSurface.ClauseSyntax sg := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeStandard.lean:201:      s.admits C ts → ∀ rs, s.admits C (ts.map (Ty.instR rs))) ∧
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeStandard.lean:202:    (∀ C a p rs, (StandardModel.builtins (StandardModel.program externals)).sat C (a.instR rs) p ↔
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeStandard.lean:213:      (StandardModel.builtins (StandardModel.program externals)) e (.prim b) sg → OpenSurface.ClauseSyntax sg) ∧
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeStandard.lean:215:  ⟨fun _ _ _ _ hs h rs => admits_instR hs h rs,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeStandard.lean:216:   fun C a p rs => sat_instR _ C a p rs,
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeSyntaxLemmas.lean:76:      .cons o n k (RangeMap.mapBlock (liftRanges nr ρ) body) (RangeMap.mapClauses ρ rest) nd nr := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeSyntaxLemmas.lean:89:      .cons (.user o) 0 0 (.last (.opName o [] [.rvar 0, mapIx (liftRanges 1 ρ) (.rvar 1)])) .nil 0 1 := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/RangeSyntaxLemmas.lean:91:    List.map_cons, List.map_nil, mapIx, liftRanges]
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:101:inductive CallHeadTy (D : Declarations) (B : Builtins) (Q : NoFailCtx) (C : TypeCtx) (Γ : Ctx) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:108:      CallHeadTy D B Q C Γ (.funName f ts es (rs.map RangeIx.fixed)) (instantiatedTel (rangeTel rs fd.tel) ts es) []
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:114:      CallHeadTy D B Q C Γ (.funDicts f ts es ds names ps (rs.map RangeIx.fixed))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:118:      SignatureInstance D.core C Γ (Tel.instR rs s.tel) (TypeCtx.kinds s.tparams) ts es →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:119:      CallHeadTy D B Q C Γ (.primName b ts es (rs.map RangeIx.fixed))
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:120:        (instantiatedTel (Tel.instR rs s.tel) ts es) []
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:124:      CallHeadTy D B Q C Γ (.opName o ts) (instantiatedTel od.tel ts []) []
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:128:      CallHeadTy D B Q C Γ (.opDicts o ts ds names ps) (instantiatedTel od.tel ts []) ds
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:134:      CallHeadTy D B Q C Γ (.methName d m ss es us names ps (rs.map RangeIx.fixed)) (instantiatedTel (ms.instTel rs) (ss ++ [τ]) es) us
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:137:      CallHeadTy D B Q C Γ (.externalName f ts) (Tel.bind (typeEnv ts) d.parameters) []
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:140:theorem CallHeadTy.meth {D B Q C Γ d cl τ cd m ms ss es us names ps}
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:147:    CallHeadTy D B Q C Γ (.methName d m ss es us names ps) (instantiatedTel ms.tel (ss ++ [τ]) es) us :=
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:151:theorem CallHeadTy.meth_ranges_view {D B Q C Γ d m ss es us names ps xs t ds}
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:152:    (h : CallHeadTy D B Q C Γ (.methName d m ss es us names ps xs) t ds) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:165:theorem CallHeadTy.meth_ranges_nil {D B Q C Γ d m ss es us names ps xs t ds}
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:166:    (h : CallHeadTy D B Q C Γ (.methName d m ss es us names ps xs) t ds)
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:176:theorem CallHeadTy.meth_no_ranges_view {D B Q C Γ d m ss es us names ps t ds}
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:177:    (h : CallHeadTy D B Q C Γ (.methName d m ss es us names ps) t ds) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:257:      CallHeadTy D B Q C Γ0 (.primName b [] [] []) tadd [] →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:274:      CallHeadTy D B Q C Γ0 f t ds →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:281:      CallHeadTy D B Q C Γ0 f t ds →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:314:        CallHeadTy D B Q C Γ (.funName f ts es rs) t [] →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:318:        CallHeadTy D B Q C Γ (.funDicts f ts es ds names ps rs) t ds →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:328:        CallHeadTy D B Q C Γ (.methName d m ss es us names ps rs) t us →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:338:        CallHeadTy D B Q C Γ (.primName b ts es rs) t [] →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:355:    | E_Op {Δ C Γ Φ R p o ts t} :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:356:        CallHeadTy D B Q C Γ (.opName o ts) t [] →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:359:    | E_OpDicts {Δ C Γ Φ R p o ts ds names ps t r ε r' e'} :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:360:        CallHeadTy D B Q C Γ (.opDicts o ts ds names ps) t ds →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:496:        CallHeadTy D B Q C Γ f t ds →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:509:        CallHeadTy D B Q C Γ (.primName name ts es xs) t [] →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:517:        CallHeadTy D B Q C Γ (.primName name ts es xs) t [] →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:571:        CallHeadTy D B Q C Γ f t ds →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:601:        rhs.PipeValue → CallHeadTy D B Q C Γ rhs t ds →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:622:        args.holeTypes ≠ [] → CallHeadTy D B Q C Γ f t ds →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:669:        args.holeTypes ≠ [] → CallHeadTy D B Q C Γ f t ds →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:740:        CallHeadTy D B Q C Γ (.primName b ts [] []) s [] →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:750:        CallHeadTy D B Q C Γ (.primName b ts [] []) s [] →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:792:        CallHeadTy D B Q C Γ f t ds → Ty.Annotation D.core C Γ (.list a) →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:885:        CallHeadTy D B Q C Γ (.methName dict showMethod [] [] [] [] []) ts [] →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:889:        CallHeadTy D B Q C Γ (.primName exit [t] [] []) tx [] →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:903:        CallHeadTy D B Q C Γ (.methName dict showMethod [] [] [] [] []) ts [] →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:908:        CallHeadTy D B Q C Γ (.primName exit [t] [] []) tx [] →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:923:        CallHeadTy D B Q C Γ (.primName exit [t] [] []) tx [] →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:937:        CallHeadTy D B Q C Γ (.primName exit [t] [] []) tx [] →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:960:        HasClausesQ D B opPrim Q Δ C Γ Φ R εbody cs t ε →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:1035:  inductive HasClausesQ (D : Declarations) (B : Builtins) (opPrim : OpPrim) (Q : NoFailCtx) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:1037:    | nil {Δ C Γ Φ R εb t ε} : HasClausesQ D B opPrim Q Δ C Γ Φ R εb .nil t ε
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:1046:        HasClausesQ D B opPrim Q Δ C Γ Φ R εb cs t ε →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:1047:        HasClausesQ D B opPrim Q Δ C Γ Φ R εb (.cons o n ntys body cs ndicts) t ε
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Rules.lean:1109:example : ClausesJudgment := HasClausesQ
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/ScopeFactExamples.lean:52:      (instantiatedTel (Tel.instR rs ScopeSignatures.widenPathIn.tel) [] []).result =
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/ScopeFactExamples.lean:53:        (instantiatedTel (Tel.instR [exact, tree] ScopeSignatures.widenPathIn.tel) [] []).result →
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:356:    | .E_Op _ => exact hs
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:363:    | .E_OpDicts (ps := ps) _ _ _ _ _ _ =>
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:718:    | .E_Handle hb _ hcs => exact ⟨HasBlockQ.scoped_ranges (nr := nr) hb hs.1, HasClausesQ.scoped_ranges (nr := nr) hcs hs.2⟩
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:766:  theorem HasClausesQ.scoped_ranges {nr D op Q Δ C Γ Φ R εb cs t ε ne}
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:767:      (h : HasClausesQ D B op Q Δ C Γ Φ R εb cs t ε) (hs : cs.Scoped C.length ne Γ.length (nr := nr)) :
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:772:      refine ⟨?_, HasClausesQ.scoped_ranges (nr := nr) hrest hs.2⟩
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:851:theorem HasClausesQ.scoped {D op Q Δ C Γ Φ R εb cs t ε ne} (h : HasClausesQ D B op Q Δ C Γ Φ R εb cs t ε) (hs : cs.Scoped C.length ne Γ.length) : scopedClauses 0 C.length ne Γ.length (desugarClauses op cs) := by
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:852:  exact HasClausesQ.scoped_ranges (nr := 0) h hs
+1c3bb83a0:formal/Benitoite/Release/Refinement/Surface/Typing.lean:34:/-- ハンドラの節の型付け `HasClausesQ`（保護本体の効果を添字に持つ）。 -/

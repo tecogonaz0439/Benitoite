@@ -1,0 +1,19 @@
+{
+  "node": "m1macmini",
+  "role": "m1macmini/wrapper",
+  "remote_run_relative": "farm-pilots/m1macmini.json",
+  "source": "c3-full-ops/approval/receipts/m1macmini/wrapper.json",
+  "bytes": 2435,
+  "sha256": "923fc567cb0570cefe81b008ce8abc0ec9ad41bdac05bc9b66f7cf16d3e812b8",
+  "command": [
+    "/Library/Developer/CommandLineTools/usr/bin/python3",
+    "-B",
+    "<operator-evidence>/c3-full-ops/exchange-formal-record.py",
+    "send",
+    "m1macmini",
+    "farm-pilots/m1macmini.json",
+    "<operator-evidence>/c3-full-ops/approval/receipts/m1macmini/wrapper.json",
+    "923fc567cb0570cefe81b008ce8abc0ec9ad41bdac05bc9b66f7cf16d3e812b8"
+  ],
+  "start_local_utc": "2026-12-02T11:10:36.224598+00:00"
+}

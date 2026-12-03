@@ -1,0 +1,31 @@
+'Benitoite.Release.Refinement.Surface.CheckAccept.checkProgramAccepted' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckAccept.checkProgramAccepted_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckTables.checkProgram' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckPreparation.prepare' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.PredicateRowCollection.collectAvoid' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.PredicateCalls.identify' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.PredicateCalls.apiOfName' does not depend on any axioms
+'Benitoite.Release.Refinement.Surface.PredicateRows.Entry.result' does not depend on any axioms
+'Benitoite.Release.Refinement.Surface.CheckInfer.inferBlockExpected' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Certificate.check' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Certificate.sound_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.PreparedLeaf.raw_sound_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.parseAtPattern' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.StandardModel.length_signature' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.StandardStringOrdinaryResponse.FromCharacters.signature' does not depend on any axioms
+[remote-lake] host-wait=0s
+[remote-lake] sync=1s run=1s rc=0 host=mpgz690edgew

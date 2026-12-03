@@ -1,0 +1,7 @@
+function narrow(noise0: Integer, noise1: Integer, noise2: Integer, noise3: Integer, noise4: Integer, noise5: Integer, noise6: Integer, noise7: Integer, noise8: Integer, noise9: Integer, x: Integer{v | 0 <= v and v <= 10}) -> Integer{v | v <= 11}
+  return x
+end function
+
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,7 @@
+function below(n: Integer, x: Integer{v | v < n}) -> Integer
+  return x
+end function
+function main() -> Unit
+  bind y <- below(n: 1, x: 2)
+  ()
+end function

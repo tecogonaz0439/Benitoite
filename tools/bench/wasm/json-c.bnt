@@ -1,4 +1,4 @@
-//! JSON の課題を独立したプロセスで測る（設計書 07-02「測る項目」）。
+//! JSON の課題を独立したプロセスで測る（設計書 07-02「Metrics」）。
 dependency WasmJson
   path "../../../crates/benitoite/testdata/packages/libraries.files/wasm-json"
 end dependency

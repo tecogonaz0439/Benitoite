@@ -1,0 +1,9 @@
+function refined[T](values: List[T]) -> Result[List[T]{v | 0 < List.length(v)}, String]
+  return match values with
+    case [] -> Result.Error("empty")
+    case nonempty -> Result.Ok(nonempty)
+  end match
+end function
+function main() -> Unit
+  return ()
+end function

@@ -1,5 +1,5 @@
-//! VM の解放順序、待ち、失敗と継続の破棄（設計書 01-10「解放の時期と順序」「解放の失敗」、
-//! 02-08「リソースの解放の枠」「ハンドラと継続」）。
+//! VM の解放順序、待ち、失敗と継続の破棄（設計書 01-10「Release timing and order」「Release failure」、
+//! 02-08「Resource release frames」「Handlers and continuations」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(
     clippy::unwrap_used,
@@ -58,6 +58,15 @@ fn handle(
 }
 fn services() -> TestIo {
     TestIo::new(RunInput {
+        path_env: crate::types::scope::expr::PathEnv::new(
+            crate::types::scope::Path::parse("/scripts").unwrap(),
+            crate::types::scope::Path::parse("/work").unwrap(),
+            Some(crate::types::scope::Path::parse("/home").unwrap()),
+            None,
+            None,
+            None,
+        )
+        .unwrap(),
         arguments: vec![],
         working_directory: "/".into(),
         script_directory: "/".into(),
@@ -743,7 +752,7 @@ fn invalid_use_and_release_report_internal_without_creating_frames() {
     }
 }
 
-// 上限でも解放を行い、解放の失敗で停止理由を変えない（設計書 01-10「解放の時期と順序」「解放の失敗」）。
+// 上限でも解放を行い、解放の失敗で停止理由を変えない（設計書 01-10「Release timing and order」「Release failure」）。
 #[test]
 fn use_limit_and_release_ownership_preserve_cleanup() {
     for (limit, fail) in [(false, false), (true, false), (true, true)] {

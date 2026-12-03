@@ -1,4 +1,4 @@
-//! import の束縛と修正案の位置（設計書 02-04「import の宣言の誤り」）。
+//! import の束縛と修正案の位置（設計書 02-04「Errors in import declarations」）。
 use super::Level;
 
 use std::collections::BTreeMap;
@@ -64,7 +64,7 @@ impl Resolver<'_> {
                                 })
                         });
                 // 組み込みのエフェクトの名前を別名で偽れないようにする
-                // （設計書 01-03「モジュールと import（初回リリース版）」）。
+                // （設計書 01-03「Modules and imports (first release)」）。
                 // 二度目の取り込みは E0324 の行の削除で直すので、編集を重ねない。
                 let mut pending = None;
                 if declares_effects
@@ -189,7 +189,7 @@ impl Resolver<'_> {
                     .or_insert(id);
                 if let (Some(id), Some(pending)) = (id, pending) {
                     // 本来の名前も解決し、同じ取り込みを足す派生の修正案を出さない
-                    // （設計書 02-04「import の宣言の誤り」）。
+                    // （設計書 02-04「Errors in import declarations」）。
                     if pending.rewrite {
                         self.imported
                             .entry(module.id)
@@ -275,7 +275,7 @@ impl Resolver<'_> {
             .rposition(|b| *b == b'\n')
             .map_or(0, |i| i.saturating_add(1));
         // BOM はソースの先頭だけに置ける。最初の行への挿入でも BOM の後に置く
-        // （設計書 01-01「ソースファイルと文字集合」）。
+        // （設計書 01-01「Source files and character set」）。
         let pos = if pos == 0 && bytes.starts_with(&[0xef, 0xbb, 0xbf]) {
             3
         } else {

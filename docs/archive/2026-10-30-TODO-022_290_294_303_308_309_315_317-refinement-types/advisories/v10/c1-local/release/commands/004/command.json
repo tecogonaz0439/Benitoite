@@ -1,0 +1,24 @@
+{
+  "label": "tool/cargo",
+  "argv": [
+    "cargo",
+    "--version",
+    "--verbose"
+  ],
+  "cwd": "<repo>",
+  "started": "2026-12-02T00:31:15.083268+00:00",
+  "returncode": 0,
+  "timedOut": false,
+  "finished": "2026-12-02T00:31:15.104765+00:00",
+  "elapsedSeconds": 0.021502208999999994,
+  "stdout": {
+    "path": "commands/004/stdout.raw",
+    "sha256": "0a6951e7a516801831deb3c6d9495a8c81eb4b6dcd3a755aa52f376ea131a53b",
+    "bytes": 335
+  },
+  "stderr": {
+    "path": "commands/004/stderr.raw",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  }
+}

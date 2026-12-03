@@ -1,0 +1,19 @@
+import json, runpy, sys, time
+from pathlib import Path
+d = Path(sys.argv[1]).resolve()
+r = runpy.run_path(str(Path("../../crates/benitoite/tests/desugar_export/check_named.py").resolve()))
+files = [d / f"named-programs-{k}.json" for k in ("corpus", "builtins", "stdlib")]
+t = time.time()
+try:
+    rep = r["run"]("desugarDiff", files, d / "desugarDiff-report.json", status=(0, 1), timeout=600)
+    print("desugarDiff", json.dumps({k: rep.get(k) for k in ("golden", "random")}), "mismatches", len(rep["mismatches"]), round(time.time()-t,1), "s")
+    for m in rep["mismatches"]: print("  mismatch", json.dumps(m)[:300])
+except Exception as e:
+    print("desugarDiff error", str(e)[:2000])
+t = time.time()
+originals, batch, outside = r["proof_reports"](files, d / "proof")
+print("surface", round(time.time()-t,1), "s", "outside", outside)
+for k, v in originals.items(): print("  surfaceCheck", k[1].split("/")[-1], json.dumps(v.get("result"))[:300])
+print("  surfaceCheckAll counts", json.dumps(batch.get("counts")))
+for row in batch.get("outcomes", []):
+    print("   ", json.dumps({k: row.get(k) for k in ("name", "definition", "result", "comparison", "reason")})[:300])

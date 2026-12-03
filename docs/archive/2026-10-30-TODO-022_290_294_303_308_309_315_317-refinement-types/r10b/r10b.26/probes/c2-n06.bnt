@@ -1,0 +1,11 @@
+record Span
+  low: Integer
+  high: Integer{h | low <= h}
+end record
+function f(a: Integer, b: Integer{v | a <= v}) -> Span
+  bind ctor <- Span
+  return ctor(a, b)
+end function
+function main() -> Unit
+  ()
+end function

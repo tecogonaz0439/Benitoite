@@ -1,0 +1,377 @@
+[
+  {
+    "id": "O097/detail",
+    "line": 765,
+    "expectation": "終了 0、stdout `dynamic-condition\\n`、stderr は実行前報告一行。型付き AtDetail の原入力・解決済みの値・起点・失敗の種類も assert。 main は Result[Unit, String]、宣言は Process.Environment と Console.Write。",
+    "argv": [
+      "run",
+      "--preflight=json",
+      "main.bnt"
+    ],
+    "exit_code": 1,
+    "stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stderr": {
+      "bytes": 2330,
+      "sha256": "1b57729a2e5f0c5102edbb2d197dd51241cdb05f4ebfac8bd70ddadf46e5a9f2"
+    },
+    "diagnostics": [],
+    "input_fingerprints": [
+      {
+        "destination": "main.bnt",
+        "source": "cli-inputs/O097/detail/main.bnt",
+        "source_sha256": "b2c3911d5a8b9529695476c7b013b6e5f64bd300cca9b49dbe8389b0bf7046ee",
+        "sha256": "b2c3911d5a8b9529695476c7b013b6e5f64bd300cca9b49dbe8389b0bf7046ee",
+        "bytes": 2287,
+        "substitutions": {}
+      },
+      {
+        "destination": "data/a",
+        "source": "cli-inputs/O097/resolved/data/a",
+        "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "substitutions": {}
+      },
+      {
+        "destination": "home/x",
+        "source": "cli-inputs/O097/resolved/home/x",
+        "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "substitutions": {}
+      },
+      {
+        "destination": "other/a",
+        "source": "cli-inputs/O097/resolved/other/a",
+        "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "substitutions": {}
+      }
+    ],
+    "excerpt_after_preflight": "unexpected details\n",
+    "cause_status": "AtDetailの複数条件のどれが偽かは未観測"
+  },
+  {
+    "id": "O101/unobserved-settings",
+    "line": 823,
+    "expectation": "終了 2、status checkError、版 2、例は二つとも complete false。各例の observedDiagnostics[0] は E0933。主位置は `Docs.bnt` の `dependency`（[27,37) と [144,154)）。準備エラーを期待静的エラーの成功に数えない。型・効果は未確定、版 2 では上限欄なし。",
+    "argv": [
+      "test",
+      "--doc",
+      "--check",
+      "--report=json",
+      "."
+    ],
+    "exit_code": 2,
+    "stdout": {
+      "bytes": 31547,
+      "sha256": "8088e5877329d3b3986180966ea842621c065ce0a6f174f4dd3502fb27e55836"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "diagnostics": [
+      {
+        "code": "E0933",
+        "helps": [
+          {
+            "edits": [],
+            "message": "Declare the dependency in the original project entry or its settings, not only in the documentation example. This preparation error cannot satisfy a documentation example's expected static error."
+          }
+        ],
+        "kind": "check",
+        "message": "documentation example needs unobserved settings `./deps/words/package.bnt`",
+        "notes": [],
+        "primary": {
+          "end": {
+            "column": 21,
+            "line": 2,
+            "offset": 43
+          },
+          "file": "./Docs.bnt",
+          "label": "dependency not loaded by the original entry",
+          "start": {
+            "column": 16,
+            "line": 2,
+            "offset": 38
+          }
+        },
+        "secondary": [],
+        "severity": "error"
+      },
+      {
+        "code": "E0933",
+        "helps": [
+          {
+            "edits": [],
+            "message": "Declare the dependency in the original project entry or its settings, not only in the documentation example. This preparation error cannot satisfy a documentation example's expected static error."
+          }
+        ],
+        "kind": "check",
+        "message": "documentation example needs unobserved settings `./deps/words/package.bnt`",
+        "notes": [],
+        "primary": {
+          "end": {
+            "column": 21,
+            "line": 2,
+            "offset": 43
+          },
+          "file": "./Docs.bnt",
+          "label": "dependency not loaded by the original entry",
+          "start": {
+            "column": 16,
+            "line": 2,
+            "offset": 38
+          }
+        },
+        "secondary": [],
+        "severity": "error"
+      },
+      {
+        "code": "E0933",
+        "helps": [
+          {
+            "edits": [],
+            "message": "Declare the dependency in the original project entry or its settings, not only in the documentation example. This preparation error cannot satisfy a documentation example's expected static error."
+          }
+        ],
+        "kind": "check",
+        "message": "documentation example needs unobserved settings `./deps/words/package.bnt`",
+        "notes": [],
+        "primary": {
+          "end": {
+            "column": 21,
+            "line": 8,
+            "offset": 160
+          },
+          "file": "./Docs.bnt",
+          "label": "dependency not loaded by the original entry",
+          "start": {
+            "column": 16,
+            "line": 8,
+            "offset": 155
+          }
+        },
+        "secondary": [],
+        "severity": "error"
+      }
+    ],
+    "input_fingerprints": [
+      {
+        "destination": "deps/words/package.bnt",
+        "source": "cli-inputs/O101/documented-import/deps/words/package.bnt",
+        "source_sha256": "262cd0fc21d12267bfb171248d7a7664699dfc1f5deeda6c9c7339f3e9ab8eb4",
+        "sha256": "262cd0fc21d12267bfb171248d7a7664699dfc1f5deeda6c9c7339f3e9ab8eb4",
+        "bytes": 44,
+        "substitutions": {}
+      },
+      {
+        "destination": "deps/words/Word.bnt",
+        "source": "cli-inputs/O101/documented-import/deps/words/Word.bnt",
+        "source_sha256": "693b46f6412b30fc6b1e92306de58efcc83ab28f7c4b9c06408509208a7f58c1",
+        "sha256": "693b46f6412b30fc6b1e92306de58efcc83ab28f7c4b9c06408509208a7f58c1",
+        "bytes": 212,
+        "substitutions": {}
+      },
+      {
+        "destination": "Docs.bnt",
+        "source": "cli-inputs/O101/unobserved-settings/Docs.bnt",
+        "source_sha256": "0d115d40d72e3f3444f8552495aaa2d89d35cf69cd4a654bc0eeda161ea21a56",
+        "sha256": "0d115d40d72e3f3444f8552495aaa2d89d35cf69cd4a654bc0eeda161ea21a56",
+        "bytes": 270,
+        "substitutions": {}
+      }
+    ],
+    "cause_status": "実装はblock.name.span。固定票のdependency鍵の位置の根拠は不足"
+  },
+  {
+    "id": "DET-L14/refinement-syntax-s8-range-parameter-accepted",
+    "line": 1408,
+    "expectation": "終了 0。共通の検査報告。",
+    "argv": [
+      "check",
+      "--report=json",
+      "refinement-syntax-s8-range-parameter-accepted.bnt"
+    ],
+    "exit_code": 2,
+    "stdout": {
+      "bytes": 13399,
+      "sha256": "2395ba033df9096de41b8143bbed2dfc529bc2c791c905ec1255522a8b8aeed4"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "diagnostics": [
+      {
+        "code": "E0332",
+        "helps": [
+          {
+            "edits": [
+              {
+                "end": {
+                  "column": 1,
+                  "line": 2,
+                  "offset": 23
+                },
+                "file": "refinement-syntax-s8-range-parameter-accepted.bnt",
+                "replacement": "import Benitoite.Unofficial.Scope\n",
+                "start": {
+                  "column": 1,
+                  "line": 2,
+                  "offset": 23
+                }
+              }
+            ],
+            "message": "add `import Benitoite.Unofficial.Scope` at the start of the file"
+          }
+        ],
+        "kind": "check",
+        "message": "the module `Scope` is not imported",
+        "notes": [],
+        "primary": {
+          "end": {
+            "column": 46,
+            "line": 2,
+            "offset": 68
+          },
+          "file": "refinement-syntax-s8-range-parameter-accepted.bnt",
+          "label": "",
+          "start": {
+            "column": 41,
+            "line": 2,
+            "offset": 63
+          }
+        },
+        "secondary": [],
+        "severity": "error"
+      },
+      {
+        "code": "E0304",
+        "helps": [],
+        "kind": "check",
+        "message": "`R` is a range parameter, not a type",
+        "notes": [],
+        "primary": {
+          "end": {
+            "column": 55,
+            "line": 2,
+            "offset": 77
+          },
+          "file": "refinement-syntax-s8-range-parameter-accepted.bnt",
+          "label": "",
+          "start": {
+            "column": 54,
+            "line": 2,
+            "offset": 76
+          }
+        },
+        "secondary": [],
+        "severity": "error"
+      },
+      {
+        "code": "E0332",
+        "helps": [
+          {
+            "edits": [
+              {
+                "end": {
+                  "column": 1,
+                  "line": 2,
+                  "offset": 23
+                },
+                "file": "refinement-syntax-s8-range-parameter-accepted.bnt",
+                "replacement": "import Benitoite.Unofficial.IO.File\n",
+                "start": {
+                  "column": 1,
+                  "line": 2,
+                  "offset": 23
+                }
+              }
+            ],
+            "message": "add `import Benitoite.Unofficial.IO.File` at the start of the file"
+          }
+        ],
+        "kind": "check",
+        "message": "the module `File` is not imported",
+        "notes": [],
+        "primary": {
+          "end": {
+            "column": 94,
+            "line": 2,
+            "offset": 116
+          },
+          "file": "refinement-syntax-s8-range-parameter-accepted.bnt",
+          "label": "",
+          "start": {
+            "column": 90,
+            "line": 2,
+            "offset": 112
+          }
+        },
+        "secondary": [],
+        "severity": "error"
+      },
+      {
+        "code": "E0332",
+        "helps": [
+          {
+            "edits": [
+              {
+                "end": {
+                  "column": 1,
+                  "line": 2,
+                  "offset": 23
+                },
+                "file": "refinement-syntax-s8-range-parameter-accepted.bnt",
+                "replacement": "import Benitoite.Unofficial.IO.File\n",
+                "start": {
+                  "column": 1,
+                  "line": 2,
+                  "offset": 23
+                }
+              }
+            ],
+            "message": "add `import Benitoite.Unofficial.IO.File` at the start of the file"
+          }
+        ],
+        "kind": "check",
+        "message": "the module `File` is not imported",
+        "notes": [],
+        "primary": {
+          "end": {
+            "column": 14,
+            "line": 3,
+            "offset": 138
+          },
+          "file": "refinement-syntax-s8-range-parameter-accepted.bnt",
+          "label": "",
+          "start": {
+            "column": 10,
+            "line": 3,
+            "offset": 134
+          }
+        },
+        "secondary": [],
+        "severity": "error"
+      }
+    ],
+    "input_fingerprints": [
+      {
+        "destination": "refinement-syntax-s8-range-parameter-accepted.bnt",
+        "source": "cli-inputs/DET-L14/refinement-syntax-s8-range-parameter-accepted/refinement-syntax-s8-range-parameter-accepted.bnt",
+        "source_sha256": "49d18c3f774913317ac9222886a9f8f83f37fb624730d40bd13b1575d3ef4a7b",
+        "sha256": "49d18c3f774913317ac9222886a9f8f83f37fb624730d40bd13b1575d3ef4a7b",
+        "bytes": 218,
+        "substitutions": {}
+      }
+    ],
+    "cause_status": "原本はfmt-checkの構文入力でimportがない。check用fixture/期待の不足が疑われる。未処置",
+    "original_fixture_mode": "fmt-check"
+  }
+]

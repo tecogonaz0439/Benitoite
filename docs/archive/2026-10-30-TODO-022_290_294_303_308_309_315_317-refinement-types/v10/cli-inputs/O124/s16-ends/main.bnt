@@ -1,0 +1,5 @@
+function main() -> Unit
+  bind lo: Integer16 <- -32768s16
+  bind hi: Integer16 <- 32767s16
+  ()
+end function

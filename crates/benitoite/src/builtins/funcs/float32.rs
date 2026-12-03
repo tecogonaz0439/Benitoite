@@ -1,5 +1,5 @@
 //! 単精度の変換と標準関数を、型付きの呼び出しで実行する。
-//! （設計書 01-04「型の変換」、02-08「組み込みの関数の呼び出し」）。
+//! （設計書 01-04「Type conversions」、02-08「Calling built-in functions」）。
 
 use crate::builtins::iface::{BuiltinDecl, builtin};
 use crate::runtime::heap::Value;
@@ -10,7 +10,7 @@ builtin! {
     pure fn from_float(ctx, n: f64) -> Value<'e> {
         // 縮小の丸めを行い、範囲を外れた有限値は結果の検査で拒否する。
         // 元からの特殊値と、零へ丸められた値の符号は保持する。
-        // `as` は最近接偶数丸めのために使う（設計書 01-04「型の変換」）。
+        // `as` は最近接偶数丸めのために使う（設計書 01-04「Type conversions」）。
         let narrowed = n as f32;
         let value = (!n.is_finite() || narrowed.is_finite()).then_some(Value::Float32(narrowed));
         super::option(&ctx, value)
@@ -118,6 +118,51 @@ builtin! {
     }
 }
 
+builtin! {
+    /// `Float32.isFinite` の本体。
+    name = "Float32.isFinite",
+    pure fn is_finite(ctx, n: f32) -> bool {
+        let _ = ctx;
+        Ok(n.is_finite())
+    }
+}
+
+builtin! {
+    /// `Float32.isPositiveInfinity` の本体。
+    name = "Float32.isPositiveInfinity",
+    pure fn is_positive_infinity(ctx, n: f32) -> bool {
+        let _ = ctx;
+        Ok(n == f32::INFINITY)
+    }
+}
+
+builtin! {
+    /// `Float32.isNegativeInfinity` の本体。
+    name = "Float32.isNegativeInfinity",
+    pure fn is_negative_infinity(ctx, n: f32) -> bool {
+        let _ = ctx;
+        Ok(n == f32::NEG_INFINITY)
+    }
+}
+
+builtin! {
+    /// `Float32.isPositiveZero` の本体。
+    name = "Float32.isPositiveZero",
+    pure fn is_positive_zero(ctx, n: f32) -> bool {
+        let _ = ctx;
+        Ok(n.to_bits() == 0)
+    }
+}
+
+builtin! {
+    /// `Float32.isNegativeZero` の本体。
+    name = "Float32.isNegativeZero",
+    pure fn is_negative_zero(ctx, n: f32) -> bool {
+        let _ = ctx;
+        Ok(n.to_bits() == (-0.0f32).to_bits())
+    }
+}
+
 /// 既存の番号を保つため、全体の登録表の末尾へ置く。
 pub(crate) const DECLS: &[BuiltinDecl] = &[
     from_float::DECL,
@@ -131,4 +176,56 @@ pub(crate) const DECLS: &[BuiltinDecl] = &[
     ceiling::DECL,
     round::DECL,
     square_root::DECL,
+    is_finite::DECL,
+    is_positive_infinity::DECL,
+    is_negative_infinity::DECL,
+    is_positive_zero::DECL,
+    is_negative_zero::DECL,
 ];
+
+#[cfg(test)]
+mod tests {
+    // テストの失敗は panic で表す（AGENTS.md「実装の規約」）。
+    #![allow(clippy::unwrap_used)]
+    use super::*;
+    use crate::builtins::funcs::operators::tests::direct;
+    use crate::runtime::heap::{Heap, HeapConfig};
+
+    #[test]
+    fn classification_follows_ieee_class() {
+        Heap::new(HeapConfig::default()).epoch(|ctx| {
+            let rows = [
+                // Lean: PredicateResponse.FloatTest.test / ieeeClass。
+                (0.0, [true, false, false, false, true, false]),
+                // Lean: PredicateResponse.FloatTest.test / ieeeClass。
+                (-0.0, [true, false, false, false, false, true]),
+                // Lean: PredicateResponse.FloatTest.test / ieeeClass。
+                (f32::INFINITY, [false, true, true, false, false, false]),
+                // Lean: PredicateResponse.FloatTest.test / ieeeClass。
+                (f32::NEG_INFINITY, [false, true, false, true, false, false]),
+                // Lean: PredicateResponse.FloatTest.test / ieeeClass。
+                (f32::NAN, [false, false, false, false, false, false]),
+                // Lean: PredicateResponse.FloatTest.test / ieeeClass。
+                (
+                    f32::from_bits(0xff80_0001),
+                    [false, false, false, false, false, false],
+                ),
+                // Lean: PredicateResponse.FloatTest.test / ieeeClass。
+                (f32::from_bits(1), [true, false, false, false, false, false]),
+                // Lean: PredicateResponse.FloatTest.test / ieeeClass。
+                (f32::MAX, [true, false, false, false, false, false]),
+            ];
+            for (value, expected) in rows {
+                let actual = [
+                    direct!(ctx, is_finite, value).unwrap(),
+                    direct!(ctx, is_infinite, value).unwrap(),
+                    direct!(ctx, is_positive_infinity, value).unwrap(),
+                    direct!(ctx, is_negative_infinity, value).unwrap(),
+                    direct!(ctx, is_positive_zero, value).unwrap(),
+                    direct!(ctx, is_negative_zero, value).unwrap(),
+                ];
+                assert_eq!(actual, expected, "bits: {:x}", value.to_bits());
+            }
+        });
+    }
+}

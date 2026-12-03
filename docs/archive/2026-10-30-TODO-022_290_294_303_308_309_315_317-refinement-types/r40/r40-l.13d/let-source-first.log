@@ -1,0 +1,33 @@
+Benitoite/Release/Refinement/Surface/LetBindingSourceSound.lean:223:43: warning: This simp argument is unused:
+  Exprs.values_nil
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [completeExprs, Exprs.values_cons, completeExpr_valueOf, completeExprs_values cs table _ es]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Benitoite/Release/Refinement/Surface/LetBindingSourceSound.lean:246:6: error: Type mismatch
+  completeExprs_compilePlan cs table ?m.77 es vs
+has type
+  (completeExprs cs table ?m.77 es).compilePlan vs = es.compilePlan vs
+but is expected to have type
+  (match
+      match e.valueOf? with
+      | some v => ArgPlan.direct v
+      | none => ArgPlan.evaluate (completeExpr cs table (path ++ [0]) e) with
+    | ArgPlan.direct v => ArgPlan.direct Comp v
+    | ArgPlan.evaluate comp => ArgPlan.evaluate Comp v) =
+    match
+      match e.valueOf? with
+      | some v => ArgPlan.direct v
+      | none => ArgPlan.evaluate e with
+    | ArgPlan.direct v => ArgPlan.direct Comp v
+    | ArgPlan.evaluate comp => ArgPlan.evaluate Comp v
+Benitoite/Release/Refinement/Surface/LetBindingSourceSound.lean:247:0: warning: unused `termination_by`, function is not recursive
+Benitoite/Release/Refinement/Surface/LetBindingSourceSound.lean:242:42: warning: This simp argument is unused:
+  List.zipWith_nil_left
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Exprs.compilePlan, List.zipWith_nil_right]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+[lake-locked] wait=737s run=8s rc=1

@@ -1,0 +1,20 @@
+{
+  "command": [
+    "env",
+    "LAKE_LOCK_DIR=<locks>",
+    "<lake-locked>",
+    "codex-r33",
+    "env",
+    "lean",
+    "-M",
+    "12288",
+    "../docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r30/r30.33/send-signature.lean"
+  ],
+  "exit": 0,
+  "seconds": 7.716,
+  "bytes": 932,
+  "sha256": "b264d73e7bc6b6879ab55d50aa032748d546ee020b977927ea3b2ec84f5b4f41",
+  "lines": [
+    "[lake-locked] wait=0s run=8s rc=0"
+  ]
+}

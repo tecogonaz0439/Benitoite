@@ -1,0 +1,478 @@
+{
+  "functions-main-0-0": {
+    "before": {
+      "seconds": 0.011191291000002934,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.020711583999997174,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.002919708,\"reparse\":0.001712292,\"resolve\":0.001519375,\"typeck\":0.008219708}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.010044749999991609,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.47517420799999854,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.008353,\"reparse\":0.002714125,\"resolve\":0.00339075,\"typeck\":0.015042416}\n",
+        "stderr": ""
+      }
+    }
+  },
+  "functions-main-0-1": {
+    "before": {
+      "seconds": 0.013586625000002073,
+      "status": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0401\",\"message\":\"mismatched types\",\"primary\":{\"file\":\"/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/functions-main-0-1/shared-90603c0786f58d6a/main.bnt\",\"start\":{\"line\":2,\"column\":23,\"offset\":46},\"end\":{\"line\":2,\"column\":30,\"offset\":53},\"label\":\"expected `Integer`, found `String`\"},\"secondary\":[{\"file\":\"/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/functions-main-0-1/shared-90603c0786f58d6a/main.bnt\",\"start\":{\"line\":2,\"column\":12,\"offset\":35},\"end\":{\"line\":2,\"column\":19,\"offset\":42},\"label\":\"expected because of this\"}],\"notes\":[\"the value must match the type annotation\"],\"helps\":[]}\n",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.02100141599999006,
+        "status": 0,
+        "stdout": "{\"errors\":1,\"load_parse\":0.002606875,\"reparse\":0.002024958,\"resolve\":0.001504583,\"typeck\":0.008447875}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.010734624999997777,
+      "status": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0401\",\"message\":\"mismatched types\",\"primary\":{\"file\":\"/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/functions-main-0-1/shared-90603c0786f58d6a/main.bnt\",\"start\":{\"line\":2,\"column\":23,\"offset\":46},\"end\":{\"line\":2,\"column\":30,\"offset\":53},\"label\":\"expected `Integer`, found `String`\"},\"secondary\":[{\"file\":\"/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/functions-main-0-1/shared-90603c0786f58d6a/main.bnt\",\"start\":{\"line\":2,\"column\":12,\"offset\":35},\"end\":{\"line\":2,\"column\":19,\"offset\":42},\"label\":\"expected because of this\"}],\"notes\":[\"the value must match the type annotation\"],\"helps\":[]}\n",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.018700124999995182,
+        "status": 0,
+        "stdout": "{\"errors\":1,\"load_parse\":0.0021885,\"reparse\":0.001869625,\"resolve\":0.001290209,\"typeck\":0.007469291}\n",
+        "stderr": ""
+      }
+    }
+  },
+  "functions-main-64-0": {
+    "before": {
+      "seconds": 0.01123991699999749,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.018311791999991556,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.002170083,\"reparse\":0.00175125,\"resolve\":0.001243708,\"typeck\":0.007256959}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.010858916999993085,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.018900750000000244,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.0022645,\"reparse\":0.001934042,\"resolve\":0.001335041,\"typeck\":0.007745458}\n",
+        "stderr": ""
+      }
+    }
+  },
+  "functions-main-256-0": {
+    "before": {
+      "seconds": 0.011948250000003213,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.02034345799999926,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.002450167,\"reparse\":0.002089125,\"resolve\":0.001374959,\"typeck\":0.008681792}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.012362375000009251,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.02012733300000491,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.002347875,\"reparse\":0.001999958,\"resolve\":0.00136325,\"typeck\":0.008525666}\n",
+        "stderr": ""
+      }
+    }
+  },
+  "functions-main-1000-0": {
+    "before": {
+      "seconds": 0.018749124999999367,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.028682416000009425,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.003438458,\"reparse\":0.003102583,\"resolve\":0.00182825,\"typeck\":0.013860083}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.018600292000002128,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.027811458000002176,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.003314084,\"reparse\":0.00286125,\"resolve\":0.001813291,\"typeck\":0.013483667}\n",
+        "stderr": ""
+      }
+    }
+  },
+  "functions-main-1000-1": {
+    "before": {
+      "seconds": 0.018245375000006447,
+      "status": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0401\",\"message\":\"mismatched types\",\"primary\":{\"file\":\"/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/functions-main-1000-1/shared-88e462a325e809ba/main.bnt\",\"start\":{\"line\":2999,\"column\":9,\"offset\":51763},\"end\":{\"line\":2999,\"column\":16,\"offset\":51770},\"label\":\"expected `Integer`, found `String`\"},\"secondary\":[{\"file\":\"/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/functions-main-1000-1/shared-88e462a325e809ba/main.bnt\",\"start\":{\"line\":2998,\"column\":20,\"offset\":51747},\"end\":{\"line\":2998,\"column\":27,\"offset\":51754},\"label\":\"expected because of this\"}],\"notes\":[\"the returned value must match the declared return type\"],\"helps\":[]}\n",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.028597708000006605,
+        "status": 0,
+        "stdout": "{\"errors\":1,\"load_parse\":0.003450791,\"reparse\":0.002987417,\"resolve\":0.001855,\"typeck\":0.013978625}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.018148332999999184,
+      "status": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0401\",\"message\":\"mismatched types\",\"primary\":{\"file\":\"/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/functions-main-1000-1/shared-88e462a325e809ba/main.bnt\",\"start\":{\"line\":2999,\"column\":9,\"offset\":51763},\"end\":{\"line\":2999,\"column\":16,\"offset\":51770},\"label\":\"expected `Integer`, found `String`\"},\"secondary\":[{\"file\":\"/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/functions-main-1000-1/shared-88e462a325e809ba/main.bnt\",\"start\":{\"line\":2998,\"column\":20,\"offset\":51747},\"end\":{\"line\":2998,\"column\":27,\"offset\":51754},\"label\":\"expected because of this\"}],\"notes\":[\"the returned value must match the declared return type\"],\"helps\":[]}\n",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.027532458999999676,
+        "status": 0,
+        "stdout": "{\"errors\":1,\"load_parse\":0.00314875,\"reparse\":0.002871458,\"resolve\":0.001770584,\"typeck\":0.013401084}\n",
+        "stderr": ""
+      }
+    }
+  },
+  "functions-args-0-0": {
+    "before": {
+      "seconds": 0.010408249999997565,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.01799375000000225,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.002154667,\"reparse\":0.00179325,\"resolve\":0.001266667,\"typeck\":0.007124541}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.010389916999997695,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.017484500000009007,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.002093584,\"reparse\":0.001712,\"resolve\":0.001229625,\"typeck\":0.006864417}\n",
+        "stderr": ""
+      }
+    }
+  },
+  "functions-args-0-1": {
+    "before": {
+      "seconds": 0.010492416000005278,
+      "status": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0401\",\"message\":\"mismatched types\",\"primary\":{\"file\":\"/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/functions-args-0-1/shared-90603c0786f58d6a/main.bnt\",\"start\":{\"line\":2,\"column\":23,\"offset\":46},\"end\":{\"line\":2,\"column\":30,\"offset\":53},\"label\":\"expected `Integer`, found `String`\"},\"secondary\":[{\"file\":\"/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/functions-args-0-1/shared-90603c0786f58d6a/main.bnt\",\"start\":{\"line\":2,\"column\":12,\"offset\":35},\"end\":{\"line\":2,\"column\":19,\"offset\":42},\"label\":\"expected because of this\"}],\"notes\":[\"the value must match the type annotation\"],\"helps\":[]}\n",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.017481666999998424,
+        "status": 0,
+        "stdout": "{\"errors\":1,\"load_parse\":0.002080375,\"reparse\":0.001698542,\"resolve\":0.001212292,\"typeck\":0.006847292}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.010138792000006447,
+      "status": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0401\",\"message\":\"mismatched types\",\"primary\":{\"file\":\"/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/functions-args-0-1/shared-90603c0786f58d6a/main.bnt\",\"start\":{\"line\":2,\"column\":23,\"offset\":46},\"end\":{\"line\":2,\"column\":30,\"offset\":53},\"label\":\"expected `Integer`, found `String`\"},\"secondary\":[{\"file\":\"/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/functions-args-0-1/shared-90603c0786f58d6a/main.bnt\",\"start\":{\"line\":2,\"column\":12,\"offset\":35},\"end\":{\"line\":2,\"column\":19,\"offset\":42},\"label\":\"expected because of this\"}],\"notes\":[\"the value must match the type annotation\"],\"helps\":[]}\n",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.018246749999988765,
+        "status": 0,
+        "stdout": "{\"errors\":1,\"load_parse\":0.002109292,\"reparse\":0.00182375,\"resolve\":0.0012695,\"typeck\":0.007303042}\n",
+        "stderr": ""
+      }
+    }
+  },
+  "functions-args-1000-0": {
+    "before": {
+      "seconds": 0.027039291000008348,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.03707462500000247,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.004261833,\"reparse\":0.0038845,\"resolve\":0.002649834,\"typeck\":0.019266042}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.026625667000004682,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.03865224999999839,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.004412792,\"reparse\":0.004195708,\"resolve\":0.002725125,\"typeck\":0.020109708}\n",
+        "stderr": ""
+      }
+    }
+  },
+  "functions-args-1000-1": {
+    "before": {
+      "seconds": 0.027168750000001296,
+      "status": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0401\",\"message\":\"mismatched types\",\"primary\":{\"file\":\"/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/functions-args-1000-1/shared-730276b4063425a2/main.bnt\",\"start\":{\"line\":3998,\"column\":9,\"offset\":78746},\"end\":{\"line\":3998,\"column\":16,\"offset\":78753},\"label\":\"expected `Integer`, found `String`\"},\"secondary\":[{\"file\":\"/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/functions-args-1000-1/shared-730276b4063425a2/main.bnt\",\"start\":{\"line\":3997,\"column\":30,\"offset\":78730},\"end\":{\"line\":3997,\"column\":37,\"offset\":78737},\"label\":\"expected because of this\"}],\"notes\":[\"the returned value must match the declared return type\"],\"helps\":[]}\n",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.03800674999999387,
+        "status": 0,
+        "stdout": "{\"errors\":1,\"load_parse\":0.004471,\"reparse\":0.003917542,\"resolve\":0.002693084,\"typeck\":0.0198495}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.026631459000000746,
+      "status": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0401\",\"message\":\"mismatched types\",\"primary\":{\"file\":\"/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/functions-args-1000-1/shared-730276b4063425a2/main.bnt\",\"start\":{\"line\":3998,\"column\":9,\"offset\":78746},\"end\":{\"line\":3998,\"column\":16,\"offset\":78753},\"label\":\"expected `Integer`, found `String`\"},\"secondary\":[{\"file\":\"/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/functions-args-1000-1/shared-730276b4063425a2/main.bnt\",\"start\":{\"line\":3997,\"column\":30,\"offset\":78730},\"end\":{\"line\":3997,\"column\":37,\"offset\":78737},\"label\":\"expected because of this\"}],\"notes\":[\"the returned value must match the declared return type\"],\"helps\":[]}\n",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.037141708000007156,
+        "status": 0,
+        "stdout": "{\"errors\":1,\"load_parse\":0.004213792,\"reparse\":0.003892458,\"resolve\":0.002609458,\"typeck\":0.019484541}\n",
+        "stderr": ""
+      }
+    }
+  },
+  "functions-modules-0-0": {
+    "before": {
+      "seconds": 0.01030495799999187,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.01804962500000329,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.002158875,\"reparse\":0.001775292,\"resolve\":0.001266125,\"typeck\":0.0071715}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.01004445799999587,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.017777207999998268,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.002078125,\"reparse\":0.001805666,\"resolve\":0.001279917,\"typeck\":0.00710375}\n",
+        "stderr": ""
+      }
+    }
+  },
+  "functions-modules-0-1": {
+    "before": {
+      "seconds": 0.011251500000000192,
+      "status": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0401\",\"message\":\"mismatched types\",\"primary\":{\"file\":\"/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/functions-modules-0-1/shared-90603c0786f58d6a/main.bnt\",\"start\":{\"line\":2,\"column\":23,\"offset\":46},\"end\":{\"line\":2,\"column\":30,\"offset\":53},\"label\":\"expected `Integer`, found `String`\"},\"secondary\":[{\"file\":\"/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/functions-modules-0-1/shared-90603c0786f58d6a/main.bnt\",\"start\":{\"line\":2,\"column\":12,\"offset\":35},\"end\":{\"line\":2,\"column\":19,\"offset\":42},\"label\":\"expected because of this\"}],\"notes\":[\"the value must match the type annotation\"],\"helps\":[]}\n",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.01770949999999516,
+        "status": 0,
+        "stdout": "{\"errors\":1,\"load_parse\":0.002138875,\"reparse\":0.001762041,\"resolve\":0.001238583,\"typeck\":0.007131125}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.010007166999997708,
+      "status": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0401\",\"message\":\"mismatched types\",\"primary\":{\"file\":\"/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/functions-modules-0-1/shared-90603c0786f58d6a/main.bnt\",\"start\":{\"line\":2,\"column\":23,\"offset\":46},\"end\":{\"line\":2,\"column\":30,\"offset\":53},\"label\":\"expected `Integer`, found `String`\"},\"secondary\":[{\"file\":\"/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/functions-modules-0-1/shared-90603c0786f58d6a/main.bnt\",\"start\":{\"line\":2,\"column\":12,\"offset\":35},\"end\":{\"line\":2,\"column\":19,\"offset\":42},\"label\":\"expected because of this\"}],\"notes\":[\"the value must match the type annotation\"],\"helps\":[]}\n",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.017840249999991897,
+        "status": 0,
+        "stdout": "{\"errors\":1,\"load_parse\":0.002107375,\"reparse\":0.001768,\"resolve\":0.001239541,\"typeck\":0.007024208}\n",
+        "stderr": ""
+      }
+    }
+  },
+  "functions-modules-1000-0": {
+    "before": {
+      "seconds": 0.019151833999998757,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.02870558400000789,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.003884166,\"reparse\":0.002914792,\"resolve\":0.001992458,\"typeck\":0.013588333}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.019382832999994548,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.027533082999994463,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.00368125,\"reparse\":0.002792041,\"resolve\":0.001916875,\"typeck\":0.013167458}\n",
+        "stderr": ""
+      }
+    }
+  },
+  "functions-modules-1000-1": {
+    "before": {
+      "seconds": 0.019317041000007862,
+      "status": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0401\",\"message\":\"mismatched types\",\"primary\":{\"file\":\"/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/functions-modules-1000-1/shared-db89b167e3c0a405/Part9.bnt\",\"start\":{\"line\":299,\"column\":9,\"offset\":5883},\"end\":{\"line\":299,\"column\":16,\"offset\":5890},\"label\":\"expected `Integer`, found `String`\"},\"secondary\":[{\"file\":\"/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/functions-modules-1000-1/shared-db89b167e3c0a405/Part9.bnt\",\"start\":{\"line\":298,\"column\":27,\"offset\":5867},\"end\":{\"line\":298,\"column\":34,\"offset\":5874},\"label\":\"expected because of this\"}],\"notes\":[\"the returned value must match the declared return type\"],\"helps\":[]}\n",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.028752875000009226,
+        "status": 0,
+        "stdout": "{\"errors\":1,\"load_parse\":0.003846166,\"reparse\":0.002963958,\"resolve\":0.001997958,\"typeck\":0.013602458}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.019284499999997706,
+      "status": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0401\",\"message\":\"mismatched types\",\"primary\":{\"file\":\"/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/functions-modules-1000-1/shared-db89b167e3c0a405/Part9.bnt\",\"start\":{\"line\":299,\"column\":9,\"offset\":5883},\"end\":{\"line\":299,\"column\":16,\"offset\":5890},\"label\":\"expected `Integer`, found `String`\"},\"secondary\":[{\"file\":\"/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/functions-modules-1000-1/shared-db89b167e3c0a405/Part9.bnt\",\"start\":{\"line\":298,\"column\":27,\"offset\":5867},\"end\":{\"line\":298,\"column\":34,\"offset\":5874},\"label\":\"expected because of this\"}],\"notes\":[\"the returned value must match the declared return type\"],\"helps\":[]}\n",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.028346624999997516,
+        "status": 0,
+        "stdout": "{\"errors\":1,\"load_parse\":0.00373,\"reparse\":0.002815083,\"resolve\":0.00194875,\"typeck\":0.013406}\n",
+        "stderr": ""
+      }
+    }
+  },
+  "existing-fib": {
+    "before": {
+      "seconds": 0.012309375000000955,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.020019833000006315,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.002366458,\"reparse\":0.001947834,\"resolve\":0.001396,\"typeck\":0.008625209}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.011932999999999083,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.022183499999997025,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.002520542,\"reparse\":0.002023667,\"resolve\":0.001517416,\"typeck\":0.009069917}\n",
+        "stderr": ""
+      }
+    }
+  },
+  "existing-loop": {
+    "before": {
+      "seconds": 0.01231816600000002,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.020632499999990728,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.002467417,\"reparse\":0.002082583,\"resolve\":0.001443125,\"typeck\":0.008853833}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.011993166999999971,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.01983500000000049,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.002309125,\"reparse\":0.001955458,\"resolve\":0.001385625,\"typeck\":0.008561584}\n",
+        "stderr": ""
+      }
+    }
+  },
+  "existing-string": {
+    "before": {
+      "seconds": 0.01185354199999722,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.021028000000001157,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.002428042,\"reparse\":0.002068042,\"resolve\":0.00145575,\"typeck\":0.009082875}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.011882124999999633,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.020497374999990825,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.002425584,\"reparse\":0.002044208,\"resolve\":0.001398125,\"typeck\":0.008977166}\n",
+        "stderr": ""
+      }
+    }
+  }
+}

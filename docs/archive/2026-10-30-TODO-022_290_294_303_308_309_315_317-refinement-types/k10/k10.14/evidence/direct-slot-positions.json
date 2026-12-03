@@ -1,0 +1,178 @@
+[
+  {
+    "group": "entry-acceptance",
+    "key": "list-at-bare",
+    "sourceSha256": "e81959ddb281c3b78145cd9ee07963c75703fe9715546eadda475d913f9d1797",
+    "owner": "main",
+    "declaration": [
+      0,
+      9,
+      13
+    ],
+    "proofLimit": "StepLimit { value: 100000, source: Default }",
+    "exchangeSha256": [
+      "57d4e57588587de64466b4a244e6a62b232b465720fb2858f9e6254962d68e95",
+      "f0feaefb1eb51e76112479e0329abcdcaf6ac68e1f9bd37a1c38a0de42f199a8",
+      "e891350ca79b5b3bcd802549028cdf1d3443f3d7d605eb70b06b5721a6c3d6ed"
+    ],
+    "inputSha256": "e81959ddb281c3b78145cd9ee07963c75703fe9715546eadda475d913f9d1797",
+    "uses": [
+      [
+        1,
+        "Arg"
+      ]
+    ],
+    "created": {
+      "base": "Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None))",
+      "call": 7,
+      "event": "slot",
+      "index": 0,
+      "kind": "CallArg { index: 1 }",
+      "predicate": "Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, ListValue([Some(Integer(1)), Some(Integer(2))])))",
+      "span": [
+        0,
+        47,
+        53
+      ],
+      "term": "ListValue([Some(Integer(1)), Some(Integer(2))])",
+      "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, ListValue([Some(Integer(1)), Some(Integer(2))]))) })"
+    },
+    "slot": {
+      "path": [
+        "bind",
+        "expr",
+        "call",
+        "args",
+        0
+      ],
+      "operand": {
+        "list": {
+          "elem": {
+            "base": {
+              "name": "Integer"
+            }
+          },
+          "elems": [
+            {
+              "literal": {
+                "value": {
+                  "integer": {
+                    "value": 1
+                  }
+                }
+              }
+            },
+            {
+              "literal": {
+                "value": {
+                  "integer": {
+                    "value": 2
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "node": 5,
+      "parent": "call",
+      "rule": "formal/Benitoite/Release/Refinement/Surface/Desugar.lean::Exprs.argPlan",
+      "direct": true
+    },
+    "status": "notRebuiltLeanAccepted",
+    "leanEvidence": {
+      "entry": "surfaceCheck+surfaceCheckAll",
+      "manifest": "lean-acceptance.json",
+      "proofReportSha256": "ef10c6afe1ed22f171d561f5e7adcf09f8972bd869f1e9f89c71c85bd0fe5f46"
+    }
+  },
+  {
+    "group": "golden",
+    "key": "corpus-sample-with-refined-stdlib",
+    "sourceSha256": "57ddc8239b220f9b7e36f51ba935a252be04d3f0b8882f26da1165d197c24199",
+    "owner": "second",
+    "declaration": [
+      0,
+      337,
+      343
+    ],
+    "proofLimit": "StepLimit { value: 100000, source: Default }",
+    "exchangeSha256": [
+      "2ebd5a78e044dfa6d6f3f6ae4e15db7fdf0a06934e121b36268d97fcae1c5e9a",
+      "fa13bfceebbe0f7c013865c0ec0f3b665c416ae464f3ee71df72961cb5c84f6f",
+      "ade94a006d23c6e3b44d93f9cc57545f6896f32b8462d39b2d015ad10ff80b40"
+    ],
+    "inputSha256": "57ddc8239b220f9b7e36f51ba935a252be04d3f0b8882f26da1165d197c24199",
+    "uses": [
+      [
+        5,
+        "Arg"
+      ]
+    ],
+    "created": {
+      "base": "Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None))",
+      "call": 32,
+      "event": "slot",
+      "index": 0,
+      "kind": "CallArg { index: 1 }",
+      "predicate": "Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, ListValue([Some(Integer(1)), Some(Integer(2))])))",
+      "span": [
+        0,
+        378,
+        384
+      ],
+      "term": "ListValue([Some(Integer(1)), Some(Integer(2))])",
+      "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, ListValue([Some(Integer(1)), Some(Integer(2))]))) })"
+    },
+    "slot": {
+      "path": [
+        "last",
+        "expr",
+        "returnE",
+        "inner",
+        "call",
+        "args",
+        0
+      ],
+      "operand": {
+        "list": {
+          "elem": {
+            "base": {
+              "name": "Integer"
+            }
+          },
+          "elems": [
+            {
+              "literal": {
+                "value": {
+                  "integer": {
+                    "value": 1
+                  }
+                }
+              }
+            },
+            {
+              "literal": {
+                "value": {
+                  "integer": {
+                    "value": 2
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "node": 30,
+      "parent": "call",
+      "rule": "formal/Benitoite/Release/Refinement/Surface/Desugar.lean::Exprs.argPlan",
+      "direct": true
+    },
+    "status": "notRebuiltLeanAccepted",
+    "leanEvidence": {
+      "entry": "surfaceCheck+surfaceCheckAll",
+      "manifest": "lean-acceptance.json",
+      "proofReportSha256": "22122233ea1c48f4b12af70aba7b142a6d64a44ff61361344d95a95c88c03e82"
+    }
+  }
+]

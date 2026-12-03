@@ -1,0 +1,16 @@
+error[W0405]: this host pattern matches only IPv4-mapped IPv6 addresses
+  --> testdata/warnings/w0405-dynamic-denied.bnt:5:41
+   |
+ 5 |   return match Scope.checkHost(pattern: mapped, host: host) with
+   |                                         ^^^^^^ matches only ::ffff:0:0/96
+   |
+  ::: testdata/warnings/w0405-dynamic-denied.bnt:3:7
+   |
+ 3 | const mapped: String = "::ffff:192.0.2.1"
+   |       ------ constant declared here
+   |
+   = note: a target with an IPv4-mapped IPv6 address is rejected as an invalid target, so no target can match this pattern
+   = note: treated as an error because of `--deny-warnings`
+   = help: to allow an IPv4 address, write it in IPv4 form, such as `192.0.2.1`
+
+error: could not check testdata/warnings/w0405-dynamic-denied.bnt due to 1 previous error

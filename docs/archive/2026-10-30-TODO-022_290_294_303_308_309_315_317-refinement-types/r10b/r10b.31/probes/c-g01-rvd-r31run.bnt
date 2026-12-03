@@ -1,0 +1,18 @@
+import Benitoite.Unofficial.IO.Console
+record H
+  n: Integer
+  r: Reference[Integer{v | n < v}]
+end record
+function need(x: Integer{v | 0 < v}) -> Unit uses Console.Write
+  Console.writeLine("need got ${x}")
+end function
+function poke(h: H) -> Unit uses State
+  match h with
+    case H(n: k, r: c) -> Reference.set(reference: c, value: -1000)
+  end match
+end function
+function main() -> Unit uses Console.Write, State
+  bind c: Reference[Integer{v | 0 < v}] <- Reference.new(value: 1)
+  poke(h: H(n: 0, r: c))
+  need(x: Reference.get(reference: c))
+end function

@@ -1,0 +1,986 @@
+{"unknownBuiltins": [],
+ "trustedImplementations": 0,
+ "trustedFunctions": 0,
+ "scopeRuns":
+ [{"legacy": {"wholeOperations": 0, "stopped": null},
+   "key": {"surfacePreorder": 0, "definition": "fn:43"},
+   "at": {"wholeOperations": 0, "stopped": null}},
+  {"legacy": {"wholeOperations": 0, "stopped": null},
+   "key": {"surfacePreorder": 0, "definition": "fn:44"},
+   "at": {"wholeOperations": 0, "stopped": null}},
+  {"legacy": {"wholeOperations": 0, "stopped": null},
+   "key": {"surfacePreorder": 0, "definition": "fn:45"},
+   "at": {"wholeOperations": 0, "stopped": null}},
+  {"legacy": {"wholeOperations": 0, "stopped": null},
+   "key": {"surfacePreorder": 0, "definition": "fn:46"},
+   "at": {"wholeOperations": 0, "stopped": null}}],
+ "result": {"ok": true},
+ "recordsOk": true,
+ "proofExchange":
+ {"stage": "collected",
+  "round": 1,
+  "reason": null,
+  "observations":
+  [{"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": [],
+     "productionLimit": 100000,
+     "priority": 2,
+     "premises": [],
+     "path": [0, 0, 1, 0, 0],
+     "index": 0,
+     "goal":
+     {"eq":
+      {"right": {"integer": {"value": 1}}, "left": {"integer": {"value": 1}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": true,
+      "closeValues": true,
+      "bindingMode": "ordinary"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": [],
+     "productionLimit": 100000,
+     "priority": 5,
+     "premises": [],
+     "path": [0, 0, 1, 0, 0],
+     "index": 0,
+     "goal":
+     {"eq":
+      {"right": {"integer": {"value": 1}}, "left": {"integer": {"value": 1}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": false,
+      "closeValues": true,
+      "bindingMode": "ordinary"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer"],
+     "productionLimit": 100000,
+     "priority": 0,
+     "premises":
+     [{"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 1}}}}],
+     "path": [0, 2, 1, 0, 1],
+     "index": 0,
+     "goal":
+     {"eq":
+      {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 1}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": true,
+      "closeValues": true,
+      "bindingMode": "related"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer", "integer"],
+     "productionLimit": 100000,
+     "priority": 0,
+     "premises":
+     [{"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 1}}}},
+      {"le":
+       {"right": {"var": {"index": 2}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 2}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 2}}}}],
+     "path": [0, 2, 1, 0, 3],
+     "index": 0,
+     "goal":
+     {"eq":
+      {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": true,
+      "closeValues": true,
+      "bindingMode": "related"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer"],
+     "productionLimit": 100000,
+     "priority": 0,
+     "premises":
+     [{"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 1}}}}],
+     "path": [0, 2, 1, 0, 2, 1],
+     "index": 0,
+     "goal":
+     {"eq":
+      {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": true,
+      "closeValues": true,
+      "bindingMode": "related"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer", "integer"],
+     "productionLimit": 100000,
+     "priority": 0,
+     "premises":
+     [{"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 1}}}},
+      {"le":
+       {"right": {"var": {"index": 2}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 2}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 2}}}}],
+     "path": [0, 2, 1, 0, 2, 3],
+     "index": 0,
+     "goal":
+     {"eq":
+      {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": true,
+      "closeValues": true,
+      "bindingMode": "related"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer"],
+     "productionLimit": 100000,
+     "priority": 1,
+     "premises":
+     [{"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 1}}}}],
+     "path": [0, 2, 1, 0, 1],
+     "index": 0,
+     "goal":
+     {"eq":
+      {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 1}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": true,
+      "closeValues": false,
+      "bindingMode": "related"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer", "integer"],
+     "productionLimit": 100000,
+     "priority": 1,
+     "premises":
+     [{"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 1}}}},
+      {"le":
+       {"right": {"var": {"index": 2}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 2}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 2}}}}],
+     "path": [0, 2, 1, 0, 3],
+     "index": 0,
+     "goal":
+     {"eq":
+      {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": true,
+      "closeValues": false,
+      "bindingMode": "related"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer"],
+     "productionLimit": 100000,
+     "priority": 1,
+     "premises":
+     [{"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 1}}}}],
+     "path": [0, 2, 1, 0, 2, 1],
+     "index": 0,
+     "goal":
+     {"eq":
+      {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": true,
+      "closeValues": false,
+      "bindingMode": "related"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer", "integer"],
+     "productionLimit": 100000,
+     "priority": 1,
+     "premises":
+     [{"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 1}}}},
+      {"le":
+       {"right": {"var": {"index": 2}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 2}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 2}}}}],
+     "path": [0, 2, 1, 0, 2, 3],
+     "index": 0,
+     "goal":
+     {"eq":
+      {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": true,
+      "closeValues": false,
+      "bindingMode": "related"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "required",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer"],
+     "productionLimit": 100000,
+     "priority": 2,
+     "premises":
+     [{"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}}],
+     "path": [0, 2, 1, 0, 1],
+     "index": 0,
+     "goal":
+     {"eq":
+      {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 1}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": true,
+      "closeValues": true,
+      "bindingMode": "ordinary"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer"],
+     "productionLimit": 100000,
+     "priority": 2,
+     "premises":
+     [{"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}}],
+     "path": [0, 2, 1, 0, 2, 1],
+     "index": 0,
+     "goal":
+     {"eq":
+      {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": true,
+      "closeValues": true,
+      "bindingMode": "ordinary"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer", "integer"],
+     "productionLimit": 100000,
+     "priority": 2,
+     "premises":
+     [{"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 1}}}},
+      {"le":
+       {"right": {"var": {"index": 2}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 2}}}}],
+     "path": [0, 2, 1, 0, 2, 3],
+     "index": 0,
+     "goal":
+     {"eq":
+      {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": true,
+      "closeValues": true,
+      "bindingMode": "ordinary"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer"],
+     "productionLimit": 100000,
+     "priority": 3,
+     "premises":
+     [{"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 1}}}}],
+     "path": [0, 2, 1, 0, 1],
+     "index": 0,
+     "goal":
+     {"eq":
+      {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 1}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": false,
+      "closeValues": true,
+      "bindingMode": "related"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer", "integer"],
+     "productionLimit": 100000,
+     "priority": 3,
+     "premises":
+     [{"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 1}}}},
+      {"le":
+       {"right": {"var": {"index": 2}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 2}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 2}}}}],
+     "path": [0, 2, 1, 0, 3],
+     "index": 0,
+     "goal":
+     {"eq":
+      {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": false,
+      "closeValues": true,
+      "bindingMode": "related"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer"],
+     "productionLimit": 100000,
+     "priority": 3,
+     "premises":
+     [{"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 1}}}}],
+     "path": [0, 2, 1, 0, 2, 1],
+     "index": 0,
+     "goal":
+     {"eq":
+      {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": false,
+      "closeValues": true,
+      "bindingMode": "related"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer", "integer"],
+     "productionLimit": 100000,
+     "priority": 3,
+     "premises":
+     [{"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 1}}}},
+      {"le":
+       {"right": {"var": {"index": 2}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 2}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 2}}}}],
+     "path": [0, 2, 1, 0, 2, 3],
+     "index": 0,
+     "goal":
+     {"eq":
+      {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": false,
+      "closeValues": true,
+      "bindingMode": "related"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer"],
+     "productionLimit": 100000,
+     "priority": 4,
+     "premises":
+     [{"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 1}}}}],
+     "path": [0, 2, 1, 0, 1],
+     "index": 0,
+     "goal":
+     {"eq":
+      {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 1}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": false,
+      "closeValues": false,
+      "bindingMode": "related"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer", "integer"],
+     "productionLimit": 100000,
+     "priority": 4,
+     "premises":
+     [{"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 1}}}},
+      {"le":
+       {"right": {"var": {"index": 2}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 2}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 2}}}}],
+     "path": [0, 2, 1, 0, 3],
+     "index": 0,
+     "goal":
+     {"eq":
+      {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": false,
+      "closeValues": false,
+      "bindingMode": "related"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer"],
+     "productionLimit": 100000,
+     "priority": 4,
+     "premises":
+     [{"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 1}}}}],
+     "path": [0, 2, 1, 0, 2, 1],
+     "index": 0,
+     "goal":
+     {"eq":
+      {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": false,
+      "closeValues": false,
+      "bindingMode": "related"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer", "integer"],
+     "productionLimit": 100000,
+     "priority": 4,
+     "premises":
+     [{"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 1}}}},
+      {"le":
+       {"right": {"var": {"index": 2}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 2}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 2}}}}],
+     "path": [0, 2, 1, 0, 2, 3],
+     "index": 0,
+     "goal":
+     {"eq":
+      {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": false,
+      "closeValues": false,
+      "bindingMode": "related"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "required",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer"],
+     "productionLimit": 100000,
+     "priority": 5,
+     "premises":
+     [{"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}}],
+     "path": [0, 2, 1, 0, 1],
+     "index": 0,
+     "goal":
+     {"eq":
+      {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 1}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": false,
+      "closeValues": true,
+      "bindingMode": "ordinary"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer"],
+     "productionLimit": 100000,
+     "priority": 5,
+     "premises":
+     [{"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}}],
+     "path": [0, 2, 1, 0, 2, 1],
+     "index": 0,
+     "goal":
+     {"eq":
+      {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": false,
+      "closeValues": true,
+      "bindingMode": "ordinary"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer", "integer"],
+     "productionLimit": 100000,
+     "priority": 5,
+     "premises":
+     [{"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 1}}}},
+      {"le":
+       {"right": {"var": {"index": 2}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 2}}}}],
+     "path": [0, 2, 1, 0, 2, 3],
+     "index": 0,
+     "goal":
+     {"eq":
+      {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": false,
+      "closeValues": true,
+      "bindingMode": "ordinary"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"}],
+  "basis":
+  {"stdlibSha256":
+   "64570177f02f960adbd96c187d215a2cdfc1aecf72948ac26830daa9faf57571",
+   "proofSteps": {"value": 100000, "source": "--proof-steps"},
+   "proofMultiplier": 10,
+   "key":
+   {"name": null,
+    "kind": "program",
+    "input":
+    "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.13/inputs/list/file/default/main.bnt",
+    "group": "formal-check"},
+   "entry": {"variant": "original", "target": null, "mode": "program"},
+   "corpusSha256":
+   "cff27e8aff9df5c8f24f17aa48045a712bf71833bcb3d8e09312845221bf11ac",
+   "builtinsSha256":
+   "25192ace8c7eb2355c8fe4d659df0efaefba2f5a18de1c20b8c52b6f198c989f"}},
+ "preparationNanos": 177266312,
+ "input":
+ "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.13/inputs/list/file/default/main.bnt",
+ "implementations": 0,
+ "implNamesOk": true,
+ "handlerObservations": [],
+ "group": "formal-check",
+ "effectiveDefaultProofSteps": 100000,
+ "definitions": 4,
+ "definition": null,
+ "constructorsOk": true,
+ "checkNanos": [8924832],
+ "atoms":
+ [{"name": {"value": "Log.Log", "ix": {"fixed": "top"}}},
+  {"name": {"value": "IO.File.Read", "ix": {"fixed": "top"}}},
+  {"name": {"value": "Assert.Check", "ix": {"fixed": "top"}}},
+  {"name": {"value": "Process.Exit", "ix": {"fixed": "top"}}},
+  {"name": {"value": "Clock.Time", "ix": {"fixed": "top"}}},
+  {"name": {"value": "IO.File.Write", "ix": {"fixed": "top"}}},
+  {"name": {"value": "IO.Process.Run", "ix": {"fixed": "top"}}},
+  {"name": {"value": "Console.Read", "ix": {"fixed": "top"}}},
+  {"name": {"value": "Console.Write", "ix": {"fixed": "top"}}},
+  {"name": {"value": "IO.Random.Generate", "ix": {"fixed": "top"}}},
+  {"name": {"value": "Network.Http.Listen", "ix": {"fixed": "top"}}},
+  {"name": {"value": "Network.Http.Connect", "ix": {"fixed": "top"}}},
+  {"name": {"value": "IO.Process.Environment", "ix": {"fixed": "top"}}},
+  {"name": {"value": "State", "ix": {"fixed": "top"}}}]}

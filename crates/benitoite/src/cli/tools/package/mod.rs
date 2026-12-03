@@ -1,4 +1,4 @@
-//! 依存の追加・更新と入口の先頭の移動（設計書 06-01「`package` のコマンドライン」、06-09「`benitoite package`」）。
+//! 依存の追加・更新と入口の先頭の移動（設計書 06-01「`package` command line」、06-09「`benitoite package`」）。
 
 mod edit;
 mod effects;
@@ -6,14 +6,16 @@ mod effects;
 mod tests;
 mod write;
 
-use crate::base::{IdGen, Source, SourceKind, SourceTable};
+use crate::base::{IdGen, ModuleId, Source, SourceKind, SourceTable};
 use crate::cli::{CliEnv, DiagFormat};
 use crate::diag::render::{
     TextOptions, escape_terminal_controls, render_json_line, render_one_text,
 };
-use crate::diag::{DiagBuilder, DiagCode, Diagnostic, Severity};
+use crate::diag::{DiagBuilder, DiagCode, Diagnostic, ReportKind, Severity};
 use crate::modules::package::{CONFIG_NAME, compute_hash, hash_diagnostic, source_files};
-use crate::modules::{EntrySpec, ModuleFs, ModuleKind, RealFs};
+use crate::modules::settings::{ConfigRole, parse_config_limits};
+use crate::modules::{EntryForm, EntrySpec, ModuleFs, ModuleKind, RealFs};
+use crate::pipeline::ENTRY_FILE_NAME;
 use crate::syntax::header::{EFFECTS, HASH};
 use crate::syntax::{
     ast::{HeaderBlock, HeaderItem, Module},
@@ -96,7 +98,8 @@ pub(super) fn parse_args(args: Vec<OsString>) -> Result<Args, String> {
             .split_once('=')
             .map_or((value.as_ref(), None), |(n, v)| (n, Some(v)));
         if !matches!(name, "--path" | "--diagnostics") {
-            return Err(crate::cli::text::UNKNOWN_OPTION.replace("{name}", &value));
+            return Err(crate::cli::text::UNKNOWN_OPTION
+                .replace("{name}", crate::cli::usage_argument(&value)));
         }
         if !seen.insert(name.to_owned()) {
             return Err(crate::cli::text::DUPLICATE_OPTION.replace("{name}", name));
@@ -105,6 +108,7 @@ pub(super) fn parse_args(args: Vec<OsString>) -> Result<Args, String> {
             Some(value) => value.to_owned(),
             None if name == "--path" => args
                 .next()
+                .filter(|value| crate::cli::is_separate_option_value(value))
                 .ok_or(text::MISSING_PATH)?
                 .into_string()
                 .map_err(|_| text::UTF8)?,
@@ -213,6 +217,7 @@ struct Document {
     path: PathBuf,
     text: String,
     module: Module,
+    limit_diagnostics: Vec<Diagnostic>,
 }
 struct Environment {
     stdout: crate::runtime::run::OutputTarget,
@@ -243,6 +248,18 @@ impl Context<'_> {
     }
     fn fail<T>(&self, diagnostic: Diagnostic) -> Result<T, ()> {
         self.report(&self.sources, &diagnostic);
+        Err(())
+    }
+    fn reject_diagnostics(&mut self, diagnostics: &[Diagnostic]) -> Result<(), ()> {
+        if diagnostics.is_empty() {
+            return Ok(());
+        }
+        for diagnostic in diagnostics {
+            if diagnostic.kind == ReportKind::Internal {
+                self.internal = true;
+            }
+            self.report(&self.sources, diagnostic);
+        }
         Err(())
     }
     fn bug<T>(&mut self, message: &str) -> Result<T, ()> {
@@ -277,21 +294,17 @@ impl Context<'_> {
             lexed.pending,
             &mut IdGen::new(),
         );
-        let diagnostics: Vec<_> = lexed
-            .diagnostics
-            .into_iter()
-            .chain(parsed.diagnostics)
-            .filter(super::formatter::is_syntax_error)
-            .collect();
-        if !diagnostics.is_empty() {
-            for diagnostic in diagnostics {
-                if diagnostic.kind == crate::diag::ReportKind::Internal {
-                    self.internal = true;
-                }
-                self.report(&self.sources, &diagnostic);
+        let mut syntax_errors = Vec::new();
+        let mut limit_diagnostics = Vec::new();
+        for diagnostic in lexed.diagnostics.into_iter().chain(parsed.diagnostics) {
+            if super::formatter::is_syntax_error(&diagnostic) {
+                syntax_errors.push(diagnostic);
+            } else if is_limit_diagnostic(&diagnostic, parsed.module.header.iter()) {
+                // 上限の重複は構文の誤りとして扱わず、編集後の設定の検査に使う。
+                limit_diagnostics.push(diagnostic);
             }
-            return Err(());
         }
+        self.reject_diagnostics(&syntax_errors)?;
         let text = match String::from_utf8(bytes) {
             Ok(text) => text,
             Err(error) => return self.bug(&error.to_string()),
@@ -300,6 +313,7 @@ impl Context<'_> {
             path: path.to_owned(),
             text,
             module: parsed.module,
+            limit_diagnostics,
         })
     }
     fn edited(&mut self, original: &Document, header: &str) -> Result<Document, ()> {
@@ -391,20 +405,34 @@ fn run_inner(args: Args, env: Environment) -> u8 {
     }
 }
 
-struct Project {
-    entry: EntrySpec,
+struct EditTarget {
+    root: PathBuf,
+    requested: PathBuf,
     document: Option<Document>,
     config: Option<Document>,
 }
-fn project(args: &Args, context: &mut Context<'_>) -> Result<Project, ()> {
-    let target = args.target.as_ref().map_or_else(
-        || context.env.working_directory.clone(),
-        |p| context.env.working_directory.join(p),
-    );
-    if args.action == Action::Move && target.file_name().is_some_and(|s| s == CONFIG_NAME) {
+fn no_destination() -> Diagnostic {
+    DiagBuilder::new(DiagCode::E0927).note("entry").build()
+}
+
+fn project(args: &Args, context: &mut Context<'_>) -> Result<EditTarget, ()> {
+    let (requested, target) = match &args.target {
+        Some(path) => (path.clone(), context.env.working_directory.join(path)),
+        None => {
+            let cwd = &context.env.working_directory;
+            (cwd.clone(), cwd.clone())
+        }
+    };
+    let is_config = target.file_name().is_some_and(|s| s == CONFIG_NAME);
+    if args.action == Action::Move && is_config {
         return context.fail(DiagBuilder::new(DiagCode::E0928).build());
     }
-    if args.action == Action::Move && target.is_dir() {
+    let metadata = match std::fs::metadata(&target) {
+        Ok(metadata) => metadata,
+        Err(error) => return context.fail(read_error(&target, &error)),
+    };
+    let is_directory = metadata.is_dir();
+    if args.action == Action::Move && is_directory {
         let output = format!(
             "{}\n{}\n",
             crate::cli::text::USAGE_ERROR.replace("{detail}", text::MOVE_ARGS),
@@ -413,30 +441,35 @@ fn project(args: &Args, context: &mut Context<'_>) -> Result<Project, ()> {
         let _result = context.env.stderr.write_bytes(output.as_bytes());
         return Err(());
     }
-    if target.file_name().is_some_and(|s| s == CONFIG_NAME)
-        && let Err(error) = std::fs::metadata(&target)
+    if args.action != Action::Move
+        && !is_directory
+        && !is_config
+        && target
+            .file_name()
+            .is_none_or(|name| name != ENTRY_FILE_NAME)
     {
-        return context.fail(read_error(&target, &error));
+        return context.fail(no_destination());
     }
-    let is_root = target.is_dir() || target.file_name().is_some_and(|s| s == CONFIG_NAME);
-    let root = if target.is_dir() {
-        target.clone()
+    let root = if is_directory {
+        target.as_path()
+    } else if let Some(parent) = target.parent() {
+        parent
     } else {
-        target.parent().unwrap_or(Path::new(".")).to_owned()
+        return context.bug("missing parent for package edit target");
     };
-    let root = match RealFs.canonicalize(&root) {
+    let root = match RealFs.canonicalize(root) {
         Ok(root) => root,
-        Err(error) => return context.fail(read_error(&root, &error)),
+        Err(error) => return context.fail(read_error(root, &error)),
     };
-    let entry_path = if is_root {
-        root.join(crate::pipeline::ENTRY_FILE_NAME)
+    let document = if is_directory || is_config {
+        let path = root.join(ENTRY_FILE_NAME);
+        match std::fs::metadata(&path) {
+            Ok(_) => Some(context.read(&path)?),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
+            Err(error) => return context.fail(read_error(&path, &error)),
+        }
     } else {
-        target
-    };
-    let document = if !is_root || entry_path.exists() {
-        Some(context.read(&entry_path)?)
-    } else {
-        None
+        Some(context.read(&target)?)
     };
     let config_path = root.join(CONFIG_NAME);
     let config = match std::fs::symlink_metadata(&config_path) {
@@ -444,29 +477,49 @@ fn project(args: &Args, context: &mut Context<'_>) -> Result<Project, ()> {
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
         Err(error) => return context.fail(read_error(&config_path, &error)),
     };
-    let path = document
-        .as_ref()
-        .map_or_else(|| synthetic_entry(&root), |d| d.path.clone());
-    let entry = EntrySpec {
-        display_name: path.display().to_string(),
-        path,
+    Ok(EditTarget {
         root,
-    };
-    Ok(Project {
-        entry,
+        requested,
         document,
         config,
     })
 }
 
-fn synthetic_entry(root: &Path) -> PathBuf {
+struct ValidationEntry {
+    spec: EntrySpec,
+    synthetic: bool,
+}
+
+impl EditTarget {
+    fn validation_entry(&self, context: &Context<'_>) -> Result<ValidationEntry, ()> {
+        // 設定に書いた依存も検査するため、ファイルを指定した編集でも読み込みは
+        // ディレクトリを指定したときと同じ形にする（設計書 06-09「`benitoite package`」）。
+        let (path, synthetic) = match &self.document {
+            Some(document) => (document.path.clone(), false),
+            None => (synthetic_entry(&self.root, context)?, true),
+        };
+        Ok(ValidationEntry {
+            spec: EntrySpec {
+                display_name: path.display().to_string(),
+                path,
+                root: self.root.clone(),
+                requested: self.requested.clone(),
+                form: EntryForm::Project,
+            },
+            synthetic,
+        })
+    }
+}
+
+fn synthetic_entry(root: &Path, context: &Context<'_>) -> Result<PathBuf, ()> {
     let mut suffix = String::new();
     loop {
         let path = root.join(format!(".benitoite-package-entry{suffix}.bnt"));
-        if std::fs::symlink_metadata(&path).is_err() {
-            return path;
+        match std::fs::symlink_metadata(&path) {
+            Ok(_) => suffix.push('_'),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(path),
+            Err(error) => return context.fail(read_error(&path, &error)),
         }
-        suffix.push('_');
     }
 }
 
@@ -486,7 +539,7 @@ fn field<'a>(block: &'a HeaderBlock, name: &str) -> Option<&'a str> {
         .find(|field| field.name.text == name)
         .map(|field| field.value.value.as_str())
 }
-fn destination(project: &Project) -> Option<&Document> {
+fn destination(project: &EditTarget) -> Option<&Document> {
     project
         .document
         .as_ref()
@@ -500,13 +553,55 @@ fn destination(project: &Project) -> Option<&Document> {
         .or(project.config.as_ref())
         .or(project.document.as_ref())
 }
+
+fn is_limit_diagnostic<'a>(
+    diagnostic: &Diagnostic,
+    mut header: impl Iterator<Item = &'a HeaderItem>,
+) -> bool {
+    match diagnostic.code {
+        Some(DiagCode::E0930 | DiagCode::E0931) => true,
+        Some(DiagCode::E0901 | DiagCode::E0902) => diagnostic.primary.as_ref().is_some_and(|primary| {
+            header.any(|item| {
+                matches!(item, HeaderItem::Limits(block)
+                    if block.span.start <= primary.span.start && primary.span.start < block.span.end)
+            })
+        }),
+        _ => false,
+    }
+}
+
+fn package_header_diagnostics(
+    document: &Document,
+    kind: ModuleKind,
+    limits_only: bool,
+) -> Vec<Diagnostic> {
+    let mut diagnostics = document.limit_diagnostics.clone();
+    diagnostics.extend(
+        crate::modules::package::check_header(&document.module, kind)
+            .into_iter()
+            .filter(|diagnostic| {
+                !limits_only
+                    || diagnostic.kind == ReportKind::Internal
+                    || is_limit_diagnostic(diagnostic, document.module.header.iter())
+            }),
+    );
+    // 誤りのある区画から値を採らないように、重複・配置・未知欄を先に検査する。
+    if kind == ModuleKind::Config
+        && diagnostics.is_empty()
+        && let Err(errors) = parse_config_limits(&document.module, ConfigRole::Entry)
+    {
+        diagnostics.extend(errors);
+    }
+    diagnostics
+}
+
 fn execute(args: &Args, context: &mut Context<'_>) -> Result<String, ()> {
     let project = project(args, context)?;
     if args.action == Action::Move {
         return move_header(project, context);
     }
     let Some(original) = destination(&project) else {
-        return context.fail(DiagBuilder::new(DiagCode::E0927).note("entry").build());
+        return context.fail(no_destination());
     };
     if args.action == Action::Add {
         return add(args, &project, original, context);
@@ -537,7 +632,7 @@ impl ModuleFs for Overlay {
     }
 }
 fn validate(
-    project: &Project,
+    entry: &ValidationEntry,
     documents: &[&Document],
     aliases: &BTreeSet<String>,
     context: &mut Context<'_>,
@@ -549,11 +644,11 @@ fn validate(
             files.insert(canonical, document.text.as_bytes().to_vec());
         }
     }
-    if project.document.is_none() {
-        files.insert(project.entry.path.clone(), Vec::new());
+    if entry.synthetic {
+        files.insert(entry.spec.path.clone(), Vec::new());
     }
     let loaded = crate::modules::load_program(
-        &project.entry,
+        &entry.spec,
         crate::prelude::STDLIB,
         &Overlay { files },
         &mut IdGen::new(),
@@ -564,7 +659,7 @@ fn validate(
         .flat_map(|ast| &ast.header)
         .filter_map(|item| match item {
             HeaderItem::Dependency(block) if aliases.contains(&block.name.text) => {
-                crate::modules::package::dependency_location(&project.entry, &RealFs, block)
+                crate::modules::package::dependency_location(&entry.spec, &RealFs, block)
                     .and_then(Result::ok)
                     // 診断のソース名も表示の根を使うため、正規化で変わる綴りを保つ。
                     .map(|(_, display_root)| {
@@ -574,7 +669,10 @@ fn validate(
                             .to_string()
                     })
             }
-            HeaderItem::Language(_) | HeaderItem::Dependency(_) | HeaderItem::Package(_) => None,
+            HeaderItem::Language(_)
+            | HeaderItem::Dependency(_)
+            | HeaderItem::Package(_)
+            | HeaderItem::Limits(_) => None,
         })
         .collect();
     let mut failed = false;
@@ -584,16 +682,33 @@ fn validate(
         }
         let relevant = diagnostic.primary.as_ref().is_none_or(|primary| {
             let Some(source) = loaded.sources.get(primary.span.file) else { return true; };
+            let header = || {
+                loaded
+                    .asts
+                    .iter()
+                    .filter(|ast| ast.file == primary.span.file)
+                    .flat_map(|ast| &ast.header)
+            };
+            // 入口とその設定は編集対象の別名にかかわらず読まれる。読み込みで見つかった
+            // 上限の誤りも両方で拒否する（設計書 06-09「`benitoite package`」）。
+            let project_limit_error = loaded
+                .modules
+                .get(ModuleId::of_file(primary.span.file))
+                .is_some_and(|module| matches!(module.kind, ModuleKind::Entry | ModuleKind::Config))
+                && is_limit_diagnostic(diagnostic, header());
+            if project_limit_error {
+                return true;
+            }
             let is_document = documents.iter().any(|d| d.path.display().to_string() == source.name());
             let dependency_config = dependency_configs.contains(source.name());
-            let target_block = loaded.asts.iter().filter(|ast| ast.file == primary.span.file).flat_map(|ast| &ast.header).any(|item| {
+            let target_block = header().any(|item| {
                 matches!(item, HeaderItem::Dependency(block) if aliases.contains(&block.name.text) && block.span.start <= primary.span.start && primary.span.start <= block.span.end)
             });
             dependency_config || (is_document && (target_block || aliases.is_empty()))
                 || matches!(diagnostic.code, Some(DiagCode::E0911))
         });
         if relevant {
-            if diagnostic.kind == crate::diag::ReportKind::Internal {
+            if diagnostic.kind == ReportKind::Internal {
                 context.internal = true;
             }
             let mut diagnostic = diagnostic.clone();
@@ -623,18 +738,16 @@ struct PackageReport {
     components: String,
 }
 fn package_report(
-    project: &Project,
+    entry: &EntrySpec,
     block: &HeaderBlock,
     context: &mut Context<'_>,
 ) -> Result<PackageReport, ()> {
-    let Some(location) =
-        crate::modules::package::dependency_location(&project.entry, &RealFs, block)
-    else {
+    let Some(location) = crate::modules::package::dependency_location(entry, &RealFs, block) else {
         return context.bug("missing dependency path after validation");
     };
     let root = match location {
         Ok((root, _)) => root,
-        Err(error) => return context.fail(read_error(&project.entry.root, &error)),
+        Err(error) => return context.fail(read_error(&entry.root, &error)),
     };
     let config = context.read(&root.join(CONFIG_NAME))?;
     let name = config
@@ -743,7 +856,7 @@ fn render(template: &str, values: &[(&'static str, &str)]) -> String {
 
 fn add(
     args: &Args,
-    project: &Project,
+    project: &EditTarget,
     original: &Document,
     context: &mut Context<'_>,
 ) -> Result<String, ()> {
@@ -774,11 +887,12 @@ fn add(
     );
     let prototype = context.edited(original, &header)?;
     let aliases = BTreeSet::from([alias.clone()]);
-    validate(project, &[&prototype], &aliases, context)?;
+    let entry = project.validation_entry(context)?;
+    validate(&entry, &[&prototype], &aliases, context)?;
     let Some(block) = dependencies(&prototype).find(|block| &block.name.text == alias) else {
         return context.bug("added dependency missing after parsing");
     };
-    let report = package_report(project, block, context)?;
+    let report = package_report(&entry.spec, block, context)?;
     let recorded = effect_list(&report.summary.effects);
     let header = format!(
         "{}\n{}",
@@ -790,7 +904,7 @@ fn add(
     );
     let edited = context.edited(original, &header)?;
     verify_fields(&edited, alias, &report.hash, &recorded, context)?;
-    validate(project, &[&edited], &aliases, context)?;
+    validate(&entry, &[&edited], &aliases, context)?;
     context.replace(&edited)?;
     Ok(render(
         text::ADDED,
@@ -833,7 +947,7 @@ fn verify_fields(
 }
 fn update(
     args: &Args,
-    project: &Project,
+    project: &EditTarget,
     original: &Document,
     context: &mut Context<'_>,
 ) -> Result<String, ()> {
@@ -856,8 +970,20 @@ fn update(
         );
     }
     if blocks.is_empty() {
+        // 更新しない場合は既に読んだ二つの文書だけで上限を検査する。
+        // 根の列挙や依存・import の読み込みは編集の検証にだけ必要である。
+        let mut diagnostics: Vec<_> = project
+            .document
+            .iter()
+            .flat_map(|entry| package_header_diagnostics(entry, ModuleKind::Entry, true))
+            .collect();
+        if let Some(config) = &project.config {
+            diagnostics.extend(package_header_diagnostics(config, ModuleKind::Config, true));
+        }
+        context.reject_diagnostics(&diagnostics)?;
         return Ok(text::NO_UPDATES.into());
     }
+    let entry = project.validation_entry(context)?;
     let mut current = context.document(&original.path, original.text.as_bytes().to_vec())?;
     let mut output = String::new();
     let aliases: BTreeSet<_> = blocks.iter().map(|b| b.name.text.clone()).collect();
@@ -891,12 +1017,12 @@ fn update(
         }
         let prototype = context.edited(&current, &header)?;
         validate(
-            project,
+            &entry,
             &[&prototype],
             &BTreeSet::from([block.name.text.clone()]),
             context,
         )?;
-        let report = package_report(project, &block, context)?;
+        let report = package_report(&entry.spec, &block, context)?;
         let recorded = effect_list(&report.summary.effects);
         let old = field(&block, EFFECTS)
             .filter(|s| crate::syntax::header::valid_effects(s))
@@ -990,16 +1116,16 @@ fn update(
     for (alias, hash, effects) in expected {
         verify_fields(&current, &alias, &hash, &effects, context)?;
     }
-    validate(project, &[&current], &aliases, context)?;
+    validate(&entry, &[&current], &aliases, context)?;
     if current.text != original.text {
         context.replace(&current)?;
     }
     Ok(output)
 }
 
-fn move_header(project: Project, context: &mut Context<'_>) -> Result<String, ()> {
+fn move_header(project: EditTarget, context: &mut Context<'_>) -> Result<String, ()> {
     let Some(entry) = &project.document else {
-        return context.fail(DiagBuilder::new(DiagCode::E0927).note("entry").build());
+        return context.fail(no_destination());
     };
     if entry.module.header.is_empty() {
         return context.fail(DiagBuilder::new(DiagCode::E0925).build());
@@ -1043,18 +1169,13 @@ fn move_header(project: Project, context: &mut Context<'_>) -> Result<String, ()
             context.edited(config, &combined)?
         }
     } else {
-        let path = project.entry.root.join(CONFIG_NAME);
+        let path = project.root.join(CONFIG_NAME);
         let empty = context.document(&path, Vec::new())?;
         context.edited(&empty, header)?
     };
     let emptied = context.edited(entry, "")?;
-    let diagnostics = crate::modules::package::check_header(&config.module, ModuleKind::Config);
-    if !diagnostics.is_empty() {
-        for diagnostic in diagnostics {
-            context.report(&context.sources, &diagnostic);
-        }
-        return Err(());
-    }
+    let diagnostics = package_header_diagnostics(&config, ModuleKind::Config, false);
+    context.reject_diagnostics(&diagnostics)?;
     if !emptied.module.header.is_empty()
         || config.module.header.len()
             != entry
@@ -1114,6 +1235,7 @@ fn move_header(project: Project, context: &mut Context<'_>) -> Result<String, ()
             HeaderItem::Language(_) => "language".into(),
             HeaderItem::Dependency(block) => format!("dependency {}", block.name.text),
             HeaderItem::Package(block) => format!("package {}", block.name.text),
+            HeaderItem::Limits(_) => crate::syntax::header::LIMITS.into(),
         })
         .collect::<Vec<_>>()
         .join(", ");

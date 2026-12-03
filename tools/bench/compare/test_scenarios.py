@@ -125,15 +125,15 @@ class GoalTests(unittest.TestCase):
         def goal(label,a,b):
             return dict(label=label,kind='ratio',expression=dict(op='ratio',left=a,right=b),limit=1)
         config = dict(min_samples=10,targets=[
-            goal('R17 map/old I(10000)',inc('functions-main-10000-0','map'),inc('functions-main-10000-0','old')),
-            goal('R17 map I(20000)/I(10000)',inc('functions-main-20000-0','map'),inc('functions-main-10000-0','map')),
-            goal('R19 higher-0 typeck(900) solve/map',median('higher-0-900','solve','typeck'),median('higher-0-900','map','typeck')),
-            goal('R22 seven/all-ok final/old n=88',median('missing','final'),median('missing','old'))])
+            goal('map/old incremental cost at 10000 functions',inc('functions-main-10000-0','map'),inc('functions-main-10000-0','old')),
+            goal('map incremental growth from 10000 to 20000 functions',inc('functions-main-20000-0','map'),inc('functions-main-10000-0','map')),
+            goal('higher-order type checking at 900 constraints: solve/map',median('higher-0-900','solve','typeck'),median('higher-0-900','map','typeck')),
+            goal('seven/all-ok final/old with missing input at n=88',median('missing','final'),median('missing','old'))])
         result = {g['label']: g for g in evaluate(config, m)}
-        self.assertEqual(result['R17 map/old I(10000)']['value'], .25)
-        self.assertEqual(result['R17 map I(20000)/I(10000)']['value'], 2)
-        self.assertEqual(result['R19 higher-0 typeck(900) solve/map']['value'], .75)
-        self.assertEqual(result['R22 seven/all-ok final/old n=88']['status'], '判定不能')
+        self.assertEqual(result['map/old incremental cost at 10000 functions']['value'], .25)
+        self.assertEqual(result['map incremental growth from 10000 to 20000 functions']['value'], 2)
+        self.assertEqual(result['higher-order type checking at 900 constraints: solve/map']['value'], .75)
+        self.assertEqual(result['seven/all-ok final/old with missing input at n=88']['status'], '判定不能')
 
 
 class VerificationTests(unittest.TestCase):

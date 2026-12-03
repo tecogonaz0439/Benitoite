@@ -1,4 +1,4 @@
-//! 型クラスと実装の頭部を集め、シグネチャを定義内の番号へ移す（設計書 02-05「宣言の検査」）。
+//! 型クラスと実装の頭部を集め、シグネチャを定義内の番号へ移す（設計書 02-05「Declaration checks」）。
 use super::{class_name, kind, text};
 use crate::base::{BindingId, ModuleId};
 use crate::diag::{DiagBuilder, DiagCode};
@@ -256,14 +256,14 @@ fn collect_impl(d: &mut Decls<'_>, i: &ImplDecl, module: ModuleId) {
                         .build(),
                 );
                 d.invalid_impl_targets.insert(class);
-                // 具体的な型構成子のない誤りを、本物の Unit の実装として登録しない（02-05「誤りの報告と検査の継続」）。
+                // 具体的な型構成子のない誤りを、本物の Unit の実装として登録しない（02-05「Error reporting and continuing checking」）。
                 TypeArg::Head(TyHead::Param(u32::MAX))
             }
         }
     };
     let invalid_alias = before_aliases != d.invalid_alias_uses;
     // 誤った別名の置き換え先で実装の鍵を作ると、重なりの診断が派生する。
-    // E0712 の対象と同じく、表に加えずメソッドを誤りとして扱う（02-05「誤りの報告と検査の継続」）。
+    // E0712 の対象と同じく、表に加えずメソッドを誤りとして扱う（02-05「Error reporting and continuing checking」）。
     let target = if invalid_alias {
         TypeArg::Head(TyHead::Param(u32::MAX))
     } else {
@@ -318,6 +318,11 @@ fn constructor(d: &Decls<'_>, expr: &TypeExpr) -> Option<(TyCon, u32, String)> {
     let TypeExpr::Named(t) = expr else {
         return None;
     };
+    if t.value_args.is_some() {
+        // 値引数は型検査がまだ扱わない。構成子として扱うと値引数を落とすので、
+        // ここでは構成子と認めず、呼び出し側の型の検査で断らせる。
+        return None;
+    }
     if !t.args.is_empty() {
         return None;
     }
@@ -344,6 +349,8 @@ pub(super) fn has_param(t: &Ty, p: u32) -> bool {
         Ty::App(i, a) => *i == p || a.iter().any(|t| has_param(t, p)),
         Ty::Con(_, a, _) => a.iter().any(|t| has_param(t, p)),
         Ty::Fn(f) => f.params.iter().any(|t| has_param(t, p)) || has_param(&f.ret, p),
+        // 型パラメータは基の型にだけ現れる。
+        Ty::Refined(r) => has_param(r.base(), p),
         Ty::Rigid { .. } => false,
     }
 }
@@ -355,5 +362,7 @@ pub(super) fn show(d: &Decls<'_>, s: &Scheme, t: &Ty) -> String {
         effects: &d.out.effects,
         type_params: &names,
         effect_params: &s.effect_params,
+        range_params: &[],
+        clause_ranges: &[],
     })
 }

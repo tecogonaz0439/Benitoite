@@ -1,0 +1,20 @@
+import Benitoite.Unofficial.Network.Http
+import Benitoite.Unofficial.Scope
+
+const mapped: String = "::ffff:192.0.2.1"
+
+/// 依存の中の三種の元指定。どれも W0405 の対象だが、依存の警告は示さない。
+public function connect() -> Unit uses Http.Connect["::ffff:192.0.2.1", 443]
+  ()
+end function
+
+public function describe(request: Http.RequestIn["::ffff:192.0.2.0/120", 443]) -> Unit
+  ()
+end function
+
+public function allowed(host: String) -> Boolean
+  return match Scope.checkHost(pattern: mapped, host: host) with
+    case Result.Ok(_) -> true
+    case Result.Error(_) -> false
+  end match
+end function

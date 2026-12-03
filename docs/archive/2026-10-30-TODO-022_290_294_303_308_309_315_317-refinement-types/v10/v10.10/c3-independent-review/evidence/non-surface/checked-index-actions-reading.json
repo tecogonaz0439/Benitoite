@@ -1,0 +1,358 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "originals": [
+    {
+      "side": "old",
+      "machine": "mpgz690edgew",
+      "part": "named-input-checked-index-replay-0000",
+      "path": "data/desugar/checked-index-replay-proof/input-0000/program/queries-0/queries.json",
+      "bytes": 28136,
+      "sha256": "c206b4f4557f405fe31770e37133845dee95405c4739f331bc1239b4ab5ae4d8",
+      "reason": "同一6照会のusedOperations +2を実action列・証明書・照会へ結び、単なる版/根拠SHA差と分離する"
+    },
+    {
+      "side": "c3",
+      "machine": "mpgz690edgew",
+      "part": "named-input-checked-index-replay-0000",
+      "path": "data/desugar/checked-index-replay-proof/input-0000/program/queries-0/queries.json",
+      "bytes": 28136,
+      "sha256": "efd945bfe70cd66528e6c3ba0d72f74c3568e17d058bd05d9ca047383cb518ce",
+      "reason": "同一6照会のusedOperations +2を実action列・証明書・照会へ結び、単なる版/根拠SHA差と分離する"
+    },
+    {
+      "side": "old",
+      "machine": "mpgz690edgew",
+      "part": "named-input-checked-index-replay-0000",
+      "path": "data/desugar/checked-index-replay-proof/input-0000/program/response-0-0.json",
+      "bytes": 3003128,
+      "sha256": "8e9a1b171e93ab889cdfd1f00748abb9d962e9cae0d2a795308cb72fac2a1351",
+      "reason": "同一6照会のusedOperations +2を実action列・証明書・照会へ結び、単なる版/根拠SHA差と分離する"
+    },
+    {
+      "side": "c3",
+      "machine": "mpgz690edgew",
+      "part": "named-input-checked-index-replay-0000",
+      "path": "data/desugar/checked-index-replay-proof/input-0000/program/response-0-0.json",
+      "bytes": 3003668,
+      "sha256": "8e0e70173aa4ef783eaa7b8f9c82335a20efb499bb4677935bd8395461f4c66c",
+      "reason": "同一6照会のusedOperations +2を実action列・証明書・照会へ結び、単なる版/根拠SHA差と分離する"
+    }
+  ],
+  "query_rows_equal": true,
+  "responses": [
+    {
+      "response": 0,
+      "query_sha256": "6ee29c1431a48ef3dadca5fa346195c3e89a8b7790ed2622e4ac034e254208fa",
+      "certificate_sha256": "9b772b8313a8932adc99cdc62e2fee50525f57be9a0a4097b13792d39395ae02",
+      "certificate_equal": true,
+      "response_except_actions_and_used_equal": true,
+      "old_used": 10964,
+      "c3_used": 10966,
+      "edits": [
+        {
+          "kind": "insert",
+          "old_range": [
+            134,
+            134
+          ],
+          "c3_range": [
+            134,
+            135
+          ],
+          "old": [],
+          "c3": [
+            {
+              "work": {
+                "op": "node",
+                "phase": "writeCertificate"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "insert",
+          "old_range": [
+            2774,
+            2774
+          ],
+          "c3_range": [
+            2775,
+            2776
+          ],
+          "old": [],
+          "c3": [
+            {
+              "work": {
+                "op": "node",
+                "phase": "search"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "response": 1,
+      "query_sha256": "9aedaaf35bc30934a4ea60d4dbfccd953bc670429627c5f1867b85ae0466a186",
+      "certificate_sha256": "9b772b8313a8932adc99cdc62e2fee50525f57be9a0a4097b13792d39395ae02",
+      "certificate_equal": true,
+      "response_except_actions_and_used_equal": true,
+      "old_used": 10964,
+      "c3_used": 10966,
+      "edits": [
+        {
+          "kind": "insert",
+          "old_range": [
+            134,
+            134
+          ],
+          "c3_range": [
+            134,
+            135
+          ],
+          "old": [],
+          "c3": [
+            {
+              "work": {
+                "op": "node",
+                "phase": "writeCertificate"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "insert",
+          "old_range": [
+            2774,
+            2774
+          ],
+          "c3_range": [
+            2775,
+            2776
+          ],
+          "old": [],
+          "c3": [
+            {
+              "work": {
+                "op": "node",
+                "phase": "search"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "response": 2,
+      "query_sha256": "651966d7f45af661f7b1c510bdfa829b872ca3634eefe51173dd0dd48d49cee5",
+      "certificate_sha256": "9b772b8313a8932adc99cdc62e2fee50525f57be9a0a4097b13792d39395ae02",
+      "certificate_equal": true,
+      "response_except_actions_and_used_equal": true,
+      "old_used": 10964,
+      "c3_used": 10966,
+      "edits": [
+        {
+          "kind": "insert",
+          "old_range": [
+            134,
+            134
+          ],
+          "c3_range": [
+            134,
+            135
+          ],
+          "old": [],
+          "c3": [
+            {
+              "work": {
+                "op": "node",
+                "phase": "writeCertificate"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "insert",
+          "old_range": [
+            2774,
+            2774
+          ],
+          "c3_range": [
+            2775,
+            2776
+          ],
+          "old": [],
+          "c3": [
+            {
+              "work": {
+                "op": "node",
+                "phase": "search"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "response": 3,
+      "query_sha256": "6b0a24f9a9e96fa5342bea0e71aec1431d28630b2d1011fca2ee9fc2136028d1",
+      "certificate_sha256": "9b772b8313a8932adc99cdc62e2fee50525f57be9a0a4097b13792d39395ae02",
+      "certificate_equal": true,
+      "response_except_actions_and_used_equal": true,
+      "old_used": 10964,
+      "c3_used": 10966,
+      "edits": [
+        {
+          "kind": "insert",
+          "old_range": [
+            134,
+            134
+          ],
+          "c3_range": [
+            134,
+            135
+          ],
+          "old": [],
+          "c3": [
+            {
+              "work": {
+                "op": "node",
+                "phase": "writeCertificate"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "insert",
+          "old_range": [
+            2774,
+            2774
+          ],
+          "c3_range": [
+            2775,
+            2776
+          ],
+          "old": [],
+          "c3": [
+            {
+              "work": {
+                "op": "node",
+                "phase": "search"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "response": 4,
+      "query_sha256": "530a3e68bf972121b632eb362873db72db8c206d3eed499637d728d0bafcd478",
+      "certificate_sha256": "9b772b8313a8932adc99cdc62e2fee50525f57be9a0a4097b13792d39395ae02",
+      "certificate_equal": true,
+      "response_except_actions_and_used_equal": true,
+      "old_used": 10964,
+      "c3_used": 10966,
+      "edits": [
+        {
+          "kind": "insert",
+          "old_range": [
+            134,
+            134
+          ],
+          "c3_range": [
+            134,
+            135
+          ],
+          "old": [],
+          "c3": [
+            {
+              "work": {
+                "op": "node",
+                "phase": "writeCertificate"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "insert",
+          "old_range": [
+            2774,
+            2774
+          ],
+          "c3_range": [
+            2775,
+            2776
+          ],
+          "old": [],
+          "c3": [
+            {
+              "work": {
+                "op": "node",
+                "phase": "search"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "response": 5,
+      "query_sha256": "33a2eaece47bda3bea2b101b10445599a8952be7e6a0b81ff70895aaf494b006",
+      "certificate_sha256": "9b772b8313a8932adc99cdc62e2fee50525f57be9a0a4097b13792d39395ae02",
+      "certificate_equal": true,
+      "response_except_actions_and_used_equal": true,
+      "old_used": 10964,
+      "c3_used": 10966,
+      "edits": [
+        {
+          "kind": "insert",
+          "old_range": [
+            134,
+            134
+          ],
+          "c3_range": [
+            134,
+            135
+          ],
+          "old": [],
+          "c3": [
+            {
+              "work": {
+                "op": "node",
+                "phase": "writeCertificate"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "insert",
+          "old_range": [
+            2774,
+            2774
+          ],
+          "c3_range": [
+            2775,
+            2776
+          ],
+          "old": [],
+          "c3": [
+            {
+              "work": {
+                "op": "node",
+                "phase": "search"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "conclusion": "同じ6照会・証明書に対する実action列の追加2操作。実装内でその操作を発した分岐は未確定。",
+  "final_report_basis": "payload-reading.json: named-input-checked-index-replay-0000 program/report-1.json",
+  "final_selection": {
+    "used": 1,
+    "unused": 5
+  },
+  "designer_acceptance": false,
+  "product_or_remote_execution": false
+}

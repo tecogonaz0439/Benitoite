@@ -1,0 +1,126 @@
+{
+  "baseDocument": {
+    "sha256": "ed425ed4bbe5021cac912c4ddefec74b77581aae673d5ea1e4f3508f5d3ba71a",
+    "bytes": 360234
+  },
+  "proposedDocument": {
+    "sha256": "a1a91e41234fe84d434aa4aae684a96eecb2f89946b802117e8b3d8210151fbf",
+    "bytes": 361331
+  },
+  "baseLedger": {
+    "sha256": "a259f0296a24c3a9f75ddf7e398a2ad019c7c4079d104375faa555f7feb98e82",
+    "bytes": 84041
+  },
+  "provisionalLedger": {
+    "sha256": "abe2f0ed7dffca6fbee620b2518205cc0eb3a576f698a733147ee4df9bdb0a4a",
+    "bytes": 84041
+  },
+  "ledgerCount": 718,
+  "provisional": true,
+  "candidateC": "5beeec48237a76ea28af6f566c295c8745fdfbb5",
+  "candidateC1": null,
+  "O101": {
+    "input": {
+      "sha256": "0d115d40d72e3f3444f8552495aaa2d89d35cf69cd4a654bc0eeda161ea21a56",
+      "bytes": 270
+    },
+    "primaryToken": "Words",
+    "byteSpans": [
+      [
+        38,
+        43
+      ],
+      [
+        155,
+        160
+      ]
+    ],
+    "originalEvidence": {
+      "crates/benitoite/src/modules/load.rs": {
+        "commit": "0ac1c56ef22322247df43aeaf00c14ada1debcce",
+        "sha256": "0117ac93a188c5326cbc73f28729533299bf83689ac3a354517135b9f84a3f20",
+        "bytes": 26200,
+        "excerpt": "original-load.rs.txt",
+        "excerptFingerprint": {
+          "sha256": "338de7d6f306fba0c25245eed9ba84ce8fddb3696a8bb472f5c93a1b93496fa8",
+          "bytes": 733
+        }
+      },
+      "crates/benitoite/tests/test_command.rs": {
+        "commit": "0ac1c56ef22322247df43aeaf00c14ada1debcce",
+        "sha256": "538ec744d716fed2d446356fa6fdb20a43a5340038047db376abd8b628fd3d89",
+        "bytes": 145144,
+        "excerpt": "original-test_command.rs.txt",
+        "excerptFingerprint": {
+          "sha256": "8057297fd5a30eba3451854974b91c70f4962b2d60c1544425bbf698f4a06ae6",
+          "bytes": 1098
+        }
+      }
+    }
+  },
+  "DET-L14": {
+    "cliInput": "cli-inputs/DET-L14/refinement-syntax-s8-range-parameter-accepted/refinement-syntax-s8-range-parameter-accepted.bnt",
+    "before": {
+      "sha256": "49d18c3f774913317ac9222886a9f8f83f37fb624730d40bd13b1575d3ef4a7b",
+      "bytes": 218
+    },
+    "after": {
+      "sha256": "eb500b3c9ee01b4fff64ef2b29ddd1dc3850bff44391199fd6c427579e305e47",
+      "bytes": 288
+    },
+    "imports": [
+      "import Benitoite.Unofficial.Scope",
+      "import Benitoite.Unofficial.IO.File"
+    ],
+    "originalFmtFixture": {
+      "path": "crates/benitoite/testdata/syntax/refinement-syntax-s8-range-parameter-accepted.bnt",
+      "sha256": "13802a8e3d58e6b0cf39b0a4076b5195ef8639e68de4bcbfced65138d287f7b4",
+      "bytes": 175
+    },
+    "originalMode": "fmt-check"
+  },
+  "ledgerReplacements": [
+    {
+      "path": "cli-inputs/DET-L14/refinement-syntax-s8-range-parameter-accepted/refinement-syntax-s8-range-parameter-accepted.bnt",
+      "before": {
+        "sha256": "49d18c3f774913317ac9222886a9f8f83f37fb624730d40bd13b1575d3ef4a7b",
+        "bytes": "218",
+        "path": "cli-inputs/DET-L14/refinement-syntax-s8-range-parameter-accepted/refinement-syntax-s8-range-parameter-accepted.bnt"
+      },
+      "after": {
+        "path": "cli-inputs/DET-L14/refinement-syntax-s8-range-parameter-accepted/refinement-syntax-s8-range-parameter-accepted.bnt",
+        "sha256": "eb500b3c9ee01b4fff64ef2b29ddd1dc3850bff44391199fd6c427579e305e47",
+        "bytes": 288
+      }
+    }
+  ],
+  "O097InputAndExpectation": "unchanged",
+  "observedCandidateOutputUsed": false,
+  "pending": "Rust実装・回帰テストの変更パスと最終候補C1の全718件照合。実行受入は未実施。",
+  "additionalIndependentSources": [
+    {
+      "path": "crates/benitoite/src/prelude/stdlib/Scope.bnt",
+      "candidateC": "5beeec48237a76ea28af6f566c295c8745fdfbb5",
+      "sha256": "5f4008d938f79bfe79a5b956d0f868309651466f7109b31975e968074ee6fba4",
+      "bytes": 12299
+    },
+    {
+      "path": "crates/benitoite/src/prelude/stdlib/IO/File.bnt",
+      "candidateC": "5beeec48237a76ea28af6f566c295c8745fdfbb5",
+      "sha256": "75e2032273f6b805fe818a426b3e87585c185a55f2e9325d062c0bc942edc5ee",
+      "bytes": 5827
+    },
+    {
+      "path": "crates/benitoite/testdata/syntax/refinement-syntax-s8-range-parameter-accepted.mode",
+      "candidateC": "5beeec48237a76ea28af6f566c295c8745fdfbb5",
+      "sha256": "be30943e4495d0ff859eb65ee3c96bfd95bb4fe10e83e55ce1b4084f3b3fc328",
+      "bytes": 10
+    },
+    {
+      "path": "crates/benitoite/testdata/syntax/refinement-syntax-s8-range-parameter-accepted.exit",
+      "candidateC": "5beeec48237a76ea28af6f566c295c8745fdfbb5",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    }
+  ]
+}

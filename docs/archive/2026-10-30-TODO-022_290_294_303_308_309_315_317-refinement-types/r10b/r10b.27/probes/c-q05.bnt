@@ -1,0 +1,9 @@
+data Box
+    Box(Integer{v | 0 < v})
+end data
+function f() -> Box
+  return 0 |> Box.Box
+end function
+function main() -> Unit
+  ()
+end function

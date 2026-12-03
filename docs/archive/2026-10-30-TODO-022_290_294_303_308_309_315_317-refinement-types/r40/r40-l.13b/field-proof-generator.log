@@ -1,0 +1,117 @@
+BEGIN decimal
+some
+  (Refutation.builtin (payloadLeaf Payload.decimal)
+    (((Refutation.closeAtom 1 0).consume.consume.consume.consume.cases
+          (Refutation.closeAtom 1 0).consume.discardTodo.consume.discardTodo.consume.consume.consume).cases
+      (Refutation.closeAtom 0 1).consume.discardTodo.consume.consume))
+END decimal
+BEGIN float
+some
+  (Refutation.builtin (payloadLeaf Payload.float64)
+    ((((((Refutation.closeAtom 2 0).consume.cases
+                                (Refutation.closeAtom 2 1).consume.consume).consume.consume.consume.cases
+                      ((Refutation.closeAtom 2 0).consume.cases
+                              (Refutation.closeAtom 2
+                                      1).consume.discardTodo.consume).consume.consume.consume).consume.consume.cases
+              ((((Refutation.closeAtom 1 0).consume.cases
+                            ((Refutation.closeAtom 2 0).consume.consume.cases
+                                        (Refutation.closeAtom 1
+                                                2).consume.discardTodo.consume).consume.discardTodo.consume.consume.consume).consume.cases
+                      (((Refutation.closeAtom 2 0).consume.discardTodo.consume.cases
+                                        (Refutation.closeAtom 1
+                                              2).consume.consume).consume.discardTodo.consume.consume.consume.cases
+                          (Refutation.closeAtom 1 0).consume).consume).consume.cases
+                ((((Refutation.closeAtom 1 0).consume.cases
+                              (((Refutation.closeAtom 2 0).consume.consume.cases
+                                                  (Refutation.closeAtom 1
+                                                          2).consume.discardTodo.consume).consume.discardTodo.consume.discardTodo.cases
+                                      (Refutation.closeAtom 2 0).consume.consume).consume.consume.consume).consume.cases
+                        ((((Refutation.closeAtom 2 0).consume.discardTodo.consume.cases
+                                                  (Refutation.closeAtom 1
+                                                        2).consume.consume).consume.discardTodo.consume.discardTodo.cases
+                                      (Refutation.closeAtom 2
+                                              0).consume.discardTodo.consume).consume.consume.consume.cases
+                            (Refutation.closeAtom 1 0).consume).consume).consume.cases
+                  ((((Refutation.closeAtom 1 0).consume.cases
+                                ((Refutation.closeAtom 2 0).consume.consume.cases
+                                                    (Refutation.closeAtom 1
+                                                            2).consume.discardTodo.consume).consume.discardTodo.consume.discardTodo.consume.discardTodo.consume.consume.consume).consume.cases
+                          (((Refutation.closeAtom 2 0).consume.discardTodo.consume.cases
+                                                    (Refutation.closeAtom 1
+                                                          2).consume.consume).consume.discardTodo.consume.discardTodo.consume.discardTodo.consume.consume.consume.cases
+                              (Refutation.closeAtom 1 0).consume).consume).consume.cases
+                    ((((Refutation.closeAtom 1 0).consume.cases
+                                  ((Refutation.closeAtom 2 0).consume.consume.cases
+                                                          (Refutation.closeAtom 1
+                                                                  2).consume.discardTodo.consume).consume.discardTodo.consume.discardTodo.consume.discardTodo.consume.discardTodo.consume.consume.consume).consume.cases
+                            (((Refutation.closeAtom 2 0).consume.discardTodo.consume.cases
+                                                          (Refutation.closeAtom 1
+                                                                2).consume.consume).consume.discardTodo.consume.discardTodo.consume.discardTodo.consume.discardTodo.consume.consume.consume.cases
+                                (Refutation.closeAtom 1 0).consume).consume).consume.cases
+                      ((((Refutation.closeAtom 1 0).consume.cases
+                                    ((Refutation.closeAtom 2 0).consume.consume.cases
+                                                                (Refutation.closeAtom 1
+                                                                        2).consume.discardTodo.consume).consume.discardTodo.consume.discardTodo.consume.discardTodo.consume.discardTodo.consume.discardTodo.consume.consume.consume).consume.cases
+                              (((Refutation.closeAtom 2 0).consume.discardTodo.consume.cases
+                                                                (Refutation.closeAtom 1
+                                                                      2).consume.consume).consume.discardTodo.consume.discardTodo.consume.discardTodo.consume.discardTodo.consume.discardTodo.consume.consume.consume.cases
+                                  (Refutation.closeAtom 1 0).consume).consume).consume.cases
+                        ((((Refutation.closeAtom 1 0).consume.cases
+                                      ((Refutation.closeAtom 2 0).consume.consume.cases
+                                                                      (Refutation.closeAtom 1
+                                                                              2).consume.discardTodo.consume).consume.discardTodo.consume.discardTodo.consume.discardTodo.consume.discardTodo.consume.discardTodo.consume.discardTodo.consume.consume.consume).consume.cases
+                                (((Refutation.closeAtom 2 0).consume.discardTodo.consume.cases
+                                                                      (Refutation.closeAtom 1
+                                                                            2).consume.consume).consume.discardTodo.consume.discardTodo.consume.discardTodo.consume.discardTodo.consume.discardTodo.consume.discardTodo.consume.consume.consume.cases
+                                    (Refutation.closeAtom 1 0).consume).consume).consume.cases
+                          (Refutation.closeAtom 0 0).consume))))))).cases
+          (Refutation.closeAtom 1
+                                              0).consume.discardTodo.consume.discardTodo.consume.discardTodo.consume.discardTodo.consume.discardTodo.consume.discardTodo.consume.discardTodo.consume.consume.consume).cases
+      (Refutation.closeAtom 0 1).consume.discardTodo.consume.consume))
+END float
+BEGIN string
+some
+  (Refutation.builtin (payloadLeaf Payload.string)
+    ((((Refutation.closeAtom 1 0).consume.consume.consume.consume.cases
+              (((Refutation.derive
+                                        (LinearStep.combine [(0, 1), (2, 1)]
+                                          {
+                                            coefficients :=
+                                              [Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0,
+                                                Int.ofNat 0, Int.ofNat 0, Int.ofNat 0],
+                                            bound := -1 })
+                                        (Refutation.closeLinear
+                                          3)).consume.consume.consume.consume.discardTodo.consume.consume.consume.cases
+                    (Refutation.derive
+                                    (LinearStep.combine [(0, 1), (1, 1)]
+                                      {
+                                        coefficients :=
+                                          [Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0,
+                                            Int.ofNat 0, Int.ofNat 0],
+                                        bound := -1 })
+                                    (Refutation.closeLinear
+                                      2)).consume.consume.consume.discardTodo.consume.consume.consume).cases
+                ((Refutation.derive
+                                              (LinearStep.combine [(0, 1), (4, 1)]
+                                                {
+                                                  coefficients :=
+                                                    [Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0,
+                                                      Int.ofNat 0, Int.ofNat 0, Int.ofNat 0],
+                                                  bound := -1 })
+                                              (Refutation.closeLinear
+                                                5)).consume.consume.consume.consume.consume.consume.consume.consume.discardTodo.consume.consume.consume.cases
+                  (Refutation.derive
+                                          (LinearStep.combine [(0, 1), (3, 1)]
+                                            {
+                                              coefficients :=
+                                                [Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0,
+                                                  Int.ofNat 0, Int.ofNat 0, Int.ofNat 0],
+                                              bound := -1 })
+                                          (Refutation.closeLinear
+                                            4)).consume.consume.consume.consume.consume.consume.consume.discardTodo.consume.consume.consume))).cases
+          (Refutation.closeAtom 5
+                                      0).consume.consume.consume.consume.consume.consume.consume.consume.consume.discardTodo.consume.consume.consume).cases
+      (Refutation.closeAtom 0
+                                    5).consume.discardTodo.consume.consume.consume.consume.consume.consume.consume.consume.discardTodo.consume.consume.consume))
+END string
+[lake-locked] wait=0s run=8s rc=0

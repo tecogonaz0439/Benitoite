@@ -1,0 +1,12 @@
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+function read2[range R: path](n: Integer, path: Scope.PathIn[R]) -> String uses File.Read[R]
+  return ""
+end function
+function use(p: Scope.PathIn["/data/**"]) -> String uses File.Read["/data/**"]
+  bind f <- read2(1, _)
+  return f(p)
+end function
+function main() -> Unit
+  ()
+end function

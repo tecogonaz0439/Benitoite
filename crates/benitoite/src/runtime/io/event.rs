@@ -1,4 +1,4 @@
-//! イベントループ（設計書 02-09「IO 実行器」）。`mio` の型はこのモジュールと HTTP の接続の層の中に閉じる。
+//! イベントループ（設計書 02-09「IO executor」）。`mio` の型はこのモジュールと HTTP の接続の層の中に閉じる。
 
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::Duration;
@@ -7,7 +7,7 @@ use crate::runtime::sched::parts::IdleWake;
 
 const POLL_FAILURE_LIMIT: u32 = 1_000;
 
-// 一時的な失敗は再試行し、待ちが壊れたまま続くときだけ止める（設計書 02-09「IO 実行器」）。
+// 一時的な失敗は再試行し、待ちが壊れたまま続くときだけ止める（設計書 02-09「IO executor」）。
 #[derive(Debug, Default)]
 struct PollFailures {
     count: u32,
@@ -23,7 +23,7 @@ impl PollFailures {
 }
 
 const WAKE_TOKEN: mio::Token = mio::Token(0);
-// 中断のシグナルの登録に予約する。起こし口と区別して中断を返す（設計書 02-09「中断の要求」）。
+// 中断のシグナルの登録に予約する。起こし口と区別して中断を返す（設計書 02-09「Interrupt requests」）。
 const INTERRUPT_TOKEN: mio::Token = mio::Token(1);
 
 /// 中断のシグナルを実行ごとのイベントループに登録した印。落とすと登録を外す（`Drop`）。
@@ -45,7 +45,7 @@ impl Drop for InterruptGuard {
     }
 }
 
-/// Poll の所有を実行器へ渡す前に、中断の起こしを登録する（設計書 02-09「中断の要求」）。
+/// Poll の所有を実行器へ渡す前に、中断の起こしを登録する（設計書 02-09「Interrupt requests」）。
 pub(crate) fn attach_interrupt(wakeup: &Wakeup) -> std::io::Result<InterruptGuard> {
     let WakeBackend::WithPoll { poll, .. } = &wakeup.inner.backend else {
         return Err(std::io::Error::other("interrupt wakeup has no event loop"));
@@ -72,7 +72,7 @@ pub struct Wakeup {
     inner: Arc<WakeupInner>,
 }
 
-/// `Wakeup` の中身。OS のイベントループと、テスト用の起こし口を切り替える（設計書 02-09「IO 実行器」）。
+/// `Wakeup` の中身。OS のイベントループと、テスト用の起こし口を切り替える（設計書 02-09「IO executor」）。
 #[derive(Debug)]
 pub struct WakeupInner {
     backend: WakeBackend,
@@ -170,9 +170,9 @@ pub(crate) fn wakeup_with_poll() -> std::io::Result<Wakeup> {
     })
 }
 
-/// `mio` の型を IO の外へ出さずに待つための包み（設計書 02-09「IO 実行器」）。
+/// `mio` の型を IO の外へ出さずに待つための包み（設計書 02-09「IO executor」）。
 /// 中断のシグナルを `INTERRUPT_TOKEN` で登録するため、OS の待ちの登録先を借りる
-/// （設計書 02-09「中断の要求」）。
+/// （設計書 02-09「Interrupt requests」）。
 #[derive(Debug)]
 pub(crate) struct EventLoop {
     poll: Arc<Mutex<mio::Poll>>,
@@ -216,7 +216,7 @@ impl EventLoop {
                     IdleWake::Progress
                 }
             }
-            // EINTR の後も VM に戻り、印とタイマーを調べ直す（設計書 02-09「中断の要求」）。
+            // EINTR の後も VM に戻り、印とタイマーを調べ直す（設計書 02-09「Interrupt requests」）。
             Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {
                 self.failures.reset();
                 IdleWake::Progress
@@ -228,7 +228,7 @@ impl EventLoop {
                     ));
                 }
                 // 再試行の間は眠り、channel とタイマーを調べ直せるようにする
-                // （設計書 02-09「IO 実行器」）。
+                // （設計書 02-09「IO executor」）。
                 std::thread::sleep(Duration::from_millis(1));
                 IdleWake::Progress
             }
@@ -236,7 +236,7 @@ impl EventLoop {
     }
 }
 
-// 計算を続けるタスクがあっても、切り替えの境界で準備を取り込む（設計書 02-08「タスクの切り替え」）。
+// 計算を続けるタスクがあっても、切り替えの境界で準備を取り込む（設計書 02-08「Task switching」）。
 fn collect_ready(ready: &Mutex<Vec<usize>>, events: &mio::Events) {
     let mut ready = ready.lock().unwrap_or_else(|e| e.into_inner());
     ready.extend(events.iter().filter_map(|event| {
@@ -256,7 +256,7 @@ pub(crate) fn registry(wakeup: &Wakeup) -> std::io::Result<Arc<mio::Registry>> {
     }
 }
 
-/// 予約済みの二つのトークンを避け、実行内で再利用しない番号を割り当てる（設計書 02-09「IO 実行器」）。
+/// 予約済みの二つのトークンを避け、実行内で再利用しない番号を割り当てる（設計書 02-09「IO executor」）。
 pub(crate) fn next_token(wakeup: &Wakeup) -> Result<usize, crate::runtime::Stop> {
     match &wakeup.inner.backend {
         WakeBackend::WithPoll { next_token, .. } => next_token
@@ -272,7 +272,7 @@ pub(crate) fn next_token(wakeup: &Wakeup) -> Result<usize, crate::runtime::Stop>
     }
 }
 
-/// HTTP の接続を、VM が待ちを公開した後に登録する（設計書 02-09「IO 実行器」）。
+/// HTTP の接続を、VM が待ちを公開した後に登録する（設計書 02-09「IO executor」）。
 pub(crate) fn register(
     wakeup: &Wakeup,
     source: &mut impl mio::event::Source,
@@ -281,7 +281,7 @@ pub(crate) fn register(
 ) -> std::io::Result<()> {
     registry(wakeup)?.register(source, mio::Token(token), interest)
 }
-/// 読み書きの向きが変わった接続の準備を再登録する（設計書 02-09「IO 実行器」）。
+/// 読み書きの向きが変わった接続の準備を再登録する（設計書 02-09「IO executor」）。
 pub(crate) fn reregister(
     wakeup: &Wakeup,
     source: &mut impl mio::event::Source,
@@ -290,7 +290,7 @@ pub(crate) fn reregister(
 ) -> std::io::Result<()> {
     registry(wakeup)?.reregister(source, mio::Token(token), interest)
 }
-/// テストが登録した接続を外す（設計書 02-09「IO 実行器」）。
+/// テストが登録した接続を外す（設計書 02-09「IO executor」）。
 #[cfg(test)]
 pub(crate) fn deregister(
     wakeup: &Wakeup,
@@ -330,7 +330,7 @@ mod tests {
     use super::*;
     use std::sync::mpsc;
 
-    // 連続失敗だけを数え、成功と EINTR によるリセットで数え直す（設計書 02-09「IO 実行器」）。
+    // 連続失敗だけを数え、成功と EINTR によるリセットで数え直す（設計書 02-09「IO executor」）。
     #[test]
     fn poll_failure_limit_counts_only_consecutive_failures() {
         let mut failures = PollFailures::default();

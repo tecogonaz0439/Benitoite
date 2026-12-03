@@ -1,0 +1,7 @@
+import Benitoite.Unofficial.Scope
+function same(a: Scope.PathIn, b: Scope.PathIn) -> Boolean
+  return a = b
+end function
+function main() -> Unit
+  return ()
+end function

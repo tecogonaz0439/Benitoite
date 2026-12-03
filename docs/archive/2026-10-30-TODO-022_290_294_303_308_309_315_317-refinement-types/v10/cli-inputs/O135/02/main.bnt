@@ -1,0 +1,7 @@
+record Positive
+  value: Integer{v | 0 < v}
+end record
+function main() -> Unit
+  bind p: Positive <- Positive(value: 0)
+  ()
+end function

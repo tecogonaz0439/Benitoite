@@ -1,4 +1,4 @@
-//! `skill install`・`uninstall` のテスト（設計書 06-06「Skill の導入（初回リリース版）」）。ホームと作業ディレクトリを一時ディレクトリにして `run_skill` を呼ぶ。
+//! `skill install`・`uninstall` のテスト（設計書 06-06「Skill installation (first release)」）。ホームと作業ディレクトリを一時ディレクトリにして `run_skill` を呼ぶ。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(
     clippy::unwrap_used,
@@ -68,6 +68,7 @@ fn run(temp: &Temp, args: &[&str], home: Option<PathBuf>) -> Outcome {
         heap: HeapConfig::default(),
         dev_panic: DevPanic::None,
         dev_alloc_stats: false,
+        dev_proof_attempts: false,
     };
     let exit = run_skill(args.iter().map(OsString::from).collect(), env, home);
     let out = String::from_utf8(out.lock().unwrap().clone()).unwrap();
@@ -366,7 +367,7 @@ fn user_scope_rejects_home_that_is_not_an_absolute_existing_directory() {
 
 // 関門: HOME のディレクトリへのリンクを辿る契約を、実際の導入結果で確かめる。
 // metadata を symlink_metadata に変える退行は、通常のディレクトリと拒否の表だけでは捕まらない。
-// 本番の差し込み口を増やさず run_skill から確かめる（設計書 06-06「Skill の導入（初回リリース版）」）。
+// 本番の差し込み口を増やさず run_skill から確かめる（設計書 06-06「Skill installation (first release)」）。
 #[cfg(unix)]
 #[test]
 fn user_scope_installs_through_a_symlink_to_a_home_directory() {

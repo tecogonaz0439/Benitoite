@@ -1,0 +1,12 @@
+✔ [2530/2532] Built Benitoite.Release.Refinement.Surface.AtScopeLowerExamples (818ms)
+Build completed successfully (2532 jobs).
+[lake-locked] wait=0s run=2s rc=0
+== plan: level work against 79291b6c1621382e0eec839f3cf710a57728665a (11 changed file(s))
+   [formal_build] because of formal/Benitoite.lean (estimate: several min (cache dependent))
+      command: (cd formal && lake build); reject declarations using sorry
+   later: stage checks named connections; change covers full regression; release checks the candidate
+== formal_build
+selected checks passed
+        2.04 real         1.32 user         1.63 sys
+time: sysctl kern.clockrate: Operation not permitted
+lake_workload_exit=0

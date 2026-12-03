@@ -1,6 +1,6 @@
-// spec: 01-06 多相
-// spec: 01-05 prelude が定める型
-// spec: 01-06 標準ライブラリの関数の型
+// spec: 01-06 Polymorphism
+// spec: 01-05 Types defined by the prelude
+// spec: 01-06 Types of standard library functions
 import Benitoite.Unofficial.IO.Console
 
 function getOr[T](value: Option[T], fallback: T) -> T

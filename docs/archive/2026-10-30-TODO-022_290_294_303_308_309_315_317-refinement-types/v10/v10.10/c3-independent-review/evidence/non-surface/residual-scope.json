@@ -1,0 +1,725 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "total_references": 9897,
+  "complete_changed_payload_or_fixed_source": 660,
+  "limited_references": 9237,
+  "limited_groups": [
+    {
+      "coverage": "full_original_bytes_and_typed_diff; detailed meaning remains bounded",
+      "references": 194,
+      "file_kinds": [
+        {
+          "kind": "Rust区間material・manifest・観測・要約",
+          "references": 8,
+          "examples": [
+            {
+              "part": "p1-scope-0000",
+              "path": "data/desugar/named-programs-interval/interval-summary.json",
+              "left": [
+                6807092,
+                "f18a779208b4be55c31e0b14ee2d7ce6e7a3602c1673ffbbf35a0d34a91b57fb"
+              ],
+              "right": [
+                6865333,
+                "33513b869959f16c1269b951b2fca860695529d2896663aee5f7a77c16aa0b4d"
+              ]
+            },
+            {
+              "part": "p1-scope-0000",
+              "path": "data/interval/manifest/manifest-interval/interval-summary.json",
+              "left": [
+                36851,
+                "14ea9cf75d0264f5402f3a406ffae5d425e185a69cc62fd1203c757431b1cea2"
+              ],
+              "right": [
+                36774,
+                "9bfaa214d63b80f91044551b9cd07e44478af93b8a5c4683897fd9fd94f57533"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "比較報告・固定変異の判定",
+          "references": 173,
+          "examples": [
+            {
+              "part": "program-desugar-0000",
+              "path": "data/desugar/report.json",
+              "left": [
+                17427,
+                "7d6b4c9afddc0670ef68659033abe045e3e9d29b6ced1713ab52f193d5da2e68"
+              ],
+              "right": [
+                17429,
+                "dc9f5e1a9130b596bf4472f3611cb3ae3b2461fa4798f1d955d42c647d12dddf"
+              ]
+            },
+            {
+              "part": "program-builtins-0000",
+              "path": "data/desugar/builtin-report.json",
+              "left": [
+                510801,
+                "7bb90ed1438aed0a0b2509cfb451591a0e1a41131efa35576963676f70b05edb"
+              ],
+              "right": [
+                525842,
+                "0f3fca52439d50fdac40337a6389e6673737e52a3d29b405bd0ae1567c2aa9e3"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "独立証明の台帳",
+          "references": 12,
+          "examples": [
+            {
+              "part": "batch-profile-g3-0000",
+              "path": "data/desugar/batch3/g3-proof/proof-report.json",
+              "left": [
+                10307,
+                "26777f87bfb8a1020e9ce888d42c719239de9a7d21b9aef778ad292a736a0f50"
+              ],
+              "right": [
+                10595,
+                "bfffd3867c3e05958c217abadc61a286d6177342be8ab22405a373d7e6cc84dd"
+              ]
+            },
+            {
+              "part": "batch-profile-k4-0000",
+              "path": "data/desugar/batch3/k4-proof/proof-report.json",
+              "left": [
+                9481,
+                "eccc809e413ee78914c89db3167ae888f56222daefc20b3dd3ae372d63e6d8d0"
+              ],
+              "right": [
+                9757,
+                "4514b6fe332fdbed3d04cde105aa5dfc386d2f4e694dbf7f0ba78db2cdb7b103"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "網羅性の入力・結果",
+          "references": 1,
+          "examples": [
+            {
+              "part": "program-coverage-0000",
+              "path": "data/desugar/named-programs-coverage-report.json",
+              "left": [
+                398,
+                "beb94f94014decec1b9d4a3668211fa22b8c4f4a58d3d1affb319cd7d3719d3e"
+              ],
+              "right": [
+                398,
+                "c399cc3a857eedd6af276404a92bbca414db107d6d9bef767506ac1cc3fc828b"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "coverage": "full_original_bytes_and_typed_diff; detailed meaning remains bounded; exact_input_owner_and_source_contract_inference",
+      "references": 160,
+      "file_kinds": [
+        {
+          "kind": "Lean source-analysis corpus",
+          "references": 80,
+          "examples": [
+            {
+              "part": "interval-0000",
+              "path": "data/interval/comparison/real-source-0/source-analysis-1415.json.gz",
+              "left": null,
+              "right": [
+                35069,
+                "4d594cf17985418d88a13af8e9e3aa89dce2f8d9a0805af79696ecae97f4ab4a"
+              ]
+            },
+            {
+              "part": "interval-0000",
+              "path": "data/interval/comparison/real-source-0/source-analysis-1416.json.gz",
+              "left": null,
+              "right": [
+                35055,
+                "2e009ff7bc1aea99f74a3c6e11809bdffdd5c9da857a515cbb549e64fd4d9062"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "比較報告・固定変異の判定",
+          "references": 80,
+          "examples": [
+            {
+              "part": "interval-0000",
+              "path": "data/interval/comparison/real-source-0/source-analysis-1415.report.json",
+              "left": null,
+              "right": [
+                683961,
+                "3000a5ff3beb92c41c1a90c8ee61f9f0b0c3f7da685ed58fa03e5e1de625a138"
+              ]
+            },
+            {
+              "part": "interval-0000",
+              "path": "data/interval/comparison/real-source-0/source-analysis-1416.report.json",
+              "left": null,
+              "right": [
+                681992,
+                "7d573593e29f11b26e30160a343151f6513fa85cfa3bf08cf85aeeef425c8cfc"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "coverage": "full_report_fields; input-basis meaning requires named-materials or projection",
+      "references": 9,
+      "file_kinds": [
+        {
+          "kind": "比較報告・固定変異の判定",
+          "references": 9,
+          "examples": [
+            {
+              "part": "entry-acceptance-0000",
+              "path": "data/desugar/entry-acceptance-comparison/changed-premise/report.json",
+              "left": [
+                11768,
+                "f490f4496d6ed0c6b265f0ba3aed89d8f47b7971a8d2a2f7181e4202340a9e1e"
+              ],
+              "right": [
+                11768,
+                "ed3b10031eddf18955a6614b1239bba8f71a485b801bddd5ae9c93fcef62968b"
+              ]
+            },
+            {
+              "part": "batch-profile-g3-0000",
+              "path": "data/desugar/batch3/g3-proof/input-0000/batch/report-0.json",
+              "left": [
+                886563,
+                "2316970628189a6d8f796af484c9c08887a4525069f31ce8a7503ebd3c9ca12c"
+              ],
+              "right": [
+                886563,
+                "2b4d4d588c45f258d41db7602ca2ea89202bb8b89047f884291b815699bdb02a"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "coverage": "official_timing_only_quoted",
+      "references": 187,
+      "file_kinds": [
+        {
+          "kind": "固定対照の生成入力・索引等",
+          "references": 186,
+          "examples": [
+            {
+              "part": "range-independent-0000",
+              "path": "data/desugar/range-exchange-comparison/call-001-test_cover_only_effect_bound-surfaceCheck/process.json",
+              "left": [
+                1184,
+                "5ef73fd517b54f598a00f040f842fc254e1d6d30701572cd129843f3cf608a76"
+              ],
+              "right": [
+                1184,
+                "80d4a41d32558a77ecd252aeec5191443381022091ce4eedecfaf74c23c9178f"
+              ]
+            },
+            {
+              "part": "range-independent-0000",
+              "path": "data/desugar/range-exchange-comparison/call-002-test_cover_only_effect_bound-surfaceCheck/process.json",
+              "left": [
+                1184,
+                "6165e296acb4d4e48f2af9568c55eda825a87c9f7cab5fba09cb76c476c6f899"
+              ],
+              "right": [
+                1184,
+                "efc4148d51116f046746bc4a42ac75064a2b94f7ce857f63586f6e25bf88a986"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "独立caseの結果",
+          "references": 1,
+          "examples": [
+            {
+              "part": "batch5-0000",
+              "path": "data/desugar/batch5/exchange-results.json",
+              "left": [
+                72483,
+                "77388aedbc696ce742e43663a5dcf5c0b840b8f019feb7d9ea0bccc35adf028e"
+              ],
+              "right": [
+                72483,
+                "e105ae9a95a3a8ea52644e5b03290f0664368468d2318ca3687014607ef07d4a"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "coverage": "role_only",
+      "references": 2979,
+      "file_kinds": [
+        {
+          "kind": "Rust区間material・manifest・観測・要約",
+          "references": 113,
+          "examples": [
+            {
+              "part": "p1-scope-0000",
+              "path": "data/desugar/connection-interval/interval-manifest-corpus.json",
+              "left": [
+                54435,
+                "2d6ba6fdab343de35aab2c54e1ef08fd9330d7511f52525ca40d4a3181e57ee1"
+              ],
+              "right": [
+                54554,
+                "e5592332d427ba7ba21a4c8e8f5b51b48abf5bd133144a5ff8d6ea91b23e8d2b"
+              ]
+            },
+            {
+              "part": "p1-scope-0000",
+              "path": "data/desugar/connection-interval/interval-manifest.json",
+              "left": [
+                51318,
+                "c8aacef36ec80f15cecdb26ccaae3c332cb4284314fcc886d3faf686b73e167f"
+              ],
+              "right": [
+                51316,
+                "181e4c5752a33187943f0427a8723a562826baee5565b90ff5aa5a746055a546"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "fixtureソース・固定診断",
+          "references": 368,
+          "examples": [
+            {
+              "part": "p1-scope-0000",
+              "path": "data/batch2/character/character-domain.bnt",
+              "left": [
+                4539,
+                "49cbbd3b811fa95430f11e76c9ca9ed337be34e1e66416662f05f15ead963d3e"
+              ],
+              "right": [
+                4544,
+                "ccf258604dc4bffbc2ba959c88c25b57a4d85f12593701ff3b532788e484f692"
+              ]
+            },
+            {
+              "part": "p1-scope-0000",
+              "path": "data/desugar/crates/benitoite/testdata/acceptance/effect_violation.diag.json",
+              "left": [
+                636,
+                "ec24bf6cb8dca0f86c44e57be90e7caf3e781830d545345e563f5602d5b43b9e"
+              ],
+              "right": [
+                636,
+                "a31848695a2e2b5cee713cb25eb8cbf675dc100a5962e907551c2c471246b2b5"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "stdout/stderr/log",
+          "references": 6,
+          "examples": [
+            {
+              "part": "interval-0000",
+              "path": "data/interval/comparison/invalid-duplicate.stderr",
+              "left": [
+                54,
+                "4095d1849a6d43d66c706e6e62bb3f2841df188ee3b03c6e8b75d1800afe57a5"
+              ],
+              "right": [
+                54,
+                "f45343d3a6ff01bbd5566d39cf2d1328bb6777c44b94d42704ee851861f08cd0"
+              ]
+            },
+            {
+              "part": "interval-0000",
+              "path": "data/interval/comparison/source-duplicate-deep.stderr",
+              "left": [
+                56,
+                "eeb4a1d38b622d9216c6a62716c24e6931763cfaf7fa20a75343b3bcddeeda9d"
+              ],
+              "right": [
+                56,
+                "57bbcde1d1f1b816465d08543b7b5a775777c6b1878a6ee1d8dd5eb69408ea05"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "元/隔離済み交換corpus・表",
+          "references": 1139,
+          "examples": [
+            {
+              "part": "width-independent-0000",
+              "path": "data/desugar/width-independent/negative-byte/builtins.json",
+              "left": [
+                1503,
+                "bf96b0e3f171914a5759ec53cf10223fec934e3835b6dec799259493ac366591"
+              ],
+              "right": [
+                1503,
+                "a9b179c0f8c7aaa2c90fcb1e24f5cd2024a9d866a95a7178b5f26666d1b3d195"
+              ]
+            },
+            {
+              "part": "width-independent-0000",
+              "path": "data/desugar/width-independent/negative-byte/corpus.json",
+              "left": [
+                1715,
+                "380451d8a1d9cca24f612ff716ce533ee37883d90582b1eca6ebf58a9b3528fe"
+              ],
+              "right": [
+                1744,
+                "8714fcdc3c84e88db68cdb7b1c555f4a431b785c61b7f8c64af3b93d437b2e11"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "固定対照の生成入力・索引等",
+          "references": 590,
+          "examples": [
+            {
+              "part": "range-independent-0000",
+              "path": "data/desugar/range-exchange-comparison/call-015-test_input_validation-desugarDiff/process.json",
+              "left": [
+                201,
+                "b3a88cb249e6421ec7d8efb55fc145a2ec118155b23de4f77656af388cb63b03"
+              ],
+              "right": [
+                201,
+                "540d0f46281b4d30b8f0ddbdcdcee478e3790012062c8147f45b9d4714d55e06"
+              ]
+            },
+            {
+              "part": "p1-scope-0000",
+              "path": "data/desugar/at-entry/ctor-lambda-in-with/at-core.json",
+              "left": [
+                25334,
+                "37bc8e93e38a71c9582416001652e459751ebe9bc9e9eb70bbf439f4127e64e9"
+              ],
+              "right": [
+                25334,
+                "cc7e7d26dd849d8156d99e18203c439107e0ed25841ea8743b3711da92e7bc8b"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "応答索引",
+          "references": 9,
+          "examples": [
+            {
+              "part": "entry-acceptance-0000",
+              "path": "data/desugar/entry-acceptance-comparison/argument-bare/answers-1.json",
+              "left": [
+                845,
+                "68bb8e4d837c25683f37b3a1507e64b57467109d149c9520beebc443ce3bf1bb"
+              ],
+              "right": [
+                845,
+                "f853f823626c0846defd4696781edf364bda75e2c893c35fb47fc41956607899"
+              ]
+            },
+            {
+              "part": "entry-acceptance-0000",
+              "path": "data/desugar/entry-acceptance-comparison/argument-paren/answers-1.json",
+              "left": [
+                846,
+                "f4ff8df346660d8b1df949bcae47893759311fa2c32410ed182b8b830119caa0"
+              ],
+              "right": [
+                846,
+                "ee3d52783f33b8d5b0dba6c76fcd0976e67bca1295d86832684d0b5de6ded52a"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "比較報告・固定変異の判定",
+          "references": 641,
+          "examples": [
+            {
+              "part": "interval-0000",
+              "path": "data/interval/comparison/all-excluded-eval.report.json",
+              "left": [
+                812,
+                "67cf182ed0952512d826a206af8809b351cda8c032a1c8a9f6b58c25a3620be4"
+              ],
+              "right": [
+                812,
+                "947ead54d1472a1399e2a3cd72b752772547b7849acd07f354dedd917c286f9a"
+              ]
+            },
+            {
+              "part": "interval-0000",
+              "path": "data/interval/comparison/all-top-unit.report.json",
+              "left": [
+                2901,
+                "3b2bddf7b951ba23355f7bde60a892366d44d2fe786fd170203c0a2b8cc1d4a0"
+              ],
+              "right": [
+                2901,
+                "0e6115d0634bbb6dc74f3ad4b7da1ef6c7e0ba9aa5374e3fb8795282ba0c3239"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "照会・照会索引",
+          "references": 65,
+          "examples": [
+            {
+              "part": "entry-acceptance-0000",
+              "path": "data/desugar/entry-acceptance-comparison/argument-bare/queries-1/index.json",
+              "left": [
+                791,
+                "5ba671d6e52c6fb945ba4d3aa45b0a93fd2f73a9fbfd8bde6b00a5e009cd7c8b"
+              ],
+              "right": [
+                791,
+                "15dd991f6245ba4ecf5e299c6c0ccc8c0a80e3c6d44f7b6c6d36dbcfa88ebf8e"
+              ]
+            },
+            {
+              "part": "entry-acceptance-0000",
+              "path": "data/desugar/entry-acceptance-comparison/argument-bare/queries-1/queries.json",
+              "left": [
+                5730,
+                "2b2a62ac7a17be94676c8401f211ae2b503649ba071d84de8f30b75f66137020"
+              ],
+              "right": [
+                5730,
+                "cfbd3fc322835b474b4e099278734d983edcd9b2053955ffcd0eb1eb2f36b0b3"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "独立caseの結果",
+          "references": 9,
+          "examples": [
+            {
+              "part": "batch-profile-b3-0000",
+              "path": "data/desugar/batch3/b3-exchange-results.json",
+              "left": [
+                117828,
+                "904b9b48d5197ca14dc9cd6a00b579bacf0187ea3f95f268ca35e56fe8b026db"
+              ],
+              "right": [
+                117828,
+                "1666df6ae5044ad46280ea0e693f8e51cd1349136b49b3b285c7a0279b2d2cd2"
+              ]
+            },
+            {
+              "part": "batch-profile-blocks-0000",
+              "path": "data/desugar/batch3/blocks-exchange-results.json",
+              "left": [
+                46068,
+                "b014078f795910173c444d62cf91effaa4e003e304a1a31ce21e86e8a925c423"
+              ],
+              "right": [
+                46075,
+                "f590acb47d2e763631cc072b523bb194438b32868e39c9b6a36d1afd43d87c36"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "網羅性の入力・結果",
+          "references": 11,
+          "examples": [
+            {
+              "part": "p1-scope-0000",
+              "path": "data/desugar/named-programs-coverage.json",
+              "left": [
+                11308540,
+                "37dd3f2bb231838baa450a41140941ee410f9d36aad9dbdf0c03b03cca778d8e"
+              ],
+              "right": [
+                11322951,
+                "e34871cb71e5503e262804f6147c45fa0f4d055b1e992742a7623bd0021d8072"
+              ]
+            },
+            {
+              "part": "p1-scope-0000",
+              "path": "data/interval/manifest/manifest-coverage.json",
+              "left": [
+                48188,
+                "72a0f001f847a2ef113680964546b4f0457e3cbb0b53de886d0b694a7051210b"
+              ],
+              "right": [
+                48188,
+                "2bb04e89c456d6d6beb9fbe2e590001a34a4f6016fbf1e69128740ff022f47f9"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "証明応答・証明書",
+          "references": 28,
+          "examples": [
+            {
+              "part": "entry-acceptance-0000",
+              "path": "data/desugar/entry-acceptance-comparison/argument-bare/certificates-1/certificates.json",
+              "left": [
+                142289,
+                "2c6c236032ddf8c4fe288147bba334f9ff91f85e751bfaccb74b6a7697c82ae3"
+              ],
+              "right": [
+                142348,
+                "bb6736436946631cc933b7f3a5e872b711cdd9d331237a79ede70d42e3e01380"
+              ]
+            },
+            {
+              "part": "entry-acceptance-0000",
+              "path": "data/desugar/entry-acceptance-comparison/argument-bare/certificates-1/index.json",
+              "left": [
+                803,
+                "1f1692ff8d96520db117d8dde2d1efe8a9c99d207a64178b2289ac5908be619d"
+              ],
+              "right": [
+                803,
+                "2307d913151e952053c460feb683b9c2c4d790137a53b3e97d267195f4997649"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "coverage": "role_only; exact_input_owner_and_source_contract_inference",
+      "references": 5708,
+      "file_kinds": [
+        {
+          "kind": "Lean source-analysis corpus",
+          "references": 2856,
+          "examples": [
+            {
+              "part": "interval-0000",
+              "path": "data/interval/comparison/real-source-0/source-analysis-0.json.gz",
+              "left": [
+                1907,
+                "e55c6b96646e176354652ef19ffb31bdac71051e235d8adcca6ac3108a66f7f2"
+              ],
+              "right": [
+                1915,
+                "eddd13f71f9dc32a5e200c962a2deec47de3c89fd4517569ac76ec01b6407e52"
+              ]
+            },
+            {
+              "part": "interval-0000",
+              "path": "data/interval/comparison/real-source-0/source-analysis-1.json.gz",
+              "left": [
+                1814,
+                "8212163f0326f953edc0c743e2891483b5ab67f44ad4082ccbe768e874eec9c9"
+              ],
+              "right": [
+                1819,
+                "90c13643b6d9b5fcd7ef2a615e4929155faf22a2973cd41ba647abfb2b03358d"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "比較報告・固定変異の判定",
+          "references": 2852,
+          "examples": [
+            {
+              "part": "interval-0000",
+              "path": "data/interval/comparison/real-source-0/source-analysis-10.report.json",
+              "left": [
+                95895,
+                "738f92de66c4b8f5249afaf4bc5c80daccb0ecb3e8b3052a14f6bcf0a51731d6"
+              ],
+              "right": [
+                95895,
+                "b74b3215ad65f2bd5d7fdb87e5ec7644eeea8a02da61156c9d7de13e1390cebf"
+              ]
+            },
+            {
+              "part": "interval-0000",
+              "path": "data/interval/comparison/real-source-0/source-analysis-100.report.json",
+              "left": [
+                15740,
+                "d68c6d2b600e6565ddbdefbcba271ea7a1249def25b29cc9f7ff3e8e9b73feaf"
+              ],
+              "right": [
+                15740,
+                "4d7b646d205e1aa77e88aabb81d3e47a701f476bd618d667ae545844a15573f1"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "v10_criteria": [
+    {
+      "condition": "六入口・独立交換・全関係",
+      "current_candidate_status": "確認済み",
+      "evidence_scope": "六比較器、固定件数/実key、独立named62定義/52表層/coverage9、区間/VM、非表層69 stdout861行を現在側原読解で確認。旧新70比較の実argv/結果/子終了/集計は本記録でも一致。",
+      "evidence": "../../../../v10.09/current-readback-b34f50226/results.md#通常名前付き独立交換と既存の境界"
+    },
+    {
+      "condition": "P1・倍率・終端",
+      "current_candidate_status": "確認済み",
+      "evidence_scope": "現在側の全1951入力を固定対象外と区分し、production倍率1と比較/再検査の終端を結合。未到達・正式準備失敗・未承認不一致・P1違反・交換未完0。",
+      "evidence": "../../../../v10.09/current-readback-b34f50226/results.md#固定行製品倍率と証明交換"
+    },
+    {
+      "condition": "上限・本体所有・独立S10",
+      "current_candidate_status": "確認済み",
+      "evidence_scope": "5入力56照会、独立1951期待/1952結果、52014本体と所有/属性/継承値、照会なし49501本体も原読解済み。whole停止を受理へ変換していない。",
+      "evidence": "../../../../v10.09/current-readback-b34f50226/results.md#独立-s10c16-と-e0519"
+    },
+    {
+      "condition": "C16・E0519位置",
+      "current_candidate_status": "確認済み",
+      "evidence_scope": "固定期待524=拒否499+catalog外24+whole特別拒否1を実分類/keyで区別。拒否欄500は符号/主位置/理由、whole UTF8位置→fn:43/82481も原読解済み。",
+      "evidence": "c16-populations.json"
+    },
+    {
+      "condition": "外部除外",
+      "current_candidate_status": "確認済み",
+      "evidence_scope": "通常外部正例33、独立交換と別本体、旧の外部型/外部関数を理由とする除外各0を現在側で確認。catalog外24と分離。",
+      "evidence": "../../../../v10.09/current-readback-b34f50226/results.md#通常名前付き独立交換と既存の境界"
+    },
+    {
+      "condition": "旧対新の差",
+      "current_candidate_status": "担当範囲の判定/母数/既知差を確認、詳細raw全leafの直接再読は限定",
+      "evidence_scope": "本記録は70比較、build28→18、唯一のrow差E0519、全実input-owner、全共通Rust区間観測差を確認。表層/named/正式proofの入口差2と全体の残る計数は統合側の別担当。raw9237は判定条件未確認という件数ではない。",
+      "evidence": "results.md#正式二報の全欄と担当範囲"
+    }
+  ],
+  "semantic_complete_is_new_acceptance_gate": false,
+  "limitation": "semantic_completeはこのraw詳細読解の記述的な欄であり、既存V10へ追加した合否条件ではない。現在側の必須条件の実測済み範囲と、旧新rawの各leafをもう一度独立に読んだ範囲を分ける。",
+  "concrete_new_unapproved_verdict_counterexample_found": false,
+  "unresolved_cause_examples": [
+    {
+      "case": "CheckedIndex",
+      "observation": "同じ6照会/証明書に追加のwriteCertificate/node1とsearch/node1。最終1used/5unusedと上限/受理は不変。",
+      "unknown": "その2操作を発した実装の単一分岐",
+      "evidence": "checked-index-actions-reading.json"
+    },
+    {
+      "case": "range-selection-waits .main",
+      "observation": "実区間操作-1、末尾whole127→126。値・幅・ピーク・停止・警告不変、.size自体の費用25不変。",
+      "unknown": "1操作を省いたRust解析の単一分岐。範囲宣言対応との同時観測を因果へ昇格しない。",
+      "evidence": "observation-differences-reading.json"
+    }
+  ],
+  "potentially_release_relevant_unknown": "特定の未承認判定差・P1違反・上限/所有の不一致候補はこの残余から検出していない。未読rawの全意味一致の主張を残余表から導かず、旧差の全体判定は統合レビューへ引き渡す。",
+  "designer_acceptance": false
+}

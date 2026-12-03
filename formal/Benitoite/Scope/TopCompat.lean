@@ -3,22 +3,22 @@ import Benitoite.Release.Effect
 /-!
 # 旧 Top との互換の埋め込みと一般化した効果（採用定義）
 
-0.0.13 の L00 の比較の後、設計者が採用した Top の互換の骨格である（L00.08 の一括の問い、問 1・13）。範囲を持つ
+採用した Top の互換の骨格である。範囲を持つ
 原子の型 `α` を引数に取り、旧の原子を Top の範囲の原子へ写す対応 `TopEmbedding` と、原子の型を一般化した効果
-`GEff α`、旧の効果からの変換 `TopEmbedding.lift` とその構造補題を置く。L10 で本番の原子に範囲の引数（案 (i)）を
-加えるとき、旧の効果の補題を Top の互換の系として取り戻すために使う。
+`GEff α`、旧の効果からの変換 `TopEmbedding.lift` とその構造補題を置く。本番の原子に範囲の引数（案 (i)）を
+加えたときに、旧の効果の補題を Top の互換の系として取り戻すために置いた。
 
-包含は構造上の包含（原子ごとの所属）のままであり、範囲の意味の被覆は別の関係として L10.3 で定める（問 13。
-判断 5 の「相互包含から型の等号を導かない」）。Fail の列は旧の型 `Release.Ty` のままである。具体化の例と
+包含は構造上の包含（原子ごとの所属）のままであり、範囲の意味の被覆は別の関係 `Release.Eff.Covers` である（相互包含から
+型の等号を導かない。設計書 01-12「Domain and covering of operation target ranges」）。Fail の列は旧の型 `Release.Ty` のままである。具体化の例と
 意味の被覆の反例は `Scope.CompatExamples` に置く。
 
-本番での扱い（L50.3 の整理）: L10.2 は本番の原子 `Release.Atom` そのものに範囲の位置を加えたので、本ファイルの
-`Release.Atom` は範囲を持つ本番の原子を指し、本番の原子で `TopEmbedding` を具体化すると恒等になる。そのため L10.5
-は具体化せず、旧の像は本番の側で `Release.Atom.TopImage`・`Release.Eff.TopAtoms`（`Release/EffectCover.lean`）として
+本番での扱い: 本番の原子 `Release.Atom` そのものが範囲の位置を持つので、本ファイルの
+`Release.Atom` は範囲を持つ本番の原子を指し、本番の原子で `TopEmbedding` を具体化すると恒等になる。そのため本番の
+許可の関係は具体化せず、旧の像は本番の側で `Release.Atom.TopImage`・`Release.Eff.TopAtoms`（`Release/EffectCover.lean`）として
 述べた。旧の像での同値は、その述語を前提に持つ本番の補題（`Eff.covers_iff_sub_of_topAtoms`・
 `Eff.mem_iff_of_topAtoms`・`Eff.sub_iff_of_topAtoms`、`Release/CoverCompat.lean`・`Release/Semantics.lean` の
-`*_iff_old`）が受け持ち、本ファイルの `old_*` と重なっていた本番の旧の言明の系は L50.3 で除いた。本ファイルの
-定義と `old_*` は L00 のモデル（`Scope.CompatExamples`・`Scope.SwitchExamples`）だけが使い、本番の定理は使わない。
+`*_iff_old`）が受け持ち、本ファイルの `old_*` と重なっていた本番の旧の言明の系は置かない。本ファイルの
+定義と `old_*` はモデル（`Scope.CompatExamples`・`Scope.SwitchExamples`）だけが使い、本番の定理は使わない。
 -/
 
 namespace Benitoite.Scope.TopCompat

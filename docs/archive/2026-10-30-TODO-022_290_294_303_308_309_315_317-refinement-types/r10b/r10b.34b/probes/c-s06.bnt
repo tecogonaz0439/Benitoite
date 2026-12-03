@@ -1,0 +1,7 @@
+function f(xs: List[Integer]) -> List[Integer]
+ bind n <- List.length(xs) + 1
+ return List.map(xs: xs, f: lambda(value) return value + n)
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,8 @@
+import Benitoite.Trait
+function f(x: Integer) -> String
+ bind y <- x
+ return Trait.Show.show(y >= 0)
+end function
+function main() -> Unit
+ ()
+end function

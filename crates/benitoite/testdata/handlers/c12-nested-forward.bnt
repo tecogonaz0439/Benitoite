@@ -1,5 +1,5 @@
-// spec: 01-07 利用者が定義するエフェクトとハンドラ（初回リリース版）
-// spec: 01-06 エフェクトの宣言とハンドラの型付け（初回リリース版）
+// spec: 01-07 User-defined effects and handlers (first release)
+// spec: 01-06 Typing effect declarations and handlers (first release)
 // 関門: 内側にない操作と節から呼んだ操作を外側へ渡す規則を守り、ハンドラの探索の退行を捕まえる。
 // CLI への接続と診断・出力を守る。段ごとのテストではこの接続を通らず、専用の差し込み口は要らない。
 import Benitoite.Unofficial.IO.Console

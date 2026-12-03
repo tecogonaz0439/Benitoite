@@ -1,0 +1,8 @@
+import Benitoite.Reference
+function use(original: Reference[Integer{v | 0 < v}]) -> Unit
+  bind r: Reference[Integer] <- original
+  ()
+end function
+function main() -> Unit
+  ()
+end function

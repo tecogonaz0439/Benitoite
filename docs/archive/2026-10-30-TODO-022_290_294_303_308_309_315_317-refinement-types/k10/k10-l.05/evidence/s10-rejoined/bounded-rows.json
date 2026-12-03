@@ -1,0 +1,122 @@
+[
+ {
+  "key": {
+   "group": "formal-check",
+   "input": "tools/derive/examples/Bounded.bnt",
+   "kind": "program",
+   "name": null
+  },
+  "condition": "bounded-20621",
+  "after": {
+   "artifact": {
+    "bytes": 583,
+    "path": "017/rust.json",
+    "sha256": "444dd2ceb44949979664a0bac386ffbd1d9fa13b31b38e2019939d5342fd03b0"
+   },
+   "code": null,
+   "exit": 0,
+   "location": null,
+   "status": "accepted"
+  },
+  "lean": {
+   "productionResultOk": false,
+   "proofStatus": "complete",
+   "rejectedCertificates": 0,
+   "resultOk": true,
+   "status": "accepted",
+   "terminalArtifact": {
+    "bytes": 2596219,
+    "path": "017/lean/input-0000/program/report-1.json",
+    "sha256": "90523008218c9adaff1fdefb3c56500c6f7c1a97225db02a3d3221a6b439c4de"
+   },
+   "limitsCount": 837,
+   "aboveProductionLimitCount": 70,
+   "statusesOfLimits": [
+    "None"
+   ]
+  },
+  "decodeSampleLimit": [
+   {
+    "comparison": "match",
+    "declaration": {
+     "bytes": 26461,
+     "path": "017/sources/0000-main.bnt",
+     "sha256": "b33bac5f858b3612639b4a08388dc8de89ac6200dadcb5c4d1d929c0cedf0bd7"
+    },
+    "definition": "decodeSample",
+    "expectedOwner": "root",
+    "expectedSource": "entryPackage",
+    "expectedValue": 20621,
+    "independentEvidence": {
+     "bytes": 11558,
+     "path": "017/independent.json",
+     "sha256": "c97f4bb21a658d9953db5709b29d1f9173a85977f169f751f77f66e0e5958b67"
+    },
+    "owner": "root",
+    "source": "entryPackage",
+    "value": 20621
+   }
+  ],
+  "bodyLimitCount": 33
+ },
+ {
+  "key": {
+   "group": "formal-check",
+   "input": "tools/derive/examples/Bounded.bnt",
+   "kind": "program",
+   "name": null
+  },
+  "condition": "bounded-20622",
+  "after": {
+   "artifact": {
+    "bytes": 583,
+    "path": "018/rust.json",
+    "sha256": "65b433403ae9ea52344c1066dcaabc7f7552f7177462b8c431b885b562e725d0"
+   },
+   "code": null,
+   "exit": 0,
+   "location": null,
+   "status": "accepted"
+  },
+  "lean": {
+   "productionResultOk": false,
+   "proofStatus": "complete",
+   "rejectedCertificates": 0,
+   "resultOk": true,
+   "status": "accepted",
+   "terminalArtifact": {
+    "bytes": 2596219,
+    "path": "018/lean/input-0000/program/report-1.json",
+    "sha256": "f6336017d61c91dba9d94fbb54a6291dc081c8eca4423efb2fe8aa70cce27507"
+   },
+   "limitsCount": 837,
+   "aboveProductionLimitCount": 70,
+   "statusesOfLimits": [
+    "None"
+   ]
+  },
+  "decodeSampleLimit": [
+   {
+    "comparison": "match",
+    "declaration": {
+     "bytes": 26461,
+     "path": "018/sources/0000-main.bnt",
+     "sha256": "b33bac5f858b3612639b4a08388dc8de89ac6200dadcb5c4d1d929c0cedf0bd7"
+    },
+    "definition": "decodeSample",
+    "expectedOwner": "root",
+    "expectedSource": "entryPackage",
+    "expectedValue": 20622,
+    "independentEvidence": {
+     "bytes": 11558,
+     "path": "018/independent.json",
+     "sha256": "adaba23e7c8e9381b905352b68b308b5b7a42ca522aee56942c913e4b6317e40"
+    },
+    "owner": "root",
+    "source": "entryPackage",
+    "value": 20622
+   }
+  ],
+  "bodyLimitCount": 33
+ }
+]

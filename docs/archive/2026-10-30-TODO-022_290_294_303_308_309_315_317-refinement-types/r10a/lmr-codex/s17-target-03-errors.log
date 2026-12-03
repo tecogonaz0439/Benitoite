@@ -1,0 +1,87 @@
+error: Benitoite/Release/Refinement/OperationRangeExamples.lean:190:70: unsolved goals
+⊢ (mapRangeAtoms (rangeAt 0 [RangeExpr.top]) fun a =>
+      match a with
+      | Atom.name n (RangeIx.fixed (RangeExpr.absolute Scope.Domain.Range.top)) => decide (n = "Source")
+      | x => false) =
+    fun a => decide (a = Atom.name "Source" RangeIx.top)
+error: Benitoite/Release/Refinement/OperationRangeExamples.lean:211:2: unsolved goals
+case result.wf
+⊢ RangeIx.WF 0 (RangeIx.fixed RangeExpr.top) ∧ Ty.WFList 0 0 1 []
+
+case result.sorted
+⊢ Ty.Sorted []
+    (Ty.dependentFn
+      (Tel.param "paths" resultTy
+        (Tel.done resultTy (EffR.mk (fun a => decide (a = Atom.name "Source" RangeIx.top)) []))))
+
+case result.declared
+⊢ Ty.Declared program [] []
+    (Ty.dependentFn
+      (Tel.param "paths" resultTy
+        (Tel.done resultTy (EffR.mk (fun a => decide (a = Atom.name "Source" RangeIx.top)) []))))
+error: Benitoite/Release/Refinement/OperationRangeExamples.lean:231:15: unsolved goals
+case wf
+hop :
+  HasTypeVQ program builtins StoreTy.empty Qempty [] [] []
+    (Val.op "fetch" [] (RangeIx.fixed RangeExpr.top :: List.map RangeIx.fixed []))
+    (Ty.dependentFn (Tel.param "paths" resultTy (Tel.done resultTy (Eff.single "Source"))))
+⊢ RangeIx.WF 0 (RangeIx.fixed RangeExpr.top) ∧ Ty.WFList 0 0 0 []
+
+case sorted
+hop :
+  HasTypeVQ program builtins StoreTy.empty Qempty [] [] []
+    (Val.op "fetch" [] (RangeIx.fixed RangeExpr.top :: List.map RangeIx.fixed []))
+    (Ty.dependentFn (Tel.param "paths" resultTy (Tel.done resultTy (Eff.single "Source"))))
+⊢ Ty.Sorted [] (Ty.dependentFn (Tel.done resultTy (EffR.mk (fun a => decide (a = Atom.name "Source" RangeIx.top)) [])))
+
+case declared
+hop :
+  HasTypeVQ program builtins StoreTy.empty Qempty [] [] []
+    (Val.op "fetch" [] (RangeIx.fixed RangeExpr.top :: List.map RangeIx.fixed []))
+    (Ty.dependentFn (Tel.param "paths" resultTy (Tel.done resultTy (Eff.single "Source"))))
+⊢ Ty.Declared program [] []
+    (Ty.dependentFn (Tel.done resultTy (EffR.mk (fun a => decide (a = Atom.name "Source" RangeIx.top)) [])))
+error: Benitoite/Release/Refinement/OperationRangeExamples.lean:250:18: unsolved goals
+case refine_1.left.name.refl
+ha : (Eff.single "Source").mem (Atom.name "Source" RangeIx.top)
+⊢ (match (motive := Eff → Atom → Bool)
+        Eff.norm
+          (EffR.mk
+            (fun a =>
+              match a with
+              | Atom.name l index =>
+                match
+                  match if l = "Source" then some ["fetch"] else none with
+                  | some os => some (List.map OpRef.user os)
+                  | none => Option.map (List.map OpRef.prim) (builtins.effects l) with
+                | some (o :: os) =>
+                  OpRef.user "fetch" == o &&
+                      os.all (handles [Clause.mk (OpRef.user "fetch") 1 0 (Comp.resume (Val.var 0) (Val.var 1)) 1]) &&
+                    !match if l = "Source" then some ["fetch"] else none with
+                      | some val => false
+                      | none => builtins.issuesIn l
+                | x => false
+              | Atom.rho index => false)
+            (Eff.fails (EffR.mk (fun x => false) []) ++
+              Eff.fails
+                (EffR.mk
+                  (fun a =>
+                    match a with
+                    | Atom.name l index =>
+                      match
+                        match if l = "Source" then some ["fetch"] else none with
+                        | some os => some (List.map OpRef.user os)
+                        | none => Option.map (List.map OpRef.prim) (builtins.effects l) with
+                      | some (o :: os) =>
+                        OpRef.user "fetch" == o &&
+                            os.all
+                              (handles [Clause.mk (OpRef.user "fetch") 1 0 (Comp.resume (Val.var 0) (Val.var 1)) 1]) &&
+                          !match if l = "Source" then some ["fetch"] else none with
+                            | some val => false
+                            | none => builtins.issuesIn l
+                      | x => false
+                    | Atom.rho index => false)
+                  []))) with
+      | EffR.mk a fails => a)
+      (Atom.name "Source" RangeIx.top) =
+    true

@@ -1,4 +1,4 @@
-// spec: 01-02 型クラス（初回リリース版）
+// spec: 01-02 Type classes (first release)
 function f[T: ordered](value: T) -> T
 return value
 end function

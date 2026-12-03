@@ -1,0 +1,10 @@
+function f(xs: List[Integer], i: Integer) -> Integer
+  bind n <- List.length(xs: xs)
+  return match i with
+  case k if 0 <= i and i < n -> List.at(xs: xs, i: i)
+  case _ -> 0
+  end match
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,32 @@
+.......
+======================================================================
+FAIL: test_comparison_preserves_dictionary_references_and_message_lambdas (__main__.TryExchangeTests) (mode='effects')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/formal/tests/test_try_exchange.py", line 164, in test_comparison_preserves_dictionary_references_and_message_lambdas
+    self.assertEqual(result.returncode, 1, result.stderr + result.stdout)
+AssertionError: 2 != 1 : desugarDiff: lambda effect count mismatch
+
+
+======================================================================
+FAIL: test_comparison_preserves_dictionary_references_and_message_lambdas (__main__.TryExchangeTests) (mode='message')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/formal/tests/test_try_exchange.py", line 164, in test_comparison_preserves_dictionary_references_and_message_lambdas
+    self.assertEqual(result.returncode, 1, result.stderr + result.stdout)
+AssertionError: 2 != 1 : desugarDiff: lambda effect count mismatch
+
+
+======================================================================
+FAIL: test_comparison_preserves_dictionary_references_and_message_lambdas (__main__.TryExchangeTests) (mode='effects')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/formal/tests/test_try_exchange.py", line 164, in test_comparison_preserves_dictionary_references_and_message_lambdas
+    self.assertEqual(result.returncode, 1, result.stderr + result.stdout)
+AssertionError: 2 != 1 : desugarDiff: lambda effect count mismatch
+
+
+----------------------------------------------------------------------
+Ran 8 tests in 5.962s
+
+FAILED (failures=3)

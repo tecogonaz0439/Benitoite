@@ -1,0 +1,22 @@
+function need(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function hof(k: Integer, f: function(x: Integer{v | k < v}) -> Unit) -> Unit
+  ()
+end function
+function hofy(k: Integer, f: function(y: Integer{v | k < v}) -> Unit) -> Unit
+  ()
+end function
+function pick(k: Integer, f: function(y: Integer{v | k < v}) -> Unit) -> Integer
+  return k
+end function
+function id(v: Integer) -> Integer
+  return v
+end function
+function f(c: Integer) -> Unit
+  bind g <- lambda(x: Integer) hofy(f: lambda(y) need(n: y) end lambda, k: c) end lambda
+  ()
+end function
+function main() -> Unit
+  ()
+end function

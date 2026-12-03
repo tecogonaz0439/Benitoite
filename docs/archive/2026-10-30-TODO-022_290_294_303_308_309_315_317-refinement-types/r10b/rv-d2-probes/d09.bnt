@@ -1,0 +1,6 @@
+function g(n: Integer) -> Option[function(x: Integer) -> Integer{v | 0 < v}]
+  return Option.Some(lambda(x: Integer) return n end lambda)
+end function
+function main() -> Unit
+  ()
+end function

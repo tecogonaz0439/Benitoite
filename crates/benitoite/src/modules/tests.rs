@@ -1,5 +1,5 @@
-//! 読み込みの段の契約の検査（設計書 02-02「ソースとファイル ID」、
-//! 02-04「モジュールの探し方」「依存グラフと循環の検出」）。
+//! 読み込みの段の契約の検査（設計書 02-02「Sources and file IDs」、
+//! 02-04「Module lookup」「Dependency graph and cycle detection」）。
 //! 探索規則・ID の対応・診断の位置と順・循環を公開の読み込みの結果で確かめる。
 //! 既存の構文解析のテストでは届かない、複数のソースと外部のファイルシステムの境界を扱う。
 
@@ -16,9 +16,101 @@ use super::*;
 use crate::base::{BytePos, FileId, SourceKind, Span};
 use crate::diag::{DiagCode, Diagnostic, Edit};
 use crate::prelude::STDLIB;
-use memfs::{MemFs, load_files};
+use memfs::{MemFs, load_files, load_project_files};
 
 const MAIN: &str = "function main() -> Unit\n  return ()\nend function\n";
+
+// 通常の CLI では二回の読み込みの間に変更を差し込めないため、実ファイルとローダで
+// 設定の出現と差し替えを確かめる（設計書 06-04「Doc examples」）。
+#[test]
+fn doc_inherits_settings_observed_before_files_change() {
+    use crate::cli::tools::doc_examples::VirtualInput;
+    use std::fs;
+
+    let project = test_support::Temporary::new();
+    let root = &project.0;
+    let dep = root.join("library");
+    let settings = b"language \"0.0.14\"\r\npackage Library\r\nend package\r\n";
+    fs::create_dir(&dep).unwrap();
+    fs::write(dep.join("package.bnt"), settings).unwrap();
+    fs::write(dep.join("Tools.bnt"), b"").unwrap();
+    let hash = package::compute_hash(&RealFs, &dep).unwrap();
+    let source = format!(
+        "dependency Library\n  path \"library\"\n  hash \"{hash}\"\nend dependency\nimport Library.Tools\n",
+    );
+    let entry = EntrySpec {
+        path: root.join("main.bnt"),
+        display_name: String::from("main.bnt"),
+        root: root.clone(),
+        requested: root.clone(),
+        form: EntryForm::Project,
+    };
+    fs::write(&entry.path, &source).unwrap();
+    let loaded = load_program(&entry, &[], &RealFs, &mut IdGen::new());
+    assert!(loaded.diagnostics.is_empty(), "{:?}", loaded.diagnostics);
+    assert!(loaded.config_snapshot.is_none());
+    let captured = load_program_with_config(
+        &entry,
+        &[],
+        &RealFs,
+        &mut IdGen::new(),
+        ConfigInput::Capture,
+    );
+    assert!(
+        captured.diagnostics.is_empty(),
+        "{:?}",
+        captured.diagnostics
+    );
+    let snapshot = captured.config_snapshot.unwrap();
+
+    fs::write(
+        root.join("package.bnt"),
+        b"limits\n  proof-steps \"0\"\nend limits\n",
+    )
+    .unwrap();
+    let input = VirtualInput::new(
+        &entry,
+        source.as_bytes(),
+        source.as_bytes(),
+        String::from("main.bnt:1:doc:1"),
+        false,
+    )
+    .with_configs(&snapshot);
+    let dependency_config = dep.join("package.bnt");
+    for replacement in [Some(b"language \"99.0.0\"\n"), None] {
+        if let Some(bytes) = replacement {
+            fs::write(&dependency_config, bytes).unwrap();
+        } else {
+            fs::remove_file(&dependency_config).unwrap();
+        }
+        let replayed = load_program_with_config(
+            &input.entry,
+            &[],
+            &input,
+            &mut IdGen::new(),
+            ConfigInput::Replay(&snapshot),
+        );
+        assert!(
+            replayed.diagnostics.is_empty(),
+            "{:?}",
+            replayed.diagnostics
+        );
+        assert!(replayed.config_snapshot.is_none());
+        assert!(
+            replayed
+                .modules
+                .find(&module_path("Library.Tools"))
+                .is_some()
+        );
+        let configs: Vec<_> = replayed
+            .sources
+            .iter()
+            .filter(|(_, source)| source.name().ends_with("package.bnt"))
+            .map(|(_, source)| (source.name(), source.text()))
+            .collect();
+        assert_eq!(configs, [("library/package.bnt", settings.as_slice())]);
+    }
+}
 
 // 関門: File と Scope だけの利用では標準の型クラスを読み込まない。
 // Scope の表示のために Trait への依存を戻す退行を、公開 loader の出力で捕まえる。
@@ -45,7 +137,7 @@ fn file_and_scope_do_not_load_standard_traits() {
     }
 }
 
-// spec: 01-03 依存の記述と `package.bnt`
+// spec: 01-03 Dependency declarations and `package.bnt`
 #[test]
 fn language_versions_check_the_release_boundary_in_each_header_location() {
     for location in ["entry", "config", "dependency"] {
@@ -61,8 +153,9 @@ fn language_versions_check_the_release_boundary_in_each_header_location() {
             ("0.0.10", Some(DiagCode::E0908)),
             ("0.0.11", Some(DiagCode::E0908)),
             ("0.0.12", Some(DiagCode::E0908)),
-            ("0.0.13", None),
-            ("0.0.14", Some(DiagCode::E0907)),
+            ("0.0.13", Some(DiagCode::E0908)),
+            ("0.0.14", None),
+            ("99.0.0", Some(DiagCode::E0907)),
         ] {
             let header = format!("language \"{version}\"\n");
             let entry_source = format!("{header}{MAIN}");
@@ -78,7 +171,11 @@ fn language_versions_check_the_release_boundary_in_each_header_location() {
                     ("deps/library/package.bnt", dependency_source.as_str()),
                 ],
             };
-            let (output, _) = load_files(&files);
+            let (output, _) = if location == "entry" {
+                load_files(&files)
+            } else {
+                load_project_files(&files)
+            };
             assert_eq!(
                 codes(&output),
                 expected.into_iter().collect::<Vec<_>>(),
@@ -96,6 +193,7 @@ fn language_versions_check_the_release_boundary_in_each_header_location() {
                     format!(
                         "this file was written for Benitoite {version}, and the language changed incompatibly in {}",
                         match version {
+                            "0.0.13" => "0.0.14",
                             "0.0.12" => "0.0.13",
                             "0.0.11" => "0.0.12",
                             "0.0.10" => "0.0.11",
@@ -109,6 +207,7 @@ fn language_versions_check_the_release_boundary_in_each_header_location() {
                     )
                 );
                 let first = match version {
+                    "0.0.13" => 9,
                     "0.0.12" => 8,
                     "0.0.11" => 7,
                     "0.0.10" => 6,
@@ -129,6 +228,7 @@ fn language_versions_check_the_release_boundary_in_each_header_location() {
                     "0.0.11: derive uses inventory 3 and generator 3.1.0; try-actions uses inventory and manifest 2; package effect records now recognize prelude Log and file-level declarations",
                     "0.0.12: each WASM Store limits live component handles to 100,000; excess allocation stops with R0906",
                     "0.0.13: scoped operations were added to File.Read, File.Write, and Http.Connect; handlers that cover only their earlier operations, such as a handler with only an Http.send clause, are partial and leave the effect unhandled",
+                    "0.0.14: file targets do not read adjacent package.bnt and reject dependency declarations; ScopeError adds At; ten Range functions rename their parameter from value to checked; NonEmptyList is a refinement of List and can no longer be a type class implementation target",
                 ];
                 let helps = [
                     "see the 0.0.5 section of CHANGELOG.md for named arguments and named function types",
@@ -140,6 +240,7 @@ fn language_versions_check_the_release_boundary_in_each_header_location() {
                     "recheck old derive records with a fresh preview that verifies source bodies and hashes, apply with its reviewed manifest hash, then check; regenerate and review old try-actions manifests; review Log records and package update effect additions and removals; update language declarations and dependency hashes after reviewing the source; see the 0.0.11 section of CHANGELOG.md",
                     "review WASM guests and drop component handles they no longer need, including across stateful calls; review local interval warnings under --deny-warnings, inspection intervalAnalysis fields, and JSON/Property derive targets with file-level uses; update language declarations to the current version and dependency hashes after reviewing the source; see the 0.0.12 section of CHANGELOG.md",
                     "the File.Read effect declares 13 operations, File.Write 16, and Http.Connect send and sendIn; a handler without every operation of an effect leaves that effect in the effect contract",
+                    "pass the project directory to run, check, or test when using settings or dependencies; add a ScopeError.At arm to matches that covered only the six earlier constructors; keep the absolute Path APIs for absolute paths and use the At APIs with explicit bases for relative paths; change value: to checked: in affected named Range calls and update corresponding function type parameter names; where the expected function type requires a parameter named value, wrap affected Range functions in a lambda with an annotated value parameter or a helper function with that parameter name; implement user-defined type classes for List instead of NonEmptyList and handle non-emptiness separately; annotate NonEmptyList types in invariant positions such as Reference and Set; replace partial applications of Property.integer that fix one bound, even in a pipe, with a lambda with an annotated parameter; rewrite host patterns naming only IPv4-mapped IPv6 addresses in IPv4 form to avoid W0405 under --deny-warnings; review source and dependencies, then update language declarations to the current version and run benitoite package update to recompute dependency hashes; see the 0.0.14 section of CHANGELOG.md",
                 ];
                 assert_eq!(diagnostic.notes, notes[first..]);
                 assert_eq!(diagnostic.helps.len(), helps.len() - first);
@@ -150,7 +251,7 @@ fn language_versions_check_the_release_boundary_in_each_header_location() {
             } else {
                 assert_eq!(
                     diagnostic.message,
-                    "this file needs Benitoite 0.0.14 or later, but this is Benitoite 0.0.13"
+                    "this file needs Benitoite 99.0.0 or later, but this is Benitoite 0.0.14"
                 );
                 assert!(diagnostic.notes.is_empty());
                 assert!(diagnostic.helps.is_empty());
@@ -159,27 +260,35 @@ fn language_versions_check_the_release_boundary_in_each_header_location() {
     }
 }
 
-// spec: 01-03 依存の記述と `package.bnt`
+// spec: 01-03 Dependency declarations and `package.bnt`
 #[test]
 fn dependency_without_path_reports_only_the_missing_field() {
     let source = format!(
         "dependency Fuzzy\n  hash \"sha256:{}\"\nend dependency\n{MAIN}",
         "00".repeat(32)
     );
-    let (output, _) = load_files(&[("main.bnt", &source)]);
+    let (output, _) = load_project_files(&[("main.bnt", &source)]);
     assert_eq!(codes(&output), vec![DiagCode::E0904]);
 }
 
-fn entry(display: &str) -> EntrySpec {
+fn entry(display: &str, form: EntryForm) -> EntrySpec {
+    let root = PathBuf::from("/root");
+    let path = root.join("main.bnt");
+    let requested = match form {
+        EntryForm::SingleFile => PathBuf::from("main.bnt"),
+        EntryForm::Project => root.clone(),
+    };
     EntrySpec {
-        path: PathBuf::from("/root/main.bnt"),
+        path,
         display_name: display.to_owned(),
-        root: PathBuf::from("/root"),
+        root,
+        requested,
+        form,
     }
 }
 
-fn load(fs: &dyn ModuleFs, display: &str) -> LoadOutput {
-    load_program(&entry(display), STDLIB, fs, &mut IdGen::new())
+fn load(fs: &dyn ModuleFs, display: &str, form: EntryForm) -> LoadOutput {
+    load_program(&entry(display, form), STDLIB, fs, &mut IdGen::new())
 }
 
 fn module_path(name: &str) -> ModulePath {
@@ -345,8 +454,8 @@ fn fifo_order_identity_comments_and_display_names() {
         ("Lib/Text.bnt", ""),
         ("Unused.bnt", "this must not be parsed"),
     ]);
-    let output = load(&fs, "./app/main.bnt");
-    let repeated = load(&fs, "./app/main.bnt");
+    let output = load(&fs, "./app/main.bnt", EntryForm::SingleFile);
+    let repeated = load(&fs, "./app/main.bnt", EntryForm::SingleFile);
     assert!(output.diagnostics.is_empty(), "{:#?}", output.diagnostics);
     assert_eq!(output.modules, repeated.modules);
     assert_eq!(output.diagnostics, repeated.diagnostics);
@@ -403,12 +512,12 @@ fn missing_and_case_only_names_do_not_depend_on_fs_case_sensitivity() {
             ("Lib/text.bnt", ""),
         ]);
         fs.case_insensitive = insensitive;
-        // 区別しない設定なら実際に開ける。それでも読み込みの段は一覧で拒む（02-04「モジュールの探し方」）。
+        // 区別しない設定なら実際に開ける。それでも読み込みの段は一覧で拒む（02-04「Module lookup」）。
         assert_eq!(
             fs.read_file(Path::new("/root/Lib/Text.bnt")).is_ok(),
             insensitive
         );
-        let output = load(&fs, "main.bnt");
+        let output = load(&fs, "main.bnt", EntryForm::SingleFile);
         assert_eq!(codes(&output), [DiagCode::E0318, DiagCode::E0318]);
         assert_eq!(primary_text(&output, &output.diagnostics[0]), "Lib.Text");
         assert_eq!(
@@ -439,7 +548,7 @@ fn user_similar_names_and_wrong_entry_kinds() {
         ("Lib/Dir/Child.bnt", ""),
         ("Lib/File.bnt", ""),
     ]);
-    let output = load(&fs, "main.bnt");
+    let output = load(&fs, "main.bnt", EntryForm::SingleFile);
     assert_eq!(
         codes(&output),
         [DiagCode::E0318, DiagCode::E0318, DiagCode::E0318]
@@ -477,7 +586,7 @@ fn symbolic_links_enforce_root_and_entry_but_keep_named_module_identity() {
     fs.add_link("Lib/A.bnt", "Shared.bnt");
     fs.add_link("Lib/B.bnt", "Shared.bnt");
     fs.add_link("Linked", "Lib");
-    let output = load(&fs, "main.bnt");
+    let output = load(&fs, "main.bnt", EntryForm::SingleFile);
     assert_eq!(codes(&output), [DiagCode::E0319, DiagCode::E0320]);
     assert_eq!(primary_text(&output, &output.diagnostics[0]), "Lib.Out");
     assert_eq!(
@@ -570,7 +679,12 @@ fn stdlib_last_segment_candidates_precede_distance_and_require_uniqueness() {
     ];
     for sources in [&embedded[..1], &embedded[..]] {
         let fs = MemFs::new(&[("main.bnt", "import Benitoite.CONSOLE as C")]);
-        let output = load_program(&entry("main.bnt"), sources, &fs, &mut IdGen::new());
+        let output = load_program(
+            &entry("main.bnt", EntryForm::SingleFile),
+            sources,
+            &fs,
+            &mut IdGen::new(),
+        );
         assert_eq!(codes(&output), [DiagCode::E0321]);
         let d = &output.diagnostics[0];
         assert!(d.notes.is_empty());
@@ -637,7 +751,7 @@ fn dependency_chain_of_2000_modules_uses_no_rust_recursion() {
             format!("import M{next}\n").into_bytes(),
         );
     }
-    let output = load(&fs, "main.bnt");
+    let output = load(&fs, "main.bnt", EntryForm::SingleFile);
     assert_eq!(codes(&output), [DiagCode::E0322]);
     assert_eq!(primary_text(&output, &output.diagnostics[0]), "M0");
     assert_eq!(output.diagnostics[0].secondary.len(), 1999);
@@ -646,7 +760,7 @@ fn dependency_chain_of_2000_modules_uses_no_rust_recursion() {
 
 #[test]
 fn unreadable_entry_continues_prelude_without_reserving_an_id() {
-    let output = load(&MemFs::default(), "missing.bnt");
+    let output = load(&MemFs::default(), "missing.bnt", EntryForm::SingleFile);
     assert_eq!(codes(&output), [DiagCode::E0101]);
     assert!(output.diagnostics[0].primary.is_none());
     assert_eq!(output.modules.modules[0].id, ModuleId::of_file(FileId(0)));
@@ -672,7 +786,7 @@ fn size_limits_reject_sources_without_breaking_ids_or_import_order() {
         ]);
         fs.add_file("Big.bnt", vec![b' '; 33]);
         let output = load::load_with_limits(
-            &entry("main.bnt"),
+            &entry("main.bnt", EntryForm::SingleFile),
             &[],
             &fs,
             &mut IdGen::new(),
@@ -707,8 +821,8 @@ fn syntax_and_lexical_errors_precede_import_errors_and_cycles() {
         ("B.bnt", "import A\n"),
     ]);
     fs.add_file("B.bnt", b"import A\n\xff".to_vec());
-    let output = load(&fs, "main.bnt");
-    let repeated = load(&fs, "main.bnt");
+    let output = load(&fs, "main.bnt", EntryForm::SingleFile);
+    let repeated = load(&fs, "main.bnt", EntryForm::SingleFile);
     assert_eq!(output.diagnostics, repeated.diagnostics);
     assert_eq!(output.modules, repeated.modules);
     assert_eq!(codes(&output).first(), Some(&DiagCode::E0318));
@@ -736,6 +850,28 @@ fn syntax_and_lexical_errors_precede_import_errors_and_cycles() {
 }
 
 #[test]
+fn entry_spec_retains_requested_form_and_root() {
+    let dir = super::test_support::Temporary::new();
+    std::fs::write(dir.0.join("main.bnt"), MAIN).unwrap();
+
+    for requested_dir in [dir.0.clone(), dir.0.join(".")] {
+        let main = requested_dir.join("main.bnt");
+        let directory = crate::pipeline::entry_spec(&requested_dir).unwrap();
+        let file = crate::pipeline::entry_spec(&main).unwrap();
+
+        assert_eq!(directory.path, main);
+        assert_eq!(file.path, main);
+        assert_eq!(directory.form, EntryForm::Project);
+        assert_eq!(file.form, EntryForm::SingleFile);
+        // Path の比較では末尾の `.` が等価なので、元の綴りは OsStr で照合する。
+        assert_eq!(directory.requested.as_os_str(), requested_dir.as_os_str());
+        assert_eq!(directory.root.as_os_str(), requested_dir.as_os_str());
+        assert_eq!(file.requested.as_os_str(), main.as_os_str());
+        assert_eq!(file.root, dir.0);
+    }
+}
+
+#[test]
 fn real_fs_matches_memory_for_files_imports_and_missing_modules() {
     let dir = super::test_support::Temporary::new();
     let files = [
@@ -750,9 +886,11 @@ fn real_fs_matches_memory_for_files_imports_and_missing_modules() {
         path: dir.0.join("main.bnt"),
         display_name: "main.bnt".to_owned(),
         root: dir.0.clone(),
+        requested: dir.0.join("main.bnt"),
+        form: EntryForm::SingleFile,
     };
     let real = load_program(&real_entry, STDLIB, &RealFs, &mut IdGen::new());
-    let memory = load(&MemFs::new(&files), "main.bnt");
+    let memory = load(&MemFs::new(&files), "main.bnt", EntryForm::SingleFile);
     assert_eq!(real.modules, memory.modules);
     assert_eq!(real.asts, memory.asts);
     assert_eq!(real.diagnostics, memory.diagnostics);
@@ -769,7 +907,9 @@ fn real_fs_matches_memory_for_files_imports_and_missing_modules() {
         &EntrySpec {
             path: root.join("main.bnt"),
             display_name: "f05_imports/main.bnt".to_owned(),
+            requested: root.join("main.bnt"),
             root,
+            form: EntryForm::SingleFile,
         },
         STDLIB,
         &RealFs,
@@ -781,7 +921,7 @@ fn real_fs_matches_memory_for_files_imports_and_missing_modules() {
     }
 }
 
-// ModuleFs だけを置き換えて、OS の失敗を決まった位置で起こす（07-03「テストの設計の原則」）。
+// ModuleFs だけを置き換えて、OS の失敗を決まった位置で起こす（07-03「Test design principles」）。
 struct FailingFs {
     memory: MemFs,
     read: Option<PathBuf>,
@@ -834,7 +974,7 @@ fn io_failures_keep_each_import_and_continue_loading_readable_modules() {
             list: list.map(PathBuf::from),
             canonical: canonical.map(PathBuf::from),
         };
-        let output = load(&fs, "main.bnt");
+        let output = load(&fs, "main.bnt", EntryForm::SingleFile);
         assert_eq!(codes(&output), vec![expected; count]);
         assert!(output.modules.find(&module_path("Lib.A")).is_none());
         assert!(
@@ -869,7 +1009,14 @@ fn io_failures_keep_each_import_and_continue_loading_readable_modules() {
 #[test]
 fn exact_size_boundaries_and_embedded_sources_count_toward_total() {
     let fs = MemFs::new(&[("main.bnt", "import A\n"), ("A.bnt", " ")]);
-    let output = load::load_with_limits(&entry("main.bnt"), &[], &fs, &mut IdGen::new(), 9, 10);
+    let output = load::load_with_limits(
+        &entry("main.bnt", EntryForm::SingleFile),
+        &[],
+        &fs,
+        &mut IdGen::new(),
+        9,
+        10,
+    );
     assert!(output.diagnostics.is_empty());
     assert_eq!(output.modules.modules.len(), 2);
     let embedded = [StdlibModuleSource {
@@ -878,8 +1025,14 @@ fn exact_size_boundaries_and_embedded_sources_count_toward_total() {
         unofficial: false,
         text: " ",
     }];
-    let output =
-        load::load_with_limits(&entry("main.bnt"), &embedded, &fs, &mut IdGen::new(), 9, 10);
+    let output = load::load_with_limits(
+        &entry("main.bnt", EntryForm::SingleFile),
+        &embedded,
+        &fs,
+        &mut IdGen::new(),
+        9,
+        10,
+    );
     assert_eq!(codes(&output), [DiagCode::E0101]);
     assert_eq!(primary_text(&output, &output.diagnostics[0]), "A");
     assert_eq!(output.diagnostics[0].notes, [text::TOTAL_TOO_LARGE]);
@@ -900,7 +1053,7 @@ fn settings_sources_count_toward_source_limits() {
         (2, 2, Some(text::TOTAL_TOO_LARGE)),
     ] {
         let output = load::load_with_limits(
-            &entry("main.bnt"),
+            &entry("main.bnt", EntryForm::Project),
             &[],
             &fs,
             &mut IdGen::new(),
@@ -930,6 +1083,8 @@ fn root_settings_do_not_come_from_parent_directories() {
         path: "/root/project/main.bnt".into(),
         display_name: "project/main.bnt".into(),
         root: "/root/project".into(),
+        requested: "/root/project".into(),
+        form: EntryForm::Project,
     };
     let output = load_program(&entry, STDLIB, &fs, &mut IdGen::new());
     assert!(output.diagnostics.is_empty(), "{:?}", output.diagnostics);
@@ -946,7 +1101,8 @@ fn root_settings_do_not_come_from_parent_directories() {
 #[test]
 fn config_is_a_module_between_entry_and_prelude_and_uses_exact_name() {
     for config_name in ["package.bnt", "Package.bnt"] {
-        let (output, _) = load_files(&[("main.bnt", MAIN), (config_name, "language \"0.0.13\"\n")]);
+        let (output, _) =
+            load_project_files(&[("main.bnt", MAIN), (config_name, "language \"0.0.14\"\n")]);
         assert!(output.diagnostics.is_empty(), "{:?}", output.diagnostics);
         assert_aligned(&output);
         if config_name == "package.bnt" {
@@ -966,16 +1122,170 @@ fn config_is_a_module_between_entry_and_prelude_and_uses_exact_name() {
 
 #[test]
 fn config_cannot_be_a_starting_file() {
-    let fs = MemFs::new(&[("/root/package.bnt", "language \"0.0.13\"\n")]);
+    let fs = MemFs::new(&[("/root/package.bnt", "language \"0.0.14\"\n")]);
     let entry = EntrySpec {
         path: "/root/package.bnt".into(),
         display_name: "package.bnt".into(),
         root: "/root".into(),
+        requested: "/root/package.bnt".into(),
+        form: EntryForm::SingleFile,
     };
     let output = load_program(&entry, STDLIB, &fs, &mut IdGen::new());
     assert_eq!(codes(&output), vec![DiagCode::E0913]);
     assert!(output.diagnostics[0].primary.is_none());
     assert!(output.sources.iter().next().is_none());
+}
+
+// 構文上の文字列を受理するだけでは、設定の形・範囲と依存側の置き場所を検査できない。
+#[test]
+fn project_limits_reject_every_invalid_entry_and_dependency_value() {
+    const DEPENDENCY: &str = "dependency Dep\npath \"dep\"\nend dependency\n";
+    const PACKAGE: &str = "language \"0.0.14\"\npackage Sample\nend package\n";
+    for (path, prefix) in [("package.bnt", ""), ("dep/package.bnt", PACKAGE)] {
+        let opening = format!("//! 日本語\n{prefix}");
+        let before = format!("{opening}limits\n");
+        let check =
+            |source: &str, code: DiagCode, offset: usize, primary: &str, first: Option<usize>| {
+                let fs = MemFs::new(&[
+                    ("main.bnt", DEPENDENCY),
+                    ("dep/package.bnt", PACKAGE),
+                    (path, source),
+                ]);
+                let output = load_program(
+                    &entry("main.bnt", EntryForm::Project),
+                    &[],
+                    &fs,
+                    &mut IdGen::new(),
+                );
+                assert_eq!(codes(&output), [code], "{path}: {source}");
+                let diagnostic = &output.diagnostics[0];
+                let span = diagnostic.primary.as_ref().unwrap().span;
+                assert_eq!(output.sources.get(span.file).unwrap().name(), path);
+                assert_eq!(span.start.0, u32::try_from(offset).unwrap());
+                assert_eq!(primary_text(&output, diagnostic), primary);
+                if let Some(offset) = first {
+                    assert_eq!(diagnostic.secondary.len(), 1);
+                    let first = diagnostic.secondary[0].span;
+                    assert_eq!(first.file, span.file);
+                    assert_eq!(first.start.0, u32::try_from(offset).unwrap());
+                    assert_eq!(first.end.0, u32::try_from(offset + primary.len()).unwrap());
+                } else {
+                    assert!(diagnostic.secondary.is_empty());
+                }
+                assert_aligned(&output);
+            };
+        for (key, malformed, out_of_range, valid) in [
+            ("proof-steps", "+1", "18446744073709551616", "1"),
+            ("max-call-stack", "1", "18014398509481984KiB", "1KiB"),
+            ("wasm-memory", "1mib", "1048575", "1MiB"),
+            ("wasm-fuel", "1.0", "18446744073709551616", "1"),
+            ("wasm-transfer", "1 MB", "4294967297", "4GiB"),
+        ] {
+            let forbidden = !prefix.is_empty() && key != "proof-steps";
+            for value in if forbidden {
+                [valid, malformed, out_of_range]
+            } else {
+                [malformed, out_of_range, "0"]
+            } {
+                let literal = format!("\"{value}\"");
+                let source = format!("{before}{key} {literal}\nend limits\n");
+                if forbidden {
+                    check(&source, DiagCode::E0931, before.len(), key, None);
+                } else {
+                    check(
+                        &source,
+                        DiagCode::E0930,
+                        before.len() + key.len() + 1,
+                        &literal,
+                        None,
+                    );
+                }
+            }
+            let first_line = format!("{before}{key} \"{valid}\"\n");
+            check(
+                &format!("{first_line}{key} \"{valid}\"\nend limits\n"),
+                DiagCode::E0902,
+                first_line.len(),
+                key,
+                Some(before.len()),
+            );
+        }
+        let first_block = format!("{before}proof-steps \"0\"\nend limits\n");
+        check(
+            &format!("{first_block}limits\nend limits\n"),
+            DiagCode::E0902,
+            first_block.len(),
+            "limits",
+            Some(opening.len()),
+        );
+        for (written, token, offset) in [(" 50", "50", 1), (" \"${1}\"", "\"${", 1), ("", "\n", 0)]
+        {
+            let key = format!("{before}proof-steps");
+            check(
+                &format!("{key}{written}\nwasm-fuel \"0\"\nend limits\n"),
+                DiagCode::E0201,
+                key.len() + offset,
+                token,
+                None,
+            );
+        }
+    }
+}
+
+// 不在だけが省略できる。完全一致する項目が読めないときは設定の読み込みの誤りになる。
+#[test]
+fn unreadable_package_settings_are_not_treated_as_missing() {
+    for (config, main, expected) in [
+        ("package.bnt", MAIN, DiagCode::E0101),
+        (
+            "dep/package.bnt",
+            "dependency Dep\npath \"dep\"\nend dependency\n",
+            DiagCode::E0916,
+        ),
+    ] {
+        for directory in [true, false] {
+            let mut fs = MemFs::new(&[("main.bnt", main)]);
+            if directory {
+                fs.add_file(format!("{config}/child"), Vec::new());
+            } else {
+                fs.add_link(config, "missing.bnt");
+            }
+            let output = load_program(
+                &entry("main.bnt", EntryForm::Project),
+                &[],
+                &fs,
+                &mut IdGen::new(),
+            );
+            assert_eq!(codes(&output), [expected], "{config}, {directory}");
+            assert_eq!(output.sources.iter().count(), 1);
+            assert_aligned(&output);
+        }
+    }
+}
+
+// 上限の誤りで既存の依存ハッシュ照合を省くと、異なる失敗の原因が隠れる。
+#[test]
+fn invalid_dependency_limit_does_not_mask_a_hash_mismatch() {
+    let main = format!(
+        "dependency Dep\npath \"dep\"\nhash \"sha256:{}\"\nend dependency\n",
+        "0".repeat(64),
+    );
+    let fs = MemFs::new(&[
+        ("main.bnt", &main),
+        (
+            "dep/package.bnt",
+            "language \"0.0.14\"\npackage Sample\nend package\nlimits\nproof-steps \"0\"\nend limits\n",
+        ),
+    ]);
+    let output = load_program(
+        &entry("main.bnt", EntryForm::Project),
+        &[],
+        &fs,
+        &mut IdGen::new(),
+    );
+    assert_eq!(codes(&output), [DiagCode::E0919, DiagCode::E0930]);
+    assert_eq!(primary_text(&output, &output.diagnostics[1]), "\"0\"");
+    assert_aligned(&output);
 }
 
 // 関門: 設定を import の有無によらず先に読み、異なる依存のモジュールと ID の対応を守る。
@@ -986,27 +1296,27 @@ fn dependency_configs_precede_prelude_and_imported_modules() {
         ("main.bnt", "import One.Slug\nimport Two.Slug as Second\n"),
         (
             "package.bnt",
-            "dependency One\n  path \"/library\"\nend dependency\ndependency Two\n  path \"../second\"\nend dependency\ndependency Unused\n  path \"/unused\"\nend dependency\n",
+            "dependency One\n  path \"/library\"\nend dependency\ndependency Two\n  path \"../second\"\nend dependency\ndependency Unused\n  path \"/unused\"\nend dependency\nlimits\nproof-steps \"00018446744073709551615\"\nmax-call-stack \"0001KiB\"\nwasm-memory \"1048576\"\nwasm-fuel \"1\"\nwasm-transfer \"4GiB\"\nend limits\n",
         ),
         (
             "/library/package.bnt",
-            "language \"0.0.13\"\npackage Textkit\nend package\n",
+            "language \"0.0.14\"\npackage Textkit\nend package\nlimits\nproof-steps \"25000\"\nend limits\n",
         ),
         ("/library/Slug.bnt", "import Internal.Helper\n"),
         ("/library/Internal/Helper.bnt", ""),
         (
             "/second/package.bnt",
-            "language \"0.0.13\"\npackage Textkit\nend package\n",
+            "language \"0.0.14\"\npackage Textkit\nend package\nlimits\nend limits\n",
         ),
         ("/second/Slug.bnt", "import Internal.Helper\n"),
         ("/second/Internal/Helper.bnt", ""),
         (
             "/unused/package.bnt",
-            "language \"0.0.13\"\npackage Unused\nend package\n",
+            "language \"0.0.14\"\npackage Unused\nend package\n",
         ),
         ("/unused/Unread.bnt", "this is deliberately not a module"),
     ]);
-    let output = load(&fs, "project/main.bnt");
+    let output = load(&fs, "project/main.bnt", EntryForm::Project);
     assert!(output.diagnostics.is_empty(), "{:#?}", output.diagnostics);
     assert_aligned(&output);
     let names: Vec<_> = output
@@ -1025,15 +1335,39 @@ fn dependency_configs_precede_prelude_and_imported_modules() {
             "Unused.package.bnt"
         ]
     );
-    for alias in ["One", "Two"] {
+    let entry_limits = &output.limits.entry;
+    assert_eq!(entry_limits.proof_steps.unwrap().get(), u64::MAX);
+    assert_eq!(entry_limits.wasm_fuel.unwrap().get(), 1);
+    for (size, text, bytes) in [
+        (&entry_limits.max_call_stack, "0001KiB", 1024),
+        (&entry_limits.wasm_memory, "1048576", 1_048_576),
+        (&entry_limits.wasm_transfer, "4GiB", 4_294_967_296),
+    ] {
+        let size = size.as_ref().unwrap();
+        assert_eq!((size.text.as_str(), size.bytes.get()), (text, bytes));
+    }
+    assert_eq!(output.limits.dependencies.len(), 3);
+    assert_eq!(output.limits.dependency_owners.len(), 4);
+    for (alias, proof_steps) in [("One", Some(25_000)), ("Two", None), ("Unused", None)] {
+        let config = output
+            .modules
+            .find(&ModulePath(vec![alias.into(), "package.bnt".into()]))
+            .unwrap();
+        assert_eq!(config.kind, ModuleKind::PackageConfig);
         assert_eq!(
-            output
-                .modules
-                .find(&ModulePath(vec![alias.into(), "package.bnt".into()]))
-                .unwrap()
-                .kind,
-            ModuleKind::PackageConfig
+            output.limits.dependencies.get(&config.id),
+            Some(&settings::LimitOverrides {
+                proof_steps: proof_steps.map(|steps| std::num::NonZeroU64::new(steps).unwrap()),
+                ..settings::LimitOverrides::default()
+            })
         );
+    }
+    for alias in ["One", "Two"] {
+        let owner = output
+            .modules
+            .find(&ModulePath(vec![alias.into(), "package.bnt".into()]))
+            .unwrap()
+            .id;
         let slug = output
             .modules
             .find(&module_path(&format!("{alias}.Slug")))
@@ -1044,6 +1378,12 @@ fn dependency_configs_precede_prelude_and_imported_modules() {
             .unwrap();
         assert_eq!(slug.kind, ModuleKind::Package);
         assert_eq!(slug.imports[0].target, Some(helper.id));
+        for module in [slug, helper] {
+            assert_eq!(
+                output.limits.dependency_owners.get(&module.id),
+                Some(&owner)
+            );
+        }
     }
     assert_ne!(
         output.modules.find(&module_path("One.Slug")).unwrap().id,
@@ -1056,7 +1396,7 @@ fn dependency_configs_precede_prelude_and_imported_modules() {
     );
 }
 
-// 関門: パッケージの根を境界とするリンクの検査と入口の取り込み禁止を守る。
+// 関門: パッケージのルートディレクトリを境界とするリンクの検査と入口の取り込み禁止を守る。
 // ファイルシステムのリンクだけを差し替え、本物の読み込みの段の診断を調べる。
 #[test]
 fn package_imports_keep_their_canonical_root_and_reject_the_entry() {
@@ -1075,7 +1415,7 @@ fn package_imports_keep_their_canonical_root_and_reject_the_entry() {
             ("main.bnt", main),
             (
                 "deps/library/package.bnt",
-                "language \"0.0.13\"\npackage Library\nend package\n",
+                "language \"0.0.14\"\npackage Library\nend package\n",
             ),
             ("/outside/Target.bnt", ""),
         ]);
@@ -1087,7 +1427,7 @@ fn package_imports_keep_their_canonical_root_and_reject_the_entry() {
             },
             target,
         );
-        let output = load(&fs, "main.bnt");
+        let output = load(&fs, "main.bnt", EntryForm::Project);
         assert_eq!(codes(&output), vec![expected]);
         assert_eq!(
             primary_text(&output, &output.diagnostics[0]),
@@ -1099,8 +1439,8 @@ fn package_imports_keep_their_canonical_root_and_reject_the_entry() {
     }
 }
 
-// 関門: 根の外の依存と根のリンクが同じファイルを指すとき、依存として取り込む。
-// 根として読む場合の境界検査を先に当てる退行を、読み込みの公開の結果で捕まえる。
+// 関門: モジュール探索のルートディレクトリ外の依存と入口側のリンクが同じファイルを指すとき、依存として取り込む。
+// 入口側のモジュールとして読む場合の境界検査を先に当てる退行を、読み込みの公開の結果で捕まえる。
 #[test]
 fn root_link_to_the_dependency_imports_the_package() {
     let mut fs = MemFs::new(&[
@@ -1110,12 +1450,12 @@ fn root_link_to_the_dependency_imports_the_package() {
         ),
         (
             "/library/package.bnt",
-            "language \"0.0.13\"\npackage Textkit\nend package\n",
+            "language \"0.0.14\"\npackage Textkit\nend package\n",
         ),
         ("/library/Slug.bnt", ""),
     ]);
     fs.add_link("Textkit", "/library");
-    let output = load(&fs, "main.bnt");
+    let output = load(&fs, "main.bnt", EntryForm::Project);
     assert!(output.diagnostics.is_empty(), "{:#?}", output.diagnostics);
     assert_eq!(
         output
@@ -1130,7 +1470,7 @@ fn root_link_to_the_dependency_imports_the_package() {
 
 // 関門: 正規化した依存の根の重なりを、import の有無によらず拒否する。
 // 同じファイルが別名ごとに読まれる退行を、読み込みの境界で捕まえる。
-// spec: 01-03 依存のパッケージの取り込み
+// spec: 01-03 Importing dependency packages
 #[test]
 fn overlapping_dependency_roots_are_rejected_before_imports() {
     for (first, second) in [
@@ -1146,17 +1486,17 @@ fn overlapping_dependency_roots_are_rejected_before_imports() {
             ("main.bnt", &main),
             (
                 "/libs/package.bnt",
-                "language \"0.0.13\"\npackage Libs\nend package\n",
+                "language \"0.0.14\"\npackage Libs\nend package\n",
             ),
             (
                 "/libs/Nested/package.bnt",
-                "language \"0.0.13\"\npackage Nested\nend package\n",
+                "language \"0.0.14\"\npackage Nested\nend package\n",
             ),
             ("/libs/Value.bnt", ""),
             ("/libs/Nested/Value.bnt", ""),
         ]);
         fs.add_link("Linked", "/libs");
-        let output = load(&fs, "main.bnt");
+        let output = load(&fs, "main.bnt", EntryForm::Project);
         assert_eq!(codes(&output), [DiagCode::E0922], "{main}");
         assert_eq!(
             primary_text(&output, &output.diagnostics[0]),
@@ -1170,7 +1510,7 @@ fn overlapping_dependency_roots_are_rejected_before_imports() {
 
 // 関門: 根のリンクを通す診断でも、import に書ける候補にだけ編集を付ける。
 // パスの構文の検査では届かない、正規化後の名前の提案を読み込みで確かめる。
-// spec: 01-03 依存のパッケージの取り込み
+// spec: 01-03 Importing dependency packages
 #[test]
 fn dependency_import_edits_only_use_valid_module_names() {
     for (tail, expected) in [
@@ -1185,12 +1525,12 @@ fn dependency_import_edits_only_use_valid_module_names() {
             ),
             (
                 "/library/package.bnt",
-                "language \"0.0.13\"\npackage Library\nend package\n",
+                "language \"0.0.14\"\npackage Library\nend package\n",
             ),
         ]);
         fs.add_file(format!("/library/{tail}"), vec![]);
         fs.add_link("Linked.bnt", format!("/library/{tail}"));
-        let output = load(&fs, "main.bnt");
+        let output = load(&fs, "main.bnt", EntryForm::Project);
         assert_eq!(codes(&output), [DiagCode::E0921]);
         let diag = &output.diagnostics[0];
         assert_eq!(diag.notes, ["package: `Library`"]);
@@ -1207,28 +1547,53 @@ fn dependency_import_edits_only_use_valid_module_names() {
 
 // 関門: 二か所の依存の記述は E0911 だけで報告し、片方を消すと消える E0922 を重ねない。
 // 二つの別名を使うため、別名の重複を飛ばす処理では通らない。
-// spec: 01-03 依存の記述と `package.bnt`
+// spec: 01-03 Dependency declarations and `package.bnt`
 #[test]
 fn duplicate_dependency_locations_do_not_also_report_root_overlap() {
-    let fs = MemFs::new(&[
+    for (main, config, duplicated, loaded_alias, skipped_alias) in [
         (
-            "main.bnt",
             "dependency One\npath \"deps/lib\"\nend dependency\nimport One.Value\n",
-        ),
-        (
-            "package.bnt",
             "dependency Two\npath \"deps/lib\"\nend dependency\n",
+            "dependency",
+            "One",
+            Some("Two"),
         ),
         (
-            "deps/lib/package.bnt",
-            "language \"0.0.13\"\npackage Library\nend package\n",
+            "language \"0.0.14\"\nimport Two.Value\n",
+            "language \"0.0.14\"\ndependency Two\npath \"deps/lib\"\nend dependency\n",
+            "language",
+            "Two",
+            None,
         ),
-        ("deps/lib/Value.bnt", ""),
-    ]);
-    let output = load(&fs, "main.bnt");
-    assert_eq!(codes(&output), [DiagCode::E0911]);
-    assert!(output.modules.find(&module_path("One.Value")).is_some());
-    assert_aligned(&output);
+    ] {
+        let fs = MemFs::new(&[
+            ("main.bnt", main),
+            ("package.bnt", config),
+            (
+                "deps/lib/package.bnt",
+                "language \"0.0.14\"\npackage Library\nend package\n",
+            ),
+            ("deps/lib/Value.bnt", ""),
+        ]);
+        let output = load(&fs, "main.bnt", EntryForm::Project);
+        assert_eq!(codes(&output), [DiagCode::E0911]);
+        assert_eq!(primary_text(&output, &output.diagnostics[0]), duplicated);
+        assert!(
+            output
+                .modules
+                .find(&module_path(&format!("{loaded_alias}.Value")))
+                .is_some()
+        );
+        if let Some(alias) = skipped_alias {
+            assert!(
+                output
+                    .modules
+                    .find(&ModulePath(vec![alias.into(), "package.bnt".into()]))
+                    .is_none()
+            );
+        }
+        assert_aligned(&output);
+    }
 }
 
 #[test]

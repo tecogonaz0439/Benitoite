@@ -1,0 +1,836 @@
+{
+  "host": "mpgz690edgew",
+  "architecture": "x86_64-unknown-linux-gnu",
+  "cpu": "Intel Core i5-12400",
+  "rust": "1.98.1",
+  "cargo": "1.98.1",
+  "cargoFeatures": [
+    "formal-exchange"
+  ],
+  "cargoProfileTestOptLevel": 1,
+  "cargoIncremental": 0,
+  "stageTimeoutSeconds": 900,
+  "archivedProgress": {
+    "runs": {
+      "ffd-check/writer": {
+        "commandStartJst": "2026-12-01T15:51:08.244+09:00",
+        "commandEndJst": "2026-12-01T16:05:08.903+09:00",
+        "commandSeconds": 840.659,
+        "cargoFinished": "1m 41s",
+        "testSecondsLogged": 739.19,
+        "estimatedTestStartJst": "2026-12-01T15:52:49.700+09:00",
+        "beforeFirstRandomSeconds": 57.798,
+        "firstRandomJst": "2026-12-01T15:53:47.498+09:00",
+        "lastRandomJst": "2026-12-01T16:05:07.270+09:00",
+        "consecutiveSeedFiles": 1000,
+        "secondsBetweenSeedWrites": [
+          [
+            0,
+            100,
+            62.714
+          ],
+          [
+            100,
+            200,
+            63.278
+          ],
+          [
+            200,
+            300,
+            70.146
+          ],
+          [
+            300,
+            400,
+            79.87
+          ],
+          [
+            400,
+            500,
+            88.839
+          ],
+          [
+            500,
+            600,
+            75.35
+          ],
+          [
+            600,
+            700,
+            60.486
+          ],
+          [
+            700,
+            800,
+            60.05
+          ],
+          [
+            800,
+            900,
+            59.802
+          ],
+          [
+            900,
+            955,
+            32.893
+          ],
+          [
+            955,
+            999,
+            26.345
+          ]
+        ],
+        "seed0To955Seconds": 653.427,
+        "seed955ToFinishedSeconds": 27.965,
+        "seed955ToTimeoutSeconds": null,
+        "seedSourceSha256_0Through955": "8fcd898f8f564ef555e4cb6e819852c2334945c76dc0fe51461725845414c390",
+        "finishedFileSha256": {
+          "corpus": "2f53c7e7786e309eaf308b926010fe9ded42a1b908811fab2b6ef33a7e6ad33a",
+          "coverage": "e34871cb71e5503e262804f6147c45fa0f4d055b1e992742a7623bd0021d8072"
+        }
+      },
+      "ffd-check/prepare": {
+        "commandStartJst": "2026-12-01T16:10:43.112+09:00",
+        "commandEndJst": "2026-12-01T16:24:29.350+09:00",
+        "commandSeconds": 826.238,
+        "cargoFinished": "1m 28s",
+        "testSecondsLogged": 737.236,
+        "estimatedTestStartJst": "2026-12-01T16:12:12.101+09:00",
+        "beforeFirstRandomSeconds": 57.692,
+        "firstRandomJst": "2026-12-01T16:13:09.793+09:00",
+        "lastRandomJst": "2026-12-01T16:24:27.697+09:00",
+        "consecutiveSeedFiles": 1000,
+        "secondsBetweenSeedWrites": [
+          [
+            0,
+            100,
+            63.534
+          ],
+          [
+            100,
+            200,
+            64.942
+          ],
+          [
+            200,
+            300,
+            105.867
+          ],
+          [
+            300,
+            400,
+            67.822
+          ],
+          [
+            400,
+            500,
+            70.158
+          ],
+          [
+            500,
+            600,
+            61.238
+          ],
+          [
+            600,
+            700,
+            61.142
+          ],
+          [
+            700,
+            800,
+            61.114
+          ],
+          [
+            800,
+            900,
+            61.05
+          ],
+          [
+            900,
+            955,
+            33.725
+          ],
+          [
+            955,
+            999,
+            27.313
+          ]
+        ],
+        "seed0To955Seconds": 650.591,
+        "seed955ToFinishedSeconds": 28.953,
+        "seed955ToTimeoutSeconds": null,
+        "seedSourceSha256_0Through955": "8fcd898f8f564ef555e4cb6e819852c2334945c76dc0fe51461725845414c390",
+        "finishedFileSha256": {
+          "corpus": "2f53c7e7786e309eaf308b926010fe9ded42a1b908811fab2b6ef33a7e6ad33a",
+          "coverage": "e34871cb71e5503e262804f6147c45fa0f4d055b1e992742a7623bd0021d8072"
+        }
+      },
+      "ffd-check2/writer": {
+        "commandStartJst": "2026-12-01T19:59:13.266+09:00",
+        "commandEndJst": "2026-12-01T20:15:26.568+09:00",
+        "commandSeconds": 973.302,
+        "cargoFinished": "2m 03s",
+        "testSecondsLogged": 849.53,
+        "estimatedTestStartJst": "2026-12-01T20:01:17.023+09:00",
+        "beforeFirstRandomSeconds": 62.968,
+        "firstRandomJst": "2026-12-01T20:02:19.991+09:00",
+        "lastRandomJst": "2026-12-01T20:15:24.597+09:00",
+        "consecutiveSeedFiles": 1000,
+        "secondsBetweenSeedWrites": [
+          [
+            0,
+            100,
+            62.11
+          ],
+          [
+            100,
+            200,
+            72.318
+          ],
+          [
+            200,
+            300,
+            61.518
+          ],
+          [
+            300,
+            400,
+            61.826
+          ],
+          [
+            400,
+            500,
+            99.723
+          ],
+          [
+            500,
+            600,
+            62.786
+          ],
+          [
+            600,
+            700,
+            123.931
+          ],
+          [
+            700,
+            800,
+            100.543
+          ],
+          [
+            800,
+            900,
+            71.638
+          ],
+          [
+            900,
+            955,
+            35.397
+          ],
+          [
+            955,
+            999,
+            32.817
+          ]
+        ],
+        "seed0To955Seconds": 751.789,
+        "seed955ToFinishedSeconds": 34.773,
+        "seed955ToTimeoutSeconds": null,
+        "seedSourceSha256_0Through955": "8fcd898f8f564ef555e4cb6e819852c2334945c76dc0fe51461725845414c390",
+        "finishedFileSha256": {
+          "corpus": "2f53c7e7786e309eaf308b926010fe9ded42a1b908811fab2b6ef33a7e6ad33a",
+          "coverage": "e34871cb71e5503e262804f6147c45fa0f4d055b1e992742a7623bd0021d8072"
+        }
+      },
+      "ffd-check2/prepare": {
+        "commandStartJst": "2026-12-01T20:21:44.076+09:00",
+        "commandEndJst": "2026-12-01T20:36:44.088+09:00",
+        "commandSeconds": 900.013,
+        "cargoFinished": "1m 33s",
+        "testSecondsLogged": null,
+        "estimatedTestStartJst": "2026-12-01T20:23:17.834+09:00",
+        "beforeFirstRandomSeconds": 63.942,
+        "firstRandomJst": "2026-12-01T20:24:21.776+09:00",
+        "lastRandomJst": "2026-12-01T20:36:43.953+09:00",
+        "consecutiveSeedFiles": 956,
+        "secondsBetweenSeedWrites": [
+          [
+            0,
+            100,
+            62.382
+          ],
+          [
+            100,
+            200,
+            61.582
+          ],
+          [
+            200,
+            300,
+            60.574
+          ],
+          [
+            300,
+            400,
+            89.031
+          ],
+          [
+            400,
+            500,
+            79.826
+          ],
+          [
+            500,
+            600,
+            117.379
+          ],
+          [
+            600,
+            700,
+            111.011
+          ],
+          [
+            700,
+            800,
+            67.398
+          ],
+          [
+            800,
+            900,
+            59.982
+          ],
+          [
+            900,
+            955,
+            33.013
+          ]
+        ],
+        "seed0To955Seconds": 742.177,
+        "seed955ToFinishedSeconds": null,
+        "seed955ToTimeoutSeconds": 0.135,
+        "seedSourceSha256_0Through955": "8fcd898f8f564ef555e4cb6e819852c2334945c76dc0fe51461725845414c390"
+      }
+    },
+    "partial": {
+      "corpus": {
+        "bytesEqualToWriterInputArrayPrefix": 344577205
+      },
+      "builtins": {
+        "bytesEqualToWriterInputArrayPrefix": 8475558
+      },
+      "stdlib": {
+        "bytesEqualToWriterInputArrayPrefix": 41826753
+      },
+      "coverage": {
+        "bytesEqualToWriterInputArrayPrefix": 10813090
+      }
+    },
+    "completeCoverageObjects": 1905,
+    "lastCompleteCoverage": [
+      "random",
+      "random-953.bnt"
+    ]
+  },
+  "concurrentRegressionBuild": {
+    "artifact": "v10chg/target/debug/deps/libbenitoite-0551dd1abeca6535.rmeta",
+    "mtimeJst": "2026-12-01T20:30:39.819+09:00",
+    "fingerprint": "v10chg/target/debug/.fingerprint/benitoite-0551dd1abeca6535/lib-benitoite.json",
+    "features": [
+      "gc-mark-sweep",
+      "gc-stress",
+      "heap-verify"
+    ]
+  },
+  "shortComparison": {
+    "start": "2026-12-01T22:08:51+09:00",
+    "host": "bocaboca-mpgz690edgew",
+    "availableCPUs": 12,
+    "versions": {
+      "previous": {
+        "head": "3fd3078f8e3fe81d0f2773d37b3fa97b5ce01d83",
+        "binarySha256": "3ada1933efd594c6706dbd88592ff281a8e77b910eb2d2f6ca891c81d196072c"
+      },
+      "candidate": {
+        "head": "5beeec48237a76ea28af6f566c295c8745fdfbb5",
+        "binarySha256": "717dbda3d67ee16f5ab48c78c36788337d66474f2ec23945afe5b255cabf7ff8"
+      }
+    },
+    "load": {
+      "binary": "benitoite-5e8622df50e23d9d",
+      "sha256": "69defc5e20159315a789a1d8c9c2aaff6c367ea3f7b3bd66c1a163600ab1b00a",
+      "features": [
+        "gc-mark-sweep",
+        "heap-verify"
+      ],
+      "testFilter": "typeck::tests::refine_check::",
+      "listedTests": 178
+    },
+    "rows": [
+      {
+        "order": 1,
+        "version": "previous",
+        "concurrentRegression": false,
+        "start": "2026-12-01T22:08:53+09:00",
+        "end": "2026-12-01T22:09:13+09:00",
+        "wallSeconds": 20.108,
+        "userSeconds": 19.837,
+        "sysSeconds": 0.264,
+        "involuntarySwitches": 123,
+        "majorFaults": 0,
+        "systemCPUPressureFraction": 0.0019,
+        "sourceFiles": 32,
+        "loadRuns": []
+      },
+      {
+        "order": 2,
+        "version": "candidate",
+        "concurrentRegression": false,
+        "start": "2026-12-01T22:09:13+09:00",
+        "end": "2026-12-01T22:09:33+09:00",
+        "wallSeconds": 19.983,
+        "userSeconds": 19.663,
+        "sysSeconds": 0.312,
+        "involuntarySwitches": 120,
+        "majorFaults": 0,
+        "systemCPUPressureFraction": 0.0021,
+        "sourceFiles": 32,
+        "loadRuns": []
+      },
+      {
+        "order": 3,
+        "version": "candidate",
+        "concurrentRegression": true,
+        "start": "2026-12-01T22:09:33+09:00",
+        "end": "2026-12-01T22:10:08+09:00",
+        "wallSeconds": 34.972,
+        "userSeconds": 30.776,
+        "sysSeconds": 0.46,
+        "involuntarySwitches": 1651,
+        "majorFaults": 0,
+        "systemCPUPressureFraction": 0.0867,
+        "sourceFiles": 32,
+        "loadRuns": [
+          {
+            "passed": 177,
+            "userSeconds": 117.505,
+            "sysSeconds": 0.652,
+            "involuntarySwitches": 7817,
+            "majorFaults": 0
+          },
+          {
+            "passed": 177,
+            "userSeconds": 117.73,
+            "sysSeconds": 0.74,
+            "involuntarySwitches": 7893,
+            "majorFaults": 0
+          },
+          {
+            "passed": 177,
+            "userSeconds": 116.782,
+            "sysSeconds": 0.732,
+            "involuntarySwitches": 7855,
+            "majorFaults": 0
+          }
+        ]
+      },
+      {
+        "order": 4,
+        "version": "previous",
+        "concurrentRegression": true,
+        "start": "2026-12-01T22:10:13+09:00",
+        "end": "2026-12-01T22:10:48+09:00",
+        "wallSeconds": 34.852,
+        "userSeconds": 30.809,
+        "sysSeconds": 0.412,
+        "involuntarySwitches": 2190,
+        "majorFaults": 0,
+        "systemCPUPressureFraction": 0.0864,
+        "sourceFiles": 32,
+        "loadRuns": [
+          {
+            "passed": 177,
+            "userSeconds": 117.422,
+            "sysSeconds": 0.711,
+            "involuntarySwitches": 8003,
+            "majorFaults": 0
+          },
+          {
+            "passed": 177,
+            "userSeconds": 117.548,
+            "sysSeconds": 0.764,
+            "involuntarySwitches": 7912,
+            "majorFaults": 0
+          },
+          {
+            "passed": 177,
+            "userSeconds": 116.822,
+            "sysSeconds": 0.795,
+            "involuntarySwitches": 7677,
+            "majorFaults": 0
+          }
+        ]
+      },
+      {
+        "order": 5,
+        "version": "previous",
+        "concurrentRegression": true,
+        "start": "2026-12-01T22:10:52+09:00",
+        "end": "2026-12-01T22:11:29+09:00",
+        "wallSeconds": 37.066,
+        "userSeconds": 32.632,
+        "sysSeconds": 0.468,
+        "involuntarySwitches": 2296,
+        "majorFaults": 0,
+        "systemCPUPressureFraction": 0.0814,
+        "sourceFiles": 32,
+        "loadRuns": [
+          {
+            "passed": 177,
+            "userSeconds": 117.749,
+            "sysSeconds": 0.763,
+            "involuntarySwitches": 7908,
+            "majorFaults": 0
+          },
+          {
+            "passed": 177,
+            "userSeconds": 117.759,
+            "sysSeconds": 0.804,
+            "involuntarySwitches": 7132,
+            "majorFaults": 0
+          },
+          {
+            "passed": 177,
+            "userSeconds": 117.373,
+            "sysSeconds": 0.772,
+            "involuntarySwitches": 7957,
+            "majorFaults": 0
+          }
+        ]
+      },
+      {
+        "order": 6,
+        "version": "candidate",
+        "concurrentRegression": true,
+        "start": "2026-12-01T22:11:32+09:00",
+        "end": "2026-12-01T22:12:06+09:00",
+        "wallSeconds": 34.628,
+        "userSeconds": 30.696,
+        "sysSeconds": 0.425,
+        "involuntarySwitches": 1592,
+        "majorFaults": 0,
+        "systemCPUPressureFraction": 0.0834,
+        "sourceFiles": 32,
+        "loadRuns": [
+          {
+            "passed": 177,
+            "userSeconds": 117.693,
+            "sysSeconds": 0.791,
+            "involuntarySwitches": 8202,
+            "majorFaults": 0
+          },
+          {
+            "passed": 177,
+            "userSeconds": 117.661,
+            "sysSeconds": 0.843,
+            "involuntarySwitches": 8009,
+            "majorFaults": 0
+          },
+          {
+            "passed": 177,
+            "userSeconds": 117.075,
+            "sysSeconds": 0.783,
+            "involuntarySwitches": 7771,
+            "majorFaults": 0
+          }
+        ]
+      },
+      {
+        "order": 7,
+        "version": "candidate",
+        "concurrentRegression": false,
+        "start": "2026-12-01T22:12:10+09:00",
+        "end": "2026-12-01T22:12:31+09:00",
+        "wallSeconds": 20.127,
+        "userSeconds": 19.735,
+        "sysSeconds": 0.384,
+        "involuntarySwitches": 143,
+        "majorFaults": 0,
+        "systemCPUPressureFraction": 0.0027,
+        "sourceFiles": 32,
+        "loadRuns": []
+      },
+      {
+        "order": 8,
+        "version": "previous",
+        "concurrentRegression": false,
+        "start": "2026-12-01T22:12:31+09:00",
+        "end": "2026-12-01T22:12:51+09:00",
+        "wallSeconds": 20.138,
+        "userSeconds": 19.741,
+        "sysSeconds": 0.388,
+        "involuntarySwitches": 144,
+        "majorFaults": 0,
+        "systemCPUPressureFraction": 0.0023,
+        "sourceFiles": 32,
+        "loadRuns": []
+      }
+    ],
+    "sampleOutputSha256": {
+      "corpus": "676d6a35e325750b8ece9c64d67438ee614d100106c3041e9d34ff2b58c8214e",
+      "coverage": "c006a8ef75fdd2e7cf9b2a773cea2028a3110da2f927ddc17f258b2e382a3597",
+      "builtins": "0d90795b2cb26852e095b984a917a8b2ccec02b5a2d8f0b1915b323937bcd69e",
+      "stdlib": "3e30565da0aa5e3c4e03d6dee2b843310cc67dc57301c439f7b059d57458171b"
+    },
+    "end": "2026-12-01T22:12:51+09:00"
+  },
+  "isolatedPrepare": {
+    "stage": {
+      "start": "2026-12-01T13:12:55.246427+00:00",
+      "end": "2026-12-01T13:31:08.580527+00:00",
+      "exit": 0,
+      "wallSeconds": 1093.334,
+      "scopePeakBytes": 17450885120,
+      "scopeMemoryMaxBytes": 68719476736,
+      "scopeSwapMaxBytes": 0
+    },
+    "recordedExits": {
+      "bytes": 5099,
+      "sha256": "c174e26523c0ccf11aff21e2a7cd6ce5eab33c2dc6e25439d831b968dbf24c65"
+    },
+    "commands": [
+      {
+        "stage": "coverage-export",
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallSeconds": 7.966
+      },
+      {
+        "stage": "standard-capture",
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallSeconds": 0.63
+      },
+      {
+        "stage": "resource-trace-export",
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallSeconds": 118.918
+      },
+      {
+        "stage": "resource-http-export",
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallSeconds": 0.119
+      },
+      {
+        "stage": "desugar-export",
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallSeconds": 125.063
+      },
+      {
+        "stage": "desugar-export-programs",
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallSeconds": 741.405
+      },
+      {
+        "stage": "interval-export-identity",
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallSeconds": 2.205
+      },
+      {
+        "stage": "interval-export-manifest",
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallSeconds": 5.842
+      },
+      {
+        "stage": "interval-export-range",
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallSeconds": 1.862
+      },
+      {
+        "stage": "interval-export-vm",
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallSeconds": 1.93
+      },
+      {
+        "stage": "budget-source",
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallSeconds": 0.032
+      },
+      {
+        "stage": "budget-rust-export",
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallSeconds": 30.442
+      }
+    ],
+    "precedingStageCompiledFromSourceCopy": true,
+    "export": {
+      "argv": [
+        "cargo",
+        "test",
+        "--features",
+        "formal-exchange",
+        "--test",
+        "desugar_export",
+        "export_desugar_corpus",
+        "--",
+        "--exact",
+        "--ignored",
+        "--nocapture"
+      ],
+      "timeoutSeconds": 900,
+      "log": {
+        "bytes": 845,
+        "sha256": "ab1decd2af18b38d59ea7b6659ddbdb8313f5f9eed43009f972e9530e8c95942"
+      },
+      "cargoElapsedPrinted": "1m 26s",
+      "compiledFromCandidate": true,
+      "countsAndTestSeconds": {
+        "exported": 1452,
+        "outside": 0,
+        "excluded": 499,
+        "inputs": 1951,
+        "seconds": 654.678
+      }
+    },
+    "seedWrites": {
+      "consecutive": 1000,
+      "between": [
+        [
+          0,
+          100,
+          60.538
+        ],
+        [
+          100,
+          200,
+          60.118
+        ],
+        [
+          200,
+          300,
+          60.042
+        ],
+        [
+          300,
+          400,
+          60.09
+        ],
+        [
+          400,
+          500,
+          60.018
+        ],
+        [
+          500,
+          600,
+          60.158
+        ],
+        [
+          600,
+          700,
+          60.062
+        ],
+        [
+          700,
+          800,
+          59.702
+        ],
+        [
+          800,
+          900,
+          59.598
+        ],
+        [
+          900,
+          955,
+          32.765
+        ],
+        [
+          955,
+          999,
+          26.229
+        ]
+      ],
+      "seed0To955Seconds": 573.088,
+      "seed955ToFinishedSeconds": 27.885
+    },
+    "prepared": {
+      "parts": 149,
+      "artifacts": 2907,
+      "draft": {
+        "bytes": 5012408,
+        "sha256": "1684bab3355465f51a4ef3773d73ae2b89e7f1aed678799ae628fd0890e8af74"
+      },
+      "plan": {
+        "bytes": 5420510,
+        "sha256": "cb8970d3ba8d21170cec4f79c57a77b49b3e2138d9c819a7fb8a63969d42e9a2"
+      },
+      "changes": 0,
+      "unexplained": 0
+    },
+    "matchedWriterFiles": {
+      "corpus": {
+        "bytes": 360413117,
+        "sha256": "2f53c7e7786e309eaf308b926010fe9ded42a1b908811fab2b6ef33a7e6ad33a"
+      },
+      "builtins": {
+        "bytes": 8833207,
+        "sha256": "4c9be801ba9a6ee747d5b992ab63ee43ccdf1dc8777038691f4b94cebd8cec83"
+      },
+      "stdlib": {
+        "bytes": 43317283,
+        "sha256": "6389935249f68a091e31c3f2204d567e9ba048bae0c5a248a981d237754b555a"
+      },
+      "coverage": {
+        "bytes": 11322951,
+        "sha256": "e34871cb71e5503e262804f6147c45fa0f4d055b1e992742a7623bd0021d8072"
+      }
+    }
+  }
+}

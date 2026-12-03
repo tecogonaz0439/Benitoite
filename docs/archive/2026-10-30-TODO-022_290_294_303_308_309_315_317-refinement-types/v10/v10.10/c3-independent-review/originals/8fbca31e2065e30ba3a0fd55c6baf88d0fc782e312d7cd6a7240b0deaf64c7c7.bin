@@ -1,0 +1,7 @@
+// spec: 01-06 Standard type classes (first release)
+// 設計書 03-06「Standard type classes (first release)」。
+// 関門: Bytes は Trait.Show を持たず、型検査で E0705 を返す。
+import Benitoite.Trait
+function main() -> Unit
+  bind s <- Trait.Show.show(Bytes.empty())
+end function

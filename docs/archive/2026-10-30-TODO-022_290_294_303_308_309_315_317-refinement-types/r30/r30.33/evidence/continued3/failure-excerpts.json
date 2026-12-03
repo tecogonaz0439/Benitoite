@@ -1,0 +1,47 @@
+[
+  {
+    "label": "regression-before",
+    "lines": [
+      "called `Result::unwrap()` on an `Err` value: InternalError { stage: \"desugar\", message: \"builtin reference range instantiation failed\" }",
+      "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 68 filtered out; finished in 0.46s"
+    ]
+  },
+  {
+    "label": "regression-after",
+    "lines": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 68 filtered out; finished in 0.75s"
+    ]
+  },
+  {
+    "label": "at-19",
+    "lines": [
+      "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 59 filtered out; finished in 0.00s"
+    ]
+  },
+  {
+    "label": "at-19-exact",
+    "lines": [
+      "expression-record: {\"candidates\":[{\"name\":{\"ix\":{\"fixed\":\"top\"},\"value\":\"Log.Log\"}},{\"name\":{\"ix\":{\"fixed\":\"top\"},\"value\":\"IO.File.Read\"}},{\"name\":{\"ix\":{\"fixed\":\"top\"},\"value\":\"Assert.Check\"}},{\"name\":{\"ix\":{\"fixed\":\"top\"},\"value\":\"Process.Exit\"}},{\"name\":{\"ix\":{\"fixed\":\"top\"},\"value\":\"IO.Clock.Tim …（全文の大きさと SHA-256 は同名 JSON）",
+      "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 58 filtered out; finished in 1.96s"
+    ]
+  },
+  {
+    "label": "at-19-exact-fixed",
+    "lines": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 58 filtered out; finished in 2.18s"
+    ]
+  },
+  {
+    "label": "clause-exact",
+    "lines": [
+      "named definitions outside scope: [Object {\"annotations\": Object {}, \"name\": String(\"expectChecked (fn:43)\"), \"scope\": Object {\"inScope\": Object {\"core\": Object {\"body\": Object {\"ret\": Object {\"value\": Object {\"const\": Object {\"value\": String(\"unit\")}}}}, \"header\": Object {\"eff\": Array [], \"effParams\": Array [], \"names\": Array [String(\"witness\"), String(\"checked\")], \"neffs\": Number(0), \"params\": Array [Object {\"opaque\": Object {\"ix\": Object {\"rvar\": Number(0)}, \"name\": String(\"32:[]\")}}, Object {\"data\": Object {\"args\": Array [Object {\"opaque\": Object {\"ix\": Object {\"rvar\": Number(0)}, \"name\": String(\"32:[]\")}}, Object {\"data\": Object {\"args\": Array [], \"name\": String(\"data:614\")}}], \"name\": String(\"data:209\")}}], \"proofSteps\": Null, \"rangeParams\": Array [String(\"path\")], \"ret\": Object {\"base\": Object {\"name\": String(\"Unit\")}}, \"tparamKinds\": Array [], \"tparams\": Array []}, \"lambdaEffects\": Array [], \"supers\": Array []}, \"surface\": Object {\"body\": Object {\"last\": Object {\"expr\": String(\"unit\")}}, \"dictParams\": Array [], \"header\": Object {\"eff\": Array [], \"effParams\": Array [], \"names\": Array [String(\"witness\"), String(\"checked\")], \"neffs\": Number(0), \"params\": Array [Object {\"opaque\": Object {\"ix\": Object {\"rvar\": Number(0)}, \"name\": String(\"32:[]\")}}, Object {\"data\": Object {\"args\": Array [Object {\"opaque\": Object {\"ix\": Object {\"rvar\": Number(0)}, \"name\": String(\"32:[]\")}}, Object {\"data\": Object {\"args\": Array [], \"name\": String(\"data:614\")}}], \"name\": String(\"data:209\")}}], \"proofSteps\": Null, \"rangeParams\": Array [String(\"path\")], \"ret\": Object {\"base\": Object {\"name\": String(\"Unit\")}}, \"tparamKinds\": Array [], \"tparams\": Array []}, \"implementation\": Null, \"method\": Null, \"package\": String(\"root\"), \"supers\": Array []}}}}, Object {\"annotations\": Object {}, \"name\": String(\"sample (fn:46)\"), \"scope\": Object {\"outOfScope\": Object {\"elements\": Array [String(\"range variable outside the exchange version\")]}}}]",
+      "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 58 filtered out; finished in 2.22s"
+    ]
+  },
+  {
+    "label": "clause-reader",
+    "lines": [
+      "surfaceCheck: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: unsupported surface clause field: nranges"
+    ]
+  }
+]

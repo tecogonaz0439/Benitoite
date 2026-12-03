@@ -1,0 +1,8 @@
+import Benitoite.Unofficial.Network.Http
+function sample(raw: Http.RequestIn["api.example.com", 443]) -> Unit
+ bind value: Http.RequestIn["a.example.com", 443] <- Http.widenRequestIn(request: raw)
+ ()
+end function
+function main() -> Unit
+ ()
+end function

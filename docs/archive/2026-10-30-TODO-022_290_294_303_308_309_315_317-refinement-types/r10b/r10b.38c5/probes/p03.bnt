@@ -1,0 +1,23 @@
+type Pos = Integer{v | 0 < v}
+function need(n: Pos) -> Unit
+  ()
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+record Box[T]
+  value: T
+end record
+data Two[T]
+  A(T)
+  B(T)
+end data
+function mkBox[T](x: T) -> Box[T]
+  return Box(value: x)
+end function
+function f() -> Unit
+  need(n: Box.value(mkBox(x: 0)))
+end function
+function main() -> Unit
+  ()
+end function

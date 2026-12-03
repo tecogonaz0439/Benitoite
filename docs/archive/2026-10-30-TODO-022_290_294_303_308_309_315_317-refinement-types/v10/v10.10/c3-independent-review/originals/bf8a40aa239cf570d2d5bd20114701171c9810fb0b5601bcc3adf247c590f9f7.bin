@@ -1,0 +1,10 @@
+// spec: 01-03 Scope of type parameters and effect variables
+// spec: 01-03 Resolution of unqualified names
+import Benitoite.Unofficial.IO.Console
+
+function effectVariable[effect E](value: E) -> Unit
+  return ()
+end function
+function effectName(value: Console.Write) -> Unit
+  return ()
+end function

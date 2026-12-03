@@ -1,0 +1,5 @@
+PASS: git diff --check
+PASS: result artifacts are UTF-8/LF, no trailing whitespace or local absolute paths
+PASS: 53 relative links resolve
+PASS: 24 entry guards; no sorry, axiom, or native_decide in new example module
+PASS: Rust safety diff = 0 lines (no Rust source/example changes)

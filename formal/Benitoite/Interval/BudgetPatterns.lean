@@ -4,7 +4,7 @@ import Benitoite.Interval.BudgetEnvironment
 # パターンと選択肢の予算付きの走査
 
 束縛数・欄・slots を無制限に事前走査せず、既存の腕入口の規則と対応させる。
-（設計書 01-12「区間解析の予算付きの局所走査」）。
+（設計書 01-12「Budgeted local scans in interval analysis」）。
 -/
 
 namespace Benitoite.Interval.BudgetScan

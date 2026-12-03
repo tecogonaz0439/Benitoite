@@ -1,0 +1,10 @@
+import Benitoite.Unofficial.NonEmptyList
+function use(f: function(value: List[Integer]) -> Integer) -> Unit
+  ()
+end function
+function probe() -> Unit
+  use(f: NonEmptyList.head)
+end function
+function main() -> Unit
+  ()
+end function

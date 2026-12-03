@@ -1,0 +1,68 @@
+data Color
+  Red
+  Blue
+end data
+
+record Point
+  x: Integer
+end record
+
+function alias(x: Integer) -> Unit
+  bind y <- x
+  ()
+end function
+
+function shadowed(x: Integer) -> Integer
+  shadow x <- x
+  return x
+end function
+
+function negative() -> Unit
+  bind y <- -1
+  ()
+end function
+
+function boolean() -> Unit
+  bind b <- true
+  match b with
+    case true -> ()
+    case false -> ()
+  end match
+end function
+
+function constructor() -> Unit
+  bind c <- Color.Red
+  match c with
+    case Color.Red -> ()
+    case Color.Blue -> ()
+  end match
+end function
+
+function recordValue() -> Unit
+  bind p <- Point(x: 1)
+  bind _ <- Point.x(p)
+end function
+
+function listValue(xs: List[Integer]) -> Unit
+  bind ys <- [1, 2]
+  bind zs <- xs
+  ()
+end function
+
+function annotated() -> Unit
+  bind y: Integer <- 1
+  ()
+end function
+
+function pattern() -> Unit
+  bind Point(x: n) <- Point(x: 1)
+  ()
+end function
+
+function wildcard() -> Unit
+  bind _ <- 1
+end function
+
+function main() -> Unit
+  ()
+end function

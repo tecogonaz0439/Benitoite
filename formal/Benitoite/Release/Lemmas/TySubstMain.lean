@@ -7,7 +7,7 @@ import Benitoite.Release.ShapeOk
 # 型とエフェクトの置き換えで型付けが保たれること：本体（契約名を持つコア）
 
 型・エフェクトの置換でも、関数・ラムダ・操作・メソッドの同じ契約名を残す
-（設計書 01-12「型付け規則」）。
+（設計書 01-12「Typing rules」）。
 -/
 
 namespace Benitoite.Release
@@ -376,7 +376,7 @@ theorem Exhaustive.substAt (hwf : P.WellFormed) (c : Nat) (ts' : List Ty) (es' :
 noncomputable def envSubst (c : Nat) (ts : List Ty) (es : List Eff) (Γ : List (Option Ty)) : List (Option Ty) :=
   Γ.map (Option.map (Ty.substAt c ts es))
 
-/-- 節の添字 S で具体化した操作の型は、宣言した型パラメータだけを使う（`opSig_scoped` の一般化。L30.1）。 -/
+/-- 節の添字 S で具体化した操作の型は、宣言した型パラメータだけを使う（`opSig_scoped` の一般化。設計書 01-12「Handlers」）。 -/
 theorem opSigAt_scoped (hwf : P.WellFormed) (hb : B.CoreAssumptions P) {S o sg} (h : opSigAt P B S o = some sg) :
     NamesWF sg.names sg.params ∧
     Ty.VarsInList 0 sg.tparams.length (fun _ => False) sg.params ∧

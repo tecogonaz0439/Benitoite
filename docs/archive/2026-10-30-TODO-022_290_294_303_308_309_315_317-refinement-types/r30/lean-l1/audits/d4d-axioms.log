@@ -1,0 +1,13 @@
+'Benitoite.Exchange.openRangeCovers_sound' depends on axioms: [propext, Quot.sound]
+'Benitoite.Exchange.AdmitsRule.checkOpen_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Exchange.AdmitsEntry.admitsOpen_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Exchange.openRangeAdmissionOf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpenArguments.ranges_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Exchange.CheckInput.prepare_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Exchange.CheckInput.prepare_entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckAccept.checkProgramAccepted_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+[lake-locked] wait=0s run=1s rc=0

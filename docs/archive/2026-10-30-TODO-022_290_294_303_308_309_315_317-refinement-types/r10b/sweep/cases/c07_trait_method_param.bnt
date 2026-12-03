@@ -1,0 +1,14 @@
+trait T[A]
+  function f(a: A, x: Integer{v | 0 < v}) -> Unit
+end trait
+implement T[Integer]
+  function f(a: Integer, x: Integer{v | 0 < v}) -> Unit
+    ()
+  end function
+end implement
+function bad() -> Unit
+  T.f(a: 1, x: 0)
+end function
+function main() -> Unit
+  ()
+end function

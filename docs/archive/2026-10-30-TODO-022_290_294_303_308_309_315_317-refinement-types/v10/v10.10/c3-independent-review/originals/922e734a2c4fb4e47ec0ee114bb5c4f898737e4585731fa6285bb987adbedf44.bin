@@ -1,0 +1,12 @@
+// spec: 01-07 High-impact operations (first release)
+import Benitoite.Unofficial.IO.File
+import Benitoite.Unofficial.IO.Process
+function save(path: String, text: String) -> Result[Unit, IOError]
+  return File.writeText(path: path, text: text)
+end function
+function finish() -> Unit
+  Process.exit(0)
+end function
+function main() -> Unit
+  ()
+end function

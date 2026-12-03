@@ -1,0 +1,1466 @@
+[
+  {
+    "tool": "desugarDiff",
+    "exit": 0,
+    "seconds": 0.044,
+    "bytes": 10842,
+    "sha256": "79c528677223ee3d38609350816a5e40803d102cf2d0fe389e5e001c9743b732",
+    "report": {
+      "random": {
+        "programs": {
+          "outside": 0,
+          "mismatched": 0,
+          "matched": 0,
+          "excluded": 0
+        },
+        "programElements": [],
+        "elements": [],
+        "definitions": {
+          "outside": 0,
+          "mismatched": 0,
+          "matched": 0,
+          "excluded": 0
+        },
+        "constructions": [
+          [
+            "guard",
+            0
+          ],
+          [
+            "alternatives",
+            0
+          ],
+          [
+            "alternative",
+            0
+          ],
+          [
+            "alternative: reordered binders",
+            0
+          ],
+          [
+            "guarded alternatives",
+            0
+          ],
+          [
+            "range pattern",
+            0
+          ],
+          [
+            "range pattern: negative Integer",
+            0
+          ],
+          [
+            "range pattern: Character",
+            0
+          ],
+          [
+            "list pattern: no rest",
+            0
+          ],
+          [
+            "list pattern: skip",
+            0
+          ],
+          [
+            "list pattern: bind",
+            0
+          ],
+          [
+            "list pattern: suffix",
+            0
+          ],
+          [
+            "list pattern binding",
+            0
+          ],
+          [
+            "constant reference",
+            0
+          ],
+          [
+            "constant: basic",
+            0
+          ],
+          [
+            "constant: list",
+            0
+          ],
+          [
+            "constant: record",
+            0
+          ],
+          [
+            "constant: data",
+            0
+          ],
+          [
+            "constant: nested",
+            0
+          ],
+          [
+            "constant: call argument",
+            0
+          ],
+          [
+            "constant: constructor field",
+            0
+          ],
+          [
+            "constant: list element",
+            0
+          ],
+          [
+            "constant: lambda",
+            0
+          ],
+          [
+            "constant: record update base",
+            0
+          ],
+          [
+            "constant: under local binding",
+            0
+          ],
+          [
+            "Decimal literal",
+            0
+          ],
+          [
+            "Decimal direct negation",
+            0
+          ],
+          [
+            "Decimal direct negative zero",
+            0
+          ],
+          [
+            "spread: first",
+            0
+          ],
+          [
+            "spread: middle",
+            0
+          ],
+          [
+            "spread: last",
+            0
+          ],
+          [
+            "spread: before empty",
+            0
+          ],
+          [
+            "spread: after empty",
+            0
+          ],
+          [
+            "spread: both empty",
+            0
+          ],
+          [
+            "interpolation",
+            0
+          ],
+          [
+            "interpolation: text",
+            0
+          ],
+          [
+            "interpolation: empty text",
+            0
+          ],
+          [
+            "interpolation: String",
+            0
+          ],
+          [
+            "interpolation: Integer",
+            0
+          ],
+          [
+            "interpolation: Float",
+            0
+          ],
+          [
+            "interpolation: Character",
+            0
+          ],
+          [
+            "interpolation: Boolean",
+            0
+          ],
+          [
+            "interpolation: Byte",
+            0
+          ],
+          [
+            "interpolation: Decimal",
+            0
+          ],
+          [
+            "interpolation: consecutive expressions",
+            0
+          ],
+          [
+            "interpolation: parts 0",
+            0
+          ],
+          [
+            "interpolation: parts 1",
+            0
+          ],
+          [
+            "interpolation: parts 2+",
+            0
+          ],
+          [
+            "record construction",
+            0
+          ],
+          [
+            "record construction: reordered",
+            0
+          ],
+          [
+            "record update: partial",
+            0
+          ],
+          [
+            "record update: all",
+            0
+          ],
+          [
+            "record update: reordered",
+            0
+          ],
+          [
+            "record pattern",
+            0
+          ],
+          [
+            "record pattern: partial",
+            0
+          ],
+          [
+            "record pattern: nested",
+            0
+          ],
+          [
+            "record pattern: reordered",
+            0
+          ],
+          [
+            "accessor definition",
+            0
+          ],
+          [
+            "accessor definition: polymorphic",
+            0
+          ],
+          [
+            "accessor direct: call",
+            0
+          ],
+          [
+            "accessor parenthesized: call",
+            0
+          ],
+          [
+            "accessor direct: pipe rule 1",
+            0
+          ],
+          [
+            "accessor parenthesized: pipe rule 1",
+            0
+          ],
+          [
+            "accessor direct: pipe rule 2",
+            0
+          ],
+          [
+            "accessor parenthesized: pipe rule 2",
+            0
+          ],
+          [
+            "accessor direct: placeholder",
+            0
+          ],
+          [
+            "accessor parenthesized: placeholder",
+            0
+          ],
+          [
+            "accessor direct: placeholder pipe rule 2",
+            0
+          ],
+          [
+            "accessor parenthesized: placeholder pipe rule 2",
+            0
+          ],
+          [
+            "accessor parenthesized value",
+            0
+          ]
+        ],
+        "constructionUnits": [
+          [
+            "guard",
+            0
+          ],
+          [
+            "alternatives",
+            0
+          ],
+          [
+            "alternative",
+            0
+          ],
+          [
+            "alternative: reordered binders",
+            0
+          ],
+          [
+            "guarded alternatives",
+            0
+          ],
+          [
+            "range pattern",
+            0
+          ],
+          [
+            "range pattern: negative Integer",
+            0
+          ],
+          [
+            "range pattern: Character",
+            0
+          ],
+          [
+            "list pattern: no rest",
+            0
+          ],
+          [
+            "list pattern: skip",
+            0
+          ],
+          [
+            "list pattern: bind",
+            0
+          ],
+          [
+            "list pattern: suffix",
+            0
+          ],
+          [
+            "list pattern binding",
+            0
+          ],
+          [
+            "constant reference",
+            0
+          ],
+          [
+            "constant: basic",
+            0
+          ],
+          [
+            "constant: list",
+            0
+          ],
+          [
+            "constant: record",
+            0
+          ],
+          [
+            "constant: data",
+            0
+          ],
+          [
+            "constant: nested",
+            0
+          ],
+          [
+            "constant: call argument",
+            0
+          ],
+          [
+            "constant: constructor field",
+            0
+          ],
+          [
+            "constant: list element",
+            0
+          ],
+          [
+            "constant: lambda",
+            0
+          ],
+          [
+            "constant: record update base",
+            0
+          ],
+          [
+            "constant: under local binding",
+            0
+          ],
+          [
+            "Decimal literal",
+            0
+          ],
+          [
+            "Decimal direct negation",
+            0
+          ],
+          [
+            "Decimal direct negative zero",
+            0
+          ],
+          [
+            "spread: first",
+            0
+          ],
+          [
+            "spread: middle",
+            0
+          ],
+          [
+            "spread: last",
+            0
+          ],
+          [
+            "spread: before empty",
+            0
+          ],
+          [
+            "spread: after empty",
+            0
+          ],
+          [
+            "spread: both empty",
+            0
+          ],
+          [
+            "interpolation",
+            0
+          ],
+          [
+            "interpolation: text",
+            0
+          ],
+          [
+            "interpolation: empty text",
+            0
+          ],
+          [
+            "interpolation: String",
+            0
+          ],
+          [
+            "interpolation: Integer",
+            0
+          ],
+          [
+            "interpolation: Float",
+            0
+          ],
+          [
+            "interpolation: Character",
+            0
+          ],
+          [
+            "interpolation: Boolean",
+            0
+          ],
+          [
+            "interpolation: Byte",
+            0
+          ],
+          [
+            "interpolation: Decimal",
+            0
+          ],
+          [
+            "interpolation: consecutive expressions",
+            0
+          ],
+          [
+            "interpolation: parts 0",
+            0
+          ],
+          [
+            "interpolation: parts 1",
+            0
+          ],
+          [
+            "interpolation: parts 2+",
+            0
+          ],
+          [
+            "record construction",
+            0
+          ],
+          [
+            "record construction: reordered",
+            0
+          ],
+          [
+            "record update: partial",
+            0
+          ],
+          [
+            "record update: all",
+            0
+          ],
+          [
+            "record update: reordered",
+            0
+          ],
+          [
+            "record pattern",
+            0
+          ],
+          [
+            "record pattern: partial",
+            0
+          ],
+          [
+            "record pattern: nested",
+            0
+          ],
+          [
+            "record pattern: reordered",
+            0
+          ],
+          [
+            "accessor definition",
+            0
+          ],
+          [
+            "accessor definition: polymorphic",
+            0
+          ],
+          [
+            "accessor direct: call",
+            0
+          ],
+          [
+            "accessor parenthesized: call",
+            0
+          ],
+          [
+            "accessor direct: pipe rule 1",
+            0
+          ],
+          [
+            "accessor parenthesized: pipe rule 1",
+            0
+          ],
+          [
+            "accessor direct: pipe rule 2",
+            0
+          ],
+          [
+            "accessor parenthesized: pipe rule 2",
+            0
+          ],
+          [
+            "accessor direct: placeholder",
+            0
+          ],
+          [
+            "accessor parenthesized: placeholder",
+            0
+          ],
+          [
+            "accessor direct: placeholder pipe rule 2",
+            0
+          ],
+          [
+            "accessor parenthesized: placeholder pipe rule 2",
+            0
+          ],
+          [
+            "accessor parenthesized value",
+            0
+          ]
+        ]
+      },
+      "nonTopRanges": 5,
+      "mismatches": [],
+      "golden": {
+        "programs": {
+          "outside": 0,
+          "mismatched": 0,
+          "matched": 1,
+          "excluded": 0
+        },
+        "programElements": [],
+        "elements": [],
+        "definitions": {
+          "outside": 0,
+          "mismatched": 0,
+          "matched": 1,
+          "excluded": 0
+        },
+        "constructions": [
+          [
+            "guard",
+            0
+          ],
+          [
+            "alternatives",
+            0
+          ],
+          [
+            "alternative",
+            0
+          ],
+          [
+            "alternative: reordered binders",
+            0
+          ],
+          [
+            "guarded alternatives",
+            0
+          ],
+          [
+            "range pattern",
+            0
+          ],
+          [
+            "range pattern: negative Integer",
+            0
+          ],
+          [
+            "range pattern: Character",
+            0
+          ],
+          [
+            "list pattern: no rest",
+            0
+          ],
+          [
+            "list pattern: skip",
+            0
+          ],
+          [
+            "list pattern: bind",
+            0
+          ],
+          [
+            "list pattern: suffix",
+            0
+          ],
+          [
+            "list pattern binding",
+            0
+          ],
+          [
+            "constant reference",
+            0
+          ],
+          [
+            "constant: basic",
+            0
+          ],
+          [
+            "constant: list",
+            0
+          ],
+          [
+            "constant: record",
+            0
+          ],
+          [
+            "constant: data",
+            0
+          ],
+          [
+            "constant: nested",
+            0
+          ],
+          [
+            "constant: call argument",
+            0
+          ],
+          [
+            "constant: constructor field",
+            0
+          ],
+          [
+            "constant: list element",
+            0
+          ],
+          [
+            "constant: lambda",
+            0
+          ],
+          [
+            "constant: record update base",
+            0
+          ],
+          [
+            "constant: under local binding",
+            0
+          ],
+          [
+            "Decimal literal",
+            0
+          ],
+          [
+            "Decimal direct negation",
+            0
+          ],
+          [
+            "Decimal direct negative zero",
+            0
+          ],
+          [
+            "spread: first",
+            0
+          ],
+          [
+            "spread: middle",
+            0
+          ],
+          [
+            "spread: last",
+            0
+          ],
+          [
+            "spread: before empty",
+            0
+          ],
+          [
+            "spread: after empty",
+            0
+          ],
+          [
+            "spread: both empty",
+            0
+          ],
+          [
+            "interpolation",
+            0
+          ],
+          [
+            "interpolation: text",
+            0
+          ],
+          [
+            "interpolation: empty text",
+            0
+          ],
+          [
+            "interpolation: String",
+            0
+          ],
+          [
+            "interpolation: Integer",
+            0
+          ],
+          [
+            "interpolation: Float",
+            0
+          ],
+          [
+            "interpolation: Character",
+            0
+          ],
+          [
+            "interpolation: Boolean",
+            0
+          ],
+          [
+            "interpolation: Byte",
+            0
+          ],
+          [
+            "interpolation: Decimal",
+            0
+          ],
+          [
+            "interpolation: consecutive expressions",
+            0
+          ],
+          [
+            "interpolation: parts 0",
+            0
+          ],
+          [
+            "interpolation: parts 1",
+            0
+          ],
+          [
+            "interpolation: parts 2+",
+            0
+          ],
+          [
+            "record construction",
+            0
+          ],
+          [
+            "record construction: reordered",
+            0
+          ],
+          [
+            "record update: partial",
+            0
+          ],
+          [
+            "record update: all",
+            0
+          ],
+          [
+            "record update: reordered",
+            0
+          ],
+          [
+            "record pattern",
+            0
+          ],
+          [
+            "record pattern: partial",
+            0
+          ],
+          [
+            "record pattern: nested",
+            0
+          ],
+          [
+            "record pattern: reordered",
+            0
+          ],
+          [
+            "accessor definition",
+            0
+          ],
+          [
+            "accessor definition: polymorphic",
+            0
+          ],
+          [
+            "accessor direct: call",
+            0
+          ],
+          [
+            "accessor parenthesized: call",
+            0
+          ],
+          [
+            "accessor direct: pipe rule 1",
+            0
+          ],
+          [
+            "accessor parenthesized: pipe rule 1",
+            0
+          ],
+          [
+            "accessor direct: pipe rule 2",
+            0
+          ],
+          [
+            "accessor parenthesized: pipe rule 2",
+            0
+          ],
+          [
+            "accessor direct: placeholder",
+            0
+          ],
+          [
+            "accessor parenthesized: placeholder",
+            0
+          ],
+          [
+            "accessor direct: placeholder pipe rule 2",
+            0
+          ],
+          [
+            "accessor parenthesized: placeholder pipe rule 2",
+            0
+          ],
+          [
+            "accessor parenthesized value",
+            0
+          ]
+        ],
+        "constructionUnits": [
+          [
+            "guard",
+            0
+          ],
+          [
+            "alternatives",
+            0
+          ],
+          [
+            "alternative",
+            0
+          ],
+          [
+            "alternative: reordered binders",
+            0
+          ],
+          [
+            "guarded alternatives",
+            0
+          ],
+          [
+            "range pattern",
+            0
+          ],
+          [
+            "range pattern: negative Integer",
+            0
+          ],
+          [
+            "range pattern: Character",
+            0
+          ],
+          [
+            "list pattern: no rest",
+            0
+          ],
+          [
+            "list pattern: skip",
+            0
+          ],
+          [
+            "list pattern: bind",
+            0
+          ],
+          [
+            "list pattern: suffix",
+            0
+          ],
+          [
+            "list pattern binding",
+            0
+          ],
+          [
+            "constant reference",
+            0
+          ],
+          [
+            "constant: basic",
+            0
+          ],
+          [
+            "constant: list",
+            0
+          ],
+          [
+            "constant: record",
+            0
+          ],
+          [
+            "constant: data",
+            0
+          ],
+          [
+            "constant: nested",
+            0
+          ],
+          [
+            "constant: call argument",
+            0
+          ],
+          [
+            "constant: constructor field",
+            0
+          ],
+          [
+            "constant: list element",
+            0
+          ],
+          [
+            "constant: lambda",
+            0
+          ],
+          [
+            "constant: record update base",
+            0
+          ],
+          [
+            "constant: under local binding",
+            0
+          ],
+          [
+            "Decimal literal",
+            0
+          ],
+          [
+            "Decimal direct negation",
+            0
+          ],
+          [
+            "Decimal direct negative zero",
+            0
+          ],
+          [
+            "spread: first",
+            0
+          ],
+          [
+            "spread: middle",
+            0
+          ],
+          [
+            "spread: last",
+            0
+          ],
+          [
+            "spread: before empty",
+            0
+          ],
+          [
+            "spread: after empty",
+            0
+          ],
+          [
+            "spread: both empty",
+            0
+          ],
+          [
+            "interpolation",
+            0
+          ],
+          [
+            "interpolation: text",
+            0
+          ],
+          [
+            "interpolation: empty text",
+            0
+          ],
+          [
+            "interpolation: String",
+            0
+          ],
+          [
+            "interpolation: Integer",
+            0
+          ],
+          [
+            "interpolation: Float",
+            0
+          ],
+          [
+            "interpolation: Character",
+            0
+          ],
+          [
+            "interpolation: Boolean",
+            0
+          ],
+          [
+            "interpolation: Byte",
+            0
+          ],
+          [
+            "interpolation: Decimal",
+            0
+          ],
+          [
+            "interpolation: consecutive expressions",
+            0
+          ],
+          [
+            "interpolation: parts 0",
+            0
+          ],
+          [
+            "interpolation: parts 1",
+            0
+          ],
+          [
+            "interpolation: parts 2+",
+            0
+          ],
+          [
+            "record construction",
+            0
+          ],
+          [
+            "record construction: reordered",
+            0
+          ],
+          [
+            "record update: partial",
+            0
+          ],
+          [
+            "record update: all",
+            0
+          ],
+          [
+            "record update: reordered",
+            0
+          ],
+          [
+            "record pattern",
+            0
+          ],
+          [
+            "record pattern: partial",
+            0
+          ],
+          [
+            "record pattern: nested",
+            0
+          ],
+          [
+            "record pattern: reordered",
+            0
+          ],
+          [
+            "accessor definition",
+            0
+          ],
+          [
+            "accessor definition: polymorphic",
+            0
+          ],
+          [
+            "accessor direct: call",
+            0
+          ],
+          [
+            "accessor parenthesized: call",
+            0
+          ],
+          [
+            "accessor direct: pipe rule 1",
+            0
+          ],
+          [
+            "accessor parenthesized: pipe rule 1",
+            0
+          ],
+          [
+            "accessor direct: pipe rule 2",
+            0
+          ],
+          [
+            "accessor parenthesized: pipe rule 2",
+            0
+          ],
+          [
+            "accessor direct: placeholder",
+            0
+          ],
+          [
+            "accessor parenthesized: placeholder",
+            0
+          ],
+          [
+            "accessor direct: placeholder pipe rule 2",
+            0
+          ],
+          [
+            "accessor parenthesized: placeholder pipe rule 2",
+            0
+          ],
+          [
+            "accessor parenthesized value",
+            0
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "tool": "builtinCheck",
+    "exit": 0,
+    "seconds": 0.055,
+    "bytes": 274,
+    "sha256": "f9749e2ce774c22448e79422da74bf77f998bce9316a31f68a15da668b533b77",
+    "report": {
+      "unconvertible": [],
+      "typeclassExcluded": [],
+      "summaryMismatchExamples": [],
+      "summaryMismatchCount": 0,
+      "summaryComparisons": 136,
+      "statePure": [],
+      "nonconvergedInputs": [],
+      "nonconvergedCount": 0,
+      "missingPrims": [],
+      "missingConstructors": [],
+      "inputs": [
+        {
+          "unconvertible": [],
+          "typeclassExcluded": [],
+          "summaryMismatches": [],
+          "summaryComparisons": 136,
+          "summariesConverged": true,
+          "statePure": [],
+          "prims": 68,
+          "name": "absolute",
+          "missingPrims": [],
+          "missingConstructors": [],
+          "group": "golden",
+          "errors": [],
+          "dataDecls": 68,
+          "converted": 68,
+          "constructors": 150
+        }
+      ],
+      "errors": [],
+      "checkedInputs": 1
+    }
+  },
+  {
+    "tool": "coverageProgramDiff",
+    "exit": 0,
+    "seconds": 0.043,
+    "bytes": 103,
+    "sha256": "2cabca4068f44c0156d92a6e914550126e488a6a74580fc9097a3ead66435f02",
+    "report": {
+      "outOfScopeExamples": [],
+      "outOfScope": 0,
+      "mismatches": [],
+      "mismatched": 0,
+      "matches": {
+        "outOfScope": 0,
+        "mismatched": 0,
+        "matched": 1,
+        "fuelExhausted": 0,
+        "cases": 1
+      },
+      "matched": 1,
+      "inputs": 1,
+      "fuelExhausted": 0,
+      "fuelExamples": [],
+      "cases": 1,
+      "bindings": {
+        "outOfScope": 0,
+        "mismatched": 0,
+        "matched": 0,
+        "fuelExhausted": 0,
+        "cases": 0
+      }
+    }
+  },
+  {
+    "tool": "surfaceCheck",
+    "exit": 0,
+    "seconds": 0.21,
+    "bytes": 1263,
+    "sha256": "34576c85a02300633e27457ada960a324e0f6e949c0772c302b1991acb5ca463",
+    "report": {
+      "unknownBuiltins": [],
+      "trustedImplementations": 12,
+      "trustedFunctions": 0,
+      "result": {
+        "ok": true
+      },
+      "recordsOk": true,
+      "preparationNanos": 49231167,
+      "input": "absolute",
+      "implementations": 0,
+      "implNamesOk": true,
+      "group": "golden",
+      "definitions": 1,
+      "definition": null,
+      "constructorsOk": true,
+      "checkNanos": [
+        120746583
+      ],
+      "atoms": [
+        {
+          "name": {
+            "value": "Log.Log",
+            "ix": {
+              "fixed": "top"
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "IO.File.Read",
+            "ix": {
+              "fixed": "top"
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "Assert.Check",
+            "ix": {
+              "fixed": "top"
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "Process.Exit",
+            "ix": {
+              "fixed": "top"
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "IO.Clock.Time",
+            "ix": {
+              "fixed": "top"
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "IO.File.Write",
+            "ix": {
+              "fixed": "top"
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "IO.Process.Run",
+            "ix": {
+              "fixed": "top"
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "IO.Console.Read",
+            "ix": {
+              "fixed": "top"
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "IO.Console.Write",
+            "ix": {
+              "fixed": "top"
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "IO.Random.Generate",
+            "ix": {
+              "fixed": "top"
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "Network.Http.Listen",
+            "ix": {
+              "fixed": "top"
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "Network.Http.Connect",
+            "ix": {
+              "fixed": "top"
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "IO.Process.Environment",
+            "ix": {
+              "fixed": "top"
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "IO.File.Read",
+            "ix": {
+              "rvar": 0
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "IO.File.Write",
+            "ix": {
+              "rvar": 0
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "Network.Http.Connect",
+            "ix": {
+              "rvar": 0
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "State",
+            "ix": {
+              "fixed": "top"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool": "surfaceCheckAll",
+    "exit": 0,
+    "seconds": 0.194,
+    "bytes": 95,
+    "sha256": "3254f1b5dfcf79b7c61223e415007b7ab9157bbc1722ed602685486b829f00f8",
+    "report": {
+      "version": 1,
+      "unknownBuiltins": {},
+      "unknownBuiltinInputs": [],
+      "tailMatches": 1,
+      "replacements": 0,
+      "q11Agrees": true,
+      "preparationErrors": [],
+      "outcomes": [
+        {
+          "unconvertiblePrims": [],
+          "q11Paths": [],
+          "nonUnitReplacements": 0,
+          "kind": "definition",
+          "input": "absolute",
+          "group": "golden",
+          "error": null,
+          "diagnosis": "classified",
+          "definition": "fn:43",
+          "category": "matched"
+        }
+      ],
+      "nonUnitReplacements": 0,
+      "nonTopRanges": 5,
+      "mismatchExamples": [],
+      "mismatchClasses": {
+        "requiresReview": 0,
+        "leanFalseRejection": 0,
+        "exporter": 0
+      },
+      "inputs": 1,
+      "implementations": 0,
+      "fullyCheckedInputs": 1,
+      "expectedTailMatch": [
+        1,
+        0
+      ],
+      "excludedInputs": 0,
+      "elapsedNanos": 152082541,
+      "definitions": 1,
+      "counts": {
+        "q11": 0,
+        "preparationFailure": 0,
+        "outOfScope": 0,
+        "mismatched": 0,
+        "matched": 1,
+        "lazyRestriction": 0
+      }
+    }
+  }
+]

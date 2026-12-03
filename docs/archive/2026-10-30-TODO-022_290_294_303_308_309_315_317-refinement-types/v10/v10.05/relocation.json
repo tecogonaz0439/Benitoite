@@ -1,0 +1,197 @@
+{
+  "product": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "product_tree": "498a7086df56c14e50801f92925781d4a398b79f",
+  "final_comparison_plan_sha256": "ed3674a6c83cc282667a44a6746a51e4badfb997f78c2cf190b17360ae3bb17f",
+  "base": "e74c93ea80f0b6d4e6aeb0cc15acdff76958c6d8",
+  "base_tree": "2ebf40e37263d6f75aa084ea3d33f5a367270be0",
+  "verified_move_tree": "71876acf5ac84a359a2c957e0297f2155edf2113",
+  "from": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types",
+  "to": "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types",
+  "moved_files": 22016,
+  "ledger": {
+    "before": {
+      "path": "scripts/check/fixtures/formal-surface-expectations.json",
+      "git_blob": "7992e03a99f6cf3c90973ea266bc8d5c464e711e",
+      "bytes": 493437,
+      "sha256": "87ff5ad103a32a1ee3a7e01bae857addf9d32c8bf0ff507cf1c5759725d1fd6e"
+    },
+    "after": {
+      "bytes": 497037,
+      "sha256": "722cd02ea94351bbe22e63a3f24d5164a5dc35f95948574f1792c6220f5138ab"
+    },
+    "rows": 524,
+    "inverse_mapping_restores_all_rows": true,
+    "relocated_references": [
+      {
+        "field": "approvals",
+        "uses": 443,
+        "before": {
+          "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50.20c/approval.md",
+          "git_blob": "e847740ecd5007c3239d748537876e0806e46b57",
+          "bytes": 9933,
+          "sha256": "bb36b5c9f4d9fcddc9e8f506fb25b405d987eb5d732fd1eca23e426820cd6e42"
+        },
+        "after": {
+          "path": "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50.20c/approval.md",
+          "bytes": 9933,
+          "sha256": "bb36b5c9f4d9fcddc9e8f506fb25b405d987eb5d732fd1eca23e426820cd6e42"
+        }
+      },
+      {
+        "field": "evidence",
+        "uses": 4,
+        "before": {
+          "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50.18a/expected-diff.md",
+          "bytes": 27103,
+          "sha256": "2892d757e7c51b5d8f7523cacc40ab558bc786803f0142acfd8acba1e4054aad",
+          "git_blob": "b3ef76d9ae1e1d1ae3b7997e2c822fdd38978441"
+        },
+        "after": {
+          "path": "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50.18a/expected-diff.md",
+          "bytes": 27508,
+          "sha256": "6c3bea6a8c6460b639766e71fc92cf64c767077bb03b45462b10233d364779be"
+        }
+      },
+      {
+        "field": "evidence",
+        "uses": 1,
+        "before": {
+          "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50.20p/evidence/fconn-4-part.redacted.json",
+          "bytes": 4497,
+          "sha256": "b88dddf93433830472c6dc3af2418f40a2004ad95c50c6842d33f8d16623b32c",
+          "git_blob": "cb18ab22293e6d3ec1d878b0c5ebc9bc43588a38"
+        },
+        "after": {
+          "path": "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50.20p/evidence/fconn-4-part.redacted.json",
+          "bytes": 4497,
+          "sha256": "b88dddf93433830472c6dc3af2418f40a2004ad95c50c6842d33f8d16623b32c"
+        }
+      },
+      {
+        "field": "evidence",
+        "uses": 1,
+        "before": {
+          "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50.20p/evidence/fconn-4-surface.json",
+          "bytes": 1827,
+          "sha256": "33b814368d265e3d934a29269875f9e8d9e9beb341f5387bb24185428e3a4831",
+          "git_blob": "66eba57bfbdadafe0cdaac6c3731aa28f5dc67d2"
+        },
+        "after": {
+          "path": "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50.20p/evidence/fconn-4-surface.json",
+          "bytes": 1827,
+          "sha256": "33b814368d265e3d934a29269875f9e8d9e9beb341f5387bb24185428e3a4831"
+        }
+      },
+      {
+        "field": "evidence",
+        "uses": 1,
+        "before": {
+          "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50.20p/evidence/fconn-4-command-0000.log",
+          "bytes": 1594,
+          "sha256": "054aad0fb82d0ed7e6f92f57ec61b0e5e1f846f883034e308c3ebff3aa0c32b1",
+          "git_blob": "87d69298d90348834fa952bd76d3125100c4358a"
+        },
+        "after": {
+          "path": "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50.20p/evidence/fconn-4-command-0000.log",
+          "bytes": 1594,
+          "sha256": "054aad0fb82d0ed7e6f92f57ec61b0e5e1f846f883034e308c3ebff3aa0c32b1"
+        }
+      }
+    ]
+  },
+  "readers": {
+    "formal_plan": {
+      "path": "scripts/check/formal_plan.py",
+      "bytes": 536871,
+      "sha256": "520e6881d15819550f079d87540416372480d10e01926dda9736d296e2e4e7cd"
+    },
+    "validated_functions": [
+      "_read",
+      "_row_key",
+      "_unique",
+      "_artifact",
+      "_file",
+      "_reference",
+      "_expected",
+      "_require_independent_surface_expectations"
+    ],
+    "rows": 524,
+    "evidence_occurrences": 1117,
+    "unique_references": 1005,
+    "independent_rows": 523,
+    "unexplained": [],
+    "syntax_actual": [
+      {
+        "path": "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.05/verify_adoption.py",
+        "bytes": 69752,
+        "sha256": "a0a7880c3a32632b7e31548b40e1853da89c44031d540a9905446677e7ce4cb4"
+      },
+      {
+        "path": "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.06/acceptance.py",
+        "bytes": 13861,
+        "sha256": "55c94558091d61f013ce409ed0c5cdce2064d0cd29d9b52694fe57092bc6fc1a"
+      },
+      {
+        "path": "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.06/candidates.py",
+        "bytes": 12653,
+        "sha256": "015624bfdae5a12f4b0f1f7d5cd6fa710be1694d82cf1ee4f23ed73a02999d52"
+      },
+      {
+        "path": "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.06/capture.py",
+        "bytes": 19151,
+        "sha256": "d046e4e3f8bf6c277e1720f51a2a66cf7a9f5226e7a5d8a8c2b3226a0aabe97f"
+      },
+      {
+        "path": "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.06/old.py",
+        "bytes": 18608,
+        "sha256": "7b82a3964f470e26b3c73515c4790ea1c6421d4bf6e05835f682e746b3b6fe39"
+      },
+      {
+        "path": "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.06/surface.py",
+        "bytes": 9013,
+        "sha256": "ee3dd46c8c846ed760f417f558b127335a8915c0a22357303055c9ec2b348d29"
+      },
+      {
+        "path": "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.06/trial.py",
+        "bytes": 10648,
+        "sha256": "55ab326099b5cf4cceb62799d77a5cccc41f7d3c63216648668c591fc216e413"
+      }
+    ],
+    "adoption_old_exists": false,
+    "adoption_new_exists": true,
+    "s10_duplicate_old_new": false
+  },
+  "links": {
+    "before": {
+      "file-found": 23017,
+      "anchor-found": 2000,
+      "not-fetched": 907,
+      "missing-target": 946,
+      "anchor-manual": 224,
+      "directory-found": 112,
+      "non-markdown-anchor-manual": 473
+    },
+    "after": {
+      "file-found": 23045,
+      "anchor-found": 2000,
+      "not-fetched": 907,
+      "missing-target": 945,
+      "anchor-manual": 224,
+      "directory-found": 112,
+      "non-markdown-anchor-manual": 473
+    },
+    "new_mapping_discrepancies": 0,
+    "parser_notes_after": [
+      {
+        "source": "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.02/audit.md",
+        "line": 2106,
+        "reason": "multiline/unbalanced Markdown target"
+      },
+      {
+        "source": "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.02/audit.md",
+        "line": 2527,
+        "reason": "multiline/unbalanced Markdown target"
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+function idInt(x: Integer) -> Integer
+  return x
+end function
+function f() -> Integer{v | 0 < v}
+  return idInt(5)
+end function
+function main() -> Unit
+  ()
+end function

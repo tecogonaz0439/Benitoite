@@ -4,7 +4,7 @@ import Benitoite.Interval.Range
 # 局所解析で使う標準宣言と出現表の保存
 
 局所位置と補助記録を変えても、元の標準宣言の同定を変えない。
-（設計書 01-12「区間解析の予算付きの式とフロー」）。
+（設計書 01-12「Budgeted expressions and flow for interval analysis」）。
 -/
 namespace Benitoite.Interval.BudgetAnalysis.CallReach
 open Benitoite.Surface Benitoite.Release

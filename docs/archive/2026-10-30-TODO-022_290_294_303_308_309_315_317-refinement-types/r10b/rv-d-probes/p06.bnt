@@ -1,0 +1,13 @@
+function need(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function f(o: Option[Integer]{x | true}) -> Unit
+  bind r <- match o with
+    case Option.Some(n) -> n
+    case Option.None -> 1
+  end match
+  need(n: r)
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,143 @@
+{
+  "base": "80e8127a4f7edff946529153b2002666cc35edc1",
+  "before": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+  "after": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "changed_paths": 2054,
+  "changed_path_status_git_sha256": "351c7ae0f2a0c8d2af92a3c6ad44dc072ad98f6f2a02a8d3a0402adbe6bf614b",
+  "source_unit_receipts_sha256": "2d47839c7bf3c42a7a199cba086aea525a832b6cc8ee00fd53c68177a05fffe0",
+  "projections": {
+    "crateTestsFixturesAndProducers": {
+      "roots": [
+        "crates"
+      ],
+      "before_paths": 5160,
+      "after_paths": 5160,
+      "common_paths": 5160,
+      "common_path_mode_and_git_object_sha256": "df6d7c14691e77b44f51db09db30f50cd694d5d6bbfb964dc42b5b4ebe9b0895",
+      "changed": []
+    },
+    "leanProject": {
+      "roots": [
+        "formal"
+      ],
+      "before_paths": 1650,
+      "after_paths": 1650,
+      "common_paths": 1650,
+      "common_path_mode_and_git_object_sha256": "22f6cb5581788142f8dbf0c0a8cee95f3cee77424d7db08c2891a17176fb6e72",
+      "changed": []
+    },
+    "fuzz": {
+      "roots": [
+        "fuzz"
+      ],
+      "before_paths": 10,
+      "after_paths": 10,
+      "common_paths": 10,
+      "common_path_mode_and_git_object_sha256": "acbbac37c7c852a0c1625822eca54b16ef2d62f3de974f7bd4a7e2397969ecee",
+      "changed": []
+    },
+    "workflowsAndFixtures": {
+      "roots": [
+        ".github",
+        ".cargo",
+        "Cargo.toml",
+        "Cargo.lock",
+        "deny.toml",
+        "rust-toolchain.toml",
+        "rustfmt.toml",
+        "clippy.toml"
+      ],
+      "before_paths": 5,
+      "after_paths": 5,
+      "common_paths": 5,
+      "common_path_mode_and_git_object_sha256": "4f84fb55ba0543fd7de08a80726f88dd40819fa3ca3d233db1e82e29ea86b31c",
+      "changed": []
+    },
+    "normativeAndReference": {
+      "roots": [
+        "docs/design",
+        "docs/ja/design",
+        "docs/reference",
+        "docs/ja/reference",
+        "docs/ja/skill"
+      ],
+      "before_paths": 106,
+      "after_paths": 106,
+      "common_paths": 106,
+      "common_path_mode_and_git_object_sha256": "5f070bf8026ac736e116c051070efdde59decf38fdc2e7f6e9b001704dd849f9",
+      "changed": []
+    },
+    "suiteAndHarness": {
+      "roots": [
+        "scripts",
+        "tools"
+      ],
+      "before_paths": 4448,
+      "after_paths": 4499,
+      "common_paths": 4447,
+      "common_path_mode_and_git_object_sha256": "d34cb816cae2068fff23d52ff4f7fe88ae55d9ee61d5a5597732b4f3e70bfa79",
+      "changed": [
+        "scripts/check/formal_plan.py",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/alerts.json",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/binary-provenance.json",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/builds/after/build.json",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/builds/before/build.json",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/candidate.json",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/case-comparison.tsv",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/comparison.json",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/execution/bundle-check.log",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/execution/driver-status",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/execution/environment.txt",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/execution/estimate.log",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/execution/import.log",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/execution/launcher.log",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/execution/operator-sources.sha256",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/execution/quick.log",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/execution/short.log",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/execution/status",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/execution/toolset-check.log",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/invocation.json",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/manifest.json",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/operator/import.sh",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/operator/ship-short.sh",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/operator/short.sh",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/operator/start-short.sh",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/profile.sh",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/publication-provenance.json",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/quick-summary.json",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/raw-index.json",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/result-manifest.json",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/results.html",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/results.md",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/section-16.2.json",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/section-16.3.json",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/section-16.4.json",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/section-16.5.json",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/section-16.6.json",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/section-16.7.json",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/section-16.8.json",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/section-16.9.json",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/section-runtime.json",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/short-estimate.json",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/variation-summary.json",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/verification-16.2.json",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/verification-16.3.json",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/verification-16.4.json",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/verification-16.5.json",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/verification-16.6.json",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/verification-16.7.json",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/verification-16.8.json",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/verification-16.9.json",
+        "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/verification-runtime.json"
+      ]
+    }
+  },
+  "empty_uncommitted_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "empty_untracked_input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "notes": [
+    "対象のGit原文をパス・モード・objectで比較した。コンパイル時のコミット識別情報は変わるためCLI/SkillのproducerはC3で採る。",
+    "見出しの探索、監視ドライバに依存する方針自己検査はC3で再実行する。",
+    "検査と短い測定の対象を変える追加資料は、改造の記録とベンチマーク結果の保管に属する。",
+    "変化がある監視ドライバを最終比較の再利用判定から除外しない。"
+  ]
+}

@@ -1,0 +1,80 @@
+diff --git a/crates/benitoite/src/typeck/context.rs b/crates/benitoite/src/typeck/context.rs
+index 45a5304d3..d5818c914 100644
+--- a/crates/benitoite/src/typeck/context.rs
++++ b/crates/benitoite/src/typeck/context.rs
+@@ -2156,8 +2156,9 @@ impl<'a, 'd> Body<'a, 'd> {
+     /// 第二相が選んだリストの要素型が外側の引数を読むなら、要素の検査にも
+     /// その引数の文脈を使う。型は第二相のセルを通じて既に全ての義務と共有する
+     /// （設計案3.4）。ここでは型を選び直さない。
+-    fn prepare_list_destination_contexts(&mut self) {
++    fn prepare_list_destination_contexts(&mut self) -> Vec<(usize, ValueCtxId, ValueCtxId)> {
+         let mut updates = Vec::new();
++        let mut moves = Vec::new();
+         for (node, elements) in &self.list_elements {
+             let Some(expression) = self.expr_types.get(*node) else {
+                 continue;
+@@ -2190,9 +2191,11 @@ impl<'a, 'd> Body<'a, 'd> {
+         }
+         for (index, context) in updates {
+             if let Some(obligation) = self.refine_obligations.get_mut(index) {
++                moves.push((index, obligation.ctx, context));
+                 obligation.ctx = context;
+             }
+         }
++        moves
+     }
+ 
+     /// 義務の型と値の項が参照する局所のうち、値の文脈に `Binding` の節として在るもの。
+@@ -3081,14 +3084,22 @@ impl<'a, 'd> Body<'a, 'd> {
+         // リストの要素型は第二相で選び、型引数・要素・リスト全体の義務が共有する。
+         // 選んだ型が外側の引数スロットを読むときの文脈だけをここで整える
+         // （Lean の `E_List` の `ValsTys`、設計案3.4）。
+-        self.prepare_list_destination_contexts();
+         // スロットの関係の型は、義務の判定の前に作る。後続の引数の義務が同じ文脈の
+         // `Arg` の型を前提にするので、表だけを後に書き換えない（signatures.md 第2節）。
++        let moves = self.prepare_list_destination_contexts();
+         self.finish_slot_values(limit);
+         // 注釈の無い通常名の束縛は、右辺の値の項との関係を局所の型に足す。続きの義務が
+         // その局所を前提にするので、義務の判定の前に文脈と出力の型をそろえる
+         // （Lean の `S.LetBindingSource.completeLetType`、lean/plan.md 第7.2.4節）。
+         self.finish_binding_values(limit);
++        for (index, original, moved) in moves {
++            let Some(obligation) = self.refine_obligations.get(index) else { continue };
++            let mut locals = Vec::new();
++            collect_ty_locals(&self.solver.zonk(&obligation.from), &mut locals);
++            if !self.locals_present_in(moved, &locals) && let Some(obligation) = self.refine_obligations.get_mut(index) {
++                obligation.ctx = original;
++            }
++        }
+         // 合流の結果を出どころとする義務（if・match・ハンドラの結果を注釈の位置へ
+         // 直接流す形）は、各出どころから同じ行き先への義務に分ける（Lean の
+         // `blockAs`・`exprAs`、lean/plan.md 第7.2.6節）。合流の型そのものは
+@@ -3113,6 +3124,11 @@ impl<'a, 'd> Body<'a, 'd> {
+             let inferred_target = matches!(obligation.to, ITy::Var(_));
+             let from = self.solver.zonk(&obligation.from);
+             let to = self.solver.zonk(&obligation.to);
++            if std::env::var_os("R50E_PRE").is_some() { eprintln!("R50E pre span={:?}
++  from_raw={:?}
++  from_fin={:?}
++  to_fin={:?}
++  value={:?}", obligation.reason.span, obligation.from, self.solver.finalize(&from, self.decls.resolved), self.solver.finalize(&to, self.decls.resolved), obligation.value); }
+             // 文脈に在るかを問う局所は、義務の型と値の項が参照するものだけである。
+             // 文脈全体の集合を作らず、参照する局所だけを探す。
+             let mut needed_locals = Vec::new();
+@@ -3482,6 +3498,16 @@ impl<'a, 'd> Body<'a, 'd> {
+                     ));
+                 return;
+             };
++            if std::env::var_os("R50E_DUMP").is_some() && (std::env::var_os("R50E_ALL").is_some() || !matches!(verdict, RefineVerdict::Accepted { .. })) {
++                eprintln!("R50E obligation span={:?}
++  from={:?}
++  to={:?}
++  value={:?}
++  narrowed_ctx={:?}
++  recorded_ctx={:?}
++  verdict={:?}", outcome.reason.span, outcome.from, outcome.to, outcome.value, narrowed.ctx, outcome.ctx, verdict);
++                for (id, t) in self.locals.iter() { let name = self.decls.resolved.bindings.get(id).map(|b| b.name.clone()); eprintln!("  local {:?} {:?} = {:?}", id, name, self.solver.finalize(t, self.decls.resolved)); }
++            }
+             match &verdict {
+                 RefineVerdict::Accepted { .. } => {}
+                 // 分解の不一致は既存の型の誤りの符号にする。同じ位置に型の流れの

@@ -1,5 +1,5 @@
-// spec: 01-02 属性（初回リリース版）
-// 06-04「期待の確認」「結果の報告」: Assert.fail は常に失敗し、文字列を示す。以後の文は評価しない。
+// spec: 01-02 Attributes (first release)
+// 06-04「Checking expectations」「Reporting results」: Assert.fail は常に失敗し、文字列を示す。以後の文は評価しない。
 import Benitoite.Unofficial.IO.Console
 
 function pick(n: Integer) -> String uses Assert.Check

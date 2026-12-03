@@ -1,0 +1,6 @@
+function probe(xs: List[Integer], f: function(value: Integer) -> Integer) -> List[Integer]{r | List.length(r) = List.length(xs) + 1}
+  return List.map(xs: xs, f: f)
+end function
+function main() -> Unit
+  ()
+end function

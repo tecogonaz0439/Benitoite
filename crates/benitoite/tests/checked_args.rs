@@ -1,4 +1,4 @@
-//! 定数引数の追加拒否と通常のCall/Resultの境界（設計書 02-05「本体の後の検査」）。
+//! 定数引数の追加拒否と通常のCall/Resultの境界（設計書 02-05「Post-body checks」）。
 // テストの失敗はpanicで表す（AGENTS.md「実装の規約」）。
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 use benitoite::diag::DiagCode as C;

@@ -1,0 +1,204 @@
+## checked_args
+test range_checked_integer_hides_all_representation_operations ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.31s
+
+## declarations
+test config_rejects_duplicate_unknown_and_incomplete_settings ... ok
+test inventory_v2_preserves_kinds_anonymous_implementations_and_opaque_boundaries ... ok
+test inventory_preserves_ranges_and_standard_signature_relationships ... ok
+test inventory_writes_refined_signatures ... ok
+test inventory_json_preserves_resolved_types_order_spans_and_input_hashes ... ok
+test inventory_json_keeps_user_key_mappings_as_strings ... ok
+test checked_lists_hide_representation_and_bind_indices_to_their_list ... ok
+test inventory_reads_refined_fields_and_aliases ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 29 filtered out; finished in 1.37s
+
+## desugar_export
+test export_refinement_variables_follow_lean_closing ... ok
+test export_refinement_predicates_match_lean_json ... ok
+test export_refinement_mapping_failure_stops ... ok
+test export_refinement_unwritable_constructor_stops ... ok
+test named::export_refined_stdlib_header_and_builtin ... ok
+test export_refined_positions_are_covered ... ok
+test named::export_generated_record_property ... ok
+test export_corpus_sample_with_refined_stdlib ... ok
+test export_checked_records_match_lean_types ... ok
+test interval::export_interval_range ... ok
+test interval::vm::export_interval_vm ... ok
+test export_interval_identity ... ok
+test export_interval_manifest ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 59 filtered out; finished in 11.83s
+
+## golden
+test golden_suite ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.58s
+
+## l21_json
+test codec_extra_key_path_escapes_untrusted_key ... ok
+test refinement_check_does_not_refine_source_before_match ... ok
+test codec_roundtrips_strict_numbers_and_relative_paths ... ok
+test refined_decode_rejects_first_failing_field ... ok
+test refined_record_decode_checks_in_order ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 1.49s
+
+## lib
+test builtins::funcs::float32::tests::classification_follows_ieee_class ... ok
+test builtins::funcs::string::tests::characters_in_follows_lean_run ... ok
+test builtins::funcs::float::tests::classification_follows_ieee_class ... ok
+test builtins::funcs::list::tests::front_getters_match_lean_reply ... ok
+test builtins::funcs::scope::tests::path_and_host_matches_follow_lean_run ... ok
+test builtins::funcs::map::tests::replace_values_keeps_keys_and_order ... ok
+test builtins::table::tests::internal_lookup_functions_supply_the_language_types_and_intrinsics ... ok
+test builtins::table::tests::table_names_parts_capabilities_and_schemes_are_consistent ... ok
+test resolve::tests::all_stdlib_sources_resolve ... ok
+test prelude::tests::composed_names_cover_standard_registrations ... ok
+test builtins::table::tests::precise_scheme_bases_match_declarations ... ok
+test builtins::table::tests::range_positioned_builtins_are_inventoried ... ok
+test builtins::table::tests::range_positioned_builtins_have_no_type_arguments ... ok
+test typeck::interval::tests::range_calls::user_range_module_alias_is_not_the_standard_declaration ... ok
+test exchange_tests::refinement_exchange_contracts_match_lean ... ok
+test typeck::scoped_calls_tests::legacy_check_stays_pure ... ok
+test typeck::effects::tests::all_standard_library_sources_are_checked_without_diagnostics ... ok
+test ir::desugar::tests::all_stdlib_sources_and_module_definition_order_and_names ... ok
+test typeck::scoped_calls_tests::legacy_check_path_in_range_variable_index ... ok
+test pipeline::tests::cli_entry_checks_reachable_standard_bodies_only ... ok
+test typeck::tests::refine_check::field_links_preserve_nested_generic_binders ... ok
+test typeck::tests::refinement::bytes_string_length_signatures_match_lean ... ok
+test typeck::tests::refine_check::field_links_require_an_observable_scrutinee ... ok
+test typeck::tests::refine_check::field_links_remain_in_the_successful_arm ... ok
+test typeck::tests::refinement::float_class_names_map_one_to_one ... ok
+test typeck::tests::refinement::checked_names_denote_lean_refined_types ... ok
+test typeck::tests::refinement::collision_names_point_to_refined_definitions ... ok
+test typeck::tests::refine_check::field_links_stop_at_alternatives_and_list_patterns ... ok
+test typeck::tests::refinement::from_characters_signature_matches_lean ... ok
+test typeck::tests::refinement::front_getter_signature_matches_lean ... ok
+test typeck::tests::refinement::list_append_signature_matches_lean ... ok
+test typeck::tests::refinement::list_length_relation_signatures_match_lean ... ok
+test typeck::tests::refinement::list_map_filter_signatures_match_lean ... ok
+test typeck::tests::refinement::list_length_signature_and_local_return_certificate ... ok
+test typeck::tests::refinement::map_set_higher_signatures_match_lean ... ok
+test typeck::tests::refinement::path_matches_literal_absolute_pattern_maps_to_member ... ok
+test typeck::tests::refinement::map_set_list_conversions_match_lean ... ok
+test typeck::tests::refinement::map_size_relation_signatures_match_lean ... ok
+test typeck::tests::refinement::precise_builtin_schemes_match_lean ... ok
+test typeck::tests::refine_check::field_relations_follow_lean ... ok
+test typeck::tests::refine_check::match_arm_facts_follow_lean ... ok
+test typeck::tests::refinement::private_front_getter_is_not_callable ... ok
+test typeck::tests::refinement::precise_builtin_empty_tail_through_map_preserves_inference ... ok
+test typeck::tests::refinement::private_replace_values_is_not_callable ... ok
+test typeck::tests::refinement::precise_builtin_constructor_facts_are_used ... ok
+test typeck::tests::refinement::relative_path_pattern_in_refinement_is_rejected ... ok
+test typeck::scoped_calls_tests::legacy_check_path_rejects_relative_literal ... ok
+test typeck::tests::refinement::public_projections_follow_lean_rows ... ok
+test typeck::tests::refinement::replace_values_signature_matches_lean ... ok
+test typeck::tests::refinement::range_projection_signatures_match_lean ... ok
+test typeck::tests::refinement::set_size_relation_signatures_match_lean ... ok
+test typeck::tests::refinement::replace_values_rejects_filtered_values ... ok
+test typeck::tests::variance::inferred_variances_verify ... ok
+test typeck::tests::refinement::user_option_testers_in_refinements_remain_rejected ... ok
+test typeck::tests::trust_boundary::refined_record_decode_postprocess_checks ... ok
+test typeck::interval::tests::range_calls::range_projection_preserves_original_binding_and_distinct_nested_origins ... ok
+test typeck::interval::tests::range_calls::range_projection_matches_lean_bounds_and_following_arithmetic ... ok
+test typeck::tests::refinement::range_checked_records_match_lean_predicates ... ok
+test typeck::scoped_calls_tests::legacy_check_path_in_rejects_based_bound ... ok
+test typeck::tests::refinement::float_classification_results_follow_lean_rows ... ok
+test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 2098 filtered out; finished in 3.33s
+
+## property_library
+test maximum_work_budget_advances_skip_sequences_without_stack_growth ... ignored, long: drives the public maxShrinkWork upper bound of 1000000
+test handwritten_whole_condition_generator_rechecks ... ok
+test refine_shrinker_skips_failing_candidates ... ok
+test bounded_shrinkers_keep_refinements ... ok
+test bounded_generators_meet_their_refinements ... ok
+test inclusive_integers_finite_floats_unicode_and_empty_containers ... ok
+test builtin_shrinkers_have_ordered_distinct_candidates ... ok
+test configuration_is_validated_before_any_callback ... ok
+test refined_roundtrip_holds_for_generated_values ... ok
+test shrink_steps_preserve_single_transitions_and_defer_callbacks ... ok
+test shrinking_preserves_messages_counts_all_candidates_and_replays ... ok
+test work_budget_counts_generation_continuations_and_trials_without_peeking ... ok
+test refined_generator_shapes_typecheck ... ok
+test deeply_composed_skip_sequences_advance_without_stack_growth ... ok
+test result: ok. 13 passed; 0 failed; 1 ignored; 0 measured; 9 filtered out; finished in 8.10s
+
+## reference_examples
+test code_examples_in_the_language_reference_behave_as_written ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.30s
+
+## refinement_domains
+test and_condition_boundaries_follow_lean_entry ... ok
+test characters_in_branches_follow_lean_rows ... ok
+test list_length_precise_result_positions ... ok
+test list_append_closing_rows_follow_lean_entry ... ok
+test float_classification_branches_follow_lean_rows ... ok
+test from_characters_conversion_follows_lean_rows ... ok
+test list_head_tail_append_precise_results ... ok
+test map_set_from_list_type_argument_inference ... ok
+test list_map_filter_bodies_check_as_user_definitions ... ok
+test bytes_string_length_relations_follow_lean_entry ... ok
+test list_literal_lengths_follow_lean_entry ... ok
+test o124_integer_widths_and_signs ... ok
+test list_map_filter_precise_results ... ok
+test map_set_list_conversion_contracts ... ok
+test expected_branch_merges_keep_nonempty_type_arguments ... ok
+test o126_character_value_range ... ok
+test o127_string_character_range ... ok
+test o128_float_and_float32 ... ok
+test o125_byte_value_range ... ok
+test map_set_higher_precise_results ... ok
+test o129_decimal_range_and_comparison ... ok
+test o130_string_lengths ... ok
+test o132_bytes_length ... ok
+test o131_list_length ... ok
+test o134_set_size_and_invariance ... ok
+test o135_record_fields_and_whole_condition ... ok
+test o137_arithmetic_contracts ... ok
+test o133_map_size_and_variance ... ok
+test list_length_relations_follow_lean_entry ... ok
+test list_at_calls_follow_lean_entry ... ok
+test o143_same_length_index_is_usable ... ok
+test o144_logic_measure_and_target_membership ... ok
+test range_get_matches_the_retained_list_index ... ok
+test o140_higher_order_contracts ... ok
+test map_size_relations_match_lean_entry ... ok
+test range_integer_boundaries_and_error_show_are_preserved ... ok
+test range_get_from_calls_follow_lean_entry ... ok
+test range_checked_projection_facts_follow_lean_entry ... ok
+test range_checked_annotations_follow_lean_entry ... ok
+test safe_list_access_returns_the_selected_element ... ok
+test range_get_from_projection_rows_follow_lean_entry ... ok
+test range_checked_type_positions_follow_lean_entry ... ok
+test range_public_projection_parameters_follow_lean_entry ... ok
+test scope_matches_branches_follow_lean_rows ... ok
+test o142_nonempty_list_is_usable ... ok
+test o167_inference_restrictions_and_their_contrasts ... ok
+test set_size_relations_match_lean_entry ... ok
+test value_arguments_instantiate_dependent_calls ... ok
+test range_public_projection_annotations_follow_lean_entry ... ok
+test result: ok. 49 passed; 0 failed; 0 ignored; 0 measured; 30 filtered out; finished in 13.83s
+
+## runtime_builtins
+test map_and_set_standard_traits_show_combine_and_empty ... ok
+test map_set_map_filter_callbacks_keep_key_order ... ok
+test checked_lists_share_elements_and_map_effects_in_order ... ok
+test checked_lists_preserve_inputs_and_error_boundaries ... ok
+test map_and_set_source_functions_call_in_key_order_once_and_use_the_results ... ok
+test list_map_filter_callbacks_run_once_in_order ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 29 filtered out; finished in 7.47s
+
+## scoped_calls
+test legacy_relative_dynamic_input_is_invalid_target ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 68 filtered out; finished in 1.37s
+
+## stdlib_doc_examples
+test standard_doc_examples_behave_as_written ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.56s
+
+## property_library（長い試験の代わりの行）
+test unknown_continuation_at_exact_budget_reports_limit ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.38s
+
+## lib（R40.27 で行の名前とコメントを直した二つの試験）
+test typeck::tests::refinement::inferred_type_arguments_follow_result_variance ... ok
+test typeck::tests::refine_check::layers_follow_sources_after_cores ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 2156 filtered out; finished in 4.03s

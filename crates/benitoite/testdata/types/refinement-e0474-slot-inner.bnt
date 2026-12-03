@@ -1,0 +1,7 @@
+function wrap(n: Integer) -> List[Integer{v | v = n}]
+  return [n]
+end function
+function main() -> Unit
+  bind xs <- 5 |> wrap()
+  ()
+end function

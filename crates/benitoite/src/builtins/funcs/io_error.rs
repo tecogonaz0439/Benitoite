@@ -1,4 +1,4 @@
-//! IO の失敗のメッセージと種類（設計書 01-07「IO の失敗」、01-09「IO の失敗の種類」）。
+//! IO の失敗のメッセージと種類（設計書 01-07「IO failures」、01-09「Kinds of IO failures」）。
 
 use crate::builtins::iface::{BuiltinDecl, builtin};
 use crate::runtime::Stop;

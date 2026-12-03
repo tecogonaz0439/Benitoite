@@ -1,0 +1,9 @@
+function exercise() -> List[List[Integer]]
+ bind x1 <- List.append(xs: [0], x: 1)
+ bind final <- x1
+ bind out: List[List[Integer]{r | List.length(r) = 3}] <- [final]
+ return out
+end function
+function main() -> Unit
+  ()
+end function

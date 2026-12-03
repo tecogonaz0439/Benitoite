@@ -6,7 +6,7 @@ import Benitoite.Release.TypeComposition
 # 型と行の一般の代入
 
 行の有限列の外を恒等像で補い、型変数の像と合わせて同時に置き換える。
-束縛と合成の規則は、設計書 01-12「コア計算と脱糖」に対応する。
+束縛と合成の規則は、設計書 01-12「Core calculus and desugaring」に対応する。
 -/
 
 namespace Benitoite.Release

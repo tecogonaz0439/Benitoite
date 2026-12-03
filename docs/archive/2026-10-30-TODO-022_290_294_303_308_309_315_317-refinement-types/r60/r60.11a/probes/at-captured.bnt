@@ -1,0 +1,17 @@
+import Benitoite.Unofficial.Scope
+function sample(bases: Scope.PathBases, input: String) -> String
+ bind checked <- Scope.checkPathInAt(bases: bases, pattern: "{root}/a", path: input)
+ return match checked with
+ case Result.Ok(value) -> invoke(action: lambda() -> String
+ bind captured <- value
+ return Scope.pathInValue(path: captured)
+ end lambda)
+ case Result.Error(_) -> "missing"
+ end match
+end function
+function invoke(action: function() -> String) -> String
+ return action()
+end function
+function main() -> Unit
+ ()
+end function

@@ -1,0 +1,134 @@
+{
+  "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.26/probes/recovery.bnt": {
+    "before": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0401\",\"message\":\"mismatched types\",\"primary\":{\"file\":\"<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.26/probes/recovery.bnt\",\"start\":{\"line\":6,\"column\":23,\"offset\":111},\"end\":{\"line\":6,\"column\":26,\"offset\":114},\"label\":\"expected `Integer`, found `String`\"},\"secondary\":[{\"file\":\"<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.26/probes/recovery.bnt\",\"start\":{\"line\":2,\"column\":8,\"offset\":19},\"end\":{\"line\":2,\"column\":15,\"offset\":26},\"label\":\"expected because of this\"}],\"notes\":[\"the value must match the type of the field `low`\"],\"helps\":[]}\n"
+    },
+    "after": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0401\",\"message\":\"mismatched types\",\"primary\":{\"file\":\"<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.26/probes/recovery.bnt\",\"start\":{\"line\":6,\"column\":23,\"offset\":111},\"end\":{\"line\":6,\"column\":26,\"offset\":114},\"label\":\"expected `Integer`, found `String`\"},\"secondary\":[{\"file\":\"<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.26/probes/recovery.bnt\",\"start\":{\"line\":2,\"column\":8,\"offset\":19},\"end\":{\"line\":2,\"column\":15,\"offset\":26},\"label\":\"expected because of this\"}],\"notes\":[\"the value must match the type of the field `low`\"],\"helps\":[]}\n{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0401\",\"message\":\"mismatched types\",\"primary\":{\"file\":\"<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.26/probes/recovery.bnt\",\"start\":{\"line\":6,\"column\":34,\"offset\":122},\"end\":{\"line\":6,\"column\":38,\"offset\":126},\"label\":\"expected `Integer`, found `Boolean`\"},\"secondary\":[{\"file\":\"<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.26/probes/recovery.bnt\",\"start\":{\"line\":3,\"column\":9,\"offset\":35},\"end\":{\"line\":3,\"column\":30,\"offset\":56},\"label\":\"expected because of this\"}],\"notes\":[\"the value must match the type of the field `high`\"],\"helps\":[]}\n"
+    }
+  },
+  "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.42/probes/f1.bnt": {
+    "before": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "after": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0474\",\"message\":\"the refinement condition is not satisfied\",\"primary\":{\"file\":\"<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.42/probes/f1.bnt\",\"start\":{\"line\":11,\"column\":13,\"offset\":241},\"end\":{\"line\":11,\"column\":31,\"offset\":259},\"label\":\"\"},\"secondary\":[],\"notes\":[],\"helps\":[]}\n"
+    }
+  },
+  "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.42/probes/f1r.bnt": {
+    "before": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "after": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0401\",\"message\":\"mismatched types\",\"primary\":{\"file\":\"<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.42/probes/f1r.bnt\",\"start\":{\"line\":7,\"column\":12,\"offset\":174},\"end\":{\"line\":7,\"column\":29,\"offset\":191},\"label\":\"expected `Reference[Integer]`, found `Reference[Integer{v | 0 < v}]`\"},\"secondary\":[],\"notes\":[],\"helps\":[]}\n"
+    }
+  },
+  "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.42/probes/f2.bnt": {
+    "before": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "after": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0474\",\"message\":\"the refinement condition is not satisfied\",\"primary\":{\"file\":\"<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.42/probes/f2.bnt\",\"start\":{\"line\":15,\"column\":15,\"offset\":363},\"end\":{\"line\":15,\"column\":19,\"offset\":367},\"label\":\"\"},\"secondary\":[],\"notes\":[],\"helps\":[]}\n"
+    }
+  },
+  "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.42/probes/f3.bnt": {
+    "before": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "after": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0401\",\"message\":\"mismatched types\",\"primary\":{\"file\":\"<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.42/probes/f3.bnt\",\"start\":{\"line\":7,\"column\":32,\"offset\":124},\"end\":{\"line\":7,\"column\":37,\"offset\":129},\"label\":\"expected `Integer`, found `Boolean`\"},\"secondary\":[{\"file\":\"<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.42/probes/f3.bnt\",\"start\":{\"line\":3,\"column\":9,\"offset\":35},\"end\":{\"line\":3,\"column\":30,\"offset\":56},\"label\":\"expected because of this\"}],\"notes\":[\"the value must match the type of the field `high`\"],\"helps\":[]}\n"
+    }
+  },
+  "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.42/probes/f3u.bnt": {
+    "before": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "after": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0401\",\"message\":\"mismatched types\",\"primary\":{\"file\":\"<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.42/probes/f3u.bnt\",\"start\":{\"line\":8,\"column\":29,\"offset\":155},\"end\":{\"line\":8,\"column\":34,\"offset\":160},\"label\":\"expected `Integer`, found `Boolean`\"},\"secondary\":[{\"file\":\"<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.42/probes/f3u.bnt\",\"start\":{\"line\":3,\"column\":9,\"offset\":35},\"end\":{\"line\":3,\"column\":30,\"offset\":56},\"label\":\"expected because of this\"}],\"notes\":[\"the value must match the type of the field `high`\"],\"helps\":[]}\n"
+    }
+  },
+  "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.42/probes/f4.bnt": {
+    "before": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "after": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0401\",\"message\":\"mismatched types\",\"primary\":{\"file\":\"<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.42/probes/f4.bnt\",\"start\":{\"line\":4,\"column\":10,\"offset\":100},\"end\":{\"line\":4,\"column\":11,\"offset\":101},\"label\":\"expected `Set[Integer]`, found `Set[Integer{v | 0 < v}]`\"},\"secondary\":[],\"notes\":[],\"helps\":[]}\n"
+    }
+  },
+  "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.42/probes/f4m.bnt": {
+    "before": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "after": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0401\",\"message\":\"mismatched types\",\"primary\":{\"file\":\"<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.42/probes/f4m.bnt\",\"start\":{\"line\":4,\"column\":10,\"offset\":118},\"end\":{\"line\":4,\"column\":11,\"offset\":119},\"label\":\"expected `Map[Integer, Integer]`, found `Map[Integer{v | 0 < v}, Integer]`\"},\"secondary\":[],\"notes\":[],\"helps\":[]}\n"
+    }
+  },
+  "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.42/probes/f5.bnt": {
+    "before": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "after": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0401\",\"message\":\"mismatched types\",\"primary\":{\"file\":\"<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.42/probes/f5.bnt\",\"start\":{\"line\":7,\"column\":24,\"offset\":177},\"end\":{\"line\":7,\"column\":30,\"offset\":183},\"label\":\"expected `Set[Integer]`, found `Set[Integer{v | 0 < v}]`\"},\"secondary\":[],\"notes\":[],\"helps\":[]}\n"
+    }
+  },
+  "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.42/probes/f5c.bnt": {
+    "before": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0705\",\"message\":\"`Integer{v | 0 < v}` does not implement `Show`\",\"primary\":{\"file\":\"<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.42/probes/f5c.bnt\",\"start\":{\"line\":7,\"column\":19,\"offset\":172},\"end\":{\"line\":7,\"column\":25,\"offset\":178},\"label\":\"`Show` is required here\"},\"secondary\":[],\"notes\":[],\"helps\":[{\"message\":\"implement Trait.Show or convert the error with Result.mapError\",\"edits\":[]}]}\n"
+    },
+    "after": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0401\",\"message\":\"mismatched types\",\"primary\":{\"file\":\"<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.42/probes/f5c.bnt\",\"start\":{\"line\":7,\"column\":19,\"offset\":172},\"end\":{\"line\":7,\"column\":25,\"offset\":178},\"label\":\"expected `Set[Integer]`, found `Set[Integer{v | 0 < v}]`\"},\"secondary\":[],\"notes\":[],\"helps\":[]}\n"
+    }
+  },
+  "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.42/probes/f6.bnt": {
+    "before": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "after": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0442\",\"message\":\"`try` cannot return an error of type `Integer` from a function that returns errors of type `Integer{v | 0 < v}`\",\"primary\":{\"file\":\"<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.42/probes/f6.bnt\",\"start\":{\"line\":17,\"column\":13,\"offset\":330},\"end\":{\"line\":17,\"column\":28,\"offset\":345},\"label\":\"\"},\"secondary\":[],\"notes\":[\"the function returns `Result[Unit, Integer{v | 0 < v}]`\"],\"helps\":[{\"message\":\"convert the error with `Result.mapError` before `try`\",\"edits\":[]}]}\n"
+    }
+  }
+}

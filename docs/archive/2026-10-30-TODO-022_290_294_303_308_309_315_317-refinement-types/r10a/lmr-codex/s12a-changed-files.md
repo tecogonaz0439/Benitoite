@@ -1,0 +1,27 @@
+# 段12aの形式化の変更ファイル
+
+- `formal/Benitoite.lean`
+- `formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean`
+- `formal/Benitoite/Release/Refinement/Surface/ClauseNormalTransport.lean`
+- `formal/Benitoite/Release/Refinement/Surface/ClauseRangeContext.lean`
+- `formal/Benitoite/Release/Refinement/Surface/ClauseRangeExamples.lean`
+- `formal/Benitoite/Release/Refinement/Surface/ClauseRangeExchange.lean`
+- `formal/Benitoite/Release/Refinement/Surface/ClauseRangesDesugar.lean`
+- `formal/Benitoite/Release/Refinement/Surface/Examples.lean`
+- `formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean`
+- `formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean`
+- `formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean`
+- `formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean`
+- `formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean`
+- `formal/Benitoite/Release/Refinement/Surface/OperationRangeExamples.lean`
+- `formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean`
+- `formal/Benitoite/Release/Refinement/Surface/Program.lean`
+- `formal/Benitoite/Release/Refinement/Surface/Property1Calls.lean`
+- `formal/Benitoite/Release/Refinement/Surface/Rules.lean`
+- `formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean`
+- `formal/Benitoite/Release/Refinement/Surface/Theorems.lean`
+- `formal/Benitoite/Release/Refinement/SurfaceMainExamples.lean`
+- `formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean`
+- `formal/Benitoite/Release/Refinement/SurfaceTargetObservedExamples.lean`
+- `formal/Benitoite/Release/Refinement/SurfaceTargetReachExamples.lean`
+- `formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean`

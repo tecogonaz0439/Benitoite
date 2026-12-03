@@ -1,5 +1,5 @@
-//! `Decimal` の値の表現と算術（設計書 01-04「Decimal（初回リリース版）」）。
-//! 算術はクレートを使わずにこのファイルの中で行う（設計書 00-03「自作する部分と既存の OSS を使う部分」）。
+//! `Decimal` の値の表現と算術（設計書 01-04「Decimal (first release)」）。
+//! 算術はクレートを使わずにこのファイルの中で行う（設計書 00-03「In-house components versus existing OSS」）。
 
 /// 小数の桁数の上限（01-04）。
 pub const MAX_SCALE: u8 = 28;
@@ -15,7 +15,7 @@ pub struct Decimal {
     scale: u8,
 }
 
-/// 丸め方。prelude の型 `RoundingMode` の構成子と一対一に対応する（01-04「Decimal（初回リリース版）」）。
+/// 丸め方。prelude の型 `RoundingMode` の構成子と一対一に対応する（01-04「Decimal (first release)」）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum DecimalRounding {
     HalfToEven,
@@ -133,7 +133,7 @@ impl Decimal {
         let minimum = self.scale.saturating_sub(other.scale);
         let mut rounded = None;
         // 余りから一桁ずつ求める。仮数に収まる候補だけを保持し、282 bit になりうる
-        // 分子の一括の拡大を避ける（設計書 01-04「Decimal（初回リリース版）」）。
+        // 分子の一括の拡大を避ける（設計書 01-04「Decimal (first release)」）。
         for scale in 0..=MAX_SCALE {
             if quotient > Wide::LIMIT {
                 break;
@@ -271,7 +271,7 @@ impl Decimal {
 }
 
 // 算術の中間値だけに使う符号なし 256 bit。公開の Decimal の不変条件は make で検査する
-// （設計書 01-04「Decimal（初回リリース版）」）。
+// （設計書 01-04「Decimal (first release)」）。
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 struct Wide {
     hi: u128,

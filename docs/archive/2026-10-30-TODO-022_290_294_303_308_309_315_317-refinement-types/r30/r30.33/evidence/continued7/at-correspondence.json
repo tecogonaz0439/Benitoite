@@ -1,0 +1,1491 @@
+[
+  {
+    "name": "absolute",
+    "definitions": 1,
+    "atOccurrences": 1,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [
+      {
+        "checkAt": {
+          "kind": "path",
+          "name": "Scope.PathIn",
+          "result": {
+            "owner": "Result",
+            "ok": "Result.Ok",
+            "error": "Result.Error",
+            "errorType": "Scope.ScopeError"
+          },
+          "bases": {
+            "var": {
+              "index": 2
+            }
+          },
+          "pattern": {
+            "var": {
+              "index": 1
+            }
+          },
+          "input": {
+            "var": {
+              "index": 0
+            }
+          },
+          "index": {
+            "fixed": {
+              "path": {
+                "exact": [
+                  "data",
+                  "a"
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "matched": true
+  },
+  {
+    "name": "based",
+    "definitions": 1,
+    "atOccurrences": 1,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [
+      {
+        "checkAt": {
+          "kind": "path",
+          "name": "Scope.PathIn",
+          "result": {
+            "owner": "Result",
+            "ok": "Result.Ok",
+            "error": "Result.Error",
+            "errorType": "Scope.ScopeError"
+          },
+          "bases": {
+            "var": {
+              "index": 2
+            }
+          },
+          "pattern": {
+            "var": {
+              "index": 1
+            }
+          },
+          "input": {
+            "var": {
+              "index": 0
+            }
+          },
+          "index": {
+            "fixed": {
+              "based": {
+                "base": "root",
+                "pattern": {
+                  "exact": [
+                    "a"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "matched": true
+  },
+  {
+    "name": "secrets",
+    "definitions": 1,
+    "atOccurrences": 1,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [
+      {
+        "checkAt": {
+          "kind": "path",
+          "name": "Scope.PathIn",
+          "result": {
+            "owner": "Result",
+            "ok": "Result.Ok",
+            "error": "Result.Error",
+            "errorType": "Scope.ScopeError"
+          },
+          "bases": {
+            "var": {
+              "index": 2
+            }
+          },
+          "pattern": {
+            "var": {
+              "index": 1
+            }
+          },
+          "input": {
+            "var": {
+              "index": 0
+            }
+          },
+          "index": {
+            "fixed": "secrets"
+          }
+        }
+      }
+    ],
+    "matched": true
+  },
+  {
+    "name": "based-projection",
+    "definitions": 1,
+    "atOccurrences": 1,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [
+      {
+        "checkAt": {
+          "kind": "path",
+          "name": "Scope.PathIn",
+          "result": {
+            "owner": "Result",
+            "ok": "Result.Ok",
+            "error": "Result.Error",
+            "errorType": "Scope.ScopeError"
+          },
+          "bases": {
+            "var": {
+              "index": 2
+            }
+          },
+          "pattern": {
+            "var": {
+              "index": 1
+            }
+          },
+          "input": {
+            "var": {
+              "index": 0
+            }
+          },
+          "index": {
+            "fixed": {
+              "based": {
+                "base": "root",
+                "pattern": {
+                  "exact": [
+                    "a"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "matched": true
+  },
+  {
+    "name": "with-at-value",
+    "definitions": 2,
+    "atOccurrences": 1,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [
+      {
+        "checkAt": {
+          "kind": "path",
+          "name": "Scope.PathIn",
+          "result": {
+            "owner": "Result",
+            "ok": "Result.Ok",
+            "error": "Result.Error",
+            "errorType": "Scope.ScopeError"
+          },
+          "bases": {
+            "var": {
+              "index": 2
+            }
+          },
+          "pattern": {
+            "var": {
+              "index": 1
+            }
+          },
+          "input": {
+            "var": {
+              "index": 0
+            }
+          },
+          "index": {
+            "fixed": {
+              "based": {
+                "base": "cwd",
+                "pattern": {
+                  "tree": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "matched": true
+  },
+  {
+    "name": "range-variable",
+    "definitions": 1,
+    "atOccurrences": 1,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [
+      {
+        "checkAt": {
+          "kind": "path",
+          "name": "Scope.PathIn",
+          "result": {
+            "owner": "Result",
+            "ok": "Result.Ok",
+            "error": "Result.Error",
+            "errorType": "Scope.ScopeError"
+          },
+          "bases": {
+            "var": {
+              "index": 2
+            }
+          },
+          "pattern": {
+            "var": {
+              "index": 1
+            }
+          },
+          "input": {
+            "var": {
+              "index": 0
+            }
+          },
+          "index": {
+            "rvar": 0
+          }
+        }
+      }
+    ],
+    "matched": true
+  },
+  {
+    "name": "range-minimal",
+    "definitions": 1,
+    "atOccurrences": 1,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [
+      {
+        "checkAt": {
+          "kind": "path",
+          "name": "Scope.PathIn",
+          "result": {
+            "owner": "Result",
+            "ok": "Result.Ok",
+            "error": "Result.Error",
+            "errorType": "Scope.ScopeError"
+          },
+          "bases": {
+            "var": {
+              "index": 2
+            }
+          },
+          "pattern": {
+            "var": {
+              "index": 1
+            }
+          },
+          "input": {
+            "var": {
+              "index": 0
+            }
+          },
+          "index": {
+            "rvar": 0
+          }
+        }
+      }
+    ],
+    "matched": true
+  },
+  {
+    "name": "range-header",
+    "definitions": 2,
+    "atOccurrences": 0,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [],
+    "matched": true
+  },
+  {
+    "name": "based-widen",
+    "definitions": 1,
+    "atOccurrences": 1,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [
+      {
+        "checkAt": {
+          "kind": "path",
+          "name": "Scope.PathIn",
+          "result": {
+            "owner": "Result",
+            "ok": "Result.Ok",
+            "error": "Result.Error",
+            "errorType": "Scope.ScopeError"
+          },
+          "bases": {
+            "var": {
+              "index": 2
+            }
+          },
+          "pattern": {
+            "var": {
+              "index": 1
+            }
+          },
+          "input": {
+            "var": {
+              "index": 0
+            }
+          },
+          "index": {
+            "fixed": {
+              "based": {
+                "base": "root",
+                "pattern": {
+                  "exact": [
+                    "a"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "matched": true
+  },
+  {
+    "name": "range-widen",
+    "definitions": 1,
+    "atOccurrences": 1,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [
+      {
+        "checkAt": {
+          "kind": "path",
+          "name": "Scope.PathIn",
+          "result": {
+            "owner": "Result",
+            "ok": "Result.Ok",
+            "error": "Result.Error",
+            "errorType": "Scope.ScopeError"
+          },
+          "bases": {
+            "var": {
+              "index": 2
+            }
+          },
+          "pattern": {
+            "var": {
+              "index": 1
+            }
+          },
+          "input": {
+            "var": {
+              "index": 0
+            }
+          },
+          "index": {
+            "rvar": 0
+          }
+        }
+      }
+    ],
+    "matched": true
+  },
+  {
+    "name": "expression-constructor",
+    "definitions": 1,
+    "atOccurrences": 1,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [
+      {
+        "checkAt": {
+          "kind": "path",
+          "name": "Scope.PathIn",
+          "result": {
+            "owner": "Result",
+            "ok": "Result.Ok",
+            "error": "Result.Error",
+            "errorType": "Scope.ScopeError"
+          },
+          "bases": {
+            "var": {
+              "index": 2
+            }
+          },
+          "pattern": {
+            "var": {
+              "index": 1
+            }
+          },
+          "input": {
+            "var": {
+              "index": 0
+            }
+          },
+          "index": {
+            "fixed": {
+              "based": {
+                "base": "root",
+                "pattern": {
+                  "exact": [
+                    "a"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "matched": true
+  },
+  {
+    "name": "expression-list",
+    "definitions": 1,
+    "atOccurrences": 1,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [
+      {
+        "checkAt": {
+          "kind": "path",
+          "name": "Scope.PathIn",
+          "result": {
+            "owner": "Result",
+            "ok": "Result.Ok",
+            "error": "Result.Error",
+            "errorType": "Scope.ScopeError"
+          },
+          "bases": {
+            "var": {
+              "index": 2
+            }
+          },
+          "pattern": {
+            "var": {
+              "index": 1
+            }
+          },
+          "input": {
+            "var": {
+              "index": 0
+            }
+          },
+          "index": {
+            "fixed": {
+              "based": {
+                "base": "root",
+                "pattern": {
+                  "exact": [
+                    "a"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "matched": true
+  },
+  {
+    "name": "expression-interpolation",
+    "definitions": 1,
+    "atOccurrences": 1,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [
+      {
+        "checkAt": {
+          "kind": "path",
+          "name": "Scope.PathIn",
+          "result": {
+            "owner": "Result",
+            "ok": "Result.Ok",
+            "error": "Result.Error",
+            "errorType": "Scope.ScopeError"
+          },
+          "bases": {
+            "var": {
+              "index": 2
+            }
+          },
+          "pattern": {
+            "var": {
+              "index": 1
+            }
+          },
+          "input": {
+            "var": {
+              "index": 0
+            }
+          },
+          "index": {
+            "fixed": {
+              "based": {
+                "base": "root",
+                "pattern": {
+                  "exact": [
+                    "a"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "matched": true
+  },
+  {
+    "name": "expression-binary",
+    "definitions": 1,
+    "atOccurrences": 1,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [
+      {
+        "checkAt": {
+          "kind": "path",
+          "name": "Scope.PathIn",
+          "result": {
+            "owner": "Result",
+            "ok": "Result.Ok",
+            "error": "Result.Error",
+            "errorType": "Scope.ScopeError"
+          },
+          "bases": {
+            "var": {
+              "index": 2
+            }
+          },
+          "pattern": {
+            "var": {
+              "index": 1
+            }
+          },
+          "input": {
+            "var": {
+              "index": 0
+            }
+          },
+          "index": {
+            "fixed": {
+              "based": {
+                "base": "root",
+                "pattern": {
+                  "exact": [
+                    "a"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "matched": true
+  },
+  {
+    "name": "expression-pipe",
+    "definitions": 1,
+    "atOccurrences": 1,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [
+      {
+        "checkAt": {
+          "kind": "path",
+          "name": "Scope.PathIn",
+          "result": {
+            "owner": "Result",
+            "ok": "Result.Ok",
+            "error": "Result.Error",
+            "errorType": "Scope.ScopeError"
+          },
+          "bases": {
+            "var": {
+              "index": 2
+            }
+          },
+          "pattern": {
+            "var": {
+              "index": 1
+            }
+          },
+          "input": {
+            "var": {
+              "index": 0
+            }
+          },
+          "index": {
+            "fixed": {
+              "based": {
+                "base": "root",
+                "pattern": {
+                  "exact": [
+                    "a"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "matched": true
+  },
+  {
+    "name": "expression-try",
+    "definitions": 1,
+    "atOccurrences": 1,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [
+      {
+        "checkAt": {
+          "kind": "path",
+          "name": "Scope.PathIn",
+          "result": {
+            "owner": "Result",
+            "ok": "Result.Ok",
+            "error": "Result.Error",
+            "errorType": "Scope.ScopeError"
+          },
+          "bases": {
+            "var": {
+              "index": 2
+            }
+          },
+          "pattern": {
+            "var": {
+              "index": 1
+            }
+          },
+          "input": {
+            "var": {
+              "index": 0
+            }
+          },
+          "index": {
+            "fixed": {
+              "based": {
+                "base": "root",
+                "pattern": {
+                  "exact": [
+                    "a"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "matched": true
+  },
+  {
+    "name": "expression-record",
+    "definitions": 2,
+    "atOccurrences": 1,
+    "knownAccessorDifferences": [
+      "Rendered.text (fn:44)"
+    ],
+    "relation": "AtDelta.core_agrees",
+    "calls": [
+      {
+        "checkAt": {
+          "kind": "path",
+          "name": "Scope.PathIn",
+          "result": {
+            "owner": "Result",
+            "ok": "Result.Ok",
+            "error": "Result.Error",
+            "errorType": "Scope.ScopeError"
+          },
+          "bases": {
+            "var": {
+              "index": 2
+            }
+          },
+          "pattern": {
+            "var": {
+              "index": 1
+            }
+          },
+          "input": {
+            "var": {
+              "index": 0
+            }
+          },
+          "index": {
+            "fixed": {
+              "based": {
+                "base": "root",
+                "pattern": {
+                  "exact": [
+                    "a"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "matched": true
+  },
+  {
+    "name": "expression-match",
+    "definitions": 1,
+    "atOccurrences": 1,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [
+      {
+        "checkAt": {
+          "kind": "path",
+          "name": "Scope.PathIn",
+          "result": {
+            "owner": "Result",
+            "ok": "Result.Ok",
+            "error": "Result.Error",
+            "errorType": "Scope.ScopeError"
+          },
+          "bases": {
+            "var": {
+              "index": 2
+            }
+          },
+          "pattern": {
+            "var": {
+              "index": 1
+            }
+          },
+          "input": {
+            "var": {
+              "index": 0
+            }
+          },
+          "index": {
+            "fixed": {
+              "based": {
+                "base": "root",
+                "pattern": {
+                  "exact": [
+                    "a"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "matched": true
+  },
+  {
+    "name": "expression-lambda",
+    "definitions": 2,
+    "atOccurrences": 1,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [
+      {
+        "checkAt": {
+          "kind": "path",
+          "name": "Scope.PathIn",
+          "result": {
+            "owner": "Result",
+            "ok": "Result.Ok",
+            "error": "Result.Error",
+            "errorType": "Scope.ScopeError"
+          },
+          "bases": {
+            "var": {
+              "index": 2
+            }
+          },
+          "pattern": {
+            "var": {
+              "index": 1
+            }
+          },
+          "input": {
+            "var": {
+              "index": 0
+            }
+          },
+          "index": {
+            "fixed": {
+              "based": {
+                "base": "root",
+                "pattern": {
+                  "exact": [
+                    "a"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "matched": true
+  },
+  {
+    "name": "clause-variable",
+    "definitions": 2,
+    "atOccurrences": 1,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [
+      {
+        "checkAt": {
+          "kind": "path",
+          "name": "Scope.PathIn",
+          "result": {
+            "owner": "Result",
+            "ok": "Result.Ok",
+            "error": "Result.Error",
+            "errorType": "Scope.ScopeError"
+          },
+          "bases": {
+            "var": {
+              "index": 2
+            }
+          },
+          "pattern": {
+            "var": {
+              "index": 1
+            }
+          },
+          "input": {
+            "var": {
+              "index": 0
+            }
+          },
+          "index": {
+            "rvar": 0
+          }
+        }
+      }
+    ],
+    "matched": true
+  },
+  {
+    "name": "different-base",
+    "definitions": 1,
+    "atOccurrences": 1,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [
+      {
+        "checkAt": {
+          "kind": "path",
+          "name": "Scope.PathIn",
+          "result": {
+            "owner": "Result",
+            "ok": "Result.Ok",
+            "error": "Result.Error",
+            "errorType": "Scope.ScopeError"
+          },
+          "bases": {
+            "var": {
+              "index": 2
+            }
+          },
+          "pattern": {
+            "var": {
+              "index": 1
+            }
+          },
+          "input": {
+            "var": {
+              "index": 0
+            }
+          },
+          "index": {
+            "fixed": {
+              "based": {
+                "base": "root",
+                "pattern": {
+                  "exact": [
+                    "a"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "matched": true
+  },
+  {
+    "name": "reverse-widen",
+    "definitions": 1,
+    "atOccurrences": 1,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [
+      {
+        "checkAt": {
+          "kind": "path",
+          "name": "Scope.PathIn",
+          "result": {
+            "owner": "Result",
+            "ok": "Result.Ok",
+            "error": "Result.Error",
+            "errorType": "Scope.ScopeError"
+          },
+          "bases": {
+            "var": {
+              "index": 2
+            }
+          },
+          "pattern": {
+            "var": {
+              "index": 1
+            }
+          },
+          "input": {
+            "var": {
+              "index": 0
+            }
+          },
+          "index": {
+            "fixed": {
+              "based": {
+                "base": "root",
+                "pattern": {
+                  "tree": []
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "matched": true
+  },
+  {
+    "name": "alias",
+    "definitions": 1,
+    "atOccurrences": 1,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [
+      {
+        "checkAt": {
+          "kind": "path",
+          "name": "Scope.PathIn",
+          "result": {
+            "owner": "Result",
+            "ok": "Result.Ok",
+            "error": "Result.Error",
+            "errorType": "Scope.ScopeError"
+          },
+          "bases": {
+            "var": {
+              "index": 2
+            }
+          },
+          "pattern": {
+            "var": {
+              "index": 1
+            }
+          },
+          "input": {
+            "var": {
+              "index": 0
+            }
+          },
+          "index": {
+            "fixed": {
+              "based": {
+                "base": "root",
+                "pattern": {
+                  "exact": [
+                    "a"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "matched": true
+  },
+  {
+    "name": "success-mismatch",
+    "definitions": 1,
+    "atOccurrences": 1,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [
+      {
+        "checkAt": {
+          "kind": "path",
+          "name": "Scope.PathIn",
+          "result": {
+            "owner": "Result",
+            "ok": "Result.Ok",
+            "error": "Result.Error",
+            "errorType": "Scope.ScopeError"
+          },
+          "bases": {
+            "var": {
+              "index": 2
+            }
+          },
+          "pattern": {
+            "var": {
+              "index": 1
+            }
+          },
+          "input": {
+            "var": {
+              "index": 0
+            }
+          },
+          "index": {
+            "fixed": {
+              "based": {
+                "base": "root",
+                "pattern": {
+                  "exact": [
+                    "a"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "matched": true
+  },
+  {
+    "name": "unknown",
+    "definitions": 1,
+    "atOccurrences": 0,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [],
+    "matched": true
+  },
+  {
+    "name": "captured",
+    "definitions": 2,
+    "atOccurrences": 1,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [
+      {
+        "checkAt": {
+          "kind": "path",
+          "name": "Scope.PathIn",
+          "result": {
+            "owner": "Result",
+            "ok": "Result.Ok",
+            "error": "Result.Error",
+            "errorType": "Scope.ScopeError"
+          },
+          "bases": {
+            "var": {
+              "index": 2
+            }
+          },
+          "pattern": {
+            "var": {
+              "index": 1
+            }
+          },
+          "input": {
+            "var": {
+              "index": 0
+            }
+          },
+          "index": {
+            "fixed": "top"
+          }
+        }
+      }
+    ],
+    "matched": true
+  },
+  {
+    "name": "clause-argument",
+    "definitions": 2,
+    "atOccurrences": 1,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [
+      {
+        "checkAt": {
+          "kind": "path",
+          "name": "Scope.PathIn",
+          "result": {
+            "owner": "Result",
+            "ok": "Result.Ok",
+            "error": "Result.Error",
+            "errorType": "Scope.ScopeError"
+          },
+          "bases": {
+            "var": {
+              "index": 2
+            }
+          },
+          "pattern": {
+            "var": {
+              "index": 1
+            }
+          },
+          "input": {
+            "var": {
+              "index": 0
+            }
+          },
+          "index": {
+            "rvar": 0
+          }
+        }
+      }
+    ],
+    "matched": true
+  },
+  {
+    "name": "range-other",
+    "definitions": 1,
+    "atOccurrences": 1,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [
+      {
+        "checkAt": {
+          "kind": "path",
+          "name": "Scope.PathIn",
+          "result": {
+            "owner": "Result",
+            "ok": "Result.Ok",
+            "error": "Result.Error",
+            "errorType": "Scope.ScopeError"
+          },
+          "bases": {
+            "var": {
+              "index": 2
+            }
+          },
+          "pattern": {
+            "var": {
+              "index": 1
+            }
+          },
+          "input": {
+            "var": {
+              "index": 0
+            }
+          },
+          "index": {
+            "rvar": 0
+          }
+        }
+      }
+    ],
+    "matched": true
+  },
+  {
+    "name": "range-fixed",
+    "definitions": 1,
+    "atOccurrences": 1,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [
+      {
+        "checkAt": {
+          "kind": "path",
+          "name": "Scope.PathIn",
+          "result": {
+            "owner": "Result",
+            "ok": "Result.Ok",
+            "error": "Result.Error",
+            "errorType": "Scope.ScopeError"
+          },
+          "bases": {
+            "var": {
+              "index": 2
+            }
+          },
+          "pattern": {
+            "var": {
+              "index": 1
+            }
+          },
+          "input": {
+            "var": {
+              "index": 0
+            }
+          },
+          "index": {
+            "rvar": 0
+          }
+        }
+      }
+    ],
+    "matched": true
+  },
+  {
+    "name": "legacy-dynamic",
+    "definitions": 1,
+    "atOccurrences": 0,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [],
+    "matched": true
+  },
+  {
+    "name": "legacy-relative",
+    "definitions": 1,
+    "atOccurrences": 0,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [],
+    "matched": true
+  },
+  {
+    "name": "legacy-widen",
+    "definitions": 1,
+    "atOccurrences": 0,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [],
+    "matched": true
+  },
+  {
+    "name": "legacy-expression",
+    "definitions": 1,
+    "atOccurrences": 0,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [],
+    "matched": true
+  },
+  {
+    "name": "budget-at-limit",
+    "definitions": 1,
+    "atOccurrences": 1,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [
+      {
+        "checkAt": {
+          "kind": "path",
+          "name": "Scope.PathIn",
+          "result": {
+            "owner": "Result",
+            "ok": "Result.Ok",
+            "error": "Result.Error",
+            "errorType": "Scope.ScopeError"
+          },
+          "bases": {
+            "var": {
+              "index": 2
+            }
+          },
+          "pattern": {
+            "var": {
+              "index": 1
+            }
+          },
+          "input": {
+            "var": {
+              "index": 0
+            }
+          },
+          "index": {
+            "fixed": {
+              "based": {
+                "base": "root",
+                "pattern": {
+                  "exact": [
+                    "a"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "matched": true
+  },
+  {
+    "name": "budget-past-limit",
+    "definitions": 1,
+    "atOccurrences": 1,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [
+      {
+        "checkAt": {
+          "kind": "path",
+          "name": "Scope.PathIn",
+          "result": {
+            "owner": "Result",
+            "ok": "Result.Ok",
+            "error": "Result.Error",
+            "errorType": "Scope.ScopeError"
+          },
+          "bases": {
+            "var": {
+              "index": 2
+            }
+          },
+          "pattern": {
+            "var": {
+              "index": 1
+            }
+          },
+          "input": {
+            "var": {
+              "index": 0
+            }
+          },
+          "index": {
+            "fixed": {
+              "based": {
+                "base": "root",
+                "pattern": {
+                  "exact": [
+                    "a"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "matched": true
+  },
+  {
+    "name": "budget-whole-inner",
+    "definitions": 2,
+    "atOccurrences": 2,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [
+      {
+        "checkAt": {
+          "kind": "path",
+          "name": "Scope.PathIn",
+          "result": {
+            "owner": "Result",
+            "ok": "Result.Ok",
+            "error": "Result.Error",
+            "errorType": "Scope.ScopeError"
+          },
+          "bases": {
+            "var": {
+              "index": 2
+            }
+          },
+          "pattern": {
+            "var": {
+              "index": 1
+            }
+          },
+          "input": {
+            "var": {
+              "index": 0
+            }
+          },
+          "index": {
+            "fixed": {
+              "based": {
+                "base": "root",
+                "pattern": {
+                  "exact": [
+                    "a"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "checkAt": {
+          "kind": "path",
+          "name": "Scope.PathIn",
+          "result": {
+            "owner": "Result",
+            "ok": "Result.Ok",
+            "error": "Result.Error",
+            "errorType": "Scope.ScopeError"
+          },
+          "bases": {
+            "var": {
+              "index": 2
+            }
+          },
+          "pattern": {
+            "var": {
+              "index": 1
+            }
+          },
+          "input": {
+            "var": {
+              "index": 0
+            }
+          },
+          "index": {
+            "fixed": {
+              "based": {
+                "base": "root",
+                "pattern": {
+                  "exact": [
+                    "a"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "matched": true
+  },
+  {
+    "name": "legacy-request",
+    "definitions": 1,
+    "atOccurrences": 0,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [],
+    "matched": true
+  }
+]

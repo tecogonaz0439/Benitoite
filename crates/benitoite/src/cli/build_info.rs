@@ -1,5 +1,5 @@
-//! ビルド時に検証・採取した情報を JSON へ写す（設計書 05-01「ソースからのビルド」、
-//! 06-01「版と対応する形式の問い合わせ」）。
+//! ビルド時に検証・採取した情報を JSON へ写す（設計書 05-01「Building from source」、
+//! 06-01「Version and supported format queries」）。
 
 use serde_json::{Value, json};
 

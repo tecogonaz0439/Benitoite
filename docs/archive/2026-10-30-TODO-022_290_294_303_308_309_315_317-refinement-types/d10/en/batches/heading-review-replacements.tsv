@@ -1,0 +1,115 @@
+path	line	parsed_chapter	chapter	before	after
+crates/benitoite/src/cli/tools/args.rs	2	06-01	06-01	`fmt` のコマンドライン（初回リリース版）	`fmt` command line (first release)
+crates/benitoite/src/cli/tools/args.rs	2	06-01	06-01	オプション	Options
+crates/benitoite/src/cli/tools/args/tests.rs	2	06-01	06-01	`fmt` のコマンドライン（初回リリース版）	`fmt` command line (first release)
+crates/benitoite/src/cli/tools/formatter/print.rs	2	06-03	06-03	複数行の文字列	Multiline strings
+crates/benitoite/src/cli/tools/formatter/roles/walk.rs	751		06-03	空の行	Blank lines
+crates/benitoite/src/cli/tools/formatter/roles/walk.rs	751		06-03	コメント	Comments
+crates/benitoite/src/cli/tools/formatter/tests.rs	2	06-03	06-03	複数行の文字列	Multiline strings
+crates/benitoite/src/cli/tools/formatter/tests.rs	2	06-03	06-03	整形の例	Formatting example
+crates/benitoite/src/cli/tools/formatter/tests.rs	2	06-03	06-03	構文の誤りがあるファイル	Files with syntax errors
+crates/benitoite/src/cli/tools/formatter/tests.rs	2	06-03	06-03	標準ライブラリのソース	Standard library source
+crates/benitoite/src/cli/tools/formatter/tests.rs	2	07-03	07-03	ほかの章が求めるテスト（初回リリース版）	Tests required by other chapters (first release)
+crates/benitoite/src/cli/tools/skill/mod.rs	2	06-06	06-06	Skill の導入（初回リリース版）	Skill installation (first release)
+crates/benitoite/src/cli/tools/skill/mod.rs	2	06-06	06-06	同梱文書の取得	Retrieving bundled documents
+crates/benitoite/src/cli/tools/test_runner/mod.rs	129		06-04	結果の報告	Reporting results
+crates/benitoite/src/diag/data.rs	11	02-01	02-01	関数の呼び出しと処理系のスタック	Function calls and the language implementation stack
+crates/benitoite/src/diag/scope_json.rs	43	01-07	01-07	閉じた範囲引数	Closed scope arguments
+crates/benitoite/src/ir/check.rs	1850	01-06	01-06	エフェクトの宣言とハンドラの型付け（初回リリース版）	Typing effect declarations and handlers (first release)
+crates/benitoite/src/ir/desugar.rs	83		01-12	ブロック	Blocks
+crates/benitoite/src/ir/desugar/effects.rs	324	01-06	01-06	エフェクトの宣言とハンドラの型付け（初回リリース版）	Typing effect declarations and handlers (first release)
+crates/benitoite/src/ir/desugar/effects.rs	392	01-06	01-06	エフェクトの宣言とハンドラの型付け（初回リリース版）	Typing effect declarations and handlers (first release)
+crates/benitoite/src/ir/desugar/exprs.rs	950	02-06	02-06	下位 IR からコード生成へ渡すもの	Passing lower IR to code generation
+crates/benitoite/src/ir/desugar/exprs.rs	1317		01-12	リストの展開	List spread
+crates/benitoite/src/pipeline.rs	2	02-01	02-01	関数の呼び出しと処理系のスタック	Function calls and the language implementation stack
+crates/benitoite/src/pipeline/proof_steps.rs	1	02-05	02-05	判定の上限と steps の計上	Decision limits and steps accounting
+crates/benitoite/src/proof/builtin/field.rs	10	01-12	01-12	篩の係数と基本操作の計上	Refinement coefficients and primitive-operation accounting
+crates/benitoite/src/proof/certificate.rs	11	01-12	01-12	篩を含むコア計算の形式化	Core calculus formalization with refinements
+crates/benitoite/src/proof/certificate.rs	229	01-12	01-12	篩を含むコア計算の形式化	Core calculus formalization with refinements
+crates/benitoite/src/proof/decide.rs	9	01-12	01-12	篩を含む表層の検査と受理	Surface checking and acceptance with refinements
+crates/benitoite/src/proof/decide.rs	14	01-12	01-12	篩を含む表層の検査と受理	Surface checking and acceptance with refinements
+crates/benitoite/src/proof/decide.rs	1269	01-12	01-12	篩の係数と基本操作の計上	Refinement coefficients and primitive-operation accounting
+crates/benitoite/src/proof/kernel/refute.rs	1	01-12	01-12	篩を含むコア計算の形式化	Core calculus formalization with refinements
+crates/benitoite/src/proof/kernel/refute.rs	11	02-01	02-01	関数の呼び出しと処理系のスタック	Function calls and the language implementation stack
+crates/benitoite/src/proof/nnf.rs	11	01-12	01-12	篩の係数と基本操作の計上	Refinement coefficients and primitive-operation accounting
+crates/benitoite/src/proof/nnf.rs	16	01-12	01-12	篩を含むコア計算の形式化	Core calculus formalization with refinements
+crates/benitoite/src/proof/nnf.rs	27	02-01	02-01	関数の呼び出しと処理系のスタック	Function calls and the language implementation stack
+crates/benitoite/src/proof/nnf.rs	550	02-01	02-01	関数の呼び出しと処理系のスタック	Function calls and the language implementation stack
+crates/benitoite/src/proof/nnf.rs	2750	07-03	07-03	長い対象と方針の自己検査	Long-running targets and policy self-tests
+crates/benitoite/src/proof/outcome.rs	10	01-12	01-12	篩を含む表層の検査と受理	Surface checking and acceptance with refinements
+crates/benitoite/src/proof/query.rs	9	01-12	01-12	篩を含む表層の検査と受理	Surface checking and acceptance with refinements
+crates/benitoite/src/proof/query.rs	129	01-12	01-12	篩を含む表層の検査と受理	Surface checking and acceptance with refinements
+crates/benitoite/src/proof/query.rs	244	01-12	01-12	篩を含む表層の検査と受理	Surface checking and acceptance with refinements
+crates/benitoite/src/proof/realize.rs	133	01-12	01-12	篩の係数と基本操作の計上	Refinement coefficients and primitive-operation accounting
+crates/benitoite/src/proof/realize.rs	413	01-12	01-12	篩の係数と基本操作の計上	Refinement coefficients and primitive-operation accounting
+crates/benitoite/src/proof/search/atoms.rs	1	01-12	01-12	篩を含むコア計算の形式化	Core calculus formalization with refinements
+crates/benitoite/src/proof/search/atoms.rs	2	01-12	01-12	篩の係数と基本操作の計上	Refinement coefficients and primitive-operation accounting
+crates/benitoite/src/proof/search/atoms.rs	606	01-12	01-12	篩の係数と基本操作の計上	Refinement coefficients and primitive-operation accounting
+crates/benitoite/src/proof/search/mod.rs	1038	01-12	01-12	篩を含むコア計算の形式化	Core calculus formalization with refinements
+crates/benitoite/src/proof/text.rs	5	01-12	01-12	篩を含む表層の検査と受理	Surface checking and acceptance with refinements
+crates/benitoite/src/proof/wide.rs	267	01-12	01-12	篩の係数と基本操作の計上	Refinement coefficients and primitive-operation accounting
+crates/benitoite/src/resolve/scope.rs	465	02-04	02-04	範囲引数の解決	Resolving scope arguments
+crates/benitoite/src/runtime/mod.rs	39		01-10	解放の失敗	Release failure
+crates/benitoite/src/runtime/report.rs	2	02-10	02-10	解放の失敗の報告	Reporting release failures
+crates/benitoite/src/runtime/report.rs	2	02-10	02-10	処理系の不具合と処理系の制限の報告	Reporting internal errors and implementation limits
+crates/benitoite/src/syntax/parser/mod.rs	740		02-03	入れ子の深さ	Nesting depth
+crates/benitoite/src/typeck/calls.rs	515	02-01	02-01	関数の呼び出しと処理系のスタック	Function calls and the language implementation stack
+crates/benitoite/src/typeck/calls.rs	1547	01-12	01-12	呼び出し	Calls
+crates/benitoite/src/typeck/calls.rs	3506	02-01	02-01	関数の呼び出しと処理系のスタック	Function calls and the language implementation stack
+crates/benitoite/src/typeck/context.rs	2290	02-05	02-05	行き先から選ぶ型引数と要素型	Destination-driven type arguments and element types
+crates/benitoite/src/typeck/context.rs	2590	02-10	02-10	診断コード	Diagnostic codes
+crates/benitoite/src/typeck/context.rs	2849	02-10	02-10	診断コード	Diagnostic codes
+crates/benitoite/src/typeck/context.rs	3610	02-05	02-05	誤りの報告と検査の継続	Error reporting and continuing checking
+crates/benitoite/src/typeck/decls.rs	1040	02-05	02-05	型とエフェクトの表現	Representation of types and effects
+crates/benitoite/src/typeck/decls.rs	1221	02-01	02-01	関数の呼び出しと処理系のスタック	Function calls and the language implementation stack
+crates/benitoite/src/typeck/decls.rs	3881	02-05	02-05	誤りの報告と検査の継続	Error reporting and continuing checking
+crates/benitoite/src/typeck/effects/handle.rs	681	01-06	01-06	エフェクトの宣言とハンドラの型付け（初回リリース版）	Typing effect declarations and handlers (first release)
+crates/benitoite/src/typeck/generate.rs	1441	02-01	02-01	関数の呼び出しと処理系のスタック	Function calls and the language implementation stack
+crates/benitoite/src/typeck/generate.rs	2185	01-12	01-12	篩の正規形と制約の読み方	Refinement normal forms and constraint interpretation
+crates/benitoite/src/typeck/refine_query.rs	14	01-12	01-12	篩の係数と基本操作の計上	Refinement coefficients and primitive-operation accounting
+crates/benitoite/src/typeck/refine_query.rs	30	01-12	01-12	篩の正規形と制約の読み方	Refinement normal forms and constraint interpretation
+crates/benitoite/src/typeck/refine_query.rs	82	01-12	01-12	篩を含む表層の検査と受理	Surface checking and acceptance with refinements
+crates/benitoite/src/typeck/refine_query.rs	125	01-12	01-12	篩を含む表層の検査と受理	Surface checking and acceptance with refinements
+crates/benitoite/src/typeck/refine_query.rs	530	01-12	01-12	篩の正規形と制約の読み方	Refinement normal forms and constraint interpretation
+crates/benitoite/src/typeck/solve.rs	85	01-06	01-06	エフェクトの宣言とハンドラの型付け（初回リリース版）	Typing effect declarations and handlers (first release)
+crates/benitoite/src/typeck/solve.rs	150	01-06	01-06	エフェクトの宣言とハンドラの型付け（初回リリース版）	Typing effect declarations and handlers (first release)
+crates/benitoite/src/typeck/solve.rs	583	01-06	01-06	エフェクトの宣言とハンドラの型付け（初回リリース版）	Typing effect declarations and handlers (first release)
+crates/benitoite/src/typeck/solve.rs	1327	01-06	01-06	エフェクトの宣言とハンドラの型付け（初回リリース版）	Typing effect declarations and handlers (first release)
+crates/benitoite/src/typeck/solve.rs	1385	01-06	01-06	エフェクトの宣言とハンドラの型付け（初回リリース版）	Typing effect declarations and handlers (first release)
+crates/benitoite/src/typeck/solve.rs	1417	01-06	01-06	エフェクトの宣言とハンドラの型付け（初回リリース版）	Typing effect declarations and handlers (first release)
+crates/benitoite/src/typeck/solve.rs	1857		02-05	制約の解決	Constraint solving
+crates/benitoite/src/typeck/solve.rs	2161	01-06	01-06	エフェクトの宣言とハンドラの型付け（初回リリース版）	Typing effect declarations and handlers (first release)
+crates/benitoite/src/typeck/solve.rs	2186	01-06	01-06	エフェクトの宣言とハンドラの型付け（初回リリース版）	Typing effect declarations and handlers (first release)
+crates/benitoite/src/typeck/solve.rs	4102	01-06	01-06	エフェクトの宣言とハンドラの型付け（初回リリース版）	Typing effect declarations and handlers (first release)
+crates/benitoite/src/typeck/solve.rs	4158	01-06	01-06	エフェクトの宣言とハンドラの型付け（初回リリース版）	Typing effect declarations and handlers (first release)
+crates/benitoite/src/typeck/solve.rs	4173	01-06	01-06	エフェクトの宣言とハンドラの型付け（初回リリース版）	Typing effect declarations and handlers (first release)
+crates/benitoite/src/typeck/solve.rs	4606	01-12	01-12	篩の正規形と制約の読み方	Refinement normal forms and constraint interpretation
+crates/benitoite/src/typeck/tests/refine_check.rs	3	01-12	01-12	篩を含む表層の検査と受理	Surface checking and acceptance with refinements
+crates/benitoite/src/typeck/tests/refine_check.rs	14122	01-12	01-12	篩を含む表層の検査と受理	Surface checking and acceptance with refinements
+crates/benitoite/src/typeck/tests/refine_check.rs	14125	06-04	06-04	結果の報告	Reporting results
+crates/benitoite/src/typeck/tests/refine_query.rs	2	01-12	01-12	篩の正規形と制約の読み方	Refinement normal forms and constraint interpretation
+crates/benitoite/src/typeck/tests/refine_query.rs	3	01-12	01-12	篩を含む表層の検査と受理	Surface checking and acceptance with refinements
+crates/benitoite/src/typeck/tests/refinement.rs	4024	01-12	01-12	リスト、ラムダ、条件分岐、match	Lists, lambdas, conditionals, and match
+crates/benitoite/src/typeck/tests/refinement.rs	4133	01-07	01-06	エフェクトの包含	Effect subsumption
+crates/benitoite/src/typeck/tests/refinement.rs	5523	01-06	01-06	エフェクトの宣言とハンドラの型付け（初回リリース版）	Typing effect declarations and handlers (first release)
+crates/benitoite/src/typeck/tests/refinement.rs	6450		02-05	誤りの報告と検査の継続	Error reporting and continuing checking
+crates/benitoite/src/typeck/text.rs	510	02-05	02-05	篩の検査の診断コード	Diagnostic codes for refinement checking
+crates/benitoite/src/typeck/text.rs	657	02-05	02-05	判定の上限と steps の計上	Decision limits and steps accounting
+crates/benitoite/src/types/mod.rs	98	01-01	01-01	Decimal リテラル（初回リリース版）	Decimal literals (first release)
+crates/benitoite/src/types/mod.rs	419	01-06	01-06	エフェクトの宣言とハンドラの型付け（初回リリース版）	Typing effect declarations and handlers (first release)
+crates/benitoite/src/types/mod.rs	1687	01-06	01-06	エフェクトの宣言とハンドラの型付け（初回リリース版）	Typing effect declarations and handlers (first release)
+crates/benitoite/src/types/mod.rs	2282	02-10	02-10	型の表示	Displaying types
+crates/benitoite/tests/desugar_export.rs	3090	02-06	02-06	コア IR	Core IR
+crates/benitoite/tests/desugar_export/exchange.rs	4800	02-06	02-06	コア IR	Core IR
+crates/benitoite/tests/desugar_export/exchange.rs	7292	07-04	07-04	証明する性質	Properties proved
+crates/benitoite/tests/desugar_export/proof_query_corpus.rs	7	02-03	02-03	入れ子の深さ	Nesting depth
+crates/benitoite/tests/doc_examples/mod.rs	2	06-06	06-06	言語の文書と日本語の訳	Language documentation and Japanese translations
+crates/benitoite/tests/fmt_command.rs	1	06-01	06-01	ディレクトリの指定（初回リリース版）	Specifying directories (first release)
+crates/benitoite/tests/refinement_domains.rs	1332	01-12	01-12	篩を含む表層の検査と受理	Surface checking and acceptance with refinements
+crates/benitoite/tests/runtime_builtins.rs	1246	03-06	03-06	関数を引数にとる関数の共通の規則	Common rules for functions taking functions
+crates/benitoite/tests/runtime_builtins.rs	1390	01-12	01-12	呼び出し	Calls
+crates/benitoite/tests/test_command.rs	2	06-04	06-04	結果の報告	Reporting results
+formal/README.md	290		01-12	篩を含むコア計算の形式化	Core calculus formalization with refinements
+formal/README.md	290		01-12	篩を含む状態の型付け	State typing with refinements
+formal/tests/p1_scope.py	83	07-04	07-04	道具と置き場所	Tools and locations
+scripts/check-heap.sh	11	07-03	07-03	ヒープとランタイムの確かめ方（初回リリース版）	Verifying the heap and runtime (first release)

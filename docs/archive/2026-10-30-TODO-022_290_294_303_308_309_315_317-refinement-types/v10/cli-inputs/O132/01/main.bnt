@@ -1,0 +1,10 @@
+function keep(bs: Bytes{v | 0 < Bytes.length(v)}) -> Bytes{v | 0 < Bytes.length(v)}
+  return bs
+end function
+function use(bs: Bytes{v | 0 < Bytes.length(v)}) -> Unit
+  bind ys <- keep(bs: bs)
+  ()
+end function
+function main() -> Unit
+  ()
+end function

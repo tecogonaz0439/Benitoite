@@ -1,5 +1,5 @@
-//! 設計書のレビューで挙がった反例（docs/todo の TODO-025）のうち、R14 と R04 の HTTP の反例を実通信で確かめる
-//! （設計書 07-03「HTTP のテスト（初回リリース版）」）。
+//! 不正な HTTP 入力の拒否と、出力待ちの間も HTTP が進むことを実通信で確かめる
+//! （設計書 07-03「HTTP testing (first release)」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(clippy::unwrap_used, clippy::panic)]
 
@@ -113,7 +113,12 @@ impl Server {
         );
         assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
         let core = pipeline::desugar_checked(checked.program.as_ref().unwrap()).unwrap();
-        let program = pipeline::compile(&core, checked.sources).unwrap();
+        let program = pipeline::compile(
+            &core,
+            checked.sources,
+            &checked.program.as_ref().unwrap().types.narrowed,
+        )
+        .unwrap();
         let flag = Arc::new(AtomicBool::new(false));
         let interrupted = Arc::clone(&flag);
         let errors = Arc::clone(&stderr);
@@ -137,6 +142,15 @@ impl Server {
                 &program,
                 RunEnv {
                     input: RunInput {
+                        path_env: benitoite::types::scope::expr::PathEnv::new(
+                            benitoite::types::scope::Path::parse("/scripts").unwrap(),
+                            benitoite::types::scope::Path::parse("/work").unwrap(),
+                            Some(benitoite::types::scope::Path::parse("/home").unwrap()),
+                            None,
+                            None,
+                            None,
+                        )
+                        .unwrap(),
                         arguments: vec![],
                         working_directory: env!("CARGO_MANIFEST_DIR").into(),
                         script_directory: env!("CARGO_MANIFEST_DIR").into(),
@@ -269,9 +283,9 @@ function main() -> Result[Unit, String] uses Http.Listen, Console.Write, State
 end function
 "#;
 
-// TODO-025 R14 の反例: `?q=%FF`、`%G0`、UTF-8 でない受信のヘッダ。
+// クエリの無効な UTF-8、パーセント符号化でない字面、UTF-8 でない受信ヘッダを区別する。
 // クエリ: %FF には 400 を返し、同じ accept が %G0 を字面の Pair として受け付ける
-// （設計書 03-09「サーバの接続と要求の読み方」「要求と応答の型」）。
+// （設計書 03-09「Server connections and reading requests」「Request and response types」）。
 // 関門: 拒否の後に同じ accept を続ける契約。正常なソースのクライアントでは不正な入力を作れない。
 #[test]
 fn open_062_r14_query_rejects_invalid_utf8_and_keeps_malformed_escape() {
@@ -295,8 +309,8 @@ fn open_062_r14_query_rejects_invalid_utf8_and_keeps_malformed_escape() {
     }
 }
 
-// TODO-025 R14 の反例: `?q=%FF`、`%G0`、UTF-8 でない受信のヘッダ。
-// サーバ: UTF-8 でない値には 400 を返し、同じ accept が次の正しい要求を受け付ける（03-09「サーバの接続と要求の読み方」）。
+// クエリの無効な UTF-8、パーセント符号化でない字面、UTF-8 でない受信ヘッダを区別する。
+// サーバ: UTF-8 でない値には 400 を返し、同じ accept が次の正しい要求を受け付ける（03-09「Server connections and reading requests」）。
 // 関門: クエリの拒否とは別の外部入力。値を String にする前の拒否の漏れを捕まえる。
 #[test]
 fn open_062_r14_server_header_rejects_invalid_utf8() {
@@ -323,8 +337,8 @@ fn open_062_r14_server_header_rejects_invalid_utf8() {
     }
 }
 
-// TODO-025 R14 の反例: `?q=%FF`、`%G0`、UTF-8 でない受信のヘッダ。
-// クライアント: UTF-8 でない応答の値は InvalidHTTPData の Result.Error になる（03-09、設計書 02-09「IO 実行器」）。
+// クエリの無効な UTF-8、パーセント符号化でない字面、UTF-8 でない受信ヘッダを区別する。
+// クライアント: UTF-8 でない応答の値は InvalidHTTPData の Result.Error になる（03-09、設計書 02-09「IO executor」）。
 // 関門: 本物のクライアントの応答から言語の String への変換を守る。注入の表はこの変換を通らない。
 #[test]
 fn open_062_r14_client_header_returns_invalid_http_data() {
@@ -412,10 +426,10 @@ function main() -> Result[Unit, String] uses Http.Listen, Console.Write, State
 end function
 "#;
 
-// TODO-025 R04 の反例: 読み手が読まないパイプに 64 KiB を超えて書くと、
+// 読み手が読まないパイプに 64 KiB を超えて書くと、
 // ほかのタスク、タイマー、HTTP の受け付け、中断の要求の確認が止まる。
 // 1 MiB を超える出力の後、容量待ちになったタスクを観測してから接続し、
-// stdout の Mutex を放す前に HTTP の応答が届く性質を確かめる（02-09「出力のバッファ」）。
+// stdout の Mutex を放す前に HTTP の応答が届く性質を確かめる（02-09「Output buffering」）。
 // 関門: タイマーだけのテストでは届かない、出力の待ちと本物の準備の待ちの組み合わせ。
 #[test]
 fn open_062_r04_blocked_stdout_does_not_block_http_accept() {

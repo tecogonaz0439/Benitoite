@@ -1,13 +1,17 @@
-//! テスト入口の検査と部分結果を単一 JSON へまとめる（設計書 06-04「テストの非実行の検査」、
-//! 06-01「テストの非実行の検査報告」）。
+//! テスト入口の検査と部分結果を単一 JSON へまとめる（設計書 06-04「Non-executing test inspection」、
+//! 06-01「Non-executing inspection report for tests」）。
 
 use std::path::PathBuf;
 
 use serde_json::{Value, json};
 
 use super::*;
-use crate::cli::check_report::{diagnostic_value, interval_value, source_id, sources};
+use crate::cli::check_report::{
+    CheckObservation, checked_proof_steps_value, diagnostic_value, entry_form_and_root_source,
+    interval_value, limits_value, source_id, sources,
+};
 use crate::cli::inspection::{EffectSummary, ShellReference};
+use crate::modules::settings::ExecutionLimits;
 use crate::typeck::IntervalAnalysis;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -43,23 +47,49 @@ struct Target {
     source_id: Option<String>,
     source_ids: Vec<String>,
     sources: Vec<Value>,
-    diagnostics: Vec<Value>,
     tests: Value,
     shell: ShellReference,
     status: Option<Status>,
     effects: EffectSummary,
     docs: Option<docs::Batch>,
     interval: IntervalAnalysis,
+    /// 描画済みの `proofSteps`。ソースの表は入口ごとに捨てるので、検査の直後に描く。
+    /// 検査に着手しなかった入口は null とし、件数 0 の集計で補わない。
+    proof_steps: Value,
+    /// 読み込み前に停止した入口には既定値を補わない。
+    limits: Option<ExecutionLimits>,
 }
 
 struct Context<'a> {
     paths: &'a [PathBuf],
     targets: Vec<Target>,
     targets_complete: bool,
-    diagnostics: Vec<Diagnostic>,
+    /// 通常の診断と同じ順で蓄積し、対象のない設定の診断も並べ替えない。
+    diagnostics: Vec<ReportDiagnostic>,
     status: Status,
     active: Option<usize>,
     doc: bool,
+}
+
+struct ReportDiagnostic {
+    value: Value,
+    target_index: Option<usize>,
+    doc_example_id: Option<String>,
+}
+
+impl ReportDiagnostic {
+    fn render(
+        diagnostic: &Diagnostic,
+        sources: &SourceTable,
+        target_index: Option<usize>,
+        doc_example_id: Option<&str>,
+    ) -> Result<Self, InternalError> {
+        Ok(Self {
+            value: diagnostic_value(diagnostic, sources)?,
+            target_index,
+            doc_example_id: doc_example_id.map(str::to_owned),
+        })
+    }
 }
 
 fn report_error(error: InternalError) -> Box<Diagnostic> {
@@ -110,6 +140,9 @@ fn internal(message: &str) -> InternalError {
     }
 }
 
+/// テストごとの契約を報告の項目にする。`observe` があれば、各項目に契約の詳細の `contracts` を
+/// 置く（設計書 06-01「Non-executing inspection report for tests」）。版 2 の doc の報告と doc の例は原子を作らず、
+/// 欄を置かない。
 pub(super) fn inspect_value(
     inspected: TestInspection,
     checked: &CheckResult,
@@ -117,12 +150,21 @@ pub(super) fn inspect_value(
     let TestInspection {
         program: inspection,
         tests: selected,
+        contracts,
     } = inspected;
     let mut tests = Vec::new();
     let mut aggregate = EffectSummary::default();
     if inspection.tests.len() != selected.len() {
         return Err(internal("test contract count differs from selected tests"));
     }
+    if let Some(contracts) = &contracts
+        && contracts.len() != inspection.tests.len()
+    {
+        return Err(internal(
+            "test report atom count differs from selected tests",
+        ));
+    }
+    let mut contracts = contracts.map(Vec::into_iter);
     for (contract, test) in inspection.tests.into_iter().zip(selected) {
         // 束縛と位置を持つ契約だけを報告し、欠落をテストなしに補わない。
         if contract.binding != test.binding || checked.sources.get(contract.location.file).is_none()
@@ -138,8 +180,18 @@ pub(super) fn inspect_value(
         ))
         .map_err(|error| internal(&format!("invalid test location JSON: {error}")))?;
         aggregate.extend(&contract.bounds);
-        tests.push(json!({ "function": contract.name, "description": test.description, "location": location,
-            "effects": contract.bounds.value()? }));
+        let mut item = json!({ "function": contract.name, "description": test.description, "location": location,
+            "effects": contract.bounds.value()? });
+        if let Some(contracts) = &mut contracts {
+            let value = contracts
+                .next()
+                .ok_or_else(|| internal("test report atoms missing"))?;
+            let object = item
+                .as_object_mut()
+                .ok_or_else(|| internal("invalid test report item"))?;
+            object.insert("contracts".into(), value);
+        }
+        tests.push(item);
     }
     Ok((
         Value::Array(tests),
@@ -157,12 +209,13 @@ fn diagnose(context: &mut Context<'_>, diagnostic: Diagnostic) -> Result<(), Int
         target.status = Some(Status::InternalError);
         target.tests = Value::Null;
         target.shell = ShellReference::Unknown;
-        target
-            .diagnostics
-            .push(diagnostic_value(&diagnostic, &SourceTable::new())?);
-    } else {
-        context.diagnostics.push(diagnostic);
     }
+    context.diagnostics.push(ReportDiagnostic::render(
+        &diagnostic,
+        &SourceTable::new(),
+        context.active,
+        None,
+    )?);
     Ok(())
 }
 
@@ -172,6 +225,7 @@ fn prepare_all(
     env: &mut CliEnv,
 ) -> Result<(), Box<Diagnostic>> {
     let selection = select_test_entries(&args.paths);
+    let check = TestCheck::new(args);
     context.targets_complete = selection.completion.is_ok();
     context.targets = selection
         .entries
@@ -181,13 +235,14 @@ fn prepare_all(
             source_id: None,
             source_ids: Vec::new(),
             sources: Vec::new(),
-            diagnostics: Vec::new(),
             tests: Value::Null,
             shell: ShellReference::Unknown,
             status: None,
             effects: EffectSummary::default(),
             docs: None,
             interval: IntervalAnalysis::default(),
+            proof_steps: Value::Null,
+            limits: None,
         })
         .collect();
     if let Err(failure) = selection.completion {
@@ -200,12 +255,14 @@ fn prepare_all(
                 FaultThread::Main,
             )));
         }
+        let diagnostic = DiagBuilder::new(DiagCode::E0101)
+            .arg("path", failure.path.display().to_string())
+            .arg("reason", failure.error.to_string())
+            .note("reason")
+            .build();
         context.diagnostics.push(
-            DiagBuilder::new(DiagCode::E0101)
-                .arg("path", failure.path.display().to_string())
-                .arg("reason", failure.error.to_string())
-                .note("reason")
-                .build(),
+            ReportDiagnostic::render(&diagnostic, &SourceTable::new(), None, None)
+                .map_err(report_error)?,
         );
         context.status = Status::CheckError;
         for target in &mut context.targets {
@@ -225,6 +282,42 @@ fn prepare_all(
         })?,
     };
     context.status = Status::Ok;
+    for root in selection.empty_projects {
+        if interrupt.requested() {
+            context.status = Status::Interrupted;
+            return Ok(());
+        }
+        let checked = check_empty_project(&root, check.request(false));
+        if let Some(error) = prelude_error(&checked) {
+            let message =
+                render::render_one_text(error, &checked.sources, TextOptions { color: false });
+            return Err(Box::new(runtime_report::internal_diagnostic(
+                "check",
+                &message,
+                None,
+                FaultThread::Stage,
+            )));
+        }
+        // 設定だけの診断にはテストの入口がない。設定のソースで位置を描いて報告全体に置く
+        // （設計書 06-01「Non-executing inspection report for tests」）。
+        for diagnostic in &checked.diagnostics {
+            context.diagnostics.push(
+                ReportDiagnostic::render(diagnostic, &checked.sources, None, None)
+                    .map_err(report_error)?,
+            );
+        }
+        if checked
+            .diagnostics
+            .iter()
+            .any(|diag| diag.kind == crate::diag::ReportKind::Internal)
+        {
+            context.status = Status::InternalError;
+            return Ok(());
+        }
+        if checked.error_count() > 0 {
+            context.status = Status::CheckError;
+        }
+    }
     for (index, target) in context.targets.iter_mut().enumerate() {
         context.active = Some(index);
         // 通常の test と同じ、各ファイルを始める前の確認点だけを使う。
@@ -232,21 +325,22 @@ fn prepare_all(
             context.status = Status::Interrupted;
             break;
         }
+        // 起点は入口ごとに検査の前に一度だけ観測し、その入口の全てのテストの原子が同じ値を読む
+        // （設計書 02-09「Fixing path bases and preparing execution」）。版 2 は契約の詳細を置かないので観測しない。
+        let observe = (!args.doc)
+            .then(|| CheckObservation::observe(&target.selected.entry, &env.working_directory));
         let prepared = if args.doc {
-            let (prepared, batch) = docs::prepare(
-                &target.selected.entry,
-                args.deny_warnings,
-                PrepareMode::Inspect,
-                &env.working_directory,
-            )?;
+            let (prepared, batch) =
+                docs::prepare(&target.selected.entry, &check, PrepareMode::Inspect, None)?;
             target.docs = Some(batch);
             prepared
         } else {
             prepare_entry(
                 &target.selected.entry,
-                args.deny_warnings,
+                check.request(false),
                 PrepareMode::Inspect,
-                &env.working_directory,
+                None,
+                observe.as_ref(),
             )?
         };
         let mut checked = prepared.result;
@@ -262,7 +356,7 @@ fn prepare_all(
             )];
         }
         // ソース本文と行表はこの入口だけが所有し、次の入口へ進む前に捨てる。
-        // 部分結果には識別情報と描画済みの診断だけを残す（設計書 06-01「テストの非実行の検査報告」）。
+        // 部分結果には識別情報と描画済みの診断だけを残す（設計書 06-01「Non-executing inspection report for tests」）。
         let id = format!("t{index}");
         target.source_id = checked.entry.map(|file| source_id(&id, file));
         target.source_ids = checked
@@ -271,12 +365,42 @@ fn prepare_all(
             .map(|(file, _)| source_id(&id, file))
             .collect();
         target.sources = sources(&checked.sources, &id);
-        target.diagnostics = checked
+        let ordinary = checked
             .diagnostics
             .iter()
-            .map(|diagnostic| diagnostic_value(diagnostic, &checked.sources))
-            .collect::<Result<_, _>>()
+            .map(|diagnostic| {
+                ReportDiagnostic::render(diagnostic, &checked.sources, Some(index), None)
+            })
+            .collect::<Result<Vec<_>, _>>()
             .map_err(report_error)?;
+        context.diagnostics.extend(ordinary);
+        if let Some(batch) = &target.docs {
+            for example in &batch.examples {
+                if matches!(
+                    example.example.expectation,
+                    super::super::doc_examples::Expectation::Error { .. }
+                ) {
+                    continue;
+                }
+                for diagnostic in &example.checked.diagnostics {
+                    context.diagnostics.push(
+                        ReportDiagnostic::render(
+                            diagnostic,
+                            &example.checked.sources,
+                            Some(index),
+                            Some(&example.id),
+                        )
+                        .map_err(report_error)?,
+                    );
+                }
+            }
+        }
+        // 誤りのある検査でも集計を残す（main の報告と同じ）。版 2 には置かない。
+        if !args.doc {
+            target.limits = checked.limits.take();
+            target.proof_steps = checked_proof_steps_value(&checked, &prepared.proof_step_aliases)
+                .map_err(report_error)?;
+        }
         if checked
             .diagnostics
             .iter()
@@ -343,8 +467,6 @@ fn value(context: &Context<'_>) -> Result<Value, InternalError> {
     let mut targets = Vec::new();
     let mut all_sources = Vec::new();
     let mut source_sets = Vec::new();
-    let mut diagnostics = Vec::new();
-    let mut diagnostic_targets = Vec::new();
     let mut aggregate = EffectSummary::default();
     let mut intervals = Vec::new();
     for (index, target) in context.targets.iter().enumerate() {
@@ -371,22 +493,31 @@ fn value(context: &Context<'_>) -> Result<Value, InternalError> {
             target.interval
         };
         intervals.push(interval);
-        targets.push(json!({
+        let entry = &target.selected.entry;
+        let (entry_form, root_source) = entry_form_and_root_source(entry.form);
+        let Value::Object(mut target_value) = json!({
             "targetId": id, "requestIndex": target.selected.request_index,
-            "entry": target.selected.entry.display_name, "root": target.selected.entry.root.display().to_string(),
+            "entry": entry.display_name, "root": entry.root.display().to_string(),
+            "entryForm": entry_form, "rootSource": root_source,
             "sourceId": target.source_id, "kind": "tests",
             "status": status.as_str(), "complete": target.status == Some(Status::Ok), "tests": target.tests,
             "processShellReference": shell, "shellReferenceScope": "checkedProgram",
             "intervalAnalysis": interval_value(&interval)
-        }));
+        }) else {
+            return Err(internal("test report target is not an object"));
+        };
+        if context.doc {
+            target_value.insert("docExamples".into(), Value::Null);
+            target_value.insert("ignoredDocBlocks".into(), Value::Null);
+        } else {
+            target_value.insert("proofSteps".into(), target.proof_steps.clone());
+            target_value.insert(
+                "limits".into(),
+                target.limits.as_ref().map_or(Value::Null, limits_value),
+            );
+        }
         all_sources.extend(target.sources.iter().cloned());
         let mut ids = target.source_ids.clone();
-        if context.doc
-            && let Some(target_value) = targets.last_mut()
-        {
-            target_value["docExamples"] = Value::Null;
-            target_value["ignoredDocBlocks"] = Value::Null;
-        }
         if let Some(batch) = &target.docs {
             let mut examples = Vec::new();
             for (doc_index, example) in batch.examples.iter().enumerate() {
@@ -398,34 +529,35 @@ fn value(context: &Context<'_>) -> Result<Value, InternalError> {
                         .filter_map(|source| source["sourceId"].as_str().map(str::to_owned)),
                 );
                 all_sources.extend(doc_sources);
-                if !matches!(
-                    example.example.expectation,
-                    super::super::doc_examples::Expectation::Error { .. }
-                ) {
-                    for diagnostic in &example.checked.diagnostics {
-                        diagnostic_targets.push(json!({"diagnosticIndex": diagnostics.len(), "targetId": id, "docExampleId": example.id}));
-                        diagnostics.push(diagnostic_value(diagnostic, &example.checked.sources)?);
-                    }
-                }
             }
-            if let Some(target_value) = targets.last_mut()
-                && batch.complete
-            {
-                target_value["docExamples"] = Value::Array(examples);
-                target_value["ignoredDocBlocks"] = json!(batch.ignored);
+            if batch.complete {
+                target_value.insert("docExamples".into(), Value::Array(examples));
+                target_value.insert("ignoredDocBlocks".into(), json!(batch.ignored));
             }
         }
+        targets.push(Value::Object(target_value));
         source_sets.push(json!({ "targetId": id, "sourceIds": ids }));
-        for diagnostic in &target.diagnostics {
-            diagnostic_targets.push(json!({"diagnosticIndex": diagnostics.len(), "targetId": id}));
-            diagnostics.push(diagnostic.clone());
-        }
         aggregate.extend(&target.effects);
     }
-    for diagnostic in &context.diagnostics {
-        diagnostic_targets.push(json!({"diagnosticIndex": diagnostics.len(), "targetId": null}));
-        diagnostics.push(diagnostic_value(diagnostic, &SourceTable::new())?);
-    }
+    let diagnostics: Vec<_> = context
+        .diagnostics
+        .iter()
+        .map(|entry| &entry.value)
+        .collect();
+    let diagnostic_targets: Vec<_> = context
+        .diagnostics
+        .iter()
+        .enumerate()
+        .map(|(index, entry)| {
+            let target = entry.target_index.map(|index| format!("t{index}"));
+            match &entry.doc_example_id {
+                Some(id) => {
+                    json!({"diagnosticIndex": index, "targetId": target, "docExampleId": id})
+                }
+                None => json!({"diagnosticIndex": index, "targetId": target}),
+            }
+        })
+        .collect();
     Ok(json!({
         "schemaVersion": if context.doc { 2 } else { 1 }, "kind": "testCheckReport", "producer": crate::cli::build_info::producer(),
         "status": context.status.as_str(), "complete": context.status == Status::Ok, "targetsComplete": context.targets_complete, "executed": false,

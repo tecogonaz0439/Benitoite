@@ -1,0 +1,3927 @@
+{
+  "expected": 824,
+  "actual": 824,
+  "allowed": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "dependencies": {
+    "Benitoite.Release.Refinement.preservation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.steps_preservation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.progress": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.step_sound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.initial_typing": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.step_target_sound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.reachable_target_sound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.reachable_target_sound_event": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.desugar_typed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckTables.checkProgram_sound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.effect_soundness": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.surface_effect_soundness": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.StandardModel.core": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.StandardModel.composed_rows": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.StandardModel.completion_core_of": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.StandardModel.included_guarantees": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.StandardModel.weakNormalRangeAssumptions": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.StandardModel.Primitive.provider_delta_rangesClosed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.StandardModel.Primitive.provider_ioResponse_rangesClosed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Model.normalRanges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ModelTargets.normalRanges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ModelHttp.normalRanges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ExternalRangeWitness.witness_core": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.embedStateTyE": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.legacy_value_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.legacy_values_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.legacy_comp_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.legacy_arms_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.legacy_clauses_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.legacy_held_value_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.legacy_cont_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.legacy_cell_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.legacy_store_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.legacy_state_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ExternalRangeWitness.witness_delta_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ExternalRangeWitness.witness_io_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.StandardModel.arguments_of_toTel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.StandardModel.PureRow.Satisfiable.of_inputs": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.StandardModel.PureRow.Satisfiable.of_arguments": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.RefinementCheck.arguments": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ModelTargets.ioResponse_rangesClosed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ModelHttp.ioResponse_rangesClosed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HandlerStoreExamples.drops_concrete": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HandlerStoreExamples.resource_existence_and_effect": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HandlerStoreExamples.resume_used_concrete": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HandlerStoreExamples.exceptional_drops": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HandlerStoreExamples.exceptional_pops": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HandlerStoreExamples.release_returns": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HandlerStoreExamples.use_concrete": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HandlerStoreExamples.continuation_contracts": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HandlerStoreExamples.builder_allocations": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HandlerStoreExamples.string_builder_copy": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HandlerStoreExamples.list_builder_overflow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HandlerStoreExamples.concrete_release_selection": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HandlerStoreExamples.concrete_fresh_operation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HandlerStoreExamples.concrete_release_frames": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HandlerStoreExamples.builder_steps_keep_ordinary": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HandlerStoreExamples.builder_cell_capture": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HandlerStoreExamples.builder_cell_resume_drop": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HandlerStoreExamples.builder_steps_ordinary_compose": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.HandlerStoreExamples.resume_used_start": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HandlerStoreExamples.first_failure_witness": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ProgramGuarantees": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.effect_soundness_noLamNames": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.main_start": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.main_typed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.desugar_additions": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.surface_target_sound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Builtins.NormalRangeAssumptions.of_raw": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.StateTyE.rangesClosed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ExternalRangeWitness.witness_call_rejected": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ExternalRangeWitness.fully_typed_counterexample_of_admissible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Val.normAnnotations": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Comp.normAnnotations": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Ty.mapRanges_rvar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Eff.mapRanges_rvar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Tel.mapRanges_rvar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Ty.mapRanges_rvar_fun": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Eff.mapRanges_rvar_fun": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.BuilderKind.mapRangesN_rvar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Val.normAnnotations_idem": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Comp.normAnnotations_idem": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Val.toTerm?_normAnnotations": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Val.RangesScoped.instR_eq_normAnnotations": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Comp.RangesScoped.instR_eq_normAnnotations": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Ctx.NormEq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Ctx.NormEq.refl": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Ctx.NormEq.symm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Ctx.NormEq.length": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Ctx.NormEq.lookup": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.substTyValues_var": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.substEffValues_var": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Ctx.NormEq.valueImages": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Ctx.NormEq.sortMap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Ctx.NormEq.declaration": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Ctx.NormEq.annotation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Ctx.facts_map_norm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Ctx.NormEq.facts": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Ctx.NormEq.shiftV": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Ctx.norm_bindParams": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Ctx.NormEq.params": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Ctx.norm_hideConts": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Ctx.NormEq.hide": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.substKind_var": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Ctx.NormEq.variable": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ContextNormTransport.ContImages": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ContextNormTransport.ContextMap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ContextNormTransport.ContextMap.value": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ContextNormTransport.ContextMap.values": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ContextNormTransport.ContextMap.each": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ContextNormTransport.ContextMap.comp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ContextNormTransport.ContextMap.arms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ContextNormTransport.ContextMap.clauses": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ContextNormTransport.ContextMap.failure": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ContextNormTransport.ContextMap.telArgs": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ContextNormTransport.ContextMap.telBody": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ContextNormTransport.ContextMap.atCall": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ContextNormTransport.comp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ContextNormTransport.clause_shape": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Val.toTerm?_mapRangesN": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Val.toTermSlots_mapRangesN": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Val.RangesScoped.mapRangesN_congr": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Val.rangesScopedList_mapRangesN_congr": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Comp.RangesScoped.mapRangesN_congr": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Arm.rangesScopedList_mapRangesN_congr": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Clause.rangesScopedList_mapRangesN_congr": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeVQ.normAnnotations": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeVsQ.normAnnotations": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeEachQ.normAnnotations": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeCQ.normAnnotations": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeTelArgsQ.normAnnotations": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.TelBodyTy.normAnnotations": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.TelBodyTy.normAnnotations_norm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeArmsQ.normAnnotations": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeClausesQ.normAnnotations": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasFailureClause.normAnnotations": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.AtCallAdmissible.normAnnotations": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeVQ.instR_closed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Val.normAnnotations_instR": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Comp.normAnnotations_instR": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Clause.normAnnotations_mapRangesN": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.valEnv_instR": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.substTyValues_instR_images": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.SubstOk.instR_closed_images": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.RangeIndepVals.up": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.RangeIndepVals.shiftE": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Val.RangesScoped.rangeIndep": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Comp.subst_instR'": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeVQ.subst": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeVsQ.subst": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeEachQ.subst": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeCQ.subst": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeTelArgsQ.subst": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeArmsQ.subst": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.TelBodyTy.subst": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeClausesQ.subst": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasFailureClause.subst": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeVQ.subst_under_none": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeVsQ.subst_under_none": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeEachQ.subst_under_none": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeCQ.subst_under_none": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeTelArgsQ.subst_under_none": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeArmsQ.subst_under_none": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeClausesQ.subst_under_none": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasFailureClause.subst_under_none": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.close_value_typed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.close_values_typed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.close_each_typed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ClosureTy.ret_const": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ClosureTy.view_typed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ClosureTy.view_read_typed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ClosureTy.app_view_typed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ClosureTy.ret_view_typed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ClosureTy.method_view_typed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ClosureTy.primitive_view_inputs": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.CaptureOk.variable_coverage": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.CaptureOk.typed_variable_coverage": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeCQ.open_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeCQ.builderBody_image": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.PredicateSimulation.at_inputs_equal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeVQ.V_Op": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeCQ.C_Meth": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ClauseSig": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.ClauseSig.user_no_ranges": [
+      "propext",
+      "Classical.choice"
+    ],
+    "Benitoite.Release.Refinement.ClauseSig.of_opSig": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.ClauseSig.of_prim_opSig": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.ClauseSig.same_atoms": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ClauseSig.ofExtends": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.LegacyTables.clauseSig": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.TypeSubstInput.rangeFreeTys": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.TypeSubstInput.rangeFreeEffs": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Tel.instR_substAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.gate_op_case_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.gate_op_case": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeCQ.type_subst_meth_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeCQ.type_subst_meth": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.S02Internal.case_V_Op": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.S02Internal.case_V_OpR": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.S02Internal.case_C_Meth": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.S02Internal.case_C_MethR": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.op_core": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.meth_head_glue_core": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckHandler.userNoRanges_sound": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckHandler.clauseSig_sound": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.OpDecl.sigR": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.OpDecl.sigR_tparams": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.OpDecl.sigR_names": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.OpDecl.sigR_params_length": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.OpDecl.sigR_eff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.OpDecl.sigR_nil": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.OpDecl.sigR_namesWF": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.OpDecl.sigR_instTel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.OpDecl.sigR_wf": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeClausesQ.consRanges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeClausesQ.consRanges_inst": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Comp.mapRangesN_rvar_instR": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.RangeMapOk.rangeAt_preserves": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.TypeSubstCode.instR": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.OpDecl.sigR_localRows": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.S02Internal.case_Clauses_consRanges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.S02Internal.deriveClauses": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.substEffValues_instR_images": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Val.RangesScoped.normAnnotations": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Val.RangesScoped.instR_closed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeClausesQ.shift_types": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeClausesQ.shift_values": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeClausesQ.resolve_id": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeClausesQ.q_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeClausesQ.local_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeClausesQ.withReturn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeClausesQ.in_erased_program": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeClausesQ.of_fields": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeClausesQ.ofExtends": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeClausesQ.narrow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeClausesQ.findClause_body": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeClausesQ.findClause_body_of_wellFormed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeClausesQ.closed_noLamNames_resolved": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeClausesQ.localRefs": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Val.LocalRefs.of_mapRangesN": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Val.LocalRefsList.of_mapRangesN": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Comp.LocalRefs.of_mapRangesN": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Arm.LocalRefsList.of_mapRangesN": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Clause.LocalRefsList.of_mapRangesN": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Val.ClosedNoLamNames.mapRangesN": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Val.closedNoLamNamesList_mapRangesN": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Comp.ClosedNoLamNames.mapRangesN": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Arm.closedNoLamNamesList_mapRangesN": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Clause.closedNoLamNamesList_mapRangesN": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Val.ClosedNoLamNames.upgrade_of_mapRangesN": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Val.closedNoLamNamesList_upgrade_of_mapRangesN": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Comp.ClosedNoLamNames.upgrade_of_mapRangesN": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Arm.closedNoLamNamesList_upgrade_of_mapRangesN": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Clause.closedNoLamNamesList_upgrade_of_mapRangesN": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Ty.References.readable_mono": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Tel.References.readable_mono": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Ty.References.of_norm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Tel.References.of_norm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.referencesTys_of_norm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.referencesEff_of_norm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Ty.References.of_rawMapRanges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Tel.References.of_rawMapRanges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.referencesTys_of_rawMapRanges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.referencesEff_of_rawMapRanges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Ty.References.of_mapRanges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Tel.References.of_mapRanges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Eff.References.of_mapRanges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.upSupport.mono": [],
+    "Benitoite.Release.Refinement.Ty.ValueSupport.mono": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.Eff.ValueSupport.mono": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.Tel.ValueSupport.mono": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.BuilderKind.ValueSupport.mono": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.Val.SubstSupport.mono": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.Val.substSupportList_mono": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.Comp.SubstSupport.mono": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.Arm.substSupportList_mono": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.Clause.substSupportList_mono": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.Ty.ValueSupport.of_mapRanges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Eff.ValueSupport.of_mapRanges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Tel.ValueSupport.of_mapRanges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Val.SubstSupport.of_mapRangesN": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Val.substSupportList_of_mapRangesN": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Comp.SubstSupport.of_mapRangesN": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Arm.substSupportList_of_mapRangesN": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Clause.substSupportList_of_mapRangesN": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Ty.ValueSupport.subst_congr": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Eff.ValueSupport.subst_congr": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Tel.ValueSupport.subst_congr": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Val.SubstSupport.subst_congr": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Val.substSupportList_subst_congr": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Comp.SubstSupport.subst_congr": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Arm.substSupportList_subst_congr": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Clause.substSupportList_subst_congr": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeVQ.substSupport": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeVsQ.substSupport": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeEachQ.substSupport": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeCQ.substSupport": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeTelArgsQ.substSupport": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.TelBodyTy.substSupport": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.AtCallAdmissible.substSupport": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeArmsQ.substSupport": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeClausesQ.substSupport": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasFailureClause.substSupport": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeClausesQ.subst_congr": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Val.rangesScopedList_normAnnotations": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Comp.RangesScoped.normAnnotations": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Arm.rangesScopedList_normAnnotations": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Clause.rangesScopedList_normAnnotations": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.renameTy_shiftIndex": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.renameEff_shiftIndex": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.SafeCheckErasure.Clauses.typed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.TargetStepExamples.wrong_of_clauses": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.TargetStepExamples.WrongClausesTyped.consRanges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeCQ.close_method_aux_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ClosureTy.method_view_typed_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeCQ.meth_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeCQ.inv_meth_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ImplDecl.WellTyped.method_inputs_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.StateTyE.method_step_inputs_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.StateTyE.super_step_inputs_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.StateTyE.method_progress_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.MethSig.instTel_names": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeCQ.method_apply_all_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ImplDecl.WellTyped.method_body_instR": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.MethSig.Scoped.no_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Program.WellFormed.meth_scoped_no_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Program.WellFormed.impl_body_instR_rangesScoped": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeCQ.method_super_aux_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.SignatureScopedR.sameTypes": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ImplDecl.dictTys_rangesScoped": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ImplDecl.method_context_range_fixed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ImplDecl.method_tel_range": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.type_subst_method_body_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeCQ.method_body_input_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.StateTyE.method_step_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.StateTyE.super_step_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ImplDecl.WellTyped.method_body_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Program.WellFormed.impl_body_rangesScoped": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.methodTel_comp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ImplDecl.WellTyped.method_body": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.type_subst_method_body": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeCQ.method_apply_all": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeCQ.close_method_aux": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeCQ.method_super_aux": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.StateTyE.method_progress": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.StateTyE.method_step": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.StateTyE.super_step": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ImplDecl.WellTyped.method_inputs": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeCQ.method_body_input": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeVQ.op_signature_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeVQ.op_typeScope_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeCQ.operation_call_all_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.StateTyE.operation_progress_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.OpDecl.Scoped.no_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Program.WellFormed.op_scoped_no_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.OpDecl.rangeEff_top": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.OpDecl.sigR_instTel_top": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeClausesQ.user_clause_selected_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Val.ClosedAt.mapRangesN_of": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Val.ClosedList.mapRangesListN_of": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Comp.ClosedAt.mapRangesN_of": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Arm.ClosedList.mapRangesListN_of": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Clause.ClosedList.mapRangesListN_of": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Val.ClosedAt.instR": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Comp.ClosedAt.instR": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Val.Adequate.mapRangesN": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.adequateVals_mapRangesListN": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Comp.Adequate.mapRangesN": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.adequateArms_mapRangesListN": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.adequateClauses_mapRangesListN": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Val.Adequate.instR": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Comp.Adequate.instR": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Val.RangesScoped.mapRangesN_of": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Val.RangesScopedList.mapRangesListN_of": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Comp.RangesScoped.mapRangesN_of": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Arm.RangesScopedList.mapRangesListN_of": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Clause.RangesScopedList.mapRangesListN_of": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeVQ.op_body_input_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.type_subst_op_body_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.StateTyE.operation_all_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.StateTyE.operation_primitive": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.StateTyE.operation_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.StateTyE.app_progress": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.StateTyE.step_sound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Comp.RangesScoped.instR": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Val.RangesScoped.instR": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.desugar_methName_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.desugar_op_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.desugar_opDicts_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.direct_methName_ranges": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.Surface.direct_op_ranges": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.Surface.direct_opDicts_ranges": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.Surface.desugar_clauses_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.desugar_methName_no_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.desugar_op_no_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.desugar_clauses_no_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.map_clauses_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.scoped_clauses_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.map_clause_keeps_bound_range": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.desugar_opDicts_no_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.HasTypeQ.rebuild": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.HasTypeQ.desugar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.HasTypeQ.scoped": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.HasTypesQ.rebuild": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.HasTypesQ.desugar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.HasTypesQ.scoped": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.HasEachQ.rebuild": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.HasEachQ.desugar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.HasFixedQ.rebuild": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.HasFixedQ.desugar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.HasFixedQ.scoped": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.HasArmsQ.rebuild": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.HasArmsQ.desugar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.HasArmsQ.scoped": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.HasClausesQ.rebuild": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.HasClausesQ.desugar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.HasClausesQ.scoped": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.HasBlockQ.rebuild": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.HasBlockQ.desugar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.HasBlockQ.scoped": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpen.guideSound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpen.checkBlockAt_sound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.MethodRangeCheck.sound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.MethodRangeCheck.close": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.MethodRangeCheck.no_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.MethodRangeCheck.of_fixed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.MethodRangeCheckExamples.caller_variable": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.MethodRangeCheckExamples.wrong_kind": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.MethodRangeCheckExamples.wrong_count": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.MethodRangeCheckExamples.all_instances": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CallHeadTy.methRanges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CallHeadTy.meth_ranges_view": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CallHeadTy.meth_ranges_nil": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CallHeadTy.meth_no_ranges_view": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.HasTypeQ.E_MethName": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.HasTypeQ.desugar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CallHeadTy.glue": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.CallHeadTy.methRanges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.CallHeadTy.meth_ranges_view": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.CallHeadTy.meth_ranges_nil": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.HasTypeQ.E_MethName": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.meth_head_glue_core_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.comp_meth_instR_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.BodyTyR.desugar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ImplDecl.wellTyped_no_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ImplDecl.WellTyped.desugar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ImplDecl.WellTyped.desugar_no_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.MethodRangeExamples.head_typed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.MethodRangeExamples.value_typed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.MethodRangeExamples.call_typed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.MethodRangeExamples.pipe_typed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenMethodRangeExamples.open_tel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenMethodRangeExamples.instantiated_tel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenMethodRangeExamples.signature_check": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenMethodRangeExamples.rows_check": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenMethodRangeExamples.method_head": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenMethodRangeExamples.caller_inputs_open": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenMethodRangeExamples.method_value": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.MethodBodyRangeExamples.body_typed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.MethodBodyRangeExamples.implementation_typed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.MethodBodyRangeExamples.body_desugar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.MethodBodyRangeExamples.implementation_desugar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.PredicateSimulation.ResolvedSafe.of_checked": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.PredicateSimulation.resolved_program_rel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CallHeadTy.meth": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.CallHeadTy.meth": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Ty.rawMapRanges_comp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Eff.rawMapRanges_comp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Tel.rawMapRanges_comp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Ty.mapRanges_comp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Eff.mapRanges_comp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Tel.mapRanges_comp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Val.mapRangesN_comp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Val.mapRangesListN_comp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Comp.mapRangesN_comp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Arm.mapRangesListN_comp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Clause.mapRangesListN_comp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.rangeAt_outer_inner": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Comp.instR_clause_outer_inner": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Comp.instR_clause_outer_nil": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.rangeTy_shiftR_outer": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.rangeEff_shiftR_outer": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.rangeCtx_shiftR_outer": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.rangeTy_append_inner": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.rangeEff_append_inner": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.clause_context_outer_inner": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.clause_shape_of_context": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ClauseNormalTransport.ReturnEq.shift": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ClauseNormalTransport.ReturnEq.poly": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ClauseNormalTransport.annotation_clause": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ClauseNormalTransport.row_annotation_clause": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ClauseNormalTransport.comp_return": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ClauseNormalTransport.arms_return": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ClauseNormalTransport.clauses_return": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ClauseNormalTransport.failure_return": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ClauseNormalTransport.context_shape_of_wf": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ClauseNormalTransport.NoCont.empty": [],
+    "Benitoite.Release.Refinement.Surface.ClauseNormalTransport.comp_result": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.clause_ranges_desugar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OperationRangeExamples.open_tel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OperationRangeExamples.instantiated_tel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OperationRangeExamples.signature_check": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OperationRangeExamples.range_arguments": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OperationRangeExamples.operation_head": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OperationRangeExamples.operation_value": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OperationRangeExamples.wrong_kind": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OperationRangeExamples.wrong_count": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OperationRangeExamples.operation_has_range": [],
+    "Benitoite.Release.Refinement.Surface.ClauseRangeExamples.clause_context": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ClauseRangeExamples.body_typed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ClauseRangeExamples.clauses_typed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ClauseRangeExamples.inner_outer_distinct": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeVQ.operation_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CallHeadTy.opRanges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CallHeadTy.opDictsRanges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CallHeadTy.op": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CallHeadTy.opDicts": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.CallHeadTy.opRanges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.CallHeadTy.opDictsRanges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.CallHeadTy.op": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.CallHeadTy.opDicts": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.op_ranges_core": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.HasTypeQ.E_Op": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.HasTypeQ.E_OpDicts": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.OpenSurface.HasClausesQ.consRanges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.bodyTyR_nil": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.Def.wellTyped_no_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.BodyTy.toBodyTyR": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.BodyTyR.of_open": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.BodyTyR.scoped": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.BodyTyR.predicate_pipe_safe": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ClauseRangeExamples.clauses_desugar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ClauseRangeExamples.closed_clause_context": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ClauseRangeExamples.closed_body_typed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ClauseRangeExamples.closed_clauses_typed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ClauseRangeExamples.closed_clauses_desugar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ClauseRangeExamples.closed_body_with_return": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ClauseRangeExamples.closed_clauses_with_return": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ClauseRangeExamples.handled_body_open": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ClauseRangeExamples.handled_body_range": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ClauseRangeExamples.handled_body_desugar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Program.Additions": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Program.WellFormed.op_no_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Program.WellFormed.meth_no_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeVQ.op_empty_kinds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeVQ.op_ranges_nil": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.HasTypeCQ.meth_ranges_nil": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.ClosureTy.meth_view_ranges_nil": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.type_subst_e_op_site": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Program.WellFormed.compose": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.Program.wellFormed_no_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.RangeProgramExamples.nonempty_ranges": [],
+    "Benitoite.Release.Refinement.RangeProgramExamples.external_wf": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.RangeProgramExamples.wellFormed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.RangeProgramExamples.wellTyped": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.RangeProgramExamples.effectsOk": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.RangeProgramExamples.core": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.RangeProgramExamples.source_typed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.RangeProgramExamples.prepared": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.RangeProgramExamples.start": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.RangeProgramExamples.closure_typed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.RangeProgramExamples.initial": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.RangeProgramExamples.method_step": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.RangeProgramExamples.guarantees": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Program.WellFormed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckDeclarations.methodInput": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckDeclarations.methodInput_sound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckDeclarations.RangeBodyCheckerSound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckDeclarations.checkBodyTel_congr": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckDeclarations.checkBodyTel_sound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckDeclarations.checkMethods": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckDeclarations.checkImplWith_ranges_sound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckDeclarations.checkImplWith_sound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckDeclarations.methodBodyResult": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckDeclarations.methodBodyTelResult": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckDeclarations.MethodBodyTelStopped": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckDeclarations.MethodsStopped": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckDeclarations.checkImpl_ranges_ok": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckDeclarations.checkImpl_ok": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckDeclarations.checkImpl_sound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckDeclarations.checkImpl_no_ranges_sound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckDeclarations.checkImpl_contracts": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckDeclarations.checkImpl_unknown": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpenDeclarations.bodyResult_sound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpenDeclarations.bodyResult_unknown": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckArguments.head_sound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckArguments.head_result_support": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpenArguments.head_sound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpenArguments.head_result_support": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.Check.methName_step": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.Check.checkExprAt_sound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpen.methName_step": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpen.checkExprAt_step": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckTables.checkPreparedProgram_sound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckTables.checkPreparedProgram_contracts": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckMethodRangeExamples.implementation_checked": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckMethodRangeExamples.implementation_typed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckMethodRangeExamples.closed_name_checked": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckMethodRangeExamples.wrong_ranges_rejected": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckMethodRangeExamples.open_caller_checked": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckMethodRangeExamples.call_forms_checked": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckMethodRangeExamples.program_checked": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckRangeShift.ty_sound": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckRangeShift.tys_sound": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckRangeShift.tel_sound": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckRangeShift.eff_sound": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckRangeShift.type_checked": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckRangeShift.effect_checked": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckRangeShift.context_checked": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckClauseRanges.input_sound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckClauseRanges.annotationCheck_sound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckClauseRanges.check_sound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.Check.checkClausesAt_sound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.Check.checkClausesAt_no_ranges_sound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.Check.checkClausesAt_no_ranges_step": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpen.checkClausesAt_step": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpen.checkClausesAt_sound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckDeclarations.checkDef_ok": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckDeclarations.checkDef_no_ranges_unknown": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckDeclarations.checkDef_sound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckDeclarations.checkDef_no_ranges_sound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckDeclarations.checkDef_unknown": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpenDeclarations.checkDef_sound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckTables.programStopped_no_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpenArguments.mapTypeRanges_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpenArguments.mapTypeRangesList_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpenArguments.mapTelRanges_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpenArguments.mapEffectRanges_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOperationRangeExamples.nested_open_checked": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOperationRangeExamples.nested_closed_checked": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOperationRangeExamples.nested_typed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOperationRangeExamples.closed_clause_entry_checked": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOperationRangeExamples.shifted_effect_checked": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOperationRangeExamples.missing_shifted_atom_rejected": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOperationRangeExamples.operation_forms_checked": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOperationRangeExamples.wrong_ranges_rejected": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOperationRangeExamples.program_checked": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.RangeClauseSource.block": [],
+    "Benitoite.Release.Refinement.Surface.RangeClauseSource.clauses": [],
+    "Benitoite.Release.Refinement.Surface.CheckClauseRanges.signature_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.MethodRangeExamples.method_instTel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.MethodRangeExamples.call_typed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.MethodRangeExamples.body_instR": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.MethodRangeExamples.body_typed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.MethodRangeExamples.method_step": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.MethodRangeExamples.store_load_two_ranges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.OperationRangeExamples.source_signature": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.OperationRangeExamples.source_fetch_resume_same_range": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.OperationRangeExamples.nested_clause_keeps_outer_range": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.OperationRangeExamples.nested_code_keeps_two_binders": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.OperationRangeExamples.wrong_ranges_not_fit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.MethodOperationRangeExamples.method_forms_typed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.MethodOperationRangeExamples.wrong_range_count_rejected": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.MethodOperationRangeExamples.wrong_range_kind_rejected": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.MethodOperationRangeExamples.implementation_head_not_scoped": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.MethodOperationRangeExamples.implementation_head_rejected": [],
+    "Benitoite.Release.Refinement.Surface.MethodOperationRangeExamples.implementation_body_mismatch_rejected": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.MethodOperationRangeExamples.method_forms_desugar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.MethodOperationRangeExamples.OperationForms.operation_forms_typed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.MethodOperationRangeExamples.OperationForms.operation_forms_desugar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.MethodOperationRangeExamples.OperationForms.resume_range_checked": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.MethodOperationRangeExamples.Nested.nested_lists_checked": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.MethodOperationRangeExamples.Nested.wrong_resume_rejected": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.MethodOperationRangeExamples.outer_dictionary_typed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.MethodOperationRangeExamples.outer_dictionary_checked": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.OperationRangeExamples.Execution.wellFormed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.OperationRangeExamples.Execution.wellTyped": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.OperationRangeExamples.Execution.effectsOk": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.OperationRangeExamples.Execution.core": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.OperationRangeExamples.Execution.call_typed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.OperationRangeExamples.Execution.source_typed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.OperationRangeExamples.Execution.prepared": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.OperationRangeExamples.Execution.start": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.OperationRangeExamples.Execution.closure_typed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.OperationRangeExamples.Execution.initial": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.OperationRangeExamples.Execution.handle_step": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.OperationRangeExamples.Execution.operation_step": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.OperationRangeExamples.Execution.captured_view": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.OperationRangeExamples.Execution.resume_step": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.OperationRangeExamples.Execution.guarantees": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ClauseCoverage.of_covers": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ClauseCoverage.mapRanges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ClauseCoverage.instR": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckCompare.clauseAtomCovers_sound": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckCompare.clauseEffCovers_sound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOperationRangeExamples.ClauseTopCoverage.top_checked": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOperationRangeExamples.ClauseTopCoverage.fixed_rejected": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOperationRangeExamples.ClauseTopCoverage.outer_rejected": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOperationRangeExamples.ClauseTopCoverage.outer_same_checked": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOperationRangeExamples.ClauseTopCoverage.result_escape_rejected": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.bindingRelationEnabled": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.valueBindingRelation?": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.valueBindingType": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.observeAs_hasSort": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.predicateIff_self_interpret": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.floatFieldRelation_refl_interpret": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.constructorFieldRelation_refl_interpret": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.fieldRelation_refl_interpret": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.valueBindingRelation_refl_sound_at": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.valueBindingType_core": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.fieldRelation_open_binding": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.valueBindingType_sort": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.valueTermsEnv": [],
+    "Benitoite.Release.Refinement.upValueTerms": [],
+    "Benitoite.Release.Refinement.upValueTerms_env": [
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.termBind?_valueTerms": [],
+    "Benitoite.Release.Refinement.Ty.substValueTerms": [],
+    "Benitoite.Release.Refinement.Tel.substValueTerms": [],
+    "Benitoite.Release.Refinement.Eff.substValueTerms": [],
+    "Benitoite.Release.Refinement.Ty.substValueTerms_id": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Tel.substValueTerms_id": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Eff.substValueTerms_id": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Ty.substValueTerms_comp": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Tel.substValueTerms_comp": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Eff.substValueTerms_comp": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Ty.substValueTerms_refined": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Tel.substValueTerms_param": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Ty.substValueTerms_shift": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Eff.substValueTerms_shift": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Tel.substValueTerms_shift": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Ty.substValueTerms_up_shift": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Eff.substValueTerms_up_shift": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingReflLeaf": [],
+    "Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingReflCertificate": [],
+    "Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingReflCertificate_check": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingReflCertificate_open_check": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingReflCertificate_entails": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingReflLogicCertificate": [],
+    "Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingNormCertificate": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingNormCertificate_check": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingValueGuide?": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingRelation_sorted": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingRelation_wf": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingRelation_declared": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ValueBindingExamples.checked_integer": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ValueBindingExamples.checked_float64": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ValueBindingExamples.checked_float32": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ValueBindingExamples.checked_data": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ValueBindingExamples.reject_claimed_integer": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ValueBindingExamples.reject_claimed_float64": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckValueBinding.BindingMode": [],
+    "Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingValue?": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingValueGuide_isSome": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingValue_type": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckValueBinding.preferChecked": [],
+    "Benitoite.Release.Refinement.Surface.CheckValueBinding.preferChecked_legacy": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingProofActions": [
+      "propext"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingAt?": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.Certificates": [],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.logicProof": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.inferLe": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.inferDict": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.inferDicts": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.inferHeadGuide": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.inferArg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.inferElems": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.inferValsTys": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.inferValsTel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.inferFieldLinks": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.Synth": [],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.Sequence": [],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.Branches": [],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.finish": [],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.coerceExpr": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.bindValue": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.coerceBlock": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.inferExprFuel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.inferExprsFuel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.inferFixedFuel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.inferArmsFuel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.inferClausesFuel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.inferClauseResultFuel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.inferBlockFuel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.inferPipeFuel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.inferPartialFuel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.inferPartialConFuel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.inferDieFuel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.inferSpreadFuel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.inferInterpolationFuel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.inferExprsExpectedFuel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.inferInterpPartsFuel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.inferExpr": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.inferBlock": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.inferBlockExpected": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckInfer.inferBlockExpected_legacy": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpenInfer.Synth": [],
+    "Benitoite.Release.Refinement.Surface.CheckOpenInfer.Sequence": [],
+    "Benitoite.Release.Refinement.Surface.CheckOpenInfer.Branches": [],
+    "Benitoite.Release.Refinement.Surface.CheckOpenInfer.finish": [],
+    "Benitoite.Release.Refinement.Surface.CheckOpenInfer.coerceExpr": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpenInfer.bindValue": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpenInfer.coerceBlock": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferExprFuel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferExprsFuel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferFixedFuel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferArmsFuel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferClausesFuel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferClauseResultFuel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferBlockFuel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferPipeFuel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferPartialFuel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferPartialConFuel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferDieFuel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferSpreadFuel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferInterpolationFuel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferExprsExpectedFuel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferInterpPartsFuel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferBlockExpected": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferBlockExpected_legacy": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ValueBindingInferExamples.positive_call": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ValueBindingInferExamples.public_entry": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ValueBindingInferExamples.named_arguments": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ValueBindingInferExamples.elements_and_fields": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ValueBindingInferExamples.open_positive_call": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ValueBindingInferExamples.open_arguments_elements_fields": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ValueBindingInferExamples.non_value": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ValueBindingInferExamples.low_budget_legacy": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ValueBindingInferExamples.pipe_argument": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ValueBindingInferExamples.sequence_order": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ValueBindingInferExamples.ordinary_sequence": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ValueBindingInferExamples.function_local": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ValueBindingInferExamples.nan32_element": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ValueBindingInferExamples.budget_unknown": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ValueBindingInferExamples.owner_constructor_order": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Benitoite.Release.Refinement.Surface.ValueBindingInferExamples.nonempty_certificate_legacy": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  }
+}

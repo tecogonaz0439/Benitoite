@@ -1,0 +1,273 @@
+[
+  {
+    "id": "O124/s8-negative-outside",
+    "line": 99,
+    "assertion": {
+      "op": "exit",
+      "value": 0
+    },
+    "actual": 2
+  },
+  {
+    "id": "O124/s16-negative-outside",
+    "line": 100,
+    "assertion": {
+      "op": "exit",
+      "value": 0
+    },
+    "actual": 2
+  },
+  {
+    "id": "O124/s32-negative-outside",
+    "line": 101,
+    "assertion": {
+      "op": "exit",
+      "value": 0
+    },
+    "actual": 2
+  },
+  {
+    "id": "O124/s64-negative-outside",
+    "line": 102,
+    "assertion": {
+      "op": "exit",
+      "value": 0
+    },
+    "actual": 2
+  },
+  {
+    "id": "O097/detail",
+    "line": 765,
+    "assertion": {
+      "op": "exit",
+      "value": 0
+    },
+    "actual": 1
+  },
+  {
+    "id": "O097/detail",
+    "line": 765,
+    "assertion": {
+      "op": "bytes",
+      "stream": "stdout",
+      "base64": "ZHluYW1pYy1jb25kaXRpb24K"
+    },
+    "actual": ""
+  },
+  {
+    "id": "O101/unobserved-settings",
+    "line": 823,
+    "assertion": {
+      "op": "position",
+      "start": 27,
+      "end": 37,
+      "file": "Docs.bnt",
+      "code": "E0933"
+    },
+    "actual": [
+      {
+        "end": {
+          "column": 21,
+          "line": 2,
+          "offset": 43
+        },
+        "file": "./Docs.bnt",
+        "label": "dependency not loaded by the original entry",
+        "start": {
+          "column": 16,
+          "line": 2,
+          "offset": 38
+        }
+      },
+      {
+        "end": {
+          "column": 21,
+          "line": 8,
+          "offset": 160
+        },
+        "file": "./Docs.bnt",
+        "label": "dependency not loaded by the original entry",
+        "start": {
+          "column": 16,
+          "line": 8,
+          "offset": 155
+        }
+      }
+    ]
+  },
+  {
+    "id": "O101/unobserved-settings",
+    "line": 823,
+    "assertion": {
+      "op": "position",
+      "start": 144,
+      "end": 154,
+      "file": "Docs.bnt",
+      "code": "E0933"
+    },
+    "actual": [
+      {
+        "end": {
+          "column": 21,
+          "line": 2,
+          "offset": 43
+        },
+        "file": "./Docs.bnt",
+        "label": "dependency not loaded by the original entry",
+        "start": {
+          "column": 16,
+          "line": 2,
+          "offset": 38
+        }
+      },
+      {
+        "end": {
+          "column": 21,
+          "line": 8,
+          "offset": 160
+        },
+        "file": "./Docs.bnt",
+        "label": "dependency not loaded by the original entry",
+        "start": {
+          "column": 16,
+          "line": 8,
+          "offset": 155
+        }
+      }
+    ]
+  },
+  {
+    "id": "O106/dependency-only",
+    "line": 872,
+    "assertion": {
+      "op": "position",
+      "start": 18,
+      "end": 28,
+      "file": "package.bnt",
+      "code": "E0911"
+    },
+    "actual": [
+      {
+        "end": {
+          "column": 11,
+          "line": 3,
+          "offset": 94
+        },
+        "file": "./main.bnt",
+        "label": "",
+        "start": {
+          "column": 1,
+          "line": 3,
+          "offset": 84
+        }
+      }
+    ]
+  },
+  {
+    "id": "O106/language-only",
+    "line": 873,
+    "assertion": {
+      "op": "position",
+      "start": 0,
+      "end": 8,
+      "file": "package.bnt",
+      "code": "E0911"
+    },
+    "actual": [
+      {
+        "end": {
+          "column": 9,
+          "line": 3,
+          "offset": 92
+        },
+        "file": "./main.bnt",
+        "label": "",
+        "start": {
+          "column": 1,
+          "line": 3,
+          "offset": 84
+        }
+      }
+    ]
+  },
+  {
+    "id": "O164/implicit--root",
+    "line": 1179,
+    "assertion": {
+      "op": "bytes",
+      "stream": "stderr",
+      "base64": "ZXJyb3I6IHVua25vd24gb3B0aW9uIA=="
+    },
+    "actual": "error: unknown option `--root=.`\nrun `benitoite --help` for usage\n"
+  },
+  {
+    "id": "O164/run--root",
+    "line": 1180,
+    "assertion": {
+      "op": "bytes",
+      "stream": "stderr",
+      "base64": "ZXJyb3I6IHVua25vd24gb3B0aW9uIA=="
+    },
+    "actual": "error: unknown option `--root=.`\nrun `benitoite --help` for usage\n"
+  },
+  {
+    "id": "O164/implicit--project-root",
+    "line": 1181,
+    "assertion": {
+      "op": "bytes",
+      "stream": "stderr",
+      "base64": "ZXJyb3I6IHVua25vd24gb3B0aW9uIA=="
+    },
+    "actual": "error: unknown option `--project-root=.`\nrun `benitoite --help` for usage\n"
+  },
+  {
+    "id": "O164/run--project-root",
+    "line": 1182,
+    "assertion": {
+      "op": "bytes",
+      "stream": "stderr",
+      "base64": "ZXJyb3I6IHVua25vd24gb3B0aW9uIA=="
+    },
+    "actual": "error: unknown option `--project-root=.`\nrun `benitoite --help` for usage\n"
+  },
+  {
+    "id": "DET-L13/different-arity",
+    "line": 1394,
+    "assertion": {
+      "op": "exit",
+      "value": 0
+    },
+    "actual": 2
+  },
+  {
+    "id": "DET-L14/refinement-syntax-s8-range-parameter-accepted",
+    "line": 1408,
+    "assertion": {
+      "op": "exit",
+      "value": 0
+    },
+    "actual": 2
+  },
+  {
+    "id": "DET-L24/unreachable-name",
+    "line": 1521,
+    "assertion": {
+      "op": "diagnostic",
+      "code": "E0601"
+    },
+    "actual": [
+      "E0301"
+    ]
+  },
+  {
+    "id": "DET-L24/unreachable-name",
+    "line": 1521,
+    "assertion": {
+      "op": "diagnostic",
+      "code": "E0602"
+    },
+    "actual": [
+      "E0301"
+    ]
+  }
+]

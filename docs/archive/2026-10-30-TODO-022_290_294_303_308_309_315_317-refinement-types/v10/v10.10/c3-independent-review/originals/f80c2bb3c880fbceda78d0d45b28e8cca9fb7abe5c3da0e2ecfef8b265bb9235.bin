@@ -1,0 +1,7 @@
+// spec: 01-06 Polymorphism
+function main() -> Unit
+    bind id <- lambda(value) return value end lambda
+    bind _ <- id(1)
+    bind _ <- id("one")
+    return ()
+end function

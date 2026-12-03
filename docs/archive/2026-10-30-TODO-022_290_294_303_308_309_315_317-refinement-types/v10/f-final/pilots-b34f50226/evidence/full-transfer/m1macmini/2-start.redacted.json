@@ -1,0 +1,19 @@
+{
+  "node": "m1macmini",
+  "role": "mpgz690edgew/wrapper",
+  "remote_run_relative": "farm-pilots/mpgz690edgew.json",
+  "source": "c3-full-ops/approval/receipts/mpgz690edgew/wrapper.json",
+  "bytes": 2547,
+  "sha256": "9f98fa5b357ae720e9e2c8f4456b7bd4159c498c03b3a527fba4f9e9cde5264f",
+  "command": [
+    "/Library/Developer/CommandLineTools/usr/bin/python3",
+    "-B",
+    "<operator-evidence>/c3-full-ops/exchange-formal-record.py",
+    "send",
+    "m1macmini",
+    "farm-pilots/mpgz690edgew.json",
+    "<operator-evidence>/c3-full-ops/approval/receipts/mpgz690edgew/wrapper.json",
+    "9f98fa5b357ae720e9e2c8f4456b7bd4159c498c03b3a527fba4f9e9cde5264f"
+  ],
+  "start_local_utc": "2026-12-02T11:10:36.653505+00:00"
+}

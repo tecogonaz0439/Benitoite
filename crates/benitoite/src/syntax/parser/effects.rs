@@ -1,4 +1,4 @@
-//! エフェクト・ハンドラと脱出の文脈の解析（設計書 01-02、02-03「文脈の制限」）。
+//! エフェクト・ハンドラと脱出の文脈の解析（設計書 01-02、02-03「Context restrictions」）。
 use super::{
     ClauseContext, CommaList, EscapeContext, Fail, PResult, Parser, Recovery, child, comma_list,
     decls,
@@ -9,7 +9,7 @@ use crate::base::Span;
 use crate::diag::{DiagBuilder, DiagCode};
 use crate::syntax::{ast::*, token::TokenKind};
 
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 pub(super) fn parse_effect_decl(p: &mut Parser, depth: u32) -> PResult<Item> {
     p.enter(depth)?;
@@ -53,11 +53,14 @@ fn push_op(p: &mut Parser, depth: u32, out: &mut Vec<OpSig>) -> PResult<()> {
     let start = p.pos;
     let doc = p.docs.take_for(p.peek().span, &mut p.diagnostics);
     let mut sig = decls::parse_signature(p, depth)?;
-    // シグネチャの終わりまで読んでから、不許可の欄だけを捨てる（01-02「エフェクトの宣言とハンドラ（初回リリース版）」）。
-    // 独立した違反はそれぞれ報告する（設計書 02-03「文脈の制限」）。
+    // シグネチャの終わりまで読んでから、不許可の欄だけを捨てる（01-02「Effect declarations and handlers (first release)」）。
+    // 範囲パラメータは操作の宣言に書けるので、ほかの不許可の欄と違って捨てない
+    // （設計書 02-04「Declaration checks」）。
+    // 独立した違反はそれぞれ報告する（設計書 02-03「Context restrictions」）。
     sig.type_params.retain(|param| {
         let key = match param.kind {
             TypeParamKind::Value => return true,
+            TypeParamKind::Range(_) => return true,
             TypeParamKind::Effect => "effect_var",
             TypeParamKind::Ctor { .. } => "type_ctor",
         };
@@ -91,7 +94,7 @@ fn push_op(p: &mut Parser, depth: u32, out: &mut Vec<OpSig>) -> PResult<()> {
     Ok(())
 }
 
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 pub(super) fn parse_handle(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     p.enter(depth)?;
@@ -105,7 +108,7 @@ pub(super) fn parse_handle(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     p.close_block(TokenKind::KwHandle);
     Ok(finish_handle(p, start, *body, clauses))
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn parse_clauses(p: &mut Parser, depth: u32) -> PResult<Vec<HandleClause>> {
     let mut clauses = Vec::new();
@@ -212,7 +215,7 @@ fn push_clause_param(p: &mut Parser, depth: u32, out: &mut Vec<ClauseParam>) -> 
     });
     Ok(())
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn finish_clause(
     p: &mut Parser,
@@ -234,7 +237,7 @@ fn finish_clause(
         body,
     });
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn finish_handle(
     p: &mut Parser,
@@ -250,7 +253,7 @@ fn finish_handle(
     }))
 }
 
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 pub(super) fn parse_resume(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     p.enter(depth)?;
@@ -272,7 +275,7 @@ fn check_resume(p: &mut Parser, span: Span) {
     };
     p.report(d.build());
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn finish_resume(p: &mut Parser, start: usize, value: Box<Expr>) -> Box<Expr> {
     Box::new(Expr::Resume(ResumeExpr {
@@ -282,7 +285,7 @@ fn finish_resume(p: &mut Parser, start: usize, value: Box<Expr>) -> Box<Expr> {
     }))
 }
 
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 pub(super) fn parse_with(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     p.enter(depth)?;
@@ -327,7 +330,7 @@ fn push_with_bind(p: &mut Parser, depth: u32, out: &mut Vec<WithBind>) -> PResul
     });
     Ok(())
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn finish_with(p: &mut Parser, start: usize, binds: Vec<WithBind>, body: Block) -> Box<Expr> {
     Box::new(Expr::With(WithExpr {
@@ -358,7 +361,7 @@ fn skip_foreign_with(p: &mut Parser) {
                 .get(index.saturating_sub(1))
                 .is_none_or(|previous| previous.kind != TokenKind::KwEnd)
         {
-            // 閉じる印の後半の with は、入れ子を開始しない（設計書 02-03「誤りからの回復」）。
+            // 閉じる印の後半の with は、入れ子を開始しない（設計書 02-03「Error recovery」）。
             nesting = nesting.saturating_add(1);
         } else if nesting == 0 && token.kind == TokenKind::KwEnd {
             break;
@@ -373,7 +376,7 @@ fn skip_foreign_with(p: &mut Parser) {
     }
 }
 
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 pub(super) fn parse_lazy(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     p.enter(depth)?;
@@ -395,7 +398,7 @@ pub(super) fn parse_lazy(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     p.close_block(TokenKind::KwLazy);
     Ok(finish_lazy(p, start, *body))
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn finish_lazy(p: &mut Parser, start: usize, body: Block) -> Box<Expr> {
     Box::new(Expr::Lazy(LazyExpr {
@@ -405,7 +408,7 @@ fn finish_lazy(p: &mut Parser, start: usize, body: Block) -> Box<Expr> {
     }))
 }
 
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 pub(super) fn parse_try(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     p.enter(depth)?;
@@ -650,7 +653,10 @@ mod tests {
     #[test]
     fn log_example_and_operation_restrictions() {
         let spec = include_str!("../../../../../docs/design/01-spec/01-02-syntax.md");
-        let section = spec.split_once("### エフェクトの宣言とハンドラ").unwrap().1;
+        let section = spec
+            .split_once("### Effect declarations and handlers (first release)")
+            .unwrap()
+            .1;
         let src = section
             .split_once("```text\neffect Log")
             .unwrap()
@@ -1103,7 +1109,7 @@ mod tests {
 
     #[test]
     fn lazy_escape_and_try_operand_extent() {
-        // spec: 01-02 明示遅延（初回リリース版）
+        // spec: 01-02 Explicit laziness (first release)
         for (source, expected, key) in [
             ("lazy\ncompute()\nend lazy", None, ""),
             ("lazy return 1 end lazy", Some(DiagCode::E0218), "lazy_body"),
@@ -1220,7 +1226,7 @@ mod tests {
                 ),
             ),
         ] {
-            eprintln!("F04 depth: {name}");
+            eprintln!("Expression nesting depth: {name}");
             let out = user(&body(&inside));
             assert!(out.diagnostics.is_empty(), "{name}: {:?}", out.diagnostics);
             let out = user(&body(&outside));

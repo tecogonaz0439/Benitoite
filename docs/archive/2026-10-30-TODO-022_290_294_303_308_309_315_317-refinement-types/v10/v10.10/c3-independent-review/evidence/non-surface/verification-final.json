@@ -1,0 +1,73 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "checks_passed": true,
+  "references": 9897,
+  "unique_physical_pairs": 5008,
+  "duplicate_references": 4889,
+  "official_classification": {
+    "raw": 9661,
+    "timingOnly": 236
+  },
+  "exact_input_owner_bindings": 6044,
+  "owner_relations": {
+    "same_input": 1328,
+    "different_inputs_at_same_ordinal": 4556,
+    "one_sided": 160
+  },
+  "directly_verified_changed_payload_or_fixed_contract": 660,
+  "limited_or_quoted": 9237,
+  "all_raw_payload_leaf_semantics_independently_read": false,
+  "unresolved_direct_cause": [
+    "CheckedIndex action trace +2",
+    "range-selection-waits .main interval operation -1"
+  ],
+  "new_product_or_remote_execution": false,
+  "designer_acceptance": false,
+  "inputs": [
+    {
+      "file": "attributions.jsonl.gz",
+      "bytes": 1651703,
+      "sha256": "6c172c6d336ddf8e0443f013474525c3099d0e1d09369e0851c9fe6fad3554aa"
+    },
+    {
+      "file": "interval-owner-bindings.json.gz",
+      "bytes": 939141,
+      "sha256": "fca630bae913a0d375fc1ebcd600c4a601cb45f2c761f6a10bc2c5dc499310f2"
+    },
+    {
+      "file": "contracts.json",
+      "bytes": 368662,
+      "sha256": "0bb3b5d681a91729344b8fb7492b831aac2010009acb73f2adb0f26bf8594bb9"
+    },
+    {
+      "file": "official-reports-reading.json.gz",
+      "bytes": 851760,
+      "sha256": "90a88e82eced3bd2507882a573622b21e7e85e06ff4e749813bd4bde1179316b"
+    },
+    {
+      "file": "named-materials-reading.json",
+      "bytes": 1227614,
+      "sha256": "483f72d846cba96006cbd833ac29b8af377b2cc9d885b1332c93eba63033f03a"
+    },
+    {
+      "file": "remaining-sources-reading.json",
+      "bytes": 332678,
+      "sha256": "83ea8e4081c202e3b13f0001b58fc2c5b16f6164cec1ef8a4ac8b629285d11c7"
+    },
+    {
+      "file": "observation-differences-reading.json",
+      "bytes": 293587,
+      "sha256": "5b8919a4964d0e68c632c5b413d1d921ba8d1280c0ff4c29a2a24986ab1df406"
+    },
+    {
+      "file": "checked-index-actions-reading.json",
+      "bytes": 9217,
+      "sha256": "ae996be6988a4bb5727a0527f4e720c672bd88c6e8abe7a407835ac304fd3110"
+    },
+    {
+      "file": "c16-populations.json",
+      "bytes": 14232,
+      "sha256": "38903bd35b5cf6b41eab8d6d0b3ed0b0848923f22c7dab34093db450e07c33c9"
+    }
+  ]
+}

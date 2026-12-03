@@ -1,0 +1,14 @@
+record Box[T]
+ value: T
+end record
+function idT[T](x: T) -> T
+ return x
+end function
+function build() -> Boolean
+ bind x <- block bind n <- 2
+ Box(value: n + 3) end block
+ return idT(x) = Box(value: 5)
+end function
+function main() -> Unit
+ ()
+end function

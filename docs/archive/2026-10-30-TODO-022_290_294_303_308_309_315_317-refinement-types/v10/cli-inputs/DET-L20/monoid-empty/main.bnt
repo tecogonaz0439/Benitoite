@@ -1,0 +1,8 @@
+import Benitoite.Unofficial.NonEmptyList
+import Benitoite.Trait
+function narrow() -> NonEmptyList.NonEmptyList[Integer]
+  return Trait.Monoid.empty()
+end function
+function main() -> Unit
+  ()
+end function

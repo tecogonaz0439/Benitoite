@@ -1,5 +1,5 @@
 //! 検証器の受理・拒否を、コード生成したゴールデンテストのプログラムで確かめる
-//! （設計書 02-08「実行の手順」）。
+//! （設計書 02-08「Execution procedure」）。
 
 // 変異の準備は添字と算術で記述し、検証器の失敗はテストの panic にする。
 #![allow(
@@ -56,7 +56,7 @@ fn compile(path: &Path) -> Option<CompiledProgram> {
     .ok()?;
     let checked_program = checked.program?;
     let core = pipeline::desugar_checked(&checked_program).unwrap();
-    match pipeline::compile(&core, checked.sources) {
+    match pipeline::compile(&core, checked.sources, &checked_program.types.narrowed) {
         Ok(program) => Some(program),
         // 期待した処理系の制限では命令を作らないので、検証器の入力にならない。
         Err(pipeline::CompileError::Limit(_))
@@ -82,6 +82,8 @@ fn compile(path: &Path) -> Option<CompiledProgram> {
 
 fn copy(p: &CompiledProgram) -> CompiledProgram {
     CompiledProgram {
+        entry_bases: p.entry_bases.clone(),
+        ranges: p.ranges.clone(),
         protos: p.protos.clone(),
         consts: p.consts.clone(),
         top_fns: p.top_fns.clone(),
@@ -258,7 +260,8 @@ fn reference_sets_depend_on_successful_size_checked_combination() {
             },
         );
         assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
-        let core = pipeline::desugar_checked(&checked.program.unwrap()).unwrap();
+        let checked_program = checked.program.unwrap();
+        let core = pipeline::desugar_checked(&checked_program).unwrap();
         assert!(benitoite::ir::check::check_program(&core).is_empty());
         let def = core.defs.iter().find(|d| d.name == "append").unwrap();
         let mut calls = Vec::new();
@@ -338,7 +341,8 @@ fn reference_sets_depend_on_successful_size_checked_combination() {
             assert!(get < fragment && fragment < combine);
             assert!(matches!(&calls[fragment].2[0].kind, ValKind::List(xs) if xs.len() == 1));
         }
-        let compiled = pipeline::compile(&core, checked.sources).unwrap();
+        let compiled =
+            pipeline::compile(&core, checked.sources, &checked_program.types.narrowed).unwrap();
         assert!(verify(&compiled).is_ok());
     }
 }
@@ -366,7 +370,12 @@ fn dedicated_builder_metadata_and_handle_inputs_reject_invalid_uses() {
         );
         assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
         let core = pipeline::desugar_checked(checked.program.as_ref().unwrap()).unwrap();
-        let program = pipeline::compile(&core, checked.sources).unwrap();
+        let program = pipeline::compile(
+            &core,
+            checked.sources,
+            &checked.program.as_ref().unwrap().types.narrowed,
+        )
+        .unwrap();
         verify(&program).unwrap();
         let parent = program.main.unwrap().0 as usize;
         let body = program

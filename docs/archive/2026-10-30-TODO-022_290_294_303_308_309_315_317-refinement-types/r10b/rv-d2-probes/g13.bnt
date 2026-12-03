@@ -1,0 +1,14 @@
+record W
+  n: Integer
+end record
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function f(p: Integer{v | 0 < v}) -> Unit
+  bind w <- W(n: p)
+  bind W(n: k) <- w
+  needPos(n: k)
+end function
+function main() -> Unit
+  ()
+end function

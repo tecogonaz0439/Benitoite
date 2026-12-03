@@ -1,0 +1,126 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "twoResults": {
+    "old": "b3717d5461c77766e8c133e7da43280e82a390bf11015b97136e8d3a11510359",
+    "c3": "5e0fd6cbac983e270d10eeb50fda21c79332dd521f36e6cb56dc6d918a7e7099"
+  },
+  "originalProofComparison": {
+    "bytes": 23554,
+    "sha256": "c36664992500779047829c853b337a2cb84ae0895b605a9b00645ca599b75737"
+  },
+  "allDocumentCounts": {
+    "old_documents": 1018,
+    "c3_documents": 1039,
+    "common_documents": 1018,
+    "excluded_known_documents": 4,
+    "added_c3_documents": 21,
+    "removed_old_documents": 0,
+    "remaining_common_documents": 1014,
+    "actions_net": 5150,
+    "usedOperations_net": 141146
+  },
+  "allTotals": {
+    "old": {
+      "actions": 30694805,
+      "usedOperations": 101530878
+    },
+    "c3": {
+      "actions": 31274888,
+      "usedOperations": 82845220
+    }
+  },
+  "deltasByScope": {
+    "newDocuments": {
+      "actions": 574605,
+      "usedOperations": 823480
+    },
+    "fourCommon": {
+      "actions": 328,
+      "usedOperations": -19650284
+    },
+    "otherCommon": {
+      "actions": 5150,
+      "usedOperations": 141146
+    }
+  },
+  "changedAnswers": 6997,
+  "changedDocuments": 1014,
+  "differingResponseFields": {
+    "usedOperations": 6997,
+    "actions": 2953
+  },
+  "semanticFields": {
+    "status_same": 6997,
+    "reason_same": 6997,
+    "certificate_same": 6997,
+    "paired_answers": 6997
+  },
+  "phaseOpChanges": [
+    {
+      "value": {
+        "at": "/work",
+        "op": "element",
+        "phase": "search"
+      },
+      "delta": 144
+    },
+    {
+      "value": {
+        "at": "/work",
+        "op": "node",
+        "phase": "search"
+      },
+      "delta": 2053
+    },
+    {
+      "value": {
+        "at": "/work",
+        "op": "node",
+        "phase": "writeCertificate"
+      },
+      "delta": 2953
+    }
+  ],
+  "otherCommonTotals": {
+    "answers": 6997,
+    "old_answers": 6997,
+    "old_actions": 29355945,
+    "old_usedOperations": 69775974,
+    "old_usedOperations_null": 0,
+    "c3_answers": 6997,
+    "c3_actions": 29361095,
+    "c3_usedOperations": 69917120,
+    "c3_usedOperations_null": 0,
+    "actions_net": 5150,
+    "actions_zero_answers": 4044,
+    "actions_zero_sum": 0,
+    "usedOperations_net": 141146,
+    "usedOperations_positive_answers": 6997,
+    "usedOperations_positive_sum": 141146,
+    "status_same": 6997,
+    "reason_same": 6997,
+    "certificate_same": 6997,
+    "changed_answers": 6997,
+    "actions_positive_answers": 2953,
+    "actions_positive_sum": 5150
+  },
+  "warnings": [],
+  "observedInputs": {
+    "otherCommonIndex": {
+      "bytes": 5031227,
+      "sha256": "c57b6bc2f81dffe90928039395fc6d7ed6bf942d9e90bd9843c5eec897701372"
+    },
+    "otherCommonDifferences": {
+      "bytes": 2704048,
+      "sha256": "cfccdef5af93b21f089909ddf3cc25c4af5cf33af1f3c9a4b8855f28f88988fe"
+    },
+    "otherCommonReader": {
+      "bytes": 19805,
+      "sha256": "9eab1f2ee2c3d7d978b10be50930ac734993d65d46a68d99395d7ce18b945c49"
+    },
+    "fourPlusAddedAttribution": {
+      "bytes": 343551,
+      "sha256": "825dce4a488ceb689cffa87bd5365d103636adaaba3b0069ed44ebb4ab2684af"
+    }
+  }
+}

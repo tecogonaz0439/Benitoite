@@ -1,0 +1,353 @@
+{
+  "base": "e3bf81110aedd8634f6fea71429ee57a35012865",
+  "target": "WORKTREE",
+  "oldRows": 392,
+  "newRows": 66,
+  "aliases": [
+    {
+      "row": "p393",
+      "name": "%Integer8.less.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .integer8 .lt)"
+    },
+    {
+      "row": "p394",
+      "name": "%Integer8.lessOrEqual.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .integer8 .le)"
+    },
+    {
+      "row": "p395",
+      "name": "%Integer8.greater.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .integer8 .gt)"
+    },
+    {
+      "row": "p396",
+      "name": "%Integer8.greaterOrEqual.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .integer8 .ge)"
+    },
+    {
+      "row": "p397",
+      "name": "%Integer16.less.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .integer16 .lt)"
+    },
+    {
+      "row": "p398",
+      "name": "%Integer16.lessOrEqual.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .integer16 .le)"
+    },
+    {
+      "row": "p399",
+      "name": "%Integer16.greater.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .integer16 .gt)"
+    },
+    {
+      "row": "p400",
+      "name": "%Integer16.greaterOrEqual.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .integer16 .ge)"
+    },
+    {
+      "row": "p401",
+      "name": "%Integer32.less.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .integer32 .lt)"
+    },
+    {
+      "row": "p402",
+      "name": "%Integer32.lessOrEqual.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .integer32 .le)"
+    },
+    {
+      "row": "p403",
+      "name": "%Integer32.greater.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .integer32 .gt)"
+    },
+    {
+      "row": "p404",
+      "name": "%Integer32.greaterOrEqual.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .integer32 .ge)"
+    },
+    {
+      "row": "p405",
+      "name": "%Integer.less.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .integer64 .lt)"
+    },
+    {
+      "row": "p406",
+      "name": "%Integer.lessOrEqual.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .integer64 .le)"
+    },
+    {
+      "row": "p407",
+      "name": "%Integer.greater.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .integer64 .gt)"
+    },
+    {
+      "row": "p408",
+      "name": "%Integer.greaterOrEqual.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .integer64 .ge)"
+    },
+    {
+      "row": "p409",
+      "name": "%UnsignedInteger16.less.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .unsignedInteger16 .lt)"
+    },
+    {
+      "row": "p410",
+      "name": "%UnsignedInteger16.lessOrEqual.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .unsignedInteger16 .le)"
+    },
+    {
+      "row": "p411",
+      "name": "%UnsignedInteger16.greater.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .unsignedInteger16 .gt)"
+    },
+    {
+      "row": "p412",
+      "name": "%UnsignedInteger16.greaterOrEqual.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .unsignedInteger16 .ge)"
+    },
+    {
+      "row": "p413",
+      "name": "%UnsignedInteger32.less.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .unsignedInteger32 .lt)"
+    },
+    {
+      "row": "p414",
+      "name": "%UnsignedInteger32.lessOrEqual.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .unsignedInteger32 .le)"
+    },
+    {
+      "row": "p415",
+      "name": "%UnsignedInteger32.greater.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .unsignedInteger32 .gt)"
+    },
+    {
+      "row": "p416",
+      "name": "%UnsignedInteger32.greaterOrEqual.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .unsignedInteger32 .ge)"
+    },
+    {
+      "row": "p417",
+      "name": "%UnsignedInteger64.less.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .unsignedInteger64 .lt)"
+    },
+    {
+      "row": "p418",
+      "name": "%UnsignedInteger64.lessOrEqual.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .unsignedInteger64 .le)"
+    },
+    {
+      "row": "p419",
+      "name": "%UnsignedInteger64.greater.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .unsignedInteger64 .gt)"
+    },
+    {
+      "row": "p420",
+      "name": "%UnsignedInteger64.greaterOrEqual.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .unsignedInteger64 .ge)"
+    },
+    {
+      "row": "p421",
+      "name": "%Byte.less.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .byte .lt)"
+    },
+    {
+      "row": "p422",
+      "name": "%Byte.lessOrEqual.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .byte .le)"
+    },
+    {
+      "row": "p423",
+      "name": "%Byte.greater.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .byte .gt)"
+    },
+    {
+      "row": "p424",
+      "name": "%Byte.greaterOrEqual.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .byte .ge)"
+    },
+    {
+      "row": "p425",
+      "name": "%Character.less.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .character .lt)"
+    },
+    {
+      "row": "p426",
+      "name": "%Character.lessOrEqual.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .character .le)"
+    },
+    {
+      "row": "p427",
+      "name": "%Character.greater.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .character .gt)"
+    },
+    {
+      "row": "p428",
+      "name": "%Character.greaterOrEqual.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .character .ge)"
+    },
+    {
+      "row": "p429",
+      "name": "%Float32.less.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .float32 .lt)"
+    },
+    {
+      "row": "p430",
+      "name": "%Float32.lessOrEqual.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .float32 .le)"
+    },
+    {
+      "row": "p431",
+      "name": "%Float32.greater.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .float32 .gt)"
+    },
+    {
+      "row": "p432",
+      "name": "%Float32.greaterOrEqual.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .float32 .ge)"
+    },
+    {
+      "row": "p433",
+      "name": "%Float.less.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .float64 .lt)"
+    },
+    {
+      "row": "p434",
+      "name": "%Float.lessOrEqual.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .float64 .le)"
+    },
+    {
+      "row": "p435",
+      "name": "%Float.greater.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .float64 .gt)"
+    },
+    {
+      "row": "p436",
+      "name": "%Float.greaterOrEqual.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .float64 .ge)"
+    },
+    {
+      "row": "p437",
+      "name": "%Decimal.less.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .decimal .lt)"
+    },
+    {
+      "row": "p438",
+      "name": "%Decimal.lessOrEqual.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .decimal .le)"
+    },
+    {
+      "row": "p439",
+      "name": "%Decimal.greater.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .decimal .gt)"
+    },
+    {
+      "row": "p440",
+      "name": "%Decimal.greaterOrEqual.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.order .decimal .ge)"
+    },
+    {
+      "row": "p441",
+      "name": "%Integer8.add.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.add .integer8)"
+    },
+    {
+      "row": "p442",
+      "name": "%Integer8.subtract.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.subtract .integer8)"
+    },
+    {
+      "row": "p443",
+      "name": "%Integer16.add.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.add .integer16)"
+    },
+    {
+      "row": "p444",
+      "name": "%Integer16.subtract.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.subtract .integer16)"
+    },
+    {
+      "row": "p445",
+      "name": "%Integer32.add.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.add .integer32)"
+    },
+    {
+      "row": "p446",
+      "name": "%Integer32.subtract.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.subtract .integer32)"
+    },
+    {
+      "row": "p447",
+      "name": "%Integer.add.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.add .integer64)"
+    },
+    {
+      "row": "p448",
+      "name": "%Integer.subtract.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.subtract .integer64)"
+    },
+    {
+      "row": "p449",
+      "name": "%UnsignedInteger16.add.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.add .unsignedInteger16)"
+    },
+    {
+      "row": "p450",
+      "name": "%UnsignedInteger16.subtract.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.subtract .unsignedInteger16)"
+    },
+    {
+      "row": "p451",
+      "name": "%UnsignedInteger32.add.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.add .unsignedInteger32)"
+    },
+    {
+      "row": "p452",
+      "name": "%UnsignedInteger32.subtract.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.subtract .unsignedInteger32)"
+    },
+    {
+      "row": "p453",
+      "name": "%UnsignedInteger64.add.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.add .unsignedInteger64)"
+    },
+    {
+      "row": "p454",
+      "name": "%UnsignedInteger64.subtract.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.subtract .unsignedInteger64)"
+    },
+    {
+      "row": "p455",
+      "name": "%Integer8.negate.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.negate .integer8)"
+    },
+    {
+      "row": "p456",
+      "name": "%Integer16.negate.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.negate .integer16)"
+    },
+    {
+      "row": "p457",
+      "name": "%Integer32.negate.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.negate .integer32)"
+    },
+    {
+      "row": "p458",
+      "name": "%Integer.negate.refined",
+      "signature": "StandardOperatorPrecision.Entry.signature (.negate .integer64)"
+    }
+  ],
+  "unchangedFiles": [
+    "StandardModelResponse",
+    "StandardModelCompletion",
+    "StandardModelGeneral",
+    "StandardModelSubstitution",
+    "Surface/CheckInfer",
+    "Surface/CheckOpenInfer",
+    "Surface/CheckInferCertificates",
+    "Surface/CheckOuterValues",
+    "Surface/Check",
+    "Surface/CheckOpen",
+    "Surface/Rules",
+    "Surface/Basic"
+  ],
+  "textExamples": 24
+}

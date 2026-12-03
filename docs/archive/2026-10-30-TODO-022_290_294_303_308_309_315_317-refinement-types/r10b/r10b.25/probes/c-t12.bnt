@@ -1,0 +1,7 @@
+function f(r: Result[Integer, Integer]) -> Result[Unit, String]
+  bind n: Integer{v | 0 < v} <- try r |> Result.mapError(r: _, f: lambda(error) return Integer.toString(error) end lambda) or return
+  return Result.Ok(())
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,4 +1,4 @@
-// spec: 01-06 関数の型とエフェクト
+// spec: 01-06 Function types and effects
 function unused[effect E](value: Integer) -> Unit uses E
     return ()
 end function

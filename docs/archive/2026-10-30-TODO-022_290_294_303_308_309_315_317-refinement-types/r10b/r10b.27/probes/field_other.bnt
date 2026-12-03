@@ -1,0 +1,7 @@
+data Bad
+  Bad(Integer{v | 0 < v}, Integer{w | v < w})
+end data
+
+function main() -> Unit
+  ()
+end function

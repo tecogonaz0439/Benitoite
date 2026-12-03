@@ -1,123 +1,123 @@
-# 基本型の意味論
+# Basic types semantics
 
-## 目的と範囲
+## Purpose and scope
 
-基本型である各幅の整数・浮動小数点数と、`String`・`Character`・`Boolean`・`Unit`・`Decimal` について、値の範囲、リテラルが表す値、演算子の意味、実行時エラーになる条件を定める。ビット演算の関数もここで定める。
+This chapter specifies the value ranges, literal values, operator semantics, and runtime error conditions for the basic types: integers and floating-point numbers of each width, `String`, `Character`, `Boolean`, `Unit`, and `Decimal`. Bitwise operation functions are also specified here.
 
-基本型を扱う関数のうち、意味の定義に必要なもの（位置や長さを扱う文字列の関数、型の変換）は本章で定める。それ以外の関数の一覧は[標準ライブラリ](../03-interop/03-06-stdlib.md)で定める。
+Among functions operating on basic types, those needed to define semantics (string functions handling positions and lengths, and type conversions) are specified in this chapter. The full list of other functions is specified in [Standard library](../03-interop/03-06-stdlib.md).
 
-## 前提
+## Background
 
-リテラルの字句の形は[字句構造](01-01-lexical.md)で、演算子の優先順位と結合性は[構文](01-02-syntax.md)で定める。演算子の型付け（`+` が複数の型に使えることを型推論でどう扱うか）は[型システム](01-06-type-system.md)で、式の評価順序と、実行時エラーが起きたときにプログラムがどう停止するかは[評価意味論](01-08-evaluation.md)で定める。
+The lexical forms of literals are specified in [Lexical structure](01-01-lexical.md), and operator precedence and associativity are specified in [Syntax](01-02-syntax.md). Operator typing (how type inference handles `+` working on multiple types) is specified in [Type system](01-06-type-system.md), and expression evaluation order and how a program stops upon a runtime error are specified in [Evaluation semantics](01-08-evaluation.md).
 
-本章で「実行時エラーとする」と書いた操作は、値を返さずにプログラムを停止させる。実行時エラーを捕捉する手段はない。【決定】関数の型は、その関数が実行時エラーを起こしうるかどうかを型にもエフェクトにも表さない。実行時エラーは、プロセスを異常終了（クラッシュ）させる。算術の失敗を `Option` や `Result` で返す版の関数は設けない。
+An operation described in this chapter as "is a runtime error" halts the program without returning a value. There is no mechanism to catch runtime errors. [Decision] A function's type does not express in its type or effects whether the function can cause a runtime error. A runtime error terminates the process abnormally (crashes). Versions of arithmetic functions that return `Option` or `Result` on failure are not provided.
 
-【決定】算術の実行時エラー（整数の溢れ、`Decimal` の溢れ、0 による除算）は、次の二段で扱う。
+[Decision] Arithmetic runtime errors (integer overflow, `Decimal` overflow, division by zero) are handled in two stages:
 
-- 実行の前の検査: 実行する前に起きることが確実に分かる次のものを、警告とする。警告は検査と実行を止めない。
-  - 各整数型の `div`・`mod` と、各整数モジュールの `floorDivide`・`floorModulo` の直接呼び出し、`Decimal` の `/` の除数が定数式（[構文](01-02-syntax.md)の「定数（初回リリース版）」）であり、その値が 0 であるとき（W0401）。割られる数は定数式でなくてよい。
-  - 溢れうる演算（各整数型の `+`・`-`・`*`・`div`、符号付き整数の単項の `-`、各整数モジュールの `floorDivide`・`absolute` の直接呼び出し（[標準ライブラリ](../03-interop/03-06-stdlib.md)）、`Decimal` の `+`・`-`・`*`・`/`）のすべての引数が定数式であり、その計算が溢れの条件に当たるとき（W0402）。符号なしの減算が 0 未満になる場合も含む（`0u16 - 1u16` など）。
-- 実行時: 値が実行して初めて分かるとき（変数に 0 や大きな値が入っているときなど）は、実行時エラーとする。
+- Checking before execution: the following cases, which are known with certainty before execution, are reported as warnings. Warnings do not halt checking or execution.
+  - Direct calls to `div` or `mod` on any integer type, `floorDivide` or `floorModulo` on any integer module, or `/` on `Decimal` whose divisor is a constant expression ("Constants (first release)" in [Syntax](01-02-syntax.md)) evaluating to 0 (W0401). The dividend need not be a constant expression.
+  - Operations that can overflow (`+`, `-`, `*`, `div` on any integer type; unary `-` on signed integers; direct calls to `floorDivide` or `absolute` on any integer module ([Standard library](../03-interop/03-06-stdlib.md)); `+`, `-`, `*`, `/` on `Decimal`) when all arguments are constant expressions and the calculation hits an overflow condition (W0402). This includes unsigned subtraction producing a result below 0 (such as `0u16 - 1u16`).
+- At runtime: when a value is known only during execution (such as 0 or a large value held in a variable), it is a runtime error.
 
-ここでいう整数モジュールは、`Integer8`・`Integer16`・`Integer32`・`Integer`・`Integer64`・`UnsignedInteger16`・`UnsignedInteger32`・`UnsignedInteger64`・`UnsignedInteger` である。標準関数の直接呼び出しは import の別名も含む。利用者の同名関数、関数値経由、穴、パイプ、`Byte` は、この標準関数の警告の対象にしない。
+Here the integer modules are `Integer8`, `Integer16`, `Integer32`, `Integer`, `Integer64`, `UnsignedInteger16`, `UnsignedInteger32`, `UnsignedInteger64`, and `UnsignedInteger`. Direct calls to standard functions include import aliases. User-defined functions with the same name, calls through function values, placeholders, pipes, and `Byte` are excluded from these standard-function warnings.
 
-【決定】処理系は、局所の区間解析（interval analysis）で、予算の範囲で確実と判定した次の失敗を警告してよい。算術の対象は Integer8・Integer16・Integer32・Integer64・UnsignedInteger16・UnsignedInteger32・UnsignedInteger64 の七種であり、Integer と UnsignedInteger の別名にも同じ規則を適用する。
+[Decision] The language implementation may warn on the following failures when local interval analysis proves them with certainty within its budget. Arithmetic targets are the seven types `Integer8`, `Integer16`, `Integer32`, `Integer64`, `UnsignedInteger16`, `UnsignedInteger32`, and `UnsignedInteger64`, with the same rules applying to the aliases `Integer` and `UnsignedInteger`.
 
-- `div`・`mod` の除数が一点の区間 `[0,0]` である場合の除数0（W0401）。
-- 加減算、左右のどちらかが一点の区間である定数倍、符号付き四種の単項の負号について、数学上の結果区間の全域が対象型の値域の外にある場合の溢れ（W0402）。
-- 各整数モジュールと、`UnsignedInteger8`（別名 `Byte`）の二つのモジュール `Byte`・`UnsignedInteger8` のシフト関数の直接呼び出しで、全引数に正常値があり、シフト量の非空の区間全体が `[0,w−1]` と交差しない場合の定義域外（W0404）。`w` はシフトする値のビット幅であり、Byte では8である。符号付きには `shiftLeft`・`shiftRight`・`shiftRightUnsigned`、符号なしと Byte には `shiftLeft`・`shiftRight` を適用する。同じ標準宣言の import 別名を認め、利用者の同名関数・穴・パイプ・関数値経由の呼び出しは含めない。左シフトで捨てるビットは溢れとしない。
+- Division by zero when the divisor of `div` or `mod` has the singleton interval `[0,0]` (W0401).
+- Overflow for addition, subtraction, multiplication by a constant where either operand is a singleton interval, and unary negation on the four signed types, when the entire mathematical result interval lies outside the target type's value range (W0402).
+- Out-of-domain shift amount on direct calls to shift functions in each integer module and the two modules `Byte` and `UnsignedInteger8` for `UnsignedInteger8` (alias `Byte`), when all arguments have normal values and the non-empty shift-amount interval is disjoint from `[0,w−1]` (W0404). `w` is the bit width of the shifted value (8 for `Byte`). This applies to `shiftLeft`, `shiftRight`, and `shiftRightUnsigned` for signed types, and `shiftLeft` and `shiftRight` for unsigned types and `Byte`. Import aliases resolving to the same standard declaration are included; user-defined functions of the same name, placeholders, pipes, and calls through function values are excluded. Bits discarded by left shift are not treated as overflow.
 
-これらの警告は、その演算や呼び出しに到達し、すべてのオペランドや引数の評価が正常に終わった場合の失敗について述べる。プログラム全体の失敗、到達、停止性を保証しない。未知の値や解析の予算不足を新しい検査の誤りにせず、実行時の検査を保つ。理由: 局所解析は予算の範囲で行うため、警告の網羅性を要求せず、判定できた失敗を実行前に示すためである。
+These warnings state that failure occurs if the operation or call is reached and all operands or arguments evaluate normally. They do not guarantee whole-program failure, reachability, or termination. Unknown values and exhausted analysis budget do not become new checking errors, and runtime checks are preserved. Rationale: Because local analysis operates within a budget, it does not require exhaustive warnings and reports provable failures before execution.
 
-W0404 はシフト量の直接引数だけを対象とし、エフェクトの操作と HTTP のレコード欄は対象にしない。理由: 操作は言語のハンドラで処理できるため、既定の実装の定義域外であっても、その呼び出しが失敗するとは限らない（[エフェクト](01-07-effects.md#利用者が定義するエフェクトとハンドラ初回リリース版)）。
+W0404 applies only to direct shift-amount arguments and does not apply to effect operations or HTTP record fields. Rationale: Because effect operations can be handled by language handlers, an argument outside the default implementation's domain does not necessarily cause the call to fail ([Effects](01-07-effects.md#user-defined-effects-and-handlers-first-release)).
 
-局所解析は通常の bind・shadow で得た区間を保存し、同じ整数型の局所変数と定数との比較、if、短絡する and・or、match の guard で絞り込み、分岐の正常値を包含する閉区間へ合流する。Integer64 の match にはリテラル・範囲・束縛・ワイルドカードのパターンを使う。他の六種には、既存のパターンの制約に従い、束縛・ワイルドカードと guard だけを使う。
+Local analysis preserves intervals obtained from ordinary `bind` and `shadow`, narrows them using comparisons between a local variable of the same integer type and a constant, `if`, short-circuiting `and`/`or`, and `match` guards, and joins them into a closed interval containing the normal values of branches. `match` on `Integer64` uses literal, range, binding, and wildcard patterns; the other six types use only binding, wildcard, and guard patterns in accordance with existing pattern restrictions.
 
-一部だけが値域の外にある結果区間や、0 を含む複数値の除数区間には、局所解析による新しい警告を出さない。一般の積と商・剰余の結果区間は型の全値域とし、変数間の相関や関数間の値の伝播は扱わない。Byte の算術と符号なしの単項の負号は、引き続き型の誤りとする。上述の定数式による警告の条件は保つ。
+Result intervals that lie only partly outside the value range, or multi-value divisor intervals containing 0, do not produce new warnings from local analysis. Result intervals for general multiplication, division, and remainder default to the type's full range, and neither inter-variable correlations nor inter-procedural value propagation are tracked. `Byte` arithmetic and unsigned unary negation remain type errors. The constant-expression warning conditions above are preserved.
 
-未対応の構文の直接の子を独立して解析するときは、外の局所の整数区間を忘れ、その子の内側の事実だけを使ってよい。ラムダ・lazy・handler の節を別本体として解析する場合も、引数と捕捉値の整数区間をその型の全値域から始める。これらの警告は、各解析入力の対象位置へ到達してオペランドが正常に得られた場合の失敗を述べる。親の未知の構文や、別本体の呼び出しの到達を断定しない。通常の return はオペランドまでを解析し、それ以後へ正常値を伝えない。try・with・handle・resume の親の値から、外側へ新しい整数の事実を伝えない。
+When independently analyzing direct children of unsupported syntax, outer local integer intervals may be forgotten and only facts inside that child used. When analyzing lambdas, `lazy`, or handler clauses as separate bodies, integer intervals for parameters and captured values start from the full range of their types. These warnings state failure if the target position of each analysis input is reached and its operands are obtained normally; they do not assert reachability of unknown parent syntax or calls to separate bodies. Ordinary `return` analyzes up to its operand and propagates no normal value afterward. `try`, `with`, `handle`, and `resume` do not propagate new integer facts outward from the parent value.
 
-トップレベルの定数の評価が実際に算術の失敗で止まったときは、警告ではなく検査の誤り（E0435）とする。局所解析の警告だけを理由に E0435 とはしない。`Float`・`Float32` の演算は、0 による除算や範囲を超える結果でも実行時エラーにならない（後述）ので、警告の対象にしない。変換関数が `Option.None` を返す場合と、Range の検査が `Result.Error` を返す場合も、これらの警告の対象にしない。
+When evaluating a top-level constant actually halts with an arithmetic failure, it is a checking error (E0435) rather than a warning. Local-analysis warnings alone do not trigger E0435. `Float` and `Float32` operations do not cause runtime errors on division by zero or out-of-range results (below) and are excluded from these warnings. Cases where conversion functions return `Option.None` or `Range` checks return `Result.Error` are also excluded from these warnings.
 
-本章の型の名前 `Option[T]` は、prelude が定める型であり、値は `Option.Some(x)` または `Option.None` である（[代数的データ型とパターンマッチ](01-05-data-types.md)、[標準ライブラリ](../03-interop/03-06-stdlib.md)）。
+The type `Option[T]` used in this chapter is defined by the prelude, with values `Option.Some(x)` and `Option.None` ([Algebraic data types and pattern matching](01-05-data-types.md), [Standard library](../03-interop/03-06-stdlib.md)).
 
-## 仕様
+## Specification
 
-関数一覧の表の `f(a, b)` は、関数とパラメータを示す記法である。実際のコードでは、複数の引数を取る通常の関数は宣言のパラメータ名を付けて名前付きで呼ぶ。
+Notation such as `f(a, b)` in function tables indicates a function and its parameters. In actual code, ordinary functions taking two or more arguments are called with named arguments using their declared parameter names.
 
-### 型の一覧
+### List of types
 
-【決定】数の型の正の名前、別名と既定の表示名は、次のとおりである。別名は同じ型を表し、演算の規則も同じである。
+[Decision] The canonical names, aliases, and default display names of numeric types are as follows. An alias denotes the same type and follows the same operational rules.
 
-| 正の名前 | 別名・既定の表示名 | 値の範囲 |
+| Canonical name | Alias and default display name | Value range |
 |---|---|---|
-| `Integer8`・`Integer16`・`Integer32` | 正の名前 | 幅 w が 8・16・32 bit の符号付き整数。−2^(w−1) 以上 2^(w−1) − 1 以下 |
-| `Integer64` | `Integer` | −2^63 以上 2^63 − 1 以下 |
-| `UnsignedInteger8` | `Byte` | 0 以上 255 以下。算術演算を持たない |
-| `UnsignedInteger16`・`UnsignedInteger32` | 正の名前 | 幅 w が 16・32 bit の符号なし整数。0 以上 2^w − 1 以下 |
-| `UnsignedInteger64` | 別名 `UnsignedInteger`。表示は `UnsignedInteger64` | 0 以上 2^64 − 1 以下 |
-| `Float32` | 正の名前 | IEEE 754 の単精度（binary32） |
-| `Float64` | `Float` | IEEE 754 の倍精度（binary64） |
+| `Integer8`, `Integer16`, `Integer32` | Canonical name | Signed integers of width `w` = 8, 16, 32 bits: −2^(w−1) through 2^(w−1) − 1 |
+| `Integer64` | `Integer` | −2^63 through 2^63 − 1 |
+| `UnsignedInteger8` | `Byte` | 0 through 255; has no arithmetic operations |
+| `UnsignedInteger16`, `UnsignedInteger32` | Canonical name | Unsigned integers of width `w` = 16, 32 bits: 0 through 2^w − 1 |
+| `UnsignedInteger64` | Alias `UnsignedInteger`; displayed as `UnsignedInteger64` | 0 through 2^64 − 1 |
+| `Float32` | Canonical name | IEEE 754 single precision (`binary32`) |
+| `Float64` | `Float` | IEEE 754 double precision (`binary64`) |
 
-理由: 幅を明示した名前を使えるようにしつつ、既存のスクリプトと診断・結果の表示を保つ。以下では、64 bit の符号付き整数、倍精度、8 bit の符号なし整数を、主に `Integer`・`Float`・`Byte` と書く。
+Rationale: To allow width-explicit names while preserving existing scripts and diagnostic/output display names. Below, 64-bit signed integer, double precision, and 8-bit unsigned integer are primarily written `Integer`, `Float`, and `Byte`.
 
-【決定】基本型は、数の十種類と、次の五種類である。
+[Decision] The basic types consist of the ten numeric types and the following five types:
 
-| 型 | 値 |
+| Type | Values |
 |---|---|
-| `String` | Unicode のスカラー値の列 |
-| `Character` | Unicode のスカラー値 1 個 |
-| `Boolean` | `true` と `false` |
-| `Unit` | `()` だけ |
-| `Decimal` | 10 進の小数（128 bit） |
+| `String` | Sequences of Unicode scalar values |
+| `Character` | A single Unicode scalar value |
+| `Boolean` | `true` and `false` |
+| `Unit` | `()` only |
+| `Decimal` | 128-bit decimal numbers |
 
-【方針】基本型のあいだに暗黙の変換はない。`Integer` と `Float` を混ぜた演算（`1 + 2.0`）は型の誤りである。`Decimal` と、`Integer`・`Float` を混ぜた演算も同じである。変換は、本章の「型の変換」の関数で明示する。`Float` の値を書くべき位置に整数リテラルを書いたとき（`x * 2` で `x` が `Float` など）は、`2.0` と書くよう診断で示す。
+[Provisional] There are no implicit conversions among basic types. Mixing `Integer` and `Float` in an operation (`1 + 2.0`) is a type error, as is mixing `Decimal` with `Integer` or `Float`. Conversions are made explicit with the functions in "Type conversions" below. When an integer literal is written where a `Float` is expected (such as `x * 2` when `x` is `Float`), the diagnostic indicates writing `2.0`.
 
-【決定】異なる幅・符号の数を混ぜた演算・比較・等値も型の誤りとする。接尾辞なしの `1` は、求められる型が `Integer32` でも `Integer` のままである。リテラルには目的の接尾辞を、動的な値には変換関数を使う。
+[Decision] Mixing numbers of different widths or signedness in operations, comparisons, or equality is also a type error. An unsuffixed `1` remains `Integer` even when `Integer32` is expected. Use the target suffix on literals and conversion functions on dynamic values.
 
 ### Integer
 
-【決定】`Integer` は 64 bit の符号付き整数であり、値の範囲は −2^63 以上 2^63 − 1 以下である。演算の結果がこの範囲を超えるときは、実行時エラーとする。範囲を超えた値を回り込ませて返してはならない。
+[Decision] `Integer` is a 64-bit signed integer with value range −2^63 through 2^63 − 1. If an arithmetic result exceeds this range, it is a runtime error; out-of-range values must not wrap around.
 
-【方針】整数リテラルが表す値は、字句の数字列が表す数である。値が `Integer` の範囲を超える整数リテラルは、型検査の誤りとする。ただし、単項の `-` を整数リテラルに直接適用した式（`-9223372036854775808`）は、符号を含めた値で範囲を判定する。
+[Provisional] The value of an integer literal is the number represented by its token's digit sequence. An integer literal whose value exceeds the range of `Integer` is a type error. However, an expression applying unary `-` directly to an integer literal (`-9223372036854775808`) is range-checked including the sign.
 
-【方針】`Integer` の演算子の意味は次のとおりである。`a`・`b` は `Integer` の値である。
+[Provisional] The semantics of `Integer` operators are as follows, where `a` and `b` are `Integer` values:
 
-| 式 | 値 | 実行時エラーになる条件 |
+| Expression | Value | Runtime error condition |
 |---|---|---|
-| `a + b`、`a - b`、`a * b` | 数学的な和・差・積 | 結果が範囲を超える |
-| `-a` | 符号を反転した値 | `a` が −2^63 |
-| `a div b` | 商を 0 の方向に切り捨てた値 | `b` が 0。`a` が −2^63 で `b` が −1 |
-| `a mod b` | 数学の整数として計算した `a − q × b`。`q` は、`a` を `b` で割った商を 0 の方向に切り捨てた整数 | `b` が 0 |
+| `a + b`, `a - b`, `a * b` | Mathematical sum, difference, product | Result exceeds range |
+| `-a` | Negated value | `a` is −2^63 |
+| `a div b` | Quotient truncated toward 0 | `b` is 0; or `a` is −2^63 and `b` is −1 |
+| `a mod b` | Mathematical integer `a − q × b`, where `q` is the quotient of `a` divided by `b` truncated toward 0 | `b` is 0 |
 
-【決定】整数の除算は `div`、剰余は `mod` と書く。`div` は 0 の方向に切り捨て、`mod` の結果の符号は `a` と同じか 0 になる。例えば、`-7 div 2` は `-3`、`-7 mod 2` は `-1`、`7 mod -2` は `1` である。`a` が −2^63 で `b` が −1 のとき、商 `q` は `Integer` の範囲を超えるが、`a mod b` は `0` であり、実行時エラーにはならない。
+[Decision] Integer division is written `div` and remainder `mod`. `div` truncates toward 0, and the sign of `mod` matches `a` or is 0. For example, `-7 div 2` is `-3`, `-7 mod 2` is `-1`, and `7 mod -2` is `1`. When `a` is −2^63 and `b` is −1, although the quotient `q` exceeds the range of `Integer`, `a mod b` is `0` and is not a runtime error.
 
-【決定】`Integer` には `/` を使えない。`Integer` に `/` を使うと型検査の誤りとし、診断は `div` を修正案として示す。実数の商を求めるときは、`Integer.toFloat` で `Float` に変換してから `/` を使うことも示す。
+[Decision] `/` cannot be used on `Integer`. Using `/` on `Integer` is a type error, and the diagnostic suggests `div` (and notes converting with `Integer.toFloat` before using `/` when a real-number quotient is wanted).
 
-【方針】負の無限大の方向に丸める除算と剰余は、関数として提供する。
+[Provisional] Division and remainder rounding toward negative infinity are provided as functions:
 
-| 関数 | 値 | 実行時エラーになる条件 |
+| Function | Value | Runtime error condition |
 |---|---|---|
-| `Integer.floorDivide(a, b)` | 商を負の無限大の方向に丸めた値 | `b` が 0。`a` が −2^63 で `b` が −1 |
-| `Integer.floorModulo(a: a, b: b)` | 数学の整数として計算した `a − q × b`。`q` は、`a` を `b` で割った商を負の無限大の方向に丸めた整数。結果の符号は `b` と同じか 0 | `b` が 0 |
+| `Integer.floorDivide(a, b)` | Quotient rounded toward negative infinity | `b` is 0; or `a` is −2^63 and `b` is −1 |
+| `Integer.floorModulo(a: a, b: b)` | Mathematical integer `a − q × b`, where `q` is the quotient of `a` divided by `b` rounded toward negative infinity; sign matches `b` or is 0 | `b` is 0 |
 
-例えば、`Integer.floorDivide(a: -7, b: 2)` は `-4`、`Integer.floorModulo(a: -7, b: 2)` は `1` である。`a` が −2^63 で `b` が −1 のとき、`Integer.floorModulo(a: a, b: b)` は `0` である。
+For example, `Integer.floorDivide(a: -7, b: 2)` is `-4`, and `Integer.floorModulo(a: -7, b: 2)` is `1`. When `a` is −2^63 and `b` is −1, `Integer.floorModulo(a: a, b: b)` is `0`.
 
-【方針】`Integer` の比較演算子（`=`・`<>`・`<`・`<=`・`>`・`>=`）は、数の大小と等しさで判定する。
+[Provisional] Comparison operators on `Integer` (`=`, `<>`, `<`, `<=`, `>`, `>=`) compare numeric magnitude and equality.
 
-ビット演算（論理積、シフトなど）の演算子はない。ビット演算は関数として設ける（後述の「ビット演算（初回リリース版）」）。
+There are no bitwise operators (such as bitwise AND or shifts); bitwise operations are provided as functions ("Bitwise operations (first release)" below).
 
-【決定】`Integer8`・`Integer16`・`Integer32` は、幅に応じた上記の値域で、`Integer` と同じ算術・比較を持つ。`UnsignedInteger16`・`UnsignedInteger32`・`UnsignedInteger64` は、同型の `+`・二項の `-`・`*`・`div`・`mod` と比較を持つ。結果が値域を超える場合と、符号なしの減算が 0 未満になる場合は実行時エラーとし、折り返さない。`/` は使えず、符号なしの単項の `-` は 0 にも使えない。
+[Decision] `Integer8`, `Integer16`, and `Integer32` have the same arithmetic and comparisons as `Integer` within their respective ranges above. `UnsignedInteger16`, `UnsignedInteger32`, and `UnsignedInteger64` have same-type `+`, binary `-`, `*`, `div`, `mod`, and comparisons. Results exceeding the range or unsigned subtraction below 0 are runtime errors and do not wrap. `/` cannot be used, and unary `-` cannot be used on unsigned types even for 0.
 
-符号付きの `div` は 0 の方向に切り捨て、`mod` は左辺と同符号か 0 である。各幅の最小値 `div -1` は実行時エラー、最小値 `mod -1` は 0 である。符号なしの `div`・`mod` は非負の商と剰余を返す。いずれも除数 0 は実行時エラーとする。各モジュールの `floorDivide`・`floorModulo` は、符号付きでは `Integer` と同じ負の無限大の方向の商と剰余であり、符号なしでは `div`・`mod` と一致する。`absolute` は、符号付きの最小値で実行時エラー、符号なしでは元の値を返す。
+Signed `div` truncates toward 0, and `mod` has the sign of the left operand or is 0. For each signed width, minimum value `div -1` is a runtime error, while minimum value `mod -1` is 0. Unsigned `div` and `mod` return non-negative quotients and remainders. Division by 0 is a runtime error in all cases. `floorDivide` and `floorModulo` in each module round toward negative infinity like `Integer` for signed types and agree with `div` and `mod` for unsigned types. `absolute` is a runtime error on the minimum value for signed types and returns the original value for unsigned types.
 
-理由: 幅だけを変えたときに、除算と算術の失敗の意味を変えない。
+Rationale: To keep division and arithmetic failure semantics unchanged when only the width changes.
 
-【決定】接尾辞を持つ整数リテラルは、その型の値域で検査する。`u64` は 2^64 − 1 まで表せる。符号付きリテラルへの直接の負号は、符号を含めて検査するので、`-128s8` は正しい。括弧を挟む `-(128s8)` はこの特例に含めず、内側のリテラルが範囲外であるため誤りとする。`-0u16`・`-1u8` も静的な誤りである。べき乗と折り返す算術の関数は設けない。
+[Decision] Suffixed integer literals are checked against the range of their type; `u64` can represent up to 2^64 − 1. A unary minus directly attached to a signed literal is checked including the sign, so `-128s8` is valid. Parenthesized `-(128s8)` is excluded from this exception and is an error because the inner literal is out of range. `-0u16` and `-1u8` are also static errors. Exponentiation and wrapping arithmetic functions are not provided.
 
-`Integer8`・`Integer16`・`Integer32` と符号なしの各幅には、定数・範囲パターンを使えない。束縛・ワイルドカードとガードで分岐する。`s64` の接尾辞は既存の `Integer` のパターン規則に従う。
+Constant and range patterns cannot be used with `Integer8`, `Integer16`, `Integer32`, or any unsigned width; branch using bindings or wildcards with guards. The `s64` suffix follows the existing `Integer` pattern rules.
 
-次の例は、各幅の境界値と別名の同一性を示す。出力には接尾辞を付けない。
+The following example illustrates boundary values of each width and alias identity. Output carries no suffixes.
 
 ```benitoite
 import Benitoite.Unofficial.IO.Console
@@ -143,7 +143,7 @@ end function
 0, 0
 ```
 
-括弧を挟んだ負号は、範囲外の正のリテラルを許さない。
+Parenthesized negation rejects an out-of-range positive literal:
 
 ```benitoite error
 function main() -> Unit
@@ -156,7 +156,7 @@ E0447
 integer literal is out of range for `Integer8`
 ```
 
-符号なしの負号と `Byte` の算術は、零でも使えない。
+Unsigned negation and `Byte` arithmetic are disallowed even for zero:
 
 ```benitoite error
 function main() -> Unit
@@ -171,7 +171,7 @@ E0405
 `+` cannot be applied to `Byte`
 ```
 
-接尾辞を省略した整数は、型注釈に合わせて縮小されない。
+An unsuffixed integer literal is not narrowed to match a type annotation:
 
 ```benitoite error
 function main() -> Unit
@@ -183,7 +183,7 @@ end function
 E0401
 ```
 
-`const` の算術の溢れは、実行前の誤りになる。
+Arithmetic overflow in `const` is a pre-execution error:
 
 ```benitoite error
 const belowZero: UnsignedInteger16 = 0u16 - 1u16
@@ -198,28 +198,28 @@ integer overflow
 
 ### Float
 
-【方針】`Float` は IEEE 754 の倍精度（binary64）の値であり、正負の 0、正負の無限大、NaN を含む。
+[Provisional] `Float` is an IEEE 754 double-precision (`binary64`) value, including positive and negative zero, positive and negative infinity, and NaN.
 
-【方針】浮動小数リテラルが表す値は、字句の 10 進数に最も近い `Float` の値である。最も近い値が二つあるときは、仮数の最下位ビットが 0 である方をとる。値の絶対値が有限の最大値を超える浮動小数リテラル（丸めると無限大になるもの）は、型検査の誤りとする。
+[Provisional] The value of a floating-point literal is the `Float` value nearest to the token's decimal number; on a tie, the value whose significand has least significant bit 0 is chosen. A floating-point literal whose magnitude exceeds the maximum finite value (rounding to infinity) is a type error.
 
-【方針】`Float` の演算子 `+`・`-`・`*`・`/` と単項の `-` は、IEEE 754 の規則に従い、結果を最も近い値に丸める（最近接偶数丸め）。0 による除算は実行時エラーにせず、IEEE 754 の規則どおり無限大または NaN を返す。`div` と `mod` は `Float` には使えない。
+[Provisional] The `Float` operators `+`, `-`, `*`, `/` and unary `-` follow IEEE 754 round half to even. Division by zero is not a runtime error and returns infinity or NaN per IEEE 754. `div` and `mod` cannot be used on `Float`.
 
-【方針】`Float` の比較演算子は IEEE 754 の比較に従う。したがって次のようになる。
+[Provisional] Comparison operators on `Float` follow IEEE 754 comparison semantics:
 
-- `0.0 = -0.0` は `true` である。
-- NaN と比べた `=`・`<`・`<=`・`>`・`>=` はすべて `false`、`<>` は `true` である。NaN 自身とも等しくない。
+- `0.0 = -0.0` is `true`.
+- Comparing NaN with `=`, `<`, `<=`, `>`, or `>=` always yields `false`, and `<>` yields `true`. NaN is not equal to itself.
 
-値が NaN かどうかは `Float.isNaN(x)` で調べる。
+To test whether a value is NaN, use `Float.isNaN(x)`.
 
-`Float` の値はパターンに書けない（[構文](01-02-syntax.md)）。
+`Float` values cannot appear in patterns ([Syntax](01-02-syntax.md)).
 
-【決定】`Float32` は binary32 の値であり、正負の零・無限大・NaN を含む。値の生成と `+`・`-`・`*`・`/` の各結果を、binary32 の最近接偶数丸めで丸める。倍精度で計算を続けたり、複数の演算を融合積和にまとめたりしない。単項の `-` は符号を反転する。0 による除算、特殊値と比較の規則は `Float` と同じであり、有限値の演算結果が無限大になっても実行時エラーにしない。NaN の追加のビット情報の保存は保証しない。
+[Decision] `Float32` is a `binary32` value including positive and negative zero, infinity, and NaN. Value creation and each result of `+`, `-`, `*`, and `/` are rounded using `binary32` round half to even; computation is not kept in double precision and operations are not contracted into fused multiply-add. Unary `-` flips the sign. Division by zero, special values, and comparison follow the same rules as `Float`, and finite operands producing infinity are not runtime errors. Preservation of extra NaN payload bits is not guaranteed.
 
-理由: 各演算の後の丸めを定めることで、言語内の計算と比較を単精度の意味に揃える。
+Rationale: Fixing rounding after every operation aligns in-language computation and comparisons with single-precision semantics.
 
-`f32` のリテラルは、十進の数字列から直接 binary32 に丸めた値である。無限大に丸められるリテラルは静的な誤りとし、符号を保った零への丸めは認める。`Float32` の定数・範囲パターンは認めない。`f64` の接尾辞は `Float` の規則に従う。
+An `f32` literal is rounded directly from its decimal digit sequence to `binary32`. A literal rounding to infinity is a static error, while underflow to signed zero is accepted. Constant and range patterns on `Float32` are disallowed. The `f64` suffix follows the rules for `Float`.
 
-次の例では、各演算後の丸めによって `16777216.0f32 + 1.0f32` が元の値に戻る。後の減算の結果は零になる。
+In the following example, per-operation rounding leaves `16777216.0f32 + 1.0f32` equal to the original value, so the subsequent subtraction yields zero:
 
 ```benitoite
 import Benitoite.Unofficial.IO.Console
@@ -241,222 +241,222 @@ true, true
 
 ### String
 
-【決定】`String` の値は Unicode のスカラー値（U+0000〜U+D7FF と U+E000〜U+10FFFF）の列である。文字列は、その列を UTF-8 で符号化したバイト列としても扱える。サロゲートや、正しくない UTF-8 のバイト列を含む文字列の値は存在しない。文字列は変更できない。
+[Decision] A `String` value is a sequence of Unicode scalar values (U+0000–U+D7FF and U+E000–U+10FFFF). A string can also be treated as the UTF-8 byte sequence encoding those scalar values. No `String` value can contain surrogates or invalid UTF-8 byte sequences. Strings are immutable.
 
-【決定】ファイルの内容など、外部から受け取るバイト列を `String` として受け取る操作は、正しくない UTF-8 のバイト列を置き換えたり捨てたりしない。操作の振る舞いは[エフェクト](01-07-effects.md)で定める。
+[Decision] Operations that receive external bytes as a `String` (such as reading file contents) do not replace or drop invalid UTF-8 byte sequences. Operation behavior is specified in [Effects](01-07-effects.md).
 
-文字列の位置には次の二つの単位がある。どちらも 0 から数える。
+String positions have two units, both 0-based:
 
-- **バイト位置**: UTF-8 で符号化したバイト列の中の位置。文字の境界にあるバイト位置（先頭、末尾、各スカラー値の符号化の始まり）を、境界の位置と呼ぶ。
-- **文字位置**: スカラー値の列の中の位置。
+- **Byte position**: position in the UTF-8 encoded byte sequence. Byte positions lying on a character boundary (start, end, or the first byte of any encoded scalar value) are called boundary positions.
+- **Character position**: position in the sequence of scalar values.
 
-【決定】位置や長さを扱う関数は、名前に単位を含める。バイト位置を扱う関数は `byte`、文字位置を扱う関数は `character` を名前に含める（単位の語も省略しない）。単位を持たない `String.length` は設けない。`String.length` などの存在しない名前を使ったときは、単位を持つ関数を修正案として診断で示す。
+[Decision] Functions handling positions or lengths include the unit in their names: `byte` for byte positions and `character` for character positions (unit words are never abbreviated). Unitless `String.length` is not provided; using nonexistent names such as `String.length` produces a diagnostic suggesting unit-bearing functions.
 
-【方針】位置や長さを扱う関数は次のとおりである。範囲は半開区間（`start` を含み `stop` を含まない）で指定する。
+[Provisional] Functions handling positions and lengths are as follows. Ranges are half-open (including `start` and excluding `stop`).
 
-| 関数 | 型 | 値 |
+| Function | Type | Value |
 |---|---|---|
-| `String.byteLength(s)` | `function(s: String) -> Integer` | `s` のバイト数 |
-| `String.byteSlice(s: s, start: start, stop: stop)` | `function(s: String, start: Integer, stop: Integer) -> Option[String]` | バイト位置 `start` から `stop` までの部分文字列 |
-| `String.characterCount(s)` | `function(s: String) -> Integer` | `s` のスカラー値の個数 |
-| `String.characterAt(s: s, i: i)` | `function(s: String, i: Integer) -> Option[Character]` | 文字位置 `i` のスカラー値 |
-| `String.characterSlice(s: s, start: start, stop: stop)` | `function(s: String, start: Integer, stop: Integer) -> Option[String]` | 文字位置 `start` から `stop` までの部分文字列 |
+| `String.byteLength(s)` | `function(s: String) -> Integer` | Byte length of `s` |
+| `String.byteSlice(s: s, start: start, stop: stop)` | `function(s: String, start: Integer, stop: Integer) -> Option[String]` | Substring from byte position `start` to `stop` |
+| `String.characterCount(s)` | `function(s: String) -> Integer` | Number of scalar values in `s` |
+| `String.characterAt(s: s, i: i)` | `function(s: String, i: Integer) -> Option[Character]` | Scalar value at character position `i` |
+| `String.characterSlice(s: s, start: start, stop: stop)` | `function(s: String, start: Integer, stop: Integer) -> Option[String]` | Substring from character position `start` to `stop` |
 
-【決定】位置を指定する関数は、位置が正しくないときに実行時エラーにせず `Option.None` を返す。正しくない位置とは、次のいずれかに当たるものである。
+[Decision] Functions taking positions return `Option.None` rather than causing a runtime error when a position is invalid. Invalid positions are:
 
-- `String.characterAt(s: s, i: i)`: `i < 0` または `i >= String.characterCount(s)`。
-- `String.byteSlice(s: s, start: start, stop: stop)`: `start < 0`、`stop < start`、`stop > String.byteLength(s)`、または `start` か `stop` が境界の位置でない。
-- `String.characterSlice(s: s, start: start, stop: stop)`: `start < 0`、`stop < start`、`stop > String.characterCount(s)`。
+- `String.characterAt(s: s, i: i)`: `i < 0` or `i >= String.characterCount(s)`.
+- `String.byteSlice(s: s, start: start, stop: stop)`: `start < 0`, `stop < start`, `stop > String.byteLength(s)`, or `start` or `stop` is not a boundary position.
+- `String.characterSlice(s: s, start: start, stop: stop)`: `start < 0`, `stop < start`, or `stop > String.characterCount(s)`.
 
-【決定】`String.byteLength` は、文字列の長さによらない時間で値を返さなければならない。`character` を名前に含む関数は、文字列の長さに比例する時間がかかってよい。
+[Decision] `String.byteLength` must return in time independent of string length. Functions whose names include `character` may take time proportional to string length.
 
-位置を使わない文字列の操作（分割、行への分解、前方一致、検索、置換、`Character` の列への分解など）は[標準ライブラリ](../03-interop/03-06-stdlib.md)で定める。
+String operations not using positions (splitting, line splitting, prefix checks, searching, replacement, conversion to `Character` sequences, and so on) are specified in [Standard library](../03-interop/03-06-stdlib.md).
 
-【決定】`a + b` は、`a` の後に `b` を連結した文字列である。両辺はどちらも `String` でなければならない。`String` と他の型を `+` でつなぐと型の誤りとし、`Integer.toString` などで変換するよう診断で示す。
+[Decision] `a + b` concatenates `b` after `a`. Both sides must be `String`; concatenating `String` with another type using `+` is a type error, and the diagnostic suggests converting with `Integer.toString` or similar.
 
-【方針】`String` の `=` と `<>` は、スカラー値の列が等しいかどうかで判定する。Unicode の正規化は行わない（NFC の「が」と NFD の「か」＋濁点は等しくない）。`<`・`<=`・`>`・`>=` は、スカラー値の値による辞書式の順序で判定する。この順序は、UTF-8 のバイト列の辞書式の順序と一致する。
+[Provisional] `=` and `<>` on `String` test equality of scalar value sequences without Unicode normalization (NFC "が" and NFD "か" + combining dakuten are not equal). `<`, `<=`, `>`, and `>=` compare lexicographically by scalar value, which agrees with lexicographical UTF-8 byte order.
 
 ### Character
 
-【方針】`Character` の値は Unicode のスカラー値 1 個である。文字リテラル（[字句構造](01-01-lexical.md)）で書く。
+[Provisional] A `Character` value is a single Unicode scalar value, written with character literals ([Lexical structure](01-01-lexical.md)).
 
-【方針】`Character` の比較演算子は、スカラー値の値の大小と等しさで判定する。`Character` には算術演算子を使えない。`Character` と `String` を `+` でつなぐこともできない。
+[Provisional] Comparison operators on `Character` compare scalar values. Arithmetic operators cannot be used on `Character`, nor can `Character` and `String` be concatenated with `+`.
 
-【方針】`Character` を扱う変換の関数は次のとおりである。
+[Provisional] Conversion functions for `Character` are as follows:
 
-| 関数 | 型 | 値 |
+| Function | Type | Value |
 |---|---|---|
-| `Character.toInteger(c)` | `function(c: Character) -> Integer` | スカラー値の値 |
-| `Character.fromInteger(n)` | `function(n: Integer) -> Option[Character]` | 値 `n` のスカラー値。`n` がスカラー値の範囲にないときは `Option.None` |
-| `Character.toString(c)` | `function(c: Character) -> String` | `c` だけからなる文字列 |
+| `Character.toInteger(c)` | `function(c: Character) -> Integer` | Scalar value |
+| `Character.fromInteger(n)` | `function(n: Integer) -> Option[Character]` | Scalar value `n`, or `Option.None` if `n` is not a valid scalar value |
+| `Character.toString(c)` | `function(c: Character) -> String` | One-character string containing only `c` |
 
 ### Boolean
 
-【方針】`Boolean` の値は `true` と `false` である。
+[Provisional] The values of `Boolean` are `true` and `false`.
 
-| 式 | 値 |
+| Expression | Value |
 |---|---|
-| `not a` | `a` の否定 |
-| `a and b` | `a` が `false` なら `b` を評価せずに `false`、`a` が `true` なら `b` の値 |
-| `a or b` | `a` が `true` なら `b` を評価せずに `true`、`a` が `false` なら `b` の値 |
+| `not a` | Negation of `a` |
+| `a and b` | `false` without evaluating `b` if `a` is `false`; otherwise the value of `b` |
+| `a or b` | `true` without evaluating `b` if `a` is `true`; otherwise the value of `b` |
 
-`and` と `or` は、右辺を評価しないことがある（短絡評価）。`b` が外部に作用する式であれば、その作用も起きない。
+`and` and `or` can skip evaluating their right-hand side (short-circuit evaluation); if `b` has external effects, those effects do not occur either.
 
-【方針】`Boolean` には `=` と `<>` だけを使える。`<` などの順序の比較はできない。
+[Provisional] Only `=` and `<>` can be used on `Boolean`; ordering comparisons such as `<` are not allowed.
 
 ### Unit
 
-【方針】`Unit` の値は `()` だけである。`Unit` には `=` と `<>` を使え、`() = ()` は常に `true` である。
+[Provisional] The only value of `Unit` is `()`. `=` and `<>` can be used on `Unit`, and `() = ()` is always `true`.
 
-### Byte（初回リリース版）
+### Byte (first release)
 
-【決定】`Byte` の値は 0 以上 255 以下の整数である。
+[Decision] A `Byte` value is an integer from 0 through 255.
 
-- `Byte` には、`=`・`<>` と、順序の比較演算子（`<`・`<=`・`>`・`>=`）を使える。比較は数の大小による。
-- `Byte` には、算術の演算子（`+`・`-`・`*`・`/`・`div`・`mod`・単項の `-`）を使えない。計算は `Byte.toInteger` で `Integer` にしてから行う。
-- 接尾辞 `u8` のリテラルで値を作れる（`255u8`）。`UnsignedInteger8` は同じ型であり、別名によって算術を使えるようにはならない。`Integer` との間に暗黙の変換はない。
+- `=`, `<>`, and ordering comparison operators (`<`, `<=`, `>`, `>=`) can be used on `Byte`, comparing numeric magnitude.
+- Arithmetic operators (`+`, `-`, `*`, `/`, `div`, `mod`, unary `-`) cannot be used on `Byte`; convert with `Byte.toInteger` first to compute.
+- Values can be written with `u8`-suffixed literals (`255u8`). `UnsignedInteger8` is the same type and does not enable arithmetic. There is no implicit conversion between `Byte` and `Integer`.
 
-| 関数 | 型 | 値 |
+| Function | Type | Value |
 |---|---|---|
-| `Byte.fromInteger(n)` | `function(n: Integer) -> Option[Byte]` | `n` が 0 以上 255 以下なら、その値の `Byte`。そうでなければ `Option.None` |
-| `Byte.toInteger(b)` | `function(b: Byte) -> Integer` | `b` の値 |
-| `Byte.toString(b)` | `function(b: Byte) -> String` | `b` の値の 10 進表記 |
+| `Byte.fromInteger(n)` | `function(n: Integer) -> Option[Byte]` | `Byte` with value `n` if 0 ≤ `n` ≤ 255; otherwise `Option.None` |
+| `Byte.toInteger(b)` | `function(b: Byte) -> Integer` | Value of `b` |
+| `Byte.toString(b)` | `function(b: Byte) -> String` | Decimal string representation of `b` |
 
-### Decimal（初回リリース版）
+### Decimal (first release)
 
-【決定】`Decimal` の値は、`m / 10^e` の形の数である。m は −2^96 < m < 2^96 の整数、e は 0 以上 28 以下の整数である。e を小数の桁数（scale）と呼ぶ。
+[Decision] A `Decimal` value is a number of the form `m / 10^e`, where `m` is an integer with −2^96 < `m` < 2^96 and `e` is an integer from 0 through 28. `e` is called the scale.
 
-- 同じ数を、小数の桁数の違う値で表せる（`1.0m` は m = 10、e = 1、`1.00m` は m = 100、e = 2）。どちらも同じ数を表し、`=` で等しい。小数の桁数は `Decimal.toString` の表記に現れる。
-- m が 0 の値は符号を持たない。`-0.0m` は `0.0m` と同じ値である。
-- 値の絶対値の最大は (2^96 − 1)（約 7.9 × 10^28）である。
+- The same number can be represented with different scales (`1.0m` has `m` = 10, `e` = 1; `1.00m` has `m` = 100, `e` = 2); they represent the same number and compare equal with `=`. Scale appears in `Decimal.toString`.
+- Values with `m` = 0 carry no sign: `-0.0m` is the same value as `0.0m`.
+- The maximum magnitude is (2^96 − 1) (approximately 7.9 × 10^28).
 
-【方針】`Decimal` のリテラル（[字句構造](01-01-lexical.md)）が表す値は、接尾辞 `m` の前の 10 進数の値そのものであり、小数の桁数は小数点の後に書いた桁の数（小数点がなければ 0）である。`1.50m` の小数の桁数は 2 である。小数点の後に 29 桁以上を書いたリテラルと、値が上の範囲を超えるリテラルは、型検査の誤りとする。丸めはしない。単項の `-` を `Decimal` のリテラルに直接適用した式は、符号を含めた値で範囲を判定する。
+[Provisional] The value of a `Decimal` literal ([Lexical structure](01-01-lexical.md)) is the exact decimal number before the `m` suffix, with scale equal to the number of digits after the decimal point (0 if there is no decimal point); `1.50m` has scale 2. A literal with 29 or more digits after the decimal point, or whose value exceeds the range above, is a type error; no rounding is performed. Unary `-` applied directly to a `Decimal` literal is range-checked including the sign.
 
-【方針】`Decimal` の演算子の意味は次のとおりである。`a`・`b` は `Decimal` の値、`ea`・`eb` はそれぞれの小数の桁数である。
+[Provisional] The semantics of `Decimal` operators are as follows, where `a` and `b` are `Decimal` values with scales `ea` and `eb`:
 
-| 式 | 値 | 結果の小数の桁数 | 実行時エラーになる条件 |
+| Expression | Value | Result scale | Runtime error condition |
 |---|---|---|---|
-| `a + b`、`a - b` | 数学的な和・差 | `ea` と `eb` の大きいほう | 結果を後述の規則で丸めても表せない |
-| `a * b` | 数学的な積 | `ea + eb` | 同上 |
-| `a / b` | 数学的な商 | 後述 | `b` が 0。結果を後述の規則で丸めても表せない |
-| `-a` | 符号を反転した値 | `ea` | なし |
+| `a + b`, `a - b` | Mathematical sum, difference | `max(ea, eb)` | Result unrepresentable even after rounding by the rule below |
+| `a * b` | Mathematical product | `ea + eb` | Same as above |
+| `a / b` | Mathematical quotient | See below | `b` is 0; or result unrepresentable even after rounding below |
+| `-a` | Negated value | `ea` | None |
 
-【方針】演算の結果の数を、上の表の小数の桁数で表せないとき（小数の桁数が 28 を超えるか、m が範囲を超えるとき）は、m が範囲に収まり小数の桁数が 28 以下になる最大の小数の桁数まで桁数を減らし、最近接偶数丸め（ちょうど中間なら m が偶数になるほう）で丸める。小数の桁数を 0 まで減らしても m が範囲を超えるときは、実行時エラーとする。
+[Provisional] When an arithmetic result cannot be represented at the scale in the table above (scale exceeds 28 or `m` exceeds its range), the scale is reduced to the largest scale ≤ 28 for which `m` fits in range, rounding with round half to even (ties to even `m`). If `m` still exceeds range at scale 0, it is a runtime error.
 
-【方針】`a / b` の結果は次のとおりである。
+[Provisional] The result of `a / b` is as follows:
 
-- 商が、小数の桁数 28 以下で m が範囲に収まる値として正確に表せるときは、その値のうち、小数の桁数が `ea − eb` と 0 の大きいほう以上で最も小さいものとする。例えば、`1.00m / 4m` は `0.25m`、`6.0m / 2m` は `3.0m`、`6m / 2.0m` は `3m` である。
-- 正確に表せないときは、m が範囲に収まり小数の桁数が 28 以下になる最大の小数の桁数で、最近接偶数丸めで丸める。例えば、`1m / 3m` は `0.3333333333333333333333333333m`（小数 28 桁）である。
+- If the quotient can be represented exactly with scale ≤ 28 and `m` in range, take the representation with the smallest scale ≥ `max(ea − eb, 0)`. For example, `1.00m / 4m` is `0.25m`, `6.0m / 2m` is `3.0m`, and `6m / 2.0m` is `3m`.
+- If it cannot be represented exactly, round with round half to even at the largest scale ≤ 28 for which `m` fits in range. For example, `1m / 3m` is `0.3333333333333333333333333333m` (scale 28).
 
-【方針】`Decimal` の比較演算子（`=`・`<>`・`<`・`<=`・`>`・`>=`）は、数の大小と等しさで判定する。小数の桁数は比べない。`div` と `mod` は `Decimal` には使えない。
+[Provisional] Comparison operators on `Decimal` (`=`, `<>`, `<`, `<=`, `>`, `>=`) compare numeric magnitude and equality without comparing scale. `div` and `mod` cannot be used on `Decimal`.
 
-`Decimal` の値はパターンに書けない（[構文](01-02-syntax.md)）。
+`Decimal` values cannot appear in patterns ([Syntax](01-02-syntax.md)).
 
-【方針】`Decimal` を丸める関数と、丸め方を表す prelude の型 `RoundingMode`（[代数的データ型とパターンマッチ](01-05-data-types.md)）は次のとおりである。
+[Provisional] `Decimal` rounding functions and the prelude type `RoundingMode` ([Algebraic data types and pattern matching](01-05-data-types.md)) are as follows:
 
-| 関数 | 型 | 値 |
+| Function | Type | Value |
 |---|---|---|
-| `Decimal.round(x, places, mode)` | `function(x: Decimal, places: Integer, mode: RoundingMode) -> Decimal` | `x` を小数の桁数 `places` の値に、`mode` の丸め方で丸めた値。`x` の小数の桁数が `places` より少なければ、末尾に 0 を補う（`Decimal.round(x: 1.5m, places: 2, mode: mode)` は `1.50m`） |
-| `Decimal.absolute(x)` | `function(x: Decimal) -> Decimal` | 絶対値。小数の桁数は `x` と同じ |
+| `Decimal.round(x, places, mode)` | `function(x: Decimal, places: Integer, mode: RoundingMode) -> Decimal` | `x` rounded to scale `places` using `mode`; if `x`'s scale is less than `places`, pads trailing zeros (`Decimal.round(x: 1.5m, places: 2, mode: mode)` is `1.50m`) |
+| `Decimal.absolute(x)` | `function(x: Decimal) -> Decimal` | Absolute value, preserving `x`'s scale |
 
-| `RoundingMode` の構成子 | 丸め方 |
+| `RoundingMode` constructor | Rounding rule |
 |---|---|
-| `RoundingMode.HalfToEven` | 最も近い値。ちょうど中間なら、最後の桁が偶数になるほう |
-| `RoundingMode.HalfAwayFromZero` | 最も近い値。ちょうど中間なら、0 から遠いほう（四捨五入） |
-| `RoundingMode.TowardZero` | 0 の方向（切り捨て） |
-| `RoundingMode.TowardNegativeInfinity` | 負の無限大の方向 |
-| `RoundingMode.TowardPositiveInfinity` | 正の無限大の方向 |
+| `RoundingMode.HalfToEven` | Nearest value; ties to even last digit |
+| `RoundingMode.HalfAwayFromZero` | Nearest value; ties away from zero |
+| `RoundingMode.TowardZero` | Toward zero (truncation) |
+| `RoundingMode.TowardNegativeInfinity` | Toward negative infinity |
+| `RoundingMode.TowardPositiveInfinity` | Toward positive infinity |
 
-【決定】`Decimal.round` の `places` が 0 以上 28 以下でなければ、実行時エラーとする。丸めた結果や 0 を補った結果の m が範囲を超えるときも、実行時エラーとする。
+[Decision] If `places` in `Decimal.round` is not between 0 and 28 inclusive, it is a runtime error. If `m` after rounding or zero-padding exceeds range, it is also a runtime error.
 
-### ビット演算（初回リリース版）
+### Bitwise operations (first release)
 
-【決定】ビット演算は、演算子ではなく関数として設ける。`Integer` の値は、64 bit の 2 の補数で表したビットの並びとして扱う。
+[Decision] Bitwise operations are provided as functions rather than operators. `Integer` values are treated as 64-bit two's-complement bit sequences.
 
-| 関数 | 型 | 値 |
+| Function | Type | Value |
 |---|---|---|
-| `Integer.bitwiseAnd(a, b)` | `function(a: Integer, b: Integer) -> Integer` | ビットごとの論理積 |
-| `Integer.bitwiseOr(a, b)` | `function(a: Integer, b: Integer) -> Integer` | ビットごとの論理和 |
-| `Integer.bitwiseExclusiveOr(a, b)` | `function(a: Integer, b: Integer) -> Integer` | ビットごとの排他的論理和 |
-| `Integer.bitwiseNot(a)` | `function(a: Integer) -> Integer` | すべてのビットを反転した値 |
-| `Integer.shiftLeft(a, n)` | `function(a: Integer, n: Integer) -> Integer` | 左へ `n` ビットずらした値。上位からはみ出たビットは捨て、下位を 0 で埋める |
-| `Integer.shiftRight(a, n)` | `function(a: Integer, n: Integer) -> Integer` | 右へ `n` ビットずらした値。上位を符号のビットで埋める（算術シフト） |
-| `Integer.shiftRightUnsigned(a, n)` | `function(a: Integer, n: Integer) -> Integer` | 右へ `n` ビットずらした値。上位を 0 で埋める（論理シフト） |
+| `Integer.bitwiseAnd(a, b)` | `function(a: Integer, b: Integer) -> Integer` | Bitwise AND |
+| `Integer.bitwiseOr(a, b)` | `function(a: Integer, b: Integer) -> Integer` | Bitwise OR |
+| `Integer.bitwiseExclusiveOr(a, b)` | `function(a: Integer, b: Integer) -> Integer` | Bitwise XOR |
+| `Integer.bitwiseNot(a)` | `function(a: Integer) -> Integer` | All bits inverted |
+| `Integer.shiftLeft(a, n)` | `function(a: Integer, n: Integer) -> Integer` | Shifted left by `n` bits; high bits shifted out are discarded and low bits filled with 0 |
+| `Integer.shiftRight(a, n)` | `function(a: Integer, n: Integer) -> Integer` | Shifted right by `n` bits; high bits filled with the sign bit (arithmetic shift) |
+| `Integer.shiftRightUnsigned(a, n)` | `function(a: Integer, n: Integer) -> Integer` | Shifted right by `n` bits; high bits filled with 0 (logical shift) |
 
-【決定】`Integer` のシフトで、ずらす量 `n` が 0 以上 63 以下でなければ、実行時エラーとする。`shiftLeft` で上位からはみ出たビットは捨て、溢れの実行時エラーにはしない。
+[Decision] In `Integer` shifts, if `n` is not between 0 and 63 inclusive, it is a runtime error. High bits discarded by `shiftLeft` do not cause an overflow runtime error.
 
-`Byte` にも、同じ名前のビット演算を設ける。値は 8 bit の並びとして扱う。
+`Byte` provides bitwise operations of the same names, treating values as 8-bit sequences:
 
-| 関数 | 型 | 値 |
+| Function | Type | Value |
 |---|---|---|
-| `Byte.bitwiseAnd(a, b)`・`Byte.bitwiseOr(a, b)`・`Byte.bitwiseExclusiveOr(a, b)` | `function(a: Byte, b: Byte) -> Byte` | `Integer` の同じ名前の関数と同じ |
-| `Byte.bitwiseNot(a)` | `function(a: Byte) -> Byte` | 8 bit のすべてを反転した値 |
-| `Byte.shiftLeft(a, n)` | `function(a: Byte, n: Integer) -> Byte` | 左へ `n` ビットずらした値。8 bit からはみ出たビットは捨てる |
-| `Byte.shiftRight(a, n)` | `function(a: Byte, n: Integer) -> Byte` | 右へ `n` ビットずらした値。上位を 0 で埋める |
+| `Byte.bitwiseAnd(a, b)`, `Byte.bitwiseOr(a, b)`, `Byte.bitwiseExclusiveOr(a, b)` | `function(a: Byte, b: Byte) -> Byte` | Same as the identically named `Integer` functions |
+| `Byte.bitwiseNot(a)` | `function(a: Byte) -> Byte` | All 8 bits inverted |
+| `Byte.shiftLeft(a, n)` | `function(a: Byte, n: Integer) -> Byte` | Shifted left by `n` bits; bits shifted past 8 bits are discarded |
+| `Byte.shiftRight(a, n)` | `function(a: Byte, n: Integer) -> Byte` | Shifted right by `n` bits; high bits filled with 0 |
 
-【決定】`Byte` のシフトで、ずらす量 `n` が 0 以上 7 以下でなければ、実行時エラーとする。
+[Decision] In `Byte` shifts, if `n` is not between 0 and 7 inclusive, it is a runtime error.
 
-【決定】新しい整数六種にも `bitwiseAnd`・`bitwiseOr`・`bitwiseExclusiveOr`・`bitwiseNot`・`shiftLeft`・`shiftRight` を設け、符号付き三種には `shiftRightUnsigned` も設ける。二項のビット演算の型は `function(a: T, b: T) -> T`、反転は `function(a: T) -> T`、シフトは `function(a: T, n: Integer) -> T` である。T は各整数型であり、シフト量は `Integer` で渡す。
+[Decision] The six additional integer types also provide `bitwiseAnd`, `bitwiseOr`, `bitwiseExclusiveOr`, `bitwiseNot`, `shiftLeft`, and `shiftRight`, and the three signed types also provide `shiftRightUnsigned`. Binary bitwise operations have type `function(a: T, b: T) -> T`, inversion has type `function(a: T) -> T`, and shifts have type `function(a: T, n: Integer) -> T`, where `T` is each integer type and the shift amount is passed as `Integer`.
 
-幅 w のシフト量は 0 以上 w−1 以下に限り、範囲外は実行時エラーとする。左シフトは幅からはみ出たビットを捨て、下位に零を入れる。右シフトは符号付きでは符号ビット、符号なしと `shiftRightUnsigned` では零を入れる。符号付きの値は、その幅の 2 の補数のビット列として扱う。理由: ビット列の切り捨てを、算術の溢れとは区別する。
+For width `w`, the shift amount must be between 0 and `w − 1` inclusive; out-of-range amounts are runtime errors. Left shift discards bits beyond width `w` and fills low bits with 0. Right shift fills high bits with the sign bit for signed types and 0 for unsigned types and `shiftRightUnsigned`. Signed values are treated as `w`-bit two's-complement bit sequences. Rationale: To distinguish bit-sequence truncation from arithmetic overflow.
 
-### 型の変換
+### Type conversions
 
-【方針】基本型のあいだの変換の関数は次のとおりである。失敗しうる変換は `Option` を返す。
+[Provisional] Conversion functions among basic types are as follows; fallible conversions return `Option`.
 
-| 関数 | 型 | 値 |
+| Function | Type | Value |
 |---|---|---|
-| `Integer.toFloat(n)` | `function(n: Integer) -> Float` | `n` に最も近い `Float` の値（最近接偶数丸め） |
-| `Float.truncate(x)` | `function(x: Float) -> Option[Integer]` | `x` を 0 の方向に切り捨てた整数。`x` が NaN・無限大か、結果が `Integer` の範囲を超えるときは `Option.None` |
-| `Integer.toString(n)` | `function(n: Integer) -> String` | `n` の 10 進表記。負の数は先頭に `-` を付ける |
-| `Float.toString(x)` | `function(x: Float) -> String` | 下の規則による表記 |
-| `Integer.parse(s)` | `function(s: String) -> Option[Integer]` | 10 進の整数の表記を読んだ値。表記が正しくないか範囲を超えるときは `Option.None` |
-| `Float.parse(s)` | `function(s: String) -> Option[Float]` | 10 進の数の表記を読み、浮動小数リテラルと同じ規則で丸めた値。表記が正しくないときと、浮動小数リテラルなら型検査の誤りになる値（丸めると無限大になるもの）のときは `Option.None` |
-| `Decimal.fromInteger(n)` | `function(n: Integer) -> Decimal` | `n` と等しい値。小数の桁数は 0 |
-| `Decimal.truncate(x)` | `function(x: Decimal) -> Option[Integer]` | `x` を 0 の方向に切り捨てた整数。結果が `Integer` の範囲を超えるときは `Option.None` |
-| `Decimal.toFloat(x)` | `function(x: Decimal) -> Float` | `x` に最も近い `Float` の値（最近接偶数丸め） |
-| `Decimal.fromFloat(x)` | `function(x: Float) -> Option[Decimal]` | `Float.toString(x)` の表記が表す数を、`Decimal` の値として読んだもの。小数の桁数は、表記の指数を展開した後の小数点の後の桁数である（`Decimal.fromFloat(1.0e21)` の中身は小数の桁数 0 の `1000000000000000000000`、`Decimal.fromFloat(1.5e-7)` の中身は 8 の `0.00000015`、`Decimal.fromFloat(0.1)` の中身は 1 の `0.1`）。小数点の後が 29 桁以上になるときは、小数の桁数 28 に最近接偶数丸めで丸める。`x` が NaN・無限大か、絶対値が `Decimal` の範囲を超えるときは `Option.None` |
-| `Decimal.toString(x)` | `function(x: Decimal) -> String` | 下の規則による表記 |
-| `Decimal.parse(s)` | `function(s: String) -> Option[Decimal]` | 10 進の数の表記を読んだ値。表記が正しくないときと、`Decimal` のリテラルなら型検査の誤りになる値のときは `Option.None` |
+| `Integer.toFloat(n)` | `function(n: Integer) -> Float` | Nearest `Float` value to `n` (round half to even) |
+| `Float.truncate(x)` | `function(x: Float) -> Option[Integer]` | Integer truncated toward 0; `Option.None` if `x` is NaN, infinite, or exceeds `Integer` range |
+| `Integer.toString(n)` | `function(n: Integer) -> String` | Decimal representation of `n`, with leading `-` for negative numbers |
+| `Float.toString(x)` | `function(x: Float) -> String` | Representation per the rules below |
+| `Integer.parse(s)` | `function(s: String) -> Option[Integer]` | Parsed decimal integer, or `Option.None` if malformed or out of range |
+| `Float.parse(s)` | `function(s: String) -> Option[Float]` | Parsed decimal number rounded by the same rules as floating-point literals; `Option.None` if malformed or if a floating-point literal with that spelling would be a type error (rounding to infinity) |
+| `Decimal.fromInteger(n)` | `function(n: Integer) -> Decimal` | Value equal to `n` with scale 0 |
+| `Decimal.truncate(x)` | `function(x: Decimal) -> Option[Integer]` | Integer truncated toward 0; `Option.None` if out of `Integer` range |
+| `Decimal.toFloat(x)` | `function(x: Decimal) -> Float` | Nearest `Float` value to `x` (round half to even) |
+| `Decimal.fromFloat(x)` | `function(x: Float) -> Option[Decimal]` | The number represented by `Float.toString(x)` read as a `Decimal`. Scale is the number of digits after the decimal point after expanding any exponent (`Decimal.fromFloat(1.0e21)` has scale 0 `1000000000000000000000`; `Decimal.fromFloat(1.5e-7)` has scale 8 `0.00000015`; `Decimal.fromFloat(0.1)` has scale 1 `0.1`). If 29 or more digits follow the decimal point, rounds to scale 28 with round half to even. `Option.None` if `x` is NaN, infinite, or exceeds `Decimal` magnitude |
+| `Decimal.toString(x)` | `function(x: Decimal) -> String` | Representation per the rules below |
+| `Decimal.parse(s)` | `function(s: String) -> Option[Decimal]` | Parsed decimal number; `Option.None` if malformed or if a `Decimal` literal with that spelling would be a type error |
 
-【決定】新しい数の変換は次のとおりである。表の T は `Integer8`・`Integer16`・`Integer32`・`UnsignedInteger16`・`UnsignedInteger32`、U はそれらと `UnsignedInteger64` の六種を表す。関数は各型と同名のモジュールに置き、すべて純粋である。
+[Decision] Conversions for the additional numeric types are as follows. In the table, `T` ranges over `Integer8`, `Integer16`, `Integer32`, `UnsignedInteger16`, and `UnsignedInteger32`, and `U` ranges over those five plus `UnsignedInteger64`. Functions live in the module named after each type and are all pure.
 
-| 関数 | 型 | 値 |
+| Function | Type | Value |
 |---|---|---|
-| `T.fromInteger(n)` | `function(n: Integer) -> Option[T]` | T の値域に収まれば `Some`、範囲外は `None` |
-| `T.toInteger(n)` | `function(n: T) -> Integer` | 全域で正確な値 |
-| `U.parse(s)` | `function(s: String) -> Option[U]` | `Integer.parse` と同じ十進の字句。符号なしは負号を拒否し、範囲外は `None` |
-| `U.toString(n)` | `function(n: U) -> String` | 十進表記。負値は先頭に `-`。接尾辞を付けない |
-| `U.toFloat(n)` | `function(n: U) -> Float` | 最近接偶数丸めによる binary64 の値。T の五種では全域で正確 |
-| `UnsignedInteger64.fromInteger(n)` | `function(n: Integer) -> Option[UnsignedInteger64]` | 負値は `None`、それ以外は正確な値 |
-| `UnsignedInteger64.toInteger(n)` | `function(n: UnsignedInteger64) -> Option[Integer]` | 2^63 以上は `None`、それ以外は正確な値 |
-| `UnsignedInteger64.toDecimal(n)` | `function(n: UnsignedInteger64) -> Decimal` | 全域で正確な値。小数の桁数は 0 |
-| `UnsignedInteger64.fromDecimal(x)` | `function(x: Decimal) -> Option[UnsignedInteger64]` | 数学的に整数で、0 以上 2^64 − 1 以下なら `Some`。`1.0m` も認める。それ以外は `None` |
-| `Float32.fromFloat(n)` | `function(n: Float) -> Option[Float32]` | 最近接偶数丸めで縮小。有限値が無限大になる場合は `None`。元からの無限大・NaN は `Some`。零への丸めと零の符号を保つ |
-| `Float32.toFloat(n)` | `function(n: Float32) -> Float` | 有限値を正確に拡大し、零の符号を保つ |
-| `Float32.parse(s)` | `function(s: String) -> Option[Float32]` | `Float.parse` と同じ字句を直接 binary32 に丸める。不正な表記と無限大になる値は `None` |
-| `Float32.toString(n)` | `function(n: Float32) -> String` | 下の規則による表記 |
-| `Float32.truncate(n)` | `function(n: Float32) -> Option[Integer]` | 0 の方向に切り捨てる。NaN・無限大・`Integer` の範囲外は `None` |
+| `T.fromInteger(n)` | `function(n: Integer) -> Option[T]` | `Some` if `n` fits in `T`'s range; `None` if out of range |
+| `T.toInteger(n)` | `function(n: T) -> Integer` | Exact value across the full domain |
+| `U.parse(s)` | `function(s: String) -> Option[U]` | Same decimal lexical form as `Integer.parse`; unsigned types reject `-`; `None` if out of range |
+| `U.toString(n)` | `function(n: U) -> String` | Decimal representation, leading `-` for negative values, no suffix |
+| `U.toFloat(n)` | `function(n: U) -> Float` | `binary64` value via round half to even; exact across the full domain for all five `T` types |
+| `UnsignedInteger64.fromInteger(n)` | `function(n: Integer) -> Option[UnsignedInteger64]` | `None` for negative values; exact value otherwise |
+| `UnsignedInteger64.toInteger(n)` | `function(n: UnsignedInteger64) -> Option[Integer]` | `None` for ≥ 2^63; exact value otherwise |
+| `UnsignedInteger64.toDecimal(n)` | `function(n: UnsignedInteger64) -> Decimal` | Exact value across the full domain with scale 0 |
+| `UnsignedInteger64.fromDecimal(x)` | `function(x: Decimal) -> Option[UnsignedInteger64]` | `Some` if mathematically an integer in 0 through 2^64 − 1 (`1.0m` is accepted); `None` otherwise |
+| `Float32.fromFloat(n)` | `function(n: Float) -> Option[Float32]` | Narrows via round half to even; `None` if a finite value rounds to infinity; existing infinity and NaN yield `Some`; preserves underflow to zero and sign of zero |
+| `Float32.toFloat(n)` | `function(n: Float32) -> Float` | Exact widening of finite values, preserving sign of zero |
+| `Float32.parse(s)` | `function(s: String) -> Option[Float32]` | Same lexical form as `Float.parse`, rounded directly to `binary32`; `None` if malformed or rounding to infinity |
+| `Float32.toString(n)` | `function(n: Float32) -> String` | Representation per the rules below |
+| `Float32.truncate(n)` | `function(n: Float32) -> Option[Integer]` | Truncates toward 0; `None` for NaN, infinity, or out of `Integer` range |
 
-理由: 変換の失敗を `Option` で返し、算術の停止と区別する。幅どうしの直接の変換を全組み合わせで設けず、`Integer` と、u64 の全域では `Decimal` を介す。
+Rationale: Returning `Option` distinguishes conversion failure from arithmetic termination. Rather than providing every direct pairwise conversion across widths, conversions go through `Integer` and, for the full `u64` range, through `Decimal`.
 
-`Float32` から狭い整数へは `truncate` と `fromInteger` を組み合わせる。`Float` から u64 の上半分への直接変換は設けない。`Decimal.fromFloat` は十進表記を介す関数であり、二進の値の正確な整数値を保存する変換ではない。
+To convert from `Float32` to a narrow integer, combine `truncate` and `fromInteger`. Direct conversion from `Float` to the upper half of `u64` is not provided. `Decimal.fromFloat` passes through decimal representation and is not an exact binary-integer-preserving conversion.
 
-【方針】文字列補間（[字句構造](01-01-lexical.md)）は、`String` の値をそのまま、各幅の数・`Character`・`Decimal` の値をそれぞれの `toString` と同じ文字列に、`Boolean` の値を `true` か `false` の文字列にして埋め込む。
+[Provisional] String interpolation ([Lexical structure](01-01-lexical.md)) embeds `String` values as-is, numeric values of each width, `Character`, and `Decimal` using their respective `toString` strings, and `Boolean` as `"true"` or `"false"`.
 
-【方針】`Float.toString(x)` の表記は次のとおりである。同じ値に対して常に同じ文字列を返す。
+[Provisional] The representation produced by `Float.toString(x)` is as follows and always returns the same string for the same value:
 
-- NaN は `NaN`、正の無限大は `Infinity`、負の無限大は `-Infinity` とする。
-- 有限の値は、`Float.parse` で読み戻すと元の値になる 10 進表記のうち、有効数字が最も少ないものを使う。有効数字の桁数が同じ候補が複数あるときは、元の値に最も近いものを使う。
-- 10 進の指数（有効数字を `d.ddd × 10^e` と書いたときの `e`）が −5 以上 21 未満なら、指数を使わずに書き、小数点の後に少なくとも 1 桁を置く（`1.0`、`0.001`、`123.45`）。それ以外は、仮数、`e`、指数の符号（`+` または `-`）、指数の 10 進表記の順に書く（`1.0e+21`、`1.5e-7`）。仮数は小数点の前に 1 桁、後に少なくとも 1 桁を置き、指数には先頭の 0 を付けない。
-- 負の値と −0 は、先頭に `-` を付ける（`-0.0`）。
+- NaN is `NaN`, positive infinity is `Infinity`, and negative infinity is `-Infinity`.
+- A finite value uses the decimal representation with the fewest significant digits that parses back to the original value via `Float.parse`; on a tie in digit count, the one closest to the original value is chosen.
+- If the decimal exponent (`e` when writing significant digits as `d.ddd × 10^e`) satisfies −5 ≤ `e` < 21, write without an exponent with at least one digit after the decimal point (`1.0`, `0.001`, `123.45`). Otherwise write significand, `e`, exponent sign (`+` or `-`), and decimal exponent (`1.0e+21`, `1.5e-7`), with one digit before and at least one digit after the decimal point and no leading zeros in the exponent.
+- Negative values and −0 carry a leading `-` (`-0.0`).
 
-これらの表記は、どれも浮動小数リテラルとして書ける形である（NaN と無限大を除く）。
+Every such representation (except NaN and infinity) is also valid as a floating-point literal.
 
-【決定】`Float32.toString` は、binary32 へ読み戻すと元の値になる最短の十進表記を使う。有効数字の選び方、小数点・指数の切り替え、`NaN`・`Infinity`・`-Infinity` と負の零の表記は `Float.toString` と同じであり、接尾辞は付けない。倍精度に拡大した値の最短表記は使わない。文字列補間と `Trait.Show` も同じ表記を使う。理由: 単精度の値を、表示先によらず同じ文字列で表す。
+[Decision] `Float32.toString` uses the shortest decimal representation that parses back to the original `binary32` value. Significant-digit selection, fixed/exponent cutoff, `NaN`/`Infinity`/`-Infinity`, and negative zero follow `Float.toString`, with no suffix. It does not use the shortest representation of the value widened to double precision. String interpolation and `Trait.Show` use the same representation. Rationale: To represent single-precision values identically regardless of display site.
 
-【方針】`Decimal.toString(x)` の表記は、`x` の符号（負の値だけ `-`）、整数部の 10 進表記、小数の桁数が 1 以上なら小数点と小数の桁数と同じ数の桁、の順に並べたものである。指数と接尾辞 `m` は付けない。`Decimal.toString(1.50m)` は `"1.50"`、`Decimal.toString(-3m)` は `"-3"`、`Decimal.toString(0.05m)` は `"0.05"` である。
+[Provisional] `Decimal.toString(x)` consists of the sign of `x` (`-` only for negative values), the decimal integer part, and — when scale ≥ 1 — a decimal point followed by `scale` digits, with no exponent or `m` suffix. `Decimal.toString(1.50m)` is `"1.50"`, `Decimal.toString(-3m)` is `"-3"`, and `Decimal.toString(0.05m)` is `"0.05"`.
 
-【方針】`Integer.parse` と `Float.parse` が受け付ける表記は、それぞれ接尾辞のない整数リテラルの 10 進の形と浮動小数リテラルの形に、先頭の任意の `-` を加えたものである。ただし、接尾辞、基数の接頭辞、桁の区切り `_`、先頭の `+`、前後の空白は受け付けない。`Float.parse` は、整数リテラルの 10 進の形（`42`）も受け付ける。`NaN`・`Infinity` は受け付けない。絶対値が小さすぎて 0 に丸められる表記（`1e-9999`）は、浮動小数リテラルと同じく受け付け、符号を保った 0 を返す（`Float.parse("-1e-9999")` は `Option.Some(-0.0)`）。
+[Provisional] `Integer.parse` and `Float.parse` accept the decimal unsuffixed integer-literal form and floating-point-literal form, respectively, with an optional leading `-`. Suffixes, radix prefixes, `_` separators, leading `+`, and leading/trailing whitespace are rejected. `Float.parse` also accepts decimal integer-literal forms (`42`), and rejects `NaN` and `Infinity`. Representations too small in magnitude that round to 0 (`1e-9999`) are accepted as in floating-point literals and return signed zero (`Float.parse("-1e-9999")` is `Option.Some(-0.0)`).
 
-【方針】`Decimal.parse` が受け付ける表記は、`Decimal` のリテラルから接尾辞 `m` を除いた形（`12`、`1.25`）に、先頭の任意の `-` を加えたものである。`Integer.parse` と同じく、桁の区切り `_`、先頭の `+`、前後の空白は受け付けない。リテラルと同じく、`0` 自身を除き `0` で始まる整数部（`"01.5"`、`"007"`、`"-01.5"`）も受け付けない。
+[Provisional] `Decimal.parse` accepts the `Decimal`-literal form without the `m` suffix (`12`, `1.25`) with an optional leading `-`. As with `Integer.parse`, `_` separators, leading `+`, and leading/trailing whitespace are rejected. As with literals, integer parts starting with `0` other than `0` itself (`"01.5"`, `"007"`, `"-01.5"`) are rejected.

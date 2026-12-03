@@ -1,0 +1,19 @@
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function pick(a: Integer, b: Integer) -> Integer{v | v = b}
+  return b
+end function
+function g() -> Integer
+  return 0
+end function
+function f(o: Option[Integer{v | v = 5}], q: Integer{v | v = 5}) -> Unit
+  bind r <- match o with
+    case Option.Some(k) -> pick(a: 0, b: k)
+    case Option.None -> q
+  end match
+  ()
+end function
+function main() -> Unit
+  ()
+end function

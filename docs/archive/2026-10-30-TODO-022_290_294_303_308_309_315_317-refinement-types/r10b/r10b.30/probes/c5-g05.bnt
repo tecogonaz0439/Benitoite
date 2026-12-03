@@ -1,0 +1,9 @@
+function f(b: Boolean) -> Unit
+  bind xs <- []
+  bind ys: List[String] <- xs
+  bind zs <- [Option.None, Option.Some(1)]
+  ()
+end function
+function main() -> Unit
+  ()
+end function

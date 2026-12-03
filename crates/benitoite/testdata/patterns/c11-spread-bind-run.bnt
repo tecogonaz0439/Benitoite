@@ -1,7 +1,7 @@
-// spec: 01-05 パターンの拡張（初回リリース版）
-// spec: 01-05 必ず照合するパターン（初回リリース版）
-// spec: 01-02 組と `bind`・`shadow` のパターン（初回リリース版）
-// spec: 01-02 リストの展開（初回リリース版）
+// spec: 01-05 Pattern extensions (first release)
+// spec: 01-05 Irrefutable patterns (first release)
+// spec: 01-02 Tuples and `bind`/`shadow` patterns (first release)
+// spec: 01-02 List spreading (first release)
 import Benitoite.Unofficial.IO.Console
 function main() -> Unit uses Console.Write
   bind Pair(first, last) <- Pair(1, 4)

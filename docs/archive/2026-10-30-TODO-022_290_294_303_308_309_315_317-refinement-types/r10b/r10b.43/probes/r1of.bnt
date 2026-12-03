@@ -1,0 +1,7 @@
+function f(flag: Boolean{v | v = true}, r: Option[Unit]) -> Option[Unit]{v | flag = true}
+  bind x <- try r or return
+  return Option.Some(())
+end function
+function main() -> Unit
+  ()
+end function

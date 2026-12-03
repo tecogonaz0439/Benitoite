@@ -1,0 +1,57 @@
+
+import Benitoite.Unofficial.Json
+import Benitoite.Unofficial.Json.Codec
+import Benitoite.Unofficial.Refinement
+record Span
+  low: Integer{l | 0 <= l}
+  high: Integer{h | low <= h}
+end record
+type Window = Span{s | Span.high(s) - Span.low(s) <= 10}
+record SpanRaw
+  low: Integer
+  high: Integer
+end record
+function decodeSpanRaw(value: Json.Value) -> Result[SpanRaw, Codec.ConversionError]
+  bind members <- try Codec.decodeObject(value)
+  bind low <- try Codec.decodeField(members: members, key: "low", decode: Codec.decodeInteger, decodeMissing: Codec.missing)
+  bind high <- try Codec.decodeField(members: members, key: "high", decode: Codec.decodeInteger, decodeMissing: Codec.missing)
+  bind _ <- try Codec.rejectExtra(members: members, keys: ["low", "high"])
+  return Result.Ok(SpanRaw(low: low, high: high))
+end function
+// match の枝の合流で成功側の型引数の篩を失わないよう、失敗側の結果型も固定する。
+function windowError(error: Codec.ConversionError) -> Result[Window, Codec.ConversionError]
+  return Result.Error(error)
+end function
+function decodeWindow(value: Json.Value) -> Result[Window, Codec.ConversionError]
+  bind raw <- decodeSpanRaw(value)
+  return match raw with
+    case Result.Error(error) -> windowError(error)
+    case Result.Ok(r) ->
+      bind lowResult: Result[Integer{l | 0 <= l}, Refinement.CheckError] <- Refinement.check(value: SpanRaw.low(r))
+      match lowResult with
+        case Result.Error(error) -> windowError(Codec.ConversionError(path: [Codec.PathPart.Field("low")], expected: Refinement.CheckError.expected(error), found: "integer", reason: "refinement not satisfied"))
+        case Result.Ok(checkedLow) ->
+          // 後の欄の述語を読む時点で、前の欄の型を確定させる。
+          bind a: Integer{l | 0 <= l} <- checkedLow
+          bind highResult: Result[Integer{h | a <= h}, Refinement.CheckError] <- Refinement.check(value: SpanRaw.high(r))
+          match highResult with
+            case Result.Error(error) -> windowError(Codec.ConversionError(path: [Codec.PathPart.Field("high")], expected: Refinement.CheckError.expected(error), found: "integer", reason: "refinement not satisfied"))
+            case Result.Ok(b) ->
+              bind span <- Span(low: a, high: b)
+              bind wholeResult: Result[Window, Refinement.CheckError] <- Refinement.check(value: span)
+              match wholeResult with
+                case Result.Error(error) -> windowError(Codec.ConversionError(path: [], expected: Refinement.CheckError.expected(error), found: Codec.kind(value), reason: "refinement not satisfied"))
+                case Result.Ok(window) -> Result.Ok(window)
+              end match
+          end match
+      end match
+  end match
+end function
+
+function main() -> Result[Unit, String]
+  bind value <- try Json.parse("{\"low\":\"secret-input\",\"high\":3}") |> Result.mapError(r: _, f: lambda(error) return Json.ParseError.message(error) end lambda)
+  if decodeWindow(value) <> Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("low")], expected: "integer", found: "string", reason: "wrong JSON kind")) then
+    return Result.Error("kind")
+  end if
+  return Result.Ok(())
+end function

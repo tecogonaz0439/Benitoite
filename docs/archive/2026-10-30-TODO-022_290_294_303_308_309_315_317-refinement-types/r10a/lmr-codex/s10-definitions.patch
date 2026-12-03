@@ -1,0 +1,1220 @@
+diff --git a/formal/Benitoite.lean b/formal/Benitoite.lean
+index 7955ed760..3c4335fa9 100644
+--- a/formal/Benitoite.lean
++++ b/formal/Benitoite.lean
+@@ -788,6 +788,7 @@ import Benitoite.Release.Refinement.Surface.Property1
+ import Benitoite.Release.Refinement.Surface.Program
+ import Benitoite.Release.Refinement.Surface.ScopeShift
+ import Benitoite.Release.Refinement.Surface.Scoped
++import Benitoite.Release.Refinement.Surface.RangeSyntaxLemmas
+ import Benitoite.Release.Refinement.Surface.ScopedProof
+ import Benitoite.Release.Refinement.Surface.TesterTyping
+ import Benitoite.Release.Refinement.Surface.Theorems
+@@ -846,6 +847,7 @@ import Benitoite.Release.Refinement.Surface.CheckMaterialsSound
+ import Benitoite.Release.Refinement.Surface.CheckPatternExamples
+ import Benitoite.Release.Refinement.Surface.CheckPatternFacts
+ import Benitoite.Release.Refinement.Surface.CheckPatterns
++import Benitoite.Release.Refinement.Surface.RangeCheckBoundary
+ import Benitoite.Release.Refinement.Surface.CheckProgramSound
+ import Benitoite.Release.Refinement.Surface.CheckResultSound
+ import Benitoite.Release.Refinement.Surface.CheckSingle
+diff --git a/formal/Benitoite/Exchange/Convert.lean b/formal/Benitoite/Exchange/Convert.lean
+index 03f8299e4..7a57c9779 100644
+--- a/formal/Benitoite/Exchange/Convert.lean
++++ b/formal/Benitoite/Exchange/Convert.lean
+@@ -568,12 +568,12 @@ mutual
+     | .builderOp op i args kind => return .builderOp op.toSurface i (← toExprs constants args) (← kind.toSurface)
+     | .local i => return .local i
+     | .funDicts n ts es ds names ps _ rs => return .funDicts n (← ts.mapM Ty.toRelease) (← es.mapM Eff.toRelease) (← ds.mapM DictEv.toSurface) names (← ps.mapM Ty.toRelease) rs
+-    | .methName d n ts es ds names ps _ => return .methName (← d.toSurface) n (← ts.mapM Ty.toRelease) (← es.mapM Eff.toRelease) (← ds.mapM DictEv.toSurface) names (← ps.mapM Ty.toRelease)
+-    | .opDicts n ts ds names ps _ => return .opDicts n (← ts.mapM Ty.toRelease) (← ds.mapM DictEv.toSurface) names (← ps.mapM Ty.toRelease)
++    | .methName d n ts es ds names ps _ => return .methName (← d.toSurface) n (← ts.mapM Ty.toRelease) (← es.mapM Eff.toRelease) (← ds.mapM DictEv.toSurface) names (← ps.mapM Ty.toRelease) []
++    | .opDicts n ts ds names ps _ => return .opDicts n (← ts.mapM Ty.toRelease) (← ds.mapM DictEv.toSurface) names (← ps.mapM Ty.toRelease) []
+     | .raise r e => return .raise (← r.toRelease) (← Ty.toRelease e)
+     | .handleFail e r b c => return .handleFail (← Ty.toRelease e) (← r.toRelease) (← b.toSurface constants) (← c.toSurface constants)
+     | .externalName i ts => return .externalName (.mk i) (← ts.mapM Ty.toRelease)
+-    | .opName n ts => return .opName n (← ts.mapM Ty.toRelease)
++    | .opName n ts => return .opName n (← ts.mapM Ty.toRelease) []
+     | .funName n ts es rs => return .funName n (← ts.mapM Ty.toRelease) (← es.mapM Eff.toRelease) rs
+     | .primName n ts es rs => return .primName n (← ts.mapM Ty.toRelease) (← es.mapM Eff.toRelease) rs
+     | .nullCon n ts => return .nullCon n (← ts.mapM Ty.toRelease)
+diff --git a/formal/Benitoite/Exchange/Syntax.lean b/formal/Benitoite/Exchange/Syntax.lean
+index 1584aa8ba..3d64b9fd4 100644
+--- a/formal/Benitoite/Exchange/Syntax.lean
++++ b/formal/Benitoite/Exchange/Syntax.lean
+@@ -422,8 +422,17 @@ def checkBuilderFields (j : Json) : Except String Unit := do
+       let kind : BuilderKind ← fromJson? raw
+       if toJson kind != raw then throw "unexpected builder kind fields"
+ 
++/-- 現行の交換形式はメソッド・利用者の操作の範囲列を持たない。
++新しい欄を読み捨てて空列として受理しない。形式の拡張は R50 で行う。 -/
++def checkMethodOperationRangeFields (j : Json) : Except String Unit := do
++  for tag in ["methName", "opName", "opDicts"] do
++    if let .ok payload := j.getObjVal? tag then
++      if (payload.getObjVal? "ranges").isOk then
++        throw s!"unsupported {tag} field: ranges"
++
+ mutual
+   partial def decodeExpr (j : Json) : Except String Expr := do
++    checkMethodOperationRangeFields j
+     checkBuilderFields j
+     if let .ok o := j.getObjVal? "builderOp" then
+       return .builderOp (← o.getObjValAs? BuilderOp "op") (← o.getObjValAs? Nat "index") (← (← (← o.getObjVal? "args").getArr?).toList.mapM decodeExpr) (← o.getObjValAs? BuilderKind "kind")
+@@ -538,6 +547,7 @@ mutual
+       return .resume (← fromJson? (← o.getObjVal? "index")) (← decodeExpr (← o.getObjVal? "inner"))
+     throw "unknown Expr constructor"
+   partial def decodeSurfaceClause (j : Json) : Except String SurfaceClause := do
++    if (j.getObjVal? "nranges").isOk then throw "unsupported surface clause field: nranges"
+     return .mk (← fromJson? (← j.getObjVal? "op")) (← fromJson? (← j.getObjVal? "arity")) (← fromJson? (← j.getObjVal? "ntys")) (← decodeBlock (← j.getObjVal? "body")) (← j.getObjValAs? Nat "dictCount") (← j.getObjValAs? (Option Ty) "failureType")
+   partial def decodeHoleArg (j : Json) : Except String HoleArg := do
+     if let .ok o := j.getObjVal? "expr" then
+diff --git a/formal/Benitoite/Interval/SurfaceSyntax.lean b/formal/Benitoite/Interval/SurfaceSyntax.lean
+index 3934938c9..0365de912 100644
+--- a/formal/Benitoite/Interval/SurfaceSyntax.lean
++++ b/formal/Benitoite/Interval/SurfaceSyntax.lean
+@@ -181,10 +181,10 @@ mutual
+     | .constE ty body => .constE (eraseTy ty) (eraseExprAt ρ body)
+     | .funName f tys effs _ => .funName f (eraseTys tys) (effs.map eraseEff)
+     | .funDicts f tys effs dicts names params _ => .funDicts f (eraseTys tys) (effs.map eraseEff) (eraseDictsAt ρ dicts) names (eraseTys params)
+-    | .methName dict m tys effs dicts names params => .methName (eraseDictAt ρ dict) m (eraseTys tys) (effs.map eraseEff) (eraseDictsAt ρ dicts) names (eraseTys params)
++    | .methName dict m tys effs dicts names params _ => .methName (eraseDictAt ρ dict) m (eraseTys tys) (effs.map eraseEff) (eraseDictsAt ρ dicts) names (eraseTys params)
+     | .primName b tys effs ranges => .primName b (eraseTys tys) (effs.map eraseEff) (ranges.map fun r => match r with | .fixed r => eraseRange r | .rvar _ => .top)
+-    | .opName o tys => .opName o (eraseTys tys)
+-    | .opDicts o tys dicts names params => .opDicts o (eraseTys tys) (eraseDictsAt ρ dicts) names (eraseTys params)
++    | .opName o tys _ => .opName o (eraseTys tys)
++    | .opDicts o tys dicts names params _ => .opDicts o (eraseTys tys) (eraseDictsAt ρ dicts) names (eraseTys params)
+     | .raise result error => .raise (eraseTy result) (eraseTy error)
+     | .handleFail error result body clause => .handleFail (eraseTy error) (eraseTy result) (eraseBlockAt ρ body) (eraseBlockAt (under 2 ρ) clause)
+     | .nullCon c tys => .nullCon c (eraseTys tys)
+@@ -250,7 +250,7 @@ mutual
+   decreasing_by all_goals (simp_wf <;> omega)
+   private def eraseClausesAt (ρ : Nat → Option Nat) : Benitoite.Release.Refinement.Surface.Clauses → Benitoite.Surface.Clauses
+     | .nil => .nil
+-    | .cons op arity ntys body rest dictCount => .cons op arity ntys (eraseBlockAt (under (arity+dictCount+1) ρ) body) (eraseClausesAt ρ rest) dictCount
++    | .cons op arity ntys body rest dictCount _ => .cons op arity ntys (eraseBlockAt (under (arity+dictCount+1) ρ) body) (eraseClausesAt ρ rest) dictCount
+   termination_by source => sizeOf source
+   decreasing_by all_goals (simp_wf <;> omega)
+   private def eraseBlockAt (ρ : Nat → Option Nat) : Benitoite.Release.Refinement.Surface.Block → Benitoite.Surface.Block
+diff --git a/formal/Benitoite/Release/Refinement/Surface/Basic.lean b/formal/Benitoite/Release/Refinement/Surface/Basic.lean
+index a6a728869..12bd4ca34 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/Basic.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/Basic.lean
+@@ -344,7 +344,7 @@ def Arms.unguardedPatterns : Arms → List Pat
+ /-- handled は操作名だけを読む。本体を捨てた節の並び。 -/
+ def Clauses.skeleton : Clauses → List Clause
+   | .nil => []
+-  | .cons o n k _ rest d => .mk o (d + n) k (.ret (.const .unit)) :: rest.skeleton
++  | .cons o n k _ rest d nr => .mk o (d + n) k (.ret (.const .unit)) nr :: rest.skeleton
+ 
+ /-- パイプの規則 2。呼び出しと裸の構成子の名前は別の規則で型付けする。 -/
+ def Expr.PipeValue : Expr → Prop
+diff --git a/formal/Benitoite/Release/Refinement/Surface/Check.lean b/formal/Benitoite/Release/Refinement/Surface/Check.lean
+index 3c517149b..d89665a37 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/Check.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/Check.lean
+@@ -81,7 +81,7 @@ mutual
+           | none => false
+         | _, _ => false
+       | .E_Op => match e, children with
+-        | e@(.opName _ _), [] => match head q rows C Γ path e h 0 with
++        | e@(.opName _ _ []), [] => match head q rows C Γ path e h 0 with
+           | some (t, ds) => ds.isEmpty && resultEq q (.dependentFn t) Eff.empty a ε
+           | none => false
+         | _, _ => false
+@@ -99,7 +99,7 @@ mutual
+           | none => false
+         | _, _ => false
+       | .E_MethName => match e, children with
+-        | e@(.methName _ _ _ _ ds names ps), [] => match head q rows C Γ path e h 0 with
++        | e@(.methName _ _ _ _ ds names ps []), [] => match head q rows C Γ path e h 0 with
+           | some (t, _) =>
+             let r := h.ty 0; let ec := h.eff 0; let r' := h.ty 1; let e' := h.eff 1
+             let Γ' := bindParams (hideConts Γ) ps; let Φ' := liftMany ps.length Φ
+@@ -112,7 +112,7 @@ mutual
+           | none => false
+         | _, _ => false
+       | .E_OpDicts => match e, children with
+-        | e@(.opDicts _ _ ds names ps), [] => match head q rows C Γ path e h 0 with
++        | e@(.opDicts _ _ ds names ps []), [] => match head q rows C Γ path e h 0 with
+           | some (t, _) =>
+             let r := h.ty 0; let ec := h.eff 0; let r' := h.ty 1; let e' := h.eff 1
+             let Γ' := bindParams (hideConts Γ) ps; let Φ' := liftMany ps.length Φ
+@@ -859,7 +859,7 @@ mutual
+       (R : Option Ty) (εbody : Eff) (path : List Nat) (cs : Clauses) (a : Ty) (ε : Eff) (g : Guide) : Bool :=
+     match cs, g with
+     | .nil, .node .Clauses_nil _ [] => true
+-    | .cons o n ntys body rest ndicts, .node .Clauses_cons h [gb, gr] =>
++    | .cons o n ntys body rest ndicts 0, .node .Clauses_cons h [gb, gr] =>
+       match CheckHandler.clauseSig q.formation q.D.core q.B εbody o (h.range 0) with
+       | some sg => CheckHandler.clauseAllowed q.B o && allChecks [decide (NamesWF sg.names sg.params ∧ ndicts + n = sg.params.length ∧ ntys = sg.tparams.length),
+           CheckHandler.sigWF q.formation sg,
+diff --git a/formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean b/formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean
+index 005b5dccb..9a5d3f027 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean
+@@ -683,13 +683,13 @@ theorem rangesFit_sound {rs ks} (h : rangesFit rs ks = true) : RangesFit rs ks :
+ def HeadInputsSupport (q : CheckFormation.Input) (B : Builtins) : Expr → Prop
+   | .funName _ ts es xs | .funDicts _ ts es _ _ _ xs =>
+       Ty.SupportList (· ∈ q.atoms) ts ∧ (∀ e ∈ es, e.Support (· ∈ q.atoms)) ∧ RangeSupport q.atoms xs
+-  | .methName d _ ts es _ _ _ => DictSupport q.atoms d ∧
++  | .methName d _ ts es _ _ _ _ => DictSupport q.atoms d ∧
+       Ty.SupportList (· ∈ q.atoms) ts ∧ ∀ e ∈ es, e.Support (· ∈ q.atoms)
+   | .primName b ts es xs =>
+       Ty.SupportList (· ∈ q.atoms) ts ∧ (∀ e ∈ es, e.Support (· ∈ q.atoms)) ∧
+         ∀ rs, closedRanges xs = some rs → ∀ s, B.sig b = some s →
+           (Tel.rawMapRanges (rangeAt 0 rs) s.tel).Support (· ∈ q.atoms)
+-  | .opName _ ts | .opDicts _ ts _ _ _ | .externalName _ ts => Ty.SupportList (· ∈ q.atoms) ts
++  | .opName _ ts _ | .opDicts _ ts _ _ _ _ | .externalName _ ts => Ty.SupportList (· ∈ q.atoms) ts
+   | _ => True
+ 
+ /-- 範囲引数のない関数名では、元の型・行の支持だけで足りる。 -/
+@@ -733,19 +733,19 @@ def head (q : CheckFormation.Input) (D : Declarations) (B : Builtins) (sat : Sat
+             (CheckAdmissible.primitiveAdmissibleCheck q caller C Γ.length signature ts es &&
+               CheckFormation.signatureInstance q D.core C Γ path t (TypeCtx.kinds signature.tparams) ts es))))
+         (CheckFormation.instTel q t ts es) []
+-  | .opName o ts, .plain => do
++  | .opName o ts [], .plain => do
+       let od ← D.ops o
+       acceptHead (decide (od.rkinds = []) && (decide (od.dictParams = []) && (decide (NamesWF od.names od.params) &&
+         (satAll q.atoms sat C ts od.tparams &&
+           CheckFormation.signatureInstance q D.core C Γ path od.tel (List.replicate od.tparams.length .value) ts []))))
+         (CheckFormation.instTel q od.tel ts []) []
+-  | .opDicts o ts ds _names _ps, .plain => do
++  | .opDicts o ts ds _names _ps [], .plain => do
+       let od ← D.ops o
+       acceptHead (decide (od.rkinds = []) && (decide (od.dictParams ≠ []) && (decide (NamesWF od.names od.params) &&
+         (satAll q.atoms sat C ts od.tparams &&
+           CheckFormation.signatureInstance q D.core C Γ path od.tel (List.replicate od.tparams.length .value) ts []))))
+         (CheckFormation.instTel q od.tel ts []) ds
+-  | .methName d m ts es us _names _ps, .method owner target dg => do
++  | .methName d m ts es us _names _ps [], .method owner target dg => do
+       let cd ← D.classes owner
+       let ms ← cd.methods m
+       acceptHead (decide (ms.rkinds = []) && (dict q D B sat C Γ (path ++ [0]) d (.dict owner target) dg &&
+@@ -855,7 +855,8 @@ theorem head_sound {q D B sat admits admitsR caller C Γ path source guide t ds}
+         exact .prim hb (rangeAdmissible_sound hadmitsR hc.1) hc.2.1
+           (CheckAdmissible.primitiveAdmissibleCheck_sound hs.1 hs.2.1 hs.2.2.1 hs.2.2.2 hi.1 hi.2.1 hm hc.2.2.2.1)
+           hsig
+-  case opName.plain o ts =>
++  case opName.plain o ts xs =>
++    cases xs <;> simp only [reduceCtorEq] at h
+     cases ho : D.ops o with
+     | none => simp [ho] at h
+     | some od =>
+@@ -868,7 +869,8 @@ theorem head_sound {q D B sat admits admitsR caller C Γ path source guide t ds}
+       rw [CheckFormation.instTel_eq ht hi (by simp)]
+       exact .op ho hc.1 hc.2.1 (satAll_sound hsat hi hc.2.2.1)
+         (CheckFormation.signatureInstance_sound hq hΓ ht hi (by simp) hc.2.2.2) hkr
+-  case opDicts.plain o ts dictionaries names params =>
++  case opDicts.plain o ts dictionaries names params xs =>
++    cases xs <;> simp only [reduceCtorEq] at h
+     cases ho : D.ops o with
+     | none => simp [ho] at h
+     | some od =>
+@@ -881,7 +883,8 @@ theorem head_sound {q D B sat admits admitsR caller C Γ path source guide t ds}
+       rw [CheckFormation.instTel_eq ht hi (by simp)]
+       exact .opDicts ho hc.1 hc.2.1 (satAll_sound hsat hi hc.2.2.1)
+         (CheckFormation.signatureInstance_sound hq hΓ ht hi (by simp) hc.2.2.2) hkr
+-  case methName.method d m ts es dictionaries names params owner target dg =>
++  case methName.method d m ts es dictionaries names params xs owner target dg =>
++    cases xs <;> simp only [reduceCtorEq] at h
+     cases hcl : D.classes owner with
+     | none => simp [hcl] at h
+     | some cd =>
+@@ -925,7 +928,7 @@ theorem head_sound {q D B sat admits admitsR caller C Γ path source guide t ds}
+ 
+ /-- 直接の頭が前置する、ソースの辞書の列。 -/
+ def headDictionaries : Expr → List DictEv
+-  | .funDicts _ _ _ ds _ _ _ | .opDicts _ _ ds _ _ | .methName _ _ _ _ ds _ _ => ds
++  | .funDicts _ _ _ ds _ _ _ | .opDicts _ _ ds _ _ _ | .methName _ _ _ _ ds _ _ _ => ds
+   | _ => []
+ 
+ /-- 探索結果の依存列は同じ有限原子に支持され、辞書はソースに書かれた列をそのまま返す。 -/
+@@ -970,21 +973,24 @@ theorem head_result_support {q D B sat admits admitsR caller C Γ path source gu
+         obtain ⟨_, rfl, rfl⟩ := acceptHead_some h
+         exact ⟨CheckFormation.instTel_support
+           (CheckFormation.instRangeTel_support (hi.2.2 rs hrs sg hb)) hi.1 hi.2.1, rfl⟩
+-  case opName.plain o ts =>
++  case opName.plain o ts xs =>
++    cases xs <;> simp only [reduceCtorEq] at h
+     cases ho : D.ops o with
+     | none => simp [ho] at h
+     | some od =>
+       simp only [ho, Option.bind_eq_bind, Option.bind_some] at h
+       obtain ⟨_, rfl, rfl⟩ := acceptHead_some h
+       exact ⟨CheckFormation.instTel_support (hD.ops o od ho).2.2.2 hi (by simp), rfl⟩
+-  case opDicts.plain o ts dictionaries names params =>
++  case opDicts.plain o ts dictionaries names params xs =>
++    cases xs <;> simp only [reduceCtorEq] at h
+     cases ho : D.ops o with
+     | none => simp [ho] at h
+     | some od =>
+       simp only [ho, Option.bind_eq_bind, Option.bind_some] at h
+       obtain ⟨_, rfl, rfl⟩ := acceptHead_some h
+       exact ⟨CheckFormation.instTel_support (hD.ops o od ho).2.2.2 hi (by simp), rfl⟩
+-  case methName.method d m ts es dictionaries names params owner target dg =>
++  case methName.method d m ts es dictionaries names params xs owner target dg =>
++    cases xs <;> simp only [reduceCtorEq] at h
+     cases hcl : D.classes owner with
+     | none => simp [hcl] at h
+     | some cd =>
+diff --git a/formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean b/formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean
+index c73a1c923..bc692d83a 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean
+@@ -238,7 +238,7 @@ mutual
+     | .cons _ g b rest => 1 + messageNodes g + blockNodes b + armsNodes rest
+   private def clausesNodes : Clauses → Nat
+     | .nil => 1
+-    | .cons _ _ _ b rest _ => 1 + blockNodes b + clausesNodes rest
++    | .cons _ _ _ b rest _ _ => 1 + blockNodes b + clausesNodes rest
+   private def blockNodes : Block → Nat
+     | .empty => 1
+     | .builderBind _ rest => 1 + blockNodes rest
+@@ -272,14 +272,14 @@ mutual
+           let s ← inferExprFuel fuel q certs rows [] C (Γ.map fun _ => none) [] R .other (child path 0) body
+           let s := coerceExpr q certs (Γ.map fun _ => none) [] (child path 0) body s a Eff.empty
+           pure (node a Eff.empty .E_Const {} [s.guide])
+-      | .funName _ _ _ _ | .primName _ _ _ _ | .opName _ _ => do
++      | .funName _ _ _ _ | .primName _ _ _ _ | .opName _ _ _ => do
+           let (t, _, hg) ← headInfo q rows C Γ path e
+           let rule := match e with | .funName .. => Rule.E_Fun | .primName .. => .E_Prim | _ => .E_Op
+           pure (node (.dependentFn t) Eff.empty rule {heads := [hg]})
+       | .externalName _ _ => do
+           let (t, _, _) ← headInfo q rows C Γ path e
+           pure (node (.dependentFn t) Eff.empty .E_ExternalName)
+-      | .funDicts _ _ _ ds names ps _ | .opDicts _ _ ds names ps | .methName _ _ _ _ ds names ps => do
++      | .funDicts _ _ _ ds names ps _ | .opDicts _ _ ds names ps _ | .methName _ _ _ _ ds names ps _ => do
+           unless DictEv.inScopeList ds do fail path "clause dictionary scope mismatch"
+           let (t, _, hg) ← headInfo q rows C Γ path e
+           let k := ps.length
+@@ -622,7 +622,8 @@ mutual
+     | 0 => exhausted path
+     | fuel+1 => match cs with
+       | .nil => pure ⟨Eff.empty, fun _ => .node .Clauses_nil {} []⟩
+-      | .cons op _ _ body rest _ => do
++      | .cons _ _ _ _ _ _ (_ + 1) => fail path "range-binding clauses are not checked yet"
++      | .cons op _ _ body rest _ 0 => do
+           let ix := clauseRange q bodyEffect op
+           let sg ← need path "handler operation signature is invalid" (CheckHandler.clauseSig q.formation q.D.core q.B bodyEffect op ix)
+           let env := sg.context Γ a ef; let facts := liftMany (sg.params.length+1) Φ
+@@ -645,7 +646,8 @@ mutual
+     | 0 => exhausted path
+     | fuel+1 => match cs with
+       | .nil => pure (a, [])
+-      | .cons op _ _ body rest _ => do
++      | .cons _ _ _ _ _ _ (_ + 1) => fail path "range-binding clauses are not checked yet"
++      | .cons op _ _ body rest _ 0 => do
+           let ix := clauseRange q bodyEffect op
+           let sg ← need path "handler operation signature is invalid" (CheckHandler.clauseSig q.formation q.D.core q.B bodyEffect op ix)
+           let env := sg.context Γ a ef; let facts := liftMany (sg.params.length+1) Φ
+diff --git a/formal/Benitoite/Release/Refinement/Surface/CheckInferCertificates.lean b/formal/Benitoite/Release/Refinement/Surface/CheckInferCertificates.lean
+index f6bc24ee2..9a0cacab9 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/CheckInferCertificates.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/CheckInferCertificates.lean
+@@ -246,7 +246,7 @@ end
+ 
+ /-- メソッドの頭だけが辞書の所有クラスと対象型を必要とする。 -/
+ def inferHeadGuide (q : Check.Input) (C : TypeCtx) (Γ : Ctx) (path : List Nat) : Expr → Option HeadGuide
+-  | .methName d _ _ _ _ _ _ => do
++  | .methName d _ _ _ _ _ _ _ => do
+       let (.dict owner target, dg) ← inferDict q C Γ path d | none
+       pure (.method owner target dg)
+   | _ => some .plain
+diff --git a/formal/Benitoite/Release/Refinement/Surface/CheckInferRequests.lean b/formal/Benitoite/Release/Refinement/Surface/CheckInferRequests.lean
+index 15c97d0d9..7a7a9a8af 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/CheckInferRequests.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/CheckInferRequests.lean
+@@ -8,7 +8,7 @@ abbrev ResumeRequests := List (Nat × Eff)
+ 
+ private def clauseKeys (base : Nat) : Clauses → List Nat
+   | .nil => []
+-  | .cons _ n _ _ rest ndicts => (base + ndicts + n) :: clauseKeys base rest
++  | .cons _ n _ _ rest ndicts _ => (base + ndicts + n) :: clauseKeys base rest
+ 
+ private def dropValues (n : Nat) (requests : ResumeRequests) : ResumeRequests :=
+   requests.map fun (key,e) => (key,e.renameValues (unshiftValue n 0))
+@@ -90,7 +90,7 @@ mutual
+ 
+   def clausesRequests (depth : Nat) (cs : Clauses) (g : Guide) : ResumeRequests :=
+     match cs, g with
+-    | .cons _ n nt body rest ndicts, .node .Clauses_cons _ [gb,gr] =>
++    | .cons _ n nt body rest ndicts _, .node .Clauses_cons _ [gb,gr] =>
+         dropTypes nt (dropValues (ndicts+n+1) (blockRequests (depth+ndicts+n+1) body gb)) ++ clausesRequests depth rest gr
+     | _, _ => []
+   termination_by structural g
+diff --git a/formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean b/formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean
+index 87bf2145c..e4b6f2af4 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean
+@@ -67,7 +67,7 @@ mutual
+           | none => false
+         | _, _ => false
+       | .E_Op => match e, children with
+-        | e@(.opName _ _), [] => match head q rows C Γ path e h 0 with
++        | e@(.opName _ _ []), [] => match head q rows C Γ path e h 0 with
+           | some (t, ds) => ds.isEmpty && resultEq q (.dependentFn t) Eff.empty a ε
+           | none => false
+         | _, _ => false
+@@ -85,7 +85,7 @@ mutual
+           | none => false
+         | _, _ => false
+       | .E_MethName => match e, children with
+-        | e@(.methName _ _ _ _ ds names ps), [] => match head q rows C Γ path e h 0 with
++        | e@(.methName _ _ _ _ ds names ps []), [] => match head q rows C Γ path e h 0 with
+           | some (t, _) =>
+             let r := h.ty 0; let ec := h.eff 0; let r' := h.ty 1; let e' := h.eff 1
+             let Γ' := bindParams (hideConts Γ) ps; let Φ' := liftMany ps.length Φ
+@@ -98,7 +98,7 @@ mutual
+           | none => false
+         | _, _ => false
+       | .E_OpDicts => match e, children with
+-        | e@(.opDicts _ _ ds names ps), [] => match head q rows C Γ path e h 0 with
++        | e@(.opDicts _ _ ds names ps []), [] => match head q rows C Γ path e h 0 with
+           | some (t, _) =>
+             let r := h.ty 0; let ec := h.eff 0; let r' := h.ty 1; let e' := h.eff 1
+             let Γ' := bindParams (hideConts Γ) ps; let Φ' := liftMany ps.length Φ
+@@ -844,7 +844,7 @@ mutual
+       (R : Option Ty) (εbody : Eff) (path : List Nat) (cs : Clauses) (a : Ty) (ε : Eff) (g : Guide) : Bool :=
+     match cs, g with
+     | .nil, .node .Clauses_nil _ [] => true
+-    | .cons o n ntys body rest ndicts, .node .Clauses_cons h [gb, gr] =>
++    | .cons o n ntys body rest ndicts 0, .node .Clauses_cons h [gb, gr] =>
+       match CheckHandler.clauseSig q.formation q.D.core q.B εbody o (h.range 0) with
+       | some sg => CheckHandler.clauseAllowed q.B o && (CheckOpenFormation.clauseSyntaxCheck q.formation sg && allChecks [decide (NamesWF sg.names sg.params ∧ ndicts + n = sg.params.length ∧ ntys = sg.tparams.length),
+           CheckHandler.sigWF q.formation sg,
+diff --git a/formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean b/formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean
+index 88511bde9..60eca5982 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean
+@@ -417,21 +417,21 @@ def head (q : CheckFormation.Input) (D : Declarations) (builtinSource : BuiltinS
+             (CheckOpenAdmissible.primitiveAdmissibleCheck q caller C Γ.length signature ts es &&
+               CheckOpenFormation.signatureInstance q q.rangeKinds D.core C Γ path t (TypeCtx.kinds signature.tparams) ts es))))
+         (CheckFormation.instTel q t ts es) []
+-  | .opName o ts, .plain => do
++  | .opName o ts [], .plain => do
+       let od ← D.ops o
+       acceptHead (decide (od.rkinds = []) && ((OpenRangeFormationCheck.tel q.atoms 0 od.tel &&
+         CheckFormation.wfTel q 0 od.tparams.length 0 od.tel) && (decide (od.dictParams = []) && (decide (NamesWF od.names od.params) &&
+         (satAll q builtinSource sat C ts od.tparams &&
+           CheckOpenFormation.signatureInstance q q.rangeKinds D.core C Γ path od.tel (List.replicate od.tparams.length .value) ts [])))))
+         (CheckFormation.instTel q od.tel ts []) []
+-  | .opDicts o ts ds _names _ps, .plain => do
++  | .opDicts o ts ds _names _ps [], .plain => do
+       let od ← D.ops o
+       acceptHead (decide (od.rkinds = []) && ((OpenRangeFormationCheck.tel q.atoms 0 od.tel &&
+         CheckFormation.wfTel q 0 od.tparams.length 0 od.tel) && (decide (od.dictParams ≠ []) && (decide (NamesWF od.names od.params) &&
+         (satAll q builtinSource sat C ts od.tparams &&
+           CheckOpenFormation.signatureInstance q q.rangeKinds D.core C Γ path od.tel (List.replicate od.tparams.length .value) ts [])))))
+         (CheckFormation.instTel q od.tel ts []) ds
+-  | .methName d m ts es us _names _ps, .method owner target dg => do
++  | .methName d m ts es us _names _ps [], .method owner target dg => do
+       let cd ← D.classes owner
+       let ms ← cd.methods m
+       acceptHead (decide (ms.rkinds = []) && ((OpenRangeFormationCheck.tel q.atoms 0 ms.tel &&
+@@ -533,7 +533,8 @@ theorem head_sound {q : CheckFormation.Input} {D : Declarations} {builtinSource
+         hc.1 (primitive_leaf hb
+           (CheckOpenAdmissible.primitiveAdmissibleCheck_sound hs.1 hs.2.1 hs.2.2.1 hs.2.2.2 hi.1 hi.2.1 hm hc.2.2.1)
+           hi.1 hc.2.1.2) hsig
+-  case opName.plain o ts =>
++  case opName.plain o ts xs =>
++    cases xs <;> simp only [reduceCtorEq] at h
+     cases ho : D.ops o with
+     | none => simp [ho] at h
+     | some od =>
+@@ -549,7 +550,8 @@ theorem head_sound {q : CheckFormation.Input} {D : Declarations} {builtinSource
+         (OpenRangeFormationCheck.tel_sound ht hn.1) (CheckFormation.wfTel_sound ht hn.2)
+         (satAll_sound hsat hi hc.2.2.1)
+         (CheckOpenFormation.signatureInstance_sound hq hΓ ht hi (by simp) hc.2.2.2).sound hkr
+-  case opDicts.plain o ts dictionaries names params =>
++  case opDicts.plain o ts dictionaries names params xs =>
++    cases xs <;> simp only [reduceCtorEq] at h
+     cases ho : D.ops o with
+     | none => simp [ho] at h
+     | some od =>
+@@ -565,7 +567,8 @@ theorem head_sound {q : CheckFormation.Input} {D : Declarations} {builtinSource
+         (OpenRangeFormationCheck.tel_sound ht hn.1) (CheckFormation.wfTel_sound ht hn.2)
+         (satAll_sound hsat hi hc.2.2.1)
+         (CheckOpenFormation.signatureInstance_sound hq hΓ ht hi (by simp) hc.2.2.2).sound hkr
+-  case methName.method d m ts es dictionaries names params owner target dg =>
++  case methName.method d m ts es dictionaries names params xs owner target dg =>
++    cases xs <;> simp only [reduceCtorEq] at h
+     cases hcl : D.classes owner with
+     | none => simp [hcl] at h
+     | some cd =>
+@@ -646,21 +649,24 @@ theorem head_result_support {q : CheckFormation.Input} {D : Declarations} {built
+       have hr := (Bool.and_eq_true_iff.mp hn.1).1
+       have ht := openRangeTel_checked (hD.prims b sg hb).2.2.2 hr
+       exact ⟨CheckFormation.instTel_support ht.2 hi.1 hi.2.1, rfl⟩
+-  case opName.plain o ts =>
++  case opName.plain o ts xs =>
++    cases xs <;> simp only [reduceCtorEq] at h
+     cases ho : D.ops o with
+     | none => simp [ho] at h
+     | some od =>
+       simp only [ho, Option.bind_eq_bind, Option.bind_some] at h
+       obtain ⟨_, rfl, rfl⟩ := acceptHead_some h
+       exact ⟨CheckFormation.instTel_support (hD.ops o od ho).2.2.2 hi (by simp), rfl⟩
+-  case opDicts.plain o ts dictionaries names params =>
++  case opDicts.plain o ts dictionaries names params xs =>
++    cases xs <;> simp only [reduceCtorEq] at h
+     cases ho : D.ops o with
+     | none => simp [ho] at h
+     | some od =>
+       simp only [ho, Option.bind_eq_bind, Option.bind_some] at h
+       obtain ⟨_, rfl, rfl⟩ := acceptHead_some h
+       exact ⟨CheckFormation.instTel_support (hD.ops o od ho).2.2.2 hi (by simp), rfl⟩
+-  case methName.method d m ts es dictionaries names params owner target dg =>
++  case methName.method d m ts es dictionaries names params xs owner target dg =>
++    cases xs <;> simp only [reduceCtorEq] at h
+     cases hcl : D.classes owner with
+     | none => simp [hcl] at h
+     | some cd =>
+diff --git a/formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean b/formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean
+index 0b90f421e..1888590d1 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean
+@@ -241,7 +241,7 @@ mutual
+     | .cons _ g b rest => 1 + messageNodes g + blockNodes b + armsNodes rest
+   private def clausesNodes : Clauses → Nat
+     | .nil => 1
+-    | .cons _ _ _ b rest _ => 1 + blockNodes b + clausesNodes rest
++    | .cons _ _ _ b rest _ _ => 1 + blockNodes b + clausesNodes rest
+   private def blockNodes : Block → Nat
+     | .empty => 1
+     | .builderBind _ rest => 1 + blockNodes rest
+@@ -275,14 +275,14 @@ mutual
+           let s ← inferExprFuel fuel q certs rows [] C (Γ.map fun _ => none) [] R .other (child path 0) body
+           let s := coerceExpr q certs (Γ.map fun _ => none) [] (child path 0) body s a Eff.empty
+           pure (node a Eff.empty .E_Const {} [s.guide])
+-      | .funName _ _ _ _ | .primName _ _ _ _ | .opName _ _ => do
++      | .funName _ _ _ _ | .primName _ _ _ _ | .opName _ _ _ => do
+           let (t, _, hg) ← headInfo q rows C Γ path e
+           let rule := match e with | .funName .. => Rule.E_Fun | .primName .. => .E_Prim | _ => .E_Op
+           pure (node (.dependentFn t) Eff.empty rule {heads := [hg]})
+       | .externalName _ _ => do
+           let (t, _, _) ← headInfo q rows C Γ path e
+           pure (node (.dependentFn t) Eff.empty .E_ExternalName)
+-      | .funDicts _ _ _ ds names ps _ | .opDicts _ _ ds names ps | .methName _ _ _ _ ds names ps => do
++      | .funDicts _ _ _ ds names ps _ | .opDicts _ _ ds names ps _ | .methName _ _ _ _ ds names ps _ => do
+           unless DictEv.inScopeList ds do fail path "clause dictionary scope mismatch"
+           let (t, _, hg) ← headInfo q rows C Γ path e
+           let k := ps.length
+@@ -625,7 +625,8 @@ mutual
+     | 0 => exhausted path
+     | fuel+1 => match cs with
+       | .nil => pure ⟨Eff.empty, fun _ => .node .Clauses_nil {} []⟩
+-      | .cons op _ _ body rest _ => do
++      | .cons _ _ _ _ _ _ (_ + 1) => fail path "range-binding clauses are not checked yet"
++      | .cons op _ _ body rest _ 0 => do
+           let ix := clauseRange q bodyEffect op
+           let sg ← need path "handler operation signature is invalid" (CheckHandler.clauseSig q.formation q.D.core q.B bodyEffect op ix)
+           let env := sg.context Γ a ef; let facts := liftMany (sg.params.length+1) Φ
+@@ -648,7 +649,8 @@ mutual
+     | 0 => exhausted path
+     | fuel+1 => match cs with
+       | .nil => pure (a, [])
+-      | .cons op _ _ body rest _ => do
++      | .cons _ _ _ _ _ _ (_ + 1) => fail path "range-binding clauses are not checked yet"
++      | .cons op _ _ body rest _ 0 => do
+           let ix := clauseRange q bodyEffect op
+           let sg ← need path "handler operation signature is invalid" (CheckHandler.clauseSig q.formation q.D.core q.B bodyEffect op ix)
+           let env := sg.context Γ a ef; let facts := liftMany (sg.params.length+1) Φ
+diff --git a/formal/Benitoite/Release/Refinement/Surface/CheckSource.lean b/formal/Benitoite/Release/Refinement/Surface/CheckSource.lean
+index 10917dc16..7e5c87983 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/CheckSource.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/CheckSource.lean
+@@ -15,8 +15,8 @@ mutual
+     | .negInteger8 _ | .negInteger16 _ | .negInteger32 _ | .negFloat32 _ | .unit => True
+     | .builderOp _ _ es k => k.contents.Support (· ∈ q.atoms) ∧ ExprsSupport q B es
+     | .constE a e => a.Support (· ∈ q.atoms) ∧ ExprSupport q B e
+-    | e@(.funName _ _ _ _) | e@(.primName _ _ _ _) | e@(.opName _ _) | e@(.externalName _ _) => HeadInputsSupport q B e
+-    | e@(.funDicts _ _ _ ds _ ps _) | e@(.opDicts _ _ ds _ ps) | e@(.methName _ _ _ _ ds _ ps) =>
++    | e@(.funName _ _ _ _) | e@(.primName _ _ _ _) | e@(.opName _ _ _) | e@(.externalName _ _) => HeadInputsSupport q B e
++    | e@(.funDicts _ _ _ ds _ ps _) | e@(.opDicts _ _ ds _ ps _) | e@(.methName _ _ _ _ ds _ ps _) =>
+         HeadInputsSupport q B e ∧ DictsSupport q.atoms ds ∧ Ty.SupportList (· ∈ q.atoms) ps
+     | .raise t e => t.Support (· ∈ q.atoms) ∧ e.Support (· ∈ q.atoms)
+     | .handleFail e t body clause => e.Support (· ∈ q.atoms) ∧ t.Support (· ∈ q.atoms) ∧
+@@ -66,7 +66,7 @@ mutual
+     | .cons _ g b rest => MessageSupport q B g ∧ BlockSupport q B b ∧ ArmsSupport q B rest
+   def ClausesSupport (q : CheckFormation.Input) (B : Builtins) : Clauses → Prop
+     | .nil => True
+-    | .cons _ _ _ body rest _ => BlockSupport q B body ∧ ClausesSupport q B rest
++    | .cons _ _ _ body rest _ _ => BlockSupport q B body ∧ ClausesSupport q B rest
+   def BlockSupport (q : CheckFormation.Input) (B : Builtins) : Block → Prop
+     | .empty => True
+     | .builderBind k rest => k.contents.Support (· ∈ q.atoms) ∧ BlockSupport q B rest
+diff --git a/formal/Benitoite/Release/Refinement/Surface/Desugar.lean b/formal/Benitoite/Release/Refinement/Surface/Desugar.lean
+index 21d202edd..301f5773b 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/Desugar.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/Desugar.lean
+@@ -54,14 +54,14 @@ def sequenceArgs (depth : Nat) (plans : List ArgPlan) (finish : List Val → Com
+ /-- 呼び出しの頭。辞書は計算を作らず、値引数より先に渡す。 -/
+ inductive CallHead where
+   | app (func : Val) (dicts : List Val)
+-  | meth (dict : Val) (method : MethName) (tys : List Ty) (effs : List Eff) (dicts : List Val)
++  | meth (dict : Val) (method : MethName) (tys : List Ty) (effs : List Eff) (dicts : List Val) (ranges : List RangeIx := [])
+   /-- 外部関数の直接の呼出し。辞書を持たない。 -/
+   | external (f : ExternalFunctionId) (tys : List Ty)
+ 
+ /-- 頭の辞書も、元の環境の自由変数として移す。 -/
+ def CallHead.rename (ξ : Nat → Nat) : CallHead → CallHead
+   | .app v ds => .app (v.rename ξ) (Val.renameList ξ ds)
+-  | .meth d m ss es us => .meth (d.rename ξ) m (ss.map (renameTy ξ)) (es.map (renameEff ξ)) (Val.renameList ξ us)
++  | .meth d m ss es us rs => .meth (d.rename ξ) m (ss.map (renameTy ξ)) (es.map (renameEff ξ)) (Val.renameList ξ us) rs
+   | .external f ts => .external f (ts.map (renameTy ξ))
+ 
+ /-- `.app` は 01-12「呼び出し」の直接の呼び出しと「型クラス」第 3 行:
+@@ -69,7 +69,7 @@ f[T̄; Ē](Ū, x1, …, xn)（Ū は決めた辞書。辞書が空なら名前
+ def CallHead.apply : CallHead → List Val → Comp
+   | .app v ds, ws => .app v (ds ++ ws)
+   -- 同表第 1 行: V.m[S̄; Ē](Ū, x1, …, xn)。
+-  | .meth d m ss es us, ws => .meth d m ss es (us ++ ws)
++  | .meth d m ss es us rs, ws => .meth d m ss es (us ++ ws) rs
+   | .external f ts, ws => .externalCall f ts ws
+ 
+ /-- Rust prepare と同じく裸の名前だけを直接の頭にする。括弧は値の形を保つ。 -/
+@@ -78,13 +78,13 @@ def directCallee : Expr → Option CallHead
+   -- 01-12「型クラス」第 3 行: 制約を持つ関数の呼び出し。
+   | .funDicts f ts es ds _ _ rs => some (.app (.fnRef f ts es rs) (DictEv.toValList ds))
+   -- 同表第 1 行: メソッドの呼び出し。
+-  | .methName d m ss es us _ _ => some (.meth d.toVal m ss es (DictEv.toValList us))
++  | .methName d m ss es us _ _ rs => some (.meth d.toVal m ss es (DictEv.toValList us) rs)
+   | .primName b ts es rs => some (.app (.prim b ts es rs) [])
+   -- 01-12「外部の型と関数」: 外部関数の直接の呼出し。
+   | .externalName f ts => some (.external f ts)
+   -- 01-12「ハンドラ」: 利用者の操作を直接呼ぶ op(e1,…,en)。
+-  | .opName o ts => some (.app (.op o ts) [])
+-  | .opDicts o ts ds _ _ => some (.app (.op o ts) (DictEv.toValList ds))
++  | .opName o ts rs => some (.app (.op o ts rs) [])
++  | .opDicts o ts ds _ _ rs => some (.app (.op o ts rs) (DictEv.toValList ds))
+   | _ => none
+ 
+ def directHeads : Exprs → List CallHead
+@@ -253,17 +253,17 @@ mutual
+         (.app (.fnRef f (shiftTs ps.length ts) (shiftEs ps.length es) rs)
+           (Val.renameList (· + ps.length) (DictEv.toValList ds) ++ boundVars ps.length)))
+     -- 同表第 2 行: return λ(ȳ:Ā). V.m[S̄; Ē](Ū, ȳ)。V と Ū の両方をずらす。
+-    | .methName d m ss es us names ps => .ret (.lam names ps
++    | .methName d m ss es us names ps rs => .ret (.lam names ps
+         (.meth (d.toVal.rename (· + ps.length)) m (shiftTs ps.length ss) (shiftEs ps.length es)
+-          (Val.renameList (· + ps.length) (DictEv.toValList us) ++ boundVars ps.length)))
++          (Val.renameList (· + ps.length) (DictEv.toValList us) ++ boundVars ps.length) rs))
+     -- 同節: prelude の関数 M.g | return b[T̄; Ē]（Σ にあるものは関数の名前）
+     | .primName b ts es rs => .ret (.prim b ts es rs)
+     -- 01-12「ハンドラ」: 利用者の操作の名前 op を、呼ばずに値として使う | return op[T̄]
+-    | .opName o ts => .ret (.op o ts)
++    | .opName o ts rs => .ret (.op o ts rs)
+     -- 01-12「形式化した操作の制約と節の辞書」: 辞書を値の作成時に捕え、
+     -- 公開の引数だけをラムダで受ける。操作の呼び出しは本体に残す。
+-    | .opDicts o ts ds names ps => .ret (.lam names ps
+-        (.app (.op o (shiftTs ps.length ts))
++    | .opDicts o ts ds names ps rs => .ret (.lam names ps
++        (.app (.op o (shiftTs ps.length ts) rs)
+           (Val.renameList (· + ps.length) (DictEv.toValList ds) ++ boundVars ps.length)))
+     | .raise t e => .ret (.raise t e)
+     | .handleFail e _ body clause =>
+@@ -485,8 +485,8 @@ mutual
+   /-- 01-12「ハンドラ」の opi'(x̄i) ki ⇒ ⟦Ni⟧。型注釈と変数番号は入力で確定済み。 -/
+   def desugarClauses (opPrim : OpPrim) : Clauses → List Clause
+     | .nil => []
+-    | .cons o n ntys body rest ndicts =>
+-        .mk o (ndicts + n) ntys (desugarBlock opPrim .other body) :: desugarClauses opPrim rest
++    | .cons o n ntys body rest ndicts nranges =>
++        .mk o (ndicts + n) ntys (desugarBlock opPrim .other body) nranges :: desugarClauses opPrim rest
+ 
+   def desugarBlock (opPrim : OpPrim) (p : Position) : Block → Comp
+     | .builderBind k rest => .builderLet k (desugarBlock opPrim p rest)
+diff --git a/formal/Benitoite/Release/Refinement/Surface/Identity.lean b/formal/Benitoite/Release/Refinement/Surface/Identity.lean
+index 379fbfc30..93667c797 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/Identity.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/Identity.lean
+@@ -13,8 +13,8 @@ mutual
+   /-- 全ての構成子と相互帰納容器を辿る先行順。容器自身に番号を割り当てない。 -/
+   def surfacePreorder (source : Expr) : List Expr :=
+     source :: (match source with
+-    | .local _ | .funName _ _ _ _ | .funDicts _ _ _ _ _ _ _ | .methName _ _ _ _ _ _ _
+-    | .primName _ _ _ _ | .opName _ _ | .opDicts _ _ _ _ _ | .raise _ _
++    | .local _ | .funName _ _ _ _ | .funDicts _ _ _ _ _ _ _ | .methName ..
++    | .primName _ _ _ _ | .opName .. | .opDicts .. | .raise _ _
+     | .nullCon _ _ | .conValue _ _ _ _ | .literal _ | .negInt _ | .negFloat _
+     | .negDecimal _ _ | .negInteger8 _ | .negInteger16 _ | .negInteger32 _
+     | .negFloat32 _ | .unit | .externalName _ _ => []
+@@ -71,7 +71,7 @@ mutual
+   /-- 節の本体を宣言の順に辿る。 -/
+   def preorderClauses : Clauses → List Expr
+     | .nil => []
+-    | .cons _ _ _ body rest _ => preorderBlock body ++ preorderClauses rest
++    | .cons _ _ _ body rest _ _ => preorderBlock body ++ preorderClauses rest
+ 
+ end
+ 
+diff --git a/formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean b/formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean
+index 365ef4178..ff471f23b 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean
+@@ -90,7 +90,7 @@ mutual
+     | .E_Local _ _ => exact hs
+     | .E_Const hb => simpa [desugarExpr] using HasTypeQ.scoped (nr := nr) hb (by simpa [Expr.Scoped] using hs)
+     | .E_Fun _ => exact hs
+-    | .E_Op _ => exact ⟨hs, by intro _ h; cases h⟩
++    | .E_Op _ => exact hs
+     | .E_Prim _ => exact hs
+     | .E_FunDicts (ps := ps) _ _ _ _ _ _ =>
+       refine ⟨hs.2.2.2.1, hs.2.2.2.2.1, ⟨scopedTypes_shiftTs _ hs.1, scopedRows_shiftEs _ hs.2.1, hs.2.2.2.2.2⟩,
+@@ -98,11 +98,11 @@ mutual
+       have := scopedValues.shift (k := ps.length) (c := 0) (Nat.zero_le _) (DictEv.ScopedList.toValList_ranges (nr := nr) hs.2.2.1)
+       simpa only [shiftIndex_add] using this
+     | .E_OpDicts (ps := ps) _ _ _ _ _ _ =>
+-      refine ⟨hs.2.2.1, hs.2.2.2, ⟨scopedTypes_shiftTs _ hs.1, by intro _ h; cases h⟩, scopedValues_append ?_ (boundVars_scoped _ _)⟩
++      refine ⟨hs.2.2.1, hs.2.2.2.1, ⟨scopedTypes_shiftTs _ hs.1, by intro _ h; cases h⟩, scopedValues_append ?_ (boundVars_scoped _ _)⟩
+       have := scopedValues.shift (k := ps.length) (c := 0) (Nat.zero_le _) (DictEv.ScopedList.toValList_ranges (nr := nr) hs.2.1)
+       simpa only [shiftIndex_add] using this
+     | .E_MethName (ps := ps) _ _ _ _ _ _ =>
+-      refine ⟨hs.2.2.2.2.1, hs.2.2.2.2.2, ?_, scopedTypes_shiftTs _ hs.2.1, scopedRows_shiftEs _ hs.2.2.1,
++      refine ⟨hs.2.2.2.2.1, hs.2.2.2.2.2.1, ?_, scopedTypes_shiftTs _ hs.2.1, scopedRows_shiftEs _ hs.2.2.1,
+         scopedValues_append ?_ (boundVars_scoped _ _), by intro _ h; cases h⟩
+       · have := Val.SourceScoped.shift (k := ps.length) (c := 0) (Nat.zero_le _) (DictEv.Scoped.toVal_ranges (nr := nr) hs.1)
+         simpa only [shiftIndex_add] using this
+diff --git a/formal/Benitoite/Release/Refinement/Surface/PredicateCalls.lean b/formal/Benitoite/Release/Refinement/Surface/PredicateCalls.lean
+index 86f1730c4..e6bd32842 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/PredicateCalls.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/PredicateCalls.lean
+@@ -241,7 +241,7 @@ mutual
+ 
+   def resolveClausesWith (resolver : PrimName → List (Option String) → List Nat → Exprs → Expr) : Clauses → Clauses
+     | .nil => .nil
+-    | .cons op n nt body rest nd => .cons op n nt (resolveBlockWith resolver body) (resolveClausesWith resolver rest) nd
++    | .cons op n nt body rest nd nr => .cons op n nt (resolveBlockWith resolver body) (resolveClausesWith resolver rest) nd nr
+ 
+   /-- 関数又は節の本体を同じ値の束縛の下で解決する。 -/
+   def resolveBlockWith (resolver : PrimName → List (Option String) → List Nat → Exprs → Expr) : Block → Block
+diff --git a/formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean b/formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean
+index c429994f9..e0fcf5661 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean
+@@ -49,7 +49,7 @@ mutual
+         (match guard with | none => True | some e => SafeExpr e) ∧ SafeBlock body ∧ SafeArms rest
+   def SafeClauses : Clauses → Prop
+     | .nil => True
+-    | .cons _ _ _ body rest _ => SafeBlock body ∧ SafeClauses rest
++    | .cons _ _ _ body rest _ _ => SafeBlock body ∧ SafeClauses rest
+   def SafeBlock : Block → Prop
+     | .empty => True
+     | .builderBind _ rest => SafeBlock rest
+diff --git a/formal/Benitoite/Release/Refinement/Surface/PredicateSimulationSourceCode.lean b/formal/Benitoite/Release/Refinement/Surface/PredicateSimulationSourceCode.lean
+index cebeed522..2d7e8a099 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/PredicateSimulationSourceCode.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/PredicateSimulationSourceCode.lean
+@@ -299,7 +299,7 @@ mutual
+   theorem source_clauses (op : OpPrim) : (clauses : Surface.Clauses) → SafeClauses (resolveClausesWith resolver clauses) →
+       Clauses p rows (desugarClauses op clauses) (desugarClauses op (resolveClausesWith resolver clauses))
+     | .nil, _ => .nil
+-    | .cons _ _ _ body rest _, safe =>
++    | .cons _ _ _ body rest _ _, safe =>
+       .operation (source_block op .other body safe.1) (source_clauses op rest safe.2)
+   theorem source_block (op : OpPrim) (position : Position) : (body : Block) → SafeBlock (resolveBlockWith resolver body) →
+       Code p rows (desugarBlock op position body) (desugarBlock op position (resolveBlockWith resolver body))
+diff --git a/formal/Benitoite/Release/Refinement/Surface/Property1Match.lean b/formal/Benitoite/Release/Refinement/Surface/Property1Match.lean
+index ebd02dd06..5fbdd0467 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/Property1Match.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/Property1Match.lean
+@@ -72,7 +72,7 @@ theorem clauseSig_sameTypes {D : Declarations} {e o sg} (hR : D.Realizes P) (h :
+ 
+ theorem clauses_ops (op : OpPrim) : (cs : Clauses) → (desugarClauses op cs).map Clause.op = cs.skeleton.map Clause.op
+   | .nil => rfl
+-  | .cons _ _ _ _ rest _ => by simp [desugarClauses, Clauses.skeleton, Clause.op, clauses_ops op rest]
++  | .cons _ _ _ _ rest _ _ => by simp [desugarClauses, Clauses.skeleton, Clause.op, clauses_ops op rest]
+ 
+ theorem handled_desugarClauses {D : Declarations} {op cs} (hR : D.Realizes P) :
+     handled P B (desugarClauses op cs) = handled D.core B cs.skeleton := by
+diff --git a/formal/Benitoite/Release/Refinement/Surface/ScopeLower.lean b/formal/Benitoite/Release/Refinement/Surface/ScopeLower.lean
+index c074422de..11e9bb19d 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/ScopeLower.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/ScopeLower.lean
+@@ -245,7 +245,7 @@ mutual
+   def analyzeClauses (ok : ConName) (T : ScopeTable Refinement.Val) (L : Limits) (key : Key) (r : Run) :
+       Clauses → Run × Records
+     | .nil => (r, [])
+-    | .cons _ arity _ body rest dictCount =>
++    | .cons _ arity _ body rest dictCount _ =>
+       let p := analyzeBlock ok T L key (r.enter (freshN (1 + arity + dictCount) r.state.scope)) body
+       let q := analyzeClauses ok T L (advance key (blockSize body)) (r.leave p.1) rest
+       (rejoin r q.1, p.2 ++ q.2)
+diff --git a/formal/Benitoite/Release/Refinement/Surface/ScopeNumbering.lean b/formal/Benitoite/Release/Refinement/Surface/ScopeNumbering.lean
+index fd8f28983..7e901b376 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/ScopeNumbering.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/ScopeNumbering.lean
+@@ -282,7 +282,7 @@ mutual
+     | .nil =>
+       simp only [analyzeClauses]
+       exact ⟨h, allNumbered_nil⟩
+-    | .cons _ arity _ body rest dictCount =>
++    | .cons _ arity _ body rest dictCount _ =>
+       have h1 := analyzeBlock_numbered key (r.enter (freshN (1 + arity + dictCount) r.state.scope))
+         (numbered_enter (WellNumbered.freshN h (1 + arity + dictCount)) r) body
+       have h2 := analyzeClauses_numbered (advance key (blockSize body))
+diff --git a/formal/Benitoite/Release/Refinement/Surface/Scoped.lean b/formal/Benitoite/Release/Refinement/Surface/Scoped.lean
+index 38ad8c451..0018ce226 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/Scoped.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/Scoped.lean
+@@ -35,11 +35,15 @@ mutual
+     | .funDicts _ ts es ds names ps rs => scopedTypes nr nt ne nv ts ∧ scopedRows nr nt ne nv es ∧
+         DictEv.ScopedList nt ne nv (nr := nr) ds ∧ NamesWF names ps ∧ scopedTypes nr nt ne nv ps ∧
+         (∀ ix ∈ rs, ix.WF nr ∧ ∀ r, ix = .fixed r → r.WF ∧ r.Canonical)
+-    | .methName d _ ss es us names ps => d.Scoped nt ne nv (nr := nr) ∧ scopedTypes nr nt ne nv ss ∧
+-        scopedRows nr nt ne nv es ∧ DictEv.ScopedList nt ne nv (nr := nr) us ∧ NamesWF names ps ∧ scopedTypes nr nt ne nv ps
+-    | .nullCon _ ts | .opName _ ts | .externalName _ ts => scopedTypes nr nt ne nv ts
+-    | .opDicts _ ts ds names ps => scopedTypes nr nt ne nv ts ∧ DictEv.ScopedList nt ne nv (nr := nr) ds ∧
+-        NamesWF names ps ∧ scopedTypes nr nt ne nv ps
++    | .methName d _ ss es us names ps rs => d.Scoped nt ne nv (nr := nr) ∧ scopedTypes nr nt ne nv ss ∧
++        scopedRows nr nt ne nv es ∧ DictEv.ScopedList nt ne nv (nr := nr) us ∧ NamesWF names ps ∧ scopedTypes nr nt ne nv ps ∧
++        (∀ ix ∈ rs, ix.WF nr ∧ ∀ r, ix = .fixed r → r.WF ∧ r.Canonical)
++    | .nullCon _ ts | .externalName _ ts => scopedTypes nr nt ne nv ts
++    | .opName _ ts rs => scopedTypes nr nt ne nv ts ∧
++        (∀ ix ∈ rs, ix.WF nr ∧ ∀ r, ix = .fixed r → r.WF ∧ r.Canonical)
++    | .opDicts _ ts ds names ps rs => scopedTypes nr nt ne nv ts ∧ DictEv.ScopedList nt ne nv (nr := nr) ds ∧
++        NamesWF names ps ∧ scopedTypes nr nt ne nv ps ∧
++        (∀ ix ∈ rs, ix.WF nr ∧ ∀ r, ix = .fixed r → r.WF ∧ r.Canonical)
+     | .raise t e => t.SourceScoped nr nt ne nv ∧ e.SourceScoped nr nt ne nv
+     | .handleFail e _ body clause => e.SourceScoped nr nt ne nv ∧ body.Scoped nt ne nv (nr := nr) ∧
+         clause.Scoped (nt + 1) ne (nv + 2) (nr := nr)
+@@ -93,7 +97,7 @@ mutual
+           body.Scoped nt ne (nv + Arm.bindersOf (Alternative.toCoreList alts)) (nr := nr) ∧ rest.Scoped nt ne nv (nr := nr)
+   def Clauses.Scoped (nt ne nv : Nat) (nr : Nat := 0) : Clauses → Prop
+     | .nil => True
+-    | .cons _ n ntys body rest ndicts => body.Scoped (nt + ntys) ne (nv + (ndicts + n) + 1) (nr := nr) ∧ rest.Scoped nt ne nv (nr := nr)
++    | .cons _ n ntys body rest ndicts nranges => body.Scoped (nt + ntys) ne (nv + (ndicts + n) + 1) (nr := nr + nranges) ∧ rest.Scoped nt ne nv (nr := nr)
+   def Block.Scoped (nt ne nv : Nat) (nr : Nat := 0) : Block → Prop
+     | .builderBind k rest => k.SourceScoped nr nt ne nv ∧ rest.Scoped nt ne (nv + 1) (nr := nr)
+     | .empty => True
+diff --git a/formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean b/formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean
+index 5533bb523..b9ea685fd 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean
+@@ -112,10 +112,10 @@ theorem directCallee_scoped_ranges {nt ne nv k f h ws} (hf : f.Scoped nt ne nv (
+   · exact ⟨Val.SourceScoped.shift (Nat.zero_le _) (DictEv.Scoped.toVal_ranges (nr := nr) hf.1), scopedTypes_shiftV hf.2.1,
+       scopedRows_shiftV hf.2.2.1,
+       scopedValues_append (scopedValues.shift (Nat.zero_le _) (DictEv.ScopedList.toValList_ranges (nr := nr) hf.2.2.2.1)) hw,
+-      by intro _ h; cases h⟩
++      hf.2.2.2.2.2.2⟩
+   · exact ⟨⟨scopedTypes_shiftV hf.1, scopedRows_shiftV hf.2.1, hf.2.2⟩, hw⟩
+-  · exact ⟨⟨scopedTypes_shiftV hf, by intro _ h; cases h⟩, hw⟩
+-  · exact ⟨⟨scopedTypes_shiftV hf.1, by intro _ h; cases h⟩,
++  · exact ⟨⟨scopedTypes_shiftV hf.1, hf.2⟩, hw⟩
++  · exact ⟨⟨scopedTypes_shiftV hf.1, hf.2.2.2.2⟩,
+       scopedValues_append (scopedValues.shift (Nat.zero_le _) (DictEv.ScopedList.toValList_ranges (nr := nr) hf.2.1)) hw⟩
+   · exact ⟨scopedTypes_shiftV hf, hw⟩
+ 
+@@ -353,7 +353,7 @@ mutual
+     | .E_Local _ _ => exact hs
+     | .E_Const hb => simpa [desugarExpr] using HasTypeQ.scoped_ranges (nr := nr) hb (by simpa [Expr.Scoped] using hs)
+     | .E_Fun _ => exact hs
+-    | .E_Op _ => exact ⟨hs, by intro _ h; cases h⟩
++    | .E_Op _ => exact hs
+     | .E_Prim _ => exact hs
+     | .E_FunDicts (ps := ps) _ _ _ _ _ _ =>
+       refine ⟨hs.2.2.2.1, hs.2.2.2.2.1, ⟨scopedTypes_shiftTs _ hs.1, scopedRows_shiftEs _ hs.2.1, hs.2.2.2.2.2⟩,
+@@ -361,11 +361,11 @@ mutual
+       have := scopedValues.shift (k := ps.length) (c := 0) (Nat.zero_le _) (DictEv.ScopedList.toValList_ranges (nr := nr) hs.2.2.1)
+       simpa only [shiftIndex_add] using this
+     | .E_OpDicts (ps := ps) _ _ _ _ _ _ =>
+-      refine ⟨hs.2.2.1, hs.2.2.2, ⟨scopedTypes_shiftTs _ hs.1, by intro _ h; cases h⟩, scopedValues_append ?_ (boundVars_scoped _ _)⟩
++      refine ⟨hs.2.2.1, hs.2.2.2.1, ⟨scopedTypes_shiftTs _ hs.1, by intro _ h; cases h⟩, scopedValues_append ?_ (boundVars_scoped _ _)⟩
+       have := scopedValues.shift (k := ps.length) (c := 0) (Nat.zero_le _) (DictEv.ScopedList.toValList_ranges (nr := nr) hs.2.1)
+       simpa only [shiftIndex_add] using this
+     | .E_MethName (ps := ps) _ _ _ _ _ _ =>
+-      refine ⟨hs.2.2.2.2.1, hs.2.2.2.2.2, ?_, scopedTypes_shiftTs _ hs.2.1, scopedRows_shiftEs _ hs.2.2.1,
++      refine ⟨hs.2.2.2.2.1, hs.2.2.2.2.2.1, ?_, scopedTypes_shiftTs _ hs.2.1, scopedRows_shiftEs _ hs.2.2.1,
+         scopedValues_append ?_ (boundVars_scoped _ _), by intro _ h; cases h⟩
+       · have := Val.SourceScoped.shift (k := ps.length) (c := 0) (Nat.zero_le _) (DictEv.Scoped.toVal_ranges (nr := nr) hs.1)
+         simpa only [shiftIndex_add] using this
+diff --git a/formal/Benitoite/Release/Refinement/Surface/SourceRename.lean b/formal/Benitoite/Release/Refinement/Surface/SourceRename.lean
+index 839ad296e..2024367bd 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/SourceRename.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/SourceRename.lean
+@@ -35,10 +35,10 @@ mutual
+     | .constE ty body => .constE (renameTy ξ ty) (rewriteExpr ξ body)
+     | .funName f tys effs ranges => .funName f (tys.map (renameTy ξ)) (effs.map (renameEff ξ)) ranges
+     | .funDicts f tys effs dicts names params ranges => .funDicts f (tys.map (renameTy ξ)) (effs.map (renameEff ξ)) (renameDicts ξ dicts) names (params.map (renameTy ξ)) ranges
+-    | .methName dict m tys effs dicts names params => .methName (renameDict ξ dict) m (tys.map (renameTy ξ)) (effs.map (renameEff ξ)) (renameDicts ξ dicts) names (params.map (renameTy ξ))
++    | .methName dict m tys effs dicts names params ranges => .methName (renameDict ξ dict) m (tys.map (renameTy ξ)) (effs.map (renameEff ξ)) (renameDicts ξ dicts) names (params.map (renameTy ξ)) ranges
+     | .primName b tys effs ranges => .primName b (tys.map (renameTy ξ)) (effs.map (renameEff ξ)) ranges
+-    | .opName o tys => .opName o (tys.map (renameTy ξ))
+-    | .opDicts o tys dicts names params => .opDicts o (tys.map (renameTy ξ)) (renameDicts ξ dicts) names (params.map (renameTy ξ))
++    | .opName o tys ranges => .opName o (tys.map (renameTy ξ)) ranges
++    | .opDicts o tys dicts names params ranges => .opDicts o (tys.map (renameTy ξ)) (renameDicts ξ dicts) names (params.map (renameTy ξ)) ranges
+     | .raise result error => .raise (renameTy ξ result) (renameTy ξ error)
+     | .handleFail error result body clause => .handleFail (renameTy ξ error) (renameTy ξ result) (rewriteBlock ξ body) (rewriteBlock (upRen 2 ξ) clause)
+     | .nullCon c tys => .nullCon c (tys.map (renameTy ξ))
+@@ -104,7 +104,7 @@ mutual
+   decreasing_by all_goals (simp_wf <;> omega)
+   private def rewriteClauses (ξ : Nat → Nat) : Clauses → Clauses
+     | .nil => .nil
+-    | .cons op arity ntys body rest dictCount => .cons op arity ntys (rewriteBlock (upRen (arity + dictCount + 1) ξ) body) (rewriteClauses ξ rest) dictCount
++    | .cons op arity ntys body rest dictCount nranges => .cons op arity ntys (rewriteBlock (upRen (arity + dictCount + 1) ξ) body) (rewriteClauses ξ rest) dictCount nranges
+   termination_by source => sizeOf source
+   decreasing_by all_goals (simp_wf <;> omega)
+   private def rewriteBlock (ξ : Nat → Nat) : Block → Block
+diff --git a/formal/Benitoite/Release/Refinement/Surface/Syntax.lean b/formal/Benitoite/Release/Refinement/Surface/Syntax.lean
+index 4bfe60437..92dba6af4 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/Syntax.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/Syntax.lean
+@@ -144,14 +144,14 @@ mutual
+         (dicts : List DictEv) (names : List String) (params : List Ty) (ranges : List RangeIx := [])
+     /-- 同表の第 2 行。dicts はメソッド自身の制約、params は辞書を除いた引数型。 -/
+     | methName (dict : DictEv) (m : MethName) (tys : List Ty) (effs : List Eff)
+-        (dicts : List DictEv) (names : List String) (params : List Ty)
++        (dicts : List DictEv) (names : List String) (params : List Ty) (ranges : List RangeIx := [])
+     /-- 組み込みの関数の名前。`ranges` は型検査器が選んだ範囲の変数の具体化（範囲の変数のない項目では空の列。
+     設計書 01-12「型の情報を付けた表層の構文と型付け」）。 -/
+     | primName (b : PrimName) (tys : List Ty) (effs : List Eff) (ranges : List RangeIx)
+-    | opName (o : OpName) (tys : List Ty)
++    | opName (o : OpName) (tys : List Ty) (ranges : List RangeIx := [])
+     /-- 辞書は操作名を解決した位置で選ぶ。params と names は公開の値引数だけ。 -/
+     | opDicts (o : OpName) (tys : List Ty) (dicts : List DictEv)
+-        (names : List String) (params : List Ty)
++        (names : List String) (params : List Ty) (ranges : List RangeIx := [])
+     /-- 標準 Fail.raise。通常の操作表には登録しない。 -/
+     | raise (result error : Ty)
+     /-- 型付け後の非再開の一節。通常節の列との混在を表さない。 -/
+@@ -252,7 +252,7 @@ mutual
+   /-- 番号 0 は継続、その後は最後の引数から順に並ぶ。arity は `_` も数える。 -/
+   inductive Clauses where
+     | nil
+-    | cons (op : OpRef) (arity ntys : Nat) (body : Block) (rest : Clauses) (dictCount : Nat := 0)
++    | cons (op : OpRef) (arity ntys : Nat) (body : Block) (rest : Clauses) (dictCount : Nat := 0) (nranges : Nat := 0)
+ 
+   inductive Block where
+     | builderBind (kind : BuilderKind) (rest : Block)
+diff --git a/formal/SurfaceCheck/Batch.lean b/formal/SurfaceCheck/Batch.lean
+index c68999d50..2512c2931 100644
+--- a/formal/SurfaceCheck/Batch.lean
++++ b/formal/SurfaceCheck/Batch.lean
+@@ -45,9 +45,9 @@ def tag : Benitoite.Release.Refinement.Surface.Expr → String
+   | .resume _ _ => "resume"
+   | .constE _ _ => "constE"
+   | .lam _ _ _ _ _ => "lam"
+-  | .methName _ _ _ _ _ _ _ => "methName"
++  | .methName _ _ _ _ _ _ _ _ => "methName"
+   | .funDicts _ _ _ _ _ _ _ => "funDicts"
+-  | .opDicts _ _ _ _ _ => "opDicts"
++  | .opDicts _ _ _ _ _ _ => "opDicts"
+   | .partialCall _ _ _ _ _ => "partialCall"
+   | .matchE _ _ _ => "matchE"
+   | .call _ _ _ _ => "call"
+diff --git a/formal/SurfaceCheck/Walk.lean b/formal/SurfaceCheck/Walk.lean
+index 0626b3518..b20f212e5 100644
+--- a/formal/SurfaceCheck/Walk.lean
++++ b/formal/SurfaceCheck/Walk.lean
+@@ -124,9 +124,9 @@ mutual
+       return .cons alts g (← walkBlock q R p (child path 1) (some t) body) (← walkArms q R p (child path 2) t rest)
+   def walkClauses (q : Input) (R : Option Ty) (path : List Nat) : Clauses → Walk Clauses
+     | .nil => pure .nil
+-    | .cons o n nt body rest ndicts => do
++    | .cons o n nt body rest ndicts nranges => do
+       if let .prim name := o then modify fun s => { s with prims := name :: s.prims }
+-      return .cons o n nt (← walkBlock q (R.map (CheckDeclarations.shiftType q nt)) .other (child path 0) none body) (← walkClauses q R (child path 1) rest) ndicts
++      return .cons o n nt (← walkBlock q (R.map (CheckDeclarations.shiftType q nt)) .other (child path 0) none body) (← walkClauses q R (child path 1) rest) ndicts nranges
+ end
+ 
+ -- 分類に使う全ノードの列を独立に期待する。説明を落とす場合と、説明に外側の
+diff --git a/formal/Benitoite/Release/Refinement/Surface/RangeCheckBoundary.lean b/formal/Benitoite/Release/Refinement/Surface/RangeCheckBoundary.lean
+new file mode 100644
+index 000000000..d46ba21fe
+--- /dev/null
++++ b/formal/Benitoite/Release/Refinement/Surface/RangeCheckBoundary.lean
+@@ -0,0 +1,58 @@
++import Benitoite.Release.Refinement.Surface.CheckOpen
++
++/-! # 表層検査器の空列・束縛数0の境界
++
++範囲の構文の追加だけで、未接続の非空の型付けを検査器が受理しないことを確かめる。
++-/
++namespace Benitoite.Release.Refinement.Surface
++noncomputable section
++
++theorem check_methName_nonempty_ranges {q D B sat admits admitsR rows C Γ path d m ts es ds ns ps r rs}
++    (g : CheckArguments.HeadGuide) :
++    CheckArguments.head q D B sat admits admitsR rows C Γ path
++      (.methName d m ts es ds ns ps (r :: rs)) g = none := by
++  cases g <;> rfl
++
++theorem check_op_nonempty_ranges {q D B sat admits admitsR rows C Γ path o ts r rs}
++    (g : CheckArguments.HeadGuide) :
++    CheckArguments.head q D B sat admits admitsR rows C Γ path (.opName o ts (r :: rs)) g = none := by
++  cases g <;> rfl
++
++theorem check_opDicts_nonempty_ranges {q D B sat admits admitsR rows C Γ path o ts ds ns ps r rs}
++    (g : CheckArguments.HeadGuide) :
++    CheckArguments.head q D B sat admits admitsR rows C Γ path
++      (.opDicts o ts ds ns ps (r :: rs)) g = none := by
++  cases g <;> rfl
++
++theorem checkOpen_methName_nonempty_ranges {q D source sat admits admitsR rows C Γ path d m ts es ds ns ps r rs}
++    (g : CheckArguments.HeadGuide) :
++    CheckOpenArguments.head q D source sat admits admitsR rows C Γ path
++      (.methName d m ts es ds ns ps (r :: rs)) g = none := by
++  cases g <;> rfl
++
++theorem checkOpen_op_nonempty_ranges {q D source sat admits admitsR rows C Γ path o ts r rs}
++    (g : CheckArguments.HeadGuide) :
++    CheckOpenArguments.head q D source sat admits admitsR rows C Γ path
++      (.opName o ts (r :: rs)) g = none := by
++  cases g <;> rfl
++
++theorem checkOpen_opDicts_nonempty_ranges {q D source sat admits admitsR rows C Γ path o ts ds ns ps r rs}
++    (g : CheckArguments.HeadGuide) :
++    CheckOpenArguments.head q D source sat admits admitsR rows C Γ path
++      (.opDicts o ts ds ns ps (r :: rs)) g = none := by
++  cases g <;> rfl
++
++theorem check_clauses_nonzero_ranges {q rows Δ C Γ Φ R eb path o n k body rest nd nr a e}
++    (g : Check.Guide) :
++    Check.checkClausesAt q rows Δ C Γ Φ R eb path (.cons o n k body rest nd (nr + 1)) a e g = false := by
++  rw [Check.checkClausesAt.eq_def]
++  split <;> simp_all
++
++theorem checkOpen_clauses_nonzero_ranges {q rows Δ C Γ Φ R eb path o n k body rest nd nr a e}
++    (g : Check.Guide) :
++    CheckOpen.checkClausesAt q rows Δ C Γ Φ R eb path (.cons o n k body rest nd (nr + 1)) a e g = false := by
++  rw [CheckOpen.checkClausesAt.eq_def]
++  split <;> simp_all
++
++end
++end Benitoite.Release.Refinement.Surface
+diff --git a/formal/Benitoite/Release/Refinement/Surface/RangeMap.lean b/formal/Benitoite/Release/Refinement/Surface/RangeMap.lean
+new file mode 100644
+index 000000000..0b79bf47e
+--- /dev/null
++++ b/formal/Benitoite/Release/Refinement/Surface/RangeMap.lean
+@@ -0,0 +1,129 @@
++import Benitoite.Release.Refinement.Surface.Basic
++import Benitoite.Release.Refinement.RangeCode
++
++/-! # 表層の範囲変数の写像
++
++値・型・行の束縛と範囲の束縛を区別する。節の本体だけは、その範囲束縛数だけ写像を持ち上げる。
++型注釈は核の `mapRanges` と同じく正規化前の写像を使う。
++-/
++namespace Benitoite.Release.Refinement.Surface.RangeMap
++noncomputable section
++
++mutual
++  /-- 辞書の型の範囲変数だけを写し、値の番号と節への所属を保つ。 -/
++  def mapDict (ρ : Nat → RangeIx) : DictEv → DictEv
++    | .impl i ts ds => .impl i (ts.map (Ty.rawMapRanges ρ)) (mapDicts ρ ds)
++    | .local i => .local i
++    | .clause scope i depth => .clause scope i depth
++    | .super d c => .super (mapDict ρ d) c
++  def mapDicts (ρ : Nat → RangeIx) : List DictEv → List DictEv
++    | [] => [] | d :: ds => mapDict ρ d :: mapDicts ρ ds
++end
++
++def part (ρ : Nat → RangeIx) : InterpPart → InterpPart
++  | .text s => .text s | .stringExpr => .stringExpr
++  | .converted a => .converted (Ty.rawMapRanges ρ a)
++  | .formatted a spec => .formatted (Ty.rawMapRanges ρ a) spec
++
++mutual
++  def mapExpr (ρ : Nat → RangeIx) : Expr → Expr
++    | .local i => .local i
++    | .builderOp op i args kind => .builderOp op i (mapExprs ρ args) (BuilderKind.mapRanges ρ kind)
++    | .constE ty body => .constE (Ty.rawMapRanges ρ ty) (mapExpr ρ body)
++    | .funName f tys effs ranges => .funName f (tys.map (Ty.rawMapRanges ρ)) (effs.map (Eff.rawMapRanges ρ)) (ranges.map (mapIx ρ))
++    | .funDicts f tys effs dicts names params ranges => .funDicts f (tys.map (Ty.rawMapRanges ρ)) (effs.map (Eff.rawMapRanges ρ)) (mapDicts ρ dicts) names (params.map (Ty.rawMapRanges ρ)) (ranges.map (mapIx ρ))
++    | .methName dict m tys effs dicts names params ranges => .methName (mapDict ρ dict) m (tys.map (Ty.rawMapRanges ρ)) (effs.map (Eff.rawMapRanges ρ)) (mapDicts ρ dicts) names (params.map (Ty.rawMapRanges ρ)) (ranges.map (mapIx ρ))
++    | .primName b tys effs ranges => .primName b (tys.map (Ty.rawMapRanges ρ)) (effs.map (Eff.rawMapRanges ρ)) (ranges.map (mapIx ρ))
++    | .opName o tys ranges => .opName o (tys.map (Ty.rawMapRanges ρ)) (ranges.map (mapIx ρ))
++    | .opDicts o tys dicts names params ranges => .opDicts o (tys.map (Ty.rawMapRanges ρ)) (mapDicts ρ dicts) names (params.map (Ty.rawMapRanges ρ)) (ranges.map (mapIx ρ))
++    | .raise result error => .raise (Ty.rawMapRanges ρ result) (Ty.rawMapRanges ρ error)
++    | .handleFail error result body clause => .handleFail (Ty.rawMapRanges ρ error) (Ty.rawMapRanges ρ result) (mapBlock ρ body) (mapBlock ρ clause)
++    | .nullCon c tys => .nullCon c (tys.map (Ty.rawMapRanges ρ))
++    | .conValue c tys names params => .conValue c (tys.map (Ty.rawMapRanges ρ)) names (params.map (Ty.rawMapRanges ρ))
++    | .literal l => .literal l
++    | .negInt n => .negInt n
++    | .negFloat x => .negFloat x
++    | .negDecimal n scale => .negDecimal n scale
++    | .negInteger8 n => .negInteger8 n
++    | .negInteger16 n => .negInteger16 n
++    | .negInteger32 n => .negInteger32 n
++    | .negFloat32 bits => .negFloat32 bits
++    | .unit => .unit
++    | .paren e => .paren (mapExpr ρ e)
++    | .block body => .block (mapBlock ρ body)
++    | .conCall c tys args => .conCall c (tys.map (Ty.rawMapRanges ρ)) (mapExprs ρ args)
++    | .record c tys positions args => .record c (tys.map (Ty.rawMapRanges ρ)) positions (mapExprs ρ args)
++    | .recordUpdate c tys n positions base args => .recordUpdate c (tys.map (Ty.rawMapRanges ρ)) n positions (mapExpr ρ base) (mapExprs ρ args)
++    | .call callee labels positions args => .call (mapExpr ρ callee) labels positions (mapExprs ρ args)
++    | .pipe lhs rhs => .pipe (mapExpr ρ lhs) (mapExpr ρ rhs)
++    | .partialCall callee names args ret eff => .partialCall (mapExpr ρ callee) names (mapHoleArgs ρ args) (Ty.rawMapRanges ρ ret) (Eff.rawMapRanges ρ eff)
++    | .partialCon c tys args => .partialCon c (tys.map (Ty.rawMapRanges ρ)) (mapHoleArgs ρ args)
++    | .binary op operandTy lhs rhs => .binary op (Ty.rawMapRanges ρ operandTy) (mapExpr ρ lhs) (mapExpr ρ rhs)
++    | .neg operandTy e => .neg (Ty.rawMapRanges ρ operandTy) (mapExpr ρ e)
++    | .not e => .not (mapExpr ρ e)
++    | .and lhs rhs => .and (mapExpr ρ lhs) (mapExpr ρ rhs)
++    | .or lhs rhs => .or (mapExpr ρ lhs) (mapExpr ρ rhs)
++    | .list elemTy elems => .list (Ty.rawMapRanges ρ elemTy) (mapExprs ρ elems)
++    | .listSpread elemTy concat before spread after => .listSpread (Ty.rawMapRanges ρ elemTy) (mapExpr ρ concat) (mapExprs ρ before) (mapExpr ρ spread) (mapExprs ρ after)
++    | .interpolation parts es converters => .interpolation (parts.map (part ρ)) (mapExprs ρ es) (mapExprs ρ converters)
++    | .lam names params ret eff body => .lam names (params.map (Ty.rawMapRanges ρ)) (Ty.rawMapRanges ρ ret) (Eff.rawMapRanges ρ eff) (mapBlock ρ body)
++    | .ite cond yes no => .ite (mapExpr ρ cond) (mapBlock ρ yes) (mapBlock ρ no)
++    | .elseIf cond yes no => .elseIf (mapExpr ρ cond) (mapBlock ρ yes) (mapExpr ρ no)
++    | .ifOnly cond yes => .ifOnly (mapExpr ρ cond) (mapBlock ρ yes)
++    | .matchE resultTy scrutinee arms => .matchE (Ty.rawMapRanges ρ resultTy) (mapExpr ρ scrutinee) (mapArms ρ  arms)
++    | .returnE resultTy e => .returnE (Ty.rawMapRanges ρ resultTy) (mapExpr ρ e)
++    | .tryResult retArgs ok err e => .tryResult (retArgs.map (Ty.rawMapRanges ρ)) ok err (mapExpr ρ e)
++    | .tryOption retArgs someCon noneCon e => .tryOption (retArgs.map (Ty.rawMapRanges ρ)) someCon noneCon (mapExpr ρ e)
++    | .tryResultDie successTy ok err dict showMethod exit e message => .tryResultDie (Ty.rawMapRanges ρ successTy) ok err (mapDict ρ dict) showMethod exit (mapExpr ρ e) (mapMaybe ρ message)
++    | .tryOptionDie successTy someCon noneCon exit e message => .tryOptionDie (Ty.rawMapRanges ρ successTy) someCon noneCon exit (mapExpr ρ e) (mapMaybe ρ message)
++    | .withE o e body => .withE o (mapExpr ρ e) (mapBlock ρ body)
++    | .lazyE body => .lazyE (mapBlock ρ body)
++    | .handleE body clauses => .handleE (mapBlock ρ body) (mapClauses ρ clauses)
++    | .resume k e => .resume k (mapExpr ρ e)
++    | .externalName f tys => .externalName f (tys.map (Ty.rawMapRanges ρ))
++  termination_by source => sizeOf source
++  decreasing_by all_goals (simp_wf <;> omega)
++  def mapExprs (ρ : Nat → RangeIx) : Exprs → Exprs
++    | .nil => .nil
++    | .cons head tail => .cons (mapExpr ρ head) (mapExprs ρ tail)
++  termination_by source => sizeOf source
++  decreasing_by all_goals (simp_wf <;> omega)
++  def mapHoleArgs (ρ : Nat → RangeIx) : HoleArgs → HoleArgs
++    | .nil => .nil
++    | .expr label position head tail => .expr label position (mapExpr ρ head) (mapHoleArgs ρ tail)
++    | .hole label position ty tail => .hole label position (Ty.rawMapRanges ρ ty) (mapHoleArgs ρ tail)
++  termination_by source => sizeOf source
++  decreasing_by all_goals (simp_wf <;> omega)
++  def mapArms (ρ : Nat → RangeIx) : Arms → Arms
++    | .nil => .nil
++    | .cons alts guard body rest => .cons alts (mapMaybe ρ guard) (mapBlock ρ body) (mapArms ρ rest)
++  termination_by source => sizeOf source
++  decreasing_by all_goals (simp_wf <;> omega)
++  def mapClauses (ρ : Nat → RangeIx) : Clauses → Clauses
++    | .nil => .nil
++    | .cons op arity ntys body rest dictCount nranges => .cons op arity ntys (mapBlock (liftRanges nranges ρ) body) (mapClauses ρ rest) dictCount nranges
++  termination_by source => sizeOf source
++  decreasing_by all_goals (simp_wf <;> omega)
++  def mapBlock (ρ : Nat → RangeIx) : Block → Block
++    | .builderBind kind rest => .builderBind (BuilderKind.mapRanges ρ kind) (mapBlock ρ  rest)
++    | .empty => .empty
++    | .last e => .last (mapExpr ρ e)
++    | .lastBind kind boundTy e => .lastBind kind (Ty.rawMapRanges ρ boundTy) (mapExpr ρ e)
++    | .lastDiscard e => .lastDiscard (mapExpr ρ e)
++    | .bind kind boundTy e rest => .bind kind (Ty.rawMapRanges ρ boundTy) (mapExpr ρ e) (mapBlock ρ  rest)
++    | .discard e rest => .discard (mapExpr ρ e) (mapBlock ρ rest)
++    | .seq e rest => .seq (mapExpr ρ e) (mapBlock ρ rest)
++    | .lastPat kind pattern boundTy e => .lastPat kind pattern (Ty.rawMapRanges ρ boundTy) (mapExpr ρ e)
++    | .bindPat kind pattern boundTy e rest => .bindPat kind pattern (Ty.rawMapRanges ρ boundTy) (mapExpr ρ e) (mapBlock ρ  rest)
++  termination_by source => sizeOf source
++  decreasing_by all_goals (simp_wf <;> omega)
++  def mapMaybe (ρ : Nat → RangeIx) : Option Expr → Option Expr
++    | none => none
++    | some e => some (mapExpr ρ e)
++  termination_by source => sizeOf source
++  decreasing_by all_goals (simp_wf <;> omega)
++
++end
++
++end
++end Benitoite.Release.Refinement.Surface.RangeMap
+diff --git a/formal/Benitoite/Release/Refinement/Surface/RangeSyntaxLemmas.lean b/formal/Benitoite/Release/Refinement/Surface/RangeSyntaxLemmas.lean
+new file mode 100644
+index 000000000..b7bc9b2f4
+--- /dev/null
++++ b/formal/Benitoite/Release/Refinement/Surface/RangeSyntaxLemmas.lean
+@@ -0,0 +1,94 @@
++import Benitoite.Release.Refinement.Surface.Desugar
++import Benitoite.Release.Refinement.Surface.RangeMap
++import Benitoite.Release.Refinement.Surface.Scoped
++import Benitoite.Release.Refinement.Surface.SourceRename
++
++/-! # メソッド・操作・節の範囲情報の保持
++
++型付けとは独立に、任意の範囲列と束縛数について脱糖・走査の等式を確かめる。
++-/
++namespace Benitoite.Release.Refinement.Surface
++noncomputable section
++
++theorem desugar_methName_ranges (op : OpPrim) (p : Position)
++    (d : DictEv) (m : MethName) (ts : List Ty) (es : List Eff)
++    (ds : List DictEv) (names : List String) (ps : List Ty) (rs : List RangeIx) :
++    desugarExpr op p (.methName d m ts es ds names ps rs) =
++      .ret (.lam names ps (.meth (d.toVal.rename (· + ps.length)) m
++        (shiftTs ps.length ts) (shiftEs ps.length es)
++        (Val.renameList (· + ps.length) (DictEv.toValList ds) ++ boundVars ps.length) rs)) := rfl
++
++theorem desugar_op_ranges (op : OpPrim) (p : Position) (o : OpName)
++    (ts : List Ty) (rs : List RangeIx) :
++    desugarExpr op p (.opName o ts rs) = .ret (.op o ts rs) := rfl
++
++theorem desugar_opDicts_ranges (op : OpPrim) (p : Position) (o : OpName)
++    (ts : List Ty) (ds : List DictEv) (names : List String) (ps : List Ty) (rs : List RangeIx) :
++    desugarExpr op p (.opDicts o ts ds names ps rs) =
++      .ret (.lam names ps (.app (.op o (shiftTs ps.length ts) rs)
++        (Val.renameList (· + ps.length) (DictEv.toValList ds) ++ boundVars ps.length))) := rfl
++
++theorem direct_methName_ranges (d : DictEv) (m : MethName) (ts : List Ty) (es : List Eff)
++    (ds : List DictEv) (names : List String) (ps : List Ty) (rs : List RangeIx) :
++    directCallee (.methName d m ts es ds names ps rs) =
++      some (.meth d.toVal m ts es (DictEv.toValList ds) rs) := rfl
++
++theorem direct_op_ranges (o : OpName) (ts : List Ty) (rs : List RangeIx) :
++    directCallee (.opName o ts rs) = some (.app (.op o ts rs) []) := rfl
++
++theorem direct_opDicts_ranges (o : OpName) (ts : List Ty) (ds : List DictEv)
++    (names : List String) (ps : List Ty) (rs : List RangeIx) :
++    directCallee (.opDicts o ts ds names ps rs) = some (.app (.op o ts rs) (DictEv.toValList ds)) := rfl
++
++theorem desugar_clauses_ranges (op : OpPrim) (o : OpRef) (n k : Nat)
++    (body : Block) (rest : Clauses) (nd nr : Nat) :
++    desugarClauses op (.cons o n k body rest nd nr) =
++      .mk o (nd + n) k (desugarBlock op .other body) nr :: desugarClauses op rest := rfl
++
++theorem desugar_methName_no_ranges (op : OpPrim) (p : Position)
++    (d : DictEv) (m : MethName) (ts : List Ty) (es : List Eff)
++    (ds : List DictEv) (names : List String) (ps : List Ty) :
++    desugarExpr op p (.methName d m ts es ds names ps) =
++      .ret (.lam names ps (.meth (d.toVal.rename (· + ps.length)) m
++        (shiftTs ps.length ts) (shiftEs ps.length es)
++        (Val.renameList (· + ps.length) (DictEv.toValList ds) ++ boundVars ps.length))) :=
++  desugar_methName_ranges op p d m ts es ds names ps []
++
++theorem desugar_op_no_ranges (op : OpPrim) (p : Position) (o : OpName) (ts : List Ty) :
++    desugarExpr op p (.opName o ts) = .ret (.op o ts) := desugar_op_ranges op p o ts []
++
++theorem desugar_opDicts_no_ranges (op : OpPrim) (p : Position) (o : OpName)
++    (ts : List Ty) (ds : List DictEv) (names : List String) (ps : List Ty) :
++    desugarExpr op p (.opDicts o ts ds names ps) =
++      .ret (.lam names ps (.app (.op o (shiftTs ps.length ts))
++        (Val.renameList (· + ps.length) (DictEv.toValList ds) ++ boundVars ps.length))) :=
++  desugar_opDicts_ranges op p o ts ds names ps []
++
++theorem desugar_clauses_no_ranges (op : OpPrim) (o : OpRef) (n k : Nat)
++    (body : Block) (rest : Clauses) (nd : Nat) :
++    desugarClauses op (.cons o n k body rest nd) =
++      .mk o (nd + n) k (desugarBlock op .other body) :: desugarClauses op rest :=
++  desugar_clauses_ranges op o n k body rest nd 0
++
++theorem map_clauses_ranges (ρ : Nat → RangeIx) (o : OpRef) (n k : Nat)
++    (body : Block) (rest : Clauses) (nd nr : Nat) :
++    RangeMap.mapClauses ρ (.cons o n k body rest nd nr) =
++      .cons o n k (RangeMap.mapBlock (liftRanges nr ρ) body) (RangeMap.mapClauses ρ rest) nd nr := by
++  rw [RangeMap.mapClauses]
++
++theorem scoped_clauses_ranges (nt ne nv nr : Nat) (o : OpRef) (n k : Nat)
++    (body : Block) (rest : Clauses) (nd bound : Nat) :
++    (Clauses.cons o n k body rest nd bound).Scoped nt ne nv (nr := nr) ↔
++      body.Scoped (nt + k) ne (nv + (nd + n) + 1) (nr := nr + bound) ∧
++      rest.Scoped nt ne nv (nr := nr) := Iff.rfl
++
++/-- 内側の番号0を保護し、外側の番号0（本体では1）だけを写す。 -/
++theorem map_clause_keeps_bound_range (ρ : Nat → RangeIx) (o : OpName) :
++    RangeMap.mapClauses ρ
++      (.cons (.user o) 0 0 (.last (.opName o [] [.rvar 0, .rvar 1])) .nil 0 1) =
++      .cons (.user o) 0 0 (.last (.opName o [] [.rvar 0, mapIx (liftRanges 1 ρ) (.rvar 1)])) .nil 0 1 := by
++  simp only [RangeMap.mapClauses, RangeMap.mapBlock, RangeMap.mapExpr,
++    List.map_cons, List.map_nil, mapIx, liftRanges]
++
++end
++end Benitoite.Release.Refinement.Surface

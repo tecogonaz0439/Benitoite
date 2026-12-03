@@ -1,4 +1,4 @@
-// spec: 01-07 影響の大きい操作（初回リリース版）
+// spec: 01-07 High-impact operations (first release)
 import Benitoite.Unofficial.IO.File
 import Benitoite.Unofficial.IO.Process
 function save(path: String, text: String) -> Result[Unit, IOError]

@@ -1,0 +1,7 @@
+import Benitoite.Unofficial.NonEmptyList
+function use(value: NonEmptyList.NonEmptyList[Integer], f: function(value: Integer) -> Integer) -> List[Integer]{v | List.length(v) = List.length(value) + 1}
+  return NonEmptyList.map(value: value, f: f)
+end function
+function main() -> Unit
+  ()
+end function

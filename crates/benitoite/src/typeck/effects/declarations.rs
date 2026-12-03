@@ -1,4 +1,4 @@
-//! uses の重なり、入口の契約と IO.All の警告（設計書 02-05「宣言の検査」「警告」）。
+//! uses の重なり、入口の契約と IO.All の警告（設計書 02-05「Declaration checks」「Warnings」）。
 use super::super::{
     context::Body,
     decls::{Decls, Scope},
@@ -23,12 +23,13 @@ pub(super) fn check_uses(d: &mut Decls<'_>, uses: &UsesList, scope: &Scope) {
         let repeated = if let Some(v) = scope.effects.get(id) {
             !vars.insert(*v)
         } else if let Some(mut name) = d.effect_name(id) {
-            if let Some(range) = d.resolved.scopes.get(e.id) {
-                match &mut name {
-                    EffectName::Builtin(_, scope) | EffectName::User(_, scope) => {
-                        *scope = crate::types::builtin::RangeIndex::fixed(range.clone())
-                    }
-                }
+            // 宣言本体と同じ添字を使い、範囲変数の違いも原子の同一性に含める
+            // （設計書 02-05「Representation of types and effects」）。読めない形の診断は本体で出す。
+            let Some(index) = d.effect_range_index(e) else {
+                continue;
+            };
+            match &mut name {
+                EffectName::Builtin(_, scope) | EffectName::User(_, scope) => *scope = index,
             }
             if let Some(first) = names.get(&name).copied() {
                 if e.scope.is_some() {
@@ -124,7 +125,7 @@ pub(super) fn check_entries(d: &mut Decls<'_>) {
             };
             let mut seen = BTreeSet::new();
             // 両方に書かれた効果も、個別の uses だけを直しても除けないことを先に示す
-            // （設計書 02-10「ファイル単位のエフェクトの宣言の診断」）。
+            // （設計書 02-10「Diagnostics for file-level effect declarations」）。
             for origin in effective
                 .origins
                 .iter()
@@ -151,7 +152,7 @@ pub(super) fn check_entries(d: &mut Decls<'_>) {
                                 .primary(origin.span)
                                 .help(if origin.file { "file" } else { "handle" });
                             // 同名の利用者エフェクトをFailの捕捉へ案内しない
-                            // （設計書 02-10「修正案」）。
+                            // （設計書 02-10「Suggestions」）。
                             if !origin.file
                                 && Some(id) == d.resolved.stdlib("Benitoite.Failure.Fail")
                             {
@@ -227,7 +228,7 @@ pub(super) fn check_body(ctx: &mut Body<'_, '_>) {
         return;
     };
     // 誤りの式への置換で引数のエフェクトも失われ得るため、縮小の修正案を出さない
-    // （設計書 02-05「警告」）。
+    // （設計書 02-05「Warnings」）。
     let mut contains_error = false;
     super::super::consts::visit_block(&body, &mut |e| {
         contains_error |= matches!(e, Expr::Error(_));
@@ -257,7 +258,7 @@ pub(super) fn check_body(ctx: &mut Body<'_, '_>) {
         .binding(owner)
         .and_then(|id| ctx.decls.out.effective_effects.get(id));
     // 共通IO.Allは関数ごとに知らせるが、一関数の実効果で全関数の契約を縮めない
-    // （設計書 02-05「警告」）。
+    // （設計書 02-05「Warnings」）。
     if let Some(origin) = effective
         .into_iter()
         .flat_map(|e| &e.origins)
@@ -319,7 +320,7 @@ pub(super) fn check_body(ctx: &mut Body<'_, '_>) {
         .map(|name| effect_name(ctx, name, module))
         .chain(actual.vars.iter().filter_map(|v| {
             // すでに uses にある変数は残し、未宣言の変数は修正案にも含める。
-            // 本体にエフェクトの誤りがあっても、生じた集合を示す（設計書 02-05「警告」）。
+            // 本体にエフェクトの誤りがあっても、生じた集合を示す（設計書 02-05「Warnings」）。
             if uses.effects.iter().any(|e| {
                 ctx.decls
                     .reference(e.id)
@@ -369,7 +370,7 @@ fn shown_effects(ctx: &Body<'_, '_>, effects: &EffectSet, module: Option<ModuleI
         .collect::<Vec<_>>()
         .join(", ")
 }
-/// 診断の位置のモジュールで解決できるエフェクトの名前（設計書 02-10「修正案」）。
+/// 診断の位置のモジュールで解決できるエフェクトの名前（設計書 02-10「Suggestions」）。
 pub(in crate::typeck) fn effect_name(
     ctx: &Body<'_, '_>,
     name: &EffectName,
@@ -378,13 +379,13 @@ pub(in crate::typeck) fn effect_name(
     format!(
         "{}{}",
         effect_base_name(ctx, name, module),
-        name.index().suffix()
+        ctx.range_index_suffix(name.index())
     )
 }
 
 fn effect_base_name(ctx: &Body<'_, '_>, name: &EffectName, module: Option<ModuleId>) -> String {
     // 修正案も取り込み時の別名を使う。関数名の表記からエフェクトを推測しない
-    // （設計書 01-03「修飾された名前の解決」、02-10「修正案」）。
+    // （設計書 01-03「Resolution of qualified names」、02-10「Suggestions」）。
     let (target, name, fallback) = match name {
         EffectName::Builtin(b, _) => {
             let Some(def) = b.def() else {

@@ -1,0 +1,8 @@
+function f(r: Result[Integer{v | 0 < v}, String], q: Result[Integer{v | 0 < v}, String]) -> Result[List[Integer{v | 0 < v}], String]
+  bind n <- try r or return
+  bind m <- try q or return
+  return Result.Ok([m, n])
+end function
+function main() -> Unit
+  ()
+end function

@@ -508,7 +508,7 @@ fn range_projection_matches_lean_bounds_and_following_arithmetic() {
     for (lo, hi, n, expression, expected, warnings) in [
         ("0", "10", "0", "R.value(c)", Some((0, 10)), 0),
         ("0", "10", "10", "R.value(c)", Some((0, 10)), 0),
-        ("7", "7", "7", "R.value(value: c)", Some((7, 7)), 0),
+        ("7", "7", "7", "R.value(checked: c)", Some((7, 7)), 0),
         (
             "-9223372036854775808",
             "9223372036854775807",
@@ -755,7 +755,7 @@ fn range_projection_reaches_public_overflow_diagnostics_only_for_the_same_value(
 
 #[test]
 fn range_projection_does_not_warn_on_error_reversed_or_out_of_range() {
-    // l21/x03-range-casesの逆転二行と範囲外両側。実際のErrorの種類はX03bで比較する。
+    // 両端が逆転する二例と、下端・上端それぞれを外れる例を拒否する。
     for (lo, hi, n) in [(10, 0, 5), (10, 0, 15), (0, 10, -1), (0, 10, 11)] {
         let call = format!("R.checkInteger(minimum: {lo}, maximum: {hi}, value: {n})");
         let source = projection_source("", &call, "R.value(c)");

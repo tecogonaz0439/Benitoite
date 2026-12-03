@@ -1,0 +1,14 @@
+import Benitoite.Unofficial.IO.Console
+record R
+  xs: List[Integer]{v | 0 < List.length(v)}
+end record
+type Month = Integer{v | 1 <= v and v <= 12}
+function f(xs: List[Integer]{v | List.length(v) = 3}) -> Integer
+  return match xs with
+    case [a, b, c] -> a + b + c
+  end match
+end function
+function main() -> Unit uses Console.Write
+  bind ys: List[Integer]{v | List.length(v) = 3} <- [1, 2, 3]
+  Console.writeLine(Integer.toString(f(xs: ys)))
+end function

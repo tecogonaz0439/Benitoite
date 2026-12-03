@@ -1,0 +1,139 @@
+{
+  "section": "16.6",
+  "phase_seconds": {
+    "verify": 0.09344400000000519,
+    "cli": 0.34132675000000745
+  },
+  "measurements": {
+    "patterns-integer-100": {
+      "before": {
+        "verify": [
+          0.0166127079999967
+        ],
+        "warmup": [
+          0.017417167000019163
+        ],
+        "cli": [
+          0.01796845899997379,
+          0.01781866699997181,
+          0.01740612499997951,
+          0.017229583000016646,
+          0.0175027919999593
+        ],
+        "control_cli": [
+          0.01582962499998075,
+          0.016118749999975535,
+          0.015782291000050463,
+          0.01600279199999477,
+          0.016169959000023937
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      },
+      "after": {
+        "verify": [
+          0.016962042000017163
+        ],
+        "warmup": [
+          0.017585875000008855
+        ],
+        "cli": [
+          0.017859749999956875,
+          0.018291916999999103,
+          0.01824379200002113,
+          0.01754270800000768,
+          0.01856987499996876
+        ],
+        "control_cli": [
+          0.01655670799999598,
+          0.015863708999972914,
+          0.016432084000030045,
+          0.015831624999975702,
+          0.01723824999999124
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      }
+    }
+  },
+  "outputs": {
+    "patterns-integer-100": {
+      "commands": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/46f3ff1ea104039c1a1cb777f94b91e864ab0f91-default/release/benitoite",
+          "check",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/patterns-integer-100/shared-45ece08c24196a82/main.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/a5782b3c592581badd9164c29c4feb0de37a7745-default/release/benitoite",
+          "check",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/patterns-integer-100/shared-45ece08c24196a82/main.bnt"
+        ]
+      },
+      "controls": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/46f3ff1ea104039c1a1cb777f94b91e864ab0f91-default/release/benitoite",
+          "check",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/a5782b3c592581badd9164c29c4feb0de37a7745-default/release/benitoite",
+          "check",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ]
+      },
+      "verified": {
+        "before": {
+          "seconds": 0.0166127079999967,
+          "status": 0,
+          "stdout": "",
+          "stderr": "",
+          "validation": "verified",
+          "probe_verified": {
+            "seconds": 0.018729374999992388,
+            "status": 0,
+            "stdout": "{\"errors\":0,\"load_parse\":0.002124959,\"reparse\":0.001731167,\"resolve\":0.001122625,\"typeck\":0.007909791}\n",
+            "stderr": ""
+          },
+          "run_verified": {
+            "seconds": 0.020460791000004974,
+            "status": 0,
+            "stdout": "0\n99\n-1\n",
+            "stderr": ""
+          }
+        },
+        "after": {
+          "seconds": 0.016962042000017163,
+          "status": 0,
+          "stdout": "",
+          "stderr": "",
+          "validation": "verified",
+          "run_verified": {
+            "seconds": 0.020271041000000878,
+            "status": 0,
+            "stdout": "0\n99\n-1\n",
+            "stderr": ""
+          }
+        }
+      }
+    }
+  }
+}

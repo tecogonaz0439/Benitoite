@@ -45,7 +45,7 @@ python3 tools/bench/compare/run.py --tier full --confirm-full \
 
 各リビジョンを完全なコミット ID へ解決し、`git archive` から `target/bench/builds/<完全ID>-default/source/` へ展開する。release ビルドは同じディレクトリの `release/` に置き、alloc-stats は `<完全ID>-alloc-stats/` へ分ける。キャッシュの鍵はコミット・構成・rustc の詳細・Cargo の版・元の Cargo.lock の SHA-256。バイナリのハッシュも照合する。元の lock は書き換えず `--locked` で使い、状態間で自己パッケージ benitoite の版だけを除いて依存が一致することを要求する。既定構成から heap-verify/gc-stress/alloc-stats を外し、`BENITOITE_DEV_IO_MODE=direct` を使う。利用者の Cargo 設定も本測定前に確認する。
 
-`--import-build <JSON>` は既存ビルドの明示的な取り込みである。commit/binary/sha256/features/rustc/cargo/cargo_lock_sha256/seconds の証拠を要求し、鍵とバイト列を照合してからキャッシュへコピーする。Q1 のように Cargo の版と lock ハッシュが別の manifest にある記録は、そちらの証拠からこの2欄を補って使う。
+`--import-build <JSON>` は既存ビルドの明示的な取り込みである。commit/binary/sha256/features/rustc/cargo/cargo_lock_sha256/seconds の証拠を要求し、鍵とバイト列を照合してからキャッシュへコピーする。Cargo の版と lock ハッシュが別の manifest にある記録は、その manifest を根拠としてこの二欄を補う。
 
 `features.py` の小さいプログラムを各状態で check し、実際の JSON 診断と終了状態から構築器・縮小の新 API を判定する。コミット ID や状態名では判定しない。縮小は旧 API の入力へ切り替え、構築器を持たない状態は対象から外して理由を残す。旧 API と新 API の縮小の比較は、予算と打ち切りを含む待ち時間の比較であり、同じ CPU 作業量の比較ではない。
 
@@ -66,7 +66,7 @@ python3 tools/bench/compare/run.py --tier full --confirm-full \
 
 全族の short は既存の15分の事前見積もりで止める。最初の quick/short で実入力から校正し、上限を超える場合は採取前に代表点を減らした理由を記録する。check 全体の CLI 時間と、既存 probe の `load_parse` / `resolve` / `typeck` は別の観測として扱う。short は従来どおり段別の補助実行を省くため、段別時間は未取得である。解析の操作回数・補助記憶の消費もこの入力生成器では取得せず、0として表示しない。
 
-縮小は候補順、反例、message、shrinks/shrinkWork、予算0/1の境界、Unicode スカラー値、Map の鍵順、record の欄順を照合する。Q1 の93個の quick 入力と同じ生成を保つ。構築器は String/List/Bytes の append/appendAll/copy と既存関数の比較を含み、速さを合否にはしない。実行時族の期待出力は Python で独立に計算する。
+縮小は候補順、反例、message、shrinks/shrinkWork、予算0/1の境界、Unicode スカラー値、Map の鍵順、record の欄順を照合する。93 個の縮小用 quick 入力は、既存の測定記録と同じ生成を保つ。構築器は String/List/Bytes の append/appendAll/copy と既存関数の比較を含み、速さを合否にはしない。実行時族の期待出力は Python で独立に計算する。
 
 段別時間は公開 API だけを使う `timing_probe.rs` の別バイナリで取る。公開 API の変化でコンパイルできない場合は未取得を記録し、CLI の比較を続ける。load_parse は公開 loader の区間、resolve/typeck はその後の区間、reparse は同じバイト列を再解析する別の区間であり、load_parse と加減しない。RSS は親の `rss.py`、alloc は別構成の別実行で取得する。Fail 正規化の内部訪問節数と縮小内部の生成/比較回数は未取得。CPU プロファイルは出力の `profile.sh` で別に取得し、取得していない原因分析を実測とは扱わない。
 
@@ -76,7 +76,8 @@ python3 tools/bench/compare/run.py --tier full --confirm-full \
 probe の型の構築は、この指定で旧版の2引数と新版の3引数を切り替える。
 同じ archive の `ir/core_ir.rs` の `Program` 宣言も調べ、`range_signatures` の欄を持つ版だけに
 `--cfg benitoite_range_signatures` を渡す。probe の `Program` の構築では、この指定がある場合だけ
-同欄を空で初期化する。
+同欄を空で初期化する。同じ `Program` 宣言に発行を持つ効果の欄 `issuer_effects` があれば
+`--cfg benitoite_issuer_effects` を渡し、probe はこの指定がある場合だけ同欄を空で初期化する。
 呼び出し側の作業ツリーの API で版を判定しない。
 判定と宣言元のハッシュは `builds` の `probe_api` に残し、probe のキャッシュの鍵にも含める。
 最終的な利用可否はその版に対するコンパイルの結果で決め、`capabilities` の
@@ -177,6 +178,15 @@ probe の `stages` は脱糖・コア IR 検査・下位化・コード生成を
 
 `bridge` は各コミットの archive にある変換関数と値の定義をその版の公開ヒープへ接続する。
 公開範囲は変えず、旧版の自由関数と新版の session メソッドへの呼び出しだけを合わせる。
+`convert.rs` から写すのは変換の部分だけである。始まりは `enum RefKey`（旧版は `enum ToHeap`）、
+終わりは変換の範囲の中にある `pub(super) fn refine_check` とその直前の doc・属性の行の前、
+それが無ければ `#[cfg(test)] mod tests` の前とする。その後ろの篩の検査の参照側
+（`refine_check` と `mod refinement`）は処理系の crate の内側だけに見える検査の部品を使うので、
+別の crate の probe からはコンパイルできず、変換の計時にも使わない。doc・属性の行を残すと、
+単位の後ろに付ける観測用の関数にそれらが付くので外す。切った後の単位に crate の内側だけの
+参照（`mod refinement`、`refine_check`、`crate::builtins::`、`crate::types::check_plan`）が
+残る場合（印の名前や可視性が変わった場合など）は、rustc を呼ばずに理由を `probe_unavailable`
+に記録し、CLI の比較を続ける。`build_all` は使えない probe の理由を状態ごとに標準エラーにも出す。
 元のソース、変換単位、観測用 wrapper の hash は build 記録へ残す。
 入力グラフの準備、ヒープ対象の数え上げ、小さい結果の確認は二つの計時区間から除く。
 実在する節と辺（対象間の参照）の独立な期待値は `graph.json` と Case.params に保存する。
@@ -192,10 +202,13 @@ after は経路別の実行用キー数とコンパイル数の一致を両方�
 判定不能とする。確保量と整数計数には 2 ms を適用しない。符号付き difference 単体は
 既存の契約を保ち、負の差を改善量として表現できる。欠測・非有限値・標本数不足は合格にしない。
 
-`test_compare.py` は共通 build を通して開始版と現在の HEAD の probe をコンパイルし、
-short の quick に含まれる独立 IR・グラフの全点を、対象状態ごとに一度実行して検査する。
-通常の short の代表点 `bridge-shared-8` も同じ検査に含める。
-これにより、保留診断の引数を持たない旧 API と現在の API の両方の呼び出しを確かめる。
+`test_compare.py` は共通 build を通して四つの版（v0.0.9、v0.0.12、v0.0.13、現在の HEAD）の
+probe をコンパイルし、short の quick に含まれる独立 IR・グラフの全点を、対象状態ごとに一度実行して
+検査する。通常の short の代表点 `bridge-shared-8` も同じ検査に含める。v0.0.9 は保留診断の引数の
+ない旧 API と自由関数の変換、v0.0.12 は保留診断の引数と session の変換、v0.0.13 は `RangeIndex` と
+`range_signatures` を持ち `issuer_effects` だけを持たない版であり、各 cfg を渡す側と渡さない側の
+両方の呼び出しを確かめる。区間の入力の検査は v0.0.11 と HEAD の CLI で行う。版はすべて
+`san_benito` の祖先のタグであり、控えの枝を要さない。
 縮小器の段別出力も各版で利用可能な API の専用 validator で検査し、誤出力を拒否する。
 外部コンパイラの失敗を与える自己検査では、片側・両側の probe が使えない場合も CLI の
 標本と全節の記録が残り、欠測の目標が判定不能になることを確かめる。alloc-stats の

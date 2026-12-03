@@ -74,7 +74,7 @@ impl Failure {
 }
 
 // 未知の入力は推測しない。既知の不良をこの順で返せば、未知をどの値で埋めても
-// 実行時の結果はErrorになる（設計書 02-05「本体の後の検査」）。
+// 実行時の結果はErrorになる（設計書 02-05「Post-body checks」）。
 fn host_format(
     pattern: Option<&str>,
     host: Option<&str>,

@@ -1,0 +1,48 @@
+[
+  {
+    "accepted": true,
+    "budget": [
+      {
+        "bodyOperations": 7,
+        "defaultLimits": true,
+        "definition": ".sample",
+        "maxBodyItems": 2,
+        "maxWholeItems": 2,
+        "stop": "None",
+        "wholeOperations": 7
+      }
+    ],
+    "diagnostics": [],
+    "lean": "AtScopeLower.lowerExpr.withE / CheckAccept.checkProgramAccepted",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "with-at-value",
+    "sourceAccepted": true,
+    "leanAccepted": true,
+    "matches": true,
+    "classification": "match",
+    "exit": 0,
+    "seconds": 0.432,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "with-at-value-corpus.json",
+        "bytes": 57947,
+        "sha256": "0cca230883ca29112bd7c35982db5fbe04fdff220a9ab94b1b85446b18fe9a35"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 78348,
+        "sha256": "bb3132bebfc48487ff3ea1c695837fb0f59e562145b5d56b8e35304ea799cde2"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 13341,
+        "sha256": "ec3c4fb2c4833cf8782a05c5ec1dfb6fa2dd30713412fbadb7cc5b6eeb67c6e6"
+      }
+    ]
+  }
+]

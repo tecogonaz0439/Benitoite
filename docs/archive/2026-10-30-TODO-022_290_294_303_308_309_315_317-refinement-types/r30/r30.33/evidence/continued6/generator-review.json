@@ -1,0 +1,31 @@
+{
+  "sources": [
+    {
+      "file": "budget-at-limit.bnt",
+      "same": true
+    },
+    {
+      "file": "budget-past-limit-counterpart.bnt",
+      "same": true
+    },
+    {
+      "file": "budget-past-limit.bnt",
+      "same": true
+    },
+    {
+      "file": "budget-whole-inner-counterpart.bnt",
+      "same": true
+    },
+    {
+      "file": "budget-whole-inner.bnt",
+      "same": true
+    }
+  ],
+  "caseMetadataExceptLean": true,
+  "beforeExchangeSame": true,
+  "newLeanLabels": [
+    "AtScopeLower.lowerArms / AtScopeLower.Run.step / AtScopeLower.Run.enter",
+    "AtScopeLower.lowerArms / AtScopeLower.Run.step / AtScopeLower.Run.enter",
+    "AtScopeLower.lowerArms / AtScopeLower.Run.step / AtScopeLower.Run.enter"
+  ]
+}

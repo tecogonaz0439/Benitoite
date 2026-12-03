@@ -1,0 +1,16 @@
+record R
+  n: Integer
+  o: Option[Integer{v | n < v}]
+end record
+function need(x: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function f(r: R) -> Unit
+  match R.o(r) with
+    case Option.Some(x) -> need(x: x)
+    case Option.None -> ()
+  end match
+end function
+function main() -> Unit
+  ()
+end function

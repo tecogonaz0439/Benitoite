@@ -1,5 +1,5 @@
-//! 関数の原型とコンパイル済みプログラム（設計書 02-07「コンパイル済みプログラム」）。
-//! 生成の後に変更せず、スレッドの間で共有する（設計書 02-01「コンパイル済みプログラムと実行ごとの状態」）。
+//! 関数の原型とコンパイル済みプログラム（設計書 02-07「Compiled program」）。
+//! 生成の後に変更せず、スレッドの間で共有する（設計書 02-01「Compiled program and per-run state」）。
 
 use std::sync::Arc;
 
@@ -42,7 +42,7 @@ pub struct BuiltinRefIdx(pub u32);
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub struct HandlerIdx(pub u32);
 
-/// 原型の由来の種類（02-07「原型の名前と由来の種類」）。
+/// 原型の由来の種類（02-07「Prototype names and origin kinds」）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum ProtoOrigin {
     /// 利用者のトップレベルの関数（フィールドを取り出す関数を含む）
@@ -66,13 +66,13 @@ pub enum ProtoOrigin {
 }
 
 impl ProtoOrigin {
-    /// 呼び出しの履歴に示すか（02-08「実行時エラーの情報の記録」の手順 1）。
+    /// 呼び出しの履歴に示すか（02-08「Recording runtime error information」の手順 1）。
     pub fn shown_in_trace(self) -> bool {
         self != ProtoOrigin::StdlibHelper
     }
 }
 
-/// 捕捉する値の取り方（02-07「関数の値と捕捉」）。
+/// 捕捉する値の取り方（02-07「Function values and captures」）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum CaptureSource {
     /// 作る側の関数のレジスタ
@@ -81,7 +81,7 @@ pub enum CaptureSource {
     Capture(u16),
 }
 
-/// 定数の記述（02-07「定数表」）。実行中の値そのものは置かない。
+/// 定数の記述（02-07「Constant table」）。実行中の値そのものは置かない。
 /// 子の記述を指す番号は、その記述自身の番号より小さい（VM は番号の小さい順に作れば子が先にできる）。
 #[derive(Clone, PartialEq, Debug)]
 pub enum ConstDesc {
@@ -93,7 +93,7 @@ pub enum ConstDesc {
     Unit,
     Byte(u8),
     /// `Decimal` の値 `mantissa / 10^scale`。仮数と小数の桁数を保持する
-    /// （設計書 02-07「定数表」）。
+    /// （設計書 02-07「Constant table」）。
     Decimal {
         mantissa: i128,
         scale: u8,
@@ -130,11 +130,11 @@ pub struct SwitchTable {
     pub default: Option<i32>,
 }
 
-/// ハンドラの記述の節一つ（02-07「コンパイル済みプログラム」）。
+/// ハンドラの記述の節一つ（02-07「Compiled program」）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct ClauseDesc {
     pub op: OpIdx,
-    /// 末尾で再開する節か（02-05「書く位置の検査」）
+    /// 末尾で再開する節か（02-05「Position checks」）
     pub tail_resumptive: bool,
 }
 
@@ -144,7 +144,7 @@ pub struct HandlerDesc {
     pub clauses: Vec<ClauseDesc>,
 }
 
-/// 終了呼び出しの内部の報告値と元の try の位置（設計書 02-07「内部の終了報告」）。
+/// 終了呼び出しの内部の報告値と元の try の位置（設計書 02-07「Internal exit reporting」）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct ExitReportSite {
     pub cause_reg: u16,
@@ -171,12 +171,12 @@ pub struct BuilderInput {
 /// 関数の原型。
 #[derive(Clone, PartialEq, Debug)]
 pub struct Proto {
-    /// 呼び出しの履歴に示す名前（02-07「原型の名前と由来の種類」）
+    /// 呼び出しの履歴に示す名前（02-07「Prototype names and origin kinds」）
     pub name: String,
     pub origin: ProtoOrigin,
     /// ラムダ・`handle` の本体と節・`lazy` の本体を書いた位置（名前とともに示す）。ほかの原型では `None`
     pub span: Option<Span>,
-    /// 関数の境界か（02-07「関数の境界」）。`ESCAPE` はこの印の呼び出しの枠で止まる
+    /// 関数の境界か（02-07「Function boundaries」）。`ESCAPE` はこの印の呼び出しの枠で止まる
     pub boundary: bool,
     pub code: Vec<Instr>,
     /// `LOADK` の Bx が指す、定数の記述の番号の並び
@@ -186,6 +186,8 @@ pub struct Proto {
     pub handlers: Vec<HandlerIdx>,
     pub num_regs: u16,
     pub num_params: u16,
+    /// 辞書と通常の引数の間に置く隠れた範囲の値の数。
+    pub range_params: u16,
     pub captures: Vec<CaptureSource>,
     /// 通常のレジスタと別に確保する根の数。
     pub builder_slots: u16,
@@ -198,7 +200,7 @@ pub struct Proto {
     /// 命令ごとの由来位置。`code` と同じ長さ。値として使う組み込みの関数と操作の原型では `None`
     pub positions: Vec<Option<Span>>,
     /// 命令ごとのメソッドの呼び出しの型クラス。`code` と同じ長さ。`METHOD`・`TAILMETHOD` の位置に
-    /// `Some(型クラスの表の番号)`、ほかの位置に `None`（02-07「辞書とメソッドの呼び出し」）。引数の並びの長さを
+    /// `Some(型クラスの表の番号)`、ほかの位置に `None`（02-07「Dictionaries and method calls」）。引数の並びの長さを
     /// `TraitInfo::methods[C].arity` から決めるために使う
     pub method_traits: Vec<Option<TraitIdx>>,
     /// 命令ごとの内部の終了報告。`code` と同じ長さ。標準 exit の IO だけに付く。
@@ -223,7 +225,7 @@ pub struct CtorInfo {
 pub struct MethodInfo {
     /// メソッドの名前（型クラスの実装のメソッドの `Def::name` の最後の段。`show`）
     pub name: String,
-    /// 引数の数（メソッド自身の制約の辞書の引数を含む）
+    /// メソッド自身の制約の辞書・範囲の値・通常の引数の合計。
     pub arity: u16,
 }
 
@@ -236,7 +238,7 @@ pub struct TraitInfo {
     pub supers: Vec<TraitIdx>,
 }
 
-/// 上位の型クラスの辞書の作り方（02-07「辞書とメソッドの呼び出し」の辞書の式）。
+/// 上位の型クラスの辞書の作り方（02-07「Dictionaries and method calls」の辞書の式）。
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum DictRecipe {
     /// 実装の辞書。`args` はその実装の制約の辞書の作り方（制約を持たなければ空）
@@ -268,23 +270,54 @@ pub struct OpInfo {
     pub name: String,
     /// エフェクトの名前（利用者のエフェクトは `name` の最後の `.` より前の `Log`、組み込みのエフェクトは `Console.Write`）
     pub effect: String,
+    /// 辞書・操作自身の範囲の値・通常の引数の合計。
     pub arity: u16,
     /// 組み込みのエフェクトの操作なら、対応する組み込みの関数の参照
     pub builtin: Option<BuiltinRefIdx>,
 }
 
-/// 組み込みの関数の参照（`PRIM`・`IO` の B が指す）。
+/// 組込みの範囲の列の位置（設計書 02-08「Runtime scope arguments」）。
 #[derive(Clone, PartialEq, Eq, Debug)]
+pub enum RangeArg {
+    Closed(crate::types::scope::expr::RangeExpr),
+    Hidden(u16),
+}
+
+/// 組み込みの関数の参照（`PRIM`・`IO` の B が指す）。
+#[derive(Clone, Debug)]
 pub struct BuiltinRef {
+    /// 消去前に保存した篩の検査の計画。通常の組込みは None。
+    pub refine: Option<Arc<crate::types::check_plan::RefineCheckPlan>>,
     pub id: BuiltinId,
-    /// 型検査で受理し、コア IR から保存した範囲の列（設計書 02-06「コア IR」）。
-    pub ranges: Vec<crate::types::scope::Range>,
+    /// 型検査で受理し、コア IR から保存した範囲の列（設計書 02-06「Core IR」）。
+    pub ranges: Vec<RangeArg>,
+    /// 通常の引数に続く隠れた値の個数。生存情報と VM が共に数える。
+    pub hidden: u16,
     pub arity: u16,
-    /// 権限（`BuiltinDecl::capability` と同じ。設計書 02-08「組み込みの関数の呼び出し」）。生存の情報と VM が、待ちうる呼び出しかを決める
+    /// 権限（`BuiltinDecl::capability` と同じ。設計書 02-08「Calling built-in functions」）。生存の情報と VM が、待ちうる呼び出しかを決める
     pub capability: Capability,
     /// 組み込みのエフェクトの操作なら、その操作（`IO` が節を探す鍵）
     pub op: Option<OpIdx>,
 }
+
+// 検査の計画はコード生成の表の鍵と同じく Arc の同一性で比べる。
+// 述語と宣言の大きな構造を、参照の比較で再帰して辿らない。
+impl PartialEq for BuiltinRef {
+    fn eq(&self, other: &Self) -> bool {
+        self.id == other.id
+            && self.ranges == other.ranges
+            && self.hidden == other.hidden
+            && self.arity == other.arity
+            && self.capability == other.capability
+            && self.op == other.op
+            && match (&self.refine, &other.refine) {
+                (None, None) => true,
+                (Some(left), Some(right)) => Arc::ptr_eq(left, right),
+                (None, Some(_)) | (Some(_), None) => false,
+            }
+    }
+}
+impl Eq for BuiltinRef {}
 
 /// `main` の戻り値の型。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -294,7 +327,7 @@ pub enum MainKind {
     Result,
 }
 
-/// 外部の関数の参照（設計書 02-07「コンパイル済みプログラム」）。
+/// 外部の関数の参照（設計書 02-07「Compiled program」）。
 #[derive(Clone, Debug)]
 pub struct ExternalRef {
     pub spec: Arc<crate::external::ExternalSpec>,
@@ -319,6 +352,10 @@ pub struct ExternalCallOperands {
 /// コンパイル済みプログラム。
 #[derive(Debug)]
 pub struct CompiledProgram {
+    /// main とテストの入口ごとの、既知の契約が要求する基準。
+    pub entry_bases: std::collections::BTreeMap<ProtoIdx, crate::types::scope::expr::RequiredBases>,
+    /// 隠れた整数の範囲の値が指す、閉じた範囲の式の表。
+    pub ranges: Vec<crate::types::scope::expr::RangeExpr>,
     pub protos: Vec<Proto>,
     pub consts: Vec<ConstDesc>,
     /// トップレベルの関数（標準ライブラリのソースの関数を含む）の束縛の番号から原型への対応
@@ -340,7 +377,7 @@ pub struct CompiledProgram {
 }
 
 /// `PRIM`・`IO` の命令の被演算子。要求と完了の処理が、引数と結果のレジスタを決めるのに使う
-/// （設計書 02-09「組み込みの操作とハンドラ表」）。
+/// （設計書 02-09「Built-in operations and handler tables」）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct BuiltinCallOperands {
     pub result: u16,
@@ -456,7 +493,7 @@ impl Proto {
     }
 }
 
-/// コンパイル済みプログラムがスレッドの間で共有できることを、コンパイルの時点で確かめる（02-01「コンパイル済みプログラムと実行ごとの状態」）。
+/// コンパイル済みプログラムがスレッドの間で共有できることを、コンパイルの時点で確かめる（02-01「Compiled program and per-run state」）。
 // 呼ばれない関数で、型の性質をコンパイルの時点で確かめる（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #[allow(dead_code)]
 fn assert_shareable() {

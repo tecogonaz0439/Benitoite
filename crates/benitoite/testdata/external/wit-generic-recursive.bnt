@@ -1,4 +1,4 @@
-// spec: 01-02 外部の関数の宣言
+// spec: 01-02 External function declarations
 record Nest[T]
   value: Nest[List[T]]
 end record

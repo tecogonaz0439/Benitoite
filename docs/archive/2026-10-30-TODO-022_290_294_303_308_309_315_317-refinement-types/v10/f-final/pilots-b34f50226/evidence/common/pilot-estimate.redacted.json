@@ -1,0 +1,437 @@
+{
+  "version": 1,
+  "candidate_commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "candidate_tree": "498a7086df56c14e50801f92925781d4a398b79f",
+  "plan_sha256": "ed3674a6c83cc282667a44a6746a51e4badfb997f78c2cf190b17360ae3bb17f",
+  "approvalStatus": "not-a-decision",
+  "nodes": {
+    "m1macmini": {
+      "pilot_receipt_sha256": "923fc567cb0570cefe81b008ce8abc0ec9ad41bdac05bc9b66f7cf16d3e812b8",
+      "pilot_part": {
+        "id": "surface-all-0000",
+        "sha256": "91074e7f059923cd8c6383b80eb7fef08d889684c56dbbf4503f847486ec3aeb",
+        "wall_nanos": 95340110958,
+        "input_count": 40,
+        "input_weight": 40
+      },
+      "seconds_per_weight": 2.38350277395,
+      "remaining_ordinary_surface_parts": 9,
+      "remaining_weight": 570,
+      "sequential_work_seconds": 1358.5965811515,
+      "ideal_parallel_floor_seconds": 1358.5965811515
+    },
+    "intelmacmini": {
+      "pilot_receipt_sha256": "bc84f1c86a646f878fc64b6b60768ff27a06b76660dd0dd6509ce948371a8fa2",
+      "pilot_part": {
+        "id": "surface-all-0001",
+        "sha256": "2a7f47464d6c2b7efb065419ea2e726a0bc31f0fcf363084c25e925a2d2c457a",
+        "wall_nanos": 155663685577,
+        "input_count": 40,
+        "input_weight": 40
+      },
+      "seconds_per_weight": 3.8915921394249997,
+      "remaining_ordinary_surface_parts": 9,
+      "remaining_weight": 567,
+      "sequential_work_seconds": 2206.5327430539746,
+      "ideal_parallel_floor_seconds": 2206.5327430539746
+    },
+    "mpgz690edgew": {
+      "pilot_receipt_sha256": "9f98fa5b357ae720e9e2c8f4456b7bd4159c498c03b3a527fba4f9e9cde5264f",
+      "pilot_part": {
+        "id": "surface-all-0002",
+        "sha256": "42db0d6106c023b2332f32137a92aaa8bfdf6d8d5090df9cc765418ee61a9e16",
+        "wall_nanos": 139577769344,
+        "input_count": 40,
+        "input_weight": 40
+      },
+      "seconds_per_weight": 3.4894442335999996,
+      "remaining_ordinary_surface_parts": 43,
+      "remaining_weight": 2690,
+      "sequential_work_seconds": 9386.604988383999,
+      "ideal_parallel_floor_seconds": 1877.3209976767998
+    }
+  },
+  "excluded": {
+    "at-entry-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "at-entry"
+    },
+    "at-runtime-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "at-runtime"
+    },
+    "batch-profile-b3-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "batch-profile-b3"
+    },
+    "batch-profile-blocks-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "batch-profile-blocks"
+    },
+    "batch-profile-g2-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "serial",
+      "stage": "batch-profile-g2"
+    },
+    "batch-profile-g3-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "batch-profile-g3"
+    },
+    "batch-profile-k3-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "batch-profile-k3"
+    },
+    "batch-profile-k4-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "batch-profile-k4"
+    },
+    "batch-profile-m1-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "batch-profile-m1"
+    },
+    "batch-profile-t3-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "batch-profile-t3"
+    },
+    "batch2-independent-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "batch2-independent"
+    },
+    "batch3-independent-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "batch3-independent"
+    },
+    "batch4-independent-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "batch4-independent"
+    },
+    "batch5-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "batch5"
+    },
+    "certificate-scan-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "certificate-scan"
+    },
+    "certificate-scan-axioms-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "certificate-scan-axioms"
+    },
+    "coverage-total-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "coverage-total"
+    },
+    "coverage-view-total-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "coverage-view-total"
+    },
+    "entry-acceptance-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "entry-acceptance"
+    },
+    "extensible-independent-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "extensible-independent"
+    },
+    "formal-check-test-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "serial",
+      "stage": "formal-check-test"
+    },
+    "interval-collect-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "serial",
+      "stage": "interval-collect"
+    },
+    "named-accessor-range-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "named-accessor-range"
+    },
+    "named-independent-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "named-independent"
+    },
+    "named-input-checked-index-replay-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "named-input-checked-index-replay"
+    },
+    "named-input-extensible-package-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "named-input-extensible-package"
+    },
+    "named-input-generated-record-property-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "named-input-generated-record-property"
+    },
+    "named-input-independent-program-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "named-input-independent-program"
+    },
+    "named-input-named-annotation-only-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "named-input-named-annotation-only"
+    },
+    "named-input-named-calls-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "named-input-named-calls"
+    },
+    "named-input-named-declarations-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "named-input-named-declarations"
+    },
+    "named-input-named-positional-holes-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "named-input-named-positional-holes"
+    },
+    "named-input-named-static-calls-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "named-input-named-static-calls"
+    },
+    "named-input-named-types-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "named-input-named-types"
+    },
+    "p1-scope-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "p1-scope"
+    },
+    "program-builtins-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "serial",
+      "stage": "program-builtins"
+    },
+    "program-coverage-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "serial",
+      "stage": "program-coverage"
+    },
+    "program-desugar-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "serial",
+      "stage": "program-desugar"
+    },
+    "proof-recheck-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "proof-recheck"
+    },
+    "proof-rust-clippy-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "serial",
+      "stage": "proof-rust-clippy"
+    },
+    "proof-rust-test-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "serial",
+      "stage": "proof-rust-test"
+    },
+    "range-budget-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "serial",
+      "stage": "range-budget"
+    },
+    "range-independent-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "range-independent"
+    },
+    "range-known-differences-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "serial",
+      "stage": "range-known-differences"
+    },
+    "range-sources-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "serial",
+      "stage": "range-sources"
+    },
+    "record-projection-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "record-projection"
+    },
+    "record-projection-axioms-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "record-projection-axioms"
+    },
+    "refinement-axioms-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "refinement-axioms"
+    },
+    "refinement-plain-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "refinement-plain"
+    },
+    "resource-compare-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "resource-compare"
+    },
+    "resource-preparation-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "resource-preparation"
+    },
+    "result-annotations-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "result-annotations"
+    },
+    "standard-bundle-retry-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "standard-bundle-retry"
+    },
+    "standard-check-1-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "standard-check-1"
+    },
+    "standard-check-2-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "standard-check-2"
+    },
+    "standard-check-3-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "standard-check-3"
+    },
+    "standard-check-4-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "standard-check-4"
+    },
+    "standard-check-5-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "standard-check-5"
+    },
+    "standard-check-6-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "standard-check-6"
+    },
+    "standard-check-7-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "standard-check-7"
+    },
+    "standard-check-8-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "standard-check-8"
+    },
+    "standard-list-contrast-3-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "standard-list-contrast-3"
+    },
+    "standard-preparation-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "standard-preparation"
+    },
+    "standard-refinement-contrast-4-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "standard-refinement-contrast-4"
+    },
+    "try-independent-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "try-independent"
+    },
+    "width-independent-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "width-independent"
+    },
+    "check-axioms-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "check-axioms"
+    },
+    "interval-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "serial",
+      "stage": "interval"
+    },
+    "interval-manifest-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "serial",
+      "stage": "interval-manifest"
+    },
+    "budget-whole-inner-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "stage": "budget-whole-inner"
+    },
+    "surface-all-0012": {
+      "machine": "mpgz690edgew",
+      "wave": "serial",
+      "stage": "surface-all"
+    },
+    "surface-all-0013": {
+      "machine": "mpgz690edgew",
+      "wave": "serial",
+      "stage": "surface-all"
+    },
+    "surface-all-0014": {
+      "machine": "mpgz690edgew",
+      "wave": "serial",
+      "stage": "surface-all"
+    },
+    "surface-all-0015": {
+      "machine": "mpgz690edgew",
+      "wave": "serial",
+      "stage": "surface-all"
+    },
+    "named-final-0000": {
+      "machine": "mpgz690edgew",
+      "wave": "final",
+      "stage": "named-final"
+    }
+  },
+  "limitations": [
+    "通常surface一部分ずつの比率である。golden/random、機械間競合、large JSON、非surfaceを代表しない。",
+    "mpgの5分割値は完全並列という理想下限。wall時間の予測値として採用しない。",
+    "全量見込みは既存の2.5〜4時間幅とC1の事前17段を併記し、設計者が本番票へ記入する。",
+    "stage全体時間には依存buildが入り得るため、part.wallNanosと区別する。"
+  ]
+}

@@ -1,5 +1,5 @@
 //! u64 の全域での変換と標準関数を、型付きの呼び出しで実行する。
-//! （設計書 01-04「型の変換」、02-08「組み込みの関数の呼び出し」）。
+//! （設計書 01-04「Type conversions」、02-08「Calling built-in functions」）。
 
 use crate::base::Decimal;
 use crate::builtins::iface::{BuiltinDecl, builtin};
@@ -37,7 +37,7 @@ builtin! {
     pure fn to_float(ctx, n: u64) -> f64 {
         let _ = ctx;
         // u64 の全範囲は f64 の有限範囲に収まる。整数の精度は丸められる。
-        // `as` は binary64 の最近接値への丸めのために使う（設計書 01-04「型の変換」）。
+        // `as` は binary64 の最近接値への丸めのために使う（設計書 01-04「Type conversions」）。
         Ok(n as f64)
     }
 }

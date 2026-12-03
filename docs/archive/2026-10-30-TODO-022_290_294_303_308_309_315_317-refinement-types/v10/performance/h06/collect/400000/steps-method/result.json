@@ -1,0 +1,192 @@
+{
+  "id": "steps-method",
+  "point": "400000",
+  "layer": "boundary",
+  "verdict": "rejected",
+  "process": {
+    "exit": 2,
+    "timeout": false,
+    "wallSeconds": 0.020841092918999493,
+    "peakRss": 22480,
+    "rssUnit": "KiB"
+  },
+  "proof": {
+    "counting": "proof-steps-v1",
+    "entryLimit": {
+      "source": "commandLine",
+      "value": 400000
+    },
+    "packageLimits": [],
+    "functionLimits": [],
+    "queriesBySource": {
+      "commandLine": 2,
+      "default": 0,
+      "entryPackage": 0,
+      "dependencyPackage": 0,
+      "function": 0
+    },
+    "obligationsWithQueriesBySource": {
+      "commandLine": 1,
+      "default": 0,
+      "entryPackage": 0,
+      "dependencyPackage": 0,
+      "function": 0
+    },
+    "attemptOutcomes": {
+      "proved": 0,
+      "refuted": 0,
+      "unproved": 0,
+      "stepsExceeded": 2,
+      "representation": 0
+    },
+    "queries": 2,
+    "obligations": 1,
+    "obligationsWithoutQueries": 0,
+    "workSteps": 800000,
+    "selectedSteps": 400000,
+    "selectedMeasures": {
+      "inputNodes": {
+        "maxPerQuery": 86,
+        "total": 86,
+        "unit": "node"
+      },
+      "generatedConstraints": {
+        "maxPerQuery": 119,
+        "total": 119,
+        "unit": "constraint"
+      },
+      "appendedFacts": {
+        "maxPerQuery": 119,
+        "total": 119,
+        "unit": "fact"
+      },
+      "branches": {
+        "maxPerQuery": 8,
+        "total": 8,
+        "unit": "branch"
+      },
+      "certificateNodes": {
+        "maxPerQuery": 99,
+        "total": 99,
+        "unit": "node"
+      }
+    },
+    "certificateNodesAllAttempts": 393,
+    "usedPerObligation": {
+      "count": 1,
+      "p50": 800000,
+      "p90": 800000,
+      "p95": 800000,
+      "p99": 800000,
+      "p100": 800000
+    },
+    "maxQueryPerObligation": {
+      "count": 1,
+      "p50": 400000,
+      "p90": 400000,
+      "p95": 400000,
+      "p99": 400000,
+      "p100": 400000
+    },
+    "hitQueries": [
+      {
+        "obligation": 0,
+        "query": 0,
+        "location": {
+          "end": {
+            "column": 13,
+            "line": 8,
+            "offset": 703
+          },
+          "file": "crates/benitoite/testdata/types/refinement-e0475-steps-exhausted-method.bnt",
+          "label": "",
+          "start": {
+            "column": 12,
+            "line": 8,
+            "offset": 702
+          }
+        },
+        "certificateNodes": 294,
+        "context": "full",
+        "limit": {
+          "source": "commandLine",
+          "value": 400000
+        },
+        "outcome": "stepsExceeded",
+        "route": "value",
+        "used": 400000
+      },
+      {
+        "obligation": 0,
+        "query": 1,
+        "location": {
+          "end": {
+            "column": 13,
+            "line": 8,
+            "offset": 703
+          },
+          "file": "crates/benitoite/testdata/types/refinement-e0475-steps-exhausted-method.bnt",
+          "label": "",
+          "start": {
+            "column": 12,
+            "line": 8,
+            "offset": 702
+          }
+        },
+        "certificateNodes": 99,
+        "context": "full",
+        "limit": {
+          "source": "commandLine",
+          "value": 400000
+        },
+        "outcome": "stepsExceeded",
+        "route": "type",
+        "used": 400000
+      }
+    ],
+    "obligationIdsWithProvedLeafAfterExhaustion": []
+  },
+  "status": "checkError",
+  "producer": {
+    "build": {
+      "commit": "55ac59164e4d9adad6fed1f73693b2188fa6aa39",
+      "dirty": null,
+      "provenance": {
+        "commit": "git",
+        "dirty": "notCollected"
+      },
+      "target": "x86_64-unknown-linux-gnu"
+    },
+    "name": "benitoite",
+    "version": "0.0.13"
+  },
+  "diagnostics": [
+    "E0475"
+  ],
+  "e0475": [
+    {
+      "end": {
+        "column": 13,
+        "line": 8,
+        "offset": 703
+      },
+      "file": "crates/benitoite/testdata/types/refinement-e0475-steps-exhausted-method.bnt",
+      "label": "",
+      "start": {
+        "column": 12,
+        "line": 8,
+        "offset": 702
+      }
+    }
+  ],
+  "evidence": {
+    "report.json": {
+      "bytes": 14529,
+      "sha256": "bed8c5a7fa23c9b413d6037ed5838e4ced03884565487978c86c3b735890f787"
+    },
+    "stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

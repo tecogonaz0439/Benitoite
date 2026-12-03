@@ -1,0 +1,4545 @@
+diff --git a/crates/benitoite/src/typeck/refine_ctx.rs b/crates/benitoite/src/typeck/refine_ctx.rs
+new file mode 100644
+index 000000000..4ec89b5ef
+--- /dev/null
++++ b/crates/benitoite/src/typeck/refine_ctx.rs
+@@ -0,0 +1,1827 @@
++//! 署名の引数の型と結果型を、本体の局所の束縛へ移す（設計書 02-05「Declaration checks」）。
++//!
++//! 宣言の署名は前の引数を de Bruijn の番号（`TermVar::Bound`）で参照する。本体の
++//! 局所は名前解決の束縛（`TermVar::Local`）で参照するため、署名の型を本体へ入れる
++//! ときに番号を局所へ置き換える。入れ子の関数型の中も `Tel` の数え方であり、
++//! Lean の `Ty.bind`・`Tel.rawBind` と同じく、引数と篩の束縛を越えるごとに環境を
++//! 持ち上げて写す。
++
++use super::context::{Body, IArg, JoinRecord};
++use super::infer::{IEffect, IFnTy, IRefinedTy, ITy, Reason, ValueCtxEntry, ValueCtxId};
++use super::limits::{FIELD_RELATION_BUILD_LIMIT, FIELD_RELATION_BUILD_STEPS};
++use super::solve::Solver;
++use crate::base::{BindingId, NodeId};
++use crate::proof::query::StepLimit;
++use crate::syntax::ast::Pattern;
++use crate::types::builtin::{BuiltinTypeId as B, RangeIndex};
++use crate::types::refine::{
++    Comparison, ConName, FieldRef, FloatWidth, Measure, Pred, Sort, Term, TermVar, ValueEnv,
++};
++use crate::types::{AdtTable, ConstValue, Ty, TyCon};
++
++/// 署名の `index` 番目（0 から数える）の引数の型を、本体の局所の番号へ移す。
++///
++/// `Bound(o)`（1 ≦ o ≦ index）を、引数 `index − o` の局所 `Local(locals[index − o])`
++/// へ置き換える。`Bound(0)`（篩の自己）は残す（Lean の `bindParams` と
++/// `FunDecl.tel` の束縛の順）。前の引数の束縛が `locals` に揃わないときは移さない。
++/// 番号を推し量って別の局所へ写すと型の意味が変わるためである。
++pub(super) fn bind_param_locals(index: usize, param: &ITy, locals: &[BindingId]) -> ITy {
++    let Some(previous) = locals.get(..index) else {
++        return param.clone();
++    };
++    bind_values(param, &env_for(previous))
++}
++
++/// 署名の `index` 番目の引数の型を、前の引数の値の項へ移す。
++///
++/// ハンドラの節は、名前を持たない引数（`_`）にも操作の引数の値を渡す。値を
++/// 局所に束縛できないこの位置では、節の引数のスロット（`ArgSlot`）を値の項に
++/// する。前の引数の項が揃わないときは移さない（`bind_param_locals` と同じ）。
++pub(super) fn bind_param_terms(index: usize, param: &ITy, terms: &[Term]) -> ITy {
++    let Some(previous) = terms.get(..index) else {
++        return param.clone();
++    };
++    bind_values(param, &env_for_terms(previous))
++}
++
++/// 結果型の `Bound(o)` を、節の引数の値の項へ移す（`bind_param_terms` の結果型）。
++pub(super) fn bind_result_terms(ret: &ITy, terms: &[Term]) -> ITy {
++    bind_values(ret, &env_for_terms(terms))
++}
++
++/// 結果型の `Bound(o)`（1 ≦ o ≦ locals.len()）を、引数 `locals.len() − o` の局所
++/// `Local(locals[locals.len() − o])` へ置き換える。`Bound(0)`（篩の自己）は残す。
++///
++/// `locals` は署名の値の引数を宣言の順に並べたものである。呼び出し側は全ての
++/// 引数の束縛が揃っていることを確かめてから渡す。
++pub(super) fn bind_result_locals(ret: &ITy, locals: &[BindingId]) -> ITy {
++    bind_values(ret, &env_for(locals))
++}
++
++/// 外側の値の束縛（新しい順に `BindingId`）を、本体の局所の項へ写す環境を作る。
++///
++/// `ValueEnv` の像の番号 0 は最も新しい外側の束縛である。`params` は宣言の順
++/// （古い順）なので、逆順にして像を並べる。
++fn env_for(params: &[BindingId]) -> ValueEnv {
++    let mut images = Vec::with_capacity(params.len());
++    for binding in params.iter().rev() {
++        images.push(Some(Term::Var(TermVar::Local(*binding))));
++    }
++    ValueEnv {
++        images,
++        shift_rest: 0,
++    }
++}
++
++/// 外側の値の項（宣言の順）を、環境の像（新しい順）へ写す。
++fn env_for_terms(params: &[Term]) -> ValueEnv {
++    let mut images = Vec::with_capacity(params.len());
++    for term in params.iter().rev() {
++        images.push(Some(term.clone()));
++    }
++    ValueEnv {
++        images,
++        shift_rest: 0,
++    }
++}
++
++/// 型の中の値の番号を `env` の像へ置き換える（Lean の `Ty.bind` の像の作り方）。
++///
++/// 篩の述語は束縛を一つ越えるので、環境を一つ持ち上げてから置き換える。
++/// 入れ子の関数型は `Tel` の数え方である。引数 i の型は i 個の束縛の下にあるので、
++/// 環境を i 回持ち上げてから置き換える。結果型と効果は n 個（n は引数の数）の下なので
++/// n 回持ち上げる（Lean の `Tel.rawBind` の `.param` が `θ.up` を使う形）。
++/// 持ち上げないと、入れ子の関数型の引数どうしの参照（`Bound(1..)`）が外の引数の
++/// 局所へ写る。
++fn bind_values(ty: &ITy, env: &ValueEnv) -> ITy {
++    match ty {
++        ITy::Refined(refined) => ITy::Refined(Box::new(IRefinedTy {
++            base: bind_values(&refined.base, env),
++            binder: refined.binder.clone(),
++            pred: crate::types::refine::SharedPred::new(refined.pred.bind(&env.lifted())),
++        })),
++        ITy::Con(con, args, range) => ITy::Con(
++            *con,
++            args.iter().map(|arg| bind_values(arg, env)).collect(),
++            range.clone(),
++        ),
++        ITy::App(head, args) => ITy::App(
++            *head,
++            args.iter().map(|arg| bind_values(arg, env)).collect(),
++        ),
++        ITy::Fn(function) => {
++            // 前の引数を参照する引数の型と、結果型・効果で環境の深さが違う。
++            let mut current = env.clone();
++            let mut params = Vec::with_capacity(function.params.len());
++            for param in &function.params {
++                params.push(bind_values(param, &current));
++                current = current.lifted();
++            }
++            ITy::Fn(Box::new(IFnTy {
++                contract: function.contract.clone(),
++                params,
++                ret: bind_values(&function.ret, &current),
++                effect: IEffect {
++                    failures: function
++                        .effect
++                        .failures
++                        .iter()
++                        .map(|failure| bind_values(failure, &current))
++                        .collect(),
++                    fixed: function.effect.fixed.clone(),
++                    var: function.effect.var,
++                },
++            }))
++        }
++        ITy::Var(_) | ITy::Param(_) | ITy::Rigid { .. } | ITy::Error => ty.clone(),
++    }
++}
++
++/// 条件の型が解けるまで述語を決めない事実の節（設計書 01-12「Surface checking and acceptance with refinements」）。
++///
++/// 生成の時点では条件の型が型変数のことがある。値の文脈には仮の `Fact(True)` の節を
++/// 置き、`finish_refine_obligations` が確定した条件の型から `branch_fact` の述語を作って
++/// その節を置き換える。条件の型が Bool でない、又は篩を持たないときは `True` のまま
++/// にする（前提に足しても受理を広げない）。
++pub(super) struct PendingFact {
++    /// 置き換える値の文脈の節の番号。
++    pub(super) context: ValueCtxId,
++    /// 生成の時点の条件の型（解く前の変数を含む）。
++    pub(super) cond: ITy,
++    /// 真の枝か偽の枝か。
++    pub(super) value: bool,
++}
++
++/// `if`・`else if`・`and`・`or`・guard の枝に、条件の型の事実の節を足す。
++///
++/// 返す番号は置いた節である。値の文脈の無い本体（標準ライブラリなど）には足さない。
++/// 条件の型が Bool でない、又は篩を持たないときも、事実の節は作らない（Lean の
++/// `branchFacts` は Bool の核でなければ `Φ` をそのまま返す）。
++pub(super) fn push_branch_fact(
++    ctx: &mut Body<'_, '_>,
++    cond: &ITy,
++    value: bool,
++) -> Option<ValueCtxId> {
++    ctx.value_context?;
++    let context = ctx.push_value_context(ValueCtxEntry::Fact(Pred::True));
++    ctx.pending_facts.push(PendingFact {
++        context,
++        cond: cond.clone(),
++        value,
++    });
++    Some(context)
++}
++
++/// Lean の `branchFacts`。条件の型が `{Bool | p}` のとき、全ての頂上の層の原子を
++/// 内側から連言の原子へ分け、各原子を値 `value` で開いた述語を連言に組み直して返す。
++///
++/// Bool でない核からは作らない。`guard` は Lean の `inferArmsFuel` と同じく
++/// 全原子の連言を真で開くので、この関数を `value = true` で使う。
++pub(super) fn branch_fact(cond: &ITy, value: bool) -> Option<Pred> {
++    let atoms = branch_atoms(cond)?;
++    let opened: Vec<Pred> = atoms
++        .iter()
++        .map(|atom| open_branch_atom_value(atom, value))
++        .collect();
++    if opened.is_empty() {
++        return None;
++    }
++    Some(crate::types::refine::and_of_conjuncts(opened))
++}
++
++/// 頂上の層を値で開く。比較の型付けの規則が付ける同値の層は、`predicateIff` を
++/// 開いた選言ではなく、真偽の値に対応する側の述語へ開く（`comparison_branch_atom`）。
++pub(super) fn open_branch_atom_value(atom: &Pred, value: bool) -> Pred {
++    comparison_branch_atom(atom, value).unwrap_or_else(|| open_branch_atom(atom, value))
++}
++
++/// 比較の結果の型の層 `predicateIff (boolCond self true) P` を、値で開いた事実にする。
++///
++/// Lean の比較の型付けの規則（設計書 02-05「Branch and matching facts」）は、結果の型を
++/// 「自己が真であることと関係 `P` の同値」にする。真の枝では `P`、偽の枝では
++/// `¬P` が成り立つので、枝の事実の仕組み（`branch_atoms`）もこの層だけは
++/// 開いた選言ではなく対応する側の述語にする。`P` が自己を読む場合も、
++/// 同じ値で開いた述語だけを返す（同値の定義から真偽それぞれの側が従う）。
++///
++/// 形は Lean の `predicateIff` の定義（`or (and p q) (and (not p) (not q))`、
++/// `p = boolCond (var 0) true`）に限る。`Eq` を使う同値の言い換えは、Lean の
++/// 規則が作る形ではないので、この近道の対象にしない。
++pub(super) fn comparison_branch_atom(atom: &Pred, value: bool) -> Option<Pred> {
++    let Pred::Or(left, right) = atom else {
++        return None;
++    };
++    let (Pred::And(left_cond, left_body), Pred::And(right_cond, right_body)) =
++        (left.as_ref(), right.as_ref())
++    else {
++        return None;
++    };
++    if !is_bool_self_true(left_cond) {
++        return None;
++    }
++    let Pred::Not(right_cond_inner) = right_cond.as_ref() else {
++        return None;
++    };
++    if !is_bool_self_true(right_cond_inner) {
++        return None;
++    }
++    let Pred::Not(right_body_inner) = right_body.as_ref() else {
++        return None;
++    };
++    if right_body_inner.as_ref() != left_body.as_ref() {
++        return None;
++    }
++    let opened = open_branch_atom(left_body, value);
++    Some(if value {
++        opened
++    } else {
++        Pred::Not(Box::new(opened))
++    })
++}
++
++/// 自己が真であること（Lean の `boolCond (var 0) true`）。
++fn is_bool_self_true(pred: &Pred) -> bool {
++    matches!(
++        pred,
++        Pred::Compare {
++            sort: Sort::Boolean,
++            op: Comparison::Eq,
++            left: Term::Var(TermVar::Bound(0)),
++            right: Term::Boolean(true),
++        }
++    )
++}
++
++/// 条件の型の頂上の篩の原子を、内側から順に返す。核が Bool でなければ `None`。
++pub(super) fn branch_atoms(cond: &ITy) -> Option<Vec<Pred>> {
++    if !boolean_core(cond) {
++        return None;
++    }
++    let mut atoms = Vec::new();
++    collect_bool_layers(cond, &mut atoms);
++    Some(atoms)
++}
++
++/// 事実の原子を値 `value` で開く（Lean の `Pred.open`）。
++pub(super) fn open_branch_atom(atom: &Pred, value: bool) -> Pred {
++    // 番号 0 を値に置き換え、外の番号を一つ下げる。
++    atom.bind(&ValueEnv {
++        images: vec![Some(Term::Boolean(value))],
++        shift_rest: 0,
++    })
++}
++
++/// 型の核が Bool か（Lean の `rawTyEq t.core (.base .boolean)`）。
++fn boolean_core(ty: &ITy) -> bool {
++    match ty {
++        ITy::Refined(refined) => boolean_core(&refined.base),
++        ITy::Con(TyCon::Builtin(B::BOOLEAN), args, _) => args.is_empty(),
++        ITy::Con(..)
++        | ITy::Fn(_)
++        | ITy::App(..)
++        | ITy::Var(_)
++        | ITy::Param(_)
++        | ITy::Rigid { .. }
++        | ITy::Error => false,
++    }
++}
++
++/// 頂上の篩の層を内側から順に連言の原子へ分ける（Lean の `Ty.refinementPredicates`）。
++fn collect_bool_layers(ty: &ITy, out: &mut Vec<Pred>) {
++    let mut layers = Vec::new();
++    let mut cursor = ty;
++    while let ITy::Refined(refined) = cursor {
++        layers.push(&refined.pred);
++        cursor = &refined.base;
++    }
++    for pred in layers.into_iter().rev() {
++        crate::types::refine::extend_conjuncts(out, pred);
++    }
++}
++
++/// 呼び出しの結果型のスロット（Lean の `CheckOuterValues.Slot`）。
++///
++/// スロットの番号は `TermVar::ArgSlot` の `index`（署名の引数の位置）と同じである。
++/// Lean の `slots` はソース順の位置 `j` を `n − j` に対応させるが、それは型の中の
++/// 値の番号（`Bound`）を使うためであり、処理系は引数の値の項を `ArgSlot` で指すので、
++/// 同じ引数を同じ `ArgSlot` の `index` で識別する（設計書 02-05「Closing call result types」）。
++struct Slot {
++    /// スロットの番号。`ArgSlot` の `index` と同じ。
++    index: u32,
++    /// 確定した引数の型の sort。sort を持たない型は `None`。
++    sort: Option<Sort>,
++    /// 所有元の data の構成子を宣言順のまま全件並べたもの。
++    constructors: Vec<ConName>,
++    /// 引数が値の式のときの、元の文脈での値の項。
++    value: Option<Term>,
++}
++
++/// 呼び出しの結果型を外の文脈の型にする（Lean の `S.CheckOuterValues.outerTypeWithValues`、
++/// 設計書 02-05「Closing call result types」）。
++///
++/// 頂上の各層を元の形のまま全スロットへ `retainableLayer` で判定し、満たさない層を
++/// 丸ごと除く。残す層は `slot_terms` の像で一度だけ同時に置き換える。像は値の項
++/// （局所・リテラル・引数の無い構成子）であり、`Bound` の番号を含まないので、
++/// Lean の `n + 1` の持ち上げと外側の番号への戻しは要らない。
++///
++/// 頂上より内側の型・効果・依存の列が消えるスロットを読むなら、新しい置換をせずに
++/// そのスロットの層を全て除く（Lean の `outerType` の候補は不正な自由スロットを
++/// 残すので、受理扱いにしない。設計書 02-05「Closing call result types」）。
++///
++/// `slot_types` と `slot_terms` は署名の引数の順（`ArgSlot` の `index` と同じ順）に
++/// 並べる。Lean の `slots` はソース順に並べるが、順序は `retainableLayer_perm` に
++/// より結果に影響しない。
++pub(super) fn close_call_result(
++    call: NodeId,
++    ty: &ITy,
++    slot_types: &[ITy],
++    slot_terms: &[Option<Term>],
++    adts: &AdtTable,
++) -> ITy {
++    let count = slot_types.len().min(slot_terms.len());
++    let mut slots = Vec::with_capacity(count);
++    for (position, (slot_ty, value)) in slot_types.iter().zip(slot_terms).enumerate() {
++        // 署名の位置が `u32` に収まらない型は、スロットの番号を決められないので閉じない。
++        let Ok(index) = u32::try_from(position) else {
++            return ty.clone();
++        };
++        let sort = slot_sort(slot_ty);
++        let constructors = match sort {
++            Some(Sort::Data) => slot_constructors(slot_ty, adts),
++            None
++            | Some(
++                Sort::Integer
++                | Sort::Character
++                | Sort::Float64
++                | Sort::Float32
++                | Sort::Decimal
++                | Sort::Boolean
++                | Sort::Unit
++                | Sort::String
++                | Sort::List
++                | Sort::Bytes
++                | Sort::Map
++                | Sort::Set
++                | Sort::Target(_),
++            ) => Vec::new(),
++        };
++        slots.push(Slot {
++            index,
++            sort,
++            constructors,
++            value: value.clone(),
++        });
++    }
++    // 頂上だけでなく、入れ子の層も同じ規則で閉じる。値の引数を読む層は値の項で
++    // 置き換え、値の無い引数（値の式でない引数）を読む層は丸ごと除く。外へ出す型に
++    // 自由なスロットを残さない（設計書 02-05「Closing call result types」）。
++    close_layers(ty, call, &slots)
++}
++
++/// 篩の層を、保持できる層だけ残して同時置換する。
++///
++/// 頂上の層は Lean の `closeLayers` と同じ規則で閉じる。入れ子の層も同じ規則で
++/// 閉じ、値の項で置き換えられない層は除く。共変でない位置のスロットは、呼び出しの
++/// 時点で断っているので、ここへは来ない。
++fn close_layers(ty: &ITy, call: NodeId, slots: &[Slot]) -> ITy {
++    match ty {
++        ITy::Refined(refined) => {
++            let base = close_layers(&refined.base, call, slots);
++            if slots
++                .iter()
++                .all(|slot| retainable(slot, call, &refined.pred))
++            {
++                ITy::Refined(Box::new(IRefinedTy {
++                    base,
++                    binder: refined.binder.clone(),
++                    pred: crate::types::refine::SharedPred::new(replace_slots(
++                        call,
++                        &refined.pred,
++                        slots,
++                    )),
++                }))
++            } else {
++                // 条件を満たさない層は、連言の一部だけを残さず丸ごと除く。
++                base
++            }
++        }
++        ITy::Con(con, args, range) => ITy::Con(
++            *con,
++            args.iter()
++                .map(|arg| close_layers(arg, call, slots))
++                .collect(),
++            range.clone(),
++        ),
++        ITy::App(head, args) => ITy::App(
++            *head,
++            args.iter()
++                .map(|arg| close_layers(arg, call, slots))
++                .collect(),
++        ),
++        ITy::Fn(function) => ITy::Fn(Box::new(IFnTy {
++            contract: function.contract.clone(),
++            params: function
++                .params
++                .iter()
++                .map(|param| close_layers(param, call, slots))
++                .collect(),
++            ret: close_layers(&function.ret, call, slots),
++            effect: IEffect {
++                failures: function
++                    .effect
++                    .failures
++                    .iter()
++                    .map(|failure| close_layers(failure, call, slots))
++                    .collect(),
++                fixed: function.effect.fixed.clone(),
++                var: function.effect.var,
++            },
++        })),
++        ITy::Var(_) | ITy::Param(_) | ITy::Rigid { .. } | ITy::Error => ty.clone(),
++    }
++}
++
++/// 一つのスロットを元の層に移せるか（Lean の `Slot.retainable`）。
++fn retainable(slot: &Slot, call: NodeId, pred: &Pred) -> bool {
++    match (slot.sort.as_ref(), slot.value.as_ref()) {
++        (Some(sort), Some(_)) if relation_enabled(slot.sort.as_ref(), &slot.constructors) => {
++            retainable_at(sort, &slot.constructors, call, slot.index, pred)
++        }
++        _ => !pred_uses_slot_at(pred, call, slot.index),
++    }
++}
++
++/// スロットの関係を作る sort か（Lean の `bindingRelationEnabled`）。
++fn relation_enabled(sort: Option<&Sort>, constructors: &[ConName]) -> bool {
++    match sort {
++        None | Some(Sort::Target(_)) => false,
++        Some(Sort::Data) => !constructors.is_empty(),
++        Some(
++            Sort::Integer
++            | Sort::Character
++            | Sort::Float64
++            | Sort::Float32
++            | Sort::Decimal
++            | Sort::Boolean
++            | Sort::Unit
++            | Sort::String
++            | Sort::List
++            | Sort::Bytes
++            | Sort::Map
++            | Sort::Set,
++        ) => true,
++    }
++}
++
++/// 一つの原子を、焦点のスロットを移せる位置だけを通って読む（Lean の
++/// `ValueSlot.retainableAt`）。
++fn retainable_at(
++    sort: &Sort,
++    constructors: &[ConName],
++    call: NodeId,
++    index: u32,
++    pred: &Pred,
++) -> bool {
++    if !pred_uses_slot_at(pred, call, index) {
++        return true;
++    }
++    match pred {
++        Pred::Eq(left, right) | Pred::Le(left, right) | Pred::Lt(left, right) => {
++            integer_position(sort, call, index, left) && integer_position(sort, call, index, right)
++        }
++        Pred::Compare {
++            sort: compared,
++            left,
++            right,
++            ..
++        } => {
++            compared == sort
++                && scalar(sort)
++                && direct_position(call, index, left)
++                && direct_position(call, index, right)
++        }
++        Pred::CharactersIn { text, .. } => {
++            *sort == Sort::String && direct_position(call, index, text)
++        }
++        Pred::FloatClass { width, value, .. } => {
++            float_sort(width) == *sort && direct_position(call, index, value)
++        }
++        Pred::ConstructorIs { value, constructor } => {
++            *sort == Sort::Data
++                && constructors.contains(constructor)
++                && direct_position(call, index, value)
++        }
++        Pred::And(left, right) | Pred::Or(left, right) => {
++            retainable_at(sort, constructors, call, index, left)
++                && retainable_at(sort, constructors, call, index, right)
++        }
++        Pred::Not(argument) => retainable_at(sort, constructors, call, index, argument),
++        Pred::True | Pred::False | Pred::DecimalRepresented(_) | Pred::Member { .. } => false,
++    }
++}
++
++/// 焦点のスロットを整数の位置で読むか（Lean の `ValueSlot.integerPosition`）。
++fn integer_position(sort: &Sort, call: NodeId, index: u32, term: &Term) -> bool {
++    if !term_uses_slot_at(term, call, index) {
++        return true;
++    }
++    match term {
++        Term::Var(TermVar::ArgSlot {
++            call: other,
++            index: other_index,
++        }) => *other == call && *other_index == index && *sort == Sort::Integer,
++        Term::Measure(measure, inner) => {
++            matches!(
++                &**inner,
++                Term::Var(TermVar::ArgSlot { call: other, index: other_index })
++                    if *other == call && *other_index == index
++            ) && measured(sort, measure)
++        }
++        Term::Add(left, right) => {
++            integer_position(sort, call, index, left) && integer_position(sort, call, index, right)
++        }
++        Term::Neg(inner) | Term::Scale(_, inner) => integer_position(sort, call, index, inner),
++        Term::Var(_)
++        | Term::Integer(_)
++        | Term::Character(_)
++        | Term::Float64(_)
++        | Term::Float32(_)
++        | Term::Decimal { .. }
++        | Term::Boolean(_)
++        | Term::Unit
++        | Term::String(_)
++        | Term::ListValue(_)
++        | Term::BytesValue(_)
++        | Term::MapValue { .. }
++        | Term::SetValue(_)
++        | Term::DataValue { .. }
++        | Term::TargetValue(_)
++        | Term::Field(_, _) => false,
++    }
++}
++
++/// 焦点のスロットを直接の変数としてだけ読む位置か（Lean の `directPosition`）。
++fn direct_position(call: NodeId, index: u32, term: &Term) -> bool {
++    if !term_uses_slot_at(term, call, index) {
++        return true;
++    }
++    matches!(
++        term,
++        Term::Var(TermVar::ArgSlot { call: other, index: other_index })
++            if *other == call && *other_index == index
++    )
++}
++
++/// 測度がその sort の入力を取るか（Lean の `ValueSlot.measured`）。
++fn measured(sort: &Sort, measure: &Measure) -> bool {
++    matches!(
++        (sort, measure),
++        (Sort::Character, Measure::CharacterCode)
++            | (Sort::String, Measure::StringBytes)
++            | (Sort::String, Measure::StringCharacters)
++            | (Sort::List, Measure::ListLength)
++            | (Sort::Bytes, Measure::BytesLength)
++            | (Sort::Map, Measure::MapSize)
++            | (Sort::Set, Measure::SetSize)
++    )
++}
++
++/// 比較の等号を持つ sort か（Lean の `FieldRelation.Scalar`）。
++fn scalar(sort: &Sort) -> bool {
++    matches!(
++        sort,
++        Sort::Character
++            | Sort::Decimal
++            | Sort::Float64
++            | Sort::Float32
++            | Sort::Boolean
++            | Sort::String
++            | Sort::Unit
++    )
++}
++
++/// 浮動小数点数の幅に対応する sort。
++fn float_sort(width: &FloatWidth) -> Sort {
++    match width {
++        FloatWidth::Binary32 => Sort::Float32,
++        FloatWidth::Binary64 => Sort::Float64,
++    }
++}
++
++/// 残す層のスロットを、元の層に対して一度だけ同時に置き換える（Lean の
++/// `replaceLayer`）。像へ置換を再び当てない。
++fn replace_slots(call: NodeId, pred: &Pred, slots: &[Slot]) -> Pred {
++    match pred {
++        Pred::True => Pred::True,
++        Pred::False => Pred::False,
++        Pred::Eq(left, right) => Pred::Eq(
++            replace_slot_term(call, left, slots),
++            replace_slot_term(call, right, slots),
++        ),
++        Pred::Le(left, right) => Pred::Le(
++            replace_slot_term(call, left, slots),
++            replace_slot_term(call, right, slots),
++        ),
++        Pred::Lt(left, right) => Pred::Lt(
++            replace_slot_term(call, left, slots),
++            replace_slot_term(call, right, slots),
++        ),
++        Pred::Compare {
++            sort,
++            op,
++            left,
++            right,
++        } => Pred::Compare {
++            sort: sort.clone(),
++            op: op.clone(),
++            left: replace_slot_term(call, left, slots),
++            right: replace_slot_term(call, right, slots),
++        },
++        Pred::FloatClass {
++            width,
++            class,
++            value,
++        } => Pred::FloatClass {
++            width: width.clone(),
++            class: class.clone(),
++            value: replace_slot_term(call, value, slots),
++        },
++        Pred::DecimalRepresented(value) => {
++            Pred::DecimalRepresented(replace_slot_term(call, value, slots))
++        }
++        Pred::CharactersIn { text, lo, hi } => Pred::CharactersIn {
++            text: replace_slot_term(call, text, slots),
++            lo: *lo,
++            hi: *hi,
++        },
++        Pred::Member { kind, value, range } => Pred::Member {
++            kind: *kind,
++            value: replace_slot_term(call, value, slots),
++            range: range.clone(),
++        },
++        Pred::ConstructorIs { value, constructor } => Pred::ConstructorIs {
++            value: replace_slot_term(call, value, slots),
++            constructor: constructor.clone(),
++        },
++        Pred::And(left, right) => Pred::And(
++            Box::new(replace_slots(call, left, slots)),
++            Box::new(replace_slots(call, right, slots)),
++        ),
++        Pred::Or(left, right) => Pred::Or(
++            Box::new(replace_slots(call, left, slots)),
++            Box::new(replace_slots(call, right, slots)),
++        ),
++        Pred::Not(argument) => Pred::Not(Box::new(replace_slots(call, argument, slots))),
++    }
++}
++
++/// 一つの項のスロットを像へ置き換える（Lean の `simultaneousImage`）。
++fn replace_slot_term(call: NodeId, term: &Term, slots: &[Slot]) -> Term {
++    if let Term::Var(TermVar::ArgSlot { call: other, index }) = term
++        && *other == call
++        && let Ok(position) = usize::try_from(*index)
++        && let Some(slot) = slots.get(position)
++        && relation_enabled(slot.sort.as_ref(), &slot.constructors)
++        && let Some(value) = &slot.value
++    {
++        return value.clone();
++    }
++    match term {
++        Term::Var(_)
++        | Term::Integer(_)
++        | Term::Character(_)
++        | Term::Float64(_)
++        | Term::Float32(_)
++        | Term::Decimal { .. }
++        | Term::Boolean(_)
++        | Term::Unit
++        | Term::String(_)
++        | Term::BytesValue(_)
++        | Term::TargetValue(_) => term.clone(),
++        Term::ListValue(items) => Term::ListValue(
++            items
++                .iter()
++                .map(|item| {
++                    item.as_ref()
++                        .map(|item| replace_slot_term(call, item, slots))
++                })
++                .collect(),
++        ),
++        Term::SetValue(items) => Term::SetValue(
++            items
++                .iter()
++                .map(|item| {
++                    item.as_ref()
++                        .map(|item| replace_slot_term(call, item, slots))
++                })
++                .collect(),
++        ),
++        Term::MapValue { keys, values } => Term::MapValue {
++            keys: keys
++                .iter()
++                .map(|key| key.as_ref().map(|key| replace_slot_term(call, key, slots)))
++                .collect(),
++            values: values
++                .iter()
++                .map(|value| {
++                    value
++                        .as_ref()
++                        .map(|value| replace_slot_term(call, value, slots))
++                })
++                .collect(),
++        },
++        Term::DataValue {
++            constructor,
++            fields,
++        } => Term::DataValue {
++            constructor: constructor.clone(),
++            fields: fields
++                .iter()
++                .map(|field| {
++                    field
++                        .as_ref()
++                        .map(|field| replace_slot_term(call, field, slots))
++                })
++                .collect(),
++        },
++        Term::Field(reference, inner) => Term::Field(
++            reference.clone(),
++            Box::new(replace_slot_term(call, inner, slots)),
++        ),
++        Term::Measure(measure, inner) => Term::Measure(
++            measure.clone(),
++            Box::new(replace_slot_term(call, inner, slots)),
++        ),
++        Term::Add(left, right) => Term::Add(
++            Box::new(replace_slot_term(call, left, slots)),
++            Box::new(replace_slot_term(call, right, slots)),
++        ),
++        Term::Neg(inner) => Term::Neg(Box::new(replace_slot_term(call, inner, slots))),
++        Term::Scale(coefficient, inner) => Term::Scale(
++            *coefficient,
++            Box::new(replace_slot_term(call, inner, slots)),
++        ),
++    }
++}
++
++/// スロットの型の sort（Lean の `Ty.sort?`）。
++pub(super) fn slot_sort(ty: &ITy) -> Option<Sort> {
++    match ty {
++        ITy::Refined(refined) => slot_sort(&refined.base),
++        ITy::Con(TyCon::Adt(_), _, _) => Some(Sort::Data),
++        // 組み込みの sort の表は `decls` の一つを使う。引数は sort に影響しない。
++        ITy::Con(con, _, _) => {
++            super::decls::sort_of_ty(&Ty::Con(*con, Vec::new(), RangeIndex::TOP))
++        }
++        ITy::Fn(_)
++        | ITy::App(..)
++        | ITy::Var(_)
++        | ITy::Param(_)
++        | ITy::Rigid { .. }
++        | ITy::Error => None,
++    }
++}
++
++/// スロットの型の芯が data なら、所有元の構成子を宣言順のまま全件返す
++/// （Lean の `D.dataConstructors`）。
++fn slot_constructors(ty: &ITy, adts: &AdtTable) -> Vec<ConName> {
++    let mut core = ty;
++    while let ITy::Refined(refined) = core {
++        core = &refined.base;
++    }
++    let ITy::Con(TyCon::Adt(data), _, _) = core else {
++        return Vec::new();
++    };
++    adts.get(*data)
++        .map(|definition| {
++            definition
++                .ctors
++                .iter()
++                .map(|constructor| ConName::declared(constructor.binding))
++                .collect()
++        })
++        .unwrap_or_default()
++}
++
++/// 述語が特定のスロットを読むか（Lean の `ValueSlot.predFree` の否定）。
++fn pred_uses_slot_at(pred: &Pred, call: NodeId, index: u32) -> bool {
++    let mut conjuncts = Vec::new();
++    crate::types::refine::extend_conjuncts(&mut conjuncts, pred);
++    conjuncts
++        .iter()
++        .any(|conjunct| pred_atom_uses_slot_at(conjunct, call, index))
++}
++
++/// 連言を開いた後の一つの原子（`Or`・`Not` はそのまま）が、そのスロットを読むか。
++fn pred_atom_uses_slot_at(pred: &Pred, call: NodeId, index: u32) -> bool {
++    match pred {
++        Pred::True | Pred::False => false,
++        Pred::Eq(left, right) | Pred::Le(left, right) | Pred::Lt(left, right) => {
++            term_uses_slot_at(left, call, index) || term_uses_slot_at(right, call, index)
++        }
++        Pred::Compare { left, right, .. } => {
++            term_uses_slot_at(left, call, index) || term_uses_slot_at(right, call, index)
++        }
++        Pred::FloatClass { value, .. }
++        | Pred::DecimalRepresented(value)
++        | Pred::CharactersIn { text: value, .. }
++        | Pred::Member { value, .. }
++        | Pred::ConstructorIs { value, .. } => term_uses_slot_at(value, call, index),
++        Pred::And(left, right) | Pred::Or(left, right) => {
++            pred_atom_uses_slot_at(left, call, index) || pred_atom_uses_slot_at(right, call, index)
++        }
++        Pred::Not(argument) => pred_atom_uses_slot_at(argument, call, index),
++    }
++}
++
++/// 項がそのスロットを読むか。
++fn term_uses_slot_at(term: &Term, call: NodeId, index: u32) -> bool {
++    match term {
++        Term::Var(TermVar::ArgSlot {
++            call: other,
++            index: other_index,
++        }) => *other == call && *other_index == index,
++        Term::Var(_)
++        | Term::Integer(_)
++        | Term::Character(_)
++        | Term::Float64(_)
++        | Term::Float32(_)
++        | Term::Decimal { .. }
++        | Term::Boolean(_)
++        | Term::Unit
++        | Term::String(_)
++        | Term::ListValue(_)
++        | Term::BytesValue(_)
++        | Term::MapValue { .. }
++        | Term::SetValue(_)
++        | Term::DataValue { .. }
++        | Term::TargetValue(_)
++        | Term::Field(_, _)
++        | Term::Measure(_, _)
++        | Term::Add(_, _)
++        | Term::Neg(_)
++        | Term::Scale(_, _) => term_uses_slot_at_children(term, call, index),
++    }
++}
++
++/// 子のどれかがそのスロットを読むか。
++fn term_uses_slot_at_children(term: &Term, call: NodeId, index: u32) -> bool {
++    match term {
++        Term::Var(_)
++        | Term::Integer(_)
++        | Term::Character(_)
++        | Term::Float64(_)
++        | Term::Float32(_)
++        | Term::Decimal { .. }
++        | Term::Boolean(_)
++        | Term::Unit
++        | Term::String(_)
++        | Term::BytesValue(_)
++        | Term::TargetValue(_) => false,
++        Term::ListValue(items) | Term::SetValue(items) => items
++            .iter()
++            .flatten()
++            .any(|item| term_uses_slot_at(item, call, index)),
++        Term::MapValue { keys, values } => keys
++            .iter()
++            .chain(values)
++            .flatten()
++            .any(|item| term_uses_slot_at(item, call, index)),
++        Term::DataValue { fields, .. } => fields
++            .iter()
++            .flatten()
++            .any(|field| term_uses_slot_at(field, call, index)),
++        Term::Field(_, inner) | Term::Measure(_, inner) | Term::Neg(inner) => {
++            term_uses_slot_at(inner, call, index)
++        }
++        Term::Add(left, right) => {
++            term_uses_slot_at(left, call, index) || term_uses_slot_at(right, call, index)
++        }
++        Term::Scale(_, inner) => term_uses_slot_at(inner, call, index),
++    }
++}
++
++/// 合流の型（Lean の `joinType`、設計書 02-05「Joining types with refinements」）。
++///
++/// 二つの出どころ a・b について、a ≤ b が判定の手続きで `Proved` なら b、次に
++/// b ≤ a が `Proved` なら a、どちらでもなく篩を除いた核（core）が構造で等しければ
++/// 篩を除いた a の核を返す。三つ以上の出どころは書いた順に二つずつ畳む。
++/// 失敗した含意を新しい篩の根拠にしない（`Proved` だけを受理に使う）。
++///
++/// 含意の文脈は、`JoinRecord` が持つ合流の位置の値の文脈を確定した型で `OutCtx` へ
++/// 写して作る。写せない（型が未確定・文脈が欠ける）とき、予算を使い切ったとき、
++/// `Proved` でないときは、その方向の含意を失敗として次へ進む（受理を広げない側。
++/// 処理系の不具合にしない。設計書 02-05「Joining types with refinements」）。
++pub(super) fn join_type(
++    solver: &Solver,
++    ctx: &Body<'_, '_>,
++    record: &JoinRecord,
++    limit: Option<StepLimit>,
++) -> Option<ITy> {
++    let first = record.sources.first()?;
++    let context = first.ctx;
++    let reason = first.reason.clone();
++    let mut joined = first.ty.clone();
++    for source in record.sources.iter().skip(1) {
++        joined = join_pair(solver, ctx, &joined, &source.ty, context, &reason, limit)?;
++    }
++    Some(joined)
++}
++
++/// 明示の要素型を書き出すリストに限り、値との関係を含意の証拠に使う。
++/// 選ぶ型は元の要素型であり、証拠のための単一の値の型を要素型へ強めない
++/// （Lean の `.list t es` と `ValsTys`、設計書 02-05「Joining types with refinements」）。
++pub(super) fn join_list_type(
++    solver: &Solver,
++    ctx: &Body<'_, '_>,
++    record: &JoinRecord,
++    limit: Option<StepLimit>,
++) -> Option<ITy> {
++    let first = record.sources.first()?;
++    let mut joined = solver.zonk(&first.ty);
++    let mut candidate = first.value.as_ref();
++    for source in record.sources.iter().skip(1) {
++        let right = solver.zonk(&source.ty);
++        if joined == right {
++            candidate = None;
++            continue;
++        }
++        let related = |ty: &ITy, candidate: Option<&super::refine_value::ValueCandidate>| {
++            // 本体のない制約検査には関係を足さない。本体の上限値は含意の問い合わせだけに使う。
++            if limit.is_none() {
++                return ty.clone();
++            }
++            let ty_out = solver.finalize(ty, ctx.decls.resolved);
++            candidate
++                .and_then(|value| super::refine_value::value_term(value, &ty_out))
++                .and_then(|term| ctx.relation_type(&ty_out, &term, FIELD_RELATION_BUILD_LIMIT))
++                .map(|(_, related)| related)
++                .unwrap_or_else(|| ty.clone())
++        };
++        let left_related = related(&joined, candidate);
++        let right_related = related(&right, source.value.as_ref());
++        let result = join_pair(
++            solver,
++            ctx,
++            &left_related,
++            &right_related,
++            first.ctx,
++            &first.reason,
++            limit,
++        )?;
++        joined = if result == right_related {
++            right
++        } else if result == left_related {
++            joined
++        } else {
++            result
++        };
++        candidate = None;
++    }
++    Some(joined)
++}
++
++/// 二つの型の合流。`join_type` の一歩。
++fn join_pair(
++    solver: &Solver,
++    ctx: &Body<'_, '_>,
++    left: &ITy,
++    right: &ITy,
++    context: ValueCtxId,
++    reason: &Reason,
++    limit: Option<StepLimit>,
++) -> Option<ITy> {
++    let left = solver.zonk(left);
++    let right = solver.zonk(right);
++    // 同じ型どうしの合流は、証明の問い合わせをせずにその型にする。同じ篩を
++    // 持つリストの要素型を、証明の失敗で基の型へ戻さない。
++    if left == right {
++        return Some(left);
++    }
++    if let Some(limit) = limit {
++        // 篩型と、その篩を外した核と同じ篩の無い型の向きは、頂上の篩を忘れるだけで
++        // 成り立つ（Lean の `leFuel` の `.refined x p, b` の腕は論理の証明を要しない）。
++        // この向きは問い合わせをしない。逆の向き（篩の無い型 → 篩型）は従来どおり
++        // 問い合わせ、成り立てば篩型を選ぶ（Lean の `joinType` と同じ順と結果）。
++        if forgets_to(solver, &left, &right)
++            || implied(solver, ctx, &left, &right, context, reason, limit)
++        {
++            return Some(right);
++        }
++        if forgets_to(solver, &right, &left)
++            || implied(solver, ctx, &right, &left, context, reason, limit)
++        {
++            return Some(left);
++        }
++    }
++    // 両方向が失敗したら、篩を除いた核が範囲を含めて構造で等しいときだけ核へ
++    // 忘却する。核が合わないとき（範囲の違う固定の型など）は合流の型を決めず、
++    // 解く段の後戻りの比較に任せる（設計書 02-05「Joining types with refinements」）。
++    let left_core = super::generate::erase_refinements(&left).unwrap_or_else(|| left.clone());
++    let right_core = super::generate::erase_refinements(&right).unwrap_or_else(|| right.clone());
++    if left_core == right_core
++        && !solver.unresolved_type(&left_core)
++        && !solver.contains_error(&left_core)
++    {
++        return Some(left_core);
++    }
++    None
++}
++
++/// `from` が篩型で、その篩を全て外した核が、篩を持たない `to` と範囲の添字まで含めて
++/// 構造で等しいか。このとき `from ≤ to` は頂上の篩を忘れるだけで成り立つ。
++/// `to` が未確定か誤りを含むときは偽にする（`implied` が問い合わせの前に偽を返す場合）。
++fn forgets_to(solver: &Solver, from: &ITy, to: &ITy) -> bool {
++    let ITy::Refined(_) = from else {
++        return false;
++    };
++    let mut base = from;
++    while let ITy::Refined(refined) = base {
++        base = &refined.base;
++    }
++    !to.has_refinement()
++        && !base.has_refinement()
++        && base == to
++        && !solver.unresolved_type(to)
++        && !solver.contains_error(to)
++}
++
++/// 合流の一方向の含意 `from ≤ to` が判定の手続きで `Proved` か。
++fn implied(
++    solver: &Solver,
++    ctx: &Body<'_, '_>,
++    from: &ITy,
++    to: &ITy,
++    context: ValueCtxId,
++    reason: &Reason,
++    limit: StepLimit,
++) -> bool {
++    if solver.unresolved_type(from)
++        || solver.unresolved_type(to)
++        || solver.contains_error(from)
++        || solver.contains_error(to)
++    {
++        return false;
++    }
++    let (Some(from), Some(to)) = (
++        solver.finalize_valid(from, ctx.decls.resolved),
++        solver.finalize_valid(to, ctx.decls.resolved),
++    ) else {
++        return false;
++    };
++    let Some(entries) = super::context::obligation_context_with(
++        &ctx.value_context_chain_refs(context),
++        solver,
++        ctx.decls.resolved,
++        &from,
++        &to,
++        None,
++    ) else {
++        return false;
++    };
++    let Some(ctx_entries) =
++        super::context::out_context_entries(entries, solver, ctx.decls.resolved)
++    else {
++        return false;
++    };
++    let Some(def) = ctx.refine_owner() else {
++        return false;
++    };
++    let outcome = super::RefineOutcome {
++        def,
++        from,
++        to,
++        reason: reason.clone(),
++        ctx: ctx_entries,
++        value: None,
++    };
++    matches!(
++        super::refine_check::check_outcome_with_declarations(
++            &outcome,
++            &ctx.decls.out.data_variances,
++            &ctx.decls.out.adts,
++            limit,
++        ),
++        super::refine_check::RefineVerdict::Accepted { .. }
++    )
++}
++
++/// match の腕の事実を、解いた後の型から作るための材料（Lean の `HasArmsQ`）。
++///
++/// 生成の時点では照合する値の型とパターンの束縛の型が型変数のことがある。
++/// `finish_refine_obligations` が確定した型から `pathFacts`・`fieldFacts`・
++/// `excludedTests` の述語を作り、腕に置いた仮の `Fact(True)` の節を置き換える。
++pub(super) struct PendingArmFact {
++    /// 置き換える値の文脈の節の番号。
++    pub(super) context: ValueCtxId,
++    /// 照合する値のスロット（`ValueCtxEntry::Arg`）の節の番号。
++    pub(super) scrutinee_context: ValueCtxId,
++    /// 照合する値の項（`ArgSlot`。外側の局所とは同一視しない）。
++    pub(super) scrutinee: Term,
++    /// 欄の事実を作るパターン。単一の選択肢で根が構成子（レコードを含む）の
++    /// ときだけ持ち、深いパターンの写しを避ける。
++    pub(super) field_pattern: Option<Pattern>,
++    /// この腕の経路の事実（Lean の `matchedTests`）。
++    pub(super) matched_facts: Vec<Pred>,
++}
++
++/// パターンが腕の事実の対象になるか。事実を作らないパターン（変数・ワイルドカード・
++/// 要素の無いリストの残りだけの形）では、値の文脈の節も作らない（確保を増やさない）。
++pub(super) fn pattern_yields_arm_test(pattern: &Pattern) -> bool {
++    match pattern {
++        Pattern::Wildcard(_) | Pattern::Var(_) | Pattern::Error(_) => false,
++        Pattern::List(list) => {
++            !(list.before.is_empty() && list.after.is_empty() && list.rest.is_some())
++        }
++        Pattern::Unit(_)
++        | Pattern::Lit(_)
++        | Pattern::Range(_)
++        | Pattern::Ctor(_)
++        | Pattern::Record(_) => true,
++    }
++}
++
++/// 腕の事実の対象として値の文脈へ積む型。
++///
++/// 欄の事実を作りうる match では、型引数を保った型を渡す（欄の型の具体化に要る）。
++/// それ以外では sort を引くだけなので、型引数を落とした浅い型にする。深い型
++/// （入れ子の `List` など）の写しで処理系のスタックを使わないためである。
++/// 篩の層はそのまま残す（対象の型の事実を落とさない）。
++pub(super) fn observation_type(ty: &ITy, keep_args: bool) -> ITy {
++    if keep_args {
++        return ty.clone();
++    }
++    shallow_observation(ty)
++}
++
++/// 型引数を落とした観測用の型。sort と篩の層だけを保つ。
++fn shallow_observation(ty: &ITy) -> ITy {
++    match ty {
++        ITy::Refined(refined) => ITy::Refined(Box::new(IRefinedTy {
++            base: shallow_observation(&refined.base),
++            binder: refined.binder.clone(),
++            pred: crate::types::refine::SharedPred::clone(&refined.pred),
++        })),
++        ITy::Con(con, _, index) => ITy::Con(*con, Vec::new(), index.clone()),
++        ITy::App(head, _) => ITy::App(*head, Vec::new()),
++        ITy::Var(variable) => ITy::Var(*variable),
++        ITy::Param(param) => ITy::Param(*param),
++        ITy::Rigid { .. } | ITy::Fn(_) | ITy::Error => ty.clone(),
++    }
++}
++
++/// match の腕の事実（Lean の `pathFacts`・`fieldFacts`・`excludedTests`）。
++///
++/// 対象は照合の対象のスロット（`TermVar::ArgSlot`）であり、外側の局所の束縛とは
++/// 同一視しない（Lean の `.matchE` の新しい変数）。`excluded` は前に置かれた
++/// ガードの無い腕の選択肢で、後の腕の否定の事実になる。
++pub(super) fn arm_facts(
++    ctx: &Body<'_, '_>,
++    scrutinee: &Term,
++    pattern: &Pattern,
++    excluded: &[Pattern],
++) -> Vec<Pred> {
++    let Some(ty) = scrutinee_slot_type(ctx, scrutinee) else {
++        return Vec::new();
++    };
++    let excluded: Vec<PathTest> = excluded
++        .iter()
++        .filter_map(|pattern| excluded_test(ctx, pattern))
++        .collect();
++    facts_for(
++        ctx,
++        &ty,
++        scrutinee,
++        std::slice::from_ref(pattern),
++        &excluded,
++    )
++}
++
++/// 選択肢をまとめた腕の事実。型が確定しているときの入口である。
++pub(super) fn arm_facts_with_tests(
++    ctx: &Body<'_, '_>,
++    scrutinee: &Term,
++    patterns: &[Pattern],
++    excluded: &[PathTest],
++) -> Vec<Pred> {
++    let Some(ty) = scrutinee_slot_type(ctx, scrutinee) else {
++        return Vec::new();
++    };
++    facts_for(ctx, &ty, scrutinee, patterns, excluded)
++}
++
++/// 腕の経路の事実（Lean の `matchedTests` と `excludedTests`）。型を読まないので
++/// 生成の時点で作れる。戻り値は（この腕の試験、前の腕の除外の試験）。
++pub(super) fn arm_path_facts(
++    ctx: &Body<'_, '_>,
++    scrutinee: &Term,
++    patterns: &[Pattern],
++    excluded: &[PathTest],
++) -> (Vec<Pred>, Vec<Pred>) {
++    let matched = matched_tests(ctx, patterns)
++        .map(|tests| {
++            tests
++                .iter()
++                .map(|test| path_test_pred(test, scrutinee))
++                .collect()
++        })
++        .unwrap_or_default();
++    let excluded_facts = excluded
++        .iter()
++        .map(|test| path_test_pred(test, scrutinee))
++        .collect();
++    (matched, excluded_facts)
++}
++
++/// 一つの腕のガードの無い選択肢から、後の腕へ渡す除外の事実を一つにまとめる
++/// （Lean の `excludedTests`）。型を読まないので、生成の時点で作れる。
++///
++/// 前の腕の除外は、腕ごとに事実の列を写さず、前の腕の節を親とする鎖に積む。
++/// 腕の数に対して二乗で積まないための入口である。
++/// 選択肢ごとの試験の並びを作らずに連言へ畳む（腕ごとの小さな `match` でも
++/// 確保を増やさない）。
++pub(super) fn excluded_arm_pred(
++    ctx: &Body<'_, '_>,
++    scrutinee: &Term,
++    patterns: &[Pattern],
++) -> Option<Pred> {
++    let mut out: Option<Pred> = None;
++    for pattern in patterns {
++        let Some(test) = excluded_test(ctx, pattern) else {
++            continue;
++        };
++        let pred = path_test_pred(&test, scrutinee);
++        out = Some(match out {
++            None => pred,
++            Some(previous) => Pred::And(Box::new(previous), Box::new(pred)),
++        });
++    }
++    out
++}
++
++/// 照合する値のスロットの型を、値の文脈の `Arg` の節から引く。
++fn scrutinee_slot_type(ctx: &Body<'_, '_>, scrutinee: &Term) -> Option<ITy> {
++    let Term::Var(TermVar::ArgSlot { call, index }) = scrutinee else {
++        return None;
++    };
++    ctx.value_contexts
++        .iter()
++        .find_map(|context| match &context.entry {
++            ValueCtxEntry::Arg {
++                call: at,
++                index: at_index,
++                ty,
++            } if at == call && at_index == index => Some(ty.clone()),
++            ValueCtxEntry::Binding { .. } | ValueCtxEntry::Arg { .. } | ValueCtxEntry::Fact(_) => {
++                None
++            }
++        })
++}
++
++/// 確定した照合する値の型から、腕の事実を作る（Lean の `matchedTests`・
++/// `fieldFacts`・`excludedTests`）。
++fn facts_for(
++    ctx: &Body<'_, '_>,
++    ty: &ITy,
++    scrutinee: &Term,
++    patterns: &[Pattern],
++    excluded: &[PathTest],
++) -> Vec<Pred> {
++    let ty = ctx.solver.zonk(ty);
++    // 宣言済みでない型（未確定の型・誤りの型）からは事実を作らない。Lean の
++    // `C_Match` の `Ty.Declared` の前提に当たる（P1。受理を広げない側）。
++    if ctx.solver.unresolved_type(&ty) || ctx.solver.contains_error(&ty) {
++        return Vec::new();
++    }
++    let Some(sort) = slot_sort(&ty) else {
++        return Vec::new();
++    };
++    // 対象の sort（`PathIn`・`RequestIn`）の観測は、パターンの事実を作らない
++    // （Lean の `FieldRelation.Valid` が target を拒む）。
++    if matches!(sort, Sort::Target(_)) {
++        return Vec::new();
++    }
++    let mut facts = Vec::new();
++    // Lean の腕の本体の事実は `fieldFacts ++ liftMany (pathFacts matched ++ Φ)`。
++    if let [pattern] = patterns
++        && let Some(field) = field_facts(ctx, &ty, scrutinee, pattern)
++    {
++        facts.extend(field);
++    }
++    if let Some(tests) = matched_tests(ctx, patterns) {
++        facts.extend(tests.iter().map(|test| path_test_pred(test, scrutinee)));
++    }
++    for test in excluded {
++        facts.push(path_test_pred(test, scrutinee));
++    }
++    facts
++}
++
++/// Lean の `matchedTests`。全ての選択肢が同じ試験のときは一つ、そうでなければ
++/// 選択肢の試験の選言を返す。試験を持たない選択肢があれば `None`（事実を作らない）。
++fn matched_tests(ctx: &Body<'_, '_>, patterns: &[Pattern]) -> Option<Vec<PathTest>> {
++    let first = patterns.first()?;
++    let first_test = pattern_test(ctx, first)?;
++    if patterns
++        .iter()
++        .skip(1)
++        .all(|pattern| pattern_test(ctx, pattern).as_ref() == Some(&first_test))
++    {
++        return Some(vec![first_test]);
++    }
++    alternatives_test(ctx, patterns).map(|test| vec![test])
++}
++
++/// 選択肢の試験を右へ入れ子にした `Either` にする（Lean の `alternativesTest`）。
++fn alternatives_test(ctx: &Body<'_, '_>, patterns: &[Pattern]) -> Option<PathTest> {
++    match patterns {
++        [] => None,
++        [pattern] => pattern_test(ctx, pattern),
++        [pattern, rest @ ..] => {
++            let left = pattern_test(ctx, pattern)?;
++            let right = alternatives_test(ctx, rest)?;
++            Some(PathTest::Either(Box::new(left), Box::new(right)))
++        }
++    }
++}
++
++/// Lean の `patternTest?`。
++fn pattern_test(ctx: &Body<'_, '_>, pattern: &Pattern) -> Option<PathTest> {
++    match pattern {
++        Pattern::Ctor(ctor) => {
++            let binding = ctx.decls.reference(ctor.id)?;
++            Some(PathTest::Constructor(ConName::declared(binding)))
++        }
++        Pattern::Record(record) => {
++            let binding = ctx.decls.reference(record.id)?;
++            Some(PathTest::Constructor(ConName::declared(binding)))
++        }
++        Pattern::Lit(lit) => {
++            let literal = path_literal(ctx, lit.id)?;
++            Some(PathTest::Literal(literal))
++        }
++        Pattern::Unit(_) => Some(PathTest::Literal(PathLiteral::Unit)),
++        Pattern::Range(range) => range_test(ctx, range.id),
++        Pattern::List(list) => {
++            if list.before.is_empty() && list.after.is_empty() {
++                if list.rest.is_none() {
++                    Some(PathTest::Empty)
++                } else {
++                    None
++                }
++            } else {
++                Some(PathTest::Nonempty)
++            }
++        }
++        Pattern::Wildcard(_) | Pattern::Var(_) | Pattern::Error(_) => None,
++    }
++}
++
++/// Lean の `excludedTest?`。
++fn excluded_test(ctx: &Body<'_, '_>, pattern: &Pattern) -> Option<PathTest> {
++    match pattern {
++        Pattern::Ctor(ctor) if ctor.args.iter().all(irrefutable_field) => {
++            let binding = ctx.decls.reference(ctor.id)?;
++            Some(PathTest::Excluded(ConName::declared(binding)))
++        }
++        Pattern::Record(record) if record.fields.iter().all(|f| irrefutable_field(&f.pattern)) => {
++            let binding = ctx.decls.reference(record.id)?;
++            Some(PathTest::Excluded(ConName::declared(binding)))
++        }
++        Pattern::Lit(lit) => {
++            let literal = path_literal(ctx, lit.id)?;
++            Some(PathTest::Negated(Box::new(PathTest::Literal(literal))))
++        }
++        Pattern::Unit(_) => Some(PathTest::Negated(Box::new(PathTest::Literal(
++            PathLiteral::Unit,
++        )))),
++        Pattern::Range(range) => {
++            let test = range_test(ctx, range.id)?;
++            Some(PathTest::Negated(Box::new(test)))
++        }
++        Pattern::List(list)
++            if list.before.is_empty() && list.rest.is_none() && list.after.is_empty() =>
++        {
++            Some(PathTest::Nonempty)
++        }
++        Pattern::Ctor(_)
++        | Pattern::Record(_)
++        | Pattern::List(_)
++        | Pattern::Wildcard(_)
++        | Pattern::Var(_)
++        | Pattern::Error(_) => None,
++    }
++}
++
++/// 変数とワイルドカードだけの欄（Lean の `irrefutableField`）。
++fn irrefutable_field(pattern: &Pattern) -> bool {
++    matches!(pattern, Pattern::Wildcard(_) | Pattern::Var(_))
++}
++
++/// 範囲のパターンの試験。整数と文字だけを持つ。
++fn range_test(ctx: &Body<'_, '_>, id: NodeId) -> Option<PathTest> {
++    match ctx.decls.out.range_bounds.get(id)? {
++        (ConstValue::Integer(lo), ConstValue::Integer(hi)) => {
++            Some(PathTest::IntegerRange(*lo, *hi))
++        }
++        (ConstValue::Character(lo), ConstValue::Character(hi)) => {
++            Some(PathTest::CharacterRange(*lo, *hi))
++        }
++        _ => None,
++    }
++}
++
++/// リテラルのパターンの値（Lean の `pathLiteral?`）。
++fn path_literal(ctx: &Body<'_, '_>, id: NodeId) -> Option<PathLiteral> {
++    match ctx.decls.out.lit_values.get(id)? {
++        ConstValue::Integer(value) => Some(PathLiteral::Integer(*value)),
++        ConstValue::Character(value) => Some(PathLiteral::Character(*value)),
++        ConstValue::Boolean(value) => Some(PathLiteral::Boolean(*value)),
++        ConstValue::String(value) => Some(PathLiteral::String(value.clone())),
++        ConstValue::Unit => Some(PathLiteral::Unit),
++        ConstValue::Integer8(_)
++        | ConstValue::Integer16(_)
++        | ConstValue::Integer32(_)
++        | ConstValue::UnsignedInteger16(_)
++        | ConstValue::UnsignedInteger32(_)
++        | ConstValue::UnsignedInteger64(_)
++        | ConstValue::Float32(_)
++        | ConstValue::Float(_)
++        | ConstValue::Byte(_)
++        | ConstValue::Decimal(_)
++        | ConstValue::Ctor { .. }
++        | ConstValue::List(_)
++        | ConstValue::Map(_)
++        | ConstValue::Set(_) => None,
++    }
++}
++
++/// パターンの試験（Lean の `PathTest`）。
++#[derive(Clone, PartialEq, Debug)]
++pub(super) enum PathTest {
++    Constructor(ConName),
++    Nonempty,
++    Excluded(ConName),
++    Literal(PathLiteral),
++    IntegerRange(i64, i64),
++    CharacterRange(char, char),
++    Empty,
++    Negated(Box<PathTest>),
++    Either(Box<PathTest>, Box<PathTest>),
++}
++
++/// リテラルの試験（Lean の `PathLiteral`）。
++#[derive(Clone, PartialEq, Debug)]
++pub(super) enum PathLiteral {
++    Integer(i64),
++    Character(char),
++    Boolean(bool),
++    String(String),
++    Unit,
++}
++
++/// 試験の述語（Lean の `PathTest.predicate`）。
++fn path_test_pred(test: &PathTest, scrutinee: &Term) -> Pred {
++    match test {
++        PathTest::Constructor(constructor) => Pred::ConstructorIs {
++            value: scrutinee.clone(),
++            constructor: constructor.clone(),
++        },
++        PathTest::Nonempty => Pred::Lt(
++            Term::Integer(0),
++            Term::Measure(Measure::ListLength, Box::new(scrutinee.clone())),
++        ),
++        PathTest::Excluded(constructor) => Pred::Not(Box::new(Pred::ConstructorIs {
++            value: scrutinee.clone(),
++            constructor: constructor.clone(),
++        })),
++        PathTest::Literal(literal) => literal_pred(literal, scrutinee),
++        PathTest::IntegerRange(lo, hi) => Pred::And(
++            Box::new(Pred::Le(Term::Integer(i128::from(*lo)), scrutinee.clone())),
++            Box::new(Pred::Le(scrutinee.clone(), Term::Integer(i128::from(*hi)))),
++        ),
++        PathTest::CharacterRange(lo, hi) => Pred::And(
++            Box::new(Pred::Compare {
++                sort: Sort::Character,
++                op: Comparison::Le,
++                left: Term::Character(*lo),
++                right: scrutinee.clone(),
++            }),
++            Box::new(Pred::Compare {
++                sort: Sort::Character,
++                op: Comparison::Le,
++                left: scrutinee.clone(),
++                right: Term::Character(*hi),
++            }),
++        ),
++        PathTest::Empty => Pred::Eq(
++            Term::Measure(Measure::ListLength, Box::new(scrutinee.clone())),
++            Term::Integer(0),
++        ),
++        PathTest::Negated(test) => Pred::Not(Box::new(path_test_pred(test, scrutinee))),
++        PathTest::Either(left, right) => Pred::Or(
++            Box::new(path_test_pred(left, scrutinee)),
++            Box::new(path_test_pred(right, scrutinee)),
++        ),
++    }
++}
++
++/// リテラルの述語（Lean の `PathLiteral.predicate`）。
++fn literal_pred(literal: &PathLiteral, scrutinee: &Term) -> Pred {
++    match literal {
++        PathLiteral::Integer(value) => {
++            Pred::Eq(scrutinee.clone(), Term::Integer(i128::from(*value)))
++        }
++        PathLiteral::Character(value) => Pred::Compare {
++            sort: Sort::Character,
++            op: Comparison::Eq,
++            left: scrutinee.clone(),
++            right: Term::Character(*value),
++        },
++        PathLiteral::Boolean(value) => Pred::Compare {
++            sort: Sort::Boolean,
++            op: Comparison::Eq,
++            left: scrutinee.clone(),
++            right: Term::Boolean(*value),
++        },
++        PathLiteral::String(value) => Pred::Compare {
++            sort: Sort::String,
++            op: Comparison::Eq,
++            left: scrutinee.clone(),
++            right: Term::String(value.as_str().into()),
++        },
++        PathLiteral::Unit => Pred::Compare {
++            sort: Sort::Unit,
++            op: Comparison::Eq,
++            left: scrutinee.clone(),
++            right: Term::Unit,
++        },
++    }
++}
++
++/// 腕の欄の関係（Lean の `inferFieldLinks`・`FieldLink.predicate`）。
++///
++/// 単一の選択肢で、根が構成子（レコードを含む）のパターンだけを対象にする。
++/// 複数の選択肢では、束縛の位置が選択肢ごとに変わるので欄の関係を作らない
++/// （Lean の `inferFieldLinks` も `alts = [alt]` のときだけ作る）。
++fn field_facts(
++    ctx: &Body<'_, '_>,
++    ty: &ITy,
++    scrutinee: &Term,
++    pattern: &Pattern,
++) -> Option<Vec<Pred>> {
++    if !matches!(pattern, Pattern::Ctor(_) | Pattern::Record(_)) {
++        return None;
++    }
++    let mut route = Vec::new();
++    let mut links = Vec::new();
++    collect_field_links(ctx, pattern, ty, scrutinee, &mut route, &mut links);
++    if links.is_empty() {
++        return None;
++    }
++    let mut facts = Vec::with_capacity(links.len());
++    for link in links {
++        if !relation_enabled(Some(&link.sort), &link.constructors) {
++            continue;
++        }
++        let Some(fact) = field_relation_pred(
++            &link.sort,
++            &link.constructors,
++            link.measure,
++            &link.left,
++            &link.right,
++        ) else {
++            continue;
++        };
++        facts.push(fact);
++    }
++    Some(facts)
++}
++
++/// 一つの欄の関係の材料（Lean の `FieldLink`）。左辺は束縛した変数、右辺は
++/// 照合する値の欄の項である。
++struct FieldLinkFact {
++    sort: Sort,
++    constructors: Vec<ConName>,
++    measure: Option<Measure>,
++    left: Term,
++    right: Term,
++}
++
++/// 束縛の経路を辿り、束縛した変数と照合する値の欄の項の関係を集める
++/// （Lean の `binderRoutes`）。
++fn collect_field_links(
++    ctx: &Body<'_, '_>,
++    pattern: &Pattern,
++    ty: &ITy,
++    scrutinee: &Term,
++    route: &mut Vec<FieldRef>,
++    out: &mut Vec<FieldLinkFact>,
++) {
++    match pattern {
++        Pattern::Var(variable) => {
++            if route.is_empty() {
++                return;
++            }
++            let zonked = ctx.solver.zonk(ty);
++            if ctx.solver.unresolved_type(&zonked) || ctx.solver.contains_error(&zonked) {
++                return;
++            }
++            let Some(sort) = slot_sort(&zonked) else {
++                return;
++            };
++            if matches!(sort, Sort::Target(_)) {
++                return;
++            }
++            let Some(binding) = ctx.decls.binding(variable.id) else {
++                return;
++            };
++            let constructors = slot_constructors(&zonked, &ctx.decls.out.adts);
++            if sort == Sort::Data && constructors.is_empty() {
++                return;
++            }
++            let measure = match sort {
++                Sort::List => Some(Measure::ListLength),
++                Sort::Bytes => Some(Measure::BytesLength),
++                Sort::Map => Some(Measure::MapSize),
++                Sort::Set => Some(Measure::SetSize),
++                Sort::Integer
++                | Sort::Character
++                | Sort::Float64
++                | Sort::Float32
++                | Sort::Decimal
++                | Sort::Boolean
++                | Sort::Unit
++                | Sort::String
++                | Sort::Data
++                | Sort::Target(_) => None,
++            };
++            out.push(FieldLinkFact {
++                sort,
++                constructors,
++                measure,
++                left: Term::Var(TermVar::Local(binding)),
++                right: route_term(scrutinee, route),
++            });
++        }
++        Pattern::Ctor(ctor) => {
++            let Some(binding) = ctx.decls.reference(ctor.id) else {
++                return;
++            };
++            let Some((owner, args)) = core_data_args(ctx, ty) else {
++                return;
++            };
++            let Some(fields) = constructor_field_types(ctx, owner, binding, &args) else {
++                return;
++            };
++            if fields.len() != ctor.args.len() {
++                return;
++            }
++            for (position, (argument, field)) in ctor.args.iter().zip(&fields).enumerate() {
++                let Some(reference) = field_ref(ctx, owner, binding, position, field) else {
++                    continue;
++                };
++                route.push(reference);
++                collect_field_links(ctx, argument, field, scrutinee, route, out);
++                route.pop();
++            }
++        }
++        Pattern::Record(record) => {
++            let Some(binding) = ctx.decls.reference(record.id) else {
++                return;
++            };
++            let Some((owner, args)) = core_data_args(ctx, ty) else {
++                return;
++            };
++            if owner != binding {
++                return;
++            }
++            let Some(declared) = ctx.decls.out.adts.get(binding) else {
++                return;
++            };
++            let Some(fields) = declared.record.as_ref() else {
++                return;
++            };
++            let Some(field_types) = constructor_field_types(ctx, owner, binding, &args) else {
++                return;
++            };
++            if field_types.len() != fields.len() {
++                return;
++            }
++            for (position, (field, field_ty)) in fields.iter().zip(&field_types).enumerate() {
++                let Some(reference) = field_ref(ctx, binding, binding, position, field_ty) else {
++                    continue;
++                };
++                route.push(reference);
++                if let Some(written) = record
++                    .fields
++                    .iter()
++                    .find(|written| written.name.text == field.name)
++                {
++                    collect_field_links(ctx, &written.pattern, field_ty, scrutinee, route, out);
++                }
++                route.pop();
++            }
++        }
++        Pattern::Wildcard(_)
++        | Pattern::Unit(_)
++        | Pattern::Lit(_)
++        | Pattern::Range(_)
++        | Pattern::List(_)
++        | Pattern::Error(_) => {}
++    }
++}
++
++/// 欄の宣言の位置と sort から、観測の参照を作る。sort を持たない欄は経路を止める
++/// （Lean の `binderRoutesList` の `type.sort?` が `none` の枝）。
++fn field_ref(
++    ctx: &Body<'_, '_>,
++    owner: BindingId,
++    constructor: BindingId,
++    position: usize,
++    ty: &ITy,
++) -> Option<FieldRef> {
++    let zonked = ctx.solver.zonk(ty);
++    let sort = slot_sort(&zonked)?;
++    if matches!(sort, Sort::Target(_)) {
++        return None;
++    }
++    let position = u32::try_from(position).ok()?;
++    Some(FieldRef {
++        owner,
++        constructor,
++        position,
++        result: sort,
++    })
++}
++
++/// 照合する値（又は欄の値）の芯が data なら、宣言と型引数を返す（Lean の
++/// `ty.norm.core = .data owner ts`）。
++fn core_data_args(ctx: &Body<'_, '_>, ty: &ITy) -> Option<(BindingId, Vec<ITy>)> {
++    let mut core = ctx.solver.zonk(ty);
++    while let ITy::Refined(refined) = core {
++        core = refined.base;
++    }
++    let ITy::Con(TyCon::Adt(data), args, _) = core else {
++        return None;
++    };
++    Some((data, args))
++}
++
++/// 構成子の宣言した欄の型を、照合する値の型引数で具体化する（Lean の
++/// `FieldRef` の経路の型 `a.subst ts []`）。
++fn constructor_field_types(
++    ctx: &Body<'_, '_>,
++    owner: BindingId,
++    binding: BindingId,
++    args: &[ITy],
++) -> Option<Vec<ITy>> {
++    let declared = ctx.decls.out.adts.get(owner)?;
++    let constructor = declared.ctors.iter().find(|c| c.binding == binding)?;
++    let args: Vec<IArg> = args.iter().cloned().map(IArg::Ty).collect();
++    Some(
++        constructor
++            .fields
++            .iter()
++            .map(|ty| super::context::substitute(ty, &args, &[]))
++            .collect(),
++    )
++}
++
++/// 欄の項の連鎖の根（照合する値のスロット）に、経路を左から順に適用する
++/// （Lean の `routeTerm`）。
++fn route_term(scrutinee: &Term, route: &[FieldRef]) -> Term {
++    let mut term = scrutinee.clone();
++    for reference in route {
++        term = Term::Field(reference.clone(), Box::new(term));
++    }
++    term
++}
++
++/// 欄の関係の述語（Lean の `fieldRelation`）。本体の予算によらず同じ事実を
++/// 前提にするため、別に計上する。作れなければその事実を加えずに葉を判定する
++/// （設計書 02-05「Branch and matching facts」）。
++fn field_relation_pred(
++    sort: &Sort,
++    constructors: &[ConName],
++    measure: Option<Measure>,
++    left: &Term,
++    right: &Term,
++) -> Option<Pred> {
++    crate::proof::steps::with_meter(
++        FIELD_RELATION_BUILD_STEPS,
++        crate::proof::steps::NoRecord,
++        |meter| {
++            crate::proof::builtin::field::field_relation(
++                sort,
++                constructors,
++                measure,
++                left,
++                right,
++                crate::proof::steps::Phase::Normalize,
++                meter,
++            )
++        },
++    )
++    .0
++    .ok()
++}
+diff --git a/crates/benitoite/src/typeck/solve/layers.rs b/crates/benitoite/src/typeck/solve/layers.rs
+new file mode 100644
+index 000000000..539d46f67
+--- /dev/null
++++ b/crates/benitoite/src/typeck/solve/layers.rs
+@@ -0,0 +1,2706 @@
++//! 芯を解いた後、出どころと明示する型の検査先から各型変数の層を決める。
++//! 芯の同値類と層の同値類を分け、合成した型へ行き先の層が逆流するのを防ぐ
++//! （設計書 02-05「Determining refinement layers」）。
++use super::Solver;
++use crate::base::NodeId;
++use crate::diag::DiagCode;
++use crate::syntax::ast::{BinOp, CallExpr, UnOp};
++use crate::typeck::context::{Body, IArg, JoinRecord, JoinSource};
++use crate::typeck::infer::*;
++use crate::typeck::refine_value::ValueCandidate;
++use crate::types::refine::{BinderName, Comparison, Pred, Sort, Term, TermVar};
++use crate::types::variance::Polarity;
++use crate::types::{TyCon, builtin::BuiltinTypeId as B};
++use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
++
++mod text {
++    pub const HIDDEN_LAYER_CONFLICT: &str =
++        "the types have different refinements that are omitted from this type display";
++}
++
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub(in crate::typeck) enum PairKind {
++    Equal,
++    Base,
++    Flow,
++}
++#[derive(Debug)]
++struct RetainedPair {
++    kind: PairKind,
++    a: ITy,
++    b: ITy,
++    reason: Reason,
++    checked: bool,
++    context: ValueCtxId,
++}
++#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
++enum Owner {
++    Variable(u32),
++}
++#[derive(Clone, Debug)]
++struct Layer {
++    binder: BinderName,
++    pred: crate::types::refine::SharedPred,
++}
++impl PartialEq for Layer {
++    fn eq(&self, other: &Self) -> bool {
++        super::refined_norm(&self.pred, &self.binder)
++            == super::refined_norm(&other.pred, &other.binder)
++    }
++}
++type Layers = Option<Layer>;
++#[derive(Clone)]
++enum Atom {
++    Cell(usize),
++    Fixed(Layers),
++}
++#[derive(Clone)]
++struct Source {
++    atom: Atom,
++    checked: bool,
++    context: ValueCtxId,
++    reason: Reason,
++}
++/// 穴の列の型と、元の引数への義務の型は同じ署名から別々に射影する。
++#[derive(Clone)]
++pub(in crate::typeck) enum PartialProjection {
++    Parameter(usize),
++    Source(usize),
++    Result,
++    Function(Box<(IContract, IEffect)>),
++}
++#[derive(Clone)]
++struct PartialSignature {
++    telescope: crate::typeck::calls::HoleTelescope,
++    projection: PartialProjection,
++    span: crate::base::Span,
++}
++impl PartialSignature {
++    /// 署名の層を読んだ後で写し、失敗は finish の専用診断で報告する。
++    /// 大きな分岐は通常の射影の枠に含めない（設計書 02-05「Determining refinement layers」）。
++    #[inline(never)]
++    fn project(&self, function: &IFnTy, call: crate::base::NodeId) -> ITy {
++        let Ok((params, ret)) = self.telescope.signature(function) else {
++            return ITy::Error;
++        };
++        match &self.projection {
++            PartialProjection::Parameter(hole) => params.get(*hole).cloned().unwrap_or(ITy::Error),
++            PartialProjection::Source(hole) => params
++                .get(*hole)
++                .map_or(ITy::Error, |ty| self.telescope.source(call, *hole, ty)),
++            PartialProjection::Result => ret,
++            PartialProjection::Function(output) => {
++                let (contract, effect) = output.as_ref();
++                ITy::Fn(Box::new(IFnTy {
++                    contract: contract.clone(),
++                    params,
++                    ret,
++                    effect: effect.clone(),
++                }))
++            }
++        }
++    }
++
++    /// 穴の並べ替えの後も、演算子の層の印は元の署名の同じ位置から読む。
++    #[inline(never)]
++    fn source_position(&self, function: &IFnTy, position: usize) -> Option<usize> {
++        let offset = |index: usize| {
++            function
++                .params
++                .iter()
++                .take(index)
++                .fold(1usize, |n, ty| n.saturating_add(flatten(ty).len()))
++        };
++        match &self.projection {
++            PartialProjection::Parameter(hole) | PartialProjection::Source(hole) => self
++                .telescope
++                .position(*hole)
++                .map(|index| offset(index).saturating_add(position)),
++            PartialProjection::Result => {
++                Some(offset(function.params.len()).saturating_add(position))
++            }
++            PartialProjection::Function(_) => {
++                let mut remaining = position.checked_sub(1)?;
++                for hole in 0..self.telescope.arity() {
++                    let index = self.telescope.position(hole)?;
++                    let count = flatten(function.params.get(index)?).len();
++                    if remaining < count {
++                        return Some(offset(index).saturating_add(remaining));
++                    }
++                    remaining = remaining.checked_sub(count)?;
++                }
++                Some(offset(function.params.len()).saturating_add(remaining))
++            }
++        }
++    }
++}
++#[derive(Clone)]
++enum LayerRule {
++    Operator(Box<PendingOperator>),
++    CallSignature {
++        source: ITy,
++        call: crate::base::NodeId,
++        parameter: Option<usize>,
++        arity: usize,
++        partial: Option<Box<PartialSignature>>,
++    },
++    Join {
++        record: JoinRecord,
++    },
++    ReturnErase {
++        source: ITy,
++    },
++    TryError {
++        source: ITy,
++    },
++    Destination {
++        ty: ITy,
++    },
++}
++struct Rule {
++    target: ITy,
++    kind: LayerRule,
++}
++#[derive(Default)]
++struct Class {
++    parent: usize,
++    fixed: Vec<Layers>,
++    sources: Vec<Source>,
++    rules: Vec<(usize, usize)>,
++    decided: Layers,
++    destinations: Vec<Atom>,
++    destination_checks: Vec<Atom>,
++    // 不変の位置では演算子から推論した層だけを採らない（設計書 02-05「Destination-driven type arguments and element types」）。
++    invariant: bool,
++    // 生成する型の負・不変の位置で、新しく選ぶ型引数の頂上だけを基にする。
++    default_base: bool,
++    decided_operator: bool,
++    scopes: Vec<usize>,
++    cyclic: bool,
++}
++pub(in crate::typeck) struct TryReturn {
++    pub target: ITy,
++    pub ret: ITy,
++    pub result: ITy,
++    pub node: crate::base::NodeId,
++    pub reason: Reason,
++    pub core_failed: bool,
++}
++/// 無い本体にはこの状態も保持の列も確保しない（設計書 02-05「Determining refinement layers」）。生成の時点に必要な
++/// 固定型・演算子の材料だけを先に置き、生の組は解く段で所有権を移す。
++#[derive(Default)]
++pub(in crate::typeck) struct LayerState {
++    pairs: Vec<RetainedPair>,
++    indexed_obligations: usize,
++    obligations: HashMap<crate::base::Span, Vec<usize>>,
++    pub call_shapes: HashSet<crate::base::Span>,
++    pub known: Vec<(ITy, ITy)>,
++    pub tries: Vec<(ITy, ITy)>,
++    pub try_returns: Vec<TryReturn>,
++    rules: Vec<Rule>,
++    immediate_pipes: HashSet<NodeId>,
++    immediate_pipe_holes: HashSet<crate::base::Span>,
++    lists: Vec<JoinRecord>,
++    cells: BTreeMap<(Owner, usize), usize>,
++    classes: Vec<Class>,
++    shapes: BTreeMap<Owner, ITy>,
++    pub scopes: Vec<(ITy, Option<ValueCtxId>)>,
++    /// 層の類の根ごとの、`cells` の順で最初のセル。`decide` の初めに作り、`join_sources` が
++    /// 引く。`decide` の間はセルも類の結びも変わらないので、作り直さない。
++    class_cells: BTreeMap<usize, (Owner, usize)>,
++}
++pub(in crate::typeck) fn constraint_has_layers(c: &Constraint) -> bool {
++    match c {
++        Constraint::Equal {
++            expected, found, ..
++        } => expected.has_refinement() || found.has_refinement(),
++        Constraint::Flow { from, to, .. } | Constraint::Base { from, to, .. } => {
++            from.has_refinement() || to.has_refinement()
++        }
++        Constraint::Try { target, result, .. } => {
++            target.has_refinement() || result.has_refinement()
++        }
++        Constraint::OneOf { .. }
++        | Constraint::Equality { .. }
++        | Constraint::Key { .. }
++        | Constraint::Class { .. }
++        | Constraint::Resource { .. }
++        | Constraint::EffSub { .. }
++        | Constraint::Refine(_) => false,
++    }
++}
++fn core(ty: &ITy) -> ITy {
++    let mut ty = ty;
++    while let ITy::Refined(r) = ty {
++        ty = &r.base;
++    }
++    match ty {
++        ITy::Con(c, args, ix) => ITy::Con(*c, args.iter().map(core).collect(), ix.clone()),
++        ITy::App(h, args) => ITy::App(*h, args.iter().map(core).collect()),
++        ITy::Fn(f) => {
++            let mut f = *f.clone();
++            f.params = f.params.iter().map(core).collect();
++            f.ret = core(&f.ret);
++            f.effect.failures = f.effect.failures.iter().map(core).collect();
++            ITy::Fn(Box::new(f))
++        }
++        ITy::Var(_) | ITy::Param(_) | ITy::Rigid { .. } | ITy::Error => ty.clone(),
++        ITy::Refined(_) => ITy::Error,
++    }
++}
++
++fn children(ty: &ITy) -> Vec<&ITy> {
++    match ty {
++        ITy::Con(_, args, _) | ITy::App(_, args) => args.iter().collect(),
++        ITy::Fn(f) => f
++            .params
++            .iter()
++            .chain(std::iter::once(&f.ret))
++            .chain(&f.effect.failures)
++            .collect(),
++        ITy::Refined(r) => children(&r.base),
++        ITy::Var(_) | ITy::Param(_) | ITy::Rigid { .. } | ITy::Error => Vec::new(),
++    }
++}
++
++fn flatten(ty: &ITy) -> Vec<Layers> {
++    let mut out = Vec::new();
++    let mut stack = vec![ty];
++    while let Some(mut ty) = stack.pop() {
++        let layer = if let ITy::Refined(r) = ty {
++            let layer = Some(Layer {
++                binder: r.binder.clone(),
++                pred: crate::types::refine::SharedPred::clone(&r.pred),
++            });
++            ty = &r.base;
++            layer
++        } else {
++            None
++        };
++        out.push(layer);
++        stack.extend(children(ty).into_iter().rev());
++    }
++    out
++}
++
++fn overlay(ty: &ITy, layers: &mut impl Iterator<Item = Layers>) -> ITy {
++    let layer = layers.next().flatten();
++    let mut ty = ty;
++    while let ITy::Refined(r) = ty {
++        ty = &r.base;
++    }
++    let base = match ty {
++        ITy::Con(c, args, ix) => ITy::Con(
++            *c,
++            args.iter().map(|t| overlay(t, layers)).collect(),
++            ix.clone(),
++        ),
++        ITy::App(h, args) => ITy::App(*h, args.iter().map(|t| overlay(t, layers)).collect()),
++        ITy::Fn(f) => {
++            let mut f = *f.clone();
++            f.params = f.params.iter().map(|t| overlay(t, layers)).collect();
++            f.ret = overlay(&f.ret, layers);
++            f.effect.failures = f
++                .effect
++                .failures
++                .iter()
++                .map(|t| overlay(t, layers))
++                .collect();
++            ITy::Fn(Box::new(f))
++        }
++        ITy::Var(_) | ITy::Param(_) | ITy::Rigid { .. } | ITy::Error => ty.clone(),
++        ITy::Refined(_) => ITy::Error,
++    };
++    match layer {
++        Some(layer) => ITy::Refined(Box::new(IRefinedTy {
++            base,
++            binder: layer.binder,
++            pred: layer.pred,
++        })),
++        None => base,
++    }
++}
++
++impl LayerState {
++    pub fn has_seed(&self) -> bool {
++        self.seed(true)
++    }
++    /// 演算子の関係のほかに層の材料が無く、関係を読む後段も無い本体では、
++    /// 演算子の規則を捨てる。関係を読むのは、篩付きの行き先への義務（その材料は
++    /// 制約・組・規則の型の篩として現れる）と、照合する値の型から網羅性の領域を
++    /// 絞る後検査（`Body::matches`・`Body::bindings`）だけである。どちらも無ければ
++    /// 関係の層は受理・拒否・診断に届かないので、生成の時点に規則を作らなかった
++    /// 本体と同じにして第二相に入らない（設計書 02-05「Determining refinement layers」）。
++    pub fn drop_unread_operators(&mut self, readers: bool) {
++        if !readers && !self.seed(false) {
++            self.rules
++                .retain(|rule| !matches!(rule.kind, LayerRule::Operator(_)));
++        }
++    }
++    fn seed(&self, operators: bool) -> bool {
++        self.tries
++            .iter()
++            .any(|(a, b)| a.has_refinement() || b.has_refinement())
++            || self
++                .try_returns
++                .iter()
++                .any(|record| record.target.has_refinement() || record.ret.has_refinement())
++            || self.known.iter().any(|(_, ty)| ty.has_refinement())
++            || self
++                .pairs
++                .iter()
++                .any(|pair| pair.a.has_refinement() || pair.b.has_refinement())
++            || self.lists.iter().any(|record| {
++                record
++                    .sources
++                    .iter()
++                    .any(|source| source.ty.has_refinement())
++            })
++            || self.rules.iter().any(|rule| match &rule.kind {
++                LayerRule::Operator(_) => operators,
++                LayerRule::Destination { ty } => ty.has_refinement(),
++                LayerRule::ReturnErase { source }
++                | LayerRule::TryError { source }
++                | LayerRule::CallSignature { source, .. } => source.has_refinement(),
++                LayerRule::Join { record } => record
++                    .sources
++                    .iter()
++                    .any(|source| source.ty.has_refinement()),
++            })
++    }
++    pub fn call_signature(
++        &mut self,
++        target: ITy,
++        source: ITy,
++        call: crate::base::NodeId,
++        parameter: Option<usize>,
++        arity: usize,
++    ) {
++        self.rules.push(Rule {
++            target,
++            kind: LayerRule::CallSignature {
++                source,
++                call,
++                parameter,
++                arity,
++                partial: None,
++            },
++        });
++    }
++    /// 通常の射影の芯を保ち、層を復元するときだけ穴の束縛へ写す。
++    pub fn map_partial_signature(
++        &mut self,
++        target: &ITy,
++        telescope: crate::typeck::calls::HoleTelescope,
++        projection: PartialProjection,
++        span: crate::base::Span,
++    ) {
++        if let Some(rule) = self
++            .rules
++            .iter_mut()
++            .rev()
++            .find(|rule| rule.target == *target)
++            && let LayerRule::CallSignature { partial, .. } = &mut rule.kind
++        {
++            *partial = Some(Box::new(PartialSignature {
++                telescope,
++                projection,
++                span,
++            }));
++        }
++    }
++    /// パイプの右辺の穴から作る関数は、その場で左辺に一度だけ適用する。
++    /// 名前に束縛した部分適用には印を付けず、元の戻り値の極性も変えない
++    /// （設計書 02-05「Determining refinement layers」、01-02「Pipes」）。
++    pub fn mark_immediate_pipe(&mut self, call: &CallExpr) {
++        // 呼び出しの規則は制約を解く段で加わる場合もあるので、先にノードを記録する。
++        self.immediate_pipes.insert(call.id);
++        for arg in &call.args {
++            if let Some(hole) = arg.placeholder() {
++                self.immediate_pipe_holes.insert(hole.span);
++            }
++        }
++    }
++    pub fn has_immediate_pipes(&self) -> bool {
++        !self.immediate_pipes.is_empty()
++    }
++    pub fn equal_pair(&mut self, a: ITy, b: ITy, reason: Reason) {
++        self.pairs.push(RetainedPair {
++            kind: PairKind::Equal,
++            a,
++            b,
++            reason,
++            checked: false,
++            context: ValueCtxId(u32::MAX),
++        });
++    }
++
++    pub fn retain(&mut self, ctx: &Body<'_, '_>, kind: PairKind, a: ITy, b: ITy, reason: Reason) {
++        for (index, obligation) in ctx
++            .refine_obligations
++            .iter()
++            .enumerate()
++            .skip(self.indexed_obligations)
++        {
++            self.obligations
++                .entry(obligation.reason.span)
++                .or_default()
++                .push(index);
++        }
++        self.indexed_obligations = ctx.refine_obligations.len();
++        let obligation = (kind == PairKind::Flow)
++            .then(|| {
++                self.obligations
++                    .get(&reason.span)
++                    .into_iter()
++                    .flatten()
++                    .filter_map(|index| ctx.refine_obligations.get(*index))
++                    .find(|o| o.from == a && o.to == b && o.reason == reason)
++            })
++            .flatten();
++        self.pairs.push(RetainedPair {
++            kind,
++            a,
++            b,
++            reason,
++            checked: obligation.is_some(),
++            context: obligation.map_or(ValueCtxId(u32::MAX), |o| o.ctx),
++        });
++    }
++    pub fn operator(&mut self, target: ITy, pending: PendingOperator) {
++        self.rules.push(Rule {
++            target,
++            kind: LayerRule::Operator(Box::new(pending)),
++        });
++    }
++    pub fn try_error(&mut self, target: ITy, source: ITy) {
++        self.rules.push(Rule {
++            target,
++            kind: LayerRule::TryError { source },
++        });
++    }
++    pub fn destination(&mut self, target: ITy, ty: ITy) {
++        self.rules.push(Rule {
++            target,
++            kind: LayerRule::Destination { ty },
++        });
++    }
++    pub fn solve_try_cores(&mut self, solver: &mut Solver) {
++        for record in &mut self.try_returns {
++            let source = solver.zonk(&record.target);
++            let returned = solver.zonk(&record.ret);
++            if let (ITy::Con(_, a, _), ITy::Con(_, b, _)) = (&source, &returned)
++                && let (Some(error), Some(expected)) = (a.get(1), b.get(1))
++            {
++                record.core_failed = solver.core_equal(expected, error, &record.reason).is_err();
++                solver.clear_escape();
++            }
++        }
++    }
++
++    /// 第一相の待ちと独立に、既存の要素の義務と展開の射影から合流を集める。
++    /// 層の材料があると決まった後だけ処理し、材料のない本体には列を足さない。
++    fn collect_lists(&mut self, ctx: &Body<'_, '_>) {
++        let mut nodes = BTreeMap::new();
++        for node in ctx.list_elements.keys().chain(&ctx.spread_lists) {
++            let Some(ITy::Con(
++                crate::types::TyCon::Builtin(crate::types::builtin::BuiltinTypeId::LIST),
++                args,
++                _,
++            )) = ctx.expr_types.get(*node)
++            else {
++                continue;
++            };
++            let Some(ITy::Var(variable)) = args.first() else {
++                continue;
++            };
++            let Some(span) = ctx.expr_spans.get(node) else {
++                continue;
++            };
++            nodes.insert(*node, (*variable, *span));
++        }
++        let candidates: HashMap<_, _> = ctx
++            .slot_values
++            .iter()
++            .filter_map(|slot| slot.obligation.map(|index| (index, &slot.candidate)))
++            .collect();
++        let mut spreads = BTreeMap::<_, Vec<_>>::new();
++        for pair in &self.pairs {
++            if pair.kind != PairKind::Base || pair.reason.kind != ReasonKind::ListSpread {
++                continue;
++            }
++            let node = nodes
++                .iter()
++                .filter(|(_, (_, span))| {
++                    span.file == pair.reason.span.file
++                        && span.start <= pair.reason.span.start
++                        && pair.reason.span.end <= span.end
++                })
++                .min_by_key(|(_, (_, span))| span.end.0.saturating_sub(span.start.0))
++                .map(|(node, _)| *node);
++            let Some(node) = node else { continue };
++            let ITy::Con(_, args, _) = &pair.b else {
++                continue;
++            };
++            let Some(element) = args.first() else {
++                continue;
++            };
++            let context = ctx
++                .refine_obligations
++                .iter()
++                .find(|obligation| obligation.reason == pair.reason && obligation.from == pair.a)
++                .map_or(pair.context, |obligation| obligation.ctx);
++            spreads.entry(node).or_default().push(JoinSource {
++                ty: element.clone(),
++                ctx: context,
++                value: None,
++                reason: pair.reason.clone(),
++            });
++        }
++        for (node, (var, _)) in nodes {
++            if ctx
++                .joins
++                .iter()
++                .any(|record| record.list && record.var == var)
++            {
++                continue;
++            }
++            let mut sources = Vec::new();
++            for index in ctx.list_elements.get(&node).into_iter().flatten().flatten() {
++                let Some(obligation) = ctx.refine_obligations.get(*index) else {
++                    continue;
++                };
++                // 要素自身の Arg は合流の前提ではない。生成時と同じ親の文脈を読む。
++                let context = usize::try_from(obligation.ctx.0).ok()
++                    .and_then(|index| ctx.value_contexts.get(index))
++                    .filter(|context| matches!(context.entry, ValueCtxEntry::Arg { call, .. } if call == node))
++                    .and_then(|context| context.parent)
++                    .unwrap_or(obligation.ctx);
++                sources.push(JoinSource {
++                    ty: obligation.from.clone(),
++                    ctx: context,
++                    value: candidates.get(index).map(|candidate| (*candidate).clone()),
++                    reason: obligation.reason.clone(),
++                });
++            }
++            if let Some(mut expanded) = spreads.remove(&node) {
++                sources.append(&mut expanded);
++            }
++            sources.sort_by_key(|source| source.reason.span.start);
++            self.lists.push(JoinRecord {
++                var,
++                sources,
++                list: true,
++                list_node: Some(node),
++            });
++        }
++    }
++
++    /// 生成の時点ではまだ層の無かった呼び出しも、既存の呼び出し計画から読む。
++    /// 芯の結果の変数を失わず、関門の前には層の保持だけの確保をしない（設計書 02-05「Determining refinement layers」）。
++    fn collect_calls(&mut self, solver: &Solver, ctx: &Body<'_, '_>) {
++        if ctx.call_plans.iter().next().is_none() {
++            return;
++        }
++        // 元の resolve_arguments と同じく、呼ぶ値の生の型が Fn の位置を読む。
++        // 構成子は CallPlan.direct_callee を持たないので、直接の関数だけでは足りない。
++        let callees: HashSet<_> = ctx
++            .expr_types
++            .iter()
++            .filter_map(|(node, ty)| {
++                if !matches!(ty, ITy::Fn(_)) {
++                    return None;
++                }
++                ctx.expr_spans
++                    .get(&node)
++                    .map(|span| (span.file, span.start))
++            })
++            .collect();
++        let signatures: HashMap<_, _> = self
++            .pairs
++            .iter()
++            .filter_map(|pair| {
++                if pair.kind != PairKind::Equal || pair.reason.kind != ReasonKind::Call {
++                    return None;
++                }
++                let ITy::Fn(function) = &pair.b else {
++                    return None;
++                };
++                Some((
++                    pair.reason.span,
++                    (function.ret.clone(), pair.reason.clone()),
++                ))
++            })
++            .collect();
++        let mut results: BTreeSet<_> = self
++            .pairs
++            .iter()
++            .filter_map(|pair| {
++                if pair.kind == PairKind::Equal
++                    && pair.reason.priority == Priority::Declared
++                    && matches!(pair.reason.kind, ReasonKind::CallArg { .. })
++                    && let ITy::Var(variable) = pair.b
++                {
++                    Some(variable.0)
++                } else {
++                    None
++                }
++            })
++            .collect();
++        for (node, plan) in ctx.call_plans.iter() {
++            if !plan.hole_names.is_empty() {
++                continue;
++            }
++            let Some(span) = ctx.expr_spans.get(&node) else {
++                continue;
++            };
++            if plan.direct_callee.is_none() && !callees.contains(&(span.file, span.start)) {
++                continue;
++            }
++            let Some((signature, reason)) = signatures.get(span) else {
++                continue;
++            };
++            let Some(result @ ITy::Var(variable)) = ctx.expr_types.get(node) else {
++                continue;
++            };
++            self.call_shapes.insert(*span);
++            if results.insert(variable.0) {
++                let mut reason = reason.clone();
++                reason.kind = ReasonKind::CallArg { index: 0 };
++                reason.priority = Priority::Declared;
++                self.equal_pair(signature.clone(), result.clone(), reason);
++            }
++            // 篩の無い明示の行き先から、従来と同じ基の型引数を選ぶ。
++            // 篩を含む行き先の一般化はここでは行わない。
++            if let Some(destination) = ctx.expected_destinations.get(node)
++                && !destination.has_refinement()
++                && !solver.unresolved_type(destination)
++            {
++                self.destination(signature.clone(), destination.clone());
++            }
++        }
++    }
++
++    pub fn finish(&mut self, solver: &mut Solver, ctx: &mut Body<'_, '_>) {
++        debug_assert!(!solver.skip_provenance, "L6: 利用者の本体だけで層を決める");
++        self.collect_calls(solver, ctx);
++        for index in 0..solver.vars.len() {
++            let Ok(v) = u32::try_from(index) else {
++                continue;
++            };
++            self.shapes
++                .insert(Owner::Variable(v), core(&solver.zonk(&ITy::Var(TyVar(v)))));
++        }
++        let owners: Vec<_> = self.shapes.keys().copied().collect();
++        for owner in owners {
++            self.owner_atoms(owner);
++        }
++        let known = std::mem::take(&mut self.known);
++        for (variable, fixed) in &known {
++            let left = self.atoms(variable);
++            let right = self.atoms(fixed);
++            self.equate(&left, &right, false);
++        }
++        for (index, node) in solver.vars.iter().enumerate() {
++            if !node.fixed {
++                continue;
++            }
++            let Ok(v) = u32::try_from(index) else {
++                continue;
++            };
++            if known.iter().any(|(known, _)| *known == ITy::Var(TyVar(v))) {
++                continue;
++            }
++            let left = self.owner_atoms(Owner::Variable(v));
++            if let Some(binding) = &node.binding {
++                let right = self.atoms(binding);
++                self.equate(&left, &right, false);
++            }
++        }
++
++        for pair in std::mem::take(&mut self.pairs) {
++            self.connect_pair(&pair);
++            self.pairs.push(pair);
++        }
++        for (target, result) in std::mem::take(&mut self.tries) {
++            let target_atoms = self.atoms(&target);
++            let result_atoms = self.atoms(&result);
++            if let Some(tail) = target_atoms.get(1..result_atoms.len().saturating_add(1)) {
++                self.equate(tail, &result_atoms, false);
++            }
++        }
++        // try の失敗型は対象から決め、戻り先とは同値化しない。
++        // 同一性は書き戻し後の check_try_layers が検査する
++        // （設計書 02-05「Determining refinement layers」）。
++        self.collect_lists(ctx);
++        for record in ctx.joins.iter().chain(&self.lists) {
++            self.rules.push(Rule {
++                target: ITy::Var(record.var),
++                kind: LayerRule::Join {
++                    record: record.clone(),
++                },
++            });
++        }
++        // 戻り値の消去の材料は解いた Base から移す。篩の無いラムダの生成で
++        // 層の状態や列を確保しない（設計書 02-05「Determining refinement layers」）。内側も出どころとは別のセルにする。
++        for pair in &self.pairs {
++            if pair.kind == PairKind::Base && pair.reason.kind == ReasonKind::Return {
++                self.rules.push(Rule {
++                    target: pair.b.clone(),
++                    kind: LayerRule::ReturnErase {
++                        source: pair.a.clone(),
++                    },
++                });
++            }
++        }
++        // 定数の明示した基の型は、従来の宣言優先の型引数の選択を保つ。
++        // 結果と署名の同一性から型引数だけを選び、引数の義務は全て残す。
++        for declared in &self.pairs {
++            if declared.kind == PairKind::Flow
++                && declared.reason.kind == ReasonKind::ConstValue
++                && !declared.b.has_refinement()
++            {
++                for signature in &self.pairs {
++                    if signature.kind == PairKind::Equal
++                        && signature.b == declared.a
++                        && signature.reason.priority == Priority::Declared
++                        && matches!(signature.reason.kind, ReasonKind::CallArg { .. })
++                    {
++                        self.rules.push(Rule {
++                            target: signature.a.clone(),
++                            kind: LayerRule::Destination {
++                                ty: declared.b.clone(),
++                            },
++                        });
++                    }
++                }
++            }
++        }
++        for pair in &self.pairs {
++            if matches!(pair.reason.kind, ReasonKind::RecordField { .. }) {
++                let source = solver.value_shape(&pair.b);
++                if source != pair.b {
++                    self.rules.push(Rule {
++                        target: pair.b.clone(),
++                        kind: LayerRule::Destination { ty: source },
++                    });
++                }
++            }
++        }
++        self.attach_rules();
++        self.attach_checked_destinations(solver, ctx);
++        self.attach_scopes();
++        self.mark_invariant_cells(ctx);
++        self.mark_default_arguments(ctx);
++        self.decide(solver, ctx);
++        self.check_partial_signatures(ctx);
++        for pair in &self.pairs {
++            if pair.kind != PairKind::Equal {
++                continue;
++            }
++            let left = solver.zonk(&self.read_type(&pair.a));
++            let right = solver.zonk(&self.read_type(&pair.b));
++            // Fail の型は正規化した同じ型を要求する（CheckCompare.failSub）。
++            // 使う側の上限を型引数の層へ移さず、書き戻した両側を検査する。
++            if pair.reason.kind == ReasonKind::FailureType {
++                if solver.finalize(&left, ctx.decls.resolved)
++                    != solver.finalize(&right, ctx.decls.resolved)
++                    && solver
++                        .failure_reported
++                        .insert((pair.reason.span, DiagCode::E0514))
++                {
++                    solver.failure(ctx, DiagCode::E0514, &left, &right, &pair.reason);
++                }
++                continue;
++            }
++            // 使う側の要求は層を共有しない（設計書 02-05「Destination-driven type arguments and element types」）。比較は芯の相が済ませた。
++            if self.pair_is_use(pair) {
++                continue;
++            }
++            if flatten(&left) != flatten(&right)
++                && solver.finalize(&left, ctx.decls.resolved)
++                    != solver.finalize(&right, ctx.decls.resolved)
++            {
++                if ctx.show_type_with(solver, &left) == ctx.show_type_with(solver, &right) {
++                    // 表示で区別できない層の衝突。既存の注記を先に置き、行き先の位置を
++                    // 足す（設計書 02-10「Diagnostic codes」）。
++                    let mut diagnostic = ctx.refine_site_diagnostic(
++                        crate::diag::DiagBuilder::new(DiagCode::E0474).primary(pair.reason.span),
++                        &pair.reason,
++                    );
++                    diagnostic
++                        .notes
++                        .insert(0, text::HIDDEN_LAYER_CONFLICT.to_owned());
++                    ctx.diagnostic(diagnostic);
++                } else {
++                    solver.pair_failure(ctx, DiagCode::E0401, &left, &right, &pair.reason);
++                }
++            }
++        }
++        for (index, _) in solver.vars.iter().enumerate() {
++            let Ok(v) = u32::try_from(index) else {
++                continue;
++            };
++            debug_assert_eq!(
++                flatten(&solver.zonk(&ITy::Var(TyVar(v)))),
++                flatten(&super::sanitize_value_scope(
++                    &self.read_owner(Owner::Variable(v)),
++                    0
++                )),
++                "L5: 書き戻しと義務の型"
++            );
++        }
++        for record in &self.try_returns {
++            crate::typeck::effects::check_try_layers(ctx, solver, record);
++        }
++    }
++    /// 生成時には見えなかった依存にも、同じ穴の検査と診断を適用する。
++    #[inline(never)]
++    fn check_partial_signatures(&self, ctx: &mut Body<'_, '_>) {
++        for rule in &self.rules {
++            let LayerRule::CallSignature {
++                source, partial, ..
++            } = &rule.kind
++            else {
++                continue;
++            };
++            let Some(PartialSignature {
++                telescope,
++                projection: PartialProjection::Result,
++                span,
++            }) = partial.as_deref()
++            else {
++                continue;
++            };
++            let ty = self.read_type(source);
++            let mut base = &ty;
++            while let ITy::Refined(refined) = base {
++                base = &refined.base;
++            }
++            if let ITy::Fn(function) = base
++                && let Err(failure) = telescope.signature(function)
++            {
++                crate::typeck::calls::report_unmappable_partial(ctx, *span, failure);
++            }
++        }
++    }
++    fn error_atoms(&mut self, ty: &ITy) -> Vec<Atom> {
++        let shape = self.read_type(ty);
++        let ITy::Con(_, args, _) = shape else {
++            return Vec::new();
++        };
++        let (Some(success), Some(error)) = (args.first(), args.get(1)) else {
++            return Vec::new();
++        };
++        let start = 1usize.saturating_add(flatten(success).len());
++        let end = start.saturating_add(flatten(error).len());
++        self.atoms(ty)
++            .get(start..end)
++            .map_or_else(Vec::new, <[Atom]>::to_vec)
++    }
++    fn root(&self, mut id: usize) -> usize {
++        while let Some(class) = self.classes.get(id) {
++            if class.parent == id {
++                break;
++            }
++            id = class.parent;
++        }
++        id
++    }
++
++    fn owner_atoms(&mut self, owner: Owner) -> Vec<Atom> {
++        let count = self.shapes.get(&owner).map_or(0, |t| flatten(t).len());
++        (0..count)
++            .map(|position| {
++                let id = *self.cells.entry((owner, position)).or_insert_with(|| {
++                    let id = self.classes.len();
++                    self.classes.push(Class {
++                        parent: id,
++                        ..Class::default()
++                    });
++                    id
++                });
++                Atom::Cell(id)
++            })
++            .collect()
++    }
++
++    fn atoms(&mut self, ty: &ITy) -> Vec<Atom> {
++        let mut result = Vec::new();
++        let mut work = vec![ty];
++        while let Some(ty) = work.pop() {
++            match ty {
++                ITy::Var(v) => result.extend(self.owner_atoms(Owner::Variable(v.0))),
++                ITy::Refined(r) => {
++                    let mut base = self.atoms(&r.base);
++                    if let Some(top) = base.first_mut() {
++                        *top = Atom::Fixed(Some(Layer {
++                            binder: r.binder.clone(),
++                            pred: crate::types::refine::SharedPred::clone(&r.pred),
++                        }));
++                    }
++                    result.extend(base);
++                }
++                ITy::Con(..)
++                | ITy::App(..)
++                | ITy::Fn(_)
++                | ITy::Param(_)
++                | ITy::Rigid { .. }
++                | ITy::Error => {
++                    result.push(Atom::Fixed(None));
++                    work.extend(children(ty).into_iter().rev());
++                }
++            }
++        }
++        result
++    }
++
++    fn equate(&mut self, left: &[Atom], right: &[Atom], skip_top: bool) {
++        if left.len() != right.len() {
++            return;
++        }
++        for (a, b) in left.iter().zip(right).skip(usize::from(skip_top)) {
++            match (a, b) {
++                (Atom::Cell(a), Atom::Cell(b)) => {
++                    let a = self.root(*a);
++                    let b = self.root(*b);
++                    if a != b {
++                        let (fixed, sources) = self
++                            .classes
++                            .get_mut(b)
++                            .map(|c| (std::mem::take(&mut c.fixed), std::mem::take(&mut c.sources)))
++                            .unwrap_or_default();
++                        if let Some(c) = self.classes.get_mut(b) {
++                            c.parent = a;
++                        }
++                        if let Some(c) = self.classes.get_mut(a) {
++                            c.fixed.extend(fixed);
++                            c.sources.extend(sources);
++                        }
++                    }
++                }
++                (Atom::Cell(id), Atom::Fixed(layer)) | (Atom::Fixed(layer), Atom::Cell(id)) => {
++                    let id = self.root(*id);
++                    if let Some(c) = self.classes.get_mut(id) {
++                        c.fixed.push(layer.clone());
++                    }
++                }
++                (Atom::Fixed(_), Atom::Fixed(_)) => {}
++            }
++        }
++    }
++
++    fn pair_is_use(&self, pair: &RetainedPair) -> bool {
++        is_use(&pair.reason)
++            || pair.reason.kind == ReasonKind::Call && self.call_shapes.contains(&pair.reason.span)
++    }
++    fn connect_pair(&mut self, pair: &RetainedPair) {
++        let left = self.atoms(&pair.a);
++        let right = self.atoms(&pair.b);
++        match pair.kind {
++            PairKind::Equal if !self.pair_is_use(pair) => self.equate(&left, &right, false),
++            PairKind::Equal => {}
++            PairKind::Base if pair.reason.kind != ReasonKind::Return => {
++                self.equate(&left, &right, true)
++            }
++            PairKind::Base => {}
++            PairKind::Flow => {
++                if left.len() != right.len() {
++                    return;
++                }
++                let immediate_hole = matches!(pair.reason.kind, ReasonKind::CallArg { index: 0 })
++                    && self.immediate_pipe_holes.contains(&pair.reason.span);
++                for (a, b) in left.into_iter().zip(right) {
++                    if let Atom::Cell(id) = b {
++                        let id = self.root(id);
++                        // 穴の仮引数と元の引数の同一の層への流れは、後から使う値の
++                        // 循環ではない。その場で適用する場合だけ自己参照の辺を作らず、
++                        // 元の Flow とその検査の義務は pairs に残す（02-05「Determining refinement layers」）。
++                        if !immediate_hole
++                            || !matches!(&a, Atom::Cell(from) if self.root(*from) == id)
++                        {
++                            let source_count = match &a {
++                                Atom::Cell(from) if self.root(*from) != id => {
++                                    let from = self.root(*from);
++                                    self.classes
++                                        .get(from)
++                                        .map(|class| (from, class.sources.len()))
++                                }
++                                Atom::Cell(_) | Atom::Fixed(_) => None,
++                            };
++                            if let Some(c) = self.classes.get_mut(id) {
++                                c.sources.push(Source {
++                                    atom: a,
++                                    checked: pair.checked,
++                                    context: pair.context,
++                                    reason: pair.reason.clone(),
++                                });
++                            }
++                            debug_assert!(
++                                source_count.is_none_or(|(from, before)| self
++                                    .classes
++                                    .get(from)
++                                    .is_some_and(|class| class.sources.len() == before)),
++                                "L3: 行き先から出どころへの辺"
++                            );
++                        }
++                    }
++                }
++            }
++        }
++    }
++    fn attach_rules(&mut self) {
++        for index in 0..self.rules.len() {
++            let Some(rule) = self.rules.get(index) else {
++                continue;
++            };
++            let target = rule.target.clone();
++            let atoms = self.atoms(&target);
++            for (position, atom) in atoms.into_iter().enumerate() {
++                if let Atom::Cell(id) = atom {
++                    let root = self.root(id);
++                    if let Some(class) = self.classes.get_mut(root) {
++                        class.rules.push((index, position));
++                    }
++                }
++            }
++        }
++    }
++    /// 書き出す型引数・要素型だけに、検査の行き先から層を選ぶ。
++    /// 合成した束縛と共有する位置、義務の無い辺を持つ位置は対象にしない
++    /// （設計書 02-05「Destination-driven type arguments and element types」）。固定から逆向きに到達する位置だけを選び、
++    /// 出どころの合流との循環を作らず外側から内側へ決める。
++    #[inline(never)]
++    fn attach_checked_destinations(&mut self, solver: &Solver, ctx: &Body<'_, '_>) {
++        let mut eligible = HashSet::new();
++        let mut protected = HashSet::new();
++        let pairs = std::mem::take(&mut self.pairs);
++        // 射影の変数も結果の等号に現れるが、署名が合成する型であり選び直せない。
++        // 明示して書き出す型引数そのものから対象を取る（設計書 02-05「Destination-driven type arguments and element types」）。
++        for (_, (arguments, _)) in ctx.type_args.iter() {
++            for argument in arguments {
++                if let IArg::Ty(ty) = argument {
++                    for atom in self.atoms(ty) {
++                        if let Atom::Cell(id) = atom {
++                            eligible.insert(self.root(id));
++                        }
++                    }
++                }
++            }
++        }
++        for pair in &pairs {
++            if pair.reason.kind == ReasonKind::Pattern
++                && matches!(pair.kind, PairKind::Equal | PairKind::Base)
++            {
++                for atom in self.atoms(&pair.b) {
++                    if let Atom::Cell(id) = atom {
++                        protected.insert(self.root(id));
++                    }
++                }
++            }
++        }
++        let lists: Vec<_> = ctx
++            .joins
++            .iter()
++            .chain(&self.lists)
++            .filter(|record| record.list)
++            .map(|record| record.var)
++            .collect();
++        for variable in lists {
++            for atom in self.owner_atoms(Owner::Variable(variable.0)) {
++                if let Atom::Cell(id) = atom {
++                    eligible.insert(self.root(id));
++                }
++            }
++        }
++        eligible.retain(|id| {
++            !protected.contains(id)
++                && self.classes.get(*id).is_some_and(|class| {
++                    class.fixed.is_empty() && class.sources.iter().all(|source| source.checked)
++                })
++        });
++        if eligible.is_empty() {
++            self.pairs = pairs;
++            return;
++        }
++        let mut candidates = BTreeMap::<usize, Vec<Atom>>::new();
++        for pair in &pairs {
++            if pair.kind != PairKind::Flow {
++                continue;
++            }
++            let from = self.atoms(&pair.a);
++            let to = self.atoms(&pair.b);
++            let from_polarities = polarities(&solver.zonk(&pair.a), ctx);
++            let to_polarities = polarities(&solver.zonk(&pair.b), ctx);
++            if from.len() != to.len()
++                || from.len() != from_polarities.len()
++                || to.len() != to_polarities.len()
++            {
++                continue;
++            }
++            for ((from, to), (from_polarity, to_polarity)) in from
++                .into_iter()
++                .zip(to)
++                .zip(from_polarities.into_iter().zip(to_polarities))
++            {
++                // 行き先の負の位置は型引数の下限、不変の位置は等号であり、
++                // 入力を強める候補にはできない。不変の入力も元の型を固定する
++                // （Ty.LeQ.dependentFn・TypeArgsLe）。
++                if (from_polarity != Polarity::Positive || to_polarity != Polarity::Positive)
++                    && let Atom::Cell(id) = &from
++                {
++                    protected.insert(self.root(*id));
++                }
++                if (from_polarity == Polarity::Both || to_polarity == Polarity::Both)
++                    && let Atom::Cell(id) = &to
++                {
++                    protected.insert(self.root(*id));
++                }
++                if !pair.checked
++                    || from_polarity != Polarity::Positive
++                    || to_polarity != Polarity::Positive
++                {
++                    continue;
++                }
++                if let Atom::Cell(id) = from {
++                    let id = self.root(id);
++                    if eligible.contains(&id)
++                        && !matches!(&to, Atom::Cell(other) if self.root(*other) == id)
++                    {
++                        let to = match to {
++                            Atom::Cell(other) => {
++                                let other = self.root(other);
++                                self.classes
++                                    .get(other)
++                                    .and_then(|class| class.fixed.first())
++                                    .cloned()
++                                    .map_or(Atom::Cell(other), Atom::Fixed)
++                            }
++                            fixed => fixed,
++                        };
++                        candidates.entry(id).or_default().push(to);
++                    }
++                }
++            }
++        }
++        // 失敗型の同一性は check_try_layers が検査する。ここでは明示して
++        // 書き出す型引数だけに、その検査先を候補として渡す。通常の候補と
++        // 同じ eligible・checked・protected の条件を通し、合成した束縛や
++        // パターン変数の層を戻り値から選び直さない（設計書 02-05「Determining refinement layers」）。
++        let try_destinations: Vec<_> = self
++            .try_returns
++            .iter()
++            .map(|record| (record.target.clone(), record.ret.clone()))
++            .collect();
++        for (target, ret) in try_destinations {
++            let from = self.error_atoms(&target);
++            let to = self.error_atoms(&ret);
++            let shape = solver.zonk(&target);
++            let ITy::Con(_, args, _) = shape else {
++                continue;
++            };
++            let Some(error) = args.get(1) else {
++                continue;
++            };
++            let variance = polarities(error, ctx);
++            if from.len() != to.len() || from.len() != variance.len() {
++                continue;
++            }
++            for ((from, to), polarity) in from.into_iter().zip(to).zip(variance) {
++                let Atom::Cell(id) = from else {
++                    continue;
++                };
++                let id = self.root(id);
++                if polarity != Polarity::Positive {
++                    protected.insert(id);
++                    continue;
++                }
++                if eligible.contains(&id)
++                    && !matches!(&to, Atom::Cell(other) if self.root(*other) == id)
++                {
++                    let to = match to {
++                        Atom::Cell(other) => {
++                            let other = self.root(other);
++                            self.classes
++                                .get(other)
++                                .and_then(|class| class.fixed.first())
++                                .cloned()
++                                .map_or(Atom::Cell(other), Atom::Fixed)
++                        }
++                        fixed => fixed,
++                    };
++                    candidates.entry(id).or_default().push(to);
++                }
++            }
++        }
++        candidates.retain(|id, _| !protected.contains(id));
++        self.pairs = pairs;
++        // 固定の層までの最短距離を幅優先で求める。距離の減る辺だけを依存に
++        // 採るので、型引数が複数の位置に現れても行き先どうしの循環を作らない。
++        // 残りの行き先への適合も第三相の元の義務で検査する（設計書 02-05「Destination-driven type arguments and element types」）。
++        let mut distances = HashMap::new();
++        let mut dependents = HashMap::<usize, Vec<usize>>::new();
++        let mut queue = VecDeque::new();
++        for (id, destinations) in &candidates {
++            for atom in destinations {
++                match atom {
++                    Atom::Fixed(Some(_)) => {
++                        if distances.insert(*id, 1usize).is_none() {
++                            queue.push_back(*id);
++                        }
++                    }
++                    Atom::Cell(other) => dependents.entry(self.root(*other)).or_default().push(*id),
++                    Atom::Fixed(None) => {}
++                }
++            }
++        }
++        while let Some(id) = queue.pop_front() {
++            let Some(distance) = distances.get(&id).copied() else {
++                continue;
++            };
++            for dependent in dependents.get(&id).into_iter().flatten() {
++                if !distances.contains_key(dependent) {
++                    distances.insert(*dependent, distance.saturating_add(1));
++                    queue.push_back(*dependent);
++                }
++            }
++        }
++        for (id, destinations) in candidates {
++            if let Some(distance) = distances.get(&id) {
++                let checks = destinations.clone();
++                let destinations = destinations
++                    .into_iter()
++                    .filter(|atom| match atom {
++                        Atom::Fixed(layer) => layer.is_some(),
++                        Atom::Cell(other) => distances
++                            .get(&self.root(*other))
++                            .is_some_and(|other| other < distance),
++                    })
++                    .collect();
++                if let Some(class) = self.classes.get_mut(id) {
++                    class.destinations = destinations;
++                    class.destination_checks = checks;
++                }
++            }
++        }
++    }
++
++    fn atom_layer(&self, atom: &Atom) -> Layers {
++        match atom {
++            Atom::Fixed(layer) => layer.clone(),
++            Atom::Cell(id) => self
++                .classes
++                .get(self.root(*id))
++                .and_then(|c| c.decided.clone()),
++        }
++    }
++
++    fn attach_scopes(&mut self) {
++        for index in 0..self.scopes.len() {
++            let Some((ty, _)) = self.scopes.get(index) else {
++                continue;
++            };
++            let ty = ty.clone();
++            // 頂上と入れ子を同じセルの列で扱う。Equal で共有する位置の全てが、
++            // 範囲の外へ出せる層だけを読む（設計書 02-05「Closing call result types」）。
++            for atom in self.atoms(&ty) {
++                if let Atom::Cell(id) = atom {
++                    let root = self.root(id);
++                    if let Some(class) = self.classes.get_mut(root) {
++                        class.scopes.push(index);
++                    }
++                }
++            }
++        }
++    }
++
++    fn layer_in_scope(&self, ctx: &Body<'_, '_>, id: usize, layer: &Layers) -> bool {
++        let Some(layer) = layer else {
++            return true;
++        };
++        let Some(class) = self.classes.get(id) else {
++            return false;
++        };
++        for index in &class.scopes {
++            let Some((_, context)) = self.scopes.get(*index) else {
++                return false;
++            };
++            let mut context = *context;
++            let mut locals = Vec::new();
++            crate::typeck::context::pred_free_locals(&layer.pred, &mut locals);
++            while !locals.is_empty() {
++                let Some(entry) = context
++                    .and_then(|id| usize::try_from(id.0).ok())
++                    .and_then(|index| ctx.value_contexts.get(index))
++                else {
++                    return false;
++                };
++                if let ValueCtxEntry::Binding { binding, .. } = &entry.entry {
++                    locals.retain(|local| local != binding);
++                }
++                context = entry.parent;
++            }
++        }
++        true
++    }
++
++    fn read_owner(&self, owner: Owner) -> ITy {
++        let Some(shape) = self.shapes.get(&owner) else {
++            return ITy::Error;
++        };
++        let mut layers = (0..flatten(shape).len()).map(|position| {
++            self.cells
++                .get(&(owner, position))
++                .and_then(|id| self.atom_layer(&Atom::Cell(*id)))
++        });
++        overlay(shape, &mut layers)
++    }
++
++    fn read_type(&self, ty: &ITy) -> ITy {
++        match ty {
++            ITy::Var(v) => self.read_owner(Owner::Variable(v.0)),
++            ITy::Refined(r) => ITy::Refined(Box::new(IRefinedTy {
++                base: self.read_type(&r.base),
++                binder: r.binder.clone(),
++                pred: crate::types::refine::SharedPred::clone(&r.pred),
++            })),
++            ITy::Con(c, args, ix) => ITy::Con(
++                *c,
++                args.iter().map(|t| self.read_type(t)).collect(),
++                ix.clone(),
++            ),
++            ITy::App(h, args) => ITy::App(*h, args.iter().map(|t| self.read_type(t)).collect()),
++            ITy::Fn(f) => {
++                let mut f = *f.clone();
++                f.params = f.params.iter().map(|t| self.read_type(t)).collect();
++                f.ret = self.read_type(&f.ret);
++                f.effect.failures = f
++                    .effect
++                    .failures
++                    .iter()
++                    .map(|t| self.read_type(t))
++                    .collect();
++                ITy::Fn(Box::new(f))
++            }
++            ITy::Param(_) | ITy::Rigid { .. } | ITy::Error => ty.clone(),
++        }
++    }
++
++    fn dependencies(&self, rule: &LayerRule) -> Vec<usize> {
++        let owners: Vec<_> = match rule {
++            LayerRule::Operator(_) => Vec::new(),
++            LayerRule::CallSignature { source, .. } => variable_owners(source),
++            LayerRule::Join { record } => record
++                .sources
++                .iter()
++                .flat_map(|s| variable_owners(&s.ty))
++                .collect(),
++            LayerRule::ReturnErase { source } | LayerRule::TryError { source } => {
++                variable_owners(source)
++            }
++            LayerRule::Destination { ty } => variable_owners(ty),
++        };
++        owners
++            .into_iter()
++            .flat_map(|owner| {
++                self.cells
++                    .range((owner, 0)..=(owner, usize::MAX))
++                    .map(|(_, id)| self.root(*id))
++            })
++            .collect()
++    }
++    /// 生の型のセルの配置と同じ前順で極性を辿る。芯の深い写しの中でも、セルの類に
++    /// 印を付けるので、署名の型引数と式の型が同じ選択を読む（設計書 02-05「Determining refinement layers」）。
++    fn mark_invariant_cells(&mut self, ctx: &Body<'_, '_>) {
++        let shapes = std::mem::take(&mut self.shapes);
++        for (owner, shape) in &shapes {
++            if children(shape).is_empty() {
++                continue;
++            }
++            for (position, polarity) in polarities(shape, ctx).into_iter().enumerate() {
++                if polarity == Polarity::Both
++                    && let Some(id) = self.cells.get(&(*owner, position))
++                {
++                    let root = self.root(*id);
++                    if let Some(class) = self.classes.get_mut(root) {
++                        class.invariant = true;
++                    }
++                }
++            }
++        }
++        self.shapes = shapes;
++    }
++
++    /// 引数の元の型や固定した層は変更せず、選べる型引数の頂上の類だけを印す。
++    /// 既に構築した不変な型の内側には降りない（設計書 02-05「Determining refinement layers」）。
++    #[inline(never)]
++    fn mark_default_arguments(&mut self, ctx: &Body<'_, '_>) {
++        let defaults = non_positive_result_arguments(ctx, &self.rules, &self.immediate_pipes);
++        if defaults.is_empty() {
++            return;
++        }
++        let mut annotated = HashSet::new();
++        let pairs = std::mem::take(&mut self.pairs);
++        for pair in &pairs {
++            if pair.kind == PairKind::Flow {
++                let from = self.atoms(&pair.a);
++                let to = self.atoms(&pair.b);
++                let polarities = polarities(&self.read_type(&pair.b), ctx);
++                for ((from, to), polarity) in from.into_iter().zip(to).zip(polarities) {
++                    // 既存の引数の負・不変の内側は、忘却で適合させられない。
++                    if polarity != Polarity::Positive
++                        && let Atom::Cell(to) = &to
++                    {
++                        let root = self.root(*to);
++                        if !matches!(&from, Atom::Cell(from) if self.root(*from) == root) {
++                            annotated.insert(root);
++                        }
++                    }
++                    if self.atom_has_fixed_layer(&to)
++                        && let Atom::Cell(from) = from
++                    {
++                        annotated.insert(self.root(from));
++                    }
++                }
++            } else if pair.kind == PairKind::Equal && pair.reason.kind == ReasonKind::FailureType {
++                // Fail の型は正規化した等しさで比べる（CheckCompare.failSub）。宣言や
++                // 既にある Fail の型が篩を固定していれば、効果に現れる型引数はその型に
++                // 決まるので、基の型へ既定化しない。基の型どうしなら既定化を続ける
++                // （設計書 02-05「Determining refinement layers」）。
++                let left = self.atoms(&pair.a);
++                let right = self.atoms(&pair.b);
++                for (left, right) in left.into_iter().zip(right) {
++                    for (fixed, other) in [(&left, &right), (&right, &left)] {
++                        if self.atom_has_fixed_layer(fixed)
++                            && let Atom::Cell(other) = other
++                        {
++                            annotated.insert(self.root(*other));
++                        }
++                    }
++                }
++            }
++        }
++        self.pairs = pairs;
++        for variable in defaults {
++            if let Some(id) = self.cells.get(&(Owner::Variable(variable), 0)) {
++                let root = self.root(*id);
++                if !annotated.contains(&root)
++                    && let Some(class) = self.classes.get_mut(root)
++                {
++                    class.default_base = true;
++                }
++            }
++        }
++    }
++
++    /// 原子が篩の層を固定しているか（固定の層か、固定の層を持つ類のセル）。
++    fn atom_has_fixed_layer(&self, atom: &Atom) -> bool {
++        match atom {
++            Atom::Fixed(layer) => layer.is_some(),
++            Atom::Cell(id) => self
++                .classes
++                .get(self.root(*id))
++                .is_some_and(|class| class.fixed.iter().any(Option::is_some)),
++        }
++    }
++
++    fn atom_is_operator(&self, atom: &Atom) -> bool {
++        match atom {
++            Atom::Cell(id) => self
++                .classes
++                .get(self.root(*id))
++                .is_some_and(|c| c.decided_operator),
++            Atom::Fixed(_) => false,
++        }
++    }
++
++    fn sources_are_operator(&self, sources: &[Source], selected: &Layers) -> bool {
++        let Some(_) = selected else {
++            return false;
++        };
++        let mut found = false;
++        for source in sources {
++            if self.atom_layer(&source.atom) == *selected {
++                if !self.atom_is_operator(&source.atom) {
++                    return false;
++                }
++                found = true;
++            }
++        }
++        found
++    }
++
++    /// 型の形は変えず、各位置の層の由来だけを読む。明示された篩は、演算子の述語と
++    /// 同じ字面でも利用者の層として残す（設計書 02-05「Determining refinement layers」）。
++    fn operator_flags(&self, ty: &ITy) -> Vec<bool> {
++        let mut flags = Vec::new();
++        let mut work = vec![ty];
++        while let Some(ty) = work.pop() {
++            match ty {
++                ITy::Var(v) => {
++                    let owner = Owner::Variable(v.0);
++                    let count = self.shapes.get(&owner).map_or(0, |t| flatten(t).len());
++                    flags.extend((0..count).map(|position| {
++                        self.cells
++                            .get(&(owner, position))
++                            .is_some_and(|id| self.atom_is_operator(&Atom::Cell(*id)))
++                    }));
++                }
++                ITy::Refined(r) => {
++                    let mut base = self.operator_flags(&r.base);
++                    if let Some(top) = base.first_mut() {
++                        *top = false;
++                    }
++                    flags.extend(base);
++                }
++                ITy::Con(..)
++                | ITy::App(..)
++                | ITy::Fn(_)
++                | ITy::Param(_)
++                | ITy::Rigid { .. }
++                | ITy::Error => {
++                    flags.push(false);
++                    work.extend(children(ty).into_iter().rev());
++                }
++            }
++        }
++        flags
++    }
++
++    fn rule_is_operator(&self, index: usize, position: usize, selected: &Layers) -> bool {
++        if selected.is_none() {
++            return false;
++        }
++        let Some(rule) = self.rules.get(index) else {
++            return false;
++        };
++        match &rule.kind {
++            LayerRule::Operator(_) => position == 0,
++            LayerRule::TryError { .. } => false,
++            LayerRule::Destination { ty } | LayerRule::ReturnErase { source: ty } => self
++                .operator_flags(ty)
++                .get(position)
++                .copied()
++                .unwrap_or(false),
++            LayerRule::CallSignature {
++                source,
++                parameter,
++                partial,
++                ..
++            } => {
++                let ty = self.read_type(source);
++                let mut base = &ty;
++                while let ITy::Refined(r) = base {
++                    base = &r.base;
++                }
++                let ITy::Fn(f) = base else {
++                    return false;
++                };
++                if let Some(partial) = partial {
++                    return partial
++                        .source_position(f, position)
++                        .and_then(|position| self.operator_flags(source).get(position).copied())
++                        .unwrap_or(false);
++                }
++                let offset = f
++                    .params
++                    .iter()
++                    .take(parameter.unwrap_or(f.params.len()))
++                    .fold(1usize, |n, ty| n.saturating_add(flatten(ty).len()));
++                self.operator_flags(source)
++                    .get(offset.saturating_add(position))
++                    .copied()
++                    .unwrap_or(false)
++            }
++            LayerRule::Join { record } => {
++                let mut found = false;
++                for source in &record.sources {
++                    let ty = self.read_type(&source.ty);
++                    if flatten(&ty).get(position) == Some(selected) {
++                        if !self
++                            .operator_flags(&source.ty)
++                            .get(position)
++                            .copied()
++                            .unwrap_or(false)
++                        {
++                            return false;
++                        }
++                        found = true;
++                    }
++                }
++                found
++            }
++        }
++    }
++
++    fn decision_graph(
++        &self,
++        roots: &[usize],
++    ) -> (BTreeMap<usize, BTreeSet<usize>>, Vec<Vec<usize>>) {
++        let mut edges = BTreeMap::<usize, BTreeSet<usize>>::new();
++        for id in roots {
++            let Some(class) = self.classes.get(*id) else {
++                continue;
++            };
++            let mut deps = BTreeSet::new();
++            if !class.destinations.is_empty() {
++                for destination in &class.destinations {
++                    if let Atom::Cell(id) = destination {
++                        deps.insert(self.root(*id));
++                    }
++                }
++                edges.insert(*id, deps);
++                continue;
++            }
++            for source in &class.sources {
++                if let Atom::Cell(id) = source.atom {
++                    deps.insert(self.root(id));
++                }
++            }
++            for (rule, _) in &class.rules {
++                if let Some(rule) = self.rules.get(*rule) {
++                    deps.extend(self.dependencies(&rule.kind));
++                }
++            }
++            edges.insert(*id, deps);
++        }
++        let components = components(roots, &edges);
++        (edges, components)
++    }
++
++    /// 全ての行き先が同じ層でなければ、出どころの規則へ戻す。
++    /// 層なしの行き先と、距離が減らず依存に採らなかった行き先も検査する。
++    /// 除いた類は復活させないので、この再計算は有限回で止まる。
++    fn reject_conflicting_destinations(&mut self) -> bool {
++        let rejected: Vec<_> = self
++            .classes
++            .iter()
++            .enumerate()
++            .filter_map(|(id, class)| {
++                (!class.destinations.is_empty()
++                    && (class.decided.is_none()
++                        || class
++                            .destination_checks
++                            .iter()
++                            .any(|atom| self.atom_layer(atom) != class.decided)))
++                .then_some(id)
++            })
++            .collect();
++        for id in &rejected {
++            if let Some(class) = self.classes.get_mut(*id) {
++                class.destinations.clear();
++                class.destination_checks.clear();
++            }
++        }
++        !rejected.is_empty()
++    }
++
++    fn decide(&mut self, solver: &mut Solver, ctx: &Body<'_, '_>) {
++        let roots: Vec<_> = (0..self.classes.len())
++            .filter(|id| self.root(*id) == *id)
++            .collect();
++        // 類ごとの最初のセルを一度だけ求める。`join_sources` が類ごとに全てのセルを
++        // 先頭から探すと、セルの数と類の数の積で時間が増える（文の数の二乗）。
++        // `decide` の中ではセルを足さず（`owner_atoms` を呼ばない）、類を結ばない
++        // （`equate` を呼ばない）ので、表は `decide` の間ずっと正しい。
++        let mut class_cells = BTreeMap::new();
++        for (cell, id) in &self.cells {
++            class_cells.entry(self.root(*id)).or_insert(*cell);
++        }
++        self.class_cells = class_cells;
++        let (mut edges, mut components) = self.decision_graph(&roots);
++        let mut variables_by_class = BTreeMap::<usize, BTreeSet<u32>>::new();
++        for ((owner, _), id) in &self.cells {
++            let Owner::Variable(variable) = owner;
++            {
++                variables_by_class
++                    .entry(self.root(*id))
++                    .or_default()
++                    .insert(*variable);
++            }
++        }
++        let has_class_variable = ctx.constraints.iter().any(|c| {
++            matches!(
++                c,
++                Constraint::Class {
++                    arg: IClassArg::Ty(ITy::Var(_)),
++                    ..
++                }
++            )
++        });
++        if !has_class_variable
++            && self
++                .classes
++                .iter()
++                .all(|class| class.destinations.is_empty())
++        {
++            self.decide_components(
++                solver,
++                ctx,
++                &components,
++                &edges,
++                &variables_by_class,
++                &BTreeSet::new(),
++            );
++            return;
++        }
++        // 候補の計算では、合流の証明に決定済みの出どころの型を見せる必要がある。
++        // 芯の束縛を保管し、作業用の束縛でだけ決め直す。実際の書き戻しは型クラスの
++        // 選択も終わってから一度行う（設計書 02-05「Determining refinement layers」）。
++        let cores = std::mem::take(&mut solver.vars);
++        solver.vars = cores
++            .iter()
++            .map(|node| super::Var {
++                parent: node.parent,
++                fixed: node.fixed,
++                binding: node.binding.clone(),
++                clauses: node.clauses.clone(),
++            })
++            .collect();
++        let mut erased = BTreeSet::new();
++        loop {
++            self.decide_components(
++                solver,
++                ctx,
++                &components,
++                &edges,
++                &variables_by_class,
++                &erased,
++            );
++            if self.reject_conflicting_destinations() {
++                (edges, components) = self.decision_graph(&roots);
++            } else if !has_class_variable || !self.select_class_cores(solver, ctx, &mut erased) {
++                break;
++            }
++            // 落とす類は増えるだけであり、層を復元する規則は繰り返しても復活させない。
++            // 後続の型と合流を同じ選択で計算し直し、結果だけが元の篩を取り戻すのを防ぐ。
++            for (node, original) in solver.vars.iter_mut().zip(&cores) {
++                node.parent = original.parent;
++                node.binding = original.binding.clone();
++            }
++            for class in &mut self.classes {
++                class.decided = None;
++                class.decided_operator = false;
++                class.cyclic = false;
++            }
++        }
++        let selected = std::mem::replace(&mut solver.vars, cores);
++        for (node, selected) in solver.vars.iter_mut().zip(selected) {
++            node.parent = selected.parent;
++            node.binding = selected.binding;
++        }
++    }
++
++    fn select_class_cores(
++        &self,
++        solver: &Solver,
++        ctx: &Body<'_, '_>,
++        erased: &mut BTreeSet<usize>,
++    ) -> bool {
++        let mut changed = false;
++        for constraint in &ctx.constraints {
++            let Constraint::Class {
++                class,
++                arg: IClassArg::Ty(ITy::Var(variable)),
++                ..
++            } = constraint
++            else {
++                continue;
++            };
++            let owner = Owner::Variable(variable.0);
++            let layered = self.read_owner(owner);
++            if !layered.has_refinement() {
++                continue;
++            }
++            let base = core(&layered);
++            if !crate::typeck::traits::can_infer_core(ctx, solver, *class, &layered, &base) {
++                continue;
++            }
++            // Equal が合わせた類を全て同じ選択にする。引数の流れは別の辺なので
++            // 元の篩を残し、第三相が基の型への適合を引き続き確かめる（設計書 02-05「Determining refinement layers」）。
++            for (_, id) in self.cells.range((owner, 0)..=(owner, usize::MAX)) {
++                changed |= erased.insert(self.root(*id));
++            }
++        }
++        changed
++    }
++
++    fn decide_components(
++        &mut self,
++        solver: &mut Solver,
++        ctx: &Body<'_, '_>,
++        components: &[Vec<usize>],
++        edges: &BTreeMap<usize, BTreeSet<usize>>,
++        variables_by_class: &BTreeMap<usize, BTreeSet<u32>>,
++        erased: &BTreeSet<usize>,
++    ) {
++        for component in components {
++            let cyclic = component.len() > 1
++                || component
++                    .first()
++                    .is_some_and(|id| edges.get(id).is_some_and(|deps| deps.contains(id)));
++            // 循環の固定は先に決め、固定でない類を一貫して層なしにする。
++            for id in component {
++                if let Some(class) = self.classes.get_mut(*id) {
++                    class.cyclic = cyclic;
++                }
++                self.decide_fixed(*id);
++            }
++            for id in component.iter().copied() {
++                if erased.contains(&id) {
++                    if let Some(class) = self.classes.get_mut(id) {
++                        class.decided = None;
++                        class.decided_operator = false;
++                    }
++                    continue;
++                }
++                let Some(class) = self.classes.get(id) else {
++                    continue;
++                };
++                if !class.fixed.is_empty() {
++                    continue;
++                }
++                // 型引数の選択だけを基にする。元の Flow とその義務は後段へ残す。
++                if class.default_base {
++                    if let Some(class) = self.classes.get_mut(id) {
++                        class.decided = None;
++                        class.decided_operator = false;
++                    }
++                    continue;
++                }
++                if cyclic || class.sources.iter().any(|source| !source.checked) {
++                    continue;
++                }
++                if let Some(first) = class.destinations.first() {
++                    let selected = self.atom_layer(first);
++                    if class
++                        .destinations
++                        .iter()
++                        .any(|atom| self.atom_layer(atom) != selected)
++                    {
++                        continue;
++                    }
++                    if let Some(class) = self.classes.get_mut(id) {
++                        class.decided = selected;
++                    }
++                    continue;
++                }
++                let rules = class.rules.clone();
++                let mut sources = class.sources.clone();
++                let invariant = class.invariant;
++                // 元の出どころの頂上は保ち、この位置への寄与だけを層なしにする。
++                for source in &mut sources {
++                    if self.atom_is_operator(&source.atom)
++                        && (invariant
++                            || !self.layer_in_scope(ctx, id, &self.atom_layer(&source.atom)))
++                    {
++                        source.atom = Atom::Fixed(None);
++                    }
++                }
++                let mut selected = None;
++                let mut selected_operator = false;
++                let mut has_rule = false;
++                let mut ordered = rules;
++                ordered.sort_by_key(|(rule, _)| {
++                    !matches!(
++                        self.rules.get(*rule).map(|r| &r.kind),
++                        Some(LayerRule::Destination { .. })
++                    )
++                });
++                for (rule, position) in ordered {
++                    let value = self.evaluate_rule(solver, ctx, rule);
++                    let mut layer = flatten(&value).get(position).cloned().flatten();
++                    let mut operator = self.rule_is_operator(rule, position, &layer);
++                    if operator && (invariant || !self.layer_in_scope(ctx, id, &layer)) {
++                        layer = None;
++                        operator = false;
++                    }
++                    if !has_rule {
++                        selected = layer;
++                        selected_operator = operator;
++                        has_rule = true;
++                    }
++                }
++                if !has_rule && sources.iter().all(|s| s.checked) {
++                    selected = self.join_sources(solver, ctx, id, &sources);
++                    selected_operator = self.sources_are_operator(&sources, &selected);
++                }
++                if let Some(class) = self.classes.get_mut(id) {
++                    class.decided = selected;
++                    class.decided_operator = selected_operator;
++                }
++            }
++            // 合流の含意が読む値の文脈にも、決めた層を反映する。書き戻す先は
++            // 本番の Solver であり、事実・義務・出力が同じ束縛を読む（設計書 02-05「Determining refinement layers」）。
++            let variables: BTreeSet<_> = component
++                .iter()
++                .filter_map(|id| variables_by_class.get(id))
++                .flatten()
++                .copied()
++                .collect();
++            for variable in variables {
++                let ty = self.read_owner(Owner::Variable(variable));
++                if ty != ITy::Var(TyVar(variable))
++                    && let Some(node) = usize::try_from(variable)
++                        .ok()
++                        .and_then(|index| solver.vars.get_mut(index))
++                {
++                    node.parent = variable;
++                    node.binding = Some(super::sanitize_value_scope(&ty, 0));
++                }
++            }
++        }
++    }
++
++    fn decide_fixed(&mut self, id: usize) {
++        if let Some(class) = self.classes.get_mut(id)
++            && let Some(first) = class.fixed.first()
++        {
++            class.decided = first.clone();
++            class.decided_operator = false;
++        }
++    }
++
++    fn join_sources(
++        &self,
++        solver: &Solver,
++        ctx: &Body<'_, '_>,
++        id: usize,
++        sources: &[Source],
++    ) -> Layers {
++        sources.first()?;
++        // 類に属するセルのうち `cells` の順で最初のもの（`decide` の初めに作った表）。
++        let (owner, position) = self.class_cells.get(&id).copied()?;
++        let shape = self.shapes.get(&owner)?;
++        let mut nodes = vec![shape];
++        let mut cursor = 0usize;
++        let mut base = None;
++        while let Some(node) = nodes.pop() {
++            if cursor == position {
++                base = Some(core(node));
++                break;
++            }
++            cursor = cursor.saturating_add(1);
++            nodes.extend(children(node).into_iter().rev());
++        }
++        let base = base?;
++        let sources = sources
++            .iter()
++            .map(|s| JoinSource {
++                ty: overlay(&base, &mut std::iter::once(self.atom_layer(&s.atom))),
++                ctx: s.context,
++                value: None,
++                reason: s.reason.clone(),
++            })
++            .collect();
++        let record = JoinRecord {
++            var: TyVar(u32::MAX),
++            sources,
++            list: false,
++            list_node: None,
++        };
++        crate::typeck::refine_ctx::join_type(solver, ctx, &record, solver.join_limit(ctx))
++            .and_then(|ty| flatten(&ty).first().cloned().flatten())
++    }
++
++    fn evaluate_rule(&self, solver: &Solver, ctx: &Body<'_, '_>, index: usize) -> ITy {
++        let Some(rule) = self.rules.get(index) else {
++            return ITy::Error;
++        };
++        match &rule.kind {
++            LayerRule::CallSignature {
++                source,
++                call,
++                parameter,
++                arity,
++                partial,
++            } => {
++                let ty = self.read_type(source);
++                let mut base = &ty;
++                while let ITy::Refined(r) = base {
++                    base = &r.base;
++                }
++                let ITy::Fn(function) = base else {
++                    return ITy::Error;
++                };
++                if let Some(partial) = partial {
++                    return partial.project(function, *call);
++                }
++                match parameter {
++                    Some(index) => function.params.get(*index).map_or(ITy::Error, |param| {
++                        crate::typeck::calls::bind_parameter(*call, *index, param)
++                    }),
++                    None => crate::typeck::calls::bind_result(*call, *arity, &function.ret),
++                }
++            }
++            LayerRule::Operator(pending) => pending.evaluate(solver, ctx, &rule.target),
++            LayerRule::Destination { ty } => self.read_type(ty),
++            LayerRule::ReturnErase { source } => erase_return(&self.read_type(source)),
++            LayerRule::TryError { source } => {
++                let ty = self.read_type(source);
++                let mut base = &ty;
++                while let ITy::Refined(refined) = base {
++                    base = &refined.base;
++                }
++                match base {
++                    ITy::Con(_, args, _) => args.get(1).cloned().unwrap_or(ITy::Error),
++                    ITy::Var(_)
++                    | ITy::Fn(_)
++                    | ITy::Param(_)
++                    | ITy::App(..)
++                    | ITy::Rigid { .. }
++                    | ITy::Error
++                    | ITy::Refined(_) => ITy::Error,
++                }
++            }
++            LayerRule::Join { record } => {
++                let mut record = record.clone();
++                for source in &mut record.sources {
++                    source.ty = self.read_type(&source.ty);
++                }
++                if record.list {
++                    crate::typeck::refine_ctx::join_list_type(
++                        solver,
++                        ctx,
++                        &record,
++                        solver.join_limit(ctx),
++                    )
++                } else {
++                    crate::typeck::refine_ctx::join_type(
++                        solver,
++                        ctx,
++                        &record,
++                        solver.join_limit(ctx),
++                    )
++                }
++                .unwrap_or(ITy::Error)
++            }
++        }
++    }
++}
++/// 具体化する戻り値と効果で型引数が現れる向きを合成する。未確定の引数の変数を
++/// そのまま辿るため、芯へ解いた変数の内側にある既存の篩を選び直さない。
++#[inline(never)]
++fn non_positive_result_arguments(
++    ctx: &Body<'_, '_>,
++    rules: &[Rule],
++    immediate_pipes: &HashSet<NodeId>,
++) -> BTreeSet<u32> {
++    let mut variables = BTreeSet::new();
++    for (_, (arguments, _)) in ctx.type_args.iter() {
++        for argument in arguments {
++            if let IArg::Ty(ITy::Var(variable)) = argument {
++                variables.insert(variable.0);
++            }
++        }
++    }
++    let mut defaults = BTreeSet::new();
++    for (node, _) in ctx.type_args.iter() {
++        if let Some(ITy::Fn(function)) = ctx.expr_types.get(node) {
++            collect_non_positive_arguments(
++                &function.ret,
++                Polarity::Positive,
++                &variables,
++                ctx,
++                &mut defaults,
++            );
++            // Fail の型は正規化した等しさで比べるため、関数自身の効果行でも不変である。
++            // 選ぶのは型引数の頂上だけで、値の部分型の義務は残す
++            // （設計書 02-05「Determining refinement layers」、01-07「Typed failures」）。
++            for failure in &function.effect.failures {
++                collect_non_positive_arguments(
++                    failure,
++                    Polarity::Both,
++                    &variables,
++                    ctx,
++                    &mut defaults,
++                );
++            }
++        }
++    }
++    // 外へ出る穴の関数も生成する型である。その場で適用するパイプの右辺は、
++    // 穴の引数に後から別の値を渡せないので、この源では数えない。
++    // 元の関数の戻り値の負・不変の位置は上の源で引き続き数える。
++    for rule in rules {
++        if let LayerRule::CallSignature {
++            source: ITy::Fn(function),
++            call,
++            partial: Some(partial),
++            ..
++        } = &rule.kind
++            && matches!(partial.projection, PartialProjection::Function(_))
++            && !immediate_pipes.contains(call)
++        {
++            let projected = partial.project(function, *call);
++            collect_non_positive_arguments(
++                &projected,
++                Polarity::Positive,
++                &variables,
++                ctx,
++                &mut defaults,
++            );
++        }
++    }
++    defaults
++}
++
++#[inline(never)]
++fn collect_non_positive_arguments(
++    ty: &ITy,
++    polarity: Polarity,
++    variables: &BTreeSet<u32>,
++    ctx: &Body<'_, '_>,
++    defaults: &mut BTreeSet<u32>,
++) {
++    let mut work = vec![(ty, polarity)];
++    while let Some((ty, polarity)) = work.pop() {
++        match ty {
++            ITy::Var(variable) => {
++                if polarity != Polarity::Positive && variables.contains(&variable.0) {
++                    defaults.insert(variable.0);
++                }
++            }
++            ITy::Refined(refined) => work.push((&refined.base, polarity)),
++            ITy::Con(con, arguments, _) => {
++                let variances = ctx.con_variances(con, arguments.len());
++                work.extend(
++                    arguments
++                        .iter()
++                        .zip(variances)
++                        .map(|(ty, variance)| (ty, polarity.compose(variance))),
++                );
++            }
++            ITy::App(_, arguments) => {
++                work.extend(arguments.iter().map(|ty| (ty, Polarity::Both)));
++            }
++            ITy::Fn(function) => {
++                work.push((&function.ret, polarity));
++                work.extend(function.params.iter().map(|ty| (ty, polarity.flip())));
++                work.extend(
++                    function
++                        .effect
++                        .failures
++                        .iter()
++                        .map(|ty| (ty, Polarity::Both)),
++                );
++            }
++            ITy::Param(_) | ITy::Rigid { .. } | ITy::Error => {}
++        }
++    }
++}
++
++/// セルの原子と同じ前順で、変性の表から各位置の極性を求める。
++/// 不変の印と行き先の候補が同じ位置・同じ向きを読むために共用する。
++fn polarities(ty: &ITy, ctx: &Body<'_, '_>) -> Vec<Polarity> {
++    let mut result = Vec::new();
++    let mut work = vec![(ty, Polarity::Positive)];
++    while let Some((mut ty, polarity)) = work.pop() {
++        while let ITy::Refined(refined) = ty {
++            ty = &refined.base;
++        }
++        result.push(polarity);
++        match ty {
++            ITy::Con(con, args, _) => {
++                let variances = ctx.con_variances(con, args.len());
++                work.extend(
++                    args.iter()
++                        .zip(variances)
++                        .rev()
++                        .map(|(ty, variance)| (ty, polarity.compose(variance))),
++                );
++            }
++            ITy::App(_, args) => work.extend(args.iter().rev().map(|ty| (ty, Polarity::Both))),
++            ITy::Fn(f) => {
++                work.extend(
++                    f.effect
++                        .failures
++                        .iter()
++                        .rev()
++                        .map(|ty| (ty, Polarity::Both)),
++                );
++                work.push((&f.ret, polarity));
++                work.extend(f.params.iter().rev().map(|ty| (ty, polarity.flip())));
++            }
++            ITy::Var(_) | ITy::Param(_) | ITy::Rigid { .. } | ITy::Error | ITy::Refined(_) => {}
++        }
++    }
++    result
++}
++
++fn variable_owners(ty: &ITy) -> Vec<Owner> {
++    let mut owners = Vec::new();
++    let mut work = vec![ty];
++    while let Some(ty) = work.pop() {
++        match ty {
++            ITy::Var(v) => owners.push(Owner::Variable(v.0)),
++            ITy::Refined(r) => work.push(&r.base),
++            ITy::Con(..)
++            | ITy::Fn(_)
++            | ITy::Param(_)
++            | ITy::App(..)
++            | ITy::Rigid { .. }
++            | ITy::Error => work.extend(children(ty)),
++        }
++    }
++    owners
++}
++fn erase_return(ty: &ITy) -> ITy {
++    match ty {
++        ITy::Refined(r) => erase_return(&r.base),
++        ITy::Con(c, args, ix) => ITy::Con(*c, args.iter().map(erase_return).collect(), ix.clone()),
++        ITy::App(h, args) => ITy::App(*h, args.iter().map(erase_return).collect()),
++        ITy::Fn(_) | ITy::Var(_) | ITy::Param(_) | ITy::Rigid { .. } | ITy::Error => ty.clone(),
++    }
++}
++
++/// 依存先から決める。二度の DFS はどちらも陽な積み重ねで行う。
++fn components(roots: &[usize], edges: &BTreeMap<usize, BTreeSet<usize>>) -> Vec<Vec<usize>> {
++    let mut seen = BTreeSet::new();
++    let mut order = Vec::new();
++    for root in roots {
++        let mut stack = vec![(*root, false)];
++        while let Some((node, exit)) = stack.pop() {
++            if exit {
++                order.push(node);
++                continue;
++            }
++            if !seen.insert(node) {
++                continue;
++            }
++            stack.push((node, true));
++            if let Some(deps) = edges.get(&node) {
++                stack.extend(deps.iter().map(|dep| (*dep, false)));
++            }
++        }
++    }
++    let mut reverse = BTreeMap::<usize, Vec<usize>>::new();
++    for (node, deps) in edges {
++        for dep in deps {
++            reverse.entry(*dep).or_default().push(*node);
++        }
++    }
++    seen.clear();
++    let mut result = Vec::new();
++    for node in order.into_iter().rev() {
++        if seen.contains(&node) {
++            continue;
++        }
++        let mut component = Vec::new();
++        let mut stack = vec![node];
++        while let Some(node) = stack.pop() {
++            if !seen.insert(node) {
++                continue;
++            }
++            component.push(node);
++            if let Some(deps) = reverse.get(&node) {
++                stack.extend(deps);
++            }
++        }
++        result.push(component);
++    }
++    result.reverse();
++    result
++}
++
++fn is_use(reason: &Reason) -> bool {
++    matches!(
++        reason.kind,
++        ReasonKind::IfNoElse
++            | ReasonKind::ExprStmt
++            | ReasonKind::FnBody
++            | ReasonKind::LambdaReturn
++            | ReasonKind::Logic { .. }
++            | ReasonKind::FailureType
++    )
++}
++
++#[cfg(test)]
++pub(in crate::typeck) mod observations {
++    #![allow(
++        clippy::unwrap_used,
++        clippy::expect_used,
++        clippy::panic,
++        clippy::indexing_slicing,
++        clippy::arithmetic_side_effects
++    )]
++    use super::*;
++    use crate::syntax::ast::{FnDecl, Item};
++    use crate::typeck::{
++        context::lift,
++        decls::{Decls, Scope},
++        refine_ctx,
++        test_support::check_files,
++    };
++    use crate::types::{TyCon, builtin::BuiltinTypeId as B};
++    /// 既存の公開入口で前段と宣言を検査し、同じ表を使って生成・解決の境界を観測する。
++    /// 大域の観測先を作らず、本体の状態の寿命をこの呼び出しに閉じる。
++    pub(in crate::typeck) fn observe(source: &str, mut inspect: impl FnMut(&str, &Body<'_, '_>)) {
++        let (load, resolved, out, _) = check_files(&[("layers.bnt", source)], false);
++        assert!(load.diagnostics.is_empty(), "{:?}", load.diagnostics);
++        assert!(
++            resolved.diagnostics.is_empty(),
++            "{:?}",
++            resolved.diagnostics
++        );
++        let mut decls = Decls::new(&load.modules, &load.asts, &load.sources, &resolved);
++        decls.out = out;
++        decls.impl_index = Some(crate::typeck::traits::shared_table(&decls));
++        for top in &load.asts[0].decls {
++            if let Item::Fn(function) = &top.item {
++                observe_function(&mut decls, function, &mut inspect);
++            }
++        }
++    }
++
++    fn observe_function(
++        decls: &mut Decls<'_>,
++        function: &FnDecl,
++        inspect: &mut impl FnMut(&str, &Body<'_, '_>),
++    ) {
++        let Some(block) = &function.body else {
++            return;
++        };
++        let id = decls.binding(function.id).unwrap();
++        let scheme = decls.out.decl_types.get(id).unwrap().clone();
++        let (scope, _) = decls.parameters(
++            &function.type_params,
++            Scope::default(),
++            scheme.clone(),
++            false,
++        );
++        let mut ctx = Body::for_definition(decls, id, scope, scheme).unwrap();
++        ctx.push_value_context(ValueCtxEntry::Fact(Pred::True));
++        ctx.owner = Some(function.id);
++        ctx.return_annotation = Some(function.ret.span());
++        ctx.prepare_scope(id);
++        let mut locals = Vec::new();
++        for (index, (param, ty)) in function
++            .params
++            .iter()
++            .zip(ctx.scheme.params.clone())
++            .enumerate()
++        {
++            let ty = refine_ctx::bind_param_locals(index, &lift(&ty), &locals);
++            let binding = ctx.decls.binding(param.id).unwrap();
++            ctx.locals.insert(binding, ty.clone());
++            ctx.push_value_context(ValueCtxEntry::Binding {
++                binding,
++                ty: ty.clone(),
++            });
++            ctx.record_type(param.id, ty);
++            locals.push(binding);
++        }
++        ctx.ret = Some(refine_ctx::bind_result_locals(
++            &lift(&ctx.scheme.ret),
++            &locals,
++        ));
++        let result = ctx.block(block);
++        crate::typeck::generate::equal(
++            &mut ctx,
++            ITy::Con(
++                TyCon::Builtin(B::UNIT),
++                Vec::new(),
++                crate::types::builtin::RangeIndex::TOP,
++            ),
++            result,
++            block.span,
++            ReasonKind::FnBody,
++        );
++        let constraints = std::mem::take(&mut ctx.constraints);
++        let mut solver = std::mem::take(&mut ctx.solver);
++        solver.solve(&mut ctx, constraints);
++        ctx.solver = solver;
++        inspect(&function.name.text, &ctx);
++        // 第三相を同じ本体で実行し、層を書いた束縛が変わらないことを確かめる。
++        // 第三相で型が変わるのは、新たな診断による Error への回復だけとする。
++        let before: Vec<_> = (0..ctx.solver.vars.len())
++            .map(|index| {
++                ctx.solver
++                    .zonk(&ITy::Var(TyVar(u32::try_from(index).unwrap())))
++            })
++            .collect();
++        let diagnostics = ctx.diagnostics.len();
++        ctx.finish();
++        for (index, ty) in before.iter().enumerate() {
++            let after = ctx
++                .solver
++                .zonk(&ITy::Var(TyVar(u32::try_from(index).unwrap())));
++            assert!(
++                after == *ty || matches!(after, ITy::Error) && ctx.diagnostics.len() > diagnostics,
++                "Third-phase binding changed: {} variable {index}: {ty:?} -> {after:?}",
++                function.name.text
++            );
++        }
++    }
++}
++
++/// 被演算子の芯が解けるまで関係の選択を保留する。大きい材料は規則の箱へ入れ、
++/// 式を辿る再帰の枠と Solver の大きさを増やさない（設計書 02-05「Determining refinement layers」）。
++#[derive(Clone)]
++pub(in crate::typeck) struct PendingOperator {
++    pub node: NodeId,
++    pub op: OpName,
++    pub operands: Vec<ITy>,
++    pub candidates: Vec<ValueCandidate>,
++}
++impl PendingOperator {
++    #[inline(never)]
++    fn evaluate(&self, solver: &Solver, ctx: &Body<'_, '_>, result: &ITy) -> ITy {
++        let base = core(&solver.zonk(result));
++        // 決め終えた成分の層が束縛へ戻っていても、第一相で解いた芯だけを使う。
++        // 被演算子の層のセルにも、行き先の層にも依存しない（設計書 02-05「Determining refinement layers」）。
++        let operands: Vec<_> = self
++            .operands
++            .iter()
++            .map(|ty| core(&solver.zonk(ty)))
++            .collect();
++        debug_assert!(
++            operands.iter().all(|ty| !ty.has_refinement()),
++            "L1: 演算子の芯への層の混入"
++        );
++        let pred = match (self.op, operands.as_slice()) {
++            (OpName::Bin(op), [left, right]) => {
++                let Some(precise) = precise_binary(op, left, right) else {
++                    return base;
++                };
++                let left_slot = Term::Var(TermVar::ArgSlot {
++                    call: self.node,
++                    index: 0,
++                });
++                let right_slot = Term::Var(TermVar::ArgSlot {
++                    call: self.node,
++                    index: 1,
++                });
++                match precise {
++                    PreciseBinary::Compare(sort) => {
++                        let Some(relation) = comparison_relation(op, sort, &left_slot, &right_slot)
++                        else {
++                            return base;
++                        };
++                        predicate_iff(relation.clone(), relation)
++                    }
++                    PreciseBinary::Add => Pred::Eq(
++                        Term::Var(TermVar::Bound(0)),
++                        Term::Add(Box::new(left_slot), Box::new(right_slot)),
++                    ),
++                    PreciseBinary::Sub => Pred::Eq(
++                        Term::Var(TermVar::Bound(0)),
++                        Term::Add(
++                            Box::new(left_slot),
++                            Box::new(Term::Neg(Box::new(right_slot))),
++                        ),
++                    ),
++                }
++            }
++            (OpName::Un(UnOp::Neg), [operand])
++                if base_builtin(operand).is_some_and(integer_negate) =>
++            {
++                Pred::Eq(
++                    Term::Var(TermVar::Bound(0)),
++                    Term::Neg(Box::new(Term::Var(TermVar::ArgSlot {
++                        call: self.node,
++                        index: 0,
++                    }))),
++                )
++            }
++            _ => return base,
++        };
++        let open = ITy::Refined(Box::new(IRefinedTy {
++            base,
++            binder: BinderName("value".to_owned()),
++            pred: crate::types::refine::SharedPred::new(pred),
++        }));
++        let mut terms: Vec<_> = operands
++            .iter()
++            .zip(&self.candidates)
++            .map(|(ty, value)| crate::typeck::generate::obligation_value(ty, value.clone()))
++            .collect();
++        // 二項は両方が値の式として移せるときだけ閉じる（CheckOpenInfer の binary）。
++        if terms.iter().any(Option::is_none) {
++            terms.fill(None);
++        }
++        crate::typeck::refine_ctx::close_call_result(
++            self.node,
++            &open,
++            &operands,
++            &terms,
++            &ctx.decls.out.adts,
++        )
++    }
++}
++
++/// 演算子の結果に付ける精密な関係（設計書 02-05「Determining refinement layers」）。
++/// 関係を持たない演算子は `None` とし、結果を基の型のままにする。
++#[derive(Clone)]
++enum PreciseBinary {
++    /// 大小比較。結果は Bool で、自己が真であることと関係の同値。
++    Compare(Sort),
++    /// 整数の加算。結果は同じ整数幅で、`v = lhs + rhs`。
++    Add,
++    /// 整数の減算。結果は同じ整数幅で、`v = lhs - rhs`。
++    Sub,
++}
++
++/// 演算子の精密な関係を選ぶ。被演算子の型が確定していて、精密な関係を与える
++/// sort のときだけ選ぶ（Float・Decimal の算術、乗算・除算・剰余、String の
++/// 大小比較、多相の eq/ne は対象外。設計書 02-05「Determining refinement layers」）。
++fn precise_binary(op: BinOp, left: &ITy, right: &ITy) -> Option<PreciseBinary> {
++    let left = base_builtin(left)?;
++    let right = base_builtin(right)?;
++    match op {
++        BinOp::Lt | BinOp::Le | BinOp::Gt | BinOp::Ge => {
++            let sort = comparison_sort(left)?;
++            (sort == comparison_sort(right)?).then_some(PreciseBinary::Compare(sort))
++        }
++        BinOp::Add if integer_arithmetic(left) && integer_arithmetic(right) => {
++            Some(PreciseBinary::Add)
++        }
++        BinOp::Sub if integer_arithmetic(left) && integer_arithmetic(right) => {
++            Some(PreciseBinary::Sub)
++        }
++        BinOp::Add
++        | BinOp::Sub
++        | BinOp::Mul
++        | BinOp::Div
++        | BinOp::IntDiv
++        | BinOp::Mod
++        | BinOp::Eq
++        | BinOp::Ne
++        | BinOp::And
++        | BinOp::Or => None,
++    }
++}
++
++/// 第一相で解いた型の芯から組み込みの型を読む。層は選択に使わない。
++fn base_builtin(ty: &ITy) -> Option<B> {
++    let mut core = ty;
++    while let ITy::Refined(refined) = core {
++        core = &refined.base;
++    }
++    match core {
++        ITy::Con(TyCon::Builtin(builtin), args, _) if args.is_empty() => Some(*builtin),
++        ITy::Con(..)
++        | ITy::Fn(_)
++        | ITy::Param(_)
++        | ITy::App(..)
++        | ITy::Rigid { .. }
++        | ITy::Error
++        | ITy::Refined(_)
++        | ITy::Var(_) => None,
++    }
++}
++
++/// 大小比較の結果に付ける sort。対象は次の型に限る（整数八種・Character・Decimal・
++/// Float 二幅）だけを返す。String・Boolean・Unit は精密な行を持たない。
++fn comparison_sort(builtin: B) -> Option<Sort> {
++    match builtin {
++        B::INTEGER
++        | B::INTEGER8
++        | B::INTEGER16
++        | B::INTEGER32
++        | B::BYTE
++        | B::UNSIGNED_INTEGER16
++        | B::UNSIGNED_INTEGER32
++        | B::UNSIGNED_INTEGER64 => Some(Sort::Integer),
++        B::CHARACTER => Some(Sort::Character),
++        B::DECIMAL => Some(Sort::Decimal),
++        B::FLOAT => Some(Sort::Float64),
++        B::FLOAT32 => Some(Sort::Float32),
++        _ => None,
++    }
++}
++
++/// 加減算の精密な行を持つ整数の幅。Byte の算術は表に無い。
++fn integer_arithmetic(builtin: B) -> bool {
++    matches!(
++        builtin,
++        B::INTEGER
++            | B::INTEGER8
++            | B::INTEGER16
++            | B::INTEGER32
++            | B::UNSIGNED_INTEGER16
++            | B::UNSIGNED_INTEGER32
++            | B::UNSIGNED_INTEGER64
++    )
++}
++
++/// 負号の精密な行を持つ符号付きの整数の幅。
++fn integer_negate(builtin: B) -> bool {
++    matches!(
++        builtin,
++        B::INTEGER | B::INTEGER8 | B::INTEGER16 | B::INTEGER32
++    )
++}
++
++/// 比較の種類を `Pred::Compare` の比較へ移す。`Eq`・`Ne` は大小比較の
++/// 腕へ来ない（Lean の `Comparison` と同じ）。
++fn comparison_of(op: BinOp) -> Option<Comparison> {
++    match op {
++        BinOp::Lt => Some(Comparison::Lt),
++        BinOp::Le => Some(Comparison::Le),
++        BinOp::Gt => Some(Comparison::Gt),
++        BinOp::Ge => Some(Comparison::Ge),
++        BinOp::Add
++        | BinOp::Sub
++        | BinOp::Mul
++        | BinOp::Div
++        | BinOp::IntDiv
++        | BinOp::Mod
++        | BinOp::Eq
++        | BinOp::Ne
++        | BinOp::And
++        | BinOp::Or => None,
++    }
++}
++
++/// 大小比較の関係（Lean の `StandardOrderResponse.predicate`）。整数は
++/// 大小の原子、それ以外は sort 付きの比較を使う。`greater`・`greaterOrEqual`
++/// は引数を入れ替える（設計書 02-05「Determining refinement layers」）。
++fn comparison_relation(op: BinOp, sort: Sort, left: &Term, right: &Term) -> Option<Pred> {
++    if sort == Sort::Integer {
++        return Some(match op {
++            BinOp::Lt => Pred::Lt(left.clone(), right.clone()),
++            BinOp::Le => Pred::Le(left.clone(), right.clone()),
++            BinOp::Gt => Pred::Lt(right.clone(), left.clone()),
++            BinOp::Ge => Pred::Le(right.clone(), left.clone()),
++            BinOp::Add
++            | BinOp::Sub
++            | BinOp::Mul
++            | BinOp::Div
++            | BinOp::IntDiv
++            | BinOp::Mod
++            | BinOp::Eq
++            | BinOp::Ne
++            | BinOp::And
++            | BinOp::Or => return None,
++        });
++    }
++    Some(Pred::Compare {
++        sort,
++        op: comparison_of(op)?,
++        left: left.clone(),
++        right: right.clone(),
++    })
++}
++
++/// 自己が真であること（Lean の `boolCond (var 0) true`）。
++fn bool_self_true() -> Pred {
++    Pred::Compare {
++        sort: Sort::Boolean,
++        op: Comparison::Eq,
++        left: Term::Var(TermVar::Bound(0)),
++        right: Term::Boolean(true),
++    }
++}
++
++/// 二つの述語の同値（Lean の `predicateIff`）。
++fn predicate_iff(left: Pred, right: Pred) -> Pred {
++    let p = bool_self_true();
++    Pred::Or(
++        Box::new(Pred::And(Box::new(p.clone()), Box::new(left.clone()))),
++        Box::new(Pred::And(
++            Box::new(Pred::Not(Box::new(p))),
++            Box::new(Pred::Not(Box::new(right))),
++        )),
++    )
++}

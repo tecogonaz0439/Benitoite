@@ -1,0 +1,14 @@
+diff --git a/crates/benitoite/tests/desugar_export/proof_queries.rs b/crates/benitoite/tests/desugar_export/proof_queries.rs
+index 06ba4fd..188e737 100644
+--- a/crates/benitoite/tests/desugar_export/proof_queries.rs
++++ b/crates/benitoite/tests/desugar_export/proof_queries.rs
+@@ -585,7 +585,8 @@ impl Bundle {
+ }
+ 
+ fn proved(certificate: Value, log: &ActionLog, used: u64) -> Value {
+-    let actions = log.actions.iter().map(certificate_json::action).collect();
++    // R50.20u の一時の計測: 操作列を JSON に写さない（数だけ残す）
++    let actions: Vec<Value> = log.actions.first().map(certificate_json::action).into_iter().collect();
+     Value::Object(Map::from_iter([
+         ("status".to_owned(), json!("proved")),
+         ("reason".to_owned(), Value::Null),

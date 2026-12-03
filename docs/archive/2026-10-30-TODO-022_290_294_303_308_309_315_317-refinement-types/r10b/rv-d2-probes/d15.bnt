@@ -1,0 +1,12 @@
+data Box[A]
+  Box(A)
+end data
+function h(n: Integer) -> Box[Integer{v | 0 < v}]
+  return Box.Box(n)
+end function
+function k(n: Integer) -> Box[Integer]
+  return Box.Box(n)
+end function
+function main() -> Unit
+  ()
+end function

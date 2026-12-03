@@ -1,5 +1,5 @@
 //! 組み込みの表。初期化の後に変更しないので、
-//! `const` か関数で表す（設計書 02-01「コンパイル済みプログラムと実行ごとの状態」）。
+//! `const` か関数で表す（設計書 02-01「Compiled program and per-run state」）。
 
 use super::BuiltinId;
 use super::iface::BuiltinDecl;
@@ -15,7 +15,7 @@ use crate::vm::InstrRef;
 /// VM と参照インタプリタが、同じ文脈で組み込みの関数の包みを呼ぶ。
 /// `heap` は呼び出しの区間、`site` は呼んだ命令、`args` は引数の値の並びである。
 /// IO と State の口は、その権限の関数を呼ぶときに必須である。
-/// 完了・待つ・起動・終了の応答の処理は、呼び出し側が行う（設計書 02-08「組み込みの関数の呼び出し」）。
+/// 完了・待つ・起動・終了の応答の処理は、呼び出し側が行う（設計書 02-08「Calling built-in functions」）。
 #[cfg(test)]
 pub(crate) fn call_builtin<'e>(
     decl: &BuiltinDecl,
@@ -28,10 +28,10 @@ pub(crate) fn call_builtin<'e>(
     call_builtin_scoped(decl, &[], heap, io, state, site, args)
 }
 
-/// 受理済みの範囲の列を変更せず実行本体へ渡す（設計書 02-08「組み込みの関数の呼び出し」）。
+/// 受理済みの範囲の列を変更せず実行本体へ渡す（設計書 02-08「Calling built-in functions」）。
 pub(crate) fn call_builtin_scoped<'e>(
     decl: &BuiltinDecl,
-    ranges: &[crate::types::scope::Range],
+    ranges: &[crate::types::scope::expr::RangeExpr],
     heap: &mut NoGcCtx<'e>,
     io: Option<&mut dyn IoServices>,
     state: Option<&mut dyn StateServices>,
@@ -54,14 +54,15 @@ pub(crate) fn call_builtin_scoped<'e>(
     // 口の参照とトレイトオブジェクトの寿命を、局所の CallCtx を借りる間に縮める。
     let io = io.map(|services| services as &mut dyn IoServices);
     let state = state.map(|services| services as &mut dyn StateServices);
-    let mut call = CallCtx::new(heap, io, state, site).with_ranges(ranges);
+    let ranges = crate::builtins::iface::RangeRefs::of(ranges)?;
+    let mut call = CallCtx::new(heap, io, state, site).with_ranges(ranges.as_slice());
     (decl.raw)(&mut call, args)
 }
 
 /// テストが待つ仕事をその場で実行して結果の値を作る。
 /// `args` は待った関数の引数、`site` は呼んだ命令であり、完了の処理にも渡す。
 /// リソースと標準入力の貸し出しは IO 実行器が扱うため、ここでは拒む
-/// （設計書 02-09「タスクの待ちと取り消し」）。
+/// （設計書 02-09「Task waiting and cancellation」）。
 #[cfg(test)]
 pub(crate) fn complete_worker<'e>(
     wait: WorkerWait,
@@ -102,7 +103,7 @@ pub fn lookup_builtin(name: &str) -> Option<BuiltinId> {
     u16::try_from(index).ok().map(BuiltinId)
 }
 
-/// 標準ライブラリのソースで宣言した型の構成子のタグ（設計書 02-08「値の表現」）。
+/// 標準ライブラリのソースで宣言した型の構成子のタグ（設計書 02-08「Value representation」）。
 /// 標準ライブラリのソースの構成子の宣言の順であり、テストがソースと一致することを確かめる。
 pub mod tags {
     /// `Option.Some`
@@ -125,6 +126,99 @@ pub mod tags {
     pub const SCOPE_ERROR_OUTSIDE_SCOPE: u32 = 4;
     /// `Scope.ScopeError.PortOutsideScope`
     pub const SCOPE_ERROR_PORT_OUTSIDE_SCOPE: u32 = 5;
+    /// `Scope.AtDetail`
+    pub const SCOPE_AT_DETAIL: u32 = 0;
+    /// `Scope.AtInput.Text`
+    pub const SCOPE_AT_INPUT_TEXT: u32 = 0;
+    /// `Scope.AtInput.Pattern`
+    pub const SCOPE_AT_INPUT_PATTERN: u32 = 1;
+    /// `Scope.PathBase.Root`
+    pub const SCOPE_PATH_BASE_ROOT: u32 = 0;
+    /// `Scope.PathBase.Cwd`
+    pub const SCOPE_PATH_BASE_CWD: u32 = 1;
+    /// `Scope.PathBase.Home`
+    pub const SCOPE_PATH_BASE_HOME: u32 = 2;
+    /// `Scope.PathBase.Work`
+    pub const SCOPE_PATH_BASE_WORK: u32 = 3;
+    /// `Scope.PathBase.Tmp`
+    pub const SCOPE_PATH_BASE_TMP: u32 = 4;
+    /// `Scope.AtFailure.Unbound`
+    pub const SCOPE_AT_FAILURE_UNBOUND: u32 = 0;
+    /// `Scope.AtFailure.SecretsUnbound`
+    pub const SCOPE_AT_FAILURE_SECRETS_UNBOUND: u32 = 1;
+    /// `Scope.AtFailure.InvalidPattern`
+    pub const SCOPE_AT_FAILURE_INVALID_PATTERN: u32 = 2;
+    /// `Scope.AtFailure.InvalidTarget`
+    pub const SCOPE_AT_FAILURE_INVALID_TARGET: u32 = 3;
+    /// `Scope.AtFailure.DynamicCondition`
+    pub const SCOPE_AT_FAILURE_DYNAMIC_CONDITION: u32 = 4;
+    /// `Scope.AtFailure.StaticIndex`
+    pub const SCOPE_AT_FAILURE_STATIC_INDEX: u32 = 5;
+    /// `Scope.RangeExpression.Absolute`
+    pub const SCOPE_RANGE_EXPRESSION_ABSOLUTE: u32 = 0;
+    /// `Scope.RangeExpression.Based`
+    pub const SCOPE_RANGE_EXPRESSION_BASED: u32 = 1;
+    /// `Scope.RangeExpression.Secrets`
+    pub const SCOPE_RANGE_EXPRESSION_SECRETS: u32 = 2;
+    /// `Scope.TargetInput.Absolute`
+    pub const SCOPE_TARGET_INPUT_ABSOLUTE: u32 = 0;
+    /// `Scope.TargetInput.RelativePath`
+    pub const SCOPE_TARGET_INPUT_RELATIVE_PATH: u32 = 1;
+    /// `Scope.TargetInput.HomePath`
+    pub const SCOPE_TARGET_INPUT_HOME_PATH: u32 = 2;
+    /// `Scope.RangeAtom.Top`
+    pub const SCOPE_RANGE_ATOM_TOP: u32 = 0;
+    /// `Scope.RangeAtom.Path`
+    pub const SCOPE_RANGE_ATOM_PATH: u32 = 1;
+    /// `Scope.RangeAtom.Host`
+    pub const SCOPE_RANGE_ATOM_HOST: u32 = 2;
+    /// `Scope.RangeAtom.Endpoint`
+    pub const SCOPE_RANGE_ATOM_ENDPOINT: u32 = 3;
+    /// `Scope.Target.Path`
+    pub const SCOPE_TARGET_PATH: u32 = 0;
+    /// `Scope.Target.Host`
+    pub const SCOPE_TARGET_HOST: u32 = 1;
+    /// `Scope.Target.Endpoint`
+    pub const SCOPE_TARGET_ENDPOINT: u32 = 2;
+    /// `Scope.PathPattern.Exact`
+    pub const SCOPE_PATH_PATTERN_EXACT: u32 = 0;
+    /// `Scope.PathPattern.Tree`
+    pub const SCOPE_PATH_PATTERN_TREE: u32 = 1;
+    /// `Scope.NamePattern.Exact`
+    pub const SCOPE_NAME_PATTERN_EXACT: u32 = 0;
+    /// `Scope.NamePattern.One`
+    pub const SCOPE_NAME_PATTERN_ONE: u32 = 1;
+    /// `Scope.NamePattern.Many`
+    pub const SCOPE_NAME_PATTERN_MANY: u32 = 2;
+    /// `Scope.IPFamily.V4`
+    pub const SCOPE_IPFAMILY_V4: u32 = 0;
+    /// `Scope.IPFamily.V6`
+    pub const SCOPE_IPFAMILY_V6: u32 = 1;
+    /// `Scope.IPAddress`
+    pub const SCOPE_IPADDRESS: u32 = 0;
+    /// `Scope.CIDR`
+    pub const SCOPE_CIDR: u32 = 0;
+    /// `Scope.IPPattern.Exact`
+    pub const SCOPE_IPPATTERN_EXACT: u32 = 0;
+    /// `Scope.IPPattern.CIDR`
+    pub const SCOPE_IPPATTERN_CIDR: u32 = 1;
+    /// `Scope.HostTarget.Name`
+    pub const SCOPE_HOST_TARGET_NAME: u32 = 0;
+    /// `Scope.HostTarget.IP`
+    pub const SCOPE_HOST_TARGET_IP: u32 = 1;
+    /// `Scope.HostPattern.Name`
+    pub const SCOPE_HOST_PATTERN_NAME: u32 = 0;
+    /// `Scope.HostPattern.IP`
+    pub const SCOPE_HOST_PATTERN_IP: u32 = 1;
+    /// `Scope.PortRange`
+    pub const SCOPE_PORT_RANGE: u32 = 0;
+    /// `Scope.Endpoint`
+    pub const SCOPE_ENDPOINT: u32 = 0;
+    /// `Scope.EndpointPattern`
+    pub const SCOPE_ENDPOINT_PATTERN: u32 = 0;
+    /// `Scope.ScopeError.At`
+    pub const SCOPE_ERROR_AT: u32 = 6;
+
     /// `Http.RequestCheckError.InvalidUrl`
     pub const REQUEST_CHECK_ERROR_INVALID_URL: u32 = 0;
     /// `Http.RequestCheckError.Scope`
@@ -133,7 +227,7 @@ pub mod tags {
     pub const PAIR: u32 = 0;
     /// `Triple`
     pub const TRIPLE: u32 = 0;
-    /// `IOErrorKind` の構成子（01-09「IO の失敗の種類」の順）
+    /// `IOErrorKind` の構成子（01-09「Kinds of IO failures」の順）
     pub const IO_ERROR_KIND_NOT_FOUND: u32 = 0;
     pub const IO_ERROR_KIND_PERMISSION_DENIED: u32 = 1;
     pub const IO_ERROR_KIND_ALREADY_EXISTS: u32 = 2;
@@ -143,18 +237,18 @@ pub mod tags {
     pub const IO_ERROR_KIND_INVALID_UTF8: u32 = 6;
     pub const IO_ERROR_KIND_INVALID_INPUT: u32 = 7;
     pub const IO_ERROR_KIND_OTHER: u32 = 8;
-    /// `RoundingMode` の構成子（01-05「prelude が定める型」の順）
+    /// `RoundingMode` の構成子（01-05「Types defined by the prelude」の順）
     pub const ROUNDING_MODE_HALF_TO_EVEN: u32 = 0;
     pub const ROUNDING_MODE_HALF_AWAY_FROM_ZERO: u32 = 1;
     pub const ROUNDING_MODE_TOWARD_ZERO: u32 = 2;
     pub const ROUNDING_MODE_TOWARD_NEGATIVE_INFINITY: u32 = 3;
     pub const ROUNDING_MODE_TOWARD_POSITIVE_INFINITY: u32 = 4;
-    /// レコードの構成子（レコードは構成子が一つの型であり、タグは 0。設計書 02-06「脱糖」のレコードの構築）
+    /// レコードの構成子（レコードは構成子が一つの型であり、タグは 0。設計書 02-06「Desugaring」のレコードの構築）
     pub const RECORD: u32 = 0;
-    /// `ByteOrder` の構成子（03-06「Bytes と ByteOrder（初回リリース版）」の順）
+    /// `ByteOrder` の構成子（03-06「Bytes and ByteOrder (first release)」の順）
     pub const BYTE_ORDER_BIG_ENDIAN: u32 = 0;
     pub const BYTE_ORDER_LITTLE_ENDIAN: u32 = 1;
-    /// `NetworkErrorKind` の構成子（01-09「ネットワークの失敗の種類（初回リリース版）」の順）
+    /// `NetworkErrorKind` の構成子（01-09「Kinds of network failures (first release)」の順）
     pub const NETWORK_ERROR_KIND_HOST_NOT_FOUND: u32 = 0;
     pub const NETWORK_ERROR_KIND_CONNECTION_REFUSED: u32 = 1;
     pub const NETWORK_ERROR_KIND_CONNECTION_RESET: u32 = 2;
@@ -187,7 +281,7 @@ use crate::ir::lower_ir::ListEnd;
 use crate::types::Scheme;
 use crate::types::builtin::BuiltinTypeId;
 
-/// 組み込みの表の項目の種類（設計書 02-06「コア IR」）。
+/// 組み込みの表の項目の種類（設計書 02-06「Core IR」）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum EntryKind {
     /// 標準ライブラリのソースで `@builtin` を付けて宣言した関数。型はソースの宣言が与える
@@ -201,7 +295,7 @@ pub enum EntryKind {
     },
     /// `eq[T]`（`negated` が偽）と `ne[T]`（真）
     Equality { negated: bool },
-    /// リストのパターンの内部の項目（02-06「判定の木への変換」）
+    /// リストのパターンの内部の項目（02-06「Lowering to decision trees」）
     ListPattern(ListPatternOp),
     /// ソースに名前を持たない文字列補間の `str_T`
     Interpolation { operand: BuiltinTypeId },
@@ -209,7 +303,7 @@ pub enum EntryKind {
     Format { operand: BuiltinTypeId },
 }
 
-/// リストのパターンの内部の項目（設計書 02-06「下位 IR からコード生成へ渡すもの」）。
+/// リストのパターンの内部の項目（設計書 02-06「Passing lower IR to code generation」）。
 /// どれも実行時エラーを起こさない。範囲の外の位置を受け取ったら `Stop::Internal` を返す（判定の木が長さを
 /// 確かめてから呼ぶので、型検査を通ったプログラムでは起きない）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -222,7 +316,7 @@ pub enum ListPatternOp {
     Slice,
 }
 
-/// 演算子の項目（設計書 01-06「演算子の型付け」、02-07「演算子の移し方」）。
+/// 演算子の項目（設計書 01-06「Operator typing」、02-07「Translating operators」）。
 pub const OPERATORS: &[(OperatorKind, BuiltinTypeId, &str)] = &[
     (OperatorKind::Add, BuiltinTypeId::INTEGER, "%Integer.add"),
     (
@@ -634,7 +728,7 @@ pub const EQUALITY: &str = "%eq";
 /// `ne[T]` の項目の名前。
 pub const INEQUALITY: &str = "%ne";
 
-/// 文字列補間の `str_T` の項目（01-06「演算子の型付け」の補間の型のうち `String` を除くもの）。
+/// 文字列補間の `str_T` の項目（01-06「Operator typing」の補間の型のうち `String` を除くもの）。
 /// ソースに同じ意味の関数があるものはその項目を使い、`Boolean` には内部の項目を置く。
 pub const INTERPOLATION: &[(BuiltinTypeId, &str)] = &[
     (BuiltinTypeId::INTEGER, "Integer.toString"),
@@ -669,13 +763,13 @@ pub const LIST_PATTERN: &[(ListPatternOp, &str)] = &[
     (ListPatternOp::Slice, "%List.slice"),
 ];
 
-/// 専用の命令に移す `@builtin` の関数（02-07「コード生成」の `FORCE`・`UPDATE`）。
+/// 専用の命令に移す `@builtin` の関数（02-07「Code generation」の `FORCE`・`UPDATE`）。
 pub const INTRINSIC_FUNCTIONS: &[(&str, Intrinsic)] = &[
     ("Lazy.force", Intrinsic::Force),
     ("Reference.update", Intrinsic::Update),
 ];
 
-/// 書式付き補間の14基本型と書式化の内部頭（設計書 02-06「書式化の内部頭」）。
+/// 書式付き補間の14基本型と書式化の内部頭（設計書 02-06「Internal formatting heads」）。
 pub const FORMAT: &[(BuiltinTypeId, &str)] = &[
     (BuiltinTypeId::INTEGER, "%Format.Integer"),
     (BuiltinTypeId::INTEGER8, "%Format.Integer8"),
@@ -702,10 +796,16 @@ pub const FORMAT: &[(BuiltinTypeId, &str)] = &[
     (BuiltinTypeId::BOOLEAN, "%Format.Boolean"),
 ];
 
-/// 項目の種類。名前が `%` から始まる項目は上の定数の表から、`Benitoite.` から始まる項目は `EffectOp`、
+/// 操作の束縛を持たず、実行環境から直接発行する IO（設計書 02-09「Fixing path bases and preparing execution」）。
+pub(crate) const IO_BUILTINS_WITHOUT_OPERATION: &[&str] = &["Benitoite.IO.Process.pathBases"];
+
+/// 項目の種類。発行の表にある IO は `Declared`。名前が `%` から始まる項目は上の定数の表から、`Benitoite.` から始まる項目は `EffectOp`、
 /// ほかは `Declared` とする。
 pub fn builtin_kind(id: BuiltinId) -> Option<EntryKind> {
     let decl = builtin_decl(id)?;
+    if IO_BUILTINS_WITHOUT_OPERATION.contains(&decl.name) {
+        return (decl.capability == Capability::Io).then_some(EntryKind::Declared);
+    }
     if decl.name.starts_with("Benitoite.") {
         return (decl.capability == Capability::Io).then_some(EntryKind::EffectOp);
     }
@@ -739,7 +839,7 @@ pub fn builtin_intrinsic(id: BuiltinId) -> Option<Intrinsic> {
     match builtin_kind(id)? {
         EntryKind::Operator { op, operand } => {
             // 新しい幅は通常の呼び出しへ移し、既存の専用命令へ送らない
-            // （設計書 02-07「演算子の移し方」）。
+            // （設計書 02-07「Translating operators」）。
             matches!(
                 operand,
                 BuiltinTypeId::INTEGER
@@ -793,7 +893,7 @@ pub fn list_pattern_builtin(op: ListPatternOp) -> Option<BuiltinId> {
 
 // 標準ソースには書けない範囲変数を、認定した組み込みの対象位置だけへ入れる。
 // 戻り値の型引数の位置と引数の位置を区別し、他の不透明型は書き換えない
-// （設計書 02-05「型とエフェクトの表現」）。
+// （設計書 02-05「Representation of types and effects」）。
 #[derive(Clone, Copy)]
 enum RangePosition {
     Parameter(usize),
@@ -819,6 +919,9 @@ fn builtin_range_positions(id: BuiltinId) -> Option<&'static [(RangePosition, Bu
             Some(&[(RangePosition::Parameter(0), BuiltinTypeId::REQUEST_IN)])
         }
         "Scope.checkPathIn" => Some(&[(RangePosition::ReturnArgument(0), BuiltinTypeId::PATH_IN)]),
+        "Scope.checkPathInAt" => {
+            Some(&[(RangePosition::ReturnArgument(0), BuiltinTypeId::PATH_IN)])
+        }
         "Scope.pathInValue" => Some(&[(RangePosition::Parameter(0), BuiltinTypeId::PATH_IN)]),
         "Scope.widenPathIn" => Some(&[
             (RangePosition::Parameter(0), BuiltinTypeId::PATH_IN),
@@ -855,6 +958,8 @@ pub(crate) fn parameterize_builtin_signature(id: BuiltinId, scheme: &Scheme) -> 
                 Ty::Con(TyCon::Adt(_), args, ix) if ix == &RangeIndex::TOP => {
                     args.get_mut(*position)?
                 }
+                // 標準署名に篩は来ない。来たら表の不整合なので、既存の None で内部診断へ回す。
+                Ty::Refined(_) => return None,
                 Ty::Con(..) | Ty::Fn(_) | Ty::Param(_) | Ty::App(..) | Ty::Rigid { .. } => {
                     return None;
                 }
@@ -1078,10 +1183,107 @@ pub fn builtin_scheme(id: BuiltinId) -> Option<Scheme> {
     builtin_signature_valid(id, &scheme).then_some(scheme)
 }
 
+/// 精密な型が参照する標準の data と構成子の解決済みの束縛。
+pub struct StandardNames {
+    pub option: crate::base::BindingId,
+    pub some: crate::base::BindingId,
+    pub none: crate::base::BindingId,
+}
+
+impl StandardNames {
+    /// 標準の Option の束縛を引く。未読なら `None`（型検査が不具合として報告する）。
+    pub fn from_resolved(resolved: &crate::resolve::ResolveOutput) -> Option<StandardNames> {
+        Some(Self {
+            option: resolved.stdlib("Benitoite.Option.Option")?,
+            some: resolved.stdlib("Benitoite.Option.Some")?,
+            none: resolved.stdlib("Benitoite.Option.None")?,
+        })
+    }
+}
+
+/// 表層で書けない構成子の判定と data の欄を含む組込みの署名。
+/// 採用する側は、篩を外した基がソースの宣言と一致することを確かめる。
+pub fn builtin_precise_scheme(id: BuiltinId, names: &StandardNames) -> Option<Scheme> {
+    use crate::types::builtin::RangeIndex;
+    use crate::types::refine::{BinderName, ConName, FieldRef, Measure, Pred, Sort, Term, TermVar};
+    use crate::types::{EffectSet, ParamKind, Ty, TyCon, TypeParamInfo};
+
+    let tail = match builtin_decl(id)?.name {
+        "List.head" => false,
+        "List.tail" => true,
+        _ => return None,
+    };
+    let list = Ty::Con(
+        TyCon::Builtin(BuiltinTypeId::LIST),
+        vec![Ty::Param(0)],
+        RangeIndex::TOP,
+    );
+    let result = Term::Var(TermVar::Bound(0));
+    let length = Term::Measure(Measure::ListLength, Box::new(Term::Var(TermVar::Bound(1))));
+    let head = Pred::Or(
+        Box::new(Pred::Not(Box::new(Pred::ConstructorIs {
+            value: result.clone(),
+            constructor: ConName::declared(names.none),
+        }))),
+        Box::new(Pred::Eq(length.clone(), Term::Integer(0))),
+    );
+    let pred = if tail {
+        Pred::and(
+            head,
+            Pred::Or(
+                Box::new(Pred::Not(Box::new(Pred::ConstructorIs {
+                    value: result.clone(),
+                    constructor: ConName::declared(names.some),
+                }))),
+                Box::new(Pred::Eq(
+                    Term::Measure(
+                        Measure::ListLength,
+                        Box::new(Term::Field(
+                            FieldRef {
+                                owner: names.option,
+                                constructor: names.some,
+                                position: 0,
+                                result: Sort::List,
+                            },
+                            Box::new(result),
+                        )),
+                    ),
+                    Term::Add(Box::new(length), Box::new(Term::Integer(-1))),
+                )),
+            ),
+        )
+    } else {
+        head
+    };
+    Some(Scheme {
+        param_names: vec![parameter_names::XS.into()],
+        type_params: vec![TypeParamInfo {
+            name: "T".into(),
+            kind: ParamKind::Value,
+            builtin: None,
+        }],
+        effect_params: vec![],
+        no_fail: vec![],
+        class_constraints: vec![],
+        params: vec![list.clone()],
+        ret: Ty::refined(
+            Ty::Con(
+                TyCon::Adt(names.option),
+                vec![if tail { list } else { Ty::Param(0) }],
+                RangeIndex::TOP,
+            ),
+            BinderName("result".into()),
+            pred,
+        ),
+        effects: EffectSet::empty(),
+        wrote_io_all: false,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     // 登録した項目の番号・権限・宣言の型を、名前解決と脱糖・コード生成が引く契約を確かめる
-    // （設計書 02-04「標準ライブラリのソースの持ち方」）。
+    // （設計書 02-04「Storing standard library source」）。
     // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
     #![allow(
         clippy::unwrap_used,
@@ -1103,12 +1305,292 @@ mod tests {
     }
 
     #[test]
+    fn precise_scheme_bases_match_declarations() {
+        let (load, mut resolved, _) = crate::resolve::test_support::resolve_files(&[(
+            "main.bnt",
+            "function main() -> Unit\n  ()\nend function",
+        )]);
+        assert!(load.diagnostics.is_empty(), "{:?}", load.diagnostics);
+        assert!(
+            resolved.diagnostics.is_empty(),
+            "{:?}",
+            resolved.diagnostics
+        );
+        let names = StandardNames::from_resolved(&resolved).unwrap();
+        // 実際の .bnt の宣言を通常の関数として読むことで、精密な表の採用前の
+        // scheme を公開の型検査の入口から得る。表の出力同士は比較しない。
+        for name in ["Benitoite.List.head", "Benitoite.List.tail"] {
+            let binding = resolved.stdlib(name).unwrap();
+            let mut definition = resolved.bindings.get(binding).unwrap().clone();
+            definition.kind = crate::resolve::BindingKind::Fn;
+            resolved.bindings.insert(binding, definition);
+        }
+        let (out, diagnostics) =
+            crate::typeck::typecheck(&load.modules, &load.asts, &load.sources, &resolved, false);
+        assert!(diagnostics.is_empty(), "{diagnostics:#?}");
+        let mut found = Vec::new();
+        for decl in super::super::funcs::PARTS
+            .iter()
+            .flat_map(|part| part.iter())
+        {
+            let id = lookup_builtin(decl.name).unwrap();
+            if let Some(mut precise) = builtin_precise_scheme(id, &names) {
+                precise.ret = precise.ret.erase_refinements();
+                let binding = resolved
+                    .stdlib(&format!("Benitoite.{}", decl.name))
+                    .unwrap();
+                assert_eq!(Some(&precise), out.decl_types.get(binding), "{}", decl.name);
+                found.push(decl.name);
+            }
+        }
+        assert_eq!(found, ["List.head", "List.tail"]);
+        // Lean: StandardHeadTail.builtins.sig。表の外の組込みに精密な行を足さない。
+        assert!(builtin_precise_scheme(lookup_builtin("List.append").unwrap(), &names).is_none());
+        assert!(builtin_precise_scheme(BuiltinId(u16::MAX), &names).is_none());
+    }
+
+    // 標準ソースを解決した構成子と本体のタグを照合し、欄を読む側の取り違えを防ぐ。
+    #[test]
+    fn scope_error_tags_match_declaration_order() {
+        use crate::pipeline::{self, CheckOptions};
+        use crate::resolve::BindingKind;
+        let checked = pipeline::check_text(
+            "scope-tags.bnt",
+            b"import Benitoite.Unofficial.Scope\n",
+            CheckOptions {
+                require_main: false,
+                deny_warnings: false,
+            },
+        );
+        assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
+        let resolved = checked.program.unwrap().resolved;
+        for (name, tag) in [
+            (
+                "Scope.ScopeError.InvalidPattern",
+                tags::SCOPE_ERROR_INVALID_PATTERN,
+            ),
+            (
+                "Scope.ScopeError.InvalidTarget",
+                tags::SCOPE_ERROR_INVALID_TARGET,
+            ),
+            (
+                "Scope.ScopeError.InvalidPortRange",
+                tags::SCOPE_ERROR_INVALID_PORT_RANGE,
+            ),
+            (
+                "Scope.ScopeError.InvalidPort",
+                tags::SCOPE_ERROR_INVALID_PORT,
+            ),
+            (
+                "Scope.ScopeError.OutsideScope",
+                tags::SCOPE_ERROR_OUTSIDE_SCOPE,
+            ),
+            (
+                "Scope.ScopeError.PortOutsideScope",
+                tags::SCOPE_ERROR_PORT_OUTSIDE_SCOPE,
+            ),
+            ("Scope.AtDetail", tags::SCOPE_AT_DETAIL),
+            ("Scope.AtInput.Text", tags::SCOPE_AT_INPUT_TEXT),
+            ("Scope.AtInput.Pattern", tags::SCOPE_AT_INPUT_PATTERN),
+            ("Scope.PathBase.Root", tags::SCOPE_PATH_BASE_ROOT),
+            ("Scope.PathBase.Cwd", tags::SCOPE_PATH_BASE_CWD),
+            ("Scope.PathBase.Home", tags::SCOPE_PATH_BASE_HOME),
+            ("Scope.PathBase.Work", tags::SCOPE_PATH_BASE_WORK),
+            ("Scope.PathBase.Tmp", tags::SCOPE_PATH_BASE_TMP),
+            ("Scope.AtFailure.Unbound", tags::SCOPE_AT_FAILURE_UNBOUND),
+            (
+                "Scope.AtFailure.SecretsUnbound",
+                tags::SCOPE_AT_FAILURE_SECRETS_UNBOUND,
+            ),
+            (
+                "Scope.AtFailure.InvalidPattern",
+                tags::SCOPE_AT_FAILURE_INVALID_PATTERN,
+            ),
+            (
+                "Scope.AtFailure.InvalidTarget",
+                tags::SCOPE_AT_FAILURE_INVALID_TARGET,
+            ),
+            (
+                "Scope.AtFailure.DynamicCondition",
+                tags::SCOPE_AT_FAILURE_DYNAMIC_CONDITION,
+            ),
+            (
+                "Scope.AtFailure.StaticIndex",
+                tags::SCOPE_AT_FAILURE_STATIC_INDEX,
+            ),
+            (
+                "Scope.RangeExpression.Absolute",
+                tags::SCOPE_RANGE_EXPRESSION_ABSOLUTE,
+            ),
+            (
+                "Scope.RangeExpression.Based",
+                tags::SCOPE_RANGE_EXPRESSION_BASED,
+            ),
+            (
+                "Scope.RangeExpression.Secrets",
+                tags::SCOPE_RANGE_EXPRESSION_SECRETS,
+            ),
+            (
+                "Scope.TargetInput.Absolute",
+                tags::SCOPE_TARGET_INPUT_ABSOLUTE,
+            ),
+            (
+                "Scope.TargetInput.RelativePath",
+                tags::SCOPE_TARGET_INPUT_RELATIVE_PATH,
+            ),
+            (
+                "Scope.TargetInput.HomePath",
+                tags::SCOPE_TARGET_INPUT_HOME_PATH,
+            ),
+            ("Scope.RangeAtom.Top", tags::SCOPE_RANGE_ATOM_TOP),
+            ("Scope.RangeAtom.Path", tags::SCOPE_RANGE_ATOM_PATH),
+            ("Scope.RangeAtom.Host", tags::SCOPE_RANGE_ATOM_HOST),
+            ("Scope.RangeAtom.Endpoint", tags::SCOPE_RANGE_ATOM_ENDPOINT),
+            ("Scope.Target.Path", tags::SCOPE_TARGET_PATH),
+            ("Scope.Target.Host", tags::SCOPE_TARGET_HOST),
+            ("Scope.Target.Endpoint", tags::SCOPE_TARGET_ENDPOINT),
+            ("Scope.PathPattern.Exact", tags::SCOPE_PATH_PATTERN_EXACT),
+            ("Scope.PathPattern.Tree", tags::SCOPE_PATH_PATTERN_TREE),
+            ("Scope.NamePattern.Exact", tags::SCOPE_NAME_PATTERN_EXACT),
+            ("Scope.NamePattern.One", tags::SCOPE_NAME_PATTERN_ONE),
+            ("Scope.NamePattern.Many", tags::SCOPE_NAME_PATTERN_MANY),
+            ("Scope.IPFamily.V4", tags::SCOPE_IPFAMILY_V4),
+            ("Scope.IPFamily.V6", tags::SCOPE_IPFAMILY_V6),
+            ("Scope.IPAddress", tags::SCOPE_IPADDRESS),
+            ("Scope.CIDR", tags::SCOPE_CIDR),
+            ("Scope.IPPattern.Exact", tags::SCOPE_IPPATTERN_EXACT),
+            ("Scope.IPPattern.CIDR", tags::SCOPE_IPPATTERN_CIDR),
+            ("Scope.HostTarget.Name", tags::SCOPE_HOST_TARGET_NAME),
+            ("Scope.HostTarget.IP", tags::SCOPE_HOST_TARGET_IP),
+            ("Scope.HostPattern.Name", tags::SCOPE_HOST_PATTERN_NAME),
+            ("Scope.HostPattern.IP", tags::SCOPE_HOST_PATTERN_IP),
+            ("Scope.PortRange", tags::SCOPE_PORT_RANGE),
+            ("Scope.Endpoint", tags::SCOPE_ENDPOINT),
+            ("Scope.EndpointPattern", tags::SCOPE_ENDPOINT_PATTERN),
+            ("Scope.ScopeError.At", tags::SCOPE_ERROR_AT),
+        ] {
+            let id = resolved.stdlib(&format!("Benitoite.{name}")).expect(name);
+            let kind = resolved.bindings.get(id).unwrap().kind;
+            let actual = if let BindingKind::Ctor { tag, .. } = kind {
+                Some(tag)
+            } else if matches!(kind, BindingKind::Record) {
+                Some(tags::RECORD)
+            } else {
+                None
+            };
+            assert_eq!(actual, Some(tag), "{name}");
+        }
+    }
+
+    fn range_positioned_builtin_schemes() -> Vec<(&'static str, Scheme)> {
+        let (_, resolved, out, diagnostics) = crate::typeck::test_support::check_files(
+            &[(
+                "inventory.bnt",
+                "import Benitoite.Unofficial.Scope\nimport Benitoite.Unofficial.IO.File\nimport Benitoite.Unofficial.Network.Http\n",
+            )],
+            false,
+        );
+        assert!(
+            !diagnostics.iter().any(crate::diag::Diagnostic::is_error),
+            "{diagnostics:#?}"
+        );
+        let mut found = Vec::new();
+        for decl in super::super::funcs::PARTS
+            .iter()
+            .flat_map(|part| part.iter())
+        {
+            let id = lookup_builtin(decl.name).unwrap();
+            if builtin_range_positions(id).unwrap().is_empty() {
+                continue;
+            }
+            let name = if decl.name.starts_with("Benitoite.") {
+                decl.name.to_owned()
+            } else if decl.name.starts_with("Http.") {
+                format!("Benitoite.Network.{}", decl.name)
+            } else {
+                format!("Benitoite.{}", decl.name)
+            };
+            let binding = resolved
+                .stdlib(&name)
+                .unwrap_or_else(|| panic!("missing {name}"));
+            let scheme = out.decl_types.get(binding).unwrap();
+            let signature = builtin_range_signature(id).unwrap();
+            assert!(builtin_signature_valid(id, scheme), "{name}: {scheme:?}");
+            assert_eq!(
+                out.range_signatures.get(binding),
+                Some(&signature),
+                "{name}"
+            );
+            found.push((decl.name, scheme.clone()));
+        }
+        found
+    }
+
+    // 範囲位置の登録は署名の具体化を左右する。登録された全入口を実際の標準宣言と照合する。
+    #[test]
+    fn range_positioned_builtins_are_inventoried() {
+        use crate::types::signature::RangeAdmission;
+        let mut found = range_positioned_builtin_schemes()
+            .into_iter()
+            .map(|(name, _)| name)
+            .collect::<Vec<_>>();
+        // 範囲を値の引数から得る公開の組み込みを名前で照合する。件数が同じ別の入口への置き換えも検出する。
+        let mut expected = [
+            "Benitoite.IO.File.readTextIn",
+            "Benitoite.IO.File.readBytesIn",
+            "Benitoite.IO.File.writeTextIn",
+            "Benitoite.IO.File.appendTextIn",
+            "Benitoite.IO.File.writeBytesIn",
+            "Benitoite.IO.File.appendBytesIn",
+            "Benitoite.Network.Http.sendIn",
+            "Scope.checkPathIn",
+            "Scope.pathInValue",
+            "Scope.widenPathIn",
+            "Http.checkRequestIn",
+            "Http.requestInValue",
+            "Http.widenRequestIn",
+            "Scope.checkPathInAt",
+        ];
+        found.sort_unstable();
+        expected.sort_unstable();
+        assert_eq!(found, expected);
+        let at = lookup_builtin("Scope.checkPathInAt").unwrap();
+        assert!(matches!(
+            builtin_range_positions(at),
+            Some([(RangePosition::ReturnArgument(0), BuiltinTypeId::PATH_IN)])
+        ));
+        assert_eq!(
+            builtin_range_signature(at).unwrap().admission,
+            RangeAdmission::Any
+        );
+        // 範囲位置を持たない標準宣言へ、範囲変数を誤って導入しない。
+        let plain = lookup_builtin("Scope.checkPath").unwrap();
+        assert!(builtin_range_signature(plain).unwrap().kinds.is_empty());
+    }
+
+    #[test]
+    fn range_positioned_builtins_have_no_type_arguments() {
+        // 範囲を値の引数から得る組み込みは、範囲だけを具体化すれば呼び出せる。型引数を要しないことを確かめる。
+        let schemes = range_positioned_builtin_schemes();
+        assert_eq!(schemes.len(), 14);
+        for (name, scheme) in schemes {
+            assert!(scheme.type_params.is_empty(), "{name}: {scheme:?}");
+            assert!(scheme.effect_params.is_empty(), "{name}: {scheme:?}");
+        }
+    }
+
+    #[test]
     fn table_names_parts_capabilities_and_schemes_are_consistent() {
         let lengths = [
-            43, 15, 9, 5, 18, 1, 9, 8, 18, 3, 3, 2, 4, 1, 5, 2, 2, 6, 6, 2, 2, 4, 7, 2, 7, 7, 2,
+            43, 15, 15, 5, 19, 1, 9, 8, 19, 4, 3, 2, 4, 1, 5, 2, 2, 6, 6, 2, 2, 4, 7, 2, 7, 7, 2,
             16, 2, 2, 3, 2, 13, 6, 3, 9, 10, 3, 12, 5, 11, 4, 1, 7, 1, 1, 18, 15, 5, 35, 45, 11,
-            11, 39, 6, 4, 6, 14, 3, 6, 1,
+            16, 39, 8, 4, 6, 14, 3, 6, 1, 1, 1, 1,
         ];
+        // `Builtins.CoreAssumptions.pathBases_membership`: 発行だけを操作なしの IO にする。
+        assert_eq!(
+            IO_BUILTINS_WITHOUT_OPERATION,
+            ["Benitoite.IO.Process.pathBases"]
+        );
         assert_eq!(
             super::super::funcs::PARTS
                 .iter()
@@ -1193,12 +1675,17 @@ mod tests {
             }
             assert_eq!(
                 matches!(kind, EntryKind::Declared),
-                !decl.name.starts_with('%') && !decl.name.starts_with("Benitoite.")
+                (!decl.name.starts_with('%') && !decl.name.starts_with("Benitoite."))
+                    || IO_BUILTINS_WITHOUT_OPERATION.contains(&decl.name)
             );
         }
-        assert_eq!(lengths.len(), 61);
-        assert_eq!(names.len(), 523);
-        assert_eq!(capabilities, [441, 16, 66]);
+        assert_eq!(lengths.len(), 64);
+        assert_eq!(names.len(), 542);
+        assert_eq!(capabilities, [459, 16, 67]);
+        assert_eq!(
+            lookup_builtin("Benitoite.IO.Process.pathBases"),
+            Some(BuiltinId(539))
+        );
         assert!(lookup_builtin("missing.name").is_none());
         let invalid = BuiltinId(u16::MAX);
         assert!(builtin_decl(invalid).is_none());

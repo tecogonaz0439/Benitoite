@@ -1,4 +1,4 @@
-//! 初回リリース版の段別の時間と回収の費用を測る（設計書 07-02「測る項目」）。
+//! 初回リリース版の段別の時間と回収の費用を測る（設計書 07-02「Metrics」）。
 //! 開発用の例なので、文言を `text` にまとめる規約は対象外とする。lint は処理系と同じである。
 
 use std::path::Path;
@@ -170,7 +170,8 @@ fn execute() -> Result<u8, String> {
     let core = pipeline::desugar_checked(&program).map_err(|e| format!("{e:?}"))?;
     let desugar_nanos = lowering.elapsed().as_nanos();
     let compiling = Instant::now();
-    let compiled = pipeline::compile(&core, checked.sources).map_err(|e| format!("{e:?}"))?;
+    let compiled = pipeline::compile(&core, checked.sources, &program.types.narrowed)
+        .map_err(|e| format!("{e:?}"))?;
     let compile_nanos = compiling.elapsed().as_nanos();
     let entry = pipeline::entry_spec(path).map_err(|e| format!("{e:?}"))?;
     let input = run::run_input(

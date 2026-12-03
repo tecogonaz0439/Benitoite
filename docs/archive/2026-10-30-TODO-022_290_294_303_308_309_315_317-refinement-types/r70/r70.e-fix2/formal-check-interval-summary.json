@@ -1,0 +1,169 @@
+{
+  "exit": 0,
+  "report": {
+    "bytes": 67106,
+    "sha256": "0622cfb8eb7703fcab3681a1effaf73f87841344267c59807d4b0b7b24e17d11"
+  },
+  "rust": {
+    "status": "accepted"
+  },
+  "lean": {
+    "status": "accepted",
+    "reason": null,
+    "result": {
+      "ok": true
+    },
+    "proofExchange": {
+      "stage": "rechecked",
+      "round": 1,
+      "nextRound": null,
+      "basis": {
+        "builtinsSha256": "5bcb41843c96b6ebe2d0b3c75774bd7b0b218bcc32a8d9b6ba2d8416c03a5da6",
+        "corpusSha256": "555768500b7c089740b62eb0c9e733d3c79254d3d076471658157889d5bb523d",
+        "entry": {
+          "mode": "program",
+          "target": null,
+          "variant": "original"
+        },
+        "key": {
+          "group": "formal-check",
+          "input": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r70/r70.24/sources/disequality-10.bnt",
+          "kind": "program",
+          "name": null
+        },
+        "proofMultiplier": 10,
+        "proofSteps": {
+          "source": "--proof-steps",
+          "value": 100000
+        },
+        "stdlibSha256": "1f321b6a312b795121b66321b557ac71506c96ccd1308267df5eb9b9de51d44f"
+      },
+      "rejectedCertificates": [],
+      "aboveProductionLimit": [],
+      "comparisonLimitExceeded": []
+    }
+  },
+  "proof": {
+    "leanTimeoutSeconds": 60,
+    "maxRounds": 2,
+    "multiplier": 10,
+    "steps": 100000,
+    "rounds": [
+      {
+        "queryCount": 6,
+        "responseCount": 6,
+        "responseSummaries": [
+          {
+            "candidate": {
+              "bindingMode": "related",
+              "closeValues": true,
+              "operatorRelations": true
+            },
+            "index": 0,
+            "path": [
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            "reason": null,
+            "status": "proved",
+            "usedOperations": 27937
+          },
+          {
+            "candidate": {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": true
+            },
+            "index": 0,
+            "path": [
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            "reason": null,
+            "status": "proved",
+            "usedOperations": 27937
+          },
+          {
+            "candidate": {
+              "bindingMode": "ordinary",
+              "closeValues": true,
+              "operatorRelations": true
+            },
+            "index": 0,
+            "path": [
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            "reason": null,
+            "status": "proved",
+            "usedOperations": 27937
+          },
+          {
+            "candidate": {
+              "bindingMode": "related",
+              "closeValues": true,
+              "operatorRelations": false
+            },
+            "index": 0,
+            "path": [
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            "reason": null,
+            "status": "proved",
+            "usedOperations": 27937
+          },
+          {
+            "candidate": {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": false
+            },
+            "index": 0,
+            "path": [
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            "reason": null,
+            "status": "proved",
+            "usedOperations": 27937
+          },
+          {
+            "candidate": {
+              "bindingMode": "ordinary",
+              "closeValues": true,
+              "operatorRelations": false
+            },
+            "index": 0,
+            "path": [
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            "reason": null,
+            "status": "proved",
+            "usedOperations": 27937
+          }
+        ],
+        "round": 1
+      }
+    ]
+  }
+}

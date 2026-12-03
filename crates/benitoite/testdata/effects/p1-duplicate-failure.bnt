@@ -1,4 +1,4 @@
-// spec: 01-07 型付きの失敗
+// spec: 01-07 Typed failures
 import Benitoite.Unofficial.Failure
 function duplicate() -> Unit uses Failure.Fail[String], Failure.Fail[String]
   ()

@@ -1,4 +1,4 @@
-//! 実 Host の容量・snapshot・予約失敗と根を確かめる（設計書 02-09「構築器の物理バッファ」）。
+//! 実 Host の容量・snapshot・予約失敗と根を確かめる（設計書 02-09「Physical buffers of builders」）。
 
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」）。
 #![allow(

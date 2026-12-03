@@ -1,0 +1,145 @@
+== plan: level work against a834167d48e776945b57e18cf59f5b3e9cb7e437 (changed files not classified) (partial selection: --only tests_related,source_rules,skill_generated,spec_tally)
+   [tests_related] because of --only (estimate: target dependent)
+      command: cargo test -p benitoite --test refinement_domains --test runtime_builtins --test stdlib_doc_examples --test skill_docs --test skill_examples --test named_arguments --test random_programs
+   [source_rules] because of --only (estimate: seconds)
+      command: check_placeholder_allows
+      command: check_unsafe_allows
+   [skill_generated] because of --only (estimate: seconds to a few min)
+      command: cargo run -q -p benitoite --example gen_skill (compare git status --porcelain before/after for crates/benitoite/skill and crates/benitoite/src/cli/tools/skill/bundle.rs)
+   [spec_tally] because of --only (estimate: seconds to a few min)
+      command: python3 tools/spec-coverage/spec_coverage.py --self-test
+      command: python3 tools/spec-coverage/spec_coverage.py
+   later: stage checks named connections; change covers full regression; release checks the candidate
+== tests_related
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running tests/named_arguments.rs (target/debug/deps/named_arguments-c4f6eac2e70c8011)
+
+running 22 tests
+test deferred_list_elements_determine_named_callback_contracts ... ok
+test known_local_values_and_explicit_higher_order_contracts_keep_their_names ... ok
+test final_higher_order_contracts_preserve_parameter_order ... ok
+test builders_require_import_in_the_using_module ... ok
+test class_implementations_require_declaration_names_in_order ... ok
+test nested_dictionary_arguments_wait_for_numeric_defaulting ... ok
+test constructor_function_values_and_direct_holes_keep_the_original_parameter_names ... ok
+test positional_callbacks_preserve_core_contracts ... ok
+test named_partial_application_keeps_return_try_and_resume_inside_its_lambda ... ok
+test new_contract_boundaries_check_implementations_in_imported_modules ... ok
+test record_syntax_checks_constructor_kind_and_keeps_real_record_errors ... ok
+test unresolved_contracts_suppress_dependent_class_ambiguity_and_keep_child_errors ... ok
+test final_call_rules_reject_positional_arguments_in_all_three_paths ... ok
+test unresolved_special_calls_explain_where_to_put_the_contract ... ok
+test block_expressions_preserve_scope_effects_and_escape_diagnostics ... ok
+test ordinary_named_calls_report_exact_causes_at_the_public_boundary ... ok
+test unresolved_contracts_wait_for_the_same_body_and_never_invent_names ... ok
+test operations_use_declared_names_and_handlers_bind_independent_local_names ... ok
+test binary_traits_preserve_error_types_kinds_and_callback_names ... ok
+test named_holes_and_pipe_insertion_keep_exact_contracts_and_causes ... ok
+test string_builders_keep_second_class_values_and_capture_boundaries ... ok
+test list_and_bytes_builders_keep_types_and_boundaries ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.18s
+
+     Running tests/random_programs.rs (target/debug/deps/random_programs-cd8f6c49a4af673a)
+
+running 7 tests
+test shared_bridge_values_are_compared_with_small_observations ... ok
+test row_fallback_preserves_guard_alternatives_and_list_bindings ... ok
+test shared_decisions_execute_previous_exponential_cases ... ok
+test seed_reproduces_source ... ok
+test detects_and_shrinks_changed_output ... ok
+test constrained_operation_call_forms_differential ... ok
+test random_differential has been running for over 60 seconds
+test random_differential ... FAILED
+
+failures:
+
+---- random_differential stdout ----
+seed: 27
+failure: check failed: [Diagnostic { kind: Check, severity: Error, code: Some(E0474), message: "the refinement condition is not satisfied", primary: Some(Label { span: Span { file: FileId(0), start: BytePos(679), end: BytePos(799) }, text: "" }), secondary: [], notes: [], helps: [], trace: None, task_origins: [], waiting: [], backtrace: None }]
+original source:
+import Benitoite.Unofficial.IO.Console
+const fixed: Integer = (-30) + 7
+effect Ask
+  function ask(value: Integer) -> Integer
+end effect
+function errorResult(text: String) -> Result[Integer, String] return Result.Error(text) end function
+function makeIdentity() -> function(value: Integer) -> Integer
+ return lambda(value: Integer) -> Integer return value end lambda
+end function
+function main() -> Unit uses Console.Write
+bind v1: String <- Integer.toString((if (-20 <> 27) then
+fixed
+else
+(match errorResult("empty") with
+case Result.Ok(v0) -> v0
+case Result.Error(_) -> -1
+end match)
+end if))
+Console.writeLine("${v1}")
+bind v6: List[Integer] <- [List.length([-6, 19, -27]), ..[(makeIdentity())(-24), (match errorResult("empty") with
+case Result.Ok(v5) -> v5
+case Result.Error(_) -> -1
+end match)]]
+Console.writeLine("[" + String.join(xs: List.map(xs: v6, f: lambda(value) return Integer.toString(value) end lambda), separator: ",") + "]")
+bind v17: Integer <- handle
+bind v14 <- ask(3)
+(handle
+bind v11 <- ask(3)
+(handle
+bind answer <- ask((-15 mod 6))
+answer + List.length([32, 13, -24])
+with
+case ask(v9) ->
+bind v10 <- resume(v9 + 3)
+v10 + 3
+end handle) + v11
+with
+case ask(v12) ->
+bind v13 <- resume(v12 + 3)
+v13 + 3
+end handle) + v14
+with
+case ask(v15) ->
+bind v16 <- resume(v15 + 3)
+v16 + 3
+end handle
+Console.writeLine("${v17}")
+end function
+
+minimized source:
+import Benitoite.Unofficial.IO.Console
+
+
+function errorResult(text: String) -> Result[Integer, String] return Result.Error(text) end function
+function makeIdentity() -> function(value: Integer) -> Integer
+ return lambda(value: Integer) -> Integer return value end lambda
+end function
+function main() -> Unit uses Console.Write
+
+
+bind v6: List[Integer] <- [List.length([-6, 19, -27]), ..[(makeIdentity())(-24), (match errorResult("empty") with
+case Result.Ok(v5) -> v5
+case Result.Error(_) -> -1
+end match)]]
+
+
+
+end function
+
+programs: 300, counterexamples: 1, elapsed: 61.052176833s, per program: 203.507256ms, gc-stress: false, coverage: {"alternative": 114, "bind-pattern": 51, "boolean": 1105, "closure": 151, "constant": 185, "data": 521, "dictionary": 22, "division-zero": 11, "force": 178, "function": 202, "guard": 114, "handler-state": 85, "if": 563, "integer": 2255, "lambda": 230, "lazy": 183, "list": 592, "list-pattern": 114, "match": 511, "nested-handle": 86, "no-resume": 31, "non-tail-resume": 24, "option": 724, "overflow": 11, "pair": 104, "range": 114, "record": 275, "record-update": 90, "recursion": 129, "reference-get": 129, "reference-new": 44, "reference-set": 129, "reference-update": 44, "result": 335, "string": 590, "tail-resume": 42, "trait": 22, "triple": 112, "try-option": 51, "try-result": 51}
+
+thread 'random_differential' (1585131) panicked at crates/benitoite/tests/random_programs.rs:216:5:
+assertion `left == right` failed: random differential counterexamples reported above
+  left: 1
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    random_differential
+
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 61.05s
+
+error: test failed, to rerun pass `-p benitoite --test random_programs`
+FAILED: tests_related

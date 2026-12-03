@@ -1,0 +1,255 @@
+[
+  {
+    "id": "O124/s8-negative-outside",
+    "classification": "automatic_derivation_error",
+    "reason": "固定票は拒否。抽出器が説明内の「受理例」またはリンクの「受理の変化」を先に拾ってexit0を凍結した。生出力の符号と位置は票本文どおり。",
+    "fixed_text": "新しい入力の期待（候補の実行の前に固定）。拒否。先頭エラーは `E0447`。主位置は `main.bnt` の `128s8`（[50,55)）。 01-04「Integer」の直接の単項マイナスだけを例外とする規則。同じ幅の受理例の最小値と比較する。",
+    "observed_exit": 2,
+    "observation_sha256": {
+      "stdout": "35e0b32c5f2a280b776617c696c38d663584c01ef6f2e6b3bbf6102ae53b06f5",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "id": "O124/s16-negative-outside",
+    "classification": "automatic_derivation_error",
+    "reason": "固定票は拒否。抽出器が説明内の「受理例」またはリンクの「受理の変化」を先に拾ってexit0を凍結した。生出力の符号と位置は票本文どおり。",
+    "fixed_text": "新しい入力の期待（候補の実行の前に固定）。拒否。先頭エラーは `E0447`。主位置は `main.bnt` の `32768s16`（[51,59)）。 01-04「Integer」の直接の単項マイナスだけを例外とする規則。同じ幅の受理例の最小値と比較する。",
+    "observed_exit": 2,
+    "observation_sha256": {
+      "stdout": "e6c6998fdef298ac1a6d622352e92ef80da66e094ecdf437fafea9bd70c6f87a",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "id": "O124/s32-negative-outside",
+    "classification": "automatic_derivation_error",
+    "reason": "固定票は拒否。抽出器が説明内の「受理例」またはリンクの「受理の変化」を先に拾ってexit0を凍結した。生出力の符号と位置は票本文どおり。",
+    "fixed_text": "新しい入力の期待（候補の実行の前に固定）。拒否。先頭エラーは `E0447`。主位置は `main.bnt` の `2147483648s32`（[51,64)）。 01-04「Integer」の直接の単項マイナスだけを例外とする規則。同じ幅の受理例の最小値と比較する。",
+    "observed_exit": 2,
+    "observation_sha256": {
+      "stdout": "1d34e5adcf1876d0f90417a60af09a8419da4a5f93dd8c2b5e71697d189c2d7b",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "id": "O124/s64-negative-outside",
+    "classification": "automatic_derivation_error",
+    "reason": "固定票は拒否。抽出器が説明内の「受理例」またはリンクの「受理の変化」を先に拾ってexit0を凍結した。生出力の符号と位置は票本文どおり。",
+    "fixed_text": "新しい入力の期待（候補の実行の前に固定）。拒否。先頭エラーは `E0408`。主位置は `main.bnt` の `9223372036854775808s64`（[51,73)）。 01-04「Integer」の直接の単項マイナスだけを例外とする規則。同じ幅の受理例の最小値と比較する。 [02-10「Internal representation of diagnostics」](../../design/02-impl/02-10-diagnostics.md#internal-representation-of-diagnostics) の規則では、括弧内の `s64` リテラルだけを指す。 実装の読み取り（[typeck/generate.rs](../../../crates/benitoite/src/typeck/generate.rs) の `unary` と `literal` による E0408 とその主位置）。",
+    "observed_exit": 2,
+    "observation_sha256": {
+      "stdout": "b87eff76c8d52ce6d6e013b9590b7d919f58ad34cdc0d90d4b9d18e5372a841b",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "id": "O145/check-0",
+    "classification": "automatic_derivation_error",
+    "reason": "票はstatus usageErrorを明記。比較器は「使用法」の文字が無いことから終了2をcheckErrorと決め打ちした。実測はusageError/complete falseで本文どおり。",
+    "fixed_text": "終了 2、型検査・実行なし。stdout の単一報告の status は usageError、stderr 空。診断のソース位置・型・効果・上限は対象外（引数で停止）。",
+    "observed_exit": 2,
+    "observation_sha256": {
+      "stdout": "84acc961f96ac79111d32289cc90701c7e5f5889be7508123e488ace4f28dcf3",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "id": "O145/check-no",
+    "classification": "automatic_derivation_error",
+    "reason": "票はstatus usageErrorを明記。比較器は「使用法」の文字が無いことから終了2をcheckErrorと決め打ちした。実測はusageError/complete falseで本文どおり。",
+    "fixed_text": "終了 2、型検査・実行なし。stdout の単一報告の status は usageError、stderr 空。診断のソース位置・型・効果・上限は対象外（引数で停止）。",
+    "observed_exit": 2,
+    "observation_sha256": {
+      "stdout": "b2e97d980765ce74b87b96a46dea05fd4d859de6b71f6c6db6706a4dd8aed142",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "id": "O145/check-18446744073709551616",
+    "classification": "automatic_derivation_error",
+    "reason": "票はstatus usageErrorを明記。比較器は「使用法」の文字が無いことから終了2をcheckErrorと決め打ちした。実測はusageError/complete falseで本文どおり。",
+    "fixed_text": "終了 2、型検査・実行なし。stdout の単一報告の status は usageError、stderr 空。診断のソース位置・型・効果・上限は対象外（引数で停止）。",
+    "observed_exit": 2,
+    "observation_sha256": {
+      "stdout": "a3229c7afcbe8302db33a3cd37dc097d0db19de45ff5c5bbe5b8b22f59d74973",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "id": "O145/test-0",
+    "classification": "automatic_derivation_error",
+    "reason": "票はstatus usageErrorを明記。比較器は「使用法」の文字が無いことから終了2をcheckErrorと決め打ちした。実測はusageError/complete falseで本文どおり。",
+    "fixed_text": "終了 2、型検査・実行なし。stdout の単一報告の status は usageError、stderr 空。診断のソース位置・型・効果・上限は対象外（引数で停止）。",
+    "observed_exit": 2,
+    "observation_sha256": {
+      "stdout": "d471334fcd06c897f1a27a8ba5503b7f7760d466bcef27fd8f329e319df49b56",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "id": "O145/test-no",
+    "classification": "automatic_derivation_error",
+    "reason": "票はstatus usageErrorを明記。比較器は「使用法」の文字が無いことから終了2をcheckErrorと決め打ちした。実測はusageError/complete falseで本文どおり。",
+    "fixed_text": "終了 2、型検査・実行なし。stdout の単一報告の status は usageError、stderr 空。診断のソース位置・型・効果・上限は対象外（引数で停止）。",
+    "observed_exit": 2,
+    "observation_sha256": {
+      "stdout": "825750a492689c8ab6e1c293d37ddcbe36700e1b138c2de9d78e508f3ce0d6ca",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "id": "O145/test-18446744073709551616",
+    "classification": "automatic_derivation_error",
+    "reason": "票はstatus usageErrorを明記。比較器は「使用法」の文字が無いことから終了2をcheckErrorと決め打ちした。実測はusageError/complete falseで本文どおり。",
+    "fixed_text": "終了 2、型検査・実行なし。stdout の単一報告の status は usageError、stderr 空。診断のソース位置・型・効果・上限は対象外（引数で停止）。",
+    "observed_exit": 2,
+    "observation_sha256": {
+      "stdout": "d7122eb3a4cd13780b83090cb110b13a29af0db9d07aeacc18da99132edfd68c",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "id": "O147/entry-and-dependencies",
+    "classification": "automatic_derivation_error",
+    "reason": "票とpackage.bntは入口17000/40000・entryPackage。source_factsは入口main.bntの指定をsingleFileと見てpackage設定を読み落としdefault100000を凍結した。実測の入口値は票本文どおり。",
+    "fixed_text": "受理。入口 17,000・entryPackage、Dep 60,000・dependencyPackage、Other 100,000・default、fixed 9,000・function。main は Unit、純粋。",
+    "observed_exit": 0,
+    "observation_sha256": {
+      "stdout": "e1cd8cfd66131b7a4cc99ce867ccf18b0fa4cb5b7b71cc4c26170725c44d8a4e",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "id": "O151/without-cli",
+    "classification": "automatic_derivation_error",
+    "reason": "票とpackage.bntは入口17000/40000・entryPackage。source_factsは入口main.bntの指定をsingleFileと見てpackage設定を読み落としdefault100000を凍結した。実測の入口値は票本文どおり。",
+    "fixed_text": "受理。Dep は 60,000・dependencyPackage、Other は 100,000・default。入口は 40,000・entryPackage、入口の設定を依存へ伝播しない。main は Unit、純粋。",
+    "observed_exit": 0,
+    "observation_sha256": {
+      "stdout": "641076b720f8618dfeef144a32b59055c89eebacd587e8c4026637285d2ec1f1",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "id": "O088/resource-check",
+    "classification": "automatic_derivation_error",
+    "reason": "票と宣言はConsole.WriteとState。source_factsの効果名の正規表現がStateを落とした。実測は二効果で本文どおり。",
+    "fixed_text": "受理。main は Unit、expanded は Console.Write と State。borrow/own の型位置は 01-12 と .09 で確認。",
+    "observed_exit": 0,
+    "observation_sha256": {
+      "stdout": "2b9a08e46479645df0010032a45ebbe2d126c8a54bda840b64527b0408be4949",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "id": "O092/mixed",
+    "classification": "automatic_derivation_error",
+    "reason": "票は型検査前の使用法エラーを要求し、実測も指定文言で終了2・stdout空。比較器が--preflight=jsonだけから報告ありと推測した。",
+    "fixed_text": "終了 2、stdout 空。使用法エラー an empty `--secrets=` cannot be combined with secret paths。型・効果・上限・ソース位置は対象外（引数の拒否）。",
+    "observed_exit": 2,
+    "observation_sha256": {
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "b8c241d61f7e2f0c24b2ab0c751d7d91bf83b362cfdaae174c96216cd39e811e"
+    }
+  },
+  {
+    "id": "O106/dependency-only",
+    "classification": "automatic_derivation_error",
+    "reason": "票はmain.bntを主位置、package.bntを補助位置として要求。抽出器は補助の範囲もpositionへ入れ、check_rowは全部を主位置として探した。実測の主補助は票本文どおり。",
+    "fixed_text": "拒否 E0911 一件。主位置 `main.bnt` の `dependency`（[84,94)）、補助位置 `package.bnt` の `dependency`（[18,28)）。deps/textkit/package.bnt だけを依存設定として読む。Other は読まない。 型と効果は準備の診断のため対象外。",
+    "observed_exit": 2,
+    "observation_sha256": {
+      "stdout": "8fb4c1e65567798c8c2e6891469989d3101b51fca846e5c5ddf58cceee52fdbb",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "id": "O106/language-only",
+    "classification": "automatic_derivation_error",
+    "reason": "票はmain.bntを主位置、package.bntを補助位置として要求。抽出器は補助の範囲もpositionへ入れ、check_rowは全部を主位置として探した。実測の主補助は票本文どおり。",
+    "fixed_text": "拒否 E0911 一件。主位置 `main.bnt` の `language`（[84,92)）、補助位置 `package.bnt` の `language`（[0,8)）。deps/other/package.bnt も sources に含む。 型と効果は準備の診断のため対象外。",
+    "observed_exit": 2,
+    "observation_sha256": {
+      "stdout": "0e727a842419437c2c382ae7edd960748fdf361c569d2ab9fb4b3931cc90cbe9",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "id": "O115/file-check",
+    "classification": "automatic_derivation_error",
+    "reason": "票はFile.Write/Http.Connectを明記し実測も一致。source_factsは明示usesの無いmainを純粋と扱い、呼出先からの推論を考慮せずexpanded=[]を凍結した。",
+    "fixed_text": "受理。main は Unit。expanded は File.Write, Http.Connect。bounds は File.Write の /backup と /data の tree、Http.Connect の v4 CIDR 192.168.1.0/24・ポート 443..445。 aggregateEffects と main.effects は一致。",
+    "observed_exit": 0,
+    "observation_sha256": {
+      "stdout": "bebea318a488132af92f625803962111f552adad7029525c12d0f8627d52abdd",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "id": "O164/implicit--root",
+    "classification": "automatic_derivation_error",
+    "reason": "票のstderrには入れ子のバッククォートがあり、抽出器が最初の内側バッククォートまでのerror: unknown optionだけを凍結した。生stderr全バイトは票に明記されたエラーとusage行に一致。",
+    "fixed_text": "終了 2、stdout 空、stderr `error: unknown option `--root=.`\\nrun `benitoite --help` for usage\\n`。ソース位置・型・効果・上限は対象外（使用法の拒否）。",
+    "observed_exit": 2,
+    "observation_sha256": {
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "292a020f29e210d2ff1e36ee8c1138100531428a34444150c7c2486327431625"
+    }
+  },
+  {
+    "id": "O164/run--root",
+    "classification": "automatic_derivation_error",
+    "reason": "票のstderrには入れ子のバッククォートがあり、抽出器が最初の内側バッククォートまでのerror: unknown optionだけを凍結した。生stderr全バイトは票に明記されたエラーとusage行に一致。",
+    "fixed_text": "終了 2、stdout 空、stderr `error: unknown option `--root=.`\\nrun `benitoite --help` for usage\\n`。ソース位置・型・効果・上限は対象外（使用法の拒否）。",
+    "observed_exit": 2,
+    "observation_sha256": {
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "292a020f29e210d2ff1e36ee8c1138100531428a34444150c7c2486327431625"
+    }
+  },
+  {
+    "id": "O164/implicit--project-root",
+    "classification": "automatic_derivation_error",
+    "reason": "票のstderrには入れ子のバッククォートがあり、抽出器が最初の内側バッククォートまでのerror: unknown optionだけを凍結した。生stderr全バイトは票に明記されたエラーとusage行に一致。",
+    "fixed_text": "終了 2、stdout 空、stderr `error: unknown option `--project-root=.`\\nrun `benitoite --help` for usage\\n`。ソース位置・型・効果・上限は対象外（使用法の拒否）。",
+    "observed_exit": 2,
+    "observation_sha256": {
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "6cade08a83ccbc3c4aea1beab7be26e149d6039daf8dd93b99c70489a56f50be"
+    }
+  },
+  {
+    "id": "O164/run--project-root",
+    "classification": "automatic_derivation_error",
+    "reason": "票のstderrには入れ子のバッククォートがあり、抽出器が最初の内側バッククォートまでのerror: unknown optionだけを凍結した。生stderr全バイトは票に明記されたエラーとusage行に一致。",
+    "fixed_text": "終了 2、stdout 空、stderr `error: unknown option `--project-root=.`\\nrun `benitoite --help` for usage\\n`。ソース位置・型・効果・上限は対象外（使用法の拒否）。",
+    "observed_exit": 2,
+    "observation_sha256": {
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "6cade08a83ccbc3c4aea1beab7be26e149d6039daf8dd93b99c70489a56f50be"
+    }
+  },
+  {
+    "id": "DET-L13/different-arity",
+    "classification": "automatic_derivation_error",
+    "reason": "固定票は拒否。抽出器が説明内の「受理例」またはリンクの「受理の変化」を先に拾ってexit0を凍結した。生出力の符号と位置は票本文どおり。",
+    "fixed_text": "新しい入力の期待（候補の実行の前に固定）。拒否。先頭エラーは `E0402`。主位置は `main.bnt` の `g`（[185,186)）。 [R60.05「受理の変化」](../r60/r60.05/results.md#4-受理の変化) の 14 が符号の根拠である。[02-10「Internal representation of diagnostics」](../../design/02-impl/02-10-diagnostics.md#internal-representation-of-diagnostics) の規則では、期待する関数型と引数個数が違う関数値を与えた式を指す。 実装の読み取り（[typeck/solve.rs](../../../crates/benitoite/src/typeck/solve.rs) の `flow_inner` の引数個数の比較と `render_failure` の `primary(r.span)`）により、関数値を渡す式を主位置とする。",
+    "observed_exit": 2,
+    "observation_sha256": {
+      "stdout": "b849e0dea5f1cf6167f77cefe09cdeeddff91c84ebd1edb4bc2a96df7a6a39c3",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "id": "DET-L24/unreachable-name",
+    "classification": "automatic_derivation_error",
+    "reason": "票が「E0601/E0602は加えない」と明記する符号を抽出器が存在期待にした。実測は要求されたE0301だけ、位置[99,106)も一致。",
+    "fixed_text": "拒否 E0301、`main.bnt` の `missing`（[99,106)）。網羅性の E0601/E0602 は加えない。",
+    "observed_exit": 2,
+    "observation_sha256": {
+      "stdout": "b0fb643eb0eda7f3a46f082b9775c0c436fd5c7a997a0f77e939bffdd814f9c5",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+]

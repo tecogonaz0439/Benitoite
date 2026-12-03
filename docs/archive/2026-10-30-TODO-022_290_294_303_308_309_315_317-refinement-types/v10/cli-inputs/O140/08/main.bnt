@@ -1,0 +1,6 @@
+function probe(xs: List[Integer{v | 0 <= v}], p: function(value: Integer{v | 0 <= v}) -> Boolean) -> List[Integer{v | 0 <= v}]
+  return List.filter(xs: xs, p: p)
+end function
+function main() -> Unit
+  ()
+end function

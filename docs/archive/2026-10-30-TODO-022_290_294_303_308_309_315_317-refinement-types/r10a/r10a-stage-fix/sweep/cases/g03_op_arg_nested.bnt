@@ -1,0 +1,9 @@
+effect E
+  function op(xs: List[Integer{v | 0 < v}]) -> Unit
+end effect
+function bad(x: Integer{v | 0 < v}) -> Unit uses E
+  op(xs: [-x])
+end function
+function main() -> Unit
+  ()
+end function

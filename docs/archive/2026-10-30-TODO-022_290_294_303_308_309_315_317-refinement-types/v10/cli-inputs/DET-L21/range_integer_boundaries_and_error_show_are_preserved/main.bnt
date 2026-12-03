@@ -1,0 +1,24 @@
+import Benitoite.Unofficial.Refinement
+import Benitoite.Unofficial.IO.Console
+import Benitoite.Unofficial.Range
+import Benitoite.Trait
+function showChecked(low: Integer, high: Integer, n: Integer) -> String
+  return match Range.checkInteger(minimum: low, maximum: high, value: n) with
+    case Result.Ok(c) -> "${Range.minimum(c)},${Range.maximum(c)},${Range.value(c)}"
+    case Result.Error(e) -> Trait.Show.show(e)
+  end match
+end function
+function isOk[T](r: Result[T, Refinement.CheckError]) -> Boolean
+  return match r with
+    case Result.Ok(_) -> true
+    case Result.Error(_) -> false
+  end match
+end function
+function main() -> Result[Unit, String] uses Console.Write
+  Console.writeLine(showChecked(low: 1, high: 9, n: 1))
+  Console.writeLine(showChecked(low: 1, high: 9, n: 9))
+  Console.writeLine(showChecked(low: 9, high: 1, n: 0))
+  Console.writeLine(showChecked(low: 1, high: 9, n: 0))
+  Console.writeLine(showChecked(low: 1, high: 9, n: 10))
+  return Result.Ok(())
+end function

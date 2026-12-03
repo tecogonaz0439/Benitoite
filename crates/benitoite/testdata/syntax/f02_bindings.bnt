@@ -1,4 +1,4 @@
-// spec: 01-02 ブロックと文
+// spec: 01-02 Blocks and statements
 function increment(x: Integer) -> Integer
   shadow x <- x + 1
   bind Pair(first, second) <- Pair(x, 2)

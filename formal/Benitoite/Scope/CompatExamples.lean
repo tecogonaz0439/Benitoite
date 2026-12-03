@@ -1,14 +1,12 @@
 import Benitoite.Scope.TopCompat
-import Benitoite.Surface.Lemmas.Sequence
 import Benitoite.Scope.RepresentationExamplesI
 
 /-!
-# 旧 Top との互換の例と、構造の等号の利用側の試し（L00.06 のモデル）
+# 旧 Top との互換の例と、構造の等号の利用側の試し
 
-0.0.13 の L00.06 のモデルである。採用定義 `Scope.TopCompat`（`TopEmbedding`・`GEff`・`lift`）を、採用した案 (i) の
-L00.01 のモデルの原子（`CandidateI.Atom`）で具体化し、旧の言明を Top の互換の系として取り戻す例と、意味の被覆の
-相互包含から等号を導かない反例（判断 5。`semCovers_not_eq`）を置く。採らなかった案 (ii) の原子の具体化は
-L00.08 で消した。範囲の位置 `Ix` を持つ原子での具体化は `Scope.SwitchExamples` の 5 節にある。
+採用定義 `Scope.TopCompat`（`TopEmbedding`・`GEff`・`lift`）を、原子のモデル（`CandidateI.Atom`）で具体化し、旧の言明を
+Top の互換の系として取り戻す例と、意味の被覆の相互包含から等号を導かない反例（`semCovers_not_eq`）を置く。
+範囲の位置 `Ix` を持つ原子での具体化は `Scope.SwitchExamples` の 5 節にある。
 -/
 
 namespace Benitoite.Scope.CompatExamples
@@ -23,9 +21,6 @@ def embI : TopEmbedding RepresentationExamples.CandidateI.Atom where
   to_of := RepresentationExamples.CandidateI.Atom.toRelease_ofRelease
   of_to := RepresentationExamples.CandidateI.Atom.toRelease_eq_some
 
-/-- 系の言明は既存の定理の言明と同じ命題である（既存の定理を変えずに置き換えられる）。 -/
-example : (∀ a b : Eff, Eff.union a (Eff.union b Eff.empty) = Eff.union a b) :=
-  fun a b => Surface.union_empty_right_nested a b
 example : (∀ a b : Eff, Eff.union a (Eff.union b Eff.empty) = Eff.union a b) :=
   embI.old_union_empty_right_nested
 example : (∀ a b : Eff, Eff.union a (Eff.union Eff.empty b) = Eff.union a b) :=

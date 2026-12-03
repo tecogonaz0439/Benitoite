@@ -1,0 +1,120 @@
+{
+  "id": "range",
+  "point": "400000",
+  "layer": "real",
+  "verdict": "accepted",
+  "process": {
+    "exit": 0,
+    "timeout": false,
+    "wallSeconds": 0.026021576020866632,
+    "peakRss": 25612,
+    "rssUnit": "KiB"
+  },
+  "proof": {
+    "counting": "proof-steps-v1",
+    "entryLimit": {
+      "source": "commandLine",
+      "value": 400000
+    },
+    "packageLimits": [],
+    "functionLimits": [],
+    "queriesBySource": {
+      "commandLine": 3,
+      "default": 0,
+      "entryPackage": 0,
+      "dependencyPackage": 0,
+      "function": 0
+    },
+    "obligationsWithQueriesBySource": {
+      "commandLine": 3,
+      "default": 0,
+      "entryPackage": 0,
+      "dependencyPackage": 0,
+      "function": 0
+    },
+    "attemptOutcomes": {
+      "proved": 3,
+      "refuted": 0,
+      "unproved": 0,
+      "stepsExceeded": 0,
+      "representation": 0
+    },
+    "queries": 3,
+    "obligations": 14,
+    "obligationsWithoutQueries": 11,
+    "workSteps": 6150,
+    "selectedSteps": 6150,
+    "selectedMeasures": {
+      "inputNodes": {
+        "maxPerQuery": 23,
+        "total": 69,
+        "unit": "node"
+      },
+      "generatedConstraints": {
+        "maxPerQuery": 6,
+        "total": 18,
+        "unit": "constraint"
+      },
+      "appendedFacts": {
+        "maxPerQuery": 6,
+        "total": 18,
+        "unit": "fact"
+      },
+      "branches": {
+        "maxPerQuery": 2,
+        "total": 6,
+        "unit": "branch"
+      },
+      "certificateNodes": {
+        "maxPerQuery": 12,
+        "total": 36,
+        "unit": "node"
+      }
+    },
+    "certificateNodesAllAttempts": 36,
+    "usedPerObligation": {
+      "count": 14,
+      "p50": 0,
+      "p90": 2050,
+      "p95": 2050,
+      "p99": 2050,
+      "p100": 2050
+    },
+    "maxQueryPerObligation": {
+      "count": 3,
+      "p50": 2050,
+      "p90": 2050,
+      "p95": 2050,
+      "p99": 2050,
+      "p100": 2050
+    },
+    "hitQueries": [],
+    "obligationIdsWithProvedLeafAfterExhaustion": []
+  },
+  "status": "ok",
+  "producer": {
+    "build": {
+      "commit": "55ac59164e4d9adad6fed1f73693b2188fa6aa39",
+      "dirty": null,
+      "provenance": {
+        "commit": "git",
+        "dirty": "notCollected"
+      },
+      "target": "x86_64-unknown-linux-gnu"
+    },
+    "name": "benitoite",
+    "version": "0.0.13"
+  },
+  "diagnostics": [],
+  "e0475": [],
+  "evidence": {
+    "report.json": {
+      "bytes": 23025,
+      "sha256": "b63ca60b25574e866c1c6049914500513ef30e486468f9b89fa6e5cf2e3ada0d"
+    },
+    "stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

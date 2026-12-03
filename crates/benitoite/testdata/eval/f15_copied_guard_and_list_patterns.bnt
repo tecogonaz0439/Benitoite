@@ -1,4 +1,4 @@
-// spec: 01-02 パターンマッチ
+// spec: 01-02 Pattern matching
 import Benitoite.Unofficial.IO.Console
 function ends(xs: List[Integer]) -> Integer
  bind first <- match xs with

@@ -31,21 +31,25 @@ functions; the [runnable example](examples/People.bnt) and its
 There is no new public `benitoite` subcommand. A relative `--config` is relative
 to the current working directory, and `source` paths are relative to `--root`.
 
-## Generation rules 3.1 transition
+## Generation rules 3.2 transition
 
-Generation rules 3.1 add the file-level effect and import-boundary contract to
+Generation rules 3.2 preserve refinement predicates in inventory and semantic hashes.
+JSON checks outer field and record conditions. Property generation supports the
+independent field bounds described below; unsupported conditions are refused
+before any writes. The file-level
+effect and import-boundary contract continues to apply to
 the recursive and polymorphic templates from generation rules 3. Interpreter
 versioning is updated separately at release. These versions identify different contracts:
 
 | Contract | Current version |
 |---|---|
 | Derive configuration | `1` |
-| Declaration inventory | `4` |
+| Declaration inventory | `5` |
 | Manifest / receipt / persistent generation record | `3` |
-| Semantic hash | `4` |
-| GENERATOR_VERSION | `3.1.0-syntax-batch5` |
+| Semantic hash | `5` |
+| GENERATOR_VERSION | `3.2.0-refinement` |
 | Property.libraryVersion | `2.0.0` |
-| Property template revision | `3` |
+| Property template revision | `4` |
 | Show / Order template revisions | `2` / `2` |
 
 Finish pending old apply/recovery with the saved old tool, then rebuild both
@@ -100,18 +104,55 @@ Effect operations are outside the declaration list, so `single` and
 validation rules retain the existing exchange representation; they do not
 indicate that effect operations are included in the inventory.
 
-Semantic hash 4 includes indices in types/effects and the signature's range
+Semantic hash 5 includes indices in types/effects and the signature's range
 kinds, admission and shape. It continues to exclude source positions and display
 metadata. Non-Top diagnostic type descriptions expose the exchange index
 structure. This transition does not expand the generation templates' supported
 types: a non-Top generated source annotation is explicitly refused, and custom
 JSON/Property functions with range parameters are refused as polymorphic.
 
+Inventory 5 adds `{tag: "refined", base, binder, predicate}` types. The full
+predicate and term schema is documented in the declaration reader's README.
+Semantic hashes retain the entire predicate tree and base type, excluding only
+the display binder spelling. Private embedded standard functions remain in the
+inventory, including functions with refined signatures. Unknown predicate/term
+tags, missing or extra keys, invalid constants, and out-of-scope argument indices
+are inventory errors. Inventories from versions 1–4 must be recollected.
+
+Show and Order generation refuse targets with refinement rows. Property generation
+accepts the independent outer field bounds described in Property generation
+contracts and refuses other refinements with `derive.unsupported_refinement`
+before writing review artifacts or source edits. Custom field functions do not
+bypass unsupported conditions. Unrelated refined function
+signatures can be inventoried and hashed without changing generation for an
+ordinary target. Generated bodies for ordinary targets are unchanged; inventory,
+hash, generator and Property template version metadata require fresh review.
+The reader preserves declared record-field refinements. Record-wide `recordPredicate` rows are
+validated and hashed independently of field refinements. A selected alias's
+`kind: "alias"` descriptor requires a valid `baseRecord` and expanded refined
+`aliasType`; optional `aliasConstraints` use the signature constraint schema.
+The base record, complete alias type and constraints enter the declaration hash,
+and the expanded base contributes a dependency edge to the nominal record.
+The alias binder spelling remains display metadata and is excluded from hashes.
+Unknown predicates, invalid preceding-field indices, and inconsistent alias
+bases are inventory errors. JSON-only generation checks field refinements,
+record-wide predicates and refined alias targets as described below. Property
+generation allows a record predicate only when it is exactly the conjunction of
+its supported field conditions projected onto the record. Independent record
+conditions and refined aliases require handwritten Property functions. Show and
+Order still explicitly refuse these obligations, including on referenced records
+whose fields have no refinement rows.
+Ordinary records acquire no optional refinement metadata in their semantic
+structures, so their generated text and semantic generation records stay unchanged.
+The inventory additionally refuses
+`PathBases` fields before generation, including occurrences inside containers or
+aliases, retaining the existing JSON/Property unsupported-field explanation.
+
 Configuration remains version 1; manifests, receipts and persistent records keep
-their version 3 envelopes. Manifests and records carry `inventoryVersion: 4` and
-`hashVersion: 4`; receipts remain bound through the exact manifest digest and
+their version 3 envelopes. Manifests and records carry `inventoryVersion: 5` and
+`hashVersion: 5`; receipts remain bound through the exact manifest digest and
 `recordSha256`.
-Generator rules and template revisions are unchanged. Rebuild the reader and
+Generation rules are `3.2.0-refinement`, with Property template revision `4`. Rebuild the reader and
 formatter, finish any pending old apply/recovery with the saved old tool first,
 then make and review a fresh preview. New tools reject old manifests; old
 records require the existing authenticated migration protocol. Saved old
@@ -148,7 +189,7 @@ Custom JSON/Property callbacks must also have pure merged signatures.
 This check also applies to previously generated targets that used to pass derive
 `check`; reorganize them before making a new preview. The refusal enforces the
 existing purity contract without changing accepted inputs' generated bodies,
-semantic hashes, or records. Generator rules remain `3.1.0-syntax-batch5`,
+semantic hashes, or records. Generator rules remain `3.2.0-refinement`,
 this check adds no language-version E0908 entry.
 It does not make an earlier manifest reusable: `apply` authenticates the tool
 sources and binaries as inputs. Finish any pending apply/recovery with the saved
@@ -180,6 +221,35 @@ rejected. List errors add an index; Map errors add a key and use key order.
 None encodes as null. An automatic Option field decodes missing or null as None;
 required fields have no implicit default.
 
+A JSON-only target may have outer field refinements and may be a refined alias
+of a record (for example, `Window = Span{s | Span.high(s) - Span.low(s) <= 10}`).
+Import `Benitoite.Unofficial.Refinement` before collecting the inventory. Generated
+decoders first decode every field into a private Raw record and reject extra
+keys. Only after that complete decode succeeds do they call `Refinement.check`
+on fields in declaration order, using already checked preceding fields in
+dependent conditions. They construct the base record, check the inventory's
+`recordPredicate` if present, and finally check the refined alias if selected.
+No refinement condition is silently skipped. A target without refinements
+keeps the previous generated source and semantic generation record.
+
+A failed field check returns a `ConversionError` at `Field(jsonKey)`; a failed
+record-wide or alias check uses the root path `[]`. `expected` comes from
+`Refinement.CheckError.expected`, `found` uses the original JSON kind, and
+`reason` is `"refinement not satisfied"`. The expected text uses the same type
+display as diagnostics, so a dependent field's expected text names the
+preceding field by its generated decode local (for example,
+`Integer{h | deriveValue0 <= h}`). Ordinary conversion errors retain all four error fields
+and take precedence over refinement failures, including extra-key errors.
+
+The predicate renderer supports Boolean combinations and comparisons of self,
+preceding fields, record projections, Integer/Boolean/String/Unit constants,
+linear Integer arithmetic, and the inventory's standard length/size measures.
+Unrenderable terms or predicates (including float-class predicates), refinements
+inside container elements or function types, and alias constraints are refused
+as `derive.unsupported_refinement`. As with ordinary targets, normal
+`benitoite check` and `test` after apply remain required; derive checks do not
+replace compiler checks of generated bodies.
+
 A `fields` entry can replace the **entire** field conversion with fully qualified
 `encode` and `decode` function names. They must be pure monomorphic one-argument
 functions from the field type to `Result[Json.Value, Codec.ConversionError]` and
@@ -204,11 +274,24 @@ After building the binaries, the checked-in example can be verified with:
 python3 -B tools/derive/derive.py check --root tools/derive/examples --config tools/derive/examples/derive.json
 benitoite check tools/derive/examples/People.bnt
 benitoite test tools/derive/examples/People.bnt
+benitoite check tools/derive/examples/Bounded.bnt
+benitoite test tools/derive/examples/Bounded.bnt
 ```
 
 The generated source and version 3 persistent record are checked in. They use
 Property library 2.0.0; the first command verifies both record and source. To regenerate, use
 the preview/review/apply commands above with the example's root and config.
+
+[Bounded.bnt](examples/Bounded.bnt) adds `Sample`, whose Integer interval, List
+length and String character-count fields have both JSON and Property targets.
+Its tests run a generated roundtrip property and show that size=0 preserves the
+declared minimum lengths. `Span` has a nonnegative `low` and a `high` that must
+be at least `low`; the JSON-only alias target `Window` additionally limits their
+difference to 10. Its tests show successful conversion and errors at `low`,
+`high`, and the root path for the alias condition. That relationship requires
+handwritten Property functions, so the configuration requests only JSON for
+`Window`. These refined declarations are kept in their own module; `People.bnt`
+continues to serve as the ordinary-record exchange example.
 
 ## Property generation contracts
 
@@ -231,7 +314,39 @@ custom functions, higher-kinded targets, cross-module cycles, and nonregular
 recursion are refused. Recursive edges must pass the same type parameters in the
 same declaration order. JSON retains its monomorphic, noncyclic scope.
 
-The inventory is version 4. The tool collects declaration identities and
+An outer field refinement can specify an Integer interval, a List length interval
+(including nonempty lists), or a String character-count interval. Bounds must be
+integer constants compared with the field itself or with `List.length` /
+`String.characterCount` of that field. Equality, inclusive and strict bounds,
+reversed comparisons, conjunctions and repeated refinement layers are supported.
+Missing Integer bounds extend to the signed 64-bit endpoints. Lengths have a
+nonnegative lower bound. An inconsistent interval returns
+`derive.empty_refinement` before artifacts or edits are written.
+
+Bounded generation uses `Property.integer`, `Property.listOfLength` and
+`Property.stringOfLength`. For List and String, size limits the selected upper
+bound but never reduces the declared minimum: the effective maximum is
+`min(upper, max(minimum, size))`. Thus size=0 still produces the required minimum
+length. A final refinement check fixes the declared field type; a failed check
+does not cause another draw. An unexpected constructor or check error stops
+execution as a runtime error; it never substitutes a default value. Recursive List fields reserve the minimum cost of
+every required child before generating earlier children, and bound the number
+of children by the shared budget.
+
+The generated shrinker uses `Property.refineShrinker` to retain only candidates
+that pass the field refinement. This adapter is necessary for the generated
+record functions to typecheck; ordinary shrinkers cannot be used at a refined
+field type.
+
+Use handwritten functions for conditions involving preceding fields or the
+whole record, disjunctions, excluded values, other measures (including
+`String.byteLength`), refinements inside containers, and refined record aliases.
+These return `derive.unsupported_refinement`, including on referenced records;
+custom field functions do not bypass that refusal. The record predicate collected
+from supported field bounds is retained and checked against their projected
+conditions, so an additional whole-record obligation is never silently dropped.
+
+The inventory is version 5. The tool collects declaration identities and
 edges with resolved type arguments, computes strongly connected components, and
 finds a minimum finite base before generating source. Required record fields add
 their minima; None and empty List/Map need no children. A required-field cycle
@@ -386,8 +501,8 @@ markers are rejected. An existing region without its generation record is treate
 as handwritten code. A changed body is rejected rather than overwritten.
 
 The persistent record is `<config-stem>.generated.json` beside the config. It
-contains `version: 3`, `inventoryVersion: 4`, `hashVersion: 4`,
-`generatorVersion: "3.1.0-syntax-batch5"`, and ordered `targets`. Each target
+contains `version: 3`, `inventoryVersion: 5`, `hashVersion: 5`,
+`generatorVersion: "3.2.0-refinement"`, and ordered `targets`. Each target
 contains `source`, `region`, the resolved `type`, and these SHA-256 hashes:
 
 | Key | Input |
@@ -415,7 +530,7 @@ parameter kinds/bounds, class constraints and method signatures, or the selected
 generated target/region and template revision. Source positions and display
 metadata are excluded. `traitTarget` records the explicit class selections and
 opaque status for review. Show/Order templates use revision `2`, Property uses
-revision `3`, and JSON retains revision `1`. `declarationGraph` lists reachable
+revision `4`, and JSON retains revision `1`. `declarationGraph` lists reachable
 declarations in name order with resolved argument-bearing edges, component
 members, minimum finite bases and parameter/equality requirements; cycles are
 never expanded into recursive JSON. `budgetRule`, `generatedSignatures`, and
@@ -467,7 +582,7 @@ the receipt:
 
 | Artifact | Content |
 | --- | --- |
-| `manifest.json` | Version 3 plan (inventory 4 / hash 4): generator version, canonical root/config, all filesystem input hashes, embedded input hashes, exact before/after edits, old record hash or absence, new record. |
+| `manifest.json` | Version 3 plan (inventory 5 / hash 5): generator version, canonical root/config, all filesystem input hashes, embedded input hashes, exact before/after edits, old record hash or absence, new record. |
 | `changes.diff` | Unified source diff from source-migrate; empty for a record-only change. |
 | `generated.json` | Proposed new generation record for review. |
 | `manifest.json.receipt.json` | After apply: reviewed manifest hash and post-apply hashes for all filesystem inputs. |

@@ -8,7 +8,6 @@ import copy
 import hashlib
 import json
 from pathlib import Path
-import re
 import runpy
 import subprocess
 import time
@@ -49,7 +48,7 @@ def widen_case(source, target):
     ty = opaque(HELPERS['REQUEST_IN'], target)
     call = HELPERS['prim_call']('Http.widenRequestIn', [source, target], ['request'], [HELPERS['local'](0)])
     body = {'bind': {'shadow': False, 'ty': ty, 'expr': call, 'rest': {'last': {'expr': 'unit'}}}}
-    bound = HELPERS['let_chain']([HELPERS['core_var'](0)], HELPERS['core_app']('Http.widenRequestIn', [source, target], 1))
+    bound = HELPERS['core_app']('Http.widenRequestIn', [source, target], [HELPERS['core_var'](0)])
     core = {'letIn': {'bound': bound, 'body': copy.deepcopy(UNIT_CORE)}}
     return HELPERS['definition']('fn:901', HELPERS['header'](['value'], [opaque(HELPERS['REQUEST_IN'], source)], UNIT), body, core)
 
@@ -57,9 +56,9 @@ def widen_case(source, target):
 def effect_case(need, upper, effect='File.Read'):
     callee = HELPERS['definition']('fn:900', HELPERS['header']([], [], UNIT, [atom(effect, need)]),
         {'last': {'expr': 'unit'}}, copy.deepcopy(UNIT_CORE))
-    call = {'call': {'callee': {'funName': {'name': 'fn:900', 'tys': [], 'effs': []}},
+    call = {'call': {'callee': {'funName': {'name': 'fn:900', 'tys': [], 'effs': [], 'ranges': []}},
                     'labels': [], 'positions': [], 'args': []}}
-    core = {'app': {'callee': {'fnRef': {'name': 'fn:900', 'tys': [], 'effs': []}}, 'args': []}}
+    core = {'app': {'callee': {'fnRef': {'name': 'fn:900', 'tys': [], 'effs': [], 'ranges': []}}, 'args': []}}
     sample = HELPERS['definition']('fn:901', HELPERS['header']([], [], UNIT, [atom(effect, r) for r in upper]),
         {'last': {'expr': call}}, core)
     return [callee, sample]
@@ -72,8 +71,12 @@ EXPECTATIONS = {
                              'definitions': 1, 'nonTopRanges': 3},
     'required-unknown': {'comparison': 'required', 'reason': 'unknownSource', 'index': TOP, 'contract': TREE,
                          'definitions': 1, 'nonTopRanges': 3},
-    'request-widen-rejected': {'comparison': 'required', 'reason': 'unknownSource', 'index': TOP, 'contract': EP,
-                              'definitions': 1, 'nonTopRanges': 7},
+    # 仕様 01-06 は、関数の引数や宣言した戻り値の狭い型注釈だけでは局所の由来を与えないと定める。
+    # これは現在の射影・拡大の精度の制限である（docs/todo の TODO-341）。
+    # Lean の実入口 CheckAccept.acceptDef は OpenScopeAccept で元の引数の宣言型の範囲を選ぶ。
+    # この入力では処理系が拒否し Lean が受理する向きの差を許す。
+    'request-widen-rejected': {'comparison': 'rust-rejects-lean-accepts', 'reason': 'unknownSource',
+                              'index': TOP, 'contract': EP, 'definitions': 1, 'nonTopRanges': 7},
     'effect-not-covered': {'comparison': 'typing', 'rustReason': 'notCovered', 'definitions': 2, 'nonTopRanges': 4},
     'effect-atomic': {'comparison': 'typing', 'rustReason': 'atomicCoverOnly', 'definitions': 2, 'nonTopRanges': 6},
     'effect-top': {'comparison': 'typing', 'rustReason': 'unknownSource', 'definitions': 2, 'nonTopRanges': 2,
@@ -120,18 +123,16 @@ def fixtures():
         if name == 'effect-top-exceeded':
             input_['scopeAcceptance']['limits'] = copy.deepcopy(input_['scopeAcceptance']['limits'])
             input_['scopeAcceptance']['limits']['body']['operations'] = 0
-        table = HELPERS['builtin_input'](name)
-        table['prims'].append(HELPERS['prim']('Http.widenRequestIn', ['request'],
-            [HELPERS['opaque_var'](HELPERS['REQUEST_IN'])], HELPERS['opaque_var'](HELPERS['REQUEST_IN'], 1),
-            [], 'pure', None, ['endpoint', 'endpoint'], 'untargeted'))
-        table['admitsR'].append({'name': 'Http.widenRequestIn', 'rule': {'covers': {'inner': 0, 'outer': 1}}})
-        table['effKinds'].append({'name': 'File.Read', 'kind': 'path'})
-        table['effects'].extend([{'name': 'File.Read', 'ops': []}, {'name': 'Http.Connect', 'ops': []}])
+        table = HELPERS['builtin_input'](name, ('Http.widenRequestIn',), ('File.Read', 'Http.Connect'))
         inputs.append(input_)
         tables.append(table)
-        stdlib.append({'group': 'golden', 'name': name, 'functions': [], 'impls': []})
-    return {'corpus': {'version': 15, 'operators': [], 'annotations': {'tailMatch': [0, 0]}, 'inputs': inputs},
-            'builtins': {'version': 7, 'inputs': tables}, 'stdlib': {'version': 7, 'inputs': stdlib}}
+        stdlib.append(HELPERS['stdlib_input'](name))
+    standard = HELPERS['STANDARD_TABLE']
+    return {'corpus': {'version': 21, 'standardTable': standard,
+                       'annotations': {'tailMatch': [0, 0]}, 'inputs': inputs},
+            'builtins': {'version': 10, 'standardTable': standard, 'inputs': tables},
+            'stdlib': {'version': 10, 'standardTable': standard, 'inputs': stdlib}}
+
 
 
 def write_inputs(directory):
@@ -155,11 +156,9 @@ def write_inputs(directory):
 
 def invoke(tool, paths, output, name, selected=False):
     report = output/(name+'-'+tool+'.json')
-    args = [str(paths['corpus'])]
-    if tool in ('builtinCheck', 'surfaceCheck', 'surfaceCheckAll'):
-        args.append(str(paths['builtins']))
-    if tool in ('surfaceCheck', 'surfaceCheckAll'):
-        args.append(str(paths['stdlib']))
+    # 前回の報告を読まないよう、起動の前に消す。入口が報告を書かずに終われば下の require で止まる。
+    report.unlink(missing_ok=True)
+    args = [str(paths[key]) for key in ('corpus', 'builtins', 'stdlib')]
     if tool == 'surfaceCheck':
         args.extend(['golden', name])
     args.append(str(report))
@@ -203,31 +202,29 @@ def compare_contract_counterparts(exports, output):
                 (name, 'counterpart changed outside its declared contract edits'))
         directory = Path(exports)/'contract-counterparts'/name
         corpus = json.loads((directory/'named-programs-corpus.json').read_text())
-        table = json.loads((directory/'named-programs-builtins.json').read_text())['inputs'][0]
+        sidecar = json.loads((directory/'named-programs-stdlib.json').read_text())
+        require(corpus['version'] == 21 and sidecar['version'] == 10
+                and corpus['standardTable'] == sidecar['standardTable'], name)
         require(len(corpus['inputs']) == 1 and len(corpus['inputs'][0]['definitions']) == 1, name)
         actual = corpus['inputs'][0]['definitions'][0]['scope']['inScope']
         independent = next(i for i in fixtures()['corpus']['inputs'] if i['name'] == name)
         hand = independent['definitions'][0]['scope']['inScope']
-        # 型の番号は固定せず同じ表の宣言名で対応付ける。
-        type_names = {entry['name']: entry['typeName'] for entry in table['dataDecls']}
-        kinds = {entry['name']: entry['kind'] for entry in table['valKinds']}
-        opaque_names = {'path': HELPERS['PATH_IN'], 'endpoint': HELPERS['REQUEST_IN']}
-        names = {key: opaque_names[kind] for key, kind in kinds.items()}
+        refs, = sidecar['inputs']
+        type_names = {local: key for row in refs['standardRefs'] if row['kind'] == 'data'
+                      for local, key in [row['keys']]}
 
         def normalize(value):
             if isinstance(value, list):
                 return [normalize(v) for v in value]
             if not isinstance(value, dict):
                 return value
-            # 独立交換ではScopeErrorを抽象型として置く。同じ標準の宣言へ対応させる。
-            if value.get('opaque', {}).get('name') == HELPERS['SCOPE_ERROR_T']:
-                return {'declaredType': 'ScopeError'}
             if 'data' in value:
                 ty = value['data']
                 label = type_names.get(ty['name'], ty['name'])
-                if label == 'ScopeError':
+                # 独立交換の ScopeError は標準の名前の data で置く。同じ標準の宣言へ対応させる。
+                if label in ('ScopeError', HELPERS['SCOPE_ERROR_NAME']):
                     require(ty['args'] == [], (name, 'ScopeError type arguments'))
-                    return {'declaredType': label}
+                    return {'declaredType': 'ScopeError'}
                 return {'data': {**ty, 'name': label, 'args': normalize(ty['args'])}}
             if 'lastBind' in value:
                 return normalize({'bind': {**value['lastBind'], 'rest': {'last': {'expr': 'unit'}}}})
@@ -238,8 +235,6 @@ def compare_contract_counterparts(exports, output):
                     result[key] = {'fixed': '<contract>'}
                 elif key == 'ranges':
                     result[key] = ['<contract>']*len(child)
-                elif key == 'name' and child in names:
-                    result[key] = names[child]
                 else:
                     result[key] = normalize(child)
             return result
@@ -259,6 +254,58 @@ def compare_contract_counterparts(exports, output):
         scope='型と本体の全欄。契約・宣言同一性・lastBindのUnit展開を正規化。package/coverageViewは環境メタデータとして対象外')
 
 
+def check_source_only_rejections(rust):
+    source_only = []
+    source_expected = json.loads((ROOT/'crates/benitoite/tests/desugar_export/range-sources/expected.json').read_text())
+    for case in source_expected['cases']:
+        if case.get('comparison') != 'source-only-required':
+            continue
+        actual = rust[case['name']]
+        require(actual['accepted'] is False and len(actual['diagnostics']) == 1, (case['name'], actual))
+        diagnostic = actual['diagnostics'][0]
+        require(diagnostic['code'] == 'E0519', (case['name'], diagnostic))
+        scope = diagnostic['data']['scope']
+        require(scope['reason'] == case['reason'], (case['name'], diagnostic))
+        require(scope['known'] == [{'kind': 'all'}], (case['name'], diagnostic))
+        source_only.append(dict(name=case['name'], rustCode='E0519', rustReason=case['reason'], requiredIndex='top', comparison='Rust実ソースの手書き拒否期待'))
+    return source_only
+
+
+def check_rust_rejection(name, expected, observed):
+    require(observed['accepted'] is False, (name, observed))
+    if expected['comparison'] == 'rust-rejects-lean-accepts':
+        require(len(observed['diagnostics']) == 1, (name, observed['diagnostics']))
+    diagnostics = [d for d in observed['diagnostics'] if d['code'] == 'E0519']
+    require(len(diagnostics) == 1, (name, diagnostics))
+    scope = diagnostics[0]['data']['scope']
+    reason = expected['reason'] if 'reason' in expected else expected['rustReason']
+    require(scope['reason'] == reason, (name, reason, diagnostics[0]))
+    row = {'rustReason': scope['reason'], 'rustCode': 'E0519'}
+    if expected['comparison'] in ('required', 'rust-rejects-lean-accepts'):
+        definition, preorder = scope['definition'], scope['surfacePreorder']
+        require(definition == 'sample' and 'definitionKind' not in scope
+                and type(preorder) is int and preorder == KEY['surfacePreorder'], (name, scope))
+        # 理由だけでなく、必須の判定で選んだ上限を照合する（設計書 02-10「Internal representation of diagnostics」）。
+        # 独立交換の期待値を公開 JSON の構造へ写す。Top と上限の配列がない場合を区別する。
+        index = expected['index']
+        if index == TOP:
+            bound = {'kind': 'all'}
+        else:
+            [(kind, parts)] = index['path'].items()
+            bound = {'kind': {'tree': 'pathTree', 'exact': 'pathExact'}[kind], 'path': '/'+'/'.join(parts)}
+        require(scope['known'] == [bound], (name, scope['known'], [bound]))
+        row['sourceKey'] = {'definition': definition, 'surfacePreorder': preorder}
+        row['requiredIndex'] = index
+        row['contract'] = expected['contract']
+    else:
+        row['reasonComparison'] = 'E0519と型付け拒否の一致。cover理由の直接一致とは数えない'
+        if name in ('effect-top', 'effect-top-exceeded'):
+            row['leanAtomReasonExpected'] = expected['atomReasonExpected']
+            row['leanAtomReasonObserved'] = None
+            row['reasonNote'] = '入口の被覆不足の診断は、原子の由来や予算を区別しない'
+    return row
+
+
 def run_rejections(exports, output):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
@@ -268,17 +315,7 @@ def run_rejections(exports, output):
     if isinstance(observed, dict):
         observed = observed.get('inputs', observed.get('cases'))
     rust = {row['name']: row for row in observed}
-    source_only = []
-    source_expected = json.loads((ROOT/'crates/benitoite/tests/desugar_export/range-sources/expected.json').read_text())
-    for case in source_expected['cases']:
-        if case.get('comparison') != 'source-only-required':
-            continue
-        actual = rust[case['name']]
-        require(actual['accepted'] is False and len(actual['diagnostics']) == 1, (case['name'], actual))
-        diagnostic = actual['diagnostics'][0]
-        require(diagnostic['code'] == 'E0519' and 'reason: '+case['reason'] in diagnostic['notes'], (case['name'], diagnostic))
-        require('knownUpperBound: Top (all targets)' in diagnostic['notes'], (case['name'], diagnostic))
-        source_only.append(dict(name=case['name'], rustCode='E0519', rustReason=case['reason'], requiredIndex='top', comparison='Rust実ソースの手書き拒否期待'))
+    source_only = check_source_only_rejections(rust)
     outcomes = []
     for name, expected in EXPECTATIONS.items():
         current = one_input(paths, name, output)
@@ -288,12 +325,20 @@ def run_rejections(exports, output):
         require(dd['golden']['definitions'] == dict(matched=count, mismatched=0, outside=0, excluded=0), (name, dd))
         require(dd['nonTopRanges'] == expected['nonTopRanges'], (name, 'desugar ranges', dd['nonTopRanges']))
         exit_, sa, elapsed_sa = invoke('surfaceCheckAll', current, output, name)
-        rejected = expected['comparison'] != 'accepted'
+        # 標準表との差（分類の表の原因）で準備の段が断った入力は、原因とともに分類して残す。
+        gaps = (runpy.run_path(str(Path(__file__).with_name('test_range_sources.py')))['classified_all'](
+            sa, json.loads(current['corpus'].read_text())) if exit_ == 2 else None)
+        if gaps is not None:
+            outcomes.append({'name': name, 'comparison': expected['comparison'], 'preparationRejected': gaps,
+                             'definitions': count, 'nonTopRanges': expected['nonTopRanges']})
+            continue
+        rejected = {'required': True, 'typing': True, 'accepted': False,
+                    'rust-rejects-lean-accepts': False}[expected['comparison']]
         require(exit_ == int(rejected), (name, sa))
         require(sa['nonTopRanges'] == expected['nonTopRanges'], (name, 'surface ranges', sa['nonTopRanges']))
         counts = sa['counts']
         require(counts['matched'] == count-int(rejected) and counts['mismatched'] == int(rejected), (name, counts))
-        require(all(counts[k] == 0 for k in ('q11', 'outOfScope', 'lazyRestriction', 'preparationFailure')), (name, counts))
+        require(all(counts[k] == 0 for k in ('tailMatchNormalized', 'outOfScope', 'lazyRestriction', 'preparationFailure')), (name, counts))
         exit_, sc, elapsed_sc = invoke('surfaceCheck', current, output, name, True)
         require(exit_ == int(rejected), (name, sc))
         actual = sc['result']
@@ -306,48 +351,19 @@ def run_rejections(exports, output):
             require('required check is not covered:' in text and expected['reason'] in text, (name, outcome))
         else:
             require('cover' not in actual and actual['ok'] is False, (name, actual))
-            require(actual['error']['reason'] == 'effect exceeds the allowed effect', (name, actual))
-            require('effect exceeds the allowed effect' in json.dumps(sa['outcomes']), (name, sa))
+            # 各固定例は、同じ効果名の原子を宣言の範囲が覆えない。
+            reason = 'declared effect range does not cover the inferred range'
+            require(actual['error'] == {'reason': reason, 'path': [0, 1, 1]}, (name, actual))
+            outcome = next(o for o in sa['outcomes'] if o['category'] == 'mismatched')
+            require(outcome['error']['reason'] == reason and outcome['error']['path'] == [0, 1, 1],
+                    (name, outcome))
         row = {'name': name, 'comparison': expected['comparison'], 'lean': actual,
                'definitions': count, 'nonTopRanges': expected['nonTopRanges'],
                'seconds': {'desugarDiff': elapsed_dd, 'surfaceCheckAll': elapsed_sa, 'surfaceCheck': elapsed_sc}}
+        if expected['comparison'] == 'rust-rejects-lean-accepts':
+            require(name in rust, (name, 'missing Rust diagnosis for the accepted difference'))
         if name in rust:
-            r = rust[name]
-            require(r['accepted'] is False, (name, r))
-            diagnostics = [d for d in r['diagnostics'] if 'E0519' in str(d['code'])]
-            require(len(diagnostics) == 1, (name, diagnostics))
-            diagnostic = diagnostics[0]
-            reason = expected.get('reason', expected.get('rustReason'))
-            require('reason: '+reason in diagnostic['notes'], (name, reason, diagnostic))
-            row['rustReason'] = reason
-            row['rustCode'] = 'E0519'
-            if expected['comparison'] == 'required':
-                notes = '\n'.join(str(n) for n in diagnostic['notes'])
-                match = re.search(r'scope call: \.sample at surface preorder ([0-9]+)', notes)
-                require(match and int(match.group(1)) == KEY['surfacePreorder'], (name, notes))
-                # 必須判定の添字は拒否時にも knownUpperBound に残る。単なる同理由の一致で済ませない。
-                known = [n.removeprefix('knownUpperBound: ') for n in diagnostic['notes']
-                         if n.startswith('knownUpperBound: ')]
-                require(len(known) == 1, (name, known))
-                if known[0] == 'Top (all targets)':
-                    observed_index = TOP
-                else:
-                    texts = json.loads(known[0])
-                    require(len(texts) == 1 and texts[0].startswith('/'), (name, texts))
-                    text = texts[0]
-                    tree = text.endswith('/**')
-                    observed_index = {'path': {'tree' if tree else 'exact':
-                        (text[:-3] if tree else text).strip('/').split('/')}}
-                require(observed_index == expected['index'], (name, observed_index, expected['index']))
-                row['sourceKey'] = {'definition': 'sample', 'surfacePreorder': int(match.group(1))}
-                row['requiredIndex'] = observed_index
-                row['contract'] = expected['contract']
-            else:
-                row['reasonComparison'] = 'E0519と型付け拒否の一致。cover理由の直接一致とは数えない'
-                if name in ('effect-top', 'effect-top-exceeded'):
-                    row['leanAtomReasonExpected'] = expected['atomReasonExpected']
-                    row['leanAtomReasonObserved'] = None
-                    row['reasonNote'] = '入口はtypingだけを報告する。原子の理由をcoverへ変換しない'
+            row.update(check_rust_rejection(name, expected, rust[name]))
         if name == 'effect-top-exceeded':
             provenance = json.loads((Path(exports)/'effect-top-exceeded-provenance.json').read_text())
             require(provenance['numberingComplete'] and provenance['lastRunExceeded'], provenance)
@@ -355,15 +371,20 @@ def run_rejections(exports, output):
             row['leanProvenance'] = {'bodyOperationsLimit': 0, 'lastRunExceededByDefinition': True,
                 'atomFailureByDefinition': 'budgetExceeded', 'atomFailureObserved': None}
         outcomes.append(row)
-    require(sum(o['comparison'] == 'required' for o in outcomes) == 3, 'test_range_rejections.py:256: requirement failed')
+    # 拒否の独立入力は標準表に合わせた固定入力なので、準備の段で分類される入力はない（あれば検査器の拒否を確かめていない）。
+    require(not [o['name'] for o in outcomes if 'preparationRejected' in o],
+            ('independent rejection inputs rejected at preparation', [o['name'] for o in outcomes if 'preparationRejected' in o]))
+    require(sum(o['comparison'] == 'required' for o in outcomes) == 2, 'required rejection comparisons')
+    require(sum(o['comparison'] == 'rust-rejects-lean-accepts' for o in outcomes) == 1, 'approved direction of difference')
     require(sum(o['comparison'] == 'typing' for o in outcomes) == 5, 'test_range_rejections.py:257: requirement failed')
     main = [o for o in outcomes if o['name'] in rust]
     require(len(main) == 7, 'test_range_rejections.py:259: requirement failed')
     summary = {'status': 'passed', 'contractCounterparts': counterparts, 'groups': len(outcomes), 'sourceRejections': 7+len(source_only), 'sourceOnlyRejections': source_only,
-        'requiredIndependentExpectationComparisons': 3, 'requiredSameInputDirectComparisons': 0, 'typingRejectionComparisons': 4,
+        'requiredIndependentExpectationComparisons': 2, 'requiredSameInputDirectComparisons': 0, 'typingRejectionComparisons': 4,
+        'rustRejectsLeanAccepts': 1,
         'independentAtomicUnionRejections': 1, 'acceptedCounterparts': 8,
         'definitions': sum(o['definitions'] for o in outcomes), 'nonTopRanges': sum(o['nonTopRanges'] for o in outcomes),
-        'outcomes': outcomes}
+        'preparationRejected': sum('preparationRejected' in o for o in outcomes), 'outcomes': outcomes}
     (output/'summary.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2)+'\n')
     return summary
 

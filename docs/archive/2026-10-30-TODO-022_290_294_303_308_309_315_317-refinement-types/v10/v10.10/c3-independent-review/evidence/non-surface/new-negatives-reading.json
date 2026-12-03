@@ -1,0 +1,315 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "rows": [
+    {
+      "part": "interval-0000",
+      "case": "invalid-previous-version",
+      "originals": [
+        {
+          "path": "data/interval/comparison/invalid-previous-version.json",
+          "bytes": 15813,
+          "sha256": "61be2eb5f763930a843c727d1715025376971857c4e54978906479e3a39835d0"
+        },
+        {
+          "path": "data/interval/comparison/invalid-previous-version.report.json",
+          "bytes": 139,
+          "sha256": "29d4ed2fba90ce2b560cee6f0bfbd6700be7f0a37ebd4b1f3221397d3c725141"
+        },
+        {
+          "path": "data/interval/comparison/invalid-previous-version.stdout",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "data/interval/comparison/invalid-previous-version.stderr",
+          "bytes": 50,
+          "sha256": "6e846daaf100d606246a61817f1ae4cca023ad042f91864b9bd1b199861055cc"
+        }
+      ],
+      "invalid_input": "unsupported interval corpus version",
+      "mismatch": null,
+      "matched": null,
+      "accepted": false,
+      "fixed_source": "formal/tests/test_interval_exchange.py: returned_independent tests / previous-version negative",
+      "expected_child_exit": 2,
+      "part_exit": 0
+    },
+    {
+      "part": "interval-0000",
+      "case": "mismatch-returned-top",
+      "originals": [
+        {
+          "path": "data/interval/comparison/mismatch-returned-top.json",
+          "bytes": 9810,
+          "sha256": "adeddcdfe7b89f2852375659e3c70ed4e8fb8d46ebb2491133ae1d634274b218"
+        },
+        {
+          "path": "data/interval/comparison/mismatch-returned-top.report.json",
+          "bytes": 13292,
+          "sha256": "35d854398ee6961e5339b220447d4f0db68ee57fbc43448e0ae1507fc4debd3e"
+        },
+        {
+          "path": "data/interval/comparison/mismatch-returned-top.stdout",
+          "bytes": 56,
+          "sha256": "5f45094a9c59fd5a82eb203c6b32cd0e265423725b585b8d7b17ae9920c7dadd"
+        },
+        {
+          "path": "data/interval/comparison/mismatch-returned-top.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "invalid_input": null,
+      "mismatch": [
+        [
+          "M.independentReturn",
+          [
+            "independent"
+          ]
+        ]
+      ],
+      "matched": false,
+      "accepted": false,
+      "fixed_source": "formal/tests/test_interval_exchange.py: returned_independent tests / previous-version negative",
+      "expected_child_exit": 1,
+      "part_exit": 0
+    },
+    {
+      "part": "interval-0000",
+      "case": "mismatch-returned-normal-bottom",
+      "originals": [
+        {
+          "path": "data/interval/comparison/mismatch-returned-normal-bottom.json",
+          "bytes": 9841,
+          "sha256": "3b9d5c7ba6d56dc2cb4eeb895ac7a93ba2a3fab9092eeee4344798df4af557da"
+        },
+        {
+          "path": "data/interval/comparison/mismatch-returned-normal-bottom.report.json",
+          "bytes": 13292,
+          "sha256": "35d854398ee6961e5339b220447d4f0db68ee57fbc43448e0ae1507fc4debd3e"
+        },
+        {
+          "path": "data/interval/comparison/mismatch-returned-normal-bottom.stdout",
+          "bytes": 56,
+          "sha256": "5f45094a9c59fd5a82eb203c6b32cd0e265423725b585b8d7b17ae9920c7dadd"
+        },
+        {
+          "path": "data/interval/comparison/mismatch-returned-normal-bottom.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "invalid_input": null,
+      "mismatch": [
+        [
+          "M.independentReturn",
+          [
+            "independent"
+          ]
+        ]
+      ],
+      "matched": false,
+      "accepted": false,
+      "fixed_source": "formal/tests/test_interval_exchange.py: returned_independent tests / previous-version negative",
+      "expected_child_exit": 1,
+      "part_exit": 0
+    },
+    {
+      "part": "interval-0000",
+      "case": "mismatch-returned-following-sentinel",
+      "originals": [
+        {
+          "path": "data/interval/comparison/mismatch-returned-following-sentinel.json",
+          "bytes": 9826,
+          "sha256": "6d9ce5a3ebd51db3307c73ffa3b696f36091bcb12a133f76b80e35f46f49f39a"
+        },
+        {
+          "path": "data/interval/comparison/mismatch-returned-following-sentinel.report.json",
+          "bytes": 13288,
+          "sha256": "cb64fcdc2fb4aedb94936270289dd5916fc8ac73c864749951a4d47aa270809e"
+        },
+        {
+          "path": "data/interval/comparison/mismatch-returned-following-sentinel.stdout",
+          "bytes": 56,
+          "sha256": "5f45094a9c59fd5a82eb203c6b32cd0e265423725b585b8d7b17ae9920c7dadd"
+        },
+        {
+          "path": "data/interval/comparison/mismatch-returned-following-sentinel.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "invalid_input": null,
+      "mismatch": [
+        [
+          "M.lambdaReturn%body:1:0",
+          [
+            "boolean"
+          ]
+        ]
+      ],
+      "matched": false,
+      "accepted": false,
+      "fixed_source": "formal/tests/test_interval_exchange.py: returned_independent tests / previous-version negative",
+      "expected_child_exit": 1,
+      "part_exit": 0
+    },
+    {
+      "part": "interval-manifest-0000",
+      "case": "invalid-previous-version",
+      "originals": [
+        {
+          "path": "data/interval/comparison/invalid-previous-version.json",
+          "bytes": 15813,
+          "sha256": "61be2eb5f763930a843c727d1715025376971857c4e54978906479e3a39835d0"
+        },
+        {
+          "path": "data/interval/comparison/invalid-previous-version.report.json",
+          "bytes": 139,
+          "sha256": "29d4ed2fba90ce2b560cee6f0bfbd6700be7f0a37ebd4b1f3221397d3c725141"
+        },
+        {
+          "path": "data/interval/comparison/invalid-previous-version.stdout",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "data/interval/comparison/invalid-previous-version.stderr",
+          "bytes": 50,
+          "sha256": "6e846daaf100d606246a61817f1ae4cca023ad042f91864b9bd1b199861055cc"
+        }
+      ],
+      "invalid_input": "unsupported interval corpus version",
+      "mismatch": null,
+      "matched": null,
+      "accepted": false,
+      "fixed_source": "formal/tests/test_interval_exchange.py: returned_independent tests / previous-version negative",
+      "expected_child_exit": 2,
+      "part_exit": 0
+    },
+    {
+      "part": "interval-manifest-0000",
+      "case": "mismatch-returned-top",
+      "originals": [
+        {
+          "path": "data/interval/comparison/mismatch-returned-top.json",
+          "bytes": 9810,
+          "sha256": "adeddcdfe7b89f2852375659e3c70ed4e8fb8d46ebb2491133ae1d634274b218"
+        },
+        {
+          "path": "data/interval/comparison/mismatch-returned-top.report.json",
+          "bytes": 13292,
+          "sha256": "35d854398ee6961e5339b220447d4f0db68ee57fbc43448e0ae1507fc4debd3e"
+        },
+        {
+          "path": "data/interval/comparison/mismatch-returned-top.stdout",
+          "bytes": 56,
+          "sha256": "5f45094a9c59fd5a82eb203c6b32cd0e265423725b585b8d7b17ae9920c7dadd"
+        },
+        {
+          "path": "data/interval/comparison/mismatch-returned-top.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "invalid_input": null,
+      "mismatch": [
+        [
+          "M.independentReturn",
+          [
+            "independent"
+          ]
+        ]
+      ],
+      "matched": false,
+      "accepted": false,
+      "fixed_source": "formal/tests/test_interval_exchange.py: returned_independent tests / previous-version negative",
+      "expected_child_exit": 1,
+      "part_exit": 0
+    },
+    {
+      "part": "interval-manifest-0000",
+      "case": "mismatch-returned-normal-bottom",
+      "originals": [
+        {
+          "path": "data/interval/comparison/mismatch-returned-normal-bottom.json",
+          "bytes": 9841,
+          "sha256": "3b9d5c7ba6d56dc2cb4eeb895ac7a93ba2a3fab9092eeee4344798df4af557da"
+        },
+        {
+          "path": "data/interval/comparison/mismatch-returned-normal-bottom.report.json",
+          "bytes": 13292,
+          "sha256": "35d854398ee6961e5339b220447d4f0db68ee57fbc43448e0ae1507fc4debd3e"
+        },
+        {
+          "path": "data/interval/comparison/mismatch-returned-normal-bottom.stdout",
+          "bytes": 56,
+          "sha256": "5f45094a9c59fd5a82eb203c6b32cd0e265423725b585b8d7b17ae9920c7dadd"
+        },
+        {
+          "path": "data/interval/comparison/mismatch-returned-normal-bottom.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "invalid_input": null,
+      "mismatch": [
+        [
+          "M.independentReturn",
+          [
+            "independent"
+          ]
+        ]
+      ],
+      "matched": false,
+      "accepted": false,
+      "fixed_source": "formal/tests/test_interval_exchange.py: returned_independent tests / previous-version negative",
+      "expected_child_exit": 1,
+      "part_exit": 0
+    },
+    {
+      "part": "interval-manifest-0000",
+      "case": "mismatch-returned-following-sentinel",
+      "originals": [
+        {
+          "path": "data/interval/comparison/mismatch-returned-following-sentinel.json",
+          "bytes": 9826,
+          "sha256": "6d9ce5a3ebd51db3307c73ffa3b696f36091bcb12a133f76b80e35f46f49f39a"
+        },
+        {
+          "path": "data/interval/comparison/mismatch-returned-following-sentinel.report.json",
+          "bytes": 13288,
+          "sha256": "cb64fcdc2fb4aedb94936270289dd5916fc8ac73c864749951a4d47aa270809e"
+        },
+        {
+          "path": "data/interval/comparison/mismatch-returned-following-sentinel.stdout",
+          "bytes": 56,
+          "sha256": "5f45094a9c59fd5a82eb203c6b32cd0e265423725b585b8d7b17ae9920c7dadd"
+        },
+        {
+          "path": "data/interval/comparison/mismatch-returned-following-sentinel.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "invalid_input": null,
+      "mismatch": [
+        [
+          "M.lambdaReturn%body:1:0",
+          [
+            "boolean"
+          ]
+        ]
+      ],
+      "matched": false,
+      "accepted": false,
+      "fixed_source": "formal/tests/test_interval_exchange.py: returned_independent tests / previous-version negative",
+      "expected_child_exit": 1,
+      "part_exit": 0
+    }
+  ],
+  "references": 32,
+  "unique_case_payloads": 4,
+  "physical_duplicates_are_not_new_reads": true,
+  "designer_acceptance": false
+}

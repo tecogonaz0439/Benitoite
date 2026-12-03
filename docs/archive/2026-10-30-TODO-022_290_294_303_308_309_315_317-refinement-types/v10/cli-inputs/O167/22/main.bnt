@@ -1,0 +1,6 @@
+function bad(p: function(x: Integer) -> Boolean, x: Integer{v | p(v)}) -> Unit
+  ()
+end function
+function main() -> Unit
+  ()
+end function

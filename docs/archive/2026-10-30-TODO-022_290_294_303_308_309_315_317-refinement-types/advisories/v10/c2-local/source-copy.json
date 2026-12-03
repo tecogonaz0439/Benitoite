@@ -1,0 +1,46 @@
+{
+  "candidate": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+  "tree": "d60020d86ba5ed277fd3aa3ef9fcb061fd2255a2",
+  "parent": "138d6785cb6e70880d55d47187ee5e94b04678a1",
+  "original_repo": "<candidate-repo>",
+  "source_copy": "<repo>",
+  "method": "exact C2 git archive plus private detached HEAD/index metadata under this evidence directory; commondir is read only for source objects/refs; no Git worktree/clone/fetch operation performed",
+  "archive_stream": {
+    "bytes": 831969280,
+    "sha256": "f063be2cbf3b1dd4d991a0eb79630edc210157a7b85d15a4ca1e6effa115f3c0"
+  },
+  "index_before": {
+    "bytes": 7217730,
+    "sha256": "99e5e5a0c92609ac10cd6515a6696395d5300967823f50ae71461e8b9e05af28"
+  },
+  "original_index_unchanged_after_export": true,
+  "source_copy_initial_clean": true,
+  "elapsed_seconds": 7.1350229160000005,
+  "environment": {
+    "GIT_DIR": "<original-git-dir>",
+    "GIT_WORK_TREE": "<initial-source-copy>",
+    "GIT_INDEX_FILE": "<evidence-root>/snapshot.index",
+    "GIT_OPTIONAL_LOCKS": "0",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "execution_environment": {
+    "GIT_OPTIONAL_LOCKS": "0",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "removed": [
+      "GIT_DIR",
+      "GIT_WORK_TREE",
+      "GIT_INDEX_FILE"
+    ],
+    "reason": "Keep other Git users such as the separate RustSec database independent of the source snapshot."
+  },
+  "source_copy_final_clean_before_checks": true,
+  "initial_source_copy": "<initial-source-copy>",
+  "relocation": {
+    "reason": "Cargo workspace discovery for excluded fuzz climbed from nested evidence source into the enclosing original workspace",
+    "authorization": "coordinator 2026-12-02: use a dedicated /private/tmp source path; all results remain in R",
+    "initial_attempt": "change/summary.json",
+    "authoritative_change_output": "change-final",
+    "no_ancestor_Cargo_toml": true,
+    "target_redirect": "<evidence-root>/snapshot-target"
+  }
+}

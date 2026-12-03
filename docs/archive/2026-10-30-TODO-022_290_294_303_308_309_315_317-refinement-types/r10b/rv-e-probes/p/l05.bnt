@@ -1,0 +1,26 @@
+import Benitoite.Unofficial.IO.Console
+function need(n: Integer{v | 0 < v}) -> Unit uses Console.Write
+  Console.writeLine("need got ${n}")
+end function
+record Pair
+  a: Integer
+  b: Integer
+end record
+record Outer
+  p: Pair
+  q: Pair
+end record
+record Cell[T]
+  item: T
+  other: T
+end record
+record Box
+  x: Integer
+end record
+function main() -> Unit uses Console.Write
+  bind xs: List[Box{v | 0 < Box.x(v)}] <- [Box(x: 3), Box(x: -3)]
+  match xs with
+    case [a, b, ..rest] -> need(n: Box.x(b))
+    case _ -> ()
+  end match
+end function

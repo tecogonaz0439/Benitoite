@@ -1,0 +1,10 @@
+import Benitoite.Unofficial.Range
+function valueOf(value: Range.CheckedInteger) -> Integer
+  return Range.value(value)
+end function
+function values(checks: List[Range.CheckedInteger]) -> List[Integer]
+  return List.map(xs: checks, f: valueOf)
+end function
+function main() -> Unit
+  ()
+end function

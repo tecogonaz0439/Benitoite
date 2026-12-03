@@ -1,4 +1,4 @@
-//! Map の組み込みの関数（設計書 03-06「Map と Set（初回リリース版）」）。
+//! Map の組み込みの関数（設計書 03-06「Map and Set (first release)」）。
 
 use crate::builtins::iface::{BuiltinDecl, builtin};
 use crate::builtins::table::tags;
@@ -38,7 +38,7 @@ builtin! {
     name = "Map.toList",
     pure fn to_list(ctx, xs: Value<'e>) -> Value<'e> {
         // 集める前に確かめる。from_values だけでは、上限を超える数の要素と Pair を
-        // 集めた後で止まる（設計書 02-09「一つの操作で作る値の大きさの上限」）。
+        // 集めた後で止まる（設計書 02-09「Single-operation value size limits」）。
         CheckedLen::elements(u64::from(map::map_len(&ctx, xs)?), "Map.toList")?;
         let pairs = map::map_to_vec(&ctx, xs)?;
         let items: Result<Vec<_>, Stop> = pairs.into_iter().map(|(k, v)| ctx.alloc_fields(FieldsKind::Ctor, tags::PAIR, &[k, v])).collect();
@@ -46,14 +46,52 @@ builtin! {
     }
 }
 
+mod text {
+    pub const REPLACE_LENGTH_MISMATCH: &str = "Map.replaceValues requires equally sized inputs";
+}
+
+builtin! {
+    /// `Map.replaceValues` の本体。
+    name = "Map.replaceValues",
+    pure fn replace_values(ctx, m: Value<'e>, values: Value<'e>) -> Value<'e> {
+        let count = map::map_len(&ctx, m)?;
+        // 走査と結果の確保より前に上限と同長性を確かめ、切り詰めを許さない
+        // （設計書 02-09「Single-operation value size limits」）。
+        CheckedLen::elements(u64::from(count), "Map.replaceValues")?;
+        if list::len(&ctx, values)? != count {
+            return Err(Stop::Internal(text::REPLACE_LENGTH_MISMATCH.into()));
+        }
+        let mut keys = map::map_cursor(&ctx, m)?;
+        let mut values = list::cursor(&ctx, values)?;
+        let mut result = Value::EmptyMap;
+        while let Some((key, _)) = keys.next(&ctx)? {
+            let value = values.next(&ctx)?.ok_or_else(|| {
+                Stop::Internal(text::REPLACE_LENGTH_MISMATCH.into())
+            })?;
+            // 元の鍵をそのまま挿入し、鍵の表現と鍵順の値の対応を保つ
+            // （設計書 03-06「Map and Set (first release)」）。
+            result = map::map_insert(&ctx, result, key, value, "Map.replaceValues")?;
+        }
+        if values.next(&ctx)?.is_some() {
+            return Err(Stop::Internal(text::REPLACE_LENGTH_MISMATCH.into()));
+        }
+        Ok(result)
+    }
+}
+
 /// 部分の項目。番号は表の中の位置で決まるので、末尾以外には加えない。
-pub const DECLS: &[BuiltinDecl] = &[empty::DECL, from_list::DECL, to_list::DECL];
+pub const DECLS: &[BuiltinDecl] = &[
+    empty::DECL,
+    from_list::DECL,
+    to_list::DECL,
+    replace_values::DECL,
+];
 
 #[cfg(test)]
 pub(in crate::builtins::funcs) mod tests {
     // 関門: 三つの本体が型付きの引数と Pair・リストを正しく接続する契約。
     // ランタイムの木のテストでは項目の配線とタグの誤りを検出できない。
-    // 組み込みの関数は関数ごとの単体テストで確かめる（設計書 07-03「差分テスト」）。
+    // 組み込みの関数は関数ごとの単体テストで確かめる（設計書 07-03「Differential testing」）。
     #![allow(
         clippy::unwrap_used,
         clippy::expect_used,
@@ -65,6 +103,70 @@ pub(in crate::builtins::funcs) mod tests {
     use crate::builtins::funcs::operators::tests::direct;
     use crate::builtins::iface::CallCtx;
     use crate::runtime::heap::{Heap, HeapConfig};
+
+    #[test]
+    fn replace_values_keeps_keys_and_order() {
+        // Lean: StandardMapReplaceValues.replace / delta。期待は鍵順であり、挿入順ではない。
+        type Row<'a> = (KeyKind, &'a [i64], &'a [i64], Option<&'a [(i64, i64)]>);
+        let rows: [Row<'_>; 4] = [
+            // Lean: replace の cons。小数の元の表現も保つ。
+            (
+                KeyKind::Decimal,
+                &[3, 1, 2],
+                &[10, 20, 30],
+                Some(&[(1, 10), (2, 20), (3, 30)]),
+            ),
+            // Lean: delta の normalizedMap / replace。文字列の鍵順を保つ。
+            (
+                KeyKind::String,
+                &[3, 1, 2],
+                &[10, 20, 30],
+                Some(&[(1, 10), (2, 20), (3, 30)]),
+            ),
+            // Lean: replace の [],[]。
+            (KeyKind::Integer, &[], &[], Some(&[])),
+            // Lean: replace の不一致は none。短い側と長い側の両方を下で検査する。
+            (KeyKind::Integer, &[3, 1, 2], &[10, 20], None),
+        ];
+        for (kind, input, replacements, expected) in rows {
+            let mut heap = Heap::new(HeapConfig::default());
+            heap.epoch(|ctx| {
+                let mut m = Value::EmptyMap;
+                for &n in input {
+                    m = map::map_insert(ctx, m, key(ctx, kind, n), Value::Int(-n), "test").unwrap();
+                }
+                let values: Vec<_> = replacements.iter().copied().map(Value::Int).collect();
+                let values = list::from_values(ctx, &values, "test").unwrap();
+                let result = direct!(ctx, replace_values, m, values);
+                match expected {
+                    Some(expected) => {
+                        let result = result.unwrap();
+                        assert_eq!(contents(ctx, kind, result), expected);
+                        let mut original: Vec<_> = input.iter().copied().map(|n| (n, -n)).collect();
+                        original.sort();
+                        assert_eq!(contents(ctx, kind, m), original);
+                        if matches!(kind, KeyKind::Decimal) {
+                            let keys: Vec<_> = map::map_to_vec(ctx, result)
+                                .unwrap()
+                                .into_iter()
+                                .map(|(k, _)| ctx.decimal(k).unwrap().to_text())
+                                .collect();
+                            assert_eq!(keys, ["1.0", "2.0", "3.0"]);
+                        }
+                    }
+                    None => {
+                        assert!(matches!(result, Err(Stop::Internal(_))));
+                        let longer = list::from_values(ctx, &[Value::Int(1); 4], "test").unwrap();
+                        assert!(matches!(
+                            direct!(ctx, replace_values, m, longer),
+                            Err(Stop::Internal(_))
+                        ));
+                    }
+                }
+            });
+            assert!(heap.take_fault().is_none());
+        }
+    }
 
     #[test]
     fn construction_and_sorted_list_conversion_keep_first_keys() {
@@ -422,7 +524,7 @@ builtin! {
     name = "Map.keys",
     pure fn keys(ctx, arg0: Value<'e>) -> Value<'e> {
         // 集める前に確かめる。from_values だけでは、上限を超える数の要素を
-        // 集めた後で止まる（設計書 02-09「一つの操作で作る値の大きさの上限」）。
+        // 集めた後で止まる（設計書 02-09「Single-operation value size limits」）。
         CheckedLen::elements(u64::from(map::map_len(&ctx, arg0)?), "Map.keys")?;
         let items: Vec<_> = map::map_to_vec(&ctx, arg0)?.into_iter().map(|(k, _)| k).collect();
         list::from_values(&ctx, &items, "Map.keys")
@@ -434,7 +536,7 @@ builtin! {
     name = "Map.values",
     pure fn values(ctx, arg0: Value<'e>) -> Value<'e> {
         // 集める前に確かめる。from_values だけでは、上限を超える数の要素を
-        // 集めた後で止まる（設計書 02-09「一つの操作で作る値の大きさの上限」）。
+        // 集めた後で止まる（設計書 02-09「Single-operation value size limits」）。
         CheckedLen::elements(u64::from(map::map_len(&ctx, arg0)?), "Map.values")?;
         let items: Vec<_> = map::map_to_vec(&ctx, arg0)?.into_iter().map(|(_, v)| v).collect();
         list::from_values(&ctx, &items, "Map.values")

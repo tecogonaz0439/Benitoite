@@ -1,0 +1,39 @@
+error[W0406]: this path pattern and target use different path bases
+  --> testdata/warnings/w0406-path-bases-denied.bnt:7:79
+   |
+ 7 |   bind literal <- Scope.checkPathInAt(bases: bases, pattern: "data/**", path: "data/in.txt")
+   |                                                                               ^^^^^^^^^^^^^ different path base
+   |                                                              --------- pattern given here
+   |
+   = note: the pattern is resolved from `{root}` and the target from `{cwd}`; whether the target is inside the pattern depends on where these bases point when the program runs
+   = note: treated as an error because of `--deny-warnings`
+   = help: write the intended base in the pattern, for example `{cwd}/data/**` for a target relative to the working directory. A base name in braces is not a base selector in the target. The entry sets `{root}`, and the working directory sets `{cwd}`. HOME, when available, sets `{home}`.
+
+error[W0406]: this path pattern and target use different path bases
+  --> testdata/warnings/w0406-path-bases-denied.bnt:8:79
+   |
+ 8 |   bind constant <- Scope.checkPathInAt(bases: bases, pattern: dataTree, path: "~/data/in.txt")
+   |                                                                               ^^^^^^^^^^^^^^^ different path base
+   |                                                               -------- pattern given here
+   |
+  ::: testdata/warnings/w0406-path-bases-denied.bnt:4:7
+   |
+ 4 | const dataTree: String = "data/**"
+   |       -------- constant declared here
+   |
+   = note: the pattern is resolved from `{root}` and the target from `{home}`; whether the target is inside the pattern depends on where these bases point when the program runs
+   = note: treated as an error because of `--deny-warnings`
+   = help: write the intended base in the pattern, for example `{cwd}/data/**` for a target relative to the working directory. A base name in braces is not a base selector in the target. The entry sets `{root}`, and the working directory sets `{cwd}`. HOME, when available, sets `{home}`.
+
+error[W0406]: this path pattern and target use different path bases
+  --> testdata/warnings/w0406-path-bases-denied.bnt:9:89
+   |
+ 9 |   bind outsideEverywhere <- Scope.checkPathInAt(bases: bases, pattern: "~/notes", path: "data/a")
+   |                                                                                         ^^^^^^^^ different path base
+   |                                                                        --------- pattern given here
+   |
+   = note: the pattern is resolved from `{home}` and the target from `{cwd}`; wherever these bases point, the target is outside the pattern, so this call always fails when the program runs
+   = note: treated as an error because of `--deny-warnings`
+   = help: write the intended base in the pattern, for example `{cwd}/data/**` for a target relative to the working directory. A base name in braces is not a base selector in the target. The entry sets `{root}`, and the working directory sets `{cwd}`. HOME, when available, sets `{home}`.
+
+error: could not check testdata/warnings/w0406-path-bases-denied.bnt due to 3 previous errors

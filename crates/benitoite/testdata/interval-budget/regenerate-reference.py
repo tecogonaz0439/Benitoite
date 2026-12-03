@@ -1,4 +1,4 @@
-"""Lean の実行値から予算の固定表を作る（設計書 02-05「区間解析の駆動と予算」）。
+"""Lean の実行値から予算の固定表を作る（設計書 02-05「Driver and budgets for interval analysis」）。
 
 リポジトリの根から python3 <このファイル> [--check] [--log-dir <保存先>]。
 先に formal/ で lake build を通す。Lean は formal/ の固定版と -M 12288 を使い、
@@ -116,7 +116,7 @@ def main():
     declarations = range_declarations(args.range_export, args.log_dir)
     for name, rows in generate(args.log_dir, declarations).items():
         source = "summary-reference.lean" if name == "summary" else "budget-reference.lean"
-        header = ("# 設計書 02-05「区間解析の駆動と予算」「区間解析の報告の集計」; "
+        header = ("# 設計書 02-05「Driver and budgets for interval analysis」「Aggregating interval analysis reports」; "
                   f"Lean testdata/interval-budget/{source}; "
                   "regenerate-reference.py; independent expectations\n")
         output = header + "\n".join("\t".join(row) for row in rows) + "\n"

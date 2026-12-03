@@ -1,0 +1,136 @@
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function needEq(a: Integer, b: Integer{v | v = a}) -> Unit
+  ()
+end function
+function lt(a: Integer, b: Integer{v | a < v}) -> Unit
+  ()
+end function
+function pick(a: Integer, b: Integer) -> Integer{v | v = b}
+  return b
+end function
+function idf(x: Integer) -> Integer{v | v = x}
+  return x
+end function
+function g() -> Integer
+  return 0
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+function two[T](a: T, b: T) -> T
+  return a
+end function
+function snd[T](a: T, b: T) -> T
+  return b
+end function
+function f(m: Integer{v | 0 < v}, x: Integer) -> Integer{v | 0 < v}
+  bind r <- match x with
+    case 1 -> m
+    case 2 -> m
+    case 3 -> m
+    case 4 -> m
+    case 5 -> m
+    case 6 -> m
+    case 7 -> m
+    case 8 -> m
+    case 9 -> m
+    case 10 -> m
+    case 11 -> m
+    case 12 -> m
+    case 13 -> m
+    case 14 -> m
+    case 15 -> m
+    case 16 -> m
+    case 17 -> m
+    case 18 -> m
+    case 19 -> m
+    case 20 -> m
+    case 21 -> m
+    case 22 -> m
+    case 23 -> m
+    case 24 -> m
+    case 25 -> m
+    case 26 -> m
+    case 27 -> m
+    case 28 -> m
+    case 29 -> m
+    case 30 -> m
+    case 31 -> m
+    case 32 -> m
+    case 33 -> m
+    case 34 -> m
+    case 35 -> m
+    case 36 -> m
+    case 37 -> m
+    case 38 -> m
+    case 39 -> m
+    case 40 -> m
+    case 41 -> m
+    case 42 -> m
+    case 43 -> m
+    case 44 -> m
+    case 45 -> m
+    case 46 -> m
+    case 47 -> m
+    case 48 -> m
+    case 49 -> m
+    case 50 -> m
+    case 51 -> m
+    case 52 -> m
+    case 53 -> m
+    case 54 -> m
+    case 55 -> m
+    case 56 -> m
+    case 57 -> m
+    case 58 -> m
+    case 59 -> m
+    case 60 -> m
+    case 61 -> m
+    case 62 -> m
+    case 63 -> m
+    case 64 -> m
+    case 65 -> m
+    case 66 -> m
+    case 67 -> m
+    case 68 -> m
+    case 69 -> m
+    case 70 -> m
+    case 71 -> m
+    case 72 -> m
+    case 73 -> m
+    case 74 -> m
+    case 75 -> m
+    case 76 -> m
+    case 77 -> m
+    case 78 -> m
+    case 79 -> m
+    case 80 -> m
+    case 81 -> m
+    case 82 -> m
+    case 83 -> m
+    case 84 -> m
+    case 85 -> m
+    case 86 -> m
+    case 87 -> m
+    case 88 -> m
+    case 89 -> m
+    case 90 -> m
+    case 91 -> m
+    case 92 -> m
+    case 93 -> m
+    case 94 -> m
+    case 95 -> m
+    case 96 -> m
+    case 97 -> m
+    case 98 -> m
+    case 99 -> m
+    case 100 -> m
+    case _ -> m
+  end match
+  return r
+end function
+function main() -> Unit
+  ()
+end function

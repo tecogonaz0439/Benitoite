@@ -1,0 +1,6 @@
+function bad(r: Reference[Integer{v | 0 < v}]) -> Unit uses State
+  Reference.update(reference: r, f: lambda(value) return -value end lambda)
+end function
+function main() -> Unit
+  ()
+end function

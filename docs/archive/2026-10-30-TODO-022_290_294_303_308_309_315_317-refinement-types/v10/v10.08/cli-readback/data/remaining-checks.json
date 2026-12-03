@@ -1,0 +1,968 @@
+[
+  {
+    "id": "O145/check-0",
+    "condition": "usageError/非実行/型と上限未確定",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O145/check-no",
+    "condition": "usageError/非実行/型と上限未確定",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O145/check-18446744073709551616",
+    "condition": "usageError/非実行/型と上限未確定",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O145/test-0",
+    "condition": "usageError/非実行/型と上限未確定",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O145/test-no",
+    "condition": "usageError/非実行/型と上限未確定",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O145/test-18446744073709551616",
+    "condition": "usageError/非実行/型と上限未確定",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O146/plain-default",
+    "condition": "入口の優先順",
+    "ok": true,
+    "actual": {
+      "source": "default",
+      "value": 100000
+    },
+    "expected": {
+      "value": 100000,
+      "source": "default"
+    }
+  },
+  {
+    "id": "O146/plain-default",
+    "condition": "shiftだけ関数属性を報告/無属性は空",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O146/plain-entryPackage",
+    "condition": "入口の優先順",
+    "ok": true,
+    "actual": {
+      "source": "entryPackage",
+      "value": 17000
+    },
+    "expected": {
+      "value": 17000,
+      "source": "entryPackage"
+    }
+  },
+  {
+    "id": "O146/plain-entryPackage",
+    "condition": "shiftだけ関数属性を報告/無属性は空",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O146/plain-commandLine",
+    "condition": "入口の優先順",
+    "ok": true,
+    "actual": {
+      "source": "commandLine",
+      "value": 50000
+    },
+    "expected": {
+      "value": 50000,
+      "source": "commandLine"
+    }
+  },
+  {
+    "id": "O146/plain-commandLine",
+    "condition": "shiftだけ関数属性を報告/無属性は空",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O146/annotated-default",
+    "condition": "入口の優先順",
+    "ok": true,
+    "actual": {
+      "source": "default",
+      "value": 100000
+    },
+    "expected": {
+      "value": 100000,
+      "source": "default"
+    }
+  },
+  {
+    "id": "O146/annotated-default",
+    "condition": "shiftだけ関数属性を報告/無属性は空",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O146/annotated-default",
+    "condition": "関数属性の位置は宣言のshift",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O146/annotated-entryPackage",
+    "condition": "入口の優先順",
+    "ok": true,
+    "actual": {
+      "source": "entryPackage",
+      "value": 17000
+    },
+    "expected": {
+      "value": 17000,
+      "source": "entryPackage"
+    }
+  },
+  {
+    "id": "O146/annotated-entryPackage",
+    "condition": "shiftだけ関数属性を報告/無属性は空",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O146/annotated-entryPackage",
+    "condition": "関数属性の位置は宣言のshift",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O146/annotated-commandLine",
+    "condition": "入口の優先順",
+    "ok": true,
+    "actual": {
+      "source": "commandLine",
+      "value": 50000
+    },
+    "expected": {
+      "value": 50000,
+      "source": "commandLine"
+    }
+  },
+  {
+    "id": "O146/annotated-commandLine",
+    "condition": "shiftだけ関数属性を報告/無属性は空",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O146/annotated-commandLine",
+    "condition": "関数属性の位置は宣言のshift",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O147/entry-and-dependencies",
+    "condition": "入口のproofSteps.limit",
+    "ok": true,
+    "actual": {
+      "source": "entryPackage",
+      "value": 17000
+    },
+    "expected": {
+      "value": 17000,
+      "source": "entryPackage"
+    }
+  },
+  {
+    "id": "O147/entry-and-dependencies",
+    "condition": "Dep/Otherの二対象だけ",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O147/entry-and-dependencies",
+    "condition": "依存設定とCLI/defaultを別々に選ぶ",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O147/entry-and-dependencies",
+    "condition": "fixedは関数属性9000",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O151/with-cli",
+    "condition": "入口のproofSteps.limit",
+    "ok": true,
+    "actual": {
+      "source": "commandLine",
+      "value": 50000
+    },
+    "expected": {
+      "value": 50000,
+      "source": "commandLine"
+    }
+  },
+  {
+    "id": "O151/with-cli",
+    "condition": "Dep/Otherの二対象だけ",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O151/with-cli",
+    "condition": "依存設定とCLI/defaultを別々に選ぶ",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O151/without-cli",
+    "condition": "入口のproofSteps.limit",
+    "ok": true,
+    "actual": {
+      "source": "entryPackage",
+      "value": 40000
+    },
+    "expected": {
+      "value": 40000,
+      "source": "entryPackage"
+    }
+  },
+  {
+    "id": "O151/without-cli",
+    "condition": "Dep/Otherの二対象だけ",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O151/without-cli",
+    "condition": "依存設定とCLI/defaultを別々に選ぶ",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O150/function",
+    "condition": "shift/unmarkedを別々に観測",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O150/function",
+    "condition": "shiftの実効上限/出どころ",
+    "ok": true,
+    "actual": [
+      {
+        "source": "function",
+        "value": 70000
+      }
+    ],
+    "expected": {
+      "value": 70000,
+      "source": "function"
+    }
+  },
+  {
+    "id": "O150/function",
+    "condition": "unmarkedの実効上限/出どころ",
+    "ok": true,
+    "actual": [
+      {
+        "source": "commandLine",
+        "value": 50000
+      }
+    ],
+    "expected": {
+      "value": 50000,
+      "source": "commandLine"
+    }
+  },
+  {
+    "id": "O150/cli",
+    "condition": "shift/unmarkedを別々に観測",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O150/cli",
+    "condition": "shiftの実効上限/出どころ",
+    "ok": true,
+    "actual": [
+      {
+        "source": "commandLine",
+        "value": 50000
+      }
+    ],
+    "expected": {
+      "value": 50000,
+      "source": "commandLine"
+    }
+  },
+  {
+    "id": "O150/cli",
+    "condition": "unmarkedの実効上限/出どころ",
+    "ok": true,
+    "actual": [
+      {
+        "source": "commandLine",
+        "value": 50000
+      }
+    ],
+    "expected": {
+      "value": 50000,
+      "source": "commandLine"
+    }
+  },
+  {
+    "id": "O150/entry",
+    "condition": "shift/unmarkedを別々に観測",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O150/entry",
+    "condition": "shiftの実効上限/出どころ",
+    "ok": true,
+    "actual": [
+      {
+        "source": "entryPackage",
+        "value": 40000
+      }
+    ],
+    "expected": {
+      "value": 40000,
+      "source": "entryPackage"
+    }
+  },
+  {
+    "id": "O150/entry",
+    "condition": "unmarkedの実効上限/出どころ",
+    "ok": true,
+    "actual": [
+      {
+        "source": "entryPackage",
+        "value": 40000
+      }
+    ],
+    "expected": {
+      "value": 40000,
+      "source": "entryPackage"
+    }
+  },
+  {
+    "id": "O150/default",
+    "condition": "shift/unmarkedを別々に観測",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O150/default",
+    "condition": "shiftの実効上限/出どころ",
+    "ok": true,
+    "actual": [
+      {
+        "source": "default",
+        "value": 100000
+      }
+    ],
+    "expected": {
+      "value": 100000,
+      "source": "default"
+    }
+  },
+  {
+    "id": "O150/default",
+    "condition": "unmarkedの実効上限/出どころ",
+    "ok": true,
+    "actual": [
+      {
+        "source": "default",
+        "value": 100000
+      }
+    ],
+    "expected": {
+      "value": 100000,
+      "source": "default"
+    }
+  },
+  {
+    "id": "O152/plain",
+    "condition": "葉の各結果と合計",
+    "ok": true,
+    "actual": {
+      "proved": 1,
+      "refuted": 0,
+      "representation": 0,
+      "stepsExceeded": 0,
+      "total": 1,
+      "unproved": 0
+    },
+    "expected": {
+      "proved": 1,
+      "refuted": 0,
+      "unproved": 0,
+      "stepsExceeded": 0,
+      "representation": 0
+    }
+  },
+  {
+    "id": "O152/plain",
+    "condition": "counting/既定入口/依存なし",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O152/plain",
+    "condition": "原本の計数の不等式",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O152/plain",
+    "condition": "通常時はconditionDetails欄なし",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O152/plain",
+    "condition": "proved時に正の使用数で既定上限内",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O152/annotated",
+    "condition": "葉の各結果と合計",
+    "ok": true,
+    "actual": {
+      "proved": 1,
+      "refuted": 0,
+      "representation": 0,
+      "stepsExceeded": 0,
+      "total": 1,
+      "unproved": 0
+    },
+    "expected": {
+      "proved": 1,
+      "refuted": 0,
+      "unproved": 0,
+      "stepsExceeded": 0,
+      "representation": 0
+    }
+  },
+  {
+    "id": "O152/annotated",
+    "condition": "counting/既定入口/依存なし",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O152/annotated",
+    "condition": "原本の計数の不等式",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O152/annotated",
+    "condition": "通常時はconditionDetails欄なし",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O152/annotated",
+    "condition": "proved時に正の使用数で既定上限内",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O152/steps",
+    "condition": "葉の各結果と合計",
+    "ok": true,
+    "actual": {
+      "proved": 0,
+      "refuted": 0,
+      "representation": 0,
+      "stepsExceeded": 2,
+      "total": 2,
+      "unproved": 0
+    },
+    "expected": {
+      "proved": 0,
+      "refuted": 0,
+      "unproved": 0,
+      "stepsExceeded": 2,
+      "representation": 0
+    }
+  },
+  {
+    "id": "O152/steps",
+    "condition": "counting/既定入口/依存なし",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O152/steps",
+    "condition": "原本の計数の不等式",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O152/steps",
+    "condition": "通常時はconditionDetails欄なし",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O152/steps",
+    "condition": "stepsはmaxUsed100000/limited1000",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O152/representation",
+    "condition": "葉の各結果と合計",
+    "ok": true,
+    "actual": {
+      "proved": 0,
+      "refuted": 0,
+      "representation": 2,
+      "stepsExceeded": 0,
+      "total": 2,
+      "unproved": 0
+    },
+    "expected": {
+      "proved": 0,
+      "refuted": 0,
+      "unproved": 0,
+      "stepsExceeded": 0,
+      "representation": 2
+    }
+  },
+  {
+    "id": "O152/representation",
+    "condition": "counting/既定入口/依存なし",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O152/representation",
+    "condition": "原本の計数の不等式",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O152/representation",
+    "condition": "通常時はconditionDetails欄なし",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O152/representation",
+    "condition": "representationは上限未満/limited50000",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O152/refinement-e0474-known-facts-limit",
+    "condition": "葉の各結果と合計",
+    "ok": true,
+    "actual": {
+      "proved": 2,
+      "refuted": 1,
+      "representation": 0,
+      "stepsExceeded": 0,
+      "total": 3,
+      "unproved": 0
+    },
+    "expected": {
+      "proved": 2,
+      "refuted": 1,
+      "unproved": 0,
+      "stepsExceeded": 0,
+      "representation": 0
+    }
+  },
+  {
+    "id": "O152/refinement-e0474-known-facts-limit",
+    "condition": "counting/既定入口/依存なし",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O152/refinement-e0474-known-facts-limit",
+    "condition": "原本の計数の不等式",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O152/refinement-e0474-known-facts-limit",
+    "condition": "通常時はconditionDetails欄なし",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O152/refinement-e0474-unproved-goal",
+    "condition": "葉の各結果と合計",
+    "ok": true,
+    "actual": {
+      "proved": 0,
+      "refuted": 0,
+      "representation": 0,
+      "stepsExceeded": 0,
+      "total": 1,
+      "unproved": 1
+    },
+    "expected": {
+      "proved": 0,
+      "refuted": 0,
+      "unproved": 1,
+      "stepsExceeded": 0,
+      "representation": 0
+    }
+  },
+  {
+    "id": "O152/refinement-e0474-unproved-goal",
+    "condition": "counting/既定入口/依存なし",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O152/refinement-e0474-unproved-goal",
+    "condition": "原本の計数の不等式",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O152/refinement-e0474-unproved-goal",
+    "condition": "通常時はconditionDetails欄なし",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O152/annotated",
+    "condition": "属性の有無でconditions/maxUsed/measures一致",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O161/refinement-e0481-coefficient-representation",
+    "condition": "表現外と探索上限を別分類",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O161/refinement-e0481-coefficient-representation",
+    "condition": "通常は詳細欄自体なし",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O161/refinement-e0481-coefficient-representation-details",
+    "condition": "表現外と探索上限を別分類",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O161/refinement-e0481-coefficient-representation-details",
+    "condition": "limited/inheritedの指定outcome",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O161/refinement-e0481-coefficient-representation-details",
+    "condition": "詳細の環境指定",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O161/refinement-e0475-steps-exhausted",
+    "condition": "表現外と探索上限を別分類",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O161/refinement-e0475-steps-exhausted",
+    "condition": "通常は詳細欄自体なし",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O161/refinement-e0475-steps-exhausted-details",
+    "condition": "表現外と探索上限を別分類",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O161/refinement-e0475-steps-exhausted-details",
+    "condition": "limited/inheritedの指定outcome",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O161/refinement-e0475-steps-exhausted-details",
+    "condition": "詳細の環境指定",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O158/scope-1",
+    "condition": "固定の範囲解析予算はproof-stepsで変わらない",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O158/interval-1-1",
+    "condition": "区間解析の固定予算",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O158/interval-200-1",
+    "condition": "区間解析の固定予算",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O158/scope-400000",
+    "condition": "固定の範囲解析予算はproof-stepsで変わらない",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O158/interval-1-400000",
+    "condition": "区間解析の固定予算",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O158/interval-200-400000",
+    "condition": "区間解析の固定予算",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O158/noise",
+    "condition": "無関係な入力でもproved1/正の使用数",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O158/scope-1",
+    "condition": "対照点400000と採否/全診断が同じ",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O158/scope-literal-1",
+    "condition": "対照点400000と採否/全診断が同じ",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O158/constant-1",
+    "condition": "対照点400000と採否/全診断が同じ",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O158/constant-fits-1",
+    "condition": "対照点400000と採否/全診断が同じ",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O158/coverage-1",
+    "condition": "対照点400000と採否/全診断が同じ",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O158/uncovered-1",
+    "condition": "対照点400000と採否/全診断が同じ",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O158/nodes-1",
+    "condition": "対照点400000と採否/全診断が同じ",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O158/nodes-fit-1",
+    "condition": "対照点400000と採否/全診断が同じ",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O158/depth-1",
+    "condition": "対照点400000と採否/全診断が同じ",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O158/depth-fit-1",
+    "condition": "対照点400000と採否/全診断が同じ",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O162/file-ignores-config",
+    "condition": "Localを実際に読んだ",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O162/file-ignores-config",
+    "condition": "隣接packageは未読",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O162/directory-with-dependency",
+    "condition": "Localを実際に読んだ",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O162/directory-with-dependency",
+    "condition": "依存Dep.Helperを実際に読んだ",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O164/ancestor-future",
+    "condition": "祖先の設定はsourcesへ含めない",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O164/ancestor-invalid",
+    "condition": "祖先の設定はsourcesへ含めない",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O145/asserts",
+    "condition": "通常testの成功1件/追加失敗なし",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "O142/asserts",
+    "condition": "通常testの成功1件/追加失敗なし",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "DET-L23/annotate_for_unresolved_target",
+    "condition": "未確定の型へ注釈の案内",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "DET-L23/annotate_for_die",
+    "condition": "未確定の型へ注釈の案内",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  },
+  {
+    "id": "DET-L24/unreachable-name",
+    "condition": "名前検査を省かず網羅性診断を加えない",
+    "ok": true,
+    "actual": null,
+    "expected": null
+  }
+]

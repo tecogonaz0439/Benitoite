@@ -6,13 +6,20 @@
     clippy::arithmetic_side_effects
 )]
 //! CLI を別プロセスで起動し、終了状態と標準入出力を確かめる
-//! （設計書 07-03「前提」）。
+//! （設計書 07-03「Background」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 
+#[cfg(all(unix, feature = "formal-exchange"))]
+#[path = "cli_process/formal_check.rs"]
+mod formal_check;
+#[path = "cli_process/limit_reports.rs"]
+mod limit_reports;
 #[path = "cli_process/scoped_diagnostics.rs"]
 mod scoped_diagnostics;
 #[path = "cli_process/scoped_reports.rs"]
 mod scoped_reports;
+#[path = "cli_process/test_reports.rs"]
+mod test_reports;
 
 use std::ffi::OsStr;
 use std::fs;
@@ -20,6 +27,8 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Output, Stdio};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
+
+use benitoite::modules::EntryForm;
 
 // 作成時の関門: run のゴールデンでは届かない check と test を含む、旧予算超過入力の受理を守る。
 // 公開の CLI と実ファイルを使い、時刻や本番の差し込み口には依存しない。
@@ -55,6 +64,299 @@ fn shared_decisions_are_accepted_by_all_cli_modes() {
             assert!(output.stdout.is_empty(), "{output:?}");
         }
     }
+}
+
+// 関門: 実行しない check でも、設定の読み取りと拒否は入口の指定で分かれる
+// （設計書 06-01「Specifying directories (first release)」）。
+#[test]
+fn cli_keeps_file_and_directory_entry_forms() {
+    let directory = TestDirectory::new();
+    directory.write("package.bnt", "language \"99.0.0\"\n");
+    let project = directory.path.join("project");
+    fs::create_dir(&project).unwrap();
+    let script = directory.write(
+        "project/main.bnt",
+        "#!/usr/bin/env benitoite\nimport Local\nfunction main() -> Unit\nend function\n",
+    );
+    directory.write("project/Local.bnt", "");
+    let check_project = || {
+        command()
+            .args(["check", "--diagnostics=json"])
+            .arg(&project)
+            .output()
+            .unwrap()
+    };
+    let no_config = check_project();
+    assert_eq!(exit_code(&no_config), 0, "{no_config:?}");
+    assert!(no_config.stderr.is_empty(), "{no_config:?}");
+
+    let config = directory.write(
+        "project/package.bnt",
+        "limits\nwasm-fuel \"0\"\nend limits\n",
+    );
+    let single = command().arg("check").arg(&script).output().unwrap();
+    assert_eq!(exit_code(&single), 0, "{single:?}");
+    assert!(single.stderr.is_empty(), "{single:?}");
+    let invalid_config = check_project();
+    assert_eq!(exit_code(&invalid_config), 2, "{invalid_config:?}");
+    let diagnostic: serde_json::Value = serde_json::from_slice(&invalid_config.stderr).unwrap();
+    assert_eq!(diagnostic["code"], "E0930");
+    assert_eq!(diagnostic["primary"]["file"], config.to_str().unwrap());
+
+    fs::remove_file(&config).unwrap();
+    fs::create_dir(&config).unwrap();
+    for (argument, stack_source) in [
+        (None, "default"),
+        (Some("--max-call-stack=512MiB"), "commandLine"),
+    ] {
+        let output = command()
+            .args(["check", "--report=json"])
+            .args(argument)
+            .arg(&script)
+            .output()
+            .unwrap();
+        assert_eq!(exit_code(&output), 0, "{output:?}");
+        assert!(output.stderr.is_empty(), "{output:?}");
+        let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        assert_eq!(report["status"], "ok", "{report}");
+        let limits = &report["limits"];
+        assert_eq!(*limits, report["targets"][0]["limits"], "{report}");
+        assert_eq!(limits.as_object().unwrap().len(), 4, "{report}");
+        for (name, expected) in [
+            ("maxCallStack", stack_source),
+            ("wasmMemory", "default"),
+            ("wasmFuel", "default"),
+            ("wasmTransfer", "default"),
+        ] {
+            assert_eq!(limits[name]["source"], expected, "{name}: {report}");
+        }
+    }
+    let single_run = command().arg("run").arg(&script).output().unwrap();
+    assert_eq!(exit_code(&single_run), 0, "{single_run:?}");
+    assert!(single_run.stderr.is_empty(), "{single_run:?}");
+
+    let unreadable_config = check_project();
+    assert_eq!(exit_code(&unreadable_config), 2, "{unreadable_config:?}");
+    let diagnostic: serde_json::Value = serde_json::from_slice(&unreadable_config.stderr).unwrap();
+    assert_eq!(diagnostic["code"], "E0101", "{diagnostic}");
+}
+
+// 関門: シェバンの字句だけを検査するゴールデンでは、OS から起動したときの入口選択や、
+// 別の cwd で起点が入れ替わる退行を捕まえない（設計書 06-01「Execution omitting `run` and shebang (first release)」、
+// 02-09「Fixing path bases and preparing execution」）。
+#[test]
+fn implicit_run_and_shebang_remain_single_file() {
+    use serde_json::{Value, json};
+
+    const SHEBANG: &str = "#!/usr/bin/env benitoite\n";
+    const BODY: &str = r#"import Local
+import Benitoite.Unofficial.IO.Console
+import Benitoite.Unofficial.IO.File
+function main() -> Unit uses Console.Write, File.Read
+  match File.readText("input.txt") with
+    case Result.Ok(contents) -> Console.writeLine(contents)
+    case Result.Error(_) -> Console.writeLine("read failed")
+  end match
+end function
+"#;
+    const CONFIG: &str = "limits\nproof-steps \"4321\"\nmax-call-stack \"2MiB\"\nwasm-memory \"4MiB\"\nwasm-fuel \"7\"\nwasm-transfer \"3MiB\"\nend limits\n";
+
+    let directory = TestDirectory::new();
+    for name in ["scripts", "scripts/dep", "work"] {
+        fs::create_dir(directory.path().join(name)).unwrap();
+    }
+    directory.write("package.bnt", "limits\nwasm-fuel \"0\"\nend limits\n");
+    directory.write("scripts/Local.bnt", "");
+    directory.write("scripts/input.txt", "entry");
+    directory.write("work/input.txt", "work");
+    let script = directory.write("scripts/main.bnt", &format!("{SHEBANG}{BODY}"));
+    let root = script.parent().unwrap().canonicalize().unwrap();
+    let work = directory.path().join("work").canonicalize().unwrap();
+    let run = |cwd: &Path, args: &[&str]| command().current_dir(cwd).args(args).output().unwrap();
+
+    #[cfg(unix)]
+    let shebang = || {
+        use std::os::unix::fs::PermissionsExt;
+
+        fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
+        let bin = Path::new(env!("CARGO_BIN_EXE_benitoite"));
+        configured_command(&script)
+            .env("PATH", bin.parent().unwrap())
+            .current_dir(&work)
+            .output()
+            .unwrap()
+    };
+
+    let preflight = |cwd: &Path, args: &[&str], stdout: &[u8], root_source: &str| {
+        let output = run(cwd, args);
+        assert_eq!(exit_code(&output), 0, "{args:?}: {output:?}");
+        assert_eq!(output.stdout, stdout, "{args:?}");
+        let report: Value = serde_json::from_slice(&output.stderr).unwrap();
+        assert_eq!(report["schemaVersion"], 1, "{report}");
+        assert_eq!(report["kind"], "runPreflight", "{report}");
+        assert_eq!(report["executed"], false, "{report}");
+        assert_eq!(report["root"], json!(root));
+        assert_eq!(
+            report["pathBases"]["root"],
+            json!({"source":root_source,"path":root})
+        );
+        assert_eq!(
+            report["pathBases"]["cwd"],
+            json!({"source":"workingDirectory","path":cwd})
+        );
+        report
+    };
+
+    let default_project = preflight(
+        &work,
+        &["run", "--preflight=json", "../scripts"],
+        b"work\n",
+        "projectRoot",
+    );
+    assert_eq!(default_project["requested"], "../scripts");
+    assert_eq!(default_project["proofSteps"]["limit"]["source"], "default");
+    for key in ["maxCallStack", "wasmMemory", "wasmFuel", "wasmTransfer"] {
+        assert_eq!(default_project["limits"][key]["source"], "default");
+    }
+
+    let bad_config = "limits\nwasm-fuel \"0\"\nend limits\n";
+    let config = directory.write("scripts/package.bnt", bad_config);
+    let assert_unreported_run = |output: Output| {
+        assert_eq!(
+            exit_code(&output),
+            0,
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert_eq!(output.stdout, b"work\n");
+        assert!(output.stderr.is_empty(), "{output:?}");
+    };
+    for args in [
+        &["../scripts/main.bnt"][..],
+        &["run", "../scripts/main.bnt"],
+    ] {
+        assert_unreported_run(run(&work, args));
+    }
+    #[cfg(unix)]
+    assert_unreported_run(shebang());
+    let invalid_project = run(&work, &["run", "--diagnostics=json", "../scripts"]);
+    assert_eq!(exit_code(&invalid_project), 2, "{invalid_project:?}");
+    assert!(invalid_project.stdout.is_empty(), "{invalid_project:?}");
+    let invalid: Value = serde_json::from_slice(&invalid_project.stderr).unwrap();
+    assert_eq!(invalid["code"], "E0930");
+    assert!(
+        Path::new(invalid["primary"]["file"].as_str().unwrap()).ends_with("scripts/package.bnt")
+    );
+    let offset = bad_config.find("\"0\"").unwrap();
+    assert_eq!(invalid["primary"]["start"]["offset"], offset);
+    assert_eq!(invalid["primary"]["end"]["offset"], offset + "\"0\"".len());
+
+    fs::write(&config, CONFIG).unwrap();
+    let project = preflight(
+        &root,
+        &["run", "--preflight=json", "."],
+        b"entry\n",
+        "projectRoot",
+    );
+    assert_eq!(project["requested"], ".");
+    assert_eq!(
+        project["proofSteps"]["limit"],
+        json!({"value":4321,"source":"entryPackage"})
+    );
+    assert_eq!(
+        project["limits"],
+        json!({
+            "maxCallStack":{"value":"2MiB","bytes":2097152,"source":"entryPackage"},
+            "wasmMemory":{"value":"4MiB","bytes":4194304,"source":"entryPackage"},
+            "wasmFuel":{"value":7,"source":"entryPackage"},
+            "wasmTransfer":{"value":"3MiB","bytes":3145728,"source":"entryPackage"}
+        })
+    );
+    for args in [
+        &["run", "--preflight=json", "../scripts/main.bnt"][..],
+        &["--preflight=json", "../scripts/main.bnt"],
+    ] {
+        let file = preflight(&work, args, b"work\n", "entryParent");
+        assert_eq!(file["requested"], "../scripts/main.bnt");
+        assert_eq!(file["entry"], default_project["entry"]);
+        assert_eq!(file["limits"], default_project["limits"]);
+        assert_eq!(
+            file["proofSteps"]["limit"],
+            default_project["proofSteps"]["limit"]
+        );
+    }
+
+    for option in ["--root", "--project-root"] {
+        for verb in [&["run"][..], &[]] {
+            let output = command()
+                .current_dir(&work)
+                .args(verb)
+                .args([&format!("{option}=."), "../scripts/main.bnt"])
+                .output()
+                .unwrap();
+            assert_eq!(exit_code(&output), 2, "{output:?}");
+            assert!(output.stdout.is_empty(), "{output:?}");
+            assert_eq!(
+                String::from_utf8(output.stderr).unwrap(),
+                format!("error: unknown option `{option}=.`\nrun `benitoite --help` for usage\n")
+            );
+        }
+    }
+
+    directory.write(
+        "scripts/dep/package.bnt",
+        &format!(
+            "language \"{}\"\npackage Dep\nend package\n",
+            env!("CARGO_PKG_VERSION")
+        ),
+    );
+    fs::write(
+        &script,
+        format!("{SHEBANG}dependency Dep\npath \"dep\"\nend dependency\n{BODY}"),
+    )
+    .unwrap();
+
+    for args in [
+        &["run", "--diagnostics=json", "../scripts/main.bnt"][..],
+        &["--diagnostics=json", "../scripts/main.bnt"],
+    ] {
+        let output = run(&work, args);
+        assert_eq!(exit_code(&output), 2, "{output:?}");
+        assert!(output.stdout.is_empty(), "{output:?}");
+        let diagnostic: Value = serde_json::from_slice(&output.stderr).unwrap();
+        assert_eq!(diagnostic["code"], "E0932");
+        assert!(
+            Path::new(diagnostic["primary"]["file"].as_str().unwrap())
+                .ends_with("scripts/main.bnt")
+        );
+        assert_eq!(diagnostic["primary"]["start"]["offset"], SHEBANG.len());
+        assert_eq!(
+            diagnostic["primary"]["end"]["offset"],
+            SHEBANG.len() + "dependency".len()
+        );
+        assert_eq!(
+            diagnostic["helps"][0]["message"],
+            "specify the project directory"
+        );
+    }
+    #[cfg(unix)]
+    {
+        let output = shebang();
+        assert_eq!(exit_code(&output), 2, "{output:?}");
+        assert!(output.stdout.is_empty(), "{output:?}");
+        let stderr = String::from_utf8(output.stderr).unwrap();
+        assert!(stderr.contains("error[E0932]"), "{stderr}");
+        assert!(stderr.contains("main.bnt:2:1"), "{stderr}");
+        assert!(stderr.contains("specify the project directory"), "{stderr}");
+    }
+    directory.write("scripts/dep/Helper.bnt", "");
+    let with_import = BODY.replacen("import Local\n", "import Local\nimport Dep.Helper\n", 1);
+    fs::write(
+        &script,
+        format!("{SHEBANG}dependency Dep\npath \"dep\"\nend dependency\n{with_import}"),
+    )
+    .unwrap();
+    assert_unreported_run(run(&work, &["run", "../scripts"]));
 }
 
 // 関門: 合併済みのmain契約を報告と実行前の照合へ渡し、不足分のファイル位置だけを示す。
@@ -860,15 +1162,41 @@ fn main_check_reports_shell_without_execution() {
 #[test]
 fn main_check_reports_sources_without_execution() {
     check_main_reports(&[
-        ("lf", Some(b"// source\nfunction main() -> Unit\nend function\n"), Some(&[]), "absent", None, false, &[]),
-        ("crlf", Some(b"// source\r\nfunction main() -> Unit\r\nend function\r\n"), Some(&[]), "absent", None, false, &[]),
-        ("bom", Some(b"\xef\xbb\xbf// source\nfunction main() -> Unit\nend function\n"), Some(&[]), "absent", None, false, &[]),
+        (
+            "lf",
+            Some(b"// source\nfunction main() -> Unit\nend function\n"),
+            Some(&[]),
+            "absent",
+            None,
+            false,
+            &[],
+        ),
+        (
+            "crlf",
+            Some(b"// source\r\nfunction main() -> Unit\r\nend function\r\n"),
+            Some(&[]),
+            "absent",
+            None,
+            false,
+            &[],
+        ),
+        (
+            "bom",
+            Some(b"\xef\xbb\xbf// source\nfunction main() -> Unit\nend function\n"),
+            Some(&[]),
+            "absent",
+            None,
+            false,
+            &[],
+        ),
+    ]);
+    check_main_reports_with_entry_form(&[
         ("dependency-package", Some(b"import Tk.Helper\nfunction main() -> Unit\nend function\n"), Some(&[]), "present", None, true, &[
             ("package.bnt", b"// root config\ndependency Tk\n    path \"deps/kit\"\nend dependency\n"),
-            ("deps/kit/package.bnt", b"language \"0.0.13\"\npackage Kit\nend package\n"),
+            ("deps/kit/package.bnt", b"language \"0.0.14\"\npackage Kit\nend package\n"),
             ("deps/kit/Helper.bnt", b"import Benitoite.Unofficial.IO.Process\npublic function unused() -> Unit\n    bind action <- Process.shell\nend function\n"),
         ]),
-    ]);
+    ], EntryForm::Project);
 }
 
 // 既存必須欄の厳密な比較は保ち、追加欄の値は報告の集計の表で検査する。
@@ -894,7 +1222,10 @@ fn report_without_interval_extension(report: &serde_json::Value) -> serde_json::
     }
     let mut legacy = report.clone();
     // 任意欄を読まない旧受け手の必須欄の契約を保つ。bounds は専用の表で確かめる。
+    // 上限と会計の欄も任意欄であり、専用の試験（limit_reports）で確かめる。入口を確定できない
+    // 使い方の誤りの報告は、上限を読む前に止まるので持たない。
     strip_bounds(&mut legacy);
+    let usage_error = legacy["status"] == "usageError";
     assert!(
         legacy
             .as_object_mut()
@@ -902,24 +1233,42 @@ fn report_without_interval_extension(report: &serde_json::Value) -> serde_json::
             .remove("intervalAnalysis")
             .is_some()
     );
-    for target in legacy["targets"].as_array_mut().unwrap() {
-        assert!(
-            target
-                .as_object_mut()
-                .unwrap()
-                .remove("intervalAnalysis")
-                .is_some()
+    for field in ["proofSteps", "limits"] {
+        assert_eq!(
+            legacy.as_object_mut().unwrap().remove(field).is_some(),
+            !usage_error,
+            "{field}"
         );
+    }
+    for target in legacy["targets"].as_array_mut().unwrap() {
+        for field in ["intervalAnalysis", "proofSteps", "limits"] {
+            assert!(
+                target.as_object_mut().unwrap().remove(field).is_some(),
+                "{field}"
+            );
+        }
+        // 契約の詳細も任意欄であり、専用の試験で確かめる。成功した main には必ず置く。
+        if let Some(main) = target["main"].as_object_mut() {
+            assert!(main.remove("contracts").is_some());
+        }
     }
     legacy
 }
 
 fn check_main_reports(cases: &[CheckReportCase<'_>]) {
+    check_main_reports_with_entry_form(cases, EntryForm::SingleFile);
+}
+
+fn check_main_reports_with_entry_form(cases: &[CheckReportCase<'_>], form: EntryForm) {
     use serde_json::{Value, json};
     use sha2::{Digest, Sha256};
 
     let version: Value =
         serde_json::from_slice(&command().arg("--version=json").output().unwrap().stdout).unwrap();
+    let (entry_form, root_source) = match form {
+        EntryForm::SingleFile => ("singleFile", "entryParent"),
+        EntryForm::Project => ("project", "projectRoot"),
+    };
     for &(name, bytes, effects, shell, diagnostic_code, process_loaded, files) in cases {
         let directory = TestDirectory::new();
         for (path, contents) in files {
@@ -927,7 +1276,15 @@ fn check_main_reports(cases: &[CheckReportCase<'_>]) {
             fs::create_dir_all(path.parent().unwrap()).unwrap();
             fs::write(path, contents).unwrap();
         }
-        let script = directory.path.join(format!("{name}.bnt"));
+        let script_name = match form {
+            EntryForm::SingleFile => format!("{name}.bnt"),
+            EntryForm::Project => "main.bnt".to_owned(),
+        };
+        let script = directory.path.join(script_name);
+        let requested = match form {
+            EntryForm::SingleFile => &script,
+            EntryForm::Project => &directory.path,
+        };
         if let Some(bytes) = bytes {
             fs::write(&script, bytes).unwrap();
         }
@@ -940,7 +1297,7 @@ fn check_main_reports(cases: &[CheckReportCase<'_>]) {
         if name == "warning-denied" {
             invocation.arg("--deny-warnings");
         }
-        let output = invocation.arg(&script).output().unwrap();
+        let output = invocation.arg(requested).output().unwrap();
         let success = effects.is_some();
         assert_eq!(
             exit_code(&output),
@@ -957,7 +1314,7 @@ fn check_main_reports(cases: &[CheckReportCase<'_>]) {
         if name == "warning-denied" {
             ordinary.arg("--deny-warnings");
         }
-        let ordinary = ordinary.arg(&script).output().unwrap();
+        let ordinary = ordinary.arg(requested).output().unwrap();
         assert_eq!(exit_code(&ordinary), exit_code(&output));
         assert!(ordinary.stdout.is_empty());
         assert!(
@@ -1073,9 +1430,10 @@ fn check_main_reports(cases: &[CheckReportCase<'_>]) {
                 "schemaVersion": 1, "kind": "checkReport",
                 "producer": { "name": "benitoite", "version": env!("CARGO_PKG_VERSION"), "build": version["build"] },
                 "status": status, "complete": success, "targetsComplete": true, "executed": false,
-                "requestedTargets": [{ "requestIndex": 0, "path": script.display().to_string() }],
+                "requestedTargets": [{ "requestIndex": 0, "path": requested.display().to_string() }],
                 "targets": [{ "targetId": "t0", "requestIndex": 0, "entry": script.display().to_string(),
-                    "root": directory.path.display().to_string(), "sourceId": entry_source,
+                    "root": directory.path.display().to_string(), "entryForm": entry_form,
+                    "rootSource": root_source, "sourceId": entry_source,
                     "kind": "main", "status": status, "complete": success, "main": main }],
                 "sources": sources, "sourceSets": [{ "targetId": "t0", "sourceIds": source_ids }],
                 "aggregateEffects": effects.map(|expanded| json!({ "basis": "declaredUpperBound", "expanded": expanded })),
@@ -1141,7 +1499,8 @@ fn check_report_panics_preserve_failure_and_single_output() {
                 "status": "internalError", "complete": false, "targetsComplete": true, "executed": false,
                 "requestedTargets": [{"requestIndex": 0, "path": script.display().to_string()}],
                 "targets": [{"targetId": "t0", "requestIndex": 0, "entry": script.display().to_string(),
-                    "root": directory.path.display().to_string(), "sourceId": null,
+                    "root": directory.path.display().to_string(), "entryForm": "singleFile",
+                    "rootSource": "entryParent", "sourceId": null,
                     "kind": "main", "status": "internalError", "complete": false, "main": null}],
                 "sources": [], "sourceSets": [{"targetId": "t0", "sourceIds": []}],
                 "aggregateEffects": null, "diagnostics": diagnostics,
@@ -1204,6 +1563,211 @@ fn check_report_write_failures_exit_once_without_stderr_fallback() {
     }
 }
 
+// 確認を書けなかった実行で対象を始める退行を、実際に失敗する出力先で捕まえる
+// （設計書 06-01「Standard IO」「Exit status」、06-04「Doc examples」）。
+#[test]
+fn preflight_write_failure_does_not_execute_target() {
+    let directory = TestDirectory::new();
+    let marker = directory.path.join("marker.txt");
+    let body = r#"  bind _ <- File.writeText(path: "marker.txt", text: "ran")
+  return ()
+end function
+"#;
+    let import = "import Benitoite.Unofficial.IO.File\n";
+    let main = format!("{import}function main() -> Unit uses File.Write\n{body}");
+    let test = format!("{import}@test\nfunction sample() -> Unit uses File.Write\n{body}");
+    for (args, source) in [
+        (&["run"][..], main.clone()),
+        (&["test"][..], test.clone()),
+        (
+            &["test", "--doc"][..],
+            fenced("benitoite", &main, Some("output")),
+        ),
+        (
+            &["test", "--doc"][..],
+            fenced("benitoite test", &test, None),
+        ),
+    ] {
+        let script = directory.write("main.bnt", &source);
+        for (option, expected) in [
+            (None, 0),
+            (Some("--preflight=text"), 1),
+            (Some("--preflight=json"), 1),
+        ] {
+            let (reader, writer) = std::io::pipe().unwrap();
+            drop(reader);
+            let output = command()
+                .current_dir(&directory.path)
+                .args(args)
+                .args(option)
+                .arg(&script)
+                .stderr(writer)
+                .output()
+                .unwrap();
+            assert_eq!(
+                exit_code(&output),
+                expected,
+                "{args:?} {option:?}: {output:?}"
+            );
+            if option.is_none() {
+                assert_eq!(fs::read_to_string(&marker).unwrap(), "ran");
+                fs::remove_file(&marker).unwrap();
+            } else {
+                assert!(!marker.exists(), "{args:?} {option:?}");
+            }
+        }
+    }
+
+    fn fenced(language: &str, source: &str, expected: Option<&str>) -> String {
+        let fence = "\x60\x60\x60";
+        let mut result = format!("//! {fence}{language}\n");
+        for line in source.lines() {
+            result.push_str(&format!("//! {line}\n"));
+        }
+        result.push_str(&format!("//! {fence}\n"));
+        if let Some(expected) = expected {
+            result.push_str(&format!("//! {fence}{expected}\n//! {fence}\n"));
+        }
+        result
+    }
+}
+
+// 関門: check の既存試験とは別のパーサを通る三つの CLI で、使用法の誤りに秘密の指定値が残らないことを守る。
+#[test]
+fn unsupported_commands_hide_secret_option_values() {
+    const MARKER: &str = "/example/r70-secret-option-marker";
+    let registration = format!("--secrets={MARKER}");
+    let mut exposed = Vec::new();
+    for args in [
+        &["package", "add"][..],
+        &["skill", "list"],
+        &["--version=json"],
+    ] {
+        let output = command().args(args).arg(&registration).output().unwrap();
+        assert_eq!(exit_code(&output), 2, "{args:?}: {output:?}");
+        let stderr = String::from_utf8(output.stderr).unwrap();
+        assert!(stderr.contains("--secrets"), "{args:?}: {stderr}");
+        if stderr.contains(MARKER) || String::from_utf8_lossy(&output.stdout).contains(MARKER) {
+            exposed.push(args);
+        }
+    }
+    assert!(
+        exposed.is_empty(),
+        "secret option value shown by {exposed:?}"
+    );
+}
+
+// 関門: 値の書き忘れで次の秘密登録が別のオプションに渡っても、CLI の両出力に指定値を出さない。
+// 未対応のオプションとして渡す既存試験では、値を読む各 CLI の分岐に届かない。
+#[test]
+fn missing_option_values_do_not_expose_secret_registrations() {
+    const MARKER: &str = "/example/r70-secret-value-marker";
+    let registration = format!("--secrets={MARKER}");
+    let dir = TestDirectory::new();
+    let script = dir.write("main.bnt", "function main() -> Unit\nend function\n");
+    let script = script.to_str().unwrap();
+    let mut failures = Vec::new();
+    let mut check = |before: &[&str], after: &[&str]| {
+        let output = command()
+            .current_dir(&dir.path)
+            .args(before)
+            .arg(&registration)
+            .args(after)
+            .output()
+            .unwrap();
+        let exit = exit_code(&output);
+        let exposed = [&output.stdout, &output.stderr]
+            .iter()
+            .any(|bytes| String::from_utf8_lossy(bytes).contains(MARKER));
+        if exit != 2 || exposed {
+            failures.push((before.join(" "), exit, exposed));
+        }
+    };
+    // 分離形を受け付けない指定も、次のトークンを走査する経路を確かめる。
+    for verb in ["run", "check", "test", "fmt"] {
+        check(&[verb, "--diagnostics"], &[script]);
+    }
+    for verb in ["run", "check", "test"] {
+        for option in ["--max-call-stack", "--proof-steps"] {
+            check(&[verb, option], &[script]);
+        }
+    }
+    for verb in ["run", "test"] {
+        for option in [
+            "--allow-effects",
+            "--preflight",
+            "--work",
+            "--tmp",
+            "--secrets",
+            "--wasm-memory",
+            "--wasm-fuel",
+            "--wasm-transfer",
+        ] {
+            check(&[verb, option], &[script]);
+        }
+    }
+    check(&["check", "--report"], &[script]);
+    check(&["test", "--check", "--report"], &[script]);
+    check(&["skill", "install", "--agent"], &[]);
+    check(&["skill", "list", "--format"], &[]);
+    check(&["package", "add", "Example", "--path"], &[]);
+    check(&["package", "add", "Example", "--diagnostics"], &[]);
+    #[cfg(feature = "formal-exchange")]
+    check(&["formal-check", script, "--lean-bin"], &[]);
+    assert!(
+        failures.is_empty(),
+        "(invocation, exit, exposed): {failures:?}"
+    );
+}
+
+// 関門: 設定だけの診断と入口の診断を別々に確かめる既存試験では、二種類が混ざるときの順序の差を捕まえない。
+#[test]
+fn test_check_report_preserves_config_and_entry_diagnostic_order() {
+    use serde_json::{Value, json};
+
+    let dir = TestDirectory::new();
+    let config = dir.write("package.bnt", "limits\nproof-steps \"0\"\nend limits\n");
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("testdata/modules/c11-missing/main.bnt");
+    let run = |format: &str| {
+        let out = command()
+            .args(["test", "--check", format])
+            .args([config.parent().unwrap(), &path])
+            .output()
+            .unwrap();
+        assert_eq!(exit_code(&out), 2, "{format}: {out:?}");
+        out
+    };
+
+    let diagnostics = run("--diagnostics=json");
+    let diagnostics: Vec<Value> = String::from_utf8(diagnostics.stderr)
+        .unwrap()
+        .lines()
+        .map(|line| serde_json::from_str(line).unwrap())
+        .collect();
+    let report: Value = serde_json::from_slice(&run("--report=json").stdout).unwrap();
+    let keys = |items: &[Value]| {
+        items
+            .iter()
+            .map(|d| json!([d["code"], d["severity"], d["primary"]]))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        diagnostics
+            .iter()
+            .map(|d| d["code"].as_str().unwrap())
+            .collect::<Vec<_>>(),
+        ["E0930", "E0318"]
+    );
+    assert_eq!(
+        keys(report["diagnostics"].as_array().unwrap()),
+        keys(&diagnostics)
+    );
+    assert_eq!(
+        report["diagnosticTargets"],
+        json!([{"diagnosticIndex": 0, "targetId": null}, {"diagnosticIndex": 1, "targetId": "t0"}])
+    );
+}
+
 // 作成時の関門: 誤りと有効な report の順序、スクリプト・分離値との境界を守る。
 // 成功報告の表では解析の途中の停止を捕まえない。実プロセスの全出力を比較し、
 // 報告だけの code:null が従来の診断ストリームへ混ざる退行も検出する。
@@ -1219,6 +1783,47 @@ fn check_usage_reports_respect_option_scope_and_argument_order() {
         serde_json::from_slice(&command().arg("--version=json").output().unwrap().stdout).unwrap();
     type Case<'a> = (&'a [&'a str], &'a str, bool, Option<&'a str>);
     let cases: &[Case<'_>] = &[
+        (
+            &[
+                "--work",
+                "/example/work",
+                "check",
+                "--report=json",
+                "SCRIPT",
+            ],
+            "option `--work` is not accepted by `check`",
+            true,
+            Some("SCRIPT"),
+        ),
+        (
+            &[
+                "check",
+                "--report=json",
+                "SCRIPT",
+                "--secrets=/example/private",
+            ],
+            "unexpected argument `--secrets`",
+            true,
+            Some("SCRIPT"),
+        ),
+        (
+            &["--proof-steps", "7", "check", "--report=json", "SCRIPT"],
+            "invalid value `` for `--proof-steps`",
+            true,
+            Some("SCRIPT"),
+        ),
+        (
+            &["check", "--proof-steps", "--report=json", "SCRIPT"],
+            "invalid value `` for `--proof-steps`",
+            false,
+            None,
+        ),
+        (
+            &["check", "--report=json", "SCRIPT", "--proof-steps=7"],
+            "unexpected argument `--proof-steps=7`",
+            true,
+            Some("SCRIPT"),
+        ),
         (
             &[
                 "check",
@@ -1344,6 +1949,7 @@ fn check_usage_reports_respect_option_scope_and_argument_order() {
             true,
             Some("EMPTY"),
         ),
+        (&["run", "EMPTY"], "NO_MAIN", false, None),
         (
             &["check", "--bogus", "SCRIPT"],
             "unknown option `--bogus`",
@@ -1768,7 +2374,53 @@ fn cli_process_contracts() {
         .output()
         .unwrap_or_else(|error| panic!("could not run --help: {error}"));
     assert_eq!(exit_code(&help), 0);
-    assert!(String::from_utf8_lossy(&help.stdout).starts_with("Usage:"));
+    let help = String::from_utf8_lossy(&help.stdout);
+    assert!(help.starts_with("Usage:"));
+    assert!(
+        help.contains("even when `run` is omitted or a shebang starts it"),
+        "{help}"
+    );
+    assert!(
+        help.contains("ignores `package.bnt` and cannot use package dependencies"),
+        "{help}"
+    );
+    assert!(
+        help.contains("specify its directory, for example `benitoite run .`"),
+        "{help}"
+    );
+    for (option, detail) in [
+        ("--work=<path>", "existing directory"),
+        ("--tmp=<path>", "existing directory"),
+        ("--secrets=<pattern>", "empty means none"),
+        ("--preflight=text|json", "stderr, then run"),
+    ] {
+        assert!(
+            help.lines().any(|line| {
+                line.trim_start()
+                    .strip_prefix(option)
+                    .is_some_and(|summary| {
+                        summary.trim_start().starts_with("(run, executing test)")
+                            && summary.contains(detail)
+                    })
+            }),
+            "{option}: {help}"
+        );
+    }
+    let proof_default = format!(
+        "(default: {})",
+        benitoite::proof::query::DEFAULT_PROOF_STEPS
+    );
+    assert!(
+        help.lines().any(|line| {
+            line.trim_start()
+                .strip_prefix("--proof-steps=N")
+                .is_some_and(|summary| {
+                    summary.trim_start().starts_with("(run, check, test)")
+                        && summary.ends_with(&proof_default)
+                })
+        }),
+        "{help}"
+    );
 
     let run = command()
         .arg("run")
@@ -1851,10 +2503,15 @@ fn cli_process_contracts() {
 }
 
 fn command() -> Command {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_benitoite"));
+    configured_command(Path::new(env!("CARGO_BIN_EXE_benitoite")))
+}
+
+fn configured_command(program: &Path) -> Command {
+    let mut command = Command::new(program);
     command
         .env_remove("BENITOITE_DEV_PANIC")
         .env_remove("BENITOITE_DEV_IO_MODE")
+        .env_remove("BENITOITE_DEV_PROOF_ATTEMPTS")
         .env_remove("NO_COLOR");
     command
 }
@@ -2311,7 +2968,7 @@ fn exit_code(output: &Output) -> i32 {
 // 関門: 宣言をまたぐ型の増大を、CLI の診断と終了状態まで確かめる。既存の構文の
 // 深さのテストでは、別名の展開や型変数の解決による増大を捕まえられない。
 // プロセスで確かめるので、スタックの溢れによる abort もテストの失敗になる。
-// 本番の上限を下げる差し込み口は作らない（設計書 07-03「テストの設計の原則」）。
+// 本番の上限を下げる差し込み口は作らない（設計書 07-03「Test design principles」）。
 #[test]
 fn expanded_type_limits() {
     let directory = TestDirectory::new();
@@ -3397,6 +4054,68 @@ fn shift_domain_warnings_reach_cli_renderers_only_for_disjoint_arguments() {
                 }
             }
         }
+    }
+}
+
+// 関門: W0405 を通常は警告のまま受理し、`--deny-warnings` だけで不合格にする退行と、
+// 警告の追加で検査報告の版や欄を変える退行を、実 CLI の単一の報告と JSON Lines で防ぐ
+// （設計書 02-10「Handling warnings」、06-01「Non-executing inspection report for main」）。
+#[test]
+fn mapped_host_warning_is_reported_once_and_denied_only_on_request() {
+    use serde_json::Value;
+    let directory = TestDirectory::new();
+    let source = "import Benitoite.Unofficial.Network.Http\nfunction fetch() -> Unit uses Http.Connect[\"::ffff:192.0.2.1\", 443]\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let script = directory.write("mapped-host.bnt", source);
+    let start = source.find("\"::ffff:").unwrap();
+    for deny in [false, true] {
+        let severity = if deny { "error" } else { "warning" };
+        let mut notes = vec![Value::from(
+            "a target with an IPv4-mapped IPv6 address is rejected as an invalid target, so no target can match this pattern",
+        )];
+        if deny {
+            notes.push("treated as an error because of `--deny-warnings`".into());
+        }
+        let check_diagnostic = |diagnostic: &Value| {
+            assert_eq!(diagnostic["code"], "W0405", "{diagnostic}");
+            assert_eq!(diagnostic["severity"], severity, "{diagnostic}");
+            assert_eq!(
+                diagnostic["message"],
+                "this host pattern matches only IPv4-mapped IPv6 addresses"
+            );
+            assert_eq!(diagnostic["primary"]["start"]["offset"], start);
+            assert_eq!(diagnostic["primary"]["label"], "matches only ::ffff:0:0/96");
+            assert_eq!(diagnostic["notes"], Value::from(notes.clone()));
+            assert_eq!(diagnostic["helps"].as_array().unwrap().len(), 1);
+            assert!(diagnostic.get("data").is_none(), "{diagnostic}");
+        };
+        let mut report = command();
+        report.args(["check", "--report=json"]);
+        let mut lines = command();
+        lines.args(["check", "--diagnostics=json"]);
+        if deny {
+            report.arg("--deny-warnings");
+            lines.arg("--deny-warnings");
+        }
+        let output = report.arg(&script).output().unwrap();
+        assert_eq!(exit_code(&output), if deny { 2 } else { 0 }, "{output:?}");
+        assert!(output.stderr.is_empty(), "{output:?}");
+        let value: Value = serde_json::from_slice(&output.stdout).unwrap();
+        assert_eq!(value["schemaVersion"], 1);
+        assert_eq!(value["status"], if deny { "checkError" } else { "ok" });
+        assert_eq!(value["complete"], !deny);
+        let diagnostics = value["diagnostics"].as_array().unwrap();
+        assert_eq!(diagnostics.len(), 1, "{value}");
+        check_diagnostic(&diagnostics[0]);
+        let output = lines.arg(&script).output().unwrap();
+        assert_eq!(exit_code(&output), if deny { 2 } else { 0 }, "{output:?}");
+        assert!(output.stdout.is_empty(), "{output:?}");
+        let diagnostics = String::from_utf8(output.stderr)
+            .unwrap()
+            .lines()
+            .map(|line| serde_json::from_str::<Value>(line).unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(diagnostics.len(), 1, "{diagnostics:?}");
+        check_diagnostic(&diagnostics[0]);
     }
 }
 

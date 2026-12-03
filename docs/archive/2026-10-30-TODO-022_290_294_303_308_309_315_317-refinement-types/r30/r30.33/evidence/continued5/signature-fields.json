@@ -1,0 +1,34 @@
+{"successTypeMatches": false,
+ "fields":
+ [["tparams", true],
+  ["neffs", true],
+  ["names", true],
+  ["params", true],
+  ["ret", false],
+  ["eff", true],
+  ["kind", true],
+  ["opEff", true],
+  ["rkinds", true],
+  ["shape", true]],
+ "errorTypeMatches": true,
+ "canonicalEntry":
+ {"unconvertibleTypes": [],
+  "tparams": [],
+  "tparamKinds": [],
+  "shape": {"single": {"position": 0, "kind": "endpoint"}},
+  "rkinds": ["endpoint"],
+  "ret":
+  {"data":
+   {"name": "Result",
+    "args":
+    [{"data": {"name": "data:536", "args": []}},
+     {"opaque": {"name": "NetworkError", "ix": {"fixed": "top"}}}]}},
+  "params": [{"opaque": {"name": "Http.RequestIn", "ix": {"rvar": 0}}}],
+  "opEff": "Http.Connect",
+  "neffs": 0,
+  "names": ["request"],
+  "name": "Http.sendIn",
+  "kind": "io",
+  "effParams": [],
+  "eff": [{"name": {"value": "Http.Connect", "ix": {"rvar": 0}}}],
+  "classConstraints": []}}

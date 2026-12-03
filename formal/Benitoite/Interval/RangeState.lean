@@ -5,7 +5,7 @@ import Benitoite.Interval.BindingScope
 # 同じ Range 成功値の局所記録
 
 整数の環境の対応を強めず、成功値の由来を通常位置と同じ番号で保持する。
-（設計書 01-12「区間解析の同じ成功値の直接射影」）。
+（設計書 01-12「Direct projection of the same success value in interval analysis」）。
 -/
 namespace Benitoite.Interval
 open Benitoite.Release Benitoite.Surface

@@ -1,4 +1,4 @@
-//! 区間解析の内部入力（設計書 02-05「区間解析の内部入力」）。
+//! 区間解析の内部入力（設計書 02-05「Internal inputs for interval analysis」）。
 //! 型とエフェクトの検査結果を変更せず、推論の文脈の寿命から入力を切り離す。
 
 pub(super) mod arithmetic;
@@ -183,7 +183,7 @@ impl<'ast> AnalysisState<'ast> {
         mut observations: Option<&mut Vec<serde_json::Value>>,
     ) -> Report {
         // 旧定数警告の順序と採用済みの組を、新しい候補で上書きしない
-        // （設計書 02-05「警告」）。記録先なしでは複写・確保をしない。
+        // （設計書 02-05「Warnings」）。記録先なしでは複写・確保をしない。
         let legacy_warnings = observations
             .as_ref()
             .map(|_| observation::legacy_warnings(diagnostics, &self.warnings));
@@ -235,7 +235,7 @@ impl<'ast> AnalysisState<'ast> {
                 break;
             }
             // 分類の消費を全体へ残し、先頭の定義も新しい本体予算で始める
-            // （設計書 01-12「区間解析の検査全体の駆動」）。
+            // （設計書 01-12「Driving whole-check interval analysis」）。
             self.budget.finish_body();
             while ordered
                 .peek()

@@ -1,5 +1,5 @@
 //! 実際のシグナルから停止・出力・終了状態までを別プロセスで確かめる
-//! （設計書 07-03「中断の要求のテスト（初回リリース版）」）。
+//! （設計書 07-03「Interrupt request testing (first release)」）。
 #![cfg(unix)]
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
@@ -19,7 +19,7 @@ const IMPORTS: &str = "import Benitoite.Unofficial.IO.Console\nimport Benitoite.
 
 // 読み手も書き手も非ブロッキングで親が保持する。FIFO の open や read で待つ
 // スレッドを作らないので、途中で失敗しても Process の Drop と fd の破棄で片付く
-// （設計書 07-03「中断の要求のテスト（初回リリース版）」）。
+// （設計書 07-03「Interrupt request testing (first release)」）。
 struct Fifo {
     reader: File,
     filler: File,
@@ -315,7 +315,7 @@ fn interrupted(source: &str, signal: &str, hold_stdout: bool, expected_stdout: &
 }
 
 // 関門: API に印を渡すテストでは、実際のシグナル登録とイベントループの
-// 起こしを通らない。五つの独立した停止の契約を CLI の境界で確かめる（設計書 07-03「中断の要求のテスト（初回リリース版）」）。
+// 起こしを通らない。五つの独立した停止の契約を CLI の境界で確かめる（設計書 07-03「Interrupt request testing (first release)」）。
 #[test]
 fn sigint_interrupts_stdin_and_preserves_output_after_the_ready_line() {
     interrupted(
@@ -331,7 +331,7 @@ end function
         b"ready\nbuffered after ready",
     );
     // 一回の書き込みに両方を含め、準備行を親が見た時点で後続の出力も受け付け済みにする。
-    // 読み取り前の出力の転送は、別途 io_modes の筋書きで確かめる（設計書 02-09「出力のバッファ」）。
+    // 読み取り前の出力の転送は、別途 io_modes の筋書きで確かめる（設計書 02-09「Output buffering」）。
 }
 
 #[test]
@@ -375,13 +375,13 @@ end function
     interrupted(&source, "-INT", true, format!("ready\n{body}").as_bytes());
     // 切り替えの位置で中断の印が調べられ、止める手順の終わりに転送の完了を待つ。
     // シグナルの時点で転送が終わっていないので、最後の転送の完了を待たずに終える退行は
-    // 出力の欠けとして現れる（設計書 07-03「中断の要求のテスト（初回リリース版）」、
-    // 02-09「出力のバッファ」）。
+    // 出力の欠けとして現れる（設計書 07-03「Interrupt request testing (first release)」、
+    // 02-09「Output buffering」）。
 }
 
 // List.sort の後に呼び出しも待ちも置かないため、VM の切り替えの位置だけでは印を読めない。
 // 最後の転送が終わる前の SIGINT を終了状態に反映する契約を、実際のシグナルで確かめる
-// （設計書 02-09「中断の要求」、07-03「中断の要求のテスト（初回リリース版）」）。
+// （設計書 02-09「Interrupt requests」、07-03「Interrupt request testing (first release)」）。
 fn interrupt_after_sort(return_type: &str, return_value: &str) {
     // 印を読むのは最後の転送の後なので、結果はソートの長さによらない。回収の強制（機能
     // `gc-stress`）では確保ごとにヒープ全体を辿り、リストを作る時間が長さの 2 乗で延びて
@@ -471,7 +471,7 @@ end function
 
 // 関門: Reader や stdout の検査では、未解放の Writer の Drop がバッファを捨てる
 // 退行を捕まえられない。実 CLI の with の解放だけが短文を全て書き出すことを確かめる
-// （設計書 07-03「中断の要求のテスト（初回リリース版）」）。
+// （設計書 07-03「Interrupt request testing (first release)」）。
 #[test]
 fn first_signal_releases_buffered_file_writer() {
     let source = r#"
@@ -511,7 +511,7 @@ end function
 
 // 関門: stdout の停止は File.Writer の解放を通らない。二つの実 Writer の FIFO で
 // 一度目の受信と解放の開始、外側の flush の未完了を独立に観測する。本番の差し込み口は
-// 加えない（設計書 07-03「中断の要求のテスト（初回リリース版）」）。
+// 加えない（設計書 07-03「Interrupt request testing (first release)」）。
 #[test]
 fn second_sigint_terminates_during_file_writer_release() {
     const PAYLOAD_LEN: usize = 8191;

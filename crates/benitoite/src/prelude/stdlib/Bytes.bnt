@@ -6,7 +6,7 @@ public function empty() -> Bytes
 
 /// Returns the bytes of `bs` in order.
 @builtin("Bytes.fromList")
-public function fromList(bs: List[Byte]) -> Bytes
+public function fromList(bs: List[Byte]) -> Bytes{r | Bytes.length(r) = List.length(bs)}
 
 /// Returns the bytes of `ns`, or `Option.None` when a value is not between 0 and 255.
 @builtin("Bytes.fromIntegers")
@@ -22,7 +22,7 @@ public function fromBinary(s: String) -> Option[Bytes]
 
 /// Returns the bytes as a list.
 @builtin("Bytes.toList")
-public function toList(b: Bytes) -> List[Byte]
+public function toList(b: Bytes) -> List[Byte]{r | List.length(r) = Bytes.length(b)}
 
 /// Returns two lowercase hexadecimal digits per byte, without separators.
 @builtin("Bytes.toHex")
@@ -34,7 +34,7 @@ public function toBinary(b: Bytes) -> String
 
 /// Returns the number of bytes.
 @builtin("Bytes.length")
-public function length(b: Bytes) -> Integer
+public function length(b: Bytes) -> Integer{r | r = Bytes.length(b)}
 
 /// Returns the byte at position `i`, or `Option.None` when `i` is out of range.
 @builtin("Bytes.get")

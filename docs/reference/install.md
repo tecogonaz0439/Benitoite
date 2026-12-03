@@ -1,8 +1,8 @@
 # Installing Benitoite
 
-This page explains how to install `benitoite` `0.0.13`, how to update it, and how to build it from source. For the language itself, see the [Benitoite Language Reference](benitoite.md).
+This page explains how to install `benitoite` `0.0.14`, how to update it, and how to build it from source. For the language itself, see the [Benitoite Language Reference](benitoite.md).
 
-Version 0.0.13 is source-only. Use [Build from source](#build-from-source), then install the embedded Skill. The executable archive instructions below describe distribution from 0.1.0 onward; no 0.0.13 executable archive or SHA256SUMS is provided.
+Version 0.0.14 is source-only. Use [Build from source](#build-from-source), then install the embedded Skill. The executable archive instructions below describe distribution from 0.1.0 onward; no 0.0.14 executable archive or SHA256SUMS is provided.
 
 ## Supported systems
 
@@ -147,6 +147,10 @@ The Skill describes only the version of `benitoite` it comes with. When the vers
 
 See [Functions and lambdas](benitoite.md#6-functions-and-lambdas) for calling rules and function contracts. Use the Skill installed from the same executable to look up parameter names and callback contracts.
 
+### Updating to 0.0.14
+
+Build the release source and reinstall the Skill from that executable. Review the [migration guide](benitoite.md#migrating-to-0014) with the harness before updating source, language declarations, and dependency hashes. When a script needs settings or dependencies, pass the project directory instead of the entry file.
+
 ### Updating from 0.0.11 to 0.0.12
 
 Build the release source and reinstall its embedded Skill. Have the harness review the [migration guide](../../CHANGELOG.md#0012-san-benito), the per-Store component handle limit, local interval warnings under `--deny-warnings`, and inspection readers that need to accept `intervalAnalysis`. JSON/Property derive targets must not have file-level `uses`; review existing targets and make a fresh preview after any relocation or effect-declaration change. Review source and dependencies before setting `language "0.0.12"` and running `benitoite package update`. See [compatibility](benitoite.md#migrating-to-0012) for the migration details.
@@ -220,4 +224,4 @@ rm ~/.local/bin/benitoite
 
 If you used `--project` or `--agent` when installing, pass the same options to `uninstall`.
 
-> Note: Releases `0.0.1` through `0.0.10` are source-only releases; no executables are provided. Executables will be provided from `0.1.0`.
+> Note: Releases `0.0.1` through `0.0.14` are source-only releases; no executables are provided. Executables will be provided from `0.1.0`.

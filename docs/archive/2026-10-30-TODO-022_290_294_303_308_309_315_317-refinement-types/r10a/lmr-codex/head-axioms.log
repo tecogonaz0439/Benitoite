@@ -1,0 +1,14 @@
+'Benitoite.Release.Refinement.StandardModel.Primitive.provider_delta_rangesClosed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardModel.Primitive.provider_ioResponse_rangesClosed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardModel.weakNormalRangeAssumptions' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardModel.core' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.StandardModel.composed_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ExternalCarrier.rangesScoped' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+exit=0

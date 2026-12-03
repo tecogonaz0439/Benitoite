@@ -1,0 +1,11 @@
+type Pos = Integer{v | 0 < v}
+record R
+  n: Pos
+  m: Integer
+end record
+function f(r: R) -> R
+  return R(..r, n: 0)
+end function
+function main() -> Unit
+  ()
+end function

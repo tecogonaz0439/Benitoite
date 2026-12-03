@@ -1,4 +1,4 @@
-//! 補助だけが取り込む失敗の報告を、型を保ったままホストへ返す（設計書 03-10「実行」）。
+//! 補助だけが取り込む失敗の報告を、型を保ったままホストへ返す（設計書 03-10「Execution」）。
 //! 実行の燃料・中断・Store の制限は、補助の報告より先に分類する。
 
 use wasmtime::component::Linker;
@@ -394,7 +394,7 @@ impl std::fmt::Display for AdapterFailure {
 impl std::error::Error for AdapterFailure {}
 
 mod text {
-    //! 内部の報告の表示名をまとめる（設計書 02-10「文言の言語」）。
+    //! 内部の報告の表示名をまとめる（設計書 02-10「Message language」）。
 
     pub(super) const ADAPTER_FAILURE: &str = "adapter failure";
 }

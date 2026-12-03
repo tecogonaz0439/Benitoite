@@ -1,5 +1,5 @@
 //! IP/CIDR の文字列との境界。所属・被覆は親モジュールの解析済み数値で行う。
-//! 採択した正規形の入力に限る（設計書 01-12「操作の対象の範囲の領域と被覆」）。
+//! 採択した正規形の入力に限る（設計書 01-12「Domain and covering of operation target ranges」）。
 //! URL の host の抽出や非正規数値 host の分類はここで行わない。
 
 use super::{InvalidScope, IpAddress, IpPattern};

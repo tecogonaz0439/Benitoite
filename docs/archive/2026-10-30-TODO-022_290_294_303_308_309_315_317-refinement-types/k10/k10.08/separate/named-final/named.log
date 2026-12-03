@@ -1,0 +1,11 @@
+final input routing: 1937 inputs, identifiers, exclusions, scopes and coverage agree
+width export: three inputs and all 30 definitions agree
+program surface counts: golden 1156 matched, random 50778 matched agree with the fixed counts
+named programs: 1937 inputs, 74090 definitions, 22535 coverage entries agree
+named special export: three contract mutations rejected for the intended reason
+named checked programs: six hole/pipe mutations rejected for the intended reason
+external package export: IOErrorKind view and constant declaration package agree
+named export: six mutations rejected for the intended reason
+final routing, per-program exports and rejection checks passed; checking all independent coverage
+surface checks rejected at preparation: 0 {}
+named export: manifest agrees; corpus 20, tables 10, independent coverage 8 and program coverage 9 match all six entries

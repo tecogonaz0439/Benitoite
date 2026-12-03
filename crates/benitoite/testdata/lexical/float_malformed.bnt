@@ -1,5 +1,5 @@
-// spec: 01-01 浮動小数リテラル
-// spec: 01-01 数値リテラルの直後の文字
+// spec: 01-01 Floating-point literals
+// spec: 01-01 Characters immediately following numeric literals
 function main() -> Unit
   bind _ <- 1.
   bind _ <- 00.5

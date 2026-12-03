@@ -1,0 +1,132 @@
+{
+  "files": [
+    {
+      "path": "reading/copied-records.json.gz",
+      "private_reading_original": {
+        "bytes": 2621903,
+        "sha256": "272b7380b53d239d8c23647599268b6fc3f14ed59e78730665df7e7d4a6779ed"
+      },
+      "normalized": {
+        "bytes": 2621903,
+        "sha256": "272b7380b53d239d8c23647599268b6fc3f14ed59e78730665df7e7d4a6779ed"
+      },
+      "compressed": {
+        "bytes": 39536,
+        "sha256": "ba4f7779bb22a8f367597a7e418b216ddec26ad75b1554b7292fb20506f2d956"
+      },
+      "transformation": "argv is referenced in original part/ledger; no duplicate argv values"
+    },
+    {
+      "path": "reading/direct-records.json.gz",
+      "private_reading_original": {
+        "bytes": 11319867,
+        "sha256": "7885726ba5ca6d2015308aae19ccf27acb7965ceb86ed9459dcc3cd623ae2e78"
+      },
+      "normalized": {
+        "bytes": 4430964,
+        "sha256": "3c3de652b4d970610f42f77b42a91031f5d569281ed8a607c85c4f81567258ae"
+      },
+      "compressed": {
+        "bytes": 69591,
+        "sha256": "df890d81aca57125de0193e7d72a77f08736b8a4ea6f925765101854c8377b0e"
+      },
+      "transformation": "argv is referenced in original part/ledger; no duplicate argv values"
+    },
+    {
+      "path": "reading/nested-records.json.gz",
+      "private_reading_original": {
+        "bytes": 54985,
+        "sha256": "2e292e476b11210cf0c23464916b1bf8a26238de721ffc8fdd67c59fb138e98d"
+      },
+      "normalized": {
+        "bytes": 20658,
+        "sha256": "54257b40459153515bc18c40554dcbc381b36dded580d0d1b0c434e77ebc7f05"
+      },
+      "compressed": {
+        "bytes": 933,
+        "sha256": "7eda5d6e736013200f55b26ba2a17e8ae3df700b5c561d7e6e279b4db74630a9"
+      },
+      "transformation": "argv is referenced in original part/ledger; no duplicate argv values"
+    },
+    {
+      "path": "reading/nonzero-contracts.json.gz",
+      "private_reading_original": {
+        "bytes": 212025,
+        "sha256": "e2018d54995f61293a54666021e713726bd0a6774b39f4b6a270dc48e984d461"
+      },
+      "normalized": {
+        "bytes": 193402,
+        "sha256": "b8e78bc1247e31071316497c1837b53c1e29e00e33a9393cc40445d931731f41"
+      },
+      "compressed": {
+        "bytes": 13705,
+        "sha256": "981f4f283b8d7dd7bef7f6b92183f0aa5dfbe4ca859f1943fb181beb8dcbe778"
+      },
+      "transformation": "argv is referenced in original part/ledger; no duplicate argv values"
+    },
+    {
+      "path": "reading/prepared-records.json.gz",
+      "private_reading_original": {
+        "bytes": 20947,
+        "sha256": "e619f85f313452e5fd3c9edbbb45472ba8494f1e0499281fd11a21ba4a4b404d"
+      },
+      "normalized": {
+        "bytes": 15593,
+        "sha256": "a1e8ca9f3b0b453be6c41ba4422a8cdbf629f1975931518927781717c2998d71"
+      },
+      "compressed": {
+        "bytes": 675,
+        "sha256": "30d54e0951f4ebd51756f304943ab8891f5c3006a56a76ab3ea5d652dbc82910"
+      },
+      "transformation": "argv is referenced in original part/ledger; no duplicate argv values"
+    },
+    {
+      "path": "reading/selected-parts.json.gz",
+      "private_reading_original": {
+        "bytes": 47999,
+        "sha256": "0e51a63522a12fb3a74bbbaac1150e54b510a3fd9cef4e5b27cc7a7946b466ec"
+      },
+      "normalized": {
+        "bytes": 47999,
+        "sha256": "0e51a63522a12fb3a74bbbaac1150e54b510a3fd9cef4e5b27cc7a7946b466ec"
+      },
+      "compressed": {
+        "bytes": 9327,
+        "sha256": "a34fb865add3ea6e975b33122e02df62ca9e13c30564677c5ef0774ae5f37aeb"
+      },
+      "transformation": "argv is referenced in original part/ledger; no duplicate argv values"
+    },
+    {
+      "path": "reading/summary.json.gz",
+      "private_reading_original": {
+        "bytes": 1239,
+        "sha256": "c81c66ead61a9fedb06098e5e5033bdd5dc0a847ac2a92a641970a18a851c349"
+      },
+      "normalized": {
+        "bytes": 1239,
+        "sha256": "c81c66ead61a9fedb06098e5e5033bdd5dc0a847ac2a92a641970a18a851c349"
+      },
+      "compressed": {
+        "bytes": 727,
+        "sha256": "b732829ff7f47198e7b85732b0e86082c01af3a5d2724201ccd57cfc869eb67f"
+      },
+      "transformation": "argv is referenced in original part/ledger; no duplicate argv values"
+    },
+    {
+      "path": "reading/supplement-references.json.gz",
+      "private_reading_original": {
+        "bytes": 6946,
+        "sha256": "cce2ea4813701384734fc6d82eb23d70872d58bcaffd39986a106de578825163"
+      },
+      "normalized": {
+        "bytes": 6946,
+        "sha256": "cce2ea4813701384734fc6d82eb23d70872d58bcaffd39986a106de578825163"
+      },
+      "compressed": {
+        "bytes": 2022,
+        "sha256": "517ca302482e0dbf50a51e0066639a1bf4ed13f2b1c37bb2a1d0dc6f6531200d"
+      },
+      "transformation": "argv is referenced in original part/ledger; no duplicate argv values"
+    }
+  ]
+}

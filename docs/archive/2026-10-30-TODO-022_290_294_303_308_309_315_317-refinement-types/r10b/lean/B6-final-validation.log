@@ -1,0 +1,32 @@
+COMMAND_PID 50947
+{
+  "base": "f5e4d25c221c827a027da09119278c3134962920",
+  "target": "WORKTREE",
+  "validation_time_utc": "2026-11-14T23:29:11.127094+00:00",
+  "elapsed_seconds": 1782,
+  "unchanged_statements": 18396,
+  "changed_example_statements": 0,
+  "private_statements": 4383,
+  "changed_bodies": 0,
+  "added_items": 0,
+  "axiom_targets": 1148,
+  "formal_files_changed_in_B6": 0,
+  "formal_files_changed_in_b": 45,
+  "accepted": 7,
+  "lost_acceptance": 0,
+  "completed_accepted": 7,
+  "completed_lost_acceptance": 0,
+  "binary_freshness": "OK",
+  "protected_files_and_source_hashes": "OK",
+  "checkpoints_and_command_logs": "OK",
+  "imports_and_scope": "OK",
+  "python_syntax": "OK",
+  "record_size_and_paths": "OK",
+  "links": "OK",
+  "whitespace_including_untracked": "OK",
+  "G8": "NOT SATISFIED: Rust export failed",
+  "B6_completion": "incomplete",
+  "b_acceptance": "pending"
+}
+
+A1_MEASUREMENT {"argv": ["python3", "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B6-final-validate.py", "--base", "f5e4d25c221c827a027da09119278c3134962920", "--checkpoints", "<checkpoints>", "--report", "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B6-final-recheck.json"], "exit": 0, "timeout": false, "wall_seconds": 1.005, "interrupted": false, "ru_maxrss": 23740416, "ru_maxrss_unit": "bytes", "source": "os.wait4(command_pid)"}

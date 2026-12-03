@@ -1,0 +1,11 @@
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function f(p: Integer) -> Unit
+  bind pr <- Pair(p, p)
+  bind Pair(a, b) <- pr
+  needPos(n: a)
+end function
+function main() -> Unit
+  ()
+end function

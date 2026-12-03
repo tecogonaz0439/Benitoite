@@ -1,11 +1,13 @@
-//! 無作為に生成したソースを VM と参照インタプリタで比べる（設計書 07-03「差分テスト」）。
+//! 無作為に生成したソースを VM と参照インタプリタで比べる（設計書 07-03「Differential testing」）。
 //!
 //! 再現: BENITOITE_RANDOM_PROGRAMS=1 BENITOITE_RANDOM_SEED=123 cargo test --test random_programs random_differential -- --nocapture
 //! 長い実行: BENITOITE_RANDOM_PROGRAMS=100000 cargo test --release --test random_programs random_differential -- --nocapture
 //! 種は十進の u64、件数は正の整数。同じ種からは同じソースができる。
 //! 固定の並びは種 0 から始める。既知の反例は理由付きの ignore に残し、既定の並びからだけ外す。
 //! 件数・種を指定した実行は既知の反例も試し、最後まで数えた後で失敗を返す。
-//! 通常と gc-stress の既定の時間予算はそれぞれ 60 秒。
+//! 通常と gc-stress の既定の時間予算はそれぞれ 180 秒。予算は作業末の検査の時間を抑えるためのもので、
+//! 検査を走らせる機械の差（2026-11-26 の測定で、最適化しないビルドの既定の件数が機械により約 54〜75 秒）を見込む。
+//! 性能の退行は、出力の 1 件あたりの時間と性能の測定（07-02）で見る。
 
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(
@@ -39,10 +41,12 @@ use benitoite::vm::{ExecMode, MainOutcome, VmConfig};
 use differential::Comparison;
 use generator::{Coverage, REQUIRED, generate};
 
-// 初めに通常・回収の強制で 1 件あたりの時間を測り、両方の 60 秒の予算から決める。
+// 件数は、初めに通常・回収の強制の 1 件あたりの時間を測り、当時の 60 秒の予算から決めた。
 const DEFAULT_PROGRAMS: usize = 300;
 const STRESS_PROGRAMS: usize = 200;
 const KNOWN_SEEDS: &[u64] = &[];
+// 既定の件数を走らせるときの時間の予算（秒）。上の先頭のコメントの理由による。
+const BUDGET_SECS: u64 = 180;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Failure {
@@ -59,6 +63,15 @@ impl Failure {
 }
 fn input() -> RunInput {
     RunInput {
+        path_env: benitoite::types::scope::expr::PathEnv::new(
+            benitoite::types::scope::Path::parse("/scripts").unwrap(),
+            benitoite::types::scope::Path::parse("/work").unwrap(),
+            Some(benitoite::types::scope::Path::parse("/home").unwrap()),
+            None,
+            None,
+            None,
+        )
+        .unwrap(),
         arguments: Vec::new(),
         working_directory: PathBuf::from("/root"),
         script_directory: PathBuf::from("/root"),
@@ -216,8 +229,8 @@ fn random_differential() {
             );
         }
         assert!(
-            elapsed < Duration::from_secs(60),
-            "random differential exceeded the 60 second budget: {elapsed:?}"
+            elapsed < Duration::from_secs(BUDGET_SECS),
+            "random differential exceeded the {BUDGET_SECS} second budget: {elapsed:?}"
         );
     }
 }
@@ -281,7 +294,12 @@ fn injected_difference(source: &str) -> Result<(), Failure> {
     if !benitoite::ir::check::check_program(&core).is_empty() {
         return Ok(());
     }
-    let program = pipeline::compile(&core, Arc::clone(&checked.sources)).unwrap();
+    let program = pipeline::compile(
+        &core,
+        Arc::clone(&checked.sources),
+        &checked_program.types.narrowed,
+    )
+    .unwrap();
     let stdout = Arc::new(Mutex::new(Vec::new()));
     let stderr = Arc::new(Mutex::new(Vec::new()));
     let vm = run::run_program(

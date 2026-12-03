@@ -1,4 +1,4 @@
-//! ランタイムを使う組み込みの関数を、部品を渡す公開の実行経路で確かめる（設計書 02-09「実行ごとの状態」）。
+//! ランタイムを使う組み込みの関数を、部品を渡す公開の実行経路で確かめる（設計書 02-09「Per-run state」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(
     clippy::unwrap_used,
@@ -87,7 +87,7 @@ fn format_all_fourteen_heads_have_fixed_contracts_and_execute() {
         let text = ctx.alloc_str("猫", "format test").unwrap();
         let decimal = ctx.alloc_decimal(benitoite::base::Decimal::parse_literal("1.50").unwrap());
         // この一覧は独立した契約であり、FORMAT 表から作らない
-        // （設計書 02-06「書式化の内部頭」、03-06「書式付き補間の内部書式化」）。
+        // （設計書 02-06「Internal formatting heads」、03-06「Internal formatting for formatted interpolation」）。
         let cases = [
             (
                 "Integer",
@@ -657,11 +657,25 @@ fn compile(source: &str) -> benitoite::bytecode::program::CompiledProgram {
     );
     assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
     let core = pipeline::desugar_checked(checked.program.as_ref().unwrap()).unwrap();
-    pipeline::compile(&core, checked.sources).unwrap()
+    pipeline::compile(
+        &core,
+        checked.sources,
+        &checked.program.as_ref().unwrap().types.narrowed,
+    )
+    .unwrap()
 }
 fn environment(mode: ExecMode, output: Arc<Mutex<Vec<u8>>>) -> RunEnv {
     RunEnv {
         input: RunInput {
+            path_env: benitoite::types::scope::expr::PathEnv::new(
+                benitoite::types::scope::Path::parse("/scripts").unwrap(),
+                benitoite::types::scope::Path::parse("/work").unwrap(),
+                Some(benitoite::types::scope::Path::parse("/home").unwrap()),
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
             arguments: vec![],
             working_directory: "/".into(),
             script_directory: "/".into(),
@@ -844,9 +858,274 @@ end function
     }
 }
 
+// 関門: 篩は実行時の表現を変えない。演算と辞書の型を消去した IR が独立した
+// 検査器を通り、値の等号・大小・表示・鍵の探索を保つ（設計書 02-06「Desugaring」）。
+#[test]
+fn refined_values_erase_runtime_operation_types_and_preserve_results() {
+    use benitoite::diag::codes::DiagCode as C;
+    let map = "Map[Integer, Integer]{v | Map.size(v) <= 2}";
+    let set = "Set[Integer]{v | Set.size(v) <= 3}";
+    let list = "List[Integer]{v | 0 < List.length(v)}";
+    let integer = "Integer{v | 0 < v}";
+    let rows = [
+        // Lean: StandardStructuralEqualityResponse / structuralEqual。
+        (
+            "Map equality",
+            map,
+            "Map.fromList([Pair(2, 20), Pair(1, 10)])",
+            "Map.fromList([Pair(1, 10), Pair(2, 20)])",
+            "x = y and not (x <> y)",
+            None,
+        ),
+        // Lean: StandardStructuralEqualityResponse / structuralEqual。
+        (
+            "Map inequality",
+            map,
+            "Map.fromList([Pair(1, 10)])",
+            "Map.fromList([Pair(1, 20)])",
+            "x <> y and not (x = y)",
+            None,
+        ),
+        // Lean: StandardStructuralEqualityResponse / structuralEqual。
+        (
+            "Set equality",
+            set,
+            "Set.fromList([2, 1, 2])",
+            "Set.fromList([1, 2])",
+            "x = y and not (x <> y)",
+            None,
+        ),
+        // Lean: StandardStructuralEqualityResponse / structuralEqual。
+        (
+            "Set inequality",
+            set,
+            "Set.fromList([1])",
+            "Set.fromList([2])",
+            "x <> y and not (x = y)",
+            None,
+        ),
+        // Lean: StandardStructuralEqualityResponse / structuralEqual。
+        (
+            "List equality",
+            list,
+            "[1, 2]",
+            "[1, 2]",
+            "x = y and not (x <> y)",
+            None,
+        ),
+        // Lean: StandardStructuralEqualityResponse / structuralEqual。
+        (
+            "List inequality",
+            list,
+            "[1, 2]",
+            "[2, 1]",
+            "x <> y and not (x = y)",
+            None,
+        ),
+        // Lean: StandardEqualityResponse。静的な篩と整数の実行時の値を区別する。
+        (
+            "Integer equality",
+            integer,
+            "1",
+            "1",
+            "x = y and not (x <> y)",
+            None,
+        ),
+        // Lean: StandardEqualityResponse。
+        (
+            "Integer inequality",
+            integer,
+            "1",
+            "2",
+            "x <> y and not (x = y)",
+            None,
+        ),
+        // Lean: StandardOrderResponse。反転する比較と単項演算も基の整数で選ぶ。
+        (
+            "Integer ordering",
+            integer,
+            "1",
+            "2",
+            "x < y and x <= y and y > x and y >= x and -x = -1 and x + y = 3",
+            None,
+        ),
+        // 設計書 03-06「Standard type classes (first release)」: List の辞書の比較は辞書式順序。
+        (
+            "List Order dictionary",
+            list,
+            "[1, 2]",
+            "[1, 3]",
+            "Trait.Order.compare(x: x, y: y) = Trait.Ordering.Less",
+            None,
+        ),
+        // 設計書 03-06「Standard type classes (first release)」: 要素の篩も辞書の型引数から消去する。
+        (
+            "List nested Order dictionary",
+            "List[Integer{v | 0 < v}]",
+            "[1, 2]",
+            "[1, 3]",
+            "Trait.Order.compare(x: x, y: y) = Trait.Ordering.Less",
+            None,
+        ),
+        // 設計書 03-06「Standard type classes (first release)」: 表示は鍵順である。
+        (
+            "Map Show dictionary",
+            map,
+            "Map.fromList([Pair(2, 20), Pair(1, 10)])",
+            "Map.fromList([])",
+            "Trait.Show.show(x) = \"Map.fromList([Pair(1, 10), Pair(2, 20)])\"",
+            None,
+        ),
+        // 設計書 03-06「Standard type classes (first release)」: 重複を除いた要素を順に表示する。
+        (
+            "Set Show dictionary",
+            set,
+            "Set.fromList([2, 1, 2])",
+            "Set.fromList([])",
+            "Trait.Show.show(x) = \"Set.fromList([1, 2])\"",
+            None,
+        ),
+        // 設計書 03-06「Standard type classes (first release)」: 入れ子の辞書にも篩を残さない。
+        (
+            "List nested Show dictionary",
+            "List[Integer{v | 0 < v}]",
+            "[1, 2]",
+            "[2]",
+            "Trait.Show.show(x) = \"[1, 2]\"",
+            None,
+        ),
+        // 設計書 03-06「Standard type classes (first release)」: 外側の篩を持つ List の表示も同じである。
+        (
+            "List Show dictionary",
+            list,
+            "[1, 2]",
+            "[2]",
+            "Trait.Show.show(x) = \"[1, 2]\"",
+            None,
+        ),
+        // 設計書 03-06「Standard type classes (first release)」: 基の整数と同じ表示。
+        (
+            "Integer Show dictionary",
+            integer,
+            "1",
+            "2",
+            "Trait.Show.show(x) = \"1\"",
+            None,
+        ),
+        // 設計書 01-06「Key types (first release)」: 篩付きの欄を持つ鍵も同じ全順序で探索する。
+        (
+            "Map refined key field",
+            "Map[Key, Integer]",
+            "Map.fromList([Pair(Key(value: 2), 20), Pair(Key(value: 1), 10)])",
+            "Map.empty()",
+            "Map.get(m: x, k: Key(value: 2)) = Option.Some(20) and Map.get(m: x, k: Key(value: 3)) = Option.None",
+            None,
+        ),
+        // 設計書 01-06「Key types (first release)」: 鍵の欄の篩は型検査の後で消す。
+        (
+            "Set refined key field",
+            "Set[Key]",
+            "Set.fromList([Key(value: 2), Key(value: 1)])",
+            "Set.empty()",
+            "Set.contains(s: x, x: Key(value: 2)) and not Set.contains(s: x, x: Key(value: 3))",
+            None,
+        ),
+        // 設計書 01-06「Equality types」: コレクションには大小の演算子を提供しない。
+        (
+            "Map ordering rejected",
+            map,
+            "Map.fromList([])",
+            "Map.fromList([])",
+            "x < y",
+            Some(C::E0405),
+        ),
+        // 設計書 01-06「Equality types」: 鍵の全順序を Set 自体の演算子へ流用しない。
+        (
+            "Set ordering rejected",
+            set,
+            "Set.fromList([])",
+            "Set.fromList([])",
+            "x < y",
+            Some(C::E0405),
+        ),
+        // 設計書 01-06「Equality types」: List の辞書とは別に演算子は拒否する。
+        (
+            "List ordering rejected",
+            list,
+            "[1]",
+            "[2]",
+            "x < y",
+            Some(C::E0405),
+        ),
+    ];
+    for (name, ty, left, right, condition, expected) in rows {
+        // 演算の消去を検査するため、外側の篩を持つ入力は実際の検査で作る。
+        // ここでは fromList の上限から定数の大きさを導く静的な精度に依存しない。
+        let initialize = |name: &str, expression: &str| {
+            if ty.ends_with('}') {
+                format!(
+                    "bind {name}Checked: Result[{ty}, Refinement.CheckError] <- Refinement.check(value: {expression})\nbind {name}: {ty} <- try Result.mapError(r: {name}Checked, f: lambda(error) return \"fixture refinement\" end lambda)\n"
+                )
+            } else {
+                format!("bind {name}: {ty} <- {expression}\n")
+            }
+        };
+        let setup = initialize("left", left) + &initialize("right", right);
+        let helpers = if name.ends_with("refined key field") {
+            "record Key\n value: Integer{v | 0 < v}\nend record\n"
+        } else {
+            ""
+        };
+        let source = format!(
+            "import Benitoite.Trait\nimport Benitoite.Unofficial.Refinement\n{helpers}function probe(x: {ty}, y: {ty}) -> Boolean\n return {condition}\nend function\nfunction main() -> Result[Unit, String]\n {setup} return if probe(x: left, y: right) then Result.Ok(()) else Result.Error(\"{name}\") end if\nend function\n"
+        );
+        let checked = pipeline::check_text(
+            "refined-runtime-operations.bnt",
+            source.as_bytes(),
+            CheckOptions {
+                require_main: true,
+                deny_warnings: false,
+            },
+        );
+        match expected {
+            Some(code) => assert!(
+                checked.diagnostics.iter().any(|d| d.code == Some(code)),
+                "{name}: {:?}",
+                checked.diagnostics
+            ),
+            None => {
+                assert_eq!(
+                    checked.error_count(),
+                    0,
+                    "{name}: {:?}",
+                    checked.diagnostics
+                );
+                let core = pipeline::desugar_checked(checked.program.as_ref().unwrap()).unwrap();
+                // VM が型の注釈を読まない場合も、辞書の消去漏れを独立した検査器で捉える。
+                let errors = benitoite::ir::check::check_program(&core);
+                assert!(errors.is_empty(), "{name}: {errors:?}");
+                let program = pipeline::compile(
+                    &core,
+                    checked.sources,
+                    &checked.program.as_ref().unwrap().types.narrowed,
+                )
+                .unwrap();
+                let output = Arc::new(Mutex::new(Vec::new()));
+                let end =
+                    run::run_program(&program, environment(ExecMode::Direct, Arc::clone(&output)));
+                assert_eq!(end.end, EndKind::Returned, "{name}: {end:?}");
+                assert_eq!(end.exit_code, 0, "{name}: {end:?}");
+                assert!(end.reports.is_empty(), "{name}: {end:?}");
+                assert!(end.main_error.is_none(), "{name}: {end:?}");
+                assert!(output.lock().unwrap().is_empty(), "{name}");
+            }
+        }
+    }
+}
+
 // 関門: コレクションの八つのソース関数が、鍵順に一度ずつ関数を呼び、その結果を使う契約。
 // 本体の単体テストはソースの脱糖や State の伝播を通らない。実行の公開の境界を使い、
-// Reference の観察結果と返り値を確かめる（設計書 03-06「関数を引数にとる関数の共通の規則」）。
+// Reference の観察結果と返り値を確かめる（設計書 03-06「Common rules for functions taking functions」）。
 #[test]
 fn map_and_set_source_functions_call_in_key_order_once_and_use_the_results() {
     let cases = [
@@ -960,6 +1239,193 @@ end function
             assert!(end.main_error.is_none(), "{name}, count {count}: {end:?}");
             assert!(output.lock().unwrap().is_empty());
         }
+    }
+}
+
+// 関門: List.map・filter のソースの本体（head と tail で残りを辿る）が、callback を先頭から
+// 一度ずつ呼び、その結果を使い、Fail の後に残りを読まないこと（設計書 03-06「Common rules for
+// functions taking functions」）を、公開の実行経路で守る。型検査は結果の長さの篩だけを確かめ、
+// 呼び出しの順・回数・結果の値・失敗の後の停止を確かめない。
+#[test]
+fn list_map_filter_callbacks_run_once_in_order() {
+    for count in [0usize, 1, 3] {
+        let input = [5i64, 7, 9].into_iter().take(count).collect::<Vec<_>>();
+        let join = |values: &[i64]| {
+            values
+                .iter()
+                .map(i64::to_string)
+                .collect::<Vec<_>>()
+                .join(", ")
+        };
+        // map の callback は、値と、それまでに記録した呼び出しの数を結果に入れる。
+        // 結果の位置と呼び出しの順の対応、結果を捨てていないことを同時に確かめる。
+        let mapped = input
+            .iter()
+            .enumerate()
+            .map(|(i, value)| value * 10 + i64::try_from(i).unwrap() + 1)
+            .collect::<Vec<_>>();
+        // filter の keep は 7 だけ偽にする。偽の要素を落とし、残りの順を保つ。
+        let kept = input
+            .iter()
+            .copied()
+            .filter(|value| *value != 7)
+            .collect::<Vec<_>>();
+        let source = format!(
+            r#"
+function record(log: Reference[List[Integer]], n: Integer) -> Unit uses State
+  return Reference.set(reference: log, value: List.append(xs: Reference.get(log), x: n))
+end function
+function main() -> Result[Unit, String] uses State
+  bind input: List[Integer] <- [{input}]
+  bind log: Reference[List[Integer]] <- Reference.new([])
+  bind mapped <- List.map(xs: input, f: lambda(value)
+    record(log: log, n: value)
+    return value * 10 + List.length(Reference.get(log))
+  end lambda)
+  if Reference.get(log) <> input or mapped <> [{mapped}] then
+    return Result.Error("map order, count or result")
+  end if
+  Reference.set(reference: log, value: [])
+  bind kept <- List.filter(xs: input, p: lambda(value)
+    record(log: log, n: value)
+    return value <> 7
+  end lambda)
+  if Reference.get(log) <> input or kept <> [{kept}] then
+    return Result.Error("filter order, count or result")
+  end if
+  return Result.Ok(())
+end function
+"#,
+            input = join(&input),
+            mapped = join(&mapped),
+            kept = join(&kept),
+        );
+        let program = compile(&source);
+        for mode in [ExecMode::Direct, ExecMode::Request] {
+            let end = run::run_program(&program, environment(mode, Arc::default()));
+            assert_eq!(
+                end.end,
+                EndKind::Returned,
+                "count {count}, {mode:?}: {end:?}"
+            );
+            assert_eq!(end.exit_code, 0, "count {count}, {mode:?}: {end:?}");
+            assert!(end.main_error.is_none(), "count {count}, {mode:?}: {end:?}");
+            assert!(end.reports.is_empty(), "count {count}, {mode:?}: {end:?}");
+        }
+    }
+    // 途中の Fail の後に callback・tail・append・再帰へ進まないこと。先頭と途中の二か所で
+    // 失敗させ、記録がその要素で終わることを見る。gc-stress の構成では長いリストを縮める。
+    let long = if cfg!(feature = "gc-stress") {
+        100
+    } else {
+        1000
+    };
+    let source = format!(
+        r#"
+import Benitoite.Unofficial.Failure
+function record(log: Reference[List[Integer]], n: Integer) -> Unit uses State
+  return Reference.set(reference: log, value: List.append(xs: Reference.get(log), x: n))
+end function
+function mapFailingAt(log: Reference[List[Integer]], at: Integer) -> Result[List[Integer], String] uses State
+  return Failure.toResult(body: lambda()
+    return List.map(xs: [1, 2, 3], f: lambda(value)
+      record(log: log, n: value)
+      if value = at then return Failure.raise("map") end if
+      return value
+    end lambda)
+  end lambda)
+end function
+function filterFailingAt(log: Reference[List[Integer]], at: Integer) -> Result[List[Integer], String] uses State
+  return Failure.toResult(body: lambda()
+    return List.filter(xs: [1, 2, 3], p: lambda(value)
+      record(log: log, n: value)
+      if value = at then return Failure.raise("filter") end if
+      return true
+    end lambda)
+  end lambda)
+end function
+function failedWith(result: Result[List[Integer], String], message: String) -> Boolean
+  return match result with
+    case Result.Error(e) -> e = message
+    case Result.Ok(_) -> false
+  end match
+end function
+function stopsAt(log: Reference[List[Integer]], at: Integer) -> Boolean uses State
+  Reference.set(reference: log, value: [])
+  bind mapStopped <- failedWith(result: mapFailingAt(log: log, at: at), message: "map") and Reference.get(log) = List.range(start: 1, stop: at + 1)
+  Reference.set(reference: log, value: [])
+  bind filterStopped <- failedWith(result: filterFailingAt(log: log, at: at), message: "filter") and Reference.get(log) = List.range(start: 1, stop: at + 1)
+  return mapStopped and filterStopped
+end function
+function main() -> Result[Unit, String] uses State
+  bind log: Reference[List[Integer]] <- Reference.new([])
+  if not stopsAt(log: log, at: 1) or not stopsAt(log: log, at: 2) then
+    return Result.Error("map or filter continued after Fail")
+  end if
+  bind many <- List.range(start: 0, stop: {long})
+  bind doubled <- List.map(xs: many, f: lambda(value) return value * 2 end lambda)
+  bind small <- List.filter(xs: doubled, p: lambda(value) return value < {long} end lambda)
+  if List.length(doubled) <> {long} or List.get(xs: doubled, i: {last}) <> Option.Some({last_doubled}) or List.length(small) <> {half} then
+    return Result.Error("long map or filter")
+  end if
+  return Result.Ok(())
+end function
+"#,
+        last = long - 1,
+        last_doubled = (long - 1) * 2,
+        half = long / 2,
+    );
+    let program = compile(&source);
+    for mode in [ExecMode::Direct, ExecMode::Request] {
+        let end = run::run_program(&program, environment(mode, Arc::default()));
+        assert_eq!(end.end, EndKind::Returned, "{mode:?}: {end:?}");
+        assert_eq!(end.exit_code, 0, "{mode:?}: {end:?}");
+        assert!(end.main_error.is_none(), "{mode:?}: {end:?}");
+        assert!(end.reports.is_empty(), "{mode:?}: {end:?}");
+    }
+}
+
+// 関門: 値と値でない引数が混ざる直接の呼び出しで、型検査が値の引数を元の値のまま
+// 依存列へ使っても、値でない引数は書いた順に一度ずつ評価される契約（設計書 01-12
+// 「Calls」、Lean の Exprs.argPlan と MixedCallPlan.desugar）。型検査の試験は評価の
+// 順と回数を観測できないので、公開の実行経路で記録と結果まで確かめる。名前付きの
+// 引数をソース順 y, n, x（宣言順は n, x, y）で渡し、値でない y・x を宣言順へ並べ替えると
+// 記録が [1, 2] に、二度評価すると長さが変わる。
+#[test]
+fn mixed_value_and_nonvalue_arguments_evaluate_in_source_order_once() {
+    let program = compile(
+        r#"
+function record(log: Reference[List[Integer]], n: Integer) -> Integer uses State
+  Reference.set(reference: log, value: List.append(xs: Reference.get(log), x: n))
+  return n
+end function
+function below(log: Reference[List[Integer]], tag: Integer, n: Integer) -> Integer{v | v < n} uses State
+  bind _ <- record(log: log, n: tag)
+  return n - 1
+end function
+function need(n: Integer, x: Integer{v | v < n}, y: Integer) -> Integer
+  return n * 100 + x * 10 + y
+end function
+function main() -> Result[Unit, String] uses State
+  bind log: Reference[List[Integer]] <- Reference.new([])
+  bind k <- 5
+  bind total <- need(y: record(log: log, n: 2), n: k, x: below(log: log, tag: 1, n: k))
+  if Reference.get(log) <> [2, 1] then
+    return Result.Error("mixed call order or count")
+  end if
+  if total <> 542 then
+    return Result.Error("mixed call result")
+  end if
+  return Result.Ok(())
+end function
+"#,
+    );
+    for mode in [ExecMode::Direct, ExecMode::Request] {
+        let end = run::run_program(&program, environment(mode, Arc::default()));
+        assert_eq!(end.end, EndKind::Returned, "{mode:?}: {end:?}");
+        assert_eq!(end.exit_code, 0, "{mode:?}: {end:?}");
+        assert!(end.main_error.is_none(), "{mode:?}: {end:?}");
+        assert!(end.reports.is_empty(), "{mode:?}: {end:?}");
     }
 }
 
@@ -1908,7 +2374,7 @@ function main() -> Result[Unit, String]
 // 公開の組み込み呼出しとsame_objectで、射影が同値の複製を作る退行を捕まえる。
 // 通常ソースのテストが扱えない同一性だけをここで確認し、差し込み口は加えない。
 #[test]
-fn http_request_in_projection_and_widen_return_the_original_objects() {
+fn request_in_survives_widen_and_projection() {
     use benitoite::builtins::iface::{CallCtx, Reply};
     use benitoite::builtins::{builtin_decl, lookup_builtin};
     use benitoite::runtime::heap::{FieldsKind, Heap, Value as V};
@@ -1919,11 +2385,18 @@ fn http_request_in_projection_and_widen_return_the_original_objects() {
             .alloc_str("https://example.com/path?x=1", "request identity")
             .unwrap();
         let body = ctx.alloc_bytes(b"body", "request identity").unwrap();
+        let header_name = ctx.alloc_str("X-Probe", "request identity").unwrap();
+        let header_value = ctx.alloc_str("retained", "request identity").unwrap();
+        let header = ctx
+            .alloc_fields(FieldsKind::Ctor, 0, &[header_name, header_value])
+            .unwrap();
+        let headers =
+            benitoite::runtime::list::from_values(ctx, &[header], "request identity").unwrap();
         let request = ctx
             .alloc_fields(
                 FieldsKind::Ctor,
                 0,
-                &[method, url, V::EmptyList, body, V::Int(1234)],
+                &[method, url, headers, body, V::Int(1234)],
             )
             .unwrap();
         let pattern = ctx.alloc_str("example.com", "request identity").unwrap();
@@ -1939,7 +2412,8 @@ fn http_request_in_projection_and_widen_return_the_original_objects() {
                 .unwrap(),
         });
         let Reply::Done(rejected) = (check.raw)(
-            &mut CallCtx::new(ctx, None, None, None).with_ranges(&[outside]),
+            &mut CallCtx::new(ctx, None, None, None)
+                .with_ranges(&[&benitoite::types::scope::expr::RangeExpr::Absolute(outside)]),
             &[pattern, V::Int(443), V::Int(443), request],
         )
         .unwrap() else {
@@ -1947,7 +2421,9 @@ fn http_request_in_projection_and_widen_return_the_original_objects() {
         };
         assert_eq!(ctx.fields_header(rejected), Some((FieldsKind::Ctor, 1)));
         let Reply::Done(result) = (check.raw)(
-            &mut CallCtx::new(ctx, None, None, None).with_ranges(std::slice::from_ref(&narrow)),
+            &mut CallCtx::new(ctx, None, None, None).with_ranges(&[
+                &benitoite::types::scope::expr::RangeExpr::Absolute(narrow.clone()),
+            ]),
             &[pattern, V::Int(443), V::Int(443), request],
         )
         .unwrap() else {
@@ -1957,7 +2433,10 @@ fn http_request_in_projection_and_widen_return_the_original_objects() {
         let checked = ctx.field(result, 0).unwrap();
         let widen = builtin_decl(lookup_builtin("Http.widenRequestIn").unwrap()).unwrap();
         let Reply::Done(widened) = (widen.raw)(
-            &mut CallCtx::new(ctx, None, None, None).with_ranges(&[narrow, Range::Top]),
+            &mut CallCtx::new(ctx, None, None, None).with_ranges(&[
+                &benitoite::types::scope::expr::RangeExpr::Absolute(narrow),
+                &benitoite::types::scope::expr::RangeExpr::TOP,
+            ]),
             &[checked],
         )
         .unwrap() else {
@@ -1969,13 +2448,19 @@ fn http_request_in_projection_and_widen_return_the_original_objects() {
         assert!(matches!(ctx.field(widened, 2), Some(V::Int(443))));
         let project = builtin_decl(lookup_builtin("Http.requestInValue").unwrap()).unwrap();
         let Reply::Done(projected) = (project.raw)(
-            &mut CallCtx::new(ctx, None, None, None).with_ranges(&[Range::Top]),
+            &mut CallCtx::new(ctx, None, None, None)
+                .with_ranges(&[&benitoite::types::scope::expr::RangeExpr::TOP]),
             &[widened],
         )
         .unwrap() else {
             panic!("projection did not return")
         };
         assert!(ctx.same_object(request, projected));
+        assert_eq!(ctx.fields_len(projected), Some(5));
+        for (position, original) in [(0, method), (1, url), (2, headers), (3, body)] {
+            assert!(ctx.same_object(original, ctx.field(projected, position).unwrap()));
+        }
+        assert!(matches!(ctx.field(projected, 4), Some(V::Int(1234))));
     });
 }
 
@@ -1995,7 +2480,8 @@ fn scope_path_in_checks_static_membership_and_widen_preserves_the_object() {
         let narrow = Range::Path(PathPattern::parse("/data/**").unwrap());
         let outside = Range::Path(PathPattern::parse("/other/**").unwrap());
         let Reply::Done(rejected) = (check.raw)(
-            &mut CallCtx::new(ctx, None, None, None).with_ranges(&[outside]),
+            &mut CallCtx::new(ctx, None, None, None)
+                .with_ranges(&[&benitoite::types::scope::expr::RangeExpr::Absolute(outside)]),
             &[pattern, path],
         )
         .unwrap() else {
@@ -2003,7 +2489,9 @@ fn scope_path_in_checks_static_membership_and_widen_preserves_the_object() {
         };
         assert_eq!(ctx.fields_header(rejected), Some((FieldsKind::Ctor, 1)));
         let Reply::Done(result) = (check.raw)(
-            &mut CallCtx::new(ctx, None, None, None).with_ranges(std::slice::from_ref(&narrow)),
+            &mut CallCtx::new(ctx, None, None, None).with_ranges(&[
+                &benitoite::types::scope::expr::RangeExpr::Absolute(narrow.clone()),
+            ]),
             &[pattern, path],
         )
         .unwrap() else {
@@ -2013,7 +2501,10 @@ fn scope_path_in_checks_static_membership_and_widen_preserves_the_object() {
         let checked = ctx.field(result, 0).unwrap();
         let widen = builtin_decl(lookup_builtin("Scope.widenPathIn").unwrap()).unwrap();
         let Reply::Done(widened) = (widen.raw)(
-            &mut CallCtx::new(ctx, None, None, None).with_ranges(&[narrow, Range::Top]),
+            &mut CallCtx::new(ctx, None, None, None).with_ranges(&[
+                &benitoite::types::scope::expr::RangeExpr::Absolute(narrow),
+                &benitoite::types::scope::expr::RangeExpr::TOP,
+            ]),
             &[checked],
         )
         .unwrap() else {
@@ -2185,7 +2676,12 @@ end function"#
     assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
     let core = pipeline::desugar_checked(checked.program.as_ref().unwrap()).unwrap();
     assert!(benitoite::ir::check::check_program(&core).is_empty());
-    let program = pipeline::compile(&core, Arc::clone(&checked.sources)).unwrap();
+    let program = pipeline::compile(
+        &core,
+        Arc::clone(&checked.sources),
+        &checked.program.as_ref().unwrap().types.narrowed,
+    )
+    .unwrap();
     for mode in [ExecMode::Direct, ExecMode::Request] {
         std::fs::write(&path, b"old bytes to replace").unwrap();
         let stdout = Arc::new(Mutex::new(Vec::new()));
@@ -2519,5 +3015,154 @@ fn display_width_padding_rejects_oversized_dynamic_targets() {
                 assert!(report.contains(&format!("String.{function}")), "{report}");
             }
         }
+    }
+}
+
+// 関門: ソースの発行から VM の IO 直接実行までをつなぎ、偽のハンドラへ渡さない。
+#[test]
+fn process_path_bases_runs_without_handler_search() {
+    let source = r#"import Benitoite.Unofficial.IO.Process
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.Console
+function keep(x: Scope.PathBases) -> Scope.PathBases
+  return x
+end function
+function main() -> Unit uses Process.Environment, Console.Write
+  bind first <- handle
+    Process.pathBases()
+  with
+    case Process.arguments() -> resume([])
+    case Process.scriptDirectory() -> resume("/fake")
+    case Process.environmentVariable(name) -> resume(Result.Ok(Option.None))
+    case Process.workingDirectory() -> resume(Result.Ok("/fake"))
+  end handle
+  bind retained <- lazy keep(first) end lazy
+  Console.writeLine("issued")
+  bind _ <- Lazy.force(retained)
+  bind _ <- (lambda() return keep(first) end lambda)()
+  bind _ <- Process.pathBases()
+  Console.writeLine("done")
+end function
+"#;
+    let program = Arc::new(compile(source));
+    for mode in [ExecMode::Direct, ExecMode::Request] {
+        let output = Arc::new(Mutex::new(Vec::new()));
+        let result = run::run_program(&program, environment(mode, Arc::clone(&output)));
+        assert!(matches!(result.end, EndKind::Returned), "{result:?}");
+        assert_eq!(*output.lock().unwrap(), b"issued\ndone\n");
+    }
+}
+
+// 保存値の試験だけでは、標準の Show の引用・上限・secrets の要約は検出できない。
+#[test]
+fn scope_at_show_preserves_quotes_bounds_and_secrets_summary() {
+    let source = r#"import Benitoite.Unofficial.Scope
+import Benitoite.Trait
+function make(original: Scope.AtInput, parsed: Option[Scope.RangeExpression], atoms: Option[List[Scope.RangeAtom]]) -> Scope.ScopeError
+ return Scope.ScopeError.At(Scope.AtDetail(failure: Scope.AtFailure.StaticIndex, originalPattern: original, originalTarget: Scope.AtInput.Text("a\"\n"), parsedPattern: parsed, parsedTarget: Option.None, resolvedPatterns: atoms, resolvedTarget: Option.Some(Scope.Target.Path(["data", "x"])), patternBase: Option.None, targetBase: Option.None))
+end function
+function main() -> Result[Unit, String]
+ bind atoms <- [Scope.RangeAtom.Path(Scope.PathPattern.Exact(["secret-one"])), Scope.RangeAtom.Path(Scope.PathPattern.Tree(["secret-two"]))]
+ bind secret <- Trait.Show.show(make(original: Scope.AtInput.Pattern(Scope.RangeExpression.Secrets), parsed: Option.Some(Scope.RangeExpression.Secrets), atoms: Option.Some(atoms)))
+ if secret <> "At(StaticIndex, originalPattern=Pattern(\"{secrets}\"), originalTarget=Text(\"a\\\"\\n\"), resolvedPatterns=secrets(2 atoms), resolvedTarget=Some(\"Path(/data/x)\"))" then return Result.Error(secret) end if
+ bind ordinary <- Trait.Show.show(make(original: Scope.AtInput.Text("a\"\n"), parsed: Option.None, atoms: Option.Some(atoms)))
+ if not String.contains(s: ordinary, part: "secret-one") or not String.contains(s: ordinary, part: "secret-two") then return Result.Error("missing ordinary atoms") end if
+ bind empty <- Trait.Show.show(make(original: Scope.AtInput.Text("{secrets}"), parsed: Option.None, atoms: Option.Some([])))
+ if not String.contains(s: empty, part: "secrets(0 atoms)") then return Result.Error("lost empty secrets") end if
+ bind unresolved <- Trait.Show.show(make(original: Scope.AtInput.Text("{secrets}"), parsed: Option.None, atoms: Option.None))
+ if not String.contains(s: unresolved, part: "resolvedPatterns=None") then return Result.Error("lost unresolved secrets") end if
+ bind long <- String.repeat(s: "é\u{0}\\\"\n", n: 1500)
+ bind many <- List.map(xs: List.range(start: 0, stop: 100), f: lambda(value) return Scope.RangeAtom.Path(Scope.PathPattern.Tree([long])) end lambda)
+ bind shown <- Trait.Show.show(make(original: Scope.AtInput.Text(long), parsed: Option.None, atoms: Option.Some(many)))
+ if String.byteLength(shown) > 4096 or not String.contains(s: shown, part: "...") then return Result.Error("display bound") end if
+ if not String.contains(s: shown, part: "originalTarget=Text(\"a\\\"\\n\")") then return Result.Error("broken quoting") end if
+ if not String.endsWith(s: shown, suffix: "))") then return Result.Error("broken closing delimiters") end if
+ return Result.Ok(())
+end function"#;
+    let program = compile(source);
+    for mode in [ExecMode::Direct, ExecMode::Request] {
+        let end = run::run_program(&program, environment(mode, Arc::default()));
+        assert_eq!(end.end, EndKind::Returned, "{mode:?}: {end:?}");
+        assert!(end.main_error.is_none(), "{mode:?}: {end:?}");
+        assert!(end.reports.is_empty(), "{mode:?}: {end:?}");
+    }
+}
+
+// 関門: 整数の鍵だけの既存試験では見えない鍵の表現と、Fail の後の停止を
+// 本物の標準の本体を通して観測する（設計書 03-06「Common rules for functions taking functions」）。
+#[test]
+fn map_set_map_filter_callbacks_keep_key_order() {
+    let mut source = String::from(
+        r#"import Benitoite.Unofficial.Failure
+function keyName(x: Decimal) -> String
+  return Decimal.toString(x)
+end function
+function main() -> Result[Unit, String] uses State
+  bind m <- Map.fromList([Pair(2.00m, 20), Pair(1.0m, 10), Pair(1.00m, 11), Pair(-1.000m, 30)])
+  bind log: Reference[List[Pair[String, Integer]]] <- Reference.new([])
+  bind mapped <- Map.map(m: m, f: lambda(key, value)
+    Reference.set(reference: log, value: List.append(xs: Reference.get(log), x: Pair(keyName(key), value)))
+    return value * 10 + List.length(Reference.get(log))
+  end lambda)
+  bind trace <- [Pair("-1.000", 30), Pair("1.0", 11), Pair("2.00", 20)]
+  bind mappedPairs <- List.map(xs: Map.toList(mapped), f: lambda(value) return Pair(keyName(Pair.first(value)), Pair.second(value)) end lambda)
+  if Reference.get(log) <> trace or mappedPairs <> [Pair("-1.000", 301), Pair("1.0", 112), Pair("2.00", 203)] then return Result.Error("Map.map keys, values or callback order") end if
+  Reference.set(reference: log, value: [])
+  bind filtered <- Map.filter(m: m, p: lambda(key, value)
+    Reference.set(reference: log, value: List.append(xs: Reference.get(log), x: Pair(keyName(key), value)))
+    return value <> 11
+  end lambda)
+  bind filteredPairs <- List.map(xs: Map.toList(filtered), f: lambda(value) return Pair(keyName(Pair.first(value)), Pair.second(value)) end lambda)
+  if Reference.get(log) <> trace or filteredPairs <> [Pair("-1.000", 30), Pair("2.00", 20)] then return Result.Error("Map.filter keys, values or callback order") end if
+  bind s <- Set.fromList([3, 1, 2])
+  bind visits: Reference[List[Integer]] <- Reference.new([])
+  bind collapsed <- Set.map(s: s, f: lambda(value)
+    Reference.set(reference: visits, value: List.append(xs: Reference.get(visits), x: value))
+    return 7
+  end lambda)
+  if Reference.get(visits) <> [1, 2, 3] or Set.toList(collapsed) <> [7] then return Result.Error("Set.map order, count or collapse") end if
+  Reference.set(reference: visits, value: [])
+  bind kept <- Set.filter(s: s, p: lambda(value)
+    Reference.set(reference: visits, value: List.append(xs: Reference.get(visits), x: value))
+    return value <> 2
+  end lambda)
+  if Reference.get(visits) <> [1, 2, 3] or Set.toList(kept) <> [1, 3] then return Result.Error("Set.filter order, count or result") end if
+  bind integers <- Map.fromList([Pair(3, 30), Pair(1, 10), Pair(2, 20)])
+"#,
+    );
+    for (index, (label, expression)) in [
+        (
+            "Map.map",
+            "Map.map(m: integers, f: lambda(key, value)\nReference.set(reference: visits, value: List.append(xs: Reference.get(visits), x: key * 100 + value))\nif key = 2 then return Failure.raise(\"stop\") end if\nreturn value end lambda)",
+        ),
+        (
+            "Map.filter",
+            "Map.filter(m: integers, p: lambda(key, value)\nReference.set(reference: visits, value: List.append(xs: Reference.get(visits), x: key * 100 + value))\nif key = 2 then return Failure.raise(\"stop\") end if\nreturn true end lambda)",
+        ),
+        (
+            "Set.map",
+            "Set.map(s: s, f: lambda(value)\nReference.set(reference: visits, value: List.append(xs: Reference.get(visits), x: value * 110))\nif value = 2 then return Failure.raise(\"stop\") end if\nreturn value end lambda)",
+        ),
+        (
+            "Set.filter",
+            "Set.filter(s: s, p: lambda(value)\nReference.set(reference: visits, value: List.append(xs: Reference.get(visits), x: value * 110))\nif value = 2 then return Failure.raise(\"stop\") end if\nreturn true end lambda)",
+        ),
+    ].into_iter().enumerate() {
+        source.push_str(&format!(r#"
+  Reference.set(reference: visits, value: [])
+  bind failed{index} <- Failure.toResult(body: lambda()
+    return {expression}
+  end lambda)
+  if failed{index} <> Result.Error("stop") or Reference.get(visits) <> [110, 220] then return Result.Error("{label} continued after Fail") end if
+"#));
+    }
+    source.push_str("  return Result.Ok(())\nend function\n");
+    let program = compile(&source);
+    for mode in [ExecMode::Direct, ExecMode::Request] {
+        let end = run::run_program(&program, environment(mode, Arc::default()));
+        assert_eq!(end.end, EndKind::Returned, "{mode:?}: {end:?}");
+        assert_eq!(end.exit_code, 0, "{mode:?}: {end:?}");
+        assert!(end.main_error.is_none(), "{mode:?}: {end:?}");
+        assert!(end.reports.is_empty(), "{mode:?}: {end:?}");
     }
 }

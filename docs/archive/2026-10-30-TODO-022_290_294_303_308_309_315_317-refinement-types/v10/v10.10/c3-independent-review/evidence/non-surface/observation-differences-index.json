@@ -1,0 +1,89 @@
+{
+  "request_sha256": "4d8f9bec235beb635800ce5160ca9e6cdbe785911f8ccf874daa43386f4bed2e",
+  "reader_sha256": "a8fe63821c480b8c50ab5beef9e5579d64f1fada0dc95ee598a82a23d5a091a1",
+  "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f",
+  "originals": [
+    {
+      "side": "old",
+      "machine": "mpgz690edgew",
+      "part": "p1-scope-0000",
+      "path": "data/desugar/named-programs-interval/interval-observations.json",
+      "bytes": 776582422,
+      "sha256": "5c50f5870d305032d38c2781f8842cf788e66a774b4b571208ddd0b6b019ad84"
+    },
+    {
+      "side": "c3",
+      "machine": "mpgz690edgew",
+      "part": "p1-scope-0000",
+      "path": "data/desugar/named-programs-interval/interval-observations.json",
+      "bytes": 776923886,
+      "sha256": "0155b0cbad86dc5fc9714751f5c0e96f97df314df0f2d092bc95824eaf5971d4"
+    }
+  ],
+  "counts": {
+    "old_inputs": 1414,
+    "c3_inputs": 1452,
+    "common_inputs": 1414,
+    "changed_inputs": 309,
+    "changed_fields": 45651
+  },
+  "added_names": [
+    "golden:testdata/packages/mapped-host-dependency",
+    "golden:testdata/types/alias-range-group-effects.bnt",
+    "golden:testdata/types/alias-range-group-mixed.bnt",
+    "golden:testdata/types/alias-range-group-path-endpoint.bnt",
+    "golden:testdata/types/alias-range-group-single.bnt",
+    "golden:testdata/types/alias-range-group-two-endpoints.bnt",
+    "golden:testdata/types/binding-constructor-record.bnt",
+    "golden:testdata/types/binding-lambda-handler.bnt",
+    "golden:testdata/types/binding-method-project",
+    "golden:testdata/types/binding-nested.bnt",
+    "golden:testdata/types/binding-return-argument.bnt",
+    "golden:testdata/types/function-proof-steps-accepted.bnt",
+    "golden:testdata/types/method-proof-steps-owned.bnt",
+    "golden:testdata/types/method-proof-steps-project",
+    "golden:testdata/types/refinement-e0475-steps-exhausted-constant.bnt",
+    "golden:testdata/types/refinement-list-value-length-binding-annotation.bnt",
+    "golden:testdata/types/refinement-list-value-length-bytes-from-list.bnt",
+    "golden:testdata/types/refinement-list-value-length-closed-binding.bnt",
+    "golden:testdata/types/refinement-list-value-length-contravariant-bound.bnt",
+    "golden:testdata/types/refinement-list-value-length-dependent-result.bnt",
+    "golden:testdata/types/refinement-list-value-length-from-characters.bnt",
+    "golden:testdata/types/refinement-list-value-length-length-equal.bnt",
+    "golden:testdata/types/refinement-list-value-length-list-at.bnt",
+    "golden:testdata/types/refinement-list-value-length-nonempty-head.bnt",
+    "golden:testdata/types/refinement-list-value-length-positive-length.bnt",
+    "golden:testdata/types/refinement-list-value-length-return-type.bnt",
+    "golden:testdata/types/refinement-list-value-length-sum-with-variable.bnt",
+    "golden:testdata/types/refinement-list-value-length-upper-bound.bnt",
+    "golden:testdata/types/refinement-o069-accepted.bnt",
+    "golden:testdata/warnings/w0405-dynamic-denied.bnt",
+    "golden:testdata/warnings/w0405-dynamic.bnt",
+    "golden:testdata/warnings/w0405-effect-denied.bnt",
+    "golden:testdata/warnings/w0405-effect.bnt",
+    "golden:testdata/warnings/w0405-type-denied.bnt",
+    "golden:testdata/warnings/w0405-type.bnt",
+    "golden:testdata/warnings/w0406-not-shown.bnt",
+    "golden:testdata/warnings/w0406-path-bases-denied.bnt",
+    "golden:testdata/warnings/w0406-path-bases.bnt"
+  ],
+  "removed_names": [],
+  "old_header": {
+    "kind": "interval-source-observations",
+    "version": 2
+  },
+  "c3_header": {
+    "inputs": [],
+    "kind": "interval-source-observations",
+    "version": 2
+  },
+  "differences": {
+    "bytes": 364049,
+    "sha256": "c0a7cdf0f676d2e9ff7b78bd219c579e967093e158a7141a6c45ca0425466e28"
+  },
+  "all_differing_values_preserved": true,
+  "product_execution": false,
+  "formal_stage_execution": false,
+  "read_only_originals": true,
+  "designer_acceptance": false
+}

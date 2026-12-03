@@ -1,4 +1,4 @@
-//! 字句の切り出し（設計書 01-01、02-03「処理の流れ」の工程 1）。
+//! 字句の切り出し（設計書 01-01、02-03「Processing flow」の工程 1）。
 //! 文字列の文脈は局所の積み重ねで扱い、改行の判定は次の工程に委ねる。
 
 mod string;
@@ -13,7 +13,7 @@ use crate::diag::{DiagBuilder, DiagCode, Diagnostic, Edit};
 #[derive(Debug)]
 pub struct LexOutput {
     /// 字句と改行の印（`LineBreak`）の列。最後は必ず `Eof`。
-    /// フォーマッタは、この列を改行の位置を知るために使う（02-03「用途」）
+    /// フォーマッタは、この列を改行の位置を知るために使う（02-03「Uses」）
     pub tokens: Vec<Token>,
     /// ドキュメントコメントを含むすべてのコメント。ソースの順
     pub comments: Vec<Comment>,
@@ -22,7 +22,7 @@ pub struct LexOutput {
     pub pending: Vec<PendingDiagnostic>,
 }
 
-/// 一つの `${` の識別子。元のバイト位置は改行判定でも変わらない（02-03「補間の入れ子」）。
+/// 一つの `${` の識別子。元のバイト位置は改行判定でも変わらない（02-03「Nested interpolation」）。
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct InterpolationId {
     pub file: FileId,
@@ -38,7 +38,7 @@ pub enum PendingKind {
     BadSymbol,
 }
 
-/// 書式の範囲の確定まで保留する診断（02-03「補間の入れ子」）。
+/// 書式の範囲の確定まで保留する診断（02-03「Nested interpolation」）。
 #[derive(Clone, Debug)]
 pub struct PendingDiagnostic {
     pub interpolation: InterpolationId,
@@ -46,8 +46,8 @@ pub struct PendingDiagnostic {
     pub kind: PendingKind,
 }
 
-/// ソースのバイト列（`Source::text()`）を先頭から読み、字句と改行の印の列を作る（02-03「処理の流れ」の 1）。
-/// span のファイル ID には `file` を使う。誤りを報告した後も続ける（02-03「字句の誤り」）。
+/// ソースのバイト列（`Source::text()`）を先頭から読み、字句と改行の印の列を作る（02-03「Processing flow」の 1）。
+/// span のファイル ID には `file` を使う。誤りを報告した後も続ける（02-03「Lexical errors」）。
 /// ファイルの先頭（先頭の U+FEFF があればその直後）の `#!` から改行の直前までは、シェバンの行として
 /// 読み飛ばし、改行の印は残す。
 pub fn lex(file: FileId, text: &[u8]) -> LexOutput {
@@ -84,7 +84,7 @@ pub fn lex(file: FileId, text: &[u8]) -> LexOutput {
 /// ファイルの先頭のバイト順マーク（U+FEFF の UTF-8 の符号化）。
 const BOM: &[u8] = &[0xEF, 0xBB, 0xBF];
 
-/// リテラルの種類。エスケープの規則と、誤りの注記の鍵が変わる（01-01「文字リテラル」）。
+/// リテラルの種類。エスケープの規則と、誤りの注記の鍵が変わる（01-01「Character literals」）。
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Quote {
     /// 文字列リテラル `"..."`
@@ -103,7 +103,7 @@ impl Quote {
     }
 }
 
-/// 字句を切り出す途中の状態。検査ごとに作り、大域の状態を持たない（02-01「コンパイル済みプログラムと実行ごとの状態」）。
+/// 字句を切り出す途中の状態。検査ごとに作り、大域の状態を持たない（02-01「Compiled program and per-run state」）。
 struct Lexer<'a> {
     file: FileId,
     text: &'a [u8],
@@ -114,7 +114,7 @@ struct Lexer<'a> {
     interpolation: Option<InterpolationId>,
     line_limit: Option<(usize, usize)>,
     /// 文字列の切り出しが改行を字句にしない場合も、物理行を保持するための表
-    /// （設計書 02-03「字句」）。LF の直後を行の先頭とし、CRLF は一改行とする。
+    /// （設計書 02-03「Tokens」）。LF の直後を行の先頭とし、CRLF は一改行とする。
     line_starts: Vec<usize>,
 }
 
@@ -138,7 +138,7 @@ impl Lexer<'_> {
         self.push(TokenKind::Eof, end, end, TokenValue::None);
     }
 
-    /// 通常の字句を一つ読む。補間の式も同じ規則を使う（設計書 02-03「文字列補間と複数行の文字列の切り出し」）。
+    /// 通常の字句を一つ読む。補間の式も同じ規則を使う（設計書 02-03「Lexing string interpolation and multiline strings」）。
     fn step(&mut self, i: usize) -> usize {
         match self.byte(i) {
             Some(b' ' | b'\t') => add(i, 1),
@@ -255,7 +255,7 @@ impl Lexer<'_> {
         end
     }
 
-    // ---- 文字集合の誤り（01-01「ソースファイルと文字集合」） ----
+    // ---- 文字集合の誤り（01-01「Source files and character set」） ----
 
     /// 正しい UTF-8 の並びの先頭にならないバイトから、次に正しく読めるバイトの手前までを
     /// 一つの誤り（E0102）にする。連続する正しくないバイトごとに診断を出すと数が膨らむため。
@@ -269,9 +269,9 @@ impl Lexer<'_> {
         j
     }
 
-    /// 双方向の制御文字と先頭以外の U+FEFF（E0104）。場所によらず誤りにする（01-01「ソースファイルと文字集合」）。
+    /// 双方向の制御文字と先頭以外の U+FEFF（E0104）。場所によらず誤りにする（01-01「Source files and character set」）。
     /// `escape_help` が真なら、値に含めるときのエスケープを修正案として示す。修正案を示すのは
-    /// 文字列リテラルと文字リテラルの中だけで、コメントの中と字句の間では示さない（02-03「字句」）。
+    /// 文字列リテラルと文字リテラルの中だけで、コメントの中と字句の間では示さない（02-03「Tokens」）。
     fn report_invisible(&mut self, start: usize, len: usize, c: char, escape_help: bool) {
         let span = self.span(start, add(start, len));
         let builder = DiagBuilder::new(DiagCode::E0104)
@@ -341,10 +341,10 @@ impl Lexer<'_> {
         }
     }
 
-    // ---- コメント（01-01「コメント」、02-03「コメントとドキュメントコメント」） ----
+    // ---- コメント（01-01「Comments」、02-03「Comments and documentation comments」） ----
 
     /// `//` から行末までを一つのコメントにする。本文は `//` の後から行末まで（CR LF の CR を含めない）。
-    /// コメントは字句の列に入れず、別の一覧に集める（02-03「コメントとドキュメントコメント」）。
+    /// コメントは字句の列に入れず、別の一覧に集める（02-03「Comments and documentation comments」）。
     fn comment(&mut self, start: usize) -> usize {
         let limit = self.line_end(start);
         let (kind, width) = match (self.byte(add(start, 2)), self.byte(add(start, 3))) {
@@ -363,7 +363,7 @@ impl Lexer<'_> {
         limit
     }
 
-    // ---- 識別子とキーワード（01-01「識別子」「キーワード」） ----
+    // ---- 識別子とキーワード（01-01「Identifiers」「Keywords」） ----
 
     fn ident(&mut self, start: usize) -> usize {
         let mut end = start;
@@ -386,11 +386,11 @@ impl Lexer<'_> {
         end
     }
 
-    // ---- 数値リテラル（01-01「整数リテラル」「浮動小数リテラル」「数値リテラルの直後の文字」） ----
+    // ---- 数値リテラル（01-01「Integer literals」「Floating-point literals」「Characters immediately following numeric literals」） ----
 
     /// 数字で始まる「数値の塊」を切り出し、一つの字句にする。
     /// 塊を先に切り出してから形を調べるのは、`12abc` や `1.5.2` を二つの字句に分けず、
-    /// 一つの誤りとして報告するためである（01-01「数値リテラルの直後の文字」）。
+    /// 一つの誤りとして報告するためである（01-01「Characters immediately following numeric literals」）。
     fn number(&mut self, start: usize) -> usize {
         let end = self.number_chunk_end(start);
         let chunk = self.slice(start, end);
@@ -469,7 +469,7 @@ impl Lexer<'_> {
         j
     }
 
-    // ---- 文字リテラル（01-01「文字リテラル」） ----
+    // ---- 文字リテラル（01-01「Character literals」） ----
 
     fn char_lit(&mut self, start: usize) -> usize {
         let limit = self.line_end(start);
@@ -477,7 +477,7 @@ impl Lexer<'_> {
         let Some(close) = self.find_char_close(body, limit) else {
             // 閉じの `'` が同じ行にない。行の終わりまでを誤りの字句にする。
             // 中身の誤り（正しくないエスケープ、制御文字など）も、閉じたリテラルと同じ規則で報告する。
-            // 一度の検査で見つけられる誤りをできるだけ多く報告するため（02-03「字句」の最後の段落）
+            // 一度の検査で見つけられる誤りをできるだけ多く報告するため（02-03「Tokens」の最後の段落）
             let mark = self.diagnostics.len();
             let mut j = body;
             while j < limit {
@@ -558,7 +558,7 @@ impl Lexer<'_> {
             b'\\' => self.escape(j, limit, quote),
             b'\t' => (add(j, 1), Some('\t')),
             0x00..=0x1F | 0x7F => {
-                // タブ以外の制御文字は直接書けない（01-01「文字列リテラル」）
+                // タブ以外の制御文字は直接書けない（01-01「String literals」）
                 let c = char::from(b);
                 let span = self.span(j, add(j, 1));
                 self.report(
@@ -582,7 +582,7 @@ impl Lexer<'_> {
         }
     }
 
-    /// `\` で始まるエスケープを読む（01-01「文字列リテラル」「文字リテラル」のエスケープの表）。
+    /// `\` で始まるエスケープを読む（01-01「String literals」「Character literals」のエスケープの表）。
     fn escape(&mut self, j: usize, limit: usize, quote: Quote) -> (usize, Option<char>) {
         let next = add(j, 1);
         let Some(n) = self.byte(next).filter(|_| next < limit) else {
@@ -596,7 +596,7 @@ impl Lexer<'_> {
             b'\\' => Some('\\'),
             b'"' => Some('"'),
             b'$' => Some('$'),
-            // `\'` は文字リテラルでだけ使える。文字列リテラルでは誤り（01-01「文字リテラル」）
+            // `\'` は文字リテラルでだけ使える。文字列リテラルでは誤り（01-01「Character literals」）
             b'\'' if quote == Quote::Single => Some('\''),
             _ => None,
         };
@@ -658,7 +658,7 @@ impl Lexer<'_> {
         (k, None)
     }
 
-    // ---- 演算子と区切り記号（01-01「演算子と区切り記号」） ----
+    // ---- 演算子と区切り記号（01-01「Operators and delimiters」） ----
 
     /// ASCII の印字可能文字のうち、識別子・数値・リテラル・コメントの始まりでないもの。
     /// 2 文字の記号を 1 文字の記号より先に調べ、最も長く一致するものを取る。
@@ -735,7 +735,7 @@ fn decode(text: &[u8], i: usize) -> Option<(char, usize)> {
     Some((c, len))
 }
 
-/// 双方向の制御文字と U+FEFF（01-01「ソースファイルと文字集合」）。
+/// 双方向の制御文字と U+FEFF（01-01「Source files and character set」）。
 /// 先頭の BOM は `run` が先に読み飛ばすので、ここに来る U+FEFF は先頭以外にある。
 fn is_invisible(c: char) -> bool {
     matches!(
@@ -795,9 +795,9 @@ fn scalar_from_hex(digits: &[u8]) -> Option<char> {
     char::from_u32(value)
 }
 
-// ---- キーワード（01-01「キーワード」） ----
+// ---- キーワード（01-01「Keywords」） ----
 
-/// 診断の宣言でも字句解析と同じ予約語を避ける（設計書 03-10「照合」）。
+/// 診断の宣言でも字句解析と同じ予約語を避ける（設計書 03-10「Matching」）。
 pub(crate) fn keyword(word: &str) -> Option<TokenKind> {
     Some(match word {
         "and" => TokenKind::KwAnd,
@@ -989,7 +989,7 @@ fn classify_decimal(chunk: &[u8]) -> Result<(TokenKind, TokenValue), NumberError
     let rest = chunk.get(k..).unwrap_or(&[]);
 
     // 直後の識別子の `e` は指数部ではないため、数値部分で読んだ小数点と指数部だけで分類する
-    // （設計書 01-01「数値リテラルの直後の文字」）。
+    // （設計書 01-01「Characters immediately following numeric literals」）。
     let float_form = frac.is_some() || exp.is_some();
     let code = if float_form {
         DiagCode::E0116
@@ -998,7 +998,7 @@ fn classify_decimal(chunk: &[u8]) -> Result<(TokenKind, TokenValue), NumberError
     };
 
     let int_digits = without_underscores(int_part);
-    // 8 進数と誤読されることを避けるため、`0` 以外は `0` で始めない（01-01「整数リテラル」）
+    // 8 進数と誤読されることを避けるため、`0` 以外は `0` で始めない（01-01「Integer literals」）
     if int_digits.len() > 1 && int_digits.starts_with('0') {
         return Err((code, "leading_zero"));
     }
@@ -1048,7 +1048,7 @@ fn has_digit(group: &[u8]) -> bool {
     group.iter().any(|b| *b != b'_')
 }
 
-/// すべての `_` が二つの数字のあいだにあるか（01-01「整数リテラル」）。
+/// すべての `_` が二つの数字のあいだにあるか（01-01「Integer literals」）。
 /// 先頭・末尾・連続の `_` と、数字でない文字（接頭辞、`.`、`e`、接尾辞の英字）に隣る `_` を拒む。
 fn underscores_between_digits(bytes: &[u8], is_digit: impl Fn(u8) -> bool) -> bool {
     bytes.iter().enumerate().all(|(i, b)| {
@@ -1071,7 +1071,7 @@ fn without_underscores(bytes: &[u8]) -> String {
         .collect()
 }
 
-/// 接尾辞の位置までを数値の形として調べる。形の優先順は設計書 02-03「字句の誤り」に従う。
+/// 接尾辞の位置までを数値の形として調べる。形の優先順は設計書 02-03「Lexical errors」に従う。
 fn classify_decimal_literal(chunk: &[u8]) -> Option<Result<(TokenKind, TokenValue), NumberError>> {
     let prefixed = matches!(
         chunk.get(..2),
@@ -1084,7 +1084,7 @@ fn classify_decimal_literal(chunk: &[u8]) -> Option<Result<(TokenKind, TokenValu
             .map(|_| chunk.len().saturating_sub(1))
     } else {
         // 数値部分の直後だけを接尾辞とみなし、識別子の途中の `m` は拾わない
-        // （設計書 01-01「数値リテラルの直後の文字」）。
+        // （設計書 01-01「Characters immediately following numeric literals」）。
         let mut end = digit_run(chunk, 0).len();
         if chunk.get(end) == Some(&b'.') {
             end = add(end, 1);

@@ -1,0 +1,6 @@
+// spec: 01-01 Source files and character set
+// spec: 01-01 String literals
+function main() -> Unit
+  bind _ <- "left‮right"
+  return ()
+end function

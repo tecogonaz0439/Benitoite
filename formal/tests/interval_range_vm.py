@@ -101,10 +101,15 @@ def evaluation(definition, spec, sites, text, names, declarations):
                      s['expression']['call']['callee']['funName']['name'] == declarations['check']],
                     key=lambda s: int(s['key'][1]))
     assert len(spec['checks']) <= len(checks)
+    result_types = [dict(data=dict(name=names[role], args=[])) for role in ('owner', 'error')]
     result = None
     for site, args in zip(checks, spec['checks']):
         call_type = next(t['type'] for t in definition['types'] if t['key'] == site['key'])
-        result, operation_result = check_result(names, args, call_type['data']['args'])
+        assert call_type['data']['name'] == names['result']
+        checked, error = call_type['data']['args']
+        assert checked['refined']['base'] == result_types[0] and error == result_types[1]
+        # 区間の具体値は篩消去後の型を持つ。呼び出し位置の篩付き型は材料に保つ。
+        result, operation_result = check_result(names, args, result_types)
         event(site, list(map(integer, args)), operation_result, {'standard': declarations['check']})
     if not spec['raw'] and spec['checks']:
         projections = [s for s in own if 'call' in s['expression'] and
@@ -136,7 +141,7 @@ def exercise(runner, directory, cli):
     entries = source.correspondence(manifest)
     definitions = source.unique([d for m in original['modules'] for d in m['definitions']], 'name')
     marked_defs = source.unique([d for m in marked['modules'] for d in m['definitions']], 'name')
-    obs = source.unique([b for b in observed['bodies'] if b.get('kind') != 'whole'], 'definition')
+    obs = source.observed_bodies(observed)
     check, = [s for s in original['standards'] if 'rangeCheck' in s['rule']]
     value, = [s for s in original['standards'] if 'rangeValue' in s['rule']]
     names = check['rule']['rangeCheck']
@@ -174,7 +179,7 @@ def exercise(runner, directory, cli):
                      else 'parameterOrGeneralCall') for name in definitions if name[1:] not in specs]
     original['modules'][0]['definitions'] = selected
     original['apiAt'] = [s for s in original['apiAt'] if s['key'][0][1:] in specs]
-    corpus = dict(kind='interval-corpus', version=1, surfaceVersion=15, traversalVersion=1,
+    corpus = dict(kind='interval-corpus', version=source.INTERVAL_EXCHANGE_VERSION, surfaceVersion=18, traversalVersion=1,
                   profile='domain', inputs=[original])
     report = runner.invoke('range-closed', 'eval', corpus, 0)
     assert report['comparedCount'] == str(len(specs)) and report['excludedCount'] == '0'

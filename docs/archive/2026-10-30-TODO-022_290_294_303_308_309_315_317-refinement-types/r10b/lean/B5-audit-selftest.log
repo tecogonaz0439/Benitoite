@@ -1,0 +1,10 @@
+COMMAND_PID 25629
+宣言七種類の本体の変更を各一件として検出（def/abbrev/instance/inductive/structure/class/opaque）: OK
+匿名instance・多重属性・入れ子のコメント・文字列中の偽の宣言・コメントだけの変更: OK
+新しいバイナリを許可し、古いバイナリを拒否: OK
+前行の@[csimp]・attribute [implemented_by]・notation・macro_rulesを差として検出: OK
+infixl・syntax・macro・elab・deriving instanceを独立した差として検出: OK
+variable・open … in・set_option … in・exportの差を独立して検出: OK
+include・omit … in・universeの差と、同じset_option/open/omitの宣言間の移動を検出: OK
+
+A1_MEASUREMENT {"argv": ["python3", "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B5-audit-selftest.py"], "exit": 0, "timeout": false, "wall_seconds": 0.511, "interrupted": false, "ru_maxrss": 17350656, "ru_maxrss_unit": "bytes", "source": "os.wait4(command_pid)"}

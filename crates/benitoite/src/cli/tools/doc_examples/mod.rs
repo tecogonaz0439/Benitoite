@@ -1,5 +1,5 @@
 //! 文書例の共通の抽出と期待値。実行と権限の照合は呼び出し側が行う
-//! （設計書 01-02「ドキュメントコメント（初回リリース版）」、02-02「docの位置対応」）。
+//! （設計書 01-02「Documentation comments (first release)」、02-02「Position mapping for doc comments」）。
 
 use std::ops::Range;
 

@@ -1,0 +1,11 @@
+// spec: 01-02 Attributes (first release)
+// spec: 01-02 External function declarations
+@external("wasm", "wasm/../x.wasm", "add")
+function malformed(a: Integer, b: Integer) -> Integer
+@external("wasm", "wasm/x.wasm", "add")
+function wrongCount(a: Integer) -> Integer
+@external("wasm", "wasm/invalid.wasm", "f")
+function invalid(a: Integer) -> Integer
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,13 @@
+{
+  "classification": "sandbox の既知の失敗",
+  "failures": [
+    "runtime::io::http::tests::continue_waits_for_writable_before_reading_body_and_sends_once",
+    "runtime::io::http::tests::rejected_connection_closes_only_after_discard_limit",
+    "runtime::io::http::tests::rejected_connection_closes_when_peer_shuts_down_write",
+    "runtime::io::http::tests::rejected_connection_deadline_survives_registration_retry",
+    "runtime::io::http::tests::resume_finishes_pending_response_without_replacement_bytes",
+    "runtime::io::http::tests::stopping_an_exchange_with_a_pending_or_dispatched_release_closes_without_waiting"
+  ],
+  "otherFailures": 0,
+  "reason": "Operation not permitted / PermissionDenied"
+}

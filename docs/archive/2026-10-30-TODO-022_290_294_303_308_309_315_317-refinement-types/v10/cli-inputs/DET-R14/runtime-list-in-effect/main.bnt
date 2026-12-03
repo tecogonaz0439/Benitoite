@@ -1,0 +1,9 @@
+import Benitoite.Unofficial.IO.File
+
+function probe(secretPath: String) -> Unit uses File.Read[[secretPath]]
+  ()
+end function
+
+function main() -> Unit
+  ()
+end function

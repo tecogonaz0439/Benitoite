@@ -1,0 +1,6 @@
+== plan: level release against 80e8127a4f7edff946529153b2002666cc35edc1 (changed files not classified) (partial selection: --only release_stack)
+   [release_stack] because of --only (estimate: long: ~5 min plus builds)
+      command: python3 -B scripts/check/run_ignored.py --kind release-stack --configuration release
+   manual verification required: identify the actual candidate (version, commit, dirty state, build configuration, bundled/generated files); match regression evidence, CLI examples, migration guidance and distribution steps.
+   release_stack success alone does not complete release acceptance; record the manual verification separately.
+   later: stage checks named connections; change covers full regression; release checks the candidate

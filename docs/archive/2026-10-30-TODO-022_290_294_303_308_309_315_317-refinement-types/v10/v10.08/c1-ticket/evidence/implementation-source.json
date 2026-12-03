@@ -1,0 +1,36 @@
+{
+  "baseline": "5beeec48237a76ea28af6f566c295c8745fdfbb5",
+  "preparation": "fb31e92d1854eec41b745769c2633bf5ad2e640a",
+  "rustSourceFiles": {
+    "crates/benitoite/src/builtins/funcs/scope/at.rs": {
+      "before": {
+        "bytes": 44839,
+        "sha256": "617ed90649549072d45d8a21cbaec5c50e0a6f78d96926e2a0e9e2210ad21f91"
+      },
+      "after": {
+        "bytes": 45216,
+        "sha256": "2525bcaf5cb71e6ea60b53a86403e07ce3da97205599729f2028b3e2d71c5feb"
+      }
+    },
+    "crates/benitoite/tests/scoped_calls/at.rs": {
+      "before": {
+        "bytes": 20676,
+        "sha256": "9467951c1c598c5f180abc569c05524a79769c00b8826e2bd811a6351885a9fe"
+      },
+      "after": {
+        "bytes": 23253,
+        "sha256": "5275221e58e535616303baa3e0c8db10675523347d62df6255c1bdd0a9a3b96b"
+      }
+    }
+  },
+  "document": {
+    "sha256": "a1a91e41234fe84d434aa4aae684a96eecb2f89946b802117e8b3d8210151fbf",
+    "bytes": 361331
+  },
+  "ledger": {
+    "sha256": "dddfd6ced20fb5b2c2931d71c7c07e13d5c41c19f4750013ce96215fd2d833ae",
+    "bytes": 84041
+  },
+  "inputFiles": 718,
+  "ledgerChangesFromC": 3
+}

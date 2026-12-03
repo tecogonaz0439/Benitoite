@@ -1,8 +1,8 @@
 # Skill の評価の道具
 
-同梱の Agent Skill（`crates/benitoite/skill/`）だけを与えたコーディングエージェントが、課題のスクリプトを書き、検査と修正を繰り返して期待する出力を得られるかを測る道具である（設計書 06-06「Skill の評価」）。
+同梱の Agent Skill（`crates/benitoite/skill/`）だけを与えたコーディングエージェントが、課題のスクリプトを書き、検査と修正を繰り返して期待する出力を得られるかを測る道具である（設計書 06-06「Skill evaluation」）。
 
-既定の評価の対象（`--harness default`）は、設計者の決定（2026-10-08）により次の三つの組とする。OpenCode は設計者が解約したので、項目を `harnesses.json` に残すが既定の対象から外す。`antigravity-gpt-oss`（Antigravity の CLI、`gpt-oss-120b-medium`、effort medium）も、項目を残すが評価の対象に含めない。
+既定の評価の対象（`--harness default`）は設計者が 2026-10-08 に選んだ次の三つの組とする。OpenCode は設計者が解約したので、項目を `harnesses.json` に残すが既定の対象から外す。`antigravity-gpt-oss`（Antigravity の CLI、`gpt-oss-120b-medium`、effort medium）も、項目を残すが評価の対象に含めない。
 
 | 項目の名前 | ハーネス | モデルと推論の度合い |
 |---|---|---|
@@ -10,7 +10,7 @@
 | `codex` | Codex CLI | `gpt-6-luna`、`model_reasoning_effort` max |
 | `antigravity-gemini` | Antigravity の CLI（`agy`） | `gemini-3.8-flash-high`、effort high |
 
-GPT-6-Luna の結果は、オープンウェイトのモデルでもうまく書けるかの目安として扱う。`antigravity-gpt-oss` はオープンウェイトのモデルで直接確かめるための組として用意したが、2026-10-08 の 3 回の短い試行がすべて失敗した（`results/` の 1555・1604・1641）ので、設計者の決定（2026-10-09）により評価の対象に含めない。同じ仕組みを、構文の測定の第二段階（構文の案ごとの評価。docs/todo の TODO-017）にも使う（`--skill-dir`）。
+GPT-6-Luna の結果は、オープンウェイトのモデルでもうまく書けるかの目安として扱う。`antigravity-gpt-oss` はオープンウェイトのモデルで直接確かめるための組として用意したが、2026-10-08 の 3 回の短い試行がすべて失敗した（`results/` の 1555・1604・1641）ため、設計者は 2026-10-09 に評価の対象に含めないと決めた。同じ仕組みを、構文の測定の第二段階（構文の案ごとの評価）にも使う（`--skill-dir`）。
 
 評価の手順（設計者の了承、ハーネスの選び方、試行の回数、記録の書き方）は、プロジェクトのスキル `skill-eval`（`.claude/skills/skill-eval/SKILL.md`）に書く。本書は道具の使い方と、課題と記録の形を書く。
 
@@ -51,7 +51,7 @@ python3 tools/skill-eval/skill_eval.py --harness default --trials 3 --allow-unve
 | `--trials <n>` | 課題ごとの試行の回数（既定 1） |
 | `--task <課題>` | 課題を選ぶ（繰り返せる。既定はすべて） |
 | `--model <モデル>` | ハーネスに渡すモデル（既定は `harnesses.json` の値） |
-| `--skill-dir <dir>` | `benitoite skill install` の代わりに、このディレクトリを Skill として写す。構文の案ごとの Skill を差し替えて評価するときに使う（docs/todo の TODO-017） |
+| `--skill-dir <dir>` | `benitoite skill install` の代わりに、このディレクトリを Skill として写す。構文の案ごとの Skill を差し替えて評価するときに使う |
 | `--work-root <dir>` | 作業ディレクトリと生の記録の置き場所。リポジトリの中は指定できない（既定は新しい一時ディレクトリ）。同じディレクトリで再び実行すると、空いた番号の試行のディレクトリを使う |
 | `--allow-unverified` | `harnesses.json` の `verified` が `false` のハーネスを起動する。付けなければ起動を断る |
 | `--record <file>` | 記録のファイル（既定 `results/<日時>-<ハーネス>.md`） |
@@ -63,7 +63,7 @@ python3 tools/skill-eval/skill_eval.py --harness default --trials 3 --allow-unve
 3. 包みのコマンドと本物の処理系を試行のディレクトリ（`<試行>/bin/`・`<試行>/real/`。リポジトリの外）に写す。リポジトリの中のパスを見せると、エージェントが解のスクリプトや設計書に辿り着けるためである。`PATH` の先頭に `<試行>/bin/` を置き、`SKILL_EVAL_LOG`（記録のファイル。作業ディレクトリの外の `<試行>/benitoite.log`）と `SKILL_EVAL_REAL_BENITOITE`（本物の処理系の写し）を設定して、ハーネスを起動する。HTTP の課題では `http_server.py` を立て、接続先の URL を `SKILL_EVAL_HTTP_BASE` で渡す。ハーネスの標準出力と標準エラー出力は `<試行>/harness.stdout`・`harness.stderr` に置く。
 4. 判定する。ハーネスが起動できなかったとき、記録がないとき、数える起動が 0 回のときは、理由の欄に警告を書いて失敗とする（包みのコマンドを迂回した試行や、サンドボックスが記録を書けない試行を成功と記録しないため）。記録の `check`・`run`・`test` の行の数（検査と修正の回数）が課題の上限（既定 10）を超えたら失敗とする。超えなければ、書かれたスクリプトを、入力を写し直した別のディレクトリで実行して比べる（判定のための起動は包みのコマンドを通さず、回数に数えない）。
    - 実行の課題: `benitoite check` が通り、`benitoite run` の終了状態が期待（既定 0）と等しく、標準出力が `expected.stdout` と等しく、`expected.files/` の各ファイルが書かれていること。`.json` のファイルは値として比べ、ほかはバイト列で比べる。
-   - テストを書く課題: `benitoite test --diagnostics=json` の集計の行（`testSummary`）で、失敗が 0 で成功の数が `min_tests` 以上であり、スクリプトが `require_text` の文字列（`handle` など）を含むこと。テストのファイルには `check` を使わない（06-06「同梱の Agent Skill の構成」）。
+   - テストを書く課題: `benitoite test --diagnostics=json` の集計の行（`testSummary`）で、失敗が 0 で成功の数が `min_tests` 以上であり、スクリプトが `require_text` の文字列（`handle` など）を含むこと。テストのファイルには `check` を使わない（06-06「Bundled Agent Skill layout」）。
 
 ### 包みのコマンドの記録
 
@@ -106,7 +106,7 @@ HTTP の課題の接続先は `SKILL_EVAL_HTTP_BASE`（例 `http://127.0.0.1:543
 
 ## ハーネスの設定
 
-`harnesses.json` の型板の `{workspace}`・`{model}`・`{prompt}` と `options` の各キーは、道具が値で置き換える。呼び方は `tools/syntax-measure/bntmeasure/agents.py` に合わせた。2026-10-08 の短い試行で、`claude-code`・`codex`・`antigravity-gemini` を確かめた（`verified: true`）。`claude-code` には `--strict-mcp-config` を加えた。`antigravity-gpt-oss` は短い試行で検査が上限を超え、ウェブの検索を呼んだ（フックを入れる前）ので、既定の対象から外した。下の表の「確かめられていない点」は D23 の時点の記述を含む。
+`harnesses.json` の型板の `{workspace}`・`{model}`・`{prompt}` と `options` の各キーは、道具が値で置き換える。呼び方は `tools/syntax-measure/bntmeasure/agents.py` に合わせた。2026-10-08 の短い試行で、`claude-code`・`codex`・`antigravity-gemini` を確かめた（`verified: true`）。`claude-code` には `--strict-mcp-config` を加えた。`antigravity-gpt-oss` は短い試行で検査が上限を超え、ウェブの検索を呼んだ（フックを入れる前）ので、既定の対象から外した。下の表の「確かめられていない点」には、短い試行で未確認のまま残った事項を含む。
 
 | ハーネス | Skill の置き場所 | インターネットを使わせない設定 | 確かめられていない点 |
 |---|---|---|---|

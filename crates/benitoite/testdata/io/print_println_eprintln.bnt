@@ -1,6 +1,6 @@
-// spec: 01-07 IO が起きる時期と順序
-// spec: 01-07 組み込みのエフェクト
-// spec: 01-07 IO を行う組み込み関数
+// spec: 01-07 Timing and order of IO
+// spec: 01-07 Built-in effects
+// spec: 01-07 Built-in functions that perform IO
 import Benitoite.Unofficial.IO.Console
 
 function main() -> Unit uses Console.Write

@@ -1,4 +1,4 @@
-# Declaration inventory, version 4
+# Declaration inventory, version 5
 
 Build with `cargo build -p benitoite --example derive_inventory`, then run:
 
@@ -26,7 +26,7 @@ Configuration uses this schema:
 }
 ```
 
-`source` is relative to `--root`; `type` uses the resolved module name and record name, not an import alias or a compiler binding number. For JSON targets the virtual entry also imports `Benitoite.Unofficial.Json.Codec`, including its standard sources in the input hashes before generation. Property targets likewise import `Benitoite.Unofficial.Test.Property` and include its dependencies. The example imports all target modules and the modules of configured custom functions through a virtual entry under that root. The source must match the resolved declaration. Targets must be records; type parameters and recursive declarations are retained in version 4. Supported generation shapes are checked per feature by tools/derive, rather than rejected by this reader. All objects reject unknown and duplicate keys, including nested objects. Region names contain ASCII letters, digits, `_`, or `-`; target identities and regions within a source must be unique.
+`source` is relative to `--root`; `type` uses the resolved module name and record or refined record-alias name, not an import alias or a compiler binding number. For JSON targets the virtual entry also imports `Benitoite.Unofficial.Json.Codec`, including its standard sources in the input hashes before generation. Property targets likewise import `Benitoite.Unofficial.Test.Property` and include its dependencies. The example imports all target modules and the modules of configured custom functions through a virtual entry under that root. The source must match the resolved declaration. Targets must be records or refined aliases whose expanded base is a record; type parameters and recursive declarations are retained in version 5. Supported generation shapes are checked per feature by tools/derive, rather than rejected by this reader. All objects reject unknown and duplicate keys, including nested objects. Region names contain ASCII letters, digits, `_`, or `-`; target identities and regions within a source must be unique.
 
 A `fields` entry can specify `encode` with `decode`, optional `decodeMissing` with `decode`, or `gen` with `shrink`. Each value names an existing fully qualified function. A function outside the target module must be public. JSON and property sections are optional; when present they require both output function names. `json.keys` maps existing field names to distinct JSON keys. This reader exports custom signatures; generators must subsequently validate the signatures against their conversion or generator contracts.
 
@@ -42,11 +42,11 @@ On success, stdout contains exactly one JSON object:
 
 | Key | Contract |
 | --- | --- |
-| `version` | Integer `4`. Configuration remains version 1. |
+| `version` | Integer `5`. Configuration remains version 1. |
 | `configSha256` | Lowercase SHA-256 of the original config bytes, without normalization. |
 | `targets` | Config order. Each row contains `source`, `region`, `config`, resolved `type`, `module`, local `name`, declaration `span`, `public`, `package`, normalized `visibility`, `opaque`, `canConstruct`, `canInspect`, `typeParams`, ordered `fields`, `dependencies`, and `customFunctions`. |
-| `records` | Resolved name to record description, including imported and embedded declarations. Allows consumers to follow dependencies without resolving types again. |
-| `functions` | Resolved name to function description: `name`, `span`, visibility, and `signature`. Includes functions that have not passed body checking. |
+| `records` | Resolved name to record description, including imported and embedded declarations and selected refined record aliases. Allows consumers to follow dependencies without resolving types again. |
+| `functions` | Resolved name to function description: `name`, `span`, visibility, and `signature`. Includes functions that have not passed body checking and private functions from embedded standard modules. |
 | `modules` | Loaded module names and source paths, with ordered imports containing their local `alias`, resolved `module`, original `written` module path, and `span`. Each module has `preambleEnd`, the original UTF-8 byte end of its module documentation and header declarations (0 if absent), and its importable `importPath`, which includes `Unofficial` where required. Both `fileUses` and `importInsertLimit` are required, as defined below. Excludes the virtual entry. |
 | `declarations` | Declared names, their `module`, `kind`, `topLevel`, visibility and `span`. Nested members have `topLevel: false`. Use the top-level entries when checking generated names for collisions. |
 | `inputs` | Every successfully read filesystem input, including files read only to verify package hashes, followed by loaded embedded standard sources. Each has `path`, `sha256`, and `kind` (`file` or `embedded`). The virtual entry is excluded. |
@@ -72,6 +72,7 @@ Kind = {tag: "value"} | {tag: "constructor", arity: positive integer}
 Head = {tag: "named", name: resolved name} | {tag: "parameter", index: integer}
 Type = {tag: "application", head: Head, arguments: [Type, ...], ix: Index}
      | {tag: "parameter", index: integer}
+     | {tag: "refined", base: Type, binder: string, predicate: Predicate}
      | {tag: "function", params: [{name, type: Type}, ...], returnType: Type, effects: Effects}
 Effects = {names: [{tag: "builtin" | "named", name, ix: Index}, ...], vars: [integer, ...], failures: [Type, ...]}
 Index = {fixed: Range} | {rvar: nonnegative integer}
@@ -86,7 +87,7 @@ All names, including builtins, use canonical identities: `Benitoite.String.Strin
 `Benitoite.List.List`, `Benitoite.Option.Option`, `People.Person`. Numeric aliases
 such as Integer64 resolve to `Benitoite.Integer.Integer`. Types appear once in
 `types`, keyed by that identity, with `name`, `kind` (`builtin`, `data`, `record`,
-`external`), `arity`, declaring `module`, `visibility`, `public`, `package`,
+`external`, or `alias` for a selected refined record alias), `arity`, declaring `module`, `visibility`, `public`, `package`,
 `opaque`, `extensible`, and `rangeKind` (null, `path`, `host`, or `endpoint`). A zero-argument application is a value type, while a
 bare Head in an implementation is a type constructor. Aliases are expanded;
 recursive and parameterized records are represented without expanding fields.
@@ -140,6 +141,98 @@ by canonical JSON UTF-8 bytes, all deduplicated. Builtin effect names follow the
 builtin table (for example `State`, `IO.Console.Write`); IO.All is expanded.
 No Rust Debug/Serialize representation is part of this contract.
 
+Refined types preserve their base, display binder, and complete predicate tree.
+The binder's spelling is display metadata; semantic hashes include the predicate
+but exclude that spelling. `functions` includes private standard functions even
+when their signatures contain refinements. Generation for a target whose exported
+field type tree contains a refinement (including inside a container or a referenced
+record) is explicitly refused as `derive.unsupported_refinement`; collection itself
+supports these types. Record fields are read from their original declared types,
+preserving outer refinements as well as refinements inside containers. Field
+counts are checked against both the source record and the constructor table.
+`PathBases` fields, including occurrences inside containers, functions or aliases,
+are refused by the inventory. They cannot be generated through custom field
+functions; the interpreter issues `PathBases` through `Process.pathBases`.
+
+A record with nontrivial field conditions additionally has `recordPredicate`,
+the complete predicate obtained by projecting those conditions onto the whole
+record. Its `self` is the whole record, while each `field` term identifies its
+declaring record, constructor, position, sort and receiver. The original field
+types remain separate: their `self` denotes the field itself, and their
+`argument` indices denote preceding fields. `recordPredicate` is omitted exactly
+when the collected predicate is `true`, preserving ordinary record descriptions.
+
+A target may name a refined alias whose expanded base is a record. Its row keeps
+the alias identity in `type`, `name`, declaring `module`, visibility and declaration
+`span`. `baseRecord` names the underlying nominal record, and `aliasType` contains
+the complete expanded refined type, using the Type/Predicate/Term schema below.
+The row retains the underlying record's original field conditions and
+`recordPredicate` separately from the alias's additional condition. Type arguments
+are substituted into the fields; `typeParams` describes the alias's own parameters.
+Field spans and original source text still refer to the underlying record, while
+resolved field metadata uses the substituted type. Nonempty class constraints are
+preserved in `aliasConstraints`, using signature constraint rows (`param`, `class`).
+The matching `types` entry has `kind: "alias"` and the alias's arity and visibility;
+it does not introduce a new nominal type. Only selected target aliases receive
+these rows. Opaque representation and access restrictions follow the underlying
+record and its declaring module.
+
+Alias types are read from the declaration collector's expanded alias cache,
+including aliases unused by any function. They are not inferred from display text
+or reconstructed from a function that happens to use the alias. Value-parameter,
+effect-parameter and range-parameter aliases cannot be selected through a bare
+target name; such targets are explicitly refused. The current generator reader
+refuses the new alias kind until its record-condition handling is implemented,
+so an alias condition cannot be silently omitted during generation.
+
+Predicates and terms use the following tagged forms. Unknown tags or keys are
+errors. Integer constants, decimal coefficients, float bit patterns, and target
+IP bit patterns are canonical decimal strings, preserving their complete widths.
+
+```text
+Predicate = {tag: "true" | "false"}
+          | {tag: "eq" | "le" | "lt", left: Term, right: Term}
+          | {tag: "compare", sort: Sort, op: "eq" | "ne" | "lt" | "le" | "gt" | "ge", left: Term, right: Term}
+          | {tag: "and" | "or", left: Predicate, right: Predicate}
+          | {tag: "not", value: Predicate}
+          | {tag: "floatClass", width: 32 | 64, class: "finite" | "nan" | "positiveInfinity" | "negativeInfinity" | "positiveZero" | "negativeZero", value: Term}
+          | {tag: "decimalRepresented", value: Term}
+          | {tag: "charactersIn", value: Term, lo: character, hi: character}
+          | {tag: "member", kind: "path" | "host" | "endpoint", value: Term, ix: {fixed: Range}}
+          | {tag: "constructorIs", value: Term, constructor: string}
+Term = {tag: "self"} | {tag: "argument", index: nonnegative integer}
+     | {tag: "integer" | "character" | "boolean" | "string", value: constant}
+     | {tag: "float64" | "float32", bits: decimal string}
+     | {tag: "decimal", coefficient: decimal string, scale: nonnegative integer}
+     | {tag: "unit"} | {tag: "bytes", values: [byte, ...]}
+     | {tag: "list" | "set", values: [Term | null, ...]}
+     | {tag: "map", keys: [Term | null, ...], values: [Term | null, ...]}
+     | {tag: "data", constructor: string, fields: [Term | null, ...]}
+     | {tag: "target", value: Target}
+     | {tag: "field", record: resolved name, constructor: string, index: nonnegative integer, sort: Sort, of: Term}
+     | {tag: "measure", measure: "stringBytes" | "stringCharacters" | "listLength" | "bytesLength" | "mapSize" | "setSize" | "characterCode", of: Term}
+     | {tag: "add", left: Term, right: Term}
+     | {tag: "neg", value: Term} | {tag: "scale", coefficient: decimal string, value: Term}
+Sort = "integer" | "character" | "float64" | "float32" | "decimal" | "boolean" | "unit"
+     | "string" | "list" | "bytes" | "map" | "set" | "data" | {target: "path" | "host" | "endpoint"}
+Target = {path: [component, ...]} | {host: TargetHost} | {endpoint: {host: TargetHost, port: integer}}
+TargetHost = {name: [label, ...]} | {ip: {family: "v4" | "v6", bits: decimal string}}
+```
+
+`self` denotes the refinement's own binder (`Bound(0)`). An `argument` index
+is the outward de Bruijn distance minus one: index 0 is the nearest enclosing
+value binder, not an absolute parameter position. For a parameter refinement
+this refers to preceding parameters; a return refinement also sees all parameters.
+In a record field's refinement, the same index instead refers to preceding fields.
+Field projections retain the owning record/data declaration, constructor, field
+position and result sort, distinguishing a reference to a previous field from a
+projection from the current whole record. Declared constructors use resolved
+names, never compiler binding numbers; other constructor text is preserved.
+`null` in a collection slot means that the original term does not represent that
+value; it is preserved at the same position. Map key and value counts must agree.
+Body-only local variables and evaluated argument slots are invalid in declaration
+contracts and fail inventory production instead of being replaced or omitted.
+
 Range indices use the existing exchange representation: Top is
 `{"fixed":"top"}`, a closed range is `{"fixed": Range}`, and a range variable
 is `{"rvar": 0}`. Parameter-headed applications always carry Top. Range variables
@@ -157,9 +250,9 @@ Ordinary signatures have empty `rkinds`, `"any"`, and `"untargeted"`. The reader
 validates variable bounds/kinds and the collected range signature. Effect atoms
 with the same name but different indices remain distinct.
 
-Version 3 inventories are incompatible and must be recollected after rebuilding.
+Version 1–4 inventories are incompatible and must be recollected after rebuilding.
 Configuration remains version 1. The consumer's inventory/hash contracts are
-version 4; manifest, receipt and persistent-record envelopes remain version 3.
+version 5; manifest, receipt and persistent-record envelopes remain version 3.
 Manifests and records carry those inventory/hash versions; receipts bind to the
 exact manifest digest and record hash.
 Old reviewed manifests are refused and old records require a fresh reviewed

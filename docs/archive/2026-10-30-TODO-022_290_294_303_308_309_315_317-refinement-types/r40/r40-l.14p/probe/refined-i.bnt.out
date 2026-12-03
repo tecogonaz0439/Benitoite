@@ -1,0 +1,20 @@
+error[E0474]: the refinement condition is not satisfied
+  --> refined-i.bnt:3:16
+   |
+ 3 |     case [] -> Option.None
+   |                ^^^^^^^^^^^
+
+error[E0474]: the refinement condition is not satisfied
+  --> refined-i.bnt:4:22
+   |
+ 4 |     case nonempty -> Option.Some(nonempty)
+   |                      ^^^^^^^^^^^^^^^^^^^^^
+
+error[E0474]: the refinement condition is not satisfied
+  --> refined-i.bnt:11:57
+   |
+11 |       bind ok: List[Integer]{v | 0 < List.length(v)} <- nonempty
+   |                                                         ^^^^^^^^
+
+error: could not check refined-i.bnt due to 3 previous errors
+exit=2

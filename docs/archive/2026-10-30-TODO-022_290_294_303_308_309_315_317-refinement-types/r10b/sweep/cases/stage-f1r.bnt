@@ -1,0 +1,12 @@
+function takes(r: Reference[Integer]) -> Unit
+  ()
+end function
+
+function g(p: Reference[Integer{v | 0 < v}]) -> Unit
+  bind r: Reference[Integer{v | 0 < v}] <- p
+  takes(r: block r end block)
+end function
+
+function main() -> Unit
+  ()
+end function

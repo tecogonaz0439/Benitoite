@@ -1,6 +1,7 @@
-//! 組み込みの関数の本体（設計書 02-08「組み込みの関数の呼び出し」）。
+//! 組み込みの関数の本体（設計書 02-08「Calling built-in functions」）。
 
 use crate::builtins::iface::BuiltinDecl;
+pub(crate) mod refinement;
 use crate::builtins::table::tags;
 use crate::runtime::Stop;
 use crate::runtime::heap::{CtorTag, FieldsKind, Value, ValueCtx};
@@ -163,12 +164,15 @@ pub const PARTS: &[&[BuiltinDecl]] = &[
     http_client::PURE_DECLS,
     file::SCOPED_DECLS,
     http_client::SCOPED_DECLS,
+    process::PATH_BASES_DECLS,
+    scope::at::DECLS,
+    refinement::DECLS,
 ];
 
 #[cfg(test)]
 mod tests {
     // VM と参照インタプリタが本体を共有するため、項目の意味は本体を直接呼んで確かめる
-    // （設計書 07-03「差分テスト」）。
+    // （設計書 07-03「Differential testing」）。
     // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
     #![allow(
         clippy::unwrap_used,
@@ -254,6 +258,15 @@ mod tests {
 
     fn input() -> RunInput {
         RunInput {
+            path_env: crate::types::scope::expr::PathEnv::new(
+                crate::types::scope::Path::parse("/scripts").unwrap(),
+                crate::types::scope::Path::parse("/work").unwrap(),
+                Some(crate::types::scope::Path::parse("/home").unwrap()),
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
             arguments: vec!["one".into(), "あ".into(), "".into()],
             working_directory: std::env::current_dir().unwrap(),
             script_directory: std::env::current_dir().unwrap().join("scripts"),

@@ -1,4 +1,4 @@
-//! 同梱の Agent Skill の参照の文書の生成の道具（設計書 06-06「同梱の Agent Skill の構成」）。
+//! 同梱の Agent Skill の参照の文書の生成の道具（設計書 06-06「Bundled Agent Skill layout」）。
 //! `cargo run -p benitoite --example gen_skill` で、`skill/references/` の生成物と
 //! `src/cli/tools/skill/bundle.rs` を書き直し、書いたファイルの一覧を標準出力に書く。
 

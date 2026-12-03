@@ -1,4 +1,4 @@
-//! 字句（設計書 02-03「字句」、01-01）。
+//! 字句（設計書 02-03「Tokens」、01-01）。
 
 use crate::base::Span;
 
@@ -19,7 +19,7 @@ pub enum TokenKind {
     /// 補間の終わり: 最後の式の後の `}` から閉じの引用符まで
     StrEnd,
     CharLit,
-    // キーワード（02-03「字句」のキーワードの表）
+    // キーワード（02-03「Tokens」のキーワードの表）
     KwAnd,
     KwBind,
     KwCase,
@@ -56,7 +56,7 @@ pub enum TokenKind {
     KwType,
     KwUses,
     KwWith,
-    // 演算子と区切り記号（01-01「演算子と区切り記号」）
+    // 演算子と区切り記号（01-01「Operators and delimiters」）
     /// `+`
     Plus,
     /// `-`
@@ -109,7 +109,7 @@ pub enum TokenKind {
     /// 構文解析器は、期待していた構文の誤りのノードにし、新たな構文エラーを報告しない
     Error,
     /// 字句に使えない記号（`;`・`{`・`}`・`==`・`!=`・`&&`・`||`・`!`・`=>`・`%`・`?`・`#`・`|` など）。
-    /// 値は `TokenValue::Symbol`。構文解析器が文脈で修正案を選んで報告する（02-03「字句の誤り」）
+    /// 値は `TokenValue::Symbol`。構文解析器が文脈で修正案を選んで報告する（02-03「Lexical errors」）
     BadSymbol,
     /// ファイルの終わり。span の長さは 0
     Eof,
@@ -135,7 +135,7 @@ pub enum FloatSuffix {
     F64,
 }
 
-/// 字句が持つ値（02-03「字句」の表）。
+/// 字句が持つ値（02-03「Tokens」の表）。
 #[derive(Clone, PartialEq, Debug)]
 pub enum TokenValue {
     None,
@@ -170,7 +170,7 @@ pub enum TokenValue {
     Symbol(String),
 }
 
-/// 字句の種類・範囲・物理行・値（設計書 02-03「字句」）。
+/// 字句の種類・範囲・物理行・値（設計書 02-03「Tokens」）。
 #[derive(Clone, PartialEq, Debug)]
 pub struct Token {
     pub kind: TokenKind,
@@ -183,7 +183,7 @@ pub struct Token {
 }
 
 /// 外側の先読みでは文字列全体を飛ばし、現在の補間の閉じで止まる。
-/// 字句列を一度辿り、補間の入れ子の中の記号を外側へ見せない（02-03「補間の入れ子」）。
+/// 字句列を一度辿り、補間の入れ子の中の記号を外側へ見せない（02-03「Nested interpolation」）。
 pub(crate) fn outside_strings(tokens: &[Token]) -> impl Iterator<Item = &Token> {
     let mut nesting = 0_usize;
     tokens
@@ -203,7 +203,7 @@ pub(crate) fn outside_strings(tokens: &[Token]) -> impl Iterator<Item = &Token> 
         .flatten()
 }
 
-/// コメントの種類（02-03「コメントとドキュメントコメント」）。
+/// コメントの種類（02-03「Comments and documentation comments」）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum CommentKind {
     /// `//`（`////` 以上を含む）

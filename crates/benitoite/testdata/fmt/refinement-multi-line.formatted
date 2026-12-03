@@ -1,0 +1,38 @@
+// 06-03「Indentation」: 篩の中の改行は丸括弧の中と同じに扱い、行の始めの `}` は `{` の行と同じ段に置く
+type Window[T](n: Integer) =
+  List[T]{xs |
+    List.length(xs) = n
+      and 0 < n
+  }
+
+type Closed = Integer{i |
+  0 <= i
+    and i < 10}
+
+type Lead = Integer{i
+  | 0 <= i}
+
+function f(x: Integer{v |
+  0 <= v
+},
+  y: Integer{w | w < x}) -> Unit
+  bind z: Integer{u |
+    // 上限は引数
+    u <= x
+    // 閉じの前のコメント
+  } <- x
+  ()
+end function
+
+record Pair
+  low: Integer
+  high: Integer{h |
+    low <= h
+  }
+end record
+
+type Nested = List[Integer{a |
+  0 < a
+}]{xs |
+  0 < List.length(xs)
+}

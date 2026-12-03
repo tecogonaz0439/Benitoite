@@ -1,4 +1,4 @@
-//! ハンドラの記録、継続、Lazy の対象（設計書 02-08「ハンドラと継続」「明示遅延」）。
+//! ハンドラの記録、継続、Lazy の対象（設計書 02-08「Handlers and continuations」「Explicit laziness」）。
 
 use crate::bytecode::program::HandlerIdx;
 use crate::runtime::heap::{HostData, Slot, Trace, Tracer};
@@ -6,7 +6,7 @@ use crate::runtime::heap::{HostData, Slot, Trace, Tracer};
 use super::TaskId;
 use super::frame::Segment;
 
-/// ハンドラの記録（02-08「ハンドラの記録とハンドラの連鎖」）。
+/// ハンドラの記録（02-08「Handler records and handler chains」）。
 #[derive(Debug)]
 pub struct HandlerRecord {
     /// 節の関数の値の並び（ハンドラの記述の順）
@@ -15,7 +15,7 @@ pub struct HandlerRecord {
     pub desc: HandlerIdx,
     /// この `handle` を評価したタスク
     pub evaluated_by: TaskId,
-    /// 属する終わっていないタスク（設計書 02-08「タスクの起動と待ち方」）
+    /// 属する終わっていないタスク（設計書 02-08「Spawning and awaiting tasks」）
     pub members: Vec<TaskId>,
     /// 本体が終わったか。本体が終わり、`members` が空になるまで記録を残す
     pub body_finished: bool,
@@ -29,7 +29,7 @@ impl Trace for HandlerRecord {
 
 impl HostData for HandlerRecord {}
 
-/// 継続の状態（02-08「値の表現」の表の継続）。
+/// 継続の状態（02-08「Value representation」の表の継続）。
 #[derive(Debug)]
 pub enum ContState {
     /// 捕まえた区画の並び（下から上の順）
@@ -50,7 +50,7 @@ impl Trace for ContState {
 
 impl HostData for ContState {}
 
-/// `Lazy` の対象の状態（設計書 02-08「明示遅延」）。
+/// `Lazy` の対象の状態（設計書 02-08「Explicit laziness」）。
 #[derive(Debug)]
 pub enum LazyState {
     /// 本体の関数の値

@@ -1,5 +1,5 @@
 //! タスクの待ちと完了の順序を変え、IO の方式の同等性を公開の実行経路で確かめる
-//! （設計書 07-03「IO の方式のテスト」「順序を与えるスケジューラと仮想の時間（初回リリース版）」）。
+//! （設計書 07-03「IO mode testing」「Ordered scheduler and virtual time (first release)」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
@@ -210,7 +210,12 @@ fn observe_files(
         );
         assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
         let core = pipeline::desugar_checked(checked.program.as_ref().unwrap()).unwrap();
-        let program = pipeline::compile(&core, checked.sources).unwrap();
+        let program = pipeline::compile(
+            &core,
+            checked.sources,
+            &checked.program.as_ref().unwrap().types.narrowed,
+        )
+        .unwrap();
         let stdout = Arc::new(Mutex::new(Vec::new()));
         let stderr = Arc::new(Mutex::new(Vec::new()));
         let script = match order {
@@ -268,6 +273,15 @@ fn observe_files(
             &program,
             RunEnv {
                 input: RunInput {
+                    path_env: benitoite::types::scope::expr::PathEnv::new(
+                        benitoite::types::scope::Path::parse("/scripts").unwrap(),
+                        benitoite::types::scope::Path::parse("/work").unwrap(),
+                        Some(benitoite::types::scope::Path::parse("/home").unwrap()),
+                        None,
+                        None,
+                        None,
+                    )
+                    .unwrap(),
                     arguments: vec![],
                     working_directory: directory.0.clone(),
                     script_directory: directory.0.clone(),
@@ -287,7 +301,7 @@ fn observe_files(
             },
         );
         if let Some(script) = script {
-            // submit を一度も通らない退行も検出する（設計書 07-03「IO の方式のテスト」）。
+            // submit を一度も通らない退行も検出する（設計書 07-03「IO mode testing」）。
             assert!(
                 prompts.lock().unwrap().is_empty(),
                 "{mode:?}/{order:?}: stdin prompt checks were not consumed"

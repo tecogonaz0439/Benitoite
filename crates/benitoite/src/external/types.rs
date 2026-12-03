@@ -1,4 +1,4 @@
-//! 宣言の型から変換表を作り、WIT の型と照合する（設計書 03-10「型の対応」）。
+//! 宣言の型から変換表を作り、WIT の型と照合する（設計書 03-10「Type correspondence」）。
 
 use super::{WitPlan, text};
 use crate::base::BindingId;
@@ -6,12 +6,15 @@ use crate::resolve::ResolveOutput;
 use crate::types::{AdtTable, Ty, TyCon, builtin::BuiltinTypeId as B};
 use wasmtime::component::Type;
 
-pub(super) fn is_unit(ty: &Ty) -> bool {
+pub(super) fn is_unit(mut ty: &Ty) -> bool {
+    while let Ty::Refined(refined) = ty {
+        ty = refined.base();
+    }
     matches!(ty, Ty::Con(TyCon::Builtin(B::UNIT), args, _) if args.is_empty())
 }
 
 // 宣言の名前を残す表と WIT の名前を保存する表を分けることで、
-// 実行時に名前を推測せず値を作れる（設計書 03-10「型の対応」）。
+// 実行時に名前を推測せず値を作れる（設計書 03-10「Type correspondence」）。
 #[derive(Clone, Debug)]
 pub(super) enum DeclPlan {
     Scalar(WitPlan),
@@ -188,6 +191,8 @@ fn validate<'a>(ty: &'a Ty, adts: &'a AdtTable) -> Result<(), Unsupported<'a>> {
             }
             Ok(())
         }
+        // 外部 ABI としての表現は基の型で決まる。
+        Ty::Refined(r) => validate(r.base(), adts),
         Ty::Con(..) | Ty::Fn(_) | Ty::Param(_) | Ty::App(..) | Ty::Rigid { .. } => {
             Err(unsupported(ty, None))
         }
@@ -279,6 +284,15 @@ fn build<'a>(
                         .collect::<Result<_, _>>()?,
                 })
             }
+        }
+        // walk が基の型の変換を終えているので、同じ外形を二度包まない
+        // （設計書 03-10「Type correspondence」）。子の欠落や余りも成功にしない。
+        Ty::Refined(_) => {
+            let base = children.next().ok_or_else(|| unsupported(ty, None))?;
+            if children.next().is_some() {
+                return Err(unsupported(ty, None));
+            }
+            Ok(base)
         }
         Ty::Con(..) | Ty::Fn(_) | Ty::Param(_) | Ty::App(..) | Ty::Rigid { .. } => {
             Err(unsupported(ty, None))
@@ -795,7 +809,7 @@ pub(super) fn show(ty: &Type) -> String {
 }
 
 // 表で逆に引けない型が一つでもあれば、名前を推測した宣言を示さない
-// （設計書 03-10「照合」）。
+// （設計書 03-10「Matching」）。
 pub(super) fn declaration(
     name: &str,
     function: &wasmtime::component::types::ComponentFunc,

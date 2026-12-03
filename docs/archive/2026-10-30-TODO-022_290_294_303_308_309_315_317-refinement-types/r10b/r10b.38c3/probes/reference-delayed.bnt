@@ -1,0 +1,8 @@
+function f(x: Integer, y: Integer) -> Integer uses State
+ bind z <- y
+ bind cell <- Reference.new(x + z)
+ return Reference.get(cell)
+end function
+function main() -> Unit
+ ()
+end function

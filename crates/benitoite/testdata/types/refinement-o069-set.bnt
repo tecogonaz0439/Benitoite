@@ -1,0 +1,7 @@
+function take(s: Set[Integer{v | 0 < v}]) -> Unit
+  ()
+end function
+function main() -> Unit
+  bind s: Set[Integer] <- Set.empty()
+  take(s: s)
+end function

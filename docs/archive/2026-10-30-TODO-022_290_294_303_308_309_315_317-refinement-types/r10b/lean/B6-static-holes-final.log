@@ -1,0 +1,2 @@
+COMMAND ["rg", "-n", "--glob", "*.lean", "--glob", "!**/.lake/**", "(^|[^A-Za-z0-9_])(sorry|admit)([^A-Za-z0-9_]|$)", "formal"]
+EXIT 1

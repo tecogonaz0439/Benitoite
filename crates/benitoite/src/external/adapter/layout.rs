@@ -1,4 +1,4 @@
-//! 補助コードとホストが共用する memory32 の配置を求める（設計書 03-10「型の対応」）。
+//! 補助コードとホストが共用する memory32 の配置を求める（設計書 03-10「Type correspondence」）。
 //! 型の木は明示の作業列で辿り、子の配置を平らな表に保存する。
 
 use super::super::{WitPlan, expansion};

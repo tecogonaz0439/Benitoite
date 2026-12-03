@@ -1,0 +1,9 @@
+function below(n: Integer, x: Integer{v | v < n}) -> Integer
+  return x
+end function
+function use(n: Integer, x: Integer{v | v < n}) -> Integer
+  return below(n: n, x: x)
+end function
+function main() -> Unit
+  ()
+end function

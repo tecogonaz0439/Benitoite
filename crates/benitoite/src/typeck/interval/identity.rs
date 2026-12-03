@@ -1,5 +1,5 @@
 //! 型付き表層の先行順と元 AST の出現との対応
-//! （設計書 02-05「区間解析の式の識別」）。
+//! （設計書 02-05「Expression identity in interval analysis」）。
 //! 解析の対応範囲に関係なく子を辿り、停止後は番号を詰め直さない。
 
 use super::input::{BodyInput, InputError, InputTables, SurfaceForm as F};
@@ -282,6 +282,10 @@ pub(super) enum TraversalNode<'ast> {
 }
 
 impl<'ast> IdentityMap<'ast> {
+    pub(super) fn is_separate(&self) -> bool {
+        self.embedded.is_some()
+    }
+
     pub(super) fn new(
         input: &BodyInput<'ast>,
         embedded: Option<(&str, &EmbeddedBody<'ast>)>,
@@ -477,6 +481,9 @@ impl Classifier<'_, '_> {
                     F::OpName
                 },
             ),
+            // 判定の関数は型クラスの制約を持たない関数の値である。本体はまだ
+            // 脱糖しないが、出現の形は通常の関数名と同じである。
+            BindingKind::Tester { .. } => Ok(F::FunName),
             BindingKind::Ctor { .. } | BindingKind::Record => {
                 let ty = input.expression_type(n.id).map_err(IdentityStop::Input)?;
                 Ok(if matches!(ty, Ty::Fn(f) if !f.params.is_empty()) {
@@ -495,7 +502,9 @@ impl Classifier<'_, '_> {
             | BindingKind::Module(_)
             | BindingKind::NamespaceRoot
             | BindingKind::TypeParam { .. }
-            | BindingKind::EffectVar { .. } => Err(IdentityStop::Unmapped(n.id)),
+            | BindingKind::RangeParam { .. }
+            | BindingKind::EffectVar { .. }
+            | BindingKind::RefinementBinder => Err(IdentityStop::Unmapped(n.id)),
         }
     }
 

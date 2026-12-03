@@ -1,0 +1,8 @@
+// spec: 01-07 Closed scope arguments
+import Benitoite.Unofficial.Network.Http
+function describe(request: Http.RequestIn["::ffff:192.0.2.0/120", 443]) -> Unit
+  ()
+end function
+function main() -> Unit
+  ()
+end function

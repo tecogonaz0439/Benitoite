@@ -1,4 +1,4 @@
-//! 本体・宣言の局所番号だけを保持する表（設計書 02-05「検査の単位と手順」）。
+//! 本体・宣言の局所番号だけを保持する表（設計書 02-05「Checking unit and procedure」）。
 
 use crate::base::{BindingId, NodeId};
 use std::collections::BTreeMap;
@@ -42,3 +42,10 @@ macro_rules! body_map {
 
 body_map!(BodyNodeMap, NodeId);
 body_map!(BodyBindingMap, BindingId);
+
+impl<T> BodyNodeMap<T> {
+    /// 表の全体を番号の昇順の写しとして取り出す。出力へ写すときに値の複製を要さない。
+    pub(super) fn take_entries(&mut self) -> BTreeMap<NodeId, T> {
+        std::mem::take(&mut self.entries)
+    }
+}

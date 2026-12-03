@@ -1,0 +1,1224 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/scripts/observe.py",
+      "source_id": "validation-observer",
+      "original_bytes": 4132,
+      "original_sha256": "95e8c44bd5f4519b6ec5ec467c37c942fd6e05e1e25f9c8d6731ea2f10f4fe49",
+      "published_bytes": 4132,
+      "published_sha256": "95e8c44bd5f4519b6ec5ec467c37c942fd6e05e1e25f9c8d6731ea2f10f4fe49",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/fix.diff",
+      "source_id": "implementation-final-diff",
+      "original_bytes": 15113,
+      "original_sha256": "d6ebb31cac9b7e330638677ece808964d8b8853ecabcf888ec8087046605c04b",
+      "published_bytes": 15113,
+      "published_sha256": "d6ebb31cac9b7e330638677ece808964d8b8853ecabcf888ec8087046605c04b",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/decisions/r3-diagnostic-exclusion.json",
+      "source_id": "designer-r3-approval",
+      "original_bytes": 11490,
+      "original_sha256": "0e34fab9fe283b98dfa19d68e0b3e6f282fc82cae0c475a08375fcc5ec8fc7a3",
+      "published_bytes": 11490,
+      "published_sha256": "0e34fab9fe283b98dfa19d68e0b3e6f282fc82cae0c475a08375fcc5ec8fc7a3",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/mpgz690edgew/environment.log",
+      "source_id": "validation-mpgz690edgew/environment.log",
+      "original_bytes": 207,
+      "original_sha256": "eda3ec69c2771bafe836cfaf77a2a0b8c34a0b25134e90899d9b70e2a8580ae0",
+      "published_bytes": 207,
+      "published_sha256": "eda3ec69c2771bafe836cfaf77a2a0b8c34a0b25134e90899d9b70e2a8580ae0",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/mpgz690edgew/status",
+      "source_id": "validation-mpgz690edgew/status",
+      "original_bytes": 140,
+      "original_sha256": "190c78cf2210380099a430e940ece8e8b414acd10f22476dd5a6716a98d9914d",
+      "published_bytes": 140,
+      "published_sha256": "190c78cf2210380099a430e940ece8e8b414acd10f22476dd5a6716a98d9914d",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/mpgz690edgew/old.json",
+      "source_id": "validation-mpgz690edgew/old.json",
+      "original_bytes": 1969,
+      "original_sha256": "329346531cf2ecb7a7ceea48f86ba6f9a7a4fd9421c424535cfd8700d791c043",
+      "published_bytes": 1969,
+      "published_sha256": "329346531cf2ecb7a7ceea48f86ba6f9a7a4fd9421c424535cfd8700d791c043",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/mpgz690edgew/new.json",
+      "source_id": "validation-mpgz690edgew/new.json",
+      "original_bytes": 1910,
+      "original_sha256": "1f4f9ef90fdcf361c854b25146f5e1f88028f31b0694601b516657c745acf441",
+      "published_bytes": 1910,
+      "published_sha256": "1f4f9ef90fdcf361c854b25146f5e1f88028f31b0694601b516657c745acf441",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/mpgz690edgew/old.stderr",
+      "source_id": "validation-mpgz690edgew/old.stderr",
+      "original_bytes": 0,
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/mpgz690edgew/new.stderr",
+      "source_id": "validation-mpgz690edgew/new.stderr",
+      "original_bytes": 0,
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/mpgz690edgew/selftest.log",
+      "source_id": "validation-mpgz690edgew/selftest.log",
+      "original_bytes": 13615,
+      "original_sha256": "44dc253a1faae40c2e433f6852e19cc3d60e8d12ae36933ca851ac29825dc91d",
+      "published_bytes": 13615,
+      "published_sha256": "44dc253a1faae40c2e433f6852e19cc3d60e8d12ae36933ca851ac29825dc91d",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/mpgz690edgew/old-out/7/command-0000.log",
+      "source_id": "validation-mpgz690edgew/old-out/7/command-0000.log",
+      "original_bytes": 102,
+      "original_sha256": "1da7eb22de1cc9361e337a3b621fbeb706d9eccc261e82c4e1ab4eb32103c1de",
+      "published_bytes": 102,
+      "published_sha256": "1da7eb22de1cc9361e337a3b621fbeb706d9eccc261e82c4e1ab4eb32103c1de",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/mpgz690edgew/old-out/signal/command-0000.log",
+      "source_id": "validation-mpgz690edgew/old-out/signal/command-0000.log",
+      "original_bytes": 102,
+      "original_sha256": "1da7eb22de1cc9361e337a3b621fbeb706d9eccc261e82c4e1ab4eb32103c1de",
+      "published_bytes": 102,
+      "published_sha256": "1da7eb22de1cc9361e337a3b621fbeb706d9eccc261e82c4e1ab4eb32103c1de",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/mpgz690edgew/old-out/0/command-0000.log",
+      "source_id": "validation-mpgz690edgew/old-out/0/command-0000.log",
+      "original_bytes": 102,
+      "original_sha256": "1da7eb22de1cc9361e337a3b621fbeb706d9eccc261e82c4e1ab4eb32103c1de",
+      "published_bytes": 102,
+      "published_sha256": "1da7eb22de1cc9361e337a3b621fbeb706d9eccc261e82c4e1ab4eb32103c1de",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/mpgz690edgew/new-out/7/command-0000.outcome.log",
+      "source_id": "validation-mpgz690edgew/new-out/7/command-0000.outcome.log",
+      "original_bytes": 118,
+      "original_sha256": "212713312e771a5b431f141abab2179f4a210898305ba4067ce7262e4e3b27b1",
+      "published_bytes": 118,
+      "published_sha256": "212713312e771a5b431f141abab2179f4a210898305ba4067ce7262e4e3b27b1",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/mpgz690edgew/new-out/7/command-0000.log",
+      "source_id": "validation-mpgz690edgew/new-out/7/command-0000.log",
+      "original_bytes": 15,
+      "original_sha256": "5c5ce2fdd3156a954f60b61cab4f1cfb4e789c3d14e91794324ce7e3fc390ba9",
+      "published_bytes": 15,
+      "published_sha256": "5c5ce2fdd3156a954f60b61cab4f1cfb4e789c3d14e91794324ce7e3fc390ba9",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/mpgz690edgew/new-out/signal/command-0000.outcome.log",
+      "source_id": "validation-mpgz690edgew/new-out/signal/command-0000.outcome.log",
+      "original_bytes": 120,
+      "original_sha256": "e0225a097a6f34b4c19b57aa51076d0aed44746fcaa2ceb8c90d4f734df019cb",
+      "published_bytes": 120,
+      "published_sha256": "e0225a097a6f34b4c19b57aa51076d0aed44746fcaa2ceb8c90d4f734df019cb",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/mpgz690edgew/new-out/signal/command-0000.log",
+      "source_id": "validation-mpgz690edgew/new-out/signal/command-0000.log",
+      "original_bytes": 15,
+      "original_sha256": "5c5ce2fdd3156a954f60b61cab4f1cfb4e789c3d14e91794324ce7e3fc390ba9",
+      "published_bytes": 15,
+      "published_sha256": "5c5ce2fdd3156a954f60b61cab4f1cfb4e789c3d14e91794324ce7e3fc390ba9",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/mpgz690edgew/new-out/0/command-0000.outcome.log",
+      "source_id": "validation-mpgz690edgew/new-out/0/command-0000.outcome.log",
+      "original_bytes": 118,
+      "original_sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb",
+      "published_bytes": 118,
+      "published_sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/mpgz690edgew/new-out/0/command-0000.log",
+      "source_id": "validation-mpgz690edgew/new-out/0/command-0000.log",
+      "original_bytes": 15,
+      "original_sha256": "5c5ce2fdd3156a954f60b61cab4f1cfb4e789c3d14e91794324ce7e3fc390ba9",
+      "published_bytes": 15,
+      "published_sha256": "5c5ce2fdd3156a954f60b61cab4f1cfb4e789c3d14e91794324ce7e3fc390ba9",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/mpgz690edgew/manifest.sha256",
+      "source_id": "validation-mpgz690edgew/manifest.sha256",
+      "original_bytes": 232,
+      "original_sha256": "df765acfbc1fb0161452e3fb82a0dbcad0ff23806ae363f79d9898f305af34fe",
+      "published_bytes": 232,
+      "published_sha256": "df765acfbc1fb0161452e3fb82a0dbcad0ff23806ae363f79d9898f305af34fe",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/m1macmini/environment.log",
+      "source_id": "validation-m1macmini/environment.log",
+      "original_bytes": 209,
+      "original_sha256": "a063ad85a2b21d0928ac2cfae15b401e96587c3541aa0e57c1904a9ba987c74c",
+      "published_bytes": 209,
+      "published_sha256": "a063ad85a2b21d0928ac2cfae15b401e96587c3541aa0e57c1904a9ba987c74c",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/m1macmini/status",
+      "source_id": "validation-m1macmini/status",
+      "original_bytes": 140,
+      "original_sha256": "df249ac9985e639445ce9439710abf301ea55b20ce24bdb74a92ab1ba5677176",
+      "published_bytes": 140,
+      "published_sha256": "df249ac9985e639445ce9439710abf301ea55b20ce24bdb74a92ab1ba5677176",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/m1macmini/old.json",
+      "source_id": "validation-m1macmini/old.json",
+      "original_bytes": 1995,
+      "original_sha256": "24809f90dea6f959801d52bdf686c781096f5dc5fff1ed5f5f4548af5ddd796f",
+      "published_bytes": 1995,
+      "published_sha256": "24809f90dea6f959801d52bdf686c781096f5dc5fff1ed5f5f4548af5ddd796f",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/m1macmini/new.json",
+      "source_id": "validation-m1macmini/new.json",
+      "original_bytes": 1936,
+      "original_sha256": "b11a3d585010556bf06a73c16b634849657bf14c2dc59f008be376902aab3219",
+      "published_bytes": 1936,
+      "published_sha256": "b11a3d585010556bf06a73c16b634849657bf14c2dc59f008be376902aab3219",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/m1macmini/old.stderr",
+      "source_id": "validation-m1macmini/old.stderr",
+      "original_bytes": 0,
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/m1macmini/new.stderr",
+      "source_id": "validation-m1macmini/new.stderr",
+      "original_bytes": 0,
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/m1macmini/selftest.log",
+      "source_id": "validation-m1macmini/selftest.log",
+      "original_bytes": 13624,
+      "original_sha256": "bfe9f19ddf35745bb872bcc5a0b6877c9bee9c32d859ce69fda8d988735d379d",
+      "published_bytes": 13624,
+      "published_sha256": "bfe9f19ddf35745bb872bcc5a0b6877c9bee9c32d859ce69fda8d988735d379d",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/m1macmini/old-out/signal/command-0000.log",
+      "source_id": "validation-m1macmini/old-out/signal/command-0000.log",
+      "original_bytes": 102,
+      "original_sha256": "1da7eb22de1cc9361e337a3b621fbeb706d9eccc261e82c4e1ab4eb32103c1de",
+      "published_bytes": 102,
+      "published_sha256": "1da7eb22de1cc9361e337a3b621fbeb706d9eccc261e82c4e1ab4eb32103c1de",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/m1macmini/old-out/7/command-0000.log",
+      "source_id": "validation-m1macmini/old-out/7/command-0000.log",
+      "original_bytes": 102,
+      "original_sha256": "1da7eb22de1cc9361e337a3b621fbeb706d9eccc261e82c4e1ab4eb32103c1de",
+      "published_bytes": 102,
+      "published_sha256": "1da7eb22de1cc9361e337a3b621fbeb706d9eccc261e82c4e1ab4eb32103c1de",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/m1macmini/old-out/0/command-0000.log",
+      "source_id": "validation-m1macmini/old-out/0/command-0000.log",
+      "original_bytes": 102,
+      "original_sha256": "1da7eb22de1cc9361e337a3b621fbeb706d9eccc261e82c4e1ab4eb32103c1de",
+      "published_bytes": 102,
+      "published_sha256": "1da7eb22de1cc9361e337a3b621fbeb706d9eccc261e82c4e1ab4eb32103c1de",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/m1macmini/new-out/signal/command-0000.outcome.log",
+      "source_id": "validation-m1macmini/new-out/signal/command-0000.outcome.log",
+      "original_bytes": 120,
+      "original_sha256": "e0225a097a6f34b4c19b57aa51076d0aed44746fcaa2ceb8c90d4f734df019cb",
+      "published_bytes": 120,
+      "published_sha256": "e0225a097a6f34b4c19b57aa51076d0aed44746fcaa2ceb8c90d4f734df019cb",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/m1macmini/new-out/signal/command-0000.log",
+      "source_id": "validation-m1macmini/new-out/signal/command-0000.log",
+      "original_bytes": 15,
+      "original_sha256": "5c5ce2fdd3156a954f60b61cab4f1cfb4e789c3d14e91794324ce7e3fc390ba9",
+      "published_bytes": 15,
+      "published_sha256": "5c5ce2fdd3156a954f60b61cab4f1cfb4e789c3d14e91794324ce7e3fc390ba9",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/m1macmini/new-out/7/command-0000.outcome.log",
+      "source_id": "validation-m1macmini/new-out/7/command-0000.outcome.log",
+      "original_bytes": 118,
+      "original_sha256": "212713312e771a5b431f141abab2179f4a210898305ba4067ce7262e4e3b27b1",
+      "published_bytes": 118,
+      "published_sha256": "212713312e771a5b431f141abab2179f4a210898305ba4067ce7262e4e3b27b1",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/m1macmini/new-out/7/command-0000.log",
+      "source_id": "validation-m1macmini/new-out/7/command-0000.log",
+      "original_bytes": 15,
+      "original_sha256": "5c5ce2fdd3156a954f60b61cab4f1cfb4e789c3d14e91794324ce7e3fc390ba9",
+      "published_bytes": 15,
+      "published_sha256": "5c5ce2fdd3156a954f60b61cab4f1cfb4e789c3d14e91794324ce7e3fc390ba9",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/m1macmini/new-out/0/command-0000.outcome.log",
+      "source_id": "validation-m1macmini/new-out/0/command-0000.outcome.log",
+      "original_bytes": 118,
+      "original_sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb",
+      "published_bytes": 118,
+      "published_sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/m1macmini/new-out/0/command-0000.log",
+      "source_id": "validation-m1macmini/new-out/0/command-0000.log",
+      "original_bytes": 15,
+      "original_sha256": "5c5ce2fdd3156a954f60b61cab4f1cfb4e789c3d14e91794324ce7e3fc390ba9",
+      "published_bytes": 15,
+      "published_sha256": "5c5ce2fdd3156a954f60b61cab4f1cfb4e789c3d14e91794324ce7e3fc390ba9",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/validation/m1macmini/manifest.sha256",
+      "source_id": "validation-m1macmini/manifest.sha256",
+      "original_bytes": 232,
+      "original_sha256": "df765acfbc1fb0161452e3fb82a0dbcad0ff23806ae363f79d9898f305af34fe",
+      "published_bytes": 232,
+      "published_sha256": "df765acfbc1fb0161452e3fb82a0dbcad0ff23806ae363f79d9898f305af34fe",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/initial/worker.normalized.json",
+      "source_id": "initial-parallel-100/farm/mpgz690edgew-worker.json",
+      "original_bytes": 986,
+      "original_sha256": "1afb7bf29b86e65d99344707480fea8bc05f3f3603ba559c27058add92188e89",
+      "published_bytes": 949,
+      "published_sha256": "23888ef74cef6877a5325f01ae87d001fe012d9fcc29a0418ffccb6c5e27ff9f",
+      "byte_identical": false,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/initial/parts.tsv",
+      "source_id": "initial-parallel-100/parts.tsv",
+      "original_bytes": 5815,
+      "original_sha256": "1b5c745b56a45de54d28edc983eab023917af12c0dc9f357fe86a7c626d65d50",
+      "published_bytes": 5815,
+      "published_sha256": "1b5c745b56a45de54d28edc983eab023917af12c0dc9f357fe86a7c626d65d50",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/initial/worker-exits.json",
+      "source_id": "initial-parallel-100/results-mpgz690edgew/worker-mpgz690edgew-exits.json",
+      "original_bytes": 5326,
+      "original_sha256": "a65259efb769a4b773b1d4ec64dc5f62a8427b1c357e2963fcced2aaa75f93de",
+      "published_bytes": 5326,
+      "published_sha256": "a65259efb769a4b773b1d4ec64dc5f62a8427b1c357e2963fcced2aaa75f93de",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/initial/parallel-status.normalized.json",
+      "source_id": "initial-parallel-100/logs/mpgz690edgew/parallel/status.json",
+      "original_bytes": 5319,
+      "original_sha256": "aa1ac8cfe9fbd95a4e07263edcbd6707ed3eb968bbf861d2bf66cf525f94ccf9",
+      "published_bytes": 5041,
+      "published_sha256": "845156073ac1db9aefeac06b0d8c4e9fa9225987671f34aefef273d1eb5a3cef",
+      "byte_identical": false,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/initial/parallel-memory.normalized.json",
+      "source_id": "initial-parallel-100/logs/mpgz690edgew/parallel/memory.json",
+      "original_bytes": 244,
+      "original_sha256": "0f17a91b4a49c5ab6719c8155e92749640066b466bac1b6f433bd674cfba5945",
+      "published_bytes": 176,
+      "published_sha256": "ca93c7d22a44bb2837d42383f6bea696aea8144f0e3d34be52017f089faca6c2",
+      "byte_identical": false,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/initial/first-eligibility-0004-0029.json",
+      "source_id": "original-retry-eligibility/first-eligibility-0004-0029.json",
+      "original_bytes": 12808,
+      "original_sha256": "fea14ef4bb34dbe3cd23b4689612e9cc8d8b5fe5298a3258ba677ed2daea7a4a",
+      "published_bytes": 12808,
+      "published_sha256": "fea14ef4bb34dbe3cd23b4689612e9cc8d8b5fe5298a3258ba677ed2daea7a4a",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/initial/first-eligibility-0043-0061.json",
+      "source_id": "original-retry-eligibility/first-eligibility-0043-0061.json",
+      "original_bytes": 1657,
+      "original_sha256": "7a471e415451180acd3d0106d284d2e6aec84e7076069d4c7019b80ed0490620",
+      "published_bytes": 1657,
+      "published_sha256": "7a471e415451180acd3d0106d284d2e6aec84e7076069d4c7019b80ed0490620",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/initial/failures.json",
+      "source_id": "derived-initial-failure-verification",
+      "original_bytes": 8919,
+      "original_sha256": "816529c9a83cec1ed0546d6019e11a3255e863cd388c8e6998f014e60dc0f8dd",
+      "published_bytes": 8919,
+      "published_sha256": "816529c9a83cec1ed0546d6019e11a3255e863cd388c8e6998f014e60dc0f8dd",
+      "byte_identical": true,
+      "source_kind": "derived"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/reviews/watch-race/report.md",
+      "source_id": "independent-fix-review/report.md",
+      "original_bytes": 8361,
+      "original_sha256": "40c30e1408cf345cd7859e1acfa0914cc7f2f6d55989f0cb6e71b8dbb1817564",
+      "published_bytes": 8361,
+      "published_sha256": "40c30e1408cf345cd7859e1acfa0914cc7f2f6d55989f0cb6e71b8dbb1817564",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/reviews/watch-race/review-scope.json",
+      "source_id": "independent-fix-review/review-scope.json",
+      "original_bytes": 1035,
+      "original_sha256": "b3341dff651c4228de4cb65f79475ccc7e0731a17eb6c6a872c100526dd01804",
+      "published_bytes": 1035,
+      "published_sha256": "b3341dff651c4228de4cb65f79475ccc7e0731a17eb6c6a872c100526dd01804",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/reviews/watch-race/red-green.json",
+      "source_id": "independent-fix-review/red-green.json",
+      "original_bytes": 11215,
+      "original_sha256": "c0246e49f8d9fc53a6f3d4ecfb4b950df6a93ef740777f03c645e160ce9c41d8",
+      "published_bytes": 11215,
+      "published_sha256": "c0246e49f8d9fc53a6f3d4ecfb4b950df6a93ef740777f03c645e160ce9c41d8",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/reviews/watch-race/primary-sources.json",
+      "source_id": "independent-fix-review/primary-sources.json",
+      "original_bytes": 888,
+      "original_sha256": "4132dd72625e3838709a985bca2da4d980088c163191066dce469002903d4cff",
+      "published_bytes": 888,
+      "published_sha256": "4132dd72625e3838709a985bca2da4d980088c163191066dce469002903d4cff",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/reviews/watch-race/reader-index.json",
+      "source_id": "independent-fix-review/reader-index.json",
+      "original_bytes": 4349,
+      "original_sha256": "ef0697683b543368a7a1b72ad050ad7ead04f744d5d78624610c3eb4f19f4cca",
+      "published_bytes": 4349,
+      "published_sha256": "ef0697683b543368a7a1b72ad050ad7ead04f744d5d78624610c3eb4f19f4cca",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/reviews/watch-race/reuse-evidence.json",
+      "source_id": "independent-fix-review/reuse-evidence.json",
+      "original_bytes": 4560,
+      "original_sha256": "4ee7d4cad16277307e9906ea2fd0d504e4b2c3a43666e30b7474d171ce6a320a",
+      "published_bytes": 4560,
+      "published_sha256": "4ee7d4cad16277307e9906ea2fd0d504e4b2c3a43666e30b7474d171ce6a320a",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/reviews/watch-race/reuse-scope.md",
+      "source_id": "independent-fix-review/reuse-scope.md",
+      "original_bytes": 11831,
+      "original_sha256": "0e35bbcdfea53ffb1ca6739be55a998d8d1e784c91f13d45d2665ebe89236589",
+      "published_bytes": 11837,
+      "published_sha256": "b5ca4f4715d4cf12839017e2e7ff688a674f5f7bfe35b203237f38d06eb3c081",
+      "byte_identical": false,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/reviews/watch-race/static-520e688.json",
+      "source_id": "independent-fix-review/static-520e688.json",
+      "original_bytes": 1216,
+      "original_sha256": "42e71859c512f6f121a0db6975b592566d8ece25a8e4535d975e3c17bec6857b",
+      "published_bytes": 1216,
+      "published_sha256": "42e71859c512f6f121a0db6975b592566d8ece25a8e4535d975e3c17bec6857b",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/reviews/watch-race/ast-final-3ca8daa.json",
+      "source_id": "independent-fix-review/ast-final-3ca8daa.json",
+      "original_bytes": 6017,
+      "original_sha256": "8e090f1e13e97180f0ce2ad6679e65f5ae046cdc00f25a2b77d62130c1d88073",
+      "published_bytes": 6017,
+      "published_sha256": "8e090f1e13e97180f0ce2ad6679e65f5ae046cdc00f25a2b77d62130c1d88073",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/reviews/watch-race/ast-final-520e688.json",
+      "source_id": "independent-fix-review/ast-final-520e688.json",
+      "original_bytes": 6091,
+      "original_sha256": "826ea54f0131f20c609682a2978be72080b9478e3e4f4d913bd5f89c0786a966",
+      "published_bytes": 6091,
+      "published_sha256": "826ea54f0131f20c609682a2978be72080b9478e3e4f4d913bd5f89c0786a966",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/reviews/watch-race/waiter-check-520e688.json",
+      "source_id": "independent-fix-review/waiter-check-520e688.json",
+      "original_bytes": 4298,
+      "original_sha256": "b3b4b90f380cab0941524b25a1897dc5d2602cd3748ee0006e0f639cc2e73181",
+      "published_bytes": 4298,
+      "published_sha256": "b3b4b90f380cab0941524b25a1897dc5d2602cd3748ee0006e0f639cc2e73181",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/reviews/watch-race/artifact-final-520e688.json",
+      "source_id": "independent-fix-review/artifact-final-520e688.json",
+      "original_bytes": 1147,
+      "original_sha256": "7bc7279f002f9d5bc72af62b6d5f590e864615d56af4db70cfba9c8bff78dd9d",
+      "published_bytes": 1147,
+      "published_sha256": "7bc7279f002f9d5bc72af62b6d5f590e864615d56af4db70cfba9c8bff78dd9d",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/reviews/watch-race/independent-check.py",
+      "source_id": "independent-fix-review/independent-check.py",
+      "original_bytes": 5889,
+      "original_sha256": "c99690697bdf30101dae0df45edd4bffb140a6157f6f71ce7a34dd51ed85d9dd",
+      "published_bytes": 5889,
+      "published_sha256": "c99690697bdf30101dae0df45edd4bffb140a6157f6f71ce7a34dd51ed85d9dd",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/reviews/watch-race/waiter-check.py",
+      "source_id": "independent-fix-review/waiter-check.py",
+      "original_bytes": 4686,
+      "original_sha256": "43caa1c1601ee4be173e9b524df0a24ec2aac3190c7abb87aaa7ad344fb560e0",
+      "published_bytes": 4686,
+      "published_sha256": "43caa1c1601ee4be173e9b524df0a24ec2aac3190c7abb87aaa7ad344fb560e0",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/reviews/watch-race/artifact-check.py",
+      "source_id": "independent-fix-review/artifact-check.py",
+      "original_bytes": 6367,
+      "original_sha256": "a77e6e1cf6b339d0d1e4b6458a7059abf9eca3b0003889cf0c2dbed2a3bb5196",
+      "published_bytes": 6463,
+      "published_sha256": "811ca486eea7a2a7ea4ab4c34399496b82336c6484d5190690b8cf91714c74a2",
+      "byte_identical": false,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/reviews/watch-race/artifact-check.public.diff",
+      "source_id": "public-artifact-reader-path-diff",
+      "original_bytes": 485,
+      "original_sha256": "72211c38ee74805d9e39f7c43d633a15221d11604588e69552b9dd5d4fa89679",
+      "published_bytes": 485,
+      "published_sha256": "72211c38ee74805d9e39f7c43d633a15221d11604588e69552b9dd5d4fa89679",
+      "byte_identical": true,
+      "source_kind": "derived"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/fix-initial.diff",
+      "source_id": "implementation-first-draft-diff",
+      "original_bytes": 13537,
+      "original_sha256": "3d053333478e8913729dd27bda744b93c48631ea880356ff98a938261ab6dd1e",
+      "published_bytes": 13537,
+      "published_sha256": "3d053333478e8913729dd27bda744b93c48631ea880356ff98a938261ab6dd1e",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/diagnosis/summary.json",
+      "source_id": "initial-diagnosis/summary.json",
+      "original_bytes": 5339,
+      "original_sha256": "875f5711842f648910c7911e9a58e6461c92fe6af08c6dba901086fe93f6e056",
+      "published_bytes": 5339,
+      "published_sha256": "875f5711842f648910c7911e9a58e6461c92fe6af08c6dba901086fe93f6e056",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/diagnosis/summary.tsv",
+      "source_id": "initial-diagnosis/summary.tsv",
+      "original_bytes": 1024,
+      "original_sha256": "2f626ef519dbcf17c977c4cd4178524ef470cb0fbbfe78277162414f1d9431d9",
+      "published_bytes": 1024,
+      "published_sha256": "2f626ef519dbcf17c977c4cd4178524ef470cb0fbbfe78277162414f1d9431d9",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/diagnosis/trace.diff",
+      "source_id": "initial-diagnosis/trace.diff",
+      "original_bytes": 2019,
+      "original_sha256": "7ef3271431f1cd6f13c622d30aaa6ade04b3779d6b964141e3f71d42f50a9459",
+      "published_bytes": 2019,
+      "published_sha256": "7ef3271431f1cd6f13c622d30aaa6ade04b3779d6b964141e3f71d42f50a9459",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/initial/original-attempts.json",
+      "source_id": "central-original-retry-absence-observation",
+      "original_bytes": 669,
+      "original_sha256": "7ff4f33e782a3834fa1a706a68e79dd9e0b5ed9d3d4028758e12753f564474f0",
+      "published_bytes": 669,
+      "published_sha256": "7ff4f33e782a3834fa1a706a68e79dd9e0b5ed9d3d4028758e12753f564474f0",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/initial/m1macmini-handoff.normalized.json",
+      "source_id": "mini-received-original-verification/m1macmini",
+      "original_bytes": 3667,
+      "original_sha256": "6259ab432d72c0df3482d413bc3084511d7dbae6a79f6ad8e69e7dfa6036e980",
+      "published_bytes": 3667,
+      "published_sha256": "6259ab432d72c0df3482d413bc3084511d7dbae6a79f6ad8e69e7dfa6036e980",
+      "byte_identical": true,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/initial/intelmacmini-handoff.normalized.json",
+      "source_id": "mini-received-original-verification/intelmacmini",
+      "original_bytes": 2002,
+      "original_sha256": "5eefcf9bf90216678e8584b92a1b71ba2d57bf6adb877953b01d82b957c9a867",
+      "published_bytes": 1946,
+      "published_sha256": "037f4902fed895a8ed201050ad64dad56afdc3f621455111b6ce1b87da2f6ef8",
+      "byte_identical": false,
+      "source_kind": "original"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/candidate-binding.json",
+      "source_id": "C3-Git-source-binding",
+      "original_bytes": 840,
+      "original_sha256": "9109a7cc1a82442399f13f287abed9bdf98e798be3bea0d68c5e2c4daffa0165",
+      "published_bytes": 840,
+      "published_sha256": "9109a7cc1a82442399f13f287abed9bdf98e798be3bea0d68c5e2c4daffa0165",
+      "byte_identical": true,
+      "source_kind": "derived"
+    }
+  ],
+  "normalizations": [
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/initial/worker.normalized.json",
+      "source_id": "initial-parallel-100/farm/mpgz690edgew-worker.json",
+      "changes": [
+        "private candidate/run/cgroup path replaced with a role token; no numeric/status value changed"
+      ],
+      "original_sha256": "1afb7bf29b86e65d99344707480fea8bc05f3f3603ba559c27058add92188e89",
+      "published_sha256": "23888ef74cef6877a5325f01ae87d001fe012d9fcc29a0418ffccb6c5e27ff9f"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/initial/parallel-status.normalized.json",
+      "source_id": "initial-parallel-100/logs/mpgz690edgew/parallel/status.json",
+      "changes": [
+        "private candidate/run/cgroup path replaced with a role token; no numeric/status value changed"
+      ],
+      "original_sha256": "aa1ac8cfe9fbd95a4e07263edcbd6707ed3eb968bbf861d2bf66cf525f94ccf9",
+      "published_sha256": "845156073ac1db9aefeac06b0d8c4e9fa9225987671f34aefef273d1eb5a3cef"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/initial/parallel-memory.normalized.json",
+      "source_id": "initial-parallel-100/logs/mpgz690edgew/parallel/memory.json",
+      "changes": [
+        "private candidate/run/cgroup path replaced with a role token; no numeric/status value changed"
+      ],
+      "original_sha256": "0f17a91b4a49c5ab6719c8155e92749640066b466bac1b6f433bd674cfba5945",
+      "published_sha256": "ca93c7d22a44bb2837d42383f6bea696aea8144f0e3d34be52017f089faca6c2"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/reviews/watch-race/reuse-scope.md",
+      "source_id": "independent-fix-review/reuse-scope.md",
+      "changes": [
+        "check level names separated typographically to avoid mistaking them for a workspace path"
+      ],
+      "original_sha256": "0e35bbcdfea53ffb1ca6739be55a998d8d1e784c91f13d45d2665ebe89236589",
+      "published_sha256": "b5ca4f4715d4cf12839017e2e7ff688a674f5f7bfe35b203237f38d06eb3c081"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/reviews/watch-race/artifact-check.py",
+      "source_id": "independent-fix-review/artifact-check.py",
+      "changes": [
+        "repository lookup follows the supplied source file instead of the original private publication depth; expected values and comparisons unchanged"
+      ],
+      "original_sha256": "a77e6e1cf6b339d0d1e4b6458a7059abf9eca3b0003889cf0c2dbed2a3bb5196",
+      "published_sha256": "811ca486eea7a2a7ea4ab4c34399496b82336c6484d5190690b8cf91714c74a2"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/initial/m1macmini-handoff.normalized.json",
+      "source_id": "mini-received-original-verification/m1macmini",
+      "changes": [
+        "private farm path replaced by <farm>; counts, statuses, bytes and SHA unchanged"
+      ],
+      "original_sha256": "6259ab432d72c0df3482d413bc3084511d7dbae6a79f6ad8e69e7dfa6036e980",
+      "published_sha256": "6259ab432d72c0df3482d413bc3084511d7dbae6a79f6ad8e69e7dfa6036e980"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/initial/intelmacmini-handoff.normalized.json",
+      "source_id": "mini-received-original-verification/intelmacmini",
+      "changes": [
+        "private farm path replaced by <farm>; counts, statuses, bytes and SHA unchanged"
+      ],
+      "original_sha256": "5eefcf9bf90216678e8584b92a1b71ba2d57bf6adb877953b01d82b957c9a867",
+      "published_sha256": "037f4902fed895a8ed201050ad64dad56afdc3f621455111b6ce1b87da2f6ef8"
+    }
+  ],
+  "external_originals": [
+    {
+      "id": "validation-mpgz690edgew-archive",
+      "filename": "mpgz690edgew.tgz",
+      "bytes": 5180,
+      "sha256": "cee194d452d33ada2972a310bd63a6cda4038d4a747caad6907369c242e2375b",
+      "member_files": [
+        {
+          "path": "environment.log",
+          "bytes": 207,
+          "sha256": "eda3ec69c2771bafe836cfaf77a2a0b8c34a0b25134e90899d9b70e2a8580ae0"
+        },
+        {
+          "path": "status",
+          "bytes": 140,
+          "sha256": "190c78cf2210380099a430e940ece8e8b414acd10f22476dd5a6716a98d9914d"
+        },
+        {
+          "path": "old.json",
+          "bytes": 1969,
+          "sha256": "329346531cf2ecb7a7ceea48f86ba6f9a7a4fd9421c424535cfd8700d791c043"
+        },
+        {
+          "path": "new.json",
+          "bytes": 1910,
+          "sha256": "1f4f9ef90fdcf361c854b25146f5e1f88028f31b0694601b516657c745acf441"
+        },
+        {
+          "path": "old.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "new.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "selftest.log",
+          "bytes": 13615,
+          "sha256": "44dc253a1faae40c2e433f6852e19cc3d60e8d12ae36933ca851ac29825dc91d"
+        },
+        {
+          "path": "old-out/7/command-0000.log",
+          "bytes": 102,
+          "sha256": "1da7eb22de1cc9361e337a3b621fbeb706d9eccc261e82c4e1ab4eb32103c1de"
+        },
+        {
+          "path": "old-out/signal/command-0000.log",
+          "bytes": 102,
+          "sha256": "1da7eb22de1cc9361e337a3b621fbeb706d9eccc261e82c4e1ab4eb32103c1de"
+        },
+        {
+          "path": "old-out/0/command-0000.log",
+          "bytes": 102,
+          "sha256": "1da7eb22de1cc9361e337a3b621fbeb706d9eccc261e82c4e1ab4eb32103c1de"
+        },
+        {
+          "path": "new-out/7/command-0000.outcome.log",
+          "bytes": 118,
+          "sha256": "212713312e771a5b431f141abab2179f4a210898305ba4067ce7262e4e3b27b1"
+        },
+        {
+          "path": "new-out/7/command-0000.log",
+          "bytes": 15,
+          "sha256": "5c5ce2fdd3156a954f60b61cab4f1cfb4e789c3d14e91794324ce7e3fc390ba9"
+        },
+        {
+          "path": "new-out/signal/command-0000.outcome.log",
+          "bytes": 120,
+          "sha256": "e0225a097a6f34b4c19b57aa51076d0aed44746fcaa2ceb8c90d4f734df019cb"
+        },
+        {
+          "path": "new-out/signal/command-0000.log",
+          "bytes": 15,
+          "sha256": "5c5ce2fdd3156a954f60b61cab4f1cfb4e789c3d14e91794324ce7e3fc390ba9"
+        },
+        {
+          "path": "new-out/0/command-0000.outcome.log",
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        {
+          "path": "new-out/0/command-0000.log",
+          "bytes": 15,
+          "sha256": "5c5ce2fdd3156a954f60b61cab4f1cfb4e789c3d14e91794324ce7e3fc390ba9"
+        },
+        {
+          "path": "manifest.sha256",
+          "bytes": 232,
+          "sha256": "df765acfbc1fb0161452e3fb82a0dbcad0ff23806ae363f79d9898f305af34fe"
+        }
+      ],
+      "uncompressed_file_bytes": 18780,
+      "stored_in_publication": false
+    },
+    {
+      "id": "validation-m1macmini-archive",
+      "filename": "m1macmini.tgz",
+      "bytes": 10240,
+      "sha256": "5ab1476576c165a492b5cee3d03e55ad5945ddcdd7796baed4da8a1c062a04be",
+      "member_files": [
+        {
+          "path": "environment.log",
+          "bytes": 209,
+          "sha256": "a063ad85a2b21d0928ac2cfae15b401e96587c3541aa0e57c1904a9ba987c74c"
+        },
+        {
+          "path": "status",
+          "bytes": 140,
+          "sha256": "df249ac9985e639445ce9439710abf301ea55b20ce24bdb74a92ab1ba5677176"
+        },
+        {
+          "path": "old.json",
+          "bytes": 1995,
+          "sha256": "24809f90dea6f959801d52bdf686c781096f5dc5fff1ed5f5f4548af5ddd796f"
+        },
+        {
+          "path": "new.json",
+          "bytes": 1936,
+          "sha256": "b11a3d585010556bf06a73c16b634849657bf14c2dc59f008be376902aab3219"
+        },
+        {
+          "path": "old.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "new.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "selftest.log",
+          "bytes": 13624,
+          "sha256": "bfe9f19ddf35745bb872bcc5a0b6877c9bee9c32d859ce69fda8d988735d379d"
+        },
+        {
+          "path": "old-out/signal/command-0000.log",
+          "bytes": 102,
+          "sha256": "1da7eb22de1cc9361e337a3b621fbeb706d9eccc261e82c4e1ab4eb32103c1de"
+        },
+        {
+          "path": "old-out/7/command-0000.log",
+          "bytes": 102,
+          "sha256": "1da7eb22de1cc9361e337a3b621fbeb706d9eccc261e82c4e1ab4eb32103c1de"
+        },
+        {
+          "path": "old-out/0/command-0000.log",
+          "bytes": 102,
+          "sha256": "1da7eb22de1cc9361e337a3b621fbeb706d9eccc261e82c4e1ab4eb32103c1de"
+        },
+        {
+          "path": "new-out/signal/command-0000.outcome.log",
+          "bytes": 120,
+          "sha256": "e0225a097a6f34b4c19b57aa51076d0aed44746fcaa2ceb8c90d4f734df019cb"
+        },
+        {
+          "path": "new-out/signal/command-0000.log",
+          "bytes": 15,
+          "sha256": "5c5ce2fdd3156a954f60b61cab4f1cfb4e789c3d14e91794324ce7e3fc390ba9"
+        },
+        {
+          "path": "new-out/7/command-0000.outcome.log",
+          "bytes": 118,
+          "sha256": "212713312e771a5b431f141abab2179f4a210898305ba4067ce7262e4e3b27b1"
+        },
+        {
+          "path": "new-out/7/command-0000.log",
+          "bytes": 15,
+          "sha256": "5c5ce2fdd3156a954f60b61cab4f1cfb4e789c3d14e91794324ce7e3fc390ba9"
+        },
+        {
+          "path": "new-out/0/command-0000.outcome.log",
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        {
+          "path": "new-out/0/command-0000.log",
+          "bytes": 15,
+          "sha256": "5c5ce2fdd3156a954f60b61cab4f1cfb4e789c3d14e91794324ce7e3fc390ba9"
+        },
+        {
+          "path": "manifest.sha256",
+          "bytes": 232,
+          "sha256": "df765acfbc1fb0161452e3fb82a0dbcad0ff23806ae363f79d9898f305af34fe"
+        }
+      ],
+      "uncompressed_file_bytes": 18843,
+      "stored_in_publication": false
+    },
+    {
+      "id": "first-failures-0004-0029.tgz",
+      "filename": "first-failures-0004-0029.tgz",
+      "bytes": 181962,
+      "sha256": "6503ee340c900a72c0f85dec0ac312d349a860c1a25285671ebf97d71b84c65f",
+      "member_files": [
+        {
+          "path": "surface-all-0004/part.json",
+          "bytes": 373956,
+          "sha256": "e5898401c46c7823cd6ef4ef5f6d381fb053633770d9c301fa12e4a4547a111f"
+        },
+        {
+          "path": "surface-all-0004/input-0014/command-0002.log",
+          "bytes": 1574,
+          "sha256": "906d19b4b432676ffb2293563c9293fc872f0cfc995e8e8bdb6e9105afa41435"
+        },
+        {
+          "path": "surface-all-0029/part.json",
+          "bytes": 2446026,
+          "sha256": "e232b911552c05ff4f6a2efab0f57d4928a79b14056cd3744fd2be736aeaac9b"
+        },
+        {
+          "path": "surface-all-0029/input-0003/command-0002.log",
+          "bytes": 190908,
+          "sha256": "fe0e49ce2ee60d83e8b467f3d64826cdbd5f1ac753106d29260bc9c8ee6a4ffe"
+        },
+        {
+          "path": "surface-all-0029/input-0003/program/report-1.json",
+          "bytes": 263404,
+          "sha256": "9f8a9032e19ff11ba0166d96e925231a29cdcd6962f33fe0cefaabae862c9f1b"
+        },
+        {
+          "path": "surface-all-0029/input-0003/scope.json",
+          "bytes": 644,
+          "sha256": "be9e663a7c67082e235377aa946bf92d346c1d12fdd66ffc45b75bee4f99af93"
+        },
+        {
+          "path": "surface-all-0029/input-0007/command-0002.log",
+          "bytes": 182209,
+          "sha256": "56cd52d4107516c8056d6dfe4cbdd911d6451b1753a934e0abcc76bffcece144"
+        },
+        {
+          "path": "surface-all-0029/input-0007/program/report-1.json",
+          "bytes": 250437,
+          "sha256": "b725460a9ae9cf3b3bc700d828fc7799656d6be5f13cab8e8b19d562c0c60098"
+        },
+        {
+          "path": "surface-all-0029/input-0007/scope.json",
+          "bytes": 644,
+          "sha256": "bc3c20fd1e40df6ae94855cd1379eb259a7c5eeb28beff35a6f75c8ec8eeb69d"
+        }
+      ],
+      "stored_in_publication": false
+    },
+    {
+      "id": "first-failures-0043-0061.tgz",
+      "filename": "first-failures-0043-0061.tgz",
+      "bytes": 204580,
+      "sha256": "3a12a5f209c4d652d830902fa846a51706a2744485855f41789096a5da0559c0",
+      "member_files": [
+        {
+          "path": "surface-all-0043/part.json",
+          "bytes": 2462340,
+          "sha256": "c670f3e98868f254907ebb020325daaa4b709f445541849294552d06aae67814"
+        },
+        {
+          "path": "surface-all-0043/input-0001/command-0004.log",
+          "bytes": 9297,
+          "sha256": "d753d21d207931f1c25cb25621f7d205576212679b95252f544fe2ba37bb6b54"
+        },
+        {
+          "path": "surface-all-0061/part.json",
+          "bytes": 2457276,
+          "sha256": "c8c23476e9fecf63e682bfa84600a13368111e63e59521557b1112262c43a29d"
+        },
+        {
+          "path": "surface-all-0061/input-0008/command-0004.log",
+          "bytes": 8598,
+          "sha256": "5d34f25626563e3ba86fc7ec756c6b6bdcd09f8e45c645ba58538872774479fc"
+        }
+      ],
+      "stored_in_publication": false
+    },
+    {
+      "id": "initial-parallel-100.tgz",
+      "filename": "initial-parallel-100.tgz",
+      "bytes": 3549000,
+      "sha256": "d1cc3d0e4ac0bb7ca3e0e7a1a60eb7319c2d63435dfdd468991d01b97e3a0db6",
+      "member_count": 106,
+      "uncompressed_bytes": 73838190,
+      "stored_in_publication": false,
+      "selected_sources": [
+        {
+          "path": "farm/mpgz690edgew-worker.json",
+          "bytes": 986,
+          "sha256": "1afb7bf29b86e65d99344707480fea8bc05f3f3603ba559c27058add92188e89"
+        },
+        {
+          "path": "parts.tsv",
+          "bytes": 5815,
+          "sha256": "1b5c745b56a45de54d28edc983eab023917af12c0dc9f357fe86a7c626d65d50"
+        },
+        {
+          "path": "results-mpgz690edgew/worker-mpgz690edgew-exits.json",
+          "bytes": 5326,
+          "sha256": "a65259efb769a4b773b1d4ec64dc5f62a8427b1c357e2963fcced2aaa75f93de"
+        },
+        {
+          "path": "logs/mpgz690edgew/parallel/status.json",
+          "bytes": 5319,
+          "sha256": "aa1ac8cfe9fbd95a4e07263edcbd6707ed3eb968bbf861d2bf66cf525f94ccf9"
+        },
+        {
+          "path": "logs/mpgz690edgew/parallel/memory.json",
+          "bytes": 244,
+          "sha256": "0f17a91b4a49c5ab6719c8155e92749640066b466bac1b6f433bd674cfba5945"
+        }
+      ]
+    },
+    {
+      "id": "initial-diagnosis-pilot-result.json",
+      "filename": "pilot-result.json",
+      "bytes": 134376,
+      "sha256": "c45cdf23c369f6ed1ca4084841c2b73e3fb37b25986b761d0309a9ee162a55de",
+      "stored_in_publication": false
+    },
+    {
+      "id": "initial-diagnosis-series-result.json",
+      "filename": "series-result.json",
+      "bytes": 1082125,
+      "sha256": "4b8987fe0ca705581c25a6cc4f7a0c7039b97622553d7b2047c2f209e84a109b",
+      "stored_in_publication": false
+    },
+    {
+      "id": "initial-diagnosis-pilot.py",
+      "filename": "pilot.py",
+      "bytes": 22260,
+      "sha256": "2cf1afbe1a4facddfaead659a2440d167ddc8d5ead1fe3db3f32e5a266159f6f",
+      "stored_in_publication": false
+    },
+    {
+      "id": "initial-diagnosis-series.py",
+      "filename": "series.py",
+      "bytes": 21995,
+      "sha256": "740d3a6e1e4a027048b97394ff14f70f4c7b194bf87ba0902ed270cf6695c4c7",
+      "stored_in_publication": false
+    },
+    {
+      "id": "source-original",
+      "repository_path": "scripts/check/formal_plan.py",
+      "bytes": 528889,
+      "sha256": "403fa0b08249d966f21e049c5c9934992d9c46c1e382aa970ff8b23579f9b84b",
+      "stored_in_publication": false
+    },
+    {
+      "id": "source-first-draft",
+      "repository_path": "scripts/check/formal_plan.py",
+      "bytes": 535776,
+      "sha256": "3ca8daa2fee68f6cd4c48b2908fbac98e6a7c6362e04fa2f082bcfe38e90a373",
+      "stored_in_publication": false
+    },
+    {
+      "id": "source-fixed",
+      "repository_path": "scripts/check/formal_plan.py",
+      "bytes": 536871,
+      "sha256": "520e6881d15819550f079d87540416372480d10e01926dda9736d296e2e4e7cd",
+      "stored_in_publication": false
+    },
+    {
+      "id": "r3-unused-operator-kit",
+      "filename": "operator-kit.tgz",
+      "bytes": 47762,
+      "sha256": "e9e299e4d01a5a7334eee44dd610668aca9fb02db34ffcc1f8970d22de3bd870",
+      "stored_in_publication": false
+    },
+    {
+      "id": "r3-package-manifest",
+      "filename": "manifest.json",
+      "bytes": 4421,
+      "sha256": "dce36b84a5e3cd06fd8cbeb0ba2e6920089fc5dd5879788d735408f59faadc44",
+      "stored_in_publication": false
+    },
+    {
+      "id": "r3-review-manifest",
+      "filename": "manifest.json",
+      "bytes": 2719,
+      "sha256": "c0cc7f1512b5876a947533d5af1124f60114b0a2a16c78885d76d9cc7e373714",
+      "stored_in_publication": false
+    },
+    {
+      "id": "fix-independent-review-manifest",
+      "filename": "manifest.json",
+      "bytes": 3364,
+      "sha256": "ed02569c67f6ea1f773caa2fd52b2a115420dcb1a046ddeab7e3b62942f9c19f",
+      "stored_in_publication": false
+    },
+    {
+      "id": "central-original-attempts-observer",
+      "bytes": 1557,
+      "sha256": "fdf9234757c48dbbc9268e8309b0c498dc0b044f98e3ef9721696317153d8b88",
+      "stored_in_publication": false
+    },
+    {
+      "id": "mini-handoff-report-m1macmini",
+      "bytes": 6252,
+      "sha256": "473593434c8e7ace52eee4420bbad642b61ab5f44ca795e2d723e13fe41d84a8",
+      "stored_in_publication": false
+    },
+    {
+      "id": "mini-handoff-report-intelmacmini",
+      "bytes": 6259,
+      "sha256": "51a0e624941b77b2e431bd40f7f6e6b5530438ba91608ea81d43ac7fddb272ff",
+      "stored_in_publication": false
+    }
+  ],
+  "validation_input_sources": [
+    {
+      "id": "fixed.py",
+      "bytes": 536871,
+      "sha256": "520e6881d15819550f079d87540416372480d10e01926dda9736d296e2e4e7cd",
+      "stored": false
+    },
+    {
+      "id": "observe.py",
+      "bytes": 4132,
+      "sha256": "95e8c44bd5f4519b6ec5ec467c37c942fd6e05e1e25f9c8d6731ea2f10f4fe49",
+      "stored": true
+    },
+    {
+      "id": "run-remote.sh",
+      "bytes": 1984,
+      "sha256": "1c69104221115730c6b3713f12d35d2ffcb8692ed975247de43bafa1fc2dc69d",
+      "stored": false
+    }
+  ],
+  "role_tokens": {
+    "<candidate>": "candidate worktree",
+    "<run>": "formal output of the candidate",
+    "<parallel-scope>": "original central parallel systemd scope",
+    "<farm>": "farm source/transfer area"
+  },
+  "normalization_rule": "Private placement only, explicit reader lookup adjustment and typography of check-level names; statuses, counts, timestamps, numerical values and evidence SHA unchanged",
+  "raw_originals_not_marked_successful": true,
+  "authored_files": [
+    {
+      "path": "README.md",
+      "role": "explanation and verified case/timing tables"
+    },
+    {
+      "path": "candidate-binding.json",
+      "role": "binding to actual C3 Git blob"
+    },
+    {
+      "path": "validation/verified.json",
+      "role": "independent readback of both original validation archives"
+    },
+    {
+      "path": "initial/failures.json",
+      "role": "four-part/five-child readback with original byte and SHA bindings"
+    },
+    {
+      "path": "../../../reviews/watch-race/request.md",
+      "role": "summary of review request; original scope and expectations remain separate"
+    },
+    {
+      "path": "../../../reviews/watch-race/response.md",
+      "role": "implementation response"
+    },
+    {
+      "path": "../../../reviews/watch-race/handling.md",
+      "role": "handling and later real OS validation status"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-//! 実際の Cargo ビルドで埋め込み値と入力の拒否を確かめる（設計書 05-01「ソースからのビルド」）。
+//! 実際の Cargo ビルドで埋め込み値と入力の拒否を確かめる（設計書 05-01「Building from source」）。
 // テストの失敗は panic で表す（AGENTS.md「`#[allow]` を書いてよい箇所」）。
 #![allow(
     clippy::unwrap_used,

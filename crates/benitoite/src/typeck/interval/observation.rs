@@ -1,8 +1,8 @@
 //! 検査ごとに渡す独立交換の任意の記録先
-//! （設計書 02-05「区間解析の式の識別」）。
+//! （設計書 02-05「Expression identity in interval analysis」）。
 //! 解析済みの対応だけを読み、無効時は複写・確保も予算操作も行わない。
 
-use super::{BodyReport, arithmetic::Candidate, identity::IdentityMap};
+use super::{BodyReport, arithmetic::Candidate, flow::Approx, identity::IdentityMap};
 use serde_json::{Value, json};
 
 fn span(s: crate::base::Span) -> Value {
@@ -17,13 +17,6 @@ fn candidate(c: &Candidate) -> Value {
         super::arithmetic::Cause::ZeroDivisor => "zeroDivisor",
         super::arithmetic::Cause::OutsideDomain => "outsideDomain",
     }})
-}
-
-fn value(value: &Result<super::flow::Approx, super::IdentityStop>) -> Value {
-    match value {
-        Ok(value) => value.observed(),
-        Err(_) => Value::Null,
-    }
 }
 
 /// 新しい解析より前の診断と採用済みの組を、候補の統合の比較用に保存する。
@@ -82,7 +75,7 @@ pub(super) fn record(
         .flat_map(|flow| &flow.independent)
         .map(|input| {
             json!({"start":input.start.to_string(),
-                "value":value(&input.value),
+                "value":Approx::observed(&input.value,input.unsupported),
                 "candidates":input.candidates.iter().map(candidate).collect::<Vec<_>>(),
                 "stopped":input.value.as_ref().err().map(|reason| format!("{reason:?}")),
                 "unsupported":input.unsupported})
@@ -100,9 +93,10 @@ pub(super) fn record(
         records.pop();
     }
     records.push(
-        json!({"definition":identity.definition, "occurrences":occurrences,"contextBudget":context_budget,
+        json!({"kind":if identity.is_separate() {"separate"} else {"definition"},
+            "definition":identity.definition, "occurrences":occurrences,"contextBudget":context_budget,
             "next":identity.next.to_string(), "coverage":format!("{:?}",report.coverage),
-            "value":report.flow.as_ref().map(|flow| value(&flow.value)),
+            "value":report.flow.as_ref().map(|flow| Approx::observed(&flow.value,flow.unsupported)),
             "unsupported":report.flow.as_ref().is_some_and(|flow|flow.unsupported),
             "usage":{"operations":report.usage.operations.to_string(),
                 "temporary":report.usage.temporary.to_string(),"saved":report.usage.saved.to_string(),

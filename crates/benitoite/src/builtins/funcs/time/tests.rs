@@ -9,7 +9,7 @@
 // 関門: 組み込みの公開の呼び出しが返す値と停止を、独立した期待値で確かめる。
 // 中間積だけの溢れ、負の数の切り捨て、暦の範囲、jiff と異なる書式の退行を捕まえる。
 // 同じ契約は表の行にまとめる。
-// 本番の差し込み口や非公開の補助関数のテストは加えない（設計書 07-03「差分テスト」）。
+// 本番の差し込み口や非公開の補助関数のテストは加えない（設計書 07-03「Differential testing」）。
 use super::*;
 use crate::builtins::funcs::operators::tests::direct;
 use crate::runtime::heap::{Heap, HeapConfig};

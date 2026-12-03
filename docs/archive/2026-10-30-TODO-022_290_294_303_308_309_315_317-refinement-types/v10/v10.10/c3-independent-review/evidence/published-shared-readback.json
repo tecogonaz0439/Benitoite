@@ -1,0 +1,932 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "public_path_base": "directory containing results.md of this independent review",
+  "resolution": "published candidate P only for external public files; working overlays never substitute for a missing P path",
+  "source_records_rehashed": 43,
+  "shared_items": 56,
+  "published_external_files_rehashed": 28,
+  "sources": {
+    "predecessor-review": {
+      "source_record_id": "predecessor-review",
+      "original_record_file_name": "obligations.json",
+      "original_record": {
+        "bytes": 829118,
+        "sha256": "c40838a6df02ad6c8d2353a1f83bf043950ebb05b5a57534151fde51ed0094fa"
+      },
+      "original_record_role": "C2時点の独立59行。C3の観測として採用しない",
+      "original_record_is_not_assumed_to_be_linked_public_file": true
+    },
+    "static-identity": {
+      "source_record_id": "static-identity",
+      "original_record_file_name": "static-source-identity.json",
+      "original_record": {
+        "bytes": 86438,
+        "sha256": "69c8ae6fd083fc2ea673f31ac03b8f924d799466a5cb54f5b5766e00552922f5"
+      },
+      "original_record_role": "旧票の196参照/12原文のC3 Git blob同一性",
+      "original_record_is_not_assumed_to_be_linked_public_file": true
+    },
+    "candidate-source-identity": {
+      "source_record_id": "candidate-source-identity",
+      "original_record_file_name": "candidate-source-identity.json",
+      "original_record": {
+        "bytes": 2225,
+        "sha256": "ce3eb9ed762c404bfcd33d132ebe5302a21fdd7424ba365f7a138742af9413b5"
+      },
+      "original_record_role": "固定CLI票・入力と現役実装/設計のC2/C3 Git object比較",
+      "original_record_is_not_assumed_to_be_linked_public_file": true
+    },
+    "preflight": {
+      "source_record_id": "preflight",
+      "original_record_file_name": "results.json",
+      "original_record": {
+        "bytes": 183443,
+        "sha256": "5dc66237e89a3edf64d8d431676ef0e49c1249f9ff5cc43ce236c723fc4e1be2"
+      },
+      "original_record_role": "今回C3 .06の三機build/正式prepare/17段",
+      "original_record_is_not_assumed_to_be_linked_public_file": true,
+      "public_path": "../../f-final/preflight-b34f50226/results.md",
+      "public_repo_path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/preflight-b34f50226/results.md",
+      "published_file": {
+        "bytes": 12074,
+        "sha256": "c9616b1a75345cc5512e3b18b8169bc833a939f12d7365e7cb1f483c340107cc",
+        "representation": "identity"
+      },
+      "expanded_public_file": {
+        "bytes": 12074,
+        "sha256": "c9616b1a75345cc5512e3b18b8169bc833a939f12d7365e7cb1f483c340107cc"
+      },
+      "public_file_is_original_record_bytes": false
+    },
+    "preflight-prose": {
+      "source_record_id": "preflight-prose",
+      "original_record_file_name": "results.md",
+      "original_record": {
+        "bytes": 12074,
+        "sha256": "c9616b1a75345cc5512e3b18b8169bc833a939f12d7365e7cb1f483c340107cc"
+      },
+      "original_record_role": "準備範囲・原票と公開コピーの区別",
+      "original_record_is_not_assumed_to_be_linked_public_file": true
+    },
+    "preflight-verification": {
+      "source_record_id": "preflight-verification",
+      "original_record_file_name": "verification.json",
+      "original_record": {
+        "bytes": 777,
+        "sha256": "fa8f6f2a0bd990132cb6911cb155173de545ccf5d5e75247414987ef85683a26"
+      },
+      "original_record_role": "原票を保管した公開束の独立再読と限界",
+      "original_record_is_not_assumed_to_be_linked_public_file": true
+    },
+    "preflight-proofs": {
+      "source_record_id": "preflight-proofs",
+      "original_record_file_name": "proof-final-readback.json",
+      "original_record": {
+        "bytes": 196255,
+        "sha256": "a3a1945bf11dba277cc677b627814e9b78f959ad77eb7255fb56d6457782c432"
+      },
+      "original_record_role": "192 proofRunsの全66報告への参照",
+      "original_record_is_not_assumed_to_be_linked_public_file": true,
+      "public_path": "../../f-final/preflight-b34f50226/proof-final-readback.json",
+      "public_repo_path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/preflight-b34f50226/proof-final-readback.json",
+      "published_file": {
+        "bytes": 196255,
+        "sha256": "a3a1945bf11dba277cc677b627814e9b78f959ad77eb7255fb56d6457782c432",
+        "representation": "identity"
+      },
+      "expanded_public_file": {
+        "bytes": 196255,
+        "sha256": "a3a1945bf11dba277cc677b627814e9b78f959ad77eb7255fb56d6457782c432"
+      },
+      "public_file_is_original_record_bytes": true
+    },
+    "preflight-index": {
+      "source_record_id": "preflight-index",
+      "original_record_file_name": "evidence-index.json",
+      "original_record": {
+        "bytes": 200105,
+        "sha256": "b0885a2330b6f1a76289fe0c712fb93464fb1ac7b815f961b811a3de165b1f35"
+      },
+      "original_record_role": "原433ファイルと正規化公開コピーの別指紋",
+      "original_record_is_not_assumed_to_be_linked_public_file": true,
+      "public_path": "../../f-final/preflight-b34f50226/evidence-index.json",
+      "public_repo_path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/preflight-b34f50226/evidence-index.json",
+      "published_file": {
+        "bytes": 200105,
+        "sha256": "b0885a2330b6f1a76289fe0c712fb93464fb1ac7b815f961b811a3de165b1f35",
+        "representation": "identity"
+      },
+      "expanded_public_file": {
+        "bytes": 200105,
+        "sha256": "b0885a2330b6f1a76289fe0c712fb93464fb1ac7b815f961b811a3de165b1f35"
+      },
+      "public_file_is_original_record_bytes": true
+    },
+    "preflight-compatibility": {
+      "source_record_id": "preflight-compatibility",
+      "original_record_file_name": "source-compatibility.json",
+      "original_record": {
+        "bytes": 7880,
+        "sha256": "585f619649fc47fc91877e83d9998409bb845402a8798d17f75ee5f8c4924ca0"
+      },
+      "original_record_role": "C3の運用コピーと候補原本の対応",
+      "original_record_is_not_assumed_to_be_linked_public_file": true
+    },
+    "stage06": {
+      "source_record_id": "stage06",
+      "original_record_file_name": "stage06-review.json",
+      "original_record": {
+        "bytes": 3872,
+        "sha256": "055dbfe98277af47dd3f62679fc180738ee3c83110bc392c736e4f754c7f4ac8"
+      },
+      "original_record_role": "取りまとめの.06完了範囲。全件承認は含まない",
+      "original_record_is_not_assumed_to_be_linked_public_file": true
+    },
+    "regression": {
+      "source_record_id": "regression",
+      "original_record_file_name": "receipt.json",
+      "original_record": {
+        "bytes": 18471,
+        "sha256": "f18e640cfd8b8abb082c832f5c390892a6850238d373dc0c0f976e2f47ef1a2b"
+      },
+      "original_record_role": "C3実行3単位/C2引用15単位",
+      "original_record_is_not_assumed_to_be_linked_public_file": true,
+      "public_path": "../../v10.07/c3-regression/receipt.json",
+      "public_repo_path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.07/c3-regression/receipt.json",
+      "published_file": {
+        "bytes": 18471,
+        "sha256": "f18e640cfd8b8abb082c832f5c390892a6850238d373dc0c0f976e2f47ef1a2b",
+        "representation": "identity"
+      },
+      "expanded_public_file": {
+        "bytes": 18471,
+        "sha256": "f18e640cfd8b8abb082c832f5c390892a6850238d373dc0c0f976e2f47ef1a2b"
+      },
+      "public_file_is_original_record_bytes": true
+    },
+    "regression-identity": {
+      "source_record_id": "regression-identity",
+      "original_record_file_name": "input-identity.json",
+      "original_record": {
+        "bytes": 7712,
+        "sha256": "b617d47b09089b283286a9b5f8d266d3acb84d8f45e33c8e613ffa4e4d899483"
+      },
+      "original_record_role": "C2とC3の入力・テスト・設定・原本文書の対応",
+      "original_record_is_not_assumed_to_be_linked_public_file": true,
+      "public_path": "../../v10.07/c3-regression/input-identity.json",
+      "public_repo_path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.07/c3-regression/input-identity.json",
+      "published_file": {
+        "bytes": 7712,
+        "sha256": "b617d47b09089b283286a9b5f8d266d3acb84d8f45e33c8e613ffa4e4d899483",
+        "representation": "identity"
+      },
+      "expanded_public_file": {
+        "bytes": 7712,
+        "sha256": "b617d47b09089b283286a9b5f8d266d3acb84d8f45e33c8e613ffa4e4d899483"
+      },
+      "public_file_is_original_record_bytes": true
+    },
+    "stage07": {
+      "source_record_id": "stage07",
+      "original_record_file_name": "stage07-review.json",
+      "original_record": {
+        "bytes": 1125,
+        "sha256": "cfc348c43445503468026f86a0d0984891611920acf5f999641163b705989a5b"
+      },
+      "original_record_role": "取りまとめの.07完了範囲",
+      "original_record_is_not_assumed_to_be_linked_public_file": true
+    },
+    "local-citations": {
+      "source_record_id": "local-citations",
+      "original_record_file_name": "check-citations.json",
+      "original_record": {
+        "bytes": 23957,
+        "sha256": "ce2d343f8cbfecdd6fb4d1e744578f132666754639ca76b3603086b9f5d4cda5"
+      },
+      "original_record_role": "C2実施change許諾/二lockとrelease二lockの引用",
+      "original_record_is_not_assumed_to_be_linked_public_file": true,
+      "public_path": "../../v10.08/c3-cited-local/check-citations.json",
+      "public_repo_path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.08/c3-cited-local/check-citations.json",
+      "published_file": {
+        "bytes": 23957,
+        "sha256": "ce2d343f8cbfecdd6fb4d1e744578f132666754639ca76b3603086b9f5d4cda5",
+        "representation": "identity"
+      },
+      "expanded_public_file": {
+        "bytes": 23957,
+        "sha256": "ce2d343f8cbfecdd6fb4d1e744578f132666754639ca76b3603086b9f5d4cda5"
+      },
+      "public_file_is_original_record_bytes": true
+    },
+    "toolchain-citation": {
+      "source_record_id": "toolchain-citation",
+      "original_record_file_name": "toolchain-citation.json",
+      "original_record": {
+        "bytes": 20166,
+        "sha256": "2fc9c5c3b30ae339aba47c6941a259d6b3cb90ce19e5569e1927c4d8ce39f069"
+      },
+      "original_record_role": "C2の四ツール実版と16一次資料、C1の11本文の引用",
+      "original_record_is_not_assumed_to_be_linked_public_file": true,
+      "public_path": "../../v10.08/c3-cited-local/toolchain-citation.json",
+      "public_repo_path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.08/c3-cited-local/toolchain-citation.json",
+      "published_file": {
+        "bytes": 20166,
+        "sha256": "2fc9c5c3b30ae339aba47c6941a259d6b3cb90ce19e5569e1927c4d8ce39f069",
+        "representation": "identity"
+      },
+      "expanded_public_file": {
+        "bytes": 20166,
+        "sha256": "2fc9c5c3b30ae339aba47c6941a259d6b3cb90ce19e5569e1927c4d8ce39f069"
+      },
+      "public_file_is_original_record_bytes": true
+    },
+    "short-citation": {
+      "source_record_id": "short-citation",
+      "original_record_file_name": "short-citation.json",
+      "original_record": {
+        "bytes": 8931,
+        "sha256": "31edcbc6777a6ac1a5f2ea187d9338eaf8a0cd0edfe04e68d76745cf57a66316"
+      },
+      "original_record_role": "C2で測定したshortの引用。C3測定ではない",
+      "original_record_is_not_assumed_to_be_linked_public_file": true,
+      "public_path": "../../v10.08/c3-cited-local/short-citation.json",
+      "public_repo_path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.08/c3-cited-local/short-citation.json",
+      "published_file": {
+        "bytes": 8931,
+        "sha256": "31edcbc6777a6ac1a5f2ea187d9338eaf8a0cd0edfe04e68d76745cf57a66316",
+        "representation": "identity"
+      },
+      "expanded_public_file": {
+        "bytes": 8931,
+        "sha256": "31edcbc6777a6ac1a5f2ea187d9338eaf8a0cd0edfe04e68d76745cf57a66316"
+      },
+      "public_file_is_original_record_bytes": true
+    },
+    "citation-identity": {
+      "source_record_id": "citation-identity",
+      "original_record_file_name": "input-identity.json",
+      "original_record": {
+        "bytes": 373759,
+        "sha256": "cf007d3ab578af896fa0616365dda96c2d9462196a00b744943ecc06607e97a9"
+      },
+      "original_record_role": "引用に必要な原入力・生成器・条件の同一性",
+      "original_record_is_not_assumed_to_be_linked_public_file": true,
+      "public_path": "../../v10.08/c3-cited-local/input-identity.json",
+      "public_repo_path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.08/c3-cited-local/input-identity.json",
+      "published_file": {
+        "bytes": 373759,
+        "sha256": "cf007d3ab578af896fa0616365dda96c2d9462196a00b744943ecc06607e97a9",
+        "representation": "identity"
+      },
+      "expanded_public_file": {
+        "bytes": 373759,
+        "sha256": "cf007d3ab578af896fa0616365dda96c2d9462196a00b744943ecc06607e97a9"
+      },
+      "public_file_is_original_record_bytes": true
+    },
+    "citation-validation": {
+      "source_record_id": "citation-validation",
+      "original_record_file_name": "validation.json",
+      "original_record": {
+        "bytes": 2848,
+        "sha256": "d6ba57e620c468b263855e101fef969cee091d2f19a53c2ac45ee41e77f183a8"
+      },
+      "original_record_role": "保存済み資料再読。通信・製品起動なし",
+      "original_record_is_not_assumed_to_be_linked_public_file": true
+    },
+    "distribution": {
+      "source_record_id": "distribution",
+      "original_record_file_name": "distribution-check.json",
+      "original_record": {
+        "bytes": 4053,
+        "sha256": "36792cf9a5d7059d557cda2641042765e623c3a582cf6cae71a9e6c2b2b15db6"
+      },
+      "original_record_role": "C3二実体/74文書/312コマンド/299判定/深い入力10件",
+      "original_record_is_not_assumed_to_be_linked_public_file": true,
+      "public_path": "../../v10.08/c3-distribution/distribution-check.json",
+      "public_repo_path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.08/c3-distribution/distribution-check.json",
+      "published_file": {
+        "bytes": 4053,
+        "sha256": "36792cf9a5d7059d557cda2641042765e623c3a582cf6cae71a9e6c2b2b15db6",
+        "representation": "identity"
+      },
+      "expanded_public_file": {
+        "bytes": 4053,
+        "sha256": "36792cf9a5d7059d557cda2641042765e623c3a582cf6cae71a9e6c2b2b15db6"
+      },
+      "public_file_is_original_record_bytes": true
+    },
+    "distribution-raw": {
+      "source_record_id": "distribution-raw",
+      "original_record_file_name": "cli-raw-check.json",
+      "original_record": {
+        "bytes": 528,
+        "sha256": "165e3f15e94af7d51d0602984ddb86857b67d7d702b3c20d96e28406df523846"
+      },
+      "original_record_role": "通常実体とseal、採取索引・生原本の連結",
+      "original_record_is_not_assumed_to_be_linked_public_file": true
+    },
+    "distribution-index": {
+      "source_record_id": "distribution-index",
+      "original_record_file_name": "evidence-index.json",
+      "original_record": {
+        "bytes": 3446202,
+        "sha256": "df06c712695267a09fbf2ba746e2fa3109334fbe3a8700cd17602845c71abc26"
+      },
+      "original_record_role": "原本/正規化済み写し/指紋のみを区分",
+      "original_record_is_not_assumed_to_be_linked_public_file": true,
+      "public_path": "../../v10.08/c3-distribution/evidence-index.json.gz",
+      "public_repo_path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.08/c3-distribution/evidence-index.json.gz",
+      "published_file": {
+        "bytes": 229497,
+        "sha256": "84d1d85abd36015707e4b45a6599bf875ef73c80dc74449409ab5edacea16206",
+        "representation": "gzip"
+      },
+      "expanded_public_file": {
+        "bytes": 3446202,
+        "sha256": "df06c712695267a09fbf2ba746e2fa3109334fbe3a8700cd17602845c71abc26"
+      },
+      "public_file_is_original_record_bytes": true,
+      "prior_uncompressed_public_view": {
+        "bytes": 3446202,
+        "sha256": "df06c712695267a09fbf2ba746e2fa3109334fbe3a8700cd17602845c71abc26"
+      },
+      "published_gzip_expands_byte_identically_to_prior_public_json": true
+    },
+    "distribution-handoff": {
+      "source_record_id": "distribution-handoff",
+      "original_record_file_name": "handoff-pins.json",
+      "original_record": {
+        "bytes": 477,
+        "sha256": "455809e7ec1a3e2e864cb75e1ec0a1958ea6638149f083cc61c529d04420caa7"
+      },
+      "original_record_role": "配布・採取の回収指紋",
+      "original_record_is_not_assumed_to_be_linked_public_file": true
+    },
+    "distribution-operator": {
+      "source_record_id": "distribution-operator",
+      "original_record_file_name": "phase.sh",
+      "original_record": {
+        "bytes": 4246,
+        "sha256": "d66b4b9e44597c248a2cca746b03cc2cc2180ce6153e0ca87d66dfd183000d56"
+      },
+      "original_record_role": "C3 release/CLIの実配置と固定argv。今回起動しない",
+      "original_record_is_not_assumed_to_be_linked_public_file": true
+    },
+    "cli-intake": {
+      "source_record_id": "cli-intake",
+      "original_record_file_name": "intake.json",
+      "original_record": {
+        "bytes": 1750,
+        "sha256": "bb4c7cfc04b14bbc68b7c02927c03ce4488f3693ffa86c93d53a7ce33a82f5d3"
+      },
+      "original_record_role": "C3今回の原採取の入力・観測の結合",
+      "original_record_is_not_assumed_to_be_linked_public_file": true
+    },
+    "cli-final": {
+      "source_record_id": "cli-final",
+      "original_record_file_name": "report.json",
+      "original_record": {
+        "bytes": 512777,
+        "sha256": "bf31139431b12802da6964c2e5b4930f8d975d4be32c0754b06f2ed0166b8698"
+      },
+      "original_record_role": "確認後の正式.08",
+      "original_record_is_not_assumed_to_be_linked_public_file": true,
+      "public_path": "../../v10.08/c3-cli/summary.json",
+      "public_repo_path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.08/c3-cli/summary.json",
+      "published_file": {
+        "bytes": 3341,
+        "sha256": "32e6defbbf5760cb2dc80426ad053334eca5eb5211101325eb8c7936a435d481",
+        "representation": "identity"
+      },
+      "expanded_public_file": {
+        "bytes": 3341,
+        "sha256": "32e6defbbf5760cb2dc80426ad053334eca5eb5211101325eb8c7936a435d481"
+      },
+      "public_file_is_original_record_bytes": false
+    },
+    "cli-receipt": {
+      "source_record_id": "cli-receipt",
+      "original_record_file_name": "receipt.json",
+      "original_record": {
+        "bytes": 505,
+        "sha256": "777e4e7d08d2a5e7cfdf4734b7f10b052257e099511715f1ef25eee5c9a539f9"
+      },
+      "original_record_role": "正式比較の採取元の終了票",
+      "original_record_is_not_assumed_to_be_linked_public_file": true
+    },
+    "stage08": {
+      "source_record_id": "stage08",
+      "original_record_file_name": "stage08-confirmed-receipt.json",
+      "original_record": {
+        "bytes": 6084,
+        "sha256": "09cb2601803dadffa491dfc82c0fa06802300240a30450e2866bf85ff0129477"
+      },
+      "original_record_role": "確定reportへ結んだ取りまとめの.08完了票",
+      "original_record_is_not_assumed_to_be_linked_public_file": true,
+      "public_path": "../../v10.08/c3-stage08-receipt.json",
+      "public_repo_path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.08/c3-stage08-receipt.json",
+      "published_file": {
+        "bytes": 6084,
+        "sha256": "09cb2601803dadffa491dfc82c0fa06802300240a30450e2866bf85ff0129477",
+        "representation": "identity"
+      },
+      "expanded_public_file": {
+        "bytes": 6084,
+        "sha256": "09cb2601803dadffa491dfc82c0fa06802300240a30450e2866bf85ff0129477"
+      },
+      "public_file_is_original_record_bytes": true
+    },
+    "watch-history": {
+      "source_record_id": "watch-history",
+      "original_record_file_name": "README.md",
+      "original_record": {
+        "bytes": 12989,
+        "sha256": "a71169806ea78ac17761b22bc13e30d769c314248d37916e8ebb871c3bbd6ec8"
+      },
+      "original_record_role": "C2初回4部分5回・R3未使用・C3監視修正と両OS対照",
+      "original_record_is_not_assumed_to_be_linked_public_file": true,
+      "public_path": "../../v10.09/watch-race/README.md",
+      "public_repo_path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/watch-race/README.md",
+      "published_file": {
+        "bytes": 12989,
+        "sha256": "a71169806ea78ac17761b22bc13e30d769c314248d37916e8ebb871c3bbd6ec8",
+        "representation": "identity"
+      },
+      "expanded_public_file": {
+        "bytes": 12989,
+        "sha256": "a71169806ea78ac17761b22bc13e30d769c314248d37916e8ebb871c3bbd6ec8"
+      },
+      "public_file_is_original_record_bytes": true
+    },
+    "watch-source-index": {
+      "source_record_id": "watch-source-index",
+      "original_record_file_name": "source-index.json",
+      "original_record": {
+        "bytes": 56507,
+        "sha256": "3e393e2b0c75d33c34158f91bc46c5c600a6268be7ab17aaa7d73d96b5056f10"
+      },
+      "original_record_role": "大きい原観測はbytes/SHA、公開コピーとの区別",
+      "original_record_is_not_assumed_to_be_linked_public_file": true
+    },
+    "conditions": {
+      "source_record_id": "conditions",
+      "original_record_file_name": "conditions.json",
+      "original_record": {
+        "bytes": 1453640,
+        "sha256": "beddb4f74b7902c64c295fa584357114c1be32425ad45e7ce20105671216b9df"
+      },
+      "original_record_role": "自担当32節212行の当日独立実読",
+      "original_record_is_not_assumed_to_be_linked_public_file": true
+    },
+    "conditions-validation": {
+      "source_record_id": "conditions-validation",
+      "original_record_file_name": "conditions-validation.json",
+      "original_record": {
+        "bytes": 595,
+        "sha256": "3adcd490b3a741c0ad8fd92dbf488e00045687fb81263b39a0a3cbf78245dbe6"
+      },
+      "original_record_role": "担当212行の原指紋と五観点",
+      "original_record_is_not_assumed_to_be_linked_public_file": true
+    },
+    "conditions-additional": {
+      "source_record_id": "conditions-additional",
+      "original_record_file_name": "additional-closure.json",
+      "original_record": {
+        "bytes": 32023,
+        "sha256": "8f2f948651781a52a8d9a8e3cff376c4b286fc4733d53cdcc91b1e9728610a66"
+      },
+      "original_record_role": "追加46箇所2178比較/現kit21/原本2",
+      "original_record_is_not_assumed_to_be_linked_public_file": true
+    },
+    "external-static": {
+      "source_record_id": "external-static",
+      "original_record_file_name": "manifest.json",
+      "original_record": {
+        "bytes": 2387,
+        "sha256": "eddda3a367f6d0b797b761f81e0fbd91ab248a232ee6db1510677b902cb6eb13"
+      },
+      "original_record_role": "CLI外の静的根拠の出所",
+      "original_record_is_not_assumed_to_be_linked_public_file": true
+    },
+    "residue-C2": {
+      "source_record_id": "residue-C2",
+      "original_record_file_name": "inventory.json",
+      "original_record": {
+        "bytes": 781108,
+        "sha256": "0d313887f9ea464fdbaa22032fb0520662b26d05b2cdd26e5914e9e1e509b068"
+      },
+      "original_record_role": "11:17 JSTの下見。現在の一覧ではない",
+      "original_record_is_not_assumed_to_be_linked_public_file": true
+    },
+    "backup-completion": {
+      "source_record_id": "backup-completion",
+      "original_record_file_name": "completion.json",
+      "original_record": {
+        "bytes": 826,
+        "sha256": "81e384ad64272f5dc625057491412350646f1af7676d625931a61315c3c572d1"
+      },
+      "original_record_role": "退避1227件と全SHA監査完了。削除前の原票",
+      "original_record_is_not_assumed_to_be_linked_public_file": true
+    },
+    "backup-handoff": {
+      "source_record_id": "backup-handoff",
+      "original_record_file_name": "handoff-validation.json",
+      "original_record": {
+        "bytes": 2875,
+        "sha256": "ff5f01ad90b87785e55faebebe6244ede2db9745230bcbf7d61f63187c0db197"
+      },
+      "original_record_role": "両端内容・保存属性・元inode/ctime再stat",
+      "original_record_is_not_assumed_to_be_linked_public_file": true
+    },
+    "backup-removed": {
+      "source_record_id": "backup-removed",
+      "original_record_file_name": "cache-removed.json",
+      "original_record": {
+        "bytes": 558,
+        "sha256": "6def7d8029fcf87ae01b04787f385e8864f812018ae9d12dc71d104f399b2f79"
+      },
+      "original_record_role": "親による別の削除実施記録",
+      "original_record_is_not_assumed_to_be_linked_public_file": true
+    },
+    "backup-after": {
+      "source_record_id": "backup-after",
+      "original_record_file_name": "cache-after-readback.json",
+      "original_record": {
+        "bytes": 332,
+        "sha256": "66ecb276b659229b5b1bfbf3b66a05094e901b01f02b7f45e30f5ff44882ed44"
+      },
+      "original_record_role": "親による削除後中央とIntelの軽量再読",
+      "original_record_is_not_assumed_to_be_linked_public_file": true
+    },
+    "residue-C3": {
+      "source_record_id": "residue-C3",
+      "original_record_file_name": "residue-reference.json",
+      "original_record": {
+        "bytes": 21493,
+        "sha256": "adef2f9be04cbb4c0bca931213969e6c05a607d54045c7d386e49beac04458e9"
+      },
+      "original_record_role": "旧下見とC3の閉じた原票に限定する参考残置表",
+      "original_record_is_not_assumed_to_be_linked_public_file": true
+    },
+    "cli-first-report": {
+      "source_record_id": "cli-first-report",
+      "original_record_file_name": "report.json",
+      "original_record": {
+        "bytes": 512777,
+        "sha256": "eb9bb5b3e08b203a5dc4a83d6cefde50766005004c350171ec5b636cf6a38547"
+      },
+      "original_record_role": "初回署名版を履歴として保持",
+      "original_record_is_not_assumed_to_be_linked_public_file": true
+    },
+    "cli-first-receipt": {
+      "source_record_id": "cli-first-receipt",
+      "original_record_file_name": "receipt.json",
+      "original_record": {
+        "bytes": 505,
+        "sha256": "b648fca13e7d999e00a52091fb0dbd3694fe319eca57641764f50e404b64b7ee"
+      },
+      "original_record_role": "初回署名版の原終了票",
+      "original_record_is_not_assumed_to_be_linked_public_file": true
+    },
+    "cli-reviews": {
+      "source_record_id": "cli-reviews",
+      "original_record_file_name": "reviews.json",
+      "original_record": {
+        "bytes": 4686572,
+        "sha256": "2fc06361ded8a7a2bf5ef94a3844b824fab4298f6d5a681761e38d62e6174e19"
+      },
+      "original_record_role": "4担当の確定821行読解",
+      "original_record_is_not_assumed_to_be_linked_public_file": true,
+      "public_path": "../../v10.08/c3-cli/differences-and-pending.json",
+      "public_repo_path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.08/c3-cli/differences-and-pending.json",
+      "published_file": {
+        "bytes": 13449,
+        "sha256": "bac93c54ae22d1c315e070ff941f926c08f176937d808f3416f7ff3a7a64d197",
+        "representation": "identity"
+      },
+      "expanded_public_file": {
+        "bytes": 13449,
+        "sha256": "bac93c54ae22d1c315e070ff941f926c08f176937d808f3416f7ff3a7a64d197"
+      },
+      "public_file_is_original_record_bytes": false
+    },
+    "cli-sections": {
+      "source_record_id": "cli-sections",
+      "original_record_file_name": "sections.json",
+      "original_record": {
+        "bytes": 151124,
+        "sha256": "acaf706237687475fc90f242b7a691b9aa5267d6e5d2b8a5ed845654c7c6d07f"
+      },
+      "original_record_role": "共通文と137節の確定読解",
+      "original_record_is_not_assumed_to_be_linked_public_file": true
+    },
+    "current-formal": {
+      "source_record_id": "current-formal",
+      "public_path": "../../v10.09/current-readback-b34f50226/results.md",
+      "public_repo_path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/current-readback-b34f50226/results.md",
+      "published_file": {
+        "bytes": 16224,
+        "sha256": "244e74b9e87bca004e02d217fc40be518e5a3a03b531bcaf6219fe427bcc9fb1",
+        "representation": "identity"
+      },
+      "expanded_public_file": {
+        "bytes": 16224,
+        "sha256": "244e74b9e87bca004e02d217fc40be518e5a3a03b531bcaf6219fe427bcc9fb1"
+      },
+      "public_file_is_original_record_bytes": null
+    },
+    "current-formal-index": {
+      "source_record_id": "current-formal-index",
+      "public_path": "../../v10.09/current-readback-b34f50226/source-index.json",
+      "public_repo_path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/current-readback-b34f50226/source-index.json",
+      "published_file": {
+        "bytes": 11601421,
+        "sha256": "34dc1b78d3f83e65a7902fad7d19df695083bca084dfc283293f54ba18ecaf74",
+        "representation": "identity"
+      },
+      "expanded_public_file": {
+        "bytes": 11601421,
+        "sha256": "34dc1b78d3f83e65a7902fad7d19df695083bca084dfc283293f54ba18ecaf74"
+      },
+      "public_file_is_original_record_bytes": null
+    },
+    "pilot": {
+      "source_record_id": "pilot",
+      "public_path": "../../f-final/pilots-b34f50226/results.md",
+      "public_repo_path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/pilots-b34f50226/results.md",
+      "published_file": {
+        "bytes": 12049,
+        "sha256": "3c59785097699125d91d3a6b308a859767ac55f2b884438cf4272ea8e913ae53",
+        "representation": "identity"
+      },
+      "expanded_public_file": {
+        "bytes": 12049,
+        "sha256": "3c59785097699125d91d3a6b308a859767ac55f2b884438cf4272ea8e913ae53"
+      },
+      "public_file_is_original_record_bytes": null
+    },
+    "official-compare": {
+      "source_record_id": "official-compare",
+      "public_path": "../../v10.09/c3-final-receipts/compare-results.json.gz",
+      "public_repo_path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/c3-final-receipts/compare-results.json.gz",
+      "published_file": {
+        "bytes": 6510299,
+        "sha256": "47923b9d0d9e55c8552f3606fe6f7cc978c22b566773b57d7e1341b89767b901",
+        "representation": "gzip"
+      },
+      "expanded_public_file": {
+        "bytes": 115863126,
+        "sha256": "7c5ffb18112dc2a1e6516344ac9d575db0cb7577ea7c43b7cf43e34ed8a0df98"
+      },
+      "public_file_is_original_record_bytes": null
+    },
+    "official-proof": {
+      "source_record_id": "official-proof",
+      "public_path": "../../v10.09/c3-final-receipts/proof-compare.json",
+      "public_repo_path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/c3-final-receipts/proof-compare.json",
+      "published_file": {
+        "bytes": 23536,
+        "sha256": "0dff4bf3a2af739dc7f10367a85bed7c9e3520ac758f2e83476500156fc14581",
+        "representation": "identity"
+      },
+      "expanded_public_file": {
+        "bytes": 23536,
+        "sha256": "0dff4bf3a2af739dc7f10367a85bed7c9e3520ac758f2e83476500156fc14581"
+      },
+      "public_file_is_original_record_bytes": null
+    },
+    "official-originals": {
+      "source_record_id": "official-originals",
+      "public_path": "../../v10.09/c3-final-receipts/originals.json",
+      "public_repo_path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/c3-final-receipts/originals.json",
+      "published_file": {
+        "bytes": 1156,
+        "sha256": "0fde067b70ac5dc0ec29d7efe431919905e73025c16cdf7023d0bb739b4a6903",
+        "representation": "identity"
+      },
+      "expanded_public_file": {
+        "bytes": 1156,
+        "sha256": "0fde067b70ac5dc0ec29d7efe431919905e73025c16cdf7023d0bb739b4a6903"
+      },
+      "public_file_is_original_record_bytes": null
+    },
+    "residue-current": {
+      "source_record_id": "residue-current",
+      "public_path": "../c3-residue/README.md",
+      "public_repo_path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.10/c3-residue/README.md",
+      "published_file": {
+        "bytes": 7773,
+        "sha256": "cde481e7e5b54e077752d15fb77918e9676814a437e438da5af3b0f6b78743cf",
+        "representation": "identity"
+      },
+      "expanded_public_file": {
+        "bytes": 7773,
+        "sha256": "cde481e7e5b54e077752d15fb77918e9676814a437e438da5af3b0f6b78743cf"
+      },
+      "public_file_is_original_record_bytes": null
+    },
+    "residue-summary": {
+      "source_record_id": "residue-summary",
+      "public_path": "../c3-residue/summary.json",
+      "public_repo_path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.10/c3-residue/summary.json",
+      "published_file": {
+        "bytes": 1082,
+        "sha256": "cf8673c31f0aa2e05314e3641269076094abbb6c8f81b671b9e0168fdf746ad1",
+        "representation": "identity"
+      },
+      "expanded_public_file": {
+        "bytes": 1082,
+        "sha256": "cf8673c31f0aa2e05314e3641269076094abbb6c8f81b671b9e0168fdf746ad1"
+      },
+      "public_file_is_original_record_bytes": null
+    },
+    "response-costs": {
+      "source_record_id": "response-costs",
+      "public_path": "../c3-response-costs/results.md",
+      "public_repo_path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.10/c3-response-costs/results.md",
+      "published_file": {
+        "bytes": 2284,
+        "sha256": "a2abee35db28c8f17d9b67cdaab86d30a0912ce1d71c96b5b198afddec85bec7",
+        "representation": "identity"
+      },
+      "expanded_public_file": {
+        "bytes": 2284,
+        "sha256": "a2abee35db28c8f17d9b67cdaab86d30a0912ce1d71c96b5b198afddec85bec7"
+      },
+      "public_file_is_original_record_bytes": null
+    },
+    "response-costs-summary": {
+      "source_record_id": "response-costs-summary",
+      "public_path": "../c3-response-costs/summary.json",
+      "public_repo_path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.10/c3-response-costs/summary.json",
+      "published_file": {
+        "bytes": 3141,
+        "sha256": "8e6a7ce15e75ac3dbd7e9a38a6c3c4a01634ac9e6788fc8f2fa9474920ae8414",
+        "representation": "identity"
+      },
+      "expanded_public_file": {
+        "bytes": 3141,
+        "sha256": "8e6a7ce15e75ac3dbd7e9a38a6c3c4a01634ac9e6788fc8f2fa9474920ae8414"
+      },
+      "public_file_is_original_record_bytes": null
+    },
+    "os-outcomes": {
+      "source_record_id": "os-outcomes",
+      "public_path": "../../v10.09/c3-os-outcomes/README.md",
+      "public_repo_path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/c3-os-outcomes/README.md",
+      "published_file": {
+        "bytes": 10147,
+        "sha256": "156eae34ab04834ec8f288cc3a90feb3572941098f5e7e61a954739f220afcb1",
+        "representation": "identity"
+      },
+      "expanded_public_file": {
+        "bytes": 10147,
+        "sha256": "156eae34ab04834ec8f288cc3a90feb3572941098f5e7e61a954739f220afcb1"
+      },
+      "public_file_is_original_record_bytes": null
+    },
+    "os-reading-index": {
+      "source_record_id": "os-reading-index",
+      "public_path": "../../v10.09/c3-os-outcomes/reading-index.json",
+      "public_repo_path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.09/c3-os-outcomes/reading-index.json",
+      "published_file": {
+        "bytes": 4744,
+        "sha256": "d142ed6eff879d4dc83bae986037cc7dbcb5b273406dfe6df80a069633185140",
+        "representation": "identity"
+      },
+      "expanded_public_file": {
+        "bytes": 4744,
+        "sha256": "d142ed6eff879d4dc83bae986037cc7dbcb5b273406dfe6df80a069633185140"
+      },
+      "public_file_is_original_record_bytes": null
+    },
+    "random906": {
+      "source_record_id": "random906",
+      "public_path": "../c3-random906/README.md",
+      "public_repo_path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.10/c3-random906/README.md",
+      "published_file": {
+        "bytes": 3326,
+        "sha256": "24fa2de37020aae4a51eb418f7cc7bc1242e7114f4784ead8d04f8074dc91414",
+        "representation": "identity"
+      },
+      "expanded_public_file": {
+        "bytes": 3326,
+        "sha256": "24fa2de37020aae4a51eb418f7cc7bc1242e7114f4784ead8d04f8074dc91414"
+      },
+      "public_file_is_original_record_bytes": null
+    }
+  },
+  "additional_fixed_public_pins": [
+    {
+      "source_view": "current-published-reading.json",
+      "public_path": "../../v10.09/current-readback-b34f50226/results.md",
+      "bytes": 16224,
+      "sha256": "244e74b9e87bca004e02d217fc40be518e5a3a03b531bcaf6219fe427bcc9fb1",
+      "published_P_exact_pin_match": true
+    },
+    {
+      "source_view": "current-published-reading.json",
+      "public_path": "../../v10.09/current-readback-b34f50226/summary.json",
+      "bytes": 11564,
+      "sha256": "a97c2eda3da1ee277e7451934b1da01804c6936783a605b67772d095d2a53644",
+      "published_P_exact_pin_match": true
+    },
+    {
+      "source_view": "current-published-reading.json",
+      "public_path": "../../v10.09/current-readback-b34f50226/source-index.json",
+      "bytes": 11601421,
+      "sha256": "34dc1b78d3f83e65a7902fad7d19df695083bca084dfc283293f54ba18ecaf74",
+      "published_P_exact_pin_match": true
+    },
+    {
+      "source_view": "current-published-reading.json",
+      "public_path": "../../v10.09/current-readback-b34f50226/reading/index.json",
+      "bytes": 4807,
+      "sha256": "fd6cb9af497e665e6b1a3e05d1eab66c51539eb06dc31b2327fe58af0d9189be",
+      "published_P_exact_pin_match": true
+    },
+    {
+      "source_view": "current-published-reading.json",
+      "public_path": "../../v10.09/current-readback-b34f50226/package-manifest.json",
+      "bytes": 10416,
+      "sha256": "88bd49626c97805a63558fb69894e2dc1e5cd2bf648ac910bec13ffd0f70a41b",
+      "published_P_exact_pin_match": true
+    },
+    {
+      "source_view": "evidence/os-shared-reading.json",
+      "public_path": "../../v10.09/c3-os-outcomes/README.md",
+      "bytes": 10147,
+      "sha256": "156eae34ab04834ec8f288cc3a90feb3572941098f5e7e61a954739f220afcb1",
+      "published_P_exact_pin_match": true
+    },
+    {
+      "source_view": "evidence/os-shared-reading.json",
+      "public_path": "../../v10.09/c3-os-outcomes/manifest.json",
+      "bytes": 4434,
+      "sha256": "3f0fb3c334cf6bff5d1564c008fc0a7d89d0e9dccc1715231cf3b9aa8f7403c6",
+      "published_P_exact_pin_match": true
+    },
+    {
+      "source_view": "evidence/os-shared-reading.json",
+      "public_path": "../../v10.09/c3-os-outcomes/reading-index.json",
+      "bytes": 4744,
+      "sha256": "d142ed6eff879d4dc83bae986037cc7dbcb5b273406dfe6df80a069633185140",
+      "published_P_exact_pin_match": true
+    },
+    {
+      "source_view": "evidence/os-shared-reading.json",
+      "public_path": "../../v10.09/c3-os-outcomes/summary.json",
+      "bytes": 1239,
+      "sha256": "c81c66ead61a9fedb06098e5e5033bdd5dc0a847ac2a92a641970a18a851c349",
+      "published_P_exact_pin_match": true
+    },
+    {
+      "source_view": "evidence/os-shared-reading.json",
+      "public_path": "../../v10.09/c3-os-outcomes/reading/nonzero-contracts.json.gz",
+      "bytes": 13705,
+      "sha256": "981f4f283b8d7dd7bef7f6b92183f0aa5dfbe4ca859f1943fb181beb8dcbe778",
+      "published_P_exact_pin_match": true
+    },
+    {
+      "source_view": "evidence/response-work-reconciliation.json",
+      "public_path": "../c3-response-costs/index.json.gz",
+      "bytes": 533928,
+      "sha256": "16d7d8fac296725d0866c431502435243771bf6c49bfa0abc34fbf86cccc8dc9",
+      "published_P_exact_pin_match": true
+    },
+    {
+      "source_view": "evidence/response-work-reconciliation.json",
+      "public_path": "../c3-response-costs/response-cost-deltas.py",
+      "bytes": 19805,
+      "sha256": "9eab1f2ee2c3d7d978b10be50930ac734993d65d46a68d99395d7ce18b945c49",
+      "published_P_exact_pin_match": true
+    },
+    {
+      "source_view": "evidence/response-work-reconciliation.json",
+      "public_path": "../c3-response-costs/response-deltas.jsonl.gz",
+      "bytes": 2704048,
+      "sha256": "cfccdef5af93b21f089909ddf3cc25c4af5cf33af1f3c9a4b8855f28f88988fe",
+      "published_P_exact_pin_match": true
+    },
+    {
+      "source_view": "evidence/response-work-reconciliation.json",
+      "public_path": "../c3-response-costs/results.md",
+      "bytes": 2284,
+      "sha256": "a2abee35db28c8f17d9b67cdaab86d30a0912ce1d71c96b5b198afddec85bec7",
+      "published_P_exact_pin_match": true
+    },
+    {
+      "source_view": "evidence/response-work-reconciliation.json",
+      "public_path": "../c3-response-costs/summary.json",
+      "bytes": 3141,
+      "sha256": "8e6a7ce15e75ac3dbd7e9a38a6c3c4a01634ac9e6788fc8f2fa9474920ae8414",
+      "published_P_exact_pin_match": true
+    }
+  ],
+  "missing_public_targets": [],
+  "original_values_preserved": true,
+  "original_and_published_are_separate_namespaces": true,
+  "formal_acceptance": false,
+  "designer_acceptance": false
+}

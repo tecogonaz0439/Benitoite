@@ -1,0 +1,9 @@
+record W
+  n: Integer{v | 0 < v}
+end record
+function f(xs: List[Integer]) -> List[W]
+  return List.map(xs: xs, f: W)
+end function
+function main() -> Unit
+  ()
+end function

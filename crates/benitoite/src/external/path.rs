@@ -1,4 +1,4 @@
-//! コンポーネントの相対パスと正規化した境界を検査する（設計書 03-10「コンポーネントのパス」）。
+//! コンポーネントの相対パスと正規化した境界を検査する（設計書 03-10「Component paths」）。
 
 use super::text;
 use crate::diag::{DiagBuilder, DiagCode, Diagnostic};
@@ -6,7 +6,8 @@ use crate::modules::ModuleFs;
 use crate::syntax::ast::StrArg;
 use std::path::{Path, PathBuf};
 
-/// パッケージの境界は wasm の下、根のモジュールの境界は根全体とする。
+/// `package` があれば基準ディレクトリの wasm/ 下に、なければ基準ディレクトリ内に制限する。
+/// 入口側の基準は ModuleFs で正規化した EntrySpec.root、依存側はパッケージのルートディレクトリとする。
 pub(crate) fn resolve_path(
     fs: &dyn ModuleFs,
     root: &Path,

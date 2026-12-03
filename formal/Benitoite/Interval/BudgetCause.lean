@@ -6,7 +6,7 @@ import Benitoite.Interval.BudgetLocated
 
 入力からある警告を除いた追加分について、位置の範囲と拒否原因を同時に保つ。
 保存列の逆順と具体評価の trace の順序は独立に扱う。
-（設計書 01-12「区間解析の予算付きの式とフロー」）。
+（設計書 01-12「Budgeted expressions and flow for interval analysis」）。
 -/
 namespace Benitoite.Interval.BudgetAnalysis
 open Benitoite.Surface Benitoite.Release Budget

@@ -4,7 +4,7 @@ import Std
 # 整数の閉区間の独立した小モデル
 
 比較だけを使い、上端の加算を行わない。Intと符号付き64ビットIntegerとの
-対応は入力の表現可能性を条件に別途照合する（設計書 01-12「検査済みの値の独立した小モデル」）。
+対応は入力の表現可能性を条件に別途照合する（設計書 01-12「Standalone small models of checked values」）。
 -/
 namespace Benitoite.Checked.Range
 

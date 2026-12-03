@@ -1,0 +1,33 @@
+<tmp>/s12b-example-prefix.lean:68:20: warning: This simp argument is unused:
+  SignatureScopedR
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [operation, OpDecl.tel, signatureTel, Ty.SourceScoped, Ty.WF, Tel.WF, Ty.WFList, Ty.RowsIn, Tel.RowsIn,
+    Ty.RowsInList, Ty.RangesScoped, Tel.RangesScoped, Eff.RowsIn, Eff.RangesScoped, rangesScopedTypes, Eff.single,
+    Eff.WF, Eff.Canonical, Eff.norm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<tmp>/s12b-example-prefix.lean:70:65: warning: This simp argument is unused:
+  Eff.single
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [SignatureScopedR, operation, OpDecl.tel, signatureTel, Ty.SourceScoped, Ty.WF, Tel.WF, Ty.WFList,
+    Ty.RowsIn, Tel.RowsIn, Ty.RowsInList, Ty.RangesScoped, Tel.RangesScoped, Eff.RowsIn, Eff.RangesScoped,
+    rangesScopedTypes, Eff.WF, Eff.Canonical, Eff.norm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<tmp>/s12b-example-prefix.lean:74:109: warning: This simp argument is unused:
+  Eff.single
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [operation, OpDecl.tel, signatureTel, Tel.RowsIn, Ty.RowsIn, Ty.RowsInList, Eff.RowsIn]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<tmp>/s12b-example-prefix.lean:78:20: warning: This simp argument is unused:
+  Eff.single
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [operation, OpDecl.tel, signatureTel, Ty.WF, Tel.WF, Ty.WFList, Eff.WF, Eff.Canonical, Eff.norm,
+    Ty.Sorted, Tel.Sorted, sortedEff, sortedTys, Ty.Declared, Tel.Declared, declaredEff, declaredTys, TypeCtx.values]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

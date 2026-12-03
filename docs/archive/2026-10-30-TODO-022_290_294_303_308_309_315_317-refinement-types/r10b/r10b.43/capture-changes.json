@@ -1,0 +1,158 @@
+{
+  "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.43/probes/r1.bnt": {
+    "before": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "after": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0442\",\"message\":\"`try` cannot return an error of type `Integer` from a function that returns errors of type `Integer{v | 0 < v}`\",\"primary\":{\"file\":\"<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.43/probes/r1.bnt\",\"start\":{\"line\":5,\"column\":13,\"offset\":152},\"end\":{\"line\":5,\"column\":33,\"offset\":172},\"label\":\"\"},\"secondary\":[],\"notes\":[\"the function returns `Result[Unit, Integer{v | 0 < v}]`\"],\"helps\":[{\"message\":\"convert the error with `Result.mapError` before `try`\",\"edits\":[]}]}\n"
+    }
+  },
+  "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.43/probes/r1a.bnt": {
+    "before": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "after": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0442\",\"message\":\"`try` cannot return an error of type `Integer` from a function that returns errors of type `Integer{v | 0 < v}`\",\"primary\":{\"file\":\"<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.43/probes/r1a.bnt\",\"start\":{\"line\":5,\"column\":13,\"offset\":192},\"end\":{\"line\":5,\"column\":33,\"offset\":212},\"label\":\"\"},\"secondary\":[],\"notes\":[\"the function returns `Result[Unit, Integer{v | 0 < v}]`\"],\"helps\":[{\"message\":\"convert the error with `Result.mapError` before `try`\",\"edits\":[]}]}\n"
+    }
+  },
+  "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.43/probes/r1l.bnt": {
+    "before": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "after": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0441\",\"message\":\"`try` on `Result[Unit, Integer]` needs the function to return Result\",\"primary\":{\"file\":\"<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.43/probes/r1l.bnt\",\"start\":{\"line\":3,\"column\":15,\"offset\":151},\"end\":{\"line\":3,\"column\":30,\"offset\":166},\"label\":\"\"},\"secondary\":[],\"notes\":[\"the lambda returns `Result[Unit, Integer]`\"],\"helps\":[{\"message\":\"convert the value with `Option.okOr` or `Result.ok` before `try`\",\"edits\":[]}]}\n"
+    }
+  },
+  "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.43/probes/r1ol.bnt": {
+    "before": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "after": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0441\",\"message\":\"`try` on `Option[Unit]` needs the function to return Option\",\"primary\":{\"file\":\"<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.43/probes/r1ol.bnt\",\"start\":{\"line\":3,\"column\":15,\"offset\":133},\"end\":{\"line\":3,\"column\":30,\"offset\":148},\"label\":\"\"},\"secondary\":[],\"notes\":[\"the lambda returns `Option[Unit]`\"],\"helps\":[{\"message\":\"convert the value with `Option.okOr` or `Result.ok` before `try`\",\"edits\":[]}]}\n"
+    }
+  },
+  "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.43/probes/r1s.bnt": {
+    "before": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "after": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0442\",\"message\":\"`try` cannot return an error of type `Integer` from a function that returns errors of type `String`\",\"primary\":{\"file\":\"<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.43/probes/r1s.bnt\",\"start\":{\"line\":5,\"column\":13,\"offset\":155},\"end\":{\"line\":5,\"column\":33,\"offset\":175},\"label\":\"\"},\"secondary\":[],\"notes\":[\"the function returns `Result[Unit, String]`\"],\"helps\":[{\"message\":\"convert the error with `Result.mapError` before `try`\",\"edits\":[]}]}\n"
+    }
+  },
+  "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.43/probes/r2.bnt": {
+    "before": {
+      "exit": 3,
+      "stdout": "",
+      "stderr": "{\"kind\":\"internal\",\"severity\":\"error\",\"code\":null,\"message\":\"internal compiler error\",\"primary\":null,\"secondary\":[],\"notes\":[\"benitoite 0.0.13\",\"the error occurred in the check stage\",\"refine obligation query failed: IllSorted(UnboundVar(ArgSlot { call: NodeId(48), index: 0 }))\",\"this is a bug in the implementation; please report it with the script that caused it, after removing any secrets\"],\"helps\":[]}\n"
+    },
+    "after": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  },
+  "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.43/probes/r2alias.bnt": {
+    "before": {
+      "exit": 3,
+      "stdout": "",
+      "stderr": "{\"kind\":\"internal\",\"severity\":\"error\",\"code\":null,\"message\":\"internal compiler error\",\"primary\":null,\"secondary\":[],\"notes\":[\"benitoite 0.0.13\",\"the error occurred in the check stage\",\"refine obligation query failed: IllSorted(UnboundVar(ArgSlot { call: NodeId(46), index: 0 }))\",\"this is a bug in the implementation; please report it with the script that caused it, after removing any secrets\"],\"helps\":[]}\n"
+    },
+    "after": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  },
+  "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.43/probes/r2aliasn.bnt": {
+    "before": {
+      "exit": 3,
+      "stdout": "",
+      "stderr": "{\"kind\":\"internal\",\"severity\":\"error\",\"code\":null,\"message\":\"internal compiler error\",\"primary\":null,\"secondary\":[],\"notes\":[\"benitoite 0.0.13\",\"the error occurred in the check stage\",\"refine obligation query failed: IllSorted(UnboundVar(ArgSlot { call: NodeId(46), index: 0 }))\",\"this is a bug in the implementation; please report it with the script that caused it, after removing any secrets\"],\"helps\":[]}\n"
+    },
+    "after": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0474\",\"message\":\"the refinement condition is not satisfied\",\"primary\":{\"file\":\"<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.43/probes/r2aliasn.bnt\",\"start\":{\"line\":16,\"column\":11,\"offset\":304},\"end\":{\"line\":16,\"column\":18,\"offset\":311},\"label\":\"\"},\"secondary\":[],\"notes\":[],\"helps\":[]}\n"
+    }
+  },
+  "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.43/probes/r2b.bnt": {
+    "before": {
+      "exit": 3,
+      "stdout": "",
+      "stderr": "{\"kind\":\"internal\",\"severity\":\"error\",\"code\":null,\"message\":\"internal compiler error\",\"primary\":null,\"secondary\":[],\"notes\":[\"benitoite 0.0.13\",\"the error occurred in the check stage\",\"refine obligation query failed: IllSorted(UnboundVar(ArgSlot { call: NodeId(48), index: 0 }))\",\"this is a bug in the implementation; please report it with the script that caused it, after removing any secrets\"],\"helps\":[]}\n"
+    },
+    "after": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  },
+  "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.43/probes/r2bn.bnt": {
+    "before": {
+      "exit": 3,
+      "stdout": "",
+      "stderr": "{\"kind\":\"internal\",\"severity\":\"error\",\"code\":null,\"message\":\"internal compiler error\",\"primary\":null,\"secondary\":[],\"notes\":[\"benitoite 0.0.13\",\"the error occurred in the check stage\",\"refine obligation query failed: IllSorted(UnboundVar(ArgSlot { call: NodeId(48), index: 0 }))\",\"this is a bug in the implementation; please report it with the script that caused it, after removing any secrets\"],\"helps\":[]}\n"
+    },
+    "after": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0474\",\"message\":\"the refinement condition is not satisfied\",\"primary\":{\"file\":\"<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.43/probes/r2bn.bnt\",\"start\":{\"line\":17,\"column\":11,\"offset\":330},\"end\":{\"line\":17,\"column\":12,\"offset\":331},\"label\":\"\"},\"secondary\":[],\"notes\":[],\"helps\":[]}\n"
+    }
+  },
+  "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.43/probes/r2failure.bnt": {
+    "before": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0514\",\"message\":\"incompatible failure types `Integer` and `Integer` in one effect set\",\"primary\":{\"file\":\"<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.43/probes/r2failure.bnt\",\"start\":{\"line\":6,\"column\":13,\"offset\":247},\"end\":{\"line\":8,\"column\":14,\"offset\":337},\"label\":\"\"},\"secondary\":[],\"notes\":[],\"helps\":[{\"message\":\"convert errors explicitly in a failure clause before joining effects\",\"edits\":[]}]}\n{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0401\",\"message\":\"mismatched types\",\"primary\":{\"file\":\"<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.43/probes/r2failure.bnt\",\"start\":{\"line\":6,\"column\":28,\"offset\":262},\"end\":{\"line\":8,\"column\":13,\"offset\":336},\"label\":\"expected `function() -> Unit uses Failure.Fail[Integer]`, found `function() -> Unit uses Failure.Fail[Integer{v | v = 0}]`\"},\"secondary\":[],\"notes\":[],\"helps\":[]}\n"
+    },
+    "after": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0474\",\"message\":\"the refinement condition is not satisfied\",\"primary\":{\"file\":\"<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.43/probes/r2failure.bnt\",\"start\":{\"line\":6,\"column\":13,\"offset\":247},\"end\":{\"line\":8,\"column\":14,\"offset\":337},\"label\":\"\"},\"secondary\":[],\"notes\":[\"the refinement of a parameter of the result's function type depends on a call argument, so it cannot be moved outside the call\"],\"helps\":[]}\n"
+    }
+  },
+  "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.43/probes/r2n.bnt": {
+    "before": {
+      "exit": 3,
+      "stdout": "",
+      "stderr": "{\"kind\":\"internal\",\"severity\":\"error\",\"code\":null,\"message\":\"internal compiler error\",\"primary\":null,\"secondary\":[],\"notes\":[\"benitoite 0.0.13\",\"the error occurred in the check stage\",\"refine obligation query failed: IllSorted(UnboundVar(ArgSlot { call: NodeId(48), index: 0 }))\",\"this is a bug in the implementation; please report it with the script that caused it, after removing any secrets\"],\"helps\":[]}\n"
+    },
+    "after": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0474\",\"message\":\"the refinement condition is not satisfied\",\"primary\":{\"file\":\"<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.43/probes/r2n.bnt\",\"start\":{\"line\":16,\"column\":11,\"offset\":310},\"end\":{\"line\":16,\"column\":18,\"offset\":317},\"label\":\"\"},\"secondary\":[],\"notes\":[],\"helps\":[]}\n"
+    }
+  },
+  "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.43/probes/r2valuefree.bnt": {
+    "before": {
+      "exit": 3,
+      "stdout": "",
+      "stderr": "{\"kind\":\"internal\",\"severity\":\"error\",\"code\":null,\"message\":\"internal compiler error\",\"primary\":null,\"secondary\":[],\"notes\":[\"benitoite 0.0.13\",\"the error occurred in the check stage\",\"refine obligation query failed: IllSorted(UnboundVar(ArgSlot { call: NodeId(50), index: 0 }))\",\"this is a bug in the implementation; please report it with the script that caused it, after removing any secrets\"],\"helps\":[]}\n"
+    },
+    "after": {
+      "exit": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0474\",\"message\":\"the refinement condition is not satisfied\",\"primary\":{\"file\":\"<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.43/probes/r2valuefree.bnt\",\"start\":{\"line\":16,\"column\":11,\"offset\":310},\"end\":{\"line\":16,\"column\":34,\"offset\":333},\"label\":\"\"},\"secondary\":[],\"notes\":[],\"helps\":[]}\n"
+    }
+  }
+}

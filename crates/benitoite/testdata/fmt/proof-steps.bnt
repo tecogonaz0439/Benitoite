@@ -1,0 +1,23 @@
+// 06-03「Inter-token spacing」: 属性の `@` と引数の並びの `(` の後に空白を置かない
+@proofSteps( 1 )
+function smallest()->Unit
+ ()
+end function
+@proofSteps(1_000)
+function underscored()->Unit
+ ()
+end function
+@proofSteps(200000u64)
+function suffixed()->Unit
+ ()
+end function
+@proofSteps(1_000s32)
+public function exported()->Unit
+ ()
+end function
+@proofSteps(
+ 5000
+)
+function wrapped()->Unit
+ ()
+end function

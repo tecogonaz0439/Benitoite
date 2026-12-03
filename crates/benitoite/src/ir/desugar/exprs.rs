@@ -1,18 +1,34 @@
-//! 表層の式とブロックをコア計算に移す（設計書 01-12「表層からの脱糖」「初回リリース版の拡張」）。
+//! 表層の式とブロックをコア計算に移す（設計書 01-12「Desugaring from the surface language」「First-release extensions」）。
 use super::*;
 
 enum Callee<'a> {
+    /// 束縛せずに頭とする名前（関数・組込み・欄・操作・生成判定関数）と、その辞書。
     Value(CoreVal, Vec<DictVal>),
+    /// 先に評価して束縛した頭（Lean の `directCallee` が `none` を返す頭）。
+    Bound(CoreVal),
+    Refine(Box<(CoreVal, Vec<CoreVal>)>),
     Ctor {
         adt: BindingId,
         tag: u32,
         tys: Vec<Ty>,
         ret: Ty,
     },
-    Method(&'a ast::NameExpr),
+    Method(&'a ast::NameExpr, NodeId),
 }
 
-// 穴の値参照だけは計算の束縛を作らない（設計書 02-06「脱糖」）。
+impl Callee<'_> {
+    /// 値の引数を束縛せずに渡す頭か。Lean の `S/Desugar.lean` の `directCallee` が `some` を返す
+    /// 頭（束縛しない名前・辞書付きの関数・メソッド・操作）に当たる。構成子の呼び出しは Lean では
+    /// 別の式（`conCall`）であり、全ての引数を束縛するので含めない（設計書 01-12「Calls」）。
+    fn keeps_values(&self) -> bool {
+        match self {
+            Callee::Value(..) | Callee::Refine(_) | Callee::Method(..) => true,
+            Callee::Bound(_) | Callee::Ctor { .. } => false,
+        }
+    }
+}
+
+// 穴の値参照だけは計算の束縛を作らない（設計書 02-06「Desugaring」）。
 enum ArgPlan<C> {
     Direct(Val<C>),
     Evaluate(C),
@@ -40,7 +56,7 @@ enum StatementWrap {
 }
 
 impl State<'_> {
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     pub(super) fn expr(
         &mut self,
@@ -73,7 +89,7 @@ impl State<'_> {
         }
     }
 
-    /// 01-12「名前とリテラル」のリテラルと直接の負のリテラルの行。字面は読み直さない。
+    /// 01-12「Names and literals」のリテラルと直接の負のリテラルの行。字面は読み直さない。
     fn literal(&self, node: NodeId, span: Span) -> Result<Comp, InternalError> {
         let c = self
             .types
@@ -86,8 +102,8 @@ impl State<'_> {
             span,
         )))
     }
-    /// 01-12「名前とリテラル」の `(e)` の行。
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    /// 01-12「Names and literals」の `(e)` の行。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn parenthesized(
         &mut self,
@@ -97,9 +113,12 @@ impl State<'_> {
         self.expr(&e.inner, position)
     }
 
-    /// 01-12「名前とリテラル」の局所・関数・組み込み・構成子の名前の各行。
+    /// 01-12「Names and literals」の局所・関数・組み込み・構成子の名前の各行。
     /// 初回リリース版の定数・操作・辞書を必要とする名前も、束縛の種類で分ける。
     fn name_expr(&mut self, n: &ast::NameExpr) -> Result<Comp, InternalError> {
+        if self.is_refinement_check(n.id) {
+            return self.refinement_check_lambda(n);
+        }
         let id = self.reference(n.id)?;
         let kind = self.binding(id)?.kind;
         match kind {
@@ -112,7 +131,7 @@ impl State<'_> {
             }
             BindingKind::Const => Ok(returned(value(
                 ValKind::ConstRef(id),
-                self.declared(id)?.ret.clone(),
+                super::decls::erase_scheme(self.declared(id)?.clone()).ret,
                 n.span,
             ))),
             BindingKind::Method { .. } => self.dictionary_lambda(n),
@@ -127,6 +146,11 @@ impl State<'_> {
             | BindingKind::Op { .. } => Ok(returned(self.direct_name(n)?)),
             BindingKind::Ctor { data, tag } => self.constructor_name(n, id, data, tag),
             BindingKind::Record => self.constructor_name(n, id, id, 0),
+            BindingKind::Tester { .. } => {
+                let mut value = self.direct_name(n)?;
+                value.ty = value.ty.erase_refinements();
+                Ok(returned(value))
+            }
             BindingKind::ImplFn { .. }
             | BindingKind::Data
             | BindingKind::BuiltinType(_)
@@ -138,7 +162,9 @@ impl State<'_> {
             | BindingKind::Module(_)
             | BindingKind::NamespaceRoot
             | BindingKind::TypeParam { .. }
-            | BindingKind::EffectVar { .. } => Err(error(format!(
+            | BindingKind::RangeParam { .. }
+            | BindingKind::EffectVar { .. }
+            | BindingKind::RefinementBinder => Err(error(format!(
                 "invalid value binding for {:?}: {kind:?}",
                 n.id
             ))),
@@ -146,32 +172,155 @@ impl State<'_> {
     }
 
     pub(super) fn direct_name(&self, n: &ast::NameExpr) -> Result<CoreVal, InternalError> {
+        self.direct_name_at(n, None)
+    }
+
+    /// 名前の式（直接の呼び出しの頭なら、その呼び出しの式）が記録した範囲の列。
+    /// 値の参照は名前の式の鍵、直接の呼び出しは呼び出しの式の鍵である
+    /// （設計書 02-05「Representation of types and effects」）。範囲パラメータを宣言した束縛で
+    /// 列が無ければ、型検査の出力と脱糖の前提が食い違っている。
+    pub(super) fn range_arguments(
+        &self,
+        n: &ast::NameExpr,
+        call: Option<NodeId>,
+        binding: BindingId,
+    ) -> Result<Vec<crate::types::builtin::RangeIndex>, InternalError> {
+        let accepted = call
+            .and_then(|call| self.types.call_ranges.get(call))
+            .or_else(|| self.types.call_ranges.get(n.id))
+            .cloned();
+        let declared = self
+            .types
+            .range_signatures
+            .get(binding)
+            .is_some_and(|signature| signature.range_count() > 0);
+        match accepted {
+            Some(ranges) => Ok(ranges),
+            None if declared => Err(error(format!(
+                "missing accepted call ranges for {:?}",
+                n.id
+            ))),
+            None => Ok(Vec::new()),
+        }
+    }
+
+    fn direct_name_at(
+        &self,
+        n: &ast::NameExpr,
+        call: Option<NodeId>,
+    ) -> Result<CoreVal, InternalError> {
         let id = self.reference(n.id)?;
         let args = self.targs(n.id, id)?;
-        let ty = self.ty(n.id)?;
+        // 頭は篩を残した型の引数を持ち、値の型は芯の引数で代入する（設計書 02-06「Core IR」）。
+        let erased = args.erase_refinements();
         let mut result = match self.binding(id)?.kind {
-            BindingKind::Fn | BindingKind::Field { .. } => Ok(value(
-                ValKind::TopFn {
-                    def: id,
-                    targs: args,
-                },
-                ty,
-                n.span,
-            )),
-            BindingKind::BuiltinFn(b) => self.builtin(b, Some(id), None, args, n.span),
+            BindingKind::Fn | BindingKind::Field { .. } => {
+                let ranges = match call {
+                    Some(call) => {
+                        let ranges = self
+                            .types
+                            .call_ranges
+                            .get(call)
+                            .or_else(|| self.types.call_ranges.get(n.id))
+                            .cloned();
+                        match ranges {
+                            Some(ranges) => ranges,
+                            None if self
+                                .types
+                                .range_signatures
+                                .get(id)
+                                .is_some_and(|signature| signature.range_count() > 0) =>
+                            {
+                                return Err(error(format!(
+                                    "missing accepted call ranges for {call:?}"
+                                )));
+                            }
+                            None => Vec::new(),
+                        }
+                    }
+                    None => {
+                        let ranges = self.types.call_ranges.get(n.id).cloned();
+                        match ranges {
+                            Some(ranges) => ranges,
+                            None if self
+                                .types
+                                .range_signatures
+                                .get(id)
+                                .is_some_and(|signature| signature.range_count() > 0) =>
+                            {
+                                return Err(error(format!(
+                                    "range function referenced without call ranges at {:?}",
+                                    n.id
+                                )));
+                            }
+                            None => Vec::new(),
+                        }
+                    }
+                };
+                // 範囲は呼び出し先のスキームに先に当て、その後に型引数を代入する。
+                // 型引数の側に残る呼出し元の範囲変数を、呼び出し先の列で読み替えない。
+                let scheme = super::decls::erase_scheme(self.declared(id)?.clone());
+                let scheme = match self.types.range_signatures.get(id) {
+                    Some(signature) => signature
+                        .instantiate_indices_user(&scheme, &ranges, &self.range_kinds)
+                        .ok_or_else(|| error("function reference range instantiation failed"))?,
+                    None => scheme,
+                };
+                let ty = scheme.fn_ty().subst(&erased.tys, &erased.effects);
+                Ok(value(
+                    ValKind::TopFn {
+                        def: id,
+                        targs: args.clone(),
+                        ranges,
+                    },
+                    ty,
+                    n.span,
+                ))
+            }
+            BindingKind::BuiltinFn(b) => self.builtin(b, Some(id), None, args.clone(), n.span),
             BindingKind::Op { .. } => {
                 if let Some(b) = self.resolved.builtin_ops.get(id) {
-                    self.builtin(*b, Some(id), Some(id), args, n.span)
+                    self.builtin(*b, Some(id), Some(id), args.clone(), n.span)
                 } else {
+                    // 操作自身の範囲パラメータは、メソッドと同じく呼び出しの式か
+                    // 名前の式の列で具体化する（設計書 01-06「Typing effect declarations and handlers (first release)」）。
+                    let ranges = self.range_arguments(n, call, id)?;
+                    let scheme = super::decls::erase_scheme(self.declared(id)?.clone());
+                    let scheme = match self.types.range_signatures.get(id) {
+                        Some(signature) => signature
+                            .instantiate_indices_user(&scheme, &ranges, &self.range_kinds)
+                            .ok_or_else(|| {
+                                error("operation reference range instantiation failed")
+                            })?,
+                        None => scheme,
+                    };
+                    let ty = scheme.fn_ty().subst(&erased.tys, &erased.effects);
                     Ok(value(
                         ValKind::Op {
                             op: id,
-                            targs: args,
+                            targs: args.clone(),
+                            ranges,
                         },
                         ty,
                         n.span,
                     ))
                 }
+            }
+            BindingKind::Tester { .. } => {
+                let ty = self
+                    .declared(id)?
+                    .fn_ty()
+                    .subst(&erased.tys, &erased.effects)
+                    .erase_refinements();
+                Ok(value(
+                    ValKind::TopFn {
+                        def: id,
+                        targs: args.clone(),
+                        ranges: Vec::new(),
+                    },
+                    ty,
+                    n.span,
+                ))
             }
             BindingKind::ImplFn { .. }
             | BindingKind::Const
@@ -188,26 +337,58 @@ impl State<'_> {
             | BindingKind::Module(_)
             | BindingKind::NamespaceRoot
             | BindingKind::TypeParam { .. }
+            | BindingKind::RangeParam { .. }
             | BindingKind::EffectVar { .. }
-            | BindingKind::Local(_) => Err(error(format!(
+            | BindingKind::Local(_)
+            | BindingKind::RefinementBinder => Err(error(format!(
                 "invalid bindings kind for direct callee at {:?}",
                 n.id
             ))),
         }?;
-        if let ValKind::Builtin { ranges, .. } = &mut result.kind {
-            *ranges = self
+        if let ValKind::Builtin { id: b, ranges, .. } = &mut result.kind {
+            let accepted = self
                 .types
                 .call_ranges
                 .get(n.id)
-                .cloned()
-                .ok_or_else(|| error(format!("missing accepted call ranges for {:?}", n.id)))?;
+                .or_else(|| call.and_then(|call| self.types.call_ranges.get(call)))
+                .cloned();
+            let has_ranges = crate::builtins::table::builtin_range_signature(*b)
+                .is_some_and(|signature| signature.range_count() > 0);
+            let accepted = match accepted {
+                Some(accepted) => accepted,
+                None if has_ranges => {
+                    return Err(error(format!(
+                        "missing accepted call ranges for {:?}",
+                        n.id
+                    )));
+                }
+                None => Vec::new(),
+            };
+            // 組み込みの参照の型は、列があればその列で名の式の型を具体化し、
+            // 列が無ければ型検査が記録した型を使う。名前の式の型は署名の
+            // 範囲変数を含むことがあるので、列があるときは具体化する。
+            let scheme = super::decls::erase_scheme(self.declared(id)?.clone());
+            let scheme = match self.types.range_signatures.get(id) {
+                Some(signature) => signature
+                    .instantiate_indices(
+                        &scheme,
+                        &accepted,
+                        matches!(self.binding(id)?.kind, BindingKind::Op { .. }),
+                        &self.range_kinds,
+                    )
+                    .ok_or_else(|| error("builtin reference range instantiation failed"))?,
+                None => scheme,
+            };
+            let ty = scheme.fn_ty().subst(&erased.tys, &erased.effects);
+            *ranges = accepted;
+            result.ty = ty;
         }
-        // 名前・型・エフェクトは検査済みの参照の型から保持する（設計書 02-05「出力」）。
-        result.ty = self.ty(n.id)?;
+        // 名前・型・エフェクトは、範囲の列で具体化した参照の型から保つ。
+        // 型検査の名前の式の型は呼び出し先の範囲変数を含むため、上書きしない。
         Ok(result)
     }
 
-    /// 01-12「名前とリテラル」の、構成子を呼ばずに値として使う二つの行。
+    /// 01-12「Names and literals」の、構成子を呼ばずに値として使う二つの行。
     fn constructor_name(
         &mut self,
         n: &ast::NameExpr,
@@ -221,9 +402,10 @@ impl State<'_> {
         let ty = if matches!(ty, Ty::Fn(_)) {
             ty
         } else {
-            self.declared(binding)?
+            let erased = args.erase_refinements();
+            super::decls::erase_scheme(self.declared(binding)?.clone())
                 .fn_ty()
-                .subst(&args.tys, &args.effects)
+                .subst(&erased.tys, &erased.effects)
         };
         let Ty::Fn(f) = ty else {
             return Err(error("constructor scheme is not a function"));
@@ -274,18 +456,24 @@ impl State<'_> {
         callee: &'e ast::Expr,
         pending: &mut Vec<(Var, Comp)>,
         span: Span,
+        call: NodeId,
     ) -> Result<Callee<'e>, InternalError> {
         // 標準 raise は表層の専用値であり、普通の操作名の直接呼び出しと
-        // 区別して先に値へ束縛する（設計書 01-12「型付きの失敗の表層検査」）。
+        // 区別して先に値へ束縛する（設計書 01-12「Surface checking of typed failure」）。
         if let ast::Expr::Name(n) = callee
-            && self.resolved.refs.get(n.id).copied()
-                != self.resolved.stdlib("Benitoite.Failure.raise")
+            && self.resolved.refs.get(n.id).copied() != self.failure_raise_binding
         {
+            if self.is_refinement_check(n.id) {
+                return Ok(Callee::Refine(Box::new(self.refinement_check(n)?)));
+            }
             let id = self.reference(n.id)?;
             match self.binding(id)?.kind {
                 BindingKind::Ctor { data, tag } => {
                     let args = self.targs(n.id, id)?;
-                    let Ty::Fn(f) = self.declared(id)?.fn_ty().subst(&args.tys, &args.effects)
+                    let erased = args.erase_refinements();
+                    let Ty::Fn(f) = super::decls::erase_scheme(self.declared(id)?.clone())
+                        .fn_ty()
+                        .subst(&erased.tys, &erased.effects)
                     else {
                         return Err(error("constructor scheme is not a function"));
                     };
@@ -296,15 +484,20 @@ impl State<'_> {
                         ret: f.ret,
                     });
                 }
-                BindingKind::Method { .. } => return Ok(Callee::Method(n)),
+                BindingKind::Method { .. } => return Ok(Callee::Method(n, call)),
                 BindingKind::Fn
                 | BindingKind::BuiltinFn(_)
                 | BindingKind::Field { .. }
                 | BindingKind::Op { .. } => {
                     return Ok(Callee::Value(
-                        self.direct_name(n)?,
+                        self.direct_name_at(n, Some(call))?,
                         self.name_dicts(n, id, span)?,
                     ));
+                }
+                BindingKind::Tester { .. } => {
+                    let mut value = self.direct_name(n)?;
+                    value.ty = value.ty.erase_refinements();
+                    return Ok(Callee::Value(value, self.name_dicts(n, id, span)?));
                 }
                 BindingKind::Local(_)
                 | BindingKind::Const
@@ -320,10 +513,12 @@ impl State<'_> {
                 | BindingKind::Module(_)
                 | BindingKind::NamespaceRoot
                 | BindingKind::TypeParam { .. }
-                | BindingKind::EffectVar { .. } => {}
+                | BindingKind::RangeParam { .. }
+                | BindingKind::EffectVar { .. }
+                | BindingKind::RefinementBinder => {}
             }
         }
-        Ok(Callee::Value(self.eval(callee, pending)?, vec![]))
+        Ok(Callee::Bound(self.eval(callee, pending)?))
     }
     fn invoke(
         &self,
@@ -333,6 +528,13 @@ impl State<'_> {
     ) -> Result<Comp, InternalError> {
         match callee {
             Callee::Value(func, dicts) => app(func, dicts, args, span),
+            Callee::Bound(func) => app(func, vec![], args, span),
+            Callee::Refine(call) => {
+                let (func, hidden) = *call;
+                let mut args = args;
+                args.extend(hidden);
+                app(func, vec![], args, span)
+            }
             Callee::Ctor { adt, tag, tys, ret } => Ok(returned(value(
                 ValKind::Ctor {
                     adt,
@@ -343,12 +545,12 @@ impl State<'_> {
                 ret,
                 span,
             ))),
-            Callee::Method(n) => self.method(n, args, span),
+            Callee::Method(n, call) => self.method(n, Some(call), args, span),
         }
     }
 
-    /// 01-12「呼び出し」の構成子とそのほかの呼び出しの行。展開後の呼び出しもここを通す。
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    /// 01-12「Calls」の構成子とそのほかの呼び出しの行。展開後の呼び出しもここを通す。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn call(
         &mut self,
@@ -364,20 +566,167 @@ impl State<'_> {
             return self.placeholder(e, span);
         }
         let mut pending = vec![];
-        let callee = self.prepare(&e.callee, &mut pending, span)?;
-        let mut source = vec![];
+        let callee = self.prepare(&e.callee, &mut pending, span, e.id)?;
+        // 直接の頭の呼び出しは、値の引数を束縛せずに元の値のまま渡し、値でない引数だけを
+        // 書いた順に一度ずつ束縛する。パイプの挿入値を持つ呼び出しと、束縛した頭・構成子の
+        // 呼び出しは、全ての引数を書いた順に束縛する（設計書 01-12「Calls」、Lean の
+        // `desugarCall` と、パイプの `callComp`・構成子の `conCall`）。値の評価は効果を持たない
+        // ので、評価の順と回数は変わらない。
+        let keeps_values = inserted.is_none() && callee.keeps_values();
+        // 計画の目標型は既に閉じているため、入れ子の検査も元の位置で評価する
+        // （設計書 02-06「Desugaring」）。値の保存と宣言順の配置は通常の呼び出しと共通である。
+        let mut source = Vec::with_capacity(e.args.len());
         for arg in &e.args {
-            let Some(arg) = arg.expr() else {
-                return Err(error("unexpanded placeholder"));
-            };
-            source.push(self.eval(arg, &mut pending)?);
+            let arg = arg.expr().ok_or_else(|| error("unexpanded placeholder"))?;
+            source.push(if keeps_values {
+                self.direct_argument(arg, &mut pending)?
+            } else {
+                self.eval(arg, &mut pending)?
+            });
         }
         let args = planned_arguments(&plan, inserted, source)?;
         Ok(finish(pending, self.invoke(callee, args, span)?, span))
     }
 
-    /// 対応表は検査済みの出力であり、欠落や不正を位置指定で補わない（設計書 02-06「脱糖」）。
-    fn call_plan(
+    /// 直接の頭の呼び出しの一つの引数。値の式（Lean の `S/Desugar.lean` の `Expr.valueOf?`）は
+    /// 束縛せずにその値を返し、ほかの式は束縛する（設計書 01-12「Calls」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
+    #[inline(never)]
+    fn direct_argument(
+        &mut self,
+        e: &ast::Expr,
+        pending: &mut Vec<(Var, Comp)>,
+    ) -> Result<CoreVal, InternalError> {
+        if let Some(value) = self.argument_list_value(e)? {
+            return Ok(value);
+        }
+        let is_value = self.value_expression(e)?;
+        let comp = self.expr(e, Position::Other)?;
+        if !is_value {
+            return bind(self, comp, pending);
+        }
+        // 値の式は値を返す計算に移る。違う形なら脱糖の不具合として止める。
+        let CompKind::Return(value) = comp.kind else {
+            return Err(error("value argument does not desugar to a value"));
+        };
+        Ok(value)
+    }
+
+    /// 引数の位置だけで、値だけを並べたリストを束縛せず渡す。通常のリスト式は
+    /// 要素を一度ずつ束縛する既存の脱糖を保つ（設計書 01-12「Calls」）。
+    #[inline(never)]
+    fn argument_list_value(
+        &mut self,
+        mut expression: &ast::Expr,
+    ) -> Result<Option<CoreVal>, InternalError> {
+        while let ast::Expr::Paren(paren) = expression {
+            expression = &paren.inner;
+        }
+        let ast::Expr::List(list) = expression else {
+            return Ok(None);
+        };
+        for element in &list.elems {
+            let ast::ListElem::Expr(element) = element else {
+                return Ok(None);
+            };
+            if !self.value_expression(element)? {
+                return Ok(None);
+            }
+        }
+        let mut values = Vec::with_capacity(list.elems.len());
+        for element in &list.elems {
+            let ast::ListElem::Expr(element) = element else {
+                return Err(error("value list contains a spread"));
+            };
+            let comp = self.expr(element, Position::Other)?;
+            let CompKind::Return(value) = comp.kind else {
+                return Err(error("value list element does not desugar to a value"));
+            };
+            values.push(value);
+        }
+        let ty = self.ty(list.id)?;
+        if !matches!(ty.base(), Ty::Con(TyCon::Builtin(builtin), arguments, _) if *builtin == BuiltinTypeId::LIST && arguments.len() == 1)
+        {
+            return Err(error("list argument type expected"));
+        }
+        Ok(Some(value(ValKind::List(values), ty, list.span)))
+    }
+
+    /// 式が Lean の `Expr.valueOf?` の値の式か。局所の名前・リテラル・直接の負のリテラル・`()`・
+    /// 引数の無い構成子に限る。括弧は中の値として読む。
+    /// 構成子の名前は、脱糖が引数の無い構成子の値を返したときだけ値の式とする（引数を持つ
+    /// 構成子はラムダであり、Lean の `conValue` に当たる）。
+    fn value_expression(&self, mut e: &ast::Expr) -> Result<bool, InternalError> {
+        while let ast::Expr::Paren(paren) = e {
+            e = &paren.inner;
+        }
+        Ok(match e {
+            ast::Expr::Lit(_) | ast::Expr::Unit(_) => true,
+            ast::Expr::Unary(u) => {
+                u.op == ast::UnOp::Neg
+                    && matches!(
+                        self.types.lit_values.get(u.id),
+                        Some(
+                            ConstValue::Integer(_)
+                                | ConstValue::Integer8(_)
+                                | ConstValue::Integer16(_)
+                                | ConstValue::Integer32(_)
+                                | ConstValue::Float(_)
+                                | ConstValue::Float32(_)
+                                | ConstValue::Decimal(_)
+                        )
+                    )
+            }
+            ast::Expr::Name(n) => match self.binding(self.reference(n.id)?)?.kind {
+                BindingKind::Local(_) => true,
+                BindingKind::Ctor { .. } | BindingKind::Record => {
+                    self.declared(self.reference(n.id)?)?.params.is_empty()
+                }
+                BindingKind::Fn
+                | BindingKind::BuiltinFn(_)
+                | BindingKind::ImplFn { .. }
+                | BindingKind::Const
+                | BindingKind::Data
+                | BindingKind::BuiltinType(_)
+                | BindingKind::Alias
+                | BindingKind::ExternalType
+                | BindingKind::Field { .. }
+                | BindingKind::Tester { .. }
+                | BindingKind::Trait
+                | BindingKind::Method { .. }
+                | BindingKind::Effect
+                | BindingKind::BuiltinEffect(_)
+                | BindingKind::Op { .. }
+                | BindingKind::Module(_)
+                | BindingKind::NamespaceRoot
+                | BindingKind::TypeParam { .. }
+                | BindingKind::EffectVar { .. }
+                | BindingKind::RangeParam { .. }
+                | BindingKind::RefinementBinder => false,
+            },
+            ast::Expr::Interp(_)
+            | ast::Expr::Paren(_)
+            | ast::Expr::List(_)
+            | ast::Expr::Call(_)
+            | ast::Expr::Record(_)
+            | ast::Expr::Binary(_)
+            | ast::Expr::Pipe(_)
+            | ast::Expr::If(_)
+            | ast::Expr::Match(_)
+            | ast::Expr::Lambda(_)
+            | ast::Expr::Return(_)
+            | ast::Expr::Try(_)
+            | ast::Expr::Block(_)
+            | ast::Expr::Lazy(_)
+            | ast::Expr::With(_)
+            | ast::Expr::Handle(_)
+            | ast::Expr::Resume(_)
+            | ast::Expr::Error(_) => false,
+        })
+    }
+
+    /// 対応表は検査済みの出力であり、欠落や不正を位置指定で補わない（設計書 02-06「Desugaring」）。
+    pub(super) fn call_plan(
         &self,
         e: &ast::CallExpr,
         inserted: bool,
@@ -429,7 +778,7 @@ impl State<'_> {
         Ok(plan.clone())
     }
 
-    /// 01-12「呼び出し」の前段にあるプレースホルダの展開（設計書 01-02「部分適用のプレースホルダ」）。
+    /// 01-12「Calls」の前段にあるプレースホルダの展開（設計書 01-02「Placeholders for partial application」）。
     fn placeholder(&mut self, e: &ast::CallExpr, span: Span) -> Result<Comp, InternalError> {
         let plan = self.call_plan(e, false)?;
         let id = self.body_id()?;
@@ -450,7 +799,7 @@ impl State<'_> {
         let body = (|| {
             let mut parameters = params.iter();
             let mut pending = vec![];
-            let callee = self.prepare(&e.callee, &mut pending, span)?;
+            let callee = self.prepare(&e.callee, &mut pending, span, e.id)?;
             let mut args = vec![];
             for arg in &e.args {
                 args.push(if let Some(e) = arg.expr() {
@@ -487,6 +836,15 @@ impl State<'_> {
             ValKind::Lambda(Box::new(Lambda {
                 param_names: match &ty {
                     Ty::Fn(f) => f.param_names.clone(),
+                    // ラムダの型の基が関数なら、同じ引数名を使う。
+                    Ty::Refined(r) => match r.base() {
+                        Ty::Fn(f) => f.param_names.clone(),
+                        Ty::Con(..)
+                        | Ty::Param(_)
+                        | Ty::App(..)
+                        | Ty::Rigid { .. }
+                        | Ty::Refined(_) => Vec::new(),
+                    },
                     Ty::Con(..) | Ty::Param(_) | Ty::App(..) | Ty::Rigid { .. } => Vec::new(),
                 },
                 id,
@@ -513,8 +871,8 @@ impl State<'_> {
             .collect()
     }
 
-    /// 01-12「呼び出し」のパイプの行。左辺を先に一度だけ評価する。
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    /// 01-12「Calls」のパイプの行。左辺を先に一度だけ評価する。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn pipe(&mut self, p: &ast::PipeExpr) -> Result<Comp, InternalError> {
         let mut pending = vec![];
@@ -524,14 +882,14 @@ impl State<'_> {
         {
             self.call(c, Some(left), p.span)?
         } else {
-            let callee = self.prepare(&p.rhs, &mut pending, p.span)?;
+            let callee = self.prepare(&p.rhs, &mut pending, p.span, p.id)?;
             self.invoke(callee, vec![left], p.span)?
         };
         Ok(finish(pending, body, p.span))
     }
 
-    /// 01-12「演算子」の二項演算の行、および `and`・`or` の二つの行。
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    /// 01-12「Operators」の二項演算の行、および `and`・`or` の二つの行。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn binary(&mut self, e: &ast::BinaryExpr, position: Position) -> Result<Comp, InternalError> {
         let mut pending = vec![];
@@ -550,7 +908,7 @@ impl State<'_> {
         }
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn finish_logic_binary(
         &self,
@@ -569,7 +927,7 @@ impl State<'_> {
         Ok(finish(pending, body, e.span))
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn finish_strict_binary(
         &self,
@@ -587,6 +945,9 @@ impl State<'_> {
             ast::BinOp::Eq | ast::BinOp::Ne => (
                 table::equality_builtin(e.op == ast::BinOp::Ne)
                     .ok_or_else(|| error("missing equality_builtin"))?,
+                // 型の引数 T は、明示の型の引数と同じく篩とともに写す。芯にすると、Set の要素・
+                // Map のキーなど不変の位置に篩を持つオペランドが `eq[T]` の引数に適合しない
+                // （設計書 02-06「Core IR」）。下位 IR へ移すときに芯へ戻る（同「Passing lower IR to code generation」）。
                 vec![TypeArg::Ty(operand.clone())],
             ),
             ast::BinOp::Add
@@ -633,8 +994,8 @@ impl State<'_> {
         Ok(finish(pending, body, e.span))
     }
 
-    /// 01-12「演算子」の `-e` と `not e` の二つの行。直接の負のリテラルは定数にする。
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    /// 01-12「Operators」の `-e` と `not e` の二つの行。直接の負のリテラルは定数にする。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn unary(&mut self, e: &ast::UnaryExpr) -> Result<Comp, InternalError> {
         if self.types.lit_values.get(e.id).is_some() {
@@ -645,7 +1006,7 @@ impl State<'_> {
         self.finish_unary(e, pending, operand)
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn finish_unary(
         &self,
@@ -680,8 +1041,8 @@ impl State<'_> {
         Ok(finish(pending, body, e.span))
     }
 
-    /// 01-12「リスト、ラムダ、条件分岐、match」のラムダの行。
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    /// 01-12「Lists, lambdas, conditionals, and match」のラムダの行。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn lambda(&mut self, e: &ast::LambdaExpr) -> Result<Comp, InternalError> {
         let id = self.body_id()?;
@@ -715,6 +1076,15 @@ impl State<'_> {
             ValKind::Lambda(Box::new(Lambda {
                 param_names: match &ty {
                     Ty::Fn(f) => f.param_names.clone(),
+                    // ラムダの型の基が関数なら、同じ引数名を使う。
+                    Ty::Refined(r) => match r.base() {
+                        Ty::Fn(f) => f.param_names.clone(),
+                        Ty::Con(..)
+                        | Ty::Param(_)
+                        | Ty::App(..)
+                        | Ty::Rigid { .. }
+                        | Ty::Refined(_) => Vec::new(),
+                    },
                     Ty::Con(..) | Ty::Param(_) | Ty::App(..) | Ty::Rigid { .. } => Vec::new(),
                 },
                 id,
@@ -727,12 +1097,12 @@ impl State<'_> {
         )))
     }
 
-    /// 01-12「リスト、ラムダ、条件分岐、match」の `if`・`else if`・`else` なしの三つの行。
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    /// 01-12「Lists, lambdas, conditionals, and match」の `if`・`else if`・`else` なしの三つの行。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn if_expr(&mut self, e: &ast::IfExpr, position: Position) -> Result<Comp, InternalError> {
         // else if は同じ順に条件と then を下ろし、型を取って包む順も逆順のまま保つ
-        // （設計書 01-12「リスト、ラムダ、条件分岐、match」、02-01「関数の呼び出しと処理系のスタック」）。
+        // （設計書 01-12「Lists, lambdas, conditionals, and match」、02-01「Function calls and the language implementation stack」）。
         let mut current = e;
         let mut branches = Vec::new();
         let mut body = loop {
@@ -753,7 +1123,7 @@ impl State<'_> {
         Ok(body)
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn finish_if(
         span: Span,
@@ -770,8 +1140,8 @@ impl State<'_> {
         )
     }
 
-    /// 01-12「ブロック」の空・最後の式・式文・束縛の文の各行。
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    /// 01-12「Blocks」の空・最後の式・式文・束縛の文の各行。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     pub(super) fn block(
         &mut self,
@@ -781,7 +1151,7 @@ impl State<'_> {
         self.statements(&block.stmts, block.span, position)
     }
     // 一つの式だけのブロックでは文の組み立ての枠を積まない
-    // （設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // （設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn statements(
         &mut self,
@@ -796,7 +1166,7 @@ impl State<'_> {
     }
 
     // 文を順に下ろして番号と誤りの順を保ち、続きを逆順に包むことで文の数に比例する再帰を避ける
-    // （設計書 01-12「ブロック」、02-01「関数の呼び出しと処理系のスタック」）。
+    // （設計書 01-12「Blocks」、02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn statement_sequence(
         &mut self,
@@ -827,7 +1197,7 @@ impl State<'_> {
         Ok(body)
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn binding_stmt(&mut self, b: &ast::BindStmt) -> Result<StatementWrap, InternalError> {
         if let Some(decl) = self.types.builders.get(b.id).cloned() {
@@ -840,7 +1210,7 @@ impl State<'_> {
         self.binding_wrap(b, bound)
     }
 
-    // パターンと変数の作成を値の式の再帰から分ける（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // パターンと変数の作成を値の式の再帰から分ける（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn binding_wrap(
         &mut self,
@@ -879,7 +1249,7 @@ impl State<'_> {
     }
 
     // 本体の型とエフェクトは包む時点で取り、再帰していたときと同じ IR を作る
-    // （設計書 01-12「ブロック」、02-01「関数の呼び出しと処理系のスタック」）。
+    // （設計書 01-12「Blocks」、02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn finish_statement(wrapper: StatementWrap, body: Comp) -> Comp {
         match wrapper {
@@ -944,8 +1314,8 @@ impl State<'_> {
         ))
     }
 
-    /// 01-12「リスト、ラムダ、条件分岐、match」のリスト、および「リストの展開」の行。
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    /// 01-12「Lists, lambdas, conditionals, and match」のリスト、および 01-12「List spread」の行。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn list(&mut self, e: &ast::ListExpr) -> Result<Comp, InternalError> {
         let ty = self.ty(e.id)?;
@@ -994,7 +1364,7 @@ impl State<'_> {
         )
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn finish_list(
         &mut self,
@@ -1014,7 +1384,7 @@ impl State<'_> {
                 .resolved
                 .stdlib("Benitoite.List.concatenate")
                 .ok_or_else(|| error("missing stdlib List.concatenate"))?;
-            let scheme = self.declared(binding)?;
+            let scheme = super::decls::erase_scheme(self.declared(binding)?.clone());
             let args = TypeArgs {
                 tys: vec![TypeArg::Ty(elem)],
                 effects: vec![EffectSet::empty(); scheme.effect_params.len()],
@@ -1024,6 +1394,7 @@ impl State<'_> {
                     ValKind::TopFn {
                         def: binding,
                         targs: args.clone(),
+                        ranges: Vec::new(),
                     },
                     scheme.fn_ty().subst(&args.tys, &args.effects),
                     e.span,
@@ -1038,6 +1409,7 @@ impl State<'_> {
                 | BindingKind::Record
                 | BindingKind::Field { .. }
                 | BindingKind::Ctor { .. }
+                | BindingKind::Tester { .. }
                 | BindingKind::Trait
                 | BindingKind::Method { .. }
                 | BindingKind::Effect
@@ -1046,8 +1418,10 @@ impl State<'_> {
                 | BindingKind::Module(_)
                 | BindingKind::NamespaceRoot
                 | BindingKind::TypeParam { .. }
+                | BindingKind::RangeParam { .. }
                 | BindingKind::EffectVar { .. }
-                | BindingKind::Local(_) => {
+                | BindingKind::Local(_)
+                | BindingKind::RefinementBinder => {
                     return Err(error(format!(
                         "invalid stdlib List.concatenate binding at {:?}",
                         e.id
@@ -1084,14 +1458,21 @@ impl State<'_> {
         Ok(finish(pending, body, e.span))
     }
 
-    /// 01-12「レコード」の構築と更新の二つの行。式を評価した後、宣言の順に値を並べる。
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    /// 01-12「Records」の構築と更新の二つの行。式を評価した後、宣言の順に値を並べる。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn record(&mut self, e: &ast::RecordExpr) -> Result<Comp, InternalError> {
         let adt = self.reference(e.id)?;
         let ty = self.ty(e.id)?;
+        // 構成子の型の引数は、呼び出しの型の引数と同じく型検査の篩を残す。更新では
+        // 元の値の型の引数を使う（設計書 02-06「Core IR」）。
         let tys = if let Some(base) = &e.base {
-            let Ty::Con(TyCon::Adt(a), tys, _) = self.ty(base.id())? else {
+            let base_ty = self
+                .types
+                .expr_types
+                .get(base.id())
+                .ok_or_else(|| error(format!("missing expr_types for {:?}", base.id())))?;
+            let Ty::Con(TyCon::Adt(a), tys, _) = base_ty.base().clone() else {
                 return Err(error("record base type expected"));
             };
             if a != adt {
@@ -1177,8 +1558,8 @@ impl State<'_> {
         Ok(finish(pending, body, e.span))
     }
 
-    /// 01-12「文字列補間」の行。式の評価を先に終え、変換と連結を左から行う。
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    /// 01-12「String interpolation」の行。式の評価を先に終え、変換と連結を左から行う。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn interpolation(&mut self, e: &ast::InterpExpr) -> Result<Comp, InternalError> {
         let mut pending = vec![];
@@ -1292,6 +1673,8 @@ fn value_types(args: &TypeArgs) -> Result<Vec<Ty>, InternalError> {
 fn basic_id(ty: &Ty) -> Result<BuiltinTypeId, InternalError> {
     match ty {
         Ty::Con(TyCon::Builtin(b), args, _) if args.is_empty() => Ok(*b),
+        // 篩は基の型の番号を変えない。
+        Ty::Refined(r) => basic_id(r.base()),
         Ty::Con(_, _, _) | Ty::Fn(_) | Ty::Param(_) | Ty::App(_, _) | Ty::Rigid { .. } => {
             Err(error(format!("basic type expected: {ty:?}")))
         }
@@ -1325,7 +1708,7 @@ fn branching(cond: CoreVal, then_branch: Comp, else_branch: Comp, ty: Ty, origin
 }
 
 /// 式はすでにソース順に束縛してあり、ここで並べるのは保存した値の参照だけである。
-fn planned_arguments(
+pub(super) fn planned_arguments(
     plan: &crate::typeck::CallPlan,
     inserted: Option<CoreVal>,
     source: Vec<CoreVal>,

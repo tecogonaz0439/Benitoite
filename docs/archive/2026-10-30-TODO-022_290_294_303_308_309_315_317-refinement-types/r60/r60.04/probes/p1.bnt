@@ -1,0 +1,6 @@
+function f(x: Integer, y: Integer{v | 1152921504606846977 * x + v <= 0 and v - 1152921504606846975 * x <= -1}) -> Integer{v | v = 0}
+  return y
+end function
+function main() -> Unit
+  ()
+end function

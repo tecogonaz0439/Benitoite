@@ -1,0 +1,20 @@
+import Benitoite.Unofficial.IO.Console
+function show(a: Integer, b: Integer{v | a < v}) -> Unit uses Console.Write
+  Console.writeLine("${Integer.toString(a)} < ${Integer.toString(b)}")
+end function
+function needPositive(n: Integer{v | 0 < v}) -> Unit uses Console.Write
+  Console.writeLine("pos ${Integer.toString(n)}")
+end function
+function lt(a: Integer, b: Integer{v | a < v}) -> Unit uses Console.Write
+  ()
+end function
+function pick(a: Integer, b: Integer) -> Integer{v | v = b}
+  return b
+end function
+function g() -> Integer
+  return 5
+end function
+function main() -> Unit uses Console.Write
+  bind h <- lt(a: _, b: _)
+  h(a: 5, b: 1)
+end function

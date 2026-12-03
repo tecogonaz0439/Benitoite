@@ -1,5 +1,5 @@
 //! VM の契約を、バイトコードの組み立てと本番のヒープ・組み込みの表をつないで確かめる
-//! （設計書 02-08「実行の手順」）。
+//! （設計書 02-08「Execution procedure」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(
     clippy::unwrap_used,
@@ -31,6 +31,15 @@ mod verification_tests;
 
 fn io() -> TestIo {
     TestIo::new(RunInput {
+        path_env: crate::types::scope::expr::PathEnv::new(
+            crate::types::scope::Path::parse("/scripts").unwrap(),
+            crate::types::scope::Path::parse("/work").unwrap(),
+            Some(crate::types::scope::Path::parse("/home").unwrap()),
+            None,
+            None,
+            None,
+        )
+        .unwrap(),
         arguments: vec![],
         working_directory: "/".into(),
         script_directory: "/".into(),
@@ -466,7 +475,7 @@ fn heap_constants_keep_identity_when_only_the_cache_roots_them() {
             .unwrap()
             .op(Opcode::Io, 4, u16::try_from(pause.0).unwrap(), 0);
         // 要求を返す前にも整理する。最初の観察までは二つの値を生存させ、
-        // 観察後に明示的に消してキャッシュだけを根にする（設計書 02-08「枠を降ろす原因と処理」）。
+        // 観察後に明示的に消してキャッシュだけを根にする（設計書 02-08「Causes and handling of frame unwinding」）。
         b.code(main).unwrap().op(Opcode::Move, 4, 0, 0);
         b.code(main).unwrap().op(Opcode::Move, 4, 1, 0);
         b.loadk_ref(main, 2, constant).unwrap();
@@ -882,6 +891,15 @@ fn io_modes_write_the_same_output_and_finish_reports_sink_failure() {
     vm.start_main().unwrap();
     let mut services = crate::vm::dispatch::test_support::TestIo::with_sinks(
         RunInput {
+            path_env: crate::types::scope::expr::PathEnv::new(
+                crate::types::scope::Path::parse("/scripts").unwrap(),
+                crate::types::scope::Path::parse("/work").unwrap(),
+                Some(crate::types::scope::Path::parse("/home").unwrap()),
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
             arguments: vec![],
             working_directory: "/".into(),
             script_directory: "/".into(),
@@ -1018,7 +1036,7 @@ fn invalid_operands_and_unknown_instructions_stop_and_disassembly_lists_all() {
     // 検証器を通していない不正な被演算子のプログラムでも、命令は panic せず、処理系の不具合
     // （`Stop::Internal`）として止まる。未知の命令も同じである。型クラスと ESCAPE の境界は
     // それぞれのテストで確かめる（AGENTS.md「実装の規約」の「失敗を panic で表さない」、
-    // 設計書 02-08「実行の手順」）。
+    // 設計書 02-08「Execution procedure」）。
     let invalid_operands = [
         Opcode::AddD,
         Opcode::SubD,
@@ -1301,7 +1319,7 @@ fn dead_large_list_is_reclaimed_after_its_last_use() {
     check_dead_list_at_safepoints(if cfg!(miri) { 12 } else { 4096 });
 }
 
-/// 代表の形を小さく再利用し、通常の大きなリストの検査も残す（設計書 07-03「ヒープとランタイムの確かめ方（初回リリース版）」）。
+/// 代表の形を小さく再利用し、通常の大きなリストの検査も残す（設計書 07-03「Verifying the heap and runtime (first release)」）。
 pub(super) fn check_dead_list_at_safepoints(count: u16) {
     for stress in [false, true] {
         let mut b = ProgramBuilder::new();
@@ -1346,7 +1364,7 @@ pub(super) fn check_dead_list_at_safepoints(count: u16) {
                 stress,
                 trigger_min_bytes: 1,
                 // 観察では確保しない。再開後の小さな確保（関数の定数と "after"）でも
-                // 次の安全点で回収するよう、生存量に比例する閾値を 0 にする（設計書 02-09「メモリの管理」）。
+                // 次の安全点で回収するよう、生存量に比例する閾値を 0 にする（設計書 02-09「Memory management」）。
                 trigger_factor_percent: 0,
                 ..HeapConfig::default()
             },
@@ -1359,7 +1377,7 @@ pub(super) fn check_dead_list_at_safepoints(count: u16) {
             reachable_object_ids(ctx, ctx.load(&regs[2]))
         });
         // 頭と全葉を含める下限で、元のリスト全体を辿ったことを確かめる
-        // （設計書 03-06「List の内部の表現」）。
+        // （設計書 03-06「Internal representation of List」）。
         assert!(objects.len() > usize::from(count).div_ceil(32));
         let collections = vm.heap_stats().collections;
         vm.serve_request(&mut services.rt, id);
@@ -1393,7 +1411,7 @@ pub(super) fn check_dead_list_at_safepoints(count: u16) {
 }
 
 // 関門: 新しい末尾呼び出しの窓に旧値が残る三つの場合を、実際の安全点の回収で確かめる。
-// 既存の回収の精度のテストは、呼び出し元の窓の再利用を含まない（設計書 02-08「枠を降ろす原因と処理」）。
+// 既存の回収の精度のテストは、呼び出し元の窓の再利用を含まない（設計書 02-08「Causes and handling of frame unwinding」）。
 #[test]
 fn tail_window_old_objects_are_cleared_at_collection() {
     let count: u16 = if cfg!(miri) { 8 } else { 128 };
@@ -1586,7 +1604,7 @@ fn suspended_callers_release_old_arguments_and_results_before_collection() {
         b.code(caller).unwrap().op(Opcode::Prim, 2, length, 6);
         b.loadk(caller, 0, ConstDesc::Func(callee)).unwrap();
         b.code(caller).unwrap().op(Opcode::Call, 6, 0, 1);
-        // 回収済みのリストがあったレジスタへ新しく確保した値を上書きする（設計書 02-08「枠を降ろす原因と処理」）。
+        // 回収済みのリストがあったレジスタへ新しく確保した値を上書きする（設計書 02-08「Causes and handling of frame unwinding」）。
         b.code(caller).unwrap().op(Opcode::Concat, 1, 7, 7);
         b.code(caller).unwrap().op(Opcode::Io, 2, output, 1);
         b.code(caller).unwrap().ret(6);
@@ -1705,7 +1723,7 @@ fn consecutive_calls_program() -> CompiledProgram {
 }
 
 // 関門: 直前の CALL の結果は次の CALL の入口では引数である。最内側にも結果を除く
-// 規則を当てる退行を、動的な文字列の出力で検出する（設計書 02-08「枠を降ろす原因と処理」）。
+// 規則を当てる退行を、動的な文字列の出力で検出する（設計書 02-08「Causes and handling of frame unwinding」）。
 #[test]
 fn consecutive_calls_keep_returned_heap_arguments_at_pre_call_safepoints() {
     let p = consecutive_calls_program();
@@ -1916,3 +1934,469 @@ fn overlapping_tail_arguments_preserve_many_heap_values_in_order() {
 
 #[path = "exit_report_tests.rs"]
 mod exit_report_tests;
+
+// 関門: 保持したパスの一致だけでは見えない範囲の取り違えを、組込みへ届く列で観測する。
+// 外部の読み取りだけを既存の差し替え口で置き換え、検査から VM まで本物を通す。
+fn range_observation_source(body: &str) -> String {
+    format!(
+        r#"
+import Benitoite.Trait
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+function readUnder[range R: path](path: Scope.PathIn[R]) -> Result[String, IOError] uses File.Read[R]
+ return File.readTextIn(path: path)
+end function
+function forward[range R: path](path: Scope.PathIn[R]) -> Result[String, IOError] uses File.Read[R]
+ return readUnder(path: path)
+end function
+function both[range R: path, range S: path](a: Scope.PathIn[R], b: Scope.PathIn[S]) -> Result[String, IOError] uses File.Read[R], File.Write[S]
+ bind first <- try readUnder(path: a)
+ bind _ <- try File.writeTextIn(path: b, text: first)
+ return Result.Ok(first)
+end function
+function bothRead[range R: path, range S: path](a: Scope.PathIn[R], b: Scope.PathIn[S]) -> Result[String, IOError] uses File.Read[R], File.Read[S]
+ bind first <- try readUnder(path: a)
+ bind second <- try readUnder(path: b)
+ return Result.Ok(first + second)
+end function
+function reader[range R: path](path: Scope.PathIn[R]) -> (function(path: Scope.PathIn[R]) -> Result[String, IOError] uses File.Read[R])
+ bind select <- lambda(f: function(path: Scope.PathIn[R]) -> Result[String, IOError] uses File.Read[R]) -> (function(path: Scope.PathIn[R]) -> Result[String, IOError] uses File.Read[R])
+  return f
+ end lambda
+ return select(f: readUnder)
+end function
+function builtinReader[range R: path](witness: Scope.PathIn[R]) -> (function(path: Scope.PathIn[R]) -> Result[String, IOError] uses File.Read[R])
+ return File.readTextIn(path: _)
+end function
+function capturedReader[range R: path](path: Scope.PathIn[R]) -> (function() -> Result[String, IOError] uses File.Read[R])
+ return lambda() -> Result[String, IOError] uses File.Read[R]
+ return File.readTextIn(path: path)
+ end lambda
+end function
+function main() -> Result[Unit, String] uses File.Read, File.Write
+ bind a: Scope.PathIn["/a/**"] <- try Scope.checkPathIn(pattern: "/a/**", path: "/a/x") |> Result.mapError(r: _, f: lambda(error) return "scope a" end lambda)
+ bind b: Scope.PathIn["/b/**"] <- try Scope.checkPathIn(pattern: "/b/**", path: "/b/x") |> Result.mapError(r: _, f: lambda(error) return "scope b" end lambda)
+ {body}
+end function
+"#
+    )
+}
+
+fn observed_ranges(ctx: &mut crate::builtins::iface::IoCtx<'_, '_>) -> String {
+    ctx.ranges().iter().map(|r| r.suffix()).collect()
+}
+
+fn observed_range_result<'e>(
+    ctx: &mut crate::builtins::iface::IoCtx<'_, 'e>,
+    text: &str,
+) -> Result<Value<'e>, Stop> {
+    let text = ctx.alloc_str(text, "range observation")?;
+    ctx.alloc_fields(
+        crate::runtime::heap::FieldsKind::Ctor,
+        tags::RESULT_OK,
+        &[text],
+    )
+}
+
+crate::builtins::iface::builtin! {
+    /// 書き込みの範囲は出力に残し、署名どおり Ok(Unit) を返す。
+    name = "Benitoite.IO.File.writeTextIn",
+    io fn observe_write_ranges(ctx, _path: Value<'e>, _text: &'c str) -> crate::builtins::iface::IoReply<'e> {
+        let mut ctx = ctx;
+        let text = observed_ranges(&mut ctx);
+        assert!(ctx.services().write_output(Stream::Stdout, &text)?.is_none());
+        let result = ctx.alloc_fields(
+            crate::runtime::heap::FieldsKind::Ctor, tags::RESULT_OK, &[Value::Unit],
+        )?;
+        Ok(crate::builtins::iface::IoReply::Done(result))
+    }
+}
+
+crate::builtins::iface::builtin! {
+    /// 外部の読み取りを範囲の列の観測へ置き換える。
+    name = "Benitoite.IO.File.readTextIn",
+    io fn observe_read_ranges(ctx, _path: Value<'e>) -> crate::builtins::iface::IoReply<'e> {
+        let mut ctx = ctx;
+        let text = observed_ranges(&mut ctx);
+        Ok(crate::builtins::iface::IoReply::Done(observed_range_result(&mut ctx, &text)?))
+    }
+}
+
+crate::builtins::iface::builtin! {
+    /// 開始時と完了時に、枠から解決した列をそれぞれ観測する。
+    name = "Benitoite.IO.File.readTextIn",
+    io fn wait_read_ranges(ctx, _path: Value<'e>) -> crate::builtins::iface::IoReply<'e> {
+        use crate::builtins::iface::{IoReply, IoWait, Lend, WorkerWait};
+        let mut ctx = ctx;
+        let before = observed_ranges(&mut ctx);
+        Ok(IoReply::Wait(IoWait::Worker(WorkerWait::new(
+            Lend::Nothing, move |_| before, complete_range_observation,
+        ))))
+    }
+}
+
+fn complete_range_observation<'e>(
+    ctx: &mut crate::builtins::iface::IoCtx<'_, 'e>,
+    before: String,
+    args: &[Value<'e>],
+) -> Result<Value<'e>, Stop> {
+    assert_eq!(args.len(), 1);
+    // 開始時の列から完了時の列を作らず、両方を独立に結果へ含める。
+    let after = observed_ranges(ctx);
+    observed_range_result(ctx, &(before + "/" + &after))
+}
+
+fn run_range_observation(
+    source: &str,
+    decl: &'static crate::builtins::iface::BuiltinDecl,
+) -> Vec<(VmStep, String)> {
+    let program = crate::runtime::assert::tests::prepare(source).program;
+    crate::bytecode::verify::verify(&program).unwrap();
+    [ExecMode::Direct, ExecMode::Request]
+        .into_iter()
+        .map(|mode| {
+            let mut vm = Vm::new(&program, VmConfig::default(), HeapConfig::default());
+            vm.start_main().unwrap();
+            let mut services = io();
+            services
+                .rt
+                .builtin_overrides
+                .insert(crate::builtins::lookup_builtin(decl.name).unwrap(), decl);
+            services.rt.builtin_overrides.insert(
+                crate::builtins::lookup_builtin(observe_write_ranges::DECL.name).unwrap(),
+                &observe_write_ranges::DECL,
+            );
+            loop {
+                match vm.run(services.runtime(mode)) {
+                    VmStep::Requests(ids) => {
+                        for id in ids {
+                            vm.serve_request(&mut services.rt, id);
+                        }
+                    }
+                    step @ (VmStep::Finished(_) | VmStep::Stopped(_)) => {
+                        assert!(vm.heap.take_fault().is_none());
+                        let output = services
+                            .take_output()
+                            .into_iter()
+                            .flat_map(|(stream, bytes)| {
+                                assert_eq!(stream, Stream::Stdout);
+                                bytes
+                            })
+                            .collect();
+                        break (step, String::from_utf8(output).unwrap());
+                    }
+                }
+            }
+        })
+        .collect()
+}
+
+#[test]
+fn hidden_range_values_reject_invalid_table_indices() {
+    use crate::bytecode::program::RangeArg;
+    use crate::types::scope::expr::RangeExpr;
+    use crate::types::scope::{PathPattern, Range};
+
+    // 手組みの値は所属の証拠ではない。ここでは実行時の番号の検査だけを守る
+    // （設計書 02-08「Runtime scope arguments」）。
+    // 検証器は定数の値域と種類を保証しないため、本番の VM の入口で確かめる。
+    for (row, index, expected) in [
+        ("valid index", ConstDesc::Int(0), None),
+        (
+            "negative index",
+            ConstDesc::Int(-1),
+            Some("range value index is out of bounds"),
+        ),
+        (
+            "past table end",
+            ConstDesc::Int(1),
+            Some("range value index is out of bounds"),
+        ),
+        (
+            "past u32",
+            ConstDesc::Int(i64::from(u32::MAX) + 1),
+            Some("range value index is out of bounds"),
+        ),
+        (
+            "wrong value kind",
+            ConstDesc::Unit,
+            Some("range value is not an integer"),
+        ),
+    ] {
+        let mut b = ProgramBuilder::new();
+        let main = b.proto("main", 0, 16).unwrap();
+        let path = b.ctor("Scope.PathIn", "internal", tags::RECORD, 1).unwrap();
+        b.loadk(main, 3, ConstDesc::Str("/data/a".into())).unwrap();
+        b.code(main)
+            .unwrap()
+            .op(Opcode::Con, 0, u16::try_from(path.0).unwrap(), 3);
+        b.loadk(main, 1, index).unwrap();
+        let builtin = b
+            .named_builtin("Scope.pathInValue", 1, Capability::Pure, None)
+            .unwrap();
+        let reference = &mut b.program.builtins[usize::try_from(builtin.0).unwrap()];
+        reference.ranges = vec![RangeArg::Hidden(0)];
+        reference.hidden = 1;
+        b.program.ranges.push(RangeExpr::Absolute(Range::Path(
+            PathPattern::parse("/data/**").unwrap(),
+        )));
+        b.code(main)
+            .unwrap()
+            .op(Opcode::Prim, 2, u16::try_from(builtin.0).unwrap(), 0);
+        finish_value(&mut b, main, 2, None);
+        let program = b.finish(main).unwrap();
+        crate::bytecode::verify::verify(&program).unwrap();
+        for mode in [ExecMode::Direct, ExecMode::Request] {
+            let (step, output) = run(&program, VmConfig::default(), HeapConfig::default(), mode);
+            assert!(output.is_empty(), "{row}: {mode:?}");
+            if let Some(expected) = expected {
+                assert_eq!(
+                    error(step).stop,
+                    Stop::Internal(expected.into()),
+                    "{row}: {mode:?}"
+                );
+            } else {
+                assert_eq!(
+                    step,
+                    VmStep::Finished(MainOutcome::Error("/data/a".into())),
+                    "{row}: {mode:?}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn hidden_ranges_reach_builtin_in_order() {
+    for (row, body, expected, output) in [
+        (
+            "same call site",
+            r#"bind first <- try forward(path: a) |> Result.mapError(r: _, f: lambda(error) return "io" end lambda)
+ bind second <- try forward(path: b) |> Result.mapError(r: _, f: lambda(error) return "io" end lambda)
+ return Result.Error(first + second)"#,
+            Some("[\"/a/**\"][\"/b/**\"]"),
+            "",
+        ),
+        (
+            "two parameters",
+            r#"bind first <- try both(a: a, b: b) |> Result.mapError(r: _, f: lambda(error) return "io" end lambda)
+ bind second <- try both(a: b, b: a) |> Result.mapError(r: _, f: lambda(error) return "io" end lambda)
+ return Result.Error(first + second)"#,
+            Some("[\"/a/**\"][\"/b/**\"]"),
+            "[\"/b/**\"][\"/a/**\"]",
+        ),
+        (
+            // Lean: Eff.instR, Atom.instR（同じ効果の二つの原子を別々に具体化）。
+            "same effect with two parameters",
+            r#"bind first <- try bothRead(a: a, b: b) |> Result.mapError(r: _, f: lambda(error) return "io" end lambda)
+ bind second <- try bothRead(a: b, b: a) |> Result.mapError(r: _, f: lambda(error) return "io" end lambda)
+ return Result.Error(first + second)"#,
+            Some("[\"/a/**\"][\"/b/**\"][\"/b/**\"][\"/a/**\"]"),
+            "",
+        ),
+        (
+            // Lean: Eff.Covers, Atom.Covers（S の宣言が無ければ実行前に断る）。
+            "same effect missing S",
+            "return Result.Error(\"unused\")",
+            None,
+            "",
+        ),
+        (
+            "function values reversed",
+            r#"bind first <- reader(path: a)
+ bind second <- reader(path: b)
+ bind x <- try second(path: b) |> Result.mapError(r: _, f: lambda(error) return "io" end lambda)
+ bind y <- try first(path: a) |> Result.mapError(r: _, f: lambda(error) return "io" end lambda)
+ return Result.Error(x + y)"#,
+            Some("[\"/b/**\"][\"/a/**\"]"),
+            "",
+        ),
+        (
+            "builtin values reversed",
+            r#"bind first <- builtinReader(witness: a)
+ bind second <- builtinReader(witness: b)
+ bind x <- try second(path: b) |> Result.mapError(r: _, f: lambda(error) return "io" end lambda)
+ bind y <- try first(path: a) |> Result.mapError(r: _, f: lambda(error) return "io" end lambda)
+ return Result.Error(x + y)"#,
+            Some("[\"/b/**\"][\"/a/**\"]"),
+            "",
+        ),
+        (
+            "lambda captures",
+            r#"bind first <- capturedReader(path: a)
+ bind second <- capturedReader(path: b)
+ bind x <- try second() |> Result.mapError(r: _, f: lambda(error) return "io" end lambda)
+ bind y <- try first() |> Result.mapError(r: _, f: lambda(error) return "io" end lambda)
+ return Result.Error(x + y)"#,
+            Some("[\"/b/**\"][\"/a/**\"]"),
+            "",
+        ),
+    ] {
+        let source = range_observation_source(body);
+        let Some(expected) = expected else {
+            let source = source.replace("uses File.Read[R], File.Read[S]", "uses File.Read[R]");
+            let checked = crate::pipeline::check_text(
+                "ranges.bnt",
+                source.as_bytes(),
+                crate::pipeline::CheckOptions {
+                    require_main: true,
+                    deny_warnings: false,
+                },
+            );
+            assert!(checked.program.is_none(), "{row}");
+            assert_eq!(
+                checked
+                    .diagnostics
+                    .iter()
+                    .map(|d| d.code)
+                    .collect::<Vec<_>>(),
+                [Some(crate::diag::DiagCode::E0519)],
+                "{row}: {:?}",
+                checked.diagnostics
+            );
+            continue;
+        };
+        for (step, observed_output) in run_range_observation(&source, &observe_read_ranges::DECL) {
+            assert_eq!(
+                step,
+                VmStep::Finished(MainOutcome::Error(expected.into())),
+                "{row}"
+            );
+            assert_eq!(observed_output, output, "{row}");
+        }
+    }
+}
+
+#[test]
+fn hidden_ranges_survive_io_wait() {
+    let body = r#"bind first <- try forward(path: a) |> Result.mapError(r: _, f: lambda(error) return "io" end lambda)
+ bind second <- try forward(path: b) |> Result.mapError(r: _, f: lambda(error) return "io" end lambda)
+ return Result.Error(first + second)"#;
+    for (step, output) in
+        run_range_observation(&range_observation_source(body), &wait_read_ranges::DECL)
+    {
+        assert_eq!(
+            step,
+            VmStep::Finished(MainOutcome::Error(
+                "[\"/a/**\"]/[\"/a/**\"][\"/b/**\"]/[\"/b/**\"]".into()
+            ))
+        );
+        assert!(output.is_empty());
+    }
+}
+
+fn assert_range_observation(source: &str, expected: &str, output: &str) {
+    for (step, observed_output) in run_range_observation(source, &observe_read_ranges::DECL) {
+        assert_eq!(step, VmStep::Finished(MainOutcome::Error(expected.into())));
+        assert_eq!(observed_output, output);
+    }
+}
+
+#[test]
+fn clause_ranges_reach_builtin_in_order() {
+    let source = range_observation_source(r#"
+ bind text <- handle
+  bind x <- try fetch(label: 1, path: a, other: b) |> Result.mapError(r: _, f: lambda(error) return "io" end lambda)
+  bind y <- try fetch(label: 2, path: b, other: a) |> Result.mapError(r: _, f: lambda(error) return "io" end lambda)
+  Result.Error(x + y)
+ with
+ case fetch(label, path, other) ->
+  bind _ <- Trait.Show.show(label)
+  bind read <- lambda() return File.readTextIn(path: path) end lambda
+  bind result <- read()
+  bind _ <- File.writeTextIn(path: other, text: "")
+  resume(result)
+ end handle
+ return text
+"#).replace("function main()", r#"
+effect Source
+ function fetch[range R: path, range S: path](label: Integer, path: Scope.PathIn[R], other: Scope.PathIn[S]) -> Result[String, IOError]
+end effect
+function main()"#);
+    assert_range_observation(&source, "[\"/a/**\"][\"/b/**\"]", "[\"/b/**\"][\"/a/**\"]");
+}
+
+#[test]
+fn method_ranges_reach_builtin_in_order() {
+    let source = range_observation_source(r#"
+ bind x <- try Store.load(target: 1, path: a, other: b) |> Result.mapError(r: _, f: lambda(error) return "io" end lambda)
+ bind y <- try loadUnder(target: 1, path: b, other: a) |> Result.mapError(r: _, f: lambda(error) return "io" end lambda)
+ return Result.Error(x + y)
+"#).replace("function main()", r#"
+trait Store[T]
+ function load[range R: path, range S: path](target: T, path: Scope.PathIn[R], other: Scope.PathIn[S]) -> Result[String, IOError] uses File.Read[R], File.Write[S]
+end trait
+implement Store[Integer]
+ function load[range R: path, range S: path](target: Integer, path: Scope.PathIn[R], other: Scope.PathIn[S]) -> Result[String, IOError] uses File.Read[R], File.Write[S]
+  bind result <- File.readTextIn(path: path)
+  bind _ <- File.writeTextIn(path: other, text: "")
+  return result
+ end function
+end implement
+function loadUnder[range R: path, range S: path](target: Integer, path: Scope.PathIn[R], other: Scope.PathIn[S]) -> Result[String, IOError] uses File.Read[R], File.Write[S]
+ return Store.load(target: target, path: path, other: other)
+end function
+function main()"#);
+    assert_range_observation(&source, "[\"/a/**\"][\"/b/**\"]", "[\"/b/**\"][\"/a/**\"]");
+}
+
+#[test]
+fn closure_ranges_survive_reverse_calls() {
+    let source = range_observation_source(r#"
+ bind first <- capturedOperation(path: a)
+ bind second <- capturedOperation(path: b)
+ bind result <- handle
+  bind x <- try second() |> Result.mapError(r: _, f: lambda(error) return "io" end lambda)
+  bind y <- try first() |> Result.mapError(r: _, f: lambda(error) return "io" end lambda)
+  bind z <- try readTop(pattern: "/a/**")
+  Result.Error(x + y + "<" + z + ">")
+ with
+ case fetch(path) -> resume(File.readTextIn(path: path))
+ end handle
+ return result
+"#).replace("function main()", r#"
+effect Source
+ function fetch[range R: path](path: Scope.PathIn[R]) -> Result[String, IOError]
+end effect
+function capturedOperation[range R: path](path: Scope.PathIn[R]) -> (function() -> Result[String, IOError] uses Source)
+ return lambda() -> Result[String, IOError] uses Source
+  return fetch(path: path)
+ end lambda
+end function
+function readTop(pattern: String) -> Result[String, String] uses Source
+ bind path <- try Scope.checkPathIn(pattern: pattern, path: "/a/x") |> Result.mapError(r: _, f: lambda(error) return "scope" end lambda)
+ bind operation <- fetch
+ bind text <- try operation(path: path) |> Result.mapError(r: _, f: lambda(error) return "io" end lambda)
+ return Result.Ok(text)
+end function
+function main()"#);
+    assert_range_observation(&source, "[\"/b/**\"][\"/a/**\"]<>", "");
+}
+
+#[test]
+fn ranges_survive_resume() {
+    let source = range_observation_source(
+        r#"
+ bind result <- handle
+  bind x <- try fetch(path: a) |> Result.mapError(r: _, f: lambda(error) return "io" end lambda)
+  bind y <- try fetch(path: b) |> Result.mapError(r: _, f: lambda(error) return "io" end lambda)
+  Result.Error(x + y)
+ with
+ case fetch(path) ->
+  bind result <- resume(File.readTextIn(path: path))
+  bind _ <- File.writeTextIn(path: path, text: "")
+  result
+ end handle
+ return result
+"#,
+    )
+    .replace(
+        "function main()",
+        r#"
+effect Source
+ function fetch[range R: path](path: Scope.PathIn[R]) -> Result[String, IOError]
+end effect
+function main()"#,
+    );
+    assert_range_observation(&source, "[\"/a/**\"][\"/b/**\"]", "[\"/b/**\"][\"/a/**\"]");
+}

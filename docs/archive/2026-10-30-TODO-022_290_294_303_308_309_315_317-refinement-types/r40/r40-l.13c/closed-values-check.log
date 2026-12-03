@@ -1,0 +1,9 @@
+Benitoite/Release/Refinement/Surface/Property1.lean:942:30: warning: This simp argument is unused:
+  desugarCall_legacy (callValues_indirect hnd)
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [desugarExpr, callComp, hnd, hms.length, List.length_cons, List.length_nil, List.range_one,
+    List.singleton_append, Val.renameList, Val.rename, Nat.zero_add]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+[lake-locked] wait=0s run=11s rc=0

@@ -1,5 +1,5 @@
-// spec: 01-07 外部から受け取る文字列
-// 設計書 03-07「Console」「共通の規則」。
+// spec: 01-07 Strings received from outside
+// 設計書 03-07「Console」「Common rules」。
 // 関門: CLI の取り込み・型・エフェクトと関数の組み合わせから得る出力を守る。
 // 登録や呼び出しの接続漏れは本体の単体テストで届かず、専用の差し込み口は不要である。
 import Benitoite.Trait

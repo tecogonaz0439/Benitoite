@@ -7,7 +7,7 @@ import Benitoite.Interval.CallReachSound
 
 未知の内側を親の範囲から除き、任意の上限・初期消費・深さについて
 成功と停止の両方で追加警告の所属を示す。
-（設計書 01-12「区間解析の予算付きの式とフロー」）。
+（設計書 01-12「Budgeted expressions and flow for interval analysis」）。
 -/
 namespace Benitoite.Interval.BudgetAnalysis
 open Benitoite.Surface Benitoite.Release Budget

@@ -1,4 +1,4 @@
-// spec: 01-08 定数の値（初回リリース版）
+// spec: 01-08 Constant values (first release)
 // 関門: 別の関数と遅延本体から同じ定数を参照する値を守り、定数の初期化・捕捉の退行を捕まえる。
 // CLI への接続と診断・出力を守る。段ごとのテストではこの接続を通らず、専用の差し込み口は要らない。
 import Benitoite.Unofficial.IO.Console

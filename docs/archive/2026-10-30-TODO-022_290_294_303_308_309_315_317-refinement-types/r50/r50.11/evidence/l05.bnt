@@ -1,0 +1,26 @@
+import Benitoite.Unofficial.IO.Console
+import Benitoite.Unofficial.Scope
+
+@external("wasm", "x.wasm", "cell")
+type Handle
+@external("wasm", "x.wasm", "cell")
+type SameResource
+@external("wasm", "y.wasm", "cell")
+type OtherComponent
+type AliasA = Handle
+type AliasB = Handle
+
+data Box[T]
+  Empty
+  Full(Integer, T)
+end data
+
+@external("wasm", "x.wasm", "transfer")
+function transfer(x: Map[Integer, List[Box[Box[AliasA]]]]) -> Map[Integer, List[Box[Box[AliasB]]]] uses State
+
+@external("wasm", "x.wasm", "scalar")
+function scalar(x: Integer) -> Integer
+
+function main() -> Unit
+  ()
+end function

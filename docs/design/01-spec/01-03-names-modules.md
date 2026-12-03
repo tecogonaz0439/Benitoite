@@ -1,162 +1,162 @@
-# 名前・スコープ・モジュール
+# Names, scope, and modules
 
-## 目的と範囲
+## Purpose and scope
 
-束縛、シャドーイング、可視性、モジュールと import。循環 import の可否と、トップレベルの初期化順序のうち利用者から観測できる規則も扱う。
+This chapter specifies bindings, shadowing, visibility, and modules and `import`. It also covers whether cyclic imports are allowed and the user-observable rules for top-level initialization order.
 
-本章の規則は、初回リリース版と、その後に実験的として加えた依存のパッケージの名前と取り込みを定める。トップレベルには値の定義を置けない（[構文](01-02-syntax.md)）。定数は、値がプログラムの実行の前に定まる定数式に限るので、初期化順序の規則は要らない。依存の別名とパッケージの名前の規則は、後述の「依存のパッケージの取り込み」で定める。
+The rules in this chapter specify the first release as well as the dependency package names and imports added afterward as experimental. Value definitions cannot appear at the top level ([Syntax](01-02-syntax.md)). Because constants are restricted to constant expressions whose values are determined before program execution, no initialization-order rules are needed. Rules for dependency aliases and package names are specified in "Importing dependency packages" below.
 
-## 前提
+## Background
 
-識別子の字句の形（小文字識別子と大文字識別子）は[字句構造](01-01-lexical.md)で、宣言・式・パターンの文法は[構文](01-02-syntax.md)で定める。名前が指す束縛の型は[型システム](01-06-type-system.md)で定める。
+The lexical forms of identifiers (lowercase and uppercase identifiers) are specified in [Lexical structure](01-01-lexical.md), and the grammar of declarations, expressions, and patterns is specified in [Syntax](01-02-syntax.md). Types of bound entities are specified in [Type system](01-06-type-system.md).
 
-本章で「束縛」と呼ぶのは、名前とそれが指すもの（関数、値、型、モジュール、構成子、型パラメータ、エフェクト）の組である。
+In this chapter, a "binding" is a pair of a name and the entity it denotes (a function, value, type, module, constructor, type parameter, or effect).
 
-## 仕様
+## Specification
 
-### 名前の種類
+### Kinds of names
 
-【方針】名前は、識別子の先頭の文字の種類で次のように分かれる。
+[Provisional] Names are divided by their leading character as follows:
 
-| 種類 | 指すもの | 束縛する構文 |
+| Kind | Entities denoted | Binding constructs |
 |---|---|---|
-| 小文字の名前 | 値（関数を含む） | トップレベルの関数の宣言、関数とラムダの引数、束縛の文（`bind`・`shadow`）、パターンの変数。定数の宣言、`with` の束縛、`handle` の節の引数 |
-| 大文字の名前 | 型、モジュール、エフェクト、データ構成子、型パラメータ、エフェクト変数、型クラス | 型の宣言（`data`）、構成子の宣言、関数の型パラメータの並び、prelude、レコードの宣言、型クラスの宣言、実装の型パラメータの並び、import の宣言、エフェクトの宣言、型の別名の宣言、根のディレクトリの下のファイルとディレクトリ（モジュールの名前） |
+| Lowercase name | Values (including functions) | Top-level function declarations, function and lambda parameters, binding statements (`bind`, `shadow`), pattern variables, constant declarations, `with` bindings, `handle` clause parameters |
+| Uppercase name | Types, modules, effects, data constructors, type parameters, effect variables, type classes | Type declarations (`data`), constructor declarations, function type parameter lists, prelude, record declarations, type class declarations, implementation type parameter lists, `import` declarations, effect declarations, type alias declarations, files and directories under the root directory (module names) |
 
-`_` は名前ではなく、何も束縛しない（[構文](01-02-syntax.md)）。
+`_` is not a name and binds nothing ([Syntax](01-02-syntax.md)).
 
-### トップレベルの名前空間
+### Top-level namespace
 
-【決定】トップレベルの大文字の名前（型、モジュール、エフェクトの名前）は、一つの名前空間を共有する。型の名前は、同じ名前のモジュールを兼ねる。
+[Decision] Top-level uppercase names (type, module, and effect names) share a single namespace. A type name also serves as a module of the same name.
 
-【決定】エフェクトの名前は、モジュールを兼ねない。エフェクトは、宣言したモジュールの名前空間にある一つの名前であり、その操作は、宣言したモジュールの関数である。ほかのモジュールからは、エフェクトを `Logging.Log`、操作を `Logging.write` と、モジュールの名前で修飾して書く。一つの名前は、モジュール・型・エフェクトのどれか一つだけを指す。利用者はモジュールと同じ名前のエフェクト（モジュール `Log` の中の `effect Log`）を宣言できない。標準登録に一致するLog.Logだけを例外とする。
+[Decision] An effect name does not serve as a module. An effect is a single name in the namespace of its declaring module, and its operations are functions of that declaring module. From other modules, the effect is written qualified by module name (`Logging.Log`) and its operations as `Logging.write`. A single name denotes only one of a module, type, or effect. Users cannot declare an effect with the same name as its module (`effect Log` inside module `Log`), with the sole exception of `Log.Log` matching the standard registration.
 
-- 利用者が宣言した型のモジュールには、その型の構成子が入る（`Shape.Circle`）。
-- prelude の型のモジュールには、その型を扱う関数が入る（`List.map`、`Integer.toString`）。`Option` と `Result` のモジュールには、その型の構成子も入る（`Option.Some`・`Option.None`・`Result.Ok`・`Result.Error`）。`List` は構成子を公開しない。
-- prelude の範囲と、IO を行うモジュールの置き場所は、後述の「標準ライブラリの名前空間と prelude（初回リリース版）」で定める。
+- A user-declared type's module contains the type's constructors (`Shape.Circle`).
+- A prelude type's module contains functions operating on that type (`List.map`, `Integer.toString`). The modules for `Option` and `Result` also contain their constructors (`Option.Some`, `Option.None`, `Result.Ok`, `Result.Error`). `List` does not expose constructors.
+- The scope of the prelude and the placement of IO modules are specified in "Standard library namespace and prelude (first release)" below.
 
-【方針】この名前空間には、レコードの名前、型クラスの名前、型の別名、import で取り込んだモジュールに付けた名前も入る。型の別名は、モジュールを兼ねない。モジュールの中身は次のように広がる。
+[Provisional] This namespace also contains record names, type class names, type aliases, and names bound by `import`. Type aliases do not serve as modules. Module contents extend as follows:
 
-- レコードの名前は、同じ名前のモジュールを兼ねる。そのモジュールには、フィールドを取り出す関数（`Person.name`）が入る。
-- 型クラスの名前は、同じ名前のモジュールを兼ねる。そのモジュールには、型クラスのメソッド（`Show.show`）が入る。
-- 構成子を公開する prelude の型（`IOErrorKind`・`NetworkErrorKind`・`ByteOrder`・`RoundingMode`）のモジュールには、その型の構成子が入る。これらの構成子は、利用者が宣言した型と同じく型名で修飾して書く（`IOErrorKind.NotFound`、`ByteOrder.BigEndian`、`RoundingMode.HalfToEven`。[基本型の意味論](01-04-types-basic.md)、[エラー処理](01-09-errors.md)、[標準ライブラリ](../03-interop/03-06-stdlib.md)）。
-- 組の型 `Pair` と `Triple` のモジュールには、要素を取り出す関数（`Pair.first` など）が入る。構成子は型と同じ名前なので、修飾せずに書く（後述の「修飾しない名前の解決」）。
+- A record name also serves as a module of the same name containing its field accessor functions (`Person.name`).
+- A type class name also serves as a module of the same name containing its type class methods (`Show.show`).
+- Modules of prelude types that expose constructors (`IOErrorKind`, `NetworkErrorKind`, `ByteOrder`, `RoundingMode`) contain those constructors. Like user-declared types, these constructors are written qualified by type name (`IOErrorKind.NotFound`, `ByteOrder.BigEndian`, `RoundingMode.HalfToEven`; [Basic types semantics](01-04-types-basic.md), [Error handling](01-09-errors.md), [Standard library](../03-interop/03-06-stdlib.md)).
+- The modules for the tuple types `Pair` and `Triple` contain element accessor functions (`Pair.first`, and so on). Because their constructors share the type name, they are written unqualified ("Resolution of unqualified names" below).
 
-prelude が定める名前の一覧は[標準ライブラリ](../03-interop/03-06-stdlib.md)と[エフェクト](01-07-effects.md)で定める。
+The full list of names defined by the prelude is specified in [Standard library](../03-interop/03-06-stdlib.md) and [Effects](01-07-effects.md).
 
-【方針】トップレベルの名前については、次の場合を誤りとする。
+[Provisional] For top-level names, the following cases are errors:
 
-- 型・型の別名・レコード・型クラス・エフェクトの宣言と import の名前のどの二つに同じ名前を付けた場合（エフェクトの名前も、前述のとおりこの名前空間に入る）。
-- トップレベルの関数、定数、エフェクトの操作のどの二つに同じ名前を付けた場合。
-- トップレベルの大文字の名前（型・型の別名・レコード・型クラス・エフェクトの名前）を `Benitoite` とした場合。`Benitoite` で始まる名前が常に標準ライブラリを指すように、名前空間の根 `Benitoite` は利用者の名前で隠せない（後述の「モジュールと import（初回リリース版）」）。
+- Giving any two of type, type alias, record, type class, effect declarations, and `import` names the same name (effect names belong to this namespace as stated above).
+- Giving any two of top-level functions, constants, and effect operations the same name.
+- Naming a top-level uppercase declaration (type, type alias, record, type class, or effect) `Benitoite`. The namespace root `Benitoite` cannot be shadowed by user names so that names starting with `Benitoite` always refer to the standard library ("Modules and imports (first release)" below).
 
-利用者の名前が prelude の名前と同じことは誤りとせず、利用者の名前が prelude の名前を隠す（後述の「標準ライブラリの名前空間と prelude（初回リリース版）」）。
+A user name matching a prelude name is not an error; the user name shadows the prelude name ("Standard library namespace and prelude (first release)" below).
 
-【方針】prelude は、修飾せずに使える小文字の名前を定めない。prelude の関数は、すべてモジュールの名前で修飾して使う。したがって、トップレベルの関数の名前が prelude の名前と衝突することはない。
+[Provisional] The prelude defines no lowercase names usable unqualified. All prelude functions are used qualified by module name, so top-level function names never collide with prelude names.
 
-【方針】トップレベルの宣言は、宣言の順序によらず、宣言したモジュールの全体から参照できる。関数は、自分自身とほかのトップレベルの関数を呼び出せる（再帰と相互再帰）。
+[Provisional] Top-level declarations are visible throughout their declaring module regardless of declaration order. Functions can call themselves and other top-level functions (recursion and mutual recursion).
 
-【決定】定数も、宣言の順序によらず参照できる。定数の定数式が、直接またはほかの定数を通して自分自身を参照すると誤りとし、診断は循環する定数の並びを示す。型の別名の循環は[型システム](01-06-type-system.md)の「型の別名（初回リリース版）」で定める。
+[Decision] Constants can also be referenced regardless of declaration order. If a constant's constant expression refers to itself directly or through other constants, it is an error, and the diagnostic shows the cycle of constants. Type alias cycles are specified in "Type aliases (first release)" in [Type system](01-06-type-system.md).
 
-### 修飾された名前の解決
+### Resolution of qualified names
 
-【決定】修飾した名前（[構文](01-02-syntax.md)のドット記法）は、大文字の名前をドットでいくつでも並べ、最後に大文字か小文字の名前を置いたものである。段の数は制限しない。修飾した名前は、左から順に一段ずつ解決する。
+[Decision] A qualified name (dot notation in [Syntax](01-02-syntax.md)) consists of one or more dot-separated uppercase names followed by a final uppercase or lowercase name, with no limit on the number of segments. Qualified names are resolved segment by segment from left to right:
 
-1. 最初の名前を、次の順に引く。その位置で有効な型パラメータとエフェクト変数（型と `uses` の位置だけ）、同じモジュールのトップレベルの大文字の名前、import で付けた名前、prelude の名前、名前空間の根 `Benitoite`。どれでもなければ誤りとする。利用者の名前には `Benitoite` を付けられない（前述の「トップレベルの名前空間」、後述の「型パラメータとエフェクト変数の有効範囲」と「モジュールと import（初回リリース版）」）ので、最初の名前が `Benitoite` なら、常に名前空間の根を指す。
-2. 次の名前を、直前の名前が指すものの中で引く。
+1. Look up the first name in order: type parameters and effect variables in scope at that position (in type and `uses` positions only), top-level uppercase names of the same module, names bound by `import`, prelude names, and the namespace root `Benitoite`. If none matches, it is an error. Because user names cannot be `Benitoite` ("Top-level namespace" above, "Scope of type parameters and effect variables" and "Modules and imports (first release)" below), a leading `Benitoite` always refers to the namespace root.
+2. Look up each subsequent name inside the entity denoted by the preceding name:
 
-   | 直前の名前が指すもの | 中で引く名前 |
+   | Entity denoted by preceding name | Names looked up inside |
    |---|---|
-   | 名前空間の根 `Benitoite` | prelude の名前（後述） |
-   | モジュール | そのモジュールのトップレベルの関数・定数・型・型の別名・レコード・型クラス・エフェクト・エフェクトの操作。取り込んだモジュールでは `public` を付けたものだけ（後述の「公開（初回リリース版）」） |
-   | 型 | その型の構成子 |
-   | レコード | レコードの構築と、フィールドを取り出す関数（`Person.name`） |
-   | 型クラス | メソッド（`Show.show`） |
+   | Namespace root `Benitoite` | Prelude names (below) |
+   | Module | Top-level functions, constants, types, type aliases, records, type classes, effects, and effect operations of that module (for imported modules, only those marked `public`; "Visibility (first release)" below) |
+   | Type | Constructors of that type |
+   | Record | Record construction and field accessor functions (`Person.name`) |
+   | Type class | Methods (`Show.show`) |
 
-3. 標準モジュールと同名の内部宣言は、型・値・レコード・型クラス・構成子に加え、usesの位置でもその内部宣言を選ぶ。最後の名前が、その位置に書けるもの（式では値・構成子・レコードの構築、型の位置では型、`uses` ではエフェクト、パターンでは構成子とレコード）でなければ誤りとする。
+3. An internal declaration with the same name as a standard module is chosen over the standard module in `uses` positions as well as type, value, record, type class, and constructor positions. If the final name does not denote an entity valid in that syntactic position (value, constructor, or record construction in expressions; type in type positions; effect in `uses`; constructor or record in patterns), it is an error.
 
-したがって、`Geo.Shape.Circle` は、取り込んだモジュール `Geo` の型 `Shape` の構成子 `Circle` であり、`Benitoite.Option.Some` は prelude の `Option` の構成子 `Some` である。`M.R(...)` で `R` が `M` のレコードであれば、`M.R` をレコードの構築として解決する（[構文](01-02-syntax.md)の「レコード（初回リリース版）」）。
+Thus `Geo.Shape.Circle` resolves to constructor `Circle` of type `Shape` in imported module `Geo`, and `Benitoite.Option.Some` resolves to constructor `Some` of prelude `Option`. In `M.R(...)` where `R` is a record in `M`, `M.R` resolves to record construction ("Records (first release)" in [Syntax](01-02-syntax.md)).
 
-`A` を局所の束縛として引くことはない。ドットの右の名前を、値の型から引くこともない。
+`A` is never looked up as a local binding, nor is the name to the right of a dot looked up from a value's type.
 
-存在しない名前を引いたときの診断は、その位置で見える名前（prelude の名前、import で付けた名前、同じモジュールのトップレベルの名前、型パラメータ、局所の束縛）のうち綴りの近い名前を修正案として示す。修飾した名前の二段目以降で見つからないときは、直前の名前が指すモジュールや型の中の名前から候補を選ぶ。最初の名前が、取り込んでいない標準ライブラリのモジュール（`Console` など）の名前であるときは、足りない import の宣言（`import Benitoite.Unofficial.IO.Console`。非公式のモジュールでは、後述の取り込みの名前）を修正案として示す。単位を持たない名前（`String.length` など）の修正案は[基本型の意味論](01-04-types-basic.md)で定める。
+Diagnostics for a nonexistent name suggest similarly spelled names visible at that position (prelude names, `import` names, top-level names of the same module, type parameters, local bindings). When a failure occurs at the second or later segment of a qualified name, candidates are chosen from the module or type denoted by the preceding segment. When the first name is an unimported standard library module (such as `Console`), the diagnostic suggests the missing `import` declaration (`import Benitoite.Unofficial.IO.Console`, using the import name for unofficial modules as below). Suggestions for unitless names (such as `String.length`) are specified in [Basic types semantics](01-04-types-basic.md).
 
-### 修飾しない名前の解決
+### Resolution of unqualified names
 
-【方針】式の中の修飾しない小文字の名前は、次の順に引く。
+[Provisional] An unqualified lowercase name in an expression is looked up in order:
 
-1. その位置で有効な局所の束縛のうち、最も内側のもの。
-2. 同じモジュールのトップレベルの関数、定数、そのモジュールで宣言したエフェクトの操作。
+1. The innermost local binding in scope at that position.
+2. Top-level functions, constants, and effect operations declared in the same module.
 
-どちらにもなければ誤りとする。
+If neither matches, it is an error.
 
-【方針】式とパターンの中には、修飾しない大文字の名前を書けない。ただし、次の二つを修飾せずに書ける。
+[Provisional] Unqualified uppercase names cannot be written in expressions or patterns, except for two cases:
 
-- レコードの型の名前。レコードの構築とレコードのパターン（[代数的データ型とパターンマッチ](01-05-data-types.md)）の形に限る。
-- 構成子が一つだけで、その名前が型の名前と同じ型の構成子（`Pair(1, "one")`、`case Pair(a, b) ->`）。利用者が宣言した同じ形の型も含む。
+- Record type names, solely in record construction and record patterns ([Algebraic data types and pattern matching](01-05-data-types.md)).
+- Constructors of single-constructor types whose constructor has the same name as the type (`Pair(1, "one")`, `case Pair(a, b) ->`), including user-declared types of the same shape.
 
-型の名前やモジュールの名前をドットなしで式に書くと誤りとする。構成子を型の名前で修飾せずに書いたとき（`Some(x)`、`Circle(r)`）は、型の名前で修飾した書き方（`Option.Some(x)`、`Shape.Circle(r)`）を修正案として示す。候補は、prelude の型、import したモジュールの型、同じモジュールの型の構成子から探し、複数あればすべて示す。`Err(e)` には `Result.Error(e)` を示す。
+Writing a type name or module name without a dot in an expression is an error. Writing a constructor without qualifying by type name (`Some(x)`, `Circle(r)`) produces a suggestion with the qualified form (`Option.Some(x)`, `Shape.Circle(r)`), searching prelude types, imported module types, and same-module types and showing all matches if multiple exist; `Err(e)` suggests `Result.Error(e)`.
 
-【方針】型を書く位置の大文字の名前は、その関数で宣言した型パラメータ、次にトップレベルの型の名前の順に引く。`uses` の後の修飾しない名前は、その関数で宣言したエフェクト変数、次にエフェクトの名前の順に引く。修飾しないエフェクトの名前は、同じモジュールで宣言したエフェクトと、prelude のエフェクト（`State`）である。ほかのモジュールのエフェクトは、修飾した名前（`Console.Write`、`IO.All`）で書く。どちらでもない名前（`Integer` など）は名前解決の誤りとする。診断の修正案は位置で変わる。`uses` の並びの最初の名前がエフェクトでなければ、ほかのモジュールのエフェクトをモジュールの名前で修飾する書き方を示す。二つ目以降の名前がエフェクトでなければ、その名前が外側の並び（引数の型の並びなど）の要素である場合に備えて、関数の型を括弧で囲む書き方を示す（[構文](01-02-syntax.md)）。モジュール `IO` だけを書いたときは、`IO.All` を示す。
+[Provisional] An unqualified uppercase name in type position is looked up first among the enclosing function's type parameters, then among top-level type names. An unqualified name after `uses` is looked up first among the enclosing function's effect variables, then among effect names (effects declared in the same module and the prelude effect `State`). Effects from other modules are written qualified (`Console.Write`, `IO.All`). Any other name (such as `Integer`) is a name-resolution error. Diagnostic suggestions depend on position: if the first name in `uses` is not an effect, suggest qualifying an effect from another module; if a second or later name is not an effect, suggest parenthesizing the function type in case the name belongs to an enclosing list such as parameter types ([Syntax](01-02-syntax.md)). Writing module `IO` alone suggests `IO.All`.
 
-### 位置の式
+### Source location expression
 
-【決定】preludeの非公式モジュール `SourceLocation` の `here()` は、引数なしの直接呼び出しだけで使える位置の式である。型は通常レコード `SourceLocation.Location` であり、fileはソースの表示名、lineとcolumnは1始まりの行とUnicodeコードポイント数による列である。位置は呼び出し式の開始とする。絶対パスで指定した入口はファイル名だけを使い、相対表示と依存のパッケージ識別は保つ。ファイルを開く権限やスタックを値に含めない。
+[Decision] `here()` in the unofficial prelude module `SourceLocation` is a source location expression usable only via zero-argument direct call. Its type is the ordinary record `SourceLocation.Location`, where `file` is the source display name and `line` and `column` are 1-based line and Unicode code point column numbers at the start of the call expression. An entry specified by absolute path uses only the file name, while relative display names and dependency package identifiers are preserved. File-opening permissions and call stacks are not included in the value.
 
-【決定】標準束縛を指すimport別名も同じ式として扱い、利用者が定義した同名関数は通常の関数として扱う。関数値化とパイプはE0467、余分な引数は穴も含め通常の個数・ラベルの診断を優先する。包む関数へ呼び出し元の位置を自動伝播しない。docの例は元コメントの位置を使う。利用者がLocationを直接作ることも許す。
+[Decision] An import alias referring to the standard binding is treated as the same expression, whereas a user-defined function of the same name is treated as an ordinary function. Converting to a function value or piping is E0467, while extra arguments (including placeholders) prioritize ordinary arity/label diagnostics. Caller locations are not propagated automatically into wrapper functions. Documentation-comment examples use the original comment location. Users are also allowed to construct `Location` directly.
 
-### 型パラメータとエフェクト変数の有効範囲
+### Scope of type parameters and effect variables
 
-【方針】関数の宣言の型パラメータの並びで宣言した型パラメータとエフェクト変数（[型システム](01-06-type-system.md)）は、その関数の引数の型、戻り値の型、`uses`、本体の中の型注釈で有効である。型の宣言の型パラメータは、その宣言の構成子の引数の型で有効である。
+[Provisional] Type parameters and effect variables declared in a function declaration's type parameter list ([Type system](01-06-type-system.md)) are in scope in the function's parameter types, return type, `uses`, and type annotations inside its body. Type parameters of a type declaration are in scope in its constructor argument types.
 
-【方針】型パラメータとエフェクト変数の名前は、同じ並びの中で一意でなければならない。また、同じモジュールのトップレベルの大文字の名前、import で付けた名前、prelude の名前と同じであってはならない（`function f[List](...)` は誤り）。`Benitoite` であってもならない。トップレベルの宣言では利用者の名前が prelude の名前を隠すが（「標準ライブラリの名前空間と prelude（初回リリース版）」）、型パラメータとエフェクト変数の名前は prelude の名前を隠せない。
+[Provisional] Names of type parameters and effect variables must be unique within the same list. They must not match top-level uppercase names of the same module, `import` names, prelude names (`function f[List](...)` is an error), or `Benitoite`. Although top-level user declarations shadow prelude names ("Standard library namespace and prelude (first release)" below), type parameters and effect variables cannot shadow prelude names.
 
-【決定】ファイル単位のエフェクトの宣言の効果名と型引数は、そのファイルのトップレベルと import・prelude の名前で解決する。関数の型パラメータとエフェクト変数は、この宣言では有効でない。未束縛の名前は宣言の位置で一度だけ報告する。公開関数へ加わる効果と型も、公開契約の可視性の検査の対象とする。
+[Decision] Effect names and type arguments in a file-level effect declaration are resolved against the file's top-level, `import`, and prelude names. Function type parameters and effect variables are not in scope in this declaration. Unbound names are reported once at the declaration site. Effects and types added to public functions are also subject to public-contract visibility checking.
 
-### 局所の束縛の有効範囲
+### Scope of local bindings
 
-【方針】局所の束縛の有効範囲は次のとおりである。
+[Provisional] The scopes of local bindings are as follows:
 
-| 束縛 | 有効範囲 |
+| Binding | Scope |
 |---|---|
-| 関数とラムダの引数 | その関数・ラムダの本体 |
-| 束縛の文 `bind x <- e`・`shadow x <- e` | 同じブロックの、この文の次の文からブロックの終わりまで。`e` の中は含まない。左辺にパターンを書いたときは、パターンのすべての変数が同じ範囲で有効である |
-| `match` の分岐のパターンの変数 | その分岐のガードと本体（[代数的データ型とパターンマッチ](01-05-data-types.md)） |
-| `handle` の節の引数 | その節の本体 |
-| `with` の束縛 | その `with` の本体 |
+| Function and lambda parameters | Body of that function or lambda |
+| Binding statement `bind x <- e` / `shadow x <- e` | From the next statement through the end of the same block, excluding `e`; for a pattern on the left-hand side, all pattern variables share this scope |
+| `match` branch pattern variables | Guard and body of that branch ([Algebraic data types and pattern matching](01-05-data-types.md)) |
+| `handle` clause parameters | Body of that clause |
+| `with` bindings | Body of that `with` |
 
-【決定】ブロック式 `block … end block` は新しい局所の範囲を作る。外側の名前は見え、内側の束縛は終端で見えなくなる。見えている名前を隠すときの bind・shadow の規則も同じである。block は構築器の捕捉境界にはならず、外側の構築器を専用操作に使える。
+[Decision] A block expression `block ... end block` introduces a new local scope: outer names remain visible and inner bindings go out of scope at `end block`. The `bind`/`shadow` rules for hiding visible names are the same. `block` is not a builder capture boundary, so outer builders can be used with dedicated operations.
 
-【決定】StringBuilder・ListBuilder・BytesBuilderの局所名も同じブロックの後続だけで有効である。ただし、lambda・lazy・部分適用・handleの節（Failの節を含む）では外側の構築器を参照できない。部分適用の境界には、呼び出し先の式と固定引数の両方を含める。境界の内側で宣言した構築器と、境界より前にcopyした通常値は使える。import別名は同じ標準モジュールへ解決したものだけを認め、同じ綴りの利用者宣言は特別扱いしない。
+[Decision] Local names of `StringBuilder`, `ListBuilder`, and `BytesBuilder` are likewise in scope only in subsequent statements of the same block, except that outer builders cannot be referenced inside `lambda`, `lazy`, partial application, or `handle` clauses (including `Fail` clauses). The boundary for partial application includes both the callee expression and fixed arguments. Builders declared inside a boundary and ordinary values copied before a boundary can be used. Import aliases are recognized only when resolving to the same standard module; user declarations with the same spelling receive no special treatment.
 
-束縛の文の右辺 `e` の中では、束縛しようとしている名前は、外側で有効な同じ名前を指す。したがって束縛の文は再帰的な束縛にならない。再帰する関数は、トップレベルの関数として宣言する。
+Inside the right-hand side `e` of a binding statement, the name being bound refers to any outer binding of that name in scope. Thus binding statements are not recursive; recursive functions are declared at top level.
 
 ```text
 function f(x: Integer) -> Integer
-  shadow x <- x + 1     // 右辺の x は引数の x
-  return x * 2          // 左辺で束縛した x
+  shadow x <- x + 1     // x on the right is the parameter x
+  return x * 2          // x bound on the left
 end function
 ```
 
-【方針】一つの関数またはラムダの引数の並びに、同じ名前を二度書くと誤りとする。一つのパターンの中で同じ名前を二度束縛することも誤りとする（[代数的データ型とパターンマッチ](01-05-data-types.md)）。
+[Provisional] Writing the same parameter name twice in one function or lambda parameter list is an error. Binding the same variable name twice in one pattern is also an error ([Algebraic data types and pattern matching](01-05-data-types.md)).
 
-【決定】呼び出しの `name:` と関数型内のパラメータ名は、局所の参照でも束縛でもなく、値の名前解決の表に加えない。関数型内では名前の一意性を検査し、重複は E0310 とする。関数・ラムダの実際のパラメータの束縛と、ハンドラの節の局所名は、従来どおりスコープを持つ。
+[Decision] Call-site `name:` labels and parameter names inside function types are neither local references nor bindings and are not entered into the value name-resolution table. Uniqueness of parameter names inside a function type is checked, with duplicates reported as E0310. Actual parameter bindings of functions and lambdas and local names of handler clauses retain normal scope.
 
-### シャドーイング
+### Shadowing
 
-本節で局所の名前と呼ぶのは、関数とラムダの引数、先の束縛の文で束縛した名前、`match` の分岐のパターンの変数、`handle` の節の引数と `with` の束縛のうち、その位置で有効なもの（前節）である。トップレベルの関数と定数は、局所の名前に数えない。
+In this section, "local names" refers to function and lambda parameters, names bound by preceding binding statements, `match` branch pattern variables, `handle` clause parameters, and `with` bindings in scope at that position (preceding section). Top-level functions and constants are not counted as local names.
 
-【方針】`shadow` は有効だが非推奨とし、一般には値の意味を表す別名で一度ずつ `bind` する。意図した名前の再利用も避け、変更前後の値と参照先を名前から区別できるようにする。処理系の警告は加えない。
+[Provisional] `shadow` is valid but discouraged; in general, bind once with distinct names reflecting each value's meaning. Avoid even intentional name reuse so values before and after transformation and their referents stay distinct by name. The language implementation emits no warning.
 
-【決定】局所の名前を隠す束縛（シャドーイング）は、束縛の文の `shadow` でだけ書ける。規則は次のとおりである。
+[Decision] Shadowing a local name can be written only with `shadow` in a binding statement, under the following rules:
 
-- `bind` は、左辺の変数が、その位置で局所の名前として見えていないときにだけ書ける。見えていれば誤りとし、診断は `shadow` と書く修正案を示す。
-- `shadow` は、左辺の変数が局所の名前として見えているときにだけ書ける。見えていなければ誤りとし、診断は `bind` と書く修正案を示す。
-- 左辺にパターンを書くときは、パターンの変数がすべて見えていない名前（`bind`）か、すべて見えている局所の名前（`shadow`）でなければならない。両方が混ざるときは誤りとし、診断は束縛を分けて書く修正案を示す。
-- トップレベルの関数と定数は局所の名前ではないので、同じ名前を `bind` で束縛して隠してよい。トップレベルに関数を一つ加えただけで、既存の `bind` が誤りにならないようにするためである。
-- キーワードを書けない束縛（関数とラムダの引数、`match` の分岐のパターンの変数、`handle` の節の引数、`with` の束縛）が、外側で見えている局所の名前を隠すことは誤りとし、診断は名前を変える修正案を示す。関数の宣言の引数は、その関数の最も外側の束縛なので、局所の名前を隠すことはない。
+- `bind` can be written only when the variable on the left-hand side is not visible as a local name at that position; if visible, it is an error suggesting `shadow`.
+- `shadow` can be written only when the variable on the left-hand side is visible as a local name; if not visible, it is an error suggesting `bind`.
+- With a pattern on the left-hand side, all pattern variables must be not-visible (`bind`) or all must be visible local names (`shadow`). Mixing both is an error suggesting splitting the bindings.
+- Because top-level functions and constants are not local names, binding the same name with `bind` to hide them is allowed, so adding a top-level function does not break existing `bind` statements.
+- Non-keyword bindings (function and lambda parameters, `match` branch pattern variables, `handle` clause parameters, `with` bindings) hiding a visible outer local name are errors suggesting renaming. Parameters of a function declaration are its outermost bindings and cannot shadow local names.
 
-【方針】変数を一つも束縛しない左辺（`_`、リテラルや構成子だけのパターン）には、`shadow` を書けない。`bind _ <- e` と書く。`shadow` は、隠す名前があることを字面で示すための語だからである。
+[Provisional] `shadow` cannot be written with a left-hand side that binds no variables (`_`, or patterns containing only literals or constructors); write `bind _ <- e`, because `shadow` signals lexically that a name is being shadowed.
 
 ```text
 function normalize(text: String) -> String
@@ -167,9 +167,9 @@ function normalize(text: String) -> String
 end function
 ```
 
-この例は別名で束縛する推奨の書き方である。前節の `shadow x <- x + 1` は、同じ名前を意図して隠す構文と有効範囲の説明として残す。
+This example shows the recommended style using distinct names. `shadow x <- x + 1` in the preceding section is kept to illustrate the syntax and scope of intentional shadowing.
 
-この例のライブラリの関数（`String.trim` など）は[標準ライブラリ](../03-interop/03-06-stdlib.md)で定める。次の例は、ラムダの引数 `sum` が外側の局所の名前 `sum` を隠すので誤りである。
+The library functions in this example (`String.trim`, and so on) are specified in [Standard library](../03-interop/03-06-stdlib.md). The following example is an error because the lambda parameter `sum` shadows the outer local name `sum`:
 
 ```text
 function total(items: List[Integer]) -> Integer
@@ -178,15 +178,15 @@ function total(items: List[Integer]) -> Integer
 end function
 ```
 
-`shadow` で隠された束縛の値は変わらない。`shadow` の有効範囲の外では、隠された束縛が再び見える。
+The value of a binding shadowed by `shadow` does not change; outside the scope of `shadow`, the shadowed binding becomes visible again.
 
-【決定】トップレベルの定数も、束縛の文と引数で隠してよい。ただし、`match` の分岐のパターンの変数に、見えている定数と同じ名前を付けることは誤りとする（[代数的データ型とパターンマッチ](01-05-data-types.md)の「パターン」）。
+[Decision] Top-level constants may also be hidden by binding statements and parameters. However, naming a `match` branch pattern variable the same as a visible constant is an error ("Patterns" in [Algebraic data types and pattern matching](01-05-data-types.md)).
 
-### モジュールと import（初回リリース版）
+### Modules and imports (first release)
 
-【決定】一つのソースファイルを一つのモジュール（module）とする。根のモジュールの名前は、根のディレクトリからのパスで決まる。依存のモジュールは、後述の「依存のパッケージの取り込み」に従う。根の下の `Lib/Text.bnt` のモジュールの名前は `Lib.Text` である。ファイルの中でモジュールの名前を宣言しない。根のディレクトリは、実行を始めるファイルがあるディレクトリである（後述の「実行を始めるモジュール（初回リリース版）」）。スクリプトのファイルの拡張子は `.bnt` である。
+[Decision] One source file is one module. A root module's name is determined by its path from the root directory; dependency modules follow "Importing dependency packages" below. `Lib/Text.bnt` under the root has module name `Lib.Text`. Module names are not declared inside files. For how the root directory is selected, see "Starting module (first release)" below. The script file extension is `.bnt`.
 
-【決定】ほかのモジュールは、`import 名前` の形で名前を書いて取り込む。
+[Decision] Other modules are imported by writing `import Name`.
 
 ```text
 import Lib.Text
@@ -198,118 +198,120 @@ function main() -> Unit uses Console.Write
 end function
 ```
 
-- 取り込んだモジュールは、名前の最後の要素（`Text`）で使う。`as` を書けば、その名前（`GShape`）で使う。組み込みのエフェクトを宣言するモジュールには `as` を書けない（後述の誤りの一覧）。
-- 取り込んだモジュールは、常に修飾して使う。モジュールの中の名前を修飾せずに使えるようにする取り込み方はない。
-- 取り込めるのは、根のディレクトリとその下のファイル、記述した依存のパッケージのモジュール、標準ライブラリのモジュール（後述の「標準ライブラリの名前空間と prelude（初回リリース版）」）だけである。
-- 取り込むファイルとディレクトリの名前は、拡張子を除いて大文字で始まる識別子の形でなければならない。この形でない名前のファイル（`my-lib.bnt`、`lib/text.bnt`）は取り込めない。
+- An imported module is used by the last segment of its name (`Text`), or by the `as` name (`GShape`) if present. `as` cannot be used on modules declaring built-in effects (see the error list below).
+- Imported modules are always used qualified; there is no unqualified import form.
+- Only files in or under the root directory, modules of declared dependency packages, and standard library modules ("Standard library namespace and prelude (first release)" below) can be imported.
+- Imported file and directory names (excluding the extension) must be uppercase identifiers; names not matching this form (`my-lib.bnt`, `lib/text.bnt`) cannot be imported.
 
-【方針】import については、次の場合を誤りとする。
+[Provisional] For `import`, the following cases are errors:
 
-- 名前に当たるファイル（`Lib.Text` なら根の下の `Lib/Text.bnt`）がない、または読めない場合。ファイルの名前とモジュールの名前の照合は、大文字と小文字を区別する。
-- 名前に当たるファイルのシンボリックリンクを解決した結果が、そのモジュールを探す根のディレクトリかパッケージの根の外にある場合。
-- 実行を始めるファイルを取り込んだ場合。
-- 根のディレクトリの直下の `Benitoite` という名前のファイルやディレクトリを取り込もうとした場合。`Benitoite` で始まる名前は、常に標準ライブラリを指す。
-- `as Benitoite` と書いた場合。同じ理由で、取り込んだモジュールに `Benitoite` という名前を付けることはできない。
-- 組み込みのエフェクトを宣言するモジュール（`Benitoite.IO`・`Benitoite.IO.Console`・`Benitoite.IO.File`・`Benitoite.IO.Process`・`Benitoite.IO.Clock`・`Benitoite.IO.Random`・`Benitoite.Network.Http`・`Benitoite.Assert`。[エフェクト](01-07-effects.md)の「組み込みのエフェクト」）に `as` を書いた場合。本来の名前と同じ名前を付けた場合（`import Benitoite.Unofficial.IO.Console as Console`）も誤りとする。理由: 別名を許すと、`import Benitoite.Unofficial.IO.File as Console` の後の `uses Console.Write` のように、`uses` に書いたエフェクトの名前と実際に行う操作を食い違わせられるので、`uses` を読めば行う操作が分かるという前提が崩れる。本来の名前と同じ別名は意味を持たず、例外を設けないほうが規則が短い。
-- 二つの import の最後の要素（`as` を書いたものはその名前）が同じ場合。少なくとも一方に `as` を書かなければならない。一方が組み込みのエフェクトを宣言するモジュールなら、もう一方に書く。
-- 取り込んだモジュールに付けた名前が、同じファイルの型・レコード・型クラス・エフェクト・型の別名の名前と同じ場合（トップレベルの大文字の名前の名前空間）。
-- 一つのファイルの中で、同じモジュールを二度取り込んだ場合。別々の名前を付けても誤りとする。
+- The corresponding file (`Lib/Text.bnt` under root for `Lib.Text`) does not exist or cannot be read. File and module name matching is case-sensitive.
+- Resolving symlinks for the corresponding file points outside the root directory or package root being searched.
+- Importing the starting file.
+- Attempting to import a file or directory named `Benitoite` directly under the root directory; names starting with `Benitoite` always refer to the standard library.
+- Writing `as Benitoite`, for the same reason.
+- Writing `as` on a module declaring built-in effects (`Benitoite.IO`, `Benitoite.IO.Console`, `Benitoite.IO.File`, `Benitoite.IO.Process`, `Benitoite.IO.Clock`, `Benitoite.IO.Random`, `Benitoite.Network.Http`, `Benitoite.Assert`; "Built-in effects" in [Effects](01-07-effects.md)), including aliasing to the original name (`import Benitoite.Unofficial.IO.Console as Console`). Rationale: Allowing aliases would let `import Benitoite.Unofficial.IO.File as Console` followed by `uses Console.Write` make the effect name in `uses` disagree with the actual operation, breaking the premise that reading `uses` reveals the operations performed; aliasing to the same name has no meaning and avoiding exceptions keeps the rule concise.
+- Two imports having the same last segment (or `as` name); at least one must use `as` (if one declares built-in effects, attach `as` to the other).
+- An imported module name colliding with a type, record, type class, effect, or type alias name in the same file (top-level uppercase namespace).
+- Importing the same module twice in one file, even under different aliases.
 
-【決定】同じモジュールを取り込む import は、書いた場所や `as` の名前が違っても同じモジュールを指す。根のモジュールの同一性は根のディレクトリからの名前で、依存のモジュールの同一性は依存の別名とパッケージの根からの名前で決まる。したがって、あるモジュールの型は、どこから取り込んでも同じ型である。
+[Decision] Imports of the same module refer to the same module regardless of where the import is written or its `as` alias. Root module identity is determined by path from the root directory, and dependency module identity by dependency alias and path from the package root. Thus a type from a module is the same type wherever imported.
 
-【方針】取り込んだモジュールが取り込んでいるモジュールの名前は、取り込んだ側からは見えない。モジュール `A` が `import Lib.B` と書いても、`A` を取り込んだ側は `A.B` とは書けない。
+[Provisional] Modules imported by an imported module are not visible to the importer: if module `A` writes `import Lib.B`, a module importing `A` cannot write `A.B`.
 
-### 標準ライブラリの名前空間と prelude（初回リリース版）
+### Standard library namespace and prelude (first release)
 
-【決定】標準ライブラリは、処理系と一緒に配るモジュールの全体であり、名前空間 `Benitoite` の下に置く。prelude は、標準ライブラリのうち import なしで使える部分である。関数を処理系の実装言語で実装するか、言語で書くかは、prelude かどうかと関係しない。
+[Decision] The standard library is the totality of modules shipped with the language implementation under namespace `Benitoite`. The prelude is the portion of the standard library usable without `import`. Whether a function is implemented in the host language or written in Benitoite is independent of whether it is in the prelude.
 
-- prelude の名前 `X` は、import なしで `X` と書け、`Benitoite.X` とも書ける（`List.map` と `Benitoite.List.map`）。prelude に入る型・モジュール・エフェクトは[標準ライブラリ](../03-interop/03-06-stdlib.md)で定める。
-- IO を行うモジュールは `Benitoite.IO` の下に置く（`Benitoite.IO.Console`・`Benitoite.IO.File`・`Benitoite.IO.Process` など）。これらと、prelude でない標準ライブラリのモジュールは、import しなければ使えない。import なしに完全な名前（`Benitoite.IO.Console.writeLine`）で書くこともできない。
-- prelude のモジュール `IO`（`Benitoite.IO`）は、`State` と、`Benitoite.IO` の下のモジュールのエフェクトをまとめたエフェクト `IO.All` を持つ。`Benitoite.Network` の下のモジュールのエフェクト（ネットワークのエフェクト）と `Assert.Check`・`Log` は、`IO.All` に含めない（[エフェクト](01-07-effects.md)）。`IO.All` は import なしで書ける。
-- 利用者のモジュールで、トップレベルの宣言の名前や import の名前が prelude の名前と同じときは、利用者の名前が優先し、prelude の名前を隠す。隠された prelude の名前は `Benitoite.X` で書ける。
-- `Log`・`SourceLocation` は非公式のpreludeモジュールであり、明示importもできる。`uses Log` は標準内部宣言 `Log.Log` を選び、正規名は `Log` とする。Logのasは禁止し、衝突時は利用者側の改名か標準の完全修飾を使う。SourceLocationのasは許す。
-- 処理系は、組み込みの型・モジュール・エフェクトを、綴りではなく、`Benitoite` の名前空間のどの名前かで照合する。利用者が同じ綴りの名前を宣言しても、組み込みのものとしては扱わない。
+- A prelude name `X` can be written `X` without `import`, or `Benitoite.X` (`List.map` or `Benitoite.List.map`). Types, modules, and effects in the prelude are specified in [Standard library](../03-interop/03-06-stdlib.md).
+- IO modules live under `Benitoite.IO` (`Benitoite.IO.Console`, `Benitoite.IO.File`, `Benitoite.IO.Process`, and so on). These and other non-prelude standard library modules require `import` and cannot be used by full name (`Benitoite.IO.Console.writeLine`) without `import`.
+- The prelude module `IO` (`Benitoite.IO`) provides `IO.All`, bundling `State` and the effects of modules under `Benitoite.IO`. Effects under `Benitoite.Network` (network effects), `Assert.Check`, and `Log` are excluded from `IO.All` ([Effects](01-07-effects.md)). `IO.All` can be written without `import`.
+- If a top-level declaration or `import` name in a user module matches a prelude name, the user name takes precedence and shadows the prelude name; the shadowed prelude name remains accessible as `Benitoite.X`.
+- `Log` and `SourceLocation` are unofficial prelude modules that can also be explicitly imported. `uses Log` selects the standard internal declaration `Log.Log` with canonical name `Log`. Aliasing `Log` with `as` is forbidden (resolve collisions by renaming on the user side or using full standard qualification); aliasing `SourceLocation` with `as` is allowed.
+- The language implementation matches built-in types, modules, and effects by their identity under `Benitoite` rather than by spelling; a user declaration with the same spelling is not treated as built-in.
 
-【決定】標準ライブラリのモジュールは、「標準」か「非公式」のどちらかの状態を持つ。どのモジュールがどちらかは[標準ライブラリ](../03-interop/03-06-stdlib.md)で定める。
+[Decision] Each standard library module has status either "standard" or "unofficial", specified in [Standard library](../03-interop/03-06-stdlib.md).
 
-- 非公式のモジュール `Benitoite.X.Y` は、`Benitoite` の後に `Unofficial` を挟んだ名前（取り込みの名前）で取り込む（`import Benitoite.Unofficial.IO.Console`）。取り込んだ後は、標準のモジュールと同じく、名前の最後の要素か `as` の名前で修飾する（`Console.writeLine`、`uses Console.Write`）。非公式のモジュールは、`Log` と `SourceLocation` だけを例外として prelude に入れる。
-- 非公式のモジュールを `Benitoite.X.Y` の名前で取り込むこと、標準のモジュールを `Benitoite.Unofficial` を挟んだ名前で取り込むことは、どちらも誤りとする。診断は、正しい取り込みの名前を修正案として示す。
-- モジュールの同一性と、処理系による組み込みの型・モジュール・エフェクトの照合は、非公式のモジュールでも `Benitoite.X.Y` の名前による。取り込みの名前は、モジュールを取り込む import の宣言にだけ現れる。
-- 本部の本文と例は、非公式のモジュールも `Benitoite.X.Y` の名前で書く。非公式の間は、例の import の宣言を取り込みの名前に読み替える。
+- An unofficial module `Benitoite.X.Y` is imported with `Unofficial` inserted after `Benitoite` (its import name, e.g. `import Benitoite.Unofficial.IO.Console`). After import, it is qualified by its last segment or `as` name just like standard modules (`Console.writeLine`, `uses Console.Write`). Unofficial modules are excluded from the prelude except `Log` and `SourceLocation`.
+- Importing an unofficial module as `Benitoite.X.Y` or importing a standard module with `Benitoite.Unofficial` inserted are both errors, with diagnostics suggesting the correct import name.
+- Module identity and built-in matching by the language implementation use the `Benitoite.X.Y` name even for unofficial modules; the import name appears only in `import` declarations.
+- Prose and examples in this part also write `Benitoite.X.Y` for unofficial modules; while a module remains unofficial, read example `import` declarations with its import name.
 
-### 公開（初回リリース版）
+### Visibility (first release)
 
-【決定】トップレベルの関数と型は、既定では宣言したモジュールの中からだけ使える。`public` を付けた関数と型は、そのモジュールを取り込んだ側から使える。`public(package)` を付けた宣言は、同じパッケージのモジュールからだけ使える。依存のパッケージでは、その根の下のモジュールを同じパッケージとする。入口のファイルと、その根の下のモジュールも、一つのパッケージとみなす。入口の宣言にも `public(package)` を付けてよい。`public data` は、型とそのすべての構成子を公開する。
+[Decision] By default, top-level functions and types are usable only within their declaring module. Declarations marked `public` are usable from importing modules; declarations marked `public(package)` are usable only from modules in the same package. In a dependency package, modules under its root form one package; the entry file and modules under its root also form one package, and declarations in the entry file may carry `public(package)`. `public data` exports the type and all its constructors.
 
-【決定】`@extensible` を付けた型のソース照合にも、同じパッケージの境界を使う。同じパッケージの別モジュールでは宣言済みの構成子で網羅性を判定でき、外部では将来の形を覆うパターンも必要とする（[代数的データ型とパターンマッチ](01-05-data-types.md#拡張可能な型)）。標準ライブラリと prelude は一つのパッケージとして扱う。理由: 公開範囲と網羅性の検査で、型を定義した側の範囲を揃えるためである。
+[Decision] Pattern matching on `@extensible` types uses the same package boundary: other modules in the same package can judge exhaustiveness using declared constructors, while external modules also require a pattern covering future shapes ([Algebraic data types and pattern matching](01-05-data-types.md#extensible-types)). The standard library and prelude are treated as one package. Rationale: To align defining-side boundaries across visibility and exhaustiveness checking.
 
-【方針】レコード・型クラス・エフェクト・定数・型の別名の公開は、次のとおりとする。
+[Provisional] Visibility of records, type classes, effects, constants, and type aliases is as follows:
 
-- `public record` は、レコードの型と、構築、一部を変えた値の作成、パターン、フィールドを取り出す関数を公開する。フィールドごとに公開を分けることはできない。
-- `public trait` は、型クラスとそのメソッドを公開する。
-- `public effect` は、エフェクトとその操作を公開する。取り込んだ側は、エフェクトを `M.Log`、操作を `M.write` の形で書く。
-- `public const` は、定数を公開する。取り込んだ側は `M.maxRetries` の形で参照し、自分の定数の定数式にも使える。
-- `public type 名前 = 型` は、型の別名を公開する。別名が指す型の構成子を公開するかは、元の型の宣言で決まる。
-- `implement` には `public` と `public(package)` を付けない。実装はプログラム全体で有効であり、型クラスや対象の型を公開しているかによらず、どのモジュールでの制約の解決にも使われる（[構文](01-02-syntax.md)の「型クラス（初回リリース版）」）。
+- `public record` exports the record type, construction, update, patterns, and field accessor functions; per-field visibility is not supported.
+- `public trait` exports the type class and its methods.
+- `public effect` exports the effect and its operations; importers write `M.Log` for the effect and `M.write` for the operation.
+- `public const` exports the constant; importers reference `M.maxRetries` and can use it in their own constant expressions.
+- `public type Name = Type` exports the type alias; whether constructors of the aliased type are visible is determined by the original type declaration.
+- `implement` takes neither `public` nor `public(package)`: implementations are active across the whole program and participate in constraint solving in any module regardless of whether the type class or target type is public ("Type classes (first release)" in [Syntax](01-02-syntax.md)).
 
-【決定】公開の段階を「非公開 < `public(package)` < `public`」と順序づける。`public(package)` は、上の `public` の規則と同じく、型とすべての構成子、レコードとそのフィールド、型クラスとそのメソッド、エフェクトとその操作を同じ段階で公開する。定数と型の別名にも付けられる。
+[Decision] Visibility levels are ordered `private < public(package) < public`. Following the same rules as `public` above, `public(package)` exposes a type with all its constructors, a record with its fields, a type class with its methods, and an effect with its operations at the same level; it can also be attached to constants and type aliases.
 
-【決定】宣言の型に現れる型・型の別名・型クラス・エフェクトの名前は、その宣言の段階以上でなければならない。次の契約を検査し、関数の型の内側に現れる名前も含める。
+[Decision] Every type, type alias, type class, and effect name appearing in a declaration's signature must have visibility at least as broad as that declaration's level. The following contracts are checked, including names nested inside function types:
 
-- 関数の引数の型、戻り値の型、型クラスの制約、`uses`。
-- 型の構成子の引数の型、レコードのフィールドの型。
-- 型クラスのメソッドの引数の型、戻り値の型、制約、`uses` と、上位の型クラス。
-- エフェクトの操作の引数の型、戻り値の型、制約、`uses`。
-- 定数の型の注釈と、型の別名の右辺。
+- Function parameter types, return type, type class constraints, and `uses`.
+- Type constructor argument types and record field types.
+- Type class method parameter types, return types, constraints, `uses`, and superclasses.
+- Effect operation parameter types, return types, constraints, and `uses`.
+- Constant type annotations and right-hand sides of type aliases.
 
-`public(package)` の宣言が同じモジュールの非公開の型を使う場合、`public` の宣言が `public(package)` の型を使う場合は誤りとする。後者は、同じパッケージの別のモジュールの型でも誤りとなる。理由: 宣言を使える側が契約に現れる名前を書けなければ、その契約を使えないためである。
+A `public(package)` declaration using a private type from the same module, or a `public` declaration using a `public(package)` type (even from another module in the same package), is an error. Rationale: A caller allowed to use a declaration cannot use its contract if names in that contract are not accessible to it.
 
-非公開のエフェクトは、モジュールの中の関数で使い、公開する関数の外へ出る前にハンドラで処理する。
+Private effects are used inside functions within a module and handled by a handler before escaping any public function.
 
-【方針】取り込んだ側が見えない名前を引いたときの診断は、その名前が公開されていないことを示す。別のパッケージの `public(package)` の名前には、同じパッケージのモジュールからだけ使えることを注記する。見つからない名前とは区別する。
+[Provisional] When an importer references an invisible name, the diagnostic reports that the name is not public (noting for a `public(package)` name from another package that it is usable only within the same package), distinguishing it from a nonexistent name.
 
-【決定】`@opaque` を付けた公開のdata・レコードでは、型名の可視性は従来の三段階に従い、内部表現の使用は宣言モジュール内だけに認める。同じパッケージの別モジュールも外部とし、外部での構成子の参照・値化・呼び出し・部分適用・パターン、レコードの構築・更新・パターン、自動アクセサの参照をE0340で拒否する。import別名と型別名で宣言元は変わらない。型注釈・型引数・値の受け渡し・変数束縛・ワイルドカードの照合は認める。理由: 検査を行う公開関数へ値の作成を集められるようにするためである。
+[Decision] On a `public` or `public(package)` `data` or record carrying `@opaque`, type-name visibility follows the three levels above, while use of its internal representation is restricted strictly to the declaring module. Even other modules in the same package are treated as external, rejecting constructor references, first-class constructor values, calls, partial application, patterns, record construction/update/patterns, and auto-generated accessors with E0340. Import aliases and type aliases do not change the declaring module. Type annotations, type arguments, value passing, variable bindings, and wildcard matches are allowed. Rationale: To let validation be centralized in public constructor functions.
 
-隠した構成子の引数とレコードの欄の型は、その不透明型自身の公開契約に含めない。公開関数と公開メソッドの署名には、非公開型の露出を拒否するE0329を引き続き適用する。宣言モジュール内の公開関数とimplementは内部表現を使える。その関数が公開する情報や検査の正しさは属性の保証に含まれない。既存の公開型へ属性を付けると、外部での構築・更新・パターン・アクセサの使用を壊す。
+Types inside hidden constructor arguments and record fields are excluded from the opaque type's own public contract. Public function and method signatures remain subject to E0329 rejecting exposure of private types. Public functions and `implement` blocks in the declaring module can use the internal representation; the attribute does not guarantee what information those functions expose or the correctness of their checks. Adding `@opaque` to an existing public type breaks external construction, updates, patterns, and accessors.
 
-### 循環する import（初回リリース版）
+### Cyclic imports (first release)
 
-【決定】import が循環すると誤りとする。診断は、循環を作る import の並び（`Lib.A -> Lib.B -> Lib.A`）を示す。
+[Decision] Cyclic imports are an error, and the diagnostic shows the cycle of imports (`Lib.A -> Lib.B -> Lib.A`).
 
-### 実行を始めるモジュール（初回リリース版）
+### Starting module (first release)
 
-【決定】処理系に実行を指示したファイルを、実行を始めるモジュールとする。ディレクトリを指示したときは、そのディレクトリの `main.bnt` を実行を始めるモジュールとする。根のディレクトリは、実行を始めるファイルがあるディレクトリであり、処理系を起動したときの作業ディレクトリには依存しない。実行を始めるモジュールは、ほかのモジュールから取り込めない。根のディレクトリを設定ファイルで指定する仕組みは設けない。テストの実行でディレクトリを指示したときは、その下のファイルをそれぞれ実行を始めるモジュールとし、根のディレクトリを指示したディレクトリとする（[CLI](../06-tooling/06-01-cli.md)）。
+[Decision] The file passed to the language implementation to run is the starting module; when a directory is passed, `main.bnt` in that directory is the starting module. The module-loading root directory is the parent of the specified file for a single-file entry and the selected directory for a project entry. The working directory at launch is not searched as an alternative root. The starting module cannot be imported by other modules, and there is no settings-file mechanism to specify the root directory. When a directory is passed to test execution, each file under it is treated as a starting module with the passed directory as root directory ([CLI](../06-tooling/06-01-cli.md)).
 
-【方針】プログラムは、そのモジュールと、そこから import で辿れるすべてのモジュールからなる。プログラムの入口 `main`（[エフェクト](01-07-effects.md)）は、実行を始めるモジュールのトップレベルの関数でなければならない。ほかのモジュールの `main` という名前の関数は、普通の関数として扱う。
+[Provisional] A program consists of the starting module and all modules reachable from it via `import`. The program entry point `main` ([Effects](01-07-effects.md)) must be a top-level function of the starting module; functions named `main` in other modules are ordinary functions.
 
-【決定】トップレベルの値の定義は、プログラムの実行の前に値の定まる定数に限るので、モジュールを取り込んでも何も計算しない。import は IO も実行時エラーも起こさない。
+[Decision] Because top-level value definitions are restricted to constants whose values are determined before execution, importing a module executes no computation and causes neither IO nor runtime errors.
 
-### 依存の記述と `package.bnt`
+### Dependency declarations and `package.bnt`
 
-【決定】`dependency` を書けるのは、実行を始めるファイルの先頭か、根のディレクトリの直下の `package.bnt` だけである。`language` は、それらに加えて、パッケージの根の直下の `package.bnt` にも書ける。入口と設定ファイルの両方に依存の記述があれば誤りとし、言語の版も両方に書けば誤りとする。import で取り込まれるモジュールに先頭の部分の項目を書けば誤りとする。理由: 一つの根の設定を一か所で決め、二つの記述が食い違う状態を作らないためである。
+[Decision] `dependency` can appear only in the header of the starting file or in `package.bnt` directly under the root directory. `language` can appear in those locations and in `package.bnt` directly under a package root. Writing dependencies in both the entry file and the settings file, or writing the language version in both, is an error. Writing header items in an imported module is an error. Rationale: To define configuration for a root in a single place and prevent two configurations from diverging.
 
-【決定】設定ファイルは、名前が大文字と小文字まで `package.bnt` に一致するファイルだけとする。親のディレクトリを遡って探さず、根の指定にも使わない。import と宣言を書けず、import で取り込めない。`run`・`check`・`test` の入口に直接指定したときは、設定ファイルを入口にできない誤りとする。
+A single-file entry does not read an adjacent settings file, and an entry `dependency` is rejected with E0932. To use dependencies with the entry file and entry settings, select the root directory as a project.
 
-【決定】`package` のブロックは、`package.bnt` にだけ書ける。このブロックを持つ設定ファイルでは、`language` が必須であり、`dependency` は書けない。根として開発中のパッケージを検査する場合にも、同じ規則を適用する。理由: パッケージの設定の規則を、利用する側と開発する側で揃えるためである。
+[Decision] Only a file whose name matches `package.bnt` case-sensitively is a settings file. Parent directories are not searched upward, nor is `package.bnt` used to specify a root. It cannot contain `import` or declarations and cannot be imported. Passing it directly as the entry to `run`, `check`, or `test` produces an error stating that a settings file cannot be an entry point.
 
-【決定】`language` は、そのファイルを書いた時点の Benitoite の版を一つ宣言する。入口と、`package` のブロックを持たない根の設定ファイルでは宣言を省略できる。
+[Decision] A `package` block can appear only in `package.bnt`. A settings file containing a `package` block requires `language` and cannot contain `dependency`. The same rule applies when checking a package under development as the root. Rationale: To keep package configuration rules identical for consumers and package authors.
 
-宣言が処理系の版より新しければ誤りとする。古ければ、宣言より後、処理系の版以前に互換性を壊した変更があるかを照合し、あれば最初の変更の版を誤りの主文に示し、該当するすべての変更と移行の案内を版順に示す。理由: 作者に将来の対応範囲の予測を求めず、互換性を壊した変更の知識を処理系で管理するためである。
+[Decision] `language` declares one Benitoite version as of when the file was written. It can be omitted in entry files and in entry settings files without a `package` block.
 
-版ごとの登録内容と具体的な移行案内は、[パッケージ](../06-tooling/06-09-packages.md#設定ファイルの検査)の「設定ファイルの検査」で定める。
+If the declared version is newer than the language implementation's version, it is an error. If older, the language implementation checks for breaking changes after the declared version up through its own version; if any exist, the primary error names the first breaking version and lists all applicable breaking changes and migration guidance in version order. Rationale: To avoid asking authors to predict future compatibility windows and keep breaking-change knowledge in the language implementation.
 
-依存の記述は、読み込みで検査し、import の解決に使う。`hash` を書いた依存は、読み込みのたびに中身を確かめる。設定ファイルの例、ツールの扱い、中身のハッシュの規則は、[パッケージ](../06-tooling/06-09-packages.md)で定める。
+Registered per-version entries and concrete migration guidance are specified in "Settings file checking" in [Packages](../06-tooling/06-09-packages.md#settings-file-checking).
 
-### 依存のパッケージの取り込み
+Dependency declarations are checked during loading and used for import resolution. A dependency with `hash` has its contents verified on every load. Settings file examples, tool behavior, and content-hash rules are specified in [Packages](../06-tooling/06-09-packages.md).
 
-【決定】`dependency` の `path` が指すディレクトリをパッケージの根とする。`path` は根のディレクトリを基準とし、根の外を指してよい。依存の根には `package.bnt` が必要で、`package` のブロックと `language` の一行を必須とする。依存は import の有無によらず、記述の順に設定ファイルを検査する。パッケージの中のモジュールは import で辿れたものだけを読む。理由: 依存の記述の誤りを使う前に報告し、無関係なソースを読まないためである。
+### Importing dependency packages
 
-【決定】正規化した依存の根が、根のディレクトリそのものか、その祖先であれば誤りとする。依存どうしの根が同じか、一方が他方を含む場合も誤りとする。同じパッケージを違う別名で記述する場合も、この規則に従う。理由: 同じソースを根と依存、または複数の依存のモジュールとして読み、取り込みの探索先と型の同一性が分かれることを防ぐためである。
+[Decision] The directory pointed to by a `dependency`'s `path` is the package root. `path` is resolved relative to the root directory and may point outside the root. A dependency root requires `package.bnt` containing both a `package` block and a `language` line. Dependencies have their settings files checked in declaration order regardless of whether they are imported; modules inside a package are read only when reachable via `import`. Rationale: To report dependency configuration errors before use while avoiding reading unrelated source files.
 
-【決定】根のモジュールからは、依存の別名とパッケージの根からのパスを続けて取り込む。`dependency Words` がパッケージ `Textkit` を指す場合、`import Words.Slug` はその根の `Slug.bnt` を取り込む。別名とパッケージの名前は違ってよい。パッケージの中の import は、標準ライブラリの取り込みを除き、そのパッケージの根だけから探す。根のモジュール、他の依存、自分の別名を通して探すことはない。依存の依存は許さない。理由: パッケージのソースを取り込む側の構成に依存させないためである。
+[Decision] If a canonicalized dependency root is the root directory itself or an ancestor of it, it is an error. If two dependencies share a root or one contains the other, it is also an error, even under different aliases for the same package. Rationale: To prevent the same source file from being loaded as both a root module and a dependency module (or under multiple dependencies), splitting import lookup and type identity.
 
-【決定】根からの import が依存の別名で始まる場合は、根のモジュールと依存のモジュールの両方を探す。違うファイルが両方にあれば衝突の誤りとし、シンボリックリンクを解決したパスが同じならパッケージのモジュールとして読む。一方だけならそれを取り込む。別名だけの import はパッケージのモジュールを指さず、根の同名のファイルがあれば取り込む。理由: 異なるソースの取り違えを報告し、根の下へ同じパッケージを写した構成も使えるようにするためである。
+[Decision] From root modules, a dependency module is imported by writing the dependency alias followed by the path from the package root: if `dependency Words` points to package `Textkit`, `import Words.Slug` imports `Slug.bnt` in that root. The alias and package name may differ. Imports inside a package — other than standard library imports — search only that package's root, never root modules, other dependencies, or the package's own alias; transitive dependencies are not allowed. Rationale: To prevent a package's source from depending on the layout of its importer.
 
-【決定】根のモジュールとして選んだファイルの正規化したパスが、いずれかの依存の根の下にあれば誤りとする。依存の別名と正規化した相対パスの各段が大文字で始まる識別子であれば、その別名を通した取り込み方と import のパスの置き換えを示す。それ以外は、修正案を示さず、所属するパッケージの注記だけを付ける。ただし、前段の規則で同じファイルをパッケージのモジュールとして選んだ場合は取り込める。理由: 別名とディレクトリ名が異なる構成でも、同じファイルを根と依存の二つのモジュールとして読まないためである。
+[Decision] When a root import begins with a dependency alias, both root modules and dependency modules are searched. If two different files exist, it is a collision error; if symlink-resolved paths match the same file, it is read as the package module; if only one exists, it is imported. Importing the alias alone does not refer to a package module and imports a same-named root file if one exists. Rationale: To report ambiguity between distinct sources while still allowing layouts where a package is copied under the root.
 
-【決定】依存のモジュールは根のモジュールとともに名前解決と型検査を行う。診断の位置にはパッケージのソースのパスを使う。
+[Decision] If the canonicalized path of a file selected as a root module lies under any dependency root, it is an error. If the dependency alias and every segment of the canonicalized relative path are uppercase identifiers, the diagnostic suggests importing through that alias with the replacement import path; otherwise it attaches only a note identifying the owning package without a suggestion. However, if the preceding rule selected the same file as a package module, it can be imported. Rationale: To prevent loading the same file as both a root module and a dependency module even when alias and directory name differ.
+
+[Decision] Dependency modules undergo name resolution and type checking together with root modules. Diagnostic locations use the package source path.

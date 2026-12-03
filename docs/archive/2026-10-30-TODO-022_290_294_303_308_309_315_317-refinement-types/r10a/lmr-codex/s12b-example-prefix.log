@@ -1,0 +1,206 @@
+<tmp>/s12b-example-prefix.lean:15:30: error: Fields missing: `dictParams`
+<tmp>/s12b-example-prefix.lean:36:48: error: Tactic `rfl` failed: The left-hand side
+  ExternalKey
+is not definitionally equal to the right-hand side
+  List.map Prod.fst program.externals
+
+⊢ (List.map Prod.fst program.externals).Nodup
+<tmp>/s12b-example-prefix.lean:66:12: error: unsolved goals
+case isTrue.refl.right.right.right.left
+o : OpName
+h✝ : o = "fetch"
+⊢ Ty.WFList 1 0 0 [] ∧
+    Ty.RowsInList (fun x => False) [] ∧
+      (∀ (name : EffName) (ix : RangeIx),
+          (match Atom.name name ix with
+              | Atom.name n (RangeIx.fixed (RangeExpr.absolute Scope.Domain.Range.top)) => decide (n = "Source")
+              | x => false) =
+              true →
+            RangeIx.WF 1 ix) ∧
+        rangesScopedTypes 1 []
+<tmp>/s12b-example-prefix.lean:70:14: error: unsolved goals
+case isTrue.refl.right.right.right.right.left
+o : OpName
+h✝ : o = "fetch"
+⊢ Ty.RowsInList (fun x => False) []
+<tmp>/s12b-example-prefix.lean:72:16: error: unsolved goals
+case isTrue.refl.right.right.right.right.right.left
+o : OpName
+h✝ : o = "fetch"
+⊢ kindsList program [] []
+<tmp>/s12b-example-prefix.lean:73:16: error: unsolved goals
+case isTrue.refl.right.right.right.right.right.right.wf
+o : OpName
+h✝ : o = "fetch"
+⊢ Ty.WFList 1 0 0 []
+
+case isTrue.refl.right.right.right.right.right.right.sorted
+o : OpName
+h✝ : o = "fetch"
+⊢ sortedTys [] []
+
+case isTrue.refl.right.right.right.right.right.right.declared
+o : OpName
+h✝ : o = "fetch"
+⊢ declaredTys program [] [] []
+<tmp>/s12b-example-prefix.lean:88:10: error: unsolved goals
+case isTrue.refl.isTrue.refl.right.left
+c : ClassName
+m : MethName
+h✝¹ : c = "Runner"
+h✝ : m = "run"
+⊢ Ty.WFList 1 1 0 [] ∧ Ty.RowsInList (fun x => False) [] ∧ rangesScopedTypes 1 []
+<tmp>/s12b-example-prefix.lean:92:12: error: unsolved goals
+case isTrue.refl.isTrue.refl.right.right.left
+c : ClassName
+m : MethName
+h✝¹ : c = "Runner"
+h✝ : m = "run"
+⊢ Ty.RowsIn (fun x => False) unitTy ∧ Ty.RowsInList (fun x => False) []
+<tmp>/s12b-example-prefix.lean:103:14: error: unsolved goals
+i : ImplName
+h✝ : i = "runner"
+⊢ ∀ (a : ClassName) (b : Nat), ¬(a, b) ∈ sorry
+<tmp>/s12b-example-prefix.lean:105:6: error: unsolved goals
+case isTrue.refl.refine_2
+i : ImplName
+h✝ : i = "runner"
+⊢ ∀ (t : Ty) (x : ClassName) (x_1 : Nat),
+    (x, x_1) ∈ sorry → Ty.dict x (Ty.tvar x_1) = t → Ty.Annotation program (TypeCtx.values []) [] t
+<tmp>/s12b-example-prefix.lean:106:6: error: unsolved goals
+case isTrue.refl.refine_3
+i : ImplName
+h✝ : i = "runner"
+⊢ ∀ (a : Ty) (x : ClassName) (x_1 : Nat),
+    (x, x_1) ∈ sorry → Ty.dict x (Ty.tvar x_1) = a → Ty.HasKind program [] a TyKind.value
+<tmp>/s12b-example-prefix.lean:109:44: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+<tmp>/s12b-example-prefix.lean:110:8: error: Tactic `subst` failed: did not find equation for eliminating 'cd'
+
+case isTrue.refl.refine_5
+i : ImplName
+h✝ : i = "runner"
+cd : ClassDecl
+m : MethName
+ms : MethSig
+body : Comp
+hm : cd.methods m = some ms
+hb : implementation.methods m = some body
+hc : (if True then some owner else none) = some cd
+⊢ Comp.SourceScoped ms.rkinds.length (ms.tparams.length + implementation.tparams.length) ms.neffs
+    (implementation.dictTys.length + ms.params.length) body
+<tmp>/s12b-example-prefix.lean:103:23: warning: declaration uses `sorry`
+<tmp>/s12b-example-prefix.lean:66:20: warning: This simp argument is unused:
+  SignatureScopedR
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [operation, OpDecl.tel, signatureTel, Ty.SourceScoped, Ty.WF, Tel.WF, Ty.RowsIn, Tel.RowsIn,
+    Ty.RangesScoped, Tel.RangesScoped, Eff.RowsIn, Eff.RangesScoped, Eff.single, Eff.WF, Eff.Canonical, Eff.norm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<tmp>/s12b-example-prefix.lean:68:46: warning: This simp argument is unused:
+  Eff.single
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [SignatureScopedR, operation, OpDecl.tel, signatureTel, Ty.SourceScoped, Ty.WF, Tel.WF, Ty.RowsIn,
+    Tel.RowsIn, Ty.RangesScoped, Tel.RangesScoped, Eff.RowsIn, Eff.RangesScoped, Eff.WF, Eff.Canonical, Eff.norm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<tmp>/s12b-example-prefix.lean:70:94: warning: This simp argument is unused:
+  Eff.single
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [operation, OpDecl.tel, signatureTel, Tel.RowsIn, Ty.RowsIn, Eff.RowsIn]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<tmp>/s12b-example-prefix.lean:74:20: warning: This simp argument is unused:
+  Eff.single
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [operation, OpDecl.tel, signatureTel, Ty.WF, Tel.WF, Eff.WF, Eff.Canonical, Eff.norm, Ty.Sorted,
+    Tel.Sorted, sortedEff, Ty.Declared, Tel.Declared, declaredEff, TypeCtx.values]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<tmp>/s12b-example-prefix.lean:109:44: warning: This simp argument is unused:
+  if_pos rfl
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [implementation, program, Option.some.injEq] at hc
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<tmp>/s12b-example-prefix.lean:109:56: warning: This simp argument is unused:
+  Option.some.injEq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [implementation, program, if_pos rfl] at hc
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<tmp>/s12b-example-prefix.lean:125:14: error: Insufficient number of fields for `⟨...⟩` constructor: Constructor `And.intro` has 2 explicit field, but only 1 was provided
+<tmp>/s12b-example-prefix.lean:125:52: error: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce
+
+d : DataName
+info : DataVarianceDecl
+h : program.dataInfo d = some info
+⊢ ?m.16
+<tmp>/s12b-example-prefix.lean:125:34: error: Missing eliminator: An eliminator must be provided when multiple induction targets are specified and no default eliminator has been registered
+
+Hint: Write `using <eliminator-name>` to specify an eliminator, or register a default eliminator with the attribute `[cases_eliminator]`
+<tmp>/s12b-example-prefix.lean:134:6: error: unsolved goals
+case isTrue.refl.refine_1
+i : ImplName
+h✝ : i = "runner"
+m : MethName
+⊢ (if m = "run" then some (Comp.ret (Val.const Const.unit)) else none).isSome =
+    (if m = "run" then some method else none).isSome
+<tmp>/s12b-example-prefix.lean:137:6: error: unsolved goals
+case isTrue.refl.refine_4
+i : ImplName
+h✝ : i = "runner"
+⊢ ∀ (t : Ty) (x : ClassName) (x_1 : Nat),
+    (x, x_1) ∈ sorry → Ty.dict x (Ty.tvar x_1) = t → Ty.Annotation program (TypeCtx.values []) [] t
+<tmp>/s12b-example-prefix.lean:144:10: error: 'change' tactic failed, pattern
+  TelBodyTyR program builtins StoreTy.empty (QTel method.tel) [Scope.Domain.Kind.path] [] [] []
+    (Tel.done unitTy Eff.empty) (Comp.ret (Val.const Const.unit))
+is not definitionally equal to target
+  have θ := typeEnvAt method.tparams.length [implementation.target] [];
+  have t := Tel.bind θ method.tel;
+  have C := method.tparams ++ TypeCtx.values implementation.tparams;
+  have Γ := bindParams [] (List.map (Ty.shift method.tparams.length 0) implementation.dictTys);
+  have t' := Tel.shiftV implementation.dictTys.length 0 t;
+  TelBodyTyR program builtins StoreTy.empty (QTel method.tel) method.rkinds C Γ [] t' (Comp.ret (Val.const Const.unit))
+<tmp>/s12b-example-prefix.lean:133:39: warning: declaration uses `sorry`
+<tmp>/s12b-example-prefix.lean:157:28: error(lean.invalidField): Invalid field `EffectsOk`: The environment does not contain `Benitoite.Release.Refinement.Program.EffectsOk`, so it is not possible to project the field `EffectsOk` from an expression
+  program
+of type `Program`
+<tmp>/s12b-example-prefix.lean:159:2: error: No goals to be solved
+<tmp>/s12b-example-prefix.lean:195:30: error: unsolved goals
+⊢ ?m.18 = "runner"
+<tmp>/s12b-example-prefix.lean:197:7: error: unsolved goals
+⊢ ∀ (a : Ty) (x : ClassName) (x_1 : Nat), (x, x_1) ∈ sorry → Ty.dict x (Ty.tvar x_1) = a → Ty.WF 0 0 0 a
+<tmp>/s12b-example-prefix.lean:206:18: error: unsolved goals
+case zero
+a : Ty
+k : TyKind
+hd : HasTypeVQ program builtins StoreTy.empty Qempty [] [] [] (Val.dict "runner" [] []) (Ty.dict "Runner" a)
+ha : unitTy = a
+hk : (TypeCtx.kinds method.tparams ++ [owner.argumentKind])[0] = k
+⊢ Ty.HasKind program (TypeCtx.kinds []) a k ∧ (k = TyKind.value → ∀ (b t : Ty) (e : EffR), ¬a.core = b.cont t e)
+<tmp>/s12b-example-prefix.lean:212:2: error: unsolved goals
+case refine_2
+hd : HasTypeVQ program builtins StoreTy.empty Qempty [] [] [] (Val.dict "runner" [] []) (Ty.dict "Runner" unitTy)
+⊢ Ty.RowsInList (fun x => False) []
+<tmp>/s12b-example-prefix.lean:214:4: error: Tactic `rfl` failed: The left-hand side
+  (instantiatedTel (method.instTel [RangeExpr.top]) ([] ++ [unitTy]) []).arguments []
+is not definitionally equal to the right-hand side
+  some ([], unitTy, Eff.empty)
+
+case refine_3
+hd : HasTypeVQ program builtins StoreTy.empty Qempty [] [] [] (Val.dict "runner" [] []) (Ty.dict "Runner" unitTy)
+⊢ (instantiatedTel (method.instTel [RangeExpr.top]) ([] ++ [unitTy]) []).arguments [] = some ([], unitTy, Eff.empty)
+<tmp>/s12b-example-prefix.lean:197:16: warning: declaration uses `sorry`
+<tmp>/s12b-example-prefix.lean:206:62: warning: This simp argument is unused:
+  Ty.HasKind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

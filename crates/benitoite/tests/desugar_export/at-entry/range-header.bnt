@@ -1,0 +1,7 @@
+import Benitoite.Unofficial.Scope
+function plain(x: Integer) -> Integer
+ return x
+end function
+function size[range R: path](p: Scope.PathIn[R]) -> Integer
+ return 1
+end function

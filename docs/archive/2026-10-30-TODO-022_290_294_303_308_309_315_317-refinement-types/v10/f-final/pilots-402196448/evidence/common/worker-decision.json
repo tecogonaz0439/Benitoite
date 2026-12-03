@@ -1,0 +1,70 @@
+{
+  "planSha256": "38fdc4230be1b4d9b79761a16581e45ea526bca4d47879612b7cabe2d2196e4e",
+  "bodyLimitsSha256": "837f0b5cc57f5702d632644179a2b81731a0aab3ea8b92ab350330b185f199a9",
+  "partsSha256": "1b5c745b56a45de54d28edc983eab023917af12c0dc9f357fe86a7c626d65d50",
+  "scriptSha256": "7cb3206ab8e1ea553dd03a992a30036a0944fa5ffae3cbff49020844023e7091",
+  "candidateCommit": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+  "candidateTree": "d60020d86ba5ed277fd3aa3ef9fcb061fd2255a2",
+  "run": "f-final-c2-20261202",
+  "stage08ReceiptSha256": "99324811bc2282212ba20eb2e477468df350510be97d111c4760bb0323438a38",
+  "approvalStatus": "approved",
+  "approvalAuthority": "designer",
+  "reviewer": "設計者（Codex が三機の実測を報告した後の回答を転記）",
+  "date": "2026-12-02T14:36:01+09:00",
+  "scopeDecision": "設計者の選択「全件を1回実行し、メモリ監視の競合だけ該当部分の再試行を1回認める」。候補 C2 の同じ計画に対して実行する。試行三部分を一度だけ採用する。初回の原記録でプロセスの終了とメモリ監視の競合を特定できた場合に限り、同じ機械・候補・計画の該当部分を一度だけ再試行する。初回の失敗も保存する。",
+  "timing": "試行の段の実測は M1 107.587 秒、Intel 182.431 秒、中央 148.600 秒。通常表層の残りは M1 約23分、Intel 約38分、中央43部分は直列換算約156分。非表層を含む全体は2.5〜4時間の参考幅、該当する再試行は約25〜30分を別に見込む。空きは中央106.25 GiB、部分回収時と合成前に再確認する。",
+  "retryPolicy": "rss-watch-race-once",
+  "pilotDecisionSha256": "5b0509e8a70df988382b0a96b1b4898baa707b8890358fa3398c1cbfeb2ddd9e",
+  "pilotReceipts": {
+    "m1macmini": "928daf14695b52c713d6e9fb4dca4289eb40b298662ba8661338b13f4dfa62c3",
+    "intelmacmini": "3466c6c0aed9baa801596a6c8a101526b99c1f9e6ccdd94557992257ed03e9f1",
+    "mpgz690edgew": "92e16041a8bc704543edf88b24f3af2a79a50e5f3cda6123f301a966e361c52d"
+  },
+  "pilotMeasurements": {
+    "m1macmini": {
+      "wallSeconds": 107.587,
+      "peakRssBytes": 8061157376,
+      "rawRssUnit": "bytes",
+      "scopePeakBytes": null,
+      "scopeMemoryMaxBytes": null,
+      "scopeSwapMaxBytes": null,
+      "part": {
+        "id": "surface-all-0000",
+        "sha256": "b71039f9fc5411189242532dc0e9ac8ae3fb2aa952485be247126b30c438768e",
+        "wall_nanos": 96024264416,
+        "input_count": 40,
+        "input_weight": 40
+      }
+    },
+    "intelmacmini": {
+      "wallSeconds": 182.431,
+      "peakRssBytes": 6359199744,
+      "rawRssUnit": "KiB",
+      "scopePeakBytes": null,
+      "scopeMemoryMaxBytes": null,
+      "scopeSwapMaxBytes": null,
+      "part": {
+        "id": "surface-all-0001",
+        "sha256": "0396e51c9aa31fcdd7094cc7a898a7cda49d2533b61e97593d4c8dbad8f051a6",
+        "wall_nanos": 158798248904,
+        "input_count": 40,
+        "input_weight": 40
+      }
+    },
+    "mpgz690edgew": {
+      "wallSeconds": 148.6,
+      "peakRssBytes": 6361944064,
+      "rawRssUnit": "KiB",
+      "scopePeakBytes": 7052636160,
+      "scopeMemoryMaxBytes": 68719476736,
+      "scopeSwapMaxBytes": 0,
+      "part": {
+        "id": "surface-all-0002",
+        "sha256": "54925b50467168c3dca9da3800b1d231c49931279a8708a5a58076f3cab33e63",
+        "wall_nanos": 138998367101,
+        "input_count": 40,
+        "input_weight": 40
+      }
+    }
+  }
+}

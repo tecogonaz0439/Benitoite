@@ -1,0 +1,205 @@
+{
+  "probe": {
+    "symbol": "probe",
+    "owner": "root",
+    "file": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.13/inputs/list/file/default/main.bnt",
+    "start": {
+      "line": 9,
+      "offset": 146,
+      "column": 10
+    },
+    "end": {
+      "line": 9,
+      "offset": 151,
+      "column": 15
+    },
+    "attribute": null,
+    "value": 100000,
+    "source": "default"
+  },
+  "corpus": "照合済み",
+  "bodies": [
+    {
+      "symbol": "one",
+      "owner": "root",
+      "file": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.13/inputs/list/file/default/main.bnt",
+      "start": {
+        "line": 1,
+        "offset": 9,
+        "column": 10
+      },
+      "end": {
+        "line": 1,
+        "offset": 12,
+        "column": 13
+      },
+      "attribute": null,
+      "value": 100000,
+      "source": "default",
+      "definition": "one",
+      "key": "fn:43"
+    },
+    {
+      "symbol": "needOnes",
+      "owner": "root",
+      "file": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.13/inputs/list/file/default/main.bnt",
+      "start": {
+        "line": 5,
+        "offset": 71,
+        "column": 10
+      },
+      "end": {
+        "line": 5,
+        "offset": 79,
+        "column": 18
+      },
+      "attribute": null,
+      "value": 100000,
+      "source": "default",
+      "definition": "needOnes",
+      "key": "fn:44"
+    },
+    {
+      "symbol": "probe",
+      "owner": "root",
+      "file": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.13/inputs/list/file/default/main.bnt",
+      "start": {
+        "line": 9,
+        "offset": 146,
+        "column": 10
+      },
+      "end": {
+        "line": 9,
+        "offset": 151,
+        "column": 15
+      },
+      "attribute": null,
+      "value": 100000,
+      "source": "default",
+      "definition": "probe",
+      "key": "fn:45"
+    },
+    {
+      "symbol": "main",
+      "owner": "root",
+      "file": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.13/inputs/list/file/default/main.bnt",
+      "start": {
+        "line": 14,
+        "offset": 228,
+        "column": 10
+      },
+      "end": {
+        "line": 14,
+        "offset": 232,
+        "column": 14
+      },
+      "attribute": null,
+      "value": 100000,
+      "source": "default",
+      "definition": "main",
+      "key": "fn:46"
+    }
+  ],
+  "queryBodies": [
+    {
+      "body": {
+        "symbol": "one",
+        "owner": "root",
+        "file": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.13/inputs/list/file/default/main.bnt",
+        "start": {
+          "line": 1,
+          "offset": 9,
+          "column": 10
+        },
+        "end": {
+          "line": 1,
+          "offset": 12,
+          "column": 13
+        },
+        "attribute": null,
+        "value": 100000,
+        "source": "default",
+        "definition": "one",
+        "key": "fn:43"
+      },
+      "issued": 0,
+      "observations": 2,
+      "operations": "照会・応答がなければ対象外。内部観測は未出力"
+    },
+    {
+      "body": {
+        "symbol": "needOnes",
+        "owner": "root",
+        "file": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.13/inputs/list/file/default/main.bnt",
+        "start": {
+          "line": 5,
+          "offset": 71,
+          "column": 10
+        },
+        "end": {
+          "line": 5,
+          "offset": 79,
+          "column": 18
+        },
+        "attribute": null,
+        "value": 100000,
+        "source": "default",
+        "definition": "needOnes",
+        "key": "fn:44"
+      },
+      "issued": 0,
+      "observations": 0,
+      "operations": "照会・応答がなければ対象外。内部観測は未出力"
+    },
+    {
+      "body": {
+        "symbol": "probe",
+        "owner": "root",
+        "file": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.13/inputs/list/file/default/main.bnt",
+        "start": {
+          "line": 9,
+          "offset": 146,
+          "column": 10
+        },
+        "end": {
+          "line": 9,
+          "offset": 151,
+          "column": 15
+        },
+        "attribute": null,
+        "value": 100000,
+        "source": "default",
+        "definition": "probe",
+        "key": "fn:45"
+      },
+      "issued": 2,
+      "observations": 22,
+      "operations": "照会・応答がなければ対象外。内部観測は未出力"
+    },
+    {
+      "body": {
+        "symbol": "main",
+        "owner": "root",
+        "file": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.13/inputs/list/file/default/main.bnt",
+        "start": {
+          "line": 14,
+          "offset": 228,
+          "column": 10
+        },
+        "end": {
+          "line": 14,
+          "offset": 232,
+          "column": 14
+        },
+        "attribute": null,
+        "value": 100000,
+        "source": "default",
+        "definition": "main",
+        "key": "fn:46"
+      },
+      "issued": 0,
+      "observations": 0,
+      "operations": "照会・応答がなければ対象外。内部観測は未出力"
+    }
+  ]
+}

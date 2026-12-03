@@ -1,0 +1,10 @@
+import Benitoite.Set
+function f(xs: List[Integer]{v | v = [1, 2]}) -> Unit
+  ()
+end function
+function g(xs: Set[Integer]{v | v = Set.empty()}) -> Unit
+  ()
+end function
+function main() -> Unit
+  f(xs: [3])
+end function

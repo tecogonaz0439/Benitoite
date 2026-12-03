@@ -1,0 +1,5 @@
+function main() -> Unit
+  bind lo: UnsignedInteger16 <- 0u16
+  bind hi: UnsignedInteger16 <- 65535u16
+  ()
+end function

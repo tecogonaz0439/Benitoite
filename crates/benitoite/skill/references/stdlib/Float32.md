@@ -83,3 +83,33 @@ public function squareRoot(n: Float32) -> Float32
 ```
 
 Returns the square root. Negative numbers give NaN.
+
+```benitoite
+public function isFinite(n: Float32) -> Boolean
+```
+
+Returns whether `n` is finite (including both signs of zero).
+
+```benitoite
+public function isPositiveInfinity(n: Float32) -> Boolean
+```
+
+Returns whether `n` is positive infinity.
+
+```benitoite
+public function isNegativeInfinity(n: Float32) -> Boolean
+```
+
+Returns whether `n` is negative infinity.
+
+```benitoite
+public function isPositiveZero(n: Float32) -> Boolean
+```
+
+Returns whether `n` is positive zero.
+
+```benitoite
+public function isNegativeZero(n: Float32) -> Boolean
+```
+
+Returns whether `n` is negative zero.

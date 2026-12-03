@@ -1,0 +1,40 @@
+--- C2/unmodified-functions.py
++++ diagnosis/traced-functions.py
+@@ -65,11 +65,22 @@
+     import subprocess
+     from time import monotonic
+ 
++    trace = _TRACE_CONTEXT[threading.get_ident()]
++    def event(kind, **fields):
++        trace["events"].append(dict(event=kind, ns=__import__("time").monotonic_ns(), **fields))
++    event("launch")
+     process = subprocess.Popen(launcher, cwd=cwd, env=env, stdout=stream, stderr=subprocess.STDOUT,
+                                start_new_session=True)
+     waited = {}
+     # 打ち切りと見張りを続けながら rusage を得るため、wait4 を別のスレッドで待つ。
+-    reaper = threading.Thread(target=lambda: waited.update(result=os.wait4(process.pid, 0)), daemon=True)
++    def diagnostic_reap():
++        result = os.wait4(process.pid, 0)
++        event("wait4_return", pid=result[0], os_exit=os.waitstatus_to_exitcode(result[1]))
++        if trace["notice_delay"]:
++            __import__("time").sleep(trace["notice_delay"])
++        event("notify")
++        waited.update(result=result)
++    reaper = threading.Thread(target=diagnostic_reap, daemon=True)
+     reaper.start()
+     deadline = monotonic() + timeout
+     timed_out, watched = False, False
+@@ -92,10 +103,13 @@
+         reaper.join(min(remaining, _WATCH_SECONDS) if method == "watch" else remaining)
+         if method == "watch" and reaper.is_alive():
+             try:
++                event("ps_begin", pid=process.pid)
+                 sample = _process_tree(process.pid)
++                event("ps_end", present=process.pid in sample, processes=len(sample), reaper_alive=reaper.is_alive())
+                 if process.pid not in sample:
+                     raise OSError("child is missing from the ps process list")
+             except (OSError, UnicodeError) as error:
++                event("watch_exception", reason=str(error), reaper_alive=reaper.is_alive())
+                 if reaper.is_alive():
+                     watch_error = str(error)
+                     kill()

@@ -1,0 +1,227 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "shared_publication_manifest": {
+    "bytes": 842,
+    "sha256": "627d19d1678482023ef94c7beca9d507aede114bec688567a22b37c560d5daa6"
+  },
+  "public_path_base": "directory containing results.md of this independent review",
+  "shared_publication_pins": [
+    {
+      "public_path": "../c3-response-costs/index.json.gz",
+      "bytes": 533928,
+      "sha256": "16d7d8fac296725d0866c431502435243771bf6c49bfa0abc34fbf86cccc8dc9"
+    },
+    {
+      "public_path": "../c3-response-costs/response-cost-deltas.py",
+      "bytes": 19805,
+      "sha256": "9eab1f2ee2c3d7d978b10be50930ac734993d65d46a68d99395d7ce18b945c49"
+    },
+    {
+      "public_path": "../c3-response-costs/response-deltas.jsonl.gz",
+      "bytes": 2704048,
+      "sha256": "cfccdef5af93b21f089909ddf3cc25c4af5cf33af1f3c9a4b8855f28f88988fe"
+    },
+    {
+      "public_path": "../c3-response-costs/results.md",
+      "bytes": 2284,
+      "sha256": "a2abee35db28c8f17d9b67cdaab86d30a0912ce1d71c96b5b198afddec85bec7"
+    },
+    {
+      "public_path": "../c3-response-costs/summary.json",
+      "bytes": 3141,
+      "sha256": "8e6a7ce15e75ac3dbd7e9a38a6c3c4a01634ac9e6788fc8f2fa9474920ae8414"
+    }
+  ],
+  "all1014_documents_and6997_answers_bound": true,
+  "actual_part_artifact_maps_rechecked": 77,
+  "answer_counter_totals": {
+    "actions": 5150,
+    "usedOperations": 141146,
+    "answers": 6997,
+    "action_changed_answers": 2953
+  },
+  "actual_action_multiset_changes": [
+    {
+      "phase": "search",
+      "op": "element",
+      "delta": 144
+    },
+    {
+      "phase": "search",
+      "op": "node",
+      "delta": 2053
+    },
+    {
+      "phase": "writeCertificate",
+      "op": "node",
+      "delta": 2953
+    }
+  ],
+  "random906_six_empty_action_answers": [
+    {
+      "identity": {
+        "candidate": {
+          "bindingMode": "ordinary",
+          "closeValues": true,
+          "operatorRelations": false
+        },
+        "index": 0,
+        "path": [
+          0,
+          38,
+          1,
+          0,
+          0,
+          3
+        ]
+      },
+      "round": 1,
+      "old_used": 8307,
+      "c3_used": 29629,
+      "actions_equal": true,
+      "old_actions": 0,
+      "c3_actions": 0
+    },
+    {
+      "identity": {
+        "candidate": {
+          "bindingMode": "ordinary",
+          "closeValues": true,
+          "operatorRelations": true
+        },
+        "index": 0,
+        "path": [
+          0,
+          38,
+          1,
+          0,
+          0,
+          3
+        ]
+      },
+      "round": 1,
+      "old_used": 8307,
+      "c3_used": 29629,
+      "actions_equal": true,
+      "old_actions": 0,
+      "c3_actions": 0
+    },
+    {
+      "identity": {
+        "candidate": {
+          "bindingMode": "related",
+          "closeValues": false,
+          "operatorRelations": false
+        },
+        "index": 0,
+        "path": [
+          0,
+          38,
+          1,
+          0,
+          0,
+          3
+        ]
+      },
+      "round": 1,
+      "old_used": 8307,
+      "c3_used": 29629,
+      "actions_equal": true,
+      "old_actions": 0,
+      "c3_actions": 0
+    },
+    {
+      "identity": {
+        "candidate": {
+          "bindingMode": "related",
+          "closeValues": false,
+          "operatorRelations": true
+        },
+        "index": 0,
+        "path": [
+          0,
+          38,
+          1,
+          0,
+          0,
+          3
+        ]
+      },
+      "round": 1,
+      "old_used": 8307,
+      "c3_used": 29629,
+      "actions_equal": true,
+      "old_actions": 0,
+      "c3_actions": 0
+    },
+    {
+      "identity": {
+        "candidate": {
+          "bindingMode": "related",
+          "closeValues": true,
+          "operatorRelations": false
+        },
+        "index": 0,
+        "path": [
+          0,
+          38,
+          1,
+          0,
+          0,
+          3
+        ]
+      },
+      "round": 1,
+      "old_used": 8307,
+      "c3_used": 29629,
+      "actions_equal": true,
+      "old_actions": 0,
+      "c3_actions": 0
+    },
+    {
+      "identity": {
+        "candidate": {
+          "bindingMode": "related",
+          "closeValues": true,
+          "operatorRelations": true
+        },
+        "index": 0,
+        "path": [
+          0,
+          38,
+          1,
+          0,
+          0,
+          3
+        ]
+      },
+      "round": 1,
+      "old_used": 8307,
+      "c3_used": 29629,
+      "actions_equal": true,
+      "old_actions": 0,
+      "c3_actions": 0
+    }
+  ],
+  "random906_operations_delta": 127932,
+  "random906_internal_cause": "not inferable from the recorded empty action arrays; not explained by the5150 trace-element increase",
+  "residual_after_four_plus_new21_plus_shared1014": {
+    "actions": 0,
+    "usedOperations": 0
+  },
+  "status_reason_certificate_differences": 0,
+  "native_original_totals": {
+    "old": {
+      "actions": 30694805,
+      "usedOperations": 101530878
+    },
+    "c3": {
+      "actions": 31274888,
+      "usedOperations": 82845220
+    }
+  },
+  "all_response_work_counter_deltas_accounted": true,
+  "all_raw_internal_instruction_causes_identified": false,
+  "scope": "Original shared reader verified query/response source bytes and every identity/context; this independent pass rechecks every projected row, actual selected part/artifact refs, all sums and the shared original hashes. Large response payloads are not copied twice.",
+  "designer_acceptance": false
+}

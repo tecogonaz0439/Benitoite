@@ -1,4 +1,4 @@
-//! ヒープの内部を VM の代表的な使い方で通す小さなテスト（設計書 07-03「ヒープとランタイムの確かめ方（初回リリース版）」）。
+//! ヒープの内部を VM の代表的な使い方で通す小さなテスト（設計書 07-03「Verifying the heap and runtime (first release)」）。
 //! 振る舞いの網羅は既存のテストに残し、ここではパイプラインのコンパイルを行わない。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(
@@ -28,6 +28,15 @@ use crate::vm::task::{TaskEndWait, TaskObj, WaitReason};
 
 fn io() -> TestIo {
     TestIo::new(RunInput {
+        path_env: crate::types::scope::expr::PathEnv::new(
+            crate::types::scope::Path::parse("/scripts").unwrap(),
+            crate::types::scope::Path::parse("/work").unwrap(),
+            Some(crate::types::scope::Path::parse("/home").unwrap()),
+            None,
+            None,
+            None,
+        )
+        .unwrap(),
         arguments: vec![],
         working_directory: "/".into(),
         script_directory: "/".into(),
@@ -297,7 +306,7 @@ fn check_worker_wait(lend: bool) {
         &small_work::DECL,
     );
     let id = request(&mut vm, &mut io);
-    // 外へ渡した後の回収と、Worker へ待ちを移した後の回収の両方を通す（設計書 02-08「枠を降ろす原因と処理」）。
+    // 外へ渡した後の回収と、Worker へ待ちを移した後の回収の両方を通す（設計書 02-08「Causes and handling of frame unwinding」）。
     vm.heap.collect(&vm.state);
     vm.serve_request(&mut io.rt, id);
     assert_eq!(

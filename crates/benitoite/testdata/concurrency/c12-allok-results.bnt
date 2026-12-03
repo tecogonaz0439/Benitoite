@@ -1,5 +1,5 @@
-// spec: 01-11 タスクを起動する関数
-// spec: 01-11 失敗と停止
+// spec: 01-11 Functions that start tasks
+// spec: 01-11 Failure and shutdown
 // 関門: allOk の成功と入力順で最初の失敗を守り、完了順の失敗を返す退行を捕まえる。
 // CLI への接続と診断・出力を守る。段ごとのテストではこの接続を通らず、専用の差し込み口は要らない。
 import Benitoite.Unofficial.IO.Console

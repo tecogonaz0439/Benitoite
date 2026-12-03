@@ -1,4 +1,4 @@
-// spec: 01-07 利用者が定義するエフェクトとハンドラ（初回リリース版）
+// spec: 01-07 User-defined effects and handlers (first release)
 effect Log
 function write(value: String) -> Unit
 end effect

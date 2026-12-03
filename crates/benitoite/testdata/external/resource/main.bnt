@@ -1,4 +1,4 @@
-// spec: 01-07 外部の関数のエフェクト
+// spec: 01-07 Effects of external functions
 import Benitoite.Unofficial.IO.Console
 import Lib.Cell
 @external("wasm", "x.wasm", "bnt:test/counter@0.1.0#[constructor]cell")

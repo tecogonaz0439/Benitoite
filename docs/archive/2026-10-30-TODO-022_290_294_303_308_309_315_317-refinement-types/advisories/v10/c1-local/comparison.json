@@ -1,0 +1,374 @@
+{
+  "change": {
+    "started": "2026-12-02T00:28:39.420357+00:00",
+    "finished": "2026-12-02T00:28:43.024403+00:00",
+    "check_seconds": 2.7176532079999998,
+    "unit_exit": 0,
+    "targets": [
+      {
+        "name": "workspace",
+        "state": "advisories",
+        "count": 12,
+        "ids": [
+          "RUSTSEC-2026-0422",
+          "RUSTSEC-2026-0423",
+          "RUSTSEC-2026-0424",
+          "RUSTSEC-2026-0486",
+          "RUSTSEC-2026-0566",
+          "RUSTSEC-2026-0567",
+          "RUSTSEC-2026-0568",
+          "RUSTSEC-2026-0569",
+          "RUSTSEC-2026-0570",
+          "RUSTSEC-2026-0571",
+          "RUSTSEC-2026-0572",
+          "RUSTSEC-2026-0573"
+        ],
+        "lock_sha256": "31aec6efdf14b4aa1205082e560cb30e71b5242848ca5192bb495ac47cbfc286",
+        "added": [],
+        "removed": [],
+        "changed_advisory_records": [],
+        "old_databases": [
+          {
+            "url": "https://github.com/RustSec/advisory-db",
+            "fetched": "2026-12-01T04:56:42.834975Z"
+          },
+          {
+            "path": "<home>/.cargo/advisory-dbs/advisory-db-3157b0e258782691",
+            "commit": "8cfccd2c20916f01964332b40623bc7cb8e1f211"
+          }
+        ],
+        "fresh_databases": [
+          {
+            "url": "https://github.com/RustSec/advisory-db",
+            "fetched": "2026-12-02T00:28:41.708984Z"
+          },
+          {
+            "path": "<db>/advisory-db-3157b0e258782691",
+            "commit": "8b46c1ad6c00f8bf237b4b12a64652364eb3b2e8"
+          }
+        ],
+        "raw_exit": 1
+      },
+      {
+        "name": "fuzz",
+        "state": "advisories",
+        "count": 11,
+        "ids": [
+          "RUSTSEC-2026-0422",
+          "RUSTSEC-2026-0423",
+          "RUSTSEC-2026-0424",
+          "RUSTSEC-2026-0566",
+          "RUSTSEC-2026-0567",
+          "RUSTSEC-2026-0568",
+          "RUSTSEC-2026-0569",
+          "RUSTSEC-2026-0570",
+          "RUSTSEC-2026-0571",
+          "RUSTSEC-2026-0572",
+          "RUSTSEC-2026-0573"
+        ],
+        "lock_sha256": "1b6372ad7b0aeeb30758c73e4a053b66e7ba3bb7d633f22643301cb7df16d9a3",
+        "added": [],
+        "removed": [],
+        "changed_advisory_records": [],
+        "old_databases": [
+          {
+            "url": "https://github.com/RustSec/advisory-db",
+            "fetched": "2026-12-01T04:56:43.830191Z"
+          },
+          {
+            "path": "<home>/.cargo/advisory-dbs/advisory-db-3157b0e258782691",
+            "commit": "8cfccd2c20916f01964332b40623bc7cb8e1f211"
+          }
+        ],
+        "fresh_databases": [
+          {
+            "url": "https://github.com/RustSec/advisory-db",
+            "fetched": "2026-12-02T00:28:42.665675Z"
+          },
+          {
+            "path": "<db>/advisory-db-3157b0e258782691",
+            "commit": "8b46c1ad6c00f8bf237b4b12a64652364eb3b2e8"
+          }
+        ],
+        "raw_exit": 1
+      }
+    ],
+    "inputs": [
+      {
+        "path": "Cargo.toml",
+        "sha256": "a5eaf5d181e3bfc169e2c8e632b56bd71b943c08366bb4e2bbc858ce40269dec",
+        "bytes": 1633
+      },
+      {
+        "path": "crates/benitoite/Cargo.toml",
+        "sha256": "a4d105d8058b9463760f41121df23ba91a530c5a875cf49f1c2fee41517a869e",
+        "bytes": 2624
+      },
+      {
+        "path": "Cargo.lock",
+        "sha256": "31aec6efdf14b4aa1205082e560cb30e71b5242848ca5192bb495ac47cbfc286",
+        "bytes": 50695
+      },
+      {
+        "path": "fuzz/Cargo.toml",
+        "sha256": "d8045b5ce1533133739c8b3e53c09c7d88fb0f7ce8252f5640028a73d14a16e2",
+        "bytes": 776
+      },
+      {
+        "path": "fuzz/Cargo.lock",
+        "sha256": "1b6372ad7b0aeeb30758c73e4a053b66e7ba3bb7d633f22643301cb7df16d9a3",
+        "bytes": 50173
+      },
+      {
+        "path": "deny.toml",
+        "sha256": "be3a44ae7ba8be1804238592020094f8c49b5e9e9ed2fc0f625d6d72f5ab5d31",
+        "bytes": 303
+      },
+      {
+        "path": "rust-toolchain.toml",
+        "sha256": "4d7d5425fe623392e565a964fc135c563c316ce125058199eb40b2953ba6ecbb",
+        "bytes": 66
+      },
+      {
+        "path": "formal/lean-toolchain",
+        "sha256": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b",
+        "bytes": 25
+      },
+      {
+        "path": "scripts/check.sh",
+        "sha256": "f2d75083f9076344c6e39082b2f7452df440aeedb1f5271aad743b69ba18139c",
+        "bytes": 38090
+      },
+      {
+        "path": "scripts/check/advisories.py",
+        "sha256": "865e889e1537f857e952bebce6445b91f45fa556e07e1d40cd07bff48badd055",
+        "bytes": 14964
+      },
+      {
+        "path": "scripts/release/about.toml",
+        "sha256": "f46d25f826984417294ca38a04a2a79ab2abae4e60fc03227eefd98681394d2c",
+        "bytes": 837
+      },
+      {
+        "path": "scripts/release/about.hbs",
+        "sha256": "b2a6cb5fda8ee07d4392d9ef5ed4efc286191bc77555062ab77fd61612b257fb",
+        "bytes": 413
+      }
+    ],
+    "tools": [
+      {
+        "tool": "rust",
+        "state": "observed",
+        "text": "rustc 1.98.1 (48a229cea 2026-09-01)\nbinary: rustc\ncommit-hash: 48a229ceaefd4985c50990b14116b6d856af0985\ncommit-date: 2026-09-01\nhost: aarch64-apple-darwin\nrelease: 1.98.1\nLLVM version: 22.1.8",
+        "command": 3
+      },
+      {
+        "tool": "cargo",
+        "state": "observed",
+        "text": "cargo 1.98.1 (797e8a9bc 2026-08-05)\nrelease: 1.98.1\ncommit-hash: 797e8a9bca276c1c9f9f738d2a20f484fa4eea9d\ncommit-date: 2026-08-05\nhost: aarch64-apple-darwin\nlibgit2: 1.9.4 (sys:0.21.0 vendored)\nlibcurl: 8.7.1 (sys:0.4.90+curl-8.21.0 system ssl:(SecureTransport) LibreSSL/3.3.6)\nssl: OpenSSL 3.6.3 9 Jun 2026\nos: Mac OS 27.2.1 [64-bit]",
+        "command": 4
+      },
+      {
+        "tool": "lean",
+        "state": "observed",
+        "text": "Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
+        "command": 5
+      },
+      {
+        "tool": "elan",
+        "state": "observed",
+        "text": "elan 4.2.4 (227caca13 2026-08-25)",
+        "command": 6
+      }
+    ],
+    "effective_config_sha256": "398bf0f06ef5ba221d5dcdceb8365a6166a4ea9f182e6564230750f253659225",
+    "original_config_sha256": "be3a44ae7ba8be1804238592020094f8c49b5e9e9ed2fc0f625d6d72f5ab5d31",
+    "cargo_deny": "cargo-deny 0.20.2"
+  },
+  "release": {
+    "started": "2026-12-02T00:31:14.932068+00:00",
+    "finished": "2026-12-02T00:31:17.170181+00:00",
+    "check_seconds": 1.753444958,
+    "unit_exit": 0,
+    "targets": [
+      {
+        "name": "workspace",
+        "state": "advisories",
+        "count": 12,
+        "ids": [
+          "RUSTSEC-2026-0422",
+          "RUSTSEC-2026-0423",
+          "RUSTSEC-2026-0424",
+          "RUSTSEC-2026-0486",
+          "RUSTSEC-2026-0566",
+          "RUSTSEC-2026-0567",
+          "RUSTSEC-2026-0568",
+          "RUSTSEC-2026-0569",
+          "RUSTSEC-2026-0570",
+          "RUSTSEC-2026-0571",
+          "RUSTSEC-2026-0572",
+          "RUSTSEC-2026-0573"
+        ],
+        "lock_sha256": "31aec6efdf14b4aa1205082e560cb30e71b5242848ca5192bb495ac47cbfc286",
+        "added": [],
+        "removed": [],
+        "changed_advisory_records": [],
+        "old_databases": [
+          {
+            "url": "https://github.com/RustSec/advisory-db",
+            "fetched": "2026-12-01T10:56:17.246509Z"
+          },
+          {
+            "path": "<home>/.cargo/advisory-dbs/advisory-db-3157b0e258782691",
+            "commit": "de4a3c7e9234de943aab02d2def9a317873c6dc4"
+          }
+        ],
+        "fresh_databases": [
+          {
+            "url": "https://github.com/RustSec/advisory-db",
+            "fetched": "2026-12-02T00:31:16.012318Z"
+          },
+          {
+            "path": "<db>/advisory-db-3157b0e258782691",
+            "commit": "8b46c1ad6c00f8bf237b4b12a64652364eb3b2e8"
+          }
+        ],
+        "raw_exit": 1
+      },
+      {
+        "name": "fuzz",
+        "state": "advisories",
+        "count": 11,
+        "ids": [
+          "RUSTSEC-2026-0422",
+          "RUSTSEC-2026-0423",
+          "RUSTSEC-2026-0424",
+          "RUSTSEC-2026-0566",
+          "RUSTSEC-2026-0567",
+          "RUSTSEC-2026-0568",
+          "RUSTSEC-2026-0569",
+          "RUSTSEC-2026-0570",
+          "RUSTSEC-2026-0571",
+          "RUSTSEC-2026-0572",
+          "RUSTSEC-2026-0573"
+        ],
+        "lock_sha256": "1b6372ad7b0aeeb30758c73e4a053b66e7ba3bb7d633f22643301cb7df16d9a3",
+        "added": [],
+        "removed": [],
+        "changed_advisory_records": [],
+        "old_databases": [
+          {
+            "url": "https://github.com/RustSec/advisory-db",
+            "fetched": "2026-12-01T10:56:18.921611Z"
+          },
+          {
+            "path": "<home>/.cargo/advisory-dbs/advisory-db-3157b0e258782691",
+            "commit": "de4a3c7e9234de943aab02d2def9a317873c6dc4"
+          }
+        ],
+        "fresh_databases": [
+          {
+            "url": "https://github.com/RustSec/advisory-db",
+            "fetched": "2026-12-02T00:31:16.812875Z"
+          },
+          {
+            "path": "<db>/advisory-db-3157b0e258782691",
+            "commit": "8b46c1ad6c00f8bf237b4b12a64652364eb3b2e8"
+          }
+        ],
+        "raw_exit": 1
+      }
+    ],
+    "inputs": [
+      {
+        "path": "Cargo.toml",
+        "sha256": "a5eaf5d181e3bfc169e2c8e632b56bd71b943c08366bb4e2bbc858ce40269dec",
+        "bytes": 1633
+      },
+      {
+        "path": "crates/benitoite/Cargo.toml",
+        "sha256": "a4d105d8058b9463760f41121df23ba91a530c5a875cf49f1c2fee41517a869e",
+        "bytes": 2624
+      },
+      {
+        "path": "Cargo.lock",
+        "sha256": "31aec6efdf14b4aa1205082e560cb30e71b5242848ca5192bb495ac47cbfc286",
+        "bytes": 50695
+      },
+      {
+        "path": "fuzz/Cargo.toml",
+        "sha256": "d8045b5ce1533133739c8b3e53c09c7d88fb0f7ce8252f5640028a73d14a16e2",
+        "bytes": 776
+      },
+      {
+        "path": "fuzz/Cargo.lock",
+        "sha256": "1b6372ad7b0aeeb30758c73e4a053b66e7ba3bb7d633f22643301cb7df16d9a3",
+        "bytes": 50173
+      },
+      {
+        "path": "deny.toml",
+        "sha256": "be3a44ae7ba8be1804238592020094f8c49b5e9e9ed2fc0f625d6d72f5ab5d31",
+        "bytes": 303
+      },
+      {
+        "path": "rust-toolchain.toml",
+        "sha256": "4d7d5425fe623392e565a964fc135c563c316ce125058199eb40b2953ba6ecbb",
+        "bytes": 66
+      },
+      {
+        "path": "formal/lean-toolchain",
+        "sha256": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b",
+        "bytes": 25
+      },
+      {
+        "path": "scripts/check.sh",
+        "sha256": "f2d75083f9076344c6e39082b2f7452df440aeedb1f5271aad743b69ba18139c",
+        "bytes": 38090
+      },
+      {
+        "path": "scripts/check/advisories.py",
+        "sha256": "865e889e1537f857e952bebce6445b91f45fa556e07e1d40cd07bff48badd055",
+        "bytes": 14964
+      },
+      {
+        "path": "scripts/release/about.toml",
+        "sha256": "f46d25f826984417294ca38a04a2a79ab2abae4e60fc03227eefd98681394d2c",
+        "bytes": 837
+      },
+      {
+        "path": "scripts/release/about.hbs",
+        "sha256": "b2a6cb5fda8ee07d4392d9ef5ed4efc286191bc77555062ab77fd61612b257fb",
+        "bytes": 413
+      }
+    ],
+    "tools": [
+      {
+        "tool": "rust",
+        "state": "observed",
+        "text": "rustc 1.98.1 (48a229cea 2026-09-01)\nbinary: rustc\ncommit-hash: 48a229ceaefd4985c50990b14116b6d856af0985\ncommit-date: 2026-09-01\nhost: aarch64-apple-darwin\nrelease: 1.98.1\nLLVM version: 22.1.8",
+        "command": 3
+      },
+      {
+        "tool": "cargo",
+        "state": "observed",
+        "text": "cargo 1.98.1 (797e8a9bc 2026-08-05)\nrelease: 1.98.1\ncommit-hash: 797e8a9bca276c1c9f9f738d2a20f484fa4eea9d\ncommit-date: 2026-08-05\nhost: aarch64-apple-darwin\nlibgit2: 1.9.4 (sys:0.21.0 vendored)\nlibcurl: 8.7.1 (sys:0.4.90+curl-8.21.0 system ssl:(SecureTransport) LibreSSL/3.3.6)\nssl: OpenSSL 3.6.3 9 Jun 2026\nos: Mac OS 27.2.1 [64-bit]",
+        "command": 4
+      },
+      {
+        "tool": "lean",
+        "state": "observed",
+        "text": "Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
+        "command": 5
+      },
+      {
+        "tool": "elan",
+        "state": "observed",
+        "text": "elan 4.2.4 (227caca13 2026-08-25)",
+        "command": 6
+      }
+    ],
+    "effective_config_sha256": "398bf0f06ef5ba221d5dcdceb8365a6166a4ea9f182e6564230750f253659225",
+    "original_config_sha256": "be3a44ae7ba8be1804238592020094f8c49b5e9e9ed2fc0f625d6d72f5ab5d31",
+    "cargo_deny": "cargo-deny 0.20.2"
+  }
+}

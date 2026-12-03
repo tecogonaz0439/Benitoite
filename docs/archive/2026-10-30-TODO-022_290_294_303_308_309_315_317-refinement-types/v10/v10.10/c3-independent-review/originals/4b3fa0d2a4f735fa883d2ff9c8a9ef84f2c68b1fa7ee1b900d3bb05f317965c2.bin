@@ -1,0 +1,14 @@
+// spec: 01-05 パターン
+data Shape
+    Rect(Float, Float)
+end data
+
+function area(shape: Shape) -> Float
+    return match shape with
+        case Shape.Rect(width) -> width
+    end match
+end function
+
+function main() -> Unit
+    return ()
+end function

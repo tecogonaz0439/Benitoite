@@ -103,6 +103,10 @@ pub(in crate::typeck::interval) fn fixture_files_batched(
             Scope::default(),
             scheme,
         );
+        // 本番の本体と同じ根の事実から値を読み、義務の文脈を欠かさない。
+        body.push_value_context(crate::typeck::infer::ValueCtxEntry::Fact(
+            crate::types::refine::Pred::True,
+        ));
         match definition.source {
             BodySource::Function {
                 declaration,
@@ -136,12 +140,16 @@ pub(in crate::typeck::interval) fn fixture_files_batched(
                 body.effect = fixed(EffectSet::empty());
                 let ty = body.expr(&c.value);
                 let expected = lift(&body.scheme.ret);
-                generate::equal(
+                // 本番の定数の検査と同じく、値の項を渡す流れで照合する
+                // （`typeck::consts` の `flow_with_reason_value`）。等号で結ぶと、
+                // 演算子の結果の篩（設計書 02-05「Determining refinement layers」）を持つ値を基の型へ流せない。
+                let value = crate::typeck::refine_value::value_candidate(&body, &c.value);
+                generate::flow_with_reason_value(
                     &mut body,
-                    expected,
                     ty,
-                    c.value.span(),
-                    ReasonKind::ConstValue,
+                    expected,
+                    reason(c.value.span(), ReasonKind::ConstValue),
+                    value,
                 );
             }
         }
@@ -157,6 +165,7 @@ pub(in crate::typeck::interval) fn fixture_files_batched(
             constants: &decls.out.consts,
             literals: &decls.out.lit_values,
             range_bounds: &decls.out.range_bounds,
+            call_ranges: &decls.out.call_ranges,
             schemes: &decls.out.decl_types,
         },
     );

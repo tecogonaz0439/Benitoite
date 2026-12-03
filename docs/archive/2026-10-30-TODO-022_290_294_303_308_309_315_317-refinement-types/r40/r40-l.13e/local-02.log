@@ -1,0 +1,121 @@
+Host key fingerprint is: SHA256:SavVrmpOWjge1eBleK2XsVyLSsX5xPfaKar2EvlxvL8
++--[ED25519 256]--+
+|                 |
+|       . o o     |
+|      o = * + .  |
+|     . B B O o . |
+|      o S O +   .|
+|     o + * . o o.|
+|    + + . + o.o..|
+|   . *.  + ....  |
+|    ooo.o.+o  .E.|
++----[SHA256]-----+
+Host key fingerprint is: SHA256:SavVrmpOWjge1eBleK2XsVyLSsX5xPfaKar2EvlxvL8
++--[ED25519 256]--+
+|                 |
+|       . o o     |
+|      o = * + .  |
+|     . B B O o . |
+|      o S O +   .|
+|     o + * . o o.|
+|    + + . + o.o..|
+|   . *.  + ....  |
+|    ooo.o.+o  .E.|
++----[SHA256]-----+
+(a) 比較の受理: true
+(b 直接) 依存する長さの受理: true
+(c 直接) 同じ長さの List の受理: true
+(b 局所束縛) 依存する長さの受理: true
+(c 局所束縛) 依存する長さの受理: true
+(c 対照) 長さ0の別の List の拒否: true
+(b 対照) 別の検査の List の拒否: true
+(c 対照) 別の検査の List の拒否: true
+(c 直接の対照) 長さ0の List の拒否: true
+(d の対照) 下限の篩の受理: true
+(d) 過剰な主張の拒否: true
+(e) 未分岐の Result の拒否: true
+(b) 実入口の結果: Except.ok PUnit.unit
+(c) 実入口の結果: Except.ok PUnit.unit
+(b 対照) 別の検査の List の拒否箇所: Except.error
+  (CheckAccept.EntryError.typing { path := [0, 1, 1], reason := "type or certificate check failed" })
+(c 対照) 別の検査の List の拒否箇所: Except.error
+  (CheckAccept.EntryError.typing { path := [0, 0, 1], reason := "type or certificate check failed" })
+(c 直接の対照) 長さ0の List の拒否箇所: Except.error
+  (CheckAccept.EntryError.typing { path := [0, 0, 1], reason := "type or certificate check failed" })
+(b 対照) 長さの義務: [([0, 1, 1, 0, 1, 0, 0, 1, 0, 0, 2, 1],
+    Pred.eq (Term.measure Measure.listLength (Term.var 0))
+      (Term.field
+        { owner := "Benitoite.Range.CheckedLength", constructor := "Benitoite.Range.CheckedLength", position := 2,
+          result := «Sort».integer }
+        (Term.var 3))),
+  ([0, 1, 1, 0, 1, 0, 0, 1, 0, 0, 2],
+    Pred.eq (Term.measure Measure.listLength (Term.var 0))
+      (Term.field
+        { owner := "Benitoite.Range.CheckedLength", constructor := "Benitoite.Range.CheckedLength", position := 2,
+          result := «Sort».integer }
+        (Term.var 4)))]
+(c 対照) 長さの義務: [([0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 2, 1],
+    Pred.eq (Term.measure Measure.listLength (Term.var 0))
+      (Term.measure Measure.listLength
+        (Term.field
+          { owner := "Benitoite.Range.CheckedIndex", constructor := "Benitoite.Range.CheckedIndex", position := 0,
+            result := «Sort».list }
+          (Term.var 3)))),
+  ([0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 2],
+    Pred.eq (Term.measure Measure.listLength (Term.var 0))
+      (Term.measure Measure.listLength
+        (Term.field
+          { owner := "Benitoite.Range.CheckedIndex", constructor := "Benitoite.Range.CheckedIndex", position := 0,
+            result := «Sort».list }
+          (Term.var 4))))]
+(c 直接の対照) 長さ0の List の義務: [([0, 0, 1, 0, 1, 0, 0, 2, 1],
+    Pred.eq (Term.measure Measure.listLength (Term.listValue []))
+      (Term.measure Measure.listLength
+        (Term.field
+          { owner := "Benitoite.Range.CheckedIndex", constructor := "Benitoite.Range.CheckedIndex", position := 0,
+            result := «Sort».list }
+          (Term.var 0))))]
+(b 局所束縛) 実入口の結果: Except.ok PUnit.unit
+(c 局所束縛) 実入口の結果: Except.ok PUnit.unit
+(b 旧経路) 射影の結果は篩を持たない List: true
+(c 旧経路) 射影の結果は篩を持たない List: true
+(b 直接の形) 現在の長さの義務の反モデルの存在: false
+(c 直接の形) 現在の長さの義務の反モデルの存在: false
+(f1) 証明書なしの拒否: true
+(f1) 証明書付きの受理: true
+(f2) 証明書なしの拒否: true
+(f2) 証明書付きの拒否: true
+(f2) 問い合わせの位置と証明書の有無: [([0, 0, 1, 0, 1, 0, 0, 1], true), ([0, 0, 1, 0, 1, 0, 0], true),
+  ([0, 0, 1, 0, 1, 0, 1, 0], true), ([0, 0, 1, 0, 1, 0, 1, 0, 1], true), ([0, 0, 1, 0, 1, 0, 1, 0], true),
+  ([0, 0, 1, 0, 1, 0, 1, 1, 0, 0], true), ([0, 0, 1, 0, 1, 0, 1, 1, 0, 1], true)]
+(f3) 証明書なしの拒否: true
+(f3) 証明書付きの受理: true
+(g1) 証明書なしの拒否: true
+(g1) 証明書付きの拒否: true
+(g2) 証明書なしの拒否: true
+(g2) 証明書付きの拒否: true
+(h) 証明書なしの拒否: true
+(h) 証明書付きの受理: true
+(i) 証明書なしの拒否: true
+(i) 証明書付きの受理: true
+'_private.Benitoite.Release.Refinement.Surface.CheckedRangeEntryExamples.0.Benitoite.Release.Refinement.Surface.CheckedRangeEntryExamples.comparison_lookup' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private.Benitoite.Release.Refinement.Surface.CheckedRangeEntryExamples.0.Benitoite.Release.Refinement.Surface.CheckedRangeEntryExamples.certifiedInput' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private.Benitoite.Release.Refinement.Surface.CheckedRangeEntryExamples.0.Benitoite.Release.Refinement.Surface.CheckedRangeEntryExamples.wideCertifiedInput' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private.Benitoite.Release.Refinement.Surface.CheckedRangeEntryExamples.0.Benitoite.Release.Refinement.Surface.CheckedRangeEntryExamples.localEntry' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private.Benitoite.Release.Refinement.Surface.CheckedRangeEntryExamples.0.Benitoite.Release.Refinement.Surface.CheckedRangeEntryExamples.accepted' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private.Benitoite.Release.Refinement.Surface.CheckedRangeEntryExamples.0.Benitoite.Release.Refinement.Surface.CheckedRangeEntryExamples.model_stage_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+[remote-lake] host-wait=0s
+[remote-lake] sync=1s run=601s rc=0 host=mpgz690edgew
+rc=0

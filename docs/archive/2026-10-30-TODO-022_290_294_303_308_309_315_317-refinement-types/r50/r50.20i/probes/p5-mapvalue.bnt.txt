@@ -1,0 +1,4 @@
+type Pos = Integer{v | 0 < v}
+function values(a: Map[Integer, Pos], b: Map[Integer, Pos]) -> Boolean
+  return a <> b
+end function

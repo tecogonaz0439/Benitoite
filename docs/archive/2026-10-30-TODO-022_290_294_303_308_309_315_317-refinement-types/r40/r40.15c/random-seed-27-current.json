@@ -1,0 +1,4 @@
+{
+  "status": 2,
+  "output": "error[E0474]: the refinement condition is not satisfied\n  --> <repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.15c/probes/random-seed-27-minimized.bnt:11:58\n   |\n11 | bind v6: List[Integer] <- [List.length([-6, 19, -27]), ..[(makeIdentity())(-24), (match errorResult(\"empty\") with\n   |                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nerror: could not check <repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.15c/probes/random-seed-27-minimized.bnt due to 1 previous error\n"
+}

@@ -1,5 +1,7 @@
 //! The running process: its arguments and its exit.
 
+import Benitoite.Unofficial.Scope
+
 /// Reading the environment of the process.
 public effect Environment
   /// Returns the command-line arguments given to the script.
@@ -11,6 +13,10 @@ public effect Environment
   /// Returns the absolute path of the working directory.
   function workingDirectory() -> Result[String, IOError]
 end effect
+
+/// Returns the path bases fixed for this run. Not an operation of Environment: a handler of Environment does not remove this effect.
+@builtin("Benitoite.IO.Process.pathBases")
+public function pathBases() -> Scope.PathBases uses Environment
 
 /// Ends the run; `or die` also reports its cause and optional message to standard error without Console.Write. A language handler may replace the exit operation.
 public effect Exit

@@ -1,4 +1,4 @@
-//! IO の要求と完了を、待ちと予算の終わりの冷たい境界で処理する（設計書 02-09「IO 実行器」）。
+//! IO の要求と完了を、待ちと予算の終わりの冷たい境界で処理する（設計書 02-09「IO executor」）。
 use super::*;
 use crate::builtins::iface::{IoWait, Lend, OutputWaitKind, WorkerWait};
 use crate::runtime::Stream;
@@ -59,7 +59,7 @@ fn reflect_cancellation(state: &mut RunState, rt: &mut IoRuntime) -> Result<(), 
             let kind = rt.ops.records.get(&op).map(|record| record.kind);
             if kind == Some(OpKind::Readiness) {
                 // 準備の待ちは対応と記録を消し、共有リソースの生きた待ちは残す。
-                // （設計書 02-09「タスクの待ちと取り消し」）
+                // （設計書 02-09「Task waiting and cancellation」）
                 clear_ready(state, rt, op)?;
                 rt.ops.remove_readiness(op)?;
             }
@@ -90,16 +90,20 @@ fn operands(
         .ok_or_else(|| missing("IO operands missing"))
 }
 // 待つ呼び出しの範囲も命令の参照から読み、再開時に同じ列を使う
-// （設計書 02-08「IO の命令」）。
-fn call_ranges(
-    program: &CompiledProgram,
+// （設計書 02-08「IO instructions」）。
+fn call_ranges<'p>(
+    program: &'p CompiledProgram,
+    state: &RunState,
+    ctx: &NoGcCtx<'_>,
+    task: TaskId,
     site: InstrRef,
-) -> Result<&[crate::types::scope::Range], Stop> {
+) -> Result<crate::builtins::iface::RangeRefs<'p>, Stop> {
     let call = operands(program, site)?;
-    program
+    let reference = program
         .builtin(call.builtin)
-        .map(|reference| reference.ranges.as_slice())
-        .ok_or_else(|| missing("IO builtin ranges missing"))
+        .ok_or_else(|| missing("IO builtin ranges missing"))?;
+    let values = call_values(program, state, ctx, task, site, true)?;
+    resolve_call_ranges(program, reference, &values)
 }
 fn args<'e>(
     program: &CompiledProgram,
@@ -107,6 +111,16 @@ fn args<'e>(
     ctx: &NoGcCtx<'e>,
     task: TaskId,
     site: InstrRef,
+) -> Result<Operands<'e>, Stop> {
+    call_values(program, state, ctx, task, site, false)
+}
+fn call_values<'e>(
+    program: &CompiledProgram,
+    state: &RunState,
+    ctx: &NoGcCtx<'e>,
+    task: TaskId,
+    site: InstrRef,
+    hidden: bool,
 ) -> Result<Operands<'e>, Stop> {
     let call = operands(program, site)?;
     let value = object(state, ctx, task)?;
@@ -129,8 +143,18 @@ fn args<'e>(
         .base
         .checked_add(u32::from(call.args_start))
         .ok_or_else(|| missing("IO argument overflow"))?;
+    let count = if hidden {
+        let reference = program
+            .builtin(call.builtin)
+            .ok_or_else(|| missing("IO builtin missing"))?;
+        call.arg_count
+            .checked_add(reference.hidden)
+            .ok_or_else(|| missing("IO argument count overflow"))?
+    } else {
+        call.arg_count
+    };
     let end = start
-        .checked_add(u32::from(call.arg_count))
+        .checked_add(u32::from(count))
         .ok_or_else(|| missing("IO argument overflow"))?;
     let slots = segment
         .regs
@@ -176,7 +200,7 @@ pub(super) fn write_result<'e>(
             .pc
             .checked_add(1)
             .ok_or_else(|| missing("IO pc overflow"))?;
-        // 書き込みと位置の更新を一続きにする。回収が見るのは次の命令の入口だけである（設計書 02-08「IO の命令」）。
+        // 書き込みと位置の更新を一続きにする。回収が見るのは次の命令の入口だけである（設計書 02-08「IO instructions」）。
         slots.store(
             segment
                 .regs
@@ -293,19 +317,20 @@ fn serve_inner(
 ) -> Result<(), Stop> {
     let args = args(program, state, ctx, req.task, req.site)?;
     // Request は外側へ渡す前に所有した情報を使い、Direct はこの呼び出しで所有する。
-    // 応答を待つ間のヒープの値を読み直さない（設計書 02-08「IO の命令」）。
+    // 応答を待つ間のヒープの値を読み直さない（設計書 02-08「IO instructions」）。
     let die_failure = match req.die_failure.take() {
         Some(report) => Some(report),
         None => own_exit_report(program, state, ctx, &req)?,
     };
     rt.output_task = req.task;
+    let ranges = call_ranges(program, state, ctx, req.task, req.site)?;
     let reply = {
         let mut view = IoView {
             rt,
             resources: &mut state.resources,
         };
-        let mut call = CallCtx::new(ctx, Some(&mut view), None, Some(req.site))
-            .with_ranges(call_ranges(program, req.site)?);
+        let mut call =
+            CallCtx::new(ctx, Some(&mut view), None, Some(req.site)).with_ranges(ranges.as_slice());
         (req.op.raw)(&mut call, &args)?
     };
     match reply {
@@ -342,7 +367,7 @@ fn serve_inner(
                 .or_default()
                 .insert(op);
             state.resources.watch_readiness(resource);
-            // 待ちの記録を公開してから OS の登録を行う（設計書 02-09「IO 実行器」）。
+            // 待ちの記録を公開してから OS の登録を行う（設計書 02-09「IO executor」）。
             let armed = crate::runtime::io::http::arm(
                 &mut state.resources,
                 resource,
@@ -476,7 +501,7 @@ fn submit(
     from: WaitReason,
 ) -> Result<(), Stop> {
     if work.needs_output_flush() {
-        // 再開時は既に完了した出力を待ち直さない。貸し出しの待ちも出力の後である（設計書 02-09「組み込みの操作とハンドラ表」）。
+        // 再開時は既に完了した出力を待ち直さない。貸し出しの待ちも出力の後である（設計書 02-09「Built-in operations and handler tables」）。
         let streams: &[Stream] = match from {
             WaitReason::Output(Stream::Stdout, OutputWaitKind::Flush) => &[Stream::Stderr],
             WaitReason::Output(Stream::Stderr, OutputWaitKind::Flush) | WaitReason::Lend(_) => &[],
@@ -815,7 +840,7 @@ fn dispatch_pending(
         }
         DispatchAction::ReturnToExecutor(ids) => {
             // 所有した文字列を要求の番号に結び付け、完了・取り消しとともに手放す
-            // （設計書 02-08「IO の命令」）。
+            // （設計書 02-08「IO instructions」）。
             for id in &ids {
                 let req = &mut rt
                     .queue
@@ -988,12 +1013,13 @@ fn complete<'e>(
         return Err(missing("unsupported completion outcome"));
     };
     rt.output_task = task;
+    let ranges = call_ranges(program, state, ctx, task, site)?;
     let mut view = IoView {
         rt,
         resources: &mut state.resources,
     };
-    let mut call = CallCtx::new(ctx, Some(&mut view), None, Some(site))
-        .with_ranges(call_ranges(program, site)?);
+    let mut call =
+        CallCtx::new(ctx, Some(&mut view), None, Some(site)).with_ranges(ranges.as_slice());
     done.complete(&mut call.io_ctx()?, &args)
 }
 

@@ -1,0 +1,14 @@
+trait Neg[T]
+  function neg(x: T) -> T
+end trait
+implement Neg[Integer]
+  function neg(x: Integer) -> Integer
+    return 0 - x
+  end function
+end implement
+function bad(r: Reference[Integer{v | 0 < v}], x: Integer{v | 0 < v}) -> Unit uses State
+  Reference.set(reference: r, value: Neg.neg(x: x))
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,12 @@
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+function rdl[range R: path](p: Scope.PathIn[R], ns: List[Integer{v | 0 < v}]) -> String uses File.Read[R]
+  bind _ <- File.readTextIn(path: p)
+  return ""
+end function
+function bad[range R: path](p: Scope.PathIn[R]) -> String uses File.Read[R]
+  return rdl(p: p, ns: [0])
+end function
+function main() -> Unit
+  ()
+end function

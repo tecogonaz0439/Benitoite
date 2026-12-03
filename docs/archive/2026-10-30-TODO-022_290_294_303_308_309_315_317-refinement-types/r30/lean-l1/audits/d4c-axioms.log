@@ -1,0 +1,7 @@
+'Benitoite.Exchange.rangeExprCovers_spec' depends on axioms: [propext, Quot.sound]
+'Benitoite.Exchange.AdmitsRule.check_sound' depends on axioms: [propext, Quot.sound]
+'Benitoite.Exchange.AdmitsEntry.admitsRDec_sound' depends on axioms: [propext, Quot.sound]
+'Benitoite.Exchange.admitsRDecOf_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Exchange.satDecOf_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Exchange.admitsDecOf_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+[lake-locked] wait=0s run=1s rc=0

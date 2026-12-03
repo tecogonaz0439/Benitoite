@@ -1,0 +1,97 @@
+{
+  "counts": {
+    "a-generated-0.v4": {
+      "awaitingLeanEntry": 3964,
+      "leanRebuilt": 7987,
+      "pendingInputs": 125
+    },
+    "a-generated-125.v4": {
+      "awaitingLeanEntry": 3949,
+      "leanRebuilt": 7995,
+      "pendingInputs": 125
+    },
+    "a-generated-250.v4": {
+      "awaitingLeanEntry": 3976,
+      "leanRebuilt": 7987,
+      "pendingInputs": 125
+    },
+    "a-generated-375.v4": {
+      "awaitingLeanEntry": 3971,
+      "leanRebuilt": 7992,
+      "pendingInputs": 125,
+      "present": 1
+    },
+    "a-generated-500.v4": {
+      "awaitingLeanEntry": 3979,
+      "leanRebuilt": 7987,
+      "pendingInputs": 125,
+      "present": 2
+    },
+    "a-generated-625.v4": {
+      "awaitingLeanEntry": 3969,
+      "leanRebuilt": 7979,
+      "pendingInputs": 125
+    },
+    "a-generated-750.v4": {
+      "awaitingLeanEntry": 3976,
+      "leanRebuilt": 8001,
+      "pendingInputs": 125,
+      "present": 1
+    },
+    "a-generated-875.v4": {
+      "awaitingLeanEntry": 3969,
+      "leanRebuilt": 7992,
+      "pendingInputs": 125,
+      "present": 1
+    },
+    "a-golden-extras": {
+      "rust-rejected": 75,
+      "awaitingLeanEntry": 158,
+      "pendingInputs": 24,
+      "leanRebuilt": 7
+    },
+    "a-golden.v4": {
+      "rust-rejected": 415,
+      "pendingInputs": 219,
+      "awaitingLeanEntry": 3011,
+      "leanRebuilt": 304,
+      "typecheck-not-reached": 3,
+      "present": 1,
+      "notRebuiltLeanAccepted": 90
+    },
+    "a-more-exact.v2": {
+      "awaitingLeanEntry": 968,
+      "pendingInputs": 68,
+      "rust-rejected": 23,
+      "notRebuiltLeanAccepted": 2,
+      "leanRebuilt": 4,
+      "present": 33
+    }
+  },
+  "artifacts": {
+    "retake.raw": {
+      "bytes": 3971879,
+      "sha256": "2ef80ac64b5bb008663998ea44d1e86ca8248a97ade6ccf48a47b245e1c348cc"
+    },
+    "retake.trace": {
+      "bytes": 1352282,
+      "sha256": "adda6f37153817ac77e109e9db2e86e6e29fb27d0ddf9914402b3da57ddad993"
+    },
+    "retake-final.ledger": {
+      "bytes": 1812148,
+      "sha256": "62e6167cf3b47adf24aae800c4beaf308d966d36f681f03539a19851f6e6102d"
+    },
+    "final.ledger": {
+      "bytes": 359661542,
+      "sha256": "1dc44314b0f2d0f6ec7d259ecd68adcc2f3633587a3c77cf165201a17f55dd23"
+    },
+    "entry-bundle/plan.json": {
+      "bytes": 4303014,
+      "sha256": "a3e3499b71360df68b7f5d584e2d24679579880e48be92bb57c0ab7a09e0a51c"
+    },
+    "entry-bundle.tar.gz": {
+      "bytes": 1135081,
+      "sha256": "5a37245b0f9fdeebe362e283efab35cee67a0cd7a3b357956ee6e241f64a57f9"
+    }
+  }
+}

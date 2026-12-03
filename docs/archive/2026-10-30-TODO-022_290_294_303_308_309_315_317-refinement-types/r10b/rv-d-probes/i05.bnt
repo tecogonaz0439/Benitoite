@@ -1,0 +1,11 @@
+trait Sh[T]
+  function sh(x: T) -> String
+end trait
+implement Sh[function(x: Integer{v | 0 < v}) -> Unit]
+  function sh(x: function(x: Integer{v | 0 < v}) -> Unit) -> String
+    return "a"
+  end function
+end implement
+function main() -> Unit
+  ()
+end function

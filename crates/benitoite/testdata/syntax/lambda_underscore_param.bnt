@@ -1,4 +1,4 @@
-// spec: 01-02 ラムダ
+// spec: 01-02 Lambdas
 function main() -> Unit
   bind _callback <- lambda(_, x: Integer) return x end lambda
   return ()

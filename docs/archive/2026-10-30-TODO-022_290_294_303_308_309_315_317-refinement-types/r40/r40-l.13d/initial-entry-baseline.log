@@ -1,0 +1,32 @@
+ℹ [1444/1714] Replayed Benitoite.Release.Refinement.Surface.CheckedRangeEntryExamples
+info: Benitoite/Release/Refinement/Surface/CheckedRangeEntryExamples.lean:327:7: (a) 比較の受理: true
+info: Benitoite/Release/Refinement/Surface/CheckedRangeEntryExamples.lean:330:7: (b 直接) 現在の拒否: true
+info: Benitoite/Release/Refinement/Surface/CheckedRangeEntryExamples.lean:333:7: (c 直接) 現在の拒否: true
+info: Benitoite/Release/Refinement/Surface/CheckedRangeEntryExamples.lean:334:7: (b 局所束縛) 依存する長さの受理: true
+info: Benitoite/Release/Refinement/Surface/CheckedRangeEntryExamples.lean:336:7: (c 局所束縛) 依存する長さの受理: true
+info: Benitoite/Release/Refinement/Surface/CheckedRangeEntryExamples.lean:337:7: (c 対照) 長さ0の別の List の拒否: true
+info: Benitoite/Release/Refinement/Surface/CheckedRangeEntryExamples.lean:339:7: (d の対照) 下限の篩の受理: true
+info: Benitoite/Release/Refinement/Surface/CheckedRangeEntryExamples.lean:341:7: (d) 過剰な主張の拒否: true
+info: Benitoite/Release/Refinement/Surface/CheckedRangeEntryExamples.lean:343:7: (e) 未分岐の Result の拒否: true
+info: Benitoite/Release/Refinement/Surface/CheckedRangeEntryExamples.lean:354:0: (b) 実入口の結果: Except.error
+  (CheckAccept.EntryError.typing { path := [0, 1, 1], reason := "type or certificate check failed" })
+info: Benitoite/Release/Refinement/Surface/CheckedRangeEntryExamples.lean:358:0: (c) 実入口の結果: Except.error
+  (CheckAccept.EntryError.typing { path := [0, 0, 1], reason := "type or certificate check failed" })
+info: Benitoite/Release/Refinement/Surface/CheckedRangeEntryExamples.lean:361:0: (b 局所束縛) 実入口の結果: Except.ok PUnit.unit
+info: Benitoite/Release/Refinement/Surface/CheckedRangeEntryExamples.lean:365:0: (c 局所束縛) 実入口の結果: Except.ok PUnit.unit
+info: Benitoite/Release/Refinement/Surface/CheckedRangeEntryExamples.lean:367:7: (b 旧経路) 射影の結果は篩を持たない List: true
+info: Benitoite/Release/Refinement/Surface/CheckedRangeEntryExamples.lean:369:7: (c 旧経路) 射影の結果は篩を持たない List: true
+info: Benitoite/Release/Refinement/Surface/CheckedRangeEntryExamples.lean:371:7: (b 直接の形) 実際の失敗した義務の反モデル: true
+info: Benitoite/Release/Refinement/Surface/CheckedRangeEntryExamples.lean:373:7: (c 直接の形) 実際の失敗した義務の反モデル: true
+info: Benitoite/Release/Refinement/Surface/CheckedRangeEntryExamples.lean:376:0: '_private.Benitoite.Release.Refinement.Surface.CheckedRangeEntryExamples.0.Benitoite.Release.Refinement.Surface.CheckedRangeEntryExamples.comparison_lookup' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Benitoite/Release/Refinement/Surface/CheckedRangeEntryExamples.lean:377:0: '_private.Benitoite.Release.Refinement.Surface.CheckedRangeEntryExamples.0.Benitoite.Release.Refinement.Surface.CheckedRangeEntryExamples.certifiedInput' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Benitoite/Release/Refinement/Surface/CheckedRangeEntryExamples.lean:378:0: '_private.Benitoite.Release.Refinement.Surface.CheckedRangeEntryExamples.0.Benitoite.Release.Refinement.Surface.CheckedRangeEntryExamples.accepted' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Benitoite/Release/Refinement/Surface/CheckedRangeEntryExamples.lean:379:0: '_private.Benitoite.Release.Refinement.Surface.CheckedRangeEntryExamples.0.Benitoite.Release.Refinement.Surface.CheckedRangeEntryExamples.model_stage_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

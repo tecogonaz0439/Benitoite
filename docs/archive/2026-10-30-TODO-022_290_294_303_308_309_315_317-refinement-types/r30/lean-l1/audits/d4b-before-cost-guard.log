@@ -1,0 +1,23 @@
+Benitoite/Release/Refinement/Surface/AtScopeLowerExamples.lean:116:0: error: Expression
+  let after := okBody root (Block.last (project 0));
+  let noResult :=
+    Block.discard
+      (Expr.conCall "Box" []
+        (Exprs.cons
+          (Expr.matchE (Ty.base BaseTy.unit) (Expr.local 0)
+            (Arms.cons [{ pat := Pattern.con none "Result.Ok" [Pattern.var], slots := [0] }] none (Block.last Expr.unit)
+              Arms.nil))
+          Exprs.nil))
+      after;
+  let noChecked :=
+    Block.last
+      (Expr.list (Ty.base BaseTy.unit)
+        (Exprs.cons
+          (Expr.lam [] [Ty.base BaseTy.unit] (Ty.base BaseTy.unit) Eff.empty
+            (Block.bind BindKind.bind (Ty.base BaseTy.unit) (widen tree 0) after))
+          Exprs.nil));
+  let L := { body := { operations := 5, items := 100 }, whole := { operations := 5, items := 100 } };
+  observed noResult L == [("Scope.pathInValue", some root)] &&
+    observed noChecked L == [("Scope.widenPathIn", none), ("Scope.pathInValue", some root)]
+did not evaluate to `true`
+[lake-locked] wait=0s run=1s rc=1

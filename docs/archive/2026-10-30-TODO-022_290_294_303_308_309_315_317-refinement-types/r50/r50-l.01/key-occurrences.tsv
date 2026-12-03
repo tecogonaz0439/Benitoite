@@ -1,0 +1,1087 @@
+ファイル	行:列	定義・補題	規則	構成子・分岐	呼出し・計算	区分	位置	index	Γ	Φ・前提列	Rust の来歴
+CheckProgramSound	22:5	theorem:program_parts	T	定義本体	checkNamed	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckProgramSound	23:5	theorem:program_parts	T	定義本体	checkNamed	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckTables	15:3	def:checkPreparedProgram	K01	定義本体	checkNamed	子への移動	[0]→[0,i]	対象外（本体へ委譲）	[] から依存列を開く	[]	definitionのIDを準備後の定義・実装・メソッドの一覧の位置に写す。Body.ownerは実際の本体
+CheckTables	17:3	def:checkPreparedProgram	K01	定義本体	checkNamed	子への移動	[1]→[1,i]	対象外（本体へ委譲）	[] から依存列を開く	[]	definitionのIDを準備後の定義・実装・メソッドの一覧の位置に写す。Body.ownerは実際の本体
+CheckTables	33:10	theorem:checkNamed_error	T	定義本体	checkNamed	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckTables	40:68	theorem:checkNamed_error	T	定義本体	checkNamed	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckTables	43:25	theorem:checkNamed_error	T	定義本体	path ++	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckTables	44:9	theorem:checkNamed_error	T	定義本体	checkNamed	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckTables	45:23	theorem:checkNamed_error	T	定義本体	checkNamed	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckTables	47:42	theorem:checkNamed_error	T	定義本体	path ++	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckTables	57:43	def:ProgramStopped	K01	定義本体	path ++	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckTables	65:71	def:ClosedProgramStopped	K01	定義本体	path ++	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckTables	67:43	def:ClosedProgramStopped	K01	定義本体	path ++	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckTablesBase	42:5	def:checkNamed	K01	定義本体	checkNamed	子への移動	p/i	対象外（本体へ委譲）	対象外	対象外	definitionのIDを準備後の定義・実装・メソッドの一覧の位置に写す。Body.ownerは実際の本体
+CheckTablesBase	48:26	def:checkNamed	K01	定義本体	check	子への移動	p/i	開始indexなし。委譲先が割当	対象外	対象外	definitionのIDを準備後の定義・実装・メソッドの一覧の位置に写す。Body.ownerは実際の本体
+CheckTablesBase	49:7	def:checkNamed	K01	定義本体	checkNamed	子への移動	p（列の位置i+1）	開始indexなし。委譲先が割当	対象外	対象外	definitionのIDを準備後の定義・実装・メソッドの一覧の位置に写す。Body.ownerは実際の本体
+CheckTablesBase	58:10	theorem:checkNamed_sound	T	定義本体	checkNamed	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckTablesBase	65:19	theorem:checkNamed_sound	T	定義本体	checkNamed	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckTablesBase	66:21	theorem:checkNamed_sound	T	定義本体	checkNamed	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckTablesBase	72:40	theorem:checkNamed_sound	T	定義本体	path ++	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckTablesBase	73:9	theorem:checkNamed_sound	T	定義本体	checkNamed	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckTablesBase	74:23	theorem:checkNamed_sound	T	定義本体	checkNamed	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckTablesBase	79:16	theorem:checkNamed_sound	T	定義本体	path ++	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckDeclarations	15:54	def:bodyResult	K02	定義本体	logicCertificates	生成・読取	p	開始indexなし。委譲先が割当	Γ	Φ	呼出元のC2 Siteとroute・leafを保持。ここでSiteを作らない
+CheckDeclarations	35:52	def:BodyTelStopped	K02	定義本体	logicCertificates	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckDeclarations	66:10	def:methodsResult	K02	定義本体	methodBodyTelResult	子への移動	p/(q.methods.idxOf m)	開始indexなし。委譲先が割当	bindParams [] (id.dictTys.map (shiftType q ms.tparams.length)) から methodTel を開く	[]	definitionのIDを準備後の定義・実装・メソッドの一覧の位置に写す。Body.ownerは実際の本体
+CheckDeclarations	76:8	def:MethodsStopped	K02	定義本体	path ++	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckDeclarations	124:69	def:definitionDetails	K02	定義本体	bodyTelResult	子への移動	p/1	本体の規則で割当	[]	[]	definitionのIDを準備後の定義・実装・メソッドの一覧の位置に写す。Body.ownerは実際の本体
+CheckDeclarations	142:37	def:implementationDetails	K02	定義本体	methodsResult	子への移動	p/1	メソッド本体の規則で割当	対象外	対象外	definitionのIDを準備後の定義・実装・メソッドの一覧の位置に写す。Body.ownerは実際の本体
+CheckDeclarations	172:43	theorem:checkImpl_ok	T	定義本体	path ++	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckDeclarations	173:39	theorem:checkImpl_ok	T	定義本体	path ++	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckDeclarations	182:16	theorem:checkImpl_ok	T	定義本体	path ++	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckDeclarations	197:52	theorem:bodyResult_unknown	T	定義本体	logicCertificates	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckDeclarations	198:59	theorem:bodyResult_unknown	T	定義本体	logicCertificates	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckDeclarations	248:10	theorem:methodsResult_unknown	T	定義本体	path ++	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckDeclarations	264:12	theorem:methodsResult_unknown	T	定義本体	path ++	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckDeclarations	278:8	theorem:checkDef_closed_unknown	T	定義本体	path ++	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckDeclarations	299:8	def:DefinitionStopped	K02	定義本体	path ++	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckDeclarations	301:53	def:DefinitionStopped	K02	定義本体	path ++	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckDeclarations	325:8	theorem:checkDef_no_ranges_unknown	T	定義本体	path ++	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckDeclarations	331:62	theorem:checkImpl_unknown	T	定義本体	path ++	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckOpenDeclarations	30:58	def:bodyResult	K02	定義本体	logicCertificates	生成・読取	p	開始indexなし。委譲先が割当	Γ	Φ	呼出元のC2 Siteとroute・leafを保持。ここでSiteを作らない
+CheckOpenDeclarations	48:63	theorem:bodyResult_sound	T	定義本体	logicCertificates	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckOpenDeclarations	77:54	def:checkDef	K02	定義本体	annotation	形成・独立検査	p/0	対象外（形成の位置）	[]	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenDeclarations	78:83	def:checkDef	K02	定義本体	bodyTelResult	子への移動	p/1	本体の規則で割当	[]	[]	definitionのIDを準備後の定義・実装・メソッドの一覧の位置に写す。Body.ownerは実際の本体
+CheckOpenDeclarations	90:64	theorem:checkDef_sound	T	定義本体	path ++	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckOpenDeclarations	92:10	theorem:checkDef_sound	T	定義本体	path ++	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckOpenDeclarations	121:56	def:BodyTelStopped	K02	定義本体	logicCertificates	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckOpenDeclarations	127:56	theorem:bodyResult_unknown	T	定義本体	logicCertificates	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckOpenDeclarations	128:63	theorem:bodyResult_unknown	T	定義本体	logicCertificates	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckOpenDeclarations	151:8	theorem:checkDef_unknown	T	定義本体	path ++	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckOpenDeclarations	169:59	theorem:bodyResult_operatorLegacy	T	定義本体	logicCertificates	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckOpenDeclarations	174:91	theorem:bodyResult_operatorLegacy	T	定義本体	logicCertificates	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckOpenDeclarations	183:59	theorem:expressionBodyResult_operatorLegacy	T	定義本体	logicCertificates	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckDeclarationBase	76:45	def:checkDefWith	K02	定義本体	annotation	形成・独立検査	p/0	対象外（形成の位置）	[]	対象外	交換行0（形成又は既成案内の独立検査）
+CheckDeclarationBase	77:82	def:checkDefWith	K02	定義本体	checkBodyTel	形成・独立検査	p/1	対象外（形成の位置）	[]	[]	交換行0（形成又は既成案内の独立検査）
+CheckDeclarationBase	162:16	def:checkMethods	K02	定義本体	checkBodyTel	形成・独立検査	p/(q.methods.idxOf m)	開始indexなし。委譲先が割当	bindParams [] (id.dictTys.map (shiftType q ms.tparams.length)) から methodTel を開く	[]	交換行0（形成又は既成案内の独立検査）
+CheckDeclarationBase	185:39	def:checkSupers	K02	定義本体	CheckArguments.dict	形成・独立検査	p/(q.supers.idxOf s)	対象外（上位辞書の独立検査）	bindParams [] id.dictTys	対象外	交換行0（形成又は既成案内の独立検査）
+CheckDeclarationBase	185:159	def:checkSupers	K02	定義本体	superGuide	形成・独立検査	p/(q.supers.idxOf s)	対象外（上位辞書の独立検査）	bindParams [] id.dictTys	対象外	交換行0（形成又は既成案内の独立検査）
+CheckDeclarationBase	193:90	def:checkImplWith	K02	定義本体	CheckFormation.annotations	形成・独立検査	p/0	対象外（形成の位置）	[]	対象外	交換行0（形成又は既成案内の独立検査）
+CheckDeclarationBase	194:36	def:checkImplWith	K02	定義本体	checkMethods	形成・独立検査	p/1	対象外（形成の位置）	対象外	対象外	交換行0（形成又は既成案内の独立検査）
+CheckDeclarationBase	194:79	def:checkImplWith	K02	定義本体	checkSupers	形成・独立検査	p/2	対象外（形成の位置）	対象外	対象外	交換行0（形成又は既成案内の独立検査）
+CheckDeclarationBase	309:58	theorem:checkSupers_checked	T	定義本体	path ++	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckDeclarationBase	311:116	theorem:checkSupers_checked	T	定義本体	path ++	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckEntrypoints	84:41	def:checkExpr	K26	定義本体	logicCertificates	生成・読取	p	開始indexなし。委譲先が割当	Γ	Φ	呼出元のC2 Siteとroute・leafを保持。ここでSiteを作らない
+CheckEntrypoints	89:42	def:checkBlock	K26	定義本体	logicCertificates	生成・読取	p	開始indexなし。委譲先が割当	Γ	Φ	呼出元のC2 Siteとroute・leafを保持。ここでSiteを作らない
+CheckEntrypoints	107:60	theorem:checkExpr_unknown	T	定義本体	logicCertificates	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckEntrypoints	113:61	theorem:checkBlock_unknown	T	定義本体	logicCertificates	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckEntrypoints	120:46	theorem:checkExpr_operatorLegacy	T	定義本体	logicCertificates	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckEntrypoints	125:78	theorem:checkExpr_operatorLegacy	T	定義本体	logicCertificates	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckEntrypoints	135:47	theorem:checkBlock_operatorLegacy	T	定義本体	logicCertificates	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckEntrypoints	140:79	theorem:checkBlock_operatorLegacy	T	定義本体	logicCertificates	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckInput	17:3	—	K26	定義本体	logicCertificates	生成・読取	対象外（表のフィールド）	対象外（表のフィールド）	対象外	対象外	呼出元のC2 Siteとroute・leafを保持。ここでSiteを作らない
+CheckInput	68:53	def:child	K26	定義本体	child	子への移動	p/i	対象外（位置を計算）	対象外	対象外	呼出元のC2 Siteとroute・leafを保持。ここでSiteを作らない
+CheckInfer	80:42	notation:resultPath!	K03	位置の計算	child	子への移動	p/19	呼出元が割当	対象外	対象外	呼出元のC2 Siteとroute・leafを保持。ここでSiteを作らない
+CheckInfer	81:44	notation:coercionPath!	K03	位置の計算	child	子への移動	p/20	呼出元が割当	対象外	対象外	呼出元のC2 Siteとroute・leafを保持。ここでSiteを作らない
+CheckInfer	82:50	notation:firstArgumentsPath!	K10	位置の計算	child	子への移動	p/22	呼出元が割当	対象外	対象外	呼出元のC2 Siteとroute・leafを保持。ここでSiteを作らない
+CheckInfer	83:51	notation:secondArgumentsPath!	K10	位置の計算	child	子への移動	p/23	呼出元が割当	対象外	対象外	呼出元のC2 Siteとroute・leafを保持。ここでSiteを作らない
+CheckInfer	95:3	notation:recordProof!	K13	定義本体	logicProof	生成・読取	p	0	対象外	premises	Expression(NodeId), route=Value, leaf（record 全体）
+CheckInfer	100:43	theorem:recordProof_ne_coercion	T	定義本体	inferLe	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckInfer	104:28	theorem:recordProof_ne_coercion	T	定義本体	child	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckInfer	115:14	def:closeCallResult	K24	共通	inferLe	生成・読取	p/19	0	env	facts	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	119:35	def:closeCallResult	K24	some (result,proof)	certificateQueries	内部証明の診断	p/18	対象外（内部診断で外部表を引かない）	env	facts	交換行0（内部生成の診断）
+CheckInfer	119:65	def:closeCallResult	K24	some (result,proof)	certificateQueries	内部証明の診断	p/18	対象外（内部診断で外部表を引かない）	env	facts	交換行0（内部生成の診断）
+CheckInfer	124:5	def:coerceExpr	K04	定義本体	coerceExpr	生成・読取	p	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	136:11	def:coerceExpr	K04	定義本体	bindingAs	内部証明の診断	p	対象外（内部診断で外部表を引かない）	Γ	Φ	交換行0（内部生成の診断）
+CheckInfer	138:84	def:coerceExpr	K04	定義本体	inferLe	生成・読取	p/20	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	143:92	def:coerceExpr	K04	定義本体	inferLe	生成・読取	p/20	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	144:87	def:coerceExpr	K04	定義本体	logicProof	生成・読取	p	0	Γ	(Γ.facts ++ Φ)	Expression(NodeId), route=Value, leaf（実値に開いたゴール）
+CheckInfer	145:101	def:coerceExpr	K04	定義本体	inferLe	生成・読取	p/20	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	153:14	def:bindValue	K27	定義本体	bindingAt	内部証明の診断	p	対象外（内部診断で外部表を引かない）	Γ	Φ	交換行0（内部生成の診断）
+CheckInfer	158:5	def:coerceBlock	K03	定義本体	coerceBlock	生成・読取	p	K03：B_Sub は p/20 の 0。blockAs は委譲先の規則	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	168:61	def:coerceBlock	K03	定義本体	inferLe	生成・読取	p/20	0	Γ	Φ	Body{owner,last}, route=Type, leaf（B_Sub）
+CheckInfer	186:3	notation:reverseJoinCertificate!	K16	定義本体	inferLe	生成・読取	p/19	1	env	facts	Join（逆方向）
+CheckInfer	190:49	theorem:joinCertificates_ne	T	定義本体	inferLe	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckInfer	204:13	def:joinType	K16	定義本体	joinType	生成・読取	p	合流の根の0（左→右）、根の子19の1（右→左）。各型の内側はK05〜K08	Γ	Φ	Join{expression,truth_to_false}（番号0は真→偽、1は偽→真）
+CheckInfer	206:13	def:joinType	K16	定義本体	inferLe	生成・読取	p	0	Γ	Φ	Join{expression,truth_to_false}（番号0は真→偽、1は偽→真）
+CheckInfer	221:13	def:valTelInfo	K10	定義本体	valTelInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	Γ	Φ	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInfer	224:54	def:valTelInfo	K10	定義本体	inferValsTel	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	Γ	Φ	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInfer	226:13	def:valTysInfo	K10	定義本体	valTysInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	Γ	Φ	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInfer	229:39	def:valTysInfo	K10	定義本体	inferValsTys	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	Γ	Φ	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInfer	234:3	notation:branchCandidateIndex!	K15	定義本体	factIndex	生成・読取	p	factIndex outer width value i	対象外	対象外	BranchFact（採否前の候補）
+CheckInfer	240:59	theorem:branchCandidateIndex_spec	T	定義本体	factIndex	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckInfer	249:56	theorem:branchCandidates_true_ne_false	T	定義本体	factIndex	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckInfer	259:5	def:branchProofs	K15	外側の事実／追加候補	logicProof	生成・読取	p	index（採否前の事実の列の位置から計算）	Γ と条件の型 t	(Γ.extend t).facts ++ boolCond (.var 0) value :: Φ.map Pred.lift	BranchFact。採用した証明は同じ前提・ゴール・鍵のまま案内へ渡す
+CheckInfer	260:65	def:branchProofs	K15	外側の事実／追加候補	factIndex	生成・読取	p	factIndex Φ.length width value i（i は Φ の位置）	Γ と条件の型 t	(Γ.extend t).facts ++ boolCond (.var 0) value :: Φ.map Pred.lift	BranchFact。採用した証明は同じ前提・ゴール・鍵のまま案内へ渡す
+CheckInfer	266:24	def:branchProofs	K15	外側の事実／追加候補	certs.logic	生成・読取	p	index（採否前の事実の列の位置から計算）	Γ と条件の型 t	(Γ.extend t).facts ++ boolCond (.var 0) value :: Φ.map Pred.lift	BranchFact。採用した証明は同じ前提・ゴール・鍵のまま案内へ渡す
+CheckInfer	274:9	theorem:branchProofs_candidate_keys	T	定義本体	logicProof	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckInfer	275:69	theorem:branchProofs_candidate_keys	T	定義本体	factIndex	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckInfer	277:30	theorem:branchProofs_candidate_keys	T	定義本体	factIndex	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckInfer	281:17	theorem:branchProofs_candidate_keys	T	定義本体	certs.logic	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckInfer	281:35	theorem:branchProofs_candidate_keys	T	定義本体	factIndex	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckInfer	329:17	def:factsHints	K15	定義本体	inferLe	生成・読取	p	0	Γ.extend t	Φ.map Pred.lift	条件の Expression。Boolean の芯への比較
+CheckInfer	409:23	def:inferJoinFuel	K23	fuel+1, right :: rest	valTelInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	Γ	Φ	Argument{call,index}（補間の変換又は連結の呼出し別、実値列）
+CheckInfer	411:96	def:inferJoinFuel	K23	fuel+1, right :: rest	inferLe	生成・読取	p/19	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	414:12	def:inferJoinFuel	K23	fuel+1, right :: rest	inferJoinFuel	子への移動	p/0	K10と最後の結果0	(Γ.extend r)	(Φ.map Pred.lift)	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckInfer	423:16	def:inferJoinParts	K23	[v]	valTysInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	Γ	Φ	Argument{call,index}（補間の変換又は連結の呼出し別、実値列）
+CheckInfer	428:60	def:inferJoinParts	K23	v::x::xs	inferJoinFuel	子への移動	p/0	K10と最後の結果0	Γ	Φ	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckInfer	496:91	def:inferExprFuel	K03	.constE a body	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	(Γ.map fun _ => none)	[]	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	497:20	def:inferExprFuel	K03	.constE a body	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	(Γ.map fun _ => none)	[]	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	497:65	def:inferExprFuel	K03	.constE a body	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	(Γ.map fun _ => none)	[]	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	512:31	def:inferExprFuel	K12	.funDicts _ _ _ ds names ps _ | .opDicts _ _ ds names ps _ | .methName _ _ _ _ ds names ps _	valTelInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	env [env = bindParams (hideConts Γ) ps]	facts [facts = liftMany k Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInfer	517:101	def:inferExprFuel	K12	.funDicts _ _ _ ds names ps _ | .opDicts _ _ ds names ps _ | .methName _ _ _ _ ds names ps _	inferLe	生成・読取	p/19	0	env [env = bindParams (hideConts Γ) ps]	facts [facts = liftMany k Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	525:20	def:inferExprFuel	K12	.conValue c ts names ps	valTysInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	(bindParams (hideConts Γ) ps)	(liftMany k Φ)	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInfer	529:64	def:inferExprFuel	K03	.paren e	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	531:60	def:inferExprFuel	K03	.paren e	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	531:84	def:inferExprFuel	K03	.paren e	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	534:65	def:inferExprFuel	K03	.block b	inferBlockFuel	子への移動	p/0	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	535:112	def:inferExprFuel	K03	.block b	coerceBlock	生成・読取	p/0	K03：B_Subなら0、blockAsは委譲先	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	535:137	def:inferExprFuel	K03	.block b	coerceBlock	子への移動	p/0	K03：B_Subなら0、blockAsは委譲先	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	537:74	def:inferExprFuel	K12	.builderOp op _ args kind	inferExprsFuel	子への移動	p/0	先頭p/0、後続p/1で各規則が割当	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	539:20	def:inferExprFuel	K12	.builderOp op _ args kind	valTysInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	(bindParams Γ ss.types)	(liftMany k Φ)	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInfer	544:73	def:inferExprFuel	K13	.conCall c ts args | .record c ts _ args	inferExprsFuel	子への移動	p/0	先頭p/0、後続p/1で各規則が割当	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	549:20	def:inferExprFuel	K13	.conCall c ts args | .record c ts _ args	valTysInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	env [env = bindParams Γ ss.types]	facts [facts = liftMany k Φ]	record/updateはRecordField{record,index}、conCallはArgument{call,index}（実際の宣言順）
+CheckInfer	563:70	def:inferExprFuel	K13	.recordUpdate c ts n positions base args	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	564:73	def:inferExprFuel	K13	.recordUpdate c ts n positions base args	inferExprsFuel	子への移動	p/1	先頭p/0、後続p/1で各規則が割当	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	571:20	def:inferExprFuel	K13	.recordUpdate c ts n positions base args	valTysInfo	生成・読取	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams (bindParams Γ (source :: ss.types)) δ]	facts [facts = liftMany δ.length (liftMany k Φ)]	record/updateはRecordField{record,index}、conCallはArgument{call,index}（実際の宣言順）
+CheckInfer	574:21	def:inferExprFuel	K13	.recordUpdate c ts n positions base args	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	574:45	def:inferExprFuel	K13	.recordUpdate c ts n positions base args	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	588:35	def:inferExprFuel	K11	.call f _ positions args / 直接・値	valTelInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	Γ	Φ	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInfer	595:35	def:inferExprFuel	K11	.call f _ positions args / 直接・値	inferLe	生成・読取	p/19	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	597:78	def:inferExprFuel	K11	.call f _ positions args / 直接・一般式	inferExprsFuel	子への移動	p/0	先頭p/0、後続p/1で各規則が割当	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	601:34	def:inferExprFuel	K11	.call f _ positions args / 直接・一般式	valTelInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	env [env = bindParams Γ ss.types]	facts [facts = liftMany k Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInfer	604:330	def:inferExprFuel	K11	.call f _ positions args / 直接・一般式	inferLe	生成・読取	p/19	0	env [env = bindParams Γ ss.types]	facts [facts = liftMany k Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	606:74	def:inferExprFuel	K11	.call f _ positions args / 間接	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	608:77	def:inferExprFuel	K11	.call f _ positions args / 間接	inferExprsFuel	子への移動	p/1	先頭p/0、後続p/1で各規則が割当	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	610:33	def:inferExprFuel	K11	.call f _ positions args / 間接	valTelInfo	生成・読取	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ (.dependentFn t :: ss.types)]	facts [facts = liftMany k Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInfer	613:26	def:inferExprFuel	K11	.call f _ positions args / 間接	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	613:50	def:inferExprFuel	K11	.call f _ positions args / 間接	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	614:347	def:inferExprFuel	K11	.call f _ positions args / 間接	inferLe	生成・読取	p/19	0	env [env = bindParams Γ (.dependentFn t :: ss.types)]	facts [facts = liftMany k Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	614:420	def:inferExprFuel	K11	.call f _ positions args / 間接	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	614:444	def:inferExprFuel	K11	.call f _ positions args / 間接	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	619:72	def:inferExprFuel	K18	.binary op t lhs rhs	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	620:72	def:inferExprFuel	K18	.binary op t lhs rhs	inferExprFuel	子への移動	p/1	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	622:31	def:inferExprFuel	K18	.binary op t lhs rhs	valTelInfo	生成・読取	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ [t,t]]	facts [facts = liftMany 2 Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInfer	624:123	def:inferExprFuel	K18	.binary op t lhs rhs	inferLe	生成・読取	p/19	0	env [env = bindParams Γ [t,t]]	facts [facts = liftMany 2 Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	625:17	def:inferExprFuel	K18	.binary op t lhs rhs	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	625:41	def:inferExprFuel	K18	.binary op t lhs rhs	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	625:76	def:inferExprFuel	K18	.binary op t lhs rhs	coerceExpr	生成・読取	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	625:100	def:inferExprFuel	K18	.binary op t lhs rhs	coerceExpr	子への移動	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	625:276	def:inferExprFuel	K18	.binary op t lhs rhs	inferLe	生成・読取	p/19	0	env [env = bindParams Γ [t,t]]	facts [facts = liftMany 2 Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	625:349	def:inferExprFuel	K18	.binary op t lhs rhs	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	625:373	def:inferExprFuel	K18	.binary op t lhs rhs	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	625:413	def:inferExprFuel	K18	.binary op t lhs rhs	coerceExpr	生成・読取	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	625:437	def:inferExprFuel	K18	.binary op t lhs rhs	coerceExpr	子への移動	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	629:72	def:inferExprFuel	K18	.binary op t lhs rhs	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	630:72	def:inferExprFuel	K18	.binary op t lhs rhs	inferExprFuel	子への移動	p/1	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	631:63	def:inferExprFuel	K18	.binary op t lhs rhs	bindValue	内部証明の診断	p/0	対象外（内部診断で外部表を引かない）	Γ	Φ	交換行0（内部生成の診断）
+CheckInfer	632:64	def:inferExprFuel	K18	.binary op t lhs rhs	bindValue	内部証明の診断	p/1	対象外（内部診断で外部表を引かない）	Γ	Φ	交換行0（内部生成の診断）
+CheckInfer	635:31	def:inferExprFuel	K18	.binary op t lhs rhs	valTelInfo	生成・読取	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ types]	facts [facts = liftMany 2 Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInfer	639:161	def:inferExprFuel	K18	.binary op t lhs rhs	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	639:185	def:inferExprFuel	K18	.binary op t lhs rhs	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	639:225	def:inferExprFuel	K18	.binary op t lhs rhs	coerceExpr	生成・読取	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	639:249	def:inferExprFuel	K18	.binary op t lhs rhs	coerceExpr	子への移動	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	640:183	def:inferExprFuel	K18	.binary op t lhs rhs	inferLe	生成・読取	p/19	0	env [env = bindParams Γ types]	facts [facts = liftMany 2 Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	640:256	def:inferExprFuel	K18	.binary op t lhs rhs	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	640:280	def:inferExprFuel	K18	.binary op t lhs rhs	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	640:325	def:inferExprFuel	K18	.binary op t lhs rhs	coerceExpr	生成・読取	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	640:349	def:inferExprFuel	K18	.binary op t lhs rhs	coerceExpr	子への移動	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	646:72	def:inferExprFuel	K18	.neg t e	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	648:31	def:inferExprFuel	K18	.neg t e	valTelInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	env [env = bindParams Γ [t]]	facts [facts = liftMany 1 Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInfer	650:115	def:inferExprFuel	K18	.neg t e	inferLe	生成・読取	p/19	0	env [env = bindParams Γ [t]]	facts [facts = liftMany 1 Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	651:17	def:inferExprFuel	K18	.neg t e	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	651:41	def:inferExprFuel	K18	.neg t e	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	655:72	def:inferExprFuel	K18	.neg t e	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	656:62	def:inferExprFuel	K18	.neg t e	bindValue	内部証明の診断	p/0	対象外（内部診断で外部表を引かない）	Γ	Φ	交換行0（内部生成の診断）
+CheckInfer	659:31	def:inferExprFuel	K18	.neg t e	valTelInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	env [env = bindParams Γ types]	facts [facts = liftMany 1 Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInfer	662:158	def:inferExprFuel	K18	.neg t e	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	662:182	def:inferExprFuel	K18	.neg t e	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	663:180	def:inferExprFuel	K18	.neg t e	inferLe	生成・読取	p/19	0	env [env = bindParams Γ types]	facts [facts = liftMany 1 Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	663:253	def:inferExprFuel	K18	.neg t e	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	663:277	def:inferExprFuel	K18	.neg t e	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	665:70	def:inferExprFuel	K17	.not e	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	668:70	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	672:66	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	inferExprFuel	子への移動	p/1	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	rf [rf = branchFacts q certs Γ Φ path sl.type isAnd]	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	676:15	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	676:39	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	676:80	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	coerceExpr	生成・読取	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	rf [rf = branchFacts q certs Γ Φ path sl.type isAnd]	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	676:105	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	coerceExpr	子への移動	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	rf [rf = branchFacts q certs Γ Φ path sl.type isAnd]	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	681:55	def:inferExprFuel	K17	.and 左辺の条件の版	branchProofs	子への移動	左辺の条件の版がある場合 p/27	factIndex Φ.length facts.length true i	Γ	(Γ.extend t).facts ++ boolCond (.var 0) true :: Φ.map Pred.lift	BranchFact（左辺の条件の版の型 t）
+CheckInfer	684:95	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	inferExprFuel	子への移動	左辺の条件の版がある場合 p/26	開始indexなし（右辺を再推論）。下位は各規則で決定	Γ	Γ.facts と rf'（左辺の条件の版の真の事実）	右辺の Expression(NodeId)。通常の短絡の右辺 p/1 とは別の案内
+CheckInfer	697:24	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	inferLe	生成・読取	p/3	0	Γ	rf' [rf' = sl.condAs があれば 子27の branchProofs の真の事実列、なければ rf]	右辺のExpression(NodeId), route=Type（短絡文脈）
+CheckInfer	697:47	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	inferLe	子への移動	p/3	0	Γ	rf' [rf' = sl.condAs があれば 子27の branchProofs の真の事実列、なければ rf]	右辺のExpression(NodeId), route=Type（短絡文脈）
+CheckInfer	699:16	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	certs.logic	生成・読取	p/3	0	Γ	rf' [rf' = sl.condAs があれば 子27の branchProofs の真の事実列、なければ rf]	右辺のExpression(NodeId), route=Type（短絡文脈）
+CheckInfer	699:29	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	certs.logic	子への移動	p/3	0	Γ	rf' [rf' = sl.condAs があれば 子27の branchProofs の真の事実列、なければ rf]	右辺のExpression(NodeId), route=Type（短絡文脈）
+CheckInfer	702:31	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	logicProof	生成・読取	p/2	0	Γ	(Γ.facts ++ Φ)	Expression(NodeId), route=Value（andの合成false）
+CheckInfer	702:64	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	logicProof	子への移動	p/2	0	Γ	(Γ.facts ++ Φ)	Expression(NodeId), route=Value（andの合成false）
+CheckInfer	705:31	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	certs.logic	生成・読取	p/2	0	Γ	Γ.facts ++ Φ	Expression(NodeId), route=Value（andの合成false）
+CheckInfer	705:44	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	certs.logic	子への移動	p/2	0	Γ	Γ.facts ++ Φ	Expression(NodeId), route=Value（andの合成false）
+CheckInfer	711:17	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	711:41	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	718:73	def:inferExprFuel	K14	.list t es	inferExprsFuel	子への移動	p/0	先頭p/0、後続p/1で各規則が割当	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	720:20	def:inferExprFuel	K14	.list t es	valTysInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	(bindParams Γ ss.types)	(liftMany k Φ)	ListElement{list,index}（値の列。要素の導入・包含を分離）
+CheckInfer	726:118	def:inferExprFuel	K14	.list t es	logicProof	生成・読取	p	0	bindParams Γ ss.types	((bindParams Γ ss.types).facts ++ liftMany k Φ)	Expression(NodeId), route=Value, leaf（実値に開いたゴール）
+CheckInfer	727:97	def:inferExprFuel	K14	.list t es	inferLe	生成・読取	p/19	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	728:95	def:inferExprFuel	K14	.list t es	inferLe	生成・読取	p/19	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	731:104	def:inferExprFuel	K20	.lam names ps r ec body	inferBlockFuel	子への移動	p/0	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	env [env = bindParams (hideConts Γ) ps]	facts [facts = liftMany ps.length Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	733:15	def:inferExprFuel	K20	.lam names ps r ec body	coerceBlock	生成・読取	p/0	K03：B_Subなら0、blockAsは委譲先	env [env = bindParams (hideConts Γ) ps]	facts [facts = liftMany ps.length Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	733:46	def:inferExprFuel	K20	.lam names ps r ec body	coerceBlock	子への移動	p/0	K03：B_Subなら0、blockAsは委譲先	env [env = bindParams (hideConts Γ) ps]	facts [facts = liftMany ps.length Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	735:71	def:inferExprFuel	K16	.ite cond yes no	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	737:67	def:inferExprFuel	K16	.ite cond yes no	inferBlockFuel	子への移動	p/1	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	Γ	fy [fy = condition q certs Γ Φ p sc0 の真の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	738:67	def:inferExprFuel	K16	.ite cond yes no	inferBlockFuel	子への移動	p/2	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	Γ	fn [fn = condition q certs Γ Φ p sc0 の偽の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	739:31	def:inferExprFuel	K16	.ite cond yes no	joinType	生成・読取	p/3	合流の根の0（左→右）、根の子19の1（右→左）。各型の内側はK05〜K08	Γ	Φ	Join{expression,truth_to_false}（番号0は真→偽、1は偽→真）
+CheckInfer	739:53	def:inferExprFuel	K16	.ite cond yes no	joinType	子への移動	p/3	合流の根の0（左→右）、根の子19の1（右→左）。各型の内側はK05〜K08	Γ	Φ	Join{expression,truth_to_false}（番号0は真→偽、1は偽→真）
+CheckInfer	743:15	def:inferExprFuel	K16	.ite cond yes no	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	743:39	def:inferExprFuel	K16	.ite cond yes no	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	743:81	def:inferExprFuel	K16	.ite cond yes no	coerceBlock	生成・読取	p/1	K03：B_Subなら0、blockAsは委譲先	Γ	fy [fy = condition q certs Γ Φ p sc0 の真の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	743:107	def:inferExprFuel	K16	.ite cond yes no	coerceBlock	子への移動	p/1	K03：B_Subなら0、blockAsは委譲先	Γ	fy [fy = condition q certs Γ Φ p sc0 の真の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	743:138	def:inferExprFuel	K16	.ite cond yes no	coerceBlock	生成・読取	p/2	K03：B_Subなら0、blockAsは委譲先	Γ	fn [fn = condition q certs Γ Φ p sc0 の偽の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	743:164	def:inferExprFuel	K16	.ite cond yes no	coerceBlock	子への移動	p/2	K03：B_Subなら0、blockAsは委譲先	Γ	fn [fn = condition q certs Γ Φ p sc0 の偽の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	743:256	def:inferExprFuel	K16	.ite cond yes no	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	743:280	def:inferExprFuel	K16	.ite cond yes no	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	743:327	def:inferExprFuel	K16	.ite cond yes no	coerceBlock	生成・読取	p/1	K03：B_Subなら0、blockAsは委譲先	Γ	fy [fy = condition q certs Γ Φ p sc0 の真の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	743:353	def:inferExprFuel	K16	.ite cond yes no	coerceBlock	子への移動	p/1	K03：B_Subなら0、blockAsは委譲先	Γ	fy [fy = condition q certs Γ Φ p sc0 の真の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	743:394	def:inferExprFuel	K16	.ite cond yes no	coerceBlock	生成・読取	p/2	K03：B_Subなら0、blockAsは委譲先	Γ	fn [fn = condition q certs Γ Φ p sc0 の偽の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	743:420	def:inferExprFuel	K16	.ite cond yes no	coerceBlock	子への移動	p/2	K03：B_Subなら0、blockAsは委譲先	Γ	fn [fn = condition q certs Γ Φ p sc0 の偽の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	745:71	def:inferExprFuel	K16	.elseIf cond yes no	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	747:67	def:inferExprFuel	K16	.elseIf cond yes no	inferBlockFuel	子への移動	p/1	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	Γ	fy [fy = condition q certs Γ Φ p sc0 の真の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	748:66	def:inferExprFuel	K16	.elseIf cond yes no	inferExprFuel	子への移動	p/2	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	fn [fn = condition q certs Γ Φ p sc0 の偽の事実列]	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	749:31	def:inferExprFuel	K16	.elseIf cond yes no	joinType	生成・読取	p/3	合流の根の0（左→右）、根の子19の1（右→左）。各型の内側はK05〜K08	Γ	Φ	Join{expression,truth_to_false}（番号0は真→偽、1は偽→真）
+CheckInfer	749:53	def:inferExprFuel	K16	.elseIf cond yes no	joinType	子への移動	p/3	合流の根の0（左→右）、根の子19の1（右→左）。各型の内側はK05〜K08	Γ	Φ	Join{expression,truth_to_false}（番号0は真→偽、1は偽→真）
+CheckInfer	753:15	def:inferExprFuel	K16	.elseIf cond yes no	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	753:39	def:inferExprFuel	K16	.elseIf cond yes no	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	753:81	def:inferExprFuel	K16	.elseIf cond yes no	coerceBlock	生成・読取	p/1	K03：B_Subなら0、blockAsは委譲先	Γ	fy [fy = condition q certs Γ Φ p sc0 の真の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	753:107	def:inferExprFuel	K16	.elseIf cond yes no	coerceBlock	子への移動	p/1	K03：B_Subなら0、blockAsは委譲先	Γ	fy [fy = condition q certs Γ Φ p sc0 の真の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	753:138	def:inferExprFuel	K16	.elseIf cond yes no	coerceExpr	生成・読取	p/2	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	fn [fn = condition q certs Γ Φ p sc0 の偽の事実列]	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	753:163	def:inferExprFuel	K16	.elseIf cond yes no	coerceExpr	子への移動	p/2	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	fn [fn = condition q certs Γ Φ p sc0 の偽の事実列]	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	753:262	def:inferExprFuel	K16	.elseIf cond yes no	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	753:286	def:inferExprFuel	K16	.elseIf cond yes no	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	753:333	def:inferExprFuel	K16	.elseIf cond yes no	coerceBlock	生成・読取	p/1	K03：B_Subなら0、blockAsは委譲先	Γ	fy [fy = condition q certs Γ Φ p sc0 の真の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	753:359	def:inferExprFuel	K16	.elseIf cond yes no	coerceBlock	子への移動	p/1	K03：B_Subなら0、blockAsは委譲先	Γ	fy [fy = condition q certs Γ Φ p sc0 の真の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	753:400	def:inferExprFuel	K16	.elseIf cond yes no	coerceExpr	生成・読取	p/2	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	fn [fn = condition q certs Γ Φ p sc0 の偽の事実列]	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	753:425	def:inferExprFuel	K16	.elseIf cond yes no	coerceExpr	子への移動	p/2	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	fn [fn = condition q certs Γ Φ p sc0 の偽の事実列]	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	755:71	def:inferExprFuel	K16	.ifOnly cond yes	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	757:67	def:inferExprFuel	K16	.ifOnly cond yes	inferBlockFuel	子への移動	p/1	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	Γ	fy [fy = condition q certs Γ Φ p sc0 の真の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	760:15	def:inferExprFuel	K16	.ifOnly cond yes	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	760:39	def:inferExprFuel	K16	.ifOnly cond yes	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	760:81	def:inferExprFuel	K16	.ifOnly cond yes	coerceBlock	生成・読取	p/1	K03：B_Subなら0、blockAsは委譲先	Γ	fy [fy = condition q certs Γ Φ p sc0 の真の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	760:107	def:inferExprFuel	K16	.ifOnly cond yes	coerceBlock	子への移動	p/1	K03：B_Subなら0、blockAsは委譲先	Γ	fy [fy = condition q certs Γ Φ p sc0 の真の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	762:70	def:inferExprFuel	K19	.matchE b source arms	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Body{owner,last}（matchの各枝、パターン・guardを辿る）
+CheckInfer	765:14	def:inferExprFuel	K19	.matchE b source arms	inferArmsFuel	子への移動	p/1	開始indexなし（次の腕）。本体のLeは0、guardのK04は0	env [env = Γ.extend se.type]	facts [facts = Φ.map Pred.lift]	Body{owner,last}（matchの各枝、パターン・guardを辿る）
+CheckInfer	768:15	def:inferExprFuel	K19	.matchE b source arms	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	guardのExpression（開いたパターンのBody.owner）。枝の型を使う場合はそのBody.last
+CheckInfer	768:39	def:inferExprFuel	K19	.matchE b source arms	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	guardのExpression（開いたパターンのBody.owner）。枝の型を使う場合はそのBody.last
+CheckInfer	771:65	def:inferExprFuel	K20	.returnE t e	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	774:44	def:inferExprFuel	K20	.returnE t e	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	774:68	def:inferExprFuel	K20	.returnE t e	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	776:87	def:inferExprFuel	K20	.lazyE body	inferBlockFuel	子への移動	p/0	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	(hideConts Γ)	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	778:15	def:inferExprFuel	K20	.lazyE body	coerceBlock	生成・読取	p/0	K03：B_Subなら0、blockAsは委譲先	(hideConts Γ)	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	778:52	def:inferExprFuel	K20	.lazyE body	coerceBlock	子への移動	p/0	K03：B_Subなら0、blockAsは委譲先	(hideConts Γ)	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	783:74	def:inferExprFuel	K20	.resume k e	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	784:68	def:inferExprFuel	K20	.resume k e	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	784:92	def:inferExprFuel	K20	.resume k e	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	787:70	def:inferExprFuel	K20	.withE o e body	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	789:115	def:inferExprFuel	K20	.withE o e body	inferBlockFuel	子への移動	p/1	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	env [env = Γ.extend (.opaque o (.fixed .top))]	facts [facts = Φ.map Pred.lift]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	793:45	def:inferExprFuel	K20	.withE o e body	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	793:69	def:inferExprFuel	K20	.withE o e body	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	793:126	def:inferExprFuel	K20	.withE o e body	coerceBlock	生成・読取	p/1	K03：B_Subなら0、blockAsは委譲先	env [env = Γ.extend (.opaque o (.fixed .top))]	facts [facts = Φ.map Pred.lift]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	793:157	def:inferExprFuel	K20	.withE o e body	coerceBlock	子への移動	p/1	K03：B_Subなら0、blockAsは委譲先	env [env = Γ.extend (.opaque o (.fixed .top))]	facts [facts = Φ.map Pred.lift]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	795:71	def:inferExprFuel	K20	.handleFail error t body clause	inferBlockFuel	子への移動	p/0	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	799:70	def:inferExprFuel	K20	.handleFail error t body clause	inferBlockFuel	子への移動	p/1	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	env [env = failureContext Γ error]	facts [facts = liftMany 2 Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	803:15	def:inferExprFuel	K20	.handleFail error t body clause	coerceBlock	生成・読取	p/0	K03：B_Subなら0、blockAsは委譲先	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	803:40	def:inferExprFuel	K20	.handleFail error t body clause	coerceBlock	子への移動	p/0	K03：B_Subなら0、blockAsは委譲先	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	803:78	def:inferExprFuel	K20	.handleFail error t body clause	coerceBlock	生成・読取	p/1	K03：B_Subなら0、blockAsは委譲先	env [env = failureContext Γ error]	facts [facts = liftMany 2 Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	803:109	def:inferExprFuel	K20	.handleFail error t body clause	coerceBlock	子への移動	p/1	K03：B_Subなら0、blockAsは委譲先	env [env = failureContext Γ error]	facts [facts = liftMany 2 Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	806:71	def:inferExprFuel	K20	.handleE body cs	inferBlockFuel	子への移動	p/0	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	810:95	def:inferExprFuel	K20	.handleE body cs	inferClauseResultFuel	子への移動	p/1	合流0/1、節の本体ではその規則	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	812:78	def:inferExprFuel	K20	.handleE body cs	inferClausesFuel	子への移動	p/1	節の本体で割当	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	814:76	def:inferExprFuel	K20	.handleE body cs	inferClausesFuel	子への移動	p/1	節の本体で割当	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	815:29	def:inferExprFuel	K20	.handleE body cs	coerceBlock	生成・読取	p/0	K03：B_Subなら0、blockAsは委譲先	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	815:54	def:inferExprFuel	K20	.handleE body cs	coerceBlock	子への移動	p/0	K03：B_Subなら0、blockAsは委譲先	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	817:27	def:inferExprFuel	K20	.handleE body cs	coerceBlock	生成・読取	p/0	K03：B_Subなら0、blockAsは委譲先	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	817:52	def:inferExprFuel	K20	.handleE body cs	coerceBlock	子への移動	p/0	K03：B_Subなら0、blockAsは委譲先	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	818:90	def:inferExprFuel	K20	.handleE body cs	inferClausesFuel	子への移動	p/1	節の本体で割当	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	825:76	def:inferExprFuel	K21	.partialCall f@(.primName _ _ _ _) [] (.expr none 0 root (.expr none 1 source .nil)) ret eff	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	828:31	def:inferExprFuel	K21	.partialCall f@(.primName _ _ _ _) [] (.expr none 0 root (.expr none 1 source .nil)) ret eff	valTelInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	Γ	Φ	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInfer	831:29	def:inferExprFuel	K21	.partialCall f@(.primName _ _ _ _) [] (.expr none 0 root (.expr none 1 source .nil)) ret eff	inferLe	生成・読取	p/19	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	832:17	def:inferExprFuel	K21	.partialCall f@(.primName _ _ _ _) [] (.expr none 0 root (.expr none 1 source .nil)) ret eff	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	832:41	def:inferExprFuel	K21	.partialCall f@(.primName _ _ _ _) [] (.expr none 0 root (.expr none 1 source .nil)) ret eff	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	837:31	def:inferExprFuel	K21	.partialCall f@(.primName _ _ _ _) [] (.expr none 0 target .nil) ret eff	valTelInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	Γ	Φ	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInfer	840:29	def:inferExprFuel	K21	.partialCall f@(.primName _ _ _ _) [] (.expr none 0 target .nil) ret eff	inferLe	生成・読取	p/19	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	844:70	def:inferExprFuel	K20	.tryResult _ _ _ source	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	846:74	def:inferExprFuel	K20	.tryResult _ _ _ source	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	846:98	def:inferExprFuel	K20	.tryResult _ _ _ source	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	849:70	def:inferExprFuel	K20	.tryOption _ _ _ source	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	851:74	def:inferExprFuel	K20	.tryOption _ _ _ source	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	851:98	def:inferExprFuel	K20	.tryOption _ _ _ source	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	866:70	def:inferExprsFuel	K03	.cons e rest	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	867:69	def:inferExprsFuel	K03	.cons e rest	inferExprsFuel	子への移動	p/1	先頭p/0、後続p/1で各規則が割当	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	868:53	def:inferExprsFuel	K03	.cons e rest	bindValue	内部証明の診断	p/0	対象外（内部診断で外部表を引かない）	Γ	Φ	交換行0（内部生成の診断）
+CheckInfer	869:121	def:inferExprsFuel	K03	.cons e rest	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	869:145	def:inferExprsFuel	K03	.cons e rest	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	880:62	def:inferFixedFuel	K03	.hole _ _ _ rest	inferFixedFuel	子への移動	p/0	式p/0、残りはHoleArgsの規則で割当	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	883:71	def:inferFixedFuel	K03	.expr _ _ e rest	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	884:62	def:inferFixedFuel	K03	.expr _ _ e rest	inferFixedFuel	子への移動	p/1	式p/0、残りはHoleArgsの規則で割当	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	885:124	def:inferFixedFuel	K03	.expr _ _ e rest	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	885:148	def:inferFixedFuel	K03	.expr _ _ e rest	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	906:112	def:inferArmsFuel	K19	.cons alts guard body rest / guard=none	inferBlockFuel	子への移動	p/0	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	env [env = bindParams Γ δ]	facts [facts = fieldFacts δ.length obs links ++ liftMany δ.length (matched ++ Φ)]	Body{owner,last}（matchの各枝、パターン・guardを辿る）
+CheckInfer	907:83	def:inferArmsFuel	K19	.cons alts guard body rest / guard=none	inferArmsFuel	子への移動	p/1	開始indexなし（次の腕）。本体のLeは0、guardのK04は0	Γ	(excluded ++ Φ)	Body{owner,last}（matchの各枝、パターン・guardを辿る）
+CheckInfer	910:18	def:inferArmsFuel	K19	.cons alts guard body rest / guard=none	coerceBlock	生成・読取	p/0	K03：B_Subなら0、blockAsは委譲先	env [env = bindParams Γ δ]	facts [facts = fieldFacts δ.length obs links ++ liftMany δ.length (matched ++ Φ)]	Body{owner,last}（matchの各枝、パターン・guardを辿る）
+CheckInfer	910:49	def:inferArmsFuel	K19	.cons alts guard body rest / guard=none	coerceBlock	子への移動	p/0	K03：B_Subなら0、blockAsは委譲先	env [env = bindParams Γ δ]	facts [facts = fieldFacts δ.length obs links ++ liftMany δ.length (matched ++ Φ)]	Body{owner,last}（matchの各枝、パターン・guardを辿る）
+CheckInfer	912:102	def:inferArmsFuel	K19	.cons alts guard body rest / guard=some guard	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	(hideConts env) [env = bindParams Γ δ]	facts [facts = fieldFacts δ.length obs links ++ liftMany δ.length (matched ++ Φ)]	guardのExpression（開いたパターンのBody.owner）。枝の型を使う場合はそのBody.last
+CheckInfer	918:116	def:inferArmsFuel	K19	.cons alts guard body rest / guard=some guard	inferBlockFuel	子への移動	p/1	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	env [env = bindParams Γ δ]	bodyFacts [bodyFacts = pred.open (.boolean true) :: facts]	Body{owner,last}（matchの各枝、パターン・guardを辿る）
+CheckInfer	919:69	def:inferArmsFuel	K19	.cons alts guard body rest / guard=some guard	inferArmsFuel	子への移動	p/2	開始indexなし（次の腕）。本体のLeは0、guardのK04は0	Γ	Φ	Body{owner,last}（matchの各枝、パターン・guardを辿る）
+CheckInfer	922:18	def:inferArmsFuel	K19	.cons alts guard body rest / guard=some guard	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	(hideConts env) [env = bindParams Γ δ]	facts [facts = fieldFacts δ.length obs links ++ liftMany δ.length (matched ++ Φ)]	guardのExpression（開いたパターンのBody.owner）。枝の型を使う場合はそのBody.last
+CheckInfer	922:60	def:inferArmsFuel	K19	.cons alts guard body rest / guard=some guard	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	(hideConts env) [env = bindParams Γ δ]	facts [facts = fieldFacts δ.length obs links ++ liftMany δ.length (matched ++ Φ)]	guardのExpression（開いたパターンのBody.owner）。枝の型を使う場合はそのBody.last
+CheckInfer	922:135	def:inferArmsFuel	K19	.cons alts guard body rest / guard=some guard	coerceBlock	生成・読取	p/1	K03：B_Subなら0、blockAsは委譲先	env [env = bindParams Γ δ]	bodyFacts [bodyFacts = pred.open (.boolean true) :: facts]	guardのExpression（開いたパターンのBody.owner）。枝の型を使う場合はそのBody.last
+CheckInfer	922:170	def:inferArmsFuel	K19	.cons alts guard body rest / guard=some guard	coerceBlock	子への移動	p/1	K03：B_Subなら0、blockAsは委譲先	env [env = bindParams Γ δ]	bodyFacts [bodyFacts = pred.open (.boolean true) :: facts]	guardのExpression（開いたパターンのBody.owner）。枝の型を使う場合はそのBody.last
+CheckInfer	939:95	def:inferClausesFuel	K20	.cons op _ _ body rest _ 0	inferBlockFuel	子への移動	p/0	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	env [env = sg.context Γ a ef]	facts [facts = liftMany (sg.params.length+1) Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	940:77	def:inferClausesFuel	K20	.cons op _ _ body rest _ 0	inferClausesFuel	子への移動	p/1	節の本体で割当	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	945:16	def:inferClausesFuel	K20	.cons op _ _ body rest _ 0	coerceBlock	生成・読取	p/0	K03：B_Subなら0、blockAsは委譲先	env [env = sg.context Γ a ef]	facts [facts = liftMany (sg.params.length+1) Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	945:47	def:inferClausesFuel	K20	.cons op _ _ body rest _ 0	coerceBlock	子への移動	p/0	K03：B_Subなら0、blockAsは委譲先	env [env = sg.context Γ a ef]	facts [facts = liftMany (sg.params.length+1) Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	962:95	def:inferClauseResultFuel	K20	.cons op _ _ body rest _ 0	inferBlockFuel	子への移動	p/0	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	env [env = sg.context Γ a ef]	facts [facts = liftMany (sg.params.length+1) Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	965:36	def:inferClauseResultFuel	K20	.cons op _ _ body rest _ 0	joinType	生成・読取	p/21	合流の根の0（左→右）、根の子19の1（右→左）。各型の内側はK05〜K08	Γ	Φ	Join{expression=handle,truth_to_false} と節のBody.ownerの対応要確認。累積型→射影型0・逆1
+CheckInfer	965:58	def:inferClauseResultFuel	K20	.cons op _ _ body rest _ 0	joinType	子への移動	p/21	合流の根の0（左→右）、根の子19の1（右→左）。各型の内側はK05〜K08	Γ	Φ	Join{expression=handle,truth_to_false} と節のBody.ownerの対応要確認。累積型→射影型0・逆1
+CheckInfer	966:97	def:inferClauseResultFuel	K20	.cons op _ _ body rest _ 0	inferClauseResultFuel	子への移動	p/1	合流0/1、節の本体ではその規則	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	978:65	def:inferBlockFuel	K03	.last e	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	979:114	def:inferBlockFuel	K03	.last e	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	979:138	def:inferBlockFuel	K03	.last e	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	981:70	def:inferBlockFuel	K03	.lastBind _ t e	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	982:63	def:inferBlockFuel	K03	.lastBind _ t e	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	982:87	def:inferBlockFuel	K03	.lastBind _ t e	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	984:70	def:inferBlockFuel	K03	.lastDiscard e	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	989:101	def:inferBlockFuel	K03	.builderBind kind rest	inferBlockFuel	子への移動	p/0	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	env [env = Γ.extendNone]	facts [facts = Φ.map Pred.lift]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	991:47	def:inferBlockFuel	K03	.builderBind kind rest	coerceBlock	生成・読取	p/0	K03：B_Subなら0、blockAsは委譲先	env [env = Γ.extendNone]	facts [facts = Φ.map Pred.lift]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	991:78	def:inferBlockFuel	K03	.builderBind kind rest	coerceBlock	子への移動	p/0	K03：B_Subなら0、blockAsは委譲先	env [env = Γ.extendNone]	facts [facts = Φ.map Pred.lift]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	991:192	def:inferBlockFuel	K03	.builderBind kind rest	coerceBlock	生成・読取	p/0	K03：B_Subなら0、blockAsは委譲先	env [env = Γ.extendNone]	facts [facts = Φ.map Pred.lift]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	991:223	def:inferBlockFuel	K03	.builderBind kind rest	coerceBlock	子への移動	p/0	K03：B_Subなら0、blockAsは委譲先	env [env = Γ.extendNone]	facts [facts = Φ.map Pred.lift]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	993:70	def:inferBlockFuel	K03	.bind _ t e rest	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	995:110	def:inferBlockFuel	K03	.bind _ t e rest	inferBlockFuel	子への移動	p/1	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	env [env = Γ.extend t]	facts [facts = Φ.map Pred.lift]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	997:40	def:inferBlockFuel	K03	.bind _ t e rest	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	997:64	def:inferBlockFuel	K03	.bind _ t e rest	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	997:97	def:inferBlockFuel	K03	.bind _ t e rest	coerceBlock	生成・読取	p/1	K03：B_Subなら0、blockAsは委譲先	env [env = Γ.extend t]	facts [facts = Φ.map Pred.lift]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	997:128	def:inferBlockFuel	K03	.bind _ t e rest	coerceBlock	子への移動	p/1	K03：B_Subなら0、blockAsは委譲先	env [env = Γ.extend t]	facts [facts = Φ.map Pred.lift]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	997:246	def:inferBlockFuel	K03	.bind _ t e rest	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	997:270	def:inferBlockFuel	K03	.bind _ t e rest	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	997:308	def:inferBlockFuel	K03	.bind _ t e rest	coerceBlock	生成・読取	p/1	K03：B_Subなら0、blockAsは委譲先	env [env = Γ.extend t]	facts [facts = Φ.map Pred.lift]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	997:339	def:inferBlockFuel	K03	.bind _ t e rest	coerceBlock	子への移動	p/1	K03：B_Subなら0、blockAsは委譲先	env [env = Γ.extend t]	facts [facts = Φ.map Pred.lift]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	999:70	def:inferBlockFuel	K03	.discard e rest | .seq e rest	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1000:66	def:inferBlockFuel	K03	.discard e rest | .seq e rest	inferBlockFuel	子への移動	p/1	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	1005:14	def:inferBlockFuel	K03	.discard e rest | .seq e rest	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1005:38	def:inferBlockFuel	K03	.discard e rest | .seq e rest	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1005:76	def:inferBlockFuel	K03	.discard e rest | .seq e rest	coerceBlock	生成・読取	p/1	K03：B_Subなら0、blockAsは委譲先	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	1005:101	def:inferBlockFuel	K03	.discard e rest | .seq e rest	coerceBlock	子への移動	p/1	K03：B_Subなら0、blockAsは委譲先	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	1005:248	def:inferBlockFuel	K03	.discard e rest | .seq e rest	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1005:272	def:inferBlockFuel	K03	.discard e rest | .seq e rest	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1005:315	def:inferBlockFuel	K03	.discard e rest | .seq e rest	coerceBlock	生成・読取	p/1	K03：B_Subなら0、blockAsは委譲先	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	1005:340	def:inferBlockFuel	K03	.discard e rest | .seq e rest	coerceBlock	子への移動	p/1	K03：B_Subなら0、blockAsは委譲先	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	1007:70	def:inferBlockFuel	K03	.lastPat _ _ t e	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1008:62	def:inferBlockFuel	K03	.lastPat _ _ t e	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1008:86	def:inferBlockFuel	K03	.lastPat _ _ t e	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1011:70	def:inferBlockFuel	K03	.bindPat _ pat t e rest	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1014:47	def:inferBlockFuel	K03	.bindPat _ pat t e rest	inferBlockFuel	子への移動	p/1	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	env [env = bindParams Γ δ]	facts [facts = liftMany δ.length Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	1016:43	def:inferBlockFuel	K03	.bindPat _ pat t e rest	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1016:67	def:inferBlockFuel	K03	.bindPat _ pat t e rest	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1016:100	def:inferBlockFuel	K03	.bindPat _ pat t e rest	coerceBlock	生成・読取	p/1	K03：B_Subなら0、blockAsは委譲先	env [env = bindParams Γ δ]	facts [facts = liftMany δ.length Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	1016:131	def:inferBlockFuel	K03	.bindPat _ pat t e rest	coerceBlock	子への移動	p/1	K03：B_Subなら0、blockAsは委譲先	env [env = bindParams Γ δ]	facts [facts = liftMany δ.length Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	1016:266	def:inferBlockFuel	K03	.bindPat _ pat t e rest	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1016:290	def:inferBlockFuel	K03	.bindPat _ pat t e rest	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1016:328	def:inferBlockFuel	K03	.bindPat _ pat t e rest	coerceBlock	生成・読取	p/1	K03：B_Subなら0、blockAsは委譲先	env [env = bindParams Γ δ]	facts [facts = liftMany δ.length Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	1016:359	def:inferBlockFuel	K03	.bindPat _ pat t e rest	coerceBlock	子への移動	p/1	K03：B_Subなら0、blockAsは委譲先	env [env = bindParams Γ δ]	facts [facts = liftMany δ.length Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	1025:66	def:inferPipeFuel	K21	共通	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1026:59	def:inferPipeFuel	K21	共通	bindValue	内部証明の診断	p/0	対象外（内部診断で外部表を引かない）	Γ	Φ	交換行0（内部生成の診断）
+CheckInfer	1030:73	def:inferPipeFuel	K21	.conCall c ts args	inferExprsFuel	子への移動	p/1	先頭p/0、後続p/1で各規則が割当	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1032:20	def:inferPipeFuel	K21	.conCall c ts args	valTysInfo	生成・読取	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ (sl.type :: ss.types)]	facts [facts = liftMany k Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInfer	1036:15	def:inferPipeFuel	K21	.conCall c ts args	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1036:39	def:inferPipeFuel	K21	.conCall c ts args	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1039:20	def:inferPipeFuel	K21	.conValue c ts _ _	valTysInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	(bindParams Γ [sl.type])	(liftMany 1 Φ)	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInfer	1046:77	def:inferPipeFuel	K21	.call f _ positions args / directCallee=some _	inferExprsFuel	子への移動	p/1	先頭p/0、後続p/1で各規則が割当	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1050:33	def:inferPipeFuel	K21	.call f _ positions args / directCallee=some _	valTelInfo	生成・読取	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ (sl.type :: ss.types)]	facts [facts = liftMany k Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInfer	1053:19	def:inferPipeFuel	K21	.call f _ positions args / directCallee=some _	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1053:43	def:inferPipeFuel	K21	.call f _ positions args / directCallee=some _	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1053:279	def:inferPipeFuel	K21	.call f _ positions args / directCallee=some _	inferLe	生成・読取	p/19	0	env [env = bindParams Γ (sl.type :: ss.types)]	facts [facts = liftMany k Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	1053:352	def:inferPipeFuel	K21	.call f _ positions args / directCallee=some _	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1053:376	def:inferPipeFuel	K21	.call f _ positions args / directCallee=some _	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1055:74	def:inferPipeFuel	K21	.call f _ positions args / directCallee=none	inferExprFuel	子への移動	p/1	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1057:77	def:inferPipeFuel	K21	.call f _ positions args / directCallee=none	inferExprsFuel	子への移動	p/2	先頭p/0、後続p/1で各規則が割当	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1060:33	def:inferPipeFuel	K21	.call f _ positions args / directCallee=none	valTelInfo	生成・読取	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ (sl.type :: .dependentFn t :: ss.types)]	facts [facts = liftMany k Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInfer	1063:19	def:inferPipeFuel	K21	.call f _ positions args / directCallee=none	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1063:43	def:inferPipeFuel	K21	.call f _ positions args / directCallee=none	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1063:84	def:inferPipeFuel	K21	.call f _ positions args / directCallee=none	coerceExpr	生成・読取	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1063:108	def:inferPipeFuel	K21	.call f _ positions args / directCallee=none	coerceExpr	子への移動	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1063:349	def:inferPipeFuel	K21	.call f _ positions args / directCallee=none	inferLe	生成・読取	p/19	0	env [env = bindParams Γ (sl.type :: .dependentFn t :: ss.types)]	facts [facts = liftMany k Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	1063:422	def:inferPipeFuel	K21	.call f _ positions args / directCallee=none	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1063:446	def:inferPipeFuel	K21	.call f _ positions args / directCallee=none	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1063:492	def:inferPipeFuel	K21	.call f _ positions args / directCallee=none	coerceExpr	生成・読取	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1063:516	def:inferPipeFuel	K21	.call f _ positions args / directCallee=none	coerceExpr	子への移動	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1069:33	def:inferPipeFuel	K21	rhs / directCallee=some _	valTelInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	env [env = bindParams Γ [sl.type]]	facts [facts = liftMany 1 Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInfer	1073:19	def:inferPipeFuel	K21	rhs / directCallee=some _	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1073:43	def:inferPipeFuel	K21	rhs / directCallee=some _	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1073:242	def:inferPipeFuel	K21	rhs / directCallee=some _	inferLe	生成・読取	p/19	0	env [env = bindParams Γ [sl.type]]	facts [facts = liftMany 1 Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	1073:315	def:inferPipeFuel	K21	rhs / directCallee=some _	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1073:339	def:inferPipeFuel	K21	rhs / directCallee=some _	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1075:74	def:inferPipeFuel	K21	rhs / directCallee=none	inferExprFuel	子への移動	p/1	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1078:33	def:inferPipeFuel	K21	rhs / directCallee=none	valTelInfo	生成・読取	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ [sl.type,.dependentFn t]]	facts [facts = liftMany 2 Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInfer	1081:19	def:inferPipeFuel	K21	rhs / directCallee=none	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1081:43	def:inferPipeFuel	K21	rhs / directCallee=none	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1081:84	def:inferPipeFuel	K21	rhs / directCallee=none	coerceExpr	生成・読取	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1081:108	def:inferPipeFuel	K21	rhs / directCallee=none	coerceExpr	子への移動	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1081:314	def:inferPipeFuel	K21	rhs / directCallee=none	inferLe	生成・読取	p/19	0	env [env = bindParams Γ [sl.type,.dependentFn t]]	facts [facts = liftMany 2 Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	1081:387	def:inferPipeFuel	K21	rhs / directCallee=none	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1081:411	def:inferPipeFuel	K21	rhs / directCallee=none	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1081:457	def:inferPipeFuel	K21	rhs / directCallee=none	coerceExpr	生成・読取	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1081:481	def:inferPipeFuel	K21	rhs / directCallee=none	coerceExpr	子への移動	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1094:22	def:inferPartialFuel	K21	定義本体	inferFixedFuel	子への移動	p/(直接なら0、間接なら1)	開始indexなし。委譲先が割当	gh (= hideConts Γ) [gh = hideConts Γ]	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1102:105	def:inferPartialFuel	K21	定義本体	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	gh [gh = hideConts Γ]	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1109:24	def:inferPartialFuel	K21	定義本体	valTelInfo	生成・読取	直接はp、間接はp/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams (bindParams gh ps) (as.map (Ty.shiftV m 0))]	facts [facts = liftMany n (liftMany m Φ)]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInfer	1112:158	def:inferPartialFuel	K21	定義本体	inferLe	生成・読取	p/19	0	env [env = bindParams (bindParams gh ps) (as.map (Ty.shiftV m 0))]	facts [facts = liftMany n (liftMany m Φ)]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	1113:143	def:inferPartialFuel	K21	定義本体	inferLe	生成・読取	p/19	0	env [env = bindParams (bindParams gh ps) (as.map (Ty.shiftV m 0))]	facts [facts = liftMany n (liftMany m Φ)]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	1117:24	def:inferPartialFuel	K21	定義本体	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	gh [gh = hideConts Γ]	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1117:49	def:inferPartialFuel	K21	定義本体	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	gh [gh = hideConts Γ]	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1133:77	def:inferPartialConFuel	K21	定義本体	inferFixedFuel	子への移動	p/0	式p/0、残りはHoleArgsの規則で割当	(hideConts Γ)	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1137:16	def:inferPartialConFuel	K21	定義本体	valTysInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	env [env = bindParams (bindParams (hideConts Γ) ps) (ss.types.map (Ty.shiftV m 0))]	facts [facts = liftMany n (liftMany m Φ)]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInfer	1140:105	def:inferPartialConFuel	K21	定義本体	inferLe	生成・読取	p/19	0	env [env = bindParams (bindParams (hideConts Γ) ps) (ss.types.map (Ty.shiftV m 0))]	facts [facts = liftMany n (liftMany m Φ)]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	1150:70	def:inferDieFuel	K22	.tryResultDie t ok err dict showMethod exit source message	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1160:28	def:inferDieFuel	K22	.tryResultDie t ok err dict showMethod exit source message	valTelInfo	生成・読取	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	gsEnv [gsEnv = bindParams Γ ([st,e1] ++ (if message.isSome then [.base .string] else []))]	(liftMany k Φ)	Argument{call,index}（表示用と終了用を別の来歴として保持。鍵の衝突候補）
+CheckInfer	1161:28	def:inferDieFuel	K22	.tryResultDie t ok err dict showMethod exit source message	valTelInfo	生成・読取	p/23	値は列の根/2^i/1の0、型は列の根/2^i/3の0	gxEnv [gxEnv = bindParams Γ ([st,e1,.base .string] ++ (if message.isSome then [.base .string] else []))]	(liftMany (k+1) Φ)	Argument{call,index}（表示用と終了用を別の来歴として保持。鍵の衝突候補）
+CheckInfer	1164:33	def:inferDieFuel	K22	.tryResultDie t ok err dict showMethod exit source message	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1164:57	def:inferDieFuel	K22	.tryResultDie t ok err dict showMethod exit source message	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1168:89	def:inferDieFuel	K22	.tryResultDie t ok err dict showMethod exit source message / message=some	inferExprFuel	子への移動	p/1	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	(hideConts Γ)	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1169:41	def:inferDieFuel	K22	.tryResultDie t ok err dict showMethod exit source message / message=some	coerceExpr	生成・読取	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	(hideConts Γ)	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1169:77	def:inferDieFuel	K22	.tryResultDie t ok err dict showMethod exit source message / message=some	coerceExpr	子への移動	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	(hideConts Γ)	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1171:108	def:inferDieFuel	K22	.tryResultDie t ok err dict showMethod exit source message	inferLe	生成・読取	p/19	0	gsEnv [gsEnv = bindParams Γ ([st,e1] ++ (if message.isSome then [.base .string] else []))]	(liftMany k Φ)	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	1171:186	def:inferDieFuel	K22	.tryResultDie t ok err dict showMethod exit source message	inferLe	生成・読取	p/25	1	gxEnv [gxEnv = bindParams Γ ([st,e1,.base .string] ++ (if message.isSome then [.base .string] else []))]	(liftMany (k+1) Φ)	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	1171:228	def:inferDieFuel	K22	.tryResultDie t ok err dict showMethod exit source message	inferLe	子への移動	p/25	1	gxEnv [gxEnv = bindParams Γ ([st,e1,.base .string] ++ (if message.isSome then [.base .string] else []))]	(liftMany (k+1) Φ)	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	1173:70	def:inferDieFuel	K22	.tryOptionDie t someCon noneCon exit source message	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1180:28	def:inferDieFuel	K22	.tryOptionDie t someCon noneCon exit source message	valTelInfo	生成・読取	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ ([st,.base .string] ++ (if message.isSome then [.base .string] else []))]	facts [facts = liftMany k Φ]	Argument{call,index}（表示用と終了用を別の来歴として保持。鍵の衝突候補）
+CheckInfer	1182:33	def:inferDieFuel	K22	.tryOptionDie t someCon noneCon exit source message	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1182:57	def:inferDieFuel	K22	.tryOptionDie t someCon noneCon exit source message	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1186:89	def:inferDieFuel	K22	.tryOptionDie t someCon noneCon exit source message / message=some	inferExprFuel	子への移動	p/1	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	(hideConts Γ)	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1187:41	def:inferDieFuel	K22	.tryOptionDie t someCon noneCon exit source message / message=some	coerceExpr	生成・読取	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	(hideConts Γ)	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1187:77	def:inferDieFuel	K22	.tryOptionDie t someCon noneCon exit source message / message=some	coerceExpr	子への移動	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	(hideConts Γ)	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1189:105	def:inferDieFuel	K22	.tryOptionDie t someCon noneCon exit source message	inferLe	生成・読取	p/19	0	env [env = bindParams Γ ([st,.base .string] ++ (if message.isSome then [.base .string] else []))]	facts [facts = liftMany k Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	1200:70	def:inferSpreadFuel	K21	共通	inferExprsFuel	子への移動	p/0	先頭p/0、後続p/1で各規則が割当	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1201:66	def:inferSpreadFuel	K21	共通	inferExprFuel	子への移動	p/1	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1202:70	def:inferSpreadFuel	K21	共通	inferExprsFuel	子への移動	p/2	先頭p/0、後続p/1で各規則が割当	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1210:22	def:inferSpreadFuel	K21	共通 / [],[]	valTysInfo	生成・読取	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ (sb.types ++ ss.type :: sa.types)]	facts [facts = liftMany k Φ]	Argument{call,index}（Spreadの合成呼出し別。前置・展開・後置を元の式へ対応）
+CheckInfer	1213:29	def:inferSpreadFuel	K21	共通 / [], _::_	valTelInfo	生成・読取	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ (sb.types ++ ss.type :: sa.types)]	facts [facts = liftMany k Φ]	Argument{call,index}（Spreadの合成呼出し別。前置・展開・後置を元の式へ対応）
+CheckInfer	1216:76	def:inferSpreadFuel	K21	共通 / [], _::_	inferLe	生成・読取	p/19	0	env [env = bindParams Γ (sb.types ++ ss.type :: sa.types)]	facts [facts = liftMany k Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	1218:29	def:inferSpreadFuel	K21	共通 / _::_,[]	valTelInfo	生成・読取	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ (sb.types ++ ss.type :: sa.types)]	facts [facts = liftMany k Φ]	Argument{call,index}（Spreadの合成呼出し別。前置・展開・後置を元の式へ対応）
+CheckInfer	1221:76	def:inferSpreadFuel	K21	共通 / _::_,[]	inferLe	生成・読取	p/19	0	env [env = bindParams Γ (sb.types ++ ss.type :: sa.types)]	facts [facts = liftMany k Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	1223:29	def:inferSpreadFuel	K21	共通 / _::_,_::_	valTelInfo	生成・読取	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ (sb.types ++ ss.type :: sa.types)]	facts [facts = liftMany k Φ]	Argument{call,index}（Spreadの合成呼出し別。前置・展開・後置を元の式へ対応）
+CheckInfer	1226:32	def:inferSpreadFuel	K21	共通 / _::_,_::_	valTelInfo	生成・読取	p/23	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env' [env' = env.extend r]	facts' [facts' = facts.map Pred.lift]	Argument{call,index}（Spreadの合成呼出し別。前置・展開・後置を元の式へ対応）
+CheckInfer	1229:87	def:inferSpreadFuel	K21	共通 / _::_,_::_	inferLe	生成・読取	p/19	0	env' [env' = env.extend r]	facts' [facts' = facts.map Pred.lift]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckInfer	1232:23	def:inferSpreadFuel	K21	共通	coerceExpr	生成・読取	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1232:47	def:inferSpreadFuel	K21	共通	coerceExpr	子への移動	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1241:70	def:inferInterpolationFuel	K23	共通	inferExprsFuel	子への移動	p/0	先頭p/0、後続p/1で各規則が割当	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1244:10	def:inferInterpolationFuel	K23	部品の列	inferInterpPartsFuel	子への移動	p/24	開始indexなし。下位はK23/K10	bindParams Γ as	liftMany k Φ	補間部品の Argument と結果
+CheckInfer	1246:69	def:inferInterpolationFuel	K23	共通	inferExprsExpectedFuel	子への移動	p/0	式p/0のK04、残りp/1	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1258:70	def:inferExprsExpectedFuel	K23	.cons e es,a::as	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1259:72	def:inferExprsExpectedFuel	K23	.cons e es,a::as	inferExprsExpectedFuel	子への移動	p/1	式p/0のK04、残りp/1	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1260:40	def:inferExprsExpectedFuel	K23	.cons e es,a::as	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1260:64	def:inferExprsExpectedFuel	K23	.cons e es,a::as	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1271:64	def:inferInterpPartsFuel	K23	[]	inferJoinParts	子への移動	p/0	一値K10、多値はp/0の結合	Γ	Φ	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckInfer	1274:75	def:inferInterpPartsFuel	K23	.text text :: ps	inferInterpPartsFuel	子への移動	p/0	変換ではK10、残りp/0	Γ	Φ	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckInfer	1279:75	def:inferInterpPartsFuel	K23	.stringExpr :: ps	inferInterpPartsFuel	子への移動	p/0	変換ではK10、残りp/0	Γ	Φ	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckInfer	1286:27	def:inferInterpPartsFuel	K23	.converted _ :: ps | .formatted _ _ :: ps	valTelInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	Γ	Φ	Argument{call,index}（補間の変換又は連結の呼出し別、実値列）
+CheckInfer	1288:108	def:inferInterpPartsFuel	K23	.converted _ :: ps | .formatted _ _ :: ps	inferInterpPartsFuel	子への移動	p/0	変換ではK10、残りp/0	(Γ.extend r)	(Φ.map Pred.lift)	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckInfer	1338:63	def:inferBlockExpectedFuel	K03	.last e	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1339:48	def:inferBlockExpectedFuel	K03	.last e	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1339:72	def:inferBlockExpectedFuel	K03	.last e	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1341:68	def:inferBlockExpectedFuel	K03	.bind _ t e rest	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1343:38	def:inferBlockExpectedFuel	K03	.bind _ t e rest	inferBlockExpectedFuel	子への移動	p/1	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	(Γ.extend t)	(Φ.map Pred.lift)	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	1344:48	def:inferBlockExpectedFuel	K03	.bind _ t e rest	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1344:72	def:inferBlockExpectedFuel	K03	.bind _ t e rest	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1346:68	def:inferBlockExpectedFuel	K03	.discard e rest | .seq e rest	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1347:72	def:inferBlockExpectedFuel	K03	.discard e rest | .seq e rest	inferBlockExpectedFuel	子への移動	p/1	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	1351:13	def:inferBlockExpectedFuel	K03	.discard e rest | .seq e rest	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1351:37	def:inferBlockExpectedFuel	K03	.discard e rest | .seq e rest	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1354:71	def:inferBlockExpectedFuel	K03	.builderBind kind rest	inferBlockExpectedFuel	子への移動	p/0	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	Γ.extendNone	(Φ.map Pred.lift)	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	1359:68	def:inferBlockExpectedFuel	K03	.bindPat _ pat t e rest	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1361:45	def:inferBlockExpectedFuel	K03	.bindPat _ pat t e rest	inferBlockExpectedFuel	子への移動	p/1	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	(bindParams Γ δ)	(liftMany δ.length Φ)	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInfer	1362:51	def:inferBlockExpectedFuel	K03	.bindPat _ pat t e rest	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1362:75	def:inferBlockExpectedFuel	K03	.bindPat _ pat t e rest	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckInfer	1365:15	def:inferBlockExpectedFuel	K03	body	coerceBlock	生成・読取	p	K03：B_Subなら0、blockAsは委譲先	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	87:42	notation:resultPath!	K03	位置の計算	child	子への移動	p/19	呼出元が割当	対象外	対象外	呼出元のC2 Siteとroute・leafを保持。ここでSiteを作らない
+CheckOpenInfer	88:44	notation:coercionPath!	K03	位置の計算	child	子への移動	p/20	呼出元が割当	対象外	対象外	呼出元のC2 Siteとroute・leafを保持。ここでSiteを作らない
+CheckOpenInfer	89:50	notation:firstArgumentsPath!	K10	位置の計算	child	子への移動	p/22	呼出元が割当	対象外	対象外	呼出元のC2 Siteとroute・leafを保持。ここでSiteを作らない
+CheckOpenInfer	90:51	notation:secondArgumentsPath!	K10	位置の計算	child	子への移動	p/23	呼出元が割当	対象外	対象外	呼出元のC2 Siteとroute・leafを保持。ここでSiteを作らない
+CheckOpenInfer	102:3	notation:recordProof!	K13	定義本体	logicProof	生成・読取	p	0	対象外	premises	Expression(NodeId), route=Value, leaf（record 全体）
+CheckOpenInfer	107:43	theorem:recordProof_ne_coercion	T	定義本体	inferLe	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckOpenInfer	111:28	theorem:recordProof_ne_coercion	T	定義本体	child	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckOpenInfer	122:14	def:closeCallResult	K24	共通	inferLe	生成・読取	p/19	0	env	facts	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	126:35	def:closeCallResult	K24	some (result,proof)	certificateQueries	内部証明の診断	p/18	対象外（内部診断で外部表を引かない）	env	facts	交換行0（内部生成の診断）
+CheckOpenInfer	126:65	def:closeCallResult	K24	some (result,proof)	certificateQueries	内部証明の診断	p/18	対象外（内部診断で外部表を引かない）	env	facts	交換行0（内部生成の診断）
+CheckOpenInfer	131:5	def:coerceExpr	K04	定義本体	coerceExpr	生成・読取	p	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	143:11	def:coerceExpr	K04	定義本体	bindingAs	内部証明の診断	p	対象外（内部診断で外部表を引かない）	Γ	Φ	交換行0（内部生成の診断）
+CheckOpenInfer	145:84	def:coerceExpr	K04	定義本体	inferLe	生成・読取	p/20	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	150:92	def:coerceExpr	K04	定義本体	inferLe	生成・読取	p/20	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	151:87	def:coerceExpr	K04	定義本体	logicProof	生成・読取	p	0	Γ	(Γ.facts ++ Φ)	Expression(NodeId), route=Value, leaf（実値に開いたゴール）
+CheckOpenInfer	152:101	def:coerceExpr	K04	定義本体	inferLe	生成・読取	p/20	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	160:14	def:bindValue	K27	定義本体	bindingAt	内部証明の診断	p	対象外（内部診断で外部表を引かない）	Γ	Φ	交換行0（内部生成の診断）
+CheckOpenInfer	165:5	def:coerceBlock	K03	定義本体	coerceBlock	生成・読取	p	K03：B_Sub は p/20 の 0。blockAs は委譲先の規則	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	175:61	def:coerceBlock	K03	定義本体	inferLe	生成・読取	p/20	0	Γ	Φ	Body{owner,last}, route=Type, leaf（B_Sub）
+CheckOpenInfer	193:3	notation:reverseJoinCertificate!	K16	定義本体	inferLe	生成・読取	p/19	1	env	facts	Join（逆方向）
+CheckOpenInfer	197:49	theorem:joinCertificates_ne	T	定義本体	inferLe	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckOpenInfer	211:13	def:joinType	K16	定義本体	joinType	生成・読取	p	合流の根の0（左→右）、根の子19の1（右→左）。各型の内側はK05〜K08	Γ	Φ	Join{expression,truth_to_false}（番号0は真→偽、1は偽→真）
+CheckOpenInfer	213:13	def:joinType	K16	定義本体	inferLe	生成・読取	p	0	Γ	Φ	Join{expression,truth_to_false}（番号0は真→偽、1は偽→真）
+CheckOpenInfer	228:13	def:valTelInfo	K10	定義本体	valTelInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	Γ	Φ	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckOpenInfer	231:54	def:valTelInfo	K10	定義本体	inferValsTel	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	Γ	Φ	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckOpenInfer	233:13	def:valTysInfo	K10	定義本体	valTysInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	Γ	Φ	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckOpenInfer	236:39	def:valTysInfo	K10	定義本体	inferValsTys	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	Γ	Φ	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckOpenInfer	241:3	notation:branchCandidateIndex!	K15	定義本体	factIndex	生成・読取	p	factIndex outer width value i	対象外	対象外	BranchFact（採否前の候補）
+CheckOpenInfer	247:59	theorem:branchCandidateIndex_spec	T	定義本体	factIndex	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckOpenInfer	256:56	theorem:branchCandidates_true_ne_false	T	定義本体	factIndex	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckOpenInfer	266:5	def:branchProofs	K15	外側の事実／追加候補	logicProof	生成・読取	p	index（採否前の事実の列の位置から計算）	Γ と条件の型 t	(Γ.extend t).facts ++ boolCond (.var 0) value :: Φ.map Pred.lift	BranchFact。採用した証明は同じ前提・ゴール・鍵のまま案内へ渡す
+CheckOpenInfer	267:65	def:branchProofs	K15	外側の事実／追加候補	factIndex	生成・読取	p	factIndex Φ.length width value i（i は Φ の位置）	Γ と条件の型 t	(Γ.extend t).facts ++ boolCond (.var 0) value :: Φ.map Pred.lift	BranchFact。採用した証明は同じ前提・ゴール・鍵のまま案内へ渡す
+CheckOpenInfer	273:24	def:branchProofs	K15	外側の事実／追加候補	certs.logic	生成・読取	p	index（採否前の事実の列の位置から計算）	Γ と条件の型 t	(Γ.extend t).facts ++ boolCond (.var 0) value :: Φ.map Pred.lift	BranchFact。採用した証明は同じ前提・ゴール・鍵のまま案内へ渡す
+CheckOpenInfer	281:9	theorem:branchProofs_candidate_keys	T	定義本体	logicProof	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckOpenInfer	282:69	theorem:branchProofs_candidate_keys	T	定義本体	factIndex	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckOpenInfer	284:30	theorem:branchProofs_candidate_keys	T	定義本体	factIndex	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckOpenInfer	288:17	theorem:branchProofs_candidate_keys	T	定義本体	certs.logic	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckOpenInfer	288:35	theorem:branchProofs_candidate_keys	T	定義本体	factIndex	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckOpenInfer	336:17	def:factsHints	K15	定義本体	inferLe	生成・読取	p	0	Γ.extend t	Φ.map Pred.lift	条件の Expression。Boolean の芯への比較
+CheckOpenInfer	416:23	def:inferJoinFuel	K23	fuel+1, right :: rest	valTelInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	Γ	Φ	Argument{call,index}（補間の変換又は連結の呼出し別、実値列）
+CheckOpenInfer	418:96	def:inferJoinFuel	K23	fuel+1, right :: rest	inferLe	生成・読取	p/19	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	421:12	def:inferJoinFuel	K23	fuel+1, right :: rest	inferJoinFuel	子への移動	p/0	K10と最後の結果0	(Γ.extend r)	(Φ.map Pred.lift)	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckOpenInfer	430:16	def:inferJoinParts	K23	[v]	valTysInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	Γ	Φ	Argument{call,index}（補間の変換又は連結の呼出し別、実値列）
+CheckOpenInfer	435:60	def:inferJoinParts	K23	v::x::xs	inferJoinFuel	子への移動	p/0	K10と最後の結果0	Γ	Φ	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckOpenInfer	503:91	def:inferExprFuel	K03	.constE a body	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	(Γ.map fun _ => none)	[]	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	504:20	def:inferExprFuel	K03	.constE a body	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	(Γ.map fun _ => none)	[]	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	504:65	def:inferExprFuel	K03	.constE a body	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	(Γ.map fun _ => none)	[]	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	519:31	def:inferExprFuel	K12	.funDicts _ _ _ ds names ps _ | .opDicts _ _ ds names ps _ | .methName _ _ _ _ ds names ps _	valTelInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	env [env = bindParams (hideConts Γ) ps]	facts [facts = liftMany k Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckOpenInfer	524:101	def:inferExprFuel	K12	.funDicts _ _ _ ds names ps _ | .opDicts _ _ ds names ps _ | .methName _ _ _ _ ds names ps _	inferLe	生成・読取	p/19	0	env [env = bindParams (hideConts Γ) ps]	facts [facts = liftMany k Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	532:20	def:inferExprFuel	K12	.conValue c ts names ps	valTysInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	(bindParams (hideConts Γ) ps)	(liftMany k Φ)	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckOpenInfer	536:64	def:inferExprFuel	K03	.paren e	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	538:60	def:inferExprFuel	K03	.paren e	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	538:84	def:inferExprFuel	K03	.paren e	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	541:65	def:inferExprFuel	K03	.block b	inferBlockFuel	子への移動	p/0	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	542:112	def:inferExprFuel	K03	.block b	coerceBlock	生成・読取	p/0	K03：B_Subなら0、blockAsは委譲先	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	542:137	def:inferExprFuel	K03	.block b	coerceBlock	子への移動	p/0	K03：B_Subなら0、blockAsは委譲先	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	544:74	def:inferExprFuel	K12	.builderOp op _ args kind	inferExprsFuel	子への移動	p/0	先頭p/0、後続p/1で各規則が割当	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	546:20	def:inferExprFuel	K12	.builderOp op _ args kind	valTysInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	(bindParams Γ ss.types)	(liftMany k Φ)	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckOpenInfer	551:73	def:inferExprFuel	K13	.conCall c ts args | .record c ts _ args	inferExprsFuel	子への移動	p/0	先頭p/0、後続p/1で各規則が割当	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	556:20	def:inferExprFuel	K13	.conCall c ts args | .record c ts _ args	valTysInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	env [env = bindParams Γ ss.types]	facts [facts = liftMany k Φ]	record/updateはRecordField{record,index}、conCallはArgument{call,index}（実際の宣言順）
+CheckOpenInfer	570:70	def:inferExprFuel	K13	.recordUpdate c ts n positions base args	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	571:73	def:inferExprFuel	K13	.recordUpdate c ts n positions base args	inferExprsFuel	子への移動	p/1	先頭p/0、後続p/1で各規則が割当	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	578:20	def:inferExprFuel	K13	.recordUpdate c ts n positions base args	valTysInfo	生成・読取	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams (bindParams Γ (source :: ss.types)) δ]	facts [facts = liftMany δ.length (liftMany k Φ)]	record/updateはRecordField{record,index}、conCallはArgument{call,index}（実際の宣言順）
+CheckOpenInfer	581:21	def:inferExprFuel	K13	.recordUpdate c ts n positions base args	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	581:45	def:inferExprFuel	K13	.recordUpdate c ts n positions base args	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	595:35	def:inferExprFuel	K11	.call f _ positions args / 直接・値	valTelInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	Γ	Φ	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckOpenInfer	602:35	def:inferExprFuel	K11	.call f _ positions args / 直接・値	inferLe	生成・読取	p/19	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	604:78	def:inferExprFuel	K11	.call f _ positions args / 直接・一般式	inferExprsFuel	子への移動	p/0	先頭p/0、後続p/1で各規則が割当	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	608:34	def:inferExprFuel	K11	.call f _ positions args / 直接・一般式	valTelInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	env [env = bindParams Γ ss.types]	facts [facts = liftMany k Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckOpenInfer	611:330	def:inferExprFuel	K11	.call f _ positions args / 直接・一般式	inferLe	生成・読取	p/19	0	env [env = bindParams Γ ss.types]	facts [facts = liftMany k Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	613:74	def:inferExprFuel	K11	.call f _ positions args / 間接	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	615:77	def:inferExprFuel	K11	.call f _ positions args / 間接	inferExprsFuel	子への移動	p/1	先頭p/0、後続p/1で各規則が割当	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	617:33	def:inferExprFuel	K11	.call f _ positions args / 間接	valTelInfo	生成・読取	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ (.dependentFn t :: ss.types)]	facts [facts = liftMany k Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckOpenInfer	620:26	def:inferExprFuel	K11	.call f _ positions args / 間接	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	620:50	def:inferExprFuel	K11	.call f _ positions args / 間接	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	621:347	def:inferExprFuel	K11	.call f _ positions args / 間接	inferLe	生成・読取	p/19	0	env [env = bindParams Γ (.dependentFn t :: ss.types)]	facts [facts = liftMany k Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	621:420	def:inferExprFuel	K11	.call f _ positions args / 間接	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	621:444	def:inferExprFuel	K11	.call f _ positions args / 間接	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	626:72	def:inferExprFuel	K18	.binary op t lhs rhs	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	627:72	def:inferExprFuel	K18	.binary op t lhs rhs	inferExprFuel	子への移動	p/1	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	629:31	def:inferExprFuel	K18	.binary op t lhs rhs	valTelInfo	生成・読取	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ [t,t]]	facts [facts = liftMany 2 Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckOpenInfer	631:123	def:inferExprFuel	K18	.binary op t lhs rhs	inferLe	生成・読取	p/19	0	env [env = bindParams Γ [t,t]]	facts [facts = liftMany 2 Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	632:17	def:inferExprFuel	K18	.binary op t lhs rhs	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	632:41	def:inferExprFuel	K18	.binary op t lhs rhs	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	632:76	def:inferExprFuel	K18	.binary op t lhs rhs	coerceExpr	生成・読取	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	632:100	def:inferExprFuel	K18	.binary op t lhs rhs	coerceExpr	子への移動	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	632:276	def:inferExprFuel	K18	.binary op t lhs rhs	inferLe	生成・読取	p/19	0	env [env = bindParams Γ [t,t]]	facts [facts = liftMany 2 Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	632:349	def:inferExprFuel	K18	.binary op t lhs rhs	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	632:373	def:inferExprFuel	K18	.binary op t lhs rhs	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	632:413	def:inferExprFuel	K18	.binary op t lhs rhs	coerceExpr	生成・読取	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	632:437	def:inferExprFuel	K18	.binary op t lhs rhs	coerceExpr	子への移動	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	636:72	def:inferExprFuel	K18	.binary op t lhs rhs	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	637:72	def:inferExprFuel	K18	.binary op t lhs rhs	inferExprFuel	子への移動	p/1	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	638:63	def:inferExprFuel	K18	.binary op t lhs rhs	bindValue	内部証明の診断	p/0	対象外（内部診断で外部表を引かない）	Γ	Φ	交換行0（内部生成の診断）
+CheckOpenInfer	639:64	def:inferExprFuel	K18	.binary op t lhs rhs	bindValue	内部証明の診断	p/1	対象外（内部診断で外部表を引かない）	Γ	Φ	交換行0（内部生成の診断）
+CheckOpenInfer	642:31	def:inferExprFuel	K18	.binary op t lhs rhs	valTelInfo	生成・読取	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ types]	facts [facts = liftMany 2 Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckOpenInfer	646:161	def:inferExprFuel	K18	.binary op t lhs rhs	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	646:185	def:inferExprFuel	K18	.binary op t lhs rhs	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	646:225	def:inferExprFuel	K18	.binary op t lhs rhs	coerceExpr	生成・読取	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	646:249	def:inferExprFuel	K18	.binary op t lhs rhs	coerceExpr	子への移動	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	647:183	def:inferExprFuel	K18	.binary op t lhs rhs	inferLe	生成・読取	p/19	0	env [env = bindParams Γ types]	facts [facts = liftMany 2 Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	647:256	def:inferExprFuel	K18	.binary op t lhs rhs	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	647:280	def:inferExprFuel	K18	.binary op t lhs rhs	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	647:325	def:inferExprFuel	K18	.binary op t lhs rhs	coerceExpr	生成・読取	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	647:349	def:inferExprFuel	K18	.binary op t lhs rhs	coerceExpr	子への移動	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	653:72	def:inferExprFuel	K18	.neg t e	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	655:31	def:inferExprFuel	K18	.neg t e	valTelInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	env [env = bindParams Γ [t]]	facts [facts = liftMany 1 Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckOpenInfer	657:115	def:inferExprFuel	K18	.neg t e	inferLe	生成・読取	p/19	0	env [env = bindParams Γ [t]]	facts [facts = liftMany 1 Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	658:17	def:inferExprFuel	K18	.neg t e	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	658:41	def:inferExprFuel	K18	.neg t e	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	662:72	def:inferExprFuel	K18	.neg t e	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	663:62	def:inferExprFuel	K18	.neg t e	bindValue	内部証明の診断	p/0	対象外（内部診断で外部表を引かない）	Γ	Φ	交換行0（内部生成の診断）
+CheckOpenInfer	666:31	def:inferExprFuel	K18	.neg t e	valTelInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	env [env = bindParams Γ types]	facts [facts = liftMany 1 Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckOpenInfer	669:158	def:inferExprFuel	K18	.neg t e	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	669:182	def:inferExprFuel	K18	.neg t e	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	670:180	def:inferExprFuel	K18	.neg t e	inferLe	生成・読取	p/19	0	env [env = bindParams Γ types]	facts [facts = liftMany 1 Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	670:253	def:inferExprFuel	K18	.neg t e	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	670:277	def:inferExprFuel	K18	.neg t e	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	672:70	def:inferExprFuel	K17	.not e	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	675:70	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	679:66	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	inferExprFuel	子への移動	p/1	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	rf [rf = branchFacts q certs Γ Φ path sl.type isAnd]	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	683:15	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	683:39	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	683:80	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	coerceExpr	生成・読取	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	rf [rf = branchFacts q certs Γ Φ path sl.type isAnd]	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	683:105	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	coerceExpr	子への移動	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	rf [rf = branchFacts q certs Γ Φ path sl.type isAnd]	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	688:55	def:inferExprFuel	K17	.and 左辺の条件の版	branchProofs	子への移動	左辺の条件の版がある場合 p/27	factIndex Φ.length facts.length true i	Γ	(Γ.extend t).facts ++ boolCond (.var 0) true :: Φ.map Pred.lift	BranchFact（左辺の条件の版の型 t）
+CheckOpenInfer	691:95	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	inferExprFuel	子への移動	左辺の条件の版がある場合 p/26	開始indexなし（右辺を再推論）。下位は各規則で決定	Γ	Γ.facts と rf'（左辺の条件の版の真の事実）	右辺の Expression(NodeId)。通常の短絡の右辺 p/1 とは別の案内
+CheckOpenInfer	704:24	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	inferLe	生成・読取	p/3	0	Γ	rf' [rf' = sl.condAs があれば 子27の branchProofs の真の事実列、なければ rf]	右辺のExpression(NodeId), route=Type（短絡文脈）
+CheckOpenInfer	704:47	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	inferLe	子への移動	p/3	0	Γ	rf' [rf' = sl.condAs があれば 子27の branchProofs の真の事実列、なければ rf]	右辺のExpression(NodeId), route=Type（短絡文脈）
+CheckOpenInfer	706:16	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	certs.logic	生成・読取	p/3	0	Γ	rf' [rf' = sl.condAs があれば 子27の branchProofs の真の事実列、なければ rf]	右辺のExpression(NodeId), route=Type（短絡文脈）
+CheckOpenInfer	706:29	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	certs.logic	子への移動	p/3	0	Γ	rf' [rf' = sl.condAs があれば 子27の branchProofs の真の事実列、なければ rf]	右辺のExpression(NodeId), route=Type（短絡文脈）
+CheckOpenInfer	709:31	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	logicProof	生成・読取	p/2	0	Γ	(Γ.facts ++ Φ)	Expression(NodeId), route=Value（andの合成false）
+CheckOpenInfer	709:64	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	logicProof	子への移動	p/2	0	Γ	(Γ.facts ++ Φ)	Expression(NodeId), route=Value（andの合成false）
+CheckOpenInfer	712:31	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	certs.logic	生成・読取	p/2	0	Γ	Γ.facts ++ Φ	Expression(NodeId), route=Value（andの合成false）
+CheckOpenInfer	712:44	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	certs.logic	子への移動	p/2	0	Γ	Γ.facts ++ Φ	Expression(NodeId), route=Value（andの合成false）
+CheckOpenInfer	718:17	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	718:41	def:inferExprFuel	K17	.and lhs rhs | .or lhs rhs	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	725:73	def:inferExprFuel	K14	.list t es	inferExprsFuel	子への移動	p/0	先頭p/0、後続p/1で各規則が割当	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	727:20	def:inferExprFuel	K14	.list t es	valTysInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	(bindParams Γ ss.types)	(liftMany k Φ)	ListElement{list,index}（値の列。要素の導入・包含を分離）
+CheckOpenInfer	733:118	def:inferExprFuel	K14	.list t es	logicProof	生成・読取	p	0	bindParams Γ ss.types	((bindParams Γ ss.types).facts ++ liftMany k Φ)	Expression(NodeId), route=Value, leaf（実値に開いたゴール）
+CheckOpenInfer	734:97	def:inferExprFuel	K14	.list t es	inferLe	生成・読取	p/19	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	735:95	def:inferExprFuel	K14	.list t es	inferLe	生成・読取	p/19	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	738:104	def:inferExprFuel	K20	.lam names ps r ec body	inferBlockFuel	子への移動	p/0	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	env [env = bindParams (hideConts Γ) ps]	facts [facts = liftMany ps.length Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	740:15	def:inferExprFuel	K20	.lam names ps r ec body	coerceBlock	生成・読取	p/0	K03：B_Subなら0、blockAsは委譲先	env [env = bindParams (hideConts Γ) ps]	facts [facts = liftMany ps.length Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	740:46	def:inferExprFuel	K20	.lam names ps r ec body	coerceBlock	子への移動	p/0	K03：B_Subなら0、blockAsは委譲先	env [env = bindParams (hideConts Γ) ps]	facts [facts = liftMany ps.length Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	742:71	def:inferExprFuel	K16	.ite cond yes no	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	744:67	def:inferExprFuel	K16	.ite cond yes no	inferBlockFuel	子への移動	p/1	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	Γ	fy [fy = condition q certs Γ Φ p sc0 の真の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	745:67	def:inferExprFuel	K16	.ite cond yes no	inferBlockFuel	子への移動	p/2	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	Γ	fn [fn = condition q certs Γ Φ p sc0 の偽の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	746:31	def:inferExprFuel	K16	.ite cond yes no	joinType	生成・読取	p/3	合流の根の0（左→右）、根の子19の1（右→左）。各型の内側はK05〜K08	Γ	Φ	Join{expression,truth_to_false}（番号0は真→偽、1は偽→真）
+CheckOpenInfer	746:53	def:inferExprFuel	K16	.ite cond yes no	joinType	子への移動	p/3	合流の根の0（左→右）、根の子19の1（右→左）。各型の内側はK05〜K08	Γ	Φ	Join{expression,truth_to_false}（番号0は真→偽、1は偽→真）
+CheckOpenInfer	750:15	def:inferExprFuel	K16	.ite cond yes no	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	750:39	def:inferExprFuel	K16	.ite cond yes no	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	750:81	def:inferExprFuel	K16	.ite cond yes no	coerceBlock	生成・読取	p/1	K03：B_Subなら0、blockAsは委譲先	Γ	fy [fy = condition q certs Γ Φ p sc0 の真の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	750:107	def:inferExprFuel	K16	.ite cond yes no	coerceBlock	子への移動	p/1	K03：B_Subなら0、blockAsは委譲先	Γ	fy [fy = condition q certs Γ Φ p sc0 の真の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	750:138	def:inferExprFuel	K16	.ite cond yes no	coerceBlock	生成・読取	p/2	K03：B_Subなら0、blockAsは委譲先	Γ	fn [fn = condition q certs Γ Φ p sc0 の偽の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	750:164	def:inferExprFuel	K16	.ite cond yes no	coerceBlock	子への移動	p/2	K03：B_Subなら0、blockAsは委譲先	Γ	fn [fn = condition q certs Γ Φ p sc0 の偽の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	750:256	def:inferExprFuel	K16	.ite cond yes no	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	750:280	def:inferExprFuel	K16	.ite cond yes no	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	750:327	def:inferExprFuel	K16	.ite cond yes no	coerceBlock	生成・読取	p/1	K03：B_Subなら0、blockAsは委譲先	Γ	fy [fy = condition q certs Γ Φ p sc0 の真の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	750:353	def:inferExprFuel	K16	.ite cond yes no	coerceBlock	子への移動	p/1	K03：B_Subなら0、blockAsは委譲先	Γ	fy [fy = condition q certs Γ Φ p sc0 の真の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	750:394	def:inferExprFuel	K16	.ite cond yes no	coerceBlock	生成・読取	p/2	K03：B_Subなら0、blockAsは委譲先	Γ	fn [fn = condition q certs Γ Φ p sc0 の偽の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	750:420	def:inferExprFuel	K16	.ite cond yes no	coerceBlock	子への移動	p/2	K03：B_Subなら0、blockAsは委譲先	Γ	fn [fn = condition q certs Γ Φ p sc0 の偽の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	752:71	def:inferExprFuel	K16	.elseIf cond yes no	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	754:67	def:inferExprFuel	K16	.elseIf cond yes no	inferBlockFuel	子への移動	p/1	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	Γ	fy [fy = condition q certs Γ Φ p sc0 の真の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	755:66	def:inferExprFuel	K16	.elseIf cond yes no	inferExprFuel	子への移動	p/2	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	fn [fn = condition q certs Γ Φ p sc0 の偽の事実列]	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	756:31	def:inferExprFuel	K16	.elseIf cond yes no	joinType	生成・読取	p/3	合流の根の0（左→右）、根の子19の1（右→左）。各型の内側はK05〜K08	Γ	Φ	Join{expression,truth_to_false}（番号0は真→偽、1は偽→真）
+CheckOpenInfer	756:53	def:inferExprFuel	K16	.elseIf cond yes no	joinType	子への移動	p/3	合流の根の0（左→右）、根の子19の1（右→左）。各型の内側はK05〜K08	Γ	Φ	Join{expression,truth_to_false}（番号0は真→偽、1は偽→真）
+CheckOpenInfer	760:15	def:inferExprFuel	K16	.elseIf cond yes no	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	760:39	def:inferExprFuel	K16	.elseIf cond yes no	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	760:81	def:inferExprFuel	K16	.elseIf cond yes no	coerceBlock	生成・読取	p/1	K03：B_Subなら0、blockAsは委譲先	Γ	fy [fy = condition q certs Γ Φ p sc0 の真の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	760:107	def:inferExprFuel	K16	.elseIf cond yes no	coerceBlock	子への移動	p/1	K03：B_Subなら0、blockAsは委譲先	Γ	fy [fy = condition q certs Γ Φ p sc0 の真の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	760:138	def:inferExprFuel	K16	.elseIf cond yes no	coerceExpr	生成・読取	p/2	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	fn [fn = condition q certs Γ Φ p sc0 の偽の事実列]	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	760:163	def:inferExprFuel	K16	.elseIf cond yes no	coerceExpr	子への移動	p/2	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	fn [fn = condition q certs Γ Φ p sc0 の偽の事実列]	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	760:262	def:inferExprFuel	K16	.elseIf cond yes no	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	760:286	def:inferExprFuel	K16	.elseIf cond yes no	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	760:333	def:inferExprFuel	K16	.elseIf cond yes no	coerceBlock	生成・読取	p/1	K03：B_Subなら0、blockAsは委譲先	Γ	fy [fy = condition q certs Γ Φ p sc0 の真の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	760:359	def:inferExprFuel	K16	.elseIf cond yes no	coerceBlock	子への移動	p/1	K03：B_Subなら0、blockAsは委譲先	Γ	fy [fy = condition q certs Γ Φ p sc0 の真の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	760:400	def:inferExprFuel	K16	.elseIf cond yes no	coerceExpr	生成・読取	p/2	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	fn [fn = condition q certs Γ Φ p sc0 の偽の事実列]	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	760:425	def:inferExprFuel	K16	.elseIf cond yes no	coerceExpr	子への移動	p/2	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	fn [fn = condition q certs Γ Φ p sc0 の偽の事実列]	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	762:71	def:inferExprFuel	K16	.ifOnly cond yes	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	764:67	def:inferExprFuel	K16	.ifOnly cond yes	inferBlockFuel	子への移動	p/1	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	Γ	fy [fy = condition q certs Γ Φ p sc0 の真の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	767:15	def:inferExprFuel	K16	.ifOnly cond yes	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	767:39	def:inferExprFuel	K16	.ifOnly cond yes	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	767:81	def:inferExprFuel	K16	.ifOnly cond yes	coerceBlock	生成・読取	p/1	K03：B_Subなら0、blockAsは委譲先	Γ	fy [fy = condition q certs Γ Φ p sc0 の真の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	767:107	def:inferExprFuel	K16	.ifOnly cond yes	coerceBlock	子への移動	p/1	K03：B_Subなら0、blockAsは委譲先	Γ	fy [fy = condition q certs Γ Φ p sc0 の真の事実列]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	769:70	def:inferExprFuel	K19	.matchE b source arms	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Body{owner,last}（matchの各枝、パターン・guardを辿る）
+CheckOpenInfer	772:14	def:inferExprFuel	K19	.matchE b source arms	inferArmsFuel	子への移動	p/1	開始indexなし（次の腕）。本体のLeは0、guardのK04は0	env [env = Γ.extend se.type]	facts [facts = Φ.map Pred.lift]	Body{owner,last}（matchの各枝、パターン・guardを辿る）
+CheckOpenInfer	775:15	def:inferExprFuel	K19	.matchE b source arms	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	guardのExpression（開いたパターンのBody.owner）。枝の型を使う場合はそのBody.last
+CheckOpenInfer	775:39	def:inferExprFuel	K19	.matchE b source arms	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	guardのExpression（開いたパターンのBody.owner）。枝の型を使う場合はそのBody.last
+CheckOpenInfer	778:65	def:inferExprFuel	K20	.returnE t e	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	781:44	def:inferExprFuel	K20	.returnE t e	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	781:68	def:inferExprFuel	K20	.returnE t e	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	783:87	def:inferExprFuel	K20	.lazyE body	inferBlockFuel	子への移動	p/0	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	(hideConts Γ)	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	785:15	def:inferExprFuel	K20	.lazyE body	coerceBlock	生成・読取	p/0	K03：B_Subなら0、blockAsは委譲先	(hideConts Γ)	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	785:52	def:inferExprFuel	K20	.lazyE body	coerceBlock	子への移動	p/0	K03：B_Subなら0、blockAsは委譲先	(hideConts Γ)	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	790:74	def:inferExprFuel	K20	.resume k e	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	791:68	def:inferExprFuel	K20	.resume k e	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	791:92	def:inferExprFuel	K20	.resume k e	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	794:70	def:inferExprFuel	K20	.withE o e body	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	796:115	def:inferExprFuel	K20	.withE o e body	inferBlockFuel	子への移動	p/1	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	env [env = Γ.extend (.opaque o (.fixed .top))]	facts [facts = Φ.map Pred.lift]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	800:45	def:inferExprFuel	K20	.withE o e body	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	800:69	def:inferExprFuel	K20	.withE o e body	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	800:126	def:inferExprFuel	K20	.withE o e body	coerceBlock	生成・読取	p/1	K03：B_Subなら0、blockAsは委譲先	env [env = Γ.extend (.opaque o (.fixed .top))]	facts [facts = Φ.map Pred.lift]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	800:157	def:inferExprFuel	K20	.withE o e body	coerceBlock	子への移動	p/1	K03：B_Subなら0、blockAsは委譲先	env [env = Γ.extend (.opaque o (.fixed .top))]	facts [facts = Φ.map Pred.lift]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	802:71	def:inferExprFuel	K20	.handleFail error t body clause	inferBlockFuel	子への移動	p/0	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	806:70	def:inferExprFuel	K20	.handleFail error t body clause	inferBlockFuel	子への移動	p/1	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	env [env = failureContext Γ error]	facts [facts = liftMany 2 Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	810:15	def:inferExprFuel	K20	.handleFail error t body clause	coerceBlock	生成・読取	p/0	K03：B_Subなら0、blockAsは委譲先	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	810:40	def:inferExprFuel	K20	.handleFail error t body clause	coerceBlock	子への移動	p/0	K03：B_Subなら0、blockAsは委譲先	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	810:78	def:inferExprFuel	K20	.handleFail error t body clause	coerceBlock	生成・読取	p/1	K03：B_Subなら0、blockAsは委譲先	env [env = failureContext Γ error]	facts [facts = liftMany 2 Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	810:109	def:inferExprFuel	K20	.handleFail error t body clause	coerceBlock	子への移動	p/1	K03：B_Subなら0、blockAsは委譲先	env [env = failureContext Γ error]	facts [facts = liftMany 2 Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	813:71	def:inferExprFuel	K20	.handleE body cs	inferBlockFuel	子への移動	p/0	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	817:95	def:inferExprFuel	K20	.handleE body cs	inferClauseResultFuel	子への移動	p/1	合流0/1、節の本体ではその規則	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	819:78	def:inferExprFuel	K20	.handleE body cs	inferClausesFuel	子への移動	p/1	節の本体で割当	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	821:76	def:inferExprFuel	K20	.handleE body cs	inferClausesFuel	子への移動	p/1	節の本体で割当	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	822:29	def:inferExprFuel	K20	.handleE body cs	coerceBlock	生成・読取	p/0	K03：B_Subなら0、blockAsは委譲先	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	822:54	def:inferExprFuel	K20	.handleE body cs	coerceBlock	子への移動	p/0	K03：B_Subなら0、blockAsは委譲先	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	824:27	def:inferExprFuel	K20	.handleE body cs	coerceBlock	生成・読取	p/0	K03：B_Subなら0、blockAsは委譲先	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	824:52	def:inferExprFuel	K20	.handleE body cs	coerceBlock	子への移動	p/0	K03：B_Subなら0、blockAsは委譲先	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	825:90	def:inferExprFuel	K20	.handleE body cs	inferClausesFuel	子への移動	p/1	節の本体で割当	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	832:76	def:inferExprFuel	K21	.partialCall f@(.primName _ _ _ _) [] (.expr none 0 root (.expr none 1 source .nil)) ret eff	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	835:31	def:inferExprFuel	K21	.partialCall f@(.primName _ _ _ _) [] (.expr none 0 root (.expr none 1 source .nil)) ret eff	valTelInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	Γ	Φ	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckOpenInfer	838:29	def:inferExprFuel	K21	.partialCall f@(.primName _ _ _ _) [] (.expr none 0 root (.expr none 1 source .nil)) ret eff	inferLe	生成・読取	p/19	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	839:17	def:inferExprFuel	K21	.partialCall f@(.primName _ _ _ _) [] (.expr none 0 root (.expr none 1 source .nil)) ret eff	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	839:41	def:inferExprFuel	K21	.partialCall f@(.primName _ _ _ _) [] (.expr none 0 root (.expr none 1 source .nil)) ret eff	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	844:31	def:inferExprFuel	K21	.partialCall f@(.primName _ _ _ _) [] (.expr none 0 target .nil) ret eff	valTelInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	Γ	Φ	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckOpenInfer	847:29	def:inferExprFuel	K21	.partialCall f@(.primName _ _ _ _) [] (.expr none 0 target .nil) ret eff	inferLe	生成・読取	p/19	0	Γ	Φ	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	851:70	def:inferExprFuel	K20	.tryResult _ _ _ source	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	853:74	def:inferExprFuel	K20	.tryResult _ _ _ source	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	853:98	def:inferExprFuel	K20	.tryResult _ _ _ source	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	856:70	def:inferExprFuel	K20	.tryOption _ _ _ source	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	858:74	def:inferExprFuel	K20	.tryOption _ _ _ source	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	858:98	def:inferExprFuel	K20	.tryOption _ _ _ source	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	873:70	def:inferExprsFuel	K03	.cons e rest	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	874:69	def:inferExprsFuel	K03	.cons e rest	inferExprsFuel	子への移動	p/1	先頭p/0、後続p/1で各規則が割当	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	875:53	def:inferExprsFuel	K03	.cons e rest	bindValue	内部証明の診断	p/0	対象外（内部診断で外部表を引かない）	Γ	Φ	交換行0（内部生成の診断）
+CheckOpenInfer	876:121	def:inferExprsFuel	K03	.cons e rest	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	876:145	def:inferExprsFuel	K03	.cons e rest	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	887:62	def:inferFixedFuel	K03	.hole _ _ _ rest	inferFixedFuel	子への移動	p/0	式p/0、残りはHoleArgsの規則で割当	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	890:71	def:inferFixedFuel	K03	.expr _ _ e rest	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	891:62	def:inferFixedFuel	K03	.expr _ _ e rest	inferFixedFuel	子への移動	p/1	式p/0、残りはHoleArgsの規則で割当	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	892:124	def:inferFixedFuel	K03	.expr _ _ e rest	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	892:148	def:inferFixedFuel	K03	.expr _ _ e rest	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	913:112	def:inferArmsFuel	K19	.cons alts guard body rest / guard=none	inferBlockFuel	子への移動	p/0	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	env [env = bindParams Γ δ]	facts [facts = fieldFacts δ.length obs links ++ liftMany δ.length (matched ++ Φ)]	Body{owner,last}（matchの各枝、パターン・guardを辿る）
+CheckOpenInfer	914:83	def:inferArmsFuel	K19	.cons alts guard body rest / guard=none	inferArmsFuel	子への移動	p/1	開始indexなし（次の腕）。本体のLeは0、guardのK04は0	Γ	(excluded ++ Φ)	Body{owner,last}（matchの各枝、パターン・guardを辿る）
+CheckOpenInfer	917:18	def:inferArmsFuel	K19	.cons alts guard body rest / guard=none	coerceBlock	生成・読取	p/0	K03：B_Subなら0、blockAsは委譲先	env [env = bindParams Γ δ]	facts [facts = fieldFacts δ.length obs links ++ liftMany δ.length (matched ++ Φ)]	Body{owner,last}（matchの各枝、パターン・guardを辿る）
+CheckOpenInfer	917:49	def:inferArmsFuel	K19	.cons alts guard body rest / guard=none	coerceBlock	子への移動	p/0	K03：B_Subなら0、blockAsは委譲先	env [env = bindParams Γ δ]	facts [facts = fieldFacts δ.length obs links ++ liftMany δ.length (matched ++ Φ)]	Body{owner,last}（matchの各枝、パターン・guardを辿る）
+CheckOpenInfer	919:102	def:inferArmsFuel	K19	.cons alts guard body rest / guard=some guard	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	(hideConts env) [env = bindParams Γ δ]	facts [facts = fieldFacts δ.length obs links ++ liftMany δ.length (matched ++ Φ)]	guardのExpression（開いたパターンのBody.owner）。枝の型を使う場合はそのBody.last
+CheckOpenInfer	925:116	def:inferArmsFuel	K19	.cons alts guard body rest / guard=some guard	inferBlockFuel	子への移動	p/1	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	env [env = bindParams Γ δ]	bodyFacts [bodyFacts = pred.open (.boolean true) :: facts]	Body{owner,last}（matchの各枝、パターン・guardを辿る）
+CheckOpenInfer	926:69	def:inferArmsFuel	K19	.cons alts guard body rest / guard=some guard	inferArmsFuel	子への移動	p/2	開始indexなし（次の腕）。本体のLeは0、guardのK04は0	Γ	Φ	Body{owner,last}（matchの各枝、パターン・guardを辿る）
+CheckOpenInfer	929:18	def:inferArmsFuel	K19	.cons alts guard body rest / guard=some guard	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	(hideConts env) [env = bindParams Γ δ]	facts [facts = fieldFacts δ.length obs links ++ liftMany δ.length (matched ++ Φ)]	guardのExpression（開いたパターンのBody.owner）。枝の型を使う場合はそのBody.last
+CheckOpenInfer	929:60	def:inferArmsFuel	K19	.cons alts guard body rest / guard=some guard	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	(hideConts env) [env = bindParams Γ δ]	facts [facts = fieldFacts δ.length obs links ++ liftMany δ.length (matched ++ Φ)]	guardのExpression（開いたパターンのBody.owner）。枝の型を使う場合はそのBody.last
+CheckOpenInfer	929:135	def:inferArmsFuel	K19	.cons alts guard body rest / guard=some guard	coerceBlock	生成・読取	p/1	K03：B_Subなら0、blockAsは委譲先	env [env = bindParams Γ δ]	bodyFacts [bodyFacts = pred.open (.boolean true) :: facts]	guardのExpression（開いたパターンのBody.owner）。枝の型を使う場合はそのBody.last
+CheckOpenInfer	929:170	def:inferArmsFuel	K19	.cons alts guard body rest / guard=some guard	coerceBlock	子への移動	p/1	K03：B_Subなら0、blockAsは委譲先	env [env = bindParams Γ δ]	bodyFacts [bodyFacts = pred.open (.boolean true) :: facts]	guardのExpression（開いたパターンのBody.owner）。枝の型を使う場合はそのBody.last
+CheckOpenInfer	951:99	def:inferClausesFuel	K20	.cons (.user op) n ntys body rest ndicts (nr + 1)	inferBlockFuel	子への移動	p/0	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	env [env = sg.context (CheckRangeShift.context q.formation od.rkinds.length Γ) (CheckRangeShift.type q.formation od.rkinds.length a) (CheckRangeShift.effect q.formation od.rkinds.length ef)]	facts [facts = liftMany (od.params.length+1) Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	952:77	def:inferClausesFuel	K20	.cons (.user op) n ntys body rest ndicts (nr + 1)	inferClausesFuel	子への移動	p/1	節の本体で割当	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	961:14	def:inferClausesFuel	K20	.cons (.user op) n ntys body rest ndicts (nr + 1)	coerceBlock	生成・読取	p/0	K03：B_Subなら0、blockAsは委譲先	env [env = sg.context (CheckRangeShift.context q.formation od.rkinds.length Γ) (CheckRangeShift.type q.formation od.rkinds.length a) (CheckRangeShift.effect q.formation od.rkinds.length ef)]	facts [facts = liftMany (od.params.length+1) Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	961:49	def:inferClausesFuel	K20	.cons (.user op) n ntys body rest ndicts (nr + 1)	coerceBlock	子への移動	p/0	K03：B_Subなら0、blockAsは委譲先	env [env = sg.context (CheckRangeShift.context q.formation od.rkinds.length Γ) (CheckRangeShift.type q.formation od.rkinds.length a) (CheckRangeShift.effect q.formation od.rkinds.length ef)]	facts [facts = liftMany (od.params.length+1) Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	972:95	def:inferClausesFuel	K20	.cons op _ _ body rest _ 0	inferBlockFuel	子への移動	p/0	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	env [env = sg.context Γ a ef]	facts [facts = liftMany (sg.params.length+1) Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	973:77	def:inferClausesFuel	K20	.cons op _ _ body rest _ 0	inferClausesFuel	子への移動	p/1	節の本体で割当	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	978:16	def:inferClausesFuel	K20	.cons op _ _ body rest _ 0	coerceBlock	生成・読取	p/0	K03：B_Subなら0、blockAsは委譲先	env [env = sg.context Γ a ef]	facts [facts = liftMany (sg.params.length+1) Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	978:47	def:inferClausesFuel	K20	.cons op _ _ body rest _ 0	coerceBlock	子への移動	p/0	K03：B_Subなら0、blockAsは委譲先	env [env = sg.context Γ a ef]	facts [facts = liftMany (sg.params.length+1) Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	1000:99	def:inferClauseResultFuel	K20	.cons (.user op) n ntys body rest ndicts (nr + 1)	inferBlockFuel	子への移動	p/0	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	env [env = sg.context (CheckRangeShift.context q.formation od.rkinds.length Γ) (CheckRangeShift.type q.formation od.rkinds.length a) (CheckRangeShift.effect q.formation od.rkinds.length ef)]	facts [facts = liftMany (od.params.length+1) Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	1006:36	def:inferClauseResultFuel	K20	.cons (.user op) n ntys body rest ndicts (nr + 1)	joinType	生成・読取	p/21	合流の根の0（左→右）、根の子19の1（右→左）。各型の内側はK05〜K08	Γ	Φ	Join{expression=handle,truth_to_false} と節のBody.ownerの対応要確認。累積型→射影型0・逆1
+CheckOpenInfer	1006:58	def:inferClauseResultFuel	K20	.cons (.user op) n ntys body rest ndicts (nr + 1)	joinType	子への移動	p/21	合流の根の0（左→右）、根の子19の1（右→左）。各型の内側はK05〜K08	Γ	Φ	Join{expression=handle,truth_to_false} と節のBody.ownerの対応要確認。累積型→射影型0・逆1
+CheckOpenInfer	1007:97	def:inferClauseResultFuel	K20	.cons (.user op) n ntys body rest ndicts (nr + 1)	inferClauseResultFuel	子への移動	p/1	合流0/1、節の本体ではその規則	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	1016:95	def:inferClauseResultFuel	K20	.cons op _ _ body rest _ 0	inferBlockFuel	子への移動	p/0	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	env [env = sg.context Γ a ef]	facts [facts = liftMany (sg.params.length+1) Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	1019:36	def:inferClauseResultFuel	K20	.cons op _ _ body rest _ 0	joinType	生成・読取	p/21	合流の根の0（左→右）、根の子19の1（右→左）。各型の内側はK05〜K08	Γ	Φ	Join{expression=handle,truth_to_false} と節のBody.ownerの対応要確認。累積型→射影型0・逆1
+CheckOpenInfer	1019:58	def:inferClauseResultFuel	K20	.cons op _ _ body rest _ 0	joinType	子への移動	p/21	合流の根の0（左→右）、根の子19の1（右→左）。各型の内側はK05〜K08	Γ	Φ	Join{expression=handle,truth_to_false} と節のBody.ownerの対応要確認。累積型→射影型0・逆1
+CheckOpenInfer	1020:97	def:inferClauseResultFuel	K20	.cons op _ _ body rest _ 0	inferClauseResultFuel	子への移動	p/1	合流0/1、節の本体ではその規則	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	1032:65	def:inferBlockFuel	K03	.last e	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1033:114	def:inferBlockFuel	K03	.last e	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1033:138	def:inferBlockFuel	K03	.last e	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1035:70	def:inferBlockFuel	K03	.lastBind _ t e	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1036:63	def:inferBlockFuel	K03	.lastBind _ t e	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1036:87	def:inferBlockFuel	K03	.lastBind _ t e	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1038:70	def:inferBlockFuel	K03	.lastDiscard e	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1043:101	def:inferBlockFuel	K03	.builderBind kind rest	inferBlockFuel	子への移動	p/0	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	env [env = Γ.extendNone]	facts [facts = Φ.map Pred.lift]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	1045:47	def:inferBlockFuel	K03	.builderBind kind rest	coerceBlock	生成・読取	p/0	K03：B_Subなら0、blockAsは委譲先	env [env = Γ.extendNone]	facts [facts = Φ.map Pred.lift]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	1045:78	def:inferBlockFuel	K03	.builderBind kind rest	coerceBlock	子への移動	p/0	K03：B_Subなら0、blockAsは委譲先	env [env = Γ.extendNone]	facts [facts = Φ.map Pred.lift]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	1045:192	def:inferBlockFuel	K03	.builderBind kind rest	coerceBlock	生成・読取	p/0	K03：B_Subなら0、blockAsは委譲先	env [env = Γ.extendNone]	facts [facts = Φ.map Pred.lift]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	1045:223	def:inferBlockFuel	K03	.builderBind kind rest	coerceBlock	子への移動	p/0	K03：B_Subなら0、blockAsは委譲先	env [env = Γ.extendNone]	facts [facts = Φ.map Pred.lift]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	1047:70	def:inferBlockFuel	K03	.bind _ t e rest	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1049:110	def:inferBlockFuel	K03	.bind _ t e rest	inferBlockFuel	子への移動	p/1	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	env [env = Γ.extend t]	facts [facts = Φ.map Pred.lift]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	1051:40	def:inferBlockFuel	K03	.bind _ t e rest	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1051:64	def:inferBlockFuel	K03	.bind _ t e rest	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1051:97	def:inferBlockFuel	K03	.bind _ t e rest	coerceBlock	生成・読取	p/1	K03：B_Subなら0、blockAsは委譲先	env [env = Γ.extend t]	facts [facts = Φ.map Pred.lift]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	1051:128	def:inferBlockFuel	K03	.bind _ t e rest	coerceBlock	子への移動	p/1	K03：B_Subなら0、blockAsは委譲先	env [env = Γ.extend t]	facts [facts = Φ.map Pred.lift]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	1051:246	def:inferBlockFuel	K03	.bind _ t e rest	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1051:270	def:inferBlockFuel	K03	.bind _ t e rest	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1051:308	def:inferBlockFuel	K03	.bind _ t e rest	coerceBlock	生成・読取	p/1	K03：B_Subなら0、blockAsは委譲先	env [env = Γ.extend t]	facts [facts = Φ.map Pred.lift]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	1051:339	def:inferBlockFuel	K03	.bind _ t e rest	coerceBlock	子への移動	p/1	K03：B_Subなら0、blockAsは委譲先	env [env = Γ.extend t]	facts [facts = Φ.map Pred.lift]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	1053:70	def:inferBlockFuel	K03	.discard e rest | .seq e rest	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1054:66	def:inferBlockFuel	K03	.discard e rest | .seq e rest	inferBlockFuel	子への移動	p/1	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	1059:14	def:inferBlockFuel	K03	.discard e rest | .seq e rest	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1059:38	def:inferBlockFuel	K03	.discard e rest | .seq e rest	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1059:76	def:inferBlockFuel	K03	.discard e rest | .seq e rest	coerceBlock	生成・読取	p/1	K03：B_Subなら0、blockAsは委譲先	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	1059:101	def:inferBlockFuel	K03	.discard e rest | .seq e rest	coerceBlock	子への移動	p/1	K03：B_Subなら0、blockAsは委譲先	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	1059:248	def:inferBlockFuel	K03	.discard e rest | .seq e rest	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1059:272	def:inferBlockFuel	K03	.discard e rest | .seq e rest	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1059:315	def:inferBlockFuel	K03	.discard e rest | .seq e rest	coerceBlock	生成・読取	p/1	K03：B_Subなら0、blockAsは委譲先	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	1059:340	def:inferBlockFuel	K03	.discard e rest | .seq e rest	coerceBlock	子への移動	p/1	K03：B_Subなら0、blockAsは委譲先	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	1061:70	def:inferBlockFuel	K03	.lastPat _ _ t e	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1062:62	def:inferBlockFuel	K03	.lastPat _ _ t e	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1062:86	def:inferBlockFuel	K03	.lastPat _ _ t e	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1065:70	def:inferBlockFuel	K03	.bindPat _ pat t e rest	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1068:47	def:inferBlockFuel	K03	.bindPat _ pat t e rest	inferBlockFuel	子への移動	p/1	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	env [env = bindParams Γ δ]	facts [facts = liftMany δ.length Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	1070:43	def:inferBlockFuel	K03	.bindPat _ pat t e rest	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1070:67	def:inferBlockFuel	K03	.bindPat _ pat t e rest	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1070:100	def:inferBlockFuel	K03	.bindPat _ pat t e rest	coerceBlock	生成・読取	p/1	K03：B_Subなら0、blockAsは委譲先	env [env = bindParams Γ δ]	facts [facts = liftMany δ.length Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	1070:131	def:inferBlockFuel	K03	.bindPat _ pat t e rest	coerceBlock	子への移動	p/1	K03：B_Subなら0、blockAsは委譲先	env [env = bindParams Γ δ]	facts [facts = liftMany δ.length Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	1070:266	def:inferBlockFuel	K03	.bindPat _ pat t e rest	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1070:290	def:inferBlockFuel	K03	.bindPat _ pat t e rest	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1070:328	def:inferBlockFuel	K03	.bindPat _ pat t e rest	coerceBlock	生成・読取	p/1	K03：B_Subなら0、blockAsは委譲先	env [env = bindParams Γ δ]	facts [facts = liftMany δ.length Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	1070:359	def:inferBlockFuel	K03	.bindPat _ pat t e rest	coerceBlock	子への移動	p/1	K03：B_Subなら0、blockAsは委譲先	env [env = bindParams Γ δ]	facts [facts = liftMany δ.length Φ]	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	1079:66	def:inferPipeFuel	K21	共通	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1080:59	def:inferPipeFuel	K21	共通	bindValue	内部証明の診断	p/0	対象外（内部診断で外部表を引かない）	Γ	Φ	交換行0（内部生成の診断）
+CheckOpenInfer	1084:73	def:inferPipeFuel	K21	.conCall c ts args	inferExprsFuel	子への移動	p/1	先頭p/0、後続p/1で各規則が割当	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1086:20	def:inferPipeFuel	K21	.conCall c ts args	valTysInfo	生成・読取	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ (sl.type :: ss.types)]	facts [facts = liftMany k Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckOpenInfer	1090:15	def:inferPipeFuel	K21	.conCall c ts args	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1090:39	def:inferPipeFuel	K21	.conCall c ts args	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1093:20	def:inferPipeFuel	K21	.conValue c ts _ _	valTysInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	(bindParams Γ [sl.type])	(liftMany 1 Φ)	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckOpenInfer	1100:77	def:inferPipeFuel	K21	.call f _ positions args / directCallee=some _	inferExprsFuel	子への移動	p/1	先頭p/0、後続p/1で各規則が割当	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1104:33	def:inferPipeFuel	K21	.call f _ positions args / directCallee=some _	valTelInfo	生成・読取	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ (sl.type :: ss.types)]	facts [facts = liftMany k Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckOpenInfer	1107:19	def:inferPipeFuel	K21	.call f _ positions args / directCallee=some _	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1107:43	def:inferPipeFuel	K21	.call f _ positions args / directCallee=some _	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1107:279	def:inferPipeFuel	K21	.call f _ positions args / directCallee=some _	inferLe	生成・読取	p/19	0	env [env = bindParams Γ (sl.type :: ss.types)]	facts [facts = liftMany k Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	1107:352	def:inferPipeFuel	K21	.call f _ positions args / directCallee=some _	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1107:376	def:inferPipeFuel	K21	.call f _ positions args / directCallee=some _	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1109:74	def:inferPipeFuel	K21	.call f _ positions args / directCallee=none	inferExprFuel	子への移動	p/1	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1111:77	def:inferPipeFuel	K21	.call f _ positions args / directCallee=none	inferExprsFuel	子への移動	p/2	先頭p/0、後続p/1で各規則が割当	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1114:33	def:inferPipeFuel	K21	.call f _ positions args / directCallee=none	valTelInfo	生成・読取	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ (sl.type :: .dependentFn t :: ss.types)]	facts [facts = liftMany k Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckOpenInfer	1117:19	def:inferPipeFuel	K21	.call f _ positions args / directCallee=none	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1117:43	def:inferPipeFuel	K21	.call f _ positions args / directCallee=none	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1117:84	def:inferPipeFuel	K21	.call f _ positions args / directCallee=none	coerceExpr	生成・読取	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1117:108	def:inferPipeFuel	K21	.call f _ positions args / directCallee=none	coerceExpr	子への移動	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1117:349	def:inferPipeFuel	K21	.call f _ positions args / directCallee=none	inferLe	生成・読取	p/19	0	env [env = bindParams Γ (sl.type :: .dependentFn t :: ss.types)]	facts [facts = liftMany k Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	1117:422	def:inferPipeFuel	K21	.call f _ positions args / directCallee=none	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1117:446	def:inferPipeFuel	K21	.call f _ positions args / directCallee=none	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1117:492	def:inferPipeFuel	K21	.call f _ positions args / directCallee=none	coerceExpr	生成・読取	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1117:516	def:inferPipeFuel	K21	.call f _ positions args / directCallee=none	coerceExpr	子への移動	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1123:33	def:inferPipeFuel	K21	rhs / directCallee=some _	valTelInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	env [env = bindParams Γ [sl.type]]	facts [facts = liftMany 1 Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckOpenInfer	1127:19	def:inferPipeFuel	K21	rhs / directCallee=some _	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1127:43	def:inferPipeFuel	K21	rhs / directCallee=some _	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1127:242	def:inferPipeFuel	K21	rhs / directCallee=some _	inferLe	生成・読取	p/19	0	env [env = bindParams Γ [sl.type]]	facts [facts = liftMany 1 Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	1127:315	def:inferPipeFuel	K21	rhs / directCallee=some _	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1127:339	def:inferPipeFuel	K21	rhs / directCallee=some _	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1129:74	def:inferPipeFuel	K21	rhs / directCallee=none	inferExprFuel	子への移動	p/1	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1132:33	def:inferPipeFuel	K21	rhs / directCallee=none	valTelInfo	生成・読取	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ [sl.type,.dependentFn t]]	facts [facts = liftMany 2 Φ]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckOpenInfer	1135:19	def:inferPipeFuel	K21	rhs / directCallee=none	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1135:43	def:inferPipeFuel	K21	rhs / directCallee=none	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1135:84	def:inferPipeFuel	K21	rhs / directCallee=none	coerceExpr	生成・読取	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1135:108	def:inferPipeFuel	K21	rhs / directCallee=none	coerceExpr	子への移動	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1135:314	def:inferPipeFuel	K21	rhs / directCallee=none	inferLe	生成・読取	p/19	0	env [env = bindParams Γ [sl.type,.dependentFn t]]	facts [facts = liftMany 2 Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	1135:387	def:inferPipeFuel	K21	rhs / directCallee=none	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1135:411	def:inferPipeFuel	K21	rhs / directCallee=none	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1135:457	def:inferPipeFuel	K21	rhs / directCallee=none	coerceExpr	生成・読取	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1135:481	def:inferPipeFuel	K21	rhs / directCallee=none	coerceExpr	子への移動	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1148:22	def:inferPartialFuel	K21	定義本体	inferFixedFuel	子への移動	p/(直接なら0、間接なら1)	開始indexなし。委譲先が割当	gh (= hideConts Γ) [gh = hideConts Γ]	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1156:105	def:inferPartialFuel	K21	定義本体	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	gh [gh = hideConts Γ]	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1163:24	def:inferPartialFuel	K21	定義本体	valTelInfo	生成・読取	直接はp、間接はp/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams (bindParams gh ps) (as.map (Ty.shiftV m 0))]	facts [facts = liftMany n (liftMany m Φ)]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckOpenInfer	1166:158	def:inferPartialFuel	K21	定義本体	inferLe	生成・読取	p/19	0	env [env = bindParams (bindParams gh ps) (as.map (Ty.shiftV m 0))]	facts [facts = liftMany n (liftMany m Φ)]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	1167:143	def:inferPartialFuel	K21	定義本体	inferLe	生成・読取	p/19	0	env [env = bindParams (bindParams gh ps) (as.map (Ty.shiftV m 0))]	facts [facts = liftMany n (liftMany m Φ)]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	1171:24	def:inferPartialFuel	K21	定義本体	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	gh [gh = hideConts Γ]	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1171:49	def:inferPartialFuel	K21	定義本体	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	gh [gh = hideConts Γ]	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1187:77	def:inferPartialConFuel	K21	定義本体	inferFixedFuel	子への移動	p/0	式p/0、残りはHoleArgsの規則で割当	(hideConts Γ)	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1191:16	def:inferPartialConFuel	K21	定義本体	valTysInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	env [env = bindParams (bindParams (hideConts Γ) ps) (ss.types.map (Ty.shiftV m 0))]	facts [facts = liftMany n (liftMany m Φ)]	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckOpenInfer	1194:105	def:inferPartialConFuel	K21	定義本体	inferLe	生成・読取	p/19	0	env [env = bindParams (bindParams (hideConts Γ) ps) (ss.types.map (Ty.shiftV m 0))]	facts [facts = liftMany n (liftMany m Φ)]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	1204:70	def:inferDieFuel	K22	.tryResultDie t ok err dict showMethod exit source message	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1214:28	def:inferDieFuel	K22	.tryResultDie t ok err dict showMethod exit source message	valTelInfo	生成・読取	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	gsEnv [gsEnv = bindParams Γ ([st,e1] ++ (if message.isSome then [.base .string] else []))]	(liftMany k Φ)	Argument{call,index}（表示用と終了用を別の来歴として保持。鍵の衝突候補）
+CheckOpenInfer	1215:28	def:inferDieFuel	K22	.tryResultDie t ok err dict showMethod exit source message	valTelInfo	生成・読取	p/23	値は列の根/2^i/1の0、型は列の根/2^i/3の0	gxEnv [gxEnv = bindParams Γ ([st,e1,.base .string] ++ (if message.isSome then [.base .string] else []))]	(liftMany (k+1) Φ)	Argument{call,index}（表示用と終了用を別の来歴として保持。鍵の衝突候補）
+CheckOpenInfer	1218:33	def:inferDieFuel	K22	.tryResultDie t ok err dict showMethod exit source message	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1218:57	def:inferDieFuel	K22	.tryResultDie t ok err dict showMethod exit source message	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1222:89	def:inferDieFuel	K22	.tryResultDie t ok err dict showMethod exit source message / message=some	inferExprFuel	子への移動	p/1	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	(hideConts Γ)	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1223:41	def:inferDieFuel	K22	.tryResultDie t ok err dict showMethod exit source message / message=some	coerceExpr	生成・読取	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	(hideConts Γ)	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1223:77	def:inferDieFuel	K22	.tryResultDie t ok err dict showMethod exit source message / message=some	coerceExpr	子への移動	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	(hideConts Γ)	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1225:108	def:inferDieFuel	K22	.tryResultDie t ok err dict showMethod exit source message	inferLe	生成・読取	p/19	0	gsEnv [gsEnv = bindParams Γ ([st,e1] ++ (if message.isSome then [.base .string] else []))]	(liftMany k Φ)	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	1225:186	def:inferDieFuel	K22	.tryResultDie t ok err dict showMethod exit source message	inferLe	生成・読取	p/25	1	gxEnv [gxEnv = bindParams Γ ([st,e1,.base .string] ++ (if message.isSome then [.base .string] else []))]	(liftMany (k+1) Φ)	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	1225:228	def:inferDieFuel	K22	.tryResultDie t ok err dict showMethod exit source message	inferLe	子への移動	p/25	1	gxEnv [gxEnv = bindParams Γ ([st,e1,.base .string] ++ (if message.isSome then [.base .string] else []))]	(liftMany (k+1) Φ)	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	1227:70	def:inferDieFuel	K22	.tryOptionDie t someCon noneCon exit source message	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1234:28	def:inferDieFuel	K22	.tryOptionDie t someCon noneCon exit source message	valTelInfo	生成・読取	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ ([st,.base .string] ++ (if message.isSome then [.base .string] else []))]	facts [facts = liftMany k Φ]	Argument{call,index}（表示用と終了用を別の来歴として保持。鍵の衝突候補）
+CheckOpenInfer	1236:33	def:inferDieFuel	K22	.tryOptionDie t someCon noneCon exit source message	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1236:57	def:inferDieFuel	K22	.tryOptionDie t someCon noneCon exit source message	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1240:89	def:inferDieFuel	K22	.tryOptionDie t someCon noneCon exit source message / message=some	inferExprFuel	子への移動	p/1	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	(hideConts Γ)	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1241:41	def:inferDieFuel	K22	.tryOptionDie t someCon noneCon exit source message / message=some	coerceExpr	生成・読取	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	(hideConts Γ)	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1241:77	def:inferDieFuel	K22	.tryOptionDie t someCon noneCon exit source message / message=some	coerceExpr	子への移動	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	(hideConts Γ)	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1243:105	def:inferDieFuel	K22	.tryOptionDie t someCon noneCon exit source message	inferLe	生成・読取	p/19	0	env [env = bindParams Γ ([st,.base .string] ++ (if message.isSome then [.base .string] else []))]	facts [facts = liftMany k Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	1254:70	def:inferSpreadFuel	K21	共通	inferExprsFuel	子への移動	p/0	先頭p/0、後続p/1で各規則が割当	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1255:66	def:inferSpreadFuel	K21	共通	inferExprFuel	子への移動	p/1	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1256:70	def:inferSpreadFuel	K21	共通	inferExprsFuel	子への移動	p/2	先頭p/0、後続p/1で各規則が割当	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1264:22	def:inferSpreadFuel	K21	共通 / [],[]	valTysInfo	生成・読取	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ (sb.types ++ ss.type :: sa.types)]	facts [facts = liftMany k Φ]	Argument{call,index}（Spreadの合成呼出し別。前置・展開・後置を元の式へ対応）
+CheckOpenInfer	1267:29	def:inferSpreadFuel	K21	共通 / [], _::_	valTelInfo	生成・読取	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ (sb.types ++ ss.type :: sa.types)]	facts [facts = liftMany k Φ]	Argument{call,index}（Spreadの合成呼出し別。前置・展開・後置を元の式へ対応）
+CheckOpenInfer	1270:76	def:inferSpreadFuel	K21	共通 / [], _::_	inferLe	生成・読取	p/19	0	env [env = bindParams Γ (sb.types ++ ss.type :: sa.types)]	facts [facts = liftMany k Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	1272:29	def:inferSpreadFuel	K21	共通 / _::_,[]	valTelInfo	生成・読取	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ (sb.types ++ ss.type :: sa.types)]	facts [facts = liftMany k Φ]	Argument{call,index}（Spreadの合成呼出し別。前置・展開・後置を元の式へ対応）
+CheckOpenInfer	1275:76	def:inferSpreadFuel	K21	共通 / _::_,[]	inferLe	生成・読取	p/19	0	env [env = bindParams Γ (sb.types ++ ss.type :: sa.types)]	facts [facts = liftMany k Φ]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	1277:29	def:inferSpreadFuel	K21	共通 / _::_,_::_	valTelInfo	生成・読取	p/22	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env [env = bindParams Γ (sb.types ++ ss.type :: sa.types)]	facts [facts = liftMany k Φ]	Argument{call,index}（Spreadの合成呼出し別。前置・展開・後置を元の式へ対応）
+CheckOpenInfer	1280:32	def:inferSpreadFuel	K21	共通 / _::_,_::_	valTelInfo	生成・読取	p/23	値は列の根/2^i/1の0、型は列の根/2^i/3の0	env' [env' = env.extend r]	facts' [facts' = facts.map Pred.lift]	Argument{call,index}（Spreadの合成呼出し別。前置・展開・後置を元の式へ対応）
+CheckOpenInfer	1283:87	def:inferSpreadFuel	K21	共通 / _::_,_::_	inferLe	生成・読取	p/19	0	env' [env' = env.extend r]	facts' [facts' = facts.map Pred.lift]	Expression(NodeId), route=Type, leaf（型伸張。同じ元式から引数・合流を分ける）
+CheckOpenInfer	1286:23	def:inferSpreadFuel	K21	共通	coerceExpr	生成・読取	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1286:47	def:inferSpreadFuel	K21	共通	coerceExpr	子への移動	p/1	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1295:70	def:inferInterpolationFuel	K23	共通	inferExprsFuel	子への移動	p/0	先頭p/0、後続p/1で各規則が割当	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1298:10	def:inferInterpolationFuel	K23	部品の列	inferInterpPartsFuel	子への移動	p/24	開始indexなし。下位はK23/K10	bindParams Γ as	liftMany k Φ	補間部品の Argument と結果
+CheckOpenInfer	1300:69	def:inferInterpolationFuel	K23	共通	inferExprsExpectedFuel	子への移動	p/0	式p/0のK04、残りp/1	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1312:70	def:inferExprsExpectedFuel	K23	.cons e es,a::as	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1313:72	def:inferExprsExpectedFuel	K23	.cons e es,a::as	inferExprsExpectedFuel	子への移動	p/1	式p/0のK04、残りp/1	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1314:40	def:inferExprsExpectedFuel	K23	.cons e es,a::as	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1314:64	def:inferExprsExpectedFuel	K23	.cons e es,a::as	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1325:64	def:inferInterpPartsFuel	K23	[]	inferJoinParts	子への移動	p/0	一値K10、多値はp/0の結合	Γ	Φ	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckOpenInfer	1328:75	def:inferInterpPartsFuel	K23	.text text :: ps	inferInterpPartsFuel	子への移動	p/0	変換ではK10、残りp/0	Γ	Φ	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckOpenInfer	1333:75	def:inferInterpPartsFuel	K23	.stringExpr :: ps	inferInterpPartsFuel	子への移動	p/0	変換ではK10、残りp/0	Γ	Φ	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckOpenInfer	1340:27	def:inferInterpPartsFuel	K23	.converted _ :: ps | .formatted _ _ :: ps	valTelInfo	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	Γ	Φ	Argument{call,index}（補間の変換又は連結の呼出し別、実値列）
+CheckOpenInfer	1342:108	def:inferInterpPartsFuel	K23	.converted _ :: ps | .formatted _ _ :: ps	inferInterpPartsFuel	子への移動	p/0	変換ではK10、残りp/0	(Γ.extend r)	(Φ.map Pred.lift)	元の規則のExpression/Bodyを保持し委譲先のSiteを使う
+CheckOpenInfer	1356:63	def:inferBlockExpectedFuel	K03	.last e	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1357:48	def:inferBlockExpectedFuel	K03	.last e	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1357:72	def:inferBlockExpectedFuel	K03	.last e	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1359:68	def:inferBlockExpectedFuel	K03	.bind _ t e rest	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1361:38	def:inferBlockExpectedFuel	K03	.bind _ t e rest	inferBlockExpectedFuel	子への移動	p/1	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	(Γ.extend t)	(Φ.map Pred.lift)	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	1362:48	def:inferBlockExpectedFuel	K03	.bind _ t e rest	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1362:72	def:inferBlockExpectedFuel	K03	.bind _ t e rest	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1364:68	def:inferBlockExpectedFuel	K03	.discard e rest | .seq e rest	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1365:72	def:inferBlockExpectedFuel	K03	.discard e rest | .seq e rest	inferBlockExpectedFuel	子への移動	p/1	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	1369:13	def:inferBlockExpectedFuel	K03	.discard e rest | .seq e rest	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1369:37	def:inferBlockExpectedFuel	K03	.discard e rest | .seq e rest	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1372:71	def:inferBlockExpectedFuel	K03	.builderBind kind rest	inferBlockExpectedFuel	子への移動	p/0	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	Γ.extendNone	(Φ.map Pred.lift)	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	1377:68	def:inferBlockExpectedFuel	K03	.bindPat _ pat t e rest	inferExprFuel	子への移動	p/0	開始indexなし（式の推論）。値導入・結果のLeは0、実引数はK10、枝の事実と合流はK15/K16	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1379:45	def:inferBlockExpectedFuel	K03	.bindPat _ pat t e rest	inferBlockExpectedFuel	子への移動	p/1	開始indexなし（本体の推論）。B_SubのLeは0、末尾の式はK04/各構成子	(bindParams Γ δ)	(liftMany δ.length Φ)	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckOpenInfer	1380:51	def:inferBlockExpectedFuel	K03	.bindPat _ pat t e rest	coerceExpr	生成・読取	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1380:75	def:inferBlockExpectedFuel	K03	.bindPat _ pat t e rest	coerceExpr	子への移動	p/0	K04：値の導入pの0、芯・seed・型だけの比較はp/20の0	Γ	Φ	Expression(NodeId)（この子の元式）→委譲先のSite。値導入と型伸張を分ける
+CheckOpenInfer	1383:15	def:inferBlockExpectedFuel	K03	body	coerceBlock	生成・読取	p	K03：B_Subなら0、blockAsは委譲先	Γ	Φ	Body{owner,last}（現在の本体、別本体を開く規則ではその所有者）→委譲先のSite
+CheckInferCertificates	27:5	def:logicProof	K26	定義本体	logicProof	生成・読取	p	index を保持	対象外	前提列	呼出元のC2 Siteとroute・leafを保持。ここでSiteを作らない
+CheckInferCertificates	29:42	def:logicProof	K26	定義本体	certs.logic	生成・読取	p	index を保持	対象外	Φ（照会の前提列）	呼出元のC2 Siteとroute・leafを保持。ここでSiteを作らない
+CheckInferCertificates	108:15	def:leFuel	K05	共通	leFuel	生成・読取	p	index を保持	Γ	Φ	呼出元のSite、route=Type、leaf（芯と外層を区別）
+CheckInferCertificates	117:20	def:leFuel	K05	.refined x p, .refined y r	leFuel	生成・読取	p/0	0	Γ	Φ	呼出元のSite、route=Type、leaf（芯と外層を区別）
+CheckInferCertificates	117:40	def:leFuel	K05	.refined x p, .refined y r	leFuel	子への移動	p/0	0	Γ	Φ	呼出元のSite、route=Type、leaf（芯と外層を区別）
+CheckInferCertificates	119:14	def:leFuel	K05	.refined x p, .refined y r	logicProof	生成・読取	p	index を保持	Γ（述語の値の束縛は assumptions で追加）	(p :: assumptions Γ Φ x)	呼出元のSite、route=Type、leaf（芯と外層を区別）
+CheckInferCertificates	121:33	def:leFuel	K05	.refined x p, b	leFuel	生成・読取	p/0	0	Γ	Φ	呼出元のSite、route=Type、leaf（芯と外層を区別）
+CheckInferCertificates	121:53	def:leFuel	K05	.refined x p, b	leFuel	子への移動	p/0	0	Γ	Φ	呼出元のSite、route=Type、leaf（芯と外層を区別）
+CheckInferCertificates	124:19	def:leFuel	K05	a, .refined y r	leFuel	生成・読取	p/0	0	Γ	Φ	呼出元のSite、route=Type、leaf（芯と外層を区別）
+CheckInferCertificates	124:39	def:leFuel	K05	a, .refined y r	leFuel	子への移動	p/0	0	Γ	Φ	呼出元のSite、route=Type、leaf（芯と外層を区別）
+CheckInferCertificates	126:30	def:leFuel	K05	a, .refined y r	logicProof	生成・読取	p	index を保持	Γ（述語の値の束縛は assumptions で追加）	(assumptions Γ Φ y)	呼出元のSite、route=Type、leaf（芯と外層を区別）
+CheckInferCertificates	127:36	def:leFuel	K06	.list x, .list y	leFuel	生成・読取	p	index を保持	Γ	Φ	呼出元のSite、route=Type、leaf（List/Lazy/Mapの値で同じ葉番号）
+CheckInferCertificates	129:36	def:leFuel	K06	.lazy x, .lazy y	leFuel	生成・読取	p	index を保持	Γ	Φ	呼出元のSite、route=Type、leaf（List/Lazy/Mapの値で同じ葉番号）
+CheckInferCertificates	133:34	def:leFuel	K06	.map k x, .map l y	leFuel	生成・読取	p	index を保持	Γ	Φ	呼出元のSite、route=Type、leaf（List/Lazy/Mapの値で同じ葉番号）
+CheckInferCertificates	144:22	def:leFuel	K05	.data d xs, .data e ys	argumentsFuel	生成・読取	p	index を保持	Γ	Φ	呼出元のSite、route=Type、leaf（芯と外層を区別）
+CheckInferCertificates	150:16	def:leFuel	K05	.fn ns ps r e, .fn ms qs t f	functionFuel	生成・読取	p	index を保持	Γ	Φ	呼出元のSite、route=Type、leaf（芯と外層を区別）
+CheckInferCertificates	154:43	def:leFuel	K05	.dependentFn t, .dependentFn u	functionFuel	生成・読取	p	index を保持	Γ	Φ	呼出元のSite、route=Type、leaf（芯と外層を区別）
+CheckInferCertificates	156:42	def:leFuel	K05	.fn ns ps r e, .dependentFn t	functionFuel	生成・読取	p	index を保持	Γ	Φ	呼出元のSite、route=Type、leaf（芯と外層を区別）
+CheckInferCertificates	159:42	def:leFuel	K05	.dependentFn t, .fn ns ps r e	functionFuel	生成・読取	p	index を保持	Γ	Φ	呼出元のSite、route=Type、leaf（芯と外層を区別）
+CheckInferCertificates	165:15	def:functionFuel	K07	共通	functionFuel	生成・読取	p	index を保持	Γ	Φ	呼出元のSite、route=Type、leaf（引数は逆向き・結果は順方向）
+CheckInferCertificates	170:13	def:functionFuel	K07	n+1, a, b, t, u, h	telescopeFuel	生成・読取	p	index を保持	Γ	Φ	呼出元のSite、route=Type、leaf（引数は逆向き・結果は順方向）
+CheckInferCertificates	177:15	def:telescopeFuel	K07	共通	telescopeFuel	生成・読取	p	index を保持	Γ	Φ	呼出元のSite、route=Type、leaf（引数は逆向き・結果は順方向）
+CheckInferCertificates	181:52	def:telescopeFuel	K07	n+1, .done a e, .done b f, h	leFuel	生成・読取	p	index を保持	Γ	Φ	呼出元のSite、route=Type、leaf（引数は逆向き・結果は順方向）
+CheckInferCertificates	185:20	def:telescopeFuel	K07	n+1, .param name a rest, .param other b tail, h	telescopeFuel	生成・読取	p/1	0	(Γ.extend b)	(Φ.map Pred.lift)	呼出元のSite、route=Type、leaf（引数は逆向き・結果は順方向）
+CheckInferCertificates	185:74	def:telescopeFuel	K07	n+1, .param name a rest, .param other b tail, h	telescopeFuel	子への移動	p/1	0	(Γ.extend b)	(Φ.map Pred.lift)	呼出元のSite、route=Type、leaf（引数は逆向き・結果は順方向）
+CheckInferCertificates	187:30	def:telescopeFuel	K07	n+1, .param name a rest, .param other b tail, h	leFuel	生成・読取	p/0	index を保持	Γ	Φ	呼出元のSite、route=Type、leaf（引数は逆向き・結果は順方向）
+CheckInferCertificates	187:50	def:telescopeFuel	K07	n+1, .param name a rest, .param other b tail, h	leFuel	子への移動	p/0	index を保持	Γ	Φ	呼出元のSite、route=Type、leaf（引数は逆向き・結果は順方向）
+CheckInferCertificates	193:15	def:argumentsFuel	K08	共通	argumentsFuel	生成・読取	p	index を保持	Γ	Φ	呼出元のSite、route=Type、leaf（準備したdataの変性と実引数位置）
+CheckInferCertificates	199:21	def:argumentsFuel	K08	n+1, .covariant :: ks, a :: as, b :: bs, h	leFuel	生成・読取	p/0	index を保持	Γ	Φ	呼出元のSite、route=Type、leaf（準備したdataの変性と実引数位置）
+CheckInferCertificates	199:41	def:argumentsFuel	K08	n+1, .covariant :: ks, a :: as, b :: bs, h	leFuel	子への移動	p/0	index を保持	Γ	Φ	呼出元のSite、route=Type、leaf（準備したdataの変性と実引数位置）
+CheckInferCertificates	201:12	def:argumentsFuel	K08	n+1, .covariant :: ks, a :: as, b :: bs, h	argumentsFuel	生成・読取	p/1	0	Γ	Φ	呼出元のSite、route=Type、leaf（準備したdataの変性と実引数位置）
+CheckInferCertificates	201:39	def:argumentsFuel	K08	n+1, .covariant :: ks, a :: as, b :: bs, h	argumentsFuel	子への移動	p/1	0	Γ	Φ	呼出元のSite、route=Type、leaf（準備したdataの変性と実引数位置）
+CheckInferCertificates	204:25	def:argumentsFuel	K08	n+1, .contravariant :: ks, a :: as, b :: bs, h	leFuel	生成・読取	p/0	index を保持	Γ	Φ	呼出元のSite、route=Type、leaf（準備したdataの変性と実引数位置）
+CheckInferCertificates	204:45	def:argumentsFuel	K08	n+1, .contravariant :: ks, a :: as, b :: bs, h	leFuel	子への移動	p/0	index を保持	Γ	Φ	呼出元のSite、route=Type、leaf（準備したdataの変性と実引数位置）
+CheckInferCertificates	206:12	def:argumentsFuel	K08	n+1, .contravariant :: ks, a :: as, b :: bs, h	argumentsFuel	生成・読取	p/1	0	Γ	Φ	呼出元のSite、route=Type、leaf（準備したdataの変性と実引数位置）
+CheckInferCertificates	206:39	def:argumentsFuel	K08	n+1, .contravariant :: ks, a :: as, b :: bs, h	argumentsFuel	子への移動	p/1	0	Γ	Φ	呼出元のSite、route=Type、leaf（準備したdataの変性と実引数位置）
+CheckInferCertificates	209:25	def:argumentsFuel	K08	n+1, .invariant :: ks, a :: as, b :: bs, h	argumentsFuel	生成・読取	p/1	0	Γ	Φ	呼出元のSite、route=Type、leaf（準備したdataの変性と実引数位置）
+CheckInferCertificates	209:52	def:argumentsFuel	K08	n+1, .invariant :: ks, a :: as, b :: bs, h	argumentsFuel	子への移動	p/1	0	Γ	Φ	呼出元のSite、route=Type、leaf（準備したdataの変性と実引数位置）
+CheckInferCertificates	217:5	def:inferLe	K05	定義本体	inferLe	生成・読取	p	index を保持	Γ	Φ	呼出元のSite、route=Type、leaf（芯と外層を区別）
+CheckInferCertificates	219:3	def:inferLe	K05	定義本体	leFuel	生成・読取	p	index を保持	Γ	Φ	呼出元のSite、route=Type、leaf（芯と外層を区別）
+CheckInferCertificates	246:46	theorem:binaryQueries_child	T	定義本体	path ++	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckInferCertificates	256:55	theorem:binaryQueries_proof	T	定義本体	logicProof	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckInferCertificates	260:32	theorem:binaryQueries_proof	T	定義本体	logicProof	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckInferCertificates	264:51	theorem:fuel_binary_queries	T	定義本体	leFuel	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckInferCertificates	266:19	theorem:fuel_binary_queries	T	定義本体	functionFuel	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckInferCertificates	267:25	theorem:fuel_binary_queries	T	定義本体	telescopeFuel	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckInferCertificates	270:30	theorem:fuel_binary_queries	T	定義本体	argumentsFuel	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckInferCertificates	282:11	theorem:fuel_binary_queries	T	定義本体	leFuel	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckInferCertificates	312:11	theorem:fuel_binary_queries	T	定義本体	functionFuel	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckInferCertificates	320:28	theorem:fuel_binary_queries	T	定義本体	telescopeFuel	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckInferCertificates	336:46	theorem:fuel_binary_queries	T	定義本体	argumentsFuel	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckInferCertificates	339:22	theorem:fuel_binary_queries	T	定義本体	argumentsFuel	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckInferCertificates	341:30	theorem:fuel_binary_queries	T	定義本体	argumentsFuel	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckInferCertificates	350:39	theorem:inferLe_binary_queries	T	定義本体	inferLe	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckInferCertificates	367:36	def:inferDict	K12	共通	inferDicts	形成・独立検査	p/0	対象外（形成の位置）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckInferCertificates	370:51	def:inferDict	K12	共通	inferDict	形成・独立検査	p/0	対象外（形成の位置）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckInferCertificates	379:39	def:inferDicts	K12	共通	inferDict	形成・独立検査	p/0	対象外（形成の位置）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckInferCertificates	380:36	def:inferDicts	K12	共通	inferDicts	形成・独立検査	p/1	対象外（形成の位置）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckInferCertificates	425:60	def:inferArg	K09	.refined base p	inferArg	子への移動	p/0	値の篩は0、入れ子はK09	Γ	Φ	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInferCertificates	429:12	def:inferArg	K09	.refined base p	logicProof	生成・読取	p	0	Γ	(Γ.facts ++ Φ)	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInferCertificates	440:51	def:inferArg	K09	_ / .list vs	inferElems	子への移動	p/0	要素の値0・型1、残りp/1	Γ	Φ	ListElement{list,index}（値の列。要素の導入・包含を分離）
+CheckInferCertificates	454:49	def:inferElems	K09	v :: vs, a	inferElems	子への移動	p/1	各要素の値は子0の0、型は子2の1。残りは子1	Γ	Φ	ListElement{list,index}（値の列。要素の導入・包含を分離）
+CheckInferCertificates	455:24	def:inferElems	K09	v :: vs, a	inferLe	生成・読取	p/2	1（型の芯、依存列と型引数の残りではK05/K07/K08の番号を適用）	Γ	Φ	ListElement{list,index}（値の列。要素の導入・包含を分離）
+CheckInferCertificates	465:5	def:argumentObligation	K10	定義本体	argumentObligation	子への移動	p/3	0（型の部分型）	対象外	対象外	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInferCertificates	465:56	def:argumentObligation	K10	定義本体	argumentObligation	子への移動	p/3	0（型の部分型）	対象外	対象外	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInferCertificates	468:5	def:inferValsTys	K10	共通	inferValsTys	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	Γ	Φ	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInferCertificates	472:49	def:inferValsTys	K10	v :: vs, a :: as	inferArg	子への移動	p/1	値の篩は0、入れ子はK09	Γ	Φ	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInferCertificates	473:16	def:inferValsTys	K10	v :: vs, a :: as	inferValsTys	生成・読取	p/2	値p/2^i/1で0、型p/2^i/3で0	Γ	Φ	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInferCertificates	473:49	def:inferValsTys	K10	v :: vs, a :: as	inferValsTys	子への移動	p/2	値p/2^i/1で0、型p/2^i/3で0	Γ	Φ	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInferCertificates	474:22	def:inferValsTys	K10	v :: vs, a :: as	inferLe	生成・読取	p/3	0	Γ	Φ	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInferCertificates	474:43	def:inferValsTys	K10	v :: vs, a :: as	argumentObligation	子への移動	p/3	0（呼出元の部分型）	Γ	Φ	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInferCertificates	478:5	def:inferValsTel	K10	共通	inferValsTel	生成・読取	p	値p/2^i/1で0、型p/2^i/3で0	Γ	Φ	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInferCertificates	482:49	def:inferValsTel	K10	v :: vs, .param _ a rest	inferArg	子への移動	p/1	値の篩は0、入れ子はK09	Γ	Φ	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInferCertificates	483:24	def:inferValsTel	K10	v :: vs, .param _ a rest	inferValsTel	生成・読取	p/2	値p/2^i/1で0、型p/2^i/3で0	Γ	Φ	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInferCertificates	483:57	def:inferValsTel	K10	v :: vs, .param _ a rest	inferValsTel	子への移動	p/2	値p/2^i/1で0、型p/2^i/3で0	Γ	Φ	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInferCertificates	485:28	def:inferValsTel	K10	v :: vs, .param _ a rest	inferLe	生成・読取	p/3	0	Γ	Φ	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInferCertificates	485:49	def:inferValsTel	K10	v :: vs, .param _ a rest	argumentObligation	子への移動	p/3	0（呼出元の部分型）	Γ	Φ	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInferCertificates	489:5	def:argumentValuePath	K10	定義本体	argumentValuePath	子への移動	p/2^i/1	0（値の篩）	対象外	対象外	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInferCertificates	489:65	def:argumentValuePath	K10	定義本体	argumentValuePath	子への移動	p/2^i/1	0（値の篩）	対象外	対象外	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInferCertificates	492:5	def:argumentObligationPath	K10	定義本体	argumentObligationPath	子への移動	p/2^i/3	0（型の部分型）	対象外	対象外	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInferCertificates	493:3	def:argumentObligationPath	K10	定義本体	argumentObligation	子への移動	p/2^i/3	0（型の部分型）	対象外	対象外	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInferCertificates	493:23	def:argumentObligationPath	K10	定義本体	argumentObligationPath	子への移動	p/2^i/3	0（型の部分型）	対象外	対象外	Argument{call,index}（Leanの実値列。辞書・名前順・穴・パイプを含む）
+CheckInferCertificates	517:5	theorem:argumentObligation_tail	T	定義本体	argumentObligationPath	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckInferCertificates	517:42	theorem:argumentObligation_tail	T	定義本体	path ++	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckInferCertificates	518:14	theorem:argumentObligation_tail	T	定義本体	argumentObligationPath	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckInferCertificates	518:38	theorem:argumentObligation_tail	T	定義本体	argumentObligation	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckInferCertificates	522:5	theorem:argumentObligation_ne_value	T	定義本体	argumentObligationPath	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckInferCertificates	522:42	theorem:argumentObligation_ne_value	T	定義本体	argumentValuePath	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckInferCertificates	525:14	theorem:argumentObligation_ne_value	T	定義本体	argumentValuePath	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckInferCertificates	530:5	theorem:argumentObligation_injective	T	定義本体	argumentObligationPath	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckInferCertificates	530:42	theorem:argumentObligation_injective	T	定義本体	argumentObligationPath	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckInferCertificates	538:33	theorem:argumentObligation_ne_child	T	定義本体	argumentObligationPath	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckInferCertificates	538:70	theorem:argumentObligation_ne_child	T	定義本体	path ++	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckInferCertificates	554:37	theorem:argumentObligation_ne_binary	T	定義本体	argumentObligationPath	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckInferCertificates	554:74	theorem:argumentObligation_ne_binary	T	定義本体	path ++	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckInferCertificates	570:12	theorem:recordCertificate_ne_coercion	T	定義本体	path ++	補題・重複照合	対象外（役割の位置の補題）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckInferCertificates	583:5	theorem:argumentLists_ne	T	定義本体	path ++	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckInferCertificates	583:27	theorem:argumentLists_ne	T	定義本体	path ++	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckInferCertificates	590:5	theorem:reverseJoin_ne_forward	T	定義本体	path ++	補題・重複照合	対象外（役割の位置の補題）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckInferCertificates	590:29	theorem:reverseJoin_ne_forward	T	定義本体	path ++	補題・重複照合	対象外（役割の位置の補題）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckInferCertificates	602:5	def:factIndex	K15	定義本体	factIndex	子への移動	p を保持（位置に依存しない）	1 + (if value then 0 else outer + max width 1) + i	対象外	対象外	BranchFact{condition,truth,index=i}（外側の事実を含む採否前の位置）
+CheckInferCertificates	607:5	theorem:factIndex_ne_zero	T	定義本体	factIndex	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckInferCertificates	608:14	theorem:factIndex_ne_zero	T	定義本体	factIndex	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckInferCertificates	612:10	theorem:factIndex_injective	T	定義本体	factIndex	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckInferCertificates	612:42	theorem:factIndex_injective	T	定義本体	factIndex	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckInferCertificates	613:14	theorem:factIndex_injective	T	定義本体	factIndex	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckInferCertificates	618:5	theorem:factIndex_true_ne_false	T	定義本体	factIndex	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckInferCertificates	618:36	theorem:factIndex_true_ne_false	T	定義本体	factIndex	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckInferCertificates	619:14	theorem:factIndex_true_ne_false	T	定義本体	factIndex	補題・重複照合	対象外（証拠の言明・照合）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理又は既存の拒否の再照合）
+CheckInferCertificates	623:5	theorem:factIndex_candidate_true_ne_false	T	定義本体	factIndex	補題・重複照合	対象外（役割の位置の補題）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckInferCertificates	623:46	theorem:factIndex_candidate_true_ne_false	T	定義本体	factIndex	補題・重複照合	対象外（役割の位置の補題）	対象外（実入口で割当済み）	対象外	対象外	交換行0（定理）
+CheckArguments	100:55	def:dict	K25	共通	CheckFormation.annotations	形成・独立検査	p/0	対象外（形成の位置）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckArguments	104:41	def:dict	K25	共通	dicts	形成・独立検査	p/1	対象外（既成案内の独立検査）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckArguments	105:61	def:dict	K25	共通	CheckFormation.annotation	形成・独立検査	p/2	対象外（形成の位置）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckArguments	109:32	def:dict	K25	共通	dict	形成・独立検査	p/0	対象外（既成案内の独立検査）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckArguments	110:81	def:dict	K25	共通	CheckFormation.annotation	形成・独立検査	p/1	対象外（形成の位置）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckArguments	116:56	def:dicts	K25	共通	dict	形成・独立検査	p/0	対象外（既成案内の独立検査）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckArguments	117:30	def:dicts	K25	共通	dicts	形成・独立検査	p/1	対象外（既成案内の独立検査）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckArguments	395:43	def:arg	K25	.list vs, .list a, .list gs	elems	形成・独立検査	p/0	対象外（既成案内の独立検査）	Γ	Φ	交換行0（形成又は既成案内の独立検査）
+CheckArguments	399:44	def:arg	K25	v, a, .refine b p sort proof g	arg	形成・独立検査	p/0	対象外（既成案内の独立検査）	Γ	Φ	交換行0（形成又は既成案内の独立検査）
+CheckArguments	404:62	def:arg	K25	v, a, .refine b p sort proof g	CheckFormation.annotation	形成・独立検査	p/1	対象外（形成の位置）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckArguments	405:74	def:arg	K25	v, a, .refine b p sort proof g	CheckFormation.declaredPred	形成・独立検査	p/2	対象外（形成の位置）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckArguments	411:70	def:elems	K25	共通	arg	形成・独立検査	p/0	対象外（既成案内の独立検査）	Γ	Φ	交換行0（形成又は既成案内の独立検査）
+CheckArguments	412:100	def:elems	K25	共通	elems	形成・独立検査	p/1	対象外（既成案内の独立検査）	Γ	Φ	交換行0（形成又は既成案内の独立検査）
+CheckArguments	506:82	def:valsTys	K25	v :: vs, a :: as, .mk b g c :: gs	CheckFormation.annotation	形成・独立検査	p/0	対象外（形成の位置）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckArguments	507:40	def:valsTys	K25	v :: vs, a :: as, .mk b g c :: gs	arg	形成・独立検査	p/1	対象外（既成案内の独立検査）	Γ	Φ	交換行0（形成又は既成案内の独立検査）
+CheckArguments	509:47	def:valsTys	K25	v :: vs, a :: as, .mk b g c :: gs	valsTys	形成・独立検査	p/2	対象外（既成案内の独立検査）	Γ	Φ	交換行0（形成又は既成案内の独立検査）
+CheckArguments	542:47	def:valsTel	K25	v :: vs, .param _ a rest, r, e, .mk b g c :: gs	CheckFormation.annotation	形成・独立検査	p/0	対象外（形成の位置）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckArguments	543:42	def:valsTel	K25	v :: vs, .param _ a rest, r, e, .mk b g c :: gs	arg	形成・独立検査	p/1	対象外（既成案内の独立検査）	Γ	Φ	交換行0（形成又は既成案内の独立検査）
+CheckArguments	545:49	def:valsTel	K25	v :: vs, .param _ a rest, r, e, .mk b g c :: gs	valsTel	形成・独立検査	p/2	対象外（既成案内の独立検査）	Γ	Φ	交換行0（形成又は既成案内の独立検査）
+CheckArguments	777:124	def:head	K25	.methName d m ts es us _names _ps xs, .method owner target dg	dict	形成・独立検査	p/0	対象外（既成案内の独立検査）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckArguments	780:61	def:head	K25	.methName d m ts es us _names _ps xs, .method owner target dg	CheckFormation.signatureInstance	形成・独立検査	p/1	対象外（形成の位置）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckArguments	790:58	def:head	K25	.externalName f ts, .plain	CheckFormation.annotations	形成・独立検査	p/0	対象外（形成の位置）	[]	対象外	交換行0（形成又は既成案内の独立検査）
+CheckArguments	791:64	def:head	K25	.externalName f ts, .plain	CheckFormation.signatureInstance	形成・独立検査	p/1	対象外（形成の位置）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenArguments	36:72	def:dict	K25	共通	CheckOpenFormation.annotations	形成・独立検査	p/0	対象外（形成の位置）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenArguments	40:53	def:dict	K25	共通	dicts	形成・独立検査	p/1	対象外（既成案内の独立検査）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenArguments	41:78	def:dict	K25	共通	CheckOpenFormation.annotation	形成・独立検査	p/2	対象外（形成の位置）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenArguments	46:44	def:dict	K25	共通	dict	形成・独立検査	p/0	対象外（既成案内の独立検査）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenArguments	47:98	def:dict	K25	共通	CheckOpenFormation.annotation	形成・独立検査	p/1	対象外（形成の位置）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenArguments	53:68	def:dicts	K25	共通	dict	形成・独立検査	p/0	対象外（既成案内の独立検査）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenArguments	54:42	def:dicts	K25	共通	dicts	形成・独立検査	p/1	対象外（既成案内の独立検査）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenArguments	208:55	def:arg	K25	.list vs, .list a, .list gs	elems	形成・独立検査	p/0	対象外（既成案内の独立検査）	Γ	Φ	交換行0（形成又は既成案内の独立検査）
+CheckOpenArguments	212:56	def:arg	K25	v, a, .refine b p sort proof g	arg	形成・独立検査	p/0	対象外（既成案内の独立検査）	Γ	Φ	交換行0（形成又は既成案内の独立検査）
+CheckOpenArguments	217:79	def:arg	K25	v, a, .refine b p sort proof g	CheckOpenFormation.annotation	形成・独立検査	p/1	対象外（形成の位置）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenArguments	218:74	def:arg	K25	v, a, .refine b p sort proof g	CheckFormation.declaredPred	形成・独立検査	p/2	対象外（形成の位置）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenArguments	224:82	def:elems	K25	共通	arg	形成・独立検査	p/0	対象外（既成案内の独立検査）	Γ	Φ	交換行0（形成又は既成案内の独立検査）
+CheckOpenArguments	225:112	def:elems	K25	共通	elems	形成・独立検査	p/1	対象外（既成案内の独立検査）	Γ	Φ	交換行0（形成又は既成案内の独立検査）
+CheckOpenArguments	319:99	def:valsTys	K25	v :: vs, a :: as, .mk b g c :: gs	CheckOpenFormation.annotation	形成・独立検査	p/0	対象外（形成の位置）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenArguments	320:52	def:valsTys	K25	v :: vs, a :: as, .mk b g c :: gs	arg	形成・独立検査	p/1	対象外（既成案内の独立検査）	Γ	Φ	交換行0（形成又は既成案内の独立検査）
+CheckOpenArguments	322:59	def:valsTys	K25	v :: vs, a :: as, .mk b g c :: gs	valsTys	形成・独立検査	p/2	対象外（既成案内の独立検査）	Γ	Φ	交換行0（形成又は既成案内の独立検査）
+CheckOpenArguments	355:64	def:valsTel	K25	v :: vs, .param _ a rest, r, e, .mk b g c :: gs	CheckOpenFormation.annotation	形成・独立検査	p/0	対象外（形成の位置）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenArguments	356:54	def:valsTel	K25	v :: vs, .param _ a rest, r, e, .mk b g c :: gs	arg	形成・独立検査	p/1	対象外（既成案内の独立検査）	Γ	Φ	交換行0（形成又は既成案内の独立検査）
+CheckOpenArguments	358:61	def:valsTel	K25	v :: vs, .param _ a rest, r, e, .mk b g c :: gs	valsTel	形成・独立検査	p/2	対象外（既成案内の独立検査）	Γ	Φ	交換行0（形成又は既成案内の独立検査）
+CheckOpenArguments	460:119	def:head	K25	.methName d m ts es us _names _ps xs, .method owner target dg	dict	形成・独立検査	p/0	対象外（既成案内の独立検査）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenArguments	463:78	def:head	K25	.methName d m ts es us _names _ps xs, .method owner target dg	CheckOpenFormation.signatureInstance	形成・独立検査	p/1	対象外（形成の位置）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenArguments	473:56	def:head	K25	.externalName f ts, .plain	CheckFormation.annotations	形成・独立検査	p/0	対象外（形成の位置）	[]	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOpenArguments	474:79	def:head	K25	.externalName f ts, .plain	CheckOpenFormation.signatureInstance	形成・独立検査	p/1	対象外（形成の位置）	Γ	対象外	交換行0（形成又は既成案内の独立検査）
+CheckOuterValues	132:5	def:certificateQueries	K24	共通	certificateQueries	内部証明の診断	p	対象外（内部診断のため外部表を引かない）	Γ	Φ	交換行0（内部生成の診断）
+CheckOuterValues	133:27	def:certificateQueries	K24	.trans a b	certificateQueries	内部証明の診断	p	対象外（内部診断で外部表を引かない）	Γ	Φ	交換行0（内部生成の診断）
+CheckOuterValues	133:59	def:certificateQueries	K24	.trans a b	certificateQueries	内部証明の診断	p	対象外（内部診断で外部表を引かない）	Γ	Φ	交換行0（内部生成の診断）
+CheckOuterValues	135:16	def:certificateQueries	K24	.refine c p q proof	certificateQueries	内部証明の診断	p	対象外（内部診断で外部表を引かない）	Γ	Φ	交換行0（内部生成の診断）
+CheckValueBinding	128:5	def:bindingAt	K27	定義本体	bindingAt	内部証明の診断	p	対象外（内部診断のため外部表を引かない）	Γ	Φ	交換行0（内部生成の診断）
+CheckValueBinding	162:5	def:bindingAs	K27	定義本体	bindingAs	内部証明の診断	p	対象外（内部診断のため外部表を引かない）	Γ	Φ	交換行0（内部生成の診断）
+CheckValueBinding	167:19	def:bindingAs	K27	定義本体	bindingAt	内部証明の診断	p	対象外（内部診断で外部表を引かない）	Γ	Φ	交換行0（内部生成の診断）

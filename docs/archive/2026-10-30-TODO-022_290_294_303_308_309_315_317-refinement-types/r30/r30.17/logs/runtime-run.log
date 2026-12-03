@@ -1,0 +1,35 @@
+[rtk] /!\ No hook installed — run `rtk init -g` for automatic token savings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running unittests src/lib.rs (target/debug/deps/benitoite-d363d81c5cb1e143)
+
+running 26 tests
+test runtime::run::tests::interrupt::no_interrupt_does_not_attach_to_an_event_loop ... ok
+test runtime::run::tests::internal_panic_reports_preserve_distinct_faults_and_replace_copies ... ok
+test runtime::run::tests::output_thread_start_failure_stops_before_execution ... ok
+test runtime::run::tests::missing_home_leaves_home_unbound ... ok
+test runtime::run::tests::path_env_leaves_work_tmp_secrets_unbound ... ok
+test runtime::run::tests::path_env_is_fixed_once_from_entry ... ok
+test runtime::run::tests::interrupt::release_reports_keep_interrupt_and_exit_statuses ... ok
+test runtime::run::tests::program_without_home_runs_without_home ... ok
+test runtime::run::tests::interrupt::computing_interrupts_at_the_next_call_and_flushes_buffered_output ... ok
+test runtime::run::tests::development_panic_returns_only_after_accepted_output_is_transferred ... ok
+test runtime::run::tests::panicked_external_work_is_reported_as_worker_failure ... ok
+before panic
+test runtime::run::tests::start_main_failure_invalid_targets_and_panic_are_internal ... ok
+test runtime::run::tests::interrupt::interrupt_request_overrides_a_main_value_without_calls ... ok
+test runtime::run::tests::test_entry::failed_check_stops_at_the_call_and_keeps_captured_output ... ok
+test runtime::run::tests::test_entry::failed_check_releases_resources_innermost_first ... ok
+test runtime::run::tests::test_entry::interrupt_request_ends_a_test_as_interrupted ... ok
+test runtime::run::tests::test_entry::interrupt_request_overrides_a_test_value_without_calls ... ok
+test runtime::run::tests::missing_home_rejects_only_home_contracts ... ok
+test runtime::run::tests::test_entry::spawned_tasks_fail_checks_and_user_handlers_take_precedence ... ok
+test runtime::run::tests::root_cwd_are_always_ready ... ok
+test runtime::run::tests::final_output_failure_preserves_the_reason_for_ending_and_reports_once ... ok
+test runtime::run::tests::test_entry::test_functions_end_as_the_runner_table_requires ... ok
+test runtime::run::tests::unset_home_child_process_follows_required_bases ... ok
+test runtime::run::tests::interrupt::implicit_calls_observe_the_flag_before_running_the_body ... ok
+test runtime::run::tests::writer_failure_and_panic_finish_with_the_required_reports ... ok
+test runtime::run::tests::unbound_required_base_stops_before_main ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 2055 filtered out; finished in 1.05s
+

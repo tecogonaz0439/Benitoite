@@ -1,0 +1,177 @@
+# 1回目の build（ListLiteralEntryExamples の対象のビルド）の末尾。依存の再生の警告（3342行）は省いた。
+✖ [1037/1037] Building Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples (1287s)
+error: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:463:20: unexpected token 'fun'; expected '}'
+error: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:523:92: Unknown constant `Benitoite.Release.Refinement.EffR.empty`
+
+Note: Inferred this name from the expected resulting type of `.empty`:
+  EffR
+error: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:555:7: (deterministic) timeout at `whnf`, maximum number of heartbeats (4000000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+warning: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:555:7: declaration uses `sorry`
+error: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:556:0: Expression
+  false
+did not evaluate to `true`
+error: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:557:7: (deterministic) timeout at `whnf`, maximum number of heartbeats (4000000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:560:7: (deterministic) timeout at `whnf`, maximum number of heartbeats (4000000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:561:0: q01 証明書なし: ("rejected", [0, 0, 1], "type or certificate check failed")
+error: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:562:0: (deterministic) timeout at `whnf`, maximum number of heartbeats (4000000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:563:0: q01 閉じない問い合わせ: [([0, 0, 1, 0, 2, 1],
+    [Pred.le (Term.integer (-9223372036854775808)) (Term.var 0),
+      Pred.le (Term.var 0) (Term.integer 9223372036854775807), Pred.eq (Term.var 0) (Term.integer (Int.ofNat 1))],
+    (Pred.le (Term.integer 0) (Term.var 0)).and (Pred.lt (Term.var 0) (Term.measure Measure.listLength (Term.var 1))))]
+error: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:566:7: (deterministic) timeout at `whnf`, maximum number of heartbeats (4000000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:569:7: (deterministic) timeout at `whnf`, maximum number of heartbeats (4000000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:570:0: q09 証明書なし: ("rejected", [0, 1, 1], "type or certificate check failed")
+error: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:571:0: (deterministic) timeout at `whnf`, maximum number of heartbeats (4000000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:572:0: q09 閉じない問い合わせ: [([0, 1, 1, 0, 2, 1],
+    [Pred.le (Term.integer (-9223372036854775808)) (Term.var 0),
+      Pred.le (Term.var 0) (Term.integer 9223372036854775807), Pred.eq (Term.var 0) (Term.integer (Int.ofNat 3))],
+    Pred.eq (Term.var 0) (Term.measure Measure.listLength (Term.var 1)))]
+warning: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:576:0: declaration uses `sorry`
+error: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:576:0: failed to compile definition, consider marking it as 'noncomputable' because it depends on 'input', which is 'noncomputable'
+warning: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:578:0: declaration uses `sorry`
+error: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:578:0: failed to compile definition, consider marking it as 'noncomputable' because it depends on 'input', which is 'noncomputable'
+warning: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:579:0: declaration uses `sorry`
+error: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:579:0: failed to compile definition, consider marking it as 'noncomputable' because it depends on 'input', which is 'noncomputable'
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:580:0: q11 証明書なし: match
+  match
+    match
+      match
+        match
+          if
+              Bool.rec false
+                  (Bool.rec false
+                    (Bool.rec false true
+                      (Bool.rec false
+                        (Bool.rec false
+                          (Bool.rec false true
+                            (match sorry PUnit.unit with
+                            | EffR.mk atoms a =>
+                              CheckFormation.declaredTys
+                                {
+                                  atoms :=
+                                    [Atom.rho 0, Atom.rho 1,
+                                      Atom.name "State" (RangeIx.fixed (RangeExpr.absolute Scope.Domain.Range.top)),
+                                      Atom.name "Console.Write"
+                                        (RangeIx.fixed (RangeExpr.absolute Scope.Domain.Range.top)),
+    （sorry を含む項の表示 1205 行を省いた）
+| ⋯ => ⋯
+| ⋯ => ⋯
+| ⋯ => ⋯
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:581:0: q11 証明書あり: match
+  match
+    match
+      match
+        match
+          if
+              Bool.rec false
+                  (Bool.rec false
+                    (Bool.rec false true
+                      (Bool.rec false
+                        (Bool.rec false
+                          (Bool.rec false true
+                            (match sorry PUnit.unit with
+                            | EffR.mk atoms a =>
+                              CheckFormation.declaredTys
+                                {
+                                  atoms :=
+                                    [Atom.rho 0, Atom.rho 1,
+                                      Atom.name "State" (RangeIx.fixed (RangeExpr.absolute Scope.Domain.Range.top)),
+                                      Atom.name "Console.Write"
+                                        (RangeIx.fixed (RangeExpr.absolute Scope.Domain.Range.top)),
+    （sorry を含む項の表示 1195 行を省いた）
+| ⋯ => ⋯
+| ⋯ => ⋯
+| ⋯ => ⋯
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:582:0: q11 閉じない問い合わせ: match
+  match
+    match
+      match
+        match
+          match
+            match
+              match
+                match
+                  match
+                    match
+                      match
+                        match
+                          match
+                            match
+                              match
+                                match
+                                  if
+                                      Bool.rec false
+                                          (Bool.rec false true
+                                            (Bool.rec false
+    （sorry を含む項の表示 1673 行を省いた）
+| ⋯ => ⋯
+| ⋯ => ⋯
+error: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:587:7: (deterministic) timeout at `whnf`, maximum number of heartbeats (4000000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:588:0: スカラー（括弧の頭） 証明書なし: ("rejected", [0, 1, 1], "type or certificate check failed")
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:591:0: '_private.Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples.0.Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples.append_lookup' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:592:0: '_private.Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples.0.Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples.tail_lookup' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:593:0: '_private.Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples.0.Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples.certifiedInput' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:594:0: '_private.Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples.0.Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples.accepted' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:595:0: '_private.Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples.0.Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples.rejected' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:596:0: '_private.Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples.0.Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples.stdCertifiedInput' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:597:0: '_private.Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples.0.Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples.stdAccepted' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+info: Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean:598:0: '_private.Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples.0.Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples.stdRejected' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+Some required targets logged failures:
+- Benitoite.Release.Refinement.Surface.ListLiteralEntryExamples
+error: build failed
+[remote-lake] host-wait=0s
+[remote-lake] sync=1s run=1288s rc=1 host=<host>
+real 1288.93
+user 0.09
+sys 0.20

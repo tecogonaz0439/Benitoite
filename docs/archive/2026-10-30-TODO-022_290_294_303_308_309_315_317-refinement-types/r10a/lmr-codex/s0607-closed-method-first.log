@@ -1,0 +1,107 @@
+Benitoite/Release/Refinement/CloseApplication.lean:167:74: error: don't know how to synthesize placeholder for argument `tail`
+context:
+P : Program
+B : Builtins
+Ψ : StoreTy
+Γ : Ctx
+Φ : List Pred
+Rs✝ : Option Ty
+m : Comp
+a✝ : Ty
+e✝ : Eff
+L : LocalCtx
+cap : Capture
+R : Option Ty
+v : Val
+name : MethName
+ss : List Ty
+es : List Eff
+ws : List Val
+hP : P.WellFormed
+hPB : P.WellTyped B
+hB : Builtins.CoreAssumptions P B
+hw : Ψ.WF
+hs : Ψ.Sorted
+hd : StoreTy.Declared P Ψ
+hc : CaptureOk P B Ψ R Γ Φ cap
+hranges : cap.RangesClosed
+Rt Rs : Option Ty
+e : Eff
+a : Ty
+cl✝ : ClassName
+τ : Ty
+cd✝ : ClassDecl
+ms : MethSig
+as✝ : List Ty
+r✝ : RangeExpr
+rs✝ : List RangeExpr
+hcl : P.classes cl✝ = some cd✝
+hn : NamesWF ms.names ms.params
+hfit : RangesFit (r✝ :: rs✝) ms.rkinds
+ha : Ty.Annotation P [] Γ a
+h : HasTypeCQ P B Ψ Qempty [] Γ Φ Rs✝ m a✝ e✝ L
+hv : HasTypeVQ P B Ψ Qempty [] Γ Φ v (Ty.dict cl✝ τ)
+hmethod : cd✝.methods name = some ms
+hsat : SatAll B [] ss (TypeCtx.constraints ms.tparams)
+hr : MethodRowsAdmissible [] (List.length Γ) Qempty ms es
+hi : SignatureInstance P [] Γ (ms.instTel (r✝ :: rs✝)) (TypeCtx.kinds ms.tparams ++ [cd✝.argumentKind]) (ss ++ [τ]) es
+hvs : HasTypeVsQ P B Ψ Qempty [] Γ Φ ws as✝
+hargs : (instantiatedTel (ms.instTel (r✝ :: rs✝)) (ss ++ [τ]) es).arguments ws = some (as✝, a, e)
+hv' : HasTypeVQ P B Ψ Qempty [] [] [] (closeVal cap v) (cap.closeTy (Ty.dict cl✝ τ))
+hvs' : HasTypeVsQ P B Ψ Qempty [] [] [] (closeVals cap ws) (List.map cap.closeTy as✝)
+hsat' : SatAll B [] (List.map cap.closeTy ss) (TypeCtx.constraints ms.tparams)
+⊢ List RangeExpr
+Benitoite/Release/Refinement/CloseApplication.lean:167:69: error: don't know how to synthesize placeholder for argument `head`
+context:
+P : Program
+B : Builtins
+Ψ : StoreTy
+Γ : Ctx
+Φ : List Pred
+Rs✝ : Option Ty
+m : Comp
+a✝ : Ty
+e✝ : Eff
+L : LocalCtx
+cap : Capture
+R : Option Ty
+v : Val
+name : MethName
+ss : List Ty
+es : List Eff
+ws : List Val
+hP : P.WellFormed
+hPB : P.WellTyped B
+hB : Builtins.CoreAssumptions P B
+hw : Ψ.WF
+hs : Ψ.Sorted
+hd : StoreTy.Declared P Ψ
+hc : CaptureOk P B Ψ R Γ Φ cap
+hranges : cap.RangesClosed
+Rt Rs : Option Ty
+e : Eff
+a : Ty
+cl✝ : ClassName
+τ : Ty
+cd✝ : ClassDecl
+ms : MethSig
+as✝ : List Ty
+r✝ : RangeExpr
+rs✝ : List RangeExpr
+hcl : P.classes cl✝ = some cd✝
+hn : NamesWF ms.names ms.params
+hfit : RangesFit (r✝ :: rs✝) ms.rkinds
+ha : Ty.Annotation P [] Γ a
+h : HasTypeCQ P B Ψ Qempty [] Γ Φ Rs✝ m a✝ e✝ L
+hv : HasTypeVQ P B Ψ Qempty [] Γ Φ v (Ty.dict cl✝ τ)
+hmethod : cd✝.methods name = some ms
+hsat : SatAll B [] ss (TypeCtx.constraints ms.tparams)
+hr : MethodRowsAdmissible [] (List.length Γ) Qempty ms es
+hi : SignatureInstance P [] Γ (ms.instTel (r✝ :: rs✝)) (TypeCtx.kinds ms.tparams ++ [cd✝.argumentKind]) (ss ++ [τ]) es
+hvs : HasTypeVsQ P B Ψ Qempty [] Γ Φ ws as✝
+hargs : (instantiatedTel (ms.instTel (r✝ :: rs✝)) (ss ++ [τ]) es).arguments ws = some (as✝, a, e)
+hv' : HasTypeVQ P B Ψ Qempty [] [] [] (closeVal cap v) (cap.closeTy (Ty.dict cl✝ τ))
+hvs' : HasTypeVsQ P B Ψ Qempty [] [] [] (closeVals cap ws) (List.map cap.closeTy as✝)
+hsat' : SatAll B [] (List.map cap.closeTy ss) (TypeCtx.constraints ms.tparams)
+⊢ RangeExpr
+Benitoite/Release/Refinement/CloseApplication.lean:167:9: error: failed to infer `have` declaration type

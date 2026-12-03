@@ -1,0 +1,12 @@
+import Benitoite.Unofficial.IO.Console
+function need(n: Integer{v | 0 < v}) -> Unit uses Console.Write
+  Console.writeLine("need got ${n}")
+end function
+function g(x: Integer) -> Unit uses Console.Write
+  if x > 0 then
+    List.forEach(xs: [-1], f: lambda(x) need(n: x) end lambda)
+  end if
+end function
+function main() -> Unit uses Console.Write
+  g(x: 3)
+end function

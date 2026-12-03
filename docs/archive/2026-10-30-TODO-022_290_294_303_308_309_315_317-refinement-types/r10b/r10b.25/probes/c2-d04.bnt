@@ -1,0 +1,9 @@
+data Cell[T]
+    Cell(Reference[T])
+end data
+function f(r: Reference[Integer{v | 0 < v}]) -> Cell[Integer]
+  return Cell.Cell(r)
+end function
+function main() -> Unit
+  ()
+end function

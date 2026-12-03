@@ -1,0 +1,7 @@
+import Benitoite.Trait
+function inspect(m: Map[Integer{v | 0 < v}, Integer]) -> String
+ return Trait.Show.show(m)
+end function
+function main() -> Unit
+ ()
+end function

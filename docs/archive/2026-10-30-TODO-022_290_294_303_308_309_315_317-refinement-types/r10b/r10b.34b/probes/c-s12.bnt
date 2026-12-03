@@ -1,0 +1,10 @@
+function pos(n: Integer{v | 0 < v}) -> Integer
+ return n
+end function
+function f(x: Integer) -> Integer
+ bind y <- x + 1
+ return pos(n: y)
+end function
+function main() -> Unit
+  ()
+end function

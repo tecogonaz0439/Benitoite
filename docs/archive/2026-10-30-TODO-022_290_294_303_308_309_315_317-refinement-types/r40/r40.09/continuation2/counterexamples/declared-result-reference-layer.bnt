@@ -1,0 +1,12 @@
+function positive(x: Integer{v | 0 < v}) -> Integer{v | 0 < v}
+ return x
+end function
+function f(x: Integer{v | 0 < v}) -> Unit uses State
+ bind original <- Reference.new(positive(x))
+ bind r: Reference[Integer] <- original
+ ()
+end function
+
+function main() -> Unit
+  ()
+end function

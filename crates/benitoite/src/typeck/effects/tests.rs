@@ -1,4 +1,4 @@
-//! エフェクトの規則・診断と後続の段に渡す表を型検査の入口で確かめる（設計書 02-05「書く位置の検査」）。
+//! エフェクトの規則・診断と後続の段に渡す表を型検査の入口で確かめる（設計書 02-05「Position checks」）。
 // テストの失敗は panic で表し、AST と期待した診断の位置を直接参照する。
 #![allow(
     clippy::unwrap_used,
@@ -433,19 +433,33 @@ fn operation_type_parameters_are_qualified_when_outer_names_collide() {
 
 #[test]
 fn lazy_resources_and_taskgroup_placement() {
-    let (l, _, t) =
-        clean("function f() -> Lazy[Integer]\n return lazy 1 + 2 end lazy\nend function\n");
+    // 戻り値の型の篩が関係を読む後段になる。後段の無い本体は演算子の関係を作らない
+    // （設計書 02-05「Determining refinement layers」）ので、層の位置を見るこの試験は篩の行き先を置く。
+    let (l, _, t) = clean(
+        "function f() -> Lazy[Integer{v | 0 < v}]\n return lazy 1 + 2 end lazy\nend function\n",
+    );
     let Stmt::Expr(Expr::Return(e)) = &function(&l, "f").body.as_ref().unwrap().stmts[0] else {
         panic!()
     };
-    assert_eq!(
-        t.expr_types.get(e.value.id()),
-        Some(&Ty::Con(
-            TyCon::Builtin(B::LAZY),
-            vec![basic(B::INTEGER)],
-            crate::types::builtin::RangeIndex::TOP
-        ))
-    );
+    // 遅延の本体 `1 + 2` は 比較・算術の型付けの関係 `v = 1 + 2` を持つ。遅延の型は
+    // 要素の基の型が Integer であり、篩は要素の位置に残る。
+    let Some(Ty::Con(TyCon::Builtin(B::LAZY), args, _)) = t.expr_types.get(e.value.id()) else {
+        panic!(
+            "the lazy type is missing: {:#?}",
+            t.expr_types.get(e.value.id())
+        );
+    };
+    assert_eq!(args.len(), 1);
+    match &args[0] {
+        Ty::Refined(refined) => assert_eq!(
+            refined.base(),
+            &basic(B::INTEGER),
+            "the lazy element base must be Integer"
+        ),
+        other @ (Ty::Con(..) | Ty::Fn(_) | Ty::Param(_) | Ty::App(..) | Ty::Rigid { .. }) => {
+            panic!("the lazy element must carry the sum relation: {other:?}")
+        }
+    }
     let source = "import Benitoite.Unofficial.IO.Console\nfunction f() -> Lazy[Unit]\n return lazy Console.writeLine(\"a\") end lazy\nend function\n";
     let d = expect(source, &[(C::E0503, "Console.writeLine", 0)]);
     assert!(d[0].helps[0].message.contains("lambda"));
@@ -627,6 +641,136 @@ fn try_notes_follow_lambda_and_placeholder_return_boundaries() {
         } else {
             assert!(diag.secondary.is_empty(), "{diag:?}");
         }
+    }
+}
+
+#[test]
+fn same_effect_with_distinct_ranges_is_accepted() {
+    for (row, uses, error) in [
+        // Lean: EffR.mk, Atom.name (.rvar 0 / .rvar 1)
+        ("distinct variables", "File.Read[R], File.Read[S]", None),
+        // Lean: EffR.mk, Atom.name (.fixed r)
+        (
+            "distinct paths",
+            "File.Read[\"/a/**\"], File.Read[\"/b/**\"]",
+            None,
+        ),
+        // Lean: EffR.mk, Atom.name（固定の Top と範囲変数は別の原子）
+        ("top and variable", "File.Read, File.Read[R]", None),
+        // Lean: EffR.mk, RangeExpr.based（起点の違いを保つ）
+        (
+            "distinct bases",
+            "File.Read[\"{cwd}/a/**\"], File.Read[\"{root}/a/**\"]",
+            None,
+        ),
+        // Lean: EffR.mk, RangeExpr.secrets
+        (
+            "secrets and path",
+            "File.Read[\"{secrets}\"], File.Read[\"/a/**\"]",
+            None,
+        ),
+        // Lean: Atom.name の同じ原子。ソース上の重複は E0419 で断る。
+        (
+            "duplicate variable",
+            "File.Read[R], File.Read[R]",
+            Some(C::E0419),
+        ),
+        // Lean: Atom.name の同じ原子。
+        (
+            "duplicate path",
+            "File.Read[\"/a/**\"], File.Read[\"/a/**\"]",
+            Some(C::E0419),
+        ),
+        // Lean: Atom.name, RangeExpr.based の同じ原子。
+        (
+            "duplicate base",
+            "File.Read[\"{cwd}/a/**\"], File.Read[\"{cwd}/a/**\"]",
+            Some(C::E0419),
+        ),
+        // Lean: Atom.name, RangeExpr.secrets の同じ原子。
+        (
+            "duplicate secrets",
+            "File.Read[\"{secrets}\"], File.Read[\"{secrets}\"]",
+            Some(C::E0419),
+        ),
+        // Lean: RangeIx.WF（型の名前は範囲の添字にならない）。
+        // File の型引数は E0520 で断る（設計書 02-04「Resolving scope arguments」）。
+        (
+            "invalid range argument",
+            "File.Read[Integer], File.Read[R]",
+            Some(C::E0520),
+        ),
+    ] {
+        let source = format!(
+            "import Benitoite.Unofficial.IO.File\nfunction sample[range R: path, range S: path]() -> Unit uses {uses}\n ()\nend function\n"
+        );
+        let (_, resolved, checked, diagnostics) = check(&source);
+        let codes: Vec<_> = diagnostics.iter().map(|d| d.code).collect();
+        assert_eq!(
+            codes,
+            error.into_iter().map(Some).collect::<Vec<_>>(),
+            "{row}: {diagnostics:#?}"
+        );
+        if error.is_none() {
+            let scheme = checked
+                .decl_types
+                .get(binding(&resolved, "sample"))
+                .unwrap();
+            assert_eq!(scheme.effects.names.len(), 2, "{row}");
+            assert_ne!(scheme.effects.names[0], scheme.effects.names[1], "{row}");
+        }
+    }
+}
+
+#[test]
+fn distinct_range_atoms_are_covered_one_by_one() {
+    for (row, uses, body, error) in [
+        // Lean: Eff.Covers, Atom.Covers（同じ範囲変数）。
+        (
+            "R alone",
+            "File.Read[R]",
+            "bind _ <- File.readTextIn(path: a)",
+            None,
+        ),
+        // Lean: Eff.Covers, Atom.Covers（R は S を覆わない）。
+        (
+            "S missing",
+            "File.Read[R]",
+            "bind _ <- File.readTextIn(path: b)",
+            Some(C::E0519),
+        ),
+        // Lean: Eff.Covers, Atom.Covers（各原子を一つずつ覆う）。
+        (
+            "both ranges",
+            "File.Read[R], File.Read[S]",
+            "bind _ <- File.readTextIn(path: a)\n bind _ <- File.readTextIn(path: b)",
+            None,
+        ),
+        // Lean: Eff.Covers, Atom.Covers（列の後の原子を使う）。
+        (
+            "S in second atom",
+            "File.Read[R], File.Read[S]",
+            "bind _ <- File.readTextIn(path: b)",
+            None,
+        ),
+        // Lean: Eff.Covers, Atom.Covers（S は R を覆わない）。
+        (
+            "R missing",
+            "File.Read[S]",
+            "bind _ <- File.readTextIn(path: a)",
+            Some(C::E0519),
+        ),
+    ] {
+        let source = format!(
+            "import Benitoite.Unofficial.IO.File\nimport Benitoite.Unofficial.Scope\nfunction sample[range R: path, range S: path](a: Scope.PathIn[R], b: Scope.PathIn[S]) -> Unit uses {uses}\n {body}\n return ()\nend function\n"
+        );
+        let (_, _, _, diagnostics) = check(&source);
+        let codes: Vec<_> = diagnostics.iter().map(|d| d.code).collect();
+        assert_eq!(
+            codes,
+            error.into_iter().map(Some).collect::<Vec<_>>(),
+            "{row}: {diagnostics:#?}"
+        );
     }
 }
 
@@ -818,7 +962,7 @@ fn tail_resumption_checks_every_path_and_excludes_inner_lambda_escapes() {
 }
 
 // 診断の型名と案内先を型検査の入口で確かめる。既存の脱出の検査では、試行・
-// パターン・型クラスの別経路による外側の型名の混入を捕まえない（設計書 02-05「誤りの報告と検査の継続」）。
+// パターン・型クラスの別経路による外側の型名の混入を捕まえない（設計書 02-05「Error reporting and continuing checking」）。
 #[test]
 fn rigid_types_keep_operation_names_in_body_diagnostics() {
     let mut mismatches = vec![];
@@ -1472,4 +1616,277 @@ fn log_effect_fixes_resolve_when_a_user_module_shadows_log() {
         let fixed = source.replace("uses IO.All", "uses Benitoite.Log");
         assert!(check(&fixed).is_empty(), "{:?}", check(&fixed));
     }
+}
+
+// 節の境界の被覆の入力。節の操作 fetch は範囲パラメータを一つ束縛する剛な節になる。
+const CLAUSE_BOUNDARY_HEADER: &str = "import Benitoite.Unofficial.Scope\nimport Benitoite.Unofficial.IO.File\neffect Source\n  function fetch[range R: path](path: Scope.PathIn[R]) -> Unit\nend effect\n";
+
+fn boundary_clause_body() -> &'static str {
+    "  handle\n    fetch(path: p)\n  with\n    case fetch(path) ->\n      bind _ <- File.readTextIn(path: path)\n      resume(())\n  end handle\n"
+}
+
+fn boundary_main() -> &'static str {
+    "function main() -> Unit\n  ()\nend function\n"
+}
+
+// 固定した起点付きの範囲も、節が束縛した剛な範囲とは区別する。
+// 節の境界を通しても、既知の範囲の起点を落とさない。
+#[test]
+fn based_clause_range_follows_boundary_rule() {
+    for (name, uses, target, accepted) in [
+        // Lean: ClauseCoverage.AtomCovers, RangeExpr.based。
+        ("top covers closing clause", "File.Read", "path", true),
+        // Lean: ClauseCoverage.AtomCovers（固定原子は節の範囲変数を覆わない）。
+        (
+            "based cannot cover rigid clause",
+            "File.Read[\"{root}/data/**\"]",
+            "path",
+            false,
+        ),
+        // Lean: ClauseCoverage.AtomCovers, RangeExpr.Covers (.based)。
+        (
+            "same base stays fixed",
+            "File.Read[\"{root}/data/**\"]",
+            "p",
+            true,
+        ),
+        // Lean: ClauseCoverage.AtomCovers, RangeExpr.Covers（異なる起点）。
+        (
+            "different base stays different",
+            "File.Read[\"{cwd}/data/**\"]",
+            "p",
+            false,
+        ),
+        // Lean: ClauseCoverage.AtomCovers, RangeExpr.top_covers。
+        ("top covers fixed based", "File.Read", "p", true),
+        // Lean: ClauseCoverage.AtomCovers, RangeExpr.Covers（absolute と based）。
+        (
+            "absolute cannot cover based",
+            "File.Read[\"/data/**\"]",
+            "p",
+            false,
+        ),
+    ] {
+        let body = boundary_clause_body().replace(
+            "bind _ <- File.readTextIn(path: path)",
+            &format!("read(p: {target})"),
+        );
+        let source = format!(
+            "{CLAUSE_BOUNDARY_HEADER}function read[range R: path](p: Scope.PathIn[R]) -> Unit uses File.Read[R]\n ()\nend function\nfunction handled(p: Scope.PathIn[\"{{root}}/data/a\"]) -> Unit uses {uses}\n{body}end function\n{}",
+            boundary_main()
+        );
+        let (_, _, _, diagnostics) = check(&source);
+        let errors: Vec<_> = diagnostics.iter().filter(|d| d.is_error()).collect();
+        if accepted {
+            assert!(errors.is_empty(), "{name}: {diagnostics:#?}");
+        } else {
+            assert!(!errors.is_empty(), "{name}: unexpectedly accepted");
+            assert!(
+                errors.iter().all(
+                    |d| d.code == Some(C::E0519) && d.kind != crate::diag::ReportKind::Internal
+                ),
+                "{name}: {diagnostics:#?}"
+            );
+        }
+    }
+}
+
+// 関門: Top が節の範囲変数を覆うのは、今閉じる節を渡した境界の比較だけである。
+// 節の本体の効果を外の Top で覆う形は受理し、固定の範囲では覆わない
+// （Lean の ClauseTopCoverage.top_checked・fixed_rejected。設計書 01-06「Effect subsumption」）。
+#[test]
+fn clause_range_covered_by_top_only_at_boundary() {
+    let rows = [
+        (
+            "closed context",
+            "function handled(p: Scope.PathIn[\"/data/**\"]) -> Unit uses File.Read\n",
+        ),
+        (
+            "open context",
+            "function handled[range R: path](p: Scope.PathIn[R]) -> Unit uses File.Read\n",
+        ),
+    ];
+    for (name, header) in rows {
+        let source = format!(
+            "{CLAUSE_BOUNDARY_HEADER}{header}{}end function\n{}",
+            boundary_clause_body(),
+            boundary_main()
+        );
+        let (_, _, _, diagnostics) = check(&source);
+        assert!(diagnostics.is_empty(), "{name}: {diagnostics:#?}");
+    }
+    let fixed = format!(
+        "{CLAUSE_BOUNDARY_HEADER}function handled(p: Scope.PathIn[\"/data/**\"]) -> Unit uses File.Read[\"/data/**\"]\n{}end function\n{}",
+        boundary_clause_body(),
+        boundary_main()
+    );
+    expect(&fixed, &[(C::E0519, "File.readTextIn", 0)]);
+}
+
+// 関門: 節の本体の中のラムダが Top の File.Read を宣言し、節が束縛した範囲変数の
+// 原子を読む形を断る（`ClauseCoverage` は節の境界以外の比較で
+// 節の範囲変数を Top に覆わせない）。開いた範囲の呼び出しの検査と、ラムダの潜在効果の
+// 比較の両方が断る（設計書 01-06「Typing effect declarations and handlers (first release)」）。
+#[test]
+fn lambda_top_effect_in_clause_body_is_rejected() {
+    let source = format!(
+        "{CLAUSE_BOUNDARY_HEADER}function handled(p: Scope.PathIn[\"/data/**\"]) -> Unit uses File.Read\n  handle\n    fetch(path: p)\n  with\n    case fetch(path) ->\n      bind g <- lambda() -> Unit uses File.Read\n        bind _ <- File.readTextIn(path: path)\n        return ()\n      end lambda\n      bind _ <- g()\n      resume(())\n  end handle\nend function\n{}",
+        boundary_main()
+    );
+    let diagnostics = expect(
+        &source,
+        &[
+            (C::E0519, "File.readTextIn", 0),
+            (C::E0519, "File.readTextIn", 0),
+        ],
+    );
+    assert!(
+        diagnostics
+            .iter()
+            .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
+        "{diagnostics:#?}"
+    );
+}
+
+// 対照: 節の本体の中のラムダの潜在効果を Top ではなく範囲変数にすると受理する。
+// 節が束縛した範囲変数の名前は節の本体の型の文脈に無いため、`uses File.Read[節の R]`
+// のようには書けない（`resolve` が E0520 で断る。下で確かめる）。ここでは関数が
+// 宣言した範囲変数 R を使う。潜在効果 File.Read[R] と本体の File.Read[R] は同じ変数
+// どうしなので通常の被覆で受理する（設計書 01-06「Effect subsumption」）。
+#[test]
+fn lambda_clause_effect_in_clause_body_is_accepted() {
+    let source = format!(
+        "{CLAUSE_BOUNDARY_HEADER}function handled[range R: path](p: Scope.PathIn[R]) -> Unit uses File.Read[R]\n  handle\n    fetch(path: p)\n  with\n    case fetch(path) ->\n      bind g <- lambda() -> Unit uses File.Read[R]\n        bind _ <- File.readTextIn(path: p)\n        return ()\n      end lambda\n      bind _ <- g()\n      resume(())\n  end handle\nend function\n{}",
+        boundary_main()
+    );
+    let (_, _, _, diagnostics) = check(&source);
+    assert!(diagnostics.is_empty(), "{diagnostics:#?}");
+    let literal = format!(
+        "{CLAUSE_BOUNDARY_HEADER}function handled(p: Scope.PathIn[\"/data/**\"]) -> Unit uses File.Read\n  handle\n    fetch(path: p)\n  with\n    case fetch(path) ->\n      bind g <- lambda() -> Unit uses File.Read[R]\n        bind _ <- File.readTextIn(path: path)\n        return ()\n      end lambda\n      bind _ <- g()\n      resume(())\n  end handle\nend function\n{}",
+        boundary_main()
+    );
+    let (_, _, _, diagnostics) = check(&literal);
+    assert!(
+        diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == Some(C::E0520)),
+        "{diagnostics:#?}"
+    );
+}
+
+// 関門: 外側の関数が宣言した範囲変数の原子を、同名の Top が覆わないことを守る
+// （Lean の ClauseTopCoverage.outer_rejected。設計書 01-06「Effect subsumption」）。
+#[test]
+fn outer_function_range_is_not_covered_by_top() {
+    let source = format!(
+        "{CLAUSE_BOUNDARY_HEADER}function handled[range R: path](p: Scope.PathIn[R]) -> Unit uses File.Read\n  handle\n    fetch(path: p)\n  with\n    case fetch(path) ->\n      bind _ <- File.readTextIn(path: p)\n      resume(())\n  end handle\nend function\n{}",
+        boundary_main()
+    );
+    let diagnostics = expect(&source, &[(C::E0519, "File.readTextIn", 0)]);
+    assert!(
+        diagnostics
+            .iter()
+            .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
+        "{diagnostics:#?}"
+    );
+}
+
+// 関門: 内側のハンドラの節の境界は、外側のハンドラの節が束縛した範囲変数を Top で
+// 覆わない。内側の節は自分の範囲パラメータを束縛する剛な節にする。外側の節の本体の
+// ラムダの中の内側の節が、外側の節の R を読む形を断る（
+// 設計書 01-06「Typing effect declarations and handlers (first release)」）。
+#[test]
+fn inner_boundary_does_not_cover_outer_clause_range() {
+    let source = "import Benitoite.Unofficial.Scope\nimport Benitoite.Unofficial.IO.File\neffect Source\n  function fetch[range R: path](path: Scope.PathIn[R]) -> Unit\nend effect\neffect Sink\n  function peek[range S: path](path: Scope.PathIn[S]) -> Unit\nend effect\nfunction handled(p: Scope.PathIn[\"/data/**\"]) -> Unit uses File.Read\n  handle\n    fetch(path: p)\n  with\n    case fetch(path) ->\n      bind g <- lambda() -> Unit uses File.Read\n        handle\n          peek(path: p)\n        with\n          case peek(q) ->\n            bind _ <- File.readTextIn(path: path)\n            resume(())\n        end handle\n        return ()\n      end lambda\n      bind _ <- g()\n      resume(())\n  end handle\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let diagnostics = expect(source, &[(C::E0519, "File.readTextIn", 0)]);
+    assert!(
+        diagnostics
+            .iter()
+            .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
+        "{diagnostics:#?}"
+    );
+}
+
+// 対照: Top を宣言したラムダの中の剛な節が、自分の節の R を読む形は受理する。
+// その節の境界の比較は今閉じる節を渡すので、Top が節の範囲変数を覆う
+// （設計書 01-06「Typing effect declarations and handlers (first release)」）。
+#[test]
+fn own_clause_range_in_top_lambda_is_accepted() {
+    let source = "import Benitoite.Unofficial.Scope\nimport Benitoite.Unofficial.IO.File\neffect Source\n  function fetch[range R: path](path: Scope.PathIn[R]) -> Unit\nend effect\neffect Sink\n  function peek[range S: path](path: Scope.PathIn[S]) -> Unit\nend effect\nfunction handled(p: Scope.PathIn[\"/data/**\"]) -> Unit uses File.Read\n  handle\n    fetch(path: p)\n  with\n    case fetch(path) ->\n      bind g <- lambda() -> Unit uses File.Read\n        handle\n          peek(path: p)\n        with\n          case peek(q) ->\n            bind _ <- File.readTextIn(path: q)\n            resume(())\n        end handle\n        return ()\n      end lambda\n      bind _ <- g()\n      resume(())\n  end handle\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let (_, _, _, diagnostics) = check(source);
+    assert!(diagnostics.is_empty(), "{diagnostics:#?}");
+}
+
+// 対照: 入れ子の剛な節が、ラムダを経ずに外側の節の R を読む形は受理する。内側の節の
+// 効果は外側の節の境界（今閉じる外側の節を渡す比較）で Top に広がる
+// （設計書 01-06「Typing effect declarations and handlers (first release)」）。
+#[test]
+fn nested_clause_reads_outer_clause_range_without_lambda() {
+    let source = "import Benitoite.Unofficial.Scope\nimport Benitoite.Unofficial.IO.File\neffect Source\n  function fetch[range R: path](path: Scope.PathIn[R]) -> Unit\nend effect\neffect Sink\n  function peek[range S: path](path: Scope.PathIn[S]) -> Unit\nend effect\nfunction handled(p: Scope.PathIn[\"/data/**\"]) -> Unit uses File.Read\n  handle\n    fetch(path: p)\n  with\n    case fetch(path) ->\n      handle\n        peek(path: p)\n      with\n        case peek(q) ->\n          bind _ <- File.readTextIn(path: path)\n          resume(())\n      end handle\n      resume(())\n  end handle\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let (_, _, _, diagnostics) = check(source);
+    assert!(diagnostics.is_empty(), "{diagnostics:#?}");
+}
+
+// 関門: 節が束縛した範囲変数を持つ値を handle の結果型へ返す形を断る。結果型は外の
+// 文脈に置かれ、範囲付きの値の型は不変なので、節の R は Top の結果型へ広がらない
+// （Lean の ClauseTopCoverage.result_escape_rejected）。外の値を返す対照は受理する。
+#[test]
+fn clause_range_does_not_escape_to_result() {
+    let escape = "import Benitoite.Unofficial.Scope\neffect Source\n  function fetch[range R: path](path: Scope.PathIn[R]) -> Scope.PathIn[R]\nend effect\nfunction handled(p: Scope.PathIn) -> Scope.PathIn\n  return handle\n    bind _ <- fetch(path: p)\n    p\n  with\n    case fetch(path) ->\n      path\n  end handle\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let diagnostics = check(escape).3;
+    assert_eq!(
+        diagnostics
+            .iter()
+            .filter_map(|diagnostic| diagnostic.code)
+            .collect::<Vec<_>>(),
+        [C::E0401, C::E0401],
+        "{diagnostics:#?}"
+    );
+    let control = escape.replace("      path\n  end handle", "      p\n  end handle");
+    let (_, _, _, diagnostics) = check(&control);
+    assert!(diagnostics.is_empty(), "{diagnostics:#?}");
+}
+
+// 関門: 操作を全て扱っても、通常の組み込み関数の Environment は差し引かない。
+#[test]
+fn environment_handler_does_not_remove_path_bases_effect() {
+    check_environment_handler_effect("Scope.PathBases", "Process.pathBases()");
+}
+
+#[test]
+fn issuer_keeps_label_even_without_path_bases_call() {
+    // `handled`・`issuesSelected` は本体で発行を呼ぶかによらずラベルを残す
+    // （設計書 07-04「Scope of the formalization with refinements」の HandlerContracts）。
+    check_environment_handler_effect("Result[String, IOError]", "Process.workingDirectory()");
+}
+
+fn check_environment_handler_effect(ret: &str, body: &str) {
+    let source = format!(
+        r#"import Benitoite.Unofficial.IO.Process
+import Benitoite.Unofficial.Scope
+function f() -> {ret} EFFECT
+  return handle
+    {body}
+  with
+    case Process.arguments() -> resume([])
+    case Process.scriptDirectory() -> resume("/fake")
+    case Process.environmentVariable(name) -> resume(Result.Ok(Option.None))
+    case Process.workingDirectory() -> resume(Result.Ok("/fake"))
+  end handle
+end function
+"#
+    );
+    let (load, _, types) = clean(&source.replace("EFFECT", "uses Process.Environment"));
+    assert!(
+        types
+            .handlers
+            .get(handle(&load, "f").id)
+            .unwrap()
+            .handled
+            .names
+            .is_empty()
+    );
+    let (_, _, _, diagnostics) = check(&source.replace("EFFECT", ""));
+    assert_eq!(diagnostics.len(), 1, "{diagnostics:#?}");
+    assert_eq!(diagnostics[0].code, Some(C::E0501));
 }

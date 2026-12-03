@@ -1,4 +1,4 @@
-//! 名前解決の公開の出力を確かめる（設計書 02-04「解決の手順」）。
+//! 名前解決の公開の出力を確かめる（設計書 02-04「Resolution procedure」）。
 
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(
@@ -269,12 +269,12 @@ fn rename_targets_resolve_in_the_current_standard_library() {
 // 作成時の関門: 公開の `resolve` と実際のソースで名前解決の規則を検査する。
 // 最小実行版の検査から移したテストだけでは、新しい表・複数モジュールの契約を確かめられない。
 // 束縛の誤った共有、非公開名の漏れ、修正案の誤った範囲が利用者に及ぼす回帰を検出する
-// （設計書 07-03「テストの設計の原則」、スキル test-audit「作成時の関門」）。
+// （設計書 07-03「Test design principles」、スキル test-audit「作成時の関門」）。
 use super::{Binding, BindingKind, DeclSite, LocalKind, ResolveOutput};
 use crate::base::{BindingId, NodeId, Span};
 use crate::diag::{DiagCode, Diagnostic};
 use crate::modules::{LoadOutput, ModuleKind};
-use crate::syntax::ast::{Expr, FnDecl, Item, Pattern, Stmt, TypeExpr};
+use crate::syntax::ast::{AliasDecl, Expr, FnDecl, Item, Pattern, RecordDecl, Stmt, TypeExpr};
 
 fn entry(load: &LoadOutput) -> &crate::syntax::ast::Module {
     let id = load
@@ -295,6 +295,38 @@ fn function<'a>(load: &'a LoadOutput, name: &str) -> &'a FnDecl {
                 && f.name.text == name
             {
                 Some(f)
+            } else {
+                None
+            }
+        })
+        .unwrap()
+}
+
+fn alias<'a>(load: &'a LoadOutput, name: &str) -> &'a AliasDecl {
+    entry(load)
+        .decls
+        .iter()
+        .find_map(|d| {
+            if let Item::Alias(a) = &d.item
+                && a.name.text == name
+            {
+                Some(a)
+            } else {
+                None
+            }
+        })
+        .unwrap()
+}
+
+fn record<'a>(load: &'a LoadOutput, name: &str) -> &'a RecordDecl {
+    entry(load)
+        .decls
+        .iter()
+        .find_map(|d| {
+            if let Item::Record(r) = &d.item
+                && r.name.text == name
+            {
+                Some(r)
             } else {
                 None
             }
@@ -352,7 +384,7 @@ fn reference(out: &ResolveOutput, node: NodeId) -> (BindingId, &Binding) {
 #[test]
 fn stdlib_source_and_table_contracts() {
     use crate::builtins::iface::Capability;
-    use crate::builtins::table::{EntryKind, builtin_kind, tags};
+    use crate::builtins::table::{EntryKind, IO_BUILTINS_WITHOUT_OPERATION, builtin_kind, tags};
     use crate::builtins::{BuiltinId, builtin_decl, lookup_builtin};
     let mut source = String::new();
     for m in crate::prelude::STDLIB.iter().filter(|m| !m.prelude) {
@@ -374,10 +406,6 @@ fn stdlib_source_and_table_contracts() {
                         continue;
                     };
                     let name = &attr.args[0].value;
-                    assert!(
-                        !name.starts_with("Benitoite.") && !name.starts_with('%'),
-                        "{name}"
-                    );
                     let id = lookup_builtin(name).unwrap();
                     assert_eq!(
                         out.bindings
@@ -388,7 +416,18 @@ fn stdlib_source_and_table_contracts() {
                     );
                     let declared = builtin_decl(id).unwrap();
                     assert_eq!(usize::from(declared.arity), f.params.len(), "{name}");
-                    assert_ne!(declared.capability, Capability::Io, "{name}");
+                    if IO_BUILTINS_WITHOUT_OPERATION.contains(&name.as_str()) {
+                        // `Builtins.CoreAssumptions.pathBases_membership`: 通常の関数として発行する。
+                        assert!(name.starts_with("Benitoite."), "{name}");
+                        assert_eq!(declared.capability, Capability::Io, "{name}");
+                        assert!(out.builtin_ops.get(*out.decls.get(f.id).unwrap()).is_none());
+                    } else {
+                        assert!(
+                            !name.starts_with("Benitoite.") && !name.starts_with('%'),
+                            "{name}"
+                        );
+                        assert_ne!(declared.capability, Capability::Io, "{name}");
+                    }
                     assert_eq!(builtin_kind(id), Some(EntryKind::Declared));
                     if declared.capability == Capability::Pure
                         && let Some(uses) = &f.uses
@@ -436,7 +475,19 @@ fn stdlib_source_and_table_contracts() {
             builtin_kind(BuiltinId(index)),
             Some(EntryKind::Declared | EntryKind::EffectOp)
         ) {
-            assert_eq!(counts.get(&BuiltinId(index)), Some(&1), "{}", declared.name);
+            // 同じ非公開の取り出しを List と Range の本体から呼ぶ。
+            // 他の組込みの重複や、どちらかの宣言の欠けは引き続き失敗させる。
+            let expected = if declared.name == "List.getFront" {
+                2
+            } else {
+                1
+            };
+            assert_eq!(
+                counts.get(&BuiltinId(index)),
+                Some(&expected),
+                "{}",
+                declared.name
+            );
         }
         index += 1;
     }
@@ -496,6 +547,7 @@ fn stdlib_source_and_table_contracts() {
             "Network.Http.RequestCheckError.Scope",
             tags::REQUEST_CHECK_ERROR_SCOPE,
         ),
+        ("Scope.ScopeError.At", tags::SCOPE_ERROR_AT),
         ("IOErrorKind.NotFound", tags::IO_ERROR_KIND_NOT_FOUND),
         (
             "IOErrorKind.PermissionDenied",
@@ -852,7 +904,7 @@ fn name_errors_have_the_failed_segment_and_appropriate_guidance() {
 
 #[test]
 fn hidden_standard_library_name_has_no_make_public_help() {
-    // 標準ライブラリのソースは利用者が直せないので、`public` を付ける修正案を出さない（01-03「公開（初回リリース版）」）。
+    // 標準ライブラリのソースは利用者が直せないので、`public` を付ける修正案を出さない（01-03「Visibility (first release)」）。
     let (load, out, _) = resolve_files(&[(
         "main.bnt",
         "function main() -> Unit
@@ -1334,7 +1386,7 @@ fn declaration_collisions_and_parameter_names() {
     assert_eq!(primary(&load, &out, DiagCode::E0326), "Log");
 }
 
-// spec: 01-03 公開（初回リリース版）
+// spec: 01-03 Visibility (first release)
 #[test]
 fn public_contracts_include_nested_types_effects_and_supertraits() {
     for (source, segment, public_decl, message, help) in [
@@ -1405,7 +1457,7 @@ fn public_contracts_include_nested_types_effects_and_supertraits() {
 }
 
 // 同じパッケージの別モジュールの型を、外に見える契約へ漏らす退行を捕まえる。
-// spec: 01-03 公開（初回リリース版）
+// spec: 01-03 Visibility (first release)
 #[test]
 fn contract_visibility_applies_across_modules() {
     let hidden = "public(package) data Hidden\n H\nend data";
@@ -2017,7 +2069,7 @@ fn member_import_does_not_edit_a_conflicting_import_name() {
 #[test]
 fn member_assists_respect_module_identity() {
     // 作成時の関門: 同名の import と利用者のモジュールは既存のテストになく、
-    // 誤った注記・取り込み案内を公開の診断で捕まえる（設計書 02-04「誤りと修正案」）。
+    // 誤った注記・取り込み案内を公開の診断で捕まえる（設計書 02-04「Errors and suggestions」）。
     let (_, out, _) = resolve_files(&[(
         "main.bnt",
         "import Benitoite.List\nfunction f() -> Unit\n bind _ <- List.lenght([])\n bind _ <- List.length([])\nend function",
@@ -2303,4 +2355,1306 @@ fn opaque_representation_is_private_to_its_declaring_module() {
             }
         }
     }
+}
+
+#[test]
+fn refinement_binder_rejects_same_parameter_name() {
+    // 束縛名が同じ関数の引数名と同じなら、述語の中のその名前が引数でなく束縛名を指す。
+    // 取り違えを型検査へ渡さず、名前解決で拒む。
+    let source = "function f(x: Integer{x | 0 < x}) -> Integer\n  return x\nend function";
+    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    assert_eq!(out.diagnostics.len(), 1, "{:?}", out.diagnostics);
+    let d = diagnostic(&out, DiagCode::E0341);
+    assert_eq!(primary(&load, &out, DiagCode::E0341), "x");
+    assert_eq!(d.secondary.len(), 1);
+    assert_eq!(snippet(&load, d.secondary[0].span), "x");
+
+    // 束縛名を引数の名前と変えれば、述語の中で束縛名を使える。
+    let accepted = "function f(x: Integer{v | 0 < v}) -> Integer\n  return x\nend function";
+    let (_, out, _) = resolve_files(&[("main.bnt", accepted)]);
+    clean(&out);
+}
+
+#[test]
+fn later_parameter_reference_is_rejected() {
+    // 引数の型は、その引数より前の引数だけを値として参照できる。
+    // 後の引数を参照すると、その型を書く位置ではまだ値が定まっていない。
+    let source =
+        "function f(n: Integer{k | k <= m}, m: Integer) -> Integer\n  return m\nend function";
+    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    assert_eq!(out.diagnostics.len(), 1, "{:?}", out.diagnostics);
+    let d = diagnostic(&out, DiagCode::E0342);
+    assert_eq!(primary(&load, &out, DiagCode::E0342), "m");
+    assert_eq!(d.secondary.len(), 1);
+    assert_eq!(snippet(&load, d.secondary[0].span), "m");
+
+    // 前の引数を参照する形は通る。
+    let accepted =
+        "function f(m: Integer, n: Integer{k | k <= m}) -> Integer\n  return n\nend function";
+    let (_, out, _) = resolve_files(&[("main.bnt", accepted)]);
+    clean(&out);
+}
+
+#[test]
+fn result_type_sees_all_parameters() {
+    // 結果型の篩は全ての引数を参照でき、その名前は引数の束縛へ解ける。
+    let source = "function f(n: Integer) -> Integer{r | r <= n}\n  return n\nend function";
+    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    clean(&out);
+    let f = function(&load, "f");
+    let TypeExpr::Refined(ret) = &f.ret else {
+        panic!("result type is not refined: {:?}", f.ret);
+    };
+    assert!(matches!(
+        out.bindings
+            .iter()
+            .find(|(_, b)| b.kind == BindingKind::RefinementBinder)
+            .map(|(_, b)| b.name.as_str()),
+        Some("r")
+    ));
+    let Expr::Binary(comparison) = ret.pred.as_ref() else {
+        panic!("predicate is not a comparison: {:?}", ret.pred);
+    };
+    let Expr::Name(n) = comparison.rhs.as_ref() else {
+        panic!("right operand is not a name: {:?}", comparison.rhs);
+    };
+    let (_, binding) = reference(&out, n.id);
+    assert_eq!(binding.kind, BindingKind::Local(LocalKind::Param));
+    assert_eq!(binding.name, "n");
+}
+
+#[test]
+fn refinement_in_annotation_sees_local_bindings() {
+    // 本体の中の注釈の篩は、その位置で見える局所の束縛と関数の引数を値として引ける。
+    let source = "function f(x: Integer) -> Integer\n  bind a: Integer <- x\n  bind y: Integer{v | a < v and v < x} <- a\n  return y\nend function";
+    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    clean(&out);
+    let f = function(&load, "f");
+    let body = f.body.as_ref().expect("f has no body");
+    let Stmt::Bind(annotation) = &body.stmts[1] else {
+        panic!("expected the annotated bind: {:?}", body.stmts[1]);
+    };
+    let Some(TypeExpr::Refined(refined)) = &annotation.ty else {
+        panic!("annotation is not refined: {:?}", annotation.ty);
+    };
+    let Expr::Binary(and) = refined.pred.as_ref() else {
+        panic!("predicate is not a conjunction: {:?}", refined.pred);
+    };
+    let Expr::Binary(left) = and.lhs.as_ref() else {
+        panic!("left predicate is not a comparison: {:?}", and.lhs);
+    };
+    let Expr::Name(a) = left.lhs.as_ref() else {
+        panic!("left operand is not a name: {:?}", left.lhs);
+    };
+    let Expr::Binary(right) = and.rhs.as_ref() else {
+        panic!("right predicate is not a comparison: {:?}", and.rhs);
+    };
+    let Expr::Name(v) = right.lhs.as_ref() else {
+        panic!("middle operand is not a name: {:?}", right.lhs);
+    };
+    let Expr::Name(x) = right.rhs.as_ref() else {
+        panic!("right operand is not a name: {:?}", right.rhs);
+    };
+    let (_, a_binding) = reference(&out, a.id);
+    assert_eq!(a_binding.kind, BindingKind::Local(LocalKind::BindVar));
+    let (_, v_binding) = reference(&out, v.id);
+    assert_eq!(v_binding.kind, BindingKind::RefinementBinder);
+    let (_, x_binding) = reference(&out, x.id);
+    assert_eq!(x_binding.kind, BindingKind::Local(LocalKind::Param));
+
+    // 見えない名前は、既存の未定義の名前の誤りになる。
+    let source = "function f(x: Integer) -> Integer\n  bind y: Integer{v | v < missing} <- x\n  return y\nend function";
+    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    assert_eq!(out.diagnostics.len(), 1, "{:?}", out.diagnostics);
+    let d = diagnostic(&out, DiagCode::E0301);
+    assert_eq!(primary(&load, &out, DiagCode::E0301), "missing");
+    assert!(d.secondary.is_empty(), "{d:?}");
+
+    // 構築器の注釈も、その位置で見える局所の値を値の文脈にする。
+    let source = "import Benitoite.ListBuilder as LB\nfunction f(x: Integer) -> Unit\n  bind xs: LB[Integer{v | 0 < v and v < x}] <- LB.new()\n  ()\nend function";
+    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    clean(&out);
+    let f = function(&load, "f");
+    let Stmt::Bind(annotation) = &f.body.as_ref().expect("f has no body").stmts[0] else {
+        panic!("expected the builder bind");
+    };
+    let Some(TypeExpr::Named(builder)) = &annotation.ty else {
+        panic!("builder annotation is not named: {:?}", annotation.ty);
+    };
+    let [TypeExpr::Refined(element)] = builder.args.as_slice() else {
+        panic!("builder element is not refined: {:?}", builder.args);
+    };
+    let Expr::Binary(and) = element.pred.as_ref() else {
+        panic!("predicate is not a conjunction: {:?}", element.pred);
+    };
+    let Expr::Binary(right) = and.rhs.as_ref() else {
+        panic!("right predicate is not a comparison: {:?}", and.rhs);
+    };
+    let Expr::Name(x) = right.rhs.as_ref() else {
+        panic!("right operand is not a name: {:?}", right.rhs);
+    };
+    let (_, binding) = reference(&out, x.id);
+    assert_eq!(binding.kind, BindingKind::Local(LocalKind::Param));
+    assert_eq!(binding.name, "x");
+
+    // 本体の型注釈で、関数の引数を隠す束縛名を拒否する（設計書 01-03「Shadowing」）。
+    let source = "function f(x: Integer) -> Integer\n  bind y: Integer{x | 0 < x} <- x\n  return y\nend function";
+    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    assert_eq!(out.diagnostics.len(), 1, "{:?}", out.diagnostics);
+    let d = diagnostic(&out, DiagCode::E0341);
+    assert_eq!(primary(&load, &out, DiagCode::E0341), "x");
+    assert_eq!(d.secondary.len(), 1, "{d:?}");
+    assert_eq!(snippet(&load, d.secondary[0].span), "x");
+
+    // 局所の `bind` の変数と同じ束縛名は、`bind` が外側の局所を隠す既存の
+    // 扱いに揃えて診断しない。述語の中の名前は束縛名を指す。
+    let source = "function f(x: Integer) -> Integer\n  bind a: Integer <- x\n  bind y: Integer{a | 0 < a} <- a\n  return y\nend function";
+    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    clean(&out);
+    let f = function(&load, "f");
+    let Stmt::Bind(annotation) = &f.body.as_ref().expect("f has no body").stmts[1] else {
+        panic!("expected the annotated bind");
+    };
+    let Some(TypeExpr::Refined(refined)) = &annotation.ty else {
+        panic!("annotation is not refined: {:?}", annotation.ty);
+    };
+    let Expr::Binary(comparison) = refined.pred.as_ref() else {
+        panic!("predicate is not a comparison: {:?}", refined.pred);
+    };
+    let Expr::Name(a) = comparison.rhs.as_ref() else {
+        panic!("right operand is not a name: {:?}", comparison.rhs);
+    };
+    let (_, binding) = reference(&out, a.id);
+    assert_eq!(binding.kind, BindingKind::RefinementBinder);
+}
+
+#[test]
+fn refinement_in_constant_and_constructor_field_is_resolved() {
+    // 定数の型と data の構成子の欄と `implement` の対象の篩は、その位置で見える
+    // 定数と関数を値として引ける。
+    let source = "const base: Integer = 2\nfunction limit() -> Integer\n  return 5\nend function\nconst c: Integer{k | base < k and k < limit()} = 3\n\ndata Box\n  Box(Integer{v | v < base})\nend data\n\ntrait C[T]\n  function m(x: T) -> Unit\nend trait\n\nimplement C[Integer{v | v < base}]\n  function m(x: Integer) -> Unit\n    ()\n  end function\nend implement\n\nfunction main() -> Unit\n  ()\nend function\n";
+    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    clean(&out);
+    let module = entry(&load);
+
+    let constant = module
+        .decls
+        .iter()
+        .find_map(|decl| {
+            if let Item::Const(c) = &decl.item
+                && c.name.text == "c"
+            {
+                Some(c)
+            } else {
+                None
+            }
+        })
+        .expect("constant c is missing");
+    let TypeExpr::Refined(refined) = &constant.ty else {
+        panic!("constant type is not refined: {:?}", constant.ty);
+    };
+    let Expr::Binary(and) = refined.pred.as_ref() else {
+        panic!("predicate is not a conjunction: {:?}", refined.pred);
+    };
+    let Expr::Binary(left) = and.lhs.as_ref() else {
+        panic!("left predicate is not a comparison: {:?}", and.lhs);
+    };
+    let Expr::Name(base) = left.lhs.as_ref() else {
+        panic!("left operand is not a name: {:?}", left.lhs);
+    };
+    let Expr::Binary(right) = and.rhs.as_ref() else {
+        panic!("right predicate is not a comparison: {:?}", and.rhs);
+    };
+    let Expr::Call(call) = right.rhs.as_ref() else {
+        panic!("right operand is not a call: {:?}", right.rhs);
+    };
+    let Expr::Name(limit) = call.callee.as_ref() else {
+        panic!("call target is not a name: {:?}", call.callee);
+    };
+    let (_, base_binding) = reference(&out, base.id);
+    assert_eq!(base_binding.kind, BindingKind::Const);
+    let (_, limit_binding) = reference(&out, limit.id);
+    assert_eq!(limit_binding.kind, BindingKind::Fn);
+
+    let data = module
+        .decls
+        .iter()
+        .find_map(|decl| {
+            if let Item::Data(d) = &decl.item
+                && d.name.text == "Box"
+            {
+                Some(d)
+            } else {
+                None
+            }
+        })
+        .expect("data Box is missing");
+    let TypeExpr::Refined(field) = &data.variants[0].fields[0] else {
+        panic!(
+            "constructor field is not refined: {:?}",
+            data.variants[0].fields[0]
+        );
+    };
+    let Expr::Binary(comparison) = field.pred.as_ref() else {
+        panic!("field predicate is not a comparison: {:?}", field.pred);
+    };
+    let Expr::Name(base) = comparison.rhs.as_ref() else {
+        panic!("right operand is not a name: {:?}", comparison.rhs);
+    };
+    let (_, base_binding) = reference(&out, base.id);
+    assert_eq!(base_binding.kind, BindingKind::Const);
+
+    let implementation = module
+        .decls
+        .iter()
+        .find_map(|decl| {
+            if let Item::Impl(i) = &decl.item {
+                Some(i)
+            } else {
+                None
+            }
+        })
+        .expect("implementation is missing");
+    let TypeExpr::Refined(target) = &implementation.target else {
+        panic!("target is not refined: {:?}", implementation.target);
+    };
+    let Expr::Binary(comparison) = target.pred.as_ref() else {
+        panic!("target predicate is not a comparison: {:?}", target.pred);
+    };
+    let Expr::Name(base) = comparison.rhs.as_ref() else {
+        panic!("right operand is not a name: {:?}", comparison.rhs);
+    };
+    let (_, base_binding) = reference(&out, base.id);
+    assert_eq!(base_binding.kind, BindingKind::Const);
+
+    // data の構成子の欄は、前の欄の名前を値にしない。欄の型が導入する名前は
+    // その欄の篩の束縛名だけで、次の欄からは見えない。record の欄だけが前の欄を
+    // 参照できる（設計書 02-04「Name lookup」）。
+    for (what, source, name) in [
+        (
+            "previous binder",
+            "data Pair\n  Pair(Integer{first | 0 < first}, Integer{second | first < second})\nend data\nfunction main() -> Unit\n  return ()\nend function",
+            "first",
+        ),
+        (
+            "record field",
+            "record Span\n  low: Integer\nend record\ndata D\n  D(Integer{v | low < v})\nend data\nfunction main() -> Unit\n  return ()\nend function",
+            "low",
+        ),
+    ] {
+        let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+        assert_eq!(out.diagnostics.len(), 1, "{what}: {:?}", out.diagnostics);
+        let d = diagnostic(&out, DiagCode::E0301);
+        assert_eq!(primary(&load, &out, DiagCode::E0301), name, "{what}");
+        assert!(d.secondary.is_empty(), "{what}: {d:?}");
+    }
+}
+
+#[test]
+fn value_argument_application_is_resolved_in_context() {
+    // 型の中の値引数の適用の式は、その型を書いた位置の値の文脈で解く。
+    let source = "type Window(n: Integer) = Integer{i | 0 <= i and i < n}\n\nfunction earlier(n: Integer, w: Window(n)) -> Integer\n  return w\nend function\n\nfunction result(n: Integer) -> Window(n)\n  return 0\nend function\n\nfunction body(n: Integer) -> Integer\n  bind a: Integer <- n\n  bind w: Window(a) <- 0\n  return w\nend function\n\nrecord R\n  n: Integer\n  w: Window(n)\nend record\n\nfunction main() -> Unit\n  ()\nend function\n";
+    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    clean(&out);
+
+    // 関数の引数の型では、前の引数を値として引ける。
+    let earlier = function(&load, "earlier");
+    let Some(TypeExpr::Named(window)) = &earlier.params[1].ty else {
+        panic!("parameter is not Window: {:?}", earlier.params[1].ty);
+    };
+    let [argument] = window.value_args.as_deref().unwrap_or(&[]) else {
+        panic!("expected one value argument: {:?}", window.value_args);
+    };
+    let Some(Expr::Name(n)) = argument.expr() else {
+        panic!("value argument is not a name: {:?}", argument);
+    };
+    let (_, binding) = reference(&out, n.id);
+    assert_eq!(binding.kind, BindingKind::Local(LocalKind::Param));
+    assert_eq!(binding.name, "n");
+
+    // 結果型では、全ての引数を値として引ける。
+    let result = function(&load, "result");
+    let TypeExpr::Named(window) = &result.ret else {
+        panic!("result is not Window: {:?}", result.ret);
+    };
+    let [argument] = window.value_args.as_deref().unwrap_or(&[]) else {
+        panic!("expected one value argument: {:?}", window.value_args);
+    };
+    let Some(Expr::Name(n)) = argument.expr() else {
+        panic!("value argument is not a name: {:?}", argument);
+    };
+    let (_, binding) = reference(&out, n.id);
+    assert_eq!(binding.kind, BindingKind::Local(LocalKind::Param));
+
+    // 本体の中の注釈では、見える局所の束縛を値として引ける。
+    let body = function(&load, "body");
+    let Stmt::Bind(annotation) = &body.body.as_ref().expect("body has no body").stmts[1] else {
+        panic!("expected the annotated bind");
+    };
+    let Some(TypeExpr::Named(window)) = &annotation.ty else {
+        panic!("annotation is not Window: {:?}", annotation.ty);
+    };
+    let [argument] = window.value_args.as_deref().unwrap_or(&[]) else {
+        panic!("expected one value argument: {:?}", window.value_args);
+    };
+    let Some(Expr::Name(a)) = argument.expr() else {
+        panic!("value argument is not a name: {:?}", argument);
+    };
+    let (_, binding) = reference(&out, a.id);
+    assert_eq!(binding.kind, BindingKind::Local(LocalKind::BindVar));
+
+    // record の欄の型では、前の欄を値として引ける。
+    let record = record(&load, "R");
+    let TypeExpr::Named(window) = &record.fields[1].ty else {
+        panic!("field is not Window: {:?}", record.fields[1].ty);
+    };
+    let [argument] = window.value_args.as_deref().unwrap_or(&[]) else {
+        panic!("expected one value argument: {:?}", window.value_args);
+    };
+    let Some(Expr::Name(n)) = argument.expr() else {
+        panic!("value argument is not a name: {:?}", argument);
+    };
+    let (_, binding) = reference(&out, n.id);
+    assert!(matches!(binding.kind, BindingKind::Field { index: 0, .. }));
+    assert_eq!(binding.name, "n");
+
+    // `uses` の中の型引数でも、全ての引数を値として引ける。
+    let source = "import Benitoite.Unofficial.Failure\ntype Window(n: Integer) = Integer{i | 0 <= i and i < n}\nfunction uses_param(n: Integer) -> Unit uses Failure.Fail[Window(n)]\n  ()\nend function";
+    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    clean(&out);
+    let uses_param = function(&load, "uses_param");
+    let uses = uses_param.uses.as_ref().expect("uses_param has no uses");
+    let [effect] = uses.effects.as_slice() else {
+        panic!("expected one effect: {:?}", uses.effects);
+    };
+    let args = effect.args.as_ref().expect("Failure.Fail has no args");
+    let [TypeExpr::Named(window)] = args.as_slice() else {
+        panic!("effect argument is not Window: {:?}", args);
+    };
+    let [argument] = window.value_args.as_deref().unwrap_or(&[]) else {
+        panic!("expected one value argument: {:?}", window.value_args);
+    };
+    let Some(Expr::Name(n)) = argument.expr() else {
+        panic!("value argument is not a name: {:?}", argument);
+    };
+    let (_, binding) = reference(&out, n.id);
+    assert_eq!(binding.kind, BindingKind::Local(LocalKind::Param));
+
+    // 後の引数の型では、後の引数を値として引けない。
+    let source = "type Window(n: Integer) = Integer{i | 0 <= i and i < n}\nfunction late(w: Window(n), n: Integer) -> Integer\n  return 0\nend function";
+    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    assert_eq!(out.diagnostics.len(), 1, "{:?}", out.diagnostics);
+    let d = diagnostic(&out, DiagCode::E0342);
+    assert_eq!(primary(&load, &out, DiagCode::E0342), "n");
+    assert_eq!(d.secondary.len(), 1, "{d:?}");
+    assert_eq!(snippet(&load, d.secondary[0].span), "n");
+}
+
+#[test]
+fn alias_value_parameter_is_visible_in_body() {
+    // 別名の本体の篩は、宣言した値引数を値として引ける。値引数の型は値引数について
+    // 閉じているので、前の値引数も後の値引数も参照できない。
+    let source = "type Window[T](n: Integer) = List[T]{xs | List.length(xs) = n}\nfunction main() -> Unit\n  return ()\nend function";
+    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    clean(&out);
+    let alias = alias(&load, "Window");
+    let TypeExpr::Refined(body) = &alias.ty else {
+        panic!("alias body is not refined: {:?}", alias.ty);
+    };
+    let Expr::Binary(comparison) = body.pred.as_ref() else {
+        panic!("predicate is not a comparison: {:?}", body.pred);
+    };
+    let Expr::Name(n) = comparison.rhs.as_ref() else {
+        panic!("right operand is not a name: {:?}", comparison.rhs);
+    };
+    let (_, binding) = reference(&out, n.id);
+    assert_eq!(binding.kind, BindingKind::Local(LocalKind::Param));
+    assert_eq!(binding.name, "n");
+
+    // 値引数の型の中では、前の値引数も後の値引数も参照できない。自分自身も同じである。
+    for (what, source, name) in [
+        (
+            "later",
+            "type Window[T](n: Integer{k | k <= m}, m: Integer) = List[T]{xs | List.length(xs) = n}\nfunction main() -> Unit\n  return ()\nend function",
+            "m",
+        ),
+        (
+            "earlier",
+            "type Window[T](n: Integer, m: Integer{k | k <= n}) = List[T]{xs | List.length(xs) = n}\nfunction main() -> Unit\n  return ()\nend function",
+            "n",
+        ),
+        (
+            "self",
+            "type Window[T](n: Integer{k | k <= n}) = List[T]{xs | List.length(xs) = n}\nfunction main() -> Unit\n  return ()\nend function",
+            "n",
+        ),
+        (
+            "lambda",
+            "type W(n: Integer, m: Integer{k | (lambda(q: Integer{z | z < n}) return q end lambda)(k) = k}) = Integer\nfunction main() -> Unit\n  return ()\nend function",
+            "n",
+        ),
+    ] {
+        let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+        assert_eq!(out.diagnostics.len(), 1, "{what}: {:?}", out.diagnostics);
+        let d = diagnostic(&out, DiagCode::E0346);
+        assert_eq!(primary(&load, &out, DiagCode::E0346), name, "{what}");
+        assert_eq!(d.secondary.len(), 1, "{what}: {d:?}");
+        assert_eq!(snippet(&load, d.secondary[0].span), name, "{what}");
+    }
+
+    // 束縛名が値引数の名前と同じなら E0341 にする。
+    let source = "type Window[T](n: Integer{n | 0 < n}) = Integer{x | 0 < x}\nfunction main() -> Unit\n  return ()\nend function";
+    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    assert_eq!(out.diagnostics.len(), 1, "{:?}", out.diagnostics);
+    let d = diagnostic(&out, DiagCode::E0341);
+    assert_eq!(primary(&load, &out, DiagCode::E0341), "n");
+    assert_eq!(d.secondary.len(), 1);
+    assert_eq!(snippet(&load, d.secondary[0].span), "n");
+}
+
+#[test]
+fn record_field_refers_to_earlier_field() {
+    // record の欄の型の篩は、その欄より前の欄の名前を値として引ける。
+    let source = "record Span\n  low: Integer\n  high: Integer{h | low <= h}\nend record\nfunction main() -> Unit\n  return ()\nend function";
+    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    clean(&out);
+    let record = record(&load, "Span");
+    let TypeExpr::Refined(high) = &record.fields[1].ty else {
+        panic!("field type is not refined: {:?}", record.fields[1].ty);
+    };
+    let Expr::Binary(comparison) = high.pred.as_ref() else {
+        panic!("predicate is not a comparison: {:?}", high.pred);
+    };
+    let Expr::Name(low) = comparison.lhs.as_ref() else {
+        panic!("left operand is not a name: {:?}", comparison.lhs);
+    };
+    let (_, binding) = reference(&out, low.id);
+    assert!(matches!(binding.kind, BindingKind::Field { index: 0, .. }));
+    assert_eq!(binding.name, "low");
+}
+
+#[test]
+fn record_field_cannot_refer_to_later_field() {
+    // 後ろの欄と自分自身は、その欄の型を書く位置ではまだ値として定まっていない。
+    for fields in [
+        "low: Integer{h | h <= high}\n  high: Integer",
+        "low: Integer\n  high: Integer{h | h <= high}",
+    ] {
+        let source = format!(
+            "record Span\n  {fields}\nend record\nfunction main() -> Unit\n  return ()\nend function"
+        );
+        let (load, out, _) = resolve_files(&[("main.bnt", &source)]);
+        assert_eq!(out.diagnostics.len(), 1, "{fields}: {:?}", out.diagnostics);
+        let d = diagnostic(&out, DiagCode::E0343);
+        assert_eq!(primary(&load, &out, DiagCode::E0343), "high");
+        assert_eq!(d.secondary.len(), 1);
+        assert_eq!(snippet(&load, d.secondary[0].span), "high");
+    }
+}
+
+#[test]
+fn refinement_binder_rejects_same_field_name() {
+    // 束縛名が欄の名前と同じなら、述語の中のその名前が欄でなく束縛名を指す。
+    let source = "record Span\n  low: Integer\n  high: Integer{high | 0 < high}\nend record\nfunction main() -> Unit\n  return ()\nend function";
+    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    assert_eq!(out.diagnostics.len(), 1, "{:?}", out.diagnostics);
+    let d = diagnostic(&out, DiagCode::E0344);
+    assert_eq!(primary(&load, &out, DiagCode::E0344), "high");
+    assert_eq!(d.secondary.len(), 1);
+    assert_eq!(snippet(&load, d.secondary[0].span), "high");
+}
+
+#[test]
+fn range_parameter_resolves_in_scoped_type_and_effect() {
+    // 範囲付きの値型の添字と範囲付きのエフェクトの引数の中の大文字の名前を、
+    // 宣言した範囲パラメータへ解く。関数型の中も同じである
+    // （設計書 02-04「Resolving scope arguments」）。
+    let source = "import Benitoite.Unofficial.Scope\nimport Benitoite.Unofficial.IO.File\nimport Benitoite.Unofficial.Network.Http\nfunction read[range R: path](path: Scope.PathIn[R], f: function(path: Scope.PathIn[R]) -> Unit uses File.Read[R]) -> Unit uses File.Read[R]\n  ()\nend function\nfunction request[range E: endpoint](request: Http.RequestIn[E]) -> Unit uses Http.Connect[E]\n  ()\nend function\n";
+    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    clean(&out);
+
+    let read = function(&load, "read");
+    let Some(path_type) = &read.params[0].ty else {
+        panic!("expected Scope.PathIn: {:?}", read.params[0].ty);
+    };
+    let TypeExpr::Named(path_in) = path_type else {
+        panic!("expected Scope.PathIn: {:?}", path_type);
+    };
+    let [TypeExpr::Named(path_range)] = path_in.args.as_slice() else {
+        panic!("expected one range argument: {:?}", path_in.args);
+    };
+    let (_, binding) = reference(&out, path_range.id);
+    assert!(matches!(binding.kind, BindingKind::RangeParam { .. }));
+    assert_eq!(binding.name, "R");
+
+    let Some(function_parameter) = &read.params[1].ty else {
+        panic!("expected a function type: {:?}", read.params[1].ty);
+    };
+    let TypeExpr::Fn(function_type) = function_parameter else {
+        panic!("expected a function type: {:?}", function_parameter);
+    };
+    let TypeExpr::Named(inner_path) = &function_type.params[0] else {
+        panic!("expected Scope.PathIn: {:?}", function_type.params[0]);
+    };
+    let [TypeExpr::Named(inner_range)] = inner_path.args.as_slice() else {
+        panic!("expected one range argument: {:?}", inner_path.args);
+    };
+    let (_, binding) = reference(&out, inner_range.id);
+    assert!(matches!(binding.kind, BindingKind::RangeParam { .. }));
+
+    let inner_uses = function_type.uses.as_ref().expect("expected uses");
+    let [inner_effect] = inner_uses.effects.as_slice() else {
+        panic!("expected one effect: {:?}", inner_uses.effects);
+    };
+    let inner_args = inner_effect.args.as_ref().expect("expected range args");
+    let [TypeExpr::Named(inner_effect_range)] = inner_args.as_slice() else {
+        panic!("expected one range argument: {:?}", inner_args);
+    };
+    let (_, binding) = reference(&out, inner_effect_range.id);
+    assert!(matches!(binding.kind, BindingKind::RangeParam { .. }));
+
+    let uses = read.uses.as_ref().expect("expected uses");
+    let [effect] = uses.effects.as_slice() else {
+        panic!("expected one effect: {:?}", uses.effects);
+    };
+    let args = effect.args.as_ref().expect("expected range args");
+    let [TypeExpr::Named(effect_range)] = args.as_slice() else {
+        panic!("expected one range argument: {:?}", args);
+    };
+    let (_, binding) = reference(&out, effect_range.id);
+    assert!(matches!(binding.kind, BindingKind::RangeParam { .. }));
+
+    let request = function(&load, "request");
+    let Some(request_type) = &request.params[0].ty else {
+        panic!("expected Http.RequestIn: {:?}", request.params[0].ty);
+    };
+    let TypeExpr::Named(request_in) = request_type else {
+        panic!("expected Http.RequestIn: {:?}", request_type);
+    };
+    let [TypeExpr::Named(request_range)] = request_in.args.as_slice() else {
+        panic!("expected one range argument: {:?}", request_in.args);
+    };
+    let (_, binding) = reference(&out, request_range.id);
+    assert!(matches!(binding.kind, BindingKind::RangeParam { .. }));
+    assert_eq!(binding.name, "E");
+}
+
+#[test]
+fn range_parameter_mixes_with_closed_atom() {
+    // 範囲パラメータと閉じた原子を同じ角括弧に並べても、名前は範囲パラメータへ解き、
+    // 閉じた原子は捨てずに残す。混在の群は開いた範囲なので閉じた範囲の表には置かない
+    // （設計書 02-04「Resolving scope arguments」）。
+    let source = "import Benitoite.Unofficial.IO.File\nfunction read[range R: path]() -> Unit uses File.Read[\"/closed/**\"], File.Read[R, \"/tmp/**\"]\n  ()\nend function\n";
+    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    clean(&out);
+    let read = function(&load, "read");
+    let uses = read.uses.as_ref().expect("expected uses");
+    let [closed_effect, name_effect, mixed_closed] = uses.effects.as_slice() else {
+        panic!("expected three effects: {:?}", uses.effects);
+    };
+    let scope = name_effect
+        .scope
+        .as_deref()
+        .expect("expected scope arguments");
+    let [name] = scope.selected() else {
+        panic!("expected one name: {:?}", scope.selected());
+    };
+    let crate::syntax::ast::ScopeArgKind::Name { name: text, id } = &name.kind else {
+        panic!("expected a name: {:?}", name);
+    };
+    assert_eq!(text, "R");
+    let (_, binding) = reference(&out, *id);
+    assert!(matches!(binding.kind, BindingKind::RangeParam { .. }));
+    let mixed_scope = mixed_closed
+        .scope
+        .as_deref()
+        .expect("expected scope arguments");
+    let [closed] = mixed_scope.selected() else {
+        panic!("expected one closed atom: {:?}", mixed_scope.selected());
+    };
+    assert!(
+        matches!(
+            &closed.kind,
+            crate::syntax::ast::ScopeArgKind::String(value) if value == "/tmp/**"
+        ),
+        "{:?}",
+        closed.kind
+    );
+    // 閉じた原子だけの群は閉じた範囲として表に載るが、名前だけの原子は載らない。
+    // 閉じた原子だけの範囲を混在の群の範囲として扱うと、実際より狭い範囲になる。
+    assert!(
+        out.scopes.get(closed_effect.id).is_some(),
+        "{:?}",
+        out.scopes
+    );
+    assert!(out.scopes.get(name_effect.id).is_none(), "{:?}", out.scopes);
+    assert!(
+        out.scopes.get(mixed_closed.id).is_some(),
+        "{:?}",
+        out.scopes
+    );
+
+    // 範囲付きの値型の添字でも、名前は範囲パラメータへ解き、閉じた原子を残す。
+    let source = "import Benitoite.Unofficial.Scope\nfunction read[range R: path](path: Scope.PathIn[R, \"/data/**\"]) -> Unit\n  ()\nend function\n";
+    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    clean(&out);
+    let read = function(&load, "read");
+    let Some(ty) = &read.params[0].ty else {
+        panic!("expected a parameter type: {source}");
+    };
+    let TypeExpr::Named(path_in) = ty else {
+        panic!("expected Scope.PathIn: {source}: {ty:?}");
+    };
+    let scope = path_in.scope.as_deref().expect("expected scope arguments");
+    let [name, closed] = scope.items.as_ref() else {
+        panic!("expected two scope arguments: {:?}", scope.items);
+    };
+    let crate::syntax::ast::ScopeArgKind::Name { name: text, id } = &name.kind else {
+        panic!("expected a name: {:?}", name);
+    };
+    assert_eq!(text, "R");
+    let (_, binding) = reference(&out, *id);
+    assert!(matches!(binding.kind, BindingKind::RangeParam { .. }));
+    assert!(
+        matches!(
+            &closed.kind,
+            crate::syntax::ast::ScopeArgKind::String(value) if value == "/data/**"
+        ),
+        "{:?}",
+        closed.kind
+    );
+    assert!(out.scopes.get(path_in.id).is_none(), "{:?}", out.scopes);
+    assert!(out.scopes.get(*id).is_none(), "{:?}", out.scopes);
+
+    // 名前を含む群でも、閉じた原子の形の誤りは今までどおり報告する。閉じた原子を
+    // 検査せずに捨てると、誤った範囲を後で読むことになる。相対形を受けるため、
+    // Lean の parseBasedRest が拒否する親要素を不正な入力に使う。
+    let source = "import Benitoite.Unofficial.IO.File\nfunction read[range R: path]() -> Unit uses File.Read[R, \"data/../invalid\"]\n  ()\nend function\n";
+    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    assert_eq!(out.diagnostics.len(), 1, "{:?}", out.diagnostics);
+    let d = diagnostic(&out, DiagCode::E0520);
+    assert_eq!(primary(&load, &out, DiagCode::E0520), "\"data/../invalid\"");
+    let read = function(&load, "read");
+    let uses = read.uses.as_ref().expect("expected uses");
+    let [name_effect, closed_effect] = uses.effects.as_slice() else {
+        panic!("expected two effects: {:?}", uses.effects);
+    };
+    assert!(out.scopes.get(name_effect.id).is_none(), "{:?}", out.scopes);
+    assert!(
+        out.scopes.get(closed_effect.id).is_none(),
+        "{:?}",
+        out.scopes
+    );
+    assert!(d.primary.is_some(), "{d:?}");
+}
+
+#[test]
+fn range_parameter_passes_to_alias() {
+    // 範囲パラメータを宣言した型の別名へ `MyPath[R]` と渡す形を、呼出し元の範囲
+    // パラメータへ解く。別名の本体の範囲パラメータは、別名自身の宣言の束縛である
+    // （設計書 02-04「Resolving scope arguments」、01-06「Type aliases (first release)」）。
+    let source = "import Benitoite.Unofficial.Scope\ntype MyPath[range R: path] = Scope.PathIn[R]\nfunction f[range R: path](p: MyPath[R]) -> Unit\n  ()\nend function\n";
+    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    clean(&out);
+    let alias = alias(&load, "MyPath");
+    let TypeExpr::Named(path_in) = &alias.ty else {
+        panic!("expected Scope.PathIn: {:?}", alias.ty);
+    };
+    let [TypeExpr::Named(body_range)] = path_in.args.as_slice() else {
+        panic!("expected one range argument: {:?}", path_in.args);
+    };
+    let (_, body_binding) = reference(&out, body_range.id);
+    let BindingKind::RangeParam {
+        owner: body_owner, ..
+    } = body_binding.kind
+    else {
+        panic!("expected a range parameter: {:?}", body_binding.kind);
+    };
+    assert_eq!(body_owner, alias.id);
+
+    let f = function(&load, "f");
+    let Some(parameter) = &f.params[0].ty else {
+        panic!("expected MyPath: {:?}", f.params[0].ty);
+    };
+    let TypeExpr::Named(my_path) = parameter else {
+        panic!("expected MyPath: {:?}", parameter);
+    };
+    let [TypeExpr::Named(argument)] = my_path.args.as_slice() else {
+        panic!("expected one range argument: {:?}", my_path.args);
+    };
+    let (_, argument_binding) = reference(&out, argument.id);
+    let BindingKind::RangeParam { owner, .. } = argument_binding.kind else {
+        panic!("expected a range parameter: {:?}", argument_binding.kind);
+    };
+    assert_eq!(owner, f.id);
+    assert_ne!(body_owner, owner);
+}
+
+#[test]
+fn range_parameter_resolves_in_trait_method() {
+    // 型クラスのメソッドの宣言でも範囲パラメータを宣言でき、その引数の型と `uses`
+    // の範囲の位置から、メソッド自身の束縛へ解ける（設計書 02-04「Declaration checks」）。
+    let source = "import Benitoite.Unofficial.Scope\nimport Benitoite.Unofficial.IO.File\ntrait Store[A]\n  function load[range R: path](x: A, path: Scope.PathIn[R]) -> String uses File.Read[R]\nend trait\nfunction main() -> Unit\n  ()\nend function\n";
+    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    clean(&out);
+    let Item::Trait(trait_) = &entry(&load).decls[0].item else {
+        panic!("expected a trait: {source}");
+    };
+    let method = &trait_.methods[0];
+    let [range] = method.type_params.as_slice() else {
+        panic!("expected one range parameter: {:?}", method.type_params);
+    };
+    let owner = *out
+        .decls
+        .get(range.id)
+        .expect("the range parameter is not declared");
+    let Some(binding) = out.bindings.get(owner) else {
+        panic!("the range parameter has no binding");
+    };
+    assert!(
+        matches!(binding.kind, BindingKind::RangeParam { owner: method_owner, index: 0 } if method_owner == method.id),
+        "{binding:?}"
+    );
+
+    let Some(parameter) = &method.params[1].ty else {
+        panic!("expected a parameter type: {source}");
+    };
+    let TypeExpr::Named(path_in) = parameter else {
+        panic!("expected Scope.PathIn: {parameter:?}");
+    };
+    let [TypeExpr::Named(argument)] = path_in.args.as_slice() else {
+        panic!("expected one range argument: {:?}", path_in.args);
+    };
+    assert_eq!(reference(&out, argument.id).0, owner);
+
+    let uses = method.uses.as_ref().expect("expected uses");
+    let [effect] = uses.effects.as_slice() else {
+        panic!("expected one effect: {:?}", uses.effects);
+    };
+    let args = effect.args.as_ref().expect("expected range args");
+    let [TypeExpr::Named(effect_range)] = args.as_slice() else {
+        panic!("expected one range argument: {:?}", args);
+    };
+    assert_eq!(reference(&out, effect_range.id).0, owner);
+}
+
+#[test]
+fn range_parameter_resolves_in_impl_method() {
+    // 実装のメソッドの定義でも範囲パラメータを宣言でき、その引数の型と `uses` の
+    // 範囲の位置から、実装のメソッド自身の束縛へ解ける
+    // （設計書 02-04「Declaration checks」）。
+    let source = "import Benitoite.Unofficial.Scope\nimport Benitoite.Unofficial.IO.File\ntrait Store[A]\n  function load[range R: path](x: A, path: Scope.PathIn[R]) -> String uses File.Read[R]\nend trait\nimplement Store[Integer]\n  function load[range R: path](x: Integer, path: Scope.PathIn[R]) -> String uses File.Read[R]\n    return \"\"\n  end function\nend implement\nfunction main() -> Unit\n  ()\nend function\n";
+    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    clean(&out);
+    let Item::Impl(implementation) = &entry(&load).decls[1].item else {
+        panic!("expected an implementation: {source}");
+    };
+    let f = &implementation.fns[0].decl;
+    let [range] = f.type_params.as_slice() else {
+        panic!("expected one range parameter: {:?}", f.type_params);
+    };
+    let owner = *out
+        .decls
+        .get(range.id)
+        .expect("the range parameter is not declared");
+    let Some(binding) = out.bindings.get(owner) else {
+        panic!("the range parameter has no binding");
+    };
+    assert!(
+        matches!(binding.kind, BindingKind::RangeParam { owner: method_owner, index: 0 } if method_owner == f.id),
+        "{binding:?}"
+    );
+
+    let Some(parameter) = &f.params[1].ty else {
+        panic!("expected a parameter type: {source}");
+    };
+    let TypeExpr::Named(path_in) = parameter else {
+        panic!("expected Scope.PathIn: {parameter:?}");
+    };
+    let [TypeExpr::Named(argument)] = path_in.args.as_slice() else {
+        panic!("expected one range argument: {:?}", path_in.args);
+    };
+    assert_eq!(reference(&out, argument.id).0, owner);
+
+    let uses = f.uses.as_ref().expect("expected uses");
+    let [effect] = uses.effects.as_slice() else {
+        panic!("expected one effect: {:?}", uses.effects);
+    };
+    let args = effect.args.as_ref().expect("expected range args");
+    let [TypeExpr::Named(effect_range)] = args.as_slice() else {
+        panic!("expected one range argument: {:?}", args);
+    };
+    assert_eq!(reference(&out, effect_range.id).0, owner);
+}
+
+#[test]
+fn range_parameter_resolves_in_effect_operation() {
+    // 利用者のエフェクトの操作の宣言でも範囲パラメータを宣言でき、その引数の型の
+    // 範囲の位置から、操作自身の束縛へ解ける（設計書 02-04「Declaration checks」）。
+    let source = "import Benitoite.Unofficial.Scope\neffect Source\n  function fetch[range R: path](path: Scope.PathIn[R]) -> String\nend effect\nfunction main() -> Unit\n  ()\nend function\n";
+    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    clean(&out);
+    let Item::Effect(effect) = &entry(&load).decls[0].item else {
+        panic!("expected an effect: {source}");
+    };
+    let op = &effect.ops[0];
+    let [range] = op.type_params.as_slice() else {
+        panic!("expected one range parameter: {:?}", op.type_params);
+    };
+    let owner = *out
+        .decls
+        .get(range.id)
+        .expect("the range parameter is not declared");
+    let Some(binding) = out.bindings.get(owner) else {
+        panic!("the range parameter has no binding");
+    };
+    assert!(
+        matches!(binding.kind, BindingKind::RangeParam { owner: op_owner, index: 0 } if op_owner == op.id),
+        "{binding:?}"
+    );
+
+    let Some(parameter) = &op.params[0].ty else {
+        panic!("expected a parameter type: {source}");
+    };
+    let TypeExpr::Named(path_in) = parameter else {
+        panic!("expected Scope.PathIn: {parameter:?}");
+    };
+    let [TypeExpr::Named(argument)] = path_in.args.as_slice() else {
+        panic!("expected one range argument: {:?}", path_in.args);
+    };
+    assert_eq!(reference(&out, argument.id).0, owner);
+}
+
+#[test]
+fn range_parameter_is_rejected_on_data() {
+    // 範囲パラメータを書けるのは関数・型の別名・メソッド・エフェクトの操作だけである。
+    // data と record の頭に書いた形は誤りにする（設計書 02-04「Declaration checks」）。
+    for (what, source) in [
+        (
+            "data",
+            "data Bad[range R: path]\n  A\nend data\nfunction main() -> Unit\n  ()\nend function\n",
+        ),
+        (
+            "record",
+            "record Bad[range R: path]\n  x: Integer\nend record\nfunction main() -> Unit\n  ()\nend function\n",
+        ),
+    ] {
+        let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+        let errors: Vec<_> = out.diagnostics.iter().filter(|d| d.is_error()).collect();
+        assert_eq!(errors.len(), 1, "{what}: {:?}", out.diagnostics);
+        assert_eq!(errors[0].code, Some(DiagCode::E0345), "{what}: {errors:?}");
+        assert_eq!(primary(&load, &out, DiagCode::E0345), "R", "{what}");
+    }
+}
+
+#[test]
+fn range_parameter_is_rejected_on_impl_head() {
+    // 実装の頭は、範囲パラメータを宣言できる所有者ではない。メソッドと操作を
+    // 受理するようになっても、実装の頭へは広げない（設計書 02-04「Declaration checks」）。
+    let source = "trait C[T]\n  function m(x: T) -> Unit\nend trait\nimplement[range R: path] C[Integer]\n  function m(x: Integer) -> Unit\n    ()\n  end function\nend implement\nfunction main() -> Unit\n  ()\nend function\n";
+    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    let errors: Vec<_> = out.diagnostics.iter().filter(|d| d.is_error()).collect();
+    assert_eq!(errors.len(), 1, "{:?}", out.diagnostics);
+    assert_eq!(errors[0].code, Some(DiagCode::E0345), "{errors:?}");
+    assert_eq!(primary(&load, &out, DiagCode::E0345), "R");
+}
+
+#[test]
+fn generated_tester_is_visible_with_data() {
+    // 利用者の data の構成子ごとに `D.isC` の判定の関数の束縛を作り、篩の外と
+    // 篩の述語の中の同じ呼び出しを、同じ束縛へ解く。
+    let source = "data Shape\n  Circle(Float)\n  Square(Float)\nend data\nfunction outside(s: Shape) -> Boolean\n  return Shape.isCircle(s)\nend function\nfunction inside(value: Shape{s | Shape.isCircle(s)}) -> Boolean\n  return true\nend function\n";
+    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    clean(&out);
+    let shape = out
+        .bindings
+        .iter()
+        .find(|(_, binding)| binding.kind == BindingKind::Data && binding.name == "Shape")
+        .map(|(id, _)| id)
+        .expect("Shape is missing");
+    let mut testers = std::collections::BTreeMap::new();
+    for (id, binding) in out.bindings.iter() {
+        let BindingKind::Tester { constructor } = binding.kind else {
+            continue;
+        };
+        testers.insert(binding.name.clone(), (id, constructor));
+    }
+    assert_eq!(testers.len(), 2, "{testers:?}");
+    for (tester_name, constructor_name) in [("isCircle", "Circle"), ("isSquare", "Square")] {
+        let (tester, constructor) = testers
+            .get(tester_name)
+            .unwrap_or_else(|| panic!("{tester_name} is missing: {testers:?}"));
+        let binding = out
+            .bindings
+            .get(*constructor)
+            .expect("constructor is missing");
+        assert_eq!(binding.name, constructor_name);
+        assert_eq!(
+            binding.kind,
+            BindingKind::Ctor {
+                data: shape,
+                tag: if constructor_name == "Circle" { 0 } else { 1 },
+            }
+        );
+        assert_eq!(out.bindings.get(*tester).unwrap().module, binding.module);
+    }
+
+    let Stmt::Expr(Expr::Return(ret)) = &function(&load, "outside").body.as_ref().unwrap().stmts[0]
+    else {
+        panic!("outside does not return a call")
+    };
+    let Expr::Call(call) = ret.value.as_ref() else {
+        panic!("outside does not return a call: {:?}", ret.value)
+    };
+    let Expr::Name(name) = call.callee.as_ref() else {
+        panic!("outside does not call a name: {:?}", call.callee)
+    };
+    let (outside, outside_binding) = reference(&out, name.id);
+    let BindingKind::Tester { constructor } = outside_binding.kind else {
+        panic!("outside does not call a tester: {outside_binding:?}")
+    };
+    assert_eq!(outside_binding.name, "isCircle");
+    assert_eq!(
+        out.bindings.get(constructor).unwrap().name,
+        "Circle",
+        "outside calls the wrong constructor"
+    );
+
+    let TypeExpr::Refined(refined) = function(&load, "inside").params[0]
+        .ty
+        .as_ref()
+        .expect("inside has no parameter type")
+    else {
+        panic!("inside parameter is not refined")
+    };
+    let Expr::Call(call) = refined.pred.as_ref() else {
+        panic!("predicate is not a call: {:?}", refined.pred)
+    };
+    let Expr::Name(name) = call.callee.as_ref() else {
+        panic!("predicate does not call a name: {:?}", call.callee)
+    };
+    let (inside, inside_binding) = reference(&out, name.id);
+    assert_eq!(inside, outside);
+    assert_eq!(inside_binding.kind, outside_binding.kind);
+}
+
+#[test]
+fn tester_name_collision_is_an_error() {
+    // 生成する判定の関数の名前は、同じモジュールの関数の名前空間を使う。同じ名前の
+    // 関数があると、どちらを引くか決まらないので誤りにする。
+    let source = "data Shape\n  Circle(Float)\n  Square(Float)\nend data\nfunction isCircle(value: Shape) -> Boolean\n  return true\nend function\n";
+    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    assert_eq!(out.diagnostics.len(), 1, "{:?}", out.diagnostics);
+    let d = diagnostic(&out, DiagCode::E0306);
+    assert_eq!(primary(&load, &out, DiagCode::E0306), "isCircle");
+    assert_eq!(d.secondary.len(), 1, "{d:?}");
+    assert_eq!(snippet(&load, d.secondary[0].span), "Shape");
+    // 相手が生成の関数であることを、宣言の表の data・構成子・生成の名前で示す。
+    assert_eq!(
+        d.secondary[0].text,
+        "this data generates the constructor test `Shape.isCircle`"
+    );
+    assert_eq!(
+        d.notes,
+        [
+            "`Shape.isCircle` tests for the constructor `Circle`; a constructor test generated for a data type takes its name `isCircle` in the module's function namespace"
+        ]
+    );
+    let helps: Vec<_> = d.helps.iter().map(|help| help.message.as_str()).collect();
+    assert_eq!(
+        helps,
+        ["rename `isCircle`, or rename the constructor `Circle`"]
+    );
+
+    // 衝突しない名前は通り、判定の関数の呼び出しはそのまま解ける。
+    let source = "data Shape\n  Circle(Float)\n  Square(Float)\nend data\nfunction isOther(value: Shape) -> Boolean\n  return Shape.isCircle(value)\nend function\n";
+    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    clean(&out);
+    let Stmt::Expr(Expr::Return(ret)) = &function(&load, "isOther").body.as_ref().unwrap().stmts[0]
+    else {
+        panic!("isOther does not return a call")
+    };
+    let Expr::Call(call) = ret.value.as_ref() else {
+        panic!("isOther does not return a call: {:?}", ret.value)
+    };
+    let Expr::Name(name) = call.callee.as_ref() else {
+        panic!("isOther does not call a name: {:?}", call.callee)
+    };
+    assert!(matches!(
+        reference(&out, name.id).1.kind,
+        BindingKind::Tester { .. }
+    ));
+}
+
+#[test]
+fn lambda_in_refinement_keeps_outer_parameter_scope() {
+    // 関数の引数の型の篩の述語の中のラムダを解いた後も、外側の引数の文脈で
+    // 後の引数の参照を検査する。ラムダの署名の文脈を外へ残すと、ラムダより後の
+    // 参照が検査されずに通る。
+    let source = "function f(x: Integer{v | (lambda(q: Integer) return q end lambda) = v and 0 < y}, y: Integer) -> Unit\n  return ()\nend function";
+    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    assert_eq!(out.diagnostics.len(), 1, "{:?}", out.diagnostics);
+    let d = diagnostic(&out, DiagCode::E0342);
+    assert_eq!(primary(&load, &out, DiagCode::E0342), "y");
+    assert_eq!(d.secondary.len(), 1, "{d:?}");
+    assert_eq!(snippet(&load, d.secondary[0].span), "y");
+}
+
+#[test]
+fn range_parameter_mixes_with_several_closed_atoms() {
+    // 名前を含む角括弧でも、閉じた原子を複数書ける。効果は原子ごとに展開し、
+    // 名前は一つずつ、閉じた原子は今の幅（path は文字列一つ、endpoint はホストと
+    // ポートの組）ごとに分ける。名前だけの原子は範囲の表に載せない。
+    let source = "import Benitoite.Unofficial.IO.File\nfunction read[range R: path]() -> Unit uses File.Read[R, \"/a/**\", \"/b/**\"]\n  ()\nend function\n";
+    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    clean(&out);
+    let read = function(&load, "read");
+    let uses = read.uses.as_ref().expect("expected uses");
+    let [name_effect, first, second] = uses.effects.as_slice() else {
+        panic!("expected three effects: {:?}", uses.effects);
+    };
+    let scope = name_effect
+        .scope
+        .as_deref()
+        .expect("expected scope arguments");
+    let [name] = scope.selected() else {
+        panic!("expected one name: {:?}", scope.selected());
+    };
+    let crate::syntax::ast::ScopeArgKind::Name { name: text, id } = &name.kind else {
+        panic!("expected a name: {:?}", name);
+    };
+    assert_eq!(text, "R");
+    let (_, binding) = reference(&out, *id);
+    assert!(matches!(binding.kind, BindingKind::RangeParam { .. }));
+    assert!(out.scopes.get(name_effect.id).is_none(), "{:?}", out.scopes);
+    for (effect, expected) in [(first, "[\"/a/**\"]"), (second, "[\"/b/**\"]")] {
+        let range = out
+            .scopes
+            .get(effect.id)
+            .unwrap_or_else(|| panic!("missing closed range for {effect:?}: {:?}", out.scopes));
+        assert_eq!(range.suffix(), expected);
+    }
+
+    // endpoint の混在も、ホストとポートの組ごとに展開する。
+    let source = "import Benitoite.Unofficial.Network.Http\nfunction request[range E: endpoint](request: Http.RequestIn[E]) -> Unit uses Http.Connect[E, \"a.example\", 443, \"b.example\", 80..81]\n  ()\nend function\n";
+    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    clean(&out);
+    let request = function(&load, "request");
+    let uses = request.uses.as_ref().expect("expected uses");
+    let [name_effect, first, second] = uses.effects.as_slice() else {
+        panic!("expected three effects: {:?}", uses.effects);
+    };
+    let scope = name_effect
+        .scope
+        .as_deref()
+        .expect("expected scope arguments");
+    let [name] = scope.selected() else {
+        panic!("expected one name: {:?}", scope.selected());
+    };
+    let crate::syntax::ast::ScopeArgKind::Name { name: text, id } = &name.kind else {
+        panic!("expected a name: {:?}", name);
+    };
+    assert_eq!(text, "E");
+    let (_, binding) = reference(&out, *id);
+    assert!(matches!(binding.kind, BindingKind::RangeParam { .. }));
+    assert!(out.scopes.get(name_effect.id).is_none(), "{:?}", out.scopes);
+    for (effect, expected) in [
+        (first, "[\"a.example\", 443]"),
+        (second, "[\"b.example\", 80..81]"),
+    ] {
+        let range = out
+            .scopes
+            .get(effect.id)
+            .unwrap_or_else(|| panic!("missing closed range for {effect:?}: {:?}", out.scopes));
+        assert_eq!(range.suffix(), expected);
+    }
+}
+
+#[test]
+fn alias_closed_range_argument_is_accepted() {
+    use crate::types::scope::{PathPattern, Range};
+    let source = "import Benitoite.Unofficial.Scope\ntype MyPath[range R: path] = Scope.PathIn[R]\nfunction f(p: MyPath[\"/data/**\"]) -> Unit\n  ()\nend function\n";
+    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    assert!(out.diagnostics.is_empty(), "{:?}", out.diagnostics);
+    let f = function(&load, "f");
+    let Some(TypeExpr::Named(named)) = &f.params[0].ty else {
+        panic!("parameter is not a named type: {:?}", f.params[0].ty);
+    };
+    let range = out
+        .scopes
+        .get(named.id)
+        .unwrap_or_else(|| panic!("no normalized scope for {:?}", named.path));
+    assert_eq!(
+        range,
+        &crate::types::scope::expr::RangeExpr::Absolute(Range::Path(
+            PathPattern::parse("/data/**").unwrap()
+        ))
+    );
+}
+
+// 解決の公開出力で起点を保つ。文字列解析だけの試験では表への保存を確かめられない。
+#[test]
+fn relative_effect_argument_is_rooted() {
+    use crate::types::scope::PathPattern;
+    use crate::types::scope::expr::{PathBase, RangeExpr};
+    let cases = [
+        // Lean: parsePathPatternText → parseBasedRest .root
+        ("data/**", Some((PathBase::Root, "/data/**")), false),
+        // Lean: parsePathPatternText → parseBasedRest .root
+        ("./data/a", Some((PathBase::Root, "/data/a")), false),
+        // Lean: parsePathPatternText → parseBasedRest .root ""
+        (".", Some((PathBase::Root, "/")), false),
+        // Lean: pathBasePrefixes, parseBasedRest
+        ("{cwd}/x", Some((PathBase::Cwd, "/x")), false),
+        // Lean: pathBasePrefixes, parseBasedRest
+        ("~/x", Some((PathBase::Home, "/x")), false),
+        // Lean: pathBasePrefixes, parseBasedRest
+        ("{work}/out/**", Some((PathBase::Work, "/out/**")), false),
+        // Lean: parsePathPatternText (.secrets)
+        ("{secrets}", None, false),
+        // Lean: parseBasedRest（親要素を拒否）
+        ("data/../invalid", None, true),
+    ];
+    for (text, based, rejected) in cases {
+        let source = format!(
+            "import Benitoite.Unofficial.IO.File\nfunction sample() -> Unit uses File.Read[\"{text}\"]\n ()\nend function\n"
+        );
+        let (load, out, _) = resolve_files(&[("main.bnt", &source)]);
+        if rejected {
+            assert_eq!(out.diagnostics.len(), 1, "{text}: {:?}", out.diagnostics);
+            assert_eq!(out.diagnostics[0].code, Some(DiagCode::E0520));
+            assert!(out.scopes.iter().next().is_none());
+            continue;
+        }
+        clean(&out);
+        let effect = &function(&load, "sample").uses.as_ref().unwrap().effects[0];
+        let expected = based.map_or(RangeExpr::Secrets, |(base, stem)| {
+            RangeExpr::Based(base, PathPattern::parse(stem).unwrap())
+        });
+        assert_eq!(out.scopes.get(effect.id), Some(&expected), "{text}");
+    }
+}
+
+#[test]
+fn based_range_on_host_kind_is_rejected() {
+    // 端点のホスト成分で起点・secrets を受けない。
+    for text in [
+        // Lean: parseHostPatternText
+        "{cwd}/x",
+        // Lean: parseHostPatternText
+        "~/x",
+        // Lean: parseHostPatternText
+        "{work}/out/**",
+        // Lean: parseHostPatternText
+        "{secrets}",
+    ] {
+        let source = format!(
+            "import Benitoite.Unofficial.Network.Http\nfunction sample() -> Unit uses Http.Connect[\"{text}\", 443]\n ()\nend function\n"
+        );
+        let (_, out, _) = resolve_files(&[("main.bnt", &source)]);
+        assert_eq!(out.diagnostics.len(), 1, "{text}: {:?}", out.diagnostics);
+        assert_eq!(out.diagnostics[0].code, Some(DiagCode::E0520));
+    }
+}
+
+#[test]
+fn invalid_relative_argument_is_rejected() {
+    let cases = [
+        // Lean: parseBasedRest, parseAbsolutePathPattern
+        "a/../b",
+        // Lean: parsePathPatternText, parseBasedRest, parseAbsolutePathPattern
+        "a/./b",
+        // Lean: parsePathPatternText, parseBasedRest, parseAbsolutePathPattern
+        "a//b",
+        // Lean: parsePathPatternText, parseBasedRest, parseAbsolutePathPattern
+        "data/",
+        // Lean: parsePathPatternText, parseBasedRest, parseAbsolutePathPattern
+        "data/*",
+        // Lean: parsePathPatternText, parseBasedRest, parseAbsolutePathPattern
+        "~user/x",
+        // Lean: parsePathPatternText, parseBasedRest, parseAbsolutePathPattern
+        "{base}/a",
+        // Lean: parsePathPatternText, parseBasedRest, parseAbsolutePathPattern
+        "{root}/",
+        // Lean: parsePathPatternText, parseBasedRest, parseAbsolutePathPattern
+        "{secrets}/x",
+        // Lean: parsePathPatternText, parseBasedRest, parseAbsolutePathPattern
+        "a\\b",
+        // Lean: parsePathPatternText, parseBasedRest, parseAbsolutePathPattern
+        "",
+    ];
+    for text in cases {
+        let literal = crate::base::literal::quoted(text.chars(), '"');
+        let source = format!(
+            "import Benitoite.Unofficial.IO.File\nfunction sample() -> Unit uses File.Read[{literal}]\n ()\nend function\n"
+        );
+        let (_, out, _) = resolve_files(&[("main.bnt", &source)]);
+        assert_eq!(out.diagnostics.len(), 1, "{text}: {:?}", out.diagnostics);
+        assert_eq!(out.diagnostics[0].code, Some(DiagCode::E0520));
+        assert!(out.scopes.iter().next().is_none());
+    }
+}
+
+#[test]
+fn nested_function_type_parameters_are_visible() {
+    let source = "function f(g: function(x: Integer, y: Integer{r | x < r}) -> Integer{r | r <= x}) -> Unit\n  ()\nend function\n";
+    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    assert!(out.diagnostics.is_empty(), "{:?}", out.diagnostics);
+    let f = function(&load, "f");
+    let Some(TypeExpr::Fn(function_type)) = f.params.first().and_then(|param| param.ty.as_ref())
+    else {
+        panic!("parameter is not a function type: {:?}", f.params[0].ty);
+    };
+    let TypeExpr::Refined(ret) = function_type.ret.as_ref() else {
+        panic!("result is not a refined type: {:?}", function_type.ret);
+    };
+    let Expr::Binary(comparison) = ret.pred.as_ref() else {
+        panic!("result predicate is not a comparison: {:?}", ret.pred);
+    };
+    let Expr::Name(x) = comparison.rhs.as_ref() else {
+        panic!("right side is not a name: {:?}", comparison.rhs);
+    };
+    let binding = out
+        .refs
+        .get(x.id)
+        .copied()
+        .unwrap_or_else(|| panic!("the parameter x is not resolved"));
+    let binding = out
+        .bindings
+        .get(binding)
+        .unwrap_or_else(|| panic!("the parameter binding is missing"));
+    assert_eq!(binding.name, "x");
+    assert!(matches!(binding.kind, BindingKind::Local(LocalKind::Param)));
+    assert_eq!(binding.span, Some(function_type.param_names[0].span));
+
+    let later = "function f(g: function(x: Integer{r | n < r}, n: Integer) -> Unit) -> Unit\n  ()\nend function\n";
+    let (_, out, _) = resolve_files(&[("main.bnt", later)]);
+    assert!(
+        out.diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == Some(DiagCode::E0342)),
+        "{:?}",
+        out.diagnostics
+    );
+
+    let binder =
+        "function f(g: function(x: Integer) -> Integer{x | x <= 1}) -> Unit\n  ()\nend function\n";
+    let (_, out, _) = resolve_files(&[("main.bnt", binder)]);
+    assert!(
+        out.diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == Some(DiagCode::E0341)),
+        "{:?}",
+        out.diagnostics
+    );
+
+    let outer_later = "function f(g: function() -> Integer{r | r <= n}, n: Integer) -> Unit\n  ()\nend function\n";
+    let (_, out, _) = resolve_files(&[("main.bnt", outer_later)]);
+    assert!(
+        out.diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == Some(DiagCode::E0342)),
+        "{:?}",
+        out.diagnostics
+    );
 }

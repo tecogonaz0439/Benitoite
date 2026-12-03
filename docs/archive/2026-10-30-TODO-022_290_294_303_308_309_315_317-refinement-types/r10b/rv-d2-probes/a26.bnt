@@ -1,0 +1,5 @@
+import Lib.Bad
+function main() -> Unit
+  bind r <- Bad.F(n: 0, g: lambda(x: Integer{v | 0 < v}) () end lambda)
+  ()
+end function

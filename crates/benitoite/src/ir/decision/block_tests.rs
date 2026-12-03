@@ -1,4 +1,4 @@
-//! ブロック内のガードを共有判定と行照合で実行する（設計書 02-06「判定の木への変換」）。
+//! ブロック内のガードを共有判定と行照合で実行する（設計書 02-06「Lowering to decision trees」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」）。
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 use super::*;
@@ -51,6 +51,15 @@ fn check_paths(source: &str, selected_name: &str, expected: &str) {
         .unwrap();
     let def = &core.defs[selected];
     let input = RunInput {
+        path_env: crate::types::scope::expr::PathEnv::new(
+            crate::types::scope::Path::parse("/scripts").unwrap(),
+            crate::types::scope::Path::parse("/work").unwrap(),
+            Some(crate::types::scope::Path::parse("/home").unwrap()),
+            None,
+            None,
+            None,
+        )
+        .unwrap(),
         arguments: vec![],
         working_directory: "/".into(),
         script_directory: "/".into(),
@@ -60,6 +69,7 @@ fn check_paths(source: &str, selected_name: &str, expected: &str) {
         crate::refinterp::run(&core, &mut fixed),
         crate::refinterp::RefOutcome::Finished(MainOutcome::Error(expected.into()))
     );
+    let narrowed = HashSet::new();
     for rows in [false, true] {
         let mut lower = lower_program(&core).unwrap();
         let mut ctx = Lowerer::new(
@@ -68,6 +78,7 @@ fn check_paths(source: &str, selected_name: &str, expected: &str) {
             &mut lower.body_count,
             &def.name,
             def.span,
+            &narrowed,
         );
         if rows {
             // 定義の試行予算を使い切った状態なら、最初の行列で Limit になり

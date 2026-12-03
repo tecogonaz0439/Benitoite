@@ -1,0 +1,24 @@
+{
+  "node": "mpgz690edgew",
+  "role": "intelmacmini/wrapper",
+  "remote_run_relative": "farm-pilots/intelmacmini.json",
+  "source": "c3-full-ops/approval/receipts/intelmacmini/wrapper.json",
+  "bytes": 2455,
+  "sha256": "bc84f1c86a646f878fc64b6b60768ff27a06b76660dd0dd6509ce948371a8fa2",
+  "command": [
+    "/Library/Developer/CommandLineTools/usr/bin/python3",
+    "-B",
+    "<operator-evidence>/c3-full-ops/exchange-formal-record.py",
+    "send",
+    "mpgz690edgew",
+    "farm-pilots/intelmacmini.json",
+    "<operator-evidence>/c3-full-ops/approval/receipts/intelmacmini/wrapper.json",
+    "bc84f1c86a646f878fc64b6b60768ff27a06b76660dd0dd6509ce948371a8fa2"
+  ],
+  "start_local_utc": "2026-12-02T11:10:31.430898+00:00",
+  "end_local_utc": "2026-12-02T11:10:31.708510+00:00",
+  "exit": 0,
+  "stdout": "mpgz690edgew farm-pilots/intelmacmini.json 2455 bc84f1c86a646f878fc64b6b60768ff27a06b76660dd0dd6509ce948371a8fa2\n",
+  "stderr": "Host key fingerprint is: SHA256:SavVrmpOWjge1eBleK2XsVyLSsX5xPfaKar2EvlxvL8\n+--[ED25519 256]--+\n|                 |\n|       . o o     |\n|      o = * + .  |\n|     . B B O o . |\n|      o S O +   .|\n|     o + * . o o.|\n|    + + . + o.o..|\n|   . *.  + ....  |\n|    ooo.o.+o  .E.|\n+----[SHA256]-----+\r\n",
+  "full_byte_readback_confirmed": true
+}

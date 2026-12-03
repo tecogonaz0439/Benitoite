@@ -1,161 +1,163 @@
-# IO のモジュール
+# IO modules
 
-## 目的と範囲
+## Purpose and scope
 
-`Benitoite.IO` の下の IO を行うモジュール（`Console`・`File`・`Process`・`Clock`・`Random`）の範囲、関数、エフェクトを定める。外部コマンドの起動とシェルによる実行の API、独立したLogの操作とSourceLocationもここで扱う。
+Specifies the scope, functions, and effects of the IO modules under `Benitoite.IO` (`Console`, `File`, `Process`, `Clock`, and `Random`). Also covers APIs for launching external commands and running via a shell, as well as the independent `Log` operations and `SourceLocation`.
 
-ネットワークの操作を行うモジュールは `Benitoite.IO` の下に置かず、[ネットワークのモジュール](03-09-network.md)で定める。
+Modules performing network operations are not placed under `Benitoite.IO` and are specified in [Network modules](03-09-network.md).
 
-初回リリース版では、本章のモジュールはどれも非公式のモジュールであり、`import Benitoite.Unofficial.IO.Console` の形で取り込む（[標準ライブラリ](03-06-stdlib.md)の「標準のモジュールと非公式のモジュール（初回リリース版）」）。本章は、モジュールの名前を `Unofficial` を挟まない名前（`Benitoite.IO.Console`）で書き、import の例は取り込みの名前で書く。取り込んだ後の書き方（`Console.writeLine`、`uses Console.Write`）は、取り込みの名前によらない。
+In the first release, all modules in this chapter are unofficial modules imported as `import Benitoite.Unofficial.IO.Console` ("Standard modules and unofficial modules (first release)" in [Standard library](03-06-stdlib.md)). This chapter refers to modules by their names without `Unofficial` (`Benitoite.IO.Console`), while import examples use the import name. Usage after importing (`Console.writeLine`, `uses Console.Write`) does not depend on the import name.
 
-## 前提
+## Background
 
-IO を行う関数の振る舞いと IO の失敗は[エフェクト](../01-spec/01-07-effects.md)で、リソースの型と `with` は[リソース管理](../01-spec/01-10-resources.md)で、タスクと時間の経過を待つことは[並行処理](../01-spec/01-11-concurrency.md)で定める。IO を行う組み込みの関数は、すべて IO 実行器を通す（[ライブラリの構成](03-01-library-structure.md)、[ランタイム](../02-impl/02-09-runtime.md)）。標準ライブラリの名前空間と prelude は[標準ライブラリ](03-06-stdlib.md)で定める。
+Behavior of functions performing IO and IO failures are specified in [Effects](../01-spec/01-07-effects.md), resource types and `with` in [Resource management](../01-spec/01-10-resources.md), and tasks and waiting for elapsed time in [Concurrency](../01-spec/01-11-concurrency.md). All built-in functions performing IO go through the IO executor ([Library structure](03-01-library-structure.md), [Runtime](../02-impl/02-09-runtime.md)). The standard library namespace and prelude are specified in [Standard library](03-06-stdlib.md).
 
-## 仕様
+## Specification
 
-関数一覧の表の `f(a, b)` は、関数とパラメータを示す記法である。実際のコードでは、複数の引数を取る通常の関数は宣言のパラメータ名を付けて名前付きで呼ぶ。
+The notation `f(a, b)` in function tables shows functions and their parameters. In actual code, ordinary functions taking multiple arguments are called with named arguments using their declared parameter names.
 
-### Log と SourceLocation
+### Log and SourceLocation
 
-【決定】非公式の `Benitoite.Unofficial.Log` と `Benitoite.Unofficial.SourceLocation` はpreludeへ含め、明示importも許す。Logの正規エフェクト名はLogであり、IO.Allには含めない。Logの宣言と明示的な利用者ハンドラには通常の型・エフェクトの規則を使う。
+[Decision] Unofficial `Benitoite.Unofficial.Log` and `Benitoite.Unofficial.SourceLocation` are included in the prelude while also permitting explicit `import`. The canonical effect name of `Log` is `Log`, excluded from `IO.All`. Ordinary type and effect rules apply to `Log` declarations and explicit user handlers.
 
-| 型 | 宣言 |
+| Type | Declaration |
 |---|---|
-| Log.Level | Debug / Info / Warn / Error |
-| Log.Value | Text(String) / Boolean(Boolean) / Integer(Integer) / UnsignedInteger(UnsignedInteger64) / Float(Float) |
-| Log.Attribute | key: String、value: Log.Value |
-| Log.Record | level: Log.Level、message: String、attributes: List[Log.Attribute]、location: SourceLocation.Location |
-| SourceLocation.Location | file: String、line: Integer、column: Integer |
+| `Log.Level` | `Debug` / `Info` / `Warn` / `Error` |
+| `Log.Value` | `Text(String)` / `Boolean(Boolean)` / `Integer(Integer)` / `UnsignedInteger(UnsignedInteger64)` / `Float(Float)` |
+| `Log.Attribute` | `key: String`, `value: Log.Value` |
+| `Log.Record` | `level: Log.Level`, `message: String`, `attributes: List[Log.Attribute]`, `location: SourceLocation.Location` |
+| `SourceLocation.Location` | `file: String`, `line: Integer`, `column: Integer` |
 
-【決定】操作 `Log.emit(record: Log.Record) -> Unit uses Log` は一つの記録を渡し、`Log.enabled(level: Log.Level) -> Boolean uses Log` は選択する水準を問い合わせる。水準Errorは終了を意味しない。Locationは通常の公開レコードであり、手で作った位置も受け取れる。`SourceLocation.here() -> SourceLocation.Location` の直接呼び出しの位置の規則は[名前・スコープ・モジュール](../01-spec/01-03-names-modules.md#位置の式)に従う。
+[Decision] Operation `Log.emit(record: Log.Record) -> Unit uses Log` passes one record, and `Log.enabled(level: Log.Level) -> Boolean uses Log` queries whether a level is selected. Level `Error` does not imply termination. `Location` is an ordinary public record, so manually constructed locations are also accepted. Position rules for direct calls to `SourceLocation.here() -> SourceLocation.Location` follow "Source location expression" in [Names, scope, and modules](../01-spec/01-03-names-modules.md#source-location-expression).
 
-【決定】`Log.debug`・`info`・`warn`・`error` は、`message: String`、`attributes: List[Log.Attribute]`、`location: SourceLocation.Location` を取り、対応する水準のRecordをemitする通常の関数である。戻り値はUnit、エフェクトはLogである。引数は通常どおり評価する。構築を省きたい値は、`Log.enabled` が真の場合だけ作る。
+[Decision] `Log.debug`, `info`, `warn`, and `error` are ordinary functions taking `message: String`, `attributes: List[Log.Attribute]`, and `location: SourceLocation.Location` and emitting a `Record` of the corresponding level. Their return type is `Unit` and their effect is `Log`. Arguments are evaluated as usual; values whose construction is to be avoided are constructed only when `Log.enabled` is true.
 
-【決定】`Log.ToLogValue[T]` は純粋なメソッド `toLogValue(value: T) -> Log.Value` を持つ通常の型クラスである。`Log.attribute[T: Log.ToLogValue](key: String, value: T) -> Log.Attribute` は変換を一度呼ぶ。String・Boolean・Integer・UnsignedInteger64・FloatはそれぞれText・Boolean・Integer・UnsignedInteger・Floatへ変換する。Integer8/16/32・Byte（UnsignedInteger8）・UnsignedInteger16/32は全値が収まるIntegerへ、Float32はFloatへ広げる。任意のShowからの暗黙変換は行わない。
+[Decision] `Log.ToLogValue[T]` is an ordinary type class with pure method `toLogValue(value: T) -> Log.Value`. `Log.attribute[T: Log.ToLogValue](key: String, value: T) -> Log.Attribute` invokes the conversion once. `String`, `Boolean`, `Integer`, `UnsignedInteger64`, and `Float` convert to `Text`, `Boolean`, `Integer`, `UnsignedInteger`, and `Float`, respectively. `Integer8`/`16`/`32`, `Byte` (`UnsignedInteger8`), and `UnsignedInteger16`/`32` widen to `Integer` (which fits all their values), and `Float32` widens to `Float`. No implicit conversion from arbitrary `Show` is performed.
 
-| 通常の標準ハンドラ | 型と動作 |
+| Ordinary standard handler | Type and behavior |
 |---|---|
-| `Log.withAttributes[T, effect E](attributes: List[Log.Attribute], body: function() -> T uses Log, E)` | `-> T uses Log, E`。共通属性を記録の属性の前へ足し、重複と位置を保持して外側へ送り直す。enabledも外側へ問い合わせる |
-| `Log.withTextLogger[T, effect E](minimum: Log.Level, body: function() -> T uses Log, E)` | `-> T uses Console.Write, E`。両操作を処理し、最低水準以上を既定と同じ書式でstderrへ出す |
-| `Log.withSinks[T, effect E](sinks: List[Pair[Log.Level, (function(record: Log.Record) -> Unit uses E)]], body: function() -> T uses Log, E)` | `-> T uses E`。各Pairの最低水準以上の記録を、出力関数へ列順に一度ずつ渡す |
+| `Log.withAttributes[T, effect E](attributes: List[Log.Attribute], body: function() -> T uses Log, E)` | `-> T uses Log, E`. Prepends shared attributes before each record's attributes, preserving duplicates and location, and re-emits outward. Also queries outward for `enabled` |
+| `Log.withTextLogger[T, effect E](minimum: Log.Level, body: function() -> T uses Log, E)` | `-> T uses Console.Write, E`. Handles both operations, writing records at or above `minimum` to stderr in the default format |
+| `Log.withSinks[T, effect E](sinks: List[Pair[Log.Level, (function(record: Log.Record) -> Unit uses E)]], body: function() -> T uses Log, E)` | `-> T uses E`. Passes each record at or above each `Pair`'s minimum level once to its sink function in list order |
 
-【決定】withSinksのenabledは、指定水準を受ける出力先が一つでもあれば真とする。空列は偽を返し、全記録を捨てる。出力先が失敗・停止したら通常の順次評価に従い、後続を呼ばない。三つのハンドラは通常のhandleと一回のresumeを使い、本文と出力先の外側効果を保持する。リソースの捕捉にも既存の制限を適用する。
+[Decision] `enabled` in `withSinks` is true if at least one sink accepts the specified level; an empty list returns false and discards all records. If a sink fails or halts, ordinary sequential evaluation applies and subsequent sinks are not called. All three handlers use ordinary `handle` with a single `resume`, preserving outer effects of `body` and sinks. Existing restrictions also apply to capturing resources.
 
-【決定】未処理のLog操作だけを既定ハンドラが処理する。enabledはInfo以上で真となり、emitもInfo以上をstderrへ一記録一行で出す。利用者のハンドラが捕捉した記録を重ねて出力しない。節から送り直す操作は、そのハンドラの外側を探す。既定出力のためにConsole.Writeの宣言は要求しない。
+[Decision] The default handler handles only unhandled `Log` operations. `enabled` is true for `Info` and above, and `emit` writes records at `Info` and above to stderr, one record per line. Records intercepted by a user handler are not emitted again. Operations re-emitted from a clause search outside that handler. Declaring `Console.Write` is not required for default output.
 
-既定の書式は `level=INFO source="app/Main.bnt:12:3" message="完了" attr."count"=3` とする。level/source/message、続いて属性のリスト順に並べ、属性の重複を保つ。位置全体・メッセージ・属性の鍵・文字列値はJSONと同じ引用とエスケープを使い、改行と制御文字も一行へ収める。Booleanはtrue/false、整数は十進、有限FloatはFloat.toStringと同じ往復可能な表示、非有限Floatはnan/inf/-infとする。時刻は付けない。この一行はJSON形式ではない。
+The default format is `level=INFO source="app/Main.bnt:12:3" message="done" attr."count"=3`. `level`, `source`, and `message` come first, followed by attributes in list order, preserving duplicate attributes. The full location, message, attribute keys, and string values use the same quoting and escaping as JSON, keeping newlines and control characters on one line. `Boolean` is `true`/`false`, integers are decimal, finite `Float` uses the same round-trippable display as `Float.toString`, and non-finite `Float` is `nan`/`inf`/`-inf`. No timestamp is attached. This single-line format is not JSON.
 
-【決定】公開の純粋な関数 `Log.formatRecord(record: Log.Record) -> String` は、上の既定書式で一記録を文字列にする。末尾の改行は加えず、Debugを含めて渡された水準をそのまま整形する。水準による選別と出力は呼び出し側が行う。理由: 利用者の出力先でも既定と同じ書式とエスケープを使えるようにするためである。
+[Decision] Public pure function `Log.formatRecord(record: Log.Record) -> String` formats one record into a string in the default format above. No trailing newline is added, and the passed level (including `Debug`) is formatted as given. Level filtering and output are the caller's responsibility. Rationale: Allows user sinks to use the same format and escaping as the default logger.
 
-開いたファイルへ複数の記録を書くには、`with` で一度開いた `File.Writer` を出力関数に捕捉し、`withSinks` の本文を同じ `with` の内側で実行する。テキストの出力関数は `Log.formatRecord` の結果を `File.writeLine` へ渡す。出力関数は解放後に呼ばない。書き込みの成功は、解放時の書き出しの成功を保証しない。書き込みと解放の失敗は、本章「File」の規則に従う。
+To write multiple records to an open file, capture a `File.Writer` opened once with `with` in the sink function and run the body of `withSinks` inside the same `with`. A text sink passes the result of `Log.formatRecord` to `File.writeLine`. Sink functions are not called after release. A successful write does not guarantee that flushing at release succeeds; write and release failures follow "File" in this chapter.
 
-標準のログの JSON 形式は定めない。Log モジュールは Json モジュールに依存しない。利用側で JSON へ変換する例は、英語リファレンスの [File and JSON log sinks](../../reference/benitoite.md#file-and-json-log-sinks) を参照する。
+No standard JSON log format is specified, and the `Log` module does not depend on the `Json` module. For an example converting to JSON on the caller side, see "File and JSON log sinks" in [Benitoite Language Reference](../../reference/benitoite.md#file-and-json-log-sinks) (English).
 
-パスごとの実行時の許可は、`File.Writer` と `withSinks` の組み合わせでは制御しない。ハーネスは実行前に、処理後も残るエフェクトの宣言上限を確認する。
+Per-path runtime authorization is not controlled by combining `File.Writer` with `withSinks`. Before execution, harnesses verify the declared upper bound of effects remaining after handling.
 
-【決定】既定のemitとwithTextLoggerはformatRecordと同じ整形処理を使い、整形途中も文字列の上限を検査する。既定のemitはConsoleと同じstderrバッファへ改行を含めて一度に渡す。待ち・中断・最終書き出し・出力失敗には既存のConsoleと同じ手順を使う。stderrの書き込み失敗はR0202であり、握りつぶさない。
+[Decision] Default `emit` and `withTextLogger` share the same formatting routine as `formatRecord` and check the string size limit during formatting as well. Default `emit` passes the line including its newline in one piece to the same stderr buffer as `Console`, using the existing `Console` procedures for waiting, interruption, final flushing, and output failures. A stderr write failure is `R0202` and is not silently discarded.
 
-### モジュールとエフェクト
+### Modules and effects
 
-【決定】IO を行う関数は、`Benitoite.IO` の下のモジュールに置く。各モジュールは組み込みのエフェクトを宣言し、IO の関数はそのエフェクトの操作である。ただし、リソースを解放する関数（`File.closeReader`・`File.closeWriter`）は、操作ではなく `State` を型に持つ組み込みの関数である。各関数の型と振る舞いは本章で定め、標準ライブラリのソースの関数とする `File.copy` と `Process.command` を除き、組み込みで実装する。IO が起きる時期と順序、IO の失敗の扱いは[エフェクト](../01-spec/01-07-effects.md)で、`Clock.sleep` がタスクを止める意味は[並行処理](../01-spec/01-11-concurrency.md)で定める。
+[Decision] Functions performing IO reside in modules under `Benitoite.IO`. Each module declares built-in effects, and IO functions are operations of those effects. However, resource-releasing functions (`File.closeReader` and `File.closeWriter`) are built-in functions with effect `State` rather than operations. Each function's type and behavior are specified in this chapter, and all are implemented as built-in functions except `File.copy` and `Process.command`, which are standard library source functions. When and in what order IO occurs and how IO failures are handled are specified in [Effects](../01-spec/01-07-effects.md), and the task-sleeping semantics of `Clock.sleep` in [Concurrency](../01-spec/01-11-concurrency.md).
 
-| モジュール | エフェクト | 関数 |
+| Module | Effect | Functions |
 |---|---|---|
-| `Benitoite.IO.Console` | `Console.Write` | `Console.write`・`Console.writeLine`・`Console.writeError`・`Console.writeErrorLine` |
-| 〃 | `Console.Read` | 標準入力を読む関数（後述の「各モジュールの範囲」） |
-| `Benitoite.IO.File` | `File.Read` | パスを受け取って読む関数（後述の「File」） |
-| 〃 | `File.Write` | パスを受け取って書く関数（後述の「File」） |
-| `Benitoite.IO.Process` | `Process.Environment` | `Process.arguments`・`Process.scriptDirectory`・`Process.workingDirectory`・`Process.environmentVariable` |
-| 〃 | `Process.Run` | `Process.run`・`Process.runAttached`・`Process.shell` |
-| 〃 | `Process.Exit` | `Process.exit` |
-| `Benitoite.IO.Clock` | `Clock.Time` | `Clock.sleep` と、時刻を読む関数 |
-| `Benitoite.IO.Random` | `Random.Generate` | 乱数の関数（後述の「各モジュールの範囲」） |
+| `Benitoite.IO.Console` | `Console.Write` | `Console.write`, `Console.writeLine`, `Console.writeError`, `Console.writeErrorLine` |
+| Same as above | `Console.Read` | Functions reading standard input ("Scope of each module" below) |
+| `Benitoite.IO.File` | `File.Read` | Functions taking a path to read ("File" below) |
+| Same as above | `File.Write` | Functions taking a path to write ("File" below) |
+| `Benitoite.IO.Process` | `Process.Environment` | `Process.arguments`, `Process.scriptDirectory`, `Process.workingDirectory`, `Process.environmentVariable` |
+| Same as above | `Process.Run` | `Process.run`, `Process.runAttached`, `Process.shell` |
+| Same as above | `Process.Exit` | `Process.exit` |
+| `Benitoite.IO.Clock` | `Clock.Time` | `Clock.sleep` and functions reading the clock |
+| `Benitoite.IO.Random` | `Random.Generate` | Random-number functions ("Scope of each module" below) |
 
-初回リリース版は実行時の権限制御を持たず、本章のどの関数も、実行のときに許可を調べない（[エフェクト](../01-spec/01-07-effects.md)の「エフェクトの型と権限制御の区別」）。スクリプトは、処理系を起動した利用者の OS の権限で行える操作をすべて行える。
+The first release has no runtime permission control, and none of the functions in this chapter check permissions at runtime ("Distinguishing effect types from permission control" in [Effects](../01-spec/01-07-effects.md)). Scripts can perform any operation allowed by the OS permissions of the user who launched the language implementation.
 
-【方針】`IOError` と `IOErrorKind` は prelude の型であり、`IOError.message` は[エフェクト](../01-spec/01-07-effects.md)で定め、組み込みで実装する。IO の失敗は `Result.Error` で返す。`IOError` と `NetworkError` の `Trait.Show` の実装は `Benitoite.Trait` に置き、`Show.show` はそれぞれの `message` の文字列をそのまま返す（[標準ライブラリ](03-06-stdlib.md)の「標準の型クラス（初回リリース版）」）。`File.readText` は、ファイルの内容が正しい UTF-8 でなければ `Result.Error` を返す。
+[Provisional] `IOError` and `IOErrorKind` are prelude types; `IOError.message` is specified in [Effects](../01-spec/01-07-effects.md) and implemented as a built-in function. IO failures are returned as `Result.Error`. `Trait.Show` implementations for `IOError` and `NetworkError` live in `Benitoite.Trait`, where `Show.show` returns each type's `message` string directly ("Standard type classes (first release)" in [Standard library](03-06-stdlib.md)). `File.readText` returns `Result.Error` if the file contents are not valid UTF-8.
 
-### 各モジュールの範囲
+### Scope of each module
 
-【方針】各モジュールには、次の機能を入れる。関数の一覧は後述の各節で定める。
+[Provisional] Each module includes the following capabilities; full function lists are specified in the sections below.
 
-| モジュール | 機能 |
+| Module | Capabilities |
 |---|---|
-| `Console` | 標準出力と標準エラー出力への書き込み。標準入力の読み取り（一行ずつ、全体） |
-| `File` | ファイルの読み書きと追記。ディレクトリの一覧、存在の確認、ファイルの情報、ディレクトリの作成、削除、移動、コピー。一行ずつ読み書きするリソースの型 |
-| `Process` | コマンドライン引数、環境変数、作業ディレクトリ、実行を始めるスクリプトのディレクトリ。外部コマンドの起動、シェルによる実行、終了状態を指定した終了 |
-| `Clock` | 現在の時刻、経過時間の計測、時間の経過を待つこと |
-| `Random` | 整数と浮動小数の乱数、リストの並べ替え。種を与えて同じ列を作る純粋な生成器 |
+| `Console` | Writing to standard output and standard error; reading standard input (line by line or in full) |
+| `File` | Reading, writing, and appending files; listing directories, existence checks, file metadata, creating/removing/renaming/copying files and directories; resource types for line-by-line reading and writing |
+| `Process` | Command-line arguments, environment variables, working directory, starting script's directory; launching external commands, shell execution, exiting with an exit status |
+| `Clock` | Current time, measuring elapsed time, waiting for elapsed time |
+| `Random` | Integer and floating-point random values, shuffling lists; pure seeded generators producing reproducible sequences |
 
-時刻の値の型は `Benitoite.Time`、パスの結合と分解は `Benitoite.Path` で定める（[テキストとデータの処理](03-08-text-and-data.md)）。`Clock` は時刻を読む操作だけを持つ。
+Time value types are specified in `Benitoite.Time`, and path joining and splitting in `Benitoite.Path` ([Text and data processing](03-08-text-and-data.md)). `Clock` provides only operations that read the clock.
 
-### 共通の規則
+### Common rules
 
-【方針】各モジュールの関数は、次の規則に従う。
+[Provisional] Functions in each module follow these rules:
 
-- パスは `String` で表す。相対パスは、実行ごとの基準のディレクトリから辿る（[エフェクト](../01-spec/01-07-effects.md)）。基準のディレクトリは、CLI の `run` とテストの実行器では処理系を起動したときの作業ディレクトリである（[スクリプト実行と埋め込み](../02-impl/02-11-embedding.md)）。パスの組み立ては `Benitoite.Path` の関数で行う。
-- 外部の状態によって失敗しうる関数は `Result[T, IOError]` を返す。OS が操作を拒んだときは `IOErrorKind.PermissionDenied` を返す。
-- テキストは UTF-8 で読み書きする。読んだ内容が正しい UTF-8 でなければ、`IOErrorKind.InvalidUTF8` の `Result.Error` を返す。
-- 行に分けるときは、LF（U+000A）で区切り、各行の末尾に CR（U+000D）が一つあれば取り除く。最後の LF の後に文字が残れば、それも一つの行とする。行の値は、区切りの文字を含まない。この分け方は `String.lines`（[標準ライブラリ](03-06-stdlib.md)）と同じであり、内容全体を行に分ける関数（`File.readLines`・`Console.readAllLines`）にも、一行ずつ読む関数（`Console.readLine`・`File.readLine`）にも当てはまる。一行ずつ読む関数は、行の末尾の LF と、その直前にあれば CR を一つ取り除いた値を返す。LF のないまま入力の終わりに達したときは、残りの文字（末尾に CR が一つあれば取り除く）を一つの行として返し、次の呼び出しで `Option.None` を返す。一行ずつ読む関数の大きさの上限（[ランタイム](../02-impl/02-09-runtime.md)の「一つの操作で作る値の大きさの上限」）は、行末を除いた内容の長さで数える。
-- 時間の長さは、ミリ秒を単位とする `Integer` で表す（`Clock.sleep`・`Task.withTimeout` と同じ。[並行処理](../01-spec/01-11-concurrency.md)）。
-- ディレクトリの中の名前を並べる関数は、名前を UTF-8 のバイト列の辞書式の順に並べる。OS が返す順に依存しないので、同じ内容のディレクトリからは、同じ結果が得られる。
+- Paths are represented as `String`. Relative paths are resolved from the per-run base directory ([Effects](../01-spec/01-07-effects.md)). In CLI `run` and the test runner, the base directory is the working directory when the language implementation was launched ([Script execution and embedding](../02-impl/02-11-embedding.md)). Paths are constructed with functions in `Benitoite.Path`.
+- Functions that can fail due to external state return `Result[T, IOError]`. When the OS rejects an operation, `IOErrorKind.PermissionDenied` is returned.
+- Text is read and written as UTF-8. If read contents are not valid UTF-8, `Result.Error` with `IOErrorKind.InvalidUTF8` is returned.
+- Line splitting splits on LF (U+000A) and strips one trailing CR (U+000D) from each line if present. Remaining characters after the last LF form a final line. Line values exclude line-ending characters. This matches `String.lines` ([Standard library](03-06-stdlib.md)) and applies both to whole-content functions (`File.readLines`, `Console.readAllLines`) and line-by-line functions (`Console.readLine`, `File.readLine`). Line-by-line functions return each line with trailing LF and one preceding CR (if present) stripped; if EOF is reached without LF, remaining characters (with one trailing CR stripped if present) are returned as a line, and the next call returns `Option.None`. The size limit for line-by-line functions ("Single-operation value size limits" in [Runtime](../02-impl/02-09-runtime.md)) counts content length excluding the line ending.
+- Durations are represented as `Integer` in milliseconds (matching `Clock.sleep` and `Task.withTimeout`; [Concurrency](../01-spec/01-11-concurrency.md)).
+- Functions listing names in a directory sort names lexicographically by UTF-8 bytes, independent of OS order, so directories with identical contents yield identical results.
 
 ### Console
 
-【方針】`Benitoite.IO.Console` の関数は次のとおりとする。
+[Provisional] Functions in `Benitoite.IO.Console` are as follows:
 
-| 関数 | 型 | 振る舞い |
+| Function | Type | Behavior |
 |---|---|---|
-| `Console.write(text)` | `function(text: String) -> Unit uses Console.Write` | `text` を標準出力に書く |
-| `Console.writeLine(text)` | `function(text: String) -> Unit uses Console.Write` | `text` と LF を標準出力に書く |
-| `Console.writeError(text)` | `function(text: String) -> Unit uses Console.Write` | `text` を標準エラー出力に書く |
-| `Console.writeErrorLine(text)` | `function(text: String) -> Unit uses Console.Write` | `text` と LF を標準エラー出力に書く |
-| `Console.readLine()` | `function() -> Result[Option[String], IOError] uses Console.Read` | 標準入力から一行を読む。入力の終わりに達していれば `Option.None` |
-| `Console.readAll()` | `function() -> Result[String, IOError] uses Console.Read` | 標準入力の残りをすべて読む |
-| `Console.readAllLines()` | `function() -> Result[List[String], IOError] uses Console.Read` | 標準入力の残りをすべて読み、行に分ける |
-| `Console.readAllBytes()` | `function() -> Result[Bytes, IOError] uses Console.Read` | 標準入力の残りを、文字コードを解釈せずにすべて読む |
+| `Console.write(text)` | `function(text: String) -> Unit uses Console.Write` | Writes `text` to standard output |
+| `Console.writeLine(text)` | `function(text: String) -> Unit uses Console.Write` | Writes `text` and LF to standard output |
+| `Console.writeError(text)` | `function(text: String) -> Unit uses Console.Write` | Writes `text` to standard error |
+| `Console.writeErrorLine(text)` | `function(text: String) -> Unit uses Console.Write` | Writes `text` and LF to standard error |
+| `Console.readLine()` | `function() -> Result[Option[String], IOError] uses Console.Read` | Reads one line from standard input; `Option.None` at EOF |
+| `Console.readAll()` | `function() -> Result[String, IOError] uses Console.Read` | Reads all remaining standard input |
+| `Console.readAllLines()` | `function() -> Result[List[String], IOError] uses Console.Read` | Reads all remaining standard input and splits into lines |
+| `Console.readAllBytes()` | `function() -> Result[Bytes, IOError] uses Console.Read` | Reads all remaining standard input without decoding characters |
 
-- 書き込みの関数は `Result` を返さない。書き込みの失敗は実行時エラーとする（[エフェクト](../01-spec/01-07-effects.md)の「IO の失敗」）。
-- 読み取りの関数は、それまでに読んだ位置から続けて読む。`Console.readLine` で一部の行を読んだ後に `Console.readAll` を呼ぶと、残りだけを返す。
-- テストの実行器での実行では、標準入力は空の入力である。`Console.readLine` は `Result.Ok(Option.None)` を、`Console.readAll` などは空の値を返す。標準出力と標準エラー出力に書いた内容は、テストごとに捕らえて結果に含める（[スクリプト実行と埋め込み](../02-impl/02-11-embedding.md)）。
+- Write functions do not return `Result`; write failures are runtime errors ("IO failures" in [Effects](../01-spec/01-07-effects.md)).
+- Read functions continue from the position read so far. Calling `Console.readAll` after reading some lines with `Console.readLine` returns only the remainder.
+- Under the test runner, standard input is empty: `Console.readLine` returns `Result.Ok(Option.None)` and `Console.readAll` and similar functions return empty values. Output written to standard output and standard error is captured per test and included in the result ([Script execution and embedding](../02-impl/02-11-embedding.md)).
 
 ### File
 
-【方針】`Benitoite.IO.File` のパスを受け取る関数は次のとおりとする。
+[Provisional] Functions in `Benitoite.IO.File` taking a path are as follows:
 
-| 関数 | 型 | 振る舞い |
+| Function | Type | Behavior |
 |---|---|---|
-| `File.readText(path)` | `function(path: String) -> Result[String, IOError] uses File.Read` | ファイルの内容全体を文字列として読む |
-| `File.readBytes(path)` | `function(path: String) -> Result[Bytes, IOError] uses File.Read` | ファイルの内容全体を、文字コードを解釈せずに読む |
-| `File.readLines(path)` | `function(path: String) -> Result[List[String], IOError] uses File.Read` | ファイルの内容全体を読み、行に分ける |
-| `File.exists(path)` | `function(path: String) -> Result[Boolean, IOError] uses File.Read` | パスが指すものがあるか。ないときだけ `false`。調べられないときは `Result.Error` |
-| `File.info(path)` | `function(path: String) -> Result[File.Info, IOError] uses File.Read` | ファイルの情報。最後の構成要素がシンボリックリンクなら、リンクそのものの情報を返す |
-| `File.listDirectory(path)` | `function(path: String) -> Result[List[String], IOError] uses File.Read` | ディレクトリの中の名前（パスではない）を並べたリスト。`.` と `..` を含まない。名前を UTF-8 のバイト列として比べた辞書式の順に並べる |
-| `File.walk(path)` | `function(path: String) -> Result[List[String], IOError] uses File.Read` | ディレクトリの下のすべてのファイルとディレクトリを、`path` からの相対パスで並べたリスト。ディレクトリを指すシンボリックリンクの先は辿らない |
-| `File.canonicalize(path)` | `function(path: String) -> Result[String, IOError] uses File.Read` | シンボリックリンクを解決した絶対パス |
-| `File.writeText(path, text)` | `function(path: String, text: String) -> Result[Unit, IOError] uses File.Write` | ファイルを作るか置き換え、内容を `text` にする |
-| `File.writeBytes(path, content)` | `function(path: String, content: Bytes) -> Result[Unit, IOError] uses File.Write` | ファイルを作るか置き換え、内容を `content` にする |
-| `File.appendText(path, text)` | `function(path: String, text: String) -> Result[Unit, IOError] uses File.Write` | ファイルの末尾に `text` を加える。ファイルがなければ作る |
-| `File.appendBytes(path, content)` | `function(path: String, content: Bytes) -> Result[Unit, IOError] uses File.Write` | ファイルの末尾に `content` を加える。ファイルがなければ作る |
-| `File.createDirectory(path)` | `function(path: String) -> Result[Unit, IOError] uses File.Write` | ディレクトリを作る。途中のディレクトリがなければ作る。既にディレクトリがあれば何もしない |
-| `File.remove(path)` | `function(path: String) -> Result[Unit, IOError] uses File.Write` | ファイル、シンボリックリンク、空のディレクトリを削除する |
-| `File.removeTree(path)` | `function(path: String) -> Result[Unit, IOError] uses File.Write` | ディレクトリとその下をすべて削除する。シンボリックリンクの先は削除しない |
-| `File.rename(from, to)` | `function(from: String, to: String) -> Result[Unit, IOError] uses File.Write` | `from` を `to` に移す。`to` にファイルがあれば置き換える |
-| `File.copy(from, to)` | `function(from: String, to: String) -> Result[Unit, IOError] uses File.Read, File.Write` | 普通のファイル `from` の内容を `to` に写す。`to` があれば置き換える |
+| `File.readText(path)` | `function(path: String) -> Result[String, IOError] uses File.Read` | Reads entire file contents as a string |
+| `File.readBytes(path)` | `function(path: String) -> Result[Bytes, IOError] uses File.Read` | Reads entire file contents without decoding characters |
+| `File.readLines(path)` | `function(path: String) -> Result[List[String], IOError] uses File.Read` | Reads entire file contents and splits into lines |
+| `File.exists(path)` | `function(path: String) -> Result[Boolean, IOError] uses File.Read` | Whether the path target exists; `false` only when absent, `Result.Error` if it cannot be checked |
+| `File.info(path)` | `function(path: String) -> Result[File.Info, IOError] uses File.Read` | File metadata; if the final component is a symbolic link, returns metadata of the link itself |
+| `File.listDirectory(path)` | `function(path: String) -> Result[List[String], IOError] uses File.Read` | List of entry names (not paths) inside a directory, excluding `.` and `..`, sorted lexicographically by UTF-8 bytes |
+| `File.walk(path)` | `function(path: String) -> Result[List[String], IOError] uses File.Read` | List of all files and directories under a directory as relative paths from `path`; does not follow symbolic links to directories |
+| `File.canonicalize(path)` | `function(path: String) -> Result[String, IOError] uses File.Read` | Absolute path with symbolic links resolved |
+| `File.writeText(path, text)` | `function(path: String, text: String) -> Result[Unit, IOError] uses File.Write` | Creates or replaces a file with contents `text` |
+| `File.writeBytes(path, content)` | `function(path: String, content: Bytes) -> Result[Unit, IOError] uses File.Write` | Creates or replaces a file with contents `content` |
+| `File.appendText(path, text)` | `function(path: String, text: String) -> Result[Unit, IOError] uses File.Write` | Appends `text` to the end of a file, creating it if absent |
+| `File.appendBytes(path, content)` | `function(path: String, content: Bytes) -> Result[Unit, IOError] uses File.Write` | Appends `content` to the end of a file, creating it if absent |
+| `File.createDirectory(path)` | `function(path: String) -> Result[Unit, IOError] uses File.Write` | Creates a directory and any missing parent directories; does nothing if the directory already exists |
+| `File.remove(path)` | `function(path: String) -> Result[Unit, IOError] uses File.Write` | Removes a file, symbolic link, or empty directory |
+| `File.removeTree(path)` | `function(path: String) -> Result[Unit, IOError] uses File.Write` | Removes a directory and everything under it; does not remove targets of symbolic links |
+| `File.rename(from, to)` | `function(from: String, to: String) -> Result[Unit, IOError] uses File.Write` | Moves `from` to `to`, replacing an existing file at `to` |
+| `File.copy(from, to)` | `function(from: String, to: String) -> Result[Unit, IOError] uses File.Read, File.Write` | Copies the contents of regular file `from` to `to`, replacing `to` if present |
 
-【決定】検査済みのパスを受け取る操作は次のとおりである。表の R は、対象の引数の型から決まる同じ範囲を表す。利用者が範囲変数 R を宣言する構文ではない。File は署名のために Scope を import するが、File と Scope だけの利用では Trait を読み込まない（[標準ライブラリ](03-06-stdlib.md#scope)）。
+[Decision] Operations taking a checked path are as follows. `R` in the table represents the same range determined from the target argument's type; it is not syntax for users to declare a range variable `R`. `File` imports `Scope` for signatures, but using only `File` and `Scope` does not load `Trait` ("Scope" in [Standard library](03-06-stdlib.md#scope)).
 
-| 操作 | 型 | 振る舞い |
+| Operation | Type | Behavior |
 |---|---|---|
-| `File.readTextIn(path)` | `function(path: Scope.PathIn[R]) -> Result[String, IOError] uses File.Read[R]` | 保持したパスの内容全体を文字列として読む |
-| `File.readBytesIn(path)` | `function(path: Scope.PathIn[R]) -> Result[Bytes, IOError] uses File.Read[R]` | 保持したパスの内容全体を、文字コードを解釈せずに読む |
-| `File.writeTextIn(path, text)` | `function(path: Scope.PathIn[R], text: String) -> Result[Unit, IOError] uses File.Write[R]` | 保持したパスのファイルを作るか置き換え、内容を `text` にする |
-| `File.appendTextIn(path, text)` | `function(path: Scope.PathIn[R], text: String) -> Result[Unit, IOError] uses File.Write[R]` | 保持したパスの末尾に `text` を加える。ファイルがなければ作る |
-| `File.writeBytesIn(path, content)` | `function(path: Scope.PathIn[R], content: Bytes) -> Result[Unit, IOError] uses File.Write[R]` | 保持したパスのファイルを作るか置き換え、内容を `content` にする |
-| `File.appendBytesIn(path, content)` | `function(path: Scope.PathIn[R], content: Bytes) -> Result[Unit, IOError] uses File.Write[R]` | 保持したパスの末尾に `content` を加える。ファイルがなければ作る |
+| `File.readTextIn(path)` | `function(path: Scope.PathIn[R]) -> Result[String, IOError] uses File.Read[R]` | Reads entire contents of the stored path as a string |
+| `File.readBytesIn(path)` | `function(path: Scope.PathIn[R]) -> Result[Bytes, IOError] uses File.Read[R]` | Reads entire contents of the stored path without decoding characters |
+| `File.writeTextIn(path, text)` | `function(path: Scope.PathIn[R], text: String) -> Result[Unit, IOError] uses File.Write[R]` | Creates or replaces the file at the stored path with `text` |
+| `File.appendTextIn(path, text)` | `function(path: Scope.PathIn[R], text: String) -> Result[Unit, IOError] uses File.Write[R]` | Appends `text` to the file at the stored path, creating it if absent |
+| `File.writeBytesIn(path, content)` | `function(path: Scope.PathIn[R], content: Bytes) -> Result[Unit, IOError] uses File.Write[R]` | Creates or replaces the file at the stored path with `content` |
+| `File.appendBytesIn(path, content)` | `function(path: Scope.PathIn[R], content: Bytes) -> Result[Unit, IOError] uses File.Write[R]` | Appends `content` to the file at the stored path, creating it if absent |
 
-【決定】六操作は `Scope.checkPathIn` が成功値に保持したパスを使い、読み取り・書き込み・追記と失敗の扱いは、対応する文字列の入口と同じである。例えば `readTextIn` は不正な UTF-8 を `IOErrorKind.InvalidUTF8` として返す。IO の失敗を `Scope.ScopeError` へ変換しない。範囲の所属はパス文字列についての静的な上限であり、実パス・シンボリックリンクの解決先・特殊ファイルを隔離する機構ではない。
+[Decision] These six operations use the path stored in a success value of `Scope.checkPathIn` or `Scope.checkPathInAt`, with the same reading, writing, appending, and failure handling as their string entry points. For example, `readTextIn` returns invalid UTF-8 as `IOErrorKind.InvalidUTF8` and does not convert IO failures into `Scope.ScopeError`. Range membership is a static upper bound on path strings, not a mechanism isolating real paths, symlink targets, or special files.
+
+Based and `secrets` ranges `R` can also be passed to all six operations while preserving the same expression in both type and effect. The resolved absolute path held by `At` is passed to the actual operation without re-resolving against `cwd` at IO time.
 
 ```text
 record Info
@@ -172,24 +174,24 @@ data EntryKind
 end data
 ```
 
-- `File.Info` の `size` はバイトの数、`modified` は最後に内容を変えた時刻（`Benitoite.Time` の `Time.Instant`）である。`File.Info` と `File.EntryKind` は `Benitoite.IO.File` の型であり、`File.Info.size(info)` のように使う。
-- `File.walk` は、並べる順を、相対パスを UTF-8 のバイト列として比べた辞書式の順とする。
-- `File.createDirectory` は、パスに普通のファイルがあれば `IOErrorKind.AlreadyExists` を返す。`File.remove` は、空でないディレクトリに `IOErrorKind.DirectoryNotEmpty` を返す。
-- 【方針】`File.copy` は、`File.readBytes` と `File.writeBytes` を呼ぶ標準ライブラリのソースの関数とする。内容を一度 `Bytes` の値に読むので、写せるファイルの大きさは 2^30 バイト（1 GiB）までである。これを超えるファイルでは、`File.readBytes` と同じく資源の不足として停止する（[ランタイム](../02-impl/02-09-runtime.md)の「一つの操作で作る値の大きさの上限」）。
+- `size` in `File.Info` is the byte count, and `modified` is the last modification time (`Time.Instant` from `Benitoite.Time`). `File.Info` and `File.EntryKind` belong to `Benitoite.IO.File` and are used as `File.Info.size(info)`.
+- `File.walk` orders results lexicographically by comparing relative paths as UTF-8 byte sequences.
+- `File.createDirectory` returns `IOErrorKind.AlreadyExists` if a regular file exists at the path. `File.remove` returns `IOErrorKind.DirectoryNotEmpty` for a non-empty directory.
+- [Provisional] `File.copy` is a standard library source function calling `File.readBytes` and `File.writeBytes`. Because it reads the entire contents into a single `Bytes` value, the maximum copyable file size is 2^30 bytes (1 GiB); larger files halt with resource exhaustion just like `File.readBytes` ("Single-operation value size limits" in [Runtime](../02-impl/02-09-runtime.md)).
 
-【方針】ファイルを一行ずつ、または一定の大きさずつ読み書きするために、リソースの型 `File.Reader` と `File.Writer` を置く（[リソース管理](../01-spec/01-10-resources.md)）。
+[Provisional] Resource types `File.Reader` and `File.Writer` are provided for reading and writing files line by line or in fixed-size chunks ([Resource management](../01-spec/01-10-resources.md)).
 
-| 関数 | 型 | 振る舞い |
+| Function | Type | Behavior |
 |---|---|---|
-| `File.openReader(path)` | `function(path: String) -> Result[File.Reader, IOError] uses File.Read` | ファイルを読むために開く |
-| `File.readLine(reader)` | `function(reader: File.Reader) -> Result[Option[String], IOError] uses File.Read` | 一行を読む。ファイルの終わりに達していれば `Option.None` |
-| `File.readChunk(reader, maximumBytes)` | `function(reader: File.Reader, maximumBytes: Integer) -> Result[Option[Bytes], IOError] uses File.Read` | 最大 `maximumBytes` バイトを読む。ファイルの終わりに達していれば `Option.None` |
-| `File.closeReader(reader)` | `function(reader: File.Reader) -> Result[Unit, IOError] uses State` | 閉じる |
-| `File.openWriter(path, mode)` | `function(path: String, mode: File.WriteMode) -> Result[File.Writer, IOError] uses File.Write` | ファイルを書くために開く。`WriteMode.Replace` なら作るか空にし、`WriteMode.Append` なら末尾に加える |
-| `File.write(writer, text)` | `function(writer: File.Writer, text: String) -> Result[Unit, IOError] uses File.Write` | `text` を書く |
-| `File.writeLine(writer, text)` | `function(writer: File.Writer, text: String) -> Result[Unit, IOError] uses File.Write` | `text` と LF を書く |
-| `File.writeChunk(writer, content)` | `function(writer: File.Writer, content: Bytes) -> Result[Unit, IOError] uses File.Write` | `content` を書く |
-| `File.closeWriter(writer)` | `function(writer: File.Writer) -> Result[Unit, IOError] uses State` | 書いた内容を書き出してから閉じる |
+| `File.openReader(path)` | `function(path: String) -> Result[File.Reader, IOError] uses File.Read` | Opens a file for reading |
+| `File.readLine(reader)` | `function(reader: File.Reader) -> Result[Option[String], IOError] uses File.Read` | Reads one line; `Option.None` at EOF |
+| `File.readChunk(reader, maximumBytes)` | `function(reader: File.Reader, maximumBytes: Integer) -> Result[Option[Bytes], IOError] uses File.Read` | Reads up to `maximumBytes` bytes; `Option.None` at EOF |
+| `File.closeReader(reader)` | `function(reader: File.Reader) -> Result[Unit, IOError] uses State` | Closes the reader |
+| `File.openWriter(path, mode)` | `function(path: String, mode: File.WriteMode) -> Result[File.Writer, IOError] uses File.Write` | Opens a file for writing; `WriteMode.Replace` creates or truncates, `WriteMode.Append` appends to the end |
+| `File.write(writer, text)` | `function(writer: File.Writer, text: String) -> Result[Unit, IOError] uses File.Write` | Writes `text` |
+| `File.writeLine(writer, text)` | `function(writer: File.Writer, text: String) -> Result[Unit, IOError] uses File.Write` | Writes `text` and LF |
+| `File.writeChunk(writer, content)` | `function(writer: File.Writer, content: Bytes) -> Result[Unit, IOError] uses File.Write` | Writes `content` |
+| `File.closeWriter(writer)` | `function(writer: File.Writer) -> Result[Unit, IOError] uses State` | Flushes written contents and closes |
 
 ```text
 data WriteMode
@@ -198,12 +200,12 @@ data WriteMode
 end data
 ```
 
-- `with` で束縛したときの解放は、`File.Reader` では `File.closeReader`、`File.Writer` では `File.closeWriter` と同じ処理である。`File.closeReader` と `File.closeWriter` は、`File.Read`・`File.Write` の操作ではなく、`State` を型に持つ組み込みの関数であり、ハンドラで処理できない。解放のエフェクトは `State` である（[リソース管理](../01-spec/01-10-resources.md)）。
-- 解放した後の `File.Reader` と `File.Writer` に対する操作は、実行時エラー（解放したリソースの使用）とする（[リソース管理](../01-spec/01-10-resources.md)の「解放したリソースの使用」）。
-- `File.readChunk` の `maximumBytes` が 1 未満なら、実行時エラーとする。
-- 【決定】書き込み（途中の書き出しを含む）が失敗した `File.Writer` は、失敗の状態になり、バッファに残った分を捨てる。以後の `File.write`・`File.writeLine`・`File.writeChunk` は、何も書かず、記録した `IOError` を種類も含めて返す。`File.closeWriter` と `with` の解放は、書き出さずに閉じ、記録した失敗と同じ文を返す。ただし、`File.closeWriter` が返す種類は `IOErrorKind.Other` である。したがって、書き込みの `Result.Error` を扱っていても、`with` のブロックを抜けるときの解放は、解放の失敗（実行時エラー）になる。扱うには、ブロックの最後で `File.closeWriter` を呼んで結果を調べる（[リソース管理](../01-spec/01-10-resources.md)の「解放の失敗」）。理由: 失敗の後に残りを書き直して、どこまで書けたかがスクリプトから分からなくなるのを防ぐためである。
-- 【決定】`File.Reader`・`File.Writer` を閉じるときの OS の close の誤りは、`File.closeReader`・`File.closeWriter`・`with` の解放のどれでも捨てる。`File.closeWriter` が返すのは、書き出しの失敗と、記録した書き込みの失敗までである。理由: Rust の標準ライブラリに close の結果を受け取る安全な口がなく、[`File` の `Drop`](https://doc.rust-lang.org/std/fs/struct.File.html) は閉じるときの誤りを捨てるためである。
-- 束縛の文で束縛して解放しなかった `File.Writer` を実行の終わりに捨てるときは、書き出していない内容を書き出さない（[ランタイム](../02-impl/02-09-runtime.md)の「リソースの追跡」）。
+- Release when bound by `with` performs the same processing as `File.closeReader` for `File.Reader` and `File.closeWriter` for `File.Writer`. `File.closeReader` and `File.closeWriter` are built-in functions with effect `State` rather than `File.Read`/`File.Write` operations, so handlers cannot handle them. The effect of release is `State` ([Resource management](../01-spec/01-10-resources.md)).
+- Operations on a released `File.Reader` or `File.Writer` are runtime errors (use of a released resource; "Use of released resources" in [Resource management](../01-spec/01-10-resources.md)).
+- If `maximumBytes` of `File.readChunk` is less than 1, it is a runtime error.
+- [Decision] A `File.Writer` whose write (including an intermediate flush) fails enters a failed state and discards remaining buffered data. Subsequent calls to `File.write`, `File.writeLine`, and `File.writeChunk` write nothing and return the recorded `IOError` including its kind. `File.closeWriter` and `with` release close without flushing and return the same failure message as recorded, except that the kind returned by `File.closeWriter` is `IOErrorKind.Other`. Accordingly, even if a write's `Result.Error` was handled, releasing when leaving the `with` block becomes a release failure (runtime error); to handle it, call `File.closeWriter` at the end of the block and inspect the result ("Release failure" in [Resource management](../01-spec/01-10-resources.md)). Rationale: Prevents retrying remaining data after a failure so scripts never lose track of how much was written.
+- [Decision] OS close errors when closing `File.Reader` or `File.Writer` are discarded by `File.closeReader`, `File.closeWriter`, and `with` release alike. `File.closeWriter` reports only flush failures and recorded write failures. Rationale: Rust's standard library provides no safe API for receiving close results, and [`File`'s `Drop`](https://doc.rust-lang.org/std/fs/struct.File.html) discards close errors.
+- When a `File.Writer` bound with a binding statement and never released is dropped at the end of execution, unflushed contents are not flushed ("Resource tracking" in [Runtime](../02-impl/02-09-runtime.md)).
 
 ```text
 import Benitoite.Unofficial.IO.File
@@ -224,19 +226,22 @@ end function
 
 ### Process
 
-【方針】`Benitoite.IO.Process` の関数は次のとおりとする。
+[Provisional] Functions in `Benitoite.IO.Process` are as follows:
 
-| 関数 | 型 | 振る舞い |
+| Function | Type | Behavior |
 |---|---|---|
-| `Process.arguments()` | `function() -> List[String] uses Process.Environment` | コマンドライン引数の並び（[エフェクト](../01-spec/01-07-effects.md)） |
-| `Process.scriptDirectory()` | `function() -> String uses Process.Environment` | 実行を始めるスクリプトのディレクトリの絶対パス |
-| `Process.environmentVariable(name)` | `function(name: String) -> Result[Option[String], IOError] uses Process.Environment` | 環境変数の値。定義されていなければ `Option.None` |
-| `Process.workingDirectory()` | `function() -> Result[String, IOError] uses Process.Environment` | 作業ディレクトリの絶対パス |
-| `Process.command(program: program, arguments: arguments)` | `function(program: String, arguments: List[String]) -> Process.Command` | 後述の既定の値を入れた `Process.Command` を作る。純粋な関数である |
-| `Process.run(command)` | `function(command: Process.Command) -> Result[Process.Output, IOError] uses Process.Run` | コマンドを起動し、終わるのを待ち、標準出力と標準エラー出力を集めて返す |
-| `Process.runAttached(command)` | `function(command: Process.Command) -> Result[Integer, IOError] uses Process.Run` | コマンドを起動し、標準入力・標準出力・標準エラー出力をスクリプトのものにつないで、終わるのを待つ。終了状態を返す |
-| `Process.shell(commandLine)` | `function(commandLine: String) -> Result[Process.Output, IOError] uses Process.Run` | 文字列をシェルに渡して実行し、`Process.run` と同じく結果を返す |
-| `Process.exit(code)` | `function[T](code: Integer) -> T uses Process.Exit` | 終了状態を `code` にして実行を終える。呼び出し元へは戻らない |
+| `Process.arguments()` | `function() -> List[String] uses Process.Environment` | Sequence of command-line arguments ([Effects](../01-spec/01-07-effects.md)) |
+| `Process.scriptDirectory()` | `function() -> String uses Process.Environment` | Absolute path of the starting script's directory |
+| `Process.environmentVariable(name)` | `function(name: String) -> Result[Option[String], IOError] uses Process.Environment` | Environment variable value; `Option.None` if undefined |
+| `Process.pathBases()` | `function() -> Scope.PathBases uses Process.Environment` | Issues an opaque value holding per-run fixed path bases and `secrets`; not an effect operation |
+| `Process.workingDirectory()` | `function() -> Result[String, IOError] uses Process.Environment` | Absolute path of the working directory |
+| `Process.command(program: program, arguments: arguments)` | `function(program: String, arguments: List[String]) -> Process.Command` | Creates a `Process.Command` with the default values below; pure function |
+| `Process.run(command)` | `function(command: Process.Command) -> Result[Process.Output, IOError] uses Process.Run` | Launches a command, waits for it to finish, and returns collected standard output and standard error |
+| `Process.runAttached(command)` | `function(command: Process.Command) -> Result[Integer, IOError] uses Process.Run` | Launches a command with standard input, output, and error connected to the script's, waits for completion, and returns exit status |
+| `Process.shell(commandLine)` | `function(commandLine: String) -> Result[Process.Output, IOError] uses Process.Run` | Passes a string to the shell to run and returns results like `Process.run` |
+| `Process.exit(code)` | `function[T](code: Integer) -> T uses Process.Exit` | Terminates execution with exit status `code`; never returns to caller |
+
+[Decision] `Process.pathBases` is an ordinary built-in function and cannot be handled by `Process.Environment` operation clauses. Path base values are fixed at execution start and are not re-read from the OS or environment variables on each call. Because `Process.Environment` includes this issuance, it remains outside a handler even if `arguments`, `scriptDirectory`, `workingDirectory`, and `environmentVariable` are all handled.
 
 ```text
 record Command
@@ -254,91 +259,91 @@ record Output
 end record
 ```
 
-- `Process.command(program: program, arguments: arguments)` は、`workingDirectory` を `Option.None`（基準のディレクトリを使う）、`environment` を空のマップ（スクリプトの環境変数をそのまま渡す）、`input` を `Option.None`（標準入力に何も渡さない）にする。ほかの値にするときは、レコードの更新（`Process.Command(..cmd, workingDirectory: Option.Some("./sub"))`）で変える。
-- 基準のディレクトリは、前述の「共通の規則」のとおりである。`workingDirectory` に相対パスを指定したときは、基準のディレクトリから辿る。
-- `program` が `/` を含む相対パス（`./tool` など）のときは、子の作業ディレクトリ（`workingDirectory` を解決したもの。`Option.None` なら基準のディレクトリ）から辿って絶対パスにしてから起動する。シェルで `cd dir && ./tool` と書いたときと同じ場所のファイルを起動する。`/` を含まない名前は、環境変数 `PATH` から探す。
-- `environment` の組は、スクリプトの環境変数に加えるか、同じ名前の変数を置き換える。ただし、`Process.run`・`Process.runAttached` は、明示した名前が `DYLD_` または `LD_` で始まれば、ASCII の大文字小文字を区別せず、子を起動する前に `Result.Error(IOError)` を返す。`IOError.kind` は `InvalidInput` とし、メッセージには元の名前の辞書順で最初の禁止名だけを含め、値を含めない。空値・同じ値の上書き・小文字の名前・ビルドの道具が読む `LD_RUN_PATH` も拒否する。Unicode の正規化は行わない。理由: 呼び出し元や OS ごとに、明示したローダ変数の受理を変えないためである。
-- 【決定】NUL・空の変数名・名前中の `=` など、従来の不正入力の検査を禁止名の検査より先に行う。禁止名は、パスの絶対化と子の起動の前に拒否する。新しい診断コードや専用の終了状態は設けず、呼び出し側が値として失敗を処理できる。
-- 【決定】親から継承する環境変数は、禁止名でも変更・除去しない。`Process.shell` も継承を続ける。子に渡す環境変数をスクリプトのものから切り離す方法と、API キーやパスワードなどの秘密の情報を区別して扱う型は持たない。この入力規則は Windows でも同じとするが、Windows の DLL 探索全体を制御する保証ではない。`env` やシェルを介した設定、起動前の環境の構築、PATH、プログラムの設定、孫プロセスの操作を制限しない（[セキュリティモデル](../07-quality/07-01-security-model.md#ハーネスとの分担)）。
-- 起動するコマンドが見つからなければ `IOErrorKind.NotFound` を返す。コマンドが 0 以外の終了状態で終わっても、`Result.Ok` を返す。終了状態は `exitCode` で調べる。
-- `Process.run`・`Process.shell` で、集めた出力が正しい UTF-8 でなければ、`IOErrorKind.InvalidUTF8` を返す。
-- 【決定】`Process.run`・`Process.shell` は、標準出力と標準エラー出力の終わりまで読む。子が終わっても、子から起動した孫のプロセスがこれらを開いたままだと、呼び出しは返らない。出力を集めるテストの実行器の `Process.runAttached` も同じである。出力を集めない CLI の `run` の `Process.runAttached` には当たらない。`Task.withTimeout` で待つ時間の上限を付けられるが、時間切れになっても起動したプロセスは止めない。理由: 子の出力を読み落とさないために出力の終わりまで読み、[`Command::output`](https://doc.rust-lang.org/std/process/struct.Command.html#method.output) と同じく子の終了と出力の収集を待つためである。
-- 【決定】`Process.run`・`Process.runAttached` で `input` に `Option.Some` を指定したとき、子が入力を読み切らずに終わり、子の標準入力への書き込みが失敗しても（読み手のいないパイプへの書き込み。Rust の `std::io::ErrorKind::BrokenPipe`）、誤りにしない。書けた分で入力を終えたものとし、子の終了状態と集めた出力を `Result.Ok` で返す。
-- 【決定】シグナルで終わったコマンドの `exitCode` は、Unix では 128 にシグナルの番号を足した値とする。POSIX のシェルがシグナルで終わったコマンドに与える終了状態と同じ形である。Rust の標準ライブラリはこのとき終了コードを返さない（`ExitStatus::code()` が `None`）ので、処理系はシグナルの番号（`ExitStatusExt::signal()`）から計算する。
-- 【決定】`Process.shell` は、Unix では `/bin/sh -c` で文字列を実行する。`/bin/sh` の実装は OS と設定によって違う。macOS の `/bin/sh` は、設定によって bash・dash・zsh のどれかとして動き、Debian の `/bin/sh` は dash である。そのため、`Process.shell` に渡す文字列は POSIX の sh の範囲で書く必要がある。同梱の Agent Skill は、そのように書くようエージェントに指示する（[Agent Skills 対応](../06-tooling/06-06-agent-skills.md)）。
-- `Process.exit` の `code` は 0 以上 255 以下でなければならず、範囲の外なら実行時エラーとする。終える前に、開いている `with` のリソースを解放し（[リソース管理](../01-spec/01-10-resources.md)）、出力を書き出す。
-- CLI の `run` では、`Process.exit` は処理系のプロセスを終える。テストの実行器では、処理系のプロセスを終えず、その実行だけを終え、そのテストを失敗として報告する（[スクリプト実行と埋め込み](../02-impl/02-11-embedding.md)）。
-- `Process.runAttached` で起動したコマンドの標準入出力は、スクリプトの標準入出力と同じつなぎ先につなぐ。テストの実行器では、空の入力と、その実行の出力の受け取り先である。ただし、`input` に `Option.Some` を指定した `Process.Command` では、指定した文字列を子の標準入力にする。標準出力と標準エラー出力は、`input` の指定にかかわらずスクリプトと同じつなぎ先につなぐ。
-- テストの実行器の `Process.runAttached` では、処理系が子の標準出力と標準エラー出力を集め、子が終わった後に、その実行の出力の受け取り先へ書く。集めた出力が正しい UTF-8 でなければ、壊れたバイトの並びを置換文字 U+FFFD に置き換えて書き、`IOErrorKind.InvalidUTF8` は返さない。集める出力の大きさには `Process.run`・`Process.shell` と同じ上限を当て、標準出力と標準エラー出力のどちらかが 2^30 バイトを超えたら、資源の不足として停止する（[ランタイム](../02-impl/02-09-runtime.md)の「一つの操作で作る値の大きさの上限」）。
+- `Process.command(program: program, arguments: arguments)` sets `workingDirectory` to `Option.None` (use base directory), `environment` to an empty map (pass the script's environment variables unchanged), and `input` to `Option.None` (pass nothing to standard input). Use record update (`Process.Command(..cmd, workingDirectory: Option.Some("./sub"))`) to change other fields.
+- The base directory follows "Common rules" above. When `workingDirectory` specifies a relative path, it is resolved from the base directory.
+- When `program` is a relative path containing `/` (such as `./tool`), it is resolved to an absolute path from the child's working directory (resolved `workingDirectory`, or the base directory if `Option.None`) before launching, launching the same file as `cd dir && ./tool` in a shell. Names containing no `/` are searched in the `PATH` environment variable.
+- Entries in `environment` are added to the script's environment variables or override variables of the same name. However, if any explicitly specified name starts with `DYLD_` or `LD_` (ASCII case-insensitively), `Process.run` and `Process.runAttached` return `Result.Error(IOError)` before spawning the child. `IOError.kind` is `InvalidInput`, and the message includes only the lexicographically first forbidden original name and excludes its value. Empty values, overwriting with the same value, lowercase names, and `LD_RUN_PATH` read by build tools are also rejected. No Unicode normalization is performed. Rationale: Keeps acceptance of explicit loader variables uniform across callers and OSes.
+- [Decision] Existing invalid-input checks (NUL, empty variable name, `=` in name, etc.) run before forbidden-name checks. Forbidden names are rejected before path absolutization and child spawning. No new diagnostic code or dedicated exit status is added, letting callers handle failure as a value.
+- [Decision] Environment variables inherited from the parent are neither modified nor stripped even if their names are forbidden; `Process.shell` also continues inheriting them. Neither a way to clear inherited environment variables passed to children nor a distinct type for secret values such as API keys or passwords is provided. This input rule applies identically on Windows, though it does not guarantee control over all Windows DLL search behavior. Settings via `env` or a shell, pre-launch environment setup, `PATH`, program configuration, and grandchild process actions are not restricted ("Division of responsibilities with harnesses" in [Security model](../07-quality/07-01-security-model.md#division-of-responsibilities-with-harnesses)).
+- If the command to launch is not found, `IOErrorKind.NotFound` is returned. A command exiting with a non-zero exit status still returns `Result.Ok`; inspect exit status via `exitCode`.
+- In `Process.run` and `Process.shell`, if collected output is not valid UTF-8, `IOErrorKind.InvalidUTF8` is returned.
+- [Decision] `Process.run` and `Process.shell` read standard output and standard error until EOF. Even after the child exits, if a grandchild process spawned by the child keeps them open, the call does not return. The same holds for `Process.runAttached` in the test runner (which captures output), but not for CLI `run`'s `Process.runAttached` (which does not capture output). `Task.withTimeout` can bound wait time, but timing out does not stop the launched process. Rationale: Reads until EOF so child output is not missed, waiting for both child exit and output collection just like [`Command::output`](https://doc.rust-lang.org/std/process/struct.Command.html#method.output).
+- [Decision] When `input` is `Option.Some` in `Process.run` or `Process.runAttached`, if the child exits without reading all input and writing to its standard input fails (writing to a pipe with no reader, Rust's `std::io::ErrorKind::BrokenPipe`), it is not treated as an error; input is treated as finished at what was written, returning `Result.Ok` with the child's exit status and collected output.
+- [Decision] On Unix, `exitCode` for a command terminated by a signal is 128 plus the signal number, matching the exit status a POSIX shell assigns to signal-terminated commands. Because Rust's standard library returns no exit code in this case (`ExitStatus::code()` is `None`), the language implementation computes it from the signal number (`ExitStatusExt::signal()`).
+- [Decision] On Unix, `Process.shell` runs the string via `/bin/sh -c`. The `/bin/sh` implementation varies by OS and configuration: on macOS `/bin/sh` runs as bash, dash, or zsh depending on configuration, while on Debian `/bin/sh` is dash. A string passed to `Process.shell` therefore needs to stay within POSIX `sh`. The bundled Agent Skill instructs agents to write them accordingly ([Agent Skills support](../06-tooling/06-06-agent-skills.md)).
+- `code` for `Process.exit` must be between 0 and 255 inclusive; values outside this range are runtime errors. Before exiting, open `with` resources are released ([Resource management](../01-spec/01-10-resources.md)) and output is flushed.
+- In CLI `run`, `Process.exit` terminates the language implementation process. In the test runner, it does not terminate the language implementation process; it ends only that run and reports the test as failed ([Script execution and embedding](../02-impl/02-11-embedding.md)).
+- Standard IO of a command launched by `Process.runAttached` connects to the same destinations as the script's standard IO (in the test runner, empty input and that run's output capture destination). However, if `input` in `Process.Command` is `Option.Some`, that string is fed as the child's standard input; standard output and standard error still connect to the script's destinations regardless of `input`.
+- In the test runner's `Process.runAttached`, the language implementation collects the child's standard output and standard error and writes them to that run's output destination after the child finishes. If collected output is not valid UTF-8, invalid byte sequences are replaced with U+FFFD rather than returning `IOErrorKind.InvalidUTF8`. Collected output is subject to the same size limit as `Process.run` and `Process.shell`: if either standard output or standard error exceeds 2^30 bytes, execution halts with resource exhaustion ("Single-operation value size limits" in [Runtime](../02-impl/02-09-runtime.md)).
 
-【決定】`try e or die` は、この既存の `Process.exit` を終了状態 1 で呼び、原因・任意の説明・ソース位置を終了結果に残す。ホストは最後の出力の転送後に報告するので、追加のエフェクトは Process.Exit だけであり、Console.Write は要求しない。言語のハンドラへ渡す操作名と引数は通常の exit と同じであり、処理した呼び出しの報告は破棄する。任意の終了状態には `Process.exit(code)` を使う（[エラー処理](../01-spec/01-09-errors.md#失敗時に終了する処置)）。
+[Decision] `try e or die` calls this existing `Process.exit` with exit status 1, recording the cause, optional message, and source span in the termination result. Because the host reports after final output flushing, the only additional effect is `Process.Exit`, not `Console.Write`. The operation name and arguments passed to language handlers are identical to ordinary `exit`, and reports for handled calls are discarded. Use `Process.exit(code)` for arbitrary exit statuses ("Termination action on failure" in [Error handling](../01-spec/01-09-errors.md#termination-action-on-failure)).
 
 ### Clock
 
-【方針】`Benitoite.IO.Clock` の関数は次のとおりとする。
+[Provisional] Functions in `Benitoite.IO.Clock` are as follows:
 
-| 関数 | 型 | 振る舞い |
+| Function | Type | Behavior |
 |---|---|---|
-| `Clock.now()` | `function() -> Time.Instant uses Clock.Time` | 現在の時刻。精度はミリ秒であり、`unixNanoseconds` の下 6 桁は 0 である |
-| `Clock.localOffsetMinutes()` | `function() -> Integer uses Clock.Time` | 現在の時刻での、地方時の UTC からの差（東を正とする分の数） |
-| `Clock.monotonicMilliseconds()` | `function() -> Integer uses Clock.Time` | 経過時間を計るための値。起点は定めず、一回の実行の中で減らない |
-| `Clock.sleep(milliseconds)` | `function(milliseconds: Integer) -> Unit uses Clock.Time` | 呼び出したタスクを止める（[並行処理](../01-spec/01-11-concurrency.md)） |
+| `Clock.now()` | `function() -> Time.Instant uses Clock.Time` | Current time; millisecond precision, so the lowest 6 digits of `unixNanoseconds` are 0 |
+| `Clock.localOffsetMinutes()` | `function() -> Integer uses Clock.Time` | Local UTC offset in minutes at the current time (east positive) |
+| `Clock.monotonicMilliseconds()` | `function() -> Integer uses Clock.Time` | Value for measuring elapsed time; starting point is unspecified and never decreases within a run |
+| `Clock.sleep(milliseconds)` | `function(milliseconds: Integer) -> Unit uses Clock.Time` | Suspends the calling task ([Concurrency](../01-spec/01-11-concurrency.md)) |
 
-- `Time.Instant` は `Benitoite.Time` の型である（[テキストとデータの処理](03-08-text-and-data.md)）。
-- OS から地方時の UTC からの差を得られないとき（タイムゾーンの設定を持たない最小のコンテナなど）、`Clock.localOffsetMinutes` は 0 を返す。実行時エラーにも `IOError` にもしない。
-- 同じプロセスの中では、システムのタイムゾーンの変更が最大 5 分遅れて `Clock.localOffsetMinutes` に現れる（[03-01「使う Rust のクレート」](03-01-library-structure.md#使う-rust-のクレート)）。
-- 経過時間は、`Clock.monotonicMilliseconds` の二つの値の差で計る。`Clock.now` は、OS の時計が調整されると戻ることがあるので、経過時間の計測には使わない。
+- `Time.Instant` is a type in `Benitoite.Time` ([Text and data processing](03-08-text-and-data.md)).
+- When the local UTC offset cannot be obtained from the OS (such as in a minimal container without time-zone settings), `Clock.localOffsetMinutes` returns 0 rather than a runtime error or `IOError`.
+- Within the same process, system time-zone changes appear in `Clock.localOffsetMinutes` with up to a 5-minute delay ("Rust crates used" in [Library structure](03-01-library-structure.md#rust-crates-used)).
+- Measure elapsed time by taking the difference of two `Clock.monotonicMilliseconds` values. Do not use `Clock.now` for elapsed time because the OS clock can jump backward on adjustment.
 
 ### Random
 
-【方針】`Benitoite.IO.Random` の関数は次のとおりとする。
+[Provisional] Functions in `Benitoite.IO.Random` are as follows:
 
-| 関数 | 型 | 振る舞い |
+| Function | Type | Behavior |
 |---|---|---|
-| `Random.integer(low, high)` | `function(low: Integer, high: Integer) -> Integer uses Random.Generate` | `low` 以上 `high` 未満の整数 |
-| `Random.float()` | `function() -> Float uses Random.Generate` | 0.0 以上 1.0 未満の浮動小数 |
-| `Random.boolean()` | `function() -> Boolean uses Random.Generate` | `true` か `false` |
-| `Random.shuffle(xs)` | `function[T](xs: List[T]) -> List[T] uses Random.Generate` | 要素を並べ替えたリスト |
-| `Random.choose(xs)` | `function[T](xs: List[T]) -> Option[T] uses Random.Generate` | 要素の一つ。空なら `Option.None` |
-| `Random.fromSeed(seed)` | `function(seed: Integer) -> Random.Generator` | 種から生成器を作る。純粋な関数である |
-| `Random.nextInteger(generator, low, high)` | `function(generator: Random.Generator, low: Integer, high: Integer) -> Pair[Integer, Random.Generator]` | `low` 以上 `high` 未満の整数と、次の生成器 |
-| `Random.nextFloat(generator)` | `function(generator: Random.Generator) -> Pair[Float, Random.Generator]` | 0.0 以上 1.0 未満の浮動小数と、次の生成器 |
-| `Random.shuffleWith(generator, xs)` | `function[T](generator: Random.Generator, xs: List[T]) -> Pair[List[T], Random.Generator]` | 要素を並べ替えたリストと、次の生成器 |
+| `Random.integer(low, high)` | `function(low: Integer, high: Integer) -> Integer uses Random.Generate` | Integer >= `low` and < `high` |
+| `Random.float()` | `function() -> Float uses Random.Generate` | Float >= 0.0 and < 1.0 |
+| `Random.boolean()` | `function() -> Boolean uses Random.Generate` | `true` or `false` |
+| `Random.shuffle(xs)` | `function[T](xs: List[T]) -> List[T] uses Random.Generate` | List with elements shuffled |
+| `Random.choose(xs)` | `function[T](xs: List[T]) -> Option[T] uses Random.Generate` | One element; `Option.None` if empty |
+| `Random.fromSeed(seed)` | `function(seed: Integer) -> Random.Generator` | Creates a generator from a seed; pure function |
+| `Random.nextInteger(generator, low, high)` | `function(generator: Random.Generator, low: Integer, high: Integer) -> Pair[Integer, Random.Generator]` | Integer >= `low` and < `high`, and the next generator |
+| `Random.nextFloat(generator)` | `function(generator: Random.Generator) -> Pair[Float, Random.Generator]` | Float >= 0.0 and < 1.0, and the next generator |
+| `Random.shuffleWith(generator, xs)` | `function[T](generator: Random.Generator, xs: List[T]) -> Pair[List[T], Random.Generator]` | Shuffled list and the next generator |
 
-- `Random.integer` と `Random.nextInteger` は、`high` が `low` 以下なら実行時エラーとする。
-- `Random.Generator` は不透明型であり、等値の型ではない。生成器の関数は、エフェクトを持たない純粋な関数であり、同じ生成器からは同じ値を返す。
-- 生成器のアルゴリズムは、種を SplitMix64 で広げ、xoshiro256** で値を作るものとする。範囲の中の値への変換の手順も仕様で固定し、同じ種からは処理系の版によらず同じ列を作る。手順は次のとおりである。以下の x は、xoshiro256** が次に返す 64 ビットの符号なしの値である。
-  - 種は、64 ビットの 2 の補数として符号なしの値に読み替えて SplitMix64 に与え、SplitMix64 が続けて返す 4 個の値を xoshiro256** の状態とする。`Random.Generate` の隠れた生成器の種は、OS の乱数から得た 64 ビットの値である。
-  - `low` 以上 `high` 未満の整数: 幅 n = high − low を符号なしの 64 ビットで求める。x が 2^64 − (2^64 mod n) 未満なら low + (x mod n) とし、そうでなければ次の x でやり直す。
-  - 0.0 以上 1.0 未満の浮動小数: x を 11 ビット右にずらした値に 2^−53 を掛ける。
-  - 真偽値: x の最上位のビットが 1 なら `true`。
-  - 並べ替え（`Random.shuffle`・`Random.shuffleWith`）: 長さ m のリストについて、i を m − 1 から 1 まで減らしながら、0 以上 i + 1 未満の整数 j を上の手順で作り、位置 i と j の要素を入れ替える。
-  - 要素の選択（`Random.choose`）: 0 以上 m 未満の整数を上の手順で作り、その位置の要素を返す。空のリストでは x を使わない。
-- `Random.Generate` の操作（`Random.integer` など）は、実行の始めに OS の乱数で種を決めた、隠れた生成器を使う。テストでは、`Random.Generate` をハンドラで処理して値を固定できる（[エフェクト](../01-spec/01-07-effects.md)の「利用者が定義するエフェクトとハンドラ（初回リリース版）」）。
+- `Random.integer` and `Random.nextInteger` are runtime errors if `high` <= `low`.
+- `Random.Generator` is an opaque type and not an equality type. Generator functions are pure functions with no effects, returning identical values from the same generator.
+- The generator algorithm expands the seed with SplitMix64 and produces values with xoshiro256**. The conversion steps into target ranges are also fixed by the specification so the same seed yields the same sequence across language implementation versions. Below, x is the next 64-bit unsigned value returned by xoshiro256**:
+  - The seed is reinterpreted as an unsigned 64-bit two's-complement value and fed to SplitMix64; the next 4 consecutive outputs of SplitMix64 form the xoshiro256** state. The hidden generator for `Random.Generate` is seeded with a 64-bit value from OS randomness.
+  - Integer >= `low` and < `high`: compute width n = high − low as unsigned 64-bit. If x < 2^64 − (2^64 mod n), yield low + (x mod n); otherwise retry with the next x.
+  - Float >= 0.0 and < 1.0: shift x right by 11 bits and multiply by 2^−53.
+  - Boolean: `true` if the most-significant bit of x is 1.
+  - Shuffling (`Random.shuffle`, `Random.shuffleWith`): for a list of length m, decrementing i from m − 1 down to 1, generate an integer j (0 <= j < i + 1) by the integer procedure above and swap elements at positions i and j.
+  - Choosing an element (`Random.choose`): generate an integer >= 0 and < m by the procedure above and return the element at that position. On an empty list, x is not consumed.
+- Operations of `Random.Generate` (`Random.integer`, etc.) use a hidden generator seeded from OS randomness at execution start. In tests, `Random.Generate` can be handled with a handler to fix values ("User-defined effects and handlers (first release)" in [Effects](../01-spec/01-07-effects.md)).
 
-### IOErrorKind と関数の対応
+### Mapping between IOErrorKind and functions
 
-`IOErrorKind` は `@extensible` を持ち、標準ライブラリの外の照合には[拡張可能な型](../01-spec/01-05-data-types.md#拡張可能な型)の規則を適用する。
+`IOErrorKind` carries `@extensible`, so matching outside the standard library obeys the rules in "Extensible types" in [Algebraic data types and pattern matching](../01-spec/01-05-data-types.md#extensible-types).
 
-【方針】各モジュールの関数が返しうる `IOErrorKind`（[エラー処理](../01-spec/01-09-errors.md)）は、主に次のとおりである。`IOErrorKind.PermissionDenied` と `IOErrorKind.Other` は、どの関数も返しうる。
+[Provisional] The main `IOErrorKind` values ([Error handling](../01-spec/01-09-errors.md)) that functions in each module can return are as follows. Any function can return `IOErrorKind.PermissionDenied` or `IOErrorKind.Other`.
 
-| `IOErrorKind` | 返す主な関数 |
+| `IOErrorKind` | Main functions returning it |
 |---|---|
-| `NotFound` | パスを受け取る `File` の関数（`File.exists` を除く）、`Process.run`・`Process.runAttached`（コマンドが見つからない） |
-| `AlreadyExists` | `File.createDirectory`（ファイルがある） |
-| `IsDirectory` | ファイルの内容を読み書きする `File` の関数と `File.copy`（パスがディレクトリを指す）、`File.rename`（`from` がファイルで、`to` がディレクトリ） |
-| `NotDirectory` | `File.listDirectory`・`File.walk`・`File.removeTree`、途中の構成要素がファイルであるパス |
+| `NotFound` | `File` functions taking a path (except `File.exists`), `Process.run`, `Process.runAttached` (command not found) |
+| `AlreadyExists` | `File.createDirectory` (a file exists at the path) |
+| `IsDirectory` | `File` functions reading/writing file contents and `File.copy` (path points to a directory), `File.rename` (`from` is a file and `to` is a directory) |
+| `NotDirectory` | `File.listDirectory`, `File.walk`, `File.removeTree`, paths where an intermediate component is a file |
 | `DirectoryNotEmpty` | `File.remove` |
-| `InvalidUTF8` | テキストを読む関数、`Process.environmentVariable`、`Process.workingDirectory`、`Process.run`・`Process.shell`、名前やパスを返す `File` の関数（`File.listDirectory`・`File.walk`・`File.canonicalize`。返す名前やパスが正しい UTF-8 でない） |
-| `InvalidInput` | パスに NUL が含まれるなどの不正な引数、`Process.run`・`Process.runAttached` の `Command.environment` に明示した `DYLD_`・`LD_` で始まる名前（ASCII の大小を区別しない） |
+| `InvalidUTF8` | Text-reading functions, `Process.environmentVariable`, `Process.workingDirectory`, `Process.run`, `Process.shell`, and `File` functions returning names or paths (`File.listDirectory`, `File.walk`, `File.canonicalize` when returned names or paths are not valid UTF-8) |
+| `InvalidInput` | Invalid arguments such as a path containing NUL, or names starting with `DYLD_` or `LD_` (ASCII case-insensitively) explicitly passed in `Command.environment` of `Process.run` or `Process.runAttached` |
 
-### 外部コマンドの起動とシェル
+### External commands and the shell
 
-【方針】外部コマンドを起動する API と、文字列をシェルに解釈させる API を分ける。
+[Provisional] APIs for launching external commands directly and APIs for having a shell interpret a string are kept separate.
 
-- 外部コマンドの起動（`Process.run`・`Process.runAttached`）は、コマンドと引数の並び、作業ディレクトリ、環境変数を明示して、シェルを通さずに起動する。引数の単語分割やワイルドカードの展開は行わない。
-- シェルによる実行（`Process.shell`）は、文字列をシステムのシェルに渡して解釈させる。エフェクトは `Process.Run` である。実行する内容は実行時まで分からず、型からは何を実行するかを読み取れない。
-- 【方針】POSIX sh との構文互換・意味論互換は目標としない。
+- Launching external commands (`Process.run`, `Process.runAttached`) explicitly specifies the command, argument list, working directory, and environment variables, launching without going through a shell. No word splitting or wildcard expansion is performed on arguments.
+- Shell execution (`Process.shell`) passes a string to the system shell to interpret. Its effect is `Process.Run`. What gets executed is unknown until runtime and cannot be read from types.
+- [Provisional] Syntactic or semantic compatibility with POSIX `sh` is not a goal.
 
-起動したコマンドが中で行う操作は、処理系の検査の外にある（[セキュリティモデル](../07-quality/07-01-security-model.md)の「ハーネスとの分担」）。
+Operations performed inside a launched command lie outside the language implementation's checking ("Division of responsibilities with harnesses" in [Security model](../07-quality/07-01-security-model.md)).
 

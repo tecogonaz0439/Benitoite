@@ -1,0 +1,1122 @@
+{
+  "baseline": "138d6785cb6e70880d55d47187ee5e94b04678a1",
+  "files": [
+    {
+      "path": "crates/benitoite/examples/derive_inventory/mod.rs",
+      "before": {
+        "bytes": 32170,
+        "sha256": "0f7d2ed009f92bf9c5080ffddf58ccf085eb9ca76bd6139dd2c713e673e47db2"
+      },
+      "after": {
+        "bytes": 32197,
+        "sha256": "5d06726d48658f36f94204b181e59b9142516acb222e36e83f8e948d31fe5c3c"
+      },
+      "reason": "仮入口を持つプロジェクトとして指定したディレクトリの設定と依存についてコメントを明確にした。非コメント行はC1と同一。"
+    },
+    {
+      "path": "crates/benitoite/src/cli/tools/args.rs",
+      "before": {
+        "bytes": 15720,
+        "sha256": "4a3b6755a5e1bbcfa31408b537d3484fb1b11e20478caef8427d801265b3cfdc"
+      },
+      "after": {
+        "bytes": 15738,
+        "sha256": "14447ead172abfd8f259f902e6c7782a5d6fee8489aa6705cb3d393db9171751"
+      },
+      "reason": "入口側の設定ファイルの収集についてコメントを明確にした。非コメント行はC1と同一。"
+    },
+    {
+      "path": "crates/benitoite/src/external/check.rs",
+      "before": {
+        "bytes": 39258,
+        "sha256": "1ce619d077b208f7ef0deb8aaad7cdb3008cdc824c64ee45522e6cb9d15ae554"
+      },
+      "after": {
+        "bytes": 39447,
+        "sha256": "54ff512ef2e791a5301599decf01a7adf5a21146cf7108b1de6e1d742c78a0a7"
+      },
+      "reason": "ModuleFsで正規化したモジュール探索の基準と実行時のPathBase.Rootの区別についてコメントを明確にした。非コメント行はC1と同一。"
+    },
+    {
+      "path": "crates/benitoite/src/external/path.rs",
+      "before": {
+        "bytes": 3015,
+        "sha256": "7668919d72599285eccad5178e7deb24189a47e9e2f2f53d11a04bb10411c18a"
+      },
+      "after": {
+        "bytes": 3182,
+        "sha256": "90f94cae31b5f63211a8eebcf859945104a9fa406a176a3399d4391b3bbdbace"
+      },
+      "reason": "入口側・依存側の外部コンポーネントを探す基準と境界についてコメントを明確にした。非コメント行はC1と同一。"
+    },
+    {
+      "path": "crates/benitoite/src/modules/find.rs",
+      "before": {
+        "bytes": 20949,
+        "sha256": "8c80d13ab90bdeb3fcaacecca1a5db11edbc958e3ab3afa3cb404f5a387c3d27"
+      },
+      "after": {
+        "bytes": 21186,
+        "sha256": "64a926853014b6875a9c3f9560dbc70b2aaa11a5cc91c381718b4ecbb3cca2d1"
+      },
+      "reason": "モジュール探索時の境界と表示名についてコメントを明確にした。非コメント行はC1と同一。"
+    },
+    {
+      "path": "crates/benitoite/src/modules/memfs.rs",
+      "before": {
+        "bytes": 7471,
+        "sha256": "aa2b2713015b1f94458b4123e09d88d3c335259d4debeefb328710aa1d0957a3"
+      },
+      "after": {
+        "bytes": 7580,
+        "sha256": "928e01dbd68f7c0b2e89b2f1d1e5764ce0fd22fb0f1265a6410e156a5118a1eb"
+      },
+      "reason": "メモリ上の仮の/rootと絶対パスの扱いについてコメントを明確にした。非コメント行はC1と同一。"
+    },
+    {
+      "path": "crates/benitoite/src/modules/mod.rs",
+      "before": {
+        "bytes": 12081,
+        "sha256": "da439d52dc38077df01dec5041a5386de16fac615d7567e0e60403a143c13ffb"
+      },
+      "after": {
+        "bytes": 12271,
+        "sha256": "77c240f20659082da195dcbf7ab48ae59c0b0750b6d568c38553b3911dce27a1"
+      },
+      "reason": "EntrySpec.root、依存側の設定と標準ライブラリの配置についてコメントを明確にした。非コメント行はC1と同一。"
+    },
+    {
+      "path": "crates/benitoite/src/modules/tests.rs",
+      "before": {
+        "bytes": 67075,
+        "sha256": "d6e9f893a061a401194891be14e594f6a405eb3b85b7c79a10381165791812a3"
+      },
+      "after": {
+        "bytes": 67174,
+        "sha256": "c8ae6fe81294046fdee8451b5a162f613b55674cd88b4ccebbb4e99e05dd097e"
+      },
+      "reason": "依存パッケージの境界を確かめるテストのコメントについてコメントを明確にした。非コメント行はC1と同一。"
+    },
+    {
+      "path": "crates/benitoite/src/pipeline.rs",
+      "before": {
+        "bytes": 104977,
+        "sha256": "a6cfdc7ccd13edd45eb9805d8a8100e0ac0b8d28915a796c751ff6bf852f52b8"
+      },
+      "after": {
+        "bytes": 105097,
+        "sha256": "dca88d0405757940c1993a82641570459461187059674c341e58d54dee4f09ff"
+      },
+      "reason": "モジュール探索の指定パスとメモリ上の仮の/rootについてコメントを明確にした。非コメント行はC1と同一。"
+    },
+    {
+      "path": "docs/design/00-overview/00-04-glossary.md",
+      "before": {
+        "bytes": 94020,
+        "sha256": "14678d9c92c27b3535965f99146f7207207a428d88f3bf28de38aeea8af468ea"
+      },
+      "after": {
+        "bytes": 94119,
+        "sha256": "9a63e83131d7956348f8bfecfbb2943367ac66697ef57b365d35f0b88589a43a"
+      },
+      "reason": "実行時の入口のルートディレクトリとモジュール探索用のルートディレクトリ、入口側の設定を、D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/design/01-spec/01-03-names-modules.md",
+      "before": {
+        "bytes": 37720,
+        "sha256": "a9f3fe8a0d913374e0edac802c4c683dc9ca1f99197a0ae660ba991538490b79"
+      },
+      "after": {
+        "bytes": 37722,
+        "sha256": "897ef105a5a14a3385a558faba878cc0fc2b56f2730e6575387eb33244b9e3d6"
+      },
+      "reason": "モジュールの名前解決、入口側の設定と依存パッケージ側の設定を、D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/design/02-impl/02-01-pipeline.md",
+      "before": {
+        "bytes": 30715,
+        "sha256": "a981f434faf78935b38bc315b605bb63958e1ceb111f42c4061aee17b77211d1"
+      },
+      "after": {
+        "bytes": 30761,
+        "sha256": "f80de4a4a3956c6d33fba0ebf32f16a22344e0f4ad17d7c8e039a4ae1bba80b1"
+      },
+      "reason": "モジュールを読み込む段階で、プロジェクト指定のときだけ入口側と依存側の設定を読む。D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/design/02-impl/02-02-source-and-spans.md",
+      "before": {
+        "bytes": 18865,
+        "sha256": "a71cbc335aee07bbc425137eef3577769b49868a6265c663f20169d164f087fc"
+      },
+      "after": {
+        "bytes": 18969,
+        "sha256": "cf948a4129250e6c90158230a77d56b5e43bceabb66aba5f3a8cacf7cf5b2da6"
+      },
+      "reason": "プロジェクト指定だけで入口側の設定を読み込む条件、設定の表示名と読み込みの順序。D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/design/02-impl/02-04-resolver.md",
+      "before": {
+        "bytes": 55275,
+        "sha256": "90e8fa14223e71ee59a9a8b606c64cb950e7c01be4fe55d2d0bc71ec8907b5b0"
+      },
+      "after": {
+        "bytes": 55340,
+        "sha256": "286b5088d8f8a33aa46c378a5468ae14d3abfca93d90252846322c5b49dcb3e3"
+      },
+      "reason": "モジュール探索用ディレクトリ、入口側と依存側の設定を、D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/design/02-impl/02-10-diagnostics.md",
+      "before": {
+        "bytes": 92605,
+        "sha256": "a9ca21534337a49ab4b521f89cd57dc7ccfe31dfd4e55eac937220f6bbd29ab5"
+      },
+      "after": {
+        "bytes": 92606,
+        "sha256": "4890883a87983d981912d2e18355e9306626b75d29da48856190f439d7d1e030"
+      },
+      "reason": "入口側の設定と依存パッケージ内の警告の扱いを、D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/design/02-impl/02-11-embedding.md",
+      "before": {
+        "bytes": 22701,
+        "sha256": "649320a8b7ac2bfa682bb7785c7f38b33494f1f18842b651f39cbdf05d930a38"
+      },
+      "after": {
+        "bytes": 22811,
+        "sha256": "6dcb86ac45bcf3d1e0e7ded741b71ff533fa4af16185791ff5f1efb3e5cb8ec1"
+      },
+      "reason": "単体指定とプロジェクト指定でモジュールを探す基準と、入口側の設定を読む条件。D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/design/03-interop/03-10-external-functions.md",
+      "before": {
+        "bytes": 50040,
+        "sha256": "8ef71a237ebbc488941bf6327671380dc0c0ac121436e8c20c5d18b082533ac6"
+      },
+      "after": {
+        "bytes": 50205,
+        "sha256": "fb09742fe0322a7492d188b459b033e9960b1d84f35c08fdb47d93c5ce91e3be"
+      },
+      "reason": "外部コンポーネントのモジュール読み込み上の基準と実行時の範囲の基点の区別を、D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/design/06-tooling/06-01-cli.md",
+      "before": {
+        "bytes": 80618,
+        "sha256": "69fdae63fcd9a03845db34d20c325b48b912469c35243f0a0a68ddae819923fc"
+      },
+      "after": {
+        "bytes": 80639,
+        "sha256": "f22ff0947d649e076a59e9d2155de2290ea9e300c4fa6910720d52bf5421b135"
+      },
+      "reason": "入口と設定を選ぶCLI、実行前報告のPathBase.Rootと検査報告のEntrySpec.rootを、D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/design/06-tooling/06-09-packages.md",
+      "before": {
+        "bytes": 26581,
+        "sha256": "6b4d69c1f4b887a2ba9de67f6c9f145da32c95ade011a7cdcf8d3c42aea0c540"
+      },
+      "after": {
+        "bytes": 27036,
+        "sha256": "a007fbf1fba7620a85d2385e3e2b79e97239278685fb72a9b02130ad0abfed21"
+      },
+      "reason": "D63の英日見出し、入口側の設定と依存側のパッケージの設定を、D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/ja/design/00-overview/00-03-roadmap.md",
+      "before": {
+        "bytes": 21789,
+        "sha256": "e0b9bedb1721f2e97daedd233cc56a7d3930b9d36ac92ddc98e1b99a644eacc5"
+      },
+      "after": {
+        "bytes": 21812,
+        "sha256": "ce1b1af8fd966cb13f6bb5086e5297c38723570b230126cfef7e6ed9ac717fba"
+      },
+      "reason": "ロードマップのモジュール探索範囲を、D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/ja/design/00-overview/00-04-glossary.md",
+      "before": {
+        "bytes": 116414,
+        "sha256": "f3b1a7186d827d7b8d9f26e33b4b9129c4ec3b6d49af58daa1f385fb55d01e94"
+      },
+      "after": {
+        "bytes": 116787,
+        "sha256": "9bce6fc29d78f2016c5caa564ba6af4959e3f8e27d80e9216bf668cc6a5bd0f0"
+      },
+      "reason": "実行時の入口のルートディレクトリとモジュール探索用のルートディレクトリ、入口側の設定を、D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/ja/design/01-spec/01-02-syntax.md",
+      "before": {
+        "bytes": 120115,
+        "sha256": "0ec3683d2df5c428213e645ccb322fbb47954bf22a10a7a8e0330f7d68e1f2e8"
+      },
+      "after": {
+        "bytes": 120118,
+        "sha256": "afcb24bb6b3cbf225718a65635317aeaf33f6d8cae4a37ace5c2dcd37153eda8"
+      },
+      "reason": "ソースファイルのパスからモジュール名を決める基準。D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/ja/design/01-spec/01-03-names-modules.md",
+      "before": {
+        "bytes": 52638,
+        "sha256": "46564596522358bbc570ea2d5adef1ebb629db5e66a203d86b40c4c6742e3a22"
+      },
+      "after": {
+        "bytes": 53535,
+        "sha256": "66fcb8e7801cb70c5465162084175ff9ec6fef08749984bfe19731a36cf0a55d"
+      },
+      "reason": "モジュールの名前解決、入口側の設定と依存パッケージ側の設定を、D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/ja/design/01-spec/01-05-data-types.md",
+      "before": {
+        "bytes": 40179,
+        "sha256": "3b63b629b54c53260a1dbea54105de6f48abe6ca7c21ac35d91576e19536771a"
+      },
+      "after": {
+        "bytes": 40182,
+        "sha256": "ebfe8215d148c4e832245467b5530f0318bba96097b5ce82b64e78dca5604ed0"
+      },
+      "reason": "入口と利用者モジュールが属するパッケージと可視性の境界。D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/ja/design/01-spec/01-07-effects.md",
+      "before": {
+        "bytes": 60698,
+        "sha256": "89ca9d3898e49335cf7eccdf856b886eb819a90d4fe04735dccc78acd32c545b"
+      },
+      "after": {
+        "bytes": 60742,
+        "sha256": "77cb1f0fbd4315e9571d73242c0aa0e43e6368da7429248458f9125a0351bd2f"
+      },
+      "reason": "モジュールに宣言したエフェクトを取り込む例を、D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/ja/design/02-impl/02-01-pipeline.md",
+      "before": {
+        "bytes": 39191,
+        "sha256": "8eb292d0ed5e0ccce94990fa8875d35b22cc2aba21bd384e968088e3325c9bfa"
+      },
+      "after": {
+        "bytes": 39552,
+        "sha256": "6b75fece8ca30e138cdfac986cc5ac61af92a5ebd8e3417cafecfcccaf30cbf4"
+      },
+      "reason": "モジュールを読み込む段階で、プロジェクト指定のときだけ入口側と依存側の設定を読む。D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/ja/design/02-impl/02-02-source-and-spans.md",
+      "before": {
+        "bytes": 23786,
+        "sha256": "740fd0f922b54a04ff344e794c13ad4d4494ad6fab33a2b3f0b0f290c6b4e20d"
+      },
+      "after": {
+        "bytes": 24418,
+        "sha256": "e6dba7ce8c0dc608c1e2d471fa2461722e17f57c64b556ff0c6ad5701429a018"
+      },
+      "reason": "プロジェクト指定だけで入口側の設定を読み込む条件、設定の表示名と読み込みの順序。D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/ja/design/02-impl/02-04-resolver.md",
+      "before": {
+        "bytes": 75659,
+        "sha256": "e089586d27266981dcf861cacb322edb3e0592be1b826a857e9a7edcafe03a53"
+      },
+      "after": {
+        "bytes": 76421,
+        "sha256": "f28c8530d51bc002d8b78065f105a0a37976b394c6408d720e6bb5998d3d53f9"
+      },
+      "reason": "モジュール探索用ディレクトリ、入口側と依存側の設定を、D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/ja/design/02-impl/02-10-diagnostics.md",
+      "before": {
+        "bytes": 108779,
+        "sha256": "b374a7841439f358b878a60311e640b55238dfea20c6b5ad30c2604ca506c990"
+      },
+      "after": {
+        "bytes": 108940,
+        "sha256": "fcab1dd7f27fbb3b1d2171e3542e2420e3eae4802209c9db883983498d4331e1"
+      },
+      "reason": "入口側の設定と依存パッケージ内の警告の扱いを、D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/ja/design/02-impl/02-11-embedding.md",
+      "before": {
+        "bytes": 28741,
+        "sha256": "23c0951f6fccb476847e2ffcf5c28ee68e9f3fe7d5041060033c9415d74ca539"
+      },
+      "after": {
+        "bytes": 29044,
+        "sha256": "8946484affd1cfce40bce72aba3954dccaeddef99c8337d07a48e66f23231882"
+      },
+      "reason": "単体指定とプロジェクト指定でモジュールを探す基準と、入口側の設定を読む条件。D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/ja/design/03-interop/03-06-stdlib.md",
+      "before": {
+        "bytes": 162687,
+        "sha256": "8179245e39c365ed4f1946c12eaf11e7f15bb5334d5d85d887dce22ed5e338a7"
+      },
+      "after": {
+        "bytes": 162982,
+        "sha256": "d7cef3051d2466e5c1e5179f89d727ebe6636673fa00d892c4ca8dc3003ca37e"
+      },
+      "reason": "標準ライブラリの配置と絶対パスのルート表記を、D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/ja/design/03-interop/03-08-text-and-data.md",
+      "before": {
+        "bytes": 49712,
+        "sha256": "54d0754b019438e4c9963cb9de96cc7c906f256595731ed407cb0b4bba9abe90"
+      },
+      "after": {
+        "bytes": 49814,
+        "sha256": "142fa1f60a16ebfe11ebd649bf425bf5791dc6f2aa5b6d581edb0ba3fc029acf"
+      },
+      "reason": "Path が字句操作するパスのルート成分を、D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/ja/design/03-interop/03-10-external-functions.md",
+      "before": {
+        "bytes": 57887,
+        "sha256": "234819ef866afa2f3edd42e423041089f3f449e0945ca592a325c7215ee31fa4"
+      },
+      "after": {
+        "bytes": 58614,
+        "sha256": "420cde008778e7c505c5ca819628bf4cfb25e7b787aebe0a9d619032c75a081d"
+      },
+      "reason": "外部コンポーネントのモジュール読み込み上の基準と実行時の範囲の基点の区別を、D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/ja/design/06-tooling/06-01-cli.md",
+      "before": {
+        "bytes": 91887,
+        "sha256": "36e46e9bd65c645e49d8e4df81c3097977bd2e1bd885d7ffcbb1e761d2d31f04"
+      },
+      "after": {
+        "bytes": 92271,
+        "sha256": "42acdbd974c968bdeb3c87e202acc6658b0ebd63130977c2c34ba3875fcb6d39"
+      },
+      "reason": "入口と設定を選ぶCLI、実行前報告のPathBase.Rootと検査報告のEntrySpec.rootを、D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/ja/design/06-tooling/06-04-test-runner.md",
+      "before": {
+        "bytes": 54791,
+        "sha256": "3de5b8a186567888e50df85ca5a96b68a9f1af0585a613c04e5b22dc3be4cdf5"
+      },
+      "after": {
+        "bytes": 55015,
+        "sha256": "855fe814caa6856f9fc5e7966468193381ae1e4c78173312feebcb8bda2111f2"
+      },
+      "reason": "テスト入口の指定、設定の読み取りと文書例の基準を、D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/ja/design/06-tooling/06-09-packages.md",
+      "before": {
+        "bytes": 32455,
+        "sha256": "368e6ed7ae324fb2028bbf7e790166ede376ab6170ead94c5ca855635d20a9fe"
+      },
+      "after": {
+        "bytes": 34598,
+        "sha256": "85e2ea6d5d3a3a921a255bbf61634cb34fc9b8c2f03d21079f57a1007a13a438"
+      },
+      "reason": "D63の英日見出し、入口側の設定と依存側のパッケージの設定を、D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/ja/design/07-quality/07-03-compiler-testing.md",
+      "before": {
+        "bytes": 131812,
+        "sha256": "1236f906a752122d08075247d33d390dc41c976a07cfe27efb14cb2f538e1a4f"
+      },
+      "after": {
+        "bytes": 131821,
+        "sha256": "83c7bdc61424a323485869792918cc38c2dab1d2aabf6a14dc59b1cf26742f85"
+      },
+      "reason": "モジュール探索とメモリ上の複数ファイルを扱うテストを、D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/ja/design/08-appendix/08-03-language-surveys.md",
+      "before": {
+        "bytes": 181059,
+        "sha256": "2d53656ca477d900a5afc809c86a80369b33081e00582e7ad7c2e8d875750256"
+      },
+      "after": {
+        "bytes": 181110,
+        "sha256": "687010a191ad8ecedd93fd4f89d7eff472fef656d9af5b458c37e4158d6b3085"
+      },
+      "reason": "モジュール名とパッケージ配置の比較を、D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/ja/design/08-appendix/08-04-fp-syntax-comparison.md",
+      "before": {
+        "bytes": 68021,
+        "sha256": "db102c3b58c526f42452521862d6cfe1256cbdd5c554ad47a5268f28cfb06aa0"
+      },
+      "after": {
+        "bytes": 68024,
+        "sha256": "6377fca25eef880c223a49d2c5978d7cb52a8b0ed168468fbfc1c2a91fbe2f59"
+      },
+      "reason": "複数ファイルの比較例におけるモジュール名の基準を、D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/ja/design/README.md",
+      "before": {
+        "bytes": 15182,
+        "sha256": "0446c489891900437b72c997f0273f71716ed102cb1a9d265940ffab07351016"
+      },
+      "after": {
+        "bytes": 15185,
+        "sha256": "030a48b1afa0b35f37926cc5947edbb4942c85d94bc9399dad124a16fb70c7a6"
+      },
+      "reason": "目次にあるモジュール探索の用語を、D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/ja/reference/benitoite.md",
+      "before": {
+        "bytes": 281065,
+        "sha256": "8f0cd5afea4bc1c593052e288254c7a09917705312c6d746ef8379327313482f"
+      },
+      "after": {
+        "bytes": 281946,
+        "sha256": "c5dab327c36ab8097628fae2f88605cba952b2371d2483637315d25bc5338bfe"
+      },
+      "reason": "利用者向けのモジュール・入口側の設定・パッケージの説明を、D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/ja/skill/references/idioms.md",
+      "before": {
+        "bytes": 78076,
+        "sha256": "ff6d10261f154b7f491c4f40d9290e3acc87e2248a7f6780465ed377aad77cfb"
+      },
+      "after": {
+        "bytes": 78130,
+        "sha256": "e84c4d497479a9f68ea21a534a4830ed7da4eedf1492f2657c543b04809902a7"
+      },
+      "reason": "外部関数を宣言したモジュールの所属とコンポーネントの基準を、D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/ja/skill/references/inspection.md",
+      "before": {
+        "bytes": 31599,
+        "sha256": "65ecc0b62d813f50669ccc27ae065d29be6aa2b9501d007a85c730871dbcfe42"
+      },
+      "after": {
+        "bytes": 31647,
+        "sha256": "d107c34056aad1d2041dc867c330adccab315c06facfacad4e664be932dce2a1"
+      },
+      "reason": "検査時のテスト入口とモジュール探索の基準を、D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/reference/benitoite.md",
+      "before": {
+        "bytes": 247572,
+        "sha256": "993aabb3ddd6268e06efbce975c3bbc35a498fa276569ce5e7aeb9aabb2ffe0b"
+      },
+      "after": {
+        "bytes": 247603,
+        "sha256": "a9ebcd99c3fe21e3a0a666c9a909b65ae4ad00f3eb94cef3302ba2434df875cf"
+      },
+      "reason": "利用者向けのモジュール・入口側の設定・パッケージの説明を、D63の用語と実装に照らして確認した。"
+    }
+  ],
+  "rustCommentsOnly": [
+    "crates/benitoite/examples/derive_inventory/mod.rs",
+    "crates/benitoite/src/cli/tools/args.rs",
+    "crates/benitoite/src/external/check.rs",
+    "crates/benitoite/src/external/path.rs",
+    "crates/benitoite/src/modules/find.rs",
+    "crates/benitoite/src/modules/memfs.rs",
+    "crates/benitoite/src/modules/mod.rs",
+    "crates/benitoite/src/modules/tests.rs",
+    "crates/benitoite/src/pipeline.rs"
+  ],
+  "headingRenames": [
+    {
+      "path": "docs/design/06-tooling/06-09-packages.md",
+      "level": 3,
+      "from": "Root settings and package settings",
+      "to": "Entry settings and package settings"
+    },
+    {
+      "path": "docs/ja/design/06-tooling/06-09-packages.md",
+      "level": 3,
+      "from": "根の設定とパッケージの設定",
+      "to": "入口側の設定とパッケージの設定"
+    }
+  ],
+  "translationPairs": [
+    {
+      "english": "docs/design/00-overview/00-01-goals.md",
+      "japanese": "docs/ja/design/00-overview/00-01-goals.md",
+      "englishBlob": "6351444ce77dc0ab29d43b9ab0195dd39c87cbf3",
+      "headings": 11
+    },
+    {
+      "english": "docs/design/00-overview/00-02-architecture.md",
+      "japanese": "docs/ja/design/00-overview/00-02-architecture.md",
+      "englishBlob": "f0906f9d33b12296de138433c59c06ffd304f495",
+      "headings": 13
+    },
+    {
+      "english": "docs/design/00-overview/00-03-roadmap.md",
+      "japanese": "docs/ja/design/00-overview/00-03-roadmap.md",
+      "englishBlob": "fce2bb0e793e679748cd8c2bc30b2ad6b4215c3c",
+      "headings": 13
+    },
+    {
+      "english": "docs/design/00-overview/00-04-glossary.md",
+      "japanese": "docs/ja/design/00-overview/00-04-glossary.md",
+      "englishBlob": "27508723908d2b77698e0421d4babec72c3b0fa4",
+      "headings": 15
+    },
+    {
+      "english": "docs/design/01-spec/01-01-lexical.md",
+      "japanese": "docs/ja/design/01-spec/01-01-lexical.md",
+      "englishBlob": "19a956f2dd6ac2968cf90bab488269835afd1849",
+      "headings": 21
+    },
+    {
+      "english": "docs/design/01-spec/01-02-syntax.md",
+      "japanese": "docs/ja/design/01-spec/01-02-syntax.md",
+      "englishBlob": "d614551264c5a42bf10f7b2e9ec0ffcfbe3b4ec9",
+      "headings": 38
+    },
+    {
+      "english": "docs/design/01-spec/01-03-names-modules.md",
+      "japanese": "docs/ja/design/01-spec/01-03-names-modules.md",
+      "englishBlob": "1b7f80b63d113d5f2e46023a405260e117264553",
+      "headings": 19
+    },
+    {
+      "english": "docs/design/01-spec/01-04-types-basic.md",
+      "japanese": "docs/ja/design/01-spec/01-04-types-basic.md",
+      "englishBlob": "d5cf90e63ba726f4234b56753fa7f4766f11c20c",
+      "headings": 15
+    },
+    {
+      "english": "docs/design/01-spec/01-05-data-types.md",
+      "japanese": "docs/ja/design/01-spec/01-05-data-types.md",
+      "englishBlob": "578b0e4b1e8741f74dcfe8740902c7a435b6142a",
+      "headings": 16
+    },
+    {
+      "english": "docs/design/01-spec/01-06-type-system.md",
+      "japanese": "docs/ja/design/01-spec/01-06-type-system.md",
+      "englishBlob": "487ebd5f9d8f2751946fd475a809a79f42e39c87",
+      "headings": 31
+    },
+    {
+      "english": "docs/design/01-spec/01-07-effects.md",
+      "japanese": "docs/ja/design/01-spec/01-07-effects.md",
+      "englishBlob": "20eb14694afb1c13e43a8d0d71f7c8000dee2000",
+      "headings": 21
+    },
+    {
+      "english": "docs/design/01-spec/01-08-evaluation.md",
+      "japanese": "docs/ja/design/01-spec/01-08-evaluation.md",
+      "englishBlob": "0a9b9fa62ef501591b32ad25fd431c450feec42a",
+      "headings": 13
+    },
+    {
+      "english": "docs/design/01-spec/01-09-errors.md",
+      "japanese": "docs/ja/design/01-spec/01-09-errors.md",
+      "englishBlob": "49c0534bb796a5d3d8268f185578000330ff45a4",
+      "headings": 12
+    },
+    {
+      "english": "docs/design/01-spec/01-10-resources.md",
+      "japanese": "docs/ja/design/01-spec/01-10-resources.md",
+      "englishBlob": "eba959ed6e96809c95ebea3e57f0afe52d16ebd0",
+      "headings": 9
+    },
+    {
+      "english": "docs/design/01-spec/01-11-concurrency.md",
+      "japanese": "docs/ja/design/01-spec/01-11-concurrency.md",
+      "englishBlob": "aa1549041d0eead082a199e1716ef1dcdc0e84fb",
+      "headings": 12
+    },
+    {
+      "english": "docs/design/01-spec/01-12-core-calculus.md",
+      "japanese": "docs/ja/design/01-spec/01-12-core-calculus.md",
+      "englishBlob": "0e62fec882a966820dd3194141c5df5629332ebd",
+      "headings": 110
+    },
+    {
+      "english": "docs/design/02-impl/02-01-pipeline.md",
+      "japanese": "docs/ja/design/02-impl/02-01-pipeline.md",
+      "englishBlob": "3384d5e5afac4e695a57dc151a1348bc11284408",
+      "headings": 13
+    },
+    {
+      "english": "docs/design/02-impl/02-02-source-and-spans.md",
+      "japanese": "docs/ja/design/02-impl/02-02-source-and-spans.md",
+      "englishBlob": "d6c441efcd9c15fad1a61605c35d3f87b442d6c7",
+      "headings": 12
+    },
+    {
+      "english": "docs/design/02-impl/02-03-frontend.md",
+      "japanese": "docs/ja/design/02-impl/02-03-frontend.md",
+      "englishBlob": "54f7c1411a14b370b24753421c409566aa700fbc",
+      "headings": 22
+    },
+    {
+      "english": "docs/design/02-impl/02-04-resolver.md",
+      "japanese": "docs/ja/design/02-impl/02-04-resolver.md",
+      "englishBlob": "7141f8b27d537fdb02aef91ef83bacaf25b0e8a1",
+      "headings": 18
+    },
+    {
+      "english": "docs/design/02-impl/02-05-typechecker.md",
+      "japanese": "docs/ja/design/02-impl/02-05-typechecker.md",
+      "englishBlob": "538dda36374251e12b51d50327b394b38eac1fd0",
+      "headings": 49
+    },
+    {
+      "english": "docs/design/02-impl/02-06-ir-and-lowering.md",
+      "japanese": "docs/ja/design/02-impl/02-06-ir-and-lowering.md",
+      "englishBlob": "11a65d53fcf91b348a56bfe60883686ebd872b53",
+      "headings": 16
+    },
+    {
+      "english": "docs/design/02-impl/02-07-bytecode.md",
+      "japanese": "docs/ja/design/02-impl/02-07-bytecode.md",
+      "englishBlob": "afe26336f52e631c9b948dfcea0eb32b4ed0539c",
+      "headings": 22
+    },
+    {
+      "english": "docs/design/02-impl/02-08-vm.md",
+      "japanese": "docs/ja/design/02-impl/02-08-vm.md",
+      "englishBlob": "3a13caaaa8b881a7022fbce1e570e98bab58440c",
+      "headings": 29
+    },
+    {
+      "english": "docs/design/02-impl/02-09-runtime.md",
+      "japanese": "docs/ja/design/02-impl/02-09-runtime.md",
+      "englishBlob": "65a1c763c7cca98c78b435417d01ad68f8275774",
+      "headings": 21
+    },
+    {
+      "english": "docs/design/02-impl/02-10-diagnostics.md",
+      "japanese": "docs/ja/design/02-impl/02-10-diagnostics.md",
+      "englishBlob": "2313001f0422feb683ec79e7eda1aaaca3c0854a",
+      "headings": 21
+    },
+    {
+      "english": "docs/design/02-impl/02-11-embedding.md",
+      "japanese": "docs/ja/design/02-impl/02-11-embedding.md",
+      "englishBlob": "3283fd21096c8f31c519bc47581c5a819dfaf979",
+      "headings": 10
+    },
+    {
+      "english": "docs/design/03-interop/03-01-library-structure.md",
+      "japanese": "docs/ja/design/03-interop/03-01-library-structure.md",
+      "englishBlob": "15b41f2ecf4dd9e7f20841b8d0d9a1abe07bd7a8",
+      "headings": 10
+    },
+    {
+      "english": "docs/design/03-interop/03-06-stdlib.md",
+      "japanese": "docs/ja/design/03-interop/03-06-stdlib.md",
+      "englishBlob": "408f6648dd4aa8741466c2e824ee2b94f154b167",
+      "headings": 37
+    },
+    {
+      "english": "docs/design/03-interop/03-07-io-modules.md",
+      "japanese": "docs/ja/design/03-interop/03-07-io-modules.md",
+      "englishBlob": "372ed5e915d8500c51a40d4badb10605879ba905",
+      "headings": 15
+    },
+    {
+      "english": "docs/design/03-interop/03-08-text-and-data.md",
+      "japanese": "docs/ja/design/03-interop/03-08-text-and-data.md",
+      "englishBlob": "a610ef0ad265d5804354ccdbbc2b6706897c2ba3",
+      "headings": 15
+    },
+    {
+      "english": "docs/design/03-interop/03-09-network.md",
+      "japanese": "docs/ja/design/03-interop/03-09-network.md",
+      "englishBlob": "72b2a6e173cccaf1d2bfb0a2ed725d869c182dbc",
+      "headings": 13
+    },
+    {
+      "english": "docs/design/03-interop/03-10-external-functions.md",
+      "japanese": "docs/ja/design/03-interop/03-10-external-functions.md",
+      "englishBlob": "81fe7242ac2a5f6173f51067275fe84d180d54e7",
+      "headings": 10
+    },
+    {
+      "english": "docs/design/05-platform/05-01-distribution.md",
+      "japanese": "docs/ja/design/05-platform/05-01-distribution.md",
+      "englishBlob": "025f7bd8bc45ee914e2ba16c0272381054a21483",
+      "headings": 9
+    },
+    {
+      "english": "docs/design/06-tooling/06-01-cli.md",
+      "japanese": "docs/ja/design/06-tooling/06-01-cli.md",
+      "englishBlob": "60205a3541876bd5e51fceee9f9c062a88389258",
+      "headings": 24
+    },
+    {
+      "english": "docs/design/06-tooling/06-03-formatter.md",
+      "japanese": "docs/ja/design/06-tooling/06-03-formatter.md",
+      "englishBlob": "2509c9de04c4b6962a23e9c339fb8355aa4c4043",
+      "headings": 17
+    },
+    {
+      "english": "docs/design/06-tooling/06-04-test-runner.md",
+      "japanese": "docs/ja/design/06-tooling/06-04-test-runner.md",
+      "englishBlob": "6d8a8ab972de79c407c87b65f683bc1c4bf5d651",
+      "headings": 13
+    },
+    {
+      "english": "docs/design/06-tooling/06-06-agent-skills.md",
+      "japanese": "docs/ja/design/06-tooling/06-06-agent-skills.md",
+      "englishBlob": "683c7cd4bdd586e6552e1fc4924fd04eddf9e2f5",
+      "headings": 10
+    },
+    {
+      "english": "docs/design/06-tooling/06-09-packages.md",
+      "japanese": "docs/ja/design/06-tooling/06-09-packages.md",
+      "englishBlob": "b085b0669929bbb14d4322b65cfdb50efd4a7a60",
+      "headings": 11
+    },
+    {
+      "english": "docs/design/07-quality/07-01-security-model.md",
+      "japanese": "docs/ja/design/07-quality/07-01-security-model.md",
+      "englishBlob": "3568394af1c74aa93bc032cc2df9fa89f819ced7",
+      "headings": 11
+    },
+    {
+      "english": "docs/design/07-quality/07-02-performance.md",
+      "japanese": "docs/ja/design/07-quality/07-02-performance.md",
+      "englishBlob": "24666aa8e5bf4f80e1e57257cf46197161e5e75c",
+      "headings": 12
+    },
+    {
+      "english": "docs/design/07-quality/07-03-compiler-testing.md",
+      "japanese": "docs/ja/design/07-quality/07-03-compiler-testing.md",
+      "englishBlob": "0083cc1b81c9c6962a1d343275546f4f0630b6b4",
+      "headings": 29
+    },
+    {
+      "english": "docs/design/07-quality/07-04-formal-semantics.md",
+      "japanese": "docs/ja/design/07-quality/07-04-formal-semantics.md",
+      "englishBlob": "21324b31ffe403bc148a9d3e912fe1fe3d724e50",
+      "headings": 21
+    },
+    {
+      "english": "docs/design/08-appendix/08-01-implementation-language-comparison.md",
+      "japanese": "docs/ja/design/08-appendix/08-01-implementation-language-comparison.md",
+      "englishBlob": "64024aa2d8dac4a92b4864de3463eea6a926de45",
+      "headings": 10
+    },
+    {
+      "english": "docs/design/08-appendix/08-02-prior-art.md",
+      "japanese": "docs/ja/design/08-appendix/08-02-prior-art.md",
+      "englishBlob": "0bd8ef33afa461d5d4d5c9615466ab2450a0e4da",
+      "headings": 9
+    },
+    {
+      "english": "docs/design/08-appendix/08-03-language-surveys.md",
+      "japanese": "docs/ja/design/08-appendix/08-03-language-surveys.md",
+      "englishBlob": "ce70682b99db304df92a7a5ce6340444e37e9eb3",
+      "headings": 35
+    },
+    {
+      "english": "docs/design/08-appendix/08-04-fp-syntax-comparison.md",
+      "japanese": "docs/ja/design/08-appendix/08-04-fp-syntax-comparison.md",
+      "englishBlob": "3281502dfaabb971549ea4687d22874cb3169e83",
+      "headings": 20
+    },
+    {
+      "english": "docs/design/README.md",
+      "japanese": "docs/ja/design/README.md",
+      "englishBlob": "3476dfc0dd82e357c2e52ff43c0962a88edb29d3",
+      "headings": 12
+    }
+  ],
+  "oldSurvey": {
+    "B0": {
+      "files": 19,
+      "matches": 131,
+      "counts": {
+        "根のディレクトリ": 40,
+        "パッケージの根": 26,
+        "根の設定": 13,
+        "根のモジュール": 15,
+        "根の下": 15,
+        "根の外": 4,
+        "根の `package": 6,
+        "根の項目": 2,
+        "根の直下": 7,
+        "自分の根": 3
+      },
+      "paths": {
+        "docs/design/00-overview/00-03-roadmap.md": {
+          "根のディレクトリ": 1
+        },
+        "docs/design/00-overview/00-04-glossary.md": {
+          "パッケージの根": 4,
+          "根の設定": 1,
+          "根のモジュール": 2,
+          "根のディレクトリ": 2,
+          "根の下": 1
+        },
+        "docs/design/01-spec/01-02-syntax.md": {
+          "根のディレクトリ": 1
+        },
+        "docs/design/01-spec/01-03-names-modules.md": {
+          "根のディレクトリ": 13,
+          "根のモジュール": 7,
+          "根の下": 6,
+          "パッケージの根": 6,
+          "根の設定": 2,
+          "根の外": 1
+        },
+        "docs/design/01-spec/01-07-effects.md": {
+          "根の下": 1
+        },
+        "docs/design/02-impl/02-01-pipeline.md": {
+          "根の `package": 1
+        },
+        "docs/design/02-impl/02-02-source-and-spans.md": {
+          "根の `package": 2,
+          "根のディレクトリ": 2,
+          "根の設定": 3,
+          "パッケージの根": 2,
+          "根の下": 1,
+          "根の項目": 1
+        },
+        "docs/design/02-impl/02-04-resolver.md": {
+          "根のディレクトリ": 5,
+          "パッケージの根": 4,
+          "根の設定": 1,
+          "根のモジュール": 2,
+          "根の外": 2,
+          "根の下": 2
+        },
+        "docs/design/02-impl/02-10-diagnostics.md": {
+          "根の設定": 1
+        },
+        "docs/design/02-impl/02-11-embedding.md": {
+          "根のディレクトリ": 3,
+          "根の直下": 1
+        },
+        "docs/design/03-interop/03-06-stdlib.md": {
+          "根の直下": 1,
+          "根の下": 1
+        },
+        "docs/design/03-interop/03-10-external-functions.md": {
+          "根のモジュール": 2,
+          "パッケージの根": 1,
+          "根の `package": 1,
+          "自分の根": 1,
+          "根の下": 1
+        },
+        "docs/design/06-tooling/06-01-cli.md": {
+          "根のディレクトリ": 4,
+          "根の直下": 1,
+          "パッケージの根": 1
+        },
+        "docs/design/06-tooling/06-04-test-runner.md": {
+          "根のディレクトリ": 1,
+          "パッケージの根": 1
+        },
+        "docs/design/06-tooling/06-09-packages.md": {
+          "根のディレクトリ": 2,
+          "根の設定": 5,
+          "根の直下": 4,
+          "根の `package": 2,
+          "自分の根": 2,
+          "根のモジュール": 2,
+          "根の項目": 1,
+          "パッケージの根": 5,
+          "根の外": 1,
+          "根の下": 2
+        },
+        "docs/design/07-quality/07-03-compiler-testing.md": {
+          "根のディレクトリ": 3
+        },
+        "docs/design/08-appendix/08-03-language-surveys.md": {
+          "根のディレクトリ": 1,
+          "パッケージの根": 2
+        },
+        "docs/design/08-appendix/08-04-fp-syntax-comparison.md": {
+          "根のディレクトリ": 1
+        },
+        "docs/design/README.md": {
+          "根のディレクトリ": 1
+        }
+      }
+    },
+    "C1": {
+      "files": 19,
+      "matches": 135,
+      "counts": {
+        "根のディレクトリ": 39,
+        "パッケージの根": 26,
+        "根の設定": 16,
+        "根のモジュール": 15,
+        "根の下": 16,
+        "根の外": 4,
+        "根の `package": 8,
+        "根の項目": 1,
+        "根の直下": 7,
+        "自分の根": 3
+      },
+      "paths": {
+        "docs/ja/design/00-overview/00-03-roadmap.md": {
+          "根のディレクトリ": 1
+        },
+        "docs/ja/design/00-overview/00-04-glossary.md": {
+          "パッケージの根": 4,
+          "根の設定": 1,
+          "根のモジュール": 2,
+          "根のディレクトリ": 2,
+          "根の下": 1
+        },
+        "docs/ja/design/01-spec/01-02-syntax.md": {
+          "根のディレクトリ": 1
+        },
+        "docs/ja/design/01-spec/01-03-names-modules.md": {
+          "根のディレクトリ": 14,
+          "根のモジュール": 7,
+          "根の下": 6,
+          "パッケージの根": 6,
+          "根の設定": 3,
+          "根の外": 1
+        },
+        "docs/ja/design/01-spec/01-07-effects.md": {
+          "根の下": 1
+        },
+        "docs/ja/design/02-impl/02-01-pipeline.md": {
+          "根の `package": 1
+        },
+        "docs/ja/design/02-impl/02-02-source-and-spans.md": {
+          "根の `package": 2,
+          "根のディレクトリ": 2,
+          "根の設定": 3,
+          "パッケージの根": 2,
+          "根の下": 1,
+          "根の項目": 1
+        },
+        "docs/ja/design/02-impl/02-04-resolver.md": {
+          "根のディレクトリ": 5,
+          "パッケージの根": 4,
+          "根の設定": 1,
+          "根のモジュール": 2,
+          "根の外": 2,
+          "根の下": 2
+        },
+        "docs/ja/design/02-impl/02-10-diagnostics.md": {
+          "根の設定": 1
+        },
+        "docs/ja/design/02-impl/02-11-embedding.md": {
+          "根のディレクトリ": 3,
+          "根の直下": 1
+        },
+        "docs/ja/design/03-interop/03-06-stdlib.md": {
+          "根の直下": 1,
+          "根の下": 1
+        },
+        "docs/ja/design/03-interop/03-10-external-functions.md": {
+          "根のモジュール": 2,
+          "パッケージの根": 1,
+          "根の `package": 1,
+          "自分の根": 1,
+          "根の下": 1
+        },
+        "docs/ja/design/06-tooling/06-01-cli.md": {
+          "根のディレクトリ": 2,
+          "根の下": 1,
+          "根の直下": 1,
+          "パッケージの根": 1,
+          "根の設定": 1
+        },
+        "docs/ja/design/06-tooling/06-04-test-runner.md": {
+          "根のディレクトリ": 1,
+          "パッケージの根": 1,
+          "根の `package": 1
+        },
+        "docs/ja/design/06-tooling/06-09-packages.md": {
+          "根のディレクトリ": 2,
+          "根の設定": 6,
+          "根の直下": 4,
+          "根の `package": 3,
+          "自分の根": 2,
+          "根のモジュール": 2,
+          "パッケージの根": 5,
+          "根の外": 1,
+          "根の下": 2
+        },
+        "docs/ja/design/07-quality/07-03-compiler-testing.md": {
+          "根のディレクトリ": 3
+        },
+        "docs/ja/design/08-appendix/08-03-language-surveys.md": {
+          "根のディレクトリ": 1,
+          "パッケージの根": 2
+        },
+        "docs/ja/design/08-appendix/08-04-fp-syntax-comparison.md": {
+          "根のディレクトリ": 1
+        },
+        "docs/ja/design/README.md": {
+          "根のディレクトリ": 1
+        }
+      }
+    },
+    "candidate": {
+      "files": 0,
+      "matches": 0,
+      "counts": {},
+      "paths": {}
+    }
+  },
+  "cliExecutionInputsComparedWithC1": 513,
+  "fixedTicket": {
+    "bytes": 361331,
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/cli-expectations.md",
+    "sha256": "a1a91e41234fe84d434aa4aae684a96eecb2f89946b802117e8b3d8210151fbf"
+  },
+  "verdict": "accepted",
+  "scope": "O102の英日文書・Rustコメントを実装と原決定に照合した。別機の回帰検査とCLI実行は別に記録する。",
+  "reviewers": [
+    "Codex（英語文書・コメント担当）",
+    "Codex（日本語担当）",
+    "Codex（取りまとめ、原本と照合）"
+  ],
+  "japaneseOccurrences": {
+    "specified_occurrences": 155,
+    "all_root_character_occurrences": 533,
+    "actions": {
+      "維持": 277,
+      "変更": 256
+    },
+    "retained_reasons": {
+      "一般語の根拠": 73,
+      "GCの根": 42,
+      "木・型・式・証明の根": 102,
+      "名前空間の論理上の根": 14,
+      "抽象パスの要素列・パターン木の根": 9,
+      "数学の平方根": 7,
+      "型回復と診断の原因を表す根": 8,
+      "ABIの値の根": 9,
+      "Git/Cargoなどの作業領域の根": 9,
+      "比較対象言語の名前・権限オブジェクトの根": 4
+    },
+    "file": {
+      "path": "o102-occurrences.tsv",
+      "bytes": 106518,
+      "sha256": "ae93f241c052eca1807dfa74d4f7ccb5ea56b3ac47b1b6929902c608c6c3bd52"
+    }
+  }
+}

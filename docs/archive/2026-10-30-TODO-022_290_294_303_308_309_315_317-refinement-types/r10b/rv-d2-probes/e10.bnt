@@ -1,0 +1,13 @@
+function need(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function pick(k: Integer, f: function(x: Integer{v | k < v}) -> Unit) -> Integer
+  return k
+end function
+function g() -> Unit
+  bind z <- pick(f: lambda(x) need(n: x) end lambda, k: pick(k: 1, f: lambda(x) need(n: x) end lambda))
+  ()
+end function
+function main() -> Unit
+  ()
+end function

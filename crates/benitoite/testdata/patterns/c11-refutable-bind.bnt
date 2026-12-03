@@ -1,4 +1,4 @@
-// spec: 01-05 必ず照合するパターン（初回リリース版）
+// spec: 01-05 Irrefutable patterns (first release)
 function f(o: Option[Integer]) -> Unit
   bind Option.Some(x) <- o
 end function

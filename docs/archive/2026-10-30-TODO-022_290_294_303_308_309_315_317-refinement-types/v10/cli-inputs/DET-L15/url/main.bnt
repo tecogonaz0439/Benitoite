@@ -1,0 +1,7 @@
+import Benitoite.Unofficial.Network.Http
+function narrow(text: String{v | 0 < String.byteLength(v)}) -> Http.RequestIn["example.com", 443]
+  return "https://" + text
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,11 @@
+function make(n: Integer) -> function(value: Integer) -> Result[Integer{x | x < n}, String]
+ return lambda(value: Integer) -> Result[Integer{x | x < n}, String]
+   return Result.Ok(n - 1)
+  end lambda
+end function
+function main() -> Unit
+ bind g <- make(n: 3)
+ bind c <- g(value: 2)
+ bind s <- Result.isOk(c)
+ ()
+end function

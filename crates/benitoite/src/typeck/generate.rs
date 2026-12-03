@@ -1,17 +1,20 @@
-//! 式と基本パターンから制約を作る（設計書 02-05「制約の生成」）。
+//! 式と基本パターンから制約を作る（設計書 02-05「Constraint generation」）。
 use super::{
-    context::{Body, BodyReturn, ReturnOwner, fixed, lift, reason},
+    context::{Body, BodyReturn, JoinRecord, JoinSource, ReturnOwner, fixed, lift, reason},
     decls::Decls,
     infer::*,
+    refine_ctx::{bind_param_locals, bind_result_locals},
 };
 use crate::base::decimal::Decimal;
-use crate::base::{NodeId, Span};
+use crate::base::{BindingId, NodeId, Span};
 use crate::diag::{DiagBuilder, DiagCode, Edit};
+use crate::ir::InternalError;
 use crate::resolve::BindingKind;
 use crate::syntax::ast::*;
 use crate::syntax::token::{FloatSuffix, IntegerSuffix};
 use crate::types::builtin::BuiltinTypeId as B;
-use crate::types::{ConstValue, TyCon, TyNames, TySet};
+use crate::types::refine::{BinderName, ConName, Pred, Term, TermVar, ValueEnv};
+use crate::types::{ConstValue, Ty, TyCon, TyNames, TySet};
 
 pub(super) fn basic(b: B) -> ITy {
     ITy::Con(
@@ -41,19 +44,239 @@ pub(super) fn flow(
     kind: ReasonKind,
     related: Option<Span>,
     declared: bool,
-) {
+) -> Option<usize> {
+    let r = flow_reason(ctx, e, kind, related, declared);
+    flow_with_reason(ctx, from, to, r)
+}
+
+/// 束縛の注釈・return のように、値の式の項を義務へ渡す流れ。
+fn flow_value(
+    ctx: &mut Body<'_, '_>,
+    from: ITy,
+    to: ITy,
+    e: &Expr,
+    kind: ReasonKind,
+    related: Option<Span>,
+    declared: bool,
+) -> Option<usize> {
+    let r = flow_reason(ctx, e, kind, related, declared);
+    let value = match list_refined_value(e) {
+        Some(term) => Some(super::refine_value::ValueCandidate::Term(term)),
+        None => super::refine_value::value_candidate(ctx, e),
+    };
+    flow_with_reason_value(ctx, from, to, r, value)
+}
+
+/// E_ListRefined の長さの義務は、要素を束縛したリストの値で開く。要素の値との
+/// 関係は導入せず、観測のないスロットでも成立する listValueLength だけを使う。
+/// 一般の `value_candidate`・式の型・芯の流れを変えないので、注釈のない束縛の
+/// 関係や誤りからの回復を変えない（設計書 01-12「Lists, lambdas, conditionals, and match」）。
+#[inline(never)]
+fn list_refined_value(mut expression: &Expr) -> Option<Term> {
+    while let Expr::Paren(paren) = expression {
+        expression = &paren.inner;
+    }
+    let Expr::List(list) = expression else {
+        return None;
+    };
+    if list
+        .elems
+        .iter()
+        .any(|element| matches!(element, ListElem::Spread(_)))
+    {
+        return None;
+    }
+    Some(Term::ListValue(vec![None; list.elems.len()]))
+}
+
+pub(super) fn flow_reason(
+    ctx: &Body<'_, '_>,
+    e: &Expr,
+    kind: ReasonKind,
+    related: Option<Span>,
+    declared: bool,
+) -> Reason {
     let mut r = reason(e.span(), kind);
     r.related = related;
     if declared {
         r.priority = Priority::Declared;
     }
     r.int_literal = integer_literal(ctx, e);
+    r
+}
+
+/// 値の流れを置き、利用者のモジュールなら義務も積む。
+/// 義務を積むかを、生成の時点の行き先の型では決めない。行き先が後で
+/// 篩型に決まる流れも、確定した後に義務として残す。
+pub(super) fn flow_with_reason(
+    ctx: &mut Body<'_, '_>,
+    from: ITy,
+    to: ITy,
+    r: Reason,
+) -> Option<usize> {
+    flow_with_reason_value(ctx, from, to, r, None)
+}
+
+/// 出どころと行き先のどちらにも篩が無いと確定している流れ。解いた後の選別
+/// （`finish_refine_obligations` の両側の篩の検査）は、両側に篩が無い義務を
+/// 判定せずに捨てる。その流れには義務と値の項を作らず、値の流れだけを置く。
+/// 篩の有無は解いた後に決まるので、型変数が残る流れはこの省略を使わない。
+/// 依存するレコード欄では、別に保持する篩の義務に加えて芯の制約も残すために使う。
+/// その場合、欄の形が違えば芯の制約が診断し、派生する篩の問い合わせだけを抑える。
+pub(super) fn flow_without_obligation(ctx: &mut Body<'_, '_>, from: ITy, to: ITy, r: Reason) {
     ctx.add(Constraint::Flow {
         from,
         to,
         reason: r,
     });
 }
+
+/// 値の式の候補を義務へ渡す流れ。候補は Lean の推論が値の項で篩を導入する位置
+/// （`coerceExpr` の `E_Refine`）だけが渡し、値を新しい変数へ束縛する位置は None を渡す。
+pub(super) fn flow_with_reason_value(
+    ctx: &mut Body<'_, '_>,
+    from: ITy,
+    to: ITy,
+    r: Reason,
+    value: Option<super::refine_value::ValueCandidate>,
+) -> Option<usize> {
+    // 行き先の型は解く前のまま渡す。解く段で篩を消して形だけを比べ、
+    // 篩は下で作る義務が扱う。生成の時点の zonk で行き先を決めない。
+    ctx.add(Constraint::Flow {
+        from: from.clone(),
+        to: to.clone(),
+        reason: r.clone(),
+    });
+    add_refine_obligation_value(ctx, from, to, r, value)
+}
+
+/// 型から篩を全て取り除いた形を返す。篩が無ければ `None`。
+/// 値の流れの型の検査は、篩の述語をまだ比べられないので、形だけで行う。
+pub(super) fn erase_refinements(ty: &ITy) -> Option<ITy> {
+    match ty {
+        ITy::Refined(refined) => {
+            Some(erase_refinements(&refined.base).unwrap_or_else(|| refined.base.clone()))
+        }
+        ITy::Con(con, args, index) => {
+            let erased = erase_args(args);
+            erased.map(|args| ITy::Con(*con, args, index.clone()))
+        }
+        ITy::App(head, args) => erase_args(args).map(|args| ITy::App(*head, args)),
+        ITy::Fn(function) => {
+            let params = erase_args(&function.params);
+            let ret = erase_refinements(&function.ret);
+            let failures = erase_args(&function.effect.failures);
+            match (params, ret, failures) {
+                (None, None, None) => None,
+                (params, ret, failures) => {
+                    let mut effect = function.effect.clone();
+                    effect.failures = failures.unwrap_or_else(|| function.effect.failures.clone());
+                    Some(ITy::Fn(Box::new(IFnTy {
+                        contract: function.contract.clone(),
+                        params: params.unwrap_or_else(|| function.params.clone()),
+                        ret: ret.unwrap_or_else(|| function.ret.clone()),
+                        effect,
+                    })))
+                }
+            }
+        }
+        ITy::Var(_) | ITy::Param(_) | ITy::Rigid { .. } | ITy::Error => None,
+    }
+}
+
+fn erase_args(args: &[ITy]) -> Option<Vec<ITy>> {
+    let mut erased = Vec::with_capacity(args.len());
+    let mut changed = false;
+    for arg in args {
+        match erase_refinements(arg) {
+            Some(arg) => {
+                changed = true;
+                erased.push(arg);
+            }
+            None => erased.push(arg.clone()),
+        }
+    }
+    changed.then_some(erased)
+}
+
+/// 値の式の候補を、義務の自己の値の項にする。リテラルの幅は、生成の時点で
+/// 決まっているリテラルの型から決める（`S/CheckInfer.lean` の `coerceExpr`）。
+pub(super) fn obligation_value(
+    from: &ITy,
+    candidate: super::refine_value::ValueCandidate,
+) -> Option<crate::types::refine::Term> {
+    match candidate {
+        super::refine_value::ValueCandidate::Term(term) => Some(term),
+        super::refine_value::ValueCandidate::Integer(_)
+        | super::refine_value::ValueCandidate::NegInteger(_)
+        | super::refine_value::ValueCandidate::Float(_)
+        | super::refine_value::ValueCandidate::Decimal { .. } => {
+            let ty = literal_type(from)?;
+            super::refine_value::value_term(&candidate, &ty)
+        }
+        // リストの候補は引数の計画だけが作る。通常の束縛や篩の導入へは渡さない。
+        super::refine_value::ValueCandidate::ArgumentList(_) => None,
+    }
+}
+
+/// 値の式の候補を項にして義務へ積む。リテラルの幅は、生成の時点で決まっている
+/// リテラルの型から決める（`S/CheckInfer.lean` の `coerceExpr`）。
+fn add_refine_obligation_value(
+    ctx: &mut Body<'_, '_>,
+    from: ITy,
+    to: ITy,
+    reason: Reason,
+    candidate: Option<super::refine_value::ValueCandidate>,
+) -> Option<usize> {
+    if !is_user_module(ctx) {
+        return None;
+    }
+    let context = ctx.require_value_context()?;
+    let value = candidate.and_then(|candidate| obligation_value(&from, candidate));
+    let obligation = RefineObligation {
+        ctx: context,
+        from,
+        to,
+        reason,
+        value,
+    };
+    // 義務は `refine_obligations` が持つ。解く段は篩の義務を解かず、制約の列に
+    // 写しを積んでも判定には使わない。写しを積むと、解く段が制約の列を取り出して
+    // 戻す巡ごとに、その写しを含む列を確保し直す（義務の多い本体で二乗に近づく）。
+    Some(ctx.push_refine_flow(obligation))
+}
+
+/// リテラルの項の幅を決めるための型。リテラルの型は生成の時点で決まっており、
+/// 確定した型と同じ形（引数の無い組み込みの型）になる。
+fn literal_type(from: &ITy) -> Option<Ty> {
+    match from {
+        ITy::Con(con, args, index) if args.is_empty() => {
+            Some(Ty::Con(*con, Vec::new(), index.clone()))
+        }
+        ITy::Refined(refined) => literal_type(&refined.base),
+        ITy::Con(..)
+        | ITy::Var(_)
+        | ITy::Fn(_)
+        | ITy::Param(_)
+        | ITy::App(..)
+        | ITy::Rigid { .. }
+        | ITy::Error => None,
+    }
+}
+
+/// 義務を作る対象のモジュールか。標準ライブラリの本体は利用者の
+/// プログラムではないので対象にしない。
+pub(super) fn is_user_module(ctx: &Body<'_, '_>) -> bool {
+    ctx.decls.modules.get(ctx.module).is_some_and(|module| {
+        matches!(
+            module.kind,
+            crate::modules::ModuleKind::Entry
+                | crate::modules::ModuleKind::User
+                | crate::modules::ModuleKind::Package
+        )
+    })
+}
+
 pub(super) fn integer_literal(ctx: &Body<'_, '_>, e: &Expr) -> Option<String> {
     match e {
         Expr::Lit(LitExpr {
@@ -109,34 +332,84 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
         return;
     };
     let mut scope = d.scopes.get(&f.id).cloned().unwrap_or_default();
-    let Some(module) = d.resolved.bindings.get(id).map(|binding| binding.module) else {
-        return;
-    };
     let before = d.diagnostics.len();
     let before_aliases = d.invalid_alias_uses;
     let mut selections = std::collections::BTreeMap::new();
     let mut retries = None;
     let mut declaration_diagnostics = vec![];
+    let mut deferred_rejections = vec![];
     loop {
-        let mut ctx = Body::new(d, module, scope, s);
+        let mut ctx = match Body::for_definition(d, id, scope, s) {
+            Ok(ctx) => ctx,
+            Err(error) => {
+                d.report_body_error(error);
+                return;
+            }
+        };
+        // 問い合わせのない本体にも、判定と同じ上限を残す。ハンドラの再推論は
+        // 本体の出どころも上限も変えない（設計書 02-05「Decision limits and steps accounting」）。
+        let Some(limit) = ctx.proof_limit() else {
+            ctx.decls.report_body_error(InternalError {
+                stage: "check",
+                message: format!("proof limit for definition {id:?}: None"),
+            });
+            return;
+        };
+        let selected = &mut ctx.decls.out.selected_body_proof_steps;
+        match selected.get(id).copied() {
+            None => {
+                selected.insert(id, limit);
+            }
+            Some(previous) if previous == limit => {}
+            Some(previous) => {
+                ctx.decls.report_body_error(InternalError {
+                    stage: "check",
+                    message: format!(
+                        "proof limit for definition {id:?}: {previous:?} != {limit:?}"
+                    ),
+                });
+                return;
+            }
+        }
+        ctx.push_value_context(ValueCtxEntry::Fact(crate::types::refine::Pred::True));
         ctx.handler_overrides = selections;
         ctx.owner = Some(f.id);
         ctx.return_annotation = Some(f.ret.span());
         ctx.prepare_scope(id);
-        for (p, t) in f.params.iter().zip(ctx.scheme.params.clone()) {
-            let t = lift(&t);
+        ctx.scoped_calls
+            .restore_deferred_rejections(std::mem::take(&mut deferred_rejections));
+        // 署名の引数の型は前の引数を de Bruijn の番号で参照する。本体の局所は
+        // 名前解決の束縛で参照するので、本体へ入れる前に番号を局所へ移す。
+        let scheme_params = ctx.scheme.params.clone();
+        let mut param_bindings = Vec::with_capacity(f.params.len());
+        for (index, (p, t)) in f.params.iter().zip(&scheme_params).enumerate() {
+            let t = lift(t);
+            let t = bind_param_locals(index, &t, &param_bindings);
             if let Some(id) = ctx.decls.binding(p.id) {
                 ctx.locals.insert(id, t.clone());
+                ctx.push_value_context(ValueCtxEntry::Binding {
+                    binding: id,
+                    ty: t.clone(),
+                });
+                param_bindings.push(id);
             }
             ctx.record_type(p.id, t);
         }
+        // 結果型も引数を同じ局所の番号で参照する。`return` と本体の末尾の値の
+        // 行き先を、署名の番号のまま比べない（Lean の `FunDecl.tel` の束縛の順）。
+        let ret = if param_bindings.len() == scheme_params.len() {
+            bind_result_locals(&lift(&ctx.scheme.ret), &param_bindings)
+        } else {
+            lift(&ctx.scheme.ret)
+        };
+        ctx.ret = Some(ret.clone());
         let ty = ctx.block(block);
         let end = body_end(block);
         ctx.body_returns.insert(
             end,
             BodyReturn {
                 annotated: true,
-                ty: lift(&ctx.scheme.ret),
+                ty: ret.clone(),
                 owner: ReturnOwner::Function,
             },
         );
@@ -174,6 +447,8 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
                     }
                 }
                 ctx.decls.invalid_alias_uses = before_aliases;
+                // 保留した Scope の拒否も、前の巡の診断と同じく次の巡へ持ち越す。
+                deferred_rejections = ctx.scoped_calls.take_deferred_rejections();
                 continue;
             }
         }
@@ -189,7 +464,6 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
             }
         }
         ctx.check_type_limits(f.name.span);
-        let ret = lift(&ctx.scheme.ret);
         reachability(&mut ctx, block, Some(ret));
         for (block, ret) in std::mem::take(&mut ctx.lambda_returns) {
             reachability(&mut ctx, &block, Some(ret));
@@ -200,7 +474,10 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
             .any(super::consts::prevents_evaluation)
             && ctx.decls.diagnostics.len() == before;
         if valid {
+            // 定数による警告は篩の証明とは独立に基の数値型を表示する。
+            ctx.solver.interval_input = true;
             super::consts::warnings(&mut ctx, block);
+            ctx.solver.interval_input = false;
         }
         ctx.finish_scope();
         ctx.collect_interval(f.id, valid);
@@ -226,8 +503,9 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
 
 #[inline(never)]
 pub(super) fn expr(ctx: &mut Body<'_, '_>, e: &Expr) -> ITy {
-    // 解決後の契約の診断でも、囲む関数の名前ではなく元の式を示す（設計書 02-10「診断の内部の表現」）。
+    // 解決後の契約の診断でも、囲む関数の名前ではなく元の式を示す（設計書 02-10「Internal representation of diagnostics」）。
     ctx.expr_spans.insert(e.id(), e.span());
+    mark_expected_argument_branch(ctx, e);
     let ty = match e {
         Expr::Lit(e) => literal(ctx, e.id, e.span, &e.lit, false),
         Expr::Unit(_) => basic(B::UNIT),
@@ -250,23 +528,64 @@ pub(super) fn expr(ctx: &mut Body<'_, '_>, e: &Expr) -> ITy {
         }
         Expr::Error(e) => {
             // 構文解析・位置の事前展開が診断済みの原因を、束縛を越えて残す
-            // （設計書 02-05「誤りの報告と検査の継続」）。
+            // （設計書 02-05「Error reporting and continuing checking」）。
             let ty = ctx.fresh_ty();
             ctx.solver.diagnose_result(&ty, e.span);
             ty
         }
     };
-    if ctx
-        .decls
-        .resolved
-        .stdlib("Benitoite.Failure.raise")
-        .is_some()
+    finish_expr(ctx, e, ty)
+}
+
+/// 通常の式と条件専用の連言で、型・位置・効果の記録を揃える。
+fn finish_expr(ctx: &mut Body<'_, '_>, e: &Expr, ty: ITy) -> ITy {
+    ctx.expr_spans.insert(e.id(), e.span());
+    if !ctx.binding_values.is_empty() {
+        // ブロックや with は値の項を作らないが、結果を末尾の式から取る。
+        let source = match e {
+            Expr::Name(name) => ctx
+                .decls
+                .reference(name.id)
+                .filter(|binding| ctx.locals.get(*binding).is_some()),
+            Expr::Paren(paren) => ctx.refine_value_sources.get(&paren.inner.span()).copied(),
+            Expr::Block(block) => ctx.refine_value_sources.get(&block.body.span).copied(),
+            Expr::With(with) => ctx.refine_value_sources.get(&with.body.span).copied(),
+            Expr::Lit(_)
+            | Expr::Interp(_)
+            | Expr::Unit(_)
+            | Expr::List(_)
+            | Expr::Call(_)
+            | Expr::Record(_)
+            | Expr::Binary(_)
+            | Expr::Unary(_)
+            | Expr::Pipe(_)
+            | Expr::If(_)
+            | Expr::Match(_)
+            | Expr::Lambda(_)
+            | Expr::Return(_)
+            | Expr::Try(_)
+            | Expr::Lazy(_)
+            | Expr::Handle(_)
+            | Expr::Resume(_)
+            | Expr::Error(_) => None,
+        };
+        if let Some(binding) = source {
+            ctx.refine_value_sources.insert(e.span(), binding);
+        }
+    }
+    if ctx.decls.index.failure_raise().is_some()
+        // 失敗の行も未確定の行も持たない効果は、本体の後の検査（`check_single_failures`）
+        // が読まない。式ごとに効果を写して表に積むと、写しだけが残る。
+        && (!ctx.effect.failures.is_empty()
+            || !ctx.effect.fixed.failures.is_empty()
+            || ctx.effect.var.is_some())
     {
         ctx.source_effects.insert(e.id(), ctx.effect.clone());
     }
     ctx.record_type(e.id(), ty.clone());
     ty
 }
+
 pub(super) fn name(ctx: &mut Body<'_, '_>, e: &NameExpr, direct_with: bool) -> ITy {
     super::effects::name(ctx, e, direct_with);
     let Some(id) = ctx.decls.reference(e.id) else {
@@ -284,7 +603,43 @@ pub(super) fn name(ctx: &mut Body<'_, '_>, e: &NameExpr, direct_with: bool) -> I
         }
         BindingKind::Ctor { .. } => {
             let (f, params, ret) = ctx.instantiate(e.id, e.span, id);
+            if params.is_empty() {
+                ret
+            } else {
+                // 欄の型（篩を含む）を、値として使う形の関数型の引数にも使う。
+                // 呼び出しと関数型の部分型の両方で欄の篩が義務になる（Lean の
+                // `.conValue` と `E_ConCall` の `ValsTel`）。
+                constructor_value_type(ctx, &f, e.id, id).unwrap_or(f)
+            }
+        }
+        BindingKind::Tester { .. } => {
+            // 判定の関数は、結果の篩を持つ通常の関数の型として呼び出す。
+            // 本体（構築子の判定）は脱糖の段で作る。
+            let (f, params, ret) = ctx.instantiate(e.id, e.span, id);
             if params.is_empty() { ret } else { f }
+        }
+        BindingKind::Record => {
+            let (function, _, _) = ctx.instantiate(e.id, e.span, id);
+            // 全体の篩を持つ record の構成子を値として使う形は、宣言した欄の型を
+            // 引数に持つ依存する結果の関数型にする。結果の篩は、全体の篩の自己を
+            // 欄の引数の `Term::DataValue` に開いたものである。引数に欄の篩を残すので、
+            // 呼び出しと関数型への部分型の両方で欄の篩が義務になる（Lean の `conValue`
+            // が欄を宣言の型で型付ける形）。
+            match ctx.decls.out.record_refinements.get(id) {
+                Some(pred) if pred != &Pred::True => {
+                    match super::context::instantiated_field_types(
+                        &ctx.decls.out,
+                        &ctx.type_args,
+                        e.id,
+                        id,
+                    ) {
+                        Some(params) => dependent_record_constructor(&function, id, pred, &params)
+                            .unwrap_or(ITy::Error),
+                        None => ITy::Error,
+                    }
+                }
+                _ => function,
+            }
         }
         BindingKind::Fn
         | BindingKind::BuiltinFn(_)
@@ -293,7 +648,6 @@ pub(super) fn name(ctx: &mut Body<'_, '_>, e: &NameExpr, direct_with: bool) -> I
         | BindingKind::BuiltinType(_)
         | BindingKind::Alias
         | BindingKind::ExternalType
-        | BindingKind::Record
         | BindingKind::Field { .. }
         | BindingKind::Trait
         | BindingKind::Effect
@@ -302,10 +656,88 @@ pub(super) fn name(ctx: &mut Body<'_, '_>, e: &NameExpr, direct_with: bool) -> I
         | BindingKind::Module(_)
         | BindingKind::NamespaceRoot
         | BindingKind::TypeParam { .. }
-        | BindingKind::EffectVar { .. } => ctx.instantiate(e.id, e.span, id).0,
+        | BindingKind::RangeParam { .. }
+        | BindingKind::EffectVar { .. }
+        | BindingKind::RefinementBinder => ctx.instantiate(e.id, e.span, id).0,
     }
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+/// 構成子を値として使う形の関数型。宣言した欄の型（篩を含む）を引数にする。
+///
+/// data の構成子の宣言の型（`decl_types`）と照合の束縛は、従来の基の型のままに
+/// してある。宣言した欄の型は `TypeckOutput::record_field_types` にだけ残し、
+/// 値として使う形と直接の呼び出しの引数の両方がこの型を読む。record の構成子も
+/// 同じ表を使う。欄の型が基の型と同じなら `None` を返し、呼び出し
+/// 側は宣言の型を使う。
+fn constructor_value_type(
+    ctx: &Body<'_, '_>,
+    function: &ITy,
+    node: NodeId,
+    binding: BindingId,
+) -> Option<ITy> {
+    let ITy::Fn(inner) = function else {
+        return None;
+    };
+    let declared =
+        super::context::instantiated_field_types(&ctx.decls.out, &ctx.type_args, node, binding)?;
+    if declared == inner.params {
+        return None;
+    }
+    Some(ITy::Fn(Box::new(IFnTy {
+        contract: inner.contract.clone(),
+        params: declared,
+        ret: inner.ret.clone(),
+        effect: inner.effect.clone(),
+    })))
+}
+/// 全体の篩を持つ record の構成子を値として使う形の関数型（`S/Rules.lean` の
+/// `E_RecordRefined` の結果を、値として使う形へ写す）。引数は宣言した欄の型（篩を
+/// 含む。前の欄は値の番号で参照する依存する引数）である。結果型は欄の引数の値に
+/// 依存する。
+///
+/// 呼び出しの引数は `calls::bind_parameter` が前の引数の `ArgSlot` へ写すので、
+/// 前の欄を参照する欄の篩も呼び出しの時点で義務になる。結果型の中の `Bound` は
+/// `calls::bind_result` が呼び出しの引数の `ArgSlot` に置き換える。
+fn dependent_record_constructor(
+    function: &ITy,
+    id: BindingId,
+    pred: &Pred,
+    params: &[ITy],
+) -> Option<ITy> {
+    let ITy::Fn(inner) = function else {
+        return None;
+    };
+    let arity = inner.params.len();
+    if params.len() != arity {
+        return None;
+    }
+    let mut fields = Vec::with_capacity(arity);
+    for position in 0..arity {
+        // 結果型の篩は自己（番号 0）の外側の値の番号で引数を読む。`Tel` の数え方で
+        // 最後の引数は `Bound(1)`、宣言の位置 j の欄は `Bound(arity - j)` である。
+        let remaining = arity.checked_sub(position)?;
+        fields.push(Some(Term::Var(TermVar::Bound(
+            u32::try_from(remaining).ok()?,
+        ))));
+    }
+    let opened = pred.bind(&ValueEnv {
+        images: vec![Some(Term::DataValue {
+            constructor: ConName::declared(id),
+            fields,
+        })],
+        shift_rest: 1,
+    });
+    Some(ITy::Fn(Box::new(IFnTy {
+        contract: inner.contract.clone(),
+        params: params.to_vec(),
+        ret: ITy::Refined(Box::new(IRefinedTy {
+            base: inner.ret.clone(),
+            binder: BinderName("value".to_string()),
+            pred: crate::types::refine::SharedPred::new(opened),
+        })),
+        effect: inner.effect.clone(),
+    })))
+}
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 pub(super) fn call(ctx: &mut Body<'_, '_>, e: &CallExpr, insert: Option<&Expr>) -> ITy {
     if let Some(call) = ctx.decls.resolved.builder_calls.get(e.id).copied() {
@@ -359,7 +791,7 @@ pub(super) fn call(ctx: &mut Body<'_, '_>, e: &CallExpr, insert: Option<&Expr>) 
     ctx.return_owner = old_owner;
     ty
 }
-// 値を関数として呼んだ診断は誤りの場合だけ作る（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 値を関数として呼んだ診断は誤りの場合だけ作る（設計書 02-01「Function calls and the language implementation stack」）。
 #[cold]
 #[inline(never)]
 fn report_value_call(
@@ -391,6 +823,8 @@ fn report_value_call(
                 effects: &ctx.decls.out.effects,
                 type_params: &[],
                 effect_params: &[],
+                range_params: &[],
+                clause_ranges: &[],
             }),
         );
     }
@@ -412,7 +846,7 @@ fn report_value_call(
     );
 }
 
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn call_body(
     ctx: &mut Body<'_, '_>,
@@ -485,13 +919,30 @@ pub(super) fn declaration_params(ctx: &Body<'_, '_>, callee: &Expr) -> Vec<Optio
     }
     vec![]
 }
+/// パイプの適用（`x |> f`）を、関数の値を呼ぶ形として型付ける。
+///
+/// `node` は適用の式のノードである。結果型が引数のスロットを参照するときは、
+/// 呼び出しの結果型の閉じ方（Lean の `closeCallResult`、設計書 02-05「Closing call result types」）を
+/// 使うために、`calls::resolve_arguments` と同じ引数の文脈とスロットを作る。
 fn apply(
     ctx: &mut Body<'_, '_>,
+    node: NodeId,
     callee: ITy,
     args: Vec<(ITy, &Expr)>,
     span: Span,
     _: Option<Span>,
 ) -> ITy {
+    // 呼ぶ値が変数のときも、値の署名から関数の形を引く。結果型が引数の
+    // スロットを参照するなら、直接の呼び出しと同じ閉じ方へ渡す
+    // （Lean の `E_PipeApplyDirect`・`E_PipeApply` の `ValsTel`）。
+    let function = function_shape(ctx, &callee);
+    if let Some(ITy::Fn(function)) = &function
+        && function.params.len() == args.len()
+        && is_user_module(ctx)
+        && super::calls::ret_needs_arg_slots(&function.ret)
+    {
+        return apply_dependent(ctx, node, function, args, span);
+    }
     let params = (0..args.len()).map(|_| ctx.fresh_ty()).collect::<Vec<_>>();
     let ret = ctx.fresh_ty();
     let effect = ctx.fresh_effect();
@@ -513,19 +964,196 @@ fn apply(
         span,
         ReasonKind::Call,
     );
-    for (i, ((t, e), p)) in args.into_iter().zip(params).enumerate() {
-        flow(
-            ctx,
-            t,
-            p,
-            e,
+    // パイプの適用の左辺は、値を新しい変数へ束縛する位置である。全ての引数を
+    // 書いた順に積んだ文脈の下で引数の義務を作り、値の式なら同じ文脈の `Arg` の
+    // 型と義務の `from` を関係の型 `R` にそろえる（設計書 02-05「Value terms and binding relations」）。
+    let saved = ctx.value_context;
+    let user = is_user_module(ctx);
+    let mut candidates = Vec::with_capacity(args.len());
+    for (index, (ty, expression)) in args.iter().enumerate() {
+        if user
+            && ctx.value_context.is_some()
+            && let Ok(position) = u32::try_from(index)
+        {
+            ctx.push_value_context(ValueCtxEntry::Arg {
+                call: node,
+                index: position,
+                ty: ty.clone(),
+            });
+        }
+        candidates.push(if user {
+            super::refine_value::value_candidate(ctx, expression)
+        } else {
+            None
+        });
+    }
+    let call_context = if user { ctx.value_context } else { None };
+    for (index, ((ty, expression), param)) in args.iter().zip(params).enumerate() {
+        // 呼ばれる側の型がまだ決まっていなくても、引数ごとに義務を積む。
+        // 行き先の変数は、呼び出しの関数型との等しさで後から決まる。
+        if let Some(context) = call_context {
+            ctx.value_context = Some(context);
+        }
+        let mut r = reason(
+            expression.span(),
             ReasonKind::CallArg {
-                index: u32::try_from(i).unwrap_or(u32::MAX).saturating_add(1),
+                index: u32::try_from(index).unwrap_or(u32::MAX).saturating_add(1),
             },
-            None,
-            false,
+        );
+        r.int_literal = integer_literal(ctx, expression);
+        let flow = super::calls::argument_flow(ctx, ty.clone(), param, r);
+        ctx.add(flow.0);
+        if let (Some(Some(candidate)), Some(obligation)) = (candidates.get(index), flow.1)
+            && let Ok(position) = u32::try_from(index)
+        {
+            ctx.push_slot_value(node, position, candidate.clone(), Some(obligation));
+        }
+    }
+    ctx.value_context = saved;
+    ctx.add(Constraint::EffSub {
+        relation: crate::typeck::infer::EffectRelation::Cover,
+        sub: effect,
+        sup: ctx.effect.clone(),
+        reason: reason(span, ReasonKind::CallEffect),
+    });
+    ret
+}
+
+/// 呼ぶ値の関数の型。値の署名は基の型で決まるので、変数は値の形を辿る
+/// （`calls::PendingCall` の `value_signature` と同じ扱い）。
+fn function_shape(ctx: &Body<'_, '_>, callee: &ITy) -> Option<ITy> {
+    let zonked = ctx.solver.source_signature(callee);
+    match &zonked {
+        ITy::Fn(_) => Some(zonked),
+        ITy::Refined(refined) => match &refined.base {
+            ITy::Fn(_) => Some(zonked),
+            ITy::Var(_) => value_function_shape(ctx, &refined.base),
+            ITy::Con(..)
+            | ITy::Param(_)
+            | ITy::App(..)
+            | ITy::Rigid { .. }
+            | ITy::Error
+            | ITy::Refined(_) => None,
+        },
+        ITy::Var(_) => value_function_shape(ctx, &zonked),
+        ITy::Con(..) | ITy::Param(_) | ITy::App(..) | ITy::Rigid { .. } | ITy::Error => None,
+    }
+}
+
+fn value_function_shape(ctx: &Body<'_, '_>, value: &ITy) -> Option<ITy> {
+    match ctx.solver.zonk(&ctx.solver.value_shape(value)) {
+        function @ ITy::Fn(_) => Some(function),
+        ITy::Var(_)
+        | ITy::Con(..)
+        | ITy::Param(_)
+        | ITy::App(..)
+        | ITy::Rigid { .. }
+        | ITy::Refined(_)
+        | ITy::Error => None,
+    }
+}
+
+/// 結果型が引数のスロットを参照する関数の値の適用。
+///
+/// `calls::resolve_arguments` と同じく、全ての引数を積んだ文脈を作り、その下で
+/// 引数の義務を作る。結果型のスロットを指す `ArgSlot` は、この適用のノードと
+/// 署名の位置で指す。結果型の閉じは `Body::finish` の `close_call_results` が行う。
+fn apply_dependent(
+    ctx: &mut Body<'_, '_>,
+    node: NodeId,
+    function: &IFnTy,
+    args: Vec<(ITy, &Expr)>,
+    span: Span,
+) -> ITy {
+    let ret = ctx.fresh_ty();
+    let effect = ctx.fresh_effect();
+    let expected_params: Vec<ITy> = function
+        .params
+        .iter()
+        .enumerate()
+        .map(|(index, param)| super::calls::bind_parameter(node, index, param))
+        .collect();
+    let expected_ret = super::calls::bind_result(node, function.params.len(), &function.ret);
+    // 呼び出しの関数型は形だけで比べる。引数の篩は引数ごとの義務が扱う
+    // （`calls::resolve_arguments` の `result_needs_arg_slots` の分岐と同じ）。
+    ctx.add(Constraint::Equal {
+        expected: super::calls::erase_parameter_refinements(&ITy::Fn(Box::new(IFnTy {
+            contract: function.contract.clone(),
+            params: function
+                .params
+                .iter()
+                .map(super::calls::strip_refined)
+                .collect(),
+            ret: super::calls::strip_refined(&function.ret),
+            effect: effect.clone(),
+        }))),
+        // 呼ぶ値が変数のときも、値の署名から引いた関数の形で引数と結果を消す。
+        // 解く前の変数のままでは、篩を落とした形と変数の値が食い違う。
+        found: super::calls::erase_parameter_refinements(&super::calls::strip_function(&ITy::Fn(
+            Box::new(function.clone()),
+        ))),
+        reason: reason(span, ReasonKind::Call),
+    });
+    ctx.add(Constraint::Equal {
+        expected: expected_ret.clone(),
+        found: ret.clone(),
+        reason: {
+            let mut r = reason(span, ReasonKind::CallArg { index: 0 });
+            r.priority = Priority::Declared;
+            r
+        },
+    });
+    let saved = ctx.value_context;
+    let user = is_user_module(ctx);
+    let mut candidates = Vec::with_capacity(args.len());
+    for (index, (ty, expression)) in args.iter().enumerate() {
+        if user
+            && ctx.value_context.is_some()
+            && let Ok(position) = u32::try_from(index)
+        {
+            ctx.push_value_context(ValueCtxEntry::Arg {
+                call: node,
+                index: position,
+                ty: ty.clone(),
+            });
+        }
+        candidates.push(if user {
+            super::refine_value::value_candidate(ctx, expression)
+        } else {
+            None
+        });
+    }
+    let call_context = if user { ctx.value_context } else { None };
+    if let Some(id) = call_context {
+        ctx.call_contexts.insert(node, id);
+        ctx.call_results.insert(
+            node,
+            super::context::CallResult {
+                open: expected_ret,
+                candidates: candidates.clone(),
+            },
         );
     }
+    for (index, ((ty, expression), param)) in args.iter().zip(expected_params).enumerate() {
+        if let Some(context) = call_context {
+            ctx.value_context = Some(context);
+        }
+        let mut r = reason(
+            expression.span(),
+            ReasonKind::CallArg {
+                index: u32::try_from(index).unwrap_or(u32::MAX).saturating_add(1),
+            },
+        );
+        r.int_literal = integer_literal(ctx, expression);
+        let flow = super::calls::argument_flow(ctx, ty.clone(), param, r);
+        ctx.add(flow.0);
+        if let (Some(Some(candidate)), Some(obligation)) = (candidates.get(index), flow.1)
+            && let Ok(position) = u32::try_from(index)
+        {
+            ctx.push_slot_value(node, position, candidate.clone(), Some(obligation));
+        }
+    }
+    ctx.value_context = saved;
     ctx.add(Constraint::EffSub {
         relation: crate::typeck::infer::EffectRelation::Cover,
         sub: effect,
@@ -537,21 +1165,84 @@ fn apply(
 #[inline(never)]
 fn binary(ctx: &mut Body<'_, '_>, e: &BinaryExpr) -> ITy {
     let a = ctx.expr(&e.lhs);
+    // `and` の右辺は左辺が真である事実の下で、`or` の右辺は左辺が偽である事実の
+    // 下で型付ける（Lean の `E_And`・`E_Or` の `branchFacts`）。
+    let outer = ctx.value_context;
+    if matches!(e.op, BinOp::And | BinOp::Or) {
+        super::refine_ctx::push_branch_fact(ctx, &a, e.op == BinOp::And);
+    }
     let b = ctx.expr(&e.rhs);
+    ctx.value_context = outer;
     binary_constraints(ctx, e, a, b)
 }
+/// 第二相へ渡すのは出どころの型と値の候補だけであり、ここでは関係を選ばない。
+/// 値の式でない被演算子は closeCallResult が層を除くので保持しない（設計書 02-05「Determining refinement layers」）。
+#[inline(never)]
+fn defer_binary_relation(
+    ctx: &mut Body<'_, '_>,
+    e: &BinaryExpr,
+    result: ITy,
+    left: ITy,
+    right: ITy,
+) {
+    if !ctx.solver.records_layers()
+        || !matches!(
+            e.op,
+            BinOp::Add | BinOp::Sub | BinOp::Lt | BinOp::Le | BinOp::Gt | BinOp::Ge
+        )
+    {
+        return;
+    }
+    let Some(left_value) = super::refine_value::value_candidate(ctx, &e.lhs) else {
+        return;
+    };
+    let Some(right_value) = super::refine_value::value_candidate(ctx, &e.rhs) else {
+        return;
+    };
+    ctx.solver.layer_operator(
+        result,
+        super::solve::layers::PendingOperator {
+            node: e.id,
+            op: OpName::Bin(e.op),
+            operands: vec![left, right],
+            candidates: vec![left_value, right_value],
+        },
+    );
+}
+
+#[inline(never)]
+fn defer_negate_relation(ctx: &mut Body<'_, '_>, e: &UnaryExpr, result: ITy, operand: ITy) {
+    if !ctx.solver.records_layers() {
+        return;
+    }
+    let Some(value) = super::refine_value::value_candidate(ctx, &e.operand) else {
+        return;
+    };
+    ctx.solver.layer_operator(
+        result,
+        super::solve::layers::PendingOperator {
+            node: e.id,
+            op: OpName::Un(e.op),
+            operands: vec![operand],
+            candidates: vec![value],
+        },
+    );
+}
+
 #[inline(never)]
 fn binary_constraints(ctx: &mut Body<'_, '_>, e: &BinaryExpr, a: ITy, b: ITy) -> ITy {
     let t = ctx.fresh_ty();
     let op = OpName::Bin(e.op);
+    let left = a.clone();
+    let right = b.clone();
     for (found, expr) in [(a, &e.lhs), (b, &e.rhs)] {
         let mut r = reason(expr.span(), ReasonKind::Operands { op });
         r.int_literal = integer_literal(ctx, expr);
-        ctx.add(Constraint::Equal {
-            expected: t.clone(),
-            found,
-            reason: r,
-        });
+        // 両入力から共通の引数型への適合を変性に従って検査する。
+        // Base で内側の層を同値化すると、不変位置の衝突と共変位置の
+        // 合流を区別できない（設計書 02-05「Determining refinement layers」、Lean の coerceExpr）。
+        let (flow, _) = super::calls::argument_flow(ctx, found, t.clone(), r);
+        ctx.add(flow);
     }
     let mut r = reason(e.span, ReasonKind::Operator { op });
     if e.op == BinOp::Div {
@@ -565,7 +1256,7 @@ fn binary_constraints(ctx: &mut Body<'_, '_>, e: &BinaryExpr, a: ITy, b: ITy) ->
                 set: TySet::ADD,
                 reason: r,
             });
-            t.clone()
+            base_result(ctx, &t, e)
         }
         BinOp::Sub | BinOp::Mul => {
             ctx.add(Constraint::OneOf {
@@ -573,7 +1264,7 @@ fn binary_constraints(ctx: &mut Body<'_, '_>, e: &BinaryExpr, a: ITy, b: ITy) ->
                 set: TySet::ARITH,
                 reason: r,
             });
-            t.clone()
+            base_result(ctx, &t, e)
         }
         BinOp::Div => {
             ctx.add(Constraint::OneOf {
@@ -581,7 +1272,7 @@ fn binary_constraints(ctx: &mut Body<'_, '_>, e: &BinaryExpr, a: ITy, b: ITy) ->
                 set: TySet::DIV,
                 reason: r,
             });
-            t.clone()
+            base_result(ctx, &t, e)
         }
         BinOp::IntDiv | BinOp::Mod => {
             r.span = e.op_span;
@@ -590,7 +1281,7 @@ fn binary_constraints(ctx: &mut Body<'_, '_>, e: &BinaryExpr, a: ITy, b: ITy) ->
                 set: TySet::INT_DIV,
                 reason: r,
             });
-            t.clone()
+            base_result(ctx, &t, e)
         }
         BinOp::Eq | BinOp::Ne => {
             ctx.add(Constraint::Equality {
@@ -618,20 +1309,117 @@ fn binary_constraints(ctx: &mut Body<'_, '_>, e: &BinaryExpr, a: ITy, b: ITy) ->
             basic(B::BOOLEAN)
         }
     };
+    let result_var = ctx.fresh_ty();
+    ctx.add(Constraint::Base {
+        from: result.clone(),
+        to: result_var.clone(),
+        reason: reason(e.span, ReasonKind::Operator { op }),
+    });
+    defer_binary_relation(ctx, e, result_var.clone(), left, right);
     ctx.operand_types.insert(e.id, t);
+    result_var
+}
+
+/// 条件の位置の連言だけを辿る。通常の連言の型は Boolean のままに保ち、
+/// 左辺の真の事実の下で右辺を検査する。括弧と左右の入れ子も同じ順で扱う
+/// （設計書 01-12「Operators」）。構文の深さに応じた Rust の再帰は増やさない。
+#[inline(never)]
+fn if_condition(ctx: &mut Body<'_, '_>, expression: &Expr) -> ITy {
+    enum Task<'a> {
+        Visit(&'a Expr),
+        Left(&'a Expr, &'a BinaryExpr),
+        Right(&'a Expr, &'a BinaryExpr, ITy, Option<ValueCtxId>),
+        Paren(&'a Expr),
+    }
+    let mut tasks = vec![Task::Visit(expression)];
+    let mut result = ITy::Error;
+    while let Some(task) = tasks.pop() {
+        match task {
+            Task::Visit(e) => {
+                if let Expr::Paren(p) = e {
+                    tasks.push(Task::Paren(e));
+                    tasks.push(Task::Visit(&p.inner));
+                } else if let Expr::Binary(b) = e
+                    && b.op == BinOp::And
+                {
+                    tasks.push(Task::Left(e, b));
+                    tasks.push(Task::Visit(&b.lhs));
+                } else {
+                    result = ctx.expr(e);
+                }
+            }
+            Task::Left(e, b) => {
+                tasks.push(Task::Right(e, b, result.clone(), ctx.value_context));
+                push_if_true_facts(ctx, &b.lhs, &result);
+                tasks.push(Task::Visit(&b.rhs));
+            }
+            Task::Right(e, b, left, outer) => {
+                ctx.value_context = outer;
+                result = binary_constraints(ctx, b, left, result);
+                result = finish_expr(ctx, e, result);
+            }
+            Task::Paren(e) => result = finish_expr(ctx, e, result),
+        }
+    }
     result
 }
+
+/// 連言の真の枝には左右の型の事実を順に足す。葉は既存の branchFacts を
+/// 通すため、値でない被演算子の境界や、証明できない事実の選別を保てる。
+/// or・not・guard・通常の束縛へはこの入口を使わない（設計書 01-12「Operators」）。
+#[inline(never)]
+fn push_if_true_facts(ctx: &mut Body<'_, '_>, expression: &Expr, ty: &ITy) {
+    let mut pending = vec![expression];
+    while let Some(e) = pending.pop() {
+        if let Expr::Paren(p) = e {
+            pending.push(&p.inner);
+        } else if let Expr::Binary(b) = e
+            && b.op == BinOp::And
+        {
+            pending.push(&b.rhs);
+            pending.push(&b.lhs);
+        } else {
+            let cond = if e.id() == expression.id() {
+                ty.clone()
+            } else if let Some(cond) = ctx.expr_types.get(e.id()) {
+                cond.clone()
+            } else {
+                ctx.diagnostic(crate::runtime::report::internal_diagnostic(
+                    "check",
+                    super::text::CONDITION_TYPE_MISSING,
+                    None,
+                    crate::runtime::report::FaultThread::Stage,
+                ));
+                return;
+            };
+            super::refine_ctx::push_branch_fact(ctx, &cond, true);
+        }
+    }
+}
+
 #[inline(never)]
 fn if_expr(ctx: &mut Body<'_, '_>, e: &IfExpr) -> ITy {
-    let c = ctx.expr(&e.cond);
-    equal(
+    let c = if_condition(ctx, &e.cond);
+    flow(
         ctx,
+        c.clone(),
         basic(B::BOOLEAN),
-        c,
-        e.cond.span(),
+        &e.cond,
         ReasonKind::IfCondition,
+        None,
+        false,
     );
-    let a = ctx.block(&e.then_block);
+    let a = {
+        // 真の枝は条件の型の全ての篩を真で開いた事実の下で型付ける
+        // （Lean の `E_If`・`E_ElseIf`・`E_IfOnly` の `branchFacts`）。
+        let outer = ctx.value_context;
+        push_if_true_facts(ctx, &e.cond, &c);
+        let a = expected_branch_block(ctx, e.id, &e.then_block);
+        // 分岐の事実は枝の外の文へ残さない（Lean の `B_Seq`）。`if … return` の
+        // 後の文にも足さない。
+        ctx.value_context = outer;
+        a
+    };
     match &e.else_branch {
         None => {
             equal(
@@ -644,32 +1432,44 @@ fn if_expr(ctx: &mut Body<'_, '_>, e: &IfExpr) -> ITy {
             basic(B::UNIT)
         }
         Some(branch) => {
-            let (b, else_reason) = match branch {
-                ElseBranch::Block(b) => (ctx.block(b), branch_reason(ctx, b)),
+            let outer = ctx.value_context;
+            super::refine_ctx::push_branch_fact(ctx, &c, false);
+            let (b, else_reason, else_value) = match branch {
+                ElseBranch::Block(b) => (
+                    expected_branch_block(ctx, e.id, b),
+                    branch_reason(ctx, b),
+                    block_value_candidate(ctx, b),
+                ),
                 ElseBranch::If(i) => {
+                    // else if の式は偽の枝の事実の下で型付ける（Lean の `E_ElseIf`）。
                     let t = if_expr(ctx, i);
                     ctx.record_type(i.id, t.clone());
-                    (t, reason(i.span, ReasonKind::IfBranches))
+                    // 入れ子の if は値の式ではないので、候補は無い。
+                    (t, reason(i.span, ReasonKind::IfBranches), None)
                 }
             };
-            let result = ctx.fresh_ty();
+            ctx.value_context = outer;
+            let result = expected_branch_result(ctx, e.id);
             let then_reason = branch_reason(ctx, &e.then_block);
-            ctx.add(Constraint::Flow {
-                from: a,
-                to: result.clone(),
-                reason: then_reason,
-            });
-            ctx.add(Constraint::Flow {
-                from: b,
-                to: result.clone(),
-                reason: else_reason,
-            });
+            let then_value = block_value_candidate(ctx, &e.then_block);
+            // 合流の出どころを記録する。結果の変数は、解く段の後戻りの箇所で
+            // 合流の型へ結ぶ（Lean の `E_If` の `joinType`、第7.2.6節）。
+            // 深い入れ子でも `if_expr` の枠を増やさないよう、出どころの組み立ては
+            // 再帰の外の補助へ出す（設計書 02-01「Function calls and the language implementation stack」）。
+            push_join_pair(
+                ctx,
+                &result,
+                (&a, &then_reason, &then_value),
+                (&b, &else_reason, &else_value),
+            );
+            flow_with_reason_value(ctx, a, result.clone(), then_reason, then_value);
+            flow_with_reason_value(ctx, b, result.clone(), else_reason, else_value);
             result
         }
     }
 }
 // 分岐の不一致は結果の式を指し、整数から Float への修正案もその式に付ける
-// （設計書 02-05「制約の生成」「誤りの報告と検査の継続」）。
+// （設計書 02-05「Constraint generation」「Error reporting and continuing checking」）。
 fn branch_reason(ctx: &Body<'_, '_>, block: &Block) -> Reason {
     match block.stmts.last() {
         Some(Stmt::Expr(expr)) => {
@@ -680,40 +1480,613 @@ fn branch_reason(ctx: &Body<'_, '_>, block: &Block) -> Reason {
         Some(Stmt::Bind(_) | Stmt::Error(_)) | None => reason(block.span, ReasonKind::IfBranches),
     }
 }
+
+/// ブロックの末尾の値の式の候補（Lean の `B_Last` の `blockAs`）。
+/// 末尾が束縛の文なら、ブロックの値は Unit であり候補は無い。
+pub(super) fn block_value_candidate(
+    ctx: &Body<'_, '_>,
+    block: &Block,
+) -> Option<super::refine_value::ValueCandidate> {
+    match block.stmts.last() {
+        Some(Stmt::Expr(expr)) => super::refine_value::value_candidate(ctx, expr),
+        Some(Stmt::Bind(_) | Stmt::Error(_)) | None => None,
+    }
+}
+
+/// 二つの出どころの合流を記録する。深い入れ子の if で `if_expr` の枠を増やさない
+/// よう、値の複製と出どころの組み立てをこの補助の中で行う（設計書 02-01
+/// 「Function calls and the language implementation stack」）。
+#[inline(never)]
+fn push_join_pair(
+    ctx: &mut Body<'_, '_>,
+    result: &ITy,
+    left: (&ITy, &Reason, &Option<super::refine_value::ValueCandidate>),
+    right: (&ITy, &Reason, &Option<super::refine_value::ValueCandidate>),
+) {
+    let context = value_context_id(ctx);
+    let sources = vec![
+        JoinSource {
+            ty: left.0.clone(),
+            ctx: context,
+            value: left.2.clone(),
+            reason: left.1.clone(),
+        },
+        JoinSource {
+            ty: right.0.clone(),
+            ctx: context,
+            value: right.2.clone(),
+            reason: right.1.clone(),
+        },
+    ];
+    push_join(ctx, result, sources);
+}
+
+/// 合流の出どころを記録する（設計書 02-05「Joining types with refinements」）。結果の変数でなければ記録しない。
+pub(super) fn push_join(ctx: &mut Body<'_, '_>, result: &ITy, sources: Vec<JoinSource>) {
+    let ITy::Var(var) = result else {
+        return;
+    };
+    let index = ctx.joins.len();
+    ctx.join_index.insert(var.0, index);
+    ctx.joins.push(JoinRecord {
+        var: *var,
+        sources,
+        list: false,
+        list_node: None,
+    });
+}
+
+/// リストの要素型の合流を記録する。篩を持たない要素でも、要素型を未確定の
+/// ままにしない（単独の要素のリストを `List[_]` にしない）。
+pub(super) fn push_list_join(
+    ctx: &mut Body<'_, '_>,
+    node: NodeId,
+    result: &ITy,
+    sources: Vec<JoinSource>,
+) {
+    let ITy::Var(var) = result else {
+        return;
+    };
+    let index = ctx.joins.len();
+    ctx.join_index.insert(var.0, index);
+    ctx.joins.push(JoinRecord {
+        var: *var,
+        sources,
+        list: true,
+        list_node: Some(node),
+    });
+}
+
+/// 合流の位置の値の文脈。文脈の無い本体（標準ライブラリなど）では、写せない
+/// 番号を渡し、含意の問い合わせを失敗として扱わせる。
+pub(super) fn value_context_id(ctx: &Body<'_, '_>) -> ValueCtxId {
+    ctx.value_context.unwrap_or(ValueCtxId(u32::MAX))
+}
+
+/// 期待型の位置で型付けられる式の、呼び出しのノードを記録する。
+///
+/// 束縛の右辺と `return` の値は、Lean の `B_Bind`・`E_ReturnTail` が `coerceExpr` の
+/// `exprAs` で期待型へ合わせる位置である。括弧と if・match の枝の末尾にも
+/// 期待型を伝える（`E_Paren`・`E_If`・`E_ElseIf`・`E_Match`）。
+pub(super) fn mark_expected_call(ctx: &mut Body<'_, '_>, e: &Expr, destination: Option<&ITy>) {
+    let mut pending = vec![e];
+    while let Some(expression) = pending.pop() {
+        match expression {
+            Expr::Paren(paren) => pending.push(&paren.inner),
+            Expr::Call(call) => {
+                ctx.expected_calls.insert(call.id);
+                if let Some(destination) = destination {
+                    ctx.expected_destinations
+                        .insert(call.id, destination.clone());
+                }
+            }
+            Expr::If(branch)
+                if expected_branch_destination(ctx, destination)
+                    && branch.else_branch.is_some() =>
+            {
+                mark_expected_if(ctx, branch, destination, &mut pending);
+            }
+            Expr::Match(branch) if expected_branch_destination(ctx, destination) => {
+                if let Some(destination) = destination {
+                    ctx.expected_destinations
+                        .insert(branch.id, destination.clone());
+                }
+                for arm in &branch.arms {
+                    if let Some(Stmt::Expr(last)) = arm.body.stmts.last() {
+                        pending.push(last);
+                    }
+                }
+            }
+            Expr::Lit(_)
+            | Expr::Interp(_)
+            | Expr::Name(_)
+            | Expr::Unit(_)
+            | Expr::List(_)
+            | Expr::Record(_)
+            | Expr::Binary(_)
+            | Expr::Unary(_)
+            | Expr::Pipe(_)
+            | Expr::If(_)
+            | Expr::Match(_)
+            | Expr::Lambda(_)
+            | Expr::Return(_)
+            | Expr::Try(_)
+            | Expr::Block(_)
+            | Expr::Lazy(_)
+            | Expr::With(_)
+            | Expr::Handle(_)
+            | Expr::Resume(_)
+            | Expr::Error(_) => {}
+        }
+    }
+}
+/// else if の鎖も明示の積み重ねで辿り、各枝の末尾だけに期待型を渡す。
+/// 途中の文は Unit の検査を保つ（設計書 02-05「Constraint generation」）。
+fn mark_expected_if<'a>(
+    ctx: &mut Body<'_, '_>,
+    mut branch: &'a IfExpr,
+    destination: Option<&ITy>,
+    pending: &mut Vec<&'a Expr>,
+) {
+    loop {
+        if let Some(destination) = destination {
+            ctx.expected_destinations
+                .insert(branch.id, destination.clone());
+        }
+        if let Some(Stmt::Expr(last)) = branch.then_block.stmts.last() {
+            pending.push(last);
+        }
+        match &branch.else_branch {
+            Some(ElseBranch::Block(block)) => {
+                if let Some(Stmt::Expr(last)) = block.stmts.last() {
+                    pending.push(last);
+                }
+                break;
+            }
+            Some(ElseBranch::If(next)) => branch = next,
+            None => break,
+        }
+    }
+}
+
+/// 呼び出しの引数の位置の match は、引数の期待型を結果型として各腕の検査へ接続する。
+///
+/// Lean の直接の呼び出しは、値でない引数を期待型なしで推論して束縛する
+/// （`.call` の `inferExprsFuel`）。引数の位置で期待型の下に検査できるのは、結果型を
+/// 構文に持つ `.matchE` だけである。if・else if は構文に結果型を持たず、枝の合流
+/// （`joinType`）の型で引数の型と比べるので、期待型を渡さない。match の結果型は
+/// 呼び出しの外の文脈で書ける型に限るので、引数のスロット（`ArgSlot`）を読む
+/// 期待型も渡さない。根の一致を確かめ、条件や照合の対象へ期待型を漏らさない
+/// （設計書 01-12「Surface checking and acceptance with refinements」）。
+#[inline(never)]
+fn mark_expected_argument_branch(ctx: &mut Body<'_, '_>, expression: &Expr) {
+    if matches!(expression, Expr::Match(_))
+        && let Some((root, destination)) = ctx.scoped_calls.expected_value_type.clone()
+        && root == expression.id()
+        && super::context::arg_slot_calls_in_ty(&destination).is_empty()
+    {
+        mark_expected_call(ctx, expression, Some(&destination));
+    }
+}
+
+/// 層の決定を行う本体で、篩を持つ確定した期待型だけを採る。
+/// 標準本体の既存の検査経路と、未固定の型引数の既定化を変えない
+/// （設計書 02-05「Determining refinement layers」）。
+fn expected_branch_destination(ctx: &Body<'_, '_>, destination: Option<&ITy>) -> bool {
+    !ctx.solver.skip_provenance
+        && destination.is_some_and(|ty| {
+            ty.has_refinement()
+                && !ctx.solver.unresolved_type(ty)
+                && expected_branch_keeps_ranges(ty)
+        })
+}
+
+/// 明示の範囲を含む期待型では、先に範囲の合流を行う既存の経路を保つ。
+/// 枝へ先渡しすると Scope の検査の選択まで変わり、篩だけの変更でなくなる
+/// （設計書 02-05「Joining types with refinements」）。
+fn expected_branch_keeps_ranges(ty: &ITy) -> bool {
+    let mut pending = vec![ty];
+    while let Some(ty) = pending.pop() {
+        match ty {
+            ITy::Con(_, args, index) => {
+                if *index != crate::types::builtin::RangeIndex::TOP {
+                    return false;
+                }
+                pending.extend(args);
+            }
+            ITy::App(_, args) => pending.extend(args),
+            ITy::Refined(refined) => pending.push(&refined.base),
+            ITy::Fn(function) => {
+                pending.extend(&function.params);
+                pending.push(&function.ret);
+                pending.extend(&function.effect.failures);
+            }
+            ITy::Var(_) | ITy::Param(_) | ITy::Rigid { .. } | ITy::Error => {}
+        }
+    }
+    true
+}
+
+/// 明示の期待型が持つ篩へ枝ごとに流し、推論の合流による忘却を挟まない。
+/// 期待型の無い位置は従来の合流を保つ（設計書 02-05「Constraint generation」）。
+#[inline(never)]
+fn expected_branch_result(ctx: &mut Body<'_, '_>, node: NodeId) -> ITy {
+    if expected_branch_destination(ctx, ctx.expected_destinations.get(node))
+        && let Some(destination) = ctx.expected_destinations.get(node)
+    {
+        return destination.clone();
+    }
+    ctx.fresh_ty()
+}
+
+/// if の各枝の Flow と篩の義務は、条件の事実を積んだ文脈の下で検査する。
+/// 外側の合流へ戻すと、枝の中だけで成立する証拠が失われる
+/// （設計書 02-05「Generating refinement obligations」）。
+#[inline(never)]
+fn expected_branch_block(ctx: &mut Body<'_, '_>, node: NodeId, block: &Block) -> ITy {
+    let source = ctx.block(block);
+    if expected_branch_destination(ctx, ctx.expected_destinations.get(node))
+        && let Some(destination) = ctx.expected_destinations.get(node).cloned()
+    {
+        flow_with_reason_value(
+            ctx,
+            source,
+            destination.clone(),
+            branch_reason(ctx, block),
+            block_value_candidate(ctx, block),
+        );
+        return destination;
+    }
+    source
+}
+
+/// 期待型の位置を、ラムダの注釈の代わりに採れるか。
+///
+/// 型が未確定の位置を採ると、本体を型付ける前に呼び出しの型変数が決まり、
+/// 基準の版と違う順序で推論が進む。誤りのあるプログラムでは、同じ不一致を
+/// もう一度報告しうる（設計書 02-05「Error reporting and continuing checking」）。型が確定した
+/// 位置だけを採り、未確定の位置は従来の新しい型変数に任せる。
+fn adoptable_lambda_position(ctx: &Body<'_, '_>, ty: &ITy) -> bool {
+    !ctx.solver.unresolved_type(ty)
+}
+
+/// 値の位置の期待型から、ラムダが写す関数型を引く。
+///
+/// 呼び出しの引数の位置では、`calls::evaluate_arguments` がその式の根の期待型を
+/// `scoped_calls.expected_value_type` に置く。ラムダはその期待型の引数と結果を
+/// 自分の注釈として使う（Lean の `E_Lam` を期待型の下で読む形。S/CheckInfer.lean
+/// のラムダの腕は `.lam names ps r ...` の `ps`・`r` をそのまま使う）。
+/// 根が違う入れ子の式へ期待を漏らさない。
+fn expected_lambda_shape(ctx: &Body<'_, '_>, node: NodeId) -> Option<IFnTy> {
+    let (root, expected) = ctx.scoped_calls.expected_value_type.as_ref()?;
+    if *root != node {
+        return None;
+    }
+    match ctx.solver.zonk(expected) {
+        ITy::Fn(function) => Some(*function),
+        ITy::Refined(refined) => match ctx.solver.zonk(&refined.base) {
+            ITy::Fn(function) => Some(*function),
+            ITy::Var(_)
+            | ITy::Con(..)
+            | ITy::Param(_)
+            | ITy::App(..)
+            | ITy::Rigid { .. }
+            | ITy::Error
+            | ITy::Refined(_) => None,
+        },
+        ITy::Var(_)
+        | ITy::Con(..)
+        | ITy::Param(_)
+        | ITy::App(..)
+        | ITy::Rigid { .. }
+        | ITy::Error => None,
+    }
+}
+
+/// ラムダの本体の型（引数を局所 `Local` で指す形）を、関数値の型（`Tel` の
+/// 数え方で自分の引数を `Bound` で指す形）へ戻す。
+///
+/// `depth` はその位置が読むラムダの引数の数である。引数 `j`（古い順）の局所は
+/// `Bound(depth − j)` になる。`TypeckOutput` の関数型は本体の局所を参照できず、
+/// 局所のまま外へ流すと、呼び出し側の値の文脈に無い局所を義務が読んでしまう
+/// （`bind_result_locals` の逆）。
+fn abstract_lambda_ty(ty: &ITy, locals: &[BindingId], depth: usize) -> ITy {
+    match ty {
+        ITy::Refined(refined) => ITy::Refined(Box::new(IRefinedTy {
+            base: abstract_lambda_ty(&refined.base, locals, depth),
+            binder: refined.binder.clone(),
+            pred: crate::types::refine::SharedPred::new(abstract_lambda_pred(
+                &refined.pred,
+                locals,
+                depth,
+            )),
+        })),
+        ITy::Con(con, args, range) => ITy::Con(
+            *con,
+            args.iter()
+                .map(|arg| abstract_lambda_ty(arg, locals, depth))
+                .collect(),
+            range.clone(),
+        ),
+        ITy::App(head, args) => ITy::App(
+            *head,
+            args.iter()
+                .map(|arg| abstract_lambda_ty(arg, locals, depth))
+                .collect(),
+        ),
+        ITy::Fn(function) => {
+            // 入れ子の関数型の引数は、その関数型自身の番号を先に占める。
+            let mut params = Vec::with_capacity(function.params.len());
+            for (index, param) in function.params.iter().enumerate() {
+                params.push(abstract_lambda_ty(
+                    param,
+                    locals,
+                    depth.saturating_add(index),
+                ));
+            }
+            let count = function.params.len();
+            ITy::Fn(Box::new(IFnTy {
+                contract: function.contract.clone(),
+                params,
+                ret: abstract_lambda_ty(&function.ret, locals, depth.saturating_add(count)),
+                effect: IEffect {
+                    failures: function
+                        .effect
+                        .failures
+                        .iter()
+                        .map(|failure| {
+                            abstract_lambda_ty(failure, locals, depth.saturating_add(count))
+                        })
+                        .collect(),
+                    fixed: function.effect.fixed.clone(),
+                    var: function.effect.var,
+                },
+            }))
+        }
+        ITy::Var(_) | ITy::Param(_) | ITy::Rigid { .. } | ITy::Error => ty.clone(),
+    }
+}
+
+/// 述語の中のラムダの引数の局所を `Bound` へ戻す（`abstract_lambda_ty` の述語）。
+fn abstract_lambda_pred(pred: &Pred, locals: &[BindingId], depth: usize) -> Pred {
+    match pred {
+        Pred::True => Pred::True,
+        Pred::False => Pred::False,
+        Pred::Eq(left, right) => Pred::Eq(
+            abstract_lambda_term(left, locals, depth),
+            abstract_lambda_term(right, locals, depth),
+        ),
+        Pred::Le(left, right) => Pred::Le(
+            abstract_lambda_term(left, locals, depth),
+            abstract_lambda_term(right, locals, depth),
+        ),
+        Pred::Lt(left, right) => Pred::Lt(
+            abstract_lambda_term(left, locals, depth),
+            abstract_lambda_term(right, locals, depth),
+        ),
+        Pred::Compare {
+            sort,
+            op,
+            left,
+            right,
+        } => Pred::Compare {
+            sort: sort.clone(),
+            op: op.clone(),
+            left: abstract_lambda_term(left, locals, depth),
+            right: abstract_lambda_term(right, locals, depth),
+        },
+        Pred::FloatClass {
+            width,
+            class,
+            value,
+        } => Pred::FloatClass {
+            width: width.clone(),
+            class: class.clone(),
+            value: abstract_lambda_term(value, locals, depth),
+        },
+        Pred::DecimalRepresented(value) => {
+            Pred::DecimalRepresented(abstract_lambda_term(value, locals, depth))
+        }
+        Pred::CharactersIn { text, lo, hi } => Pred::CharactersIn {
+            text: abstract_lambda_term(text, locals, depth),
+            lo: *lo,
+            hi: *hi,
+        },
+        Pred::Member { kind, value, range } => Pred::Member {
+            kind: *kind,
+            value: abstract_lambda_term(value, locals, depth),
+            range: range.clone(),
+        },
+        Pred::ConstructorIs { value, constructor } => Pred::ConstructorIs {
+            value: abstract_lambda_term(value, locals, depth),
+            constructor: constructor.clone(),
+        },
+        Pred::And(left, right) => Pred::And(
+            Box::new(abstract_lambda_pred(left, locals, depth)),
+            Box::new(abstract_lambda_pred(right, locals, depth)),
+        ),
+        Pred::Or(left, right) => Pred::Or(
+            Box::new(abstract_lambda_pred(left, locals, depth)),
+            Box::new(abstract_lambda_pred(right, locals, depth)),
+        ),
+        Pred::Not(argument) => Pred::Not(Box::new(abstract_lambda_pred(argument, locals, depth))),
+    }
+}
+
+/// 項の中のラムダの引数の局所を `Bound` へ戻す（`abstract_lambda_ty` の項）。
+fn abstract_lambda_term(term: &Term, locals: &[BindingId], depth: usize) -> Term {
+    match term {
+        Term::Var(TermVar::Local(binding)) => {
+            match locals
+                .iter()
+                .take(depth)
+                .position(|candidate| candidate == binding)
+            {
+                // 古い引数ほど外側の番号になる（一番新しい引数が `Bound(1)`）。
+                Some(position) => match u32::try_from(depth.saturating_sub(position)) {
+                    Ok(index) => Term::Var(TermVar::Bound(index)),
+                    Err(_) => term.clone(),
+                },
+                None => term.clone(),
+            }
+        }
+        Term::ListValue(items) => Term::ListValue(
+            items
+                .iter()
+                .map(|item| {
+                    item.as_ref()
+                        .map(|item| abstract_lambda_term(item, locals, depth))
+                })
+                .collect(),
+        ),
+        Term::MapValue { keys, values } => Term::MapValue {
+            keys: keys
+                .iter()
+                .map(|key| {
+                    key.as_ref()
+                        .map(|key| abstract_lambda_term(key, locals, depth))
+                })
+                .collect(),
+            values: values
+                .iter()
+                .map(|value| {
+                    value
+                        .as_ref()
+                        .map(|value| abstract_lambda_term(value, locals, depth))
+                })
+                .collect(),
+        },
+        Term::SetValue(items) => Term::SetValue(
+            items
+                .iter()
+                .map(|item| {
+                    item.as_ref()
+                        .map(|item| abstract_lambda_term(item, locals, depth))
+                })
+                .collect(),
+        ),
+        Term::DataValue {
+            constructor,
+            fields,
+        } => Term::DataValue {
+            constructor: constructor.clone(),
+            fields: fields
+                .iter()
+                .map(|field| {
+                    field
+                        .as_ref()
+                        .map(|field| abstract_lambda_term(field, locals, depth))
+                })
+                .collect(),
+        },
+        Term::Field(field, inner) => Term::Field(
+            field.clone(),
+            Box::new(abstract_lambda_term(inner, locals, depth)),
+        ),
+        Term::Measure(measure, inner) => Term::Measure(
+            measure.clone(),
+            Box::new(abstract_lambda_term(inner, locals, depth)),
+        ),
+        Term::Add(left, right) => Term::Add(
+            Box::new(abstract_lambda_term(left, locals, depth)),
+            Box::new(abstract_lambda_term(right, locals, depth)),
+        ),
+        Term::Neg(inner) => Term::Neg(Box::new(abstract_lambda_term(inner, locals, depth))),
+        Term::Scale(coefficient, inner) => Term::Scale(
+            *coefficient,
+            Box::new(abstract_lambda_term(inner, locals, depth)),
+        ),
+        Term::Var(TermVar::Bound(_) | TermVar::ArgSlot { .. })
+        | Term::Integer(_)
+        | Term::Character(_)
+        | Term::Float64(_)
+        | Term::Float32(_)
+        | Term::Decimal { .. }
+        | Term::Boolean(_)
+        | Term::Unit
+        | Term::String(_)
+        | Term::BytesValue(_)
+        | Term::TargetValue(_) => term.clone(),
+    }
+}
+
 #[inline(never)]
 fn lambda(ctx: &mut Body<'_, '_>, e: &LambdaExpr) -> ITy {
-    let ret = match &e.ret {
-        Some(t) => {
-            let ty = ctx.annotation(t);
-            ctx.solver.known(ty)
-        }
-        None => ctx.fresh_ty(),
-    };
+    let saved_context = ctx.value_context;
+    // 期待型の下では、注釈の無い引数と結果はその型を採る。本体の呼び出しが
+    // 引数の篩を事実として使えるように、本体を型付ける前に決めておく。
+    let expected = expected_lambda_shape(ctx, e.id);
     let effect = ctx.fresh_effect();
     let mut params = vec![];
-    for p in &e.params {
+    let mut param_bindings = Vec::with_capacity(e.params.len());
+    for (index, p) in e.params.iter().enumerate() {
         let t = match &p.ty {
             Some(t) => ctx.annotation(t),
-            None => ctx.fresh_ty(),
+            // 注釈の無い引数は、期待型の同じ位置の型から採る。期待型の中の
+            // 前の引数を指す番号は、このラムダの局所へ移す。
+            None => expected
+                .as_ref()
+                .and_then(|function| function.params.get(index))
+                .filter(|param| adoptable_lambda_position(ctx, param))
+                .cloned()
+                .unwrap_or_else(|| ctx.fresh_ty()),
         };
+        // 注釈は本体の局所を `Local` で参照する。署名の型と同じ規約で、前の引数を
+        // 指す番号があれば局所へ移す（入れ子の関数型の引数はそのまま残す）。
+        let t = bind_param_locals(index, &t, &param_bindings);
         if let Some(id) = ctx.decls.binding(p.id) {
             ctx.locals.insert(id, t.clone());
+            ctx.push_value_context(ValueCtxEntry::Binding {
+                binding: id,
+                ty: t.clone(),
+            });
+            param_bindings.push(id);
         }
         ctx.record_type(p.id, t.clone());
         params.push(t);
     }
+    // 結果型は引数と同じ位置から見える。名前付きの関数の署名と同じく、引数を
+    // 登録した後に変換する。引数より先に変換すると、結果型が引数を観測できない。
+    let all_params = param_bindings.len() == e.params.len();
+    let ret = match &e.ret {
+        Some(t) => {
+            let outer = ctx.decls.lambda_result.replace(t.span());
+            let ty = ctx.annotation(t);
+            ctx.decls.lambda_result = outer;
+            let ty = ctx.solver.known(ty);
+            if all_params {
+                bind_result_locals(&ty, &param_bindings)
+            } else {
+                ty
+            }
+        }
+        // 注釈の無い結果型は、期待型の結果を採る（期待型の引数を指す番号は
+        // このラムダの局所へ移す）。本体の `return` はこの型への流れとして
+        // 義務が残るので、結果型を本体の型と等号で結ばない。
+        None => match expected
+            .as_ref()
+            .filter(|function| all_params && adoptable_lambda_position(ctx, &function.ret))
+        {
+            Some(function) => bind_result_locals(&function.ret, &param_bindings),
+            None => ctx.fresh_ty(),
+        },
+    };
     let old_annotation = std::mem::replace(
         &mut ctx.return_annotation,
         e.ret.as_ref().map(TypeExpr::span),
     );
     let old_owner = std::mem::replace(&mut ctx.return_owner, ReturnOwner::Lambda);
+    ctx.lambda_stack.push(e.id);
     let body = ctx.block_in(&e.body, effect.clone(), Some(ret.clone()));
+    ctx.lambda_stack.pop();
     ctx.return_owner = old_owner;
     ctx.return_annotation = old_annotation;
-    lambda_result(ctx, e, ret, effect, params, body)
+    let result = lambda_result(ctx, e, ret, effect, params, body, &param_bindings);
+    ctx.value_context = saved_context;
+    result
 }
 // 本体から戻った後の制約・AST の複製を、ラムダの各段の枠から分ける
-// （設計書 02-03「入れ子の深さ」）。
+// （設計書 02-03「Nesting depth」）。
 #[inline(never)]
 fn lambda_result(
     ctx: &mut Body<'_, '_>,
@@ -722,6 +2095,7 @@ fn lambda_result(
     effect: IEffect,
     params: Vec<ITy>,
     body: ITy,
+    param_bindings: &[BindingId],
 ) -> ITy {
     let end = body_end(&e.body);
     ctx.body_returns.insert(
@@ -750,6 +2124,30 @@ fn lambda_result(
         effect.clone()
     };
     ctx.lambda_effects.insert(e.id, exposed.clone());
+    // 本体の呼び出しを検査した時点ではラムダの宣言した潜在エフェクトが
+    // まだ無い。`uses` を書いたラムダは決まったここで、開いた範囲が宣言に
+    // 覆われるかを比べる。`uses` を書かないラムダの潜在エフェクトは本体から
+    // 推論して解いた後に決まるので、比べる検査を解く段の後まで残す
+    // （設計書 01-12「Lists, lambdas, conditionals, and match」のラムダの潜在エフェクト。
+    // Lean の `E_Lam` は本体を潜在エフェクトで型付け、注釈の無い潜在エフェクトは
+    // 推論で埋まる）。
+    let declared = e.uses.is_some();
+    let mut remaining = Vec::new();
+    for pending in std::mem::take(&mut ctx.pending_lambda_opens) {
+        if pending.lambda != e.id || !declared {
+            remaining.push(pending);
+            continue;
+        }
+        let covered = exposed.var.is_none()
+            && super::scoped_calls::open_effects_covered(&exposed.fixed, &pending.callee);
+        if !covered {
+            ctx.diagnostic(super::text::scope_admission_diagnostic(
+                &pending.effect_name,
+                pending.span,
+            ));
+        }
+    }
+    ctx.pending_lambda_opens = remaining;
     // 戻り値の変数は解決後に判定する。本体の走査はここですでに終わっている。
     if !always_block(&e.body) {
         let mut r = reason(e.body.span, ReasonKind::LambdaReturn);
@@ -763,11 +2161,42 @@ fn lambda_result(
     // Body は AST の寿命を持たず、後検査は本体全体を辿るため複製を残す。
     // 本体の走査中に後検査を移すと、制約の解決後に出す診断の順序が変わる。
     ctx.lambda_returns.push((e.body.clone(), ret.clone()));
+    // 関数値の型は、自分の引数を本体の局所ではなく `Bound` で指す。局所のまま
+    // 外へ流すと、呼び出し側の文脈に無い局所を義務や検査器が読む
+    // （設計書 02-05「Closing call result types」。Lean の `E_Lam` は `.fn names ps r ε` を返す）。
+    let count = params.len();
+    let (value_params, value_ret, value_effect) = if param_bindings.len() == count {
+        // 注釈の結果型は `solver.known` の変数を経て決まる。局所を数える前に
+        // 解いて、注釈の型そのものを写す。
+        let mut value_params = Vec::with_capacity(count);
+        for (index, param) in params.iter().enumerate() {
+            let resolved = ctx.solver.source_signature(param);
+            value_params.push(abstract_lambda_ty(&resolved, param_bindings, index));
+        }
+        let resolved_ret = ctx.solver.source_signature(&ret);
+        let value_ret = abstract_lambda_ty(&resolved_ret, param_bindings, count);
+        let mut failures = Vec::with_capacity(exposed.failures.len());
+        for failure in &exposed.failures {
+            let resolved = ctx.solver.zonk(failure);
+            failures.push(abstract_lambda_ty(&resolved, param_bindings, count));
+        }
+        (
+            value_params,
+            value_ret,
+            IEffect {
+                failures,
+                fixed: exposed.fixed.clone(),
+                var: exposed.var,
+            },
+        )
+    } else {
+        (params, ret, exposed)
+    };
     ITy::Fn(Box::new(IFnTy {
         contract: IContract::Known(e.params.iter().map(|p| p.name.text.clone()).collect()),
-        params,
-        ret,
-        effect: exposed,
+        params: value_params,
+        ret: value_ret,
+        effect: value_effect,
     }))
 }
 #[inline(never)]
@@ -800,16 +2229,39 @@ pub(super) fn block(ctx: &mut Body<'_, '_>, b: &Block) -> ITy {
             Stmt::Error(_) => result = ITy::Error,
         }
     }
+    if let Some(Stmt::Expr(expr)) = b.stmts.last()
+        && let Some(&binding) = ctx.refine_value_sources.get(&expr.span())
+    {
+        ctx.refine_value_sources.insert(b.span, binding);
+    }
     ctx.record_type(b.id, result.clone());
     result
 }
 #[inline(never)]
 pub(super) fn pattern(ctx: &mut Body<'_, '_>, p: &Pattern) -> ITy {
+    pattern_with_annotation(ctx, p, None)
+}
+/// 注釈を持つ束縛のパターン。注釈の型を渡すと、一番外側の変数の型をその型へ
+/// 生成の時点で結ぶ。注釈の変数を未束縛のまま残すと、優先度の高い戻り値の流れが
+/// 先に変数を返り値の型へ結び、注釈を契約として読む流れが行き先の篩へ抜ける。
+/// 受理を広げないため、注釈の型は生成の時点で確定させる（設計書 01-12「Refinement
+/// normal forms and constraint interpretation」）。
+fn pattern_with_annotation(ctx: &mut Body<'_, '_>, p: &Pattern, annotation: Option<&ITy>) -> ITy {
     let t = match p {
         Pattern::Var(p) => {
-            let t = ctx.fresh_ty();
+            let t = match annotation {
+                // 注釈を指す既知の型変数を作り、流れを解く前に型を確定させる。
+                // 注釈の流れの行き先と同じ変数を指すので、注釈の流れが型の誤りに
+                // なったときの印も変数の使い先へ伝わる。
+                Some(t) => ctx.solver.known(t.clone()),
+                None => ctx.fresh_ty(),
+            };
             if let Some(id) = ctx.decls.binding(p.id) {
                 ctx.locals.insert(id, t.clone());
+                ctx.push_value_context(ValueCtxEntry::Binding {
+                    binding: id,
+                    ty: t.clone(),
+                });
             }
             t
         }
@@ -1101,7 +2553,7 @@ pub(super) fn reachability(ctx: &mut Body<'_, '_>, b: &Block, ret: Option<ITy>) 
                     .build(),
             );
             // 同じ必ず抜ける文に由来する誤りは一度だけ報告する。後続文の子の
-            // ブロックは独立に検査するため、走査は続ける（設計書 01-06「必ず抜ける文」）。
+            // ブロックは独立に検査するため、走査は続ける（設計書 01-06「Terminating statements」）。
             reported = true;
         }
         if let Stmt::Expr(e) = s {
@@ -1125,7 +2577,7 @@ fn reach_if(ctx: &mut Body<'_, '_>, i: &IfExpr) {
         }
     }
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn reach_expr(ctx: &mut Body<'_, '_>, e: &Expr) {
     match e {
@@ -1233,7 +2685,7 @@ fn interp(ctx: &mut Body<'_, '_>, e: &InterpExpr) -> ITy {
 }
 
 /// 構文の妥当性は解析器が検査済み。型に依存する条件だけを閉じた集合にする
-/// （設計書 01-06「演算子の型付け」、01-12「文字列補間」）。
+/// （設計書 01-06「Operator typing」、01-12「String interpolation」）。
 fn format_set(format: &FormatSpec) -> TySet {
     match format.kind {
         FormatKind::D | FormatKind::B | FormatKind::O | FormatKind::X | FormatKind::UpperX => {
@@ -1260,23 +2712,121 @@ fn list(ctx: &mut Body<'_, '_>, e: &ListExpr) -> ITy {
         vec![elem.clone()],
         crate::types::builtin::RangeIndex::TOP,
     );
-    for item in &e.elems {
+    let user_module = is_user_module(ctx);
+    let list_node = e.id;
+    // 要素の義務の文脈は、リストの外の文脈とその要素自身の `Arg` の節だけにする。
+    // 前の要素の `Arg` を積むと、要素の数に比例して問い合わせの前提が増える
+    // （Lean の `E_List` の `ValsTys` も各要素を一つの要素型の下で検査する）。
+    let outer_context = ctx.value_context;
+    // 要素型は、要素の型の合流として決める（Lean の `.list t es` の `t` と
+    // `joinType`。設計書 02-05「Joining types with refinements」）。最初の要素の篩型へ決めると、
+    // 後の要素がそれを満たさず、篩の無い普通のリストを断ってしまう。
+    let join_context = value_context_id(ctx);
+    let mut join_sources = Vec::with_capacity(e.elems.len());
+    let mut element_types = Vec::with_capacity(e.elems.len());
+    let mut refined_element = false;
+    let mut valid_element = false;
+    let mut error_types = Vec::new();
+    let mut element_obligations = Vec::new();
+    for (position, item) in e.elems.iter().enumerate() {
+        ctx.value_context = outer_context;
         match item {
             ListElem::Expr(e) => {
                 let ty = ctx.expr(e);
-                ctx.solver.record_value(&elem, &ty);
-                flow(
-                    ctx,
-                    ty,
-                    elem.clone(),
-                    e,
-                    ReasonKind::ListElement,
-                    None,
-                    false,
-                );
+                // 診断済みの誤りの要素は、要素型を決める理由にしない。回復の途中で
+                // 未確定の型として合流へ入れると、後の使い方が要素型を決めて、
+                // 誤りの無い要素を誤りにする（tests/declarations.rs の回復の試験）。
+                let error_element = diagnosed_element(ctx, e)
+                    || ctx.solver.contains_error(&ty)
+                    || ctx.solver.diagnosed_cause(&ty).is_some()
+                    || has_error_at(ctx, e.span());
+                if error_element {
+                    error_types.push(ty.clone());
+                }
+                if !error_element {
+                    valid_element = true;
+                    refined_element |=
+                        ctx.solver.has_refinement_reachable(&ty) || ctx.solver.unresolved_type(&ty);
+                    element_types.push(ty.clone());
+                }
+                let slot_index = u32::try_from(position).ok();
+                // 値の式の要素だけを関係の型のスロットにする（設計書 02-05「Value terms and binding relations」）。
+                // 値の式でない要素も、リストの要素型への義務は同じ文脈で作る。
+                let candidate = (user_module && outer_context.is_some() && slot_index.is_some())
+                    .then(|| super::refine_value::value_candidate(ctx, e))
+                    .flatten();
+                if user_module
+                    && outer_context.is_some()
+                    && let Some(index) = slot_index
+                {
+                    ctx.push_value_context(ValueCtxEntry::Arg {
+                        call: list_node,
+                        index,
+                        ty: ty.clone(),
+                    });
+                }
+                if !error_element {
+                    join_sources.push(JoinSource {
+                        ty: ty.clone(),
+                        ctx: join_context,
+                        value: candidate.clone(),
+                        reason: reason(e.span(), ReasonKind::ListElement),
+                    });
+                }
+                if !error_element {
+                    let obligation = flow(
+                        ctx,
+                        ty,
+                        elem.clone(),
+                        e,
+                        ReasonKind::ListElement,
+                        None,
+                        false,
+                    );
+                    if user_module {
+                        element_obligations.push(obligation);
+                    }
+                    if user_module
+                        && let (Some(index), Some(candidate), Some(obligation)) =
+                            (slot_index, candidate, obligation)
+                    {
+                        ctx.push_slot_value(list_node, index, candidate, Some(obligation));
+                    }
+                }
             }
             ListElem::Spread(s) => {
+                if user_module {
+                    ctx.spread_lists.insert(list_node);
+                }
                 let ty = ctx.expr(&s.expr);
+                // 展開するリストの要素型も合流の出どころにする。要素型がまだ
+                // 分からないときは、下の `List` への流れが決める。
+                let element = spread_element_type(ctx, &ty).unwrap_or_else(|| ctx.fresh_ty());
+                let projected = ctx.fresh_ty();
+                ctx.add(Constraint::Base {
+                    from: ty.clone(),
+                    to: ITy::Con(
+                        TyCon::Builtin(B::LIST),
+                        vec![projected.clone()],
+                        crate::types::builtin::RangeIndex::TOP,
+                    ),
+                    reason: reason(s.expr.span(), ReasonKind::ListSpread),
+                });
+                {
+                    let error_element = ctx.solver.contains_error(&element)
+                        || ctx.solver.diagnosed_cause(&element).is_some()
+                        || has_error_at(ctx, s.expr.span());
+                    if !error_element {
+                        valid_element = true;
+                        refined_element |= ctx.solver.has_refinement_reachable(&element);
+                        join_sources.push(JoinSource {
+                            ty: projected,
+                            ctx: join_context,
+                            value: None,
+                            reason: reason(s.expr.span(), ReasonKind::ListSpread),
+                        });
+                    }
+                }
                 flow(
                     ctx,
                     ty,
@@ -1289,8 +2839,100 @@ fn list(ctx: &mut Body<'_, '_>, e: &ListExpr) -> ITy {
                 ctx.record_type(s.id, list.clone());
             }
         }
+        ctx.value_context = outer_context;
     }
+    // 要素が全て診断済みなら、要素型を誤りの型にして後の使い方から回復する。
+    // 空のリストは行き先の型に任せる（要素型を誤りの型にしない）。
+    if !valid_element && !e.elems.is_empty() {
+        // 要素が全て診断済みなら、要素の診断済みの型を要素型へ写して、後の
+        // 使い方の検査から回復する（基準の `record_value` と同じ扱い）。
+        for ty in &error_types {
+            ctx.solver.record_value(&elem, ty);
+        }
+    }
+    // 展開元も含む合流の出どころで比較する。通常の要素だけで判定すると、
+    // 一つの精密な要素と展開の基の型との合流を省いてしまう
+    // （設計書 02-05「Constraint generation」）。
+    let same_element = join_sources
+        .windows(2)
+        .all(|pair| matches!(pair, [left, right] if left.ty == right.ty));
+    if refined_element && !same_element {
+        push_list_join(ctx, list_node, &elem, join_sources);
+    } else {
+        // 第二相の合流は、関門の後で既存の要素の義務から集める。
+        // 篩の無い本体では保持の列を新しく確保しない（設計書 02-05「Determining refinement layers」）。
+        for ty in &element_types {
+            ctx.solver.record_value(&elem, ty);
+        }
+    }
+    // 空のリストにも明示要素型を選ぶ位置がある。入力の無い類も第二相へ渡し、
+    // 合成した束縛と共有しない正の位置だけで行き先を採る（設計書 02-05「Determining refinement layers」）。
+    if user_module && (e.elems.is_empty() || !element_obligations.is_empty()) {
+        ctx.list_elements.insert(list_node, element_obligations);
+    }
+    ctx.value_context = outer_context;
     list
+}
+
+/// 式の範囲の中に診断済みの誤りがあるか。誤りの要素を要素型の決定に使わず、
+/// 後の使い方から回復させる。
+fn has_error_at(ctx: &Body<'_, '_>, span: Span) -> bool {
+    ctx.diagnostics.iter().any(|diagnostic| {
+        diagnostic.is_error()
+            && diagnostic.primary.as_ref().is_some_and(|label| {
+                label.span.file == span.file
+                    && label.span.start >= span.start
+                    && label.span.end <= span.end
+            })
+    })
+}
+
+/// 要素が診断済みの誤りか。`SourceLocation.here` の `Expr::Error` と、
+/// 関数でない値（リテラルなど）を呼ぶ形（E0403）を、合流の出どころにしない。
+fn diagnosed_element(ctx: &Body<'_, '_>, e: &Expr) -> bool {
+    match e {
+        Expr::Error(_) => true,
+        Expr::Paren(paren) => diagnosed_element(ctx, &paren.inner),
+        Expr::Call(call) => matches!(ctx.expr_types.get(call.callee.id()), Some(ITy::Con(..))),
+        Expr::Lit(_)
+        | Expr::Unit(_)
+        | Expr::Interp(_)
+        | Expr::Name(_)
+        | Expr::List(_)
+        | Expr::Record(_)
+        | Expr::Binary(_)
+        | Expr::Unary(_)
+        | Expr::Pipe(_)
+        | Expr::If(_)
+        | Expr::Match(_)
+        | Expr::Lambda(_)
+        | Expr::Return(_)
+        | Expr::Try(_)
+        | Expr::Block(_)
+        | Expr::Lazy(_)
+        | Expr::With(_)
+        | Expr::Handle(_)
+        | Expr::Resume(_) => false,
+    }
+}
+
+/// 展開するリストの型から要素型を取り出す。篩は基の `List` を見る。
+fn spread_element_type(ctx: &Body<'_, '_>, ty: &ITy) -> Option<ITy> {
+    let mut core = ctx.solver.zonk(ty);
+    while let ITy::Refined(refined) = core {
+        core = refined.base.clone();
+    }
+    match core {
+        ITy::Con(TyCon::Builtin(B::LIST), args, _) if args.len() == 1 => args.into_iter().next(),
+        ITy::Var(_)
+        | ITy::Con(..)
+        | ITy::Fn(_)
+        | ITy::Param(_)
+        | ITy::App(..)
+        | ITy::Rigid { .. }
+        | ITy::Error
+        | ITy::Refined(_) => None,
+    }
 }
 
 #[inline(never)]
@@ -1307,7 +2949,7 @@ fn unary(ctx: &mut Body<'_, '_>, e: &UnaryExpr) -> ITy {
         )
     {
         let ty = literal(ctx, e.id, e.span, &l.lit, true);
-        // 符号を含めて読んだ MIN を、正のリテラルとして再び検査しない（設計書 02-05「制約の生成」）。
+        // 符号を含めて読んだ MIN を、正のリテラルとして再び検査しない（設計書 02-05「Constraint generation」）。
         ctx.record_type(l.id, ty.clone());
         let positive = match ctx.decls.out.lit_values.get(e.id) {
             Some(ConstValue::Integer(n)) => n.checked_neg().map(ConstValue::Integer),
@@ -1328,15 +2970,21 @@ fn unary(ctx: &mut Body<'_, '_>, e: &UnaryExpr) -> ITy {
         let t = ctx.expr(&e.operand);
         ctx.operand_types.insert(e.id, t.clone());
         if e.op == UnOp::Not {
-            equal(
-                ctx,
-                basic(B::BOOLEAN),
-                t,
+            // 論理の被演算子も基の型で検査する。篩の付いた Boolean を
+            // そのまま Boolean と比べると、述語を確かめずに型を狭めてしまう。
+            let base = ctx.fresh_ty();
+            let r = reason(
                 e.operand.span(),
                 ReasonKind::Logic {
                     op: OpName::Un(e.op),
                 },
             );
+            ctx.add(Constraint::Base {
+                from: t,
+                to: base.clone(),
+                reason: r.clone(),
+            });
+            equal(ctx, basic(B::BOOLEAN), base, e.operand.span(), r.kind);
             basic(B::BOOLEAN)
         } else {
             ctx.add(Constraint::OneOf {
@@ -1349,9 +2997,36 @@ fn unary(ctx: &mut Body<'_, '_>, e: &UnaryExpr) -> ITy {
                     },
                 ),
             });
-            t
+            let base = ctx.fresh_ty();
+            ctx.add(Constraint::Base {
+                from: t.clone(),
+                to: base.clone(),
+                reason: reason(
+                    e.span,
+                    ReasonKind::Operator {
+                        op: OpName::Un(e.op),
+                    },
+                ),
+            });
+            defer_negate_relation(ctx, e, base.clone(), t);
+            base
         }
     }
+}
+
+fn base_result(ctx: &mut Body<'_, '_>, operand: &ITy, e: &BinaryExpr) -> ITy {
+    let base = ctx.fresh_ty();
+    ctx.add(Constraint::Base {
+        from: operand.clone(),
+        to: base.clone(),
+        reason: reason(
+            e.lhs.span(),
+            ReasonKind::Operands {
+                op: OpName::Bin(e.op),
+            },
+        ),
+    });
+    base
 }
 
 #[inline(never)]
@@ -1359,39 +3034,230 @@ fn pipe(ctx: &mut Body<'_, '_>, p: &PipeExpr) -> ITy {
     if let Expr::Call(c) = p.rhs.as_ref()
         && !c.args.iter().any(|a| a.placeholder().is_some())
     {
+        // パイプの内側の呼び出しは `ctx.expr` を通らないので、位置をここで記録する。
+        // 結果型を外へ出せない呼び出しの断りを、位置つきで出せるようにする。
+        ctx.expr_spans.insert(c.id, c.span);
         let ty = call(ctx, c, Some(&p.lhs));
         ctx.record_type(c.id, ty.clone());
         ty
     } else {
         let callee = ctx.expr(&p.rhs);
+        if let Expr::Call(call) = p.rhs.as_ref()
+            && ctx.solver.records_layers()
+        {
+            ctx.solver.layer_state().mark_immediate_pipe(call);
+        }
         let arg = ctx.expr(&p.lhs);
-        apply(ctx, callee, vec![(arg, p.lhs.as_ref())], p.span, None)
+        apply(ctx, p.id, callee, vec![(arg, p.lhs.as_ref())], p.span, None)
     }
+}
+
+/// 生成の時点で欄の型が確定しているか。型引数を持たない型だけを確定とみなす
+/// （型引数を持つ型は、解いてから欄の型を具体化する）。
+#[inline(never)]
+fn facts_ready(scrutinee: &ITy) -> bool {
+    match scrutinee {
+        ITy::Con(_, args, _) => args.is_empty(),
+        ITy::Refined(refined) => match &refined.base {
+            ITy::Con(_, args, _) => args.is_empty(),
+            ITy::Var(_)
+            | ITy::Refined(_)
+            | ITy::Fn(_)
+            | ITy::Param(_)
+            | ITy::App(..)
+            | ITy::Rigid { .. }
+            | ITy::Error => false,
+        },
+        ITy::Var(_)
+        | ITy::Fn(_)
+        | ITy::Param(_)
+        | ITy::App(..)
+        | ITy::Rigid { .. }
+        | ITy::Error => false,
+    }
+}
+
+/// 照合する値のスロットと腕の事実を作るか。
+///
+/// 対象の型が sort を持たず、腕のパターンも試験を作らないときは、Lean の
+/// `scrutObs` が `none` になるのと同じく事実が無い。対象の型に頂上の篩が無い
+/// match では、対象のスロットを読む義務が無いので事実も作らない（確保を増やさない）。
+#[inline(never)]
+fn match_needs_slot(scrutinee: &ITy, e: &MatchExpr) -> bool {
+    if !e.arms.iter().any(|arm| {
+        arm.patterns
+            .iter()
+            .any(super::refine_ctx::pattern_yields_arm_test)
+    }) {
+        return false;
+    }
+    // ここで型を辿らない（深い型の複製を増やさない）。sort を持つと分かる形と、
+    // 解けば sort を持ちうる型変数だけを対象にする。
+    // 対象の型に頂上の篩が無い match（篩を書かないデータ・数値・リストの照合）は、
+    // 対象のスロットを読む義務が無いので、腕の事実も節も作らない。Lean の
+    // `E_Match` は対象を文脈へ足すが、処理系では義務の文脈に増やすだけで受理に
+    // 使われない。篩を書かないプログラムの確保を増やさないための省略である。
+    match scrutinee {
+        ITy::Var(_) => true,
+        ITy::Refined(refined) => {
+            matches!(refined.base, ITy::Var(_)) || super::refine_ctx::slot_sort(scrutinee).is_some()
+        }
+        ITy::Con(..)
+        | ITy::Fn(_)
+        | ITy::Param(_)
+        | ITy::App(..)
+        | ITy::Rigid { .. }
+        | ITy::Error => false,
+    }
+}
+
+/// 欄の関係を作りうる腕（単一の選択肢で根が構成子）を持つか。
+#[inline(never)]
+fn match_field_capable(e: &MatchExpr) -> bool {
+    e.arms.iter().any(|arm| {
+        matches!(
+            arm.patterns.as_slice(),
+            [Pattern::Ctor(_) | Pattern::Record(_)]
+        )
+    })
+}
+
+/// 照合する値のスロットを値の文脈へ積む。深い match の入れ子で `match_expr` の
+/// 枠を大きくしないよう、別の関数へ出す。
+#[inline(never)]
+fn open_scrutinee_slot(
+    ctx: &mut Body<'_, '_>,
+    e: &MatchExpr,
+    scrutinee: &ITy,
+) -> Option<ValueCtxId> {
+    if !match_needs_slot(scrutinee, e) {
+        return None;
+    }
+    let field_capable = match_field_capable(e);
+    Some(ctx.push_value_context(ValueCtxEntry::Arg {
+        call: e.id,
+        index: 0,
+        ty: super::refine_ctx::observation_type(scrutinee, field_capable),
+    }))
+}
+
+/// 腕の構成子・欄・前の腕の除外の事実を積む（Lean の `HasArmsQ`）。型が解けるまで
+/// 述語を決めないときは仮の節を置き、`finish_refine_obligations` が置き換える。
+#[inline(never)]
+fn push_arm_facts(
+    ctx: &mut Body<'_, '_>,
+    match_id: NodeId,
+    scrutinee_context: ValueCtxId,
+    patterns: &[Pattern],
+    ready: bool,
+) {
+    let scrutinee = Term::Var(TermVar::ArgSlot {
+        call: match_id,
+        index: 0,
+    });
+    if ready {
+        let facts = super::refine_ctx::arm_facts_with_tests(ctx, &scrutinee, patterns, &[]);
+        if !facts.is_empty() {
+            let pred = crate::types::refine::and_of_conjuncts(facts);
+            ctx.push_value_context(ValueCtxEntry::Fact(pred));
+        }
+        return;
+    }
+    // 経路の事実も欄の事実も作れない腕（変数・ワイルドカード・要素の無い
+    // リストの残りだけの形）は、仮の節も作らない（確保を増やさない）。
+    let field_pattern = match patterns {
+        [pattern @ (Pattern::Ctor(_) | Pattern::Record(_))] => Some(pattern.clone()),
+        _ => None,
+    };
+    let (matched_facts, _) = super::refine_ctx::arm_path_facts(ctx, &scrutinee, patterns, &[]);
+    if field_pattern.is_none() && matched_facts.is_empty() {
+        return;
+    }
+    let context = ctx.push_value_context(ValueCtxEntry::Fact(Pred::True));
+    // 欄の事実はパターンの型の経路を読む。単一の選択肢で根が構成子のときだけ
+    // 写しを持ち、リストや変数の深いパターンを写さない。
+    ctx.pending_arm_facts
+        .push(super::refine_ctx::PendingArmFact {
+            context,
+            scrutinee_context,
+            scrutinee,
+            field_pattern,
+            matched_facts,
+        });
 }
 
 #[inline(never)]
 fn match_expr(ctx: &mut Body<'_, '_>, e: &MatchExpr) -> ITy {
     let scrutinee = ctx.expr(&e.scrutinee);
-    let result = ctx.fresh_ty();
-    for arm in &e.arms {
+    let result = expected_branch_result(ctx, e.id);
+    let mut sources = Vec::with_capacity(e.arms.len());
+    // 合流の含意は、腕のパターンの事実を積む前の文脈で判定する。
+    let join_context = value_context_id(ctx);
+    let saved_context = ctx.value_context;
+    // 照合する値のスロット。Lean の `.matchE` が対象を新しい値へ束縛することに
+    // 当たり、外側の局所とは同一視しない。事実を作らない match（変数・ワイルド
+    // カードだけの腕）では節を作らない（篩を書かないプログラムの確保を増やさない）。
+    let slot = open_scrutinee_slot(ctx, e, &scrutinee);
+    // 型引数を持たない型（data・record・基の型）は、生成の時点で欄の型が
+    // 確定している。型引数を持つ型と型変数は、解いた後まで述語を待つ。
+    // どちらも型を辿る判定にしない（深い型の複製を増やさない）。
+    let facts_ready = facts_ready(&scrutinee);
+    // 除外の事実は欄の関係と組み合わせてだけ使われる。欄の関係を作らない match で
+    // 腕の数に比例して積まない（Lean の `excludedTests` は受理を変えない）。
+    let field_capable = match_field_capable(e);
+    // 前のガードの無い腕の除外の事実（Lean の `excludedTests`）。腕ごとに事実の
+    // 列を写さず、前の腕の除外の節を親とする鎖に一つずつ積む。腕の数に対して
+    // 二乗で積まないための形である。
+    let slot_value = Term::Var(TermVar::ArgSlot {
+        call: e.id,
+        index: 0,
+    });
+    let mut exclusion_context: Option<ValueCtxId> = None;
+    for (arm_index, arm) in e.arms.iter().enumerate() {
+        // 前の腕の除外の鎖の下で読む。腕の束縛と事実は外へ残さない。
+        ctx.value_context = exclusion_context.or(slot).or(saved_context);
         for p in &arm.patterns {
-            let t = ctx.pattern(p);
+            let t = pattern_against(ctx, p, &scrutinee);
             ctx.solver.record_value(&t, &scrutinee);
-            equal(ctx, scrutinee.clone(), t, p.span(), ReasonKind::Pattern);
         }
         if arm.patterns.len() > 1 {
             super::pattern_ext::alternatives(ctx, arm);
+        }
+        // 腕の構成子・欄・前の腕の除外の事実。型が解けるまで述語を決めないので、
+        // 仮の節を置き、`finish_refine_obligations` が確定した型から作る。
+        if let Some(scrutinee_context) = slot {
+            push_arm_facts(ctx, e.id, scrutinee_context, &arm.patterns, facts_ready);
         }
         if let Some(g) = &arm.guard {
             super::pattern_ext::guard(ctx, g);
         }
         let t = ctx.block(&arm.body);
-        ctx.add(Constraint::Flow {
-            from: t,
-            to: result.clone(),
-            reason: reason(arm.body.span, ReasonKind::MatchArms),
+        let value = block_value_candidate(ctx, &arm.body);
+        let arm_reason = reason(arm.body.span, ReasonKind::MatchArms);
+        // 腕の合流の出どころを記録する（Lean の `E_Match` と `inferArmsFuel` の
+        // `joinType`、第7.2.6節）。
+        sources.push(JoinSource {
+            ty: t.clone(),
+            ctx: join_context,
+            value: value.clone(),
+            reason: arm_reason.clone(),
         });
+        flow_with_reason_value(ctx, t, result.clone(), arm_reason, value);
+        // 次の腕は、前の腕の除外の鎖の下で読む。腕の束縛と事実は外へ残さない。
+        ctx.value_context = exclusion_context.or(slot).or(saved_context);
+        // 最後の腕の除外は、後の腕が無いので作らない。
+        if arm.guard.is_none()
+            && slot.is_some()
+            && field_capable
+            && arm_index.saturating_add(1) < e.arms.len()
+            && let Some(pred) =
+                super::refine_ctx::excluded_arm_pred(ctx, &slot_value, &arm.patterns)
+        {
+            exclusion_context = Some(ctx.push_value_context(ValueCtxEntry::Fact(pred)));
+        }
     }
+    ctx.value_context = saved_context;
+    push_join(ctx, &result, sources);
     ctx.matches.push((
         super::context::MatchInfo {
             arms: e
@@ -1403,6 +3269,7 @@ fn match_expr(ctx: &mut Body<'_, '_>, e: &MatchExpr) -> ITy {
                 })
                 .collect(),
             scrutinee: e.scrutinee.span(),
+            span: e.span,
         },
         scrutinee,
     ));
@@ -1411,14 +3278,38 @@ fn match_expr(ctx: &mut Body<'_, '_>, e: &MatchExpr) -> ITy {
 
 #[inline(never)]
 fn return_expr(ctx: &mut Body<'_, '_>, e: &ReturnExpr) -> ITy {
+    let destination = ctx.ret.clone();
+    mark_expected_call(ctx, &e.value, destination.as_ref());
     let t = ctx.expr(&e.value);
     if let Some(ret) = ctx.ret.clone() {
+        // 注釈の無い戻りは、値の関係を外へ出さず基の型で流す。関係を流すと、
+        // ラムダの期待型（`E_Lam` の注釈の無い結果）が基の型のときに関数型の
+        // 等号の検査へ当たり、受理が狭くなる。
+        let from = if ctx.return_annotation.is_none() {
+            let result = ctx.fresh_ty();
+            ctx.add(Constraint::Base {
+                from: t.clone(),
+                to: result.clone(),
+                reason: {
+                    let mut r = reason(e.value.span(), ReasonKind::Return);
+                    // 芯の射影も元の return の流れと同じ優先度・値の位置に置く。
+                    r.priority = Priority::Declared;
+                    r
+                },
+            });
+            result
+        } else {
+            t.clone()
+        };
         if ctx.return_annotation.is_none() {
-            ctx.solver.record_value(&ret, &t);
+            // 診断済みの値の由来は、層の消去の中間変数で隠さない。
+            // 部分的に誤った関数値へ後の注釈が流れても、二次の不一致を作らない。
+            let value = ctx.solver.return_value_source(&t, &from);
+            ctx.solver.record_value(&ret, value);
         }
-        flow(
+        flow_value(
             ctx,
-            t,
+            from,
             ret,
             &e.value,
             ReasonKind::Return,
@@ -1429,8 +3320,61 @@ fn return_expr(ctx: &mut Body<'_, '_>, e: &ReturnExpr) -> ITy {
     ctx.fresh_ty()
 }
 
+/// 照合する値の型 `expected` に合わせてパターンを型付ける（Lean の `PatTy` の
+/// `P_Refined` と `P_Con`）。
+///
+/// 変数は対象と層を共有し、それ以外は Base により頂上の篩だけを除く。
+/// 欄や要素の篩は、第二相で型引数とパターンの再帰へ残す（`P_Refined`）。
+fn pattern_against(ctx: &mut Body<'_, '_>, p: &Pattern, expected: &ITy) -> ITy {
+    match p {
+        Pattern::Ctor(p) => {
+            let t = ctor_pattern_with(ctx, p, Some(expected));
+            ctx.record_type(p.id, t.clone());
+            t
+        }
+        Pattern::Var(_) | Pattern::Wildcard(_) => {
+            let t = ctx.pattern(p);
+            equal(
+                ctx,
+                expected.clone(),
+                t.clone(),
+                p.span(),
+                ReasonKind::Pattern,
+            );
+            t
+        }
+        Pattern::Unit(_) | Pattern::Lit(_) | Pattern::Range(_) => {
+            let t = ctx.pattern(p);
+            // 固定の型を持つパターンは、期待する型が後で篩型と決まっても、頂上の
+            // 篩を落とした基の型と比べる（Lean の `P_Refined`）。
+            ctx.add(Constraint::Base {
+                from: expected.clone(),
+                to: t.clone(),
+                reason: reason(p.span(), ReasonKind::Pattern),
+            });
+            t
+        }
+        Pattern::Record(_) | Pattern::List(_) | Pattern::Error(_) => {
+            let t = ctx.pattern(p);
+            ctx.add(Constraint::Base {
+                from: expected.clone(),
+                to: t.clone(),
+                reason: reason(p.span(), ReasonKind::Pattern),
+            });
+            t
+        }
+    }
+}
+
 #[inline(never)]
 fn ctor_pattern(ctx: &mut Body<'_, '_>, p: &CtorPat) -> ITy {
+    ctor_pattern_with(ctx, p, None)
+}
+
+/// 構成子のパターン。期待する型があるときは、先に構成子の結果の型を期待する型へ
+/// 合わせてから引数のパターンを型付ける（Lean の `P_Con` の `Ty.subst ts []`）。
+#[inline(never)]
+fn ctor_pattern_with(ctx: &mut Body<'_, '_>, p: &CtorPat, expected: Option<&ITy>) -> ITy {
     let Some(id) = ctx.decls.reference(p.id) else {
         return ITy::Error;
     };
@@ -1441,13 +3385,43 @@ fn ctor_pattern(ctx: &mut Body<'_, '_>, p: &CtorPat) -> ITy {
     {
         return invalid_ctor_pattern(ctx, p, params.len(), ret);
     }
+    if let Some(expected) = expected {
+        ctx.add(Constraint::Base {
+            from: expected.clone(),
+            to: ret.clone(),
+            reason: reason(p.span, ReasonKind::Pattern),
+        });
+    }
     for (arg, t) in p.args.iter().zip(params) {
-        let a = ctx.pattern(arg);
+        let a = match &expected {
+            // 入れ子の構成子のパターンは、`pattern_against` の枠を重ねずに直接
+            // 再帰する（深いパターンで処理系のスタックを余分に使わない。
+            // 設計書 02-01「Function calls and the language implementation stack」）。
+            Some(_) => match arg {
+                Pattern::Ctor(inner) => {
+                    let a = ctor_pattern_with(ctx, inner, Some(&t));
+                    ctx.record_type(inner.id, a.clone());
+                    a
+                }
+                Pattern::Unit(_)
+                | Pattern::Var(_)
+                | Pattern::Wildcard(_)
+                | Pattern::Lit(_)
+                | Pattern::Record(_)
+                | Pattern::Range(_)
+                | Pattern::List(_)
+                | Pattern::Error(_) => pattern_against(ctx, arg, &t),
+            },
+            None => ctx.pattern(arg),
+        };
         ctx.solver.record_value(&a, &t);
-        equal(ctx, t, a, arg.span(), ReasonKind::Pattern);
+        if expected.is_none() {
+            equal(ctx, t, a, arg.span(), ReasonKind::Pattern);
+        }
     }
     ret
 }
+
 #[inline(never)]
 fn invalid_ctor_pattern(ctx: &mut Body<'_, '_>, p: &CtorPat, count: usize, ret: ITy) -> ITy {
     if matches!(ret, ITy::Error) {
@@ -1507,11 +3481,23 @@ fn bind_stmt(ctx: &mut Body<'_, '_>, bind: &BindStmt) {
         return;
     }
     let annotation = bind.ty.as_ref().map(|ann| ctx.annotation(ann));
+    mark_expected_call(ctx, &bind.value, annotation.as_ref());
     let t = ctx.expr(&bind.value);
+    // 注釈の無い通常名の束縛で、右辺が値の式なら、確定した右辺の型と値の項から
+    // 関係の型を補完する（Lean の `S.LetBindingSource.completeLetType`、
+    // 設計書 02-05「Value terms and binding relations」）。由来は AST の注釈の有無とパターンの形で決め、
+    // 推論した後の型から注釈の有無を推し量らない。候補は左辺の変数を文脈へ積む前に
+    // 取る（shadow の右辺が外側の束縛を指す）。
+    let binding_candidate =
+        if bind.ty.is_none() && matches!(bind.pattern, Pattern::Var(_)) && is_user_module(ctx) {
+            super::refine_value::value_candidate(ctx, &bind.value)
+        } else {
+            None
+        };
     let target = if let Some(ann) = &bind.ty {
         let annotation = annotation.unwrap_or(ITy::Error);
         let a = ctx.solver.known(annotation);
-        flow(
+        flow_value(
             ctx,
             t.clone(),
             a.clone(),
@@ -1524,16 +3510,82 @@ fn bind_stmt(ctx: &mut Body<'_, '_>, bind: &BindStmt) {
     } else {
         t.clone()
     };
-    let p = ctx.pattern(&bind.pattern);
-    ctx.solver
-        .record_binding(&p, &t, bind.ty.as_ref().map(|_| &target));
-    equal(
-        ctx,
-        target.clone(),
-        p,
-        bind.pattern.span(),
-        ReasonKind::Pattern,
-    );
+    let annotated = bind.ty.is_some();
+    let p = if annotated {
+        // 注釈を持つ束縛の変数は、パターンの生成の時点で注釈の型へ結ぶ。
+        // 未束縛の変数のまま流れを解くと、戻り値の流れが先に変数を返り値の型へ
+        // 結び、注釈の型を契約として扱う流れが行き先の篩型へ抜ける（設計書 02-05「Destination-driven type arguments and element types」）。
+        pattern_with_annotation(ctx, &bind.pattern, Some(&target))
+    } else {
+        // 注釈の無い束縛の分解のパターンも、照合する値の型の頂上の篩を落として
+        // 型付ける（Lean の `PatTy.P_Refined`。設計書 02-05「Branch and matching facts」）。比較は
+        // `pattern_against` が積むので、下の等号は注釈を持つ束縛だけに使う。
+        pattern_against(ctx, &bind.pattern, &target)
+    };
+    if bind.ty.is_none()
+        && ity_has_range_variable(&target)
+        && let crate::syntax::ast::Pattern::Var(variable) = &bind.pattern
+        && let Some(id) = ctx.decls.binding(variable.id)
+    {
+        ctx.locals.insert(id, target.clone());
+        ctx.record_type(variable.id, target.clone());
+    }
+    // `_` の束縛は利用者に見える名前を持たない。値の由来を記録しても、
+    // この束縛を読む診断が無いので、記録の写しだけが残る。
+    if !matches!(bind.pattern, Pattern::Wildcard(_)) {
+        ctx.solver
+            .record_binding(&p, &t, bind.ty.as_ref().map(|_| &target));
+    }
+    if annotated {
+        equal(
+            ctx,
+            target.clone(),
+            p,
+            bind.pattern.span(),
+            ReasonKind::Pattern,
+        );
+    }
     ctx.record_type(bind.id, target.clone());
-    ctx.bindings.push((bind.pattern.clone(), target));
+    if let Some(candidate) = binding_candidate
+        && let Pattern::Var(variable) = &bind.pattern
+        && let Some(binding) = ctx.decls.binding(variable.id)
+    {
+        let local = ctx
+            .locals
+            .get(binding)
+            .cloned()
+            .unwrap_or_else(|| t.clone());
+        ctx.push_binding_value(super::context::BindingValue {
+            node: bind.id,
+            binding,
+            span: bind.value.span(),
+            candidate,
+            seed: t,
+            local,
+            context: ctx.value_context,
+        });
+    }
+    // 名前だけの束縛は必ず照合するので、網羅性の後検査と判定の木への変換の対象に
+    // ならない。分解するパターンだけを積み、束縛ごとの表を大きくしない。
+    if !matches!(bind.pattern, Pattern::Var(_) | Pattern::Wildcard(_)) {
+        ctx.bindings.push((bind.pattern.clone(), target, bind.span));
+    }
+}
+
+fn ity_has_range_variable(ty: &ITy) -> bool {
+    match ty {
+        ITy::Con(_, args, index) => {
+            index.variable().is_some()
+                || index.clause_variable().is_some()
+                || args.iter().any(ity_has_range_variable)
+        }
+        ITy::Refined(refined) => ity_has_range_variable(&refined.base),
+        ITy::Fn(function) => {
+            function.params.iter().any(ity_has_range_variable)
+                || ity_has_range_variable(&function.ret)
+                || function.effect.failures.iter().any(ity_has_range_variable)
+        }
+        ITy::App(_, args) => args.iter().any(ity_has_range_variable),
+        ITy::Var(_) | ITy::Param(_) | ITy::Rigid { .. } | ITy::Error => false,
+    }
 }

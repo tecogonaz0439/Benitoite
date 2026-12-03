@@ -1,4 +1,4 @@
-//! 型付きの外部呼び出しの具体化（設計書 03-10「実行」）。
+//! 型付きの外部呼び出しの具体化（設計書 03-10「Execution」）。
 //! 文字列と Bytes はヒープから借り、リストの引数と戻り値は型付きの並びで所有する。
 
 use super::runtime::CallLimits;
@@ -22,7 +22,7 @@ enum TypedArg<'a> {
 }
 
 // Bytes は借用、List[Byte] は所有して、同じ &[u8] の具体化を使う。
-// 数のリストも所有し、呼び出しまで型付きの並びを保つ（設計書 03-10「実行」）。
+// 数のリストも所有し、呼び出しまで型付きの並びを保つ（設計書 03-10「Execution」）。
 enum PreparedArg<'a> {
     Int(i64),
     Float(f64),
@@ -114,7 +114,7 @@ macro_rules! dispatch {
     };
 }
 // 3 引数では数のリストを具体化せず、型の組による実行ファイルの増大を抑える
-// （設計書 03-10「実行」）。
+// （設計書 03-10「Execution」）。
 macro_rules! dispatch_three {
     ($cx:tt [$($t:ty : $v:ident),*]) => { leaf!($cx [$($t : $v),*]) };
     ($cx:tt [$($t:ty : $v:ident),*] $a:ident $($rest:ident)*) => {
@@ -199,7 +199,7 @@ pub(super) fn prepare<'a, 'e>(
 }
 
 // 動的な値を要素ごとに作らず、カーソルから型付きの並びへ直接詰める。
-// 明示の走査によりリストの長さで Rust のスタックを増やさない（設計書 03-10「実行」）。
+// 明示の走査によりリストの長さで Rust のスタックを増やさない（設計書 03-10「Execution」）。
 fn collect_list<'e, T>(
     ctx: &NoGcCtx<'e>,
     value: Value<'e>,
@@ -226,7 +226,7 @@ pub(super) fn call(
 ) -> Result<TypedOut, CallError> {
     let result = shape.result;
     // 引数は 6^0 + 6^1 + 6^2 + 4^3 = 107 通り、戻り値は 6 通りなので
-    // マクロは計 642 通りを具体化する。Bytes と List[Byte] は共有する（設計書 03-10「実行」）。
+    // マクロは計 642 通りを具体化する。Bytes と List[Byte] は共有する（設計書 03-10「Execution」）。
     match params.0.as_slice() {
         [] => dispatch!((store, func, result) []),
         [a] => {
@@ -277,7 +277,7 @@ pub(super) fn into_value<'e>(
 }
 
 // 要素数を先に検査し、型付きの戻り値から葉へ直接変換して中間の Vec<Value> を省く
-// （設計書 02-09「外部の関数の実行」）。
+// （設計書 02-09「Executing external functions」）。
 fn into_list<'e, T>(
     ctx: &NoGcCtx<'e>,
     spec: &ExternalSpec,

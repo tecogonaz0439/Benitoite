@@ -1,0 +1,9 @@
+effect E
+  function op(x: Integer{v | 0 < v}) -> Unit
+end effect
+function bad() -> Unit uses E
+  0 |> op
+end function
+function main() -> Unit
+  ()
+end function

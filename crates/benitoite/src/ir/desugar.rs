@@ -1,5 +1,5 @@
 //! 型検査済みの AST を値と計算に分けたコア IR に移す
-//! （設計書 02-06「脱糖」、01-12「表層からの脱糖」「初回リリース版の拡張」）。
+//! （設計書 02-06「Desugaring」、01-12「Desugaring from the surface language」「First-release extensions」）。
 
 use std::collections::BTreeMap;
 
@@ -27,10 +27,11 @@ mod die_tests;
 mod effects;
 mod exprs;
 mod patterns;
+mod refinement_check;
 #[cfg(test)]
 mod tests;
 
-/// 型検査を通ったプログラムをコア IR に移す（02-06「脱糖」、01-12「表層からの脱糖」「初回リリース版の拡張」）。
+/// 型検査を通ったプログラムをコア IR に移す（02-06「Desugaring」、01-12「Desugaring from the surface language」「First-release extensions」）。
 /// 定義の並びは、モジュールの ID の順、モジュールの中では宣言の順とする。
 /// `Program::main` は `types.main` から写す（`require_main` が偽の検査では `None`）。
 pub fn desugar(
@@ -79,7 +80,7 @@ fn returned(v: CoreVal) -> Comp {
         kind: CompKind::Return(v),
     }
 }
-/// 01-12「名前とリテラル」の `()` の行と「ブロック」の空のブロックの行。
+/// 01-12「Names and literals」の `()` の行と 01-12「Blocks」の空のブロックの行。
 fn unit(origin: Span) -> Comp {
     returned(value(
         ValKind::Const(Const::Unit),
@@ -125,7 +126,7 @@ fn app(
 }
 
 /// 子の計算を新しい変数に束縛する。続きを別に作り、書いた順を `finish` で復元する
-/// （設計書 01-12「呼び出し」「演算子」「ブロック」）。
+/// （設計書 01-12「Calls」「Operators」「Blocks」）。
 fn bind(
     state: &mut State<'_>,
     bound: Comp,
@@ -167,7 +168,7 @@ fn constant(c: &ConstValue) -> Result<Const, InternalError> {
 }
 
 // 解放が残る with の本体も関数の結果になるので、末尾と結果を区別する
-// （設計書 01-08「末尾呼び出し」、01-12「関数の境界と `escape`：途中の `return` と `try`」）。
+// （設計書 01-08「Tail calls」、01-12「Function boundaries and `escape`: mid-body `return` and `try`」）。
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Position {
     Tail,
@@ -190,6 +191,17 @@ struct State<'a> {
     impl_constraints: usize,
     impl_head: bool,
     conts: Vec<(ContVar, Ty)>,
+    /// 脱糖中の定義の範囲パラメータの種類。呼び出しの列で署名を具体化する。
+    range_kinds: Vec<crate::types::scope::Kind>,
+    /// 脱糖中の関数の宣言のノード。範囲パラメータの名前を引き、篩の検査の期待型を診断と
+    /// 同じ名前で表示する（設計書 03-06「Refinement」）。関数でない定義は持たない。
+    range_owner: Option<NodeId>,
+    /// 名前の式と呼び出しのたびに照合する `Benitoite.Refinement.check` の束縛。完全名の
+    /// 文字列での検索を式ごとに繰り返さないよう、定義の脱糖を始めるときに一度だけ引く。
+    refinement_check_binding: Option<BindingId>,
+    /// 呼び出し先が `Benitoite.Failure.raise` かを照合する標準の束縛。上と同じく、定義の
+    /// 脱糖を始めるときに一度だけ引く。
+    failure_raise_binding: Option<BindingId>,
 }
 
 impl<'a> State<'a> {
@@ -214,6 +226,10 @@ impl<'a> State<'a> {
             impl_constraints: 0,
             impl_head: false,
             conts: vec![],
+            range_kinds: Vec::new(),
+            range_owner: None,
+            refinement_check_binding: resolved.stdlib("Benitoite.Refinement.check"),
+            failure_raise_binding: resolved.stdlib("Benitoite.Failure.raise"),
         }
     }
     fn ty(&self, node: NodeId) -> Result<Ty, InternalError> {
@@ -221,6 +237,7 @@ impl<'a> State<'a> {
             .expr_types
             .get(node)
             .cloned()
+            .map(|ty| ty.erase_refinements())
             .ok_or_else(|| error(format!("missing expr_types for {node:?}")))
     }
     fn result_ty(&self, node: NodeId, position: Position) -> Result<Ty, InternalError> {
@@ -258,6 +275,9 @@ impl<'a> State<'a> {
             .get(id)
             .ok_or_else(|| error(format!("missing decl_types for {id:?}")))
     }
+    /// 呼び出しの型の引数。型検査が記録した篩をそのまま残す。核の型実引数の篩は
+    /// 型付けと意味が読むためである（設計書 01-12「Desugaring from the surface language」、02-06「Core IR」）。
+    /// ノードの型は、型の引数の芯で代入して求める（`TypeArgs::erase_refinements`）。
     fn targs(&self, node: NodeId, id: BindingId) -> Result<TypeArgs, InternalError> {
         if let Some(args) = self.types.type_args.get(node) {
             return Ok(args.clone());
@@ -273,7 +293,7 @@ impl<'a> State<'a> {
         Ok(Var {
             id: VarId(fresh(&mut self.vars)?),
             name,
-            ty,
+            ty: ty.erase_refinements(),
         })
     }
     fn local(&mut self, node: NodeId, name: Option<String>, ty: Ty) -> Result<Var, InternalError> {
@@ -304,30 +324,33 @@ impl<'a> State<'a> {
         let entry = builtins::builtin_decl(id)
             .ok_or_else(|| error(format!("missing builtin_decl for {id:?}")))?;
         let s = if let Some(decl) = decl {
-            self.declared(decl)?.clone()
+            super::desugar::decls::erase_scheme(self.declared(decl)?.clone())
         } else {
             table::builtin_scheme(id)
                 .ok_or_else(|| error(format!("missing builtin_scheme for {id:?}")))?
         };
         let signature = table::builtin_range_signature(id)
             .ok_or_else(|| error("missing builtin range signature"))?;
-        let ranges = vec![crate::types::scope::Range::Top; signature.kinds.len()];
+        let ranges = vec![crate::types::scope::expr::RangeExpr::TOP; signature.kinds.len()];
+        let index_ranges = vec![crate::types::builtin::RangeIndex::TOP; signature.kinds.len()];
         let s = signature
             .instantiate(&s, &ranges, op.is_some())
             .ok_or_else(|| error("builtin range instantiation failed"))?;
+        let erased = targs.erase_refinements();
+        let ty = s.fn_ty().subst(&erased.tys, &erased.effects);
         Ok(value(
             ValKind::Builtin {
                 id,
-                ranges,
+                ranges: index_ranges,
                 info: BuiltinInfo {
                     class: entry.capability,
                     op,
                     decl,
                     intrinsic: table::builtin_intrinsic(id),
                 },
-                targs: targs.clone(),
+                targs,
             },
-            s.fn_ty().subst(&targs.tys, &targs.effects),
+            ty,
             span,
         ))
     }
@@ -357,7 +380,7 @@ impl<'a> State<'a> {
             EntryKind::EffectOp => return Err(error("effect operation requested without binding")),
         };
         let s = if let Some(d) = decl {
-            self.declared(d)?.clone()
+            super::desugar::decls::erase_scheme(self.declared(d)?.clone())
         } else {
             table::builtin_scheme(id)
                 .ok_or_else(|| error(format!("missing builtin_scheme for {id:?}")))?

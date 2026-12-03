@@ -1,5 +1,5 @@
 //! 型の確定に依存しない元定義の列挙と本体の識別
-//! （設計書 02-05「Scope の必須判定の入力」）。
+//! （設計書 02-05「Inputs for mandatory Scope checking」）。
 
 use crate::base::{BindingId, ModuleId, NodeId};
 use crate::modules::ModuleTable;

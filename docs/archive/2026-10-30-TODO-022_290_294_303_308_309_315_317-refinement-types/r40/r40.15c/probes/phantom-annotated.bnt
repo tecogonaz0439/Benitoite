@@ -1,0 +1,10 @@
+record Phantom[A]
+  tag: Integer{v | 0 < v}
+end record
+function f() -> Unit
+  bind x: Phantom[Integer] <- Phantom(tag: 1)
+  ()
+end function
+function main() -> Unit
+  ()
+end function

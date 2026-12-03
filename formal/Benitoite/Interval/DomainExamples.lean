@@ -7,7 +7,7 @@ import Benitoite.Interval.BudgetReach
 正常引数の域内・域外・交差、解決済み宣言、記述順、操作の認定の除外を確かめる。
 閉じた評価器の固定域内の選択は他の失敗であり、VM の成功値を表さない。
 操作の未知の正常値・失敗の導出は、評価関係の構成子から別に組み立てる
-（設計書 01-12「区間解析の閉じた対象入力の評価」）。
+（設計書 01-12「Closed target-input evaluation in interval analysis」）。
 -/
 namespace Benitoite.Interval.DomainExamples
 open Benitoite.Surface Benitoite.Release BudgetAnalysis

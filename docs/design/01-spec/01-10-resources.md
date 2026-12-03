@@ -1,32 +1,32 @@
-# リソース管理
+# Resource management
 
-## 目的と範囲
+## Purpose and scope
 
-リソーススコープ（resource scope）を定める。対象は、リソースの型、`with` の構文と意味、解放の時期と順序、解放の失敗、解放したリソースを使ったときの扱いである。具体的なリソースの型（一行ずつ読み書きするファイルなど）と、それを開く関数は、[IO のモジュール](../03-interop/03-07-io-modules.md)と[ネットワークのモジュール](../03-interop/03-09-network.md)で定める。
+This chapter specifies resource scopes. It covers resource types, the syntax and semantics of `with`, the timing and order of release, release failure, and the use of released resources. Concrete resource types (such as files read or written line by line) and the functions that open them are specified in [IO modules](../03-interop/03-07-io-modules.md) and [Network modules](../03-interop/03-09-network.md).
 
-## 前提
+## Background
 
-ここでいうリソース（resource）は、使い終えた時点で閉じるか後始末をする必要があるものである。ファイルやネットワークの接続などの OS の資源のほか、起動したタスクの終わりを待つ必要があるタスクの集まり `TaskGroup` も含む。メモリの回収は処理系が行い（[ランタイム](../02-impl/02-09-runtime.md)）、本章の対象ではない。
+In this chapter, a resource is something that needs to be closed or cleaned up when it is no longer needed. In addition to OS resources such as files and network connections, this includes a task group (`TaskGroup`), which requires waiting for the tasks started in it to finish. Memory reclamation is performed by the language implementation ([Runtime](../02-impl/02-09-runtime.md)) and is outside the scope of this chapter.
 
-`try` の意味と、例外を設けないことは[エラー処理](01-09-errors.md)で、実行時エラーと資源の不足による停止の手順は[評価意味論](01-08-evaluation.md)で定める。
+The semantics of `try` and the absence of exceptions are specified in [Error handling](01-09-errors.md). The procedure for stopping on runtime errors and resource exhaustion is specified in [Evaluation semantics](01-08-evaluation.md).
 
-## 仕様
+## Specification
 
-### リソースの型
+### Resource types
 
-【決定】リソースにできる値は、標準ライブラリが定めるリソースの型の値に限る。
+[Decision] Only values of resource types defined by the standard library can be used as resources.
 
-【方針】リソースの型は不透明型であり、等値の型ではない。利用者が定義する型をリソースにする方法は、初回リリース版にはない。
+[Provisional] Resource types are opaque types and are not equality types. The first release provides no way to make a user-defined type a resource.
 
-タスクの集まり `TaskGroup` もリソースの型であり、その解放は、集まりで起動したタスクがすべて終わるのを待つ（[並行処理](01-11-concurrency.md)）。
+A task group (`TaskGroup`) is also a resource type; releasing it waits for all tasks started in the group to finish ([Concurrency](01-11-concurrency.md)).
 
-【方針】リソースの型ごとに、解放（release）の処理が一つ決まっている。解放の処理は、リソースの型ごとに標準ライブラリで定める。リソースの型は、`with` を使わずに解放する関数（`close` など）も持ってよい。この関数は、そのリソースの型の失敗の型 `E`（ファイルのリソースの型なら `IOError`、ネットワークのリソースの型なら `NetworkError`）について `Result[Unit, E]` を返し、解放の失敗をスクリプトが扱えるようにする。
+[Provisional] Each resource type has one fixed release procedure. The release procedure for each resource type is specified in the standard library. A resource type may also provide a function (such as `close`) to release a resource without `with`. That function returns `Result[Unit, E]` for the resource type's failure type `E` (`IOError` for file resource types, `NetworkError` for network resource types), allowing a script to handle release failure.
 
-【決定】解放のエフェクトは、どのリソースの型でも `State` である。解放する関数も `State` を型に持つ組み込みの関数であり、エフェクトの操作ではない。`State` はハンドラで処理できない（[エフェクト](01-07-effects.md)）ので、`with` の解放と解放する関数は、どのハンドラの中でも処理系が実際に行う。理由: 解放を組み込みのエフェクト（`File.Read` など）の操作にすると、そのエフェクトを処理するハンドラの中で、型の上ではエフェクトのない式が実物のリソースを閉じてしまう。
+[Decision] The effect of release is `State` for every resource type. Release functions are built-in functions whose effect is `State`, not effect operations. Because `State` cannot be handled by a handler ([Effects](01-07-effects.md)), release by `with` and by release functions is always actually performed by the language implementation, even inside any handler. Rationale: If release were an operation of a built-in effect (such as `File.Read`), an expression with no effects in its type inside a handler for that effect could close a real resource.
 
-### `with` の構文
+### `with` syntax
 
-【決定】`with x = e do ... end with` は、`e` の値のリソースを `x` に束縛してブロックを評価し、ブロックを抜けるときに `x` を解放する。`with a = e1, b = e2 do ... end with` のように複数を並べられる。
+[Decision] `with x = e do ... end with` binds the resource value of `e` to `x`, evaluates the block, and releases `x` when leaving the block. Multiple bindings can be listed, as in `with a = e1, b = e2 do ... end with`.
 
 ```text
 import Benitoite.Unofficial.IO.File
@@ -40,53 +40,53 @@ function copyHeader(src: String, dst: String) -> Result[Unit, String] uses File.
 end function
 ```
 
-ファイルのリソースの型 `File.Reader`・`File.Writer` と、それを開く関数・読み書きする関数は[IO のモジュール](../03-interop/03-07-io-modules.md)で定める。
+The file resource types `File.Reader` and `File.Writer`, together with the functions that open, read, and write them, are specified in [IO modules](../03-interop/03-07-io-modules.md).
 
-【方針】`with` の規則は次のとおりである。
+[Provisional] The rules for `with` are as follows:
 
-- `with` は式であり、値はブロックの値、型はブロックの型である。`with` のエフェクトは、束縛する式と本体のエフェクトに、解放のエフェクト `State`（前述の「リソースの型」）を加えたものである。
-- `e` の型はリソースの型でなければならない。失敗しうる操作でリソースを開くときは、`try` か `match` で `Result` から取り出してから束縛する。
-- `x` の有効範囲は、`with` のブロックと、後に並べた `e` の中である。`with a = e1, b = e2` では、`e2` の中で `a` を使える。
-- 並べた `e1`、`e2`、… は書いた順に評価し、それぞれを評価した直後に束縛する。途中の `e` の評価で `try` が関数を終えたときは、それまでに束縛したリソースだけを解放する。
+- `with` is an expression; its value is the value of the block, and its type is the type of the block. The effects of `with` are the effects of the binding expressions and the body together with the release effect `State` (see "Resource types" above).
+- The type of `e` must be a resource type. When opening a resource with an operation that can fail, extract the resource from `Result` with `try` or `match` before binding it.
+- The scope of `x` is the body of the `with` block and any subsequent binding expressions `e`. In `with a = e1, b = e2`, `a` can be used in `e2`.
+- Listed expressions `e1`, `e2`, ... are evaluated in the order written, and each is bound immediately after it is evaluated. If a `try` in an intermediate `e` exits the function, only the resources already bound up to that point are released.
 
-構文は[構文](01-02-syntax.md)の「リソーススコープ（初回リリース版）」で定める。
+The grammar is specified in "Resource scopes (first release)" in [Syntax](01-02-syntax.md).
 
-### 解放の時期と順序
+### Release timing and order
 
-【方針】`with` で束縛したリソースは、次のときに、束縛と逆の順に解放する。
+[Provisional] Resources bound by `with` are released in the reverse order of binding in the following cases:
 
-- ブロックの評価が終わったとき。ブロックの値を決めてから解放する。
-- ブロックの中の `return` か `try` が、`with` を含む関数かラムダの呼び出しを終えるとき。`return` の式を評価した後で、内側の `with` から順に解放する。
-- 実行時エラーか資源の不足でプログラムが止まるとき。その時点で開いているすべての `with` のリソースを、内側のスコープから順に解放してから止まる。理由: 書き込み用のリソースは処理系の中にバッファを持ちうるので、解放せずに止まると、バッファに残った書き込みが失われる。手順の順序は[評価意味論](01-08-evaluation.md)の「実行時エラーによる停止」で定める。
-- `Process.Exit` のエフェクトの操作で、終了状態を指定してプロセスを終えるとき。その時点で開いているすべての `with` のリソースを、内側のスコープから順に解放してから終わる（[エフェクト](01-07-effects.md)の「影響の大きい操作（初回リリース版）」）。
-- ハンドラの節が `resume` を呼ばずに終わり、`handle` の本体の続きを捨てるとき。本体の中で開いていた `with` のリソースを、内側のスコープから順に解放する（[エフェクト](01-07-effects.md)の「利用者が定義するエフェクトとハンドラ（初回リリース版）」）。
-- タスクを取り消すとき。取り消したタスクの中で開いている `with` のリソースを、内側のスコープから順に解放してから、タスクを止める（[並行処理](01-11-concurrency.md)の「取り消し」）。
-- 処理系が中断の要求（`SIGINT` など。[CLI](../06-tooling/06-01-cli.md)）を受けてプログラムを止めるとき。すべてのタスクを取り消し、各タスクで開いている `with` のリソースを、内側のスコープから順に解放してから終わる。
+- When evaluation of the block finishes. The value of the block is determined before release.
+- When a `return` or `try` inside the block exits the enclosing function or lambda call containing `with`. The expression of `return` is evaluated first, and then resources are released starting from the innermost `with`.
+- When the program stops due to a runtime error or resource exhaustion. All currently open `with` resources are released from the innermost scope outward before stopping. Rationale: Writable resources can hold buffers in the language implementation; stopping without releasing them would lose buffered writes. The order of steps is specified in "Stopping on runtime errors" in [Evaluation semantics](01-08-evaluation.md).
+- When a `Process.Exit` effect operation terminates the process with a specified exit status. All currently open `with` resources are released from the innermost scope outward before terminating ("High-impact operations (first release)" in [Effects](01-07-effects.md)).
+- When a handler clause finishes without calling `resume`, discarding the remainder of the `handle` body. Any `with` resources opened in the body are released from the innermost scope outward ("User-defined effects and handlers (first release)" in [Effects](01-07-effects.md)).
+- When a task is cancelled. Any `with` resources open in the cancelled task are released from the innermost scope outward before the task stops ("Cancellation" in [Concurrency](01-11-concurrency.md)).
+- When the language implementation stops the program upon receiving an interrupt request (such as `SIGINT`; see [CLI](../06-tooling/06-01-cli.md)). All tasks are cancelled, and any `with` resources open in each task are released from the innermost scope outward before terminating.
 
-【決定】処理系が上限を設けていない資源が実行環境で尽きたときは、解放することを保証しない。
+[Decision] Release is not guaranteed when the execution environment exhausts a resource for which the language implementation does not set a limit.
 
-`with` のブロックの最後の式と、`with` のブロックの中の `return` の式は、その後に解放が続くので、末尾位置にない（[評価意味論](01-08-evaluation.md)の「末尾呼び出し」）。
+The last expression of a `with` block and a `return` expression inside a `with` block are not in tail position, because release follows them ("Tail calls" in [Evaluation semantics](01-08-evaluation.md)).
 
-### 解放の失敗
+### Release failure
 
-【決定】Failure.raise による非再開の打ち切りでも、with のリソースを内側から一度ずつ解放する。toResult は解放の完了後に結果を返す。解放が失敗した場合は実行時エラーとして停止し、その失敗を元の E や Result.Error へ変換しない。
+[Decision] Even on a non-resuming abort caused by `Failure.raise`, `with` resources are released once each from the innermost scope outward. `toResult` returns its result after release completes. If release fails, the program stops with a runtime error and does not convert that failure into the original `E` or into `Result.Error`.
 
-【方針】ブロックを抜けるときの解放が失敗したときは、実行時エラー（リソースの解放の失敗）とする。残りのリソースの解放は続け、失敗をすべて報告する。タスクの取り消しと、ハンドラが本体の続きを捨てるときの解放の失敗も、同じく実行時エラーとする。
+[Provisional] If release fails when leaving a block, it is a runtime error (resource release failure). Release of the remaining resources continues, and all failures are reported. Release failure during task cancellation or when a handler discards the remainder of its body is likewise a runtime error.
 
-【決定】実行時エラーか資源の不足で止まる途中で解放が失敗したときは、止まる理由の報告に解放の失敗を加える。先の実行時エラーを置き換えない。
+[Decision] If release fails while stopping due to a runtime error or resource exhaustion, the release failure is added to the report of the stopping cause; it does not replace the earlier runtime error.
 
-【決定】リソースの型を定める章は、そのリソースの型の解放の失敗を実行時エラーにしない例外を定めてよい。例外のリソースの型の解放の失敗は、上の二つの規則によらず、どの時期の解放でも、実行時エラーにも報告の対象にもせず、捨てる。初回リリース版の例外は、`Http.Exchange`（[ネットワークのモジュール](../03-interop/03-09-network.md)）だけである。理由: クライアントが接続を切ることは、サーバを動かしていれば普通に起きる。解放の失敗を実行時エラーにすると、接続が切れるたびに要求を処理するタスクで実行時エラーが起き、サーバ全体が止まる。
+[Decision] A chapter that defines a resource type may define an exception under which release failure for that resource type is not a runtime error. Regardless of the two rules above, release failure of an exceptional resource type is neither a runtime error nor reported at any release time; it is discarded. In the first release, the only exception is `Http.Exchange` ([Network modules](../03-interop/03-09-network.md)). Rationale: Clients disconnecting is a normal occurrence while running a server. Treating release failure as a runtime error would cause a runtime error in the request-handling task whenever a client disconnects, stopping the entire server.
 
-解放の失敗をスクリプトの中で扱うときは、ブロックの最後で、リソースの型の `close` などの関数を呼んで `Result` を調べる。
+To handle release failure within a script, call a release function such as `close` for the resource type at the end of the block and inspect the returned `Result`.
 
-【方針】`close` などの関数を呼んだリソースは、`close` が `Result.Error` を返したときも解放済みとみなす。解放済みのリソースを `with` がもう一度解放することはない。
+[Provisional] A resource on which a function such as `close` has been called is considered released even when `close` returns `Result.Error`. `with` never releases an already-released resource a second time.
 
-【決定】`with` で束縛していないリソースについて、そのリソースの解放を最初に求めた（`close` などの関数を最初に呼んだ）タスクが、解放の完了を待つ間に取り消されたときは、その解放の失敗を取り消されたタスクの続きには返さず、実行時エラーにもしない。ほかの `close` などの関数が先に受け取らなければ、その失敗を捨てる。取り消されたタスクが取り消しの手順に移った後に同じリソースの `close` などの関数を呼ぶと、解放済みのリソースとして `Result.Ok(())` を返す。別のタスクが最初に解放を求めたリソースで、解放を待つタスクが取り消されたときは、その解放の失敗を捨てない。理由: 解放を最初に求めた呼び手の続きが取り消しで捨てられた場合に限って、ほかの呼び手がまだ受け取っていない失敗を捨て、取り消されていない呼び手が受け取る失敗を失わないためである。
+[Decision] For a resource not bound by `with`, if the task that first requested its release (the task that first called a function such as `close`) is cancelled while waiting for release to complete, that release failure is neither returned to the cancelled task's continuation nor treated as a runtime error. Unless another call to `close` or a similar function receives it first, the failure is discarded. If the cancelled task calls `close` or a similar function on the same resource after entering cancellation, it returns `Result.Ok(())` as an already-released resource. If a task waiting for release is cancelled on a resource whose release was first requested by another task, that release failure is not discarded. Rationale: A failure that no other caller has received yet is discarded only when the continuation of the caller that first requested release is discarded by cancellation, so that a failure awaited by an uncancelled caller is not lost.
 
-【決定】`with` で束縛したリソースについて、`close` などの関数が解放を待つ間に呼んだタスクが取り消されたときは、その解放の失敗を、そのリソースの `with` のブロックを抜けるときの解放の失敗として扱う。呼んだタスクの取り消しでそのブロックを抜けるときは、タスクの取り消しのときの解放の失敗として実行時エラーにする。ただし、そのブロックを抜ける前に、いずれかのタスクが同じリソースの `close` などの関数を呼んだときは、その関数が失敗を `Result.Error` で返し、ブロックを抜けるときには報告しない（後述の「解放したリソースの使用」の例外）。理由: 失敗を一度だけ、受け取れる側に返して見落とさせないためである。
+[Decision] For a resource bound by `with`, if the task that called a function such as `close` is cancelled while waiting for release, that release failure is treated as a release failure when leaving the resource's `with` block. When leaving that block due to cancellation of the calling task, it becomes a runtime error as a release failure during task cancellation. However, if any task calls a function such as `close` on the same resource before leaving the block, that call returns the failure as `Result.Error`, and the failure is not reported when leaving the block (an exception to "Use of released resources" below). Rationale: The failure is delivered once to a side that can receive it so that it is not missed.
 
-### 解放したリソースの使用
+### Use of released resources
 
-【方針】リソースの値は、`with` のブロックの外へ返したり、ラムダに捕捉したりして、解放した後に使えてしまう。解放したリソースに対する操作は、実行時エラー（解放したリソースの使用）とする。ただし、`close` などの解放する関数は例外であり、解放済みのリソースに呼ぶと、何もせずに `Result.Ok(())` を返す（前述の「解放の失敗」の、取り消された `close` の未報告の失敗を受け取る場合を除く）。これを検査で見つける仕組み（線形型など）は、初回リリース版にはない。
+[Provisional] A resource value can be returned out of a `with` block or captured in a lambda and thus remain accessible after release. Operating on a released resource is a runtime error (use of a released resource). However, release functions such as `close` are an exception: calling them on an already-released resource does nothing and returns `Result.Ok(())` (except when receiving an unreported failure from a cancelled `close`, as specified in "Release failure" above). The first release has no checking mechanism (such as linear types) to detect this.
 
-【方針】リソースの型の値を、`with` を使わずに束縛の文（`bind`・`shadow`）で束縛することもできる。ただし、`TaskGroup` は `with` の束縛の外で作れない（[並行処理](01-11-concurrency.md)の「タスクの集まり」）。この値は、スクリプトが `close` などで解放しない限り、プログラムが終わるまで解放しない。プログラムが止まるときに解放するのは、`with` で束縛したリソースだけである。
+[Provisional] A value of a resource type can also be bound without `with`, using a binding statement (`bind` or `shadow`). However, `TaskGroup` cannot be created outside a `with` binding ("Task groups" in [Concurrency](01-11-concurrency.md)). Such a value is not released until the program terminates unless the script releases it with a function such as `close`. Only resources bound by `with` are released when the program stops.

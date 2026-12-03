@@ -1,0 +1,7 @@
+function divide(p0: Integer) -> Integer
+ bind _ <- [1]
+ return 10 div p0
+end function
+function main() -> Unit
+ bind _ <- divide(p0: 0)
+end function

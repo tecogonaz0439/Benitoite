@@ -1,0 +1,139 @@
+{
+  "section": "16.6",
+  "phase_seconds": {
+    "verify": 0.04904104200000026,
+    "cli": 0.2094250829999993,
+    "warmup": 0.02268749999999997,
+    "probe_warmup": 0,
+    "rss": 0,
+    "stages": 0,
+    "alloc": 0,
+    "external_observer": 0
+  },
+  "measurements": {
+    "patterns-integer-100": {
+      "before": {
+        "verify": [
+          0.012136124999999609
+        ],
+        "warmup": [
+          0.01139808299999956
+        ],
+        "cli": [
+          0.011211958000000521,
+          0.011248083999998215,
+          0.01089041600000229,
+          0.0113501669999998,
+          0.010749209000000093
+        ],
+        "control_cli": [
+          0.01006691699999962,
+          0.009959916999999763,
+          0.009885707999998772,
+          0.009768499999999847,
+          0.010165208000000092
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      },
+      "after": {
+        "verify": [
+          0.011536416999999854
+        ],
+        "warmup": [
+          0.011289417000000412
+        ],
+        "cli": [
+          0.010852040999999701,
+          0.011013500000000676,
+          0.011231375000001265,
+          0.01070958400000066,
+          0.01109779200000105
+        ],
+        "control_cli": [
+          0.009602667000002896,
+          0.009755250000001325,
+          0.009401750000002096,
+          0.00979383399999989,
+          0.009616041000001019
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      }
+    }
+  },
+  "outputs": {
+    "patterns-integer-100": {
+      "commands": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite-perf-fix/target/bench/builds/00afbf01e334c946b10ac6c6810338078ff770fc-default/release/benitoite",
+          "check",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite-perf-fix/target/bench/compare/inputs/patterns-integer-100/shared-45ece08c24196a82/main.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite-perf-fix/target/bench/builds/b74e0dc6918890b5867955f1cd7a459a6451b916-default/release/benitoite",
+          "check",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite-perf-fix/target/bench/compare/inputs/patterns-integer-100/shared-45ece08c24196a82/main.bnt"
+        ]
+      },
+      "controls": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite-perf-fix/target/bench/builds/00afbf01e334c946b10ac6c6810338078ff770fc-default/release/benitoite",
+          "check",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite-perf-fix/target/bench/compare/empty.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite-perf-fix/target/bench/builds/b74e0dc6918890b5867955f1cd7a459a6451b916-default/release/benitoite",
+          "check",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite-perf-fix/target/bench/compare/empty.bnt"
+        ]
+      },
+      "verified": {
+        "before": {
+          "seconds": 0.012136124999999609,
+          "status": 0,
+          "stdout": "",
+          "stderr": "",
+          "validation": "verified",
+          "run_verified": {
+            "seconds": 0.012342124999999982,
+            "status": 0,
+            "stdout": "0\n99\n-1\n",
+            "stderr": ""
+          }
+        },
+        "after": {
+          "seconds": 0.011536416999999854,
+          "status": 0,
+          "stdout": "",
+          "stderr": "",
+          "validation": "verified",
+          "run_verified": {
+            "seconds": 0.012729832999999857,
+            "status": 0,
+            "stdout": "0\n99\n-1\n",
+            "stderr": ""
+          }
+        }
+      }
+    }
+  }
+}

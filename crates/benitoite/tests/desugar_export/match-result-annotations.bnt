@@ -1,0 +1,227 @@
+import Benitoite.StringBuilder
+import Benitoite.Unofficial.IO.File
+
+function tailMatch(flag: Boolean, n: Integer) -> Integer{r | r = n}
+  match flag with
+    case true -> return n
+    case false -> return n
+  end match
+end function
+
+function unrefinedTailMatch(flag: Boolean) -> String
+  match flag with
+    case true ->
+      if flag then
+        return "yes"
+      else
+        return "no"
+      end if
+    case false -> block
+      return "no"
+    end block
+  end match
+end function
+
+function armReturn(flag: Boolean, n: Integer) -> Integer{r | r = n}
+  match flag with
+    case branch -> return match branch with
+      case true -> n
+      case false -> n
+    end match
+  end match
+end function
+
+function blockMatch(flag: Boolean, n: Integer) -> Integer{r | r = n}
+  return block
+    bind result <- n
+    match flag with
+      case true -> n
+      case false -> result
+    end match
+  end block
+end function
+
+function scrutineeMatch(flag: Boolean, n: Integer) -> Integer{r | r = n}
+  return match (match flag with
+    case true -> true
+    case false -> false
+  end match) with
+    case true -> n
+    case false -> n
+  end match
+end function
+
+function bindingMatch(flag: Boolean, n: Integer) -> Integer{r | r = n}
+  bind _ <- match flag with
+    case true -> 1
+    case false -> 2
+  end match
+  return n
+end function
+
+function discard(value: Integer, other: Integer) -> Unit
+  ()
+end function
+
+function argumentMatch(flag: Boolean, n: Integer) -> Integer{r | r = n}
+  discard(value: match flag with
+    case true -> 1
+    case false -> 2
+  end match, other: 0)
+  return n
+end function
+
+function ifOnlyMatch(flag: Boolean) -> Unit{r | 0 <= 0}
+  return if flag then
+    match flag with
+      case true -> ()
+      case false -> ()
+    end match
+  end if
+end function
+
+function andMatch(flag: Boolean) -> Boolean{r | 0 <= 0}
+  return flag and (match flag with
+    case true -> true
+    case false -> false
+  end match)
+end function
+
+function ifOnlyWith(reader: File.Reader, n: Integer{v | 0 < v}, flag: Boolean) -> Unit{r | 0 < n} uses State
+  return if flag then
+    with scoped = reader do
+      match flag with
+        case true -> ()
+        case false -> ()
+      end match
+    end with
+  end if
+end function
+
+function andWith(reader: File.Reader, n: Integer{v | 0 < v}, flag: Boolean) -> Boolean{r | 0 < n} uses State
+  return flag and (with scoped = reader do
+    match flag with
+      case true -> true
+      case false -> false
+    end match
+  end with)
+end function
+
+function returnedWith(reader: File.Reader, flag: Boolean, n: Integer) -> Integer{r | r = n} uses State
+  return with scoped = reader do
+    match flag with
+      case true -> n
+      case false -> n
+    end match
+  end with
+end function
+
+function returnedWithExit(reader: File.Reader, flag: Boolean, n: Integer) -> Integer{r | r = n} uses State
+  with scoped = reader do
+    return match flag with
+      case true -> n
+      case false -> n
+    end match
+  end with
+end function
+
+function unrefinedWithMatch(reader: File.Reader, flag: Boolean) -> Integer uses State
+  with scoped = reader do
+    match flag with
+      case true -> return 1
+      case false -> return 2
+    end match
+  end with
+end function
+
+function builderRest(flag: Boolean, n: Integer) -> Integer{r | r = n} uses State
+  bind b: StringBuilder <- StringBuilder.new()
+  StringBuilder.append(builder: b, text: "a")
+  return match flag with
+    case true -> n
+    case false -> n
+  end match
+end function
+
+effect Inspect
+  function inspect(value: Integer) -> Integer
+end effect
+
+function handlerReturn(flag: Boolean, n: Integer) -> Integer{r | r = n}
+  bind _ <- handle inspect(n) with
+    case inspect(value) -> return match flag with
+      case true -> n
+      case false -> n
+    end match
+  end handle
+  return n
+end function
+
+function lambdaMatch(flag: Boolean, n: Integer) -> Integer{r | r = n}
+  bind _ <- lambda()
+    return match flag with
+      case true -> 1
+      case false -> 2
+    end match
+  end lambda
+  return n
+end function
+
+function lambdaWithMatch(reader: File.Reader, flag: Boolean, n: Integer) -> Integer{r | r = n} uses State
+  bind f <- lambda(source: File.Reader)
+    with scoped = source do
+      match flag with
+        case true -> return 1
+        case false -> return 2
+      end match
+    end with
+  end lambda
+  bind _ <- f(reader)
+  return n
+end function
+
+function applyDependent(reader: File.Reader, f: function(source: File.Reader, m: Integer) -> Integer{r | r = m} uses State) -> Integer uses State
+  return f(source: reader, m: 3)
+end function
+
+function lambdaDependentWith(reader: File.Reader, flag: Boolean) -> Integer uses State
+  return applyDependent(reader: reader, f: lambda(source: File.Reader, m: Integer)
+    with scoped = source do
+      match flag with
+        case true -> return m
+        case false -> return m
+      end match
+    end with
+  end lambda)
+end function
+
+function applyTwo(reader: File.Reader, other: File.Reader, f: function(source: File.Reader, second: File.Reader, m: Integer) -> Integer{r | r = m} uses State) -> Integer uses State
+  return f(source: reader, second: other, m: 3)
+end function
+
+function lambdaNestedDeclared(reader: File.Reader, other: File.Reader, flag: Boolean) -> Integer uses State
+  return applyTwo(reader: reader, other: other, f: lambda(source: File.Reader, second: File.Reader, m: Integer)
+    with scoped = source do
+      with again = second do
+        bind exact <- lambda(k: Integer) -> Integer{r | r = k}
+          match flag with
+            case true -> return k
+            case false -> return k
+          end match
+        end lambda
+        match flag with
+          case true -> return m
+          case false -> return m
+        end match
+      end with
+    end with
+  end lambda)
+end function
+
+function partialMatch(flag: Boolean, n: Integer) -> Integer{r | r = n}
+  bind _ <- discard(value: match flag with
+    case true -> 1
+    case false -> 2
+  end match, other: _)
+  return n
+end function

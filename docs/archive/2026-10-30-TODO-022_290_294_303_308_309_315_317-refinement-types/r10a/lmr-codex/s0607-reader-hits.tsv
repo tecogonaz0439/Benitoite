@@ -1,0 +1,127 @@
+formal/Benitoite/Release/Model.lean	152	  simp [MethSig.Scoped, constSig, NamesWF, Ty.VarsInList, Ty.VarsIn, Eff.VarsIn, Eff.empty]
+formal/Benitoite/Release/Model.lean	246	      (by simp [MethSig.Scoped, constSig, NamesWF, Ty.VarsIn, Ty.VarsInList,
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	93	  methRanges := by intro cl cd h; cases h
+formal/Benitoite/Release/Refinement/CloseApplication.lean	133	theorem HasTypeCQ.close_method_aux {P B Ψ Q C Γ Φ Rs m a e L cap R v name ss es ws}
+formal/Benitoite/Release/Refinement/CloseApplication.lean	161	    have hh := hb.close_method_aux hP hPB hB hw hs hd hc hranges hQ hC hm Rt
+formal/Benitoite/Release/Refinement/CloseApplication.lean	167	    have hh := hb.close_method_aux hP hPB hB hw hs hd hc hranges hQ hC hm Rt
+formal/Benitoite/Release/Refinement/CloseApplication.lean	170	    have hh := hb.close_method_aux hP hPB hB hw hs hd hc hranges hQ hC hm Rt
+formal/Benitoite/Release/Refinement/CloseApplication.lean	179	theorem ClosureTy.method_view_typed {P B Ψ R q a e v name ss es ws}
+formal/Benitoite/Release/Refinement/CloseApplication.lean	187	    obtain rfl := hb.meth_ranges_nil hP.methRanges rfl
+formal/Benitoite/Release/Refinement/CloseApplication.lean	188	    have hh := hb.close_method_aux hP hPB hB hw hs hd hc hranges.1 rfl rfl rfl R
+formal/Benitoite/Release/Refinement/CloseApplication.lean	206	/-- 暫定（形成の `methRanges` を読む。最後の段で外す）: 形成の下では、型の付いた閉包の view にある
+formal/Benitoite/Release/Refinement/CloseApplication.lean	208	theorem ClosureTy.meth_view_ranges_nil {P B Ψ R q a e v name ss es ws rs} (hP : P.WellFormed)
+formal/Benitoite/Release/Refinement/CloseApplication.lean	213	    obtain rfl := hb.meth_ranges_nil hP.methRanges rfl
+formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean	329	theorem StateTyE.method_step {P B σ Eb q k μ i us vs name ss es ws id cd ms body}
+formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean	348	  have hcode := hq.method_view_typed (hranges := hstateRanges.1) hP hPB hB hs.wf hs.sorted hs.declared hv
+formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean	354	    hcode.method_apply_all hP hPB hB hs rfl rfl rfl rfl rfl hgv hgw huranges
+formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean	359	  obtain ⟨id0,cl0,cd0,ms0,τ,hi0,hc0,hm0,hcls0,_,_,inp,_,_⟩ := hcode.method_body_input rfl huranges
+formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean	399	theorem StateTyE.super_step {P B σ Eb q k μ v w name ss es ws}
+formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean	408	  have hcode := hq.method_view_typed (hranges := hstateRanges.1) hP hPB hB hs.wf hs.sorted hs.declared hv
+formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean	415	    hcode.method_super_aux hP hPB hB hs rfl rfl rfl rfl rfl hstep hg hva.1 hvscope.1
+formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean	433	/-- 範囲の列を持つ形の E-Meth。型の付いた状態では範囲の列が空なので、`method_step` に帰着する。 -/
+formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean	434	theorem StateTyE.method_step_ranges {P B σ Eb q k μ i us vs name ss es ws rs id cd ms body}
+formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean	449	    exact List.map_eq_nil_iff.mp (hq.meth_view_ranges_nil hP hv)
+formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean	451	  exact h.method_step hP hPB hB hv hid hbody hcl hm hws hvs hus hss hes
+formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean	453	/-- 範囲の列を持つ形の E-Super。型の付いた状態では範囲の列が空なので、`super_step` に帰着する。 -/
+formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean	454	theorem StateTyE.super_step_ranges {P B σ Eb q k μ v w name ss es ws rs}
+formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean	462	    exact hq.meth_view_ranges_nil hP hv
+formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean	464	  exact h.super_step hP hPB hB hv hstep
+formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean	519	theorem StateTy.method_step {P B σ q k μ i us vs name ss es ws id cd ms body}
+formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean	534	  obtain ⟨hst,hdst⟩ := StateTyE.method_step hP hPB hB hs hv hid hbody hcl hm hws hvs hus hss hes
+formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean	537	theorem StateTy.super_step {P B σ q k μ v w name ss es ws}
+formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean	545	  obtain ⟨hst,hdst⟩ := StateTyE.super_step hP hPB hB hs hv hstep
+formal/Benitoite/Release/Refinement/EffectSoundnessExamples.lean	39	  methRanges := by intro cl cd h; cases h
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	211	  methRanges := by intro cl cd h; cases h
+formal/Benitoite/Release/Refinement/FiniteStepPreservation.lean	44	    | (apply And.right; apply StateTyE.method_step_ranges <;> assumption)
+formal/Benitoite/Release/Refinement/FiniteStepPreservation.lean	45	    | (apply StateTyE.method_step_ranges <;> assumption)
+formal/Benitoite/Release/Refinement/FiniteStepPreservation.lean	46	    | (apply And.right; apply StateTyE.super_step_ranges <;> assumption)
+formal/Benitoite/Release/Refinement/FiniteStepPreservation.lean	47	    | (apply StateTyE.super_step_ranges <;> assumption)
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	101	  methRanges := by intro cl cd h; cases h
+formal/Benitoite/Release/Refinement/LazyInversion.lean	124	/-- 暫定（形成の `methRanges` を仮定に置く。最後の段で外す）: 形成の下では、型の付いたメソッドの呼び出しの
+formal/Benitoite/Release/Refinement/LazyInversion.lean	126	theorem HasTypeCQ.meth_ranges_nil {P : Program} {B : Builtins} {Ψ : StoreTy} {Q : NoFailCtx} {C : TypeCtx} {Γ : Ctx} {Φ : List Pred} {T : Ty} {R : Option Ty} {Δ : LocalCtx} {outEff : Eff} {v} {m} {ss} {es} {ws} {rs} {code}
+formal/Benitoite/Release/Refinement/LazyInversion.lean	134	  | .C_Normal hh => exact hh.meth_ranges_nil hk hm
+formal/Benitoite/Release/Refinement/LazyInversion.lean	135	  | .C_Sub hh .. => exact hh.meth_ranges_nil hk hm
+formal/Benitoite/Release/Refinement/LazyInversion.lean	136	  | .C_Eff hh _ => exact hh.meth_ranges_nil hk hm
+formal/Benitoite/Release/Refinement/LeafInputs.lean	298	theorem ImplDecl.WellTyped.method_inputs {P B id}
+formal/Benitoite/Release/Refinement/LeafInputs.lean	308	  obtain ⟨body,hbody,names,hb⟩ := h.method_body hc hm hk
+formal/Benitoite/Release/Refinement/LeafInputs.lean	376	  obtain ⟨body,hbody,_,input⟩ := h.method_inputs hc hm hk
+formal/Benitoite/Release/Refinement/LeafInputs.lean	580	/-- method_stepが選んだ同じ開始に、構文ごとの入力を供給する。 -/
+formal/Benitoite/Release/Refinement/LeafInputs.lean	591	  have next := (StateTyE.method_step hP hPB hB h hv hid hbody hcl hm hws hvs hus hss hes).2
+formal/Benitoite/Release/Refinement/LeafInputs.lean	594	/-- super_stepが選んだ同じ開始に、構文ごとの入力を供給する。 -/
+formal/Benitoite/Release/Refinement/LeafInputs.lean	600	  have next := (StateTyE.super_step hP hPB hB h hv hstep).2
+formal/Benitoite/Release/Refinement/LegacyDeclarationInputs.lean	65	theorem LegacyDeclarationInputs.method_body {K P0 B0 B i id cd m ms body}
+formal/Benitoite/Release/Refinement/LegacyImplementationEmbeddingExamples.lean	245	      simp [Benitoite.Release.MethSig.Scoped,signature,U,E,Benitoite.Release.NamesWF,
+formal/Benitoite/Release/Refinement/LegacyImplementationEmbeddingExamples.lean	249	    · simp [Benitoite.Release.ImplDecl.Scoped,baseImpl,U,Benitoite.Release.Ty.VarsIn,program,baseClass]
+formal/Benitoite/Release/Refinement/MainProgress.lean	778	private theorem super_step_exists {P B Ψ Q C Φ} (hPB : P.WellTyped B) :
+formal/Benitoite/Release/Refinement/MainProgress.lean	791	    · obtain ⟨w'',hw''⟩ := super_step_exists hPB w' s' hw
+formal/Benitoite/Release/Refinement/MainProgress.lean	797	theorem StateTyE.method_progress {P B σ Eb q k μ v m ss es ws}
+formal/Benitoite/Release/Refinement/MainProgress.lean	804	  have hm := hq.method_view_typed (hranges := hstateRanges.1) hP hPB hB hs.wf hs.sorted hs.declared hv
+formal/Benitoite/Release/Refinement/MainProgress.lean	820	    exact ⟨_,_,(h.method_step hP hPB hB hv hi hbody (hcore.1 ▸ hcl) hms hwl hvl husat.1 hss
+formal/Benitoite/Release/Refinement/MainProgress.lean	822	  · obtain ⟨w',hw'⟩ := super_step_exists hPB w s hvd
+formal/Benitoite/Release/Refinement/MainProgress.lean	823	    exact ⟨_,_,(h.super_step hP hPB hB hv hw').1⟩
+formal/Benitoite/Release/Refinement/MainProgress.lean	1020	      exact hq.meth_view_ranges_nil hP rfl
+formal/Benitoite/Release/Refinement/MainProgress.lean	1022	    exact .inr (h.method_progress hP hPB hB rfl)
+formal/Benitoite/Release/Refinement/MethodClosure.lean	7	theorem HasTypeCQ.method_apply_all {P B σ Ψ μ Q C Γ Φ R code a e L i us vs name ss es ws}
+formal/Benitoite/Release/Refinement/MethodClosure.lean	26	    obtain ⟨id,hl,hcls,htarget,hvs,inp⟩ := Refinement.method_body_input hv hsat hi huranges
+formal/Benitoite/Release/Refinement/MethodClosure.lean	36	      type_subst_method_body ⟨hP,hPB,hB,hs.wf⟩
+formal/Benitoite/Release/Refinement/MethodClosure.lean	90	    obtain ⟨id,cd,ms,body,r,g,hi,hcl,hm,hb,hd,hle,hcov⟩ := hh.method_apply_all hP hPB hB hs hQ hC hΓ hΦ hc hgv hgw huranges
+formal/Benitoite/Release/Refinement/MethodClosure.lean	94	    obtain ⟨id,cd,ms,body,r,g,hi,hcl,hm,hb,hd,hle,hcov⟩ := hh.method_apply_all hP hPB hB hs hQ hC hΓ hΦ hc hgv hgw huranges
+formal/Benitoite/Release/Refinement/MethodClosure.lean	98	    obtain ⟨id,cd,ms,body,r,g,hi,hcl,hm,hb,hd,hle,hcov⟩ := hh.method_apply_all hP hPB hB hs hQ hC hΓ hΦ hc hgv hgw huranges
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	217	  methRanges := by intro cl cd h; cases h
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	358	  methRanges := by intro cl cd h; cases h
+formal/Benitoite/Release/Refinement/ProgramExtension.lean	90	  /-- 暫定（`Program.WellFormed.methRanges` と同じ）。最後の段で外す。 -/
+formal/Benitoite/Release/Refinement/ProgramExtension.lean	91	  methRanges : ∀ c cd, P.classes c = none → P'.classes c = some cd →
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	1112	theorem ImplDecl.Scoped.ofExtends (h : P.Extends P') {id : ImplDecl} (hc : (P.classes id.cls).isSome)
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	1169	  methRanges cl cd hc := by
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	1171	    | none => exact hadd.methRanges cl cd hp hc
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	1175	      exact hwf.methRanges cl cd0 hp
+formal/Benitoite/Release/Refinement/ProgramTyping.lean	66	theorem ImplDecl.WellTyped.method_body {P : Program} {B : Builtins} {id : ImplDecl}
+formal/Benitoite/Release/Refinement/ProgramTyping.lean	83	theorem ImplDecl.WellTyped.method_body_ranges {P : Program} {B : Builtins} {id : ImplDecl}
+formal/Benitoite/Release/Refinement/ProgramWellFormed.lean	30	def MethSig.Scoped (P : Program) (argumentKind : TyKind) (ms : MethSig) : Prop :=
+formal/Benitoite/Release/Refinement/ProgramWellFormed.lean	37	def ImplDecl.Scoped (P : Program) (id : ImplDecl) : Prop :=
+formal/Benitoite/Release/Refinement/ProgramWellFormed.lean	69	  methRanges : ∀ cl cd, P.classes cl = some cd → ∀ m ms, cd.methods m = some ms → ms.rkinds = []
+formal/Benitoite/Release/Refinement/ProgramWellFormed.lean	78	/-- 暫定（`Program.WellFormed.methRanges` を読む）: 形成の下では、空でない範囲の列はメソッドに適合しない。 -/
+formal/Benitoite/Release/Refinement/ProgramWellFormed.lean	82	  rw [hP.methRanges cl cd hc m ms hm] at hf
+formal/Benitoite/Release/Refinement/RangeScopedRuntime.lean	178	theorem Program.WellFormed.impl_body_rangesScoped {P : Program} (hP : P.WellFormed)
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	45	  refine ⟨?_,?_,?_,?_,?_,h.metadata.sameTypes hs,h.external.sameTypes hs,h.opRanges,h.methRanges⟩
+formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean	122	  case methRanges => intro c cd hn hd; exact (by cases hd)
+formal/Benitoite/Release/Refinement/StandardModelComposedRows.lean	465	  methRanges _ _ h h' := by simp [h] at h'
+formal/Benitoite/Release/Refinement/StandardModelWellFormed.lean	393	  methRanges := fun _ _ h => by cases h
+formal/Benitoite/Release/Refinement/SuperClosure.lean	98	theorem HasTypeVQ.super_step_aux {P B σ Ψ μ Q C Γ Φ v a w}
+formal/Benitoite/Release/Refinement/SuperClosure.lean	110	      hv.super_step_aux hP hPB hB hs hQ hC hΓ hΦ hst hg had hranges
+formal/Benitoite/Release/Refinement/SuperClosure.lean	130	    obtain ⟨hv',hg',ha'⟩ := hv.super_step_aux hP hPB hB hs hQ hC hΓ hΦ hstep hg had hranges
+formal/Benitoite/Release/Refinement/SuperClosure.lean	134	    obtain ⟨hv',hg',ha'⟩ := hv.super_step_aux hP hPB hB hs hQ hC hΓ hΦ hstep hg had hranges
+formal/Benitoite/Release/Refinement/SuperClosure.lean	146	theorem HasTypeCQ.method_super_aux {P B σ Ψ μ Q C Γ Φ R code a e L v w name ss es ws}
+formal/Benitoite/Release/Refinement/SuperClosure.lean	160	    obtain ⟨hv',hg',ha'⟩ := hv.super_step_aux hP hPB hB hs rfl rfl rfl rfl hstep hg had hranges
+formal/Benitoite/Release/Refinement/SuperClosure.lean	165	    obtain ⟨hh',hg',ha',hts,hes⟩ := hh.method_super_aux hP hPB hB hs hQ hC hΓ hΦ hc hstep hg had hranges
+formal/Benitoite/Release/Refinement/SuperClosure.lean	169	    obtain ⟨hh',hg',ha',hts,hes⟩ := hh.method_super_aux hP hPB hB hs hQ hC hΓ hΦ hc hstep hg had hranges
+formal/Benitoite/Release/Refinement/SuperClosure.lean	172	    obtain ⟨hh',hg',ha',hts,hes⟩ := hh.method_super_aux hP hPB hB hs hQ hC hΓ hΦ hc hstep hg had hranges
+formal/Benitoite/Release/Refinement/Surface/CheckAcceptBase.lean	119	theorem Accepted.method_body {A q p} (h : Accepted A q p) {i id m body}
+formal/Benitoite/Release/Refinement/Surface/CheckAcceptedRanges.lean	49	  body_ranges_of_accepted (h.method_body hi hm)
+formal/Benitoite/Release/Refinement/Surface/Examples.lean	48	    methRanges := fun _ _ h => by simp [Program.declarationsFor, Program.declarations, Declarations.core, mainProgram] at h
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean	924	theorem functor_scoped {name : String} (hn : Named name) : ImplDecl.Scoped D (functorImpl name) := by
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean	938	theorem applicative_scoped {name : String} (hn : Named name) : ImplDecl.Scoped D (applicativeImpl name) := by
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean	959	theorem monad_scoped {name : String} (hn : Named name) : ImplDecl.Scoped D (monadImpl name) := by
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	278	    methRanges := fun _ _ h => by cases h
+formal/Benitoite/Release/Refinement/Surface/ScopeConnection.lean	20	  （閉じた由来の受理。`Accepted.method_body`）で `OccurrenceAccepted.of_body` を通してこれを与える。
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	71	def ImplDecl.Scoped (D : Declarations) (id : ImplDecl) : Prop :=
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	87	  impls : ∀ i id, p.impls i = some id → ImplDecl.Scoped p.declarations id
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	102	      (∀ i id, p.impls i = some id → ImplDecl.Scoped p.declarations id) ∧
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	409	      fun cl cd hc => hT.methRanges cl cd hc⟩,
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	475	      (fun cl cd hc => hwf.types.methRanges cl cd hc)
+formal/Benitoite/Release/Refinement/SurfaceLibrary.lean	104	      (fun cl cd hc => hwf.types.methRanges cl cd
+formal/Benitoite/Release/Refinement/SurfaceLibrary.lean	136	  case methRanges => intro c cd _ hc; exact hwf.types.methRanges c cd hc
+formal/Benitoite/Release/Refinement/SurfaceMain.lean	26	    fun o od _ ho => hf.opRanges o od ho, fun c cd _ hc => hf.methRanges c cd hc⟩
+formal/Benitoite/Release/Refinement/TypeArgumentRegularity.lean	31	theorem HasTypeCQ.method_body_typeScope {P B Ψ Q C Γ Φ R m a e D i ts vs name ss es ws}
+formal/Benitoite/Release/Refinement/TypeArgumentRegularity.lean	45	  | .C_Sub h .. | .C_Normal h | .C_Eff h _ => exact h.method_body_typeScope hm
+formal/Benitoite/Release/Refinement/TypeArgumentRegularity.lean	105	  have hi := h.method_body_typeScope rfl
+formal/Benitoite/Release/Refinement/TypeArgumentRegularity.lean	113	  hl.substAt 0 (ss++ts) es (fun t ht => ((h.method_body_typeScope rfl).1 t ht).2)
+formal/Benitoite/Release/Refinement/TypeArgumentRegularity.lean	121	    (typeEnvAt_ordinary 0 (ss++ts) es (fun t ht => ((h.method_body_typeScope rfl).1 t ht).2)))
+formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean	86	theorem type_subst_method_body {P B Ψ Q Φ R a e L i us vs name ss fs ws}
+formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean	98	  obtain ⟨id,cl,cd,ms,τ,hl,hcl,hm,hcls,_,_,hi,_,hq⟩ := hcall.method_body_input rfl hus
+formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean	101	  obtain ⟨body,hbody,hn,hb⟩ := hwt.method_body hcl hm (hf.1.methRanges _ _ hcl _ _ hm)
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	787	theorem method_body_input {P B Ψ Q Φ i us vs cl τ t ss es ks} {ms : MethSig}
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	843	    obtain ⟨id,hl,hcl,htarget,hvs,hi⟩ := Refinement.method_body_input hv hs hsi hus
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	856	theorem HasTypeCQ.method_body_input {P B Ψ Q Φ R m a e L i us vs name ss fs ws}
+formal/Benitoite/Release/WellFormed.lean	129	def MethSig.Scoped (ms : MethSig) : Prop :=
+formal/Benitoite/Release/WellFormed.lean	139	def ImplDecl.Scoped (P : Program) (id : ImplDecl) : Prop :=

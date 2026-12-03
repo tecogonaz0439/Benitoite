@@ -1,0 +1,63 @@
+{
+  "base": "62a48dc7764afc35ad91398aa734639da6b36f2f",
+  "protected_sources": [
+    {
+      "path": "formal/Benitoite/Release/Assumptions.lean",
+      "sha256": "e2eed4915abba8ed2ed3a2e35e2b1596b2a64234cad84b68abd5ea77da6b7bed"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/ConstraintAssumptions.lean",
+      "sha256": "d898283e2cf57a076f56733fdf9124ca1a03f0f82e084bbab621dcbf9b892573"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/MainStatements.lean",
+      "sha256": "875777b82c4d3bd789b30408a7e53440c1127c4c3b1bb3514f8a638673351ba8"
+    }
+  ],
+  "other_scope_signatures_identical": true,
+  "unchanged_semantics": [
+    {
+      "path": "formal/Benitoite/Release/Refinement/ScopeDelta.lean",
+      "sha256": "72d35ba978b45e98ca62b4442c069ebe1a2042db6758e2eb05c007ba68a93447",
+      "portion": "whole"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/ScopeValueDelta.lean",
+      "sha256": "95aa19dbc18ad22491a31b1b3612dd5a9f912f85b22fec62b4af9e6cdaedd6a0",
+      "portion": "whole"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RequestDelta.lean",
+      "sha256": "4a472fcda49066393efddd2cbb173f6010fb81431a159c1f04a3f0cfe6c150bd",
+      "portion": "whole"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RequestValueDelta.lean",
+      "sha256": "ff8b427181e56bbcc3ec0571450681d001f157c68a1275ecfdfa76bcb9612de8",
+      "portion": "whole"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/AtDelta.lean",
+      "sha256": "8387dafcaeb21e6459c4626f1a8fc5be555f7774d5cac6c66ca9237a6238d898",
+      "portion": "whole"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/ModelHttp.lean",
+      "sha256": "8845cd306b3d6da5c4ca7b4a33cc159d9351f6a10b3b6c0a488467eeb09260fd",
+      "portion": "whole"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/ModelTargets.lean",
+      "sha256": "d7bf08c35080e960d8c47b188be0066dbd2d9aa47756d50d047ad63af9c0726e",
+      "portion": "definitions before io_typed"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/TargetTable.lean",
+      "sha256": "bdfa31331548d8d590103899967fe2553ab9b658a46e5c786c632f3750c206c1",
+      "portion": "whole"
+    }
+  ],
+  "new_axioms": [],
+  "sorry_admit": [],
+  "rust_changes": ""
+}

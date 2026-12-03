@@ -3,30 +3,29 @@ import Benitoite.Scope.InferenceExamples
 import Benitoite.Scope.CompatExamples
 
 /-!
-# 非空の例と切り替えの整合（L00.07 のモデル）
+# 非空の例と切り替えの整合
 
-0.0.13 の L00.07 の例である。採用定義（`Scope.Domain`・`Scope.Signature`・`Scope.Inference`・`Scope.TopCompat`）と、
+範囲付きのエフェクトへの切り替えの整合を確かめる例である。採用定義（`Scope.Domain`・`Scope.Signature`・`Scope.Inference`・`Scope.TopCompat`）と、
 それを直接使うモデル（`SignatureExamples`・`InferenceExamples`・`CompatExamples`）を使い、空の表や Top だけの上限では
 確かめられない形を、非 Top の範囲の具体の例で示す。既存の定義と定理を変えない。
 
 置いた例は次のとおりである。IO の観測は、採用定義の観測の条件 `ShapeTargets`（計画済みの信頼条件 `io_target` の
 内容）を満たす観測について述べる。
 
-1. 純粋な検査から狭い値を作り、その値を非 Top の IO の引数へ渡す（L00.03 の δ と L00.05 の局所解析から、
+1. 純粋な検査から狭い値を作り、その値を非 Top の IO の引数へ渡す（`SignatureExamples` の δ と `InferenceExamples` の局所解析から、
    値の型付け・具体化の許容・観測の条件まで）。
 2. 明示拡大と同じ値の転送（拡大は同じ値を返し、IO が観測する対象は検査した対象と同じ）。
 3. 捕捉した操作の節が別の対象へ操作する例と、利用者の操作の (c) の例（`saveToFile` の形）。
    ハンドラの意味（本番の `E_Op`・`E_OpPrim`・`handled`）はモデルにない。名前全体の除去を効果の原子の列の上の
    `removeName` で写し、節の本体の IO の具体化した効果が外側の上限と一致する部分だけを示す。`removeName`・
-   `handledBound` は本番の `handled` の写しであり、採用定義ではない（L30 で本番の `handled` と節の効果の計算に置き換える）。
+   `handledBound` は本番の `handled` の写しであり、採用定義ではない（本番は `Release.handled` と節の効果の計算である）。
 4. 対象なしの旧の IO の観測が空であること。
 5. 採用定義の一般化した効果（`TopCompat.GEff`）を、範囲の位置 `Ix` を持つ非 Top の原子に当てる例と、Top の旧の例。
-6. 範囲付きの値の所属を新しい葉の規則で型付ける形（採用した案 A。L00.08 の一括の問い、問 6）。
+6. 範囲付きの値の所属を新しい葉の規則で型付ける形（採用した案 A。V-Checked の葉の規則）。
 
-L00.08 で、採らなかった案 (ii) の原子の具体化（5 節）と、値の所属の案 B・C の比較（6 節）を消した。L00.04 の
-観測を持つ小さな機械（`Scope.TargetExamples`）を消したので、1〜4 節の事象と遷移を使う例は、観測の条件と値の
-型付けだけで書き直すか消した。消した例は L30 が本番の定義の上に置き直す（`reviews/L00.08b-target-statements.md`
-の「L30 の義務」）。本番の接続（Release の型付け・遷移・主定理、Surface の検査と脱糖）は証明していない。
+採らなかった案 (ii) の原子の具体化（5 節）と、値の所属の案 B・C の比較（6 節）は置かない。
+観測を持つ小さな機械（`Scope.TargetExamples`）は置かないので、1〜4 節の事象と遷移を使う例は、観測の条件と値の
+型付けだけで書き直すか消した。本番の定義の上の対応する言明は `Refinement.MainConfigTargets` にある。本番の接続（Release の型付け・遷移・主定理、Surface の検査と脱糖）は証明していない。
 -/
 
 namespace Benitoite.Scope.SwitchExamples
@@ -88,7 +87,7 @@ theorem write_obs_of_shape {R : Range} {w : Val} {x : String} {obs : List Target
 
 /-! ## 1. 純粋な検査から狭い値を作り、非 Top の IO へ渡す -/
 
-/-- L00.03 の検査の δ が `Ok` を返せば、成功値は具体化した R に属する path の対象を保持する。 -/
+/-- `SignatureExamples` の検査の δ が `Ok` を返せば、成功値は具体化した R に属する path の対象を保持する。 -/
 theorem checkPathDelta_ok {pp : String → Option Range} {pt : String → Option Target} {R : Range}
     {pat raw : String} {w : Val} (h : checkPathDelta pp pt [R] [.str pat, .str raw] = some (.ok w)) :
     ∃ t, w = .checked t ∧ t.kind = .path ∧ R.Mem t := by
@@ -134,7 +133,7 @@ theorem check_then_write_example (obs : List Target)
   cases ht
   exact hobs'
 
-/-- L00.05 の局所解析の最小例（直接の検査 → 一度の保存 → 同じ `Ok` 値 → 射影 → 再検査）で、必須の判定が
+/-- `InferenceExamples` の局所解析の最小例（直接の検査 → 一度の保存 → 同じ `Ok` 値 → 射影 → 再検査）で、必須の判定が
 `/data/**` の添字を付けた位置の値は、その添字の型 `PathIn["/data/**"]` を持ち、`File.writeTextIn` の引数に渡せる。
 同じ範囲を局所解析・値の型付け・具体化の許容へ渡す。 -/
 theorem minimal_then_write {env env' : InferenceExamples.Locals} {v : InferenceExamples.CVal} (x : String)
@@ -160,7 +159,7 @@ theorem widen_admissible : RangeAdmissible exampleTable "Scope.widenPathIn" wide
 /-- 明示拡大は同じ値を返す。 -/
 theorem widen_same_value : widenDelta [dataA, dataTree] [valA] = some valA := rfl
 
-/-- 拡大した結果の値は広い添字の型を持つ（L00.03 の `widenPathIn_delta_typed` から）。 -/
+/-- 拡大した結果の値は広い添字の型を持つ（`SignatureExamples` の `widenPathIn_delta_typed` から）。 -/
 theorem widen_typed : HasTypeV exampleTable.valKind valA (pathIn (.fixed dataTree)) := by
   obtain ⟨v, hv, hty⟩ := widenPathIn_delta_typed [dataA, dataTree] [valA] widen_admissible
     (.cons ⟨rfl, dataA_mem⟩ .nil)
@@ -185,14 +184,14 @@ theorem widen_then_write_same_target {x : String} {obs : List Target}
   cases ht
   exact ⟨hobs', dataA_mem⟩
 
-/-! ## 3. 捕捉した操作の節と、利用者の操作（Q9 の (c)） -/
+/-! ## 3. 捕捉した操作の節と、範囲を持たない利用者の操作 -/
 
 /-- 名前全体の除去を効果の原子の列の上で写したもの（本番の `Release.handled` は名前の全操作の節がそろうことを
 求める。モデルはその条件を持たない）。範囲によらず、同じ名前の原子を全て除く。 -/
 def removeName (l : String) (eff : List Atom) : List Atom :=
   eff.filter (fun a => match a with | .name m _ => m != l | .rho _ => true)
 
-/-- ハンドラの外側の上限: 保護本体の効果から処理した名前を除き、節の本体の効果を加える（判断 11）。 -/
+/-- ハンドラの外側の上限: 保護本体の効果から処理した名前を除き、節の本体の効果を加える（設計書 01-12「Handlers」）。 -/
 def handledBound (l : String) (bodyEff clauseEff : List Atom) : List Atom := removeName l bodyEff ++ clauseEff
 
 def logsTree : Range := .path (.tree ["logs"])
@@ -253,7 +252,7 @@ theorem forward_clause (x : String) :
 /-! ### 3c: 利用者の操作の (c) の例（`saveToFile` の形） -/
 
 /-- 利用者の操作の宣言の写し（本番の `Release.OpDecl` の `eff`・`names`・`params`・`ret`）。型引数・辞書は
-この例に要らないので写さない。範囲の引数や範囲の変数の欄を持たない（Q9 の (c)）。 -/
+この例に要らないので写さない。範囲の引数や範囲の変数の欄を持たない（利用者の操作は範囲を持たない）。 -/
 structure UserOp where
   eff : String
   names : List String
@@ -338,7 +337,7 @@ def vtyNoRVar : VTy → Bool
   | .result a e => vtyNoRVar a && vtyNoRVar e
   | _ => true
 
-/-- 利用者の宣言の条件の候補。置き場所は L00.08 が決める（`l00.07/results.md` の「範囲の変数の条件の置き場所」）。 -/
+/-- 利用者の宣言の条件の候補。本番では型の整形式性 `Ix.WF 0` に置く（設計書 01-12「Typing rules」）。 -/
 def UserOp.NoRVar (od : UserOp) : Bool := od.params.all vtyNoRVar && vtyNoRVar od.ret
 
 #guard saveOp.NoRVar
@@ -373,7 +372,7 @@ theorem print_obs_nil {ws : List Val} {obs : List Target}
     (hobs : ShapeTargets Val.target? printLine.shape ws obs) : obs = [] :=
   ShapeTargets.untargeted_nil hobs
 
-/-! ## 5. 一般化した効果を非 Top の原子と Top の旧の例に当てる（L00.06 の申し送り 2） -/
+/-! ## 5. 一般化した効果を非 Top の原子と Top の旧の例に当てる -/
 
 section GEffExamples
 
@@ -411,8 +410,8 @@ theorem oldTop_union_empty_I :
       Release.Eff.union (Release.Eff.single "File.Write") (Release.Eff.single "File.Write") :=
   embI.old_union_empty_right_nested _ _
 
-/-- 範囲の位置 `Ix` を持つ原子（L00.03 のモデルの原子。案 (i) の `Atom.name l ix` の形）の埋め込み。本番の原子も
-L10.2 で同じ形（`Release.Atom.name l ix`）になったので、埋め込みは範囲の位置をそのまま運ぶ。旧の原子は本番の
+/-- 範囲の位置 `Ix` を持つ原子（`SignatureExamples` のモデルの原子。案 (i) の `Atom.name l ix` の形）の埋め込み。本番の原子も
+同じ形（`Release.Atom.name l ix`）なので、埋め込みは範囲の位置をそのまま運ぶ。旧の原子は本番の
 原子の Top の像（`Atom.TopImage`）であり、明示の Top の構築関数 `Atom.nameTop` で書く。 -/
 def embIx : TopEmbedding Atom where
   ofRelease
@@ -463,7 +462,7 @@ theorem oldTop_union_empty_Ix :
 
 end GEffExamples
 
-/-! ## 6. 範囲付きの値の所属の葉の規則（採用した案 A。L00.06 の申し送り 1: NT・NV） -/
+/-! ## 6. 範囲付きの値の所属の葉の規則（採用した案 A） -/
 
 namespace ValueTyping
 
@@ -481,7 +480,7 @@ inductive TyA (K : String → Option Kind) : ValA → VTy → Prop where
   | checked {t : Target} {o : String} {r : Range} :
       K o = some t.kind → r.Mem t → TyA K (.checked t) (.opaque o (.fixed r))
 
-/-- 案 A は L00.03 の値の型付け（所属の不変条件）と一致する。 -/
+/-- 案 A は `SignatureExamples` の値の型付け（所属の不変条件）と一致する。 -/
 theorem tyA_iff (K : String → Option Kind) (v : ValA) (a : VTy) : TyA K v a ↔ HasTypeV K v.toSig a := by
   constructor
   · intro h

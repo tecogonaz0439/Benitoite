@@ -1,0 +1,28 @@
+{
+  "label": "check/change",
+  "argv": [
+    "scripts/check.sh",
+    "--level",
+    "change",
+    "--base",
+    "80e8127a4f7edff946529153b2002666cc35edc1",
+    "--only",
+    "licenses,advisories"
+  ],
+  "cwd": "<initial-source-copy>",
+  "started": "2026-12-02T01:20:44.089349+00:00",
+  "returncode": 0,
+  "timedOut": false,
+  "finished": "2026-12-02T01:20:46.471767+00:00",
+  "elapsedSeconds": 2.382420875,
+  "stdout": {
+    "path": "commands/008/stdout.raw",
+    "sha256": "051d90b88d24f745921d211292841510ebb4d2affda1be681beb1a1da1118afc",
+    "bytes": 42651
+  },
+  "stderr": {
+    "path": "commands/008/stderr.raw",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  }
+}

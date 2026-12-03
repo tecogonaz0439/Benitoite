@@ -1,0 +1,62 @@
+[
+  {
+    "suite": "named",
+    "command": [
+      "python3",
+      "-B",
+      "formal/tests/test_named_exchange.py"
+    ],
+    "exit": 0,
+    "seconds": 11.162
+  },
+  {
+    "suite": "batch2",
+    "command": [
+      "python3",
+      "-B",
+      "formal/tests/test_batch2_exchange.py"
+    ],
+    "exit": 0,
+    "seconds": 1.806
+  },
+  {
+    "suite": "batch3",
+    "command": [
+      "python3",
+      "-B",
+      "formal/tests/test_batch3_exchange.py"
+    ],
+    "exit": 0,
+    "seconds": 3.791
+  },
+  {
+    "suite": "batch4",
+    "command": [
+      "python3",
+      "-B",
+      "formal/tests/test_batch4_exchange.py"
+    ],
+    "exit": 0,
+    "seconds": 8.823
+  },
+  {
+    "suite": "batch5",
+    "command": [
+      "python3",
+      "-B",
+      "formal/tests/test_batch5_exchange.py"
+    ],
+    "exit": 0,
+    "seconds": 4.642
+  },
+  {
+    "suite": "try",
+    "command": [
+      "python3",
+      "-B",
+      "formal/tests/test_try_exchange.py"
+    ],
+    "exit": 1,
+    "seconds": 6.026
+  }
+]

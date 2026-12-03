@@ -1,0 +1,9 @@
+function f(h: function(x: Integer) -> Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function g(x: Integer) -> Integer
+  return x
+end function
+function main() -> Unit
+  f(h: g)
+end function

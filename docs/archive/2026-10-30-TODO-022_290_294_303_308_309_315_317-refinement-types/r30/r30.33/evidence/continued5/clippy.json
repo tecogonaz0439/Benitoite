@@ -1,0 +1,19 @@
+{
+  "command": [
+    "cargo",
+    "clippy",
+    "-p",
+    "benitoite",
+    "--all-targets",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "exit": 0,
+  "seconds": 7.411,
+  "bytes": 158,
+  "sha256": "f61c2844d9a59a7558b24b8463cfd4642cbbef40f64f22162f7de9d3ea110f85",
+  "lines": [
+    "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.29s"
+  ]
+}

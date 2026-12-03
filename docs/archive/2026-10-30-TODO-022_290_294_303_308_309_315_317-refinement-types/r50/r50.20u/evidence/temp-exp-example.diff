@@ -1,0 +1,18 @@
+diff --git a/crates/benitoite/examples/answer_proof_queries.rs b/crates/benitoite/examples/answer_proof_queries.rs
+index 777de51..6c70432 100644
+--- a/crates/benitoite/examples/answer_proof_queries.rs
++++ b/crates/benitoite/examples/answer_proof_queries.rs
+@@ -14,6 +14,13 @@ fn run() -> Result<(), String> {
+     let read = |path: &std::ffi::OsStr| {
+         fs::read(path).map_err(|error| format!("{}: {error}", Path::new(path).display()))
+     };
++    if std::env::var_os("R50U_TYPED").is_some() {
++        let file = fs::File::create(responses)
++            .map_err(|error| format!("{}: {error}", Path::new(responses).display()))?;
++        let mut out = std::io::BufWriter::new(file);
++        proof_queries::answer_bytes(&read(corpus)?, &read(builtins)?, &read(stdlib)?, &read(queries)?, &mut out)?;
++        return std::io::Write::flush(&mut out).map_err(|error| error.to_string());
++    }
+     let response = proof_queries::answer(
+         &read(corpus)?,
+         &read(builtins)?,

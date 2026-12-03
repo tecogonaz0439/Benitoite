@@ -1,0 +1,9 @@
+import Benitoite.Reference
+function use(xs: List[Integer]) -> Unit uses State
+  bind s <- Set.fromList(xs: xs)
+  bind r <- Reference.new(value: s)
+  Reference.set(reference: r, value: Set.empty())
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,23 +1,23 @@
-# 利用者プログラムのテスト
+# User program testing
 
 
-## 目的と範囲
+## Purpose and scope
 
-利用者がスクリプトに書くテストと、それを実行する `benitoite test` の振る舞いを定める。対象は、テストの書き方、期待の確認、組み込みの操作の差し替え、テストの実行と結果の報告、非実行の検査と契約の報告、実行前のエフェクト上限の照合、純粋な生成・縮小と性質の試行である。
+This chapter specifies tests written by users in scripts and the behavior of `benitoite test`, which runs them. It covers how to write tests, checking expectations, substituting built-in operations, running tests and reporting results, non-executing inspection and contract reporting, pre-execution effect bound checking, and pure generation, shrinking, and property trials.
 
-## 前提
+## Background
 
-- 属性の構文は[構文](../01-spec/01-02-syntax.md)の「属性（初回リリース版）」で定める。
-- エフェクトとハンドラは[エフェクト](../01-spec/01-07-effects.md)で定める。
-- `test` のコマンドラインと終了状態は、[CLI](06-01-cli.md)の「`test` のコマンドライン（初回リリース版）」で定める。
+- Attribute syntax is specified in "Attributes (first release)" in [Syntax](../01-spec/01-02-syntax.md).
+- Effects and handlers are specified in [Effects](../01-spec/01-07-effects.md).
+- The `test` command line and exit statuses are specified in "`test` command line (first release)" in [CLI](06-01-cli.md).
 
-## 仕様
+## Specification
 
-関数一覧の表の `f(a, b)` は、関数とパラメータを示す記法である。実際のコードでは、複数の引数を取る通常の関数は宣言のパラメータ名を付けて名前付きで呼ぶ。
+In function tables, `f(a, b)` is notation showing functions and parameters. In actual code, ordinary functions taking multiple arguments are called with named arguments using the declared parameter names.
 
-### テストの関数
+### Test functions
 
-【決定】テストは、`@test` を付けたトップレベルの関数である。
+[Decision] A test is a top-level function annotated with `@test`.
 
 ```text
 function add(a: Integer, b: Integer) -> Integer
@@ -31,36 +31,36 @@ function addSumsTwoNumbers() -> Unit uses Assert.Check
 end function
 ```
 
-【方針】テストの関数の規則は次のとおりである。
+[Provisional] Rules for test functions are as follows:
 
-- 型パラメータと引数を持たない。戻り値の型は `Unit` か `Result[Unit, String]` である。`Result[Unit, String]` のテストは、`Result.Error(message)` を返すと失敗する。`try` を使うテストは、この形にする。
-- エフェクトは、組み込みのエフェクト（[エフェクト](../01-spec/01-07-effects.md)）と `Assert.Check` の任意の集まりである。利用者が定義するエフェクトと `Failure.Fail[E]` は、テストの関数の中で処理しなければならない。未処理の Fail は非実行の検査でも E0506 として拒否し、検査報告の `expanded` と実行前の許可名には加えない。 標準 Fail に限り、既存の handle の案内に Failure.toResult の案内を加える。Benitoite.Unofficial.Failure を import し、入口の内部で捕捉して、受け止めた Fail を入口の uses から除く。ほかのエフェクトは残す。
-- `@test("説明")` の説明は、結果の報告でテストの名前として示す。説明を省いた `@test` では、関数の名前を示す。
-- テストの関数は、どのモジュールにも書ける。同じモジュールの非公開の関数も呼べる。ほかの関数から、テストの関数を普通の関数として呼んでもよい。
-- `run` はテストの関数を実行しない。テストの関数も、`check` と `run` の型検査の対象である。
+- They take no type parameters and no arguments. Their return type is `Unit` or `Result[Unit, String]`. A `Result[Unit, String]` test fails when it returns `Result.Error(message)`. Tests using `try` use this return type.
+- Their effects are any set of built-in effects ([Effects](../01-spec/01-07-effects.md)) and `Assert.Check`. User-defined effects and `Failure.Fail[E]` must be handled inside the test function. Unhandled `Fail` is rejected as E0506 even in non-executing checks and is excluded from `expanded` in inspection reports and from pre-execution allow-list names. Only for standard `Fail`, guidance for `Failure.toResult` is added alongside existing `handle` guidance: import `Benitoite.Unofficial.Failure`, catch it inside the entry point, and remove the handled `Fail` from the entry point's `uses`, leaving other effects intact.
+- The description in `@test("description")` is shown as the test's name in result reports. When `@test` omits a description, the function name is shown.
+- Test functions can be written in any module and can call private functions in the same module. Other functions may call a test function as an ordinary function.
+- `run` does not execute test functions. Test functions are still type-checked by both `check` and `run`.
 
-上の規則に合わない関数に `@test` を付けると、型検査の誤りとする。
+Attaching `@test` to a function violating the rules above is a type-checking error.
 
-【決定】ファイル単位のエフェクトの宣言は `@test` にも加える。非実行の報告、実行前の許可の照合、関数の型は、個別の `uses` と合併した同じ上限を使う。本文が何もしなくても追加分の許可を要し、不足時の E0512 は関数名とファイルの追加元を示す。doc の例は独立した仮想モジュールであり、外側のファイルの宣言を引き継がない。必要な import と個別の `uses`、または例自身のファイル単位の宣言を書く。
+[Decision] File-level effect declarations also apply to `@test`. Non-executing reports, pre-execution allowance checking, and function types use the same upper bound merging individual `uses` and file-level declarations. Even if a body does nothing, file-level additions require allowance, and E0512 on insufficiency shows the function name and the file-level declaration source. Doc examples are independent virtual modules and do not inherit outer file declarations; write required `import` and individual `uses`, or the example's own file-level declaration.
 
-### 期待の確認
+### Checking expectations
 
-【決定】期待の確認は、prelude のモジュール `Assert` が宣言するエフェクト `Assert.Check` の操作で行う。操作は `Assert` のモジュールの関数であり、import なしに使える。`Assert.Check` は `IO.All` に含めない。`main` のエフェクトには `Assert.Check` を含められない（[エフェクト](../01-spec/01-07-effects.md)の「プログラムの入口」）。
+[Decision] Expectations are checked via operations of the `Assert.Check` effect declared in the prelude module `Assert`. Operations are functions in `Assert` usable without importing. `Assert.Check` is excluded from `IO.All` and cannot be included in the effects of `main` ("Program entry point" in [Effects](../01-spec/01-07-effects.md)).
 
-| 操作 | 型 | 失敗する条件 |
+| Operation | Type | Failure condition |
 |---|---|---|
-| `Assert.equal(actual, expected)` | `function[T: equality](actual: T, expected: T) -> Unit uses Assert.Check` | `actual = expected` が `false` |
-| `Assert.notEqual(actual, expected)` | `function[T: equality](actual: T, expected: T) -> Unit uses Assert.Check` | `actual = expected` が `true` |
-| `Assert.isTrue(condition, message)` | `function(condition: Boolean, message: String) -> Unit uses Assert.Check` | `condition` が `false` |
-| `Assert.fail(message)` | `function[T](message: String) -> T uses Assert.Check` | 常に失敗する |
+| `Assert.equal(actual, expected)` | `function[T: equality](actual: T, expected: T) -> Unit uses Assert.Check` | `actual = expected` is `false` |
+| `Assert.notEqual(actual, expected)` | `function[T: equality](actual: T, expected: T) -> Unit uses Assert.Check` | `actual = expected` is `true` |
+| `Assert.isTrue(condition, message)` | `function(condition: Boolean, message: String) -> Unit uses Assert.Check` | `condition` is `false` |
+| `Assert.fail(message)` | `function[T](message: String) -> T uses Assert.Check` | Always fails |
 
-- 確認が失敗すると、そのテストは失敗として終わる。以後の文は評価しない。テストの中で開いていた `with` のリソースは、内側のスコープから順に解放する（[エフェクト](../01-spec/01-07-effects.md)の「利用者が定義するエフェクトとハンドラ（初回リリース版）」）。
-- 補助の関数の中でも確認できる。補助の関数は `uses Assert.Check` を持つ。
-- `Assert.Check` の操作は、テストの実行器がハンドラとして処理する。利用者のハンドラで `Assert.Check` を処理してもよい（テストの補助の関数のテストなど）。
+- When a check fails, that test terminates as failed without evaluating subsequent statements. Open `with` resources in the test are released from innermost scope outward ("User-defined effects and handlers (first release)" in [Effects](../01-spec/01-07-effects.md)).
+- Checks can also be performed inside helper functions, which declare `uses Assert.Check`.
+- `Assert.Check` operations are handled by the test runner as a handler. A user handler may also handle `Assert.Check` (e.g., when testing test helper functions).
 
-### 組み込みの操作の差し替え
+### Substituting built-in operations
 
-【方針】テストでは、組み込みの操作をハンドラで差し替える。次の例は、ファイルを読む関数と外部コマンドを起動する関数を、実際のファイルとコマンドを使わずに確かめる。`Process.run` と `Process.command` は[IO のモジュール](../03-interop/03-07-io-modules.md)の「Process」で定める。ファイルとプロセスの関数は `Benitoite.IO` の下のモジュールにあるので、テストのファイルでも import する。
+[Provisional] In tests, built-in operations are substituted with handlers. The following example verifies a function that reads a file and a function that launches an external command without using actual files or commands. `Process.run` and `Process.command` are specified in "Process" in [IO modules](../03-interop/03-07-io-modules.md). Because file and process functions live in modules under `Benitoite.IO`, test files import them as well.
 
 ```text
 import Benitoite.Unofficial.IO.File
@@ -103,11 +103,11 @@ function tagReleaseRunsGit() -> Unit uses Assert.Check, State, Process.Run
 end function
 ```
 
-`readPortReadsNumber` の `handle` は、`File.Read` の操作のうち `File.readText` だけを処理する。一部の操作だけを処理したエフェクトは型から除かない（[型システム](../01-spec/01-06-type-system.md)の「エフェクトの宣言とハンドラの型付け（初回リリース版）」）ので、この関数の `uses` には `File.Read` が要る。`tagReleaseRunsGit` の `Process.Run` も同じである。どちらのテストも、実際にはファイルを読まず、コマンドを起動しない。
+The `handle` in `readPortReadsNumber` handles only `File.readText` among the operations of `File.Read`. Because an effect with only some operations handled is not eliminated from the type ("Typing effect declarations and handlers (first release)" in [Type system](../01-spec/01-06-type-system.md)), `File.Read` is still required in the function's `uses`. The same holds for `Process.Run` in `tagReleaseRunsGit`. Neither test actually reads a file or launches a command.
 
-### 表形式のテスト
+### Table-driven tests
 
-【方針】表形式のテストのための専用の構文は設けない。入力と期待する値の組をリストにし、テストの中で順に確かめる。
+[Provisional] No dedicated syntax is provided for table-driven tests. Put input/expected tuples in a list and check them sequentially inside a test.
 
 ```text
 @test("add handles several cases")
@@ -118,118 +118,118 @@ function addCases() -> Unit uses Assert.Check
 end function
 ```
 
-最初に失敗した組でテストは終わる。失敗の報告に示す呼び出しの履歴から、どの組で失敗したかを辿れる。
+The test stops at the first failing tuple. Which tuple failed can be traced from the call trace shown in the failure report.
 
-### テストの実行
+### Test execution
 
-【決定】`benitoite test <パス>...` は、指定したファイルを検査し、それぞれのファイルに書いたテストの関数を実行する。ディレクトリを指定したときは、その下のすべての `.bnt` のファイルを指定したものとし、各ファイルの根のディレクトリは、指定したディレクトリとする。走査では `package.bnt` に完全に一致する名前のファイルを除き、指定したディレクトリより下で直下に `package.bnt` を持つディレクトリには入らない。パッケージのテストは、そのパッケージの根を指定して実行する。上限を指定しない場合、検査の誤りがあるファイルは、テストを実行せずに `check` と同じく誤りを報告し、ほかのファイルのテストは続けて実行する。
+[Decision] `benitoite test <path>...` checks the specified files and runs the test functions written in each file. When a directory is specified, all `.bnt` files beneath it are treated as specified, with the specified directory as each file's root directory. Traversal excludes files named exactly `package.bnt` and does not enter subdirectories below the specified directory that contain a `package.bnt` directly inside them. To test a package, specify the package root. When no bound is specified, files with check errors report errors as in `check` without running tests, while tests in other files continue to run. If a directory yields no entry points, the runner still checks its root `package.bnt`. A settings rejection gives exit status 2 both when executing tests and with `test --check`.
 
-【方針】指定したファイルが取り込むモジュールのテストの関数は、そのモジュールのファイルを指定しない限り実行しない。
+[Provisional] Test functions in modules imported by a specified file are not run unless those module files are themselves specified.
 
-【決定】通常の `test`、`test --check`、公開の `test_entries` は、内部の同じ探索処理を一度呼んで入口を選ぶ。パスの指定順と明示した重複を保ち、ディレクトリ内のファイルはパスの辞書順に並べる。直接指定したファイルの根は、そのファイルの親ディレクトリとする。ディレクトリの走査ではシンボリックリンクを辿らず、入口にも加えない。
+[Decision] Ordinary `test`, `test --check`, and public `test_entries` call the same internal discovery routine once to select entry points. Argument path order and explicit duplicates are preserved, and files within a directory are ordered lexicographically by path. The root of a directly specified file is its parent directory. Directory traversal neither follows symbolic links nor adds them as entry points.
 
-【決定】内部の探索結果は、指定番号を持つ選択済みの入口一覧と、探索全体の完了または失敗（指定番号、パスと IO の理由）を持つ。失敗時に残すのは、それより前の指定パスについて選び終えた入口であり、走査に失敗したディレクトリ内の部分一覧は返さない。通常の実行と非実行の検査は、探索失敗を E0101 で報告して終了状態 2 で終え、どの入口の検査も実行も始めない。公開の `test_entries` は部分一覧を捨て、従来の `Err((path, error))` を返す。理由: 探索が途中で終わったことを、対象が少なかった成功と取り違えないためである。
+[Decision] Internal discovery returns the selected entry list with request indices together with overall discovery completion or failure (request index, path, and IO reason). On failure, only entry points already selected for earlier argument paths are retained; partial listings of a directory whose traversal failed are never returned. Both ordinary execution and non-executing inspection report discovery failure as E0101 and exit with exit status 2 without starting checking or execution of any entry point. Public `test_entries` discards partial lists and returns the existing `Err((path, error))`. Rationale: Prevents mistaking an aborted discovery for a successful run with fewer targets.
 
-【決定】検査成功後のテストの収集では、入口の AST と各テストの束縛・型が存在することを確認する。欠けていれば処理系の不具合として報告し、終了状態 3 で終える。対象を黙って除外したり、欠けた型を戻り値の種類で補ったりしない。理由: 検査済みの情報が欠けた状態で実行を続けると、未実行のテストを残したまま成功を報告するおそれがあるためである。
+[Decision] Test collection after successful checking verifies that the entry AST and each test's binding and type exist; if any is missing, an internal error is reported and execution exits with exit status 3 rather than silently skipping targets or guessing missing types from return kinds. Rationale: Continuing execution with missing checked information risks reporting success while leaving tests unrun.
 
-【決定】テストは、一つずつ別の実行として動かす。コンパイル済みプログラムは実行の間で共有し、実行ごとの状態（ヒープ、タスク、リソース）は実行ごとに持つ（[ランタイム](../02-impl/02-09-runtime.md)）。
+[Decision] Each test runs as a separate execution. Compiled programs are shared across runs, while per-run state (heap, tasks, resources) is separate per run ([Runtime](../02-impl/02-09-runtime.md)).
 
-【決定】実行器は、ファイルごとの検査・コンパイル・実行の入力の作成・全テストの原型の確認を準備としてまとめ、その成果物を同じファイルの全テストで使う。入力を作れない場合やテストの原型が欠けている場合は、処理系の不具合として終了状態 3 で終え、そのファイルのテストを一つも始めない。ソースを開き直さず、上限を指定しない場合は、現在のファイルのテストを終えてから次のファイルを準備する。準備と実行の間で保持する状態は、[スクリプト実行と埋め込み](../02-impl/02-11-embedding.md)の「テストの実行」で定める。
+[Decision] The runner bundles per-file checking, compilation, execution-input creation, and verification of all test prototypes into preparation, reusing that artifact across all tests in the same file. If inputs cannot be created or a test prototype is missing, an internal error exits with exit status 3 without starting any test in that file. Sources are not reopened, and without a bound, the next file is prepared after finishing the current file's tests. State held between preparation and execution is specified in "Test execution" in [Script execution and embedding](../02-impl/02-11-embedding.md).
 
-【決定】`--allow-effects` を指定した実行では、全入口の準備を実行より先に済ませる。各入口の型検査後、`collect_tests` が集めた各テストの束縛・名前・位置から宣言上限を取り出し、[CLI](06-01-cli.md#実行前のエフェクト上限の照合)と同じ ID による包含を判定する。不足した関数には入口順・宣言順に E0512 を一件ずつ出し、その入口のコンパイルは行わない。検査失敗・不足・コンパイル制限があっても後の入口の準備を続ける。不具合と中断は準備を止める。全入口が成功した場合だけ、保持した成果物を入口順に消費し、各テストを従来どおり別の実行として動かす。理由: 後の入口の拒否が分かる前に、先のテストが外部への書き込みなどを行うことを防ぐためである。
+[Decision] When `--allow-effects` is specified, preparation of all entry points completes before execution begins. After each entry point's type checking, declared upper bounds are extracted from each test's binding, name, and span collected by `collect_tests` and checked for ID inclusion just like in "Pre-execution effect bound checking" in [CLI](06-01-cli.md#pre-execution-effect-bound-checking). One E0512 is emitted per insufficient function in entry-point and declaration order without compiling that entry point. Preparation continues for remaining entry points despite check failures, insufficiencies, or compilation limits, while internal errors and interrupts stop preparation. Only when all entry points succeed are retained artifacts consumed in entry order, running each test as a separate execution as usual. Rationale: Prevents earlier tests from performing external writes before a later entry point's rejection is known.
 
-【決定】探索完了後、実行開始前に全体を拒否した場合は、テストの結果行を作らない。集計の成功数・失敗数は0、実行しなかった入口数は、誤りのない入口・テストのない入口・明示パスの重複を含む全入口数とする。通常の拒否は終了状態2、不具合は3、中断は `interrupted=true`・130で終える。件数が u32 に収まらない場合は内部エラーとし、飽和させた件数を報告しない。探索失敗、使い方の誤り、対象数を確定できない外側の不具合では集計を出さない。理由: 誤りのない入口も全体の拒否で開始しなかったためであり、誤りのある入口だけを数えると非実行数を過少に報告するためである。
+[Decision] When the whole run is rejected after discovery completes and before execution starts, no test result lines are emitted. Summary passed and failed counts are 0, and files not run equals the total entry-point count including error-free entries, test-free entries, and explicit path duplicates. Ordinary rejection exits with exit status 2, internal errors with 3, and interrupts with `interrupted=true` and exit status 130. Counts exceeding `u32` trigger an internal error rather than saturating. No summary is emitted on discovery failure, usage errors, or outer failures where target count cannot be determined. Rationale: Error-free entry points also never started due to whole-run rejection, so counting only failing entry points would underreport unrun files.
 
-- 一つのテストで実行時エラーが起きても、そのテストが失敗するだけであり、ほかのテストは続ける。実行時エラーそのものは、スクリプトからは捕捉できない。
-- テストは、ほかのテストの実行の順序と、実行したかどうかに依存してはならない。処理系は、テストを並行に動かしてよい。
-- 実行器は、実際に行う IO の許可を調べない。初回リリース版は実行時の権限制御を持たない（[エフェクト](../01-spec/01-07-effects.md)）。
-- Logの既定出力とwithTextLoggerの出力も、通常の標準エラー出力としてテストごとに捕捉する。JSON Linesではstderr欄に一度だけ含める。
-- テストの関数の中で標準出力と標準エラー出力に書いた内容は、実行器が受け取る。そのテストが失敗したときに、報告に加えて示す。標準入力は空の入力につなぐ。
-- 実行器はファイルの `main` を呼ばない。テストのファイルに `main` はなくてよい。テストの中の `Process.arguments` は空のリストを返す。
-- テストの中で `Process.exit` を呼ぶと、そのテストだけを終え、失敗として報告する。
-- 実行器が中断の要求（`SIGINT` など）を受けたら、実行中のテストを取り消してリソースを解放し、それまでの結果を報告して、終了状態 130 で終わる。テストの関数が値で終わった後に中断の印を見つけた場合も、そのテストの結果を報告せず、数にも入れずに中断として終える（[スクリプト実行と埋め込み](../02-impl/02-11-embedding.md)の「テストの実行」）。
+- A runtime error in one test fails only that test, and remaining tests continue. Runtime errors themselves cannot be caught from scripts.
+- Tests must not depend on the execution order of other tests or whether other tests ran. The language implementation may run tests concurrently.
+- The runner does not check permissions for actual IO operations; the first release has no runtime permission control ([Effects](../01-spec/01-07-effects.md)).
+- Default `Log` output and `withTextLogger` output are also captured per test as ordinary standard error, included once in the `stderr` field in JSON Lines.
+- Standard output and standard error written inside a test function are captured by the runner and shown in the report when that test fails. Standard input is connected to empty input.
+- The runner does not call `main` in files; test files may omit `main`. `Process.arguments` inside tests returns an empty list.
+- Calling `Process.exit` inside a test ends only that test and reports it as failed.
+- Upon receiving an interrupt request (such as `SIGINT`), the runner cancels running tests, releases resources, reports results collected so far, and exits with exit status 130. Even if an interrupt request flag is observed after a test function finishes with a value, that test's result is neither reported nor counted before exiting as interrupted ("Test execution" in [Script execution and embedding](../02-impl/02-11-embedding.md)).
 
-中断時の実 Writer の解放は、[処理系のテスト戦略](../07-quality/07-03-compiler-testing.md#中断の要求のテスト初回リリース版)の別プロセスの検査で確かめる。一度目は未書き出しの短文の全内容と終了状態 130 を、二度目は FIFO による解放中の同期と既定のシグナル終了を照合する。通常の `@test` の標準入力は空なので、このシグナルと入力待ちの検査は実 CLI の `run` を起動する。
+Real `Writer` release on interrupt is verified by separate-process checks in "Interrupt request testing (first release)" in [Compiler testing strategy](../07-quality/07-03-compiler-testing.md#interrupt-request-testing-first-release). The first signal verifies complete flushing of buffered short text and exit status 130; the second verifies mid-release synchronization via FIFO and default signal termination. Because ordinary `@test` has empty standard input, these signal and input-wait checks launch the real CLI `run`.
 
-【決定】一回の test 起動の通常テスト・複数入口・doc の例は、外部関数の実行用 Engine と通常・生成補助の Component を共有する。Store・Instance・外部ハンドル・解放待ち・ヒープ・出力はテストごとに分ける。外部を呼ばなければ実行用の準備と中断の見張りを作らない。静的な外部宣言の照合は各入口と例で行い、共有した成果物を理由に省かない。準備の鍵・制限・見張りの寿命は [外部関数](../03-interop/03-10-external-functions.md#実行)で定める。理由: 外部コードのコンパイルを繰り返さず、テストごとの初期状態を保つためである。
+[Decision] Within a single `test` launch, ordinary tests, multiple entry points, and doc examples share the execution `Engine` and compiled normal/adapter `Component` tables for external functions. `Store`, `Instance`, external handles, deferred destruction queue, heap, and output remain separate per test. If no external function is called, neither execution preparation nor the interrupt watchdog is created. Static external-declaration matching still runs for each entry point and example and is never skipped due to shared artifacts. Preparation keys, limits, and watchdog lifetime are specified in "Execution" in [External functions](../03-interop/03-10-external-functions.md#execution). Rationale: Avoids recompiling external code repeatedly while keeping clean initial state per test.
 
-### docの例
+### Doc examples
 
-【決定】`test --doc` は入口の `///` と `//!` から明示した例を一度抽出し、同じ一覧を検査・実行・効果報告・許可照合へ渡す。入口の選択は通常testと同じであり、import先や標準ライブラリのdocは再帰的に集めない。各入口では通常の@testを先に実行し、その後でdocの例を元の位置順に実行する。
+[Decision] `test --doc` extracts explicit examples from entry points' `///` and `//!` once and passes the same list to checking, execution, effect reporting, and allowance verification. Entry selection matches ordinary `test`, without recursively collecting docs from imported modules or the standard library. In each entry point, ordinary `@test` functions run first, followed by doc examples in original source-location order.
 
-| フェンスの印 | test --doc | --check併用 |
+| Fence tag | `test --doc` | With `--check` |
 |---|---|---|
-| benitoite test | 例内の@testを通常と同じAssertの仕組みで実行 | 署名と型・エフェクトの検査だけ |
-| benitoite check | 型・エフェクトの検査だけ | 同じ |
-| benitoite errorと直後のdiagnostic | 静的な拒否と全期待行の包含を確認 | 同じ |
-| benitoiteと直後のoutput | mainを実行しstdout/stderrを照合 | mainの検査だけ。期待出力を実測済みにしない |
+| `benitoite test` | Runs `@test` inside the example via ordinary `Assert` | Signature, type, and effect checking only |
+| `benitoite check` | Type and effect checking only | Same |
+| `benitoite error` followed by `diagnostic` | Verifies static rejection and inclusion of all expected lines | Same |
+| `benitoite` followed by `output` | Runs `main` and compares `stdout`/`stderr` | Checks `main` only; does not treat expected output as verified |
 
-【決定】各例は独立した仮想モジュールである。根・パッケージ・language/dependencyは元入口から継承し、元のimport・私有宣言・usesは補わない。公開APIを使う例は通常のimportを明記し、公開とopaqueの境界を通る。mainを持つ元入口へのimportはE0320で拒否する。元入口のmainや私有宣言を暗黙に使わず、自己完結した例かimport可能な公開モジュールの例を書く。診断の一次・補助位置と履歴は元コメントへ戻す。
+[Decision] Each example is an independent virtual module. It keeps the original entry form and root and uses a snapshot of settings observed while checking that entry. It does not inject original imports, private declarations, or `uses`. It does not load previously unobserved settings. If the example requires such settings, preparation fails with E0933, which does not satisfy an example expecting static rejection. Examples using public APIs write explicit `import`s and cross public/opaque boundaries. Importing an original entry point that defines `main` is rejected with E0320. Write self-contained examples or examples importing public modules without implicitly relying on the entry point's `main` or private declarations. Primary/secondary diagnostic spans and traces map back to the original comments.
 
-【決定】全入口・全実行例の準備と許可上限の照合を、最初の実行より前に終える。runのmainにも通常の入口と同じ未処理効果の制限を適用し、未処理Failと利用者エフェクトをE0506で拒否する。test/check/error例にも通常の型・エフェクト検査を適用する。例ごとに新しいヒープ・タスク・リソースを使い、stdinを空にしてstdout/stderrを捕捉する。エフェクト上限の照合は実行時のOS隔離ではない。
+[Decision] Preparation and allowance-bound checking of all entry points and runnable examples finish before the first execution begins. `main` in `run` examples obeys the same unhandled-effect restrictions as ordinary entry points, rejecting unhandled `Fail` and user-defined effects with E0506. `test`/`check`/`error` examples also undergo ordinary type and effect checking. Each example uses a fresh heap, tasks, and resources, with empty `stdin` and captured `stdout`/`stderr`. Effect bound checking is not runtime OS isolation.
 
-【決定】outputのUTF-8バイト列は最終改行を含めて照合し、stderrの期待を省略したときは空を要求する。errorは静的な拒否が必須で、diagnosticの全非空行が診断に含まれることを確かめる。期待不一致は一例の失敗とし、後の例を実行する。非実行の検査では期待不一致をcheckError・終了状態2とする。例の形式不良はE0260である。
+[Decision] UTF-8 bytes of `output` are matched including the final newline, requiring empty `stderr` when stderr expectations are omitted. `error` requires static rejection and checks that every non-empty line in `diagnostic` appears in diagnostics. An expectation mismatch fails that example while later examples continue running; in non-executing checks, expectation mismatches yield `checkError` and exit status 2. Malformed example syntax is E0260.
 
-【決定】例がないファイルは0例で成功する。実行の報告は通常testとdoc例を区別し、doc例の成功・失敗は例単位で数える。例内の複数の@testはtestsへ保持する。JSON LinesのdocExampleはid・mode・元location・outcome・stdout・stderr・failure・testsを持つ。docSummaryは発見したtest/run/check/errorの件数とignoredBlocksを持ち、末尾のtestSummaryの前に置く。testSummaryのpassed/failedは通常テストと完了したdoc例単位の和である。非実行の検査ではどの結果行・集計行も出さない。
+[Decision] A file with no examples succeeds with 0 examples. Execution reports distinguish ordinary tests from doc examples, counting pass/fail of doc examples per example while storing multiple `@test` functions inside an example under `tests`. JSON Lines `docExample` has `id`, `mode`, original `location`, `outcome`, `stdout`, `stderr`, `failure`, and `tests`. `docSummary` reports counts of discovered `test`/`run`/`check`/`error` examples and `ignoredBlocks`, appearing right before the final `testSummary`. `passed`/`failed` in `testSummary` sum ordinary tests and completed doc examples. Non-executing checks emit no result or summary lines.
 
-【決定】標準ソースのdocの代表例は `tests/stdlib_doc_examples.rs` で検査する。STDLIBの元ソースを構文解析し、共通の抽出部で公開・非公開の宣言を含む全docを収集する。例の位置を保ったdocだけの入力を同じ `test --doc` の準備・許可照合・実行部へ渡し、元の実装用宣言やimportを補わない。List・Option・Result・String・Failure・Property・Scope・Range・IOの固定した一覧と、test 9件・run 1件・check 1件・error 4件を照合し、0件の抽出を成功にしない。標準docの例は利用者のtestから再帰的に収集しない。
+[Decision] Representative doc examples in standard library source are checked by `tests/stdlib_doc_examples.rs`. It parses original stdlib source and collects all docs (including public and private declarations) via the shared extractor, feeding doc-only inputs preserving original locations into the same `test --doc` preparation, allowance, and execution pipeline without injecting internal declarations or imports. It verifies a fixed list covering `List`, `Option`, `Result`, `String`, `Failure`, `Property`, `Scope`, `Range`, and `IO` totaling 9 `test`, 1 `run`, 1 `check`, and 4 `error` examples, never treating 0 extracted examples as success. Standard library doc examples are not recursively collected from user `test` runs.
 
-### テストの非実行の検査
+### Non-executing test inspection
 
-【決定】`test --check <パス>...` は、通常の `test` と同じ探索で入口を選び、各入口を読み込みから型検査後の外部宣言の静的な照合まで検査する。`main` を要求せず、テストのないファイルと空ディレクトリも受け付ける。通常の検査の誤りがあっても、ほかの入口の検査を続ける。処理系の不具合があればそこで終える。
+[Decision] `test --check <path>...` selects entry points via the same discovery as ordinary `test` and checks each entry point from loading through post-type-checking static external-declaration matching. It does not require `main` and accepts test-free files and empty directories. Checking continues for remaining entry points despite ordinary check errors, stopping on internal errors.
 
-【決定】非実行の検査では、確認の表（`AssertTable`）の構築、脱糖、コンパイル、VM と `RuntimeParts` の生成、利用者コードと外部関数の実行を行わない。型検査の既存の定数の計算と外部宣言の静的な確認は行う。理由: 実行前に型とエフェクトの規則への適合を確認するための操作である。コンパイルの制限まで通ることや、通常の `test` で実行できることは保証しない。
+[Decision] Non-executing inspection does not build assertion tables (`AssertTable`), desugar, compile, construct VMs or `RuntimeParts`, or run user code or external functions. Existing constant evaluation during type checking and static verification of external declarations still run. Rationale: Verifies conformance to type and effect rules before execution; passing compilation limits or running under ordinary `test` is not guaranteed.
 
-【決定】報告を指定しなければ標準出力は成功時も空とし、テストごとの結果と集計を書かない。警告と誤りは、`--diagnostics` で指定した既存の形式で標準エラー出力に書く。警告だけなら終了状態 0、検査の誤りか `--deny-warnings` による拒否なら 2、処理系の不具合なら 3 とする。探索に失敗した場合は検査を始めず、診断を書いて 2 とする。
+[Decision] Without a report option, standard output remains empty even on success, emitting no per-test results or summary. Warnings and errors are written to standard error in the existing `--diagnostics` format. Exit status is 0 for warnings only, 2 for check errors or `--deny-warnings` rejections, and 3 for internal errors. On discovery failure, checking does not start, diagnostics are written, and exit status is 2.
 
-【決定】中断は入口を始める前にだけ確認し、そこで要求を観測すれば、結果と集計を出さずに終了状態 130 で終える。入口の後や終了直前には読み取りを加えない。最後の入口の検査中の要求は反映できない場合があり、型検査を即時に停止する保証はしない。
+[Decision] Interrupts are checked only before starting each entry point; if an interrupt request is observed there, execution exits with exit status 130 without emitting results or a summary. No reads are added after entry points or immediately before exit. Requests arriving while checking the last entry point might not be reflected, and immediate halting of type checking is not guaranteed.
 
-【決定】非実行の JSON 報告は、報告全体と各 Target に区間解析（interval analysis）の集計 `intervalAnalysis` を追加する。`basis: localIntervals`、`coverage: all/some/none`、型検査成功の元定義数、未対応・本体予算超過・全体予算による未解析・番号未取得の件数、段停止の内訳と実消費を返す。件数は Target の和とし、重複入口も別検査として数える。doc の例は check/error 例も含め、通常の入口と同じ Target に集計する。check/error 例を実行のエフェクトの和へ加えない規則は保つ。各欄と和・最大値の区別、探索失敗と正常な空の探索の扱いは [CLI「区間解析の追加報告」](06-01-cli.md#区間解析の追加報告)で定める。
+[Decision] Non-executing JSON reports add the interval analysis aggregate `intervalAnalysis` to both the top-level report and each Target, returning `basis: localIntervals`, `coverage: all/some/none`, counts of type-checked original definitions, unsupported bodies, body budget overflows, whole-budget skipped scope, unidentified bodies, phase-stop breakdowns, and actual usage. Counts are summed across Targets, counting duplicate entry points as separate checks. Doc examples (including `check`/`error` examples) aggregate into the same Target as the ordinary entry point while preserving the rule excluding `check`/`error` examples from runtime effect unions. Field definitions, sum vs. max rules, discovery failure, and successful empty discovery are specified in "Additional interval analysis report" in [CLI](06-01-cli.md#additional-interval-analysis-report).
 
-`coverage` はハーネスが解析範囲を説明するための情報であり、報告の受け入れの判定には使わない。通常 test の形式番号1と doc test の2、および型・エフェクトの検査と契約抽出の完了を示す `complete` を保つ。`--deny-warnings` で拒否しても解析済みの集計は保持する。警告がないことは、`coverage: all` でも安全を意味しない。全体上限に達して後続の警告が得られない場合、定義の追加により `--deny-warnings` での受理が変わりうる。
+`coverage` is information for harnesses to explain analysis scope and is not used to gate report acceptance. Format version 1 for ordinary tests, version 2 for doc tests, and `complete` indicating completion of type/effect checking and contract extraction are preserved. Collected aggregates are retained even when rejected by `--deny-warnings`. Absence of warnings does not imply safety even with `coverage: all`. When the whole-program limit is hit and subsequent warnings are not obtained, adding definitions can change acceptance under `--deny-warnings`.
 
-ハーネスは、[CLI の報告の受け入れ条件](06-01-cli.md#main-の非実行の検査報告)を満たした結果の宣言上限を使い、`coverage: all` を追加の必須条件にしない。`complete: true` と `coverage: some` は両立する。反対に、警告を誤りへ昇格した結果などでは、`coverage: all` でも `complete: false` となる。
+Harnesses use declared upper bounds from results satisfying the report acceptance conditions in "Non-executing inspection report for main" in [CLI](06-01-cli.md#non-executing-inspection-report-for-main) without adding `coverage: all` as an extra requirement. `complete: true` and `coverage: some` can coexist; conversely, promoting warnings to errors can produce `coverage: all` with `complete: false`.
 
-【決定】`--report=json` を付けた非実行の検査は、同じ `collect_tests` の一覧と型検査済みの宣言上限を束縛で照合し、単一の `testCheckReport` を返す。取り込んだモジュールのテストを入口の一覧に加えない。成功したテストなしの入口は空配列、検査に失敗した入口は未確定の null とし、検査失敗後の成功も保持する。`Assert.Check` を含む契約、説明、位置、ソースの識別値、診断の対応と部分結果の形式は [CLI](06-01-cli.md#テストの非実行の検査報告)で定める。診断は報告内だけに置き、テストの結果と集計は出さない。
+[Decision] Non-executing inspection with `--report=json` matches the same `collect_tests` list against type-checked declared upper bounds by binding to return a single `testCheckReport`. Tests in imported modules are not added to the entry list. Succeeding test-free entries yield an empty array, failing entries yield undetermined null, and succeeding entries after failures are retained. Contracts including `Assert.Check`, descriptions, spans, source IDs, diagnostic mapping, and partial-result formats are specified in "Non-executing inspection report for tests" in [CLI](06-01-cli.md#non-executing-inspection-report-for-tests). Diagnostics stay solely inside the report, with no test results or summary emitted.
 
-【決定】同じ表示パスのファイルを直接指定とディレクトリ経由で選んだ場合も、入口とその根をそれぞれ保持する。明示した重複を報告で統合しない。走査ではリンクを除外するが、直接指定したファイルやディレクトリのリンクは辿る。理由: 報告する入口と、通常の `test` が検査・実行する入口との対応を保つためである。
+[Decision] Even when a file with the same display path is selected both directly and via a directory, each entry point and its root are retained without deduplicating explicit duplicates in the report. Traversal excludes links, whereas directly specified file or directory links are followed. Rationale: Preserves correspondence between reported entry points and those checked/executed by ordinary `test`.
 
-【決定】各テストと doc の例の Effects は、main と共通の `basis: declaredUpperBound`・名前集合 `expanded`・任意の範囲配列 `bounds` を使う。全体の `aggregateEffects` も同じ形とし、実行する通常テストと test/run 例の宣言上限を合併する。check/error 例は、入口の選択によらず、`expanded: []`・`bounds: []` の空の Effects と `tests: []` を返す。例の中に `main` や `@test` の宣言上限があっても報告せず、この空は純粋な契約を意味しない。check/error 例は実行の上限の和へ加えない。範囲の種類・Top・未知・解析未完了と既存の受け手の読み方は [CLI の Effects](06-01-cli.md#main-の非実行の検査報告) に従う。処理した利用者エフェクトを範囲や権限の項目へ戻さない。
+[Decision] Effects for each test and doc example use the same `basis: declaredUpperBound`, name set `expanded`, and optional range array `bounds` as `main`. Top-level `aggregateEffects` uses the same shape, merging declared upper bounds of runnable ordinary tests and `test`/`run` examples. `check`/`error` examples return empty Effects (`expanded: []`, `bounds: []`) and `tests: []` regardless of entry selection; even if an example contains `main` or `@test` declared upper bounds, they are not reported and this emptiness does not signify a pure contract. `check`/`error` examples are excluded from runtime bound unions. Range kinds, `Top`, unknown, incomplete analysis, and legacy consumer interpretation follow the Effects rules in "Non-executing inspection report for main" in [CLI](06-01-cli.md#non-executing-inspection-report-for-main). Handled user-defined effects are never reintroduced into ranges or permission items.
 
-`test --allow-effects` と doc の実行例の照合でも、名前一つを同じ種類の全対象の上限として扱う。宣言範囲の精度を名前の不足と混同せず、範囲付きの CLI 引数は使い方の誤りとして拒否する。
+In `test --allow-effects` and runnable doc example verification too, each name represents the upper bound over all targets of that kind. Declared-range precision is not conflated with missing names, and scoped CLI arguments are rejected as usage errors.
 
-【決定】`Assert.Check` は各テストの宣言上限と全体の和の両方に含める。確認画面向けに処理系で省略しない。対応する報告形式は、`--version=json` の `formats.testCheckReport: [1, 2]` で問い合わせられる。
+[Decision] `Assert.Check` is included in both each test's declared upper bound and the overall union, without the language implementation omitting it for confirmation screens. Supported report formats can be queried via `formats.testCheckReport: [1, 2]` in `--version=json`.
 
-### 結果の報告
+### Reporting results
 
-【方針】実行器は、テストごとに、名前と結果（成功、失敗）を報告する。失敗したテストについては、次のものを示す。
+[Provisional] The runner reports each test's name and outcome (pass or fail). For failed tests, it shows the following:
 
-| 失敗の理由 | 示すもの |
+| Failure reason | What is shown |
 |---|---|
-| `Assert` の確認の失敗 | 失敗した確認の位置と呼び出しの履歴。`Assert.equal` と `Assert.notEqual` では両方の値、`Assert.isTrue` と `Assert.fail` では文字列 |
-| `Result.Error(message)` を返した | `message` |
-| 実行時エラー | 実行時エラーの報告と同じ内容（種類、位置、呼び出しの履歴。[診断エンジン](../02-impl/02-10-diagnostics.md)） |
+| `Assert` check failure | Span of the failing check and call trace; both values for `Assert.equal` and `Assert.notEqual`; the string for `Assert.isTrue` and `Assert.fail` |
+| Returned `Result.Error(message)` | `message` |
+| Runtime error | Same content as runtime error reports (kind, span, call trace; [Diagnostics engine](../02-impl/02-10-diagnostics.md)) |
 
-- 値は、処理系が人間の読める形に書き出す。代数的データ型は構成子と引数を、レコードはフィールドの名前と値を、リスト・マップ・集合は要素を示す。この表記は言語から呼べる関数ではない。
-- 【方針】型パラメータを持つ補助の関数の本体に直接ある確認では、比べる値の型を直接の呼び出し元から求める。具体的な型を書いた呼び出し元からなら、末尾呼び出しでも型を求められる。ラムダの本体・`handle` の本体と節の中の確認では、定義元の起動を枠から決めず、使用箇所の候補を使う。実装のメソッドの中の確認では、呼び出し元から型を求めない。
+- Values are formatted by the language implementation in human-readable form: constructors and arguments for algebraic data types, field names and values for records, and elements for lists, maps, and sets. This formatting is not a language-callable function.
+- [Provisional] For checks directly inside the body of a helper function with type parameters, the type of compared values is determined from the direct caller; from a caller supplying concrete types, it can be determined even across tail calls. For checks inside lambda bodies or `handle` bodies/clauses, candidate use sites are used rather than determining the defining invocation from the frame. For checks inside implementation methods, types are not determined from callers.
 
-  型パラメータを持つ関数が末尾呼び出しで別の関数を呼んだ場合は、呼び出し元の型引数が枠から分からない。この場合や、関数を値として渡した場合などは、全使用箇所の型引数を展開でき、しかも比べる二つの値の形から型が一つに決まるときだけ、その型を使う。
+  When a function with type parameters calls another function via a tail call, the caller's type arguments are unavailable from the frame. In such cases or when passing a function as a value, a type is used only when type arguments at all use sites can be expanded and the shapes of the two compared values uniquely determine one type.
 
-  実装のメソッドの中の型パラメータを含む使用などで候補が欠ける場合や、自分を呼ぶ型パラメータの補助の関数で探索が循環する場合には、型が決まらないことがある。
+  Types can remain undetermined when candidates are missing (such as uses involving type parameters inside implementation methods) or when search cycles through self-recursive type-parameterized helper functions.
 
-  一つに決まらない位置では、構成子を `<constructor #n of an unknown type>` と書く。`n` は型の宣言の中の構成子の位置（0 から数える）である。比べる値の型を具体的な型にした確認では、構成子を名前で書く。理由: 値の形が同じ型どうしを実行時に区別する型の情報は値に含まれないため、決まらない型の名前を推測して報告しない。
-- 【決定】一つの値の書き出しは 4 KiB（4,096 バイト）以下とする。超えるときは、4,093 バイト以下の最後の文字の境界で切り、末尾に `…`（U+2026）を置いて省いたことを示す。`…` を含めて 4,096 バイト以下とする。超過が分かった時点で、値の残りを辿るのをやめる。理由: 共有した構造を持つ値は、値の大きさに対して書き出しが指数的に長くなりうるので、報告の大きさと書き出しの時間を抑えるためである。
-- 最後に、成功と失敗の数を示す。すべてのテストが成功すれば成功を、一つでも失敗すれば失敗を表す終了状態で終わる。終了状態の値は [CLI](06-01-cli.md) で定める。
+  Where a type cannot be uniquely determined, constructors are printed as `<constructor #n of an unknown type>`, where `n` is the 0-based constructor index in the type declaration. Checks whose compared values have concrete types print constructors by name. Rationale: Because runtime values carry no type tags distinguishing identically shaped types, undetermined type names are never guessed.
+- [Decision] Formatting a single value is capped at 4 KiB (4,096 bytes). If exceeded, output is truncated at the last character boundary at or below 4,093 bytes with a trailing `…` (U+2026) indicating omission, keeping the total including `…` at or below 4,096 bytes. Traversal stops as soon as overflow is detected. Rationale: Values with shared structure can expand exponentially relative to value size, so capping bounds report size and formatting time.
+- Finally, pass and fail counts are printed. Exit status indicates success if all tests pass and failure if any fails; exit status values are specified in [CLI](06-01-cli.md).
 
-【決定】通常の実行では、テストごとの結果と、最後の数の集計を標準出力に書く。非実行の検査の出力は前節に従う。検査の誤りの診断と処理系の不具合の報告は、`check` と `run` と同じく標準エラー出力に書く。`--diagnostics=json` を指定したときは、結果も JSON Lines の形で書き、テストごとに一行を、最後に集計の一行を書く。テストの結果は、`test` の成果であるため標準出力に置く。
+[Decision] Ordinary runs write per-test results and the final summary counts to standard output. Non-executing inspection output follows the previous section. Check-error diagnostics and internal-error reports go to standard error just like `check` and `run`. With `--diagnostics=json`, results are also written as JSON Lines—one line per test followed by a final summary line. Test results go to standard output because they are the primary output of `test`.
 
-【決定】報告の形は次のとおりとする。
+[Decision] Report formats are as follows:
 
-- 文章の形は、Rust の `cargo test` の形に合わせる。テストごとに `test <ファイル>: <名前> ... ok` か `... FAILED` の一行を書く。名前は、`@test` の説明があれば引用符で囲んだ説明、なければ関数の名前とする。
-- 失敗したテストがあれば、すべてのテストの行の後に `failures:` の見出しを書き、失敗したテストごとに `---- <ファイル>: <名前> ----` の見出しと、上の表の失敗の詳細を書く。位置と呼び出しの履歴は、[診断エンジン](../02-impl/02-10-diagnostics.md)の文章の形式と同じ形で書く。テストの関数が起動したタスクの中で失敗したときは、タスクの起動の履歴の最後の段を、`main` ではなくテストの関数の名前にする。タスクの待ち合いの行き詰まりの報告で待つタスクを並べるときも、最初のタスクをテストの関数の名前で示す（テストでは最初のタスクがテストの関数であるため）。テストが書いた出力があれば、`---- captured stdout ----`・`---- captured stderr ----` の見出しに続けて示す。
-- 集計を書く場合は、最後に `test result: ok.` か `test result: FAILED.` に続けて、成功の数と失敗の数を書く。実行しなかった入口があれば `; {count} files not run` を加え、中断で終えたときは `; interrupted` を加える。失敗数・非実行数がともに0で、中断もない場合だけ `ok` とする。通常の上限なしの実行にも同じ文言を用いる。
-- 文章の形のテストの行と失敗の見出しでは、`<ファイル>` に含まれる端末の制御文字を、診断のファイルの表示名と同じく逃がして書く（[診断エンジン](../02-impl/02-10-diagnostics.md)の「文章の形式」）。JSON Lines の形の `file` には、元のパスをそのまま書く。
-- テストを並行に動かしても、報告は、ファイルを指定した順（ディレクトリの下ではパスの辞書順）と、ファイルの中のテストの関数の宣言の順に書く。報告を実行ごとに変えないためである。
+- Text format matches Rust's `cargo test`: one line `test <file>: <name> ... ok` or `... FAILED` per test, where `<name>` is the quoted `@test` description if present or the function name otherwise.
+- If any tests failed, a `failures:` heading follows all test lines, with a `---- <file>: <name> ----` heading and failure details from the table above for each failing test. Spans and call traces use the same text format as [Diagnostics engine](../02-impl/02-10-diagnostics.md). When a failure occurs inside a task spawned by a test function, the final entry in task-spawn traces is the test function's name rather than `main`; deadlock reports listing waiting tasks likewise name the first task after the test function (since the first task in a test is the test function). Any captured test output follows `---- captured stdout ----` and `---- captured stderr ----` headings.
+- When writing a summary, the final line begins with `test result: ok.` or `test result: FAILED.` followed by pass and fail counts, appending `; {count} files not run` if any entry points did not run and `; interrupted` if ended by interruption. Only zero failed, zero not run, and not interrupted produce `ok`. Ordinary unbounded runs use the same wording.
+- In text-format test lines and failure headings, terminal control characters in `<file>` are escaped just like diagnostic file display names ("Text format" in [Diagnostics engine](../02-impl/02-10-diagnostics.md)). JSON Lines `file` holds the original path verbatim.
+- Even if tests run concurrently, results are reported in argument file order (lexicographical path order within directories) and declaration order of test functions within each file so reports stay deterministic across runs.
 
 ```text
 test tests/sum.bnt: "adds two numbers" ... ok
@@ -249,54 +249,60 @@ assertion failed: Assert.equal
 test result: FAILED. 12 passed; 1 failed
 ```
 
-- JSON Lines の形では、テストごとに `kind` が `"test"` の一行を書く。項目は、`file`、`name`（説明か関数の名前）、`function`（関数の名前）、`location`（関数の宣言の位置。診断の位置の形）、`outcome`（`"passed"` か `"failed"`）、`failure`（成功では `null`）、`stdout`・`stderr`（捕らえた内容の文字列）である。
-- `failure` は、`reason`（`"assert"`・`"error"`・`"runtime"`・`"exit"`）と `message` のほかに、理由に応じた項目を持つ。`"assert"` は失敗した確認の位置 `primary` と `trace`、`Assert.equal`・`Assert.notEqual` では値を書き出した文字列 `left`・`right` を持つ。`left`・`right` は文章の形と同じ文字列で、上記の 4 KiB の上限と省略の規則に従う。`"error"` は `Result.Error` の文字列を `message` に持つ。`"runtime"` は、実行時エラーの報告の JSON の形式の項目（`code`・`primary`・`trace`・`traceOmitted`・`taskOrigins` など）を持つ。`"exit"` は `Process.exit` の終了状態 `exitCode` を持つ。
-- `"assert"` と `"exit"` は、`"runtime"` と同じく注記の文字列の配列 `notes` も持つ。`"assert"` の `notes` は、実行時エラーの報告の `notes` と同じ並びで、止める途中の解放の失敗ごとの注記（[診断エンジン](../02-impl/02-10-diagnostics.md)の「解放の失敗の報告」の、実行時エラーで止める途中の解放の注記と同じ文）を並べ、最後に末尾呼び出しの注記を置く。`"exit"` の `notes` は、止める途中の解放の失敗ごとに同じ文を一つずつ並べ、失敗がなければ空の配列とする。
-- 内部の `Failure::Exit` は明示的な失敗終了の原因・任意の説明・位置も保持できる。die の文章では通常の「called `Process.exit` with status 1」の行を省き、補足の報告の前に [CLI](06-01-cli.md) の「終了状態」と同じ失敗終了の報告を一度だけ描画する。JSON は `reason: "exit"` と `exitCode`・`notes` を保ち、情報がある場合だけ `die` に `kind: "die"` の診断オブジェクトを加える。捕らえた `stdout`・`stderr` へこの報告を書き足さない。通常の exit は従来の形式を保ち、終了状態 0 でもテストの失敗である。ソースの `or die` も一件の失敗として記録し、次のテストを実行する。
-- 集計を書く場合は、最後に `kind` が `"testSummary"` の一行を書く。項目は、`passed`、`failed`、`filesNotRun`（検査の誤りなどで実行しなかった入口数。上限付きの全体拒否では全入口数）、`interrupted`（中断の要求で終えたか）である。
+- In JSON Lines format, one line with `kind` `"test"` is written per test with fields `file`, `name` (description or function name), `function` (function name), `location` (declaration span in diagnostic span format), `outcome` (`"passed"` or `"failed"`), `failure` (`null` on pass), and `stdout`/`stderr` (captured output strings).
+- `failure` has `reason` (`"assert"`, `"error"`, `"runtime"`, or `"exit"`) and `message`, plus reason-specific fields: `"assert"` adds failing check span `primary` and `trace`, plus formatted value strings `left` and `right` for `Assert.equal`/`Assert.notEqual` (same strings as text format, subject to the 4 KiB cap and truncation rule); `"error"` places the `Result.Error` string in `message`; `"runtime"` adds JSON runtime-error report fields (`code`, `primary`, `trace`, `traceOmitted`, `taskOrigins`, etc.); `"exit"` adds `Process.exit`'s exit status `exitCode`.
+- `"assert"` and `"exit"` also carry a `notes` string array like `"runtime"`. `"assert"` `notes` follow the same order as runtime-error `notes`: one note per release failure during shutdown (same wording as mid-shutdown release notes in "Reporting release failures" in [Diagnostics engine](../02-impl/02-10-diagnostics.md)) followed by the tail-call note last. `"exit"` `notes` list one such note per mid-shutdown release failure, or an empty array if none occurred.
+- Internal `Failure::Exit` can also retain cause, optional message, and span of an explicit failure exit. For `die` in text format, the ordinary "called `Process.exit` with status 1" line is omitted, rendering the failure-exit report from "Exit status" in [CLI](06-01-cli.md) once before supplementary reports. JSON preserves `reason: "exit"`, `exitCode`, and `notes`, adding a `kind: "die"` diagnostic object under `die` only when present, without appending this report to captured `stdout`/`stderr`. Ordinary `exit` retains its existing format and still fails the test even with exit status 0. Source `or die` is also recorded as one failure while continuing to the next test.
+- When writing a summary, the final line has `kind` `"testSummary"` with fields `passed`, `failed`, `filesNotRun` (unrun entry points due to check errors, etc., or all entry points on bounded whole-run rejection), and `interrupted` (whether ended by an interrupt request). A root with no entries that is rejected for its settings does not contribute to `filesNotRun`. Read the exit status alongside the summary even when all counts are zero.
 
-【決定】成功した空のディレクトリと、成功したテストのない入口は、終了状態0、成功数・失敗数・非実行数0、`interrupted:false` の集計を返す。受け手は成功数と失敗数だけで成功を決めず、終了状態・非実行数・中断・集計行の有無を確認する。成功数・失敗数・非実行数は u32 の範囲を検査し、超えれば内部エラーとする。
+[Decision] A successful empty directory and a succeeding test-free entry point return exit status 0 and a summary with 0 passed, 0 failed, 0 files not run, and `interrupted:false`. Consumers judge success using exit status, files not run, interruption, and summary-line presence rather than passed/failed counts alone. Passed, failed, and files-not-run counts are checked against `u32` bounds, triggering an internal error if exceeded.
 
-### プロパティベーステスト
+### Property-based testing
 
-【決定】非公式の `Benitoite.Test.Property` は、純粋な生成・縮小・性質の試行を通常の標準ソースで提供する。`import Benitoite.Unofficial.Test.Property` で取り込む。専用の属性や CLI の seed 指定は設けず、通常の `@test` 一件から `Property.check` の結果を返す。`test --check` は型とエフェクトの検査だけを行い、生成器・縮小器・性質を実行しない。
+[Decision] The unofficial module `Benitoite.Test.Property` provides pure generation, shrinking, and property trials in ordinary standard library source, imported via `import Benitoite.Unofficial.Test.Property`. No dedicated attribute or CLI seed option is added; an ordinary `@test` returns the result of `Property.check`. `test --check` checks only types and effects without executing generators, shrinkers, or properties.
 
-`Gen[T]` は `run: function(generator: Random.Generator, size: Integer) -> Pair[T, Random.Generator]`、`Shrinker[T]` は `candidates: function(value: T) -> ShrinkStep[T]` を持つ公開レコードである。`Random` は `Benitoite.Unofficial.IO.Random` を指す。
+`Gen[T]` is a public record with `run: function(generator: Random.Generator, size: Integer) -> Pair[T, Random.Generator]`, and `Shrinker[T]` is a public record with `candidates: function(value: T) -> ShrinkStep[T]`. `Random` refers to `Benitoite.Unofficial.IO.Random`.
 
-`Config` の欄は `seed`・`trials`・`size`・`maxShrinks`・`maxShrinkWork`（すべて Integer）であり、seed は全域、trials は1〜10000、size は0〜10000、maxShrinks は0〜100000、maxShrinkWork は0〜1000000を許す。`check[T](config, gen, shrinker, property)` の property の型は `function(value: T) -> Result[Unit, String]`、結果は `Result[Unit, CheckFailure[T]]` である。誤設定ならコールバックを一度も呼ばず `CheckFailure.InvalidConfig(String)` を返す。有効な設定では、返された Generator を次へ渡し、全試行へ同じ size を渡す。Gen.run の直接の呼び出しを丸める機構はなく、size の解釈は保持した関数の契約に従う。
+`Config` fields are `seed`, `trials`, `size`, `maxShrinks`, and `maxShrinkWork` (all `Integer`), allowing full-range `seed`, `trials` 1–10000, `size` 0–10000, `maxShrinks` 0–100000, and `maxShrinkWork` 0–1000000. In `check[T](config, gen, shrinker, property)`, `property` has type `function(value: T) -> Result[Unit, String]` and the result is `Result[Unit, CheckFailure[T]]`. Invalid config returns `CheckFailure.InvalidConfig(String)` without invoking callbacks. Valid config threads the returned `Generator` forward and passes the same `size` to all trials. Direct calls to `Gen.run` are not clamped; `size` interpretation follows the retained function's contract.
 
-【決定】基本の生成器は `constant[T](value)`・`map[A,B](gen, f)`・`both[A,B](left, right)`・`integer(low, high)`・`boolean()`・`float()`・`string()`・`list[T](element)`・`option[T](element)`・`stringMap[T](value)` とする。integer だけは `Result[Gen[Integer], String]`、ほかは対応する Gen を返す。map の f は `function(value: A) -> B` とする。map は逆写像や縮小器を推測しない。both は左から右へ乱数状態を渡し、同じ size を使う。
+[Decision] Basic generators are `constant[T](value)`, `map[A,B](gen, f)`, `both[A,B](left, right)`, `integer(low, high)`, `boolean()`, `float()`, `string()`, `list[T](element)`, `option[T](element)`, `stringMap[T](value)`, and length-bounded `listOfLength[T](element, minimum, maximum)` and `stringOfLength(minimum, maximum)`. `integer` returns `Result[Gen[Integer{x | low <= x and x <= high}], String]`, `listOfLength` returns `Result[Gen[List[T]{xs | minimum <= List.length(xs) and List.length(xs) <= maximum}], String]`, `stringOfLength` returns `Result[Gen[String{s | minimum <= String.characterCount(s) and String.characterCount(s) <= maximum}], String]`, and others return the corresponding `Gen`. Values from refined generators can be passed directly to positions expecting those refinement types. `f` in `map` has type `function(value: A) -> B`; `map` does not guess inverse maps or shrinkers. `both` threads random state left to right using the same `size`.
 
-integer は両端を含み、low > high なら Error、low = high なら乱数を進めない。low < high では、まず `nextInteger(0, 8)` の枝番号を引く。0なら範囲内の0（範囲外ならlow）、1ならlow、2ならhighを返す。3〜7では次の `nextInteger(0, 2)` が0ならhigh、1ならさらに `nextInteger(low, high)` の半開区間から引く。各抽選で次の状態を渡す。high+1 や high-low を計算せず整数全域に対応する。値の重複分の確率は加算し、一様な分布は保証しない。
+`integer` is inclusive of both endpoints, returning `Error` if `low > high` and not advancing random state if `low = high`. For `low < high`, it first draws a branch index via `nextInteger(0, 8)`: 0 yields 0 if in bounds (else `low`), 1 yields `low`, 2 yields `high`, and 3–7 draw `nextInteger(0, 2)` yielding `high` on 0 or drawing from the half-open interval `nextInteger(low, high)` on 1, threading state on each draw. It supports the full integer range without computing `high+1` or `high-low`. Overlapping value probabilities sum, and uniform distribution is not guaranteed.
 
-boolean は0/1の抽選、float は0・1・-1・nextFloat由来の[-1,1)を各1/4の枝で選び、有限値だけを返す。string は0以上0x10F800未満の番号を引き、0xD800以上へ0x800を加えて有効な Unicode スカラー値へ写す。
+To return the drawn value at the refinement type, `integer`'s body checks by comparison that the `nextInteger(low, high)` result lies within the endpoints before returning, returning an endpoint if outside. Because `nextInteger`'s contract guarantees values stay in bounds, draw order and value distribution are unchanged.
 
-string・list・stringMap は0〜sizeの長さ・要素数・抽選回数を使う。組み込みのこれらの run を直接呼ぶときも size は0〜10000とする。入れ子には同じ size を渡し、全体の要素数の絶対上限とはしない。stringMap は鍵・値の順に毎回生成し、重複鍵では最初の値を残す。空きを埋める再抽選はしない。option は None を1/4、Someを3/4で選ぶ。乱数方式そのものは [Random](../03-interop/03-07-io-modules.md#random) の契約に従う。
+`listOfLength` returns `Error` at construction unless `0 <= minimum <= maximum`; otherwise each run draws length `n` by the same rule as `integer(minimum, maximum)` and invokes the element generator `n` times with the same `size` (length does not depend on `size`). `stringOfLength` passes a scalar-value element generator using the same rule as `string` below to `listOfLength` and joins via `String.fromCharacters`.
 
-【決定】縮小器は `shrinkInteger()`・`shrinkBoolean()`・`shrinkFloat()`・`shrinkString()` と、要素の Shrinker を受ける `shrinkList[T: equality](element)`・`shrinkOption[T: equality](element)`・`shrinkStringMap[T: equality](value)` とする。整数は0・元の値を0へ向けて繰り返し二分した値、Floatは0・半分の有限値、Booleanはtrueからfalseを候補にする。整数の最小値を符号反転せず、Floatの非有限値には0だけを候補にする。String/Listは空・連続する部分の削除・一要素ずつの縮小の順とし、削除幅は長さの半分から1へ二分し、同じ幅では先頭から順に位置を動かす。Stringはバイトでなくスカラー値を扱う。Mapは鍵順の一鍵ずつの削除・値の縮小、OptionはNone・中身の縮小の順とする。組み込みは元の値と等しい候補と既出の候補を除く。一般の Gen・Shrinker・check は等値制約を要求しない。
+`boolean` draws 0/1; `float` chooses with 1/4 each among 0, 1, -1, and `[-1,1)` from `nextFloat`, returning only finite values; `string` draws an index in `[0, 0x10F800)` and adds `0x800` at or above `0xD800` to map onto valid Unicode scalar values.
 
-【決定】一段ずつの候補を表す公開の `ShrinkStep[T]` は `Done`・`Yield(T, function() -> ShrinkStep[T])`・`Skip(function() -> ShrinkStep[T])` の三構成子を持つ。Doneは終了、Yieldは一候補と続き、Skipは候補を返さず進む続きを表す。保持した関数は消費側が進めるときだけ呼ぶ。
+`string`, `list`, and `stringMap` use lengths, element counts, or draw counts in `0..size`; direct calls to their built-in `run` also require `size` in 0–10000. Nested generators receive the same `size` rather than enforcing an absolute total-element cap. `stringMap` generates key then value each time, retaining the first value on duplicate keys without redrawing to fill gaps. `option` chooses `None` with 1/4 and `Some` with 3/4. The PRNG algorithm itself follows the contract in "Random" in [IO modules](../03-interop/03-07-io-modules.md#random).
 
-`mapSteps[A,B](steps: ShrinkStep[A], f: function(value: A) -> B) -> ShrinkStep[B]` はYieldの値だけを写し、DoneとSkipを保つ。`appendSteps[T](left: ShrinkStep[T], right: function() -> ShrinkStep[T]) -> ShrinkStep[T]` は左の候補とSkipを順に保ち、左がDoneになった段では `Skip(right)` を返す。右を呼ぶのはそのSkipの続きへ進んだときである。どちらも続きからの再帰呼び出しを末尾位置に置き、候補全体を先に走査しない。入力・出力の型へequalityを要求しない。
+[Decision] Shrinkers are `shrinkInteger()`, `shrinkBoolean()`, `shrinkFloat()`, `shrinkString()`, and element-taking `shrinkList[T: equality](element)`, `shrinkOption[T: equality](element)`, and `shrinkStringMap[T: equality](value)`. Integers propose 0 and values repeatedly halved toward 0 without negating the minimum integer; floats propose 0 and halved finite values (only 0 for non-finite values); booleans propose `false` from `true`. `String` and `List` propose empty, contiguous-slice removals (chunk sizes halving from half length down to 1, sliding from start to end per chunk size), then shrinking one element at a time (`String` operates on scalar values, not bytes). `Map` proposes removing one key at a time in key order then shrinking values; `Option` proposes `None` then shrinking the payload. Built-ins filter out candidates equal to the original or already seen. General `Gen`, `Shrinker`, and `check` do not require equality constraints.
 
-標準の縮小処理は私有の補助関数で公開のShrinkStepを作り、候補を一つずつ返す。重複除去は原値との比較・既出の候補との比較を一回ずつ行い、比較の途中をSkipとして返す。最後の比較で初出だと分かればYieldを返してよい。equalityと候補の初出順を保つ。Stringのスカラー列とMapの鍵順の入力列の取得は、候補全体の生成とは区別する。
+[Decision] `refineShrinker[A, B](base: Shrinker[A], narrow: function(value: A) -> Result[B, Refinement.CheckError], widen: function(value: B) -> A) -> Shrinker[B]` builds a shrinker for refinement type `B` from a shrinker for base type `A`. It maps the value back to `A` via `widen`, draws candidates from `base` in order, and applies `narrow` (typically `Refinement.check`) to each: `Ok` candidates become `Yield`, while `Error` candidates become `Skip`, so candidates failing the refinement are never passed to the property and work budget is still charged normally. Rationale: Candidates from the base type's shrinker cannot be used directly at a refined type position.
 
-【決定】公開Shrinkerも一段ずつのShrinkStepを返し、候補全体のListを先に作らない。初回のcandidates(value)と、Yield/Skipの続きを作る関数の一回の呼び出しを、それぞれ作業量1として実行直前に数える。候補の生成・原値または既出候補との比較一回・内部状態を一つ進める処理・Doneの取得を一段とする。比較した段でSkip/Yieldを構成することは別に数えない。候補へのpropertyの呼び出しは作業量1と試行数1を数える。通常の試行と最初の失敗は縮小予算に含めない。
+[Decision] Public `ShrinkStep[T]` representing one candidate step at a time has three constructors: `Done`, `Yield(T, function() -> ShrinkStep[T])`, and `Skip(function() -> ShrinkStep[T])`. `Done` ends iteration, `Yield` produces one candidate and continuation, and `Skip` advances without producing a candidate; held thunks are called only when the consumer advances.
 
-【決定】最初の性質のErrorから縮小を始め、Okの候補なら現在の続きを進める。Errorなら候補と説明を採用し、候補列を作り直す。shrinksとshrinkWorkは再開後も累積する。maxShrinksまたはmaxShrinkWorkが0なら縮小器を呼ばず、上限到達を記録する。どちらかの予算が尽きたら次の生成・比較・propertyを呼ばない。Doneを取得済みなら上限と等しくてもlimitReachedはfalse、不明な続きがあればtrueであり、確認のためだけに続きを呼ばない。未試行のYieldを失敗値へ採用しない。手書きの同値・循環候補にも試行予算を使い、checkへ暗黙の等値比較を加えない。
+`mapSteps[A,B](steps: ShrinkStep[A], f: function(value: A) -> B) -> ShrinkStep[B]` maps only `Yield` values while preserving `Done` and `Skip`. `appendSteps[T](left: ShrinkStep[T], right: function() -> ShrinkStep[T]) -> ShrinkStep[T]` preserves `left`'s candidates and `Skip`s in order and returns `Skip(right)` when `left` reaches `Done`, invoking `right` only when stepping into that `Skip`. Both place recursive calls from continuations in tail position without eagerly traversing all candidates, and neither requires `equality` on input or output types.
 
-組み込みのList・String・Mapの縮小では、候補の生成・構造比較一回の内部の費用が値の大きさに依存する。予算はコールバック内部の停止性・CPU時間・確保量の絶対上限を保証しないため、sizeは小さく保つ。駆動は末尾呼び出しで書く。実行時エラーと中断は通常の停止として伝わり、IO・Assert・exitを行う関数は純粋なコールバックの型に適合しない。
+Standard shrinking constructs public `ShrinkStep` via private helpers yielding one candidate at a time. Deduplication performs one comparison per step against the original value and previously seen candidates, returning intermediate comparisons as `Skip`; once the final comparison confirms novelty, it may return `Yield`. `equality` and first-seen order are preserved. Extracting `String` scalar sequences and key-ordered `Map` input sequences is distinct from generating all candidates up front.
 
-失敗は `CheckFailure.Falsified(Counterexample[T])` で返す。Counterexampleの欄はconfig・1起算のtrial・original・reduced・originalMessage・message・shrinks・shrinkWork・limitReached・libraryVersionである。入力と対応する失敗の説明を保ち、reducedの最小性は保証しない。ライブラリの生成・縮小規則の版は `2.0.0` とする。
+[Decision] Public `Shrinker` also returns `ShrinkStep` one step at a time without materializing a full `List` of candidates first. The initial `candidates(value)` call and each invocation of a `Yield`/`Skip` continuation thunk each count as 1 unit of work immediately before execution. Candidate generation, one comparison against the original or a seen candidate, advancing internal state by one step, and obtaining `Done` each form one step; constructing `Skip`/`Yield` in the comparison step is not double-counted. Calling `property` on a candidate counts as 1 work unit and 1 shrink trial. Ordinary trials and the initial failure do not count toward shrink budgets.
 
-`formatFailure[T](failure, show)` は `function(value: T) -> String` を受け、設定と版、元と縮小後の入力・説明、候補試行数・作業量と上限到達を文字列にする。通常の@testではこれをResult.Errorで一度返す。Assertへ接続する場合も試行の最後に一度だけ使う。
+[Decision] Shrinking starts from the first property `Error`: an `Ok` candidate advances the current continuation, while an `Error` adopts that candidate and message and rebuilds the candidate stream. `shrinks` and `shrinkWork` accumulate across restarts. If `maxShrinks` or `maxShrinkWork` is 0, the shrinker is never called and limit reached is recorded. Once either budget is exhausted, no further generation, comparison, or `property` call occurs. If `Done` was already obtained, `limitReached` is false even when equal to the limit; if an unknown continuation remains, it is true without invoking the continuation just to check. Untested `Yield` values are never adopted as the failing value. Hand-written duplicate or cyclic candidates still consume trial budget without adding implicit equality checks to `check`.
 
-同じseed・config・生成と縮小の規則の版・性質・手書きの関数なら同じ順に試行する。表示関数が入力の情報を省けば、報告からの完全な復元は保証しない。長期の再現には具体的な入力を通常の固定例として残す。Random.fromSeedの版をまたぐ契約を、Propertyの規則の版をまたぐ保証へ広げない。同じseedだけでは旧版の反例を再現しない。libraryVersion・GENERATOR_VERSION・設定・手書き関数のソースと具体的な反例を保存する。
+In built-in `List`, `String`, and `Map` shrinking, internal cost per candidate generation or structural comparison depends on value size. Because budgets do not guarantee absolute bounds on callback termination, CPU time, or allocation, keep `size` small. Driving loops use tail calls. Runtime errors and interrupts propagate as ordinary termination, and functions performing IO, `Assert`, or `exit` do not fit pure callback types.
 
-開発用の宣言収集 example は型の構造を読むが、本体を検査しない。その成功は `test --check` の成功ではなく、テストの列挙・実行にもならない（[外部生成の宣言情報](../03-interop/03-06-stdlib.md#外部生成の宣言情報)）。外部生成の道具は、単相のレコードからゼロ引数の `genPerson() -> Property.Gen[Person]`・`shrinkPerson() -> Property.Shrinker[Person]` の形の通常の関数を生成する。関数の可視性は型に合わせる。
+Failures return `CheckFailure.Falsified(Counterexample[T])`, where `Counterexample` has fields `config`, 1-based `trial`, `original`, `reduced`, `originalMessage`, `message`, `shrinks`, `shrinkWork`, `limitReached`, and `libraryVersion`. Inputs and corresponding failure messages are kept aligned, and minimality of `reduced` is not guaranteed. The library's generation/shrinking rule version is `2.0.0`.
 
-【決定】自動生成では String・Boolean・Integer 全域・有限 Float・List・String 鍵の Map・Option と、別の Property target に指定したレコードを扱う。生成は宣言順に乱数状態を渡す。非再帰の容器は同じsizeを使い、再帰する成分には[レコードのProperty生成器](../03-interop/03-08-text-and-data.md#レコードのproperty生成器)の有限基底と総予算を使う。縮小は一欄だけを変えた候補を宣言順にmapStepsとappendStepsで連結する。各欄の縮小器を返す関数の評価とcandidatesの呼び出しも、その欄へ進むまで遅らせる。欄ごとのカスタム関数は、純粋かつ単相なゼロ引数の `Gen[欄の型]`・`Shrinker[欄の型]` を返す対として指定し、シグネチャを生成前に照合する。レコード全体の欄間の条件は型の構造から保証せず、必要な場合は型全体の生成器・縮小器を手書きする。
+`formatFailure[T](failure, show)` takes `function(value: T) -> String` and formats config, version, original and reduced inputs/messages, shrink trial count, work count, and limit reached into a string. Ordinary `@test` returns this once via `Result.Error`; when connecting to `Assert`, invoke it once at the end of trials.
 
-Property 単独の入れ子 Option は区別を保つ。JSON と併用する場合は JSON の対応範囲も満たす必要がある。別モジュールのレコードは公開型とそのモジュールの公開の生成関数を使う。再帰は同一モジュール内で型引数を同じ順に渡すものに限る。型パラメータを持つ型は、使うパラメータのGen/Shrinkerだけを宣言順の引数に取り、phantomには要求しない。標準の容器の縮小に必要なequalityは縮小器の署名に伝え、生成器へは加えない。Show/Orderは独立した明示要求で生成する。手順と設定は [生成道具](../../../tools/derive/README.md#property-generation-contracts) に定める。生成道具の版と設定ハッシュは生成記録に保存し、反例を報告するときはその記録を添える。同じ型の構造・設定・版・手書きの関数と性質を再現の条件に含める。
+With the same `seed`, `config`, generation/shrinking rule version, property, and hand-written functions, trials run in the same order. If the display function omits input details, full reconstruction from reports is not guaranteed; keep concrete inputs as ordinary fixed examples for long-term reproduction. Cross-version contracts of `Random.fromSeed` are not extended to cross-version guarantees of `Property` rules, and the same `seed` alone does not reproduce counterexamples from older versions; preserve `libraryVersion`, `GENERATOR_VERSION`, config, hand-written function source, and concrete counterexamples.
 
-外部生成の自己検査は、管理領域の編集と照合に加え、生成した JSON 変換・生成器・縮小器を通常の check・test に渡す（[外部生成の管理と照合](../03-interop/03-06-stdlib.md#外部生成の管理と照合)）。生成領域を使う場合は道具の check で記録との一致も確かめる。通常のテスト実行器は生成記録を読まない。
+The development declaration-collection example reads type structures without checking bodies; its success is neither `test --check` success nor test enumeration/execution ("Declaration inventory for external derivation" in [Standard library](../03-interop/03-06-stdlib.md#declaration-inventory-for-external-derivation)). The external derivation tool generates ordinary zero-argument functions `genPerson() -> Property.Gen[Person]` and `shrinkPerson() -> Property.Shrinker[Person]` from monomorphic records, matching function visibility to the type.
+
+[Decision] Auto-generation handles `String`, `Boolean`, full-range `Integer`, finite `Float`, `List`, `String`-keyed `Map`, `Option`, and records designated as other Property targets. When a field's outer refinement is an `Integer` interval, `List` length interval (including non-empty), or `String` character-count interval, it generates via `integer`/`listOfLength`/`stringOfLength` and shrinks via `refineShrinker` to refinement-preserving candidates. `List` and `String` length upper bounds use `min(upper, max(lower, size))`, satisfying declared lower bounds even when `size` is 0. Conditions referencing earlier fields or the whole record, disjunctions, excluded values, other measures (including `String.byteLength`), container-element refinements, and refined-alias targets are not generated and are rejected with `derive.unsupported_refinement`. Generation threads random state in declaration order. Non-recursive containers reuse the same `size`, while recursive components use the finite basis and total budget in "Property generators for records" in [Text and data processing](../03-interop/03-08-text-and-data.md#property-generators-for-records). Shrinking chains single-field changes in declaration order via `mapSteps` and `appendSteps`, deferring both calling each field's shrinker factory and calling `candidates` until reaching that field. Per-field custom functions are specified as pure monomorphic zero-argument pairs returning `Gen[FieldType]` and `Shrinker[FieldType]`, verified against signatures before generation. Cross-field invariants on a record are not guaranteed by type structure; write whole-type generators and shrinkers by hand when needed.
+
+Nested `Option` for Property alone remains distinct; when combined with JSON, it also needs to satisfy JSON's supported scope. Records from other modules use public types and public generator functions from those modules. Recursion is limited to passing type arguments in the same order within the same module. Types with type parameters take `Gen`/`Shrinker` only for used parameters in declaration order, never for phantom parameters. `equality` required for standard-container shrinking propagates to the shrinker signature and not to the generator. `Show` and `Order` are generated on separate explicit request. Procedures and configuration are specified in "Property generation contracts" in [Generated-region management](../../../tools/derive/README.md#property-generation-contracts). Tool version and config hash are stored in generation records and attached when reporting counterexamples. Reproducibility requires matching type structure, configuration, version, hand-written functions, and property.
+
+External derivation self-checks pass generated JSON conversions, generators, and shrinkers through ordinary `check` and `test` in addition to managed-region editing and verification ("Management and verification of external derivation" in [Standard library](../03-interop/03-06-stdlib.md#management-and-verification-of-external-derivation)). When using generated regions, also verify record agreement with the tool's `check`. The ordinary test runner does not read generation records.

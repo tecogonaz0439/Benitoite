@@ -1,0 +1,16 @@
+data Shape
+  Circle(Float)
+  Square(Float)
+end data
+function positive(x: Integer{v | 0 < v}) -> Boolean
+  return true
+end function
+function f(c: Shape, x: Integer) -> Unit
+  if Shape.isCircle(c) then
+    bind _ <- positive(x)
+    ()
+  end if
+end function
+function main() -> Unit
+  ()
+end function

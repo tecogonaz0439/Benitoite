@@ -1,0 +1,13 @@
+record F
+  n: Integer
+  g: function(x: Integer{v | n < v}) -> Unit
+end record
+function f(r: F) -> Unit
+  match r with
+    case F(n: k, g: h) ->
+      h(x: 1000)
+  end match
+end function
+function main() -> Unit
+  ()
+end function

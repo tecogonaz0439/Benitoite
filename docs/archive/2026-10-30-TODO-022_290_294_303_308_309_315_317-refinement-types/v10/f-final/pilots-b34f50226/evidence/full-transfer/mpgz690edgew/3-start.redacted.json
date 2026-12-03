@@ -1,0 +1,19 @@
+{
+  "node": "mpgz690edgew",
+  "role": "worker",
+  "remote_run_relative": "worker-decision.json",
+  "source": "c3-full-ops/approval/receipts/worker-decision.json",
+  "bytes": 3124,
+  "sha256": "e4946094b07a4ce16de725e6e4d39e2b304804e33d5ef16c25e88f58b595c676",
+  "command": [
+    "/Library/Developer/CommandLineTools/usr/bin/python3",
+    "-B",
+    "<operator-evidence>/c3-full-ops/exchange-formal-record.py",
+    "send",
+    "mpgz690edgew",
+    "worker-decision.json",
+    "<operator-evidence>/c3-full-ops/approval/receipts/worker-decision.json",
+    "e4946094b07a4ce16de725e6e4d39e2b304804e33d5ef16c25e88f58b595c676"
+  ],
+  "start_local_utc": "2026-12-02T11:10:31.983978+00:00"
+}

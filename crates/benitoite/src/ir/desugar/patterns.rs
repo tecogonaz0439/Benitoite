@@ -1,8 +1,8 @@
-//! パターンの変数と選択肢を移す（設計書 02-06「パターンの拡張」、01-12「ブロック」）。
+//! パターンの変数と選択肢を移す（設計書 02-06「Pattern extensions」、01-12「Blocks」）。
 use super::*;
 
 impl State<'_> {
-    /// 01-12「リスト、ラムダ、条件分岐、match」のパターン、および初回リリース版の範囲・リスト・レコード。
+    /// 01-12「Lists, lambdas, conditionals, and match」のパターン、および初回リリース版の範囲・リスト・レコード。
     /// 変数の並びはソースを左から辿り、レコードの引数だけ宣言の順に並べ替える。
     pub(super) fn pattern(
         &mut self,
@@ -122,9 +122,9 @@ impl State<'_> {
         }
     }
 
-    /// 01-12「リスト、ラムダ、条件分岐、match」の `match` の行。
-    /// 初回リリース版の選択肢は行ごと、ガードと本体は分岐ごとに一つだけ作る（設計書 02-06「パターンの拡張」）。
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    /// 01-12「Lists, lambdas, conditionals, and match」の `match` の行。
+    /// 初回リリース版の選択肢は行ごと、ガードと本体は分岐ごとに一つだけ作る（設計書 02-06「Pattern extensions」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     pub(super) fn match_expr(
         &mut self,
@@ -136,7 +136,7 @@ impl State<'_> {
         self.match_arms(e, position, pending, scrutinee)
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn match_arms(
         &mut self,

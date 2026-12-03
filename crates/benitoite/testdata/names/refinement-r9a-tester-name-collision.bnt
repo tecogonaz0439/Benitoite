@@ -1,0 +1,12 @@
+data Shape
+  Circle(Float)
+  Square(Float)
+end data
+
+function isCircle(value: Shape) -> Boolean
+  return true
+end function
+
+function main() -> Unit
+  return ()
+end function

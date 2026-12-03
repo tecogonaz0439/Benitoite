@@ -1,0 +1,11 @@
+data Opt[A]
+  Some(A)
+  None
+end data
+function f() -> Unit
+  bind b <- Opt.isSome(Opt.None)
+  ()
+end function
+function main() -> Unit
+  ()
+end function

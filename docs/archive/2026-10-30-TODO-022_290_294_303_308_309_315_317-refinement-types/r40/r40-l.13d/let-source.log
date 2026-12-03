@@ -1,0 +1,22 @@
+Benitoite/Release/Refinement/Surface/LetBindingSourceSound.lean:223:43: warning: This simp argument is unused:
+  Exprs.values_nil
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [completeExprs, Exprs.values_cons, completeExpr_valueOf, completeExprs_values cs table _ es]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Benitoite/Release/Refinement/Surface/LetBindingSourceSound.lean:242:42: warning: This simp argument is unused:
+  List.zipWith_nil_left
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Exprs.compilePlan, List.zipWith_nil_right]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Benitoite/Release/Refinement/Surface/LetBindingSourceSound.lean:245:43: warning: This simp argument is unused:
+  he
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+[lake-locked] wait=0s run=7s rc=0

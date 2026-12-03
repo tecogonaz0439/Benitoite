@@ -1,0 +1,6 @@
+data D
+  C(Integer{v | 0 < v}, Option[Integer{w | 0 < w}])
+end data
+function main() -> Unit
+  ()
+end function

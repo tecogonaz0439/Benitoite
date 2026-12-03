@@ -1,0 +1,10 @@
+const threshold: Integer{v | 1 < v} = 3
+const label: String = "threshold"
+
+function readThreshold() -> Integer{v | 1 < v}
+  return threshold
+end function
+
+function main() -> Unit
+  ()
+end function

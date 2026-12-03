@@ -1,0 +1,7 @@
+import Benitoite.Unofficial.Network.Http
+function sample(action: function() -> Unit uses Http.Connect["api.example.com", 0..9]) -> Unit uses Http.Connect["api.example.com", 0..4], Http.Connect["api.example.com", 5..9]
+ return action()
+end function
+function main() -> Unit
+  ()
+end function

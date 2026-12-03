@@ -1,8 +1,8 @@
-//! 実装の形・一貫性・上位の辞書・メソッドの型を検査する（設計書 02-05「実装の検査」）。
+//! 実装の形・一貫性・上位の辞書・メソッドの型を検査する（設計書 02-05「Implementation checks」）。
 use super::{class_name, collect::show, solve};
 use crate::base::{BindingId, Span};
 use crate::diag::{DiagBuilder, DiagCode};
-use crate::syntax::ast::{ImplDecl, Item};
+use crate::syntax::ast::{ImplDecl, Item, TypeParamDecl, TypeParamKind};
 use crate::typeck::{
     context::{lift, reason},
     decls::{Decls, scheme, unit},
@@ -90,9 +90,9 @@ pub(super) fn check(d: &mut Decls<'_>) {
                     }
                 }
                 // 型構成子を決められない対象には表の鍵を作らない。出力の仮の target_con を
-                // 本物の Unit の実装と比較すると、対象の誤りから重なりの診断が派生する（02-05「誤りの報告と検査の継続」）。
+                // 本物の Unit の実装と比較すると、対象の誤りから重なりの診断が派生する（02-05「Error reporting and continuing checking」）。
                 // 孤立した実装を標準ライブラリの実装と比べると、標準ライブラリの
-                // 位置に E0702 が派生するので、照合も登録もしない（設計書 02-05「誤りの報告と検査の継続」）。
+                // 位置に E0702 が派生するので、照合も登録もしない（設計書 02-05「Error reporting and continuing checking」）。
                 if !orphan && let Some(con) = solve::target_con(&i) {
                     if let Some(span) = seen.get(&(i.class, con)) {
                         d.diagnostics.push(
@@ -264,6 +264,17 @@ fn check_methods(d: &mut Decls<'_>, source: &ImplDecl, i: &ImplDef) {
             && own
                 .zip(expected_own)
                 .all(|(a, b)| a.kind == b.kind && a.builtin == b.builtin);
+        // メソッド自身の範囲パラメータは、宣言の順を番号とする。実装が同じ個数・
+        // 同じ種類を同じ順で宣言しているかを、型の照合とは独立に確かめる
+        // （設計書 02-05「Implementation checks」）。名前は位置で対応させるので比べない。
+        let same_ranges = match (
+            d.out.range_signatures.get(*method),
+            d.out.range_signatures.get(*implementation),
+        ) {
+            (Some(declared), Some(found)) => declared.kinds == found.kinds,
+            (None, None) => true,
+            (Some(_), None) | (None, Some(_)) => false,
+        };
         let same_constraints = found
             .class_constraints
             .iter()
@@ -271,7 +282,8 @@ fn check_methods(d: &mut Decls<'_>, source: &ImplDecl, i: &ImplDef) {
             .copied()
             .collect::<Vec<_>>()
             == constraints;
-        let valid = same_params
+        let valid = same_ranges
+            && same_params
             && same_constraints
             && found.effect_params.len() == expected.effect_params.len()
             && params.len() == found.params.len()
@@ -295,7 +307,7 @@ fn check_methods(d: &mut Decls<'_>, source: &ImplDecl, i: &ImplDef) {
                 effects: expected.effects,
             }));
             // 置換後の番号は実装の頭部の分に宣言のメソッドの分を続けたもの。
-            // 実装のメソッドの名前を使うと、型パラメータ数の違いで対応が崩れる（設計書 02-05「実装の検査」）。
+            // 実装のメソッドの名前を使うと、型パラメータ数の違いで対応が崩れる（設計書 02-05「Implementation checks」）。
             let mut expected_names = found.clone();
             expected_names.type_params = i
                 .type_params
@@ -303,6 +315,14 @@ fn check_methods(d: &mut Decls<'_>, source: &ImplDecl, i: &ImplDef) {
                 .chain(expected.type_params.iter().skip(1))
                 .cloned()
                 .collect();
+            // 範囲パラメータは関数型の表示に現れないので、宣言と実装の範囲の並びを
+            // 型の前に添える。個数・種類の食い違いを expected と found で示すためである。
+            let expected_ranges = trait_method_ranges(d, i.class, *method)
+                .map_or_else(String::new, |params| range_declarations(&params));
+            let found_ranges = implementation_ranges(d, source, *implementation);
+            let expected_shown =
+                with_ranges(&expected_ranges, show(d, &expected_names, &expected_ty));
+            let found_shown = with_ranges(&found_ranges, show(d, &found, &found.fn_ty()));
             let mut diag = DiagBuilder::new(if valid {
                 DiagCode::E0454
             } else {
@@ -310,12 +330,12 @@ fn check_methods(d: &mut Decls<'_>, source: &ImplDecl, i: &ImplDef) {
             })
             .arg("name", class_name(d, *method))
             .arg("trait_name", &t.name)
-            .arg("expected", show(d, &expected_names, &expected_ty))
-            .arg("found", show(d, &found, &found.fn_ty()))
+            .arg("expected", expected_shown)
+            .arg("found", found_shown)
             .primary(span);
             if valid {
                 // 実装も呼ぶ側と同じ契約を満たす。局所名への読み替えは行わない
-                // （設計書 02-05「実装の検査」）。
+                // （設計書 02-05「Implementation checks」）。
                 diag = diag.note("contracts");
                 if let Some((index, (expected, found))) = expected
                     .param_names
@@ -337,6 +357,55 @@ fn check_methods(d: &mut Decls<'_>, source: &ImplDecl, i: &ImplDef) {
             d.diagnostics.push(diag.build());
         }
     }
+}
+
+/// 範囲パラメータの宣言を、診断に示す `range R: path` の並びにする。
+fn range_declarations(params: &[TypeParamDecl]) -> String {
+    params
+        .iter()
+        .filter_map(|param| match param.kind {
+            TypeParamKind::Range(kind) => Some(super::super::text::range_declaration(
+                &param.name.text,
+                kind,
+            )),
+            TypeParamKind::Value | TypeParamKind::Ctor { .. } | TypeParamKind::Effect => None,
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+/// 関数型の表示の前に、範囲パラメータの並びを添える。範囲を持たない署名は変えない。
+fn with_ranges(ranges: &str, shown: String) -> String {
+    super::super::text::with_range_declarations(ranges, shown)
+}
+
+/// 型クラスのメソッドの宣言した範囲パラメータを返す。
+fn trait_method_ranges(
+    d: &Decls<'_>,
+    class: BindingId,
+    method: BindingId,
+) -> Option<Vec<TypeParamDecl>> {
+    d.asts.iter().flat_map(|ast| &ast.decls).find_map(|top| {
+        if let Item::Trait(t) = &top.item
+            && d.binding(t.id) == Some(class)
+        {
+            t.methods
+                .iter()
+                .find(|declared| d.binding(declared.id) == Some(method))
+                .map(|declared| declared.type_params.clone())
+        } else {
+            None
+        }
+    })
+}
+
+/// 実装のメソッドの宣言した範囲パラメータを返す。
+fn implementation_ranges(d: &Decls<'_>, source: &ImplDecl, implementation: BindingId) -> String {
+    source
+        .fns
+        .iter()
+        .find(|f| d.binding(f.decl.id) == Some(implementation))
+        .map_or_else(String::new, |f| range_declarations(&f.decl.type_params))
 }
 
 fn binding_span(d: &Decls<'_>, id: BindingId) -> Option<Span> {

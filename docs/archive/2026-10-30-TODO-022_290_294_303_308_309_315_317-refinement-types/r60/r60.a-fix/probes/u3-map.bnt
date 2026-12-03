@@ -1,0 +1,7 @@
+import Benitoite.Map
+function f(x: Map[String, Integer]{m | m = Map.empty()}) -> Unit
+  ()
+end function
+function main() -> Unit
+  f(x: Map.fromList([Pair("a", 1)]))
+end function

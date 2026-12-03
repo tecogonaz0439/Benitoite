@@ -12,6 +12,15 @@ use std::os::unix::fs::PermissionsExt;
 
 fn services(directory: &Path) -> FixedIo {
     FixedIo::new(RunInput {
+        path_env: crate::types::scope::expr::PathEnv::new(
+            crate::types::scope::Path::parse("/scripts").unwrap(),
+            crate::types::scope::Path::parse("/work").unwrap(),
+            Some(crate::types::scope::Path::parse("/home").unwrap()),
+            None,
+            None,
+            None,
+        )
+        .unwrap(),
         arguments: vec![],
         working_directory: directory.to_owned(),
         script_directory: directory.to_owned(),

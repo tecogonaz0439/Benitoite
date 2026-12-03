@@ -1,0 +1,42 @@
+{
+  "patterns-integer-100": {
+    "before": {
+      "seconds": 0.016693583000005674,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.018144459000012603,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.001956084,\"reparse\":0.00159075,\"resolve\":0.0011115,\"typeck\":0.00754075}\n",
+        "stderr": ""
+      },
+      "run_verified": {
+        "seconds": 0.020089874999996482,
+        "status": 0,
+        "stdout": "0\n99\n-1\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.016639083000001165,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.01802624999999125,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.001991208,\"reparse\":0.001592708,\"resolve\":0.001069333,\"typeck\":0.007573166}\n",
+        "stderr": ""
+      },
+      "run_verified": {
+        "seconds": 0.019952749999987418,
+        "status": 0,
+        "stdout": "0\n99\n-1\n",
+        "stderr": ""
+      }
+    }
+  }
+}

@@ -1,5 +1,5 @@
-// spec: 01-10 解放の失敗
-// spec: 01-10 リソースの型
+// spec: 01-10 Release failure
+// spec: 01-10 Resource types
 // 関門: 明示 close と with の解放の重複を守り、二度目の close が失敗する退行を捕まえる。
 // CLI への接続と診断・出力を守る。段ごとのテストではこの接続を通らず、専用の差し込み口は要らない。
 import Benitoite.Unofficial.IO.Console

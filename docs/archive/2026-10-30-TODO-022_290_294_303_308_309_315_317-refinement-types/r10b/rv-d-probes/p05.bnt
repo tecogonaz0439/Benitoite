@@ -1,0 +1,13 @@
+function need(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+type PO = Option[Integer]{x | true}
+function f(o: PO{y | true}) -> Unit
+  match o with
+    case Option.Some(n) -> need(n: n)
+    case Option.None -> ()
+  end match
+end function
+function main() -> Unit
+  ()
+end function

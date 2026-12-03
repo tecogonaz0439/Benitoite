@@ -4,7 +4,7 @@ import Benitoite.Interval.BudgetPatterns
 # 予算付きの局所走査の独立例
 
 上限と期待する区間・停止理由を小さい固定値で指定し、走査の入口から確かめる。
-（設計書 01-12「区間解析の予算付きの局所走査」）。
+（設計書 01-12「Budgeted local scans in interval analysis」）。
 -/
 namespace Benitoite.Interval.BudgetScan
 open Benitoite.Surface

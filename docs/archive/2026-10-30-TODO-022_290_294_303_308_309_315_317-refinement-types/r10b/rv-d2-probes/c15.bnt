@@ -1,0 +1,11 @@
+record T
+  a: Integer
+  b: Integer{v | a < v}
+  c: Integer{v | b < v}
+end record
+function f(x: Integer, y: Integer{v | x < v}, z: Integer{v | y < v}) -> T
+  return T(a: x, b: y, c: z)
+end function
+function main() -> Unit
+  ()
+end function

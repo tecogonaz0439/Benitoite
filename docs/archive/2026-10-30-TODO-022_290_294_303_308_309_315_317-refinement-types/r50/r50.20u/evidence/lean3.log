@@ -1,0 +1,5 @@
+m3 inv-1795698302023346369 exit=0 1469932KB 7:12.94 answers=81790753 result {'ok': True} stage rechecked rejected 0 reason None 
+m3 inv-1795698807424811206 exit=1 1662988KB 6:49.99 answers=93989913 result {'ok': True} stage failed rejected 0 reason comparisonStepsExhausted 
+m3 inv-1795699295713652860 exit=124 2313100KB 15:00.00 answers=133220985 'rejected',len(e.get('rejectedCertificates') or []),'reason',e.get('reason'))
+                            ~~~~^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'report-1.json' 

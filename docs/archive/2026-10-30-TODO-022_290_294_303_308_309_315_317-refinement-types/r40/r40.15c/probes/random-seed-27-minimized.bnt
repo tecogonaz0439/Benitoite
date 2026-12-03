@@ -1,0 +1,18 @@
+import Benitoite.Unofficial.IO.Console
+
+
+function errorResult(text: String) -> Result[Integer, String] return Result.Error(text) end function
+function makeIdentity() -> function(value: Integer) -> Integer
+ return lambda(value: Integer) -> Integer return value end lambda
+end function
+function main() -> Unit uses Console.Write
+
+
+bind v6: List[Integer] <- [List.length([-6, 19, -27]), ..[(makeIdentity())(-24), (match errorResult("empty") with
+case Result.Ok(v5) -> v5
+case Result.Error(_) -> -1
+end match)]]
+
+
+
+end function

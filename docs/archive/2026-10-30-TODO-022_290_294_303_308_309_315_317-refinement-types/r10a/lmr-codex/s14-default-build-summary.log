@@ -1,0 +1,9 @@
+error: Benitoite/Release/Refinement/Surface/CheckExamples.lean:412:6: Application type mismatch: The argument
+error: SurfaceCheck/Main.lean:34:16: failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Benitoite.Release.Refinement.Surface.CheckAccept.checkProgramAccepted', which is 'noncomputable'
+error: SurfaceCheck/Main.lean:55:4: failed to compile definition, consider marking it as 'noncomputable' because it depends on 'timedCheck', which is 'noncomputable'
+error: SurfaceCheck/Main.lean:111:4: failed to compile definition, consider marking it as 'noncomputable' because it depends on 'run', which is 'noncomputable'
+error: SurfaceCheck/Batch.lean:134:4: failed to compile definition, consider marking it as 'noncomputable' because it depends on 'CheckDeclarations.checkDef', which is 'noncomputable'
+error: SurfaceCheck/Batch.lean:184:4: failed to compile definition, consider marking it as 'noncomputable' because it depends on 'checkInput', which is 'noncomputable'
+error: build failed
+LMR_BUILD_MEASUREMENT {"lake_exit": 1, "wall_seconds": 301.778, "ru_maxrss": 5026906112, "ru_maxrss_unit": "bytes", "source": "os.wait4(lake_pid)"}
+time: sysctl kern.clockrate: Operation not permitted

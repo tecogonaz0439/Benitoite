@@ -1,0 +1,16 @@
+type Pos = Integer{v | 0 < v}
+function need(n: Pos) -> Unit
+  ()
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+function app[T](x: T, f: function(x: T) -> T) -> T
+  return f(x: x)
+end function
+function f() -> Unit
+  need(n: app(x: 5, f: lambda(x) return x - 10))
+end function
+function main() -> Unit
+  ()
+end function

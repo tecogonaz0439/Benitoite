@@ -1,0 +1,9 @@
+function hof(f: function() -> Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function bad() -> Unit
+  hof(f: lambda() return 0 end lambda)
+end function
+function main() -> Unit
+  ()
+end function

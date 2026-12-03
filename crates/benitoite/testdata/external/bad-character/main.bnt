@@ -1,4 +1,4 @@
-// spec: 01-08 実行時エラーによる停止
+// spec: 01-08 Stopping on runtime errors
 @external("wasm", "x.wasm", "f")
 function externalFn() -> Character
 function main() -> Unit

@@ -1,0 +1,12 @@
+data Box[A]
+  Box(A, Integer{v | 0 < v})
+end data
+function mk(g: function(a: String, b: Integer) -> Box[String]) -> Box[String]
+  return g(a: "a", b: 0)
+end function
+function f() -> Box[String]
+  return mk(g: Box.Box)
+end function
+function main() -> Unit
+  ()
+end function

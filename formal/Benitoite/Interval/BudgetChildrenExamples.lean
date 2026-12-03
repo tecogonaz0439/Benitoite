@@ -5,7 +5,7 @@ import Benitoite.Interval.BudgetIndependentSound
 
 実際の解析入口から、忘却・元キー・入れ子・途中停止を固定期待値と照合する。
 独立入口を直接呼ぶ例と区別し、親へ値や候補を混ぜる退行を検出する。
-（設計書 01-12「区間解析の独立入力の保存と保証」）。
+（設計書 01-12「Saving and guaranteeing independent inputs in interval analysis」）。
 -/
 namespace Benitoite.Interval.BudgetAnalysis
 open Benitoite.Surface Benitoite.Release Budget

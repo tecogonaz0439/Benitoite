@@ -1,0 +1,86 @@
+[
+  {
+    "case": "higher-100000",
+    "report": {
+      "bytes": 14231,
+      "sha256": "de45d360379ceca4d506583b39f7f355de17f956e57925f938a7548d6d6b7d0d"
+    },
+    "status": "checkError",
+    "limit": {
+      "source": "entryPackage",
+      "value": 100000
+    },
+    "maxUsed": 100000,
+    "diagnostics": [
+      {
+        "code": "E0475",
+        "start": {
+          "column": 40,
+          "line": 2,
+          "offset": 819
+        },
+        "end": {
+          "column": 41,
+          "line": 2,
+          "offset": 820
+        }
+      }
+    ]
+  },
+  {
+    "case": "higher",
+    "report": {
+      "bytes": 13538,
+      "sha256": "77528d22c0910079a526aa146f4d1634a0b909cf6597180f83e185ea540274fb"
+    },
+    "status": "ok",
+    "limit": {
+      "source": "entryPackage",
+      "value": 1000000
+    },
+    "maxUsed": 219952,
+    "diagnostics": []
+  },
+  {
+    "case": "lower-100000",
+    "report": {
+      "bytes": 13762,
+      "sha256": "a5fba66c2038b1303090605562a532f14c3fe8f6557b063f10101a5198c371db"
+    },
+    "status": "ok",
+    "limit": {
+      "source": "entryPackage",
+      "value": 100000
+    },
+    "maxUsed": 44,
+    "diagnostics": []
+  },
+  {
+    "case": "lower",
+    "report": {
+      "bytes": 13827,
+      "sha256": "9b42df4c02789396929ddde80f341c2c486c927f989ca647a1e85092f861d953"
+    },
+    "status": "checkError",
+    "limit": {
+      "source": "entryPackage",
+      "value": 1
+    },
+    "maxUsed": 1,
+    "diagnostics": [
+      {
+        "code": "E0475",
+        "start": {
+          "column": 38,
+          "line": 1,
+          "offset": 37
+        },
+        "end": {
+          "column": 39,
+          "line": 1,
+          "offset": 38
+        }
+      }
+    ]
+  }
+]

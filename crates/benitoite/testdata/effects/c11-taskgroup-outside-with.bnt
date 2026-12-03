@@ -1,4 +1,4 @@
-// spec: 01-11 タスクの集まり
+// spec: 01-11 Task groups
 function f() -> Unit uses State
 bind group <- TaskGroup.open()
 end function

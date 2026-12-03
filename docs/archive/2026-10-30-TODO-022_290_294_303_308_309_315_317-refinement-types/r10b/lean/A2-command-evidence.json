@@ -1,0 +1,412 @@
+[
+  {
+    "argv": [
+      "lake",
+      "build"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 43.826,
+    "ru_maxrss": 2506670080,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)",
+    "file": "A2-build-01.log",
+    "bytes": 220304,
+    "sha256": "85b759a67428b8cc4e3066e0a3699ad9a56beab87a08af12b615b5853940029e",
+    "error_lines": 5,
+    "sorry_warnings": 2
+  },
+  {
+    "argv": [
+      "lake",
+      "build"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 240.267,
+    "ru_maxrss": 5401313280,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)",
+    "file": "A2-build-02.log",
+    "bytes": 275826,
+    "sha256": "1e01cfb0dc354007531dc9cf42e7de6265df672c11a41abff1dde2c2198c9942",
+    "error_lines": 21,
+    "sorry_warnings": 0
+  },
+  {
+    "argv": [
+      "lake",
+      "build"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 11.601,
+    "ru_maxrss": 2461663232,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)",
+    "file": "A2-build-03.log",
+    "bytes": 221424,
+    "sha256": "97eb15cb64188c558dcc47597672214475bafd1c853daf0db7895c0e0715d435",
+    "error_lines": 3,
+    "sorry_warnings": 0
+  },
+  {
+    "argv": [
+      "lake",
+      "build"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 296.124,
+    "ru_maxrss": 5418008576,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)",
+    "file": "A2-build-04.log",
+    "bytes": 242029,
+    "sha256": "efd3ece670221202261523ed17179c03574eeada1456e5247d6ca4d6dd4d1c6c",
+    "error_lines": 4,
+    "sorry_warnings": 0
+  },
+  {
+    "argv": [
+      "lake",
+      "build"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 160.707,
+    "ru_maxrss": 4308664320,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)",
+    "file": "A2-build-05.log",
+    "bytes": 225874,
+    "sha256": "f00316963bb418836f7413899821185dd7e4f3fdc0af0796ce0b54b301d451f8",
+    "error_lines": 0,
+    "sorry_warnings": 0
+  },
+  {
+    "argv": [
+      "lake",
+      "build"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 283.261,
+    "ru_maxrss": 5414961152,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)",
+    "file": "A2-build-06.log",
+    "bytes": 244903,
+    "sha256": "ee06af44f202b203871e8f128562d2006954284a6d8a76983cc87d06825e05cd",
+    "error_lines": 7,
+    "sorry_warnings": 0
+  },
+  {
+    "argv": [
+      "lake",
+      "build"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 104.312,
+    "ru_maxrss": 4349394944,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)",
+    "file": "A2-build-07.log",
+    "bytes": 225298,
+    "sha256": "6199d3c36b8a954ccac67654cf492025c46526337a8ad74a355df87a868a52c5",
+    "error_lines": 0,
+    "sorry_warnings": 0
+  },
+  {
+    "argv": [
+      "lake",
+      "build"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 67.025,
+    "ru_maxrss": 3214786560,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)",
+    "file": "A2-build-08.log",
+    "bytes": 225092,
+    "sha256": "3ea2272063cc1875229a011092d0ad8febb2a96b067dd32f04e1d01a3ed54cb6",
+    "error_lines": 0,
+    "sorry_warnings": 0
+  },
+  {
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/ValueBindingInferExamples.lean"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 1.012,
+    "ru_maxrss": 1847312384,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)",
+    "file": "A2-examples-check-01.log",
+    "bytes": 583,
+    "sha256": "715ace7b816422e88bf956ed12aa350bd492b05f8ea39a653e142f163a9de213",
+    "error_lines": 1,
+    "sorry_warnings": 0
+  },
+  {
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/ValueBindingInferExamples.lean"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 1.012,
+    "ru_maxrss": 1845624832,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)",
+    "file": "A2-examples-check-02.log",
+    "bytes": 937,
+    "sha256": "6a545f3c021a00c9a332901b48b7c2737736f659bcac14195b464329b217dd47",
+    "error_lines": 1,
+    "sorry_warnings": 0
+  },
+  {
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/ValueBindingInferExamples.lean"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 1.508,
+    "ru_maxrss": 1848950784,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)",
+    "file": "A2-examples-check-03.log",
+    "bytes": 1780,
+    "sha256": "b8f40ffd57cb064f6909bb6e0fc2a83bd1702bd5442d170d4b9672e4c42c4567",
+    "error_lines": 3,
+    "sorry_warnings": 0
+  },
+  {
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/ValueBindingInferExamples.lean"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 1.012,
+    "ru_maxrss": 1856339968,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)",
+    "file": "A2-examples-check-04.log",
+    "bytes": 343,
+    "sha256": "f445781313132949a369affed7b89f5a46d813fe5d3f0cadf5f924ce5b50ad80",
+    "error_lines": 0,
+    "sorry_warnings": 0
+  },
+  {
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/ValueBindingInferExamples.lean"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 1.012,
+    "ru_maxrss": 1857585152,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)",
+    "file": "A2-examples-check-05.log",
+    "bytes": 341,
+    "sha256": "8fd65d17e5bfd7ceaf33aa40c27995b8fe73dc728a33c16bff28ea9cc96d16d2",
+    "error_lines": 0,
+    "sorry_warnings": 0
+  },
+  {
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/ValueBindingInferExamples.lean"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 26.715,
+    "ru_maxrss": 2445787136,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)",
+    "file": "A2-examples-check-06.log",
+    "bytes": 276,
+    "sha256": "c02ceb301c2cff69c18b74e4a0ab8a2adebf18547607217e83cd0d10b2f04583",
+    "error_lines": 0,
+    "sorry_warnings": 0
+  },
+  {
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/ValueBindingInferExamples.lean"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 30.734,
+    "ru_maxrss": 2555953152,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)",
+    "file": "A2-examples-check-07.log",
+    "bytes": 875,
+    "sha256": "c026d1e5f42eff07bf96c3f3f053356e39c4f2f9aac1e64c04212867a080e8ce",
+    "error_lines": 1,
+    "sorry_warnings": 0
+  },
+  {
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/CheckInfer.lean"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 9.061,
+    "ru_maxrss": 2361688064,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)",
+    "file": "A2-infer-check-01.log",
+    "bytes": 1635,
+    "sha256": "ff556a8d68470a61ef9eafc5007cf317d3d391e3cd19b65081136f1ae11baa58",
+    "error_lines": 1,
+    "sorry_warnings": 0
+  },
+  {
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/CheckValueBinding.lean"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "wall_seconds": 4.541,
+    "ru_maxrss": 897122304,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)",
+    "file": "A2-value-check-01.log",
+    "bytes": 4763,
+    "sha256": "355ad24125ad62cb1bf37b6fad0f9213006cc1202b5a01c3d43e7cad80abac6a",
+    "error_lines": 2,
+    "sorry_warnings": 0
+  },
+  {
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/CheckValueBinding.lean"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 1.008,
+    "ru_maxrss": 896450560,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)",
+    "file": "A2-value-check-02.log",
+    "bytes": 266,
+    "sha256": "29cac02539035b1259c261f12b55ec399b312f5c9e91ce721437832cdeb64020",
+    "error_lines": 0,
+    "sorry_warnings": 0
+  },
+  {
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "Benitoite/Release/Refinement/Surface/CheckValueBinding.lean"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 1.01,
+    "ru_maxrss": 894550016,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)",
+    "file": "A2-value-check-03.log",
+    "bytes": 265,
+    "sha256": "99abeacd9cb4a361cf7225fc64f989c7821aa30d4c6034b4014f8bb8b3502335",
+    "error_lines": 0,
+    "sorry_warnings": 0
+  },
+  {
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "-M",
+      "12288",
+      "../docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/A2-axioms.lean"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 1.007,
+    "ru_maxrss": 2323677184,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)",
+    "file": "A2-axioms.log",
+    "bytes": 101419,
+    "sha256": "b48065670e1afbc96bf25c5dc967c9d9c8898c740ab5ff2f5045a28d2332750f",
+    "error_lines": 0,
+    "sorry_warnings": 0
+  },
+  {
+    "argv": [
+      "scripts/check.sh",
+      "--level",
+      "work",
+      "--base",
+      "0127cd868a9cf35daa38374a63b9aec9523bfcdb",
+      "--only",
+      "formal_build"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "wall_seconds": 1.013,
+    "ru_maxrss": 98549760,
+    "ru_maxrss_unit": "bytes",
+    "source": "os.wait4(command_pid)",
+    "file": "A2-work.log",
+    "bytes": 717,
+    "sha256": "60686de55033f1e2bd4e02a74e156d9c24566b8652d8a8d7f88b51e08c90e432",
+    "error_lines": 0,
+    "sorry_warnings": 0
+  }
+]

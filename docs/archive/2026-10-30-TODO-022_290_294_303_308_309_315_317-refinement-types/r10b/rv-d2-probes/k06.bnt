@@ -1,0 +1,16 @@
+record Span
+  low: Integer
+  high: Integer{h | low <= h}
+end record
+function need(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function hofS(s: Span, f: function(x: Integer{v | Span.low(s) <= v}) -> Unit) -> Unit
+  ()
+end function
+function f() -> Unit
+  hofS(f: lambda(x) need(n: x) end lambda, s: Span(low: 0, high: 2))
+end function
+function main() -> Unit
+  ()
+end function

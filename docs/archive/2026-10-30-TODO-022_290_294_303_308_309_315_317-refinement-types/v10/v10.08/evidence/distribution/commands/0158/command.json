@@ -1,0 +1,30 @@
+{
+  "id": 158,
+  "label": "cargo-install",
+  "argv": [
+    "cargo",
+    "install",
+    "--locked",
+    "--path",
+    "crates/benitoite",
+    "--root",
+    "<out>/source-prefix"
+  ],
+  "cwd": "<repo>",
+  "started": "2026-12-01T14:30:24.870637+00:00",
+  "finished": "2026-12-01T14:30:26.293642+00:00",
+  "elapsed_seconds": 1.4230107029434294,
+  "returncode": 0,
+  "timed_out": false,
+  "error": null,
+  "stdout": {
+    "path": "commands/0158/stdout.raw",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "stderr": {
+    "path": "commands/0158/stderr.raw",
+    "bytes": 889,
+    "sha256": "9d0f78020373167d6a9947ae3b6d0a42557228cfac94e6f1840886f3b2b0f2f6"
+  }
+}

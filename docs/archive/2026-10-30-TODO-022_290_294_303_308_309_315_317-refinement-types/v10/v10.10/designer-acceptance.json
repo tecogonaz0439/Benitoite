@@ -1,0 +1,126 @@
+{
+  "designerAcceptance": true,
+  "acceptedDate": "2026-12-03",
+  "measuredCandidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "measuredTree": "498a7086df56c14e50801f92925781d4a398b79f",
+  "technicalEvidenceCommit": "690486f5b875920a03653d79da2536376e11b861",
+  "technicalEvidenceTree": "94b5754465af57ff153c3b71cdd90b2d280d33d5",
+  "decisionText": "C3 を受け入れ、10件を閉じて保管に進む（推奨）",
+  "retentionDecisionText": "三機の現存資料と保管検証の出力をすべて残す（推奨）",
+  "decisionTextSource": {
+    "bytes": 142,
+    "sha256": "279db1ed1474879a42f2b4129e32f84420deebed2c7b35dce203c04937477193"
+  },
+  "acceptedObligations": [
+    "O028",
+    "O070",
+    "O078",
+    "O081",
+    "O094",
+    "O101",
+    "O102",
+    "O104",
+    "O105",
+    "O114",
+    "O115",
+    "O118",
+    "O120",
+    "O121",
+    "O122",
+    "O123",
+    "O124",
+    "O125",
+    "O126",
+    "O127",
+    "O128",
+    "O129",
+    "O130",
+    "O131",
+    "O132",
+    "O133",
+    "O134",
+    "O135",
+    "O136",
+    "O137",
+    "O138",
+    "O139",
+    "O140",
+    "O141",
+    "O142",
+    "O143",
+    "O144",
+    "O145",
+    "O146",
+    "O147",
+    "O148",
+    "O149",
+    "O150",
+    "O151",
+    "O152",
+    "O153",
+    "O154",
+    "O155",
+    "O156",
+    "O157",
+    "O158",
+    "O161",
+    "O162",
+    "O163",
+    "O164",
+    "O165",
+    "O166",
+    "O167",
+    "O168"
+  ],
+  "closedTodos": [
+    "TODO-022",
+    "TODO-290",
+    "TODO-294",
+    "TODO-303",
+    "TODO-308",
+    "TODO-309",
+    "TODO-315",
+    "TODO-317",
+    "TODO-380",
+    "TODO-378"
+  ],
+  "retainedOutputs": "中央・Intel・M1に現存する作業木、証拠、ビルドと、この後の保管検証の出力をすべて残す。",
+  "evidence": {
+    "independentManifest": {
+      "changeRelativePath": "v10/v10.10/c3-independent-review/manifest.json",
+      "bytes": 175127,
+      "sha256": "be70d11f032642ec05d1d7d2acf948a4e424495964263b1c7b92a606cb26e944"
+    },
+    "obligations": {
+      "changeRelativePath": "v10/v10.10/c3-independent-review/obligations59.json",
+      "bytes": 660056,
+      "sha256": "c62adc861389d2ed24f8309e3fc57d5fc13f1b98c0e6fb7bf04923c45f95d670"
+    },
+    "formalReading": {
+      "changeRelativePath": "v10/v10.10/c3-independent-review/evidence/final-reading.json",
+      "bytes": 5758,
+      "sha256": "ab1ebbd5095274c72517e023b82fcc3892beddfc6803c6de18adec27e1aaa5ea"
+    },
+    "oldComparisonReceipts": {
+      "changeRelativePath": "v10/v10.09/c3-final-receipts/manifest.json",
+      "bytes": 1101,
+      "sha256": "821052f7f4585ca5a32a47743e8293870d22e60003feaefffcfb54b70370ea46"
+    },
+    "processExits": {
+      "changeRelativePath": "v10/v10.09/c3-os-outcomes/README.md",
+      "bytes": 10147,
+      "sha256": "156eae34ab04834ec8f288cc3a90feb3572941098f5e7e61a954739f220afcb1"
+    },
+    "machineInventory": {
+      "changeRelativePath": "v10/v10.10/c3-residue/manifest.json",
+      "bytes": 1607,
+      "sha256": "246f70088d323eae1d905e597af6538323ac41827e479084714585260dc95184"
+    }
+  },
+  "formalPlanSha256": "ed3674a6c83cc282667a44a6746a51e4badfb997f78c2cf190b17360ae3bb17f",
+  "officialCommands": {
+    "outer_old_wrapper": 0,
+    "compare_results": 1,
+    "proof_compare": 1
+  }
+}

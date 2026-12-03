@@ -1,0 +1,151 @@
+{
+  "section": "16.6",
+  "phase_seconds": {
+    "verify": 0.17604607599787414,
+    "cli": 0.432218044064939,
+    "warmup": 0.0464025039691478,
+    "probe_warmup": 0,
+    "rss": 0,
+    "stages": 0,
+    "alloc": 0,
+    "external_observer": 0
+  },
+  "measurements": {
+    "patterns-integer-100": {
+      "before": {
+        "verify": [
+          0.029037282103672624
+        ],
+        "warmup": [
+          0.028860759921371937
+        ],
+        "cli": [
+          0.02889620908536017,
+          0.029037751955911517,
+          0.02884601801633835,
+          0.02889383304864168,
+          0.028775143204256892
+        ],
+        "control_cli": [
+          0.025846908101812005,
+          0.02580548799596727,
+          0.025771404150873423,
+          0.025705140084028244,
+          0.0257936620619148
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      },
+      "after": {
+        "verify": [
+          0.017399679869413376
+        ],
+        "warmup": [
+          0.017541744047775865
+        ],
+        "cli": [
+          0.017503089969977736,
+          0.017471923027187586,
+          0.017607063055038452,
+          0.01753497705794871,
+          0.017568113980814815
+        ],
+        "control_cli": [
+          0.014364558039233088,
+          0.014145315159112215,
+          0.014218560885637999,
+          0.014084449969232082,
+          0.0141093370039016
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      }
+    }
+  },
+  "outputs": {
+    "patterns-integer-100": {
+      "commands": {
+        "before": [
+          "$REPO/target/bench/builds/80e8127a4f7edff946529153b2002666cc35edc1-default/release/benitoite",
+          "check",
+          "--diagnostics=json",
+          "$REPO/target/bench/compare/inputs/patterns-integer-100/shared-45ece08c24196a82/main.bnt"
+        ],
+        "after": [
+          "$REPO/target/bench/builds/402196448c447c2a952fa4c4cf8ba919f45cec18-default/release/benitoite",
+          "check",
+          "--diagnostics=json",
+          "$REPO/target/bench/compare/inputs/patterns-integer-100/shared-45ece08c24196a82/main.bnt"
+        ]
+      },
+      "controls": {
+        "before": [
+          "$REPO/target/bench/builds/80e8127a4f7edff946529153b2002666cc35edc1-default/release/benitoite",
+          "check",
+          "--diagnostics=json",
+          "$REPO/target/bench/compare/empty.bnt"
+        ],
+        "after": [
+          "$REPO/target/bench/builds/402196448c447c2a952fa4c4cf8ba919f45cec18-default/release/benitoite",
+          "check",
+          "--diagnostics=json",
+          "$REPO/target/bench/compare/empty.bnt"
+        ]
+      },
+      "verified": {
+        "before": {
+          "seconds": 0.029037282103672624,
+          "status": 0,
+          "stdout": "",
+          "stderr": "",
+          "validation": "verified",
+          "probe_verified": {
+            "seconds": 0.03217952698469162,
+            "status": 0,
+            "stdout": "{\"errors\":0,\"load_parse\":0.004714521,\"reparse\":0.003442964,\"resolve\":0.002490336,\"typeck\":0.017967618}\n",
+            "stderr": ""
+          },
+          "run_verified": {
+            "seconds": 0.03745831688866019,
+            "status": 0,
+            "stdout": "0\n99\n-1\n",
+            "stderr": ""
+          }
+        },
+        "after": {
+          "seconds": 0.017399679869413376,
+          "status": 0,
+          "stdout": "",
+          "stderr": "",
+          "validation": "verified",
+          "probe_verified": {
+            "seconds": 0.0387805940117687,
+            "status": 0,
+            "stdout": "{\"errors\":0,\"load_parse\":0.005461624,\"reparse\":0.00410465,\"resolve\":0.003279378,\"typeck\":0.022013919}\n",
+            "stderr": ""
+          },
+          "run_verified": {
+            "seconds": 0.02104274509474635,
+            "status": 0,
+            "stdout": "0\n99\n-1\n",
+            "stderr": ""
+          }
+        }
+      }
+    }
+  }
+}

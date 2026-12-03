@@ -1,0 +1,24 @@
+import Benitoite.Unofficial.Refinement
+import Benitoite.Unofficial.IO.Console
+import Benitoite.Unofficial.Range
+function same(xs: List[Integer], i: Integer) -> Boolean
+  return match Range.checkIndex(index: i, values: xs) with
+    case Result.Ok(c) ->
+      match List.get(xs: Range.indexValues(c), i: Range.indexValue(c)) with
+        case Option.Some(value) -> value = Range.get(c)
+        case Option.None -> false
+      end match
+    case Result.Error(_) -> false
+  end match
+end function
+function isOk[T](r: Result[T, Refinement.CheckError]) -> Boolean
+  return match r with
+    case Result.Ok(_) -> true
+    case Result.Error(_) -> false
+  end match
+end function
+function main() -> Result[Unit, String] uses Console.Write
+Console.writeLine("${same(xs: [10, 20, 30], i: 0)}")
+Console.writeLine("${same(xs: [10, 20, 30], i: 2)}")
+return Result.Ok(())
+end function

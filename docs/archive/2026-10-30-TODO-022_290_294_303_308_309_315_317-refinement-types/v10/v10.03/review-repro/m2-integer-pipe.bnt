@@ -1,0 +1,7 @@
+import Benitoite.Unofficial.Test.Property
+function fromZero(high: Integer) -> Result[Property.Gen[Integer], String]
+  return high |> Property.integer(low: 0, high: _)
+end function
+function main() -> Unit
+  ()
+end function

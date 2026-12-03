@@ -1,0 +1,20 @@
+import Benitoite.Unofficial.Scope
+function inspect(path: String, invalid: Boolean) -> Boolean
+ bind plain <- match Scope.checkPath(pattern: "<root>/data/**", path: path) with
+ case Result.Ok(_) -> not invalid
+ case Result.Error(Scope.ScopeError.InvalidTarget(input, _)) -> invalid and input = path
+ case Result.Error(_) -> false
+ end match
+ bind scoped <- match Scope.checkPathIn(pattern: "<root>/data/**", path: path) with
+ case Result.Ok(value) ->
+  bind original <- Scope.pathInValue(path: value)
+  not invalid and original = path
+ case Result.Error(Scope.ScopeError.InvalidTarget(input, _)) -> invalid and input = path
+ case Result.Error(_) -> false
+ end match
+ return plain and scoped
+end function
+function main() -> Result[Unit, String]
+ if not inspect(path: "~/a", invalid: true) then return Result.Error("unexpected-result") end if
+ return Result.Ok(())
+end function

@@ -1,0 +1,19 @@
+record Span
+  low: Integer
+  high: Integer{h | low <= h}
+end record
+function upd(s: Span) -> Unit
+  bind t <- Span(..s, low: 3, high: 5)
+  ()
+end function
+function updBad(s: Span) -> Unit
+  bind t <- Span(..s, high: 3)
+  ()
+end function
+function updRefined(s: Span{x | Span.low(x) <= Span.high(x)}) -> Unit
+  bind t <- Span(..s, high: 3)
+  ()
+end function
+function main() -> Unit
+  ()
+end function

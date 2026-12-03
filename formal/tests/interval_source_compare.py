@@ -2,11 +2,14 @@
 import copy
 import json
 import re
+import tempfile
 from collections import Counter
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]/"scripts/check"))
-from interval_artifacts import read, exclusions
+from interval_artifacts import (read, exclusions, observed_bodies, unobserved_reason,
+                                validate_coverage, comparison_evidence, source_files, input_header, input_rows,
+                                INTERVAL_EXCHANGE_VERSION, RETURN_COUNTS)
 
 
 KINDS = {'Integer': (-(2**63), 2**63-1), 'Integer8': (-128, 127),
@@ -17,6 +20,63 @@ COUNT_FIELDS = ['inputDefinitions', 'unsupportedBodies', 'bodyBudgetExceeded',
                 'unidentifiedBodies', 'wholeBudgetSkipped']
 CODES = {'zeroDivisor': 'W0401', 'overflow': 'W0402', 'outsideDomain': 'W0404'}
 WARNING_CODES = frozenset('Some('+code+')' for code in CODES.values())
+_SOURCE_BATCH_BYTES = 8 * 1024**2
+
+
+def _validate_source_rows(path, chunk, empty, validate):
+    if path.stat().st_size <= _SOURCE_BATCH_BYTES:
+        validate(path)
+        return
+
+    prefix = empty.read_bytes()[:-2]
+    with chunk.open('wb') as stream:
+        stream.write(prefix)
+        size = 0
+
+        def visit(raw):
+            nonlocal size
+            row = raw.encode('utf-8')
+            if size and size + 1 + len(row) > _SOURCE_BATCH_BYTES:
+                stream.write(b']}')
+                stream.flush()
+                validate(chunk)
+                stream.seek(0)
+                stream.truncate()
+                stream.write(prefix)
+                size = 0
+            if size:
+                stream.write(b',')
+                size += 1
+            stream.write(row)
+            size += len(row)
+
+        # 再直列化すると重複欄が消える。入力の原文を Lean の読者に渡す
+        # （設計書 07-04「Connecting to full comparison including interval analysis」）。
+        header = input_header(path, visit, raw=True)
+        if size:
+            stream.write(b']}')
+            stream.flush()
+            validate(chunk)
+    # inputs の後にある欄も含めて、元の文書のヘッダーを同じ読者で検査する。
+    members = [key+':'+value for key, value in header]
+    chunk.write_text('{'+','.join([*members, '"inputs":[]'])+'}', encoding='utf-8')
+    validate(chunk)
+
+
+def validate_source_artifacts(observations, manifest, validate):
+    """元の順序を保ち、両方の書き出しの全行を Lean の同じ読者に渡す。"""
+    if max(observations.stat().st_size, manifest.stat().st_size) <= _SOURCE_BATCH_BYTES:
+        validate(observations, manifest)
+        return
+    # 観測と除外の読者は独立している。元の順で検査し、行の少ない側に合わせて
+    # 行を落とさないよう、片方ずつ渡す（設計書 07-04「Connecting to full comparison including interval analysis」）。
+    with tempfile.TemporaryDirectory(prefix='interval-validate-') as directory:
+        root = Path(directory)
+        obs, man, chunk = (root/name for name in ('observations.json', 'manifest.json', 'chunk.json'))
+        obs.write_bytes(b'{"kind":"interval-source-observations","version":2,"inputs":[]}')
+        man.write_bytes(b'{"kind":"interval-source-manifest","version":1,"inputs":[]}')
+        _validate_source_rows(observations, chunk, obs, lambda path: validate(path, man))
+        _validate_source_rows(manifest, chunk, man, lambda path: validate(obs, path))
 
 
 def unique(rows, field):
@@ -34,9 +94,7 @@ def halt(debug):
 
 
 def coverage(row):
-    if row.get('stopped') is not None:
-        return {'stopped': halt(row['stopped'])}
-    raw = row.get('coverage', 'Prepared')
+    raw = row['coverage']
     if raw.startswith('Stopped('):
         return {'stopped': halt(raw[len('Stopped('):-1])}
     assert raw == 'Prepared', raw
@@ -44,16 +102,14 @@ def coverage(row):
 
 
 def approximation(value):
-    if value is None:
-        return dict(integer='top', boolean=[True, True], other=True,
-                    widths={name: 'top' for name in KINDS if name != 'Integer'},
-                    nonIntegerOther=True, mayFail=True)
     def canonical(rng, kind):
         bounds = list(map(str, KINDS[kind]))
         return 'top' if rng == {'closed': bounds} else rng
     return dict(integer=canonical(value['integer'], 'Integer'), boolean=value['boolean'],
                 other=value['other'], nonIntegerOther=value['nonIntegerOther'],
                 widths={k: canonical(v, k) for k, v in value['widths'].items()},
+                returnedInteger=canonical(value['returnedInteger'], 'Integer'),
+                returnedWidths={k: canonical(v, k) for k, v in value['returnedWidths'].items()},
                 mayFail=value['mayFail'])
 
 
@@ -126,23 +182,32 @@ def expectation(row, entries, sites):
     for child in row['independent']:
         value = approximation(child['value'])
         del value['mayFail']
-        value.update(key=[name, child['start']], coverage=coverage(child),
+        child_coverage = 'unsupported' if child['unsupported'] else 'complete'
+        if child['stopped'] is not None:
+            child_coverage = {'stopped': halt(child['stopped'])}
+        value.update(key=[name, child['start']], coverage=child_coverage,
                      warnings=[candidate(c, name, entries, sites) for c in child['candidates']])
         result['independent'].append(value)
     return result
 
 
 def unproduced(name, whole):
-    owner = name.split('%body:')[0]
-    phase = next((p for p in whole['phases'] if p['definition'] == owner), None)
-    if phase is not None:
-        for field in ['entry', 'discovery', 'queue']:
-            status = phase[field]
-            if isinstance(status, dict):
-                return halt(status['stopped'])
-        if phase['embeddedStop'] is not None:
-            return halt(phase['embeddedStop'])
-    return halt(whole['stopped']) if whole['stopped'] is not None else 'entryUnavailable'
+    return halt(unobserved_reason(name, whole))
+
+
+def check_stopped_independent(lean, observation):
+    """固定の本体予算入力で、停止した子が保存され、親にも同じ停止が届く。"""
+    definition = '.many0'
+    stop = {'kind': 'exceeded', 'scope': 'body', 'resource': 'operations'}
+    body, = [row['actual'] for row in lean['bodies'] if row['definition'] == definition]
+    saved, = [row for row in body['independent'] if isinstance(row['coverage'], dict)]
+    assert body['coverage'] == saved['coverage'] == {'stopped': stop}
+    assert saved['key'] == [definition, '248'] and saved['warnings'] == []
+    assert saved['returnedInteger'] == 'top'
+    assert set(saved['returnedWidths'].values()) == {'top'}
+    rust = observation[definition]
+    child, = [row for row in rust['independent'] if row['stopped'] is not None]
+    assert child['start'] == saved['key'][1] and halt(child['stopped']) == stop
 
 
 def warning_projection(lean, entries):
@@ -184,11 +249,14 @@ def compare_warnings(lean, observation, manifest, entries):
     return actual
 
 
-def negative_cases(runner, corpus, reports, manifests, observations):
+def negative_cases(runner, corpus, reports, manifests, observations, cases=None):
     """正しい実交換の一欄を壊し、期待した比較の不一致で拒まれることを確かめる。"""
-    cases = []
-    excluded_inputs = {m['input'] for m in manifests if m.get('excluded')}
-    for field in ['integer', 'after', 'context', 'next', 'warnings', 'independent']:
+    cases = [] if cases is None else cases
+    excluded_inputs = {m['input'] for m in manifests if m['excluded']}
+    for field in ['integer', 'returnedInteger', 'returnedWidths', 'after', 'context',
+                  'next', 'warnings', 'independent']:
+        if field in cases:
+            continue
         changed, target = None, None
         for inp in corpus['inputs']:
             # 除外を含む入力は一つずつ再開して比較するため、全体を直接 invoke しない。
@@ -210,8 +278,11 @@ def negative_cases(runner, corpus, reports, manifests, observations):
         if changed is None:
             continue
         ex = next(d['expected'] for m in changed['modules'] for d in m['definitions'] if d['name'] == target)
-        if field == 'integer':
-            ex['integer'] = 'bottom' if ex['integer'] != 'bottom' else 'top'
+        if field in ('integer', 'returnedInteger'):
+            ex[field] = 'bottom' if ex[field] != 'bottom' else 'top'
+        elif field == 'returnedWidths':
+            width = 'UnsignedInteger64'
+            ex[field][width] = 'bottom' if ex[field][width] != 'bottom' else 'top'
         elif field == 'after':
             ex['after']['whole']['operations'] = str(int(ex['after']['whole']['operations'])+1)
         elif field == 'context':
@@ -244,41 +315,77 @@ def negative_cases(runner, corpus, reports, manifests, observations):
         if 'phasePosition' not in cases and any(p['phase'] == 'discovery' for p in lean['phaseStops']):
             changed = copy.deepcopy(lean)
             next(p for p in changed['phaseStops'] if p['phase'] == 'discovery')['next'][1] = '1'
-            obs = unique([b for b in observation['bodies'] if b.get('kind') != 'whole'], 'definition')
+            obs = observed_bodies(observation)
             try:
                 compare_structure(changed, manifest, obs, entries)
             except AssertionError:
                 cases.append('phasePosition')
             else:
                 raise AssertionError('wrong discovery stop position accepted')
+    # 除外の四つの観測欄を一つずつ壊し、理由ごとに同じ規則で拒まれることを確かめる。
+    probed = set(cases)
+    probe_fields = [('candidates', 'excluded candidates'),
+                    ('integer', 'excluded informative interval'),
+                    ('width', 'excluded informative interval'),
+                    ('independent', 'excluded independent candidates')]
     for manifest in manifests:
-        if not manifest.get('excluded'):
+        if not manifest['excluded']:
             continue
         original = observations[manifest['input']]
-        name = manifest['excluded'][0]['definition']
-        for field, reason in [('candidates', 'excluded candidates'),
-                              ('integer', 'excluded informative interval'),
-                              ('width', 'excluded informative interval'),
-                              ('independent', 'excluded independent candidates')]:
-            changed = copy.deepcopy(original)
-            body = next(b for b in changed['bodies'] if b['definition'] == name)
-            if field == 'candidates':
-                body['candidates'].append({'unexpected': True})
-            elif field == 'integer':
-                body['value']['integer'] = {'closed': ['1', '1']}
-            elif field == 'width':
-                body['value']['widths']['Integer8'] = {'closed': ['1', '1']}
-            else:
-                assert body['independent'], 'exclusion probe needs a real independent input'
-                body['independent'][0]['candidates'].append({'unexpected': True})
-            try:
-                exclusions(manifest, changed)
-            except AssertionError as error:
-                assert reason in str(error), (field, error)
-                cases.append('externalType-'+field)
-            else:
-                raise AssertionError(('informative exclusion accepted', field))
-        break
+        for exclusion in manifest['excluded']:
+            name = exclusion['definition']
+            for reason in exclusion['reasons']:
+                for field, expected in probe_fields:
+                    case = reason+'-'+field
+                    if case in probed:
+                        continue
+                    changed = copy.deepcopy(original)
+                    body = next(b for b in changed['bodies'] if b['definition'] == name)
+                    if field == 'candidates':
+                        body['candidates'].append({'unexpected': True})
+                    elif field in ('integer', 'width'):
+                        value = body['value']
+                        if field == 'integer':
+                            value['integer'] = {'closed': ['1', '1']}
+                        else:
+                            value['widths']['Integer8'] = {'closed': ['1', '1']}
+                    elif body['independent']:
+                        body['independent'][0]['candidates'].append({'unexpected': True})
+                    else:
+                        # 独立入力を欠く除外でも、除外の欄だけを合成して拒否を確かめる。
+                        body['independent'].append({'candidates': [{'unexpected': True}]})
+                    try:
+                        exclusions(manifest, changed)
+                    except AssertionError as error:
+                        assert expected in str(error), (case, error)
+                        probed.add(case)
+                    else:
+                        raise AssertionError(('informative exclusion accepted', case))
+    # 一覧に無い理由は、除外の欄としても定義の版の外としても受け付けない。
+    first = next((m for m in manifests if m['excluded']), None)
+    if first is not None and 'unknownExclusionReason' not in probed:
+        original = observations[first['input']]
+        changed = copy.deepcopy(first)
+        changed['excluded'][0]['reasons'].append('outsideUnknown')
+        try:
+            exclusions(changed, original)
+        except AssertionError as error:
+            assert 'unsupported exclusion reason' in str(error), error
+            probed.add('unknownExclusionReason')
+        else:
+            raise AssertionError('unknown exclusion reason accepted')
+        changed = copy.deepcopy(first)
+        definition = next(d for d in changed['definitions']
+                          if d['source']['name'] == changed['excluded'][0]['definition'])
+        definition['outside'].append('unsupported outside')
+        try:
+            exclusions(changed, original)
+        except AssertionError as error:
+            assert 'unsupported exclusion reason' in str(error), error
+            probed.add('unknownOutsideReason')
+        else:
+            raise AssertionError('unknown outside reason accepted')
+    cases.extend(sorted(probed - set(cases)))
     return cases
 
 
@@ -290,7 +397,7 @@ def compare_structure(lean, manifest, observed, entries):
     progress, phases = [], []
     if whole['stopped'] is not None:
         phases.append(('whole', None, halt(whole['stopped'])))
-    excluded_names = {e['definition'] for e in manifest.get('excluded', [])}
+    excluded_names = {e['definition'] for e in manifest['excluded']}
     for p in whole['phases']:
         if p['definition'] in excluded_names:
             continue
@@ -330,7 +437,7 @@ def compare_excluding(runner, label, corpus, inp, manifest, observation):
     """除外をまたぐ消費を保存し、残る全本体を元の入口状態で比較する。"""
     excluded = exclusions(manifest, observation)
     excluded_names = {e['definition'] for e in excluded}
-    obs = unique([b for b in observation['bodies'] if b.get('kind') != 'whole'], 'definition')
+    obs = observed_bodies(observation)
     whole = manifest['whole']
     assert whole['stopped'] is None and not whole['remainingDefinitions'] and not whole['remainingModules']
     assert all(p['entry'] == p['discovery'] == p['queue'] == 'complete' and p['embeddedStop'] is None
@@ -400,19 +507,42 @@ def compare_excluding(runner, label, corpus, inp, manifest, observation):
 
 
 def exercise(runner, directory):
-    manifests = read(directory/'interval-manifest.json')['inputs']
-    materials = unique(read(directory/'interval-material.json')['inputs'], 'name')
-    observations = unique(read(directory/'interval-observations.json')['inputs'], 'name')
-    succeeded = [m for m in manifests if m['checker'] == 'succeeded']
-    assert succeeded and all(m['enumerationComplete'] for m in succeeded), 'incomplete enumeration'
-    corpus = dict(kind='interval-corpus', version=1, surfaceVersion=15, traversalVersion=1,
-                  profile='domain', inputs=[])
-    for m in succeeded:
-        inp = copy.deepcopy(materials[m['input']])
+    observations_path = directory/'interval-observations.json'
+    manifest_path = directory/'interval-manifest.json'
+    observations_files = list(source_files(observations_path))
+    manifest_files = list(source_files(manifest_path))
+    assert len(observations_files) == len(manifest_files)
+    for observation, manifest in zip(observations_files, manifest_files):
+        runner.validate_source(observation, manifest)
+    manifests = input_rows(manifest_path)
+    materials = input_rows(directory/'interval-material.json')
+    observations = input_rows(observations_path)
+    corpus = dict(kind='interval-corpus', version=INTERVAL_EXCHANGE_VERSION, surfaceVersion=18, traversalVersion=1,
+                  profile='domain')
+    names, negative, excluded = set(), [], []
+    checked = failed = compared = informative = depth = phase_depth = noninteger = 0
+    counts, warnings, independent, unavailable = Counter(), 0, 0, []
+    returns = {field: Counter(dict.fromkeys(RETURN_COUNTS, 0)) for field in ('bodyReturns', 'independentReturns')}
+    parent_candidates, child_candidates, stopped, remaining, unproduced_bodies = 0, 0, Counter(), [], []
+    # 入力順を照合し、本文・観測・報告は一入力ずつ保持する。
+    for m in manifests:
+        key = (m['group'], m['name'])
+        assert key not in names, ('duplicate input', key)
+        names.add(key)
+        if m['checker'] == 'failed':
+            assert not m['excluded'], ('unchecked input has exclusions', key)
+            failed += 1
+            continue
+        name = m['input']
+        assert m['checker'] == 'succeeded' and m['enumerationComplete'], ('incomplete enumeration', name)
+        inp = next(materials)
+        o = next(observations)
+        assert inp['name'] == o['name'] == name
         assert inp['limits'] == dict(body=dict(operations='100000', items='100000'),
                                      whole=dict(operations='1000000', items='1000000')), 'normal limits changed'
-        exclusions(m, observations[m['input']])
-        obs = unique([b for b in observations[m['input']]['bodies'] if b.get('kind') != 'whole'], 'definition')
+        exclusions(m, o)
+        obs = observed_bodies(o)
+        validate_coverage(m, obs)
         entries = correspondence(m)
         declarations = {s['declaration'] for s in inp['apiAt']}
         sites = {s['declaration']: s['name'] for s in inp['standards'] if s['declaration'] in declarations}
@@ -421,39 +551,40 @@ def exercise(runner, directory):
         for module in inp['modules']:
             for d in module['definitions']:
                 d['expected'] = expected_for(d['name'])
+        excluded_keys = {key for row in m['excluded'] for key in row['bodies']}
         inp['expectedBodies'] = [dict(definition=name, expected=expected_for(name))
-                                 for name in m['manifest'] if '%body:' in name and name in entries]
+                                 for name in m['manifest'] if '%body:' in name and name not in excluded_keys]
         inp['expected'] = dict(after=dict(body=dict(operations='0', temporary='0', saved='0', peak='0'), whole=m['whole']['after']),
                                counts={k: m['counts'][k] for k in COUNT_FIELDS})
-        corpus['inputs'].append(inp)
-    # これは Rust/Lean の差分比較であり、手計算の独立期待値を置き換えない。
-    # 入力ごとに逐次実行し、全件入口でも深い本文を一プロセスへ集めない。
-    # 空・全Topの入力の終了1は報告に残し、集合全体に非Topを要求する。
-    reports = []
-    for index, (inp, manifest) in enumerate(zip(corpus['inputs'], succeeded)):
-        code = 0 if int(manifest['counts']['informativeBodies']) else 1
-        if manifest.get('excluded'):
-            result = compare_excluding(runner, 'source-analysis-'+str(index), corpus, inp, manifest, observations[manifest['input']])
+        corpus['inputs'] = [inp]
+        code = 0 if int(m['counts']['informativeBodies']) else 1
+        if m['excluded']:
+            result = compare_excluding(runner, 'source-analysis-'+str(checked), corpus, inp, m, o)
         else:
-            result = runner.invoke('source-analysis-'+str(index), 'analyze', dict(corpus, inputs=[inp]), code)
+            result = runner.invoke('source-analysis-'+str(checked), 'analyze', corpus, code)
         assert result['matched']
         assert result['accepted'] == (code == 0)
         assert result['excludedCount'] == result['phaseDepthCount'] == '0'
-        assert int(result['comparedCount']) == int(manifest['counts']['analyzedBodies'])-int(manifest['counts'].get('excludedBodies', '0'))
-        assert result['informativeCount'] == manifest['counts']['informativeBodies']
-        reports.append(result)
-    assert sum(int(r['informativeCount']) for r in reports) > 0, 'allTop real source collection'
-    counts, warnings, independent, unavailable = Counter(), 0, 0, []
-    parent_candidates, child_candidates, stopped, remaining, unproduced_bodies = 0, 0, Counter(), [], []
-    for report, m in zip(reports, succeeded):
+        assert int(result['comparedCount']) == int(m['counts']['analyzedBodies'])-int(m['counts']['excludedBodies'])
+        assert result['informativeCount'] == m['counts']['informativeBodies']
+        report = result
+        checked += 1
+        compared += int(report['comparedCount'])
+        informative += int(report['informativeCount'])
+        depth += int(report['excludedCount'])
+        phase_depth += int(report['phaseDepthCount'])
+        noninteger += int(m['name'] == 'nonintegerMatch')
+        excluded.extend(dict(input=name, **entry) for entry in m['excluded'])
         assert len(report['inputs']) == 1
         lean = report['inputs'][0]
         assert lean['name'] == m['input']
-        o = observations[m['input']]
-        obs = unique([b for b in o['bodies'] if b.get('kind') != 'whole'], 'definition')
-        entries = correspondence(m)
         compare_structure(lean, m, obs, entries)
+        if m['input'] == 'interval-budget:bodyBudget':
+            check_stopped_independent(lean, obs)
         actual = compare_warnings(lean, o, m, entries)
+        evidence = comparison_evidence(m, report, o)
+        for field, counter in returns.items():
+            counter.update(evidence[field])
         if m['name'] == 'nonintegerMatch':
             assert any('matchE' in e['expression'] for rows in entries.values() for e in rows if isinstance(e['expression'], dict))
             assert all(not b['actual']['warnings'] for b in lean['bodies'])
@@ -472,20 +603,19 @@ def exercise(runner, directory):
         unavailable.extend(dict(input=lean['name'], definition=p['definition'],
             discoveryStarted=p['discoveryStarted'], discoveryComplete=p['discoveryComplete'], pending=p['pending'])
             for p in lean['progress'] if not p['discoveryComplete'])
-    summary = dict(kind='real-source-analysis', counts=dict(counts), inputs=len(succeeded),
-        checkerFailed=sum(m['checker'] == 'failed' for m in manifests),
-        comparedBodies=str(sum(int(r['comparedCount']) for r in reports)),
-        informativeBodies=str(sum(int(r['informativeCount']) for r in reports)),
-        depthExcluded=str(sum(int(r['excludedCount']) for r in reports)),
-        phaseDepth=str(sum(int(r['phaseDepthCount']) for r in reports)),
-        excluded=[dict(input=m['input'], **e) for m in succeeded for e in m.get('excluded', [])],
+        negative_cases(runner, corpus, [report], [m], {name: o}, negative)
+    assert next(materials, None) is None and next(observations, None) is None
+    assert checked and informative > 0, 'empty or allTop real source collection'
+    summary = dict(kind='real-source-analysis', counts=dict(counts), inputs=checked, checkerFailed=failed,
+        comparedBodies=str(compared), informativeBodies=str(informative),
+        depthExcluded=str(depth), phaseDepth=str(phase_depth), excluded=excluded,
         incompleteDiscovery=unavailable, independentInputs=independent, userWarnings=warnings,
         parentCandidates=parent_candidates, independentCandidates=child_candidates,
         phaseStops=[dict(phase=phase, reason=json.loads(reason), count=n) for (phase, reason), n in stopped.items()],
         notStartedDefinitions=remaining, unproducedBodies=unproduced_bodies,
-        nonintegerMatchInputs=sum(m['name'] == 'nonintegerMatch' for m in succeeded),
-        nonBottomInformativeBodies=sum(int(m['counts']['informativeBodies'])-int(m['counts']['bottomBodies']) for m in succeeded),
-        negativeCases=negative_cases(runner, corpus, reports, succeeded, observations),
-        rustLeanMatched=True, vmCompared=False)
+        nonintegerMatchInputs=noninteger,
+        nonBottomInformativeBodies=counts['informativeBodies']-counts['bottomBodies'],
+        negativeCases=negative,
+        rustLeanMatched=True, vmCompared=False, **returns)
     (runner.directory/'source-analysis-summary.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2)+'\n')
     return summary

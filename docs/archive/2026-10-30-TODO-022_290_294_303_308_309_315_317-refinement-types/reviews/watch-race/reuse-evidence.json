@@ -1,0 +1,111 @@
+{
+  "candidate": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+  "tree": "d60020d86ba5ed277fd3aa3ef9fcb061fd2255a2",
+  "analysis_condition": "watcher/process-evidence/readers only; final diff not yet supplied",
+  "sources": [
+    {
+      "path": "scripts/check/formal_plan.py",
+      "bytes": 528889,
+      "sha256": "403fa0b08249d966f21e049c5c9934992d9c46c1e382aa970ff8b23579f9b84b",
+      "read_from": "saved C2 source",
+      "same_as_workspace": true
+    },
+    {
+      "path": "scripts/check.sh",
+      "bytes": 38090,
+      "sha256": "f2d75083f9076344c6e39082b2f7452df440aeedb1f5271aad743b69ba18139c",
+      "read_from": "saved C2 source",
+      "same_as_workspace": true
+    },
+    {
+      "path": "scripts/check-formal.sh",
+      "bytes": 1211,
+      "sha256": "35d1d55a7e45075fb0e7f04283db6f2285fefe09e9fa5ea04d0ff875b5159f11",
+      "read_from": "saved C2 source",
+      "same_as_workspace": true
+    },
+    {
+      "path": "crates/benitoite/build.rs",
+      "bytes": 6103,
+      "sha256": "61fe3b40af16ad36f9dbabcdfddb0c2d44d9ba9d9312715f86455623e53a4234",
+      "read_from": "saved C2 source",
+      "same_as_workspace": true
+    },
+    {
+      "path": "docs/design/07-quality/07-03-compiler-testing.md",
+      "bytes": 116228,
+      "sha256": "a4de78d13a1a1fe1bd5fb4ea0fc00602d19690a2016b141c23b358d75317055d",
+      "read_from": "saved C2 source",
+      "same_as_workspace": false
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/checks.md",
+      "bytes": 77672,
+      "sha256": "1b7243fec05fb1cd256515f26c58b5ddf9c22d40db26629c6000bc9ccec0b829",
+      "read_from": "saved C2 source",
+      "same_as_workspace": false
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/launch.md",
+      "bytes": 15855,
+      "sha256": "29decb1cd6f6409fb50928e04853ed3b1fca3bff52ff7fbb119c41bc8f24ea07",
+      "read_from": "saved C2 source",
+      "same_as_workspace": false
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/run.sh",
+      "bytes": 13742,
+      "sha256": "82336c02195c26259103fa7fc2602795aaa1cf860f134ab81b0968aea1f05f7d",
+      "read_from": "saved C2 source",
+      "same_as_workspace": false
+    },
+    {
+      "path": ".agents/skills/benchmark/SKILL.md",
+      "bytes": 12100,
+      "sha256": "7e9e36040e6cd22d7045ba8c66c76f953bf1e92b1097ef57492339d454634203",
+      "read_from": "available benchmark skill",
+      "clauses": "105,109,115-119: short対象は処理系を変えた取り込み"
+    }
+  ],
+  "clauses": [
+    {
+      "source": "docs/design/07-quality/07-03-compiler-testing.md",
+      "lines": "450-464",
+      "meaning": "通常の証拠引用は全関連入力・後続差分・根拠・判断者・日付を要求"
+    },
+    {
+      "source": "docs/design/07-quality/07-03-compiler-testing.md",
+      "lines": "478-502",
+      "meaning": "prepare/build/Rust段は再利用せず、finalは全件fresh。surfaceキーにdriverを含む"
+    },
+    {
+      "source": "scripts/check/formal_plan.py",
+      "lines": "1206-1215,1301-1340,1387-1418,1538-1602,5849,5923",
+      "meaning": "driver/ repository keyとfinal拒否の実装"
+    },
+    {
+      "source": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/checks.md",
+      "lines": "8-20,36,55-65,105,109-121,334-338",
+      "meaning": "台本のwork、候補の実CLI、同一計画retry、final非再利用、引用を分離"
+    }
+  ],
+  "timing_reference": {
+    "source": "c2-farm-live/overlay/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/preflight-402196448/results.json",
+    "bytes": 103703,
+    "sha256": "1eba57f5ab11ee84fd4505df3d688d544be6a8f3ba68c0543e75dc6da8727f5a",
+    "build_wrapper_seconds": {
+      "m1macmini": 297.244782667,
+      "mpgz690edgew": 457.81442798813805,
+      "intelmacmini": 4992.2010227679275
+    },
+    "prepare_wrapper_seconds": 1982.9666703259572,
+    "preflight17_start": "2026-12-02T02:06:02.667628+00:00",
+    "preflight17_end": "2026-12-02T02:29:23.883950+00:00",
+    "preflight17_child_seconds": 1394.0590000000002
+  },
+  "product_execution": false,
+  "remote_execution": false,
+  "approval_requested_or_granted_by_this_note": false,
+  "new_candidate_accepted": false,
+  "workspace_difference_note": "C2保存版とworkspaceの文書は全バイトでは異なる。引用・final・shortに関する該当条項は両方を読んで照合。C2の規定根拠のSHAは保存版を記録。"
+}

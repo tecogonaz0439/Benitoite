@@ -1,5 +1,5 @@
-// spec: 01-08 末尾呼び出し
-// spec: 01-12 末尾呼び出しの保証
+// spec: 01-08 Tail calls
+// spec: 01-12 Tail-call guarantee
 import Benitoite.Unofficial.IO.Console
 
 function apply(next: function(value: Integer) -> Integer, value: Integer) -> Integer

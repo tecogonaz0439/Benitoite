@@ -1,0 +1,14 @@
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+record Span
+  low: Integer
+  high: Integer{h | low <= h}
+end record
+function g() -> Unit
+  bind Span(low: l, high: h) <- Span(low: 1, high: 5)
+  needPos(n: l)
+end function
+function main() -> Unit
+  ()
+end function

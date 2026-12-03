@@ -1,4 +1,4 @@
-// spec: 01-11 タスクとハンドラ
+// spec: 01-11 Tasks and handlers
 // 関門: 操作を直接起動したタスクの primary が、親の起動の位置を指さない。
 effect Ask
   function ask() -> Integer

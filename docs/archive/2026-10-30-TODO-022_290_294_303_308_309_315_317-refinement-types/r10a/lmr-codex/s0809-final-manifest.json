@@ -1,0 +1,291 @@
+{
+  "base": "349a13fc4",
+  "recorded": "2026-11-13T14:09:54.667679+09:00",
+  "formal_patch_bytes": 46519,
+  "formal_patch_sha256": "ac126588f2a59a3fa3c9376f297b2a7a55dab1b194efb22fbfabebd1d5dfafa7",
+  "formal_files": [
+    {
+      "path": "formal/Benitoite/Release/Refinement/HandlerCalls.lean",
+      "bytes": 26365,
+      "sha256": "9c8113fc424847d3894a5d15279763554844bca36b20cfe41fd429e17b28a2bd"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/HandlerGeneral.lean",
+      "bytes": 115939,
+      "sha256": "202142f771aa2559791c32d952e235a5e3b045eeefea07c48b890b544f47d6f8"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/LegacyProgramTyping.lean",
+      "bytes": 20451,
+      "sha256": "1c767ce92294d5034c85eb99368db96d1601111ea7c4f4614b7c6b88ae50a89b"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/MainProgress.lean",
+      "bytes": 51427,
+      "sha256": "7f689e7d4b17a7598acc1c9e6622e292f91bf1ecf5e10a4441e7ec41c41b76f2"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/ProgramWellFormed.lean",
+      "bytes": 7128,
+      "sha256": "18cbad8438f33f2b971806f3c50e987e40dcfbc4d2d0b86434d89cef896c54f0"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RangeClauseContracts.lean",
+      "bytes": 7862,
+      "sha256": "d5c7b147878ab756685d9160c1e862225d7f71b6242c60c5c6f981a6801fa56f"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "bytes": 23058,
+      "sha256": "180c30dabf16b048393eeccea93a2f519b952bf5734aaff39356a41316ab203f"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean",
+      "bytes": 21462,
+      "sha256": "3210175c3d4a3d769940d10865fb9a1235202f2f2ee245d26ed5ac42ee8d3a5d"
+    }
+  ],
+  "protected_files": [
+    "Admissible.lean",
+    "BuiltinResponse.lean",
+    "ConstraintAssumptions.lean",
+    "External.lean",
+    "ExternalResponse.lean",
+    "LegacyInput.lean",
+    "LegacyStateInputs.lean",
+    "LegacyStateTyping.lean",
+    "MainEffects.lean",
+    "MainStatements.lean",
+    "MainTheorems.lean",
+    "ProgramTyping.lean",
+    "RangeScope.lean",
+    "RangeStandardIORows.lean",
+    "RangeStandardPureRows.lean",
+    "RangeState.lean",
+    "StandardModelCollectionRows.lean",
+    "StandardModelComposedRows.lean",
+    "StandardModelCore.lean",
+    "StandardModelCoreRows.lean",
+    "StandardModelIORows.lean",
+    "StandardModelNumericRows.lean",
+    "StandardModelOperatorRows.lean",
+    "StandardModelPureRows.lean",
+    "StateTyping.lean",
+    "Step.lean",
+    "SubstitutionContracts.lean",
+    "Surface/CheckProgramSound.lean",
+    "TypeSubstContracts.lean",
+    "Typing.lean"
+  ],
+  "general_theorems_checked": [
+    {
+      "path": "formal/Benitoite/Release/Refinement/HandlerCalls.lean",
+      "name": "op_inv_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/HandlerCalls.lean",
+      "name": "HasTypeVQ.op_typeScope_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/HandlerCalls.lean",
+      "name": "HasTypeVQ.op_signature_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/HandlerCalls.lean",
+      "name": "HasTypeCQ.operation_call_all_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/HandlerCalls.lean",
+      "name": "operation_call_aux_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/HandlerGeneral.lean",
+      "name": "StateTyE.operation_all_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/MainProgress.lean",
+      "name": "StateTyE.operation_progress_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/ProgramWellFormed.lean",
+      "name": "Program.WellFormed.op_scoped_no_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/ProgramWellFormed.lean",
+      "name": "OpDecl.Scoped.no_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RangeClauseContracts.lean",
+      "name": "HasTypeClausesQ.user_clause_selected_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RangeClauseContracts.lean",
+      "name": "OpDecl.rangeEff_top"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RangeClauseContracts.lean",
+      "name": "OpDecl.sigR_instTel_top"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "Clause.ClosedList.mapRangesListN_of"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "runtime_range_lift"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "Comp.RangesScoped.mapRangesN_of"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "runtime_raw_type_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "Comp.Adequate.instR"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "runtime_arguments_closed"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "Comp.Adequate.mapRangesN"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "runtime_tel_binders"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "Clause.RangesScopedList.mapRangesListN_of"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "runtime_builder_closed"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "Val.RangesScoped.instR"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "Arm.ClosedList.mapRangesListN_of"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "Val.RangesScoped.mapRangesN_of"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "runtime_types_closed"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "Val.ClosedAt.mapRangesN_of"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "runtime_types_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "adequateVals_mapRangesListN"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "runtime_type_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "runtime_builder_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "runtime_rangeAt_wf"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "Val.Adequate.mapRangesN"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "Val.ClosedList.mapRangesListN_of"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "Val.ClosedAt.instR"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "runtime_arguments_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "runtime_raw_row_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "Val.RangesScopedList.mapRangesListN_of"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "Comp.ClosedAt.instR"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "Arm.RangesScopedList.mapRangesListN_of"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "Val.Adequate.instR"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "adequateClauses_mapRangesListN"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "runtime_range_ix"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "runtime_rows_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "Comp.RangesScoped.instR"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "adequateArms_mapRangesListN"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "runtime_raw_types_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "runtime_raw_tel_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "runtime_rows_closed"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RuntimeRangeClosure.lean",
+      "name": "Comp.ClosedAt.mapRangesN_of"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean",
+      "name": "HasTypeVQ.op_body_input_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean",
+      "name": "type_subst_op_body_ranges"
+    }
+  ],
+  "axiom_prints": 385
+}

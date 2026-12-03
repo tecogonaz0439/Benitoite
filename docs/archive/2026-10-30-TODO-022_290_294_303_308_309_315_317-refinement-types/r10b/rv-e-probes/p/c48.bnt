@@ -1,0 +1,15 @@
+import Benitoite.Unofficial.IO.Console
+function need(n: Integer{v | 0 < v}) -> Unit uses Console.Write
+  Console.writeLine("need got ${n}")
+end function
+function test(x: Integer) -> Boolean
+  return x > 0
+end function
+function g(x: Integer) -> Unit uses Console.Write
+  if test(x: 5) then
+    need(n: x)
+  end if
+end function
+function main() -> Unit uses Console.Write
+  g(x: -5)
+end function

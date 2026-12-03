@@ -1,0 +1,7 @@
+import Benitoite.Unofficial.IO.File
+import Benitoite.Unofficial.Network.Http
+function main() -> Unit uses File.Write["/data/**", "/backup/**"], Http.Connect["192.168.1.0/24", 443..445]
+end function
+@test
+function verifies() -> Unit uses File.Write["/data/**", "/backup/**"], Http.Connect["192.168.1.0/24", 443..445]
+end function

@@ -1,0 +1,11 @@
+function g(n: Integer) -> Integer
+ return n
+end function
+function f(x: Integer) -> Integer
+ bind y <- x + 1
+ bind z <- g(n: y)
+ return z
+end function
+function main() -> Unit
+  ()
+end function

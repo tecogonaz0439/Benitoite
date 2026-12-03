@@ -1,0 +1,223 @@
+[
+  {
+    "old": {
+      "group": "r70.24",
+      "name": "disequality-10",
+      "cwd": ".",
+      "entry": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r70/r70.24/sources/disequality-10.bnt",
+      "options": [],
+      "exit": 2,
+      "status": "checkError",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "E0475",
+          "primary": {
+            "file": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r70/r70.24/sources/disequality-10.bnt",
+            "start": {
+              "column": 10,
+              "line": 2,
+              "offset": 415
+            },
+            "end": {
+              "column": 11,
+              "line": 2,
+              "offset": 416
+            }
+          }
+        }
+      ],
+      "proofSteps": {
+        "conditions": {
+          "proved": 0,
+          "refuted": 0,
+          "representation": 0,
+          "stepsExceeded": 1,
+          "total": 1,
+          "unproved": 0
+        },
+        "counting": "proof-steps-v1",
+        "functions": [],
+        "limit": {
+          "source": "default",
+          "value": 100000
+        },
+        "maxUsed": 100000,
+        "measures": {
+          "appendedFacts": {
+            "maxPerQuery": 890,
+            "total": 890,
+            "unit": "fact"
+          },
+          "branches": {
+            "maxPerQuery": 10,
+            "total": 10,
+            "unit": "branch"
+          },
+          "certificateNodes": {
+            "maxPerQuery": 367,
+            "total": 367,
+            "unit": "node"
+          },
+          "generatedConstraints": {
+            "maxPerQuery": 890,
+            "total": 890,
+            "unit": "constraint"
+          },
+          "inputNodes": {
+            "maxPerQuery": 179,
+            "total": 179,
+            "unit": "node"
+          }
+        },
+        "packages": [],
+        "totalUsed": 100000,
+        "work": {
+          "conditionDetails": [
+            {
+              "alias": null,
+              "attempts": [
+                {
+                  "certificateNodes": 867,
+                  "context": "full",
+                  "limit": {
+                    "source": "default",
+                    "value": 100000
+                  },
+                  "outcome": "stepsExceeded",
+                  "route": "value",
+                  "used": 100000
+                },
+                {
+                  "certificateNodes": 367,
+                  "context": "full",
+                  "limit": {
+                    "source": "default",
+                    "value": 100000
+                  },
+                  "outcome": "stepsExceeded",
+                  "route": "type",
+                  "used": 100000
+                }
+              ],
+              "location": {
+                "end": {
+                  "column": 11,
+                  "line": 2,
+                  "offset": 416
+                },
+                "file": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r70/r70.24/sources/disequality-10.bnt",
+                "label": "",
+                "start": {
+                  "column": 10,
+                  "line": 2,
+                  "offset": 415
+                }
+              },
+              "symbol": "narrow",
+              "totalUsed": 200000
+            }
+          ],
+          "maxPerCondition": 200000,
+          "queries": 2,
+          "totalUsed": 200000
+        }
+      }
+    },
+    "new": {
+      "group": "r70.24",
+      "name": "disequality-10",
+      "cwd": ".",
+      "entry": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r70/r70.24/sources/disequality-10.bnt",
+      "options": [],
+      "exit": 0,
+      "status": "ok",
+      "diagnostics": [],
+      "proofSteps": {
+        "conditions": {
+          "proved": 1,
+          "refuted": 0,
+          "representation": 0,
+          "stepsExceeded": 0,
+          "total": 1,
+          "unproved": 0
+        },
+        "counting": "proof-steps-v1",
+        "functions": [],
+        "limit": {
+          "source": "default",
+          "value": 100000
+        },
+        "maxUsed": 27940,
+        "measures": {
+          "appendedFacts": {
+            "maxPerQuery": 26,
+            "total": 26,
+            "unit": "fact"
+          },
+          "branches": {
+            "maxPerQuery": 1,
+            "total": 1,
+            "unit": "branch"
+          },
+          "certificateNodes": {
+            "maxPerQuery": 72,
+            "total": 72,
+            "unit": "node"
+          },
+          "generatedConstraints": {
+            "maxPerQuery": 26,
+            "total": 26,
+            "unit": "constraint"
+          },
+          "inputNodes": {
+            "maxPerQuery": 116,
+            "total": 116,
+            "unit": "node"
+          }
+        },
+        "packages": [],
+        "totalUsed": 27940,
+        "work": {
+          "conditionDetails": [
+            {
+              "alias": null,
+              "attempts": [
+                {
+                  "certificateNodes": 72,
+                  "context": "full",
+                  "limit": {
+                    "source": "default",
+                    "value": 100000
+                  },
+                  "outcome": "proved",
+                  "route": "value",
+                  "used": 27940
+                }
+              ],
+              "location": {
+                "end": {
+                  "column": 11,
+                  "line": 2,
+                  "offset": 416
+                },
+                "file": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r70/r70.24/sources/disequality-10.bnt",
+                "label": "",
+                "start": {
+                  "column": 10,
+                  "line": 2,
+                  "offset": 415
+                }
+              },
+              "symbol": "narrow",
+              "totalUsed": 27940
+            }
+          ],
+          "maxPerCondition": 27940,
+          "queries": 1,
+          "totalUsed": 27940
+        }
+      }
+    }
+  }
+]

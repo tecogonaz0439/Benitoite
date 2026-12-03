@@ -1,0 +1,7 @@
+function f(n: Integer, m: Integer, p: Integer{v | m < v}, q: Integer{v | n < v}) -> Integer{v | m < v}
+  bind r <- if n <= m then q else p end if
+  return r
+end function
+function main() -> Unit
+  ()
+end function

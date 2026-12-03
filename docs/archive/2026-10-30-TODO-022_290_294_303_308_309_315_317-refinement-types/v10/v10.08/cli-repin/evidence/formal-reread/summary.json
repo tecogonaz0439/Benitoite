@@ -1,0 +1,202 @@
+{
+  "candidate": "5beeec48237a76ea28af6f566c295c8745fdfbb5",
+  "expected_sha256": "caf335eb96b5a5bd25f24fd4337b7e65fd3e8980603c2ab99268170a1b3856b7",
+  "observations_sha256": "d3ba87fa8b7ab9ae9958ab1a330e0a86fd1a5c01b8a7b2958e8dadc47566839f",
+  "accepted": false,
+  "counts": {
+    "pendingReview": 561,
+    "failed": 26,
+    "aliasPending": 234
+  },
+  "rows": 821,
+  "exceptions": 0,
+  "extra_observations": [],
+  "failed": [
+    {
+      "id": "O124/s8-negative-outside",
+      "line": 99,
+      "checks": [
+        "終了状態"
+      ]
+    },
+    {
+      "id": "O124/s16-negative-outside",
+      "line": 100,
+      "checks": [
+        "終了状態"
+      ]
+    },
+    {
+      "id": "O124/s32-negative-outside",
+      "line": 101,
+      "checks": [
+        "終了状態"
+      ]
+    },
+    {
+      "id": "O124/s64-negative-outside",
+      "line": 102,
+      "checks": [
+        "終了状態"
+      ]
+    },
+    {
+      "id": "O145/check-0",
+      "line": 375,
+      "checks": [
+        "報告 status/complete"
+      ]
+    },
+    {
+      "id": "O145/check-no",
+      "line": 376,
+      "checks": [
+        "報告 status/complete"
+      ]
+    },
+    {
+      "id": "O145/check-18446744073709551616",
+      "line": 377,
+      "checks": [
+        "報告 status/complete"
+      ]
+    },
+    {
+      "id": "O145/test-0",
+      "line": 385,
+      "checks": [
+        "報告 status/complete"
+      ]
+    },
+    {
+      "id": "O145/test-no",
+      "line": 386,
+      "checks": [
+        "報告 status/complete"
+      ]
+    },
+    {
+      "id": "O145/test-18446744073709551616",
+      "line": 387,
+      "checks": [
+        "報告 status/complete"
+      ]
+    },
+    {
+      "id": "O147/entry-and-dependencies",
+      "line": 408,
+      "checks": [
+        "入口 proofSteps.limit の入力設定と引数からの独立比較"
+      ]
+    },
+    {
+      "id": "O151/without-cli",
+      "line": 460,
+      "checks": [
+        "入口 proofSteps.limit の入力設定と引数からの独立比較"
+      ]
+    },
+    {
+      "id": "O088/resource-check",
+      "line": 646,
+      "checks": [
+        "入力宣言に対応する主関数 expanded"
+      ]
+    },
+    {
+      "id": "O092/mixed",
+      "line": 689,
+      "checks": [
+        "実行前報告の有無"
+      ]
+    },
+    {
+      "id": "O097/detail",
+      "line": 765,
+      "checks": [
+        "終了状態",
+        "stdout 全バイト"
+      ]
+    },
+    {
+      "id": "O101/unobserved-settings",
+      "line": 823,
+      "checks": [
+        "診断主位置 {'op': 'position', 'start': 27, 'end': 37, 'file': 'Docs.bnt', 'code': 'E0933'}",
+        "診断主位置 {'op': 'position', 'start': 144, 'end': 154, 'file': 'Docs.bnt', 'code': 'E0933'}"
+      ]
+    },
+    {
+      "id": "O106/dependency-only",
+      "line": 872,
+      "checks": [
+        "診断主位置 {'op': 'position', 'start': 18, 'end': 28, 'file': 'package.bnt', 'code': 'E0911'}"
+      ]
+    },
+    {
+      "id": "O106/language-only",
+      "line": 873,
+      "checks": [
+        "診断主位置 {'op': 'position', 'start': 0, 'end': 8, 'file': 'package.bnt', 'code': 'E0911'}"
+      ]
+    },
+    {
+      "id": "O115/file-check",
+      "line": 1051,
+      "checks": [
+        "入力宣言に対応する主関数 expanded"
+      ]
+    },
+    {
+      "id": "O164/implicit--root",
+      "line": 1179,
+      "checks": [
+        "stderr 全バイト"
+      ]
+    },
+    {
+      "id": "O164/run--root",
+      "line": 1180,
+      "checks": [
+        "stderr 全バイト"
+      ]
+    },
+    {
+      "id": "O164/implicit--project-root",
+      "line": 1181,
+      "checks": [
+        "stderr 全バイト"
+      ]
+    },
+    {
+      "id": "O164/run--project-root",
+      "line": 1182,
+      "checks": [
+        "stderr 全バイト"
+      ]
+    },
+    {
+      "id": "DET-L13/different-arity",
+      "line": 1394,
+      "checks": [
+        "終了状態"
+      ]
+    },
+    {
+      "id": "DET-L14/refinement-syntax-s8-range-parameter-accepted",
+      "line": 1408,
+      "checks": [
+        "終了状態"
+      ]
+    },
+    {
+      "id": "DET-L24/unreachable-name",
+      "line": 1521,
+      "checks": [
+        "診断 E0601",
+        "診断 E0602"
+      ]
+    }
+  ],
+  "input_verification_unchanged": true
+}

@@ -5,13 +5,13 @@ import Benitoite.Scope.RangeCover
 
 文字列の解析・小文字化を済ませた要素列と、解析済みの IP アドレス・CIDR を扱う。対象とパターンの型、
 所属、整形式性の述語は `Benitoite.Scope.Domain` の定義をそのまま使い、本モジュールでは定義し直さない
-（L00.08 の一括の問い、問 17）。妥当性の検査はこの表現での前提を明示するために置き、元の文字列の
+（設計書 01-12「Domain and covering of operation target ranges」）。妥当性の検査はこの表現での前提を明示するために置き、元の文字列の
 parserの正しさは仮定しない。字面の所属から操作の許可やIOの成功は導かない
-（設計書 01-12「検査済みの値の独立した小モデル」）。
+（設計書 01-12「Standalone small models of checked values」）。
 
 ホストの対象はホスト名か IP アドレス（`Scope.Domain.HostTarget`）、ホストのパターンはホスト名の
-パターンか IP のパターン（完全一致・CIDR。`Scope.Domain.HostPattern`）である（設計者の決定、DET-01 の
-領域の部分）。ホスト名だけの入力は `.name` で包んだ値であり、その結果は旧のホスト名だけのモデルと同じである
+パターンか IP のパターン（完全一致・CIDR。`Scope.Domain.HostPattern`）である（設計書 01-12「Domain and covering of operation target ranges」）。
+ホスト名だけの入力は `.name` で包んだ値であり、その結果は旧のホスト名だけのモデルと同じである
 （`rawMakeHost_name` と `*_name` の系）。
 
 名前の扱い: `Scope.Domain` の `HostPattern`・`PathPattern` と `Checked.Range` との混同を避けるため、
@@ -458,7 +458,7 @@ theorem makeHost_ip_success_iff (p : Scope.Domain.IPPattern) (a : Scope.Domain.I
   rw [makeHost_success_iff]
   exact ⟨fun h => ⟨h.1, h.2.2⟩, fun h => ⟨h.1, trivial, h.2⟩⟩
 
-/-- ホスト名のパターンは IP の対象を含まない。DNS の解決による相互変換をしない（DET-01）。 -/
+/-- ホスト名のパターンは IP の対象を含まない。DNS の解決による相互変換をしない（設計書 01-12「Domain and covering of operation target ranges」）。 -/
 theorem makeHost_name_ip (p : Scope.Domain.NamePattern) (a : Scope.Domain.IPAddr) (hp : p.WF) :
     makeHost (.name p) (.ip a) = .error (.outsideScope (.host (.name p)) (.host (.ip a))) :=
   (makeHost_error_iff (.name p) (.ip a) hp trivial).mpr id
@@ -499,7 +499,7 @@ theorem hostPattern_normalize_wf_iff (p : Scope.Domain.HostPattern) : p.normaliz
       · simpa [Scope.Domain.HostPattern.normalize, Scope.Domain.IPPattern.normalize, hc] using h
 
 /-- パターンを正規化しても成否は変わらない。`/32`・`/128` の CIDR と同じアドレスの完全一致は、同じ対象に
-ついて同じ成否を返す（DET-01）。 -/
+ついて同じ成否を返す（設計書 01-12「Standalone small models of checked values」）。 -/
 theorem makeHost_normalize_success_iff (p : Scope.Domain.HostPattern) (target : Scope.Domain.HostTarget) :
     (∃ v, makeHost p.normalize target = .ok v) ↔ (∃ v, makeHost p target = .ok v) := by
   rw [makeHost_success_iff, makeHost_success_iff, hostPattern_normalize_wf_iff,

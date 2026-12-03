@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "<cli-kit>/compare.py", line 132, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "<cli-kit>/compare.py", line 125, in main
+    return freeze(args) if args.command=='freeze' else compare(args)
+                                                       ~~~~~~~^^^^^^
+  File "<cli-kit>/compare.py", line 97, in compare
+    status=base.compare(args)
+  File "<cli-kit>/original_compare.py", line 488, in compare
+    entry.update(check_row(row, obs, args.observations.parent, frozen['candidate'], producer))
+                 ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<cli-kit>/compare.py", line 82, in checked_row
+    result=original_check(row,obs,output_root,candidate,producer)
+  File "<cli-kit>/original_compare.py", line 389, in check_row
+    proof_objects += [report] if argv[0:1] == ['check'] else report.get('targets', [])
+                                                             ^^^^^^^^^^
+AttributeError: 'int' object has no attribute 'get'

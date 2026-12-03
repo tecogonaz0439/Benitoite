@@ -1,4 +1,4 @@
-//! HTTP の要求の検査・失敗の注入・本体の上限（設計書 03-09「クライアント」）。
+//! HTTP の要求の検査・失敗の注入・本体の上限（設計書 03-09「Client」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(clippy::unwrap_used, clippy::panic)]
 use super::*;
@@ -114,7 +114,7 @@ fn invalid_urls_and_timeout_finish_before_worker_submission() {
 }
 
 // 関門: ヘッダの分割と名前の不正文字を送信前に拒む。許す文字は worker の待ちまで進む。
-// 通常の通信ではこの失敗を起こせないため、単体テストで確かめる（設計書 03-09「クライアント」）。
+// 通常の通信ではこの失敗を起こせないため、単体テストで確かめる（設計書 03-09「Client」）。
 #[test]
 fn request_headers_check_argument_zero_and_allow_utf8_and_tab() {
     let script = ScheduleHandle::new([], false);

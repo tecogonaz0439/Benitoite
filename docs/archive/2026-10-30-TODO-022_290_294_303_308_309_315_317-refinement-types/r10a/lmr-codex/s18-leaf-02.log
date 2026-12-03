@@ -1,0 +1,8 @@
+Benitoite/Release/Refinement/Surface/ClauseRangesDesugar.lean:130:15: warning: This simp argument is unused:
+  BlockCore
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [rangeTy_shiftV, rangeTy_shiftTypes, rangeEff_shiftV, rangeEff_shiftTypes, rangeLocal_nil,
+    Option.map_map, Function.comp_def] at hh
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

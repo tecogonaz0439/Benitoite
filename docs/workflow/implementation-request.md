@@ -1,6 +1,6 @@
 # 実装作業の共通依頼文
 
-この文書を改造のディレクトリへ写し、下の欄を埋めて実装担当へ渡す。検査方針の正は [07-03「実装の規約と静的な検査」](../design/07-quality/07-03-compiler-testing.md#実装の規約と静的な検査)、形式化の順序の正は [07-04「01-12 との対応」](../design/07-quality/07-04-formal-semantics.md#01-12-との対応)である。[実装プランの雛形](change-plan-template.md)とともに、`scripts/check.sh`・07-03 と同じ変更で保守する。写した後は相対リンクを置き場所に合わせ、docs/todo/ へのリンクを作らない。
+この文書を改造のディレクトリへ写し、下の欄を埋めて実装担当へ渡す。検査方針の正は [07-03「Implementation conventions and static checks」](../design/07-quality/07-03-compiler-testing.md#implementation-conventions-and-static-checks)、形式化の順序の正は [07-04「Correspondence with 01-12」](../design/07-quality/07-04-formal-semantics.md#correspondence-with-01-12)である。[実装プランの雛形](change-plan-template.md)とともに、`scripts/check.sh`・07-03 と同じ変更で保守する。写した後は相対リンクを置き場所に合わせ、docs/todo/ へのリンクを作らない。
 
 ## 作業の指定
 

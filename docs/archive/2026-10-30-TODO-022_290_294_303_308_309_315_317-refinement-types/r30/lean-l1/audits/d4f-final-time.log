@@ -1,0 +1,3 @@
+{"command": ["bash", "scripts/check.sh", "--level", "work", "--base", "62a48dc7764afc35ad91398aa734639da6b36f2f", "--only", "formal_build"], "exit": 0, "seconds": 46.018987, "maxrss_bytes": 3767205888, "user_seconds": 78.673511, "system_seconds": 11.629122, "real_lake": "<elan>/bin/lake", "shim": "#!/bin/sh\nif [ \"${D4F_IN_LOCK:-}\" = 1 ]; then\n  exec <elan>/bin/lake \"$@\"\nfi\nexport D4F_IN_LOCK=1\nexec <lake-locked> codex \"$@\"\n"}
+       46.05 real        78.69 user        11.63 sys
+time: sysctl kern.clockrate: Operation not permitted

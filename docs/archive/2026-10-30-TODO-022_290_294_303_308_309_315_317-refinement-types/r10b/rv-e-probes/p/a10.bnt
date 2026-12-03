@@ -1,0 +1,14 @@
+import Benitoite.Unofficial.IO.Console
+function need(n: Integer{v | 0 < v}) -> Unit uses Console.Write
+  Console.writeLine("need got ${n}")
+end function
+function pick[T](a: T, b: T) -> T
+  return a
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+function main() -> Unit uses Console.Write, State
+  bind r: Reference[Integer{v | 0 < v}] <- Reference.new(pick(a: -5, b: -6))
+  need(n: Reference.get(r))
+end function

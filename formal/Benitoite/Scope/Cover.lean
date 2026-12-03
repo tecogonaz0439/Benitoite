@@ -3,10 +3,10 @@ import Benitoite.Scope.Domain
 /-!
 # 一原子の被覆の判定: パスとホスト名
 
-範囲付きのエフェクトの包含は、左の各原子を右のいずれか一原子が丸ごと覆うことで判定する（判断 5）。
+範囲付きのエフェクトの包含は、左の各原子を右のいずれか一原子が丸ごと覆うことで判定する（設計書 01-12「Domain and covering of operation target ranges」）。
 本ファイルは、その一原子の被覆のうち、パスのパターン（`PathPattern`）とホスト名のパターン（`NamePattern`）の
-判定を定める（L00.02 の義務 3 のうちパスとホスト名）。IP・ポート・エンドポイント・`Range` 全体の被覆は
-後の枝で同じ形に足す。
+判定を定める。IP・ポート・エンドポイント・`Range` 全体の被覆は
+`Scope/IPCover.lean` と `Scope/RangeCover.lean` が同じ形で定める。
 
 `p.Covers q` は「外側のパターン p が内側のパターン q を丸ごと覆う」の意味であり、引数の順は外側が先である
 （意味の包含 `Range.Sub r s` は内側が先なので、向きが逆になる）。判定 `covers?` は Bool の関数であり、

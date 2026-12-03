@@ -1,4 +1,4 @@
-//! 公開する契約、実装のメソッドと宣言の循環（設計書 02-04「宣言の検査」）。
+//! 公開する契約、実装のメソッドと宣言の循環（設計書 02-04「Declaration checks」）。
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -22,7 +22,7 @@ impl Resolver<'_> {
                 continue;
             };
             // 別モジュールの非公開名は名前の検索で拒み、公開名は契約の段階以上になる。
-            // 契約では別モジュールのパッケージ内公開だけを追加で調べる（設計書 01-03「公開（初回リリース版）」）。
+            // 契約では別モジュールのパッケージ内公開だけを追加で調べる（設計書 01-03「Visibility (first release)」）。
             if level(exposed) >= level(binding)
                 || (exposed.module != binding.module && level(exposed) != Level::Package)
                 || !matches!(
@@ -88,7 +88,7 @@ impl Resolver<'_> {
             }
             if file {
                 // 本体で処理してもファイルから加わる契約は消えない
-                // （設計書 02-10「ファイル単位のエフェクトの宣言の診断」）。
+                // （設計書 02-10「Diagnostics for file-level effect declarations」）。
                 d = d.note("file_contract").help("file");
             } else if matches!(
                 exposed.kind,
@@ -227,13 +227,16 @@ fn declaration_kind(kind: BindingKind) -> &'static str {
         | BindingKind::BuiltinFn(_)
         | BindingKind::ImplFn { .. }
         | BindingKind::Field { .. }
+        | BindingKind::Tester { .. }
         | BindingKind::Method { .. }
         | BindingKind::Op { .. }
-        | BindingKind::Local(_) => text::FUNCTION,
+        | BindingKind::Local(_)
+        | BindingKind::RefinementBinder => text::FUNCTION,
         BindingKind::Const => text::CONSTANT,
         BindingKind::Data
         | BindingKind::BuiltinType(_)
         | BindingKind::TypeParam { .. }
+        | BindingKind::RangeParam { .. }
         | BindingKind::Ctor { .. } => text::DATA,
         BindingKind::ExternalType => text::DATA,
         BindingKind::Alias => text::ALIAS,

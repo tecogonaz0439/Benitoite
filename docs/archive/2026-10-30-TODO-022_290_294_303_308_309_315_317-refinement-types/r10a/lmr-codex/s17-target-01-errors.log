@@ -1,0 +1,17 @@
+error: Benitoite/Release/Refinement/OperationRangeExamples.lean:126:20: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce
+
+case isTrue.refl.right.right.right.left
+o : OpName
+h✝ : o = "fetch"
+⊢ RangeIx.WF 1 (RangeIx.rvar 0) ∧
+    ∀ (name : EffName) (ix : RangeIx),
+      (match Atom.name name ix with
+          | Atom.name n (RangeIx.fixed (RangeExpr.absolute Scope.Domain.Range.top)) => decide (n = "Source")
+          | x => false) =
+          true →
+        RangeIx.WF 1 ix
+error: Benitoite/Release/Refinement/OperationRangeExamples.lean:134:16: unsolved goals
+case isTrue.refl.right.right.right.right.right.right.wf
+o : OpName
+h✝ : o = "fetch"
+⊢ RangeIx.WF 1 (RangeIx.rvar 0)

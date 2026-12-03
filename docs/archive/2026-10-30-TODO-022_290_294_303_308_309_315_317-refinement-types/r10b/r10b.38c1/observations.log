@@ -1,0 +1,115 @@
+probe r10b.28/probes/c-r12.bnt
+shadow f: differences=2 operators=0->0 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=8
+probe-result r10b.28/probes/c-r12.bnt: errors=1
+probe r10b.30/probes/c5-f10.bnt
+shadow f: differences=2 operators=2->2 list_layers=1 conflicts=0 cycles=0 destinations=0 pairs=11
+probe-result r10b.30/probes/c5-f10.bnt: errors=1
+probe r10b.30/probes/c5-g03.bnt
+shadow f: differences=2 operators=0->0 list_layers=1 conflicts=0 cycles=0 destinations=0 pairs=8
+probe-result r10b.30/probes/c5-g03.bnt: errors=1
+probe r10b.30/probes/c5-k02.bnt
+shadow f: differences=2 operators=0->0 list_layers=1 conflicts=0 cycles=0 destinations=0 pairs=8
+probe-result r10b.30/probes/c5-k02.bnt: errors=1
+probe r10b.30/probes/c5-k03.bnt
+shadow f: differences=2 operators=0->0 list_layers=1 conflicts=0 cycles=0 destinations=0 pairs=9
+probe-result r10b.30/probes/c5-k03.bnt: errors=1
+probe r10b.30/probes/c5-k04.bnt
+shadow f: differences=0 operators=0->0 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=9
+probe-result r10b.30/probes/c5-k04.bnt: errors=1
+probe r10b.31/probes/c-d09-guard-fact.bnt
+shadow f: differences=0 operators=0->1 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=12
+probe-result r10b.31/probes/c-d09-guard-fact.bnt: errors=1
+probe r10b.31/probes/c-e01-if-fact.bnt
+shadow f: differences=0 operators=0->1 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=11
+probe-result r10b.31/probes/c-e01-if-fact.bnt: errors=1
+probe r10b.31/probes/c-e02-guard-int-scrutinee.bnt
+shadow f: differences=0 operators=0->1 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=10
+probe-result r10b.31/probes/c-e02-guard-int-scrutinee.bnt: errors=1
+probe r10b.31/probes/c-e05-if-bind-local.bnt
+shadow f: differences=0 operators=0->1 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=10
+probe-result r10b.31/probes/c-e05-if-bind-local.bnt: errors=1
+probe r10b.31/probes/c-e07-if-pattern-tuple.bnt
+shadow f: differences=0 operators=0->1 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=12
+probe-result r10b.31/probes/c-e07-if-pattern-tuple.bnt: errors=1
+probe r10b.31/probes/c-e08-if-bind-param.bnt
+shadow f: differences=0 operators=0->1 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=8
+probe-result r10b.31/probes/c-e08-if-bind-param.bnt: errors=1
+probe r10b.31/probes/c-e09-if-bind-call.bnt
+shadow f: differences=0 operators=0->1 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=10
+probe-result r10b.31/probes/c-e09-if-bind-call.bnt: errors=1
+probe r10b.34a/probes/c-k04.bnt
+shadow need: differences=0 operators=1->1 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=7
+shadow body: differences=0 operators=0->1 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=10
+shadow main: differences=0 operators=1->1 list_layers=0 conflicts=0 cycles=1 destinations=0 pairs=14
+probe-result r10b.34a/probes/c-k04.bnt: errors=1
+probe r10b.34b/probes/c-r01.bnt
+shadow f: differences=0 operators=1->1 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=6
+probe-result r10b.34b/probes/c-r01.bnt: errors=0
+probe r10b.34b/probes/c-r02.bnt
+shadow f: differences=0 operators=1->1 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=8
+probe-result r10b.34b/probes/c-r02.bnt: errors=0
+probe r10b.34b/probes/c-r03.bnt
+shadow f: differences=0 operators=1->1 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=8
+probe-result r10b.34b/probes/c-r03.bnt: errors=0
+probe r10b.34b/probes/c-r04.bnt
+shadow f: differences=1 operators=1->1 list_layers=1 conflicts=0 cycles=0 destinations=0 pairs=7
+probe-result r10b.34b/probes/c-r04.bnt: errors=0
+probe r10b.34b/probes/c-r05.bnt
+shadow f: differences=0 operators=1->1 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=5
+probe-result r10b.34b/probes/c-r05.bnt: errors=0
+probe r10b.34b/probes/c-r06.bnt
+shadow f: differences=0 operators=1->1 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=4
+probe-result r10b.34b/probes/c-r06.bnt: errors=0
+probe r10b.34b/probes/c-r07.bnt
+shadow f: differences=0 operators=1->1 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=6
+probe-result r10b.34b/probes/c-r07.bnt: errors=0
+probe r10b.34b/probes/c-r08.bnt
+shadow f: differences=0 operators=1->1 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=6
+probe-result r10b.34b/probes/c-r08.bnt: errors=0
+probe r10b.34b/probes/c-r09.bnt
+shadow f: differences=0 operators=1->1 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=10
+probe-result r10b.34b/probes/c-r09.bnt: errors=0
+probe r10b.34b/probes/c-r10.bnt
+shadow f: differences=0 operators=1->1 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=7
+probe-result r10b.34b/probes/c-r10.bnt: errors=0
+probe r10b.34b/probes/c-r11.bnt
+shadow f: differences=1 operators=1->1 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=5
+probe-result r10b.34b/probes/c-r11.bnt: errors=1
+probe r10b.34b/probes/c-r12.bnt
+shadow f: differences=0 operators=1->2 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=12
+probe-result r10b.34b/probes/c-r12.bnt: errors=0
+probe rv-d-probes/m01.bnt
+shadow f: differences=1 operators=0->1 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=12
+probe-result rv-d-probes/m01.bnt: errors=0
+probe rv-d-probes/m05.bnt
+shadow f: differences=0 operators=0->1 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=10
+probe-result rv-d-probes/m05.bnt: errors=0
+probe rv-d-probes/perf_bpar16.bnt
+shadow f: differences=3 operators=0->0 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=21
+probe-result rv-d-probes/perf_bpar16.bnt: errors=0
+probe rv-d-probes/u05.bnt
+shadow f: differences=2 operators=0->0 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=6
+probe-result rv-d-probes/u05.bnt: errors=1
+probe rv-d-probes/v04.bnt
+shadow f: differences=2 operators=0->0 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=8
+probe-result rv-d-probes/v04.bnt: errors=1
+probe rv-e-probes/p/q11.bnt
+shadow need: differences=0 operators=0->0 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=3
+shadow firstOk: differences=0 operators=0->0 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=9
+shadow main: differences=0 operators=0->0 list_layers=0 conflicts=0 cycles=0 destinations=1 pairs=9
+probe-result rv-e-probes/p/q11.bnt: errors=0
+probe rv-e-probes/p/q12.bnt
+shadow need: differences=0 operators=0->0 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=3
+shadow firstOk: differences=0 operators=0->0 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=9
+shadow main: differences=0 operators=0->0 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=6
+probe-result rv-e-probes/p/q12.bnt: errors=1
+probe rv-e-probes/p/q13.bnt
+shadow need: differences=0 operators=0->0 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=3
+shadow firstOk: differences=0 operators=0->0 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=9
+shadow main: differences=0 operators=0->0 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=10
+probe-result rv-e-probes/p/q13.bnt: errors=1
+probe rv-e-probes/p/q14.bnt
+shadow need: differences=0 operators=0->0 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=3
+shadow firstOk: differences=0 operators=0->0 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=9
+shadow main: differences=0 operators=0->0 list_layers=0 conflicts=0 cycles=0 destinations=0 pairs=11
+probe-result rv-e-probes/p/q14.bnt: errors=2

@@ -1,0 +1,2926 @@
+{
+  "schemaVersion": 1,
+  "scope": "静的点検と台帳準備道具。製品CLI・ビルド・実機コマンドは実行していない。",
+  "passed": 729,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "基準718パス一意",
+      "passed": true
+    },
+    {
+      "name": "基準原本: Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-L02/io/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-L02/resource/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-L05/decimal-add/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-L09/blocked-before-run/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-L13/different-arity/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-L13/partial-callback-arity/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-L13/pipe-callback-arity/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-L14/dynamic-set-in-type/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-L14/refinement-syntax-s8-range-parameter-accepted/refinement-syntax-s8-range-parameter-accepted.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-L15/cidr/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-L15/path/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-L15/url/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-L18/forall-predicate/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-L20/monoid-empty/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-L20/semigroup-combine/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-L20/show/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-L21/range_integer_boundaries_and_error_show_are_preserved/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-L22/refinement-syntax-det-l22-comparison-chain-rejected/refinement-syntax-det-l22-comparison-chain-rejected.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-L22/refinement-syntax-det-l22-interval-shorthand-rejected/refinement-syntax-det-l22-interval-shorthand-rejected.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-L23/annotate_for_die/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-L23/annotate_for_unresolved_target/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-L23/argument_map_error/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-L23/error_from_return_type/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-L23/result_map_error_refined_success/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-L24/unreachable-name/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-L25/refinement_check_runs/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-L25/refinement_check_value_evaluated_once/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-L26/bounded_generators_meet_their_refinements/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-L26/refine_shrinker_skips_failing_candidates/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-R07/argv-byte/hello.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-R07/backslash-pattern/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-R07/backslash-target/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-R07/nul-pattern/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-R07/nul-target/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-R09/one-atom/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-R09/split/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-R12/external-integer/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-R12/external-path-bases/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-R12/external-path-in/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-R12/json/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-R12/process/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-R12/record/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-R14/runtime-list-in-effect/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-R15/construct/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-R15/json/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-R15/pattern/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-R21/work-relative/home/registration/empty",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-R21/work-relative/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/DET-R21/work-relative/registration/empty",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O070/data-contravariant-inference/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O082/project-from-work/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O082/project-from-work/scripts/Local.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O082/project-from-work/scripts/input.txt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O082/project-from-work/scripts/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O082/project-from-work/work/input.txt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O083/work-run/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O083/work-run/scripts/Local.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O083/work-run/scripts/input.txt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O083/work-run/scripts/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O083/work-run/work/input.txt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O087/external-deep/external-deep.wat",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O087/external-deep/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O087/external-deep/x.wasm",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O087/external-deep/y.wasm",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O092/dynamic-unregistered/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O092/second-atom/data/a",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O092/second-atom/home/x",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O092/second-atom/other/a",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O092/suffix/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O092/unregistered/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O093/dot-pattern/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O093/dot-prefix/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O093/dot-stem/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O093/dot-target/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O093/empty-pattern-component/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O093/empty-target-component/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O093/home-user/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O093/nonterminal-tree/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O093/one-glob/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O093/parent-pattern/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O093/parent-target/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O093/terminal-tree/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O093/trailing-slash-pattern/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O093/trailing-slash-target/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O093/unknown-base/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O094/fixed-home/data/a",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O094/fixed-home/home/x",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O094/fixed-home/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O094/fixed-home/other/a",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O095/add/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O095/entry/deps/words/Value.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O095/entry/deps/words/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O095/entry/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O095/update/deps/words/Value.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O096/appendBytesIn-check/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O096/appendTextIn-check/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O096/http-check/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O096/http-retained/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O096/http-retained/response.http",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O096/readBytesIn-check/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O096/readTextIn-check/a",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O096/readTextIn-check/data/a",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O096/readTextIn-check/decoy/a",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O096/readTextIn-check/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O096/writeBytesIn-check/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O096/writeTextIn-check/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O097/detail/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O097/home-pattern-dynamic/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O097/home-target-dynamic/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O097/resolved/data/a",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O097/resolved/home/x",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O097/resolved/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O097/resolved/other/a",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O097/work-dynamic/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O097/work-required/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O098/normal/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O100/both-project/deps/textkit/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O100/both-project/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O100/both-project/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O100/entry-only-project/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O100/settings-only-project/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O101/documented-import/Docs.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O101/documented-import/deps/words/Word.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O101/documented-import/deps/words/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O101/reference-settings/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O101/reference-settings/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O101/unobserved-settings/Docs.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O103/execute/first.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O103/execute/nested/next.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O104/implicit/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O104/implicit/scripts/Local.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O104/implicit/scripts/input.txt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O104/implicit/scripts/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O104/implicit/scripts/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O104/implicit/work/input.txt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O106/dependency-only/deps/other/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O106/dependency-only/deps/textkit/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O106/dependency-only/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O106/dependency-only/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O106/language-only/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O106/settings-loaded/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O106/settings-loaded/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O107/project-check/deps/words/Word.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O107/project-check/deps/words/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O107/project-check/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O107/project-check/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O108/collect/deps/textkit/deeper/Broken.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O108/collect/deps/textkit/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O108/collect/deps/textkit/tests.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O108/collect/ordinary/checks.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O108/collect/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O108/collect/tests.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O108/config-invalid/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O108/format/nested/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O108/format/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O109/directory-update/deps/words/Value.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O109/directory/deps/words/Value.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O109/directory/deps/words/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O109/directory/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O109/directory/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O109/move-before/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O109/other-add/other.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O109/other-add/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O109/rollback-existing/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O110/explicit-cwd/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O110/same/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O113/caller-check/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O113/closures-check/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O113/expected-result-check/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O113/hole-accept/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O113/hole-reject/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O113/indirect-accept/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O113/indirect-reject/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O113/interpolation-accept/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O113/interpolation-reject/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O113/method-check/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O113/nested-accept/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O113/nested-reject/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O113/parameters-check/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O113/resume-check/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O114/equivalent-constraints/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O114/renamed-parameters/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O114/swapped-branches/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O115/doc-bounds/Docs.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O115/file-check/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O115/function-check/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O120/language-0.0.13/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O120/language-0.0.13/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O120/language-0.0.14/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O120/language-0.0.4/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O120/language-99.0.0/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O124/01/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O124/02/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O124/03/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O124/s16-below-minimum/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O124/s16-ends/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O124/s16-negative-outside/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O124/s16-outside/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O124/s32-below-minimum/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O124/s32-ends/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O124/s32-negative-outside/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O124/s32-outside/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O124/s64-below-minimum/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O124/s64-ends/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O124/s64-negative-outside/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O124/s64-outside/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O124/s8-below-minimum/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O124/s8-ends/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O124/s8-negative-outside/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O124/s8-outside/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O124/u16-ends/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O124/u16-outside/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O124/u32-ends/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O124/u32-outside/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O124/u64-ends/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O124/u64-outside/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O125/01/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O125/02/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O125/03/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O125/04/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O126/01/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O126/02/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O127/01/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O127/02/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O128/01/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O128/02/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O129/01/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O129/02/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O130/01/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O130/02/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O131/01/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O131/02/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O131/03/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O131/head-01/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O131/head-02/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O131/head-03/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O131/head-04/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O131/head-05/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O131/head-06/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O131/head-07/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O131/head-08/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O131/head-09/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O131/head-10/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O131/map-01/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O131/map-02/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O131/map-03/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O131/map-04/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O131/map-05/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O131/map-06/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O131/map-07/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O131/map-08/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O131/map-09/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O131/map-10/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O131/reverse-does-not-add-an-element/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O131/reverse-preserves-length/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O131/reverse-result-satisfies-the-callback-length/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O132/01/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O132/02/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O133/01/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O133/02/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O133/03/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O133/04/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O134/01/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O134/02/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O135/01/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O135/02/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O135/03/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O135/codec-extra/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O135/codec-high/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O135/codec-kind/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O135/codec-low/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O135/codec-valid/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O135/codec-whole/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O136/01/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O136/02/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O136/03/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O136/04/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O137/01/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O137/02/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O137/03/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O138/01/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O138/02/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O138/03/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O138/match-guard-boundary/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O139/01/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O139/02/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O140/01/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O140/02/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O140/03/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O140/04/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O140/05/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O140/06/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O140/07/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O140/08/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O140/09/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O140/10/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O141/01/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O141/02/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O142/01/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O142/02/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O142/03/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O142/04/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O142/05/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O142/06/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O142/07/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O142/08/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O142/09/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O142/10/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O142/11/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O142/12/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O142/13/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O142/14/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O142/15/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O143/01/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O143/02/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O143/03/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O143/range_get_matches_the_retained_list_index/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O144/01/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O144/02/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O144/03/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O144/04/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O145/check-default/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O145/test-default/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O146/annotated-default/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O146/plain-default/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O146/plain-entryPackage/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O147/entry-and-dependencies/deps/dep/Limits.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O147/entry-and-dependencies/deps/dep/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O147/entry-and-dependencies/deps/other/Limits.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O147/entry-and-dependencies/deps/other/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O147/entry-and-dependencies/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O147/entry-and-dependencies/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O148/max-call-stack-dependency/dep/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O148/max-call-stack-dependency/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O148/max-call-stack-entry/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O148/max-call-stack-entry/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O148/max-call-stack-out-of-range/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O148/wasm-fuel-dependency/dep/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O148/wasm-fuel-entry/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O148/wasm-fuel-out-of-range/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O148/wasm-memory-dependency/dep/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O148/wasm-memory-entry/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O148/wasm-memory-out-of-range/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O148/wasm-transfer-dependency/dep/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O148/wasm-transfer-entry/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O148/wasm-transfer-out-of-range/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O149/dependency/dep/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O149/dependency/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O149/entry/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O149/entry/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O150/cli/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O150/function/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O150/function/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O151/with-cli/deps/dep/Limits.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O151/with-cli/deps/dep/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O151/with-cli/deps/other/Limits.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O151/with-cli/deps/other/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O151/with-cli/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O151/with-cli/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O152/annotated/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O152/plain/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O152/representation/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O152/steps/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O153/default/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O153/inspect-test/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O153/resolved-check-error/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O153/resolved-ok/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O154/check-default/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O154/test-default/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O155/project/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O155/project/packages/textkit/Slug.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O155/project/packages/textkit/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O155/single/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O158/constant-1/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O158/constant-fits-1/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O158/coverage-1/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O158/depth-1/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O158/depth-fit-1/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O158/interval-1-1/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O158/interval-200-1/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O158/nodes-1/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O158/nodes-fit-1/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O158/noise/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O158/scope-1/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O158/scope-literal-1/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O158/uncovered-1/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O161/refinement-e0475-steps-exhausted-details/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O161/refinement-e0481-coefficient-representation-details/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O162/file-ignores-config/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O162/file-ignores-config/scripts/Local.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O162/file-ignores-config/scripts/input.txt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O162/file-ignores-config/scripts/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O162/file-ignores-config/scripts/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O162/file-ignores-config/work/input.txt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O162/file-with-dependency/scripts/dep/Helper.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O162/file-with-dependency/scripts/dep/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O162/file-with-dependency/scripts/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O162/fmt-needs-edit/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O162/fmt-package-syntax/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O162/fmt-package-syntax/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O163/project/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O163/project/scripts/Local.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O163/project/scripts/input.txt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O163/project/scripts/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O163/project/scripts/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O163/project/work/input.txt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O164/ancestor-future/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O164/ancestor-future/scripts/Local.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O164/ancestor-future/scripts/input.txt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O164/ancestor-future/scripts/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O164/ancestor-future/work/input.txt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O164/ancestor-invalid/package.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O165/different/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O165/same/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O166/legacy-dynamic-0/data/a",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O166/legacy-dynamic-0/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O166/legacy-dynamic-1/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O166/legacy-dynamic-2/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O166/legacy-dynamic-3/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O166/legacy-dynamic-4/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O166/legacy-dynamic-5/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O166/legacy-runtime/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O167/01/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O167/02/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O167/03/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O167/04/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O167/05/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O167/06/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O167/07/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O167/08/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O167/09/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O167/10/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O167/11/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O167/12/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O167/13/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O167/14/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O167/15/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O167/16/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O167/17/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O167/18/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O167/19/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O167/20/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O167/21/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O167/22/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O167/23/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O167/24/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O167/25/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O167/26/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O167/27/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O167/28/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: cli-inputs/O167/29/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/Cargo.toml",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/skill/references/diagnostics.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/skill/references/grammar.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/skill/references/inspection.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/src/cli/mod.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/src/external/check.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/src/modules/find.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/src/prelude/stdlib/IO/File.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/src/prelude/stdlib/IO/Random.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/src/prelude/stdlib/Result.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/src/resolve/scope.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/src/syntax/ast.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/src/syntax/parser/mod.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/src/syntax/parser/scope.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/src/syntax/parser/types.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/src/typeck/effects/mod.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/src/typeck/effects/special.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/src/typeck/generate.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/src/typeck/pattern_ext.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/src/typeck/refine_lower.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/src/typeck/scoped_calls_tests.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/src/typeck/solve.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/src/typeck/tests/refine_check.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/src/typeck/tests/trust_boundary.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/src/typeck/traits/solve.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/eval/float_semantics.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/eval/float_semantics.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/eval/float_semantics.stdout",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/eval/width-signed-s8-add-overflow.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/eval/width-signed-s8-add-overflow.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/eval/width-signed-s8-add-overflow.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/external/adapter-route/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/external/adapter-route/x.wasm",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/external/refinement-field-failure.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/external/refinement-field-failure.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/external/refinement-field-failure.text.stderr",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/external/refinement-field-failure/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/external/refinement-field-failure/x.wasm",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/external/refinement-ok.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/external/refinement-ok.stdout",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/external/refinement-ok/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/external/refinement-ok/x.wasm",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/external/refinement-outer-failure.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/external/refinement-outer-failure.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/external/refinement-outer-failure.text.stderr",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/external/refinement-outer-failure/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/external/refinement-outer-failure/x.wasm",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/external/resource-effect.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/external/resource-effect.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/external/resource-effect/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/external/resource-effect/x.wasm",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/external/resource.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/external/resource.stdout",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/external/resource/Lib/Cell.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/external/resource/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/external/resource/src/core.wasm",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/external/resource/x.wasm",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/modules/c11-missing.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/names/refinement-annotation-invisible-name.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/names/refinement-annotation-invisible-name.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/names/refinement-annotation-invisible-name.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/names/refinement-det-l06-later-parameter.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/names/refinement-det-l06-later-parameter.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/names/refinement-det-l06-later-parameter.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/packages/header-overlap.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/packages/header-overlap/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/stdlib/width-bits.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/stdlib/width-bits.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/stdlib/width-bits.stdout",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/stdlib/width-f32-convert-math.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/stdlib/width-f32-convert-math.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/stdlib/width-f32-convert-math.stdout",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/syntax/refinement-syntax-det-l14-range-keyword-on-data-rejected.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/syntax/refinement-syntax-det-l14-range-keyword-on-data-rejected.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/syntax/refinement-syntax-det-l14-range-keyword-on-data-rejected.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/syntax/refinement-syntax-det-l14-range-keyword-rejected.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/syntax/refinement-syntax-det-l14-range-keyword-rejected.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/syntax/refinement-syntax-det-l14-range-keyword-rejected.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/syntax/refinement-syntax-det-l22-comparison-chain-rejected.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/syntax/refinement-syntax-det-l22-comparison-chain-rejected.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/syntax/refinement-syntax-det-l22-comparison-chain-rejected.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/syntax/refinement-syntax-det-l22-interval-shorthand-rejected.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/syntax/refinement-syntax-det-l22-interval-shorthand-rejected.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/syntax/refinement-syntax-det-l22-interval-shorthand-rejected.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/syntax/refinement-syntax-s8-range-parameter-accepted.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/syntax/refinement-syntax-s8-range-parameter-accepted.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/c11-byte-arithmetic.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/c11-byte-arithmetic.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/c11-byte-arithmetic.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/int_literal_range.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/range-undetermined.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/range-undetermined.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/range-undetermined.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-alias-type-argument-capture.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-alias-type-argument-capture.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-alias-type-argument-capture.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-alias-value-args-missing.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-alias-value-args-missing.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-alias-value-args-missing.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-div-product-rejected.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-div-product-rejected.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-div-product-rejected.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-e0474-known-facts-limit.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-e0474-known-facts-limit.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-e0474-known-facts-limit.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-e0474-unproved-goal.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-e0474-unproved-goal.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-e0474-unproved-goal.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-e0475-steps-exhausted.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-e0475-steps-exhausted.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-e0475-steps-exhausted.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-e0481-coefficient-representation.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-e0481-coefficient-representation.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-e0481-coefficient-representation.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-nested-measure-accepted.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-nested-measure-accepted.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-nested-measure-rejected.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-nested-measure-rejected.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-nested-measure-rejected.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-accepted.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-accepted.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-data-contravariant.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-data-contravariant.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-data-contravariant.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-data-invariant.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-data-invariant.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-data-invariant.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-dependent-three.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-dependent-three.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-dependent-three.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-dependent.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-dependent.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-dependent.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-fail-shrink.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-fail-shrink.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-fail-shrink.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-fail-type.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-fail-type.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-fail-type.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-list-parameter.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-list-parameter.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-list-parameter.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-map-key.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-map-key.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-map-key.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-names.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-names.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-names.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-option-in-result.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-option-in-result.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-option-in-result.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-parameter-of-parameter.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-parameter-of-parameter.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-parameter-of-parameter.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-parameter.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-parameter.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-parameter.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-reference.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-reference.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-reference.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-result.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-result.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-result.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-resume.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-resume.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-resume.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-set.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-set.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-set.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-standard-signature.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-standard-signature.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-o069-standard-signature.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-unknown-function-rejected.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-unknown-function-rejected.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-unknown-function-rejected.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-width-implicit-accepted.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-width-implicit-accepted.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-width-implicit-rejected.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-width-implicit-rejected.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/refinement-width-implicit-rejected.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/scope-effect-at-help.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/scope-effect-at-help.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/scope-effect-at-help.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/scope-legacy-at-help.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/scope-legacy-at-help.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/scope-legacy-at-help.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/scope-legacy-at-index.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/scope-legacy-at-index.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/types/scope-legacy-at-index.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/warnings/w0405-effect-denied.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/warnings/w0405-effect-denied.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/warnings/w0405-effect-denied.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/warnings/w0405-effect-denied.options",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/warnings/w0405-effect-denied.text.stderr",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/warnings/w0405-effect.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/warnings/w0405-effect.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/warnings/w0405-effect.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/warnings/w0405-effect.text.stderr",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/warnings/w0406-bad-pattern.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/warnings/w0406-bad-pattern.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/warnings/w0406-bad-pattern.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/warnings/w0406-bad-target.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/warnings/w0406-bad-target.diag.json",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/warnings/w0406-bad-target.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/warnings/w0406-not-shown.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/testdata/warnings/w0406-not-shown.exit",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/tests/cli_process.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/tests/cli_process/limit_reports.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/tests/cli_process/scoped_diagnostics.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/tests/declarations.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/tests/desugar_export.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/tests/desugar_export/external-deep.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/tests/desugar_export/external-deep.wat",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/tests/doc_examples/mod.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/tests/fmt_command.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/tests/l21_json.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/tests/l32_http_client.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/tests/package_command.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/tests/property_library.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/tests/reference_examples.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/tests/refinement_domains.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/tests/scoped_calls.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/tests/scoped_calls/at.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/tests/scoped_calls/at_instantiation.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/tests/scoped_calls/at_instantiation_vm.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/tests/scoped_calls/file_io.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/tests/scoped_calls/http_io.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/tests/skill_examples.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/tests/spec_examples.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: crates/benitoite/tests/test_command.rs",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/README.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/d10/en/batches/merge.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/plan.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.25/results.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.37/results.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.38c5/results.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r30/detail.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r30/r30.21/expectations.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r30/units.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r60/r60.05/results.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r60/signatures.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r70/checks.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r70/r70.24/sources/checked-lists-test.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r70/r70.24/sources/nonempty-list-test.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r70/r70.24/sources/settings-entry/main.bnt",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/study/questions-full.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/checks.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/detail.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/units.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/design/00-overview/00-01-goals.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/design/01-spec/01-02-syntax.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/design/01-spec/01-04-types-basic.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/design/01-spec/01-07-effects.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/design/01-spec/01-12-core-calculus.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/design/02-impl/02-03-frontend.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/design/02-impl/02-04-resolver.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/design/02-impl/02-05-typechecker.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/design/02-impl/02-09-runtime.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/design/02-impl/02-10-diagnostics.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/design/03-interop/03-06-stdlib.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/design/03-interop/03-10-external-functions.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/design/06-tooling/06-01-cli.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/design/06-tooling/06-09-packages.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/design/07-quality/07-01-security-model.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/ja/reference/benitoite.md",
+      "passed": true
+    },
+    {
+      "name": "基準原本: docs/reference/benitoite.md",
+      "passed": true
+    },
+    {
+      "name": "台帳差分の読取り成功",
+      "passed": true
+    },
+    {
+      "name": "既知差分はDET-L14一件",
+      "passed": true
+    },
+    {
+      "name": "旧新指紋を承認した台帳作成",
+      "passed": true
+    },
+    {
+      "name": "予備台帳の全バイト再現",
+      "passed": true
+    },
+    {
+      "name": "既存出力の上書きを拒否",
+      "passed": true
+    },
+    {
+      "name": "変更の承認漏れを拒否",
+      "passed": true
+    },
+    {
+      "name": "旧新指紋の虚偽を拒否",
+      "passed": true
+    },
+    {
+      "name": "二import以外の全バイト不変",
+      "passed": true
+    },
+    {
+      "name": "表の行数不変",
+      "passed": true
+    },
+    {
+      "name": "表内はO101の主位置一セルだけ",
+      "passed": true
+    }
+  ],
+  "candidateC1": null,
+  "candidateAccepted": false
+}

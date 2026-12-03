@@ -1,0 +1,5 @@
+function main() -> Unit uses State
+  bind r1: Reference[Integer{v | 0 < v}] <- Reference.new(6)
+  bind r2: Reference[Integer] <- r1
+  ()
+end function

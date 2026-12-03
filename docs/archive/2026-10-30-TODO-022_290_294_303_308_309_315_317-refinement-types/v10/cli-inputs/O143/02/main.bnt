@@ -1,0 +1,10 @@
+import Benitoite.Unofficial.Range
+function getAt(values: List[Integer], index: Integer) -> Result[Integer, Range.IndexError]
+  return match Range.checkIndex(index: index, values: values) with
+    case Result.Ok(checked) -> Result.Ok(Range.get(checked: checked))
+    case Result.Error(error) -> Result.Error(error)
+  end match
+end function
+function main() -> Unit
+  ()
+end function

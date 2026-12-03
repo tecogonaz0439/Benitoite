@@ -1,0 +1,10 @@
+record Span
+  low: Integer{v | 0 < v}
+  high: Integer{h | low <= h}
+end record
+function f(x: Integer{v | 0 < v}, y: Integer{v | x < v}, z: Integer{v | y < v}) -> Span
+  return Span(low: x, high: z)
+end function
+function main() -> Unit
+  ()
+end function

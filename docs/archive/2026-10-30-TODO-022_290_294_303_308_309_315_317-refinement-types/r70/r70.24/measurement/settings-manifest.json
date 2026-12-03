@@ -1,0 +1,97 @@
+{
+  "host": {
+    "system": "Darwin",
+    "release": "27.2.0",
+    "machine": "arm64"
+  },
+  "binarySha256": "e7756539ab5a0816326a7e2548df26ccda328176363ff1615e3e711c649a5fb8",
+  "rssMethod": "wait4.ru_maxrss",
+  "rssUnit": "byte",
+  "collectorSha256": "47f83bbe7228ab790f3fd773b45464d6b88ba52429e1b4427bdede9bdf386a0d",
+  "proofAttempts": 1,
+  "points": [
+    "default",
+    "100000"
+  ],
+  "timeoutSeconds": 1200,
+  "inputs": {
+    "settings-entry": {
+      "id": "settings-entry",
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r70/r70.24/sources/settings-entry",
+      "origin": "上限の出どころの対照",
+      "mode": "project",
+      "cwd": ".",
+      "inputSha256": "23fa932c17375e3748ea8568bad90e980a48546fa8611cecd276e4597de75b6f",
+      "configPathsSha256": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r70/r70.24/sources/settings-entry/package.bnt@0bae00801aac6c646858e75789d769c375f25057690a414b67b9aa0f711ac899|docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r70/r70.24/sources/settings-entry/deps/dep/package.bnt@eb84d0ebcd92c133ca8068d90b1e53191fc3f9cbf3add002a6a03b6d11f994c6|docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r70/r70.24/sources/settings-entry/deps/dep/Limits.bnt@7f1eb96fd58b332522fe41e7ad3043ffa0f6f8bde6d0b54fe21e46d38871b718",
+      "layer": "settings",
+      "purpose": "同じ本体で指定の位置だけを変える",
+      "width": "Integer",
+      "pathFacts": "-",
+      "measure": "-",
+      "irrelevantDisjunctions": "0",
+      "effectiveOwner": "function; entryPackage（CLI 未指定時）; CLI/default",
+      "obligationsAt100000": "6",
+      "queriesAt100000": "6",
+      "cohort": "settings"
+    },
+    "settings-dependency": {
+      "id": "settings-dependency",
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r70/r70.24/sources/settings-dependency",
+      "origin": "上限の出どころの対照",
+      "mode": "project",
+      "cwd": ".",
+      "inputSha256": "23fa932c17375e3748ea8568bad90e980a48546fa8611cecd276e4597de75b6f",
+      "configPathsSha256": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r70/r70.24/sources/settings-dependency/package.bnt@183de31090eb532ac9e5c34efd83034c45cdf6618eea18133e8e7a3b3c4835c1|docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r70/r70.24/sources/settings-dependency/deps/dep/package.bnt@b05d81b274ea3460a57e06110d1a3ce3ea212e52d9927ff491c9499f192b2640|docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r70/r70.24/sources/settings-dependency/deps/dep/Limits.bnt@7f1eb96fd58b332522fe41e7ad3043ffa0f6f8bde6d0b54fe21e46d38871b718",
+      "layer": "settings",
+      "purpose": "同じ本体で指定の位置だけを変える",
+      "width": "Integer",
+      "pathFacts": "-",
+      "measure": "-",
+      "irrelevantDisjunctions": "0",
+      "effectiveOwner": "function; dependencyPackage; CLI/default",
+      "obligationsAt100000": "6",
+      "queriesAt100000": "6",
+      "cohort": "settings"
+    }
+  },
+  "untimedDocInputs": [
+    {
+      "id": "doc-checked-lists",
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r70/r70.24/sources/checked-lists-test.bnt",
+      "origin": "文書のテスト例: docs/reference/benitoite.md#L2517-L2538",
+      "mode": "file",
+      "cwd": ".",
+      "inputSha256": "74ed07b7131300a8b2e5be31cee63a134e1e76bcf8509c61aac035ecf80ee281",
+      "configPathsSha256": "",
+      "layer": "doc",
+      "purpose": "検査済みの長さ・添字と非空リスト（main なし）",
+      "width": "Integer",
+      "pathFacts": "match",
+      "measure": "List.length",
+      "irrelevantDisjunctions": "0",
+      "effectiveOwner": "未測定",
+      "obligationsAt100000": "NA",
+      "queriesAt100000": "NA",
+      "cohort": "doc"
+    },
+    {
+      "id": "doc-nonempty-list",
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r70/r70.24/sources/nonempty-list-test.bnt",
+      "origin": "同梱 Skill のテスト例: crates/benitoite/skill/references/stdlib/NonEmptyList.md#L12-L25",
+      "mode": "file",
+      "cwd": ".",
+      "inputSha256": "e9212f71c799d004b6563c3ab317d96657db7d733ee56a736554a05f6d683285",
+      "configPathsSha256": "",
+      "layer": "doc",
+      "purpose": "非空リストの先頭・末尾・写像（main なし）",
+      "width": "-",
+      "pathFacts": "match",
+      "measure": "List.length",
+      "irrelevantDisjunctions": "0",
+      "effectiveOwner": "未測定",
+      "obligationsAt100000": "NA",
+      "queriesAt100000": "NA",
+      "cohort": "doc"
+    }
+  ]
+}

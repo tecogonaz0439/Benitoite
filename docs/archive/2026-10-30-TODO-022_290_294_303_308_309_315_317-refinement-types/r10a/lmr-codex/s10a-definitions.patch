@@ -1,0 +1,1955 @@
+diff --git a/formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean b/formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean
+index ce6e56a6e..85e54e8ef 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean
+@@ -255,11 +255,14 @@ inductive InterpTy (D : Declarations) (B : Builtins) (ks : List Scope.Domain.Kin
+         (Val.renameList (· + 1) acc ++ [.var 0]) (Eff.shiftV 1 0 e) →
+       InterpTy D B ks Q C Γ0 opPrim k Γ' Φ' (.formatted c spec :: ps) (v :: vs) (.cons f fs) acc e
+ 
++-- 同じ文脈を使う既存規則でも、範囲文脈を固定パラメータへ戻さない。
++set_option inductive.autoPromoteIndices false in
+ mutual
+-  inductive HasTypeQ (D : Declarations) (B : Builtins) (ks : List Scope.Domain.Kind) (opPrim : OpPrim) (Q : NoFailCtx) :
++  inductive HasTypeQ (D : Declarations) (B : Builtins) :
++      (ks : List Scope.Domain.Kind) → (opPrim : OpPrim) → (Q : NoFailCtx) →
+       BuilderCtx → TypeCtx → Ctx → List Pred → Option Ty → Position → Expr → Ty → Eff → Prop
+     /-- 専用位置は通常値の環境から読まず、通常引数の効果だけを残す。 -/
+-    | E_BuilderOp {Δ C Γ Φ R p op i args kind as ε} :
++    | E_BuilderOp {ks opPrim Q Δ C Γ Φ R p op i args kind as ε} :
+         Δ[i]? = some (some kind) → Ty.AnnotationR D.core ks C Γ kind.contents →
+         TypeArgsKinded D.core C [kind.contents] [.value] →
+         HasTypesQ D B ks opPrim Q Δ C Γ Φ R args as ε →
+@@ -267,19 +270,19 @@ mutual
+           (op.parameters (renameKind (· + as.length) kind)) →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.builderOp op i args kind) (op.resultType kind) ε
+     /-- 01-12「名前とリテラル」: 局所の束縛の名前 x。 -/
+-    | E_Local {Δ C Γ Φ R p i a} :
++    | E_Local {ks opPrim Q Δ C Γ Φ R p i a} :
+         Γ[i]? = some (some a) → Ordinary a →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.local i) a Eff.empty
+     /-- 01-06「定数の型」: 局所の値をすべて隠した同じ長さの文脈で本体を型付ける。 -/
+-    | E_Const {Δ C Γ Φ R p a body} :
++    | E_Const {ks opPrim Q Δ C Γ Φ R p a body} :
+         HasTypeQ D B ks opPrim Q [] C (Γ.map fun _ => none) [] R .other body a Eff.empty →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.constE a body) a Eff.empty
+     /-- 01-12「名前とリテラル」: トップレベルの関数 f。辞書の引数を持たない関数に限る。 -/
+-    | E_Fun {Δ C Γ Φ R p f ts es rs t} :
++    | E_Fun {ks opPrim Q Δ C Γ Φ R p f ts es rs t} :
+         CallHeadTy D B ks Q C Γ (.funName f ts es rs) t [] →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.funName f ts es rs) (.dependentFn t) Eff.empty
+     /-- 01-12「型クラス」の表の第 4 行: return λ(ȳ:Ā). f[T̄; Ē](Ū, ȳ)。Ā は値の引数だけ。 -/
+-    | E_FunDicts {Δ C Γ Φ R p f ts es ds names ps rs t r ε r' e'} :
++    | E_FunDicts {ks opPrim Q Δ C Γ Φ R p f ts es ds names ps rs t r ε r' e'} :
+         CallHeadTy D B ks Q C Γ (.funDicts f ts es ds names ps rs) t ds →
+         NamesWF names ps → Ty.AnnotationR D.core ks C Γ (.fn names ps r ε) →
+         ValsTel D B ks C (hideConts Γ) ps.length (bindParams (hideConts Γ) ps) (liftMany ps.length Φ)
+@@ -289,7 +292,7 @@ mutual
+         Eff.Covers (bindParams (hideConts Γ) ps) (liftMany ps.length Φ) (Eff.shiftV ps.length 0 ε) e' →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.funDicts f ts es ds names ps rs) (.fn names ps r ε) Eff.empty
+     /-- 同表第 2 行: return λ(ȳ:Ā). V.m[S̄; Ē](Ū, ȳ)。 -/
+-    | E_MethName {Δ C Γ Φ R p d m ss es us names ps t r ε r' e'} :
++    | E_MethName {ks opPrim Q Δ C Γ Φ R p d m ss es us names ps t r ε r' e'} :
+         CallHeadTy D B ks Q C Γ (.methName d m ss es us names ps) t us →
+         NamesWF names ps → Ty.AnnotationR D.core ks C Γ (.fn names ps r ε) →
+         ValsTel D B ks C (hideConts Γ) ps.length (bindParams (hideConts Γ) ps) (liftMany ps.length Φ)
+@@ -299,16 +302,16 @@ mutual
+         Eff.Covers (bindParams (hideConts Γ) ps) (liftMany ps.length Φ) (Eff.shiftV ps.length 0 ε) e' →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.methName d m ss es us names ps) (.fn names ps r ε) Eff.empty
+     /-- 01-12「名前とリテラル」: prelude の関数 M.g。型検査器が選んだ範囲の列で具体化する。 -/
+-    | E_Prim {Δ C Γ Φ R p b ts es rs t} :
++    | E_Prim {ks opPrim Q Δ C Γ Φ R p b ts es rs t} :
+         CallHeadTy D B ks Q C Γ (.primName b ts es rs) t [] →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.primName b ts es rs) (.dependentFn t) Eff.empty
+     /-- 01-12「ハンドラ」: 標準 Fail.raise。 -/
+-    | E_Raise {Δ C Γ Φ R p t e} :
++    | E_Raise {ks opPrim Q Δ C Γ Φ R p t e} :
+         Ty.AnnotationR D.core ks C Γ (.fn ["error"] [e] t (Eff.singleFail e)) →
+         Ordinary t → Ordinary e → t.HasKind D.core (TypeCtx.kinds C) .value →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.raise t e) (.fn ["error"] [e] t (Eff.singleFail e)) Eff.empty
+     /-- 型付け後の非再開の一節。C-Handle-Fail の写し。 -/
+-    | E_HandleFail {Δ C Γ Φ R p E t body clause eb rest ec} :
++    | E_HandleFail {ks opPrim Q Δ C Γ Φ R p E t body clause eb rest ec} :
+         HasBlockQ D B ks opPrim Q Δ C Γ Φ R .other body t eb →
+         Eff.Sub eb (Eff.union (Eff.singleFail E) rest) → NoFail Q rest →
+         Ty.AnnotationR D.core ks C Γ E → Ty.AnnotationR D.core ks C Γ t → RowAnnotations D.core ks C Γ [ec] →
+@@ -317,11 +320,11 @@ mutual
+           ((shiftTypes 1 0 t).shiftV 2 0) ((shiftRowsTypes 1 0 ec).shiftV 2 0) →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.handleFail E t body clause) t (Eff.union rest ec)
+     /-- 01-12「ハンドラ」: 操作を値として使う。 -/
+-    | E_Op {Δ C Γ Φ R p o ts t} :
++    | E_Op {ks opPrim Q Δ C Γ Φ R p o ts t} :
+         CallHeadTy D B ks Q C Γ (.opName o ts) t [] →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.opName o ts) (.dependentFn t) Eff.empty
+     /-- 01-12「形式化した操作の制約と節の辞書」: 辞書を値の作成時に捕え、公開の引数だけをラムダで受ける。 -/
+-    | E_OpDicts {Δ C Γ Φ R p o ts ds names ps t r ε r' e'} :
++    | E_OpDicts {ks opPrim Q Δ C Γ Φ R p o ts ds names ps t r ε r' e'} :
+         CallHeadTy D B ks Q C Γ (.opDicts o ts ds names ps) t ds →
+         NamesWF names ps → Ty.AnnotationR D.core ks C Γ (.fn names ps r ε) →
+         ValsTel D B ks C (hideConts Γ) ps.length (bindParams (hideConts Γ) ps) (liftMany ps.length Φ)
+@@ -331,19 +334,19 @@ mutual
+         Eff.Covers (bindParams (hideConts Γ) ps) (liftMany ps.length Φ) (Eff.shiftV ps.length 0 ε) e' →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.opDicts o ts ds names ps) (.fn names ps r ε) Eff.empty
+     /-- 01-12「外部の型と関数」: 外部関数を値として使う。 -/
+-    | E_ExternalName {Δ C Γ Φ R p f d ts} :
++    | E_ExternalName {ks opPrim Q Δ C Γ Φ R p f d ts} :
+         D.core.externalFunction f = some d → d.parameters.RangesScoped 0 → ExternalAdmits D.core B ks C d ts →
+         Signature D.core ks C Γ d.parameters d.kinds ts [] →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.externalName f ts)
+           (.dependentFn (instantiatedTel d.parameters ts [])) Eff.empty
+     /-- 01-12「名前とリテラル」: 引数のない構成子。 -/
+-    | E_NullCon {Δ C Γ Φ R p c cd ts} :
++    | E_NullCon {ks opPrim Q Δ C Γ Φ R p c cd ts} :
+         D.cons c = some cd → ts.length = cd.ntys → cd.args = [] →
+         TypeArgsKinded D.core C ts (List.replicate cd.ntys .value) →
+         Ty.AnnotationR D.core ks C Γ (.data cd.data ts) →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.nullCon c ts) (.data cd.data ts) Eff.empty
+     /-- 01-12「名前とリテラル」: 引数を持つ構成子を値として使う。 -/
+-    | E_ConValue {Δ C Γ Φ R p c cd ts names ps} :
++    | E_ConValue {ks opPrim Q Δ C Γ Φ R p c cd ts names ps} :
+         D.cons c = some cd → ts.length = cd.ntys →
+         names = D.constructorNames c cd → NamesWF names ps →
+         ps = cd.args.map (Ty.subst ts []) → ps ≠ [] →
+@@ -355,38 +358,38 @@ mutual
+           (.fn names ps (.data cd.data ts) Eff.empty) Eff.empty
+     /-- 篩の導入: 脱糖が値をそのまま返す式は、その値の項について篩が事実から導けるとき篩付きの型を持つ
+     （核の V-Refine）。 -/
+-    | E_Refine {Δ C Γ Φ R p e a q v t s ε} :
++    | E_Refine {ks opPrim Q Δ C Γ Φ R p e a q v t s ε} :
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p e a ε → e.valueOf? = some v → v.toTerm? = some t → a.HasSort s →
+         Pred.Sorted Γ (some a) q → Pred.WF (Γ.length + 1) q → Entails (Γ.facts ++ Φ) (q.open t) →
+         Ty.AnnotationR D.core ks C Γ a → Pred.Declared D.core C Γ (some a) q →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p e (.refined a q) ε
+     /-- 01-12「名前とリテラル」: リテラル。値域は核の定数の適格性で検査する。 -/
+-    | E_Literal {Δ C Γ Φ R p l} :
++    | E_Literal {ks opPrim Q Δ C Γ Φ R p l} :
+         ConstOK B l.toConst →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.literal l) l.toConst.type Eff.empty
+-    | E_NegInt {Δ C Γ Φ R p n} :
++    | E_NegInt {ks opPrim Q Δ C Γ Φ R p n} :
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.negInt n) (.base .integer) Eff.empty
+-    | E_NegFloat {Δ C Γ Φ R p x} :
++    | E_NegFloat {ks opPrim Q Δ C Γ Φ R p x} :
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.negFloat x) (.base .float) Eff.empty
+-    | E_NegDecimal {Δ C Γ Φ R p n scale} :
++    | E_NegDecimal {ks opPrim Q Δ C Γ Φ R p n scale} :
+         ConstOK B (.decimal (-n) scale) →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.negDecimal n scale) (.base .decimal) Eff.empty
+-    | E_NegInteger8 {Δ C Γ Φ R p n} : ConstOK B (.integer8 (-Int.ofNat n)) →
++    | E_NegInteger8 {ks opPrim Q Δ C Γ Φ R p n} : ConstOK B (.integer8 (-Int.ofNat n)) →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.negInteger8 n) (.base .integer8) Eff.empty
+-    | E_NegInteger16 {Δ C Γ Φ R p n} : ConstOK B (.integer16 (-Int.ofNat n)) →
++    | E_NegInteger16 {ks opPrim Q Δ C Γ Φ R p n} : ConstOK B (.integer16 (-Int.ofNat n)) →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.negInteger16 n) (.base .integer16) Eff.empty
+-    | E_NegInteger32 {Δ C Γ Φ R p n} : ConstOK B (.integer32 (-Int.ofNat n)) →
++    | E_NegInteger32 {ks opPrim Q Δ C Γ Φ R p n} : ConstOK B (.integer32 (-Int.ofNat n)) →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.negInteger32 n) (.base .integer32) Eff.empty
+-    | E_NegFloat32 {Δ C Γ Φ R p bits} :
++    | E_NegFloat32 {ks opPrim Q Δ C Γ Φ R p bits} :
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.negFloat32 bits) (.base .float32) Eff.empty
+-    | E_Unit {Δ C Γ Φ R p} : HasTypeQ D B ks opPrim Q Δ C Γ Φ R p .unit (.base .unit) Eff.empty
+-    | E_Block {Δ C Γ Φ R p body a ε} :
++    | E_Unit {ks opPrim Q Δ C Γ Φ R p} : HasTypeQ D B ks opPrim Q Δ C Γ Φ R p .unit (.base .unit) Eff.empty
++    | E_Block {ks opPrim Q Δ C Γ Φ R p body a ε} :
+         HasBlockQ D B ks opPrim Q Δ C Γ Φ R p body a ε →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.block body) a ε
+-    | E_Paren {Δ C Γ Φ R p e a ε} :
++    | E_Paren {ks opPrim Q Δ C Γ Φ R p e a ε} :
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p e a ε → HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.paren e) a ε
+     /-- 01-05「レコード」: 評価は書いた順、型は各宣言の位置。 -/
+-    | E_Record {Δ C Γ Φ R p c cd ts positions args as ε} :
++    | E_Record {ks opPrim Q Δ C Γ Φ R p c cd ts positions args as ε} :
+         D.cons c = some cd → ts.length = cd.ntys →
+         TypeArgsKinded D.core C ts (List.replicate cd.ntys .value) → (∀ t ∈ cd.args, t.WF 0 cd.ntys 0) → (∀ t ∈ cd.args, t.RangesScoped 0) →
+         Ty.AnnotationR D.core ks C Γ (.data cd.data ts) →
+@@ -396,7 +399,7 @@ mutual
+           (cd.args.map (Ty.subst (shiftTs as.length ts) [])) →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.record c ts positions args) (.data cd.data ts) ε
+     /-- 01-05「レコード」: 型引数を base と共通にし、位置の重複と範囲外を排除する。 -/
+-    | E_RecordUpdate {Δ C Γ Φ R p c cd ts n positions base args as δ ε} : PatternRangesClosed D.core →
++    | E_RecordUpdate {ks opPrim Q Δ C Γ Φ R p c cd ts n positions base args as δ ε} : PatternRangesClosed D.core →
+         D.cons c = some cd → ts.length = cd.ntys → n = cd.args.length → positions.length = as.length →
+         Ty.AnnotationR D.core ks C Γ (.data cd.data ts) →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other base (.data cd.data ts) ε →
+@@ -413,7 +416,7 @@ mutual
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.recordUpdate c ts n positions base args) (.data cd.data ts) ε
+     /-- 01-05「レコード」の欄の依存: 欄の篩を record 全体の篩へ写した型で構築する。束縛した欄の値から作る
+     構成子の項について全体の篩が導けることを求める。 -/
+-    | E_RecordRefined {Δ C Γ Φ R p c cd rd ts positions args as ε} :
++    | E_RecordRefined {ks opPrim Q Δ C Γ Φ R p c cd rd ts positions args as ε} :
+         D.records c = some rd → D.cons c = some cd → ts.length = cd.ntys →
+         TypeArgsKinded D.core C ts (List.replicate cd.ntys .value) → (∀ t ∈ cd.args, t.WF 0 cd.ntys 0) → (∀ t ∈ cd.args, t.RangesScoped 0) →
+         Ty.AnnotationR D.core ks C Γ (.refined (.data cd.data ts) (rd.refinement c)) →
+@@ -426,7 +429,7 @@ mutual
+             (.dataValue c (Val.toTermSlots (recordFields positions.length positions (boundVars as.length) (.const .unit))))) →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.record c ts positions args) (.refined (.data cd.data ts) (rd.refinement c)) ε
+     /-- 同じ欄の依存を持つ record の更新。書き換えた後の構成子の項について全体の篩が導けることを求める。 -/
+-    | E_RecordUpdateRefined {Δ C Γ Φ R p c cd rd ts n positions base args as δ ε} : PatternRangesClosed D.core →
++    | E_RecordUpdateRefined {ks opPrim Q Δ C Γ Φ R p c cd rd ts n positions base args as δ ε} : PatternRangesClosed D.core →
+         D.records c = some rd → D.cons c = some cd → ts.length = cd.ntys → n = cd.args.length →
+         positions.length = as.length →
+         Ty.AnnotationR D.core ks C Γ (.refined (.data cd.data ts) (rd.refinement c)) →
+@@ -448,7 +451,7 @@ mutual
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.recordUpdate c ts n positions base args)
+           (.refined (.data cd.data ts) (rd.refinement c)) ε
+     /-- 01-12「呼び出し」: 構成子の呼び出し。 -/
+-    | E_ConCall {Δ C Γ Φ R p c cd ts args as ε} :
++    | E_ConCall {ks opPrim Q Δ C Γ Φ R p c cd ts args as ε} :
+         D.cons c = some cd → ts.length = cd.ntys →
+         TypeArgsKinded D.core C ts (List.replicate cd.ntys .value) → (∀ t ∈ cd.args, t.WF 0 cd.ntys 0) → (∀ t ∈ cd.args, t.RangesScoped 0) →
+         Ty.AnnotationR D.core ks C Γ (.data cd.data ts) →
+@@ -457,7 +460,7 @@ mutual
+           (cd.args.map (Ty.subst (shiftTs as.length ts) [])) →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.conCall c ts args) (.data cd.data ts) ε
+     /-- 01-12「呼び出し」: 直接の頭の呼び出し。頭は束縛せず、引数を書いた順に束縛してから宣言の位置順に渡す。 -/
+-    | E_CallDirect {Δ C Γ Φ R p f labels positions args t ds as r e b ε} :
++    | E_CallDirect {ks opPrim Q Δ C Γ Φ R p f labels positions args t ds as r e b ε} :
+         CallHeadTy D B ks Q C Γ f t ds →
+         CallOk ((t.names).drop ds.length) (telBinders t - ds.length) false labels positions →
+         HasTypesQ D B ks opPrim Q Δ C Γ Φ R args as ε →
+@@ -470,7 +473,7 @@ mutual
+         Ty.AnnotationR D.core ks C Γ b →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.call f labels positions args) b ε
+     /-- 値として観測できる判定の引数を、元の値の文脈のまま内部の組込みへ渡す。穴のない形は内部の呼出しの符号化である。 -/
+-    | E_PredicateCall {Δ C Γ Φ R p name ts es xs target v t r ec b ε} :
++    | E_PredicateCall {ks opPrim Q Δ C Γ Φ R p name ts es xs target v t r ec b ε} :
+         CallHeadTy D B ks Q C Γ (.primName name ts es xs) t [] →
+         target.valueOf? = some v →
+         ValsTel D B ks C Γ 0 Γ Φ [v] t r ec →
+@@ -478,7 +481,7 @@ mutual
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p
+           (.partialCall (.primName name ts es xs) [] (.expr none 0 target .nil) b ε) b ε
+     /-- 欄の判定の内部呼出し。元の取り出しの式を同じ契約で検査し、実行時には受け手の値を内部行へ直接渡す。 -/
+-    | E_PredicateProject {Δ C Γ Φ R p name ts es xs root v source input t r ec b ε} :
++    | E_PredicateProject {ks opPrim Q Δ C Γ Φ R p name ts es xs root v source input t r ec b ε} :
+         CallHeadTy D B ks Q C Γ (.primName name ts es xs) t [] →
+         root.valueOf? = some v →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other source input Eff.empty →
+@@ -487,7 +490,7 @@ mutual
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p
+           (.partialCall (.primName name ts es xs) [] (.expr none 0 root (.expr none 1 source .nil)) b ε) b ε
+     /-- 01-12「外部の型と関数」: 外部関数の直接の呼出し。引数を書いた順に束縛してから宣言の位置順に渡す。 -/
+-    | E_CallExternal {Δ C Γ Φ R p f d ts labels positions args as r e b ε} :
++    | E_CallExternal {ks opPrim Q Δ C Γ Φ R p f d ts labels positions args as r e b ε} :
+         D.core.externalFunction f = some d → d.parameters.RangesScoped 0 → ExternalAdmits D.core B ks C d ts →
+         CallOk (d.parameters.names) (telBinders d.parameters) false labels positions →
+         HasTypesQ D B ks opPrim Q Δ C Γ Φ R args as ε →
+@@ -499,7 +502,7 @@ mutual
+         Ty.AnnotationR D.core ks C Γ b →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.call (.externalName f ts) labels positions args) b ε
+     /-- 01-12「呼び出し」: そのほかの呼び出し。呼ぶ値を先に束縛する。 -/
+-    | E_Call {Δ C Γ Φ R p f labels positions args t as r e b ε} :
++    | E_Call {ks opPrim Q Δ C Γ Φ R p f labels positions args t as r e b ε} :
+         directCallee f = none →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other f (.dependentFn t) ε →
+         CallOk t.names (telBinders t) false labels positions →
+@@ -514,7 +517,7 @@ mutual
+         Ty.AnnotationR D.core ks C Γ b →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.call f labels positions args) b ε
+     /-- 01-02「パイプ」: 左辺を先に束縛し、構成子の最初の欄に渡す。 -/
+-    | E_PipeConCall {Δ C Γ Φ R p lhs c cd ts args tl as ε} :
++    | E_PipeConCall {ks opPrim Q Δ C Γ Φ R p lhs c cd ts args tl as ε} :
+         D.cons c = some cd → ts.length = cd.ntys →
+         TypeArgsKinded D.core C ts (List.replicate cd.ntys .value) → (∀ t ∈ cd.args, t.WF 0 cd.ntys 0) → (∀ t ∈ cd.args, t.RangesScoped 0) →
+         Ty.AnnotationR D.core ks C Γ (.data cd.data ts) →
+@@ -524,7 +527,7 @@ mutual
+           (.var as.length :: boundVars as.length) (cd.args.map (Ty.subst (shiftTs (as.length + 1) ts) [])) →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.pipe lhs (.conCall c ts args)) (.data cd.data ts) ε
+     /-- 同規則の裸の構成子名: 左辺を一引数の構成子に渡す。 -/
+-    | E_PipeConValue {Δ C Γ Φ R p lhs c cd ts names ps tl ε} :
++    | E_PipeConValue {ks opPrim Q Δ C Γ Φ R p lhs c cd ts names ps tl ε} :
+         D.cons c = some cd → ts.length = cd.ntys →
+         TypeArgsKinded D.core C ts (List.replicate cd.ntys .value) → (∀ t ∈ cd.args, t.WF 0 cd.ntys 0) → (∀ t ∈ cd.args, t.RangesScoped 0) →
+         Ty.AnnotationR D.core ks C Γ (.data cd.data ts) →
+@@ -532,7 +535,7 @@ mutual
+         ValsTys D B ks C Γ 1 (bindParams Γ [tl]) (liftMany 1 Φ) [.var 0] (cd.args.map (Ty.subst (shiftTs 1 ts) [])) →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.pipe lhs (.conValue c ts names ps)) (.data cd.data ts) ε
+     /-- 同規則の直接の頭の呼出し。左辺を位置 0 に挿入し、残る引数を書いた順に束縛する。 -/
+-    | E_PipeCallDirect {Δ C Γ Φ R p lhs f labels positions args tl t ds as r e b ε} :
++    | E_PipeCallDirect {ks opPrim Q Δ C Γ Φ R p lhs f labels positions args tl t ds as r e b ε} :
+         CallHeadTy D B ks Q C Γ f t ds →
+         CallOk ((t.names).drop ds.length) (telBinders t - ds.length) true labels positions →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other lhs tl ε →
+@@ -546,7 +549,7 @@ mutual
+         Ty.AnnotationR D.core ks C Γ b →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.pipe lhs (.call f labels positions args)) b ε
+     /-- 同規則のそのほかの呼出し。左辺、呼ぶ値、引数の順に束縛する。 -/
+-    | E_PipeCall {Δ C Γ Φ R p lhs f labels positions args tl t as r e b ε} :
++    | E_PipeCall {ks opPrim Q Δ C Γ Φ R p lhs f labels positions args tl t as r e b ε} :
+         directCallee f = none →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other lhs tl ε →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other f (.dependentFn t) ε →
+@@ -562,7 +565,7 @@ mutual
+         Ty.AnnotationR D.core ks C Γ b →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.pipe lhs (.call f labels positions args)) b ε
+     /-- 同規則 2 の直接の頭: 左辺だけを渡す。 -/
+-    | E_PipeApplyDirect {Δ C Γ Φ R p lhs rhs tl t ds r e b ε} :
++    | E_PipeApplyDirect {ks opPrim Q Δ C Γ Φ R p lhs rhs tl t ds r e b ε} :
+         rhs.PipeValue → CallHeadTy D B ks Q C Γ rhs t ds →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other lhs tl ε →
+         ValsTel D B ks C Γ 1 (bindParams Γ [tl]) (liftMany 1 Φ)
+@@ -572,7 +575,7 @@ mutual
+         Ty.AnnotationR D.core ks C Γ b →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.pipe lhs rhs) b ε
+     /-- 同規則 2: 呼ぶ値を左辺の後に束縛して、左辺だけを渡す。 -/
+-    | E_PipeApply {Δ C Γ Φ R p lhs rhs tl t r e b ε} :
++    | E_PipeApply {ks opPrim Q Δ C Γ Φ R p lhs rhs tl t r e b ε} :
+         rhs.PipeValue → directCallee rhs = none →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other lhs tl ε →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other rhs (.dependentFn t) ε →
+@@ -583,7 +586,7 @@ mutual
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.pipe lhs rhs) b ε
+     /-- 01-12「表層からの脱糖」の前段: 直接の頭の部分適用 f(a1,…,_,…,an)。穴を引数とするラムダを作り、本体で固定の式を
+     書いた順に束縛してから頭を宣言の位置順に呼ぶ。固定の式はラムダの本体の中で、継続を隠した元の文脈で型付ける。 -/
+-    | E_PartialCallDirect {Δ C Γ Φ R p f names args r ε t ds as r' e'} :
++    | E_PartialCallDirect {ks opPrim Q Δ C Γ Φ R p f names args r ε t ds as r' e'} :
+         args.holeTypes ≠ [] → CallHeadTy D B ks Q C Γ f t ds →
+         CallOk ((t.names).drop ds.length) (telBinders t - ds.length) false args.labels args.positions →
+         NamesWF (args.holeNames names) args.holeTypes →
+@@ -604,7 +607,7 @@ mutual
+           (.partialCall f names args (r.shiftV args.holeTypes.length 0) (Eff.shiftV args.holeTypes.length 0 ε))
+           (.fn (args.holeNames names) args.holeTypes r ε) Eff.empty
+     /-- 同前段: 値の部分適用。呼ぶ値をラムダの本体で先に一度だけ評価する。 -/
+-    | E_PartialCall {Δ C Γ Φ R p f names args r ε t as r' e'} :
++    | E_PartialCall {ks opPrim Q Δ C Γ Φ R p f names args r ε t as r' e'} :
+         directCallee f = none → args.holeTypes ≠ [] →
+         HasTypeQ D B ks opPrim Q [] C (hideConts Γ) Φ (some r) .other f (.dependentFn t) ε →
+         CallOk t.names (telBinders t) false args.labels args.positions →
+@@ -630,7 +633,7 @@ mutual
+           (.fn (args.holeNames names) args.holeTypes r ε) Eff.empty
+     /-- 同前段: 結果型か効果が穴の値を参照する直接の頭の部分適用。穴を引数とし、結果を穴の束縛の下で読む依存する
+     ラムダを作る。固定の式は戻り値型を持たない継続を隠した元の文脈で型付け、その効果は結果の効果に被覆される。 -/
+-    | E_PartialCallDirectDep {Δ C Γ Φ R p f names args ret eff εf t ds as r' e'} :
++    | E_PartialCallDirectDep {ks opPrim Q Δ C Γ Φ R p f names args ret eff εf t ds as r' e'} :
+         args.holeTypes ≠ [] → CallHeadTy D B ks Q C Γ f t ds →
+         CallOk ((t.names).drop ds.length) (telBinders t - ds.length) false args.labels args.positions →
+         NamesWF (args.holeNames names) args.holeTypes →
+@@ -654,7 +657,7 @@ mutual
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.partialCall f names args ret eff)
+           (.dependentFn (holeTel (args.holeNames names) args.holeTypes 0 ret eff)) Eff.empty
+     /-- 同前段: 結果型か効果が穴の値を参照する値の部分適用。 -/
+-    | E_PartialCallDep {Δ C Γ Φ R p f names args ret eff εf t as r' e'} :
++    | E_PartialCallDep {ks opPrim Q Δ C Γ Φ R p f names args ret eff εf t as r' e'} :
+         directCallee f = none → args.holeTypes ≠ [] →
+         HasTypeQ D B ks opPrim Q [] C (hideConts Γ) Φ none .other f (.dependentFn t) εf →
+         CallOk t.names (telBinders t) false args.labels args.positions →
+@@ -681,7 +684,7 @@ mutual
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.partialCall f names args ret eff)
+           (.dependentFn (holeTel (args.holeNames names) args.holeTypes 0 ret eff)) Eff.empty
+     /-- 同前段: 構成子の部分適用 T.C(a1,…,_,…,an)。実引数は位置の順に構成子へ渡す。 -/
+-    | E_PartialCon {Δ C Γ Φ R p c cd ts args r ε as} :
++    | E_PartialCon {ks opPrim Q Δ C Γ Φ R p c cd ts args r ε as} :
+         D.cons c = some cd → ts.length = cd.ntys → args.holeTypes ≠ [] → args.ConstructorOk cd.args.length →
+         NamesWF (args.holeNames (positionalNames args.positions.length)) args.holeTypes →
+         TypeArgsKinded D.core C ts (List.replicate cd.ntys .value) → (∀ t ∈ cd.args, t.WF 0 cd.ntys 0) → (∀ t ∈ cd.args, t.RangesScoped 0) →
+@@ -699,7 +702,7 @@ mutual
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.partialCon c ts args)
+           (.fn (args.holeNames (positionalNames args.positions.length)) args.holeTypes r ε) Eff.empty
+     /-- 01-12「演算子」: e1 ⊕ e2。表の組み込みの関数を二つの束縛した値で呼ぶ。 -/
+-    | E_Binary {Δ C Γ Φ R p o t b s ts lhs rhs r e a ε} :
++    | E_Binary {ks opPrim Q Δ C Γ Φ R p o t b s ts lhs rhs r e a ε} :
+         (Operator.binary o).allowed t = true →
+         opPrim (.binary o) t = some (b, ts) → ts = (Operator.binary o).typeArgs t →
+         CallHeadTy D B ks Q C Γ (.primName b ts [] []) s [] →
+@@ -710,7 +713,7 @@ mutual
+         Ty.AnnotationR D.core ks C Γ a →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.binary o t lhs rhs) a ε
+     /-- 01-12「演算子」: -e。 -/
+-    | E_Neg {Δ C Γ Φ R p t b s ts e0 r e ε} :
++    | E_Neg {ks opPrim Q Δ C Γ Φ R p t b s ts e0 r e ε} :
+         Operator.neg.allowed t = true → opPrim .neg t = some (b, ts) → ts = [] →
+         CallHeadTy D B ks Q C Γ (.primName b ts [] []) s [] →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e0 t ε →
+@@ -720,32 +723,32 @@ mutual
+         Ty.AnnotationR D.core ks C Γ t →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.neg t e0) t ε
+     /-- 01-12「演算子」: not e。 -/
+-    | E_Not {Δ C Γ Φ R p e a ε} :
++    | E_Not {ks opPrim Q Δ C Γ Φ R p e a ε} :
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e a ε →
+         Ordinary a → Ty.LeQ D.core (Γ.extend a) (Φ.map Pred.lift) (a.shiftV 1 0) (.base .boolean) →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.not e) (.base .boolean) ε
+     /-- 01-12「演算子」: e1 and e2。右辺は左辺が真である事実の下で型付けてよい。 -/
+-    | E_And {Δ C Γ Φ R p lhs rhs a Φr ε} :
++    | E_And {ks opPrim Q Δ C Γ Φ R p lhs rhs a Φr ε} :
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other lhs a ε →
+         Ordinary a → Ty.LeQ D.core (Γ.extend a) (Φ.map Pred.lift) (a.shiftV 1 0) (.base .boolean) →
+         (∀ q ∈ Φr, Entails ((Γ.extend a).facts ++ boolCond (.var 0) true :: Φ.map Pred.lift) (q.shiftV 1 0)) →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φr R p rhs (.base .boolean) ε →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.and lhs rhs) (.base .boolean) ε
+     /-- 01-12「演算子」: e1 or e2。右辺は左辺が偽である事実の下で型付けてよい。 -/
+-    | E_Or {Δ C Γ Φ R p lhs rhs a Φr ε} :
++    | E_Or {ks opPrim Q Δ C Γ Φ R p lhs rhs a Φr ε} :
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other lhs a ε →
+         Ordinary a → Ty.LeQ D.core (Γ.extend a) (Φ.map Pred.lift) (a.shiftV 1 0) (.base .boolean) →
+         (∀ q ∈ Φr, Entails ((Γ.extend a).facts ++ boolCond (.var 0) false :: Φ.map Pred.lift) (q.shiftV 1 0)) →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φr R p rhs (.base .boolean) ε →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.or lhs rhs) (.base .boolean) ε
+     /-- 01-12「リスト、ラムダ、条件分岐、match」: [e1,…,en]。 -/
+-    | E_List {Δ C Γ Φ R p a es as ε} :
++    | E_List {ks opPrim Q Δ C Γ Φ R p a es as ε} :
+         Ty.AnnotationR D.core ks C Γ a → HasTypesQ D B ks opPrim Q Δ C Γ Φ R es as ε →
+         ValsTys D B ks C Γ as.length (bindParams Γ as) (liftMany as.length Φ) (boundVars as.length)
+           (List.replicate as.length (a.shiftV as.length 0)) →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.list a es) (.list a) ε
+     /-- 同節の篩の導入: 要素を束縛した後のリストの値の項について篩が事実から導けるとき、篩付きのリストの型を持つ。 -/
+-    | E_ListRefined {Δ C Γ Φ R p a es as q ε} :
++    | E_ListRefined {ks opPrim Q Δ C Γ Φ R p a es as q ε} :
+         Ty.AnnotationR D.core ks C Γ (.refined (.list a) q) → HasTypesQ D B ks opPrim Q Δ C Γ Φ R es as ε →
+         ValsTys D B ks C Γ as.length (bindParams Γ as) (liftMany as.length Φ) (boundVars as.length)
+           (List.replicate as.length (a.shiftV as.length 0)) →
+@@ -753,7 +756,7 @@ mutual
+           ((liftRef as.length q).open (.listValue (Val.toTermSlots (boundVars as.length)))) →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.list a es) (.refined (.list a) q) ε
+     /-- 01-12「リストの展開」: 前の要素・展開の式・後の要素を書いた順に束縛し、連結の頭で結果のリストを作る。 -/
+-    | E_ListSpread {Δ C Γ Φ R p a f before s after bs ts as t ds ε} :
++    | E_ListSpread {ks opPrim Q Δ C Γ Φ R p a f before s after bs ts as t ds ε} :
+         CallHeadTy D B ks Q C Γ f t ds → Ty.AnnotationR D.core ks C Γ (.list a) →
+         HasTypesQ D B ks opPrim Q Δ C Γ Φ R before bs ε → HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other s ts ε →
+         HasTypesQ D B ks opPrim Q Δ C Γ Φ R after as ε →
+@@ -763,20 +766,20 @@ mutual
+           ((Ty.list a).shiftV (bs.length + (as.length + 1)) 0) (Eff.shiftV (bs.length + (as.length + 1)) 0 ε) →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.listSpread a f before s after) (.list a) ε
+     /-- 01-12「文字列補間」: 式を書いた順に束縛し、変換の結果を束縛してから部分を左から連結する。 -/
+-    | E_Interpolation {Δ C Γ Φ R p parts es fs as ε} :
++    | E_Interpolation {ks opPrim Q Δ C Γ Φ R p parts es fs as ε} :
+         InterpPart.Allowed parts → as = InterpPart.exprTypes parts →
+         HasTypesQ D B ks opPrim Q Δ C Γ Φ R es as ε →
+         InterpTy D B ks Q C Γ opPrim as.length (bindParams Γ as) (liftMany as.length Φ) parts (boundVars as.length) fs []
+           (Eff.shiftV as.length 0 ε) →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.interpolation parts es fs) (.base .string) ε
+     /-- 01-12 同節: lambda(x̄) B。引数は外側の文脈の型を持つ。 -/
+-    | E_Lam {Δ C Γ Φ R p names ps r ε body} :
++    | E_Lam {ks opPrim Q Δ C Γ Φ R p names ps r ε body} :
+         NamesWF names ps → Ty.AnnotationR D.core ks C Γ (.fn names ps r ε) →
+         HasBlockQ D B ks opPrim Q [] C (bindParams (hideConts Γ) ps) (liftMany ps.length Φ)
+           (some (r.shiftV ps.length 0)) .tail body (r.shiftV ps.length 0) (Eff.shiftV ps.length 0 ε) →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.lam names ps r ε body) (.fn names ps r ε) Eff.empty
+     /-- 01-12 同節: if e then B1 else B2。各枝は条件の真偽から導ける事実の下で型付けてよい。 -/
+-    | E_If {Δ C Γ Φ R p cond yes no a b Φy Φn ε} :
++    | E_If {ks opPrim Q Δ C Γ Φ R p cond yes no a b Φy Φn ε} :
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other cond a ε →
+         Ordinary a → Ty.LeQ D.core (Γ.extend a) (Φ.map Pred.lift) (a.shiftV 1 0) (.base .boolean) →
+         (∀ q ∈ Φy, Entails ((Γ.extend a).facts ++ boolCond (.var 0) true :: Φ.map Pred.lift) (q.shiftV 1 0)) →
+@@ -785,7 +788,7 @@ mutual
+         Ty.Declared D.core C Γ b →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.ite cond yes no) b ε
+     /-- 01-12 同節: else if。 -/
+-    | E_ElseIf {Δ C Γ Φ R p cond yes no a b Φy Φn ε} :
++    | E_ElseIf {ks opPrim Q Δ C Γ Φ R p cond yes no a b Φy Φn ε} :
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other cond a ε →
+         Ordinary a → Ty.LeQ D.core (Γ.extend a) (Φ.map Pred.lift) (a.shiftV 1 0) (.base .boolean) →
+         (∀ q ∈ Φy, Entails ((Γ.extend a).facts ++ boolCond (.var 0) true :: Φ.map Pred.lift) (q.shiftV 1 0)) →
+@@ -794,14 +797,14 @@ mutual
+         Ty.Declared D.core C Γ b →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.elseIf cond yes no) b ε
+     /-- 01-12 同節: else なし。 -/
+-    | E_IfOnly {Δ C Γ Φ R p cond yes a Φy ε} :
++    | E_IfOnly {ks opPrim Q Δ C Γ Φ R p cond yes a Φy ε} :
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other cond a ε →
+         Ordinary a → Ty.LeQ D.core (Γ.extend a) (Φ.map Pred.lift) (a.shiftV 1 0) (.base .boolean) →
+         (∀ q ∈ Φy, Entails ((Γ.extend a).facts ++ boolCond (.var 0) true :: Φ.map Pred.lift) (q.shiftV 1 0)) →
+         HasBlockQ D B ks opPrim Q Δ C Γ Φy R p yes (.base .unit) ε →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.ifOnly cond yes) (.base .unit) ε
+     /-- 01-05「match の意味」「網羅性の検査」。照合する値を束縛した文脈の外で各腕を型付ける。 -/
+-    | E_Match {Δ C Γ Φ R p e arms a b ε} : PatternRangesClosed D.core →
++    | E_Match {ks opPrim Q Δ C Γ Φ R p e arms a b ε} : PatternRangesClosed D.core →
+         arms ≠ .nil → Ordinary a →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e a ε →
+         HasArmsQ D B ks opPrim Q (localExtend 1 Δ) C (Γ.extend a) (Φ.map Pred.lift) (R.map (Ty.shiftV 1 0)) p arms
+@@ -810,15 +813,15 @@ mutual
+         Ty.AnnotationR D.core ks C Γ a → Ty.AnnotationR D.core ks C Γ b →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.matchE b e arms) b ε
+     /-- 01-12「return」: 末尾位置。 -/
+-    | E_ReturnTail {Δ C Γ Φ r a e ε} :
++    | E_ReturnTail {ks opPrim Q Δ C Γ Φ r a e ε} :
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ (some r) .tail e r ε →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ (some r) .tail (.returnE a e) r ε
+     /-- 01-12「return」: 末尾でない位置。任意の結果型。 -/
+-    | E_ReturnOther {Δ C Γ Φ r a e ε} :
++    | E_ReturnOther {ks opPrim Q Δ C Γ Φ r a e ε} :
+         Ty.AnnotationR D.core ks C Γ a → Ordinary r → HasTypeQ D B ks opPrim Q Δ C Γ Φ (some r) .other e r ε →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ (some r) .other (.returnE a e) a ε
+     /-- 01-12「関数の境界と escape」: Result の try。照合の二つの腕のパターンの型付けを前提に持つ。 -/
+-    | E_TryResult {Δ C Γ Φ R p ok err d cde e t u e' t1 e1 ε} : PatternRangesClosed D.core →
++    | E_TryResult {ks opPrim Q Δ C Γ Φ R p ok err d cde e t u e' t1 e1 ε} : PatternRangesClosed D.core →
+         D.cons err = some cde → cde.ntys = 2 → cde.args = [.tvar 1] →
+         cde.data = d → R = some (.data d [u, e']) →
+         TypeArgsKinded D.core C [u, e'] [.value, .value] → Ty.AnnotationR D.core ks C Γ (.data d [u, e']) →
+@@ -829,7 +832,7 @@ mutual
+         Exhaustive D.core (.data d [t, e']) [.con ok [.var], .con err [.var]] →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.tryResult [u, e'] ok err e) t ε
+     /-- 同節: Option の try。 -/
+-    | E_TryOption {Δ C Γ Φ R p someCon noneCon d cdn e t u t1 ε} : PatternRangesClosed D.core →
++    | E_TryOption {ks opPrim Q Δ C Γ Φ R p someCon noneCon d cdn e t u t1 ε} : PatternRangesClosed D.core →
+         D.cons noneCon = some cdn → cdn.ntys = 1 → cdn.args = [] →
+         cdn.data = d → R = some (.data d [u]) →
+         TypeArgsKinded D.core C [u] [.value] → Ty.AnnotationR D.core ks C Γ (.data d [u]) →
+@@ -841,7 +844,7 @@ mutual
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.tryOption [u] someCon noneCon e) t ε
+     /-- 01-12「die のモデル」: Result の or die。失敗側は誤りの値を表示のメソッドで String にし、終了の組み込みの
+     関数を 1 で呼ぶ。表示は照合の束縛の下、終了はさらに原因の束縛の下で型付ける。 -/
+-    | E_TryResultDie {Δ C Γ Φ R p ok err d e t et t1 e1 ε dict showMethod exit ts rs es' tx r ex} : PatternRangesClosed D.core →
++    | E_TryResultDie {ks opPrim Q Δ C Γ Φ R p ok err d e t et t1 e1 ε dict showMethod exit ts rs es' tx r ex} : PatternRangesClosed D.core →
+         Ty.AnnotationR D.core ks C Γ (.data d [t, et]) → Ordinary t1 →
+         PatTy D.core (.con ok [.var]) (.data d [t, et]) [t1] → t1.norm = t.norm →
+         PatTy D.core (.con err [.var]) (.data d [t, et]) [e1] →
+@@ -858,7 +861,7 @@ mutual
+         Eff.Covers (bindParams Γ [.data d [t, et], e1, .base .string]) (liftMany 3 Φ) (Eff.shiftV 3 0 ε) ex →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.tryResultDie t ok err dict showMethod exit e none) t ε
+     /-- 同規則の説明付き。説明は継続を隠した元の文脈で、戻り値型を持たない純粋な String として型付ける。 -/
+-    | E_TryResultDieMessage {Δ C Γ Φ R p ok err d e t et t1 e1 ε dict showMethod exit ts rs es' tx r ex m} : PatternRangesClosed D.core →
++    | E_TryResultDieMessage {ks opPrim Q Δ C Γ Φ R p ok err d e t et t1 e1 ε dict showMethod exit ts rs es' tx r ex m} : PatternRangesClosed D.core →
+         Ty.AnnotationR D.core ks C Γ (.data d [t, et]) → Ordinary t1 →
+         PatTy D.core (.con ok [.var]) (.data d [t, et]) [t1] → t1.norm = t.norm →
+         PatTy D.core (.con err [.var]) (.data d [t, et]) [e1] →
+@@ -879,7 +882,7 @@ mutual
+           (Eff.shiftV 4 0 ε) ex →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.tryResultDie t ok err dict showMethod exit e (some m)) t ε
+     /-- 同節: Option の or die。原因は固定の String である。 -/
+-    | E_TryOptionDie {Δ C Γ Φ R p someCon noneCon d e t t1 ε exit tx r ex} : PatternRangesClosed D.core →
++    | E_TryOptionDie {ks opPrim Q Δ C Γ Φ R p someCon noneCon d e t t1 ε exit tx r ex} : PatternRangesClosed D.core →
+         Ty.AnnotationR D.core ks C Γ (.data d [t]) → Ordinary t1 →
+         PatTy D.core (.con someCon [.var]) (.data d [t]) [t1] → t1.norm = t.norm →
+         PatTy D.core (.con noneCon []) (.data d [t]) [] →
+@@ -892,7 +895,7 @@ mutual
+         Eff.Covers (bindParams Γ [.data d [t], .base .string]) (liftMany 2 Φ) (Eff.shiftV 2 0 ε) ex →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.tryOptionDie t someCon noneCon exit e none) t ε
+     /-- 同規則の説明付き。 -/
+-    | E_TryOptionDieMessage {Δ C Γ Φ R p someCon noneCon d e t t1 ε exit tx r ex m} : PatternRangesClosed D.core →
++    | E_TryOptionDieMessage {ks opPrim Q Δ C Γ Φ R p someCon noneCon d e t t1 ε exit tx r ex m} : PatternRangesClosed D.core →
+         Ty.AnnotationR D.core ks C Γ (.data d [t]) → Ordinary t1 →
+         PatTy D.core (.con someCon [.var]) (.data d [t]) [t1] → t1.norm = t.norm →
+         PatTy D.core (.con noneCon []) (.data d [t]) [] →
+@@ -906,7 +909,7 @@ mutual
+         Eff.Covers (bindParams Γ [.data d [t], .base .string, .base .string]) (liftMany 3 Φ) (Eff.shiftV 3 0 ε) ex →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.tryOptionDie t someCon noneCon exit e (some m)) t ε
+     /-- 01-10「with の構文」: 本体は束縛の下で型付け、効果は State を含む。 -/
+-    | E_With {Δ C Γ Φ R p o e body a ε} :
++    | E_With {ks opPrim Q Δ C Γ Φ R p o e body a ε} :
+         B.isResource o = true → HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e (.opaque o (.fixed .top)) ε →
+         HasBlockQ D B ks opPrim Q (localExtend 1 Δ) C (Γ.extend (.opaque o (.fixed .top))) (Φ.map Pred.lift)
+           (R.map (Ty.shiftV 1 0)) .other body (a.shiftV 1 0) (Eff.shiftV 1 0 ε) →
+@@ -914,58 +917,62 @@ mutual
+         Ty.Declared D.core C Γ a →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.withE o e body) a ε
+     /-- 01-06「明示遅延の型」: 純粋な本体。 -/
+-    | E_Lazy {Δ C Γ Φ R p body a} :
++    | E_Lazy {ks opPrim Q Δ C Γ Φ R p body a} :
+         HasBlockQ D B ks opPrim Q [] C (hideConts Γ) Φ none .other body a Eff.empty →
+         Ty.AnnotationR D.core ks C Γ a →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.lazyE body) (.lazy a) Eff.empty
+     /-- 01-12「ハンドラ」: C-Handle の宣言的な形。 -/
+-    | E_Handle {Δ C Γ Φ R p body cs t εbody ε} :
++    | E_Handle {ks opPrim Q Δ C Γ Φ R p body cs t εbody ε} :
+         HasBlockQ D B ks opPrim Q Δ C Γ Φ R .other body t εbody →
+         Eff.Sub εbody (Eff.union ε (handled D.core B cs.skeleton)) →
+         HasClausesQ D B ks opPrim Q Δ C Γ Φ R εbody cs t ε →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.handleE body cs) t ε
+     /-- 同節: C-Resume。 -/
+-    | E_Resume {Δ C Γ Φ R p k e b t ε} :
++    | E_Resume {ks opPrim Q Δ C Γ Φ R p k e b t ε} :
+         Γ[k]? = some (some (.cont b t ε)) → Ordinary b → HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e b ε →
+         Ty.Declared D.core C Γ t →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.resume k e) t ε
+     /-- 01-06「エフェクトの包含」: 部分型と一原子の被覆で広げる。 -/
+-    | E_Sub {Δ C Γ Φ R p e a a' ε ε'} :
++    | E_Sub {ks opPrim Q Δ C Γ Φ R p e a a' ε ε'} :
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p e a ε → Ty.LeQ D.core Γ Φ a a' → Eff.Covers Γ Φ ε' ε →
+         Ty.AnnotationR D.core ks C Γ a' →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p e a' ε'
+ 
+-  inductive HasTypesQ (D : Declarations) (B : Builtins) (ks : List Scope.Domain.Kind) (opPrim : OpPrim) (Q : NoFailCtx) :
++  inductive HasTypesQ (D : Declarations) (B : Builtins) :
++      (ks : List Scope.Domain.Kind) → (opPrim : OpPrim) → (Q : NoFailCtx) →
+       BuilderCtx → TypeCtx → Ctx → List Pred → Option Ty → Exprs → List Ty → Eff → Prop
+-    | nil {Δ C Γ Φ R ε} : HasTypesQ D B ks opPrim Q Δ C Γ Φ R .nil [] ε
+-    | cons {Δ C Γ Φ R e es a as ε} :
++    | nil {ks opPrim Q Δ C Γ Φ R ε} : HasTypesQ D B ks opPrim Q Δ C Γ Φ R .nil [] ε
++    | cons {ks opPrim Q Δ C Γ Φ R e es a as ε} :
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e a ε → HasTypesQ D B ks opPrim Q Δ C Γ Φ R es as ε →
+         HasTypesQ D B ks opPrim Q Δ C Γ Φ R (.cons e es) (a :: as) ε
+ 
+-  inductive HasEachQ (D : Declarations) (B : Builtins) (ks : List Scope.Domain.Kind) (opPrim : OpPrim) (Q : NoFailCtx) :
++  inductive HasEachQ (D : Declarations) (B : Builtins) :
++      (ks : List Scope.Domain.Kind) → (opPrim : OpPrim) → (Q : NoFailCtx) →
+       BuilderCtx → TypeCtx → Ctx → List Pred → Option Ty → Exprs → Ty → Eff → Prop
+-    | nil {Δ C Γ Φ R a ε} : HasEachQ D B ks opPrim Q Δ C Γ Φ R .nil a ε
+-    | cons {Δ C Γ Φ R e es a ε} :
++    | nil {ks opPrim Q Δ C Γ Φ R a ε} : HasEachQ D B ks opPrim Q Δ C Γ Φ R .nil a ε
++    | cons {ks opPrim Q Δ C Γ Φ R e es a ε} :
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e a ε → HasEachQ D B ks opPrim Q Δ C Γ Φ R es a ε →
+         HasEachQ D B ks opPrim Q Δ C Γ Φ R (.cons e es) a ε
+ 
+   /-- 穴を含む引数の固定の式を書いた順に型付ける。穴は型を持たず、ラムダの引数になる。 -/
+-  inductive HasFixedQ (D : Declarations) (B : Builtins) (ks : List Scope.Domain.Kind) (opPrim : OpPrim) (Q : NoFailCtx) :
++  inductive HasFixedQ (D : Declarations) (B : Builtins) :
++      (ks : List Scope.Domain.Kind) → (opPrim : OpPrim) → (Q : NoFailCtx) →
+       BuilderCtx → TypeCtx → Ctx → List Pred → Option Ty → HoleArgs → List Ty → Eff → Prop
+-    | nil {Δ C Γ Φ R ε} : HasFixedQ D B ks opPrim Q Δ C Γ Φ R .nil [] ε
+-    | expr {Δ C Γ Φ R label position e rest a as ε} :
++    | nil {ks opPrim Q Δ C Γ Φ R ε} : HasFixedQ D B ks opPrim Q Δ C Γ Φ R .nil [] ε
++    | expr {ks opPrim Q Δ C Γ Φ R label position e rest a as ε} :
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e a ε → HasFixedQ D B ks opPrim Q Δ C Γ Φ R rest as ε →
+         HasFixedQ D B ks opPrim Q Δ C Γ Φ R (.expr label position e rest) (a :: as) ε
+-    | hole {Δ C Γ Φ R label position t rest as ε} : HasFixedQ D B ks opPrim Q Δ C Γ Φ R rest as ε →
++    | hole {ks opPrim Q Δ C Γ Φ R label position t rest as ε} : HasFixedQ D B ks opPrim Q Δ C Γ Φ R rest as ε →
+         HasFixedQ D B ks opPrim Q Δ C Γ Φ R (.hole label position t rest) as ε
+ 
+   /-- 照合の分岐。腕の文脈 Γ の番号 0 は照合する値である。各腕の本体はパターンの束縛を加えた文脈で、照合の経路の
+   事実（この腕の選択肢が照合したこと）、束縛した欄と欄の観測の等号の事実、ガードが真であることの事実の下で型付ける。
+   後続の腕は、ガードのない腕の除外の事実を受け取る（核の腕の型付けと同じ事実）。 -/
+-  inductive HasArmsQ (D : Declarations) (B : Builtins) (ks : List Scope.Domain.Kind) (opPrim : OpPrim) (Q : NoFailCtx) :
++  inductive HasArmsQ (D : Declarations) (B : Builtins) :
++      (ks : List Scope.Domain.Kind) → (opPrim : OpPrim) → (Q : NoFailCtx) →
+       BuilderCtx → TypeCtx → Ctx → List Pred → Option Ty → Position → Arms → Ty → Ty → Eff → Prop
+-    | nil {Δ C Γ Φ R p a b ε} : HasArmsQ D B ks opPrim Q Δ C Γ Φ R p .nil a b ε
+-    | plain {Δ C Γ Φ R p alts body rest a b ε δ links} : PatternRangesClosed D.core →
++    | nil {ks opPrim Q Δ C Γ Φ R p a b ε} : HasArmsQ D B ks opPrim Q Δ C Γ Φ R p .nil a b ε
++    | plain {ks opPrim Q Δ C Γ Φ R p alts body rest a b ε δ links} : PatternRangesClosed D.core →
+         Alternative.Valid alts → AltsTy D.core (Alternative.toCoreList alts) a δ →
+         LinksValid (Alternative.toCoreList alts) δ.length links →
+         FactsWF D.core C (bindParams Γ δ) (fieldFacts δ.length (scrutObs Γ) links) →
+@@ -978,7 +985,7 @@ mutual
+         HasArmsQ D B ks opPrim Q Δ C Γ (pathFacts (scrutObs Γ) (excludedTests (Alternative.toCoreList alts)) ++ Φ) R p
+           rest a b ε →
+         HasArmsQ D B ks opPrim Q Δ C Γ Φ R p (.cons alts none body rest) a b ε
+-    | guarded {Δ C Γ Φ R p alts guard body rest a b ε δ links q} : PatternRangesClosed D.core →
++    | guarded {ks opPrim Q Δ C Γ Φ R p alts guard body rest a b ε δ links q} : PatternRangesClosed D.core →
+         Alternative.Valid alts → AltsTy D.core (Alternative.toCoreList alts) a δ →
+         LinksValid (Alternative.toCoreList alts) δ.length links →
+         FactsWF D.core C (bindParams Γ δ) (fieldFacts δ.length (scrutObs Γ) links) →
+@@ -997,14 +1004,15 @@ mutual
+         HasArmsQ D B ks opPrim Q Δ C Γ Φ R p (.cons alts (some guard) body rest) a b ε
+ 
+   /-- C-Handle の節と同じ環境。操作の型は保護本体の効果から選んだ節の添字で具体化する。 -/
+-  inductive HasClausesQ (D : Declarations) (B : Builtins) (ks : List Scope.Domain.Kind) (opPrim : OpPrim) (Q : NoFailCtx) :
++  inductive HasClausesQ (D : Declarations) (B : Builtins) :
++      (ks : List Scope.Domain.Kind) → (opPrim : OpPrim) → (Q : NoFailCtx) →
+       BuilderCtx → TypeCtx → Ctx → List Pred → Option Ty → Eff → Clauses → Ty → Eff → Prop
+-    | nil {Δ C Γ Φ R εb t ε} : HasClausesQ D B ks opPrim Q Δ C Γ Φ R εb .nil t ε
++    | nil {ks opPrim Q Δ C Γ Φ R εb t ε} : HasClausesQ D B ks opPrim Q Δ C Γ Φ R εb .nil t ε
+     /-- 空の範囲文脈では、元の節列の全導出を受ける。 -/
+-    | closed {Δ C Γ Φ R εb cs t ε} :
++    | closed {ks opPrim Q Δ C Γ Φ R εb cs t ε} :
+         ks = [] → Surface.HasClausesQ D B opPrim Q Δ C Γ Φ R εb cs t ε →
+         HasClausesQ D B ks opPrim Q Δ C Γ Φ R εb cs t ε
+-    | cons {Δ C Γ Φ R εb o n ntys body cs t ε sg ndicts} :
++    | cons {ks opPrim Q Δ C Γ Φ R εb o n ntys body cs t ε sg ndicts} :
+         ClauseAllowed D B o → ClauseSig D.core B εb o sg → NamesWF sg.names sg.params → ndicts + n = sg.params.length →
+         ntys = sg.tparams.length → sg.WF →
+         ((∀ a ∈ sg.params, a.RangesScoped 0) ∧ sg.ret.RangesScoped 0) →
+@@ -1016,45 +1024,46 @@ mutual
+         HasClausesQ D B ks opPrim Q Δ C Γ Φ R εb cs t ε →
+         HasClausesQ D B ks opPrim Q Δ C Γ Φ R εb (.cons o n ntys body cs ndicts) t ε
+ 
+-  inductive HasBlockQ (D : Declarations) (B : Builtins) (ks : List Scope.Domain.Kind) (opPrim : OpPrim) (Q : NoFailCtx) :
++  inductive HasBlockQ (D : Declarations) (B : Builtins) :
++      (ks : List Scope.Domain.Kind) → (opPrim : OpPrim) → (Q : NoFailCtx) →
+       BuilderCtx → TypeCtx → Ctx → List Pred → Option Ty → Position → Block → Ty → Eff → Prop
+     /-- 01-12「構築器の局所宣言と捕捉」: セルは通常値の位置を隠したまま束縛する。 -/
+-    | B_BuilderBind {Δ C Γ Φ R p k rest a ε} :
++    | B_BuilderBind {ks opPrim Q Δ C Γ Φ R p k rest a ε} :
+         Ty.AnnotationR D.core ks C Γ k.contents → TypeArgsKinded D.core C [k.contents] [.value] →
+         HasBlockQ D B ks opPrim Q (LocalCtx.extend (some (renameKind (shiftIndex 1 0) k)) Δ) C Γ.extendNone
+           (Φ.map Pred.lift) (R.map (Ty.shiftV 1 0)) p rest (a.shiftV 1 0) (Eff.shiftV 1 0 ε) →
+         Ty.Declared D.core C Γ a →
+         HasBlockQ D B ks opPrim Q Δ C Γ Φ R p (.builderBind k rest) a ε
+-    | B_Empty {Δ C Γ Φ R p} : HasBlockQ D B ks opPrim Q Δ C Γ Φ R p .empty (.base .unit) Eff.empty
+-    | B_Last {Δ C Γ Φ R p e a ε} :
++    | B_Empty {ks opPrim Q Δ C Γ Φ R p} : HasBlockQ D B ks opPrim Q Δ C Γ Φ R p .empty (.base .unit) Eff.empty
++    | B_Last {ks opPrim Q Δ C Γ Φ R p e a ε} :
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p e a ε → HasBlockQ D B ks opPrim Q Δ C Γ Φ R p (.last e) a ε
+-    | B_LastBind {Δ C Γ Φ R p k t e ε} :
++    | B_LastBind {ks opPrim Q Δ C Γ Φ R p k t e ε} :
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e t ε →
+         HasBlockQ D B ks opPrim Q Δ C Γ Φ R p (.lastBind k t e) (.base .unit) ε
+-    | B_LastDiscard {Δ C Γ Φ R p e t ε} :
++    | B_LastDiscard {ks opPrim Q Δ C Γ Φ R p e t ε} :
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e t ε →
+         HasBlockQ D B ks opPrim Q Δ C Γ Φ R p (.lastDiscard e) (.base .unit) ε
+-    | B_Bind {Δ C Γ Φ R p k t e rest a ε} :
++    | B_Bind {ks opPrim Q Δ C Γ Φ R p k t e rest a ε} :
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e t ε →
+         HasBlockQ D B ks opPrim Q (localExtend 1 Δ) C (Γ.extend t) (Φ.map Pred.lift) (R.map (Ty.shiftV 1 0)) p
+           rest (a.shiftV 1 0) (Eff.shiftV 1 0 ε) →
+         Ty.Declared D.core C Γ a →
+         HasBlockQ D B ks opPrim Q Δ C Γ Φ R p (.bind k t e rest) a ε
+-    | B_Discard {Δ C Γ Φ R p e rest t a ε} :
++    | B_Discard {ks opPrim Q Δ C Γ Φ R p e rest t a ε} :
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e t ε → HasBlockQ D B ks opPrim Q Δ C Γ Φ R p rest a ε →
+         Ty.Declared D.core C Γ a →
+         HasBlockQ D B ks opPrim Q Δ C Γ Φ R p (.discard e rest) a ε
+-    | B_Seq {Δ C Γ Φ R p e rest a ε} :
++    | B_Seq {ks opPrim Q Δ C Γ Φ R p e rest a ε} :
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e (.base .unit) ε → ¬ e.Exits →
+         HasBlockQ D B ks opPrim Q Δ C Γ Φ R p rest a ε →
+         Ty.Declared D.core C Γ a →
+         HasBlockQ D B ks opPrim Q Δ C Γ Φ R p (.seq e rest) a ε
+-    | B_LastPat {Δ C Γ Φ R p k pat t e ε δ} : PatternRangesClosed D.core →
++    | B_LastPat {ks opPrim Q Δ C Γ Φ R p k pat t e ε δ} : PatternRangesClosed D.core →
+         pat.Nontrivial → pat.Valid → PatTy D.core pat.toCore t δ →
+         ViewExhaustive D D.view t [pat.toCore] → Ty.AnnotationR D.core ks C Γ t → Ordinary t →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e t ε →
+         HasBlockQ D B ks opPrim Q Δ C Γ Φ R p (.lastPat k pat t e) (.base .unit) ε
+-    | B_BindPat {Δ C Γ Φ R p k pat t e rest a ε δ} : PatternRangesClosed D.core →
++    | B_BindPat {ks opPrim Q Δ C Γ Φ R p k pat t e rest a ε δ} : PatternRangesClosed D.core →
+         pat.Nontrivial → pat.Valid → PatTy D.core pat.toCore t δ →
+         ViewExhaustive D D.view t [pat.toCore] → Ty.AnnotationR D.core ks C Γ t → Ordinary t →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e t ε →
+@@ -1062,13 +1071,147 @@ mutual
+           (R.map (Ty.shiftV δ.length 0)) p rest (a.shiftV δ.length 0) (Eff.shiftV δ.length 0 ε) →
+         Ty.AnnotationR D.core ks C Γ a →
+         HasBlockQ D B ks opPrim Q Δ C Γ Φ R p (.bindPat k pat t e rest) a ε
+-    | B_Sub {Δ C Γ Φ R p body a a' ε ε'} :
++    | B_Sub {ks opPrim Q Δ C Γ Φ R p body a a' ε ε'} :
+         HasBlockQ D B ks opPrim Q Δ C Γ Φ R p body a ε → Ty.LeQ D.core Γ Φ a a' → Eff.Covers Γ Φ ε' ε →
+         Ty.AnnotationR D.core ks C Γ a' →
+         HasBlockQ D B ks opPrim Q Δ C Γ Φ R p body a' ε'
+ end
+ 
+ 
++/-- 同じ範囲文脈・操作表・NoFail文脈で、既存の各規則を再構成する。 -/
++theorem HasTypeQ.rebuild {D B ks opPrim Q Δ C Γ Φ R p e a ε}
++    (h : HasTypeQ D B ks opPrim Q Δ C Γ Φ R p e a ε) : HasTypeQ D B ks opPrim Q Δ C Γ Φ R p e a ε := by
++  cases h with
++  | E_BuilderOp h0 h1 h2 h3 h4 => exact .E_BuilderOp h0 h1 h2 h3 h4
++  | E_Local h0 h1 => exact .E_Local h0 h1
++  | E_Const h0 => exact .E_Const h0
++  | E_Fun h0 => exact .E_Fun h0
++  | E_FunDicts h0 h1 h2 h3 h4 h5 => exact .E_FunDicts h0 h1 h2 h3 h4 h5
++  | E_MethName h0 h1 h2 h3 h4 h5 => exact .E_MethName h0 h1 h2 h3 h4 h5
++  | E_Prim h0 => exact .E_Prim h0
++  | E_Raise h0 h1 h2 h3 => exact .E_Raise h0 h1 h2 h3
++  | E_HandleFail h0 h1 h2 h3 h4 h5 h6 => exact .E_HandleFail h0 h1 h2 h3 h4 h5 h6
++  | E_Op h0 => exact .E_Op h0
++  | E_OpDicts h0 h1 h2 h3 h4 h5 => exact .E_OpDicts h0 h1 h2 h3 h4 h5
++  | E_ExternalName h0 h1 h2 h3 => exact .E_ExternalName h0 h1 h2 h3
++  | E_NullCon h0 h1 h2 h3 h4 => exact .E_NullCon h0 h1 h2 h3 h4
++  | E_ConValue h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 => exact .E_ConValue h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10
++  | E_Refine h0 h1 h2 h3 h4 h5 h6 h7 h8 => exact .E_Refine h0 h1 h2 h3 h4 h5 h6 h7 h8
++  | E_Literal h0 => exact .E_Literal h0
++  | E_NegInt => exact .E_NegInt
++  | E_NegFloat => exact .E_NegFloat
++  | E_NegDecimal h0 => exact .E_NegDecimal h0
++  | E_NegInteger8 h0 => exact .E_NegInteger8 h0
++  | E_NegInteger16 h0 => exact .E_NegInteger16 h0
++  | E_NegInteger32 h0 => exact .E_NegInteger32 h0
++  | E_NegFloat32 => exact .E_NegFloat32
++  | E_Unit => exact .E_Unit
++  | E_Block h0 => exact .E_Block h0
++  | E_Paren h0 => exact .E_Paren h0
++  | E_Record h0 h1 h2 h3 h4 h5 h6 h7 => exact .E_Record h0 h1 h2 h3 h4 h5 h6 h7
++  | E_RecordUpdate h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 => exact .E_RecordUpdate h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12
++  | E_RecordRefined h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 => exact .E_RecordRefined h0 h1 h2 h3 h4 h5 h6 h7 h8 h9
++  | E_RecordUpdateRefined h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 => exact .E_RecordUpdateRefined h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14
++  | E_ConCall h0 h1 h2 h3 h4 h5 h6 h7 => exact .E_ConCall h0 h1 h2 h3 h4 h5 h6 h7
++  | E_CallDirect h0 h1 h2 h3 h4 h5 h6 => exact .E_CallDirect h0 h1 h2 h3 h4 h5 h6
++  | E_PredicateCall h0 h1 h2 h3 h4 h5 => exact .E_PredicateCall h0 h1 h2 h3 h4 h5
++  | E_PredicateProject h0 h1 h2 h3 h4 h5 h6 => exact .E_PredicateProject h0 h1 h2 h3 h4 h5 h6
++  | E_CallExternal h0 h1 h2 h3 h4 h5 h6 h7 h8 => exact .E_CallExternal h0 h1 h2 h3 h4 h5 h6 h7 h8
++  | E_Call h0 h1 h2 h3 h4 h5 h6 h7 => exact .E_Call h0 h1 h2 h3 h4 h5 h6 h7
++  | E_PipeConCall h0 h1 h2 h3 h4 h5 h6 h7 h8 => exact .E_PipeConCall h0 h1 h2 h3 h4 h5 h6 h7 h8
++  | E_PipeConValue h0 h1 h2 h3 h4 h5 h6 h7 => exact .E_PipeConValue h0 h1 h2 h3 h4 h5 h6 h7
++  | E_PipeCallDirect h0 h1 h2 h3 h4 h5 h6 h7 => exact .E_PipeCallDirect h0 h1 h2 h3 h4 h5 h6 h7
++  | E_PipeCall h0 h1 h2 h3 h4 h5 h6 h7 h8 => exact .E_PipeCall h0 h1 h2 h3 h4 h5 h6 h7 h8
++  | E_PipeApplyDirect h0 h1 h2 h3 h4 h5 h6 => exact .E_PipeApplyDirect h0 h1 h2 h3 h4 h5 h6
++  | E_PipeApply h0 h1 h2 h3 h4 h5 h6 h7 => exact .E_PipeApply h0 h1 h2 h3 h4 h5 h6 h7
++  | E_PartialCallDirect h0 h1 h2 h3 h4 h5 h6 h7 h8 => exact .E_PartialCallDirect h0 h1 h2 h3 h4 h5 h6 h7 h8
++  | E_PartialCall h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 => exact .E_PartialCall h0 h1 h2 h3 h4 h5 h6 h7 h8 h9
++  | E_PartialCallDirectDep h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 => exact .E_PartialCallDirectDep h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11
++  | E_PartialCallDep h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 => exact .E_PartialCallDep h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12
++  | E_PartialCon h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 => exact .E_PartialCon h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12
++  | E_Binary h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 => exact .E_Binary h0 h1 h2 h3 h4 h5 h6 h7 h8 h9
++  | E_Neg h0 h1 h2 h3 h4 h5 h6 h7 h8 => exact .E_Neg h0 h1 h2 h3 h4 h5 h6 h7 h8
++  | E_Not h0 h1 h2 => exact .E_Not h0 h1 h2
++  | E_And h0 h1 h2 h3 h4 => exact .E_And h0 h1 h2 h3 h4
++  | E_Or h0 h1 h2 h3 h4 => exact .E_Or h0 h1 h2 h3 h4
++  | E_List h0 h1 h2 => exact .E_List h0 h1 h2
++  | E_ListRefined h0 h1 h2 h3 => exact .E_ListRefined h0 h1 h2 h3
++  | E_ListSpread h0 h1 h2 h3 h4 h5 => exact .E_ListSpread h0 h1 h2 h3 h4 h5
++  | E_Interpolation h0 h1 h2 h3 => exact .E_Interpolation h0 h1 h2 h3
++  | E_Lam h0 h1 h2 => exact .E_Lam h0 h1 h2
++  | E_If h0 h1 h2 h3 h4 h5 h6 h7 => exact .E_If h0 h1 h2 h3 h4 h5 h6 h7
++  | E_ElseIf h0 h1 h2 h3 h4 h5 h6 h7 => exact .E_ElseIf h0 h1 h2 h3 h4 h5 h6 h7
++  | E_IfOnly h0 h1 h2 h3 h4 => exact .E_IfOnly h0 h1 h2 h3 h4
++  | E_Match h0 h1 h2 h3 h4 h5 h6 h7 => exact .E_Match h0 h1 h2 h3 h4 h5 h6 h7
++  | E_ReturnTail h0 => exact .E_ReturnTail h0
++  | E_ReturnOther h0 h1 h2 => exact .E_ReturnOther h0 h1 h2
++  | E_TryResult h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 h16 => exact .E_TryResult h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 h16
++  | E_TryOption h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 => exact .E_TryOption h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14
++  | E_TryResultDie h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 => exact .E_TryResultDie h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15
++  | E_TryResultDieMessage h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 h16 => exact .E_TryResultDieMessage h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 h16
++  | E_TryOptionDie h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 => exact .E_TryOptionDie h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11
++  | E_TryOptionDieMessage h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 => exact .E_TryOptionDieMessage h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12
++  | E_With h0 h1 h2 h3 h4 => exact .E_With h0 h1 h2 h3 h4
++  | E_Lazy h0 h1 => exact .E_Lazy h0 h1
++  | E_Handle h0 h1 h2 => exact .E_Handle h0 h1 h2
++  | E_Resume h0 h1 h2 h3 => exact .E_Resume h0 h1 h2 h3
++  | E_Sub h0 h1 h2 h3 => exact .E_Sub h0 h1 h2 h3
++
++/-- 同じ範囲文脈・操作表・NoFail文脈で、既存の各規則を再構成する。 -/
++theorem HasTypesQ.rebuild {D B ks opPrim Q Δ C Γ Φ R es as ε}
++    (h : HasTypesQ D B ks opPrim Q Δ C Γ Φ R es as ε) : HasTypesQ D B ks opPrim Q Δ C Γ Φ R es as ε := by
++  cases h with
++  | nil => exact .nil
++  | cons h0 h1 => exact .cons h0 h1
++
++/-- 同じ範囲文脈・操作表・NoFail文脈で、既存の各規則を再構成する。 -/
++theorem HasEachQ.rebuild {D B ks opPrim Q Δ C Γ Φ R es a ε}
++    (h : HasEachQ D B ks opPrim Q Δ C Γ Φ R es a ε) : HasEachQ D B ks opPrim Q Δ C Γ Φ R es a ε := by
++  cases h with
++  | nil => exact .nil
++  | cons h0 h1 => exact .cons h0 h1
++
++/-- 同じ範囲文脈・操作表・NoFail文脈で、既存の各規則を再構成する。 -/
++theorem HasFixedQ.rebuild {D B ks opPrim Q Δ C Γ Φ R args as ε}
++    (h : HasFixedQ D B ks opPrim Q Δ C Γ Φ R args as ε) : HasFixedQ D B ks opPrim Q Δ C Γ Φ R args as ε := by
++  cases h with
++  | nil => exact .nil
++  | expr h0 h1 => exact .expr h0 h1
++  | hole h0 => exact .hole h0
++
++/-- 同じ範囲文脈・操作表・NoFail文脈で、既存の各規則を再構成する。 -/
++theorem HasArmsQ.rebuild {D B ks opPrim Q Δ C Γ Φ R p arms a b ε}
++    (h : HasArmsQ D B ks opPrim Q Δ C Γ Φ R p arms a b ε) : HasArmsQ D B ks opPrim Q Δ C Γ Φ R p arms a b ε := by
++  cases h with
++  | nil => exact .nil
++  | plain h0 h1 h2 h3 h4 h5 h6 h7 => exact .plain h0 h1 h2 h3 h4 h5 h6 h7
++  | guarded h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 => exact .guarded h0 h1 h2 h3 h4 h5 h6 h7 h8 h9
++
++/-- 同じ範囲文脈・操作表・NoFail文脈で、既存の各規則を再構成する。 -/
++theorem HasClausesQ.rebuild {D B ks opPrim Q Δ C Γ Φ R εb cs t ε}
++    (h : HasClausesQ D B ks opPrim Q Δ C Γ Φ R εb cs t ε) : HasClausesQ D B ks opPrim Q Δ C Γ Φ R εb cs t ε := by
++  cases h with
++  | nil => exact .nil
++  | closed h0 h1 => exact .closed h0 h1
++  | cons h0 h1 h2 h3 h4 h5 h6 h7 h8 => exact .cons h0 h1 h2 h3 h4 h5 h6 h7 h8
++
++/-- 同じ範囲文脈・操作表・NoFail文脈で、既存の各規則を再構成する。 -/
++theorem HasBlockQ.rebuild {D B ks opPrim Q Δ C Γ Φ R p body a ε}
++    (h : HasBlockQ D B ks opPrim Q Δ C Γ Φ R p body a ε) : HasBlockQ D B ks opPrim Q Δ C Γ Φ R p body a ε := by
++  cases h with
++  | B_BuilderBind h0 h1 h2 h3 => exact .B_BuilderBind h0 h1 h2 h3
++  | B_Empty => exact .B_Empty
++  | B_Last h0 => exact .B_Last h0
++  | B_LastBind h0 => exact .B_LastBind h0
++  | B_LastDiscard h0 => exact .B_LastDiscard h0
++  | B_Bind h0 h1 h2 => exact .B_Bind h0 h1 h2
++  | B_Discard h0 h1 h2 => exact .B_Discard h0 h1 h2
++  | B_Seq h0 h1 h2 h3 => exact .B_Seq h0 h1 h2 h3
++  | B_LastPat h0 h1 h2 h3 h4 h5 h6 h7 => exact .B_LastPat h0 h1 h2 h3 h4 h5 h6 h7
++  | B_BindPat h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 => exact .B_BindPat h0 h1 h2 h3 h4 h5 h6 h7 h8 h9
++  | B_Sub h0 h1 h2 h3 => exact .B_Sub h0 h1 h2 h3
++
++
+ /-- 元の依存列を一度だけ下り、表層の本体をその戻り値契約で検査する。 -/
+ inductive BodyTy (D : Declarations) (B : Builtins) (ks : List Scope.Domain.Kind)
+     (op : OpPrim) (Q : NoFailCtx) : TypeCtx → Ctx → List Pred → Tel → Block → Prop
+diff --git a/formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean b/formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean
+index ff471f23b..9dfa0b953 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean
+@@ -74,465 +74,653 @@ attribute [local simp] Ctx.extend Ctx.extendNone bindParams hideConts failureCon
+   Ctx.extendMany_length Ctx.shiftE Ctx.shiftEAt
+ 
+ set_option maxHeartbeats 400000 in
+-mutual
+-  theorem HasTypeQ.scoped {nr : Nat} {D op Q Δ C Γ Φ R p e a ε ne}
++theorem HasTypeQ.scoped {nr : Nat} {D op Q Δ C Γ Φ R p e a ε ne}
+       (h : HasTypeQ D B ks op Q Δ C Γ Φ R p e a ε) (hs : e.Scoped C.length ne Γ.length (nr := nr)) :
+       (desugarExpr op p e).SourceScoped nr C.length ne Γ.length := by
+-    match h with
+-    | .E_BuilderOp (as := as) (kind := kind) (i := i) _ _ _ hargs _ =>
+-      have hms := HasTypesQ.scoped (nr := nr) hargs hs.2.2
+-      have hl := (desugarExprs_length op _).trans (HasTypesQ.length hargs)
+-      simp only [desugarExpr, sequence]
+-      refine letChain_scoped _ 0 _ hms ?_
+-      rw [show (fun x => x + (desugarExprs op _).length) = shiftIndex (desugarExprs op _).length 0 from
+-        (shiftIndex_add _).symm]
+-      exact ⟨hs.2.1.shiftV _ 0, (show _ < _ by have := hs.1; omega), by simpa using boundVars_scoped _ Γ.length⟩
+-    | .E_Local _ _ => exact hs
+-    | .E_Const hb => simpa [desugarExpr] using HasTypeQ.scoped (nr := nr) hb (by simpa [Expr.Scoped] using hs)
+-    | .E_Fun _ => exact hs
+-    | .E_Op _ => exact hs
+-    | .E_Prim _ => exact hs
+-    | .E_FunDicts (ps := ps) _ _ _ _ _ _ =>
+-      refine ⟨hs.2.2.2.1, hs.2.2.2.2.1, ⟨scopedTypes_shiftTs _ hs.1, scopedRows_shiftEs _ hs.2.1, hs.2.2.2.2.2⟩,
+-        scopedValues_append ?_ (boundVars_scoped _ _)⟩
+-      have := scopedValues.shift (k := ps.length) (c := 0) (Nat.zero_le _) (DictEv.ScopedList.toValList_ranges (nr := nr) hs.2.2.1)
+-      simpa only [shiftIndex_add] using this
+-    | .E_OpDicts (ps := ps) _ _ _ _ _ _ =>
+-      refine ⟨hs.2.2.1, hs.2.2.2.1, ⟨scopedTypes_shiftTs _ hs.1, by intro _ h; cases h⟩, scopedValues_append ?_ (boundVars_scoped _ _)⟩
+-      have := scopedValues.shift (k := ps.length) (c := 0) (Nat.zero_le _) (DictEv.ScopedList.toValList_ranges (nr := nr) hs.2.1)
+-      simpa only [shiftIndex_add] using this
+-    | .E_MethName (ps := ps) _ _ _ _ _ _ =>
+-      refine ⟨hs.2.2.2.2.1, hs.2.2.2.2.2.1, ?_, scopedTypes_shiftTs _ hs.2.1, scopedRows_shiftEs _ hs.2.2.1,
+-        scopedValues_append ?_ (boundVars_scoped _ _), by intro _ h; cases h⟩
+-      · have := Val.SourceScoped.shift (k := ps.length) (c := 0) (Nat.zero_le _) (DictEv.Scoped.toVal_ranges (nr := nr) hs.1)
+-        simpa only [shiftIndex_add] using this
+-      · have := scopedValues.shift (k := ps.length) (c := 0) (Nat.zero_le _) (DictEv.ScopedList.toValList_ranges (nr := nr) hs.2.2.2.1)
+-        simpa only [shiftIndex_add] using this
+-    | .E_Raise _ _ _ _ => exact hs
+-    | .E_HandleFail hb _ _ _ _ _ hcl =>
+-      exact ⟨HasBlockQ.scoped (nr := nr) hb hs.2.1, hs.1, by simpa using HasBlockQ.scoped (nr := nr) hcl (by simpa using hs.2.2), trivial⟩
+-    | .E_ExternalName _ _ _ _ => exact hs
+-    | .E_NullCon _ _ _ _ _ => exact ⟨hs, trivial⟩
+-    | .E_ConValue _ _ _ _ _ _ _ _ _ _ _ => exact ⟨hs.2.1, hs.2.2, scopedTypes_shiftTs _ hs.1, boundVars_scoped _ _⟩
+-    | .E_Literal _ | .E_NegInt | .E_NegFloat | .E_NegDecimal _ | .E_NegInteger8 _ | .E_NegInteger16 _
+-    | .E_NegInteger32 _ | .E_NegFloat32 | .E_Unit => trivial
+-    | .E_Block hb => exact HasBlockQ.scoped (nr := nr) hb hs
+-    | .E_Paren he => simp only [desugarExpr]; exact HasTypeQ.scoped (nr := nr) he (by simpa [Expr.Scoped] using hs)
+-    | .E_ConCall (args := args) _ _ _ _ _ _ hargs _ =>
+-      have hms := HasTypesQ.scoped (nr := nr) hargs hs.2
+-      simp only [desugarExpr, sequence]
+-      have hl : args.length = (desugarExprs op args).length := (desugarExprs_length op _).symm
+-      refine letChain_scoped _ 0 _ hms (show Comp.SourceScoped _ _ _ _ (.ret (.con _ _ _)) from
+-        ⟨by rw [hl]; simpa using scopedTypes_shiftTs _ hs.1, by simpa using boundVars_scoped _ Γ.length⟩)
+-    | .E_Record (args := args) _ _ _ _ _ _ hargs _ =>
+-      have hms := HasTypesQ.scoped (nr := nr) hargs hs.2
+-      simp only [desugarExpr, sequence]
+-      have hl : args.length = (desugarExprs op args).length := (desugarExprs_length op _).symm
+-      refine letChain_scoped _ 0 _ hms (show Comp.SourceScoped _ _ _ _ (.ret (.con _ _ _)) from
+-        ⟨by rw [hl]; simpa using scopedTypes_shiftTs _ hs.1, recordFields_scoped (by simpa using boundVars_scoped _ Γ.length)⟩)
+-    | .E_RecordUpdate (args := args) (positions := positions) _ _ _ _ hpos _ hbase hargs _ _ _ _ _ =>
+-      have hms := HasTypesQ.scoped (nr := nr) hargs hs.2.2
+-      have hl : args.length = (desugarExprs op args).length := (desugarExprs_length op _).symm
+-      have hl2 : positions.length = (desugarExprs op args).length := hpos.trans (HasTypesQ.length hargs).symm
+-        |>.trans (desugarExprs_length op _).symm
+-      simp only [desugarExpr]
+-      refine ⟨HasTypeQ.scoped (nr := nr) hbase hs.2.1, ?_⟩
+-      refine letChain_scoped _ 1 _ hms ?_
+-      simp only [Comp.SourceScoped, scopedArms, mkArm, Val.SourceScoped, Benitoite.Release.Arm.bindersOf]
+-      refine ⟨show _ < _ by omega, trivial, ⟨?_, ?_⟩, trivial⟩
+-      · exact scopedTypes_shiftTs' (by omega) hs.1
+-      · exact recordUpdateValues_scoped'_ranges (nv := Γ.length + 1) (hl2.trans hl.symm) (by omega)
+-    | .E_RecordRefined (args := args) _ _ _ _ _ _ _ hargs _ _ =>
+-      have hms := HasTypesQ.scoped (nr := nr) hargs hs.2
+-      simp only [desugarExpr, sequence]
+-      have hl : args.length = (desugarExprs op args).length := (desugarExprs_length op _).symm
+-      refine letChain_scoped _ 0 _ hms (show Comp.SourceScoped _ _ _ _ (.ret (.con _ _ _)) from
+-        ⟨by rw [hl]; simpa using scopedTypes_shiftTs _ hs.1, recordFields_scoped (by simpa using boundVars_scoped _ Γ.length)⟩)
+-    | .E_RecordUpdateRefined (args := args) (positions := positions) _ _ _ _ _ hpos _ hbase hargs _ _ _ _ _ _ =>
+-      have hms := HasTypesQ.scoped (nr := nr) hargs hs.2.2
+-      have hl : args.length = (desugarExprs op args).length := (desugarExprs_length op _).symm
+-      have hl2 : positions.length = (desugarExprs op args).length := hpos.trans (HasTypesQ.length hargs).symm
+-        |>.trans (desugarExprs_length op _).symm
+-      simp only [desugarExpr]
+-      refine ⟨HasTypeQ.scoped (nr := nr) hbase hs.2.1, ?_⟩
+-      refine letChain_scoped _ 1 _ hms ?_
+-      simp only [Comp.SourceScoped, scopedArms, mkArm, Val.SourceScoped, Benitoite.Release.Arm.bindersOf]
+-      refine ⟨show _ < _ by omega, trivial, ⟨?_, ?_⟩, trivial⟩
+-      · exact scopedTypes_shiftTs' (by omega) hs.1
+-      · exact recordUpdateValues_scoped'_ranges (nv := Γ.length + 1) (hl2.trans hl.symm) (by omega)
+-    | .E_CallDirect (f := f) hh _ hargs _ _ _ _ =>
+-      have hms := HasTypesQ.scoped (nr := nr) hargs hs.2
+-      obtain ⟨hd, hdc⟩ := hh.direct
+-      simp only [desugarExpr, callComp, hdc, Nat.zero_add, List.length_nil, List.range_zero, List.nil_append,
+-        Val.renameList]
+-      refine letChain_scoped _ 0 _ hms ?_
+-      simpa using directCallee_scoped_ranges hs.1 hdc (recordFields_scoped (boundVars_scoped _ Γ.length))
+-    | .E_Call (args := args) hnd hf _ hargs _ _ _ _ =>
+-      have hms := HasTypesQ.scoped (nr := nr) hargs hs.2
+-      simp only [desugarExpr, callComp, hnd, Nat.zero_add, List.length_nil, List.range_zero, List.nil_append,
+-        Val.renameList]
+-      refine ⟨by
+-        have e : (fun x : Nat => x + 0) = id := funext fun x => rfl
+-        rw [e, Comp.rename_identity]; exact HasTypeQ.scoped (nr := nr) hf hs.1, ?_⟩
+-      have hbv := boundVars_scoped (nr := nr) (nt := C.length) (ne := ne) (desugarExprs op args).length (Γ.length + 1)
+-      have hvar : (Val.var (desugarExprs op args).length).SourceScoped nr C.length ne
+-          (Γ.length + 1 + (desugarExprs op args).length) := by
+-        show _ < _; omega
+-      exact letChain_scoped (nv := Γ.length) _ 1 _ hms
+-        (show Comp.SourceScoped _ _ _ _ (.app _ _) from ⟨hvar, recordFields_scoped hbv⟩)
+-    | .E_PredicateCall _ hvalue _ _ _ _ =>
+-      rw [desugar_predicateCall hvalue]
+-      exact ⟨hs.1, Expr.valueOf_scoped hs.2.1.1 hvalue, trivial⟩
+-    | .E_PredicateProject _ hvalue _ _ _ _ _ =>
+-      rw [desugar_predicateProject hvalue]
+-      exact ⟨hs.1, Expr.valueOf_scoped hs.2.1.1 hvalue, trivial⟩
+-    | .E_CallExternal (args := args) _ _ _ _ hargs _ _ _ _ =>
+-      have hms := HasTypesQ.scoped (nr := nr) hargs hs.2
+-      simp only [desugarExpr, callComp, directCallee, Nat.zero_add, List.length_nil, List.range_zero,
+-        List.nil_append, Val.renameList, CallHead.rename, CallHead.apply]
+-      refine letChain_scoped _ 0 _ hms ⟨?_, recordFields_scoped (by simpa using boundVars_scoped _ Γ.length)⟩
+-      have := scopedTypes_shiftV (k := (desugarExprs op args).length) (c := 0) hs.1
+-      simpa [shiftIndex_add] using this
+-    | .E_PipeConCall (c := c) (ts := ts) (args := args) _ _ _ _ _ _ hl hargs _ =>
+-      have hms := HasTypesQ.scoped (nr := nr) hargs hs.2.2
+-      have hbv := boundVars_scoped (nr := nr) (nt := C.length) (ne := ne) (desugarExprs op args).length (Γ.length + 1)
+-      have hvar : (Val.var (desugarExprs op args).length).SourceScoped nr C.length ne
+-          (Γ.length + 1 + (desugarExprs op args).length) := by
+-        show _ < _; omega
+-      have hts := scopedTypes_shiftTs ((desugarExprs op args).length + 1) hs.2.1
+-      have hbody : (Comp.ret (.con c (shiftTs ((desugarExprs op args).length + 1) ts)
+-          (.var (desugarExprs op args).length :: boundVars (desugarExprs op args).length))).SourceScoped nr C.length ne
+-          (Γ.length + 1 + (desugarExprs op args).length) :=
+-        ⟨by simpa [Nat.add_assoc, Nat.add_comm 1] using hts, hvar, hbv⟩
+-      simp only [desugarExpr]
+-      exact ⟨HasTypeQ.scoped (nr := nr) hl hs.1, letChain_scoped (nv := Γ.length) _ 1 _ hms hbody⟩
+-    | .E_PipeConValue _ _ _ _ _ _ hl _ =>
+-      simp only [desugarExpr]
+-      exact ⟨HasTypeQ.scoped (nr := nr) hl hs.1, scopedTypes_shiftTs 1 hs.2.1, var0_scoped, trivial⟩
+-    | .E_PipeCallDirect (args := args) (positions := positions) hh _ hl hargs _ _ _ _ =>
+-      have hms := HasTypesQ.scoped (nr := nr) hargs hs.2.2
+-      obtain ⟨hd, hdc⟩ := hh.direct
+-      have hbv := boundVars_scoped (nr := nr) (nt := C.length) (ne := ne) (desugarExprs op args).length (Γ.length + 1)
+-      have hvar : (Val.var (desugarExprs op args).length).SourceScoped nr C.length ne
+-          (Γ.length + 1 + (desugarExprs op args).length) := by
+-        show _ < _; omega
+-      simp only [desugarExpr, callComp, hdc, List.length_cons, List.length_nil, List.range_one, List.singleton_append,
+-        Val.renameList, Val.rename, Nat.zero_add]
+-      refine ⟨HasTypeQ.scoped (nr := nr) hl hs.1, letChain_scoped (nv := Γ.length) _ 1 _ hms ?_⟩
+-      have hw0 : scopedValues nr C.length ne (Γ.length + 1 + (desugarExprs op args).length)
+-          (.var (desugarExprs op args).length :: boundVars (desugarExprs op args).length) := ⟨hvar, hbv⟩
+-      have hw := recordFields_scoped (n := 1 + (desugarExprs op args).length) (ps := 0 :: positions) hw0
+-      have hg := directCallee_scoped_ranges (k := 1 + (desugarExprs op args).length) hs.2.1 hdc
+-        (by simpa [Nat.add_assoc] using hw)
+-      simpa [Nat.add_assoc] using hg
+-    | .E_PipeCall (args := args) hnd hl hf _ hargs _ _ _ _ =>
+-      have hms := HasTypesQ.scoped (nr := nr) hargs hs.2.2
+-      have hbv := boundVars_scoped (nr := nr) (nt := C.length) (ne := ne) (desugarExprs op args).length (Γ.length + 2)
+-      have hvar : (Val.var ((desugarExprs op args).length + 1)).SourceScoped nr C.length ne
+-          (Γ.length + 2 + (desugarExprs op args).length) := by
+-        show _ < _; omega
+-      have hvar2 : (Val.var (desugarExprs op args).length).SourceScoped nr C.length ne
+-          (Γ.length + 2 + (desugarExprs op args).length) := by
+-        show _ < _; omega
+-      simp only [desugarExpr, callComp, hnd, List.length_cons, List.length_nil, List.range_one, List.singleton_append,
+-        Val.renameList, Val.rename, Nat.zero_add]
+-      refine ⟨HasTypeQ.scoped (nr := nr) hl hs.1, shift1_scoped (HasTypeQ.scoped (nr := nr) hf hs.2.1), ?_⟩
+-      have hw0 : scopedValues nr C.length ne (Γ.length + 2 + (desugarExprs op args).length)
+-          (.var ((desugarExprs op args).length + 1) :: boundVars (desugarExprs op args).length) := ⟨hvar, hbv⟩
+-      exact letChain_scoped (nv := Γ.length) _ 2 _ hms
+-        (show Comp.SourceScoped _ _ _ _ (.app _ _) from ⟨hvar2, recordFields_scoped hw0⟩)
+-    | .E_PipeApplyDirect hpv hh hl _ _ _ _ =>
+-      obtain ⟨hd, hdc⟩ := hh.direct
+-      rw [desugarExpr_pipe_value hpv]
+-      simp only [callComp, hdc, letChain, List.length_cons, List.length_nil, List.range_one, List.append_nil,
+-        Val.renameList, Val.rename, Nat.zero_add, Nat.add_zero, boundVars, List.range_zero, List.reverse_nil,
+-        List.map_nil, recordFields, fieldAt]
+-      exact ⟨HasTypeQ.scoped (nr := nr) hl hs.1, by
+-        simpa using directCallee_scoped_ranges (k := 1) hs.2 hdc (show scopedValues nr C.length ne _ [_] from ⟨var0_scoped, trivial⟩)⟩
+-    | .E_PipeApply hpv hnd hl hf _ _ _ _ =>
+-      rw [desugarExpr_pipe_value hpv]
+-      simp only [callComp, hnd, letChain, List.length_cons, List.length_nil, List.range_one, List.append_nil,
+-        Val.renameList, Val.rename, Nat.zero_add, Nat.add_zero, boundVars, List.range_zero, List.reverse_nil,
+-        List.map_nil, recordFields, fieldAt]
+-      exact ⟨HasTypeQ.scoped (nr := nr) hl hs.1, shift1_scoped (HasTypeQ.scoped (nr := nr) hf hs.2), var0_scoped,
+-        show 1 < Γ.length + 1 + 1 by omega, trivial⟩
+-    | .E_Binary (o := o) (t := t) _ hop hts _ hl hr _ _ _ _ =>
+-      simp only [desugarExpr, hop, sequence]
+-      refine letChain_scoped _ 0 _ ?_ ⟨⟨?_, trivial, by simp⟩, by simpa using boundVars_scoped 2 Γ.length⟩
+-      · intro m hm
+-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
+-        rcases hm with rfl | rfl
+-        · exact HasTypeQ.scoped (nr := nr) hl hs.2.1
+-        · exact HasTypeQ.scoped (nr := nr) hr hs.2.2
+-      · have : scopedTypes nr C.length ne Γ.length ((Operator.binary o).typeArgs t) := by
+-          cases o <;> simp [Operator.typeArgs, scopedTypes, hs.1]
+-        rw [hts]; simpa using scopedTypes_shiftTs 2 this
+-    | .E_Neg _ hop hts _ he _ _ _ _ =>
+-      simp only [desugarExpr, hop, hts]
+-      exact ⟨HasTypeQ.scoped (nr := nr) he hs, ⟨by simp [shiftTs, scopedTypes], trivial, by simp⟩, var0_scoped, trivial⟩
+-    | .E_Not he _ _ =>
+-      exact ⟨HasTypeQ.scoped (nr := nr) he hs, var0_scoped, trivial, trivial⟩
+-    | .E_And hl _ _ _ hr =>
+-      exact ⟨HasTypeQ.scoped (nr := nr) hl hs.1, var0_scoped, by simpa using shift1_scoped (HasTypeQ.scoped (nr := nr) hr hs.2), trivial⟩
+-    | .E_Or hl _ _ _ hr =>
+-      exact ⟨HasTypeQ.scoped (nr := nr) hl hs.1, var0_scoped, trivial, by simpa using shift1_scoped (HasTypeQ.scoped (nr := nr) hr hs.2)⟩
+-    | .E_List _ hargs _ =>
+-      have hms := HasTypesQ.scoped (nr := nr) hargs hs
+-      simp only [desugarExpr, sequence]
+-      exact letChain_scoped _ 0 _ hms (show Comp.SourceScoped _ _ _ _ (.ret (.list _)) from
+-        boundVars_scoped _ Γ.length)
+-    | .E_ListRefined _ hargs _ _ =>
+-      have hms := HasTypesQ.scoped (nr := nr) hargs hs
+-      simp only [desugarExpr, sequence]
+-      exact letChain_scoped _ 0 _ hms (show Comp.SourceScoped _ _ _ _ (.ret (.list _)) from
+-        boundVars_scoped _ Γ.length)
+-    | .E_Lam _ _ hb => exact ⟨hs.1, hs.2.1, by
+-        simpa [Nat.add_comm] using HasBlockQ.scoped (nr := nr) hb (by simpa [Nat.add_comm] using hs.2.2)⟩
+-    | .E_If hc _ _ _ _ hy hn _ =>
+-      exact ⟨HasTypeQ.scoped (nr := nr) hc hs.1, var0_scoped, by simpa using shift1_scoped (HasBlockQ.scoped (nr := nr) hy hs.2.1),
+-        by simpa using shift1_scoped (HasBlockQ.scoped (nr := nr) hn hs.2.2)⟩
+-    | .E_ElseIf hc _ _ _ _ hy hn _ =>
+-      exact ⟨HasTypeQ.scoped (nr := nr) hc hs.1, var0_scoped, by simpa using shift1_scoped (HasBlockQ.scoped (nr := nr) hy hs.2.1),
+-        by simpa using shift1_scoped (HasTypeQ.scoped (nr := nr) hn hs.2.2)⟩
+-    | .E_IfOnly hc _ _ _ hy =>
+-      exact ⟨HasTypeQ.scoped (nr := nr) hc hs.1, var0_scoped, by simpa using shift1_scoped (HasBlockQ.scoped (nr := nr) hy hs.2), trivial⟩
+-    | .E_Match _ _ _ he harms _ _ _ =>
+-      exact ⟨HasTypeQ.scoped (nr := nr) he hs.1, var0_scoped, by simpa using HasArmsQ.scoped (nr := nr) harms (by simpa using hs.2)⟩
+-    | .E_ReturnTail he => simpa [desugarExpr] using HasTypeQ.scoped (nr := nr) he hs
+-    | .E_ReturnOther _ _ he => exact ⟨HasTypeQ.scoped (nr := nr) he hs, var0_scoped⟩
+-    | .E_TryResult _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ he _ =>
+-      exact ⟨HasTypeQ.scoped (nr := nr) he hs.2, var0_scoped, ⟨trivial, var0_scoped, trivial, ⟨scopedTypes_shiftTs 2 hs.1, var0_scoped, trivial⟩,
+-        trivial⟩⟩
+-    | .E_TryOption _ _ _ _ _ _ _ _ _ _ _ _ _ he _ =>
+-      exact ⟨HasTypeQ.scoped (nr := nr) he hs.2, var0_scoped, ⟨trivial, var0_scoped, trivial, ⟨scopedTypes_shiftTs 1 hs.1, trivial⟩,
+-        trivial⟩⟩
+-    | .E_TryOptionDie _ _ _ _ _ _ he _ _ _ _ _ =>
+-      simp only [desugarExpr, mkArm, dieFailure]
+-      exact ⟨HasTypeQ.scoped (nr := nr) he hs.2.1, var0_scoped, ⟨trivial, var0_scoped, trivial,
+-        ⟨trivial, exitCall_scoped_ranges 2 hs.1 (by simp only [Arm.bindersOf, Pat.binders]; rfl)⟩, trivial⟩⟩
+-    | .E_TryOptionDieMessage _ _ _ _ _ _ he _ hmsg _ _ _ _ =>
+-      have hm' := HasTypeQ.scoped (nr := nr) (ne := ne) hmsg (by simpa [hideConts] using hs.2.2)
+-      simp only [hideConts, List.length_map] at hm'
+-      simp only [desugarExpr, mkArm, dieFailure]
+-      exact ⟨HasTypeQ.scoped (nr := nr) he hs.2.1, var0_scoped, ⟨trivial, var0_scoped, trivial,
+-        ⟨by simpa [Arm.bindersOf, Pat.binders, Pat.bindersList, Nat.add_assoc] using shiftk_scoped 1 hm',
+-          by simp [Comp.rename, Val.rename, Comp.SourceScoped, Val.SourceScoped],
+-          exitCall_scoped_ranges 3 hs.1 (by simp only [Arm.bindersOf, Pat.binders]; rfl)⟩, trivial⟩⟩
+-    | .E_TryResultDie _ _ _ _ _ _ he _ _ _ _ _ _ _ _ _ =>
+-      simp only [desugarExpr, mkArm, dieFailure]
+-      exact ⟨HasTypeQ.scoped (nr := nr) he hs.2.2.1, var0_scoped, ⟨trivial, var0_scoped, trivial,
+-        ⟨⟨by simpa [Arm.bindersOf, Pat.binders, Pat.bindersList, Nat.add_assoc] using valShift_scoped 2 (DictEv.Scoped.toVal_ranges (nr := nr) hs.2.1), trivial, trivial,
+-          ⟨by simpa [Arm.bindersOf, Pat.binders, Pat.bindersList, Nat.add_assoc] using (var0_scoped (nr := nr) (nt := C.length) (ne := ne) (n := Γ.length + 1)),
+-            trivial⟩, by intro _ h; cases h⟩,
+-          exitCall_scoped_ranges 3 hs.1 (by simp only [Arm.bindersOf, Pat.binders]; rfl)⟩, trivial⟩⟩
+-    | .E_TryResultDieMessage (dict := dict) (showMethod := showMethod) _ _ _ _ _ _ he _ hmsg _ _ _ _ _ _ _ _ =>
+-      have hm' := HasTypeQ.scoped (nr := nr) (ne := ne) hmsg (by simpa [hideConts] using hs.2.2.2)
+-      simp only [hideConts, List.length_map] at hm'
+-      have hcause : (Comp.meth (dict.toVal.rename (· + 2)) showMethod [] [] [.var 0]).SourceScoped nr C.length ne
+-          (Γ.length + 2) :=
+-        ⟨valShift_scoped 2 (DictEv.Scoped.toVal_ranges (nr := nr) hs.2.1), trivial, trivial, ⟨var0_scoped, trivial⟩, by intro _ h; cases h⟩
+-      simp only [desugarExpr, mkArm, dieFailure]
+-      exact ⟨HasTypeQ.scoped (nr := nr) he hs.2.2.1, var0_scoped, ⟨trivial, var0_scoped, trivial,
+-        ⟨by simpa [Arm.bindersOf, Pat.binders, Pat.bindersList, Nat.add_assoc] using shiftk_scoped 2 hm',
+-          by simpa [Arm.bindersOf, Pat.binders, Pat.bindersList, Nat.add_assoc] using shift1_scoped hcause,
+-          exitCall_scoped_ranges 4 hs.1 (by simp only [Arm.bindersOf, Pat.binders]; rfl)⟩, trivial⟩⟩
+-    | .E_ListSpread (before := before) (after := after) (s := s) hh _ hb hsp hae _ =>
+-      obtain ⟨hd, hdc⟩ := hh.direct
+-      have hmb := HasTypesQ.scoped (nr := nr) hb hs.2.1
+-      have hms := HasTypeQ.scoped (nr := nr) hsp hs.2.2.1
+-      have hma := HasTypesQ.scoped (nr := nr) hae hs.2.2.2
+-      have hlb : (desugarExprs op before).length = before.length := desugarExprs_length op before
+-      have hall' : ∀ m ∈ desugarExprs op before ++ desugarExpr op .other s :: desugarExprs op after,
+-          m.SourceScoped nr C.length ne Γ.length := by
++    exact HasTypeQ.rec
++      (motive_1 := fun ks op Q Δ C Γ Φ R p e a ε _ => ∀ {nr ne : Nat}, e.Scoped C.length ne Γ.length (nr := nr) → (desugarExpr op p e).SourceScoped nr C.length ne Γ.length)
++      (motive_2 := fun ks op Q Δ C Γ Φ R es as ε _ => ∀ {nr ne : Nat}, es.Scoped C.length ne Γ.length (nr := nr) → ∀ m ∈ desugarExprs op es, m.SourceScoped nr C.length ne Γ.length)
++      (motive_3 := fun ks op Q Δ C Γ Φ R es a ε _ => True)
++      (motive_4 := fun ks op Q Δ C Γ Φ R args as ε _ => ∀ {nr ne : Nat}, args.Scoped C.length ne Γ.length (nr := nr) → ∀ m ∈ fixedComps op args, m.SourceScoped nr C.length ne Γ.length)
++      (motive_5 := fun ks op Q Δ C Γ Φ R p arms a b ε _ => ∀ {nr ne : Nat}, arms.Scoped C.length ne Γ.length (nr := nr) → scopedArms nr C.length ne Γ.length (desugarArms op p arms))
++      (motive_6 := fun ks op Q Δ C Γ Φ R εb cs t ε _ => ∀ {nr ne : Nat}, cs.Scoped C.length ne Γ.length (nr := nr) → scopedClauses nr C.length ne Γ.length (desugarClauses op cs))
++      (motive_7 := fun ks op Q Δ C Γ Φ R p body a ε _ => ∀ {nr ne : Nat}, body.Scoped C.length ne Γ.length (nr := nr) → (desugarBlock op p body).SourceScoped nr C.length ne Γ.length)
++      (fun {ks op Q Δ C Γ Φ R p builderOp i args kind as ε} _ _ _ hargs _ ih_hargs => by
++        intro nr ne hs
++        have hms := ih_hargs (nr := nr) hs.2.2
++        have hl := (desugarExprs_length op _).trans (HasTypesQ.length hargs)
++        simp only [desugarExpr, sequence]
++        refine letChain_scoped _ 0 _ hms ?_
++        rw [show (fun x => x + (desugarExprs op _).length) = shiftIndex (desugarExprs op _).length 0 from
++          (shiftIndex_add _).symm]
++        exact ⟨hs.2.1.shiftV _ 0, (show _ < _ by have := hs.1; omega), by simpa using boundVars_scoped _ Γ.length⟩)
++      (fun {ks op Q Δ C Γ Φ R p i a} _ _ => by
++        intro nr ne hs
++        exact hs)
++      (fun {ks op Q Δ C Γ Φ R p a body} hb ih_hb => by
++        intro nr ne hs
++        simpa [desugarExpr] using ih_hb (nr := nr) (by simpa [Expr.Scoped] using hs))
++      (fun {ks op Q Δ C Γ Φ R p f ts es rs t} _ => by
++        intro nr ne hs
++        exact hs)
++      (fun {ks op Q Δ C Γ Φ R p f ts es ds names ps rs t r ε r' e'} _ _ _ _ _ _ => by
++        intro nr ne hs
++        refine ⟨hs.2.2.2.1, hs.2.2.2.2.1, ⟨scopedTypes_shiftTs _ hs.1, scopedRows_shiftEs _ hs.2.1, hs.2.2.2.2.2⟩,
++          scopedValues_append ?_ (boundVars_scoped _ _)⟩
++        have := scopedValues.shift (k := ps.length) (c := 0) (Nat.zero_le _) (DictEv.ScopedList.toValList_ranges (nr := nr) hs.2.2.1)
++        simpa only [shiftIndex_add] using this)
++      (fun {ks op Q Δ C Γ Φ R p d m ss es us names ps t r ε r' e'} _ _ _ _ _ _ => by
++        intro nr ne hs
++        refine ⟨hs.2.2.2.2.1, hs.2.2.2.2.2.1, ?_, scopedTypes_shiftTs _ hs.2.1, scopedRows_shiftEs _ hs.2.2.1,
++          scopedValues_append ?_ (boundVars_scoped _ _), by intro _ h; cases h⟩
++        · have := Val.SourceScoped.shift (k := ps.length) (c := 0) (Nat.zero_le _) (DictEv.Scoped.toVal_ranges (nr := nr) hs.1)
++          simpa only [shiftIndex_add] using this
++        · have := scopedValues.shift (k := ps.length) (c := 0) (Nat.zero_le _) (DictEv.ScopedList.toValList_ranges (nr := nr) hs.2.2.2.1)
++          simpa only [shiftIndex_add] using this)
++      (fun {ks op Q Δ C Γ Φ R p b ts es rs t} _ => by
++        intro nr ne hs
++        exact hs)
++      (fun {ks op Q Δ C Γ Φ R p t e} _ _ _ _ => by
++        intro nr ne hs
++        exact hs)
++      (fun {ks op Q Δ C Γ Φ R p E t body clause eb rest ec} hb _ _ _ _ _ hcl ih_hb ih_hcl => by
++        intro nr ne hs
++        exact ⟨ih_hb (nr := nr) hs.2.1, hs.1, by simpa using ih_hcl (nr := nr) (by simpa using hs.2.2), trivial⟩)
++      (fun {ks op Q Δ C Γ Φ R p o ts t} _ => by
++        intro nr ne hs
++        exact hs)
++      (fun {ks op Q Δ C Γ Φ R p o ts ds names ps t r ε r' e'} _ _ _ _ _ _ => by
++        intro nr ne hs
++        refine ⟨hs.2.2.1, hs.2.2.2.1, ⟨scopedTypes_shiftTs _ hs.1, by intro _ h; cases h⟩, scopedValues_append ?_ (boundVars_scoped _ _)⟩
++        have := scopedValues.shift (k := ps.length) (c := 0) (Nat.zero_le _) (DictEv.ScopedList.toValList_ranges (nr := nr) hs.2.1)
++        simpa only [shiftIndex_add] using this)
++      (fun {ks op Q Δ C Γ Φ R p f d ts} _ _ _ _ => by
++        intro nr ne hs
++        exact hs)
++      (fun {ks op Q Δ C Γ Φ R p c cd ts} _ _ _ _ _ => by
++        intro nr ne hs
++        exact ⟨hs, trivial⟩)
++      (fun {ks op Q Δ C Γ Φ R p c cd ts names ps} _ _ _ _ _ _ _ _ _ _ _ => by
++        intro nr ne hs
++        exact ⟨hs.2.1, hs.2.2, scopedTypes_shiftTs _ hs.1, boundVars_scoped _ _⟩)
++      (fun {ks op Q Δ C Γ Φ R p e a q v t s ε} he _ _ _ _ _ _ _ _ ih_he => by
++        intro nr ne hs
++        exact ih_he (nr := nr) hs)
++      (fun {ks op Q Δ C Γ Φ R p l} _ => by
++        intro nr ne hs
++        trivial)
++      (fun {ks op Q Δ C Γ Φ R p n}  => by
++        intro nr ne hs
++        trivial)
++      (fun {ks op Q Δ C Γ Φ R p x}  => by
++        intro nr ne hs
++        trivial)
++      (fun {ks op Q Δ C Γ Φ R p n scale} _ => by
++        intro nr ne hs
++        trivial)
++      (fun {ks op Q Δ C Γ Φ R p n} _ => by
++        intro nr ne hs
++        trivial)
++      (fun {ks op Q Δ C Γ Φ R p n} _ => by
++        intro nr ne hs
++        trivial)
++      (fun {ks op Q Δ C Γ Φ R p n} _ => by
++        intro nr ne hs
++        trivial)
++      (fun {ks op Q Δ C Γ Φ R p bits}  => by
++        intro nr ne hs
++        trivial)
++      (fun {ks op Q Δ C Γ Φ R p}  => by
++        intro nr ne hs
++        trivial)
++      (fun {ks op Q Δ C Γ Φ R p body a ε} hb ih_hb => by
++        intro nr ne hs
++        exact ih_hb (nr := nr) hs)
++      (fun {ks op Q Δ C Γ Φ R p e a ε} he ih_he => by
++        intro nr ne hs
++        simp only [desugarExpr]; exact ih_he (nr := nr) (by simpa [Expr.Scoped] using hs))
++      (fun {ks op Q Δ C Γ Φ R p c cd ts positions args as ε} _ _ _ _ _ _ hargs _ ih_hargs => by
++        intro nr ne hs
++        have hms := ih_hargs (nr := nr) hs.2
++        simp only [desugarExpr, sequence]
++        have hl : args.length = (desugarExprs op args).length := (desugarExprs_length op _).symm
++        refine letChain_scoped _ 0 _ hms (show Comp.SourceScoped _ _ _ _ (.ret (.con _ _ _)) from
++          ⟨by rw [hl]; simpa using scopedTypes_shiftTs _ hs.1, recordFields_scoped (by simpa using boundVars_scoped _ Γ.length)⟩))
++      (fun {ks op Q Δ C Γ Φ R p c cd ts n positions base args as δ ε} _ _ _ _ hpos _ hbase hargs _ _ _ _ _ ih_hbase ih_hargs => by
++        intro nr ne hs
++        have hms := ih_hargs (nr := nr) hs.2.2
++        have hl : args.length = (desugarExprs op args).length := (desugarExprs_length op _).symm
++        have hl2 : positions.length = (desugarExprs op args).length := hpos.trans (HasTypesQ.length hargs).symm
++          |>.trans (desugarExprs_length op _).symm
++        simp only [desugarExpr]
++        refine ⟨ih_hbase (nr := nr) hs.2.1, ?_⟩
++        refine letChain_scoped _ 1 _ hms ?_
++        simp only [Comp.SourceScoped, scopedArms, mkArm, Val.SourceScoped, Benitoite.Release.Arm.bindersOf]
++        refine ⟨show _ < _ by omega, trivial, ⟨?_, ?_⟩, trivial⟩
++        · exact scopedTypes_shiftTs' (by omega) hs.1
++        · exact recordUpdateValues_scoped'_ranges (nv := Γ.length + 1) (hl2.trans hl.symm) (by omega))
++      (fun {ks op Q Δ C Γ Φ R p c cd rd ts positions args as ε} _ _ _ _ _ _ _ hargs _ _ ih_hargs => by
++        intro nr ne hs
++        have hms := ih_hargs (nr := nr) hs.2
++        simp only [desugarExpr, sequence]
++        have hl : args.length = (desugarExprs op args).length := (desugarExprs_length op _).symm
++        refine letChain_scoped _ 0 _ hms (show Comp.SourceScoped _ _ _ _ (.ret (.con _ _ _)) from
++          ⟨by rw [hl]; simpa using scopedTypes_shiftTs _ hs.1, recordFields_scoped (by simpa using boundVars_scoped _ Γ.length)⟩))
++      (fun {ks op Q Δ C Γ Φ R p c cd rd ts n positions base args as δ ε} _ _ _ _ _ hpos _ hbase hargs _ _ _ _ _ _ ih_hbase ih_hargs => by
++        intro nr ne hs
++        have hms := ih_hargs (nr := nr) hs.2.2
++        have hl : args.length = (desugarExprs op args).length := (desugarExprs_length op _).symm
++        have hl2 : positions.length = (desugarExprs op args).length := hpos.trans (HasTypesQ.length hargs).symm
++          |>.trans (desugarExprs_length op _).symm
++        simp only [desugarExpr]
++        refine ⟨ih_hbase (nr := nr) hs.2.1, ?_⟩
++        refine letChain_scoped _ 1 _ hms ?_
++        simp only [Comp.SourceScoped, scopedArms, mkArm, Val.SourceScoped, Benitoite.Release.Arm.bindersOf]
++        refine ⟨show _ < _ by omega, trivial, ⟨?_, ?_⟩, trivial⟩
++        · exact scopedTypes_shiftTs' (by omega) hs.1
++        · exact recordUpdateValues_scoped'_ranges (nv := Γ.length + 1) (hl2.trans hl.symm) (by omega))
++      (fun {ks op Q Δ C Γ Φ R p c cd ts args as ε} _ _ _ _ _ _ hargs _ ih_hargs => by
++        intro nr ne hs
++        have hms := ih_hargs (nr := nr) hs.2
++        simp only [desugarExpr, sequence]
++        have hl : args.length = (desugarExprs op args).length := (desugarExprs_length op _).symm
++        refine letChain_scoped _ 0 _ hms (show Comp.SourceScoped _ _ _ _ (.ret (.con _ _ _)) from
++          ⟨by rw [hl]; simpa using scopedTypes_shiftTs _ hs.1, by simpa using boundVars_scoped _ Γ.length⟩))
++      (fun {ks op Q Δ C Γ Φ R p f labels positions args t ds as r e b ε} hh _ hargs _ _ _ _ ih_hargs => by
++        intro nr ne hs
++        have hms := ih_hargs (nr := nr) hs.2
++        obtain ⟨hd, hdc⟩ := hh.direct
++        simp only [desugarExpr, callComp, hdc, Nat.zero_add, List.length_nil, List.range_zero, List.nil_append,
++          Val.renameList]
++        refine letChain_scoped _ 0 _ hms ?_
++        simpa using directCallee_scoped_ranges hs.1 hdc (recordFields_scoped (boundVars_scoped _ Γ.length)))
++      (fun {ks op Q Δ C Γ Φ R p name ts es xs target v t r ec b ε} _ hvalue _ _ _ _ => by
++        intro nr ne hs
++        rw [desugar_predicateCall hvalue]
++        exact ⟨hs.1, Expr.valueOf_scoped hs.2.1.1 hvalue, trivial⟩)
++      (fun {ks op Q Δ C Γ Φ R p name ts es xs root v source input t r ec b ε} _ hvalue hchild2 _ _ _ _ ih_hchild2 => by
++        intro nr ne hs
++        rw [desugar_predicateProject hvalue]
++        exact ⟨hs.1, Expr.valueOf_scoped hs.2.1.1 hvalue, trivial⟩)
++      (fun {ks op Q Δ C Γ Φ R p f d ts labels positions args as r e b ε} _ _ _ _ hargs _ _ _ _ ih_hargs => by
++        intro nr ne hs
++        have hms := ih_hargs (nr := nr) hs.2
++        simp only [desugarExpr, callComp, directCallee, Nat.zero_add, List.length_nil, List.range_zero,
++          List.nil_append, Val.renameList, CallHead.rename, CallHead.apply]
++        refine letChain_scoped _ 0 _ hms ⟨?_, recordFields_scoped (by simpa using boundVars_scoped _ Γ.length)⟩
++        have := scopedTypes_shiftV (k := (desugarExprs op args).length) (c := 0) hs.1
++        simpa [shiftIndex_add] using this)
++      (fun {ks op Q Δ C Γ Φ R p f labels positions args t as r e b ε} hnd hf _ hargs _ _ _ _ ih_hf ih_hargs => by
++        intro nr ne hs
++        have hms := ih_hargs (nr := nr) hs.2
++        simp only [desugarExpr, callComp, hnd, Nat.zero_add, List.length_nil, List.range_zero, List.nil_append,
++          Val.renameList]
++        refine ⟨by
++          have e : (fun x : Nat => x + 0) = id := funext fun x => rfl
++          rw [e, Comp.rename_identity]; exact ih_hf (nr := nr) hs.1, ?_⟩
++        have hbv := boundVars_scoped (nr := nr) (nt := C.length) (ne := ne) (desugarExprs op args).length (Γ.length + 1)
++        have hvar : (Val.var (desugarExprs op args).length).SourceScoped nr C.length ne
++            (Γ.length + 1 + (desugarExprs op args).length) := by
++          show _ < _; omega
++        exact letChain_scoped (nv := Γ.length) _ 1 _ hms
++          (show Comp.SourceScoped _ _ _ _ (.app _ _) from ⟨hvar, recordFields_scoped hbv⟩))
++      (fun {ks op Q Δ C Γ Φ R p lhs c cd ts args tl as ε} _ _ _ _ _ _ hl hargs _ ih_hl ih_hargs => by
++        intro nr ne hs
++        have hms := ih_hargs (nr := nr) hs.2.2
++        have hbv := boundVars_scoped (nr := nr) (nt := C.length) (ne := ne) (desugarExprs op args).length (Γ.length + 1)
++        have hvar : (Val.var (desugarExprs op args).length).SourceScoped nr C.length ne
++            (Γ.length + 1 + (desugarExprs op args).length) := by
++          show _ < _; omega
++        have hts := scopedTypes_shiftTs ((desugarExprs op args).length + 1) hs.2.1
++        have hbody : (Comp.ret (.con c (shiftTs ((desugarExprs op args).length + 1) ts)
++            (.var (desugarExprs op args).length :: boundVars (desugarExprs op args).length))).SourceScoped nr C.length ne
++            (Γ.length + 1 + (desugarExprs op args).length) :=
++          ⟨by simpa [Nat.add_assoc, Nat.add_comm 1] using hts, hvar, hbv⟩
++        simp only [desugarExpr]
++        exact ⟨ih_hl (nr := nr) hs.1, letChain_scoped (nv := Γ.length) _ 1 _ hms hbody⟩)
++      (fun {ks op Q Δ C Γ Φ R p lhs c cd ts names ps tl ε} _ _ _ _ _ _ hl _ ih_hl => by
++        intro nr ne hs
++        simp only [desugarExpr]
++        exact ⟨ih_hl (nr := nr) hs.1, scopedTypes_shiftTs 1 hs.2.1, var0_scoped, trivial⟩)
++      (fun {ks op Q Δ C Γ Φ R p lhs f labels positions args tl t ds as r e b ε} hh _ hl hargs _ _ _ _ ih_hl ih_hargs => by
++        intro nr ne hs
++        have hms := ih_hargs (nr := nr) hs.2.2
++        obtain ⟨hd, hdc⟩ := hh.direct
++        have hbv := boundVars_scoped (nr := nr) (nt := C.length) (ne := ne) (desugarExprs op args).length (Γ.length + 1)
++        have hvar : (Val.var (desugarExprs op args).length).SourceScoped nr C.length ne
++            (Γ.length + 1 + (desugarExprs op args).length) := by
++          show _ < _; omega
++        simp only [desugarExpr, callComp, hdc, List.length_cons, List.length_nil, List.range_one, List.singleton_append,
++          Val.renameList, Val.rename, Nat.zero_add]
++        refine ⟨ih_hl (nr := nr) hs.1, letChain_scoped (nv := Γ.length) _ 1 _ hms ?_⟩
++        have hw0 : scopedValues nr C.length ne (Γ.length + 1 + (desugarExprs op args).length)
++            (.var (desugarExprs op args).length :: boundVars (desugarExprs op args).length) := ⟨hvar, hbv⟩
++        have hw := recordFields_scoped (n := 1 + (desugarExprs op args).length) (ps := 0 :: positions) hw0
++        have hg := directCallee_scoped_ranges (k := 1 + (desugarExprs op args).length) hs.2.1 hdc
++          (by simpa [Nat.add_assoc] using hw)
++        simpa [Nat.add_assoc] using hg)
++      (fun {ks op Q Δ C Γ Φ R p lhs f labels positions args tl t as r e b ε} hnd hl hf _ hargs _ _ _ _ ih_hl ih_hf ih_hargs => by
++        intro nr ne hs
++        have hms := ih_hargs (nr := nr) hs.2.2
++        have hbv := boundVars_scoped (nr := nr) (nt := C.length) (ne := ne) (desugarExprs op args).length (Γ.length + 2)
++        have hvar : (Val.var ((desugarExprs op args).length + 1)).SourceScoped nr C.length ne
++            (Γ.length + 2 + (desugarExprs op args).length) := by
++          show _ < _; omega
++        have hvar2 : (Val.var (desugarExprs op args).length).SourceScoped nr C.length ne
++            (Γ.length + 2 + (desugarExprs op args).length) := by
++          show _ < _; omega
++        simp only [desugarExpr, callComp, hnd, List.length_cons, List.length_nil, List.range_one, List.singleton_append,
++          Val.renameList, Val.rename, Nat.zero_add]
++        refine ⟨ih_hl (nr := nr) hs.1, shift1_scoped (ih_hf (nr := nr) hs.2.1), ?_⟩
++        have hw0 : scopedValues nr C.length ne (Γ.length + 2 + (desugarExprs op args).length)
++            (.var ((desugarExprs op args).length + 1) :: boundVars (desugarExprs op args).length) := ⟨hvar, hbv⟩
++        exact letChain_scoped (nv := Γ.length) _ 2 _ hms
++          (show Comp.SourceScoped _ _ _ _ (.app _ _) from ⟨hvar2, recordFields_scoped hw0⟩))
++      (fun {ks op Q Δ C Γ Φ R p lhs rhs tl t ds r e b ε} hpv hh hl _ _ _ _ ih_hl => by
++        intro nr ne hs
++        obtain ⟨hd, hdc⟩ := hh.direct
++        rw [desugarExpr_pipe_value hpv]
++        simp only [callComp, hdc, letChain, List.length_cons, List.length_nil, List.range_one, List.append_nil,
++          Val.renameList, Val.rename, Nat.zero_add, Nat.add_zero, boundVars, List.range_zero, List.reverse_nil,
++          List.map_nil, recordFields, fieldAt]
++        exact ⟨ih_hl (nr := nr) hs.1, by
++          simpa using directCallee_scoped_ranges (k := 1) hs.2 hdc (show scopedValues nr C.length ne _ [_] from ⟨var0_scoped, trivial⟩)⟩)
++      (fun {ks op Q Δ C Γ Φ R p lhs rhs tl t r e b ε} hpv hnd hl hf _ _ _ _ ih_hl ih_hf => by
++        intro nr ne hs
++        rw [desugarExpr_pipe_value hpv]
++        simp only [callComp, hnd, letChain, List.length_cons, List.length_nil, List.range_one, List.append_nil,
++          Val.renameList, Val.rename, Nat.zero_add, Nat.add_zero, boundVars, List.range_zero, List.reverse_nil,
++          List.map_nil, recordFields, fieldAt]
++        exact ⟨ih_hl (nr := nr) hs.1, shift1_scoped (ih_hf (nr := nr) hs.2), var0_scoped,
++          show 1 < Γ.length + 1 + 1 by omega, trivial⟩)
++      (fun {ks op Q Δ C Γ Φ R p f names args r ε t ds as r' e'} hholes hh _ hn _ hfix _ _ _ ih_hfix => by
++        intro nr ne hs
++        obtain ⟨hd, hdc⟩ := hh.direct
++        have hfx := ih_hfix (nr := nr) (by simpa [hideConts] using hs.2.1)
++        simp only [hideConts, List.length_map] at hfx
++        have hl : (fixedComps op args).length = args.fixedCount := fixedComps_length op args
++        have hv := argVals_scoped_ranges (nr := nr) (nt := C.length) (ne := ne) args Γ.length args.fixedCount (Nat.le_refl _)
++        have hfin := directCallee_scoped_ranges (k := args.holeTypes.length + args.fixedCount) hs.1 hdc
++          (recordFields_scoped (n := args.positions.length) (ps := args.positions) (by simpa [Nat.add_assoc] using hv))
++        have hc := letChain_scoped (nv := Γ.length + args.holeTypes.length) _ 0 _
++          (fixedShift_scoped_ranges args.holeTypes.length hfx) (by simpa [List.length_map, hl, Nat.add_assoc] using hfin)
++        simp only [desugarExpr, hholes, ite_false, callArgs, hdc, sequenceArgs, argEvals_desugarHoleArgs, argValues_desugarHoleArgs,
++          List.length_map, hl, Nat.zero_add]
++        rw [holeLam_shift]
++        exact ⟨hn, holeTypes_scoped_ranges hs.2.1, by simpa using hc⟩)
++      (fun {ks op Q Δ C Γ Φ R p f names args r ε t as r' e'} hnd hholes hf _ hn _ hfix _ _ _ ih_hf ih_hfix => by
++        intro nr ne hs
++        have hfx := ih_hfix (nr := nr) (by simpa [hideConts] using hs.2.1)
++        simp only [hideConts, List.length_map] at hfx
++        have hf' := ih_hf (nr := nr) (by simpa [hideConts] using hs.1)
++        simp only [hideConts, List.length_map] at hf'
++        have hl : (fixedComps op args).length = args.fixedCount := fixedComps_length op args
++        have hv := argVals_scoped_ranges (nr := nr) (nt := C.length) (ne := ne) args Γ.length (1 + args.fixedCount) (by omega)
++        have hbody : (Comp.app (.var args.fixedCount) (recordFields args.positions.length args.positions
++            (args.argVals (1 + args.fixedCount)) (.const .unit))).SourceScoped nr C.length ne
++            (Γ.length + args.holeTypes.length + 1 + args.fixedCount) :=
++          ⟨show _ < _ by omega, recordFields_scoped (by simpa [Nat.add_assoc] using hv)⟩
++        have hc := letChain_scoped (nv := Γ.length + args.holeTypes.length) _ 1 _
++          (fixedShift_scoped_ranges args.holeTypes.length hfx) (by simpa [List.length_map, hl] using hbody)
++        simp only [desugarExpr, hholes, ite_false, callArgs, hnd, sequenceArgs, argEvals_desugarHoleArgs, argValues_desugarHoleArgs,
++          List.length_map, hl]
++        rw [holeLam_shift]
++        exact ⟨hn, holeTypes_scoped_ranges hs.2.1, shiftk_scoped _ hf', by simpa [Nat.add_comm 1] using hc⟩)
++      (fun {ks op Q Δ C Γ Φ R p f names args ret eff εf t ds as r' e'} hholes hh _ hn hdep _ _ hfix _ _ _ _ ih_hfix => by
++        intro nr ne hs
++        obtain ⟨hd, hdc⟩ := hh.direct
++        have hfx := ih_hfix (nr := nr) (by simpa [hideConts] using hs.2.1)
++        simp only [hideConts, List.length_map] at hfx
++        have hl : (fixedComps op args).length = args.fixedCount := fixedComps_length op args
++        have hv := argVals_scoped_ranges (nr := nr) (nt := C.length) (ne := ne) args Γ.length args.fixedCount (Nat.le_refl _)
++        have hfin := directCallee_scoped_ranges (k := args.holeTypes.length + args.fixedCount) hs.1 hdc
++          (recordFields_scoped (n := args.positions.length) (ps := args.positions) (by simpa [Nat.add_assoc] using hv))
++        have hc := letChain_scoped (nv := Γ.length + args.holeTypes.length) _ 0 _
++          (fixedShift_scoped_ranges args.holeTypes.length hfx) (by simpa [List.length_map, hl, Nat.add_assoc] using hfin)
++        simp only [desugarExpr, hholes, ite_false, callArgs, hdc, sequenceArgs, argEvals_desugarHoleArgs, argValues_desugarHoleArgs,
++          List.length_map, hl, Nat.zero_add]
++        rw [holeLam_dependent hdep]
++        exact ⟨hs.2.2, by rw [telBinders_holeTel _ _ _ _ _ hn.1]; simpa using hc⟩)
++      (fun {ks op Q Δ C Γ Φ R p f names args ret eff εf t as r' e'} hnd hholes hf _ hn hdep _ _ hfix _ _ _ _ ih_hf ih_hfix => by
++        intro nr ne hs
++        have hfx := ih_hfix (nr := nr) (by simpa [hideConts] using hs.2.1)
++        simp only [hideConts, List.length_map] at hfx
++        have hf' := ih_hf (nr := nr) (by simpa [hideConts] using hs.1)
++        simp only [hideConts, List.length_map] at hf'
++        have hl : (fixedComps op args).length = args.fixedCount := fixedComps_length op args
++        have hv := argVals_scoped_ranges (nr := nr) (nt := C.length) (ne := ne) args Γ.length (1 + args.fixedCount) (by omega)
++        have hbody : (Comp.app (.var args.fixedCount) (recordFields args.positions.length args.positions
++            (args.argVals (1 + args.fixedCount)) (.const .unit))).SourceScoped nr C.length ne
++            (Γ.length + args.holeTypes.length + 1 + args.fixedCount) :=
++          ⟨show _ < _ by omega, recordFields_scoped (by simpa [Nat.add_assoc] using hv)⟩
++        have hc := letChain_scoped (nv := Γ.length + args.holeTypes.length) _ 1 _
++          (fixedShift_scoped_ranges args.holeTypes.length hfx) (by simpa [List.length_map, hl] using hbody)
++        simp only [desugarExpr, hholes, ite_false, callArgs, hnd, sequenceArgs, argEvals_desugarHoleArgs, argValues_desugarHoleArgs,
++          List.length_map, hl]
++        rw [holeLam_dependent hdep]
++        exact ⟨hs.2.2, by rw [telBinders_holeTel _ _ _ _ _ hn.1]; exact ⟨shiftk_scoped _ hf', by simpa [Nat.add_comm 1] using hc⟩⟩)
++      (fun {ks op Q Δ C Γ Φ R p c cd ts args r ε as} _ _ _ _ hnames _ _ _ _ _ hfix _ _ ih_hfix => by
++        intro nr ne hs
++        have hfx := ih_hfix (nr := nr) (by simpa [hideConts] using hs.2)
++        simp only [hideConts, List.length_map] at hfx
++        have hl : (fixedComps op args).length = args.fixedCount := fixedComps_length op args
++        have hv := argVals_scoped_ranges (nr := nr) (nt := C.length) (ne := ne) args Γ.length args.fixedCount (Nat.le_refl _)
++        have hbody : (Comp.ret (.con c (shiftTs (args.holeTypes.length + args.fixedCount) ts)
++            (args.argVals args.fixedCount))).SourceScoped nr C.length ne
++            (Γ.length + args.holeTypes.length + args.fixedCount) :=
++          ⟨by simpa [Nat.add_assoc] using scopedTypes_shiftTs (args.holeTypes.length + args.fixedCount) hs.1, hv⟩
++        have hc := letChain_scoped (nv := Γ.length + args.holeTypes.length) _ 0 _
++          (fixedShift_scoped_ranges args.holeTypes.length hfx) (by simpa [List.length_map, hl] using hbody)
++        simp only [desugarExpr, sequenceArgs, argEvals_desugarHoleArgs, argValues_desugarHoleArgs,
++          List.length_map, hl, Nat.zero_add]
++        exact ⟨hnames, holeTypes_scoped_ranges hs.2, by simpa using hc⟩)
++      (fun {ks op Q Δ C Γ Φ R p o t b s ts lhs rhs r e a ε} _ hop hts _ hl hr _ _ _ _ ih_hl ih_hr => by
++        intro nr ne hs
++        simp only [desugarExpr, hop, sequence]
++        refine letChain_scoped _ 0 _ ?_ ⟨⟨?_, trivial, by simp⟩, by simpa using boundVars_scoped 2 Γ.length⟩
++        · intro m hm
++          simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
++          rcases hm with rfl | rfl
++          · exact ih_hl (nr := nr) hs.2.1
++          · exact ih_hr (nr := nr) hs.2.2
++        · have : scopedTypes nr C.length ne Γ.length ((Operator.binary o).typeArgs t) := by
++            cases o <;> simp [Operator.typeArgs, scopedTypes, hs.1]
++          rw [hts]; simpa using scopedTypes_shiftTs 2 this)
++      (fun {ks op Q Δ C Γ Φ R p t b s ts e0 r e ε} _ hop hts _ he _ _ _ _ ih_he => by
++        intro nr ne hs
++        simp only [desugarExpr, hop, hts]
++        exact ⟨ih_he (nr := nr) hs, ⟨by simp [shiftTs, scopedTypes], trivial, by simp⟩, var0_scoped, trivial⟩)
++      (fun {ks op Q Δ C Γ Φ R p e a ε} he _ _ ih_he => by
++        intro nr ne hs
++        exact ⟨ih_he (nr := nr) hs, var0_scoped, trivial, trivial⟩)
++      (fun {ks op Q Δ C Γ Φ R p lhs rhs a Φr ε} hl _ _ _ hr ih_hl ih_hr => by
++        intro nr ne hs
++        exact ⟨ih_hl (nr := nr) hs.1, var0_scoped, by simpa using shift1_scoped (ih_hr (nr := nr) hs.2), trivial⟩)
++      (fun {ks op Q Δ C Γ Φ R p lhs rhs a Φr ε} hl _ _ _ hr ih_hl ih_hr => by
++        intro nr ne hs
++        exact ⟨ih_hl (nr := nr) hs.1, var0_scoped, trivial, by simpa using shift1_scoped (ih_hr (nr := nr) hs.2)⟩)
++      (fun {ks op Q Δ C Γ Φ R p a es as ε} _ hargs _ ih_hargs => by
++        intro nr ne hs
++        have hms := ih_hargs (nr := nr) hs
++        simp only [desugarExpr, sequence]
++        exact letChain_scoped _ 0 _ hms (show Comp.SourceScoped _ _ _ _ (.ret (.list _)) from
++          boundVars_scoped _ Γ.length))
++      (fun {ks op Q Δ C Γ Φ R p a es as q ε} _ hargs _ _ ih_hargs => by
++        intro nr ne hs
++        have hms := ih_hargs (nr := nr) hs
++        simp only [desugarExpr, sequence]
++        exact letChain_scoped _ 0 _ hms (show Comp.SourceScoped _ _ _ _ (.ret (.list _)) from
++          boundVars_scoped _ Γ.length))
++      (fun {ks op Q Δ C Γ Φ R p a f before s after bs ts as t ds ε} hh _ hb hsp hae _ ih_hb ih_hsp ih_hae => by
++        intro nr ne hs
++        obtain ⟨hd, hdc⟩ := hh.direct
++        have hmb := ih_hb (nr := nr) hs.2.1
++        have hms := ih_hsp (nr := nr) hs.2.2.1
++        have hma := ih_hae (nr := nr) hs.2.2.2
++        have hlb : (desugarExprs op before).length = before.length := desugarExprs_length op before
++        have hall' : ∀ m ∈ desugarExprs op before ++ desugarExpr op .other s :: desugarExprs op after,
++            m.SourceScoped nr C.length ne Γ.length := by
++          intro m hm
++          rcases List.mem_append.mp hm with hm | hm
++          · exact hmb m hm
++          · rcases List.mem_cons.mp hm with rfl | hm
++            · exact hms
++            · exact hma m hm
++        have hn : (desugarExprs op before ++ desugarExpr op .other s :: desugarExprs op after).length =
++            before.length + ((desugarExprs op after).length + 1) := by simp [hlb]
++        have hall := boundVars_scoped (nr := nr) (nt := C.length) (ne := ne)
++          (before.length + ((desugarExprs op after).length + 1)) Γ.length
++        rw [boundVars_add, boundVars_succ] at hall
++        obtain ⟨h1, h2⟩ := scopedValues_of_append hall
++        have hfin := spreadFinish_scoped_ranges (k := before.length + ((desugarExprs op after).length + 1)) hs.1 hdc h1 h2.1 h2.2
++        rw [← spreadValues_boundVars, ← hn] at hfin
++        have hc := letChain_scoped (nv := Γ.length) _ 0 _ hall' (by simpa using hfin)
++        simp only [desugarExpr, sequence, hdc]
++        simpa using hc)
++      (fun {ks op Q Δ C Γ Φ R p parts es fs as ε} _ _ hes hi ih_hes => by
++        intro nr ne hs
++        have hms := ih_hes (nr := nr) hs.1
++        have hl : (desugarExprs op es).length = es.length := desugarExprs_length op es
++        have hl2 := (HasTypesQ.length hes)
++        have hbody := hi.scoped hs.2 (boundVars_scoped (nr := nr) (nt := C.length) (ne := ne) _ Γ.length) trivial
++        rw [← hl2, ← hl] at hbody
++        have hc := letChain_scoped (nv := Γ.length) _ 0 _ hms (by simpa using hbody)
++        simp only [desugarExpr, sequence]
++        simpa using hc)
++      (fun {ks op Q Δ C Γ Φ R p names ps r ε body} _ _ hb ih_hb => by
++        intro nr ne hs
++        exact ⟨hs.1, hs.2.1, by
++          simpa [Nat.add_comm] using ih_hb (nr := nr) (by simpa [Nat.add_comm] using hs.2.2)⟩)
++      (fun {ks op Q Δ C Γ Φ R p cond yes no a b Φy Φn ε} hc _ _ _ _ hy hn _ ih_hc ih_hy ih_hn => by
++        intro nr ne hs
++        exact ⟨ih_hc (nr := nr) hs.1, var0_scoped, by simpa using shift1_scoped (ih_hy (nr := nr) hs.2.1),
++          by simpa using shift1_scoped (ih_hn (nr := nr) hs.2.2)⟩)
++      (fun {ks op Q Δ C Γ Φ R p cond yes no a b Φy Φn ε} hc _ _ _ _ hy hn _ ih_hc ih_hy ih_hn => by
++        intro nr ne hs
++        exact ⟨ih_hc (nr := nr) hs.1, var0_scoped, by simpa using shift1_scoped (ih_hy (nr := nr) hs.2.1),
++          by simpa using shift1_scoped (ih_hn (nr := nr) hs.2.2)⟩)
++      (fun {ks op Q Δ C Γ Φ R p cond yes a Φy ε} hc _ _ _ hy ih_hc ih_hy => by
++        intro nr ne hs
++        exact ⟨ih_hc (nr := nr) hs.1, var0_scoped, by simpa using shift1_scoped (ih_hy (nr := nr) hs.2), trivial⟩)
++      (fun {ks op Q Δ C Γ Φ R p e arms a b ε} _ _ _ he harms _ _ _ ih_he ih_harms => by
++        intro nr ne hs
++        exact ⟨ih_he (nr := nr) hs.1, var0_scoped, by simpa using ih_harms (nr := nr) (by simpa using hs.2)⟩)
++      (fun {ks op Q Δ C Γ Φ r a e ε} he ih_he => by
++        intro nr ne hs
++        simpa [desugarExpr] using ih_he (nr := nr) hs)
++      (fun {ks op Q Δ C Γ Φ r a e ε} _ _ he ih_he => by
++        intro nr ne hs
++        exact ⟨ih_he (nr := nr) hs, var0_scoped⟩)
++      (fun {ks op Q Δ C Γ Φ R p ok err d cde e t u e' t1 e1 ε} _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ he _ ih_he => by
++        intro nr ne hs
++        exact ⟨ih_he (nr := nr) hs.2, var0_scoped, ⟨trivial, var0_scoped, trivial, ⟨scopedTypes_shiftTs 2 hs.1, var0_scoped, trivial⟩,
++          trivial⟩⟩)
++      (fun {ks op Q Δ C Γ Φ R p someCon noneCon d cdn e t u t1 ε} _ _ _ _ _ _ _ _ _ _ _ _ _ he _ ih_he => by
++        intro nr ne hs
++        exact ⟨ih_he (nr := nr) hs.2, var0_scoped, ⟨trivial, var0_scoped, trivial, ⟨scopedTypes_shiftTs 1 hs.1, trivial⟩,
++          trivial⟩⟩)
++      (fun {ks op Q Δ C Γ Φ R p ok err d e t et t1 e1 ε dict showMethod exit ts rs es' tx r ex} _ _ _ _ _ _ he _ _ _ _ _ _ _ _ _ ih_he => by
++        intro nr ne hs
++        simp only [desugarExpr, mkArm, dieFailure]
++        exact ⟨ih_he (nr := nr) hs.2.2.1, var0_scoped, ⟨trivial, var0_scoped, trivial,
++          ⟨⟨by simpa [Arm.bindersOf, Pat.binders, Pat.bindersList, Nat.add_assoc] using valShift_scoped 2 (DictEv.Scoped.toVal_ranges (nr := nr) hs.2.1), trivial, trivial,
++            ⟨by simpa [Arm.bindersOf, Pat.binders, Pat.bindersList, Nat.add_assoc] using (var0_scoped (nr := nr) (nt := C.length) (ne := ne) (n := Γ.length + 1)),
++              trivial⟩, by intro _ h; cases h⟩,
++            exitCall_scoped_ranges 3 hs.1 (by simp only [Arm.bindersOf, Pat.binders]; rfl)⟩, trivial⟩⟩)
++      (fun {ks op Q Δ C Γ Φ R p ok err d e t et t1 e1 ε dict showMethod exit ts rs es' tx r ex m} _ _ _ _ _ _ he _ hmsg _ _ _ _ _ _ _ _ ih_he ih_hmsg => by
++        intro nr ne hs
++        have hm' := ih_hmsg (nr := nr) (ne := ne) (by simpa [hideConts] using hs.2.2.2)
++        simp only [hideConts, List.length_map] at hm'
++        have hcause : (Comp.meth (dict.toVal.rename (· + 2)) showMethod [] [] [.var 0]).SourceScoped nr C.length ne
++            (Γ.length + 2) :=
++          ⟨valShift_scoped 2 (DictEv.Scoped.toVal_ranges (nr := nr) hs.2.1), trivial, trivial, ⟨var0_scoped, trivial⟩, by intro _ h; cases h⟩
++        simp only [desugarExpr, mkArm, dieFailure]
++        exact ⟨ih_he (nr := nr) hs.2.2.1, var0_scoped, ⟨trivial, var0_scoped, trivial,
++          ⟨by simpa [Arm.bindersOf, Pat.binders, Pat.bindersList, Nat.add_assoc] using shiftk_scoped 2 hm',
++            by simpa [Arm.bindersOf, Pat.binders, Pat.bindersList, Nat.add_assoc] using shift1_scoped hcause,
++            exitCall_scoped_ranges 4 hs.1 (by simp only [Arm.bindersOf, Pat.binders]; rfl)⟩, trivial⟩⟩)
++      (fun {ks op Q Δ C Γ Φ R p someCon noneCon d e t t1 ε exit tx r ex} _ _ _ _ _ _ he _ _ _ _ _ ih_he => by
++        intro nr ne hs
++        simp only [desugarExpr, mkArm, dieFailure]
++        exact ⟨ih_he (nr := nr) hs.2.1, var0_scoped, ⟨trivial, var0_scoped, trivial,
++          ⟨trivial, exitCall_scoped_ranges 2 hs.1 (by simp only [Arm.bindersOf, Pat.binders]; rfl)⟩, trivial⟩⟩)
++      (fun {ks op Q Δ C Γ Φ R p someCon noneCon d e t t1 ε exit tx r ex m} _ _ _ _ _ _ he _ hmsg _ _ _ _ ih_he ih_hmsg => by
++        intro nr ne hs
++        have hm' := ih_hmsg (nr := nr) (ne := ne) (by simpa [hideConts] using hs.2.2)
++        simp only [hideConts, List.length_map] at hm'
++        simp only [desugarExpr, mkArm, dieFailure]
++        exact ⟨ih_he (nr := nr) hs.2.1, var0_scoped, ⟨trivial, var0_scoped, trivial,
++          ⟨by simpa [Arm.bindersOf, Pat.binders, Pat.bindersList, Nat.add_assoc] using shiftk_scoped 1 hm',
++            by simp [Comp.rename, Val.rename, Comp.SourceScoped, Val.SourceScoped],
++            exitCall_scoped_ranges 3 hs.1 (by simp only [Arm.bindersOf, Pat.binders]; rfl)⟩, trivial⟩⟩)
++      (fun {ks op Q Δ C Γ Φ R p o e body a ε} _ he hb _ _ ih_he ih_hb => by
++        intro nr ne hs
++        exact ⟨ih_he (nr := nr) hs.1, var0_scoped, by simpa using ih_hb (nr := nr) (by simpa using hs.2)⟩)
++      (fun {ks op Q Δ C Γ Φ R p body a} hb _ ih_hb => by
++        intro nr ne hs
++        have := ih_hb (nr := nr) (ne := ne) (by simpa [hideConts, Expr.Scoped] using hs)
++        simp only [desugarExpr, Comp.SourceScoped]
++        simpa [hideConts] using this)
++      (fun {ks op Q Δ C Γ Φ R p body cs t εbody ε} hb _ hcs ih_hb ih_hcs => by
++        intro nr ne hs
++        exact ⟨ih_hb (nr := nr) hs.1, ih_hcs (nr := nr) hs.2⟩)
++      (fun {ks op Q Δ C Γ Φ R p k e b t ε} _ _ he _ ih_he => by
++        intro nr ne hs
++        exact ⟨ih_he (nr := nr) hs.2, (show _ < _ by have := hs.1; omega), var0_scoped⟩)
++      (fun {ks op Q Δ C Γ Φ R p e a a' ε ε'} he _ _ _ ih_he => by
++        intro nr ne hs
++        exact ih_he (nr := nr) hs)
++      (fun {ks op Q Δ C Γ Φ R ε}  => by
++        intro nr ne hs
++        intro m hm; cases hm)
++      (fun {ks op Q Δ C Γ Φ R e es a as ε} he hes ih_he ih_hes => by
++        intro nr ne hs
+         intro m hm
+-        rcases List.mem_append.mp hm with hm | hm
+-        · exact hmb m hm
+-        · rcases List.mem_cons.mp hm with rfl | hm
+-          · exact hms
+-          · exact hma m hm
+-      have hn : (desugarExprs op before ++ desugarExpr op .other s :: desugarExprs op after).length =
+-          before.length + ((desugarExprs op after).length + 1) := by simp [hlb]
+-      have hall := boundVars_scoped (nr := nr) (nt := C.length) (ne := ne)
+-        (before.length + ((desugarExprs op after).length + 1)) Γ.length
+-      rw [boundVars_add, boundVars_succ] at hall
+-      obtain ⟨h1, h2⟩ := scopedValues_of_append hall
+-      have hfin := spreadFinish_scoped_ranges (k := before.length + ((desugarExprs op after).length + 1)) hs.1 hdc h1 h2.1 h2.2
+-      rw [← spreadValues_boundVars, ← hn] at hfin
+-      have hc := letChain_scoped (nv := Γ.length) _ 0 _ hall' (by simpa using hfin)
+-      simp only [desugarExpr, sequence, hdc]
+-      simpa using hc
+-    | .E_Interpolation (es := es) _ _ hes hi =>
+-      have hms := HasTypesQ.scoped (nr := nr) hes hs.1
+-      have hl : (desugarExprs op es).length = es.length := desugarExprs_length op es
+-      have hl2 := (HasTypesQ.length hes)
+-      have hbody := hi.scoped hs.2 (boundVars_scoped (nr := nr) (nt := C.length) (ne := ne) _ Γ.length) trivial
+-      rw [← hl2, ← hl] at hbody
+-      have hc := letChain_scoped (nv := Γ.length) _ 0 _ hms (by simpa using hbody)
+-      simp only [desugarExpr, sequence]
+-      simpa using hc
+-    | .E_PartialCallDirect (args := args) (as := as) hholes hh _ hn _ hfix _ _ _ =>
+-      obtain ⟨hd, hdc⟩ := hh.direct
+-      have hfx := HasFixedQ.scoped (nr := nr) hfix (by simpa [hideConts] using hs.2.1)
+-      simp only [hideConts, List.length_map] at hfx
+-      have hl : (fixedComps op args).length = args.fixedCount := fixedComps_length op args
+-      have hv := argVals_scoped_ranges (nr := nr) (nt := C.length) (ne := ne) args Γ.length args.fixedCount (Nat.le_refl _)
+-      have hfin := directCallee_scoped_ranges (k := args.holeTypes.length + args.fixedCount) hs.1 hdc
+-        (recordFields_scoped (n := args.positions.length) (ps := args.positions) (by simpa [Nat.add_assoc] using hv))
+-      have hc := letChain_scoped (nv := Γ.length + args.holeTypes.length) _ 0 _
+-        (fixedShift_scoped_ranges args.holeTypes.length hfx) (by simpa [List.length_map, hl, Nat.add_assoc] using hfin)
+-      simp only [desugarExpr, hholes, ite_false, callArgs, hdc, sequenceArgs, argEvals_desugarHoleArgs, argValues_desugarHoleArgs,
+-        List.length_map, hl, Nat.zero_add]
+-      rw [holeLam_shift]
+-      exact ⟨hn, holeTypes_scoped_ranges hs.2.1, by simpa using hc⟩
+-    | .E_PartialCall (args := args) (as := as) hnd hholes hf _ hn _ hfix _ _ _ =>
+-      have hfx := HasFixedQ.scoped (nr := nr) hfix (by simpa [hideConts] using hs.2.1)
+-      simp only [hideConts, List.length_map] at hfx
+-      have hf' := HasTypeQ.scoped (nr := nr) hf (by simpa [hideConts] using hs.1)
+-      simp only [hideConts, List.length_map] at hf'
+-      have hl : (fixedComps op args).length = args.fixedCount := fixedComps_length op args
+-      have hv := argVals_scoped_ranges (nr := nr) (nt := C.length) (ne := ne) args Γ.length (1 + args.fixedCount) (by omega)
+-      have hbody : (Comp.app (.var args.fixedCount) (recordFields args.positions.length args.positions
+-          (args.argVals (1 + args.fixedCount)) (.const .unit))).SourceScoped nr C.length ne
+-          (Γ.length + args.holeTypes.length + 1 + args.fixedCount) :=
+-        ⟨show _ < _ by omega, recordFields_scoped (by simpa [Nat.add_assoc] using hv)⟩
+-      have hc := letChain_scoped (nv := Γ.length + args.holeTypes.length) _ 1 _
+-        (fixedShift_scoped_ranges args.holeTypes.length hfx) (by simpa [List.length_map, hl] using hbody)
+-      simp only [desugarExpr, hholes, ite_false, callArgs, hnd, sequenceArgs, argEvals_desugarHoleArgs, argValues_desugarHoleArgs,
+-        List.length_map, hl]
+-      rw [holeLam_shift]
+-      exact ⟨hn, holeTypes_scoped_ranges hs.2.1, shiftk_scoped _ hf', by simpa [Nat.add_comm 1] using hc⟩
+-    | .E_PartialCallDirectDep (args := args) (as := as) hholes hh _ hn hdep _ _ hfix _ _ _ _ =>
+-      obtain ⟨hd, hdc⟩ := hh.direct
+-      have hfx := HasFixedQ.scoped (nr := nr) hfix (by simpa [hideConts] using hs.2.1)
+-      simp only [hideConts, List.length_map] at hfx
+-      have hl : (fixedComps op args).length = args.fixedCount := fixedComps_length op args
+-      have hv := argVals_scoped_ranges (nr := nr) (nt := C.length) (ne := ne) args Γ.length args.fixedCount (Nat.le_refl _)
+-      have hfin := directCallee_scoped_ranges (k := args.holeTypes.length + args.fixedCount) hs.1 hdc
+-        (recordFields_scoped (n := args.positions.length) (ps := args.positions) (by simpa [Nat.add_assoc] using hv))
+-      have hc := letChain_scoped (nv := Γ.length + args.holeTypes.length) _ 0 _
+-        (fixedShift_scoped_ranges args.holeTypes.length hfx) (by simpa [List.length_map, hl, Nat.add_assoc] using hfin)
+-      simp only [desugarExpr, hholes, ite_false, callArgs, hdc, sequenceArgs, argEvals_desugarHoleArgs, argValues_desugarHoleArgs,
+-        List.length_map, hl, Nat.zero_add]
+-      rw [holeLam_dependent hdep]
+-      exact ⟨hs.2.2, by rw [telBinders_holeTel _ _ _ _ _ hn.1]; simpa using hc⟩
+-    | .E_PartialCallDep (args := args) (as := as) hnd hholes hf _ hn hdep _ _ hfix _ _ _ _ =>
+-      have hfx := HasFixedQ.scoped (nr := nr) hfix (by simpa [hideConts] using hs.2.1)
+-      simp only [hideConts, List.length_map] at hfx
+-      have hf' := HasTypeQ.scoped (nr := nr) hf (by simpa [hideConts] using hs.1)
+-      simp only [hideConts, List.length_map] at hf'
+-      have hl : (fixedComps op args).length = args.fixedCount := fixedComps_length op args
+-      have hv := argVals_scoped_ranges (nr := nr) (nt := C.length) (ne := ne) args Γ.length (1 + args.fixedCount) (by omega)
+-      have hbody : (Comp.app (.var args.fixedCount) (recordFields args.positions.length args.positions
+-          (args.argVals (1 + args.fixedCount)) (.const .unit))).SourceScoped nr C.length ne
+-          (Γ.length + args.holeTypes.length + 1 + args.fixedCount) :=
+-        ⟨show _ < _ by omega, recordFields_scoped (by simpa [Nat.add_assoc] using hv)⟩
+-      have hc := letChain_scoped (nv := Γ.length + args.holeTypes.length) _ 1 _
+-        (fixedShift_scoped_ranges args.holeTypes.length hfx) (by simpa [List.length_map, hl] using hbody)
+-      simp only [desugarExpr, hholes, ite_false, callArgs, hnd, sequenceArgs, argEvals_desugarHoleArgs, argValues_desugarHoleArgs,
+-        List.length_map, hl]
+-      rw [holeLam_dependent hdep]
+-      exact ⟨hs.2.2, by rw [telBinders_holeTel _ _ _ _ _ hn.1]; exact ⟨shiftk_scoped _ hf', by simpa [Nat.add_comm 1] using hc⟩⟩
+-    | .E_PartialCon (c := c) (args := args) (ts := ts) _ _ _ _ hnames _ _ _ _ _ hfix _ _ =>
+-      have hfx := HasFixedQ.scoped (nr := nr) hfix (by simpa [hideConts] using hs.2)
+-      simp only [hideConts, List.length_map] at hfx
+-      have hl : (fixedComps op args).length = args.fixedCount := fixedComps_length op args
+-      have hv := argVals_scoped_ranges (nr := nr) (nt := C.length) (ne := ne) args Γ.length args.fixedCount (Nat.le_refl _)
+-      have hbody : (Comp.ret (.con c (shiftTs (args.holeTypes.length + args.fixedCount) ts)
+-          (args.argVals args.fixedCount))).SourceScoped nr C.length ne
+-          (Γ.length + args.holeTypes.length + args.fixedCount) :=
+-        ⟨by simpa [Nat.add_assoc] using scopedTypes_shiftTs (args.holeTypes.length + args.fixedCount) hs.1, hv⟩
+-      have hc := letChain_scoped (nv := Γ.length + args.holeTypes.length) _ 0 _
+-        (fixedShift_scoped_ranges args.holeTypes.length hfx) (by simpa [List.length_map, hl] using hbody)
+-      simp only [desugarExpr, sequenceArgs, argEvals_desugarHoleArgs, argValues_desugarHoleArgs,
+-        List.length_map, hl, Nat.zero_add]
+-      exact ⟨hnames, holeTypes_scoped_ranges hs.2, by simpa using hc⟩
+-    | .E_With _ he hb _ _ =>
+-      exact ⟨HasTypeQ.scoped (nr := nr) he hs.1, var0_scoped, by simpa using HasBlockQ.scoped (nr := nr) hb (by simpa using hs.2)⟩
+-    | .E_Lazy hb _ =>
+-      have := HasBlockQ.scoped (nr := nr) (ne := ne) hb (by simpa [hideConts, Expr.Scoped] using hs)
+-      simp only [desugarExpr, Comp.SourceScoped]
+-      simpa [hideConts] using this
+-    | .E_Handle hb _ hcs => exact ⟨HasBlockQ.scoped (nr := nr) hb hs.1, HasClausesQ.scoped (nr := nr) hcs hs.2⟩
+-    | .E_Resume _ _ he _ => exact ⟨HasTypeQ.scoped (nr := nr) he hs.2, (show _ < _ by have := hs.1; omega), var0_scoped⟩
+-    | .E_Sub he _ _ _ => exact HasTypeQ.scoped (nr := nr) he hs
+-    | .E_Refine he _ _ _ _ _ _ _ _ => exact HasTypeQ.scoped (nr := nr) he hs
++        rcases List.mem_cons.mp hm with rfl | hm
++        · exact ih_he (nr := nr) hs.1
++        · exact ih_hes (nr := nr) hs.2 m hm)
++      (fun {ks opPrim Q Δ C Γ Φ R a ε}  => True.intro)
++      (fun {ks opPrim Q Δ C Γ Φ R e es a ε} _ _ _ _ => True.intro)
++      (fun {ks op Q Δ C Γ Φ R ε}  => by
++        intro nr ne hs
++        intro m hm; cases hm)
++      (fun {ks op Q Δ C Γ Φ R label position e rest a as ε} he hr ih_he ih_hr => by
++        intro nr ne hs
++        intro m hm
++        rcases List.mem_cons.mp hm with rfl | hm
++        · exact ih_he (nr := nr) hs.1
++        · exact ih_hr (nr := nr) hs.2 m hm)
++      (fun {ks op Q Δ C Γ Φ R label position t rest as ε} hr ih_hr => by
++        intro nr ne hs
++        have ih := ih_hr (nr := nr) hs.2
++        exact ih)
++      (fun {ks op Q Δ C Γ Φ R p a b ε}  => by
++        intro nr ne hs
++        trivial)
++      (fun {ks op Q Δ C Γ Φ R p alts body rest a b ε δ links} _ _ hal _ _ _ hb hrest ih_hb ih_hrest => by
++        intro nr ne hs
++        have hbn := hal.2.1
++        refine ⟨trivial, ?_, ih_hrest (nr := nr) hs.2⟩
++        have ih := ih_hb (nr := nr) (ne := ne) (by simpa [hbn, Nat.add_comm] using hs.1)
++        rw [← hbn, Nat.add_comm]; simpa using ih)
++      (fun {ks op Q Δ C Γ Φ R p alts guard body rest a b ε δ links q} _ _ hal _ _ _ _ hg hb hrest ih_hg ih_hb ih_hrest => by
++        intro nr ne hs
++        have hbn := hal.2.1
++        refine ⟨?_, ?_, ih_hrest (nr := nr) hs.2.2⟩
++        · have ih := ih_hg (nr := nr) (ne := ne) (by simpa [hbn, Nat.add_comm] using hs.1)
++          rw [← hbn, Nat.add_comm]; simpa using ih
++        · have ih := ih_hb (nr := nr) (ne := ne) (by simpa [hbn, Nat.add_comm] using hs.2.1)
++          rw [← hbn, Nat.add_comm]; simpa using ih)
++      (fun {ks op Q Δ C Γ Φ R εb t ε}  => by
++        intro nr ne hs
++        trivial)
++      (fun {ks op Q Δ C Γ Φ R εb cs t ε} _ h => by
++        intro nr ne hs
++        exact Surface.HasClausesQ.scoped_ranges h hs)
++      (fun {ks op Q Δ C Γ Φ R εb o n ntys body cs t ε sg ndicts} _ _ _ hcount hk _ _ hb hrest ih_hb ih_hrest => by
++        intro nr ne hs
++        refine ⟨?_, ih_hrest (nr := nr) hs.2⟩
++        have ih := ih_hb (nr := nr) (by simpa [hcount, hk, Nat.add_comm] using hs.1)
++        simpa [hcount, hk, Nat.add_comm, Nat.add_assoc] using ih)
++      (fun {ks op Q Δ C Γ Φ R p k rest a ε} _ _ hrest _ ih_hrest => by
++        intro nr ne hs
++        exact ⟨hs.1, by simpa using ih_hrest (nr := nr) (by simpa using hs.2)⟩)
++      (fun {ks op Q Δ C Γ Φ R p}  => by
++        intro nr ne hs
++        trivial)
++      (fun {ks op Q Δ C Γ Φ R p e a ε} he ih_he => by
++        intro nr ne hs
++        exact ih_he (nr := nr) hs)
++      (fun {ks op Q Δ C Γ Φ R p k t e ε} he ih_he => by
++        intro nr ne hs
++        exact ⟨ih_he (nr := nr) hs, trivial⟩)
++      (fun {ks op Q Δ C Γ Φ R p e t ε} he ih_he => by
++        intro nr ne hs
++        exact ⟨ih_he (nr := nr) hs, trivial⟩)
++      (fun {ks op Q Δ C Γ Φ R p k t e rest a ε} he hrest _ ih_he ih_hrest => by
++        intro nr ne hs
++        exact ⟨ih_he (nr := nr) hs.1, by simpa using ih_hrest (nr := nr) (by simpa using hs.2)⟩)
++      (fun {ks op Q Δ C Γ Φ R p e rest t a ε} he hrest _ ih_he ih_hrest => by
++        intro nr ne hs
++        exact ⟨ih_he (nr := nr) hs.1, shift1_scoped (ih_hrest (nr := nr) hs.2)⟩)
++      (fun {ks op Q Δ C Γ Φ R p e rest a ε} he _ hrest _ ih_he ih_hrest => by
++        intro nr ne hs
++        exact ⟨ih_he (nr := nr) hs.1, shift1_scoped (ih_hrest (nr := nr) hs.2)⟩)
++      (fun {ks op Q Δ C Γ Φ R p k pat t e ε δ} _ _ _ _ _ _ _ he ih_he => by
++        intro nr ne hs
++        exact ⟨ih_he (nr := nr) hs, var0_scoped, trivial, trivial, trivial⟩)
++      (fun {ks op Q Δ C Γ Φ R p k pat t e rest a ε δ} _ _ _ hp _ _ _ he hrest _ ih_he ih_hrest => by
++        intro nr ne hs
++        have hbn := (MatchFacts.PatTy.binders_length hp)
++        refine ⟨ih_he (nr := nr) hs.1, var0_scoped, trivial, ?_, trivial⟩
++        have ih := ih_hrest (nr := nr) (ne := ne) (by simpa [hbn, Nat.add_comm] using hs.2)
++        have ih' : (desugarBlock op p rest).SourceScoped nr C.length ne (Γ.length + pat.toCore.binders) := by
++          rw [← hbn, Nat.add_comm]; simpa using ih
++        simpa [mkArm, Benitoite.Release.Arm.bindersOf] using shiftArm_scoped ih')
++      (fun {ks op Q Δ C Γ Φ R p body a a' ε ε'} hb _ _ _ ih_hb => by
++        intro nr ne hs
++        exact ih_hb (nr := nr) hs)
++      h hs
++
++theorem HasBlockQ.scoped {nr : Nat} {D op Q Δ C Γ Φ R p body a ε ne}
++      (h : HasBlockQ D B ks op Q Δ C Γ Φ R p body a ε) (hs : body.Scoped C.length ne Γ.length (nr := nr)) :
++      (desugarBlock op p body).SourceScoped nr C.length ne Γ.length := by
++  simpa only [desugarExpr] using (HasTypeQ.scoped (nr := nr) (.E_Block h) hs)
+ 
+-  theorem HasFixedQ.scoped {nr : Nat} {D op Q Δ C Γ Φ R args as ε ne}
+-      (h : HasFixedQ D B ks op Q Δ C Γ Φ R args as ε) (hs : args.Scoped C.length ne Γ.length (nr := nr)) :
+-      ∀ m ∈ fixedComps op args, m.SourceScoped nr C.length ne Γ.length := by
+-    match h with
+-    | .nil => intro m hm; cases hm
+-    | .expr he hr =>
+-      intro m hm
+-      rcases List.mem_cons.mp hm with rfl | hm
+-      · exact HasTypeQ.scoped (nr := nr) he hs.1
+-      · exact HasFixedQ.scoped (nr := nr) hr hs.2 m hm
+-    | .hole hr =>
+-      have ih := HasFixedQ.scoped (nr := nr) hr hs.2
+-      exact ih
++theorem HasTypesQ.scoped {nr : Nat} {D op Q Δ C Γ Φ R es as ε ne}
++    (h : HasTypesQ D B ks op Q Δ C Γ Φ R es as ε) (hs : es.Scoped C.length ne Γ.length (nr := nr)) :
++    ∀ m ∈ desugarExprs op es, m.SourceScoped nr C.length ne Γ.length := by
++  match h with
++  | .nil => intro m hm; cases hm
++  | .cons he hes =>
++    intro m hm
++    rcases List.mem_cons.mp hm with rfl | hm
++    · exact HasTypeQ.scoped (nr := nr) he hs.1
++    · exact HasTypesQ.scoped (nr := nr) hes hs.2 m hm
+ 
+-  theorem HasTypesQ.scoped {nr : Nat} {D op Q Δ C Γ Φ R es as ε ne}
+-      (h : HasTypesQ D B ks op Q Δ C Γ Φ R es as ε) (hs : es.Scoped C.length ne Γ.length (nr := nr)) :
+-      ∀ m ∈ desugarExprs op es, m.SourceScoped nr C.length ne Γ.length := by
+-    match h with
+-    | .nil => intro m hm; cases hm
+-    | .cons he hes =>
+-      intro m hm
+-      rcases List.mem_cons.mp hm with rfl | hm
+-      · exact HasTypeQ.scoped (nr := nr) he hs.1
+-      · exact HasTypesQ.scoped (nr := nr) hes hs.2 m hm
++theorem HasFixedQ.scoped {nr : Nat} {D op Q Δ C Γ Φ R args as ε ne}
++    (h : HasFixedQ D B ks op Q Δ C Γ Φ R args as ε) (hs : args.Scoped C.length ne Γ.length (nr := nr)) :
++    ∀ m ∈ fixedComps op args, m.SourceScoped nr C.length ne Γ.length := by
++  match h with
++  | .nil => intro m hm; cases hm
++  | .expr he hr =>
++    intro m hm
++    rcases List.mem_cons.mp hm with rfl | hm
++    · exact HasTypeQ.scoped (nr := nr) he hs.1
++    · exact HasFixedQ.scoped (nr := nr) hr hs.2 m hm
++  | .hole hr =>
++    have ih := HasFixedQ.scoped (nr := nr) hr hs.2
++    exact ih
+ 
+-  theorem HasArmsQ.scoped {nr : Nat} {D op Q Δ C Γ Φ R p arms a b ε ne}
+-      (h : HasArmsQ D B ks op Q Δ C Γ Φ R p arms a b ε) (hs : arms.Scoped C.length ne Γ.length (nr := nr)) :
+-      scopedArms nr C.length ne Γ.length (desugarArms op p arms) := by
+-    match h with
+-    | .nil => trivial
+-    | .plain (alts := alts) (body := body) _ _ hal _ _ _ hb hrest =>
+-      have hbn := hal.2.1
+-      refine ⟨trivial, ?_, HasArmsQ.scoped (nr := nr) hrest hs.2⟩
+-      have ih := HasBlockQ.scoped (nr := nr) (ne := ne) hb (by simpa [hbn, Nat.add_comm] using hs.1)
++theorem HasArmsQ.scoped {nr : Nat} {D op Q Δ C Γ Φ R p arms a b ε ne}
++    (h : HasArmsQ D B ks op Q Δ C Γ Φ R p arms a b ε) (hs : arms.Scoped C.length ne Γ.length (nr := nr)) :
++    scopedArms nr C.length ne Γ.length (desugarArms op p arms) := by
++  match h with
++  | .nil => trivial
++  | .plain (alts := alts) (body := body) _ _ hal _ _ _ hb hrest =>
++    have hbn := hal.2.1
++    refine ⟨trivial, ?_, HasArmsQ.scoped (nr := nr) hrest hs.2⟩
++    have ih := HasBlockQ.scoped (nr := nr) (ne := ne) hb (by simpa [hbn, Nat.add_comm] using hs.1)
++    rw [← hbn, Nat.add_comm]; simpa using ih
++  | .guarded (alts := alts) (body := body) (guard := guard) _ _ hal _ _ _ _ hg hb hrest =>
++    have hbn := hal.2.1
++    refine ⟨?_, ?_, HasArmsQ.scoped (nr := nr) hrest hs.2.2⟩
++    · have ih := HasTypeQ.scoped (nr := nr) (ne := ne) hg (by simpa [hbn, Nat.add_comm] using hs.1)
++      rw [← hbn, Nat.add_comm]; simpa using ih
++    · have ih := HasBlockQ.scoped (nr := nr) (ne := ne) hb (by simpa [hbn, Nat.add_comm] using hs.2.1)
+       rw [← hbn, Nat.add_comm]; simpa using ih
+-    | .guarded (alts := alts) (body := body) (guard := guard) _ _ hal _ _ _ _ hg hb hrest =>
+-      have hbn := hal.2.1
+-      refine ⟨?_, ?_, HasArmsQ.scoped (nr := nr) hrest hs.2.2⟩
+-      · have ih := HasTypeQ.scoped (nr := nr) (ne := ne) hg (by simpa [hbn, Nat.add_comm] using hs.1)
+-        rw [← hbn, Nat.add_comm]; simpa using ih
+-      · have ih := HasBlockQ.scoped (nr := nr) (ne := ne) hb (by simpa [hbn, Nat.add_comm] using hs.2.1)
+-        rw [← hbn, Nat.add_comm]; simpa using ih
+ 
+-  theorem HasClausesQ.scoped {nr : Nat} {D op Q Δ C Γ Φ R εb cs t ε ne}
+-      (h : HasClausesQ D B ks op Q Δ C Γ Φ R εb cs t ε) (hs : cs.Scoped C.length ne Γ.length (nr := nr)) :
+-      scopedClauses nr C.length ne Γ.length (desugarClauses op cs) := by
+-    match h with
+-    | .nil => trivial
+-    | .closed _ h => exact Surface.HasClausesQ.scoped_ranges h hs
+-    | .cons _ _ _ hcount hk _ _ hb hrest =>
+-      refine ⟨?_, HasClausesQ.scoped (nr := nr) hrest hs.2⟩
+-      have ih := HasBlockQ.scoped (nr := nr) hb (by simpa [hcount, hk, Nat.add_comm] using hs.1)
+-      simpa [hcount, hk, Nat.add_comm, Nat.add_assoc] using ih
++theorem HasClausesQ.scoped {nr : Nat} {D op Q Δ C Γ Φ R εb cs t ε ne}
++    (h : HasClausesQ D B ks op Q Δ C Γ Φ R εb cs t ε) (hs : cs.Scoped C.length ne Γ.length (nr := nr)) :
++    scopedClauses nr C.length ne Γ.length (desugarClauses op cs) := by
++  match h with
++  | .nil => trivial
++  | .closed _ h => exact Surface.HasClausesQ.scoped_ranges h hs
++  | .cons _ _ _ hcount hk _ _ hb hrest =>
++    refine ⟨?_, HasClausesQ.scoped (nr := nr) hrest hs.2⟩
++    have ih := HasBlockQ.scoped (nr := nr) hb (by simpa [hcount, hk, Nat.add_comm] using hs.1)
++    simpa [hcount, hk, Nat.add_comm, Nat.add_assoc] using ih
+ 
+-  theorem HasBlockQ.scoped {nr : Nat} {D op Q Δ C Γ Φ R p body a ε ne}
+-      (h : HasBlockQ D B ks op Q Δ C Γ Φ R p body a ε) (hs : body.Scoped C.length ne Γ.length (nr := nr)) :
+-      (desugarBlock op p body).SourceScoped nr C.length ne Γ.length := by
+-    match h with
+-    | .B_BuilderBind _ _ hrest _ => exact ⟨hs.1, by simpa using HasBlockQ.scoped (nr := nr) hrest (by simpa using hs.2)⟩
+-    | .B_Empty => trivial
+-    | .B_Last he => exact HasTypeQ.scoped (nr := nr) he hs
+-    | .B_LastBind he => exact ⟨HasTypeQ.scoped (nr := nr) he hs, trivial⟩
+-    | .B_LastDiscard he => exact ⟨HasTypeQ.scoped (nr := nr) he hs, trivial⟩
+-    | .B_Bind he hrest _ => exact ⟨HasTypeQ.scoped (nr := nr) he hs.1, by simpa using HasBlockQ.scoped (nr := nr) hrest (by simpa using hs.2)⟩
+-    | .B_Discard he hrest _ => exact ⟨HasTypeQ.scoped (nr := nr) he hs.1, shift1_scoped (HasBlockQ.scoped (nr := nr) hrest hs.2)⟩
+-    | .B_Seq he _ hrest _ => exact ⟨HasTypeQ.scoped (nr := nr) he hs.1, shift1_scoped (HasBlockQ.scoped (nr := nr) hrest hs.2)⟩
+-    | .B_LastPat _ _ _ _ _ _ _ he => exact ⟨HasTypeQ.scoped (nr := nr) he hs, var0_scoped, trivial, trivial, trivial⟩
+-    | .B_BindPat (pat := pat) (rest := rest) _ _ _ hp _ _ _ he hrest _ =>
+-      have hbn := (MatchFacts.PatTy.binders_length hp)
+-      refine ⟨HasTypeQ.scoped (nr := nr) he hs.1, var0_scoped, trivial, ?_, trivial⟩
+-      have ih := HasBlockQ.scoped (nr := nr) (ne := ne) hrest (by simpa [hbn, Nat.add_comm] using hs.2)
+-      have ih' : (desugarBlock op p rest).SourceScoped nr C.length ne (Γ.length + pat.toCore.binders) := by
+-        rw [← hbn, Nat.add_comm]; simpa using ih
+-      simpa [mkArm, Benitoite.Release.Arm.bindersOf] using shiftArm_scoped ih'
+-    | .B_Sub hb _ _ _ => exact HasBlockQ.scoped (nr := nr) hb hs
+-end
+ 
+ 
+ theorem BodyTy.scoped {nr : Nat} {D op Q C Γ Φ t body ne}

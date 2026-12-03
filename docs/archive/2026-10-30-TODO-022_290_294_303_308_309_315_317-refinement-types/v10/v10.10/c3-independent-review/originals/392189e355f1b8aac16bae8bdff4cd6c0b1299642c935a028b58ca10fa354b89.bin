@@ -1,0 +1,25 @@
+// spec: 01-02 Attributes (first release)
+@proofSteps(-1)
+function negative() -> Unit
+  ()
+end function
+
+@proofSteps(0)
+function zero() -> Unit
+  ()
+end function
+
+@proofSteps(0x10)
+function hexadecimal() -> Unit
+  ()
+end function
+
+@proofSteps(0xffu8)
+function suffixedHexadecimal() -> Unit
+  ()
+end function
+
+@proofSteps("200000")
+function stringly() -> Unit
+  ()
+end function

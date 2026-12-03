@@ -1,6 +1,6 @@
-//! 浮動小数の変換と演算（設計書 01-04「Float」「型の変換」、03-06「Float」）。
+//! 浮動小数の変換と演算（設計書 01-04「Float」「Type conversions」、03-06「Float」）。
 //! 名前・権限・引数の数は標準ライブラリのソースの宣言と一致させる
-//! （設計書 02-04「標準ライブラリのソースの持ち方」）。番号は表の中の位置で決まるので、DECLS の中の位置は変えない。
+//! （設計書 02-04「Storing standard library source」）。番号は表の中の位置で決まるので、DECLS の中の位置は変えない。
 
 use crate::builtins::iface::{BuiltinDecl, builtin};
 use crate::runtime::heap::Value;
@@ -33,7 +33,7 @@ builtin! {
         let value = if n.is_finite()
             && (-9_223_372_036_854_775_808.0..9_223_372_036_854_775_808.0).contains(&n)
         {
-            // 上の検査によって切り捨てた整数が i64 に収まる（設計書 01-04「型の変換」）。
+            // 上の検査によって切り捨てた整数が i64 に収まる（設計書 01-04「Type conversions」）。
             Some(Value::Int(n as i64))
         } else {
             None
@@ -96,6 +96,60 @@ builtin! {
     }
 }
 
+builtin! {
+    /// `Float.isFinite` の本体。
+    name = "Float.isFinite",
+    pure fn is_finite(ctx, n: f64) -> bool {
+        let _ = ctx;
+        Ok(n.is_finite())
+    }
+}
+
+builtin! {
+    /// `Float.isInfinite` の本体。
+    name = "Float.isInfinite",
+    pure fn is_infinite(ctx, n: f64) -> bool {
+        let _ = ctx;
+        Ok(n.is_infinite())
+    }
+}
+
+builtin! {
+    /// `Float.isPositiveInfinity` の本体。
+    name = "Float.isPositiveInfinity",
+    pure fn is_positive_infinity(ctx, n: f64) -> bool {
+        let _ = ctx;
+        Ok(n == f64::INFINITY)
+    }
+}
+
+builtin! {
+    /// `Float.isNegativeInfinity` の本体。
+    name = "Float.isNegativeInfinity",
+    pure fn is_negative_infinity(ctx, n: f64) -> bool {
+        let _ = ctx;
+        Ok(n == f64::NEG_INFINITY)
+    }
+}
+
+builtin! {
+    /// `Float.isPositiveZero` の本体。
+    name = "Float.isPositiveZero",
+    pure fn is_positive_zero(ctx, n: f64) -> bool {
+        let _ = ctx;
+        Ok(n.to_bits() == 0)
+    }
+}
+
+builtin! {
+    /// `Float.isNegativeZero` の本体。
+    name = "Float.isNegativeZero",
+    pure fn is_negative_zero(ctx, n: f64) -> bool {
+        let _ = ctx;
+        Ok(n.to_bits() == (-0.0f64).to_bits())
+    }
+}
+
 /// 部分の項目。番号は表の中の位置で決まるので、末尾以外には加えない。
 pub const DECLS: &[BuiltinDecl] = &[
     to_string::DECL,
@@ -107,4 +161,57 @@ pub const DECLS: &[BuiltinDecl] = &[
     ceiling::DECL,
     round::DECL,
     square_root::DECL,
+    is_finite::DECL,
+    is_infinite::DECL,
+    is_positive_infinity::DECL,
+    is_negative_infinity::DECL,
+    is_positive_zero::DECL,
+    is_negative_zero::DECL,
 ];
+
+#[cfg(test)]
+mod tests {
+    // テストの失敗は panic で表す（AGENTS.md「実装の規約」）。
+    #![allow(clippy::unwrap_used)]
+    use super::*;
+    use crate::builtins::funcs::operators::tests::direct;
+    use crate::runtime::heap::{Heap, HeapConfig};
+
+    #[test]
+    fn classification_follows_ieee_class() {
+        Heap::new(HeapConfig::default()).epoch(|ctx| {
+            let rows = [
+                // Lean: PredicateResponse.FloatTest.test / ieeeClass。
+                (0.0, [true, false, false, false, true, false]),
+                // Lean: PredicateResponse.FloatTest.test / ieeeClass。
+                (-0.0, [true, false, false, false, false, true]),
+                // Lean: PredicateResponse.FloatTest.test / ieeeClass。
+                (f64::INFINITY, [false, true, true, false, false, false]),
+                // Lean: PredicateResponse.FloatTest.test / ieeeClass。
+                (f64::NEG_INFINITY, [false, true, false, true, false, false]),
+                // Lean: PredicateResponse.FloatTest.test / ieeeClass。
+                (f64::NAN, [false, false, false, false, false, false]),
+                // Lean: PredicateResponse.FloatTest.test / ieeeClass。
+                (
+                    f64::from_bits(0xfff0_0000_0000_0001),
+                    [false, false, false, false, false, false],
+                ),
+                // Lean: PredicateResponse.FloatTest.test / ieeeClass。
+                (f64::from_bits(1), [true, false, false, false, false, false]),
+                // Lean: PredicateResponse.FloatTest.test / ieeeClass。
+                (f64::MAX, [true, false, false, false, false, false]),
+            ];
+            for (value, expected) in rows {
+                let actual = [
+                    direct!(ctx, is_finite, value).unwrap(),
+                    direct!(ctx, is_infinite, value).unwrap(),
+                    direct!(ctx, is_positive_infinity, value).unwrap(),
+                    direct!(ctx, is_negative_infinity, value).unwrap(),
+                    direct!(ctx, is_positive_zero, value).unwrap(),
+                    direct!(ctx, is_negative_zero, value).unwrap(),
+                ];
+                assert_eq!(actual, expected, "bits: {:x}", value.to_bits());
+            }
+        });
+    }
+}

@@ -1,0 +1,21 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "-p",
+    "benitoite",
+    "--test",
+    "scoped_calls",
+    "--",
+    "--exact",
+    "at_open_range_widening_matches_reference"
+  ],
+  "exit": 0,
+  "seconds": 9.665,
+  "bytes": 410,
+  "sha256": "4a169837bbf1c554cdde114897d041e6e3c227c4e5c809b7cec097f79a8ee350",
+  "lines": [
+    "    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.99s",
+    "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 68 filtered out; finished in 0.75s"
+  ]
+}

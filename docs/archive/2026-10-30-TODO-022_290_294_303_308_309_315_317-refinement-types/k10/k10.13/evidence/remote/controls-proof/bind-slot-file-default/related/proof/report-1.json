@@ -1,0 +1,757 @@
+{"unknownBuiltins": [],
+ "trustedImplementations": 0,
+ "trustedFunctions": 0,
+ "scopeRuns":
+ [{"legacy": {"wholeOperations": 0, "stopped": null},
+   "key": {"surfacePreorder": 0, "definition": "fn:43"},
+   "at": {"wholeOperations": 0, "stopped": null}},
+  {"legacy": {"wholeOperations": 0, "stopped": null},
+   "key": {"surfacePreorder": 0, "definition": "fn:44"},
+   "at": {"wholeOperations": 0, "stopped": null}},
+  {"legacy": {"wholeOperations": 0, "stopped": null},
+   "key": {"surfacePreorder": 0, "definition": "fn:45"},
+   "at": {"wholeOperations": 0, "stopped": null}}],
+ "result": {"ok": true},
+ "recordsOk": true,
+ "proofExchange":
+ {"tableTrials":
+  [{"tried": true,
+    "certificates": 1,
+    "candidate":
+    {"operatorRelations": true, "closeValues": true, "bindingMode": "related"},
+    "accepted": true},
+   {"tried": false,
+    "certificates": 1,
+    "candidate":
+    {"operatorRelations": true, "closeValues": false, "bindingMode": "related"},
+    "accepted": null},
+   {"tried": false,
+    "certificates": 1,
+    "candidate":
+    {"operatorRelations": true, "closeValues": true, "bindingMode": "ordinary"},
+    "accepted": null},
+   {"tried": false,
+    "certificates": 1,
+    "candidate":
+    {"operatorRelations": false, "closeValues": true, "bindingMode": "related"},
+    "accepted": null},
+   {"tried": false,
+    "certificates": 1,
+    "candidate":
+    {"operatorRelations": false,
+     "closeValues": false,
+     "bindingMode": "related"},
+    "accepted": null},
+   {"tried": false,
+    "certificates": 1,
+    "candidate":
+    {"operatorRelations": false,
+     "closeValues": true,
+     "bindingMode": "ordinary"},
+    "accepted": null}],
+  "stage": "rechecked",
+  "selectedBodies":
+  [{"priority": 0,
+    "path": [0, 0, 1],
+    "candidate":
+    {"operatorRelations": true, "closeValues": true, "bindingMode": "related"}},
+   {"priority": 0,
+    "path": [0, 1, 1],
+    "candidate":
+    {"operatorRelations": true, "closeValues": true, "bindingMode": "related"}},
+   {"priority": 0,
+    "path": [0, 2, 1],
+    "candidate":
+    {"operatorRelations": true,
+     "closeValues": true,
+     "bindingMode": "related"}}],
+  "round": 1,
+  "responses":
+  [{"usedOperations": 1196,
+    "status": "used",
+    "round": 1,
+    "reason": null,
+    "query":
+    {"sorts": ["integer"],
+     "productionLimit": 100000,
+     "priority": 0,
+     "premises":
+     [{"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}}],
+     "path": [0, 1, 1, 1, 0, 1],
+     "index": 0,
+     "goal":
+     {"lt":
+      {"right": {"var": {"index": 0}}, "left": {"integer": {"value": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": true,
+      "closeValues": true,
+      "bindingMode": "related"}},
+    "path": [0, 1, 1, 1, 0, 1],
+    "index": 0,
+    "candidate":
+    {"operatorRelations": true, "closeValues": true, "bindingMode": "related"}},
+   {"usedOperations": 1196,
+    "status": "unused",
+    "round": 1,
+    "reason": "answer did not enter the selected certificate table",
+    "query":
+    {"sorts": ["integer"],
+     "productionLimit": 100000,
+     "priority": 1,
+     "premises":
+     [{"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}}],
+     "path": [0, 1, 1, 1, 0, 1],
+     "index": 0,
+     "goal":
+     {"lt":
+      {"right": {"var": {"index": 0}}, "left": {"integer": {"value": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": true,
+      "closeValues": false,
+      "bindingMode": "related"}},
+    "path": [0, 1, 1, 1, 0, 1],
+    "index": 0,
+    "candidate":
+    {"operatorRelations": true,
+     "closeValues": false,
+     "bindingMode": "related"}},
+   {"usedOperations": 1196,
+    "status": "unused",
+    "round": 1,
+    "reason": "answer did not enter the selected certificate table",
+    "query":
+    {"sorts": ["integer"],
+     "productionLimit": 100000,
+     "priority": 2,
+     "premises":
+     [{"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}}],
+     "path": [0, 1, 1, 1, 0, 1],
+     "index": 0,
+     "goal":
+     {"lt":
+      {"right": {"var": {"index": 0}}, "left": {"integer": {"value": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": true,
+      "closeValues": true,
+      "bindingMode": "ordinary"}},
+    "path": [0, 1, 1, 1, 0, 1],
+    "index": 0,
+    "candidate":
+    {"operatorRelations": true,
+     "closeValues": true,
+     "bindingMode": "ordinary"}},
+   {"usedOperations": 1196,
+    "status": "unused",
+    "round": 1,
+    "reason": "answer did not enter the selected certificate table",
+    "query":
+    {"sorts": ["integer"],
+     "productionLimit": 100000,
+     "priority": 3,
+     "premises":
+     [{"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}}],
+     "path": [0, 1, 1, 1, 0, 1],
+     "index": 0,
+     "goal":
+     {"lt":
+      {"right": {"var": {"index": 0}}, "left": {"integer": {"value": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": false,
+      "closeValues": true,
+      "bindingMode": "related"}},
+    "path": [0, 1, 1, 1, 0, 1],
+    "index": 0,
+    "candidate":
+    {"operatorRelations": false,
+     "closeValues": true,
+     "bindingMode": "related"}},
+   {"usedOperations": 1196,
+    "status": "unused",
+    "round": 1,
+    "reason": "answer did not enter the selected certificate table",
+    "query":
+    {"sorts": ["integer"],
+     "productionLimit": 100000,
+     "priority": 4,
+     "premises":
+     [{"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}}],
+     "path": [0, 1, 1, 1, 0, 1],
+     "index": 0,
+     "goal":
+     {"lt":
+      {"right": {"var": {"index": 0}}, "left": {"integer": {"value": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": false,
+      "closeValues": false,
+      "bindingMode": "related"}},
+    "path": [0, 1, 1, 1, 0, 1],
+    "index": 0,
+    "candidate":
+    {"operatorRelations": false,
+     "closeValues": false,
+     "bindingMode": "related"}},
+   {"usedOperations": 1196,
+    "status": "unused",
+    "round": 1,
+    "reason": "answer did not enter the selected certificate table",
+    "query":
+    {"sorts": ["integer"],
+     "productionLimit": 100000,
+     "priority": 5,
+     "premises":
+     [{"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}}],
+     "path": [0, 1, 1, 1, 0, 1],
+     "index": 0,
+     "goal":
+     {"lt":
+      {"right": {"var": {"index": 0}}, "left": {"integer": {"value": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": false,
+      "closeValues": true,
+      "bindingMode": "ordinary"}},
+    "path": [0, 1, 1, 1, 0, 1],
+    "index": 0,
+    "candidate":
+    {"operatorRelations": false,
+     "closeValues": true,
+     "bindingMode": "ordinary"}}],
+  "rejectedCertificates": [],
+  "reason": null,
+  "observations":
+  [{"status": "used",
+    "reason": null,
+    "query":
+    {"sorts": ["integer"],
+     "productionLimit": 100000,
+     "priority": 0,
+     "premises":
+     [{"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}}],
+     "path": [0, 1, 1, 1, 0, 1],
+     "index": 0,
+     "goal":
+     {"lt":
+      {"right": {"var": {"index": 0}}, "left": {"integer": {"value": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": true,
+      "closeValues": true,
+      "bindingMode": "related"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer"],
+     "productionLimit": 100000,
+     "priority": 0,
+     "premises":
+     [{"lt":
+       {"right": {"var": {"index": 0}}, "left": {"integer": {"value": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 1}}}}],
+     "path": [0, 1, 1, 1, 0, 3],
+     "index": 0,
+     "goal":
+     {"lt":
+      {"right": {"var": {"index": 0}}, "left": {"integer": {"value": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": true,
+      "closeValues": true,
+      "bindingMode": "related"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "unused",
+    "reason": "answer did not enter the selected certificate table",
+    "query":
+    {"sorts": ["integer"],
+     "productionLimit": 100000,
+     "priority": 1,
+     "premises":
+     [{"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}}],
+     "path": [0, 1, 1, 1, 0, 1],
+     "index": 0,
+     "goal":
+     {"lt":
+      {"right": {"var": {"index": 0}}, "left": {"integer": {"value": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": true,
+      "closeValues": false,
+      "bindingMode": "related"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer"],
+     "productionLimit": 100000,
+     "priority": 1,
+     "premises":
+     [{"lt":
+       {"right": {"var": {"index": 0}}, "left": {"integer": {"value": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 1}}}}],
+     "path": [0, 1, 1, 1, 0, 3],
+     "index": 0,
+     "goal":
+     {"lt":
+      {"right": {"var": {"index": 0}}, "left": {"integer": {"value": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": true,
+      "closeValues": false,
+      "bindingMode": "related"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": [],
+     "productionLimit": 100000,
+     "priority": 2,
+     "premises": [],
+     "path": [0, 1, 1, 0],
+     "index": 0,
+     "goal":
+     {"eq":
+      {"right": {"integer": {"value": 1}}, "left": {"integer": {"value": 1}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": true,
+      "closeValues": true,
+      "bindingMode": "ordinary"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "unused",
+    "reason": "answer did not enter the selected certificate table",
+    "query":
+    {"sorts": ["integer"],
+     "productionLimit": 100000,
+     "priority": 2,
+     "premises":
+     [{"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}}],
+     "path": [0, 1, 1, 1, 0, 1],
+     "index": 0,
+     "goal":
+     {"lt":
+      {"right": {"var": {"index": 0}}, "left": {"integer": {"value": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": true,
+      "closeValues": true,
+      "bindingMode": "ordinary"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer"],
+     "productionLimit": 100000,
+     "priority": 2,
+     "premises":
+     [{"lt":
+       {"right": {"var": {"index": 0}}, "left": {"integer": {"value": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 1}}}}],
+     "path": [0, 1, 1, 1, 0, 3],
+     "index": 0,
+     "goal":
+     {"lt":
+      {"right": {"var": {"index": 0}}, "left": {"integer": {"value": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": true,
+      "closeValues": true,
+      "bindingMode": "ordinary"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "unused",
+    "reason": "answer did not enter the selected certificate table",
+    "query":
+    {"sorts": ["integer"],
+     "productionLimit": 100000,
+     "priority": 3,
+     "premises":
+     [{"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}}],
+     "path": [0, 1, 1, 1, 0, 1],
+     "index": 0,
+     "goal":
+     {"lt":
+      {"right": {"var": {"index": 0}}, "left": {"integer": {"value": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": false,
+      "closeValues": true,
+      "bindingMode": "related"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer"],
+     "productionLimit": 100000,
+     "priority": 3,
+     "premises":
+     [{"lt":
+       {"right": {"var": {"index": 0}}, "left": {"integer": {"value": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 1}}}}],
+     "path": [0, 1, 1, 1, 0, 3],
+     "index": 0,
+     "goal":
+     {"lt":
+      {"right": {"var": {"index": 0}}, "left": {"integer": {"value": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": false,
+      "closeValues": true,
+      "bindingMode": "related"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "unused",
+    "reason": "answer did not enter the selected certificate table",
+    "query":
+    {"sorts": ["integer"],
+     "productionLimit": 100000,
+     "priority": 4,
+     "premises":
+     [{"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}}],
+     "path": [0, 1, 1, 1, 0, 1],
+     "index": 0,
+     "goal":
+     {"lt":
+      {"right": {"var": {"index": 0}}, "left": {"integer": {"value": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": false,
+      "closeValues": false,
+      "bindingMode": "related"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer"],
+     "productionLimit": 100000,
+     "priority": 4,
+     "premises":
+     [{"lt":
+       {"right": {"var": {"index": 0}}, "left": {"integer": {"value": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 1}}}}],
+     "path": [0, 1, 1, 1, 0, 3],
+     "index": 0,
+     "goal":
+     {"lt":
+      {"right": {"var": {"index": 0}}, "left": {"integer": {"value": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": false,
+      "closeValues": false,
+      "bindingMode": "related"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": [],
+     "productionLimit": 100000,
+     "priority": 5,
+     "premises": [],
+     "path": [0, 1, 1, 0],
+     "index": 0,
+     "goal":
+     {"eq":
+      {"right": {"integer": {"value": 1}}, "left": {"integer": {"value": 1}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": false,
+      "closeValues": true,
+      "bindingMode": "ordinary"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "unused",
+    "reason": "answer did not enter the selected certificate table",
+    "query":
+    {"sorts": ["integer"],
+     "productionLimit": 100000,
+     "priority": 5,
+     "premises":
+     [{"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}}],
+     "path": [0, 1, 1, 1, 0, 1],
+     "index": 0,
+     "goal":
+     {"lt":
+      {"right": {"var": {"index": 0}}, "left": {"integer": {"value": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": false,
+      "closeValues": true,
+      "bindingMode": "ordinary"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"},
+   {"status": "internal",
+    "reason": null,
+    "query":
+    {"sorts": ["integer", "integer"],
+     "productionLimit": 100000,
+     "priority": 5,
+     "premises":
+     [{"lt":
+       {"right": {"var": {"index": 0}}, "left": {"integer": {"value": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 0}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 0}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 0}}}},
+      {"le":
+       {"right": {"var": {"index": 1}},
+        "left": {"integer": {"value": -9223372036854775808}}}},
+      {"le":
+       {"right": {"integer": {"value": 9223372036854775807}},
+        "left": {"var": {"index": 1}}}},
+      {"eq":
+       {"right": {"integer": {"value": 1}}, "left": {"var": {"index": 1}}}}],
+     "path": [0, 1, 1, 1, 0, 3],
+     "index": 0,
+     "goal":
+     {"lt":
+      {"right": {"var": {"index": 0}}, "left": {"integer": {"value": 0}}}},
+     "dependsOn": [],
+     "comparisonLimit": 1000000,
+     "candidate":
+     {"operatorRelations": false,
+      "closeValues": true,
+      "bindingMode": "ordinary"}},
+    "omittedSortSlots": {"indices": [], "count": 0},
+    "obligation": "required"}],
+  "nextRound": null,
+  "comparisonLimitExceeded": [],
+  "changes": [],
+  "basis":
+  {"stdlibSha256":
+   "ec766aa581d71d5f17394db2bfe28f9446b4fa20e83136e8bd90b313c4ab933f",
+   "proofSteps": {"value": 100000, "source": "--proof-steps"},
+   "proofMultiplier": 10,
+   "key":
+   {"name": null,
+    "kind": "program",
+    "input":
+    "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10-p.01/inputs/bind-slot/file/default/main.bnt",
+    "group": "formal-check"},
+   "entry": {"variant": "original", "target": null, "mode": "program"},
+   "corpusSha256":
+   "ce732b1a0974209588c21fb2c76900cc325e1fa05da5af52e6604441e0386b58",
+   "builtinsSha256":
+   "bbd21dc2b2160fe024a552ee1dc1b161224edf54f8835cfbe187dd4a518ad699"},
+  "aboveProductionLimit": []},
+ "preparationNanos": 177435503,
+ "input":
+ "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10-p.01/inputs/bind-slot/file/default/main.bnt",
+ "implementations": 0,
+ "implNamesOk": true,
+ "handlerObservations": [],
+ "group": "formal-check",
+ "effectiveDefaultProofSteps": 100000,
+ "definitions": 3,
+ "definition": null,
+ "constructorsOk": true,
+ "checkNanos": [23073218],
+ "atoms":
+ [{"name": {"value": "Log.Log", "ix": {"fixed": "top"}}},
+  {"name": {"value": "IO.File.Read", "ix": {"fixed": "top"}}},
+  {"name": {"value": "Assert.Check", "ix": {"fixed": "top"}}},
+  {"name": {"value": "Process.Exit", "ix": {"fixed": "top"}}},
+  {"name": {"value": "Clock.Time", "ix": {"fixed": "top"}}},
+  {"name": {"value": "IO.File.Write", "ix": {"fixed": "top"}}},
+  {"name": {"value": "IO.Process.Run", "ix": {"fixed": "top"}}},
+  {"name": {"value": "Console.Read", "ix": {"fixed": "top"}}},
+  {"name": {"value": "Console.Write", "ix": {"fixed": "top"}}},
+  {"name": {"value": "IO.Random.Generate", "ix": {"fixed": "top"}}},
+  {"name": {"value": "Network.Http.Listen", "ix": {"fixed": "top"}}},
+  {"name": {"value": "Network.Http.Connect", "ix": {"fixed": "top"}}},
+  {"name": {"value": "IO.Process.Environment", "ix": {"fixed": "top"}}},
+  {"name": {"value": "State", "ix": {"fixed": "top"}}}]}

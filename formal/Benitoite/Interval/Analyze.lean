@@ -6,9 +6,9 @@ import Benitoite.Interval.Arithmetic
 
 全表層構文から別本体を取り出す。
 捕捉境界の整数の事実を捨て、束縛の位置だけを保つ
-（設計書 01-12「区間解析の局所環境と本体境界」）。
+（設計書 01-12「Local environments and body boundaries in interval analysis」）。
 整数除算と剰余の警告は、到達した正常引数についてだけ失敗を主張する
-（設計書 01-12「区間解析のInteger64除算と剰余」）。
+（設計書 01-12「Integer64 division and remainder in interval analysis」）。
 -/
 namespace Benitoite.Interval
 open Benitoite.Release Benitoite.Surface

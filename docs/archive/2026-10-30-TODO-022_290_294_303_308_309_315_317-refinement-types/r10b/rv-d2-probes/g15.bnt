@@ -1,0 +1,13 @@
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function f(p: Integer) -> Unit
+  bind xs <- [p, p]
+  match xs with
+    case [a, b] -> needPos(n: a)
+    case _ -> ()
+  end match
+end function
+function main() -> Unit
+  ()
+end function

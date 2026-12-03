@@ -1,0 +1,12 @@
+function needl(xs: List[Integer{v | 0 < v}]) -> Unit
+  ()
+end function
+function needd(xs: List[Decimal{v | 0.0m < v}]) -> Unit
+  ()
+end function
+function bad(x: Decimal{v | 0.0m < v}) -> Unit
+  needd([-x])
+end function
+function main() -> Unit
+  ()
+end function

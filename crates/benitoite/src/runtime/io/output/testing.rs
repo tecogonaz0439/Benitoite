@@ -1,4 +1,4 @@
-//! 出力先だけを置き換え、転送の順序を channel で定める部品（設計書 07-03「ヒープとランタイムの確かめ方（初回リリース版）」）。
+//! 出力先だけを置き換え、転送の順序を channel で定める部品（設計書 07-03「Verifying the heap and runtime (first release)」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(
     clippy::unwrap_used,
@@ -245,7 +245,7 @@ fn write_if_room_drops_without_deferring_and_does_not_overtake_pending_writes() 
     assert_eq!(&bytes[1_048_576..], b"pendingaccepted");
 }
 
-// OS の起動失敗を注入し、起動の記録と停止しない Drop を確かめる（設計書 02-09「出力のバッファ」）。
+// OS の起動失敗を注入し、起動の記録と停止しない Drop を確かめる（設計書 02-09「Output buffering」）。
 #[test]
 fn failed_thread_start_is_recorded_and_can_be_dropped() {
     let port = OutputPort::with_thread(

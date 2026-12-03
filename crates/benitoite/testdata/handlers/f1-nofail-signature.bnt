@@ -1,4 +1,4 @@
-// spec: 01-07 型付きの失敗
+// spec: 01-07 Typed failures
 import Benitoite.Unofficial.Failure
 function bad[effect Rest](body: function() -> Integer uses Rest) -> Integer uses Rest
  return handle body() with

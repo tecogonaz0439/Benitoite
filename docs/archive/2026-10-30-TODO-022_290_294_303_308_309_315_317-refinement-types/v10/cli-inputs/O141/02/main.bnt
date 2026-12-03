@@ -1,0 +1,9 @@
+import Benitoite.Unofficial.IO.File
+import Benitoite.Unofficial.Scope
+function sample[range R: path](path: Scope.PathIn[R]) -> String uses File.Read
+  bind _ <- File.readTextIn(path: path)
+  return ""
+end function
+function main() -> Unit
+  ()
+end function

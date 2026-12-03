@@ -1,0 +1,7 @@
+@proofSteps(1)
+function f(x: Integer) -> Integer{v | 0 < v}
+  return x
+end function
+function main() -> Unit
+  ()
+end function

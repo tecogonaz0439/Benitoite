@@ -1,0 +1,144 @@
+{
+  "baseline": "138d6785cb6e70880d55d47187ee5e94b04678a1",
+  "previousLedger": {
+    "bytes": 84041,
+    "sha256": "dddfd6ced20fb5b2c2931d71c7c07e13d5c41c19f4750013ce96215fd2d833ae"
+  },
+  "ledger": {
+    "bytes": 84041,
+    "sha256": "487c116076534029dc29bd6560e59981519fc794c2011a0e64c739d28698d87d"
+  },
+  "fixedTicket": {
+    "bytes": 361331,
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/cli-expectations.md",
+    "sha256": "a1a91e41234fe84d434aa4aae684a96eecb2f89946b802117e8b3d8210151fbf"
+  },
+  "count": 718,
+  "unchangedExecutableInputs": 513,
+  "executableInputChangesFromC1": [],
+  "executionRows": 568,
+  "totalRows": 821,
+  "reviewSha256": "41b7a388128c2e720480033dfe3d944febce92157aa1d85ada348f943ad0ac54",
+  "changesFromC1": [
+    {
+      "path": "crates/benitoite/src/external/check.rs",
+      "before": {
+        "sha256": "1ce619d077b208f7ef0deb8aaad7cdb3008cdc824c64ee45522e6cb9d15ae554",
+        "bytes": 39258
+      },
+      "after": {
+        "bytes": 39447,
+        "sha256": "54ff512ef2e791a5301599decf01a7adf5a21146cf7108b1de6e1d742c78a0a7"
+      },
+      "reason": "ModuleFsで正規化したモジュール探索の基準と実行時のPathBase.Rootの区別についてコメントを明確にした。非コメント行はC1と同一。"
+    },
+    {
+      "path": "crates/benitoite/src/modules/find.rs",
+      "before": {
+        "sha256": "8c80d13ab90bdeb3fcaacecca1a5db11edbc958e3ab3afa3cb404f5a387c3d27",
+        "bytes": 20949
+      },
+      "after": {
+        "bytes": 21186,
+        "sha256": "64a926853014b6875a9c3f9560dbc70b2aaa11a5cc91c381718b4ecbb3cca2d1"
+      },
+      "reason": "モジュール探索時の境界と表示名についてコメントを明確にした。非コメント行はC1と同一。"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/README.md",
+      "before": {
+        "sha256": "be8a7381476463d7029f4fc72bfddb76a319c445f641f9cf5c52f49529c7a864",
+        "bytes": 137456
+      },
+      "after": {
+        "bytes": 137966,
+        "sha256": "d231931634765e1c1bf136e6be34f8f41131bbb21d5db53215e6eeffb759bf53"
+      },
+      "reason": "設計者が今回の公開前にO102を修正すると決めた記録を追加。C1の全バイトを同一の接頭辞として照合した。"
+    },
+    {
+      "path": "docs/design/02-impl/02-04-resolver.md",
+      "before": {
+        "sha256": "90e8fa14223e71ee59a9a8b606c64cb950e7c01be4fe55d2d0bc71ec8907b5b0",
+        "bytes": 55275
+      },
+      "after": {
+        "bytes": 55340,
+        "sha256": "286b5088d8f8a33aa46c378a5468ae14d3abfca93d90252846322c5b49dcb3e3"
+      },
+      "reason": "モジュール探索用ディレクトリ、入口側と依存側の設定を、D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/design/02-impl/02-10-diagnostics.md",
+      "before": {
+        "sha256": "a9ca21534337a49ab4b521f89cd57dc7ccfe31dfd4e55eac937220f6bbd29ab5",
+        "bytes": 92605
+      },
+      "after": {
+        "bytes": 92606,
+        "sha256": "4890883a87983d981912d2e18355e9306626b75d29da48856190f439d7d1e030"
+      },
+      "reason": "入口側の設定と依存パッケージ内の警告の扱いを、D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/design/03-interop/03-10-external-functions.md",
+      "before": {
+        "sha256": "8ef71a237ebbc488941bf6327671380dc0c0ac121436e8c20c5d18b082533ac6",
+        "bytes": 50040
+      },
+      "after": {
+        "bytes": 50205,
+        "sha256": "fb09742fe0322a7492d188b459b033e9960b1d84f35c08fdb47d93c5ce91e3be"
+      },
+      "reason": "外部コンポーネントのモジュール読み込み上の基準と実行時の範囲の基点の区別を、D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/design/06-tooling/06-01-cli.md",
+      "before": {
+        "sha256": "69fdae63fcd9a03845db34d20c325b48b912469c35243f0a0a68ddae819923fc",
+        "bytes": 80618
+      },
+      "after": {
+        "bytes": 80639,
+        "sha256": "f22ff0947d649e076a59e9d2155de2290ea9e300c4fa6910720d52bf5421b135"
+      },
+      "reason": "入口と設定を選ぶCLI、実行前報告のPathBase.Rootと検査報告のEntrySpec.rootを、D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/design/06-tooling/06-09-packages.md",
+      "before": {
+        "sha256": "6b4d69c1f4b887a2ba9de67f6c9f145da32c95ade011a7cdcf8d3c42aea0c540",
+        "bytes": 26581
+      },
+      "after": {
+        "bytes": 27036,
+        "sha256": "a007fbf1fba7620a85d2385e3e2b79e97239278685fb72a9b02130ad0abfed21"
+      },
+      "reason": "D63の英日見出し、入口側の設定と依存側のパッケージの設定を、D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/ja/reference/benitoite.md",
+      "before": {
+        "sha256": "8f0cd5afea4bc1c593052e288254c7a09917705312c6d746ef8379327313482f",
+        "bytes": 281065
+      },
+      "after": {
+        "bytes": 281946,
+        "sha256": "c5dab327c36ab8097628fae2f88605cba952b2371d2483637315d25bc5338bfe"
+      },
+      "reason": "利用者向けのモジュール・入口側の設定・パッケージの説明を、D63の用語と実装に照らして確認した。"
+    },
+    {
+      "path": "docs/reference/benitoite.md",
+      "before": {
+        "sha256": "993aabb3ddd6268e06efbce975c3bbc35a498fa276569ce5e7aeb9aabb2ffe0b",
+        "bytes": 247572
+      },
+      "after": {
+        "bytes": 247603,
+        "sha256": "a9ebcd99c3fe21e3a0a666c9a909b65ae4ad00f3eb94cef3302ba2434df875cf"
+      },
+      "reason": "利用者向けのモジュール・入口側の設定・パッケージの説明を、D63の用語と実装に照らして確認した。"
+    }
+  ]
+}

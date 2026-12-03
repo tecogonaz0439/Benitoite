@@ -1,0 +1,796 @@
+{"version": 2,
+ "unknownBuiltins": {},
+ "unknownBuiltinInputs": [],
+ "tailMatches": 0,
+ "tailMatchAgrees": true,
+ "standardBodies": {"tailNotCompared": 0, "checked": 0},
+ "replacements": 0,
+ "preparationErrors": [],
+ "outcomes":
+ [{"unconvertiblePrims": [],
+   "tailMatchPaths": [],
+   "proofExchange":
+   {"tableTrials":
+    [{"tried": true,
+      "certificates": 0,
+      "candidate":
+      {"operatorRelations": true,
+       "closeValues": true,
+       "bindingMode": "related"},
+      "accepted": true},
+     {"tried": false,
+      "certificates": 0,
+      "candidate":
+      {"operatorRelations": true,
+       "closeValues": false,
+       "bindingMode": "related"},
+      "accepted": null},
+     {"tried": false,
+      "certificates": 0,
+      "candidate":
+      {"operatorRelations": true,
+       "closeValues": true,
+       "bindingMode": "ordinary"},
+      "accepted": null},
+     {"tried": false,
+      "certificates": 0,
+      "candidate":
+      {"operatorRelations": false,
+       "closeValues": true,
+       "bindingMode": "related"},
+      "accepted": null},
+     {"tried": false,
+      "certificates": 0,
+      "candidate":
+      {"operatorRelations": false,
+       "closeValues": false,
+       "bindingMode": "related"},
+      "accepted": null},
+     {"tried": false,
+      "certificates": 0,
+      "candidate":
+      {"operatorRelations": false,
+       "closeValues": true,
+       "bindingMode": "ordinary"},
+      "accepted": null}],
+    "stage": "rechecked",
+    "selectedBodies":
+    [{"priority": 0,
+      "path": [0, 0, 1],
+      "candidate":
+      {"operatorRelations": true,
+       "closeValues": true,
+       "bindingMode": "related"}}],
+    "round": 0,
+    "responses": [],
+    "rejectedCertificates": [],
+    "reason": null,
+    "observations": [],
+    "nextRound": null,
+    "comparisonLimitExceeded": [],
+    "changes": [],
+    "basis":
+    {"stdlibSha256":
+     "7b47b12784e25cdd7ccf93c7e84543a43f0bb6de39047f4791a435188bfb836b",
+     "proofSteps": {"value": 100000, "source": "--proof-steps"},
+     "proofMultiplier": 10,
+     "key":
+     {"name": null,
+      "kind": "program",
+      "input": "contravariant-paren-head-counterpart",
+      "group": "entry-acceptance"},
+     "entry":
+     {"variant": "normalized", "target": "fn:43", "mode": "definition"},
+     "corpusSha256":
+     "86deadd790b975cb48513fad7354050601e228f2ea5f92fb875e70d2d1255622",
+     "builtinsSha256":
+     "98c2590ab461a9205c4632a3824d5ea57e4263d78a93a76038b8b19e51b27d15"},
+    "aboveProductionLimit": []},
+   "nonUnitReplacements": 0,
+   "kind": "definition",
+   "input": "contravariant-paren-head-counterpart",
+   "group": "entry-acceptance",
+   "error": null,
+   "diagnosis": "classified",
+   "definition": "fn:43",
+   "check":
+   {"status": "accepted",
+    "reason": null,
+    "phase": "requiredCheck",
+    "location": null,
+    "code": null},
+   "category": "matched"},
+  {"unconvertiblePrims": [],
+   "tailMatchPaths": [],
+   "proofExchange":
+   {"tableTrials":
+    [{"tried": true,
+      "certificates": 0,
+      "candidate":
+      {"operatorRelations": true,
+       "closeValues": true,
+       "bindingMode": "related"},
+      "accepted": true},
+     {"tried": false,
+      "certificates": 0,
+      "candidate":
+      {"operatorRelations": true,
+       "closeValues": false,
+       "bindingMode": "related"},
+      "accepted": null},
+     {"tried": false,
+      "certificates": 0,
+      "candidate":
+      {"operatorRelations": true,
+       "closeValues": true,
+       "bindingMode": "ordinary"},
+      "accepted": null},
+     {"tried": false,
+      "certificates": 0,
+      "candidate":
+      {"operatorRelations": false,
+       "closeValues": true,
+       "bindingMode": "related"},
+      "accepted": null},
+     {"tried": false,
+      "certificates": 0,
+      "candidate":
+      {"operatorRelations": false,
+       "closeValues": false,
+       "bindingMode": "related"},
+      "accepted": null},
+     {"tried": false,
+      "certificates": 0,
+      "candidate":
+      {"operatorRelations": false,
+       "closeValues": true,
+       "bindingMode": "ordinary"},
+      "accepted": null}],
+    "stage": "rechecked",
+    "selectedBodies":
+    [{"priority": 0,
+      "path": [0, 1, 1],
+      "candidate":
+      {"operatorRelations": true,
+       "closeValues": true,
+       "bindingMode": "related"}}],
+    "round": 0,
+    "responses": [],
+    "rejectedCertificates": [],
+    "reason": null,
+    "observations": [],
+    "nextRound": null,
+    "comparisonLimitExceeded": [],
+    "changes": [],
+    "basis":
+    {"stdlibSha256":
+     "7b47b12784e25cdd7ccf93c7e84543a43f0bb6de39047f4791a435188bfb836b",
+     "proofSteps": {"value": 100000, "source": "--proof-steps"},
+     "proofMultiplier": 10,
+     "key":
+     {"name": null,
+      "kind": "program",
+      "input": "contravariant-paren-head-counterpart",
+      "group": "entry-acceptance"},
+     "entry":
+     {"variant": "normalized", "target": "fn:44", "mode": "definition"},
+     "corpusSha256":
+     "86deadd790b975cb48513fad7354050601e228f2ea5f92fb875e70d2d1255622",
+     "builtinsSha256":
+     "98c2590ab461a9205c4632a3824d5ea57e4263d78a93a76038b8b19e51b27d15"},
+    "aboveProductionLimit": []},
+   "nonUnitReplacements": 0,
+   "kind": "definition",
+   "input": "contravariant-paren-head-counterpart",
+   "group": "entry-acceptance",
+   "error": null,
+   "diagnosis": "classified",
+   "definition": "fn:44",
+   "check":
+   {"status": "accepted",
+    "reason": null,
+    "phase": "requiredCheck",
+    "location": null,
+    "code": null},
+   "category": "matched"},
+  {"unconvertiblePrims": [],
+   "tailMatchPaths": [],
+   "proofExchange":
+   {"tableTrials":
+    [{"tried": true,
+      "certificates": 1,
+      "candidate":
+      {"operatorRelations": true,
+       "closeValues": true,
+       "bindingMode": "related"},
+      "accepted": true},
+     {"tried": false,
+      "certificates": 1,
+      "candidate":
+      {"operatorRelations": true,
+       "closeValues": false,
+       "bindingMode": "related"},
+      "accepted": null},
+     {"tried": false,
+      "certificates": 1,
+      "candidate":
+      {"operatorRelations": true,
+       "closeValues": true,
+       "bindingMode": "ordinary"},
+      "accepted": null},
+     {"tried": false,
+      "certificates": 1,
+      "candidate":
+      {"operatorRelations": false,
+       "closeValues": true,
+       "bindingMode": "related"},
+      "accepted": null},
+     {"tried": false,
+      "certificates": 1,
+      "candidate":
+      {"operatorRelations": false,
+       "closeValues": false,
+       "bindingMode": "related"},
+      "accepted": null},
+     {"tried": false,
+      "certificates": 1,
+      "candidate":
+      {"operatorRelations": false,
+       "closeValues": true,
+       "bindingMode": "ordinary"},
+      "accepted": null}],
+    "stage": "rechecked",
+    "selectedBodies":
+    [{"priority": 0,
+      "path": [0, 2, 1],
+      "candidate":
+      {"operatorRelations": true,
+       "closeValues": true,
+       "bindingMode": "related"}}],
+    "round": 0,
+    "responses":
+    [{"usedOperations": 76,
+      "status": "used",
+      "round": 0,
+      "reason": "reused original certificate",
+      "query":
+      {"sorts": ["integer"],
+       "productionLimit": 100000,
+       "priority": 0,
+       "premises":
+       [{"lt":
+         {"right":
+          {"measure":
+           {"operation": "listLength",
+            "argument":
+            {"listValue":
+             {"elements":
+              [{"integer": {"value": 1}},
+               {"integer": {"value": 2}},
+               {"integer": {"value": 3}}]}}}},
+          "left": {"var": {"index": 0}}}},
+        {"le":
+         {"right": {"var": {"index": 0}},
+          "left": {"integer": {"value": -9223372036854775808}}}},
+        {"le":
+         {"right": {"integer": {"value": 9223372036854775807}},
+          "left": {"var": {"index": 0}}}}],
+       "path": [0, 2, 1, 0, 2, 3, 0],
+       "index": 0,
+       "goal":
+       {"lt":
+        {"right": {"integer": {"value": 3}}, "left": {"var": {"index": 0}}}},
+       "dependsOn": [],
+       "comparisonLimit": 1000000,
+       "candidate":
+       {"operatorRelations": true,
+        "closeValues": true,
+        "bindingMode": "related"}},
+      "path": [0, 2, 1, 0, 2, 3, 0],
+      "index": 0,
+      "candidate":
+      {"operatorRelations": true,
+       "closeValues": true,
+       "bindingMode": "related"}},
+     {"usedOperations": 76,
+      "status": "unused",
+      "round": 0,
+      "reason": "answer did not enter the selected certificate table",
+      "query":
+      {"sorts": ["integer"],
+       "productionLimit": 100000,
+       "priority": 1,
+       "premises":
+       [{"lt":
+         {"right":
+          {"measure":
+           {"operation": "listLength",
+            "argument":
+            {"listValue":
+             {"elements":
+              [{"integer": {"value": 1}},
+               {"integer": {"value": 2}},
+               {"integer": {"value": 3}}]}}}},
+          "left": {"var": {"index": 0}}}},
+        {"le":
+         {"right": {"var": {"index": 0}},
+          "left": {"integer": {"value": -9223372036854775808}}}},
+        {"le":
+         {"right": {"integer": {"value": 9223372036854775807}},
+          "left": {"var": {"index": 0}}}}],
+       "path": [0, 2, 1, 0, 2, 3, 0],
+       "index": 0,
+       "goal":
+       {"lt":
+        {"right": {"integer": {"value": 3}}, "left": {"var": {"index": 0}}}},
+       "dependsOn": [],
+       "comparisonLimit": 1000000,
+       "candidate":
+       {"operatorRelations": true,
+        "closeValues": false,
+        "bindingMode": "related"}},
+      "path": [0, 2, 1, 0, 2, 3, 0],
+      "index": 0,
+      "candidate":
+      {"operatorRelations": true,
+       "closeValues": false,
+       "bindingMode": "related"}},
+     {"usedOperations": 76,
+      "status": "unused",
+      "round": 0,
+      "reason": "answer did not enter the selected certificate table",
+      "query":
+      {"sorts": ["integer"],
+       "productionLimit": 100000,
+       "priority": 2,
+       "premises":
+       [{"lt":
+         {"right":
+          {"measure":
+           {"operation": "listLength",
+            "argument":
+            {"listValue":
+             {"elements":
+              [{"integer": {"value": 1}},
+               {"integer": {"value": 2}},
+               {"integer": {"value": 3}}]}}}},
+          "left": {"var": {"index": 0}}}},
+        {"le":
+         {"right": {"var": {"index": 0}},
+          "left": {"integer": {"value": -9223372036854775808}}}},
+        {"le":
+         {"right": {"integer": {"value": 9223372036854775807}},
+          "left": {"var": {"index": 0}}}}],
+       "path": [0, 2, 1, 0, 2, 3, 0],
+       "index": 0,
+       "goal":
+       {"lt":
+        {"right": {"integer": {"value": 3}}, "left": {"var": {"index": 0}}}},
+       "dependsOn": [],
+       "comparisonLimit": 1000000,
+       "candidate":
+       {"operatorRelations": true,
+        "closeValues": true,
+        "bindingMode": "ordinary"}},
+      "path": [0, 2, 1, 0, 2, 3, 0],
+      "index": 0,
+      "candidate":
+      {"operatorRelations": true,
+       "closeValues": true,
+       "bindingMode": "ordinary"}},
+     {"usedOperations": 76,
+      "status": "unused",
+      "round": 0,
+      "reason": "answer did not enter the selected certificate table",
+      "query":
+      {"sorts": ["integer"],
+       "productionLimit": 100000,
+       "priority": 3,
+       "premises":
+       [{"lt":
+         {"right":
+          {"measure":
+           {"operation": "listLength",
+            "argument":
+            {"listValue":
+             {"elements":
+              [{"integer": {"value": 1}},
+               {"integer": {"value": 2}},
+               {"integer": {"value": 3}}]}}}},
+          "left": {"var": {"index": 0}}}},
+        {"le":
+         {"right": {"var": {"index": 0}},
+          "left": {"integer": {"value": -9223372036854775808}}}},
+        {"le":
+         {"right": {"integer": {"value": 9223372036854775807}},
+          "left": {"var": {"index": 0}}}}],
+       "path": [0, 2, 1, 0, 2, 3, 0],
+       "index": 0,
+       "goal":
+       {"lt":
+        {"right": {"integer": {"value": 3}}, "left": {"var": {"index": 0}}}},
+       "dependsOn": [],
+       "comparisonLimit": 1000000,
+       "candidate":
+       {"operatorRelations": false,
+        "closeValues": true,
+        "bindingMode": "related"}},
+      "path": [0, 2, 1, 0, 2, 3, 0],
+      "index": 0,
+      "candidate":
+      {"operatorRelations": false,
+       "closeValues": true,
+       "bindingMode": "related"}},
+     {"usedOperations": 76,
+      "status": "unused",
+      "round": 0,
+      "reason": "answer did not enter the selected certificate table",
+      "query":
+      {"sorts": ["integer"],
+       "productionLimit": 100000,
+       "priority": 4,
+       "premises":
+       [{"lt":
+         {"right":
+          {"measure":
+           {"operation": "listLength",
+            "argument":
+            {"listValue":
+             {"elements":
+              [{"integer": {"value": 1}},
+               {"integer": {"value": 2}},
+               {"integer": {"value": 3}}]}}}},
+          "left": {"var": {"index": 0}}}},
+        {"le":
+         {"right": {"var": {"index": 0}},
+          "left": {"integer": {"value": -9223372036854775808}}}},
+        {"le":
+         {"right": {"integer": {"value": 9223372036854775807}},
+          "left": {"var": {"index": 0}}}}],
+       "path": [0, 2, 1, 0, 2, 3, 0],
+       "index": 0,
+       "goal":
+       {"lt":
+        {"right": {"integer": {"value": 3}}, "left": {"var": {"index": 0}}}},
+       "dependsOn": [],
+       "comparisonLimit": 1000000,
+       "candidate":
+       {"operatorRelations": false,
+        "closeValues": false,
+        "bindingMode": "related"}},
+      "path": [0, 2, 1, 0, 2, 3, 0],
+      "index": 0,
+      "candidate":
+      {"operatorRelations": false,
+       "closeValues": false,
+       "bindingMode": "related"}},
+     {"usedOperations": 76,
+      "status": "unused",
+      "round": 0,
+      "reason": "answer did not enter the selected certificate table",
+      "query":
+      {"sorts": ["integer"],
+       "productionLimit": 100000,
+       "priority": 5,
+       "premises":
+       [{"lt":
+         {"right":
+          {"measure":
+           {"operation": "listLength",
+            "argument":
+            {"listValue":
+             {"elements":
+              [{"integer": {"value": 1}},
+               {"integer": {"value": 2}},
+               {"integer": {"value": 3}}]}}}},
+          "left": {"var": {"index": 0}}}},
+        {"le":
+         {"right": {"var": {"index": 0}},
+          "left": {"integer": {"value": -9223372036854775808}}}},
+        {"le":
+         {"right": {"integer": {"value": 9223372036854775807}},
+          "left": {"var": {"index": 0}}}}],
+       "path": [0, 2, 1, 0, 2, 3, 0],
+       "index": 0,
+       "goal":
+       {"lt":
+        {"right": {"integer": {"value": 3}}, "left": {"var": {"index": 0}}}},
+       "dependsOn": [],
+       "comparisonLimit": 1000000,
+       "candidate":
+       {"operatorRelations": false,
+        "closeValues": true,
+        "bindingMode": "ordinary"}},
+      "path": [0, 2, 1, 0, 2, 3, 0],
+      "index": 0,
+      "candidate":
+      {"operatorRelations": false,
+       "closeValues": true,
+       "bindingMode": "ordinary"}}],
+    "rejectedCertificates": [],
+    "reason": null,
+    "observations":
+    [{"status": "used",
+      "reason": "reused original certificate",
+      "query":
+      {"sorts": ["integer"],
+       "productionLimit": 100000,
+       "priority": 0,
+       "premises":
+       [{"lt":
+         {"right":
+          {"measure":
+           {"operation": "listLength",
+            "argument":
+            {"listValue":
+             {"elements":
+              [{"integer": {"value": 1}},
+               {"integer": {"value": 2}},
+               {"integer": {"value": 3}}]}}}},
+          "left": {"var": {"index": 0}}}},
+        {"le":
+         {"right": {"var": {"index": 0}},
+          "left": {"integer": {"value": -9223372036854775808}}}},
+        {"le":
+         {"right": {"integer": {"value": 9223372036854775807}},
+          "left": {"var": {"index": 0}}}}],
+       "path": [0, 2, 1, 0, 2, 3, 0],
+       "index": 0,
+       "goal":
+       {"lt":
+        {"right": {"integer": {"value": 3}}, "left": {"var": {"index": 0}}}},
+       "dependsOn": [],
+       "comparisonLimit": 1000000,
+       "candidate":
+       {"operatorRelations": true,
+        "closeValues": true,
+        "bindingMode": "related"}},
+      "omittedSortSlots": {"indices": [1], "count": 1},
+      "obligation": "required"},
+     {"status": "unused",
+      "reason": "answer did not enter the selected certificate table",
+      "query":
+      {"sorts": ["integer"],
+       "productionLimit": 100000,
+       "priority": 1,
+       "premises":
+       [{"lt":
+         {"right":
+          {"measure":
+           {"operation": "listLength",
+            "argument":
+            {"listValue":
+             {"elements":
+              [{"integer": {"value": 1}},
+               {"integer": {"value": 2}},
+               {"integer": {"value": 3}}]}}}},
+          "left": {"var": {"index": 0}}}},
+        {"le":
+         {"right": {"var": {"index": 0}},
+          "left": {"integer": {"value": -9223372036854775808}}}},
+        {"le":
+         {"right": {"integer": {"value": 9223372036854775807}},
+          "left": {"var": {"index": 0}}}}],
+       "path": [0, 2, 1, 0, 2, 3, 0],
+       "index": 0,
+       "goal":
+       {"lt":
+        {"right": {"integer": {"value": 3}}, "left": {"var": {"index": 0}}}},
+       "dependsOn": [],
+       "comparisonLimit": 1000000,
+       "candidate":
+       {"operatorRelations": true,
+        "closeValues": false,
+        "bindingMode": "related"}},
+      "omittedSortSlots": {"indices": [1], "count": 1},
+      "obligation": "required"},
+     {"status": "unused",
+      "reason": "answer did not enter the selected certificate table",
+      "query":
+      {"sorts": ["integer"],
+       "productionLimit": 100000,
+       "priority": 2,
+       "premises":
+       [{"lt":
+         {"right":
+          {"measure":
+           {"operation": "listLength",
+            "argument":
+            {"listValue":
+             {"elements":
+              [{"integer": {"value": 1}},
+               {"integer": {"value": 2}},
+               {"integer": {"value": 3}}]}}}},
+          "left": {"var": {"index": 0}}}},
+        {"le":
+         {"right": {"var": {"index": 0}},
+          "left": {"integer": {"value": -9223372036854775808}}}},
+        {"le":
+         {"right": {"integer": {"value": 9223372036854775807}},
+          "left": {"var": {"index": 0}}}}],
+       "path": [0, 2, 1, 0, 2, 3, 0],
+       "index": 0,
+       "goal":
+       {"lt":
+        {"right": {"integer": {"value": 3}}, "left": {"var": {"index": 0}}}},
+       "dependsOn": [],
+       "comparisonLimit": 1000000,
+       "candidate":
+       {"operatorRelations": true,
+        "closeValues": true,
+        "bindingMode": "ordinary"}},
+      "omittedSortSlots": {"indices": [1], "count": 1},
+      "obligation": "required"},
+     {"status": "unused",
+      "reason": "answer did not enter the selected certificate table",
+      "query":
+      {"sorts": ["integer"],
+       "productionLimit": 100000,
+       "priority": 3,
+       "premises":
+       [{"lt":
+         {"right":
+          {"measure":
+           {"operation": "listLength",
+            "argument":
+            {"listValue":
+             {"elements":
+              [{"integer": {"value": 1}},
+               {"integer": {"value": 2}},
+               {"integer": {"value": 3}}]}}}},
+          "left": {"var": {"index": 0}}}},
+        {"le":
+         {"right": {"var": {"index": 0}},
+          "left": {"integer": {"value": -9223372036854775808}}}},
+        {"le":
+         {"right": {"integer": {"value": 9223372036854775807}},
+          "left": {"var": {"index": 0}}}}],
+       "path": [0, 2, 1, 0, 2, 3, 0],
+       "index": 0,
+       "goal":
+       {"lt":
+        {"right": {"integer": {"value": 3}}, "left": {"var": {"index": 0}}}},
+       "dependsOn": [],
+       "comparisonLimit": 1000000,
+       "candidate":
+       {"operatorRelations": false,
+        "closeValues": true,
+        "bindingMode": "related"}},
+      "omittedSortSlots": {"indices": [1], "count": 1},
+      "obligation": "required"},
+     {"status": "unused",
+      "reason": "answer did not enter the selected certificate table",
+      "query":
+      {"sorts": ["integer"],
+       "productionLimit": 100000,
+       "priority": 4,
+       "premises":
+       [{"lt":
+         {"right":
+          {"measure":
+           {"operation": "listLength",
+            "argument":
+            {"listValue":
+             {"elements":
+              [{"integer": {"value": 1}},
+               {"integer": {"value": 2}},
+               {"integer": {"value": 3}}]}}}},
+          "left": {"var": {"index": 0}}}},
+        {"le":
+         {"right": {"var": {"index": 0}},
+          "left": {"integer": {"value": -9223372036854775808}}}},
+        {"le":
+         {"right": {"integer": {"value": 9223372036854775807}},
+          "left": {"var": {"index": 0}}}}],
+       "path": [0, 2, 1, 0, 2, 3, 0],
+       "index": 0,
+       "goal":
+       {"lt":
+        {"right": {"integer": {"value": 3}}, "left": {"var": {"index": 0}}}},
+       "dependsOn": [],
+       "comparisonLimit": 1000000,
+       "candidate":
+       {"operatorRelations": false,
+        "closeValues": false,
+        "bindingMode": "related"}},
+      "omittedSortSlots": {"indices": [1], "count": 1},
+      "obligation": "required"},
+     {"status": "unused",
+      "reason": "answer did not enter the selected certificate table",
+      "query":
+      {"sorts": ["integer"],
+       "productionLimit": 100000,
+       "priority": 5,
+       "premises":
+       [{"lt":
+         {"right":
+          {"measure":
+           {"operation": "listLength",
+            "argument":
+            {"listValue":
+             {"elements":
+              [{"integer": {"value": 1}},
+               {"integer": {"value": 2}},
+               {"integer": {"value": 3}}]}}}},
+          "left": {"var": {"index": 0}}}},
+        {"le":
+         {"right": {"var": {"index": 0}},
+          "left": {"integer": {"value": -9223372036854775808}}}},
+        {"le":
+         {"right": {"integer": {"value": 9223372036854775807}},
+          "left": {"var": {"index": 0}}}}],
+       "path": [0, 2, 1, 0, 2, 3, 0],
+       "index": 0,
+       "goal":
+       {"lt":
+        {"right": {"integer": {"value": 3}}, "left": {"var": {"index": 0}}}},
+       "dependsOn": [],
+       "comparisonLimit": 1000000,
+       "candidate":
+       {"operatorRelations": false,
+        "closeValues": true,
+        "bindingMode": "ordinary"}},
+      "omittedSortSlots": {"indices": [1], "count": 1},
+      "obligation": "required"}],
+    "nextRound": null,
+    "comparisonLimitExceeded": [],
+    "changes": [],
+    "basis":
+    {"stdlibSha256":
+     "7b47b12784e25cdd7ccf93c7e84543a43f0bb6de39047f4791a435188bfb836b",
+     "proofSteps": {"value": 100000, "source": "--proof-steps"},
+     "proofMultiplier": 10,
+     "key":
+     {"name": null,
+      "kind": "program",
+      "input": "contravariant-paren-head-counterpart",
+      "group": "entry-acceptance"},
+     "entry":
+     {"variant": "normalized", "target": "fn:45", "mode": "definition"},
+     "corpusSha256":
+     "86deadd790b975cb48513fad7354050601e228f2ea5f92fb875e70d2d1255622",
+     "builtinsSha256":
+     "98c2590ab461a9205c4632a3824d5ea57e4263d78a93a76038b8b19e51b27d15"},
+    "aboveProductionLimit": []},
+   "nonUnitReplacements": 0,
+   "kind": "definition",
+   "input": "contravariant-paren-head-counterpart",
+   "group": "entry-acceptance",
+   "error": null,
+   "diagnosis": "classified",
+   "definition": "fn:45",
+   "check":
+   {"status": "accepted",
+    "reason": null,
+    "phase": "requiredCheck",
+    "location": null,
+    "code": null},
+   "category": "matched"}],
+ "nonUnitReplacements": 0,
+ "nonTopRanges": 0,
+ "mismatchExamples": [],
+ "mismatchClasses":
+ {"requiresReview": 0, "leanFalseRejection": 0, "exporter": 0},
+ "inputs": 1,
+ "inputOutcomes":
+ [{"status": "checked",
+   "reasons": [],
+   "input": "contravariant-paren-head-counterpart",
+   "group": "entry-acceptance"}],
+ "inputKeys":
+ [{"input": "contravariant-paren-head-counterpart",
+   "group": "entry-acceptance"}],
+ "implementations": 0,
+ "fullyCheckedInputs": 1,
+ "expectedTailMatch": [0, 0],
+ "excludedInputs": 0,
+ "elapsedNanos": 206799640,
+ "effectiveDefaultProofSteps": 100000,
+ "definitions": 3,
+ "counts":
+ {"tailMatchNormalized": 0,
+  "preparationFailure": 0,
+  "outOfScope": 0,
+  "mismatched": 0,
+  "matched": 3,
+  "lazyRestriction": 0}}

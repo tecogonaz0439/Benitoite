@@ -1,0 +1,15 @@
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function lt(a: Integer, b: Integer{v | a < v}) -> Unit
+  ()
+end function
+function pick(a: Integer, b: Integer) -> Integer{v | v = b}
+  return b
+end function
+function f(m: Integer{v | 0 < v}, c: Boolean, d: Boolean) -> Integer{v | 0 < v}
+  return if c then m else if d then pick(a: 0, b: m) else pick(a: m, b: 0) end if
+end function
+function main() -> Unit
+  ()
+end function

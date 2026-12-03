@@ -1,0 +1,30 @@
+data H
+  H(function(x: Integer{v | 0 < v}) -> Unit)
+end data
+
+function g(x: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+
+function plain(x: Integer) -> Unit
+  ()
+end function
+
+function strong(x: Integer{v | 5 < v}) -> Unit
+  ()
+end function
+
+function f() -> Unit
+  bind a <- H.H(g)
+  bind b <- H.H(plain)
+  ()
+end function
+
+function h() -> Unit
+  bind c <- H.H(strong)
+  ()
+end function
+
+function main() -> Unit
+  ()
+end function

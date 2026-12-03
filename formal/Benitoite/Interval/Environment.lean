@@ -5,7 +5,7 @@ import Benitoite.Interval.RangeState
 
 通常値と専用 builder の位置を共通の de Bruijn 番号で保持する。
 本体の境界では形だけを残して整数の事実を捨てる
-（設計書 01-12「区間解析の局所環境と本体境界」）。
+（設計書 01-12「Local environments and body boundaries in interval analysis」）。
 -/
 namespace Benitoite.Interval
 open Benitoite.Release Benitoite.Surface

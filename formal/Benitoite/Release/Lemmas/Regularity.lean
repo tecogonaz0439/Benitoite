@@ -10,7 +10,7 @@ import Benitoite.Release.RangeInst
 環境・ストアの型付け・項の型が正しいとき、型付けの導出の結果の型も正しい。
 
 関数型の名前の整形式を、環境・宣言・型付けの証拠から導く。型の置換は名前を変更しない
-（設計書 01-12「型付け規則」）。
+（設計書 01-12「Typing rules」）。
 -/
 
 namespace Benitoite.Release

@@ -1,0 +1,5 @@
+function main() -> Unit
+  bind lo: Integer64 <- -9223372036854775808s64
+  bind hi: Integer64 <- 9223372036854775807s64
+  ()
+end function

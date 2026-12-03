@@ -1,0 +1,7 @@
+import Benitoite.Release.Refinement.Surface.MapSetHigherEntryExamples
+
+#print axioms Benitoite.Release.Refinement.Surface.MapSetHigherEntryExamples.public_defs
+#print axioms Benitoite.Release.Refinement.Surface.MapSetHigherEntryExamples.map_map_defs
+#print axioms Benitoite.Release.Refinement.Surface.MapSetHigherEntryExamples.map_filter_defs
+#print axioms Benitoite.Release.Refinement.Surface.MapSetHigherEntryExamples.set_map_defs
+#print axioms Benitoite.Release.Refinement.Surface.MapSetHigherEntryExamples.set_filter_defs

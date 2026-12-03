@@ -1,5 +1,5 @@
-// spec: 01-06 標準の型クラス（初回リリース版）
-// spec: 01-06 高カインド型（初回リリース版）
+// spec: 01-06 Standard type classes (first release)
+// spec: 01-06 Higher-kinded types (first release)
 import Benitoite.Trait
 import Benitoite.Unofficial.IO.Console
 function combine[T: Trait.Monoid](xs: List[T]) -> T

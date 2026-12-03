@@ -1,0 +1,11 @@
+function need(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function f(r: Result[Integer, String]) -> Result[Unit, String]
+  bind n <- try r or return
+  need(n: n)
+  return Result.Ok(())
+end function
+function main() -> Unit
+  ()
+end function

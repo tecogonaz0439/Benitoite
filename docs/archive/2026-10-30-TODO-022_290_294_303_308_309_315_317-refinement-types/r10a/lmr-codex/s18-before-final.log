@@ -1,0 +1,264 @@
+基準: f0beba10c。開始版の検査・推論本体を名前空間だけ変更し、同じ入力へ適用する
+監査入力 bytes=147349 SHA-256=9ba6ed06309027909f83a548a9b56356266ca7ef2f7ecd68ce6f6702c5df2351
+<控え>/s18-before-input.lean:51:14: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path kind.contents : Bool
+  
+  CheckOpen.annotation q C Γ path kind.contents : Bool
+<控え>/s18-before-input.lean:88:41: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path (Ty.fn names ps r ec) : Bool
+  
+  CheckOpen.annotation q C Γ path (Ty.fn names ps r ec) : Bool
+<控え>/s18-before-input.lean:101:41: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path (Ty.fn names ps r ec) : Bool
+  
+  CheckOpen.annotation q C Γ path (Ty.fn names ps r ec) : Bool
+<控え>/s18-before-input.lean:114:41: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path (Ty.fn names ps r ec) : Bool
+  
+  CheckOpen.annotation q C Γ path (Ty.fn names ps r ec) : Bool
+<控え>/s18-before-input.lean:124:12: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path (Ty.fn ["error"] [error] t (singleFailure q error)) : Bool
+  
+  CheckOpen.annotation q C Γ path (Ty.fn ["error"] [error] t (singleFailure q error)) : Bool
+<控え>/s18-before-input.lean:133:12: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path E : Bool
+  
+  CheckOpen.annotation q C Γ path E : Bool
+<控え>/s18-before-input.lean:133:37: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path t : Bool
+  
+  CheckOpen.annotation q C Γ path t : Bool
+<控え>/s18-before-input.lean:153:14: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path (Ty.data cd.data ts) : Bool
+  
+  CheckOpen.annotation q C Γ path (Ty.data cd.data ts) : Bool
+<控え>/s18-before-input.lean:163:14: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path (Ty.fn names ps (Ty.data cd.data ts) Eff.empty) : Bool
+  
+  CheckOpen.annotation q C Γ path (Ty.fn names ps (Ty.data cd.data ts) Eff.empty) : Bool
+<控え>/s18-before-input.lean:211:73: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path (Ty.data cd.data ts) : Bool
+  
+  CheckOpen.annotation q C Γ path (Ty.data cd.data ts) : Bool
+<控え>/s18-before-input.lean:225:73: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path ((Ty.data cd.data ts).refined (rd.refinement c)) : Bool
+  
+  CheckOpen.annotation q C Γ path ((Ty.data cd.data ts).refined (rd.refinement c)) : Bool
+<控え>/s18-before-input.lean:243:98: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path source : Bool
+  
+  CheckOpen.annotation q C Γ path source : Bool
+<控え>/s18-before-input.lean:266:16: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path (source.refined (rd.refinement c)) : Bool
+  
+  CheckOpen.annotation q C Γ path (source.refined (rd.refinement c)) : Bool
+<控え>/s18-before-input.lean:284:73: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path (Ty.data cd.data ts) : Bool
+  
+  CheckOpen.annotation q C Γ path (Ty.data cd.data ts) : Bool
+<控え>/s18-before-input.lean:300:96: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path a : Bool
+  
+  CheckOpen.annotation q C Γ path a : Bool
+<控え>/s18-before-input.lean:312:96: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path a : Bool
+  
+  CheckOpen.annotation q C Γ path a : Bool
+<控え>/s18-before-input.lean:324:106: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path a : Bool
+  
+  CheckOpen.annotation q C Γ path a : Bool
+<控え>/s18-before-input.lean:332:73: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path (Ty.data cd.data ts) : Bool
+  
+  CheckOpen.annotation q C Γ path (Ty.data cd.data ts) : Bool
+<控え>/s18-before-input.lean:343:73: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path (Ty.data cd.data ts) : Bool
+  
+  CheckOpen.annotation q C Γ path (Ty.data cd.data ts) : Bool
+<控え>/s18-before-input.lean:360:80: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path a : Bool
+  
+  CheckOpen.annotation q C Γ path a : Bool
+<控え>/s18-before-input.lean:374:78: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path a : Bool
+  
+  CheckOpen.annotation q C Γ path a : Bool
+<控え>/s18-before-input.lean:382:80: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path a : Bool
+  
+  CheckOpen.annotation q C Γ path a : Bool
+<控え>/s18-before-input.lean:393:78: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path a : Bool
+  
+  CheckOpen.annotation q C Γ path a : Bool
+<控え>/s18-before-input.lean:403:14: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path ret : Bool
+  
+  CheckOpen.annotation q C Γ path ret : Bool
+<控え>/s18-before-input.lean:413:14: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path ret : Bool
+  
+  CheckOpen.annotation q C Γ path ret : Bool
+<控え>/s18-before-input.lean:425:58: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path (Ty.fn (HoleArgs.holeNames names args) ps r ec) : Bool
+  
+  CheckOpen.annotation q C Γ path (Ty.fn (HoleArgs.holeNames names args) ps r ec) : Bool
+<控え>/s18-before-input.lean:444:12: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path (Ty.fn (HoleArgs.holeNames names args) ps r ec) : Bool
+  
+  CheckOpen.annotation q C Γ path (Ty.fn (HoleArgs.holeNames names args) ps r ec) : Bool
+<控え>/s18-before-input.lean:460:14: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path (Ty.dependentFn (holeTel (HoleArgs.holeNames names args) ps 0 ret eff)) : Bool
+  
+  CheckOpen.annotation q C Γ path (Ty.dependentFn (holeTel (HoleArgs.holeNames names args) ps 0 ret eff)) : Bool
+<控え>/s18-before-input.lean:460:98: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γhole path ret : Bool
+  
+  CheckOpen.annotation q C Γhole path ret : Bool
+<控え>/s18-before-input.lean:479:40: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path (Ty.dependentFn (holeTel (HoleArgs.holeNames names args) ps 0 ret eff)) : Bool
+  
+  CheckOpen.annotation q C Γ path (Ty.dependentFn (holeTel (HoleArgs.holeNames names args) ps 0 ret eff)) : Bool
+<控え>/s18-before-input.lean:480:12: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γhole path ret : Bool
+  
+  CheckOpen.annotation q C Γhole path ret : Bool
+<控え>/s18-before-input.lean:495:73: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path (Ty.data cd.data ts) : Bool
+  
+  CheckOpen.annotation q C Γ path (Ty.data cd.data ts) : Bool
+<控え>/s18-before-input.lean:496:14: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path (Ty.fn names ps r ec) : Bool
+  
+  CheckOpen.annotation q C Γ path (Ty.fn names ps r ec) : Bool
+<控え>/s18-before-input.lean:513:96: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path a : Bool
+  
+  CheckOpen.annotation q C Γ path a : Bool
+<控え>/s18-before-input.lean:525:96: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path t : Bool
+  
+  CheckOpen.annotation q C Γ path t : Bool
+<控え>/s18-before-input.lean:559:60: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path t : Bool
+  
+  CheckOpen.annotation q C Γ path t : Bool
+<控え>/s18-before-input.lean:566:76: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path (t.list.refined pred) : Bool
+  
+  CheckOpen.annotation q C Γ path (t.list.refined pred) : Bool
+<控え>/s18-before-input.lean:577:62: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path t.list : Bool
+  
+  CheckOpen.annotation q C Γ path t.list : Bool
+<控え>/s18-before-input.lean:581:14: error: Ambiguous term
+  checkSpreadAt
+Possible interpretations:
+  Check.checkSpreadAt q C Γ sg ds k (bindParams Γ (bs ++ st :: as)) (liftMany k Φ)
+    (Val.renameList (fun x => x + (as.length + 1)) (boundVars bs.length)) (Val.var as.length) (boundVars as.length)
+    (Ty.shiftV k 0 t.list) (Eff.shiftV k 0 ε) path gu : Bool
+  
+  CheckOpen.checkSpreadAt q C Γ sg ds k (bindParams Γ (bs ++ st :: as)) (liftMany k Φ)
+    (Val.renameList (fun x => x + (as.length + 1)) (boundVars bs.length)) (Val.var as.length) (boundVars as.length)
+    (Ty.shiftV k 0 t.list) (Eff.shiftV k 0 ε) path gu : Bool
+<控え>/s18-before-input.lean:591:12: error: Ambiguous term
+  checkInterpAt
+Possible interpretations:
+  Check.checkInterpAt q rows C Γ k (bindParams Γ as) (liftMany k Φ) parts (boundVars k) fs [] (Eff.shiftV k 0 ε) path
+    gu : Bool
+  
+  CheckOpen.checkInterpAt q rows C Γ k (bindParams Γ as) (liftMany k Φ) parts (boundVars k) fs [] (Eff.shiftV k 0 ε)
+    path gu : Bool
+<控え>/s18-before-input.lean:595:94: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path (Ty.fn names ps r ec) : Bool
+  
+  CheckOpen.annotation q C Γ path (Ty.fn names ps r ec) : Bool
+<控え>/s18-before-input.lean:637:60: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check.annotation q C Γ path t : Bool
+  
+  CheckOpen.annotation q C Γ path t : Bool
+<控え>/s18-before-input.lean:637:85: error: Ambiguous term
+  annotation
+Possible interpretations:
+  Check

@@ -1,4 +1,4 @@
-// spec: 01-05 網羅性の検査
+// spec: 01-05 Exhaustiveness checking
 function int_case(value: Integer) -> Unit
     return match value with
         case 0 -> ()

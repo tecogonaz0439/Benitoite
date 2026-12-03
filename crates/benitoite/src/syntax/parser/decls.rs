@@ -1,4 +1,4 @@
-//! プログラムと基本の宣言（設計書 01-02「プログラムと宣言」、02-03「構文解析の方式」）。
+//! プログラムと基本の宣言（設計書 01-02「Programs and declarations」、02-03「Parsing strategy」）。
 use super::{
     CommaList, PResult, Parser, Recovery, child, comma_list, effects, exprs, foreign, header,
     is_decl_start, items, text, traits, types,
@@ -259,25 +259,40 @@ fn alias_ahead(p: &Parser) -> bool {
         return true;
     }
     let mut index = p.pos.saturating_add(2);
-    if p.tokens
-        .get(index)
-        .is_some_and(|t| t.kind == TokenKind::LBracket)
-    {
-        let mut nested = 0_u32;
-        while let Some(token) = p.tokens.get(index) {
-            if token.kind == TokenKind::LBracket {
-                nested = nested.saturating_add(1);
-            }
-            if token.kind == TokenKind::RBracket {
-                nested = nested.saturating_sub(1);
-            }
-            index = index.saturating_add(1);
-            if nested == 0 {
-                break;
-            }
-        }
+    // 型引数の `[...]` と値引数の `(...)` を、順序を問わず一つずつ飛ばす。
+    // 値引数が先の誤った順序も別名の宣言として選び、`=` を待つ位置で構文の誤りにする。
+    for _ in 0..2 {
+        let Some(kind) = p.tokens.get(index).map(|t| t.kind) else {
+            break;
+        };
+        let close = if kind == TokenKind::LBracket {
+            TokenKind::RBracket
+        } else if kind == TokenKind::LParen {
+            TokenKind::RParen
+        } else {
+            break;
+        };
+        index = skip_header_group(p, index, kind, close);
     }
     p.tokens.get(index).is_some_and(|t| t.kind == TokenKind::Eq)
+}
+// 宣言の頭の括弧を、中の種類を問わず対応する閉じ括弧まで飛ばす。同じ種類の入れ子だけを数え、
+// 値引数の型の中の別の括弧（`List[T]` の角括弧など）は外側の閉じ括弧の判定に影響しない。
+fn skip_header_group(p: &Parser, mut index: usize, open: TokenKind, close: TokenKind) -> usize {
+    let mut nested = 0_u32;
+    while let Some(token) = p.tokens.get(index) {
+        if token.kind == open {
+            nested = nested.saturating_add(1);
+        }
+        if token.kind == close {
+            nested = nested.saturating_sub(1);
+        }
+        index = index.saturating_add(1);
+        if nested == 0 {
+            break;
+        }
+    }
+    index
 }
 
 /// メソッドと操作もこのシグネチャの読み方を共有する。必要な欄を各ノードへ移す。
@@ -330,6 +345,9 @@ pub(super) fn parse_signature(p: &mut Parser, depth: u32) -> PResult<Signature> 
     let type_params = types::parse_type_params(p, depth, true)?;
     let params = parse_params(p, depth, false)?;
     foreign::return_arrow(p)?;
+    // 関数・メソッド・操作の宣言の本体は次の行から始まるので、結果型の直後の `(` は
+    // 値引数の適用である。ラムダの短い本体だけが同じ行の `(` と衝突する
+    // （types::parse_lambda_return_type）。
     let ret = types::parse_type(p, child(depth))?;
     let uses = types::parse_uses(p, depth, None)?;
     Ok(Signature {

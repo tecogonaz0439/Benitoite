@@ -1,44 +1,59 @@
 //! ファイルの先頭の部分を読む。ファイルの種類に依る制約は読み込みの段に任せる
-//! （設計書 01-02「ファイルの先頭の部分」、02-03「構文の規則に伴う診断」）。
+//! （設計書 01-02「File header」、02-03「Diagnostics from syntax rules」）。
 
 use std::collections::BTreeMap;
 
 use super::{PResult, Parser, Recovery, is_decl_start, text};
 use crate::base::Span;
 use crate::diag::{DiagBuilder, DiagCode, code_list};
-use crate::syntax::ast::{HeaderBlock, HeaderField, HeaderItem, LanguageDecl, StrArg};
-use crate::syntax::token::{TokenKind, TokenValue};
+use crate::syntax::ast::{
+    HeaderBlock, HeaderField, HeaderItem, LanguageDecl, LimitsBlock, Name, StrArg,
+};
+use crate::syntax::header::{LIMIT_FIELDS, LIMITS, keyword};
+use crate::syntax::token::{Token, TokenKind, TokenValue};
 use crate::syntax::version::parse_version;
 
 pub(super) fn header_ahead(p: &Parser) -> bool {
     (p.word(text::LANGUAGE) && p.peek_nth_kind(1) == TokenKind::StringLit)
         || ((p.word(text::DEPENDENCY) || p.word(text::PACKAGE))
             && p.peek_nth_kind(1) == TokenKind::UpperIdent)
+        || limits_ahead(p)
+}
+
+fn limits_ahead(p: &Parser) -> bool {
+    p.word(LIMITS)
+        && (p.at_line_start() || p.after_physical_newline())
+        && ends_physical_line(p.peek(), p.tokens.get(p.pos.saturating_add(1)))
+}
+
+fn ends_physical_line(token: &Token, next: Option<&Token>) -> bool {
+    next.is_none_or(|next| {
+        matches!(next.kind, TokenKind::Newline | TokenKind::Eof) || token.end_line < next.start_line
+    })
 }
 
 pub(super) fn parse_header(p: &mut Parser) -> Vec<HeaderItem> {
     let mut items = Vec::new();
     let mut seen = BTreeMap::new();
-    while (p.word(text::LANGUAGE) || p.word(text::DEPENDENCY) || p.word(text::PACKAGE))
+    while (p.word(text::LANGUAGE)
+        || p.word(text::DEPENDENCY)
+        || p.word(text::PACKAGE)
+        || limits_ahead(p))
         && !p.aborted
     {
         if let Some(item) = parse_one_recover(p) {
             let (key, span) = match &item {
-                HeaderItem::Language(_) => (
-                    text::LANGUAGE.to_owned(),
-                    crate::syntax::header::keyword(&item).1,
-                ),
-                HeaderItem::Package(_) => (
-                    text::PACKAGE.to_owned(),
-                    crate::syntax::header::keyword(&item).1,
-                ),
+                HeaderItem::Language(_) | HeaderItem::Package(_) | HeaderItem::Limits(_) => {
+                    let (word, span) = keyword(&item);
+                    (word.to_owned(), span)
+                }
                 HeaderItem::Dependency(block) => (
                     format!("{} {}", text::DEPENDENCY, block.name.text),
                     block.name.span,
                 ),
             };
             if let Some(first) = seen.get(&key) {
-                duplicate(p, &format!("`{key}`"), span, *first);
+                p.report(duplicate(&format!("`{key}`"), span, *first));
             } else {
                 seen.insert(key, span);
             }
@@ -79,7 +94,11 @@ fn parse_one(p: &mut Parser) -> PResult<HeaderItem> {
     let start = p.pos;
     let language = p.word(text::LANGUAGE);
     let dependency = p.word(text::DEPENDENCY);
+    let limits = p.word(LIMITS);
     let opened = p.bump().span;
+    if limits {
+        return Ok(parse_limits(p, start, opened));
+    }
     if language {
         let version = string(p, text::VERSION_STRING)?;
         if parse_version(&version.value).is_none() {
@@ -124,12 +143,11 @@ fn parse_one(p: &mut Parser) -> PResult<HeaderItem> {
         match field(p) {
             Ok(field) => {
                 if let Some(first) = seen.get(&field.name.text) {
-                    duplicate(
-                        p,
+                    p.report(duplicate(
                         &format!("`{}`", field.name.text),
                         field.name.span,
                         *first,
-                    );
+                    ));
                 } else {
                     seen.insert(field.name.text.clone(), field.name.span);
                 }
@@ -170,6 +188,124 @@ fn parse_one(p: &mut Parser) -> PResult<HeaderItem> {
     })
 }
 
+fn parse_limits(p: &mut Parser, start: usize, opened: Span) -> HeaderItem {
+    while p.eat(TokenKind::Newline) {}
+    let mut fields = Vec::new();
+    let mut seen = BTreeMap::new();
+    while !p.at(TokenKind::KwEnd) && !p.at(TokenKind::Eof) && !p.aborted {
+        // 閉じ忘れても次のトップレベルの項目を残す（設計書 02-03「Error recovery」）。
+        if is_decl_start(p.peek_kind()) || p.at(TokenKind::KwUses) || next_header_starts(p) {
+            break;
+        }
+        let line = p.peek().start_line;
+        match limit_field(p, line, &mut seen) {
+            Ok(field) => fields.push(field),
+            Err(_) => recover_limit_line(p, line),
+        }
+        while p.eat(TokenKind::Newline) {}
+    }
+    close(p, opened, LIMITS);
+    HeaderItem::Limits(LimitsBlock {
+        id: p.node_id(),
+        span: p.span_from(start),
+        fields,
+    })
+}
+
+fn limit_field(
+    p: &mut Parser,
+    line: u32,
+    seen: &mut BTreeMap<String, Span>,
+) -> PResult<HeaderField> {
+    let Some((key, span)) = limit_key_ahead(p) else {
+        return Err(p.unexpected(text::LIMIT_KEY));
+    };
+    let name = take_limit_key(p, key.to_owned(), span);
+    // 重複は行の回復を始める理由ではない。値や閉じの構文診断を抑制しない
+    // （設計書 02-03「Error recovery」）。
+    if let Some(first) = seen.get(&name.text) {
+        p.diagnostics
+            .push(duplicate(&format!("`{}`", name.text), name.span, *first));
+    } else {
+        seen.insert(name.text.clone(), name.span);
+    }
+    let value = limit_value(p, line)?;
+    if !p.at(TokenKind::Newline)
+        && !p.at(TokenKind::KwEnd)
+        && !p.at(TokenKind::Eof)
+        && !p.after_physical_newline()
+    {
+        return Err(p.unexpected(text::NEWLINE_OR_END));
+    }
+    Ok(HeaderField {
+        span: name.span.to(value.span),
+        name,
+        value,
+    })
+}
+
+fn limit_value(p: &mut Parser, line: u32) -> PResult<StrArg> {
+    if p.peek().start_line != line || p.peek().end_line != line {
+        return Err(p.unexpected(text::FIELD_STRING));
+    }
+    string(p, text::FIELD_STRING)
+}
+
+fn recover_limit_line(p: &mut Parser, mut line: u32) {
+    // 式の継続規則が改行を消していても、次の鍵は別の欄である。補間の内側だけは
+    // 欄の始まりや `end limits` と見なさない（設計書 02-03「Error recovery」「Nested interpolation」）。
+    let mut interpolation = 0usize;
+    while !p.at(TokenKind::Eof)
+        && (interpolation > 0
+            || (p.peek().start_line == line
+                && !matches!(p.peek_kind(), TokenKind::Newline | TokenKind::KwEnd)))
+    {
+        let token = p.advance();
+        if token.kind == TokenKind::StrStart {
+            interpolation = interpolation.saturating_add(1);
+        } else if token.kind == TokenKind::StrEnd {
+            interpolation = interpolation.saturating_sub(1);
+        }
+        line = token.end_line;
+    }
+}
+
+fn limit_key_ahead<'a>(p: &Parser<'a>) -> Option<(&'a str, Span)> {
+    let mut tokens = p.tokens.iter().skip(p.pos);
+    let first = tokens.next()?;
+    if !limit_key_part(first) {
+        return None;
+    }
+    let mut span = first.span;
+    while let (Some(hyphen), Some(part)) = (tokens.next(), tokens.next()) {
+        if hyphen.kind != TokenKind::Minus
+            || hyphen.span.start != span.end
+            || part.span.start != hyphen.span.end
+            || !limit_key_part(part)
+        {
+            break;
+        }
+        span.end = part.span.end;
+    }
+    // つないだ字句の元の綴りを取り、範囲には空白を含めない（設計書 02-03「Tokens」「AST」）。
+    let start = usize::try_from(span.start.0).ok()?;
+    let end = usize::try_from(span.end.0).ok()?;
+    let key = std::str::from_utf8(p.text.get(start..end)?).ok()?;
+    Some((key, span))
+}
+
+fn limit_key_part(token: &Token) -> bool {
+    token.kind == TokenKind::LowerIdent
+        && matches!(&token.value, TokenValue::Ident(word) if !word.is_empty() && word.bytes().all(|byte| byte.is_ascii_lowercase()))
+}
+
+fn take_limit_key(p: &mut Parser, text: String, span: Span) -> Name {
+    while !p.at(TokenKind::Eof) && p.peek().span.start < span.end {
+        p.bump();
+    }
+    Name { text, span }
+}
+
 fn next_header_starts(p: &Parser) -> bool {
     if !header_ahead(p) {
         return false;
@@ -178,7 +314,7 @@ fn next_header_starts(p: &Parser) -> bool {
         return true;
     }
     // ブロック内の language は未知の欄として扱う。閉じ忘れの場合だけ次の項目へ回復する
-    // （設計書 02-03「誤りからの回復」）。先読みでは解析器の状態を変えない。
+    // （設計書 02-03「Error recovery」）。先読みでは解析器の状態を変えない。
     let mut line_start = false;
     let mut tokens = p.tokens.iter().skip(p.pos.saturating_add(2)).peekable();
     while let Some(token) = tokens.next() {
@@ -188,13 +324,14 @@ fn next_header_starts(p: &Parser) -> bool {
         if token.kind == TokenKind::Eof || is_decl_start(token.kind) {
             return true;
         }
-        if line_start
-            && matches!(&token.value, TokenValue::Ident(name) if name == text::DEPENDENCY || name == text::PACKAGE)
-            && tokens
-                .peek()
-                .is_some_and(|next| next.kind == TokenKind::UpperIdent)
-        {
-            return true;
+        if line_start && let TokenValue::Ident(name) = &token.value {
+            let next = tokens.peek().copied();
+            if ((name == text::DEPENDENCY || name == text::PACKAGE)
+                && next.is_some_and(|next| next.kind == TokenKind::UpperIdent))
+                || (name == LIMITS && ends_physical_line(token, next))
+            {
+                return true;
+            }
         }
         line_start = token.kind == TokenKind::Newline;
     }
@@ -205,22 +342,32 @@ fn string(p: &mut Parser, expected: &str) -> PResult<StrArg> {
     if !p.at(TokenKind::StringLit) {
         return Err(p.unexpected(expected));
     }
-    let token = p.bump();
-    let value = if let TokenValue::Str(value) = token.value {
-        value
-    } else {
-        String::new()
+    let token = p.peek();
+    let TokenValue::Str(value) = &token.value else {
+        return Err(p.unexpected(expected));
     };
-    Ok(StrArg {
+    let argument = StrArg {
         span: token.span,
-        value,
-    })
+        value: value.clone(),
+    };
+    p.bump();
+    Ok(argument)
 }
 
 fn field(p: &mut Parser) -> PResult<HeaderField> {
     let start = p.pos;
-    let name = p.expect_name(TokenKind::LowerIdent, text::LOWER_NAME)?;
-    let value = string(p, text::FIELD_STRING)?;
+    let (name, value) = if let Some((key, span)) = limit_key_ahead(p)
+        && LIMIT_FIELDS.contains(&key)
+    {
+        // 既知の上限だけは鍵を丸ごと保持し、読み込みで置き場所を診断できるようにする
+        // （設計書 01-02「File header」）。
+        let line = p.peek().start_line;
+        let name = take_limit_key(p, key.to_owned(), span);
+        (name, limit_value(p, line)?)
+    } else {
+        let name = p.expect_name(TokenKind::LowerIdent, text::LOWER_NAME)?;
+        (name, string(p, text::FIELD_STRING)?)
+    };
     Ok(HeaderField {
         span: p.span_from(start),
         name,
@@ -243,7 +390,7 @@ fn check_field(p: &mut Parser, field: &HeaderField, block: &str, dependency: boo
                 .note("local")
                 .build(),
         );
-    } else if !fields.contains(&name) {
+    } else if !fields.contains(&name) && !LIMIT_FIELDS.contains(&name) {
         p.report(
             DiagBuilder::new(DiagCode::E0901)
                 .arg("field", name)
@@ -276,14 +423,12 @@ fn check_field(p: &mut Parser, field: &HeaderField, block: &str, dependency: boo
     }
 }
 
-fn duplicate(p: &mut Parser, what: &str, span: Span, first: Span) {
-    p.report(
-        DiagBuilder::new(DiagCode::E0902)
-            .arg("what", what)
-            .primary(span)
-            .secondary(first, "first")
-            .build(),
-    );
+fn duplicate(what: &str, span: Span, first: Span) -> crate::diag::Diagnostic {
+    DiagBuilder::new(DiagCode::E0902)
+        .arg("what", what)
+        .primary(span)
+        .secondary(first, "first")
+        .build()
 }
 
 fn close(p: &mut Parser, opened: Span, construct: &str) {
@@ -381,7 +526,7 @@ mod tests {
         );
     }
 
-    // spec: 01-02 ファイルの先頭の部分
+    // spec: 01-02 File header
     #[test]
     fn malformed_headers_report_and_recover() {
         for (source, expected) in [
@@ -497,6 +642,7 @@ mod tests {
                 HeaderItem::Dependency(block) => format!("dependency {}", block.name.text),
                 HeaderItem::Package(block) => format!("package {}", block.name.text),
                 HeaderItem::Language(decl) => format!("language \"{}\"", decl.version.value),
+                HeaderItem::Limits(_) => LIMITS.to_owned(),
             };
             assert_eq!(actual, next.lines().next().unwrap());
             assert_eq!(out.module.decls.len(), declarations);
@@ -534,6 +680,154 @@ mod tests {
         }
     }
 
+    // 関門: 設定の検証が参照する元の鍵と値を、構文解析の出力で確かめる。
+    #[test]
+    fn limits_header_reports_exact_key_and_value_spans() {
+        let source = "//! 日本語\r\nlimits\r\nproof-steps \"0001\"\r\nmax-call-stack \"1GiB\"\r\nwasm-memory \"1MiB\"\r\nwasm-fuel \"2\"\r\nwasm-transfer \"4GiB\"\r\nproof-step \"3\"\r\nend limits";
+        let (out, lex) = parse_source(source, SourceKind::User);
+        assert!(lex.is_empty());
+        assert!(codes(&out).is_empty(), "{:?}", out.diagnostics);
+        let [HeaderItem::Limits(block)] = out.module.header.as_slice() else {
+            panic!("{:?}", out.module.header);
+        };
+        assert_eq!(block.span.start.0 as usize, source.find("limits").unwrap());
+        assert_eq!(block.span.end.0 as usize, source.len());
+        let fields = [
+            ("proof-steps", "\"0001\"", "0001"),
+            ("max-call-stack", "\"1GiB\"", "1GiB"),
+            ("wasm-memory", "\"1MiB\"", "1MiB"),
+            ("wasm-fuel", "\"2\"", "2"),
+            ("wasm-transfer", "\"4GiB\"", "4GiB"),
+            ("proof-step", "\"3\"", "3"),
+        ];
+        assert_eq!(block.fields.len(), fields.len());
+        let fragment = |span: Span| &source[span.start.0 as usize..span.end.0 as usize];
+        for (field, (key, literal, value)) in block.fields.iter().zip(fields) {
+            assert_eq!(field.name.text, key);
+            assert_eq!(field.value.value, value);
+            assert_eq!(fragment(field.name.span), key);
+            assert_eq!(fragment(field.value.span), literal);
+            assert_eq!(field.span, field.name.span.to(field.value.span));
+            assert_eq!(field.name.span.file, out.module.file);
+        }
+
+        for (source, expected, spans, first) in [
+            (
+                "limits\nmax-call-stack \"a\"\nmax-call-stack \"b\"\nend limits",
+                DiagCode::E0902,
+                vec!["max-call-stack"],
+                Some("max-call-stack"),
+            ),
+            (
+                "limits\nend limits\nlimits\nend limits",
+                DiagCode::E0902,
+                vec!["limits"],
+                Some("limits"),
+            ),
+            (
+                "limits\nproof-steps 50\nwasm-fuel \"1\"\nend limits",
+                DiagCode::E0201,
+                vec!["50"],
+                None,
+            ),
+            (
+                "limits\nproof-steps \"${1}\"\nwasm-fuel \"1\"\nend limits",
+                DiagCode::E0201,
+                vec!["\"${"],
+                None,
+            ),
+            (
+                "limits\nproof-steps\nwasm-fuel \"1\"\nend limits",
+                DiagCode::E0201,
+                vec!["\n"],
+                None,
+            ),
+            (
+                "limits\nproof -steps \"1\"\nwasm-fuel \"1\"\nend limits",
+                DiagCode::E0201,
+                vec!["-"],
+                None,
+            ),
+            (
+                "limits\nproof- steps \"1\"\nwasm-fuel \"1\"\nend limits",
+                DiagCode::E0201,
+                vec!["-"],
+                None,
+            ),
+            (
+                "limits\nproof-\nwasm-fuel \"1\"\nend limits",
+                DiagCode::E0201,
+                vec!["-"],
+                None,
+            ),
+            (
+                "limits\nproof-steps (\nwasm-fuel \"1\"\nend limits",
+                DiagCode::E0201,
+                vec!["("],
+                None,
+            ),
+        ] {
+            let (out, lex) = parse_source(source, SourceKind::User);
+            assert!(lex.is_empty());
+            assert_eq!(codes(&out), vec![expected; spans.len()], "{source}");
+            for (diagnostic, primary) in out.diagnostics.iter().zip(spans) {
+                let span = diagnostic.primary.as_ref().unwrap().span;
+                let start = span.start.0 as usize;
+                let end = span.end.0 as usize;
+                assert_eq!(&source[start..end], primary, "{source}");
+                if let Some(first) = first {
+                    let other = diagnostic.secondary[0].span;
+                    assert_eq!(other.start.0 as usize, source.find(first).unwrap());
+                    assert_eq!(&source[other.start.0 as usize..other.end.0 as usize], first);
+                    let second_key = source
+                        .match_indices(primary)
+                        .filter(|(offset, _)| *offset == 0 || source[..*offset].ends_with('\n'))
+                        .nth(1)
+                        .unwrap()
+                        .0;
+                    assert_eq!(start, second_key);
+                    assert_eq!(
+                        diagnostic.primary.as_ref().unwrap().text,
+                        "written again here"
+                    );
+                    assert_eq!(diagnostic.secondary[0].text, "first written here");
+                }
+            }
+            if expected == DiagCode::E0201 {
+                let [HeaderItem::Limits(block)] = out.module.header.as_slice() else {
+                    panic!("{:?}", out.module.header);
+                };
+                let [field] = block.fields.as_slice() else {
+                    panic!("{:?}", block.fields);
+                };
+                assert_eq!(field.name.text, "wasm-fuel");
+                assert_eq!(field.value.value, "1");
+            }
+        }
+    }
+
+    #[test]
+    fn limits_header_does_not_change_function_names_or_swallow_later_items() {
+        let (out, lex) = parse_source(
+            "limits\nproof-steps \"1\"\nfunction limits(proof: Integer, steps: Integer) -> Integer\nproof-steps\nend function",
+            SourceKind::User,
+        );
+        assert!(lex.is_empty());
+        assert_eq!(codes(&out), [DiagCode::E0214]);
+        assert_eq!(out.module.header.len(), 1);
+        assert!(matches!(&out.module.decls[0].item, Item::Fn(f) if f.name.text == "limits"));
+
+        let source = "function limits(proof: Integer, steps: Integer) -> Integer\nbind limits <- proof-steps\nlimits\nend function";
+        let (out, lex) = parse_source(source, SourceKind::User);
+        assert!(lex.is_empty());
+        assert!(codes(&out).is_empty());
+        assert!(out.module.header.is_empty());
+        let Item::Fn(function) = &out.module.decls[0].item else {
+            panic!()
+        };
+        assert_eq!(function.name.text, "limits");
+    }
+
     #[test]
     fn misplaced_headers_are_discarded_and_do_not_hide_the_next_declaration() {
         for first in [
@@ -544,6 +838,7 @@ mod tests {
                 "language \"0.0.5\"",
                 "dependency A\npath \"a\"\nend dependency",
                 "package A\nend package",
+                "limits\nend limits",
             ] {
                 let source = format!("{first}\n{item}\nfunction after() -> Unit\n()\nend function");
                 let (out, _) = parse_source(&source, SourceKind::User);

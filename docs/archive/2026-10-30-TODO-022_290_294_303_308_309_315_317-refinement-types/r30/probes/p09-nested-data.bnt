@@ -1,0 +1,8 @@
+data Nest[T]
+  Empty
+  More(T, Nest[List[T]])
+end data
+function main() -> Unit
+  bind n: Nest[Integer] <- Nest.More(1, Nest.More([2], Nest.Empty))
+  return ()
+end function

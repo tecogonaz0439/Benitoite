@@ -1,0 +1,104 @@
+{
+  "candidate": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+  "tree": "d60020d86ba5ed277fd3aa3ef9fcb061fd2255a2",
+  "node": "m1macmini",
+  "plan_sha256": "38fdc4230be1b4d9b79761a16581e45ea526bca4d47879612b7cabe2d2196e4e",
+  "config_sha256": "c09c49bf8481d7db482023956860b6e6690485420c60751fdf0d0fe81d9d5190",
+  "worker_original_pid": 19338,
+  "worker_exit": 0,
+  "worker_start": "2026-12-02T05:37:21.187750+00:00",
+  "worker_end": "2026-12-02T06:12:09.596019+00:00",
+  "worker_seconds": 2088.432446458,
+  "main_parts": 9,
+  "pilot_parts": 1,
+  "assigned_parts": 10,
+  "failed_parts": 0,
+  "retries": {},
+  "seal_exit": 0,
+  "seal_seconds": 3.5264684579999996,
+  "result_files": 12097,
+  "result_file_bytes": 615446818,
+  "tree_sha256": "7f08b32808e0711f406afd4121d62a1727773e0448937ebfa8e2cc30594e7625",
+  "result_part_json_files": 14,
+  "handoff_files": 12099,
+  "archive": {
+    "bytes": 646574080,
+    "sha256": "f5cb7c8a99187011cfeddf7c1456b1801b4626e05da0b682d9a05f889be244cc"
+  },
+  "transfer_exit": 0,
+  "receive_exit": 0,
+  "receive_state": "finished",
+  "source_and_received_originals_equal": [
+    {
+      "path": "results-m1macmini.tree.json",
+      "bytes": 2244962,
+      "sha256": "7f08b32808e0711f406afd4121d62a1727773e0448937ebfa8e2cc30594e7625"
+    },
+    {
+      "path": "results-m1macmini.retries.json",
+      "bytes": 3,
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "path": "results-m1macmini/worker-m1macmini-exits.json",
+      "bytes": 689,
+      "sha256": "8598c4cc9b767a8e6746308c371f6b94b332b49bb018932736332c569a820d33"
+    },
+    {
+      "path": "results-m1macmini/surface-all-0000/part.json",
+      "bytes": 200686,
+      "sha256": "b71039f9fc5411189242532dc0e9ac8ae3fb2aa952485be247126b30c438768e"
+    },
+    {
+      "path": "results-m1macmini/surface-all-0007/part.json",
+      "bytes": 287980,
+      "sha256": "935be4040b205f93febea03467638933d40d112fa623350b1ec9b93964f4ffdc"
+    },
+    {
+      "path": "results-m1macmini/surface-all-0019/part.json",
+      "bytes": 164157,
+      "sha256": "5937d9a892247b9880deca5bfe5aba4e102a9951683976c3ce653a456feda2b4"
+    },
+    {
+      "path": "results-m1macmini/surface-all-0026/part.json",
+      "bytes": 173954,
+      "sha256": "00376a9d6493a7392787c3c1fc61375a7bab5fc6f4def3b3f2f9457579d804b7"
+    },
+    {
+      "path": "results-m1macmini/surface-all-0032/part.json",
+      "bytes": 2457598,
+      "sha256": "adb7d0d2ef4c0f7ee186e8cd274c84118b21bc706de6a59b7b79141b6ce50446"
+    },
+    {
+      "path": "results-m1macmini/surface-all-0039/part.json",
+      "bytes": 2462814,
+      "sha256": "778855e4421a00786e3fff0ca782613ace43aca2c7d293c89f10f65d05adc10f"
+    },
+    {
+      "path": "results-m1macmini/surface-all-0046/part.json",
+      "bytes": 2462809,
+      "sha256": "fab521d9492b3944230476fb601e5724e55bec2283860f35432a843abd279c0c"
+    },
+    {
+      "path": "results-m1macmini/surface-all-0053/part.json",
+      "bytes": 2440642,
+      "sha256": "1bc70b734c4095c58370241a3cbe1b64c123ed68e471a45588ed8170a26d0fbd"
+    },
+    {
+      "path": "results-m1macmini/surface-all-0060/part.json",
+      "bytes": 2455925,
+      "sha256": "f9d0e6dfe1b9aa6b5cfa80659419863c069232721a63edce655f7645afbcb3dc"
+    },
+    {
+      "path": "results-m1macmini/surface-all-0067/part.json",
+      "bytes": 2450844,
+      "sha256": "80f04e269dfe0f05d9c9071850f551a6990fb874bc69553423446fc93143ef42"
+    }
+  ],
+  "original_index_files_checked": 73,
+  "sender_free_bytes": 303597244416,
+  "central_free_bytes": 103836413952,
+  "worker_or_pilot_restarted": false,
+  "retry_or_close_or_other_stage_started": false,
+  "new_product_execution": false
+}

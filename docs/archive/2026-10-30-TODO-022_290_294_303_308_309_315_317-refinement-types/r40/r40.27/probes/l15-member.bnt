@@ -1,0 +1,13 @@
+import Benitoite.Unofficial.Scope
+function need(path: String{q | Scope.pathMatches(pattern: "/data/**", path: q)}) -> Unit
+  ()
+end function
+function use(s: String) -> Unit
+  if Scope.pathMatches(pattern: "/data/**", path: s) then
+    return need(path: s)
+  end if
+  ()
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,131 @@
+[
+  {
+    "head": "58ebbe0768a321eea9646c6490884b9591bb601e",
+    "entry": "surfaceCheck+surfaceCheckAll",
+    "group": "golden",
+    "key": "testdata/test/opaque-wrapper-key.bnt",
+    "sourceSha256": "87c870ee03f8fbe3bfdef0b547904b0e49b3e948c57353c51dd4dd789e5b717e",
+    "owner": "structuralKeys",
+    "declaration": [
+      0,
+      271,
+      285
+    ],
+    "formalName": "fn:43",
+    "exchangeSha256": [
+      "564e2314bd9e04fa1c6730ab0ab01e1bcb0005acbe2d837d1a5148659fe42934",
+      "a5500c0ad675e299f90faf46023db2f191c023626637ae61e85a3aa741945c42",
+      "f1d58962ae5dc5123d5e48cee40cdae7b92a6ab70d9ca256a5b7f1d38f68aaeb"
+    ],
+    "preparedExchangeSha256": [
+      "886fc920bcdffeeace14f84ecb50f570bbe651abb08e2d75b44ffc651fbdf54a",
+      "7499394f9f90a8c5b9bf365ca56a082b538892a61d7941ecae1df799bfac65fd",
+      "ba2a913af155644d03a1d45015b4e9c043079ff4460289b038994ddc1a87f303"
+    ],
+    "reports": {
+      "summary": {
+        "path": "opaque-acceptance/proof-report.json.gz",
+        "sha256": "9478e4d84bf0f62c3a3450d29a5d8fee13c9cda0ee988744e688387e3059ec43",
+        "originalPath": "opaque-surface/proof-report.json"
+      },
+      "program": {
+        "path": "opaque-acceptance/program-report-0.json.gz",
+        "sha256": "0502892ec0725248a078294e3677a7417affefd1d5eedd4efbf71435d85c3b74",
+        "originalPath": "opaque-surface/input-0000/program/report-0.json"
+      },
+      "batch": {
+        "path": "opaque-acceptance/batch-report-0.json.gz",
+        "sha256": "4836f585392db0928e031be2b66c5ea5388c3b9f241f052ee3908e14be441586",
+        "originalPath": "opaque-surface/input-0000/batch/report-0.json"
+      }
+    }
+  },
+  {
+    "head": "80a50bf585f1a5918f586b0073f88f12c8c7bcfe",
+    "entry": "surfaceCheck+surfaceCheckAll",
+    "group": "entry-acceptance",
+    "key": "list-at-bare",
+    "sourceSha256": "e81959ddb281c3b78145cd9ee07963c75703fe9715546eadda475d913f9d1797",
+    "owner": "main",
+    "declaration": [
+      0,
+      9,
+      13
+    ],
+    "formalName": "fn:43",
+    "exchangeSha256": [
+      "57d4e57588587de64466b4a244e6a62b232b465720fb2858f9e6254962d68e95",
+      "f0feaefb1eb51e76112479e0329abcdcaf6ac68e1f9bd37a1c38a0de42f199a8",
+      "e891350ca79b5b3bcd802549028cdf1d3443f3d7d605eb70b06b5721a6c3d6ed"
+    ],
+    "preparedExchangeSha256": [
+      "e7e62593b3072777741441b698fdd21d3d66d8bf695ab1c92c16676000e3c3c8",
+      "234faf27407771a0ea90f833bd3731f67dfe3a061fefb41a38a65da5b43cb5a5",
+      "2ac2cfafd36b03b571f5a950431b99d8b6704e2846631aae29d6852d8ed17579"
+    ],
+    "reports": {
+      "summary": {
+        "originalPath": "out/list-at-bare/proof-report.json",
+        "bytes": 4671,
+        "sha256": "ef10c6afe1ed22f171d561f5e7adcf09f8972bd869f1e9f89c71c85bd0fe5f46",
+        "path": "list-at-bare-acceptance/summary.json.gz"
+      },
+      "program": {
+        "originalPath": "out/list-at-bare/input-0000/program/report-0.json",
+        "bytes": 7727,
+        "sha256": "8e44918d940cea8a6f55b7feaa5a469a21bb3ebab0ce62a8c4e9bb7fba01f7c3",
+        "path": "list-at-bare-acceptance/program.json.gz"
+      },
+      "batch": {
+        "originalPath": "out/list-at-bare/input-0000/batch/report-0.json",
+        "bytes": 9751,
+        "sha256": "8962a7a74b9d0610a98f9d0f843d29aea6b384d5915f7c9176d63e28d8358e4c",
+        "path": "list-at-bare-acceptance/batch.json.gz"
+      }
+    }
+  },
+  {
+    "head": "80a50bf585f1a5918f586b0073f88f12c8c7bcfe",
+    "entry": "surfaceCheck+surfaceCheckAll",
+    "group": "golden",
+    "key": "corpus-sample-with-refined-stdlib",
+    "sourceSha256": "57ddc8239b220f9b7e36f51ba935a252be04d3f0b8882f26da1165d197c24199",
+    "owner": "second",
+    "declaration": [
+      0,
+      337,
+      343
+    ],
+    "formalName": "fn:45",
+    "exchangeSha256": [
+      "2ebd5a78e044dfa6d6f3f6ae4e15db7fdf0a06934e121b36268d97fcae1c5e9a",
+      "fa13bfceebbe0f7c013865c0ec0f3b665c416ae464f3ee71df72961cb5c84f6f",
+      "ade94a006d23c6e3b44d93f9cc57545f6896f32b8462d39b2d015ad10ff80b40"
+    ],
+    "preparedExchangeSha256": [
+      "7e2e9afa2fc6429c069df0af04f2260852e0d92cbd5c3b9632ab9108d1ab4873",
+      "31e8c4c3a0d1361fa3b7e68c69aa5a7663f2c9eabc8d271888a64c10972f08a1",
+      "6f06864d60c494d64d939fb06a760bb239c9074564afb47ed923fffc1b16df80"
+    ],
+    "reports": {
+      "summary": {
+        "originalPath": "out/corpus-sample/proof-report.json",
+        "bytes": 7081,
+        "sha256": "22122233ea1c48f4b12af70aba7b142a6d64a44ff61361344d95a95c88c03e82",
+        "path": "corpus-sample-acceptance/summary.json.gz"
+      },
+      "program": {
+        "originalPath": "out/corpus-sample/input-0000/program/report-0.json",
+        "bytes": 8459,
+        "sha256": "e2d9722feccaa5b6a7d24a1397176d322ef786671f8842853730e016870315e9",
+        "path": "corpus-sample-acceptance/program.json.gz"
+      },
+      "batch": {
+        "originalPath": "out/corpus-sample/input-0000/batch/report-0.json",
+        "bytes": 18148,
+        "sha256": "86e458a1c76ded08a1f69a806b5750c6fcee15d7efc6a18d2f5dcf133519ec6b",
+        "path": "corpus-sample-acceptance/batch.json.gz"
+      }
+    }
+  }
+]

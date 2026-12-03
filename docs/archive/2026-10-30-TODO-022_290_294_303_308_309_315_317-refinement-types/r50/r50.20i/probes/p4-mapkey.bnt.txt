@@ -1,0 +1,4 @@
+type Pos = Integer{v | 0 < v}
+function keys(a: Map[Pos, Integer], b: Map[Pos, Integer]) -> Boolean
+  return a = b
+end function

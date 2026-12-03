@@ -1,0 +1,11 @@
+function f(flag: Boolean{v | v = true}, r: Option[Unit]) -> Unit
+  bind k <- lambda() -> Option[Unit]{v | flag = true}
+    bind x <- try r or return
+    return Option.Some(())
+  end lambda
+  ()
+end function
+
+function main() -> Unit
+  f(flag: true, r: Option.None)
+end function

@@ -1,0 +1,95 @@
+== plan: level work against origin/san_benito (changed files not classified) (partial selection: --only stress_local)
+   [stress_local] because of --only (estimate: target dependent)
+      command: cargo test -p benitoite --no-default-features --features gc-mark-sweep\,heap-verify\,gc-stress --test refinement_domains
+   later: stage checks named connections; change covers full regression; release checks the candidate
+== stress_local
+   Compiling benitoite v0.0.13 (<remote>/v10-h06/crates/benitoite)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 34.24s
+     Running tests/refinement_domains.rs (target/debug/deps/refinement_domains-ffedf7ae0350dd3b)
+
+running 81 tests
+test and_condition_boundaries_follow_lean_entry ... ok
+test characters_in_branches_follow_lean_rows ... ok
+test failure_precise_results_follow_lean_entry ... ok
+test dependent_function_result_local_obligations ... ok
+test float_classification_branches_follow_lean_rows ... ok
+test from_characters_conversion_follows_lean_rows ... ok
+test expected_branch_merges_preserve_checking_boundaries ... ok
+test aliased_precise_results_as_list_elements ... ok
+test list_append_closing_rows_follow_lean_entry ... ok
+test generic_type_arguments_in_dependent_arguments ... ok
+test bytes_string_length_relations_follow_lean_entry ... ok
+test list_length_precise_result_positions ... ok
+test expected_branch_merges_keep_nonempty_type_arguments ... ok
+test list_head_tail_append_precise_results ... ok
+test generic_type_arguments_from_dependent_function_results ... ok
+test map_set_from_list_type_argument_inference ... ok
+test list_map_filter_bodies_check_as_user_definitions ... ok
+test o124_integer_widths_and_signs ... ok
+test map_set_higher_bodies_check_as_user_definitions ... ok
+test list_literal_lengths_follow_lean_entry ... ok
+test o126_character_value_range ... ok
+test list_literal_arguments_follow_lean_entry ... ok
+test o125_byte_value_range ... ok
+test o127_string_character_range ... ok
+test expected_branch_rows_follow_lean_entry ... ok
+test o128_float_and_float32 ... ok
+test map_set_list_conversion_contracts ... ok
+test o129_decimal_range_and_comparison ... ok
+test o130_string_lengths ... ok
+test list_map_filter_precise_results ... ok
+test o132_bytes_length ... ok
+test o134_set_size_and_invariance ... ok
+test o131_list_length ... ok
+test list_length_relations_follow_lean_entry ... ok
+test map_set_higher_precise_results ... ok
+test o139_named_function_and_lambda_contracts ... ok
+test o133_map_size_and_variance ... ok
+test o137_arithmetic_contracts ... ok
+test o135_record_fields_and_whole_condition ... ok
+test o136_dependent_endpoints_and_linear_relations ... ok
+test o141_permission_uses_and_target_membership ... ok
+test list_at_calls_follow_lean_entry ... ok
+test o138_branch_and_short_circuit_facts ... ok
+test o143_same_length_index_is_usable ... ok
+test o144_logic_measure_and_target_membership ... ok
+test range_get_matches_the_retained_list_index ... ok
+test ordinary_list_literals_join_precise_elements_and_spreads ... ok
+test parenthesized_values_follow_lean_entry ... ok
+test o140_higher_order_contracts ... ok
+test range_integer_boundaries_and_error_show_are_preserved ... ok
+test range_get_from_calls_follow_lean_entry ... ok
+test range_checked_projection_facts_follow_lean_entry ... ok
+test map_size_relations_match_lean_entry ... ok
+test range_checked_annotations_follow_lean_entry ... ok
+test range_get_from_projection_rows_follow_lean_entry ... ok
+test refinement_check_bare_and_widened_targets ... ok
+test range_checked_type_positions_follow_lean_entry ... ok
+test refinement_check_captured_environment ... ok
+test refinement_check_environment_with_data_collection ... ok
+test refinement_check_on_list_length ... ok
+test refinement_check_none_sort_target ... ok
+test refinement_check_on_record_refinement ... ok
+test refinement_check_polymorphic_environment_two_data_types ... ok
+test refinement_check_runs ... ok
+test refinement_check_polymorphic_function_value ... ok
+test refinement_check_on_recursive_data ... ok
+test refinement_check_polymorphic_set_and_map_environment ... ok
+test range_public_projection_parameters_follow_lean_entry ... ok
+test refinement_check_uses_runtime_environment ... ok
+test refinement_check_value_evaluated_once ... ok
+test safe_list_access_returns_the_selected_element ... ok
+test o142_nonempty_list_is_usable ... ok
+test o167_inference_restrictions_and_their_contrasts ... ok
+test scope_matches_branches_follow_lean_rows ... ok
+test record_field_projection_typecheck ... ok
+test unresolved_refinement_types_require_annotations ... ok
+test set_size_relations_match_lean_entry ... ok
+test refinement_annotations_read_inferred_locals ... ok
+test refinement_check_in_dependent_arguments ... ok
+test range_public_projection_annotations_follow_lean_entry ... ok
+test value_arguments_instantiate_dependent_calls ... ok
+
+test result: ok. 81 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.67s
+
+selected checks passed

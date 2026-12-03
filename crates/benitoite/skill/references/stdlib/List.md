@@ -14,13 +14,13 @@ end function
 ```
 
 ```benitoite
-public function length[T](xs: List[T]) -> Integer
+public function length[T](xs: List[T]) -> Integer{r | r = List.length(xs)}
 ```
 
 Returns the number of elements.
 
 ```benitoite
-public function isEmpty[T](xs: List[T]) -> Boolean
+public function isEmpty[T](xs: List[T]) -> Boolean{r | (r = true and List.length(xs) = 0) or (not (r = true) and not (List.length(xs) = 0))}
 ```
 
 Returns whether the list has no elements.
@@ -44,25 +44,25 @@ public function get[T](xs: List[T], i: Integer) -> Option[T]
 Returns the element at position `i`, counting from 0, or `Option.None` when `i` is out of range.
 
 ```benitoite
-public function prepend[T](xs: List[T], x: T) -> List[T]
+public function prepend[T](xs: List[T], x: T) -> List[T]{r | List.length(r) = List.length(xs) + 1}
 ```
 
 Returns the list with `x` added at the front.
 
 ```benitoite
-public function append[T](xs: List[T], x: T) -> List[T]
+public function append[T](xs: List[T], x: T) -> List[T]{r | List.length(r) = List.length(xs) + 1}
 ```
 
 Returns the list with `x` added at the end.
 
 ```benitoite
-public function concatenate[T](xs: List[T], ys: List[T]) -> List[T]
+public function concatenate[T](xs: List[T], ys: List[T]) -> List[T]{r | List.length(r) = List.length(xs) + List.length(ys)}
 ```
 
 Returns the elements of `xs` followed by the elements of `ys`.
 
 ```benitoite
-public function reverse[T](xs: List[T]) -> List[T]
+public function reverse[T](xs: List[T]) -> List[T]{r | List.length(r) = List.length(xs)}
 ```
 
 Returns the elements in reverse order.
@@ -98,13 +98,13 @@ public function sort[T: ordered](xs: List[T]) -> List[T]
 Returns the elements in ascending order by `<`. Equal elements keep their order. NaN goes last.
 
 ```benitoite
-public function map[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E) -> List[U] uses E
+public function map[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E) -> List[U]{r | List.length(r) = List.length(xs)} uses E
 ```
 
 Returns the list of `f` applied to each element.
 
 ```benitoite
-public function filter[T, effect E](xs: List[T], p: function(value: T) -> Boolean uses E) -> List[T] uses E
+public function filter[T, effect E](xs: List[T], p: function(value: T) -> Boolean uses E) -> List[T]{r | List.length(r) <= List.length(xs)} uses E
 ```
 
 Returns the elements for which `p` returns `true`, in order.
@@ -138,3 +138,9 @@ public function find[T, effect E](xs: List[T], p: function(value: T) -> Boolean 
 ```
 
 Returns the first element for which `p` returns `true`, or `Option.None` when there is none.
+
+```benitoite
+public function at[T](xs: List[T], i: Integer{k | 0 <= k and k < List.length(xs)}) -> T
+```
+
+Returns the element at a statically checked zero-based index.

@@ -1,0 +1,10 @@
+// spec: 01-02 ドット記法
+function increment(x: Integer) -> Integer
+  return x + 1
+end function
+
+function main() -> Unit
+  bind xs <- [1]
+  bind _ <- xs.map(increment)
+  return ()
+end function

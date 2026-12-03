@@ -1,0 +1,10 @@
+data Shape
+  Circle
+  Square
+end data
+function ok(x: Shape{v | Shape.isCircle(v)}) -> Unit
+  ()
+end function
+function main() -> Unit
+  ()
+end function

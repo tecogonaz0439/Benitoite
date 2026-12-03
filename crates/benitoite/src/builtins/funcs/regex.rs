@@ -15,7 +15,7 @@ struct Pattern {
 impl OpaqueData for Pattern {}
 
 // 入力の全文を保持しないよう一致の部分だけを所有する。名前の表は Pattern と共有し、
-// 別領域の容量には含めない（設計書 03-08「Regex」、02-09「メモリの管理」）。
+// 別領域の容量には含めない（設計書 03-08「Regex」、02-09「Memory management」）。
 #[derive(Debug)]
 struct Match {
     text: Box<str>,
@@ -118,7 +118,7 @@ fn group_value<'e>(
 
 builtin! {
     /// `Regex.compile` の本体。既定の設定で組み立て、長い誤りの表示を切り詰める
-    /// （設計書 03-08「Regex」「共通の規則」）。
+    /// （設計書 03-08「Regex」「Common rules」）。
     name = "Regex.compile",
     pure fn compile(ctx, arg0: Value<'e>) -> Value<'e> {
         let source = string(&ctx, arg0)?;
@@ -200,7 +200,7 @@ builtin! {
 
 // 全件の探索と展開を避け、先頭の一致だけを置き換える長さを先に確かめる。
 // 結果の確保より先に上限を検査する（設計書 03-08「Regex」、
-// 02-09「一つの操作で作る値の大きさの上限」）。
+// 02-09「Single-operation value size limits」）。
 fn replace<'e>(
     ctx: &ValueCtx<'e>,
     pattern: &::regex::Regex,

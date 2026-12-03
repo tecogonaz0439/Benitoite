@@ -1,0 +1,10 @@
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function f(x: Integer, p: Integer{v | 0 < v}) -> Unit
+  bind r <- if 0 < x then x else p end if
+  needPositive(n: r)
+end function
+function main() -> Unit
+  ()
+end function

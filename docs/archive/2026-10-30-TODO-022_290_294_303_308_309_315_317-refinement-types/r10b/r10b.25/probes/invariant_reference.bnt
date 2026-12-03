@@ -1,0 +1,7 @@
+function f(r: Result[Reference[Integer{v | 0 < v}], String]) -> Result[Unit, String]
+  bind cell: Reference[Integer] <- try r or return
+  return Result.Ok(())
+end function
+function main() -> Unit
+  ()
+end function

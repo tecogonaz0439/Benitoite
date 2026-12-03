@@ -1,8 +1,9 @@
-//! 参照インタプリタ独自の値（設計書 02-08「参照インタプリタ」）。
+//! 参照インタプリタ独自の値（設計書 02-08「Reference interpreter」）。
 //! VM の値と対象を含まず、共有する並びは Rc で持つ。リストは連結セルでなく平坦な並びとする。
 //! セル・Lazy・継続はストアの番号で表し、各項目に状態を置く。辞書は実装と制約の並び、
 //! 上位への射影を独自の値で持つ。中身を見せない値は変換の境目の表の番号だけを持つ。
 
+use std::collections::HashMap;
 use std::fmt;
 use std::rc::Rc;
 
@@ -53,8 +54,22 @@ pub(super) struct Values {
 pub(super) enum FunctionCode {
     Body(BodyId),
     TopFn(BindingId),
-    Builtin(BuiltinId, BuiltinInfo, Rc<[crate::types::scope::Range]>),
+    Builtin(
+        BuiltinId,
+        BuiltinInfo,
+        Rc<[crate::types::scope::expr::RangeExpr]>,
+    ),
     Op(BindingId),
+}
+
+/// 宣言順の範囲の値と、節ごとの剛な範囲の束縛を分けて保つ。
+/// 同じ番号でも異なる節の範囲を取り違えないため、節の鍵には RangeIndex を使う
+/// （設計書 02-05「Representation of types and effects」）。
+#[derive(Clone, Default)]
+pub(super) struct RangeEnv {
+    pub(super) params: Rc<[crate::types::scope::expr::RangeExpr]>,
+    pub(super) clauses:
+        Rc<HashMap<crate::types::builtin::RangeIndex, crate::types::scope::expr::RangeExpr>>,
 }
 
 /// 関数の本体と捕捉した変数。評価の状態や継続の枠は別に持つ。
@@ -62,6 +77,7 @@ pub(super) struct Closure {
     pub(super) code: FunctionCode,
     pub(super) captures: Vec<(VarId, Value)>,
     pub(super) impl_dicts: Rc<Values>,
+    pub(super) ranges: Rc<RangeEnv>,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -131,7 +147,7 @@ impl fmt::Debug for Value {
 }
 
 /// 言語の構造の等しさ。Float は IEEE 754、関数と IOError は非等値の型として扱う
-/// （設計書 01-06「等値の型」）。VM の runtime::equal は使わない。
+/// （設計書 01-06「Equality types」）。VM の runtime::equal は使わない。
 pub(super) fn values_equal(a: &Value, b: &Value) -> Result<bool, Stop> {
     let mut pending = vec![(a, b)];
     while let Some((a, b)) = pending.pop() {
@@ -368,6 +384,7 @@ mod tests {
                 code: FunctionCode::Body(BodyId(0)),
                 captures: vec![],
                 impl_dicts: Rc::new(Values { items: vec![] }),
+                ranges: Rc::default(),
             })),
             Value::IoError {
                 kind: 0,
@@ -404,6 +421,7 @@ mod tests {
                 code: FunctionCode::TopFn(BindingId(0)),
                 captures: vec![(VarId(0), value)],
                 impl_dicts: Rc::new(Values { items: vec![] }),
+                ranges: Rc::default(),
             }));
         }
         let kept = value.clone();

@@ -1,0 +1,7 @@
+// spec: 01-02 External function declarations
+@external("wasm", "x.wasm", "add")
+function add(a: Integer, b: Integer) -> Integer{x | 0 < x}
+function main() -> Unit
+  bind _ <- add(a: -2, b: 1)
+  ()
+end function

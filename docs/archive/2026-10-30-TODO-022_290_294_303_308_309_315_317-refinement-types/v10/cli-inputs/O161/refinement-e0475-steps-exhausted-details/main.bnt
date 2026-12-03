@@ -1,0 +1,12 @@
+// steps の上限で判定が打ち切られた拒否。上限の出どころが関数の `@proofSteps` の
+// 場合と既定の場合を並べる。同じ条件は上限を十分に上げれば受理される。
+@proofSteps(1000)
+function limited(x1: Integer{v | v = 0 or v = 1}, x2: Integer{v | v = 0 or v = 2}, x3: Integer{v | v = 0 or v = 3}, x4: Integer{v | v = 0 or v = 4}, s: Integer{v | v = x1 + x2 + x3 + x4}) -> Integer{v | v <= 10}
+  return s
+end function
+function inherited(x1: Integer{v | v = 0 or v = 1}, x2: Integer{v | v = 0 or v = 2}, x3: Integer{v | v = 0 or v = 3}, x4: Integer{v | v = 0 or v = 4}, s: Integer{v | v = x1 + x2 + x3 + x4}) -> Integer{v | v <= 10}
+  return s
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,74 @@
+{
+  "key": {
+    "commit": "80e8127a4f7edff946529153b2002666cc35edc1",
+    "mode": "default",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)\nbinary: rustc\ncommit-hash: 48a229ceaefd4985c50990b14116b6d856af0985\ncommit-date: 2026-09-01\nhost: x86_64-unknown-linux-gnu\nrelease: 1.98.1\nLLVM version: 22.1.8\n",
+    "cargo": "cargo 1.98.1 (797e8a9bc 2026-08-05)\n",
+    "cargo_lock_sha256": "075ddfa31b648a04030efcbfb30365910dff6d8de62b0e903b57d28dc5e6324d"
+  },
+  "commit": "80e8127a4f7edff946529153b2002666cc35edc1",
+  "binary": "$REPO/target/bench/builds/80e8127a4f7edff946529153b2002666cc35edc1-default/release/benitoite",
+  "sha256": "125be0d44b8e58d3fd15bc18cf099bb1b3b01da1263725a4691f47d15881b338",
+  "archive": "$REPO/target/bench/builds/80e8127a4f7edff946529153b2002666cc35edc1-default/source",
+  "features": [
+    "default"
+  ],
+  "command": [
+    "cargo",
+    "build",
+    "--release",
+    "--locked",
+    "-p",
+    "benitoite",
+    "--manifest-path",
+    "$REPO/target/bench/builds/80e8127a4f7edff946529153b2002666cc35edc1-default/source/Cargo.toml",
+    "--target-dir",
+    "$REPO/target/bench/builds/80e8127a4f7edff946529153b2002666cc35edc1-default"
+  ],
+  "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)\nbinary: rustc\ncommit-hash: 48a229ceaefd4985c50990b14116b6d856af0985\ncommit-date: 2026-09-01\nhost: x86_64-unknown-linux-gnu\nrelease: 1.98.1\nLLVM version: 22.1.8\n",
+  "cargo": "cargo 1.98.1 (797e8a9bc 2026-08-05)\n",
+  "cargo_lock_sha256": "075ddfa31b648a04030efcbfb30365910dff6d8de62b0e903b57d28dc5e6324d",
+  "log": "$REPO/target/bench/builds/80e8127a4f7edff946529153b2002666cc35edc1-default/build.log",
+  "reused": true,
+  "seconds": 254.4129681198392,
+  "build_invocation_seconds": 0.10816738288849592,
+  "probe_api": {
+    "parser_pending": true,
+    "parser_sha256": "6eb8cae4697b954941a9da004e320ef582e329eefc137ddf50be602596eb6726",
+    "range_index": true,
+    "types_sha256": "0cabb2a360fab981dc571b7b97c7d0d798a79a76f70006e7c7e24c4d42ce17d4",
+    "range_signatures": true,
+    "issuer_effects": false,
+    "core_ir_sha256": "cee91ee9087a51d9a602a641a1e45db83e98b7fc594c517ab0e2716d482b26b2"
+  },
+  "probe": "$REPO/target/bench/builds/80e8127a4f7edff946529153b2002666cc35edc1-default/timing-probe",
+  "probe_sha256": "024768cc32bf9c0f5f7ac18132f027184a9e309a9c7bdccfa0f617a311b4a138",
+  "probe_key": "aafe02905dbe19d46d9a0978f7a73c90bd65bbea6362657fc6c668743ec4c610b75178f67c3b26be953d125c3a06572657fe1f78c91b5d941ffaa18a10d5a91c",
+  "probe_command": [
+    "rustc",
+    "--edition=2024",
+    "-O",
+    "$REPO/tools/bench/compare/timing_probe.rs",
+    "--extern",
+    "benitoite=$REPO/target/bench/builds/80e8127a4f7edff946529153b2002666cc35edc1-default/release/libbenitoite.rlib",
+    "-L",
+    "dependency=$REPO/target/bench/builds/80e8127a4f7edff946529153b2002666cc35edc1-default/release/deps",
+    "-o",
+    "$REPO/target/bench/builds/80e8127a4f7edff946529153b2002666cc35edc1-default/timing-probe",
+    "--extern",
+    "serde_json=$REPO/target/bench/builds/80e8127a4f7edff946529153b2002666cc35edc1-default/release/deps/libserde_json-5f287f672969f5a7.rlib",
+    "--cfg",
+    "benitoite_parser_pending",
+    "--cfg",
+    "benitoite_range_index",
+    "--cfg",
+    "benitoite_range_signatures"
+  ],
+  "bridge_sources": {
+    "original_convert": "995d7356fd1fc4aec5c100ad44199320afb0662e4711c4885e907828124c7917",
+    "original_value": "2b3ea99d3c87d44f3ca4ec3c424401144a3aa828988dc28523cb7b175a1dff75",
+    "observer": "91d3eced66427d9a9d70a9eba6d67656c2ce89b106aa458c493b426cf90d7058",
+    "wrapper": "d003cb24638b5b4826ea757e25999927465e2855d546323c1218e8d8293e182d",
+    "conversion_unit": "5b804ce9e815a98811cb8cd09fc5b216c59bbce2f10e07ebc78d906cdcebc67e"
+  }
+}

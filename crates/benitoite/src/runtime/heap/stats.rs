@@ -1,4 +1,4 @@
-//! ヒープの設定と測定の記録（設計書 02-09「メモリの管理」、07-02「測る項目」）。
+//! ヒープの設定と測定の記録（設計書 02-09「Memory management」、07-02「Metrics」）。
 
 use super::{DEFAULT_TRIGGER_FACTOR_PERCENT, MIN_COLLECT_TRIGGER_BYTES};
 
@@ -10,7 +10,7 @@ pub struct HeapConfig {
     pub trigger_factor_percent: u32,
     /// 回収の強制。安全点ごとに必ず回収する（機能 `gc-stress` のビルドでは常に真として扱う）
     pub stress: bool,
-    /// 停止時間の並びを測定時だけ保持する（設計書 07-02「測る項目」）。
+    /// 停止時間の並びを測定時だけ保持する（設計書 07-02「Metrics」）。
     pub record_pauses: bool,
     /// その場での再利用を行う（既定は真）。偽なら `NoGcCtx::reuse_ctor` がつねに `Ok(None)` を返す。
     /// 再利用の有無を同じプログラムで比べるためにある。再利用は参照カウントの方式だけが
@@ -42,11 +42,11 @@ pub struct HeapStats {
     pub peak_heap_bytes: u64,
     pub collections: u64,
     /// 回収の停止時間の合計（ナノ秒）。件数は `collections` と常に等しいので、別の欄に持たない
-    /// （設計書 07-02「測る項目」）。
+    /// （設計書 07-02「Metrics」）。
     pub pause_total_nanos: u64,
-    /// 回収の停止時間の最大値（設計書 07-02「測る項目」）。
+    /// 回収の停止時間の最大値（設計書 07-02「Metrics」）。
     pub pause_max_nanos: u64,
-    /// 回収ごとの停止の時間（ナノ秒）。record_pauses が真のときだけ記録する（設計書 07-02「測る項目」）。
+    /// 回収ごとの停止の時間（ナノ秒）。record_pauses が真のときだけ記録する（設計書 07-02「Metrics」）。
     pub pause_nanos: Vec<u64>,
     /// 回収で辿った根の `Slot` の数の合計
     pub roots_traced: u64,
@@ -59,7 +59,7 @@ pub struct HeapStats {
 pub enum HeapFaultKind {
     /// 解放した対象を指す値を読んだ（世代の食い違い）
     StaleReference,
-    /// 別の `Heap` の番号を持つ `Slot` を読んだ・書いた・辿った（すべての構成で調べる。設計書 02-09「メモリの管理」）
+    /// 別の `Heap` の番号を持つ `Slot` を読んだ・書いた・辿った（すべての構成で調べる。設計書 02-09「Memory management」）
     ForeignHeap,
     /// 対象の頭が壊れている
     CorruptHeader,

@@ -1,0 +1,12 @@
+function needl(xs: List[Integer{v | 0 < v}]) -> Unit
+  ()
+end function
+function bad(x: Integer{v | 0 < v}, c: Boolean) -> Unit
+  needl([match c with
+  case true -> x
+  case false -> x - x
+  end match])
+end function
+function main() -> Unit
+  ()
+end function

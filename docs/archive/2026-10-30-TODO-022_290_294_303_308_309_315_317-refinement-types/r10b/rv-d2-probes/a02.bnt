@@ -1,0 +1,8 @@
+import Benitoite.Unofficial.Failure
+record R
+  n: Integer
+  g: function() -> Unit uses Failure.Fail[Integer{v | n < v}]
+end record
+function main() -> Unit
+  ()
+end function

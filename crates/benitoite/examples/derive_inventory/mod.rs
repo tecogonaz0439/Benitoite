@@ -1,4 +1,4 @@
-//! JSON への変換は通常の型の表を読む。型の解決は行わない（設計書 03-06「外部生成の宣言情報」）。
+//! JSON への変換は通常の型の表を読む。型の解決は行わない（設計書 03-06「Declaration inventory for external derivation」）。
 pub mod config;
 mod ranges;
 mod schema;
@@ -6,10 +6,10 @@ pub use ranges::to_string;
 pub mod text;
 use benitoite::{
     base::{BindingId, Span},
-    modules::{DirEntryName, EntrySpec, ModuleFs, RealFs},
+    modules::{DirEntryName, EntryForm, EntrySpec, ModuleFs, RealFs},
     pipeline::declarations::{DeclarationInventory, collect_declarations},
     resolve::{BindingKind, DeclSite},
-    syntax::ast::{self, Item, RecordDecl},
+    syntax::ast::{self, AliasDecl, Item, RecordDecl},
     types::{Scheme, Ty, TyCon, TyNames},
 };
 use config::{Error, string};
@@ -58,6 +58,7 @@ struct Output<'a> {
     bindings: benitoite::base::BindingMap<benitoite::resolve::Binding>,
     adts: benitoite::types::AdtTable,
     effects: benitoite::base::BindingMap<benitoite::types::EffectDef>,
+    targets: &'a [Value],
 }
 impl Output<'_> {
     fn name(&self, id: BindingId) -> String {
@@ -110,6 +111,8 @@ impl Output<'_> {
                 .map(|p| p.name.clone())
                 .collect::<Vec<_>>(),
             effect_params: &scheme.effect_params,
+            range_params: &[],
+            clause_ranges: &[],
         })
     }
     fn dependencies(&self, ty: &Ty, out: &mut Vec<String>) {
@@ -140,6 +143,8 @@ impl Output<'_> {
                     self.dependencies(t, out);
                 }
             }
+            // 述語に型は無いので、依存は基の型から集める。
+            Ty::Refined(r) => self.dependencies(r.base(), out),
             Ty::Param(_) | Ty::Rigid { .. } => {}
         }
     }
@@ -162,22 +167,41 @@ impl Output<'_> {
             .bindings
             .get(id)
             .ok_or(text::MISSING_RECORD_BINDING)?;
+        let constructor = adt.ctors.first().ok_or(text::MISSING_RECORD_CONSTRUCTOR)?;
+        let types = &self
+            .inv
+            .types
+            .record_field_types
+            .get(id)
+            .ok_or(text::INVALID_SCHEMA)?
+            .types;
+        if types.len() != record.fields.len() || types.len() != constructor.fields.len() {
+            return Err(text::INVALID_SCHEMA.into());
+        }
         let mut deps = vec![];
-        let types = &adt
-            .ctors
-            .first()
-            .ok_or(text::MISSING_RECORD_CONSTRUCTOR)?
-            .fields;
         let fields = record.fields.iter().zip(types).map(|(f,t)| {
+            self.check_field_type(t)?;
             self.dependencies(t,&mut deps);
             Ok(json!({"name":f.name.text,"span":self.span(f.span),"typeSpan":self.span(f.ty.span()),"type":self.ty(t,scheme,&benitoite::types::signature::RangeSignature::default())?,"metadata":{"original":self.original(f.ty.span()),"resolved":self.show(t,scheme),"span":self.span(f.ty.span())}}))
         }).collect::<Result<Vec<_>, Error>>()?;
-        Ok(
-            json!({"type":self.name(id),"module":self.inv.modules.get(binding.module).map(|m|m.name.dotted()),
+        let mut value = json!({"type":self.name(id),"module":self.inv.modules.get(binding.module).map(|m|m.name.dotted()),
             "name":record.name.text,"span":self.span(record.span),"public":binding.public,"package":binding.package,
             "visibility":visibility(binding)?,"opaque":binding.opaque,"canConstruct":true,"canInspect":true,
-            "typeParams":type_params(&scheme.type_params),"fields":fields,"dependencies":deps}),
-        )
+            "typeParams":type_params(&scheme.type_params),"fields":fields,"dependencies":deps});
+        let predicate = self
+            .inv
+            .types
+            .record_refinements
+            .get(id)
+            .ok_or(text::INVALID_SCHEMA)?;
+        // 篩のない在庫の字面を保ち、条件がある場合だけ全体の観測を加える。
+        if *predicate != benitoite::types::refine::Pred::True {
+            value
+                .as_object_mut()
+                .ok_or(text::INVALID_SCHEMA)?
+                .insert("recordPredicate".into(), self.predicate(predicate)?);
+        }
+        Ok(value)
     }
     fn function(&self, f: &benitoite::syntax::ast::FnDecl, id: BindingId) -> Result<Value, Error> {
         let s = self
@@ -197,9 +221,179 @@ impl Output<'_> {
             "visibility":visibility(b)?,"signature":self.signature(s,id)?}),
         )
     }
+    fn record_alias(
+        &self,
+        alias: &AliasDecl,
+        id: BindingId,
+        ty: &Ty,
+        records: &BTreeMap<String, Value>,
+        types: &Value,
+    ) -> Result<(Value, Value), Error> {
+        use benitoite::types::{EffectSet, ParamKind, TypeArg, TypeParamInfo};
+        let Ty::Refined(refined) = ty else {
+            return Err(text::not_record(&self.name(id)).into());
+        };
+        let Ty::Con(TyCon::Adt(base), args, _) = refined.base() else {
+            return Err(text::not_record(&self.name(id)).into());
+        };
+        if !alias.value_params.is_empty() {
+            return Err(text::not_record(&self.name(id)).into());
+        }
+        let binding = self
+            .inv
+            .resolved
+            .bindings
+            .get(id)
+            .ok_or(text::INVALID_SCHEMA)?;
+        let mut scheme = Scheme {
+            param_names: vec![],
+            type_params: vec![],
+            effect_params: vec![],
+            no_fail: vec![],
+            class_constraints: vec![],
+            params: vec![],
+            ret: ty.clone(),
+            effects: EffectSet::empty(),
+            wrote_io_all: false,
+        };
+        for parameter in &alias.type_params {
+            let kind = match parameter.kind {
+                ast::TypeParamKind::Value => ParamKind::Value,
+                ast::TypeParamKind::Ctor { arity } => ParamKind::Ctor { arity },
+                ast::TypeParamKind::Effect | ast::TypeParamKind::Range(_) => {
+                    return Err(text::not_record(&self.name(id)).into());
+                }
+            };
+            let mut builtin = None;
+            for constraint in &parameter.constraints {
+                match constraint {
+                    ast::ConstraintRef::Builtin { kind, .. } => {
+                        if builtin != Some(benitoite::types::BuiltinConstraint::Key) {
+                            builtin = Some(*kind);
+                        }
+                    }
+                    ast::ConstraintRef::Class(class) => {
+                        scheme
+                            .class_constraints
+                            .push(benitoite::types::ClassConstraint {
+                                param: u32::try_from(scheme.type_params.len())?,
+                                class: *self
+                                    .inv
+                                    .resolved
+                                    .refs
+                                    .get(class.id)
+                                    .ok_or(text::INVALID_SCHEMA)?,
+                            })
+                    }
+                }
+            }
+            scheme.type_params.push(TypeParamInfo {
+                name: parameter.name.text.clone(),
+                kind,
+                builtin,
+            });
+        }
+        let base_name = self.name(*base);
+        let mut record = records
+            .get(&base_name)
+            .cloned()
+            .ok_or_else(|| text::not_record(&base_name))?;
+        let original = &self
+            .inv
+            .types
+            .record_field_types
+            .get(*base)
+            .ok_or(text::INVALID_SCHEMA)?
+            .types;
+        let substitutions = args.iter().cloned().map(TypeArg::Ty).collect::<Vec<_>>();
+        let base_definition = self.inv.types.adts.get(*base).ok_or(text::INVALID_SCHEMA)?;
+        if substitutions.len() != base_definition.type_params.len() {
+            return Err(text::INVALID_SCHEMA.into());
+        }
+        let fields = record
+            .get_mut("fields")
+            .and_then(Value::as_array_mut)
+            .ok_or(text::INVALID_SCHEMA)?;
+        if fields.len() != original.len() {
+            return Err(text::INVALID_SCHEMA.into());
+        }
+        let mut dependencies = vec![];
+        for (field, ty) in fields.iter_mut().zip(original) {
+            let ty = ty.subst(&substitutions, &[]);
+            self.check_field_type(&ty)?;
+            self.dependencies(&ty, &mut dependencies);
+            let field = field.as_object_mut().ok_or(text::INVALID_SCHEMA)?;
+            field.insert(
+                "type".into(),
+                self.ty(
+                    &ty,
+                    &scheme,
+                    &benitoite::types::signature::RangeSignature::default(),
+                )?,
+            );
+            field
+                .get_mut("metadata")
+                .and_then(Value::as_object_mut)
+                .ok_or(text::INVALID_SCHEMA)?
+                .insert("resolved".into(), json!(self.show(&ty, &scheme)));
+        }
+        let name = self.name(id);
+        let base_binding = self
+            .inv
+            .resolved
+            .bindings
+            .get(*base)
+            .ok_or(text::INVALID_SCHEMA)?;
+        let object = record.as_object_mut().ok_or(text::INVALID_SCHEMA)?;
+        object.insert("type".into(), json!(name));
+        object.insert("name".into(), json!(alias.name.text));
+        object.insert("span".into(), self.span(alias.span));
+        object.insert(
+            "module".into(),
+            json!(
+                self.inv
+                    .modules
+                    .get(binding.module)
+                    .ok_or(text::INVALID_SCHEMA)?
+                    .name
+                    .dotted()
+            ),
+        );
+        object.insert("visibility".into(), json!(visibility(binding)?));
+        object.insert("public".into(), json!(binding.public));
+        object.insert("package".into(), json!(binding.package));
+        let can_access = !base_binding.opaque || base_binding.module == binding.module;
+        object.insert("canConstruct".into(), json!(can_access));
+        object.insert("canInspect".into(), json!(can_access));
+        object.insert("typeParams".into(), json!(type_params(&scheme.type_params)));
+        object.insert("dependencies".into(), json!(dependencies));
+        object.insert("baseRecord".into(), json!(base_name));
+        object.insert(
+            "aliasType".into(),
+            self.ty(
+                ty,
+                &scheme,
+                &benitoite::types::signature::RangeSignature::default(),
+            )?,
+        );
+        self.add_alias_constraints(object, &scheme)?;
+        let mut descriptor = types.get(&base_name).cloned().ok_or(text::INVALID_SCHEMA)?;
+        let descriptor = descriptor.as_object_mut().ok_or(text::INVALID_SCHEMA)?;
+        descriptor.insert("name".into(), json!(name));
+        descriptor.insert("kind".into(), json!("alias"));
+        descriptor.insert("arity".into(), json!(scheme.type_params.len()));
+        for key in ["module", "visibility", "public", "package"] {
+            descriptor.insert(
+                key.into(),
+                object.get(key).cloned().ok_or(text::INVALID_SCHEMA)?,
+            );
+        }
+        Ok((record, json!(descriptor)))
+    }
 }
 
 pub fn inventory(root: &Path, config: &Value, config_bytes: &[u8]) -> Result<Value, Error> {
+    let requested = root.to_path_buf();
     let root = root.canonicalize()?;
     let targets = config
         .get("targets")
@@ -271,10 +465,14 @@ pub fn inventory(root: &Path, config: &Value, config_bytes: &[u8]) -> Result<Val
         .map(|(i, m)| format!("import {m} as DeriveInventory{i}\n"))
         .collect::<String>()
         .into_bytes();
+    // 仮入口のファイル名から単体指定と判定すると、指定したディレクトリの設定と依存を読めない
+    // （設計書 02-01「Declaration-only collection」、03-06「Declaration inventory for external derivation」）。
     let entry = EntrySpec {
         path: entry_path.clone(),
         display_name: entry_path.to_string_lossy().into_owned(),
         root: root.clone(),
+        requested,
+        form: EntryForm::Project,
     };
     let result = collect_declarations(
         &entry,
@@ -292,6 +490,7 @@ pub fn inventory(root: &Path, config: &Value, config_bytes: &[u8]) -> Result<Val
         bindings: inv.resolved.bindings.clone(),
         adts: inv.types.adts.clone(),
         effects: inv.types.effects.clone(),
+        targets,
     };
     for (id, b) in inv.resolved.bindings.iter() {
         let mut b = b.clone();
@@ -339,7 +538,7 @@ pub fn inventory(root: &Path, config: &Value, config_bytes: &[u8]) -> Result<Val
         .collect::<BTreeMap<_, _>>();
     let mut records = BTreeMap::new();
     let mut functions = BTreeMap::new();
-    let (types, classes, implementations) = out.declaration_tables()?;
+    let (mut types, classes, implementations) = out.declaration_tables()?;
     for ast in &inv.asts {
         for top in &ast.decls {
             let Some(id) = inv.resolved.decls.get(top.item.id()).copied() else {
@@ -366,6 +565,24 @@ pub fn inventory(root: &Path, config: &Value, config_bytes: &[u8]) -> Result<Val
     let mut rows = vec![];
     for target in targets {
         let name = string(target, "type")?;
+        if !records.contains_key(name) {
+            let alias = inv.asts.iter().flat_map(|ast| &ast.decls).find_map(|top| {
+                let Item::Alias(alias) = &top.item else {
+                    return None;
+                };
+                let id = *inv.resolved.decls.get(alias.id)?;
+                (out.name(id) == name).then_some((alias, id))
+            });
+            if let Some((alias, id)) = alias {
+                let ty = inv.types.alias_types.get(id).ok_or(text::INVALID_SCHEMA)?;
+                let (record, descriptor) = out.record_alias(alias, id, ty, &records, &types)?;
+                records.insert(name.to_owned(), record);
+                types
+                    .as_object_mut()
+                    .ok_or(text::INVALID_SCHEMA)?
+                    .insert(name.to_owned(), descriptor);
+            }
+        }
         if types.get(name).is_some_and(|t| {
             t.get("opaque") == Some(&Value::Bool(true))
                 && t.get("kind").and_then(Value::as_str) == Some("data")
@@ -464,6 +681,7 @@ pub fn inventory(root: &Path, config: &Value, config_bytes: &[u8]) -> Result<Val
             a.header.iter().map(|h| match h {
                 ast::HeaderItem::Language(h) => h.span.end.0,
                 ast::HeaderItem::Dependency(h) | ast::HeaderItem::Package(h) => h.span.end.0,
+                ast::HeaderItem::Limits(h) => h.span.end.0,
             }).chain(a.doc.iter().map(|d| d.span.end.0)).max().unwrap_or(0)
         }).unwrap_or(0);
         let file_uses = ast.and_then(|a| a.file_uses.as_ref());
@@ -495,9 +713,9 @@ pub fn inventory(root: &Path, config: &Value, config_bytes: &[u8]) -> Result<Val
     for (_, b) in inv.resolved.bindings.iter() {
         visibility(b)?;
     }
-    let declarations = inv.resolved.bindings.iter().filter(|(_,b)|matches!(b.decl,DeclSite::Node(_)) && !matches!(b.kind,BindingKind::Local(_) | BindingKind::TypeParam{..} | BindingKind::EffectVar{..})).map(|(id,b)|json!({"name":out.name(id),"module":inv.modules.get(b.module).map(|m|m.name.dotted()),"topLevel":matches!(b.decl,DeclSite::Node(node) if top_level.contains(&node)),"kind":out.declaration_kind(b.kind),"public":b.public,"package":b.package,"visibility":visibility(b).ok(),"span":b.span.map(|s|out.span(s))})).collect::<Vec<_>>();
+    let declarations = inv.resolved.bindings.iter().filter(|(_,b)|matches!(b.decl,DeclSite::Node(_)) && !matches!(b.kind,BindingKind::Local(_) | BindingKind::TypeParam{..} | BindingKind::EffectVar{..} | BindingKind::RefinementBinder)).map(|(id,b)|json!({"name":out.name(id),"module":inv.modules.get(b.module).map(|m|m.name.dotted()),"topLevel":matches!(b.decl,DeclSite::Node(node) if top_level.contains(&node)),"kind":out.declaration_kind(b.kind),"public":b.public,"package":b.package,"visibility":visibility(b).ok(),"span":b.span.map(|s|out.span(s))})).collect::<Vec<_>>();
     Ok(
-        json!({"version":4,"types":types,"classes":classes,"implementations":implementations,"configSha256":hash(config_bytes),"targets":rows,"records":records,"functions":functions,"declarations":declarations,"modules":modules,"inputs":inputs}),
+        json!({"version":5,"types":types,"classes":classes,"implementations":implementations,"configSha256":hash(config_bytes),"targets":rows,"records":records,"functions":functions,"declarations":declarations,"modules":modules,"inputs":inputs}),
     )
 }
 
@@ -513,6 +731,9 @@ fn binding_kind(kind: BindingKind) -> &'static str {
         BindingKind::Record => "record",
         BindingKind::Field { .. } => "field",
         BindingKind::Ctor { .. } => "constructor",
+        // 生成する判定の関数は関数の名前空間に属する。ソースの宣言のノードを
+        // 持たないので、この表には現れない。
+        BindingKind::Tester { .. } => "function",
         BindingKind::Trait => "trait",
         BindingKind::Method { .. } => "method",
         BindingKind::Effect | BindingKind::BuiltinEffect(_) => "effect",
@@ -520,8 +741,10 @@ fn binding_kind(kind: BindingKind) -> &'static str {
         BindingKind::Module(_) => "module",
         BindingKind::NamespaceRoot => "namespace",
         BindingKind::TypeParam { .. } => "typeParameter",
+        BindingKind::RangeParam { .. } => "rangeParameter",
         BindingKind::EffectVar { .. } => "effectParameter",
         BindingKind::Local(_) => "local",
+        BindingKind::RefinementBinder => "refinementBinder",
     }
 }
 

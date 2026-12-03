@@ -1,0 +1,2 @@
+COMMAND ["rg", "-n", "--glob", "*.lean", "--glob", "!**/.lake/**", "^[[:space:]]*(private[[:space:]]+)?axiom[[:space:]]", "formal"]
+EXIT 1

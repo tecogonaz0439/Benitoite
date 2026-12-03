@@ -1,5 +1,5 @@
 //! `Assert.Check` の確認と値の書き出しを、検査・脱糖・コード生成を通したプログラムを `run_test` で動かして確かめる
-//! （設計書 02-11「テストの実行」、06-04「期待の確認」）。
+//! （設計書 02-11「Test execution」、06-04「Checking expectations」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(
     clippy::unwrap_used,
@@ -44,7 +44,9 @@ pub(crate) fn prepare(source: &str) -> Prepared {
         };
         let table = Arc::new(AssertTable::build(program).unwrap());
         let core = crate::pipeline::desugar_checked(program).unwrap();
-        let compiled = crate::pipeline::compile(&core, Arc::clone(&checked.sources)).unwrap();
+        let compiled =
+            crate::pipeline::compile(&core, Arc::clone(&checked.sources), &program.types.narrowed)
+                .unwrap();
         let functions = compiled
             .top_fns
             .iter()
@@ -68,12 +70,21 @@ pub(crate) struct Captured {
     pub(crate) stderr: Arc<Mutex<Vec<u8>>>,
 }
 
-/// テストの実行器と同じ形の環境（設計書 02-11「テストの実行」の表）。
+/// テストの実行器と同じ形の環境（設計書 02-11「Test execution」の表）。
 pub(crate) fn environment(mode: ExecMode) -> (RunEnv, Captured) {
     let stdout = Arc::new(Mutex::new(Vec::new()));
     let stderr = Arc::new(Mutex::new(Vec::new()));
     let env = RunEnv {
         input: RunInput {
+            path_env: crate::types::scope::expr::PathEnv::new(
+                crate::types::scope::Path::parse("/scripts").unwrap(),
+                crate::types::scope::Path::parse("/work").unwrap(),
+                Some(crate::types::scope::Path::parse("/home").unwrap()),
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
             arguments: vec![],
             working_directory: "/".into(),
             script_directory: "/".into(),
@@ -216,7 +227,7 @@ fn width_immediates_render_with_and_without_static_types() {
 }
 
 // 関門: 値の書き出しは静的な型と実行時の値を対応させる処理であり、型の表（呼び出しの式の span）・構成子の名前と
-// 型引数の置き換え・コレクションの読み出しのどれかを取り違えると報告が変わる。06-04 の「結果の報告」の表記の
+// 型引数の置き換え・コレクションの読み出しのどれかを取り違えると報告が変わる。06-04「Reporting results」の表記の
 // 契約を、利用者が書く確認の式から観察する。VM の分岐の単体では書き出しの形を捕まえない。
 #[test]
 fn failed_equality_renders_both_values_in_show_form() {
@@ -519,7 +530,7 @@ end function
 
 // 関門: 同じ形の二つの型で使う補助の関数は、使用箇所の候補だけでは名前が決まらない。
 // 通常の呼び出しの枠を辿れなくなる退行を、既存の一つの型だけで使う例では捕まえられないので、
-// 三段の呼び出しとラムダからの呼び出しで左右の構成子名を必須とする（設計書 06-04「結果の報告」）。
+// 三段の呼び出しとラムダからの呼び出しで左右の構成子名を必須とする（設計書 06-04「Reporting results」）。
 #[test]
 fn non_tail_helper_chain_recovers_constructor_names_for_each_type() {
     let source = format!(
@@ -573,7 +584,7 @@ end function
 }
 
 // 関門: 同じ形の二つの型は、枠を失った補助の関数の型引数だけでは区別できない。
-// 分かる外側の型は残し、決まらない構成子の位置だけ形から書く（設計書 06-04「結果の報告」）。
+// 分かる外側の型は残し、決まらない構成子の位置だけ形から書く（設計書 06-04「Reporting results」）。
 #[test]
 fn unknown_types_render_by_shape_and_pipes_use_the_static_type() {
     let source = format!(
@@ -672,7 +683,7 @@ end function
 
 // 関門: 4 KiB の上限は、境目での切り過ぎ・UTF-8 の途中での切断・逃がす前の長さによる判定・
 // コレクションや深い値への適用漏れで破れる。既存の表記の表は短い値だけなので、利用者の確認の式から
-// 上限と末尾の省略記号を確かめる（設計書 06-04「結果の報告」）。型の有無で走査の入口が違うので両方を通す。
+// 上限と末尾の省略記号を確かめる（設計書 06-04「Reporting results」）。型の有無で走査の入口が違うので両方を通す。
 #[test]
 fn long_values_are_cut_at_4_kib_with_an_ellipsis() {
     let numbers = (0..1000)
@@ -816,7 +827,7 @@ fn cut_expected(full: &str) -> String {
 }
 
 // 関門: 共有された構造の展開は、値の大きさに対して指数的に伸びる。比較を最初のタグの違いで終え、
-// 書き出しが残りを辿らず上限で止まることを、VM を通した失敗の記録で確かめる（設計書 06-04「結果の報告」）。
+// 書き出しが残りを辿らず上限で止まることを、VM を通した失敗の記録で確かめる（設計書 06-04「Reporting results」）。
 // 型の復元の照合も共有した構造を辿るので、その上限と、決まらない型の書き出しの上限を確かめる。
 #[test]
 fn shared_values_stop_rendering_at_the_limit() {
@@ -885,7 +896,7 @@ end function
     assert!(left.ends_with('…'));
 }
 
-// 関門: `isTrue`・`fail` は値を書き出さず、引数の文を報告する（設計書 06-04「期待の確認」）。成り立つ確認は `()` を返して
+// 関門: `isTrue`・`fail` は値を書き出さず、引数の文を報告する（設計書 06-04「Checking expectations」）。成り立つ確認は `()` を返して
 // 続ける（02-11）。どちらも `equal` の経路では確かめられない分岐である。
 #[test]
 fn message_operations_report_the_message_and_passing_checks_continue() {
@@ -917,7 +928,7 @@ end function
 }
 
 // 関門: 別の起動の枠や欠けた候補から、同じ形の別の型名を表示しない。
-// 正しい名前か型不明の表示を、VM の失敗の記録で確かめる（設計書 06-04「結果の報告」）。
+// 正しい名前か型不明の表示を、VM の失敗の記録で確かめる（設計書 06-04「Reporting results」）。
 #[test]
 fn constructor_names_do_not_use_an_outer_tail_call_instance() {
     let prepared = prepare(

@@ -1,0 +1,19 @@
+import Benitoite.Unofficial.IO.Console
+function need(n: Integer{v | 0 < v}) -> Unit uses Console.Write
+  Console.writeLine("need got ${n}")
+end function
+record Span
+  low: Integer
+  high: Integer{h | low < h}
+end record
+function idT[T](x: T) -> T
+  return x
+end function
+function f(s: Span{v | 0 < Span.low(v)}) -> Unit uses Console.Write
+  match s with
+    case Span(low: l, high: h) -> need(n: h - l)
+  end match
+end function
+function main() -> Unit uses Console.Write
+  ()
+end function

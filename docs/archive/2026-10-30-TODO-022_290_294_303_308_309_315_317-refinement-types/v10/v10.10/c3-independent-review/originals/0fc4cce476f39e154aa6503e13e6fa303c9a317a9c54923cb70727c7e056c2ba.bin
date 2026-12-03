@@ -1,0 +1,4 @@
+// spec: 01-03 Resolution of qualified names
+function main() -> Unit
+  bind _ <- Map.insert(Map.empty(), "x", 1)
+end function

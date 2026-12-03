@@ -1,0 +1,7 @@
+function overflow(x: Integer8) -> Unit
+  bind y: Integer8{v | x < v} <- x + 1s8
+  ()
+end function
+function main() -> Unit
+  ()
+end function

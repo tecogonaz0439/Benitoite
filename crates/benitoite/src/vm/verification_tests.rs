@@ -1,5 +1,5 @@
 //! 二つの回収方式で、VM の根と CONR の再利用を確かめる
-//! （設計書 07-03「ヒープとランタイムの確かめ方（初回リリース版）」）。
+//! （設計書 07-03「Verifying the heap and runtime (first release)」）。
 // 関門: 公開ヒープのテストでは確かめられない、VM の生存の情報・枠・再利用の順序を守る。
 // 新規確保する経路に加え、再利用の候補の検査も通す。本物の命令・組み込み・ヒープをつなぐ。
 use super::*;
@@ -222,7 +222,7 @@ fn workload_results_and_output_agree_with_and_without_stress() {
     let depth = if cfg!(miri) { 2 } else { 7 };
     let count = if cfg!(miri) { 3 } else { 100 };
     let total: usize = (0..count).map(|i| 2 * (i % 71 + 1)).sum();
-    // 各 walk/leaf の呼び出し前と復帰後の安全点に一回ずつ要る（設計書 02-08「タスクの切り替え」）。
+    // 各 walk/leaf の呼び出し前と復帰後の安全点に一回ずつ要る（設計書 02-08「Task switching」）。
     let cases = [
         (
             tree_program(depth, false),

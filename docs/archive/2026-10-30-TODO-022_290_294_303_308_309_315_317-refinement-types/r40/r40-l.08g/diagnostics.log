@@ -1,0 +1,69 @@
+{"mapReturnLocalJson":
+ {"tables":
+  {"unknownBuiltins": [],
+   "records": true,
+   "outside": [],
+   "implNames": true,
+   "constructors": true},
+  "queries": 0,
+  "failed": [],
+  "entry": "accepted",
+  "all": []},
+ "mapReturnLocalBeyondJson":
+ {"tables":
+  {"unknownBuiltins": [],
+   "records": true,
+   "outside": [],
+   "implNames": true,
+   "constructors": true},
+  "queries": 1,
+  "failed":
+  [{"premises":
+    [{"eq":
+      {"right":
+       {"measure":
+        {"operation": "listLength", "argument": {"var": {"index": 2}}}},
+       "left":
+       {"measure":
+        {"operation": "listLength", "argument": {"var": {"index": 0}}}}}}],
+    "path": [0, 0, 1, 1, 0],
+    "goal":
+    {"eq":
+     {"right":
+      {"add":
+       {"right": {"integer": {"value": 1}},
+        "left":
+        {"measure":
+         {"operation": "listLength", "argument": {"var": {"index": 2}}}}}},
+      "left":
+      {"measure":
+       {"operation": "listLength", "argument": {"var": {"index": 0}}}}}},
+    "generated": "no refutation found",
+    "decision":
+    "Benitoite.Release.Refinement.Surface.CheckSubtyping.Decision.rejected"}],
+  "entry":
+  "Benitoite.Release.Refinement.Surface.CheckAccept.EntryError.typing\n  { path := [0, 0, 1],\n    reason := \"type or certificate check failed\",\n    kind := Benitoite.Release.Refinement.Surface.Check.ErrorKind.rejected }",
+  "all":
+  [{"premises":
+    [{"eq":
+      {"right":
+       {"measure":
+        {"operation": "listLength", "argument": {"var": {"index": 2}}}},
+       "left":
+       {"measure":
+        {"operation": "listLength", "argument": {"var": {"index": 0}}}}}}],
+    "path": [0, 0, 1, 1, 0],
+    "goal":
+    {"eq":
+     {"right":
+      {"add":
+       {"right": {"integer": {"value": 1}},
+        "left":
+        {"measure":
+         {"operation": "listLength", "argument": {"var": {"index": 2}}}}}},
+      "left":
+      {"measure":
+       {"operation": "listLength", "argument": {"var": {"index": 0}}}}}},
+    "generated": "no refutation found",
+    "decision":
+    "Benitoite.Release.Refinement.Surface.CheckSubtyping.Decision.rejected"}]}}

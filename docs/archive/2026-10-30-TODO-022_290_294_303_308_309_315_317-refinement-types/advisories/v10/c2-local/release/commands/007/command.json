@@ -1,0 +1,29 @@
+{
+  "label": "dry-run",
+  "argv": [
+    "scripts/check.sh",
+    "--level",
+    "release",
+    "--base",
+    "80e8127a4f7edff946529153b2002666cc35edc1",
+    "--only",
+    "advisories",
+    "--dry-run"
+  ],
+  "cwd": "<repo>",
+  "started": "2026-12-02T01:23:33.835094+00:00",
+  "returncode": 0,
+  "timedOut": false,
+  "finished": "2026-12-02T01:23:33.843700+00:00",
+  "elapsedSeconds": 0.008609166999999918,
+  "stdout": {
+    "path": "commands/007/stdout.raw",
+    "sha256": "35a61aa46715459c37539da61a38e911b8bf90fb8e15b01f88656323371d4dfc",
+    "bytes": 1240
+  },
+  "stderr": {
+    "path": "commands/007/stderr.raw",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  }
+}

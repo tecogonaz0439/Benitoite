@@ -1,0 +1,7 @@
+import Benitoite.Unofficial.Scope
+function sample(path: String) -> Result[Scope.PathIn["/data/**"], Scope.ScopeError]
+ return Scope.checkPathIn(pattern: path, path: path)
+end function
+function main() -> Unit
+ ()
+end function

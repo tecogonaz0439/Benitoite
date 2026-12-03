@@ -1,0 +1,17 @@
+data Box
+  Box(Integer{v | 0 < v})
+end data
+
+function needs(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+
+function f(b: Box) -> Unit
+  return match b with
+    case Box.Box(x) -> needs(x)
+  end match
+end function
+
+function main() -> Unit
+  ()
+end function

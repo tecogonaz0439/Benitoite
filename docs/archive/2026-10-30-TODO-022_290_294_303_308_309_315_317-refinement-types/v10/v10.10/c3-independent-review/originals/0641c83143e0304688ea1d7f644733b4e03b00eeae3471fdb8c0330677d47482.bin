@@ -1,0 +1,4 @@
+// spec: 01-03 Resolution of unqualified names
+function invalid() -> Unit uses Integer
+  return ()
+end function

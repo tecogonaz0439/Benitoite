@@ -4,7 +4,7 @@ import Benitoite.Interval.Budget
 # 予算の境界と本体をまたぐ状態の独立例
 
 小さい固定上限を使い、拒否された消費、返却後の再確保、保存項目の寿命を確かめる
-（設計書 01-12「区間解析の予算の状態と計上」）。
+（設計書 01-12「Budget state and accounting in interval analysis」）。
 -/
 namespace Benitoite.Interval.Budget
 

@@ -58,6 +58,44 @@ fn slice(source: &str, span: benitoite::base::Span) -> &str {
     &source[usize::try_from(span.start.0).unwrap()..usize::try_from(span.end.0).unwrap()]
 }
 
+// 公開の検査入口で相対注釈を受け、異なる起点の値型は区別する。
+#[test]
+fn relative_scope_annotation_is_accepted() {
+    for (argument, rejected) in [
+        // Lean: parsePathPatternText, RangeExpr.Covers（同じ起点）
+        ("./data/**", false),
+        // Lean: RangeExpr.Covers（異なる起点）
+        ("{cwd}/data/**", true),
+    ] {
+        let source = format!(
+            r#"{IMPORTS}import Benitoite.Unofficial.Scope
+function identity(path: Scope.PathIn["data/**"]) -> Scope.PathIn["data/**"] uses File.Read["data/**"]
+ return path
+end function
+function caller(path: Scope.PathIn["{argument}"]) -> Scope.PathIn["data/**"] uses File.Read["data/**"]
+ return identity(path: path)
+end function
+"#
+        );
+        let checked = check(&source);
+        let ds = errors(&checked);
+        if rejected {
+            assert_eq!(ds.len(), 1, "{source}\n{ds:?}");
+            assert_eq!(ds[0].code.unwrap().info().id, "E0401", "{ds:?}");
+        } else {
+            assert!(ds.is_empty(), "{source}\n{ds:?}");
+            let program = checked.program.unwrap();
+            assert_eq!(
+                signature(&program, "identity").effects.names[0]
+                    .range()
+                    .unwrap()
+                    .suffix(),
+                "[\"{root}/data/**\"]"
+            );
+        }
+    }
+}
+
 // 関門: 通常の構文から原子列への展開・標準束縛の認定・正規化・元位置をまとめて守る。
 // 代数だけの既存テストでは、解決時に範囲をTopへ戻す退行や、略記の要素位置の消失を捕まえない。
 // 公開のcheck入口を使い、検査専用の差し込み口は設けない。
@@ -125,6 +163,8 @@ fn scope_shorthand_preserves_atoms_and_source_elements() {
         effects: &program.types.effects,
         type_params: &[],
         effect_params: &[],
+        range_params: &[],
+        clause_ranges: &[],
     });
     for expected in suffixes.iter().filter(|s| !s.is_empty()) {
         assert!(shown.contains(expected), "{shown}");
@@ -203,13 +243,48 @@ fn scoped_function_types_and_failure_arguments_survive_instantiation() {
 // 関門: 不正な注釈を補完・Top化せず、名前の要求する引数の種類に応じて診断する。
 // 既存の型引数検査は文字列/組/式を構文段で拒否するため、この診断の分担を確認できない。
 #[test]
+fn runtime_bases_and_secret_lists_are_not_scope_arguments() {
+    // Lean: RangeIx.fixed / RangeExpr.based / RangeExpr.secrets。
+    // 静的な記号だけを添字にし、実行時の値の束や一覧を埋め込まない（設計書 01-07「Closed scope arguments」）。
+    for (argument, is_runtime_value) in [
+        ("\"{root}/data/**\"", false),
+        ("\"{secrets}\"", false),
+        ("bases", true),
+        ("secrets", true),
+    ] {
+        for (input, effects, code) in [
+            // 型引数の小文字の値名は型の構文の外（既存の List[string] と同じ）。
+            (format!("Scope.PathIn[{argument}]"), String::new(), "E0201"),
+            // uses の引数は式として読み、範囲引数の契約で拒否する。
+            (
+                "Unit".into(),
+                format!(" uses File.Read[{argument}]"),
+                "E0520",
+            ),
+        ] {
+            let source = format!(
+                "{IMPORTS}import Benitoite.Unofficial.Scope\nfunction sample(bases: Scope.PathBases, secrets: List[String], value: {input}) -> Unit{effects}\n ()\nend function\n"
+            );
+            let result = check(&source);
+            let actual = errors(&result)
+                .iter()
+                .map(|d| d.code.unwrap().info().id)
+                .collect::<Vec<_>>();
+            let expected = if is_runtime_value { vec![code] } else { vec![] };
+            assert_eq!(actual, expected, "{source}\n{:?}", result.diagnostics);
+            assert_eq!(result.program.is_some(), !is_runtime_value);
+        }
+    }
+}
+
+#[test]
 fn invalid_scopes_are_rejected_by_the_argument_contract() {
     for (setup, annotation, code) in [
         ("", "File.Write[Integer]", "E0520"),
         ("", "File.Write[]", "E0520"),
         ("", "File.Write[0]", "E0520"),
         ("", "File.Write[\"/data\", 443]", "E0520"),
-        ("", "File.Write[\"relative\"]", "E0520"),
+        ("", "File.Write[\"relative/../invalid\"]", "E0520"),
         ("", "File.Write[\"/data/../file\"]", "E0520"),
         ("", "File.Write[\"/data/*\"]", "E0520"),
         ("", "File.Write[\"${1}\"]", "E0520"),
@@ -751,7 +826,7 @@ fn effect_coverage_uses_one_same_named_atom() {
                 "target()"
             );
             // 同名の uses の元位置を示す。略記は一位置にまとめ、別名の原子は含めない
-            // （設計書 02-10「診断の内部の表現」）。
+            // （設計書 02-10「Internal representation of diagnostics」）。
             let declared = match allowed {
                 r#"File.Read["/data/a"], File.Write["/other/**"]"# => r#"File.Read["/data/a"]"#,
                 _ => allowed,
@@ -772,21 +847,25 @@ fn effect_coverage_uses_one_same_named_atom() {
             assert_eq!(ds[0].helps.len(), 1);
             let (note, help) = match reason {
                 "unknownSource" => (
-                    "the incoming scope (knownUpperBound) is Top (all targets); only a surrounding Top atom of the same name in requiredUpperBound covers it",
+                    "the incoming scope is Top (all targets); only a surrounding Top atom of the same name covers it",
                     "to keep a bounded contract, use a scoped entry such as `File.readTextIn` after `Scope.checkPathIn`, and annotate the checked result with a scope covered by that contract, or narrow the callee's `uses` annotation; to permit all targets, declare the same effect without scope arguments in the surrounding `uses` annotation",
                 ),
                 "atomicCoverOnly" => (
-                    "two or more closed surrounding atoms (requiredUpperBound) have the same name, but no one atom covers the incoming scope (knownUpperBound); coverage by their union is not checked",
+                    "two or more closed surrounding atoms have the same name, but no one atom covers the incoming scope; coverage by their union is not checked",
                     "to keep the surrounding contract, use a callee or entry whose declared scope is covered by one surrounding atom; to permit a broader scope, explicitly enlarge the surrounding `uses` annotation to cover the incoming scope in one atom",
                 ),
                 "notCovered" => (
-                    "no one surrounding atom of the same name (requiredUpperBound) covers the incoming scope (knownUpperBound)",
+                    "no one surrounding atom of the same name covers the incoming scope",
                     "to keep the surrounding contract, use a callee or entry whose declared scope is covered by one surrounding atom; to permit a broader scope, explicitly enlarge the surrounding `uses` annotation to cover the incoming scope in one atom",
                 ),
                 _ => panic!("unexpected coverage reason: {reason}"),
             };
             assert_eq!(ds[0].helps[0].message, help, "{source}");
-            assert!(ds[0].message.ends_with(&format!("({reason})")), "{ds:?}");
+            assert_eq!(
+                ds[0].message,
+                format!("effect `{required}` is not covered by one surrounding atom"),
+                "{ds:?}"
+            );
             let upper_bound = match allowed {
                 r#"File.Read["/a/**", "/b/**"]"# => r#"File.Read["/a/**"], File.Read["/b/**"]"#,
                 r#"Http.Connect["a.example", 0..4, "a.example", 5..9]"# => {
@@ -798,13 +877,34 @@ fn effect_coverage_uses_one_same_named_atom() {
                 ds[0].notes,
                 [
                     note.to_owned(),
-                    format!("reason: {reason}"),
-                    format!("requiredUpperBound: {upper_bound}"),
-                    format!("knownUpperBound: {required}"),
-                    format!("uncoveredAtom: {required}"),
-                    "source: the effect flowing from this call or expression".to_owned(),
+                    format!(
+                        "the effect `{required}` flowing from this call or expression is not covered"
+                    ),
                 ],
                 "{source}"
+            );
+            // 機械の値は data に置く。範囲だけを持つので、効果の名前を付けて旧の補足欄と同じ
+            // 表示に戻して比べる。
+            let Some(benitoite::diag::data::DiagData::Scope(data)) = ds[0].data.as_ref() else {
+                panic!("{source}\n{ds:?}");
+            };
+            let base = required.split('[').next().unwrap();
+            let atoms = |ranges: &Option<Vec<benitoite::diag::data::ScopeRange>>| {
+                ranges
+                    .as_ref()
+                    .unwrap()
+                    .iter()
+                    .map(|range| format!("{base}{}", range.suffix()))
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            };
+            assert_eq!(data.reason.name(), reason, "{source}");
+            assert_eq!(atoms(&data.required), upper_bound, "{source}");
+            assert_eq!(atoms(&data.known), required, "{source}");
+            assert_eq!(data.uncovered_atom.as_deref(), Some(required), "{source}");
+            assert_eq!(
+                data.source,
+                Some(benitoite::diag::data::ScopeSource::EffectFlow)
             );
         } else {
             assert!(

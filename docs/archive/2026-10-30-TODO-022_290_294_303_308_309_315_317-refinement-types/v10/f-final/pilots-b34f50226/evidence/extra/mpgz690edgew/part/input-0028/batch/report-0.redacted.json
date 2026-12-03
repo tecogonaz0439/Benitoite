@@ -1,0 +1,2059 @@
+{"version": 2,
+ "unknownBuiltins": {},
+ "unknownBuiltinInputs": [],
+ "tailMatches": 1,
+ "tailMatchAgrees": true,
+ "standardBodies": {"tailNotCompared": 2, "checked": 2},
+ "replacements": 0,
+ "preparationErrors": [],
+ "outcomes":
+ [{"unconvertiblePrims": [],
+   "tailMatchPaths": [],
+   "proofExchange":
+   {"tableTrials":
+    [{"tried": true,
+      "certificates": 0,
+      "candidate":
+      {"operatorRelations": true,
+       "closeValues": true,
+       "bindingMode": "related"},
+      "accepted": true},
+     {"tried": false,
+      "certificates": 0,
+      "candidate":
+      {"operatorRelations": true,
+       "closeValues": false,
+       "bindingMode": "related"},
+      "accepted": null},
+     {"tried": false,
+      "certificates": 0,
+      "candidate":
+      {"operatorRelations": true,
+       "closeValues": true,
+       "bindingMode": "ordinary"},
+      "accepted": null},
+     {"tried": false,
+      "certificates": 0,
+      "candidate":
+      {"operatorRelations": false,
+       "closeValues": true,
+       "bindingMode": "related"},
+      "accepted": null},
+     {"tried": false,
+      "certificates": 0,
+      "candidate":
+      {"operatorRelations": false,
+       "closeValues": false,
+       "bindingMode": "related"},
+      "accepted": null},
+     {"tried": false,
+      "certificates": 0,
+      "candidate":
+      {"operatorRelations": false,
+       "closeValues": true,
+       "bindingMode": "ordinary"},
+      "accepted": null}],
+    "stage": "rechecked",
+    "selectedBodies":
+    [{"priority": 0,
+      "path": [0, 0, 1],
+      "candidate":
+      {"operatorRelations": true,
+       "closeValues": true,
+       "bindingMode": "related"}}],
+    "round": 0,
+    "responses": [],
+    "rejectedCertificates": [],
+    "reason": null,
+    "observations": [],
+    "nextRound": null,
+    "comparisonLimitExceeded": [],
+    "changes": [],
+    "basis":
+    {"stdlibSha256":
+     "60bf6b78f85a21a7af89139e5fbeedfecdb146bc49c19b40ebefb41d5292b915",
+     "proofSteps": {"value": 100000, "source": "--proof-steps"},
+     "proofMultiplier": 10,
+     "key":
+     {"name": null,
+      "kind": "program",
+      "input": "testdata/eval/list_functions.bnt",
+      "group": "golden"},
+     "entry":
+     {"variant": "normalized", "target": "fn:43", "mode": "definition"},
+     "corpusSha256":
+     "07e3be23e6bc5526a2ccf891081afbaa017615fc2ca0b18643474174fffec502",
+     "builtinsSha256":
+     "58997dd89a33830c730ba584376c1956e15af6536c7a97989b5bc9655d54478d"},
+    "aboveProductionLimit": []},
+   "nonUnitReplacements": 0,
+   "kind": "definition",
+   "input": "testdata/eval/list_functions.bnt",
+   "group": "golden",
+   "error": null,
+   "diagnosis": "classified",
+   "definition": "fn:43",
+   "check":
+   {"status": "accepted",
+    "reason": null,
+    "phase": "requiredCheck",
+    "location": null,
+    "code": null},
+   "category": "matched"},
+  {"unconvertiblePrims": [],
+   "tailMatchPaths": [],
+   "proofExchange":
+   {"tableTrials":
+    [{"tried": true,
+      "certificates": 0,
+      "candidate":
+      {"operatorRelations": true,
+       "closeValues": true,
+       "bindingMode": "related"},
+      "accepted": true},
+     {"tried": false,
+      "certificates": 0,
+      "candidate":
+      {"operatorRelations": true,
+       "closeValues": false,
+       "bindingMode": "related"},
+      "accepted": null},
+     {"tried": false,
+      "certificates": 0,
+      "candidate":
+      {"operatorRelations": true,
+       "closeValues": true,
+       "bindingMode": "ordinary"},
+      "accepted": null},
+     {"tried": false,
+      "certificates": 0,
+      "candidate":
+      {"operatorRelations": false,
+       "closeValues": true,
+       "bindingMode": "related"},
+      "accepted": null},
+     {"tried": false,
+      "certificates": 0,
+      "candidate":
+      {"operatorRelations": false,
+       "closeValues": false,
+       "bindingMode": "related"},
+      "accepted": null},
+     {"tried": false,
+      "certificates": 0,
+      "candidate":
+      {"operatorRelations": false,
+       "closeValues": true,
+       "bindingMode": "ordinary"},
+      "accepted": null}],
+    "stage": "rechecked",
+    "selectedBodies":
+    [{"priority": 0,
+      "path": [0, 1, 1],
+      "candidate":
+      {"operatorRelations": true,
+       "closeValues": true,
+       "bindingMode": "related"}}],
+    "round": 0,
+    "responses": [],
+    "rejectedCertificates": [],
+    "reason": null,
+    "observations": [],
+    "nextRound": null,
+    "comparisonLimitExceeded": [],
+    "changes": [],
+    "basis":
+    {"stdlibSha256":
+     "60bf6b78f85a21a7af89139e5fbeedfecdb146bc49c19b40ebefb41d5292b915",
+     "proofSteps": {"value": 100000, "source": "--proof-steps"},
+     "proofMultiplier": 10,
+     "key":
+     {"name": null,
+      "kind": "program",
+      "input": "testdata/eval/list_functions.bnt",
+      "group": "golden"},
+     "entry":
+     {"variant": "normalized", "target": "fn:44", "mode": "definition"},
+     "corpusSha256":
+     "07e3be23e6bc5526a2ccf891081afbaa017615fc2ca0b18643474174fffec502",
+     "builtinsSha256":
+     "58997dd89a33830c730ba584376c1956e15af6536c7a97989b5bc9655d54478d"},
+    "aboveProductionLimit": []},
+   "nonUnitReplacements": 0,
+   "kind": "definition",
+   "input": "testdata/eval/list_functions.bnt",
+   "group": "golden",
+   "error": null,
+   "diagnosis": "classified",
+   "definition": "fn:44",
+   "check":
+   {"status": "accepted",
+    "reason": null,
+    "phase": "requiredCheck",
+    "location": null,
+    "code": null},
+   "category": "matched"},
+  {"unconvertiblePrims": [],
+   "tailMatchPaths": [],
+   "proofExchange":
+   {"tableTrials":
+    [{"tried": true,
+      "certificates": 1,
+      "candidate":
+      {"operatorRelations": true,
+       "closeValues": true,
+       "bindingMode": "related"},
+      "accepted": true},
+     {"tried": false,
+      "certificates": 1,
+      "candidate":
+      {"operatorRelations": true,
+       "closeValues": false,
+       "bindingMode": "related"},
+      "accepted": null},
+     {"tried": false,
+      "certificates": 1,
+      "candidate":
+      {"operatorRelations": true,
+       "closeValues": true,
+       "bindingMode": "ordinary"},
+      "accepted": null},
+     {"tried": false,
+      "certificates": 1,
+      "candidate":
+      {"operatorRelations": false,
+       "closeValues": true,
+       "bindingMode": "related"},
+      "accepted": null},
+     {"tried": false,
+      "certificates": 1,
+      "candidate":
+      {"operatorRelations": false,
+       "closeValues": false,
+       "bindingMode": "related"},
+      "accepted": null},
+     {"tried": false,
+      "certificates": 1,
+      "candidate":
+      {"operatorRelations": false,
+       "closeValues": true,
+       "bindingMode": "ordinary"},
+      "accepted": null}],
+    "stage": "rechecked",
+    "selectedBodies":
+    [{"priority": 0,
+      "path": [0, 2, 1],
+      "candidate":
+      {"operatorRelations": true,
+       "closeValues": true,
+       "bindingMode": "related"}}],
+    "round": 0,
+    "responses":
+    [{"usedOperations": 11964,
+      "status": "used",
+      "round": 0,
+      "reason": "reused original certificate",
+      "query":
+      {"sorts": ["boolean"],
+       "productionLimit": 100000,
+       "priority": 0,
+       "premises":
+       [{"or":
+         {"right":
+          {"and":
+           {"right":
+            {"not":
+             {"argument":
+              {"eq":
+               {"right": {"integer": {"value": 0}},
+                "left":
+                {"measure":
+                 {"operation": "listLength",
+                  "argument": {"listValue": {"elements": []}}}}}}}},
+            "left":
+            {"not":
+             {"argument":
+              {"compare":
+               {"sort": "boolean",
+                "right": {"boolean": {"value": true}},
+                "operation": "eq",
+                "left": {"var": {"index": 0}}}}}}}},
+          "left":
+          {"and":
+           {"right":
+            {"eq":
+             {"right": {"integer": {"value": 0}},
+              "left":
+              {"measure":
+               {"operation": "listLength",
+                "argument": {"listValue": {"elements": []}}}}}},
+            "left":
+            {"compare":
+             {"sort": "boolean",
+              "right": {"boolean": {"value": true}},
+              "operation": "eq",
+              "left": {"var": {"index": 0}}}}}}}},
+        {"compare":
+         {"sort": "boolean",
+          "right": {"boolean": {"value": false}},
+          "operation": "eq",
+          "left": {"var": {"index": 0}}}}],
+       "path": [0, 2, 1, 1, 0, 0, 0],
+       "index": 2,
+       "goal":
+       {"or":
+        {"right":
+         {"and":
+          {"right":
+           {"not":
+            {"argument":
+             {"eq":
+              {"right": {"integer": {"value": 0}},
+               "left":
+               {"measure":
+                {"operation": "listLength",
+                 "argument": {"listValue": {"elements": []}}}}}}}},
+           "left":
+           {"not":
+            {"argument":
+             {"compare":
+              {"sort": "boolean",
+               "right": {"boolean": {"value": true}},
+               "operation": "eq",
+               "left": {"boolean": {"value": false}}}}}}}},
+         "left":
+         {"and":
+          {"right":
+           {"eq":
+            {"right": {"integer": {"value": 0}},
+             "left":
+             {"measure":
+              {"operation": "listLength",
+               "argument": {"listValue": {"elements": []}}}}}},
+           "left":
+           {"compare":
+            {"sort": "boolean",
+             "right": {"boolean": {"value": true}},
+             "operation": "eq",
+             "left": {"boolean": {"value": false}}}}}}}},
+       "dependsOn": [],
+       "comparisonLimit": 1000000,
+       "candidate":
+       {"operatorRelations": true,
+        "closeValues": true,
+        "bindingMode": "related"}},
+      "path": [0, 2, 1, 1, 0, 0, 0],
+      "index": 2,
+      "candidate":
+      {"operatorRelations": true,
+       "closeValues": true,
+       "bindingMode": "related"}},
+     {"usedOperations": 11964,
+      "status": "unused",
+      "round": 0,
+      "reason": "answer did not enter the selected certificate table",
+      "query":
+      {"sorts": ["boolean"],
+       "productionLimit": 100000,
+       "priority": 1,
+       "premises":
+       [{"or":
+         {"right":
+          {"and":
+           {"right":
+            {"not":
+             {"argument":
+              {"eq":
+               {"right": {"integer": {"value": 0}},
+                "left":
+                {"measure":
+                 {"operation": "listLength",
+                  "argument": {"listValue": {"elements": []}}}}}}}},
+            "left":
+            {"not":
+             {"argument":
+              {"compare":
+               {"sort": "boolean",
+                "right": {"boolean": {"value": true}},
+                "operation": "eq",
+                "left": {"var": {"index": 0}}}}}}}},
+          "left":
+          {"and":
+           {"right":
+            {"eq":
+             {"right": {"integer": {"value": 0}},
+              "left":
+              {"measure":
+               {"operation": "listLength",
+                "argument": {"listValue": {"elements": []}}}}}},
+            "left":
+            {"compare":
+             {"sort": "boolean",
+              "right": {"boolean": {"value": true}},
+              "operation": "eq",
+              "left": {"var": {"index": 0}}}}}}}},
+        {"compare":
+         {"sort": "boolean",
+          "right": {"boolean": {"value": false}},
+          "operation": "eq",
+          "left": {"var": {"index": 0}}}}],
+       "path": [0, 2, 1, 1, 0, 0, 0],
+       "index": 2,
+       "goal":
+       {"or":
+        {"right":
+         {"and":
+          {"right":
+           {"not":
+            {"argument":
+             {"eq":
+              {"right": {"integer": {"value": 0}},
+               "left":
+               {"measure":
+                {"operation": "listLength",
+                 "argument": {"listValue": {"elements": []}}}}}}}},
+           "left":
+           {"not":
+            {"argument":
+             {"compare":
+              {"sort": "boolean",
+               "right": {"boolean": {"value": true}},
+               "operation": "eq",
+               "left": {"boolean": {"value": false}}}}}}}},
+         "left":
+         {"and":
+          {"right":
+           {"eq":
+            {"right": {"integer": {"value": 0}},
+             "left":
+             {"measure":
+              {"operation": "listLength",
+               "argument": {"listValue": {"elements": []}}}}}},
+           "left":
+           {"compare":
+            {"sort": "boolean",
+             "right": {"boolean": {"value": true}},
+             "operation": "eq",
+             "left": {"boolean": {"value": false}}}}}}}},
+       "dependsOn": [],
+       "comparisonLimit": 1000000,
+       "candidate":
+       {"operatorRelations": true,
+        "closeValues": false,
+        "bindingMode": "related"}},
+      "path": [0, 2, 1, 1, 0, 0, 0],
+      "index": 2,
+      "candidate":
+      {"operatorRelations": true,
+       "closeValues": false,
+       "bindingMode": "related"}},
+     {"usedOperations": 11964,
+      "status": "unused",
+      "round": 0,
+      "reason": "answer did not enter the selected certificate table",
+      "query":
+      {"sorts": ["boolean"],
+       "productionLimit": 100000,
+       "priority": 2,
+       "premises":
+       [{"or":
+         {"right":
+          {"and":
+           {"right":
+            {"not":
+             {"argument":
+              {"eq":
+               {"right": {"integer": {"value": 0}},
+                "left":
+                {"measure":
+                 {"operation": "listLength",
+                  "argument": {"listValue": {"elements": []}}}}}}}},
+            "left":
+            {"not":
+             {"argument":
+              {"compare":
+               {"sort": "boolean",
+                "right": {"boolean": {"value": true}},
+                "operation": "eq",
+                "left": {"var": {"index": 0}}}}}}}},
+          "left":
+          {"and":
+           {"right":
+            {"eq":
+             {"right": {"integer": {"value": 0}},
+              "left":
+              {"measure":
+               {"operation": "listLength",
+                "argument": {"listValue": {"elements": []}}}}}},
+            "left":
+            {"compare":
+             {"sort": "boolean",
+              "right": {"boolean": {"value": true}},
+              "operation": "eq",
+              "left": {"var": {"index": 0}}}}}}}},
+        {"compare":
+         {"sort": "boolean",
+          "right": {"boolean": {"value": false}},
+          "operation": "eq",
+          "left": {"var": {"index": 0}}}}],
+       "path": [0, 2, 1, 1, 0, 0, 0],
+       "index": 2,
+       "goal":
+       {"or":
+        {"right":
+         {"and":
+          {"right":
+           {"not":
+            {"argument":
+             {"eq":
+              {"right": {"integer": {"value": 0}},
+               "left":
+               {"measure":
+                {"operation": "listLength",
+                 "argument": {"listValue": {"elements": []}}}}}}}},
+           "left":
+           {"not":
+            {"argument":
+             {"compare":
+              {"sort": "boolean",
+               "right": {"boolean": {"value": true}},
+               "operation": "eq",
+               "left": {"boolean": {"value": false}}}}}}}},
+         "left":
+         {"and":
+          {"right":
+           {"eq":
+            {"right": {"integer": {"value": 0}},
+             "left":
+             {"measure":
+              {"operation": "listLength",
+               "argument": {"listValue": {"elements": []}}}}}},
+           "left":
+           {"compare":
+            {"sort": "boolean",
+             "right": {"boolean": {"value": true}},
+             "operation": "eq",
+             "left": {"boolean": {"value": false}}}}}}}},
+       "dependsOn": [],
+       "comparisonLimit": 1000000,
+       "candidate":
+       {"operatorRelations": true,
+        "closeValues": true,
+        "bindingMode": "ordinary"}},
+      "path": [0, 2, 1, 1, 0, 0, 0],
+      "index": 2,
+      "candidate":
+      {"operatorRelations": true,
+       "closeValues": true,
+       "bindingMode": "ordinary"}},
+     {"usedOperations": 11964,
+      "status": "unused",
+      "round": 0,
+      "reason": "answer did not enter the selected certificate table",
+      "query":
+      {"sorts": ["boolean"],
+       "productionLimit": 100000,
+       "priority": 3,
+       "premises":
+       [{"or":
+         {"right":
+          {"and":
+           {"right":
+            {"not":
+             {"argument":
+              {"eq":
+               {"right": {"integer": {"value": 0}},
+                "left":
+                {"measure":
+                 {"operation": "listLength",
+                  "argument": {"listValue": {"elements": []}}}}}}}},
+            "left":
+            {"not":
+             {"argument":
+              {"compare":
+               {"sort": "boolean",
+                "right": {"boolean": {"value": true}},
+                "operation": "eq",
+                "left": {"var": {"index": 0}}}}}}}},
+          "left":
+          {"and":
+           {"right":
+            {"eq":
+             {"right": {"integer": {"value": 0}},
+              "left":
+              {"measure":
+               {"operation": "listLength",
+                "argument": {"listValue": {"elements": []}}}}}},
+            "left":
+            {"compare":
+             {"sort": "boolean",
+              "right": {"boolean": {"value": true}},
+              "operation": "eq",
+              "left": {"var": {"index": 0}}}}}}}},
+        {"compare":
+         {"sort": "boolean",
+          "right": {"boolean": {"value": false}},
+          "operation": "eq",
+          "left": {"var": {"index": 0}}}}],
+       "path": [0, 2, 1, 1, 0, 0, 0],
+       "index": 2,
+       "goal":
+       {"or":
+        {"right":
+         {"and":
+          {"right":
+           {"not":
+            {"argument":
+             {"eq":
+              {"right": {"integer": {"value": 0}},
+               "left":
+               {"measure":
+                {"operation": "listLength",
+                 "argument": {"listValue": {"elements": []}}}}}}}},
+           "left":
+           {"not":
+            {"argument":
+             {"compare":
+              {"sort": "boolean",
+               "right": {"boolean": {"value": true}},
+               "operation": "eq",
+               "left": {"boolean": {"value": false}}}}}}}},
+         "left":
+         {"and":
+          {"right":
+           {"eq":
+            {"right": {"integer": {"value": 0}},
+             "left":
+             {"measure":
+              {"operation": "listLength",
+               "argument": {"listValue": {"elements": []}}}}}},
+           "left":
+           {"compare":
+            {"sort": "boolean",
+             "right": {"boolean": {"value": true}},
+             "operation": "eq",
+             "left": {"boolean": {"value": false}}}}}}}},
+       "dependsOn": [],
+       "comparisonLimit": 1000000,
+       "candidate":
+       {"operatorRelations": false,
+        "closeValues": true,
+        "bindingMode": "related"}},
+      "path": [0, 2, 1, 1, 0, 0, 0],
+      "index": 2,
+      "candidate":
+      {"operatorRelations": false,
+       "closeValues": true,
+       "bindingMode": "related"}},
+     {"usedOperations": 11964,
+      "status": "unused",
+      "round": 0,
+      "reason": "answer did not enter the selected certificate table",
+      "query":
+      {"sorts": ["boolean"],
+       "productionLimit": 100000,
+       "priority": 4,
+       "premises":
+       [{"or":
+         {"right":
+          {"and":
+           {"right":
+            {"not":
+             {"argument":
+              {"eq":
+               {"right": {"integer": {"value": 0}},
+                "left":
+                {"measure":
+                 {"operation": "listLength",
+                  "argument": {"listValue": {"elements": []}}}}}}}},
+            "left":
+            {"not":
+             {"argument":
+              {"compare":
+               {"sort": "boolean",
+                "right": {"boolean": {"value": true}},
+                "operation": "eq",
+                "left": {"var": {"index": 0}}}}}}}},
+          "left":
+          {"and":
+           {"right":
+            {"eq":
+             {"right": {"integer": {"value": 0}},
+              "left":
+              {"measure":
+               {"operation": "listLength",
+                "argument": {"listValue": {"elements": []}}}}}},
+            "left":
+            {"compare":
+             {"sort": "boolean",
+              "right": {"boolean": {"value": true}},
+              "operation": "eq",
+              "left": {"var": {"index": 0}}}}}}}},
+        {"compare":
+         {"sort": "boolean",
+          "right": {"boolean": {"value": false}},
+          "operation": "eq",
+          "left": {"var": {"index": 0}}}}],
+       "path": [0, 2, 1, 1, 0, 0, 0],
+       "index": 2,
+       "goal":
+       {"or":
+        {"right":
+         {"and":
+          {"right":
+           {"not":
+            {"argument":
+             {"eq":
+              {"right": {"integer": {"value": 0}},
+               "left":
+               {"measure":
+                {"operation": "listLength",
+                 "argument": {"listValue": {"elements": []}}}}}}}},
+           "left":
+           {"not":
+            {"argument":
+             {"compare":
+              {"sort": "boolean",
+               "right": {"boolean": {"value": true}},
+               "operation": "eq",
+               "left": {"boolean": {"value": false}}}}}}}},
+         "left":
+         {"and":
+          {"right":
+           {"eq":
+            {"right": {"integer": {"value": 0}},
+             "left":
+             {"measure":
+              {"operation": "listLength",
+               "argument": {"listValue": {"elements": []}}}}}},
+           "left":
+           {"compare":
+            {"sort": "boolean",
+             "right": {"boolean": {"value": true}},
+             "operation": "eq",
+             "left": {"boolean": {"value": false}}}}}}}},
+       "dependsOn": [],
+       "comparisonLimit": 1000000,
+       "candidate":
+       {"operatorRelations": false,
+        "closeValues": false,
+        "bindingMode": "related"}},
+      "path": [0, 2, 1, 1, 0, 0, 0],
+      "index": 2,
+      "candidate":
+      {"operatorRelations": false,
+       "closeValues": false,
+       "bindingMode": "related"}},
+     {"usedOperations": 11964,
+      "status": "unused",
+      "round": 0,
+      "reason": "answer did not enter the selected certificate table",
+      "query":
+      {"sorts": ["boolean"],
+       "productionLimit": 100000,
+       "priority": 5,
+       "premises":
+       [{"or":
+         {"right":
+          {"and":
+           {"right":
+            {"not":
+             {"argument":
+              {"eq":
+               {"right": {"integer": {"value": 0}},
+                "left":
+                {"measure":
+                 {"operation": "listLength",
+                  "argument": {"listValue": {"elements": []}}}}}}}},
+            "left":
+            {"not":
+             {"argument":
+              {"compare":
+               {"sort": "boolean",
+                "right": {"boolean": {"value": true}},
+                "operation": "eq",
+                "left": {"var": {"index": 0}}}}}}}},
+          "left":
+          {"and":
+           {"right":
+            {"eq":
+             {"right": {"integer": {"value": 0}},
+              "left":
+              {"measure":
+               {"operation": "listLength",
+                "argument": {"listValue": {"elements": []}}}}}},
+            "left":
+            {"compare":
+             {"sort": "boolean",
+              "right": {"boolean": {"value": true}},
+              "operation": "eq",
+              "left": {"var": {"index": 0}}}}}}}},
+        {"compare":
+         {"sort": "boolean",
+          "right": {"boolean": {"value": false}},
+          "operation": "eq",
+          "left": {"var": {"index": 0}}}}],
+       "path": [0, 2, 1, 1, 0, 0, 0],
+       "index": 2,
+       "goal":
+       {"or":
+        {"right":
+         {"and":
+          {"right":
+           {"not":
+            {"argument":
+             {"eq":
+              {"right": {"integer": {"value": 0}},
+               "left":
+               {"measure":
+                {"operation": "listLength",
+                 "argument": {"listValue": {"elements": []}}}}}}}},
+           "left":
+           {"not":
+            {"argument":
+             {"compare":
+              {"sort": "boolean",
+               "right": {"boolean": {"value": true}},
+               "operation": "eq",
+               "left": {"boolean": {"value": false}}}}}}}},
+         "left":
+         {"and":
+          {"right":
+           {"eq":
+            {"right": {"integer": {"value": 0}},
+             "left":
+             {"measure":
+              {"operation": "listLength",
+               "argument": {"listValue": {"elements": []}}}}}},
+           "left":
+           {"compare":
+            {"sort": "boolean",
+             "right": {"boolean": {"value": true}},
+             "operation": "eq",
+             "left": {"boolean": {"value": false}}}}}}}},
+       "dependsOn": [],
+       "comparisonLimit": 1000000,
+       "candidate":
+       {"operatorRelations": false,
+        "closeValues": true,
+        "bindingMode": "ordinary"}},
+      "path": [0, 2, 1, 1, 0, 0, 0],
+      "index": 2,
+      "candidate":
+      {"operatorRelations": false,
+       "closeValues": true,
+       "bindingMode": "ordinary"}}],
+    "rejectedCertificates": [],
+    "reason": null,
+    "observations":
+    [{"status": "internal",
+      "reason": null,
+      "query":
+      {"sorts": ["boolean"],
+       "productionLimit": 100000,
+       "priority": 0,
+       "premises":
+       [{"or":
+         {"right":
+          {"and":
+           {"right":
+            {"not":
+             {"argument":
+              {"eq":
+               {"right": {"integer": {"value": 0}},
+                "left":
+                {"measure":
+                 {"operation": "listLength",
+                  "argument": {"listValue": {"elements": []}}}}}}}},
+            "left":
+            {"not":
+             {"argument":
+              {"compare":
+               {"sort": "boolean",
+                "right": {"boolean": {"value": true}},
+                "operation": "eq",
+                "left": {"var": {"index": 0}}}}}}}},
+          "left":
+          {"and":
+           {"right":
+            {"eq":
+             {"right": {"integer": {"value": 0}},
+              "left":
+              {"measure":
+               {"operation": "listLength",
+                "argument": {"listValue": {"elements": []}}}}}},
+            "left":
+            {"compare":
+             {"sort": "boolean",
+              "right": {"boolean": {"value": true}},
+              "operation": "eq",
+              "left": {"var": {"index": 0}}}}}}}},
+        {"compare":
+         {"sort": "boolean",
+          "right": {"boolean": {"value": true}},
+          "operation": "eq",
+          "left": {"var": {"index": 0}}}}],
+       "path": [0, 2, 1, 1, 0, 0, 0],
+       "index": 1,
+       "goal":
+       {"or":
+        {"right":
+         {"and":
+          {"right":
+           {"not":
+            {"argument":
+             {"eq":
+              {"right": {"integer": {"value": 0}},
+               "left":
+               {"measure":
+                {"operation": "listLength",
+                 "argument": {"listValue": {"elements": []}}}}}}}},
+           "left":
+           {"not":
+            {"argument":
+             {"compare":
+              {"sort": "boolean",
+               "right": {"boolean": {"value": true}},
+               "operation": "eq",
+               "left": {"boolean": {"value": true}}}}}}}},
+         "left":
+         {"and":
+          {"right":
+           {"eq":
+            {"right": {"integer": {"value": 0}},
+             "left":
+             {"measure":
+              {"operation": "listLength",
+               "argument": {"listValue": {"elements": []}}}}}},
+           "left":
+           {"compare":
+            {"sort": "boolean",
+             "right": {"boolean": {"value": true}},
+             "operation": "eq",
+             "left": {"boolean": {"value": true}}}}}}}},
+       "dependsOn": [],
+       "comparisonLimit": 1000000,
+       "candidate":
+       {"operatorRelations": true,
+        "closeValues": true,
+        "bindingMode": "related"}},
+      "omittedSortSlots": {"indices": [], "count": 0},
+      "obligation": "branchFact"},
+     {"status": "used",
+      "reason": "reused original certificate",
+      "query":
+      {"sorts": ["boolean"],
+       "productionLimit": 100000,
+       "priority": 0,
+       "premises":
+       [{"or":
+         {"right":
+          {"and":
+           {"right":
+            {"not":
+             {"argument":
+              {"eq":
+               {"right": {"integer": {"value": 0}},
+                "left":
+                {"measure":
+                 {"operation": "listLength",
+                  "argument": {"listValue": {"elements": []}}}}}}}},
+            "left":
+            {"not":
+             {"argument":
+              {"compare":
+               {"sort": "boolean",
+                "right": {"boolean": {"value": true}},
+                "operation": "eq",
+                "left": {"var": {"index": 0}}}}}}}},
+          "left":
+          {"and":
+           {"right":
+            {"eq":
+             {"right": {"integer": {"value": 0}},
+              "left":
+              {"measure":
+               {"operation": "listLength",
+                "argument": {"listValue": {"elements": []}}}}}},
+            "left":
+            {"compare":
+             {"sort": "boolean",
+              "right": {"boolean": {"value": true}},
+              "operation": "eq",
+              "left": {"var": {"index": 0}}}}}}}},
+        {"compare":
+         {"sort": "boolean",
+          "right": {"boolean": {"value": false}},
+          "operation": "eq",
+          "left": {"var": {"index": 0}}}}],
+       "path": [0, 2, 1, 1, 0, 0, 0],
+       "index": 2,
+       "goal":
+       {"or":
+        {"right":
+         {"and":
+          {"right":
+           {"not":
+            {"argument":
+             {"eq":
+              {"right": {"integer": {"value": 0}},
+               "left":
+               {"measure":
+                {"operation": "listLength",
+                 "argument": {"listValue": {"elements": []}}}}}}}},
+           "left":
+           {"not":
+            {"argument":
+             {"compare":
+              {"sort": "boolean",
+               "right": {"boolean": {"value": true}},
+               "operation": "eq",
+               "left": {"boolean": {"value": false}}}}}}}},
+         "left":
+         {"and":
+          {"right":
+           {"eq":
+            {"right": {"integer": {"value": 0}},
+             "left":
+             {"measure":
+              {"operation": "listLength",
+               "argument": {"listValue": {"elements": []}}}}}},
+           "left":
+           {"compare":
+            {"sort": "boolean",
+             "right": {"boolean": {"value": true}},
+             "operation": "eq",
+             "left": {"boolean": {"value": false}}}}}}}},
+       "dependsOn": [],
+       "comparisonLimit": 1000000,
+       "candidate":
+       {"operatorRelations": true,
+        "closeValues": true,
+        "bindingMode": "related"}},
+      "omittedSortSlots": {"indices": [], "count": 0},
+      "obligation": "branchFact"},
+     {"status": "internal",
+      "reason": null,
+      "query":
+      {"sorts": ["boolean"],
+       "productionLimit": 100000,
+       "priority": 1,
+       "premises":
+       [{"or":
+         {"right":
+          {"and":
+           {"right":
+            {"not":
+             {"argument":
+              {"eq":
+               {"right": {"integer": {"value": 0}},
+                "left":
+                {"measure":
+                 {"operation": "listLength",
+                  "argument": {"listValue": {"elements": []}}}}}}}},
+            "left":
+            {"not":
+             {"argument":
+              {"compare":
+               {"sort": "boolean",
+                "right": {"boolean": {"value": true}},
+                "operation": "eq",
+                "left": {"var": {"index": 0}}}}}}}},
+          "left":
+          {"and":
+           {"right":
+            {"eq":
+             {"right": {"integer": {"value": 0}},
+              "left":
+              {"measure":
+               {"operation": "listLength",
+                "argument": {"listValue": {"elements": []}}}}}},
+            "left":
+            {"compare":
+             {"sort": "boolean",
+              "right": {"boolean": {"value": true}},
+              "operation": "eq",
+              "left": {"var": {"index": 0}}}}}}}},
+        {"compare":
+         {"sort": "boolean",
+          "right": {"boolean": {"value": true}},
+          "operation": "eq",
+          "left": {"var": {"index": 0}}}}],
+       "path": [0, 2, 1, 1, 0, 0, 0],
+       "index": 1,
+       "goal":
+       {"or":
+        {"right":
+         {"and":
+          {"right":
+           {"not":
+            {"argument":
+             {"eq":
+              {"right": {"integer": {"value": 0}},
+               "left":
+               {"measure":
+                {"operation": "listLength",
+                 "argument": {"listValue": {"elements": []}}}}}}}},
+           "left":
+           {"not":
+            {"argument":
+             {"compare":
+              {"sort": "boolean",
+               "right": {"boolean": {"value": true}},
+               "operation": "eq",
+               "left": {"boolean": {"value": true}}}}}}}},
+         "left":
+         {"and":
+          {"right":
+           {"eq":
+            {"right": {"integer": {"value": 0}},
+             "left":
+             {"measure":
+              {"operation": "listLength",
+               "argument": {"listValue": {"elements": []}}}}}},
+           "left":
+           {"compare":
+            {"sort": "boolean",
+             "right": {"boolean": {"value": true}},
+             "operation": "eq",
+             "left": {"boolean": {"value": true}}}}}}}},
+       "dependsOn": [],
+       "comparisonLimit": 1000000,
+       "candidate":
+       {"operatorRelations": true,
+        "closeValues": false,
+        "bindingMode": "related"}},
+      "omittedSortSlots": {"indices": [], "count": 0},
+      "obligation": "branchFact"},
+     {"status": "unused",
+      "reason": "answer did not enter the selected certificate table",
+      "query":
+      {"sorts": ["boolean"],
+       "productionLimit": 100000,
+       "priority": 1,
+       "premises":
+       [{"or":
+         {"right":
+          {"and":
+           {"right":
+            {"not":
+             {"argument":
+              {"eq":
+               {"right": {"integer": {"value": 0}},
+                "left":
+                {"measure":
+                 {"operation": "listLength",
+                  "argument": {"listValue": {"elements": []}}}}}}}},
+            "left":
+            {"not":
+             {"argument":
+              {"compare":
+               {"sort": "boolean",
+                "right": {"boolean": {"value": true}},
+                "operation": "eq",
+                "left": {"var": {"index": 0}}}}}}}},
+          "left":
+          {"and":
+           {"right":
+            {"eq":
+             {"right": {"integer": {"value": 0}},
+              "left":
+              {"measure":
+               {"operation": "listLength",
+                "argument": {"listValue": {"elements": []}}}}}},
+            "left":
+            {"compare":
+             {"sort": "boolean",
+              "right": {"boolean": {"value": true}},
+              "operation": "eq",
+              "left": {"var": {"index": 0}}}}}}}},
+        {"compare":
+         {"sort": "boolean",
+          "right": {"boolean": {"value": false}},
+          "operation": "eq",
+          "left": {"var": {"index": 0}}}}],
+       "path": [0, 2, 1, 1, 0, 0, 0],
+       "index": 2,
+       "goal":
+       {"or":
+        {"right":
+         {"and":
+          {"right":
+           {"not":
+            {"argument":
+             {"eq":
+              {"right": {"integer": {"value": 0}},
+               "left":
+               {"measure":
+                {"operation": "listLength",
+                 "argument": {"listValue": {"elements": []}}}}}}}},
+           "left":
+           {"not":
+            {"argument":
+             {"compare":
+              {"sort": "boolean",
+               "right": {"boolean": {"value": true}},
+               "operation": "eq",
+               "left": {"boolean": {"value": false}}}}}}}},
+         "left":
+         {"and":
+          {"right":
+           {"eq":
+            {"right": {"integer": {"value": 0}},
+             "left":
+             {"measure":
+              {"operation": "listLength",
+               "argument": {"listValue": {"elements": []}}}}}},
+           "left":
+           {"compare":
+            {"sort": "boolean",
+             "right": {"boolean": {"value": true}},
+             "operation": "eq",
+             "left": {"boolean": {"value": false}}}}}}}},
+       "dependsOn": [],
+       "comparisonLimit": 1000000,
+       "candidate":
+       {"operatorRelations": true,
+        "closeValues": false,
+        "bindingMode": "related"}},
+      "omittedSortSlots": {"indices": [], "count": 0},
+      "obligation": "branchFact"},
+     {"status": "internal",
+      "reason": null,
+      "query":
+      {"sorts": ["boolean"],
+       "productionLimit": 100000,
+       "priority": 2,
+       "premises":
+       [{"or":
+         {"right":
+          {"and":
+           {"right":
+            {"not":
+             {"argument":
+              {"eq":
+               {"right": {"integer": {"value": 0}},
+                "left":
+                {"measure":
+                 {"operation": "listLength",
+                  "argument": {"listValue": {"elements": []}}}}}}}},
+            "left":
+            {"not":
+             {"argument":
+              {"compare":
+               {"sort": "boolean",
+                "right": {"boolean": {"value": true}},
+                "operation": "eq",
+                "left": {"var": {"index": 0}}}}}}}},
+          "left":
+          {"and":
+           {"right":
+            {"eq":
+             {"right": {"integer": {"value": 0}},
+              "left":
+              {"measure":
+               {"operation": "listLength",
+                "argument": {"listValue": {"elements": []}}}}}},
+            "left":
+            {"compare":
+             {"sort": "boolean",
+              "right": {"boolean": {"value": true}},
+              "operation": "eq",
+              "left": {"var": {"index": 0}}}}}}}},
+        {"compare":
+         {"sort": "boolean",
+          "right": {"boolean": {"value": true}},
+          "operation": "eq",
+          "left": {"var": {"index": 0}}}}],
+       "path": [0, 2, 1, 1, 0, 0, 0],
+       "index": 1,
+       "goal":
+       {"or":
+        {"right":
+         {"and":
+          {"right":
+           {"not":
+            {"argument":
+             {"eq":
+              {"right": {"integer": {"value": 0}},
+               "left":
+               {"measure":
+                {"operation": "listLength",
+                 "argument": {"listValue": {"elements": []}}}}}}}},
+           "left":
+           {"not":
+            {"argument":
+             {"compare":
+              {"sort": "boolean",
+               "right": {"boolean": {"value": true}},
+               "operation": "eq",
+               "left": {"boolean": {"value": true}}}}}}}},
+         "left":
+         {"and":
+          {"right":
+           {"eq":
+            {"right": {"integer": {"value": 0}},
+             "left":
+             {"measure":
+              {"operation": "listLength",
+               "argument": {"listValue": {"elements": []}}}}}},
+           "left":
+           {"compare":
+            {"sort": "boolean",
+             "right": {"boolean": {"value": true}},
+             "operation": "eq",
+             "left": {"boolean": {"value": true}}}}}}}},
+       "dependsOn": [],
+       "comparisonLimit": 1000000,
+       "candidate":
+       {"operatorRelations": true,
+        "closeValues": true,
+        "bindingMode": "ordinary"}},
+      "omittedSortSlots": {"indices": [], "count": 0},
+      "obligation": "branchFact"},
+     {"status": "unused",
+      "reason": "answer did not enter the selected certificate table",
+      "query":
+      {"sorts": ["boolean"],
+       "productionLimit": 100000,
+       "priority": 2,
+       "premises":
+       [{"or":
+         {"right":
+          {"and":
+           {"right":
+            {"not":
+             {"argument":
+              {"eq":
+               {"right": {"integer": {"value": 0}},
+                "left":
+                {"measure":
+                 {"operation": "listLength",
+                  "argument": {"listValue": {"elements": []}}}}}}}},
+            "left":
+            {"not":
+             {"argument":
+              {"compare":
+               {"sort": "boolean",
+                "right": {"boolean": {"value": true}},
+                "operation": "eq",
+                "left": {"var": {"index": 0}}}}}}}},
+          "left":
+          {"and":
+           {"right":
+            {"eq":
+             {"right": {"integer": {"value": 0}},
+              "left":
+              {"measure":
+               {"operation": "listLength",
+                "argument": {"listValue": {"elements": []}}}}}},
+            "left":
+            {"compare":
+             {"sort": "boolean",
+              "right": {"boolean": {"value": true}},
+              "operation": "eq",
+              "left": {"var": {"index": 0}}}}}}}},
+        {"compare":
+         {"sort": "boolean",
+          "right": {"boolean": {"value": false}},
+          "operation": "eq",
+          "left": {"var": {"index": 0}}}}],
+       "path": [0, 2, 1, 1, 0, 0, 0],
+       "index": 2,
+       "goal":
+       {"or":
+        {"right":
+         {"and":
+          {"right":
+           {"not":
+            {"argument":
+             {"eq":
+              {"right": {"integer": {"value": 0}},
+               "left":
+               {"measure":
+                {"operation": "listLength",
+                 "argument": {"listValue": {"elements": []}}}}}}}},
+           "left":
+           {"not":
+            {"argument":
+             {"compare":
+              {"sort": "boolean",
+               "right": {"boolean": {"value": true}},
+               "operation": "eq",
+               "left": {"boolean": {"value": false}}}}}}}},
+         "left":
+         {"and":
+          {"right":
+           {"eq":
+            {"right": {"integer": {"value": 0}},
+             "left":
+             {"measure":
+              {"operation": "listLength",
+               "argument": {"listValue": {"elements": []}}}}}},
+           "left":
+           {"compare":
+            {"sort": "boolean",
+             "right": {"boolean": {"value": true}},
+             "operation": "eq",
+             "left": {"boolean": {"value": false}}}}}}}},
+       "dependsOn": [],
+       "comparisonLimit": 1000000,
+       "candidate":
+       {"operatorRelations": true,
+        "closeValues": true,
+        "bindingMode": "ordinary"}},
+      "omittedSortSlots": {"indices": [], "count": 0},
+      "obligation": "branchFact"},
+     {"status": "internal",
+      "reason": null,
+      "query":
+      {"sorts": ["boolean"],
+       "productionLimit": 100000,
+       "priority": 3,
+       "premises":
+       [{"or":
+         {"right":
+          {"and":
+           {"right":
+            {"not":
+             {"argument":
+              {"eq":
+               {"right": {"integer": {"value": 0}},
+                "left":
+                {"measure":
+                 {"operation": "listLength",
+                  "argument": {"listValue": {"elements": []}}}}}}}},
+            "left":
+            {"not":
+             {"argument":
+              {"compare":
+               {"sort": "boolean",
+                "right": {"boolean": {"value": true}},
+                "operation": "eq",
+                "left": {"var": {"index": 0}}}}}}}},
+          "left":
+          {"and":
+           {"right":
+            {"eq":
+             {"right": {"integer": {"value": 0}},
+              "left":
+              {"measure":
+               {"operation": "listLength",
+                "argument": {"listValue": {"elements": []}}}}}},
+            "left":
+            {"compare":
+             {"sort": "boolean",
+              "right": {"boolean": {"value": true}},
+              "operation": "eq",
+              "left": {"var": {"index": 0}}}}}}}},
+        {"compare":
+         {"sort": "boolean",
+          "right": {"boolean": {"value": true}},
+          "operation": "eq",
+          "left": {"var": {"index": 0}}}}],
+       "path": [0, 2, 1, 1, 0, 0, 0],
+       "index": 1,
+       "goal":
+       {"or":
+        {"right":
+         {"and":
+          {"right":
+           {"not":
+            {"argument":
+             {"eq":
+              {"right": {"integer": {"value": 0}},
+               "left":
+               {"measure":
+                {"operation": "listLength",
+                 "argument": {"listValue": {"elements": []}}}}}}}},
+           "left":
+           {"not":
+            {"argument":
+             {"compare":
+              {"sort": "boolean",
+               "right": {"boolean": {"value": true}},
+               "operation": "eq",
+               "left": {"boolean": {"value": true}}}}}}}},
+         "left":
+         {"and":
+          {"right":
+           {"eq":
+            {"right": {"integer": {"value": 0}},
+             "left":
+             {"measure":
+              {"operation": "listLength",
+               "argument": {"listValue": {"elements": []}}}}}},
+           "left":
+           {"compare":
+            {"sort": "boolean",
+             "right": {"boolean": {"value": true}},
+             "operation": "eq",
+             "left": {"boolean": {"value": true}}}}}}}},
+       "dependsOn": [],
+       "comparisonLimit": 1000000,
+       "candidate":
+       {"operatorRelations": false,
+        "closeValues": true,
+        "bindingMode": "related"}},
+      "omittedSortSlots": {"indices": [], "count": 0},
+      "obligation": "branchFact"},
+     {"status": "unused",
+      "reason": "answer did not enter the selected certificate table",
+      "query":
+      {"sorts": ["boolean"],
+       "productionLimit": 100000,
+       "priority": 3,
+       "premises":
+       [{"or":
+         {"right":
+          {"and":
+           {"right":
+            {"not":
+             {"argument":
+              {"eq":
+               {"right": {"integer": {"value": 0}},
+                "left":
+                {"measure":
+                 {"operation": "listLength",
+                  "argument": {"listValue": {"elements": []}}}}}}}},
+            "left":
+            {"not":
+             {"argument":
+              {"compare":
+               {"sort": "boolean",
+                "right": {"boolean": {"value": true}},
+                "operation": "eq",
+                "left": {"var": {"index": 0}}}}}}}},
+          "left":
+          {"and":
+           {"right":
+            {"eq":
+             {"right": {"integer": {"value": 0}},
+              "left":
+              {"measure":
+               {"operation": "listLength",
+                "argument": {"listValue": {"elements": []}}}}}},
+            "left":
+            {"compare":
+             {"sort": "boolean",
+              "right": {"boolean": {"value": true}},
+              "operation": "eq",
+              "left": {"var": {"index": 0}}}}}}}},
+        {"compare":
+         {"sort": "boolean",
+          "right": {"boolean": {"value": false}},
+          "operation": "eq",
+          "left": {"var": {"index": 0}}}}],
+       "path": [0, 2, 1, 1, 0, 0, 0],
+       "index": 2,
+       "goal":
+       {"or":
+        {"right":
+         {"and":
+          {"right":
+           {"not":
+            {"argument":
+             {"eq":
+              {"right": {"integer": {"value": 0}},
+               "left":
+               {"measure":
+                {"operation": "listLength",
+                 "argument": {"listValue": {"elements": []}}}}}}}},
+           "left":
+           {"not":
+            {"argument":
+             {"compare":
+              {"sort": "boolean",
+               "right": {"boolean": {"value": true}},
+               "operation": "eq",
+               "left": {"boolean": {"value": false}}}}}}}},
+         "left":
+         {"and":
+          {"right":
+           {"eq":
+            {"right": {"integer": {"value": 0}},
+             "left":
+             {"measure":
+              {"operation": "listLength",
+               "argument": {"listValue": {"elements": []}}}}}},
+           "left":
+           {"compare":
+            {"sort": "boolean",
+             "right": {"boolean": {"value": true}},
+             "operation": "eq",
+             "left": {"boolean": {"value": false}}}}}}}},
+       "dependsOn": [],
+       "comparisonLimit": 1000000,
+       "candidate":
+       {"operatorRelations": false,
+        "closeValues": true,
+        "bindingMode": "related"}},
+      "omittedSortSlots": {"indices": [], "count": 0},
+      "obligation": "branchFact"},
+     {"status": "internal",
+      "reason": null,
+      "query":
+      {"sorts": ["boolean"],
+       "productionLimit": 100000,
+       "priority": 4,
+       "premises":
+       [{"or":
+         {"right":
+          {"and":
+           {"right":
+            {"not":
+             {"argument":
+              {"eq":
+               {"right": {"integer": {"value": 0}},
+                "left":
+                {"measure":
+                 {"operation": "listLength",
+                  "argument": {"listValue": {"elements": []}}}}}}}},
+            "left":
+            {"not":
+             {"argument":
+              {"compare":
+               {"sort": "boolean",
+                "right": {"boolean": {"value": true}},
+                "operation": "eq",
+                "left": {"var": {"index": 0}}}}}}}},
+          "left":
+          {"and":
+           {"right":
+            {"eq":
+             {"right": {"integer": {"value": 0}},
+              "left":
+              {"measure":
+               {"operation": "listLength",
+                "argument": {"listValue": {"elements": []}}}}}},
+            "left":
+            {"compare":
+             {"sort": "boolean",
+              "right": {"boolean": {"value": true}},
+              "operation": "eq",
+              "left": {"var": {"index": 0}}}}}}}},
+        {"compare":
+         {"sort": "boolean",
+          "right": {"boolean": {"value": true}},
+          "operation": "eq",
+          "left": {"var": {"index": 0}}}}],
+       "path": [0, 2, 1, 1, 0, 0, 0],
+       "index": 1,
+       "goal":
+       {"or":
+        {"right":
+         {"and":
+          {"right":
+           {"not":
+            {"argument":
+             {"eq":
+              {"right": {"integer": {"value": 0}},
+               "left":
+               {"measure":
+                {"operation": "listLength",
+                 "argument": {"listValue": {"elements": []}}}}}}}},
+           "left":
+           {"not":
+            {"argument":
+             {"compare":
+              {"sort": "boolean",
+               "right": {"boolean": {"value": true}},
+               "operation": "eq",
+               "left": {"boolean": {"value": true}}}}}}}},
+         "left":
+         {"and":
+          {"right":
+           {"eq":
+            {"right": {"integer": {"value": 0}},
+             "left":
+             {"measure":
+              {"operation": "listLength",
+               "argument": {"listValue": {"elements": []}}}}}},
+           "left":
+           {"compare":
+            {"sort": "boolean",
+             "right": {"boolean": {"value": true}},
+             "operation": "eq",
+             "left": {"boolean": {"value": true}}}}}}}},
+       "dependsOn": [],
+       "comparisonLimit": 1000000,
+       "candidate":
+       {"operatorRelations": false,
+        "closeValues": false,
+        "bindingMode": "related"}},
+      "omittedSortSlots": {"indices": [], "count": 0},
+      "obligation": "branchFact"},
+     {"status": "unused",
+      "reason": "answer did not enter the selected certificate table",
+      "query":
+      {"sorts": ["boolean"],
+       "productionLimit": 100000,
+       "priority": 4,
+       "premises":
+       [{"or":
+         {"right":
+          {"and":
+           {"right":
+            {"not":
+             {"argument":
+              {"eq":
+               {"right": {"integer": {"value": 0}},
+                "left":
+                {"measure":
+                 {"operation": "listLength",
+                  "argument": {"listValue": {"elements": []}}}}}}}},
+            "left":
+            {"not":
+             {"argument":
+              {"compare":
+               {"sort": "boolean",
+                "right": {"boolean": {"value": true}},
+                "operation": "eq",
+                "left": {"var": {"index": 0}}}}}}}},
+          "left":
+          {"and":
+           {"right":
+            {"eq":
+             {"right": {"integer": {"value": 0}},
+              "left":
+              {"measure":
+               {"operation": "listLength",
+                "argument": {"listValue": {"elements": []}}}}}},
+            "left":
+            {"compare":
+             {"sort": "boolean",
+              "right": {"boolean": {"value": true}},
+              "operation": "eq",
+              "left": {"var": {"index": 0}}}}}}}},
+        {"compare":
+         {"sort": "boolean",
+          "right": {"boolean": {"value": false}},
+          "operation": "eq",
+          "left": {"var": {"index": 0}}}}],
+       "path": [0, 2, 1, 1, 0, 0, 0],
+       "index": 2,
+       "goal":
+       {"or":
+        {"right":
+         {"and":
+          {"right":
+           {"not":
+            {"argument":
+             {"eq":
+              {"right": {"integer": {"value": 0}},
+               "left":
+               {"measure":
+                {"operation": "listLength",
+                 "argument": {"listValue": {"elements": []}}}}}}}},
+           "left":
+           {"not":
+            {"argument":
+             {"compare":
+              {"sort": "boolean",
+               "right": {"boolean": {"value": true}},
+               "operation": "eq",
+               "left": {"boolean": {"value": false}}}}}}}},
+         "left":
+         {"and":
+          {"right":
+           {"eq":
+            {"right": {"integer": {"value": 0}},
+             "left":
+             {"measure":
+              {"operation": "listLength",
+               "argument": {"listValue": {"elements": []}}}}}},
+           "left":
+           {"compare":
+            {"sort": "boolean",
+             "right": {"boolean": {"value": true}},
+             "operation": "eq",
+             "left": {"boolean": {"value": false}}}}}}}},
+       "dependsOn": [],
+       "comparisonLimit": 1000000,
+       "candidate":
+       {"operatorRelations": false,
+        "closeValues": false,
+        "bindingMode": "related"}},
+      "omittedSortSlots": {"indices": [], "count": 0},
+      "obligation": "branchFact"},
+     {"status": "internal",
+      "reason": null,
+      "query":
+      {"sorts": ["boolean"],
+       "productionLimit": 100000,
+       "priority": 5,
+       "premises":
+       [{"or":
+         {"right":
+          {"and":
+           {"right":
+            {"not":
+             {"argument":
+              {"eq":
+               {"right": {"integer": {"value": 0}},
+                "left":
+                {"measure":
+                 {"operation": "listLength",
+                  "argument": {"listValue": {"elements": []}}}}}}}},
+            "left":
+            {"not":
+             {"argument":
+              {"compare":
+               {"sort": "boolean",
+                "right": {"boolean": {"value": true}},
+                "operation": "eq",
+                "left": {"var": {"index": 0}}}}}}}},
+          "left":
+          {"and":
+           {"right":
+            {"eq":
+             {"right": {"integer": {"value": 0}},
+              "left":
+              {"measure":
+               {"operation": "listLength",
+                "argument": {"listValue": {"elements": []}}}}}},
+            "left":
+            {"compare":
+             {"sort": "boolean",
+              "right": {"boolean": {"value": true}},
+              "operation": "eq",
+              "left": {"var": {"index": 0}}}}}}}},
+        {"compare":
+         {"sort": "boolean",
+          "right": {"boolean": {"value": true}},
+          "operation": "eq",
+          "left": {"var": {"index": 0}}}}],
+       "path": [0, 2, 1, 1, 0, 0, 0],
+       "index": 1,
+       "goal":
+       {"or":
+        {"right":
+         {"and":
+          {"right":
+           {"not":
+            {"argument":
+             {"eq":
+              {"right": {"integer": {"value": 0}},
+               "left":
+               {"measure":
+                {"operation": "listLength",
+                 "argument": {"listValue": {"elements": []}}}}}}}},
+           "left":
+           {"not":
+            {"argument":
+             {"compare":
+              {"sort": "boolean",
+               "right": {"boolean": {"value": true}},
+               "operation": "eq",
+               "left": {"boolean": {"value": true}}}}}}}},
+         "left":
+         {"and":
+          {"right":
+           {"eq":
+            {"right": {"integer": {"value": 0}},
+             "left":
+             {"measure":
+              {"operation": "listLength",
+               "argument": {"listValue": {"elements": []}}}}}},
+           "left":
+           {"compare":
+            {"sort": "boolean",
+             "right": {"boolean": {"value": true}},
+             "operation": "eq",
+             "left": {"boolean": {"value": true}}}}}}}},
+       "dependsOn": [],
+       "comparisonLimit": 1000000,
+       "candidate":
+       {"operatorRelations": false,
+        "closeValues": true,
+        "bindingMode": "ordinary"}},
+      "omittedSortSlots": {"indices": [], "count": 0},
+      "obligation": "branchFact"},
+     {"status": "unused",
+      "reason": "answer did not enter the selected certificate table",
+      "query":
+      {"sorts": ["boolean"],
+       "productionLimit": 100000,
+       "priority": 5,
+       "premises":
+       [{"or":
+         {"right":
+          {"and":
+           {"right":
+            {"not":
+             {"argument":
+              {"eq":
+               {"right": {"integer": {"value": 0}},
+                "left":
+                {"measure":
+                 {"operation": "listLength",
+                  "argument": {"listValue": {"elements": []}}}}}}}},
+            "left":
+            {"not":
+             {"argument":
+              {"compare":
+               {"sort": "boolean",
+                "right": {"boolean": {"value": true}},
+                "operation": "eq",
+                "left": {"var": {"index": 0}}}}}}}},
+          "left":
+          {"and":
+           {"right":
+            {"eq":
+             {"right": {"integer": {"value": 0}},
+              "left":
+              {"measure":
+               {"operation": "listLength",
+                "argument": {"listValue": {"elements": []}}}}}},
+            "left":
+            {"compare":
+             {"sort": "boolean",
+              "right": {"boolean": {"value": true}},
+              "operation": "eq",
+              "left": {"var": {"index": 0}}}}}}}},
+        {"compare":
+         {"sort": "boolean",
+          "right": {"boolean": {"value": false}},
+          "operation": "eq",
+          "left": {"var": {"index": 0}}}}],
+       "path": [0, 2, 1, 1, 0, 0, 0],
+       "index": 2,
+       "goal":
+       {"or":
+        {"right":
+         {"and":
+          {"right":
+           {"not":
+            {"argument":
+             {"eq":
+              {"right": {"integer": {"value": 0}},
+               "left":
+               {"measure":
+                {"operation": "listLength",
+                 "argument": {"listValue": {"elements": []}}}}}}}},
+           "left":
+           {"not":
+            {"argument":
+             {"compare":
+              {"sort": "boolean",
+               "right": {"boolean": {"value": true}},
+               "operation": "eq",
+               "left": {"boolean": {"value": false}}}}}}}},
+         "left":
+         {"and":
+          {"right":
+           {"eq":
+            {"right": {"integer": {"value": 0}},
+             "left":
+             {"measure":
+              {"operation": "listLength",
+               "argument": {"listValue": {"elements": []}}}}}},
+           "left":
+           {"compare":
+            {"sort": "boolean",
+             "right": {"boolean": {"value": true}},
+             "operation": "eq",
+             "left": {"boolean": {"value": false}}}}}}}},
+       "dependsOn": [],
+       "comparisonLimit": 1000000,
+       "candidate":
+       {"operatorRelations": false,
+        "closeValues": true,
+        "bindingMode": "ordinary"}},
+      "omittedSortSlots": {"indices": [], "count": 0},
+      "obligation": "branchFact"}],
+    "nextRound": null,
+    "comparisonLimitExceeded": [],
+    "changes": [],
+    "basis":
+    {"stdlibSha256":
+     "60bf6b78f85a21a7af89139e5fbeedfecdb146bc49c19b40ebefb41d5292b915",
+     "proofSteps": {"value": 100000, "source": "--proof-steps"},
+     "proofMultiplier": 10,
+     "key":
+     {"name": null,
+      "kind": "program",
+      "input": "testdata/eval/list_functions.bnt",
+      "group": "golden"},
+     "entry":
+     {"variant": "normalized", "target": "fn:45", "mode": "definition"},
+     "corpusSha256":
+     "07e3be23e6bc5526a2ccf891081afbaa017615fc2ca0b18643474174fffec502",
+     "builtinsSha256":
+     "58997dd89a33830c730ba584376c1956e15af6536c7a97989b5bc9655d54478d"},
+    "aboveProductionLimit": []},
+   "nonUnitReplacements": 0,
+   "kind": "definition",
+   "input": "testdata/eval/list_functions.bnt",
+   "group": "golden",
+   "error": null,
+   "diagnosis": "classified",
+   "definition": "fn:45",
+   "check":
+   {"status": "accepted",
+    "reason": null,
+    "phase": "requiredCheck",
+    "location": null,
+    "code": null},
+   "category": "matched"},
+  {"unconvertiblePrims": [],
+   "tailMatchPaths": [],
+   "standardBody": true,
+   "nonUnitReplacements": 0,
+   "kind": "definition",
+   "input": "testdata/eval/list_functions.bnt",
+   "group": "golden",
+   "error": null,
+   "diagnosis": "classified",
+   "definition": "Benitoite.Option.map",
+   "check":
+   {"status": "accepted",
+    "reason": null,
+    "phase": "requiredCheck",
+    "location": null,
+    "code": null},
+   "category": "matched"},
+  {"unconvertiblePrims": [],
+   "tailMatchPaths": [],
+   "standardBody": true,
+   "nonUnitReplacements": 0,
+   "kind": "definition",
+   "input": "testdata/eval/list_functions.bnt",
+   "group": "golden",
+   "error": null,
+   "diagnosis": "classified",
+   "definition": "Benitoite.Option.unwrapOr",
+   "check":
+   {"status": "accepted",
+    "reason": null,
+    "phase": "requiredCheck",
+    "location": null,
+    "code": null},
+   "category": "matched"}],
+ "nonUnitReplacements": 0,
+ "nonTopRanges": 0,
+ "mismatchExamples": [],
+ "mismatchClasses":
+ {"requiresReview": 0, "leanFalseRejection": 0, "exporter": 0},
+ "inputs": 1,
+ "inputOutcomes":
+ [{"status": "checked",
+   "reasons": [],
+   "input": "testdata/eval/list_functions.bnt",
+   "group": "golden"}],
+ "inputKeys":
+ [{"input": "testdata/eval/list_functions.bnt", "group": "golden"}],
+ "implementations": 0,
+ "fullyCheckedInputs": 1,
+ "expectedTailMatch": [1, 0],
+ "excludedInputs": 0,
+ "elapsedNanos": 632381719,
+ "effectiveDefaultProofSteps": 100000,
+ "definitions": 3,
+ "counts":
+ {"tailMatchNormalized": 0,
+  "preparationFailure": 0,
+  "outOfScope": 0,
+  "mismatched": 0,
+  "matched": 3,
+  "lazyRestriction": 0}}

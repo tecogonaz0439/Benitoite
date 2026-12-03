@@ -1,0 +1,7 @@
+function main() -> Unit
+  bind g <- lambda(x: Integer{v | 0 < v}) -> Integer
+    return x
+  end lambda
+  bind fs: List[function(x: Integer) -> Integer] <- [g]
+  ()
+end function

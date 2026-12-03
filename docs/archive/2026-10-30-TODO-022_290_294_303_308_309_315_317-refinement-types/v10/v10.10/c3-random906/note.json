@@ -1,0 +1,607 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "scope": {
+    "input": {
+      "group": "random",
+      "input": "random-906.bnt"
+    },
+    "entry": {
+      "mode": "program",
+      "target": null,
+      "variant": "original"
+    },
+    "round": 1,
+    "document_id": 911,
+    "document_answers": 11,
+    "selected_answers": 6,
+    "path": [
+      0,
+      38,
+      1,
+      0,
+      0,
+      3
+    ],
+    "index": 0
+  },
+  "source_receipts": {
+    "index": {
+      "bytes": 5031227,
+      "sha256": "c57b6bc2f81dffe90928039395fc6d7ed6bf942d9e90bd9843c5eec897701372"
+    },
+    "differences_gzip": {
+      "bytes": 2704048,
+      "sha256": "cfccdef5af93b21f089909ddf3cc25c4af5cf33af1f3c9a4b8855f28f88988fe"
+    },
+    "reader_sha256": "9eab1f2ee2c3d7d978b10be50930ac734993d65d46a68d99395d7ce18b945c49",
+    "public_summary": {
+      "bytes": 3141,
+      "sha256": "8e6a7ce15e75ac3dbd7e9a38a6c3c4a01634ac9e6788fc8f2fa9474920ae8414"
+    },
+    "results_sha256": {
+      "old": "b3717d5461c77766e8c133e7da43280e82a390bf11015b97136e8d3a11510359",
+      "c3": "5e0fd6cbac983e270d10eeb50fda21c79332dd521f36e6cb56dc6d918a7e7099"
+    },
+    "plan_sha256": {
+      "old": "4e2f63f651b70a0cb1d30bd3e02a0061b710990debf7a808033b281eaef336fe",
+      "c3": "ed3674a6c83cc282667a44a6746a51e4badfb997f78c2cf190b17360ae3bb17f"
+    }
+  },
+  "shared_query_context": {
+    "premises": [
+      {
+        "eq": {
+          "right": {
+            "measure": {
+              "operation": "listLength",
+              "argument": {
+                "listValue": {
+                  "elements": [
+                    {
+                      "integer": {
+                        "value": -11
+                      }
+                    },
+                    {
+                      "integer": {
+                        "value": 21
+                      }
+                    },
+                    {
+                      "integer": {
+                        "value": 22
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "left": {
+            "var": {
+              "index": 0
+            }
+          }
+        }
+      },
+      {
+        "le": {
+          "right": {
+            "var": {
+              "index": 0
+            }
+          },
+          "left": {
+            "integer": {
+              "value": -9223372036854775808
+            }
+          }
+        }
+      },
+      {
+        "le": {
+          "right": {
+            "integer": {
+              "value": 9223372036854775807
+            }
+          },
+          "left": {
+            "var": {
+              "index": 0
+            }
+          }
+        }
+      }
+    ],
+    "goal": {
+      "eq": {
+        "right": {
+          "measure": {
+            "operation": "listLength",
+            "argument": {
+              "listValue": {
+                "elements": [
+                  {
+                    "integer": {
+                      "value": -15
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "left": {
+          "var": {
+            "index": 0
+          }
+        }
+      }
+    },
+    "sorts": [
+      "integer"
+    ],
+    "productionLimit": 100000,
+    "comparisonLimit": 1000000
+  },
+  "shared_context_canonical": {
+    "bytes": 613,
+    "sha256": "a4f7f93b57cc1e0da0b1d2d6ff190c8f4c8e6704ff152a1d140d5d73cd04e112"
+  },
+  "shared_context_field_fingerprints": {
+    "premises": {
+      "bytes": 373,
+      "sha256": "2586ccf5f46c95eba01a14977e40fff1af3bf4b647a154bed934ae4610783da7"
+    },
+    "goal": {
+      "bytes": 148,
+      "sha256": "aed97f765587114139adbd0762980c2c3ea6660d69f06b6221c88703034175a5"
+    },
+    "sorts": {
+      "bytes": 11,
+      "sha256": "bca995ecf9a2e293f8fc65c6590e70d82ae15b0e352b57ba9866349c4db0a5dc"
+    },
+    "productionLimit": {
+      "bytes": 6,
+      "sha256": "3bb78535cc9555ff19fe3556aaa41c78a0a45c64d49ba2bc564507648a8e77a1"
+    },
+    "comparisonLimit": {
+      "bytes": 7,
+      "sha256": "6cce36d9f8a9e151b100234af75cca89d55bcb94c153f51847debdf1f39cae45"
+    }
+  },
+  "shared_response_fingerprints": {
+    "actions": {
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "certificate": {
+      "bytes": 4,
+      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    }
+  },
+  "basis_field_comparison": {
+    "builtinsSha256": {
+      "equal": false,
+      "old": "14d229934ee96cae2349cd9579b0b41448e7974436e18e34a13b2aea931c2196",
+      "c3": "35d80046617da1f55bf58fd1971e7258ec1298a74f29fccf594811bde54e5559"
+    },
+    "corpusSha256": {
+      "equal": false,
+      "old": "38032cc3df08056bcf9eb7f7cba776e14ec4d1acd2f6dc59fc218ea78be6c41c",
+      "c3": "1ee2de414fbf27f593a1d0c6d8d5485d6286d1537ec10d5ff78a3dd16a69b430"
+    },
+    "entry": {
+      "equal": true,
+      "old": {
+        "variant": "original",
+        "target": null,
+        "mode": "program"
+      },
+      "c3": {
+        "variant": "original",
+        "target": null,
+        "mode": "program"
+      }
+    },
+    "key": {
+      "equal": true,
+      "old": {
+        "name": null,
+        "kind": "program",
+        "input": "random-906.bnt",
+        "group": "random"
+      },
+      "c3": {
+        "name": null,
+        "kind": "program",
+        "input": "random-906.bnt",
+        "group": "random"
+      }
+    },
+    "proofMultiplier": {
+      "equal": true,
+      "old": 10,
+      "c3": 10
+    },
+    "proofSteps": {
+      "equal": true,
+      "old": {
+        "value": 100000,
+        "source": "--proof-steps"
+      },
+      "c3": {
+        "value": 100000,
+        "source": "--proof-steps"
+      }
+    },
+    "stdlibSha256": {
+      "equal": false,
+      "old": "04b77a55334dc280e69bf8f59acf08a63380b020873d62106b9277cb01081c7c",
+      "c3": "53986ac82f630aacabd1a530ceea6ca4144db5c771116b9ab185a98297867d8e"
+    }
+  },
+  "original_documents": {
+    "old": {
+      "root_role": "old merged",
+      "part": {
+        "id": "surface-all-0054",
+        "machine": "mpgz690edgew",
+        "path": "surface-all-0054/part.json",
+        "bytes": 4764253,
+        "sha256": "79e5a8feb85851f525d6dc231905b73d86f5bb622aadb9af432bc87dccb160f0"
+      },
+      "queries": {
+        "path": "input-0004/program/queries-0/queries.json",
+        "bytes": 16767,
+        "sha256": "6593511808927aa074fba0d78ef3d55bf75d1f9cf11aa95b7f3453f5bf39a8d1"
+      },
+      "responses": {
+        "path": "input-0004/program/response-0-0.json",
+        "bytes": 857121,
+        "sha256": "7d5564052cd78445986908953de3d87ddf95bce7ad96d131712379d384d746eb"
+      },
+      "basis": {
+        "stdlibSha256": "04b77a55334dc280e69bf8f59acf08a63380b020873d62106b9277cb01081c7c",
+        "proofSteps": {
+          "value": 100000,
+          "source": "--proof-steps"
+        },
+        "proofMultiplier": 10,
+        "key": {
+          "name": null,
+          "kind": "program",
+          "input": "random-906.bnt",
+          "group": "random"
+        },
+        "entry": {
+          "variant": "original",
+          "target": null,
+          "mode": "program"
+        },
+        "corpusSha256": "38032cc3df08056bcf9eb7f7cba776e14ec4d1acd2f6dc59fc218ea78be6c41c",
+        "builtinsSha256": "14d229934ee96cae2349cd9579b0b41448e7974436e18e34a13b2aea931c2196"
+      },
+      "originals_verified_by_fixed_remote_reader": true,
+      "locally_rehashed_query": false,
+      "locally_rehashed_response": false
+    },
+    "c3": {
+      "root_role": "C3 merged",
+      "part": {
+        "id": "surface-all-0064",
+        "machine": "mpgz690edgew",
+        "path": "surface-all-0064/part.json",
+        "bytes": 2462142,
+        "sha256": "7cb027f52ccff12a9a73ed66915747c2319b68608efc0f50fb4de429ec2ecdf3"
+      },
+      "queries": {
+        "path": "input-0006/program/queries-0/queries.json",
+        "bytes": 16767,
+        "sha256": "a009003bf279402ac7eb8ec9fdfc3e9cbeccbaf0887d0ad2f8599c4fd42f4fb6"
+      },
+      "responses": {
+        "path": "input-0006/program/response-0-0.json",
+        "bytes": 857177,
+        "sha256": "23d104e5f14c0dfc19c3b94dbf43e4e15735fb15d5ad18a68880f2976b4e9b02"
+      },
+      "basis": {
+        "stdlibSha256": "53986ac82f630aacabd1a530ceea6ca4144db5c771116b9ab185a98297867d8e",
+        "proofSteps": {
+          "value": 100000,
+          "source": "--proof-steps"
+        },
+        "proofMultiplier": 10,
+        "key": {
+          "name": null,
+          "kind": "program",
+          "input": "random-906.bnt",
+          "group": "random"
+        },
+        "entry": {
+          "variant": "original",
+          "target": null,
+          "mode": "program"
+        },
+        "corpusSha256": "1ee2de414fbf27f593a1d0c6d8d5485d6286d1537ec10d5ff78a3dd16a69b430",
+        "builtinsSha256": "35d80046617da1f55bf58fd1971e7258ec1298a74f29fccf594811bde54e5559"
+      },
+      "originals_verified_by_fixed_remote_reader": true,
+      "locally_rehashed_query": true,
+      "locally_rehashed_response": false
+    }
+  },
+  "candidates": [
+    {
+      "candidate_label": "bindingMode=related, closeValues=true, operatorRelations=true",
+      "candidate": {
+        "operatorRelations": true,
+        "closeValues": true,
+        "bindingMode": "related"
+      },
+      "query_index_0based": 5,
+      "response_indices_0based": {
+        "old": 5,
+        "c3": 5
+      },
+      "difference_line_1based": 6296,
+      "status": "unsupported",
+      "reason": "UnsupportedKey",
+      "certificate": null,
+      "actions": [],
+      "usedOperations": {
+        "old": 8307,
+        "c3": 29629
+      },
+      "delta": {
+        "actions": 0,
+        "usedOperations": 21322
+      },
+      "query_row_canonical": {
+        "bytes": 755,
+        "sha256": "321fc1a555c34a8562e2c615730ff4f306068ccdf272914ed67b61755eb81923"
+      },
+      "response_row_canonical": {
+        "old": {
+          "bytes": 218,
+          "sha256": "cc8a04b949aae87410a7ec0c30ac2601e12343d703ae9106e0db2fdb1c89690a"
+        },
+        "c3": {
+          "bytes": 219,
+          "sha256": "54fcbfdb64b9ea02e94eca573e380ca4a4858d8c89831df3b5e173f488cfb5ec"
+        }
+      }
+    },
+    {
+      "candidate_label": "bindingMode=related, closeValues=false, operatorRelations=true",
+      "candidate": {
+        "operatorRelations": true,
+        "closeValues": false,
+        "bindingMode": "related"
+      },
+      "query_index_0based": 6,
+      "response_indices_0based": {
+        "old": 6,
+        "c3": 6
+      },
+      "difference_line_1based": 6294,
+      "status": "unsupported",
+      "reason": "UnsupportedKey",
+      "certificate": null,
+      "actions": [],
+      "usedOperations": {
+        "old": 8307,
+        "c3": 29629
+      },
+      "delta": {
+        "actions": 0,
+        "usedOperations": 21322
+      },
+      "query_row_canonical": {
+        "bytes": 756,
+        "sha256": "55d42e950b22602fbd7819f34ef43cbf084318d859098f64c2954903b58ef522"
+      },
+      "response_row_canonical": {
+        "old": {
+          "bytes": 219,
+          "sha256": "b5683dbd15a54e45b2ba1cc2d17a3a1090549dbd3276f21e6a8dffe187e73692"
+        },
+        "c3": {
+          "bytes": 220,
+          "sha256": "e0418dd2a3c5ed602bb8b5ac63f340ee2a6d0f11c57ec39f95d46584317e4984"
+        }
+      }
+    },
+    {
+      "candidate_label": "bindingMode=ordinary, closeValues=true, operatorRelations=true",
+      "candidate": {
+        "operatorRelations": true,
+        "closeValues": true,
+        "bindingMode": "ordinary"
+      },
+      "query_index_0based": 7,
+      "response_indices_0based": {
+        "old": 7,
+        "c3": 7
+      },
+      "difference_line_1based": 6292,
+      "status": "unsupported",
+      "reason": "UnsupportedKey",
+      "certificate": null,
+      "actions": [],
+      "usedOperations": {
+        "old": 8307,
+        "c3": 29629
+      },
+      "delta": {
+        "actions": 0,
+        "usedOperations": 21322
+      },
+      "query_row_canonical": {
+        "bytes": 756,
+        "sha256": "9ac5cd8e90d25c5867e8d2d9e8b9ce98f35e5aba3067f5e0a437889f849b21b9"
+      },
+      "response_row_canonical": {
+        "old": {
+          "bytes": 219,
+          "sha256": "a14c8c78b43ef31f9b3df6421b7405a6187f0ec7531f4cda1489f656368ddeaf"
+        },
+        "c3": {
+          "bytes": 220,
+          "sha256": "f9b2b91b9726928aff8d677762b5a16334e2bb5cdb3a8cc3e906032f94826204"
+        }
+      }
+    },
+    {
+      "candidate_label": "bindingMode=related, closeValues=true, operatorRelations=false",
+      "candidate": {
+        "operatorRelations": false,
+        "closeValues": true,
+        "bindingMode": "related"
+      },
+      "query_index_0based": 8,
+      "response_indices_0based": {
+        "old": 8,
+        "c3": 8
+      },
+      "difference_line_1based": 6295,
+      "status": "unsupported",
+      "reason": "UnsupportedKey",
+      "certificate": null,
+      "actions": [],
+      "usedOperations": {
+        "old": 8307,
+        "c3": 29629
+      },
+      "delta": {
+        "actions": 0,
+        "usedOperations": 21322
+      },
+      "query_row_canonical": {
+        "bytes": 756,
+        "sha256": "f936b401d8776295da8693765eaa8195ec9b0be48b31172a2009ec4e0e5a7e2d"
+      },
+      "response_row_canonical": {
+        "old": {
+          "bytes": 219,
+          "sha256": "9121d59699dc7573a43a4916d4ac66b33de53f74d384eb5d7f338420ea3994ab"
+        },
+        "c3": {
+          "bytes": 220,
+          "sha256": "81b01ad3bc38813eaba66d69707c5878c5c191c470cf545eb4a4b8965e96f0b9"
+        }
+      }
+    },
+    {
+      "candidate_label": "bindingMode=related, closeValues=false, operatorRelations=false",
+      "candidate": {
+        "operatorRelations": false,
+        "closeValues": false,
+        "bindingMode": "related"
+      },
+      "query_index_0based": 9,
+      "response_indices_0based": {
+        "old": 9,
+        "c3": 9
+      },
+      "difference_line_1based": 6293,
+      "status": "unsupported",
+      "reason": "UnsupportedKey",
+      "certificate": null,
+      "actions": [],
+      "usedOperations": {
+        "old": 8307,
+        "c3": 29629
+      },
+      "delta": {
+        "actions": 0,
+        "usedOperations": 21322
+      },
+      "query_row_canonical": {
+        "bytes": 757,
+        "sha256": "fac32cbf0ccb72222d134098151ef96cfcf0a895030070bdadbcb1a66a8981f2"
+      },
+      "response_row_canonical": {
+        "old": {
+          "bytes": 220,
+          "sha256": "69185a590f6d0d519056b8a0e986423b20b6038cde5ef30a92f266cab9c38dc4"
+        },
+        "c3": {
+          "bytes": 221,
+          "sha256": "f8fa164f7f66c6765bf2a8469fb9d69c5bc44e95495dd0b6b07e23601ab4d3c5"
+        }
+      }
+    },
+    {
+      "candidate_label": "bindingMode=ordinary, closeValues=true, operatorRelations=false",
+      "candidate": {
+        "operatorRelations": false,
+        "closeValues": true,
+        "bindingMode": "ordinary"
+      },
+      "query_index_0based": 10,
+      "response_indices_0based": {
+        "old": 10,
+        "c3": 10
+      },
+      "difference_line_1based": 6291,
+      "status": "unsupported",
+      "reason": "UnsupportedKey",
+      "certificate": null,
+      "actions": [],
+      "usedOperations": {
+        "old": 8307,
+        "c3": 29629
+      },
+      "delta": {
+        "actions": 0,
+        "usedOperations": 21322
+      },
+      "query_row_canonical": {
+        "bytes": 757,
+        "sha256": "8b0ed6b5ee3dc7f856b3155eb690ba8e7d434a71074e29b873a4fe128adf82fd"
+      },
+      "response_row_canonical": {
+        "old": {
+          "bytes": 220,
+          "sha256": "62fd4811a461fa912fa9e8cf9fd00f0315806db22ab5b003677e82b8897395c6"
+        },
+        "c3": {
+          "bytes": 221,
+          "sha256": "61019c6bec772be89d43f123a233a1a783d3450d93fe02210feae04b90593c9e"
+        }
+      }
+    }
+  ],
+  "six_usedOperations_delta": 127932,
+  "all_remaining_common_usedOperations_delta": 141146,
+  "comparisons": {
+    "six_identity_and_context_equal": true,
+    "all_11_query_row_canonical_fingerprints_equal": true,
+    "six_status_reason_certificate_equal": true,
+    "six_actual_actions_equal_and_empty": true,
+    "query_whole_document_hash_equal": false,
+    "response_whole_document_hash_equal": false,
+    "basis_changed_fields": [
+      "builtinsSha256",
+      "corpusSha256",
+      "stdlibSha256"
+    ]
+  },
+  "directly_supported": [
+    "同じ6候補・identity/contextへの応答で、両版ともunsupported/UnsupportedKey、証明書null、actions空である。",
+    "この6回答のusedOperationsは各8307から29629へ増え、計127932増えた。",
+    "前提のASTはv0を[-11,21,22]のlistLengthと等置し、64bit整数の上下限を含む。目標のASTはv0を[-15]のlistLengthと等置する。",
+    "unsupportedは原応答の判定であり、provedやunprovedへ読み替えない。空actionsから操作計数0とは判断しない。"
+  ],
+  "unproven": [
+    "UnsupportedKeyを返すまでの内部処理のどこで21322増えたかは、空のactionsと終了応答から特定できない。",
+    "query contextの一致だけでcorpus/builtins/stdlib全体や両処理の内部経路の一致は証明しない。",
+    "この記録はsolverの反証や成功証明、時間・RSS・性能差を追加で実測したものではない。",
+    "旧queryおよび両responseの全原本文は本メモで再回収・ローカル再hashしていない。固定readerの原SHA照合済み受領票に依拠し、C3queryだけローカル原本文を独立に再hashした。"
+  ],
+  "product_execution": false,
+  "ssh": false,
+  "P_modified": false,
+  "git_writes": false
+}

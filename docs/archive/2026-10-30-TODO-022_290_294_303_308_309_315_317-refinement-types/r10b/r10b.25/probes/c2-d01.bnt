@@ -1,0 +1,9 @@
+data Sink[T]
+    Sink(function(x: T) -> Unit)
+end data
+function f(g: function(x: Integer{v | 0 < v}) -> Unit) -> Sink[Integer]
+  return Sink.Sink(g)
+end function
+function main() -> Unit
+  ()
+end function

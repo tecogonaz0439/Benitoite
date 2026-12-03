@@ -24,13 +24,27 @@ fn run_script(source: &str) {
     );
     assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
     let core = pipeline::desugar_checked(checked.program.as_ref().unwrap()).unwrap();
-    let program = pipeline::compile(&core, checked.sources).unwrap();
+    let program = pipeline::compile(
+        &core,
+        checked.sources,
+        &checked.program.as_ref().unwrap().types.narrowed,
+    )
+    .unwrap();
     for mode in [ExecMode::Direct, ExecMode::Request] {
         let script = ScheduleHandle::new([], false);
         let result = run::run_program(
             &program,
             RunEnv {
                 input: RunInput {
+                    path_env: benitoite::types::scope::expr::PathEnv::new(
+                        benitoite::types::scope::Path::parse("/scripts").unwrap(),
+                        benitoite::types::scope::Path::parse("/work").unwrap(),
+                        Some(benitoite::types::scope::Path::parse("/home").unwrap()),
+                        None,
+                        None,
+                        None,
+                    )
+                    .unwrap(),
                     arguments: vec![],
                     working_directory: "/".into(),
                     script_directory: "/".into(),
@@ -271,4 +285,267 @@ function main() -> Result[Unit, String]
 end function
 "#,
     );
+}
+
+// 関門: 通常の decode、欄の宣言順、全体の篩の順と ConversionError の四欄を守る。
+// 従来の Codec の試験には欄の依存も別名の篩もなく、型検査だけでは実行の順は分からない。
+#[test]
+fn refined_record_decode_checks_in_order() {
+    let decoder = r#"
+import Benitoite.Unofficial.Json
+import Benitoite.Unofficial.Json.Codec
+import Benitoite.Unofficial.Refinement
+record Span
+  low: Integer{l | 0 <= l}
+  high: Integer{h | low <= h}
+end record
+type Window = Span{s | Span.high(s) - Span.low(s) <= 10}
+record SpanRaw
+  low: Integer
+  high: Integer
+end record
+function decodeSpanRaw(value: Json.Value) -> Result[SpanRaw, Codec.ConversionError]
+  bind members <- try Codec.decodeObject(value)
+  bind low <- try Codec.decodeField(members: members, key: "low", decode: Codec.decodeInteger, decodeMissing: Codec.missing)
+  bind high <- try Codec.decodeField(members: members, key: "high", decode: Codec.decodeInteger, decodeMissing: Codec.missing)
+  bind _ <- try Codec.rejectExtra(members: members, keys: ["low", "high"])
+  return Result.Ok(SpanRaw(low: low, high: high))
+end function
+// match の枝の合流で成功側の型引数の篩を失わないよう、失敗側の結果型も固定する。
+function windowError(error: Codec.ConversionError) -> Result[Window, Codec.ConversionError]
+  return Result.Error(error)
+end function
+function decodeWindow(value: Json.Value) -> Result[Window, Codec.ConversionError]
+  bind raw <- decodeSpanRaw(value)
+  return match raw with
+    case Result.Error(error) -> windowError(error)
+    case Result.Ok(r) ->
+      bind lowResult: Result[Integer{l | 0 <= l}, Refinement.CheckError] <- Refinement.check(value: SpanRaw.low(r))
+      match lowResult with
+        case Result.Error(error) -> windowError(Codec.ConversionError(path: [Codec.PathPart.Field("low")], expected: Refinement.CheckError.expected(error), found: "integer", reason: "refinement not satisfied"))
+        case Result.Ok(checkedLow) ->
+          // 後の欄の述語を読む時点で、前の欄の型を確定させる。
+          bind a: Integer{l | 0 <= l} <- checkedLow
+          bind highResult: Result[Integer{h | a <= h}, Refinement.CheckError] <- Refinement.check(value: SpanRaw.high(r))
+          match highResult with
+            case Result.Error(error) -> windowError(Codec.ConversionError(path: [Codec.PathPart.Field("high")], expected: Refinement.CheckError.expected(error), found: "integer", reason: "refinement not satisfied"))
+            case Result.Ok(b) ->
+              bind span <- Span(low: a, high: b)
+              bind wholeResult: Result[Window, Refinement.CheckError] <- Refinement.check(value: span)
+              match wholeResult with
+                case Result.Error(error) -> windowError(Codec.ConversionError(path: [], expected: Refinement.CheckError.expected(error), found: Codec.kind(value), reason: "refinement not satisfied"))
+                case Result.Ok(window) -> Result.Ok(window)
+              end match
+          end match
+      end match
+  end match
+end function
+"#;
+    let rows = [
+        // Lean: StandardDecode.checksBody の successful、decodeThen_firstReturn。
+        (
+            "valid",
+            r#"{"low":0,"high":3}"#,
+            "Result.Ok(Span(low: 0, high: 3))",
+        ),
+        // Lean: StandardDecode.checksBody の errorReturn 0（両欄が違反しても先の欄）。
+        (
+            "low",
+            r#"{"low":-1,"high":-2}"#,
+            r#"Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("low")], expected: "Integer{l | 0 <= l}", found: "integer", reason: "refinement not satisfied"))"#,
+        ),
+        // Lean: StandardDecode.checksBody の errorReturn 1。a の捕捉を要する依存の篩。
+        // 期待型は診断と同じく、捕捉した局所を束縛の名前 a で示す。
+        (
+            "high",
+            r#"{"low":5,"high":3}"#,
+            r#"Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("high")], expected: "Integer{h | a <= h}", found: "integer", reason: "refinement not satisfied"))"#,
+        ),
+        // Lean: StandardDecode.checksBody の errorReturn 2（欄を通った後の全体）。
+        // 差は述語の項で加算と負号に写るが、診断と同じく減算として表示する。
+        (
+            "whole",
+            r#"{"low":0,"high":11}"#,
+            r#"Result.Error(Codec.ConversionError(path: [], expected: "Span{s | Span.high(s) - Span.low(s) <= 10}", found: "object", reason: "refinement not satisfied"))"#,
+        ),
+        // Lean: StandardDecode.decodeThen_firstReturn・postprocessBody の errorArm。
+        (
+            "kind",
+            r#"{"low":"secret-input","high":3}"#,
+            r#"Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("low")], expected: "integer", found: "string", reason: "wrong JSON kind"))"#,
+        ),
+        // Lean: StandardDecode.decodeThen_firstReturn・postprocessBody の errorArm。
+        // rejectExtra まで終えた通常の decode の失敗が、low の篩より先である。
+        (
+            "extra",
+            r#"{"low":-1,"high":3,"extra":null}"#,
+            r#"Result.Error(Codec.ConversionError(path: [Codec.PathPart.Key("extra")], expected: "known field", found: "extra key", reason: "unexpected object key"))"#,
+        ),
+    ];
+    for (label, json, expected) in rows {
+        // JSON のエスケープを Rust の文字列リテラルと同じ形で渡す。
+        let source = format!(
+            r#"{decoder}
+function main() -> Result[Unit, String]
+  bind value <- try Json.parse({json:?}) |> Result.mapError(r: _, f: lambda(error) return Json.ParseError.message(error) end lambda)
+  if decodeWindow(value) <> {expected} then
+    return Result.Error("{label}")
+  end if
+  return Result.Ok(())
+end function
+"#
+        );
+        run_script(&source);
+    }
+}
+
+// 関門: 生成した decode が欄を宣言順に検査し、最初の違反の四欄を返す。
+// 手書きの decoder の試験と分け、実際の生成物と二つの実行方式をつなぐ。
+#[test]
+fn refined_decode_rejects_first_failing_field() {
+    let fixture = include_str!("../../../tools/derive/examples/Bounded.bnt");
+    let entry = "function main() -> Unit\n  ()\nend function";
+    assert_eq!(fixture.matches(entry).count(), 1);
+    let mut checks = String::new();
+    // expected は診断と同じ型の表示であり、連言を中置の and、文字数を String.characterCount で示す。
+    for (index, (label, json, field, expected, found)) in [
+        // Lean: StandardDecode.checksBody の errorReturn 0・first_failure_steps。
+        // 全欄が違反しても、入力で最後に書いた count が宣言順で最初である。
+        (
+            "count below minimum, all fields invalid",
+            r#"{"label":"x","items":[],"count":2}"#,
+            "count",
+            "Integer{n | 3 <= n and n <= 12}",
+            "integer",
+        ),
+        // Lean: StandardDecode.checksBody の errorReturn 0。
+        (
+            "count above maximum",
+            r#"{"count":13,"items":[1,2],"label":"ok"}"#,
+            "count",
+            "Integer{n | 3 <= n and n <= 12}",
+            "integer",
+        ),
+        // Lean: StandardDecode.checksBody の errorReturn 1・second_failure_steps。
+        (
+            "items below minimum, label also invalid",
+            r#"{"label":"x","items":[1],"count":3}"#,
+            "items",
+            "List[Integer]{xs | 2 <= List.length(xs) and List.length(xs) <= 3}",
+            "array",
+        ),
+        // Lean: StandardDecode.checksBody の宣言順の検査（第2欄）。
+        (
+            "items above maximum",
+            r#"{"count":12,"items":[1,2,3,4],"label":"ok"}"#,
+            "items",
+            "List[Integer]{xs | 2 <= List.length(xs) and List.length(xs) <= 3}",
+            "array",
+        ),
+        // Lean: StandardDecode.checksBody の宣言順の検査を第3欄へ適用する。
+        // バイト数は4でも文字数は1なので、下限2を満たさない。
+        (
+            "label below character minimum",
+            r#"{"count":3,"items":[1,2],"label":"😀"}"#,
+            "label",
+            "String{s | 2 <= String.characterCount(s) and String.characterCount(s) <= 3}",
+            "string",
+        ),
+        // Lean: StandardDecode.checksBody の宣言順の検査を第3欄へ適用する。
+        (
+            "label above character maximum",
+            r#"{"count":3,"items":[1,2],"label":"é😀ab"}"#,
+            "label",
+            "String{s | 2 <= String.characterCount(s) and String.characterCount(s) <= 3}",
+            "string",
+        ),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        checks.push_str(&format!(
+            r#"
+  bind document{index} <- try Json.parse({json:?}) |> Result.mapError(r: _, f: lambda(error) return Json.ParseError.message(error) end lambda)
+  if decodeSample(document{index}) <> Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field({field:?})], expected: {expected:?}, found: {found:?}, reason: "refinement not satisfied")) then
+    return Result.Error({label:?})
+  end if
+"#
+        ));
+    }
+    // Lean: StandardDecode.checksBody の successful・successful_steps。
+    // 両端が成功する対照を同じ decode に通し、常に Error を返す退行を捕まえる。
+    let main = format!(
+        r#"
+function main() -> Result[Unit, String]
+  if not List.all(xs: ["{{\"count\":3,\"items\":[1,2],\"label\":\"é😀\"}}", "{{\"count\":12,\"items\":[1,2,3],\"label\":\"é😀a\"}}"], p: lambda(value)
+    return match Json.parse(value) with
+      case Result.Error(_) -> false
+      case Result.Ok(document) -> Result.andThen(r: decodeSample(document), f: encodeSample) = Result.Ok(document)
+    end match
+  end lambda) then
+    return Result.Error("valid refined boundaries rejected")
+  end if
+{checks}
+  return Result.Ok(())
+end function
+"#
+    );
+    run_script(&fixture.replace(entry, &main));
+}
+
+// 関門: check の期待型を元の値の事実へ戻さず、Ok の値だけで利用できる（設計書 02-05「Typing and planning explicit refinement checks」）。
+#[test]
+fn refinement_check_does_not_refine_source_before_match() {
+    let rows = [
+        // Lean: RefinementCheck.signature の入力 T は Integer のまま。検査を通った Ok の値だけが篩を持つ。
+        (
+            "source before match",
+            "need(value: x)",
+            Some(benitoite::diag::DiagCode::E0474),
+        ),
+        // Lean: RefinementCheck.signature の結果 U が Ok の値の型になる（同じ表の行4）。
+        (
+            "checked value",
+            "match r with\n    case Result.Ok(y) -> need(value: y)\n    case Result.Error(_) -> ()\n  end match",
+            None,
+        ),
+    ];
+    for (label, use_value, expected) in rows {
+        let source = format!(
+            r#"
+import Benitoite.Unofficial.Refinement
+function need(value: Integer{{v | 0 <= v}}) -> Unit
+  ()
+end function
+function sample(x: Integer) -> Unit
+  bind r: Result[Integer{{v | 0 <= v}}, Refinement.CheckError] <- Refinement.check(value: x)
+  {use_value}
+end function
+"#
+        );
+        let checked = pipeline::check_text(
+            "p3.bnt",
+            source.as_bytes(),
+            CheckOptions {
+                require_main: false,
+                deny_warnings: false,
+            },
+        );
+        let errors: Vec<_> = checked
+            .diagnostics
+            .iter()
+            .filter(|d| d.is_error())
+            .collect();
+        match expected {
+            Some(code) => {
+                assert!(!errors.is_empty(), "{label}: {:?}", checked.diagnostics);
+                assert!(
+                    errors.iter().all(|d| d.code == Some(code)),
+                    "{label}: {:?}",
+                    checked.diagnostics
+                );
+            }
+            None => assert!(errors.is_empty(), "{label}: {:?}", checked.diagnostics),
+        }
+    }
 }

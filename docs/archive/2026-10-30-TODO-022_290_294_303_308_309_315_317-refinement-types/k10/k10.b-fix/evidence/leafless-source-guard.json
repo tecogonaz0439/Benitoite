@@ -1,0 +1,254 @@
+{
+  "counts": {
+    "a-golden.v4": 0,
+    "a-golden-extras": 0,
+    "a-more-exact.v2": 2,
+    "a-generated-0.v4": 0,
+    "a-generated-125.v4": 0,
+    "a-generated-250.v4": 0,
+    "a-generated-375.v4": 0,
+    "a-generated-500.v4": 0,
+    "a-generated-625.v4": 0,
+    "a-generated-750.v4": 0,
+    "a-generated-875.v4": 0,
+    "retake": 0
+  },
+  "total": 2,
+  "examples": [
+    {
+      "key": "mixed-lambda-plain-counterpart",
+      "group": "entry-acceptance",
+      "owner": 46,
+      "obligation": 3,
+      "kind": "CallArg { index: 1 }",
+      "span": [
+        0,
+        265,
+        271
+      ],
+      "from": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(0)) })",
+      "value": null,
+      "status": "unconfirmed",
+      "reason": "leafless from matches a created relation type without a located source",
+      "body": "main",
+      "outcome": {
+        "accepted": true,
+        "from": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(0)) })",
+        "kind": "CallArg { index: 1 }",
+        "leaves": null,
+        "number": 3,
+        "owner": 46,
+        "recordedContext": [],
+        "span": [
+          0,
+          265,
+          271
+        ],
+        "to": "Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))",
+        "value": null
+      },
+      "acceptedAttempt": null,
+      "created": [
+        {
+          "base": "Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))",
+          "call": 48,
+          "event": "slot",
+          "index": 0,
+          "kind": "CallArg { index: 1 }",
+          "predicate": "Eq(Var(Bound(0)), Integer(0))",
+          "span": [
+            0,
+            314,
+            315
+          ],
+          "term": "Integer(0)",
+          "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(0)) })"
+        }
+      ]
+    },
+    {
+      "key": "mixed-lambda-refined",
+      "group": "entry-acceptance",
+      "owner": 46,
+      "obligation": 3,
+      "kind": "CallArg { index: 1 }",
+      "span": [
+        0,
+        266,
+        273
+      ],
+      "from": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(0)) })",
+      "value": null,
+      "status": "unconfirmed",
+      "reason": "leafless from matches a created relation type without a located source",
+      "body": "main",
+      "outcome": {
+        "accepted": true,
+        "from": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(0)) })",
+        "kind": "CallArg { index: 1 }",
+        "leaves": null,
+        "number": 3,
+        "owner": 46,
+        "recordedContext": [],
+        "span": [
+          0,
+          266,
+          273
+        ],
+        "to": "Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))",
+        "value": null
+      },
+      "acceptedAttempt": null,
+      "created": [
+        {
+          "base": "Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))",
+          "call": 43,
+          "event": "slot",
+          "index": 0,
+          "kind": "CallArg { index: 1 }",
+          "predicate": "Eq(Var(Bound(0)), Integer(0))",
+          "span": [
+            0,
+            296,
+            297
+          ],
+          "term": "Integer(0)",
+          "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(0)) })"
+        }
+      ]
+    }
+  ],
+  "withAcceptance": {
+    "manifest": {
+      "bytes": 35036653,
+      "sha256": "cb48b29147180d17835ae3063ccc05f490405263c887ac5b0c418a5a77703333"
+    },
+    "counts": {
+      "inputs": 2071,
+      "accepted": 2,
+      "unconfirmed": 0
+    },
+    "records": [
+      {
+        "group": "entry-acceptance",
+        "key": "mixed-lambda-plain-counterpart",
+        "owner": 46,
+        "obligation": 3,
+        "kind": "CallArg { index: 1 }",
+        "span": [
+          0,
+          265,
+          271
+        ],
+        "from": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(0)) })",
+        "value": null,
+        "to": "Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))",
+        "status": "notRebuiltLeanAccepted",
+        "leanEvidence": [
+          {
+            "owner": "main",
+            "declaration": [
+              0,
+              240,
+              244
+            ],
+            "formalName": "fn:46",
+            "group": "entry-acceptance",
+            "key": "mixed-lambda-plain-counterpart",
+            "sourceSha256": "bc647888565950f0561f669a61137cca902f1de6cc30054044a93ad052090465",
+            "exchangeSha256": [
+              "473e994f46f77d60898b9a3950ddf323a45011da67f74a24f8adb6b710046681",
+              "de1a1640e78b7322f1378182b080c6d25a53e935fa6b084ebd2f5bce0beb7795",
+              "80f8f22fc4b3dbdb8376f122731f5c2d8f4206c8bf2e73b20d7078c89aa5e50d"
+            ],
+            "preparedExchangeSha256": [
+              "ed1e74f53c95d0bc629a7a14206857fce405c7b8c12d629df55c7ccabf1f442a",
+              "a9798200cce189718e4f82880e4c0d6bc4c618675b2f6ef1bf15badb8fcce2dd",
+              "62c159af380fa77b9c71acce3a9f64f32bb94447b316a3000b47321e01dc5e3a"
+            ],
+            "reports": {
+              "summary": {
+                "path": "0250/attempt-0000/surface/proof-report.json",
+                "sha256": "d7e1712409547d2abf9b2b04e8d7bc517e4fd42c6605503f3109250d7e1167af"
+              },
+              "preparedCorpus": {
+                "path": "0250/attempt-0000/surface/input-0000/exchange/corpus.json",
+                "sha256": "ed1e74f53c95d0bc629a7a14206857fce405c7b8c12d629df55c7ccabf1f442a"
+              },
+              "program": {
+                "path": "0250/attempt-0000/surface/input-0000/program/report-1.json",
+                "sha256": "d5e6948f72b0689be54237372f386f390a9e2c3b0f0f0ed3b572a8b781be3d8c"
+              },
+              "batch": {
+                "path": "0250/attempt-0000/surface/input-0000/batch/report-0.json",
+                "sha256": "8e770f7e81bb63863a4e48549c6511183eae50983cec2dd04d83e88109a6a394"
+              }
+            },
+            "entry": "surfaceCheck+surfaceCheckAll"
+          }
+        ],
+        "reason": "leafless from has no located source; the plain Integer target needs no relation"
+      },
+      {
+        "group": "entry-acceptance",
+        "key": "mixed-lambda-refined",
+        "owner": 46,
+        "obligation": 3,
+        "kind": "CallArg { index: 1 }",
+        "span": [
+          0,
+          266,
+          273
+        ],
+        "from": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(0)) })",
+        "value": null,
+        "to": "Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))",
+        "status": "notRebuiltLeanAccepted",
+        "leanEvidence": [
+          {
+            "owner": "main",
+            "declaration": [
+              0,
+              241,
+              245
+            ],
+            "formalName": "fn:46",
+            "group": "entry-acceptance",
+            "key": "mixed-lambda-refined",
+            "sourceSha256": "12d3f21a3b486090418bbf39139e1443d349c5495298bb1d7b89c5aefdc47dc7",
+            "exchangeSha256": [
+              "7c826c5aecd9d1b759f8b1802c1ffbfa28cdd1aadd6b1282ac38ebf71528f3ef",
+              "4adb3e29820aaa0e2f59950814f40cd089ac7f20611df4d5ae717c9cf7a758b5",
+              "858989bfff50c8ed05be22a04a7fe31987d23b265481d11d11c59c02d3ef529e"
+            ],
+            "preparedExchangeSha256": [
+              "4ede15f86d806530a78b06f14590b2540fbbde6d0064ea1d358ad34f8d05637c",
+              "4070abc9ca0fd5ccbfb2cd0031957bf24df558a62a93442ba2dbaf7b34a8e206",
+              "a83f3a5b1a26235e40fd3009d32b47f0a1e68509cf9f890c4efec7c316fc8206"
+            ],
+            "reports": {
+              "summary": {
+                "path": "0251/attempt-0000/surface/proof-report.json",
+                "sha256": "6d4877303e7975254c0c21c36bd41894d1cbb4be0ebd39beff5f8948cac61caf"
+              },
+              "preparedCorpus": {
+                "path": "0251/attempt-0000/surface/input-0000/exchange/corpus.json",
+                "sha256": "4ede15f86d806530a78b06f14590b2540fbbde6d0064ea1d358ad34f8d05637c"
+              },
+              "program": {
+                "path": "0251/attempt-0000/surface/input-0000/program/report-1.json",
+                "sha256": "ca920e8fcb5b413a927e4ccc06f7a3fc32fe0d70aef7220b79ab3df634e28f12"
+              },
+              "batch": {
+                "path": "0251/attempt-0000/surface/input-0000/batch/report-0.json",
+                "sha256": "a1305b256d464ef798f9547a467cf2e56aef3d7ad70bceebf21ac744f85de7b7"
+              }
+            },
+            "entry": "surfaceCheck+surfaceCheckAll"
+          }
+        ],
+        "reason": "leafless from has no located source; the plain Integer target needs no relation"
+      }
+    ]
+  }
+}

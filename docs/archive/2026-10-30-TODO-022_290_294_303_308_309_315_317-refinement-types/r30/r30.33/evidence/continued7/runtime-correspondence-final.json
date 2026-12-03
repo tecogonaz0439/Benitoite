@@ -1,0 +1,17 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "crates/benitoite/tests/desugar_export/check_at.py",
+    "target/r30.33/continued7/final-export/at-runtime",
+    "--self-test"
+  ],
+  "exit": 0,
+  "seconds": 0.084,
+  "bytes": 106,
+  "sha256": "2b2a9e8a7ec6d18fcc34c56e6675030d7f0e7c97d8ba67b98b1aec12926f5b8f",
+  "lines": [
+    "At correspondence selftest: 2 accepted, 22 rejected",
+    "At correspondence: 1 inputs, 1 At occurrences matched"
+  ]
+}

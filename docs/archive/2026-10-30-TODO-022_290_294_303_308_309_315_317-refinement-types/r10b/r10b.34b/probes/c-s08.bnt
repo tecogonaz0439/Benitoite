@@ -1,0 +1,7 @@
+function f(x: Float) -> Float
+ bind y <- x * 2.0
+ return y
+end function
+function main() -> Unit
+  ()
+end function

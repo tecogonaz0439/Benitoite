@@ -1,4 +1,4 @@
-//! HTTP の経路を分割し、要素ごとに復号する（設計書 03-09「応答を作る関数と、要求を調べる関数」）。
+//! HTTP の経路を分割し、要素ごとに復号する（設計書 03-09「Functions for building responses and inspecting requests」）。
 
 use crate::builtins::iface::{BuiltinDecl, builtin};
 use crate::runtime::heap::{CheckedLen, Value};
@@ -49,7 +49,7 @@ mod tests {
     #![allow(clippy::unwrap_used)]
     // 関門: 分割と要素全体の復号という返す値の契約を守る。空の要素、
     // 不正な UTF-8、不完全な % の復号の退行を捕まえる。既存の表のテストは
-    // 本体を呼ばない。組み込みの関数は関数ごとの単体テストで確かめる（設計書 07-03「差分テスト」）。
+    // 本体を呼ばない。組み込みの関数は関数ごとの単体テストで確かめる（設計書 07-03「Differential testing」）。
     use super::*;
     use crate::builtins::funcs::operators::tests::direct;
     use crate::runtime::heap::{Heap, HeapConfig};

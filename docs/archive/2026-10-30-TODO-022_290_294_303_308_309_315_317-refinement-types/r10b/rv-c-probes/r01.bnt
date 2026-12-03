@@ -1,0 +1,12 @@
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+function read[range R: path](path: Scope.PathIn[R]) -> Unit uses File.Read[R]
+  ()
+end function
+function consume(callback: function(path: Scope.PathIn["/data/**"]) -> Unit uses File.Read["/data/**"]) -> Unit uses File.Read["/data/**"]
+  ()
+end function
+function main() -> Unit
+  bind h <- read
+  ()
+end function

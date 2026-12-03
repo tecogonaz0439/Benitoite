@@ -1,0 +1,14 @@
+#!/usr/bin/env benitoite
+dependency Dep
+  path "dep"
+end dependency
+import Local
+import Dep.Helper
+import Benitoite.Unofficial.IO.Console
+import Benitoite.Unofficial.IO.File
+function main() -> Unit uses Console.Write, File.Read
+  match File.readText("input.txt") with
+    case Result.Ok(contents) -> Console.writeLine(contents)
+    case Result.Error(_) -> Console.writeLine("read failed")
+  end match
+end function

@@ -1,0 +1,20 @@
+import Benitoite.Unofficial.IO.File
+
+type M[T, range P: path] = function(g: T) -> Unit uses File.Read[P]
+type Id[T] = T
+
+function innerA[range A: path, range B: path](f: M[(function() -> Unit uses File.Read[A]), B], g: function() -> Unit uses File.Read[A]) -> Unit uses File.Read[B]
+  f(g: g)
+end function
+
+function innerB[range A: path, range B: path](f: M[(function() -> Unit uses File.Read[B]), A], g: function() -> Unit uses File.Read[B]) -> Unit uses File.Read[A]
+  f(g: g)
+end function
+
+function typeOnly[range A: path](g: Id[function() -> Unit uses File.Read[A]]) -> Unit uses File.Read[A]
+  g()
+end function
+
+function main() -> Unit
+  ()
+end function

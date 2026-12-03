@@ -1,0 +1,5 @@
+import Benitoite.Unofficial.Scope
+function main() -> Unit
+  bind r <- Scope.checkPathIn(pattern: "{root}/data/**", path: "/data/a")
+  ()
+end function

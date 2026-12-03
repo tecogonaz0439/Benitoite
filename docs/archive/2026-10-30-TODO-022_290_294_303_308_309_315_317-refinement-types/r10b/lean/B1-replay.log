@@ -1,0 +1,9 @@
+{"before":{"ok":true},"changedTypes":0,"completed":{"ok":true},"corpus":"formal/tests/batch2-exchange/corpus.json","eligibleSites":0,"group":"golden","name":"independent-batch2"}
+{"before":{"ok":true},"changedTypes":1,"completed":{"ok":true},"corpus":"formal/tests/batch4-exchange/corpus.json","eligibleSites":1,"group":"golden","name":"independent-batch4"}
+{"before":{"ok":true},"changedTypes":0,"completed":{"ok":true},"corpus":"formal/tests/batch5-exchange/corpus.json","eligibleSites":0,"group":"golden","name":"independent-batch5"}
+{"before":{"ok":true},"changedTypes":0,"completed":{"ok":true},"corpus":"formal/tests/extensible-exchange/corpus.json","eligibleSites":0,"group":"golden","name":"independent-extensible"}
+{"before":{"ok":true},"changedTypes":0,"completed":{"ok":true},"corpus":"formal/tests/named-exchange/corpus.json","eligibleSites":0,"group":"golden","name":"independent-named"}
+{"before":{"ok":true},"changedTypes":0,"completed":{"ok":true},"corpus":"formal/tests/named-exchange/corpus.json","eligibleSites":0,"group":"golden","name":"implementation-dictionaries"}
+{"before":{"ok":true},"changedTypes":0,"completed":{"ok":true},"corpus":"formal/tests/try-exchange/corpus.json","eligibleSites":0,"group":"golden","name":"independent-try"}
+
+A1_MEASUREMENT {"argv": ["env", "BENITOITE_B1_REPLAY_DIR=<checkpoints>", "lake", "env", "lean", "-M", "12288", "../docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B1-replay.lean"], "exit": 0, "timeout": false, "wall_seconds": 3.04, "ru_maxrss": 1960689664, "ru_maxrss_unit": "bytes", "source": "os.wait4(command_pid)"}

@@ -1,0 +1,11 @@
+effect E
+  function op() -> List[Integer{v | 0 < v}]
+end effect
+function bad(x: Integer{v | 0 < v}) -> List[Integer{v | 0 < v}]
+  return handle op() with
+    case op() -> resume([-x])
+  end handle
+end function
+function main() -> Unit
+  ()
+end function

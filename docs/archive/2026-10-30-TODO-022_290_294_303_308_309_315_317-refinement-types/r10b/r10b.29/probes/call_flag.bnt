@@ -1,0 +1,14 @@
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function flag(x: Integer) -> Boolean{v | 0 < x}
+  return true
+end function
+function f(x: Integer) -> Unit
+  if flag(x) then
+    needPositive(n: x)
+  end if
+end function
+function main() -> Unit
+  ()
+end function

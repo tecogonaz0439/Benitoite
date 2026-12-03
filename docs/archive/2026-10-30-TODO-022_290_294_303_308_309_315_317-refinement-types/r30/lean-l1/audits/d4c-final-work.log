@@ -1,0 +1,8 @@
+== plan: level work against a4b7f2511418d1cff82a1bd2197a82607cd3e3d5 (changed files not classified) (partial selection: --only formal_build)
+   [formal_build] because of --only (estimate: several min (cache dependent))
+      command: (cd formal && lake build); reject declarations using sorry
+   later: stage checks named connections; change covers full regression; release checks the candidate
+== formal_build
+selected checks passed
+       29.07 real        57.60 user        22.82 sys
+time: sysctl kern.clockrate: Operation not permitted

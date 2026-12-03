@@ -1,13 +1,21 @@
-//! 段をつなぐ公開の関数（設計書 02-01「段と段の間のデータ」「検査と実行の経路」「誤りが見つかったときの段の進め方」
-//! 「関数の呼び出しと処理系のスタック」、02-11「実行を始めるファイルとプログラムの読み込み」）。
+//! 段をつなぐ公開の関数（設計書 02-01「Data between stages」「Checking and execution paths」「Stage progression when errors are found」
+//! 「Function calls and the language implementation stack」、02-11「Starting files and program loading」）。
 
+use crate::typeck::StdlibBodies;
+use std::collections::BTreeMap;
+use std::num::NonZeroU64;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use crate::base::{FileId, SourceTable};
+use crate::base::{FileId, ModuleId, SourceTable, Span};
 use crate::diag::Diagnostic;
 use crate::ir::InternalError;
-use crate::modules::ModuleTable;
+use crate::modules::settings::{
+    ExecutionLimitSource, ExecutionLimits, LimitOverrides, LoadedLimits, ResolvedFuelLimit,
+    ResolvedSizeLimit, SizeLimitInput, size_override_diagnostics,
+};
+use crate::modules::{ModuleKind, ModuleTable};
+use crate::proof::query::{LimitSource, StepLimit};
 use crate::resolve::ResolveOutput;
 use crate::syntax::ast::Module;
 use crate::syntax::token::Comment;
@@ -16,29 +24,232 @@ use crate::typeck::TypeckOutput;
 /// 本体を検査せず、生成道具へ宣言を渡す入口。
 #[path = "pipeline/declarations.rs"]
 pub mod declarations;
+/// 篩の判定の上限と会計の集計。
+#[path = "pipeline/proof_steps.rs"]
+pub mod proof_steps;
 #[path = "pipeline/source_location.rs"]
 pub(crate) mod source_location;
 
-/// 検査・脱糖・コンパイルの段を動かすスレッドのスタックの大きさ（64 MiB。02-01「関数の呼び出しと処理系のスタック」）。
+/// 検査・脱糖・コンパイルの段を動かすスレッドのスタックの大きさ（64 MiB。02-01「Function calls and the language implementation stack」）。
 pub const STAGE_STACK_BYTES: usize = 64 * 1024 * 1024;
 
-/// ディレクトリを指定したときに実行を始めるファイルの名前（06-01「ディレクトリの指定（初回リリース版）」）。
+/// ディレクトリを指定したときに実行を始めるファイルの名前（06-01「Specifying directories (first release)」）。
 pub const ENTRY_FILE_NAME: &str = "main.bnt";
 
 /// 検査の選択肢。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct CheckOptions {
-    /// `main` の有無と形を検査する。`check`・`run` で真、`test` で偽（設計書 02-01「検査と実行の経路」）
+    /// `main` の有無と形を検査する。`check`・`run` で真、`test` で偽（設計書 02-01「Checking and execution paths」）
     pub require_main: bool,
-    /// `--deny-warnings`（02-01「誤りが見つかったときの段の進め方」）
+    /// `--deny-warnings`（02-01「Stage progression when errors are found」）
     pub deny_warnings: bool,
+}
+
+/// 検査の選択肢と、解決に使う検証済みの CLI 指定。
+pub(crate) struct CheckRequest<'a> {
+    pub(crate) options: CheckOptions,
+    pub(crate) limits: &'a LimitOverrides,
+    pub(crate) proof_attempts: bool,
+    pub(crate) capture_config: bool,
+}
+
+impl<'a> CheckRequest<'a> {
+    /// CLI 指定を持たない入口では、設定と既定値から解決する。
+    pub(crate) fn without_overrides(options: CheckOptions) -> Self {
+        static NO_OVERRIDES: LimitOverrides = LimitOverrides {
+            proof_steps: None,
+            max_call_stack: None,
+            wasm_memory: None,
+            wasm_fuel: None,
+            wasm_transfer: None,
+        };
+        Self {
+            options,
+            limits: &NO_OVERRIDES,
+            proof_attempts: false,
+            capture_config: false,
+        }
+    }
+}
+
+/// 入口と依存に分けた証明の上限。依存の本体をパッケージ名で照合しないため、設定の ID を残す。
+pub(crate) struct ProofLimits {
+    pub(crate) entry: StepLimit,
+    pub(crate) dependencies: BTreeMap<ModuleId, StepLimit>,
+    pub(crate) dependency_owners: BTreeMap<ModuleId, ModuleId>,
+}
+
+/// 読み込みに成功した設定と検証済みの CLI 指定から、実行と証明の上限を解決する。
+pub(crate) fn resolve_limits(
+    loaded: &LoadedLimits,
+    cli: &LimitOverrides,
+) -> (ExecutionLimits, ProofLimits) {
+    let entry = &loaded.entry;
+    let wasm = crate::external::Limits::default();
+    let wasm_fuel = match execution_override(cli.wasm_fuel.as_ref(), entry.wasm_fuel.as_ref()) {
+        Some((fuel, source)) => ResolvedFuelLimit {
+            value: fuel.get(),
+            source,
+        },
+        None => ResolvedFuelLimit {
+            value: wasm.fuel(),
+            source: ExecutionLimitSource::Default,
+        },
+    };
+    let execution = ExecutionLimits {
+        max_call_stack: resolve_size(
+            cli.max_call_stack.as_ref(),
+            entry.max_call_stack.as_ref(),
+            crate::vm::DEFAULT_MAX_CALL_STACK,
+        ),
+        wasm_memory: resolve_size(
+            cli.wasm_memory.as_ref(),
+            entry.wasm_memory.as_ref(),
+            wasm.memory(),
+        ),
+        wasm_fuel,
+        wasm_transfer: resolve_size(
+            cli.wasm_transfer.as_ref(),
+            entry.wasm_transfer.as_ref(),
+            wasm.transfer(),
+        ),
+    };
+    let cli_or_default = proof_limit(
+        cli.proof_steps,
+        LimitSource::CommandLine,
+        StepLimit::default_limit(),
+    );
+    let entry = match cli.proof_steps {
+        Some(_) => cli_or_default,
+        None => proof_limit(entry.proof_steps, LimitSource::EntryPackage, cli_or_default),
+    };
+    // 依存自身の未指定には CLI または既定値を使う。入口の設定を依存の設定として扱わない
+    // （設計書 02-04「Module table」）。
+    let dependencies = loaded
+        .dependencies
+        .iter()
+        .map(|(&owner, overrides)| {
+            (
+                owner,
+                proof_limit(
+                    overrides.proof_steps,
+                    LimitSource::DependencyPackage,
+                    cli_or_default,
+                ),
+            )
+        })
+        .collect();
+    (
+        execution,
+        ProofLimits {
+            entry,
+            dependencies,
+            dependency_owners: loaded.dependency_owners.clone(),
+        },
+    )
+}
+
+fn proof_limit(input: Option<NonZeroU64>, source: LimitSource, inherited: StepLimit) -> StepLimit {
+    match input {
+        Some(value) => StepLimit {
+            value: value.get(),
+            source,
+        },
+        None => inherited,
+    }
+}
+
+/// 本体の所属から上限を引く。依存の設定の不在と鍵の未指定を区別する
+/// （設計書 02-04「Module table」、02-05「Decision limits and steps accounting」）。
+pub(crate) fn proof_limit_for_module(
+    limits: &ProofLimits,
+    modules: &ModuleTable,
+    module: ModuleId,
+) -> Result<StepLimit, InternalError> {
+    let error = |message| InternalError {
+        stage: "check",
+        message,
+    };
+    match modules.get(module).map(|info| info.kind) {
+        Some(ModuleKind::Entry | ModuleKind::User) => Ok(limits.entry),
+        Some(ModuleKind::Prelude | ModuleKind::Stdlib) => Ok(StepLimit::default_limit()),
+        Some(ModuleKind::Package) => {
+            let owner = limits.dependency_owners.get(&module).ok_or_else(|| {
+                error(format!(
+                    "proof budget owner is missing for module {module:?}"
+                ))
+            })?;
+            if !matches!(
+                modules.get(*owner).map(|info| info.kind),
+                Some(ModuleKind::PackageConfig)
+            ) {
+                return Err(error(format!(
+                    "proof budget owner {owner:?} is not a dependency configuration"
+                )));
+            }
+            limits.dependencies.get(owner).copied().ok_or_else(|| {
+                error(format!(
+                    "proof budget is missing for dependency configuration {owner:?}"
+                ))
+            })
+        }
+        Some(ModuleKind::Config | ModuleKind::PackageConfig) => Err(error(format!(
+            "configuration module {module:?} cannot own a body"
+        ))),
+        None => Err(error(format!("body module {module:?} is missing"))),
+    }
+}
+
+fn execution_override<'a, T>(
+    cli: Option<&'a T>,
+    entry: Option<&'a T>,
+) -> Option<(&'a T, ExecutionLimitSource)> {
+    match (cli, entry) {
+        (Some(value), _) => Some((value, ExecutionLimitSource::CommandLine)),
+        (None, Some(value)) => Some((value, ExecutionLimitSource::EntryPackage)),
+        (None, None) => None,
+    }
+}
+
+fn resolve_size(
+    cli: Option<&SizeLimitInput>,
+    entry: Option<&SizeLimitInput>,
+    default: u64,
+) -> ResolvedSizeLimit {
+    match execution_override(cli, entry) {
+        Some((size, source)) => ResolvedSizeLimit {
+            text: size.text.clone(),
+            bytes: size.bytes.get(),
+            source,
+        },
+        None => ResolvedSizeLimit {
+            text: size_text(default),
+            bytes: default,
+            source: ExecutionLimitSource::Default,
+        },
+    }
+}
+
+// 既定値は CLI と同じ単位で、割り切れる最も大きい単位を使う
+// （設計書 06-01「Options」）。
+fn size_text(bytes: u64) -> String {
+    const UNITS: [(u64, &str); 3] = [(1_073_741_824, "GiB"), (1_048_576, "MiB"), (1024, "KiB")];
+    for (factor, unit) in UNITS {
+        if bytes != 0
+            && bytes.checked_rem(factor) == Some(0)
+            && let Some(count) = bytes.checked_div(factor)
+        {
+            return format!("{count}{unit}");
+        }
+    }
+    bytes.to_string()
 }
 
 /// 型検査までを誤りなく通ったプログラム。
 #[derive(Debug)]
 pub struct CheckedProgram {
     pub modules: ModuleTable,
-    /// モジュールごとの AST。添字はモジュールの ID の値（設計書 02-04「モジュールの表」）
+    /// モジュールごとの AST。添字はモジュールの ID の値（設計書 02-04「Module table」）
     pub asts: Vec<Module>,
     /// モジュールごとのコメントの一覧（フォーマッタは使わない。フォーマッタは `lex` と `parse` を直接呼ぶ）
     pub comments: Vec<Vec<Comment>>,
@@ -53,12 +264,18 @@ pub struct CheckResult {
     /// 実行を始めるファイルのファイル ID。読めなかったときは `None`
     pub entry: Option<FileId>,
     /// 誤りと警告。段の順に、同じ段の中ではファイル ID の順に、同じファイルの中ではソース上の位置の順に並べる
-    /// （02-10「文章の形式」）。標準ライブラリのソースの中の警告は含めない（02-10「警告の扱い」）
+    /// （02-10「Text format」）。標準ライブラリのソースの中の警告は含めない（02-10「Handling warnings」）
     pub diagnostics: Vec<Diagnostic>,
     /// 誤りがなければ `Some`。`deny_warnings` のときは、警告もなければ `Some`
     pub program: Option<CheckedProgram>,
     /// 区間解析の範囲と件数。警告を誤りに昇格しても保持する。
     pub interval_analysis: crate::typeck::IntervalAnalysis,
+    /// 篩の判定の上限と会計。区間解析の集計と同じく、誤りがあっても型検査まで進めば保持する。
+    pub proof_steps: proof_steps::ProofStepsSummary,
+    /// 読み込みに成功した入口の選択済みの実行上限。型検査の成功とは独立する。
+    pub limits: Option<ExecutionLimits>,
+    /// 空の集計と、型検査に届かなかったか会計を構築できなかった検査を区別する。
+    pub(crate) typecheck_started: bool,
 }
 
 impl CheckResult {
@@ -81,7 +298,7 @@ pub enum CompileError {
     Internal(InternalError),
 }
 
-/// 実行を始めるファイルを決められない（CLI の使い方の誤り。終了状態 2。06-01「ディレクトリの指定（初回リリース版）」）。
+/// 実行を始めるファイルを決められない（CLI の使い方の誤り。終了状態 2。06-01「Specifying directories (first release)」）。
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum EntryError {
     /// 指定したディレクトリに `main.bnt` がない
@@ -92,66 +309,142 @@ use std::path::Path;
 
 use crate::bytecode::program::CompiledProgram;
 use crate::ir::core_ir::CoreProgram;
-use crate::modules::{EntrySpec, ModuleFs};
+use crate::modules::{ConfigInput, EntryForm, EntrySpec, ModuleFs, load_program_with_config};
 
-/// コマンドラインで与えたパスから、実行を始めるファイルを決める（06-01「ディレクトリの指定（初回リリース版）」、02-02「ソースとファイル ID」の表示名）。
+/// コマンドラインで与えたパスから、実行を始めるファイルを決める（06-01「Specifying directories (first release)」、02-02「Sources and file IDs」の表示名）。
 /// ディレクトリなら、その下の `main.bnt` を読むファイルとし、表示名をディレクトリのパスに `main.bnt` を続けた名前にする。
 /// ディレクトリに `main.bnt` がなければ `EntryError::NoMainFile`。ファイル（と、存在しないパス）はそのまま読むファイルとし、
 /// 表示名はパスの文字列（`Path::display`）とする。存在しないパスの誤りは、読み込みの段が E0101 にする。
-/// 根のディレクトリは、読むファイルのあるディレクトリ（パスに親がなければ `.`）とする。
+/// モジュール探索のルートディレクトリは、ディレクトリ指定ならその指定、ファイル指定なら読むファイルの親（親の指定がなければ `.`）とする。
 pub fn entry_spec(path: &Path) -> Result<EntrySpec, EntryError> {
-    let path = if path.is_dir() {
+    let requested = path.to_path_buf();
+    let (path, root, form) = if path.is_dir() {
         let main = path.join(ENTRY_FILE_NAME);
         if !main.is_file() {
             return Err(EntryError::NoMainFile {
                 dir: path.to_path_buf(),
             });
         }
-        main
+        (main, path.to_path_buf(), EntryForm::Project)
     } else {
-        path.to_path_buf()
+        // 親の指定がない相対パスも、読み込みの失敗は読み込みの段で報告する
+        // （設計書 02-11「Starting files and program loading」）。
+        let root = path
+            .parent()
+            .filter(|p| !p.as_os_str().is_empty())
+            .unwrap_or(Path::new("."))
+            .to_path_buf();
+        (path.to_path_buf(), root, EntryForm::SingleFile)
     };
-    let root = path
-        .parent()
-        .filter(|p| !p.as_os_str().is_empty())
-        .unwrap_or(Path::new("."))
-        .to_path_buf();
     Ok(EntrySpec {
         display_name: path.display().to_string(),
         path,
         root,
+        requested,
+        form,
     })
 }
 
 /// 実行を始めるファイルから、読み込み・字句解析・構文解析・名前解決・型検査（定数の評価を含む）を行う
-/// （02-01「検査と実行の経路」の `check`）。標準ライブラリのソースは `prelude::STDLIB` から読み込みの段に渡す。
-/// 段の中身は `STAGE_STACK_BYTES` のスタックを持つスレッドで行う（02-01「関数の呼び出しと処理系のスタック」）。そのスレッドの panic は段のスレッドの
+/// （02-01「Checking and execution paths」の `check`）。標準ライブラリのソースは `prelude::STDLIB` から読み込みの段に渡す。
+/// 段の中身は `STAGE_STACK_BYTES` のスタックを持つスレッドで行う（02-01「Function calls and the language implementation stack」）。そのスレッドの panic は段のスレッドの
 /// 中で捕らえ、報告の種類が `Internal` の診断（段は `check`、スレッドは `Stage`）にして `diagnostics` に入れて返す。
 pub fn check(entry: &EntrySpec, fs: &(dyn ModuleFs + Sync), opts: CheckOptions) -> CheckResult {
-    check_with_external_compilation_count(entry, fs, opts).0
+    check_with_limits(entry, fs, opts, &LimitOverrides::default())
 }
 
-/// test の静的な外部照合のコンパイル数を、実行用コンパイルと分ける。
-pub(crate) fn check_with_external_compilation_count(
+/// 指定されたサイズの字面とバイト数を検証し、入口の上限は設定ファイルや既定値より指定を優先して解決する。
+pub fn check_with_limits(
     entry: &EntrySpec,
     fs: &(dyn ModuleFs + Sync),
     opts: CheckOptions,
-) -> (CheckResult, u64) {
-    check_with_source_origin(entry, fs, opts, None)
+    cli: &LimitOverrides,
+) -> CheckResult {
+    let diagnostics = size_override_diagnostics(cli);
+    if !diagnostics.is_empty() {
+        return CheckResult {
+            sources: Arc::new(SourceTable::new()),
+            entry: None,
+            diagnostics,
+            program: None,
+            interval_analysis: Default::default(),
+            proof_steps: Default::default(),
+            limits: None,
+            typecheck_started: false,
+        };
+    }
+    check_with_source_origin(
+        entry,
+        fs,
+        CheckRequest {
+            options: opts,
+            limits: cli,
+            proof_attempts: false,
+            capture_config: false,
+        },
+        None,
+        StdlibBodies::All,
+    )
+    .0
 }
 
-// docの位置対応は型検査・定数評価より前に使う。実行用の値を後から修正しない
-// （設計書 02-04「位置の式の事前展開」）。
+/// 標準ライブラリの到達可能な本体だけを調べる検査の対照。
+/// CLI と違い、対照は検査報告を組み立てないので結果だけを返す
+/// （設計書 02-05「Checking unit and procedure」）。
+#[cfg(test)]
+pub(crate) fn check_reachable(
+    entry: &EntrySpec,
+    fs: &(dyn ModuleFs + Sync),
+    opts: CheckOptions,
+) -> CheckResult {
+    check_reachable_with_details(entry, fs, CheckRequest::without_overrides(opts)).0
+}
+
+/// CLI の検査報告へ依存の別名を渡し、test の静的な外部照合のコンパイル数を実行用と分ける
+/// （設計書 06-01「Non-executing inspection report for main」、06-04「Non-executing test inspection」）。
+pub(crate) fn check_reachable_with_details(
+    entry: &EntrySpec,
+    fs: &(dyn ModuleFs + Sync),
+    request: CheckRequest<'_>,
+) -> (CheckResult, CheckDetails) {
+    check_with_details(entry, fs, request, None, StdlibBodies::Reachable)
+}
+
+/// doc の位置対応は型検査・定数評価より前に使う。実行用の値を後から修正しない
+/// （設計書 02-04「Pre-expansion of source location expressions」）。
 pub(crate) fn check_with_source_origin(
     entry: &EntrySpec,
     fs: &(dyn ModuleFs + Sync),
-    opts: CheckOptions,
+    request: CheckRequest<'_>,
     origin: Option<source_location::DocOrigin<'_>>,
+    bodies: StdlibBodies,
 ) -> (CheckResult, u64) {
-    let mut compilations = 0;
+    let (result, details) = check_with_details(entry, fs, request, origin, bodies);
+    (result, details.declaration_compilations)
+}
+
+/// AST を返さない検査報告とテストの実行器に必要な材料。
+#[derive(Default)]
+pub(crate) struct CheckDetails {
+    pub(crate) declaration_compilations: u64,
+    /// 型検査で拒否した場合も、依存と関数の帰属を示すために保持する。
+    pub(crate) proof_step_aliases: proof_steps::ProofStepAliases,
+    pub(crate) config_snapshot: Option<crate::modules::settings::ConfigSnapshot>,
+}
+
+/// 文書例の元位置を扱う場合も、通常の入口と同じ証明の会計と別名を返す
+/// （設計書 06-04「Doc examples」）。
+pub(crate) fn check_with_details(
+    entry: &EntrySpec,
+    fs: &(dyn ModuleFs + Sync),
+    request: CheckRequest<'_>,
+    origin: Option<source_location::DocOrigin<'_>>,
+    bodies: StdlibBodies,
+) -> (CheckResult, CheckDetails) {
+    let mut details = CheckDetails::default();
     let result = match on_large_stack(|| {
         crate::runtime::panic::catch(|| {
-            check_stages_counted(entry, fs, opts, &mut compilations, origin)
+            check_stages_counted(entry, fs, request, &mut details, origin, bodies)
         })
     }) {
         Ok(Ok(result)) => result,
@@ -165,6 +458,9 @@ pub(crate) fn check_with_source_origin(
                 crate::runtime::report::FaultThread::Stage,
             )],
             interval_analysis: Default::default(),
+            proof_steps: Default::default(),
+            limits: None,
+            typecheck_started: false,
             program: None,
         },
         Err(error) => CheckResult {
@@ -177,10 +473,13 @@ pub(crate) fn check_with_source_origin(
                 crate::runtime::report::FaultThread::Stage,
             )],
             interval_analysis: Default::default(),
+            proof_steps: Default::default(),
+            limits: None,
+            typecheck_started: false,
             program: None,
         },
     };
-    (result, compilations)
+    (result, details)
 }
 
 /// `entry_spec` と本番のファイルシステム（`RealFs`）で `check` を行う。
@@ -188,14 +487,24 @@ pub fn check_path(path: &Path, opts: CheckOptions) -> Result<CheckResult, EntryE
     Ok(check(&entry_spec(path)?, &crate::modules::RealFs, opts))
 }
 
-/// ファイルシステムを使わずに検査する（テストで使う）。`files` はパスと内容の組で、最初の要素が実行を始めるファイルである。
-/// パスは仮の根のディレクトリからの相対パス（`main.bnt`、`Lib/Text.bnt`）で、表示名はそのパスとする。
+/// メモリ上のファイルを単体として検査する。`files` はパスと内容の組で、最初の要素が実行を始めるファイルである。
+/// 相対パスのファイルは、メモリ上のモジュール探索に用いる仮の `/root` の下へ置く。表示名は渡されたパスとする。
 pub fn check_files(files: &[(&str, &[u8])], opts: CheckOptions) -> CheckResult {
     let (entry, fs) = memory_entry(files);
     check(&entry, &fs, opts)
 }
 
+/// メモリ上のファイルをプロジェクトとして検査する。最初のファイルを入口とし、モジュール探索の仮のルートディレクトリ `/root` の設定だけを読む。
+pub fn check_files_in_project(files: &[(&str, &[u8])], opts: CheckOptions) -> CheckResult {
+    let (entry, fs) = memory_entry_with_form(files, EntryForm::Project);
+    check(&entry, &fs, opts)
+}
+
 fn memory_entry(files: &[(&str, &[u8])]) -> (EntrySpec, MemoryFs) {
+    memory_entry_with_form(files, EntryForm::SingleFile)
+}
+
+fn memory_entry_with_form(files: &[(&str, &[u8])], form: EntryForm) -> (EntrySpec, MemoryFs) {
     let root = PathBuf::from("/root");
     let fs = MemoryFs {
         files: files
@@ -203,19 +512,25 @@ fn memory_entry(files: &[(&str, &[u8])]) -> (EntrySpec, MemoryFs) {
             .map(|(path, bytes)| (root.join(path), bytes.to_vec()))
             .collect(),
     };
-    let name = files.first().map_or("main.bnt", |(name, _)| *name);
+    let name = files.first().map_or(ENTRY_FILE_NAME, |(name, _)| *name);
+    let requested = match form {
+        EntryForm::SingleFile => PathBuf::from(name),
+        EntryForm::Project => root.clone(),
+    };
     (
         EntrySpec {
             path: root.join(name),
             display_name: name.to_owned(),
             root,
+            requested,
+            form,
         },
         fs,
     )
 }
 
 /// 段のスレッドを使わずに、呼んだスレッドで `check` の段を行う。スタックの消費を測る開発用の例
-/// （`examples/stack_probe.rs`）のための入口で、本番の経路は `check` を使う（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+/// （`examples/stack_probe.rs`）のための入口で、本番の経路は `check` を使う（設計書 02-01「Function calls and the language implementation stack」）。
 #[doc(hidden)]
 pub fn check_text_on_current_thread(name: &str, text: &[u8], opts: CheckOptions) -> CheckResult {
     let (entry, fs) = memory_entry(&[(name, text)]);
@@ -227,7 +542,7 @@ pub fn check_text(name: &str, text: &[u8], opts: CheckOptions) -> CheckResult {
     check_files(&[(name, text)], opts)
 }
 
-/// 脱糖してコア IR を作る（設計書 02-06「脱糖」）。`STAGE_STACK_BYTES` のスタックを持つスレッドで行う。
+/// 脱糖してコア IR を作る（設計書 02-06「Desugaring」）。`STAGE_STACK_BYTES` のスタックを持つスレッドで行う。
 pub fn desugar_checked(checked: &CheckedProgram) -> Result<CoreProgram, InternalError> {
     on_large_stack(|| {
         crate::ir::desugar::desugar(
@@ -243,17 +558,27 @@ pub fn desugar_checked(checked: &CheckedProgram) -> Result<CoreProgram, Internal
     })?
 }
 
-/// 判定の木への変換（設計書 02-06「判定の木への変換」）とコード生成（設計書 02-07「コード生成」）を行う。
+/// 判定の木への変換（設計書 02-06「Lowering to decision trees」）とコード生成（設計書 02-07「Code generation」）を行う。
 /// `STAGE_STACK_BYTES` のスタックを持つスレッドで行う。
+///
+/// `narrowed` は型検査が篩で網羅と判定した `match` と `bind` の位置である
+/// （`TypeckOutput::narrowed`）。判定の木への変換は、この位置の `match` だけに
+/// 値の届かない枝を許す。
 pub fn compile(
     core: &CoreProgram,
     sources: Arc<SourceTable>,
+    narrowed: &std::collections::HashSet<Span>,
 ) -> Result<CompiledProgram, CompileError> {
     on_large_stack(|| {
-        let lower = crate::ir::decision::lower_program(core).map_err(|error| match error {
-            crate::ir::decision::LowerError::Limit(diags) => CompileError::Limit(diags),
-            crate::ir::decision::LowerError::Internal(error) => CompileError::Internal(error),
-        })?;
+        let lower =
+            crate::ir::decision::lower_program_with(core, narrowed).map_err(
+                |error| match error {
+                    crate::ir::decision::LowerError::Limit(diags) => CompileError::Limit(diags),
+                    crate::ir::decision::LowerError::Internal(error) => {
+                        CompileError::Internal(error)
+                    }
+                },
+            )?;
         crate::bytecode::codegen::codegen(&lower, sources).map_err(|error| match error {
             crate::bytecode::codegen::CodegenError::Limit(diags) => CompileError::Limit(diags),
             crate::bytecode::codegen::CodegenError::Internal(error) => {
@@ -269,7 +594,7 @@ pub fn compile(
     })?
 }
 
-// 借用したファイルシステムも段に渡せるよう scoped thread を使う（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 借用したファイルシステムも段に渡せるよう scoped thread を使う（設計書 02-01「Function calls and the language implementation stack」）。
 pub(super) fn on_large_stack<T: Send>(f: impl FnOnce() -> T + Send) -> std::io::Result<T> {
     std::thread::scope(|scope| {
         let handle = std::thread::Builder::new()
@@ -283,18 +608,38 @@ pub(super) fn on_large_stack<T: Send>(f: impl FnOnce() -> T + Send) -> std::io::
 }
 
 fn check_stages(entry: &EntrySpec, fs: &dyn ModuleFs, opts: CheckOptions) -> CheckResult {
-    check_stages_counted(entry, fs, opts, &mut 0, None)
+    check_stages_counted(
+        entry,
+        fs,
+        CheckRequest::without_overrides(opts),
+        &mut CheckDetails::default(),
+        None,
+        StdlibBodies::All,
+    )
 }
 
 fn check_stages_counted(
     entry: &EntrySpec,
     fs: &dyn ModuleFs,
-    opts: CheckOptions,
-    compilations: &mut u64,
+    request: CheckRequest<'_>,
+    details: &mut CheckDetails,
     origin: Option<source_location::DocOrigin<'_>>,
+    bodies: StdlibBodies,
 ) -> CheckResult {
+    let CheckRequest {
+        options: opts,
+        limits: cli,
+        proof_attempts,
+        capture_config,
+    } = request;
     let mut ids = crate::base::IdGen::new();
-    let mut loaded = crate::modules::load_program(entry, crate::prelude::STDLIB, fs, &mut ids);
+    let config = match origin {
+        Some(origin) => ConfigInput::Replay(origin.configs),
+        None if capture_config => ConfigInput::Capture,
+        None => ConfigInput::Live,
+    };
+    let mut loaded = load_program_with_config(entry, crate::prelude::STDLIB, fs, &mut ids, config);
+    details.config_snapshot = loaded.config_snapshot.take();
     let hidden_warnings: std::collections::BTreeSet<_> = loaded
         .modules
         .iter()
@@ -316,10 +661,18 @@ fn check_stages_counted(
         entry: entry_file,
         diagnostics: Vec::new(),
         interval_analysis: Default::default(),
+        proof_steps: Default::default(),
+        limits: None,
+        typecheck_started: false,
         program: None,
     };
     append_stage(&mut result, loaded.diagnostics, &hidden_warnings);
     if !result.diagnostics.iter().any(Diagnostic::is_error) {
+        // 読み込みの誤りがあると設定表が不完全なため、成功時だけ選ぶ。
+        // （設計書 02-01「Stage progression when errors are found」、02-05「Decision limits and steps accounting」）。
+        let (execution, proof_limits) = resolve_limits(&loaded.limits, cli);
+        result.limits = Some(execution);
+
         let mut resolved =
             crate::resolve::resolve(&loaded.modules, &loaded.asts, &result.sources, &mut ids);
         append_stage(
@@ -338,15 +691,42 @@ fn check_stages_counted(
             );
             append_stage(&mut result, diagnostics, &hidden_warnings);
             // 位置の式の誤りはErrorへ置換済みなので、独立した型の誤りも報告する。
-            let (types, diagnostics) = crate::typeck::typecheck(
+            let (types, diagnostics) = crate::typeck::typecheck_with(
                 &loaded.modules,
                 &loaded.asts,
                 &result.sources,
                 &resolved,
                 opts.require_main,
+                bodies,
+                crate::typeck::ProofCheckOptions {
+                    limits: &proof_limits,
+                    record_attempts: proof_attempts,
+                },
             );
             result.interval_analysis = types.interval_analysis();
             append_stage(&mut result, diagnostics, &hidden_warnings);
+            match proof_steps::summarize_with_aliases(
+                &loaded.modules,
+                &loaded.asts,
+                &resolved,
+                &types,
+                &proof_limits,
+                proof_attempts,
+            ) {
+                Ok((proof_steps, aliases)) => {
+                    result.proof_steps = proof_steps;
+                    details.proof_step_aliases = aliases;
+                    result.typecheck_started = true;
+                }
+                Err(error) => result
+                    .diagnostics
+                    .push(crate::runtime::report::internal_diagnostic(
+                        error.stage,
+                        &error.message,
+                        None,
+                        crate::runtime::report::FaultThread::Stage,
+                    )),
+            }
             if !result.diagnostics.iter().any(Diagnostic::is_error) {
                 let (diagnostics, count) = crate::external::check::check_externals_counted(
                     entry,
@@ -357,7 +737,8 @@ fn check_stages_counted(
                     &mut resolved,
                     &types,
                 );
-                *compilations = compilations.saturating_add(count);
+                details.declaration_compilations =
+                    details.declaration_compilations.saturating_add(count);
                 append_stage(&mut result, diagnostics, &hidden_warnings);
             }
             if !result.diagnostics.iter().any(Diagnostic::is_error) {
@@ -371,7 +752,7 @@ fn check_stages_counted(
             }
         }
     }
-    // 標準ライブラリと依存の警告を除いた後に deny を適用する（設計書 02-10「警告の扱い」）。
+    // 標準ライブラリと依存の警告を除いた後に deny を適用する（設計書 02-10「Handling warnings」）。
     if opts.deny_warnings {
         for diag in &mut result.diagnostics {
             if diag.is_warning() {
@@ -465,6 +846,983 @@ mod tests {
         clippy::arithmetic_side_effects
     )]
     use super::*;
+    use crate::base::NodeId;
+
+    // 関門: パーサと CLI の試験は、公開フィールドから組み立てた指定がそのまま結果に出る退行を捕まえない。
+    #[test]
+    fn check_with_limits_validates_public_size_overrides() {
+        let (entry, fs) = memory_entry(&[("main.bnt", b"")]);
+        let options = CheckOptions {
+            require_main: false,
+            deny_warnings: false,
+        };
+        type SetSize = fn(&mut LimitOverrides, SizeLimitInput);
+        let stack: SetSize = |limits, size| limits.max_call_stack = Some(size);
+        let memory: SetSize = |limits, size| limits.wasm_memory = Some(size);
+        let transfer: SetSize = |limits, size| limits.wasm_transfer = Some(size);
+        let mut accepted_invalid = Vec::new();
+        for (set, key, text, bytes, parsed) in [
+            (stack, "max-call-stack", "1048576", 1_048_576, None),
+            (stack, "max-call-stack", "1MiB", 1024, Some(1_048_576)),
+            (memory, "wasm-memory", "64MiB", 1, Some(67_108_864)),
+            (memory, "wasm-memory", "1048575", 1_048_575, None),
+            (transfer, "wasm-transfer", "5GiB", 5_368_709_120, None),
+            (
+                transfer,
+                "wasm-transfer",
+                "64MiB",
+                33_554_432,
+                Some(67_108_864),
+            ),
+        ] {
+            let mut limits = LimitOverrides::default();
+            set(
+                &mut limits,
+                SizeLimitInput {
+                    text: text.into(),
+                    bytes: NonZeroU64::new(bytes).unwrap(),
+                },
+            );
+            let result = check_with_limits(&entry, &fs, options, &limits);
+            if result.error_count() == 0 {
+                accepted_invalid.push((key, text, bytes));
+            } else {
+                assert_eq!(result.error_count(), 1, "{key}: {:?}", result.diagnostics);
+                let diagnostic = &result.diagnostics[0];
+                assert_eq!(diagnostic.code, Some(crate::diag::DiagCode::E0930));
+                assert!(diagnostic.primary.is_none());
+                assert!(diagnostic.message.contains(key));
+                if let Some(parsed) = parsed {
+                    assert_eq!(
+                        diagnostic.message,
+                        format!(
+                            "invalid value for limit `{key}`: size text denotes {parsed} bytes, but {bytes} bytes were supplied"
+                        )
+                    );
+                }
+                assert!(result.limits.is_none());
+                assert!(result.program.is_none());
+            }
+        }
+
+        let size = |text: &str| SizeLimitInput {
+            text: text.into(),
+            bytes: NonZeroU64::new(67_108_864).unwrap(),
+        };
+        let limits = LimitOverrides {
+            max_call_stack: Some(size("65536KiB")),
+            wasm_memory: Some(size("67108864")),
+            wasm_transfer: Some(size("64MiB")),
+            ..LimitOverrides::default()
+        };
+        let result = check_with_limits(&entry, &fs, options, &limits);
+        assert_eq!(result.error_count(), 0, "{:?}", result.diagnostics);
+        let resolved = result.limits.unwrap();
+        for (limit, text) in [
+            (resolved.max_call_stack, "65536KiB"),
+            (resolved.wasm_memory, "67108864"),
+            (resolved.wasm_transfer, "64MiB"),
+        ] {
+            assert_eq!(limit.text, text);
+            assert_eq!(limit.bytes, 67_108_864);
+            assert_eq!(limit.source, ExecutionLimitSource::CommandLine);
+        }
+        assert!(
+            accepted_invalid.is_empty(),
+            "accepted invalid sizes: {accepted_invalid:?}"
+        );
+    }
+
+    // 関門: 同じ入力でも入口の形によって設定・依存を読む範囲が変わる。
+    // 設定値だけの試験では、使わないソースまで読んで破棄する退行を捕まえられない。
+    #[test]
+    fn entry_form_controls_config_and_dependency_loading() {
+        fn user_sources(result: &CheckResult) -> Vec<&str> {
+            result
+                .sources
+                .iter()
+                .filter(|(_, source)| source.kind() == crate::base::SourceKind::User)
+                .map(|(_, source)| source.name())
+                .collect()
+        }
+
+        fn position(result: &CheckResult, span: crate::base::Span) -> (&str, &[u8]) {
+            let source = result.sources.get(span.file).unwrap();
+            let start = usize::try_from(span.start.0).unwrap();
+            let end = usize::try_from(span.end.0).unwrap();
+            (source.name(), &source.text()[start..end])
+        }
+
+        let options = CheckOptions {
+            require_main: true,
+            deny_warnings: false,
+        };
+        let main = "import Local\nfunction main() -> Unit\nend function\n";
+        let dependency = "dependency Kit\npath \"deps/kit\"\nend dependency\n";
+        let language = format!("language \"{}\"\n", env!("CARGO_PKG_VERSION"));
+        let kit = format!("{language}package Kit\nend package\n");
+        let config = format!("{dependency}limits\nwasm-fuel \"7\"\nend limits\n");
+        for (settings, valid) in [
+            ("limits\nwasm-fuel \"0\"\nend limits\n", false),
+            (config.as_str(), true),
+        ] {
+            let files: &[(&str, &[u8])] = &[
+                ("main.bnt", main.as_bytes()),
+                ("Local.bnt", b""),
+                ("package.bnt", settings.as_bytes()),
+                ("deps/kit/package.bnt", kit.as_bytes()),
+                ("deps/kit/Tool.bnt", b""),
+            ];
+            let single = check_files(files, options);
+            assert!(single.diagnostics.is_empty(), "{:?}", single.diagnostics);
+            assert!(single.program.is_some());
+            assert_eq!(user_sources(&single), ["main.bnt", "Local.bnt"]);
+            assert_eq!(
+                single.limits.unwrap().wasm_fuel.source,
+                ExecutionLimitSource::Default
+            );
+            if valid {
+                let project = check_files_in_project(files, options);
+                assert!(project.program.is_some(), "{:?}", project.diagnostics);
+                assert_eq!(
+                    user_sources(&project),
+                    [
+                        "main.bnt",
+                        "package.bnt",
+                        "deps/kit/package.bnt",
+                        "Local.bnt"
+                    ]
+                );
+                let fuel = project.limits.unwrap().wasm_fuel;
+                assert_eq!(
+                    (fuel.value, fuel.source),
+                    (7, ExecutionLimitSource::EntryPackage)
+                );
+            } else {
+                let (entry, fs) = memory_entry_with_form(files, EntryForm::Project);
+                let project = check_with_limits(
+                    &entry,
+                    &fs,
+                    options,
+                    &LimitOverrides {
+                        wasm_fuel: NonZeroU64::new(7),
+                        ..LimitOverrides::default()
+                    },
+                );
+                let [diagnostic] = project.diagnostics.as_slice() else {
+                    panic!("{:?}", project.diagnostics);
+                };
+                assert_eq!(diagnostic.code, Some(DiagCode::E0930));
+                assert_eq!(
+                    position(&project, diagnostic.primary.as_ref().unwrap().span),
+                    ("package.bnt", b"\"0\"".as_slice())
+                );
+                assert_eq!(
+                    user_sources(&project),
+                    ["main.bnt", "package.bnt", "Local.bnt"]
+                );
+                assert!(project.limits.is_none());
+            }
+        }
+
+        let with_dependency = format!("{language}{dependency}import Kit.Tool\n{main}");
+        let files: &[(&str, &[u8])] = &[
+            ("start.bnt", with_dependency.as_bytes()),
+            ("Local.bnt", b""),
+            ("deps/kit/package.bnt", kit.as_bytes()),
+            ("deps/kit/Tool.bnt", b""),
+        ];
+        let single = check_files(files, options);
+        // 単体の依存宣言は拒否して別名を登録しない。ローカルの import 探索は続くため、
+        // 根に対応するファイルのない Kit.Tool には探索の診断も出る。
+        let [placement, missing] = single.diagnostics.as_slice() else {
+            panic!("{:?}", single.diagnostics);
+        };
+        assert_eq!(placement.code, Some(DiagCode::E0932));
+        assert_eq!(placement.message, "dependencies require a project entry");
+        let label = placement.primary.as_ref().unwrap();
+        assert_eq!(
+            position(&single, label.span),
+            ("start.bnt", b"dependency".as_slice())
+        );
+        assert_eq!(label.span.start.0, u32::try_from(language.len()).unwrap());
+        assert_eq!(label.text, "dependency in a single-file entry");
+        assert_eq!(placement.helps[0].message, "specify the project directory");
+        assert_eq!(missing.code, Some(DiagCode::E0318));
+        assert_eq!(
+            position(&single, missing.primary.as_ref().unwrap().span),
+            ("start.bnt", b"Kit.Tool".as_slice())
+        );
+        assert_eq!(user_sources(&single), ["start.bnt", "Local.bnt"]);
+        assert!(single.limits.is_none());
+
+        let project = check_files_in_project(files, options);
+        assert!(project.program.is_some(), "{:?}", project.diagnostics);
+        assert_eq!(
+            user_sources(&project),
+            [
+                "start.bnt",
+                "deps/kit/package.bnt",
+                "deps/kit/Tool.bnt",
+                "Local.bnt"
+            ]
+        );
+        assert_eq!(
+            project.limits.unwrap().wasm_fuel.source,
+            ExecutionLimitSource::Default
+        );
+
+        let duplicate =
+            format!("{language}dependency Unreached\npath \"missing\"\nend dependency\n");
+        let duplicate = check_files_in_project(
+            &[files, &[("package.bnt", duplicate.as_bytes())]].concat(),
+            options,
+        );
+        let [language, dependency] = duplicate.diagnostics.as_slice() else {
+            panic!("{:?}", duplicate.diagnostics);
+        };
+        for (diagnostic, keyword) in [
+            (language, b"language".as_slice()),
+            (dependency, b"dependency".as_slice()),
+        ] {
+            assert_eq!(diagnostic.code, Some(DiagCode::E0911));
+            assert_eq!(
+                position(&duplicate, diagnostic.primary.as_ref().unwrap().span),
+                ("start.bnt", keyword)
+            );
+            let [secondary] = diagnostic.secondary.as_slice() else {
+                panic!("{:?}", diagnostic.secondary);
+            };
+            assert_eq!(
+                position(&duplicate, secondary.span),
+                ("package.bnt", keyword)
+            );
+        }
+        assert_eq!(
+            user_sources(&duplicate),
+            [
+                "start.bnt",
+                "package.bnt",
+                "deps/kit/package.bnt",
+                "deps/kit/Tool.bnt",
+                "Local.bnt"
+            ]
+        );
+        assert!(duplicate.limits.is_none());
+    }
+
+    // 関門: 読み込みで確定した設定と CLI が同値でも、実行と証明で異なる優先順を保つ。
+    // CLI の報告からは、証明への適用前の選択と依存の所有者を観察できない
+    // （設計書 06-01「Non-executing inspection report for main」、02-04「Module table」）。
+    #[test]
+    fn resolved_limits_preserve_source_when_values_are_equal() {
+        let configured = format!(
+            "language \"{}\"\npackage Kit\nend package\nlimits\nproof-steps \"100000\"\nend limits\n",
+            env!("CARGO_PKG_VERSION")
+        );
+        let inherited = format!(
+            "language \"{}\"\npackage Kit\nend package\n",
+            env!("CARGO_PKG_VERSION")
+        );
+        let (mut entry, fs) = memory_entry(&[
+            ("main.bnt", b"import Configured.Lib\nimport Inherited.Lib as Other\n"),
+            (
+                "package.bnt",
+                b"dependency Configured\npath \"configured\"\nend dependency\ndependency Inherited\npath \"inherited\"\nend dependency\nlimits\nproof-steps \"25000\"\nmax-call-stack \"1GiB\"\nend limits\n",
+            ),
+            ("configured/package.bnt", configured.as_bytes()),
+            ("configured/Lib.bnt", b""),
+            ("inherited/package.bnt", inherited.as_bytes()),
+            ("inherited/Lib.bnt", b""),
+        ]);
+        entry.requested = entry.root.clone();
+        entry.form = EntryForm::Project;
+        let loaded = crate::modules::load_program(&entry, &[], &fs, &mut crate::base::IdGen::new());
+        assert!(loaded.diagnostics.is_empty(), "{:?}", loaded.diagnostics);
+        let module_id = |name: &str| {
+            loaded
+                .modules
+                .iter()
+                .find(|m| m.name.dotted() == name)
+                .unwrap()
+                .id
+        };
+        let cli = LimitOverrides {
+            max_call_stack: Some(SizeLimitInput {
+                text: "1GiB".to_owned(),
+                bytes: NonZeroU64::new(1_073_741_824).unwrap(),
+            }),
+            proof_steps: NonZeroU64::new(100_000),
+            wasm_fuel: NonZeroU64::new(10_000_000_000),
+            ..LimitOverrides::default()
+        };
+        for (overrides, stack_source, fuel_source, entry_steps, entry_source, inherited_source) in [
+            (
+                LimitOverrides::default(),
+                ExecutionLimitSource::EntryPackage,
+                ExecutionLimitSource::Default,
+                25_000,
+                LimitSource::EntryPackage,
+                LimitSource::Default,
+            ),
+            (
+                cli,
+                ExecutionLimitSource::CommandLine,
+                ExecutionLimitSource::CommandLine,
+                100_000,
+                LimitSource::CommandLine,
+                LimitSource::CommandLine,
+            ),
+        ] {
+            let (execution, proofs) = resolve_limits(&loaded.limits, &overrides);
+            assert_eq!(
+                execution.max_call_stack,
+                ResolvedSizeLimit {
+                    text: "1GiB".to_owned(),
+                    bytes: 1_073_741_824,
+                    source: stack_source
+                }
+            );
+            assert_eq!(
+                execution.wasm_fuel,
+                ResolvedFuelLimit {
+                    value: 10_000_000_000,
+                    source: fuel_source
+                }
+            );
+            assert_eq!(
+                proofs.entry,
+                StepLimit {
+                    value: entry_steps,
+                    source: entry_source
+                }
+            );
+            for (alias, source) in [
+                ("Configured", LimitSource::DependencyPackage),
+                ("Inherited", inherited_source),
+            ] {
+                let body = module_id(&format!("{alias}.Lib"));
+                let owner = module_id(&format!("{alias}.package.bnt"));
+                assert_eq!(proofs.dependency_owners[&body], owner);
+                assert_eq!(
+                    proofs.dependencies[&owner],
+                    StepLimit {
+                        value: 100_000,
+                        source
+                    }
+                );
+            }
+        }
+        let (_, mut proofs) = resolve_limits(&loaded.limits, &LimitOverrides::default());
+        let body = module_id("Configured.Lib");
+        let owner = module_id("Configured.package.bnt");
+        for module in [ModuleId(u32::MAX), owner] {
+            assert!(proof_limit_for_module(&proofs, &loaded.modules, module).is_err());
+        }
+        let root_config = loaded
+            .modules
+            .iter()
+            .find(|info| info.kind == ModuleKind::Config)
+            .unwrap()
+            .id;
+        assert!(proof_limit_for_module(&proofs, &loaded.modules, root_config).is_err());
+        proofs.dependencies.remove(&owner).unwrap();
+        assert!(proof_limit_for_module(&proofs, &loaded.modules, body).is_err());
+        proofs.dependency_owners.remove(&body).unwrap();
+        assert!(proof_limit_for_module(&proofs, &loaded.modules, body).is_err());
+    }
+
+    // 関門: 設定を選ぶだけでは、依存の署名を参照する義務がその依存の予算で
+    // 判定される退行を捕まえられない。本体の位置で診断と葉を確かめる
+    // （設計書 02-05「Decision limits and steps accounting」）。
+    #[test]
+    fn proof_budget_is_owned_by_the_body_not_the_referenced_definition() {
+        let main = br#"import Benitoite.Unofficial.NonEmptyList
+import First.Lib as One
+import Second.Lib as Two
+import Local
+function main() -> Unit
+  One.need(n: 1)
+  Two.need(n: 2)
+end function
+"#;
+        let local = br#"@proofSteps(5000)
+function annotated() -> Unit
+  bind f <- lambda() -> Integer{v | v > 0}
+    return 3
+  end lambda
+  ()
+end function
+"#;
+        let dependency = r#"public function need(n: Integer{v | v > 0}) -> Unit
+end function
+public function own() -> Unit
+  need(n: 4)
+end function
+"#;
+        let first_body = format!(
+            "{dependency}const limit: Integer{{v | v > 0}} = 5\n\
+             trait Check[T]\n  function positive(x: T) -> Integer{{v | v > 0}}\nend trait\n\
+             implement Check[Unit]\n  function positive(x: Unit) -> Integer{{v | v > 0}}\n    return 6\n  end function\nend implement\n"
+        );
+        let dep_config = format!(
+            "language \"{}\"\npackage Kit\nend package\n",
+            env!("CARGO_PKG_VERSION")
+        );
+        let first_config = format!("{dep_config}limits\nproof-steps \"4000\"\nend limits\n");
+        let (mut entry, fs) = memory_entry(&[
+            ("main.bnt", main),
+            ("Local.bnt", local),
+            (
+                "package.bnt",
+                b"dependency First\npath \"first\"\nend dependency\ndependency Second\npath \"second\"\nend dependency\nlimits\nproof-steps \"1\"\nend limits\n",
+            ),
+            ("first/package.bnt", first_config.as_bytes()),
+            ("second/package.bnt", dep_config.as_bytes()),
+            ("first/Lib.bnt", first_body.as_bytes()),
+            ("second/Lib.bnt", dependency.as_bytes()),
+        ]);
+        entry.requested = entry.root.clone();
+        entry.form = EntryForm::Project;
+        let loaded = crate::modules::load_program(
+            &entry,
+            crate::prelude::STDLIB,
+            &fs,
+            &mut crate::base::IdGen::new(),
+        );
+        assert!(loaded.diagnostics.is_empty(), "{:?}", loaded.diagnostics);
+
+        for (cli, limit, source, failures) in [
+            (
+                None,
+                1,
+                "the entry package",
+                vec![("main.bnt", "1"), ("main.bnt", "2")],
+            ),
+            (
+                Some(2),
+                2,
+                "the command line",
+                vec![
+                    ("main.bnt", "1"),
+                    ("main.bnt", "2"),
+                    ("second/Lib.bnt", "4"),
+                ],
+            ),
+            (Some(3000), 3000, "the command line", vec![]),
+        ] {
+            let overrides = LimitOverrides {
+                proof_steps: cli.map(|value| NonZeroU64::new(value).unwrap()),
+                ..LimitOverrides::default()
+            };
+            // 標準の本体では義務を作らない（設計書 02-05「Determining refinement layers」）。
+            // 葉の数に混ぜず、所属から予算を引く境界で標準の二種別を確かめる。
+            let (_, selected) = resolve_limits(&loaded.limits, &overrides);
+            for kind in [ModuleKind::Prelude, ModuleKind::Stdlib] {
+                let module = loaded
+                    .modules
+                    .iter()
+                    .find(|info| info.kind == kind)
+                    .unwrap();
+                assert_eq!(
+                    proof_limit_for_module(&selected, &loaded.modules, module.id).unwrap(),
+                    StepLimit {
+                        value: 100_000,
+                        source: LimitSource::Default,
+                    }
+                );
+            }
+            let (result, _) = check_with_details(
+                &entry,
+                &fs,
+                CheckRequest {
+                    options: CheckOptions {
+                        require_main: true,
+                        deny_warnings: false,
+                    },
+                    limits: &overrides,
+                    proof_attempts: false,
+                    capture_config: false,
+                },
+                None,
+                StdlibBodies::All,
+            );
+            let mut actual = Vec::new();
+            for diagnostic in result
+                .diagnostics
+                .iter()
+                .filter(|diagnostic| diagnostic.is_error())
+            {
+                assert_eq!(
+                    diagnostic.code,
+                    Some(crate::diag::DiagCode::E0475),
+                    "{diagnostic:?}"
+                );
+                let span = diagnostic.primary.as_ref().unwrap().span;
+                let file = result.sources.get(span.file).unwrap();
+                let start = usize::try_from(span.start.0).unwrap();
+                let end = usize::try_from(span.end.0).unwrap();
+                actual.push((
+                    file.name(),
+                    std::str::from_utf8(&file.text()[start..end]).unwrap(),
+                ));
+                assert!(
+                    diagnostic.notes.iter().any(|note| note.contains(&format!(
+                        "of {limit} proof steps for this proof query (limit: {source};"
+                    ))),
+                    "{diagnostic:?}"
+                );
+            }
+            assert_eq!(actual, failures, "CLI {cli:?}: {:?}", result.diagnostics);
+            if failures.is_empty() {
+                use crate::typeck::refine_check::LeafClass;
+                use std::collections::BTreeSet;
+
+                let checked = result.program.unwrap();
+                let mut observed = BTreeSet::new();
+                for leaf in &checked.types.refine_leaves {
+                    assert_eq!(leaf.class, LeafClass::Proved);
+                    assert_eq!(leaf.usage.limit, leaf.limit.value);
+                    let obligation = &checked.types.refine_obligations
+                        [usize::try_from(leaf.obligation).unwrap()];
+                    let binding = checked.resolved.bindings.get(obligation.def).unwrap();
+                    let module = checked.modules.get(binding.module).unwrap();
+                    let (owner, expected) = match module.kind {
+                        ModuleKind::Prelude | ModuleKind::Stdlib => {
+                            panic!("unexpected leaf: {leaf:?}")
+                        }
+                        crate::modules::ModuleKind::Entry => {
+                            ("entry", (3000, LimitSource::CommandLine))
+                        }
+                        crate::modules::ModuleKind::User => {
+                            let attribute = checked.types.proof_steps.get(obligation.def).unwrap();
+                            ("lambda", (5000, LimitSource::Function(attribute.span)))
+                        }
+                        crate::modules::ModuleKind::Package
+                            if module.name.dotted() == "First.Lib" =>
+                        {
+                            (
+                                binding.name.as_str(),
+                                (4000, LimitSource::DependencyPackage),
+                            )
+                        }
+                        crate::modules::ModuleKind::Package => {
+                            ("second", (3000, LimitSource::CommandLine))
+                        }
+                        crate::modules::ModuleKind::Config
+                        | crate::modules::ModuleKind::PackageConfig => panic!("{module:?}"),
+                    };
+                    assert_eq!(
+                        (leaf.limit.value, leaf.limit.source),
+                        expected,
+                        "{module:?}: {binding:?}"
+                    );
+                    observed.insert(owner);
+                }
+                assert_eq!(
+                    observed,
+                    BTreeSet::from(["entry", "lambda", "limit", "own", "positive", "second"])
+                );
+            } else {
+                assert!(result.program.is_none());
+            }
+        }
+    }
+
+    // 葉の会計では問い合わせのない本体の上限を検査できないため、脱糖の束縛から読む
+    // （設計書 02-05「Decision limits and steps accounting」、02-06「Core IR」）。
+    #[test]
+    fn selected_body_proof_steps_follow_core_bindings_without_queries() {
+        use crate::ir::core_ir::{DefKind, DefOrigin};
+
+        let main = br#"import First.Lib as One
+import Second.Lib as Two
+record Box
+  n: Integer
+end record
+const count: Integer = 1
+@proofSteps(9000)
+function fixed() -> Unit
+end function
+function main() -> Unit
+  One.same()
+  Two.same()
+end function
+"#;
+        let dependency = br#"public function same() -> Unit
+end function
+trait Check[T]
+  function check(x: T) -> Unit
+end trait
+implement Check[Unit]
+  function check(x: Unit) -> Unit
+  end function
+end implement
+"#;
+        let second_method = std::str::from_utf8(dependency).unwrap().replace(
+            "  function check(x: Unit)",
+            "  @proofSteps(9_100)\n  function check(x: Unit)",
+        );
+        let config = format!(
+            "language \"{}\"\npackage Kit\nend package\n",
+            env!("CARGO_PKG_VERSION")
+        );
+        let first = format!("{config}limits\nproof-steps \"100000\"\nend limits\n");
+        let (entry, fs) = memory_entry_with_form(
+            &[
+                ("main.bnt", main),
+                (
+                    "package.bnt",
+                    b"dependency First\npath \"first\"\nend dependency\ndependency Second\npath \"second\"\nend dependency\nlimits\nproof-steps \"17000\"\nend limits\n",
+                ),
+                ("first/package.bnt", first.as_bytes()),
+                ("second/package.bnt", config.as_bytes()),
+                ("first/Lib.bnt", dependency),
+                ("second/Lib.bnt", second_method.as_bytes()),
+            ],
+            EntryForm::Project,
+        );
+        for (cli, entry_limit, second_limit) in [
+            (
+                None,
+                (17_000, LimitSource::EntryPackage),
+                (100_000, LimitSource::Default),
+            ),
+            (
+                NonZeroU64::new(23_000),
+                (23_000, LimitSource::CommandLine),
+                (23_000, LimitSource::CommandLine),
+            ),
+        ] {
+            let result = check_with_limits(
+                &entry,
+                &fs,
+                opts(false),
+                &LimitOverrides {
+                    proof_steps: cli,
+                    ..LimitOverrides::default()
+                },
+            );
+            assert!(
+                !result.diagnostics.iter().any(Diagnostic::is_error),
+                "{:?}",
+                result.diagnostics
+            );
+            let checked = result.program.unwrap();
+            let core = desugar_checked(&checked).unwrap();
+            let attr_start =
+                u32::try_from(main.windows(4).position(|s| s == b"9000").unwrap()).unwrap();
+            let attr = crate::base::Span {
+                file: result.entry.unwrap(),
+                start: crate::base::BytePos(attr_start),
+                end: crate::base::BytePos(attr_start + 4),
+            };
+            let method_file = result
+                .sources
+                .iter()
+                .find(|(_, source)| source.name() == "second/Lib.bnt")
+                .unwrap()
+                .0;
+            let method_start = u32::try_from(second_method.find("9_100").unwrap()).unwrap();
+            let method_attr = Span {
+                file: method_file,
+                start: crate::base::BytePos(method_start),
+                end: crate::base::BytePos(method_start + 5),
+            };
+            let first_limit = (100_000, LimitSource::DependencyPackage);
+            let mut expected = BTreeMap::from([
+                (("main.bnt", "main"), entry_limit),
+                (("main.bnt", "fixed"), (9000, LimitSource::Function(attr))),
+                (("first/Lib.bnt", "same"), first_limit),
+                (("first/Lib.bnt", "check"), first_limit),
+                (("second/Lib.bnt", "same"), second_limit),
+                (
+                    ("second/Lib.bnt", "check"),
+                    (9100, LimitSource::Function(method_attr)),
+                ),
+            ]);
+            for def in core
+                .defs
+                .iter()
+                .chain(core.impls.iter().flat_map(|i| &i.methods))
+                .filter(|d| d.origin == DefOrigin::User)
+            {
+                let actual = checked.types.selected_body_proof_steps(def.binding);
+                match def.kind {
+                    DefKind::Fn | DefKind::Method { .. } => {
+                        let file = result.sources.get(def.span.file).unwrap().name();
+                        let binding = checked.resolved.bindings.get(def.binding).unwrap();
+                        let key = (file, binding.name.as_str());
+                        let (value, source) =
+                            expected.remove(&key).unwrap_or_else(|| panic!("{key:?}"));
+                        assert_eq!(actual, Some(StepLimit { value, source }), "{key:?}");
+                        assert!(
+                            !checked
+                                .types
+                                .refine_obligations
+                                .iter()
+                                .any(|o| o.def == def.binding)
+                        );
+                    }
+                    DefKind::FieldGetter { .. } => assert_eq!(actual, None, "{}", def.name),
+                }
+            }
+            assert!(expected.is_empty(), "{expected:?}");
+            let count = core.consts.iter().find(|c| c.name == "count").unwrap();
+            assert_eq!(checked.types.selected_body_proof_steps(count.binding), None);
+        }
+    }
+
+    // 標準のモジュールを最後の段の名前で一つに定め、その AST を返す。同じ名前のモジュールが
+    // 二つ以上あれば、別のモジュールの宣言を取り違えないよう失敗にする。
+    fn standard_module<'a>(program: &'a CheckedProgram, module: &str) -> &'a Module {
+        let mut found = program.modules.modules.iter().filter(|m| {
+            matches!(
+                m.kind,
+                crate::modules::ModuleKind::Prelude | crate::modules::ModuleKind::Stdlib
+            ) && m.name.0.last().is_some_and(|n| n == module)
+        });
+        let first = found.next().expect(module);
+        assert!(found.next().is_none(), "{module} is ambiguous");
+        &program.asts[usize::try_from(first.id.0).unwrap()]
+    }
+
+    // 標準のモジュールの関数の宣言の番号を名前で引く。
+    fn standard_function(program: &CheckedProgram, module: &str, name: &str) -> NodeId {
+        use crate::syntax::ast::Item;
+        standard_module(program, module)
+            .decls
+            .iter()
+            .find_map(|top| match &top.item {
+                Item::Fn(f) if f.name.text == name => Some(f.id),
+                Item::Fn(_)
+                | Item::Const(_)
+                | Item::Data(_)
+                | Item::Alias(_)
+                | Item::Record(_)
+                | Item::Trait(_)
+                | Item::Impl(_)
+                | Item::Effect(_)
+                | Item::ExternalType(_)
+                | Item::Error(_) => None,
+            })
+            .unwrap_or_else(|| panic!("{module}.{name}"))
+    }
+
+    // 標準のモジュールの `implement <型クラス>[<型>]` の宣言の番号を、型クラスと型の最後の段の名前で引く。
+    fn standard_impl(program: &CheckedProgram, module: &str, class: &str, target: &str) -> NodeId {
+        use crate::syntax::ast::{Item, TypeExpr};
+        standard_module(program, module)
+            .decls
+            .iter()
+            .find_map(|top| match &top.item {
+                Item::Impl(i)
+                    if i.class.path.last().is_some_and(|n| n.text == class)
+                        && matches!(&i.target, TypeExpr::Named(t)
+                            if t.path.last().is_some_and(|n| n.text == target)) =>
+                {
+                    Some(i.id)
+                }
+                Item::Impl(_)
+                | Item::Fn(_)
+                | Item::Const(_)
+                | Item::Data(_)
+                | Item::Alias(_)
+                | Item::Record(_)
+                | Item::Trait(_)
+                | Item::Effect(_)
+                | Item::ExternalType(_)
+                | Item::Error(_) => None,
+            })
+            .unwrap_or_else(|| panic!("{module}: implement {class}[{target}]"))
+    }
+
+    // 届く範囲の試験の一行。`reached` は飛ばされない宣言、`skipped` は飛ばされる宣言を
+    // （モジュール, 関数）で、`*_impls` は実装を（モジュール, 型クラス, 型）で名指しする。
+    struct ReachableRow {
+        name: &'static str,
+        source: &'static str,
+        reached: &'static [(&'static str, &'static str)],
+        skipped: &'static [(&'static str, &'static str)],
+        reached_impls: &'static [(&'static str, &'static str, &'static str)],
+        skipped_impls: &'static [(&'static str, &'static str, &'static str)],
+    }
+
+    // 一行を CLI の入口で検査し、名指しした宣言の飛ばし方と、飛ばした後の脱糖・IR の検査・
+    // コード生成が通ることを確かめる。
+    fn assert_reachable_row(row: &ReachableRow) {
+        let options = CheckOptions {
+            require_main: true,
+            deny_warnings: false,
+        };
+        let (entry, fs) = memory_entry(&[("main.bnt", row.source.as_bytes())]);
+        let reachable = check_reachable(&entry, &fs, options);
+        assert!(
+            !reachable.diagnostics.iter().any(Diagnostic::is_error),
+            "{}: {:?}",
+            row.name,
+            reachable.diagnostics
+        );
+        let program = reachable.program.unwrap();
+        let skipped = &program.types.skipped_bodies;
+        for (module, function) in row.reached {
+            assert!(
+                !skipped.contains(&standard_function(&program, module, function)),
+                "{}: {module}.{function} must be checked",
+                row.name
+            );
+        }
+        for (module, function) in row.skipped {
+            let node = standard_function(&program, module, function);
+            assert!(
+                skipped.contains(&node),
+                "{}: {module}.{function} must be skipped",
+                row.name
+            );
+            let binding = *program.resolved.decls.get(node).unwrap();
+            assert_eq!(program.types.selected_body_proof_steps(binding), None);
+        }
+        for (module, class, target) in row.reached_impls {
+            assert!(
+                !skipped.contains(&standard_impl(&program, module, class, target)),
+                "{}: {module} implement {class}[{target}] must be checked",
+                row.name
+            );
+        }
+        for (module, class, target) in row.skipped_impls {
+            assert!(
+                skipped.contains(&standard_impl(&program, module, class, target)),
+                "{}: {module} implement {class}[{target}] must be skipped",
+                row.name
+            );
+        }
+        let core = desugar_checked(&program).unwrap();
+        assert!(
+            crate::ir::check::check_program(&core).is_empty(),
+            "{}",
+            row.name
+        );
+        compile(
+            &core,
+            Arc::clone(&reachable.sources),
+            &program.types.narrowed,
+        )
+        .unwrap();
+    }
+
+    // 作成時の関門: CLI の入口（`check_reachable`）は、呼ばれる標準の本体と、それが推移的に呼ぶ
+    // 非公開の補助を検査し、呼ばれない本体を飛ばす。飛ばしても脱糖・IR の検査・コード生成が
+    // 通る。全てを検査する入口（`check`）は何も飛ばさない。実行の結果は CLI の試験と golden が確かめる。
+    // 篩を持つ宣言から届く本体（非公開の組込みの宣言・別名の先の List の本体・Range の射影・
+    // 篩付きの生成器・型クラスの辞書で選ぶ実装）を行ごとに名指しし、各行に飛ばされる側を一つ以上置いて、
+    // 全てを検査する形へ戻っても通ってしまわないようにする（設計書 02-05「Checking unit and procedure」）。
+    #[test]
+    fn cli_entry_checks_reachable_standard_bodies_only() {
+        let rows = [
+            ReachableRow {
+                name: "List.map",
+                source: "import Benitoite.Unofficial.IO.Console\nfunction main() -> Unit uses Console.Write\n bind xs <- List.map(xs: [1, 2], f: lambda(value: Integer) -> Integer return value + 1 end lambda)\n Console.writeLine(\"${List.length(xs)}\")\nend function\n",
+                reached: &[("List", "map"), ("List", "mapFrom")],
+                skipped: &[("List", "filter"), ("List", "filterFrom")],
+                reached_impls: &[],
+                skipped_impls: &[],
+            },
+            // `Map.map` の本体は非公開の組込みの `replaceValues` と `List.map` を呼ぶ。
+            ReachableRow {
+                name: "Map.map",
+                source: "import Benitoite.Unofficial.IO.Console\nfunction main() -> Unit uses Console.Write\n bind m <- Map.fromList([Pair(1, 10), Pair(2, 20)])\n bind doubled <- Map.map(m: m, f: lambda(key: Integer, value: Integer) -> Integer return key + value end lambda)\n Console.writeLine(\"${Map.size(doubled)}\")\nend function\n",
+                reached: &[
+                    ("Map", "map"),
+                    ("Map", "replaceValues"),
+                    ("List", "map"),
+                    ("List", "mapFrom"),
+                ],
+                skipped: &[("Map", "filter"), ("List", "filter")],
+                reached_impls: &[],
+                skipped_impls: &[],
+            },
+            // 別名 `NonEmptyList[T]` を引数の型に書き、`NonEmptyList.map` から `List.map` へ届く。
+            ReachableRow {
+                name: "NonEmptyList.map",
+                source: "import Benitoite.Unofficial.IO.Console\nimport Benitoite.Unofficial.NonEmptyList\nfunction count(values: NonEmptyList.NonEmptyList[Integer]) -> Integer\n bind mapped <- NonEmptyList.map(value: values, f: lambda(value: Integer) -> Integer return value + 1 end lambda)\n return List.length(mapped)\nend function\nfunction main() -> Unit uses Console.Write\n match NonEmptyList.fromList([1, 2]) with\n  case Result.Ok(values) -> Console.writeLine(\"${count(values)}\")\n  case Result.Error(_) -> Console.writeLine(\"empty\")\n end match\nend function\n",
+                reached: &[
+                    ("NonEmptyList", "map"),
+                    ("NonEmptyList", "fromList"),
+                    ("List", "map"),
+                    ("List", "mapFrom"),
+                ],
+                skipped: &[("NonEmptyList", "head"), ("List", "filter")],
+                reached_impls: &[],
+                skipped_impls: &[("NonEmptyList", "Show", "EmptyListError")],
+            },
+            // `Range.getFrom` に、射影 `indexValues` から長さを保って作った列を渡す。失敗の枝の
+            // `Trait.Show.show` は `Show[IndexError]` の辞書を選ぶ。
+            ReachableRow {
+                name: "Range.getFrom",
+                source: "import Benitoite.Unofficial.IO.Console\nimport Benitoite.Trait\nimport Benitoite.Unofficial.Range\nfunction main() -> Unit uses Console.Write\n match Range.checkIndex(index: 1, values: [10, 20]) with\n  case Result.Ok(c) ->\n   bind vs <- Range.indexValues(c)\n   bind ys <- List.map(xs: vs, f: lambda(value: Integer) -> Integer return value + 1 end lambda)\n   bind found: Integer <- Range.getFrom(checked: c, ys: ys)\n   Console.writeLine(\"${found}\")\n  case Result.Error(e) -> Console.writeLine(Trait.Show.show(e))\n end match\nend function\n",
+                reached: &[
+                    ("Range", "checkIndex"),
+                    ("Range", "indexValues"),
+                    ("Range", "getFrom"),
+                    ("Range", "getFront"),
+                    ("List", "map"),
+                ],
+                skipped: &[("Range", "indexValue"), ("Range", "checkLength")],
+                reached_impls: &[("Range", "Show", "IndexError")],
+                skipped_impls: &[("Range", "Show", "LengthError")],
+            },
+            // `List.at` は添字の篩を持ち、本体が非公開の組込み `getFront` を呼ぶ。
+            ReachableRow {
+                name: "List.at",
+                source: "import Benitoite.Unofficial.IO.Console\nfunction main() -> Unit uses Console.Write\n bind found <- List.at(xs: [10, 20], i: 1)\n Console.writeLine(\"${found}\")\nend function\n",
+                reached: &[("List", "at"), ("List", "getFront")],
+                skipped: &[("List", "map")],
+                reached_impls: &[],
+                skipped_impls: &[],
+            },
+            // 篩付きの生成器と縮小器は `Refinement.check` と非公開の補助を推移的に呼ぶ。
+            ReachableRow {
+                name: "Property.stringOfLength",
+                source: "import Benitoite.Unofficial.IO.Console\nimport Benitoite.Unofficial.Refinement\nimport Benitoite.Unofficial.Test.Property\nfunction main() -> Unit uses Console.Write\n bind narrow: function(value: Integer) -> Result[Integer{x | 0 <= x}, Refinement.CheckError] <- lambda(value: Integer) -> Result[Integer{x | 0 <= x}, Refinement.CheckError]\n  return Refinement.check(value: value)\n end lambda\n bind widen: function(value: Integer{x | 0 <= x}) -> Integer <- lambda(value: Integer{x | 0 <= x}) -> Integer\n  return value\n end lambda\n bind shrinker <- Property.refineShrinker(base: Property.shrinkInteger(), narrow: narrow, widen: widen)\n match Property.stringOfLength(minimum: 1, maximum: 3) with\n  case Result.Ok(_) -> Console.writeLine(\"generator\")\n  case Result.Error(message) -> Console.writeLine(message)\n end match\nend function\n",
+                reached: &[
+                    ("Property", "stringOfLength"),
+                    ("Property", "listOfLength"),
+                    ("Property", "listOfLengthFrom"),
+                    ("Property", "integer"),
+                    ("Property", "character"),
+                    ("Property", "refineShrinker"),
+                    ("Property", "refineSteps"),
+                    ("Property", "shrinkInteger"),
+                    ("Property", "integerSteps"),
+                    ("Refinement", "check"),
+                ],
+                skipped: &[("Property", "listFrom"), ("Property", "check")],
+                reached_impls: &[],
+                skipped_impls: &[],
+            },
+        ];
+        for row in &rows {
+            assert_reachable_row(row);
+        }
+        // 全てを検査する入口は何も飛ばさない（届く範囲の計算に依らない対照）。
+        let options = CheckOptions {
+            require_main: true,
+            deny_warnings: false,
+        };
+        let (entry, fs) = memory_entry(&[("main.bnt", rows[0].source.as_bytes())]);
+        let all = check(&entry, &fs, options);
+        let program = all.program.unwrap();
+        assert!(program.types.skipped_bodies.is_empty());
+        let node = standard_function(&program, "List", "filter");
+        let binding = *program.resolved.decls.get(node).unwrap();
+        assert_eq!(
+            program.types.selected_body_proof_steps(binding),
+            Some(StepLimit {
+                value: 100_000,
+                source: LimitSource::Default,
+            })
+        );
+    }
     use crate::diag::DiagCode;
     fn opts(deny_warnings: bool) -> CheckOptions {
         CheckOptions {
@@ -474,7 +1832,7 @@ mod tests {
     }
     // 明示した上限で全段をつなぎ、診断による早期終了を成功と取り違えない。
     // 既存の段のスレッドのテストでは、各段の枠が大きくなる退行を捕まえられない
-    // （設計書 02-01「関数の呼び出しと処理系のスタック」、07-03「テストの設計の原則」）。
+    // （設計書 02-01「Function calls and the language implementation stack」、07-03「Test design principles」）。
     const MEASURED_STACK_BYTES: usize = 16 * 1024 * 1024;
 
     fn assert_stages_fit_measured_stack(shapes: &[&'static str]) {
@@ -514,7 +1872,7 @@ mod tests {
                         crate::bytecode::codegen::codegen(&lower, Arc::clone(&result.sources))
                             .expect("code generation must succeed");
                     // AST と IR をスレッドの外へ返さず、破棄の退行も同じ上限の中で捕まえる
-                    // （設計書 02-03「入れ子の深さ」）。
+                    // （設計書 02-03「Nesting depth」）。
                     drop((compiled, lower, core, result));
                 })
                 .expect("measured-stack thread must start")
@@ -857,7 +2215,7 @@ end function
     }
     #[test]
     fn deep_expressions_check_at_the_parser_depth_limit() {
-        // spec: 02-03 入れ子の深さ
+        // spec: 02-03 Nesting depth
         // 関門: 段のスレッドで、構文の上限まで型検査できる契約を守る。型検査だけの
         // 既定のスレッドのテストは上限より浅く、構文解析との接続を確かめない。
         // 外側は関数(1)、ブロック(2)、bind(3)、値の式(4)。各形の最深部は k * n + c。
@@ -908,8 +2266,8 @@ end function
     #[test]
     #[ignore = "long: 構文の上限直前のリストと構成子のパターンを検査する（約26秒）"]
     fn deep_patterns_check_at_the_parser_depth_limit() {
-        // spec: 02-03 入れ子の深さ
-        // spec: 01-05 網羅性の検査
+        // spec: 02-03 Nesting depth
+        // spec: 01-05 Exhaustiveness checking
         // 関門: 深いパターンの網羅性の判定まで、段のスレッドで上限内の入力を検査する。
         // 関数(1)、ブロック(2)、match の式文(3)。パターンは節ごとに一段を数える。
         // リストは n 個のリスト、葉の _、次の分岐の _ の合計 n + 2 節で k=1, c=5。
@@ -943,8 +2301,8 @@ end function
     }
     #[test]
     fn long_list_patterns_and_boolean_matrix_check_near_the_depth_limit() {
-        // spec: 02-03 入れ子の深さ
-        // spec: 01-05 網羅性の検査
+        // spec: 02-03 Nesting depth
+        // spec: 01-05 Exhaustiveness checking
         // 関門: 入れ子が浅くても節の多いパターンで、有用性の判定がスタックを溢れさせず
         // 検査を終える契約を守る。深いパターンだけでは長い列と多数の行の組合せに届かない。
         let limit = usize::try_from(crate::syntax::parser::MAX_DEPTH).unwrap();

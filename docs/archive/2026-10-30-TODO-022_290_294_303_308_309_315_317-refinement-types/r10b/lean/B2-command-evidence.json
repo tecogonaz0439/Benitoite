@@ -1,0 +1,324 @@
+{
+  "base": "2d7043c087402533c622626703748c0225f2fde7",
+  "rawDirectory": "<checkpoints>",
+  "logs": [
+    {
+      "name": "B2-acceptance-audit.log",
+      "bytes": 1891,
+      "sha256": "c4ba22f8cacdd6e71ff181ccb25b0157662edac52fa5e7418347995f735f8d45",
+      "errors": 0,
+      "measurement": {
+        "argv": [
+          "python3",
+          "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/audit-acceptance.py",
+          "--base",
+          "2d7043c087402533c622626703748c0225f2fde7",
+          "--target",
+          "WORKTREE",
+          "--output",
+          "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B2-acceptance.json",
+          "--baseline",
+          "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/baseline-acceptance.json",
+          "--raw-dir",
+          "<checkpoints>/B2-acceptance"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 12.69,
+        "ru_maxrss": 62849024,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "B2-acceptance-stale.log",
+      "bytes": 1378,
+      "sha256": "158bfeed816b3b8d6101e09068ba7bc47d0bcf326fbbb28e78cb8e4bd1376b4a",
+      "errors": 0,
+      "measurement": {
+        "argv": [
+          "python3",
+          "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/audit-acceptance.py",
+          "--base",
+          "2d7043c087402533c622626703748c0225f2fde7",
+          "--target",
+          "WORKTREE",
+          "--output",
+          "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B2-acceptance.json",
+          "--baseline",
+          "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/baseline-acceptance.json",
+          "--raw-dir",
+          "<checkpoints>/B2-acceptance"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "wall_seconds": 0.512,
+        "ru_maxrss": 17186816,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "B2-audit-selftest.log",
+      "bytes": 591,
+      "sha256": "c30a2543444000d84d8d4c6972ab9641611a7e6b14535bf99013fdad90aabb1f",
+      "errors": 0,
+      "measurement": {
+        "argv": [
+          "python3",
+          "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B2-audit-selftest.py"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 0.512,
+        "ru_maxrss": 17039360,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "B2-axioms-audit.log",
+      "bytes": 530,
+      "sha256": "37f4a071736c7c13b04c90345ed00d29ec8559ee646b89fbdf9c2dd2a10a97f2",
+      "errors": 0,
+      "measurement": {
+        "argv": [
+          "python3",
+          "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/audit-axioms.py",
+          "--source",
+          "B2-axioms.lean",
+          "--log",
+          "B2-axioms.log",
+          "--report",
+          "B2-axiom-dependencies.json"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 0.507,
+        "ru_maxrss": 14123008,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "B2-axioms.log",
+      "bytes": 135267,
+      "sha256": "d5220be85b1751241333cc2dbda050144d37207181e2447e3b8b931920b8d02d",
+      "errors": 0,
+      "measurement": {
+        "argv": [
+          "lake",
+          "env",
+          "lean",
+          "-M",
+          "12288",
+          "../docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B2-axioms.lean"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 1.022,
+        "ru_maxrss": 2484224000,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "B2-build-01.log",
+      "bytes": 237710,
+      "sha256": "4764deabb9c84a24c77ef3e6cc3a90373508542a50124b6462e94cc41352e036",
+      "errors": 5,
+      "measurement": {
+        "argv": [
+          "lake",
+          "build"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "wall_seconds": 914.366,
+        "ru_maxrss": 4157014016,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      },
+      "sorryWarnings": 0
+    },
+    {
+      "name": "B2-build-02.log",
+      "bytes": 246471,
+      "sha256": "2569149231cfe76694f0449383f7ea409e58d325afd1809c0f0170538dc5fa9d",
+      "errors": 0,
+      "measurement": {
+        "argv": [
+          "lake",
+          "build"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 457.953,
+        "ru_maxrss": 5842845696,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      },
+      "sorryWarnings": 0
+    },
+    {
+      "name": "B2-build-03.log",
+      "bytes": 225253,
+      "sha256": "0917c5b79854486e54f19ef86915b1410c540407c8fdfdce9cd56c30ed3b1124",
+      "errors": 0,
+      "measurement": {
+        "argv": [
+          "lake",
+          "build"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 2.519,
+        "ru_maxrss": 1055031296,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      },
+      "sorryWarnings": 0
+    },
+    {
+      "name": "B2-head-self-audit.log",
+      "bytes": 756,
+      "sha256": "a0e5b732701ed2b08058bd90fc4fbbfd7bd2e9e333a49d5912243a19e8cf76bb",
+      "errors": 0,
+      "measurement": {
+        "argv": [
+          "python3",
+          "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/audit-b2-signatures.py",
+          "--base",
+          "2d7043c087402533c622626703748c0225f2fde7",
+          "--target",
+          "HEAD",
+          "--report",
+          "<checkpoints>/B2-head-self-audit.json"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 77.459,
+        "ru_maxrss": 64520192,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "B2-replay.log",
+      "bytes": 1662,
+      "sha256": "70a52affe594405c912de869b724fcb531b43b762333eb9220f74a5069d7ce09",
+      "errors": 0,
+      "measurement": {
+        "argv": [
+          "env",
+          "BENITOITE_B2_REPLAY_DIR=<checkpoints>",
+          "lake",
+          "env",
+          "lean",
+          "-M",
+          "12288",
+          "../docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B2-replay.lean"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 3.05,
+        "ru_maxrss": 1961361408,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "B2-signatures-audit.log",
+      "bytes": 773,
+      "sha256": "fd109c8f983152cf9312c19efc5983537fae0b33f1b5a4ec438854d0f973b8db",
+      "errors": 0,
+      "measurement": {
+        "argv": [
+          "python3",
+          "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/audit-b2-signatures.py",
+          "--base",
+          "2d7043c087402533c622626703748c0225f2fde7",
+          "--target",
+          "WORKTREE",
+          "--report",
+          "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B2-signatures.json"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 42.508,
+        "ru_maxrss": 106266624,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "B2-structure-audit.log",
+      "bytes": 775,
+      "sha256": "9ad1a17e9353a2ebeff4f1e4dfaef86f92f616fbf588d795e11cf47b5c443a4e",
+      "errors": 0,
+      "measurement": {
+        "argv": [
+          "python3",
+          "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/audit-b2-structure.py",
+          "--base",
+          "2d7043c087402533c622626703748c0225f2fde7",
+          "--target",
+          "WORKTREE",
+          "--report",
+          "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B2-structure.json"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 1.027,
+        "ru_maxrss": 22216704,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "B2-work-dry-run.log",
+      "bytes": 1068,
+      "sha256": "482a458d5bf8ace7a0a7f4042452ce0e467a6207d63403a990b308f5f9c57de8",
+      "errors": 0,
+      "measurement": {
+        "argv": [
+          "scripts/check.sh",
+          "--level",
+          "work",
+          "--base",
+          "2d7043c087402533c622626703748c0225f2fde7",
+          "--dry-run"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 0.504,
+        "ru_maxrss": 18104320,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "B2-work.log",
+      "bytes": 6051,
+      "sha256": "31e27b8a3a5f5729bd6299d5f4e766238e079f3dfde8354e6228f960a4b39885",
+      "errors": 0,
+      "measurement": {
+        "argv": [
+          "scripts/check.sh",
+          "--level",
+          "work",
+          "--base",
+          "2d7043c087402533c622626703748c0225f2fde7",
+          "--only",
+          "formal_build,spec_tally"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 1.022,
+        "ru_maxrss": 93831168,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-//! 下位 IR（設計書 02-06「判定の木への変換」「下位 IR からコード生成へ渡すもの」）。
+//! 下位 IR（設計書 02-06「Lowering to decision trees」「Passing lower IR to code generation」）。
 
 use crate::base::{BindingId, Span};
 use crate::types::{EffectSet, Ty};
@@ -61,7 +61,7 @@ pub enum LCompKind {
         default: Option<Box<LComp>>,
     },
     /// 定数と区間で分岐する `case`。区間は互いに交わらない。`Integer` と `Character` の `case` では、
-    /// `arms` を区間の下端（`Eq` は定数そのもの）の昇順に並べる（02-06「パターンの拡張」の手順 6 が値の範囲を分けて作る区間の順）。
+    /// `arms` を区間の下端（`Eq` は定数そのもの）の昇順に並べる（02-06「Pattern extensions」の手順 6 が値の範囲を分けて作る区間の順）。
     /// ほかの型の定数の `case` では、`arms` はパターンに最初に現れた順
     CaseConst {
         scrutinee: Val<LComp>,

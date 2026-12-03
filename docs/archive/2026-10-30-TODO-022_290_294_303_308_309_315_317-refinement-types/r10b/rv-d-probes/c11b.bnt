@@ -1,0 +1,9 @@
+data H
+  Mk(Option[Integer{v | 0 < v}])
+end data
+function f() -> H
+  return H.Mk(Option.Some(0))
+end function
+function main() -> Unit
+  ()
+end function

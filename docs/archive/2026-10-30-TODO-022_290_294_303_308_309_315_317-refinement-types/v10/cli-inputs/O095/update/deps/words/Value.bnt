@@ -1,0 +1,5 @@
+import Benitoite.Unofficial.IO.File
+
+public function read() -> Unit uses File.Write["{root}/data/**"]
+  ()
+end function

@@ -1,4 +1,4 @@
-//! 範囲を既存の交換形式で書く（設計書 03-06「外部生成の宣言情報」）。
+//! 範囲を既存の交換形式で書く（設計書 03-06「Declaration inventory for external derivation」）。
 use super::{Error, text};
 use benitoite::types::{
     builtin::RangeIndex,
@@ -70,7 +70,7 @@ pub(super) fn index(
         }
         Ok(json!({"rvar":i}))
     } else {
-        let r = ix.range().ok_or(text::INVALID_SCHEMA)?;
+        let r = ix.absolute_range().ok_or(text::INVALID_SCHEMA)?;
         if *r != Range::Top && r.kind() != expected {
             return Err(text::INVALID_SCHEMA.into());
         }

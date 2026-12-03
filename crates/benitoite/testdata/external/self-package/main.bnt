@@ -1,4 +1,4 @@
-// spec: 01-03 依存の記述と `package.bnt`
+// spec: 01-03 Dependency declarations and `package.bnt`
 import Calc
 @external("wasm", "wasm/x.wasm", "add")
 function localAdd(a: Integer, b: Integer) -> Integer

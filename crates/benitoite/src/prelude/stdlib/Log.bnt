@@ -175,9 +175,16 @@ public function formatRecord(record: Record) -> String
 
 /// Prepends common attributes, preserving duplicates, event location, and outer effects.
 public function withAttributes[T, effect E](attributes: List[Attribute], body: function() -> T uses Log, E) -> T uses Log, E
+  // ハンドラへ渡す前に、使わない長さの事実を通常の関数型の結果で忘れる
+  // （設計書 02-05「Constraint solving」）。
+  bind concatenate: function(xs: List[Attribute], ys: List[Attribute]) -> List[Attribute] <- lambda(xs, ys)
+    bind combined: List[Attribute] <- List.concatenate(xs: xs, ys: ys)
+    return combined
+  end lambda
   return handle body() with
     case emit(record) ->
-      emit(record: Record(level: Record.level(record), message: Record.message(record), attributes: List.concatenate(xs: attributes, ys: Record.attributes(record)), location: Record.location(record)))
+      bind combined: List[Attribute] <- concatenate(xs: attributes, ys: Record.attributes(record))
+      emit(record: Record(level: Record.level(record), message: Record.message(record), attributes: combined, location: Record.location(record)))
       resume(())
     case enabled(level) -> resume(enabled(level))
   end handle

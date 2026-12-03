@@ -1,0 +1,24 @@
+Command exited with non-zero status 1
+	Command being timed: "scripts/check.sh --level work --base f035f2dd72ae5353812bc071dd5e1c2feb88ef6f --only fmt,lint_default,lib_default,tests_related,source_rules,skill_generated,spec_tally,heading_refs,python_syntax,migrate_selftests,policy_selftest --test build_info --test call_allocations --test checked_args --test cli_process --test coverage_export --test declarations --test desugar_export --test external_signals --test fmt_command --test golden --test http_descriptor_exhaustion --test http_exchange_release --test interrupt_process --test io_modes --test l10_console_clock_process --test l13_external_commands --test l21_json --test l23_csv --test l24_time --test l30_http_server --test l31_http_serve_and_helpers --test l32_http_client --test named_arguments --test network_faults --test open_062 --test open_062_http --test package_command --test property_library --test random_programs --test reference_examples --test refinement_domains --test runtime_builtins --test scope_annotations --test scoped_calls --test skill_docs --test skill_examples --test spec_examples --test stdlib_doc_examples --test test_command --test verify --test vm_handlers --test vm_lazy --test vm_reference_cells"
+	User time (seconds): 1613.81
+	System time (seconds): 66.20
+	Percent of CPU this job got: 486%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 5:45.04
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 6704952
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 87753
+	Minor (reclaiming a frame) page faults: 22961164
+	Voluntary context switches: 242317
+	Involuntary context switches: 215182
+	Swaps: 0
+	File system inputs: 60016
+	File system outputs: 56680512
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 1

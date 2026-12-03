@@ -1,4 +1,4 @@
-//! リスト展開の解析と診断（設計書 01-02「リストの展開（初回リリース版）」）。
+//! リスト展開の解析と診断（設計書 01-02「List spreading (first release)」）。
 use super::{PResult, Parser, child, exprs};
 use crate::diag::{DiagBuilder, DiagCode, Edit};
 use crate::syntax::{
@@ -53,7 +53,7 @@ pub(super) fn check_list_spreads(p: &mut Parser, list: &ListExpr) {
         if let ListElem::Spread(spread) = elem {
             if let Some(first) = first {
                 // リストを読み終わってから検査するため、個々の展開の独立した違反を報告する。
-                // （設計書 02-03「誤りからの回復」、01-02「リストの展開（初回リリース版）」）。
+                // （設計書 02-03「Error recovery」、01-02「List spreading (first release)」）。
                 p.suppressed = false;
                 p.report(
                     DiagBuilder::new(DiagCode::E0226)
@@ -71,7 +71,7 @@ pub(super) fn check_list_spreads(p: &mut Parser, list: &ListExpr) {
 
 #[cfg(test)]
 // 公開の parse で展開の位置と診断・置き換えを確かめる。展開の値や複数展開の診断の退行を捕まえる
-// （設計書 07-03「テストの設計の原則」、test-audit）。
+// （設計書 07-03「Test design principles」、test-audit）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #[allow(
     clippy::unwrap_used,

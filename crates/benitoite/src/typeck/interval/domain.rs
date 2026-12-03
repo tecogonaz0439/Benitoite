@@ -1,5 +1,5 @@
 //! 算術を持つ整数七種の正常値の閉区間
-//! （設計書 02-05「区間解析の閉区間の領域」）。
+//! （設計書 02-05「Closed-interval domain for interval analysis」）。
 
 use crate::types::builtin::BuiltinTypeId as B;
 use crate::types::{Ty, TyCon};
@@ -42,6 +42,11 @@ impl IntKind {
 
     /// Byte と型引数を持つ型を除き、解決済みの型だけを認定する。
     pub fn of_type(ty: &Ty) -> Option<Self> {
+        // 演算子の結果は篩型になる（設計書 02-05「Determining refinement layers」）。区間の幅は基の型で決める。
+        let mut ty = ty;
+        while let Ty::Refined(refined) = ty {
+            ty = refined.base();
+        }
         let Ty::Con(TyCon::Builtin(id), args, _) = ty else {
             return None;
         };

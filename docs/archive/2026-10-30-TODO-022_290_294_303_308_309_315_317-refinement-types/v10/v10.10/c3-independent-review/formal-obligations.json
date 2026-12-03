@@ -1,0 +1,990 @@
+{
+  "common_gate": [
+    {
+      "id": "plan-and-final",
+      "files": "merged/execution-plan.json; merged/results.json; logs/mpgz690edgew/{merge,verify}/status.json",
+      "keys": "head, profile, config, source, planSha256, failed, notReached, counts, judgment.reused, attemptP1Violations; command,--final,state,exit",
+      "implementation": "readback.py:491-519; run.sh:223-237",
+      "origin": "candidate commit/tree and prep/pack/plan source fingerprints; same plan for both final commands",
+      "independent_reading": "summaryだけで候補同一/全final/再利用なしを認めない",
+      "state": "pending",
+      "C2_observation": null,
+      "C3_observation": null
+    },
+    {
+      "id": "manifests",
+      "files": "merged/manifests/{desugar,coverage,interval}.json; verified.tree.json",
+      "keys": "root,planSha256,artifacts[].{path,bytes,sha256}; verified fingerprints",
+      "implementation": "formal_plan.py:5931-5958; readback.py:524-534",
+      "origin": "plan.artifacts and merged.artifacts, exact three-manifest file set",
+      "independent_reading": "三分野のラベルや合計だけでなく全参照を照合",
+      "state": "pending",
+      "C2_observation": null,
+      "C3_observation": null
+    },
+    {
+      "id": "attempts",
+      "files": "summary/stages.json; summary/summary.json; retry-ledger.json; merged/results.json",
+      "keys": "stages[].initialFailure/attemptCount; failedAttempts,p1History; parts[].attempts",
+      "implementation": "readback.py:440-463,536-563,677-684",
+      "origin": "first failed part+stage log, approval reviewer/date/cause/fix/partSha256 and adopted receipt SHA",
+      "independent_reading": "成功採用でも初回失敗/P1履歴を消さず、上限/資源も元記録へ",
+      "state": "pending",
+      "C2_observation": null,
+      "C3_observation": null
+    },
+    {
+      "id": "result-differences",
+      "files": "compare-results.json",
+      "keys": "differences[].{kind,where,left,right}; kind=result|part|counts|row",
+      "implementation": "formal_plan.py:2073-2144",
+      "origin": "left/right results.json then selected part.json and keyed rows",
+      "independent_reading": "part欠落はpresent/nullまで。欠落した部分の全行を原本から確認",
+      "state": "pending",
+      "C2_observation": null,
+      "C3_observation": null
+    },
+    {
+      "id": "raw-differences",
+      "files": "compare-results.json",
+      "keys": "raw[].{part,path,left,right}; files,timingOnly,excludedReferences,buildsOnly",
+      "implementation": "formal_plan.py:1904-2144",
+      "origin": "both selected part.artifacts then exact artifact bytes; normalized JSON only under defined rules",
+      "independent_reading": "raw[]は本文diffでなくサイズ/SHAの差。既定exit0でも残る",
+      "state": "pending",
+      "C2_observation": null,
+      "C3_observation": null
+    },
+    {
+      "id": "proof-proved",
+      "files": "proof-compare.json",
+      "keys": "proved.{lost,missingWithCompleteExchange,gained}; failures",
+      "implementation": "formal_proof_compare.py:175-202",
+      "origin": "entry=(input group/name, entry); query identity + context SHA; issued queries, responses, final assessment",
+      "independent_reading": "gainedは件数のみ。lostの不在と不要になった照会を分ける",
+      "state": "pending",
+      "C2_observation": null,
+      "C3_observation": null
+    },
+    {
+      "id": "proof-usage",
+      "files": "proof-compare.json",
+      "keys": "proofUsage.{differing,onlyLeft,onlyRight,moved,compared}; entryChanges; totals",
+      "implementation": "formal_proof_compare.py:204-227",
+      "origin": "part.proofRuns[].assessment and final proofExchange.stage",
+      "independent_reading": "used+undeterminedとunusedを照合。移動件数だけで原因を説明しない",
+      "state": "pending",
+      "C2_observation": null,
+      "C3_observation": null
+    },
+    {
+      "id": "proof-stops-preparation",
+      "files": "proof-compare.json",
+      "keys": "stops.{acceptedByD1,invalid}; preparation.{right,uncertifiedOnly,leftOutcomes}; failures",
+      "implementation": "formal_proof_compare.py:105-171,229-250",
+      "origin": "round.issued observation obligations, round.queries/responses, final tableTrials; query limit/status/reason/usedOperations/actions/certificate",
+      "independent_reading": "D1/任意義務は元応答と採用候補を照合。欄名だけで既承認扱いにしない",
+      "state": "pending",
+      "C2_observation": null,
+      "C3_observation": null
+    },
+    {
+      "id": "proof-rows",
+      "files": "proof-compare.json",
+      "keys": "rows.{regressions,otherChanges,onlyRight,p1Violations,left,right}",
+      "implementation": "formal_proof_compare.py:252-273",
+      "origin": "four-field row key group,input,kind,name; both part.rows rust/lean/comparison/detail/reason",
+      "independent_reading": "onlyRightは件数のみ。表層以外とdetails差は別の原本/compare-resultsを読む",
+      "state": "pending",
+      "C2_observation": null,
+      "C3_observation": null
+    }
+  ],
+  "rows": [
+    {
+      "id": "O028",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O070",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O078",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O081",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O094",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O101",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O102",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O104",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O105",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O114",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O115",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O118",
+      "own_obligations": [
+        {
+          "id": "c16",
+          "files": "summary/c16.json; merged selected part.json; scripts/check/fixtures/formal-surface-expectations.json",
+          "keys": "key[4],rust/lean/comparison/reason,batch; ledger approval/evidence",
+          "origin": "current candidate 524 approved ledger, 523 independent surface + whole budget one; verify_adoption c16_links/verify_c16",
+          "independent_reading": "c16.jsonはRust拒否行の抽出であり新旧差の全行ではない。古い一次位置を再期待にしない",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        },
+        {
+          "id": "e0519",
+          "files": "s10-expected/budget.json; merged budget-whole-inner part and surface.json/corpus.json; s10-audit/p1-acceptance.jsonl",
+          "keys": "rust.code/location.start/end; cover.key.definition/surfacePreorder/reason; scopeRuns; source bytes",
+          "origin": "UTF-8 source span -> independent source numbering -> exchanged definition key -> Lean cover key",
+          "independent_reading": "E0519符号やbudgetExceededだけで主位置の対応を認めない",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        },
+        {
+          "id": "production-and-above",
+          "files": "summary/production.json; summary/above-production.json; selected surface-report.json/input-NNNN/production.json",
+          "keys": "key,part,initial,rechecked,production,exchange; proofs[].entry/queries[].round/status/usedOperations/query",
+          "origin": "production child argv/exit + exchange; query productionLimit/comparisonLimit and proof multiplier; fixed old four + ADOPTED fifth key",
+          "independent_reading": "旧48照会は期待にしない。initial/rechecked/productionの三軸を混ぜない",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        },
+        {
+          "id": "s10",
+          "files": "s10-expected/{capture.json,expected.jsonl,budget.json}; s10-audit/{s10-summary.json,p1-acceptance.jsonl}",
+          "keys": "capture head/pilot/tools/inventory; sourceDeclarations/bundleBodies/surfaceBodies; violations; limits/body owner/impl/header/effective values",
+          "origin": "same candidate independently captured all user functions/implementation methods, no-query bodies; generated source fingerprints vs bundle/part",
+          "independent_reading": "body-limits.inventoryVerified=falseの先行通常関数だけではS10全件を代替しない",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        }
+      ],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O120",
+      "own_obligations": [
+        {
+          "id": "plan-and-final",
+          "files": "merged/execution-plan.json; merged/results.json; logs/mpgz690edgew/{merge,verify}/status.json",
+          "keys": "head, profile, config, source, planSha256, failed, notReached, counts, judgment.reused, attemptP1Violations; command,--final,state,exit",
+          "origin": "candidate commit/tree and prep/pack/plan source fingerprints; same plan for both final commands",
+          "independent_reading": "summaryだけで候補同一/全final/再利用なしを認めない",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        },
+        {
+          "id": "manifests",
+          "files": "merged/manifests/{desugar,coverage,interval}.json; verified.tree.json",
+          "keys": "root,planSha256,artifacts[].{path,bytes,sha256}; verified fingerprints",
+          "origin": "plan.artifacts and merged.artifacts, exact three-manifest file set",
+          "independent_reading": "三分野のラベルや合計だけでなく全参照を照合",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        }
+      ],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O121",
+      "own_obligations": [
+        {
+          "id": "plan-and-final",
+          "files": "merged/execution-plan.json; merged/results.json; logs/mpgz690edgew/{merge,verify}/status.json",
+          "keys": "head, profile, config, source, planSha256, failed, notReached, counts, judgment.reused, attemptP1Violations; command,--final,state,exit",
+          "origin": "candidate commit/tree and prep/pack/plan source fingerprints; same plan for both final commands",
+          "independent_reading": "summaryだけで候補同一/全final/再利用なしを認めない",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        },
+        {
+          "id": "manifests",
+          "files": "merged/manifests/{desugar,coverage,interval}.json; verified.tree.json",
+          "keys": "root,planSha256,artifacts[].{path,bytes,sha256}; verified fingerprints",
+          "origin": "plan.artifacts and merged.artifacts, exact three-manifest file set",
+          "independent_reading": "三分野のラベルや合計だけでなく全参照を照合",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        },
+        {
+          "id": "result-differences",
+          "files": "compare-results.json",
+          "keys": "differences[].{kind,where,left,right}; kind=result|part|counts|row",
+          "origin": "left/right results.json then selected part.json and keyed rows",
+          "independent_reading": "part欠落はpresent/nullまで。欠落した部分の全行を原本から確認",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        },
+        {
+          "id": "raw-differences",
+          "files": "compare-results.json",
+          "keys": "raw[].{part,path,left,right}; files,timingOnly,excludedReferences,buildsOnly",
+          "origin": "both selected part.artifacts then exact artifact bytes; normalized JSON only under defined rules",
+          "independent_reading": "raw[]は本文diffでなくサイズ/SHAの差。既定exit0でも残る",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        },
+        {
+          "id": "proof-proved",
+          "files": "proof-compare.json",
+          "keys": "proved.{lost,missingWithCompleteExchange,gained}; failures",
+          "origin": "entry=(input group/name, entry); query identity + context SHA; issued queries, responses, final assessment",
+          "independent_reading": "gainedは件数のみ。lostの不在と不要になった照会を分ける",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        },
+        {
+          "id": "proof-usage",
+          "files": "proof-compare.json",
+          "keys": "proofUsage.{differing,onlyLeft,onlyRight,moved,compared}; entryChanges; totals",
+          "origin": "part.proofRuns[].assessment and final proofExchange.stage",
+          "independent_reading": "used+undeterminedとunusedを照合。移動件数だけで原因を説明しない",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        },
+        {
+          "id": "proof-stops-preparation",
+          "files": "proof-compare.json",
+          "keys": "stops.{acceptedByD1,invalid}; preparation.{right,uncertifiedOnly,leftOutcomes}; failures",
+          "origin": "round.issued observation obligations, round.queries/responses, final tableTrials; query limit/status/reason/usedOperations/actions/certificate",
+          "independent_reading": "D1/任意義務は元応答と採用候補を照合。欄名だけで既承認扱いにしない",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        },
+        {
+          "id": "proof-rows",
+          "files": "proof-compare.json",
+          "keys": "rows.{regressions,otherChanges,onlyRight,p1Violations,left,right}",
+          "origin": "four-field row key group,input,kind,name; both part.rows rust/lean/comparison/detail/reason",
+          "independent_reading": "onlyRightは件数のみ。表層以外とdetails差は別の原本/compare-resultsを読む",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        },
+        {
+          "id": "attempts",
+          "files": "summary/stages.json; summary/summary.json; retry-ledger.json; merged/results.json",
+          "keys": "stages[].initialFailure/attemptCount; failedAttempts,p1History; parts[].attempts",
+          "origin": "first failed part+stage log, approval reviewer/date/cause/fix/partSha256 and adopted receipt SHA",
+          "independent_reading": "成功採用でも初回失敗/P1履歴を消さず、上限/資源も元記録へ",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        },
+        {
+          "id": "c16",
+          "files": "summary/c16.json; merged selected part.json; scripts/check/fixtures/formal-surface-expectations.json",
+          "keys": "key[4],rust/lean/comparison/reason,batch; ledger approval/evidence",
+          "origin": "current candidate 524 approved ledger, 523 independent surface + whole budget one; verify_adoption c16_links/verify_c16",
+          "independent_reading": "c16.jsonはRust拒否行の抽出であり新旧差の全行ではない。古い一次位置を再期待にしない",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        },
+        {
+          "id": "production-and-above",
+          "files": "summary/production.json; summary/above-production.json; selected surface-report.json/input-NNNN/production.json",
+          "keys": "key,part,initial,rechecked,production,exchange; proofs[].entry/queries[].round/status/usedOperations/query",
+          "origin": "production child argv/exit + exchange; query productionLimit/comparisonLimit and proof multiplier; fixed old four + ADOPTED fifth key",
+          "independent_reading": "旧48照会は期待にしない。initial/rechecked/productionの三軸を混ぜない",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        },
+        {
+          "id": "non-top",
+          "files": "summary/summary.json; production.json; original desugar/batch/named reports",
+          "keys": "nonTopRanges.desugar/surfaceBatchByPart/namedIndependent; batchReport/batchNonTopRanges",
+          "origin": "program-desugar data/desugar/report.json; each input batch report; named-input data/desugar/<stem>-{desugarDiff,surfaceCheckAll}-report.json",
+          "independent_reading": "surfaceCheckの受理印は非Topの出所ではない。namedIndependent.reportのSHAから実値へ",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        },
+        {
+          "id": "external",
+          "files": "summary/external.json; bundle corpus/part corpus/batch/scope/interval; hand-written controls",
+          "keys": "exchange,exclusions.{counts,reasons},positive,intervalPositive,handWritten",
+          "origin": "outOfScope.elements; rust.detail/lean.detail/reason; batch.reasons; interval excluded definitions/bodies; named original/variants/batch",
+          "independent_reading": "外部二理由の0は具体理由と正例全件を伴う。P1の固定カタログ対象外とは分ける",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        },
+        {
+          "id": "s10",
+          "files": "s10-expected/{capture.json,expected.jsonl,budget.json}; s10-audit/{s10-summary.json,p1-acceptance.jsonl}",
+          "keys": "capture head/pilot/tools/inventory; sourceDeclarations/bundleBodies/surfaceBodies; violations; limits/body owner/impl/header/effective values",
+          "origin": "same candidate independently captured all user functions/implementation methods, no-query bodies; generated source fingerprints vs bundle/part",
+          "independent_reading": "body-limits.inventoryVerified=falseの先行通常関数だけではS10全件を代替しない",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        },
+        {
+          "id": "e0519",
+          "files": "s10-expected/budget.json; merged budget-whole-inner part and surface.json/corpus.json; s10-audit/p1-acceptance.jsonl",
+          "keys": "rust.code/location.start/end; cover.key.definition/surfacePreorder/reason; scopeRuns; source bytes",
+          "origin": "UTF-8 source span -> independent source numbering -> exchanged definition key -> Lean cover key",
+          "independent_reading": "E0519符号やbudgetExceededだけで主位置の対応を認めない",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        },
+        {
+          "id": "named-final-and-controls",
+          "files": "named-final part commandExits[0].artifact; constant-controls/report.json; p1-sample-writer/p1-sample-surface; hand-written external log",
+          "keys": "named input/definition/coverage counts, group matched; constants cases proofSteps/formalCheck/shapes/files; exact seed sets",
+          "origin": "current roster/routing fixed population and source controls, not historical literal counts",
+          "independent_reading": "summary.namedFinalだけで生ログや固定母集団の照合を省かない",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        }
+      ],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O122",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O123",
+      "own_obligations": [
+        {
+          "id": "plan-and-final",
+          "files": "merged/execution-plan.json; merged/results.json; logs/mpgz690edgew/{merge,verify}/status.json",
+          "keys": "head, profile, config, source, planSha256, failed, notReached, counts, judgment.reused, attemptP1Violations; command,--final,state,exit",
+          "origin": "candidate commit/tree and prep/pack/plan source fingerprints; same plan for both final commands",
+          "independent_reading": "summaryだけで候補同一/全final/再利用なしを認めない",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        },
+        {
+          "id": "attempts",
+          "files": "summary/stages.json; summary/summary.json; retry-ledger.json; merged/results.json",
+          "keys": "stages[].initialFailure/attemptCount; failedAttempts,p1History; parts[].attempts",
+          "origin": "first failed part+stage log, approval reviewer/date/cause/fix/partSha256 and adopted receipt SHA",
+          "independent_reading": "成功採用でも初回失敗/P1履歴を消さず、上限/資源も元記録へ",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        },
+        {
+          "id": "manifests",
+          "files": "merged/manifests/{desugar,coverage,interval}.json; verified.tree.json",
+          "keys": "root,planSha256,artifacts[].{path,bytes,sha256}; verified fingerprints",
+          "origin": "plan.artifacts and merged.artifacts, exact three-manifest file set",
+          "independent_reading": "三分野のラベルや合計だけでなく全参照を照合",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        }
+      ],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O124",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O125",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O126",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O127",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O128",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O129",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O130",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O131",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O132",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O133",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O134",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O135",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O136",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O137",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O138",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O139",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O140",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O141",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O142",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O143",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O144",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O145",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O146",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O147",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O148",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O149",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O150",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O151",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O152",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O153",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O154",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O155",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O156",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O157",
+      "own_obligations": [
+        {
+          "id": "external",
+          "files": "summary/external.json; bundle corpus/part corpus/batch/scope/interval; hand-written controls",
+          "keys": "exchange,exclusions.{counts,reasons},positive,intervalPositive,handWritten",
+          "origin": "outOfScope.elements; rust.detail/lean.detail/reason; batch.reasons; interval excluded definitions/bodies; named original/variants/batch",
+          "independent_reading": "外部二理由の0は具体理由と正例全件を伴う。P1の固定カタログ対象外とは分ける",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        },
+        {
+          "id": "manifests",
+          "files": "merged/manifests/{desugar,coverage,interval}.json; verified.tree.json",
+          "keys": "root,planSha256,artifacts[].{path,bytes,sha256}; verified fingerprints",
+          "origin": "plan.artifacts and merged.artifacts, exact three-manifest file set",
+          "independent_reading": "三分野のラベルや合計だけでなく全参照を照合",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        }
+      ],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O158",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O161",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O162",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O163",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O164",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O165",
+      "own_obligations": [
+        {
+          "id": "non-top",
+          "files": "summary/summary.json; production.json; original desugar/batch/named reports",
+          "keys": "nonTopRanges.desugar/surfaceBatchByPart/namedIndependent; batchReport/batchNonTopRanges",
+          "origin": "program-desugar data/desugar/report.json; each input batch report; named-input data/desugar/<stem>-{desugarDiff,surfaceCheckAll}-report.json",
+          "independent_reading": "surfaceCheckの受理印は非Topの出所ではない。namedIndependent.reportのSHAから実値へ",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        },
+        {
+          "id": "production-and-above",
+          "files": "summary/production.json; summary/above-production.json; selected surface-report.json/input-NNNN/production.json",
+          "keys": "key,part,initial,rechecked,production,exchange; proofs[].entry/queries[].round/status/usedOperations/query",
+          "origin": "production child argv/exit + exchange; query productionLimit/comparisonLimit and proof multiplier; fixed old four + ADOPTED fifth key",
+          "independent_reading": "旧48照会は期待にしない。initial/rechecked/productionの三軸を混ぜない",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        }
+      ],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O166",
+      "own_obligations": [],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O167",
+      "own_obligations": [
+        {
+          "id": "production-and-above",
+          "files": "summary/production.json; summary/above-production.json; selected surface-report.json/input-NNNN/production.json",
+          "keys": "key,part,initial,rechecked,production,exchange; proofs[].entry/queries[].round/status/usedOperations/query",
+          "origin": "production child argv/exit + exchange; query productionLimit/comparisonLimit and proof multiplier; fixed old four + ADOPTED fifth key",
+          "independent_reading": "旧48照会は期待にしない。initial/rechecked/productionの三軸を混ぜない",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        },
+        {
+          "id": "s10",
+          "files": "s10-expected/{capture.json,expected.jsonl,budget.json}; s10-audit/{s10-summary.json,p1-acceptance.jsonl}",
+          "keys": "capture head/pilot/tools/inventory; sourceDeclarations/bundleBodies/surfaceBodies; violations; limits/body owner/impl/header/effective values",
+          "origin": "same candidate independently captured all user functions/implementation methods, no-query bodies; generated source fingerprints vs bundle/part",
+          "independent_reading": "body-limits.inventoryVerified=falseの先行通常関数だけではS10全件を代替しない",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        },
+        {
+          "id": "external",
+          "files": "summary/external.json; bundle corpus/part corpus/batch/scope/interval; hand-written controls",
+          "keys": "exchange,exclusions.{counts,reasons},positive,intervalPositive,handWritten",
+          "origin": "outOfScope.elements; rust.detail/lean.detail/reason; batch.reasons; interval excluded definitions/bodies; named original/variants/batch",
+          "independent_reading": "外部二理由の0は具体理由と正例全件を伴う。P1の固定カタログ対象外とは分ける",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        }
+      ],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    },
+    {
+      "id": "O168",
+      "own_obligations": [
+        {
+          "id": "external",
+          "files": "summary/external.json; bundle corpus/part corpus/batch/scope/interval; hand-written controls",
+          "keys": "exchange,exclusions.{counts,reasons},positive,intervalPositive,handWritten",
+          "origin": "outOfScope.elements; rust.detail/lean.detail/reason; batch.reasons; interval excluded definitions/bodies; named original/variants/batch",
+          "independent_reading": "外部二理由の0は具体理由と正例全件を伴う。P1の固定カタログ対象外とは分ける",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        },
+        {
+          "id": "non-top",
+          "files": "summary/summary.json; production.json; original desugar/batch/named reports",
+          "keys": "nonTopRanges.desugar/surfaceBatchByPart/namedIndependent; batchReport/batchNonTopRanges",
+          "origin": "program-desugar data/desugar/report.json; each input batch report; named-input data/desugar/<stem>-{desugarDiff,surfaceCheckAll}-report.json",
+          "independent_reading": "surfaceCheckの受理印は非Topの出所ではない。namedIndependent.reportのSHAから実値へ",
+          "received": false,
+          "observed_sha256": null,
+          "conclusion": null
+        }
+      ],
+      "common_gate": "V10 final core",
+      "C2_result": null,
+      "C3_result": null
+    }
+  ],
+  "specific_8": {
+    "O118": "budget-whole-innerのE0519/expectedRejection原行は読解。constant/P1/S10は別原票と担当読解待ち。",
+    "O120": "closeの全ファイル指紋・同候補/計画と先行2partの結合を確認。manifest詳細・正式旧比較は未了。",
+    "O121": "全件の計画対応を確認。16比較経路と実raw/全旧新差の意味は未了。",
+    "O123": "157partは初回採用のみ。OS/monitor12863件を全読、code1の43件はcli_capture担当の契約読解待ち。各機の終了/資源・残置の最終確認は別原票と結ぶ。",
+    "O157": "外部範囲の実理由・正負対照は後続の正式原票/担当読解と結ぶ。",
+    "O165": "全surface通常一致proofはcomplete/reason null/P1 false。D1同じ4停止を全原本で読解。生成側の上限/非Top/全証明差は未了。",
+    "O167": "全量S10の原本と詳細読解待ち。DET-L28/32bitの未実施を維持。",
+    "O168": "全入口の実metadata対応済み。returned/Bottom等の実証明差は正式proof-compare全欄を受領後に読む。"
+  },
+  "implementation_line_references_are_historical": true,
+  "source_note": "ファイル/キー/帰属の義務は既存checks/readback由来。implementationの行番号はC2時点の出所でありC3行番号と呼ばない。C3修正は監視終了/副次ログ、C3正式計画の実結果を別に受領して照合する。",
+  "followup_current_reading": {
+    "plan-and-final": "同一C3/木/計画、139比較＋18build、157初回採用、final merge/verifyとold外側終了0、内側二報終了1を原票へ結合。",
+    "manifests": "三区画202900参照の原指紋・所属・件数は現在側封印票へ結合。全payload実体の一律複写とは分ける。",
+    "result-differences": "全89224要素＝result4/counts56/part12/row89152を原part/keyへ結合。351位置/4上限数/実装2/新228行とwhole-inner診断8leafを説明。",
+    "raw-differences": "全161648rawの原値・実owner・元/先・生成/消費を結合。直接全値読解・同指紋複写・固定契約推定・未転送leafを分け、未読raw全文の一律取得を新しい条件にしない。",
+    "proof-proved": "lost/missing空、新137provedを21原query/21原responseの174文脈別回答から再構成。assessment増274と区別。",
+    "proof-usage": "共通53250のusage差0、旧2は実装の実class/target/methods/empty supersで新2へ対応。新149はこの2と真の147。",
+    "proof-stops-preparation": "停止4は旧新全query/issued/response同一の有効な任意branchFact。同じ採用候補でD1配列は空。preparation三配列とinvalid空。",
+    "proof-rows": "P1/otherChanges空、native旧実装key2のregressionsを改変せず新2への意味対応で説明。onlyRight230＝新228＋2対応。",
+    "attempts": "全157採用はattempt1、原因/処置/元回null、retryなし・再利用台帳空。C2履歴の失敗や未使用R3をC3へ流用しない。",
+    "c16": "承認期待524＝rejected499＋expectedRejection1＋accepted/notComparable24。現在側C16の500は拒否側、24の実keyはp1Outsideと一致。",
+    "production-and-above": "倍率1/比較10を区分、新38入力の18both/20neither→comparisonOnlyを実報告で再現。旧92−64＋新28＝現在5入力56。",
+    "non-top": "通常非Top127と独立named17の元型/効果/上限と所属を現在側の全件原票へ結合。",
+    "external": "通常外部33、独立交換/別本体11根14本体/手書き2guard、旧外部理由各0を現在側原票へ結合。catalog外24を区別。",
+    "s10": "1951期待/1952結果、52014宣言/51972割当済本体、10703context、照会なし49501、catalog外24/42宣言を原所有者・属性・継承へ結合。",
+    "e0519": "whole主位置[1429447,1429464)、Scope.pathInValue、fn43/preorder82481、legacy49159とAt65536、data/message/notesの実差を区分。",
+    "named-final-and-controls": "1951scope/交換/production/batch、53,399proofRuns/2856終端と独立named10入力62定義52表層coverage9を現在側原票へ結合。named147746複写と別名の元finalを分ける。"
+  },
+  "raw_leaf_review_limits": "evidence/non-surface/residual-scope.md; semantic_complete is a descriptive reading field, not an added V10 gate",
+  "current_side_scope": {
+    "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+    "current_evidence_complete": true,
+    "formal_acceptance": false,
+    "acceptance_specific": [
+      {
+        "id": "O118",
+        "current_scope": "C16 500行、E0519の元UTF-8位置→fn:43/82481、製品倍率1と比較倍率10、5入力56照会、全独立S10",
+        "evidence": "whole-budget-content; s10-current-content; surface-current-content",
+        "current_result": "照合済み。上位受け入れは別",
+        "outside_this_record": "旧側の全差・OS/監視・独立レビューを取りまとめが結合する"
+      },
+      {
+        "id": "O120",
+        "current_scope": "同一候補の139比較/18機械別build/157初回、六入口と三区画manifestの全参照",
+        "evidence": "close; independent-current-content; non-surface outputs",
+        "current_result": "照合済み。上位受け入れは別",
+        "outside_this_record": "旧側の全差・OS/監視・独立レビューを取りまとめが結合する"
+      },
+      {
+        "id": "O121",
+        "current_scope": "全固定行/関係/終端、P1、C16、外部、非Top、倍率、S10の現在側。旧前後差は別担当",
+        "evidence": "close; surface-current-content; independent-current-content; s10-current-content",
+        "current_result": "照合済み。上位受け入れは別",
+        "outside_this_record": "旧側の全差・OS/監視・独立レビューを取りまとめが結合する"
+      },
+      {
+        "id": "O123",
+        "current_scope": "候補/木/計画と原指紋、初回=採用各1、retry none、再利用台帳空",
+        "evidence": "close; worker-history",
+        "current_result": "照合済み。上位受け入れは別",
+        "outside_this_record": "旧側の全差・OS/監視・独立レビューを取りまとめが結合する"
+      },
+      {
+        "id": "O157",
+        "current_scope": "通常外部33入力、独立交換、別本体11根/14本体、手書き2guard、旧外部2理由各0",
+        "evidence": "surface-current-content; independent-current-content; local-controls; report",
+        "current_result": "照合済み。上位受け入れは別",
+        "outside_this_record": "旧側の全差・OS/監視・独立レビューを取りまとめが結合する"
+      },
+      {
+        "id": "O165",
+        "current_scope": "通常脱糖/表層batchの非Top127と独立named17を分離、倍率1/再検査の四分類",
+        "evidence": "surface-current-content; independent-current-content",
+        "current_result": "照合済み。上位受け入れは別",
+        "outside_this_record": "旧側の全差・OS/監視・独立レビューを取りまとめが結合する"
+      },
+      {
+        "id": "O167",
+        "current_scope": "52014宣言、51972割当済本体、全属性/所有者/継承/10703照会context、照会なし49501",
+        "evidence": "s10-capture; s10-current-content",
+        "current_result": "照合済み。上位受け入れは別",
+        "outside_this_record": "旧側の全差・OS/監視・独立レビューを取りまとめが結合する"
+      },
+      {
+        "id": "O168",
+        "current_scope": "外部の正観測、固定catalog外24とRust除外499、旧外部除外0、主位置/診断を区分",
+        "evidence": "surface-current-content; local-controls; report; s10-current-content",
+        "current_result": "照合済み。上位受け入れは別",
+        "outside_this_record": "旧側の全差・OS/監視・独立レビューを取りまとめが結合する"
+      }
+    ],
+    "cli_handoffs": [
+      {
+        "id": "O084",
+        "current_scope": "CLIの三入力から保証を一般化せず、主定理/全関係の実行原票・project axioms空と既存TODO-250判断へ結ぶ",
+        "evidence": "non-surface outputs; close; 既存detail/レビュー",
+        "current_result": "CLI実観測から分離した形式化根拠を引き渡す"
+      },
+      {
+        "id": "O086",
+        "current_scope": "通常/名前付き/独立交換・元定義/別本体/手書きの外部を実原本で確認",
+        "evidence": "surface-current-content; independent-current-content; local-controls; report",
+        "current_result": "CLI実観測から分離した形式化根拠を引き渡す"
+      },
+      {
+        "id": "O157",
+        "current_scope": "通常外部33入力、独立交換、別本体11根/14本体、手書き2guard、旧外部2理由各0",
+        "evidence": "surface-current-content; independent-current-content; local-controls; report",
+        "current_result": "CLI実観測から分離した形式化根拠を引き渡す"
+      }
+    ]
+  },
+  "current_side_publication": "current-published-reading.json",
+  "preserved_exceptions": [
+    "O081/DET-L28の32bit未検査・tiny構成未確認を閉じない",
+    "O112の52+5とCLI行数・形式化行数を混同しない",
+    "O111 Q09cの既承認範囲を今回の再実行へ読み替えない",
+    "RangeはC2 short引用と設計者の引継ぎ決定を維持し、C3新測定とはしない",
+    "CLIの対象外4行・引継ぎ3行と形式化全比較を分ける"
+  ],
+  "old_report_received": true,
+  "accepted": false
+}

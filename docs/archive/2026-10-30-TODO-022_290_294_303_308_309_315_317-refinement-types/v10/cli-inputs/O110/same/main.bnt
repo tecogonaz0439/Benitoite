@@ -1,0 +1,13 @@
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.Console
+import Benitoite.Unofficial.IO.Process
+function main() -> Unit uses Process.Environment, Console.Write
+ bind bases <- Process.pathBases()
+ bind checked <- Scope.checkPathInAt(bases: bases, pattern: "data/**", path: "data/in.txt")
+ match checked with
+ case Result.Ok(path) ->
+  bind value <- Scope.pathInValue(path: path)
+  Console.writeLine(value)
+ case Result.Error(_) -> Console.writeLine("outside")
+ end match
+end function

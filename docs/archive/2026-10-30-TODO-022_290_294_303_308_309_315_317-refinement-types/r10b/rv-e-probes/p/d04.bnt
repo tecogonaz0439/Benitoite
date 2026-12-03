@@ -1,0 +1,24 @@
+import Benitoite.Unofficial.IO.Console
+function need(n: Integer{v | 0 < v}) -> Unit uses Console.Write
+  Console.writeLine("need got ${n}")
+end function
+record Pair
+  a: Integer
+  b: Integer
+end record
+record Outer
+  p: Pair
+  q: Pair
+end record
+record Cell[T]
+  item: T
+  other: T
+end record
+function f(o: Outer{v | 0 < Pair.a(Outer.p(v))}) -> Unit uses Console.Write
+  match o with
+  case Outer(q: Pair(b: y, a: _), p: Pair(b: x, a: _)) -> need(n: x)
+  end match
+end function
+function main() -> Unit uses Console.Write
+  ()
+end function

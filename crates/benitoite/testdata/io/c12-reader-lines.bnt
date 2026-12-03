@@ -1,5 +1,5 @@
-// spec: 01-10 リソースの型
-// spec: 01-10 `with` の構文
+// spec: 01-10 Resource types
+// spec: 01-10 `with` syntax
 // 関門: with の中の逐次読み取りを守り、Reader の位置と改行・末尾の接続の退行を捕まえる。
 // CLI への接続と診断・出力を守る。段ごとのテストではこの接続を通らず、専用の差し込み口は要らない。
 import Benitoite.Unofficial.IO.Console

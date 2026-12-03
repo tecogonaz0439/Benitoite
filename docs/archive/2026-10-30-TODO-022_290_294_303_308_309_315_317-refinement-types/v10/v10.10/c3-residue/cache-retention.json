@@ -1,0 +1,52 @@
+{
+  "historical_transfer": {
+    "files": 1227,
+    "logical_file_bytes": 81366598786,
+    "source_files_with_external_hardlinks": 6,
+    "outside_link_references": 10,
+    "started_utc": "2026-12-02T10:08:53.389777+00:00",
+    "transfer_finished_utc": "2026-12-02T10:29:27.516537+00:00",
+    "transfer_exit": 0,
+    "removed_started_utc": "2026-12-02T10:32:30.792782+00:00",
+    "removed_finished_utc": "2026-12-02T10:32:38.134975+00:00",
+    "removed_files": 1227,
+    "deletion_scope": "central:v10-c2-change/target/debug/deps only",
+    "destination": "intel:v10-c3-cache-backup/c2-change-target-debug-deps",
+    "post_removal_observed_at": "2026-12-02T10:35:23.830839+00:00",
+    "post_removal_source_absent": true,
+    "post_removal_destination_files": 1227,
+    "recorded_free_space_increase_bytes": 80476143616,
+    "logical_bytes_not_disk_usage": true,
+    "historical_reports_not_rewritten": true,
+    "final_time_source_absence_reobserved": false,
+    "final_time_destination_content_rehashed": false,
+    "restoration_performed": false,
+    "new_deletion_authorized": false
+  },
+  "final_observation": {
+    "start": "2026-12-02T16:51:14.981214+00:00",
+    "end": "2026-12-02T16:51:15.591218+00:00",
+    "central_removed_directory_absent": true,
+    "surviving_external_hardlink_references": 10,
+    "intel_retained_files": 1227,
+    "central_available_bytes": 51725099008,
+    "intel_available_bytes": 240796090368,
+    "m1_available_bytes": null,
+    "file_content_rehashed": false,
+    "remote_mutations": false
+  },
+  "historical_content_inventory": {
+    "path": "historical-cache-inventory.json.gz",
+    "compressed": {
+      "bytes": 55007,
+      "sha256": "1cb1865d51eb3784467abb2d95cc5050ef63de85c745e5c96a379cbf47335414"
+    },
+    "normalized": {
+      "bytes": 244388,
+      "sha256": "c47d2818aaafd72873bc97345d10e9c0f03b9ed75d60fbcf2030c335e9db6492"
+    }
+  },
+  "current_operation_deletions": 0,
+  "restoration_performed": false,
+  "deletion_authorized": false
+}

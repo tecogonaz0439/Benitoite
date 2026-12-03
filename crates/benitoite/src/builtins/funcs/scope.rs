@@ -2,12 +2,46 @@
 //! checkPathInは形式と所属を検査して同じパスをPathInに保持し、失敗時はScopeErrorを作り、pathInValueは保持したパスを直接返す。
 //! widenPathInは範囲の被覆を確かめて同じ不透明値を返す。
 
+pub(crate) mod at;
+pub(crate) mod bases;
+
 use crate::builtins::checked_scope::{self, CheckedPair, Failure};
 use crate::builtins::iface::{BuiltinDecl, builtin};
 use crate::builtins::table::tags;
 use crate::runtime::Stop;
 use crate::runtime::heap::{FieldsKind, Value, ValueCtx};
+use crate::types::scope::expr::{RangeExpr, TargetInput, snapshot_member};
+use crate::types::scope::text::{parse_pattern_text, parse_target_text};
 use crate::types::scope::{Kind, Path, Range, Target};
+
+fn matches_string(kind: Kind, pattern: &str, target: &str) -> bool {
+    // 起点を解決せず、絶対形だけを所属へ渡す。相対形と解析の失敗は偽である
+    // （設計書 01-07「Closed scope arguments」）。
+    let Some(range @ RangeExpr::Absolute(_)) = parse_pattern_text(kind, pattern) else {
+        return false;
+    };
+    let Some(TargetInput::Absolute(target)) = parse_target_text(kind, target) else {
+        return false;
+    };
+    snapshot_member(None, kind, &range, &target)
+}
+
+builtin! {
+    /// 文字列のパスの所属を、起点を解決せず判定する。
+    name = "Scope.pathMatches",
+    pure fn path_matches(ctx, pattern: &'c str, path: &'c str) -> bool {
+        let _ = ctx;
+        Ok(matches_string(Kind::Path, pattern, path))
+    }
+}
+builtin! {
+    /// 文字列のホストの所属を、既存の解析と所属の規則で判定する。
+    name = "Scope.hostMatches",
+    pure fn host_matches(ctx, pattern: &'c str, host: &'c str) -> bool {
+        let _ = ctx;
+        Ok(matches_string(Kind::Host, pattern, host))
+    }
+}
 
 fn string<'c, 'e>(ctx: &'c ValueCtx<'e>, value: Value<'e>) -> Result<&'c str, Stop> {
     ctx.str(value)
@@ -41,6 +75,10 @@ fn result<'e>(
     // ValueCtxの区間内だけで合成する。安全点を越える一時値は作らない。
     let pair = ctx.alloc_fields(FieldsKind::Ctor, tags::PAIR, &[first, second])?;
     ctx.alloc_fields(FieldsKind::Ctor, tag, &[pair])
+}
+
+mod text {
+    pub(super) const ABSOLUTE_RANGE: &str = "Scope requires absolute static ranges";
 }
 
 builtin! {
@@ -86,7 +124,7 @@ fn path_in_result<'e>(
         Ok(Some(_)) => {
             // 不透明型の欄に検査したStringそのものを残す。既存の構成子の追跡で
             // 安全点を越えて保持でき、射影で複製も再検査も要らない
-            // （設計書 02-08「値の表現」、03-06「Scope」）。
+            // （設計書 02-08「Value representation」、03-06「Scope」）。
             let value = ctx.alloc_fields(FieldsKind::Ctor, tags::RECORD, &[path])?;
             (tags::RESULT_OK, value)
         }
@@ -123,8 +161,8 @@ builtin! {
     /// 動的なパターンと所属を検査し、同じパスを保存する（設計書 03-06「Scope」）。
     name = "Scope.checkPathIn",
     pure fn check_path_in(ctx, pattern: Value<'e>, path: Value<'e>) -> Value<'e> {
-        let [range] = ctx.ranges() else {
-            return Err(Stop::Internal("Scope check requires one static range".into()));
+        let [crate::types::scope::expr::RangeExpr::Absolute(range)] = ctx.ranges() else {
+            return Err(Stop::Internal(text::ABSOLUTE_RANGE.into()));
         };
         if !range.fits_kind(Kind::Path) {
             return Err(Stop::Internal("Scope check requires a path range".into()));
@@ -174,4 +212,170 @@ pub const DECLS: &[BuiltinDecl] = &[
     check_path_in::DECL,
     path_in_value::DECL,
     widen_path_in::DECL,
+    path_matches::DECL,
+    host_matches::DECL,
 ];
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used)]
+
+    use super::*;
+    use crate::builtins::funcs::operators::tests::direct;
+    use crate::builtins::iface::CallCtx;
+    use crate::runtime::heap::{Heap, HeapConfig};
+    use crate::types::scope::expr::{PathBase, RangeExpr};
+    use crate::types::scope::{HostPattern, PathPattern};
+
+    #[test]
+    fn path_and_host_matches_follow_lean_run() {
+        let rows = [
+            // Lean: PredicateResponse.matchString / API.path.run, tree は stem を含む。
+            (Kind::Path, "/data/**", "/data", true),
+            // Lean: PredicateResponse.matchString / stringMember。
+            (Kind::Path, "/data/**", "/data/a", true),
+            // Lean: PredicateResponse.matchString / stringMember。
+            (Kind::Path, "/data/**", "/other/a", false),
+            // Lean: stringMember / PathPattern.exact。
+            (Kind::Path, "/data", "/data/a", false),
+            // Lean: matchString は .based を拒否する。
+            (Kind::Path, "data/**", "/data/a", false),
+            // Lean: matchString は .based を拒否する。
+            (Kind::Path, "./data/**", "/data/a", false),
+            // Lean: matchString は .based を拒否する。
+            (Kind::Path, "{root}/data/**", "/data/a", false),
+            // Lean: matchString は .secrets を拒否する。
+            (Kind::Path, "{secrets}", "/data/a", false),
+            // Lean: matchString は解析の失敗を false にする。
+            (Kind::Path, "/data/../**", "/data/a", false),
+            // Lean: StringMembership.string_path_cases（.. は正規化しない）。
+            (Kind::Path, "/**", "/a/../b", false),
+            // Lean: StringMembership.string_path_cases（対象の相対形）。
+            (Kind::Path, "/**", "data/a", false),
+            // Lean: PredicateResponse.API.host.run / stringMember。
+            (Kind::Host, "example.com", "EXAMPLE.COM", true),
+            // Lean: PredicateResponse.API.host.run / stringMember。
+            (Kind::Host, "example.com", "other.com", false),
+            // Lean: stringMember / NamePattern.one、stem は含まない。
+            (Kind::Host, "*.example.com", "example.com", false),
+            // Lean: stringMember / NamePattern.one。
+            (Kind::Host, "*.example.com", "api.example.com", true),
+            // Lean: matchString は解析の失敗を false にする。
+            (Kind::Host, "{secrets}", "example.com", false),
+            // Lean: stringMember は対象の解析の失敗を false にする。
+            (Kind::Host, "example.com", "a..example.com", false),
+        ];
+        Heap::new(HeapConfig::default()).epoch(|ctx| {
+            for (kind, pattern, target, expected) in rows {
+                let actual = match kind {
+                    Kind::Path => direct!(ctx, path_matches, pattern, target).unwrap(),
+                    Kind::Host => direct!(ctx, host_matches, pattern, target).unwrap(),
+                    Kind::Endpoint => unreachable!(),
+                };
+                assert_eq!(actual, expected, "{kind:?}: {pattern:?}, {target:?}");
+            }
+        });
+    }
+
+    // 実行時にも種類と一原子の被覆を検査し、不透明値の同一性を保つ。
+    // ソースの At の入口を待たず、組込みの境界で実行の契約を確かめる。
+    #[test]
+    fn widen_path_in_accepts_same_base_and_top() {
+        let based = |base, pattern| RangeExpr::Based(base, PathPattern::parse(pattern).unwrap());
+        let source = based(PathBase::Root, "/data/a");
+        let host = RangeExpr::Absolute(Range::Host(HostPattern::parse("api.example.com").unwrap()));
+        let rows = [
+            // Lean: RangeExpr.Covers (.based), RangeExpr.FitsKind。
+            (
+                "same base",
+                vec![source.clone(), based(PathBase::Root, "/data/**")],
+                true,
+            ),
+            // Lean: RangeExpr.top_covers。
+            ("top", vec![source.clone(), RangeExpr::TOP], true),
+            // Lean: RangeExpr.Covers (.based), 起点の不一致。
+            (
+                "different base",
+                vec![source.clone(), based(PathBase::Cwd, "/data/**")],
+                false,
+            ),
+            // Lean: RangeExpr.Covers (.based), 条件による被覆の不成立。
+            (
+                "narrow destination",
+                vec![source.clone(), based(PathBase::Root, "/data/b")],
+                false,
+            ),
+            // Lean: RangeExpr.Covers, absolute と based は異なる。
+            (
+                "absolute destination",
+                vec![
+                    source.clone(),
+                    RangeExpr::Absolute(Range::Path(PathPattern::parse("/data/**").unwrap())),
+                ],
+                false,
+            ),
+            // Lean: RangeExpr.Covers (.secrets)。
+            (
+                "secrets itself",
+                vec![RangeExpr::Secrets, RangeExpr::Secrets],
+                true,
+            ),
+            // Lean: RangeExpr.top_covers。
+            (
+                "secrets to top",
+                vec![RangeExpr::Secrets, RangeExpr::TOP],
+                true,
+            ),
+            // Lean: RangeExpr.Covers, secrets を起点付きに置き換えない。
+            (
+                "secrets to based",
+                vec![RangeExpr::Secrets, based(PathBase::Root, "/**")],
+                false,
+            ),
+            // Lean: RangeExpr.FitsKind, 元の種類も検査する。
+            (
+                "wrong source kind",
+                vec![host.clone(), RangeExpr::TOP],
+                false,
+            ),
+            // Lean: RangeExpr.FitsKind, 先の種類も検査する。
+            ("wrong destination kind", vec![source.clone(), host], false),
+            // 固定署名は二つの範囲を要求する。
+            ("missing range", vec![source], false),
+        ];
+        Heap::new(HeapConfig::default()).epoch(|ctx| {
+            let text = ctx.alloc_str("/data/a", "test").unwrap();
+            let path = ctx
+                .alloc_fields(FieldsKind::Ctor, tags::RECORD, &[text])
+                .unwrap();
+            for (name, ranges, accepted) in rows {
+                let ranges = crate::builtins::iface::RangeRefs::of(&ranges).unwrap();
+                let call = CallCtx::new(ctx, None, None, None).with_ranges(ranges.as_slice());
+                let result = widen_path_in(call.pure_ctx(), path);
+                if accepted {
+                    assert!(ctx.same_object(result.unwrap(), path), "{name}");
+                } else {
+                    assert!(
+                        matches!(result, Err(Stop::Internal(_))),
+                        "{name}: {result:?}"
+                    );
+                }
+            }
+            let ranges = [RangeExpr::TOP, RangeExpr::TOP];
+            let ranges = crate::builtins::iface::RangeRefs::of(&ranges).unwrap();
+            for malformed in [
+                Value::Unit,
+                ctx.alloc_fields(FieldsKind::Ctor, tags::RECORD, &[])
+                    .unwrap(),
+                ctx.alloc_fields(FieldsKind::Ctor, tags::RECORD, &[Value::Int(0)])
+                    .unwrap(),
+            ] {
+                let call = CallCtx::new(ctx, None, None, None).with_ranges(ranges.as_slice());
+                assert!(matches!(
+                    widen_path_in(call.pure_ctx(), malformed),
+                    Err(Stop::Internal(_))
+                ));
+            }
+        });
+    }
+}

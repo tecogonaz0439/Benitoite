@@ -1,0 +1,21 @@
+function need(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+
+function needNeg(n: Integer{v | v < 0}) -> Unit
+  ()
+end function
+
+function needTrue(b: Boolean{v | v = true}) -> Unit
+  ()
+end function
+
+function probe() -> Unit
+  bind y <- 0
+  shadow y <- 1
+  need(n: y)
+end function
+
+function main() -> Unit
+  ()
+end function

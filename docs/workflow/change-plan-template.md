@@ -1,6 +1,6 @@
 # 改造の実装プランの雛形
 
-この文書を改造のディレクトリへ写し、`<...>` を具体化して実装プランにする。検査の正は [07-03「実装の規約と静的な検査」](../design/07-quality/07-03-compiler-testing.md#実装の規約と静的な検査)、形式化の順序の正は [07-04「01-12 との対応」](../design/07-quality/07-04-formal-semantics.md#01-12-との対応)とする。[共通依頼文](implementation-request.md)とともに、`scripts/check.sh`・07-03 と同じ変更で保守する。写した後は相対リンクを直す。docs/todo の番号は文字で参照し、リンクを作らない。
+この文書を改造のディレクトリへ写し、`<...>` を具体化して実装プランにする。検査の正は [07-03「Implementation conventions and static checks」](../design/07-quality/07-03-compiler-testing.md#implementation-conventions-and-static-checks)、形式化の順序の正は [07-04「Correspondence with 01-12」](../design/07-quality/07-04-formal-semantics.md#correspondence-with-01-12)とする。[共通依頼文](implementation-request.md)とともに、`scripts/check.sh`・07-03 と同じ変更で保守する。写した後は相対リンクを直す。docs/todo の番号は文字で参照し、リンクを作らない。
 
 ## 前提と依存
 
@@ -60,7 +60,7 @@ Rust の work は lib 全件・関連統合テスト・clippy・fmt を上の入
 | long_only | `<change 行、局所の必要な長い対象も記す>` | `<heap/stress。formal の書き出しを成功に含めない>` | `<担当・時期・results.md>` |
 | 局所の heap-verify・gc-stress と check-heap.sh | `<必要な work 行、または理由付きの対象外>` | `<不変条件・安全点を越える値。統合なら heap_local/stress_local と --test、libなら直接の Cargo コマンド。heap_checks と成功の引用元>` | `<次の作業の前提にする前、担当・保存先>` |
 | Lean の既定ビルド・レビュー | `<形式化を先行する work 行、または理由付きの対象外>` | `<formal_build または lake build、sorry の拒否、定義・言明・仮定のレビュー>` | `<処理系より先、担当・保存先>` |
-| check-formal.sh 全体 | `<接続を閉じる区切りと最終の関係状態、または理由付きの対象外>` | `scripts/check-formal.sh`。`<六入口・独立入力・交換と manifest、最後の成功の引用元>` | `<担当・時期・results.md>` |
+| check-formal.sh 全体 | `<接続を閉じる区切りと最終の関係状態、または理由付きの対象外>` | `scripts/check-formal.sh`。`<六入口・独立入力・交換と manifest、最後の成功の引用元>`。最終の関係状態の複数機の合成と再読は `--final` を付け、前回の結果を写さない | `<担当・時期・results.md>` |
 | 性能の比較 short | `<処理系を変えた作業の取り込みごと。少なくとも段の区切りごと。文書だけ等は対象外と記す>` | `python3 tools/bench/compare/run.py --tier short --state before=<開始版> --state after=<取り込み後>`。`<既存の compare の族を使い、追加する族があれば名指し>` | `<担当・取り込みごと・見込み時間・tools/bench/results/ の記録と results.md。了承は待たない>` |
 | 性能の比較 targets・full | `<約束した目標は targets、要所だけ full、または理由付きの対象外>` | `python3 tools/bench/compare/run.py --tier <選んだ段> --state before=<開始版> --state after=<対象>`。`<目標の JSON と状態、full の --confirm-full、quick と時間の上限、範囲と見込みを示した開始前の了承を具体化>` | `<担当・change/release とリリース準備の前・見込み時間・tools/bench/results/ の記録と results.md>` |
 | release_stack | `<release 行。公開しない改造なら必要な change 行>` | `<再帰の形・枠・最適化・ビルド設定を変えるときは関係作業にも名指し。最終候補の構成へ対応する結果>` | `<担当・時期・results.md>` |

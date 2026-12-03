@@ -1,4 +1,4 @@
-// spec: 01-01 文字列リテラル
+// spec: 01-01 String literals
 function main() -> Unit
   bind x <- 1
   bind _ <- "a${x}"

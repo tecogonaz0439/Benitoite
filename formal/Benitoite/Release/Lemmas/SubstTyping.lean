@@ -10,7 +10,7 @@ import Benitoite.Release.Lemmas.NoFailContext
 置き換える位置の R が等しい。
 
 値変数の置換では、契約名の綴り・宣言順と名前の整形式を保持する
-（設計書 01-12「型付け規則」）。
+（設計書 01-12「Typing rules」）。
 -/
 
 namespace Benitoite.Release

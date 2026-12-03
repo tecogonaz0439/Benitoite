@@ -1,0 +1,4 @@
+// spec: 01-02 文法
+function readInput[range R: path](path: Scope.PathIn[R]) -> Result[String, IOError] uses File.Read[R]
+  return File.readTextIn(path: path)
+end function

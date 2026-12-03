@@ -1,0 +1,60 @@
+--- original_compare.py.before
++++ original_compare.py
+@@ -295,15 +295,18 @@
+         if not okay:
+             failures.append(dict(check=name, actual=actual))
+     root = obs.get('root', '')
++    e, argv = row['expectation'], row['argv'] or []
+     raw = {s: stream_bytes(obs, s, base) for s in ('stdout', 'stderr')}
+     values = {s: normalize(json_lines(raw[s]), root) for s in raw}
+-    all_objects = list(walk(values))
++    # runのstdoutはプログラムの値であり、JSONでも報告・診断として読まない。
++    ordinary_run = argv[0:1] not in (['check'], ['test']) and row['section'] != 'O120'
++    structured = dict(values, stdout=[] if ordinary_run else values['stdout'])
++    all_objects = list(walk(structured))
+     diagnostics = [v for v in all_objects if isinstance(v, dict) and 'code' in v and 'severity' in v]
+     # 同じ報告の target/aggregate で反復している診断を二度数えない。
+     diagnostics = list({json.dumps(v, sort_keys=True): v for v in diagnostics}.values())
+-    report = values['stdout'][0] if len(values['stdout']) == 1 else None
+-    preflight = next((v for v in values['stderr'] if v.get('kind') == 'runPreflight'), None)
+-    e, argv = row['expectation'], row['argv'] or []
++    report = values['stdout'][0] if not ordinary_run and len(values['stdout']) == 1 else None
++    preflight = next((v for v in values['stderr'] if isinstance(v, dict) and v.get('kind') == 'runPreflight'), None)
+     require('採取時の異常がない', not obs.get('error'), obs.get('error'))
+     if obs.get('exit_code') == 0:
+         require('受理・正常終了時にエラー診断がない', not any(d.get('severity') == 'error' for d in diagnostics), diagnostics)
+@@ -352,6 +355,7 @@
+     if '--report=json' in argv:
+         require('stdout 単一 JSON・末尾 LF', len(values['stdout']) == 1 and raw['stdout'].endswith(b'\n'), raw['stdout'][:120].decode(errors='replace'))
+         require('報告の stderr 空', raw['stderr'] == b'', raw['stderr'].decode(errors='replace'))
++        require('報告は JSON object', isinstance(report, dict), report)
+         if isinstance(report, dict):
+             test = argv[0] == 'test'
+             require('報告の種別', report.get('kind') == ('testCheckReport' if test else 'checkReport'), report.get('kind'))
+@@ -360,7 +364,8 @@
+             if test:
+                 require('testCheckReport のトップに上限欄がない', 'limits' not in report and 'proofSteps' not in report)
+                 if '--doc' in argv:
+-                    require('doc Target に上限欄がない', all('limits' not in t and 'proofSteps' not in t for t in report.get('targets', [])))
++                    targets = report.get('targets', [])
++                    require('doc Target に上限欄がない', isinstance(targets, list) and all(isinstance(t, dict) and 'limits' not in t and 'proofSteps' not in t for t in targets))
+             if obs.get('exit_code') in (0, 2) and '使用法' not in e:
+                 success = obs['exit_code'] == 0
+                 require('報告 status/complete', (report.get('status'), report.get('complete')) == ('ok' if success else 'checkError', success),
+@@ -385,8 +390,14 @@
+         if version_producer is not None:
+             require('producer と版照会の一致', p == version_producer, p)
+     proof_objects = []
+-    if report:
+-        proof_objects += [report] if argv[0:1] == ['check'] else report.get('targets', [])
++    if '--report=json' in argv and isinstance(report, dict):
++        if argv[0:1] == ['check']:
++            proof_objects.append(report)
++        elif argv[0:1] == ['test']:
++            targets = report.get('targets', [])
++            require('test 報告の targets は object の配列', isinstance(targets, list) and all(isinstance(t, dict) for t in targets), targets)
++            if isinstance(targets, list):
++                proof_objects.extend(t for t in targets if isinstance(t, dict))
+     if preflight:
+         proof_objects.append(preflight)
+     m = re.search(r'proofSteps\.limit は ([\d,]+)・(\w+)', e)

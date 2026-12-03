@@ -1,0 +1,17 @@
+data H
+  H(function(x: Integer{v | 0 < v}) -> Unit)
+end data
+
+function f() -> Unit
+  bind c <- H.H(lambda(x: Integer{v | 0 < v}) return () end lambda)
+  ()
+end function
+
+function g() -> Unit
+  bind c <- H.H(lambda(x: Integer{v | 5 < v}) return () end lambda)
+  ()
+end function
+
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,8 @@
+核の規則・開始・状態・保存・信頼条件・表層規則・Guide・共有形成等: 33ファイル同一
+CheckNoRangeClausesへの移動: 旧ソースと操作パターン2箇所・節の互換名だけの差
+主な二言明と操作の両頭の健全性・支持の署名: 同一
+署名同一230、新規又は互換名の定理27、同名補助の署名差14、廃止又は互換名へ移動8
+同名補助の署名差: [["formal/Benitoite/Release/Refinement/Surface/CheckDeclarations.lean", "checkDef_ok"], ["formal/Benitoite/Release/Refinement/Surface/CheckDeclarations.lean", "checkImpl_ok"], ["formal/Benitoite/Release/Refinement/Surface/CheckDeclarations.lean", "checkDef_closed_unknown"], ["formal/Benitoite/Release/Refinement/Surface/CheckDeclarations.lean", "checkDef_no_ranges_unknown"], ["formal/Benitoite/Release/Refinement/Surface/CheckDeclarationsSound.lean", "checkDef_sound"], ["formal/Benitoite/Release/Refinement/Surface/CheckDeclarationsSound.lean", "checkDef_no_ranges_sound"], ["formal/Benitoite/Release/Refinement/Surface/CheckDeclarationsSound.lean", "methodBodyTel_open_sound"], ["formal/Benitoite/Release/Refinement/Surface/CheckDeclarationsSound.lean", "checkImpl_no_ranges_sound"], ["formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean", "checkDef_sound"], ["formal/Benitoite/Release/Refinement/Surface/CheckOpenRangeSupport.lean", "mapTypeRanges_eq"], ["formal/Benitoite/Release/Refinement/Surface/CheckOpenRangeSupport.lean", "mapTypeRangesList_eq"], ["formal/Benitoite/Release/Refinement/Surface/CheckOpenRangeSupport.lean", "mapTelRanges_eq"], ["formal/Benitoite/Release/Refinement/Surface/CheckOpenRangeSupport.lean", "mapEffectRanges_eq"], ["formal/Benitoite/Release/Refinement/Surface/CheckTables.lean", "programStopped_no_ranges"]]
+開始時の直接58・下流410、新規モジュールは廃止1件を除き全て既定8入口内、import非循環
+写し: 範囲入力・有限支持・両節入口・旧閉判断の系、古い暫定拒否の撤去、text例の不変性を照合
+判定: OK

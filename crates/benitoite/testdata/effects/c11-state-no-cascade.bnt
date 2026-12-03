@@ -1,5 +1,5 @@
-// spec: 01-06 可変状態（初回リリース版）
-// spec: 01-07 可変のセル（初回リリース版）
+// spec: 01-06 Mutable state (first release)
+// spec: 01-07 Mutable cells (first release)
 function bad() -> Integer
   bind r <- Reference.new(0)
   Reference.set(reference: r, value: 1)

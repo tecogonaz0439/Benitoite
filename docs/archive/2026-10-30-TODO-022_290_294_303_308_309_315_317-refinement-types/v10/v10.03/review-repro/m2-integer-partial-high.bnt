@@ -1,0 +1,8 @@
+import Benitoite.Unofficial.Test.Property
+function toTen(low: Integer) -> Result[Property.Gen[Integer], String]
+  bind f <- Property.integer(low: _, high: 10)
+  return f(low: low)
+end function
+function main() -> Unit
+  ()
+end function

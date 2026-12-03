@@ -1,5 +1,5 @@
 //! 六幅の正常値成分を必要なときだけ保持する
-//! （設計書 02-05「区間解析の閉区間の領域」）。
+//! （設計書 02-05「Closed-interval domain for interval analysis」）。
 
 use super::{IntKind, Interval};
 

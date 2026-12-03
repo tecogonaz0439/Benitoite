@@ -1,0 +1,7 @@
+import Benitoite.Unofficial.NonEmptyList
+function use(xs: List[Integer]) -> Integer
+  return NonEmptyList.head(value: xs)
+end function
+function main() -> Unit
+  ()
+end function

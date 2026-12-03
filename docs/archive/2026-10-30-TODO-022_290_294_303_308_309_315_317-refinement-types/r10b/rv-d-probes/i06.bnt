@@ -1,0 +1,14 @@
+data Box[A]
+  Box(A)
+end data
+trait Sh[T]
+  function sh(x: T) -> String
+end trait
+implement Sh[Box[Integer{v | 0 < v}]]
+  function sh(x: Box[Integer{v | 0 < v}]) -> String
+    return "a"
+  end function
+end implement
+function main() -> Unit
+  ()
+end function

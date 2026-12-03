@@ -1,0 +1,24 @@
+{
+  "node": "m1macmini",
+  "role": "mpgz690edgew/wrapper",
+  "remote_run_relative": "farm-pilots/mpgz690edgew.json",
+  "source": "c3-full-ops/approval/receipts/mpgz690edgew/wrapper.json",
+  "bytes": 2547,
+  "sha256": "9f98fa5b357ae720e9e2c8f4456b7bd4159c498c03b3a527fba4f9e9cde5264f",
+  "command": [
+    "/Library/Developer/CommandLineTools/usr/bin/python3",
+    "-B",
+    "<operator-evidence>/c3-full-ops/exchange-formal-record.py",
+    "send",
+    "m1macmini",
+    "farm-pilots/mpgz690edgew.json",
+    "<operator-evidence>/c3-full-ops/approval/receipts/mpgz690edgew/wrapper.json",
+    "9f98fa5b357ae720e9e2c8f4456b7bd4159c498c03b3a527fba4f9e9cde5264f"
+  ],
+  "start_local_utc": "2026-12-02T11:10:36.653505+00:00",
+  "end_local_utc": "2026-12-02T11:10:36.877444+00:00",
+  "exit": 0,
+  "stdout": "m1macmini farm-pilots/mpgz690edgew.json 2547 9f98fa5b357ae720e9e2c8f4456b7bd4159c498c03b3a527fba4f9e9cde5264f\n",
+  "stderr": "Host key fingerprint is: SHA256:kFRdD0kXtiHafWxPSHjmx6Jn7eudEy+xFvdSegDhDtI\n+--[ED25519 256]--+\n|      .... o=o*. |\n|     . .  .o+Oo= |\n|      o  ....==.=|\n|       .. E o o++|\n|        S. o o +.|\n|            o *.+|\n|             o X+|\n|              *.B|\n|             ..B+|\n+----[SHA256]-----+\r\n",
+  "full_byte_readback_confirmed": true
+}

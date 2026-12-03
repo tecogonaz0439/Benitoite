@@ -1,0 +1,9 @@
+function apply(f: function(x: Integer) -> Option[Integer{v | 0 < v}]) -> Unit
+  ()
+end function
+function main() -> Unit
+  bind g <- lambda(x: Integer) -> Option[Integer]
+    return Option.Some(x)
+  end lambda
+  apply(f: g)
+end function

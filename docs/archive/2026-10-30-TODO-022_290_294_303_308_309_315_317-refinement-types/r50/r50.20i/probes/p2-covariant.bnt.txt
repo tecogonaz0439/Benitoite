@@ -1,0 +1,10 @@
+type Pos = Integer{v | 0 < v}
+function lists(a: List[Pos], b: List[Pos]) -> Boolean
+  return a = b
+end function
+function options(a: Option[Pos], b: Option[Pos]) -> Boolean
+  return a <> b
+end function
+function results(a: Result[Pos, String], b: Result[Pos, String]) -> Boolean
+  return a = b
+end function

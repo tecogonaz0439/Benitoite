@@ -6,27 +6,27 @@ import Benitoite.Release.TypeScopedSubst
 # 効果の許可の関係と被覆
 
 構造上の包含 `Eff.Sub`（原子ごとの所属の包含）を変えずに、名前と対象を受け取る許可の関係 `Eff.Allows` と、
-効果どうしの被覆 `Eff.Covers` を別の関係として置く（設計書 01-12「エフェクトの名前と開始状態」、問 13）。被覆の
-定義と型付けが使う基本の補題は `Release/EffectCoverDef.lean` にある。L40.6c から、型付けの C-Sub・C-Eff と関数の型の
+効果どうしの被覆 `Eff.Covers` を別の関係として置く（設計書 01-12「Effect names and initial state」）。被覆の
+定義と型付けが使う基本の補題は `Release/EffectCoverDef.lean` にある。型付けの C-Sub・C-Eff と関数の型の
 効果の包含（`Ty.Le`）、継続の型付けの K-Handle・K-Handle-Fail の節の効果の包含は被覆で判定する（旧の像での同値は
 `Release/CoverCompat.lean`）。
 
 - 許可の関係 `Eff.Allows κ ε l t` は、効果の上限 ε が名前 l の操作の対象 t を許すことである。名前から対象の
   種類への関数 κ を引数に取り、同じ名前の閉じた範囲の原子に、種類 `κ l` に相対的に（`Range.MemK`）対象が
-  属することとする。Top の原子は名前の種類の全対象を許し、他の種類の対象を許さない（RV-L00 中2）。範囲の変数の
+  属することとする。Top の原子は名前の種類の全対象を許し、他の種類の対象を許さない（`Range.MemK`）。範囲の変数の
   原子は対象を許さない。κ は署名の表の `effKind` に具体化する前の引数である。
 - 被覆 `Eff.Covers ε ε'`（外側が先）は、ε' の各原子を ε のいずれか一原子が丸ごと覆い、ε' の Fail の型が ε に
   属することである。同じ名前の閉じた範囲の原子どうしは範囲の被覆 `Range.Covers` で覆い、範囲の変数の原子と
-  行の原子は同じ原子だけが覆う（判断 5）。和による被覆は判定しない。
+  行の原子は同じ原子だけが覆う。和による被覆は判定しない（設計書 01-12「Domain and covering of operation target ranges」）。
 - 被覆は許可の包含を与える（`Eff.Covers.sound`）が、相互の被覆から構造の等号は従わない
-  （`Eff.no_eq_of_semCovers`）。相互の被覆や許可の一致から効果の等号を導く補題は置かない（判断 5）。
+  （`Eff.no_eq_of_semCovers`）。相互の被覆や許可の一致から効果の等号を導く補題は置かない（設計書 01-12「Domain and covering of operation target ranges」）。
 - 代入は閉じた範囲を変えない。型だけの代入は名前の原子と許可を変えず、行の代入は行の像の原子を加えるだけで
   ある（`Eff.allows_bind`・`Eff.allows_bind_of_rows_nil`）。被覆は代入で保たれる（`Eff.Covers.bind`）。
 - 旧の効果（原子がすべて `Atom.TopImage`）では、被覆は構造上の包含と同じであり
   （`Eff.covers_iff_sub_of_topAtoms`）、所属の一致と構造上の包含は旧の原子（Top の名前の原子と行）だけの所属で
   決まる（`Eff.mem_iff_of_topAtoms`・`Eff.sub_iff_of_topAtoms`）。構造の等号の補題（`Eff.eq_of_sub_of_sub`・
   `Eff.norm_ext`・`Eff.ext_canonical`）は範囲の位置を含む全ての原子について述べたものであり、旧の言明はこの二つの
-  補題を合成して得る（L50.3 で、利用側のない旧の言明の系を除いた）。
+  補題を合成して得る（利用側のない旧の言明の系は置かない）。
 -/
 
 namespace Benitoite.Release
@@ -35,7 +35,7 @@ namespace Benitoite.Release
 
 /-- 効果の上限 ε が、名前 l の操作の対象 t を許す。κ は名前から対象の種類への関数（署名の表の `effKind` の位置）
 であり、同じ名前の閉じた範囲の原子に、種類 `κ l` に相対的に対象が属することとする。Top の原子は種類 `κ l` の
-全対象を許し、他の種類の対象を許さない（RV-L00 中2）。`κ l = none` の名前（対象を持たない名前）は何も許さない。
+全対象を許し、他の種類の対象を許さない（`Range.MemK`）。`κ l = none` の名前（対象を持たない名前）は何も許さない。
 範囲の変数の原子は対象を許さない。 -/
 def Eff.Allows (κ : EffName → Option Scope.Domain.Kind) (ε : Eff) (l : EffName)
     (t : Scope.Domain.Target) : Prop :=
@@ -318,13 +318,13 @@ end EffectCoverExamples
 
 open EffectCoverExamples in
 /-- 反例: 正規形の効果どうしで相互に覆っても、構造の等号は成り立たない。`{File.Read[Top], File.Read[/data/a]}` と
-`{File.Read[Top]}` は互いに覆うが、等しくなく、構造上の包含も成り立たない（L00.06 のモデルの反例の本番の型の版）。 -/
+`{File.Read[Top]}` は互いに覆うが、等しくなく、構造上の包含も成り立たない（`Scope.CompatExamples.semCovers_not_eq` の本番の型の版）。 -/
 theorem Eff.semCovers_not_eq :
     wide.Covers top ∧ top.Covers wide ∧ wide ≠ top ∧ ¬ Eff.Sub wide top :=
   ⟨wide_covers_top, top_covers_wide, wide_ne_top, not_sub_wide_top⟩
 
 open EffectCoverExamples in
-/-- したがって、被覆の相互包含から等号を導く規則は、正規形に限っても偽である（判断 5）。 -/
+/-- したがって、被覆の相互包含から等号を導く規則は、正規形に限っても偽である（設計書 01-12「Domain and covering of operation target ranges」）。 -/
 theorem Eff.no_eq_of_semCovers :
     ¬ (∀ e f : Eff, e.Canonical → f.Canonical → e.Covers f → f.Covers e → e = f) := fun h =>
   wide_ne_top (h _ _ wide_canonical top_canonical wide_covers_top top_covers_wide)
@@ -338,7 +338,7 @@ theorem Eff.no_eq_of_allows_iff :
     (fun _ _ => ⟨top_covers_wide.sound, wide_covers_top.sound⟩))
 
 open EffectCoverExamples in
-/-- 内側が Top の原子は非 Top の原子に覆われない（L10.4 の `Range.not_covers_top`）。種類 path の名前では、
+/-- 内側が Top の原子は非 Top の原子に覆われない（`Range.not_covers_top`）。種類 path の名前では、
 `{File.Read[/**]}` は `{File.Read[Top]}` の許す対象をすべて許すが、覆わない。被覆は許可の包含より狭い。 -/
 theorem Eff.tree_allows_not_covers_top {κ : EffName → Option Scope.Domain.Kind}
     (hk : κ "File.Read" = some .path) :
@@ -355,7 +355,7 @@ theorem Eff.tree_allows_not_covers_top {κ : EffName → Option Scope.Domain.Kin
   · have hm := hc.nameTop ((Eff.mem_single "File.Read" _).mpr rfl)
     simp [treeEff, Eff.mem, Eff.test, Eff.atoms, treeRoot] at hm
 
-/-- 和による被覆を判定しない（判断 5）: 同じホストのパターンでポート `0..4` と `5..9` の二原子の効果は、種類
+/-- 和による被覆を判定しない（設計書 01-12「Domain and covering of operation target ranges」）: 同じホストのパターンでポート `0..4` と `5..9` の二原子の効果は、種類
 endpoint の名前について `0..9` の原子の効果の許す対象をすべて許すが、覆わない。 -/
 theorem Eff.union_allows_not_covers {κ : EffName → Option Scope.Domain.Kind} {l : EffName}
     (hk : κ l = some .endpoint) (h : Scope.Domain.HostPattern) :
@@ -383,7 +383,7 @@ theorem Eff.union_allows_not_covers {κ : EffName → Option Scope.Domain.Kind} 
     · exact h04 hrs
     · exact h59 hrs
 
-/-- RV-L00 中2 の確かめ: 種類 path の名前 `File.Write` の Top の原子は、パスの対象を許すが、エンドポイントの対象を
+/-- Top の許可が名前の種類に相対的であること（`Range.MemK`）の確かめ: 種類 path の名前 `File.Write` の Top の原子は、パスの対象を許すが、エンドポイントの対象を
 許さない（Top の許可は名前の種類に相対的である）。 -/
 theorem Eff.single_allows_kind {κ : EffName → Option Scope.Domain.Kind}
     (hk : κ "File.Write" = some .path) (w : Scope.Domain.Word) (e : Scope.Domain.Endpoint) :

@@ -1,0 +1,228 @@
+{
+  "base_commit": "e74c93ea80f0b6d4e6aeb0cc15acdff76958c6d8",
+  "moved_tree": "71876acf5ac84a359a2c957e0297f2155edf2113",
+  "before_tree_matches": true,
+  "after_tree_matches": true,
+  "tracked_worktree_clean_before_and_after": true,
+  "untracked_before_equals_after": true,
+  "untracked_paths": [
+    "status"
+  ],
+  "untracked_fingerprint": {
+    "bytes": 7,
+    "sha256": "afda34ac84d18210ca2fa7083fcbfcb31ad44fab7d47ec0ce7a448683cc1fded"
+  },
+  "scope": {
+    "memory_max_bytes": 25769803776,
+    "swap_max_bytes": 0,
+    "source": "memory-limits"
+  },
+  "command": [
+    "bash",
+    "scripts/check.sh",
+    "--level",
+    "work",
+    "--base",
+    "e74c93ea80f0b6d4e6aeb0cc15acdff76958c6d8",
+    "--only",
+    "python_syntax,policy_selftest,heading_refs"
+  ],
+  "dry_run_extra_argument": "--dry-run",
+  "planned_checks": [
+    "heading_refs",
+    "python_syntax",
+    "policy_selftest"
+  ],
+  "actual_checks": [
+    {
+      "name": "heading_refs",
+      "exit_code": 0
+    },
+    {
+      "name": "python_syntax",
+      "exit_code": 0
+    },
+    {
+      "name": "policy_selftest",
+      "exit_code": 0
+    }
+  ],
+  "status": {
+    "dry-run": {
+      "exit_code": 0,
+      "wall_seconds_integer": 0
+    },
+    "checks": {
+      "exit_code": 0,
+      "wall_seconds_integer": 88
+    }
+  },
+  "wrapper_exit_code": 0,
+  "utc_events": [
+    {
+      "event": "start",
+      "time": "2026-12-03T01:53:35Z"
+    },
+    {
+      "event": "probes",
+      "time": "2026-12-03T01:53:35Z"
+    },
+    {
+      "event": "checks-start",
+      "time": "2026-12-03T01:53:35Z"
+    },
+    {
+      "event": "end",
+      "time": "2026-12-03T01:55:03Z"
+    }
+  ],
+  "probes": {
+    "old": {
+      "mode": "old",
+      "trace_fd_in_environment": "9",
+      "child_exit": 2,
+      "stdout": "",
+      "stderr": "bash: BASH_XTRACEFD: 9: invalid value for trace file descriptor\nerror: --level requires a value\nusage: scripts/check.sh [--level work|stage|change|release] [--only <check,...>] [--test <target> ...] [--base <rev>] [--dry-run]\n       scripts/check.sh [--full | --only <legacy-check,...> | --none] [--base <rev>] [--dry-run]\n",
+      "matched": true
+    },
+    "corrected": {
+      "mode": "corrected",
+      "trace_fd_in_environment": null,
+      "child_exit": 2,
+      "stdout": "",
+      "stderr": "error: --level requires a value\nusage: scripts/check.sh [--level work|stage|change|release] [--only <check,...>] [--test <target> ...] [--base <rev>] [--dry-run]\n       scripts/check.sh [--full | --only <legacy-check,...> | --none] [--base <rev>] [--dry-run]\n",
+      "matched": true
+    }
+  },
+  "python_syntax": {
+    "total_sources": 61,
+    "archived_sources": [
+      "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.05/verify_adoption.py",
+      "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.06/acceptance.py",
+      "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.06/candidates.py",
+      "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.06/capture.py",
+      "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.06/old.py",
+      "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.06/surface.py",
+      "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.06/trial.py"
+    ],
+    "archived_source_count": 7,
+    "exit_code": 0
+  },
+  "policy_selftest": {
+    "tests": 44,
+    "seconds": 86.283,
+    "successful": true
+  },
+  "heading_refs": {
+    "checked": 6085,
+    "invalid": 0
+  },
+  "measurement": {
+    "wall_seconds": 87.75,
+    "gnu_time_wall_text": "1:27.75",
+    "maximum_rss_kib": 272708,
+    "maximum_rss_bytes": 279252992,
+    "time_exit_code": 0
+  },
+  "passed": true,
+  "original_archive": {
+    "bytes": 5295,
+    "sha256": "ae7fae224015bd2380b6940b02880f4676038af0a5afe63fbf4fb070a9595514"
+  },
+  "raw_files": [
+    {
+      "name": "run.sh",
+      "bytes": 2947,
+      "sha256": "04a6dc9e0c965677859b244cd58c6a0905012ff9b86e83a524ccf900c47d8442"
+    },
+    {
+      "name": "launch.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "status",
+      "bytes": 142,
+      "sha256": "4b88d17777f574558f4483958efaa88f254f734b61093201e901c93437763fb9"
+    },
+    {
+      "name": "before-tree",
+      "bytes": 82,
+      "sha256": "7338e6335523344a9a334cf4d426d07bd369bea30a445d969a5a72f082018386"
+    },
+    {
+      "name": "before-untracked",
+      "bytes": 7,
+      "sha256": "afda34ac84d18210ca2fa7083fcbfcb31ad44fab7d47ec0ce7a448683cc1fded"
+    },
+    {
+      "name": "after-tree",
+      "bytes": 82,
+      "sha256": "7338e6335523344a9a334cf4d426d07bd369bea30a445d969a5a72f082018386"
+    },
+    {
+      "name": "after-untracked",
+      "bytes": 7,
+      "sha256": "afda34ac84d18210ca2fa7083fcbfcb31ad44fab7d47ec0ce7a448683cc1fded"
+    },
+    {
+      "name": "memory-limits",
+      "bytes": 14,
+      "sha256": "8315e349271cbe56b6748c645e5f3dbae2246ebeffc0d53838f3209416046a8b"
+    },
+    {
+      "name": "probe.py",
+      "bytes": 834,
+      "sha256": "6ef88ef1a7532a5a3968aa60c30e1befce4b918f0998672b473e1884390c00c3"
+    },
+    {
+      "name": "probe-old.trace",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "probe-old.json",
+      "bytes": 437,
+      "sha256": "af2ea59dbad71636f3a9b0d3f4d8cda79b5b86061f27c168d8f28927a6116572"
+    },
+    {
+      "name": "probe-corrected.json",
+      "bytes": 379,
+      "sha256": "b124a5fdfbf964452b8757e2c6afb5d057f71d8afb436fddc40783a0c13a77b5"
+    },
+    {
+      "name": "probe-corrected.trace",
+      "bytes": 138,
+      "sha256": "b6a59561ea79cd862515314e6cae65587c03f1d572ac4fb89d7acc34c5e6ec7a"
+    },
+    {
+      "name": "dry-run.log",
+      "bytes": 855,
+      "sha256": "99ac26a6de131834ea3e4714044a71561f9019b12225108eeba8e3a4a0938ec6"
+    },
+    {
+      "name": "timing.log",
+      "bytes": 865,
+      "sha256": "ff4303881588c2f65f067e5bdce8e61cb72182ede32d51637f6bf7c87c0a1ff5"
+    },
+    {
+      "name": "checks.log",
+      "bytes": 981,
+      "sha256": "9f7237ddfd320261b0420ff99c141534f54286426981d6f041f57a2a7dd43918"
+    },
+    {
+      "name": "checks.trace",
+      "bytes": 20052,
+      "sha256": "7010ff2ccbb5ec36ee8907859dbea081ab6f6822ee40f358b9e3ac4264e8369b"
+    }
+  ],
+  "collection_receipt": {
+    "bytes": 2660,
+    "sha256": "1cb2d342ee0a16902e6272be60319c60c0fb2826b142b78122c006393d0d27fc"
+  },
+  "reader": {
+    "bytes": 5975,
+    "sha256": "e7176c2c8484168771ac3f94e43f0e450ba92a97c5394125fa60d9a473039441"
+  },
+  "ssh_git_product_execution_by_reader": false
+}

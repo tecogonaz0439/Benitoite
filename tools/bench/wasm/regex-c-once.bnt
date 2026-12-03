@@ -1,4 +1,4 @@
-//! 正規表現の保持と作り直しの費用を比較する（設計書 07-02「測る項目」）。
+//! 正規表現の保持と作り直しの費用を比較する（設計書 07-02「Metrics」）。
 dependency WasmRegex
   path "../../../crates/benitoite/testdata/packages/libraries.files/wasm-regex"
 end dependency

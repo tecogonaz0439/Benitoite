@@ -1,0 +1,9 @@
+import Benitoite.ListBuilder
+function bad() -> List[Integer{v | 0 < v}]
+  bind xs: ListBuilder[Integer{v | 0 < v}] <- ListBuilder.new()
+  ListBuilder.append(builder: xs, value: 0)
+  return ListBuilder.copy(xs)
+end function
+function main() -> Unit
+  ()
+end function

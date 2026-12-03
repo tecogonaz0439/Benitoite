@@ -1,0 +1,239 @@
+[
+  {
+    "case": "legacy-request",
+    "exit": 0,
+    "expected_exit": 0,
+    "ok": true,
+    "seconds": 0.329590958,
+    "report": {
+      "unknownBuiltins": [],
+      "trustedImplementations": 77,
+      "trustedFunctions": 0,
+      "result": {
+        "ok": true
+      },
+      "recordsOk": true,
+      "preparationNanos": 61645500,
+      "input": "legacy-request",
+      "implementations": 0,
+      "implNamesOk": true,
+      "group": "golden",
+      "definitions": 1,
+      "definition": null,
+      "constructorsOk": true,
+      "checkNanos": [
+        240269708
+      ],
+      "atoms": [
+        {
+          "rho": {
+            "index": 0
+          }
+        },
+        {
+          "name": {
+            "value": "Log.Log",
+            "ix": {
+              "fixed": "top"
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "IO.File.Read",
+            "ix": {
+              "fixed": "top"
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "Assert.Check",
+            "ix": {
+              "fixed": "top"
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "Process.Exit",
+            "ix": {
+              "fixed": "top"
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "IO.Clock.Time",
+            "ix": {
+              "fixed": "top"
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "IO.File.Write",
+            "ix": {
+              "fixed": "top"
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "IO.Process.Run",
+            "ix": {
+              "fixed": "top"
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "IO.Console.Read",
+            "ix": {
+              "fixed": "top"
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "IO.Console.Write",
+            "ix": {
+              "fixed": "top"
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "IO.Random.Generate",
+            "ix": {
+              "fixed": "top"
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "Network.Http.Listen",
+            "ix": {
+              "fixed": "top"
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "Network.Http.Connect",
+            "ix": {
+              "fixed": "top"
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "IO.Process.Environment",
+            "ix": {
+              "fixed": "top"
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "IO.File.Read",
+            "ix": {
+              "rvar": 0
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "IO.File.Write",
+            "ix": {
+              "rvar": 0
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "Network.Http.Connect",
+            "ix": {
+              "rvar": 0
+            }
+          }
+        },
+        {
+          "name": {
+            "value": "State",
+            "ix": {
+              "fixed": "top"
+            }
+          }
+        }
+      ]
+    },
+    "inputs": [
+      {
+        "name": "legacy-request-corpus.json",
+        "bytes": 53508,
+        "sha256": "4aa97b7b56d614f8f7e694071380bd07cf083ffc22d8038b27353a7399fc9edc"
+      },
+      {
+        "name": "legacy-request-builtins.json",
+        "bytes": 87612,
+        "sha256": "bab5956a6cec93b2d9ad8a52beb35f7fd482c39d075ebffb90ff209c90456952"
+      },
+      {
+        "name": "legacy-request-stdlib.json",
+        "bytes": 14989,
+        "sha256": "0fc6d2b457947aa88b0b66eae421a9ed415abffb90b859bb60447769acb16621"
+      }
+    ]
+  },
+  {
+    "case": "wrong-response-body",
+    "exit": 2,
+    "expected_exit": 2,
+    "ok": true,
+    "seconds": 0.07108616700000003,
+    "report": null,
+    "inputs": [
+      {
+        "name": "wrong-response-body-corpus.json",
+        "bytes": 53508,
+        "sha256": "4aa97b7b56d614f8f7e694071380bd07cf083ffc22d8038b27353a7399fc9edc"
+      },
+      {
+        "name": "wrong-response-body-builtins.json",
+        "bytes": 87633,
+        "sha256": "d172e9785b82618953ae658433b2e7eef8f410cb136be54258e8cd873fee374d"
+      },
+      {
+        "name": "wrong-response-body-stdlib.json",
+        "bytes": 14989,
+        "sha256": "0fc6d2b457947aa88b0b66eae421a9ed415abffb90b859bb60447769acb16621"
+      }
+    ]
+  },
+  {
+    "case": "opaque-response-success",
+    "exit": 2,
+    "expected_exit": 2,
+    "ok": true,
+    "seconds": 0.06777670799999996,
+    "report": null,
+    "inputs": [
+      {
+        "name": "opaque-response-success-corpus.json",
+        "bytes": 53508,
+        "sha256": "4aa97b7b56d614f8f7e694071380bd07cf083ffc22d8038b27353a7399fc9edc"
+      },
+      {
+        "name": "opaque-response-success-builtins.json",
+        "bytes": 87631,
+        "sha256": "ff0f6df639991c01223ad600c12acba5ef82b94c16952bf0660f28617cbc5599"
+      },
+      {
+        "name": "opaque-response-success-stdlib.json",
+        "bytes": 14989,
+        "sha256": "0fc6d2b457947aa88b0b66eae421a9ed415abffb90b859bb60447769acb16621"
+      }
+    ]
+  }
+]

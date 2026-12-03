@@ -1,5 +1,5 @@
-// spec: 01-07 IO の失敗
-// spec: 01-07 外部から受け取る文字列
+// spec: 01-07 IO failures
+// spec: 01-07 Strings received from outside
 // 関門: 標準入力の行分割・末尾と EOF を守り、stdin の渡し忘れと改行の扱いの退行を捕まえる。
 // CLI への接続と診断・出力を守る。段ごとのテストではこの接続を通らず、専用の差し込み口は要らない。
 import Benitoite.Unofficial.IO.Console

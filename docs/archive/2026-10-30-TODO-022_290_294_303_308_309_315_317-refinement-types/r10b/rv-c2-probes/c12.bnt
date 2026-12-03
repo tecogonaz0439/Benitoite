@@ -1,0 +1,10 @@
+function mk(n: Integer, s: Set[Integer{v | n < v}]) -> Set[Integer{v | n < v}]
+  return s
+end function
+function needS(s: Set[Integer]) -> Unit
+  ()
+end function
+function main() -> Unit
+  bind s <- mk(n: 5, s: Set.empty())
+  needS(s: s)
+end function

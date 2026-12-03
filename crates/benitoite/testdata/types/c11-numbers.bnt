@@ -1,7 +1,7 @@
-// spec: 01-01 Decimal リテラル（初回リリース版）
-// spec: 01-04 Decimal（初回リリース版）
-// spec: 01-04 Byte（初回リリース版）
-// spec: 01-04 ビット演算（初回リリース版）
+// spec: 01-01 Decimal literals (first release)
+// spec: 01-04 Decimal (first release)
+// spec: 01-04 Byte (first release)
+// spec: 01-04 Bitwise operations (first release)
 import Benitoite.Unofficial.IO.Console
 const precise: Decimal = 1_000.50m
 function main() -> Unit uses Console.Write

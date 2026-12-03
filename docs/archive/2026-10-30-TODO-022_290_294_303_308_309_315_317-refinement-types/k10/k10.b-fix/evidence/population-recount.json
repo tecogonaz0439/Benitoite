@@ -1,0 +1,330 @@
+[
+  {
+    "input": {
+      "file": "a-golden.v4.raw",
+      "bytes": 32853437,
+      "sha256": "0a13f0f2133566048bb07697d2ea03aefda6f03ec237eb6e67ef58748b2a788b"
+    },
+    "trace": {
+      "file": "a-golden.v4.trace",
+      "bytes": 11900834,
+      "sha256": "70d87367018bf1ecb54fc688cba6182342958c012e94525d5a106247ae0406f3"
+    },
+    "ledger": {
+      "file": "a-golden.v4.ledger",
+      "bytes": 24113473,
+      "sha256": "1ed9b0454229ca03fd3ed1cadc71dfb035ce8c11c0aa41d4519c3c67ac8d99b3"
+    },
+    "summary": {
+      "awaitingLeanEntry-bodies": 528,
+      "awaitingLeanEntry-relations": 3010,
+      "bodies": 54698,
+      "checked": 414,
+      "leanRebuilt-bodies": 110,
+      "leanRebuilt-relations": 298,
+      "no-surface-bodies": 53571,
+      "no-used-relation-bodies": 54137,
+      "notRebuiltLeanAccepted-bodies": 1,
+      "notRebuiltLeanAccepted-relations": 90,
+      "rust-rejected": 415,
+      "typecheck-not-reached": 3,
+      "unconfirmed-bodies": 4,
+      "unconfirmed-relations": 8
+    }
+  },
+  {
+    "input": {
+      "file": "a-golden-extras.raw",
+      "bytes": 2791583,
+      "sha256": "bbb36d29962a3e5ac67ad065da891396e5b8d758d6084000418e34760c3795b0"
+    },
+    "trace": {
+      "file": "a-golden-extras.trace",
+      "bytes": 1149808,
+      "sha256": "e96c32e32d80e1d5a64b564f06ee3dbde6623dbb6f85d66c25ea67397e476e5d"
+    },
+    "ledger": {
+      "file": "a-golden-extras.ledger",
+      "bytes": 2122730,
+      "sha256": "bd3a90fc3e0a588200727f4d0ff2a666e8326a2d22a0809b24b480f7fbf32c80"
+    },
+    "summary": {
+      "awaitingLeanEntry-bodies": 54,
+      "awaitingLeanEntry-relations": 155,
+      "bodies": 5723,
+      "checked": 35,
+      "leanRebuilt-bodies": 3,
+      "leanRebuilt-relations": 7,
+      "no-surface-bodies": 5616,
+      "no-used-relation-bodies": 5666,
+      "rust-rejected": 75,
+      "unconfirmed-bodies": 3,
+      "unconfirmed-relations": 3
+    }
+  },
+  {
+    "input": {
+      "file": "a-more-exact.v2.raw",
+      "bytes": 10017961,
+      "sha256": "d70bef66ecf7d5e979415363a1e13d5e721c50cef5036df7a603fa8f761a5d39"
+    },
+    "trace": {
+      "file": "a-more-exact.v2.trace",
+      "bytes": 3420282,
+      "sha256": "5ba0b6406c7db38adece834d84eae642e4a616eeb882b6bd6033fbca93ed72ea"
+    },
+    "ledger": {
+      "file": "a-more-exact.v2.ledger",
+      "bytes": 6656305,
+      "sha256": "9628c57796241337ac65948efb6f8b30ae66748470ae941357f29d2593bc9892"
+    },
+    "summary": {
+      "awaitingLeanEntry-bodies": 397,
+      "awaitingLeanEntry-relations": 968,
+      "bodies": 16341,
+      "checked": 106,
+      "leanRebuilt-bodies": 3,
+      "leanRebuilt-relations": 4,
+      "no-surface-bodies": 15548,
+      "no-used-relation-bodies": 15938,
+      "notRebuiltLeanAccepted-bodies": 2,
+      "notRebuiltLeanAccepted-relations": 2,
+      "present-bodies": 33,
+      "present-relations": 33,
+      "rust-rejected": 23,
+      "unconfirmed-relations": 0
+    }
+  },
+  {
+    "input": {
+      "file": "a-generated-0.v4.raw",
+      "bytes": 93837882,
+      "sha256": "365d00b17bde2dbbdc40f28dcec2e55161d97a7d044fb412b818dd5893bf7455"
+    },
+    "trace": {
+      "file": "a-generated-0.v4.trace",
+      "bytes": 32377157,
+      "sha256": "866932b3bf2612de5d15537eec1e9acfb97a29001ab20872c5865ef9a9d16153"
+    },
+    "ledger": {
+      "file": "a-generated-0.v4.ledger",
+      "bytes": 39773220,
+      "sha256": "b949b969fbc1ab9d4c7d2314c936bf9c77ec6abeb36f1b40e147ca74c7c4f2c4"
+    },
+    "summary": {
+      "awaitingLeanEntry-bodies": 2753,
+      "awaitingLeanEntry-relations": 4089,
+      "bodies": 34126,
+      "checked": 125,
+      "leanRebuilt-bodies": 1648,
+      "leanRebuilt-relations": 5984,
+      "no-surface-bodies": 27750,
+      "no-used-relation-bodies": 30354,
+      "unconfirmed-bodies": 500,
+      "unconfirmed-relations": 1878
+    }
+  },
+  {
+    "input": {
+      "file": "a-generated-125.v4.raw",
+      "bytes": 93775193,
+      "sha256": "1288f62cd02d470feb946e5f62dfee7fe7979af6d177e89b80c852b726da2f98"
+    },
+    "trace": {
+      "file": "a-generated-125.v4.trace",
+      "bytes": 32319595,
+      "sha256": "2eeb5e2b2a3fe63e3b039775ada87d405a9b02e65b1e4c467612f57c1c0bd5d8"
+    },
+    "ledger": {
+      "file": "a-generated-125.v4.ledger",
+      "bytes": 39762593,
+      "sha256": "ba640936b9dd17fb00510f5bb074e3d2f680e1a068d858dbf0bb2c706bc1b4c3"
+    },
+    "summary": {
+      "awaitingLeanEntry-bodies": 2754,
+      "awaitingLeanEntry-relations": 4074,
+      "bodies": 34085,
+      "checked": 125,
+      "leanRebuilt-bodies": 1664,
+      "leanRebuilt-relations": 5994,
+      "no-surface-bodies": 27750,
+      "no-used-relation-bodies": 30298,
+      "unconfirmed-bodies": 500,
+      "unconfirmed-relations": 1876
+    }
+  },
+  {
+    "input": {
+      "file": "a-generated-250.v4.raw",
+      "bytes": 93884835,
+      "sha256": "b130d254d8f219a6c85264aa17e875820782185a8d5e0779d06d1ddc14d8e52b"
+    },
+    "trace": {
+      "file": "a-generated-250.v4.trace",
+      "bytes": 32374729,
+      "sha256": "4894bc421330fc14a898538a9d8363c7056a28e0d3f0d23897d4455e0aea33c4"
+    },
+    "ledger": {
+      "file": "a-generated-250.v4.ledger",
+      "bytes": 39815561,
+      "sha256": "987b388fdebfeaa96963b82302f88fca39c4322791b967ad99785f120005540c"
+    },
+    "summary": {
+      "awaitingLeanEntry-bodies": 2754,
+      "awaitingLeanEntry-relations": 4101,
+      "bodies": 34104,
+      "checked": 125,
+      "leanRebuilt-bodies": 1654,
+      "leanRebuilt-relations": 5985,
+      "no-surface-bodies": 27750,
+      "no-used-relation-bodies": 30323,
+      "unconfirmed-bodies": 500,
+      "unconfirmed-relations": 1877
+    }
+  },
+  {
+    "input": {
+      "file": "a-generated-375.v4.raw",
+      "bytes": 93700465,
+      "sha256": "d660a2ba6f09cc6bcd0f7d2fb6c4c9346e5611d34bb5cef9f312ed108edf3489"
+    },
+    "trace": {
+      "file": "a-generated-375.v4.trace",
+      "bytes": 32374719,
+      "sha256": "30d18e10275a096210bf3029f2b07f4d2dc394b569166f9aca017cbbe8e0ed36"
+    },
+    "ledger": {
+      "file": "a-generated-375.v4.ledger",
+      "bytes": 39800822,
+      "sha256": "3b007fe06901ddeb42efc0af0367b7d15c08b884d64c65ef941ea2906224290c"
+    },
+    "summary": {
+      "awaitingLeanEntry-bodies": 2755,
+      "awaitingLeanEntry-relations": 4096,
+      "bodies": 34088,
+      "checked": 125,
+      "leanRebuilt-bodies": 1659,
+      "leanRebuilt-relations": 5992,
+      "no-surface-bodies": 27750,
+      "no-used-relation-bodies": 30304,
+      "unconfirmed-bodies": 501,
+      "unconfirmed-relations": 1876
+    }
+  },
+  {
+    "input": {
+      "file": "a-generated-500.v4.raw",
+      "bytes": 93892920,
+      "sha256": "fe27245c96d78e36efd17cdd7ea09a1930371e790b8583021dd2d8541434cdcd"
+    },
+    "trace": {
+      "file": "a-generated-500.v4.trace",
+      "bytes": 32392934,
+      "sha256": "7c48fe11dc56a5842a42e529115bd5fca84c1c1db5a0b119ddab6a28edd0015b"
+    },
+    "ledger": {
+      "file": "a-generated-500.v4.ledger",
+      "bytes": 39820314,
+      "sha256": "78761be8c69e0553c068f35cf986866fb228a11f3c543fd4494f9f040a056773"
+    },
+    "summary": {
+      "awaitingLeanEntry-bodies": 2752,
+      "awaitingLeanEntry-relations": 4104,
+      "bodies": 34103,
+      "checked": 125,
+      "leanRebuilt-bodies": 1647,
+      "leanRebuilt-relations": 5985,
+      "no-surface-bodies": 27750,
+      "no-used-relation-bodies": 30332,
+      "unconfirmed-bodies": 502,
+      "unconfirmed-relations": 1879
+    }
+  },
+  {
+    "input": {
+      "file": "a-generated-625.v4.raw",
+      "bytes": 93851195,
+      "sha256": "d71720e886739c4b7c69bc04bb4fb189bca9c924b7b7da6b82563aa15f92a3a9"
+    },
+    "trace": {
+      "file": "a-generated-625.v4.trace",
+      "bytes": 32342342,
+      "sha256": "46d11413d13d28e3ef34c6d2964f3f7f46b03ea4ada5d27272f63b5411a4b5e6"
+    },
+    "ledger": {
+      "file": "a-generated-625.v4.ledger",
+      "bytes": 39772638,
+      "sha256": "87a13e08d78c4583768aabc8470d629baf82e782bd29112b452e51aca60976bc"
+    },
+    "summary": {
+      "awaitingLeanEntry-bodies": 2756,
+      "awaitingLeanEntry-relations": 4094,
+      "bodies": 34106,
+      "checked": 125,
+      "leanRebuilt-bodies": 1650,
+      "leanRebuilt-relations": 5978,
+      "no-surface-bodies": 27750,
+      "no-used-relation-bodies": 30330,
+      "unconfirmed-bodies": 500,
+      "unconfirmed-relations": 1876
+    }
+  },
+  {
+    "input": {
+      "file": "a-generated-750.v4.raw",
+      "bytes": 93813197,
+      "sha256": "7447831a421822e849dbf0b1ba822b9a48655521d0639bff4f9b27d16745d401"
+    },
+    "trace": {
+      "file": "a-generated-750.v4.trace",
+      "bytes": 32407675,
+      "sha256": "368eb093d22dfb98783a0190681f962e14c01ac3a4ee3bfc17488920fa2070d7"
+    },
+    "ledger": {
+      "file": "a-generated-750.v4.ledger",
+      "bytes": 39827726,
+      "sha256": "2ea75e49f4f0870203ab07abbf6f22f2ffbca4fbf2c85723b7e400ffda5325d8"
+    },
+    "summary": {
+      "awaitingLeanEntry-bodies": 2755,
+      "awaitingLeanEntry-relations": 4101,
+      "bodies": 34089,
+      "checked": 125,
+      "leanRebuilt-bodies": 1665,
+      "leanRebuilt-relations": 5999,
+      "no-surface-bodies": 27750,
+      "no-used-relation-bodies": 30298,
+      "unconfirmed-bodies": 501,
+      "unconfirmed-relations": 1878
+    }
+  },
+  {
+    "input": {
+      "file": "a-generated-875.v4.raw",
+      "bytes": 93818866,
+      "sha256": "32d8e5a38b9faaba7d0b0a393ae0fa8d91e708c91a5aeef2bb301278000a1614"
+    },
+    "trace": {
+      "file": "a-generated-875.v4.trace",
+      "bytes": 32363388,
+      "sha256": "0e158a48164dc40972146fd581326cdf58e994ac7e12b988f843a48c0870c571"
+    },
+    "ledger": {
+      "file": "a-generated-875.v4.ledger",
+      "bytes": 39791406,
+      "sha256": "f6cee3994430f21d91488cdc688732c031a5967d582939a674c6704a175bb51f"
+    },
+    "summary": {
+      "awaitingLeanEntry-bodies": 2756,
+      "awaitingLeanEntry-relations": 4094,
+      "bodies": 34077,
+      "checked": 125,
+      "leanRebuilt-bodies": 1657,
+      "leanRebuilt-relations": 5988,
+      "no-surface-bodies": 27750,
+      "no-used-relation-bodies": 30292,
+      "unconfirmed-bodies": 501,
+      "unconfirmed-relations": 1880
+    }
+  }
+]

@@ -1,0 +1,7 @@
+function f(xs: List[Integer]) -> Option[Integer{v | 0 < v}]
+  bind n <- try List.find(xs: xs, p: lambda(value) value > 0 end lambda)
+  return Option.Some(n)
+end function
+function main() -> Unit
+  ()
+end function

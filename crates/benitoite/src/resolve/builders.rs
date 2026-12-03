@@ -1,4 +1,4 @@
-//! 通常の宣言と区別する標準専用名と局所の捕捉検査（設計書 01-06「関数内の構築器」）。
+//! 通常の宣言と区別する標準専用名と局所の捕捉検査（設計書 01-06「Function-local builders」）。
 
 use super::BindingKind;
 use super::collect::Resolver;
@@ -272,11 +272,18 @@ impl Resolver<'_> {
         let Some(TypeExpr::Named(t)) = &stmt.ty else {
             return None;
         };
+        if t.value_args.is_some() {
+            // 構築器の登録は型引数だけを辿るので、値引数を持つ注釈をここで
+            // 構築器にすると値引数の式を落とす。通常の注釈として型を辿らせる。
+            return None;
+        }
         let Some(Special::Class(class)) = self.builder_special(ctx, &t.path) else {
             return None;
         };
         for arg in &t.args {
-            self.ty(ctx, arg);
+            // 構築器の注釈も本体の中の注釈なので、その位置で見える局所の値を
+            // 値の文脈にする（設計書 02-04「Name lookup」）。
+            self.local_type(ctx, arg);
         }
         let valid = matches!((&stmt.pattern, &stmt.value),
             (Pattern::Var(_), Expr::Call(c))

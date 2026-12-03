@@ -1,0 +1,449 @@
+[
+  {
+    "key": "random-0.bnt",
+    "exchangeSha256": [
+      "79b28e25e2734a88b9431d93cfdbae3b61ab8f07b53054c39677cd06361ebb37",
+      "8f969db085ace680eb0d9204c5d6b92a66f8c37933a995de179010f6374aaaef",
+      "74752f5de61c1cd6da01cf45c96ce7115a9cfee0d2a5a3aa26949246998fcf9d"
+    ],
+    "name": "formalClassUse",
+    "obligation": 22,
+    "sourceSha256": "36ff40d23293fa4d5d677c635d22259e2fd890712b5f3f3dc9b3093194c35857",
+    "owner": 88,
+    "relation": {
+      "inputSha256": "36ff40d23293fa4d5d677c635d22259e2fd890712b5f3f3dc9b3093194c35857",
+      "uses": [
+        [
+          22,
+          "from"
+        ]
+      ],
+      "created": {
+        "base": "Con(Adt(BindingId(314)), [Con(Adt(BindingId(314)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None))], RangeIndex(None))",
+        "call": 959,
+        "event": "slot",
+        "index": 0,
+        "kind": "CallArg { index: 1 }",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(315))) }, ConstructorIs { value: Var(Local(BindingId(1092))), constructor: ConName(Declared(BindingId(315))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(315))) }), Not(ConstructorIs { value: Var(Local(BindingId(1092))), constructor: ConName(Declared(BindingId(315))) }))), And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(316))) }, ConstructorIs { value: Var(Local(BindingId(1092))), constructor: ConName(Declared(BindingId(316))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(316))) }), Not(ConstructorIs { value: Var(Local(BindingId(1092))), constructor: ConName(Declared(BindingId(316))) }))), True))",
+        "span": [
+          0,
+          7734,
+          7735
+        ],
+        "term": "Var(Local(BindingId(1092)))",
+        "type": "Refined(RefinedTy { base: Con(Adt(BindingId(314)), [Con(Adt(BindingId(314)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"v\"), pred: And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(315))) }, ConstructorIs { value: Var(Local(BindingId(1092))), constructor: ConName(Declared(BindingId(315))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(315))) }), Not(ConstructorIs { value: Var(Local(BindingId(1092))), constructor: ConName(Declared(BindingId(315))) }))), Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(316))) }, ConstructorIs { value: Var(Local(BindingId(1092))), constructor: ConName(Declared(BindingId(316))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(316))) }), Not(ConstructorIs { value: Var(Local(BindingId(1092))), constructor: ConName(Declared(BindingId(316))) })))) })"
+      },
+      "slot": {
+        "path": [
+          "bind",
+          "rest",
+          "discard",
+          "rest",
+          "bind",
+          "rest",
+          "bind",
+          "rest",
+          "discard",
+          "rest",
+          "bind",
+          "rest",
+          "discard",
+          "rest",
+          "bind",
+          "rest",
+          "discard",
+          "rest",
+          "bind",
+          "rest",
+          "discard",
+          "rest",
+          "bind",
+          "rest",
+          "discard",
+          "rest",
+          "bind",
+          "rest",
+          "discard",
+          "rest",
+          "bind",
+          "rest",
+          "discard",
+          "rest",
+          "discard",
+          "rest",
+          "discard",
+          "expr",
+          "pipe",
+          "lhs"
+        ],
+        "operand": {
+          "local": {
+            "index": 10
+          }
+        },
+        "node": 956,
+        "parent": "pipe",
+        "rule": "formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean::inferPipeFuel",
+        "direct": false
+      },
+      "status": "leanRebuilt"
+    }
+  },
+  {
+    "key": "tests/fixtures/method-proof-steps/method-proof-steps-owned.bnt",
+    "exchangeSha256": [
+      "1670b3b450b5eefed40c0cfe5e625f99e267e2ea8950c07817648c974c91cb69",
+      "6393da99a9dabefed9eb022c43f97e215e31ce2e5553a016dfb8810260b9c7da",
+      "c609c6461eb38e1aa417b515f18ec7573a7e9b7560028dbf93737411379e9312"
+    ],
+    "name": "main",
+    "obligation": 3,
+    "sourceSha256": "28b81f166b21486b1032986bffbcc2837d0617f3fa22e47ccdf4fcd3e161ad3b",
+    "owner": 47,
+    "relation": {
+      "inputSha256": "28b81f166b21486b1032986bffbcc2837d0617f3fa22e47ccdf4fcd3e161ad3b",
+      "uses": [
+        [
+          3,
+          "from"
+        ]
+      ],
+      "created": {
+        "base": "Con(Builtin(BuiltinTypeId(5)), [], RangeIndex(None))",
+        "call": 68,
+        "event": "slot",
+        "index": 1,
+        "kind": "CallArg { index: 2 }",
+        "predicate": "Compare { sort: Unit, op: Eq, left: Var(Bound(0)), right: Unit }",
+        "span": [
+          0,
+          476,
+          478
+        ],
+        "term": "Unit",
+        "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(5)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Compare { sort: Unit, op: Eq, left: Var(Bound(0)), right: Unit } })"
+      },
+      "slot": {
+        "path": [
+          "discard",
+          "expr",
+          "call",
+          "args",
+          1
+        ],
+        "operand": "unit",
+        "node": 67,
+        "parent": "call",
+        "rule": "formal/Benitoite/Release/Refinement/Surface/Desugar.lean::Exprs.argPlan",
+        "direct": true
+      },
+      "status": "awaitingLeanEntry"
+    }
+  },
+  {
+    "key": "testdata/names/shadowing.bnt",
+    "exchangeSha256": [
+      "41bdad29e5db50caa81fa7f4bd1881b18b888529cc63bab5d90c57f2b456bb78",
+      "42719f46ac62f86d2f92e82c78042e956cf3d336a59b5ba88b0dc9fcde13cd82",
+      "356fd4a90942677bd666dc571d7dea12cd520f59eecf76d8a2fed8ecb66088b6"
+    ],
+    "name": "main",
+    "obligation": 0,
+    "sourceSha256": "236f6ce8b6cc7695b53db62f04023cb024ad7e4a32b133891d7b0992ac8f9587",
+    "owner": 43,
+    "relation": {
+      "inputSha256": "236f6ce8b6cc7695b53db62f04023cb024ad7e4a32b133891d7b0992ac8f9587",
+      "uses": [
+        [
+          0,
+          "from"
+        ]
+      ],
+      "created": {
+        "base": "Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))",
+        "binding": 1465,
+        "event": "binding",
+        "predicate": "Eq(Var(Bound(0)), Integer(1))",
+        "span": [
+          0,
+          178,
+          179
+        ],
+        "term": "Integer(1)",
+        "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(1)) })"
+      },
+      "binding": {
+        "annotated": false,
+        "binding": 1465,
+        "expected": {
+          "refined": {
+            "base": {
+              "base": {
+                "name": "Integer"
+              }
+            },
+            "predicate": {
+              "eq": {
+                "left": {
+                  "var": {
+                    "index": 0
+                  }
+                },
+                "right": {
+                  "integer": {
+                    "value": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "node": 5,
+        "normalizationError": null,
+        "ordinary": "Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))",
+        "path": [
+          "bind"
+        ],
+        "rhs": [
+          178,
+          179
+        ],
+        "span": [
+          0,
+          168,
+          179
+        ],
+        "written": {
+          "refined": {
+            "base": {
+              "base": {
+                "name": "Integer"
+              }
+            },
+            "predicate": {
+              "eq": {
+                "left": {
+                  "var": {
+                    "index": 0
+                  }
+                },
+                "right": {
+                  "integer": {
+                    "value": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "status": "present"
+    }
+  },
+  {
+    "key": "testdata/syntax/example_shapes.bnt",
+    "exchangeSha256": [
+      "912fcc30cf793c7d7be8ef68a1aa82704376284a5d87d4922d0239f72979135c",
+      "93d202070c830b70216aea83aababd4f2a71491363e377d6bdb971ed770670f4",
+      "908e879e9b212684919a73b3eba0be83c9fdfecaca1f246980e6454192f7800e"
+    ],
+    "name": "totalArea",
+    "obligation": 1,
+    "sourceSha256": "195d0626be89a0156116cc3405c98e593d1401eae71b9c4ae2422c73c1a33b22",
+    "owner": 49,
+    "relation": {
+      "inputSha256": "195d0626be89a0156116cc3405c98e593d1401eae71b9c4ae2422c73c1a33b22",
+      "uses": [
+        [
+          1,
+          "from"
+        ]
+      ],
+      "created": {
+        "base": "Con(Builtin(BuiltinTypeId(8)), [Con(Adt(BindingId(43)), [], RangeIndex(None))], RangeIndex(None))",
+        "call": 45,
+        "event": "slot",
+        "index": 0,
+        "kind": "CallArg { index: 1 }",
+        "predicate": "Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(583)))))",
+        "span": [
+          0,
+          438,
+          444
+        ],
+        "term": "Var(Local(BindingId(583)))",
+        "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(8)), [Con(Adt(BindingId(43)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(583))))) })"
+      },
+      "slot": {
+        "path": [
+          "last",
+          "expr",
+          "returnE",
+          "inner",
+          "pipe",
+          "lhs",
+          "pipe",
+          "lhs"
+        ],
+        "operand": {
+          "local": {
+            "index": 0
+          }
+        },
+        "node": 36,
+        "parent": "call",
+        "rule": "formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean::inferPipeFuel",
+        "direct": false
+      },
+      "status": "leanRebuilt"
+    }
+  },
+  {
+    "key": "testdata/syntax/pipe_rules.bnt",
+    "exchangeSha256": [
+      "ca6ee771222616924b92ff3a88b2149c0293c693f82c2d69a159f573c5f5050b",
+      "496c3b9d426a7a221f9f8b07eaf0babc24f66232048d6cb2c07cfd2ab7630a68",
+      "680b753734b24c5a1497f730d8c3c48ce02048ebba5f5e4e251c33c5836217d4"
+    ],
+    "name": "main",
+    "obligation": 0,
+    "sourceSha256": "180c36a74b1a4b723c6c10044f8ada01e050a16f94417a65891540f7df66f244",
+    "owner": 47,
+    "relation": {
+      "inputSha256": "180c36a74b1a4b723c6c10044f8ada01e050a16f94417a65891540f7df66f244",
+      "uses": [
+        [
+          0,
+          "from"
+        ]
+      ],
+      "created": {
+        "base": "Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(2)), [], RangeIndex(None))], RangeIndex(None))",
+        "call": 99,
+        "event": "slot",
+        "index": 0,
+        "kind": "CallArg { index: 1 }",
+        "predicate": "Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(1485)))))",
+        "span": [
+          0,
+          831,
+          836
+        ],
+        "term": "Var(Local(BindingId(1485)))",
+        "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(2)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(1485))))) })"
+      },
+      "slot": {
+        "path": [
+          "bind",
+          "rest",
+          "bind",
+          "rest",
+          "bind",
+          "expr",
+          "pipe",
+          "lhs"
+        ],
+        "operand": {
+          "local": {
+            "index": 1
+          }
+        },
+        "node": 97,
+        "parent": "pipe",
+        "rule": "formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean::inferPipeFuel",
+        "direct": false
+      },
+      "status": "leanRebuilt"
+    }
+  },
+  {
+    "key": "testdata/types/c11-collection-constants.bnt",
+    "exchangeSha256": [
+      "b8421e3ab4726b6c3aaa3c97eb541eb70186953a002e344ce58d8b940c43021a",
+      "f8a1fe692ab0636e982b96b6eef9e50c3e18af0bbf6813d4765f85159903524d",
+      "d737286e0ab575efab20323a58c3a3d9dc403cd5e8963ce43d858b364a3aa38e"
+    ],
+    "name": "members",
+    "obligation": 1,
+    "sourceSha256": "2b48f1cef1e14476b69595352da8d29b59584d26862153aff47ef648f08c5edd",
+    "owner": 44,
+    "relation": {
+      "inputSha256": "2b48f1cef1e14476b69595352da8d29b59584d26862153aff47ef648f08c5edd",
+      "uses": [
+        [
+          1,
+          "from"
+        ]
+      ],
+      "created": {
+        "base": "Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None))",
+        "call": 25,
+        "event": "slot",
+        "index": 0,
+        "kind": "CallArg { index: 1 }",
+        "predicate": "Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, ListValue([Some(Integer(3)), Some(Integer(1)), Some(Integer(2))])))",
+        "span": [
+          0,
+          365,
+          374
+        ],
+        "term": "ListValue([Some(Integer(3)), Some(Integer(1)), Some(Integer(2))])",
+        "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, ListValue([Some(Integer(3)), Some(Integer(1)), Some(Integer(2))]))) })"
+      },
+      "slot": {
+        "path": [
+          "call",
+          "args",
+          0
+        ],
+        "operand": {
+          "list": {
+            "elem": {
+              "base": {
+                "name": "Integer"
+              }
+            },
+            "elems": [
+              {
+                "literal": {
+                  "value": {
+                    "integer": {
+                      "value": 3
+                    }
+                  }
+                }
+              },
+              {
+                "literal": {
+                  "value": {
+                    "integer": {
+                      "value": 1
+                    }
+                  }
+                }
+              },
+              {
+                "literal": {
+                  "value": {
+                    "integer": {
+                      "value": 2
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "node": 24,
+        "parent": "call",
+        "rule": "formal/Benitoite/Release/Refinement/Surface/Desugar.lean::Exprs.argPlan",
+        "direct": true
+      },
+      "entryBodies": [
+        46
+      ],
+      "entryRule": "formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean::inferExprFuel.constE",
+      "status": "awaitingLeanEntry"
+    }
+  }
+]

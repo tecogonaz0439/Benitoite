@@ -1,0 +1,8 @@
+// spec: 01-06 演算子の型付け
+function less[T](left: T, right: T) -> Boolean
+    return left < right
+end function
+
+function main() -> Unit
+    return ()
+end function

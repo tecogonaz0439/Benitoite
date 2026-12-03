@@ -1,0 +1,10 @@
+function one() -> Integer{v | 0 < v}
+  return 1
+end function
+function zero() -> Integer
+  return 0
+end function
+function main() -> Unit
+  bind fs <- [one, zero]
+  ()
+end function

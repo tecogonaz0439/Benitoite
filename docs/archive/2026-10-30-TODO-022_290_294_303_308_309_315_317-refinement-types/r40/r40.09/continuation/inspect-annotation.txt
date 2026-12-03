@@ -1,0 +1,5 @@
+errors=[]
+refined-user NodeId(11) Fn(FnTy { param_names: ["xs"], params: [Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None))], ret: Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(10)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName("r"), pred: Le(Measure(SetSize, Var(Bound(0))), Measure(ListLength, Var(Bound(1)))) }), effects: EffectSet { failures: [], names: [], vars: [] } })
+refined-user NodeId(13) Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(10)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName("r"), pred: Le(Measure(SetSize, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(561))))) })
+refined-expression-counts={"": 2, "Benitoite.Map": 12, "Benitoite.Set": 12}
+refined-user-expressions=2

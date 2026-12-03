@@ -1,0 +1,16 @@
+import Benitoite.Unofficial.IO.Console
+
+data Box
+  Box(Integer{v | 0 < v})
+end data
+
+function value(b: Box) -> Integer
+  return match b with
+    case Box.Box(x) -> x
+  end match
+end function
+
+function main() -> Unit uses Console.Write
+  bind b <- Box.Box(7)
+  Console.writeLine(Integer.toString(value(b)))
+end function

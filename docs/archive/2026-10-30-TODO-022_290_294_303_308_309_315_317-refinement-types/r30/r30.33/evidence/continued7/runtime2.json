@@ -1,0 +1,14 @@
+{
+  "command": [
+    "python3",
+    "-c",
+    "import os; os.chdir(\"formal\"); os.environ[\"LAKE_LOCK_DIR\"]=\"<locks>\"; os.execv(\"<lake-locked>\", [\"lake-locked.sh\", \"codex-r33\", \"env\", \"lean\", \"-M\", \"12288\", \"../docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r30/r30.33/core-runtime.lean\"])"
+  ],
+  "exit": 1,
+  "seconds": 0.851,
+  "bytes": 1380,
+  "sha256": "69d2ec64fcc7cedd87318bb99741e826a84586b9fcee1be941e0b7b63aef2b44",
+  "lines": [
+    "[lake-locked] wait=0s run=1s rc=1"
+  ]
+}

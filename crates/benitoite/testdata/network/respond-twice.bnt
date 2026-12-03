@@ -1,6 +1,6 @@
-// spec: 01-08 実行時エラーによる停止
-// spec: 01-11 失敗と停止
-// 設計書 03-09「サーバ」。
+// spec: 01-08 Stopping on runtime errors
+// spec: 01-11 Failure and shutdown
+// 設計書 03-09「Server」。
 // 関門: CLI の通信とタスクの停止を通して、respond の実行時エラーと位置を守る。
 import Benitoite.Unofficial.Network.Http
 

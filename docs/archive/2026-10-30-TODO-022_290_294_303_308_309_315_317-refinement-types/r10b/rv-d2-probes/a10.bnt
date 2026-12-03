@@ -1,0 +1,7 @@
+record R
+  n: Integer
+  g: function(y: Integer{v | n < v}, n: Integer) -> Unit
+end record
+function main() -> Unit
+  ()
+end function

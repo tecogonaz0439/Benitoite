@@ -1,0 +1,19 @@
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+data Shape
+    Circle(Integer)
+    Square(Integer)
+end data
+data Box
+    Box(Integer{v | 0 < v})
+end data
+function apply(p: function(value: Integer) -> Boolean) -> Boolean
+  return p(value: 0)
+end function
+function f() -> Boolean
+  return apply(p: Shape.isCircle)
+end function
+function main() -> Unit
+  ()
+end function

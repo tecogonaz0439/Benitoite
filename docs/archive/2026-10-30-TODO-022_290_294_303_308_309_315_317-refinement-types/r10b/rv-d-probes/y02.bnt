@@ -1,0 +1,7 @@
+function f(r: Result[Integer, Integer{v | 0 < v}]) -> Result[Integer, Integer]
+  bind n <- try r or return
+  return Result.Ok(n)
+end function
+function main() -> Unit
+  ()
+end function

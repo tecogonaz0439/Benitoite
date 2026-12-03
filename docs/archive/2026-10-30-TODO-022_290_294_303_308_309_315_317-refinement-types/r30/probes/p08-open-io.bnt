@@ -1,0 +1,16 @@
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+import Benitoite.Unofficial.IO.Console
+function readUnder[range R: path](path: Scope.PathIn[R]) -> Result[String, IOError] uses File.Read[R]
+  return File.readTextIn(path: path)
+end function
+function main() -> Unit uses File.Read["/tmp/**"], Console.Write
+  match Scope.checkPathIn(pattern: "/tmp/**", path: "/tmp/r30-probe-none") with
+    case Result.Ok(p) ->
+      match readUnder(path: p) with
+        case Result.Ok(text) -> Console.write(text)
+        case Result.Error(_) -> Console.write("io error")
+      end match
+    case Result.Error(_) -> Console.write("scope error")
+  end match
+end function

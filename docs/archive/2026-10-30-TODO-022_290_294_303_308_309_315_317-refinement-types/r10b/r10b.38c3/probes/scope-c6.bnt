@@ -1,0 +1,9 @@
+function build(k: Integer) -> Boolean
+ bind x <- lazy block bind n <- 2
+ n + 3 end block end lazy
+ bind y <- Lazy.force(x)
+ return true
+end function
+function main() -> Unit
+ ()
+end function

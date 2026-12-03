@@ -1,0 +1,15 @@
+function need(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+data H
+  Mk(Option[Integer{v | 0 < v}])
+end data
+function f(h: H) -> Unit
+  match h with
+    case H.Mk(Option.Some(n)) -> need(n: n)
+    case H.Mk(Option.None) -> ()
+  end match
+end function
+function main() -> Unit
+  ()
+end function

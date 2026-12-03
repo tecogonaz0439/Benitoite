@@ -1,0 +1,228 @@
+{
+  "productionAdded": 0,
+  "productionDeleted": 0,
+  "testAdded": 783,
+  "testDeleted": 87,
+  "files": [
+    {
+      "file": "crates/benitoite/tests/desugar_export.rs",
+      "added": 5,
+      "deleted": 5
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/at-entry/cases.json",
+      "added": 232,
+      "deleted": 0
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/at_entry.rs",
+      "added": 69,
+      "deleted": 5
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/builtins.rs",
+      "added": 39,
+      "deleted": 8
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/check_batch3.py",
+      "added": 1,
+      "deleted": 1
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/check_named.py",
+      "added": 1,
+      "deleted": 1
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/exchange.rs",
+      "added": 124,
+      "deleted": 54
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/interval.rs",
+      "added": 1,
+      "deleted": 1
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/interval/manifest.rs",
+      "added": 1,
+      "deleted": 1
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/interval/prepare-range.py",
+      "added": 1,
+      "deleted": 1
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/interval/source.rs",
+      "added": 1,
+      "deleted": 1
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/lib.rs",
+      "added": 3,
+      "deleted": 3
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/named.rs",
+      "added": 1,
+      "deleted": 1
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/named_calls.rs",
+      "added": 9,
+      "deleted": 1
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/range_budget.rs",
+      "added": 1,
+      "deleted": 1
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/scope_tables.rs",
+      "added": 3,
+      "deleted": 3
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/at-entry/alias-counterpart.bnt",
+      "added": 8,
+      "deleted": 0
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/at-entry/alias.bnt",
+      "added": 9,
+      "deleted": 0
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/at-entry/budget-at-limit.bnt",
+      "added": 8,
+      "deleted": 0
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/at-entry/budget-past-limit.bnt",
+      "added": 8,
+      "deleted": 0
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/at-entry/budget-whole-inner.bnt",
+      "added": 17,
+      "deleted": 0
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/at-entry/captured-counterpart.bnt",
+      "added": 14,
+      "deleted": 0
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/at-entry/captured.bnt",
+      "added": 14,
+      "deleted": 0
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/at-entry/clause-argument-counterpart.bnt",
+      "added": 23,
+      "deleted": 0
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/at-entry/clause-argument.bnt",
+      "added": 23,
+      "deleted": 0
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/at-entry/different-base-counterpart.bnt",
+      "added": 9,
+      "deleted": 0
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/at-entry/different-base.bnt",
+      "added": 9,
+      "deleted": 0
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/at-entry/legacy-dynamic.bnt",
+      "added": 8,
+      "deleted": 0
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/at-entry/legacy-expression.bnt",
+      "added": 8,
+      "deleted": 0
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/at-entry/legacy-relative-counterpart.bnt",
+      "added": 8,
+      "deleted": 0
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/at-entry/legacy-relative.bnt",
+      "added": 8,
+      "deleted": 0
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/at-entry/legacy-request.bnt",
+      "added": 13,
+      "deleted": 0
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/at-entry/legacy-widen-counterpart.bnt",
+      "added": 13,
+      "deleted": 0
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/at-entry/legacy-widen.bnt",
+      "added": 13,
+      "deleted": 0
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/at-entry/range-fixed-counterpart.bnt",
+      "added": 9,
+      "deleted": 0
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/at-entry/range-fixed.bnt",
+      "added": 9,
+      "deleted": 0
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/at-entry/range-other-counterpart.bnt",
+      "added": 9,
+      "deleted": 0
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/at-entry/range-other.bnt",
+      "added": 9,
+      "deleted": 0
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/at-entry/reverse-widen-counterpart.bnt",
+      "added": 9,
+      "deleted": 0
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/at-entry/reverse-widen.bnt",
+      "added": 9,
+      "deleted": 0
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/at-entry/success-mismatch-counterpart.bnt",
+      "added": 8,
+      "deleted": 0
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/at-entry/success-mismatch.bnt",
+      "added": 8,
+      "deleted": 0
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/at-entry/unknown-counterpart.bnt",
+      "added": 4,
+      "deleted": 0
+    },
+    {
+      "file": "crates/benitoite/tests/desugar_export/at-entry/unknown.bnt",
+      "added": 4,
+      "deleted": 0
+    }
+  ]
+}

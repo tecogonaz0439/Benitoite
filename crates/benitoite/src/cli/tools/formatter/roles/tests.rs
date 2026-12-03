@@ -1,6 +1,6 @@
-//! 役割の表のテスト（設計書 07-03「テストの種類（初回リリース版）」のフォーマッタ）。字下げと空白の結果は
+//! 役割の表のテスト（設計書 07-03「Test kinds (first release)」のフォーマッタ）。字下げと空白の結果は
 //! `print` のテストが整形の結果で確かめるので、ここでは整形の結果に現れない欄（`top`・`blank_before`・
-//! `inner_level`）を確かめる。出力の処理がこれらの欄を使って空の行とコメントを置く（設計書 06-03「入力表現」）。
+//! `inner_level`）を確かめる。出力の処理がこれらの欄を使って空の行とコメントを置く（設計書 06-03「Input representation」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(
     clippy::unwrap_used,
@@ -24,7 +24,7 @@ pub(in crate::cli::tools::formatter) struct Pipeline {
     pub roles: RoleTable,
 }
 
-/// 本物の字句解析と構文解析から役割の表を作る。誤りのない入力だけを受け取る（設計書 06-03「入力表現」）。
+/// 本物の字句解析と構文解析から役割の表を作る。誤りのない入力だけを受け取る（設計書 06-03「Input representation」）。
 pub(in crate::cli::tools::formatter) fn pipeline(src: &str) -> Pipeline {
     let lexed = lex(FileId(0), src.as_bytes());
     assert!(
@@ -182,7 +182,7 @@ end function
 }
 
 /// `else if` の内側の `IfExpr` の span は外側の `end if` を含まない。連なりの途中と最後の分岐の本体の
-/// 最初の行も、構文の中身の最初の行として空の行を除く（06-03「空の行」）。
+/// 最初の行も、構文の中身の最初の行として空の行を除く（06-03「Blank lines」）。
 #[test]
 fn blank_lines_are_removed_at_the_start_of_each_branch_in_an_else_if_chain() {
     let src = "\

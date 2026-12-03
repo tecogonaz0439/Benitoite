@@ -1,6 +1,6 @@
 # 予算付き区間解析の固定表
 
-本体・検査全体の操作数、保存項目数、最大同時保持、停止位置と分類、保存済みの候補・独立入力・別本体、集計を Lean の実行値と比較する。対応する設計は 01-12「区間解析の予算付きの式とフロー」、02-05「区間解析の駆動と予算」「区間解析の報告の集計」である。Rust の計上は期待値の生成に使わない。
+本体・検査全体の操作数、保存項目数、最大同時保持、停止位置と分類、保存済みの候補・独立入力・別本体、集計を Lean の実行値と比較する。対応する設計は 01-12「Budgeted expressions and flow for interval analysis」、02-05「Driver and budgets for interval analysis」「Aggregating interval analysis reports」である。Rust の計上は期待値の生成に使わない。
 
 リポジトリの根から次を順に実行する。Lean の実行を並行させない。
 

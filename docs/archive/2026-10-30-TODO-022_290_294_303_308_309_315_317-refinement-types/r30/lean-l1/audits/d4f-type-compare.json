@@ -1,0 +1,101 @@
+{
+  "before_count": 95077,
+  "after_count": 95091,
+  "raw_identical": 95057,
+  "binder_names_only": [
+    "Benitoite.Release.Refinement.ModelHttp.io_exists",
+    "Benitoite.Release.Refinement.ScopedIOResponse.io_exists",
+    "_private.Benitoite.Release.Refinement.ScopedIOResponse.0.Benitoite.Release.Refinement.ScopedIOResponse.ResultKind.type.match_1.eq_1",
+    "_private.Benitoite.Release.Refinement.ScopedIOResponse.0.Benitoite.Release.Refinement.ScopedIOResponse.ResultKind.type.match_1.eq_2",
+    "_private.Benitoite.Release.Refinement.ScopedIOResponse.0.Benitoite.Release.Refinement.ScopedIOResponse.ResultKind.type.match_1.eq_3",
+    "_private.Benitoite.Release.Refinement.ScopedIOResponse.0.Benitoite.Release.Refinement.ScopedIOResponse.ResultKind.type.match_1.eq_4"
+  ],
+  "substantive_changes": [
+    "Benitoite.Release.Refinement.ModelHttp.io_typed",
+    "Benitoite.Release.Refinement.ModelHttp.send_response",
+    "Benitoite.Release.Refinement.ScopeDeclarations.base.eq_1",
+    "Benitoite.Release.Refinement.ScopeDeclarations.http.eq_1",
+    "Benitoite.Release.Refinement.ScopeDeclarations.program_wellFormed._simp_1_11",
+    "Benitoite.Release.Refinement.ScopeSignatures.sendIn.eq_1",
+    "Benitoite.Release.Refinement.ScopedIOResponse.ResultKind.type.eq_4",
+    "Benitoite.Release.Refinement.ScopedIOResponse.io_typed",
+    "Benitoite.Release.Refinement.ScopedIOResponse.response",
+    "Benitoite.Release.Refinement.ScopedIOResponse.sendIn",
+    "_private.Benitoite.Release.Refinement.ModelHttpApplications.0.Benitoite.Release.Refinement.ModelHttpApplications.result.eq_1",
+    "_private.Benitoite.Release.Refinement.ScopedIOResponse.0.Benitoite.Release.Refinement.ScopedIOResponse.payload_safe",
+    "_private.Benitoite.Release.Refinement.ScopedIOResponse.0.Benitoite.Release.Refinement.ScopedIOResponse.reply_safe"
+  ],
+  "removed": [
+    "Benitoite.Release.Refinement.ScopeDeclarations.program_wellFormed._simp_1_10"
+  ],
+  "added": [
+    "Benitoite.Release.Refinement.ScopeDeclarations.program_wellFormed._simp_1_12",
+    "Benitoite.Release.Refinement.ScopeDeclarations.response.eq_1",
+    "Benitoite.Release.Refinement.ScopedIOResponse.HttpResponse.adequate",
+    "Benitoite.Release.Refinement.ScopedIOResponse.HttpResponse.annotation",
+    "Benitoite.Release.Refinement.ScopedIOResponse.HttpResponse.ground",
+    "Benitoite.Release.Refinement.ScopedIOResponse.HttpResponse.header.eq_1",
+    "Benitoite.Release.Refinement.ScopedIOResponse.HttpResponse.rangesScoped",
+    "Benitoite.Release.Refinement.ScopedIOResponse.HttpResponse.typed",
+    "Benitoite.Release.Refinement.ScopedIOResponse.ResultKind.Declarations.eq_1",
+    "Benitoite.Release.Refinement.ScopedIOResponse.exists_response",
+    "Benitoite.Release.Refinement.ScopedIOResponse.hasResponse_of_http",
+    "Benitoite.Release.Refinement.ScopedIOResponse.hasResponse_of_http._simp_1_1",
+    "Benitoite.Release.Refinement.ScopedIOResponse.hasResponse_of_http._simp_1_2",
+    "_private.Benitoite.Release.Refinement.ScopedIOResponse.0.Benitoite.Release.Refinement.ScopedIOResponse.HttpResponse.header_typed",
+    "_private.Benitoite.Release.Refinement.ScopedIOResponse.0.Benitoite.Release.Refinement.ScopedIOResponse.HttpResponse.headers_typed"
+  ],
+  "protected_statement_and_trust_declarations": 33,
+  "classification": {
+    "http_response_statements": [
+      "Benitoite.Release.Refinement.ModelHttp.io_typed",
+      "Benitoite.Release.Refinement.ModelHttp.send_response",
+      "Benitoite.Release.Refinement.ScopedIOResponse.io_typed",
+      "Benitoite.Release.Refinement.ScopedIOResponse.response",
+      "Benitoite.Release.Refinement.ScopedIOResponse.sendIn"
+    ],
+    "private_response_helpers": [
+      "_private.Benitoite.Release.Refinement.ScopedIOResponse.0.Benitoite.Release.Refinement.ScopedIOResponse.payload_safe",
+      "_private.Benitoite.Release.Refinement.ScopedIOResponse.0.Benitoite.Release.Refinement.ScopedIOResponse.reply_safe"
+    ],
+    "definition_equations": [
+      "Benitoite.Release.Refinement.ScopeDeclarations.base.eq_1",
+      "Benitoite.Release.Refinement.ScopeDeclarations.http.eq_1",
+      "Benitoite.Release.Refinement.ScopeSignatures.sendIn.eq_1",
+      "Benitoite.Release.Refinement.ScopedIOResponse.ResultKind.type.eq_4",
+      "_private.Benitoite.Release.Refinement.ModelHttpApplications.0.Benitoite.Release.Refinement.ModelHttpApplications.result.eq_1"
+    ],
+    "renumbered_identical_proofs": [
+      [
+        "Benitoite.Release.Refinement.ScopeDeclarations.program_wellFormed._simp_1_10",
+        "Benitoite.Release.Refinement.ScopeDeclarations.program_wellFormed._simp_1_11"
+      ],
+      [
+        "Benitoite.Release.Refinement.ScopeDeclarations.program_wellFormed._simp_1_11",
+        "Benitoite.Release.Refinement.ScopeDeclarations.program_wellFormed._simp_1_12"
+      ]
+    ],
+    "new_response_lemmas": [
+      "Benitoite.Release.Refinement.ScopedIOResponse.HttpResponse.adequate",
+      "Benitoite.Release.Refinement.ScopedIOResponse.HttpResponse.annotation",
+      "Benitoite.Release.Refinement.ScopedIOResponse.HttpResponse.ground",
+      "Benitoite.Release.Refinement.ScopedIOResponse.HttpResponse.rangesScoped",
+      "Benitoite.Release.Refinement.ScopedIOResponse.HttpResponse.typed",
+      "Benitoite.Release.Refinement.ScopedIOResponse.exists_response",
+      "Benitoite.Release.Refinement.ScopedIOResponse.hasResponse_of_http",
+      "_private.Benitoite.Release.Refinement.ScopedIOResponse.0.Benitoite.Release.Refinement.ScopedIOResponse.HttpResponse.header_typed",
+      "_private.Benitoite.Release.Refinement.ScopedIOResponse.0.Benitoite.Release.Refinement.ScopedIOResponse.HttpResponse.headers_typed"
+    ],
+    "new_generated_equations": [
+      "Benitoite.Release.Refinement.ScopeDeclarations.response.eq_1",
+      "Benitoite.Release.Refinement.ScopedIOResponse.HttpResponse.header.eq_1",
+      "Benitoite.Release.Refinement.ScopedIOResponse.ResultKind.Declarations.eq_1",
+      "Benitoite.Release.Refinement.ScopedIOResponse.hasResponse_of_http._simp_1_1",
+      "Benitoite.Release.Refinement.ScopedIOResponse.hasResponse_of_http._simp_1_2"
+    ]
+  },
+  "unclassified": [],
+  "main_axiom_comparisons": 72,
+  "main_axiom_changes": [],
+  "project_axioms": []
+}

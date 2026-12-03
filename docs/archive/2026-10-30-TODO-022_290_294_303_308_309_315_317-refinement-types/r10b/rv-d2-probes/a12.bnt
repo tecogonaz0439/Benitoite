@@ -1,0 +1,8 @@
+type Pos = Integer{v | 0 < v}
+record R
+  low: Pos
+  high: Pos{h | low <= h}
+end record
+function main() -> Unit
+  ()
+end function

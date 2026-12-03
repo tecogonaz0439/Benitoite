@@ -1,0 +1,13 @@
+COMMAND_PID 40315
+binary freshness: {"source_count": 1438, "latest_source": "Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean", "latest_source_mtime_ns": 1794696388378914024, "binary_mtime_ns": 1794696590318377314}
+{"corpus": "formal/tests/batch2-exchange/corpus.json", "index": 0, "exit": 0, "accepted": true, "wall_seconds": 0.047}
+{"corpus": "formal/tests/batch3-exchange/corpus.json", "index": 0, "exit": 2, "accepted": false, "wall_seconds": 0.048}
+{"corpus": "formal/tests/batch4-exchange/corpus.json", "index": 0, "exit": 0, "accepted": true, "wall_seconds": 0.253}
+{"corpus": "formal/tests/batch5-exchange/corpus.json", "index": 0, "exit": 0, "accepted": true, "wall_seconds": 0.049}
+{"corpus": "formal/tests/extensible-exchange/corpus.json", "index": 0, "exit": 0, "accepted": true, "wall_seconds": 0.047}
+{"corpus": "formal/tests/named-exchange/corpus.json", "index": 0, "exit": 0, "accepted": true, "wall_seconds": 0.048}
+{"corpus": "formal/tests/named-exchange/corpus.json", "index": 1, "exit": 0, "accepted": true, "wall_seconds": 0.048}
+{"corpus": "formal/tests/try-exchange/corpus.json", "index": 0, "exit": 0, "accepted": true, "wall_seconds": 0.048}
+{"total": 8, "accepted": 7, "lost_acceptance": 0}
+
+A1_MEASUREMENT {"argv": ["python3", "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/audit-acceptance.py", "--base", "f5e4d25c221c827a027da09119278c3134962920", "--target", "WORKTREE", "--output", "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B6-acceptance.json", "--baseline", "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/baseline-acceptance.json", "--raw-dir", "<checkpoints>/B6-acceptance"], "exit": 0, "timeout": false, "wall_seconds": 11.123, "interrupted": false, "ru_maxrss": 62554112, "ru_maxrss_unit": "bytes", "source": "os.wait4(command_pid)"}

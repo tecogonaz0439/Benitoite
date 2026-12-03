@@ -1,0 +1,83 @@
+{
+  "base": "27860e58413678210b07865ee280c5ab54b02ce1",
+  "checks": [
+    {
+      "label": "list-lib",
+      "command": "cargo test -p benitoite --lib -- --list",
+      "exit": 0,
+      "seconds": 105.543,
+      "output": "list-lib.log"
+    },
+    {
+      "label": "list-runtime",
+      "command": "cargo test -p benitoite --test runtime_builtins -- --list",
+      "exit": 0,
+      "seconds": 3.19,
+      "output": "list-runtime.log"
+    },
+    {
+      "label": "existing-exact",
+      "command": "cargo test -p benitoite --test runtime_builtins -- --exact map_and_set_source_functions_call_in_key_order_once_and_use_the_results",
+      "exit": 0,
+      "seconds": 3.47,
+      "output": "existing-exact.log"
+    },
+    {
+      "label": "refined-exact",
+      "command": "cargo test -p benitoite --test runtime_builtins -- --exact refined_values_erase_runtime_operation_types_and_preserve_results",
+      "exit": 0,
+      "seconds": 5.851,
+      "output": "refined-exact.log"
+    },
+    {
+      "label": "traits-exact",
+      "command": "cargo test -p benitoite --test runtime_builtins -- --exact map_and_set_standard_traits_show_combine_and_empty",
+      "exit": 0,
+      "seconds": 0.568,
+      "output": "traits-exact.log"
+    },
+    {
+      "label": "erasure-exact",
+      "command": "cargo test -p benitoite --lib -- --exact ir::desugar::tests::refinement_erasure_covers_effects_projection_functions_and_adt_fields",
+      "exit": 0,
+      "seconds": 0.539,
+      "output": "erasure-exact.log"
+    },
+    {
+      "label": "runtime",
+      "command": "cargo test -p benitoite --test runtime_builtins",
+      "exit": 0,
+      "seconds": 9.991,
+      "output": "runtime.log"
+    },
+    {
+      "label": "build",
+      "command": "cargo build -p benitoite --all-targets",
+      "exit": 0,
+      "seconds": 43.202,
+      "output": "build.log"
+    },
+    {
+      "label": "clippy",
+      "command": "cargo clippy -p benitoite --all-targets -- -D warnings",
+      "exit": 0,
+      "seconds": 21.293,
+      "output": "clippy.log"
+    },
+    {
+      "label": "fmt",
+      "command": "cargo fmt --all -- --check",
+      "exit": 0,
+      "seconds": 5.89,
+      "output": "fmt.log"
+    },
+    {
+      "label": "lib",
+      "command": "cargo test -p benitoite --lib",
+      "exit": 101,
+      "seconds": 133.672,
+      "output": "lib.log"
+    }
+  ],
+  "elapsed_seconds": 333.214
+}

@@ -1,0 +1,19 @@
+{
+  "node": "mpgz690edgew",
+  "role": "intelmacmini/wrapper",
+  "remote_run_relative": "farm-pilots/intelmacmini.json",
+  "source": "c3-full-ops/approval/receipts/intelmacmini/wrapper.json",
+  "bytes": 2455,
+  "sha256": "bc84f1c86a646f878fc64b6b60768ff27a06b76660dd0dd6509ce948371a8fa2",
+  "command": [
+    "/Library/Developer/CommandLineTools/usr/bin/python3",
+    "-B",
+    "<operator-evidence>/c3-full-ops/exchange-formal-record.py",
+    "send",
+    "mpgz690edgew",
+    "farm-pilots/intelmacmini.json",
+    "<operator-evidence>/c3-full-ops/approval/receipts/intelmacmini/wrapper.json",
+    "bc84f1c86a646f878fc64b6b60768ff27a06b76660dd0dd6509ce948371a8fa2"
+  ],
+  "start_local_utc": "2026-12-02T11:10:31.430898+00:00"
+}

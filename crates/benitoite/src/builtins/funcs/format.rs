@@ -1,4 +1,4 @@
-//! 型別の書式化の内部頭（設計書 02-06「書式化の内部頭」）。
+//! 型別の書式化の内部頭（設計書 02-06「Internal formatting heads」）。
 //! 数字列と幅は base::format に委ね、ここでは固定引数の取り出しと確保を行う。
 
 use crate::base::format::{FormatError, FormatSpec, FormatValue};

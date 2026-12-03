@@ -1,0 +1,42 @@
+[
+  {
+    "name": "runtime-ab",
+    "definitions": 4,
+    "atOccurrences": 1,
+    "knownAccessorDifferences": [],
+    "relation": "AtDelta.core_agrees",
+    "calls": [
+      {
+        "checkAt": {
+          "kind": "path",
+          "name": "Scope.PathIn",
+          "result": {
+            "owner": "Result",
+            "ok": "Result.Ok",
+            "error": "Result.Error",
+            "errorType": "Scope.ScopeError"
+          },
+          "bases": {
+            "var": {
+              "index": 2
+            }
+          },
+          "pattern": {
+            "var": {
+              "index": 1
+            }
+          },
+          "input": {
+            "var": {
+              "index": 0
+            }
+          },
+          "index": {
+            "rvar": 0
+          }
+        }
+      }
+    ],
+    "matched": true
+  }
+]

@@ -1,0 +1,30 @@
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.Process
+function checkUnder[range R: path](witness: Scope.PathIn[R], bases: Scope.PathBases, dynamic: String, path: String) -> Result[Scope.PathIn[R], Scope.ScopeError]
+ return Scope.checkPathInAt(bases: bases, pattern: dynamic, path: path)
+end function
+function status[range R: path](checked: Result[Scope.PathIn[R], Scope.ScopeError]) -> String
+ return match checked with
+ case Result.Ok(_) -> "ok"
+ case Result.Error(error) -> match error with
+  case Scope.ScopeError.At(detail) -> match Scope.AtDetail.failure(detail) with
+   case Scope.AtFailure.StaticIndex -> "static-index"
+   case _ -> "unexpected-at-failure"
+  end match
+  case _ -> "unexpected-legacy-error"
+ end match
+ end match
+end function
+function observe[range R: path](witness: Scope.PathIn[R], bases: Scope.PathBases, dynamic: String, path: String) -> String
+ bind checked: Result[Scope.PathIn[R], Scope.ScopeError] <- checkUnder(witness: witness, bases: bases, dynamic: dynamic, path: path)
+ return status(checked: checked)
+end function
+
+function main() -> Result[Unit, String] uses Process.Environment
+ bind bases <- Process.pathBases()
+ bind a <- try Scope.checkPathIn(pattern: "/a/**", path: "/a/x") |> Result.mapError(r: _, f: lambda(error) return "witness-a-failed" end lambda)
+ bind b <- try Scope.checkPathIn(pattern: "/b/**", path: "/b/x") |> Result.mapError(r: _, f: lambda(error) return "witness-b-failed" end lambda)
+ bind first <- observe(witness: a, bases: bases, dynamic: "/**", path: "/a/x")
+ bind second <- observe(witness: b, bases: bases, dynamic: "/**", path: "/a/x")
+ return Result.Error(first + "|" + second)
+end function

@@ -6,7 +6,7 @@ import Benitoite.Release.Lemmas.Basic
 段階 A の逆転の補題を、段階 B の構成に広げる。
 
 名前の整形式と契約名を型付けの導出から取り出す。包含を経由しても同じ名前の並びを保持する
-（設計書 01-12「型付け規則」）。
+（設計書 01-12「Typing rules」）。
 -/
 
 namespace Benitoite.Release

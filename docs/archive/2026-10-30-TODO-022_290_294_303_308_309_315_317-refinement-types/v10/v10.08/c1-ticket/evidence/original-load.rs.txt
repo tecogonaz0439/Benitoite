@@ -1,0 +1,17 @@
+let present = match config_input {
+        ConfigInput::Replay(snapshot) => {
+            if snapshot.files.contains_key(&path) {
+                true
+            } else if snapshot.missing.contains(&path) {
+                false
+            } else {
+                // 実ファイルを読まず、例の準備の失敗にする（設計書 06-04「docの例」）。
+                let mut diagnostic = DiagBuilder::new(DiagCode::E0933).arg("path", display());
+                if let Some((block, _, _)) = dependency {
+                    diagnostic = diagnostic.primary(block.name.span);
+                }
+                output.diagnostics.push(diagnostic.build());
+                return None;
+            }
+        }
+        

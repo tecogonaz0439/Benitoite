@@ -1,0 +1,11 @@
+✖ [961/2476] Building Benitoite.Release.Refinement.Surface.CheckCompare (266ms)
+error: Benitoite/Release/Refinement/Surface/CheckCompare.lean:1:0: object file '<repo>/formal/.lake/build/lib/lean/Benitoite/Release/Refinement/Surface/ClauseCoverage.olean' of module Benitoite.Release.Refinement.Surface.ClauseCoverage does not exist
+✖ [1513/2476] Building Benitoite.Release.Refinement.Surface.OpenSurface (22s)
+error: no such file or directory (error code: 2)
+error: build failed
+✔ [2474/2476] Built Benitoite.Release.Refinement.StandardModelApplicationExamples:c.o (107ms)
+Some required targets logged failures:
+- Benitoite.Release.Refinement.Surface.CheckCompare
+- Benitoite.Release.Refinement.Surface.OpenSurface
+error: build failed
+LMR_BUILD_MEASUREMENT {"lake_exit": 1, "wall_seconds": 1781.245, "ru_maxrss": 4095066112, "ru_maxrss_unit": "bytes", "source": "os.wait4(lake_pid)"}

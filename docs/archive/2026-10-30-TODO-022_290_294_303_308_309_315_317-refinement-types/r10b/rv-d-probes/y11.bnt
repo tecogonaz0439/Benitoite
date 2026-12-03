@@ -1,0 +1,10 @@
+function mk(k: Integer) -> Result[Integer{v | k < v}, String]
+  return Result.Ok(k + 1)
+end function
+function f() -> Result[Integer{v | 5 < v}, String]
+  bind n <- try mk(k: 0) or return
+  return Result.Ok(n)
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,8 @@
+// spec: 01-05 選ばれない分岐の検査
+function main() -> Unit
+    bind _ <- match 1 with
+        case _ -> "other"
+        case 0 -> "zero"
+    end match
+    return ()
+end function

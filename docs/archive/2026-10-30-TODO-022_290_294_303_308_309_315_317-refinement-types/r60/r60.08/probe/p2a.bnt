@@ -1,0 +1,8 @@
+type Bounded(n: Integer) = Integer{i | 0 <= i and i < n}
+
+function main() -> Unit
+  bind f <- lambda(xs: List[Integer]) -> Bounded(List.length(xs))
+    return 0
+  end lambda
+  ()
+end function

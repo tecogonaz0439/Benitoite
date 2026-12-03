@@ -1,11 +1,12 @@
-//! 範囲・リスト・選択肢・ガードの型付けと後検査（設計書 02-05「制約の生成」「本体の後の検査」）。
+//! 範囲・リスト・選択肢・ガードの型付けと後検査（設計書 02-05「Constraint generation」「Post-body checks」）。
 use super::{
     context::{Body, fixed, reason},
     generate::{basic, equal},
+    infer::ValueCtxEntry,
     infer::{Constraint, ITy, Reason, ReasonKind},
     patterns::{self, ArmPats, MatchIssue, Pat},
 };
-use crate::base::{NodeId, Span};
+use crate::base::{BindingId, NodeId, Span};
 use crate::diag::{DiagBuilder, DiagCode, Diagnostic, Edit};
 use crate::resolve::BindingKind;
 use crate::syntax::ast::{Expr, Literal, MatchArm, Pattern, RangeEnd};
@@ -70,6 +71,7 @@ pub(super) fn pattern(ctx: &mut Body<'_, '_>, p: &Pattern) -> ITy {
             if let Some(rest) = &p.rest {
                 if let Some(id) = ctx.decls.binding(rest.id) {
                     ctx.locals.insert(id, list.clone());
+                    list_rest_context(ctx, id, &list);
                 }
                 ctx.record_type(rest.id, list.clone());
             }
@@ -84,6 +86,22 @@ pub(super) fn pattern(ctx: &mut Body<'_, '_>, p: &Pattern) -> ITy {
         | Pattern::Error(_) => ITy::Error,
     }
 }
+/// リストのパターンの残りの束縛を値の文脈へ積む（Lean の `PatTy.P_List` が
+/// 残りの型を束縛の列に加えることに当たる）。
+///
+/// 入れ子のリストのパターンを再帰で型付ける関数の枠を大きくしないよう、
+/// 別の関数へ出す。
+#[inline(never)]
+fn list_rest_context(ctx: &mut Body<'_, '_>, binding: BindingId, list: &ITy) {
+    if ctx.value_context.is_none() {
+        return;
+    }
+    ctx.push_value_context(ValueCtxEntry::Binding {
+        binding,
+        ty: list.clone(),
+    });
+}
+
 fn range_end(ctx: &mut Body<'_, '_>, end: &RangeEnd) -> Option<ConstValue> {
     match &end.lit {
         Literal::Int { radix, digits } => {
@@ -178,23 +196,38 @@ pub(super) fn guard(ctx: &mut Body<'_, '_>, g: &Expr) {
     let effect = ctx.fresh_effect();
     // ガードは外側の継続を使えないが、内側の handle は新しい節を加えられる。
     let clauses = std::mem::take(&mut ctx.clauses);
+    let outer = ctx.value_context;
     let ty = ctx.expr_in(g, effect.clone(), None);
     ctx.clauses = clauses;
+    ctx.value_context = outer;
+    // ガードの条件の型は Boolean の部分型でよい（Lean の `HasArmsQ.guarded` の
+    // `Ty.LeQ`）。篩付きの Boolean を等号で比べると、篩を持つガードを断ってしまう。
+    super::generate::flow(
+        ctx,
+        ty.clone(),
+        basic(B::BOOLEAN),
+        g,
+        ReasonKind::MatchGuard,
+        None,
+        false,
+    );
+    // ガードが真の腕では、ガードの型の全ての篩を真で開いた事実を使える
+    // （Lean の `HasArmsQ.guarded` と `inferArmsFuel`。設計書 02-05「Branch and matching facts」）。
+    super::refine_ctx::push_branch_fact(ctx, &ty, true);
     ctx.add(Constraint::EffSub {
         relation: crate::typeck::infer::EffectRelation::Structural,
         sub: effect,
         sup: fixed(EffectSet::empty()),
         reason: reason(g.span(), ReasonKind::MatchGuard),
     });
-    equal(ctx, basic(B::BOOLEAN), ty, g.span(), ReasonKind::MatchGuard);
 }
 
 // 移し替えに失敗したパターンは検査しない。finalize が Error を Unit にする前に調べる
-// （設計書 02-05「誤りの報告と検査の継続」）。
+// （設計書 02-05「Error reporting and continuing checking」）。
 #[inline(never)]
 fn lower(ctx: &Body<'_, '_>, p: &Pattern) -> Option<Pat> {
     // 確定した型どうしの不一致には誤りにする型変数がない。パターンの位置の
-    // E0401 も除外し、派生した網羅性の診断を出さない（設計書 02-05「誤りの報告と検査の継続」）。
+    // E0401 も除外し、派生した網羅性の診断を出さない（設計書 02-05「Error reporting and continuing checking」）。
     let span = p.span();
     if ctx.diagnostics.iter().any(|d| {
         d.code == Some(DiagCode::E0401)
@@ -348,6 +381,11 @@ pub(super) fn check_body(ctx: &mut Body<'_, '_>) {
             ));
             continue;
         };
+        // 篩で網羅と判定した `match` を、判定の木への変換へ伝える。値の届かない枝を
+        // 許すのはこの形だけで、篩を書かない `match` の検査は弱めない。
+        if patterns::narrowed_domain(&ty) {
+            ctx.decls.out.narrowed.insert(m.span);
+        }
         let issues = checked.issues;
         for (i, arm) in m.arms.iter().enumerate() {
             let unreachable = issues
@@ -413,10 +451,7 @@ pub(super) fn check_body(ctx: &mut Body<'_, '_>) {
             }
         }
     }
-    for (pattern, ty) in std::mem::take(&mut ctx.bindings) {
-        if matches!(pattern, Pattern::Var(_) | Pattern::Wildcard(_)) {
-            continue;
-        }
+    for (pattern, ty, origin) in std::mem::take(&mut ctx.bindings) {
         let zonked = ctx.solver.zonk(&ty);
         if matches!(zonked, ITy::Error) {
             continue;
@@ -442,6 +477,10 @@ pub(super) fn check_body(ctx: &mut Body<'_, '_>) {
             ));
             continue;
         };
+        // 篩で必ず照合すると判定した束縛も、判定の木への変換へ伝える。
+        if patterns::narrowed_domain(&finalized) {
+            ctx.decls.out.narrowed.insert(origin);
+        }
         let Some(witness) = checked.witness else {
             continue;
         };
@@ -530,7 +569,7 @@ fn outer_pattern_only(pat: &Pat) -> bool {
 mod tests {
     // 型検査の公開の結果で、AST からの移し替え・制約の順序・診断位置を守る。
     // 判定 API だけのテストはこの接続の失敗を捕まえない。実際の読み込みと名前解決を使い、
-    // 本番の差し込み口は増やさない（設計書 07-03「テストの設計の原則」）。
+    // 本番の差し込み口は増やさない（設計書 07-03「Test design principles」）。
     #![allow(
         clippy::unwrap_used,
         clippy::indexing_slicing,
@@ -539,7 +578,7 @@ mod tests {
     use super::*;
     use crate::diag::DiagCode as C;
     use crate::syntax::ast::{Item, Stmt};
-    use crate::typeck::test_support::check_files;
+    use crate::typeck::test_support::{check_files, check_files_in_project};
 
     // 宣言の公開出力を設定し、同名の型と入れ子の反例を本体の型検査で区別する。
     // 新しい本番の差し込み口を作らず、診断の主文・位置・help と lowering の接続を確かめる。
@@ -917,7 +956,7 @@ mod tests {
                     files.extend([
                         (
                             "package.bnt",
-                            "language \"0.0.13\"\ndependency Dep\n path \"dep\"\nend dependency\n",
+                            "language \"0.0.14\"\ndependency Dep\n path \"dep\"\nend dependency\n",
                         ),
                         (
                             "dep/package.bnt",
@@ -927,7 +966,11 @@ mod tests {
                         ),
                     ]);
                 }
-                let (_, resolved, _, diagnostics) = check_files(&files, false);
+                let (_, resolved, _, diagnostics) = if external {
+                    check_files_in_project(&files, false)
+                } else {
+                    check_files(&files, false)
+                };
                 let expected = if external { consumer } else { author };
                 assert_eq!(
                     diagnostics
@@ -1325,7 +1368,7 @@ mod tests {
             assert_eq!(d[0].helps.len(), 1);
         }
     }
-    // spec: 01-05 選ばれない分岐の検査
+    // spec: 01-05 Unreachable branch checking
     #[test]
     fn unreachable_diagnostics_identify_covering_alternatives() {
         for (ty, arms, code, needle, occurrence, cover) in [

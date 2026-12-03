@@ -1,0 +1,47 @@
+work.stdout:== plan: level work against 2a659ff5e8f74ad8a2e1f0a8baa5271e6fd42719 (83 changed file(s))
+work.stdout:   [fmt] because of crates/benitoite/Cargo.toml (estimate: seconds)
+work.stdout:      command: cargo fmt --all --check
+work.stdout:   [lint_default] because of crates/benitoite/Cargo.toml (estimate: ~1-3 min (cache dependent))
+work.stdout:      command: cargo clippy -p benitoite --lib --tests --examples --no-default-features --features gc-mark-sweep
+work.stdout:   [lib_default] because of crates/benitoite/Cargo.toml (estimate: ~1 min)
+work.stdout:      command: cargo test -p benitoite --lib
+work.stdout:   [tests_related] because of crates/benitoite/Cargo.toml (estimate: target dependent)
+work.stdout:      command: cargo test -p benitoite --test desugar_export --test cli_process --test golden
+work.stdout:   [source_rules] because of crates/benitoite/Cargo.toml (estimate: seconds)
+work.stdout:      command: check_placeholder_allows
+work.stdout:      command: check_unsafe_allows
+work.stdout:   [skill_generated] because of crates/benitoite/Cargo.toml (estimate: seconds to a few min)
+work.stdout:      command: cargo run -q -p benitoite --example gen_skill (compare git status --porcelain before/after for crates/benitoite/skill and crates/benitoite/src/cli/tools/skill/bundle.rs)
+work.stdout:   [spec_tally] because of crates/benitoite/Cargo.toml (estimate: seconds to a few min)
+work.stdout:      command: python3 tools/spec-coverage/spec_coverage.py --self-test
+work.stdout:      command: python3 tools/spec-coverage/spec_coverage.py
+work.stdout:   [licenses] because of crates/benitoite/Cargo.toml (estimate: seconds to a few min)
+work.stdout:      command: check_licenses (Python compares deny.toml and scripts/release/about.toml; cargo deny --version; cargo deny check licenses)
+work.stdout:   [advisories] because of crates/benitoite/Cargo.toml (estimate: ~1-3 min; initial DB fetch unknown)
+work.stdout:      command: python3 -B scripts/check/advisories.py (save raw output/status and target results under target/check-advisories/)
+work.stdout:== fmt
+work.stdout:== lint_default
+work.stdout:== lib_default
+work.stdout:test cli::tools::formatter::tests::command::internal_errors_win_over_other_statuses_and_leave_files_alone ... ok
+work.stdout:test cli::tools::formatter::tests::command::read_source_rejects_sources_over_the_limit ... ok
+work.stdout:test cli::tools::formatter::tests::command::replace_file_does_not_touch_an_existing_temporary_file ... ok
+work.stdout:test cli::tools::formatter::tests::command::replacement_refuses_a_different_owner ... ok
+work.stdout:test cli::tools::formatter::tests::command::temporary_file_is_private_from_creation ... ok
+work.stdout:test ir::check::tests::failure_clause_error_type_kind_and_unavailable_continuation_are_checked ... ok
+work.stdout:test result: ok. 2206 passed; 0 failed; 34 ignored; 0 measured; 0 filtered out; finished in 134.93s
+work.stdout:== tests_related
+work.stdout:test result: ok. 78 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.54s
+work.stdout:test result_annotations::export_annotation_rejection_sources ... ignored, formal: scripts/check-formal.sh が走らせる
+work.stdout:test result_annotations::exported_shadow_binding_type_keeps_inferred_relation ... ok
+work.stdout:test result_annotations::exported_match_result_annotations_follow_return_positions ... ok
+work.stdout:test result_annotations::tail_match_count_follows_lean_replacements ... ok
+work.stdout:test result: ok. 114 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 54.48s
+work.stdout:test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 83.82s
+work.stdout:== source_rules
+work.stdout:== source_rules
+work.stdout:== skill_generated
+work.stdout:== spec_tally
+work.stdout:== spec_tally
+work.stdout:== licenses
+work.stderr:cargo-deny is unavailable. Install it with: cargo install cargo-deny --locked
+work.stderr:FAILED: licenses

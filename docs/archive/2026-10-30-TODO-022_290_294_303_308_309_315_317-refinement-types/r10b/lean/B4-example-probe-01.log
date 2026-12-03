@@ -1,0 +1,23 @@
+<checkpoints>/B4-examples.lean:77:31: error: Tactic `assumption` failed
+
+case h_1.refl
+x✝¹ : Operator
+x✝ : Ty
+⊢ Ty.Support (fun x => x ∈ input.formation.atoms) (Ty.base BaseTy.integer) →
+    Ty.SupportList (fun x => x ∈ input.formation.atoms) []
+<checkpoints>/B4-examples.lean:77:31: error: Tactic `assumption` failed
+
+case h_2.refl
+x✝¹ : Operator
+x✝ : Ty
+⊢ Ty.Support (fun x => x ∈ input.formation.atoms) (Ty.base BaseTy.integer) →
+    Ty.SupportList (fun x => x ∈ input.formation.atoms) []
+<checkpoints>/B4-examples.lean:77:31: error: Tactic `assumption` failed
+
+case h_3.refl
+x✝¹ : Operator
+x✝ : Ty
+⊢ Ty.Support (fun x => x ∈ input.formation.atoms) (Ty.base BaseTy.integer) →
+    Ty.SupportList (fun x => x ∈ input.formation.atoms) []
+
+A1_MEASUREMENT {"argv": ["lake", "env", "lean", "-M", "12288", "<checkpoints>/B4-examples.lean"], "exit": 1, "timeout": false, "wall_seconds": 20.303, "ru_maxrss": 3136372736, "ru_maxrss_unit": "bytes", "source": "os.wait4(command_pid)"}

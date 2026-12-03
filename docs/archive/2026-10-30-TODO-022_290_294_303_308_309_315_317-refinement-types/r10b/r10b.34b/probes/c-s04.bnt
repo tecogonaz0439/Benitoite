@@ -1,0 +1,8 @@
+function f(x: Integer) -> Boolean
+ bind a <- x > 0
+ bind b <- x < 10
+ return a and b
+end function
+function main() -> Unit
+  ()
+end function

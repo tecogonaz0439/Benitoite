@@ -1,0 +1,946 @@
+chapter	level	ja_heading	en_heading
+README	1	設計書	Design documents
+README	2	構成と読み方	Structure and how to read
+README	2	凡例	Legend
+README	2	目次	Table of contents
+README	3	概要（`00-overview/`）	Overview (`00-overview/`)
+README	3	言語仕様（`01-spec/`）	Language specification (`01-spec/`)
+README	3	処理系設計（`02-impl/`）	Implementation design (`02-impl/`)
+README	3	標準ライブラリ（`03-interop/`）	Standard library (`03-interop/`)
+README	3	配布とプラットフォーム（`05-platform/`）	Distribution and platform (`05-platform/`)
+README	3	ツールチェーン（`06-tooling/`）	Toolchain (`06-tooling/`)
+README	3	品質と非機能要件（`07-quality/`）	Quality and non-functional requirements (`07-quality/`)
+README	3	付録（`08-appendix/`）	Appendix (`08-appendix/`)
+00-01	1	目的と設計原則	Goals and design principles
+00-01	2	目的と範囲	Purpose and scope
+00-01	2	前提	Background
+00-01	2	仕様	Specification
+00-01	3	目指す方向	Direction
+00-01	3	保証の範囲	Scope of guarantees
+00-01	3	目的と優先順位	Goals and priorities
+00-01	3	想定する利用者と接点	Target users and touchpoints
+00-01	3	設計原則	Design principles
+00-01	3	構文の判断基準	Syntax selection criteria
+00-01	3	目的が衝突したときの判断基準	Resolution criteria when goals conflict
+00-02	1	全体像	Architecture overview
+00-02	2	目的と範囲	Purpose and scope
+00-02	2	前提	Background
+00-02	2	仕様	Specification
+00-02	3	構成要素	Components
+00-02	3	言語仕様と処理系の境界	Boundary between language specification and language implementation
+00-02	3	処理系の段	Stages of the language implementation
+00-02	3	診断の流れ	Flow of diagnostics
+00-02	3	スクリプトの作成から実行までの流れ	Flow from script authoring to execution
+00-02	3	エフェクトと権限の置き場所	Placement of effects and permissions
+00-02	3	ライブラリと処理系の関係	Relationship between libraries and the language implementation
+00-02	3	ツールチェーンと処理系の関係	Relationship between the toolchain and the language implementation
+00-02	3	配布物	Deliverables
+00-03	1	ロードマップ	Roadmap
+00-03	2	目的と範囲	Purpose and scope
+00-03	2	前提	Background
+00-03	2	仕様	Specification
+00-03	3	バージョンとコードネーム	Version and codename
+00-03	3	初回リリース版で宣言する保証	Guarantees declared for the first release
+00-03	3	初回リリース版	First release
+00-03	4	範囲	Scope
+00-03	4	完了条件	Completion conditions
+00-03	3	自作する部分と既存の OSS を使う部分	In-house components versus existing OSS
+00-03	3	利用する既存の OSS のライセンス	Licenses of existing OSS dependencies
+00-03	3	形式検証の範囲	Scope of formal verification
+00-03	3	設計から実装までの分担と進め方	Division of work from design to implementation
+00-04	1	用語集	Glossary
+00-04	2	目的と範囲	Purpose and scope
+00-04	2	前提	Background
+00-04	2	仕様	Specification
+00-04	3	関数型プログラミング	Functional programming
+00-04	3	言語処理系	Language implementation
+00-04	3	Benitoite の仕様と設計	Benitoite specification and design
+00-04	4	全体	Overall
+00-04	4	構文と名前	Syntax and names
+00-04	4	型とエフェクト	Types and effects
+00-04	4	評価とコア計算	Evaluation and core calculus
+00-04	4	処理系の設計	Compiler design
+00-04	4	診断	Diagnostics
+00-04	3	第二級の値の用語の出典	Sources for second-class value terminology
+00-04	3	篩を含む形式化の用語の出典	Sources for refinement formalization terminology
+01-01	1	字句構造	Lexical structure
+01-01	2	目的と範囲	Purpose and scope
+01-01	2	前提	Background
+01-01	2	仕様	Specification
+01-01	3	ソースファイルと文字集合	Source files and character set
+01-01	3	シェバンの行（初回リリース版）	Shebang lines (first release)
+01-01	3	改行	Line breaks
+01-01	3	空白	Whitespace
+01-01	3	コメント	Comments
+01-01	3	字句の種類	Token kinds
+01-01	3	識別子	Identifiers
+01-01	3	キーワード	Keywords
+01-01	3	整数リテラル	Integer literals
+01-01	3	浮動小数リテラル	Floating-point literals
+01-01	3	Decimal リテラル（初回リリース版）	Decimal literals (first release)
+01-01	3	数値リテラルの直後の文字	Characters immediately following numeric literals
+01-01	3	文字列リテラル	String literals
+01-01	3	複数行の文字列と raw 文字列（初回リリース版）	Multiline strings and raw strings (first release)
+01-01	3	文字リテラル	Character literals
+01-01	3	演算子と区切り記号	Operators and delimiters
+01-01	3	改行による区切り	Line breaks as separators
+01-02	1	構文	Syntax
+01-02	2	目的と範囲	Purpose and scope
+01-02	2	前提	Background
+01-02	2	仕様	Specification
+01-02	3	EBNF の表記	EBNF notation
+01-02	3	文法	Grammar
+01-02	3	プログラムと宣言	Programs and declarations
+01-02	3	ブロックと文	Blocks and statements
+01-02	3	ブロック式	Block expressions
+01-02	3	`return`	`return`
+01-02	3	条件分岐	Conditionals
+01-02	3	パターンマッチ	Pattern matching
+01-02	3	名前付き引数と関数型	Named arguments and function types
+01-02	3	ラムダ	Lambdas
+01-02	3	演算子の優先順位と結合性	Operator precedence and associativity
+01-02	3	ドット記法	Dot notation
+01-02	3	パイプ	Pipes
+01-02	3	部分適用のプレースホルダ	Placeholders for partial application
+01-02	3	モジュールと import（初回リリース版）	Modules and imports (first release)
+01-02	3	ファイルの先頭の部分	File header
+01-02	3	レコード（初回リリース版）	Records (first release)
+01-02	3	組と `bind`・`shadow` のパターン（初回リリース版）	Tuples and `bind`/`shadow` patterns (first release)
+01-02	3	文字列補間（初回リリース版）	String interpolation (first release)
+01-02	3	型クラス（初回リリース版）	Type classes (first release)
+01-02	3	`Result.Error` と `Option.None` を呼び出し元へ返す構文（初回リリース版）	Returning `Result.Error` and `Option.None` to the caller (first release)
+01-02	3	明示遅延（初回リリース版）	Explicit laziness (first release)
+01-02	3	リソーススコープ（初回リリース版）	Resource scopes (first release)
+01-02	3	パターンの拡張（初回リリース版）	Pattern extensions (first release)
+01-02	3	リストの展開（初回リリース版）	List spreading (first release)
+01-02	3	エフェクトの宣言とハンドラ（初回リリース版）	Effect declarations and handlers (first release)
+01-02	3	属性（初回リリース版）	Attributes (first release)
+01-02	3	外部の関数の宣言	External function declarations
+01-02	3	定数（初回リリース版）	Constants (first release)
+01-02	3	型の別名（初回リリース版）	Type aliases (first release)
+01-02	3	ドキュメントコメント（初回リリース版）	Documentation comments (first release)
+01-02	3	初回リリース版の文法の全体	Full first-release grammar
+01-02	3	初回リリース版に含めない構文	Syntax excluded from the first release
+01-02	3	例	Example
+01-03	1	名前・スコープ・モジュール	Names, scope, and modules
+01-03	2	目的と範囲	Purpose and scope
+01-03	2	前提	Background
+01-03	2	仕様	Specification
+01-03	3	名前の種類	Kinds of names
+01-03	3	トップレベルの名前空間	Top-level namespace
+01-03	3	修飾された名前の解決	Resolution of qualified names
+01-03	3	修飾しない名前の解決	Resolution of unqualified names
+01-03	3	位置の式	Source location expression
+01-03	3	型パラメータとエフェクト変数の有効範囲	Scope of type parameters and effect variables
+01-03	3	局所の束縛の有効範囲	Scope of local bindings
+01-03	3	シャドーイング	Shadowing
+01-03	3	モジュールと import（初回リリース版）	Modules and imports (first release)
+01-03	3	標準ライブラリの名前空間と prelude（初回リリース版）	Standard library namespace and prelude (first release)
+01-03	3	公開（初回リリース版）	Visibility (first release)
+01-03	3	循環する import（初回リリース版）	Cyclic imports (first release)
+01-03	3	実行を始めるモジュール（初回リリース版）	Starting module (first release)
+01-03	3	依存の記述と `package.bnt`	Dependency declarations and `package.bnt`
+01-03	3	依存のパッケージの取り込み	Importing dependency packages
+01-04	1	基本型の意味論	Basic types semantics
+01-04	2	目的と範囲	Purpose and scope
+01-04	2	前提	Background
+01-04	2	仕様	Specification
+01-04	3	型の一覧	List of types
+01-04	3	Integer	Integer
+01-04	3	Float	Float
+01-04	3	String	String
+01-04	3	Character	Character
+01-04	3	Boolean	Boolean
+01-04	3	Unit	Unit
+01-04	3	Byte（初回リリース版）	Byte (first release)
+01-04	3	Decimal（初回リリース版）	Decimal (first release)
+01-04	3	ビット演算（初回リリース版）	Bitwise operations (first release)
+01-04	3	型の変換	Type conversions
+01-05	1	代数的データ型とパターンマッチ	Algebraic data types and pattern matching
+01-05	2	目的と範囲	Purpose and scope
+01-05	2	前提	Background
+01-05	2	仕様	Specification
+01-05	3	型の宣言	Type declarations
+01-05	3	拡張可能な型	Extensible types
+01-05	3	不透明型	Opaque types
+01-05	3	値の構築	Value construction
+01-05	3	prelude が定める型	Types defined by the prelude
+01-05	3	パターン	Patterns
+01-05	3	パターンの拡張（初回リリース版）	Pattern extensions (first release)
+01-05	3	match の意味	Semantics of `match`
+01-05	3	網羅性の検査	Exhaustiveness checking
+01-05	3	必ず照合するパターン（初回リリース版）	Irrefutable patterns (first release)
+01-05	3	選ばれない分岐の検査	Unreachable branch checking
+01-05	3	レコード（初回リリース版）	Records (first release)
+01-06	1	型システム	Type system
+01-06	2	目的と範囲	Purpose and scope
+01-06	2	前提	Background
+01-06	2	仕様	Specification
+01-06	3	型	Types
+01-06	3	範囲付きの不透明標準型	Scoped opaque standard types
+01-06	3	明示的な篩の実行時検査	Explicit runtime refinement checking
+01-06	3	名前を持つ関数型の適合と推論	Matching and inference of named function types
+01-06	3	関数の型とエフェクト	Function types and effects
+01-06	3	式のエフェクト	Expression effects
+01-06	3	エフェクトの包含	Effect subsumption
+01-06	3	エフェクト変数の具体化	Instantiating effect variables
+01-06	3	多相	Polymorphism
+01-06	3	型の推論と型注釈	Type inference and type annotations
+01-06	3	定数の型（初回リリース版）	Constant types (first release)
+01-06	3	型の別名（初回リリース版）	Type aliases (first release)
+01-06	3	式と文の型	Types of expressions and statements
+01-06	3	必ず抜ける文	Terminating statements
+01-06	3	演算子の型付け	Operator typing
+01-06	3	関数内の構築器	Function-local builders
+01-06	3	等値の型	Equality types
+01-06	3	鍵の型（初回リリース版）	Key types (first release)
+01-06	3	組み込みの制約（初回リリース版）	Built-in constraints (first release)
+01-06	3	標準ライブラリの関数の型	Types of standard library functions
+01-06	3	型クラス（初回リリース版）	Type classes (first release)
+01-06	4	高カインド型（初回リリース版）	Higher-kinded types (first release)
+01-06	4	標準の型クラス（初回リリース版）	Standard type classes (first release)
+01-06	3	明示遅延の型（初回リリース版）	Types of explicit laziness (first release)
+01-06	3	可変状態（初回リリース版）	Mutable state (first release)
+01-06	3	エフェクトの宣言とハンドラの型付け（初回リリース版）	Typing effect declarations and handlers (first release)
+01-06	3	型付きの失敗と行の条件	Typed failures and row conditions
+01-07	1	エフェクト	Effects
+01-07	2	目的と範囲	Purpose and scope
+01-07	2	前提	Background
+01-07	2	仕様	Specification
+01-07	3	エフェクトの型と権限制御の区別	Distinguishing effect types from permission control
+01-07	3	閉じた範囲引数	Closed scope arguments
+01-07	3	ファイル単位のエフェクトの宣言	File-level effect declarations
+01-07	3	組み込みのエフェクト	Built-in effects
+01-07	3	IO が起きる時期と順序	Timing and order of IO
+01-07	3	IO の失敗	IO failures
+01-07	3	外部から受け取る文字列	Strings received from outside
+01-07	3	プログラムの入口	Program entry point
+01-07	3	IO を行う組み込み関数	Built-in functions that perform IO
+01-07	3	可変のセル（初回リリース版）	Mutable cells (first release)
+01-07	3	影響の大きい操作（初回リリース版）	High-impact operations (first release)
+01-07	3	利用者が定義するエフェクトとハンドラ（初回リリース版）	User-defined effects and handlers (first release)
+01-07	3	型付きの失敗	Typed failures
+01-07	3	実行時の権限制御（サーバモード）	Runtime permission control (server mode)
+01-07	3	外部の関数のエフェクト	Effects of external functions
+01-07	3	外部のライブラリのエフェクトと権限の表示（初回リリース版の後）	Displaying effects and permissions of external libraries (after first release)
+01-07	3	秘密の値とエフェクト（初回リリース版の後）	Secret values and effects (after first release)
+01-08	1	評価意味論	Evaluation semantics
+01-08	2	目的と範囲	Purpose and scope
+01-08	2	前提	Background
+01-08	2	仕様	Specification
+01-08	3	正格評価	Strict evaluation
+01-08	3	明示遅延（初回リリース版）	Explicit laziness (first release)
+01-08	3	定数の値（初回リリース版）	Constant values (first release)
+01-08	3	評価順序	Evaluation order
+01-08	3	関数の呼び出し	Function calls
+01-08	3	末尾呼び出し	Tail calls
+01-08	3	プログラムの実行	Program execution
+01-08	3	実行時エラーによる停止	Stopping on runtime errors
+01-08	3	資源の不足	Resource exhaustion
+01-09	1	エラー処理	Error handling
+01-09	2	目的と範囲	Purpose and scope
+01-09	2	前提	Background
+01-09	2	仕様	Specification
+01-09	3	失敗の表し方	Representing failures
+01-09	3	例外	Exceptions
+01-09	3	型付きの失敗と Result の変換	Typed failures and Result conversion
+01-09	3	`Result.Error` と `Option.None` を呼び出し元へ返す構文 `try`	`try` syntax for returning `Result.Error` and `Option.None` to the caller
+01-09	3	失敗時に終了する処置	Termination action on failure
+01-09	3	IO の失敗の種類	Kinds of IO failures
+01-09	3	ネットワークの失敗の種類（初回リリース版）	Kinds of network failures (first release)
+01-09	3	外部のライブラリの誤りとの対応	Mapping errors from external libraries
+01-10	1	リソース管理	Resource management
+01-10	2	目的と範囲	Purpose and scope
+01-10	2	前提	Background
+01-10	2	仕様	Specification
+01-10	3	リソースの型	Resource types
+01-10	3	`with` の構文	`with` syntax
+01-10	3	解放の時期と順序	Release timing and order
+01-10	3	解放の失敗	Release failure
+01-10	3	解放したリソースの使用	Use of released resources
+01-11	1	並行処理	Concurrency
+01-11	2	目的と範囲	Purpose and scope
+01-11	2	前提	Background
+01-11	2	仕様	Specification
+01-11	3	タスク	Tasks
+01-11	3	タスクの切り替え	Task switching
+01-11	3	タスクを起動する関数	Functions that start tasks
+01-11	3	タスクの集まり	Task groups
+01-11	3	取り消し	Cancellation
+01-11	3	タスクとハンドラ	Tasks and handlers
+01-11	3	失敗と停止	Failure and shutdown
+01-11	3	例	Examples
+01-12	1	コア計算と脱糖	Core calculus and desugaring
+01-12	2	目的と範囲	Purpose and scope
+01-12	2	前提	Background
+01-12	2	仕様	Specification
+01-12	3	本章の位置付け	Role of this chapter
+01-12	3	表記	Notation
+01-12	3	構文	Syntax
+01-12	3	型付け規則	Typing rules
+01-12	4	値	Values
+01-12	4	計算	Computations
+01-12	4	パターン	Patterns
+01-12	4	定義	Definitions
+01-12	3	実行の規則	Execution rules
+01-12	3	末尾呼び出しの保証	Tail-call guarantee
+01-12	3	置き換えてよい等式	Valid replacement equations
+01-12	3	表層からの脱糖	Desugaring from the surface language
+01-12	4	名前とリテラル	Names and literals
+01-12	4	呼び出し	Calls
+01-12	4	演算子	Operators
+01-12	4	リスト、ラムダ、条件分岐、match	Lists, lambdas, conditionals, and match
+01-12	4	ブロック	Blocks
+01-12	4	表層のブロック式	Surface block expressions
+01-12	4	`return`	`return`
+01-12	4	トップレベルの関数	Top-level functions
+01-12	4	型の情報を付けた表層の構文と型付け	Elaborated surface syntax and surface typing
+01-12	3	初回リリース版の拡張	First-release extensions
+01-12	4	モジュール	Modules
+01-12	4	トップレベルの定数	Top-level constants
+01-12	4	基本型とコレクションの型	Basic types and collection types
+01-12	4	リストの展開	List spread
+01-12	4	レコード	Records
+01-12	4	文字列補間	String interpolation
+01-12	5	解析済みの書式と内部の書式化契約	Parsed format specifications and internal formatting contract
+01-12	4	型クラス	Type classes
+01-12	4	型パラメータの組み込みの制約	Built-in constraints on type parameters
+01-12	4	ストア：可変のセルと明示遅延	Store: mutable cells and explicit laziness
+01-12	4	関数の境界と `escape`：途中の `return` と `try`	Function boundaries and `escape`: mid-body `return` and `try`
+01-12	4	die のモデル	Model of `die`
+01-12	4	解放の枠と実行時エラーの継続：`with`	Release frames and runtime-error continuations: `with`
+01-12	4	プロセスの終了	Process exit
+01-12	4	エフェクトの名前と開始状態	Effect names and initial state
+01-12	4	ハンドラ	Handlers
+01-12	4	形式化した型付き失敗の捕捉	Formalized capture of typed failure
+01-12	4	型付きの失敗の表層検査	Surface checking of typed failure
+01-12	4	形式化した操作の制約と節の辞書	Formalized operation constraints and clause dictionaries
+01-12	4	末尾呼び出しの保証の読み替え	Reinterpreting the tail-call guarantee
+01-12	3	契約名を持つ関数と呼び出し	Functions and calls with contract names
+01-12	4	契約名と型付け	Contract names and typing
+01-12	4	表層の契約と値の配置	Surface contracts and value placement
+01-12	4	範囲条件と実装の名前の検査	Scope conditions and implementation name checking
+01-12	3	整数の閉区間の領域	Domain of closed integer intervals
+01-12	3	区間解析の対象構文の評価関係	Evaluation relation for the interval analysis target fragment
+01-12	3	区間解析の直接引数と固定の定義域	Direct arguments and fixed domains in interval analysis
+01-12	3	区間解析のRangeの評価規則と小モデル	Range evaluation rules and small model in interval analysis
+01-12	3	区間解析のResultの保存とOk束縛	Saving Result values and Ok bindings in interval analysis
+01-12	3	区間解析の同じ成功値の直接射影	Direct projection of the same success value in interval analysis
+01-12	3	区間解析のRangeの表層評価とResultの腕選択	Range surface evaluation and Result arm selection in interval analysis
+01-12	3	区間解析の閉じた対象入力の評価	Closed target-input evaluation in interval analysis
+01-12	3	区間解析のInteger64加算	Integer64 addition in interval analysis
+01-12	3	区間解析の減算と符号付き負号	Subtraction and signed negation in interval analysis
+01-12	3	区間解析の定数倍	Constant scaling in interval analysis
+01-12	3	区間解析のInteger64の減算・乗算・一般の負号の接続	Connecting Integer64 subtraction, multiplication, and general negation in interval analysis
+01-12	3	区間解析のInteger64除算と剰余	Integer64 division and remainder in interval analysis
+01-12	3	区間解析の本体の識別と元の出現の対応	Body identity and correspondence to original occurrences in interval analysis
+01-12	3	区間解析の局所環境と本体境界	Local environments and body boundaries in interval analysis
+01-12	3	区間解析の束縛保存と単一比較	Saving bindings and single comparisons in interval analysis
+01-12	3	区間解析の単一ifと正常値の合流	Single if and normal-value joins in interval analysis
+01-12	3	区間解析の短絡と複合条件	Short-circuiting and compound conditions in interval analysis
+01-12	3	区間解析のIntegerパターンと腕入口	Integer patterns and arm entries in interval analysis
+01-12	3	区間解析のguardとreturnの局所規則	Local rules for guard and return in interval analysis
+01-12	3	区間解析の土台の解析と健全性	Base interval analysis and soundness
+01-12	3	区間解析の予算の状態と計上	Budget state and accounting in interval analysis
+01-12	3	区間解析の予算付きの局所走査	Budgeted local scans in interval analysis
+01-12	3	区間解析の予算付きの式とフロー	Budgeted expressions and flow for interval analysis
+01-12	3	区間解析の予算付きの別本体の発見	Budgeted discovery of separate bodies in interval analysis
+01-12	3	区間解析の検査全体の駆動	Driving whole-check interval analysis
+01-12	3	区間解析の独立入力の保存と保証	Saving and guaranteeing independent inputs in interval analysis
+01-12	3	区間解析の独立交換の読者	Standalone exchange reader for interval analysis
+01-12	3	検査済みの値の独立した小モデル	Standalone small models of checked values
+01-12	3	操作の対象の範囲の領域と被覆	Domain and covering of operation target ranges
+01-12	3	Scope の局所解析の状態と規則の表	Local Scope analysis state and rule tables
+01-12	3	Scope の局所解析の予算と忘却	Local Scope analysis budgets and forgetting
+01-12	3	Scope の局所解析の表層からの対応	Surface-to-local Scope analysis correspondence
+01-12	3	Scope の必須の判定の受理と拒否の理由	Acceptance and rejection reasons of mandatory Scope checking
+01-12	3	Scope の必須の判定のプログラム全体の受理	Program-wide acceptance of mandatory Scope checking
+01-12	3	At の成功値の局所解析と受理	Local analysis and acceptance of At success values
+01-12	3	Scope の局所解析の接続定理	Connection theorems for local Scope analysis
+01-12	3	Resultの法則と二引数辞書の具体例	Result laws and concrete examples of two-argument dictionaries
+01-12	3	構築器の分類と環境の対応	Builder classification and environment correspondence
+01-12	3	構築器の専用セルの内容と上限	Contents and limits of dedicated builder cells
+01-12	3	構築器の表層の局所文脈	Surface local context for builders
+01-12	3	構築器の専用操作と脱糖	Dedicated builder operations and desugaring
+01-12	3	構築器の局所宣言と捕捉	Local builder declarations and capture
+01-12	3	篩を含むコア計算の形式化	Core calculus formalization with refinements
+01-12	3	閉じた評価で成功が示された検査の消去	Erasure of checks proved to succeed by closed evaluation
+01-12	3	篩の正規形と制約の読み方	Refinement normal forms and constraint interpretation
+01-12	3	篩を含む表層の検査と受理	Surface checking and acceptance with refinements
+01-12	4	値の束縛の観測関係と値の項置換	Observation relations of value bindings and value-term substitution
+01-12	4	有限の案内と独立検査	Finite guides and independent checking
+01-12	3	篩を含む定義とプログラムの適格性	Well-formedness of definitions and programs with refinements
+01-12	3	旧判断の適格な入力	Well-formed legacy inputs
+01-12	3	篩を読む網羅性と値の意味	Exhaustiveness reading refinements and value meaning
+01-12	3	標準契約と数値の正常応答	Standard contracts and numeric normal responses
+01-12	3	閉じた述語の評価と捕捉	Closed predicate evaluation and capture
+01-12	3	篩の係数と基本操作の計上	Refinement coefficients and primitive-operation accounting
+01-12	3	条件とパターンからの事実	Facts from conditions and patterns
+01-12	3	操作と保存継続の状態	Operations and saved-continuation states
+01-12	3	保持要求と組み込みの遷移	Held requests and built-in transitions
+01-12	3	篩を含む状態の型付け	State typing with refinements
+01-12	3	確かめる性質	Properties to verify
+02-01	1	パイプライン	Pipeline
+02-01	2	目的と範囲	Purpose and scope
+02-01	2	前提	Background
+02-01	2	仕様	Specification
+02-01	3	実行方式	Execution strategy
+02-01	3	段と段の間のデータ	Data between stages
+02-01	3	定数の評価	Constant evaluation
+02-01	3	中間表現	Intermediate representations
+02-01	3	検査と実行の経路	Checking and execution paths
+02-01	3	宣言だけの収集	Declaration-only collection
+02-01	3	誤りが見つかったときの段の進め方	Stage progression when errors are found
+02-01	3	コンパイル済みプログラムと実行ごとの状態	Compiled program and per-run state
+02-01	3	関数の呼び出しと処理系のスタック	Function calls and the language implementation stack
+02-02	1	ソース管理と位置情報	Source management and spans
+02-02	2	目的と範囲	Purpose and scope
+02-02	2	前提	Background
+02-02	2	仕様	Specification
+02-02	3	ソースとファイル ID	Sources and file IDs
+02-02	3	検査報告のソース識別	Source identification in inspection reports
+02-02	3	ソースの大きさの上限	Source size limits
+02-02	3	span	span
+02-02	3	docの位置対応	Position mapping for doc comments
+02-02	3	行と列	Lines and columns
+02-02	3	合成ノードの由来位置	Origin spans of synthetic nodes
+02-02	3	位置の数え方の変換	Location encoding conversion
+02-03	1	字句解析器と構文解析器	Lexer and parser
+02-03	2	目的と範囲	Purpose and scope
+02-03	2	前提	Background
+02-03	2	仕様	Specification
+02-03	3	処理の流れ	Processing flow
+02-03	3	ラムダの境界走査	Lambda boundary scan
+02-03	3	字句	Tokens
+02-03	3	文字列補間と複数行の文字列の切り出し	Lexing string interpolation and multiline strings
+02-03	3	補間の入れ子	Nested interpolation
+02-03	3	コメントとドキュメントコメント	Comments and documentation comments
+02-03	3	字句の誤り	Lexical errors
+02-03	3	構文解析の方式	Parsing strategy
+02-03	3	文脈の制限	Context restrictions
+02-03	3	構文の規則に伴う診断	Diagnostics from syntax rules
+02-03	3	他の言語の書き方への診断	Diagnostics for other-language syntax
+02-03	3	型の解析	Type parsing
+02-03	3	AST	AST
+02-03	3	誤りからの回復	Error recovery
+02-03	3	入れ子の深さ	Nesting depth
+02-03	3	構文解析の結果	Parser output
+02-03	3	用途	Uses
+02-03	3	標準ライブラリのソースの構文	Standard library source syntax
+02-04	1	名前解決とモジュール読込	Name resolution and module loading
+02-04	2	目的と範囲	Purpose and scope
+02-04	2	前提	Background
+02-04	2	仕様	Specification
+02-04	3	モジュールの表	Module table
+02-04	3	モジュールの探し方	Module lookup
+02-04	3	依存グラフと循環の検出	Dependency graph and cycle detection
+02-04	3	標準ライブラリのソースの持ち方	Storing standard library source
+02-04	3	範囲引数の解決	Resolving scope arguments
+02-04	3	位置の式の事前展開	Pre-expansion of source location expressions
+02-04	3	束縛と表	Bindings and tables
+02-04	3	解決の手順	Resolution procedure
+02-04	3	import の宣言の誤り	Errors in import declarations
+02-04	3	宣言の検査	Declaration checks
+02-04	3	名前の引き方	Name lookup
+02-04	3	誤りと修正案	Errors and suggestions
+02-04	3	型検査の単位	Unit of type checking
+02-04	3	初期化とインクリメンタルな処理	Initialization and incremental processing
+02-05	1	型検査器	Type checker
+02-05	2	目的と範囲	Purpose and scope
+02-05	2	前提	Background
+02-05	2	仕様	Specification
+02-05	3	検査の単位と手順	Checking unit and procedure
+02-05	3	Scope の必須判定の入力	Inputs for mandatory Scope checking
+02-05	3	区間解析の範囲と保証	Scope and guarantees of interval analysis
+02-05	3	区間解析の内部入力	Internal inputs for interval analysis
+02-05	3	区間解析の閉区間の領域	Closed-interval domain for interval analysis
+02-05	3	区間解析の局所環境	Local environment for interval analysis
+02-05	3	区間解析の単一比較とifの合流	Single comparisons and if joins in interval analysis
+02-05	3	区間解析の短絡と複合条件	Short-circuiting and compound conditions in interval analysis
+02-05	3	区間解析のmatchとguard	match and guards in interval analysis
+02-05	3	区間解析のInteger64算術	Integer64 arithmetic in interval analysis
+02-05	3	区間解析のRangeの標準呼び出し	Standard Range calls in interval analysis
+02-05	3	区間解析のシフトの直接引数	Direct shift arguments in interval analysis
+02-05	3	区間解析の独立入力と別本体	Independent inputs and separate bodies in interval analysis
+02-05	3	区間解析の駆動と予算	Driver and budgets for interval analysis
+02-05	3	区間解析の報告の集計	Aggregating interval analysis reports
+02-05	3	区間解析の式の識別	Expression identity in interval analysis
+02-05	3	出力	Output
+02-05	3	契約名と保留した呼び出し	Contract names and deferred calls
+02-05	3	宣言の検査	Declaration checks
+02-05	3	実装の検査	Implementation checks
+02-05	3	定数の検査と評価	Constant checking and evaluation
+02-05	3	型とエフェクトの表現	Representation of types and effects
+02-05	3	制約の種類	Kinds of constraints
+02-05	3	制約の生成	Constraint generation
+02-05	3	書く位置の検査	Position checks
+02-05	3	篩の義務の生成	Generating refinement obligations
+02-05	3	値の項と束縛の関係	Value terms and binding relations
+02-05	3	呼び出しの同時代入	Simultaneous substitution at calls
+02-05	3	制約の解決	Constraint solving
+02-05	3	篩の層の決定	Determining refinement layers
+02-05	3	行き先から選ぶ型引数と要素型	Destination-driven type arguments and element types
+02-05	3	呼び出しの結果型の閉じ方	Closing call result types
+02-05	3	篩を含む型の合流	Joining types with refinements
+02-05	3	分岐と照合の事実	Branch and matching facts
+02-05	3	篩の義務の構造の分解	Structural decomposition of refinement obligations
+02-05	3	data とレコードの変性の推論	Variance inference for data and records
+02-05	3	篩の義務から判定への接続	Connecting refinement obligations to decision
+02-05	3	含意の判定の手続き	Implication decision procedure
+02-05	3	判定の上限と steps の計上	Decision limits and steps accounting
+02-05	3	篩の検査の診断コード	Diagnostic codes for refinement checking
+02-05	3	明示的な篩の検査の型付けと計画	Typing and planning explicit refinement checks
+02-05	3	型クラスの制約の解決	Resolving type class constraints
+02-05	3	本体の後の検査	Post-body checks
+02-05	3	警告	Warnings
+02-05	3	誤りの報告と検査の継続	Error reporting and continuing checking
+02-06	1	中間表現と脱糖	Intermediate representations and desugaring
+02-06	2	目的と範囲	Purpose and scope
+02-06	2	前提	Background
+02-06	2	仕様	Specification
+02-06	3	工程	Stages
+02-06	3	コア IR	Core IR
+02-06	3	脱糖	Desugaring
+02-06	3	書式化の内部頭	Internal formatting heads
+02-06	3	辞書の引数	Dictionary arguments
+02-06	3	パターンの拡張	Pattern extensions
+02-06	3	内部の終了報告	Internal exit reporting
+02-06	3	コア IR の検査器	Core IR checker
+02-06	3	判定の木への変換	Lowering to decision trees
+02-06	3	下位 IR からコード生成へ渡すもの	Passing lower IR to code generation
+02-06	3	参照インタプリタの範囲	Scope of the reference interpreter
+02-06	3	最適化	Optimizations
+02-07	1	バイトコードとコード生成	Bytecode and code generation
+02-07	2	目的と範囲	Purpose and scope
+02-07	2	前提	Background
+02-07	2	仕様	Specification
+02-07	3	レジスタ型の命令	Register-based instructions
+02-07	3	コンパイル済みプログラム	Compiled program
+02-07	4	構築器の専用命令	Dedicated builder instructions
+02-07	4	内部の終了報告	Internal exit reporting
+02-07	4	原型の名前と由来の種類	Prototype names and origin kinds
+02-07	3	命令	Instructions
+02-07	3	コード生成	Code generation
+02-07	4	関数の境界	Function boundaries
+02-07	4	演算子の移し方	Translating operators
+02-07	4	分岐と合流の並べ方	Laying out branches and joins
+02-07	4	値の移し方	Transferring values
+02-07	4	その場での再利用	In-place reuse
+02-07	4	定数表	Constant table
+02-07	3	レジスタの割り当て	Register allocation
+02-07	3	関数の値と捕捉	Function values and captures
+02-07	3	辞書とメソッドの呼び出し	Dictionaries and method calls
+02-07	3	末尾呼び出し	Tail calls
+02-07	3	処理系の制限	Implementation limits
+02-08	1	仮想機械	Virtual machine
+02-08	2	目的と範囲	Purpose and scope
+02-08	2	前提	Background
+02-08	2	仕様	Specification
+02-08	3	値の表現	Value representation
+02-08	3	実行ごとの状態のうち VM が使うもの	Parts of per-run state used by the VM
+02-08	3	枠の積み重ね	Frame stacks
+02-08	4	枠の種類	Frame kinds
+02-08	4	ハンドラの記録とハンドラの連鎖	Handler records and handler chains
+02-08	3	実行の手順	Execution procedure
+02-08	4	枠を降ろす原因と処理	Causes and handling of frame unwinding
+02-08	3	呼び出しの入れ子の上限	Call nesting limit
+02-08	3	組み込みの関数の呼び出し	Calling built-in functions
+02-08	4	実行時の範囲引数	Runtime scope arguments
+02-08	4	篩の検査の実行	Executing refinement checks
+02-08	3	外部の関数の呼び出し	Calling external functions
+02-08	3	明示遅延	Explicit laziness
+02-08	3	構築器の専用保持先	Dedicated builder storage
+02-08	3	可変のセル	Mutable cells
+02-08	3	リソースの解放の枠	Resource release frames
+02-08	3	ハンドラと継続	Handlers and continuations
+02-08	3	タスクの切り替え	Task switching
+02-08	4	タスクの起動と待ち方	Spawning and awaiting tasks
+02-08	4	取り消し	Cancellation
+02-08	3	実行時エラーの情報の記録	Recording runtime error information
+02-08	3	止める手順	Shutdown procedure
+02-08	3	IO の命令	IO instructions
+02-08	3	実行の開始と終わり	Starting and ending execution
+02-08	3	参照インタプリタ	Reference interpreter
+02-09	1	ランタイム	Runtime
+02-09	2	目的と範囲	Purpose and scope
+02-09	2	前提	Background
+02-09	2	仕様	Specification
+02-09	3	メモリの管理	Memory management
+02-09	3	実行ごとの状態	Per-run state
+02-09	3	パスの起点の固定と実行の準備	Fixing path bases and preparing execution
+02-09	3	篩の検査の共有処理	Shared refinement checking
+02-09	3	組み込みの操作とハンドラ表	Built-in operations and handler tables
+02-09	3	操作の振り分け	Operation dispatch
+02-09	3	IO 実行器	IO executor
+02-09	3	タスクの待ちと取り消し	Task waiting and cancellation
+02-09	3	リソースの追跡	Resource tracking
+02-09	3	一つの操作で作る値の大きさの上限	Single-operation value size limits
+02-09	3	構築器の物理バッファ	Physical buffers of builders
+02-09	3	出力のバッファ	Output buffering
+02-09	3	中断の要求	Interrupt requests
+02-09	3	外部の関数の実行	Executing external functions
+02-09	3	止める手順でランタイムが行うこと	Runtime actions during the shutdown procedure
+02-09	3	panic 境界	Panic boundary
+02-09	3	プログラムの実行の流れ	Program execution flow
+02-10	1	診断エンジン	Diagnostics engine
+02-10	2	目的と範囲	Purpose and scope
+02-10	2	前提	Background
+02-10	2	仕様	Specification
+02-10	3	診断の内部の表現	Internal representation of diagnostics
+02-10	3	修正案	Suggestions
+02-10	3	診断コード	Diagnostic codes
+02-10	3	篩の判定の診断	Refinement decision diagnostics
+02-10	3	警告の扱い	Handling warnings
+02-10	3	型の表示	Displaying types
+02-10	3	文言の言語	Message language
+02-10	3	文章の形式	Text format
+02-10	3	JSON の形式	JSON format
+02-10	3	パスの起点の準備失敗	Path base preparation failures
+02-10	3	実行時エラーと資源の不足の報告	Reporting runtime errors and resource exhaustion
+02-10	3	解放の失敗の報告	Reporting release failures
+02-10	3	処理系の不具合と処理系の制限の報告	Reporting internal errors and implementation limits
+02-10	3	実行の外への受け渡し	Delivering reports outside execution
+02-10	3	パッケージ命令の診断	Diagnostics for package commands
+02-10	3	ファイル単位のエフェクトの宣言の診断	Diagnostics for file-level effect declarations
+02-10	3	文字列補間の書式の診断	Diagnostics for string interpolation formatting
+02-11	1	スクリプト実行と埋め込み	Script execution and embedding
+02-11	2	目的と範囲	Purpose and scope
+02-11	2	前提	Background
+02-11	2	仕様	Specification
+02-11	3	状態の分け方	Separating state
+02-11	3	実行を始めるファイルとプログラムの読み込み	Starting files and program loading
+02-11	3	CLI の一回の実行	Single CLI execution
+02-11	3	テストの実行	Test execution
+02-11	3	実行の入力と結果	Execution inputs and results
+02-11	3	資源の上限と中断	Resource limits and interruption
+03-01	1	ライブラリの構成	Library structure
+03-01	2	目的と範囲	Purpose and scope
+03-01	2	前提	Background
+03-01	2	仕様	Specification
+03-01	3	実装の方法	Implementation methods
+03-01	3	prelude と import を要するモジュール	Prelude and modules requiring `import`
+03-01	3	外部に作用する関数の規則	Rules for externally acting functions
+03-01	3	使う Rust のクレート	Rust crates used
+03-01	3	依存のライセンス	Dependency licenses
+03-01	3	処理系が特別に扱う型と関数	Types and functions special-cased by the language implementation
+03-06	1	標準ライブラリ	Standard library
+03-06	2	目的と範囲	Purpose and scope
+03-06	2	前提	Background
+03-06	2	仕様	Specification
+03-06	3	範囲と名前の付け方	Scope and naming conventions
+03-06	3	名前空間と prelude（初回リリース版）	Namespace and prelude (first release)
+03-06	3	標準のモジュールと非公式のモジュール（初回リリース版）	Standard modules and unofficial modules (first release)
+03-06	3	関数を引数にとる関数の共通の規則	Common rules for functions taking functions
+03-06	3	作る値の大きさの上限	Size limits on constructed values
+03-06	3	Scope	Scope
+03-06	3	Refinement	Refinement
+03-06	3	Range	Range
+03-06	3	NonEmptyList	NonEmptyList
+03-06	3	Integer	Integer
+03-06	3	Float	Float
+03-06	3	書式付き補間の内部書式化	Internal formatting for formatted interpolation
+03-06	3	Character	Character
+03-06	3	String	String
+03-06	3	List	List
+03-06	3	Option	Option
+03-06	3	Result	Result
+03-06	3	Assert（初回リリース版）	Assert (first release)
+03-06	3	Task と TaskGroup（初回リリース版）	Task and TaskGroup (first release)
+03-06	3	Reference と Lazy（初回リリース版）	Reference and Lazy (first release)
+03-06	3	Byte（初回リリース版）	Byte (first release)
+03-06	3	Decimal と RoundingMode（初回リリース版）	Decimal and RoundingMode (first release)
+03-06	3	Pair と Triple（初回リリース版）	Pair and Triple (first release)
+03-06	3	Map と Set（初回リリース版）	Map and Set (first release)
+03-06	3	Bytes と ByteOrder（初回リリース版）	Bytes and ByteOrder (first release)
+03-06	3	標準の型クラス（初回リリース版）	Standard type classes (first release)
+03-06	3	IO を行うモジュール（初回リリース版）	Modules performing IO (first release)
+03-06	3	List の内部の表現	Internal representation of List
+03-06	3	Propertyの候補の合成	Composing Property candidates
+03-06	3	標準ライブラリのソースの書き方	Writing standard library source
+03-06	3	外部生成の宣言情報	Declaration inventory for external derivation
+03-06	3	外部生成の管理と照合	Management and verification of external derivation
+03-06	3	StringBuilder	StringBuilder
+03-07	1	IO のモジュール	IO modules
+03-07	2	目的と範囲	Purpose and scope
+03-07	2	前提	Background
+03-07	2	仕様	Specification
+03-07	3	Log と SourceLocation	Log and SourceLocation
+03-07	3	モジュールとエフェクト	Modules and effects
+03-07	3	各モジュールの範囲	Scope of each module
+03-07	3	共通の規則	Common rules
+03-07	3	Console	Console
+03-07	3	File	File
+03-07	3	Process	Process
+03-07	3	Clock	Clock
+03-07	3	Random	Random
+03-07	3	IOErrorKind と関数の対応	Mapping between IOErrorKind and functions
+03-07	3	外部コマンドの起動とシェル	External commands and the shell
+03-08	1	テキストとデータの処理	Text and data processing
+03-08	2	目的と範囲	Purpose and scope
+03-08	2	前提	Background
+03-08	2	仕様	Specification
+03-08	3	各モジュールの範囲	Scope of each module
+03-08	3	共通の規則	Common rules
+03-08	3	Path	Path
+03-08	3	Json	Json
+03-08	3	Regex	Regex
+03-08	3	Json.Codec	Json.Codec
+03-08	3	レコードのProperty生成器	Property generators for records
+03-08	3	Csv	Csv
+03-08	3	Time	Time
+03-08	3	Encoding	Encoding
+03-08	3	Hash	Hash
+03-09	1	ネットワークのモジュール	Network modules
+03-09	2	目的と範囲	Purpose and scope
+03-09	2	前提	Background
+03-09	2	仕様	Specification
+03-09	3	モジュールとエフェクト	Modules and effects
+03-09	3	範囲	Scope
+03-09	3	要求と応答の型	Request and response types
+03-09	3	サーバ	Server
+03-09	3	サーバの接続と要求の読み方	Server connections and reading requests
+03-09	3	応答を作る関数と、要求を調べる関数	Functions for building responses and inspecting requests
+03-09	3	クライアント	Client
+03-09	3	失敗の種類	Failure kinds
+03-09	3	実装に使うクレート	Crates used in the implementation
+03-10	1	外部の関数	External functions
+03-10	2	目的と範囲	Purpose and scope
+03-10	2	前提	Background
+03-10	2	仕様	Specification
+03-10	3	宣言の形	Declaration syntax
+03-10	3	コンポーネントのパス	Component paths
+03-10	3	照合	Matching
+03-10	3	型の対応	Type correspondence
+03-10	3	作り方の例	Build example
+03-10	3	実行	Execution
+05-01	1	配布形態	Distribution
+05-01	2	目的と範囲	Purpose and scope
+05-01	2	前提	Background
+05-01	2	仕様	Specification
+05-01	3	リリースの形と公開するリポジトリ	Release format and public repository
+05-01	3	対応環境（初回リリース版）	Supported environments (first release)
+05-01	3	ソースからのビルド	Building from source
+05-01	3	ライセンスの表示	License notices
+05-01	3	互換性の方針	Compatibility policy
+06-01	1	CLI	CLI
+06-01	2	目的と範囲	Purpose and scope
+06-01	2	前提	Background
+06-01	2	仕様	Specification
+06-01	3	コマンドの名前	Command name
+06-01	3	コマンドラインの形	Command-line forms
+06-01	3	版と対応する形式の問い合わせ	Version and supported format queries
+06-01	3	ディレクトリの指定（初回リリース版）	Specifying directories (first release)
+06-01	3	`run` を省いた実行とシェバン（初回リリース版）	Execution omitting `run` and shebang (first release)
+06-01	3	予約したサブコマンドの名前（初回リリース版）	Reserved subcommand names (first release)
+06-01	3	`skill` のコマンドライン（初回リリース版）	`skill` command line (first release)
+06-01	3	`test` のコマンドライン（初回リリース版）	`test` command line (first release)
+06-01	3	`fmt` のコマンドライン（初回リリース版）	`fmt` command line (first release)
+06-01	3	`package` のコマンドライン	`package` command line
+06-01	3	オプション	Options
+06-01	3	実行前のエフェクト上限の照合	Pre-execution effect bound checking
+06-01	3	実行前の確認	Preflight report
+06-01	3	サブコマンドの振る舞い	Subcommand behavior
+06-01	3	main の非実行の検査報告	Non-executing inspection report for main
+06-01	3	テストの非実行の検査報告	Non-executing inspection report for tests
+06-01	3	区間解析の追加報告	Additional interval analysis report
+06-01	3	標準入出力	Standard IO
+06-01	3	終了状態	Exit status
+06-01	3	開発用の設定	Development settings
+06-03	1	フォーマッタ	Formatter
+06-03	2	目的と範囲	Purpose and scope
+06-03	2	前提	Background
+06-03	2	仕様	Specification
+06-03	3	整形の考え方	Formatting principles
+06-03	3	字句の間の空白	Inter-token spacing
+06-03	3	字下げ	Indentation
+06-03	3	コメント	Comments
+06-03	3	空の行	Blank lines
+06-03	3	行末と文字	Line endings and characters
+06-03	3	複数行の文字列	Multiline strings
+06-03	3	整形の例	Formatting example
+06-03	3	入力表現	Input representation
+06-03	3	整形後の検証	Post-format verification
+06-03	3	構文の誤りがあるファイル	Files with syntax errors
+06-03	3	標準ライブラリのソース	Standard library source
+06-03	3	テスト	Testing
+06-04	1	利用者プログラムのテスト	User program testing
+06-04	2	目的と範囲	Purpose and scope
+06-04	2	前提	Background
+06-04	2	仕様	Specification
+06-04	3	テストの関数	Test functions
+06-04	3	期待の確認	Checking expectations
+06-04	3	組み込みの操作の差し替え	Substituting built-in operations
+06-04	3	表形式のテスト	Table-driven tests
+06-04	3	テストの実行	Test execution
+06-04	3	docの例	Doc examples
+06-04	3	テストの非実行の検査	Non-executing test inspection
+06-04	3	結果の報告	Reporting results
+06-04	3	プロパティベーステスト	Property-based testing
+06-06	1	Agent Skills 対応	Agent Skills support
+06-06	2	目的と範囲	Purpose and scope
+06-06	2	前提	Background
+06-06	2	仕様	Specification
+06-06	3	同梱の Agent Skill の構成	Bundled Agent Skill layout
+06-06	3	言語の文書と日本語の訳	Language documentation and Japanese translations
+06-06	3	Skill の導入（初回リリース版）	Skill installation (first release)
+06-06	3	同梱文書の取得	Retrieving bundled documents
+06-06	3	実行の前の確認	Pre-execution confirmation
+06-06	3	Skill の評価	Skill evaluation
+06-09	1	パッケージ	Packages
+06-09	2	目的と範囲	Purpose and scope
+06-09	2	前提	Background
+06-09	2	仕様	Specification
+06-09	3	根の設定とパッケージの設定	Root settings and package settings
+06-09	3	設定ファイルの検査	Settings file checking
+06-09	3	`test` と `fmt` の扱い	Handling of `test` and `fmt`
+06-09	3	パッケージの構成	Package layout
+06-09	3	依存の解決	Dependency resolution
+06-09	3	中身のハッシュ	Content hash
+06-09	3	`benitoite package`	`benitoite package`
+07-01	1	セキュリティモデル	Security model
+07-01	2	目的と範囲	Purpose and scope
+07-01	2	前提	Background
+07-01	2	仕様	Specification
+07-01	3	脅威モデル	Threat model
+07-01	4	関係する者	Parties
+07-01	4	守るもの	Assets to protect
+07-01	4	信頼の境界	Trust boundary
+07-01	3	各機構が保証すること	What each mechanism guarantees
+07-01	3	保証が成り立つ条件	Conditions for guarantees to hold
+07-01	3	ハーネスとの分担	Division of responsibilities with harnesses
+07-02	1	性能	Performance
+07-02	2	目的と範囲	Purpose and scope
+07-02	2	前提	Background
+07-02	2	仕様	Specification
+07-02	3	性能の見込み	Performance expectations
+07-02	3	ベンチマーク集合	Benchmark suite
+07-02	3	比較対象	Comparison targets
+07-02	3	測る項目	Metrics
+07-02	3	測定の環境と記録	Measurement environment and records
+07-02	3	測定の結果の使い方	Using measurement results
+07-02	3	性能の関門	Performance gate
+07-02	3	初回リリース版の完了時の測定	First-release completion measurements
+07-03	1	処理系のテスト戦略	Compiler testing strategy
+07-03	2	目的と範囲	Purpose and scope
+07-03	2	前提	Background
+07-03	2	仕様	Specification
+07-03	3	テストの設計の原則	Test design principles
+07-03	3	テストの種類	Test kinds
+07-03	3	テストの種類（初回リリース版）	Test kinds (first release)
+07-03	3	ゴールデンテスト	Golden tests
+07-03	3	ゴールデンテストの形式（初回リリース版）	Golden test format (first release)
+07-03	3	差分テスト	Differential testing
+07-03	3	IO の方式のテスト	IO mode testing
+07-03	3	コア IR の検査	Core IR checking
+07-03	3	派生した診断が出ないことのテスト	Testing absence of cascading diagnostics
+07-03	3	fuzzing	Fuzzing
+07-03	3	ほかの章が求めるテスト（初回リリース版）	Tests required by other chapters (first release)
+07-03	3	警告のテスト（初回リリース版）	Warning tests (first release)
+07-03	3	HTTP のテスト（初回リリース版）	HTTP testing (first release)
+07-03	3	中断の要求のテスト（初回リリース版）	Interrupt request testing (first release)
+07-03	3	順序を与えるスケジューラと仮想の時間（初回リリース版）	Ordered scheduler and virtual time (first release)
+07-03	3	実時間の待ちの上限とテストの後片付け	Wall-clock timeout limits and test cleanup
+07-03	3	実装の規約と静的な検査	Implementation conventions and static checks
+07-03	4	四水準の責任と例外	Responsibilities and exceptions across the four levels
+07-03	4	入口・基準・終了状態	Entry point, baseline, and exit status
+07-03	4	検査の実行単位と選択	Check units and selection
+07-03	4	長い対象と方針の自己検査	Long-running targets and policy self-tests
+07-03	4	結果の保存と引用	Recording and citing results
+07-03	3	ヒープとランタイムの確かめ方（初回リリース版）	Verifying the heap and runtime (first release)
+07-03	3	受け入れ例と仕様の項目の対応	Mapping acceptance examples to specification sections
+07-03	3	言語仕様の例の検査	Checking specification examples
+07-04	1	形式意味論と検証	Formal semantics and verification
+07-04	2	目的と範囲	Purpose and scope
+07-04	2	前提	Background
+07-04	2	仕様	Specification
+07-04	3	証明する性質	Properties proved
+07-04	3	篩を含む形式化の範囲	Scope of the formalization with refinements
+07-04	3	起点と実行時の検査の処理系との対応	Correspondence of path bases and runtime checks with the language implementation
+07-04	3	篩を含む形式化の信頼条件	Trust conditions of the formalization with refinements
+07-04	3	進め方	Approach
+07-04	3	区間解析の対象構文の評価関係	Evaluation relation for the interval analysis target fragment
+07-04	3	形式化で仮定するもの	Assumptions of the formalization
+07-04	3	道具と置き場所	Tools and locations
+07-04	3	書式付き補間の交換形式	Exchange format for formatted interpolation
+07-04	3	交換の形式の版	Exchange format versions
+07-04	3	資源の記録の照合	Resource record verification
+07-04	3	区間解析の独立交換の読者	Standalone exchange reader for interval analysis
+07-04	4	区間解析を含む全比較への接続	Connecting to full comparison including interval analysis
+07-04	3	01-12 との対応	Correspondence with 01-12
+07-04	3	区間解析の別本体の発見の対応	Correspondence for separate-body discovery in interval analysis
+07-04	3	レビューと、見つかった誤りの扱い	Review and handling of discovered errors
+07-04	3	非目標	Non-goals
+08-01	1	実装言語の比較	Implementation language comparison
+08-01	2	目的と範囲	Purpose and scope
+08-01	2	前提	Background
+08-01	2	仕様	Specification
+08-01	3	比較の観点	Comparison criteria
+08-01	3	比較の一覧	Comparison summary
+08-01	3	各言語の性質	Properties of each language
+08-01	3	実装を担う LLM の生成精度	Code generation accuracy of the implementing LLM
+08-01	3	Haskell を加えた場合の評価	Evaluation with Haskell included
+08-01	3	実装言語に Rust を選ぶ根拠	Rationale for choosing Rust as the implementation language
+08-02	1	先行事例索引	Prior art index
+08-02	2	目的と範囲	Purpose and scope
+08-02	2	前提	Background
+08-02	2	仕様	Specification
+08-02	3	精神的な影響	Philosophical influence
+08-02	4	Perl	Perl
+08-02	3	言語設計の参考	Language design references
+08-02	3	処理系・基盤の先行事例	Language implementation and infrastructure prior art
+08-02	3	権限制御と隔離の先行事例	Permission control and isolation prior art
+08-03	1	他の言語の調査記録	Language surveys
+08-03	2	目的と範囲	Purpose and scope
+08-03	2	前提	Background
+08-03	2	仕様	Specification
+08-03	3	Pascal 系の言語のパイプ・ドット記法と演算子	Pipes, dot notation, and operators in Pascal-family languages
+08-03	3	関数型言語の実数の型と、10 進の小数の型	Real-number types and decimal types in functional languages
+08-03	3	並行処理のモデル	Concurrency models
+08-03	3	エフェクトハンドラと、エフェクトの粒度と、権限の仕組み	Effect handlers, effect granularity, and permission mechanisms
+08-03	3	テストの書き方	Writing tests
+08-03	3	関数型言語の属性の構文	Attribute syntax in functional languages
+08-03	3	パターンの拡張	Pattern extensions
+08-03	3	複数行の文字列と raw 文字列	Multiline strings and raw strings
+08-03	3	トップレベルの定数	Top-level constants
+08-03	3	型の別名	Type aliases
+08-03	3	ドキュメントコメント	Documentation comments
+08-03	3	ソースファイルの配置と起動	Source file layout and invocation
+08-03	3	import の書き方	Import syntax
+08-03	3	組み込みのエフェクトの名前	Names of built-in effects
+08-03	3	prelude と標準ライブラリ	Prelude and standard library
+08-03	3	等値と順序の制約	Equality and ordering constraints
+08-03	3	標準の型クラス	Standard type classes
+08-03	3	シェバン	Shebang
+08-03	3	Map と Set の値の書き方	Writing Map and Set values
+08-03	3	標準ライブラリの範囲	Scope of the standard library
+08-03	3	Rust のクレートのライセンス	Rust crate licenses
+08-03	3	外部の関数の宣言	External function declarations
+08-03	3	ネットワークの操作と IO の区分	Separation of network operations and IO
+08-03	3	標準ライブラリの HTTP	HTTP in the standard library
+08-03	3	ネットワークの権限	Network permissions
+08-03	3	HTTP と TLS のクレート	HTTP and TLS crates
+08-03	3	IO の失敗の種類	Kinds of IO failures
+08-03	3	算術の失敗の扱い	Handling arithmetic failures
+08-03	3	構成子の修飾と名前空間	Constructor qualification and namespaces
+08-03	3	権限の対象の範囲を型や値で表す仕組み	Mechanisms for representing target ranges of permissions in types or values
+08-03	3	AI エージェントの権限制御の研究	Research on permission control for AI agents
+08-04	1	関数型言語の構文の比較	Functional language syntax comparison
+08-04	2	目的と範囲	Purpose and scope
+08-04	2	前提	Background
+08-04	2	仕様	Specification
+08-04	3	関数の宣言と呼び出し	Function declarations and calls
+08-04	3	局所の束縛とシャドーイング	Local bindings and shadowing
+08-04	3	条件分岐	Conditionals
+08-04	3	パターンで分岐する式とガード	Pattern-matching expressions and guards
+08-04	3	ラムダと部分適用	Lambdas and partial application
+08-04	3	パイプ	Pipes
+08-04	3	代数的データ型と構成子の修飾	Algebraic data types and constructor qualification
+08-04	3	レコード	Records
+08-04	3	`Option` と `Result` の名前と構成子	Names and constructors of `Option` and `Result`
+08-04	3	エラーの伝播	Error propagation
+08-04	3	型クラスとトレイト	Type classes and traits
+08-04	3	エフェクトとエフェクトハンドラ	Effects and effect handlers
+08-04	3	モジュールと import	Modules and imports
+08-04	3	ブロックの区切りと文の区切り	Block delimiters and statement separators
+08-04	3	コメントとドキュメントコメント	Comments and documentation comments
+08-04	3	Benitoite の構文の選択のまとめ	Summary of Benitoite's syntax choices

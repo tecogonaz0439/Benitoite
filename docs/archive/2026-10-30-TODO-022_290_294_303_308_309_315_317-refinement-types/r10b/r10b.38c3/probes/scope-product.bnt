@@ -1,0 +1,11 @@
+function idT[T](x: T) -> T
+ return x
+end function
+function build() -> Boolean
+ bind x <- block bind n <- 2
+ Pair(n + 3, true) end block
+ return idT(x) = Pair(5, true)
+end function
+function main() -> Unit
+ ()
+end function

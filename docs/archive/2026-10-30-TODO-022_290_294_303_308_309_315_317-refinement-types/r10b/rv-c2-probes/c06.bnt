@@ -1,0 +1,10 @@
+function mk(n: Integer, m: Map[Integer{v | n < v}, Integer]) -> Map[Integer{v | n < v}, Integer]
+  return m
+end function
+function needM(m: Map[Integer, Integer]) -> Unit
+  ()
+end function
+function main() -> Unit
+  bind m <- mk(n: 5, m: Map.empty())
+  needM(m: m)
+end function

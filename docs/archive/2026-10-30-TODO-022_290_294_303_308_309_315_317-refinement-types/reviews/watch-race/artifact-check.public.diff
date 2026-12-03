@@ -1,0 +1,12 @@
+--- original/artifact-check.py
++++ public/artifact-check.py
+@@ -22,7 +22,8 @@
+     if args.out.exists():
+         raise SystemExit('existing output refused')
+     raw = args.source.read_bytes()
+-    repo = Path(__file__).resolve().parents[5]
++    repo = next(parent for parent in args.source.resolve().parents
++                if (parent / "scripts/check/formal_interval.py").is_file())
+     sys.path.insert(0, str(repo/'scripts/check'))
+     checks = []
+     def no_process(*a, **k):

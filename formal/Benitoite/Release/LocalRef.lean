@@ -4,7 +4,7 @@ import Benitoite.Release.Subst
 # 局所参照の番号と置換
 
 通常変数と局所参照は束縛の番号を共有するが、局所の場所を通常値へ移す操作は置かない。
-設計書 01-12「構築器の分類と環境の対応」に対応する。
+設計書 01-12「Builder classification and environment correspondence」に対応する。
 -/
 namespace Benitoite.Release
 

@@ -1,4 +1,4 @@
-//! タスクの対象、状態、タスクの表（設計書 02-08「タスクの切り替え」「取り消し」）。
+//! タスクの対象、状態、タスクの表（設計書 02-08「Task switching」「Cancellation」）。
 
 use crate::builtins::iface::{OutputWaitKind, SpawnMode};
 use crate::runtime::Stream;
@@ -10,7 +10,7 @@ use super::frame::TaskStack;
 use super::unwind::{ReturnWork, UnwindWork};
 use super::{InstrRef, TaskId};
 
-/// タスクの終わりを待つ理由（02-08「組み込みの関数の呼び出し」の待つ理由の表の「タスクの終わり」）。
+/// タスクの終わりを待つ理由（02-08「Calling built-in functions」の待つ理由の表の「タスクの終わり」）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum TaskEndWait {
     /// `Task.await`
@@ -48,13 +48,13 @@ pub enum WaitReason {
 }
 
 impl WaitReason {
-    /// 行き詰まりの判定で外部の完了の待ちとして数えるか（設計書 02-08「タスクの切り替え」）。
+    /// 行き詰まりの判定で外部の完了の待ちとして数えるか（設計書 02-08「Task switching」）。
     pub fn is_external(self) -> bool {
         !matches!(self, WaitReason::TaskEnd(_) | WaitReason::Lazy)
     }
 }
 
-/// タスクの状態（設計書 02-08「取り消し」）。
+/// タスクの状態（設計書 02-08「Cancellation」）。
 #[derive(Debug)]
 pub enum TaskState {
     Ready,
@@ -105,7 +105,7 @@ pub struct TaskObj {
     pub result: TaskResult,
     /// 終わりを待つタスク
     pub awaiters: Vec<TaskId>,
-    /// 属する `handle` のハンドラの記録（設計書 02-08「タスクの起動と待ち方」）。どの `handle` にも属さなければ `None`
+    /// 属する `handle` のハンドラの記録（設計書 02-08「Spawning and awaiting tasks」）。どの `handle` にも属さなければ `None`
     pub handle: Option<Slot>,
     /// このタスクが起動したタスク
     pub spawned: Vec<TaskId>,

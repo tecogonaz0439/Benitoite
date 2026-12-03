@@ -1,0 +1,62 @@
+⚠ [120/150] Replayed Benitoite.Release.Refinement.TypeSubst
+warning: Benitoite/Release/Refinement/TypeSubst.lean:224:51: This simp argument is unused:
+  rawApply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Ty.rawBind, shiftTypes, Ty.rawBind_shiftTypes, rawBindTys_shiftTypes, Eff.rawBind_shiftTypes,
+    Tel.rawBind_shiftTypes]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [122/150] Replayed Benitoite.Release.Refinement.RangeSubst
+warning: Benitoite/Release/Refinement/RangeSubst.lean:407:6: This simp argument is unused:
+  rawApply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Ty.rawMapRanges, Ty.rawBind, Ty.rawMapRanges_rangesOnly, mapRangesTys_rangesOnly,
+    Eff.rawMapRanges_rangesOnly, Tel.rawMapRanges_rangesOnly, mapIx_rangeAt]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [136/150] Replayed Benitoite.Release.Refinement.ObservationOrder
+warning: Benitoite/Release/Refinement/ObservationOrder.lean:258:27: Try `simp at hm` instead of `simpa using hm`
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: Benitoite/Release/Refinement/ObservationOrder.lean:258:27: Try `simp at hm` instead of `simpa using hm`
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: Benitoite/Release/Refinement/ObservationOrder.lean:258:27: Try `simp at hm` instead of `simpa using hm`
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: Benitoite/Release/Refinement/ObservationOrder.lean:258:27: Try `simp at hm` instead of `simpa using hm`
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: Benitoite/Release/Refinement/ObservationOrder.lean:258:27: Try `simp at hm` instead of `simpa using hm`
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: Benitoite/Release/Refinement/ObservationOrder.lean:258:27: Try `simp at hm` instead of `simpa using hm`
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+✖ [150/150] Building Benitoite.Release.Refinement.Surface.RangeMap (1.0s)
+trace: .> LEAN_PATH=<repo>/formal/.lake/build/lib/lean <elan>/toolchains/leanprover--lean4---v4.34.1/bin/lean -M 12288 <repo>/formal/Benitoite/Release/Refinement/Surface/RangeMap.lean -o <repo>/formal/.lake/build/lib/lean/Benitoite/Release/Refinement/Surface/RangeMap.olean -i <repo>/formal/.lake/build/lib/lean/Benitoite/Release/Refinement/Surface/RangeMap.ilean -c <repo>/formal/.lake/build/ir/Benitoite/Release/Refinement/Surface/RangeMap.c --setup <repo>/formal/.lake/build/ir/Benitoite/Release/Refinement/Surface/RangeMap.setup.json --json
+error: Benitoite/Release/Refinement/Surface/RangeMap.lean:16:26: Unknown identifier `ξ`
+error: Benitoite/Release/Refinement/Surface/RangeMap.lean:30:26: Unknown identifier `ξ`
+error: Benitoite/Release/Refinement/Surface/RangeMap.lean:31:50: Unknown identifier `ξ`
+error: Benitoite/Release/Refinement/Surface/RangeMap.lean:59:117: Application type mismatch: The argument
+  ρ
+has type
+  Nat → RangeIx
+but is expected to have type
+  Nat → Nat
+in the application
+  renameTy ρ
+error: Benitoite/Release/Refinement/Surface/RangeMap.lean:59:135: Application type mismatch: The argument
+  ρ
+has type
+  Nat → RangeIx
+but is expected to have type
+  Nat → Nat
+in the application
+  renameEff ρ
+error: Benitoite/Release/Refinement/Surface/RangeMap.lean:82:30: Unknown identifier `ξ`
+Some required targets logged failures:
+- Benitoite.Release.Refinement.Surface.RangeMap
+error: build failed

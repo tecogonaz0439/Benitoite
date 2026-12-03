@@ -1,0 +1,342 @@
+{
+  "observations": [
+    {
+      "id": "node-a-before-observation",
+      "original": {
+        "bytes": 176875,
+        "sha256": "b973de3c246bcdc6b6ba1338abb46a3e5c0b845faf460089409a897446ebf6fc"
+      },
+      "public_projection": "observations.json.gz",
+      "projection_node": "node-a",
+      "phase": "before",
+      "omitted": [
+        "actual_host",
+        "base",
+        "entry_names",
+        "uid",
+        "gid",
+        "inode",
+        "device",
+        "link_target",
+        "absolute_worktree_paths",
+        "branch_names",
+        "raw_git_stdout"
+      ]
+    },
+    {
+      "id": "node-a-after-observation",
+      "original": {
+        "bytes": 178342,
+        "sha256": "31f5b6e25924adbb0c94852e9c9d2e44952578e81ca75d11822b49f0ca3bce4a"
+      },
+      "public_projection": "observations.json.gz",
+      "projection_node": "node-a",
+      "phase": "after",
+      "omitted": [
+        "actual_host",
+        "base",
+        "entry_names",
+        "uid",
+        "gid",
+        "inode",
+        "device",
+        "link_target",
+        "absolute_worktree_paths",
+        "branch_names",
+        "raw_git_stdout"
+      ]
+    },
+    {
+      "id": "node-b-before-observation",
+      "original": {
+        "bytes": 44479,
+        "sha256": "64014e07ff4d3dd78f0f9b0af463c0c5801b5dd016b9b066867f1712d0e5beaf"
+      },
+      "public_projection": "observations.json.gz",
+      "projection_node": "node-b",
+      "phase": "before",
+      "omitted": [
+        "actual_host",
+        "base",
+        "entry_names",
+        "uid",
+        "gid",
+        "inode",
+        "device",
+        "link_target",
+        "absolute_worktree_paths",
+        "branch_names",
+        "raw_git_stdout"
+      ]
+    },
+    {
+      "id": "node-b-after-observation",
+      "original": {
+        "bytes": 45120,
+        "sha256": "9a58912aab26b292d87eef23eb65d17c41eaef397d7bf7744c8f658f71c4e702"
+      },
+      "public_projection": "observations.json.gz",
+      "projection_node": "node-b",
+      "phase": "after",
+      "omitted": [
+        "actual_host",
+        "base",
+        "entry_names",
+        "uid",
+        "gid",
+        "inode",
+        "device",
+        "link_target",
+        "absolute_worktree_paths",
+        "branch_names",
+        "raw_git_stdout"
+      ]
+    },
+    {
+      "id": "node-c-before-observation",
+      "original": {
+        "bytes": 49108,
+        "sha256": "7457416ec5ba8149e9e23211a742815135ebc7bdd57633113f41fd1f245ca2fc"
+      },
+      "public_projection": "observations.json.gz",
+      "projection_node": "node-c",
+      "phase": "before",
+      "omitted": [
+        "actual_host",
+        "base",
+        "entry_names",
+        "uid",
+        "gid",
+        "inode",
+        "device",
+        "link_target",
+        "absolute_worktree_paths",
+        "branch_names",
+        "raw_git_stdout"
+      ]
+    },
+    {
+      "id": "node-c-after-observation",
+      "original": {
+        "bytes": 49109,
+        "sha256": "f5f16adc7bc135c1764c14b0dfa24f2c415a635b243d6a6ab750c24a404fb10f"
+      },
+      "public_projection": "observations.json.gz",
+      "projection_node": "node-c",
+      "phase": "after",
+      "omitted": [
+        "actual_host",
+        "base",
+        "entry_names",
+        "uid",
+        "gid",
+        "inode",
+        "device",
+        "link_target",
+        "absolute_worktree_paths",
+        "branch_names",
+        "raw_git_stdout"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "baseline-collection",
+      "original": {
+        "bytes": 2814,
+        "sha256": "8b01c937c71318f4b5133432c249544e3cb76ee3fa2a6b524e8168f5c03424d7"
+      }
+    },
+    {
+      "id": "after-collection",
+      "original": {
+        "bytes": 2910,
+        "sha256": "04a60d44982a6508c62082ed7bc85c8e3f522806587936a50bf521fc93ddcbac"
+      }
+    },
+    {
+      "id": "phase05-operation",
+      "original": {
+        "bytes": 2660,
+        "sha256": "1cb2d342ee0a16902e6272be60319c60c0fb2826b142b78122c006393d0d27fc"
+      }
+    },
+    {
+      "id": "phase05-before-tree",
+      "original": {
+        "bytes": 82,
+        "sha256": "7338e6335523344a9a334cf4d426d07bd369bea30a445d969a5a72f082018386"
+      }
+    },
+    {
+      "id": "phase05-after-tree",
+      "original": {
+        "bytes": 82,
+        "sha256": "7338e6335523344a9a334cf4d426d07bd369bea30a445d969a5a72f082018386"
+      }
+    },
+    {
+      "id": "phase05-status",
+      "original": {
+        "bytes": 142,
+        "sha256": "4b88d17777f574558f4483958efaa88f254f734b61093201e901c93437763fb9"
+      }
+    },
+    {
+      "id": "phase05-checks",
+      "original": {
+        "bytes": 981,
+        "sha256": "9f7237ddfd320261b0420ff99c141534f54286426981d6f041f57a2a7dd43918"
+      }
+    },
+    {
+      "id": "todo359-additional",
+      "original": {
+        "bytes": 1605,
+        "sha256": "80a0db829ae5dbed91e57f6ef5f3aa4b3008f243662942f5feb4afb318d063cd"
+      }
+    },
+    {
+      "id": "supplemental-summary",
+      "original": {
+        "bytes": 21878,
+        "sha256": "90ea32057f1ce8959562b25ee5ed10cddb00c6781e66e33d58de9ad1bf34b10c"
+      }
+    }
+  ],
+  "projection": {
+    "path": "observations.json.gz",
+    "uncompressed": {
+      "bytes": 266180,
+      "sha256": "a2b494fc14ea9b879d04e57c2baad27b7913badf16029eccbd914b6676fd4599"
+    },
+    "compressed": {
+      "bytes": 8971,
+      "sha256": "6e55e0c574f5c603f47a6b8be72d24ee24c38f0f44f0e51c3f4347e710a7994c"
+    }
+  },
+  "source_fingerprints_are_original": true,
+  "public_projection_is_not_original_bytes": true,
+  "collection_streams": [
+    {
+      "node": "node-a",
+      "phase": "before",
+      "stream": "stdout",
+      "original": {
+        "bytes": 176875,
+        "sha256": "b973de3c246bcdc6b6ba1338abb46a3e5c0b845faf460089409a897446ebf6fc"
+      },
+      "exit": 0
+    },
+    {
+      "node": "node-a",
+      "phase": "before",
+      "stream": "stderr",
+      "original": {
+        "bytes": 297,
+        "sha256": "a57946e8eb42ae322834d03a775716ca1395d2eed4e208d3bcc9019bc6617d17"
+      },
+      "exit": 0
+    },
+    {
+      "node": "node-b",
+      "phase": "before",
+      "stream": "stdout",
+      "original": {
+        "bytes": 44479,
+        "sha256": "64014e07ff4d3dd78f0f9b0af463c0c5801b5dd016b9b066867f1712d0e5beaf"
+      },
+      "exit": 0
+    },
+    {
+      "node": "node-b",
+      "phase": "before",
+      "stream": "stderr",
+      "original": {
+        "bytes": 297,
+        "sha256": "0848c2624639e63ddf0b6628d89e9d053161eba6f4a72020bb29bb4393c01e6f"
+      },
+      "exit": 0
+    },
+    {
+      "node": "node-c",
+      "phase": "before",
+      "stream": "stdout",
+      "original": {
+        "bytes": 49108,
+        "sha256": "7457416ec5ba8149e9e23211a742815135ebc7bdd57633113f41fd1f245ca2fc"
+      },
+      "exit": 0
+    },
+    {
+      "node": "node-c",
+      "phase": "before",
+      "stream": "stderr",
+      "original": {
+        "bytes": 297,
+        "sha256": "6d891e7c442a5c6f731bfe1841f570001c583e6fd4e790060b02c3b4999bfc19"
+      },
+      "exit": 0
+    },
+    {
+      "node": "node-a",
+      "phase": "after",
+      "stream": "stdout",
+      "original": {
+        "bytes": 178342,
+        "sha256": "31f5b6e25924adbb0c94852e9c9d2e44952578e81ca75d11822b49f0ca3bce4a"
+      },
+      "exit": 0
+    },
+    {
+      "node": "node-a",
+      "phase": "after",
+      "stream": "stderr",
+      "original": {
+        "bytes": 297,
+        "sha256": "a57946e8eb42ae322834d03a775716ca1395d2eed4e208d3bcc9019bc6617d17"
+      },
+      "exit": 0
+    },
+    {
+      "node": "node-b",
+      "phase": "after",
+      "stream": "stdout",
+      "original": {
+        "bytes": 45120,
+        "sha256": "9a58912aab26b292d87eef23eb65d17c41eaef397d7bf7744c8f658f71c4e702"
+      },
+      "exit": 0
+    },
+    {
+      "node": "node-b",
+      "phase": "after",
+      "stream": "stderr",
+      "original": {
+        "bytes": 297,
+        "sha256": "0848c2624639e63ddf0b6628d89e9d053161eba6f4a72020bb29bb4393c01e6f"
+      },
+      "exit": 0
+    },
+    {
+      "node": "node-c",
+      "phase": "after",
+      "stream": "stdout",
+      "original": {
+        "bytes": 49109,
+        "sha256": "f5f16adc7bc135c1764c14b0dfa24f2c415a635b243d6a6ab750c24a404fb10f"
+      },
+      "exit": 0
+    },
+    {
+      "node": "node-c",
+      "phase": "after",
+      "stream": "stderr",
+      "original": {
+        "bytes": 297,
+        "sha256": "6d891e7c442a5c6f731bfe1841f570001c583e6fd4e790060b02c3b4999bfc19"
+      },
+      "exit": 0
+    }
+  ]
+}

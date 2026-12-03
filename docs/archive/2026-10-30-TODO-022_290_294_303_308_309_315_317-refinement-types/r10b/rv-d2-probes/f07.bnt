@@ -1,0 +1,12 @@
+function bottom[T]() -> T
+  return bottom()
+end function
+function same[T](a: List[T], b: List[T]{v | v = a}) -> Unit
+  ()
+end function
+function f() -> Unit
+  same(a: [bottom()], b: [bottom()])
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,9 @@
+errors=[]
+refined-user NodeId(5) Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName("v"), pred: Lt(Integer(0), Var(Bound(0))) })
+refined-user NodeId(8) Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName("v"), pred: Lt(Integer(0), Var(Bound(0))) })
+refined-user NodeId(14) Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName("v"), pred: Lt(Integer(0), Var(Bound(0))) })
+refined-user NodeId(15) Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName("v"), pred: Lt(Integer(0), Var(Bound(0))) })
+refined-user NodeId(18) Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName("v"), pred: Lt(Integer(0), Var(Bound(0))) })
+refined-expression-counts={"": 5, "Benitoite.Map": 12, "Benitoite.Set": 12}
+user-type-args NodeId(17) TypeArgs { tys: [Ty(Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)))], effects: [] }
+refined-user-expressions=5

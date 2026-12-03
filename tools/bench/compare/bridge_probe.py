@@ -4,6 +4,7 @@ Only call adapters differ for the old free functions and the new session methods
 No implementation is copied between states, and production visibility is untouched.
 """
 import json
+import re
 from pathlib import Path
 from build import sha
 
@@ -62,7 +63,16 @@ pub(super) fn compare_observe(shape: &str, n: usize) -> Result<String, Stop> {
 '''
 
 
+# 変換の後ろの篩の検査の参照側の始まり。直前の doc と属性の行も含める。
+REFINE_START = re.compile(r'\n(?:///[^\n]*\n|#\[[^\n]*\]\n)*pub\(super\) fn refine_check\b')
+# probe の crate からは見えない、処理系の crate の内側の検査の部品への参照。
+# 変換の部分は crate::runtime::map などの公開の部品だけを使う。
+PRIVATE_REFERENCE = re.compile(r'\bmod\s+refinement\b|\brefine_check\b|'
+                               r'crate::builtins::|crate::types::check_plan\b')
+
+
 def prepare(archive, target):
+    """Return the bridge wrapper, its source hashes, and a reason when it cannot be built."""
     directory = target/'probe-source'
     directory.mkdir(exist_ok=True)
     root = archive/'crates/benitoite/src/refinterp'
@@ -70,7 +80,7 @@ def prepare(archive, target):
     if not (root/'convert.rs').exists():
         # ビルドの自己検査の最小archiveにはRustのソースを含めない。
         path.write_text('')
-        return path, {}
+        return path, {}, None
     sources = {name: (root/f'{name}.rs').read_text() for name in ('convert', 'value')}
     if 'struct ToHeapSession' in sources['convert']:
         to = 'ToHeapSession::default().convert(ctx, &value, "compare bridge", &roots, &mut references, 0)'
@@ -81,7 +91,24 @@ def prepare(archive, target):
     observer = OBSERVER.replace('COMPARE_TO', to).replace('COMPARE_FROM', fr)
     source = sources['convert']
     start = source.index('#[derive(Clone, Copy, PartialEq, Eq, Hash)]\nenum RefKey') if 'enum RefKey' in source else source.index("enum ToHeap<'a>")
-    conversion_code = source[start:source.index('#[cfg(test)]\nmod tests')]
+    end = source.index('#[cfg(test)]\nmod tests')
+    # 篩の検査の参照側（refine_check と mod refinement）は変換の後ろに置かれ、処理系の
+    # crate の内側だけに見える検査の部品を使う。別の crate の probe からは参照できず、
+    # 変換の計時にも使わないので、変換の単位に含めない。探すのは変換の範囲の中だけである。
+    # 前に付く doc と属性の行も外す。残すと、単位の後ろに付ける compare_observe に
+    # その doc と `#[inline(never)]` が付いてしまう。
+    refine = REFINE_START.search(source, start, end)
+    if refine:
+        end = refine.start() + 1
+    conversion_code = source[start:end]
+    # 印の名前や可視性が変わると、上の切り出しは黙って mod tests の前まで戻る。
+    # 内側だけの参照が残ったら rustc を呼ばずに理由を返し、同じ失敗を見えるようにする。
+    leaked = sorted({m.group(0) for m in PRIVATE_REFERENCE.finditer(conversion_code)})
+    if leaked:
+        # 元のソースのハッシュはキャッシュの鍵に残し、ソースが変われば判定し直す。
+        path.write_text('')
+        originals = {f'original_{name}': sha(text.encode()) for name, text in sources.items()}
+        return path, originals, 'bridge conversion unit still contains crate-private references: ' + ', '.join(leaked)
     ref_value = source[source.index('#[derive(Debug)]\nstruct RefValue'):source.index('impl BuiltinBridge')]
     # 変換関数だけを同じ公開ヒープへ接続する。呼び出し器の非公開入口は不要である。
     imports = '''use std::{rc::Rc, collections::HashMap};
@@ -93,7 +120,6 @@ use crate::runtime::heap::{CheckedLen, CtorTag, FieldsKind, Heap, HeapConfig, No
     start = list_source.index('pub(crate) fn is_list')
     predicate = list_source[start:list_source.index('\n}', start)+2].replace('pub(crate)', 'pub(super)')
     rrb = (archive/'crates/benitoite/src/runtime/list/rrb.rs').read_text()
-    import re
     head = re.search(r'const HEAD: u32 = ([^;]+);', rrb).group(1)
     imports += 'mod list { pub use crate::runtime::list::*; use crate::runtime::heap::{Value, ValueCtx, FieldsKind}; mod rrb { pub const HEAD: u32 = '+head+'; }\n'+predicate+'\n}\n'
     conversion = directory/'convert.rs'
@@ -104,4 +130,4 @@ use crate::runtime::heap::{CheckedLen, CtorTag, FieldsKind, Heap, HeapConfig, No
     hashes = {f'original_{name}': sha(text.encode()) for name, text in sources.items()}
     hashes.update(observer=sha(observer.encode()), wrapper=sha(text.encode()))
     hashes['conversion_unit'] = sha(conversion.read_bytes())
-    return path, hashes
+    return path, hashes, None

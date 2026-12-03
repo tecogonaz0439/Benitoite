@@ -1,0 +1,7 @@
+record Box
+  n: Integer
+end record
+function main() -> Unit
+  bind b: Box{v | 0 < Box.n(v)} <- Box(n: 0)
+  ()
+end function

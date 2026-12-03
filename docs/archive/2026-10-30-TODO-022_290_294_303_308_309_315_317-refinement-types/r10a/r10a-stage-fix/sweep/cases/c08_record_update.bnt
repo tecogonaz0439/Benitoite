@@ -1,0 +1,12 @@
+record Box[A]
+  v: A
+end record
+function needb(b: Box[Integer{v | 0 < v}]) -> Unit
+  ()
+end function
+function bad(b: Box[Integer{v | 0 < v}]) -> Unit
+  needb(Box(..b, v: 0))
+end function
+function main() -> Unit
+  ()
+end function

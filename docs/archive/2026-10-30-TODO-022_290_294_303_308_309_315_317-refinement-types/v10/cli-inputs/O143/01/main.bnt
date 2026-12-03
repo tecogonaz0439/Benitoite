@@ -1,0 +1,9 @@
+function sameLength(left: List[Integer]{xs | List.length(xs) = 2}, right: List[Integer]{ys | List.length(ys) = 2}) -> Unit
+  ()
+end function
+function use(left: List[Integer]{xs | List.length(xs) = 2}, right: List[Integer]{ys | List.length(ys) = 2}) -> Unit
+  sameLength(left: left, right: right)
+end function
+function main() -> Unit
+  ()
+end function

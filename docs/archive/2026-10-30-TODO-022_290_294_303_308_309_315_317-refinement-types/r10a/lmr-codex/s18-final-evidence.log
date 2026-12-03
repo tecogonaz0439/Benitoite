@@ -1,0 +1,10 @@
+docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10a/lmr-codex/results.md:2766: new blank line at EOF.
+生ログと入力36件の大きさ・SHA-256、実行記録33件、控え4件を照合
+最新の控えと形式化の完全差分がバイト単位で一致。新規ClauseCoverageを含む
+保存物は200 KB以下。手元の絶対パスを含まない
+Traceback (most recent call last):
+  File "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10a/lmr-codex/s18-final-evidence.py", line 43, in <module>
+    subprocess.run(['git','diff','--check'],cwd=repo,check=True)
+  File "<python>/lib/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', 'diff', '--check']' returned non-zero exit status 2.

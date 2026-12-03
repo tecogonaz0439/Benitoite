@@ -1,0 +1,536 @@
+[
+  {
+    "round": 1,
+    "query": {
+      "sorts": [
+        "integer"
+      ],
+      "productionLimit": 9000,
+      "priority": 0,
+      "premises": [
+        {
+          "le": {
+            "right": {
+              "var": {
+                "index": 0
+              }
+            },
+            "left": {
+              "integer": {
+                "value": -9223372036854775808
+              }
+            }
+          }
+        },
+        {
+          "le": {
+            "right": {
+              "integer": {
+                "value": 9223372036854775807
+              }
+            },
+            "left": {
+              "var": {
+                "index": 0
+              }
+            }
+          }
+        },
+        {
+          "eq": {
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            },
+            "left": {
+              "var": {
+                "index": 0
+              }
+            }
+          }
+        }
+      ],
+      "path": [
+        0,
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "index": 0,
+      "goal": {
+        "lt": {
+          "right": {
+            "var": {
+              "index": 0
+            }
+          },
+          "left": {
+            "integer": {
+              "value": 0
+            }
+          }
+        }
+      },
+      "dependsOn": [],
+      "comparisonLimit": 90000,
+      "candidate": {
+        "operatorRelations": true,
+        "closeValues": true,
+        "bindingMode": "related"
+      }
+    },
+    "equality": true,
+    "responseStatus": "proved",
+    "responseReason": null,
+    "usedOperations": 1196,
+    "recheckStatus": "used"
+  },
+  {
+    "round": 1,
+    "query": {
+      "sorts": [
+        "integer"
+      ],
+      "productionLimit": 9000,
+      "priority": 1,
+      "premises": [
+        {
+          "le": {
+            "right": {
+              "var": {
+                "index": 0
+              }
+            },
+            "left": {
+              "integer": {
+                "value": -9223372036854775808
+              }
+            }
+          }
+        },
+        {
+          "le": {
+            "right": {
+              "integer": {
+                "value": 9223372036854775807
+              }
+            },
+            "left": {
+              "var": {
+                "index": 0
+              }
+            }
+          }
+        },
+        {
+          "eq": {
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            },
+            "left": {
+              "var": {
+                "index": 0
+              }
+            }
+          }
+        }
+      ],
+      "path": [
+        0,
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "index": 0,
+      "goal": {
+        "lt": {
+          "right": {
+            "var": {
+              "index": 0
+            }
+          },
+          "left": {
+            "integer": {
+              "value": 0
+            }
+          }
+        }
+      },
+      "dependsOn": [],
+      "comparisonLimit": 90000,
+      "candidate": {
+        "operatorRelations": true,
+        "closeValues": false,
+        "bindingMode": "related"
+      }
+    },
+    "equality": true,
+    "responseStatus": "proved",
+    "responseReason": null,
+    "usedOperations": 1196,
+    "recheckStatus": "unused"
+  },
+  {
+    "round": 1,
+    "query": {
+      "sorts": [
+        "integer"
+      ],
+      "productionLimit": 9000,
+      "priority": 2,
+      "premises": [
+        {
+          "le": {
+            "right": {
+              "var": {
+                "index": 0
+              }
+            },
+            "left": {
+              "integer": {
+                "value": -9223372036854775808
+              }
+            }
+          }
+        },
+        {
+          "le": {
+            "right": {
+              "integer": {
+                "value": 9223372036854775807
+              }
+            },
+            "left": {
+              "var": {
+                "index": 0
+              }
+            }
+          }
+        },
+        {
+          "eq": {
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            },
+            "left": {
+              "var": {
+                "index": 0
+              }
+            }
+          }
+        }
+      ],
+      "path": [
+        0,
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "index": 0,
+      "goal": {
+        "lt": {
+          "right": {
+            "var": {
+              "index": 0
+            }
+          },
+          "left": {
+            "integer": {
+              "value": 0
+            }
+          }
+        }
+      },
+      "dependsOn": [],
+      "comparisonLimit": 90000,
+      "candidate": {
+        "operatorRelations": true,
+        "closeValues": true,
+        "bindingMode": "ordinary"
+      }
+    },
+    "equality": true,
+    "responseStatus": "proved",
+    "responseReason": null,
+    "usedOperations": 1196,
+    "recheckStatus": "unused"
+  },
+  {
+    "round": 1,
+    "query": {
+      "sorts": [
+        "integer"
+      ],
+      "productionLimit": 9000,
+      "priority": 3,
+      "premises": [
+        {
+          "le": {
+            "right": {
+              "var": {
+                "index": 0
+              }
+            },
+            "left": {
+              "integer": {
+                "value": -9223372036854775808
+              }
+            }
+          }
+        },
+        {
+          "le": {
+            "right": {
+              "integer": {
+                "value": 9223372036854775807
+              }
+            },
+            "left": {
+              "var": {
+                "index": 0
+              }
+            }
+          }
+        },
+        {
+          "eq": {
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            },
+            "left": {
+              "var": {
+                "index": 0
+              }
+            }
+          }
+        }
+      ],
+      "path": [
+        0,
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "index": 0,
+      "goal": {
+        "lt": {
+          "right": {
+            "var": {
+              "index": 0
+            }
+          },
+          "left": {
+            "integer": {
+              "value": 0
+            }
+          }
+        }
+      },
+      "dependsOn": [],
+      "comparisonLimit": 90000,
+      "candidate": {
+        "operatorRelations": false,
+        "closeValues": true,
+        "bindingMode": "related"
+      }
+    },
+    "equality": true,
+    "responseStatus": "proved",
+    "responseReason": null,
+    "usedOperations": 1196,
+    "recheckStatus": "unused"
+  },
+  {
+    "round": 1,
+    "query": {
+      "sorts": [
+        "integer"
+      ],
+      "productionLimit": 9000,
+      "priority": 4,
+      "premises": [
+        {
+          "le": {
+            "right": {
+              "var": {
+                "index": 0
+              }
+            },
+            "left": {
+              "integer": {
+                "value": -9223372036854775808
+              }
+            }
+          }
+        },
+        {
+          "le": {
+            "right": {
+              "integer": {
+                "value": 9223372036854775807
+              }
+            },
+            "left": {
+              "var": {
+                "index": 0
+              }
+            }
+          }
+        },
+        {
+          "eq": {
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            },
+            "left": {
+              "var": {
+                "index": 0
+              }
+            }
+          }
+        }
+      ],
+      "path": [
+        0,
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "index": 0,
+      "goal": {
+        "lt": {
+          "right": {
+            "var": {
+              "index": 0
+            }
+          },
+          "left": {
+            "integer": {
+              "value": 0
+            }
+          }
+        }
+      },
+      "dependsOn": [],
+      "comparisonLimit": 90000,
+      "candidate": {
+        "operatorRelations": false,
+        "closeValues": false,
+        "bindingMode": "related"
+      }
+    },
+    "equality": true,
+    "responseStatus": "proved",
+    "responseReason": null,
+    "usedOperations": 1196,
+    "recheckStatus": "unused"
+  },
+  {
+    "round": 1,
+    "query": {
+      "sorts": [
+        "integer"
+      ],
+      "productionLimit": 9000,
+      "priority": 5,
+      "premises": [
+        {
+          "le": {
+            "right": {
+              "var": {
+                "index": 0
+              }
+            },
+            "left": {
+              "integer": {
+                "value": -9223372036854775808
+              }
+            }
+          }
+        },
+        {
+          "le": {
+            "right": {
+              "integer": {
+                "value": 9223372036854775807
+              }
+            },
+            "left": {
+              "var": {
+                "index": 0
+              }
+            }
+          }
+        },
+        {
+          "eq": {
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            },
+            "left": {
+              "var": {
+                "index": 0
+              }
+            }
+          }
+        }
+      ],
+      "path": [
+        0,
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "index": 0,
+      "goal": {
+        "lt": {
+          "right": {
+            "var": {
+              "index": 0
+            }
+          },
+          "left": {
+            "integer": {
+              "value": 0
+            }
+          }
+        }
+      },
+      "dependsOn": [],
+      "comparisonLimit": 90000,
+      "candidate": {
+        "operatorRelations": false,
+        "closeValues": true,
+        "bindingMode": "ordinary"
+      }
+    },
+    "equality": true,
+    "responseStatus": "proved",
+    "responseReason": null,
+    "usedOperations": 1196,
+    "recheckStatus": "unused"
+  }
+]

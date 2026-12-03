@@ -1,4 +1,4 @@
-//! ソースからの生成と VM の実行でコード生成の契約を確かめる（設計書 07-03「テストの設計の原則」）。
+//! ソースからの生成と VM の実行でコード生成の契約を確かめる（設計書 07-03「Test design principles」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(
     clippy::unwrap_used,
@@ -65,7 +65,7 @@ fn corpus_prototype_entries_use_only_parameters() {
         // 診断の例や、未定義の名前・型を含む仕様の断片はコード生成の入力にならない。
         let checked = result.program?;
         let core = pipeline::desugar_checked(&checked).unwrap();
-        let p = match pipeline::compile(&core, result.sources) {
+        let p = match pipeline::compile(&core, result.sources, &checked.types.narrowed) {
             Ok(p) => p,
             // 処理系の制限のゴールデンは原型を作らず、この契約の入力にならない。
             Err(pipeline::CompileError::Limit(_)) if expected_limit => return None,
@@ -184,7 +184,7 @@ fn corpus_prototype_entries_use_only_parameters() {
     assert!(examples >= 37, "spec examples: {examples}");
     assert!(stdlib >= 169, "stdlib prototypes: {stdlib}");
     println!(
-        "R18 entry contract: {programs} golden programs, {examples} spec examples, {stdlib} stdlib prototypes, {} total prototypes",
+        "Entry prototype coverage: {programs} golden programs, {examples} spec examples, {stdlib} stdlib prototypes, {} total prototypes",
         prototypes + stdlib
     );
 }
@@ -211,6 +211,15 @@ fn run(p: &CompiledProgram, mode: ExecMode, reuse: bool) -> String {
     );
     vm.start_main().unwrap();
     let mut io = TestIo::new(RunInput {
+        path_env: crate::types::scope::expr::PathEnv::new(
+            crate::types::scope::Path::parse("/scripts").unwrap(),
+            crate::types::scope::Path::parse("/work").unwrap(),
+            Some(crate::types::scope::Path::parse("/home").unwrap()),
+            None,
+            None,
+            None,
+        )
+        .unwrap(),
         arguments: vec![],
         working_directory: "/".into(),
         script_directory: "/".into(),
@@ -251,7 +260,7 @@ fn operator_selection_and_tail_returns() {
     }
 }
 
-// 既存の実行結果を保つ契約を、ソースの構文変更後も確かめる（設計書 07-03「テストの設計の原則」）。
+// 既存の実行結果を保つ契約を、ソースの構文変更後も確かめる（設計書 07-03「Test design principles」）。
 // VM の命令の単体テストでは脱糖からの引数の順序や捕捉の誤りを捕まえない。
 #[test]
 fn rewritten_eval_programs_keep_outputs() {
@@ -1056,6 +1065,7 @@ fn nested_prototype_limits_are_reported_once_per_definition() {
             | ValKind::TopFn { .. }
             | ValKind::Builtin { .. }
             | ValKind::External { .. }
+            | ValKind::RefineCheck { .. }
             | ValKind::Op { .. }
             | ValKind::ConstRef(_) => 0,
         }
@@ -1357,6 +1367,7 @@ fn exit_report_values_survive_lowering_captures_and_liveness() {
 // 型検査の試験だけでは、コード生成の表と原型のキャッシュで列が失われる退行を捕まえられない。
 #[test]
 fn builtin_references_keep_each_accepted_range_and_verify_its_shape() {
+    use crate::types::scope::expr::RangeExpr;
     use crate::types::scope::{HostPattern, PathPattern, Range};
     let mut program = compile(
         r#"import Benitoite.Unofficial.Scope
@@ -1379,19 +1390,201 @@ end function
     assert_eq!(
         columns,
         vec![
-            vec![Range::Path(PathPattern::parse("/data/**").unwrap())],
-            vec![Range::Path(PathPattern::parse("/other/**").unwrap())],
-            vec![Range::Top],
+            vec![RangeArg::Closed(RangeExpr::Absolute(Range::Path(
+                PathPattern::parse("/data/**").unwrap()
+            )))],
+            vec![RangeArg::Closed(RangeExpr::Absolute(Range::Path(
+                PathPattern::parse("/other/**").unwrap()
+            )))],
+            vec![RangeArg::Closed(RangeExpr::TOP)],
         ]
     );
     crate::bytecode::verify::verify(&program).unwrap();
     let index = program.builtins.iter().position(|b| b.id == id).unwrap();
     for broken in [
         vec![],
-        vec![Range::Host(HostPattern::parse("example.com").unwrap())],
+        vec![RangeExpr::Absolute(Range::Host(
+            HostPattern::parse("example.com").unwrap(),
+        ))],
     ] {
-        program.builtins[index].ranges = broken;
+        program.builtins[index].ranges = broken.into_iter().map(RangeArg::Closed).collect();
         let error = crate::bytecode::verify::verify(&program).unwrap_err();
         assert_eq!(error.message, "builtin ranges are invalid");
     }
+}
+
+// 関門: 利用者の関数の開いた範囲を隠れた引数へ写し、原型の引数に数える。
+#[test]
+fn open_topfn_range_from_body_reaches_codegen() {
+    let source = "import Benitoite.Unofficial.Scope\nfunction size[range R: path](p: Scope.PathIn[R]) -> Integer\n  return 1\nend function\nfunction caller[range R: path](p: Scope.PathIn[R]) -> Integer\n  return size(p: p)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let (load, _, _, core) = desugar_files(&[("main.bnt", source)], false);
+    let lower =
+        crate::ir::decision::lower_program(&core).unwrap_or_else(|error| panic!("{error:#?}"));
+    let compiled = codegen(&lower, Arc::new(load.sources)).unwrap();
+    crate::bytecode::verify::verify(&compiled).unwrap();
+    let callee = compiled
+        .protos
+        .iter()
+        .find(|p| p.name.ends_with("size"))
+        .unwrap();
+    assert_eq!((callee.range_params, callee.num_params), (1, 2));
+}
+
+// 関門: 閉じた具体化のないメソッド・操作の本体も生成し、範囲の束縛が欠ける不正な IR は止める。
+#[test]
+fn open_method_and_operation_ranges_reach_codegen() {
+    let method = "import Benitoite.Unofficial.Scope\nimport Benitoite.Unofficial.IO.File\nrecord Config\n  name: String\nend record\ntrait Store[T]\n  function load[range R: path](target: T, path: Scope.PathIn[R]) -> String uses File.Read[R]\nend trait\nimplement Store[Config]\n  function load[range R: path](target: Config, path: Scope.PathIn[R]) -> String uses File.Read[R]\n    return \"\"\n  end function\nend implement\nfunction caller[range R: path](c: Config, p: Scope.PathIn[R]) -> String uses File.Read[R]\n  return Store.load(target: c, path: p)\nend function";
+    let operation = "import Benitoite.Unofficial.Scope\neffect Source\n  function fetch[range R: path](path: Scope.PathIn[R]) -> Unit\nend effect\nfunction caller[range R: path](p: Scope.PathIn[R]) -> Unit uses Source\n  bind _ <- fetch(path: p)\n  return ()\nend function";
+    for source in [
+        method,    // Lean: Comp.meth
+        operation, // Lean: Val.op
+    ] {
+        let (load, _, _, core) = desugar_files(&[("main.bnt", source)], false);
+        let mut lower =
+            crate::ir::decision::lower_program(&core).unwrap_or_else(|error| panic!("{error:#?}"));
+        let sources = Arc::new(load.sources);
+        let compiled = codegen(&lower, Arc::clone(&sources)).unwrap();
+        crate::bytecode::verify::verify(&compiled).unwrap();
+        let caller = lower
+            .defs
+            .iter()
+            .find(|def| def.name == "caller")
+            .unwrap()
+            .binding;
+        // Lean: Comp.meth / Val.op の列を読む範囲文脈がない拒否の行。
+        let mut signature = lower.range_signatures.get(caller).unwrap().clone();
+        signature.kinds.clear();
+        lower.range_signatures.insert(caller, signature);
+        let error = codegen(&lower, sources).unwrap_err();
+        assert!(matches!(error, CodegenError::Internal(_)), "{error:?}");
+    }
+}
+
+// 関門: 組込みの開いた列を隠れた値として生成する。閉じた具体化が無い本体も省かない。
+#[test]
+fn open_range_from_body_reaches_codegen() {
+    let source = "import Benitoite.Unofficial.Scope\nimport Benitoite.Unofficial.IO.File\nfunction rd[range R: path](p: Scope.PathIn[R]) -> String uses File.Read[R]\n  bind _ <- File.readTextIn(path: p)\n  return \"\"\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let (load, _, _, core) = desugar_files(&[("main.bnt", source)], false);
+    let lower =
+        crate::ir::decision::lower_program(&core).unwrap_or_else(|error| panic!("{error:#?}"));
+    let compiled = codegen(&lower, Arc::new(load.sources)).unwrap();
+    crate::bytecode::verify::verify(&compiled).unwrap();
+    let id = crate::builtins::lookup_builtin("Benitoite.IO.File.readTextIn").unwrap();
+    let builtin = compiled
+        .builtins
+        .iter()
+        .find(|b| b.id == id && b.hidden == 1)
+        .unwrap();
+    assert_eq!(builtin.ranges, [RangeArg::Hidden(0)]);
+}
+
+// 関門: 篩で網羅と判定した `match` の行の無い枝は、定数の分岐でも、値が届いたら
+// 構成子の分岐と同じく処理系の不具合として止まる（設計書 02-06「Lowering to decision trees」）。
+// 型検査を通ったプログラムでは値が届かないので、判定の木の段が作る止まる枝を
+// コード生成の入力に置いて、実行の止まり方だけを確かめる。
+#[test]
+fn narrowed_unreachable_branches_stop() {
+    let (load, _, _, core) = desugar_files(
+        &[("main.bnt", "function main() -> Unit\n  ()\nend function\n")],
+        false,
+    );
+    let mut lower = crate::ir::decision::lower_program(&core).unwrap();
+    let origin = crate::base::Span {
+        file: crate::base::FileId(0),
+        start: crate::base::BytePos(0),
+        end: crate::base::BytePos(0),
+    };
+    let unit = Ty::Con(
+        TyCon::Builtin(crate::types::builtin::BuiltinTypeId::UNIT),
+        Vec::new(),
+        crate::types::builtin::RangeIndex::TOP,
+    );
+    let body = crate::ir::lower_ir::LComp {
+        kind: crate::ir::lower_ir::LCompKind::CaseConst {
+            scrutinee: crate::ir::core_ir::Val {
+                kind: crate::ir::core_ir::ValKind::Const(crate::ir::core_ir::Const::Unit),
+                ty: unit.clone(),
+                origin,
+            },
+            arms: Vec::new(),
+            default: None,
+        },
+        ty: unit,
+        eff: crate::types::EffectSet::empty(),
+        origin,
+    };
+    let main = lower
+        .defs
+        .iter_mut()
+        .find(|def| def.name == "main")
+        .expect("main definition");
+    main.body = body;
+    let p = codegen(&lower, Arc::new(load.sources)).unwrap();
+    let mut vm = Vm::new(&p, VmConfig::default(), HeapConfig::default());
+    vm.start_main().unwrap();
+    let mut io = TestIo::new(RunInput {
+        path_env: crate::types::scope::expr::PathEnv::new(
+            crate::types::scope::Path::parse("/scripts").unwrap(),
+            crate::types::scope::Path::parse("/work").unwrap(),
+            Some(crate::types::scope::Path::parse("/home").unwrap()),
+            None,
+            None,
+            None,
+        )
+        .unwrap(),
+        arguments: vec![],
+        working_directory: "/".into(),
+        script_directory: "/".into(),
+    });
+    let step = loop {
+        match vm.run(io.runtime(ExecMode::Direct)) {
+            VmStep::Requests(ids) => {
+                for id in ids {
+                    vm.serve_request(&mut io.rt, id);
+                }
+            }
+            step @ (VmStep::Finished(_) | VmStep::Stopped(_)) => break step,
+        }
+    };
+    let VmStep::Stopped(crate::vm::StopEnd {
+        reason: crate::vm::StopReason::Error(info),
+        ..
+    }) = step
+    else {
+        panic!("the unreachable branch must stop: {step:?}");
+    };
+    assert!(
+        matches!(info.stop, crate::runtime::Stop::Internal(_)),
+        "{:?}",
+        info.stop
+    );
+}
+
+// 関門: 発行だけを操作無しで登録し、未登録の IO の操作探索は失敗のままにする。
+#[test]
+fn io_builtin_without_operation_is_listed() {
+    let source = "import Benitoite.Unofficial.IO.Process\nimport Benitoite.Unofficial.Scope\nfunction f() -> Scope.PathBases uses Process.Environment\n return Process.pathBases()\nend function\n";
+    let program = compile(source);
+    let id = crate::builtins::lookup_builtin("Benitoite.IO.Process.pathBases").unwrap();
+    assert!(
+        program
+            .builtins
+            .iter()
+            .any(|reference| reference.id == id && reference.op.is_none())
+    );
+    crate::bytecode::verify::verify(&program).unwrap();
+
+    let (load, _, _, core) = desugar_files(&[("main.bnt", source)], false);
+    let other = crate::builtins::lookup_builtin("Benitoite.IO.Process.workingDirectory").unwrap();
+    let mut lower = crate::ir::decision::lower_program(&core).unwrap();
+    // 明示の引数も入力の表も束縛を持たない場合に、内部の誤りを保つ。
+    lower
+        .ops
+        .retain(|operation| operation.builtin != Some(other));
+    let mut generator = Gen::new(&lower, Arc::new(load.sources));
+    let error = generator.scoped_builtin(other, None, &[]).unwrap_err();
+    let CodegenError::Internal(error) = *error else {
+        panic!("expected internal error")
+    };
+    assert_eq!(error.message, "builtin operation has no binding");
 }

@@ -1,0 +1,467 @@
+diff --git a/formal/Benitoite/Release/Refinement/Surface/CheckCompare.lean b/formal/Benitoite/Release/Refinement/Surface/CheckCompare.lean
+index 22117a0a9..9111c1098 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/CheckCompare.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/CheckCompare.lean
+@@ -1,6 +1,7 @@
+ import Benitoite.Release.Refinement.Finite
+ import Benitoite.Release.Refinement.ClosedDecidable
+ import Benitoite.Release.Refinement.Le
++import Benitoite.Release.Refinement.Surface.ClauseCoverage
+ 
+ /-! 有限支持の下で型・効果を比較する検査（設計書 01-12「部分型と被覆」）。 -/
+ namespace Benitoite.Release.Refinement.Surface.CheckCompare
+@@ -92,4 +93,42 @@ theorem effCovers_sound {s outer inner Γ Φ} (hi : inner.Support (· ∈ s)) (h
+   obtain ⟨b, _, hb⟩ := List.any_eq_true.mp hex
+   exact ⟨b, (Bool.and_eq_true_iff.mp hb).1, of_decide_eq_true (Bool.and_eq_true_iff.mp hb).2⟩
+ 
++/-- 節が束縛した範囲の原子をTopで覆う、節境界だけの比較。 -/
++def clauseAtomCovers (n : Nat) (outer inner : Atom) : Bool :=
++  decide (outer.Covers inner) || match outer, inner with
++    | .name l (.fixed r), .name m (.rvar i) => decide (r = .top ∧ l = m ∧ i < n)
++    | _, _ => false
++
++theorem clauseAtomCovers_sound {n outer inner} (h : clauseAtomCovers n outer inner = true) :
++    ClauseCoverage.AtomCovers n outer inner := by
++  obtain h | h := Bool.or_eq_true_iff.mp h
++  · exact Or.inl (of_decide_eq_true h)
++  · cases outer with
++    | rho i => cases h
++    | name l r => cases r with
++      | rvar i => cases h
++      | fixed r => cases inner with
++        | rho i => cases h
++        | name m s => cases s with
++          | fixed s => cases h
++          | rvar i =>
++            obtain ⟨rfl, rfl, hi⟩ := of_decide_eq_true h
++            exact Or.inr ⟨l, i, rfl, rfl, hi⟩
++
++def clauseEffCovers (s : List Atom) (n : Nat) (outer inner : Eff) : Bool :=
++  (s.all fun a => !inner.test a || s.any (fun b => outer.test b && clauseAtomCovers n b a)) &&
++    failSub s inner outer
++
++theorem clauseEffCovers_sound {s n outer inner} (hi : inner.Support (· ∈ s))
++    (ho : Ty.SupportList (· ∈ s) outer.fails) (h : clauseEffCovers s n outer inner = true) :
++    ClauseCoverage.Covers n outer inner := by
++  obtain ⟨hat, hfail⟩ := Bool.and_eq_true_iff.mp h
++  refine ⟨?_, failSub_sound hi ho hfail⟩
++  intro a ha
++  have hh := List.all_eq_true.mp hat a (((Eff.support_iff inner).mp hi).1 a ha)
++  have hex : (s.any fun b => outer.test b && clauseAtomCovers n b a) = true := by
++    simpa only [ha, Bool.not_true, Bool.false_or] using hh
++  obtain ⟨b, _, hb⟩ := List.any_eq_true.mp hex
++  exact ⟨b, (Bool.and_eq_true_iff.mp hb).1, clauseAtomCovers_sound (Bool.and_eq_true_iff.mp hb).2⟩
++
+ end Benitoite.Release.Refinement.Surface.CheckCompare
+diff --git a/formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean b/formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean
+index bc3ebe3c1..0dc233fd7 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean
+@@ -860,7 +860,9 @@ mutual
+             (R.map (fun r => (shiftTypes od.tparams.length 0
+               (CheckRangeShift.type q.formation od.rkinds.length r)).shiftV (od.params.length + 1) 0)) .other
+             (child path 0) body ((shiftTypes od.tparams.length 0 t).shiftV (od.params.length + 1) 0)
+-            ((shiftRowsTypes od.tparams.length 0 e).shiftV (od.params.length + 1) 0) gb,
++            (h.eff 0) gb,
++          clauseEffCovers q.formation.atoms (nr + 1)
++            ((shiftRowsTypes od.tparams.length 0 e).shiftV (od.params.length + 1) 0) (h.eff 0),
+           checkClausesAt q rows Δ C Γ Φ R εbody (child path 1) rest a ε gr]
+       | none => false
+     | .cons o n ntys body rest ndicts 0, .node .Clauses_cons h [gb, gr] =>
+diff --git a/formal/Benitoite/Release/Refinement/Surface/CheckOpenCollectionSound.lean b/formal/Benitoite/Release/Refinement/Surface/CheckOpenCollectionSound.lean
+index 7c549526d..905791a73 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/CheckOpenCollectionSound.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/CheckOpenCollectionSound.lean
+@@ -90,7 +90,7 @@ theorem checkClausesAt_step {g : Guide} (ih : SoundBelow g) : ClausesSoundAt g :
+     split at h
+     · rename_i od ho
+       simp only [allChecks, Bool.and_eq_true, and_true, decide_eq_true_eq] at h
+-      obtain ⟨hn, hgate, hb, hr⟩ := h
++      obtain ⟨hn, hgate, hb, hcov, hr⟩ := h
+       obtain ⟨hlen, hnames, hparams, htypes⟩ := hn
+       have ht := (hq.tables.ops o od ho).2.2.2
+       have hc := CheckClauseRanges.check_sound hq hΓ hR ht ha he hgate
+@@ -108,7 +108,7 @@ theorem checkClausesAt_step {g : Guide} (ih : SoundBelow g) : ClausesSoundAt g :
+           (by simpa only [CheckClauseRanges.signature, CheckClauseRanges.input] using hfields.2.1) hc.typeSupport hc.effectSupport)
+         hR' (CheckSource.blockSupport_rangeKinds.mpr hs.1)
+         (type_shift_support (Ty.rawShift_support _ _ _ hc.typeSupport) _ _)
+-        (effect_shift_support (Eff.rawShift_support _ _ _ hc.effectSupport) _ _) hg.2.1 hb
++        (hg.1.eff 0) hg.2.1 hb
+       have hRmap : R.map (fun r => (shiftTypes od.tparams.length 0
+           (CheckRangeShift.type q.formation od.rkinds.length r)).shiftV (od.params.length + 1) 0) =
+           R.map (fun r => (shiftTypes od.tparams.length 0 (r.shiftR od.rkinds.length 0)).shiftV (od.params.length + 1) 0) := by
+@@ -116,8 +116,12 @@ theorem checkClausesAt_step {g : Guide} (ih : SoundBelow g) : ClausesSoundAt g :
+         | none => rfl
+         | some r => simp only [Option.map_some, (hc.returnShift r rfl).1]
+       simp only [hc.contextShift, hc.typeShift, hc.effectShift, hRmap, CheckClauseRanges.signature_eq] at hb'
++      have hcov' := clauseEffCovers_sound (hg.1.eff 0)
++        ((Eff.support_iff _).mp (effect_shift_support (Eff.rawShift_support _ _ _ hc.effectSupport) _ _)).2 hcov
++      simp only [hc.effectShift] at hcov'
++      simp only [hlen] at hcov'
+       refine .consRanges ho hlen hnames hparams htypes hc.scope hc.wf hc.contextWF hc.contextScope
+-        hc.annotation hc.row hc.returnAnnotation ?_
++        hc.annotation hc.row hc.returnAnnotation ?_ hcov'
+         ((ih gr (by simp_wf; omega)).clauses hq hΔ hΓ hR hs.2 heb ha he hg.2.2.1 hr)
+       simpa only [CheckClauseRanges.input, Check.Input.B, hlen] using hb'
+     · cases h
+diff --git a/formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean b/formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean
+index e4eeb83fe..d5e5bd479 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean
+@@ -649,9 +649,10 @@ mutual
+           let projected := Eff.normWith q.formation.atoms
+             (CheckOpenArguments.mapEffectRanges q.formation.atoms
+               (fun i => if i < od.rkinds.length then .fixed .top else .rvar (i - od.rkinds.length)) actual)
+-          pure ⟨effectUnion q projected sr.effect, fun final => .node .Clauses_cons {} [
++          pure ⟨effectUnion q projected sr.effect, fun final => .node .Clauses_cons
++            {effects := [effectUnion inner se.effect demand]} [
+             (coerceBlock inner certs env facts (child path 0) se target
+-              ((shiftRowsTypes od.tparams.length 0 (CheckRangeShift.effect q.formation od.rkinds.length final)).shiftV (od.params.length+1) 0)).guide,
++              (effectUnion inner se.effect demand)).guide,
+             sr.build final]⟩
+       | .cons _ _ _ _ _ _ (_ + 1) => fail path "only user operations bind ranges"
+ 
+diff --git a/formal/Benitoite/Release/Refinement/Surface/CheckOperationRangeExamples.lean b/formal/Benitoite/Release/Refinement/Surface/CheckOperationRangeExamples.lean
+index e9ad9f71d..26aea3261 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/CheckOperationRangeExamples.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/CheckOperationRangeExamples.lean
+@@ -174,5 +174,89 @@ theorem program_checked : CheckTables.checkProgram (materials.input input) mater
+     CheckTables.NamesComplete (materials.input input) materials.program := by
+   exact ⟨by cbv, materials.names_complete input⟩
+ 
++namespace ClauseTopCoverage
++
++def readEffect (ix : RangeIx) : Eff := .mk (fun a => decide (a = .name "File.Read" ix)) []
++def fixedPath : RangeIx := .fixed .secrets
++
++def readDecl : Def where
++  tparams := []
++  neffs := 0
++  names := ["path"]
++  params := [pathTy (.rvar 0)]
++  ret := .base .unit
++  eff := readEffect (.rvar 0)
++  rangeParams := [.path]
++  body := .empty
++
++def input : Check.Input := {CheckOperationRangeExamples.input with
++  D := {declarations with funs := fun f => if f = "read" then some readDecl.toFunDecl else none}
++  formation := {CheckOperationRangeExamples.input.formation with atoms :=
++    [.name "Source" (.fixed .top), .name "File.Read" (.fixed .top), .name "File.Read" (.rvar 0)]}}
++
++def fixedInput : Check.Input := {input with formation := {input.formation with
++  atoms := .name "File.Read" fixedPath :: input.formation.atoms}}
++def outerInput : Check.Input := {input with formation := {input.formation with
++  atoms := .name "File.Read" (.rvar 1) :: input.formation.atoms}}
++
++def readCall (ix : RangeIx) (arg : Nat) : Expr :=
++  .call (.funName "read" [] [] [ix]) [some "path"] [0] (.cons (.local arg) .nil)
++
++def clause (ix : RangeIx) (arg : Nat) : Clauses := .cons (.user "fetch") 1 0
++  (.discard (readCall ix arg) (.last (.resume 0 (.local 1)))) .nil 0 1
++
++def caller (ks : List Scope.Domain.Kind) (ix : RangeIx) (eff : Eff) (cs : Clauses) : Def where
++  tparams := []
++  neffs := 0
++  names := ["outer", "path"]
++  params := [pathTy ix, pathTy (.fixed .top)]
++  ret := .base .unit
++  eff := eff
++  rangeParams := ks
++  body := .last (.handleE (.discard (callFetch (.fixed .top) 0) (.last .unit)) cs)
++
++/-- 同じFile.ReadのTopが、節だけが束縛する範囲を覆う。空・非空の外側文脈で受理する。 -/
++theorem top_checked :
++    checkDef input [] (caller [] (.fixed .top) (readEffect (.fixed .top)) (clause (.rvar 0) 1)) = .ok () ∧
++    checkDef input [] (caller [.path] (.rvar 0) (readEffect (.fixed .top)) (clause (.rvar 0) 1)) = .ok () := by
++  constructor <;> cbv
++
++/-- 固定の範囲は、同じ節の全ての具体化を覆えない。 -/
++theorem fixed_rejected :
++    (let q := {fixedInput with formation := {fixedInput.formation with rangeKinds := [.path]}}
++     let Γ := [some (pathTy (.fixed .top)), some (pathTy (.rvar 0))]
++     let source : Eff := .mk (fun a => decide (a = .name "Source" (.fixed .top))) []
++     match CheckOpenInfer.inferClausesFuel 50 q ⟨q.logicCertificates⟩ [] [] [] Γ [] (some (.base .unit))
++         source [] (clause (.rvar 0) 1) (.base .unit) (readEffect fixedPath) with
++     | .error _ => false
++     | .ok result => !CheckOpen.checkClausesAt q [] [] [] Γ [] (some (.base .unit)) source []
++         (clause (.rvar 0) 1) (.base .unit) (readEffect fixedPath)
++         (CheckFinite.guide q.formation.atoms (result.build (readEffect fixedPath)))) = true := by
++  cbv
++
++/-- 外の関数のRは節の下で番号1になる。同名のTopでもこの原子は覆わない。 -/
++theorem outer_rejected :
++    (checkDef outerInput [] (caller [.path] (.rvar 0) (readEffect (.fixed .top)) (clause (.rvar 1) 3))).toBool = false := by
++  cbv
++
++/-- 外のRを外の同じRで覆う対照例。同じ読み取りの引数と本体を受理する。 -/
++theorem outer_same_checked :
++    checkDef outerInput [] (caller [.path] (.rvar 0) (readEffect (.rvar 0)) (clause (.rvar 1) 3)) = .ok () := by
++  cbv
++
++def resultCaller (arg : Nat) : Def :=
++  {caller [] (.fixed .top) Eff.empty .nil with
++    ret := pathTy (.fixed .top)
++    body := .last (.handleE (.discard (callFetch (.fixed .top) 0) (.last (.local 0)))
++      (.cons (.user "fetch") 1 0 (.last (.local arg)) .nil 0 1))}
++
++/-- 節のRを持つ引数をhandleの結果型へ漏らす形を拒否し、外の値を返す対照例は受理する。 -/
++theorem result_escape_rejected :
++    (checkDef CheckOperationRangeExamples.input [] (resultCaller 1)).toBool = false ∧
++    checkDef CheckOperationRangeExamples.input [] (resultCaller 2) = .ok () := by
++  constructor <;> cbv
++
++end ClauseTopCoverage
++
+ end
+ end Benitoite.Release.Refinement.Surface.CheckOperationRangeExamples
+diff --git a/formal/Benitoite/Release/Refinement/Surface/ClauseRangeExamples.lean b/formal/Benitoite/Release/Refinement/Surface/ClauseRangeExamples.lean
+index 566622e5a..a05379480 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/ClauseRangeExamples.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/ClauseRangeExamples.lean
+@@ -63,7 +63,7 @@ theorem body_typed (op : OpPrim) :
+ theorem clauses_typed (op : OpPrim) :
+     OpenSurface.HasClausesQ declarations builtins [.host] op Qempty [] [] outerContext [] none
+       Eff.empty clauses outerType Eff.empty := by
+-  apply OpenSurface.HasClausesQ.consRanges (od := declaration) (nr := 0)
++  apply OpenSurface.HasClausesQ.consRanges (od := declaration) (nr := 0) (δ := Eff.empty)
+   · simp [declarations]
+   · rfl
+   · simp [declaration, NamesWF]
+@@ -102,6 +102,7 @@ theorem clauses_typed (op : OpPrim) :
+       Ty.shiftR, Eff.shiftR, Ty.mapRanges, Eff.mapRanges, Ty.rawMapRanges, Eff.rawMapRanges,
+       Ty.norm, Eff.norm, Ty.shiftV, renameTy, renameEff, empty_atoms, shiftIndex, mapIx,
+       liftMany_eq, body, innerContext, shiftedOuterType, List.map_nil, Eff.empty, Eff.shiftV] using body_typed op
++  · exact ClauseCoverage.of_covers (Eff.covers_empty [] [] _)
+   · exact .nil
+ 
+ /-- 同じ添字0の内外の変数を区別する、結果型の構造の確認。 -/
+@@ -139,7 +140,7 @@ theorem closed_body_typed (op : OpPrim) :
+ theorem closed_clauses_typed (op : OpPrim) :
+     OpenSurface.HasClausesQ declarations builtins [] op Qempty [] [] [] [] none
+       Eff.empty closedClauses (.base .unit) Eff.empty := by
+-  apply OpenSurface.HasClausesQ.consRanges (od := declaration) (nr := 0)
++  apply OpenSurface.HasClausesQ.consRanges (od := declaration) (nr := 0) (δ := Eff.empty)
+   · simp [declarations]
+   · rfl
+   · simp [declaration, NamesWF]
+@@ -171,6 +172,7 @@ theorem closed_clauses_typed (op : OpPrim) :
+       Ty.shiftR, Eff.shiftR, Ty.mapRanges, Eff.mapRanges, Ty.rawMapRanges, Eff.rawMapRanges,
+       Ty.norm, Eff.norm, Ty.shiftV, renameTy, renameEff, empty_atoms, shiftIndex, mapIx,
+       liftMany_eq, closedBody, closedInnerContext, List.map_nil, Eff.empty, Eff.shiftV] using closed_body_typed op
++  · exact ClauseCoverage.of_covers (Eff.covers_empty [] [] _)
+   · exact .nil
+ 
+ /-- 外側の具体化が空の枝でも、核の非空の節の規則へ接続する。 -/
+@@ -188,7 +190,7 @@ theorem closed_body_with_return (op : OpPrim) :
+ theorem closed_clauses_with_return (op : OpPrim) :
+     OpenSurface.HasClausesQ declarations builtins [] op Qempty [] [] [] [] (some (.base .unit))
+       Eff.empty closedClauses (.base .unit) Eff.empty := by
+-  apply OpenSurface.HasClausesQ.consRanges (od := declaration) (nr := 0)
++  apply OpenSurface.HasClausesQ.consRanges (od := declaration) (nr := 0) (δ := Eff.empty)
+   · simp [declarations]
+   · rfl
+   · simp [declaration, NamesWF]
+@@ -222,6 +224,7 @@ theorem closed_clauses_with_return (op : OpPrim) :
+       Ty.shiftR, Eff.shiftR, Ty.mapRanges, Eff.mapRanges, Ty.rawMapRanges, Eff.rawMapRanges,
+       Ty.norm, Eff.norm, Ty.shiftV, renameTy, renameEff, empty_atoms, shiftIndex, mapIx,
+       liftMany_eq, closedBody, closedInnerContext, List.map_nil, Eff.empty, Eff.shiftV] using closed_body_with_return op
++  · exact ClauseCoverage.of_covers (Eff.covers_empty [] [] _)
+   · exact .nil
+ 
+ def handledBody : Block := .last (.handleE (.last .unit) closedClauses)
+diff --git a/formal/Benitoite/Release/Refinement/Surface/ClauseRangesDesugar.lean b/formal/Benitoite/Release/Refinement/Surface/ClauseRangesDesugar.lean
+index 1bb4e3713..fe526d07c 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/ClauseRangesDesugar.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/ClauseRangesDesugar.lean
+@@ -79,7 +79,7 @@ private theorem clauses_ranges_instR (rs : List RangeExpr) (o : OpRef) (n k nr :
+         Clause.instRList rs cs := by cases rs <;> rfl
+ 
+ /-- 有限な表層導出についての帰納仮定から、内側の全具体化を供給する。 -/
+-theorem clause_ranges_desugar {D : Declarations} {P B ks op Q Δ C Γ Φ R eb o od nr n ntys body cs t e ndicts}
++theorem clause_ranges_desugar {D : Declarations} {P B ks op Q Δ C Γ Φ R eb o od nr n ntys body cs t e δ ndicts}
+     (hR : D.Realizes P) (hA : Builtins.ValueAssumptions P B) (σ : Instance ks)
+     (hd : D.ops o = some od) (hl : od.rkinds.length = nr + 1)
+     (hn : NamesWF od.names od.params) (hc : ndicts + n = od.params.length) (hk : ntys = od.tparams.length)
+@@ -96,7 +96,9 @@ theorem clause_ranges_desugar {D : Declarations} {P B ks op Q Δ C Γ Φ R eb o
+         (liftMany (od.params.length + 1) Φ)
+         (R.map (fun r => (shiftTypes od.tparams.length 0 (r.shiftR (nr + 1) 0)).shiftV (od.params.length + 1) 0))
+         .other body ((shiftTypes od.tparams.length 0 (t.shiftR (nr + 1) 0)).shiftV (od.params.length + 1) 0)
+-        ((shiftRowsTypes od.tparams.length 0 (Eff.shiftR (nr + 1) 0 e)).shiftV (od.params.length + 1) 0) τ.val)
++        δ τ.val)
++    (hcov : ClauseCoverage.Covers (nr + 1)
++      ((shiftRowsTypes od.tparams.length 0 (Eff.shiftR (nr + 1) 0 e)).shiftV (od.params.length + 1) 0) δ)
+     (hrest : ClausesCore P B op Q Δ C Γ Φ R eb cs t e σ.val) :
+     ClausesCore P B op Q Δ C Γ Φ R eb
+       (.cons (.user o) n ntys body cs ndicts (nr + 1)) t e σ.val := by
+@@ -119,7 +121,13 @@ theorem clause_ranges_desugar {D : Declarations} {P B ks op Q Δ C Γ Φ R eb o
+       (by simpa only [σ.property.1] using ht.2)
+       (by simpa only [σ.property.1] using he.2)
+     have hh := hb ⟨us ++ σ.val, fit_append hu σ.property⟩
+-    simp only [BlockCore, rangeTy_shiftV, rangeTy_shiftTypes, rangeEff_shiftV,
++    have hh := HasTypeCQ.C_Eff (ε' := rangeEff (us ++ σ.val)
++      ((shiftRowsTypes od.tparams.length 0 (Eff.shiftR (nr + 1) 0 e)).shiftV (od.params.length + 1) 0)) hh (by
++      have hc := ClauseCoverage.instR (Γ := []) (Φ := []) hcov (us ++ σ.val) (by simp only [List.length_append]; omega)
++      cases us with
++      | nil => exact False.elim (hune rfl)
++      | cons u us => exact hc)
++    simp only [rangeTy_shiftV, rangeTy_shiftTypes, rangeEff_shiftV,
+       rangeEff_shiftTypes, rangeLocal_nil, Option.map_map, Function.comp_def] at hh
+     rw [← hideBuilders_empty] at hh
+     have hh' := NormalContext.comp hh hA (by intro l a ha; cases ha)
+diff --git a/formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean b/formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean
+index c210f73db..6f5e42c18 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean
+@@ -1,6 +1,7 @@
+ import Benitoite.Release.Refinement.Surface.Rules
+ import Benitoite.Release.Refinement.Surface.OpenBody
+ import Benitoite.Release.Refinement.Surface.OpenPatterns
++import Benitoite.Release.Refinement.Surface.ClauseCoverage
+ 
+ /-! # 範囲文脈を持つ表層の有限な型付け
+ 
+@@ -1091,7 +1092,7 @@ mutual
+         HasClausesQ D B ks opPrim Q Δ C Γ Φ R εb (.cons o n ntys body cs ndicts) t ε
+ 
+     /-- 利用者の節は内側の範囲を先頭に束縛し、外の文脈をその個数だけ移す。 -/
+-    | consRanges {ks opPrim Q Δ C Γ Φ R εb o od nr n ntys body cs t ε ndicts} :
++    | consRanges {ks opPrim Q Δ C Γ Φ R εb o od nr n ntys body cs t ε δ ndicts} :
+         D.ops o = some od → od.rkinds.length = nr + 1 →
+         NamesWF od.names od.params → ndicts + n = od.params.length → ntys = od.tparams.length →
+         od.tel.RangesScoped od.rkinds.length → od.tel.WF od.rkinds.length od.tparams.length 0 →
+@@ -1106,7 +1107,9 @@ mutual
+           (liftMany (od.params.length + 1) Φ)
+           (R.map (fun r => (shiftTypes od.tparams.length 0 (r.shiftR (nr + 1) 0)).shiftV (od.params.length + 1) 0))
+           .other body ((shiftTypes od.tparams.length 0 (t.shiftR (nr + 1) 0)).shiftV (od.params.length + 1) 0)
+-          ((shiftRowsTypes od.tparams.length 0 (Eff.shiftR (nr + 1) 0 ε)).shiftV (od.params.length + 1) 0) →
++          δ →
++        ClauseCoverage.Covers (nr + 1)
++          ((shiftRowsTypes od.tparams.length 0 (Eff.shiftR (nr + 1) 0 ε)).shiftV (od.params.length + 1) 0) δ →
+         HasClausesQ D B ks opPrim Q Δ C Γ Φ R εb cs t ε →
+         HasClausesQ D B ks opPrim Q Δ C Γ Φ R εb
+           (.cons (.user o) n ntys body cs ndicts (nr + 1)) t ε
+@@ -1281,8 +1284,8 @@ theorem HasClausesQ.rebuild {D B ks opPrim Q Δ C Γ Φ R εb cs t ε}
+   | nil => exact .nil
+   | closed h0 h1 => exact .closed h0 h1
+   | cons h0 h1 h2 h3 h4 h5 h6 h7 h8 => exact .cons h0 h1 h2 h3 h4 h5 h6 h7 h8
+-  | consRanges h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 =>
+-    exact .consRanges h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13
++  | consRanges h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 =>
++    exact .consRanges h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14
+ 
+ /-- 同じ範囲文脈・操作表・NoFail文脈で、既存の各規則を再構成する。 -/
+ theorem HasBlockQ.rebuild {D B ks opPrim Q Δ C Γ Φ R p body a ε}
+diff --git a/formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean b/formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean
+index f93c79467..68e03f90f 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean
+@@ -236,9 +236,9 @@ mutual
+         Benitoite.Release.Refinement.Surface.HasClausesQ.desugar hclosed hR hA
+     | .cons ha hs hn hc hk hw hsyntax hb hr =>
+       exact clauses_cons_core hR hA σ ha hs hn hc hk hw hsyntax (hb.desugar hR hA σ) (hr.desugar hR hA σ)
+-    | .consRanges hd hl hn hc hk hsc hw hΓwf hΓ ht he hret hb hr =>
++    | .consRanges hd hl hn hc hk hsc hw hΓwf hΓ ht he hret hb hcov hr =>
+       exact clause_ranges_desugar hR hA σ hd hl hn hc hk hsc hw hΓwf hΓ ht he hret
+-        (fun τ => hb.desugar hR hA τ) (hr.desugar hR hA σ)
++        (fun τ => hb.desugar hR hA τ) hcov (hr.desugar hR hA σ)
+ 
+   theorem HasBlockQ.desugar {D B ks op Q Δ C Γ Φ R p body a ε}
+       (h : HasBlockQ D B ks op Q Δ C Γ Φ R p body a ε) (hR : D.Realizes P)
+diff --git a/formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean b/formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean
+index 68a8f921d..8f355f24f 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean
+@@ -632,8 +632,8 @@ theorem HasTypeQ.scoped {nr : Nat} {D op Q Δ C Γ Φ R p e a ε ne}
+         refine ⟨?_, ih_hrest (nr := nr) hs.2⟩
+         have ih := ih_hb (nr := nr) (by simpa [hcount, hk, Nat.add_comm] using hs.1)
+         simpa [hcount, hk, Nat.add_comm, Nat.add_assoc] using ih)
+-      (fun {ks op Q Δ C Γ Φ R εb o od inner n ntys body cs t ε ndicts}
+-          _ hnr _ hcount hk _ _ _ _ _ _ _ hb hrest ih_hb ih_hrest => by
++      (fun {ks op Q Δ C Γ Φ R εb o od inner n ntys body cs t ε δ ndicts}
++          _ hnr _ hcount hk _ _ _ _ _ _ _ hb _ hrest ih_hb ih_hrest => by
+         intro nr ne hs
+         refine ⟨?_, ih_hrest (nr := nr) hs.2⟩
+         have ih := ih_hb (nr := nr + (inner + 1)) (ne := ne)
+@@ -738,7 +738,7 @@ theorem HasClausesQ.scoped {nr : Nat} {D op Q Δ C Γ Φ R εb cs t ε ne}
+     refine ⟨?_, HasClausesQ.scoped (nr := nr) hrest hs.2⟩
+     have ih := HasBlockQ.scoped (nr := nr) hb (by simpa [hcount, hk, Nat.add_comm] using hs.1)
+     simpa [hcount, hk, Nat.add_comm, Nat.add_assoc] using ih
+-  | .consRanges _ hnr _ hcount hk _ _ _ _ _ _ _ hb hrest =>
++  | .consRanges _ hnr _ hcount hk _ _ _ _ _ _ _ hb _ hrest =>
+     refine ⟨?_, HasClausesQ.scoped (nr := nr) hrest hs.2⟩
+     have ih := HasBlockQ.scoped (nr := nr + _) hb
+       (by simpa [clause_context_length, Ctx.mapRanges, OpDecl.sigR_tparams,
+diff --git a/formal/Benitoite/Release/Refinement/Surface/ClauseCoverage.lean b/formal/Benitoite/Release/Refinement/Surface/ClauseCoverage.lean
+new file mode 100644
+index 000000000..845385717
+--- /dev/null
++++ b/formal/Benitoite/Release/Refinement/Surface/ClauseCoverage.lean
+@@ -0,0 +1,67 @@
++import Benitoite.Release.Refinement.RangeSubst
++
++/-! 節の本体から外側へ渡す効果だけに使う被覆（設計書 01-12「篩を含むコア計算の形式化」）。 -/
++namespace Benitoite.Release.Refinement.Surface.ClauseCoverage
++
++/-- 新しく束縛した番号だけは、同名のTopで覆える。 -/
++def AtomCovers (n : Nat) (outer inner : Atom) : Prop :=
++  outer.Covers inner ∨ ∃ l i, outer = .name l (.fixed .top) ∧ inner = .name l (.rvar i) ∧ i < n
++
++/-- 失敗の型には従来と同じ正規形による包含を求める。 -/
++def Covers (n : Nat) (outer inner : Eff) : Prop :=
++  (∀ a, inner.test a = true → ∃ b, outer.test b = true ∧ AtomCovers n b a) ∧
++  (∀ t, inner.memFail t → outer.memFail t)
++
++theorem of_covers {Γ Φ n outer inner} (h : Eff.Covers Γ Φ outer inner) : Covers n outer inner :=
++  ⟨fun a ha => let ⟨b, hb, hc⟩ := h.1 a ha; ⟨b, hb, Or.inl hc⟩, h.2⟩
++
++private theorem atom_map {n a b} (h : AtomCovers n a b) (ρ : Nat → RangeIx)
++    (hρ : ∀ i, i < n → ∃ r, ρ i = .fixed r) :
++    (mapAtomRanges ρ a).Covers (mapAtomRanges ρ b) := by
++  rcases h with h | ⟨l, i, rfl, rfl, hi⟩
++  · rcases a with ⟨l, r | i⟩ | i <;> rcases b with ⟨m, s | j⟩ | j <;> simp only [Atom.Covers] at h
++    · exact h
++    · obtain ⟨rfl, rfl⟩ := h; exact Atom.Covers.refl _
++    · cases h; exact Atom.Covers.refl _
++  · obtain ⟨r, hr⟩ := hρ i hi
++    simp [mapAtomRanges, mapIx, hr, Atom.Covers, RangeExpr.Covers]
++
++/-- 節の番号を閉じた範囲へ写すと、核の通常の被覆を得る。 -/
++theorem mapRanges {n outer inner Γ Φ} (h : Covers n outer inner) (ρ : Nat → RangeIx)
++    (hρ : ∀ i, i < n → ∃ r, ρ i = .fixed r) :
++    Eff.Covers Γ Φ (Eff.mapRanges ρ outer) (Eff.mapRanges ρ inner) := by
++  classical
++  rw [Eff.mapRanges, Eff.mapRanges, Eff.covers_norm_left, Eff.covers_norm_right]
++  cases outer with
++  | mk ea es =>
++    cases inner with
++    | mk fa fs =>
++      constructor
++      · intro a ha
++        have ha : ∃ b, fa b = true ∧ mapAtomRanges ρ b = a := of_decide_eq_true ha
++        obtain ⟨b, hb, rfl⟩ := ha
++        obtain ⟨c, hc, hcb⟩ := h.1 b hb
++        refine ⟨mapAtomRanges ρ c, ?_, atom_map hcb ρ hρ⟩
++        exact decide_eq_true ⟨c, hc, rfl⟩
++      · intro t ht
++        obtain ⟨x, hx, hxt⟩ := ht
++        change x ∈ mapRangesTys ρ fs at hx
++        rw [mapRangesTys_eq_map] at hx
++        obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hx
++        obtain ⟨z, hz, hzy⟩ := h.2 y ⟨y, hy, rfl⟩
++        refine ⟨z.rawMapRanges ρ, ?_, ?_⟩
++        · change z.rawMapRanges ρ ∈ mapRangesTys ρ es
++          rw [mapRangesTys_eq_map]
++          exact List.mem_map.mpr ⟨z, hz, rfl⟩
++        · rw [← Ty.norm_rawMapRanges, hzy, Ty.norm_rawMapRanges]
++          exact hxt
++
++/-- 内側の全具体化と外側の具体化を合わせた列に適用できる。 -/
++theorem instR {n outer inner Γ Φ} (h : Covers n outer inner) (rs : List RangeExpr)
++    (hlen : n ≤ rs.length) : Eff.Covers Γ Φ (Eff.instR rs outer) (Eff.instR rs inner) := by
++  apply mapRanges h (rangeAt 0 rs)
++  intro i hi
++  have hil : i < rs.length := Nat.lt_of_lt_of_le hi hlen
++  exact ⟨rs[i], by simp [rangeAt, List.getElem?_eq_getElem hil]⟩
++
++end Benitoite.Release.Refinement.Surface.ClauseCoverage

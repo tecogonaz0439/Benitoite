@@ -1,0 +1,10 @@
+record Inner
+  m: Integer
+end record
+record R
+  n: Integer
+  i: Inner{v | n < Inner.m(v)}
+end record
+function main() -> Unit
+  ()
+end function

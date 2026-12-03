@@ -1,0 +1,10 @@
+import Benitoite.Trait
+function needl(xs: List[Integer{v | 0 < v}]) -> Unit
+  ()
+end function
+function bad(x: Integer{v | 0 < v}) -> Unit
+  needl([Trait.Semigroup.combine(x: x, y: x)])
+end function
+function main() -> Unit
+  ()
+end function

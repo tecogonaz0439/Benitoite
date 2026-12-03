@@ -623,3 +623,24 @@ fn missing_definition_inputs_remain_as_stopped_bodies() {
         assert!(numbered.occurrences.is_empty());
     }
 }
+
+// 通常ソースから標準宣言を同定する境界を確かめる。名前の字面だけでは認定しない。
+#[test]
+fn check_path_at_is_registered() {
+    let (resolved, out) = check(
+        r#"import Benitoite.Unofficial.Scope
+function sample(bases: Scope.PathBases, path: String) -> Result[Scope.PathIn["data/**"], Scope.ScopeError]
+ return Scope.checkPathInAt(path: path, bases: bases, pattern: "data/**")
+end function
+"#,
+    );
+    let input = body(&out, ".sample");
+    assert_eq!(input.calls.len(), 1);
+    let call = &input.calls[0];
+    assert_eq!(call.declaration, ScopeDeclaration::CheckPathAt);
+    assert_eq!(
+        call.binding,
+        resolved.stdlib("Benitoite.Scope.checkPathInAt").unwrap()
+    );
+    assert_eq!(call.source_to_contract, [2, 0, 1]);
+}

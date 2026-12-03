@@ -1,5 +1,5 @@
-// spec: 01-06 式と文の型
-// spec: 01-06 型
+// spec: 01-06 Types of expressions and statements
+// spec: 01-06 Types
 function main() -> Unit
     bind _ <- if true then "text" else 1 end if
     return ()

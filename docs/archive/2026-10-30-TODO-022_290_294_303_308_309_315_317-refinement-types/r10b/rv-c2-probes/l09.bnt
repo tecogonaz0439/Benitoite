@@ -1,0 +1,16 @@
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function lt(a: Integer, b: Integer{v | a < v}) -> Unit
+  ()
+end function
+function pick(a: Integer, b: Integer) -> Integer{v | v = b}
+  return b
+end function
+function main() -> Unit
+  bind r <- block
+    bind k <- 5
+    pick(a: 0, b: k)
+  end block
+  needPositive(n: r)
+end function

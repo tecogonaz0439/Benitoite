@@ -1,4 +1,4 @@
-//! panic hook と panic 境界（設計書 02-09「panic 境界」）。
+//! panic hook と panic 境界（設計書 02-09「Panic boundary」）。
 //!
 //! 既定の hook は標準エラー出力に書くので、出力のバッファより先に診断の形式によらない文が出てしまう。
 //! 処理系の hook は何も書かず、panic したスレッドのスレッドローカルな記憶域に内容を記録する。
@@ -24,7 +24,7 @@ pub struct PanicReport {
 }
 
 thread_local! {
-    /// panic したスレッドの記録。panic 境界が取り出す（02-09「panic 境界」）。
+    /// panic したスレッドの記録。panic 境界が取り出す（02-09「Panic boundary」）。
     static LAST_PANIC: RefCell<Option<PanicReport>> = const { RefCell::new(None) };
 }
 
@@ -58,7 +58,7 @@ fn record(info: &PanicHookInfo<'_>) {
 }
 
 /// 処理系の panic hook を設定する。標準エラー出力に何も書かず、panic したスレッドのスレッドローカルな記憶域に記録する。
-/// 処理系を使うプログラム（CLI）が、起動の直後、スレッドを作る前に一度だけ呼ぶ（02-09「panic 境界」）。
+/// 処理系を使うプログラム（CLI）が、起動の直後、スレッドを作る前に一度だけ呼ぶ（02-09「Panic boundary」）。
 pub fn install_hook() {
     std::panic::set_hook(Box::new(record));
 }

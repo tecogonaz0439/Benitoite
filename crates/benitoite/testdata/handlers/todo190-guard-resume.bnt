@@ -1,4 +1,4 @@
-// spec: 01-06 エフェクトの宣言とハンドラの型付け（初回リリース版）
+// spec: 01-06 Typing effect declarations and handlers (first release)
 // 関門: CLI がガードから外側の継続を再開する式を E0509 と補助 guard で拒否し、終了状態 2 を返す。
 // 構文解析の表だけでは CLI の診断と終了状態の接続を確かめられない。専用の差し込み口は不要。
 effect Flip

@@ -1,4 +1,4 @@
-//! テストで差し替える部品（設計書 07-03「順序を与えるスケジューラと仮想の時間（初回リリース版）」）: 次に進めるタスクを選ぶ部品、時計、作業用のスレッドの仕事の実行。
+//! テストで差し替える部品（設計書 07-03「Ordered scheduler and virtual time (first release)」）: 次に進めるタスクを選ぶ部品、時計、作業用のスレッドの仕事の実行。
 
 use std::collections::VecDeque;
 use std::fmt::Debug;
@@ -43,7 +43,7 @@ pub enum IdleWake {
     Interrupted,
     /// テスト用の実装で、筋書きが尽きた（テストの誤り。VM は `Stop::Internal` にする）
     ScriptExhausted,
-    /// 待ちの失敗が続いた。待ち続けず処理系の不具合として止める（設計書 02-09「IO 実行器」）。
+    /// 待ちの失敗が続いた。待ち続けず処理系の不具合として止める（設計書 02-09「IO executor」）。
     Failed(String),
 }
 
@@ -95,7 +95,7 @@ impl RuntimeParts {
     }
 }
 
-/// OS の UTC 時計と、実行の開始からの単調な時計（設計書 02-09「実行ごとの状態」）。
+/// OS の UTC 時計と、実行の開始からの単調な時計（設計書 02-09「Per-run state」）。
 #[derive(Debug)]
 pub struct RealClock {
     started: std::time::Instant,
@@ -139,7 +139,7 @@ impl Clock for RealClock {
 }
 
 // 仕事は列から所有権ごと取り出し、ロックの外で実行する。言語の値を持たない
-// WorkerJob と Completion だけをスレッドへ渡す（設計書 02-09「IO 実行器」）。
+// WorkerJob と Completion だけをスレッドへ渡す（設計書 02-09「IO executor」）。
 use std::sync::{Arc, Condvar, Mutex, mpsc};
 use std::time::{Duration, Instant};
 
@@ -209,7 +209,7 @@ impl WorkerExec for ThreadWorkers {
         let mut queue = self.shared.queue.lock().unwrap_or_else(|e| e.into_inner());
         queue.jobs.push_back(job);
         // まだ列を取り出していない空きスレッドも数える。連続して submit しても
-        // 必要な本数だけ作る（設計書 02-09「IO 実行器」）。
+        // 必要な本数だけ作る（設計書 02-09「IO executor」）。
         if queue.jobs.len() > queue.threads.saturating_sub(queue.busy)
             && queue.threads < MAX_WORKERS
         {
@@ -222,7 +222,7 @@ impl WorkerExec for ThreadWorkers {
             {
                 Ok(handle) => {
                     queue.threads = queue.threads.saturating_add(1);
-                    // 実行の終わりは仕事を待たない。JoinHandle を捨てて切り離す（設計書 02-09「リソースの追跡」）。
+                    // 実行の終わりは仕事を待たない。JoinHandle を捨てて切り離す（設計書 02-09「Resource tracking」）。
                     drop(handle);
                 }
                 Err(error) if queue.threads == 0 => {
@@ -301,7 +301,7 @@ fn worker_loop(shared: Arc<SharedWork>, sender: mpsc::Sender<Completion>, wakeup
             queue.busy = queue.busy.saturating_sub(1);
         }
         // 受け取り側がなくなったときは SendError とともに returned を破棄し、OS の資源を閉じる
-        // （設計書 02-09「リソースの追跡」）。
+        // （設計書 02-09「Resource tracking」）。
         drop(sender.send(completion));
         wakeup.wake();
     }
@@ -315,7 +315,7 @@ impl Drop for ThreadWorkers {
             std::mem::take(&mut queue.jobs)
         };
         self.shared.available.notify_all();
-        // 未開始の仕事も実行せず捨てる。資源の破棄は列のロックの外で行う（設計書 02-09「リソースの追跡」）。
+        // 未開始の仕事も実行せず捨てる。資源の破棄は列のロックの外で行う（設計書 02-09「Resource tracking」）。
         drop(jobs);
     }
 }
@@ -323,7 +323,7 @@ impl Drop for ThreadWorkers {
 #[cfg(test)]
 mod tests;
 
-/// テスト用のハンドラ表が返すネットワークの失敗（設計書 07-03「HTTP のテスト（初回リリース版）」）。
+/// テスト用のハンドラ表が返すネットワークの失敗（設計書 07-03「HTTP testing (first release)」）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum NetworkFault {
     HostNotFound,

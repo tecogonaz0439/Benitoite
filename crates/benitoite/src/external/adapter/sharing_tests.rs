@@ -27,6 +27,7 @@ use wasmtime::{
 
 fn spec(source: &[u8], id: u32, export: &str, result: P) -> Arc<ExternalSpec> {
     Arc::new(ExternalSpec {
+        result_check: None,
         adapter: None,
         id,
         function: format!("declaration-{id}"),

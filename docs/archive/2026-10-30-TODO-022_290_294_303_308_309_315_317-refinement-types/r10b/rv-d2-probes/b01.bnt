@@ -1,0 +1,16 @@
+import Benitoite.Unofficial.IO.Console
+record Span
+  low: Integer
+  high: Integer{h | low <= h}
+end record
+function need(x: Integer{v | 0 <= v}) -> Unit uses Console.Write
+  Console.writeLine("need got ${x}")
+end function
+function mk(a: Integer, b: Integer) -> Span
+  return Span(low: a, high: b)
+end function
+function main() -> Unit uses Console.Write
+  bind s <- Span(low: 1, high: 5)
+  bind t <- Span(..s, low: 10)
+  need(x: Span.high(t) - Span.low(t))
+end function

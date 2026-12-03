@@ -1,0 +1,337 @@
+[
+  {
+    "key": {
+      "group": "entry-acceptance",
+      "input": "list-at-bare",
+      "kind": "program",
+      "name": null
+    },
+    "rust": {
+      "status": "accepted",
+      "code": null,
+      "location": null
+    },
+    "lean": {
+      "status": "accepted"
+    },
+    "comparison": "matched"
+  },
+  {
+    "key": {
+      "group": "entry-acceptance",
+      "input": "list-at-paren-head",
+      "kind": "program",
+      "name": null
+    },
+    "rust": {
+      "status": "rejected",
+      "code": "E0474",
+      "location": {
+        "start": 60,
+        "end": 61
+      }
+    },
+    "lean": {
+      "status": "rejected",
+      "counterpart": "list-at-bare",
+      "reason": "type or certificate check failed",
+      "path": [
+        0,
+        0,
+        1
+      ]
+    },
+    "comparison": "expectedRejection"
+  },
+  {
+    "key": {
+      "group": "entry-acceptance",
+      "input": "list-at-nested",
+      "kind": "program",
+      "name": null
+    },
+    "rust": {
+      "status": "rejected",
+      "code": "E0474",
+      "location": {
+        "start": 66,
+        "end": 67
+      }
+    },
+    "lean": {
+      "status": "rejected",
+      "counterpart": "list-at-bare",
+      "reason": "type or certificate check failed",
+      "path": [
+        0,
+        0,
+        1
+      ]
+    },
+    "comparison": "expectedRejection"
+  },
+  {
+    "key": {
+      "group": "entry-acceptance",
+      "input": "list-at-indirect",
+      "kind": "program",
+      "name": null
+    },
+    "rust": {
+      "status": "rejected",
+      "code": "E0474",
+      "location": {
+        "start": 71,
+        "end": 72
+      }
+    },
+    "lean": {
+      "status": "rejected",
+      "counterpart": "list-at-bare",
+      "reason": "type or certificate check failed",
+      "path": [
+        0,
+        0,
+        1
+      ]
+    },
+    "comparison": "expectedRejection"
+  },
+  {
+    "key": {
+      "group": "entry-acceptance",
+      "input": "list-at-outside",
+      "kind": "program",
+      "name": null
+    },
+    "rust": {
+      "status": "rejected",
+      "code": "E0474",
+      "location": {
+        "start": 58,
+        "end": 59
+      }
+    },
+    "lean": {
+      "status": "rejected",
+      "counterpart": "list-at-bare",
+      "reason": "type or certificate check failed",
+      "path": [
+        0,
+        0,
+        1
+      ]
+    },
+    "comparison": "expectedRejection"
+  },
+  {
+    "key": {
+      "group": "entry-acceptance",
+      "input": "argument-bare",
+      "kind": "program",
+      "name": null
+    },
+    "rust": {
+      "status": "accepted",
+      "code": null,
+      "location": null
+    },
+    "lean": {
+      "status": "accepted"
+    },
+    "comparison": "matched"
+  },
+  {
+    "key": {
+      "group": "entry-acceptance",
+      "input": "argument-paren",
+      "kind": "program",
+      "name": null
+    },
+    "rust": {
+      "status": "accepted",
+      "code": null,
+      "location": null
+    },
+    "lean": {
+      "status": "accepted"
+    },
+    "comparison": "matched"
+  },
+  {
+    "key": {
+      "group": "entry-acceptance",
+      "input": "argument-paren-bad",
+      "kind": "program",
+      "name": null
+    },
+    "rust": {
+      "status": "rejected",
+      "code": "E0474",
+      "location": {
+        "start": 126,
+        "end": 127
+      }
+    },
+    "lean": {
+      "status": "rejected",
+      "counterpart": "argument-paren",
+      "reason": "type or certificate check failed",
+      "path": [
+        0,
+        1,
+        1
+      ]
+    },
+    "comparison": "expectedRejection"
+  },
+  {
+    "key": {
+      "group": "entry-acceptance",
+      "input": "length-paren-head",
+      "kind": "program",
+      "name": null
+    },
+    "rust": {
+      "status": "rejected",
+      "code": "E0474",
+      "location": {
+        "start": 145,
+        "end": 146
+      }
+    },
+    "lean": {
+      "status": "rejected",
+      "counterpart": "length-paren-head-counterpart",
+      "reason": "type or certificate check failed",
+      "path": [
+        0,
+        1,
+        1
+      ]
+    },
+    "comparison": "expectedRejection"
+  },
+  {
+    "key": {
+      "group": "entry-acceptance",
+      "input": "contravariant-paren-head",
+      "kind": "program",
+      "name": null
+    },
+    "rust": {
+      "status": "rejected",
+      "code": "E0474",
+      "location": {
+        "start": 225,
+        "end": 226
+      }
+    },
+    "lean": {
+      "status": "rejected",
+      "counterpart": "contravariant-paren-head-counterpart",
+      "reason": "type or certificate check failed",
+      "path": [
+        0,
+        2,
+        1
+      ]
+    },
+    "comparison": "expectedRejection"
+  },
+  {
+    "key": {
+      "group": "entry-acceptance",
+      "input": "contravariant-value",
+      "kind": "program",
+      "name": null
+    },
+    "rust": {
+      "status": "accepted",
+      "code": null,
+      "location": null
+    },
+    "lean": {
+      "status": "accepted"
+    },
+    "comparison": "matched"
+  },
+  {
+    "key": {
+      "group": "entry-acceptance",
+      "input": "mixed-lambda-refined",
+      "kind": "program",
+      "name": null
+    },
+    "rust": {
+      "status": "accepted",
+      "code": null,
+      "location": null
+    },
+    "lean": {
+      "status": "accepted"
+    },
+    "comparison": "matched"
+  },
+  {
+    "key": {
+      "group": "entry-acceptance",
+      "input": "mixed-lambda-plain",
+      "kind": "program",
+      "name": null
+    },
+    "rust": {
+      "status": "rejected",
+      "code": "E0474",
+      "location": {
+        "start": 289,
+        "end": 290
+      }
+    },
+    "lean": {
+      "status": "rejected",
+      "counterpart": "mixed-lambda-plain-counterpart",
+      "reason": "type or certificate check failed",
+      "path": [
+        0,
+        3,
+        1
+      ]
+    },
+    "comparison": "expectedRejection"
+  },
+  {
+    "key": {
+      "group": "entry-acceptance",
+      "input": "contravariant-paren-head-counterpart",
+      "kind": "program",
+      "name": null
+    },
+    "rust": {
+      "status": "accepted",
+      "code": null,
+      "location": null
+    },
+    "lean": {
+      "status": "accepted"
+    },
+    "comparison": "matched"
+  },
+  {
+    "key": {
+      "group": "entry-acceptance",
+      "input": "length-lower-bound",
+      "kind": "program",
+      "name": null
+    },
+    "rust": {
+      "status": "accepted",
+      "code": null,
+      "location": null
+    },
+    "lean": {
+      "status": "accepted"
+    },
+    "comparison": "matched"
+  }
+]

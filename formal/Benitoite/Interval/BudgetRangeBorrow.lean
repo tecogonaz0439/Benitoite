@@ -4,7 +4,7 @@ import Benitoite.Interval.RangeBorrowed
 /-! # Range の固定個数の借用読出し
 
 元の容器を一位置ずつ読み、可変長の一時Listへ変換しない。
-（設計書 01-12「区間解析の予算付きの式とフロー」）。
+（設計書 01-12「Budgeted expressions and flow for interval analysis」）。
 -/
 namespace Benitoite.Interval.BudgetScan
 open Benitoite.Surface Benitoite.Release Budget

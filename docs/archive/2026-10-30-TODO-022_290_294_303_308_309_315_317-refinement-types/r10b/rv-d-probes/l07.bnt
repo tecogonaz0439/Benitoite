@@ -1,0 +1,10 @@
+function hof(f: function(x: Integer) -> Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function f() -> Unit
+  bind h <- lambda(x) x end lambda
+  hof(f: h)
+end function
+function main() -> Unit
+  ()
+end function

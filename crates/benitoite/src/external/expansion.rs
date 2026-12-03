@@ -1,4 +1,4 @@
-//! 境界の型を具体化し、照合とエフェクトの検査で同じ欄と予算を辿る（設計書 03-10「型の対応」）。
+//! 境界の型を具体化し、照合とエフェクトの検査で同じ欄と予算を辿る（設計書 03-10「Type correspondence」）。
 
 use crate::base::BindingId;
 use crate::resolve::ResolveOutput;
@@ -146,6 +146,8 @@ pub(crate) fn walk<'a, E>(
                 .chain([&f.ret])
                 .map(|ty| concrete.child(ty))
                 .collect(),
+            // 外部 ABI の表現は基と同じであり、述語には型が無いので辿るのは基だけでよい。
+            Ty::Refined(r) => vec![concrete.child(r.base())],
             Ty::Param(_) | Ty::Rigid { .. } => Vec::new(),
         };
         pending.push(Pending::Leave(
@@ -225,6 +227,11 @@ fn check_dependencies(
                     Ty::App(_, args) => args,
                     Ty::Fn(f) => {
                         work.extend(f.params.iter().chain([&f.ret]).map(Work::Type));
+                        continue;
+                    }
+                    // 述語に型は無いので、依存は基の型から集める。
+                    Ty::Refined(r) => {
+                        work.push(Work::Type(r.base()));
                         continue;
                     }
                     Ty::Param(_) | Ty::Rigid { .. } => continue,

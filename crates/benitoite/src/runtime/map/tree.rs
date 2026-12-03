@@ -1,4 +1,4 @@
-//! 不変の二分木の分割と連結（設計書 03-06「Map と Set（初回リリース版）」）。
+//! 不変の二分木の分割と連結（設計書 03-06「Map and Set (first release)」）。
 //! すべての走査は積み重ねで行い、回転で作るノードの局所の平衡と要素数を確かめる。
 
 use super::{Stop, Value, ValueCtx, compare_keys};
@@ -103,7 +103,7 @@ impl TreeKind {
         Ok(result)
     }
     // 重み size + 1 の原型の条件で回転する。一重の判定は厳密な < とする
-    // （設計書 02-08「値の表現」。Hirai・Yamamoto 2011（JFP 21(3)）の 3.4 節の原型の条件）。
+    // （設計書 02-08「Value representation」。Hirai・Yamamoto 2011（JFP 21(3)）の 3.4 節の原型の条件）。
     fn balance<'e>(
         self,
         ctx: &ValueCtx<'e>,
@@ -142,7 +142,7 @@ impl TreeKind {
     // 重い側の内側を下り、帰りに Γ の判定で回転する。Hirai・Yamamoto 2011 の付属の
     // Coq のスクリプト Balance.v の join と同じ形で、join_balanced（Δ = 3、Γ = 2）が
     // その平衡を示す。一方が空のとき Coq は insert を呼ぶ点が違う
-    // （設計書 02-08「値の表現」）。
+    // （設計書 02-08「Value representation」）。
     fn join<'e>(
         self,
         ctx: &ValueCtx<'e>,
@@ -339,7 +339,7 @@ impl TreeKind {
         }
         Ok((left, found, right))
     }
-    // 中央の組を親にして後順で組む。各組を一度だけ読み、並べ替えない（設計書 02-07「定数表」）。
+    // 中央の組を親にして後順で組む。各組を一度だけ読み、並べ替えない（設計書 02-07「Constant table」）。
     pub(super) fn build_sorted<'e>(
         self,
         ctx: &ValueCtx<'e>,
@@ -433,7 +433,7 @@ pub(super) enum Operation {
     Difference,
 }
 
-// 分割と join で道筋だけを写す（設計書 03-06「Map と Set（初回リリース版）」の計算量）。
+// 分割と join で道筋だけを写す（設計書 03-06「Map and Set (first release)」の計算量）。
 // Blelloch・Ferizovic・Sun 2016（arXiv v4）の図 1 と違い、各段で小さい木を軸にし、
 // Γ の判定で回転する join を使うため、論文の計算量の定理をそのまま当てはめない。
 pub(super) fn combine<'e>(

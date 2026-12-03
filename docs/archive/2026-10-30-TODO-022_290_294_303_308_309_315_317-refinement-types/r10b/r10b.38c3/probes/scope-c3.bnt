@@ -1,0 +1,10 @@
+function idT[T](a: T) -> T
+ return a
+end function
+function build(k: Integer) -> Boolean
+ bind x <- lazy (k + 3) end lazy
+ return Lazy.force(x) = 5
+end function
+function main() -> Unit
+ ()
+end function

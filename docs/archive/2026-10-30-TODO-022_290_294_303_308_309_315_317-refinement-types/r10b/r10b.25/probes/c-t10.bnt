@@ -1,0 +1,10 @@
+function wrap[T](x: T) -> Result[T, String]
+  return Result.Ok(x)
+end function
+function f() -> Result[Unit, String]
+  bind n: Integer{v | 0 < v} <- try wrap(x: 5) or return
+  return Result.Ok(())
+end function
+function main() -> Unit
+  ()
+end function

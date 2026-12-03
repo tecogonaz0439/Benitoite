@@ -1,0 +1,9 @@
+record R
+  a: Integer{v | 0 < v and v < 10}
+end record
+function f(x: Integer{v | 0 < v}) -> R
+  return R(a: x)
+end function
+function main() -> Unit
+  ()
+end function

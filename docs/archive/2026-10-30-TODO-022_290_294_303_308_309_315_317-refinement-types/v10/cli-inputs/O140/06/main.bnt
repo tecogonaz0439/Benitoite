@@ -1,0 +1,6 @@
+function probe(xs: List[Integer{v | 0 <= v}], g: function(value: Integer{v | 0 <= v}) -> Integer) -> List[Integer]
+  return List.map(xs: xs, f: g)
+end function
+function main() -> Unit
+  ()
+end function

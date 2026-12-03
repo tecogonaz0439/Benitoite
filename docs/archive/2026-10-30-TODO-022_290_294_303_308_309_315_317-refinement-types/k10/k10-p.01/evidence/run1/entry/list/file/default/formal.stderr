@@ -1,0 +1,9 @@
+error[E0416]: the value of this expression is not used
+  --> docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10-p.01/inputs/list/file/default/main.bnt:2:3
+   |
+ 2 |   1
+   |   ^ this has type `Integer`, not `Unit`
+   |
+   = help: write `return` to return this value from the function
+
+error: could not check docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10-p.01/inputs/list/file/default/main.bnt due to 1 previous error

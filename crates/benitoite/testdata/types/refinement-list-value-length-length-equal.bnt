@@ -1,0 +1,8 @@
+function needOne[T](acc: List[T]{a | List.length(a) = 1}) -> Unit
+  return ()
+end function
+function probe[U](seed: U) -> Unit
+  return needOne(acc: [seed])
+end function
+function main() -> Unit
+end function

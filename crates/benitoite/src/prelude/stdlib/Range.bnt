@@ -9,7 +9,7 @@
 //! function rangeExample() -> Unit uses Assert.Check
 //!   match Range.checkInteger(minimum: 1, maximum: 10, value: 10) with
 //!     case Result.Ok(value) ->
-//!       Assert.equal(actual: Range.minimum(value), expected: 1)
+//!       Assert.equal(actual: Range.minimum(checked: value), expected: 1)
 //!       Assert.equal(actual: Range.maximum(value), expected: 10)
 //!       Assert.equal(actual: Range.value(value), expected: 10)
 //!     case Result.Error(_) -> Assert.fail("inclusive bound did not match")
@@ -44,7 +44,7 @@
 //! E0340
 //! ```
 //!
-//! Checked lengths and indices retain their original immutable list. In particular, get takes only a checked index; a different list must be checked again. Reference elements remain shared.
+//! Checked lengths and indices retain their original immutable list. The get function takes only a checked index; getFrom accepts another list whose length equals that of the retained list. Reference elements remain shared.
 //! When the element type supports equality, = compares every stored field structurally, including the original list: minimum/maximum/length/values for CheckedLength and values/index/element for CheckedIndex. Assert failure output shows these internal field names and values; it does not make their automatic accessors public. These wrappers do not implement Trait.Show.
 //! When the element type is a key type, both wrappers are key types and can be Map keys or Set elements. Keys compare lexicographically in stored field declaration order: minimum, maximum, length, values for CheckedLength; values, index, element for CheckedIndex. Map.keys and Set.toList return ascending key order.
 //!
@@ -66,13 +66,14 @@
 //! ```
 
 import Benitoite.Trait
+import Benitoite.Unofficial.Refinement
 
 /// An Integer together with the inclusive bounds it satisfies. Use checkInteger and the public projections.
 @opaque
 public record CheckedInteger
   minimum: Integer
   maximum: Integer
-  value: Integer
+  value: Integer{v | minimum <= v and v <= maximum}
 end record
 
 /// InvalidBounds takes priority over OutOfRange. Failures retain the original inputs.
@@ -83,24 +84,34 @@ end data
 
 /// Checks minimum <= value <= maximum, rejecting reversed bounds first. Constant invalid inputs still return Result.Error. No upper-bound addition is used.
 public function checkInteger(minimum: Integer, maximum: Integer, value: Integer) -> Result[CheckedInteger, RangeError]
-  return if minimum > maximum then Result.Error(RangeError.InvalidBounds(minimum, maximum))
-  else if value < minimum or value > maximum then Result.Error(RangeError.OutOfRange(minimum, maximum, value))
-  else Result.Ok(CheckedInteger(minimum: minimum, maximum: maximum, value: value)) end if
+  return if minimum > maximum then
+    Result.Error(RangeError.InvalidBounds(minimum, maximum))
+  else if value < minimum then
+    Result.Error(RangeError.OutOfRange(minimum, maximum, value))
+  else if value > maximum then
+    Result.Error(RangeError.OutOfRange(minimum, maximum, value))
+  else
+    bind checked: Result[CheckedInteger, Refinement.CheckError] <- Refinement.check(value: CheckedInteger(minimum: minimum, maximum: maximum, value: value))
+    match checked with
+      case Result.Ok(c) -> Result.Ok(c)
+      case Result.Error(_) -> Result.Error(RangeError.OutOfRange(minimum, maximum, value))
+    end match
+  end if
 end function
 
 /// Returns the inclusive lower bound retained by the check.
-public function minimum(value: CheckedInteger) -> Integer
-  return CheckedInteger.minimum(value)
+public function minimum(checked: CheckedInteger) -> Integer{r | r = CheckedInteger.minimum(checked)}
+  return CheckedInteger.minimum(checked)
 end function
 
 /// Returns the inclusive upper bound retained by the check.
-public function maximum(value: CheckedInteger) -> Integer
-  return CheckedInteger.maximum(value)
+public function maximum(checked: CheckedInteger) -> Integer{r | r = CheckedInteger.maximum(checked)}
+  return CheckedInteger.maximum(checked)
 end function
 
 /// Returns the checked Integer. Call checkInteger again to check it against different bounds.
-public function value(value: CheckedInteger) -> Integer
-  return CheckedInteger.value(value)
+public function value(checked: CheckedInteger) -> Integer{r | r = CheckedInteger.value(checked)}
+  return CheckedInteger.value(checked)
 end function
 
 implement Trait.Show[RangeError]
@@ -118,7 +129,7 @@ public record CheckedLength[T]
   minimum: Integer
   maximum: Integer
   length: Integer
-  values: List[T]
+  values: List[T]{xs | length = List.length(xs) and minimum <= length and length <= maximum}
 end record
 
 /// InvalidBounds takes priority over OutOfRange. Failures retain only bounds and the actual length, never the list.
@@ -129,39 +140,51 @@ end data
 
 /// Checks the element count. A negative minimum or reversed bounds is rejected before comparing the length. Constant invalid inputs still return Result.Error.
 public function checkLength[T](minimum: Integer, maximum: Integer, values: List[T]) -> Result[CheckedLength[T], LengthError]
-  if minimum < 0 or maximum < minimum then
-    return Result.Error(LengthError.InvalidBounds(minimum, maximum))
+  return if minimum < 0 then
+    Result.Error(LengthError.InvalidBounds(minimum, maximum))
+  else if maximum < minimum then
+    Result.Error(LengthError.InvalidBounds(minimum, maximum))
+  else
+    bind length <- List.length(values)
+    if length < minimum then
+      Result.Error(LengthError.OutOfRange(minimum, maximum, length))
+    else if maximum < length then
+      Result.Error(LengthError.OutOfRange(minimum, maximum, length))
+    else
+      bind checked: Result[CheckedLength[T], Refinement.CheckError] <- Refinement.check(value: CheckedLength(minimum: minimum, maximum: maximum, length: length, values: values))
+      match checked with
+        case Result.Ok(c) -> Result.Ok(c)
+        case Result.Error(_) -> Result.Error(LengthError.OutOfRange(minimum, maximum, length))
+      end match
+    end if
   end if
-  bind length <- List.length(values)
-  return if length < minimum or maximum < length then Result.Error(LengthError.OutOfRange(minimum, maximum, length))
-  else Result.Ok(CheckedLength(minimum: minimum, maximum: maximum, length: length, values: values)) end if
 end function
 
 /// Returns the inclusive minimum length retained by the check.
-public function lengthMinimum[T](value: CheckedLength[T]) -> Integer
-  return CheckedLength.minimum(value)
+public function lengthMinimum[T](checked: CheckedLength[T]) -> Integer{r | r = CheckedLength.minimum(checked)}
+  return CheckedLength.minimum(checked)
 end function
 
 /// Returns the inclusive maximum length retained by the check.
-public function lengthMaximum[T](value: CheckedLength[T]) -> Integer
-  return CheckedLength.maximum(value)
+public function lengthMaximum[T](checked: CheckedLength[T]) -> Integer{r | r = CheckedLength.maximum(checked)}
+  return CheckedLength.maximum(checked)
 end function
 
 /// Returns the element count at the successful check.
-public function checkedLength[T](value: CheckedLength[T]) -> Integer
-  return CheckedLength.length(value)
+public function checkedLength[T](checked: CheckedLength[T]) -> Integer{r | r = CheckedLength.length(checked) and r = List.length(CheckedLength.values(checked)) and CheckedLength.minimum(checked) <= r and r <= CheckedLength.maximum(checked)}
+  return CheckedLength.length(checked)
 end function
 
 /// Returns the original immutable list. Its elements, including Reference values, remain shared.
-public function lengthValues[T](value: CheckedLength[T]) -> List[T]
-  return CheckedLength.values(value)
+public function lengthValues[T](checked: CheckedLength[T]) -> List[T]{r | List.length(r) = CheckedLength.length(checked) and CheckedLength.minimum(checked) <= List.length(r) and List.length(r) <= CheckedLength.maximum(checked)}
+  return CheckedLength.values(checked)
 end function
 
 /// A list, its checked zero-based index and the element found there. This wrapper retains the original list.
 @opaque
 public record CheckedIndex[T]
   values: List[T]
-  index: Integer
+  index: Integer{i | 0 <= i and i < List.length(values)}
   element: T
 end record
 
@@ -172,25 +195,46 @@ end data
 
 /// Checks the zero-based index and retains its successful element. Both negative and too-large indices return OutOfBounds, including constant inputs.
 public function checkIndex[T](index: Integer, values: List[T]) -> Result[CheckedIndex[T], IndexError]
-  return match List.get(xs: values, i: index) with
-    case Option.None -> Result.Error(IndexError.OutOfBounds(index, List.length(values)))
-    case Option.Some(element) -> Result.Ok(CheckedIndex(values: values, index: index, element: element))
-  end match
+  bind length <- List.length(values)
+  return if index < 0 then
+    Result.Error(IndexError.OutOfBounds(index, length))
+  else if index < length then
+    bind found <- List.get(xs: values, i: index)
+    match found with
+      case Option.None -> Result.Error(IndexError.OutOfBounds(index, length))
+      case Option.Some(element) ->
+        bind checked: Result[CheckedIndex[T], Refinement.CheckError] <- Refinement.check(value: CheckedIndex(values: values, index: index, element: element))
+        match checked with
+          case Result.Ok(c) -> Result.Ok(c)
+          case Result.Error(_) -> Result.Error(IndexError.OutOfBounds(index, length))
+        end match
+    end match
+  else
+    Result.Error(IndexError.OutOfBounds(index, length))
+  end if
 end function
 
 /// Returns the zero-based index retained by the check.
-public function indexValue[T](value: CheckedIndex[T]) -> Integer
-  return CheckedIndex.index(value)
+public function indexValue[T](checked: CheckedIndex[T]) -> Integer{r | r = CheckedIndex.index(checked) and 0 <= r and r < List.length(CheckedIndex.values(checked))}
+  return CheckedIndex.index(checked)
 end function
 
 /// Returns the original immutable list retained by the check.
-public function indexValues[T](value: CheckedIndex[T]) -> List[T]
-  return CheckedIndex.values(value)
+public function indexValues[T](checked: CheckedIndex[T]) -> List[T]{r | List.length(r) = List.length(CheckedIndex.values(checked))}
+  return CheckedIndex.values(checked)
 end function
 
-/// Returns the element found during construction. A different list requires a new checkIndex call.
-public function get[T](value: CheckedIndex[T]) -> T
-  return CheckedIndex.element(value)
+/// Returns the element found during construction in the original list.
+public function get[T](checked: CheckedIndex[T]) -> T
+  return CheckedIndex.element(checked)
+end function
+
+@builtin("List.getFront")
+function getFront[T](xs: List[T], index: Integer) -> T
+
+/// Returns the element at the checked index from a list of the same length.
+public function getFrom[T, U](checked: CheckedIndex[T], ys: List[U]{v | List.length(v) = List.length(CheckedIndex.values(checked))}) -> U
+  return getFront(xs: ys, index: CheckedIndex.index(checked))
 end function
 
 implement Trait.Show[LengthError]

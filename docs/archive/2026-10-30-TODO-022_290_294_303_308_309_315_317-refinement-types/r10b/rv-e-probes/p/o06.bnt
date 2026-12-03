@@ -1,0 +1,22 @@
+import Benitoite.Unofficial.IO.Console
+function need(n: Integer{v | 0 < v}) -> Unit uses Console.Write
+  Console.writeLine("need got ${n}")
+end function
+data Color
+  Red
+  Green
+  Blue
+end data
+data Shape
+  Circle(Integer)
+  Square(Integer)
+end data
+function f(s: Shape{v | Shape.isCircle(v)}) -> Unit uses Console.Write
+  match s with
+    case Shape.Circle(r), Shape.Square(r) -> ()
+    case _ -> need(n: -1)
+  end match
+end function
+function main() -> Unit uses Console.Write
+  ()
+end function

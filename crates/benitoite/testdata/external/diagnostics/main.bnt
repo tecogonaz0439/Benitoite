@@ -1,5 +1,5 @@
-// spec: 01-02 属性（初回リリース版）
-// spec: 01-02 外部の関数の宣言
+// spec: 01-02 Attributes (first release)
+// spec: 01-02 External function declarations
 @external("wasm", "wasm/../x.wasm", "add")
 function malformed(a: Integer, b: Integer) -> Integer
 @external("wasm", "wasm/x.wasm", "add")

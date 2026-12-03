@@ -1,0 +1,11 @@
+function need(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function f(x: Integer{v | 0 < v}) -> Unit
+  match x with
+    case n -> need(n: n)
+  end match
+end function
+function main() -> Unit
+  ()
+end function

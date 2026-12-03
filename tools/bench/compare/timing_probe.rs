@@ -1,4 +1,4 @@
-//! 共通比較器の観測。段の公開境界と各版自身の変換を使う（設計書 07-02「測る項目」）。
+//! 共通比較器の観測。段の公開境界と各版自身の変換を使う（設計書 07-02「Metrics」）。
 use benitoite::*;
 use ir::core_ir::*;
 use runtime::heap::HeapConfig;
@@ -131,6 +131,10 @@ fn irenv(n: usize) -> Result<serde_json::Value, Box<dyn Error>> {
         impls: vec![],
         consts: vec![],
         ops: vec![],
+        // 発行を持つ効果の欄を持つ版だけで初期化する。欄の有無は build.py が各版の
+        // archive の `Program` の宣言から判定し、旧版の構築を変えない。
+        #[cfg(benitoite_issuer_effects)]
+        issuer_effects: vec![],
         adts: Default::default(),
         traits: Default::default(),
         schemes: Default::default(),
@@ -141,7 +145,7 @@ fn irenv(n: usize) -> Result<serde_json::Value, Box<dyn Error>> {
         body_count: 0,
     };
     // 検査器は本体と宣言の型を照合する。入力の宣言型も計時の前に用意する
-    // （設計書 02-06「コア IR の検査器」）。両版で同じ前提を満たす。
+    // （設計書 02-06「Core IR checker」）。両版で同じ前提を満たす。
     p.schemes.insert(
         BindingId(0),
         types::Scheme {

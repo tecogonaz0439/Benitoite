@@ -1,9 +1,9 @@
-//! 字句の位置ごとの役割の表（設計書 06-03「入力表現」「字句の間の空白」「字下げ」「空の行」）。
+//! 字句の位置ごとの役割の表（設計書 06-03「Input representation」「Inter-token spacing」「Indentation」「Blank lines」）。
 //! 字下げと空白の規則に要る構文の情報（開き・区切り・閉じの字句、並びの要素、呼び出しの括弧、単項の `-`）は
 //! 字句の列だけでは決まらないので、AST を辿って字句ごとに決める。
 
 /// 行の最初の字句の前の空の行を除く二つの理由。中身が空の構文の閉じでは両方が当てはまる
-/// （設計書 06-03「空の行」）。どちらも当てはまらなければ、書き手の空の行を一つまで保つ。
+/// （設計書 06-03「Blank lines」）。どちらも当てはまらなければ、書き手の空の行を一つまで保つ。
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub struct BlankBefore {
     /// 構文の中身の最初の行・属性と宣言の間。前のコードの行との間の空の行を、
@@ -26,7 +26,7 @@ pub struct TokenRole {
     pub inner_level: Option<u32>,
 }
 
-/// トップレベルの宣言の種類（06-03「空の行」の、宣言の間の空の行の規則）。
+/// トップレベルの宣言の種類（06-03「Blank lines」の、宣言の間の空の行の規則）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum TopKind {
     Import,
@@ -60,7 +60,7 @@ use crate::syntax::ast::LambdaEnding;
 use crate::syntax::ast::Module;
 use crate::syntax::token::Token;
 
-/// 検証で字句番号に直す前のラムダの範囲（06-03「整形後の検証」）。
+/// 検証で字句番号に直す前のラムダの範囲（06-03「Post-format verification」）。
 #[derive(Clone, Copy)]
 pub(super) struct LambdaSpans {
     pub span: Span,
@@ -79,7 +79,7 @@ pub(super) fn lambda_spans(module: &Module, tokens: &[Token]) -> Vec<LambdaSpans
 /// `text` はソースのバイト列で、複数行の文字列の字句の行を数えるために読む。
 pub fn build_roles(module: &Module, tokens: &[Token], text: &[u8]) -> RoleTable {
     // 複数行の文字列の字句は、字句の span がそのまま行をまたぐので、行の最初の字句は改行の印の
-    // 直後の字句として決まる（設計書 06-03「入力表現」）。`text` は行を数え直すためには読まない。
+    // 直後の字句として決まる（設計書 06-03「Input representation」）。`text` は行を数え直すためには読まない。
     let _ = text;
     let mut walker = walk::Walker::new(tokens);
     walker.module(module);

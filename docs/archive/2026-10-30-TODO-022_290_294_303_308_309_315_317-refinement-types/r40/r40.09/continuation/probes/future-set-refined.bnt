@@ -1,0 +1,11 @@
+import Benitoite.Reference
+function sample(xs: Set[Integer]) -> Set[Integer]{r | Set.size(r) <= Set.size(xs)}
+  return xs
+end function
+function use(xs: Set[Integer]) -> Unit uses State
+  bind r <- Reference.new(value: sample(xs: xs))
+  Reference.set(reference: r, value: Set.empty())
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,16 @@
+type Pos = Integer{v | 0 < v}
+data PB
+    PB(Pos)
+end data
+function f() -> PB
+  return PB.PB(0)
+end function
+record PR
+  n: Pos
+end record
+function g() -> PR
+  return PR(n: 0)
+end function
+function main() -> Unit
+  ()
+end function

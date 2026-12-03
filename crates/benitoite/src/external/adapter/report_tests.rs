@@ -37,6 +37,7 @@ fn table(guest: &str) -> ExternalTable {
         params: vec![],
         route: ExternalRoute::Dynamic,
         result: Some(P::U32),
+        result_check: None,
         adapter: None,
     };
     spec.adapter = prepare(

@@ -1,11 +1,12 @@
 //! 先頭の部分の置き場所と、宣言した言語の版を検査する
-//! （設計書 01-03「依存の記述と `package.bnt`」、06-09「設定ファイルの検査」）。
+//! （設計書 01-03「Dependency declarations and `package.bnt`」、06-09「Settings file checking」）。
 
 use crate::diag::{DiagBuilder, DiagCode, Diagnostic, Help};
 use crate::syntax::ast::{HeaderBlock, HeaderItem, LanguageDecl, Module};
+use crate::syntax::header::LIMIT_FIELDS;
 use crate::syntax::version::{Version, parse_version};
 
-use super::{ModuleFs, ModuleKind, hash, text};
+use super::{EntryForm, ModuleFs, ModuleKind, hash, settings, text};
 
 /// ディレクトリの照合と入口の除外で共有する設定ファイルの名前。
 pub(crate) const CONFIG_NAME: &str = "package.bnt";
@@ -206,12 +207,26 @@ const BREAKING_CHANGES: &[BreakingChange] = &[
         summary: text::SCOPED_EFFECT_OPERATIONS_CHANGE,
         help: text::SCOPED_EFFECT_OPERATIONS_HELP,
     },
+    BreakingChange {
+        version: Version(0, 0, 14),
+        summary: text::REFINEMENT_RELEASE_CHANGE,
+        help: text::REFINEMENT_RELEASE_MIGRATION,
+    },
 ];
 
 pub(crate) use crate::syntax::header::keyword;
 
 /// 根として読む場合と依存として読む場合で、設定ファイルの規則を共有する。
 pub(crate) fn check_header(module: &Module, kind: ModuleKind) -> Vec<Diagnostic> {
+    check_header_at(module, kind, false)
+}
+
+/// 単体とプロジェクトで、入口に書ける先頭の項目を分ける。
+pub(super) fn check_entry_header(module: &Module, form: EntryForm) -> Vec<Diagnostic> {
+    check_header_at(module, ModuleKind::Entry, form == EntryForm::SingleFile)
+}
+
+fn check_header_at(module: &Module, kind: ModuleKind, single_file_entry: bool) -> Vec<Diagnostic> {
     let mut diagnostics = Vec::new();
     let Some(current) = parse_version(env!("CARGO_PKG_VERSION")) else {
         diagnostics.push(super::internal_error(format!(
@@ -222,7 +237,36 @@ pub(crate) fn check_header(module: &Module, kind: ModuleKind) -> Vec<Diagnostic>
     };
     for item in &module.header {
         let (name, span) = keyword(item);
-        if matches!(kind, ModuleKind::User | ModuleKind::Package) {
+        match item {
+            HeaderItem::Dependency(block) => {
+                check_misplaced_limit_fields(block, text::DEPENDENCY_BLOCK, kind, &mut diagnostics);
+            }
+            HeaderItem::Package(block) => {
+                check_misplaced_limit_fields(block, text::PACKAGE_BLOCK, kind, &mut diagnostics);
+            }
+            HeaderItem::Language(_) | HeaderItem::Limits(_) => {}
+        }
+        if single_file_entry && matches!(item, HeaderItem::Dependency(_)) {
+            diagnostics.push(
+                DiagBuilder::new(DiagCode::E0932)
+                    .primary(span)
+                    .help("project")
+                    .build(),
+            );
+        } else if let HeaderItem::Limits(block) = item {
+            if let Some(role) = settings::ConfigRole::of_kind(kind) {
+                for field in &block.fields {
+                    diagnostics.extend(settings::unknown_limit_field(field, role));
+                }
+            } else {
+                let place = if kind == ModuleKind::Entry {
+                    text::STARTING_FILE
+                } else {
+                    text::IMPORTED_MODULE
+                };
+                diagnostics.push(misplaced_limit(name, place, span).build());
+            }
+        } else if matches!(kind, ModuleKind::User | ModuleKind::Package) {
             diagnostics.push(
                 DiagBuilder::new(if matches!(item, HeaderItem::Package(_)) {
                     DiagCode::E0910
@@ -259,7 +303,7 @@ pub(crate) fn check_header(module: &Module, kind: ModuleKind) -> Vec<Diagnostic>
         }
         if let Some(block) = module.header.iter().find_map(|item| match item {
             HeaderItem::Package(block) => Some(block),
-            HeaderItem::Language(_) | HeaderItem::Dependency(_) => None,
+            HeaderItem::Language(_) | HeaderItem::Dependency(_) | HeaderItem::Limits(_) => None,
         }) {
             if !module
                 .header
@@ -287,6 +331,34 @@ pub(crate) fn check_header(module: &Module, kind: ModuleKind) -> Vec<Diagnostic>
         }
     }
     diagnostics
+}
+
+fn misplaced_limit(item: &str, place: &str, span: crate::base::Span) -> DiagBuilder {
+    DiagBuilder::new(DiagCode::E0931)
+        .arg("item", item)
+        .arg("place", place)
+        .primary(span)
+}
+
+fn check_misplaced_limit_fields(
+    block: &HeaderBlock,
+    place: &str,
+    kind: ModuleKind,
+    diagnostics: &mut Vec<Diagnostic>,
+) {
+    for field in &block.fields {
+        let name = field.name.text.as_str();
+        if LIMIT_FIELDS.contains(&name) {
+            let mut diagnostic = misplaced_limit(name, place, field.name.span);
+            // 移す先で使えない欄に移動を案内しない（設計書 02-10「Suggestions」）。
+            if settings::ConfigRole::of_kind(kind)
+                .is_some_and(|role| role.allowed_fields().contains(&name))
+            {
+                diagnostic = diagnostic.help("limits");
+            }
+            diagnostics.push(diagnostic.build());
+        }
+    }
 }
 
 /// 同じ種類の設定を入口と設定ファイルの両方に書いた位置を示す。
@@ -337,7 +409,7 @@ fn check_language(
         .primary(decl.version.span)
         .build();
     // 各変更の引数を共有すると最後の文で上書きされるため、主文の構築後に項目を加える
-    // （設計書 02-10「診断の内部の表現」、06-09「設定ファイルの検査」）。
+    // （設計書 02-10「Internal representation of diagnostics」、06-09「Settings file checking」）。
     for change in applicable {
         diagnostic.notes.push(crate::diag::codes::fill_template(
             text::LANGUAGE_CHANGE,
@@ -513,7 +585,7 @@ mod tests {
         }
 
         // 本番の変更表を使い、提供版の変更前後で案内の適用境界を確かめる。
-        // 現在版より後の変更は出さない（設計書 06-09「設定ファイルの検査」）。
+        // 現在版より後の変更は出さない（設計書 06-09「Settings file checking」）。
         let notes = [
             notes[0],
             notes[1],
@@ -524,6 +596,7 @@ mod tests {
             "0.0.11: derive uses inventory 3 and generator 3.1.0; try-actions uses inventory and manifest 2; package effect records now recognize prelude Log and file-level declarations",
             "0.0.12: each WASM Store limits live component handles to 100,000; excess allocation stops with R0906",
             "0.0.13: scoped operations were added to File.Read, File.Write, and Http.Connect; handlers that cover only their earlier operations, such as a handler with only an Http.send clause, are partial and leave the effect unhandled",
+            "0.0.14: file targets do not read adjacent package.bnt and reject dependency declarations; ScopeError adds At; ten Range functions rename their parameter from value to checked; NonEmptyList is a refinement of List and can no longer be a type class implementation target",
         ];
         let helps = [
             helps[0],
@@ -535,9 +608,11 @@ mod tests {
             "recheck old derive records with a fresh preview that verifies source bodies and hashes, apply with its reviewed manifest hash, then check; regenerate and review old try-actions manifests; review Log records and package update effect additions and removals; update language declarations and dependency hashes after reviewing the source; see the 0.0.11 section of CHANGELOG.md",
             "review WASM guests and drop component handles they no longer need, including across stateful calls; review local interval warnings under --deny-warnings, inspection intervalAnalysis fields, and JSON/Property derive targets with file-level uses; update language declarations to the current version and dependency hashes after reviewing the source; see the 0.0.12 section of CHANGELOG.md",
             "the File.Read effect declares 13 operations, File.Write 16, and Http.Connect send and sendIn; a handler without every operation of an effect leaves that effect in the effect contract",
+            "pass the project directory to run, check, or test when using settings or dependencies; add a ScopeError.At arm to matches that covered only the six earlier constructors; keep the absolute Path APIs for absolute paths and use the At APIs with explicit bases for relative paths; change value: to checked: in affected named Range calls and update corresponding function type parameter names; where the expected function type requires a parameter named value, wrap affected Range functions in a lambda with an annotated value parameter or a helper function with that parameter name; implement user-defined type classes for List instead of NonEmptyList and handle non-emptiness separately; annotate NonEmptyList types in invariant positions such as Reference and Set; replace partial applications of Property.integer that fix one bound, even in a pipe, with a lambda with an annotated parameter; rewrite host patterns naming only IPv4-mapped IPv6 addresses in IPv4 form to avoid W0405 under --deny-warnings; review source and dependencies, then update language declarations to the current version and run benitoite package update to recompute dependency hashes; see the 0.0.14 section of CHANGELOG.md",
         ];
         let change_versions = [
             "0.0.5", "0.0.6", "0.0.7", "0.0.8", "0.0.9", "0.0.10", "0.0.11", "0.0.12", "0.0.13",
+            "0.0.14",
         ];
         for (current_text, current, end) in [
             ("0.0.6", Version(0, 0, 6), 2),
@@ -548,6 +623,7 @@ mod tests {
             ("0.0.11", Version(0, 0, 11), 7),
             ("0.0.12", Version(0, 0, 12), 8),
             ("0.0.13", Version(0, 0, 13), 9),
+            ("0.0.14", Version(0, 0, 14), 10),
         ] {
             for (version, first) in [
                 ("0.0.0", 0),
@@ -562,6 +638,8 @@ mod tests {
                 ("0.0.11", 7),
                 ("0.0.12", 8),
                 ("0.0.13", 9),
+                ("0.0.14", 10),
+                ("99.0.0", 10),
             ] {
                 let (out, _) = parse_source(&format!("language \"{version}\""), SourceKind::User);
                 let HeaderItem::Language(decl) = &out.module.header[0] else {

@@ -1,0 +1,601 @@
+[
+  {
+    "id": "O124/s8-negative-outside",
+    "line": 99,
+    "expectation": "新しい入力の期待（候補の実行の前に固定）。拒否。先頭エラーは `E0447`。主位置は `main.bnt` の `128s8`（[50,55)）。 01-04「Integer」の直接の単項マイナスだけを例外とする規則。同じ幅の受理例の最小値と比較する。",
+    "failures": [
+      {
+        "check": "終了状態",
+        "actual": 2
+      }
+    ]
+  },
+  {
+    "id": "O124/s16-negative-outside",
+    "line": 100,
+    "expectation": "新しい入力の期待（候補の実行の前に固定）。拒否。先頭エラーは `E0447`。主位置は `main.bnt` の `32768s16`（[51,59)）。 01-04「Integer」の直接の単項マイナスだけを例外とする規則。同じ幅の受理例の最小値と比較する。",
+    "failures": [
+      {
+        "check": "終了状態",
+        "actual": 2
+      }
+    ]
+  },
+  {
+    "id": "O124/s32-negative-outside",
+    "line": 101,
+    "expectation": "新しい入力の期待（候補の実行の前に固定）。拒否。先頭エラーは `E0447`。主位置は `main.bnt` の `2147483648s32`（[51,64)）。 01-04「Integer」の直接の単項マイナスだけを例外とする規則。同じ幅の受理例の最小値と比較する。",
+    "failures": [
+      {
+        "check": "終了状態",
+        "actual": 2
+      }
+    ]
+  },
+  {
+    "id": "O124/s64-negative-outside",
+    "line": 102,
+    "expectation": "新しい入力の期待（候補の実行の前に固定）。拒否。先頭エラーは `E0408`。主位置は `main.bnt` の `9223372036854775808s64`（[51,73)）。 01-04「Integer」の直接の単項マイナスだけを例外とする規則。同じ幅の受理例の最小値と比較する。 [02-10「Internal representation of diagnostics」](../../design/02-impl/02-10-diagnostics.md#internal-representation-of-diagnostics) の規則では、括弧内の `s64` リテラルだけを指す。 実装の読み取り（[typeck/generate.rs](../../../crates/benitoite/src/typeck/generate.rs) の `unary` と `literal` による E0408 とその主位置）。",
+    "failures": [
+      {
+        "check": "終了状態",
+        "actual": 2
+      }
+    ]
+  },
+  {
+    "id": "O145/check-0",
+    "line": 375,
+    "expectation": "終了 2、型検査・実行なし。stdout の単一報告の status は usageError、stderr 空。診断のソース位置・型・効果・上限は対象外（引数で停止）。",
+    "failures": [
+      {
+        "check": "報告 status/complete",
+        "actual": [
+          "usageError",
+          false
+        ]
+      }
+    ]
+  },
+  {
+    "id": "O145/check-no",
+    "line": 376,
+    "expectation": "終了 2、型検査・実行なし。stdout の単一報告の status は usageError、stderr 空。診断のソース位置・型・効果・上限は対象外（引数で停止）。",
+    "failures": [
+      {
+        "check": "報告 status/complete",
+        "actual": [
+          "usageError",
+          false
+        ]
+      }
+    ]
+  },
+  {
+    "id": "O145/check-18446744073709551616",
+    "line": 377,
+    "expectation": "終了 2、型検査・実行なし。stdout の単一報告の status は usageError、stderr 空。診断のソース位置・型・効果・上限は対象外（引数で停止）。",
+    "failures": [
+      {
+        "check": "報告 status/complete",
+        "actual": [
+          "usageError",
+          false
+        ]
+      }
+    ]
+  },
+  {
+    "id": "O145/test-0",
+    "line": 385,
+    "expectation": "終了 2、型検査・実行なし。stdout の単一報告の status は usageError、stderr 空。診断のソース位置・型・効果・上限は対象外（引数で停止）。",
+    "failures": [
+      {
+        "check": "報告 status/complete",
+        "actual": [
+          "usageError",
+          false
+        ]
+      }
+    ]
+  },
+  {
+    "id": "O145/test-no",
+    "line": 386,
+    "expectation": "終了 2、型検査・実行なし。stdout の単一報告の status は usageError、stderr 空。診断のソース位置・型・効果・上限は対象外（引数で停止）。",
+    "failures": [
+      {
+        "check": "報告 status/complete",
+        "actual": [
+          "usageError",
+          false
+        ]
+      }
+    ]
+  },
+  {
+    "id": "O145/test-18446744073709551616",
+    "line": 387,
+    "expectation": "終了 2、型検査・実行なし。stdout の単一報告の status は usageError、stderr 空。診断のソース位置・型・効果・上限は対象外（引数で停止）。",
+    "failures": [
+      {
+        "check": "報告 status/complete",
+        "actual": [
+          "usageError",
+          false
+        ]
+      }
+    ]
+  },
+  {
+    "id": "O147/entry-and-dependencies",
+    "line": 408,
+    "expectation": "受理。入口 17,000・entryPackage、Dep 60,000・dependencyPackage、Other 100,000・default、fixed 9,000・function。main は Unit、純粋。",
+    "failures": [
+      {
+        "check": "入口 proofSteps.limit の入力設定と引数からの独立比較",
+        "actual": {
+          "source": "entryPackage",
+          "value": 17000
+        }
+      }
+    ]
+  },
+  {
+    "id": "O151/without-cli",
+    "line": 460,
+    "expectation": "受理。Dep は 60,000・dependencyPackage、Other は 100,000・default。入口は 40,000・entryPackage、入口の設定を依存へ伝播しない。main は Unit、純粋。",
+    "failures": [
+      {
+        "check": "入口 proofSteps.limit の入力設定と引数からの独立比較",
+        "actual": {
+          "source": "entryPackage",
+          "value": 40000
+        }
+      }
+    ]
+  },
+  {
+    "id": "O088/resource-check",
+    "line": 646,
+    "expectation": "受理。main は Unit、expanded は Console.Write と State。borrow/own の型位置は 01-12 と .09 で確認。",
+    "failures": [
+      {
+        "check": "入力宣言に対応する主関数 expanded",
+        "actual": {
+          "basis": "declaredUpperBound",
+          "bounds": [
+            {
+              "name": "Console.Write",
+              "scope": {
+                "kind": "all"
+              }
+            },
+            {
+              "name": "State",
+              "scope": {
+                "kind": "all"
+              }
+            }
+          ],
+          "expanded": [
+            "Console.Write",
+            "State"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "O091/refinement-ok",
+    "exception": "AttributeError(\"'int' object has no attribute 'get'\")"
+  },
+  {
+    "id": "O092/mixed",
+    "line": 689,
+    "expectation": "終了 2、stdout 空。使用法エラー an empty `--secrets=` cannot be combined with secret paths。型・効果・上限・ソース位置は対象外（引数の拒否）。",
+    "failures": [
+      {
+        "check": "実行前報告の有無",
+        "actual": null
+      }
+    ]
+  },
+  {
+    "id": "O097/detail",
+    "line": 765,
+    "expectation": "終了 0、stdout `dynamic-condition\\n`、stderr は実行前報告一行。型付き AtDetail の原入力・解決済みの値・起点・失敗の種類も assert。 main は Result[Unit, String]、宣言は Process.Environment と Console.Write。",
+    "failures": [
+      {
+        "check": "終了状態",
+        "actual": 1
+      },
+      {
+        "check": "stdout 全バイト",
+        "actual": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    ]
+  },
+  {
+    "id": "O101/unobserved-settings",
+    "line": 823,
+    "expectation": "終了 2、status checkError、版 2、例は二つとも complete false。各例の observedDiagnostics[0] は E0933。主位置は `Docs.bnt` の `dependency`（[27,37) と [144,154)）。準備エラーを期待静的エラーの成功に数えない。型・効果は未確定、版 2 では上限欄なし。",
+    "failures": [
+      {
+        "check": "診断主位置 {'op': 'position', 'start': 27, 'end': 37, 'file': 'Docs.bnt', 'code': 'E0933'}",
+        "actual": [
+          {
+            "code": "E0933",
+            "helps": [
+              {
+                "edits": [],
+                "message": "Declare the dependency in the original project entry or its settings, not only in the documentation example. This preparation error cannot satisfy a documentation example's expected static error."
+              }
+            ],
+            "kind": "check",
+            "message": "documentation example needs unobserved settings `./deps/words/package.bnt`",
+            "notes": [],
+            "primary": {
+              "end": {
+                "column": 21,
+                "line": 2,
+                "offset": 43
+              },
+              "file": "./Docs.bnt",
+              "label": "dependency not loaded by the original entry",
+              "start": {
+                "column": 16,
+                "line": 2,
+                "offset": 38
+              }
+            },
+            "secondary": [],
+            "severity": "error"
+          },
+          {
+            "code": "E0933",
+            "helps": [
+              {
+                "edits": [],
+                "message": "Declare the dependency in the original project entry or its settings, not only in the documentation example. This preparation error cannot satisfy a documentation example's expected static error."
+              }
+            ],
+            "kind": "check",
+            "message": "documentation example needs unobserved settings `./deps/words/package.bnt`",
+            "notes": [],
+            "primary": {
+              "end": {
+                "column": 21,
+                "line": 8,
+                "offset": 160
+              },
+              "file": "./Docs.bnt",
+              "label": "dependency not loaded by the original entry",
+              "start": {
+                "column": 16,
+                "line": 8,
+                "offset": 155
+              }
+            },
+            "secondary": [],
+            "severity": "error"
+          }
+        ]
+      },
+      {
+        "check": "診断主位置 {'op': 'position', 'start': 144, 'end': 154, 'file': 'Docs.bnt', 'code': 'E0933'}",
+        "actual": [
+          {
+            "code": "E0933",
+            "helps": [
+              {
+                "edits": [],
+                "message": "Declare the dependency in the original project entry or its settings, not only in the documentation example. This preparation error cannot satisfy a documentation example's expected static error."
+              }
+            ],
+            "kind": "check",
+            "message": "documentation example needs unobserved settings `./deps/words/package.bnt`",
+            "notes": [],
+            "primary": {
+              "end": {
+                "column": 21,
+                "line": 2,
+                "offset": 43
+              },
+              "file": "./Docs.bnt",
+              "label": "dependency not loaded by the original entry",
+              "start": {
+                "column": 16,
+                "line": 2,
+                "offset": 38
+              }
+            },
+            "secondary": [],
+            "severity": "error"
+          },
+          {
+            "code": "E0933",
+            "helps": [
+              {
+                "edits": [],
+                "message": "Declare the dependency in the original project entry or its settings, not only in the documentation example. This preparation error cannot satisfy a documentation example's expected static error."
+              }
+            ],
+            "kind": "check",
+            "message": "documentation example needs unobserved settings `./deps/words/package.bnt`",
+            "notes": [],
+            "primary": {
+              "end": {
+                "column": 21,
+                "line": 8,
+                "offset": 160
+              },
+              "file": "./Docs.bnt",
+              "label": "dependency not loaded by the original entry",
+              "start": {
+                "column": 16,
+                "line": 8,
+                "offset": 155
+              }
+            },
+            "secondary": [],
+            "severity": "error"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "O106/dependency-only",
+    "line": 872,
+    "expectation": "拒否 E0911 一件。主位置 `main.bnt` の `dependency`（[84,94)）、補助位置 `package.bnt` の `dependency`（[18,28)）。deps/textkit/package.bnt だけを依存設定として読む。Other は読まない。 型と効果は準備の診断のため対象外。",
+    "failures": [
+      {
+        "check": "診断主位置 {'op': 'position', 'start': 18, 'end': 28, 'file': 'package.bnt', 'code': 'E0911'}",
+        "actual": [
+          {
+            "code": "E0911",
+            "helps": [],
+            "kind": "check",
+            "message": "`dependency` is written both at the start of `./main.bnt` and in `package.bnt`",
+            "notes": [],
+            "primary": {
+              "end": {
+                "column": 11,
+                "line": 3,
+                "offset": 94
+              },
+              "file": "./main.bnt",
+              "label": "",
+              "start": {
+                "column": 1,
+                "line": 3,
+                "offset": 84
+              }
+            },
+            "secondary": [
+              {
+                "end": {
+                  "column": 11,
+                  "line": 2,
+                  "offset": 28
+                },
+                "file": "./package.bnt",
+                "label": "also written here",
+                "start": {
+                  "column": 1,
+                  "line": 2,
+                  "offset": 18
+                }
+              }
+            ],
+            "severity": "error"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "O106/language-only",
+    "line": 873,
+    "expectation": "拒否 E0911 一件。主位置 `main.bnt` の `language`（[84,92)）、補助位置 `package.bnt` の `language`（[0,8)）。deps/other/package.bnt も sources に含む。 型と効果は準備の診断のため対象外。",
+    "failures": [
+      {
+        "check": "診断主位置 {'op': 'position', 'start': 0, 'end': 8, 'file': 'package.bnt', 'code': 'E0911'}",
+        "actual": [
+          {
+            "code": "E0911",
+            "helps": [],
+            "kind": "check",
+            "message": "`language` is written both at the start of `./main.bnt` and in `package.bnt`",
+            "notes": [],
+            "primary": {
+              "end": {
+                "column": 9,
+                "line": 3,
+                "offset": 92
+              },
+              "file": "./main.bnt",
+              "label": "",
+              "start": {
+                "column": 1,
+                "line": 3,
+                "offset": 84
+              }
+            },
+            "secondary": [
+              {
+                "end": {
+                  "column": 9,
+                  "line": 1,
+                  "offset": 8
+                },
+                "file": "./package.bnt",
+                "label": "also written here",
+                "start": {
+                  "column": 1,
+                  "line": 1,
+                  "offset": 0
+                }
+              }
+            ],
+            "severity": "error"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "O115/file-check",
+    "line": 1051,
+    "expectation": "受理。main は Unit。expanded は File.Write, Http.Connect。bounds は File.Write の /backup と /data の tree、Http.Connect の v4 CIDR 192.168.1.0/24・ポート 443..445。 aggregateEffects と main.effects は一致。",
+    "failures": [
+      {
+        "check": "入力宣言に対応する主関数 expanded",
+        "actual": {
+          "basis": "declaredUpperBound",
+          "bounds": [
+            {
+              "name": "File.Write",
+              "scope": {
+                "kind": "pathTree",
+                "path": "/backup"
+              }
+            },
+            {
+              "name": "File.Write",
+              "scope": {
+                "kind": "pathTree",
+                "path": "/data"
+              }
+            },
+            {
+              "name": "Http.Connect",
+              "scope": {
+                "host": {
+                  "address": "192.168.1.0",
+                  "family": "v4",
+                  "kind": "cidr",
+                  "prefixLength": 24
+                },
+                "kind": "endpoint",
+                "ports": {
+                  "maximum": 445,
+                  "minimum": 443
+                }
+              }
+            }
+          ],
+          "expanded": [
+            "File.Write",
+            "Http.Connect"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "O164/implicit--root",
+    "line": 1179,
+    "expectation": "終了 2、stdout 空、stderr `error: unknown option `--root=.`\\nrun `benitoite --help` for usage\\n`。ソース位置・型・効果・上限は対象外（使用法の拒否）。",
+    "failures": [
+      {
+        "check": "stderr 全バイト",
+        "actual": {
+          "bytes": 66,
+          "sha256": "292a020f29e210d2ff1e36ee8c1138100531428a34444150c7c2486327431625"
+        }
+      }
+    ]
+  },
+  {
+    "id": "O164/run--root",
+    "line": 1180,
+    "expectation": "終了 2、stdout 空、stderr `error: unknown option `--root=.`\\nrun `benitoite --help` for usage\\n`。ソース位置・型・効果・上限は対象外（使用法の拒否）。",
+    "failures": [
+      {
+        "check": "stderr 全バイト",
+        "actual": {
+          "bytes": 66,
+          "sha256": "292a020f29e210d2ff1e36ee8c1138100531428a34444150c7c2486327431625"
+        }
+      }
+    ]
+  },
+  {
+    "id": "O164/implicit--project-root",
+    "line": 1181,
+    "expectation": "終了 2、stdout 空、stderr `error: unknown option `--project-root=.`\\nrun `benitoite --help` for usage\\n`。ソース位置・型・効果・上限は対象外（使用法の拒否）。",
+    "failures": [
+      {
+        "check": "stderr 全バイト",
+        "actual": {
+          "bytes": 74,
+          "sha256": "6cade08a83ccbc3c4aea1beab7be26e149d6039daf8dd93b99c70489a56f50be"
+        }
+      }
+    ]
+  },
+  {
+    "id": "O164/run--project-root",
+    "line": 1182,
+    "expectation": "終了 2、stdout 空、stderr `error: unknown option `--project-root=.`\\nrun `benitoite --help` for usage\\n`。ソース位置・型・効果・上限は対象外（使用法の拒否）。",
+    "failures": [
+      {
+        "check": "stderr 全バイト",
+        "actual": {
+          "bytes": 74,
+          "sha256": "6cade08a83ccbc3c4aea1beab7be26e149d6039daf8dd93b99c70489a56f50be"
+        }
+      }
+    ]
+  },
+  {
+    "id": "DET-L13/different-arity",
+    "line": 1394,
+    "expectation": "新しい入力の期待（候補の実行の前に固定）。拒否。先頭エラーは `E0402`。主位置は `main.bnt` の `g`（[185,186)）。 [R60.05「受理の変化」](../r60/r60.05/results.md#4-受理の変化) の 14 が符号の根拠である。[02-10「Internal representation of diagnostics」](../../design/02-impl/02-10-diagnostics.md#internal-representation-of-diagnostics) の規則では、期待する関数型と引数個数が違う関数値を与えた式を指す。 実装の読み取り（[typeck/solve.rs](../../../crates/benitoite/src/typeck/solve.rs) の `flow_inner` の引数個数の比較と `render_failure` の `primary(r.span)`）により、関数値を渡す式を主位置とする。",
+    "failures": [
+      {
+        "check": "終了状態",
+        "actual": 2
+      }
+    ]
+  },
+  {
+    "id": "DET-L14/refinement-syntax-s8-range-parameter-accepted",
+    "line": 1408,
+    "expectation": "終了 0。共通の検査報告。",
+    "failures": [
+      {
+        "check": "終了状態",
+        "actual": 2
+      }
+    ]
+  },
+  {
+    "id": "DET-L20/show",
+    "exception": "AttributeError(\"'list' object has no attribute 'get'\")"
+  },
+  {
+    "id": "DET-L24/unreachable-name",
+    "line": 1521,
+    "expectation": "拒否 E0301、`main.bnt` の `missing`（[99,106)）。網羅性の E0601/E0602 は加えない。",
+    "failures": [
+      {
+        "check": "診断 E0601",
+        "actual": [
+          "E0301"
+        ]
+      },
+      {
+        "check": "診断 E0602",
+        "actual": [
+          "E0301"
+        ]
+      }
+    ]
+  }
+]

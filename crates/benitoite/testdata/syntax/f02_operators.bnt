@@ -1,5 +1,5 @@
-// spec: 01-02 演算子の優先順位と結合性
-// spec: 01-01 改行による区切り
+// spec: 01-02 Operator precedence and associativity
+// spec: 01-01 Line breaks as separators
 function check(x: Integer) -> Boolean
   return not (x <> 0)
     or (x div 2 mod 2 = 0)

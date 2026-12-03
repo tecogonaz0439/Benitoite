@@ -1,5 +1,5 @@
 //! 番号付けの資源上限と取得済みの接頭辞
-//! （設計書 02-05「Scope の必須判定の入力」）。
+//! （設計書 02-05「Inputs for mandatory Scope checking」）。
 #![allow(clippy::unwrap_used, clippy::arithmetic_side_effects)]
 
 use super::*;

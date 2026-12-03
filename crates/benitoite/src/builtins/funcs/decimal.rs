@@ -1,4 +1,4 @@
-//! Decimal の丸めと変換（設計書 01-04「Decimal（初回リリース版）」「型の変換」）。
+//! Decimal の丸めと変換（設計書 01-04「Decimal (first release)」「Type conversions」）。
 
 use crate::base::Decimal;
 use crate::base::decimal::{DecimalError, DecimalRounding};
@@ -129,7 +129,7 @@ fn float_decimal(x: f64) -> Option<Decimal> {
         u32::try_from(scale).ok()?
     };
     // Float の最短表記を一度だけ丸める。指数を展開してから文字の桁を捨てることで、
-    // 96 bit に収まらない中間の仮数や二重丸めを避ける（設計書 01-04「型の変換」）。
+    // 96 bit に収まらない中間の仮数や二重丸めを避ける（設計書 01-04「Type conversions」）。
     let discarded = usize::try_from(scale.saturating_sub(28)).ok()?;
     let retained = digits.len().saturating_sub(discarded);
     let mut mantissa = if retained == 0 {

@@ -1,11 +1,14 @@
-//! `test` と `fmt` のコマンドラインの解釈（設計書 06-01「`test` のコマンドライン（初回リリース版）」
-//! 「`fmt` のコマンドライン（初回リリース版）」「オプション」）。
+//! `test` と `fmt` のコマンドラインの解釈（設計書 06-01「`test` command line (first release)」
+//! 「`fmt` command line (first release)」「Options」）。
 
+use std::num::NonZeroU64;
 use std::path::PathBuf;
 
 use crate::cli::DiagFormat;
+use crate::cli::registration::RegistrationOption;
+use crate::runtime::run::PathRegistrations;
 
-/// パスを受け取る補助のコマンド（設計書 06-01「サブコマンドの振る舞い」）。
+/// パスを受け取る補助のコマンド（設計書 06-01「Subcommand behavior」）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum PathTool {
     Test,
@@ -22,6 +25,14 @@ pub struct PathArgs {
     pub allow_effects: Option<crate::cli::EffectLimit>,
     /// `--max-call-stack` の値（バイト。`test` だけ）。指定がなければ `None`
     pub max_call_stack: Option<u64>,
+    /// 明示した上限の字面。バイト数が既定と同じ場合も保持する（`test` だけ）。
+    pub max_call_stack_text: Option<String>,
+    /// 明示した `--proof-steps` の検証済みの値（`test` だけ）。
+    pub proof_steps: Option<NonZeroU64>,
+    /// 実行時の起点に対する、字句を検証済みの登録（実行する `test` だけ）。
+    pub path_registrations: PathRegistrations,
+    /// 実行前の確認の形式。指定がなければ出力しない（実行する `test` だけ）。
+    pub preflight: Option<crate::cli::PreflightFormat>,
     /// `--deny-warnings`（`test` だけ）
     pub deny_warnings: bool,
     /// `--check`（`test` は非実行の検査、`fmt` は変更の有無の確認）
@@ -32,7 +43,7 @@ pub struct PathArgs {
     pub paths: Vec<PathBuf>,
 }
 
-/// 使い方の誤りの文（設計書 02-10「文言の言語」）。ほかの誤りの文は `cli::text` を使う。
+/// 使い方の誤りの文（設計書 02-10「Message language」）。ほかの誤りの文は `cli::text` を使う。
 pub mod text {
     /// 報告は非実行の検査でだけ受ける
     pub const REPORT_REQUIRES_CHECK: &str = "`--report=json` requires `test --check`";
@@ -64,6 +75,10 @@ pub fn parse_path_args(tool: PathTool, args: Vec<OsString>) -> Result<PathArgs, 
         report: None,
         allow_effects: None,
         max_call_stack: None,
+        max_call_stack_text: None,
+        proof_steps: None,
+        path_registrations: PathRegistrations::default(),
+        preflight: None,
         deny_warnings: false,
         check: false,
         doc: false,
@@ -72,7 +87,7 @@ pub fn parse_path_args(tool: PathTool, args: Vec<OsString>) -> Result<PathArgs, 
     let mut seen: Vec<String> = Vec::new();
     for arg in args {
         let value = arg.to_string_lossy().into_owned();
-        // `-` で始まる引数はすべてオプションとして読む（設計書 06-01「コマンドラインの形」）。
+        // `-` で始まる引数はすべてオプションとして読む（設計書 06-01「Command-line forms」）。
         if !value.starts_with('-') {
             parsed.paths.push(PathBuf::from(arg));
             continue;
@@ -92,7 +107,10 @@ pub fn parse_path_args(tool: PathTool, args: Vec<OsString>) -> Result<PathArgs, 
                         | "--doc"
                         | "--report"
                         | "--allow-effects"
-                ) {
+                        | "--proof-steps"
+                        | "--preflight"
+                ) || RegistrationOption::from_name(name).is_some()
+                {
                     text::OPTION_NOT_FOR_COMMAND
                         .replace("{name}", name)
                         .replace("{command}", "fmt")
@@ -122,19 +140,27 @@ pub fn parse_path_args(tool: PathTool, args: Vec<OsString>) -> Result<PathArgs, 
     Ok(parsed)
 }
 
-/// ディレクトリの下のすべての `.bnt` のファイルを、パスの辞書順に並べて返す（06-01「ディレクトリの指定（初回リリース版）」）。
+/// ディレクトリの下のすべての `.bnt` のファイルを、パスの辞書順に並べて返す（06-01「Specifying directories (first release)」）。
 /// シンボリックリンクは辿らず、返す並びにも含めない。読めないディレクトリがあれば、そのパスと理由を返す。
 pub fn bnt_files(dir: &Path) -> Result<Vec<PathBuf>, (PathBuf, std::io::Error)> {
-    collect_bnt_files(dir, false)
+    collect_bnt_files(dir, PathTool::Fmt).map(|files| files.paths)
+}
+
+pub(super) struct BntFiles {
+    pub(super) paths: Vec<PathBuf>,
+    pub(super) root_has_config: bool,
 }
 
 /// テストでは下位のパッケージと設定ファイルを除き、整形ではすべて集める。
 pub(super) fn collect_bnt_files(
     root: &Path,
-    skip_packages: bool,
-) -> Result<Vec<PathBuf>, (PathBuf, std::io::Error)> {
+    tool: PathTool,
+) -> Result<BntFiles, (PathBuf, std::io::Error)> {
     // 深いディレクトリでも Rust のスタックを増やさない（AGENTS.md「再帰の深さ」）。
-    let mut files = Vec::new();
+    let mut files = BntFiles {
+        paths: Vec::new(),
+        root_has_config: false,
+    };
     let mut pending = vec![root.to_path_buf()];
     while let Some(current) = pending.pop() {
         let entries = std::fs::read_dir(&current).map_err(|error| (current.clone(), error))?;
@@ -145,29 +171,34 @@ pub(super) fn collect_bnt_files(
             let path = entry.path();
             // リンクは辿らず集めない。設定の有無の判定にはリンクの項目も使う（設計書 06-01）。
             let kind = entry.file_type().map_err(|error| (path.clone(), error))?;
-            let config = entry.file_name() == crate::modules::package::CONFIG_NAME;
-            package |= config && !kind.is_dir();
+            let config =
+                tool == PathTool::Test && entry.file_name() == crate::modules::package::CONFIG_NAME;
+            if config && current == root {
+                // 入口側の設定ファイルは入口ではない。空の収集でも検査するため、名前の一致を残す
+                // （設計書 06-09「Settings file checking」「Handling of `test` and `fmt`」）。
+                files.root_has_config = true;
+            } else if config && !kind.is_dir() {
+                package = true;
+            }
             if kind.is_dir() {
                 children.push((path, true));
-            } else if kind.is_file()
-                && path.extension().is_some_and(|ext| ext == "bnt")
-                && !(skip_packages && config)
+            } else if kind.is_file() && path.extension().is_some_and(|ext| ext == "bnt") && !config
             {
                 children.push((path, false));
             }
         }
-        if skip_packages && current != root && package {
+        if package {
             continue;
         }
         for (path, is_dir) in children {
             if is_dir {
                 pending.push(path);
             } else {
-                files.push(path);
+                files.paths.push(path);
             }
         }
     }
-    files.sort();
+    files.paths.sort();
     Ok(files)
 }
 
@@ -198,6 +229,10 @@ fn parse_test_options(
         report: None,
         allow_effects: None,
         max_call_stack: None,
+        max_call_stack_text: None,
+        proof_steps: None,
+        path_registrations: PathRegistrations::default(),
+        preflight: None,
         deny_warnings: false,
         check: false,
         doc: false,
@@ -226,6 +261,12 @@ fn parse_test_options(
             report = Some(crate::cli::ReportFormat::Json);
         }
         let result = (|| {
+            if let Some(registration) = RegistrationOption::from_name(name) {
+                // `--check` が後ろにあっても、指定された登録を記録しておく
+                // （設計書 06-01「Options」）。
+                seen.insert(name.to_owned());
+                return registration.parse(&arg, &mut parsed.path_registrations);
+            }
             if !matches!(
                 name,
                 "--diagnostics"
@@ -235,6 +276,8 @@ fn parse_test_options(
                     | "--check"
                     | "--doc"
                     | "--allow-effects"
+                    | "--proof-steps"
+                    | "--preflight"
             ) && !(accept_wasm && crate::cli::WasmOptions::accepts(name))
             {
                 return Err(cli_text::UNKNOWN_OPTION.replace("{name}", &value));
@@ -249,14 +292,29 @@ fn parse_test_options(
                 ("--diagnostics", Some("text")) => parsed.diagnostics = DiagFormat::Text,
                 ("--diagnostics", Some("json")) => parsed.diagnostics = DiagFormat::Json,
                 ("--report", Some("json")) => parsed.report = Some(crate::cli::ReportFormat::Json),
-                ("--max-call-stack", Some(size)) if parse_size(size).is_some() => {
-                    parsed.max_call_stack = parse_size(size)
+                ("--preflight", setting) => {
+                    parsed.preflight = Some(crate::cli::preflight::parse(setting)?);
+                }
+                ("--proof-steps", setting) => {
+                    parsed.proof_steps = Some(crate::cli::parse_proof_steps_option(setting)?);
+                }
+                ("--max-call-stack", Some(size)) => {
+                    let bytes = parse_size(size).ok_or_else(|| {
+                        cli_text::BAD_VALUE
+                            .replace("{name}", name)
+                            .replace("{value}", size)
+                    })?;
+                    parsed.max_call_stack = Some(bytes);
+                    parsed.max_call_stack_text = Some(size.to_owned());
                 }
                 ("--deny-warnings", None) => parsed.deny_warnings = true,
                 ("--check", None) => parsed.check = true,
                 ("--doc", None) => parsed.doc = true,
                 ("--allow-effects", setting) => {
-                    let separate = separate.as_ref().map(|value| value.to_string_lossy());
+                    let separate = separate
+                        .as_ref()
+                        .filter(|value| crate::cli::is_separate_option_value(value))
+                        .map(|value| value.to_string_lossy());
                     let setting = setting
                         .or(separate.as_deref())
                         .ok_or_else(|| cli_text::MISSING_OPTION_VALUE.replace("{name}", name))?;
@@ -298,6 +356,16 @@ fn parse_test_options(
             detail.get_or_insert_with(|| {
                 text::OPTION_NOT_FOR_CHECK.replace("{name}", "--allow-effects")
             });
+        }
+        if seen.contains("--preflight") {
+            detail
+                .get_or_insert_with(|| text::OPTION_NOT_FOR_CHECK.replace("{name}", "--preflight"));
+        }
+        if let Some(name) = seen
+            .iter()
+            .find(|name| RegistrationOption::from_name(name).is_some())
+        {
+            detail.get_or_insert_with(|| text::OPTION_NOT_FOR_CHECK.replace("{name}", name));
         }
     }
     if parsed.paths.is_empty() {

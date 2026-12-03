@@ -1,0 +1,11 @@
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function f(x: Integer, y: Integer, g: function() -> Boolean{v | (v = false or 0 < y) and 0 < x}) -> Unit
+  if g() then
+    needPos(n: y)
+  end if
+end function
+function main() -> Unit
+  ()
+end function

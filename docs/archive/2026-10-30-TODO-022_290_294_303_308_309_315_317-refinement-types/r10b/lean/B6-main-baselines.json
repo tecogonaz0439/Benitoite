@@ -1,0 +1,239 @@
+{
+  "target": "WORKTREE",
+  "baselines": [
+    {
+      "base": "d9b7f1b47408de9facacb717a011ca811650aef9",
+      "same": [
+        {
+          "file": "formal/Benitoite/Release/Assumptions.lean",
+          "sha256": "e2eed4915abba8ed2ed3a2e35e2b1596b2a64234cad84b68abd5ea77da6b7bed"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/MainTheorems.lean",
+          "sha256": "8417f0bafe1a88f842c57c9aa51b14c523cec86b34f2054373fb6d9e1463b8de"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/MainStatements.lean",
+          "sha256": "875777b82c4d3bd789b30408a7e53440c1127c4c3b1bb3514f8a638673351ba8"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/ConstraintAssumptions.lean",
+          "sha256": "d898283e2cf57a076f56733fdf9124ca1a03f0f82e084bbab621dcbf9b892573"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/SubstitutionContracts.lean",
+          "sha256": "1a28fdc9e9255561feaec500cfc0c97332a8453cba60608b25b9eb7c04330212"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/StandardModelApplication.lean",
+          "sha256": "3f2eea5b5fe29024b46fe86b66f357f365334805246a31d52f381ba26ed702c1"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/Surface/Theorems.lean",
+          "sha256": "cc4b526aeb3a74f6c73641a5acccf46127bed2e7c4058a9ff9e1bb3bb706fa8f"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/Surface/CheckProgramSound.lean",
+          "sha256": "cc3a01c381cbc1f2beaebaed199e8c6e53b32c87f4d102c37ffa81b5d62a556b"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/Surface/CheckInput.lean",
+          "sha256": "6cd816e03c78c175a2259405676858e37358eeaaab71943d18a5663f3a5fadb9"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/Surface/CheckFormationBase.lean",
+          "sha256": "70d3c22c1f6520708e65f99bf6abc55e622a95da399bfb98be8e310d930cc0b3"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean",
+          "sha256": "b3b367f2147584fd9e71cfae5d8d3f10cc3aceeb4d8a9fd9c61cfc8a12abe39c"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/Surface/CheckTablesBase.lean",
+          "sha256": "d02099c98a0f2ef6899a32a22146e5a672e3d2ffe8ac77962aceee4c6dad3566"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/Surface/Check.lean",
+          "sha256": "bda46b28b3d6a6fd28aa2d02ce6b94e7d2ba21b1022e2f5d35d562a4689e14e8"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/Surface/Desugar.lean",
+          "sha256": "ad2bba82431781c5cc68fa31a9eac4d431568d6952fc6591d4a5def346282ca2"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/LinearSyntax.lean",
+          "sha256": "aa6baf97c4697d9e09a251307ed4bbd2be584644db31e480352224f9ab336c51"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/BuiltinResponse.lean",
+          "sha256": "43afb5137c3cbb1fa29e588ee46cf16385ebd94839f1a32c173298b351163f21"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/Typing.lean",
+          "sha256": "7f26fcd9df8e1de9b1b3925b4ee7061bca9fd2ada57d1fe34d46b27ea3ab16a6"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/ExternalResponse.lean",
+          "sha256": "cf14b937c8dbae77168fb4a9bd0db6b62c26c89c88212f79307b39e761188bff"
+        }
+      ],
+      "changed_files": []
+    },
+    {
+      "base": "e3bf81110aedd8634f6fea71429ee57a35012865",
+      "same": [
+        {
+          "file": "formal/Benitoite/Release/Assumptions.lean",
+          "sha256": "e2eed4915abba8ed2ed3a2e35e2b1596b2a64234cad84b68abd5ea77da6b7bed"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/MainTheorems.lean",
+          "sha256": "8417f0bafe1a88f842c57c9aa51b14c523cec86b34f2054373fb6d9e1463b8de"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/MainStatements.lean",
+          "sha256": "875777b82c4d3bd789b30408a7e53440c1127c4c3b1bb3514f8a638673351ba8"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/ConstraintAssumptions.lean",
+          "sha256": "d898283e2cf57a076f56733fdf9124ca1a03f0f82e084bbab621dcbf9b892573"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/SubstitutionContracts.lean",
+          "sha256": "1a28fdc9e9255561feaec500cfc0c97332a8453cba60608b25b9eb7c04330212"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/StandardModelApplication.lean",
+          "sha256": "3f2eea5b5fe29024b46fe86b66f357f365334805246a31d52f381ba26ed702c1"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/Surface/Theorems.lean",
+          "sha256": "cc4b526aeb3a74f6c73641a5acccf46127bed2e7c4058a9ff9e1bb3bb706fa8f"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/Surface/CheckProgramSound.lean",
+          "sha256": "cc3a01c381cbc1f2beaebaed199e8c6e53b32c87f4d102c37ffa81b5d62a556b"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/Surface/CheckInput.lean",
+          "sha256": "6cd816e03c78c175a2259405676858e37358eeaaab71943d18a5663f3a5fadb9"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/Surface/CheckFormationBase.lean",
+          "sha256": "70d3c22c1f6520708e65f99bf6abc55e622a95da399bfb98be8e310d930cc0b3"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean",
+          "sha256": "b3b367f2147584fd9e71cfae5d8d3f10cc3aceeb4d8a9fd9c61cfc8a12abe39c"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/Surface/CheckTablesBase.lean",
+          "sha256": "d02099c98a0f2ef6899a32a22146e5a672e3d2ffe8ac77962aceee4c6dad3566"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/Surface/Check.lean",
+          "sha256": "bda46b28b3d6a6fd28aa2d02ce6b94e7d2ba21b1022e2f5d35d562a4689e14e8"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/Surface/Desugar.lean",
+          "sha256": "ad2bba82431781c5cc68fa31a9eac4d431568d6952fc6591d4a5def346282ca2"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/LinearSyntax.lean",
+          "sha256": "aa6baf97c4697d9e09a251307ed4bbd2be584644db31e480352224f9ab336c51"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/BuiltinResponse.lean",
+          "sha256": "43afb5137c3cbb1fa29e588ee46cf16385ebd94839f1a32c173298b351163f21"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/Typing.lean",
+          "sha256": "7f26fcd9df8e1de9b1b3925b4ee7061bca9fd2ada57d1fe34d46b27ea3ab16a6"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/ExternalResponse.lean",
+          "sha256": "cf14b937c8dbae77168fb4a9bd0db6b62c26c89c88212f79307b39e761188bff"
+        }
+      ],
+      "changed_files": []
+    },
+    {
+      "base": "f5e4d25c221c827a027da09119278c3134962920",
+      "same": [
+        {
+          "file": "formal/Benitoite/Release/Assumptions.lean",
+          "sha256": "e2eed4915abba8ed2ed3a2e35e2b1596b2a64234cad84b68abd5ea77da6b7bed"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/MainTheorems.lean",
+          "sha256": "8417f0bafe1a88f842c57c9aa51b14c523cec86b34f2054373fb6d9e1463b8de"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/MainStatements.lean",
+          "sha256": "875777b82c4d3bd789b30408a7e53440c1127c4c3b1bb3514f8a638673351ba8"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/ConstraintAssumptions.lean",
+          "sha256": "d898283e2cf57a076f56733fdf9124ca1a03f0f82e084bbab621dcbf9b892573"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/SubstitutionContracts.lean",
+          "sha256": "1a28fdc9e9255561feaec500cfc0c97332a8453cba60608b25b9eb7c04330212"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/StandardModelApplication.lean",
+          "sha256": "3f2eea5b5fe29024b46fe86b66f357f365334805246a31d52f381ba26ed702c1"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/Surface/Theorems.lean",
+          "sha256": "cc4b526aeb3a74f6c73641a5acccf46127bed2e7c4058a9ff9e1bb3bb706fa8f"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/Surface/CheckProgramSound.lean",
+          "sha256": "cc3a01c381cbc1f2beaebaed199e8c6e53b32c87f4d102c37ffa81b5d62a556b"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/Surface/CheckInput.lean",
+          "sha256": "6cd816e03c78c175a2259405676858e37358eeaaab71943d18a5663f3a5fadb9"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/Surface/CheckFormationBase.lean",
+          "sha256": "70d3c22c1f6520708e65f99bf6abc55e622a95da399bfb98be8e310d930cc0b3"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean",
+          "sha256": "b3b367f2147584fd9e71cfae5d8d3f10cc3aceeb4d8a9fd9c61cfc8a12abe39c"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/Surface/CheckTablesBase.lean",
+          "sha256": "d02099c98a0f2ef6899a32a22146e5a672e3d2ffe8ac77962aceee4c6dad3566"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/Surface/Check.lean",
+          "sha256": "bda46b28b3d6a6fd28aa2d02ce6b94e7d2ba21b1022e2f5d35d562a4689e14e8"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/Surface/Desugar.lean",
+          "sha256": "ad2bba82431781c5cc68fa31a9eac4d431568d6952fc6591d4a5def346282ca2"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/LinearSyntax.lean",
+          "sha256": "aa6baf97c4697d9e09a251307ed4bbd2be584644db31e480352224f9ab336c51"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/BuiltinResponse.lean",
+          "sha256": "43afb5137c3cbb1fa29e588ee46cf16385ebd94839f1a32c173298b351163f21"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/Typing.lean",
+          "sha256": "7f26fcd9df8e1de9b1b3925b4ee7061bca9fd2ada57d1fe34d46b27ea3ab16a6"
+        },
+        {
+          "file": "formal/Benitoite/Release/Refinement/ExternalResponse.lean",
+          "sha256": "cf14b937c8dbae77168fb4a9bd0db6b62c26c89c88212f79307b39e761188bff"
+        }
+      ],
+      "changed_files": []
+    }
+  ]
+}

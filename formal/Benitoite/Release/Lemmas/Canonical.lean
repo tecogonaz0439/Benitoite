@@ -5,7 +5,7 @@ import Benitoite.Release.Lemmas.FailureCont
 # 閉じた値の形と、パターンの照合（契約名を持つコア）
 
 名前を含む型で、閉じた値の形とパターン照合の型付けを導く
-（設計書 01-12「型付け規則」）。
+（設計書 01-12「Typing rules」）。
 -/
 
 namespace Benitoite.Release

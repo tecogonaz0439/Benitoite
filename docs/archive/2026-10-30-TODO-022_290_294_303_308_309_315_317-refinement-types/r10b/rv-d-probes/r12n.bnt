@@ -1,0 +1,13 @@
+record F
+  n: Integer
+  g: function(x: Integer{v | n < v}) -> Unit
+end record
+function need(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function f() -> F
+  return F(n: -1, g: lambda(x: Integer{v | 0 < v}) need(n: x) end lambda)
+end function
+function main() -> Unit
+  ()
+end function

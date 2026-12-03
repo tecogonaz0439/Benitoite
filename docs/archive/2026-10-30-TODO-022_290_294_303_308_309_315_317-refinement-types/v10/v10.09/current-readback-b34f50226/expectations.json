@@ -1,0 +1,558 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "tree": "498a7086df56c14e50801f92925781d4a398b79f",
+  "run": "f-final-c3-20261202",
+  "plan_sha256": "ed3674a6c83cc282667a44a6746a51e4badfb997f78c2cf190b17360ae3bb17f",
+  "worker_decision_sha256": "e4946094b07a4ce16de725e6e4d39e2b304804e33d5ef16c25e88f58b595c676",
+  "retry_policy": "none",
+  "units": 149,
+  "comparison_parts": 139,
+  "machine_build_parts": 18,
+  "selected_parts": 157,
+  "surface_parts": 68,
+  "surface_inputs": {
+    "golden": 951,
+    "random": 1000
+  },
+  "named_final": {
+    "inputs": 1951,
+    "definitions": 74127,
+    "coverage": 22535
+  },
+  "surface_batch_counts": {
+    "golden": {
+      "matched": 1193,
+      "tailMatchNormalized": 0,
+      "outOfScope": 0,
+      "lazyRestriction": 0,
+      "mismatched": 0,
+      "preparationFailure": 0
+    },
+    "random": {
+      "matched": 50778,
+      "tailMatchNormalized": 0,
+      "outOfScope": 0,
+      "lazyRestriction": 0,
+      "mismatched": 0,
+      "preparationFailure": 0
+    }
+  },
+  "builds": [
+    {
+      "machine": "intelmacmini",
+      "id": "build-surfaceCheck-0000"
+    },
+    {
+      "machine": "intelmacmini",
+      "id": "build-surfaceCheckAll-0000"
+    },
+    {
+      "machine": "intelmacmini",
+      "id": "lean-build-0000"
+    },
+    {
+      "machine": "intelmacmini",
+      "id": "proof-rust-build-0000"
+    },
+    {
+      "machine": "m1macmini",
+      "id": "build-surfaceCheck-0000"
+    },
+    {
+      "machine": "m1macmini",
+      "id": "build-surfaceCheckAll-0000"
+    },
+    {
+      "machine": "m1macmini",
+      "id": "lean-build-0000"
+    },
+    {
+      "machine": "m1macmini",
+      "id": "proof-rust-build-0000"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "id": "build-builtinCheck-0000"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "id": "build-cli-0000"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "id": "build-coverageDiff-0000"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "id": "build-coverageProgramDiff-0000"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "id": "build-desugarDiff-0000"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "id": "build-intervalDiff-0000"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "id": "build-surfaceCheck-0000"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "id": "build-surfaceCheckAll-0000"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "id": "lean-build-0000"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "id": "proof-rust-build-0000"
+    }
+  ],
+  "wave_counts": [
+    {
+      "machine": "intelmacmini",
+      "wave": "main",
+      "parts": 9
+    },
+    {
+      "machine": "intelmacmini",
+      "wave": "pilot",
+      "parts": 1
+    },
+    {
+      "machine": "m1macmini",
+      "wave": "main",
+      "parts": 9
+    },
+    {
+      "machine": "m1macmini",
+      "wave": "pilot",
+      "parts": 1
+    },
+    {
+      "machine": "mpgz690edgew",
+      "wave": "final",
+      "parts": 1
+    },
+    {
+      "machine": "mpgz690edgew",
+      "wave": "parallel",
+      "parts": 100
+    },
+    {
+      "machine": "mpgz690edgew",
+      "wave": "pilot",
+      "parts": 1
+    },
+    {
+      "machine": "mpgz690edgew",
+      "wave": "serial",
+      "parts": 17
+    }
+  ],
+  "candidate_sources": [
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/checks.md",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "blob_sha1": "ef7e81859144599d34beaf9b05def7fdba887a90",
+      "bytes": 77672,
+      "sha256": "1b7243fec05fb1cd256515f26c58b5ddf9c22d40db26629c6000bc9ccec0b829",
+      "anchors": [
+        {
+          "text": "## F-FINAL",
+          "line": 53
+        },
+        {
+          "text": "### 最後に照合",
+          "line": 82
+        },
+        {
+          "text": "| O084 |",
+          "line": 204
+        },
+        {
+          "text": "| O086 |",
+          "line": 206
+        },
+        {
+          "text": "| O157 |",
+          "line": 240
+        }
+      ]
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/detail.md",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "blob_sha1": "515ea2d6eb5ca47f61c32982056bd275ce811ec6",
+      "bytes": 29294,
+      "sha256": "8ddb82860465a503382b611ba54fac7c921a48f2aa11846cffea8540ea317788",
+      "anchors": [
+        {
+          "text": "| O157 |",
+          "line": 72
+        }
+      ]
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/run.sh",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "blob_sha1": "3555915a2d40dabd4a91cd7cf2a8ffcd5bdc16d8",
+      "bytes": 13742,
+      "sha256": "82336c02195c26259103fa7fc2602795aaa1cf860f134ab81b0968aea1f05f7d",
+      "anchors": [
+        {
+          "text": "    close)",
+          "line": 31
+        },
+        {
+          "text": "    close)",
+          "line": 195
+        },
+        {
+          "text": "    report)",
+          "line": 225
+        },
+        {
+          "text": "    s10-capture)",
+          "line": 231
+        },
+        {
+          "text": "    s10-audit)",
+          "line": 234
+        },
+        {
+          "text": "    local-controls)",
+          "line": 241
+        }
+      ]
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/draft.py",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "blob_sha1": "fc21eb6052fe7162c732d80ca3cd6871b74b491a",
+      "bytes": 18310,
+      "sha256": "cc5ca228defc334764a79747db4f67519947c95a0ca87f08f88244342830a8c3",
+      "anchors": [
+        {
+          "symbol": "roster",
+          "line": 86,
+          "end_line": 102
+        },
+        {
+          "symbol": "assignments",
+          "line": 259,
+          "end_line": 280
+        },
+        {
+          "symbol": "build_pairs",
+          "line": 283,
+          "end_line": 294
+        }
+      ]
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/readback.py",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "blob_sha1": "2200b833e2c6f60cc385565396eab4e1132db9ce",
+      "bytes": 47165,
+      "sha256": "97e2bdc00000bdcc7e40193e44b3bb0de90ea5d47f4960ee077486998220426b",
+      "anchors": [
+        {
+          "symbol": "sources",
+          "line": 188,
+          "end_line": 214
+        },
+        {
+          "symbol": "checked_exclusions",
+          "line": 263,
+          "end_line": 268
+        },
+        {
+          "symbol": "interval_check",
+          "line": 370,
+          "end_line": 406
+        },
+        {
+          "symbol": "named_counts",
+          "line": 424,
+          "end_line": 437
+        },
+        {
+          "symbol": "attempt_history",
+          "line": 440,
+          "end_line": 463
+        },
+        {
+          "symbol": "above",
+          "line": 473,
+          "end_line": 488
+        },
+        {
+          "symbol": "summarize",
+          "line": 491,
+          "end_line": 753
+        }
+      ]
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/observe.py",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "blob_sha1": "ca50f321b9c9b40ce6b50942663c5828c5ee2451",
+      "bytes": 6373,
+      "sha256": "f0edcf9ec42c994ee3081787c9d82c99337b43e4ae03f62245c015c7d6f0d0fc"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/retry.py",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "blob_sha1": "a1962e5fe653faf8c851ef4e7621c5b4245d1da5",
+      "bytes": 15310,
+      "sha256": "b7c79f9ccfd02d24ec3e550ea5cbef0aad75d4d3df90e1d67bf8d82c9e476efd"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/controls.py",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "blob_sha1": "47f06f93c7e99f3964ab1ea3504e1063a7d76068",
+      "bytes": 8140,
+      "sha256": "6dfc3d95fe93e41d83eb430bebf6f5553d7c950d2b83f8d6816238d3cf11c7ff",
+      "anchors": [
+        {
+          "symbol": "expected",
+          "line": 22,
+          "end_line": 28
+        },
+        {
+          "symbol": "check_cli",
+          "line": 31,
+          "end_line": 44
+        },
+        {
+          "symbol": "check_exchange",
+          "line": 58,
+          "end_line": 84
+        },
+        {
+          "symbol": "constants",
+          "line": 109,
+          "end_line": 141
+        },
+        {
+          "symbol": "hand_written",
+          "line": 144,
+          "end_line": 148
+        }
+      ]
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/s10.py",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "blob_sha1": "60479fb0b128e52f1a43609d47373ad7b8b3512d",
+      "bytes": 46810,
+      "sha256": "b422e8d90e5d4d5eabf6f50351e790d99d5e0ab56badd27f3f44269499a5e93a",
+      "anchors": [
+        {
+          "symbol": "capture",
+          "line": 91,
+          "end_line": 110
+        },
+        {
+          "symbol": "proof_runs",
+          "line": 378,
+          "end_line": 449
+        },
+        {
+          "symbol": "verify_plan",
+          "line": 452,
+          "end_line": 526
+        },
+        {
+          "symbol": "check_whole_budget",
+          "line": 549,
+          "end_line": 620
+        },
+        {
+          "symbol": "population",
+          "line": 623,
+          "end_line": 632
+        },
+        {
+          "symbol": "audit",
+          "line": 635,
+          "end_line": 817
+        }
+      ]
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/inventory.rs",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "blob_sha1": "fb5f13dc1e3842a153652ec1c907d0cb580772da",
+      "bytes": 27127,
+      "sha256": "132212d604e084990b614cf40db50c3b4b0afb8828dca38bd169e4dd48f36a33"
+    },
+    {
+      "path": "scripts/check/formal_plan.py",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "blob_sha1": "63eabc5d5c5d72c3af766a029308ea27fc9d4fd6",
+      "bytes": 536871,
+      "sha256": "520e6881d15819550f079d87540416372480d10e01926dda9736d296e2e4e7cd",
+      "anchors": [
+        {
+          "symbol": "_counts",
+          "line": 670,
+          "end_line": 680
+        },
+        {
+          "symbol": "_rows",
+          "line": 699,
+          "end_line": 749
+        },
+        {
+          "symbol": "_selection_key",
+          "line": 862,
+          "end_line": 877
+        },
+        {
+          "symbol": "_root_manifests",
+          "line": 6051,
+          "end_line": 6070
+        },
+        {
+          "symbol": "_stage_destination",
+          "line": 6493,
+          "end_line": 6498
+        }
+      ]
+    },
+    {
+      "path": "scripts/check/formal_proof_compare.py",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "blob_sha1": "c08f5704beeb0af2b15e1ac73bdc31871c6f7392",
+      "bytes": 27019,
+      "sha256": "8e3b6c723aa96926077cf18ee4c16bf4f9ae6237b14ba9dcf4d1044ccd15ad01"
+    },
+    {
+      "path": "scripts/check/fixtures/formal-surface-expectations.json",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "blob_sha1": "7992e03a99f6cf3c90973ea266bc8d5c464e711e",
+      "bytes": 493437,
+      "sha256": "87ff5ad103a32a1ee3a7e01bae857addf9d32c8bf0ff507cf1c5759725d1fd6e"
+    },
+    {
+      "path": "crates/benitoite/tests/desugar_export/exchange-manifest.json",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "blob_sha1": "5d2ed42f3ce8ece6ea794db7c2cae71262f7d773",
+      "bytes": 594870,
+      "sha256": "9d8e551f4b6133efd9cc9d7bc4f8875c09c80633de8783ff6795790961d96179"
+    },
+    {
+      "path": "crates/benitoite/tests/desugar_export/routing-manifest.json",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "blob_sha1": "19c04285495e3d9a214f785c5dcdc3e716fde195",
+      "bytes": 436375,
+      "sha256": "711978aab0c7138b37561e1813ac0cc11e2b805fc47012da90eeb0c30346ceaa"
+    },
+    {
+      "path": "crates/benitoite/tests/desugar_export/interval.rs",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "blob_sha1": "d03c933af34cbc2ddc485d2d38e0e46cbc9a4a2e",
+      "bytes": 43044,
+      "sha256": "33d92cf0f32df585c2305393b3ac36a4ec317b5e4256b8e1edcc712eea4efc45"
+    },
+    {
+      "path": "formal/Benitoite/Exchange/FormatExamples.lean",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "blob_sha1": "7534b0521feb965816ee4c8c20795d2f2926ddfc",
+      "bytes": 33986,
+      "sha256": "886f64f1ea66d13c38747edae1eca14b7a3f9c9b47cd78d56856f2ee2650fab1"
+    },
+    {
+      "path": "formal/Benitoite/Exchange/standard/catalog.json",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "blob_sha1": "df2afdceeed5cd15d39ac10fef0ae9728d1d673f",
+      "bytes": 1882979,
+      "sha256": "ae951e95ccc1918a55b98bd614b8dfcc2a217bf2799b8a2714794d9d3310bc2c"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.08/aggregate/above-production.json",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "blob_sha1": "16e2b33ec611dbe7ad683dee64818af601b88dca",
+      "bytes": 81481,
+      "sha256": "f7b9216eb2655e31d3bf0a66c1c8d5e5939d8f63339c7d6ee6ee4e0683fba364"
+    },
+    {
+      "path": "crates/benitoite/tests/desugar_export.rs",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "blob_sha1": "d0bfddffc544df2397853cbb0ac1a426cf57de35",
+      "bytes": 192547,
+      "sha256": "946ecaeade43abbe93eba15b343fcd31ce16e56655eec736687b8c2c99e0a3a6",
+      "anchors": [
+        {
+          "text": "fn export_desugar_corpus_p1_sample",
+          "line": 1511
+        }
+      ]
+    },
+    {
+      "path": "scripts/check/interval_artifacts.py",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "blob_sha1": "828e6e968175c38af02409da922d3df8407637c8",
+      "bytes": 30901,
+      "sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "path": "crates/benitoite/tests/desugar_export/check_named.py",
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "blob_sha1": "ebd8e0b5da3f05ea118309281e2648e3346faa00",
+      "bytes": 72632,
+      "sha256": "05e55f96517995f340c68a7591d21a2e1c73b53e749aa033a6b8dbe66be4f3c5",
+      "anchors": [
+        {
+          "symbol": "non_top_ranges",
+          "line": 238,
+          "end_line": 254
+        },
+        {
+          "symbol": "check_named_ranges",
+          "line": 273,
+          "end_line": 286
+        },
+        {
+          "symbol": "check_named",
+          "line": 550,
+          "end_line": 629
+        },
+        {
+          "symbol": "check_program_desugar",
+          "line": 736,
+          "end_line": 783
+        }
+      ]
+    }
+  ],
+  "state": "fixed before merge result receipt",
+  "formal_acceptance": false,
+  "above_production_expected_keys": [
+    {
+      "group": "golden",
+      "input": "testdata/packages/json-wasm-same"
+    },
+    {
+      "group": "golden",
+      "input": "testdata/packages/todo-handler"
+    },
+    {
+      "group": "golden",
+      "input": "testdata/types/method-proof-steps-owned.bnt"
+    },
+    {
+      "group": "golden",
+      "input": "testdata/types/method-proof-steps-project"
+    },
+    {
+      "group": "golden",
+      "input": "testdata/types/function-proof-steps-accepted.bnt"
+    }
+  ]
+}

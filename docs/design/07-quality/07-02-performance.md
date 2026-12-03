@@ -1,118 +1,118 @@
-# 性能
+# Performance
 
-## 目的と範囲
+## Purpose and scope
 
-処理系の性能を測る方法と、測定の結果を判断に使う決まりを定める。対象は、性能の見込み、ベンチマーク集合、比較対象、測る項目、測定の環境と記録、測定の結果の使い方、性能の関門である。測定の道具は `tools/bench/` に、測定の手順はスキル `benchmark`（`.claude/skills/benchmark/SKILL.md`）にある。
+This chapter specifies how to measure the performance of the language implementation and the rules for using measurement results in decisions. It covers performance expectations, the benchmark suite, comparison targets, metrics, measurement environment and records, using measurement results, and performance gates. Measurement tools live in `tools/bench/`, and measurement procedures in the `benchmark` skill (`.claude/skills/benchmark/SKILL.md`).
 
-## 前提
+## Background
 
-処理系は Rust で実装し、測定の結果で実装言語を見直すことはしない。性能の測定の結果は、最適化の要否を決める材料にする。
+The language implementation is written in Rust, and measurement results are not used to reconsider the implementation language. Performance measurement results serve as input for deciding whether optimization is needed.
 
-## 仕様
+## Specification
 
-### 性能の見込み
+### Performance expectations
 
-【方針】JIT のない本言語の VM の実行性能は、ボックス化した値の素朴なインタプリタ（CPython、Ruby MRI の JIT なし）の層の付近と見込む。言語の値は実行ごとのヒープに置き、止めて行う非移動のマーク・スイープで回収する（[ランタイム](../02-impl/02-09-runtime.md)の「メモリの管理」）。一律の性能の数値目標は置かず、改造ごとの目標は改造の計画で定める。
+[Provisional] Execution performance of this language's non-JIT VM is expected to fall near the tier of naive boxed-value interpreters (CPython and Ruby MRI without JIT). Language values live on a per-run heap and are collected by stop-the-world non-moving mark-sweep ("Memory management" in [Runtime](../02-impl/02-09-runtime.md)). No uniform numeric performance target is set; targets for individual changes are specified in each change's plan.
 
-### ベンチマーク集合
+### Benchmark suite
 
-【方針】次のベンチマークを使う。各ベンチマークは、本言語のスクリプトと、比較対象の言語で同じ処理を書いたものからなる。入力の大きさは、本言語での実行時間が 1 秒から 10 秒程度になるように決める。
+[Provisional] The following benchmarks are used. Each benchmark consists of a script in this language and an equivalent implementation in each comparison language. Input sizes are chosen so that execution time in this language is roughly 1 to 10 seconds.
 
-| ベンチマーク | 処理 | 主に負荷をかける部分 |
+| Benchmark | Workload | Primary focus |
 |---|---|---|
-| fib | 末尾でない再帰で Fibonacci 数を求める | 関数の呼び出しと戻り、整数の演算 |
-| loop | 末尾再帰で整数を数え上げる | 末尾呼び出し、命令の振り分け |
-| list | 大きなリストに map・filter・畳み込みを続けて適用する | prelude の関数を引数にとる関数、関数の値の呼び出し、リストの確保 |
-| tree | 二分木を作って辿る（代数的データ型） | 構成子の値の確保と回収、パターンマッチ |
-| eval | 式を代数的データ型で表した小さなインタプリタで、式を評価する | 分岐の多いパターンマッチ（判定の木） |
-| string | 文字列を連結し、分割し、数える | 文字列の操作 |
-| println | 多数の行を標準出力に書く | IO の命令 |
-| lines | 大きなファイルを読んで行数を数える | ファイルの読み込み、文字列の分割 |
+| fib | Computes Fibonacci numbers via non-tail recursion | Function calls and returns, integer arithmetic |
+| loop | Counts integers via tail recursion | Tail calls, instruction dispatch |
+| list | Applies `map`, `filter`, and fold sequentially to a large list | Higher-order prelude functions, calling function values, list allocation |
+| tree | Builds and traverses a binary tree (algebraic data type) | Constructor value allocation and collection, pattern matching |
+| eval | Evaluates expressions in a small interpreter representing expressions as an algebraic data type | Multi-branch pattern matching (decision trees) |
+| string | Concatenates, splits, and counts strings | String operations |
+| println | Writes many lines to standard output | IO instructions |
+| lines | Reads a large file and counts lines | File reading, string splitting |
 
-初回リリース版で加わった機能を測るために、後述の「初回リリース版の完了時の測定」のベンチマークも加える。
+To measure features added in the first release, the benchmarks in "First-release completion measurements" below are also added.
 
-### 比較対象
+### Comparison targets
 
-【方針】比較対象は、CPython、Ruby（MRI）、Lua（C で書かれた公式の処理系）、OCaml（バイトコードとネイティブの二つの形）、同じ処理を Rust で書いてビルドしたバイナリとする。OCaml のバイトコードは、正格評価で静的に型を付ける関数型の言語をバイトコードの VM で実行する処理系の先行事例として比べる。Lua は、レジスタ型のバイトコード VM の先行事例として比べる。CPython と Ruby は、JIT を持つ版では JIT を無効にしたものと有効にしたものの両方を測り、区別して記録する。各処理系の版を記録する。
+[Provisional] Comparison targets are CPython, Ruby (MRI), Lua (the official implementation written in C), OCaml (both bytecode and native forms), and a compiled Rust binary implementing the same workload. OCaml bytecode serves as prior art for executing a statically typed functional language with strict evaluation on a bytecode VM; Lua serves as prior art for a register-based bytecode VM. For CPython and Ruby versions that include a JIT, both JIT-disabled and JIT-enabled runs are measured and recorded separately. The version of each language implementation is recorded.
 
-### 測る項目
+### Metrics
 
-【方針】次の項目を測る。
+[Provisional] The following metrics are measured:
 
-| 項目 | 測り方 |
+| Metric | How it is measured |
 |---|---|
-| 実行時間 | 各ベンチマークを 10 回実行した実時間の中央値。本言語では、検査とコード生成の時間を含む場合と含まない場合を分けて記録する |
-| 起動から終了までの時間 | 何もしないスクリプト（`main` が `()` を返すだけ）を 10 回実行した実時間の中央値 |
-| 検査にかかる時間 | 大きなスクリプト（関数を多数並べて生成した、1 万行程度のもの）の `check` の実時間 |
-| メモリ | 各ベンチマークの最大の常駐メモリ |
-| 確保と解放 | 本言語の各ベンチマークでの、確保の回数・確保した量・確保している量の最大・回収の回数。機能 `alloc-stats` を有効にしたビルドの `run` が、環境変数 `BENITOITE_DEV_ALLOC_STATS=1` のときに、実行の終わりに標準エラー出力へ一行で書く。解放の回数は記録しない |
-| 回収の停止時間 | 回収ごとの停止の時間。ヒープは停止の時間の合計と最大をいつも数え、回収ごとの並びは、ヒープの設定の印（`record_pauses`）を立てたときだけ記録する。測定の例（`examples/bench_run`）は印を立て、百分位と最大を出す。印を立てない実行では並びを持たないので、長く動く実行でも記録が伸びない |
-| 実行時間の内訳 | 本言語の各ベンチマークの CPU プロファイル（samply で取る。手順はスキル `benchmark` に定める）。命令の振り分け、値の操作、メモリの管理、組み込みの関数に分けて集計する |
+| Execution time | Median wall-clock time across 10 runs of each benchmark. For this language, times with and without checking and code generation are recorded separately |
+| Startup-to-exit time | Median wall-clock time across 10 runs of a no-op script (`main` simply returns `()`) |
+| Checking time | Wall-clock time of `check` on a large script (roughly 10,000 lines generated by listing many functions) |
+| Memory | Peak resident memory of each benchmark |
+| Allocation and deallocation | Allocation count, bytes allocated, peak live bytes, and collection count for each benchmark in this language. In a build with the `alloc-stats` feature enabled, `run` writes one line to standard error at the end of execution when `BENITOITE_DEV_ALLOC_STATS=1` is set. Deallocation counts are not recorded |
+| Collection pause time | Pause duration per collection. The heap always tracks total and maximum pause time, and records the per-collection list only when the heap configuration flag (`record_pauses`) is enabled. The measurement example (`examples/bench_run`) enables the flag and reports percentiles and maximum; runs without the flag do not retain the list, so records do not grow on long runs |
+| Execution-time breakdown | CPU profile of each benchmark in this language (captured with `samply`; procedures are specified in the `benchmark` skill), aggregated across instruction dispatch, value manipulation, memory management, and built-in functions |
 
-【方針】処理系の実装の選択の影響として、次のものも記録する。
+[Provisional] The following are also recorded to observe the impact of language implementation choices:
 
-- IO の二つの方式（直接呼び出しと、要求と応答。[ランタイム](../02-impl/02-09-runtime.md)）: println と lines を、両方の方式で測る。
-- 命令の長さ: 各ベンチマークのバイトコードの大きさを記録し、実行時間の内訳から命令の読み込みにかかる費用を見る。
-- 値の表現: fib と loop で、数値の演算がヒープを確保していないことを確かめる。
-- 呼び出しの情報の上限: fib を末尾でない再帰で深くしたときに、上限に達する段数を記録し、既定の 1 GiB を見直す材料にする。
-- リストの表現: 長さを変えた大きなリストで、添字で要素を引く操作（`List.get`）の時間を測る。長さに対する時間の増え方から、木の高さが要素の数に対して O(log n) に収まっているかを見る（[標準ライブラリ](../03-interop/03-06-stdlib.md)の「List の内部の表現」）。
+- Two IO modes (direct call vs. request-response; [Runtime](../02-impl/02-09-runtime.md)): measure `println` and `lines` in both modes.
+- Instruction length: record bytecode size for each benchmark and inspect instruction-fetch cost from the execution-time breakdown.
+- Value representation: verify on `fib` and `loop` that numeric operations perform no heap allocations.
+- Call stack limit: record the recursion depth at which non-tail-recursive `fib` hits the limit, providing data to revisit the 1 GiB default.
+- List representation: measure indexed element lookup (`List.get`) on large lists of varying length to check whether tree height stays O(log n) in element count ("Internal representation of List" in [Standard library](../03-interop/03-06-stdlib.md)).
 
-### 測定の環境と記録
+### Measurement environment and records
 
-【方針】測定の結果は、測定した計算機の CPU・メモリ・OS、Rust のツールチェーンの版、処理系の版（コミット）、比較対象の各処理系の版とともに、設計書と別の測定記録として、本リポジトリに残す。置き場所は `tools/bench/results/` とし、測定記録（Markdown）と、そこから作るグラフ付きの HTML を置く。
+[Provisional] Measurement results are stored in this repository as measurement records separate from the design documents, together with machine CPU, memory, OS, Rust toolchain version, language implementation version (commit), and comparison language implementation versions. They are placed in `tools/bench/results/` as Markdown records and HTML files with charts generated from them.
 
-【決定】版どうしの比較には `tools/bench/compare/` を使い、通常の改造の末は short、性能目標を約束した改造は targets、バイナリ配布前などの要所は full を選ぶ。性能に関わる改造では short を必須とし、それ以外では任意とする。short は開始版と候補の2状態、全族の代表点と既定5標本を使い、ビルドを使い回せる状態で15分以内を目安とする。実入力の照合時間からの見込みが15分を超えれば標本採取前に停止する。targets は改造側の JSON が指定する点を既定10標本で測る。full は全点を既定10標本で測り、RSS/alloc も別実行で取得する。full には明示的な確認指定を要求する。理由: 通常の改造で継続できる短い比較と、目標の受け入れ・要所の詳しい測定を分けるためである。
+[Decision] `tools/bench/compare/` is used for cross-version comparisons: `short` at the end of ordinary changes, `targets` for changes that commit to performance targets, and `full` at milestones such as before binary distribution. `short` is required for performance-relevant changes and optional otherwise. `short` uses two states (base and candidate), representative points from all families, and 5 samples by default, aiming for 15 minutes or less when builds are reused; if the estimate from real-input verification time exceeds 15 minutes, it stops before sampling. `targets` measures points specified by the change's JSON with 10 samples by default. `full` measures all points with 10 samples by default, collects RSS/alloc in separate runs, and requires explicit confirmation. Rationale: Separates short comparisons sustainable on ordinary changes from target acceptance and thorough milestone measurements.
 
-【決定】quick は出力照合と見込みの算出のための試走とし、性能の受け入れには使わない。本測定前に全体と節ごとの所要時間を示し、静かな計算機の条件と設計者の了承を確認する。short の10%か2 msの大きい方を超える退行は調査の合図として報告し、差がばらつき以下なら判定不能とする。後述の「性能の関門」は該当する変更で別に適用する。理由: 小さい入力と少ない標本では目標の大きさの点を測れず、ぶれ以下の差から合否を断定しないためである。
+[Decision] `quick` is a dry run for output verification and time estimation, not for performance acceptance. Total and per-section estimated times are displayed before the main measurement, and quiet-machine conditions and designer approval are confirmed. In `short`, regressions exceeding the greater of 10% or 2 ms are reported as signals to investigate, while differences within variance are reported as inconclusive. "Performance gate" below applies separately to relevant changes. Rationale: Small inputs and few samples cannot measure target-sized points, and pass/fail is not concluded from differences smaller than noise.
 
-【決定】compare の時間の増分は、同じ実行口の対照との差、または同一ソースに与える動的反復数 R と 2R の差として求める。時間差の比率は、差が非正、2 ms 未満、または両標本集合の四分位範囲（IQR、inclusive 法）の和以下なら判定不能とする。確保量と整数計数には 2 ms の条件を適用しない。欠測、非有限値、必要な標本数に満たない指標を 0 で補わない。理由: 計時のばらつき以下の差から速度比を断定せず、時間と計数の単位を区別するためである。
+[Decision] Time increments in `compare` are computed either as the difference against a control on the same entry point or as the difference between dynamic iteration counts `R` and `2R` on the same source. Ratios of time differences are inconclusive when the difference is non-positive, less than 2 ms, or at most the sum of the two sample sets' interquartile ranges (IQR, inclusive method). The 2 ms rule does not apply to allocation bytes or integer counts. Missing values, non-finite values, or metrics lacking the required sample count are not padded with 0. Rationale: Avoids asserting speed ratios from differences below timing noise and distinguishes time units from count units.
 
-【決定】compare は Coverage、コード生成、参照値の橋渡し、外部 test の族を持つ。段の時間は公開の脱糖・コア IR 検査・下位化・コード生成・実行の境界で別々に測る。双方向変換は各版自身の変換関数を probe に組み込み、入力準備と結果の再走査を計時から除く。元ソースと観測用の接続の hash を保存する。外部の実行用コンパイル回数は統計を指定した別実行で取得し、静的検査のコンパイルと分ける。時間、alloc-stats、RSS は別実行にし、内容の独立した照合に成功した点だけを目標判定に使う。理由: CLI 総時間や異なる版の実装で、対象の段の費用を代用しないためである。
+[Decision] `compare` has families for coverage, code generation, reference-value bridging, and external `test`. Stage times are measured separately across public boundaries for desugaring, core IR checking, lowering, code generation, and execution. Bidirectional conversion embeds each version's own conversion functions in the probe, excluding input setup and result re-traversal from timing. Hashes of original source and observation wiring are saved. External runtime compilation counts are obtained in a separate run with stats enabled, distinct from static-checking compilations. Time, `alloc-stats`, and RSS run separately, and only points passing independent content verification are used for target judgment. Rationale: Prevents substituting CLI total time or another version's implementation for the target stage's cost.
 
-### 測定の結果の使い方
+### Using measurement results
 
-【決定】測定の結果は、最適化の要否を決める材料にし、実装言語を見直す判断には使わない。
+[Decision] Measurement results serve as input for deciding whether optimization is needed, and are not used to reconsider the implementation language.
 
-【方針】言語間の比較には一律の性能の数値の基準を置かない。測定の後に、次の三つの観点で結果を並べた記録を作り、最適化に取り組むかと、その対象を決める。
+[Provisional] No uniform numeric performance threshold is set for cross-language comparisons. After measurement, a record organizing results along the following three axes is produced to decide whether to pursue optimization and what to target:
 
-1. 比較対象に対する、ベンチマークごとの相対の位置
-2. 遅い部分の原因の内訳と、それを処理系の設計（値の表現、命令の長さ、IO の方式、メモリの管理など）で直せるか
-3. 言語処理系を学ぶという実質的な目的への影響（[目的と設計原則](../00-overview/00-01-goals.md)）
+1. Per-benchmark relative standing against comparison targets
+2. Breakdown of causes of slow parts and whether they are fixable in the language implementation design (value representation, instruction length, IO mode, memory management, etc.)
+3. Impact on the substantive goal of studying language implementations ([Goals and design principles](../00-overview/00-01-goals.md))
 
-比較の読み方には次の注意がある。println では、比較対象の言語の版によって出力を送り出す単位が違いうるので、比較の条件が揃っているかを確かめてから読む。string と lines では、分割と検索を Benitoite では Rust で書いた組み込みの関数が行い、OCaml のバイトコードでは OCaml で書いた標準ライブラリを VM が実行するので、VM の速さの比較としては読まない。
+Two caveats apply when reading comparisons. For `println`, output flushing units can differ across versions of the comparison languages, so check that conditions match before comparing. For `string` and `lines`, splitting and searching are performed in Benitoite by Rust built-in functions, whereas in OCaml bytecode the VM executes the standard library written in OCaml, so do not read them as VM-speed comparisons.
 
-### 性能の関門
+### Performance gate
 
-【決定】VM・ランタイムのヒープ・コード生成・生存の情報を変える変更では、fib と loop の実行の段の時間の中央値を基準と比べる。どちらかが基準より 5% を超えて遅くなったら、理由を記録し、設計者の合意を得る。合意を得て認めた場合は、その時点の値を新しい基準にする。基準と比べる測定と変更ごとの短い測定は `tools/bench/gate.py` で行い、比べる版の測定の例（`examples/bench_run`）を交互に走らせて、実行の段の時間の中央値と最小値を記録する。変更ごとには、短い測定（変更の前の版と交互に走らせ、最小値で比べる）と、release のビルドの振り分けのループの頭の機械語の命令の数とスタックへの退避の数で確かめる。普通の呼び出しと戻りで Rust の動的確保が起きないことを、テストで確かめる。
+[Decision] For changes affecting the VM, runtime heap, code generation, or liveness information, median execution-stage times of `fib` and `loop` are compared against the baseline. If either slows down by more than 5% from the baseline, the reason is recorded and designer agreement is obtained; if accepted, that point's value becomes the new baseline. Baseline comparisons and short per-change measurements use `tools/bench/gate.py`, running the compared versions' measurement example (`examples/bench_run`) in alternation and recording median and minimum execution-stage times. Per change, verification uses the short measurement (alternating with the prior version and comparing minimums), plus the machine-instruction count and stack-spill count at the head of the release build's dispatch loop. Tests verify that ordinary calls and returns perform no Rust dynamic allocation.
 
-### 初回リリース版の完了時の測定
+### First-release completion measurements
 
-【方針】初回リリース版の完了時の測定では、前述のベンチマーク集合に次のものを加える。入力の大きさの決め方は、前述の「ベンチマーク集合」と同じである。
+[Provisional] First-release completion measurements add the following to the benchmark suite above. Input sizes are chosen by the same rule as "Benchmark suite" above.
 
-| ベンチマーク | 処理 | 主に負荷をかける部分 |
+| Benchmark | Workload | Primary focus |
 |---|---|---|
-| trait | 型クラスの制約を持つ多相の関数から、メソッドを繰り返し呼ぶ | 辞書を引数で渡すメソッドの呼び出し |
-| handler | 利用者が定義したエフェクトの操作を繰り返し呼ぶ。末尾で再開する節と、継続を保存してから再開する節の二つの形で測る | ハンドラの探索、継続の区画の保存と再開 |
-| tasks | 多数のタスクを起動し、それぞれに計算させて、すべての終わりを待つ | タスクの切り替え、呼び出しの回数の予算 |
-| map | 大きな `Map` と `Set` に、挿入・検索・削除を続けて行う | 平衡二分木の更新と探索 |
-| cycle | 可変のセルで循環する値を作っては捨てる | 循環する値の回収 |
-| http | スクリプトで書いた HTTP サーバに、ループバックで多数の要求を送る。計算を続けるタスクを同時に動かす場合と、動かさない場合を測る | イベントループ、待つタスクの切り替え、要求の解析と応答の生成 |
+| trait | Repeatedly calls methods from polymorphic functions with type class constraints | Dictionary-passing method calls |
+| handler | Repeatedly invokes user-defined effect operations, measured in both tail-resumptive clauses and clauses that capture and resume continuations | Handler search, saving and resuming continuation segments |
+| tasks | Spawns many tasks, runs computation in each, and awaits all completions | Task switching, call-count budget |
+| map | Performs repeated inserts, lookups, and deletes on large `Map` and `Set` values | Balanced binary tree updates and lookups |
+| cycle | Repeatedly creates and discards cyclic values using mutable cells | Collection of cyclic values |
+| http | Sends many loopback requests to a scripted HTTP server, measured both with and without a concurrent computing task | Event loop, switching waiting tasks, request parsing and response generation |
 
-http は、ロードマップが並行処理の水準とした「スクリプトで簡易な HTTP サーバ（HTML を返す、REST API を提供する）を動かせる」ことと、「一つのタスクが接続を待ち受けたり計算を続けたりしている間も、ほかのタスクを止めない」ことを、数で確かめるためのものである（[ロードマップ](../00-overview/00-03-roadmap.md)の「初回リリース版」）。【方針】Benitoite のスクリプトはサーバだけを動かし、ベンチマークの道具（`tools/bench/run.py`）がクライアントとして要求を送り、要求ごとの応答までの時間を処理系の外で測る。言語の時計はミリ秒までしか測れず、ループバックの応答までの時間を測るには粗いからである。
+`http` verifies numerically the concurrency bar set in the roadmap: running a simple HTTP server (serving HTML or a REST API) in a script, and not stalling other tasks while one task accepts connections or computes ("First release" in [Roadmap](../00-overview/00-03-roadmap.md)). [Provisional] The Benitoite script runs only the server, while the benchmark tool (`tools/bench/run.py`) acts as client sending requests and measuring per-request response latency outside the language implementation, because the language clock only has millisecond resolution, which is too coarse for loopback response latency.
 
-【方針】比較対象は、前述の「比較対象」と同じとする。比較対象の言語で同じ処理を素直に書けないベンチマーク（handler、tasks、cycle、http）は、Benitoite だけで測り、処理系を変えた前後の比較に使う。http は、結果を読むのに要るときだけ、ほかの言語で書いた簡単な HTTP サーバと比べる。
+[Provisional] Comparison targets are the same as in "Comparison targets" above. Benchmarks that cannot be written straightforwardly in comparison languages (`handler`, `tasks`, `cycle`, `http`) are measured in Benitoite alone for before/after comparisons across changes to the language implementation. `http` is compared against simple HTTP servers in other languages only when needed to interpret results.
 
-【方針】前述の「測る項目」に、次のものを加える。
+[Provisional] The following are added to "Metrics" above:
 
-| 項目 | 測り方 |
+| Metric | How it is measured |
 |---|---|
-| 要求の処理の量と待ち時間 | http で、一秒あたりに処理した要求の数と、要求ごとの応答までの時間の中央値と最大。計算を続けるタスクがある場合とない場合を分けて記録する |
-| 並行処理でのメモリ | tasks で、同時に存在するタスクの数を変えたときの最大の常駐メモリ。一つのタスクあたりのメモリを見積もる |
-| 回収の費用 | cycle と、値を多く作るベンチマーク（list、tree、eval）で、回収にかかる時間の合計と、実行が止まる時間の p50・p95・p99・最大、最大の常駐メモリ |
-| 起動と検査にかかる時間の内訳 | 前述の「測る項目」の、起動から終了までの時間と検査にかかる時間を、標準ライブラリのソースの読み込みと型検査にかかる時間と、それ以外に分けて記録する。検査のたびに、読む標準ライブラリのモジュールも名前解決から型検査までの段を通すためである（[名前解決とモジュール読込](../02-impl/02-04-resolver.md)の「標準ライブラリのソースの持ち方」） |
+| Request throughput and latency | Requests processed per second and median/maximum per-request response latency on `http`, recorded separately with and without a concurrent computing task |
+| Concurrency memory | Peak resident memory on `tasks` as the number of concurrent tasks varies, estimating memory per task |
+| Collection cost | Total collection time, execution pause p50/p95/p99/maximum, and peak resident memory on `cycle` and allocation-heavy benchmarks (`list`, `tree`, `eval`) |
+| Startup and checking breakdown | Splits startup-to-exit time and checking time from "Metrics" above into time spent loading and type-checking standard library source versus everything else, because each check also runs loaded standard library modules from name resolution through type checking ("Storing standard library source" in [Name resolution and module loading](../02-impl/02-04-resolver.md)) |
 
-【方針】処理系の実装の選択の影響として、次のものも記録する。
+[Provisional] The following are also recorded to observe the impact of language implementation choices:
 
-- 呼び出しの回数の予算（[仮想機械](../02-impl/02-08-vm.md)の「タスクの切り替え」）: tasks と http を、予算の値を変えて測り、実行時間と応答までの時間の釣り合いを見る。予算の初めの値は 2,500 回である。
-- 切り替えの位置の処理: 関数の呼び出しのたびに中断の印と予算を調べ、取り消しと回収の要求は予算を 0 にして知らせる。fib と loop の CPU プロファイルで、この処理が実行時間に占める割合を見る。
-- 中間表現の最適化（[中間表現と脱糖](../02-impl/02-06-ir-and-lowering.md)の「最適化」）: 初回リリース版では、中間表現の最適化を行わない。
+- Call-count budget ("Task switching" in [Virtual machine](../02-impl/02-08-vm.md)): measure `tasks` and `http` across different budget values to observe the trade-off between execution time and response latency. The initial budget value is 2,500 calls.
+- Switch-point overhead: each function call checks the interrupt request flag and budget, while cancellation and collection requests signal by zeroing the budget. Inspect the share of execution time taken by this overhead in CPU profiles of `fib` and `loop`.
+- Intermediate representation optimizations ("Optimizations" in [Intermediate representations and desugaring](../02-impl/02-06-ir-and-lowering.md)): the first release performs no intermediate representation optimizations.

@@ -1,0 +1,15 @@
+function need(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function g[A](o: Option[A]{x | true}, d: A) -> A
+  return match o with
+    case Option.Some(n) -> n
+    case Option.None -> d
+  end match
+end function
+function f(o: Option[Integer]{x | true}) -> Unit
+  need(n: g(o: o, d: 1))
+end function
+function main() -> Unit
+  ()
+end function

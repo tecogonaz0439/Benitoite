@@ -1,0 +1,374 @@
+基準: 939fd998937265b74cea642c6fbf3f26c1e91462
+実行日: 2026-11-13
+コマンド: cd <repo>/formal && lake build
+終了: 1、外側時間: 33.42秒、プロセスごとのメモリ上限: 12288 MiB、最大常駐量: 未取得
+生ログ: 231145 bytes、SHA-256 5d58a81fcd9ca49f759afff4debb7b3ada41c0c0891ad5d8dead9b2aee6d5df5
+以下は error の行と直接の目標の抜粋（同じ行番号の誤りも別に数える）。
+
+error: Benitoite/Release/Refinement/Surface/RangeSignatureExample.lean:110:45: unsolved goals
+case typeRanges
+⊢ ∀ (a : Ty), a ∈ [] → Ty.RangesScoped 0 a
+
+case rowRanges
+⊢ ∀ (e : Eff), e ∈ [] → Eff.RangesScoped 0 e
+
+error: Benitoite/Release/Refinement/IntervalRelationBoundary.lean:40:71: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce
+
+P : Program
+B : Builtins
+σ : PathEnv
+ha : Ty.Annotation P [] [] (Ty.base BaseTy.unit)
+hq :
+  ClosureTy P B StoreTy.empty [] (some Const.unit.type) (Closure.pure (Comp.escape (Val.const Const.unit)))
+    (Ty.base BaseTy.unit) Eff.empty
+hk :
+  ContTy P B σ StoreTy.empty (some (Ty.base BaseTy.unit)) Eff.empty [Frame.mark] (Ty.base BaseTy.unit)
+    (Ty.base BaseTy.unit) Eff.empty none
+⊢ Store.empty.Closed ∧
+    (State.run (Closure.pure (Comp.escape (Val.const Const.unit))) [Frame.mark] Store.empty).RangesClosed
+
+error: Benitoite/Release/Refinement/HiddenCaptureBoundary.lean:35:10: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce
+
+case refine_4
+P : Program
+B : Builtins
+σ : PathEnv
+hc : CaptureOk P B StoreTy.empty none [none] [] hiddenCapture
+hb :
+  HasTypeCQ P B StoreTy.empty Qempty [] [none] [] none (Comp.ret (Val.const Const.unit)) (Ty.base BaseTy.unit) Eff.empty
+hq :
+  ClosureTy P B StoreTy.empty [] none
+    (Closure.mk hiddenCapture (Comp.resolveLocals LocalRef.bound (Comp.ret (Val.const Const.unit))))
+    (hiddenCapture.closeTy (Ty.base BaseTy.unit)) (hiddenCapture.closeEff Eff.empty)
+hq' :
+  ClosureTy P B StoreTy.empty [] none (Closure.mk hiddenCapture (Comp.ret (Val.const Const.unit))) (Ty.base BaseTy.unit)
+    Eff.empty
+⊢ Store.empty.Closed ∧
+    (State.run (Closure.mk hiddenCapture (Comp.ret (Val.const Const.unit))) [] Store.empty).RangesClosed
+
+error: Benitoite/Release/Refinement/HiddenCaptureBoundary.lean:55:76: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce
+
+P : Program
+B : Builtins
+σ : PathEnv
+ha : Ty.Annotation P [] [] (Ty.base BaseTy.unit)
+hq : ClosureTy P B StoreTy.empty [] none (Closure.pure (Comp.ret (Val.const Const.unit))) Const.unit.type Eff.empty
+⊢ Store.empty.Closed ∧ (State.run (Closure.pure (Comp.ret (Val.const Const.unit))) [] Store.empty).RangesClosed
+
+error: Benitoite/Release/Refinement/LambdaApplicationExamples.lean:66:10: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce
+
+case refine_5
+P : Program
+B : Builtins
+σ : PathEnv
+⊢ Store.empty.Closed ∧ (State.run q [] Store.empty).RangesClosed
+
+error: Benitoite/Release/Refinement/LambdaApplicationExamples.lean:137:40: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce
+
+P : Program
+B : Builtins
+σ : PathEnv
+hu : Ty.Annotation P [] [] U
+hb : HasTypeC P B StoreTy.empty [] [] [] none (Comp.app nested []) U E
+hq : ClosureTy P B StoreTy.empty [] none (Closure.pure (Comp.app nested [])) U E
+⊢ Store.empty.Closed ∧ (State.run (Closure.pure (Comp.app nested [])) [] Store.empty).RangesClosed
+
+error: Benitoite/Release/Refinement/IntervalControlLeaves.lean:158:73: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce
+
+P : Program
+B : Builtins
+σ : PathEnv
+hP : P.WellFormed
+hPB : P.WellTyped B
+hB : Builtins.CoreAssumptions P B
+env : ConcreteEnv
+key : OperationKey
+annotation : Ty.Annotation P [] [] (Ty.base BaseTy.boolean)
+closure :
+  ClosureTy P B StoreTy.empty [] (some (Const.boolean true).type)
+    (Closure.pure (Comp.escape (Val.const (Const.boolean true)))) (Ty.base BaseTy.boolean) Eff.empty
+cont :
+  ContTy P B σ StoreTy.empty (some (Ty.base BaseTy.boolean)) Eff.empty [Frame.mark] (Ty.base BaseTy.boolean)
+    (Ty.base BaseTy.boolean) Eff.empty none
+⊢ Store.empty.Closed ∧
+    (State.run (Closure.pure (Comp.escape (Val.const (Const.boolean true)))) [Frame.mark] Store.empty).RangesClosed
+
+error: Benitoite/Release/Refinement/CaptureReadBoundary.lean:101:72: Fields missing: `delta_ranges`, `io_ranges`
+
+error: Benitoite/Release/Refinement/CaptureReadBoundary.lean:215:115: unsolved goals
+case typeRanges
+⊢ ∀ (a : Ty), a ∈ [] → Ty.RangesScoped 0 a
+
+case rowRanges
+⊢ ∀ (e : Eff), e ∈ [] → Eff.RangesScoped 0 e
+
+error: Benitoite/Release/Refinement/CaptureReadBoundary.lean:276:40: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce
+
+l : Nat
+σ : PathEnv
+hq : ClosureTy modelProgram modelBuiltins StoreTy.empty [] none (Closure.pure (call l)) (Ty.base BaseTy.unit) Eff.empty
+⊢ Store.empty.Closed ∧ (State.run (Closure.pure (call l)) [] Store.empty).RangesClosed
+
+error: Benitoite/Release/Refinement/CaptureReadBoundary.lean:355:53: Application type mismatch: The argument
+  h
+has type
+  Comp.RangesScoped 0 (Comp.ret (Val.const Const.unit)) →
+    StateTy modelProgram modelBuiltins σ (State.run (Closure.pure (Comp.ret (Val.const Const.unit))) [] Store.empty) ∧
+      PathEnv.Ready modelProgram modelBuiltins σ
+          (State.run (Closure.pure (Comp.ret (Val.const Const.unit))) [] Store.empty) ∧
+        modelProgram.ExternalWF
+but is expected to have type
+  StateTy modelProgram modelBuiltins σ (State.run (Closure.pure (Comp.ret (Val.const Const.unit))) [] Store.empty) ∧
+    PathEnv.Ready modelProgram modelBuiltins σ
+        (State.run (Closure.pure (Comp.ret (Val.const Const.unit))) [] Store.empty) ∧
+      modelProgram.ExternalWF
+in the application
+  ⟨model_core, h⟩
+
+error: Benitoite/Release/Refinement/IntervalConnectionExamples.lean:373:73: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce
+
+P : Program
+B : Builtins
+σ : PathEnv
+hP : P.WellFormed
+hPB : P.WellTyped B
+hB : Builtins.CoreAssumptions P B
+ha : Ty.Annotation P [] [] (Ty.base BaseTy.unit)
+hq :
+  ClosureTy P B StoreTy.empty [] (some Const.unit.type) (Closure.pure (Comp.escape (Val.const Const.unit)))
+    (Ty.base BaseTy.unit) Eff.empty
+hk :
+  ContTy P B σ StoreTy.empty (some (Ty.base BaseTy.unit)) Eff.empty [Frame.mark] (Ty.base BaseTy.unit)
+    (Ty.base BaseTy.unit) Eff.empty none
+⊢ Store.empty.Closed ∧
+    (State.run (Closure.pure (Comp.escape (Val.const Const.unit))) [Frame.mark] Store.empty).RangesClosed
+
+error: Benitoite/Release/Refinement/TypeSubstGateExamples.lean:20:10: Insufficient number of fields for `⟨...⟩` constructor: Constructor `Benitoite.Release.Refinement.TypeSubstInput.mk` has 10 explicit field, but only 8 were provided
+
+error: Benitoite/Release/Refinement/TypeSubstGateExamples.lean:59:11: Insufficient number of fields for `⟨...⟩` constructor: Constructor `Benitoite.Release.Refinement.SignatureInstance.mk` has 8 explicit field, but only 6 were provided
+
+error: Benitoite/Release/Refinement/TypeSubstGateExamples.lean:92:11: Insufficient number of fields for `⟨...⟩` constructor: Constructor `Benitoite.Release.Refinement.SignatureInstance.mk` has 8 explicit field, but only 6 were provided
+
+error: Benitoite/Release/Refinement/TypeSubstGateExamples.lean:139:11: Insufficient number of fields for `⟨...⟩` constructor: Constructor `Benitoite.Release.Refinement.SignatureInstance.mk` has 8 explicit field, but only 6 were provided
+
+error: Benitoite/Release/Refinement/TypeSubstGateExamples.lean:400:11: Insufficient number of fields for `⟨...⟩` constructor: Constructor `Benitoite.Release.Refinement.SignatureInstance.mk` has 8 explicit field, but only 6 were provided
+
+error: Benitoite/Release/Refinement/ModelTargetsExamples.lean:27:11: Insufficient number of fields for `⟨...⟩` constructor: Constructor `Benitoite.Release.Refinement.SignatureInstance.mk` has 8 explicit field, but only 6 were provided
+
+error: Benitoite/Release/Refinement/ScopeModels.lean:37:10: Application type mismatch: The argument
+  ModelScopeConditions.core m em rm
+has type
+  Builtins.NormalRangeAssumptions P Model.builtins → Builtins.CoreAssumptions P Model.builtins
+but is expected to have type
+  Builtins.CoreAssumptions P Model.builtins
+in the application
+  And.intro (ModelScopeConditions.core m em rm)
+
+error: Benitoite/Release/Refinement/ScopeModels.lean:37:45: Application type mismatch: The argument
+  ModelScopeConditions.core t et rt
+has type
+  Builtins.NormalRangeAssumptions P ModelTargets.builtins → Builtins.CoreAssumptions P ModelTargets.builtins
+but is expected to have type
+  Builtins.CoreAssumptions P ModelTargets.builtins
+in the application
+  And.intro (ModelScopeConditions.core t et rt)
+
+error: Benitoite/Release/Refinement/ScopeModels.lean:37:80: Application type mismatch: The argument
+  ModelScopeConditions.core h eh rh
+has type
+  Builtins.NormalRangeAssumptions P ModelHttp.builtins → Builtins.CoreAssumptions P ModelHttp.builtins
+but is expected to have type
+  Builtins.CoreAssumptions P ModelHttp.builtins
+in the application
+  And.intro (ModelScopeConditions.core h eh rh)
+
+error: Benitoite/Release/Refinement/ScopedIOExamples.lean:55:2: unsolved goals
+case signature.typeRanges
+wide : Bool
+Ψ : StoreTy
+⊢ ∀ (a : Ty), a ∈ [] → Ty.RangesScoped 0 a
+
+case signature.rowRanges
+wide : Bool
+Ψ : StoreTy
+⊢ ∀ (e : Eff), e ∈ [] → Eff.RangesScoped 0 e
+
+error: Benitoite/Release/Refinement/RangeFunctionExamples.lean:89:94: unsolved goals
+case typeRanges
+Γ : Ctx
+r : RangeExpr
+⊢ ∀ (a : Ty), a ∈ [] → Ty.RangesScoped 0 a
+
+case rowRanges
+Γ : Ctx
+r : RangeExpr
+⊢ ∀ (e : Eff), e ∈ [] → Eff.RangesScoped 0 e
+
+error: Benitoite/Release/Refinement/RangeFunctionExamples.lean:343:96: unsolved goals
+case typeRanges
+k : Kind
+r : RangeExpr
+hr : RangesFit [r] [k]
+⊢ ∀ (a : Ty), a ∈ [] → Ty.RangesScoped 0 a
+
+case rowRanges
+k : Kind
+r : RangeExpr
+hr : RangesFit [r] [k]
+⊢ ∀ (e : Eff), e ∈ [] → Eff.RangesScoped 0 e
+
+error: Benitoite/Release/Refinement/MainTheorems.lean:48:70: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce
+
+P : Program
+B : Builtins
+σ : PathEnv
+a✝² : P.WellFormed
+a✝¹ : P.WellTyped B
+a✝ : Builtins.CoreAssumptions P B
+q : Closure
+a : Ty
+ε : Eff
+hq : ClosureTy P B StoreTy.empty [] none q a ε
+hstart : StartCondition P B σ q
+ha : Ty.Annotation P [] (bindParams [] []) (Ty.dependentFn (Tel.done a ε))
+⊢ Store.empty.Closed ∧ (State.run q [] Store.empty).RangesClosed
+
+error: Benitoite/Release/Refinement/MainTheorems.lean:166:4: Type mismatch
+  ModelScopeConditions.core (Model.scopeConditions emptyProgram)
+    { external_typed := ?m.461, external_exists := ?m.462, external_no_targets := ?m.463 } ?m.464
+has type
+  Builtins.NormalRangeAssumptions emptyProgram Model.builtins → Builtins.CoreAssumptions emptyProgram Model.builtins
+but is expected to have type
+  Builtins.CoreAssumptions emptyProgram Model.builtins
+
+error: Benitoite/Release/Refinement/StandardDecodeComparison.lean:221:102: unsolved goals
+case typeRanges
+Ψ : StoreTy
+Q : NoFailCtx
+Γ : Ctx
+Φ : List Pred
+instantiated : instantiatedTel (Tel.instR [] comparisonSignature.tel) [] [] = comparisonTel
+range : recordBuiltins.RangeAdmissible "%Integer.lessOrEqual" comparisonSignature []
+adm : PrimitiveAdmissible [] (List.length Γ) comparisonSignature Q [] []
+⊢ ∀ (a : Ty), a ∈ [] → Ty.RangesScoped 0 a
+
+case rowRanges
+Ψ : StoreTy
+Q : NoFailCtx
+Γ : Ctx
+Φ : List Pred
+instantiated : instantiatedTel (Tel.instR [] comparisonSignature.tel) [] [] = comparisonTel
+range : recordBuiltins.RangeAdmissible "%Integer.lessOrEqual" comparisonSignature []
+adm : PrimitiveAdmissible [] (List.length Γ) comparisonSignature Q [] []
+⊢ ∀ (e : Eff), e ∈ [] → Eff.RangesScoped 0 e
+
+error: Benitoite/Release/Refinement/StandardListGetPrecisionGap.lean:104:2: unsolved goals
+case refine_3.typeRanges
+B : Builtins
+Ψ : StoreTy
+xs : List Val
+i : Integer64Value
+typed : HasTypeVQ StandardPureResults.program B Ψ Qempty [] [] [] (Val.list xs) (Ty.base BaseTy.unit).list
+ground : (Val.list xs).Ground
+arity : StandardPureResults.program.DataArity "Option" 1
+tel :
+  instantiatedTel (Tel.instR [] (ordinarySignature B).tel) [Ty.base BaseTy.unit] [] =
+    Tel.param "xs" (Ty.base BaseTy.unit).list
+      (Tel.param "i" (Ty.base BaseTy.integer) (Tel.done (Ty.data "Option" [Ty.base BaseTy.unit]) Eff.empty))
+⊢ ∀ (a : Ty), a ∈ [Ty.base BaseTy.unit] → Ty.RangesScoped 0 a
+
+case refine_3.rowRanges
+B : Builtins
+Ψ : StoreTy
+xs : List Val
+i : Integer64Value
+typed : HasTypeVQ StandardPureResults.program B Ψ Qempty [] [] [] (Val.list xs) (Ty.base BaseTy.unit).list
+ground : (Val.list xs).Ground
+arity : StandardPureResults.program.DataArity "Option" 1
+tel :
+  instantiatedTel (Tel.instR [] (ordinarySignature B).tel) [Ty.base BaseTy.unit] [] =
+    Tel.param "xs" (Ty.base BaseTy.unit).list
+      (Tel.param "i" (Ty.base BaseTy.integer) (Tel.done (Ty.data "Option" [Ty.base BaseTy.unit]) Eff.empty))
+⊢ ∀ (e : Eff), e ∈ [] → Eff.RangesScoped 0 e
+
+error: Benitoite/Release/Refinement/LegacyStateTyping.lean:455:91: Application type mismatch: The argument
+  legacy_store_closed wf tables store
+has type
+  (embedStore μ).Closed
+but is expected to have type
+  (embedStore μ).Closed ∧ (State.run (Closure.pure (embedComp m)) (embedCont k) (embedStore μ)).RangesClosed
+in the application
+  ⟨legacy_cont_closed wf tables cont, legacy_store_closed wf tables store⟩
+
+error: Benitoite/Release/Refinement/LegacyStateTyping.lean:468:87: Application type mismatch: The argument
+  legacy_store_closed wf tables store
+has type
+  (embedStore μ).Closed
+but is expected to have type
+  (embedStore μ).Closed ∧
+    (State.matchRun (embedHeldVal v) Capture.empty (embedArms arms) next (embedCont k) (embedStore μ)).RangesClosed
+in the application
+  ⟨legacy_cont_closed wf tables cont, legacy_store_closed wf tables store⟩
+
+error: Benitoite/Release/Refinement/LegacyStateTyping.lean:472:96: Application type mismatch: The argument
+  legacy_store_closed wf tables store
+has type
+  (embedStore μ).Closed
+but is expected to have type
+  (embedStore μ).Closed ∧ (embedCont k).RangesClosed ∧ (embedStore μ).RangesClosed
+in the application
+  ⟨legacy_cont_closed wf tables cont, legacy_store_closed wf tables store⟩
+
+error: Benitoite/Release/Refinement/LegacyStateTyping.lean:472:96: Application type mismatch: The argument
+  legacy_store_closed wf tables store
+has type
+  (embedStore μ).Closed
+but is expected to have type
+  (embedStore μ).Closed ∧ (embedCont k).RangesClosed ∧ (embedStore μ).RangesClosed
+in the application
+  ⟨legacy_cont_closed wf tables cont, legacy_store_closed wf tables store⟩
+
+error: Benitoite/Release/Refinement/StandardSafeSlice.lean:274:9: Insufficient number of fields for `⟨...⟩` constructor: Constructor `Benitoite.Release.Refinement.SignatureInstance.mk` has 8 explicit field, but only 6 were provided
+
+error: Benitoite/Release/Refinement/StandardModelCollectionInputs.lean:28:30: Insufficient number of fields for `⟨...⟩` constructor: Constructor `Benitoite.Release.Refinement.SignatureInstance.mk` has 8 explicit field, but only 6 were provided
+
+error: Benitoite/Release/Refinement/StandardModelCollectionInputs.lean:403:4: Insufficient number of fields for `⟨...⟩` constructor: Constructor `Benitoite.Release.Refinement.TypeSubstInput.mk` has 10 explicit field, but only 8 were provided
+
+error: Benitoite/Release/Refinement/StandardModelCollectionInputs.lean:426:25: Insufficient number of fields for `⟨...⟩` constructor: Constructor `Benitoite.Release.Refinement.SignatureInstance.mk` has 8 explicit field, but only 6 were provided
+
+error: Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:139:76: unsolved goals
+case typeRanges
+P : Refinement.Program
+k : Kind
+Γ : Ctx
+r : RangeExpr
+⊢ ∀ (a : Ty), a ∈ [] → Ty.RangesScoped 0 a
+
+case rowRanges
+P : Refinement.Program
+k : Kind
+Γ : Ctx
+r : RangeExpr
+⊢ ∀ (e : Eff), e ∈ [] → Eff.RangesScoped 0 e
+
+error: Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:352:57: unsolved goals
+case typeRanges
+P : Refinement.Program
+Γ : Ctx
+r : RangeExpr
+ht :
+  OpenSurface.openRangeTel [RangeIx.rvar 0, RangeIx.rvar 0] ScopeSignatures.widenRequestIn.tel =
+    endpointTel (RangeIx.rvar 0)
+hi : instantiatedTel (Tel.instR [r] (endpointTel (RangeIx.rvar 0))) [] [] = endpointTel (RangeIx.fixed r)
+⊢ ∀ (a : Ty), a ∈ [] → Ty.RangesScoped 0 a
+
+case rowRanges
+P : Refinement.Program
+Γ : Ctx
+r : RangeExpr
+ht :
+  OpenSurface.openRangeTel [RangeIx.rvar 0, RangeIx.rvar 0] ScopeSignatures.widenRequestIn.tel =
+    endpointTel (RangeIx.rvar 0)
+hi : instantiatedTel (Tel.instR [r] (endpointTel (RangeIx.rvar 0))) [] [] = endpointTel (RangeIx.fixed r)
+⊢ ∀ (e : Eff), e ∈ [] → Eff.RangesScoped 0 e
+

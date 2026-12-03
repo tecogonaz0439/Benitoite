@@ -1,4 +1,4 @@
-//! 対象の代数の公開APIに対する独立期待値（設計書 07-03「テストの設計の原則」）。
+//! 対象の代数の公開APIに対する独立期待値（設計書 07-03「Test design principles」）。
 
 use super::*;
 use ip_text::{format_address, format_pattern, parse_address, parse_pattern};
@@ -29,7 +29,7 @@ fn scope_suffix_uses_language_literals() -> Result<(), InvalidScope> {
 }
 
 // 作成時の関門: 公開の代数を境界に、所属・一原子の被覆を守る
-// （設計書 01-12「操作の対象の範囲の領域と被覆」）。
+// （設計書 01-12「Domain and covering of operation target ranges」）。
 // 期待は手で固定した真偽値・数値・字句であり、対象の演算から生成しない。
 // 既存の Scope fixture は旧入口だけで、IP/CIDR・被覆・構造比較には届かない。
 // 幹の混同、族の消失、切り下げ、区間の合併があれば失敗する。テスト用の差し込み口はない。

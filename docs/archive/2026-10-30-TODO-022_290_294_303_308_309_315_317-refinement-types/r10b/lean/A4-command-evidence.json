@@ -1,0 +1,271 @@
+{
+  "stageBase": "46c0795896c46e2cfd0bd59db26f806a125b7935",
+  "logs": [
+    {
+      "argv": [
+        "python3",
+        "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/audit-acceptance.py",
+        "--output",
+        "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/A4-acceptance.json",
+        "--baseline",
+        "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/baseline-acceptance.json",
+        "--raw-dir",
+        "<checkpoints>/A4-acceptance"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 14.613,
+      "ru_maxrss": 62701568,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A4-acceptance-run.log",
+      "bytes": 1609,
+      "sha256": "15177063237eec2c65f91d0162b23b9b9e9b3b0ecaa61ed76c821acac89087e3",
+      "error_lines": 0,
+      "location": "checkpoints"
+    },
+    {
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "../docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/A4-axioms.lean"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 10.59,
+      "ru_maxrss": 2448179200,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A4-axioms-pre-example.log",
+      "bytes": 123496,
+      "sha256": "6e556fa797044efe7b1f5b13dfd6ab20037cee4422bfc278dba4ddf77c3a138f",
+      "error_lines": 0,
+      "location": "checkpoints"
+    },
+    {
+      "argv": [
+        "lake",
+        "build"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 1.011,
+      "ru_maxrss": 98615296,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A4-build-01.log",
+      "bytes": 224962,
+      "sha256": "0cd74ed47deb6fa96549bfab2c868d9d5ac7819baf4ebc1e96473486ab10a621",
+      "error_lines": 0,
+      "location": "checkpoints"
+    },
+    {
+      "argv": [
+        "lake",
+        "build"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 18.65,
+      "ru_maxrss": 2464071680,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A4-build-02.log",
+      "bytes": 225145,
+      "sha256": "ae63cf5e39ed047281bc01547837eb13bdead65f70eb6d113212e4d2ac9a6e1d",
+      "error_lines": 0,
+      "location": "checkpoints"
+    },
+    {
+      "argv": [
+        "lake",
+        "build"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 27.71,
+      "ru_maxrss": 2471526400,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A4-build-03.log",
+      "bytes": 225106,
+      "sha256": "b4337409ee794cd36956879354cbcdff6192039b2b644d65e49dd9fd3702c09b",
+      "error_lines": 0,
+      "location": "checkpoints"
+    },
+    {
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "Benitoite/Release/Refinement/Surface/ValueBindingAcceptanceExamples.lean"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 15.137,
+      "ru_maxrss": 2151661568,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A4-example-01.log",
+      "bytes": 136787,
+      "sha256": "de1095391de77ab9fc4899533b06012f3cf49298ce46037fa64cd11fdd488048",
+      "error_lines": 3,
+      "location": "checkpoints"
+    },
+    {
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "Benitoite/Release/Refinement/Surface/ValueBindingAcceptanceExamples.lean"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 35.78,
+      "ru_maxrss": 2294824960,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A4-example-02.log",
+      "bytes": 280,
+      "sha256": "4ec280d4412c26d36da24d44e0d4a3f96a8d7f350125970d0d898b978beeeb8d",
+      "error_lines": 0,
+      "location": "checkpoints"
+    },
+    {
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "../docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/A4-handoff.lean"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 1.007,
+      "ru_maxrss": 2454175744,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A4-handoff-pre-final.log",
+      "bytes": 10001,
+      "sha256": "e05f1a478387637b777d37320c75118d247bd4836134cfc523b9b564764c2627",
+      "error_lines": 0,
+      "location": "checkpoints"
+    },
+    {
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "../docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/A4-axioms.lean"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 1.012,
+      "ru_maxrss": 2462384128,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A4-axioms.log",
+      "bytes": 123792,
+      "sha256": "a440dd59fe06caf561f7fb59af89c8799cc09a4793841eaae44299bca2fc3dd2",
+      "error_lines": 0,
+      "location": "r10b/lean"
+    },
+    {
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "../docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/A4-handoff.lean"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 11.19,
+      "ru_maxrss": 2454749184,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A4-handoff.log",
+      "bytes": 10289,
+      "sha256": "bda8914a2621a80230457025e3fccbf3a67aaefd78fc7f47724a25edd2c33195",
+      "error_lines": 0,
+      "location": "r10b/lean"
+    },
+    {
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "../docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/A4-replay.lean"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 3.029,
+      "ru_maxrss": 1958215680,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A4-replay.log",
+      "bytes": 1566,
+      "sha256": "dc3562503c6af79e45cefc02acb92946a26e75a8293dc1e35e9adde3c18520c9",
+      "error_lines": 0,
+      "location": "r10b/lean"
+    },
+    {
+      "argv": [
+        "scripts/check.sh",
+        "--level",
+        "work",
+        "--base",
+        "46c0795896c46e2cfd0bd59db26f806a125b7935",
+        "--dry-run"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 0.508,
+      "ru_maxrss": 18169856,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A4-work-dry-run.log",
+      "bytes": 1029,
+      "sha256": "4e8a253797d284ab7c91a1fdeecbcd7a5edcf0659ff557d1086705b6792023e2",
+      "error_lines": 0,
+      "location": "r10b/lean"
+    },
+    {
+      "argv": [
+        "scripts/check.sh",
+        "--level",
+        "work",
+        "--base",
+        "46c0795896c46e2cfd0bd59db26f806a125b7935",
+        "--only",
+        "formal_build,spec_tally"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 1.012,
+      "ru_maxrss": 93224960,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A4-work.log",
+      "bytes": 6051,
+      "sha256": "b4465eb3903d098f308b36f9c4db7e706236a3c7bac79de1952c431ebdc3471d",
+      "error_lines": 0,
+      "location": "r10b/lean"
+    }
+  ],
+  "measuredWallTotalSeconds": 141.249,
+  "timeoutCount": 0
+}

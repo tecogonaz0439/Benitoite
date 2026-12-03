@@ -1,6 +1,6 @@
 # Benitoite の定番の書き方
 
-> この文書は、`crates/benitoite/skill/references/idioms.md` の日本語の訳である。翻訳元は Benitoite 0.0.13 の英語版である。英語の版を正とし、食い違うときは英語の版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
+> この文書は、`crates/benitoite/skill/references/idioms.md` の日本語の訳である。翻訳元は Benitoite 0.0.14 の英語版である。英語の版を正とし、食い違うときは英語の版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
 
 <!--
 このファイルのコードの例の検査の方法（tests/skill_examples.rs）:
@@ -544,7 +544,7 @@ end function
 
 射影と明示的な拡大は、直接の `bind` で行う。下の注釈は検査済みの値の endpoint の範囲を選び、拡大は要求と endpoint を保つ。この例は接続せずに検査する。
 
-`Http.RequestCheckError` は標準の Show の実装を持たない。`InvalidUrl(message)` と `Scope(error)` を明示的に照合する。内側の ScopeError は、必要なら Show を使える。送信のエラーには NetworkError を使う。URL の受け入れとこれらのエラーは、処理系の[検査済みの HTTP 要求](https://github.com/tecogonaz0439/Benitoite/blob/v0.0.13/docs/reference/benitoite.md#checked-http-requests)で定める。
+`Http.RequestCheckError` は標準の Show の実装を持たない。`InvalidUrl(message)` と `Scope(error)` を明示的に照合する。内側の ScopeError は、必要なら Show を使える。送信のエラーには NetworkError を使う。URL の受け入れとこれらのエラーは、処理系の[検査済みの HTTP 要求](https://github.com/tecogonaz0439/Benitoite/blob/v0.0.14/docs/reference/benitoite.md#checked-http-requests)で定める。
 
 ```benitoite check
 import Benitoite.Unofficial.Network.Http
@@ -742,7 +742,7 @@ end function
 
 テストでは、組み込みの操作を `handle ... with case Op(args) -> ...` で置き換える。本物の操作の代わりにハンドラが動くので、テストはファイルに触れず、コマンドも起動しない。`resume(value)` は、操作を呼んだコードへ `value` を返す。エフェクトの一部の操作を扱っても、型からそのエフェクトは消えない。そのため、テストは `uses` に `File.Read` と `Process.Run` をなお並べる。型に `State` を持つ関数（`Reference`、`TaskGroup`、`Task.await`、`close...` の関数）は、`case` で扱えない。
 
-File.Read は13操作、File.Write は16操作を持つ。`readText` の節だけでは、残り12の Read 操作は未処理のままである。完全ハンドラには範囲付きの操作も必要である。すべての操作の集合と節のエフェクトは、処理系の[完全ハンドラと部分ハンドラ](https://github.com/tecogonaz0439/Benitoite/blob/v0.0.13/docs/reference/benitoite.md#complete-and-partial-handlers)を参照する。
+File.Read は13操作、File.Write は16操作を持つ。`readText` の節だけでは、残り12の Read 操作は未処理のままである。完全ハンドラには範囲付きの操作も必要である。すべての操作の集合と節のエフェクトは、処理系の[完全ハンドラと部分ハンドラ](https://github.com/tecogonaz0439/Benitoite/blob/v0.0.14/docs/reference/benitoite.md#complete-and-partial-handlers)を参照する。
 
 ```benitoite test
 import Benitoite.Unofficial.IO.File
@@ -924,7 +924,7 @@ end function
 
 ## WASM の外部の関数と WIT の型
 
-外部の関数は、本体も `end function` も付けずに宣言し、呼ぶ前にコンポーネントの実際の WIT の契約を確かめる。コンポーネントは、取り込みのないバイナリの Component Model のコンポーネントでなければならず、WASI もホストの関数も使えない。パスは宣言が属する根からの相対パスであり、パッケージのコンポーネントは `wasm/` の下に置かなければならない。公開名は world の関数か `interface#function` であり、版を含むインターフェースの完全な名前と一致させる。宣言は単相であり、具体的な型を使う。実際の引数と結果のフィールドに外部のリソース型を含む関数には `uses State` が要り、ほかの関数は純粋である。
+外部の関数は、本体も `end function` も付けずに宣言し、呼ぶ前にコンポーネントの実際の WIT の契約を確かめる。コンポーネントは、取り込みのないバイナリの Component Model のコンポーネントでなければならず、WASI もホストの関数も使えない。パスは宣言が属する入口側または依存側のルートディレクトリからの相対パスであり、パッケージのコンポーネントは `wasm/` の下に置かなければならない。公開名は world の関数か `interface#function` であり、版を含むインターフェースの完全な名前と一致させる。宣言は単相であり、具体的な型を使う。実際の引数と結果のフィールドに外部のリソース型を含む関数には `uses State` が要り、ほかの関数は純粋である。
 
 | Benitoite の型 | WIT との対応 |
 |---|---|

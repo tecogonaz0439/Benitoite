@@ -1,0 +1,19 @@
+{
+  "candidate_commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "candidate_tree": "498a7086df56c14e50801f92925781d4a398b79f",
+  "config_sha256": "a0c47687760c11f798e066a7575461d413283c3049edb2440190cc8141a8eb24",
+  "active_follow": "mpg-follow-preparation-r2.sh",
+  "active_follow_sha256": "2e54e768897799c9115d4a2460c77d3a360f784b8b00b66b5fd5dd32cd16b930",
+  "run": "f-final-c3-20261202",
+  "C2_roles": {
+    "import-build.sh": "C2 cache_source、元commit/ancestor固定、形式化ソース差分だけ",
+    "preflight-read.py": "C2 cache/target容量の読取だけ",
+    "source-compatibility.json": "22原本の旧指紋との比較だけ",
+    "kit": "原運用コードの旧候補拒否・歴史説明。実候補はconfigと22原本を起動前に照合",
+    "mpg-follow-preparation.sh": "誤った旧run参照の初回失敗台本。保持するが再実行しない"
+  },
+  "active_follow_has_old_run": false,
+  "formal_prepare_stamp_must_be_absent": true,
+  "formal_preflight_stamp_must_be_absent": true,
+  "original_failed_follow_preserved": true
+}

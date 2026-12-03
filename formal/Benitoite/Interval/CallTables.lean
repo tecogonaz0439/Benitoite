@@ -4,7 +4,7 @@ import Benitoite.Interval.CallReach
 # call の認定に使う二表の保存
 
 局所位置・Range の由来・条件の絞り込みが変わっても、標準表と出現表は保たれる。
-（設計書 01-12「区間解析の予算付きの式とフロー」）。
+（設計書 01-12「Budgeted expressions and flow for interval analysis」）。
 -/
 namespace Benitoite.Interval.BudgetAnalysis.CallReach
 open Benitoite.Surface Benitoite.Release Budget

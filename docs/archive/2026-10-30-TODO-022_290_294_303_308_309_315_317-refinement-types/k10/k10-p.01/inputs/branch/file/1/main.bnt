@@ -1,0 +1,14 @@
+function need(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+
+@proofSteps(1)
+function probe(x: Integer, b: Boolean{v | v = true and 0 < x}) -> Unit
+  if b then
+    need(n: x)
+  end if
+end function
+
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,8 @@
+type Cb[A] = function(x: A) -> Unit
+record R
+  n: Integer
+  g: Cb[Integer{v | n < v}]
+end record
+function main() -> Unit
+  ()
+end function

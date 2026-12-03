@@ -1,6 +1,6 @@
-// spec: 01-02 ラムダ
-// spec: 01-03 局所の束縛の有効範囲
-// spec: 01-08 関数の呼び出し
+// spec: 01-02 Lambdas
+// spec: 01-03 Scope of local bindings
+// spec: 01-08 Function calls
 import Benitoite.Unofficial.IO.Console
 function main() -> Unit uses Console.Write
  bind captured <- 7

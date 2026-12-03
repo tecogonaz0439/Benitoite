@@ -1,0 +1,9 @@
+data Two
+  Two(Integer, Integer{v | 0 < v})
+end data
+function f() -> Two
+  return Two.Two(1, 0)
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,4 @@
+function main() -> Unit
+  bind c: Character{v | 'b' <= v} <- 'a'
+  ()
+end function

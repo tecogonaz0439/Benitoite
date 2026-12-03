@@ -1,0 +1,32 @@
+function clamp(x: Integer) -> Integer{v | 0 <= v}
+  if -11 <= x then
+    if -10 <= x then
+      if -9 <= x then
+        if -8 <= x then
+          if -7 <= x then
+            if -6 <= x then
+              if -5 <= x then
+                if -4 <= x then
+                  if -3 <= x then
+                    if -2 <= x then
+                      if -1 <= x then
+                        if 0 <= x then
+                          return x
+                        end if
+                      end if
+                    end if
+                  end if
+                end if
+              end if
+            end if
+          end if
+        end if
+      end if
+    end if
+  end if
+  return 0
+end function
+
+function main() -> Unit
+  ()
+end function

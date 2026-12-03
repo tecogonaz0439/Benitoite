@@ -1,0 +1,7 @@
+// spec: 01-03 Importing dependency packages
+dependency Textkit
+  path "deps/textkit"
+end dependency
+function main() -> Unit
+  ()
+end function

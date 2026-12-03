@@ -1,4 +1,4 @@
-//! 実行ごとの状態のうちランタイムが持つもの（設計書 02-09「実行ごとの状態」）と、VM とのつなぎ目。
+//! 実行ごとの状態のうちランタイムが持つもの（設計書 02-09「Per-run state」）と、VM とのつなぎ目。
 
 use std::path::PathBuf;
 
@@ -9,16 +9,18 @@ use super::resources::ResourceTable;
 use super::{DispatchQueue, Dispatcher};
 use crate::runtime::sched::parts::RuntimeParts;
 
-/// 実行の入力（02-11「実行の入力と結果」）。
+/// 実行の入力（02-11「Execution inputs and results」）。
 #[derive(Clone, Debug)]
 pub struct RunInput {
     pub arguments: Vec<String>,
     /// 基準のディレクトリ（絶対パス）
     pub working_directory: PathBuf,
     pub script_directory: PathBuf,
+    /// 実行の前に一度解決して固定した基準（設計書 02-09「Fixing path bases and preparing execution」）。
+    pub path_env: crate::types::scope::expr::PathEnv,
 }
 
-/// 中断の要求の読み口（02-09「中断の要求」）。CLI ではプロセス全体の印を読む。
+/// 中断の要求の読み口（02-09「Interrupt requests」）。CLI ではプロセス全体の印を読む。
 pub trait InterruptSource: std::fmt::Debug {
     /// 中断の要求があるか（`Relaxed` で読む。印はほかのデータの公開を知らせないため）。
     fn requested(&self) -> bool;
@@ -29,7 +31,7 @@ pub trait InterruptSource: std::fmt::Debug {
         Ok(None)
     }
 
-    /// 外部の関数の実行中に印を見張るスレッドへ共有する（設計書 02-09「中断の要求」）。
+    /// 外部の関数の実行中に印を見張るスレッドへ共有する（設計書 02-09「Interrupt requests」）。
     fn shared_flag(&self) -> Option<std::sync::Arc<std::sync::atomic::AtomicBool>> {
         None
     }
@@ -43,8 +45,8 @@ pub trait InterruptSource: std::fmt::Debug {
     }
 }
 
-/// 実行ごとの状態のうちランタイムが持つもの（設計書 02-09「実行ごとの状態」）。
-/// スケジューラとリソースの表は VM の `RunState` に置く（設計書 02-08「実行ごとの状態のうち VM が使うもの」）。
+/// 実行ごとの状態のうちランタイムが持つもの（設計書 02-09「Per-run state」）。
+/// スケジューラとリソースの表は VM の `RunState` に置く（設計書 02-08「Parts of per-run state used by the VM」）。
 #[derive(Debug)]
 pub struct IoRuntime {
     pub input: RunInput,
@@ -60,7 +62,7 @@ pub struct IoRuntime {
     pub wakeup: Wakeup,
     /// 隠れた乱数の生成器の状態（`Random.fromSeed` と同じ xoshiro256** の 256 ビットの状態。03-07「Random」）。
     /// `IoRuntime::new` は 0 で埋め、`IoView::random_u64` はこの状態で xoshiro256** の一歩を進める。
-    /// `runtime::run` が実行の始めに OS の乱数から種を入れる（設計書 02-09「組み込みの操作とハンドラ表」）。
+    /// `runtime::run` が実行の始めに OS の乱数から種を入れる（設計書 02-09「Built-in operations and handler tables」）。
     pub random_state: [u64; 4],
     /// 標準入力の返却を待つタスクを呼んだ順に保つ。
     pub(crate) stdin_waiters: std::collections::VecDeque<crate::vm::TaskId>,
@@ -69,16 +71,16 @@ pub struct IoRuntime {
         std::collections::BTreeMap<crate::runtime::sched::TimerId, (crate::vm::TaskId, InstrRef)>,
     pub(crate) sleep_timers:
         std::collections::BTreeMap<crate::vm::TaskId, crate::runtime::sched::TimerId>,
-    /// 容量を待つ IO の命令の入口（設計書 02-08「IO の命令」）。
+    /// 容量を待つ IO の命令の入口（設計書 02-08「IO instructions」）。
     pub(crate) output_sites: std::collections::BTreeMap<crate::vm::TaskId, InstrRef>,
-    /// HTTP の準備の待ちとやり直しの期限（設計書 02-09「IO 実行器」）。
+    /// HTTP の準備の待ちとやり直しの期限（設計書 02-09「IO executor」）。
     pub(crate) readiness: super::http::ReadinessState,
     pub(crate) main_announced: bool,
     pub(crate) output_task: crate::vm::TaskId,
     pub(crate) dev_panic_after_first_write: bool,
     /// すぐに受け付けた書き込み（output_written）だけを記録し、出力の待ちの後に
     /// OutputPort::poll が受け付けた書き込みは記録しない。預ける場合の出力は
-    /// 本物の出力先（OutputTarget::Capture）で確かめる（設計書 07-03「テストの設計の原則」）。
+    /// 本物の出力先（OutputTarget::Capture）で確かめる（設計書 07-03「Test design principles」）。
     #[cfg(test)]
     pub(crate) output_trace: Vec<(Stream, Vec<u8>)>,
     pub(crate) worker_bug: Option<crate::runtime::panic::PanicReport>,
@@ -89,7 +91,7 @@ pub struct IoRuntime {
     >,
     /// `Process.runAttached` の標準入出力のつなぎ先（設計書 03-07「Process」）。
     /// `IoRuntime::new` は既定の値（継がせない）で作り、`runtime::run` が `RunEnv` の標準入出力から決める
-    /// （設計書 02-11「実行の入力と結果」）。
+    /// （設計書 02-11「Execution inputs and results」）。
     pub process_stdio: ProcessStdio,
 }
 
@@ -107,7 +109,7 @@ use crate::vm::{ExecMode, InstrRef, RequestId, Vm, VmStep};
 
 impl IoView<'_> {
     /// 警告で受け付けを止めないよう、容量があるときだけ書き、容量の待ちを作らない
-    /// （設計書 03-09「失敗の種類」、設計書 02-09「出力のバッファ」）。
+    /// （設計書 03-09「Failure kinds」、設計書 02-09「Output buffering」）。
     pub(crate) fn write_output_if_room(&mut self, stream: Stream, text: &str) -> Result<(), Stop> {
         let port = match stream {
             Stream::Stdout => &mut self.rt.stdout,
@@ -123,7 +125,7 @@ impl IoView<'_> {
         Ok(())
     }
 
-    // 受け入れた書き込みだけを記録し、開発用の panic の条件を進める（設計書 02-09「出力のバッファ」）。
+    // 受け入れた書き込みだけを記録し、開発用の panic の条件を進める（設計書 02-09「Output buffering」）。
     fn output_written(&mut self, _stream: Stream, _text: &str) {
         #[cfg(test)]
         self.rt
@@ -133,7 +135,7 @@ impl IoView<'_> {
     }
 }
 
-// 出力の失敗は両方の書き込みの入口で同じ停止に変える（設計書 02-09「出力のバッファ」）。
+// 出力の失敗は両方の書き込みの入口で同じ停止に変える（設計書 02-09「Output buffering」）。
 fn output_write_failure(stream: Stream, failure: WriteFailure) -> Stop {
     match failure {
         WriteFailure::Io(reason) => {
@@ -144,6 +146,9 @@ fn output_write_failure(stream: Stream, failure: WriteFailure) -> Stop {
 }
 
 impl IoServices for IoView<'_> {
+    fn path_env(&self) -> &crate::types::scope::expr::PathEnv {
+        &self.rt.input.path_env
+    }
     fn runtime_view(&mut self) -> Option<IoView<'_>> {
         Some(IoView {
             rt: &mut *self.rt,

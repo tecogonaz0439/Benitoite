@@ -1,0 +1,2 @@
+// spec: 01-02 Grammar
+type Port = Integer{p | 1 <= p and p <= 65535}

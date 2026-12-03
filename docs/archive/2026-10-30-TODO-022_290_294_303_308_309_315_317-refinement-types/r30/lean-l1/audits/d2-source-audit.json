@@ -1,0 +1,53 @@
+{
+  "definitions_preserved": {
+    "ScopeRules.lean": [
+      "CheckedModels",
+      "ResultModels",
+      "factModel",
+      "LitModels",
+      "models",
+      "argIndex",
+      "CheckSpec.BoundSound",
+      "CheckSpec.Contract",
+      "checkRule",
+      "pathCheck",
+      "requestCheck",
+      "requestLitBound",
+      "projectRule",
+      "checkPathName",
+      "checkRequestName",
+      "pathValueName",
+      "requestValueName",
+      "widenPathName",
+      "widenRequestName",
+      "Rules.lookup"
+    ],
+    "ScopeSound.lean": [
+      "deltaRun",
+      "pathPattern",
+      "pathTarget",
+      "reqEndpoint",
+      "agreed",
+      "productionRules"
+    ]
+  },
+  "preserved_existing_helpers": [
+    "OpenScopeAccept.close",
+    "OpenScopeAccept.covers",
+    "ScopeState.okPayload"
+  ],
+  "definitional_bridges": [
+    "AtScopeState.close_eq",
+    "AtScopeState.okPayload_eq"
+  ],
+  "coverage_reuse": "AtCovers = OpenScopeAccept.covers",
+  "sound_change": "old six conjuncts plus checkPathAt.Sound",
+  "standard_tables_responses_and_core_sources": "unchanged",
+  "changed_existing_formal_files": [
+    "formal/Benitoite.lean",
+    "formal/Benitoite/Release/Refinement/Surface/OpenScopeAccept.lean",
+    "formal/Benitoite/Release/Refinement/Surface/ScopeRules.lean",
+    "formal/Benitoite/Release/Refinement/Surface/ScopeSound.lean",
+    "formal/tests/refinement_type_audit.lean"
+  ]
+}

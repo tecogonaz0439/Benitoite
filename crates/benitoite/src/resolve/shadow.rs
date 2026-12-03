@@ -1,4 +1,4 @@
-//! 局所の束縛、書き分けとパターンの選択肢（設計書 02-04「名前の引き方」）。
+//! 局所の束縛、書き分けとパターンの選択肢（設計書 02-04「Name lookup」）。
 use super::Level;
 
 use std::collections::BTreeMap;
@@ -67,7 +67,7 @@ impl Resolver<'_> {
         }
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     pub(super) fn bind_statement(&mut self, ctx: &mut Ctx, stmt: &BindStmt) {
         let builder = self.builder_bind(ctx, stmt);
@@ -77,7 +77,9 @@ impl Resolver<'_> {
         if builder.is_none()
             && let Some(ty) = &stmt.ty
         {
-            self.ty(ctx, ty);
+            // 本体の中の注釈は、その位置で見える局所の値と関数の引数を値の
+            // 文脈にする（設計書 02-04「Name lookup」）。
+            self.local_type(ctx, ty);
         }
         let vars = self.pattern(ctx, &stmt.pattern);
         let visible: Vec<_> = vars
@@ -155,7 +157,7 @@ impl Resolver<'_> {
         }
     }
 
-    // 各選択肢を独立して走査し、重複の検査を選択肢の内部に限る（02-04「名前の引き方」）。
+    // 各選択肢を独立して走査し、重複の検査を選択肢の内部に限る（02-04「Name lookup」）。
     pub(super) fn pattern<'p>(
         &mut self,
         ctx: &mut Ctx,
@@ -232,7 +234,7 @@ impl Resolver<'_> {
         }
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     pub(super) fn arm(&mut self, ctx: &mut Ctx, arm: &MatchArm) {
         ctx.scopes.push(BTreeMap::new());
@@ -243,7 +245,7 @@ impl Resolver<'_> {
         self.block(ctx, &arm.body);
         ctx.scopes.pop();
     }
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn arm_bindings(&mut self, ctx: &mut Ctx, arm: &MatchArm) {
         let mut alternatives = Vec::new();
@@ -252,7 +254,7 @@ impl Resolver<'_> {
         }
         let first = alternatives.first().cloned().unwrap_or_default();
         let mut bindings = BTreeMap::new();
-        // 定数の可視性は分岐の変数を段に加える前に判定する（01-05「パターン」）。
+        // 定数の可視性は分岐の変数を段に加える前に判定する（01-05「Patterns」）。
         for (node, name) in &first {
             self.implicit_shadow(ctx, name, LocalKind::PatternVar);
             let visible = ctx.local(&name.text).or_else(|| {

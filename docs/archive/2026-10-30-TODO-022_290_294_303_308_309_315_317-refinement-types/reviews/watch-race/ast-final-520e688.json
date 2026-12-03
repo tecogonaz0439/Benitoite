@@ -1,0 +1,308 @@
+{
+  "source_bytes": 536871,
+  "source_sha256": "520e6881d15819550f079d87540416372480d10e01926dda9736d296e2e4e7cd",
+  "cases": [
+    {
+      "id": "root-terminal-normal-ps-missing",
+      "expected": {
+        "exit": [
+          0,
+          null,
+          false
+        ],
+        "reason": null,
+        "kill_calls": 0,
+        "reaps": 1,
+        "closes": 1
+      },
+      "observed": {
+        "exit": [
+          0,
+          null,
+          false
+        ],
+        "reason": null,
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "kill_calls": 0,
+        "reaps": 1,
+        "closes": 1
+      },
+      "matched": true
+    },
+    {
+      "id": "raw-seven",
+      "expected": {
+        "exit": [
+          7,
+          null,
+          false
+        ],
+        "osExit": {
+          "code": 7,
+          "signal": null
+        }
+      },
+      "observed": {
+        "exit": [
+          7,
+          null,
+          false
+        ],
+        "reason": null,
+        "osExit": {
+          "code": 7,
+          "signal": null
+        },
+        "kill_calls": 0,
+        "reaps": 1,
+        "closes": 1
+      },
+      "matched": true
+    },
+    {
+      "id": "raw-signal",
+      "expected": {
+        "exit": [
+          null,
+          15,
+          false
+        ],
+        "osExit": {
+          "code": null,
+          "signal": 15
+        }
+      },
+      "observed": {
+        "exit": [
+          null,
+          15,
+          false
+        ],
+        "reason": null,
+        "osExit": {
+          "code": null,
+          "signal": 15
+        },
+        "kill_calls": 0,
+        "reaps": 1,
+        "closes": 1
+      },
+      "matched": true
+    },
+    {
+      "id": "reaped-root-no-signal",
+      "expected": {
+        "exit": [
+          0,
+          null,
+          false
+        ],
+        "kill_calls": 0
+      },
+      "observed": {
+        "exit": [
+          0,
+          null,
+          false
+        ],
+        "reason": null,
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "kill_calls": 0,
+        "reaps": 1,
+        "closes": 1
+      },
+      "matched": true
+    },
+    {
+      "id": "ps-denied-terminal",
+      "expected": {
+        "exit": [
+          2,
+          null,
+          false
+        ],
+        "reason": "process-tree RSS watch failed: permission denied"
+      },
+      "observed": {
+        "exit": [
+          2,
+          null,
+          false
+        ],
+        "reason": "process-tree RSS watch failed: permission denied",
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "kill_calls": 0,
+        "reaps": 1,
+        "closes": 1
+      },
+      "matched": true
+    },
+    {
+      "id": "ps-malformed-terminal",
+      "expected": {
+        "exit": [
+          2,
+          null,
+          false
+        ],
+        "reason": "process-tree RSS watch failed: bad process output"
+      },
+      "observed": {
+        "exit": [
+          2,
+          null,
+          false
+        ],
+        "reason": "process-tree RSS watch failed: bad process output",
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "kill_calls": 0,
+        "reaps": 1,
+        "closes": 1
+      },
+      "matched": true
+    },
+    {
+      "id": "timeout",
+      "expected": {
+        "exit": [
+          null,
+          null,
+          true
+        ],
+        "osExit": {
+          "code": null,
+          "signal": 9
+        },
+        "kill_calls": 1
+      },
+      "observed": {
+        "exit": [
+          null,
+          null,
+          true
+        ],
+        "reason": null,
+        "osExit": {
+          "code": null,
+          "signal": 9
+        },
+        "kill_calls": 1,
+        "reaps": 1,
+        "closes": 1
+      },
+      "matched": true
+    },
+    {
+      "id": "live-root-missing",
+      "expected": {
+        "exit": [
+          null,
+          9,
+          false
+        ],
+        "reason": "process-tree RSS watch failed: child is missing from the ps process list",
+        "kill_calls": 1
+      },
+      "observed": {
+        "exit": [
+          null,
+          9,
+          false
+        ],
+        "reason": "process-tree RSS watch failed: child is missing from the ps process list",
+        "osExit": {
+          "code": null,
+          "signal": 9
+        },
+        "kill_calls": 1,
+        "reaps": 1,
+        "closes": 1
+      },
+      "matched": true
+    },
+    {
+      "id": "live-root-ps-denied",
+      "expected": {
+        "exit": [
+          null,
+          9,
+          false
+        ],
+        "reason": "process-tree RSS watch failed: denied",
+        "kill_calls": 1
+      },
+      "observed": {
+        "exit": [
+          null,
+          9,
+          false
+        ],
+        "reason": "process-tree RSS watch failed: denied",
+        "osExit": {
+          "code": null,
+          "signal": 9
+        },
+        "kill_calls": 1,
+        "reaps": 1,
+        "closes": 1
+      },
+      "matched": true
+    },
+    {
+      "id": "rss-limit",
+      "expected": {
+        "exit": [
+          null,
+          9,
+          false
+        ],
+        "reason": "stopped at the memory limit of 100 bytes (process-tree RSS watch); peak unavailable",
+        "kill_calls": 1
+      },
+      "observed": {
+        "exit": [
+          null,
+          9,
+          false
+        ],
+        "reason": "stopped at the memory limit of 100 bytes (process-tree RSS watch); peak unavailable",
+        "osExit": {
+          "code": null,
+          "signal": 9
+        },
+        "kill_calls": 1,
+        "reaps": 1,
+        "closes": 1
+      },
+      "matched": true
+    },
+    {
+      "id": "linux-no-notifier",
+      "expected": "supported fallback",
+      "observed": "supported fallback",
+      "matched": true
+    },
+    {
+      "id": "freebsd13-no-notifier",
+      "expected": "supported fallback",
+      "observed": "supported fallback",
+      "matched": true
+    }
+  ],
+  "count": 12,
+  "matched": 12,
+  "child_or_product_or_SSH_or_Git_execution": false,
+  "scope": "AST + fake process/kernel; not OS validation"
+}

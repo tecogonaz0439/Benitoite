@@ -1,0 +1,18 @@
+import Benitoite.Unofficial.IO.Console
+function need(n: Integer{v | 0 < v}) -> Unit uses Console.Write
+  Console.writeLine("need got ${n}")
+end function
+record Span
+  low: Integer
+  high: Integer{h | low < h}
+end record
+record Pos
+  x: Integer{v | 0 < v}
+end record
+function main() -> Unit uses Console.Write
+  bind mk <- Pos
+  bind p <- mk(x: -3)
+  match p with
+  case Pos(x: k) -> need(n: k)
+  end match
+end function

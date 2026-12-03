@@ -1,0 +1,16 @@
+type Pos = Integer{v | 0 < v}
+function need(n: Pos) -> Unit
+  ()
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+function useBoth(a: Reference[Integer], b: Reference[Pos]) -> Unit
+  ()
+end function
+function f() -> Unit uses State
+  useBoth(a: Reference.new(3), b: Reference.new(3))
+end function
+function main() -> Unit
+  ()
+end function

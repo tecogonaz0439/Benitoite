@@ -8,13 +8,14 @@ pub mod list;
 pub mod map;
 pub mod panic;
 pub mod random;
+pub mod refine_check;
 pub mod report;
 pub mod run;
 pub mod sched;
 
 use crate::vm::InstrRef;
 
-/// 一つの操作で作る文字列と `Bytes` の大きさの上限（2^30 バイト。02-09「一つの操作で作る値の大きさの上限」）。
+/// 一つの操作で作る文字列と `Bytes` の大きさの上限（2^30 バイト。02-09「Single-operation value size limits」）。
 pub const MAX_STRING_BYTES: u64 = 1_073_741_824;
 /// 一つの操作で作るリストの長さの上限（2^24 要素）。
 pub const MAX_LIST_LEN: u64 = 16_777_216;
@@ -25,7 +26,7 @@ pub enum Stream {
     Stderr,
 }
 
-/// リソースの型（01-10「リソースの型」、02-09「リソースの追跡」）。解放の失敗の報告に使う。
+/// リソースの型（01-10「Resource types」、02-09「Resource tracking」）。解放の失敗の報告に使う。
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum ResourceKind {
     FileReader,
@@ -35,25 +36,30 @@ pub enum ResourceKind {
     TaskGroup,
 }
 
-/// 解放の失敗一つ（02-09「リソースの追跡」の「解放の失敗」）。
+/// 解放の失敗一つ（02-09「Resource tracking」、01-10「Release failure」）。
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct ReleaseFailure {
     pub kind: ResourceKind,
-    /// リソースを開いた呼び出しの命令。解放の失敗の報告で位置を示す（設計書 02-10「解放の失敗の報告」）。
+    /// リソースを開いた呼び出しの命令。解放の失敗の報告で位置を示す（設計書 02-10「Reporting release failures」）。
     pub opened_at: Option<InstrRef>,
     /// 失敗の理由（`std::io::Error` の文字列など）
     pub reason: String,
 }
 
-/// 実行時エラーの種類（01-08「実行時エラーによる停止」の初回リリース版の範囲）。
+/// 実行時エラーの種類（01-08「Stopping on runtime errors」の初回リリース版の範囲）。
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum RuntimeError {
-    /// 外部の関数のトラップ（設計書 03-10「実行」）。
+    /// 外部の関数のトラップ（設計書 03-10「Execution」）。
     ExternalTrap {
         function: String,
         component: String,
         export: String,
         trap: String,
+    },
+    /// 外部の結果が宣言した篩を満たさない。
+    ExternalRefinement {
+        function: String,
+        expected: String,
     },
     IntegerOverflow,
     DecimalOverflow,
@@ -69,7 +75,7 @@ pub enum RuntimeError {
         kind: ResourceKind,
     },
     ContinuationResumedTwice,
-    /// 引き継いだハンドラの節が末尾で再開する節でない（02-09「操作の振り分け」）。`operation` は操作の修飾した名前
+    /// 引き継いだハンドラの節が末尾で再開する節でない（02-09「Operation dispatch」）。`operation` は操作の修飾した名前
     InheritedHandlerClause {
         operation: String,
     },
@@ -80,7 +86,7 @@ pub enum RuntimeError {
     },
     ResponseSentTwice,
     TaskDeadlock,
-    /// 取り消したタスクを `Task.await` で待った（01-11「取り消し」）
+    /// 取り消したタスクを `Task.await` で待った（01-11「Cancellation」）
     AwaitedTaskCancelled,
 }
 
@@ -90,7 +96,7 @@ pub enum SizeUnit {
     Elements,
 }
 
-/// 資源の不足の種類（01-08「資源の不足」のうち処理系が上限を設けるもの）。
+/// 資源の不足の種類（01-08「Resource exhaustion」のうち処理系が上限を設けるもの）。
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum ResourceError {
     /// 論理長の上限内でのバッファ予約失敗。要求した容量のバイト数であり、全使用量ではない。
@@ -98,9 +104,9 @@ pub enum ResourceError {
         function: &'static str,
         requested_bytes: u64,
     },
-    /// `frames` はそのときの枠の数（二つの `Vec` の両方を数える。02-08「呼び出しの入れ子の上限」）
+    /// `frames` はそのときの枠の数（二つの `Vec` の両方を数える。02-08「Call nesting limit」）
     CallStackTooDeep { frames: u64 },
-    /// 呼び出しごとの外部の関数の上限（設計書 02-09「外部の関数の実行」）。
+    /// 呼び出しごとの外部の関数の上限（設計書 02-09「Executing external functions」）。
     ExternalFuel {
         function: String,
         component: String,
@@ -121,7 +127,7 @@ pub enum ResourceError {
         allocated: Option<u64>,
         store_limit: Option<u64>,
     },
-    /// ホスト側の表現で数える受け渡しの予算（設計書 02-09「外部の関数の実行」）。
+    /// ホスト側の表現で数える受け渡しの予算（設計書 02-09「Executing external functions」）。
     ExternalTransfer {
         function: String,
         component: String,
@@ -154,8 +160,8 @@ pub enum ResourceError {
         unit: SizeUnit,
         limit: u64,
     },
-    /// 読む大きさが決まっていない入力を読む操作が、上限を超えた（02-09「一つの操作で作る値の大きさの上限」、
-    /// 02-10「実行時エラーと資源の不足の報告」）。結果の大きさは決まらないので持たない。
+    /// 読む大きさが決まっていない入力を読む操作が、上限を超えた（02-09「Single-operation value size limits」、
+    /// 02-10「Reporting runtime errors and resource exhaustion」）。結果の大きさは決まらないので持たない。
     /// `function` は操作の修飾した名前（`Benitoite.IO.File.readText` など）
     InputTooLarge {
         function: &'static str,

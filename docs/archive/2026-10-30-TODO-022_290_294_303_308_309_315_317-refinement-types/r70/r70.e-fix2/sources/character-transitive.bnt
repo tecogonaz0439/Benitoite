@@ -1,0 +1,7 @@
+function trans(x: Character, y: Character{v | v = x}, z: Character{v | v = y}) -> Character{v | v = x}
+  return z
+end function
+
+function main() -> Unit
+  ()
+end function

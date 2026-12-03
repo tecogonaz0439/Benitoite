@@ -1,0 +1,40 @@
+import Benitoite.Unofficial.IO.Console
+
+function month(n: Integer{v | 1 <= v and v <= 12}) -> Integer
+  return match n with
+    case 1 -> 10
+    case 2 -> 20
+    case 3 -> 30
+    case 4 -> 40
+    case 5 -> 50
+    case 6 -> 60
+    case 7 -> 70
+    case 8 -> 80
+    case 9 -> 90
+    case 10 -> 100
+    case 11 -> 110
+    case 12 -> 120
+  end match
+end function
+
+function monthWild(n: Integer{v | 1 <= v and v <= 12}) -> Integer
+  return match n with
+    case 0..20 -> 1
+  end match
+end function
+
+function main() -> Unit uses Console.Write
+  Console.writeLine(Integer.toString(month(n: 1)))
+  Console.writeLine(Integer.toString(month(n: 2)))
+  Console.writeLine(Integer.toString(month(n: 3)))
+  Console.writeLine(Integer.toString(month(n: 4)))
+  Console.writeLine(Integer.toString(month(n: 5)))
+  Console.writeLine(Integer.toString(month(n: 6)))
+  Console.writeLine(Integer.toString(month(n: 7)))
+  Console.writeLine(Integer.toString(month(n: 8)))
+  Console.writeLine(Integer.toString(month(n: 9)))
+  Console.writeLine(Integer.toString(month(n: 10)))
+  Console.writeLine(Integer.toString(month(n: 11)))
+  Console.writeLine(Integer.toString(month(n: 12)))
+  Console.writeLine(Integer.toString(monthWild(n: 3)))
+end function

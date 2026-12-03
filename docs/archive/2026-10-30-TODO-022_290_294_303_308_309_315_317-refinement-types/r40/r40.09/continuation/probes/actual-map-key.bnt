@@ -1,0 +1,10 @@
+function need(m: Map[List[Pair[String, Integer]], Integer]) -> Unit
+  ()
+end function
+function use(m: Map[String, Integer]) -> Unit
+  bind nested <- Map.fromList([Pair(Map.toList(m: m), 1)])
+  need(m: nested)
+end function
+function main() -> Unit
+  ()
+end function

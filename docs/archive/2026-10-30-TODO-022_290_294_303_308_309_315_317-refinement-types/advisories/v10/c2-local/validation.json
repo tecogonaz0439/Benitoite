@@ -1,0 +1,126 @@
+{
+  "candidate": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+  "tree": "d60020d86ba5ed277fd3aa3ef9fcb061fd2255a2",
+  "scope": "C2 local licenses/advisories and bounded four-tool evidence; not candidate acceptance",
+  "P_clean": true,
+  "P_original_index_unchanged": true,
+  "input_pairs_unchanged": 24,
+  "fresh_official_bodies": 16,
+  "reused_C1_upstream_bodies": 11,
+  "path_redaction_fingerprints_checked": 102,
+  "relative_links_checked": 21,
+  "links": [
+    {
+      "from": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/c2-local/README.md",
+      "href": "scripts/run_local_checks.py",
+      "source": "overlay"
+    },
+    {
+      "from": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/c2-local/README.md",
+      "href": "scripts/common.py",
+      "source": "overlay"
+    },
+    {
+      "from": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/c2-local/README.md",
+      "href": "change/summary.json",
+      "source": "overlay"
+    },
+    {
+      "from": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/c2-local/README.md",
+      "href": "release/summary.json",
+      "source": "overlay"
+    },
+    {
+      "from": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/c2-local/README.md",
+      "href": "initial-change/summary.json",
+      "source": "overlay"
+    },
+    {
+      "from": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/c2-local/README.md",
+      "href": "initial-attempt.json",
+      "source": "overlay"
+    },
+    {
+      "from": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/c2-local/README.md",
+      "href": "source-copy.json",
+      "source": "overlay"
+    },
+    {
+      "from": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/c2-local/README.md",
+      "href": "change/advisories/report.json",
+      "source": "overlay"
+    },
+    {
+      "from": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/c2-local/README.md",
+      "href": "release/advisories/report.json",
+      "source": "overlay"
+    },
+    {
+      "from": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/c2-local/README.md",
+      "href": "comparison.json",
+      "source": "overlay"
+    },
+    {
+      "from": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/c2-local/README.md",
+      "href": "C1-reference-fingerprints.json",
+      "source": "overlay"
+    },
+    {
+      "from": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/c2-local/README.md",
+      "href": "../c1-local/README.md",
+      "source": "candidate C2"
+    },
+    {
+      "from": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/c2-local/README.md",
+      "href": "scripts/fetch_tool_sources.py",
+      "source": "overlay"
+    },
+    {
+      "from": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/c2-local/README.md",
+      "href": "tool-sources.json",
+      "source": "overlay"
+    },
+    {
+      "from": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/c2-local/README.md",
+      "href": "advisory-list-comparison.json",
+      "source": "overlay"
+    },
+    {
+      "from": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/c2-local/README.md",
+      "href": "toolchain-assessment.json",
+      "source": "overlay"
+    },
+    {
+      "from": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/c2-local/README.md",
+      "href": "upstream-provenance.json",
+      "source": "overlay"
+    },
+    {
+      "from": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/c2-local/README.md",
+      "href": "../../../security-advisories.md",
+      "source": "candidate C2"
+    },
+    {
+      "from": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/c2-local/README.md",
+      "href": "normalization.json",
+      "source": "overlay"
+    },
+    {
+      "from": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.08/c2-local.md",
+      "href": "../../advisories/v10/c2-local/README.md",
+      "source": "overlay"
+    },
+    {
+      "from": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.08/c2-local.md",
+      "href": "c1-local.md",
+      "source": "candidate C2"
+    }
+  ],
+  "private_path_leaks": [],
+  "initial_change_fuzz_unverified_retained": true,
+  "authoritative_change": "change-final",
+  "authoritative_release": "release",
+  "product_build_test_or_Lean_build": false,
+  "toolchain_installation": false,
+  "candidateAccepted": false
+}

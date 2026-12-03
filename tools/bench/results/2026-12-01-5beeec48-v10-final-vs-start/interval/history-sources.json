@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "note": "公開文書の該当節と既存TODOの対象を照合した読取時点の写し。履歴中の実測を今回の標本へ足さない。TODOの私用ファイルへのリンクは置かない。",
+  "sources": [
+    {
+      "label": "R40.P12の命令数・short・593標本",
+      "public_path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.p12/results.md",
+      "sha256": "6ee5a8a355160528770ab6f41729ee517b21da6571e2d19212fa1fa270cd2014",
+      "git_blob_sha1": "5635da9ad937ecfb9c040931d3854c70e92e622f",
+      "section": "## 4. 性能",
+      "excerpt_sha256": "c5ed9e989caf26d5cc2808519f33c69bd68056d8688960402ccc77f45da1d6a9",
+      "excerpt": "## 4. 性能\n\n### 4.1 測り方\n\n- 版: R40 の開始 `922bfdd7b`（compare の既存のビルド）、B_WORK（作業木で `cargo build --release --locked` したもの。表の「B_WORK」）、P1 の後（P1）、P1＋P2 の後（P2。今の作業木）。\n- 主な数値は、`/usr/bin/time -l` の命令数（instructions retired、Apple の CPU の計数）で取った。測った間、別の作業木の担当の cargo のビルドが重なり、load average は 4〜18 だった。外側の時間は負荷で 10〜40% ぶれたが、命令数は同じ版を繰り返して ±1% 以内（interval-range-256 だけ ±2%）で安定していたので、前後の比較に使った。入力は short の入力そのもの（`target/bench/compare/inputs/<名前>/…/main.bnt`）を `check` した。測りの台本は scratchpad の `perf/ti.py`・`perf/rows.sh`（一時のもの）。\n\n### 4.2 検査の行の命令数（百万命令、`check`）\n\n| 行 | 開始 922bfdd7b | B_WORK | P1 | P2（今） | B_WORK → P2 |\n|---|---:|---:|---:|---:|---:|\n| interval-range-64 | 273.1 | 639.4 | 626.5 | 408.4 | −36% |\n| interval-range-256 | 653.8 | 2105.1 | 2043.7 | 1173.4 | −44% |\n| classes-300 | 639.8 | 734.8 | 672.3 | 659.6 | −10% |\n| higher-0-300 | 483.5 | 532.4 | 504.6 | 498.3 | −6% |\n| order-string-candidates | 242.9 | 273.6 | 273.3 | 263.7 | −4% |\n| order-map-candidates | 246.2 | 284.1 | 284.8 | 273.5 | −4% |\n| order-record-candidates | 218.7 | 245.4 | 244.1 | 236.8 | −4% |\n| runtime-list-short | 145.3 | 169.9 | 169.9 | 158.5 | −7% |\n| 空の main | 99.8 | 108.3 | 107.9 | 107.3 | −1% |\n\n単位の版で見ると（同じ測り方）、classes-300 は R40.39 の前（20f41a6ad）692.6 → R40.39（f2917caae）759.2 で、P1 の後は 671.9 と R40.39 の前を下回った。higher-0-300 は R40.40 の前（91eb8dad0）493.8 → R40.40（1b22160d8）530.9 で、P1 の後は 504.2（R40.40 の増分 37 のうち 27 が戻った）。残りの差は `trivial_context_closed` が節の状態を初めて調べるときの finalize（`kept_entry_state`）と、R40.40 のほかの変更（呼び出しの生成の側）である。\n\ninterval-range-256 の P2 の後のプロファイル（8 kHz、593 標本）では、`Pred::clone`・`clone_pred_spine`・`Pred` の drop は上位から消えた。残りは層の決定（`LayerState::finish` 20%）、義務の判定（`finish_refine_obligations` 23%、うち証明 8%）、zonk（16%。束縛名 `BinderName` の `String` の複製を含む）であり、調べの見立てのとおり R40.12 が意図して加えた篩の検査が大半である。\n\n### 4.3 short（compare）\n\n`python3 tools/bench/compare/run.py --tier short --state before=922bfdd7b74d2c272055c44b7dbdd1f0f2c4b6d0 --state after=449c022c82cca171be153fa39c0c02cd3ba5bd9f --name r40-p12-vs-r30` を、ビルドを使い回せる本体のリポジトリの根（`<本体の作業木>`。compare の道具は 922bfdd7b と B_WORK で同じ）で一度走らせた。`after` は作業木の今の変更（この results.md を除く追跡中のファイル）を `git stash create` で作ったコミットの対象であり、参照・索引・作業木を変えない。compare の README は状態に完全なコミット ID を求めるので、この方法を選んだ。作業木と `449c022c8` の木の差が無いことを `git diff --stat 449c022c8` で確かめた。記録は本体のリポジトリの `tools/bench/results/2026-11-20-449c022c-r40-p12-vs-r30/`（未追跡。前の short の記録と同じ扱い）にある。\n\n- 条件: 既定5標本、全族の代表点。始めの load average は 7.0（1 分）、終わりは 19.2（別の作業木のビルドが重なった）。所要 133 秒（after のビルドを含む）。出力の照合は全節で通った。\n- 判定: 退行の疑い 3（interval-range-64・interval-range-256・runtime-list-short）、判定不能 53、ほかは達成。前の short（`2026-11-20-9fa2dc5f-r40-stage-vs-r30`）の退行の疑いは 8 だった。\n\n| 行 | 前の short の before → after（秒） | 今の short の before → after（秒） | 今の判定 |\n|---|---|---|---|\n| interval-range-64 | 0.0197 → 0.0392 | 0.0203 → 0.0275 | 退行の疑い（+7.3 ms） |\n| interval-range-256 | 0.0410 → 0.1194 | 0.0419 → 0.0692 | 退行の疑い（+27.4 ms） |\n| classes-300 | 0.0396 → 0.0462 | 0.0404 → 0.0423 | 達成 |\n| higher-0-300 | 0.0301 → 0.0336 | 0.0312 → 0.0316 | 判定不能（差がぶれ以下） |\n| order-string-candidates | 0.0221 → 0.0245 | 0.0218 → 0.0233 | 達成 |\n| order-map-candidates | 0.0223 → 0.0250 | 0.0221 → 0.0243 | 達成 |\n| order-record-candidates | 0.0196 → 0.0223 | 0.0199 → 0.0216 | 達成 |\n| runtime-list-short | 0.0271 → 0.0552 | 0.0279 → 0.0553 | 退行の疑い（実行の R40.08。この作業の対象外で、別の担当の P3 が扱う） |\n\ninterval-range の残りの退行の疑いは、第4.2節のとおり R40.12 が加えた篩の検査そのものの費用である（申し送り）。\n\n"
+    },
+    {
+      "label": "R40.P12から残る対象",
+      "public_path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.p12/results.md",
+      "sha256": "6ee5a8a355160528770ab6f41729ee517b21da6571e2d19212fa1fa270cd2014",
+      "git_blob_sha1": "5635da9ad937ecfb9c040931d3854c70e92e622f",
+      "section": "## 8. 申し送り",
+      "excerpt_sha256": "38346aa09a3852c5408afaf2c97c1a9f4c1e4c08c49761b7968aac89e1fb9717",
+      "excerpt": "## 8. 申し送り\n\n- interval-range の残りの増分（開始の版の約 1.8 倍）は、層の決定と義務の判定そのものである。調べの候補 2（同じ形の義務の判定の結果を覚える）と、束縛名 `BinderName` の共有（zonk ごとに `String` を写している）は、この作業では行っていない。\n- 計測の補助（`perf/ti.py`・`perf/rows.sh`・`perf/tc.py`）は scratchpad の一時のものであり、改造のディレクトリへは写していない。\n"
+    },
+    {
+      "label": "R40段末の設計者決定の記録の限界",
+      "public_path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/results.md",
+      "sha256": "049ee555318f485f0bfb95c3b072d7f251d8aa39e6a8130fc84f669490b51d74",
+      "git_blob_sha1": "5a538cb58fbe493c9481edef9140efef3beb67e7",
+      "section": "### 15.4",
+      "excerpt_sha256": "87787ad325cc25cd753523364f40c88cfe892a9de6b6a60e400479b3a8274e0c",
+      "excerpt": "### 15.4 設計者の決定と取りまとめの判断（plan.md の 2026-11-19〜20 の行）\n\n本文は [plan.md](../plan.md) の「計画の変更と取りまとめへの確認点」にある。ここでは一覧だけを書く。\n\n| 日付 | 区分 | 内容 | 関係する単位 |\n|---|---|---|---|\n| 11-19 | 設計者の決定 | R40 の詳細の了承。判断 J-R40-1〜20 の回答のうち、推す案と違うのは J-R40-1（段末は ChatGPT Pro）と J-R40-4（CHANGELOG の通常の一覧に書く） | 全体 |\n| 11-19 | 設計者の決定 | J-R40-22 案 B（呼び出しで値の引数を束縛し直さず、元の値で依存列を具体化する）。同日、J-R40-21 は推す案 A | R40-L.13a〜.13d、群 V |\n| 11-19 | 設計者の決定 | J-R40-23 案 (d)（未固定の型引数のうち不変・負の位置のものは、頂上の篩を採らず基の型に決める） | R40.09 |\n| 11-19 | 設計者の指示・決定 | 担当の変更。残りの Lean の単位を Claude に、15:45 からは Rust の単位も R40.35c から Claude に | 全体 |\n| 11-19 | 設計者の決定 | 括弧で囲んだ引数。Lean の値の取り出しに括弧を足す（処理系は変えない） | R40-L.07c |\n| 11-19 | 設計者の決定 | J-R40-5 の見直し。案 A を保ち、リストの長さの補題を Lean と証明書の検査器に足す | R40-L.07b、R40.15 |\n| 11-19 | 設計者の決定 | J-R40-5 の範囲。値だけのリストのリテラルを引数の位置でも値にする | R40-L.07c、R40.15 |\n| 11-20 | 設計者の決定 | J-R40-23 の補い。パイプの右辺でその場で一度だけ適用する穴の部分適用は篩を保つ | R40.14 |\n| 11-20 | 取りまとめの判断 | R40.12 の停止の処置。案 (i)（標準の三つの Checked* だけを record 全体の述語を篩にした型へ正規化）、R40.12a と R40-L.13e を足す | R40.12、R40-L.13e |\n| 11-20 | 設計者の決定 | 区間の比較の除外。Range の射影を使う 30 か所と VM の 1 か所を試験の一覧に固定し、R50 で戻す | R40.12、R50 |\n| 11-20 | 設計者の決定 | and の条件の事実。真の枝で `a and b` の両方の比較の事実を使う（偽の枝は今のまま） | R40-L.16、R40.15b |\n| 11-20 | 設計者の決定 | RV-R40.B 中-2（枝の合流で篩を落とす）と中-6（空のリストで終了状態 3）を R40 で直す | R40.14b、R40.15c |\n| 11-20 | 設計者の決定 | Range の射影の引数名を処理系の側で `checked` に揃える。名前を書く既存のスクリプトの書き換えを CHANGELOG に書く | R40.36、R40.28 |\n| 11-20 | 取りまとめの判断 | 群 B〜D の途中の判断 (1)〜(6)（RV-R40.CX の軽-1）。証明書付きでだけ Lean が受理する形の扱い、Lean の `#guard` を先に足す規則を含む | 群 B〜D |\n\n次の決定と判断は、他の記録にはあるが plan.md の行に無い。\n\n- R40.31b の取り下げ（設計者の決定、R40.31 のままとする）: [R40.31b の results.md](r40.31b/results.md) と effort-ledger.md の行。\n- 性能の対策 R40.P12・R40.P3 を R40 で行う決定: [R40.P3 の results.md](r40.p3/results.md) は「設計者の決定（2026-11-20、改造の plan.md）」を根拠に書くが、plan.md に該当する行が無い。\n- R40.all-fix の案 C（取りまとめの判断）: [R40.all-fix の results.md](r40-all-fix/results.md)。\n- R40-L.13f で Lean の証明書の鍵を振り直すこと（取りまとめの判断、2026-11-20）: [R40-L.13f の results.md](r40-l.13f/results.md)。\n\n"
+    },
+    {
+      "label": "既存TODO-336の読取時点の記録",
+      "public_path": null,
+      "sha256": "a20a541e8af0851d1b4d29e6467aeb1520cbca743a9f9dd10beb480f42f6ca12",
+      "git_blob_sha1": "4f5d006c2c3a405fee2015670270408e21a69ca5",
+      "section": "### TODO-336 ",
+      "excerpt_sha256": "a78bc7336cddc6a744565bee496ba6c1568b6ff2288c8a8851991d1671dcf952",
+      "excerpt": "### TODO-336 篩型の検査で、束縛ごとの値の関係と義務ごとの記録の費用が残る\n\n- 状態: 要検証\n- 出どころ: 0.0.14 の改造 `docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/` の R10b.38c4・.38c4b の性能の対策（`r10b/r10b.38c4/results.md` の「群 C〜E から残る退行の対策」と、`reviews/RV-R10b.38c4b-perf-*`）と short の比較（`tools/bench/results/2026-11-16-db8001a0-comparison/`）。関連: TODO-028、TODO-022\n\nR10b の群 C〜E（値の文脈・関係の型・束縛の値の関係）で `check` が遅くなった分のうち、二つの入力に退行の疑いが残った（2026-11-16、群 C の前の版 `35f7b097b` との short）。`interval-http-256` は 38.2→45.8 ms（1.20 倍）、`interval-range-256` は 45.2→51.7 ms（1.14 倍）。`interval-http-64` は 28.2→30.3 ms で疑いが消えた。.38c4b で、篩を忘れるだけの自明な義務の判定と記録する文脈の作成を省き、`interval-http-256` は 1.39 倍から 1.20 倍になった（受理・拒否・診断は全入力で変わらない）。\n\n見立て（プロファイルで確かめた範囲）: 残る差は `Body::finish_refine_obligations` の中にある。一つは、注釈の無い `bind` ごとに値の関係を局所の型へ足す処理（`finish_binding_values` の `relation_type`。Lean の `completeLetType` に当たる）であり、関係を読む義務が無い本体でも全ての束縛で作る。もう一つは、義務ごとの写し（`RefineObligation` の clone）と型の具体化（`finalize`）、記録する文脈の変換である。`interval-range-256` は義務の型が局所を参照するので、.38c4b の速い経路に入らず、値の文脈の鎖を辿る。\n\n確かめること: 関係を読む義務の無い本体で束縛の値の関係を作らない形にしたとき、出力する束縛の型（`TypeckOutput` の型、Lean への書き出し、型の表示）がどう変わり、それを受け入れるか。記録する文脈（`TypeckOutput::refine_obligations` の `ctx`。今は試験だけが読む）を本番で作らない形の是非。値の文脈の鎖を辿る費用を、局所を参照する義務でも節の数に比例させない方式（持続的なリストや鎖の共有）。\n\n2026-11-17 の R10b の段の終わりの short（`tools/bench/results/2026-11-17-5d4a35a6-comparison`、R10b の開始 `35f7b097b` と比べた）では、`interval-range-256` 1.14 倍・`interval-http-256` 1.21 倍が退行の疑いのまま残り、しきい値の下で `higher-1-300` 1.08 倍・`classes-300` 1.09 倍・`interval-http-64` 1.07 倍も増えている。B0 との比べ（`2026-11-17-5d4a35a6-b0`）の退行の疑い 15 件は、R10a・R20 で入った差（`interval-width-*` など）と合わさった値である（改造の `r10b/results.md`）。\n\n"
+    },
+    {
+      "label": "既存TODO-349の読取時点の記録",
+      "public_path": null,
+      "sha256": "a20a541e8af0851d1b4d29e6467aeb1520cbca743a9f9dd10beb480f42f6ca12",
+      "git_blob_sha1": "4f5d006c2c3a405fee2015670270408e21a69ca5",
+      "section": "### TODO-349 ",
+      "excerpt_sha256": "978ed1d24895c3465ea070b96797e1c964cc5e53afb7cbed26c84b6662a649da",
+      "excerpt": "### TODO-349 同じ形の篩の義務の判定の結果を、同じ本体の中で使い回す\n\n- 状態: 要検証\n- 出どころ: 0.0.14 の改造 `docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/` の R40 の段の終わりの性能の調べ（`r40/perf-r40-findings.md` の「2. interval-range-64・256」の直し方の候補2）と、R40.P12 の申し送り（`r40/r40.p12/results.md` の第4節と第8節）。TODO-028 の子。関連: TODO-028、TODO-336、TODO-350\n\nR40 の段の終わりの short（2026-11-20、`tools/bench/results/2026-11-20-9fa2dc5f-r40-stage-vs-r30`、R40 の開始 `922bfdd7b` と比べた）で、`interval-range-256` の `check` は 41→119 ms、`interval-range-64` は 20→39 ms になった。R40.12 で、標準の `CheckedInteger`・`CheckedLength`・`CheckedIndex` の型が使う位置ごとに欄の篩を持つ篩型になり、`Range.value` などの射影が精密な結果を持つようになったためで、呼び出し一つあたり約 0.1 ms 増えた。R40.P12（枝 `m014/r40.p12`）で、篩型の述語を共有にし（`SharedPred`、`Arc<Pred>`）、値の項を持つ自明な義務にも近道を広げた。その後の short（`tools/bench/results/2026-11-20-449c022c-r40-p12-vs-r30`）でも、`interval-range-256` は 41.9→69.2 ms、`interval-range-64` は 20.3→27.5 ms で、退行の疑いが残る。P12 の後のプロファイルで残る主なものは、層の決定（`LayerState::finish` 20%）、義務の判定（`finish_refine_obligations` 23%、うち証明 8%）、zonk（16%）であり、大半は R40.12 が意図して加えた篩の検査そのものである。\n\n案: 同じ本体の中で、同じ形の義務の判定（`proof::decide` と証明書の検査）の結果を覚える。鍵は、義務の述語と前提を正規化した形とする。判定は決定的なので、判定に効く前提を全て鍵に含めれば、受理と拒否は変わらない。調べの見込みでは証明の分（P12 の前の増分の約1割）が減るが、実装して測ってはいない。\n\n確かめること: 鍵に含める前提の範囲（文脈の事実・束縛の値の関係・範囲変数）。範囲を誤ると受理を変えるので、レビューの観点に入れる。処理系が証明書を書き出すとき（0.0.14 の段 R50 の `logicCertificates`）に、覚えた判定から義務ごとの証明書を作れるか。他の処理系が検証条件や問い合わせの結果をどう使い回すかを、一次資料で調べて比べる（AGENTS.md「性能の測定」）。\n\n"
+    },
+    {
+      "label": "既存TODO-350の読取時点の記録",
+      "public_path": null,
+      "sha256": "a20a541e8af0851d1b4d29e6467aeb1520cbca743a9f9dd10beb480f42f6ca12",
+      "git_blob_sha1": "4f5d006c2c3a405fee2015670270408e21a69ca5",
+      "section": "### TODO-350 ",
+      "excerpt_sha256": "dc890d7734ca1b60fa6eaaba9e1dba43c3059b01933b230fd270232eb7a4c066",
+      "excerpt": "### TODO-350 篩型の束縛名 `BinderName` の文字列を、型の写しのたびに複製する\n\n- 状態: 要検証\n- 出どころ: 0.0.14 の改造 `docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/` の R40.P12 の結果（`r40/r40.p12/results.md` の第4.2節と第8節）。TODO-028 の子。関連: TODO-028、TODO-349\n\n篩型の束縛名 `BinderName`（`crates/benitoite/src/types/refine.rs` の `pub struct BinderName(pub String)`）は `String` を持つ。R40.P12 で述語は共有にしたが、束縛名は共有にしておらず、zonk のたびに文字列を写す。P12 の後の `interval-range-256` のプロファイルで zonk は 16% を占め、この複製はその一部である（割合を分けて測っていない）。\n\n案: 束縛名を共有の文字列（`Arc<str>` など）か、名前の表の番号にする。型の等号・ハッシュ・表示・Lean への書き出しは名前の中身で決まるので、共有にしても変わらない見込みである。\n\n確かめること: 束縛名の複製が zonk と finalize の時間に占める割合。番号にする場合の表の置き場所（大域の可変状態を持たない規約、AGENTS.md「大域の状態」）。確定した型 `Ty` が段のスレッドから呼び出し側へ返るので、`Send` を満たす形にすること（P12 が述語の共有に `Rc` でなく `Arc` を選んだ理由と同じ）。\n\n"
+    },
+    {
+      "label": "既存TODO-385の読取時点の記録",
+      "public_path": null,
+      "sha256": "a20a541e8af0851d1b4d29e6467aeb1520cbca743a9f9dd10beb480f42f6ca12",
+      "git_blob_sha1": "4f5d006c2c3a405fee2015670270408e21a69ca5",
+      "section": "### TODO-385 ",
+      "excerpt_sha256": "5342a13e1279821b89a12944b1210e56b705dcf2ff5fce9967fda39dbd455e8c",
+      "excerpt": "### TODO-385 大きな本体の型検査に残る定数倍（本体の仕上げと型の生成の増えた分）\n\n- 状態: 要検証\n- 出どころ: 0.0.14 の改造 `docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/` の V10.07（2026-12-01、`v10/v10.07/ordinary-slowdown.md` の「残る定数倍の内訳」）。TODO-028 の子。関連: TODO-028、TODO-349、TODO-384\n\n一つの本体に普通の算術や `if`、精密な結果を持つ標準の呼び出し（`String.byteLength`・`List.length` など）を含む文を数千並べた入力で、型検査が改造の開始版（`80e8127a4`）より遅い。R40.31 の篩の層の段の二乗の探索（0.0.14 で直した）と、合流ごとの自明な含意の問い合わせ（0.0.14 で直す予定。改造の README の 2026-12-01 の決定）を除いても、次の増えた分が残る。数は算術の入力の一文あたりの時間（1000 文と 4000 文の差を 3000 で割った値）である。\n\n| 段 | 開始版 | R10b.15 の後（`4b1b183da`） | 二乗の直しの後（`08d8d4c1c`） |\n|---|---|---|---|\n| 型の生成 | 50 µs | 67 µs | 121 µs |\n| 本体の仕上げ `Body::finish` | 12 µs | 262 µs | 128 µs |\n| 解く段（層の段を除く） | 165 µs | 218 µs | 約 275 µs |\n\n- 本体の仕上げは R10b.15（`e7784314e`「relate argument, list element and record field values to their slots」）で増えた。中の篩の義務の検査はほぼ 0 秒で、型の確定と写しなど残りの処理に時間があるとみられるが、どの処理かは絞っていない。スロットとの関係づけそのものは Lean の規則に合わせるための仕事で必然だが、増えた時間が重複かどうかは確かめていない。\n- 型の生成と、層の段の外の解く段の増えた分も、絞っていない。\n\n確かめること: 段の中まで計時して、増えた処理を特定する。必然の仕事か、重複・写しの無駄かを見分け、直す案と効き目を出す。大きさを変えた伸びの判定（TODO-384）で回帰を捕まえる。\n\n0.0.14 で直した合流の自明な向きの近道（篩型 ≤ 篩の無い型を問い合わせない）の後も、逆の向き（篩の無い `Integer` ≤ `Integer{r | r = String.byteLength(path)}`）の問い合わせが一文ごとに残る。Lean の `joinType` と同じ結果のために省けないが、成り立たずに判定の手続きを最後まで回すので、算術 4,000 文で 4,000 回・約 0.9 秒（一回あたり約 0.22 ミリ秒）かかる（`v10/v10.07/ordinary-slowdown.md` の「案 1・案 2 の直し」）。同じ形の問い合わせの繰り返しなので、同じ本体の中で判定の結果を使い回す TODO-349 が当てはまる見込みである。\n\n"
+    },
+    {
+      "label": "2026-12-01のordinary型検査に対する設計者決定",
+      "public_path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/README.md",
+      "sha256": "46afd7b8785c77145ea0dcc2e8d556be98bde3565453d9b6e892c8e42fe55d98",
+      "git_blob_sha1": "c917339ddcd2d214fcae0dec3d12c7e957d3cab8",
+      "excerpt": "- 2026-12-01（**設計者の決定**、篩の層の段の二乗の型検査の遅れを今直す）: 合流の直しの性能の比べで、一つの本体に普通の算術や `if` の文を 4,000 並べた入力（`measure_scope_budget` の `ordinary-*`）の型検査が、開始版より約 11 倍遅いことが分かった（CLI で 1.45 秒→16.86 秒、2.65 秒→31.43 秒）。二分探索で R40.31（`45f8e1bb5`。`String.byteLength`・`String.characterCount` の結果を精密な篩型にした作業）からと分かった。篩の層を決める段（`LayerState::finish` の `decide`）の `join_sources` が、類に属する最初のセルを全てのセルから線形に探すので、本体の大きさの二乗で効く（記録は `v10/v10.07/ordinary-slowdown.md`）。案 1（類ごとの最初のセルを表に控えて引く。変更は `solve/layers.rs` に閉じ、選ぶセルと層の決め方・診断は変えない）で今直す。性能の対策なので Claude が実装し、Codex がレビューする。大きさを変えて伸びが線形に戻ることと、精密な結果を持つ他の標準の宣言の形も測る。テストの方針の見直しは docs/todo の TODO-384 とし、0.0.14 の対象外とする。\n- 2026-12-01（**設計者の決定**、型検査の残る定数倍のうち自明な合流の問い合わせを今直す）: 二乗の直し（`08d8d4c1c`）の後も、大きな本体の型検査が開始版の 2.6〜3.7 倍遅い（算術 4,000 文で 1.45 秒→4.78 秒）。内訳を調べ、最大の残り（型検査の約 28%）が、篩の層の段で精密な結果（`Integer{r | r = String.byteLength(path)}`）と篩の無い `Integer` を合流させるたびに含意の問い合わせを両向きに行う、必然でない仕事と分かった（`v10/v10.07/ordinary-slowdown.md`）。案 1（篩型と、その篩を除いた核と等しい篩の無い型の合流は、問い合わせをせずに基の型にする）と案 2（含意の問い合わせごとに値の文脈を写し直さない）を今直す。Lean の `joinType` との一致と、golden の使用数の注記・全比較の固定値への影響を先に確かめ、変わるなら止めて報告させる。Claude が実装し、Codex がレビューする。本体の仕上げ（R10b.15）と型の生成の増えた分は docs/todo の TODO-385（TODO-028 の子）とする。"
+    }
+  ],
+  "latest_release_decision": {
+    "date": "2026-12-02",
+    "authority": "設計者の明示選択（取りまとめからの連絡）",
+    "decision": "既存課題に引き継ぎ、公開準備を続行",
+    "targets": [
+      "TODO-336",
+      "TODO-349",
+      "TODO-350",
+      "TODO-385"
+    ],
+    "measurement": "候補Cのinterval-range-256の開始版比+54.794 ms・+57.5%",
+    "measured_slowdown_resolved": false,
+    "public_preparation_may_continue": true
+  }
+}

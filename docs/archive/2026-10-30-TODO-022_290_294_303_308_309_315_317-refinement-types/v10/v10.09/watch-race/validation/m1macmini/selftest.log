@@ -1,0 +1,197 @@
+formal stages: 92 command stages; interval and batch routes verified
+stage scripts: every referenced Lean executable and the solver are declared; removals detected
+Cargo targets: build CLI and solver hashes survive test and clippy stages
+distributed plan: 9 invalid plans and selections refused
+prepared 1 parts; 50 artifacts
+prepare exports: 12 commands; coverage, standard, resource, program and interval inputs retained
+prepared 1 parts; 4 artifacts
+prepare rejected wrong-version: named-all-corpus.json: coverage exchange version differs from plan
+prepare rejected missing-input: coverage-0000: prepared interval and input keys differ
+prepare rejected duplicate-input: coverage inputs: duplicate ('coverage', 'integer-boundary')
+prepare rejected extra-input: coverage: prepared parts do not cover the ordered inputs
+prepared 1 parts; 4 artifacts
+prepare rejected unrecorded-change: expected-diff baseline SHA-256 differs
+prepare rejected missing-draft: expected change: invalid fields
+prepare rejected missing-failure: correction: invalid fields
+prepare rejected unobserved-expectation: coverage-0000: prepared interval and input keys differ
+merge and verify: 2 parts; 3 matched, 1 notComparable
+merge: a P1 violation in a failed attempt stays in the summary after a passing rerun
+rejected plan version: plan: unsupported version
+rejected version 2 without the distributed flag: plan: invalid fields
+rejected version 1 worker assignment: version 1 worker assignment is no longer supported
+rejected wrong whole-budget timeout: timeout configuration differs
+rejected wrong first standard bundle timeout: timeout configuration differs
+rejected wrong answerer memory limit: memory limit configuration differs
+rejected missing memory limits: config: invalid fields
+rejected missing planned Lean version: missing planned Lean toolchain or version
+rejected gap: noncontiguous or empty interval
+rejected overlap: noncontiguous or empty interval
+rejected input duplicated across parts: duplicate input across parts
+rejected part version: part: unsupported version
+rejected different plan: plan SHA-256 differs
+rejected different Lean arguments: Lean arguments differ
+rejected different Lean toolchain: Lean toolchain differs
+rejected different Lean version: Lean version differs
+rejected unplanned memory limit: memory limit differs from plan
+rejected non-numeric peak: invalid peak resident set size
+rejected negative peak: invalid peak resident set size
+rejected missing part tools: missing part tool artifacts
+rejected unplanned tool: unplanned part tool
+rejected different tool version: part tool version differs
+rejected reversed input keys: part keys differs
+rejected duplicate row: duplicate
+rejected wrong row key: row keys differ
+rejected empty rows: part has zero rows
+rejected zero counts: part counts differ
+rejected timeout despite later success: unexpected timeout
+rejected child nonzero despite later success: unexpected command exit 17
+rejected signal despite later success: command terminated by signal 15
+rejected wrong difference reason: unexpected reason
+rejected wrong difference judgment: unexpected lean judgment
+rejected wrong batch observation: unexpected batch
+rejected Rust acceptance and Lean rejection: P1 violation
+rejected P1 candidate relabeled as matched: incomplete proof
+rejected unreached input relabeled as matched: matched row has unequal or incomparable judgments
+rejected extra difference: unapproved difference
+rejected missing expected difference: approved difference not observed
+rejected duplicate part: selected parts: duplicate
+rejected missing part: missing or extra part
+rejected missing raw report: missing or misplaced artifact: report.json
+rejected corrupt raw report: report.json: artifact size or SHA-256 differs
+rejected unrecorded report: part artifact inventory differs
+rejected notComparable counted as matched: merged result differs on read-back
+rejected part with only notComparable rows: part has zero compared or verified rejection rows
+rejected version 8 program coverage: coverage-program exchange version differs from plan
+rejected reordered rejected sidecar: coverage sidecar order differs
+rejected nonempty rejected sidecar: excluded input has coverage rows
+negative cases: 48 refused
+corpus 21 and query limits: functions, methods, nested constants, partial applications, inherited and fixed limits checked
+whole budget: 600-second configuration; Rust whole operations diagnostic checked
+terminal verdict: zero: ('accepted', 1, 0) -> ('accepted', 1, 0)
+proof exchange: zero: 0 Rust calls; complete
+proof exchange: one: 1 Rust calls; complete
+proof exchange: two: 2 Rust calls; complete
+proof exchange: sort-only: 2 Rust calls; complete
+terminal verdict: three: ('rejected', 0, 1) -> ('unknown', 0, 0)
+proof exchange: three: 2 Rust calls; failed
+proof exchange: repeat: 1 Rust calls; failed
+proof exchange: unsupported: 1 Rust calls; failed
+proof exchange: bad-proof: 1 Rust calls; failed
+proof exchange: budget: 1 Rust calls; failed
+proof exchange: premises: 1 Rust calls; failed
+proof exchange: wrong-version: 1 Rust calls; failed
+proof exchange: timeout: 0 Rust calls; failed
+terminal verdict: selected-stop: ('accepted', 1, 0) -> ('unknown', 0, 0)
+proof exchange: selected-stop: 1 Rust calls; failed
+terminal verdict: unaccepted-stops: ('rejected', 0, 1) -> ('unknown', 0, 0)
+proof exchange: unaccepted-stops: 1 Rust calls; failed
+terminal verdict: answerer-stopped: ('rejected', 0, 1) -> ('unknown', 0, 0)
+proof exchange: answerer-stopped: 1 Rust calls; failed
+terminal verdict: lean-round-limit: ('rejected', 0, 1) -> ('unknown', 0, 0)
+proof exchange: lean-round-limit: 1 Rust calls; failed
+terminal verdict: typing-unknown: ('rejected', 0, 1) -> ('unknown', 0, 0)
+proof exchange: typing-unknown: 0 Rust calls; failed
+terminal verdict: recheck-unknown: ('rejected', 0, 1) -> ('unknown', 0, 0)
+proof exchange: recheck-unknown: 1 Rust calls; failed
+terminal verdict: terminal-rejection: ('rejected', 0, 1) -> ('rejected', 0, 1)
+proof exchange: terminal-rejection: 0 Rust calls; complete
+terminal verdict: no-progress: ('rejected', 0, 1) -> ('rejected', 0, 1)
+proof exchange: no-progress: 1 Rust calls; complete
+terminal verdict: repeated-state: ('rejected', 0, 1) -> ('rejected', 0, 1)
+proof exchange: repeated-state: 1 Rust calls; complete
+terminal verdict: rejected-certificate: ('rejected', 0, 1) -> ('rejected', 0, 1)
+proof exchange: rejected-certificate: 1 Rust calls; complete
+terminal verdict: pending-after-failure: ('rejected', 0, 1) -> ('unknown', 0, 0)
+proof exchange: pending-after-failure: 1 Rust calls; failed
+terminal verdict: unknownSource: ('rejected', 0, 1) -> ('rejected', 0, 1)
+proof exchange: unknownSource: 0 Rust calls; complete
+terminal verdict: budgetExceeded: ('rejected', 0, 1) -> ('rejected', 0, 1)
+proof exchange: budgetExceeded: 1 Rust calls; complete
+terminal verdict: initial-cover-with-queries: ('rejected', 0, 1) -> ('rejected', 0, 1)
+proof exchange: initial-cover-with-queries: 0 Rust calls; complete
+proof exchange: memory: stopped; failed; P1 candidate
+stage exits: 7, notReached, 9, 0; 4 keys retained
+exchange version: corpus 20 rejected, corpus 21 required
+comparison stop: an uncertified stop on a candidate other than the accepted one passed
+comparison stop: rejected stop on the accepted candidate
+comparison stop: rejected no accepted candidate
+comparison stop: rejected two accepted candidates
+comparison stop: rejected unfinished exchange
+comparison stop: rejected certified answer beyond the limit
+comparison stop: an optional-obligation stop on the accepted candidate passed
+comparison stop: D1 and optional boundaries 0, null, 68, 69, 70, 71 checked
+deep JSON: rejected with a reason
+scope cleanup: another run's scope ignored; own leftover scopes rejected
+scope memory.peak: distinct byte counts, null on unreadable input, SIGTERM with OOM peak
+scope timeout: denied scope kill and unavailable process list stopped the launch group
+child exit: OS success, rejection and signal preserved after delayed wait4; JSON stdout unchanged
+memory watch: denied: RSS observation failure, launch group stopped and child reaped
+('fixture', 'one', 'definition', 'fn:0'): failed comparison: mismatched
+('fixture', 'one', 'definition', 'fn:0'): failed comparison: mismatched
+('fixture', 'one', 'definition', 'fn:0'): failed comparison: mismatched
+('fixture', 'one', 'definition', 'fn:0'): failed comparison: mismatched
+('fixture', 'one', 'definition', 'fn:0'): failed comparison: mismatched
+('fixture', 'one', 'definition', 'fn:0'): failed comparison: mismatched
+('fixture', 'one', 'definition', 'fn:0'): failed comparison: mismatched
+('fixture', 'one', 'definition', 'fn:0'): failed comparison: mismatched
+('fixture', 'one', 'definition', 'fn:0'): failed comparison: mismatched
+('golden', 'budget-whole-inner', 'program', None): failed comparison: mismatched
+('golden', 'budget-whole-inner', 'program', None): failed comparison: mismatched
+('golden', 'budget-whole-inner', 'program', None): failed comparison: mismatched
+memory watch: malformed: RSS observation failure, launch group stopped and child reaped
+memory watch: missing: RSS observation failure, launch group stopped and child reaped
+memory limit (watch): 32 MiB under 256 MiB passed; 256 MiB over 64 MiB stopped, peak RSS 279658496 bytes
+memory limit (watch): 32 MiB under 256 MiB passed; 256 MiB over 64 MiB stopped, peak RSS 279658496 bytes
+memory limit (watch): script with a 32 MiB child passed; with a 256 MiB child stopped (signal 9), peak RSS 11141120 bytes
+memory limit (watch): script with a 32 MiB child passed; with a 256 MiB child stopped (signal 9), peak RSS 11190272 bytes
+timeout (unlimited): script and its child in another session stopped
+timeout (watch): script and its child in another session stopped
+timeout (watch): script and its child in another session stopped
+memory limit: surfaceCheck stopped with its reason; part fields from the largest child
+batch outOfScope: fixed -> notComparable, exit=0
+batch outOfScope: acceptance to rejection -> mismatched, exit=1
+batch outOfScope: check missing -> mismatched, exit=1
+batch outOfScope: result missing -> mismatched, exit=1
+batch lazyRestriction: fixed -> notComparable, exit=0
+batch lazyRestriction: rejection to stopped -> mismatched, exit=1
+batch lazyRestriction: code changed -> mismatched, exit=1
+batch lazyRestriction: location changed -> mismatched, exit=1
+batch lazyRestriction: reason changed -> mismatched, exit=1
+batch lazyRestriction: check missing -> mismatched, exit=1
+batch lazyRestriction: result missing -> mismatched, exit=1
+former external exclusion: mismatched
+whole budget: approved 600-second timeout re-read without verdict; other stops refused
+whole budget: scope run states compared for both analyses
+production limit: both/only-comparison accepted; preparation failure and empty batch round refused
+reuse: 2 surface inputs and 0 parts; rerun 0 surface inputs and 0 parts
+reuse: 1 surface inputs and 0 parts; rerun 1 surface inputs and 0 parts
+reuse: 0 surface inputs and 0 parts; rerun 2 surface inputs and 0 parts
+reuse: 1 surface inputs and 0 parts; rerun 1 surface inputs and 0 parts
+reuse: 1 surface inputs and 0 parts; rerun 1 surface inputs and 0 parts
+reuse: 0 surface inputs and 0 parts; rerun 2 surface inputs and 0 parts
+reuse: 0 surface inputs and 0 parts; rerun 2 surface inputs and 0 parts
+reuse: 0 surface inputs and 0 parts; rerun 2 surface inputs and 0 parts
+reuse: 1 surface inputs and 0 parts; rerun 1 surface inputs and 0 parts
+reuse: 1 surface inputs and 0 parts; rerun 1 surface inputs and 0 parts
+reuse: 2 surface inputs and 0 parts; rerun 0 surface inputs and 0 parts
+reuse: 2 surface inputs and 0 parts; rerun 0 surface inputs and 0 parts
+reuse: 1 surface inputs and 0 parts; rerun 1 surface inputs and 0 parts
+reuse: 0 surface inputs and 0 parts; rerun 2 surface inputs and 1 parts
+reuse: 0 surface inputs and 0 parts; rerun 2 surface inputs and 1 parts
+reuse keys: equal reused; exchange, config, rows, expectation, position, driver, failed part, failed input, timeouts and chains under another definition rerun; own inputs and placement checked
+surface-all-0000 input 0: rerun (Lean executable differs)
+surface-all-0000 input 0: rerun (re-answered proof response differs: input-0000/program/response-0-0.json)
+surface-all-0000 input 0: rerun (cited input is unusable: input-0000/command-0000.log: artifact size or SHA-256 differs)
+surface-all-0000 input 0: rerun (cited input is unusable: cited input directory has unrecorded files)
+surface-all-0000 input 0: rerun (exchange input differs)
+surface-all-0000 input 0: rerun (cited input is unusable: cited input ended by a timeout)
+reuse adoption: valid input copied; Lean executable, re-answer, source, unrecorded file and exchange changes rerun
+reuse verification: 10 tampered citations refused
+compare results: equal results agree; changed row, raw verdict, strings, foreign roots and missing part reported; logs, timing and builds on one machine ignored
+reuse stages: matching stage copied on another OS and CPU; tool and timeout differences rerun
+reuse structure: only the adoption and citation entries are excluded on the run path
+reuse driver: surface part, module constants and decorators included; comparison and self-tests excluded; the reuse definition covers the excluded side
+P1 scope of the program stages: surface judgment shared; 5 changes refused
+program surface counts: fixed grouped counts compared; 3 changes refused
+external replay gate: summary required for the fixed stems; 3 logs refused
+published surface reports: 16 references open under the named-final directory

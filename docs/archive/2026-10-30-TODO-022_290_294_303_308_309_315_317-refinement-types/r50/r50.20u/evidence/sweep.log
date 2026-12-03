@@ -1,0 +1,39 @@
+x16 rbkeep/8 exit=0 maxRssKB=68652 wall=0:00.14 bytes=15435424 sha256=60d4fa36b417405e 
+x16 rbkeep/16 exit=0 maxRssKB=80796 wall=0:00.31 bytes=42777697 sha256=e207505fbb1261df 
+x16 rbkeep/32 exit=0 maxRssKB=123716 wall=0:01.07 bytes=156040353 sha256=0de63172ff3e9940 
+x16 rbkeep/64 exit=0 maxRssKB=292516 wall=0:05.10 bytes=776867981 sha256=fc52dd0496685244 
+x16 rbkeep/72 exit=0 maxRssKB=353552 wall=0:06.83 bytes=1047554261 sha256=0fb24d3fc5f70b0b 
+x16 rbkeep/96 exit=0 maxRssKB=587188 wall=0:14.14 bytes=2228191013 sha256=3560eb4bf3c66350 
+x16 rbkeep/todo exit=0 maxRssKB=63800 wall=0:00.38 bytes=50834977 sha256=a1f3c3037c18f65b 
+  x16 n=8 after  {'proved': 16, 'unproved': 32} actions 325640 used 1136840 proved lost 0 gained 0 
+  x16 n=16 after  {'proved': 32, 'unproved': 64} actions 882832 used 3981072 proved lost 0 gained 0 
+  x16 n=32 after  {'proved': 64, 'unproved': 128} actions 3134240 used 18453536 proved lost 0 gained 0 
+  x16 n=64 after  {'proved': 128, 'unproved': 256} actions 15281728 used 108167232 proved lost 0 gained 0 
+  x16 n=72 after  {'proved': 144, 'unproved': 260, 'stopped': 28} actions 20556360 used 145430800 proved lost 0 gained 10 
+  x16 n=96 after  {'proved': 192, 'unproved': 260, 'stopped': 124} actions 43520352 used 264394792 proved lost 0 gained 58 
+  x16 n=todo after  {'proved': 12} actions 1219350 used 1219350 proved lost 0 gained 0 
+x4 rbkeep/8 exit=0 maxRssKB=68844 wall=0:00.14 bytes=15435424 sha256=60d4fa36b417405e 
+x4 rbkeep/16 exit=0 maxRssKB=80920 wall=0:00.32 bytes=42777697 sha256=e207505fbb1261df 
+x4 rbkeep/32 exit=0 maxRssKB=123700 wall=0:01.06 bytes=156040353 sha256=0de63172ff3e9940 
+x4 rbkeep/64 exit=0 maxRssKB=292284 wall=0:05.15 bytes=776867981 sha256=fc52dd0496685244 
+x4 rbkeep/72 exit=0 maxRssKB=353492 wall=0:07.03 bytes=1047554261 sha256=0fb24d3fc5f70b0b 
+x4 rbkeep/96 exit=0 maxRssKB=587272 wall=0:14.27 bytes=2228191013 sha256=3560eb4bf3c66350 
+x4 rbkeep/todo exit=0 maxRssKB=63900 wall=0:00.36 bytes=50834977 sha256=a1f3c3037c18f65b 
+  x4 n=8 after  {'proved': 16, 'unproved': 32} actions 325640 used 1136840 proved lost 0 gained 0 
+  x4 n=16 after  {'proved': 32, 'unproved': 64} actions 882832 used 3981072 proved lost 0 gained 0 
+  x4 n=32 after  {'proved': 64, 'unproved': 128} actions 3134240 used 18453536 proved lost 0 gained 0 
+  x4 n=64 after  {'proved': 128, 'unproved': 256} actions 15281728 used 108167232 proved lost 0 gained 0 
+  x4 n=72 after  {'proved': 144, 'unproved': 260, 'stopped': 28} actions 20556360 used 145430800 proved lost 0 gained 10 
+  x4 n=96 after  {'proved': 192, 'unproved': 260, 'stopped': 124} actions 43520352 used 264394792 proved lost 0 gained 58 
+  x4 n=todo after  {'proved': 12} actions 1219350 used 1219350 proved lost 0 gained 0 
+fin2 rbkeep/8 exit=0 maxRssKB=68888 wall=0:00.13 bytes=15435424 sha256=60d4fa36b417405e 
+fin2 rbkeep/16 exit=0 maxRssKB=80976 wall=0:00.31 bytes=42777697 sha256=e207505fbb1261df 
+fin2 rbkeep/32 exit=0 maxRssKB=123760 wall=0:01.02 bytes=156040353 sha256=0de63172ff3e9940 
+fin2 rbkeep/64 exit=1 maxRssKB=292452 wall=0:01.16 bytes= sha256= answer_proof_queries: proof response actions exceed 4000000 
+fin2 rbkeep/72 exit=1 maxRssKB=353540 wall=0:01.23 bytes= sha256= answer_proof_queries: proof response actions exceed 4000000 
+fin2 rbkeep/96 exit=1 maxRssKB=586984 wall=0:01.43 bytes= sha256= answer_proof_queries: proof response actions exceed 4000000 
+fin2 rbkeep/todo exit=0 maxRssKB=64044 wall=0:00.35 bytes=50834977 sha256=a1f3c3037c18f65b 
+  fin2 n=8 after  {'proved': 16, 'unproved': 32} actions 325640 used 1136840 proved lost 0 gained 0 
+  fin2 n=16 after  {'proved': 32, 'unproved': 64} actions 882832 used 3981072 proved lost 0 gained 0 
+  fin2 n=32 after  {'proved': 64, 'unproved': 128} actions 3134240 used 18453536 proved lost 0 gained 0 
+  fin2 n=todo after  {'proved': 12} actions 1219350 used 1219350 proved lost 0 gained 0 

@@ -1,0 +1,7 @@
+import Benitoite.Unofficial.IO.File
+function sample(action: function() -> Unit uses File.Read["{root}/data/a"]) -> Unit uses File.Read["{cwd}/data/**"]
+ return action()
+end function
+function main() -> Unit
+  ()
+end function

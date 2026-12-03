@@ -1,4 +1,4 @@
-// spec: 01-05 パターンの拡張（初回リリース版）
+// spec: 01-05 Pattern extensions (first release)
 function grade(score: Integer) -> String
   return match score with
     case n if n < 0 -> "invalid"

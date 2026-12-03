@@ -7,7 +7,7 @@ import Benitoite.Release.Order.Atoms
 案 (i) は、範囲を既存の構成子の引数に置く（`Atom.name l r`、`Ty.opaque o r`）。本ファイルは比較のための
 独立のモデルであり、`Release` の定義を変えない。旧の原子・効果・不透明型を Top の範囲へ写す対応と、
 非 Top のパスの完全一致の例を置く。範囲の領域は比較に要る最小限（Top とパスの完全一致）に限り、
-最終の対象分類は別に定める。採用は決めていない（L00.01 の比較。設計書には未反映）。
+最終の対象分類は `Scope.Domain` が定める。
 -/
 
 namespace Benitoite.Scope.RepresentationExamples.CandidateI
@@ -143,7 +143,7 @@ theorem ScopeRange.code_injective {r s : ScopeRange} (h : r.code = s.code) : r =
 /-! ## 原子と旧の原子との対応 -/
 
 /-- 案 (i) の原子。旧 `Release.Atom.name l` に範囲の引数を加える。行変数は範囲を持たない。
-`other a` は、本番の原子が範囲の位置 `Ix` を持つようになった後（L10.2）の、本番の非 Top の名前の原子を
+`other a` は、本番の原子が範囲の位置 `Ix` を持つようになった後（`Release.Atom.name l ix`）の、本番の非 Top の名前の原子を
 そのまま運ぶ。本モデルの範囲 `ScopeRange` は本番の範囲を表さないので、埋め込みを単射に保つための構成子であり、
 被覆と所属には使わない。 -/
 inductive Atom where
@@ -303,7 +303,7 @@ def pathIn (r : ScopeRange) : ValTy := .opaque pathInName r
 def ValTy.Holds : ValTy → List String → Prop
   | .opaque o r, p => o = pathInName ∧ r.Mem p
 
-/-- 型の等号は構造の一致であり、範囲の包含から型の等号を導かない（判断 5・6）。 -/
+/-- 型の等号は構造の一致であり、範囲の包含から型の等号を導かない（設計書 01-12「Domain and covering of operation target ranges」）。 -/
 theorem pathIn_ne_of_ne {r s : ScopeRange} (h : r ≠ s) : pathIn r ≠ pathIn s := by
   intro he
   simp [pathIn] at he

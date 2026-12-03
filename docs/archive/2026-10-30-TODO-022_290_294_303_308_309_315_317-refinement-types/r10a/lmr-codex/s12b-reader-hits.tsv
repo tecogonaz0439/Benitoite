@@ -1,0 +1,86 @@
+1b2fd636c:formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean:92:  opRanges := by intro o od h; cases h
+1b2fd636c:formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean:93:  methRanges := by intro cl cd h; cases h
+1b2fd636c:formal/Benitoite/Release/Refinement/CloseApplication.lean:240:/-- 暫定（形成の `methRanges` を読む。最後の段で外す）: 形成の下では、型の付いた閉包の view にある
+1b2fd636c:formal/Benitoite/Release/Refinement/CloseApplication.lean:242:theorem ClosureTy.meth_view_ranges_nil {P B Ψ R q a e v name ss es ws rs} (hP : P.WellFormed)
+1b2fd636c:formal/Benitoite/Release/Refinement/CloseApplication.lean:247:    obtain rfl := hb.meth_ranges_nil hP.methRanges rfl
+1b2fd636c:formal/Benitoite/Release/Refinement/EffectSoundnessExamples.lean:38:  opRanges := by intro o od h; cases h
+1b2fd636c:formal/Benitoite/Release/Refinement/EffectSoundnessExamples.lean:39:  methRanges := by intro cl cd h; cases h
+1b2fd636c:formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean:210:  opRanges := by intro o od h; cases h
+1b2fd636c:formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean:211:  methRanges := by intro cl cd h; cases h
+1b2fd636c:formal/Benitoite/Release/Refinement/HandlerCalls.lean:131:/-- 暫定（形成の `opRanges` を仮定に置く。最後の段で外す）: 形成の下では、型の付いた操作の値の範囲の列は空である。 -/
+1b2fd636c:formal/Benitoite/Release/Refinement/HandlerCalls.lean:132:theorem HasTypeVQ.op_ranges_nil {P B Ψ Q C Γ Φ v T o ts rs}
+1b2fd636c:formal/Benitoite/Release/Refinement/HandlerCalls.lean:138:  | .V_Normal hh => exact hh.op_ranges_nil hP hv
+1b2fd636c:formal/Benitoite/Release/Refinement/HandlerCalls.lean:139:  | .V_Sub hh .. => exact hh.op_ranges_nil hP hv
+1b2fd636c:formal/Benitoite/Release/Refinement/HandlerCalls.lean:140:  | .V_Refine hh .. => exact hh.op_ranges_nil hP hv
+1b2fd636c:formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean:95:  opRanges := by
+1b2fd636c:formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean:101:  methRanges := by intro cl cd h; cases h
+1b2fd636c:formal/Benitoite/Release/Refinement/LazyInversion.lean:124:/-- 暫定（形成の `methRanges` を仮定に置く。最後の段で外す）: 形成の下では、型の付いたメソッドの呼び出しの
+1b2fd636c:formal/Benitoite/Release/Refinement/LazyInversion.lean:126:theorem HasTypeCQ.meth_ranges_nil {P : Program} {B : Builtins} {Ψ : StoreTy} {Q : NoFailCtx} {C : TypeCtx} {Γ : Ctx} {Φ : List Pred} {T : Ty} {R : Option Ty} {Δ : LocalCtx} {outEff : Eff} {v} {m} {ss} {es} {ws} {rs} {code}
+1b2fd636c:formal/Benitoite/Release/Refinement/LazyInversion.lean:134:  | .C_Normal hh => exact hh.meth_ranges_nil hk hm
+1b2fd636c:formal/Benitoite/Release/Refinement/LazyInversion.lean:135:  | .C_Sub hh .. => exact hh.meth_ranges_nil hk hm
+1b2fd636c:formal/Benitoite/Release/Refinement/LazyInversion.lean:136:  | .C_Eff hh _ => exact hh.meth_ranges_nil hk hm
+1b2fd636c:formal/Benitoite/Release/Refinement/LegacyValues.lean:194:          sg.topRanges (List.replicate sg.nranges S) (by simp [Benitoite.Release.PrimSig.topRanges]) 0 sg.tparams.length 0 h
+1b2fd636c:formal/Benitoite/Release/Refinement/NormalReplyExamples.lean:216:  opRanges := by intro o od h; cases h
+1b2fd636c:formal/Benitoite/Release/Refinement/NormalReplyExamples.lean:217:  methRanges := by intro cl cd h; cases h
+1b2fd636c:formal/Benitoite/Release/Refinement/OperationStateExamples.lean:352:  opRanges := by
+1b2fd636c:formal/Benitoite/Release/Refinement/OperationStateExamples.lean:358:  methRanges := by intro cl cd h; cases h
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtension.lean:88:  /-- 暫定（LMR.02/03 の段の間だけ。`Program.WellFormed.opRanges` と同じ）。最後の段で外す。 -/
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtension.lean:89:  opRanges : ∀ o od, P.ops o = none → P'.ops o = some od → od.rkinds = []
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtension.lean:90:  /-- 暫定（`Program.WellFormed.methRanges` と同じ）。最後の段で外す。 -/
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtension.lean:91:  methRanges : ∀ c cd, P.classes c = none → P'.classes c = some cd →
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:1162:  opRanges o od ho := by
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:1164:    | none => exact hadd.opRanges o od hp ho
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:1168:      exact hwf.opRanges o od0 hp
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:1169:  methRanges cl cd hc := by
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:1171:    | none => exact hadd.methRanges cl cd hp hc
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:1175:      exact hwf.methRanges cl cd0 hp
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramWellFormed.lean:85:  opRanges : ∀ o od, P.ops o = some od → od.rkinds = []
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramWellFormed.lean:87:  methRanges : ∀ cl cd, P.classes cl = some cd → ∀ m ms, cd.methods m = some ms → ms.rkinds = []
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramWellFormed.lean:109:/-- 暫定（`Program.WellFormed.opRanges` を読む）: 形成の下では、空でない範囲の列は操作の宣言に適合しない。 -/
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramWellFormed.lean:110:theorem Program.WellFormed.op_no_ranges {P : Program} (hP : P.WellFormed) {o : OpName} {od : OpDecl}
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramWellFormed.lean:112:  rw [hP.opRanges o od hl] at hf
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramWellFormed.lean:115:/-- 暫定（`Program.WellFormed.methRanges` を読む）: 形成の下では、空でない範囲の列はメソッドに適合しない。 -/
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramWellFormed.lean:116:theorem Program.WellFormed.meth_no_ranges {P : Program} (hP : P.WellFormed) {cl : ClassName} {cd : ClassDecl}
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramWellFormed.lean:119:  rw [hP.methRanges cl cd hc m ms hm] at hf
+1b2fd636c:formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean:45:  refine ⟨?_,?_,?_,?_,?_,h.metadata.sameTypes hs,h.external.sameTypes hs,h.opRanges,h.methRanges⟩
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean:121:  case opRanges => intro o od hn hd; exact (by cases hd)
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean:122:  case methRanges => intro c cd hn hd; exact (by cases hd)
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelComposedRows.lean:464:  opRanges _ _ h h' := by simp [h] at h'
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelComposedRows.lean:465:  methRanges _ _ h h' := by simp [h] at h'
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelWellFormed.lean:392:  opRanges := fun _ _ h => by cases h
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelWellFormed.lean:393:  methRanges := fun _ _ h => by cases h
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Examples.lean:46:    opRanges := fun _ _ h => by simp [Program.declarationsFor, Program.declarations, Declarations.core, mainProgram] at h
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Examples.lean:48:    methRanges := fun _ _ h => by simp [Program.declarationsFor, Program.declarations, Declarations.core, mainProgram] at h
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Examples.lean:74:  ((Program.wellFormed_no_ranges (by
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/MethodRangeExamples.lean:95:  have hh := CallHeadTy.methRanges (D := declarations) (B := builtins) (Q := Qempty) (C := [])
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/OpenMethodRangeExamples.lean:113:  have h := OpenSurface.CallHeadTy.methRanges (D := declarations) (B := builtins)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:158:  | opRanges {o od ts xs} : D.ops o = some od → od.dictParams = [] → NamesWF od.names od.params →
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:168:  | methRanges {d cl τ cd m ms ss es us names ps xs} :
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:188:  .opRanges ho hd hn (by simpa only [hk, List.length_nil] using hsc)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:217:  exact .methRanges hd hc hm hn hs (by simpa only [hk, List.length_nil] using hsc)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:232:  | methRanges hd hc hm hn hs hsc hw hi hr hx =>
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:236:theorem CallHeadTy.meth_ranges_nil {D B ks Q C Γ d m ss es us names ps xs t ds}
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:279:  | opRanges ho _ hn hsc hw ha hs hx =>
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:287:  | methRanges => simp [directCallee] at hd
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:491:  | methRanges hdict hcl hms hn hsat hsc hw hsi hrows hx =>
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/OperationRangeExamples.lean:92:  have hh := OpenSurface.CallHeadTy.opRanges (D := declarations) (B := builtins)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean:276:    opRanges := fun _ _ h => by cases h
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean:278:    methRanges := fun _ _ h => by cases h
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Property1Calls.lean:73:  | opRanges ho hdp hn hs hsi hfit =>
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Property1Calls.lean:81:  | methRanges => simp [directCallee] at hd
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Property1Calls.lean:128:  | methRanges hdict hcl hms hn hsat hsi hrows hfit =>
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/RangeSyntaxLemmas.lean:57:theorem desugar_op_no_ranges (op : OpPrim) (p : Position) (o : OpName) (ts : List Ty) :
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Rules.lean:121:  | opRanges {o od ts rs} : D.ops o = some od → od.dictParams = [] → NamesWF od.names od.params →
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Rules.lean:129:  | methRanges {d cl τ cd m ms ss es us names ps rs} :
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Rules.lean:146:  .opRanges (rs := []) ho hd hn ha hs (RangesFit.nil_iff.mpr hk)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Rules.lean:166:  .methRanges (rs := []) hd hc hm hn hs hi hr (RangesFit.nil_iff.mpr hkr)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Rules.lean:179:  | methRanges hd hc hm hn hs hi hr hfit =>
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Rules.lean:183:theorem CallHeadTy.meth_ranges_nil {D B Q C Γ d m ss es us names ps xs t ds}
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Rules.lean:194:theorem CallHeadTy.meth_no_ranges_view {D B Q C Γ d m ss es us names ps t ds}
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Theorems.lean:96:theorem Program.wellFormed_no_ranges {p : Program}
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Theorems.lean:411:      fun o od ho => hT.opRanges o od ho,
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Theorems.lean:412:      fun cl cd hc => hT.methRanges cl cd hc⟩,
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceLibrary.lean:133:  case opRanges => intro o od _ ho; exact hwf.types.opRanges o od ho
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceLibrary.lean:134:  case methRanges => intro c cd _ hc; exact hwf.types.methRanges c cd hc
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceMain.lean:26:    fun o od _ ho => hf.opRanges o od ho, fun c cd _ hc => hf.methRanges c cd hc⟩
+1b2fd636c:formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean:352:      have he := hp.opRanges _ _ hd

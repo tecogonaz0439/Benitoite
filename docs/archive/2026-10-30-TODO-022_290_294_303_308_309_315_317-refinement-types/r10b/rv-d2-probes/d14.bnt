@@ -1,0 +1,9 @@
+function g[T](x: T) -> Option[T]
+  return Option.Some(x)
+end function
+function h(n: Integer) -> Option[Integer{v | 0 < v}]
+  return g(x: n)
+end function
+function main() -> Unit
+  ()
+end function

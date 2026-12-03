@@ -1,0 +1,9 @@
+function pos(x: Integer{v | 0 <= v}) -> Integer{v | 0 <= v}
+  return x
+end function
+function f(v: Integer{x | 0 <= x}) -> Integer{y | 0 <= y}
+  return pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: pos(x: v))))))))))))))))))))))))))))))))))))))))))))))))))
+end function
+function main() -> Unit
+  ()
+end function

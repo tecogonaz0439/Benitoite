@@ -1,0 +1,151 @@
+{
+  "section": "16.6",
+  "phase_seconds": {
+    "verify": 0.17519608419388533,
+    "cli": 0.43405617005191743,
+    "warmup": 0.046681144973263144,
+    "probe_warmup": 0,
+    "rss": 0,
+    "stages": 0,
+    "alloc": 0,
+    "external_observer": 0
+  },
+  "measurements": {
+    "patterns-integer-100": {
+      "before": {
+        "verify": [
+          0.028908831998705864
+        ],
+        "warmup": [
+          0.029022505972534418
+        ],
+        "cli": [
+          0.02911554998718202,
+          0.029052015161141753,
+          0.028887292137369514,
+          0.02910179295577109,
+          0.029059981927275658
+        ],
+        "control_cli": [
+          0.025843092938885093,
+          0.02603817591443658,
+          0.025727218948304653,
+          0.025761066004633904,
+          0.02608917700126767
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      },
+      "after": {
+        "verify": [
+          0.017567490926012397
+        ],
+        "warmup": [
+          0.017658639000728726
+        ],
+        "cli": [
+          0.017816171050071716,
+          0.017493792111054063,
+          0.0175412620883435,
+          0.017591191921383142,
+          0.017556364182382822
+        ],
+        "control_cli": [
+          0.014231709064915776,
+          0.014272964093834162,
+          0.014189506880939007,
+          0.014176405966281891,
+          0.014285131823271513
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      }
+    }
+  },
+  "outputs": {
+    "patterns-integer-100": {
+      "commands": {
+        "before": [
+          "$REPO/target/bench/builds/80e8127a4f7edff946529153b2002666cc35edc1-default/release/benitoite",
+          "check",
+          "--diagnostics=json",
+          "$REPO/target/bench/compare/inputs/patterns-integer-100/shared-45ece08c24196a82/main.bnt"
+        ],
+        "after": [
+          "$REPO/target/bench/builds/138d6785cb6e70880d55d47187ee5e94b04678a1-default/release/benitoite",
+          "check",
+          "--diagnostics=json",
+          "$REPO/target/bench/compare/inputs/patterns-integer-100/shared-45ece08c24196a82/main.bnt"
+        ]
+      },
+      "controls": {
+        "before": [
+          "$REPO/target/bench/builds/80e8127a4f7edff946529153b2002666cc35edc1-default/release/benitoite",
+          "check",
+          "--diagnostics=json",
+          "$REPO/target/bench/compare/empty.bnt"
+        ],
+        "after": [
+          "$REPO/target/bench/builds/138d6785cb6e70880d55d47187ee5e94b04678a1-default/release/benitoite",
+          "check",
+          "--diagnostics=json",
+          "$REPO/target/bench/compare/empty.bnt"
+        ]
+      },
+      "verified": {
+        "before": {
+          "seconds": 0.028908831998705864,
+          "status": 0,
+          "stdout": "",
+          "stderr": "",
+          "validation": "verified",
+          "probe_verified": {
+            "seconds": 0.03221726487390697,
+            "status": 0,
+            "stdout": "{\"errors\":0,\"load_parse\":0.004767613,\"reparse\":0.003437336,\"resolve\":0.002475644,\"typeck\":0.017948846}\n",
+            "stderr": ""
+          },
+          "run_verified": {
+            "seconds": 0.0369420510251075,
+            "status": 0,
+            "stdout": "0\n99\n-1\n",
+            "stderr": ""
+          }
+        },
+        "after": {
+          "seconds": 0.017567490926012397,
+          "status": 0,
+          "stdout": "",
+          "stderr": "",
+          "validation": "verified",
+          "probe_verified": {
+            "seconds": 0.03824350400827825,
+            "status": 0,
+            "stdout": "{\"errors\":0,\"load_parse\":0.005448536,\"reparse\":0.004080239,\"resolve\":0.003244561,\"typeck\":0.021625309}\n",
+            "stderr": ""
+          },
+          "run_verified": {
+            "seconds": 0.021172213135287166,
+            "status": 0,
+            "stdout": "0\n99\n-1\n",
+            "stderr": ""
+          }
+        }
+      }
+    }
+  }
+}

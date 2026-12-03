@@ -1,0 +1,13 @@
+import Benitoite.Unofficial.IO.Console
+function need(n: Integer{v | 0 < v}) -> Unit uses Console.Write
+  Console.writeLine("need got ${n}")
+end function
+function g(x: Integer32, y: Integer32) -> Unit uses Console.Write
+  if x < y then
+    bind d: Integer32{v | 0 < v} <- y - x
+    Console.writeLine("BAD d=${d}")
+  end if
+end function
+function main() -> Unit uses Console.Write
+  g(x: -2147483648s32, y: 2147483647s32)
+end function

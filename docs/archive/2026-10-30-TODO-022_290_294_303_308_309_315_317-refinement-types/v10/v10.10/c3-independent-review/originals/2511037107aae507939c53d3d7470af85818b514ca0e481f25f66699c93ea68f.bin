@@ -1,0 +1,9 @@
+// spec: 01-06 Equality types
+// spec: 01-07 IO failures
+// spec: 01-05 Types defined by the prelude
+import Benitoite.Unofficial.IO.File
+
+function main() -> Unit uses File.Read
+    bind _ <- File.readText("left.txt") = File.readText("right.txt")
+    return ()
+end function

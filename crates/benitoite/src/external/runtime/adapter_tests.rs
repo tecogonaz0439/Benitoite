@@ -34,6 +34,7 @@ fn append(table: &mut ExternalTable, export: &str, params: Vec<P>, result: Optio
             route: ExternalRoute::of(&params, result.as_ref()),
             params,
             result,
+            result_check: None,
             adapter: None,
         }),
     });

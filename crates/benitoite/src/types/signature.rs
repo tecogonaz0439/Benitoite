@@ -1,7 +1,15 @@
 //! 標準署名の範囲の個数・種類・対象の位置と具体化の許容
-//! （設計書 02-05「型とエフェクトの表現」）。利用者の型／行パラメータとは別に扱う。
+//! （設計書 02-05「Representation of types and effects」）。利用者の型／行パラメータとは別に扱うが、
+//! 範囲パラメータだけは例外であり、利用者の関数・型の別名・型クラスと実装のメソッド・
+//! エフェクトの操作が宣言したものも標準署名の範囲と同じ表に載せる（同じ具体化の経路を
+//! 使うため）。範囲変数を置いてよいのは、標準署名と、範囲パラメータを宣言した利用者の
+//! 関数・型の別名・メソッド・操作の内側だけである。ハンドラの節が束縛する範囲パラメータは、
+//! 節に固有の剛な範囲の変数として節の本体の中だけで使う。呼び出しの具体化の後に残ってよい
+//! のは呼出し元が宣言した範囲パラメータの変数だけで、実行の段へは呼出し元の具体化で
+//! 閉じた範囲だけを渡す。
 
 use super::builtin::RangeIndex;
+use super::scope::expr::RangeExpr;
 use super::scope::{Kind, Range};
 use super::{EffectName, Scheme, Ty, TyCon};
 
@@ -59,7 +67,7 @@ impl RangeSignature {
                     .copied()
                     == kind
             }
-            (None, Some(Range::Top)) => true,
+            (None, Some(RangeExpr::Absolute(Range::Top))) => true,
             (None, Some(range)) => kind.is_some_and(|k| range.fits_kind(k)),
             _ => false,
         }
@@ -87,6 +95,8 @@ impl RangeSignature {
                     pending.push(&f.ret);
                 }
                 Ty::App(_, args) => pending.extend(args),
+                // 範囲変数は基の添字だけにある。
+                Ty::Refined(r) => pending.push(r.base()),
                 Ty::Param(_) | Ty::Rigid { .. } => {}
             }
         }
@@ -190,7 +200,7 @@ impl RangeSignature {
     }
 
     /// 個数・種類と項目の追加条件を照合する。Top の列も個数と種類は検査する。
-    pub fn admits(&self, ranges: &[Range]) -> bool {
+    pub fn admits(&self, ranges: &[RangeExpr]) -> bool {
         if !self.admission_valid() {
             return false;
         }
@@ -202,7 +212,7 @@ impl RangeSignature {
         {
             return false;
         }
-        if ranges.iter().all(|range| range == &Range::Top) {
+        if ranges.iter().all(|range| range == &RangeExpr::TOP) {
             return true;
         }
         match self.admission {
@@ -215,12 +225,115 @@ impl RangeSignature {
         }
     }
 
+    /// 開いた列の許容。固定は種類、範囲変数は呼出し元の種類で確かめる。
+    pub fn admits_indices(&self, ranges: &[RangeIndex], caller: &[Kind]) -> bool {
+        if !self.admission_valid() || ranges.len() != self.kinds.len() {
+            return false;
+        }
+        let mut all_fixed = true;
+        for (index, kind) in ranges.iter().zip(&self.kinds) {
+            if let Some((_, _, clause_kind)) = index.clause_variable() {
+                // 節の剛な範囲の変数は、全ての閉じた範囲の具体化を表す。位置の求める種類と
+                // 宣言した種類だけを比べ、閉じた列としての許容は判定しない。
+                all_fixed = false;
+                if clause_kind != *kind {
+                    return false;
+                }
+                continue;
+            }
+            match index.variable() {
+                Some(variable) => {
+                    all_fixed = false;
+                    if usize::try_from(variable)
+                        .ok()
+                        .and_then(|variable| caller.get(variable))
+                        != Some(kind)
+                    {
+                        return false;
+                    }
+                }
+                None => {
+                    let Some(range) = index.range() else {
+                        return false;
+                    };
+                    if !range.fits_kind(*kind) {
+                        return false;
+                    }
+                }
+            }
+        }
+        if all_fixed {
+            let closed: Vec<_> = ranges
+                .iter()
+                .filter_map(|index| index.range().cloned())
+                .collect();
+            return self.admits(&closed);
+        }
+        match self.admission {
+            RangeAdmission::Any => true,
+            RangeAdmission::Covers { outer, inner } => {
+                let outer = usize::try_from(outer).ok().and_then(|i| ranges.get(i));
+                let inner = usize::try_from(inner).ok().and_then(|i| ranges.get(i));
+                matches!((outer, inner), (Some(outer), Some(inner)) if scope_value_covers(outer, inner))
+            }
+        }
+    }
+
+    /// 開いた列で署名を具体化する。列の外の範囲変数は残さず None にする。
+    pub fn instantiate_indices(
+        &self,
+        scheme: &Scheme,
+        ranges: &[RangeIndex],
+        operation: bool,
+        caller: &[Kind],
+    ) -> Option<Scheme> {
+        if !self.signature_valid(scheme, operation) {
+            return None;
+        }
+        self.instantiate_indices_admitted(scheme, ranges, caller)
+    }
+
+    /// 利用者の関数の署名を、最上位の値型の制限を当てずに開いた列で具体化する。
+    /// 利用者の範囲パラメータは入れ子の位置にも置ける。
+    pub fn instantiate_indices_user(
+        &self,
+        scheme: &Scheme,
+        ranges: &[RangeIndex],
+        caller: &[Kind],
+    ) -> Option<Scheme> {
+        self.instantiate_indices_admitted(scheme, ranges, caller)
+    }
+
+    fn instantiate_indices_admitted(
+        &self,
+        scheme: &Scheme,
+        ranges: &[RangeIndex],
+        caller: &[Kind],
+    ) -> Option<Scheme> {
+        if !self.admits_indices(ranges, caller) {
+            return None;
+        }
+        let mut out = scheme.clone();
+        out.params = scheme
+            .params
+            .iter()
+            .map(|ty| ty.instantiate_indices(ranges))
+            .collect::<Option<Vec<_>>>()?;
+        out.ret = scheme.ret.instantiate_indices(ranges)?;
+        out.effects = scheme.effects.instantiate_indices(ranges)?;
+        let count = u32::try_from(caller.len()).ok()?;
+        (out.params.iter().all(|ty| ty.indices_valid(count))
+            && out.ret.indices_valid(count)
+            && out.effects.indices_valid(count))
+        .then_some(out)
+    }
+
     /// 許容される範囲で署名を具体化する。範囲変数が残る結果は返さない。
     /// 型／行の代入はこの前後で独立して行い、その像にも確定した添字を要求する。
     pub fn instantiate(
         &self,
         scheme: &Scheme,
-        ranges: &[Range],
+        ranges: &[RangeExpr],
         operation: bool,
     ) -> Option<Scheme> {
         if !self.signature_valid(scheme, operation) || !self.admits(ranges) {
@@ -233,6 +346,25 @@ impl RangeSignature {
             .map(|ty| match ty {
                 Ty::Con(TyCon::Builtin(id), args, ix) if id.value_kind().is_some() => {
                     Ty::Con(TyCon::Builtin(*id), args.clone(), ix.instantiate(ranges))
+                }
+                // 基が組み込みの値型なら添字を具体化し、述語はそのまま保って包み直す。
+                Ty::Refined(r) => {
+                    let base = match r.base() {
+                        Ty::Con(TyCon::Builtin(id), args, ix) if id.value_kind().is_some() => {
+                            Ty::Con(TyCon::Builtin(*id), args.clone(), ix.instantiate(ranges))
+                        }
+                        base @ (Ty::Con(..)
+                        | Ty::Fn(_)
+                        | Ty::Param(_)
+                        | Ty::App(..)
+                        | Ty::Rigid { .. }
+                        | Ty::Refined(_)) => base.clone(),
+                    };
+                    Ty::refined_shared(
+                        base,
+                        r.binder().clone(),
+                        crate::types::refine::SharedPred::clone(r.pred_shared()),
+                    )
                 }
                 Ty::Con(..) | Ty::Fn(_) | Ty::Param(_) | Ty::App(..) | Ty::Rigid { .. } => {
                     ty.clone()
@@ -249,28 +381,35 @@ impl RangeSignature {
 
     /// 宣言した個数の Top で具体化する。範囲のない旧署名では空の列になる。
     pub fn instantiate_top(&self, scheme: &Scheme, operation: bool) -> Option<Scheme> {
-        self.instantiate(scheme, &vec![Range::Top; self.kinds.len()], operation)
+        self.instantiate(scheme, &vec![RangeExpr::TOP; self.kinds.len()], operation)
     }
 
-    /// 節を調べる前の保護本体から添字を選ぶ（設計書 01-06「エフェクトの宣言とハンドラの型付け（初回リリース版）」）。
+    /// 節を調べる前の保護本体から添字を選ぶ（設計書 01-06「Typing effect declarations and handlers (first release)」）。
     /// 同名の閉じた原子が一つで行がない場合だけ、その範囲を使う。
-    pub fn clause_ranges(&self, scheme: &Scheme, body: &super::EffectSet) -> Vec<Range> {
+    pub fn clause_ranges(&self, scheme: &Scheme, body: &super::EffectSet) -> Vec<RangeExpr> {
         let range = if self.kinds.is_empty() || !body.vars.is_empty() {
-            Range::Top
+            RangeExpr::TOP
         } else if let [EffectName::Builtin(name, _)] = scheme.effects.names.as_slice() {
             let mut matching = body.names.iter().filter_map(|atom| match atom {
                 EffectName::Builtin(id, index) if id == name => Some(index),
                 EffectName::Builtin(_, _) | EffectName::User(_, _) => None,
             });
             match (matching.next(), matching.next()) {
-                (Some(index), None) => index.range().cloned().unwrap_or(Range::Top),
-                _ => Range::Top,
+                (Some(index), None) => index.range().cloned().unwrap_or(RangeExpr::TOP),
+                _ => RangeExpr::TOP,
             }
         } else {
-            Range::Top
+            RangeExpr::TOP
         };
         vec![range; self.range_count()]
     }
+}
+
+/// 値の上限は全ての範囲の具体化について比べる。Top は範囲変数の全ての
+/// 具体化を覆うが、異なる変数は覆わない（Lean OpenScopeAccept.covers）。
+/// 効果原子の構造上の被覆とは区別する（設計書 01-06「Scoped opaque standard types」）。
+pub(crate) fn scope_value_covers(outer: &RangeIndex, inner: &RangeIndex) -> bool {
+    outer == &RangeIndex::TOP || outer.covers(inner)
 }
 
 #[cfg(test)]
@@ -322,14 +461,24 @@ mod tests {
         assert!(!signature.signature_valid(&scheme, true));
         for ranges in [
             vec![],
-            vec![Range::Top],
-            vec![Range::Top; 3],
-            vec![wide.clone(), narrow.clone()],
+            vec![RangeExpr::TOP],
+            vec![RangeExpr::TOP; 3],
+            vec![
+                RangeExpr::Absolute(wide.clone()),
+                RangeExpr::Absolute(narrow.clone()),
+            ],
         ] {
             assert!(signature.instantiate(&scheme, &ranges, false).is_none());
         }
         let closed = signature
-            .instantiate(&scheme, &[narrow.clone(), wide.clone()], false)
+            .instantiate(
+                &scheme,
+                &[
+                    RangeExpr::Absolute(narrow.clone()),
+                    RangeExpr::Absolute(wide.clone()),
+                ],
+                false,
+            )
             .ok_or("signature did not instantiate")?;
         assert_eq!(closed.params, vec![path(RangeIndex::fixed(narrow))]);
         assert_eq!(closed.ret, path(RangeIndex::fixed(wide)));
@@ -343,15 +492,15 @@ mod tests {
             crate::types::scope::HostPattern::parse("example.com")
                 .map_err(|error| format!("{error:?}"))?,
         );
-        assert!(!signature.admits(&[wrong_kind, Range::Top]));
+        assert!(!signature.admits(&[RangeExpr::Absolute(wrong_kind), RangeExpr::TOP]));
         let mut invalid = signature.clone();
         invalid.admission = RangeAdmission::Covers { outer: 2, inner: 0 };
         assert!(!invalid.signature_valid(&scheme, false));
-        assert!(!invalid.admits(&[Range::Top, Range::Top]));
+        assert!(!invalid.admits(&[RangeExpr::TOP, RangeExpr::TOP]));
         let mut invalid = signature.clone();
         invalid.kinds = vec![Kind::Path, Kind::Endpoint];
         assert!(!invalid.signature_valid(&scheme, false));
-        assert!(!invalid.admits(&[Range::Top, Range::Top]));
+        assert!(!invalid.admits(&[RangeExpr::TOP, RangeExpr::TOP]));
         Ok(())
     }
 
@@ -519,7 +668,7 @@ mod tests {
         image.insert_name(atom(BuiltinEffectId::FILE_READ, RangeIndex::var(0)));
         let images = [image];
         let types = [TypeArg::Ty(path(RangeIndex::TOP))];
-        let ranges = [range];
+        let ranges = [RangeExpr::Absolute(range)];
         let a = effects
             .subst_types(&types, &images)
             .instantiate_ranges(&ranges);

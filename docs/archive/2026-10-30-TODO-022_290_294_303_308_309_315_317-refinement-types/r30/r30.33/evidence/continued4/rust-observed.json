@@ -1,0 +1,673 @@
+[
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtScopeAccept.acceptBody / AtScopeLower.bindAction",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "absolute"
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtScopeAccept.acceptBody / AtScopeLower.bindAction",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "based"
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtScopeAccept.acceptBody / AtScopeLower.bindAction",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "secrets"
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtScopeAccept.acceptBody / AtScopeLower.bindAction",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "based-projection"
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtScopeLower.lowerExpr.withE / CheckAccept.checkProgramAccepted",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "with-at-value"
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtCallAdmissibleR.instR / AtScopeAccept.acceptBody",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "range-variable"
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "CheckOpenArguments.ranges / CheckInput.prepareParts",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "range-minimal"
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "CheckInput.prepareParts / CheckOpenArguments.ranges",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "range-header"
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtScopeLower.transfer.widen / RangeExpr.Covers",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "based-widen"
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtCallAdmissibleR.instR / RangeIx.Covers",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "range-widen"
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtScopeLower.lowerExpr.con",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "expression-constructor"
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtScopeLower.lowerExpr.list",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "expression-list"
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtScopeLower.lowerExpr.interpolation",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "expression-interpolation"
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtScopeLower.lowerExpr.binary",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "expression-binary"
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtScopeLower.Site.pipe",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "expression-pipe"
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtScopeLower.lowerExpr.tryResult",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "expression-try"
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtScopeLower.lowerExpr.record",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "expression-record"
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtScopeLower.lowerExpr.matchE",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "expression-match"
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "AtScopeLower.lowerExpr.lam / AtScopeLower.analyzeBody",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "expression-lambda"
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "CheckRangeShift / AtCallAdmissibleR.instR / AtScopeAccept.acceptBody",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "clause-variable"
+  },
+  {
+    "accepted": false,
+    "budget": [],
+    "diagnostics": [
+      {
+        "code": "Some(E0519)",
+        "message": "the scope arguments of the annotated contract for widening `Scope.widenPathIn` (requiredUpperBound) do not satisfy scope coverage for the locally selected source (knownUpperBound) and the destination (notCovered)",
+        "notes": [
+          "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+          "reason: notCovered",
+          "requiredUpperBound: source [\"{root}/a\"]; destination [\"{cwd}/**\"]",
+          "knownUpperBound: [\"{root}/a\"]",
+          "source: successful check in .sample at surface preorder 0",
+          "scope call: .sample at surface preorder 8"
+        ]
+      }
+    ],
+    "lean": "OpenScopeAccept.covers / AtScopeAccept.acceptAt",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": {
+      "replaceTop": {
+        "based": {
+          "base": "cwd",
+          "pattern": {
+            "tree": []
+          }
+        }
+      }
+    },
+    "name": "different-base"
+  },
+  {
+    "accepted": false,
+    "budget": [],
+    "diagnostics": [
+      {
+        "code": "Some(E0519)",
+        "message": "the scope arguments of the annotated contract for widening `Scope.widenPathIn` (requiredUpperBound) do not satisfy scope coverage for the locally selected source (knownUpperBound) and the destination (notCovered)",
+        "notes": [
+          "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+          "reason: notCovered",
+          "requiredUpperBound: source [\"{root}/**\"]; destination [\"{root}/a\"]",
+          "knownUpperBound: [\"{root}/**\"]",
+          "source: successful check in .sample at surface preorder 0",
+          "scope call: .sample at surface preorder 8"
+        ]
+      }
+    ],
+    "lean": "OpenScopeAccept.covers / AtScopeAccept.acceptAt",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": {
+      "replaceTop": {
+        "based": {
+          "base": "root",
+          "pattern": {
+            "exact": [
+              "a"
+            ]
+          }
+        }
+      }
+    },
+    "name": "reverse-widen"
+  },
+  {
+    "accepted": false,
+    "budget": [],
+    "diagnostics": [
+      {
+        "code": "Some(E0519)",
+        "message": "the scope arguments of the annotated contract for projection `Scope.pathInValue` (requiredUpperBound) do not cover the scope selected by the local Scope rule (knownUpperBound) (unknownSource)",
+        "notes": [
+          "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+          "reason: unknownSource",
+          "requiredUpperBound: [\"{root}/a\"]",
+          "knownUpperBound: Top (all targets)",
+          "source: no local provenance for the same successful checked value at this call",
+          "scope call: .sample at surface preorder 9"
+        ]
+      }
+    ],
+    "lean": "AtScopeState.transfer.unknown / AtScopeAccept.source?",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": {
+      "alias": true
+    },
+    "name": "alias"
+  },
+  {
+    "accepted": false,
+    "budget": [],
+    "diagnostics": [
+      {
+        "code": "Some(E0519)",
+        "message": "the scope arguments of the annotated contract for projection `Scope.pathInValue` (requiredUpperBound) do not cover the scope selected by the local Scope rule (knownUpperBound) (unknownSource)",
+        "notes": [
+          "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+          "reason: unknownSource",
+          "requiredUpperBound: [\"{root}/a\"]",
+          "knownUpperBound: Top (all targets)",
+          "source: no local provenance for the same successful checked value at this call",
+          "scope call: .sample at surface preorder 8"
+        ]
+      }
+    ],
+    "lean": "AtScopeState.checked? / AtScopeAccept.source_local",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": {
+      "replaceTop": {
+        "based": {
+          "base": "root",
+          "pattern": {
+            "exact": [
+              "a"
+            ]
+          }
+        }
+      }
+    },
+    "name": "success-mismatch"
+  },
+  {
+    "accepted": false,
+    "budget": [],
+    "diagnostics": [
+      {
+        "code": "Some(E0519)",
+        "message": "the scope arguments of the annotated contract for projection `Scope.pathInValue` (requiredUpperBound) do not cover the scope selected by the local Scope rule (knownUpperBound) (unknownSource)",
+        "notes": [
+          "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+          "reason: unknownSource",
+          "requiredUpperBound: [\"{root}/a\"]",
+          "knownUpperBound: Top (all targets)",
+          "source: no local provenance for the same successful checked value at this call",
+          "scope call: .sample at surface preorder 1"
+        ]
+      }
+    ],
+    "lean": "ScopeAccept.factFree / Required.unknown",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": {
+      "replaceTop": {
+        "based": {
+          "base": "root",
+          "pattern": {
+            "exact": [
+              "a"
+            ]
+          }
+        }
+      }
+    },
+    "name": "unknown"
+  },
+  {
+    "accepted": false,
+    "budget": [],
+    "diagnostics": [
+      {
+        "code": "Some(E0519)",
+        "message": "the scope arguments of the annotated contract for projection `Scope.pathInValue` (requiredUpperBound) do not cover the scope selected by the local Scope rule (knownUpperBound) (unknownSource)",
+        "notes": [
+          "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+          "reason: unknownSource",
+          "requiredUpperBound: [\"{root}/a\"]",
+          "knownUpperBound: Top (all targets)",
+          "source: no local provenance for the same successful checked value at this call",
+          "scope call: .sample at surface preorder 13"
+        ]
+      }
+    ],
+    "lean": "AtScopeLower.Plan.enter / AtScopeAccept.source?",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": {
+      "replaceTop": {
+        "based": {
+          "base": "root",
+          "pattern": {
+            "exact": [
+              "a"
+            ]
+          }
+        }
+      }
+    },
+    "name": "captured"
+  },
+  {
+    "accepted": false,
+    "budget": [],
+    "diagnostics": [
+      {
+        "code": "Some(E0519)",
+        "message": "effect `pathInValue` is not covered by one surrounding atom (notCovered)",
+        "notes": [
+          "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract"
+        ]
+      }
+    ],
+    "lean": "AtScopeLower.Plan.enter / AtScopeAccept.source?",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": {
+      "clauseArgument": true
+    },
+    "name": "clause-argument"
+  },
+  {
+    "accepted": false,
+    "budget": [],
+    "diagnostics": [
+      {
+        "code": "Some(E0519)",
+        "message": "the scope arguments of the annotated contract for widening `Scope.widenPathIn` (requiredUpperBound) do not satisfy scope coverage for the locally selected source (knownUpperBound) and the destination (notCovered)",
+        "notes": [
+          "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+          "reason: notCovered",
+          "requiredUpperBound: source [rvar 0]; destination [rvar 1]",
+          "knownUpperBound: [rvar 0]",
+          "source: successful check in .sample at surface preorder 0",
+          "scope call: .sample at surface preorder 8"
+        ]
+      }
+    ],
+    "lean": "OpenScopeAccept.covers / AtScopeAccept.acceptAt",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": {
+      "replaceTopIx": {
+        "rvar": 1
+      }
+    },
+    "name": "range-other"
+  },
+  {
+    "accepted": false,
+    "budget": [],
+    "diagnostics": [
+      {
+        "code": "Some(E0519)",
+        "message": "the scope arguments of the annotated contract for widening `Scope.widenPathIn` (requiredUpperBound) do not satisfy scope coverage for the locally selected source (knownUpperBound) and the destination (notCovered)",
+        "notes": [
+          "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+          "reason: notCovered",
+          "requiredUpperBound: source [rvar 0]; destination [\"/data/**\"]",
+          "knownUpperBound: [rvar 0]",
+          "source: successful check in .sample at surface preorder 0",
+          "scope call: .sample at surface preorder 8"
+        ]
+      }
+    ],
+    "lean": "OpenScopeAccept.covers / AtScopeAccept.acceptAt",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": {
+      "replaceTopIx": {
+        "fixed": {
+          "path": {
+            "tree": [
+              "data"
+            ]
+          }
+        }
+      }
+    },
+    "name": "range-fixed"
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "ScopeLower.bindAction / ScopeAccept.factFree",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "legacy-dynamic"
+  },
+  {
+    "accepted": false,
+    "budget": [],
+    "diagnostics": [
+      {
+        "code": "Some(E0459)",
+        "message": "invalid constant scope pattern: expected an exact path or a trailing /** wildcard",
+        "notes": []
+      }
+    ],
+    "lean": "ScopeAccept.required / Range.parse",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": {
+      "legacyRelative": true
+    },
+    "name": "legacy-relative"
+  },
+  {
+    "accepted": false,
+    "budget": [],
+    "diagnostics": [
+      {
+        "code": "Some(E0519)",
+        "message": "the scope arguments of the annotated contract for projection `Scope.pathInValue` (requiredUpperBound) do not cover the scope selected by the local Scope rule (knownUpperBound) (unknownSource)",
+        "notes": [
+          "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+          "reason: unknownSource",
+          "requiredUpperBound: [\"/data/**\"]",
+          "knownUpperBound: Top (all targets)",
+          "source: no local provenance for the same successful checked value at this call",
+          "scope call: .sample at surface preorder 13"
+        ]
+      }
+    ],
+    "lean": "ScopeLower.bindAction / ScopeState.widen",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": {
+      "replaceTop": {
+        "path": {
+          "tree": [
+            "data"
+          ]
+        }
+      }
+    },
+    "name": "legacy-widen"
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "ScopeLower.analyzeExpr / ScopeAccept.factFree",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "legacy-expression"
+  },
+  {
+    "accepted": true,
+    "budget": [
+      {
+        "bodyOperations": 6,
+        "calls": [
+          {
+            "declaration": "Scope.checkPathInAt",
+            "preorder": 0,
+            "required": "Err(MissingInput(NodeId(11)))"
+          },
+          {
+            "declaration": "Scope.pathInValue",
+            "preorder": 8,
+            "required": "Ok([[PendingIndex(NodeId(11))]])"
+          }
+        ],
+        "definition": ".sample",
+        "stop": "None",
+        "wholeOperations": 6
+      }
+    ],
+    "diagnostics": [],
+    "lean": "AtScopeLower.actionCost / Run.enter / Run.admit",
+    "limitedExpected": true,
+    "limits": {
+      "body": {
+        "items": 100,
+        "operations": 6
+      },
+      "whole": {
+        "items": 100,
+        "operations": 100
+      }
+    },
+    "mutation": null,
+    "name": "budget-at-limit"
+  },
+  {
+    "accepted": true,
+    "budget": [
+      {
+        "bodyOperations": 4,
+        "calls": [
+          {
+            "declaration": "Scope.checkPathInAt",
+            "preorder": 0,
+            "required": "Err(MissingInput(NodeId(11)))"
+          },
+          {
+            "declaration": "Scope.pathInValue",
+            "preorder": 8,
+            "required": "Ok([[Exceeded]])"
+          }
+        ],
+        "definition": ".sample",
+        "stop": "Some(BudgetExceeded { scope: Body, resource: Operations })",
+        "wholeOperations": 4
+      }
+    ],
+    "diagnostics": [],
+    "lean": "AtScopeLower.actionCost / Run.enter / Run.admit",
+    "limitedExpected": false,
+    "limits": {
+      "body": {
+        "items": 100,
+        "operations": 5
+      },
+      "whole": {
+        "items": 100,
+        "operations": 100
+      }
+    },
+    "mutation": null,
+    "name": "budget-past-limit"
+  },
+  {
+    "accepted": true,
+    "budget": [
+      {
+        "bodyOperations": 4,
+        "calls": [
+          {
+            "declaration": "Scope.checkPathInAt",
+            "preorder": 0,
+            "required": "Err(MissingInput(NodeId(11)))"
+          },
+          {
+            "declaration": "Scope.checkPathInAt",
+            "preorder": 10,
+            "required": "Err(MissingInput(NodeId(20)))"
+          },
+          {
+            "declaration": "Scope.pathInValue",
+            "preorder": 18,
+            "required": "Ok([[Exceeded]])"
+          }
+        ],
+        "definition": ".sample",
+        "stop": "Some(BudgetExceeded { scope: Whole, resource: Operations })",
+        "wholeOperations": 4
+      }
+    ],
+    "diagnostics": [],
+    "lean": "AtScopeLower.actionCost / Run.enter / Run.admit",
+    "limitedExpected": false,
+    "limits": {
+      "body": {
+        "items": 100,
+        "operations": 100
+      },
+      "whole": {
+        "items": 100,
+        "operations": 4
+      }
+    },
+    "mutation": null,
+    "name": "budget-whole-inner"
+  },
+  {
+    "accepted": true,
+    "budget": [],
+    "diagnostics": [],
+    "lean": "ScopeLower.checkRequest / requestValue / widenRequest",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "legacy-request"
+  }
+]

@@ -47,4 +47,4 @@ python3 -B tools/source-migrate/test_source_migrate.py
 
 実ファイルと一時ディレクトリを使い、ホストの復号と位置対応、生成入力の保留、diff、全入力・範囲の検証、適用と再適用を検査する。通常の `scripts/check.sh` の `python_syntax` が構文を、`migrate_selftests` がこの自己検査を確認する（水準なしの互換指定は `python`）。
 
-名前付き引数の旧移行器と専用 Rust helper は、0.0.10 の改造のディレクトリ（終了後は docs/archive/ の下）の `historical-tools/named-arguments-migrate` へ移した。内容の識別と復元先、旧 parser と過去の N1 データを要する再実行の条件は同資料に記す。現役の自己検査は source-migrate と try-actions-migrate を対象とする。
+名前付き引数の旧移行器と専用 Rust helper は、0.0.10 の改造のディレクトリ（終了後は docs/archive/ の下）の `historical-tools/named-arguments-migrate` へ移した。内容の識別と復元先、旧 parser と旧移行器の検査データを要する再実行の条件は同資料に記す。現役の自己検査は source-migrate と try-actions-migrate を対象とする。

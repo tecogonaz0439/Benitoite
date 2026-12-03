@@ -1,4 +1,4 @@
-//! CLI の一回の起動で外部呼び出しを集計する（設計書 03-10「実行」）。
+//! CLI の一回の起動で外部呼び出しを集計する（設計書 03-10「Execution」）。
 //! 言語の値を保持せず、指定した場合だけ作る共有の記録である。
 
 use super::{ExternalFailure, ExternalRoute, Limits, text};
@@ -128,7 +128,7 @@ impl Collector {
             declaration_compilations: Rc::new(std::cell::Cell::new(None)),
         }
     }
-    /// 準備が返した静的照合の回数を実行用の表と分ける（設計書 03-10「実行」）。
+    /// 準備が返した静的照合の回数を実行用の表と分ける（設計書 03-10「Execution」）。
     pub(crate) fn declarations_compiled(&self, count: u64) {
         self.declaration_compilations.set(Some(
             self.declaration_compilations

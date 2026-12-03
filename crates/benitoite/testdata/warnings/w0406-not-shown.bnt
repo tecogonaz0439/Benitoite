@@ -1,0 +1,17 @@
+// spec: 01-07 Closed scope arguments
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.Process
+function unknown(bases: Scope.PathBases, path: String) -> Result[Scope.PathIn["{root}/data/**"], Scope.ScopeError]
+  return Scope.checkPathInAt(bases: bases, pattern: "{root}/data/**", path: path)
+end function
+function main() -> Result[Unit, String] uses Process.Environment
+  bind bases <- Process.pathBases()
+  bind sameBase <- Scope.checkPathInAt(bases: bases, pattern: "{cwd}/data/**", path: "data/in.txt")
+  bind absolutePattern <- Scope.checkPathInAt(bases: bases, pattern: "/data/**", path: "data/in.txt")
+  bind wholeTree <- Scope.checkPathInAt(bases: bases, pattern: "/**", path: "data/in.txt")
+  bind secrets <- Scope.checkPathInAt(bases: bases, pattern: "{secrets}", path: "data/in.txt")
+  bind absoluteTarget <- Scope.checkPathInAt(bases: bases, pattern: "data/**", path: "/srv/data/in.txt")
+  bind dynamic <- unknown(bases: bases, path: "data/in.txt")
+  bind indirect <- (Scope.checkPathInAt)(bases: bases, pattern: "data/**", path: "data/in.txt")
+  return Result.Ok(())
+end function

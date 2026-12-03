@@ -1,0 +1,9 @@
+function need3(bs: Bytes{v | Bytes.length(v) = 3}) -> Unit
+  ()
+end function
+function use(bs: Bytes{v | Bytes.length(v) = 2}) -> Unit
+  need3(bs: bs)
+end function
+function main() -> Unit
+  ()
+end function

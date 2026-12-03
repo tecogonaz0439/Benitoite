@@ -1,5 +1,5 @@
 //! 未対応の形の子を、忘却した環境と元番号で独立解析する
-//! （設計書 02-05「区間解析の独立入力と別本体」）。
+//! （設計書 02-05「Independent inputs and separate bodies in interval analysis」）。
 
 use super::*;
 use crate::typeck::interval::input::{Handling, SurfaceForm};

@@ -1,0 +1,6 @@
+function f(n: Integer{v | 0 < v}) -> Integer{v | 1 < v}
+  return n + 1
+end function
+function main() -> Unit
+  ()
+end function

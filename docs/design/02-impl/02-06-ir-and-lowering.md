@@ -1,293 +1,301 @@
-# 中間表現と脱糖
+# Intermediate representations and desugaring
 
-## 目的と範囲
+## Purpose and scope
 
-処理系が使うコア IR のデータ構造と変換工程、脱糖（desugaring）、パターンマッチのコンパイル、最適化の扱い。言語の意味を定義するコアは[コア計算と脱糖](../01-spec/01-12-core-calculus.md)が扱う。
+Data structures and transformation stages of the core IR used by the language implementation, desugaring, pattern-match compilation, and the treatment of optimizations. The core that defines the semantics of the language is covered in [Core calculus and desugaring](../01-spec/01-12-core-calculus.md).
 
-本章は、初回リリース版（[ロードマップ](../00-overview/00-03-roadmap.md)）の処理系を定める。対象は、コア計算の初回リリース版の拡張（[コア計算と脱糖](../01-spec/01-12-core-calculus.md)の「初回リリース版の拡張」）を含むコア IR、脱糖、コア IR の検査器、パターンの拡張を含む判定の木への変換、下位 IR である。初回リリース版は中間表現の最適化を行わない（後述の「最適化」）。
+This chapter specifies the first-release ([Roadmap](../00-overview/00-03-roadmap.md)) language implementation. The scope covers the core IR including the first-release extensions of the core calculus ("First-release extensions" in [Core calculus and desugaring](../01-spec/01-12-core-calculus.md)), desugaring, the core IR checker, lowering to decision trees including pattern extensions, and the lower IR. The first release does not perform intermediate representation optimizations ("Optimizations" below).
 
-## 前提
+## Background
 
-処理系の中間表現はコア計算と同じ形であり、脱糖は[コア計算と脱糖](../01-spec/01-12-core-calculus.md)の規則 ⟦·⟧ を実装する（[パイプライン](02-01-pipeline.md)の「中間表現」）。パターンの拡張も、コア計算と同じくコア IR の `match` に含める（後述）。脱糖の段は、型検査を通ったプログラム全体の AST と、名前解決と型検査の表を受け取る（[パイプライン](02-01-pipeline.md)、[型検査器](02-05-typechecker.md)の「出力」）。
+The intermediate representation of the language implementation has the same form as the core calculus, and desugaring implements the rules ⟦·⟧ in [Core calculus and desugaring](../01-spec/01-12-core-calculus.md) ("Intermediate representations" in [Pipeline](02-01-pipeline.md)). Pattern extensions are likewise included in core IR `match` as in the core calculus (below). The desugaring stage receives the AST of the entire program that passed type checking, together with the tables from name resolution and type checking ([Pipeline](02-01-pipeline.md), "Output" in [Type checker](02-05-typechecker.md)). For standard library body functions and implementations skipped by type checking (`TypeckOutput::skipped_bodies`; "Checking unit and procedure" in [Type checker](02-05-typechecker.md)), no definitions are created.
 
-## 仕様
+## Specification
 
-### 工程
+### Stages
 
-【方針】脱糖の段は、次の二つの工程からなる。
+[Provisional] The desugaring stage consists of two stages:
 
-1. 脱糖: AST を、コア計算と同じ形の中間表現（以下、コア IR）に移す。
-2. 判定の木への変換: コア IR の `match` を判定の木に置き換え、コード生成に渡す中間表現（以下、下位 IR）を作る。
+1. Desugaring: translates the AST into an intermediate representation having the same form as the core calculus (hereafter, core IR).
+2. Lowering to decision trees: replaces core IR `match` with decision trees to produce an intermediate representation passed to code generation (hereafter, lower IR).
 
-参照インタプリタ（[パイプライン](02-01-pipeline.md)の「検査と実行の経路」）はコア IR を実行し、コード生成（[バイトコードとコード生成](02-07-bytecode.md)）は下位 IR を受け取る。
+The reference interpreter ("Checking and execution paths" in [Pipeline](02-01-pipeline.md)) executes core IR, and code generation ([Bytecode and code generation](02-07-bytecode.md)) takes lower IR.
 
-### コア IR
+### Core IR
 
-【決定】外部の関数の宣言は、引数をそのまま外部の呼び出しへ渡す合成したトップレベルの関数に移す。呼び出しの頭にだけ `ValKind::External` を置き、束縛の番号と照合済みの変換表を持たせる。型とエフェクトは宣言のスキームから求める（外部の型を受け渡す関数は `State`、ほかは空集合）。直接呼ぶ場合も値として使う場合も、通常の `TopFn` の経路でこの関数を指す。理由: 外部の呼び出しの入口を一つに保ちながら、既存の関数の値の表現を使うためである。
+[Decision] External function declarations are lowered into synthetic top-level functions that forward their arguments directly to an external call. `ValKind::External` is placed only in call head position and holds the binding ID and verified conversion table. The type and effect are derived from the declaration's scheme (`State` for functions passing external types, empty set otherwise). Both direct calls and value uses refer to this function via the ordinary `TopFn` path. Rationale: To keep a single entry point for external calls while reusing the existing representation of function values.
 
-【方針】コア IR は、[コア計算と脱糖](../01-spec/01-12-core-calculus.md)の構文の値・計算・パターン・定義を、初回リリース版の拡張を含めて、そのまま Rust の型（列挙型と構造体）で表したものである。
+[Provisional] Core IR represents the values, computations, patterns, and definitions of the syntax in [Core calculus and desugaring](../01-spec/01-12-core-calculus.md), including the first-release extensions, directly as Rust types (enums and structs).
 
-【決定】数の定数 `Const` は、既存の `Int(i64)`・`Float(f64)`・`Byte(u8)` に加え、`Int8(i8)`・`Int16(i16)`・`Int32(i32)`・`UInt16(u16)`・`UInt32(u32)`・`UInt64(u64)`・`Float32(f32)` を持つ。型検査の `ConstValue` から移すときに幅と値を保ち、`u64` を `i64` に、`f32` を `f64` に読み替えない。型の別名と接尾辞の綴りはコア IR に残さず、`s64`・`f64`・`u8` は既存の三種へ移す。理由: 数の型の同一性を保ち、`u64` の上半分と `Float32` の丸め済みの値を後の段へそのまま渡すためである。
+[Decision] Numeric constants `Const` hold `Int8(i8)`, `Int16(i16)`, `Int32(i32)`, `UInt16(u16)`, `UInt32(u32)`, `UInt64(u64)`, and `Float32(f32)` in addition to the existing `Int(i64)`, `Float(f64)`, and `Byte(u8)`. Width and value are preserved when transferring from type checking's `ConstValue`, without reinterpreting `u64` as `i64` or `f32` as `f64`. Type aliases and suffix spellings are not kept in core IR; `s64`, `f64`, and `u8` lower into the existing three variants. Rationale: To preserve numeric type identity and pass the upper half of `u64` and rounded `Float32` values intact to later stages.
 
-| 分類 | ノード |
+| Category | Nodes |
 |---|---|
-| 値 | 変数、定数、トップレベルの関数 `f[T̄; Ē]`、組み込みの関数 `b[T̄; Ē]`、操作 `op[T̄]`、関数 `λ(x̄:Ā). M`、構成子を適用した値 `C[T̄](V̄)`、リスト `[V̄]`、実装の辞書 `I[T̄](V̄)`、上位の型クラスの辞書 `V↑S`、定数の参照 `k` |
-| 計算 | `return V`、`let x ⇐ M in N`、適用 `V(W̄)`、メソッドの呼び出し `V.m[S̄; Ē](W̄)`、`if V then M else N`、`match`（後述の行と分岐を持つ）、`escape V`、`use V in M`、`lazy M`、`handle M with H`、`resume k V` |
-| パターン | `_`、変数、定数、`C(p̄)`、範囲 `c1..c2`、リストのパターン（`..` の前と後の要素のパターンの並びと、`..` の有無と、`..` の後に書いた変数） |
-| 定義 | 関数 `fn f[ᾱ; ρ̄](x̄:Ā) : B ! ε = M`、実装 `impl I[β̄](d̄ : Dict[Cl', β̄']) : Dict[Cl, τ] = { S̄ = Ū; m̄ = D̄ }`、定数 `const k : A = M` |
+| Values | Variable, constant, top-level function `f[T̄; Ē]`, built-in function `b[T̄; Ē]`, operation `op[T̄]`, lambda `λ(x̄:Ā). M`, constructor application `C[T̄](V̄)`, list `[V̄]`, implementation dictionary `I[T̄](V̄)`, superclass dictionary `V↑S`, constant reference `k` |
+| Computations | `return V`, `let x ⇐ M in N`, application `V(W̄)`, method call `V.m[S̄; Ē](W̄)`, `if V then M else N`, `match` (carrying rows and branches below), `escape V`, `use V in M`, `lazy M`, `handle M with H`, `resume k V` |
+| Patterns | `_`, variable, constant, `C(p̄)`, range `c1..c2`, list pattern (element patterns before and after `..`, whether `..` is present, and the variable written after `..`) |
+| Definitions | Function `fn f[ᾱ; ρ̄](x̄:Ā) : B ! ε = M`, implementation `impl I[β̄](d̄ : Dict[Cl', β̄']) : Dict[Cl, τ] = { S̄ = Ū; m̄ = D̄ }`, constant `const k : A = M` |
 
-- 型は、[コア計算と脱糖](../01-spec/01-12-core-calculus.md)の型に、初回リリース版の拡張で加えたもの（基本型 `Byte`・`Decimal`、`Map`・`Set`・`Bytes`、`Reference`・`Lazy`、等値を持たない組み込みの不透明型 O（`IOError`・`NetworkError`・`Task[A]`・リソースの型、`Regex.Pattern` など）、辞書の型 `Dict[Cl, τ]`、型構成子を表す型パラメータの適用 `α[Ā]`、継続の型 `Cont(B → T ! ε)`）を含む。継続の型を持つのは、`handle` の節で継続を束縛する変数だけである。型の別名は型検査で展開してあるので、コア IR に現れない。
-- 名前の型は型検査器と同じ `Ty::Con(TyCon, Vec<Ty>, RangeIndex)` を使い、脱糖後も不変の添字を保持する。既存の型は明示の Top を持つ。コア IR の検査器は、各ノードの確定した型に範囲変数がないことと、非 Top の添字が値の種類を持つ標準型 `Scope.PathIn`・`Http.RequestIn` だけに付くことを検査する。資源の型、基本型、コレクション、ほかの不透明型、代数的データ型、外部型は Top に限る。同じ名前で添字が違う型の照合を断る。型／行の代入は Fail 内にも添字を残す。判定の木の複製前のメモリ計上には、型の添字が所有する文字列と要素列も含める。
-- 辞書と継続は、コア計算の型付けでは型 `Dict[Cl, τ]`・`Cont(B → T ! ε)` を持つ値であるが、表層で値として束縛・返却・格納できない。辞書が現れるのは制約を持つ関数・操作の呼び出しの辞書の引数、メソッドの呼び出しの辞書、実装の定義の上位の型クラスの辞書と実装の制約の辞書、辞書の中の辞書だけであり、継続が現れるのは `handle` の節の継続の変数と `resume` だけである。そこで、処理系のコア IR は、辞書と継続を普通の値と別の分類に置き、型検査器の型の表現（表層の型）に辞書の型と継続の型を加えなくてよい。このとき、辞書の型は辞書の型クラスと対象の型の組で、継続の型は継続の変数が持つ引数の型 B と、節を持つ `handle` の型とエフェクト（T と ε）で表す。辞書の引数は、定義の値の引数と別に並べてよい。制約を持つ関数・操作を呼ばずに値として使う箇所は、同章の表のとおり辞書を渡すラムダに移すので、`f[T̄; Ē]` の値の型を値の引数だけの関数の型としてよい。コア IR の検査器は、この表し方の上で、後述の V-Dict・V-Super・C-Meth・D-Impl・C-Handle・C-Resume と同じ条件を調べる。
-- エフェクトの集合は、名前と閉じた範囲を持つ原子、エフェクト変数、型付きの失敗の列を持つ `types::EffectSet` で表す。原子の `types::EffectName` は、組み込みの番号または宣言の束縛の番号と `types::builtin::RangeIndex` の組である。既存の名前だけの原子は明示の `RangeIndex::TOP` を持つ。範囲変数は標準署名の内部だけに現れ、コア IR の各ノードの確定した型と効果には残せない。脱糖は原子の範囲を保持する。ハンドラでは、すべての操作の節がそろう名前について、保護本体に現れる各範囲の原子を `handled(H)` に含める。原子の照合は名前と範囲の構造を使い、節自身の効果は外側へ残す。コア IR の検査は、計算の効果の拡大と関数型の最外側の潜在効果では一原子の被覆、型の等号とハンドラの保護本体では構造を使う。`IO.All` は型検査が Top の原子の集合に置き換えてあるので、コア IR に現れない（[コア計算と脱糖](../01-spec/01-12-core-calculus.md)の「エフェクトの名前と開始状態」）。
-- 各ノードは、型（値は A、計算は A ! ε）と、由来位置（[ソース管理と位置情報](02-02-source-and-spans.md)の「合成ノードの由来位置」）を持つ。型とエフェクトの求め方は、この節の後の表で定める。
-- 変数は、定義ごとに重ならない番号で表す。脱糖で作る新しい変数も、ソースの名前から移した変数も、同じ数え上げから番号を振る。したがって、コア IR の中で変数の名前が衝突することはない。ただし、`match` の同じ分岐から展開した行（後述）は、その分岐の同じ変数を束縛する。ソースの名前は、診断と読みやすさのために変数に添える。
-- 組み込みの関数 `b` は、組み込みの関数の表の項目を指す（[名前解決とモジュール読込](02-04-resolver.md)）。組み込みの関数は、外部に作用する操作（組み込みのエフェクトの操作）、`State` を型に持つ関数（可変のセルとタスクの集まりの関数、`Task.await`、リソースを解放する関数）、純粋な関数の三つに分かれ、項目がどれに当たるかを持つ。外部に作用する操作だけがハンドラで処理される（[コア計算と脱糖](../01-spec/01-12-core-calculus.md)の「ハンドラ」）。
-- 操作 `op` は、利用者が宣言したエフェクトの操作を、束縛の番号で指す。
-- 演算子 `⊕_T`（[コア計算と脱糖](../01-spec/01-12-core-calculus.md)）は、演算子によって二通りに表す。`=` と `<>` は、それぞれ型パラメータを一つ持つ組み込みの関数 `eq` と `ne` の項目とし、オペランドの型 T を型の引数として `eq[T]`・`ne[T]` と書く。T は等値の型ならどの型でもよいので、型ごとの項目は作らない。コード生成は、T が既存の基本型なら型ごとの比較の命令を、新しい七種の数と代数的データ型・リスト・マップ・集合・`Bytes` なら `EQV` を選ぶ（[バイトコードとコード生成](02-07-bytecode.md)）。そのほかの演算子（`+ - * / div mod`、`< <= > >=`、単項の `-`）と文字列補間の `str_T` は、オペランドの型が基本型のいくつかに限られるので、演算子とオペランドの型の組ごとに組み込みの表に用意した項目（`+` と `Integer` の組など）を指す。
+- Types include those of [Core calculus and desugaring](../01-spec/01-12-core-calculus.md) plus those added in the first-release extensions (basic types `Byte` and `Decimal`, `Map`, `Set`, `Bytes`, `Reference`, `Lazy`, built-in opaque types `O` without equality such as `IOError`, `NetworkError`, `Task[A]`, resource types, and `Regex.Pattern`, dictionary types `Dict[Cl, τ]`, applications of type-constructor type parameters `α[Ā]`, and continuation types `Cont(B → T ! ε)`). Only continuation-binding variables in `handle` clauses have continuation types. Because type aliases are expanded during type checking, they do not appear in core IR.
+- [Decision] Refined types are retained only in call type arguments (`T̄` of `f[T̄; Ē]`, `b[T̄; Ē]`, `op[T̄]`, and type arguments of method calls) and constructor type arguments (`T̄` of `C[T̄](V̄)`). Desugaring copies along with refinements the type arguments recorded by type checking on name expressions and record expressions, the type arguments of the source value's type in record updates, and the operand types recorded by type checking for `=` and `<>` (`T` in `eq[T]` and `ne[T]`). Type arguments synthesized by desugaring from expression types (type arguments of `List.concatenate` called by list spread, constructor type arguments passed by `try` to `escape`, and type arguments of the exit operation in `die`) are held as core types just like expression types. Node types, variable and lambda parameter types, declaration types, and ADT field types are held as refinement-erased core types. Node types are computed by substituting the refinement-erased core types of type arguments into declaration types. Rationale: Core calculus type arguments carry refinements read by typing and semantics (substitution into `E_Fun` bodies and `Refinement.check` responses), so erasing them in desugaring would break type preservation of desugaring (for example, calling `id[T](value: T) -> T` at `Integer{v | 0 <= v}` could not derive the declared return refinement from erased type arguments). Using the core type for equality's `T` would prevent operands with refinements in set-element, map-key, or invariant type-argument positions from conforming by subtyping to the parameter type of `eq[T]` ("Operators" and "Refinement normal forms and constraint interpretation" in [Core calculus and desugaring](../01-spec/01-12-core-calculus.md)). Because runtime representations do not depend on refinements, refinements are erased when lowering to lower IR ("Passing lower IR to code generation" below).
+- Named types use the same `Ty::Con(TyCon, Vec<Ty>, RangeIndex)` as the type checker and retain invariant range indices after desugaring. Legacy types carry explicit `Top`. The core IR checker verifies that finalized node types contain no range variables and that non-`Top` indices attach only to standard value-kind types `Scope.PathIn` and `Http.RequestIn`. Resource types, basic types, collections, other opaque types, algebraic data types, and external types are restricted to `Top`. Matching types with the same name but different indices is rejected. Type and row substitutions preserve indices inside `Fail` as well. Pre-duplication memory accounting for decision trees also includes strings and element lists owned by type indices.
+- Dictionaries and continuations are values of types `Dict[Cl, τ]` and `Cont(B → T ! ε)` in core calculus typing, but cannot be bound, returned, or stored as surface values. Dictionaries appear only as dictionary arguments of constrained function/operation calls, dictionaries of method calls, superclass and implementation-constraint dictionaries in implementation definitions, and dictionaries inside dictionaries; continuations appear only as continuation variables of `handle` clauses and in `resume`. Accordingly, the language implementation's core IR may place dictionaries and continuations in separate categories from ordinary values without adding dictionary types or continuation types to the type checker's type representation (surface types). In that representation, a dictionary's type is the pair of its type class and target type, and a continuation's type is represented by the parameter type `B` of the continuation variable together with the type and effect (`T` and `ε`) of the enclosing `handle`. Dictionary parameters may be listed separately from value parameters of definitions. Because constrained functions and operations used as values without calling them are lowered to dictionary-passing lambdas per the table in that chapter, the value type of `f[T̄; Ē]` may be a function type over value parameters alone. Over this representation, the core IR checker checks the same conditions as V-Dict, V-Super, C-Meth, D-Impl, C-Handle, and C-Resume below.
+- Effect sets are represented by `types::EffectSet`, holding atoms with names and closed ranges, effect variables, and typed failures. An atom's `types::EffectName` is a pair of a built-in ID or declaration binding ID and `types::builtin::RangeIndex`. Legacy name-only atoms carry explicit `RangeIndex::TOP`. Range variables appear only inside standard signatures and cannot remain in finalized node types or effects in core IR. Desugaring preserves atom ranges. In handlers, for any name whose operations all have clauses, every ranged atom appearing in the protected body is included in `handled(H)`. Atom matching uses structural equality on name and range, while clause effects remain exposed outward. Core IR checking uses single-atom covering for computation effect widening and outermost latent effects of function types, and structural equality for type equality and handler protected bodies. Because `IO.All` is replaced by the set of `Top` atoms during type checking, it does not appear in core IR ("Effect names and initial state" in [Core calculus and desugaring](../01-spec/01-12-core-calculus.md)).
+- Each node carries its type (`A` for values, `A ! ε` for computations) and origin span ("Origin spans of synthetic nodes" in [Source management and spans](02-02-source-and-spans.md)). How types and effects are computed is specified in the table later in this section.
+- Variables are represented by unique IDs per definition. Both fresh variables created during desugaring and variables lowered from source names are allocated from the same counter, so variable names never collide within core IR—except that rows expanded from the same `match` branch bind that branch's same variables. Source names are attached to variables for diagnostics and readability.
+- Built-in functions `b` refer to entries in the built-in function table ([Name resolution and module loading](02-04-resolver.md)). Built-in functions fall into three categories—externally acting operations (operations of built-in effects), functions carrying `State` in their type (mutable cell and task-group functions, `Task.await`, and resource-release functions), and pure functions—and each entry records its category. Only externally acting operations are handled by handlers ("Handlers" in [Core calculus and desugaring](../01-spec/01-12-core-calculus.md)).
+- Operations `op` refer to user-declared effect operations by binding ID.
+- Operators `⊕_T` ([Core calculus and desugaring](../01-spec/01-12-core-calculus.md)) are represented in two ways depending on the operator. `=` and `<>` are built-in function entries `eq` and `ne`, each taking one type parameter, written `eq[T]` and `ne[T]` with operand type `T` as type argument. Because `T` can be any equality type, no per-type entries are created; code generation selects per-type comparison instructions when `T` is a legacy basic type, and `EQV` for the seven new numeric types, algebraic data types, lists, maps, sets, and `Bytes` ([Bytecode and code generation](02-07-bytecode.md)). Other operators (`+ - * / div mod`, `< <= > >=`, unary `-`) and string interpolation's `str_T` apply only to a handful of basic operand types, so they refer to built-in table entries prepared per `(operator, operand type)` pair (such as `+` with `Integer`).
 
-【方針】プログラムは、定義の集まり Σ と、型の宣言の表、型クラスの宣言の表、エフェクトの操作の表（操作ごとに、属するエフェクト、エフェクトで修飾した名前、引数の数、対応する組み込みの関数）、宣言の型の表、`main` の束縛からなる。エフェクトの宣言そのものは持たず、操作の表がエフェクトごとの操作を表す。定義は、プログラムを構成するすべてのモジュール（標準ライブラリのソースを含む）のトップレベルの関数、レコードのフィールドを取り出す関数、実装、定数である（[コア計算と脱糖](../01-spec/01-12-core-calculus.md)の「モジュール」）。定義は、名前解決の束縛の番号で識別する。束縛の番号は、プログラム全体で一意であり、モジュールの ID を持つ（[名前解決とモジュール読込](02-04-resolver.md)の「束縛と表」）。ただし、実装は束縛を作らないので、実装の宣言のノード番号で識別する（[名前解決とモジュール読込](02-04-resolver.md)の「束縛と表」）。ノード番号も、一つの検査で解析するすべてのファイルにわたって重ならない（[字句解析器と構文解析器](02-03-frontend.md)の「AST」）。実装 I の辞書 `I[T̄](V̄)` の I も、このノード番号で実装を指す。名前は表示のためだけに持つので、利用者の関数 `mapInto` と標準ライブラリのソースの補助の関数 `mapInto` のように名前が同じ定義も区別できる。トップレベルの関数の値 `f[T̄; Ē]` の `f` も、束縛の番号で定義を指す。構成子には、同じ型の中で 0 から数えた番号（タグ）を振る。レコードの構成子のタグは 0 である。
+[Provisional] A program consists of the collection of definitions `Σ`, the type declaration table, the type class declaration table, the effect operation table (for each operation: owning effect, effect-qualified name, arity, and corresponding built-in function), the declaration type table, and the binding of `main`. Effect declarations themselves are not stored; the operation table represents each effect's operations. Definitions are the top-level functions, record field-accessor functions, implementations, and constants of all modules constituting the program (including standard library source; "Modules" in [Core calculus and desugaring](../01-spec/01-12-core-calculus.md)). Definitions are identified by name resolution's binding IDs, which are unique across the whole program and carry the module ID ("Bindings and tables" in [Name resolution and module loading](02-04-resolver.md)). Because implementations do not create bindings, they are identified by the implementation declaration's node ID ("Bindings and tables" in [Name resolution and module loading](02-04-resolver.md)), which is likewise unique across all files parsed in one check ("AST" in [Lexer and parser](02-03-frontend.md)). The `I` in implementation dictionary `I[T̄](V̄)` also refers to the implementation by this node ID. Names are held only for display, so identically named definitions such as a user function `mapInto` and a standard library source helper function `mapInto` remain distinct. The `f` in a top-level function value `f[T̄; Ē]` likewise identifies the definition by binding ID. Constructors are assigned 0-based indices (tags) within their type; a record's constructor has tag 0.
 
-【決定】`ir::Program.schemes` は、標準署名の範囲変数を保った宣言の型を持ち、`Program.range_signatures` は同じ束縛番号で対応する `RangeSignature` を持つ。脱糖は、型検査の二つの表からこの対応を保って写す。`ir::check::instantiate` は宣言の束縛番号から範囲情報を引き、組み込みの頭に保存した確定済みの範囲の列で具体化してから型と行を代入する。六つの検査・射影・拡大の署名の範囲変数は、この経路で消える。対象を持たない旧来の頭には、宣言した個数の Top または空の列を明示する。操作の節は、保護本体の効果から選んだ添字の列で引数の最上位の対象位置だけを具体化し、結果型は署名のまま保つ。未具体化の署名の保持と、各ノードの型・効果に範囲変数を残さない条件を分ける。
+[Decision] `ir::Program.schemes` holds declaration types preserving standard-signature range variables, and `Program.range_signatures` holds the corresponding `RangeSignature` under the same binding ID. Desugaring copies both tables from type checking while preserving this correspondence. `ir::check::instantiate` looks up range information by declaration binding ID, instantiates with the finalized range sequence stored on the built-in head, and then substitutes types and rows. Range variables in the six check/projection/widening signatures disappear along this path. Legacy heads without targets explicitly pass the declared count of `Top` or an empty sequence. Operation clauses instantiate only top-level target argument positions with the index sequence chosen from the protected body's effects, leaving the result type as in the signature. Retaining uninstantiated signatures is kept distinct from requiring no range variables in any node's type or effect.
 
-【方針】定数は、コア計算では名前を定数式の計算 ⟦e⟧ に置き換える（[コア計算と脱糖](../01-spec/01-12-core-calculus.md)の「トップレベルの定数」）。処理系は、定数を定義 `const k : A = M`（M は ⟦e⟧）として Σ に残し、定数を参照する箇所を値 `k` とする。`k` の値は、型検査の定数の評価器が求めた値（[型検査器](02-05-typechecker.md)の「定数の値」の表）である。定数式は純粋で、実行時エラーを起こさずに終わることを型検査で確かめてあるので、同章が述べるとおり、参照するたびに M を計算しても、一度だけ計算した値を共有しても、観測できる違いはない。参照インタプリタは M を実行して値を求め、コード生成は求めた値の記述を使う（[バイトコードとコード生成](02-07-bytecode.md)）。定数の値は、実行ごとに、最初に参照したときに一度だけ作って共有する（[バイトコードとコード生成](02-07-bytecode.md)の「定数表」）。
+[Provisional] In the core calculus, constants replace their name with the constant-expression computation `⟦e⟧` ("Top-level constants" in [Core calculus and desugaring](../01-spec/01-12-core-calculus.md)). The language implementation keeps each constant in `Σ` as a definition `const k : A = M` (where `M` is `⟦e⟧`), and uses value `k` at reference sites. The value of `k` is the value computed by type checking's constant evaluator ("Constant values" table in [Type checker](02-05-typechecker.md)). Because type checking has verified that constant expressions are pure and terminate without runtime errors, there is no observable difference—as noted in that chapter—between evaluating `M` on every reference and sharing a single computed value. The reference interpreter executes `M` to obtain the value, while code generation uses the computed value description ([Bytecode and code generation](02-07-bytecode.md)). Constant values are constructed once on first reference per run and shared ("Constant table" in [Bytecode and code generation](02-07-bytecode.md)).
 
-【方針】コア IR の各ノードの型とエフェクトは、次のように付ける。表の「元の式の型」は、そのノードを作った表層の式について、型検査の「式の型」の表に書いた型である。
+[Provisional] Types and effects of core IR nodes are assigned as follows. In the table, "original expression type" means the type recorded in type checking's "Expression types" table for the surface expression that produced the node.
 
-| ノード | 型 | エフェクト |
+| Node | Type | Effect |
 |---|---|---|
-| 変数 | 束縛したときの型 | — |
-| 定数 | 定数の型 | — |
-| `f[T̄; Ē]`、`b[T̄; Ē]` | 宣言の型（f は型検査の「宣言の型」の表、b は組み込みの関数の宣言）について、標準署名の範囲を頭の確定した列で具体化した後、型パラメータを T̄ で、エフェクト変数を Ē で置き換えた型 | — |
-| `op[T̄]` | 操作の宣言の型の型パラメータを T̄ で置き換えた型。エフェクトは {L}（L は操作を宣言したエフェクト） | — |
-| `C[T̄](V̄)` | `D[T̄]`（D は C を宣言した型） | — |
-| `[V̄]` | 元の式の型 | — |
-| `λ(x̄:Ā). M` | `(Ā) → B ! ε`。B は M の型、ε は型検査の「ラムダのエフェクト」の表の値 | — |
-| `I[T̄](V̄)` | `Dict[Cl, τ[T̄/β̄]]`（Cl と τ は実装 I の型クラスと対象） | — |
-| `V↑S` | `Dict[S, τ]`（τ は V の型の対象） | — |
-| 定数の参照 `k` | 定数の宣言の型 | — |
-| `return V` | V の型 | 空集合 |
-| `let x ⇐ M in N` | N の型 | M のエフェクトと N のエフェクトの和集合 |
-| `V(W̄)` | V の型（関数の型）の戻り値の型 | V の型（関数の型）のエフェクト。V が `b[T̄; Ē]` なら上の行で置き換えた型のエフェクトであり、外部に作用する操作では操作のエフェクトを、`State` を型に持つ関数では `State` を含み、純粋な関数と演算子の項目では空集合である |
-| `V.m[S̄; Ē](W̄)` | [コア計算と脱糖](../01-spec/01-12-core-calculus.md)の C-Meth の Bθ | C-Meth の εθ |
-| `if V then M else N` | 元の式の型 | M と N のエフェクトの和集合 |
-| `match` | 元の式の型 | 各分岐の本体とガードのエフェクトの和集合 |
-| `escape V` | 元の式の型（`return` の式の型、または `try` の式の型） | 空集合 |
-| `use V in M` | M の型 | M のエフェクトと {State} の和集合 |
-| `lazy M` | `Lazy[B]`（B は M の型） | 空集合 |
-| `handle M with H` | 元の式の型 | M のエフェクトから handled(H) を除いた集合と、各節の本体のエフェクトの和集合 |
-| `resume k V` | k の型 `Cont(B → T ! ε)` の T | ε |
+| Variable | Type at binding | — |
+| Constant | Type of constant | — |
+| `f[T̄; Ē]`, `b[T̄; Ē]` | Declaration type (`f` from type checking's "Declaration types" table, `b` from built-in function declaration) with standard-signature ranges instantiated from the head's finalized sequence, then type parameters replaced with core types of `T̄` and effect variables with `Ē` | — |
+| `op[T̄]` | Operation declaration type with type parameters replaced by core types of `T̄`; effect is `{L}` (where `L` is the effect declaring the operation) | — |
+| `C[T̄](V̄)` | `D[T̄]` (`D` is the type declaring `C`; `T̄` are their core types) | — |
+| `[V̄]` | Original expression type | — |
+| `λ(x̄:Ā). M` | `(Ā) → B ! ε`, where `B` is the type of `M` and `ε` is the entry in type checking's "Lambda effects" table | — |
+| `I[T̄](V̄)` | `Dict[Cl, τ[T̄/β̄]]` (`Cl` and `τ` are implementation `I`'s type class and target) | — |
+| `V↑S` | `Dict[S, τ]` (`τ` is the target of `V`'s type) | — |
+| Constant reference `k` | Declared type of constant | — |
+| `return V` | Type of `V` | Empty set |
+| `let x ⇐ M in N` | Type of `N` | Union of effects of `M` and `N` |
+| `V(W̄)` | Return type of `V`'s function type | Effect of `V`'s function type; when `V` is `b[T̄; Ē]`, this is the substituted effect from the row above—containing the operation's effect for externally acting operations, `State` for functions carrying `State` in their type, and the empty set for pure functions and operator entries |
+| `V.m[S̄; Ē](W̄)` | `Bθ` of C-Meth in [Core calculus and desugaring](../01-spec/01-12-core-calculus.md) | `εθ` of C-Meth |
+| `if V then M else N` | Original expression type | Union of effects of `M` and `N` |
+| `match` | Original expression type | Union of effects of all branch bodies and guards |
+| `escape V` | Original expression type (type of `return` expression or `try` expression) | Empty set |
+| `use V in M` | Type of `M` | Union of `M`'s effect and `{State}` |
+| `lazy M` | `Lazy[B]` (`B` is the type of `M`) | Empty set |
+| `handle M with H` | Original expression type | `(effect of M \ handled(H))` unioned with the effects of all clause bodies |
+| `resume k V` | `T` from `k`'s type `Cont(B → T ! ε)` | `ε` |
 
-`handle M with H` の節の本体のエフェクトは、節の中の `resume` のエフェクトを除いて求める。`resume k V` の ε は、そうして求めた、k を束縛した `handle` のエフェクトとする。`resume` のエフェクトは `handle` のエフェクトそのものなので、節の本体のエフェクトに加えても `handle` のエフェクトは変わらず、この求め方は循環しない。
+The effect of each clause body in `handle M with H` is computed excluding the effects of `resume` inside the clause, and `ε` of `resume k V` is set to the resulting effect of the `handle` that bound `k`. Because the effect of `resume` is the `handle`'s own effect, adding it to the clause body's effect would not change the `handle`'s effect, so this computation is non-circular.
 
-計算のエフェクトは、子の計算から順に下から求める。下位 IR で加える計算（後述）は、`case` は各分岐のエフェクトの和集合、`get`・`getback`・`slice` は空集合、`join k(x̄) = M in N` は M と N のエフェクトの和集合、`jump` は空集合とする。求めたエフェクトは、型付け規則で導けるエフェクトのうち最小のもの（C-Sub を使わないもの）であり、定義の本体のエフェクトは宣言したエフェクトに含まれる。含まれないことは、型検査を通ったプログラムでは起きないので、コア IR の検査器（後述）が処理系の不具合として検出する。
+Computation effects are computed bottom-up from child computations. For computations added in lower IR (below), `case` takes the union of its branches' effects, `get`, `getback`, and `slice` have the empty set, `join k(x̄) = M in N` takes the union of `M` and `N`'s effects, and `jump` has the empty set. The computed effect is the smallest derivable effect under the typing rules (without C-Sub), and each definition body's effect is included in its declared effect. Violation of inclusion cannot happen for programs that passed type checking and is caught as an internal error by the core IR checker (below).
 
-### 脱糖
+### Desugaring
 
-Scope の必須判定の入力の本体名と出現番号は、表層の構文に付く識別である（[型検査器](02-05-typechecker.md#scope-の必須判定の入力)）。名前付き引数の出現はソース順に数え、契約位置は別の対応表で読む。コアへの移し替えで引数を契約順へ並べても、この出現番号をコアの節点番号へ付け直さない。関数と実装メソッドの本体名は共通の元定義の列挙で定め、入口の局所位置は辞書を前置した引数列を逆順にした de Bruijn の位置に対応する。検査・射影・拡大の六宣言の確定した範囲の列は、型検査の `call_ranges` からコアの `ValKind::Builtin.ranges`、下位 IR、コード生成へそのまま写す。列が空であることと未確定であることは区別し、脱糖で欠落を Top に補わない。コード生成は列も組み込み参照のキーに含め、検証器は署名の個数・種類・追加条件を照合する。VM と参照実行器は同じ列を組み込みの実行文脈へ渡す。通常の交換の表層 `primName` とコア `prim` も同じ `ranges` を書く。
+Body names and occurrence indices in inputs for mandatory Scope checking are identifiers attached to surface syntax ([Type checker](02-05-typechecker.md#inputs-for-mandatory-scope-checking)). Occurrences of named arguments are numbered in source order, while contract positions are read from a separate mapping table. Even when lowering to core reorders arguments into contract order, these occurrence indices are not renumbered to core node IDs. Body names of functions and implementation methods are determined by the shared original-definition enumeration, and entry local slots correspond to de Bruijn indices of the reversed dictionary-prefixed parameter list. Finalized range sequences of the six check/projection/widening declarations are copied directly from type checking's `call_ranges` to core's `ValKind::Builtin.ranges`, lower IR, and code generation. An empty sequence is kept distinct from an undetermined one, and desugaring never pads missing entries with `Top`. Code generation includes the sequence in the built-in reference key, and the verifier checks signature count, kinds, and additional conditions. Both the VM and the reference interpreter pass the same sequence to the built-in execution context. Ordinary exchange surface `primName` and core `prim` also emit the same `ranges`.
 
-【決定】通常の呼び出しは、型検査の `CallPlan` を使う。呼ぶ式を先に、引数の式をソース順に `let` へ移し、保存した値の参照だけを対応する宣言位置へ置く。表の欠落、個数・挿入の不一致、位置の範囲外・重複・不足、ラベルと契約名の不一致は `InternalError` とする。表がないときにラベルを無視して位置指定として実行しない。部分適用では既存の生成ラムダの本体の内側で対応表を使う。パイプは既存の左辺を先に評価する規則を維持する。理由: 評価順と途中の停止を保ち、対応の検査を実行時へ持ち込まないためである。
+[Decision] Ordinary calls use type checking's `CallPlan`. The callee expression is lowered first and argument expressions in source order into `let` bindings, placing only saved value references at the corresponding declared positions. However, for direct calls to head names used directly without binding (functions, built-in functions, fields, operations, generated predicate functions, and dictionary-taking functions/methods), value-expression arguments (local names, literals, direct negative literals, `()`, nullary constructors, parenthesized forms thereof, and list literals whose elements are all value expressions) are placed directly without binding; only non-value arguments are bound once each via `let` in source order. Because evaluating values has no effects, evaluation order and evaluation count are unchanged. Calls carrying a piped value, calls whose head was evaluated and bound first, and constructor calls bind all arguments ([Core calculus and desugaring](../01-spec/01-12-core-calculus.md#calls)). Missing tables, count or insertion mismatches, out-of-range/duplicate/missing positions, and label-vs-contract-name mismatches produce `InternalError`; when a table is absent, labels are never ignored to fall back to positional execution. Partial applications use the mapping table inside the existing generated lambda's body. Pipes retain the existing rule that evaluates the left-hand side first. Rationale: To preserve evaluation order and mid-evaluation halting without deferring correspondence checks to runtime.
 
-【決定】プレースホルダの引数は、生成ラムダのパラメータへの直接の値参照 `ArgPlan::Direct` と、固定式の計算 `ArgPlan::Evaluate` に分ける。ソース順に並べた計画から、Evaluate だけを `let` で束縛し、Direct はその値を使う。呼ぶ式の評価が必要な場合の束縛は固定式より先に残す。これらの計算はラムダの本体に置き、ラムダを呼ぶたびに一度ずつ評価する。最後に値の参照を宣言位置へ並べ替える。理由: 穴の参照だけの `let x ⇐ return arg` を除き、呼ぶ式と固定式の評価順・回数を保つためである。
+[Decision] Placeholder arguments are split into direct value references to generated lambda parameters (`ArgPlan::Direct`) and fixed-expression computations (`ArgPlan::Evaluate`). From the source-ordered plan, only `Evaluate` entries are bound via `let`, while `Direct` entries use their parameter values directly. Any binding required to evaluate the callee stays ahead of fixed expressions. These computations sit inside the lambda body and run once per invocation of the lambda. Finally, value references are reordered into declared parameter positions. Rationale: To eliminate trivial `let x ⇐ return arg` hole rebindings while preserving evaluation order and count of the callee and fixed expressions.
 
-【決定】StringBuilder・ListBuilder・BytesBuilderの専用宣言は`BuilderLet { id, kind, body }`、操作は`BuilderOp { id, kind, op, args }`へ移す。`BuilderId`は通常の`VarId`と別の番号とし、解決済みの構築器からの対応を保持する。`BuilderKind`はString・List(Ty)・Bytesの三種類とする。通常引数だけをソース順に一度ずつletへ束縛し、その後に専用操作を行う。下位IRにも同じ専用構成子を写し、joinの通常引数へ構築器を変換しない。コア検査器は専用文脈で種類・使用範囲・通常引数と結果の型を検査する。lambda・lazy・節では外側の専用文脈を隠し、handle本体は同じ文脈を使う。理由: 通常値への持ち出しを防ぎ、専用バッファと保存継続の保持を通常Referenceと区別するためである。
+[Decision] Dedicated declarations of `StringBuilder`, `ListBuilder`, and `BytesBuilder` lower to `BuilderLet { id, kind, body }`, and their operations lower to `BuilderOp { id, kind, op, args }`. `BuilderId` is numbered separately from ordinary `VarId` and tracks the mapping from resolved builders. `BuilderKind` has three variants: `String`, `List(Ty)`, and `Bytes`. Only ordinary arguments are bound once each via `let` in source order before performing the dedicated operation. Lower IR preserves the same dedicated constructors and does not convert builders into ordinary `join` parameters. The core checker checks kind, scope of use, and ordinary argument and result types in a dedicated context; lambdas, `lazy`, and clauses hide the outer dedicated context, while `handle` bodies share it. Rationale: To prevent escaping into ordinary values and distinguish dedicated buffers and saved-continuation retention from ordinary `Reference` values.
 
-【決定】接尾辞付きの数のリテラルは、「リテラルの値」の表に記録した幅ごとの定数の `return` に移す。符号付きリテラルへの直接の負号も、型検査で符号込みの範囲を確認した定数へ移す。括弧を挟む負号と一般の式の負号は、型に対応する組み込みの関数の呼び出しとする。
+[Decision] Suffixed numeric literals lower to `return` of per-width constants recorded in the "Literal values" table. Direct unary minus on signed literals likewise lowers to constants whose signed range was checked during type checking. Negation across parentheses or on general expressions lowers to calls to the corresponding built-in function for that type.
 
-新しい六種の整数と `Float32` の算術・順序比較・補間は、型ごとの組み込みの表の項目を呼ぶ。二項演算の両辺の幅は型検査済みであり、脱糖で暗黙の変換を加えない。`=`・`<>` は新しい数にも型引数付きの `eq[T]`・`ne[T]` を使う。コード生成は、新しい七種の算術と順序比較に通常の組み込み呼び出しを、等値比較に既存の `EQV` を選ぶ（[バイトコードとコード生成](02-07-bytecode.md)の「演算子の移し方」）。理由: 旧型の専用命令を保ち、新しい幅の演算を既存の呼び出しの仕組みで実行するためである。
+Arithmetic, ordering comparisons, and interpolation for the six new integer types and `Float32` call per-type entries in the built-in table. Operand widths of binary operations are already checked by type checking, and desugaring inserts no implicit conversions. `=` and `<>` use type-argumented `eq[T]` and `ne[T]` for the new numeric types as well. Code generation selects ordinary built-in calls for arithmetic and ordering comparisons on the seven new types and the existing `EQV` instruction for equality comparisons ("Translating operators" in [Bytecode and code generation](02-07-bytecode.md)). Rationale: To preserve dedicated instructions for legacy types while executing new-width operations through the existing call mechanism.
 
-【方針】脱糖は、[コア計算と脱糖](../01-spec/01-12-core-calculus.md)の「表層からの脱糖」の表と「初回リリース版の拡張」の規則を、構文ごとに一つの Rust の関数として実装する。`[T̄; Ē]`、`⊕_T`、`str_T` の T は、型検査の「型の引数」「演算子の型」「補間の型」の表から読む（[型検査器](02-05-typechecker.md)）。
+[Provisional] Desugaring implements the "Desugaring from the surface language" table and "First-release extensions" rules of [Core calculus and desugaring](../01-spec/01-12-core-calculus.md) as one Rust function per construct. The `T` of `[T̄; Ē]`, `⊕_T`, and `str_T` is read from type checking's "Type arguments", "Operator types", and "Interpolation types" tables ([Type checker](02-05-typechecker.md)).
 
-- パイプとプレースホルダは、[構文](../01-spec/01-02-syntax.md)の展開の規則をこの工程で適用してから移す。パイプの右辺が括弧の式なら規則 2 で `(e)(x)` と展開し、規則 1 のプレースホルダの有無は右辺の呼び出しの直接の引数だけで判定する。
-- 型の表の型変数は、型検査器が置き換えてある（[型検査器](02-05-typechecker.md)の「出力」）。
-- 脱糖は、型検査を通ったすべてのプログラムについて成功しなければならない。表を引いて結果がないなど、脱糖を続けられないときは、処理系の不具合として報告する（[パイプライン](02-01-pipeline.md)）。
+- Pipes and placeholders are lowered after applying the expansion rules of [Syntax](../01-spec/01-02-syntax.md) in this stage. When the right-hand side of a pipe is a parenthesized expression, Rule 2 expands it to `(e)(x)`, and presence of placeholders for Rule 1 is tested only on direct arguments of the right-hand side call.
+- Type variables in the type tables have already been substituted by the type checker ("Output" in [Type checker](02-05-typechecker.md)).
+- Desugaring must succeed for every program that passed type checking. If desugaring cannot proceed—such as a missing table entry—it is reported as an internal error ([Pipeline](02-01-pipeline.md)).
 
-【方針】初回リリース版の機能は、[コア計算と脱糖](../01-spec/01-12-core-calculus.md)の各節の規則で移す。処理系の側で決めることは、次のとおりである。
+[Provisional] First-release features are lowered according to the corresponding sections of [Core calculus and desugaring](../01-spec/01-12-core-calculus.md). Decisions made on the language implementation side are as follows:
 
-| 機能 | 脱糖の方法 |
+| Feature | Desugaring method |
 |---|---|
-| モジュール | すべてのモジュールの定義を一つの Σ に、型の宣言とエフェクトの宣言をそれぞれ一つの集まりにまとめる。定義は束縛の番号で指し、実装は実装の宣言のノード番号で指す |
-| レコード | 構成子が一つの代数的データ型に移す。構築は、フィールドの式を書いた順に評価してから、宣言の順に並べて構成子に渡す。更新は `match` で分解して作り直す。フィールドを取り出す関数は、レコードの宣言ごとに Σ に定義を作る |
-| 文字列補間 | 全部の `${e}` を評価してから、`String` でない式だけを `str_T` で文字列にし、空でない断片と合わせて左から `+_String` で連結する（01-12「文字列補間」） |
-| リストの展開 | 同章の「リストの展開」の規則で、要素の束縛と `concat_T` の呼び出しに移す。`concat_T` の T は、型検査が決めたリストリテラルの要素の型である |
-| 定数 | 前述の定義 `const k : A = M` と、参照 `k` に移す |
-| 型クラス | 後述の「辞書の引数」 |
-| `try` | 裸と明示の `or return` は、同章の表のとおり `match` と `escape` に移す。`Result` か `Option` かと、`escape` に渡す構成子の型引数（U と E）は、型検査の「`try` の種類」の表から読む。Die の脱糖は、後述の「内部の終了報告」に従う |
-| `return` | 末尾位置にあるかどうかを判定し、末尾位置にあるものは ⟦e⟧ に、ないものは `let x ⇐ ⟦e⟧ in escape x` に移す。末尾位置は[評価意味論](../01-spec/01-08-evaluation.md)の「末尾呼び出し」の定め方に従い、脱糖の関数が「末尾位置か」を引数として受け渡して判定する。`with` と `lazy` のブロック、`handle` の本体と節の中は末尾位置でない |
-| `with` | 束縛を並べた順に、`let` と `use` の入れ子に移す |
-| `lazy` | `lazy ⟦B⟧` に移す |
-| エフェクトの操作 | 利用者の操作の呼び出しは `op[T̄]` の適用に、組み込みの操作の呼び出しは `b[T̄; Ē]` の適用に移す。組み込みの操作の束縛から b の項目への対応は、名前解決の組み込みの操作の表から読む（[名前解決とモジュール読込](02-04-resolver.md)の「束縛と表」）。`handle` の節に書いた組み込みの操作も、同じ対応で組み込みの関数に結び付ける（[バイトコードとコード生成](02-07-bytecode.md)の「コンパイル済みプログラム」の操作の表） |
-| `handle` | `handle ⟦B⟧ with H` に移す。節 `case op(x̄) -> N` は `op(x̄) k ⇒ ⟦N⟧`（k は新しい変数）に、節の中の `resume(v)` は `let x ⇐ ⟦v⟧ in resume k x` に移す。`handle` のノードに、型検査の「ハンドラの節」の表の、節ごとの末尾で再開する節かどうかと handled(H) を写す |
-| 束縛の文 | `bind` と `shadow` を区別せず、同章の表の束縛の文の規則でコア計算の `let` に移す。左辺がパターンなら、同章の表のとおり 1 行の `match` に移す。`bind` と `shadow` のどちらで書いたかは、名前解決の検査（[名前解決とモジュール読込](02-04-resolver.md)）にだけ使う |
-| 表層の `match` | 後述の「パターンの拡張」 |
+| Modules | Merge definitions of all modules into a single `Σ`, and merge type declarations and effect declarations each into a single collection; definitions are referenced by binding ID and implementations by implementation-declaration node ID |
+| Records | Lower to a single-constructor algebraic data type; construction evaluates field expressions in written order and passes them to the constructor in declaration order; update destructures and reconstructs via `match`; field-accessor functions are generated as definitions in `Σ` per record declaration |
+| String interpolation | Evaluate all `${e}` expressions first, convert only non-`String` expressions via `str_T`, and concatenate left-to-right with non-empty fragments via `+_String` (01-12 "String interpolation") |
+| List spread | Lower to element bindings and `concat_T` calls per "List spread" in that chapter, where `T` of `concat_T` is the list literal's element type determined by type checking |
+| Constants | Lower to definition `const k : A = M` and reference `k` above |
+| Type classes | "Dictionary arguments" below |
+| `try` | Bare `try` and explicit `or return` lower to `match` and `escape` per the table in that chapter, reading `Result` vs `Option` and constructor type arguments (`U` and `E`) passed to `escape` from type checking's "`try` kinds" table; `Die` desugaring follows "Internal exit reporting" below |
+| `return` | Determine whether in tail position, lowering to `⟦e⟧` if in tail position and `let x ⇐ ⟦e⟧ in escape x` otherwise; tail position follows "Tail calls" in [Evaluation semantics](../01-spec/01-08-evaluation.md), tracked by passing a tail-position flag through desugaring functions; `with` and `lazy` blocks and `handle` bodies and clauses are not in tail position |
+| `with` | Lower to nested `let` and `use` in the order bindings are listed |
+| `lazy` | Lower to `lazy ⟦B⟧` |
+| Effect operations | Lower user operation calls to applications of `op[T̄]` and built-in operation calls to applications of `b[T̄; Ē]`, reading the mapping from built-in operation bindings to `b` entries from name resolution's built-in operation table ("Bindings and tables" in [Name resolution and module loading](02-04-resolver.md)); built-in operations named in `handle` clauses are linked to built-in functions by the same mapping (operation table in "Compiled program" in [Bytecode and code generation](02-07-bytecode.md)) |
+| `handle` | Lower to `handle ⟦B⟧ with H`; clause `case op(x̄) -> N` lowers to `op(x̄) k ⇒ ⟦N⟧` (with fresh `k`), and `resume(v)` inside a clause lowers to `let x ⇐ ⟦v⟧ in resume k x`; copy whether each clause is a tail-resumptive clause and `handled(H)` from type checking's "Handler clauses" table onto the `handle` node |
+| Binding statements | Lower both `bind` and `shadow` without distinction to core calculus `let` per the binding-statement rule in that chapter's table (or a 1-row `match` if the left-hand side is a pattern); whether `bind` or `shadow` was written is used only during name resolution checks ([Name resolution and module loading](02-04-resolver.md)) |
+| Surface `match` | "Pattern extensions" below |
 
-【方針】脱糖した結果は、`let` の右側が入れ子になった形（`let x ⇐ (let y ⇐ M in N) in P`）を含みうる。脱糖の段はこの形をそのまま残し、コード生成が入れ子の形を扱う（[バイトコードとコード生成](02-07-bytecode.md)）。この形を平らにする変換は、[コア計算と脱糖](../01-spec/01-12-core-calculus.md)の結合則の向き（左辺から右辺）に当たるが、初回リリース版では行わない（後述の「最適化」）。
+[Provisional] Desugaring output can contain nested right-hand sides of `let` (`let x ⇐ (let y ⇐ M in N) in P`). The desugaring stage leaves this form intact, and code generation handles nested forms ([Bytecode and code generation](02-07-bytecode.md)). Flattening this form corresponds to the left-to-right direction of the associativity law in [Core calculus and desugaring](../01-spec/01-12-core-calculus.md), which is not performed in the first release ("Optimizations" below).
 
-【決定】ラムダ・定義・操作は利用者の `param_names` を静的な注釈として保持し、局所変数の診断用の名前とは分ける。辞書と継続の内部引数を利用者の契約へ混ぜない。通常呼び出し・操作・メソッドは呼ぶ式とソース順の引数を保存してから、値の参照を宣言順に配置する。パイプの左辺はその保存列より先に評価し、必要な安全点を越えて保持する。穴のある呼び出しでは保存列全体を生成ラムダの内側へ置く。
+[Decision] Lambdas, definitions, and operations retain user `param_names` as static annotations separate from diagnostic names of local variables; internal dictionary and continuation parameters are never mixed into user contracts. Ordinary calls, operations, and methods save the callee and source-ordered arguments before placing value references in declaration order. Pipe left-hand sides are evaluated before that saved sequence and kept alive across required safepoints. Calls with holes place the entire saved sequence inside the generated lambda.
 
-型制約前の Scope の記録と、本体の後の区間警告は脱糖の入力を作り直さない。脱糖が読むのは必須の受理を終えた型と確定した範囲の列であり、警告候補や区間解析の停止から列を補完しない。
+Pre-constraint Scope records and post-body interval warnings do not rebuild desugaring inputs. Desugaring reads only types and finalized range sequences that passed mandatory acceptance, never filling sequences from warning candidates or interval-analysis stops.
 
-### 書式化の内部頭
+[Decision] Open range sequences are preserved in IR under binders of definitions, operations, methods, and clauses carrying range kind lists. Direct calls and function values inherit type checking's instantiation sequences, and captured range variables are copied into closure environments. Lowering into closed expression tables and hidden range values is performed by code generation ([Virtual machine](02-08-vm.md#runtime-scope-arguments)).
 
-【決定】書式付きの文字列補間の書式化（formatting）には、内部の直接の組み込み頭 `%Format.<基本型名>` を用意する。対象は `Integer`・`Integer8`・`Integer16`・`Integer32`・`Byte`・`UnsignedInteger16`・`UnsignedInteger32`・`UnsignedInteger64`・`Float`・`Float32`・`Decimal`・`String`・`Character`・`Boolean` の14型であり、種類ごとに頭を増やさない。各頭は純粋で、次の固定シグネチャを持つ。ソースから呼べる可変書式の API は設けない。Rust の型付きの本体だけは引数をタプルにまとめ、宣言マクロが言語側の8引数を順に検査して取り出す。
+[Decision] `Refinement.check` constructs an `outer_only` check plan from the target type before erasure and stores the plan and hidden values in IR's `ValKind::RefineCheck`. The target type uses the type with sibling-argument values already substituted by type checking. Only outer locals read by the plan are captured as hidden values; sibling `ArgSlot`s are not captured. Argument expressions and check inputs are evaluated once each in written order, and both checking and capturing of check functions occur at that expression's position. Ordinary calls, function values, partial applications, and pipes all pass the same plan to code generation and the reference interpreter. Targets with no outer refinement desugar to an ordinary function wrapping the same input in `Ok`. External-result plans are saved during external-declaration verification and are never reconstructed from refinement-erased lower IR.
+
+### Internal formatting heads
+
+[Decision] Formatted string interpolation uses internal direct built-in heads `%Format.<basic-type-name>` for the 14 types `Integer`, `Integer8`, `Integer16`, `Integer32`, `Byte`, `UnsignedInteger16`, `UnsignedInteger32`, `UnsignedInteger64`, `Float`, `Float32`, `Decimal`, `String`, `Character`, and `Boolean`, without adding heads per format kind. Each head is pure with the fixed signature below; no source-callable variable-format API is provided. Only the typed Rust body packs arguments into a tuple, while a declarative macro checks and extracts the 8 language arguments in order.
 
 ```text
 function(value: T, kind: Integer, align: Integer, sign: Integer,
          alternate: Boolean, zero: Boolean, width: Integer, precision: Integer) -> String
 ```
 
-T は頭の基本型に固定し、型パラメータにはしない。
+`T` is fixed to the head's basic type rather than a type parameter.
 
-【決定】定数引数の順は `kind`・`align`・`sign`・`alternate`・`zero`・`width`・`precision` とする。種類は省略0・d1・b2・o3・x4・X5・f6・s7・c8、寄せは省略0・左1・右2・中央3、符号は省略0・+1、幅の省略は0、精度の省略は−1である。精度の省略は型別の既定値へ早期に置き換えず、書式化本体が解釈する。不正な符号化・組み合わせ・型との不適合は、実行中なら `Stop::Internal` とする。理由: 静的に検査した書式を固定引数で受け渡し、生の書式文字列を実行時に再解析しないためである。
+[Decision] Constant arguments are ordered `kind`, `align`, `sign`, `alternate`, `zero`, `width`, `precision`. Kind is omitted=0, `d`=1, `b`=2, `o`=3, `x`=4, `X`=5, `f`=6, `s`=7, `c`=8; alignment is omitted=0, left=1, right=2, center=3; sign is omitted=0, `+`=1; omitted width is 0; omitted precision is −1. Omitted precision is not replaced early with per-type defaults and is interpreted by the formatting body. Invalid encodings, combinations, or type mismatches yield `Stop::Internal` at runtime. Rationale: To pass statically checked formats as fixed arguments without re-parsing raw format strings at runtime.
 
-【決定】値の書式化と表示の幅は、実行器や言語の値に依存しない `base::format` と `base::display_width` で計算する。`FormatSpec::decode` は固定定数の妥当性を検査し、`prepare` は型との適合と数字列・符号・接頭辞・空白と零の個数・出力バイト数を求める。数字列は上限付きのスタック領域に作り、元の String と埋め文字の不変領域を借りる。組み込みは全長の論理上限を検査し、`alloc_str_parts` が共通のヒープの予算検査を済ませてから一度だけ写す。幅に比例する一時文字列は確保しない。
+[Decision] Value formatting and display width are computed in `base::format` and `base::display_width`, independent of the executor and language values. `FormatSpec::decode` validates the fixed constants, and `prepare` checks type compatibility and computes digit strings, signs, prefixes, space/zero counts, and output byte length. Digit strings are built in a bounded stack buffer, borrowing immutable slices of the original `String` and fill characters. Built-ins check the logical length limit, and `alloc_str_parts` runs the shared heap budget check before copying once; no temporary string proportional to width is allocated.
 
-【決定】補間内の全式を左から各一度評価した後に、書式付きの値を型別の内部頭で書式化する。値の型は型検査の `interp_types` から取り、値と解析済み書式から作る七定数を渡す。書式付きの String も書式化の対象とする。書式なしの String はそのまま使い、それ以外は従来の変換を使う。全変換を終えてから本文の断片と左から連結する。定数評価も同じ書式化本体を使う。
+[Decision] After evaluating all expressions in an interpolation once each from left to right, formatted values are formatted via their per-type internal heads. Value types come from type checking's `interp_types`, passing the value and seven constants built from the parsed format. Formatted `String` values are formatted as well; unformatted `String` values are used directly, and all others use legacy conversion. After all conversions finish, fragments are concatenated left-to-right. Constant evaluation uses the same formatting body.
 
-### 辞書の引数
+### Dictionary arguments
 
-【決定】型クラスの制約は、[コア計算と脱糖](../01-spec/01-12-core-calculus.md)の「型クラス」と同じく、実装の辞書を引数として渡す形に移す。型ごとに関数を複製すること（単相化）はしない。どの辞書を渡すかは、型検査が制約ごとに記録した「辞書の解決」の表に従う（[型検査器](02-05-typechecker.md)の「型クラスの制約の解決」）。
+[Decision] Type class constraints are lowered to passing implementation dictionaries as arguments, as in "Type classes" in [Core calculus and desugaring](../01-spec/01-12-core-calculus.md), without duplicating functions per type (monomorphization). Which dictionary to pass follows the "Dictionary resolution" table recorded per constraint by type checking ("Resolving type class constraints" in [Type checker](02-05-typechecker.md)).
 
-【方針】脱糖は、次のように辞書を扱う。
+[Provisional] Desugaring handles dictionaries as follows:
 
-- 型クラスの制約を持つトップレベルの関数・メソッドの定義と操作の節は、宣言した制約の順に `Dict[Cl, α]` 型の辞書の引数を、値の引数の前に持つ。組み込みの制約（`equality`・`key`）は辞書の引数を持たない。
-- 実装の宣言は、実装の定義 `impl I[β̄](d̄ : …) : Dict[Cl, τ] = { S̄ = Ū; m̄ = D̄ }` に移す。d̄ は実装の型パラメータの制約ごとの辞書の引数、D̄ は各メソッドの定義、Ū は上位の型クラスの辞書である。
-- 辞書の求め方は、次のように値に移す。実装 I の求め方は、I の型パラメータに与える型 T̄ と、子の求め方を移した値 V̄ から `I[T̄](V̄)` を作る。受け取った辞書の求め方は、その制約の辞書の引数の変数に、道筋の型クラスの数だけ `↑` を重ねる（`d↑Monoid↑Semigroup`）。
-- 制約を持つ関数・操作の呼び出しは、求めた辞書を値の引数の前に並べて渡す。メソッドの呼び出し `Cl.m(n1: e1, …, nn: en)` は `V.m[S̄; Ē](Ū, x1, …, xn)` に、値として使った `Cl.m` と、呼ばずに値として使った制約を持つ関数・操作は、辞書を渡すラムダに移す（同章の表）。
+- Top-level function/method definitions and operation clauses with type class constraints take dictionary parameters of type `Dict[Cl, α]` ahead of value parameters, in declaration order of constraints. Built-in constraints (`equality`, `key`) take no dictionary parameters.
+- Implementation declarations lower to implementation definitions `impl I[β̄](d̄ : …) : Dict[Cl, τ] = { S̄ = Ū; m̄ = D̄ }`, where `d̄` are dictionary parameters for the implementation's type-parameter constraints, `D̄` are method definitions, and `Ū` are superclass dictionaries.
+- Dictionary constructions lower to values as follows: an implementation `I` builds `I[T̄](V̄)` from the types `T̄` given to `I`'s type parameters and lowered child values `V̄`; a received dictionary stacks `↑` on that constraint's dictionary parameter variable for each superclass along the path (`d↑Monoid↑Semigroup`).
+- Calls to constrained functions or operations pass constructed dictionaries ahead of value arguments. Method calls `Cl.m(n1: e1, …, nn: en)` lower to `V.m[S̄; Ē](Ū, x1, …, xn)`, and `Cl.m` used as a value as well as constrained functions/operations used as values without calling them lower to dictionary-passing lambdas (table in that chapter).
 
-二引数の型構成子も同じ辞書の規則を使う。例えば `[F[_, _]: Trait.Monad2, X]` を持つ関数は、`Dict[Monad2, F]` を値引数より先に受け取る。`Trait.Functor2.map` に使う辞書は `d↑Applicative2↑Functor2` であり、メソッドを値として束縛する場合はこの射影を行うラムダが `d` を捕える。対象が `Result` なら通常の実装の辞書を渡し、新しいVM命令や実行時の型クラス検索は使わない。
+Two-parameter type constructors follow the same dictionary rules. For example, a function with `[F[_, _]: Trait.Monad2, X]` receives `Dict[Monad2, F]` ahead of value arguments. The dictionary for `Trait.Functor2.map` is `d↑Applicative2↑Functor2`, and when binding a method as a value the lambda performing this projection captures `d`. When the target is `Result`, the ordinary implementation dictionary is passed, using neither new VM instructions nor runtime type class lookup.
 
-【決定】操作の節は、宣言順の `dict_params`、値引数、継続を分けて保持する。節の辞書の根拠は、その節に束縛した変数へ写す。独立したコアIR検査は、宣言から辞書の数・順序・クラスと対象の剛な型を再計算し、所属する節の範囲を確認する。低位IRも同じ束縛を保持する。操作の引数数は辞書数と値引数数の和であり、公開の契約名には辞書を含めない。
+[Decision] Operation clauses keep declaration-ordered `dict_params`, value parameters, and continuation separate. Dictionary evidence in a clause lowers to the variables bound on that clause. The standalone core IR checker recomputes dictionary counts, order, classes, and rigid target types from declarations and checks clause scoping. Lower IR preserves the same bindings. Operation arity is the sum of dictionary count and value-parameter count, and public contract names exclude dictionaries.
 
-【方針】実行時の辞書は、実装の番号と、その実装の型パラメータの制約の辞書の並びの組で表す。型パラメータの制約を持たない実装の辞書は、定数として一度だけ作る（[バイトコードとコード生成](02-07-bytecode.md)）。型の引数 T̄ は、実行時の辞書に含めない。
+[Provisional] Runtime dictionaries are represented as pairs of an implementation index and a sequence of dictionaries for that implementation's type-parameter constraints. Dictionaries of implementations with no type-parameter constraints are created once as constants ([Bytecode and code generation](02-07-bytecode.md)). Type arguments `T̄` are not stored in runtime dictionaries.
 
-### パターンの拡張
+### Pattern extensions
 
-【決定】コア IR の `match` は、[コア計算と脱糖](../01-spec/01-12-core-calculus.md)の `match`（選択肢とガードを持つ分岐、範囲とリストのパターン）と同じ形にする。コンマで並べた選択肢は、脱糖の段で、同じ分岐を指す別々の行にする。ガード、範囲、リストのパターンは、コア IR の `match` に含め、判定の木への変換で扱う。拡張したパターンの意味は同章の `match` の実行の規則で定め、処理系の結果はそれと一致しなければならない。理由: 分岐の番号で行をまとめると、コア計算の分岐の選択肢の並びと一対一に対応するので、脱糖の差分テストでコア IR の `match` をコア計算の `match` に直接写せる。
+[Decision] Core IR `match` has the same shape as `match` in [Core calculus and desugaring](../01-spec/01-12-core-calculus.md) (branches with alternatives and guards, range patterns, and list patterns). Comma-separated alternatives become separate rows pointing to the same branch during desugaring. Guards, ranges, and list patterns are included in core IR `match` and handled during lowering to decision trees. The semantics of extended patterns is defined by the `match` execution rules in that chapter, and language implementation results must agree with them. Rationale: Grouping rows by branch index gives a one-to-one correspondence with core calculus branch alternative lists, allowing differential testing of desugaring to map core IR `match` directly to core calculus `match`.
 
-【方針】コア IR の `match V { 行の並び; 分岐の並び }` は、次のものを持つ。
+[Provisional] Core IR `match V { rows; branches }` holds:
 
-- 分岐: 束縛する変数の並び（表層の分岐のパターンが束縛する変数を、パターンの中で左から現れる順に並べたもの）、任意のガード（計算）、本体（計算）。本体は分岐ごとに一度だけ作る。
-- 行: パターンと、分岐の番号。表層の分岐の選択肢ごとに一つの行を、元の順に作る。同じ分岐の行のパターンは、その分岐の変数を束縛する。
+- Branches: list of bound variables (variables bound by the surface branch's pattern in left-to-right appearance order), an optional guard (computation), and a body (computation). Each branch body is built once.
+- Rows: a pattern and a branch index. One row is created per surface branch alternative in original order; patterns of rows sharing a branch bind that branch's variables.
 
-同じ分岐の番号を持つ行の並びが、コア計算の分岐の選択肢の並びに当たる。分岐の変数の並べ方は、コア計算（最初の選択肢が束縛する順）と違ってよい。行の束縛と分岐の変数は変数の識別子で対応するので、並べ方は意味に影響しない。
+The sequence of rows sharing a branch index corresponds to a core calculus branch's alternative list. Branch variable order may differ from the core calculus (order bound by the first alternative); because row bindings and branch variables correspond by variable identifier, ordering does not affect semantics.
 
-`match` の値は、行を順に調べ、パターンに照合し、分岐にガードがなければ、またはガードが `true` なら、その分岐の本体を実行した結果である。ガードが `false` のときは、同じ分岐の残りの行を飛ばして、次の分岐の行から調べ続ける（[代数的データ型とパターンマッチ](../01-spec/01-05-data-types.md)の「パターンの拡張（初回リリース版）」）。参照インタプリタは、この手順で `match` を実行する。
+The value of `match` is the result of inspecting rows in order, matching the pattern, and—when the branch has no guard or the guard evaluates to `true`—executing that branch's body. When a guard evaluates to `false`, remaining rows of the same branch are skipped and inspection continues at the next branch's rows ("Pattern extensions (first release)" in [Algebraic data types and pattern matching](../01-spec/01-05-data-types.md)). The reference interpreter executes `match` by this procedure.
 
-表層の `match` の分岐のパターンは、構成子の型名の修飾を除き、`-n` の形の整数リテラルを負の定数にし、レコードのパターンを宣言の順の構成子のパターン（書かないフィールドは `_`）にして移す。
+Surface `match` branch patterns are lowered by stripping type-name qualifiers from constructors, converting `-n` integer literals to negative constants, and turning record patterns into declaration-ordered constructor patterns (filling omitted fields with `_`).
 
-### 内部の終了報告
+### Internal exit reporting
 
-【決定】コア IR と下位 IR の `App` は、言語の引数とは別に `exit_report: Option<ExitReportArgs>` を持つ。`ExitReportArgs` は原因の String の値と、任意の説明の String の値を保持する。通常の呼び出しは `None` とする。値の木は Box で保持し、App の付加情報による計算ノードの大きさの増加を抑える。
+[Decision] `App` in core IR and lower IR carries `exit_report: Option<ExitReportArgs>` separately from language arguments. `ExitReportArgs` holds a cause `String` value and an optional description `String` value. Ordinary calls use `None`. Value trees are held in `Box` to keep computation node size growth down.
 
-【決定】報告を付けられるのは、標準の組み込みの識別番号で指した `Process.exit` に、辞書なし・整数の定数 1 を一引数として渡す呼び出しだけである。検査器は報告値も通常の値として検査し、String の型と有効範囲を確認する。下位 IR への変換は原因・説明にも通常の値の変換を適用し、変数の番号を保つ。理由: 報告の情報を言語の操作の引数に加えず、型と束縛を後の段まで保つためである。
+[Decision] Reports can be attached only to calls to `Process.exit` identified by standard built-in ID with no dictionaries and a single integer constant argument `1`. The checker validates report values as ordinary values, checking `String` type and scope. Lowering to lower IR applies ordinary value lowering to cause and description while preserving variable IDs. Rationale: To keep report metadata out of language operation arguments while preserving types and bindings through later stages.
 
-【決定】型検査済みの Die は、入力を一つの `let` に束縛して `Result` または `Option` の二分岐へ移す。成功側は中身を返す。失敗側は、指定された説明を一つの `let` に束縛し、次に原因を一つの `let` に束縛して、報告付きの `Process.exit[T](1)` を呼ぶ。T は `try` の成功時の型であり、囲む関数の戻り値の型へ制約を加えない。理由: 成功時に説明と表示を評価せず、失敗時の説明・表示・終了の順序と各計算の一回性を保つためである。
+[Decision] Type-checked `Die` binds its input in one `let` and lowers to a two-branch `Result` or `Option` match. The success branch returns the payload. The failure branch binds any specified description in one `let`, then binds the cause in one `let`, and calls report-bearing `Process.exit[T](1)`. `T` is the success type of `try` and imposes no constraint on the enclosing function's return type. Rationale: To avoid evaluating description and display on success while preserving description, display, and exit order and single evaluation on failure.
 
-`Result` の原因は、型検査の `TryActionInfo::Die` に確定した辞書を既存の辞書変換で移し、標準の `Trait.Show.show` のメソッド呼び出しで求める。脱糖で制約や辞書の解決をやり直さない。`Option.None` の原因は `expected a value, got Option.None` の String 定数とし、辞書を要求しない。説明を指定しない場合と、空文字列を指定した場合を報告値でも区別する。終了操作の束縛は同じ確定表から読み、名前解決の組み込み操作の対応で組み込みの参照へ移す。
+The `Result` cause is computed by lowering the dictionary finalized in type checking's `TryActionInfo::Die` via ordinary dictionary lowering and invoking standard `Trait.Show.show` as a method call, without re-solving constraints or dictionaries during desugaring. The `Option.None` cause is the `String` constant `expected a value, got Option.None` and requires no dictionary. Omitted description and empty-string description remain distinguished in report values. The exit operation's binding is read from the same finalized table and lowered to a built-in reference via name resolution's built-in operation mapping.
 
-Die は本番の parser から型検査・脱糖・コア IR の検査・実行・corpus 11 の交換出力へ接続している。
+`Die` is wired from the production parser through type checking, desugaring, core IR checking, execution, and corpus 11 exchange export.
 
-参照インタプリタと VM の報告付き呼び出しは、既定の終了へ進む呼び出しだけで原因と説明を所有し、ハンドラが処理した呼び出しの情報を後の終了へ残さない。VM の要求と応答の方式では、所有した報告を `RequestId` の要求に保持する（[仮想機械](02-08-vm.md)の「IO の命令」「参照インタプリタ」）。交換するコアからは内部報告の付加情報を除き、説明・表示の計算と exit の公開の引数を保持する（[形式意味論と検証](../07-quality/07-04-formal-semantics.md)の「道具と置き場所」）。
+Report-bearing calls in the reference interpreter and VM take ownership of cause and description only on calls proceeding to default exit, never retaining information from handler-intercepted calls for later exits. In the VM's request-and-response mode, the owned report is attached to the `RequestId` request ("IO instructions" and "Reference interpreter" in [Virtual machine](02-08-vm.md)). Exchanged core omits internal-report metadata while preserving description/display computations and the public `exit` argument ("Tools and locations" in [Formal semantics and verification](../07-quality/07-04-formal-semantics.md)).
 
-### コア IR の検査器
+### Core IR checker
 
-【方針】コア IR に[コア計算と脱糖](../01-spec/01-12-core-calculus.md)の型付け規則で型が付くかを調べる検査器を作る。検査器は処理系のテストで使い、脱糖の結果に型が付かなければ処理系の不具合とする。これは、同章の「確かめる性質」の 1（脱糖の型の保存）を、テストで反例を探す手段になる（[処理系のテスト戦略](../07-quality/07-03-compiler-testing.md)）。
+[Provisional] A checker verifies whether core IR is well-typed under the typing rules of [Core calculus and desugaring](../01-spec/01-12-core-calculus.md). It is used in language implementation tests, reporting any ill-typed desugaring output as an internal error; this provides a test-based means of finding counterexamples to property 1 (type preservation of desugaring) in "Properties to verify" of that chapter ([Compiler testing strategy](../07-quality/07-03-compiler-testing.md)).
 
-【決定】操作の節でも共通の署名の具体化処理を使う。範囲変数を持つ組み込みの操作では、保護本体の効果に行変数がなく同名の閉じた原子がちょうど一つならその範囲、複数・同名なし・行変数あり・Top なら Top を選ぶ。範囲変数を持たない操作と利用者の操作では Top を使う。最上位の対象引数だけを具体化し、結果型に範囲変数を認めない。この具体化に加えて、型引数の数・種類・組み込みの制約、エフェクト引数の数、NoFail、具体化後の型に含まれる各エフェクト集合の失敗型が高々一つであることを再検査する。
+[Decision] Operation clauses also use the shared signature instantiation procedure. For built-in operations with range variables, if the protected body's effect has no row variable and contains exactly one closed same-named atom, that range is chosen; if multiple, none, row variable present, or `Top`, `Top` is chosen. Operations without range variables and user operations use `Top`. Only top-level target arguments are instantiated, and range variables are disallowed in the result type. Alongside instantiation, the checker re-verifies type-argument counts, kinds, built-in constraints, effect-argument counts, `NoFail`, and that every effect set in the instantiated type has at most one failure type.
 
-【決定】型の照合では、Fail のエラー型の中を含むすべての関数型について、契約名の個数が引数型の個数と一致し、契約名が重複しないことを検査する。型の両側に同じ不正な契約名があっても受理しない。理由: 関数型の整形式性は、エフェクトが持つ Fail のエラー型にも再帰的に要求されるためである。
+[Decision] Type matching verifies for every function type—including inside `Fail` error types—that contract-name count matches parameter-type count and contract names are duplicate-free. Identical malformed contract names on both sides are rejected. Rationale: Function-type well-formedness is required recursively inside `Fail` error types carried by effects as well.
 
-【決定】`ir::check` は C-Sub・C-Eff と `Ty.Le` に対応する包含を `EffectSet::covers` で検査する。名前の一致の後で一原子の範囲の被覆を検査し、Fail と行は構造の所属を求める。C-Handle・C-Handle-Fail の保護本体、lazy・guard・定数の純粋要求には `is_subset` を使う。コアの節の計算と Fail の Rest から上限への拡大は C-Sub として被覆で検査する。表層の検査器がハンドラの節を構造で推論することとは区別する。型の引数・戻り値・添字・メソッド宣言の契約は構造で照合し、相互被覆で型の等号を認めない。
+[Decision] `ir::check` checks inclusion corresponding to C-Sub, C-Eff, and `Ty.Le` using `EffectSet::covers`, testing single-atom range covering after name match while requiring structural membership for `Fail` and rows. Protected bodies of C-Handle/C-Handle-Fail and purity requirements of `lazy`, guards, and constants use `is_subset`. Widening of core clause computations and `Fail` `Rest` to the upper bound is checked via covering as C-Sub, distinct from surface checking's structural inference for handler clauses. Type arguments, return types, indices, and method-declaration contracts are matched structurally without accepting mutual covering as type equality.
 
-【決定】検査環境の宣言由来の型パラメータ・NoFail・実装辞書の制約は借用する。局所変数・節の辞書・剛体型の節・継続・戻り先の変更は、変更前の値をログへ記録し、範囲を出るときに開始時のログ長まで戻す。未登録の項目と既存値への上書き、戻り先の none と型のある戻り先を区別する。ラムダと lazy では継続の可視範囲の開始位置を保存して切り替える。検査で誤りが見つかった場合も復元し、兄弟の枝や外側の範囲へ変更を残さない。Let の右辺・本体の検査と復帰は明示した作業列で処理する。理由: 増大する環境全体の複製と Let 鎖に比例する Rust の呼び出しの深さを避け、従来の検査規則と誤りの報告順を保つためである。
+[Decision] Declaration-derived type parameters, `NoFail`, and implementation-dictionary constraints in the checking environment are borrowed. Updates to local variables, clause dictionaries, rigid-type clauses, continuations, and return targets log their prior values and restore to the entry log length on scope exit, distinguishing absent entries from overwrites and `none` return targets from typed ones. Lambdas and `lazy` save and switch the continuation visibility start index. Restoration also runs on errors so no changes leak to sibling branches or outer scopes. Checking and restoring `Let` right-hand sides and bodies use an explicit work list. Rationale: To avoid cloning growing environments and Rust call depth proportional to `Let` chains while preserving existing checking rules and error reporting order.
 
-検査器は、V-Sub と C-Sub を、型が求められる位置（関数の引数、構成子の引数、リストの要素、`if`・`match` の分岐、`let` の右側と束縛した変数の型、ラムダの本体と戻り値の型、定義の本体と宣言した型、`escape` の値と最も内側の関数の戻り値の型、`handle` の本体と節の本体、`resume` の値）でだけ使う。その位置で、ノードの型が求められる型と等しいか、同章の `≤` の関係にあるか、ノードのエフェクトが求められるエフェクトに含まれるかを調べる。
+[Decision] The checker checks type arguments of calls, constructors, and method calls using refinement-erased core types. Counts, kinds, built-in constraints, range indices, clause scopes, substitution into declaration types, and matching against dictionary parameter targets are all checked on core types. Any refinement appearing outside type arguments is still reported as an internal error. Rationale: Refinements on type arguments exist to preserve core calculus form, whereas node types checked by the checker are determined by core types.
 
-【方針】初回リリース版の拡張について、検査器は同章の次の規則を調べる。
+The checker applies V-Sub and C-Sub only at expected-type positions (function arguments, constructor arguments, list elements, `if`/`match` branches, `let` right-hand sides and bound variable types, lambda bodies and return types, definition bodies and declared types, `escape` values and innermost function return types, `handle` bodies and clause bodies, and `resume` values), checking whether the node type equals or stands in `≤` to the expected type and whether the node effect is included in the expected effect.
 
-- 最も内側の関数の戻り値の型 R: 計算の判断を `Γ; R ⊢c M : A ! ε` とし、`escape V` の V が R の型を持つことを調べる。`lazy M` の M は、R をなしとし、Γ から継続の型を持つ変数を除いて、エフェクトが空集合であることを調べる。ラムダの本体も、Γ から継続の型を持つ変数を除いて調べる。
-- `handle` と `resume`: C-Handle と C-Resume。
-- 辞書: V-Dict、V-Super、C-Meth、D-Impl。
-- `use V in M`: C-Use（V がリソースの型を持ち、ε が `State` を含む）。
-- 操作 `op[T̄]`: V-Prim と同じく型付けする。
-- 定数の定義: `·; none ⊢c M : A ! { }`。
-- `match`: 各行のパターンが対象の型について、その分岐の変数を分岐と同じ型で束縛すること。ガードが `Boolean` 型でエフェクトが空集合であること。範囲のパターンの型が `Integer` か `Character` であること。リストのパターンの要素のパターンの型が要素の型で、`..` の後の変数の型がリストの型であること。
+[Provisional] For first-release extensions, the checker verifies the following rules from that chapter:
 
-網羅性の条件（C-Match）は、検査器では調べない。型検査器が検査済みである（[型検査器](02-05-typechecker.md)）。
+- Innermost function return type `R`: computation judgments take the form `Γ; R ⊢c M : A ! ε`, verifying that `V` in `escape V` has type `R`. `M` in `lazy M` is checked with `R = none`, continuation-typed variables removed from `Γ`, and empty effect set. Lambda bodies are likewise checked with continuation-typed variables removed from `Γ`.
+- `handle` and `resume`: C-Handle and C-Resume.
+- Dictionaries: V-Dict, V-Super, C-Meth, and D-Impl.
+- `use V in M`: C-Use (`V` has a resource type and `ε` includes `State`).
+- Operations `op[T̄]`: typed like V-Prim.
+- Constant definitions: `·; none ⊢c M : A ! { }`.
+- `match`: each row's pattern types against the scrutinee type and binds that branch's variables at the branch's types; guards have type `Boolean` and empty effect set; range patterns have type `Integer` or `Character`; list pattern element patterns have the element type and any variable after `..` has the list type.
 
-【決定】Fail の節は `failure_type: Some(E)`、通常の節は `None` で区別する。標準 raise の操作の表は failure の印を持つ。raise の呼び出しでは、専用の raise 値を let で束縛してから引数を評価し、通常の値の呼び出しに移す。交換ではこの値を `raise`、Fail の捕捉を `handleFail` に写す。独立検査器は節と操作の種類、固定 E、宣言の NoFail と具体化した行を再検査し、Fail の節の継続を利用可能な環境へ入れない。E は節の外側で整形式でなければならず、Fail の節で新しく束縛する剛な型は T 一つだけである。
+The exhaustiveness condition (C-Match) is not checked here because the type checker has already verified it ([Type checker](02-05-typechecker.md)).
 
-【決定】Fail の handle の効果は、本体の効果から固定 E の Fail だけを除き、節の効果を加える。通常の `handled(H)` に Fail の名前を入れない。下位 IR までは節の固定型と種類を保ち、既存の操作番号・非再開の drop を使ってコード生成する。型によって探索する命令や、追加の実行時引数は作らない。
+[Decision] `Fail` clauses are distinguished by `failure_type: Some(E)` vs `None` for ordinary clauses. The standard `raise` operation table carries a failure flag. Calls to `raise` bind a dedicated `raise` value via `let` before evaluating arguments and lower to ordinary value calls. Exchange maps this value to `raise` and `Fail` handling to `handleFail`. The standalone checker re-verifies clause and operation kinds, fixed `E`, declared `NoFail`, and instantiated rows, and excludes `Fail` clause continuations from the usable environment. `E` must be well-formed outside the clause, and `T` is the sole fresh rigid type bound by a `Fail` clause.
 
-### 判定の木への変換
+[Decision] The effect of a `Fail` `handle` removes only `Fail` at fixed `E` from the body's effect and adds the clause's effect, never adding `Fail`'s name to ordinary `handled(H)`. Fixed clause types and kinds are preserved through lower IR, and code generation uses existing operation indices and non-resuming `drop` without adding type-dispatch instructions or extra runtime arguments.
 
-【決定】`match` は判定の木（decision tree）にコンパイルする。コンパイルは行の順序を保ち、どの値についても、元の `match` で選ぶ分岐と同じ分岐を選ぶ。
+### Lowering to decision trees
 
-【方針】下位 IR は、コア IR から `match` とパターンを除き、次の計算を加えたものである。
+[Decision] `match` is compiled into a decision tree. Compilation preserves row order and selects the same branch as the original `match` for every value.
 
-| 計算 | 意味 |
+[Provisional] Lower IR removes `match` and patterns from core IR and adds the following computations:
+
+| Computation | Meaning |
 |---|---|
-| `case V of { C1(x̄1) ⇒ M1 \| … \| Cn(x̄n) ⇒ Mn \| _ ⇒ M }` | V の構成子で分岐し、構成子の引数を x̄i に束縛する。`_` の分岐は、並べていない構成子のときに選ぶ。すべての構成子を並べたときは省く |
-| `case V of { c1 ⇒ M1 \| … \| cn ⇒ Mn \| _ ⇒ M }` | V が定数 ci と等しいかで分岐する。`Integer` と `Character` では、ci は区間 `a..b` でもよく、V が区間に含まれるかで分岐する。区間は互いに交わらない。`_` の分岐は、並べていない値のときに選ぶ。`Boolean` で `true` と `false` を、`Unit` で `()` を並べたときは省く |
-| `case length V of { =k1 ⇒ M1 \| … \| =kn ⇒ Mn \| ≥m ⇒ M }` | リスト V の長さで分岐する。`=k` は長さがちょうど k のとき、`≥m` は長さが m 以上のときに選ぶ |
-| `get V i`、`getback V j` | リスト V の、前から i 番目の要素、後ろから j 番目の要素を返す。V の長さは、囲む `case length` の分岐で i より（`getback` では j より）大きいと分かっている |
-| `slice V p s` | リスト V から、前の p 個の要素と後ろの s 個の要素を除いた部分のリストを返す。V の長さは、囲む `case length` の分岐で p + s 以上と分かっている |
-| `join k(x̄) = M in N` | N の中で、k を「x̄ を束縛して M へ跳ぶ先」として使えるようにする |
-| `jump k(V̄)` | k へ跳ぶ。`jump` は、k を定めた `join` の N の末尾位置にだけ書ける |
+| `case V of { C1(x̄1) ⇒ M1 \| … \| Cn(x̄n) ⇒ Mn \| _ ⇒ M }` | Branch on `V`'s constructor, binding constructor arguments to `x̄i`; `_` handles unlisted constructors and is omitted when all constructors are listed |
+| `case V of { c1 ⇒ M1 \| … \| cn ⇒ Mn \| _ ⇒ M }` | Branch on whether `V` equals constant `ci`; for `Integer` and `Character`, `ci` may be a disjoint interval `a..b` testing containment; `_` handles unlisted values and is omitted when `Boolean` lists both `true` and `false` or `Unit` lists `()` |
+| `case length V of { =k1 ⇒ M1 \| … \| =kn ⇒ Mn \| ≥m ⇒ M }` | Branch on list `V`'s length: `=k` when length is exactly `k`, `≥m` when length is at least `m` |
+| `get V i`, `getback V j` | Return the `i`-th element from the front or `j`-th element from the back of list `V`, whose length is already known from enclosing `case length` to exceed `i` (or `j` for `getback`) |
+| `slice V p s` | Return the sublist of `V` dropping `p` front elements and `s` back elements, where `V`'s length is known from enclosing `case length` to be at least `p + s` |
+| `join k(x̄) = M in N` | Make `k` available inside `N` as a target binding `x̄` and jumping to `M` |
+| `jump k(V̄)` | Jump to `k`; `jump` can appear only in tail position of `N` in the `join` defining `k` |
 
-`get`・`getback`・`slice` と `case length` は、組み込みの関数の表の項目を指さない下位 IR の計算とする。コード生成は、これらを処理系の内部の組み込みの関数の呼び出し（`PRIM`）などの命令に移す（[バイトコードとコード生成](02-07-bytecode.md)）。判定の木への変換が組み込みの関数の表を引かずに済むようにするためである。これらの計算のエフェクトは空集合であり、実行時エラーを起こさない。
+`get`, `getback`, `slice`, and `case length` are lower IR computations that do not refer to built-in function table entries; code generation lowers them to instructions such as calls to internal built-in functions of the language implementation (`PRIM`) ([Bytecode and code generation](02-07-bytecode.md)) so decision-tree lowering need not consult the built-in function table. These computations have empty effect sets and never raise runtime errors.
 
-`match` 以外のコア IR の計算（`escape`、`use`、`lazy`、`handle`、`resume`、メソッドの呼び出しなど）は、下位 IR にそのまま残す。
+All core IR computations other than `match` (`escape`, `use`, `lazy`, `handle`, `resume`, method calls, and so on) remain unchanged in lower IR.
 
-【方針】変換は、行のパターンの行列から判定の木を作る。行列の各列は、照合する値を入れた変数（以下、列の変数）に対応する。行列の各行は、パターンの並び、分岐の番号、束縛の記録（パターンの変数と、その値の取り出し方の組の並び）を持つ。値の取り出し方は、列の変数か、リストの列の変数から残りの部分を取り出す指定（前から除く要素の数と後ろから除く要素の数）である。列の変数の型は、最初の列では `match` の対象の型、構成子の引数の列では、構成子の宣言の引数の型を、分岐した列の型（`D[T̄]`）の型引数 T̄ で置き換えた型、リストの要素の列では要素の型である。最初の行列は、`match V` の V を列の変数とする 1 列からなり、行ごとに 1 行を元の順に持ち、束縛の記録は空である。
+[Provisional] Lowering constructs a decision tree from a matrix of row patterns. Each column corresponds to a variable holding a value being matched (a column variable). Each row holds a pattern sequence, a branch index, and a binding record (pairs of a pattern variable and how to extract its value: either a column variable, or a slice specification dropping front and back counts from a list column variable). Column variable types are the `match` scrutinee type for the initial column, declared constructor parameter types instantiated with the split column's type arguments `T̄` (of `D[T̄]`) for constructor argument columns, and the element type for list element columns. The initial matrix has one column with `V` of `match V` as its column variable, one row per `match` row in original order, and empty binding records.
 
-1. 行列に行がなければ、処理系の不具合として報告する。網羅性の検査（[型検査器](02-05-typechecker.md)）を通った `match` では、行のない行列は生じない。
-2. 最初の行がワイルドカードと変数だけからなれば、葉にする。このとき、最初の行の変数のパターンごとに、変数とその列の変数の組を束縛の記録に加える。行の分岐にガードがなければ、葉はその分岐を選ぶ。ガードがあれば、葉は束縛の記録どおりに変数を束縛してガードを評価し、`true` ならその分岐を選び、`false` なら、行列の残りの行のうち同じ分岐の行を除いたものから 1 に戻って作った木へ進む。
-3. そうでなければ、最初の行でワイルドカードでも変数でもないパターンを持つ列のうち、最も左の列 c を選ぶ。まず、列 c が変数のパターンである行ごとに、変数と列 c の変数の組を束縛の記録に加え、その行の列 c をワイルドカードに置き換える。この後、列 c の各行はワイルドカードか、構成子・定数・範囲・リストのパターンである。
-4. 列 c の型が代数的データ型なら、構成子で分岐する `case` を作る。
-   - 列 c に現れる構成子ごとに、タグの順に分岐を作る。構成子 C の引数が n 個なら、新しい変数 y1, …, yn を作って C の分岐の引数に束縛する。その分岐の行列は、列 c が C のパターンの行とワイルドカードの行を元の順に残し、列 c を n 個の列 y1, …, yn に置き換えたものである。C のパターンの行ではその引数のパターンを、ワイルドカードの行では n 個のワイルドカードを置く。
-   - 型の構成子のうち列 c に現れないものがあれば、`_` の分岐を作る。その行列は、列 c がワイルドカードの行だけを元の順に残し、列 c を取り除いたものである。
-5. 列 c の型が `String`・`Boolean`・`Unit` なら、定数で分岐する `case` を作る。
-   - 列 c に現れる定数ごとに、最初に現れた順に分岐を作る。その分岐の行列は、列 c がその定数の行とワイルドカードの行を元の順に残し、列 c を取り除いたものである。
-   - 並べていない値がありうるとき、すなわち型が `String` のとき、`Boolean` で `true` と `false` の一方しか現れないときは、`_` の分岐を作る。その行列は、列 c がワイルドカードの行だけを元の順に残し、列 c を取り除いたものである。
-6. 列 c の型が `Integer` か `Character` なら、区間で分岐する `case` を作る。リテラルは両端の等しい区間として扱う。
-   - 列 c に現れる区間の端で値の範囲を分け、互いに交わらない区間の並びを作る。各区間について、その区間を含むパターンの行とワイルドカードの行を元の順に残し、列 c を取り除いた行列を作る。どのパターンにも含まれない区間は作らない。行列が同じになる隣り合う区間は、一つの区間にまとめてよい。
-   - `_` の分岐を作る。その行列は、列 c がワイルドカードの行だけを元の順に残し、列 c を取り除いたものである。ただし `Integer` または `Character` の区間の和がその型の全域を覆う場合は、ワイルドカードの行の有無によらず既定の分岐を省く。このとき全分岐の不一致は内部エラーとする。未被覆の整数または文字を残すのに既定の行がないコア入力は、変換時に拒否する。
-7. 列 c の型が `List[T]` なら、長さで分岐する `case length` を作る。長さによる分け方は、型検査のパターンの検査と同じく、列 c に現れる残りのないパターンの長さの最大 a、残りのあるパターンの `..` の前の要素の数の最大 p と後の要素の数の最大 s から、m を a + 1 と p + s の大きいほうとして、ちょうど k（0 ≤ k < m）と m 以上に分ける（[型検査器](02-05-typechecker.md)の「本体の後の検査」）。
-   - ちょうど k の分岐では、新しい変数 y1, …, yk にリストの要素を先頭から順に取り出す。m 以上の分岐では、前の p 個の要素と後の s 個の要素を新しい変数に取り出す。要素は、下位 IR の要素の取り出し（前述の `get`・`getback`）で取り出す。
-   - 各分岐の行列は、列 c がその長さを受け入れるリストのパターンの行とワイルドカードの行を元の順に残し、列 c を取り出した要素の列に置き換えたものである。リストのパターンの行では、`..` の前の要素のパターンを前から、後の要素のパターンを後ろから置き、その間をワイルドカードで埋める。`..` の後に変数を書いた行では、その変数と、列 c から前の要素の数と後の要素の数を除いた部分を取り出す指定の組を束縛の記録に加える。ワイルドカードの行では、すべての列にワイルドカードを置く。
-8. 各分岐の行列から、1 に戻って木を作る。
+1. If the matrix has no rows, report an internal error; a `match` that passed exhaustiveness checking ([Type checker](02-05-typechecker.md)) never yields an empty matrix.
+2. If the first row consists solely of wildcards and variables, emit a leaf, adding each variable pattern's `(variable, column variable)` pair to the binding record. If the row's branch has no guard, the leaf selects that branch; if it has a guard, the leaf binds variables per the binding record, evaluates the guard, selects that branch on `true`, and on `false` proceeds to the tree built from step 1 on the remaining rows excluding rows of the same branch.
+3. Otherwise, choose the leftmost column `c` whose first-row pattern is neither a wildcard nor a variable. First, for every row whose column `c` is a variable pattern, add `(variable, column c variable)` to its binding record and replace column `c` with a wildcard. Thereafter every row in column `c` is a wildcard or a constructor, constant, range, or list pattern.
+4. If column `c` has an algebraic data type, emit a constructor `case`:
+   - For each constructor appearing in column `c`, create a branch in tag order. If constructor `C` has `n` parameters, allocate fresh variables `y1, …, yn` bound on `C`'s branch. Its matrix retains in original order rows with pattern `C` or wildcard in column `c`, replacing column `c` with `n` columns `y1, …, yn` holding `C`'s subpatterns for `C` rows and `n` wildcards for wildcard rows.
+   - If any constructor of the type does not appear in column `c`, create a `_` branch whose matrix retains in original order only rows with wildcard in column `c`, removing column `c`.
+5. If column `c` has type `String`, `Boolean`, or `Unit`, emit a constant `case`:
+   - For each constant appearing in column `c`, create a branch in order of first appearance whose matrix retains rows with that constant or wildcard in column `c`, removing column `c`.
+   - Whenever unlisted values are possible (`String`, or `Boolean` where only one of `true`/`false` appears), create a `_` branch whose matrix retains only wildcard rows in column `c`, removing column `c`.
+6. If column `c` has type `Integer` or `Character`, emit an interval `case`, treating literals as single-point intervals:
+   - Partition the value domain at the endpoints of intervals in column `c` into disjoint intervals. For each interval covered by at least one pattern, build a matrix retaining rows whose pattern covers that interval plus wildcard rows in original order, removing column `c`. Adjacent intervals yielding identical matrices may be merged into one interval.
+   - Emit a `_` branch retaining only wildcard rows in column `c`, removing column `c`—except that when the union of `Integer` or `Character` intervals covers the entire domain of that type, omit the default branch regardless of wildcard rows (treating failure of all branches as an internal error). Core inputs that leave uncovered integers or characters without a default row are rejected during lowering.
+7. If column `c` has type `List[T]`, emit a `case length` branching on exact lengths `k` (`0 ≤ k < m`) and `≥ m`, where `m = max(a + 1, p + s)` from the maximum length `a` of fixed-length patterns and maximum front/back counts `p` and `s` around `..`, matching type checking's pattern checks ("Post-body checks" in [Type checker](02-05-typechecker.md)):
+   - Each `=k` branch extracts elements `y1, …, yk` from the front; the `≥m` branch extracts `p` front elements and `s` back elements into fresh variables using lower IR `get` and `getback` above.
+   - Each branch matrix retains rows accepting that length plus wildcard rows in original order, replacing column `c` with the extracted element columns: list pattern rows place front patterns from the front, back patterns from the back, and wildcards in between, recording any variable after `..` with its front/back slice specification in the binding record; wildcard rows fill all columns with wildcards.
+8. Recurse from step 1 on each branch's matrix.
 
-行は、分岐するたびに束縛の記録を引き継ぐ。葉では、その行の束縛の記録にある組ごとに、パターンの変数に値を束縛する `let` を、記録の順に本体（ガードがあればガード）の前に置く。取り出し方が列の変数なら `let x ⇐ return y`、残りの部分なら、下位 IR の部分のリストの取り出し（前述の `slice`）で部分のリストを作る計算である。3 と 7 で束縛を記録するので、列を取り除いたり構成子の引数や要素の列に置き換えたりしても、変数のパターンの束縛は失われない。
+Rows carry their binding records across every split. At a leaf, for each pair in its binding record, a `let` binding the pattern variable is emitted in record order ahead of the body (or guard): `let x ⇐ return y` for a column variable, or lower IR `slice` above for a list remainder. Because steps 3 and 7 record bindings before dropping or replacing columns, pattern variable bindings are never lost.
 
-【決定】残りの照合が同じ節は、有向非巡回グラフ（DAG）として共有する。節を配列へ置き、辺は節の番号と入力の引数を持つ。全行で検査に使わない列は、変数の束縛元を記録してから除く。共有の鍵は、列と入力の型、残る行と選択肢の順、分岐の番号、束縛元である。枝で作った仮の変数番号は出現順へ正規化し、元から有効な変数の番号は区別する。ガード失敗先は、同じ分岐の行を除いた残りの行列から決まる。理由: 仮番号だけが違う同じ照合を共有し、取り出す位置や失敗先が違う照合の混同を防ぐためである。
+[Decision] Nodes with identical remaining matching are shared as a directed acyclic graph (DAG). Nodes are stored in a vector, and edges carry target node indices and input arguments. Columns unused for testing across all rows are dropped after recording variable binding sources. Sharing keys include column and input types, remaining rows and alternative order, branch indices, and binding sources. Temporary variable IDs created along branches are normalized in order of appearance while original live variable IDs remain distinct. Guard failure targets are determined from the remaining matrix excluding rows of the same branch. Rationale: To share identical matches differing only in temporary IDs while preventing confusion between matches with different extraction positions or failure targets.
 
-【決定】共有する試行の仕事量は、行列を調べるたびに1とセル数の和を加え、一つのmatchで600,000、一つの定義で2,400,000を上限とする。仕事量の上限に加え、共有した判定の作業表とJoin/Jumpを含む最終出力の予約が上限へ達した場合も、そのmatchの節の配列・変数とjoinと本体の番号・試行予算・最終出力の計数を開始前へ戻して破棄し、行ごとの照合へ切り替える。先行するmatchの確定分は戻さない。行ごとの照合はパターンを成功先と失敗先付きで直接作り、選択肢の直積を事前に展開しない。パターンが失敗すれば次の選択肢へ進み、ガードが偽なら同じcaseの残りの選択肢を飛ばす。網羅性検査済みの末尾行へ届く値はそのパターンに照合するので、その行ではリストの長さを再検査せず、先行する行で確定した長さに従って要素を取り出す。理由: 共有の少ない入力でも、ソース順の照合を小さく生成できる場合に受理するためである。
+[Decision] Work for the sharing attempt adds `1 + cell count` on each matrix inspection, capped at 600,000 per `match` and 2,400,000 per definition. Whenever the work cap—or reservation caps on the shared decision work table or final output including `Join`/`Jump`—is reached, that `match`'s node vector, variable/join/body counters, attempt budget, and final output counts are rolled back and discarded, falling back to row-by-row matching without rolling back earlier completed `match`es. Row-by-row matching compiles patterns directly with success and failure targets without pre-expanding Cartesian products of alternatives: pattern failure advances to the next alternative, and guard `false` skips remaining alternatives of the same `case`. Because values reaching the final row of an exhaustiveness-checked match necessarily match that pattern, list length is not rechecked there and elements are extracted using the length established by preceding rows. Rationale: To accept inputs with low sharing whenever source-order matching stays small.
 
-【決定】最終の節は262,144、辺は1,048,576をmatchごとの上限とし、定義の合計は節1,048,576・辺4,194,304とする。節にはjoin・検査・成功・失敗を、辺には制御移動を数える。Join/Jumpと、束縛や要素の取り出しのLetも含める。作業表はmatchごとに64 MiBの要求容量を上限とし、入れ子のパターン・型・文字列、辺の引数、配列と表の成長の余裕を含めて確保前に予約する。試行中の予約は保持し、積と合計には検査付きの演算を使う。最終上限の超過はL0112とする。網羅性検査のE0609は、この切り替えで救済しない。
+[Decision] Final output limits are 262,144 nodes and 1,048,576 edges per `match`, and 1,048,576 nodes and 4,194,304 edges per definition. Nodes count joins, tests, successes, and failures; edges count control transfers. The counts also include `Join`/`Jump` and `Let` for bindings and element extraction. The work table is capped at 64 MiB requested capacity per `match`, reserving before allocation including nested patterns, types, strings, edge arguments, and vector/table growth slack. Reservations are retained during an attempt, and products and sums use checked arithmetic. Exceeding final limits produces L0112; exhaustiveness E0609 is not rescued by this fallback.
 
-【決定】共有した節は既存のJoin/Jumpで一度だけ下位IRへ書き出す。共有節で必要な取り出し済みの値をjoinの引数へ渡し、共有先の本体を複製しない。子の節から先に番号を振り、子のjoinを親のjoinより外側に置いて参照を有効にする。コード生成もjoinの本体を一度だけ命令へ移す。
+[Decision] Shared nodes are emitted once into lower IR via existing `Join`/`Jump`. Required extracted values are passed as `join` arguments without duplicating shared target bodies. Child nodes are numbered before parents and child `join`s are placed outside parent `join`s so references remain in scope. Code generation likewise emits each `join` body once.
 
-`String` の定数で分岐する `case` は、`String` の `=` で順に比べる。定数どうしの等しさは、`=` の意味に従う（[コア計算と脱糖](../01-spec/01-12-core-calculus.md)）。
+Constant `case` on `String` compares sequentially with `String`'s `=`; constant equality follows the semantics of `=` ([Core calculus and desugaring](../01-spec/01-12-core-calculus.md)).
 
-【方針】複数の葉が同じ分岐の本体を選ぶときは、本体を `join` で一度だけ定め、各葉からは `jump` で跳ぶ。選択肢から展開した行も、ガードが `false` のときに進む残りの行の木も、同じ `join` を使う。`join` の引数は、分岐の変数の並びである。各葉からの `jump` は、その葉の束縛の記録で各変数に当たる値を渡す。一つの葉からしか選ばれない本体は、その葉に直接置く。ガードの計算は、葉ごとに置く。ガードのある葉は、束縛の `let` の後に `let g ⇐ ガード in if g then （本体、または本体への jump） else （残りの行から作った木）` の形にする。`jump` は呼び出しと違い、継続を伸ばさず、関数の値も作らない。分岐の本体が末尾位置にあれば、跳んだ先の本体も末尾位置にある。
+[Provisional] When multiple leaves select the same branch body, the body is defined once with `join` and each leaf transfers via `jump`. Both rows expanded from alternatives and trees built from remaining rows after guard `false` share the same `join`. `join` parameters are the branch's variables, and each leaf's `jump` passes the values recorded for those variables in that leaf's binding record. A body selected by only one leaf is placed directly at that leaf. Guard computations are placed per leaf: a guarded leaf emits binding `let`s followed by `let g ⇐ guard in if g then (body, or jump to body) else (tree built from remaining rows)`. Unlike calls, `jump` neither extends the continuation nor creates function values; when a branch body is in tail position, the target body reached via `jump` is also in tail position.
 
-### 下位 IR からコード生成へ渡すもの
+### Passing lower IR to code generation
 
-【方針】下位 IR は、コード生成と仮想機械のために、次のものを持つ。
+[Provisional] Lower IR provides the following to code generation and the virtual machine:
 
-- 呼び出しの種類: `b[T̄; Ē]` の適用が、外部に作用する操作か、`State` を型に持つ関数か、純粋な関数かを区別する。外部に作用する操作と `op[T̄]` の適用は、処理する `handle` をハンドラの連鎖から探し、なければ（組み込みの操作に限り）処理系がハンドラ表で行う（[ランタイム](02-09-runtime.md)の「操作の振り分け」）。`Lazy.force` と `Reference.update` の適用、演算子の項目（`⊕_T`・`eq[T]` など）の適用は、コード生成が専用の命令に移すので、組み込みの関数の表の項目がそのことを持つ（[バイトコードとコード生成](02-07-bytecode.md)の「コード生成」）。`State` を型に持つ関数と純粋な関数は、ハンドラを調べない（[コア計算と脱糖](../01-spec/01-12-core-calculus.md)の「ハンドラ」）。タスクを起動する関数（`Task.all`・`Task.allOk`・`Task.race`・`Task.withTimeout`）の呼び出しの種類は、どれも `State` を型に持つ関数と同じである。`Task.race` と `Task.withTimeout` は型に `State` を持つ。`Task.all` と `Task.allOk` は型に `State` を持たないが、タスクの起動を応答として返すので純粋な関数には当たらない（純粋な関数の実装は、タスクの起動を返せない文脈を受け取る）。そこで、この二つも呼び出しの種類としては `State` を型に持つ関数と同じく扱う。どちらもハンドラを調べないので、この扱いは実行の意味を変えない。
-- 末尾で再開する節の印: `handle` の各節が末尾で再開する節かどうか。タスクが引き継いだハンドラの節を、継続を捕まえずに呼び出しとして実行するかを決めるのに使う。
-- 末尾位置: `use` の本体、`lazy` の本体、`handle` の本体と節の本体は、その後に解放の枠、`update` の枠、`handle` の枠、`drop` の枠が残るので、中の呼び出しは、それを囲む関数の末尾呼び出しではない（[コア計算と脱糖](../01-spec/01-12-core-calculus.md)の「末尾呼び出しの保証の読み替え」）。コード生成は、`use` の本体を末尾位置でないものとして移す。`lazy` の本体、`handle` の本体と各節は別の原型に移し、その原型の中の末尾位置の呼び出しは、これらの枠を残したまま原型の呼び出しの枠だけを置き換える（[バイトコードとコード生成](02-07-bytecode.md)の「末尾呼び出し」）。
-- 別の原型に移す計算: ラムダ、`lazy` の本体、`handle` の本体と各節（`op(x̄) k ⇒ N`）は、それぞれ一つの関数の本体としてコード生成に渡す。関数の境界（コア計算の `mark`）になるのは、トップレベルの関数、実装のメソッド、ラムダであり、`lazy` の本体、`handle` の本体と節は関数の境界ではない（[バイトコードとコード生成](02-07-bytecode.md)の「関数の境界」）。
+- Call kinds: distinguishes whether an application `b[T̄; Ē]` is an externally acting operation, a `State`-typed function, or a pure function. Externally acting operations and `op[T̄]` search the handler chain for a matching `handle` and—for built-in operations only—fall back to the language implementation's handler table ("Operation dispatch" in [Runtime](02-09-runtime.md)). Applications of `Lazy.force`, `Reference.update`, and operator entries (`⊕_T`, `eq[T]`, etc.) lower to dedicated instructions in code generation, recorded on the built-in function table entry ("Code generation" in [Bytecode and code generation](02-07-bytecode.md)). `State`-typed and pure functions never consult handlers ("Handlers" in [Core calculus and desugaring](../01-spec/01-12-core-calculus.md)). Task-spawning functions (`Task.all`, `Task.allOk`, `Task.race`, `Task.withTimeout`) all have the same call kind as `State`-typed functions: `Task.race` and `Task.withTimeout` carry `State` in their types, while `Task.all` and `Task.allOk` do not carry `State` yet return task-spawn responses incompatible with pure functions' execution context, so they share the `State`-typed call kind; because neither consults handlers, execution semantics is unchanged.
+- Tail-resumptive clause flags: whether each `handle` clause is a tail-resumptive clause, used to decide whether an inherited handler clause in a task can execute as a call without capturing a continuation.
+- Tail position: the bodies of `use` and `lazy` and the bodies and clauses of `handle` leave release, `update`, `handle`, or `drop` frames afterward, so calls inside them are not tail calls of the enclosing function ("Reinterpreting the tail-call guarantee" in [Core calculus and desugaring](../01-spec/01-12-core-calculus.md)). Code generation compiles `use` bodies as non-tail; `lazy` bodies and `handle` bodies and clauses are placed in separate prototypes where tail-position calls replace only the prototype's own call frame while retaining those wrapping frames ("Tail calls" in [Bytecode and code generation](02-07-bytecode.md)).
+- Core types of type arguments: lowering to decision trees erases refinements from type arguments of calls, constructors, and method calls when copying to lower IR. Code generation's instruction selection (such as comparison instructions chosen from `T` of `eq[T]`), built-in prototype sharing keys, and contract path-base collection (`RequiredBases`) read refinement-free type arguments. Rationale: Because refinements do not affect runtime representations, code generation and virtual machine inputs are kept independent of type-argument refinements.
+- Computations moved to separate prototypes: lambdas, `lazy` bodies, and `handle` bodies and clauses (`op(x̄) k ⇒ N`) are each passed to code generation as a function body. Top-level functions, implementation methods, and lambdas are function boundaries (core calculus `mark`), whereas `lazy` bodies and `handle` bodies and clauses are not ("Function boundaries" in [Bytecode and code generation](02-07-bytecode.md)).
 
-`handle`・`resume`・`use`・`lazy`・`escape` は、組み込みの関数にラムダを渡す形に変えず、下位 IR の計算のまま渡す。仮想機械は、これらを呼び出しの積み重ねの枠として扱い、`handle` の枠で区切った区画で一度だけ再開できる継続を表す（[仮想機械](02-08-vm.md)）。
+`handle`, `resume`, `use`, `lazy`, and `escape` are passed directly as lower IR computations rather than lowered into calls to built-in functions taking lambdas. The virtual machine handles them as call-stack frames, representing one-shot continuations via segments delimited by `handle` frames ([Virtual machine](02-08-vm.md)).
 
-### 参照インタプリタの範囲
+### Scope of the reference interpreter
 
-【方針】参照インタプリタは、初回リリース版の拡張を含むコア IR を、[コア計算と脱糖](../01-spec/01-12-core-calculus.md)の実行の規則どおりに実行する。継続は枠の並びとして写して保存する。組み込みの関数の意味（δ）と組み込みのエフェクトの操作は、VM と同じ組み込みの関数の実装を、値を変換して呼ぶ（[仮想機械](02-08-vm.md)の「参照インタプリタ」）。並行処理のタスクはコア計算に含まれないので、タスクを起動する組み込みの関数を参照インタプリタは実行しない。参照インタプリタとの差分テストは、タスクを使わないプログラムに限る（[処理系のテスト戦略](../07-quality/07-03-compiler-testing.md)）。
+[Provisional] The reference interpreter executes core IR including first-release extensions directly according to the execution rules of [Core calculus and desugaring](../01-spec/01-12-core-calculus.md). Continuations are copied and saved as frame lists. Built-in function semantics (`δ`) and built-in effect operations call the same built-in implementations as the VM after converting values ("Reference interpreter" in [Virtual machine](02-08-vm.md)). Because concurrent tasks are not part of the core calculus, the reference interpreter does not execute task-spawning built-in functions, and differential testing against the reference interpreter is limited to programs that do not use tasks ([Compiler testing strategy](../07-quality/07-03-compiler-testing.md)).
 
-### 最適化
+### Optimizations
 
-【決定】初回リリース版では、中間表現の最適化を行わない。脱糖と判定の木への変換の結果を、そのままコード生成に渡す。理由: 性能の測定で見つかった大きな費用は中間表現の変換とは別の箇所にあり、最適化の候補の変換がそれぞれどれだけの命令を省くかを測定から分けて読めなかったからである。
+[Decision] The first release performs no intermediate representation optimizations, passing desugaring and decision-tree lowering outputs directly to code generation. Rationale: Major costs found in performance measurements lay elsewhere than IR transformations, and measurements did not isolate how many instructions each candidate IR optimization would eliminate.

@@ -1,0 +1,93 @@
+⚠ [99/122] Replayed Benitoite.Release.Refinement.TypeSubst
+warning: Benitoite/Release/Refinement/TypeSubst.lean:224:51: This simp argument is unused:
+  rawApply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Ty.rawBind, shiftTypes, Ty.rawBind_shiftTypes, rawBindTys_shiftTypes, Eff.rawBind_shiftTypes,
+    Tel.rawBind_shiftTypes]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [101/122] Replayed Benitoite.Release.Refinement.RangeSubst
+warning: Benitoite/Release/Refinement/RangeSubst.lean:407:6: This simp argument is unused:
+  rawApply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Ty.rawMapRanges, Ty.rawBind, Ty.rawMapRanges_rangesOnly, mapRangesTys_rangesOnly,
+    Eff.rawMapRanges_rangesOnly, Tel.rawMapRanges_rangesOnly, mapIx_rangeAt]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [120/122] Replayed Benitoite.Release.Refinement.AnnotationNormalize
+warning: Benitoite/Release/Refinement/AnnotationNormalize.lean:140:146: This simp argument is unused:
+  id_eq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Val.normAnnotations, Val.mapRangesN, Val.RangesScoped, Ty.mapRanges_rvar_fun,
+    Eff.mapRanges_rvar_fun, Tel.mapRanges_rvar, mapIx_id_fun, List.map_id]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/AnnotationNormalize.lean:171:64: This simp argument is unused:
+  id_eq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Comp.normAnnotations, Comp.mapRangesN, Comp.RangesScoped, BuilderKind.mapRangesN_rvar,
+    Ty.mapRanges_rvar_fun, Eff.mapRanges_rvar_fun, mapIx_id_fun, List.map_id]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✖ [122/122] Building Benitoite.Release.Refinement.Surface.ClauseRangeExchange (428ms)
+trace: .> LEAN_PATH=<repo>/formal/.lake/build/lib/lean <elan>/toolchains/leanprover--lean4---v4.34.1/bin/lean -M 12288 <repo>/formal/Benitoite/Release/Refinement/Surface/ClauseRangeExchange.lean -o <repo>/formal/.lake/build/lib/lean/Benitoite/Release/Refinement/Surface/ClauseRangeExchange.olean -i <repo>/formal/.lake/build/lib/lean/Benitoite/Release/Refinement/Surface/ClauseRangeExchange.ilean -c <repo>/formal/.lake/build/ir/Benitoite/Release/Refinement/Surface/ClauseRangeExchange.c --setup <repo>/formal/.lake/build/ir/Benitoite/Release/Refinement/Surface/ClauseRangeExchange.setup.json --json
+error: Benitoite/Release/Refinement/Surface/ClauseRangeExchange.lean:127:21: Tactic `rfl` failed: The left-hand side
+  mapIx (rangeAt 0 us) (RangeIx.rvar i)
+is not definitionally equal to the right-hand side
+  match none with
+  | some r => RangeIx.fixed r
+  | none => RangeIx.rvar i
+
+case pos.none
+us rs : List RangeExpr
+i : Nat
+hi : i < us.length
+⊢ mapIx (rangeAt 0 us) (RangeIx.rvar i) =
+    match none with
+    | some r => RangeIx.fixed r
+    | none => RangeIx.rvar i
+error: Benitoite/Release/Refinement/Surface/ClauseRangeExchange.lean:127:21: Tactic `rfl` failed: The left-hand side
+  mapIx (rangeAt 0 us) (RangeIx.rvar i)
+is not definitionally equal to the right-hand side
+  match some val✝ with
+  | some r => RangeIx.fixed r
+  | none => RangeIx.rvar i
+
+case pos.some
+us rs : List RangeExpr
+i : Nat
+hi : i < us.length
+val✝ : RangeExpr
+⊢ mapIx (rangeAt 0 us) (RangeIx.rvar i) =
+    match some val✝ with
+    | some r => RangeIx.fixed r
+    | none => RangeIx.rvar i
+error: Benitoite/Release/Refinement/Surface/ClauseRangeExchange.lean:134:10: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  us[i]?
+in the target expression
+  rangeAt 0 us i = RangeIx.rvar i
+
+case neg.none
+us rs : List RangeExpr
+i : Nat
+hi : ¬i < us.length
+h : rs[i - us.length]? = none
+⊢ rangeAt 0 us i = RangeIx.rvar i
+error: Benitoite/Release/Refinement/Surface/ClauseRangeExchange.lean:143:14: unsolved goals
+case cons
+body : Comp
+rs : List RangeExpr
+u : RangeExpr
+us : List RangeExpr
+hne : u :: us ≠ []
+⊢ mapRangesN (rangeAt 0 (u :: us ++ rs)) body =
+    match u :: us ++ rs with
+    | [] => body
+    | x => mapRangesN (rangeAt 0 (u :: us ++ rs)) body
+Some required targets logged failures:
+- Benitoite.Release.Refinement.Surface.ClauseRangeExchange
+error: build failed

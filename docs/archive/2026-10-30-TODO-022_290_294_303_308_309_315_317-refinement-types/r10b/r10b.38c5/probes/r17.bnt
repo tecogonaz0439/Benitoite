@@ -1,0 +1,18 @@
+type Pos = Integer{v | 0 < v}
+function need(n: Pos) -> Unit
+  ()
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+function mk[T](x: T) -> Option[Reference[T]] uses State
+  return Option.Some(Reference.new(x))
+end function
+function f() -> Unit uses State
+  bind o: Option[Reference[Pos]] <- mk(x: 3)
+  bind p: Option[Reference[Integer]] <- mk(x: 3)
+  ()
+end function
+function main() -> Unit
+  ()
+end function

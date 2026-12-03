@@ -1,0 +1,267 @@
+== host=intelmacmini branch=m014/r40.e tip=9fa2dc5fe3a896760feab61f025ea25b88ba25fd args=--level work --base c12350057356a5eb90f9c3b0db570250980c42c0 --only tests_related --test golden --test vm_handlers --test declarations --test call_allocations --test checked_args --test scope_annotations --test build_info --test http_exchange_release --test l31_http_serve_and_helpers --test open_062_http --test vm_lazy --test refinement_domains
+== plan: level work against c12350057356a5eb90f9c3b0db570250980c42c0 (changed files not classified) (partial selection: --only tests_related)
+   [tests_related] because of --only (estimate: target dependent)
+      command: cargo test -p benitoite --test golden --test vm_handlers --test declarations --test call_allocations --test checked_args --test scope_annotations --test build_info --test http_exchange_release --test l31_http_serve_and_helpers --test open_062_http --test vm_lazy --test refinement_domains
+   later: stage checks named connections; change covers full regression; release checks the candidate
+== tests_related
+   Compiling benitoite v0.0.13 (<repo>/crates/benitoite)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.70s
+     Running tests/build_info.rs (target/debug/deps/build_info-7d26bd4dd1d52219)
+
+running 5 tests
+test build_inputs_and_git_collection ... ignored, long: builds a temporary crate for the build input and Git acceptance table
+test git_failures ... ignored, long: builds temporary crates to check Git collection failures
+test git_states ... ignored, long: builds temporary crates to check Git state and recollection
+test loose_ref_refresh ... ignored, long: builds temporary crates to check Git state and recollection
+test packed_ref_refresh ... ignored, long: builds temporary crates to check Git state and recollection
+
+test result: ok. 0 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/call_allocations.rs (target/debug/deps/call_allocations-34aab98c4b5eea1b)
+
+running 3 tests
+test long_constant_chain_has_bounded_check_allocations ... ok
+test repeated_constant_diagnostics_share_bounded_origin_work ... ok
+test ordinary_calls_and_returns_allocate_only_for_capacity_growth ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.68s
+
+     Running tests/checked_args.rs (target/debug/deps/checked_args-802eb56ce975f12d)
+
+running 11 tests
+test log_record_parameter_is_an_ordinary_contextual_name ... ok
+test constant_origins_follow_cached_transitive_values ... ok
+test constant_origin_labels_are_bounded_and_keep_chain_endpoints ... ok
+test range_checked_integer_hides_all_representation_operations ... ok
+test regex_pattern_count_is_shared_and_cached_failures_survive_exhaustion ... ok
+test scope_direct_binding_boundary_origins_and_opaque_representation ... ok
+test regex_constants_reject_only_known_direct_standard_calls ... ok
+test additional_budgets_fall_back_to_runtime_and_do_not_reset_per_body ... ok
+test source_location_requires_the_standard_direct_zero_argument_call ... ok
+test scoped_value_checks_report_known_bad_arguments_after_body_checking ... ok
+test scope_constants_follow_shared_runtime_contract_and_positions ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 25.00s
+
+     Running tests/declarations.rs (target/debug/deps/declarations-370c6dbee4a77286)
+
+running 37 tests
+test config_rejects_duplicate_unknown_and_incomplete_settings ... ok
+test declarations_do_not_resolve_check_or_evaluate_bodies ... ok
+test diagnosed_binding_chain_scales_with_input_length ... ignored, long: checks near-linear recovery of a long chain of diagnosed bindings
+test declaration_errors_are_rejected_at_the_same_stage_as_check ... ok
+test diagnosed_recovery_does_not_infer_values_from_callback_requirements ... ok
+test diagnosed_recovery_keeps_pending_call_escape ... ok
+test constant_intervals_analyze_bodies_and_merge_original_warning_locations ... ok
+test checked_lists_hide_representation_and_bind_indices_to_their_list ... ok
+test diagnosed_recovery_skips_coverage_without_a_known_pattern_shape ... ok
+test diagnosed_binding_recovery_preserves_own_contracts ... ok
+test file_uses_contracts_preserve_existing_restrictions ... ok
+test file_uses_external_declarations_check_the_effective_contract ... ok
+test external_cannot_return_path_bases_or_path_in ... ok
+test file_uses_failure_no_fail_is_enforced_at_calls ... ok
+test file_uses_inventory_keeps_original_ast_and_effect_origins ... ok
+test file_uses_imports_and_higher_order_values_use_merged_contracts ... ok
+test file_uses_loading_merges_functions_and_rejects_config_declarations ... ok
+test diagnosed_recovery_preserves_independent_later_checks ... ok
+test file_uses_visibility_reports_once_and_repairs_all_public_functions ... ok
+test interpolation_formats_preserve_recovery ... ok
+test diagnosed_recovery_preserves_partial_structure ... ok
+test interval_boundaries_forget_outer_facts_and_keep_inner_warnings ... ok
+test interval_widths::width_constants_merge_expansions_and_prefer_existing_warnings ... ok
+test inventory_json_keeps_user_key_mappings_as_strings ... ok
+test interval_widths::standard_arithmetic_warnings_keep_constant_evaluation_contract ... ok
+test inventory_json_preserves_resolved_types_order_spans_and_input_hashes ... ok
+test inventory_preserves_ranges_and_standard_signature_relationships ... ok
+test inventory_v2_preserves_kinds_anonymous_implementations_and_opaque_boundaries ... ok
+test inventory_writes_refined_signatures ... ok
+test interval_widths::arithmetic_warnings_keep_the_integer_kind_range_and_primary ... ok
+test inventory_reads_refined_fields_and_aliases ... ok
+test log_standard_declarations_and_effect_identity ... ok
+test opaque_declarations_keep_representation_and_owner_but_hide_its_contract ... ok
+test log_standard_handlers_keep_the_outer_effect_contract ... ok
+test opaque_types_keep_nominal_equality_and_nonempty_coverage ... ok
+test local_intervals_report_only_reached_arithmetic_failures ... ok
+test interval_widths::width_boundaries_warn_only_at_reached_operations ... ok
+
+test result: ok. 36 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 64.53s
+
+     Running tests/golden.rs (target/debug/deps/golden-a62b026f8379b5ed)
+
+running 2 tests
+test testdata_components_match_their_text ... ok
+test golden_suite has been running for over 60 seconds
+test golden_suite ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 223.25s
+
+     Running tests/http_exchange_release.rs (target/debug/deps/http_exchange_release-b3cc2f03729ba644)
+
+running 3 tests
+test runtime_error_after_partial_response_finishes ... ok
+test one_sigint_after_partial_response_finishes ... ok
+test cancelled_responses_release_and_leave_file_workers_available ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.03s
+
+     Running tests/l31_http_serve_and_helpers.rs (target/debug/deps/l31_http_serve_and_helpers-896c7fb378eb11d4)
+
+running 6 tests
+test serve_inherits_tail_resuming_handler ... ok
+test computing_handler_allows_another_request_to_run ... ok
+test handler_runtime_error_and_non_tail_inherited_clause_stop_every_task ... ok
+test serve_responds_to_all_simultaneous_requests ... ok
+test serve_returns_network_error_when_port_is_in_use ... ok
+test route_and_helpers_work_with_listen_and_serve_in_both_modes ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.27s
+
+     Running tests/open_062_http.rs (target/debug/deps/open_062_http-1b5681b46e5ac115)
+
+running 4 tests
+test open_062_r14_server_header_rejects_invalid_utf8 ... ok
+test open_062_r14_client_header_returns_invalid_http_data ... ok
+test open_062_r14_query_rejects_invalid_utf8_and_keeps_malformed_escape ... ok
+test open_062_r04_blocked_stdout_does_not_block_http_accept ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.19s
+
+     Running tests/refinement_domains.rs (target/debug/deps/refinement_domains-464a93b36cedf3bb)
+
+running 79 tests
+test and_condition_boundaries_follow_lean_entry ... ok
+test characters_in_branches_follow_lean_rows ... ok
+test dependent_function_result_local_obligations ... ok
+test bytes_string_length_relations_follow_lean_entry ... ok
+test expected_branch_merges_preserve_checking_boundaries ... ok
+test failure_precise_results_follow_lean_entry ... ok
+test expected_branch_merges_keep_nonempty_type_arguments ... ok
+test float_classification_branches_follow_lean_rows ... ok
+test from_characters_conversion_follows_lean_rows ... ok
+test expected_branch_rows_follow_lean_entry ... ok
+test generic_type_arguments_in_dependent_arguments ... ok
+test list_append_closing_rows_follow_lean_entry ... ok
+test generic_type_arguments_from_dependent_function_results ... ok
+test list_head_tail_append_precise_results ... ok
+test list_length_precise_result_positions ... ok
+test list_at_calls_follow_lean_entry ... ok
+test list_literal_lengths_follow_lean_entry ... ok
+test list_length_relations_follow_lean_entry ... ok
+test list_literal_arguments_follow_lean_entry ... ok
+test list_map_filter_bodies_check_as_user_definitions ... ok
+test map_set_from_list_type_argument_inference ... ok
+test list_map_filter_precise_results ... ok
+test map_set_higher_bodies_check_as_user_definitions ... ok
+test o124_integer_widths_and_signs ... ok
+test map_set_list_conversion_contracts ... ok
+test o126_character_value_range ... ok
+test map_set_higher_precise_results ... ok
+test o125_byte_value_range ... ok
+test o127_string_character_range ... ok
+test o128_float_and_float32 ... ok
+test o129_decimal_range_and_comparison ... ok
+test o130_string_lengths ... ok
+test o132_bytes_length ... ok
+test o131_list_length ... ok
+test o134_set_size_and_invariance ... ok
+test o133_map_size_and_variance ... ok
+test o135_record_fields_and_whole_condition ... ok
+test o136_dependent_endpoints_and_linear_relations ... ok
+test o137_arithmetic_contracts ... ok
+test o138_branch_and_short_circuit_facts ... ok
+test o139_named_function_and_lambda_contracts ... ok
+test o141_permission_uses_and_target_membership ... ok
+test map_size_relations_match_lean_entry ... ok
+test o143_same_length_index_is_usable ... ok
+test o144_logic_measure_and_target_membership ... ok
+test o140_higher_order_contracts ... ok
+test ordinary_list_literals_join_precise_elements_and_spreads ... ok
+test parenthesized_values_follow_lean_entry ... ok
+test range_checked_annotations_follow_lean_entry ... ok
+test range_checked_projection_facts_follow_lean_entry ... ok
+test o142_nonempty_list_is_usable ... ok
+test o167_inference_restrictions_and_their_contrasts ... ok
+test range_get_from_calls_follow_lean_entry ... ok
+test range_get_matches_the_retained_list_index ... ok
+test range_integer_boundaries_and_error_show_are_preserved ... ok
+test range_checked_type_positions_follow_lean_entry ... ok
+test range_get_from_projection_rows_follow_lean_entry ... ok
+test refinement_check_bare_and_widened_targets ... ok
+test refinement_check_captured_environment ... ok
+test refinement_check_environment_with_data_collection ... ok
+test range_public_projection_parameters_follow_lean_entry ... ok
+test refinement_check_none_sort_target ... ok
+test refinement_check_on_list_length ... ok
+test refinement_check_on_record_refinement ... ok
+test refinement_check_on_recursive_data ... ok
+test refinement_check_polymorphic_environment_two_data_types ... ok
+test refinement_check_polymorphic_function_value ... ok
+test refinement_check_polymorphic_set_and_map_environment ... ok
+test refinement_check_runs ... ok
+test refinement_check_uses_runtime_environment ... ok
+test refinement_annotations_read_inferred_locals ... ok
+test refinement_check_value_evaluated_once ... ok
+test safe_list_access_returns_the_selected_element ... ok
+test scope_matches_branches_follow_lean_rows ... ok
+test refinement_check_in_dependent_arguments ... ok
+test set_size_relations_match_lean_entry ... ok
+test unresolved_refinement_types_require_annotations ... ok
+test range_public_projection_annotations_follow_lean_entry ... ok
+test value_arguments_instantiate_dependent_calls ... ok
+
+test result: ok. 79 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 47.28s
+
+     Running tests/scope_annotations.rs (target/debug/deps/scope_annotations-07aeb849682d5ee7)
+
+running 20 tests
+test effect_coverage_flows_through_lambdas_callbacks_and_resume ... ok
+test effect_coverage_preserves_missing_effect_diagnostics ... ok
+test effect_coverage_reports_one_failure_per_argument ... ok
+test effect_coverage_keeps_nested_types_and_failures_invariant ... ok
+test malformed_type_arguments_keep_the_original_syntax_diagnostic ... ok
+test duplicate_atoms_report_both_original_elements ... ok
+test only_certified_opaque_types_accept_one_scope ... ok
+test multiline_scopes_keep_valid_groups_and_expression_diagnostics ... ok
+test opaque_standard_values_have_no_public_representation ... ok
+test invalid_scopes_are_rejected_by_the_argument_contract ... ok
+test relative_scope_annotation_is_accepted ... ok
+test opaque_standard_value_types_keep_their_invariant_scope ... ok
+test scope_shorthand_preserves_atoms_and_source_elements ... ok
+test runtime_bases_and_secret_lists_are_not_scope_arguments ... ok
+test shorthand_reports_name_resolution_errors_and_repairs_once ... ok
+test scoped_function_types_and_failure_arguments_survive_instantiation ... ok
+test unclosed_scopes_stop_at_the_next_unexpected_token ... ok
+test value_type_scope_misuse_and_unrecoverable_syntax_are_rejected ... ok
+test port_arguments_use_integer_literal_values_and_widths ... ok
+test effect_coverage_uses_one_same_named_atom ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.08s
+
+     Running tests/vm_handlers.rs (target/debug/deps/vm_handlers-b47748e537aa2d5b)
+
+running 9 tests
+test at_static_index_in_method ... ok
+test at_static_index_across_resume ... ok
+test file_uses_failure_contract_connects_to_vm_handlers ... ok
+test clause_range_parameter_reaches_open_io ... ok
+test at_value_through_handler_clause_is_same ... ok
+test local_builders::local_builders_connect_source_to_vm_and_reference ... ok
+test typed_failure_retains_error_across_nested_writer_release ... ok
+test blocks::block_values_returns_guards_and_die_reach_vm_and_reference ... ok
+test scripts_connect_real_codegen_to_handlers_and_runtime ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 48.45s
+
+     Running tests/vm_lazy.rs (target/debug/deps/vm_lazy-8a0c73089b7d04bc)
+
+running 2 tests
+test path_bases_in_lazy_is_same_env ... ok
+test scripts_execute_nested_captured_and_repeated_lazy_bodies ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.43s
+
+selected checks passed
+real 477.04
+user 1393.10
+sys 24.66
+exit=0

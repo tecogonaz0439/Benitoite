@@ -1,0 +1,279 @@
+--- C2/scripts/check/formal_plan.py
++++ overlay/scripts/check/formal_plan.py
+@@ -3309,6 +3309,7 @@
+     limit = None if kind is None else _MEMORY_LIMITS[kind]["value"]
+     started = monotonic_ns()
+     peak, stop = None, None
++    _RESOURCE_USE.child_exit = None
+     with log.open("wb") as stream:
+         try:
+             (code, signal, timed_out), peak, stop = _run_child(launcher, cwd, env, stream, timeout, limit)
+@@ -3318,6 +3319,11 @@
+         if stop is not None:
+             # 止めた理由を子の記録（部分の資料の .log）に残す。.log は結果の比較から外れる（_compare_ignored）。
+             stream.write(f"\nformal plan: {stop}\n".encode())
++    # 子のstdout（成功時はJSONの場合もある）と失敗時の最終markerはそのまま保つ。
++    # 副次の.logも全artifactのbytes/SHAへ含まれ、結果の意味比較からは既存規則で除かれる。
++    _write(log.with_name(log.stem + ".outcome.log"),
++           dict(version=1, osExit=_RESOURCE_USE.child_exit,
++                monitorExit=dict(code=code, signal=signal, timedOut=timed_out), reason=stop))
+     exit_status = _ExitStatus(code=code, signal=signal, timedOut=timed_out)
+     label = " ".join(Path(str(arg)).name for arg in (argv[:3] if kind == "script" else argv[:1]))
+     exit_status.memory_stop = None if stop is None else f"{label} {stop}"
+@@ -3592,56 +3598,148 @@
+         return _wait_child(launcher, cwd, env, stream, timeout, limit, method, unit=unit, evidence=evidence)
+ 
+ 
++class _ChildWaiter:
++    """OSの終了通知と、wait4を行う単独の所有者。根をreapするまではPIDを再利用させない。"""
++
++    def __init__(self, pid):
++        self.pid, self.result, self.fd, self.queue = pid, None, None, None
++
++    def open(self):
++        import errno
++        import select
++
++        pid = self.pid
++        try:
++            if sys.platform.startswith("linux"):
++                # pidfdの可読通知は子をreapしない。Python 3.9以降の標準APIを使う。
++                if not hasattr(os, "pidfd_open"):
++                    raise OSError("pidfd_open is required to wait for a child without a reaper thread")
++                self.fd = os.pidfd_open(pid)
++            elif sys.platform == "darwin":
++                # 登録前に終了した短命の子と、登録直後の終了の両方を単独wait4で拾う。
++                self.queue = select.kqueue()
++                if not self._poll():
++                    event = select.kevent(pid, filter=select.KQ_FILTER_PROC,
++                                          flags=select.KQ_EV_ADD | select.KQ_EV_ONESHOT,
++                                          fflags=select.KQ_NOTE_EXIT)
++                    try:
++                        self.queue.control([event], 0, 0)
++                    except OSError as error:
++                        if error.errno != errno.ESRCH:
++                            raise
++                        # 登録先が既に終了処理へ入った。自分の未reapの子だけを待つ。
++                        self.result = os.wait4(pid, 0)
++                    if self.result is None:
++                        self._poll()
++            else:
++                raise OSError("child exit notification is unsupported on this platform")
++        except BaseException:
++            self.close()
++            raise
++
++    def _poll(self):
++        result = os.wait4(self.pid, os.WNOHANG)
++        if result[0]:
++            self.result = result
++        return self.result is not None
++
++    def ready(self, timeout):
++        import select
++
++        if self.result is not None:
++            return True
++        if self.fd is not None:
++            return bool(select.select([self.fd], [], [], timeout)[0])
++        if self._poll():
++            return True
++        events = self.queue.control([], 1, timeout)
++        if events:
++            if events[0].flags & select.KQ_EV_ERROR:
++                raise OSError(events[0].data, "kqueue child exit notification failed")
++            # NOTE_EXITは終了を通知する。回収とrusage取得はこの所有者だけが行う。
++            self.result = os.wait4(self.pid, 0)
++            return True
++        return self._poll()
++
++    def reap(self):
++        if self.result is None:
++            self.result = os.wait4(self.pid, 0)
++        return self.result
++
++    def close(self):
++        if self.fd is not None:
++            os.close(self.fd)
++            self.fd = None
++        if self.queue is not None:
++            self.queue.close()
++            self.queue = None
++
++
+ def _wait_child(launcher, cwd, env, stream, timeout, limit, method, *, unit=None, evidence=None):
+     import subprocess
+     from time import monotonic
+ 
+     process = subprocess.Popen(launcher, cwd=cwd, env=env, stdout=stream, stderr=subprocess.STDOUT,
+                                start_new_session=True)
+-    waited = {}
+-    # 打ち切りと見張りを続けながら rusage を得るため、wait4 を別のスレッドで待つ。
+-    reaper = threading.Thread(target=lambda: waited.update(result=os.wait4(process.pid, 0)), daemon=True)
+-    reaper.start()
++    waiter = None
+     deadline = monotonic() + timeout
+     timed_out, watched = False, False
+     watch_error = None
+ 
+     def kill():
+-        # 打ち切りでも上限でも、子のグループに加えて、別のセッションへ出た子孫（台本が formal_plan で起動する
+-        # 子）も止める。cgroup の方式では scope の全てのプロセスも止める。台本の子孫が自分の打ち切りまで
+-        # 走り続け、scope を生かし続けないためである。
++        # Macの単独wait4が既に回収した根には、PID再利用後の信号を送らない。
++        if waiter is not None and waiter.result is not None:
++            return
+         if unit is not None:
+             subprocess.run(["systemctl", "--user", "kill", "--signal=SIGKILL", unit], capture_output=True)
+         _kill_tree(process.pid)
+ 
+-    while reaper.is_alive():
+-        remaining = deadline - monotonic()
+-        if remaining <= 0:
+-            timed_out = True
+-            kill()
+-            break
+-        reaper.join(min(remaining, _WATCH_SECONDS) if method == "watch" else remaining)
+-        if method == "watch" and reaper.is_alive():
+-            try:
+-                sample = _process_tree(process.pid)
+-                if process.pid not in sample:
+-                    raise OSError("child is missing from the ps process list")
+-            except (OSError, UnicodeError) as error:
+-                if reaper.is_alive():
+-                    watch_error = str(error)
+-                    kill()
+-                break
+-            if sum(sample.values()) > limit:
+-                watched = True
++    try:
++        waiter = _ChildWaiter(process.pid)
++        waiter.open()
++        while not waiter.ready(0):
++            remaining = deadline - monotonic()
++            if remaining <= 0:
++                timed_out = True
+                 kill()
+                 break
+-    reaper.join()
+-    _, status, usage = waited["result"]
++            if waiter.ready(min(remaining, _WATCH_SECONDS) if method == "watch" else remaining):
++                break
++            if method == "watch":
++                try:
++                    sample = _process_tree(process.pid)
++                    if process.pid not in sample:
++                        if waiter.ready(0):
++                            break
++                        raise OSError("child is missing from the ps process list")
++                except (OSError, UnicodeError) as error:
++                    if not waiter.ready(0):
++                        watch_error = str(error)
++                        kill()
++                    break
++                if sum(sample.values()) > limit:
++                    watched = True
++                    kill()
++                    break
++    except (OSError, UnicodeError) as error:
++        watch_error = str(error)
++        kill()
++    except BaseException:
++        kill()
++        raise
++    finally:
++        try:
++            _, status, usage = waiter.reap() if waiter is not None else os.wait4(process.pid, 0)
++            process.returncode = os.waitstatus_to_exitcode(status)
++        finally:
++            if waiter is not None:
++                waiter.close()
+     returncode = os.waitstatus_to_exitcode(status)
+     # Popen が同じ子をもう一度待たないように、終了を写す。
+     process.returncode = returncode
+     peak = _scope_peak(unit, evidence) if unit is not None else usage.ru_maxrss if sys.platform == "darwin" else None
+     code, signal = (None, -returncode) if returncode < 0 else (returncode, None)
++    _RESOURCE_USE.child_exit = dict(code=code, signal=signal)
+     if timed_out:
+         # 打ち切った子の終了は、これまでどおり code・signal を持たない形にする（_exit・_budget_whole_row）。
+         code, signal = None, None
+@@ -7650,6 +7748,57 @@
+     print("scope timeout: denied scope kill and unavailable process list stopped the launch group")
+ 
+ 
++def _test_child_exit(root):
++    """終了済みの子のOS終了を監視失敗へ変えず、stdoutと原終了・監視結果を別々に保管する。"""
++    from signal import SIGTERM
++    from time import sleep
++    from unittest.mock import patch
++
++    root.mkdir()
++    real_wait4, real_killpg = os.wait4, os.killpg
++    for label, child_code, expected_code, expected_signal in (
++        ("success", "sys.exit(0)", 0, None),
++        ("rejection", "sys.exit(7)", 7, None),
++        ("signal", f"os.kill(os.getpid(), {int(SIGTERM)})", None, int(SIGTERM)),
++    ):
++        directory = root / label
++        directory.mkdir()
++        reaped, late_signals = set(), []
++
++        def delayed_return(pid, options):
++            result = real_wait4(pid, options)
++            if result[0]:
++                reaped.add(result[0])
++                # 外部依存のwait4だけを遅らせる。カーネルでは既に終了・回収済みである。
++                sleep(0.4)
++            return result
++
++        def own_group_only(group, signal):
++            if group in reaped:
++                # 未修正版のred確認でも、再利用されたPIDへ信号を送らない。
++                late_signals.append((group, signal))
++                return
++            return real_killpg(group, signal)
++
++        children = []
++        script = "import json,os,sys,time; time.sleep(0.02); print(json.dumps({'value': 1}),flush=True); " + child_code
++        env = dict(os.environ, **{_SCOPE_ENV: "1"})
++        with patch("os.wait4", side_effect=delayed_return), patch("os.killpg", side_effect=own_group_only):
++            status = _execute(directory, dict(group="fixture", input=label),
++                              [sys.executable, "-c", script], 3, children, env=env, memory="script")
++        expected = dict(code=expected_code, signal=expected_signal, timedOut=False)
++        _require(status == expected and status.memory_stop is None,
++                 f"{label}: the child's OS exit was replaced by a monitor error: {status}")
++        _require(not late_signals, f"{label}: signal sent after reaping the launch PID")
++        log = directory / children[0]["artifact"]["path"]
++        _require(json.loads(log.read_text(encoding="utf-8")) == {"value": 1},
++                 f"{label}: successful JSON stdout was changed")
++        _require(_read(log.with_name(log.stem + ".outcome.log")) ==
++                 dict(version=1, osExit=dict(code=expected_code, signal=expected_signal),
++                      monitorExit=expected, reason=None), f"{label}: raw exit or monitor outcome was not saved")
++    print("child exit: OS success, rejection and signal preserved after delayed wait4; JSON stdout unchanged")
++
++
+ def _test_rss_watch_failure(root):
+     from signal import SIGKILL
+     from unittest.mock import patch
+@@ -7686,7 +7835,12 @@
+                  f"{name}: RSS observation failure not stopped: {status}")
+         log = (directory / children[0]["artifact"]["path"]).read_text(encoding="utf-8")
+         reason = f"process-tree RSS watch failed: {message}"
+-        _require(reason in str(status) and f"formal plan: {reason}" in log, f"{name}: observation failure not recorded")
++        _require(reason in str(status) and log.rstrip().endswith(f"formal plan: {reason}"),
++                 f"{name}: observation failure not recorded as the final marker")
++        outcome = _read((directory / children[0]["artifact"]["path"]).with_name("command-0000.outcome.log"))
++        _require(outcome == dict(version=1, osExit=dict(code=None, signal=int(SIGKILL)),
++                                monitorExit=dict(status), reason=reason),
++                 f"{name}: raw OS termination and monitor failure were not separately saved")
+         child = int(pid_file.read_text())
+         group.assert_called_once_with(child, SIGKILL)
+         _require((name != "denied" or sampled.is_file()) and not individual.called,
+@@ -9065,6 +9219,7 @@
+                 _test_proof_driver(root / "proof")
+                 _test_comparison_stops(root / "comparison-stops")
+                 _test_scope_memory_peak(root / "scope")
++                _test_child_exit(root / "child-exit")
+                 _test_rss_watch_failure(root / "rss-unreadable")
+                 _test_memory_limits(root / "memory")
+                 _test_surface_verdicts(root / "surface")

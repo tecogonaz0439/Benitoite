@@ -1,0 +1,15 @@
+record Box[A]
+  x: A
+end record
+function bottom[T]() -> T
+  return bottom()
+end function
+function same[T](a: Box[T], b: Box[T]{v | v = a}) -> Unit
+  ()
+end function
+function f() -> Unit
+  same(a: Box(x: bottom()), b: Box(x: bottom()))
+end function
+function main() -> Unit
+  ()
+end function

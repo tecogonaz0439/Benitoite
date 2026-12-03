@@ -1,5 +1,5 @@
 //! 対象の正規形・所属・一原子の被覆。比較と hash は構造を使う
-//! （設計書 01-12「操作の対象の範囲の領域と被覆」）。
+//! （設計書 01-12「Domain and covering of operation target ranges」）。
 //!
 //! `formal/Benitoite/Scope/{Domain,Cover,IPCover,RangeCover}.lean` に対応する。
 //! 字句の入口は不正な入力を補完しない。IP の文字列との境界は `ip_text` に分ける。
@@ -7,6 +7,14 @@
 
 /// IP/CIDR の正規形の文字列との変換。
 pub mod ip_text;
+
+/// 起点を保持した範囲の式と、固定した環境による解決。
+pub mod expr;
+
+/// パターンと対象の文字列の純粋な解析。
+pub mod text;
+
+pub(crate) mod warnings;
 
 /// 範囲の構築の失敗。入力の不良と内部の不具合を区別し、利用側で診断へ変換する。
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -34,6 +42,23 @@ pub enum InvalidScope {
 pub struct Path(Vec<String>);
 
 impl Path {
+    /// 正規の要素列から作る。区切りを要素に含めると解析済みの語と一致しなくなるため拒否する。
+    pub fn from_parts(parts: Vec<String>) -> Result<Path, InvalidScope> {
+        if parts.iter().any(|part| {
+            matches!(part.as_str(), "" | "." | "..") || part.contains(['/', '\\', '\0'])
+        }) {
+            return Err(InvalidScope::Path);
+        }
+        Ok(Self(parts))
+    }
+
+    /// 二つの要素列をつなぐ。Lean の `base ++ s` と同じく正規化は行わない。
+    pub fn join(&self, rest: &[String]) -> Path {
+        let mut parts = self.0.clone();
+        parts.extend_from_slice(rest);
+        Self(parts)
+    }
+
     /// 絶対形式を検査して要素列にする。補完やリンクの解決は行わない。
     pub fn parse(text: &str) -> Result<Self, InvalidScope> {
         if text == "/" {
@@ -67,6 +92,14 @@ pub struct PathPattern {
 }
 
 impl PathPattern {
+    /// Lean の `PathPattern.atBase` に従い、種類を保って起点の語を幹の前に付ける。
+    pub fn at_base(&self, base: &Path) -> PathPattern {
+        Self {
+            kind: self.kind,
+            stem: base.join(self.stem.parts()),
+        }
+    }
+
     /// 正規のパスに種類を付ける。幹にワイルドカードがあれば拒否する。
     pub fn new(kind: PathKind, stem: Path) -> Result<Self, InvalidScope> {
         if stem.parts().iter().any(|p| p.contains('*')) {

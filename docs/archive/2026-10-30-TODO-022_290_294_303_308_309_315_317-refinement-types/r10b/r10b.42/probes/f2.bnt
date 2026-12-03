@@ -1,0 +1,16 @@
+function needOne(n: Integer{v | v = 1}) -> Unit
+  ()
+end function
+
+function consume(cb: function(x: Integer, y: Integer) -> Integer{v | v = y}, a: Integer) -> Unit
+  needOne(n: cb(x: 0, y: 1))
+end function
+
+function zero(x: Integer, y: Integer) -> Integer{v | v = 0}
+  return 0
+end function
+
+function main() -> Unit
+  bind h <- consume(a: _, cb: _)
+  h(a: 0, cb: zero)
+end function

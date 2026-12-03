@@ -1,0 +1,10 @@
+data Shape
+  Circle
+  Square
+end data
+function bad(f: function() -> Unit, x: Integer{v | Shape.isCircle(f)}) -> Unit
+  ()
+end function
+function main() -> Unit
+  ()
+end function

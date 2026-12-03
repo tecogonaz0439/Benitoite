@@ -1,0 +1,7 @@
+import Benitoite.Bytes
+function f(x: Bytes{b | b = Bytes.fromList([])}) -> Unit
+  ()
+end function
+function main() -> Unit
+  f(x: Bytes.fromList([1u8]))
+end function

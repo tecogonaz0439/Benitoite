@@ -1,0 +1,8 @@
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+function need(p: Scope.PathIn["/data/**"]{v | Scope.pathMatches(pattern: "/data/a/**", path: Scope.pathText(v))}) -> Unit
+  ()
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,6 +1,6 @@
 //! 文字の変換と ASCII・Unicode の判定（設計書 01-04「Character」、03-06「Character」）。
 //! 名前・権限・引数の数は標準ライブラリのソースの宣言と一致させる
-//! （設計書 02-04「標準ライブラリのソースの持ち方」）。番号は表の中の位置で決まるので、DECLS の中の位置は変えない。
+//! （設計書 02-04「Storing standard library source」）。番号は表の中の位置で決まるので、DECLS の中の位置は変えない。
 
 use crate::builtins::iface::{BuiltinDecl, builtin};
 use crate::runtime::Stop;
@@ -138,7 +138,7 @@ pub const UNICODE_DECLS: &[BuiltinDecl] = &[
     to_lowercase::DECL,
 ];
 
-// 文字数ではなく UTF-8 のバイト数で、構築を始める前に確かめる（設計書 02-09「一つの操作で作る値の大きさの上限」）。
+// 文字数ではなく UTF-8 のバイト数で、構築を始める前に確かめる（設計書 02-09「Single-operation value size limits」）。
 fn case_buf(
     chars: impl Iterator<Item = char> + Clone,
     function: &'static str,

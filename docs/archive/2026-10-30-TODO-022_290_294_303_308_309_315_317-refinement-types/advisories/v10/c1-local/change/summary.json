@@ -1,0 +1,478 @@
+{
+  "schemaVersion": 1,
+  "started": "2026-12-02T00:28:39.420357+00:00",
+  "level": "change",
+  "status": "completed",
+  "candidate": "138d6785cb6e70880d55d47187ee5e94b04678a1",
+  "tree": "d6ae5a60a38c077468f4db5b61e46544c701fc6f",
+  "clean": true,
+  "inputsBefore": [
+    {
+      "path": "Cargo.toml",
+      "sha256": "a5eaf5d181e3bfc169e2c8e632b56bd71b943c08366bb4e2bbc858ce40269dec",
+      "bytes": 1633
+    },
+    {
+      "path": "crates/benitoite/Cargo.toml",
+      "sha256": "a4d105d8058b9463760f41121df23ba91a530c5a875cf49f1c2fee41517a869e",
+      "bytes": 2624
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256": "31aec6efdf14b4aa1205082e560cb30e71b5242848ca5192bb495ac47cbfc286",
+      "bytes": 50695
+    },
+    {
+      "path": "fuzz/Cargo.toml",
+      "sha256": "d8045b5ce1533133739c8b3e53c09c7d88fb0f7ce8252f5640028a73d14a16e2",
+      "bytes": 776
+    },
+    {
+      "path": "fuzz/Cargo.lock",
+      "sha256": "1b6372ad7b0aeeb30758c73e4a053b66e7ba3bb7d633f22643301cb7df16d9a3",
+      "bytes": 50173
+    },
+    {
+      "path": "deny.toml",
+      "sha256": "be3a44ae7ba8be1804238592020094f8c49b5e9e9ed2fc0f625d6d72f5ab5d31",
+      "bytes": 303
+    },
+    {
+      "path": "rust-toolchain.toml",
+      "sha256": "4d7d5425fe623392e565a964fc135c563c316ce125058199eb40b2953ba6ecbb",
+      "bytes": 66
+    },
+    {
+      "path": "formal/lean-toolchain",
+      "sha256": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b",
+      "bytes": 25
+    },
+    {
+      "path": "scripts/check.sh",
+      "sha256": "f2d75083f9076344c6e39082b2f7452df440aeedb1f5271aad743b69ba18139c",
+      "bytes": 38090
+    },
+    {
+      "path": "scripts/check/advisories.py",
+      "sha256": "865e889e1537f857e952bebce6445b91f45fa556e07e1d40cd07bff48badd055",
+      "bytes": 14964
+    },
+    {
+      "path": "scripts/release/about.toml",
+      "sha256": "f46d25f826984417294ca38a04a2a79ab2abae4e60fc03227eefd98681394d2c",
+      "bytes": 837
+    },
+    {
+      "path": "scripts/release/about.hbs",
+      "sha256": "b2a6cb5fda8ee07d4392d9ef5ed4efc286191bc77555062ab77fd61612b257fb",
+      "bytes": 413
+    }
+  ],
+  "tools": [
+    {
+      "tool": "rust",
+      "state": "observed",
+      "text": "rustc 1.98.1 (48a229cea 2026-09-01)\nbinary: rustc\ncommit-hash: 48a229ceaefd4985c50990b14116b6d856af0985\ncommit-date: 2026-09-01\nhost: aarch64-apple-darwin\nrelease: 1.98.1\nLLVM version: 22.1.8",
+      "command": 3
+    },
+    {
+      "tool": "cargo",
+      "state": "observed",
+      "text": "cargo 1.98.1 (797e8a9bc 2026-08-05)\nrelease: 1.98.1\ncommit-hash: 797e8a9bca276c1c9f9f738d2a20f484fa4eea9d\ncommit-date: 2026-08-05\nhost: aarch64-apple-darwin\nlibgit2: 1.9.4 (sys:0.21.0 vendored)\nlibcurl: 8.7.1 (sys:0.4.90+curl-8.21.0 system ssl:(SecureTransport) LibreSSL/3.3.6)\nssl: OpenSSL 3.6.3 9 Jun 2026\nos: Mac OS 27.2.1 [64-bit]",
+      "command": 4
+    },
+    {
+      "tool": "lean",
+      "state": "observed",
+      "text": "Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
+      "command": 5
+    },
+    {
+      "tool": "elan",
+      "state": "observed",
+      "text": "elan 4.2.4 (227caca13 2026-08-25)",
+      "command": 6
+    }
+  ],
+  "advisories": {
+    "report": "advisories/report.json",
+    "unitExit": 0,
+    "targets": [
+      {
+        "name": "workspace",
+        "state": "advisories",
+        "count": 12,
+        "ids": [
+          "RUSTSEC-2026-0422",
+          "RUSTSEC-2026-0423",
+          "RUSTSEC-2026-0424",
+          "RUSTSEC-2026-0486",
+          "RUSTSEC-2026-0566",
+          "RUSTSEC-2026-0567",
+          "RUSTSEC-2026-0568",
+          "RUSTSEC-2026-0569",
+          "RUSTSEC-2026-0570",
+          "RUSTSEC-2026-0571",
+          "RUSTSEC-2026-0572",
+          "RUSTSEC-2026-0573"
+        ],
+        "raw": {
+          "command": [
+            "cargo",
+            "deny",
+            "--format",
+            "json",
+            "--log-level",
+            "debug",
+            "--manifest-path",
+            "Cargo.toml",
+            "--config",
+            "<repo>/target/check-advisories/20261202T002840Z-6pptjk6j/deny.effective.toml",
+            "--locked",
+            "check",
+            "advisories"
+          ],
+          "started": "2026-12-02T00:28:40.674753+00:00",
+          "finished": "2026-12-02T00:28:41.801005+00:00",
+          "exit": 1,
+          "error": null,
+          "stdout": "workspace.stdout",
+          "stderr": "workspace.stderr"
+        },
+        "databases": [
+          {
+            "url": "https://github.com/RustSec/advisory-db",
+            "fetched": "2026-12-02T00:28:41.708984Z"
+          },
+          {
+            "path": "<db>/advisory-db-3157b0e258782691",
+            "commit": "8b46c1ad6c00f8bf237b4b12a64652364eb3b2e8"
+          }
+        ]
+      },
+      {
+        "name": "fuzz",
+        "state": "advisories",
+        "count": 11,
+        "ids": [
+          "RUSTSEC-2026-0422",
+          "RUSTSEC-2026-0423",
+          "RUSTSEC-2026-0424",
+          "RUSTSEC-2026-0566",
+          "RUSTSEC-2026-0567",
+          "RUSTSEC-2026-0568",
+          "RUSTSEC-2026-0569",
+          "RUSTSEC-2026-0570",
+          "RUSTSEC-2026-0571",
+          "RUSTSEC-2026-0572",
+          "RUSTSEC-2026-0573"
+        ],
+        "raw": {
+          "command": [
+            "cargo",
+            "deny",
+            "--format",
+            "json",
+            "--log-level",
+            "debug",
+            "--manifest-path",
+            "fuzz/Cargo.toml",
+            "--config",
+            "<repo>/target/check-advisories/20261202T002840Z-6pptjk6j/deny.effective.toml",
+            "--locked",
+            "check",
+            "advisories"
+          ],
+          "started": "2026-12-02T00:28:41.811128+00:00",
+          "finished": "2026-12-02T00:28:42.750777+00:00",
+          "exit": 1,
+          "error": null,
+          "stdout": "fuzz.stdout",
+          "stderr": "fuzz.stderr"
+        },
+        "databases": [
+          {
+            "url": "https://github.com/RustSec/advisory-db",
+            "fetched": "2026-12-02T00:28:42.665675Z"
+          },
+          {
+            "path": "<db>/advisory-db-3157b0e258782691",
+            "commit": "8b46c1ad6c00f8bf237b4b12a64652364eb3b2e8"
+          }
+        ]
+      }
+    ]
+  },
+  "inputsAfter": [
+    {
+      "path": "Cargo.toml",
+      "sha256": "a5eaf5d181e3bfc169e2c8e632b56bd71b943c08366bb4e2bbc858ce40269dec",
+      "bytes": 1633
+    },
+    {
+      "path": "crates/benitoite/Cargo.toml",
+      "sha256": "a4d105d8058b9463760f41121df23ba91a530c5a875cf49f1c2fee41517a869e",
+      "bytes": 2624
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256": "31aec6efdf14b4aa1205082e560cb30e71b5242848ca5192bb495ac47cbfc286",
+      "bytes": 50695
+    },
+    {
+      "path": "fuzz/Cargo.toml",
+      "sha256": "d8045b5ce1533133739c8b3e53c09c7d88fb0f7ce8252f5640028a73d14a16e2",
+      "bytes": 776
+    },
+    {
+      "path": "fuzz/Cargo.lock",
+      "sha256": "1b6372ad7b0aeeb30758c73e4a053b66e7ba3bb7d633f22643301cb7df16d9a3",
+      "bytes": 50173
+    },
+    {
+      "path": "deny.toml",
+      "sha256": "be3a44ae7ba8be1804238592020094f8c49b5e9e9ed2fc0f625d6d72f5ab5d31",
+      "bytes": 303
+    },
+    {
+      "path": "rust-toolchain.toml",
+      "sha256": "4d7d5425fe623392e565a964fc135c563c316ce125058199eb40b2953ba6ecbb",
+      "bytes": 66
+    },
+    {
+      "path": "formal/lean-toolchain",
+      "sha256": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b",
+      "bytes": 25
+    },
+    {
+      "path": "scripts/check.sh",
+      "sha256": "f2d75083f9076344c6e39082b2f7452df440aeedb1f5271aad743b69ba18139c",
+      "bytes": 38090
+    },
+    {
+      "path": "scripts/check/advisories.py",
+      "sha256": "865e889e1537f857e952bebce6445b91f45fa556e07e1d40cd07bff48badd055",
+      "bytes": 14964
+    },
+    {
+      "path": "scripts/release/about.toml",
+      "sha256": "f46d25f826984417294ca38a04a2a79ab2abae4e60fc03227eefd98681394d2c",
+      "bytes": 837
+    },
+    {
+      "path": "scripts/release/about.hbs",
+      "sha256": "b2a6cb5fda8ee07d4392d9ef5ed4efc286191bc77555062ab77fd61612b257fb",
+      "bytes": 413
+    }
+  ],
+  "after": {
+    "candidate": "138d6785cb6e70880d55d47187ee5e94b04678a1",
+    "tree": "d6ae5a60a38c077468f4db5b61e46544c701fc6f",
+    "clean": true
+  },
+  "finished": "2026-12-02T00:28:43.024403+00:00",
+  "commands": [
+    {
+      "label": "installed/rust",
+      "argv": [
+        "rustup",
+        "toolchain",
+        "list"
+      ],
+      "cwd": "<repo>",
+      "started": "2026-12-02T00:28:39.512396+00:00",
+      "returncode": 0,
+      "timedOut": false,
+      "finished": "2026-12-02T00:28:39.552486+00:00",
+      "elapsedSeconds": 0.040091875,
+      "stdout": {
+        "path": "commands/001/stdout.raw",
+        "sha256": "1458575ee513aa8da3ad77fe5f7717c4db26aea8300733a4b66a5c688e016512",
+        "bytes": 104
+      },
+      "stderr": {
+        "path": "commands/001/stderr.raw",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    {
+      "label": "installed/lean",
+      "argv": [
+        "elan",
+        "toolchain",
+        "list"
+      ],
+      "cwd": "<repo>",
+      "started": "2026-12-02T00:28:39.553008+00:00",
+      "returncode": 0,
+      "timedOut": false,
+      "finished": "2026-12-02T00:28:39.574316+00:00",
+      "elapsedSeconds": 0.021311583000000023,
+      "stdout": {
+        "path": "commands/002/stdout.raw",
+        "sha256": "791877e44df146ae0f6595c2e6099a0058e60c4cdf051d91f22f60318d945582",
+        "bytes": 50
+      },
+      "stderr": {
+        "path": "commands/002/stderr.raw",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    {
+      "label": "tool/rust",
+      "argv": [
+        "rustc",
+        "--version",
+        "--verbose"
+      ],
+      "cwd": "<repo>",
+      "started": "2026-12-02T00:28:39.574944+00:00",
+      "returncode": 0,
+      "timedOut": false,
+      "finished": "2026-12-02T00:28:39.720072+00:00",
+      "elapsedSeconds": 0.14513537499999996,
+      "stdout": {
+        "path": "commands/003/stdout.raw",
+        "sha256": "e2211d4c0760a2a3b03eab88e42f8848952b7aa2ed649277a8fdbf3ce1838fd4",
+        "bytes": 192
+      },
+      "stderr": {
+        "path": "commands/003/stderr.raw",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    {
+      "label": "tool/cargo",
+      "argv": [
+        "cargo",
+        "--version",
+        "--verbose"
+      ],
+      "cwd": "<repo>",
+      "started": "2026-12-02T00:28:39.720653+00:00",
+      "returncode": 0,
+      "timedOut": false,
+      "finished": "2026-12-02T00:28:39.767546+00:00",
+      "elapsedSeconds": 0.04690045799999998,
+      "stdout": {
+        "path": "commands/004/stdout.raw",
+        "sha256": "0a6951e7a516801831deb3c6d9495a8c81eb4b6dcd3a755aa52f376ea131a53b",
+        "bytes": 335
+      },
+      "stderr": {
+        "path": "commands/004/stderr.raw",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    {
+      "label": "tool/lean",
+      "argv": [
+        "lean",
+        "--version"
+      ],
+      "cwd": "<repo>/formal",
+      "started": "2026-12-02T00:28:39.768088+00:00",
+      "returncode": 0,
+      "timedOut": false,
+      "finished": "2026-12-02T00:28:40.029232+00:00",
+      "elapsedSeconds": 0.26115395799999996,
+      "stdout": {
+        "path": "commands/005/stdout.raw",
+        "sha256": "20f42f897511ec814f7616bd9a193ae7504aa2f52fb05299eb752936eb77ca6e",
+        "bytes": 106
+      },
+      "stderr": {
+        "path": "commands/005/stderr.raw",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    {
+      "label": "tool/elan",
+      "argv": [
+        "elan",
+        "--version"
+      ],
+      "cwd": "<repo>",
+      "started": "2026-12-02T00:28:40.029884+00:00",
+      "returncode": 0,
+      "timedOut": false,
+      "finished": "2026-12-02T00:28:40.037286+00:00",
+      "elapsedSeconds": 0.007405459000000003,
+      "stdout": {
+        "path": "commands/006/stdout.raw",
+        "sha256": "4d6d8559be5dfea9ce99c599ff7c17d24cded115cb0bda0d9559b7ce7defe43f",
+        "bytes": 34
+      },
+      "stderr": {
+        "path": "commands/006/stderr.raw",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    {
+      "label": "dry-run",
+      "argv": [
+        "scripts/check.sh",
+        "--level",
+        "change",
+        "--base",
+        "80e8127a4f7edff946529153b2002666cc35edc1",
+        "--only",
+        "licenses,advisories",
+        "--dry-run"
+      ],
+      "cwd": "<repo>",
+      "started": "2026-12-02T00:28:40.037836+00:00",
+      "returncode": 0,
+      "timedOut": false,
+      "finished": "2026-12-02T00:28:40.047484+00:00",
+      "elapsedSeconds": 0.009650790999999992,
+      "stdout": {
+        "path": "commands/007/stdout.raw",
+        "sha256": "8af517e51eb72c8872e706f7a37eebe6ec3b0004b4405949b28fd139fc778be6",
+        "bytes": 1114
+      },
+      "stderr": {
+        "path": "commands/007/stderr.raw",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    {
+      "label": "check/change",
+      "argv": [
+        "scripts/check.sh",
+        "--level",
+        "change",
+        "--base",
+        "80e8127a4f7edff946529153b2002666cc35edc1",
+        "--only",
+        "licenses,advisories"
+      ],
+      "cwd": "<repo>",
+      "started": "2026-12-02T00:28:40.048278+00:00",
+      "returncode": 0,
+      "timedOut": false,
+      "finished": "2026-12-02T00:28:42.765938+00:00",
+      "elapsedSeconds": 2.7176532079999998,
+      "stdout": {
+        "path": "commands/008/stdout.raw",
+        "sha256": "606df1d5f4c9c7cac0b7108890e3f3cc8d2583ca04c482d0fd5b1de607186d1d",
+        "bytes": 70292
+      },
+      "stderr": {
+        "path": "commands/008/stderr.raw",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    }
+  ],
+  "candidateAccepted": false,
+  "advisoryAssessment": "二対象のstateを別々に読む。単位終了0を検出0件や四ツール照合済みへ読み替えない。",
+  "licensesScope": "changeの既存licenses単位はworkspaceの許諾照合。fuzzの二lock照合はadvisories単位。"
+}

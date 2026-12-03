@@ -1,0 +1,4 @@
+type BytesMeasure(text: String) = Integer{r | String.byteLength(text) = r}
+function main() -> Unit
+  ()
+end function

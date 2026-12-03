@@ -1,0 +1,204 @@
+{
+  "range": {
+    "paths": [
+      "crates/benitoite/src/prelude/stdlib/Range.bnt"
+    ],
+    "commits": [
+      {
+        "commit": "966f7783e9fd9c4de4bade5f933a58ebef18a3d7",
+        "subject": "R40.36: name the Range projection parameter checked and check the Checked* exchange types against Lean"
+      },
+      {
+        "commit": "706810b4bc83b7cf4d67563975918dc510952807",
+        "subject": "R40.15: add List.at and Range.getFrom and treat value-only list literals and parentheses as argument values"
+      },
+      {
+        "commit": "6087cce5102c6ecde2aef17f660b94d3d45d9af5",
+        "subject": "R40.12: give the Range projections precise signatures and type the standard Checked records with their refinements"
+      },
+      {
+        "commit": "0940a0c818ed3b732360bb5ea8832f409e1edb43",
+        "subject": "R40.01b: give the Range checks their refined records and bodies and make List.length precise"
+      }
+    ],
+    "diff_sha256": "d5447044cad940996a9e34031116a4d8b8fcac99d7421d5444accbce2b2f5177"
+  },
+  "interval": {
+    "paths": [
+      "crates/benitoite/src/typeck/interval/flow.rs",
+      "crates/benitoite/src/typeck/interval/flow/range.rs"
+    ],
+    "commits": [
+      {
+        "commit": "e7a57fd923a9b1687d7fa93560f3e4812809de70",
+        "subject": "Merge branch 'san_benito' into m014/d10-en (K10 into the English design)"
+      },
+      {
+        "commit": "800d3fc98ff4281f09cbd74f922647b1fb2b737a",
+        "subject": "Do not look up the occurrence table for direct builtins with range arguments"
+      },
+      {
+        "commit": "202d5f9acf3dfa50416bd2fdb52f44ec896f4364",
+        "subject": "D10 category B (Codex): move design heading references in code, tests, and tools to the English edition"
+      },
+      {
+        "commit": "bddc985d2ecd0b0b8e853b29ef014ad9aed71e94",
+        "subject": "R50.13: write the return ranges and switch the interval export to surface version 18"
+      },
+      {
+        "commit": "966f7783e9fd9c4de4bade5f933a58ebef18a3d7",
+        "subject": "R40.36: name the Range projection parameter checked and check the Checked* exchange types against Lean"
+      },
+      {
+        "commit": "60a254fc52e3a9e775c5ec5a3f6d5ec12bca7858",
+        "subject": "Generate constructor tester bindings for user data (R10a.16)"
+      },
+      {
+        "commit": "4a70a1917dfc359d732b2c7c33679b1ba0008f92",
+        "subject": "Resolve range parameters in the range namespace (R10a.15)"
+      },
+      {
+        "commit": "da986a526e4f4d1b0f69a6589e33edd3ad52600c",
+        "subject": "Resolve refinement binders and parameter references in signatures (R10a.13)"
+      }
+    ],
+    "diff_sha256": "91978d07686a961a54cca88956ce99363b9a7f151755b5980ef7929ca5f0d9a5"
+  },
+  "layer_join": {
+    "paths": [
+      "crates/benitoite/src/typeck/solve/layers.rs",
+      "crates/benitoite/src/typeck/refine_ctx.rs"
+    ],
+    "commits": [
+      {
+        "commit": "95e5bf87f5c0bf54839865583f262cdc519362a1",
+        "subject": "V10.07: skip the trivial implication of a join and stop copying the context chain"
+      },
+      {
+        "commit": "08d8d4c1c3c9de6962d7abb44cd3496828f25412",
+        "subject": "V10.07: look up the first cell of a layer class from a table"
+      },
+      {
+        "commit": "202d5f9acf3dfa50416bd2fdb52f44ec896f4364",
+        "subject": "D10 category B (Codex): move design heading references in code, tests, and tools to the English edition"
+      },
+      {
+        "commit": "1a3e403a0617b0da8c179ebc895f73f8846d656f",
+        "subject": "R70.C-fix: handle the group C review (RV-R70.C)"
+      },
+      {
+        "commit": "0102178d08d6ba6534b87abdb8098824902413ce",
+        "subject": "R70.14: connect the field-relation preprocessing to a fixed internal budget"
+      },
+      {
+        "commit": "e581feff6c32c8a1a3087461403dd4e6e5972729",
+        "subject": "R70.13: take the proof budget from the owner of the checked body"
+      },
+      {
+        "commit": "1b1de054a2bc36cd4dd1d5af04c7ad70a10330eb",
+        "subject": "R60.19: replace work identifiers in src comments and test strings with design references"
+      },
+      {
+        "commit": "1c8d003488e19f9bb9bb2ce837584b6ae32638c0",
+        "subject": "R60.02: cite an existing design section and record the results"
+      },
+      {
+        "commit": "73e515880028cb7e8cb6b4db6a0a986a0b0460f3",
+        "subject": "R60.02: E0474 shows the required condition, position and known facts"
+      },
+      {
+        "commit": "73fd45f4145d83a6cecfde582cae3c93e02d439c",
+        "subject": "R50.09b: solve goals with record projections in Rust as Lean does"
+      },
+      {
+        "commit": "1525e3c39cb2e7d063e2ae7cd3689f2d21db7d02",
+        "subject": "R40.P12: widen the trivial obligation shortcut and share refinement predicates"
+      },
+      {
+        "commit": "45f8e1bb50b4e8a7a29fde52218234498670172e",
+        "subject": "R40.31: give the Bytes and String length relations their precise results and default effect type arguments to their base"
+      },
+      {
+        "commit": "f7da63584d65a294ed3a628468d71c92ccd02f23",
+        "subject": "R40.14: make NonEmptyList an alias of the non-empty List and keep refinements through an immediate pipe hole"
+      },
+      {
+        "commit": "27860e58413678210b07865ee280c5ab54b02ce1",
+        "subject": "R40.09: precise Map/Set conversions and J-R40-23 type argument choice at invariant and negative positions"
+      },
+      {
+        "commit": "0b16bcca21ca5d2195a4314da24d9359d9a20d33",
+        "subject": "R10b.44: map late partial-application holes after layer recovery"
+      },
+      {
+        "commit": "c038dc631758d961b3f2b7a701e81e874ec253ca",
+        "subject": "R10b.42: fix the stage-end review findings (obligation shortcuts, hole mapping, record fields, operator operands, die dictionary, try error layers)"
+      },
+      {
+        "commit": "db7514a1b68210b622a5c540d0c60532b024e3a0",
+        "subject": "R10b.38c5: choose type arguments and list elements from checked destinations"
+      },
+      {
+        "commit": "1720806e2b111ad4c4cdd8d73cbb31473ac9729e",
+        "subject": "R10b.38c4: fix the performance regressions of the three-phase solve"
+      },
+      {
+        "commit": "5871f4c75d97095467d8206bb4dd4396d9b26716",
+        "subject": "R10b.38c4 by Codex: remove waiting sets and skip unread operator layers"
+      },
+      {
+        "commit": "e96ff00bda21efe3de4eb0d0de503158b3a56cb5",
+        "subject": "R10b.38c3 by Codex: choose operator relations in the layer phase"
+      },
+      {
+        "commit": "17ed50362e826908ccfb990209b3bbf54c11987d",
+        "subject": "R10b.38c2 by Codex: production layer phase for the three-phase solve"
+      },
+      {
+        "commit": "3e179b6285f0adacc6c2551f85cbd7fd2f9b6337",
+        "subject": "R10b.38c1 by Codex: shadow layer computation for the three-phase solve"
+      },
+      {
+        "commit": "ab6b32a9e8dd8d2cb5873fccb91ea1324cb00176",
+        "subject": "R10b.34a by DeepSeek: close dependent handler clause parameters, prune unrelated premises, chain arm exclusions, show range variables by name, stop on narrowed unreachable branches"
+      },
+      {
+        "commit": "c448d3c08680dae6fff75011677f50f8b939e004",
+        "subject": "R10b.31 by DeepSeek: match arm facts, field relations, handler clause and list rest contexts"
+      },
+      {
+        "commit": "094e2700a4ce121f1d15b37ec4de22ccd5c9d232",
+        "subject": "R10b.30 by DeepSeek: join list element types like Lean joinType (fix-back for the desugar_export regression)"
+      },
+      {
+        "commit": "244ce60d05e30480bb4724282ed8668dae113cd2",
+        "subject": "R10b.30 by DeepSeek (first round): comparison, arithmetic and negation result refinements"
+      },
+      {
+        "commit": "2033c4187e56dcbf674c497d9f6dede02ccb80cc",
+        "subject": "R10b.29 by DeepSeek: add branch facts for if, else if, guard, and, or (branchFacts)"
+      },
+      {
+        "commit": "5d18cd6706d18745f7b288afafff4aff1bd47e5d",
+        "subject": "R10b.20a by DeepSeek: fix the group C review findings (contravariant slot layers, partial-application holes, bound results, joins, diagnostics E0476-E0478)"
+      },
+      {
+        "commit": "bcb11191a36541d642c728fb020cabd8436bbef2",
+        "subject": "R10b.20 by DeepSeek: join types by Lean's joinType (a<=b, b<=a, shared core), with range variables shared across join sources"
+      },
+      {
+        "commit": "ba617fb5fd06a1a5a7559d46503dcce8b102f0bc",
+        "subject": "R10b.16 by DeepSeek: close dependent call results and check direct flows under the call context"
+      },
+      {
+        "commit": "bb85b71243dbe6ef7857e153c0e2955aefe5010d",
+        "subject": "R10b.07a by DeepSeek: lift binder environments under nested function types"
+      },
+      {
+        "commit": "f077b6fde9c1122a493dc49f05fdf1a3a9ee4ecd",
+        "subject": "R10b.02 by DeepSeek: bind signature parameter types to body locals"
+      }
+    ],
+    "diff_sha256": "96d54c7af9619fe67de4647171a38d74466befa729d936ca0a3aca78f1a36069"
+  }
+}

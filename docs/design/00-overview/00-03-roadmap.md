@@ -1,129 +1,129 @@
-# ロードマップ
+# Roadmap
 
-## 目的と範囲
+## Purpose and scope
 
-初回リリース版の範囲（含めるものと含めないもの）と、その完了条件を定める。あわせて、初回リリース版で利用者に宣言する保証、版の番号とコードネーム、自作する部分と既存の OSS を使う部分の区分、利用する既存の OSS のライセンス、形式検証の範囲、実装の分担を定める。
+This chapter specifies the scope of the first release (what is included and excluded) and its completion conditions. It also specifies the guarantees declared to users for the first release, version numbers and codename, the boundary between in-house components and existing OSS, licenses of existing OSS dependencies, the scope of formal verification, and the division of work for implementation.
 
-各機能の中身は個別の章で定める。初回リリースの後の改造と検討の項目は docs/todo/ に置く（設計者が手元に持つ非公開の別のリポジトリ）。
+The details of each feature are specified in individual chapters. Post-first-release changes and open investigations are placed in `docs/todo/` (a separate private repository held locally by the designer).
 
-## 前提
+## Background
 
-[目的と設計原則](00-01-goals.md)の二つの目的と、目的が衝突したときの判断基準を前提とする。特に、中核の自作に時間がかかる場合は提供する範囲と時期で調整し、提供済みの機能について宣言した保証は弱めない。
+This chapter assumes the two goals and the conflict-resolution criteria specified in [Goals and design principles](00-01-goals.md). In particular, when in-house core work takes longer, scope and schedule are adjusted rather than weakening declared guarantees of delivered features.
 
-処理系の構成と段は[全体像](00-02-architecture.md)に従う。処理系は Rust で書き、LLM が実装する。
+The structure and stages of the language implementation follow [Architecture overview](00-02-architecture.md). The language implementation is written in Rust and implemented by LLMs.
 
-「初回リリース版」は、機能の範囲の名前である。その範囲を最初にリリースする版が `0.0.1` である。
+"First release" is the name of a feature scope; the first version releasing that scope is `0.0.1`.
 
-## 仕様
+## Specification
 
-### バージョンとコードネーム
+### Version and codename
 
-【決定】処理系のバージョンは、メジャー・マイナー・パッチの三つの数を `.` でつないだ形（`1.2.3` など）で表す。
+[Decision] The version of the language implementation is written as three numbers joined by `.` (major, minor, patch, such as `1.2.3`).
 
-【決定】初回リリース版の範囲を最初にリリースする版は `0.0.1` とする。`0.0.1` はソースコードだけのリリースとし、実行ファイルは配らない。git のタグは `v0.0.1` とする。メジャーバージョンが 0 の間は、互換性を壊す変更をしてよい。`0.0.x` の間はどのリリースでも、`0.1.0` より後はマイナーバージョンを上げる版（`0.x.0`）に限る。リリースの形と互換性の方針の詳細は[配布形態](../05-platform/05-01-distribution.md)で定める。
+[Decision] The first version releasing the first-release scope is `0.0.1`. `0.0.1` is a source-only release; no executables are distributed. The git tag is `v0.0.1`. While the major version is 0, breaking changes may be made: in any release during `0.0.x`, and only in minor version bumps (`0.x.0`) from `0.1.0` onward. Details of release packaging and compatibility policy are specified in [Distribution](../05-platform/05-01-distribution.md).
 
-【決定】コードネームは、メジャーバージョンが 1 の間まで `San Benito` とする。`0.0.1` のコードネームは `San Benito` である。
+[Decision] The codename is `San Benito` through major version 1. The codename of `0.0.1` is `San Benito`.
 
-### 初回リリース版で宣言する保証
+### Guarantees declared for the first release
 
-【方針】初回リリース版で、静的検査と実行時の権限制御について宣言する範囲は次のとおりとする。ここに書いていない保証を、初回リリース版の処理系が満たしていると宣言しない。
+[Provisional] The guarantees declared for static checking and runtime permission control in the first release are as follows. The first-release language implementation is not claimed to satisfy any guarantee not listed here.
 
-| 項目 | 宣言する範囲 |
+| Item | Declared scope |
 |---|---|
-| 静的検査が保証すること | 型の規則への適合。エフェクトの規則への適合（組み込みの細かいエフェクト（`File.Read`・`Process.Run` など）の区別を含む。関数を引数にとる関数は、エフェクト変数で多相にする）。型のエフェクトに含まない組み込みの操作（プロセスの終了、外部コマンドの起動など）を行わないこと。利用者が定義するエフェクトが、どこかのハンドラで処理されること |
-| 実行時の権限制御 | 行わない。スクリプトは、処理系を起動した利用者の OS の権限で行える操作をすべて行える。隔離は、処理系を起動する側（ハーネスのサンドボックス、コンテナ、OS の権限）に委ねる |
+| What static checking guarantees | Conformance to typing rules. Conformance to effect rules (including distinguishing fine-grained built-in effects such as `File.Read` and `Process.Run`; functions taking function arguments are effect-polymorphic via effect variables). Not performing built-in operations (such as process exit or starting external commands) absent from the function's effect type. Every user-defined effect being handled by some handler. |
+| Runtime permission control | Not performed. Scripts can perform any operation permitted by the OS privileges of the user who started the language implementation. Isolation is delegated to the caller (harness sandbox, container, or OS permissions). |
 
-【決定】初回リリース版の後に実験的として加えたパッケージと外部の関数について、次の保証を加える。外部の関数は取り込みのない WASM のコンポーネントに限り、宣言の型に外部の型を含む関数は `State`、含まない関数は純粋な関数として型が付く。パッケージのエフェクトは公開の関数の型に現れる。手元のパスの依存は、`hash` を書いたときだけ中身を確かめる。操作の対象を実行時に絞る仕組みは持たない。理由: 外部の関数にはホストの関数を与えず、依存の契約は通常の型とエフェクトの検査で確かめるためである。
+[Decision] For packages and external functions added as experimental features after the first release, the following guarantees are added: external functions are restricted to import-free WASM components, functions whose declared type mentions an external type are typed with `State`, and those that do not are typed as pure. Effects of a package appear in the types of its public functions. Local-path dependencies verify contents only when `hash` is specified. There is no runtime mechanism narrowing operation targets. Rationale: External functions receive no host functions, and dependency contracts are verified by ordinary type and effect checking.
 
-【決定】外部の関数は取り込みのないコンポーネントに限るので、外部に作用する経路は標準ライブラリの IO とネットワークの関数だけであり、どれも IO 実行器を通す。
+[Decision] Because external functions are limited to import-free components, the only external-effect pathways are the standard library's IO and network functions, all of which pass through the IO executor.
 
-【決定】初回リリース版の後に、main とテストの関数が宣言したエフェクト上限の非実行の報告と、実行前に許す集合との包含の照合を加えた。照合は静的な契約を対象とし、実行時の権限制御は行わない（[CLI](../06-tooling/06-01-cli.md#実行前のエフェクト上限の照合)）。
+[Decision] After the first release, non-executing reporting of declared effect bounds for `main` and test functions and pre-execution inclusion checking against an allowed set were added. This checking operates on static contracts and does not perform runtime permission control ([CLI](../06-tooling/06-01-cli.md#pre-execution-effect-bound-checking)).
 
-【決定】現在の処理系は、`File.Read`・`File.Write`・`Http.Connect` の閉じた範囲引数と、`Scope.PathIn`・`Http.RequestIn` の不変の範囲の添字を検査する。範囲付きの IO は、検査済みの値に保持した同じパスまたは要求と端点を使う。保証する対象は操作の対象（API に渡したパスの文字列、またはホストとポート）であり、実体の隔離や内容の流れの制限ではない（[セキュリティモデル](../07-quality/07-01-security-model.md#各機構が保証すること)）。非実行の報告は宣言上限の範囲も示すが、実行前の `--allow-effects` の照合は名前の集合だけを使う。実行時の権限制御と情報フロー制御（information-flow control）は実装していない。
+[Decision] The current language implementation checks closed scope arguments on `File.Read`, `File.Write`, and `Http.Connect`, and invariant range indices on `Scope.PathIn` and `Http.RequestIn`. Scoped IO uses the same path or request and endpoint retained in the checked value. The guarantee covers operation targets (path strings or host/port passed to the API), not entity isolation or content flow restriction ([Security model](../07-quality/07-01-security-model.md#what-each-mechanism-guarantees)). Non-executing reports also include declared target bounds, whereas pre-execution `--allow-effects` checking uses only the set of names. Runtime permission control and information-flow control are not implemented.
 
-### 初回リリース版
+### First release
 
-#### 範囲
+#### Scope
 
-【方針】初回リリース版には、次のものを含める。
+[Provisional] The first release includes the following:
 
-| 領域 | 含めるもの |
+| Area | Included |
 |---|---|
-| 言語 | 単一のファイルのスクリプトと、モジュールと import（名前で取り込み、根のディレクトリの下に限る）、ディレクトリを指定した実行。関数の定義と適用、局所の束縛の文 `bind`・`shadow`、条件分岐、代数的データ型の宣言 `data` とパターンで分岐する式 `match … with`（網羅性の検査を含む）、戻り値の型の `->`、HM 型推論、末尾呼び出しの保証。型クラス（辞書渡し。上位の型クラスを含む）、利用者が書ける組み込みの制約 `equality`・`key`、レコード、可変状態、明示遅延（`lazy`・`Lazy.force`）、リソーススコープ、文字列補間、複数行の文字列と raw 文字列、パターンの拡張（ガード・選択肢・範囲・リスト）、トップレベルの定数、型の別名、ドキュメントコメント、エラー処理、属性（`@test`・`@deprecated`）、構造化された IO の並行処理 |
-| 基本型 | `Integer`・`Float`・`String`・`Character`・`Boolean`・`Unit`・`Byte`・`Decimal`（[基本型の意味論](../01-spec/01-04-types-basic.md)） |
-| エフェクトと権限 | エフェクトの注釈と検査、エフェクト変数、組み込みの細かいエフェクト、モジュールの中で宣言するエフェクト、利用者が定義するエフェクトとハンドラ、スクリプトのディレクトリを返す関数。契約の変更を処理系が表示する機能は含めず、同梱の Agent Skill の手順で示す。権限の宣言の構文は設けない。実行時の権限制御、実行前の権限の表示、権限の変更の表示は含めない |
-| ライブラリ | 名前空間 `Benitoite` の標準ライブラリ。prelude の Option・Result・リストと永続コレクション、`Benitoite.IO` の下の IO を行うモジュール（標準出力と標準エラー出力、ファイル、コマンドライン引数、外部コマンドの起動 `Process.run`・`Process.shell` を含む）、`Benitoite.Trait` の標準の型クラス。テキストとデータを処理する純粋なモジュール（`Benitoite.Path`・`Json`・`Regex`・`Csv`・`Time`・`Encoding`・`Hash`）。`Benitoite.Network.Http` の HTTP のサーバ（TLS なし）とクライアント（HTTPS を含む）。実装に使うクレートは[ライブラリの構成](../03-interop/03-01-library-structure.md)で定める |
-| 処理系 | [全体像](00-02-architecture.md)の全段（字句解析から VM とランタイムまで）。span、コメントの保持、構文エラーからの回復を備える |
-| ツール | CLI の `run`・`check`・`test`・`fmt`・`skill`、シェバンによる実行（いずれも処理系をサーバとして動かさずに起動する形）、同梱の Agent Skill |
-| 診断 | 診断コード、span、ソースの抜粋を持つ診断。`help:` による修正案を、直し方を示せる検査の誤りの診断に付ける（[診断](../02-impl/02-10-diagnostics.md)の「修正案」） |
-| 配布 | 処理系の単一バイナリ（macOS の arm64、Linux の x86_64・arm64。[配布形態](../05-platform/05-01-distribution.md)）。`0.0.1` はソースコードだけのリリースとし、実行ファイルを配らない |
+| Language | Single-file scripts, modules and imports (by name, restricted to under the root directory), and directory-based execution. Function definitions and application, local binding statements (`bind`, `shadow`), conditionals, algebraic data type declarations (`data`) and pattern matching (`match ... with`, including exhaustiveness checking), `->` return types, Hindley–Milner type inference, and tail-call guarantees. Type classes (dictionary passing, including superclasses), user-writable built-in constraints (`equality`, `key`), records, mutable state, explicit laziness (`lazy`, `Lazy.force`), resource scopes, string interpolation, multiline and raw strings, pattern extensions (guards, alternatives, ranges, lists), top-level constants, type aliases, documentation comments, error handling, attributes (`@test`, `@deprecated`), and structured IO concurrency. |
+| Basic types | `Integer`, `Float`, `String`, `Character`, `Boolean`, `Unit`, `Byte`, `Decimal` ([Basic types semantics](../01-spec/01-04-types-basic.md)) |
+| Effects and permissions | Effect annotations and checking, effect variables, fine-grained built-in effects, module-declared effects, user-defined effects and handlers, and a function returning the script directory. Displaying contract diffs in the language implementation is excluded and handled by procedures in the bundled Agent Skill. No permission declaration syntax is provided. Runtime permission control, pre-execution permission display, and permission-diff display are excluded. |
+| Libraries | Standard library under namespace `Benitoite`: prelude `Option`, `Result`, lists, and persistent collections; IO modules under `Benitoite.IO` (standard output/error, files, command-line arguments, external commands `Process.run` and `Process.shell`); standard type classes in `Benitoite.Trait`; pure text and data modules (`Benitoite.Path`, `Json`, `Regex`, `Csv`, `Time`, `Encoding`, `Hash`); HTTP server (without TLS) and client (including HTTPS) in `Benitoite.Network.Http`. Crates used are specified in [Library structure](../03-interop/03-01-library-structure.md). |
+| Language implementation | All stages of [Architecture overview](00-02-architecture.md) (lexical analysis through VM and runtime), with spans, comment retention, and syntax error recovery. |
+| Tools | CLI `run`, `check`, `test`, `fmt`, `skill`, shebang execution (all in standalone mode), and bundled Agent Skill. |
+| Diagnostics | Diagnostics with diagnostic codes, spans, and source excerpts, with `help:` suggestions attached to check errors where fixes can be shown ("Suggestions" in [Diagnostics engine](../02-impl/02-10-diagnostics.md)). |
+| Distribution | Single binary of the language implementation (macOS arm64, Linux x86_64/arm64; [Distribution](../05-platform/05-01-distribution.md)). `0.0.1` is source-only and distributes no executables. |
 
-【方針】エフェクトは、外部に作用する処理を組み込みの細かいエフェクトに分け、プロセスの終了・外部コマンドの起動など影響の大きい操作もエフェクトで制限する。ケーパビリティの値は設けない。`IO` は、組み込みのエフェクトをまとめた名前として使う。利用者が定義するエフェクトとハンドラ（代数的エフェクト）も含める。
+[Provisional] External effects are divided into fine-grained built-in effects, restricting high-impact operations such as process exit and starting external commands via effects. No capability values are provided. `IO` is used as a collective name for built-in IO effects. User-defined effects and handlers (algebraic effects) are also included.
 
-並行処理は、スクリプトで簡易な HTTP サーバ（HTML を返す、REST API を提供する）を動かせる水準とする。一つのタスクが接続を待ち受けたり計算を続けたりしている間も、ほかのタスクを止めない。複数のコアでの並列化は含めない（[並行処理](../01-spec/01-11-concurrency.md)）。HTTP サーバの API は[ネットワークのモジュール](../03-interop/03-09-network.md)で定める。
+Concurrency is scoped to running a simple HTTP server (returning HTML or serving a REST API) in a script: while one task accepts connections or computes, other tasks are not blocked. Multi-core parallelism is excluded ([Concurrency](../01-spec/01-11-concurrency.md)). HTTP server APIs are specified in [Network modules](../03-interop/03-09-network.md).
 
-【方針】次のものは初回リリース版に含めない。JIT コンパイラ、複数のコアでの並列化、REPL、LSP サーバ、パッケージ管理、外部の関数（WASM のモジュールの関数）、WASM プラグイン、スクリプトを埋め込んだ実行ファイルの生成、処理系コアの WASM 化、モバイル向けの提供、サーバモード、実行時の権限制御、OS のサンドボックスによる強制、MCP サーバ、エージェントハーネス。
+[Provisional] The following are excluded from the first release: JIT compiler, multi-core parallelism, REPL, LSP server, package management, external functions (WASM module functions), WASM plugins, generating executables with embedded scripts, compiling the language implementation core to WASM, mobile targets, server mode, runtime permission control, OS sandbox enforcement, MCP server, and agent harness.
 
-初回リリース版の後に、実験的としてパッケージ（手元のパスの依存と `benitoite package`）、パッケージの中だけの公開（`public(package)`）、外部の関数と外部の型を加えた。外部の関数は world の直下とインターフェースの中の関数を指せ、レコード・直和型・外部の型も受け渡せる。`package add`・`update` は依存の公開の契約にある組み込みのエフェクトと、その記録の変更を示す（[パッケージ](../06-tooling/06-09-packages.md)）。この報告は、実行前の `main` の権限の表示とは区別する。
+After the first release, packages (local-path dependencies and `benitoite package`), package visibility (`public(package)`), and external functions and external types were added as experimental features. External functions can target top-level world exports and interface functions and pass records, sum types, and external types. `package add` and `update` report built-in effects in a dependency's public contract and changes to recorded effects ([Packages](../06-tooling/06-09-packages.md)); this report is distinct from displaying `main`'s permissions before execution.
 
-【決定】現在の処理系は、36 語のキーワード、`@extensible` による外部の網羅性の条件、`return` の値を同じ物理行で書き始める規則、`try` の明示的な失敗時の処置を実装している。`try e or return` は失敗を呼び出し元へ返し、`try e or die` は `Process.Exit` で終了操作を行う。裸の `try e` は今後も失敗を返す意味に固定する。型とエフェクトの検査は、説明や表示の停止性、意図との一致、外部操作の成功を保証しない（[エラー処理](../01-spec/01-09-errors.md)）。
+[Decision] The current language implementation implements 36 keywords, external exhaustiveness requirements via `@extensible`, the rule requiring `return` values to start on the same physical line, and explicit failure actions on `try`. `try e or return` returns failures to the caller and `try e or die` terminates via `Process.Exit`; bare `try e` remains permanently fixed to returning failure. Type and effect checking do not guarantee termination of messages or `Show`, conformance to intent, or success of external operations ([Error handling](../01-spec/01-09-errors.md)).
 
-#### 完了条件
+#### Completion conditions
 
-【方針】初回リリース版は、次の条件をすべて満たしたときに完了とする。
+[Provisional] The first release is complete when all of the following conditions are met:
 
-| 条件 | 期待する振る舞い |
+| Condition | Expected behavior |
 |---|---|
-| 同梱の Agent Skill だけを与えた LLM が、JSON ファイルを読んで集計するスクリプトを書く | 検査・診断・修正を繰り返して検査を通り、期待する出力を得る |
-| 外部コマンドを引数の配列で起動するスクリプト（`Process.run`）と、シェルで実行するスクリプト（`Process.shell`）を実行する | どちらも期待する出力を得る |
-| 影響の大きい操作（外部コマンドの起動、プロセスの終了、ファイルの書き込み）を、テストのコードのハンドラで差し替えて `test` を実行する | それらの操作を外部に行わずにテストが通る |
-| コメントを含むスクリプトに `fmt` を適用する | コメントが保たれ、整形後も同じ検査結果になる |
+| An LLM given only the bundled Agent Skill writes a script that reads and aggregates a JSON file | Passes checking through check–diagnose–fix iterations and produces the expected output |
+| Run a script starting an external command via argument array (`Process.run`) and a script running via shell (`Process.shell`) | Both produce the expected output |
+| Run `test` while substituting handlers in test code for high-impact operations (starting external commands, exiting the process, writing files) | Tests pass without performing those operations externally |
+| Apply `fmt` to a script containing comments | Comments are preserved and checking produces the same result after formatting |
 
-[配布形態](../05-platform/05-01-distribution.md)で定める各環境での確かめは、初回リリース版の完了条件に含めない（docs/todo の TODO-073）。
+Verification across every target environment specified in [Distribution](../05-platform/05-01-distribution.md) is excluded from the first-release completion conditions (TODO-073 in docs/todo).
 
-### 自作する部分と既存の OSS を使う部分
+### In-house components versus existing OSS
 
-【方針】目的が衝突したときの判断基準（[目的と設計原則](00-01-goals.md)）に従い、処理系の各部分を次のように分ける。ここでいう自作は、既存の OSS を使わずにこのプロジェクトで設計・実装することであり、実装は LLM が行う。
+[Provisional] Following the conflict-resolution criteria ([Goals and design principles](00-01-goals.md)), components of the language implementation are divided as follows. Here "in-house" means designed and implemented in this project without existing OSS; implementation is performed by LLMs.
 
-| 部分 | 区分 | 理由 |
+| Component | Classification | Rationale |
 |---|---|---|
-| 型検査器（HM 型推論・型クラス・エフェクト検査） | 自作 | 言語の中核 |
-| 永続コレクション | 自作 | 言語の中核 |
-| 字句解析器・構文解析器 | 自作 | 実質的な目的（言語処理系の学習）の対象 |
-| 中間表現・バイトコード・VM | 自作 | 実質的な目的の対象 |
-| 診断エンジン | 自作 | LSP の形式に依存しない独自の表現を持つ |
-| メモリの管理（言語の値の回収、確保器、根の列挙） | 自作 | 目的と設計原則の線引きに対する、メモリの管理についてだけの例外とする。値の表現、メモリの管理、VM の枠の持ち方は互いの設計を縛り合うので、回収を外部のクレートに任せると、学ぶ対象の中心が欠けるからである |
-| 10 進の小数（`Decimal`）の算術 | 自作 | 言語の中核にも処理系の主要部にも当たらないが、結果の桁数と丸めの規則（[基本型の意味論](../01-spec/01-04-types-basic.md)）を一か所で守るために、目的と設計原則の線引きの例外として自作する |
-| 標準ライブラリが包む機能（正規表現・JSON・CSV・時刻・Base64・SHA-256・OS の乱数など） | 既存 | 中核にも主要部にも当たらない基盤。使うクレートは[ライブラリの構成](../03-interop/03-01-library-structure.md)で定める |
-| WASM の実行系（Wasmtime） | 既存 | 言語の中核にも処理系の主要部にも当たらない基盤 |
-| Benitoite の型と WIT の型の対応、境界の値の変換 | 自作 | 言語の型と一体で検査し、言語の値の不変条件を守る |
+| Type checker (Hindley–Milner type inference, type classes, effect checking) | In-house | Language core |
+| Persistent collections | In-house | Language core |
+| Lexer and parser | In-house | Target of substantive goal (studying language implementations) |
+| Intermediate representations, bytecode, VM | In-house | Target of substantive goal |
+| Diagnostics engine | In-house | Uses its own format-independent representation rather than LSP |
+| Memory management (value reclamation, allocator, root enumeration) | In-house | Exception to the goals-and-principles boundary solely for memory management, because value layout, GC, and VM frame design tightly constrain one another and delegating GC to an external crate would omit a central learning subject |
+| Decimal arithmetic (`Decimal`) | In-house | Neither language core nor a major part of the language implementation, but built in-house as an exception to enforce the scale and rounding rules ([Basic types semantics](../01-spec/01-04-types-basic.md)) in one place |
+| Functionality wrapped by standard library (regex, JSON, CSV, time, Base64, SHA-256, OS randomness, and so on) | Existing OSS | Infrastructure outside the core and major stages; crates are specified in [Library structure](../03-interop/03-01-library-structure.md) |
+| WASM runtime (Wasmtime) | Existing OSS | Infrastructure outside the core and major stages |
+| Mapping between Benitoite types and WIT types, boundary value conversion | In-house | Checked integrally with language types and enforces language value invariants |
 
-### 利用する既存の OSS のライセンス
+### Licenses of existing OSS dependencies
 
-【方針】処理系と標準ライブラリは、Rust（標準ライブラリ）を基盤として実装する。Rust のライセンスは、MIT と Apache-2.0 のどちらかを選べる形である。標準ライブラリの実装に使うクレートと、依存に許可するライセンスは[ライブラリの構成](../03-interop/03-01-library-structure.md)の「使う Rust のクレート」と「依存のライセンス」で定める。
+[Provisional] The language implementation and standard library are implemented on top of Rust (and its standard library), dual-licensed under MIT or Apache-2.0. Crates used by the standard library and permitted dependency licenses are specified in "Rust crates used" and "Dependency licenses" in [Library structure](../03-interop/03-01-library-structure.md).
 
-性能の比較対象は測定に使うだけで、配布物には含めない。
+Benchmark comparison targets are used only for measurement and are not included in deliverables.
 
-いずれも許容型のライセンスであり、処理系のバイナリに含めて配布するときは、著作権表示とライセンス文を配布物に添える必要がある。Apache-2.0 のものは NOTICE ファイルの内容も添える。【方針】添える一覧は、手で管理せず、配布するバイナリが実際に含むモジュールから生成する。ライセンスはバージョンによって変わりうるからである。表示の方法は[配布形態](../05-platform/05-01-distribution.md)で定める。
+All are permissive licenses requiring copyright notices and license texts in binary distributions, plus `NOTICE` contents for Apache-2.0 crates. [Provisional] The notice list is generated from modules actually linked into the distributed binary rather than maintained by hand, because licenses can change across versions. Presentation is specified in [Distribution](../05-platform/05-01-distribution.md).
 
-【決定】処理系・標準ライブラリ・同梱の Agent Skill・言語の文書・設計書のリポジトリのライセンスは、MIT と Apache-2.0 のデュアルライセンス（`MIT OR Apache-2.0`）とする。著作権表示は `Copyright (c) 2026 tecogonaz and Benitoite contributors` とする（[配布形態](../05-platform/05-01-distribution.md)の「ライセンスの表示」）。
+[Decision] The repository license for the language implementation, standard library, bundled Agent Skill, language documentation, and design documents is dual-licensed under MIT or Apache-2.0 (`MIT OR Apache-2.0`). The copyright notice is `Copyright (c) 2026 tecogonaz and Benitoite contributors` ("License notices" in [Distribution](../05-platform/05-01-distribution.md)).
 
-### 形式検証の範囲
+### Scope of formal verification
 
-【方針】初回リリース版の形式検証は、次の三つの段階から成る。
+[Provisional] Formal verification for the first release consists of three stages:
 
-| 段階 | 内容 |
+| Stage | Contents |
 |---|---|
-| 0 | コア計算の構文・型付け規則・簡約規則を数学記法で書く（[コア計算と脱糖](../01-spec/01-12-core-calculus.md)） |
-| 1 | 実行可能な意味論を用意し、ランダムに生成したプログラムで反例を探す（証明ではない） |
-| 2 | 証明支援系で、選んだ性質を証明する |
+| 0 | Write syntax, typing rules, and reduction rules of the core calculus in mathematical notation ([Core calculus and desugaring](../01-spec/01-12-core-calculus.md)) |
+| 1 | Provide an executable semantics and search for counterexamples with randomly generated programs (not a proof) |
+| 2 | Prove selected properties in a proof assistant |
 
-【決定】段階 1 の実行可能な意味論には、参照インタプリタを初回リリース版の範囲に広げたものを使う。型の付くプログラムを無作為に生成し、VM と参照インタプリタの両方で実行して結果を比べ、反例を探す（[処理系のテスト戦略](../07-quality/07-03-compiler-testing.md)の「差分テスト」）。反例から[コア計算と脱糖](../01-spec/01-12-core-calculus.md)の規則の誤りが分かったときは、規則を直す。
+[Decision] Stage 1 executable semantics uses the reference interpreter extended to the first-release scope: well-typed programs are generated randomly, executed on both the VM and the reference interpreter, and compared to find counterexamples ("Differential testing" in [Compiler testing strategy](../07-quality/07-03-compiler-testing.md)). When a counterexample reveals a bug in the rules of [Core calculus and desugaring](../01-spec/01-12-core-calculus.md), the rules are fixed.
 
-【決定】段階 2 は、[コア計算と脱糖](../01-spec/01-12-core-calculus.md)の進行と保存、エフェクトの健全性を、Lean 4 で証明する。段階 2 の完了は初回リリース版の完了条件に含めない。対象、進め方、01-12 との対応は[形式意味論と検証](../07-quality/07-04-formal-semantics.md)で定める。
+[Decision] Stage 2 proves progress, preservation, and effect soundness of [Core calculus and desugaring](../01-spec/01-12-core-calculus.md) in Lean 4. Completion of Stage 2 is excluded from the first-release completion conditions. Scope, workflow, and correspondence with 01-12 are specified in [Formal semantics and verification](../07-quality/07-04-formal-semantics.md).
 
-### 設計から実装までの分担と進め方
+### Division of work from design to implementation
 
-【決定】処理系は LLM が実装する。設計者は処理系を手で実装せず、LLM が書いた実装を読み、必要なときに実装の理由を LLM に質問して学ぶ（[目的と設計原則](00-01-goals.md)）。設計書と実装が食い違ったら、言語仕様を正として実装を直すか、設計書を改める。
+[Decision] LLMs implement the language implementation. The designer does not write implementation code by hand, instead reading LLM-written code and asking LLMs for implementation rationales when needed ([Goals and design principles](00-01-goals.md)). If design documents and implementation disagree, either the implementation is fixed with the language specification as authority or the design documents are revised.
 
-【決定】実装プランと処理系のソースコードは、設計書と同じリポジトリに置く。
+[Decision] Implementation plans and source code of the language implementation live in the same repository as the design documents.

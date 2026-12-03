@@ -1,4 +1,4 @@
-//! 生成設定の version 1。重複キーを Value へ潰す前に拒む（設計書 03-06「外部生成の宣言情報」）。
+//! 生成設定の version 1。重複キーを Value へ潰す前に拒む（設計書 03-06「Declaration inventory for external derivation」）。
 use super::text;
 use serde_core::de::{self, Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};
 use serde_json::{Map, Value};

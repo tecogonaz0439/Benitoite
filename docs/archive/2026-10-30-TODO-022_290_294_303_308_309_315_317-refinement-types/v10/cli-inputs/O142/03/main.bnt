@@ -1,0 +1,8 @@
+import Benitoite.Unofficial.NonEmptyList
+function use(rest: List[Integer], h: Integer) -> Integer
+  bind ys <- List.append(xs: rest, x: h)
+  return NonEmptyList.head(value: ys)
+end function
+function main() -> Unit
+  ()
+end function

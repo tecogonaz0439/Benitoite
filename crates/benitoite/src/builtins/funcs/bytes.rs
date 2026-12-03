@@ -1,4 +1,4 @@
-//! 変更できないバイト列の構築・変換・整数の読み書き（設計書 03-06「Bytes と ByteOrder（初回リリース版）」）。
+//! 変更できないバイト列の構築・変換・整数の読み書き（設計書 03-06「Bytes and ByteOrder (first release)」）。
 
 use crate::builtins::iface::{BuiltinDecl, PureCtx, builtin};
 use crate::builtins::table::tags;
@@ -6,7 +6,7 @@ use crate::runtime::heap::{CheckedLen, CtorTag, StrBuf, Value};
 use crate::runtime::{Stop, list};
 
 builtin! {
-    /// 空のバイト列を作る（設計書 03-06「Bytes と ByteOrder（初回リリース版）」）。
+    /// 空のバイト列を作る（設計書 03-06「Bytes and ByteOrder (first release)」）。
     name = "Bytes.empty",
     pure fn empty(ctx) -> Value<'e> {
         ctx.alloc_bytes(&[], "Bytes.empty")
@@ -14,7 +14,7 @@ builtin! {
 }
 
 builtin! {
-    /// Byte のリストをバイト列にする（設計書 03-06「Bytes と ByteOrder（初回リリース版）」）。
+    /// Byte のリストをバイト列にする（設計書 03-06「Bytes and ByteOrder (first release)」）。
     name = "Bytes.fromList",
     pure fn from_list(ctx, xs: Value<'e>) -> Value<'e> {
         CheckedLen::bytes(u64::from(list::len(&ctx, xs)?), "Bytes.fromList")?;
@@ -26,7 +26,7 @@ builtin! {
 }
 
 builtin! {
-    /// Integer の各要素が Byte の範囲に収まればバイト列にする（設計書 03-06「Bytes と ByteOrder（初回リリース版）」）。
+    /// Integer の各要素が Byte の範囲に収まればバイト列にする（設計書 03-06「Bytes and ByteOrder (first release)」）。
     name = "Bytes.fromIntegers",
     pure fn from_integers(ctx, xs: Value<'e>) -> Value<'e> {
         let len = list::len(&ctx, xs)?;
@@ -45,7 +45,7 @@ builtin! {
 }
 
 builtin! {
-    /// 区切りを除いた 16 進数をバイト列にする（設計書 03-06「Bytes と ByteOrder（初回リリース版）」）。
+    /// 区切りを除いた 16 進数をバイト列にする（設計書 03-06「Bytes and ByteOrder (first release)」）。
     name = "Bytes.fromHex",
     pure fn from_hex(ctx, s: &'c str) -> Value<'e> {
         parse_digits(ctx, s, 4, 2, "Bytes.fromHex")
@@ -53,7 +53,7 @@ builtin! {
 }
 
 builtin! {
-    /// 区切りを除いた 2 進数をバイト列にする（設計書 03-06「Bytes と ByteOrder（初回リリース版）」）。
+    /// 区切りを除いた 2 進数をバイト列にする（設計書 03-06「Bytes and ByteOrder (first release)」）。
     name = "Bytes.fromBinary",
     pure fn from_binary(ctx, s: &'c str) -> Value<'e> {
         parse_digits(ctx, s, 1, 8, "Bytes.fromBinary")
@@ -61,7 +61,7 @@ builtin! {
 }
 
 builtin! {
-    /// バイト列を Byte のリストにする（設計書 03-06「Bytes と ByteOrder（初回リリース版）」）。
+    /// バイト列を Byte のリストにする（設計書 03-06「Bytes and ByteOrder (first release)」）。
     name = "Bytes.toList",
     pure fn to_list(ctx, b: &'c [u8]) -> Value<'e> {
         CheckedLen::elements(super::count(b.len())?, "Bytes.toList")?;
@@ -71,7 +71,7 @@ builtin! {
 }
 
 builtin! {
-    /// 各バイトを小文字の 16 進 2 桁で表す（設計書 03-06「Bytes と ByteOrder（初回リリース版）」）。
+    /// 各バイトを小文字の 16 進 2 桁で表す（設計書 03-06「Bytes and ByteOrder (first release)」）。
     name = "Bytes.toHex",
     pure fn to_hex(ctx, b: &'c [u8]) -> Value<'e> {
         checked_encoded_len(super::count(b.len())?, 2, "Bytes.toHex")?;
@@ -87,7 +87,7 @@ builtin! {
 }
 
 builtin! {
-    /// 各バイトを 2 進 8 桁で表す（設計書 03-06「Bytes と ByteOrder（初回リリース版）」）。
+    /// 各バイトを 2 進 8 桁で表す（設計書 03-06「Bytes and ByteOrder (first release)」）。
     name = "Bytes.toBinary",
     pure fn to_binary(ctx, b: &'c [u8]) -> Value<'e> {
         checked_encoded_len(super::count(b.len())?, 8, "Bytes.toBinary")?;
@@ -102,7 +102,7 @@ builtin! {
 }
 
 builtin! {
-    /// バイト数を返す（設計書 03-06「Bytes と ByteOrder（初回リリース版）」）。
+    /// バイト数を返す（設計書 03-06「Bytes and ByteOrder (first release)」）。
     name = "Bytes.length",
     pure fn length(ctx, b: &'c [u8]) -> i64 {
         let _ = ctx;
@@ -111,7 +111,7 @@ builtin! {
 }
 
 builtin! {
-    /// 範囲内の位置の Byte を返す（設計書 03-06「Bytes と ByteOrder（初回リリース版）」）。
+    /// 範囲内の位置の Byte を返す（設計書 03-06「Bytes and ByteOrder (first release)」）。
     name = "Bytes.get",
     pure fn get(ctx, b: &'c [u8], i: i64) -> Value<'e> {
         super::option(&ctx, usize::try_from(i).ok().and_then(|i| b.get(i)).copied().map(Value::Byte))
@@ -119,7 +119,7 @@ builtin! {
 }
 
 builtin! {
-    /// 正しい範囲なら部分のバイト列を写して作る（設計書 03-06「Bytes と ByteOrder（初回リリース版）」）。
+    /// 正しい範囲なら部分のバイト列を写して作る（設計書 03-06「Bytes and ByteOrder (first release)」）。
     name = "Bytes.slice",
     pure fn slice(ctx, b: &'c [u8], start: i64, stop: i64) -> Value<'e> {
         let bytes = match (usize::try_from(start), usize::try_from(stop)) {
@@ -131,7 +131,7 @@ builtin! {
 }
 
 builtin! {
-    /// 合計の大きさを確かめてから二つのバイト列を連結する（設計書 03-06「Bytes と ByteOrder（初回リリース版）」）。
+    /// 合計の大きさを確かめてから二つのバイト列を連結する（設計書 03-06「Bytes and ByteOrder (first release)」）。
     name = "Bytes.concatenate",
     pure fn concatenate(ctx, a: &'c [u8], b: &'c [u8]) -> Value<'e> {
         let len = checked_concat_len(super::count(a.len())?, super::count(b.len())?)?;
@@ -144,7 +144,7 @@ builtin! {
 }
 
 builtin! {
-    /// 範囲内のバイト列を符号なしの Integer として読む（設計書 03-06「Bytes と ByteOrder（初回リリース版）」）。
+    /// 範囲内のバイト列を符号なしの Integer として読む（設計書 03-06「Bytes and ByteOrder (first release)」）。
     name = "Bytes.readUnsigned",
     pure fn read_unsigned(ctx, b: &'c [u8], offset: i64, count: i64, order: Value<'e>) -> Value<'e> {
         let big = big_endian(order)?;
@@ -154,7 +154,7 @@ builtin! {
 }
 
 builtin! {
-    /// 範囲内のバイト列を 2 の補数の Integer として読む（設計書 03-06「Bytes と ByteOrder（初回リリース版）」）。
+    /// 範囲内のバイト列を 2 の補数の Integer として読む（設計書 03-06「Bytes and ByteOrder (first release)」）。
     name = "Bytes.readSigned",
     pure fn read_signed(ctx, b: &'c [u8], offset: i64, count: i64, order: Value<'e>) -> Value<'e> {
         let big = big_endian(order)?;
@@ -164,7 +164,7 @@ builtin! {
 }
 
 builtin! {
-    /// 非負の Integer が指定した幅に収まればバイト列にする（設計書 03-06「Bytes と ByteOrder（初回リリース版）」）。
+    /// 非負の Integer が指定した幅に収まればバイト列にする（設計書 03-06「Bytes and ByteOrder (first release)」）。
     name = "Bytes.fromUnsigned",
     pure fn from_unsigned(ctx, n: i64, count: i64, order: Value<'e>) -> Value<'e> {
         write_integer(ctx, n, count, order, false, "Bytes.fromUnsigned")
@@ -172,7 +172,7 @@ builtin! {
 }
 
 builtin! {
-    /// Integer が指定した符号付きの幅に収まればバイト列にする（設計書 03-06「Bytes と ByteOrder（初回リリース版）」）。
+    /// Integer が指定した符号付きの幅に収まればバイト列にする（設計書 03-06「Bytes and ByteOrder (first release)」）。
     name = "Bytes.fromSigned",
     pure fn from_signed(ctx, n: i64, count: i64, order: Value<'e>) -> Value<'e> {
         write_integer(ctx, n, count, order, true, "Bytes.fromSigned")
@@ -226,7 +226,7 @@ fn parse_digits<'e>(
         .checked_div(width_u64)
         .ok_or_else(|| Stop::Internal("zero digit width".into()))?;
     let len = CheckedLen::bytes(len, function)?;
-    // 入力と桁数を先に検査したため、確保後は失敗せず順に書ける（設計書 03-06「Bytes と ByteOrder（初回リリース版）」）。
+    // 入力と桁数を先に検査したため、確保後は失敗せず順に書ける（設計書 03-06「Bytes and ByteOrder (first release)」）。
     let value = ctx.alloc_bytes_with(len, |out| {
         let mut digits = s.bytes().filter_map(|b| digit(b, bits));
         for byte in out {
@@ -369,7 +369,7 @@ mod tests {
         clippy::arithmetic_side_effects
     )]
     // 関門: 各本体の返す値・None・符号とバイト順を守る。ヒープや整数のテストは
-    // この変換の配線を通らない。組み込みの関数は関数ごとの単体テストで確かめる（設計書 07-03「差分テスト」）。
+    // この変換の配線を通らない。組み込みの関数は関数ごとの単体テストで確かめる（設計書 07-03「Differential testing」）。
     // 似た境界は表にまとめ、本番の公開範囲や差し込み口を増やさない。
     use super::*;
     use crate::builtins::iface::CallCtx;

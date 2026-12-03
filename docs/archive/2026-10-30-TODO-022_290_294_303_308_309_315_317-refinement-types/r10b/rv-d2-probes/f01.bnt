@@ -1,0 +1,10 @@
+data Opt[A]
+  Some(A)
+  None
+end data
+function f() -> Boolean{r | r = false}
+  return Opt.isSome(Opt.None)
+end function
+function main() -> Unit
+  ()
+end function

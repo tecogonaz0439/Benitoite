@@ -1,6 +1,10 @@
 {
-  "version": 9,
-  "operators": [],
+  "version": 21,
+  "standardTable": {
+    "revision": 1,
+    "profile": "default",
+    "digest": "ae951e95ccc1918a55b98bd614b8dfcc2a217bf2799b8a2714794d9d3310bc2c"
+  },
   "inputs": [
     {
       "group": "golden",
@@ -12,7 +16,13 @@
           "isRecord": false,
           "extensible": true,
           "package": "author",
-          "builtin": "ordinary"
+          "builtin": "ordinary",
+          "constructors": [
+            [
+              "Only",
+              "Only"
+            ]
+          ]
         },
         {
           "name": "Rec",
@@ -20,7 +30,13 @@
           "isRecord": true,
           "extensible": true,
           "package": "author",
-          "builtin": "ordinary"
+          "builtin": "ordinary",
+          "constructors": [
+            [
+              "Rec",
+              "ParseError"
+            ]
+          ]
         },
         {
           "name": "Unused",
@@ -28,7 +44,13 @@
           "isRecord": false,
           "extensible": true,
           "package": "author",
-          "builtin": "ordinary"
+          "builtin": "ordinary",
+          "constructors": [
+            [
+              "Unused",
+              "Unused"
+            ]
+          ]
         },
         {
           "name": "Wrap",
@@ -36,7 +58,13 @@
           "isRecord": false,
           "extensible": false,
           "package": "author",
-          "builtin": "ordinary"
+          "builtin": "ordinary",
+          "constructors": [
+            [
+              "Wrap",
+              "Wrap"
+            ]
+          ]
         }
       ],
       "excluded": [],
@@ -46,6 +74,7 @@
           "scope": {
             "inScope": {
               "surface": {
+                "effectiveProofSteps": null,
                 "header": {
                   "tparams": [],
                   "neffs": 0,
@@ -65,7 +94,11 @@
                       "name": "Unit"
                     }
                   },
-                  "eff": []
+                  "eff": [],
+                  "effParams": [],
+                  "tparamKinds": [],
+                  "rangeParams": [],
+                  "proofSteps": null
                 },
                 "body": {
                   "last": {
@@ -112,7 +145,13 @@
                 "implementation": null,
                 "method": null,
                 "supers": [],
-                "coverageView": [],
+                "coverageView": [
+                  "Benitoite.IOErrorKind.IOErrorKind",
+                  "Benitoite.NetworkErrorKind.NetworkErrorKind",
+                  "Benitoite.Json.ParseError",
+                  "Benitoite.Csv.ParseError",
+                  "Benitoite.Json.Codec.ConversionError"
+                ],
                 "package": "author"
               },
               "core": {
@@ -135,7 +174,11 @@
                       "name": "Unit"
                     }
                   },
-                  "eff": []
+                  "eff": [],
+                  "effParams": [],
+                  "tparamKinds": [],
+                  "rangeParams": [],
+                  "proofSteps": null
                 },
                 "body": {
                   "letIn": {
@@ -190,13 +233,15 @@
                 "supers": []
               }
             }
-          }
+          },
+          "annotations": {}
         },
         {
           "name": "external (fn:1)",
           "scope": {
             "inScope": {
               "surface": {
+                "effectiveProofSteps": null,
                 "header": {
                   "tparams": [],
                   "neffs": 0,
@@ -216,7 +261,11 @@
                       "name": "Unit"
                     }
                   },
-                  "eff": []
+                  "eff": [],
+                  "effParams": [],
+                  "tparamKinds": [],
+                  "rangeParams": [],
+                  "proofSteps": null
                 },
                 "body": {
                   "last": {
@@ -282,7 +331,12 @@
                 "coverageView": [
                   "Kind",
                   "Rec",
-                  "Unused"
+                  "Unused",
+                  "Benitoite.IOErrorKind.IOErrorKind",
+                  "Benitoite.NetworkErrorKind.NetworkErrorKind",
+                  "Benitoite.Json.ParseError",
+                  "Benitoite.Csv.ParseError",
+                  "Benitoite.Json.Codec.ConversionError"
                 ],
                 "package": "external"
               },
@@ -306,7 +360,11 @@
                       "name": "Unit"
                     }
                   },
-                  "eff": []
+                  "eff": [],
+                  "effParams": [],
+                  "tparamKinds": [],
+                  "rangeParams": [],
+                  "proofSteps": null
                 },
                 "body": {
                   "letIn": {
@@ -381,13 +439,15 @@
                 "supers": []
               }
             }
-          }
+          },
+          "annotations": {}
         },
         {
           "name": "recordAuthor (fn:2)",
           "scope": {
             "inScope": {
               "surface": {
+                "effectiveProofSteps": null,
                 "header": {
                   "tparams": [],
                   "neffs": 0,
@@ -407,7 +467,11 @@
                       "name": "Unit"
                     }
                   },
-                  "eff": []
+                  "eff": [],
+                  "effParams": [],
+                  "tparamKinds": [],
+                  "rangeParams": [],
+                  "proofSteps": null
                 },
                 "body": {
                   "last": {
@@ -456,7 +520,13 @@
                 "implementation": null,
                 "method": null,
                 "supers": [],
-                "coverageView": [],
+                "coverageView": [
+                  "Benitoite.IOErrorKind.IOErrorKind",
+                  "Benitoite.NetworkErrorKind.NetworkErrorKind",
+                  "Benitoite.Json.ParseError",
+                  "Benitoite.Csv.ParseError",
+                  "Benitoite.Json.Codec.ConversionError"
+                ],
                 "package": "author"
               },
               "core": {
@@ -479,7 +549,11 @@
                       "name": "Unit"
                     }
                   },
-                  "eff": []
+                  "eff": [],
+                  "effParams": [],
+                  "tparamKinds": [],
+                  "rangeParams": [],
+                  "proofSteps": null
                 },
                 "body": {
                   "letIn": {
@@ -536,13 +610,15 @@
                 "supers": []
               }
             }
-          }
+          },
+          "annotations": {}
         },
         {
           "name": "recordExternal (fn:3)",
           "scope": {
             "inScope": {
               "surface": {
+                "effectiveProofSteps": null,
                 "header": {
                   "tparams": [],
                   "neffs": 0,
@@ -562,7 +638,11 @@
                       "name": "Unit"
                     }
                   },
-                  "eff": []
+                  "eff": [],
+                  "effParams": [],
+                  "tparamKinds": [],
+                  "rangeParams": [],
+                  "proofSteps": null
                 },
                 "body": {
                   "last": {
@@ -630,7 +710,12 @@
                 "coverageView": [
                   "Kind",
                   "Rec",
-                  "Unused"
+                  "Unused",
+                  "Benitoite.IOErrorKind.IOErrorKind",
+                  "Benitoite.NetworkErrorKind.NetworkErrorKind",
+                  "Benitoite.Json.ParseError",
+                  "Benitoite.Csv.ParseError",
+                  "Benitoite.Json.Codec.ConversionError"
                 ],
                 "package": "external"
               },
@@ -654,7 +739,11 @@
                       "name": "Unit"
                     }
                   },
-                  "eff": []
+                  "eff": [],
+                  "effParams": [],
+                  "tparamKinds": [],
+                  "rangeParams": [],
+                  "proofSteps": null
                 },
                 "body": {
                   "letIn": {
@@ -731,13 +820,15 @@
                 "supers": []
               }
             }
-          }
+          },
+          "annotations": {}
         },
         {
           "name": "externalBind (fn:4)",
           "scope": {
             "inScope": {
               "surface": {
+                "effectiveProofSteps": null,
                 "header": {
                   "tparams": [],
                   "neffs": 0,
@@ -757,7 +848,11 @@
                       "name": "Unit"
                     }
                   },
-                  "eff": []
+                  "eff": [],
+                  "effParams": [],
+                  "tparamKinds": [],
+                  "rangeParams": [],
+                  "proofSteps": null
                 },
                 "body": {
                   "bindPat": {
@@ -795,7 +890,12 @@
                 "coverageView": [
                   "Kind",
                   "Rec",
-                  "Unused"
+                  "Unused",
+                  "Benitoite.IOErrorKind.IOErrorKind",
+                  "Benitoite.NetworkErrorKind.NetworkErrorKind",
+                  "Benitoite.Json.ParseError",
+                  "Benitoite.Csv.ParseError",
+                  "Benitoite.Json.Codec.ConversionError"
                 ],
                 "package": "external"
               },
@@ -819,7 +919,11 @@
                       "name": "Unit"
                     }
                   },
-                  "eff": []
+                  "eff": [],
+                  "effParams": [],
+                  "tparamKinds": [],
+                  "rangeParams": [],
+                  "proofSteps": null
                 },
                 "body": {
                   "letIn": {
@@ -878,13 +982,15 @@
                 "supers": []
               }
             }
-          }
+          },
+          "annotations": {}
         },
         {
           "name": "method (fn:5)",
           "scope": {
             "inScope": {
               "surface": {
+                "effectiveProofSteps": null,
                 "header": {
                   "tparams": [],
                   "neffs": 0,
@@ -904,7 +1010,11 @@
                       "name": "Unit"
                     }
                   },
-                  "eff": []
+                  "eff": [],
+                  "effParams": [],
+                  "tparamKinds": [],
+                  "rangeParams": [],
+                  "proofSteps": null
                 },
                 "body": {
                   "last": {
@@ -970,7 +1080,12 @@
                 "coverageView": [
                   "Kind",
                   "Rec",
-                  "Unused"
+                  "Unused",
+                  "Benitoite.IOErrorKind.IOErrorKind",
+                  "Benitoite.NetworkErrorKind.NetworkErrorKind",
+                  "Benitoite.Json.ParseError",
+                  "Benitoite.Csv.ParseError",
+                  "Benitoite.Json.Codec.ConversionError"
                 ],
                 "package": "external"
               },
@@ -994,7 +1109,11 @@
                       "name": "Unit"
                     }
                   },
-                  "eff": []
+                  "eff": [],
+                  "effParams": [],
+                  "tparamKinds": [],
+                  "rangeParams": [],
+                  "proofSteps": null
                 },
                 "body": {
                   "letIn": {
@@ -1069,7 +1188,8 @@
                 "supers": []
               }
             }
-          }
+          },
+          "annotations": {}
         }
       ],
       "constants": [],
@@ -1102,10 +1222,15 @@
                     "name": "Unit"
                   }
                 },
-                "eff": []
+                "eff": [],
+                "effParams": [],
+                "tparamKinds": [],
+                "rangeParams": [],
+                "proofSteps": null
               }
             }
-          ]
+          ],
+          "argumentKind": "value"
         }
       ],
       "impls": [
@@ -1120,7 +1245,29 @@
             }
           }
         }
-      ]
+      ],
+      "aliases": [],
+      "records": [],
+      "testers": [],
+      "externals": [],
+      "logicCertificates": [],
+      "candidates": [],
+      "scopeAcceptance": {
+        "patterns": [],
+        "hosts": [],
+        "limits": {
+          "body": {
+            "operations": 1000000,
+            "items": 1000000
+          },
+          "whole": {
+            "operations": 10000000,
+            "items": 10000000
+          }
+        }
+      },
+      "issuerEffects": [],
+      "handlerObservations": []
     }
   ],
   "annotations": {

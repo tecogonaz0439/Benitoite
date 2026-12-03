@@ -32,6 +32,28 @@
       },
       "show": true,
       "order": true
+    },
+    {
+      "source": "Bounded.bnt",
+      "type": "Bounded.Sample",
+      "region": "sample",
+      "json": {
+        "encode": "encodeSample",
+        "decode": "decodeSample"
+      },
+      "property": {
+        "generator": "genSample",
+        "shrinker": "shrinkSample"
+      }
+    },
+    {
+      "source": "Bounded.bnt",
+      "type": "Bounded.Window",
+      "region": "window",
+      "json": {
+        "encode": "encodeWindow",
+        "decode": "decodeWindow"
+      }
     }
   ]
 }

@@ -4,7 +4,7 @@ import Benitoite.Interval.CallTables
 # 未認定 call の内側から親へ警告を返さないことの合成
 
 成功と停止で同じ追加分の契約を使う。既存の構文的な到達可能性の定理は変更しない。
-（設計書 01-12「区間解析の予算付きの式とフロー」）。
+（設計書 01-12「Budgeted expressions and flow for interval analysis」）。
 -/
 namespace Benitoite.Interval.BudgetAnalysis.CallExclusion
 open Benitoite.Surface Benitoite.Release Budget CallReach

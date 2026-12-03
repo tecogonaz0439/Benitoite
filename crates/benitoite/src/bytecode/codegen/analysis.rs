@@ -1,4 +1,4 @@
-//! 捕捉と再利用のための変数の走査（設計書 02-07「関数の値と捕捉」「その場での再利用」）。
+//! 捕捉と再利用のための変数の走査（設計書 02-07「Function values and captures」「In-place reuse」）。
 
 use super::*;
 
@@ -6,6 +6,28 @@ use super::*;
 pub(super) enum Key {
     Var(VarId),
     ImplParam(u32),
+    Range(u32),
+    ClauseRange(NodeId, u32),
+}
+
+impl Key {
+    pub fn range(index: &crate::types::builtin::RangeIndex) -> Option<Self> {
+        index.variable().map(Self::Range).or_else(|| {
+            index
+                .clause_variable()
+                .map(|(clause, i, _)| Self::ClauseRange(clause, i))
+        })
+    }
+}
+
+pub(super) fn clause_params(cl: &Clause<LComp>) -> Vec<Key> {
+    cl.dict_params
+        .iter()
+        .map(|p| Key::Var(p.var))
+        .chain((0..cl.nranges).map(|i| Key::ClauseRange(cl.node, i)))
+        .chain(cl.params.iter().map(|p| Key::Var(p.id)))
+        .chain(std::iter::once(Key::Var(cl.cont.id)))
+        .collect()
 }
 
 #[derive(Clone, Copy)]
@@ -408,11 +430,18 @@ fn expand<'a>(node: Node<'a>, work: &mut Vec<Work<'a>>) {
                 node.identity(),
             ),
             ValKind::Ctor { args, .. } | ValKind::List(args) => vals(work, args),
+            ValKind::TopFn { ranges, .. }
+            | ValKind::Builtin { ranges, .. }
+            | ValKind::Op { ranges, .. } => {
+                for range in ranges.iter().rev() {
+                    if let Some(key) = Key::range(range) {
+                        work.push(Work::Node(Node::Ref(key)));
+                    }
+                }
+            }
             ValKind::Const(_)
-            | ValKind::TopFn { .. }
-            | ValKind::Builtin { .. }
             | ValKind::External { .. }
-            | ValKind::Op { .. }
+            | ValKind::RefineCheck { .. }
             | ValKind::ConstRef(_) => {}
         },
         Node::Comp(c) => match &c.kind {
@@ -448,6 +477,11 @@ fn expand<'a>(node: Node<'a>, work: &mut Vec<Work<'a>>) {
             }
             LCompKind::Method(m) => {
                 vals(work, &m.args);
+                for range in m.ranges.iter().rev() {
+                    if let Some(key) = Key::range(range) {
+                        work.push(Work::Node(Node::Ref(key)));
+                    }
+                }
                 dicts(work, &m.dicts);
                 work.push(Work::Node(Node::Dict(&m.dict)));
             }
@@ -527,13 +561,7 @@ fn expand<'a>(node: Node<'a>, work: &mut Vec<Work<'a>>) {
             LCompKind::Lazy { body, .. } => prototype(work, body, Vec::new(), node.identity()),
             LCompKind::Handle(h) => {
                 for cl in h.clauses.iter().rev() {
-                    let keys = cl
-                        .dict_params
-                        .iter()
-                        .map(|p| Key::Var(p.var))
-                        .chain(cl.params.iter().map(|p| Key::Var(p.id)))
-                        .chain(std::iter::once(Key::Var(cl.cont.id)))
-                        .collect();
+                    let keys = clause_params(cl);
                     prototype(work, &cl.body, keys, node.identity());
                 }
                 prototype(work, &h.body, Vec::new(), node.identity());

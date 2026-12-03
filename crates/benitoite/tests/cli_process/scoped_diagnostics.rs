@@ -4,7 +4,7 @@
 //! 型不変性による呼び出し元の失敗を捕まえられない。本番の差し込み口は加えない。
 
 use super::{TestDirectory, command, exit_code};
-use serde_json::Value;
+use serde_json::{Value, json};
 
 const MAIN: &str = "\nfunction main() -> Unit\nend function\n";
 
@@ -57,7 +57,7 @@ fn scoped_diagnostic_fields_and_effect_repairs_reach_cli() {
             "effect-arguments",
             "effect Ask\n function ask() -> Unit\nend effect\nfunction sample() -> Unit uses Ask[\"/a\"]\nend function\n",
             "E0513",
-            "invalid type or scope arguments for effect `Ask` (expected type argument count: 0; scope arguments are not allowed)",
+            "effect `Ask` takes no type or scope arguments",
         ),
         (
             "type-scope-count",
@@ -145,11 +145,9 @@ fn scoped_diagnostic_fields_and_effect_repairs_reach_cli() {
         "{imports}function sample() -> Result[String, IOError] uses File.Read[\"/**\"]\n return File.readText(path: \"/data/a\")\nend function\n"
     );
     let diagnostic = check(&directory, "top-effect", &old, Some("E0519")).remove(0);
-    assert!(
-        diagnostic["message"]
-            .as_str()
-            .unwrap()
-            .contains("unknownSource")
+    assert_eq!(
+        diagnostic["data"]["scope"]["reason"], "unknownSource",
+        "{diagnostic}"
     );
     assert_eq!(
         primary(&old, &diagnostic),
@@ -163,7 +161,7 @@ fn scoped_diagnostic_fields_and_effect_repairs_reach_cli() {
         diagnostic["notes"][0]
             .as_str()
             .unwrap()
-            .contains("incoming scope (knownUpperBound) is Top"),
+            .contains("the incoming scope is Top"),
         "{diagnostic}"
     );
     // 契約を維持する検査と In 入口、および契約を Top に広げる修正を別々に通す。
@@ -189,14 +187,29 @@ fn scoped_diagnostic_fields_and_effect_repairs_reach_cli() {
             "{imports}function callee() -> Unit uses File.Read[\"/**\"]\nend function\nfunction sample() -> Unit uses {surrounding}\n callee()\nend function\n"
         );
         let diagnostic = check(&directory, name, &source, Some("E0519")).remove(0);
-        assert!(
-            diagnostic["message"].as_str().unwrap().contains(reason),
+        assert_eq!(
+            diagnostic["message"],
+            r#"effect `File.Read["/**"]` is not covered by one surrounding atom"#,
             "{diagnostic}"
         );
         assert_eq!(primary(&source, &diagnostic), "callee()");
-        for field in ["requiredUpperBound:", "knownUpperBound:", "uncoveredAtom:"] {
+        // 機械の値は data に置き、人向けの注記に欄名を残さない。
+        let data = &diagnostic["data"]["scope"];
+        assert_eq!(data["role"], "effect", "{diagnostic}");
+        assert_eq!(data["reason"], reason, "{diagnostic}");
+        assert_eq!(data["uncoveredAtom"], "File.Read[\"/**\"]", "{diagnostic}");
+        assert_eq!(
+            data["known"],
+            json!([{"kind": "pathTree", "path": "/"}]),
+            "{diagnostic}"
+        );
+        assert!(
+            !data["required"].as_array().unwrap().is_empty(),
+            "{diagnostic}"
+        );
+        for field in ["requiredUpperBound", "knownUpperBound", "uncoveredAtom"] {
             assert!(
-                diagnostic["notes"].to_string().contains(field),
+                !diagnostic["notes"].to_string().contains(field),
                 "{diagnostic}"
             );
         }
@@ -211,35 +224,44 @@ fn scoped_diagnostic_fields_and_effect_repairs_reach_cli() {
         diagnostic["message"]
             .as_str()
             .unwrap()
-            .contains("scope arguments of the annotated contract"),
+            .contains("the annotated scopes for widening"),
         "{diagnostic}"
     );
-    assert!(
-        diagnostic["message"]
-            .as_str()
-            .unwrap()
-            .contains("notCovered"),
+    assert_eq!(
+        diagnostic["data"]["scope"]["reason"], "notCovered",
         "{diagnostic}"
     );
+    let data = &diagnostic["data"]["scope"];
+    assert_eq!(data["role"], "widen", "{diagnostic}");
+    assert_eq!(data["reason"], "notCovered", "{diagnostic}");
+    assert_eq!(
+        data["required"],
+        json!([{"kind":"pathTree","path":"/data"}, {"kind":"pathExact","path":"/data/a"}]),
+        "{diagnostic}"
+    );
+    assert_eq!(
+        data["known"],
+        json!([{"kind":"pathTree","path":"/data"}]),
+        "{diagnostic}"
+    );
+    assert_eq!(data["source"], "successfulCheck", "{diagnostic}");
+    assert_eq!(data["definition"], "sample", "{diagnostic}");
     let notes = diagnostic["notes"].as_array().unwrap();
     assert!(
-        notes
-            .iter()
-            .any(|note| note
-                == "requiredUpperBound: source [\"/data/**\"]; destination [\"/data/a\"]"),
-        "{diagnostic}"
-    );
-    assert!(
-        notes
-            .iter()
-            .any(|note| note == "knownUpperBound: [\"/data/**\"]"),
-        "{diagnostic}"
-    );
-    assert!(
         notes.iter().any(|note| note
-            .as_str()
-            .unwrap()
-            .starts_with("source: successful check in ")),
+            == "the annotated scope is `[\"/data/**\"]` for the source and `[\"/data/a\"]` for the destination"),
+        "{diagnostic}"
+    );
+    assert!(
+        notes
+            .iter()
+            .any(|note| note == "the scope selected for this call is `[\"/data/**\"]`"),
+        "{diagnostic}"
+    );
+    assert!(
+        notes
+            .iter()
+            .any(|note| note == "the checked value comes from a successful check in `sample`"),
         "{diagnostic}"
     );
     let secondary = diagnostic["secondary"].as_array().unwrap();
@@ -262,11 +284,8 @@ fn scoped_diagnostic_fields_and_effect_repairs_reach_cli() {
     );
     let returned = "import Benitoite.Unofficial.Scope\nfunction sample(path: String) -> Result[Scope.PathIn[\"/data/**\"], Scope.ScopeError]\n return Scope.checkPathIn(pattern: path, path: path)\nend function\n";
     let diagnostic = check(&directory, "returned-contract", returned, Some("E0519")).remove(0);
-    assert!(
-        diagnostic["message"]
-            .as_str()
-            .unwrap()
-            .contains("unknownSource"),
+    assert_eq!(
+        diagnostic["data"]["scope"]["reason"], "unknownSource",
         "{diagnostic}"
     );
     let secondary = diagnostic["secondary"].as_array().unwrap();
@@ -289,11 +308,8 @@ fn scoped_diagnostic_fields_and_effect_repairs_reach_cli() {
     }
     source.push_str(" return Scope.checkPathIn(pattern: path, path: path)\nend function\n");
     let diagnostic = check(&directory, "local-budget", &source, Some("E0519")).remove(0);
-    assert!(
-        diagnostic["message"]
-            .as_str()
-            .unwrap()
-            .contains("budgetExceeded"),
+    assert_eq!(
+        diagnostic["data"]["scope"]["reason"], "budgetExceeded",
         "{diagnostic}"
     );
     let notes = diagnostic["notes"].to_string();
@@ -316,6 +332,166 @@ fn scoped_diagnostic_fields_and_effect_repairs_reach_cli() {
         "local-budget-top-repair",
         &source.replace("Scope.PathIn[\"/data/**\"]", "Scope.PathIn"),
         None,
+    );
+}
+
+// 関門: 範囲の字面を再解析しなくても、起点・端点・範囲変数を区別できる
+// （設計書 02-10「JSON format」）。
+#[test]
+fn scoped_diagnostic_json_preserves_range_shapes() {
+    let directory = TestDirectory::new();
+    for (name, incoming, declared, known, required) in [
+        (
+            "based",
+            "{cwd}/data/a",
+            "{root}/data/**",
+            json!({"kind": "basedPathExact", "base": "cwd", "path": "data/a"}),
+            json!({"kind": "basedPathTree", "base": "root", "path": "data"}),
+        ),
+        (
+            "secrets",
+            "{secrets}",
+            "{root}/data/**",
+            json!({"kind": "secrets"}),
+            json!({"kind": "basedPathTree", "base": "root", "path": "data"}),
+        ),
+    ] {
+        let source = format!(
+            r#"import Benitoite.Unofficial.IO.File
+function callee() -> Unit uses File.Read["{incoming}"]
+end function
+function sample() -> Unit uses File.Read["{declared}"]
+ callee()
+end function
+"#
+        );
+        let diagnostic = check(&directory, name, &source, Some("E0519")).remove(0);
+        assert_eq!(
+            diagnostic["data"]["scope"]["known"],
+            json!([known]),
+            "{diagnostic}"
+        );
+        assert_eq!(
+            diagnostic["data"]["scope"]["required"],
+            json!([required]),
+            "{diagnostic}"
+        );
+    }
+    let endpoint = r#"import Benitoite.Unofficial.Network.Http
+function callee() -> Unit uses Http.Connect["api.example", 443]
+end function
+function sample() -> Unit uses Http.Connect["192.0.2.0/24", 443..445]
+ callee()
+end function
+"#;
+    let diagnostic = check(&directory, "endpoint", endpoint, Some("E0519")).remove(0);
+    assert_eq!(
+        diagnostic["data"]["scope"]["required"],
+        json!([{
+            "kind": "endpoint", "host": {"kind": "cidr", "family": "v4", "address": "192.0.2.0", "prefixLength": 24},
+            "ports": {"minimum": 443, "maximum": 445}
+        }]),
+        "{diagnostic}"
+    );
+    assert_eq!(
+        diagnostic["data"]["scope"]["known"],
+        json!([{
+            "kind": "endpoint", "host": {"kind": "exact", "name": "api.example"},
+            "ports": {"minimum": 443, "maximum": 443}
+        }]),
+        "{diagnostic}"
+    );
+    let variable = include_str!("../desugar_export/at-entry/range-param-var.bnt");
+    let diagnostic = check(&directory, "variable", variable, Some("E0519")).remove(0);
+    assert_eq!(
+        diagnostic["data"]["scope"]["required"],
+        json!([{"kind": "variable", "name": "R"}]),
+        "{diagnostic}"
+    );
+    assert_eq!(
+        diagnostic["data"]["scope"]["known"],
+        json!([{"kind": "all"}]),
+        "{diagnostic}"
+    );
+}
+
+// 範囲の配列を読めない場合と、配列の要素が Top の場合を区別する
+// （設計書 02-10「JSON format」）。
+#[test]
+fn scoped_diagnostic_json_distinguishes_all_from_missing_ranges() {
+    let directory = TestDirectory::new();
+    let widen = r#"import Benitoite.Unofficial.Scope
+function sample(value: Scope.PathIn["/data/**"]) -> Scope.PathIn
+ return Scope.widenPathIn(path: value)
+end function
+"#;
+    let diagnostic = check(&directory, "widen", widen, Some("E0519")).remove(0);
+    let scope = &diagnostic["data"]["scope"];
+    assert_eq!(scope["role"], "widen", "{diagnostic}");
+    assert_eq!(
+        scope["required"],
+        json!([{"kind": "pathTree", "path": "/data"}, {"kind": "all"}]),
+        "{diagnostic}"
+    );
+    assert_eq!(scope["known"], json!([{"kind": "all"}]), "{diagnostic}");
+
+    let undetermined = r#"import Benitoite.Unofficial.Scope
+function useRange[range R: path]() -> Unit
+end function
+function sample() -> Unit
+ useRange()
+end function
+"#;
+    let diagnostic = check(&directory, "undetermined", undetermined, Some("E0519")).remove(0);
+    let scope = &diagnostic["data"]["scope"];
+    assert_eq!(scope["reason"], "undeterminedRange", "{diagnostic}");
+    assert_eq!(scope.get("required"), Some(&Value::Null), "{diagnostic}");
+    assert_eq!(scope.get("known"), Some(&Value::Null), "{diagnostic}");
+}
+
+// 人向けの注記を書き換えても定義名で照合できるよう、名前と種類を別々に検査する
+// （設計書 02-10「JSON format」）。
+#[test]
+fn scoped_diagnostic_json_names_the_implement_method() {
+    let directory = TestDirectory::new();
+    let source = r#"import Benitoite.Unofficial.Scope
+trait Project[T]
+ function project(value: T) -> String
+end trait
+implement Project[Scope.PathIn["/data/**"]]
+ function project(value: Scope.PathIn["/data/**"]) -> String
+  return Scope.pathInValue(path: value)
+ end function
+end implement
+"#;
+    let diagnostic = check(&directory, "method", source, Some("E0519")).remove(0);
+    let scope = &diagnostic["data"]["scope"];
+    assert_eq!(scope["definition"], "project", "{diagnostic}");
+    assert_eq!(scope["definitionKind"], "implementMethod", "{diagnostic}");
+}
+
+// 外側と同名の範囲変数を、注記の英語を分解せずに区別できるようにする
+// （設計書 02-10「Displaying types」「JSON format」）。
+#[test]
+fn scoped_diagnostic_json_separates_clause_variable_and_operation_names() {
+    let directory = TestDirectory::new();
+    let clause = include_str!("../desugar_export/at-entry/clause-argument.bnt").replace(
+        "function sample(first: Scope.PathIn,",
+        "function sample[range R: path](first: Scope.PathIn[R],",
+    );
+    let diagnostic = check(&directory, "clause", &clause, Some("E0519")).remove(0);
+    assert_eq!(
+        diagnostic["data"]["scope"]["required"],
+        json!([{"kind": "variable", "name": "R", "operation": "fetch"}]),
+        "{diagnostic}"
+    );
+    assert!(
+        diagnostic["notes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|note| note == "the annotated scope is `[R of fetch]`"),
+        "{diagnostic}"
     );
 }
 
@@ -616,11 +792,8 @@ fn scoped_projection_and_widening_guidance_repairs_are_accepted() {
                 Some("E0519"),
             )
             .remove(0);
-            assert!(
-                diagnostic["message"]
-                    .as_str()
-                    .unwrap()
-                    .contains("unknownSource"),
+            assert_eq!(
+                diagnostic["data"]["scope"]["reason"], "unknownSource",
                 "{diagnostic}"
             );
             let help = diagnostic["helps"].to_string();
@@ -697,11 +870,8 @@ fn scoped_projection_and_widening_guidance_repairs_are_accepted() {
                 Some("E0519"),
             )
             .remove(0);
-            assert!(
-                diagnostic["message"]
-                    .as_str()
-                    .unwrap()
-                    .contains("unknownSource"),
+            assert_eq!(
+                diagnostic["data"]["scope"]["reason"], "unknownSource",
                 "{diagnostic}"
             );
             let help = diagnostic["helps"].to_string();
@@ -765,4 +935,74 @@ fn scoped_projection_and_widening_guidance_repairs_are_accepted() {
             check(&directory, &format!("{prefix}-{name}"), &source, code);
         }
     }
+}
+
+// 関門: 起点差の警告 W0406 は、実行の root と cwd が同じ `run .` でも残り、実行の結果を変えない。
+// check の観測値（root と cwd が同じ場所）で警告を消す退行と、警告で実行を止める退行を捕まえる。
+// ゴールデンは入口のファイルを指定して一つの cwd で走るので、ディレクトリを指定した形と、
+// cwd を変えると結果が変わること（警告の注記の主張）に届かない。
+#[test]
+fn path_base_warning_remains_when_run_observes_the_same_base() {
+    let directory = TestDirectory::new();
+    let source = "import Benitoite.Unofficial.Scope\nimport Benitoite.Unofficial.IO.Console\nimport Benitoite.Unofficial.IO.Process\nfunction main() -> Unit uses Process.Environment, Console.Write\n bind bases <- Process.pathBases()\n bind checked <- Scope.checkPathInAt(bases: bases, pattern: \"data/**\", path: \"data/in.txt\")\n match checked with\n case Result.Ok(path) ->\n  bind value <- Scope.pathInValue(path: path)\n  Console.writeLine(value)\n case Result.Error(_) -> Console.writeLine(\"outside\")\n end match\nend function\n";
+    directory.write("main.bnt", source);
+    let nested = directory.path().join("nested");
+    std::fs::create_dir(&nested).unwrap();
+    for (cwd, script, inside) in [
+        (directory.path(), ".", true),
+        (nested.as_path(), "..", false),
+    ] {
+        let output = command()
+            .current_dir(cwd)
+            .args(["run", "--diagnostics=json", script])
+            .output()
+            .unwrap();
+        assert_eq!(exit_code(&output), 0, "{script}: {output:?}");
+        let stdout = String::from_utf8(output.stdout).unwrap();
+        if inside {
+            assert!(stdout.ends_with("/data/in.txt\n"), "{script}: {stdout}");
+        } else {
+            assert_eq!(stdout, "outside\n", "{script}");
+        }
+        let diagnostics: Vec<Value> = String::from_utf8(output.stderr)
+            .unwrap()
+            .lines()
+            .map(|line| serde_json::from_str(line).unwrap())
+            .collect();
+        assert_eq!(diagnostics.len(), 1, "{script}: {diagnostics:?}");
+        assert_eq!(diagnostics[0]["code"], "W0406", "{script}");
+        assert_eq!(diagnostics[0]["severity"], "warning", "{script}");
+        let help = diagnostics[0]["helps"][0]["message"].as_str().unwrap();
+        assert!(
+            help.contains("base in the pattern") && help.contains("`{cwd}/data/**`"),
+            "{help}"
+        );
+        assert!(help.contains("not a base selector in the target"), "{help}");
+        assert!(
+            help.contains("The entry sets `{root}`")
+                && help.contains("the working directory sets `{cwd}`")
+                && help.contains("HOME, when available, sets `{home}`")
+                && !help.contains("--root")
+                && !help.contains("--project-root"),
+            "{help}"
+        );
+    }
+
+    // 案内のとおり pattern だけを変える。対象を別のパスに書き換えて警告を消してはいけない。
+    directory.write(
+        "main.bnt",
+        &source.replace("pattern: \"data/**\"", "pattern: \"{cwd}/data/**\""),
+    );
+    let output = command()
+        .current_dir(&nested)
+        .args(["run", "--diagnostics=json", ".."])
+        .output()
+        .unwrap();
+    assert_eq!(exit_code(&output), 0, "{output:?}");
+    assert!(output.stderr.is_empty(), "{output:?}");
+    let intended = std::fs::canonicalize(&nested).unwrap().join("data/in.txt");
+    assert_eq!(
+        String::from_utf8(output.stdout).unwrap(),
+        format!("{}\n", intended.display())
+    );
 }

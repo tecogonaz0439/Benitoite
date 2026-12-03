@@ -1,6 +1,6 @@
-//! 一つのソースの整形（`format_source`）のテスト（設計書 06-03「コメント」「空の行」「行末と文字」
-//! 「複数行の文字列」「整形の例」「構文の誤りがあるファイル」「標準ライブラリのソース」、07-03「ほかの章が求めるテスト
-//! （初回リリース版）」）。本物の字句解析・構文解析・役割の表・書き出し・検証をつないで確かめる。
+//! 一つのソースの整形（`format_source`）のテスト（設計書 06-03「Comments」「Blank lines」「Line endings and characters」
+//! 「Multiline strings」「Formatting example」「Files with syntax errors」「Standard library source」、07-03「Tests required by other
+//! chapters (first release)」）。本物の字句解析・構文解析・役割の表・書き出し・検証をつないで確かめる。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(
     clippy::unwrap_used,
@@ -33,7 +33,7 @@ fn check(name: &str, input: &str, expected: &str) {
     assert!(!again.changed, "case {name} is not a fixed point");
 }
 
-/// 06-03「整形の例」の前と後。
+/// 06-03「Formatting example」の前と後。
 const EXAMPLE_BEFORE: &str = "\
 import Benitoite.IO.Console
 data Shape
@@ -90,6 +90,125 @@ fn formats_the_example_of_the_design() {
     check("example", EXAMPLE_BEFORE, EXAMPLE_AFTER);
     let first = format_source(FileId(0), SourceKind::User, EXAMPLE_BEFORE.as_bytes()).unwrap();
     assert!(first.changed);
+}
+
+#[test]
+fn refined_types_keep_the_brackets_and_the_binder() {
+    // 篩の `{` は基に、`}` は述語に密着し、束縛名と述語の間の `|` は前後に空白を置く。
+    check(
+        "refined named type, list element and function type",
+        "type Port=Integer{p|1<=p and p<=65535}\ntype Length=List[T]{xs|0<List.length(xs)}\ntype F=function(arg:Integer{x|0<x})->Integer{y|y<10}\n",
+        "type Port = Integer{p | 1 <= p and p <= 65535}\n\ntype Length = List[T]{xs | 0 < List.length(xs)}\n\ntype F = function(arg: Integer{x | 0 < x}) -> Integer{y | y < 10}\n",
+    );
+}
+
+#[test]
+fn implementation_method_proof_steps_follow_the_method_indent() {
+    let source = "\
+implement Show[Integer]
+     /// メソッドの説明
+ @proofSteps(
+     9_000u64
+  )
+
+    function show(x:Integer)->String
+ return \"number\"
+    end function
+end implement
+";
+    let expected = "\
+implement Show[Integer]
+  /// メソッドの説明
+  @proofSteps(
+    9_000u64
+  )
+  function show(x: Integer) -> String
+    return \"number\"
+  end function
+end implement
+";
+    assert_eq!(fmt(source), expected);
+    assert_eq!(fmt(expected), expected);
+}
+
+/// ソースを構文解析し、AST の `Debug` の表現からバイト位置を除いた文字列を返す。
+/// 整形は空白・字下げ・空の行だけを変えるので、位置のほかは整形の前後で同じでなければならない
+/// （設計書 06-03「Formatting principles」）。
+fn ast_without_positions(src: &[u8]) -> String {
+    let lexed = lex(FileId(0), src);
+    let parsed = crate::syntax::parser::parse(
+        FileId(0),
+        SourceKind::User,
+        src,
+        crate::syntax::newline::resolve_newlines(lexed.tokens.clone()),
+        lexed.comments.clone(),
+        lexed.pending.clone(),
+        &mut crate::base::IdGen::new(),
+    );
+    assert!(
+        !parsed.diagnostics.iter().any(is_syntax_error),
+        "{}\n{:?}",
+        String::from_utf8_lossy(src),
+        parsed.diagnostics
+    );
+    let debug = format!("{:?}", parsed.module);
+    let marker = "BytePos(";
+    let mut out = String::with_capacity(debug.len());
+    let mut rest = debug.as_str();
+    while let Some(at) = rest.find(marker) {
+        let (head, tail) = rest.split_at(at + marker.len());
+        out.push_str(head);
+        out.push('_');
+        rest = tail.trim_start_matches(|c: char| c.is_ascii_digit());
+    }
+    out.push_str(rest);
+    out
+}
+
+#[test]
+fn new_syntax_forms_keep_the_ast() {
+    // 篩（一行・複数行）・値引数・範囲パラメータ・`@proofSteps`・record の欄の依存の整形は、整形後の検証
+    // （字句とコメントとラムダの範囲の一致）に加えて、AST も位置のほかは変えない（設計書 06-03「Formatting principles」）。
+    // 入力は fmt のゴールデンと共有し、出力の形と冪等はゴールデンが確かめる。
+    let cases: [(&str, &[u8]); 6] = [
+        (
+            "refinement-single-line",
+            include_bytes!("../../../../testdata/fmt/refinement-single-line.bnt"),
+        ),
+        (
+            "refinement-multi-line",
+            include_bytes!("../../../../testdata/fmt/refinement-multi-line.bnt"),
+        ),
+        (
+            "value-parameters",
+            include_bytes!("../../../../testdata/fmt/value-parameters.bnt"),
+        ),
+        (
+            "range-parameters",
+            include_bytes!("../../../../testdata/fmt/range-parameters.bnt"),
+        ),
+        (
+            "proof-steps",
+            include_bytes!("../../../../testdata/fmt/proof-steps.bnt"),
+        ),
+        (
+            "record-field-dependency",
+            include_bytes!("../../../../testdata/fmt/record-field-dependency.bnt"),
+        ),
+    ];
+    for (name, src) in cases {
+        let formatted = fmt_bytes(src);
+        assert_ne!(
+            formatted.as_slice(),
+            src,
+            "case {name} is already canonical"
+        );
+        assert_eq!(
+            ast_without_positions(src),
+            ast_without_positions(&formatted),
+            "case {name} changes the AST"
+        );
+    }
 }
 
 #[test]
@@ -187,7 +306,7 @@ end function
 
 #[test]
 fn normalizes_blank_lines() {
-    // 空括弧も書き手の選択として保つ（設計書 01-02「属性（初回リリース版）」）。
+    // 空括弧も書き手の選択として保つ（設計書 01-02「Attributes (first release)」）。
     check(
         "extensible keeps empty parentheses",
         "@extensible( )\nrecord R\nx:Integer\nend record\n",
@@ -334,7 +453,7 @@ end function
     let deeper_tab =
         "function main() -> Unit\nbind s <- \"\"\"\n\tabc\n\t\t def\n\t\"\"\"\nend function\n";
     let deeper_tab_expected = "function main() -> Unit\n  bind s <- \"\"\"\n\t\t\tabc\n\t\t\t\t def\n\t\t\t\"\"\"\nend function\n";
-    // 複数行の文字列の中の CR LF も LF にする（06-03「行末と文字」）。
+    // 複数行の文字列の中の CR LF も LF にする（06-03「Line endings and characters」）。
     let crlf = "function main() -> Unit\r\nbind s <- \"\"\"\r\n  abc\r\n\r\n  def\r\n  \"\"\"\r\nend function\r\n";
     let crlf_expected = "function main() -> Unit\n  bind s <- \"\"\"\n    abc\n\n    def\n    \"\"\"\nend function\n";
     check("interpolated", interpolated, interpolated_expected);
@@ -387,7 +506,7 @@ fn syntax_errors_are_reported_with_diagnostics() {
 }
 
 /// 構文解析器が出す字句・構文の誤り以外の診断（属性、`resume` の位置、先頭の部分の欄）だけなら整形し、
-/// 構文の誤り（E02nn）なら断る（設計書 06-03「構文の誤りがあるファイル」）。
+/// 構文の誤り（E02nn）なら断る（設計書 06-03「Files with syntax errors」）。
 #[test]
 fn only_lexical_and_syntax_errors_refuse_formatting() {
     for src in [
@@ -419,7 +538,7 @@ fn only_lexical_and_syntax_errors_refuse_formatting() {
     }
 }
 
-/// 同梱する標準ライブラリのソースは正規形である（06-03「標準ライブラリのソース」）。
+/// 同梱する標準ライブラリのソースは正規形である（06-03「Standard library source」）。
 #[test]
 fn stdlib_sources_are_canonical() {
     let mut failures = Vec::new();
@@ -448,7 +567,7 @@ fn stdlib_sources_are_canonical() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
-/// `run_fmt` の終了状態と `replace_file` のテスト（06-01「`fmt` のコマンドライン（初回リリース版）」）。
+/// `run_fmt` の終了状態と `replace_file` のテスト（06-01「`fmt` command line (first release)」）。
 /// 検証の失敗と panic と一時ファイルの衝突は CLI のプロセスからは作れないので、ここで確かめる。
 mod command {
     use super::super::*;
@@ -495,6 +614,7 @@ mod command {
             heap: HeapConfig::default(),
             dev_panic: DevPanic::None,
             dev_alloc_stats: false,
+            dev_proof_attempts: false,
         };
         (env, err)
     }
@@ -505,6 +625,10 @@ mod command {
             allow_effects: None,
             diagnostics: DiagFormat::Text,
             max_call_stack: None,
+            max_call_stack_text: None,
+            proof_steps: None,
+            path_registrations: Default::default(),
+            preflight: None,
             deny_warnings: false,
             check,
             doc: false,

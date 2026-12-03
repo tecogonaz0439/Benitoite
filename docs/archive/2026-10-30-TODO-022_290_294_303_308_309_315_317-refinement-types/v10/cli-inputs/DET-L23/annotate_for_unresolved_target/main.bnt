@@ -1,0 +1,10 @@
+function f() -> Result[Unit, String]
+  bind g <- lambda(x)
+  bind n <- try x
+  return ()
+ end lambda
+  return Result.Ok(())
+end function
+function main() -> Unit
+  ()
+end function

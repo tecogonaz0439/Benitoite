@@ -1,0 +1,22 @@
+function f(p: Integer{v | 0 < v}) -> Result[Integer, String]
+  bind a1 <- p
+  bind a2 <- p
+  bind a3 <- p
+  bind a4 <- p
+  bind a5 <- p
+  bind a6 <- p
+  bind a7 <- p
+  bind a8 <- p
+  bind a9 <- p
+  bind a10 <- p
+  bind a11 <- p
+  bind a12 <- p
+  bind a13 <- p
+  bind a14 <- p
+  bind a15 <- p
+  bind a16 <- p
+  return Result.Ok(a16)
+end function
+function main() -> Unit
+  ()
+end function

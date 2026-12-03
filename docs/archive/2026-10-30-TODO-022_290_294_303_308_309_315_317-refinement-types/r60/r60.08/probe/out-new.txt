@@ -1,0 +1,371 @@
+=== p1a.bnt
+error[E0201]: expected a lowercase name, found `(`
+  --> p1a.bnt:1:27
+   |
+ 1 | function main() -> Unit { () }
+   |                           ^ unexpected `(`
+   |
+   = help: a refinement type names the value before `|`, such as `Integer{x | 0 < x}`
+   = help: if `{` starts a block, remove the braces: start the body on the next line and close it with `end` and the construct name, such as `end function`
+
+error: could not check p1a.bnt due to 1 previous error
+exit=2
+=== p1b.bnt
+error[E0201]: expected a lowercase name, found `(`
+  --> p1b.bnt:1:27
+   |
+ 1 | function main() -> Unit { ()
+   |                           ^ unexpected `(`
+   |
+   = help: a refinement type names the value before `|`, such as `Integer{x | 0 < x}`
+   = help: if `{` starts a block, remove the braces: start the body on the next line and close it with `end` and the construct name, such as `end function`
+
+error: could not check p1b.bnt due to 1 previous error
+exit=2
+=== p1c.bnt
+error[E0216]: `return` is a keyword and cannot be used as a name
+  --> p1c.bnt:1:37
+   |
+ 1 | function f(x: Integer) -> Integer { return x }
+   |                                     ^^^^^^ keyword used as a name
+   |
+   = help: choose another name
+   = help: a refinement type names the value before `|`, such as `Integer{x | 0 < x}`
+   = help: if `{` starts a block, remove the braces: start the body on the next line and close it with `end` and the construct name, such as `end function`
+
+error: could not check p1c.bnt due to 1 previous error
+exit=2
+=== p1d.bnt
+error[E0201]: expected a lowercase name, found an integer literal
+  --> p1d.bnt:2:21
+   |
+ 2 |   bind x: Integer { 1 }
+   |                     ^ unexpected an integer literal
+   |
+   = help: a refinement type names the value before `|`, such as `Integer{x | 0 < x}`
+   = help: if `{` starts a block, remove the braces: start the body on the next line and close it with `end` and the construct name, such as `end function`
+
+error: could not check p1d.bnt due to 1 previous error
+exit=2
+=== p2a.bnt
+error[E0213]: `end lambda` does not close `function`
+  --> p2a.bnt:6:3
+   |
+ 6 |   end lambda
+   |   ^^^^^^^^^^ expected `end function`
+   |
+  ::: p2a.bnt:3:1
+   |
+ 3 | function main() -> Unit
+   | -------- the `function` block starts here
+   |
+   = help: write `end function`
+   |
+ 6 |   end function
+   |       ~~~~~~~~
+   |
+   = help: to pass value arguments to `Bounded` in the result type of a lambda, put the type in parentheses, such as `-> (Bounded(...))`; without them `(...)` starts the lambda body
+   |
+ 4 |   bind f <- lambda(xs: List[Integer]) -> (Bounded(List.length(xs)))
+   |                                          ~                        ~
+
+error[E0201]: expected a declaration, found `(`
+  --> p2a.bnt:7:3
+   |
+ 7 |   ()
+   |   ^ unexpected `(`
+
+error: could not check p2a.bnt due to 2 previous errors
+exit=2
+=== p2b.bnt
+error[E0201]: expected a newline or the end of the block, found `n`
+  --> p2b.bnt:4:46
+   |
+ 4 |   bind g <- lambda(n: Integer) -> Bounded(n) n
+   |                                              ^ unexpected `n`
+   |
+   = help: to pass value arguments to `Bounded` in the result type of a lambda, put the type in parentheses, such as `-> (Bounded(...))`; without them `(...)` starts the lambda body
+   |
+ 4 |   bind g <- lambda(n: Integer) -> (Bounded(n)) n
+   |                                   ~          ~
+
+error: could not check p2b.bnt due to 1 previous error
+exit=2
+=== p2c.bnt
+error[E0474]: the refinement condition is not satisfied
+  --> p2c.bnt:5:12
+   |
+ 5 |     return 0
+   |            ^
+
+error: could not check p2c.bnt due to 1 previous error
+exit=2
+=== p3a.bnt
+error[E0402]: the type alias `Bounded` takes 1 value argument(s) but 0 were supplied
+  --> p3a.bnt:3:15
+   |
+ 3 | function f(i: Bounded) -> Integer
+   |               ^^^^^^^
+   |
+   = help: write the value arguments after the alias name, such as `Bounded(...)`
+
+error: could not check p3a.bnt due to 1 previous error
+exit=2
+=== p3b.bnt
+error[E0402]: the type alias `Bounded` takes 1 value argument(s) but 0 were supplied
+  --> p3b.bnt:4:35
+   |
+ 4 |   bind f <- lambda(x: Integer) -> Bounded x
+   |                                   ^^^^^^^
+   |
+   = help: in the result type of a lambda, put the type and its value arguments in parentheses, such as `-> (Bounded(...))`
+
+error[E0416]: the value of this expression is not used
+  --> p3b.bnt:4:43
+   |
+ 4 |   bind f <- lambda(x: Integer) -> Bounded x
+   |                                           ^ this has type `Integer`, not `Unit`
+   |
+   = help: write `return` to return this value from the lambda
+
+error: could not check p3b.bnt due to 2 previous errors
+exit=2
+=== p3c.bnt
+error[E0402]: the type alias `Bounded` takes 1 value argument(s) but 0 were supplied
+  --> p3c.bnt:4:35
+   |
+ 4 |   bind f <- lambda(n: Integer) -> Bounded (n)
+   |                                   ^^^^^^^
+   |
+   = help: in the result type of a lambda, put the type and its value arguments in parentheses, such as `-> (Bounded(...))`
+
+error[E0416]: the value of this expression is not used
+  --> p3c.bnt:4:43
+   |
+ 4 |   bind f <- lambda(n: Integer) -> Bounded (n)
+   |                                           ^^^ this has type `Integer`, not `Unit`
+   |
+   = help: write `return` to return this value from the lambda
+
+error: could not check p3c.bnt due to 2 previous errors
+exit=2
+=== p4a.bnt
+error[E0212]: blocks are not written with braces
+  --> p4a.bnt:6:7
+   |
+ 6 |   g() { bind y <- 1
+   |       ^ braces are not used
+   |
+   = help: start the block with the keyword of the construct; it ends with `end` and the construct name, such as `end function` or `end if`
+
+error[E0212]: blocks are not written with braces
+  --> p4a.bnt:8:3
+   |
+ 8 |   }
+   |   ^ braces are not used
+   |
+   = help: close the block with `end function` instead of `}`
+
+error[E0201]: expected a declaration, found `end`
+  --> p4a.bnt:9:1
+   |
+ 9 | end function
+   | ^^^ unexpected `end`
+
+error: could not check p4a.bnt due to 3 previous errors
+exit=2
+=== p4b.bnt
+error[E0212]: blocks are not written with braces
+  --> p4b.bnt:2:14
+   |
+ 2 |   if (x > 0) { return x
+   |              ^ braces are not used
+   |
+   = help: start the block with the keyword of the construct; it ends with `end` and the construct name, such as `end function` or `end if`
+
+error[E0212]: blocks are not written with braces
+  --> p4b.bnt:3:3
+   |
+ 3 |   }
+   |   ^ braces are not used
+   |
+   = help: close the block with `end if` instead of `}`
+
+error: could not check p4b.bnt due to 2 previous errors
+exit=2
+=== p4c.bnt
+error[E0211]: `==` is not an operator in Benitoite
+  --> p4c.bnt:2:8
+   |
+ 2 |   if x == None { return 0
+   |        ^^ not a Benitoite operator
+   |
+   = help: write `=` to compare values
+   |
+ 2 |   if x = None { return 0
+   |        ~
+
+error[E0212]: blocks are not written with braces
+  --> p4c.bnt:2:16
+   |
+ 2 |   if x == None { return 0
+   |                ^ braces are not used
+   |
+   = help: start the block with the keyword of the construct; it ends with `end` and the construct name, such as `end function` or `end if`
+
+error[E0212]: blocks are not written with braces
+  --> p4c.bnt:3:3
+   |
+ 3 |   }
+   |   ^ braces are not used
+   |
+   = help: close the block with `end if` instead of `}`
+
+error: could not check p4c.bnt due to 3 previous errors
+exit=2
+=== p4d.bnt
+error[E0212]: blocks are not written with braces
+  --> p4d.bnt:7:19
+   |
+ 7 |   bind p <- Point { x: 1,
+   |                   ^ braces are not used
+   |
+   = help: construct a record with parentheses and named fields, such as `Point(x: ...)`
+
+error[E0212]: blocks are not written with braces
+  --> p4d.bnt:8:10
+   |
+ 8 |     y: 2 }
+   |          ^ braces are not used
+   |
+   = help: close the block with `end function` instead of `}`
+
+error[E0201]: expected a declaration, found `(`
+  --> p4d.bnt:9:3
+   |
+ 9 |   ()
+   |   ^ unexpected `(`
+
+error: could not check p4d.bnt due to 3 previous errors
+exit=2
+=== p4e.bnt
+error[E0212]: blocks are not written with braces
+  --> p4e.bnt:2:12
+   |
+ 2 |   if x > 0 { return x
+   |            ^ braces are not used
+   |
+   = help: start the block with the keyword of the construct; it ends with `end` and the construct name, such as `end function` or `end if`
+
+error[E0212]: blocks are not written with braces
+  --> p4e.bnt:3:3
+   |
+ 3 |   }
+   |   ^ braces are not used
+   |
+   = help: close the block with `end if` instead of `}`
+
+error: could not check p4e.bnt due to 2 previous errors
+exit=2
+=== p4f.bnt
+error[E0212]: blocks are not written with braces
+  --> p4f.bnt:2:14
+   |
+ 2 |   if (x > 0) { return x
+   |              ^ braces are not used
+   |
+   = help: start the block with the keyword of the construct; it ends with `end` and the construct name, such as `end function` or `end if`
+
+error[E0201]: expected a newline or the end of the block, found `return`
+  --> p4f.bnt:3:3
+   |
+ 3 |   return 0
+   |   ^^^^^^ unexpected `return`
+
+error[E0201]: expected a newline or the end of the block, found `function`
+  --> p4f.bnt:6:1
+   |
+ 6 | function main() -> Unit
+   | ^^^^^^^^ unexpected `function`
+
+error: could not check p4f.bnt due to 3 previous errors
+exit=2
+=== p5a.bnt
+error[E0201]: expected `|`, found `>`
+  --> p5a.bnt:1:22
+   |
+ 1 | type Bad = Integer{x > 0}
+   |                      ^ unexpected `>`
+   |
+   = help: name the value before the condition with `x |`
+   |
+ 1 | type Bad = Integer{x | x > 0}
+   |                    ~~~~
+
+error[E0201]: expected a lowercase name, found an integer literal
+  --> p5a.bnt:2:22
+   |
+ 2 | type Worse = Integer{0 < x}
+   |                      ^ unexpected an integer literal
+   |
+   = help: a refinement type names the value before `|`, such as `Integer{x | 0 < x}`
+   = help: if `{` starts a block, remove the braces: start the body on the next line and close it with `end` and the construct name, such as `end function`
+
+error: could not check p5a.bnt due to 2 previous errors
+exit=2
+=== p6a.bnt
+error[E0201]: expected a positive decimal integer literal no larger than 18446744073709551615, found `18446744073709551616`
+  --> p6a.bnt:1:13
+   |
+ 1 | @proofSteps(18446744073709551616)
+   |             ^^^^^^^^^^^^^^^^^^^^ unexpected `18446744073709551616`
+
+error[E0201]: expected a positive decimal integer literal no larger than 18446744073709551615, found `99999999999999999999999999999999999999999`
+  --> p6a.bnt:6:13
+   |
+ 6 | @proofSteps(99999999999999999999999999999999999999999)
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unexpected `99999999999999999999999999999999999999999`
+
+error: could not check p6a.bnt due to 2 previous errors
+exit=2
+=== p7a.bnt
+error[E0332]: the module `Scope` is not imported
+  --> p7a.bnt:1:32
+   |
+ 1 | function need(path: String{q | Scope.pathMatches(pattern: "data/**", path: q)}) -> Unit
+   |                                ^^^^^
+   |
+   = help: add `import Benitoite.Unofficial.Scope` at the start of the file
+   |
+ 1 | import Benitoite.Unofficial.Scope
+   | ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ 2 | function need(path: String{q | Scope.pathMatches(pattern: "data/**", path: q)}) -> Unit
+
+error: could not check p7a.bnt due to 1 previous error
+exit=2
+=== p7b.bnt
+error[E0332]: the module `Scope` is not imported
+  --> p7b.bnt:2:14
+   |
+ 2 |   bind ok <- Scope.pathMatches(pattern: "data/**", path: "data/x")
+   |              ^^^^^
+   |
+   = help: add `import Benitoite.Unofficial.Scope` at the start of the file
+   |
+ 1 | import Benitoite.Unofficial.Scope
+   | ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ 2 | function main() -> Unit
+
+error: could not check p7b.bnt due to 1 previous error
+exit=2
+=== p7c.bnt
+error[E0469]: this expression cannot be used in a refinement type (a relative path pattern)
+  --> p7c.bnt:2:59
+   |
+ 2 | function need(path: String{q | Scope.pathMatches(pattern: "data/**", path: q)}) -> Unit
+   |                                                           ^^^^^^^^^
+   |
+   = help: write an absolute pattern such as `/data/**`, or check a relative pattern against the path bases at runtime with `Scope.checkPathInAt(bases: Process.pathBases(), pattern: ..., path: ...)`
+
+error: could not check p7c.bnt due to 1 previous error
+exit=2

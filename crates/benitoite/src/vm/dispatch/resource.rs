@@ -1,4 +1,4 @@
-//! 解放の枠と USE・RELEASE の冷たい経路（設計書 02-08「リソースの解放の枠」、02-09「リソースの追跡」）。
+//! 解放の枠と USE・RELEASE の冷たい経路（設計書 02-08「Resource release frames」、02-09「Resource tracking」）。
 
 use super::*;
 use crate::runtime::{ReleaseFailure, ResourceKind};
@@ -30,8 +30,8 @@ pub(super) fn dispatch(
             let fits = state.meter.fits(1, 0);
             let frames = state.meter.frames();
             // 上限でも解放の枠を残し、停止時にバッファと解放の失敗を失わない
-            // 枠を積む命令のうち USE だけの例外である（設計書 01-10「解放の時期と順序」「解放の失敗」、
-            // 02-08「呼び出しの入れ子の上限」）。
+            // 枠を積む命令のうち USE だけの例外である（設計書 01-10「Release timing and order」「Release failure」、
+            // 02-08「Call nesting limit」）。
             state.segment_mut()?.others.push(OtherFrame {
                 depth,
                 kind: OtherKind::Release {
@@ -80,7 +80,7 @@ pub(super) fn dispatch(
                 }
                 result => {
                     // 待ちと失敗では同じ枠を元の位置に保つ。pc は命令の入口なので、
-                    // 再開後は RELEASE を初めから実行する（設計書 02-08「枠を降ろす原因と処理」）。
+                    // 再開後は RELEASE を初めから実行する（設計書 02-08「Causes and handling of frame unwinding」）。
                     state.segment_mut()?.others.insert(position, other);
                     match result {
                         Ok(UnwindStep::Wait(reason)) => {
@@ -100,7 +100,7 @@ pub(super) fn dispatch(
 }
 
 // 失敗を一度取り出した後に、現在の原因で扱う。待ちの間に取り消し・停止へ変わる場合も
-// 同じ入口を使う（設計書 01-10「解放の失敗」）。
+// 同じ入口を使う（設計書 01-10「Release failure」）。
 pub(in crate::vm) fn release_failure(
     kind: ResourceKind,
     opened_at: Option<InstrRef>,
@@ -126,7 +126,7 @@ pub(in crate::vm) fn release_failure(
 }
 
 // 共通の取り消しの入口を使う。Return で待つ間に Cancel へ変わった場合にも
-// 子を調べ直して取り消す（設計書 02-08「取り消し」）。
+// 子を調べ直して取り消す（設計書 02-08「Cancellation」）。
 pub(in crate::vm) fn cancel_group_children(
     ctx: &mut NoGcCtx<'_>,
     state: &mut RunState,

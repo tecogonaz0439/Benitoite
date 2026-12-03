@@ -1,0 +1,5 @@
+function main() -> Unit
+ bind f <- List.at
+ bind y <- f(xs: [1, 2], i: 1)
+ ()
+end function

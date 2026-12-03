@@ -1,0 +1,33 @@
+import Benitoite.Unofficial.IO.Console
+function need(n: Integer{v | 0 < v}) -> Unit uses Console.Write
+  Console.writeLine("need got ${n}")
+end function
+type Month = Integer{v | 1 <= v and v <= 12}
+function month(n: Month) -> Unit uses Console.Write
+  match n with
+    case 1 -> Console.writeLine("m1")
+    case 2 -> Console.writeLine("m2")
+    case 3 -> Console.writeLine("m3")
+    case 4 -> Console.writeLine("m4")
+    case 5 -> Console.writeLine("m5")
+    case 6 -> Console.writeLine("m6")
+    case 7 -> Console.writeLine("m7")
+    case 8 -> Console.writeLine("m8")
+    case 9 -> Console.writeLine("m9")
+    case 10 -> Console.writeLine("m10")
+    case 11 -> Console.writeLine("m11")
+    case 12 -> Console.writeLine("BAD m12 got ${n}")
+  end match
+end function
+function run(f: function(m: Month) -> Integer) -> Integer
+  return f(m: 3)
+end function
+function main() -> Unit uses Console.Write
+  bind f <- lambda(m)
+    return match m with
+      case 1 -> 1
+      case 2..12 -> 2
+    end match
+  end lambda
+  Console.writeLine("${f(m: 13)} ${run(f: f)}")
+end function

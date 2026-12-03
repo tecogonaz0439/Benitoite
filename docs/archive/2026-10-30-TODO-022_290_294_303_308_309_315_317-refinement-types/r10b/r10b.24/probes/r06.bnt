@@ -1,0 +1,24 @@
+import Benitoite.Unofficial.IO.Console
+function needPositive(n: Integer{v | 0 < v}) -> Unit uses Console.Write
+  Console.writeLine("${Integer.toString(n)}")
+end function
+record Pair[A]
+  first: A
+  second: A
+end record
+record F[A]
+  f: function(x: A) -> Unit uses Console.Write
+  tag: Integer
+end record
+record R[A]
+  r: Reference[A]
+  tag: Integer
+end record
+function g(b: F[Integer{v | 0 < v}]) -> Unit uses Console.Write
+  bind c <- F(..b, tag: 1)
+  bind h <- F.f(c)
+  h(x: 1)
+end function
+function main() -> Unit uses Console.Write
+  g(b: F(f: lambda(x: Integer{v | 0 < v}) -> Unit uses Console.Write needPositive(n: x) end lambda, tag: 0))
+end function

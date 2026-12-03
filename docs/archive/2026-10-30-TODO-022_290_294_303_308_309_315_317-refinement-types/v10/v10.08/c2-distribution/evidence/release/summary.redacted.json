@@ -1,0 +1,3919 @@
+{
+  "schemaVersion": 1,
+  "started": "2026-12-02T04:32:32.159206+00:00",
+  "status": "passed",
+  "candidate": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+  "tree": "d60020d86ba5ed277fd3aa3ef9fcb061fd2255a2",
+  "clean": true,
+  "base": "80e8127a4f7edff946529153b2002666cc35edc1",
+  "target": "x86_64-unknown-linux-gnu",
+  "feature": [
+    "gc-mark-sweep"
+  ],
+  "profile": "release",
+  "environmentOverrides": {
+    "CARGO_TARGET_DIR": "<release-output>/cargo-target",
+    "CARGO_INCREMENTAL": "0",
+    "removed": [
+      "BENITOITE_BUILD_COMMIT",
+      "BENITOITE_BUILD_DIRTY",
+      "CARGO_BUILD_TARGET",
+      "RUSTFLAGS",
+      "CARGO_ENCODED_RUSTFLAGS",
+      "PYTHONOPTIMIZE",
+      "RUSTUP_TOOLCHAIN",
+      "ELAN_TOOLCHAIN"
+    ]
+  },
+  "inputsBefore": [
+    {
+      "path": "Cargo.toml",
+      "sha256": "a5eaf5d181e3bfc169e2c8e632b56bd71b943c08366bb4e2bbc858ce40269dec",
+      "bytes": 1633
+    },
+    {
+      "path": "crates/benitoite/Cargo.toml",
+      "sha256": "a4d105d8058b9463760f41121df23ba91a530c5a875cf49f1c2fee41517a869e",
+      "bytes": 2624
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256": "31aec6efdf14b4aa1205082e560cb30e71b5242848ca5192bb495ac47cbfc286",
+      "bytes": 50695
+    },
+    {
+      "path": "fuzz/Cargo.toml",
+      "sha256": "d8045b5ce1533133739c8b3e53c09c7d88fb0f7ce8252f5640028a73d14a16e2",
+      "bytes": 776
+    },
+    {
+      "path": "fuzz/Cargo.lock",
+      "sha256": "1b6372ad7b0aeeb30758c73e4a053b66e7ba3bb7d633f22643301cb7df16d9a3",
+      "bytes": 50173
+    },
+    {
+      "path": "deny.toml",
+      "sha256": "be3a44ae7ba8be1804238592020094f8c49b5e9e9ed2fc0f625d6d72f5ab5d31",
+      "bytes": 303
+    },
+    {
+      "path": "rust-toolchain.toml",
+      "sha256": "4d7d5425fe623392e565a964fc135c563c316ce125058199eb40b2953ba6ecbb",
+      "bytes": 66
+    },
+    {
+      "path": "formal/lean-toolchain",
+      "sha256": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b",
+      "bytes": 25
+    },
+    {
+      "path": "scripts/check.sh",
+      "sha256": "f2d75083f9076344c6e39082b2f7452df440aeedb1f5271aad743b69ba18139c",
+      "bytes": 38090
+    },
+    {
+      "path": "scripts/check/advisories.py",
+      "sha256": "865e889e1537f857e952bebce6445b91f45fa556e07e1d40cd07bff48badd055",
+      "bytes": 14964
+    },
+    {
+      "path": "scripts/release/about.toml",
+      "sha256": "f46d25f826984417294ca38a04a2a79ab2abae4e60fc03227eefd98681394d2c",
+      "bytes": 837
+    },
+    {
+      "path": "scripts/release/about.hbs",
+      "sha256": "b2a6cb5fda8ee07d4392d9ef5ed4efc286191bc77555062ab77fd61612b257fb",
+      "bytes": 413
+    }
+  ],
+  "preparation": {
+    "schemaVersion": 1,
+    "started": "2026-12-02T04:32:34.214778+00:00",
+    "candidate": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+    "tree": "d60020d86ba5ed277fd3aa3ef9fcb061fd2255a2",
+    "clean": true,
+    "proofKind": "全74同梱原本、生成器関連ファイル、O102で独立確認した文書指紋の照合",
+    "documents": 74,
+    "generatorFiles": [
+      {
+        "path": "crates/benitoite/examples/gen_skill.rs",
+        "before": {
+          "sha256": "9257ffcd3dc0c0e955f60aef05417c3462e4e51fa2dd78ee321181f5ec0c78ad",
+          "bytes": 2011
+        },
+        "after": {
+          "sha256": "9257ffcd3dc0c0e955f60aef05417c3462e4e51fa2dd78ee321181f5ec0c78ad",
+          "bytes": 2011
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/examples/skill_support/paths.rs",
+        "before": {
+          "sha256": "b4eacb4fc24404367a5f10df82b5235fe78217000566faeb34d2bc2e0bc2d384",
+          "bytes": 1687
+        },
+        "after": {
+          "sha256": "b4eacb4fc24404367a5f10df82b5235fe78217000566faeb34d2bc2e0bc2d384",
+          "bytes": 1687
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/base/decimal.rs",
+        "before": {
+          "sha256": "24ccf79337a4bffc9218c4ae938bedae19ed7b0d0a133490700bde0c331716e1",
+          "bytes": 20725
+        },
+        "after": {
+          "sha256": "24ccf79337a4bffc9218c4ae938bedae19ed7b0d0a133490700bde0c331716e1",
+          "bytes": 20725
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/base/display_width.rs",
+        "before": {
+          "sha256": "06141c8006d837111d9f72d45197bdcee612a2555dc77de039d41de6ff751bc8",
+          "bytes": 7341
+        },
+        "after": {
+          "sha256": "06141c8006d837111d9f72d45197bdcee612a2555dc77de039d41de6ff751bc8",
+          "bytes": 7341
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/base/file_read.rs",
+        "before": {
+          "sha256": "2646325578425a23749fb16011dddaae27be056f257b15d3c78ac2ecd84c794d",
+          "bytes": 2409
+        },
+        "after": {
+          "sha256": "2646325578425a23749fb16011dddaae27be056f257b15d3c78ac2ecd84c794d",
+          "bytes": 2409
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/base/format.rs",
+        "before": {
+          "sha256": "7e1221d89979ec0fb15580d1d69c47be2a3a40f9ddf74d425ba1d0eed450ce47",
+          "bytes": 13322
+        },
+        "after": {
+          "sha256": "7e1221d89979ec0fb15580d1d69c47be2a3a40f9ddf74d425ba1d0eed450ce47",
+          "bytes": 13322
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/base/literal.rs",
+        "before": {
+          "sha256": "f2485f1609215ab70934fb1bdd2a83a939e20e33345b3720eae696c360e7d496",
+          "bytes": 2529
+        },
+        "after": {
+          "sha256": "f2485f1609215ab70934fb1bdd2a83a939e20e33345b3720eae696c360e7d496",
+          "bytes": 2529
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/base/mod.rs",
+        "before": {
+          "sha256": "06889694d65b07337f20d96e28ce97d86839e494f25d2995cc26857262f904ca",
+          "bytes": 6201
+        },
+        "after": {
+          "sha256": "06889694d65b07337f20d96e28ce97d86839e494f25d2995cc26857262f904ca",
+          "bytes": 6201
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/base/parameter_names.rs",
+        "before": {
+          "sha256": "42db27fadef44067adbed3bedcbc1cbfaf05ae2f426139890bb57e9bbd4ebe30",
+          "bytes": 757
+        },
+        "after": {
+          "sha256": "42db27fadef44067adbed3bedcbc1cbfaf05ae2f426139890bb57e9bbd4ebe30",
+          "bytes": 757
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/base/prim.rs",
+        "before": {
+          "sha256": "df01241f072d42bad770f741691b80af8210f49b5067ae3910b15e633aa89767",
+          "bytes": 9283
+        },
+        "after": {
+          "sha256": "df01241f072d42bad770f741691b80af8210f49b5067ae3910b15e633aa89767",
+          "bytes": 9283
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/base/prim/numeric.rs",
+        "before": {
+          "sha256": "2450fe283d75364eed69265f7254b73def22243f2e71ad6f03db35d405c7aa8f",
+          "bytes": 3454
+        },
+        "after": {
+          "sha256": "2450fe283d75364eed69265f7254b73def22243f2e71ad6f03db35d405c7aa8f",
+          "bytes": 3454
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/base/source.rs",
+        "before": {
+          "sha256": "6cd44b2bcf558a20ee72317463ff689485dcf3e528147ec023f85281666fb791",
+          "bytes": 12034
+        },
+        "after": {
+          "sha256": "6cd44b2bcf558a20ee72317463ff689485dcf3e528147ec023f85281666fb791",
+          "bytes": 12034
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/cli/tools/skill/bundle.rs",
+        "before": {
+          "sha256": "a17e813db3961af0594d274c83c5a23be6764d089ec38a9d5a95131a55b938bd",
+          "bytes": 11269
+        },
+        "after": {
+          "sha256": "a17e813db3961af0594d274c83c5a23be6764d089ec38a9d5a95131a55b938bd",
+          "bytes": 11269
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/cli/tools/skill/generate.rs",
+        "before": {
+          "sha256": "ca6fa28d377cf8120e5db5babf2c27796ecbf1645330cf65b27cec61d5a15ca9",
+          "bytes": 33116
+        },
+        "after": {
+          "sha256": "ca6fa28d377cf8120e5db5babf2c27796ecbf1645330cf65b27cec61d5a15ca9",
+          "bytes": 33116
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/cli/tools/skill/mod.rs",
+        "before": {
+          "sha256": "e6bb8b7144f3c0d24953a837534fdf2daf7411680b93982427d05708447225aa",
+          "bytes": 24280
+        },
+        "after": {
+          "sha256": "e6bb8b7144f3c0d24953a837534fdf2daf7411680b93982427d05708447225aa",
+          "bytes": 24280
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/cli/tools/skill/tests.rs",
+        "before": {
+          "sha256": "03c90a5b181fef7a51737d9bc8b92444ff7c74170c42735ba710d810e0bff5b8",
+          "bytes": 22477
+        },
+        "after": {
+          "sha256": "03c90a5b181fef7a51737d9bc8b92444ff7c74170c42735ba710d810e0bff5b8",
+          "bytes": 22477
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/diag/codes.rs",
+        "before": {
+          "sha256": "af8d9e38015037c9a4143badf4c20d64858b81a65fa4492d7a094648c419f654",
+          "bytes": 150479
+        },
+        "after": {
+          "sha256": "af8d9e38015037c9a4143badf4c20d64858b81a65fa4492d7a094648c419f654",
+          "bytes": 150479
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/diag/data.rs",
+        "before": {
+          "sha256": "c30933528db38f97c284e458a912c9607ad0b6492ab9c49b8e500ef4d518f630",
+          "bytes": 8768
+        },
+        "after": {
+          "sha256": "c30933528db38f97c284e458a912c9607ad0b6492ab9c49b8e500ef4d518f630",
+          "bytes": 8768
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/diag/mod.rs",
+        "before": {
+          "sha256": "321272040e516259710e79c96f784279ff64fcae081708ada800dec713d2e5e1",
+          "bytes": 16406
+        },
+        "after": {
+          "sha256": "321272040e516259710e79c96f784279ff64fcae081708ada800dec713d2e5e1",
+          "bytes": 16406
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/diag/render.rs",
+        "before": {
+          "sha256": "57e9ea16e6d3bc66b368775d6244aca0972106622361f5a84960afa42dc94a29",
+          "bytes": 41197
+        },
+        "after": {
+          "sha256": "57e9ea16e6d3bc66b368775d6244aca0972106622361f5a84960afa42dc94a29",
+          "bytes": 41197
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/diag/render/acceptance_tests.rs",
+        "before": {
+          "sha256": "fee3c7ff9d584aa9c5eca554b247f32b352a7830f4f1b630fa404eef93d4f69c",
+          "bytes": 23834
+        },
+        "after": {
+          "sha256": "fee3c7ff9d584aa9c5eca554b247f32b352a7830f4f1b630fa404eef93d4f69c",
+          "bytes": 23834
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/diag/render/excerpt.rs",
+        "before": {
+          "sha256": "236b75064e17ecc1c2151fd2a1ba600167c20b3330dd75da5430ef73dbc8add8",
+          "bytes": 4411
+        },
+        "after": {
+          "sha256": "236b75064e17ecc1c2151fd2a1ba600167c20b3330dd75da5430ef73dbc8add8",
+          "bytes": 4411
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/diag/render/help_tests.rs",
+        "before": {
+          "sha256": "309f2793920faa5802c5f961a83d225822db05972fbb4c6de6680c345d09ebc9",
+          "bytes": 27005
+        },
+        "after": {
+          "sha256": "309f2793920faa5802c5f961a83d225822db05972fbb4c6de6680c345d09ebc9",
+          "bytes": 27005
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/diag/render/tests.rs",
+        "before": {
+          "sha256": "f589c11db7bd57e5080b46e025700f65f57feabb7051f97d3de6d8952779fb5d",
+          "bytes": 26555
+        },
+        "after": {
+          "sha256": "f589c11db7bd57e5080b46e025700f65f57feabb7051f97d3de6d8952779fb5d",
+          "bytes": 26555
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/diag/scope_json.rs",
+        "before": {
+          "sha256": "329b0c3565f02a5efbceecf482656ef51eca755843d9946f50c355c19e033230",
+          "bytes": 2929
+        },
+        "after": {
+          "sha256": "329b0c3565f02a5efbceecf482656ef51eca755843d9946f50c355c19e033230",
+          "bytes": 2929
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/diag/scope_warnings.rs",
+        "before": {
+          "sha256": "ca2a8899e285c99309d71302d1bad215d80772b0afff6cac32d579023f00f5f3",
+          "bytes": 1214
+        },
+        "after": {
+          "sha256": "ca2a8899e285c99309d71302d1bad215d80772b0afff6cac32d579023f00f5f3",
+          "bytes": 1214
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/modules/cycle.rs",
+        "before": {
+          "sha256": "d707563877bc8c96b801fc26fb52a3e3e8d2889d84d78d1ce7581b89cf5e0dfb",
+          "bytes": 3451
+        },
+        "after": {
+          "sha256": "d707563877bc8c96b801fc26fb52a3e3e8d2889d84d78d1ce7581b89cf5e0dfb",
+          "bytes": 3451
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/modules/find.rs",
+        "before": {
+          "sha256": "8c80d13ab90bdeb3fcaacecca1a5db11edbc958e3ab3afa3cb404f5a387c3d27",
+          "bytes": 20949
+        },
+        "after": {
+          "sha256": "64a926853014b6875a9c3f9560dbc70b2aaa11a5cc91c381718b4ecbb3cca2d1",
+          "bytes": 21186
+        },
+        "unchanged": false
+      },
+      {
+        "path": "crates/benitoite/src/modules/hash.rs",
+        "before": {
+          "sha256": "ecf6009637f17446bbdf542c505fd575f22ad370c73248ccc0edc3a692f63456",
+          "bytes": 20528
+        },
+        "after": {
+          "sha256": "ecf6009637f17446bbdf542c505fd575f22ad370c73248ccc0edc3a692f63456",
+          "bytes": 20528
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/modules/internal.rs",
+        "before": {
+          "sha256": "e9bebda742bc2ab2fcce5d0a6955ea3c66c224494f7f8edc3f159a75fdfb858e",
+          "bytes": 4662
+        },
+        "after": {
+          "sha256": "e9bebda742bc2ab2fcce5d0a6955ea3c66c224494f7f8edc3f159a75fdfb858e",
+          "bytes": 4662
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/modules/load.rs",
+        "before": {
+          "sha256": "199f8eecf37ab77ceb2a82a7208a795b74e11da2b1f226deb86965c6c97e5655",
+          "bytes": 26245
+        },
+        "after": {
+          "sha256": "199f8eecf37ab77ceb2a82a7208a795b74e11da2b1f226deb86965c6c97e5655",
+          "bytes": 26245
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/modules/memfs.rs",
+        "before": {
+          "sha256": "aa2b2713015b1f94458b4123e09d88d3c335259d4debeefb328710aa1d0957a3",
+          "bytes": 7471
+        },
+        "after": {
+          "sha256": "928e01dbd68f7c0b2e89b2f1d1e5764ce0fd22fb0f1265a6410e156a5118a1eb",
+          "bytes": 7580
+        },
+        "unchanged": false
+      },
+      {
+        "path": "crates/benitoite/src/modules/mod.rs",
+        "before": {
+          "sha256": "da439d52dc38077df01dec5041a5386de16fac615d7567e0e60403a143c13ffb",
+          "bytes": 12081
+        },
+        "after": {
+          "sha256": "77c240f20659082da195dcbf7ab48ae59c0b0750b6d568c38553b3911dce27a1",
+          "bytes": 12271
+        },
+        "unchanged": false
+      },
+      {
+        "path": "crates/benitoite/src/modules/package.rs",
+        "before": {
+          "sha256": "d6d865bf5c5641ab08beb32dbcdb5744fcca667049da22f9847e8231e105a836",
+          "bytes": 32062
+        },
+        "after": {
+          "sha256": "d6d865bf5c5641ab08beb32dbcdb5744fcca667049da22f9847e8231e105a836",
+          "bytes": 32062
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/modules/settings.rs",
+        "before": {
+          "sha256": "516dc49dca66c16c0c61f8316d2e88acf226cb8c98fa0a0c758c566e165f6704",
+          "bytes": 12819
+        },
+        "after": {
+          "sha256": "516dc49dca66c16c0c61f8316d2e88acf226cb8c98fa0a0c758c566e165f6704",
+          "bytes": 12819
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/modules/test_support.rs",
+        "before": {
+          "sha256": "59120b7d03af2875fbd6a081ea0debd05780a4e6692df690d3787426ff43ba02",
+          "bytes": 1213
+        },
+        "after": {
+          "sha256": "59120b7d03af2875fbd6a081ea0debd05780a4e6692df690d3787426ff43ba02",
+          "bytes": 1213
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/modules/tests.rs",
+        "before": {
+          "sha256": "d6e9f893a061a401194891be14e594f6a405eb3b85b7c79a10381165791812a3",
+          "bytes": 67075
+        },
+        "after": {
+          "sha256": "c8ae6fe81294046fdee8451b5a162f613b55674cd88b4ccebbb4e99e05dd097e",
+          "bytes": 67174
+        },
+        "unchanged": false
+      },
+      {
+        "path": "crates/benitoite/src/modules/text.rs",
+        "before": {
+          "sha256": "c6ac810a1d2c123890ea1d69d52f8893a124b4cd94b9be386476199c85fbe37d",
+          "bytes": 8961
+        },
+        "after": {
+          "sha256": "c6ac810a1d2c123890ea1d69d52f8893a124b4cd94b9be386476199c85fbe37d",
+          "bytes": 8961
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/mod.rs",
+        "before": {
+          "sha256": "699c39199814f96fa683d0bbc2cfda69c96d71466c7cfe122a7a190396334328",
+          "bytes": 11180
+        },
+        "after": {
+          "sha256": "699c39199814f96fa683d0bbc2cfda69c96d71466c7cfe122a7a190396334328",
+          "bytes": 11180
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Assert.bnt",
+        "before": {
+          "sha256": "6982093b656a004f3ef2e16c8b43164c1ddaad55f3c0517bd985bbcf81914bc4",
+          "bytes": 640
+        },
+        "after": {
+          "sha256": "6982093b656a004f3ef2e16c8b43164c1ddaad55f3c0517bd985bbcf81914bc4",
+          "bytes": 640
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Boolean.bnt",
+        "before": {
+          "sha256": "577d0a804ecbe044c131ebd322978d6c3f7cc8b4a7cd443d41a01a2b610354c3",
+          "bytes": 133
+        },
+        "after": {
+          "sha256": "577d0a804ecbe044c131ebd322978d6c3f7cc8b4a7cd443d41a01a2b610354c3",
+          "bytes": 133
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Byte.bnt",
+        "before": {
+          "sha256": "c11863da8bcf0dc0d7d092b23ca6e74955a5e77e29155fa25886d4e4e5262ccb",
+          "bytes": 1684
+        },
+        "after": {
+          "sha256": "c11863da8bcf0dc0d7d092b23ca6e74955a5e77e29155fa25886d4e4e5262ccb",
+          "bytes": 1684
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/ByteOrder.bnt",
+        "before": {
+          "sha256": "acc424de7fb9a2d7b0162fa0dc0f1970619a64dc3f44fb2fa4548777213a6bd3",
+          "bytes": 241
+        },
+        "after": {
+          "sha256": "acc424de7fb9a2d7b0162fa0dc0f1970619a64dc3f44fb2fa4548777213a6bd3",
+          "bytes": 241
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Bytes.bnt",
+        "before": {
+          "sha256": "20313b7d08194f94723698c62ef820f9a8b509bd5d8757147d7da855e24bdff1",
+          "bytes": 2781
+        },
+        "after": {
+          "sha256": "20313b7d08194f94723698c62ef820f9a8b509bd5d8757147d7da855e24bdff1",
+          "bytes": 2781
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/BytesBuilder.bnt",
+        "before": {
+          "sha256": "68c35970b764425e6903a6c39a21afe8eddb4461159380d33d9cbf958e559843",
+          "bytes": 732
+        },
+        "after": {
+          "sha256": "68c35970b764425e6903a6c39a21afe8eddb4461159380d33d9cbf958e559843",
+          "bytes": 732
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Character.bnt",
+        "before": {
+          "sha256": "c4172aed97147e5175e1c7dc84d472f9836c3e53a9ae696691fc987267e500fb",
+          "bytes": 1888
+        },
+        "after": {
+          "sha256": "c4172aed97147e5175e1c7dc84d472f9836c3e53a9ae696691fc987267e500fb",
+          "bytes": 1888
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Csv.bnt",
+        "before": {
+          "sha256": "257aa70461d04e0daa76f3cffc009c5755e50fd1d06add27601d6bb8a5bd1574",
+          "bytes": 1439
+        },
+        "after": {
+          "sha256": "257aa70461d04e0daa76f3cffc009c5755e50fd1d06add27601d6bb8a5bd1574",
+          "bytes": 1439
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Decimal.bnt",
+        "before": {
+          "sha256": "1dbb086d6510b77a07549d22be3f48bd1af7d4be3ac0b9fcfb66928fcf239839",
+          "bytes": 1333
+        },
+        "after": {
+          "sha256": "1dbb086d6510b77a07549d22be3f48bd1af7d4be3ac0b9fcfb66928fcf239839",
+          "bytes": 1333
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Encoding.bnt",
+        "before": {
+          "sha256": "0d714cc55baae8b77b75e274243b5777a1b30621856bb1a33a482af2040e556e",
+          "bytes": 691
+        },
+        "after": {
+          "sha256": "0d714cc55baae8b77b75e274243b5777a1b30621856bb1a33a482af2040e556e",
+          "bytes": 691
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Failure.bnt",
+        "before": {
+          "sha256": "f855f6433469f26d39097e53fa6a874b8620c6b28e8453e8f635375ccf40affd",
+          "bytes": 1773
+        },
+        "after": {
+          "sha256": "f855f6433469f26d39097e53fa6a874b8620c6b28e8453e8f635375ccf40affd",
+          "bytes": 1773
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Float.bnt",
+        "before": {
+          "sha256": "5be9a3a80a3f17efc63b9a8bc1b8f45ac7fe5f5ae637323513cb22ccf112c6db",
+          "bytes": 2068
+        },
+        "after": {
+          "sha256": "5be9a3a80a3f17efc63b9a8bc1b8f45ac7fe5f5ae637323513cb22ccf112c6db",
+          "bytes": 2068
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Float32.bnt",
+        "before": {
+          "sha256": "8ac38a1dbb9e189c583a08931888e84c110c78adf7d903ed452d159742e2ccf0",
+          "bytes": 2769
+        },
+        "after": {
+          "sha256": "8ac38a1dbb9e189c583a08931888e84c110c78adf7d903ed452d159742e2ccf0",
+          "bytes": 2769
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Float64.bnt",
+        "before": {
+          "sha256": "aaf16d4a95a2ec88a79ecbc16cd17b5ff4d1b5e14e89f9004a849231ae857e8e",
+          "bytes": 1534
+        },
+        "after": {
+          "sha256": "aaf16d4a95a2ec88a79ecbc16cd17b5ff4d1b5e14e89f9004a849231ae857e8e",
+          "bytes": 1534
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Hash.bnt",
+        "before": {
+          "sha256": "9cd682e87237166df2771d8bb32dc49db3a0af19b79525d02f35e7360096e52b",
+          "bytes": 141
+        },
+        "after": {
+          "sha256": "9cd682e87237166df2771d8bb32dc49db3a0af19b79525d02f35e7360096e52b",
+          "bytes": 141
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/IO.bnt",
+        "before": {
+          "sha256": "b1675d0beffca8ef06717261996b1934d4baadd013d4cb8b932147e8cb2e4389",
+          "bytes": 1256
+        },
+        "after": {
+          "sha256": "b1675d0beffca8ef06717261996b1934d4baadd013d4cb8b932147e8cb2e4389",
+          "bytes": 1256
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/IO/Clock.bnt",
+        "before": {
+          "sha256": "8b6e1c7828abe87bfef821c9fccb4c84c55431e4d6412eafb7fc86685d3a58f8",
+          "bytes": 792
+        },
+        "after": {
+          "sha256": "8b6e1c7828abe87bfef821c9fccb4c84c55431e4d6412eafb7fc86685d3a58f8",
+          "bytes": 792
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/IO/Console.bnt",
+        "before": {
+          "sha256": "cfdd0cab52e581653ecd4bfbce9650faa8bdfa82066c19c1e77949b3e0017c8d",
+          "bytes": 987
+        },
+        "after": {
+          "sha256": "cfdd0cab52e581653ecd4bfbce9650faa8bdfa82066c19c1e77949b3e0017c8d",
+          "bytes": 987
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/IO/File.bnt",
+        "before": {
+          "sha256": "75e2032273f6b805fe818a426b3e87585c185a55f2e9325d062c0bc942edc5ee",
+          "bytes": 5827
+        },
+        "after": {
+          "sha256": "75e2032273f6b805fe818a426b3e87585c185a55f2e9325d062c0bc942edc5ee",
+          "bytes": 5827
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/IO/Process.bnt",
+        "before": {
+          "sha256": "4b5b75cd0fdb8fb24b8d116e4c4d89a9c2437433d274036afe333d8e9d05bd52",
+          "bytes": 4001
+        },
+        "after": {
+          "sha256": "4b5b75cd0fdb8fb24b8d116e4c4d89a9c2437433d274036afe333d8e9d05bd52",
+          "bytes": 4001
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/IO/Random.bnt",
+        "before": {
+          "sha256": "e91ff54988b2efe2931ed05b0b79a8e5538dfb61395189dc658c558da0a7f770",
+          "bytes": 1548
+        },
+        "after": {
+          "sha256": "e91ff54988b2efe2931ed05b0b79a8e5538dfb61395189dc658c558da0a7f770",
+          "bytes": 1548
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/IOError.bnt",
+        "before": {
+          "sha256": "e54155984cefb9e6ebd0bee1755db16b1c35bc1b8234df9a0f8a4094513ef317",
+          "bytes": 347
+        },
+        "after": {
+          "sha256": "e54155984cefb9e6ebd0bee1755db16b1c35bc1b8234df9a0f8a4094513ef317",
+          "bytes": 347
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/IOErrorKind.bnt",
+        "before": {
+          "sha256": "810eb42ef46504c9b36866c763755ce2e7cf9f252c4994d6683bd4281e938489",
+          "bytes": 758
+        },
+        "after": {
+          "sha256": "810eb42ef46504c9b36866c763755ce2e7cf9f252c4994d6683bd4281e938489",
+          "bytes": 758
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Integer.bnt",
+        "before": {
+          "sha256": "b008591962e4362c087cb69eb705a62319d487575ba81d3e3a2b39c90a3eea1f",
+          "bytes": 3055
+        },
+        "after": {
+          "sha256": "b008591962e4362c087cb69eb705a62319d487575ba81d3e3a2b39c90a3eea1f",
+          "bytes": 3055
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Integer16.bnt",
+        "before": {
+          "sha256": "50ba7e31d21b65e5f94497be553705d0420ef9be815f31124ab5944468a9152d",
+          "bytes": 3495
+        },
+        "after": {
+          "sha256": "50ba7e31d21b65e5f94497be553705d0420ef9be815f31124ab5944468a9152d",
+          "bytes": 3495
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Integer32.bnt",
+        "before": {
+          "sha256": "ea22ed90bce1365cd9d85f92041a27ad473c508d6582611a5a1909ed2dd263b9",
+          "bytes": 3505
+        },
+        "after": {
+          "sha256": "ea22ed90bce1365cd9d85f92041a27ad473c508d6582611a5a1909ed2dd263b9",
+          "bytes": 3505
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Integer64.bnt",
+        "before": {
+          "sha256": "84a22709f560640f7dac36fbe672c87d136d98983e8c6f982503fe9729b15f43",
+          "bytes": 3424
+        },
+        "after": {
+          "sha256": "84a22709f560640f7dac36fbe672c87d136d98983e8c6f982503fe9729b15f43",
+          "bytes": 3424
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Integer8.bnt",
+        "before": {
+          "sha256": "70f77f53070473c595c914973afa8548b691b05de722a3c8e9ebd402a0db465b",
+          "bytes": 3433
+        },
+        "after": {
+          "sha256": "70f77f53070473c595c914973afa8548b691b05de722a3c8e9ebd402a0db465b",
+          "bytes": 3433
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Json.bnt",
+        "before": {
+          "sha256": "13089cbf9d19302693d4d92e73a9c6fecb798564c9c2ecc0cea405c329c93572",
+          "bytes": 3208
+        },
+        "after": {
+          "sha256": "13089cbf9d19302693d4d92e73a9c6fecb798564c9c2ecc0cea405c329c93572",
+          "bytes": 3208
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Json/Codec.bnt",
+        "before": {
+          "sha256": "90263e62fa204e338818fc9c40279f848a9f1953660beab462f109ca385f1385",
+          "bytes": 10809
+        },
+        "after": {
+          "sha256": "90263e62fa204e338818fc9c40279f848a9f1953660beab462f109ca385f1385",
+          "bytes": 10809
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Lazy.bnt",
+        "before": {
+          "sha256": "20c094ea2a2c3cc5a23453f5dc802b5cb918f6b4e78fc375d7eb392e19a7c44d",
+          "bytes": 255
+        },
+        "after": {
+          "sha256": "20c094ea2a2c3cc5a23453f5dc802b5cb918f6b4e78fc375d7eb392e19a7c44d",
+          "bytes": 255
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/List.bnt",
+        "before": {
+          "sha256": "8b3a0c84f593203fd6709ec44f08029ce727a020be64217118be9e1adcea534c",
+          "bytes": 7150
+        },
+        "after": {
+          "sha256": "8b3a0c84f593203fd6709ec44f08029ce727a020be64217118be9e1adcea534c",
+          "bytes": 7150
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/ListBuilder.bnt",
+        "before": {
+          "sha256": "5dcb2035a0c1570ef564bd0a13b5022ad448bae497d0a2330d58963e11816a26",
+          "bytes": 730
+        },
+        "after": {
+          "sha256": "5dcb2035a0c1570ef564bd0a13b5022ad448bae497d0a2330d58963e11816a26",
+          "bytes": 730
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Log.bnt",
+        "before": {
+          "sha256": "fdcc2250b6a4f3fd6de3113a56d78984b1d3051d98a1adb218c976d23bc29e3c",
+          "bytes": 8473
+        },
+        "after": {
+          "sha256": "fdcc2250b6a4f3fd6de3113a56d78984b1d3051d98a1adb218c976d23bc29e3c",
+          "bytes": 8473
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Map.bnt",
+        "before": {
+          "sha256": "c814c3482c83838e504d0b64afd9871eba1b05beaffb7f77d2dd3755f82f517a",
+          "bytes": 4058
+        },
+        "after": {
+          "sha256": "c814c3482c83838e504d0b64afd9871eba1b05beaffb7f77d2dd3755f82f517a",
+          "bytes": 4058
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Network/Http.bnt",
+        "before": {
+          "sha256": "3afd06495aba92e02a6780fab4ce0392170ba649fcb8cb4bb2cc09e4c8856e8a",
+          "bytes": 7861
+        },
+        "after": {
+          "sha256": "3afd06495aba92e02a6780fab4ce0392170ba649fcb8cb4bb2cc09e4c8856e8a",
+          "bytes": 7861
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/NetworkError.bnt",
+        "before": {
+          "sha256": "1df6a61d583b2139d151c2fd69997f4e3dbb8374e5b0c6458287571201149fe3",
+          "bytes": 382
+        },
+        "after": {
+          "sha256": "1df6a61d583b2139d151c2fd69997f4e3dbb8374e5b0c6458287571201149fe3",
+          "bytes": 382
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/NetworkErrorKind.bnt",
+        "before": {
+          "sha256": "47179875af3eed035a4358b27ab6fbb200818cd1ad1d01d7b125344706c3eca1",
+          "bytes": 688
+        },
+        "after": {
+          "sha256": "47179875af3eed035a4358b27ab6fbb200818cd1ad1d01d7b125344706c3eca1",
+          "bytes": 688
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/NonEmptyList.bnt",
+        "before": {
+          "sha256": "44042b851b51740819752325da66456c78a87ebdef0890c109ce2141520d2802",
+          "bytes": 3165
+        },
+        "after": {
+          "sha256": "44042b851b51740819752325da66456c78a87ebdef0890c109ce2141520d2802",
+          "bytes": 3165
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Option.bnt",
+        "before": {
+          "sha256": "970752808d5382cf7cc3d647dc097ab78cd87025dd2a31aa43213c61af643374",
+          "bytes": 2021
+        },
+        "after": {
+          "sha256": "970752808d5382cf7cc3d647dc097ab78cd87025dd2a31aa43213c61af643374",
+          "bytes": 2021
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Pair.bnt",
+        "before": {
+          "sha256": "ff8616613de2c2c3b9cea6fae3f3f1fba383817dbdb6209384019480b598fff7",
+          "bytes": 371
+        },
+        "after": {
+          "sha256": "ff8616613de2c2c3b9cea6fae3f3f1fba383817dbdb6209384019480b598fff7",
+          "bytes": 371
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Path.bnt",
+        "before": {
+          "sha256": "0c181f815b14be4f74f74a3b16efbf27cebc3f25de6affd296e36a313540981b",
+          "bytes": 1666
+        },
+        "after": {
+          "sha256": "0c181f815b14be4f74f74a3b16efbf27cebc3f25de6affd296e36a313540981b",
+          "bytes": 1666
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Range.bnt",
+        "before": {
+          "sha256": "be2c0caed3a16b8877f68fd5d03b99041d7f50f22304f6ef7e63dbdeee6b6d21",
+          "bytes": 12334
+        },
+        "after": {
+          "sha256": "be2c0caed3a16b8877f68fd5d03b99041d7f50f22304f6ef7e63dbdeee6b6d21",
+          "bytes": 12334
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Reference.bnt",
+        "before": {
+          "sha256": "29f07105b80ffab7909d31d7ca6a19c5fe20dbf0da72788c9d9922992c8c4f86",
+          "bytes": 689
+        },
+        "after": {
+          "sha256": "29f07105b80ffab7909d31d7ca6a19c5fe20dbf0da72788c9d9922992c8c4f86",
+          "bytes": 689
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Refinement.bnt",
+        "before": {
+          "sha256": "ae8252349d6d851668593d85e0403fe24bfb97eb56d7ab09fc661e15d38e626b",
+          "bytes": 612
+        },
+        "after": {
+          "sha256": "ae8252349d6d851668593d85e0403fe24bfb97eb56d7ab09fc661e15d38e626b",
+          "bytes": 612
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Regex.bnt",
+        "before": {
+          "sha256": "3de11ce6d2c622b79846397fed228eb37aea453da90a6688afcbd6caac641134",
+          "bytes": 7524
+        },
+        "after": {
+          "sha256": "3de11ce6d2c622b79846397fed228eb37aea453da90a6688afcbd6caac641134",
+          "bytes": 7524
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Result.bnt",
+        "before": {
+          "sha256": "0b2321577ca1c3a68ce9c7c5d126f4c59c91fbddfa0b61d2aa62265a6f42ced4",
+          "bytes": 2375
+        },
+        "after": {
+          "sha256": "0b2321577ca1c3a68ce9c7c5d126f4c59c91fbddfa0b61d2aa62265a6f42ced4",
+          "bytes": 2375
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/RoundingMode.bnt",
+        "before": {
+          "sha256": "bb694b26d4f66720c88898c18f674c43414f11d3b893f9ef37c8beb331127950",
+          "bytes": 427
+        },
+        "after": {
+          "sha256": "bb694b26d4f66720c88898c18f674c43414f11d3b893f9ef37c8beb331127950",
+          "bytes": 427
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Scope.bnt",
+        "before": {
+          "sha256": "5f4008d938f79bfe79a5b956d0f868309651466f7109b31975e968074ee6fba4",
+          "bytes": 12299
+        },
+        "after": {
+          "sha256": "5f4008d938f79bfe79a5b956d0f868309651466f7109b31975e968074ee6fba4",
+          "bytes": 12299
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Set.bnt",
+        "before": {
+          "sha256": "c3853b8c8fc2ae64d58db6e0b6c5392f01fe6731917b093dde21a8291a65356b",
+          "bytes": 3539
+        },
+        "after": {
+          "sha256": "c3853b8c8fc2ae64d58db6e0b6c5392f01fe6731917b093dde21a8291a65356b",
+          "bytes": 3539
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/SourceLocation.bnt",
+        "before": {
+          "sha256": "a6ba30182431bd10dc044a66b371ebda3b1efaac81fda8bf662d74e99b3aa06b",
+          "bytes": 419
+        },
+        "after": {
+          "sha256": "a6ba30182431bd10dc044a66b371ebda3b1efaac81fda8bf662d74e99b3aa06b",
+          "bytes": 419
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/String.bnt",
+        "before": {
+          "sha256": "f79b9a50bc112bd91bdf229f5f323daf610e7c867b9188b8e2612e4a53cf6a4f",
+          "bytes": 5900
+        },
+        "after": {
+          "sha256": "f79b9a50bc112bd91bdf229f5f323daf610e7c867b9188b8e2612e4a53cf6a4f",
+          "bytes": 5900
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/StringBuilder.bnt",
+        "before": {
+          "sha256": "f294cf808c517747a7dfb3ae9eca82a83c579703c768317527bac8ac71b85869",
+          "bytes": 737
+        },
+        "after": {
+          "sha256": "f294cf808c517747a7dfb3ae9eca82a83c579703c768317527bac8ac71b85869",
+          "bytes": 737
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Task.bnt",
+        "before": {
+          "sha256": "bd2550536d0cf6c41cdbebac347169fdac08c1bab97e39a7d1afbbe4bbc17c0c",
+          "bytes": 1287
+        },
+        "after": {
+          "sha256": "bd2550536d0cf6c41cdbebac347169fdac08c1bab97e39a7d1afbbe4bbc17c0c",
+          "bytes": 1287
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/TaskGroup.bnt",
+        "before": {
+          "sha256": "74a80a69e0508a8df01395938478e5a9bdec246484dfa007e60a62aa378d8e5b",
+          "bytes": 462
+        },
+        "after": {
+          "sha256": "74a80a69e0508a8df01395938478e5a9bdec246484dfa007e60a62aa378d8e5b",
+          "bytes": 462
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Test/Property.bnt",
+        "before": {
+          "sha256": "1399f1e18adbc999daa109551405e2cd59e48c0da4a1c950be5b93e5c1b33ff2",
+          "bytes": 29985
+        },
+        "after": {
+          "sha256": "1399f1e18adbc999daa109551405e2cd59e48c0da4a1c950be5b93e5c1b33ff2",
+          "bytes": 29985
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Time.bnt",
+        "before": {
+          "sha256": "fcf90434e27db04844f31514a44f81a4734d19f3e1ea2e789c569358d95e603c",
+          "bytes": 2521
+        },
+        "after": {
+          "sha256": "fcf90434e27db04844f31514a44f81a4734d19f3e1ea2e789c569358d95e603c",
+          "bytes": 2521
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Trait.bnt",
+        "before": {
+          "sha256": "c3df7be51baae940d73bda1f5b24bd59b261b533e929bc461b18da45ea6f5ef2",
+          "bytes": 28064
+        },
+        "after": {
+          "sha256": "c3df7be51baae940d73bda1f5b24bd59b261b533e929bc461b18da45ea6f5ef2",
+          "bytes": 28064
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/Triple.bnt",
+        "before": {
+          "sha256": "cd769d32685089522bd1b0ea4f8a44fa2afe64cf0fb21390506f68f1da781454",
+          "bytes": 558
+        },
+        "after": {
+          "sha256": "cd769d32685089522bd1b0ea4f8a44fa2afe64cf0fb21390506f68f1da781454",
+          "bytes": 558
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/UnsignedInteger.bnt",
+        "before": {
+          "sha256": "ba3be54832378768c48232fca317b4544d3a82e871074112c6792445dc9bedef",
+          "bytes": 4322
+        },
+        "after": {
+          "sha256": "ba3be54832378768c48232fca317b4544d3a82e871074112c6792445dc9bedef",
+          "bytes": 4322
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/UnsignedInteger16.bnt",
+        "before": {
+          "sha256": "2db5a336c8226af4cdd26b0f2b377d27d9b04d99388d2c85b141042ea9ca5324",
+          "bytes": 3551
+        },
+        "after": {
+          "sha256": "2db5a336c8226af4cdd26b0f2b377d27d9b04d99388d2c85b141042ea9ca5324",
+          "bytes": 3551
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/UnsignedInteger32.bnt",
+        "before": {
+          "sha256": "38402f3c6f3d82743d9b9b4bd1edb563a278ac0e21d59f27151edf03244f4d79",
+          "bytes": 3556
+        },
+        "after": {
+          "sha256": "38402f3c6f3d82743d9b9b4bd1edb563a278ac0e21d59f27151edf03244f4d79",
+          "bytes": 3556
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/UnsignedInteger64.bnt",
+        "before": {
+          "sha256": "00a9a54e9cb6d831dd9ede3c198abc8e248ab0ee0b16f2017036aa04fb9d9981",
+          "bytes": 3995
+        },
+        "after": {
+          "sha256": "00a9a54e9cb6d831dd9ede3c198abc8e248ab0ee0b16f2017036aa04fb9d9981",
+          "bytes": 3995
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/stdlib/UnsignedInteger8.bnt",
+        "before": {
+          "sha256": "be95efd7b72936fa19c67adcb25a647156e7762549794a41fc18367237fa4cfb",
+          "bytes": 2351
+        },
+        "after": {
+          "sha256": "be95efd7b72936fa19c67adcb25a647156e7762549794a41fc18367237fa4cfb",
+          "bytes": 2351
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/prelude/tests.rs",
+        "before": {
+          "sha256": "a20c4cce87e4f036eaf2babc814e3b341ed80ebcce8ec34388e724f880e6f864",
+          "bytes": 95020
+        },
+        "after": {
+          "sha256": "a20c4cce87e4f036eaf2babc814e3b341ed80ebcce8ec34388e724f880e6f864",
+          "bytes": 95020
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/syntax/ast.rs",
+        "before": {
+          "sha256": "ed97a420f53661c721ee67e9ef75dc362fc319d2faa790ca2af6fddf939fdc3d",
+          "bytes": 39703
+        },
+        "after": {
+          "sha256": "ed97a420f53661c721ee67e9ef75dc362fc319d2faa790ca2af6fddf939fdc3d",
+          "bytes": 39703
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/syntax/header.rs",
+        "before": {
+          "sha256": "cef63cfe55d05b8f1be762a36e561099addcabc0cd9d23da8f7d64c8234bcbdd",
+          "bytes": 2973
+        },
+        "after": {
+          "sha256": "cef63cfe55d05b8f1be762a36e561099addcabc0cd9d23da8f7d64c8234bcbdd",
+          "bytes": 2973
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/syntax/lambda_bounds.rs",
+        "before": {
+          "sha256": "c25b19615e8543493f414d6fa9fbef91b3d6eefb2a7ea735a1f1a352a162f157",
+          "bytes": 14519
+        },
+        "after": {
+          "sha256": "c25b19615e8543493f414d6fa9fbef91b3d6eefb2a7ea735a1f1a352a162f157",
+          "bytes": 14519
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/syntax/lexer.rs",
+        "before": {
+          "sha256": "e899fafbe757c561aa589652b8fc33fcfd766d051d3cfd1d285fce36dbe8db17",
+          "bytes": 46433
+        },
+        "after": {
+          "sha256": "e899fafbe757c561aa589652b8fc33fcfd766d051d3cfd1d285fce36dbe8db17",
+          "bytes": 46433
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/syntax/lexer/string.rs",
+        "before": {
+          "sha256": "a5fe2efd7b96ee85586efd1ef40c3b850e96a69b00e0e2d7df68c99e3fa4b8fc",
+          "bytes": 16885
+        },
+        "after": {
+          "sha256": "a5fe2efd7b96ee85586efd1ef40c3b850e96a69b00e0e2d7df68c99e3fa4b8fc",
+          "bytes": 16885
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/syntax/lexer/tests.rs",
+        "before": {
+          "sha256": "9c2d5d1fc761969b2be54cca0935adf5e12125a5c154395a602e75329ec86c9f",
+          "bytes": 46833
+        },
+        "after": {
+          "sha256": "9c2d5d1fc761969b2be54cca0935adf5e12125a5c154395a602e75329ec86c9f",
+          "bytes": 46833
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/syntax/mod.rs",
+        "before": {
+          "sha256": "4cb470df575352bfda332419cac23235332266a5b8993d48ae29721c76543457",
+          "bytes": 316
+        },
+        "after": {
+          "sha256": "4cb470df575352bfda332419cac23235332266a5b8993d48ae29721c76543457",
+          "bytes": 316
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/syntax/newline.rs",
+        "before": {
+          "sha256": "af83af141359a4d240e022a1807904cdfb0c4bdad95a586a99b324789267a2f6",
+          "bytes": 20975
+        },
+        "after": {
+          "sha256": "af83af141359a4d240e022a1807904cdfb0c4bdad95a586a99b324789267a2f6",
+          "bytes": 20975
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/syntax/parser/decls.rs",
+        "before": {
+          "sha256": "308b50bf1c8c1d1dca7085f745d347d8aa056e2c71654d36dfb3fb7edc2bb069",
+          "bytes": 19719
+        },
+        "after": {
+          "sha256": "308b50bf1c8c1d1dca7085f745d347d8aa056e2c71654d36dfb3fb7edc2bb069",
+          "bytes": 19719
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/syntax/parser/effects.rs",
+        "before": {
+          "sha256": "1dd2572279ac10b33ebaf9910b311062faba8adcb9b5b9c081552190fd34f57d",
+          "bytes": 48993
+        },
+        "after": {
+          "sha256": "1dd2572279ac10b33ebaf9910b311062faba8adcb9b5b9c081552190fd34f57d",
+          "bytes": 48993
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/syntax/parser/exprs.rs",
+        "before": {
+          "sha256": "797a9589d918e7d0b2a7ff540f06036f7ec5f47212c391b578c795896d979895",
+          "bytes": 61809
+        },
+        "after": {
+          "sha256": "797a9589d918e7d0b2a7ff540f06036f7ec5f47212c391b578c795896d979895",
+          "bytes": 61809
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/syntax/parser/foreign.rs",
+        "before": {
+          "sha256": "fdb2c377efba6df5033b15f9c6d7d61478f98d606ada6edd174c9ef3f1a64e5c",
+          "bytes": 11393
+        },
+        "after": {
+          "sha256": "fdb2c377efba6df5033b15f9c6d7d61478f98d606ada6edd174c9ef3f1a64e5c",
+          "bytes": 11393
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/syntax/parser/format.rs",
+        "before": {
+          "sha256": "63d7428a2c83fc3e757f30cd7fa72dc5ec263313eb18738878a64a4c3011aa4d",
+          "bytes": 11002
+        },
+        "after": {
+          "sha256": "63d7428a2c83fc3e757f30cd7fa72dc5ec263313eb18738878a64a4c3011aa4d",
+          "bytes": 11002
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/syntax/parser/header.rs",
+        "before": {
+          "sha256": "b043711f773d0cdd13dbbb2535666534993de9510bf69506b39c3b5fd2f1fa9d",
+          "bytes": 37438
+        },
+        "after": {
+          "sha256": "b043711f773d0cdd13dbbb2535666534993de9510bf69506b39c3b5fd2f1fa9d",
+          "bytes": 37438
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/syntax/parser/interp.rs",
+        "before": {
+          "sha256": "f30661b61feb4a1c498e8f87f716da0e4fab79316c165adf67e53d356b3d42cd",
+          "bytes": 24208
+        },
+        "after": {
+          "sha256": "f30661b61feb4a1c498e8f87f716da0e4fab79316c165adf67e53d356b3d42cd",
+          "bytes": 24208
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/syntax/parser/items.rs",
+        "before": {
+          "sha256": "e7f5ca0671de8c46d89c9712d93cc87b168de05080af6243b98ca56214599dc8",
+          "bytes": 75536
+        },
+        "after": {
+          "sha256": "e7f5ca0671de8c46d89c9712d93cc87b168de05080af6243b98ca56214599dc8",
+          "bytes": 75536
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/syntax/parser/mod.rs",
+        "before": {
+          "sha256": "a739f9f54f5ffe2313ce81b966fb84203ab5e444bb7b19c5289b8fa9757311ca",
+          "bytes": 128518
+        },
+        "after": {
+          "sha256": "a739f9f54f5ffe2313ce81b966fb84203ab5e444bb7b19c5289b8fa9757311ca",
+          "bytes": 128518
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/syntax/parser/patterns.rs",
+        "before": {
+          "sha256": "f9082df64e421ce079f50ed3334c853d63422b6cde746f509005286ec9d10339",
+          "bytes": 5260
+        },
+        "after": {
+          "sha256": "f9082df64e421ce079f50ed3334c853d63422b6cde746f509005286ec9d10339",
+          "bytes": 5260
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/syntax/parser/patterns_ext.rs",
+        "before": {
+          "sha256": "8afcbbe3cbef6016c0da2daf13418266915aec7b243201134c28a175653c00e2",
+          "bytes": 23516
+        },
+        "after": {
+          "sha256": "8afcbbe3cbef6016c0da2daf13418266915aec7b243201134c28a175653c00e2",
+          "bytes": 23516
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/syntax/parser/records.rs",
+        "before": {
+          "sha256": "68b7b23e8d850cc8e2f58ed1c5bb1424cb9a49a39e22b6e9a2c3e6c769e92c22",
+          "bytes": 20940
+        },
+        "after": {
+          "sha256": "68b7b23e8d850cc8e2f58ed1c5bb1424cb9a49a39e22b6e9a2c3e6c769e92c22",
+          "bytes": 20940
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/syntax/parser/scope.rs",
+        "before": {
+          "sha256": "75f5aa765381daa4d803db7551d74efbd718e80141a3a997a697ab6123b994c4",
+          "bytes": 9016
+        },
+        "after": {
+          "sha256": "75f5aa765381daa4d803db7551d74efbd718e80141a3a997a697ab6123b994c4",
+          "bytes": 9016
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/syntax/parser/snippet.rs",
+        "before": {
+          "sha256": "581547f94605a024addc1a059e1c3e9e1788cab26e634bf330166a4d7f852f0f",
+          "bytes": 424
+        },
+        "after": {
+          "sha256": "581547f94605a024addc1a059e1c3e9e1788cab26e634bf330166a4d7f852f0f",
+          "bytes": 424
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/syntax/parser/spread.rs",
+        "before": {
+          "sha256": "7f6687a9a0f9b71e80da85cae793d2159fe3eb0ee26ba8b841417f3273b68a75",
+          "bytes": 5913
+        },
+        "after": {
+          "sha256": "7f6687a9a0f9b71e80da85cae793d2159fe3eb0ee26ba8b841417f3273b68a75",
+          "bytes": 5913
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/syntax/parser/test_support.rs",
+        "before": {
+          "sha256": "2730a92cc7ea3ef238b2699e273a959d3a8291a8c96962e9af90a3e66805f472",
+          "bytes": 1846
+        },
+        "after": {
+          "sha256": "2730a92cc7ea3ef238b2699e273a959d3a8291a8c96962e9af90a3e66805f472",
+          "bytes": 1846
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/syntax/parser/text.rs",
+        "before": {
+          "sha256": "11a0aa70f4e7e83306924046716e3c715c99de0e1343fd82f6ae9f5581b262f9",
+          "bytes": 10516
+        },
+        "after": {
+          "sha256": "11a0aa70f4e7e83306924046716e3c715c99de0e1343fd82f6ae9f5581b262f9",
+          "bytes": 10516
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/syntax/parser/traits.rs",
+        "before": {
+          "sha256": "84c6b59f0aa3ea243bc1c29ac5ba646a0118885cd5ad9988d76be76ac0719124",
+          "bytes": 26195
+        },
+        "after": {
+          "sha256": "84c6b59f0aa3ea243bc1c29ac5ba646a0118885cd5ad9988d76be76ac0719124",
+          "bytes": 26195
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/syntax/parser/types.rs",
+        "before": {
+          "sha256": "419d1e1f5483635b722da29ffb643b1d7f48451074200192acd3b0a52f0f3571",
+          "bytes": 85798
+        },
+        "after": {
+          "sha256": "419d1e1f5483635b722da29ffb643b1d7f48451074200192acd3b0a52f0f3571",
+          "bytes": 85798
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/syntax/token.rs",
+        "before": {
+          "sha256": "172280aaf0d7c3e4533b023dba697c2e4890bea8d97c621c6b2011c7183685d6",
+          "bytes": 5964
+        },
+        "after": {
+          "sha256": "172280aaf0d7c3e4533b023dba697c2e4890bea8d97c621c6b2011c7183685d6",
+          "bytes": 5964
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/syntax/version.rs",
+        "before": {
+          "sha256": "c302dac6db846d5b29f287db81b58b4567f55e835c964c80693724a80c8dced9",
+          "bytes": 1178
+        },
+        "after": {
+          "sha256": "c302dac6db846d5b29f287db81b58b4567f55e835c964c80693724a80c8dced9",
+          "bytes": 1178
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/types/builtin.rs",
+        "before": {
+          "sha256": "70dcf13e1133559f8fd70e43add59785cd05fc99f3efba1e236ab3e20cf11822",
+          "bytes": 39492
+        },
+        "after": {
+          "sha256": "70dcf13e1133559f8fd70e43add59785cd05fc99f3efba1e236ab3e20cf11822",
+          "bytes": 39492
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/types/check_plan.rs",
+        "before": {
+          "sha256": "f2e38a3f818b17a2242b1684179e17a4fef2e35d44ba459a09b38e906fd76daf",
+          "bytes": 47896
+        },
+        "after": {
+          "sha256": "f2e38a3f818b17a2242b1684179e17a4fef2e35d44ba459a09b38e906fd76daf",
+          "bytes": 47896
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/types/mod.rs",
+        "before": {
+          "sha256": "f18136cee5c568e1cbbe76f1a10b91ddd849ced3dfc251ae9e09ca464d63c2be",
+          "bytes": 135142
+        },
+        "after": {
+          "sha256": "f18136cee5c568e1cbbe76f1a10b91ddd849ced3dfc251ae9e09ca464d63c2be",
+          "bytes": 135142
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/types/refine.rs",
+        "before": {
+          "sha256": "8d4c901774ead104eeb9b23df4dea781a83be1c33df889226e268001f73a1d3c",
+          "bytes": 201356
+        },
+        "after": {
+          "sha256": "8d4c901774ead104eeb9b23df4dea781a83be1c33df889226e268001f73a1d3c",
+          "bytes": 201356
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/types/scope.rs",
+        "before": {
+          "sha256": "0600718703f08ff51c5ce0c975c8c9de7672f7b87e93d0053620c1a3111b96ef",
+          "bytes": 21525
+        },
+        "after": {
+          "sha256": "0600718703f08ff51c5ce0c975c8c9de7672f7b87e93d0053620c1a3111b96ef",
+          "bytes": 21525
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/types/scope/expr.rs",
+        "before": {
+          "sha256": "3020c68b7b9936875c53645a7cf861d5c07153b1b985173303f378fd6883fb06",
+          "bytes": 8282
+        },
+        "after": {
+          "sha256": "3020c68b7b9936875c53645a7cf861d5c07153b1b985173303f378fd6883fb06",
+          "bytes": 8282
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/types/scope/expr/tests.rs",
+        "before": {
+          "sha256": "b42803caaf6a4e1832939be9753bc0044c7aa53041f9a8c817480998f3756e0d",
+          "bytes": 24387
+        },
+        "after": {
+          "sha256": "b42803caaf6a4e1832939be9753bc0044c7aa53041f9a8c817480998f3756e0d",
+          "bytes": 24387
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/types/scope/ip_text.rs",
+        "before": {
+          "sha256": "635cfd7fd4e5bb93b9e6d324640a3369eba95c2466fab8c91ecb2c20573764bd",
+          "bytes": 6634
+        },
+        "after": {
+          "sha256": "635cfd7fd4e5bb93b9e6d324640a3369eba95c2466fab8c91ecb2c20573764bd",
+          "bytes": 6634
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/types/scope/tests.rs",
+        "before": {
+          "sha256": "26096cfc2bf0d125064ce456f3897530fcc3592ab926c9ffe91f04829c9e0aeb",
+          "bytes": 21187
+        },
+        "after": {
+          "sha256": "26096cfc2bf0d125064ce456f3897530fcc3592ab926c9ffe91f04829c9e0aeb",
+          "bytes": 21187
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/types/scope/text.rs",
+        "before": {
+          "sha256": "5f9b2ded4dd08f90b62f445e78e3f2f3cb9c4a27f98c8d8adc8f418a827924c9",
+          "bytes": 6581
+        },
+        "after": {
+          "sha256": "5f9b2ded4dd08f90b62f445e78e3f2f3cb9c4a27f98c8d8adc8f418a827924c9",
+          "bytes": 6581
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/types/scope/text/tests.rs",
+        "before": {
+          "sha256": "c39b444ef182e4f5e053e6a20b7724dccaf88fca7df68e4ae4f2717fd251d652",
+          "bytes": 21827
+        },
+        "after": {
+          "sha256": "c39b444ef182e4f5e053e6a20b7724dccaf88fca7df68e4ae4f2717fd251d652",
+          "bytes": 21827
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/types/scope/warnings.rs",
+        "before": {
+          "sha256": "ee98dc4f6cc984d2c881a0c2d39aca93b7b8db7ad909235a63e6ed08345ef0cb",
+          "bytes": 3563
+        },
+        "after": {
+          "sha256": "ee98dc4f6cc984d2c881a0c2d39aca93b7b8db7ad909235a63e6ed08345ef0cb",
+          "bytes": 3563
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/types/signature.rs",
+        "before": {
+          "sha256": "d890a2f1a6313550f5cee6c9931981897616bfcbe01ec763317f366a941d8dec",
+          "bytes": 28628
+        },
+        "after": {
+          "sha256": "d890a2f1a6313550f5cee6c9931981897616bfcbe01ec763317f366a941d8dec",
+          "bytes": 28628
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/types/variance.rs",
+        "before": {
+          "sha256": "90133804a008fd2218d84101808cc163933998189cf17f0442675d11550c87a6",
+          "bytes": 5501
+        },
+        "after": {
+          "sha256": "90133804a008fd2218d84101808cc163933998189cf17f0442675d11550c87a6",
+          "bytes": 5501
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/01-spec/01-02-syntax.md",
+        "before": {
+          "sha256": "343a9f68e4e13858273f65a65a938925833d1a3e031a484cbc02f3a12184235d",
+          "bytes": 104314
+        },
+        "after": {
+          "sha256": "343a9f68e4e13858273f65a65a938925833d1a3e031a484cbc02f3a12184235d",
+          "bytes": 104314
+        },
+        "unchanged": true
+      }
+    ],
+    "generatorRoots": [
+      "crates/benitoite/examples/gen_skill.rs",
+      "crates/benitoite/examples/skill_support",
+      "crates/benitoite/src/cli/tools/skill",
+      "crates/benitoite/src/base",
+      "crates/benitoite/src/diag",
+      "crates/benitoite/src/modules",
+      "crates/benitoite/src/prelude",
+      "crates/benitoite/src/syntax",
+      "crates/benitoite/src/types",
+      "docs/design/01-spec/01-02-syntax.md"
+    ],
+    "staticFiles": [
+      {
+        "path": "CHANGELOG.md",
+        "before": {
+          "sha256": "46e624f36230ca487e8821135ff5ac5c6e5d5305fa76563a332548c7acfeebe8",
+          "bytes": 113081
+        },
+        "after": {
+          "sha256": "46e624f36230ca487e8821135ff5ac5c6e5d5305fa76563a332548c7acfeebe8",
+          "bytes": 113081
+        },
+        "unchanged": true
+      },
+      {
+        "path": "Cargo.lock",
+        "before": {
+          "sha256": "31aec6efdf14b4aa1205082e560cb30e71b5242848ca5192bb495ac47cbfc286",
+          "bytes": 50695
+        },
+        "after": {
+          "sha256": "31aec6efdf14b4aa1205082e560cb30e71b5242848ca5192bb495ac47cbfc286",
+          "bytes": 50695
+        },
+        "unchanged": true
+      },
+      {
+        "path": "Cargo.toml",
+        "before": {
+          "sha256": "a5eaf5d181e3bfc169e2c8e632b56bd71b943c08366bb4e2bbc858ce40269dec",
+          "bytes": 1633
+        },
+        "after": {
+          "sha256": "a5eaf5d181e3bfc169e2c8e632b56bd71b943c08366bb4e2bbc858ce40269dec",
+          "bytes": 1633
+        },
+        "unchanged": true
+      },
+      {
+        "path": "LICENSE-APACHE",
+        "before": {
+          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+          "bytes": 9723
+        },
+        "after": {
+          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+          "bytes": 9723
+        },
+        "unchanged": true
+      },
+      {
+        "path": "LICENSE-MIT",
+        "before": {
+          "sha256": "210f96e8b67c1949d65d644ee088e26e619ff4c83c2aaf67e598670b15cfee25",
+          "bytes": 1093
+        },
+        "after": {
+          "sha256": "210f96e8b67c1949d65d644ee088e26e619ff4c83c2aaf67e598670b15cfee25",
+          "bytes": 1093
+        },
+        "unchanged": true
+      },
+      {
+        "path": "README.md",
+        "before": {
+          "sha256": "a4c3b74be701e9ffa6459610f22efd9263c525ed961abdc49d3988cd2d218838",
+          "bytes": 815
+        },
+        "after": {
+          "sha256": "a4c3b74be701e9ffa6459610f22efd9263c525ed961abdc49d3988cd2d218838",
+          "bytes": 815
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/Cargo.toml",
+        "before": {
+          "sha256": "a4d105d8058b9463760f41121df23ba91a530c5a875cf49f1c2fee41517a869e",
+          "bytes": 2624
+        },
+        "after": {
+          "sha256": "a4d105d8058b9463760f41121df23ba91a530c5a875cf49f1c2fee41517a869e",
+          "bytes": 2624
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/build.rs",
+        "before": {
+          "sha256": "61fe3b40af16ad36f9dbabcdfddb0c2d44d9ba9d9312715f86455623e53a4234",
+          "bytes": 6103
+        },
+        "after": {
+          "sha256": "61fe3b40af16ad36f9dbabcdfddb0c2d44d9ba9d9312715f86455623e53a4234",
+          "bytes": 6103
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/cli/build_info.rs",
+        "before": {
+          "sha256": "079eca9c684f0a428905c2a1b0d91cfcf8904907bbd69ce36f8ee2297e73456a",
+          "bytes": 1161
+        },
+        "after": {
+          "sha256": "079eca9c684f0a428905c2a1b0d91cfcf8904907bbd69ce36f8ee2297e73456a",
+          "bytes": 1161
+        },
+        "unchanged": true
+      },
+      {
+        "path": "crates/benitoite/src/cli/mod.rs",
+        "before": {
+          "sha256": "c2dd6331f522cd49acd15f4523a647d18e023a91735da74d36f1883c5d002ec2",
+          "bytes": 140347
+        },
+        "after": {
+          "sha256": "c2dd6331f522cd49acd15f4523a647d18e023a91735da74d36f1883c5d002ec2",
+          "bytes": 140347
+        },
+        "unchanged": true
+      },
+      {
+        "path": "deny.toml",
+        "before": {
+          "sha256": "be3a44ae7ba8be1804238592020094f8c49b5e9e9ed2fc0f625d6d72f5ab5d31",
+          "bytes": 303
+        },
+        "after": {
+          "sha256": "be3a44ae7ba8be1804238592020094f8c49b5e9e9ed2fc0f625d6d72f5ab5d31",
+          "bytes": 303
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/checks.md",
+        "before": {
+          "sha256": "1b7243fec05fb1cd256515f26c58b5ddf9c22d40db26629c6000bc9ccec0b829",
+          "bytes": 77672
+        },
+        "after": {
+          "sha256": "1b7243fec05fb1cd256515f26c58b5ddf9c22d40db26629c6000bc9ccec0b829",
+          "bytes": 77672
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/00-overview/00-01-goals.md",
+        "before": {
+          "sha256": "641f63affa2cadb2e1d8d0ab933942cc48f2779248090c9b43529aa7fed10b7f",
+          "bytes": 11145
+        },
+        "after": {
+          "sha256": "641f63affa2cadb2e1d8d0ab933942cc48f2779248090c9b43529aa7fed10b7f",
+          "bytes": 11145
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/00-overview/00-02-architecture.md",
+        "before": {
+          "sha256": "fe0db4371279417f287af3733317322e90f9c29b4b8e7f5f8552cef01a6e576b",
+          "bytes": 10651
+        },
+        "after": {
+          "sha256": "fe0db4371279417f287af3733317322e90f9c29b4b8e7f5f8552cef01a6e576b",
+          "bytes": 10651
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/00-overview/00-03-roadmap.md",
+        "before": {
+          "sha256": "c0a1b1ed5166e01460d013a95a39d4688de9afd4ce74f2253474368630a817c2",
+          "bytes": 16401
+        },
+        "after": {
+          "sha256": "c0a1b1ed5166e01460d013a95a39d4688de9afd4ce74f2253474368630a817c2",
+          "bytes": 16401
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/00-overview/00-04-glossary.md",
+        "before": {
+          "sha256": "14678d9c92c27b3535965f99146f7207207a428d88f3bf28de38aeea8af468ea",
+          "bytes": 94020
+        },
+        "after": {
+          "sha256": "9a63e83131d7956348f8bfecfbb2943367ac66697ef57b365d35f0b88589a43a",
+          "bytes": 94119
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/design/01-spec/01-01-lexical.md",
+        "before": {
+          "sha256": "6303bff0a291149321f7f2a0f18800b568ce256d8fe8301c1230aaaaa485945f",
+          "bytes": 32428
+        },
+        "after": {
+          "sha256": "6303bff0a291149321f7f2a0f18800b568ce256d8fe8301c1230aaaaa485945f",
+          "bytes": 32428
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/01-spec/01-02-syntax.md",
+        "before": {
+          "sha256": "343a9f68e4e13858273f65a65a938925833d1a3e031a484cbc02f3a12184235d",
+          "bytes": 104314
+        },
+        "after": {
+          "sha256": "343a9f68e4e13858273f65a65a938925833d1a3e031a484cbc02f3a12184235d",
+          "bytes": 104314
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/01-spec/01-03-names-modules.md",
+        "before": {
+          "sha256": "a9f3fe8a0d913374e0edac802c4c683dc9ca1f99197a0ae660ba991538490b79",
+          "bytes": 37720
+        },
+        "after": {
+          "sha256": "897ef105a5a14a3385a558faba878cc0fc2b56f2730e6575387eb33244b9e3d6",
+          "bytes": 37722
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/design/01-spec/01-04-types-basic.md",
+        "before": {
+          "sha256": "8c0ccaca7fcf4ae16955fe53fbf975deafcacba9140b14cc3fe8f7c65b887c13",
+          "bytes": 39912
+        },
+        "after": {
+          "sha256": "8c0ccaca7fcf4ae16955fe53fbf975deafcacba9140b14cc3fe8f7c65b887c13",
+          "bytes": 39912
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/01-spec/01-05-data-types.md",
+        "before": {
+          "sha256": "be8b47554b24188b1ace5a280e1c5c423c5adb7b27fb71a9575df14e19016d59",
+          "bytes": 30285
+        },
+        "after": {
+          "sha256": "be8b47554b24188b1ace5a280e1c5c423c5adb7b27fb71a9575df14e19016d59",
+          "bytes": 30285
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/01-spec/01-06-type-system.md",
+        "before": {
+          "sha256": "596a7ebeff1e8ab6eae099cc09ca75fac5aedd27e6151102c974ed98e9ad36c0",
+          "bytes": 78007
+        },
+        "after": {
+          "sha256": "596a7ebeff1e8ab6eae099cc09ca75fac5aedd27e6151102c974ed98e9ad36c0",
+          "bytes": 78007
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/01-spec/01-07-effects.md",
+        "before": {
+          "sha256": "001ba385ca71a6c515e20ab9b0be7231f07cb1a37f7b8381e850e3cc79eef841",
+          "bytes": 47166
+        },
+        "after": {
+          "sha256": "001ba385ca71a6c515e20ab9b0be7231f07cb1a37f7b8381e850e3cc79eef841",
+          "bytes": 47166
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/01-spec/01-08-evaluation.md",
+        "before": {
+          "sha256": "c8fd1cd5d3db45497f11e9d735621f845135e73629bea6c9fda7607b30e27dd5",
+          "bytes": 21885
+        },
+        "after": {
+          "sha256": "c8fd1cd5d3db45497f11e9d735621f845135e73629bea6c9fda7607b30e27dd5",
+          "bytes": 21885
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/01-spec/01-09-errors.md",
+        "before": {
+          "sha256": "089c8a856e656008c79d869c872c3dd8a2080d979ce1fbff6d67933424063a60",
+          "bytes": 16545
+        },
+        "after": {
+          "sha256": "089c8a856e656008c79d869c872c3dd8a2080d979ce1fbff6d67933424063a60",
+          "bytes": 16545
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/01-spec/01-10-resources.md",
+        "before": {
+          "sha256": "cdd1cc9a86d13063365f85e00035d14dbca4e4dd398babcaffdfcf2e2d8b56c4",
+          "bytes": 11595
+        },
+        "after": {
+          "sha256": "cdd1cc9a86d13063365f85e00035d14dbca4e4dd398babcaffdfcf2e2d8b56c4",
+          "bytes": 11595
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/01-spec/01-11-concurrency.md",
+        "before": {
+          "sha256": "0202e6b8788d81509ca226223019e7bc49130f3916fdaf80544b6eda7f311b8f",
+          "bytes": 18104
+        },
+        "after": {
+          "sha256": "0202e6b8788d81509ca226223019e7bc49130f3916fdaf80544b6eda7f311b8f",
+          "bytes": 18104
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/01-spec/01-12-core-calculus.md",
+        "before": {
+          "sha256": "6b3a69d49a251868fc6225fa70ac1f191a35df7051195e934d177ae762d7bf32",
+          "bytes": 1109963
+        },
+        "after": {
+          "sha256": "6b3a69d49a251868fc6225fa70ac1f191a35df7051195e934d177ae762d7bf32",
+          "bytes": 1109963
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/02-impl/02-01-pipeline.md",
+        "before": {
+          "sha256": "a981f434faf78935b38bc315b605bb63958e1ceb111f42c4061aee17b77211d1",
+          "bytes": 30715
+        },
+        "after": {
+          "sha256": "f80de4a4a3956c6d33fba0ebf32f16a22344e0f4ad17d7c8e039a4ae1bba80b1",
+          "bytes": 30761
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/design/02-impl/02-02-source-and-spans.md",
+        "before": {
+          "sha256": "a71cbc335aee07bbc425137eef3577769b49868a6265c663f20169d164f087fc",
+          "bytes": 18865
+        },
+        "after": {
+          "sha256": "cf948a4129250e6c90158230a77d56b5e43bceabb66aba5f3a8cacf7cf5b2da6",
+          "bytes": 18969
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/design/02-impl/02-03-frontend.md",
+        "before": {
+          "sha256": "b7cb9713397d97704bb65163f2a83f59719a9c7240c575d95baca41b09ddea2c",
+          "bytes": 66215
+        },
+        "after": {
+          "sha256": "b7cb9713397d97704bb65163f2a83f59719a9c7240c575d95baca41b09ddea2c",
+          "bytes": 66215
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/02-impl/02-04-resolver.md",
+        "before": {
+          "sha256": "90e8fa14223e71ee59a9a8b606c64cb950e7c01be4fe55d2d0bc71ec8907b5b0",
+          "bytes": 55275
+        },
+        "after": {
+          "sha256": "286b5088d8f8a33aa46c378a5468ae14d3abfca93d90252846322c5b49dcb3e3",
+          "bytes": 55340
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/design/02-impl/02-05-typechecker.md",
+        "before": {
+          "sha256": "164b98372a3b9e9d4c67442728c4770377f5c26e7b0ccc3992dd4d1b0b693da9",
+          "bytes": 283437
+        },
+        "after": {
+          "sha256": "164b98372a3b9e9d4c67442728c4770377f5c26e7b0ccc3992dd4d1b0b693da9",
+          "bytes": 283437
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/02-impl/02-06-ir-and-lowering.md",
+        "before": {
+          "sha256": "f422aa30d321f4f271bac1250583912f2921b1fe7ae7e0d053bda0b933b61a26",
+          "bytes": 66316
+        },
+        "after": {
+          "sha256": "f422aa30d321f4f271bac1250583912f2921b1fe7ae7e0d053bda0b933b61a26",
+          "bytes": 66316
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/02-impl/02-07-bytecode.md",
+        "before": {
+          "sha256": "a8cd27301eb21f53e0db933bfd8a5e5040ec571ad2a418eee6d48041a34c4aa0",
+          "bytes": 47810
+        },
+        "after": {
+          "sha256": "a8cd27301eb21f53e0db933bfd8a5e5040ec571ad2a418eee6d48041a34c4aa0",
+          "bytes": 47810
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/02-impl/02-08-vm.md",
+        "before": {
+          "sha256": "01d6d029e004e59cdd03beac0a7b1b0c98cdbc31ce7ff0f68d6af138a421e1e0",
+          "bytes": 79212
+        },
+        "after": {
+          "sha256": "01d6d029e004e59cdd03beac0a7b1b0c98cdbc31ce7ff0f68d6af138a421e1e0",
+          "bytes": 79212
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/02-impl/02-09-runtime.md",
+        "before": {
+          "sha256": "56c30f3949defa20426c4003993cc7a640a74a7a30689a4cb1d92a4c75317c33",
+          "bytes": 95266
+        },
+        "after": {
+          "sha256": "56c30f3949defa20426c4003993cc7a640a74a7a30689a4cb1d92a4c75317c33",
+          "bytes": 95266
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/02-impl/02-10-diagnostics.md",
+        "before": {
+          "sha256": "a9ca21534337a49ab4b521f89cd57dc7ccfe31dfd4e55eac937220f6bbd29ab5",
+          "bytes": 92605
+        },
+        "after": {
+          "sha256": "4890883a87983d981912d2e18355e9306626b75d29da48856190f439d7d1e030",
+          "bytes": 92606
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/design/02-impl/02-11-embedding.md",
+        "before": {
+          "sha256": "649320a8b7ac2bfa682bb7785c7f38b33494f1f18842b651f39cbdf05d930a38",
+          "bytes": 22701
+        },
+        "after": {
+          "sha256": "6dcb86ac45bcf3d1e0e7ded741b71ff533fa4af16185791ff5f1efb3e5cb8ec1",
+          "bytes": 22811
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/design/03-interop/03-01-library-structure.md",
+        "before": {
+          "sha256": "1a02729395422ec751c8c64e35bb4b5178aa71dff4b09fcfa186990fae36a143",
+          "bytes": 23108
+        },
+        "after": {
+          "sha256": "1a02729395422ec751c8c64e35bb4b5178aa71dff4b09fcfa186990fae36a143",
+          "bytes": 23108
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/03-interop/03-06-stdlib.md",
+        "before": {
+          "sha256": "e6e8e547d8dbd478409a3139b594bda80e0e78ae16bfd828699c17784a3ff373",
+          "bytes": 149463
+        },
+        "after": {
+          "sha256": "e6e8e547d8dbd478409a3139b594bda80e0e78ae16bfd828699c17784a3ff373",
+          "bytes": 149463
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/03-interop/03-07-io-modules.md",
+        "before": {
+          "sha256": "58ccf70e36abcad7762a8c5236f8470849802d7dca32527a0eabaf06e7664b5b",
+          "bytes": 43231
+        },
+        "after": {
+          "sha256": "58ccf70e36abcad7762a8c5236f8470849802d7dca32527a0eabaf06e7664b5b",
+          "bytes": 43231
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/03-interop/03-08-text-and-data.md",
+        "before": {
+          "sha256": "38fbb55bf8fc22722dda881b0527a5914cf2da6cfbc6b4e25f9dacda25967aaa",
+          "bytes": 43549
+        },
+        "after": {
+          "sha256": "38fbb55bf8fc22722dda881b0527a5914cf2da6cfbc6b4e25f9dacda25967aaa",
+          "bytes": 43549
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/03-interop/03-09-network.md",
+        "before": {
+          "sha256": "772b13946134593832d16056322e33cfc1ddd8401a8626b4006767dd74499aa1",
+          "bytes": 44434
+        },
+        "after": {
+          "sha256": "772b13946134593832d16056322e33cfc1ddd8401a8626b4006767dd74499aa1",
+          "bytes": 44434
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/03-interop/03-10-external-functions.md",
+        "before": {
+          "sha256": "8ef71a237ebbc488941bf6327671380dc0c0ac121436e8c20c5d18b082533ac6",
+          "bytes": 50040
+        },
+        "after": {
+          "sha256": "fb09742fe0322a7492d188b459b033e9960b1d84f35c08fdb47d93c5ce91e3be",
+          "bytes": 50205
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/design/05-platform/05-01-distribution.md",
+        "before": {
+          "sha256": "dcc8890d80c4d13dfbba3fca595b602438ec21ecec2f414eb4f8d2823c4fc10b",
+          "bytes": 14886
+        },
+        "after": {
+          "sha256": "dcc8890d80c4d13dfbba3fca595b602438ec21ecec2f414eb4f8d2823c4fc10b",
+          "bytes": 14886
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/06-tooling/06-01-cli.md",
+        "before": {
+          "sha256": "69fdae63fcd9a03845db34d20c325b48b912469c35243f0a0a68ddae819923fc",
+          "bytes": 80618
+        },
+        "after": {
+          "sha256": "f22ff0947d649e076a59e9d2155de2290ea9e300c4fa6910720d52bf5421b135",
+          "bytes": 80639
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/design/06-tooling/06-03-formatter.md",
+        "before": {
+          "sha256": "f45a7a81bcc28fb44d767b863826f5cd2e8856b38764e38710986baca791b6cb",
+          "bytes": 32759
+        },
+        "after": {
+          "sha256": "f45a7a81bcc28fb44d767b863826f5cd2e8856b38764e38710986baca791b6cb",
+          "bytes": 32759
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/06-tooling/06-04-test-runner.md",
+        "before": {
+          "sha256": "c6da19ecbce8cdb270a69cab81ac1a1dfc112053b4efa7667e89596ceb0d2e90",
+          "bytes": 49089
+        },
+        "after": {
+          "sha256": "c6da19ecbce8cdb270a69cab81ac1a1dfc112053b4efa7667e89596ceb0d2e90",
+          "bytes": 49089
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/06-tooling/06-06-agent-skills.md",
+        "before": {
+          "sha256": "ed3aacd70cd96a5c1f56d45fdba7f5a4c0e4c000ebc6d317f795640203ac01c9",
+          "bytes": 35358
+        },
+        "after": {
+          "sha256": "ed3aacd70cd96a5c1f56d45fdba7f5a4c0e4c000ebc6d317f795640203ac01c9",
+          "bytes": 35358
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/06-tooling/06-09-packages.md",
+        "before": {
+          "sha256": "6b4d69c1f4b887a2ba9de67f6c9f145da32c95ade011a7cdcf8d3c42aea0c540",
+          "bytes": 26581
+        },
+        "after": {
+          "sha256": "a007fbf1fba7620a85d2385e3e2b79e97239278685fb72a9b02130ad0abfed21",
+          "bytes": 27036
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/design/07-quality/07-01-security-model.md",
+        "before": {
+          "sha256": "3c6f01b39b77e503f753b5d3a9226a26903ec2081d660de4fe6824e694e3a512",
+          "bytes": 24144
+        },
+        "after": {
+          "sha256": "3c6f01b39b77e503f753b5d3a9226a26903ec2081d660de4fe6824e694e3a512",
+          "bytes": 24144
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/07-quality/07-02-performance.md",
+        "before": {
+          "sha256": "90312c6a57949c55703ae842f2d19be35d4f3db39982e5d076f6b32d98c1ee41",
+          "bytes": 15224
+        },
+        "after": {
+          "sha256": "90312c6a57949c55703ae842f2d19be35d4f3db39982e5d076f6b32d98c1ee41",
+          "bytes": 15224
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/07-quality/07-03-compiler-testing.md",
+        "before": {
+          "sha256": "a4de78d13a1a1fe1bd5fb4ea0fc00602d19690a2016b141c23b358d75317055d",
+          "bytes": 116228
+        },
+        "after": {
+          "sha256": "a4de78d13a1a1fe1bd5fb4ea0fc00602d19690a2016b141c23b358d75317055d",
+          "bytes": 116228
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/07-quality/07-04-formal-semantics.md",
+        "before": {
+          "sha256": "169842d6c17ddd3ef2241a72709fb37d9fc16434f97acb39f5b0385a403730e0",
+          "bytes": 819413
+        },
+        "after": {
+          "sha256": "169842d6c17ddd3ef2241a72709fb37d9fc16434f97acb39f5b0385a403730e0",
+          "bytes": 819413
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/08-appendix/08-01-implementation-language-comparison.md",
+        "before": {
+          "sha256": "ca27ef88eaff96a34a7f42db9268131678b4846ea760ec375421ea4f2467fb1d",
+          "bytes": 23270
+        },
+        "after": {
+          "sha256": "ca27ef88eaff96a34a7f42db9268131678b4846ea760ec375421ea4f2467fb1d",
+          "bytes": 23270
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/08-appendix/08-02-prior-art.md",
+        "before": {
+          "sha256": "dae7e356c66ef4aa552fa5e3517bcb85b579ff544e01543c06d0de82118f8414",
+          "bytes": 13159
+        },
+        "after": {
+          "sha256": "dae7e356c66ef4aa552fa5e3517bcb85b579ff544e01543c06d0de82118f8414",
+          "bytes": 13159
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/08-appendix/08-03-language-surveys.md",
+        "before": {
+          "sha256": "e7d340554e60c2256c6919836948d9e94e9c866ec90f0ac078c0cbb1e9cebe8f",
+          "bytes": 156882
+        },
+        "after": {
+          "sha256": "e7d340554e60c2256c6919836948d9e94e9c866ec90f0ac078c0cbb1e9cebe8f",
+          "bytes": 156882
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/08-appendix/08-04-fp-syntax-comparison.md",
+        "before": {
+          "sha256": "2c7a8723a4a99bc512e9edb250917d988cdb34920dd356ff76b82f128cb8c915",
+          "bytes": 61361
+        },
+        "after": {
+          "sha256": "2c7a8723a4a99bc512e9edb250917d988cdb34920dd356ff76b82f128cb8c915",
+          "bytes": 61361
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/design/README.md",
+        "before": {
+          "sha256": "4517182df7439e8523f444d42ed26fbfb356ba281da2a85ce62b318fddda6eda",
+          "bytes": 12315
+        },
+        "after": {
+          "sha256": "4517182df7439e8523f444d42ed26fbfb356ba281da2a85ce62b318fddda6eda",
+          "bytes": 12315
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/ja/design/00-overview/00-01-goals.md",
+        "before": {
+          "sha256": "e69e67b52702f6f8bb0d8c9bdfad88f8c68a18d2c0b288f4878519009c73dcd4",
+          "bytes": 13590
+        },
+        "after": {
+          "sha256": "e69e67b52702f6f8bb0d8c9bdfad88f8c68a18d2c0b288f4878519009c73dcd4",
+          "bytes": 13590
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/ja/design/00-overview/00-02-architecture.md",
+        "before": {
+          "sha256": "cc220392aa6134c32a3e19b4c07873a4129a175796395b28752206c96bdf04c7",
+          "bytes": 13082
+        },
+        "after": {
+          "sha256": "cc220392aa6134c32a3e19b4c07873a4129a175796395b28752206c96bdf04c7",
+          "bytes": 13082
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/ja/design/00-overview/00-03-roadmap.md",
+        "before": {
+          "sha256": "e0b9bedb1721f2e97daedd233cc56a7d3930b9d36ac92ddc98e1b99a644eacc5",
+          "bytes": 21789
+        },
+        "after": {
+          "sha256": "ce1b1af8fd966cb13f6bb5086e5297c38723570b230126cfef7e6ed9ac717fba",
+          "bytes": 21812
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/ja/design/00-overview/00-04-glossary.md",
+        "before": {
+          "sha256": "f3b1a7186d827d7b8d9f26e33b4b9129c4ec3b6d49af58daa1f385fb55d01e94",
+          "bytes": 116414
+        },
+        "after": {
+          "sha256": "9bce6fc29d78f2016c5caa564ba6af4959e3f8e27d80e9216bf668cc6a5bd0f0",
+          "bytes": 116787
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/ja/design/01-spec/01-01-lexical.md",
+        "before": {
+          "sha256": "b92320001f7b2debedf74fe04f59037de78cbb6c9c2ecdc331046b2df9829226",
+          "bytes": 38162
+        },
+        "after": {
+          "sha256": "b92320001f7b2debedf74fe04f59037de78cbb6c9c2ecdc331046b2df9829226",
+          "bytes": 38162
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/ja/design/01-spec/01-02-syntax.md",
+        "before": {
+          "sha256": "0ec3683d2df5c428213e645ccb322fbb47954bf22a10a7a8e0330f7d68e1f2e8",
+          "bytes": 120115
+        },
+        "after": {
+          "sha256": "afcb24bb6b3cbf225718a65635317aeaf33f6d8cae4a37ace5c2dcd37153eda8",
+          "bytes": 120118
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/ja/design/01-spec/01-03-names-modules.md",
+        "before": {
+          "sha256": "46564596522358bbc570ea2d5adef1ebb629db5e66a203d86b40c4c6742e3a22",
+          "bytes": 52638
+        },
+        "after": {
+          "sha256": "66fcb8e7801cb70c5465162084175ff9ec6fef08749984bfe19731a36cf0a55d",
+          "bytes": 53535
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/ja/design/01-spec/01-04-types-basic.md",
+        "before": {
+          "sha256": "be15990b51bd71544864058fbd64cb9b159a6fac15f5167247eda1f246e73233",
+          "bytes": 45710
+        },
+        "after": {
+          "sha256": "be15990b51bd71544864058fbd64cb9b159a6fac15f5167247eda1f246e73233",
+          "bytes": 45710
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/ja/design/01-spec/01-05-data-types.md",
+        "before": {
+          "sha256": "3b63b629b54c53260a1dbea54105de6f48abe6ca7c21ac35d91576e19536771a",
+          "bytes": 40179
+        },
+        "after": {
+          "sha256": "ebfe8215d148c4e832245467b5530f0318bba96097b5ce82b64e78dca5604ed0",
+          "bytes": 40182
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/ja/design/01-spec/01-06-type-system.md",
+        "before": {
+          "sha256": "4512df1c68861a81e976434e0589daed0a47fbda1ca15f47596c8afd23bc6ed9",
+          "bytes": 102698
+        },
+        "after": {
+          "sha256": "4512df1c68861a81e976434e0589daed0a47fbda1ca15f47596c8afd23bc6ed9",
+          "bytes": 102698
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/ja/design/01-spec/01-07-effects.md",
+        "before": {
+          "sha256": "89ca9d3898e49335cf7eccdf856b886eb819a90d4fe04735dccc78acd32c545b",
+          "bytes": 60698
+        },
+        "after": {
+          "sha256": "77cb1f0fbd4315e9571d73242c0aa0e43e6368da7429248458f9125a0351bd2f",
+          "bytes": 60742
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/ja/design/01-spec/01-08-evaluation.md",
+        "before": {
+          "sha256": "ca44098fbf1009303aedbdcc79d3e60e1161376a3a9eb62160304d2df0e90863",
+          "bytes": 28102
+        },
+        "after": {
+          "sha256": "ca44098fbf1009303aedbdcc79d3e60e1161376a3a9eb62160304d2df0e90863",
+          "bytes": 28102
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/ja/design/01-spec/01-09-errors.md",
+        "before": {
+          "sha256": "98052f61b39ecba38d829653e6d6b5f878add1b1803326d54a624f69c464424b",
+          "bytes": 20018
+        },
+        "after": {
+          "sha256": "98052f61b39ecba38d829653e6d6b5f878add1b1803326d54a624f69c464424b",
+          "bytes": 20018
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/ja/design/01-spec/01-10-resources.md",
+        "before": {
+          "sha256": "d5225b18e48fef312f5a6b594a27460399f99f8a4e3c4507044df5e5b591eeb3",
+          "bytes": 15662
+        },
+        "after": {
+          "sha256": "d5225b18e48fef312f5a6b594a27460399f99f8a4e3c4507044df5e5b591eeb3",
+          "bytes": 15662
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/ja/design/01-spec/01-11-concurrency.md",
+        "before": {
+          "sha256": "de52f77f6e4a7edb47edd81ccf0426a8c050cff4248a1630a1f2b341544dc3fe",
+          "bytes": 24673
+        },
+        "after": {
+          "sha256": "de52f77f6e4a7edb47edd81ccf0426a8c050cff4248a1630a1f2b341544dc3fe",
+          "bytes": 24673
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/ja/design/01-spec/01-12-core-calculus.md",
+        "before": {
+          "sha256": "15797a9208fecb43b33d08cb36b8a87ce3a6f006b5bd4b70c36b494ab1eb7506",
+          "bytes": 1158627
+        },
+        "after": {
+          "sha256": "15797a9208fecb43b33d08cb36b8a87ce3a6f006b5bd4b70c36b494ab1eb7506",
+          "bytes": 1158627
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/ja/design/02-impl/02-01-pipeline.md",
+        "before": {
+          "sha256": "8eb292d0ed5e0ccce94990fa8875d35b22cc2aba21bd384e968088e3325c9bfa",
+          "bytes": 39191
+        },
+        "after": {
+          "sha256": "6b75fece8ca30e138cdfac986cc5ac61af92a5ebd8e3417cafecfcccaf30cbf4",
+          "bytes": 39552
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/ja/design/02-impl/02-02-source-and-spans.md",
+        "before": {
+          "sha256": "740fd0f922b54a04ff344e794c13ad4d4494ad6fab33a2b3f0b0f290c6b4e20d",
+          "bytes": 23786
+        },
+        "after": {
+          "sha256": "e6dba7ce8c0dc608c1e2d471fa2461722e17f57c64b556ff0c6ad5701429a018",
+          "bytes": 24418
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/ja/design/02-impl/02-03-frontend.md",
+        "before": {
+          "sha256": "163b30507cecf26ce93ec5a0b8945b4663adc1e1dc3090001e8c6c5f2c3846dc",
+          "bytes": 80875
+        },
+        "after": {
+          "sha256": "163b30507cecf26ce93ec5a0b8945b4663adc1e1dc3090001e8c6c5f2c3846dc",
+          "bytes": 80875
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/ja/design/02-impl/02-04-resolver.md",
+        "before": {
+          "sha256": "e089586d27266981dcf861cacb322edb3e0592be1b826a857e9a7edcafe03a53",
+          "bytes": 75659
+        },
+        "after": {
+          "sha256": "f28c8530d51bc002d8b78065f105a0a37976b394c6408d720e6bb5998d3d53f9",
+          "bytes": 76421
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/ja/design/02-impl/02-05-typechecker.md",
+        "before": {
+          "sha256": "82fbe7fc99ade49964569e15252de6f2772ebb691f45e6253f99d873a397e5cc",
+          "bytes": 332886
+        },
+        "after": {
+          "sha256": "82fbe7fc99ade49964569e15252de6f2772ebb691f45e6253f99d873a397e5cc",
+          "bytes": 332886
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/ja/design/02-impl/02-06-ir-and-lowering.md",
+        "before": {
+          "sha256": "70d09d3f9cbd4490032c100ebe811b532f29eae32fd21144db8d42acff0926b6",
+          "bytes": 80417
+        },
+        "after": {
+          "sha256": "70d09d3f9cbd4490032c100ebe811b532f29eae32fd21144db8d42acff0926b6",
+          "bytes": 80417
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/ja/design/02-impl/02-07-bytecode.md",
+        "before": {
+          "sha256": "a60bb8ed0366f42e97a60296dedc5975949da272cb6ea2387caeb56866bab983",
+          "bytes": 58485
+        },
+        "after": {
+          "sha256": "a60bb8ed0366f42e97a60296dedc5975949da272cb6ea2387caeb56866bab983",
+          "bytes": 58485
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/ja/design/02-impl/02-08-vm.md",
+        "before": {
+          "sha256": "edb400006251d5ee4b41ac072a37e892b35f8478813f36591d516007f645c686",
+          "bytes": 106359
+        },
+        "after": {
+          "sha256": "edb400006251d5ee4b41ac072a37e892b35f8478813f36591d516007f645c686",
+          "bytes": 106359
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/ja/design/02-impl/02-09-runtime.md",
+        "before": {
+          "sha256": "e74fc539b2b02b4f1147dadfc999262d29190f4099540cd4506543871d52c77d",
+          "bytes": 118839
+        },
+        "after": {
+          "sha256": "e74fc539b2b02b4f1147dadfc999262d29190f4099540cd4506543871d52c77d",
+          "bytes": 118839
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/ja/design/02-impl/02-10-diagnostics.md",
+        "before": {
+          "sha256": "b374a7841439f358b878a60311e640b55238dfea20c6b5ad30c2604ca506c990",
+          "bytes": 108779
+        },
+        "after": {
+          "sha256": "fcab1dd7f27fbb3b1d2171e3542e2420e3eae4802209c9db883983498d4331e1",
+          "bytes": 108940
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/ja/design/02-impl/02-11-embedding.md",
+        "before": {
+          "sha256": "23c0951f6fccb476847e2ffcf5c28ee68e9f3fe7d5041060033c9415d74ca539",
+          "bytes": 28741
+        },
+        "after": {
+          "sha256": "8946484affd1cfce40bce72aba3954dccaeddef99c8337d07a48e66f23231882",
+          "bytes": 29044
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/ja/design/03-interop/03-01-library-structure.md",
+        "before": {
+          "sha256": "8a0affa6489ab675a3ff329518beea73bf798e99eea1d41df54de015270f9520",
+          "bytes": 27495
+        },
+        "after": {
+          "sha256": "8a0affa6489ab675a3ff329518beea73bf798e99eea1d41df54de015270f9520",
+          "bytes": 27495
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/ja/design/03-interop/03-06-stdlib.md",
+        "before": {
+          "sha256": "8179245e39c365ed4f1946c12eaf11e7f15bb5334d5d85d887dce22ed5e338a7",
+          "bytes": 162687
+        },
+        "after": {
+          "sha256": "d7cef3051d2466e5c1e5179f89d727ebe6636673fa00d892c4ca8dc3003ca37e",
+          "bytes": 162982
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/ja/design/03-interop/03-07-io-modules.md",
+        "before": {
+          "sha256": "a75840f009d6b24aa93a489cd7184c6a9394124145d59bb729ccd1a218a1a726",
+          "bytes": 49705
+        },
+        "after": {
+          "sha256": "a75840f009d6b24aa93a489cd7184c6a9394124145d59bb729ccd1a218a1a726",
+          "bytes": 49705
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/ja/design/03-interop/03-08-text-and-data.md",
+        "before": {
+          "sha256": "54d0754b019438e4c9963cb9de96cc7c906f256595731ed407cb0b4bba9abe90",
+          "bytes": 49712
+        },
+        "after": {
+          "sha256": "142fa1f60a16ebfe11ebd649bf425bf5791dc6f2aa5b6d581edb0ba3fc029acf",
+          "bytes": 49814
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/ja/design/03-interop/03-09-network.md",
+        "before": {
+          "sha256": "b73eecfe8c3729432d7bb232b1acfb3b5f27b6e4e3e1d6831a6304848f100fd9",
+          "bytes": 52239
+        },
+        "after": {
+          "sha256": "b73eecfe8c3729432d7bb232b1acfb3b5f27b6e4e3e1d6831a6304848f100fd9",
+          "bytes": 52239
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/ja/design/03-interop/03-10-external-functions.md",
+        "before": {
+          "sha256": "234819ef866afa2f3edd42e423041089f3f449e0945ca592a325c7215ee31fa4",
+          "bytes": 57887
+        },
+        "after": {
+          "sha256": "420cde008778e7c505c5ca819628bf4cfb25e7b787aebe0a9d619032c75a081d",
+          "bytes": 58614
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/ja/design/05-platform/05-01-distribution.md",
+        "before": {
+          "sha256": "abc018a0cd6bef7fefdee23622ccb51cc8534c1a15c208d5ba90d04acdb48099",
+          "bytes": 18027
+        },
+        "after": {
+          "sha256": "abc018a0cd6bef7fefdee23622ccb51cc8534c1a15c208d5ba90d04acdb48099",
+          "bytes": 18027
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/ja/design/06-tooling/06-01-cli.md",
+        "before": {
+          "sha256": "36e46e9bd65c645e49d8e4df81c3097977bd2e1bd885d7ffcbb1e761d2d31f04",
+          "bytes": 91887
+        },
+        "after": {
+          "sha256": "42acdbd974c968bdeb3c87e202acc6658b0ebd63130977c2c34ba3875fcb6d39",
+          "bytes": 92271
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/ja/design/06-tooling/06-03-formatter.md",
+        "before": {
+          "sha256": "f0af5820e09befea553d1b18dd369d770f78f5184c6b41bdc81c30d6a8631714",
+          "bytes": 39333
+        },
+        "after": {
+          "sha256": "f0af5820e09befea553d1b18dd369d770f78f5184c6b41bdc81c30d6a8631714",
+          "bytes": 39333
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/ja/design/06-tooling/06-04-test-runner.md",
+        "before": {
+          "sha256": "3de5b8a186567888e50df85ca5a96b68a9f1af0585a613c04e5b22dc3be4cdf5",
+          "bytes": 54791
+        },
+        "after": {
+          "sha256": "855fe814caa6856f9fc5e7966468193381ae1e4c78173312feebcb8bda2111f2",
+          "bytes": 55015
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/ja/design/06-tooling/06-06-agent-skills.md",
+        "before": {
+          "sha256": "3de4147eb8e78256b09ac214d4cca5e792267c2f0acb5f955975e492e132cbff",
+          "bytes": 41902
+        },
+        "after": {
+          "sha256": "3de4147eb8e78256b09ac214d4cca5e792267c2f0acb5f955975e492e132cbff",
+          "bytes": 41902
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/ja/design/06-tooling/06-09-packages.md",
+        "before": {
+          "sha256": "368e6ed7ae324fb2028bbf7e790166ede376ab6170ead94c5ca855635d20a9fe",
+          "bytes": 32455
+        },
+        "after": {
+          "sha256": "85e2ea6d5d3a3a921a255bbf61634cb34fc9b8c2f03d21079f57a1007a13a438",
+          "bytes": 34598
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/ja/design/07-quality/07-01-security-model.md",
+        "before": {
+          "sha256": "36a58976854320e02d5d17776ed78abdc0efa9d5ce0ee3e84efb9d15dfde1d0f",
+          "bytes": 29366
+        },
+        "after": {
+          "sha256": "36a58976854320e02d5d17776ed78abdc0efa9d5ce0ee3e84efb9d15dfde1d0f",
+          "bytes": 29366
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/ja/design/07-quality/07-02-performance.md",
+        "before": {
+          "sha256": "5890ae8eb95e2d2db97e8a8609eed8731c2a387ea5288a3a29b94e7a0db72ffa",
+          "bytes": 18331
+        },
+        "after": {
+          "sha256": "5890ae8eb95e2d2db97e8a8609eed8731c2a387ea5288a3a29b94e7a0db72ffa",
+          "bytes": 18331
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/ja/design/07-quality/07-03-compiler-testing.md",
+        "before": {
+          "sha256": "1236f906a752122d08075247d33d390dc41c976a07cfe27efb14cb2f538e1a4f",
+          "bytes": 131812
+        },
+        "after": {
+          "sha256": "83c7bdc61424a323485869792918cc38c2dab1d2aabf6a14dc59b1cf26742f85",
+          "bytes": 131821
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/ja/design/07-quality/07-04-formal-semantics.md",
+        "before": {
+          "sha256": "0d5e68716b49a1155b29d4329c7d6c385bab5b4970f91c36d414ed5d2bee0d12",
+          "bytes": 821037
+        },
+        "after": {
+          "sha256": "0d5e68716b49a1155b29d4329c7d6c385bab5b4970f91c36d414ed5d2bee0d12",
+          "bytes": 821037
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/ja/design/08-appendix/08-01-implementation-language-comparison.md",
+        "before": {
+          "sha256": "8efc1f71d719d71e6a777b95fa5af4e1273e566c493adc4c1e0962b2fdfb255b",
+          "bytes": 27379
+        },
+        "after": {
+          "sha256": "8efc1f71d719d71e6a777b95fa5af4e1273e566c493adc4c1e0962b2fdfb255b",
+          "bytes": 27379
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/ja/design/08-appendix/08-02-prior-art.md",
+        "before": {
+          "sha256": "3388efb6f12137c6a73460bd1c8d11e7b4b2b4b7a2527efb6174f2eaec94dc1e",
+          "bytes": 15681
+        },
+        "after": {
+          "sha256": "3388efb6f12137c6a73460bd1c8d11e7b4b2b4b7a2527efb6174f2eaec94dc1e",
+          "bytes": 15681
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/ja/design/08-appendix/08-03-language-surveys.md",
+        "before": {
+          "sha256": "2d53656ca477d900a5afc809c86a80369b33081e00582e7ad7c2e8d875750256",
+          "bytes": 181059
+        },
+        "after": {
+          "sha256": "687010a191ad8ecedd93fd4f89d7eff472fef656d9af5b458c37e4158d6b3085",
+          "bytes": 181110
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/ja/design/08-appendix/08-04-fp-syntax-comparison.md",
+        "before": {
+          "sha256": "db102c3b58c526f42452521862d6cfe1256cbdd5c554ad47a5268f28cfb06aa0",
+          "bytes": 68021
+        },
+        "after": {
+          "sha256": "6377fca25eef880c223a49d2c5978d7cb52a8b0ed168468fbfc1c2a91fbe2f59",
+          "bytes": 68024
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/ja/design/README.md",
+        "before": {
+          "sha256": "0446c489891900437b72c997f0273f71716ed102cb1a9d265940ffab07351016",
+          "bytes": 15182
+        },
+        "after": {
+          "sha256": "030a48b1afa0b35f37926cc5947edbb4942c85d94bc9399dad124a16fb70c7a6",
+          "bytes": 15185
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/ja/reference/benitoite.md",
+        "before": {
+          "sha256": "8f0cd5afea4bc1c593052e288254c7a09917705312c6d746ef8379327313482f",
+          "bytes": 281065
+        },
+        "after": {
+          "sha256": "c5dab327c36ab8097628fae2f88605cba952b2371d2483637315d25bc5338bfe",
+          "bytes": 281946
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/ja/reference/install.md",
+        "before": {
+          "sha256": "c2e0f8479cdf391fc034ff4b05417bac790986be6b4297dcfd9684401cf33168",
+          "bytes": 25180
+        },
+        "after": {
+          "sha256": "c2e0f8479cdf391fc034ff4b05417bac790986be6b4297dcfd9684401cf33168",
+          "bytes": 25180
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/ja/skill/SKILL.md",
+        "before": {
+          "sha256": "a9a08a90056cae18f9255d5829735843236009e797956cba38780861c18ff2d2",
+          "bytes": 53692
+        },
+        "after": {
+          "sha256": "a9a08a90056cae18f9255d5829735843236009e797956cba38780861c18ff2d2",
+          "bytes": 53692
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/ja/skill/references/common-mistakes.md",
+        "before": {
+          "sha256": "a77a2c3462e1224fa283ddbcaf8e8693670b5c460b259f380bbf512a21f916ee",
+          "bytes": 27306
+        },
+        "after": {
+          "sha256": "a77a2c3462e1224fa283ddbcaf8e8693670b5c460b259f380bbf512a21f916ee",
+          "bytes": 27306
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/ja/skill/references/idioms.md",
+        "before": {
+          "sha256": "ff6d10261f154b7f491c4f40d9290e3acc87e2248a7f6780465ed377aad77cfb",
+          "bytes": 78076
+        },
+        "after": {
+          "sha256": "e84c4d497479a9f68ea21a534a4830ed7da4eedf1492f2657c543b04809902a7",
+          "bytes": 78130
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/ja/skill/references/inspection.md",
+        "before": {
+          "sha256": "65ecc0b62d813f50669ccc27ae065d29be6aa2b9501d007a85c730871dbcfe42",
+          "bytes": 31599
+        },
+        "after": {
+          "sha256": "d107c34056aad1d2041dc867c330adccab315c06facfacad4e664be932dce2a1",
+          "bytes": 31647
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/ja/skill/references/language-comparison.md",
+        "before": {
+          "sha256": "67e34ce1a2abd737695ef7739b82801803e9a710c0d2bcdb488dfdf93edad9a9",
+          "bytes": 17657
+        },
+        "after": {
+          "sha256": "67e34ce1a2abd737695ef7739b82801803e9a710c0d2bcdb488dfdf93edad9a9",
+          "bytes": 17657
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/reference/benitoite-minimal.md",
+        "before": {
+          "sha256": "ce59e15fc3a9d0de50eb151f4ad3b30b6ee10781dff94e3de8068f0f3a20abb0",
+          "bytes": 26645
+        },
+        "after": {
+          "sha256": "ce59e15fc3a9d0de50eb151f4ad3b30b6ee10781dff94e3de8068f0f3a20abb0",
+          "bytes": 26645
+        },
+        "unchanged": true
+      },
+      {
+        "path": "docs/reference/benitoite.md",
+        "before": {
+          "sha256": "993aabb3ddd6268e06efbce975c3bbc35a498fa276569ce5e7aeb9aabb2ffe0b",
+          "bytes": 247572
+        },
+        "after": {
+          "sha256": "a9ebcd99c3fe21e3a0a666c9a909b65ae4ad00f3eb94cef3302ba2434df875cf",
+          "bytes": 247603
+        },
+        "unchanged": false
+      },
+      {
+        "path": "docs/reference/install.md",
+        "before": {
+          "sha256": "d0e727101e62008728967b06d0adc48701664bd19f02b50a5516e16f7a56296e",
+          "bytes": 19689
+        },
+        "after": {
+          "sha256": "d0e727101e62008728967b06d0adc48701664bd19f02b50a5516e16f7a56296e",
+          "bytes": 19689
+        },
+        "unchanged": true
+      },
+      {
+        "path": "formal/lean-toolchain",
+        "before": {
+          "sha256": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b",
+          "bytes": 25
+        },
+        "after": {
+          "sha256": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b",
+          "bytes": 25
+        },
+        "unchanged": true
+      },
+      {
+        "path": "fuzz/Cargo.lock",
+        "before": {
+          "sha256": "1b6372ad7b0aeeb30758c73e4a053b66e7ba3bb7d633f22643301cb7df16d9a3",
+          "bytes": 50173
+        },
+        "after": {
+          "sha256": "1b6372ad7b0aeeb30758c73e4a053b66e7ba3bb7d633f22643301cb7df16d9a3",
+          "bytes": 50173
+        },
+        "unchanged": true
+      },
+      {
+        "path": "fuzz/Cargo.toml",
+        "before": {
+          "sha256": "d8045b5ce1533133739c8b3e53c09c7d88fb0f7ce8252f5640028a73d14a16e2",
+          "bytes": 776
+        },
+        "after": {
+          "sha256": "d8045b5ce1533133739c8b3e53c09c7d88fb0f7ce8252f5640028a73d14a16e2",
+          "bytes": 776
+        },
+        "unchanged": true
+      },
+      {
+        "path": "rust-toolchain.toml",
+        "before": {
+          "sha256": "4d7d5425fe623392e565a964fc135c563c316ce125058199eb40b2953ba6ecbb",
+          "bytes": 66
+        },
+        "after": {
+          "sha256": "4d7d5425fe623392e565a964fc135c563c316ce125058199eb40b2953ba6ecbb",
+          "bytes": 66
+        },
+        "unchanged": true
+      },
+      {
+        "path": "scripts/check.sh",
+        "before": {
+          "sha256": "f2d75083f9076344c6e39082b2f7452df440aeedb1f5271aad743b69ba18139c",
+          "bytes": 38090
+        },
+        "after": {
+          "sha256": "f2d75083f9076344c6e39082b2f7452df440aeedb1f5271aad743b69ba18139c",
+          "bytes": 38090
+        },
+        "unchanged": true
+      },
+      {
+        "path": "scripts/check/advisories.py",
+        "before": {
+          "sha256": "865e889e1537f857e952bebce6445b91f45fa556e07e1d40cd07bff48badd055",
+          "bytes": 14964
+        },
+        "after": {
+          "sha256": "865e889e1537f857e952bebce6445b91f45fa556e07e1d40cd07bff48badd055",
+          "bytes": 14964
+        },
+        "unchanged": true
+      },
+      {
+        "path": "scripts/check/run_ignored.py",
+        "before": {
+          "sha256": "f1a747b9c2d80bc67083c498b6c149918df02449d19f0fb71bbc6986b59ce5a6",
+          "bytes": 2997
+        },
+        "after": {
+          "sha256": "f1a747b9c2d80bc67083c498b6c149918df02449d19f0fb71bbc6986b59ce5a6",
+          "bytes": 2997
+        },
+        "unchanged": true
+      },
+      {
+        "path": "scripts/release/about.hbs",
+        "before": {
+          "sha256": "b2a6cb5fda8ee07d4392d9ef5ed4efc286191bc77555062ab77fd61612b257fb",
+          "bytes": 413
+        },
+        "after": {
+          "sha256": "b2a6cb5fda8ee07d4392d9ef5ed4efc286191bc77555062ab77fd61612b257fb",
+          "bytes": 413
+        },
+        "unchanged": true
+      },
+      {
+        "path": "scripts/release/about.toml",
+        "before": {
+          "sha256": "f46d25f826984417294ca38a04a2a79ab2abae4e60fc03227eefd98681394d2c",
+          "bytes": 837
+        },
+        "after": {
+          "sha256": "f46d25f826984417294ca38a04a2a79ab2abae4e60fc03227eefd98681394d2c",
+          "bytes": 837
+        },
+        "unchanged": true
+      },
+      {
+        "path": "scripts/release/licenses.sh",
+        "before": {
+          "sha256": "822f6a091705187137bbb439e623630935df1827287ee8cb6e925d991e916a94",
+          "bytes": 3940
+        },
+        "after": {
+          "sha256": "822f6a091705187137bbb439e623630935df1827287ee8cb6e925d991e916a94",
+          "bytes": 3940
+        },
+        "unchanged": true
+      }
+    ],
+    "reviewedChanges": [
+      "crates/benitoite/src/modules/find.rs",
+      "crates/benitoite/src/modules/memfs.rs",
+      "crates/benitoite/src/modules/mod.rs",
+      "crates/benitoite/src/modules/tests.rs",
+      "docs/design/00-overview/00-04-glossary.md",
+      "docs/design/01-spec/01-03-names-modules.md",
+      "docs/design/02-impl/02-01-pipeline.md",
+      "docs/design/02-impl/02-02-source-and-spans.md",
+      "docs/design/02-impl/02-04-resolver.md",
+      "docs/design/02-impl/02-10-diagnostics.md",
+      "docs/design/02-impl/02-11-embedding.md",
+      "docs/design/03-interop/03-10-external-functions.md",
+      "docs/design/06-tooling/06-01-cli.md",
+      "docs/design/06-tooling/06-09-packages.md",
+      "docs/ja/design/00-overview/00-03-roadmap.md",
+      "docs/ja/design/00-overview/00-04-glossary.md",
+      "docs/ja/design/01-spec/01-02-syntax.md",
+      "docs/ja/design/01-spec/01-03-names-modules.md",
+      "docs/ja/design/01-spec/01-05-data-types.md",
+      "docs/ja/design/01-spec/01-07-effects.md",
+      "docs/ja/design/02-impl/02-01-pipeline.md",
+      "docs/ja/design/02-impl/02-02-source-and-spans.md",
+      "docs/ja/design/02-impl/02-04-resolver.md",
+      "docs/ja/design/02-impl/02-10-diagnostics.md",
+      "docs/ja/design/02-impl/02-11-embedding.md",
+      "docs/ja/design/03-interop/03-06-stdlib.md",
+      "docs/ja/design/03-interop/03-08-text-and-data.md",
+      "docs/ja/design/03-interop/03-10-external-functions.md",
+      "docs/ja/design/06-tooling/06-01-cli.md",
+      "docs/ja/design/06-tooling/06-04-test-runner.md",
+      "docs/ja/design/06-tooling/06-09-packages.md",
+      "docs/ja/design/07-quality/07-03-compiler-testing.md",
+      "docs/ja/design/08-appendix/08-03-language-surveys.md",
+      "docs/ja/design/08-appendix/08-04-fp-syntax-comparison.md",
+      "docs/ja/design/README.md",
+      "docs/ja/reference/benitoite.md",
+      "docs/ja/skill/references/idioms.md",
+      "docs/ja/skill/references/inspection.md",
+      "docs/reference/benitoite.md"
+    ],
+    "priorEvidence": [
+      {
+        "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/change/check-local.log",
+        "bytes": 69609,
+        "sha256": "e5dc6392e1c79034a350a8dc26fc82c67626494e2148ea8682ad8e4a4f0b92e3",
+        "meaning": "候補Cの保存記録。C1の実行結果ではない。"
+      },
+      {
+        "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/change/report.json",
+        "bytes": 36568,
+        "sha256": "ef46e041c8c9e9baafef86756904bbacd685ed85df9a3cf06cc5f6944797e113",
+        "meaning": "候補Cの保存記録。C1の実行結果ではない。"
+      },
+      {
+        "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/release/check-local.log",
+        "bytes": 69796,
+        "sha256": "cab9cddfe20bdcb2d22ed9379c7a2b40256cf2796f027f963e5abd02eb5ca0f2",
+        "meaning": "候補Cの保存記録。C1の実行結果ではない。"
+      },
+      {
+        "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/release/report.json",
+        "bytes": 36568,
+        "sha256": "1314f9a5bba746e098617bc05afc7da0573eca0b0a0a86a8911e6525e6f667f3",
+        "meaning": "候補Cの保存記録。C1の実行結果ではない。"
+      },
+      {
+        "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/toolchain-release.md",
+        "bytes": 6965,
+        "sha256": "9cfd6165f04c15f826f26cfa8c2a01955dea0ba08d6aa2b7730c2f05b840cbfe",
+        "meaning": "候補Cの保存記録。C1の実行結果ではない。"
+      }
+    ],
+    "inventory": {
+      "sha256": "36ea23836d3e32cb74f24d938c51db781e96234ef8f37c019b557a422e29cd51",
+      "bytes": 28110
+    },
+    "status": "prepared",
+    "candidateAccepted": false
+  },
+  "tools": [
+    {
+      "tool": "rust",
+      "state": "observed",
+      "text": "rustc 1.98.1 (48a229cea 2026-09-01)\nbinary: rustc\ncommit-hash: 48a229ceaefd4985c50990b14116b6d856af0985\ncommit-date: 2026-09-01\nhost: x86_64-unknown-linux-gnu\nrelease: 1.98.1\nLLVM version: 22.1.8",
+      "command": 3
+    },
+    {
+      "tool": "cargo",
+      "state": "observed",
+      "text": "cargo 1.98.1 (797e8a9bc 2026-08-05)\nrelease: 1.98.1\ncommit-hash: 797e8a9bca276c1c9f9f738d2a20f484fa4eea9d\ncommit-date: 2026-08-05\nhost: x86_64-unknown-linux-gnu\nlibgit2: 1.9.4 (sys:0.21.0 vendored)\nlibcurl: 8.21.0-DEV (sys:0.4.90+curl-8.21.0 vendored ssl:OpenSSL/3.6.3)\nssl: OpenSSL 3.6.3 9 Jun 2026\nos: Debian 13.0.0 (trixie) [64-bit]",
+      "command": 4
+    },
+    {
+      "tool": "lean",
+      "state": "observed",
+      "text": "Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
+      "command": 5
+    },
+    {
+      "tool": "elan",
+      "state": "observed",
+      "text": "elan 4.4.0 (3cc76985a 2026-11-18)",
+      "command": 6
+    }
+  ],
+  "releaseStack": {
+    "passed": 10,
+    "command": 8,
+    "raw": {
+      "label": "release_stack/run",
+      "argv": [
+        "scripts/check.sh",
+        "--level",
+        "release",
+        "--base",
+        "80e8127a4f7edff946529153b2002666cc35edc1",
+        "--only",
+        "release_stack"
+      ],
+      "cwd": "<candidate-repo>",
+      "started": "2026-12-02T04:32:34.333962+00:00",
+      "returncode": 0,
+      "timedOut": false,
+      "finished": "2026-12-02T04:36:42.389607+00:00",
+      "elapsedSeconds": 248.05565055506304,
+      "stdout": {
+        "path": "commands/008/stdout.raw",
+        "sha256": "790c36cd962f07166ca49543d9fd65e3ba52ef47971dca1cd3dda6e6893d4409",
+        "bytes": 2183
+      },
+      "stderr": {
+        "path": "commands/008/stderr.raw",
+        "sha256": "c9ddcc8a06ee572c237c9c36aecef8942b73a44fcc836146e18b4026db31f0cb",
+        "bytes": 5028
+      }
+    }
+  },
+  "ordinaryBinary": {
+    "path": "candidate-bin/benitoite",
+    "sha256": "b006ed3108c0e6ab527fe2ffbabb2cabfae438f5bbf45645dd4eb691c08182ac",
+    "bytes": 46099888
+  },
+  "distribution": {
+    "path": "distribution/summary.json",
+    "sha256": "e7993c7aa57d35d14dc6574478b9fe3e664bc7cec1007bd88d77964bae09642a",
+    "bytes": 411841,
+    "commands": 312,
+    "checks": 299,
+    "showChecks": 296
+  },
+  "inputsAfter": [
+    {
+      "path": "Cargo.toml",
+      "sha256": "a5eaf5d181e3bfc169e2c8e632b56bd71b943c08366bb4e2bbc858ce40269dec",
+      "bytes": 1633
+    },
+    {
+      "path": "crates/benitoite/Cargo.toml",
+      "sha256": "a4d105d8058b9463760f41121df23ba91a530c5a875cf49f1c2fee41517a869e",
+      "bytes": 2624
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256": "31aec6efdf14b4aa1205082e560cb30e71b5242848ca5192bb495ac47cbfc286",
+      "bytes": 50695
+    },
+    {
+      "path": "fuzz/Cargo.toml",
+      "sha256": "d8045b5ce1533133739c8b3e53c09c7d88fb0f7ce8252f5640028a73d14a16e2",
+      "bytes": 776
+    },
+    {
+      "path": "fuzz/Cargo.lock",
+      "sha256": "1b6372ad7b0aeeb30758c73e4a053b66e7ba3bb7d633f22643301cb7df16d9a3",
+      "bytes": 50173
+    },
+    {
+      "path": "deny.toml",
+      "sha256": "be3a44ae7ba8be1804238592020094f8c49b5e9e9ed2fc0f625d6d72f5ab5d31",
+      "bytes": 303
+    },
+    {
+      "path": "rust-toolchain.toml",
+      "sha256": "4d7d5425fe623392e565a964fc135c563c316ce125058199eb40b2953ba6ecbb",
+      "bytes": 66
+    },
+    {
+      "path": "formal/lean-toolchain",
+      "sha256": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b",
+      "bytes": 25
+    },
+    {
+      "path": "scripts/check.sh",
+      "sha256": "f2d75083f9076344c6e39082b2f7452df440aeedb1f5271aad743b69ba18139c",
+      "bytes": 38090
+    },
+    {
+      "path": "scripts/check/advisories.py",
+      "sha256": "865e889e1537f857e952bebce6445b91f45fa556e07e1d40cd07bff48badd055",
+      "bytes": 14964
+    },
+    {
+      "path": "scripts/release/about.toml",
+      "sha256": "f46d25f826984417294ca38a04a2a79ab2abae4e60fc03227eefd98681394d2c",
+      "bytes": 837
+    },
+    {
+      "path": "scripts/release/about.hbs",
+      "sha256": "b2a6cb5fda8ee07d4392d9ef5ed4efc286191bc77555062ab77fd61612b257fb",
+      "bytes": 413
+    }
+  ],
+  "after": {
+    "candidate": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+    "tree": "d60020d86ba5ed277fd3aa3ef9fcb061fd2255a2",
+    "clean": true
+  },
+  "finished": "2026-12-02T04:37:50.292101+00:00",
+  "commands": [
+    {
+      "label": "installed/rust",
+      "argv": [
+        "rustup",
+        "toolchain",
+        "list"
+      ],
+      "cwd": "<candidate-repo>",
+      "started": "2026-12-02T04:32:34.218522+00:00",
+      "returncode": 0,
+      "timedOut": false,
+      "finished": "2026-12-02T04:32:34.250069+00:00",
+      "elapsedSeconds": 0.031532892026007175,
+      "stdout": {
+        "path": "commands/001/stdout.raw",
+        "sha256": "5a656ce4a1cd0e1895062655bde244c16d1591a74f0ff4ed09509960b8fb6d7b",
+        "bytes": 83
+      },
+      "stderr": {
+        "path": "commands/001/stderr.raw",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    {
+      "label": "installed/lean",
+      "argv": [
+        "elan",
+        "toolchain",
+        "list"
+      ],
+      "cwd": "<candidate-repo>",
+      "started": "2026-12-02T04:32:34.250469+00:00",
+      "returncode": 0,
+      "timedOut": false,
+      "finished": "2026-12-02T04:32:34.252482+00:00",
+      "elapsedSeconds": 0.0020129289478063583,
+      "stdout": {
+        "path": "commands/002/stdout.raw",
+        "sha256": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b",
+        "bytes": 25
+      },
+      "stderr": {
+        "path": "commands/002/stderr.raw",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    {
+      "label": "tool/rust",
+      "argv": [
+        "rustc",
+        "--version",
+        "--verbose"
+      ],
+      "cwd": "<candidate-repo>",
+      "started": "2026-12-02T04:32:34.252885+00:00",
+      "returncode": 0,
+      "timedOut": false,
+      "finished": "2026-12-02T04:32:34.273139+00:00",
+      "elapsedSeconds": 0.020262546837329865,
+      "stdout": {
+        "path": "commands/003/stdout.raw",
+        "sha256": "778fbc643a806f0dd123c056e66201d7e8a56a61928ec0a33171be8d6c2d5a37",
+        "bytes": 196
+      },
+      "stderr": {
+        "path": "commands/003/stderr.raw",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    {
+      "label": "tool/cargo",
+      "argv": [
+        "cargo",
+        "--version",
+        "--verbose"
+      ],
+      "cwd": "<candidate-repo>",
+      "started": "2026-12-02T04:32:34.273490+00:00",
+      "returncode": 0,
+      "timedOut": false,
+      "finished": "2026-12-02T04:32:34.298442+00:00",
+      "elapsedSeconds": 0.024959191912785172,
+      "stdout": {
+        "path": "commands/004/stdout.raw",
+        "sha256": "202e6344fa4c5c8976a685155e83888ffc90df7f05e37d37ff9f2707f4c9e445",
+        "bytes": 336
+      },
+      "stderr": {
+        "path": "commands/004/stderr.raw",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    {
+      "label": "tool/lean",
+      "argv": [
+        "lean",
+        "--version"
+      ],
+      "cwd": "<candidate-repo>/formal",
+      "started": "2026-12-02T04:32:34.298838+00:00",
+      "returncode": 0,
+      "timedOut": false,
+      "finished": "2026-12-02T04:32:34.327362+00:00",
+      "elapsedSeconds": 0.028530551120638847,
+      "stdout": {
+        "path": "commands/005/stdout.raw",
+        "sha256": "355a9a028f81641782d75d6e6b58dec70f29d2f61238a9e271690259d9bf5680",
+        "bytes": 106
+      },
+      "stderr": {
+        "path": "commands/005/stderr.raw",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    {
+      "label": "tool/elan",
+      "argv": [
+        "elan",
+        "--version"
+      ],
+      "cwd": "<candidate-repo>",
+      "started": "2026-12-02T04:32:34.327723+00:00",
+      "returncode": 0,
+      "timedOut": false,
+      "finished": "2026-12-02T04:32:34.329162+00:00",
+      "elapsedSeconds": 0.0014409751165658236,
+      "stdout": {
+        "path": "commands/006/stdout.raw",
+        "sha256": "f9df549f4f5a9fcf2eeb8ffda0b2455423339ac6a809f138745c27567e995563",
+        "bytes": 34
+      },
+      "stderr": {
+        "path": "commands/006/stderr.raw",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    {
+      "label": "release_stack/dry-run",
+      "argv": [
+        "scripts/check.sh",
+        "--level",
+        "release",
+        "--base",
+        "80e8127a4f7edff946529153b2002666cc35edc1",
+        "--only",
+        "release_stack",
+        "--dry-run"
+      ],
+      "cwd": "<candidate-repo>",
+      "started": "2026-12-02T04:32:34.329441+00:00",
+      "returncode": 0,
+      "timedOut": false,
+      "finished": "2026-12-02T04:32:34.333622+00:00",
+      "elapsedSeconds": 0.00418285490013659,
+      "stdout": {
+        "path": "commands/007/stdout.raw",
+        "sha256": "0d2222f9d43e5a7306c1ba8322b1ed7d40564828d190fec1895e11d6159e1a9c",
+        "bytes": 758
+      },
+      "stderr": {
+        "path": "commands/007/stderr.raw",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    {
+      "label": "release_stack/run",
+      "argv": [
+        "scripts/check.sh",
+        "--level",
+        "release",
+        "--base",
+        "80e8127a4f7edff946529153b2002666cc35edc1",
+        "--only",
+        "release_stack"
+      ],
+      "cwd": "<candidate-repo>",
+      "started": "2026-12-02T04:32:34.333962+00:00",
+      "returncode": 0,
+      "timedOut": false,
+      "finished": "2026-12-02T04:36:42.389607+00:00",
+      "elapsedSeconds": 248.05565055506304,
+      "stdout": {
+        "path": "commands/008/stdout.raw",
+        "sha256": "790c36cd962f07166ca49543d9fd65e3ba52ef47971dca1cd3dda6e6893d4409",
+        "bytes": 2183
+      },
+      "stderr": {
+        "path": "commands/008/stderr.raw",
+        "sha256": "c9ddcc8a06ee572c237c9c36aecef8942b73a44fcc836146e18b4026db31f0cb",
+        "bytes": 5028
+      }
+    },
+    {
+      "label": "ordinary-build",
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "--locked",
+        "-p",
+        "benitoite"
+      ],
+      "cwd": "<candidate-repo>",
+      "started": "2026-12-02T04:36:42.390010+00:00",
+      "returncode": 0,
+      "timedOut": false,
+      "finished": "2026-12-02T04:37:47.582451+00:00",
+      "elapsedSeconds": 65.19244936783798,
+      "stdout": {
+        "path": "commands/009/stdout.raw",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "stderr": {
+        "path": "commands/009/stderr.raw",
+        "sha256": "9de05e07a5a07f1e234e8e8c6b39ecdfd198178f9b7b206a8bcb89912df7d685",
+        "bytes": 576
+      }
+    },
+    {
+      "label": "distribution",
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "<execution-base>/v10-c2-ops/distribution/verify_distribution.py",
+        "--repo",
+        "<candidate-repo>",
+        "--binary",
+        "<release-output>/candidate-bin/benitoite",
+        "--inventory",
+        "<release-output>/preparation/skill-inventory.json",
+        "--out",
+        "<distribution-output>",
+        "--candidate",
+        "402196448c447c2a952fa4c4cf8ba919f45cec18",
+        "--tree",
+        "d60020d86ba5ed277fd3aa3ef9fcb061fd2255a2",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+        "--build-record",
+        "<release-output>/ordinary-build.raw",
+        "--install-target-dir",
+        "<release-output>/cargo-target",
+        "--install-timeout",
+        "7200"
+      ],
+      "cwd": "<candidate-repo>",
+      "started": "2026-12-02T04:37:47.627275+00:00",
+      "returncode": 0,
+      "timedOut": false,
+      "finished": "2026-12-02T04:37:50.210352+00:00",
+      "elapsedSeconds": 2.583072660025209,
+      "stdout": {
+        "path": "commands/010/stdout.raw",
+        "sha256": "1cc0d4d9117f36562da1f76acf5fe357dc64c65f0b253451a08af020bcb3cd61",
+        "bytes": 143
+      },
+      "stderr": {
+        "path": "commands/010/stderr.raw",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    }
+  ],
+  "candidateAccepted": false,
+  "scope": "release_stackと通常ビルド・配布の単位結果。全CLIと勧告・静的文書の受け入れは別。"
+}

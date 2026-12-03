@@ -1,0 +1,151 @@
+{
+  "logBytes": 226596,
+  "logSha256": "fb34ebb03284ab79375973ac3eb2ea2fe3b325fb2b96f02fe4768afd8ebfe954",
+  "plan": [
+    "== plan: level work against fb31e92d1854eec41b745769c2633bf5ad2e640a (203 changed file(s))"
+  ],
+  "selected": [
+    "fmt",
+    "lint_default",
+    "lib_default",
+    "tests_related",
+    "source_rules",
+    "skill_generated",
+    "spec_tally",
+    "heading_refs",
+    "spec_examples",
+    "reference_examples",
+    "python_syntax",
+    "migrate_selftests"
+  ],
+  "sections": {
+    "fmt": [
+      {
+        "name": "fmt"
+      }
+    ],
+    "lint_default": [
+      {
+        "name": "lint_default"
+      }
+    ],
+    "lib_default": [
+      {
+        "name": "lib_default",
+        "namedTests": [
+          {
+            "name": "typeck::scope::tests::measure_scope_budget",
+            "status": "ignored"
+          }
+        ],
+        "cargo": {
+          "summaries": 1,
+          "passed": 2215,
+          "failed": 0,
+          "ignored": 34
+        }
+      }
+    ],
+    "tests_related": [
+      {
+        "name": "tests_related",
+        "namedTests": [
+          {
+            "name": "at_dynamic_failure_details_equal_source_constructors",
+            "status": "ok"
+          }
+        ],
+        "cargo": {
+          "summaries": 1,
+          "passed": 72,
+          "failed": 0,
+          "ignored": 0
+        }
+      }
+    ],
+    "source_rules": [
+      {
+        "name": "source_rules"
+      },
+      {
+        "name": "source_rules"
+      }
+    ],
+    "skill_generated": [
+      {
+        "name": "skill_generated"
+      }
+    ],
+    "spec_tally": [
+      {
+        "name": "spec_tally",
+        "messages": [
+          "self-test passed (6 runner marker(s), first-release headings, directory tests, shebang, ignored fixtures, completion tables and invalid input)"
+        ]
+      },
+      {
+        "name": "spec_tally"
+      }
+    ],
+    "heading_refs": [
+      {
+        "name": "heading_refs",
+        "messages": [
+          "Design heading references: 6085 checked, 0 invalid"
+        ]
+      }
+    ],
+    "spec_examples": [
+      {
+        "name": "spec_examples",
+        "cargo": {
+          "summaries": 1,
+          "passed": 7,
+          "failed": 0,
+          "ignored": 0
+        }
+      }
+    ],
+    "reference_examples": [
+      {
+        "name": "reference_examples",
+        "cargo": {
+          "summaries": 1,
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0
+        }
+      }
+    ],
+    "python_syntax": [
+      {
+        "name": "python_syntax"
+      }
+    ],
+    "migrate_selftests": [
+      {
+        "name": "migrate_selftests",
+        "messages": [
+          "Ran 6 tests in 0.006s",
+          "OK"
+        ]
+      },
+      {
+        "name": "migrate_selftests"
+      },
+      {
+        "name": "migrate_selftests",
+        "messages": [
+          "Ran 10 tests in 4.100s",
+          "OK"
+        ]
+      }
+    ]
+  },
+  "coverage": {
+    "sectionsWithoutMarkers": 108,
+    "firstReleaseUnfilled": "none"
+  },
+  "failedLines": [],
+  "selectedChecksPassed": true
+}

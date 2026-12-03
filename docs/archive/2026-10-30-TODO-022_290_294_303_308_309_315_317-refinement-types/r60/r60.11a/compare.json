@@ -1,0 +1,2448 @@
+[
+ {
+  "file": "crates/benitoite/tests/desugar_export/at-entry/clause-argument.bnt",
+  "exit": [
+   2,
+   2
+  ],
+  "e0519": [
+   1,
+   1
+  ],
+  "codes": [
+   [
+    "E0519",
+    "E0414"
+   ],
+   [
+    "E0519",
+    "E0414"
+   ]
+  ],
+  "pairs": [
+   {
+    "role": "projection",
+    "samePrimary": true,
+    "sameSecondarySpans": true,
+    "old": {
+     "reason": "unknownSource",
+     "required": "[R]",
+     "known": "Top (all targets)",
+     "uncoveredAtom": null,
+     "definition": ".sample",
+     "surfacePreorder": 16,
+     "source": [
+      "noProvenance"
+     ],
+     "budget": [],
+     "messageReason": "unknownSource"
+    },
+    "new": {
+     "reason": "unknownSource",
+     "uncoveredAtom": null,
+     "surfacePreorder": 16,
+     "budget": [],
+     "source": [
+      "noProvenance"
+     ],
+     "messageReason": "unknownSource",
+     "definition": ".sample",
+     "required": "[R]",
+     "known": "Top (all targets)"
+    },
+    "diffs": {},
+    "internalWordsInNew": [],
+    "notes": [
+     [
+      "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+      "reason: unknownSource",
+      "requiredUpperBound: [R]",
+      "knownUpperBound: Top (all targets)",
+      "source: no local provenance for the same successful checked value at this call",
+      "scope call: .sample at surface preorder 16"
+     ],
+     [
+      "the annotated scope arguments must cover the scope that the local Scope rule selects for this call; for widening, the destination must also cover the source contract",
+      "the scope of this value is not known here, so this call selects Top (all targets)",
+      "the annotated scope is `[R]`",
+      "the scope selected for this call is Top (all targets)",
+      "no local provenance for the same successful checked value at this call",
+      "this call is in `sample`"
+     ]
+    ],
+    "label": [
+     "`Scope.pathInValue` is not covered by `the annotated scope contract (requiredUpperBound)`",
+     "the annotated scope does not cover the checked scope"
+    ],
+    "message": [
+     "the scope arguments of the annotated contract for projection `Scope.pathInValue` (requiredUpperBound) do not cover the scope selected by the local Scope rule (knownUpperBound) (unknownSource)",
+     "the annotated scope for projection `Scope.pathInValue` does not cover the scope selected for this call (unknownSource)"
+    ]
+   }
+  ],
+  "sameCodes": true
+ },
+ {
+  "file": "crates/benitoite/tests/desugar_export/at-entry/ctor-lambda-in-with.bnt",
+  "exit": [
+   2,
+   2
+  ],
+  "e0519": [
+   1,
+   1
+  ],
+  "codes": [
+   [
+    "E0519",
+    "E0414"
+   ],
+   [
+    "E0519",
+    "E0414"
+   ]
+  ],
+  "pairs": [
+   {
+    "role": "projection",
+    "samePrimary": true,
+    "sameSecondarySpans": true,
+    "old": {
+     "reason": "unknownSource",
+     "required": "[\"{root}/a\"]",
+     "known": "Top (all targets)",
+     "uncoveredAtom": null,
+     "definition": ".sample",
+     "surfacePreorder": 19,
+     "source": [
+      "noProvenance"
+     ],
+     "budget": [],
+     "messageReason": "unknownSource"
+    },
+    "new": {
+     "reason": "unknownSource",
+     "uncoveredAtom": null,
+     "surfacePreorder": 19,
+     "budget": [],
+     "source": [
+      "noProvenance"
+     ],
+     "messageReason": "unknownSource",
+     "definition": ".sample",
+     "required": "[\"{root}/a\"]",
+     "known": "Top (all targets)"
+    },
+    "diffs": {},
+    "internalWordsInNew": [],
+    "notes": [
+     [
+      "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+      "reason: unknownSource",
+      "requiredUpperBound: [\"{root}/a\"]",
+      "knownUpperBound: Top (all targets)",
+      "source: no local provenance for the same successful checked value at this call",
+      "scope call: .sample at surface preorder 19"
+     ],
+     [
+      "the annotated scope arguments must cover the scope that the local Scope rule selects for this call; for widening, the destination must also cover the source contract",
+      "the scope of this value is not known here, so this call selects Top (all targets)",
+      "the annotated scope is `[\"{root}/a\"]`",
+      "the scope selected for this call is Top (all targets)",
+      "no local provenance for the same successful checked value at this call",
+      "this call is in `sample`"
+     ]
+    ],
+    "label": [
+     "`Scope.pathInValue` is not covered by `the annotated scope contract (requiredUpperBound)`",
+     "the annotated scope does not cover the checked scope"
+    ],
+    "message": [
+     "the scope arguments of the annotated contract for projection `Scope.pathInValue` (requiredUpperBound) do not cover the scope selected by the local Scope rule (knownUpperBound) (unknownSource)",
+     "the annotated scope for projection `Scope.pathInValue` does not cover the scope selected for this call (unknownSource)"
+    ]
+   }
+  ],
+  "sameCodes": true
+ },
+ {
+  "file": "crates/benitoite/tests/desugar_export/at-entry/range-param-var.bnt",
+  "exit": [
+   2,
+   2
+  ],
+  "e0519": [
+   1,
+   1
+  ],
+  "codes": [
+   [
+    "E0519",
+    "E0414"
+   ],
+   [
+    "E0519",
+    "E0414"
+   ]
+  ],
+  "pairs": [
+   {
+    "role": "projection",
+    "samePrimary": true,
+    "sameSecondarySpans": true,
+    "old": {
+     "reason": "unknownSource",
+     "required": "[R]",
+     "known": "Top (all targets)",
+     "uncoveredAtom": null,
+     "definition": ".sample",
+     "surfacePreorder": 1,
+     "source": [
+      "noProvenance"
+     ],
+     "budget": [],
+     "messageReason": "unknownSource"
+    },
+    "new": {
+     "reason": "unknownSource",
+     "uncoveredAtom": null,
+     "surfacePreorder": 1,
+     "budget": [],
+     "source": [
+      "noProvenance"
+     ],
+     "messageReason": "unknownSource",
+     "definition": ".sample",
+     "required": "[R]",
+     "known": "Top (all targets)"
+    },
+    "diffs": {},
+    "internalWordsInNew": [],
+    "notes": [
+     [
+      "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+      "reason: unknownSource",
+      "requiredUpperBound: [R]",
+      "knownUpperBound: Top (all targets)",
+      "source: no local provenance for the same successful checked value at this call",
+      "scope call: .sample at surface preorder 1"
+     ],
+     [
+      "the annotated scope arguments must cover the scope that the local Scope rule selects for this call; for widening, the destination must also cover the source contract",
+      "the scope of this value is not known here, so this call selects Top (all targets)",
+      "the annotated scope is `[R]`",
+      "the scope selected for this call is Top (all targets)",
+      "no local provenance for the same successful checked value at this call",
+      "this call is in `sample`"
+     ]
+    ],
+    "label": [
+     "`Scope.pathInValue` is not covered by `the annotated scope contract (requiredUpperBound)`",
+     "the annotated scope does not cover the checked scope"
+    ],
+    "message": [
+     "the scope arguments of the annotated contract for projection `Scope.pathInValue` (requiredUpperBound) do not cover the scope selected by the local Scope rule (knownUpperBound) (unknownSource)",
+     "the annotated scope for projection `Scope.pathInValue` does not cover the scope selected for this call (unknownSource)"
+    ]
+   }
+  ],
+  "sameCodes": true
+ },
+ {
+  "file": "crates/benitoite/tests/desugar_export/range-sources/effect-atomic.bnt",
+  "exit": [
+   2,
+   2
+  ],
+  "e0519": [
+   1,
+   1
+  ],
+  "codes": [
+   [
+    "E0519",
+    "E0414"
+   ],
+   [
+    "E0519",
+    "E0414"
+   ]
+  ],
+  "pairs": [
+   {
+    "role": "effect",
+    "samePrimary": true,
+    "sameSecondarySpans": true,
+    "old": {
+     "reason": "atomicCoverOnly",
+     "required": "File.Read[\"/backup/**\"], File.Read[\"/data/**\"]",
+     "known": "File.Read[\"/**\"]",
+     "uncoveredAtom": "File.Read[\"/**\"]",
+     "definition": null,
+     "surfacePreorder": null,
+     "source": [
+      "effectFlow"
+     ],
+     "budget": [],
+     "messageReason": "atomicCoverOnly"
+    },
+    "new": {
+     "reason": "atomicCoverOnly",
+     "uncoveredAtom": "File.Read[\"/**\"]",
+     "surfacePreorder": null,
+     "budget": [],
+     "source": [
+      "effectFlow"
+     ],
+     "messageReason": "atomicCoverOnly",
+     "definition": null,
+     "required": "File.Read[\"/backup/**\"], File.Read[\"/data/**\"]",
+     "known": "File.Read[\"/**\"]"
+    },
+    "diffs": {},
+    "internalWordsInNew": [],
+    "notes": [
+     [
+      "two or more closed surrounding atoms (requiredUpperBound) have the same name, but no one atom covers the incoming scope (knownUpperBound); coverage by their union is not checked",
+      "reason: atomicCoverOnly",
+      "requiredUpperBound: File.Read[\"/backup/**\"], File.Read[\"/data/**\"]",
+      "knownUpperBound: File.Read[\"/**\"]",
+      "uncoveredAtom: File.Read[\"/**\"]",
+      "source: the effect flowing from this call or expression"
+     ],
+     [
+      "two or more closed surrounding atoms have the same name, but no one atom covers the incoming scope; coverage by their union is not checked",
+      "the effect `File.Read[\"/**\"]` flowing from this call or expression is not covered"
+     ]
+    ],
+    "label": [
+     "`File.Read[\"/**\"]` is not covered by `File.Read[\"/backup/**\"], File.Read[\"/data/**\"]`",
+     "`File.Read[\"/**\"]` is not covered by `File.Read[\"/backup/**\"], File.Read[\"/data/**\"]`"
+    ],
+    "message": [
+     "effect `File.Read[\"/**\"]` is not covered by one surrounding atom (atomicCoverOnly)",
+     "effect `File.Read[\"/**\"]` is not covered by one surrounding atom (atomicCoverOnly)"
+    ]
+   }
+  ],
+  "sameCodes": true
+ },
+ {
+  "file": "crates/benitoite/tests/desugar_export/range-sources/effect-not-covered.bnt",
+  "exit": [
+   2,
+   2
+  ],
+  "e0519": [
+   1,
+   1
+  ],
+  "codes": [
+   [
+    "E0519",
+    "E0414"
+   ],
+   [
+    "E0519",
+    "E0414"
+   ]
+  ],
+  "pairs": [
+   {
+    "role": "effect",
+    "samePrimary": true,
+    "sameSecondarySpans": true,
+    "old": {
+     "reason": "notCovered",
+     "required": "File.Read[\"/data/**\"]",
+     "known": "File.Read[\"/**\"]",
+     "uncoveredAtom": "File.Read[\"/**\"]",
+     "definition": null,
+     "surfacePreorder": null,
+     "source": [
+      "effectFlow"
+     ],
+     "budget": [],
+     "messageReason": "notCovered"
+    },
+    "new": {
+     "reason": "notCovered",
+     "uncoveredAtom": "File.Read[\"/**\"]",
+     "surfacePreorder": null,
+     "budget": [],
+     "source": [
+      "effectFlow"
+     ],
+     "messageReason": "notCovered",
+     "definition": null,
+     "required": "File.Read[\"/data/**\"]",
+     "known": "File.Read[\"/**\"]"
+    },
+    "diffs": {},
+    "internalWordsInNew": [],
+    "notes": [
+     [
+      "no one surrounding atom of the same name (requiredUpperBound) covers the incoming scope (knownUpperBound)",
+      "reason: notCovered",
+      "requiredUpperBound: File.Read[\"/data/**\"]",
+      "knownUpperBound: File.Read[\"/**\"]",
+      "uncoveredAtom: File.Read[\"/**\"]",
+      "source: the effect flowing from this call or expression"
+     ],
+     [
+      "no one surrounding atom of the same name covers the incoming scope",
+      "the effect `File.Read[\"/**\"]` flowing from this call or expression is not covered"
+     ]
+    ],
+    "label": [
+     "`File.Read[\"/**\"]` is not covered by `File.Read[\"/data/**\"]`",
+     "`File.Read[\"/**\"]` is not covered by `File.Read[\"/data/**\"]`"
+    ],
+    "message": [
+     "effect `File.Read[\"/**\"]` is not covered by one surrounding atom (notCovered)",
+     "effect `File.Read[\"/**\"]` is not covered by one surrounding atom (notCovered)"
+    ]
+   }
+  ],
+  "sameCodes": true
+ },
+ {
+  "file": "crates/benitoite/tests/desugar_export/range-sources/effect-top-exceeded.bnt",
+  "exit": [
+   2,
+   2
+  ],
+  "e0519": [
+   1,
+   1
+  ],
+  "codes": [
+   [
+    "E0519",
+    "E0414"
+   ],
+   [
+    "E0519",
+    "E0414"
+   ]
+  ],
+  "pairs": [
+   {
+    "role": "effect",
+    "samePrimary": true,
+    "sameSecondarySpans": true,
+    "old": {
+     "reason": "unknownSource",
+     "required": "File.Read[\"/**\"]",
+     "known": "File.Read",
+     "uncoveredAtom": "File.Read",
+     "definition": null,
+     "surfacePreorder": null,
+     "source": [
+      "effectFlow"
+     ],
+     "budget": [],
+     "messageReason": "unknownSource"
+    },
+    "new": {
+     "reason": "unknownSource",
+     "uncoveredAtom": "File.Read",
+     "surfacePreorder": null,
+     "budget": [],
+     "source": [
+      "effectFlow"
+     ],
+     "messageReason": "unknownSource",
+     "definition": null,
+     "required": "File.Read[\"/**\"]",
+     "known": "File.Read"
+    },
+    "diffs": {},
+    "internalWordsInNew": [],
+    "notes": [
+     [
+      "the incoming scope (knownUpperBound) is Top (all targets); only a surrounding Top atom of the same name in requiredUpperBound covers it",
+      "reason: unknownSource",
+      "requiredUpperBound: File.Read[\"/**\"]",
+      "knownUpperBound: File.Read",
+      "uncoveredAtom: File.Read",
+      "source: the effect flowing from this call or expression"
+     ],
+     [
+      "the incoming scope is Top (all targets); only a surrounding Top atom of the same name covers it",
+      "the effect `File.Read` flowing from this call or expression is not covered"
+     ]
+    ],
+    "label": [
+     "`File.Read` is not covered by `File.Read[\"/**\"]`",
+     "`File.Read` is not covered by `File.Read[\"/**\"]`"
+    ],
+    "message": [
+     "effect `File.Read` is not covered by one surrounding atom (unknownSource)",
+     "effect `File.Read` is not covered by one surrounding atom (unknownSource)"
+    ]
+   }
+  ],
+  "sameCodes": true
+ },
+ {
+  "file": "crates/benitoite/tests/desugar_export/range-sources/effect-top.bnt",
+  "exit": [
+   2,
+   2
+  ],
+  "e0519": [
+   1,
+   1
+  ],
+  "codes": [
+   [
+    "E0519",
+    "E0414"
+   ],
+   [
+    "E0519",
+    "E0414"
+   ]
+  ],
+  "pairs": [
+   {
+    "role": "effect",
+    "samePrimary": true,
+    "sameSecondarySpans": true,
+    "old": {
+     "reason": "unknownSource",
+     "required": "File.Read[\"/**\"]",
+     "known": "File.Read",
+     "uncoveredAtom": "File.Read",
+     "definition": null,
+     "surfacePreorder": null,
+     "source": [
+      "effectFlow"
+     ],
+     "budget": [],
+     "messageReason": "unknownSource"
+    },
+    "new": {
+     "reason": "unknownSource",
+     "uncoveredAtom": "File.Read",
+     "surfacePreorder": null,
+     "budget": [],
+     "source": [
+      "effectFlow"
+     ],
+     "messageReason": "unknownSource",
+     "definition": null,
+     "required": "File.Read[\"/**\"]",
+     "known": "File.Read"
+    },
+    "diffs": {},
+    "internalWordsInNew": [],
+    "notes": [
+     [
+      "the incoming scope (knownUpperBound) is Top (all targets); only a surrounding Top atom of the same name in requiredUpperBound covers it",
+      "reason: unknownSource",
+      "requiredUpperBound: File.Read[\"/**\"]",
+      "knownUpperBound: File.Read",
+      "uncoveredAtom: File.Read",
+      "source: the effect flowing from this call or expression"
+     ],
+     [
+      "the incoming scope is Top (all targets); only a surrounding Top atom of the same name covers it",
+      "the effect `File.Read` flowing from this call or expression is not covered"
+     ]
+    ],
+    "label": [
+     "`File.Read` is not covered by `File.Read[\"/**\"]`",
+     "`File.Read` is not covered by `File.Read[\"/**\"]`"
+    ],
+    "message": [
+     "effect `File.Read` is not covered by one surrounding atom (unknownSource)",
+     "effect `File.Read` is not covered by one surrounding atom (unknownSource)"
+    ]
+   }
+  ],
+  "sameCodes": true
+ },
+ {
+  "file": "crates/benitoite/tests/desugar_export/range-sources/report-inputs/atomic-cover-only.bnt",
+  "exit": [
+   2,
+   2
+  ],
+  "e0519": [
+   1,
+   1
+  ],
+  "codes": [
+   [
+    "E0519"
+   ],
+   [
+    "E0519"
+   ]
+  ],
+  "pairs": [
+   {
+    "role": "effect",
+    "samePrimary": true,
+    "sameSecondarySpans": true,
+    "old": {
+     "reason": "atomicCoverOnly",
+     "required": "File.Read[\"/backup/**\"], File.Read[\"/data/**\"]",
+     "known": "File.Read[\"/**\"]",
+     "uncoveredAtom": "File.Read[\"/**\"]",
+     "definition": null,
+     "surfacePreorder": null,
+     "source": [
+      "effectFlow"
+     ],
+     "budget": [],
+     "messageReason": "atomicCoverOnly"
+    },
+    "new": {
+     "reason": "atomicCoverOnly",
+     "uncoveredAtom": "File.Read[\"/**\"]",
+     "surfacePreorder": null,
+     "budget": [],
+     "source": [
+      "effectFlow"
+     ],
+     "messageReason": "atomicCoverOnly",
+     "definition": null,
+     "required": "File.Read[\"/backup/**\"], File.Read[\"/data/**\"]",
+     "known": "File.Read[\"/**\"]"
+    },
+    "diffs": {},
+    "internalWordsInNew": [],
+    "notes": [
+     [
+      "two or more closed surrounding atoms (requiredUpperBound) have the same name, but no one atom covers the incoming scope (knownUpperBound); coverage by their union is not checked",
+      "reason: atomicCoverOnly",
+      "requiredUpperBound: File.Read[\"/backup/**\"], File.Read[\"/data/**\"]",
+      "knownUpperBound: File.Read[\"/**\"]",
+      "uncoveredAtom: File.Read[\"/**\"]",
+      "source: the effect flowing from this call or expression"
+     ],
+     [
+      "two or more closed surrounding atoms have the same name, but no one atom covers the incoming scope; coverage by their union is not checked",
+      "the effect `File.Read[\"/**\"]` flowing from this call or expression is not covered"
+     ]
+    ],
+    "label": [
+     "`File.Read[\"/**\"]` is not covered by `File.Read[\"/backup/**\"], File.Read[\"/data/**\"]`",
+     "`File.Read[\"/**\"]` is not covered by `File.Read[\"/backup/**\"], File.Read[\"/data/**\"]`"
+    ],
+    "message": [
+     "effect `File.Read[\"/**\"]` is not covered by one surrounding atom (atomicCoverOnly)",
+     "effect `File.Read[\"/**\"]` is not covered by one surrounding atom (atomicCoverOnly)"
+    ]
+   }
+  ],
+  "sameCodes": true
+ },
+ {
+  "file": "crates/benitoite/tests/desugar_export/range-sources/report-inputs/budget-exceeded.bnt",
+  "exit": [
+   2,
+   2
+  ],
+  "e0519": [
+   1,
+   1
+  ],
+  "codes": [
+   [
+    "E0519"
+   ],
+   [
+    "E0519"
+   ]
+  ],
+  "pairs": [
+   {
+    "role": "check",
+    "samePrimary": true,
+    "sameSecondarySpans": true,
+    "old": {
+     "reason": "budgetExceeded",
+     "required": "[\"/data/**\"]",
+     "known": "Top (all targets)",
+     "uncoveredAtom": null,
+     "definition": ".sample",
+     "surfacePreorder": 2053,
+     "source": [
+      "analysisBudget"
+     ],
+     "budget": [
+      {
+       "analysis": "legacy",
+       "resource": "items",
+       "scope": "body",
+       "limit": 512
+      }
+     ],
+     "messageReason": "budgetExceeded"
+    },
+    "new": {
+     "reason": "budgetExceeded",
+     "uncoveredAtom": null,
+     "surfacePreorder": 2053,
+     "budget": [
+      {
+       "analysis": "legacy",
+       "resource": "items",
+       "scope": "body",
+       "limit": 512
+      }
+     ],
+     "source": [
+      "analysisBudget"
+     ],
+     "messageReason": "budgetExceeded",
+     "definition": ".sample",
+     "required": "[\"/data/**\"]",
+     "known": "Top (all targets)"
+    },
+    "diffs": {},
+    "internalWordsInNew": [],
+    "notes": [
+     [
+      "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+      "the checkPathIn/checkRequestIn analysis of this definition exceeded the body items limit (512); provenance was forgotten while literal patterns remain readable",
+      "reason: budgetExceeded",
+      "requiredUpperBound: [\"/data/**\"]",
+      "knownUpperBound: Top (all targets)",
+      "source: the final pass of local Scope analysis remains over budget; checked-value provenance was forgotten",
+      "scope call: .sample at surface preorder 2053"
+     ],
+     [
+      "the annotated scope arguments must cover the scope that the local Scope rule selects for this call; for widening, the destination must also cover the source contract",
+      "the checkPathIn/checkRequestIn analysis of this definition exceeded the body items limit (512); provenance was forgotten while literal patterns remain readable",
+      "the scope of this value is not known here because the local Scope analysis exceeded its limit, so this call selects Top (all targets)",
+      "the annotated scope is `[\"/data/**\"]`",
+      "the scope selected for this call is Top (all targets)",
+      "the final pass of local Scope analysis remains over budget; checked-value provenance was forgotten",
+      "this call is in `sample`"
+     ]
+    ],
+    "label": [
+     "`Scope.checkPathIn` is not covered by `the annotated scope contract (requiredUpperBound)`",
+     "the annotated scope does not cover the checked scope"
+    ],
+    "message": [
+     "the scope arguments of the annotated contract for check `Scope.checkPathIn` (requiredUpperBound) do not cover the scope selected by the local Scope rule (knownUpperBound) (budgetExceeded)",
+     "the annotated scope for check `Scope.checkPathIn` does not cover the scope selected for this call (budgetExceeded)"
+    ]
+   }
+  ],
+  "sameCodes": true
+ },
+ {
+  "file": "crates/benitoite/tests/desugar_export/range-sources/report-inputs/not-covered.bnt",
+  "exit": [
+   2,
+   2
+  ],
+  "e0519": [
+   1,
+   1
+  ],
+  "codes": [
+   [
+    "E0519"
+   ],
+   [
+    "E0519"
+   ]
+  ],
+  "pairs": [
+   {
+    "role": "effect",
+    "samePrimary": true,
+    "sameSecondarySpans": true,
+    "old": {
+     "reason": "notCovered",
+     "required": "File.Read[\"/data/**\"]",
+     "known": "File.Read[\"/**\"]",
+     "uncoveredAtom": "File.Read[\"/**\"]",
+     "definition": null,
+     "surfacePreorder": null,
+     "source": [
+      "effectFlow"
+     ],
+     "budget": [],
+     "messageReason": "notCovered"
+    },
+    "new": {
+     "reason": "notCovered",
+     "uncoveredAtom": "File.Read[\"/**\"]",
+     "surfacePreorder": null,
+     "budget": [],
+     "source": [
+      "effectFlow"
+     ],
+     "messageReason": "notCovered",
+     "definition": null,
+     "required": "File.Read[\"/data/**\"]",
+     "known": "File.Read[\"/**\"]"
+    },
+    "diffs": {},
+    "internalWordsInNew": [],
+    "notes": [
+     [
+      "no one surrounding atom of the same name (requiredUpperBound) covers the incoming scope (knownUpperBound)",
+      "reason: notCovered",
+      "requiredUpperBound: File.Read[\"/data/**\"]",
+      "knownUpperBound: File.Read[\"/**\"]",
+      "uncoveredAtom: File.Read[\"/**\"]",
+      "source: the effect flowing from this call or expression"
+     ],
+     [
+      "no one surrounding atom of the same name covers the incoming scope",
+      "the effect `File.Read[\"/**\"]` flowing from this call or expression is not covered"
+     ]
+    ],
+    "label": [
+     "`File.Read[\"/**\"]` is not covered by `File.Read[\"/data/**\"]`",
+     "`File.Read[\"/**\"]` is not covered by `File.Read[\"/data/**\"]`"
+    ],
+    "message": [
+     "effect `File.Read[\"/**\"]` is not covered by one surrounding atom (notCovered)",
+     "effect `File.Read[\"/**\"]` is not covered by one surrounding atom (notCovered)"
+    ]
+   }
+  ],
+  "sameCodes": true
+ },
+ {
+  "file": "crates/benitoite/tests/desugar_export/range-sources/report-inputs/unknown-source.bnt",
+  "exit": [
+   2,
+   2
+  ],
+  "e0519": [
+   1,
+   1
+  ],
+  "codes": [
+   [
+    "E0519"
+   ],
+   [
+    "E0519"
+   ]
+  ],
+  "pairs": [
+   {
+    "role": "projection",
+    "samePrimary": true,
+    "sameSecondarySpans": true,
+    "old": {
+     "reason": "unknownSource",
+     "required": "[\"/data/a\"]",
+     "known": "Top (all targets)",
+     "uncoveredAtom": null,
+     "definition": ".sample",
+     "surfacePreorder": 0,
+     "source": [
+      "noProvenance"
+     ],
+     "budget": [],
+     "messageReason": "unknownSource"
+    },
+    "new": {
+     "reason": "unknownSource",
+     "uncoveredAtom": null,
+     "surfacePreorder": 0,
+     "budget": [],
+     "source": [
+      "noProvenance"
+     ],
+     "messageReason": "unknownSource",
+     "definition": ".sample",
+     "required": "[\"/data/a\"]",
+     "known": "Top (all targets)"
+    },
+    "diffs": {},
+    "internalWordsInNew": [],
+    "notes": [
+     [
+      "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+      "reason: unknownSource",
+      "requiredUpperBound: [\"/data/a\"]",
+      "knownUpperBound: Top (all targets)",
+      "source: no local provenance for the same successful checked value at this call",
+      "scope call: .sample at surface preorder 0"
+     ],
+     [
+      "the annotated scope arguments must cover the scope that the local Scope rule selects for this call; for widening, the destination must also cover the source contract",
+      "the scope of this value is not known here, so this call selects Top (all targets)",
+      "the annotated scope is `[\"/data/a\"]`",
+      "the scope selected for this call is Top (all targets)",
+      "no local provenance for the same successful checked value at this call",
+      "this call is in `sample`"
+     ]
+    ],
+    "label": [
+     "`Scope.pathInValue` is not covered by `the annotated scope contract (requiredUpperBound)`",
+     "the annotated scope does not cover the checked scope"
+    ],
+    "message": [
+     "the scope arguments of the annotated contract for projection `Scope.pathInValue` (requiredUpperBound) do not cover the scope selected by the local Scope rule (knownUpperBound) (unknownSource)",
+     "the annotated scope for projection `Scope.pathInValue` does not cover the scope selected for this call (unknownSource)"
+    ]
+   }
+  ],
+  "sameCodes": true
+ },
+ {
+  "file": "probes/at-budget.bnt",
+  "exit": [
+   2,
+   2
+  ],
+  "e0519": [
+   1,
+   1
+  ],
+  "codes": [
+   [
+    "E0519"
+   ],
+   [
+    "E0519"
+   ]
+  ],
+  "pairs": [
+   {
+    "role": "projection",
+    "samePrimary": true,
+    "sameSecondarySpans": true,
+    "old": {
+     "reason": "budgetExceeded",
+     "required": "[\"{root}/a\"]",
+     "known": "Top (all targets)",
+     "uncoveredAtom": null,
+     "definition": ".sample",
+     "surfacePreorder": 20614,
+     "source": [
+      "analysisBudget"
+     ],
+     "budget": [
+      {
+       "analysis": "at",
+       "resource": "operations",
+       "scope": "body",
+       "limit": 16384
+      }
+     ],
+     "messageReason": "budgetExceeded"
+    },
+    "new": {
+     "reason": "budgetExceeded",
+     "uncoveredAtom": null,
+     "surfacePreorder": 20614,
+     "budget": [
+      {
+       "analysis": "at",
+       "resource": "operations",
+       "scope": "body",
+       "limit": 16384
+      }
+     ],
+     "source": [
+      "analysisBudget"
+     ],
+     "messageReason": "budgetExceeded",
+     "definition": ".sample",
+     "required": "[\"{root}/a\"]",
+     "known": "Top (all targets)"
+    },
+    "diffs": {},
+    "internalWordsInNew": [],
+    "notes": [
+     [
+      "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+      "the At analysis of this definition exceeded the body operations limit (16,384); provenance of At success values was forgotten",
+      "reason: budgetExceeded",
+      "requiredUpperBound: [\"{root}/a\"]",
+      "knownUpperBound: Top (all targets)",
+      "source: the final pass of local Scope analysis remains over budget; checked-value provenance was forgotten",
+      "scope call: .sample at surface preorder 20614"
+     ],
+     [
+      "the annotated scope arguments must cover the scope that the local Scope rule selects for this call; for widening, the destination must also cover the source contract",
+      "the At analysis of this definition exceeded the body operations limit (16,384); provenance of At success values was forgotten",
+      "the scope of this value is not known here because the local Scope analysis exceeded its limit, so this call selects Top (all targets)",
+      "the annotated scope is `[\"{root}/a\"]`",
+      "the scope selected for this call is Top (all targets)",
+      "the final pass of local Scope analysis remains over budget; checked-value provenance was forgotten",
+      "this call is in `sample`"
+     ]
+    ],
+    "label": [
+     "`Scope.pathInValue` is not covered by `the annotated scope contract (requiredUpperBound)`",
+     "the annotated scope does not cover the checked scope"
+    ],
+    "message": [
+     "the scope arguments of the annotated contract for projection `Scope.pathInValue` (requiredUpperBound) do not cover the scope selected by the local Scope rule (knownUpperBound) (budgetExceeded)",
+     "the annotated scope for projection `Scope.pathInValue` does not cover the scope selected for this call (budgetExceeded)"
+    ]
+   }
+  ],
+  "sameCodes": true
+ },
+ {
+  "file": "probes/at-captured.bnt",
+  "exit": [
+   2,
+   2
+  ],
+  "e0519": [
+   1,
+   1
+  ],
+  "codes": [
+   [
+    "E0519"
+   ],
+   [
+    "E0519"
+   ]
+  ],
+  "pairs": [
+   {
+    "role": "projection",
+    "samePrimary": true,
+    "sameSecondarySpans": true,
+    "old": {
+     "reason": "unknownSource",
+     "required": "[\"{root}/a\"]",
+     "known": "Top (all targets)",
+     "uncoveredAtom": null,
+     "definition": ".sample",
+     "surfacePreorder": 13,
+     "source": [
+      "noProvenance"
+     ],
+     "budget": [],
+     "messageReason": "unknownSource"
+    },
+    "new": {
+     "reason": "unknownSource",
+     "uncoveredAtom": null,
+     "surfacePreorder": 13,
+     "budget": [],
+     "source": [
+      "noProvenance"
+     ],
+     "messageReason": "unknownSource",
+     "definition": ".sample",
+     "required": "[\"{root}/a\"]",
+     "known": "Top (all targets)"
+    },
+    "diffs": {},
+    "internalWordsInNew": [],
+    "notes": [
+     [
+      "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+      "reason: unknownSource",
+      "requiredUpperBound: [\"{root}/a\"]",
+      "knownUpperBound: Top (all targets)",
+      "source: no local provenance for the same successful checked value at this call",
+      "scope call: .sample at surface preorder 13"
+     ],
+     [
+      "the annotated scope arguments must cover the scope that the local Scope rule selects for this call; for widening, the destination must also cover the source contract",
+      "the scope of this value is not known here, so this call selects Top (all targets)",
+      "the annotated scope is `[\"{root}/a\"]`",
+      "the scope selected for this call is Top (all targets)",
+      "no local provenance for the same successful checked value at this call",
+      "this call is in `sample`"
+     ]
+    ],
+    "label": [
+     "`Scope.pathInValue` is not covered by `the annotated scope contract (requiredUpperBound)`",
+     "the annotated scope does not cover the checked scope"
+    ],
+    "message": [
+     "the scope arguments of the annotated contract for projection `Scope.pathInValue` (requiredUpperBound) do not cover the scope selected by the local Scope rule (knownUpperBound) (unknownSource)",
+     "the annotated scope for projection `Scope.pathInValue` does not cover the scope selected for this call (unknownSource)"
+    ]
+   }
+  ],
+  "sameCodes": true
+ },
+ {
+  "file": "probes/at-check-not-covered.bnt",
+  "exit": [
+   2,
+   2
+  ],
+  "e0519": [
+   0,
+   0
+  ],
+  "codes": [
+   [
+    "E0401"
+   ],
+   [
+    "E0401"
+   ]
+  ],
+  "pairs": [],
+  "sameCodes": true
+ },
+ {
+  "file": "probes/check-not-covered.bnt",
+  "exit": [
+   2,
+   2
+  ],
+  "e0519": [
+   1,
+   1
+  ],
+  "codes": [
+   [
+    "E0519"
+   ],
+   [
+    "E0519"
+   ]
+  ],
+  "pairs": [
+   {
+    "role": "check",
+    "samePrimary": true,
+    "sameSecondarySpans": true,
+    "old": {
+     "reason": "notCovered",
+     "required": "[\"/data/a\"]",
+     "known": "[\"/data/**\"]",
+     "uncoveredAtom": null,
+     "definition": ".sample",
+     "surfacePreorder": 1,
+     "source": [
+      "literalConditions"
+     ],
+     "budget": [],
+     "messageReason": "notCovered"
+    },
+    "new": {
+     "reason": "notCovered",
+     "uncoveredAtom": null,
+     "surfacePreorder": 1,
+     "budget": [],
+     "source": [
+      "literalConditions"
+     ],
+     "messageReason": "notCovered",
+     "definition": ".sample",
+     "required": "[\"/data/a\"]",
+     "known": "[\"/data/**\"]"
+    },
+    "diffs": {},
+    "internalWordsInNew": [],
+    "notes": [
+     [
+      "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+      "reason: notCovered",
+      "requiredUpperBound: [\"/data/a\"]",
+      "knownUpperBound: [\"/data/**\"]",
+      "source: literal check conditions",
+      "scope call: .sample at surface preorder 1"
+     ],
+     [
+      "the annotated scope arguments must cover the scope that the local Scope rule selects for this call; for widening, the destination must also cover the source contract",
+      "the annotated scope does not cover the scope selected for this call",
+      "the annotated scope is `[\"/data/a\"]`",
+      "the scope selected for this call is `[\"/data/**\"]`",
+      "the selected scope comes from literal check conditions",
+      "this call is in `sample`"
+     ]
+    ],
+    "label": [
+     "`Scope.checkPathIn` is not covered by `the annotated scope contract (requiredUpperBound)`",
+     "the annotated scope does not cover the checked scope"
+    ],
+    "message": [
+     "the scope arguments of the annotated contract for check `Scope.checkPathIn` (requiredUpperBound) do not cover the scope selected by the local Scope rule (knownUpperBound) (notCovered)",
+     "the annotated scope for check `Scope.checkPathIn` does not cover the scope selected for this call (notCovered)"
+    ]
+   }
+  ],
+  "sameCodes": true
+ },
+ {
+  "file": "probes/effect-shrink.bnt",
+  "exit": [
+   2,
+   2
+  ],
+  "e0519": [
+   1,
+   1
+  ],
+  "codes": [
+   [
+    "E0519"
+   ],
+   [
+    "E0519"
+   ]
+  ],
+  "pairs": [
+   {
+    "role": "effect",
+    "samePrimary": true,
+    "sameSecondarySpans": true,
+    "old": {
+     "reason": "notCovered",
+     "required": "File.Read[\"/data/input\"]",
+     "known": "File.Read[\"/data/**\"]",
+     "uncoveredAtom": "File.Read[\"/data/**\"]",
+     "definition": null,
+     "surfacePreorder": null,
+     "source": [
+      "effectFlow"
+     ],
+     "budget": [],
+     "messageReason": "notCovered"
+    },
+    "new": {
+     "reason": "notCovered",
+     "uncoveredAtom": "File.Read[\"/data/**\"]",
+     "surfacePreorder": null,
+     "budget": [],
+     "source": [
+      "effectFlow"
+     ],
+     "messageReason": "notCovered",
+     "definition": null,
+     "required": "File.Read[\"/data/input\"]",
+     "known": "File.Read[\"/data/**\"]"
+    },
+    "diffs": {},
+    "internalWordsInNew": [],
+    "notes": [
+     [
+      "no one surrounding atom of the same name (requiredUpperBound) covers the incoming scope (knownUpperBound)",
+      "reason: notCovered",
+      "requiredUpperBound: File.Read[\"/data/input\"]",
+      "knownUpperBound: File.Read[\"/data/**\"]",
+      "uncoveredAtom: File.Read[\"/data/**\"]",
+      "source: the effect flowing from this call or expression"
+     ],
+     [
+      "no one surrounding atom of the same name covers the incoming scope",
+      "required by the effects of the function type, which must cover `File.Read[\"/data/**\"]`",
+      "the effect `File.Read[\"/data/**\"]` flowing from this call or expression is not covered"
+     ]
+    ],
+    "label": [
+     "`File.Read[\"/data/**\"]` is not covered by `File.Read[\"/data/input\"]`",
+     "`File.Read[\"/data/**\"]` is not covered by `File.Read[\"/data/input\"]`"
+    ],
+    "message": [
+     "effect `File.Read[\"/data/**\"]` is not covered by one surrounding atom (notCovered)",
+     "effect `File.Read[\"/data/**\"]` is not covered by one surrounding atom (notCovered)"
+    ]
+   }
+  ],
+  "sameCodes": true
+ },
+ {
+  "file": "probes/endpoint-effect.bnt",
+  "exit": [
+   2,
+   2
+  ],
+  "e0519": [
+   1,
+   1
+  ],
+  "codes": [
+   [
+    "E0519"
+   ],
+   [
+    "E0519"
+   ]
+  ],
+  "pairs": [
+   {
+    "role": "effect",
+    "samePrimary": true,
+    "sameSecondarySpans": true,
+    "old": {
+     "reason": "unknownSource",
+     "required": "Http.Connect[\"a.example\", 0..4], Http.Connect[\"a.example\", 5..9]",
+     "known": "Http.Connect",
+     "uncoveredAtom": "Http.Connect",
+     "definition": null,
+     "surfacePreorder": null,
+     "source": [
+      "effectFlow"
+     ],
+     "budget": [],
+     "messageReason": "unknownSource"
+    },
+    "new": {
+     "reason": "unknownSource",
+     "uncoveredAtom": "Http.Connect",
+     "surfacePreorder": null,
+     "budget": [],
+     "source": [
+      "effectFlow"
+     ],
+     "messageReason": "unknownSource",
+     "definition": null,
+     "required": "Http.Connect[\"a.example\", 0..4], Http.Connect[\"a.example\", 5..9]",
+     "known": "Http.Connect"
+    },
+    "diffs": {},
+    "internalWordsInNew": [],
+    "notes": [
+     [
+      "the incoming scope (knownUpperBound) is Top (all targets); only a surrounding Top atom of the same name in requiredUpperBound covers it",
+      "reason: unknownSource",
+      "requiredUpperBound: Http.Connect[\"a.example\", 0..4], Http.Connect[\"a.example\", 5..9]",
+      "knownUpperBound: Http.Connect",
+      "uncoveredAtom: Http.Connect",
+      "source: the effect flowing from this call or expression"
+     ],
+     [
+      "the incoming scope is Top (all targets); only a surrounding Top atom of the same name covers it",
+      "the effect `Http.Connect` flowing from this call or expression is not covered"
+     ]
+    ],
+    "label": [
+     "`Http.Connect` is not covered by `Http.Connect[\"a.example\", 0..4], Http.Connect[\"a.example\", 5..9]`",
+     "`Http.Connect` is not covered by `Http.Connect[\"a.example\", 0..4], Http.Connect[\"a.example\", 5..9]`"
+    ],
+    "message": [
+     "effect `Http.Connect` is not covered by one surrounding atom (unknownSource)",
+     "effect `Http.Connect` is not covered by one surrounding atom (unknownSource)"
+    ]
+   }
+  ],
+  "sameCodes": true
+ },
+ {
+  "file": "probes/impl-only.bnt",
+  "exit": [
+   2,
+   2
+  ],
+  "e0519": [
+   1,
+   1
+  ],
+  "codes": [
+   [
+    "E0519"
+   ],
+   [
+    "E0519"
+   ]
+  ],
+  "pairs": [
+   {
+    "role": "projection",
+    "samePrimary": true,
+    "sameSecondarySpans": true,
+    "old": {
+     "reason": "unknownSource",
+     "required": "[\"/data/**\"]",
+     "known": "Top (all targets)",
+     "uncoveredAtom": null,
+     "definition": "%impl:1:0:project",
+     "surfacePreorder": 1,
+     "source": [
+      "noProvenance"
+     ],
+     "budget": [],
+     "messageReason": "unknownSource"
+    },
+    "new": {
+     "reason": "unknownSource",
+     "uncoveredAtom": null,
+     "surfacePreorder": 1,
+     "budget": [],
+     "source": [
+      "noProvenance"
+     ],
+     "messageReason": "unknownSource",
+     "definition": "%impl:1:0:project",
+     "required": "[\"/data/**\"]",
+     "known": "Top (all targets)"
+    },
+    "diffs": {},
+    "internalWordsInNew": [],
+    "notes": [
+     [
+      "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+      "reason: unknownSource",
+      "requiredUpperBound: [\"/data/**\"]",
+      "knownUpperBound: Top (all targets)",
+      "source: no local provenance for the same successful checked value at this call",
+      "scope call: %impl:1:0:project at surface preorder 1"
+     ],
+     [
+      "the annotated scope arguments must cover the scope that the local Scope rule selects for this call; for widening, the destination must also cover the source contract",
+      "the scope of this value is not known here, so this call selects Top (all targets)",
+      "the annotated scope is `[\"/data/**\"]`",
+      "the scope selected for this call is Top (all targets)",
+      "no local provenance for the same successful checked value at this call",
+      "this call is in the method `project` of an implement block"
+     ]
+    ],
+    "label": [
+     "`Scope.pathInValue` is not covered by `the annotated scope contract (requiredUpperBound)`",
+     "the annotated scope does not cover the checked scope"
+    ],
+    "message": [
+     "the scope arguments of the annotated contract for projection `Scope.pathInValue` (requiredUpperBound) do not cover the scope selected by the local Scope rule (knownUpperBound) (unknownSource)",
+     "the annotated scope for projection `Scope.pathInValue` does not cover the scope selected for this call (unknownSource)"
+    ]
+   }
+  ],
+  "sameCodes": true
+ },
+ {
+  "file": "probes/impl-ordinary.bnt",
+  "exit": [
+   2,
+   2
+  ],
+  "e0519": [
+   1,
+   1
+  ],
+  "codes": [
+   [
+    "E0519"
+   ],
+   [
+    "E0519"
+   ]
+  ],
+  "pairs": [
+   {
+    "role": "projection",
+    "samePrimary": true,
+    "sameSecondarySpans": true,
+    "old": {
+     "reason": "unknownSource",
+     "required": "[\"/data/**\"]",
+     "known": "Top (all targets)",
+     "uncoveredAtom": null,
+     "definition": ".ordinary",
+     "surfacePreorder": 1,
+     "source": [
+      "noProvenance"
+     ],
+     "budget": [],
+     "messageReason": "unknownSource"
+    },
+    "new": {
+     "reason": "unknownSource",
+     "uncoveredAtom": null,
+     "surfacePreorder": 1,
+     "budget": [],
+     "source": [
+      "noProvenance"
+     ],
+     "messageReason": "unknownSource",
+     "definition": ".ordinary",
+     "required": "[\"/data/**\"]",
+     "known": "Top (all targets)"
+    },
+    "diffs": {},
+    "internalWordsInNew": [],
+    "notes": [
+     [
+      "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+      "reason: unknownSource",
+      "requiredUpperBound: [\"/data/**\"]",
+      "knownUpperBound: Top (all targets)",
+      "source: no local provenance for the same successful checked value at this call",
+      "scope call: .ordinary at surface preorder 1"
+     ],
+     [
+      "the annotated scope arguments must cover the scope that the local Scope rule selects for this call; for widening, the destination must also cover the source contract",
+      "the scope of this value is not known here, so this call selects Top (all targets)",
+      "the annotated scope is `[\"/data/**\"]`",
+      "the scope selected for this call is Top (all targets)",
+      "no local provenance for the same successful checked value at this call",
+      "this call is in `ordinary`"
+     ]
+    ],
+    "label": [
+     "`Scope.pathInValue` is not covered by `the annotated scope contract (requiredUpperBound)`",
+     "the annotated scope does not cover the checked scope"
+    ],
+    "message": [
+     "the scope arguments of the annotated contract for projection `Scope.pathInValue` (requiredUpperBound) do not cover the scope selected by the local Scope rule (knownUpperBound) (unknownSource)",
+     "the annotated scope for projection `Scope.pathInValue` does not cover the scope selected for this call (unknownSource)"
+    ]
+   }
+  ],
+  "sameCodes": true
+ },
+ {
+  "file": "probes/known-source.bnt",
+  "exit": [
+   2,
+   2
+  ],
+  "e0519": [
+   1,
+   1
+  ],
+  "codes": [
+   [
+    "E0519"
+   ],
+   [
+    "E0519"
+   ]
+  ],
+  "pairs": [
+   {
+    "role": "widen",
+    "samePrimary": true,
+    "sameSecondarySpans": true,
+    "old": {
+     "reason": "notCovered",
+     "required": "source [\"/data/**\"]; destination [\"/data/a\"]",
+     "known": "[\"/data/**\"]",
+     "uncoveredAtom": null,
+     "definition": ".sample",
+     "surfacePreorder": 6,
+     "source": [
+      "successfulCheck"
+     ],
+     "budget": [],
+     "messageReason": "notCovered"
+    },
+    "new": {
+     "reason": "notCovered",
+     "uncoveredAtom": null,
+     "surfacePreorder": 6,
+     "budget": [],
+     "source": [
+      "successfulCheck"
+     ],
+     "messageReason": "notCovered",
+     "definition": ".sample",
+     "required": "source [\"/data/**\"]; destination [\"/data/a\"]",
+     "known": "[\"/data/**\"]"
+    },
+    "diffs": {},
+    "internalWordsInNew": [],
+    "notes": [
+     [
+      "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+      "reason: notCovered",
+      "requiredUpperBound: source [\"/data/**\"]; destination [\"/data/a\"]",
+      "knownUpperBound: [\"/data/**\"]",
+      "source: successful check in .sample at surface preorder 0",
+      "scope call: .sample at surface preorder 6"
+     ],
+     [
+      "the annotated scope arguments must cover the scope that the local Scope rule selects for this call; for widening, the destination must also cover the source contract",
+      "the annotated scope does not cover the scope selected for this call",
+      "the annotated scope is `[\"/data/**\"]` for the source and `[\"/data/a\"]` for the destination",
+      "the scope selected for this call is `[\"/data/**\"]`",
+      "the checked value comes from a successful check in `sample`",
+      "this call is in `sample`"
+     ]
+    ],
+    "label": [
+     "`Scope.widenPathIn` is not covered by `the annotated scope contract (requiredUpperBound)`",
+     "the annotated scope does not cover the checked scope"
+    ],
+    "message": [
+     "the scope arguments of the annotated contract for widening `Scope.widenPathIn` (requiredUpperBound) do not satisfy scope coverage for the locally selected source (knownUpperBound) and the destination (notCovered)",
+     "the annotated scopes for widening `Scope.widenPathIn` do not satisfy scope coverage for the scope selected for the source and the destination (notCovered)"
+    ]
+   }
+  ],
+  "sameCodes": true
+ },
+ {
+  "file": "probes/local-budget.bnt",
+  "exit": [
+   2,
+   2
+  ],
+  "e0519": [
+   1,
+   1
+  ],
+  "codes": [
+   [
+    "E0519"
+   ],
+   [
+    "E0519"
+   ]
+  ],
+  "pairs": [
+   {
+    "role": "check",
+    "samePrimary": true,
+    "sameSecondarySpans": true,
+    "old": {
+     "reason": "budgetExceeded",
+     "required": "[\"/data/**\"]",
+     "known": "Top (all targets)",
+     "uncoveredAtom": null,
+     "definition": ".sample",
+     "surfacePreorder": 2053,
+     "source": [
+      "analysisBudget"
+     ],
+     "budget": [
+      {
+       "analysis": "legacy",
+       "resource": "items",
+       "scope": "body",
+       "limit": 512
+      }
+     ],
+     "messageReason": "budgetExceeded"
+    },
+    "new": {
+     "reason": "budgetExceeded",
+     "uncoveredAtom": null,
+     "surfacePreorder": 2053,
+     "budget": [
+      {
+       "analysis": "legacy",
+       "resource": "items",
+       "scope": "body",
+       "limit": 512
+      }
+     ],
+     "source": [
+      "analysisBudget"
+     ],
+     "messageReason": "budgetExceeded",
+     "definition": ".sample",
+     "required": "[\"/data/**\"]",
+     "known": "Top (all targets)"
+    },
+    "diffs": {},
+    "internalWordsInNew": [],
+    "notes": [
+     [
+      "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+      "the checkPathIn/checkRequestIn analysis of this definition exceeded the body items limit (512); provenance was forgotten while literal patterns remain readable",
+      "reason: budgetExceeded",
+      "requiredUpperBound: [\"/data/**\"]",
+      "knownUpperBound: Top (all targets)",
+      "source: the final pass of local Scope analysis remains over budget; checked-value provenance was forgotten",
+      "scope call: .sample at surface preorder 2053"
+     ],
+     [
+      "the annotated scope arguments must cover the scope that the local Scope rule selects for this call; for widening, the destination must also cover the source contract",
+      "the checkPathIn/checkRequestIn analysis of this definition exceeded the body items limit (512); provenance was forgotten while literal patterns remain readable",
+      "the scope of this value is not known here because the local Scope analysis exceeded its limit, so this call selects Top (all targets)",
+      "the annotated scope is `[\"/data/**\"]`",
+      "the scope selected for this call is Top (all targets)",
+      "the final pass of local Scope analysis remains over budget; checked-value provenance was forgotten",
+      "this call is in `sample`"
+     ]
+    ],
+    "label": [
+     "`Scope.checkPathIn` is not covered by `the annotated scope contract (requiredUpperBound)`",
+     "the annotated scope does not cover the checked scope"
+    ],
+    "message": [
+     "the scope arguments of the annotated contract for check `Scope.checkPathIn` (requiredUpperBound) do not cover the scope selected by the local Scope rule (knownUpperBound) (budgetExceeded)",
+     "the annotated scope for check `Scope.checkPathIn` does not cover the scope selected for this call (budgetExceeded)"
+    ]
+   }
+  ],
+  "sameCodes": true
+ },
+ {
+  "file": "probes/numbering-unavailable.bnt",
+  "exit": [
+   2,
+   2
+  ],
+  "e0519": [
+   1,
+   1
+  ],
+  "codes": [
+   [
+    "E0519"
+   ],
+   [
+    "E0519"
+   ]
+  ],
+  "pairs": [
+   {
+    "role": "check",
+    "samePrimary": true,
+    "sameSecondarySpans": true,
+    "old": {
+     "reason": "budgetExceeded",
+     "required": "[\"/data/**\"]",
+     "known": "Top (all targets)",
+     "uncoveredAtom": null,
+     "definition": ".sample",
+     "surfacePreorder": null,
+     "source": [
+      "numberingStopped"
+     ],
+     "budget": [
+      {
+       "analysis": "numbering",
+       "resource": "events",
+       "scope": "whole",
+       "limit": 200000
+      }
+     ],
+     "messageReason": "budgetExceeded"
+    },
+    "new": {
+     "reason": "budgetExceeded",
+     "uncoveredAtom": null,
+     "surfacePreorder": null,
+     "budget": [
+      {
+       "analysis": "numbering",
+       "resource": "events",
+       "scope": "whole",
+       "limit": 200000
+      }
+     ],
+     "source": [
+      "numberingStopped"
+     ],
+     "messageReason": "budgetExceeded",
+     "definition": ".sample",
+     "required": "[\"/data/**\"]",
+     "known": "Top (all targets)"
+    },
+    "diffs": {},
+    "internalWordsInNew": [],
+    "notes": [
+     [
+      "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+      "Scope numbering for this definition exceeded the limit of 200000 events; all Scope rules in this definition require Top",
+      "reason: budgetExceeded",
+      "requiredUpperBound: [\"/data/**\"]",
+      "knownUpperBound: Top (all targets)",
+      "source: numbering stopped; every Scope rule in this definition requires Top",
+      "scope call: .sample; budget exceeded; surface preorder unavailable"
+     ],
+     [
+      "the annotated scope arguments must cover the scope that the local Scope rule selects for this call; for widening, the destination must also cover the source contract",
+      "Scope numbering for this definition exceeded the limit of 200000 events; all Scope rules in this definition require Top",
+      "the scope of this value is not known here because Scope numbering stopped, so this call selects Top (all targets)",
+      "the annotated scope is `[\"/data/**\"]`",
+      "the scope selected for this call is Top (all targets)",
+      "numbering stopped; every Scope rule in this definition requires Top",
+      "this call is in `sample`"
+     ]
+    ],
+    "label": [
+     "`Scope.checkPathIn` is not covered by `the annotated scope contract (requiredUpperBound)`",
+     "the annotated scope does not cover the checked scope"
+    ],
+    "message": [
+     "the scope arguments of the annotated contract for check `Scope.checkPathIn` (requiredUpperBound) do not cover the scope selected by the local Scope rule (knownUpperBound) (budgetExceeded)",
+     "the annotated scope for check `Scope.checkPathIn` does not cover the scope selected for this call (budgetExceeded)"
+    ]
+   }
+  ],
+  "sameCodes": true
+ },
+ {
+  "file": "probes/numbering.bnt",
+  "exit": [
+   2,
+   2
+  ],
+  "e0519": [
+   1,
+   1
+  ],
+  "codes": [
+   [
+    "E0519"
+   ],
+   [
+    "E0519"
+   ]
+  ],
+  "pairs": [
+   {
+    "role": "check",
+    "samePrimary": true,
+    "sameSecondarySpans": true,
+    "old": {
+     "reason": "budgetExceeded",
+     "required": "[\"/data/**\"]",
+     "known": "Top (all targets)",
+     "uncoveredAtom": null,
+     "definition": ".sample",
+     "surfacePreorder": null,
+     "source": [
+      "numberingStopped"
+     ],
+     "budget": [
+      {
+       "analysis": "numbering",
+       "resource": "events",
+       "scope": "whole",
+       "limit": 200000
+      }
+     ],
+     "messageReason": "budgetExceeded"
+    },
+    "new": {
+     "reason": "budgetExceeded",
+     "uncoveredAtom": null,
+     "surfacePreorder": null,
+     "budget": [
+      {
+       "analysis": "numbering",
+       "resource": "events",
+       "scope": "whole",
+       "limit": 200000
+      }
+     ],
+     "source": [
+      "numberingStopped"
+     ],
+     "messageReason": "budgetExceeded",
+     "definition": ".sample",
+     "required": "[\"/data/**\"]",
+     "known": "Top (all targets)"
+    },
+    "diffs": {},
+    "internalWordsInNew": [],
+    "notes": [
+     [
+      "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+      "Scope numbering for this definition exceeded the limit of 200000 events; all Scope rules in this definition require Top",
+      "reason: budgetExceeded",
+      "requiredUpperBound: [\"/data/**\"]",
+      "knownUpperBound: Top (all targets)",
+      "source: numbering stopped; every Scope rule in this definition requires Top",
+      "scope call: .sample; budget exceeded; surface preorder unavailable"
+     ],
+     [
+      "the annotated scope arguments must cover the scope that the local Scope rule selects for this call; for widening, the destination must also cover the source contract",
+      "Scope numbering for this definition exceeded the limit of 200000 events; all Scope rules in this definition require Top",
+      "the scope of this value is not known here because Scope numbering stopped, so this call selects Top (all targets)",
+      "the annotated scope is `[\"/data/**\"]`",
+      "the scope selected for this call is Top (all targets)",
+      "numbering stopped; every Scope rule in this definition requires Top",
+      "this call is in `sample`"
+     ]
+    ],
+    "label": [
+     "`Scope.checkPathIn` is not covered by `the annotated scope contract (requiredUpperBound)`",
+     "the annotated scope does not cover the checked scope"
+    ],
+    "message": [
+     "the scope arguments of the annotated contract for check `Scope.checkPathIn` (requiredUpperBound) do not cover the scope selected by the local Scope rule (knownUpperBound) (budgetExceeded)",
+     "the annotated scope for check `Scope.checkPathIn` does not cover the scope selected for this call (budgetExceeded)"
+    ]
+   }
+  ],
+  "sameCodes": true
+ },
+ {
+  "file": "probes/one-atom.bnt",
+  "exit": [
+   2,
+   2
+  ],
+  "e0519": [
+   1,
+   1
+  ],
+  "codes": [
+   [
+    "E0519"
+   ],
+   [
+    "E0519"
+   ]
+  ],
+  "pairs": [
+   {
+    "role": "effect",
+    "samePrimary": true,
+    "sameSecondarySpans": true,
+    "old": {
+     "reason": "notCovered",
+     "required": "File.Read[\"/data/**\"]",
+     "known": "File.Read[\"/**\"]",
+     "uncoveredAtom": "File.Read[\"/**\"]",
+     "definition": null,
+     "surfacePreorder": null,
+     "source": [
+      "effectFlow"
+     ],
+     "budget": [],
+     "messageReason": "notCovered"
+    },
+    "new": {
+     "reason": "notCovered",
+     "uncoveredAtom": "File.Read[\"/**\"]",
+     "surfacePreorder": null,
+     "budget": [],
+     "source": [
+      "effectFlow"
+     ],
+     "messageReason": "notCovered",
+     "definition": null,
+     "required": "File.Read[\"/data/**\"]",
+     "known": "File.Read[\"/**\"]"
+    },
+    "diffs": {},
+    "internalWordsInNew": [],
+    "notes": [
+     [
+      "no one surrounding atom of the same name (requiredUpperBound) covers the incoming scope (knownUpperBound)",
+      "reason: notCovered",
+      "requiredUpperBound: File.Read[\"/data/**\"]",
+      "knownUpperBound: File.Read[\"/**\"]",
+      "uncoveredAtom: File.Read[\"/**\"]",
+      "source: the effect flowing from this call or expression"
+     ],
+     [
+      "no one surrounding atom of the same name covers the incoming scope",
+      "the effect `File.Read[\"/**\"]` flowing from this call or expression is not covered"
+     ]
+    ],
+    "label": [
+     "`File.Read[\"/**\"]` is not covered by `File.Read[\"/data/**\"]`",
+     "`File.Read[\"/**\"]` is not covered by `File.Read[\"/data/**\"]`"
+    ],
+    "message": [
+     "effect `File.Read[\"/**\"]` is not covered by one surrounding atom (notCovered)",
+     "effect `File.Read[\"/**\"]` is not covered by one surrounding atom (notCovered)"
+    ]
+   }
+  ],
+  "sameCodes": true
+ },
+ {
+  "file": "probes/ranges-effect.bnt",
+  "exit": [
+   2,
+   2
+  ],
+  "e0519": [
+   1,
+   1
+  ],
+  "codes": [
+   [
+    "E0519"
+   ],
+   [
+    "E0519"
+   ]
+  ],
+  "pairs": [
+   {
+    "role": "admission",
+    "samePrimary": true,
+    "sameSecondarySpans": true,
+    "old": {
+     "reason": null,
+     "required": null,
+     "known": null,
+     "uncoveredAtom": null,
+     "definition": null,
+     "surfacePreorder": null,
+     "source": null,
+     "budget": [],
+     "messageReason": "notCovered"
+    },
+    "new": {
+     "reason": "notCovered",
+     "uncoveredAtom": null,
+     "surfacePreorder": null,
+     "budget": [],
+     "source": null,
+     "messageReason": "notCovered",
+     "definition": null,
+     "required": null,
+     "known": null
+    },
+    "diffs": {},
+    "internalWordsInNew": [],
+    "notes": [
+     [
+      "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract"
+     ],
+     [
+      "the annotated scope arguments must cover the scope that the local Scope rule selects for this call; for widening, the destination must also cover the source contract"
+     ]
+    ],
+    "label": [
+     "`readTextIn` is not covered by `the annotated scope contract (requiredUpperBound)`",
+     "the annotated scope does not cover the checked scope"
+    ],
+    "message": [
+     "effect `readTextIn` is not covered by one surrounding atom (notCovered)",
+     "effect `readTextIn` is not covered by one surrounding atom (notCovered)"
+    ]
+   }
+  ],
+  "sameCodes": true
+ },
+ {
+  "file": "probes/request-check.bnt",
+  "exit": [
+   2,
+   2
+  ],
+  "e0519": [
+   0,
+   0
+  ],
+  "codes": [
+   [
+    "E0451",
+    "E0451"
+   ],
+   [
+    "E0451",
+    "E0451"
+   ]
+  ],
+  "pairs": [],
+  "sameCodes": true
+ },
+ {
+  "file": "probes/request-widen.bnt",
+  "exit": [
+   2,
+   2
+  ],
+  "e0519": [
+   1,
+   1
+  ],
+  "codes": [
+   [
+    "E0519"
+   ],
+   [
+    "E0519"
+   ]
+  ],
+  "pairs": [
+   {
+    "role": "widen",
+    "samePrimary": true,
+    "sameSecondarySpans": true,
+    "old": {
+     "reason": "unknownSource",
+     "required": "source [\"api.example.com\", 443]; destination [\"a.example.com\", 443]",
+     "known": "Top (all targets)",
+     "uncoveredAtom": null,
+     "definition": ".sample",
+     "surfacePreorder": 0,
+     "source": [
+      "noProvenance"
+     ],
+     "budget": [],
+     "messageReason": "unknownSource"
+    },
+    "new": {
+     "reason": "unknownSource",
+     "uncoveredAtom": null,
+     "surfacePreorder": 0,
+     "budget": [],
+     "source": [
+      "noProvenance"
+     ],
+     "messageReason": "unknownSource",
+     "definition": ".sample",
+     "required": "source [\"api.example.com\", 443]; destination [\"a.example.com\", 443]",
+     "known": "Top (all targets)"
+    },
+    "diffs": {},
+    "internalWordsInNew": [],
+    "notes": [
+     [
+      "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+      "reason: unknownSource",
+      "requiredUpperBound: source [\"api.example.com\", 443]; destination [\"a.example.com\", 443]",
+      "knownUpperBound: Top (all targets)",
+      "source: no local provenance for the same successful checked value at this call",
+      "scope call: .sample at surface preorder 0"
+     ],
+     [
+      "the annotated scope arguments must cover the scope that the local Scope rule selects for this call; for widening, the destination must also cover the source contract",
+      "the scope of this value is not known here, so this call selects Top (all targets)",
+      "the annotated scope is `[\"api.example.com\", 443]` for the source and `[\"a.example.com\", 443]` for the destination",
+      "the scope selected for this call is Top (all targets)",
+      "no local provenance for the same successful checked value at this call",
+      "this call is in `sample`"
+     ]
+    ],
+    "label": [
+     "`Http.widenRequestIn` is not covered by `the annotated scope contract (requiredUpperBound)`",
+     "the annotated scope does not cover the checked scope"
+    ],
+    "message": [
+     "the scope arguments of the annotated contract for widening `Http.widenRequestIn` (requiredUpperBound) do not satisfy scope coverage for the locally selected source (knownUpperBound) and the destination (unknownSource)",
+     "the annotated scopes for widening `Http.widenRequestIn` do not satisfy scope coverage for the scope selected for the source and the destination (unknownSource)"
+    ]
+   }
+  ],
+  "sameCodes": true
+ },
+ {
+  "file": "probes/retained-budget.bnt",
+  "exit": [
+   2,
+   2
+  ],
+  "e0519": [
+   1,
+   1
+  ],
+  "codes": [
+   [
+    "E0519"
+   ],
+   [
+    "E0519"
+   ]
+  ],
+  "pairs": [
+   {
+    "role": "widen",
+    "samePrimary": true,
+    "sameSecondarySpans": true,
+    "old": {
+     "reason": "budgetExceeded",
+     "required": "source Top (all targets); destination [\"/data/**\"]",
+     "known": "Top (all targets)",
+     "uncoveredAtom": null,
+     "definition": ".sample",
+     "surfacePreorder": 2050,
+     "source": [
+      "analysisBudget"
+     ],
+     "budget": [
+      {
+       "analysis": "legacy",
+       "resource": "items",
+       "scope": "body",
+       "limit": 512
+      }
+     ],
+     "messageReason": "budgetExceeded"
+    },
+    "new": {
+     "reason": "budgetExceeded",
+     "uncoveredAtom": null,
+     "surfacePreorder": 2050,
+     "budget": [
+      {
+       "analysis": "legacy",
+       "resource": "items",
+       "scope": "body",
+       "limit": 512
+      }
+     ],
+     "source": [
+      "analysisBudget"
+     ],
+     "messageReason": "budgetExceeded",
+     "definition": ".sample",
+     "required": "source Top (all targets); destination [\"/data/**\"]",
+     "known": "Top (all targets)"
+    },
+    "diffs": {},
+    "internalWordsInNew": [],
+    "notes": [
+     [
+      "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+      "the checkPathIn/checkRequestIn analysis of this definition exceeded the body items limit (512); provenance was forgotten while literal patterns remain readable",
+      "reason: budgetExceeded",
+      "requiredUpperBound: source Top (all targets); destination [\"/data/**\"]",
+      "knownUpperBound: Top (all targets)",
+      "source: the final pass of local Scope analysis remains over budget; checked-value provenance was forgotten",
+      "scope call: .sample at surface preorder 2050"
+     ],
+     [
+      "the annotated scope arguments must cover the scope that the local Scope rule selects for this call; for widening, the destination must also cover the source contract",
+      "the checkPathIn/checkRequestIn analysis of this definition exceeded the body items limit (512); provenance was forgotten while literal patterns remain readable",
+      "the scope of this value is not known here because the local Scope analysis exceeded its limit, so this call selects Top (all targets)",
+      "the annotated scope is Top (all targets) for the source and `[\"/data/**\"]` for the destination",
+      "the scope selected for this call is Top (all targets)",
+      "the final pass of local Scope analysis remains over budget; checked-value provenance was forgotten",
+      "this call is in `sample`"
+     ]
+    ],
+    "label": [
+     "`Scope.widenPathIn` is not covered by `the annotated scope contract (requiredUpperBound)`",
+     "the annotated scope does not cover the checked scope"
+    ],
+    "message": [
+     "the scope arguments of the annotated contract for widening `Scope.widenPathIn` (requiredUpperBound) do not satisfy scope coverage for the locally selected source (knownUpperBound) and the destination (budgetExceeded)",
+     "the annotated scopes for widening `Scope.widenPathIn` do not satisfy scope coverage for the scope selected for the source and the destination (budgetExceeded)"
+    ]
+   }
+  ],
+  "sameCodes": true
+ },
+ {
+  "file": "probes/returned-contract.bnt",
+  "exit": [
+   2,
+   2
+  ],
+  "e0519": [
+   1,
+   1
+  ],
+  "codes": [
+   [
+    "E0519"
+   ],
+   [
+    "E0519"
+   ]
+  ],
+  "pairs": [
+   {
+    "role": "check",
+    "samePrimary": true,
+    "sameSecondarySpans": true,
+    "old": {
+     "reason": "unknownSource",
+     "required": "[\"/data/**\"]",
+     "known": "Top (all targets)",
+     "uncoveredAtom": null,
+     "definition": ".sample",
+     "surfacePreorder": 1,
+     "source": [
+      "unknownConditions"
+     ],
+     "budget": [],
+     "messageReason": "unknownSource"
+    },
+    "new": {
+     "reason": "unknownSource",
+     "uncoveredAtom": null,
+     "surfacePreorder": 1,
+     "budget": [],
+     "source": [
+      "unknownConditions"
+     ],
+     "messageReason": "unknownSource",
+     "definition": ".sample",
+     "required": "[\"/data/**\"]",
+     "known": "Top (all targets)"
+    },
+    "diffs": {},
+    "internalWordsInNew": [],
+    "notes": [
+     [
+      "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+      "reason: unknownSource",
+      "requiredUpperBound: [\"/data/**\"]",
+      "knownUpperBound: Top (all targets)",
+      "source: the check conditions are not statically known at this call",
+      "scope call: .sample at surface preorder 1"
+     ],
+     [
+      "the annotated scope arguments must cover the scope that the local Scope rule selects for this call; for widening, the destination must also cover the source contract",
+      "the scope of this value is not known here, so this call selects Top (all targets)",
+      "the annotated scope is `[\"/data/**\"]`",
+      "the scope selected for this call is Top (all targets)",
+      "the check conditions are not statically known at this call",
+      "this call is in `sample`"
+     ]
+    ],
+    "label": [
+     "`Scope.checkPathIn` is not covered by `the annotated scope contract (requiredUpperBound)`",
+     "the annotated scope does not cover the checked scope"
+    ],
+    "message": [
+     "the scope arguments of the annotated contract for check `Scope.checkPathIn` (requiredUpperBound) do not cover the scope selected by the local Scope rule (knownUpperBound) (unknownSource)",
+     "the annotated scope for check `Scope.checkPathIn` does not cover the scope selected for this call (unknownSource)"
+    ]
+   }
+  ],
+  "sameCodes": true
+ },
+ {
+  "file": "probes/top-effect.bnt",
+  "exit": [
+   2,
+   2
+  ],
+  "e0519": [
+   1,
+   1
+  ],
+  "codes": [
+   [
+    "E0519"
+   ],
+   [
+    "E0519"
+   ]
+  ],
+  "pairs": [
+   {
+    "role": "effect",
+    "samePrimary": true,
+    "sameSecondarySpans": true,
+    "old": {
+     "reason": "unknownSource",
+     "required": "File.Read[\"/**\"]",
+     "known": "File.Read",
+     "uncoveredAtom": "File.Read",
+     "definition": null,
+     "surfacePreorder": null,
+     "source": [
+      "effectFlow"
+     ],
+     "budget": [],
+     "messageReason": "unknownSource"
+    },
+    "new": {
+     "reason": "unknownSource",
+     "uncoveredAtom": "File.Read",
+     "surfacePreorder": null,
+     "budget": [],
+     "source": [
+      "effectFlow"
+     ],
+     "messageReason": "unknownSource",
+     "definition": null,
+     "required": "File.Read[\"/**\"]",
+     "known": "File.Read"
+    },
+    "diffs": {},
+    "internalWordsInNew": [],
+    "notes": [
+     [
+      "the incoming scope (knownUpperBound) is Top (all targets); only a surrounding Top atom of the same name in requiredUpperBound covers it",
+      "reason: unknownSource",
+      "requiredUpperBound: File.Read[\"/**\"]",
+      "knownUpperBound: File.Read",
+      "uncoveredAtom: File.Read",
+      "source: the effect flowing from this call or expression"
+     ],
+     [
+      "the incoming scope is Top (all targets); only a surrounding Top atom of the same name covers it",
+      "the effect `File.Read` flowing from this call or expression is not covered"
+     ]
+    ],
+    "label": [
+     "`File.Read` is not covered by `File.Read[\"/**\"]`",
+     "`File.Read` is not covered by `File.Read[\"/**\"]`"
+    ],
+    "message": [
+     "effect `File.Read` is not covered by one surrounding atom (unknownSource)",
+     "effect `File.Read` is not covered by one surrounding atom (unknownSource)"
+    ]
+   }
+  ],
+  "sameCodes": true
+ },
+ {
+  "file": "probes/two-atoms.bnt",
+  "exit": [
+   2,
+   2
+  ],
+  "e0519": [
+   1,
+   1
+  ],
+  "codes": [
+   [
+    "E0519"
+   ],
+   [
+    "E0519"
+   ]
+  ],
+  "pairs": [
+   {
+    "role": "effect",
+    "samePrimary": true,
+    "sameSecondarySpans": true,
+    "old": {
+     "reason": "atomicCoverOnly",
+     "required": "File.Read[\"/backup/**\"], File.Read[\"/data/**\"]",
+     "known": "File.Read[\"/**\"]",
+     "uncoveredAtom": "File.Read[\"/**\"]",
+     "definition": null,
+     "surfacePreorder": null,
+     "source": [
+      "effectFlow"
+     ],
+     "budget": [],
+     "messageReason": "atomicCoverOnly"
+    },
+    "new": {
+     "reason": "atomicCoverOnly",
+     "uncoveredAtom": "File.Read[\"/**\"]",
+     "surfacePreorder": null,
+     "budget": [],
+     "source": [
+      "effectFlow"
+     ],
+     "messageReason": "atomicCoverOnly",
+     "definition": null,
+     "required": "File.Read[\"/backup/**\"], File.Read[\"/data/**\"]",
+     "known": "File.Read[\"/**\"]"
+    },
+    "diffs": {},
+    "internalWordsInNew": [],
+    "notes": [
+     [
+      "two or more closed surrounding atoms (requiredUpperBound) have the same name, but no one atom covers the incoming scope (knownUpperBound); coverage by their union is not checked",
+      "reason: atomicCoverOnly",
+      "requiredUpperBound: File.Read[\"/backup/**\"], File.Read[\"/data/**\"]",
+      "knownUpperBound: File.Read[\"/**\"]",
+      "uncoveredAtom: File.Read[\"/**\"]",
+      "source: the effect flowing from this call or expression"
+     ],
+     [
+      "two or more closed surrounding atoms have the same name, but no one atom covers the incoming scope; coverage by their union is not checked",
+      "the effect `File.Read[\"/**\"]` flowing from this call or expression is not covered"
+     ]
+    ],
+    "label": [
+     "`File.Read[\"/**\"]` is not covered by `File.Read[\"/backup/**\"], File.Read[\"/data/**\"]`",
+     "`File.Read[\"/**\"]` is not covered by `File.Read[\"/backup/**\"], File.Read[\"/data/**\"]`"
+    ],
+    "message": [
+     "effect `File.Read[\"/**\"]` is not covered by one surrounding atom (atomicCoverOnly)",
+     "effect `File.Read[\"/**\"]` is not covered by one surrounding atom (atomicCoverOnly)"
+    ]
+   }
+  ],
+  "sameCodes": true
+ }
+]

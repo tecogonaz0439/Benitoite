@@ -1,4 +1,4 @@
-//! 第二級の値である構築器と直接操作の検査（設計書 02-05「出力」「制約の生成」）。
+//! 第二級の値である構築器と直接操作の検査（設計書 02-05「Output」「Constraint generation」）。
 use super::context::{Body, lift};
 use super::generate::basic;
 use super::infer::*;
@@ -21,6 +21,19 @@ pub(super) fn declaration(ctx: &mut Body<'_, '_>, bind: &BindStmt, id: BindingId
             let Some(crate::syntax::ast::TypeExpr::Named(t)) = &bind.ty else {
                 return;
             };
+            if t.value_args.is_some() {
+                // 値引数は型検査がまだ扱わない。引数の型だけを見て構築器を
+                // 登録すると値引数を落とすので、この宣言を処理系の不具合として断る。
+                ctx.decls
+                    .diagnostics
+                    .push(crate::runtime::report::internal_diagnostic(
+                        "check",
+                        "value arguments in a builder annotation reached type checking",
+                        None,
+                        crate::runtime::report::FaultThread::Stage,
+                    ));
+                return;
+            }
             let Some(arg) = t.args.first() else { return };
             let ty = ctx.annotation(arg);
             BuilderKind::List(ctx.solver.finalize(&ty, ctx.decls.resolved))

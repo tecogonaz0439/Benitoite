@@ -1,0 +1,442 @@
+{
+  "assessment": {
+    "C1_reuse": {
+      "candidate": "138d6785cb6e70880d55d47187ee5e94b04678a1",
+      "published_reference": "../c1-local/upstream-provenance.json",
+      "role": "上流APIの11本文・評価の来歴。C2実行版がC1と完全一致することを新しく確認した上で引用。APIをC2で再取得したとはしない。"
+    },
+    "CVE_affected_records_read_fresh": {
+      "lean-cve-72711": [
+        {
+          "defaultStatus": "unaffected",
+          "packageURL": "pkg:github/leanprover/lean4",
+          "product": "lean4",
+          "repo": "https://github.com/leanprover/lean4",
+          "vendor": "leanprover",
+          "versions": [
+            {
+              "lessThan": "4.32.2",
+              "status": "affected",
+              "version": "0",
+              "versionType": "semver"
+            }
+          ]
+        }
+      ],
+      "lean-cve-72844": [
+        {
+          "defaultStatus": "unaffected",
+          "product": "lean4",
+          "repo": "https://github.com/leanprover/lean4",
+          "vendor": "leanprover",
+          "versions": [
+            {
+              "lessThan": "4.32.2",
+              "status": "affected",
+              "version": "0",
+              "versionType": "semver"
+            },
+            {
+              "status": "unaffected",
+              "version": "4.32.2",
+              "versionType": "semver"
+            },
+            {
+              "status": "affected",
+              "version": "4.33.0-rc1",
+              "versionType": "semver"
+            }
+          ]
+        }
+      ]
+    },
+    "Git_write": false,
+    "candidate": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+    "candidateAccepted": false,
+    "existing_policy": {
+      "date": "2026-11-30",
+      "decision": "依存更新をこの版へ加えず次の改造の最初の判断へ引継ぐ。新しいignoreや候補停止条件を加えない。",
+      "record": "../../../security-advisories.md"
+    },
+    "fresh_primary_source_count": 16,
+    "product_build_or_test_executed": false,
+    "scope": "手元で観測した版と指定一次資料。四ツール全体の無影響を証明しない。",
+    "toolchain_installed": false,
+    "tools": [
+      {
+        "assessment": "GHSA-rv9c-3mvf-cw9hの公表範囲外。その他個別勧告/全告知本文は今回全再読していない。",
+        "evidence": [
+          {
+            "bytes": 151659,
+            "http": 200,
+            "observed": "2026-12-02T01:19:21.443239+00:00",
+            "sha256": "56c83e3c27625a7d8caad569bcb73542372adc631d6583260b5c37857b360de8",
+            "url": "https://github.com/rust-lang/rust/security/advisories"
+          },
+          {
+            "bytes": 99574,
+            "http": 200,
+            "observed": "2026-12-02T01:19:22.126221+00:00",
+            "sha256": "065b93b72b3f8d9841ca1d735d6e29c2bb458b1a65b97ca3ff906c864b5c9549",
+            "url": "https://blog.rust-lang.org/"
+          },
+          {
+            "bytes": 155636,
+            "http": 200,
+            "observed": "2026-12-02T01:19:22.809684+00:00",
+            "sha256": "22dd37b4f76103ceafdc0b732a408f3675aa30f41ade255eaa9ec4b223220fcb",
+            "url": "https://github.com/rust-lang/rust/security/advisories/GHSA-rv9c-3mvf-cw9h"
+          }
+        ],
+        "name": "Rust",
+        "observed": "rustc 1.98.1 (48a229cea 2026-09-01)\nbinary: rustc\ncommit-hash: 48a229ceaefd4985c50990b14116b6d856af0985\ncommit-date: 2026-09-01\nhost: aarch64-apple-darwin\nrelease: 1.98.1\nLLVM version: 22.1.8"
+      },
+      {
+        "assessment": "両GHSAはRust1.96.0同梱Cargoで修正と本文に明記。実Cargo1.98.1は修正後。crate 0.97.0とCLI版を直接数値比較していない。",
+        "evidence": [
+          {
+            "bytes": 155043,
+            "http": 200,
+            "observed": "2026-12-02T01:19:21.863380+00:00",
+            "sha256": "bb02175253c34363665156c5fc726be0ef251c95433f45b6d9d1e1142329359c",
+            "url": "https://github.com/rust-lang/cargo/security/advisories"
+          },
+          {
+            "bytes": 163561,
+            "http": 200,
+            "observed": "2026-12-02T01:19:23.351951+00:00",
+            "sha256": "c0f6b63729d97088cb889e3334ab439874adb10f003807449d7f5a2b5c6d86ed",
+            "url": "https://github.com/rust-lang/cargo/security/advisories/GHSA-p688-r7jv-fm6f"
+          },
+          {
+            "bytes": 161117,
+            "http": 200,
+            "observed": "2026-12-02T01:19:23.997752+00:00",
+            "sha256": "0cf08d961c70ea54026e23527bde71f0a08d94e39831db2797067a0eed4f2cc1",
+            "url": "https://github.com/rust-lang/cargo/security/advisories/GHSA-jq42-7mfv-hm57"
+          }
+        ],
+        "name": "Cargo",
+        "observed": "cargo 1.98.1 (797e8a9bc 2026-08-05)\nrelease: 1.98.1\ncommit-hash: 797e8a9bca276c1c9f9f738d2a20f484fa4eea9d\ncommit-date: 2026-08-05\nhost: aarch64-apple-darwin\nlibgit2: 1.9.4 (sys:0.21.0 vendored)\nlibcurl: 8.7.1 (sys:0.4.90+curl-8.21.0 system ssl:(SecureTransport) LibreSSL/3.3.6)\nssl: OpenSSL 3.6.3 9 Jun 2026\nos: Mac OS 27.2.1 [64-bit]"
+      },
+      {
+        "assessment": "既知2CVEは公表範囲外。runtime3修正は4.34.1へbackportと公式本文に明記。#16279 mergeは固定版の祖先にないが、同等修正/到達性/現在の証明への影響は未確認。",
+        "evidence": [
+          {
+            "bytes": 138980,
+            "http": 200,
+            "observed": "2026-12-02T01:19:24.434819+00:00",
+            "sha256": "f99643ebf31bdf1d5bc95fb74db616165f360e6194c5ec566cf48491f42a4bff",
+            "url": "https://github.com/leanprover/lean4/security/advisories"
+          },
+          {
+            "bytes": 377838,
+            "http": 200,
+            "observed": "2026-12-02T01:19:25.263594+00:00",
+            "sha256": "d2c5d3a25b9ec84ce8bb5be40c6a901dbc67e7ac0366fb1860d5dcb83d835f2b",
+            "url": "https://github.com/leanprover/lean4/releases"
+          },
+          {
+            "bytes": 11287,
+            "http": 200,
+            "observed": "2026-12-02T01:19:25.624207+00:00",
+            "sha256": "2f03f3c4ce5764f1f93cd660551fa9b48f2b59eb3ac9f9da26847cb7045f6eee",
+            "url": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/72xxx/CVE-2026-72844.json"
+          },
+          {
+            "bytes": 8521,
+            "http": 200,
+            "observed": "2026-12-02T01:19:25.870986+00:00",
+            "sha256": "78bb9f9a599457ccc898b4a6ed85541b81b86cba2316351a54c6acc4dc189e8f",
+            "url": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/72xxx/CVE-2026-72711.json"
+          },
+          {
+            "bytes": 456850,
+            "http": 200,
+            "observed": "2026-12-02T01:19:26.661887+00:00",
+            "sha256": "32899aaef20c55ce88fce5564a13719c05be4224d94c77d34cfb584b248c7769",
+            "url": "https://github.com/leanprover/lean4/commit/a39eab69e1eee9ad38f4efe507907b1026a77808"
+          },
+          {
+            "bytes": 744426,
+            "http": 200,
+            "observed": "2026-12-02T01:19:28.846283+00:00",
+            "sha256": "276b734dc000ec07f0f77839318bf791f26657fbaba8700b264e415fb880bffb",
+            "url": "https://github.com/leanprover/lean4/pull/14498"
+          },
+          {
+            "bytes": 317125,
+            "http": 200,
+            "observed": "2026-12-02T01:19:29.703891+00:00",
+            "sha256": "9f9c35124de6d2a09a24104ce3346ab57825df8e538227bebb2f1375ca1de5d4",
+            "url": "https://lean-lang.org/doc/reference/latest/releases/v4.35.0/"
+          },
+          {
+            "bytes": 355584,
+            "http": 200,
+            "observed": "2026-12-02T01:19:30.685018+00:00",
+            "sha256": "c265919d13c547e7065984df11e202d294a417b431a3e7dfbf61779fb5cbc96d",
+            "url": "https://github.com/leanprover/lean4/pull/16279"
+          }
+        ],
+        "name": "Lean",
+        "observed": "Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)"
+      },
+      {
+        "assessment": "実4.2.4は#211を含まない。既存Leanの版表示だけで、新規アーカイブ取得/展開はしていない。commit API verificationはunsigned、tag署名は未検証。",
+        "evidence": [
+          {
+            "bytes": 138935,
+            "http": 200,
+            "observed": "2026-12-02T01:19:31.098726+00:00",
+            "sha256": "ab86675b61f92f636572f87b70ea3cef0c0b17ad813fdf2bc47825abab489fef",
+            "url": "https://github.com/leanprover/elan/security/advisories"
+          },
+          {
+            "bytes": 347801,
+            "http": 200,
+            "observed": "2026-12-02T01:19:31.925062+00:00",
+            "sha256": "4be7b286e3a54e8999d93585c9474d1f71baa82fc9a04949a58c8d3b3f96245f",
+            "url": "https://github.com/leanprover/elan/releases"
+          }
+        ],
+        "name": "elan",
+        "observed": "elan 4.2.4 (227caca13 2026-08-25)",
+        "reused_api_provenance": "upstream-provenance.json"
+      }
+    ],
+    "tree": "d60020d86ba5ed277fd3aa3ef9fcb061fd2255a2",
+    "unresolved": [
+      "他端末C2の実版への接続",
+      "Lean#16279の同等修正・利用経路・証明結果への影響",
+      "elan自身のRust依存と全変更の勧告との対応",
+      "fuzz/Miriのnightly",
+      "Rust/Cargoの残る個別勧告本文・Rust告知の全個別本文"
+    ]
+  },
+  "fetch": {
+    "assessment": "本文の採取と評価は別。指定16一次資料のC2取得であり、11件の上流API履歴のC1引用とは区別する。",
+    "candidate": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+    "candidateAccepted": false,
+    "clean": true,
+    "finished": "2026-12-02T01:19:31.925118+00:00",
+    "schemaVersion": 1,
+    "sources": [
+      {
+        "bytes": 151659,
+        "contentType": "text/html; charset=utf-8",
+        "finalUrl": "https://github.com/rust-lang/rust/security/advisories",
+        "finished": "2026-12-02T01:19:21.443239+00:00",
+        "httpStatus": 200,
+        "name": "rust-advisories",
+        "raw_artifact_name": "rust-advisories.raw",
+        "sha256": "56c83e3c27625a7d8caad569bcb73542372adc631d6583260b5c37857b360de8",
+        "started": "2026-12-02T01:19:20.889702+00:00",
+        "state": "fetched-not-reviewed",
+        "url": "https://github.com/rust-lang/rust/security/advisories"
+      },
+      {
+        "bytes": 155043,
+        "contentType": "text/html; charset=utf-8",
+        "finalUrl": "https://github.com/rust-lang/cargo/security/advisories",
+        "finished": "2026-12-02T01:19:21.863380+00:00",
+        "httpStatus": 200,
+        "name": "cargo-advisories",
+        "raw_artifact_name": "cargo-advisories.raw",
+        "sha256": "bb02175253c34363665156c5fc726be0ef251c95433f45b6d9d1e1142329359c",
+        "started": "2026-12-02T01:19:21.443267+00:00",
+        "state": "fetched-not-reviewed",
+        "url": "https://github.com/rust-lang/cargo/security/advisories"
+      },
+      {
+        "bytes": 99574,
+        "contentType": "text/html; charset=utf-8",
+        "finalUrl": "https://blog.rust-lang.org/",
+        "finished": "2026-12-02T01:19:22.126221+00:00",
+        "httpStatus": 200,
+        "name": "rust-blog",
+        "raw_artifact_name": "rust-blog.raw",
+        "sha256": "065b93b72b3f8d9841ca1d735d6e29c2bb458b1a65b97ca3ff906c864b5c9549",
+        "started": "2026-12-02T01:19:21.863394+00:00",
+        "state": "fetched-not-reviewed",
+        "url": "https://blog.rust-lang.org/"
+      },
+      {
+        "bytes": 155636,
+        "contentType": "text/html; charset=utf-8",
+        "finalUrl": "https://github.com/rust-lang/rust/security/advisories/GHSA-rv9c-3mvf-cw9h",
+        "finished": "2026-12-02T01:19:22.809684+00:00",
+        "httpStatus": 200,
+        "name": "rust-cygwin",
+        "raw_artifact_name": "rust-cygwin.raw",
+        "sha256": "22dd37b4f76103ceafdc0b732a408f3675aa30f41ade255eaa9ec4b223220fcb",
+        "started": "2026-12-02T01:19:22.126239+00:00",
+        "state": "fetched-not-reviewed",
+        "url": "https://github.com/rust-lang/rust/security/advisories/GHSA-rv9c-3mvf-cw9h"
+      },
+      {
+        "bytes": 163561,
+        "contentType": "text/html; charset=utf-8",
+        "finalUrl": "https://github.com/rust-lang/cargo/security/advisories/GHSA-p688-r7jv-fm6f",
+        "finished": "2026-12-02T01:19:23.351951+00:00",
+        "httpStatus": 200,
+        "name": "cargo-credentials",
+        "raw_artifact_name": "cargo-credentials.raw",
+        "sha256": "c0f6b63729d97088cb889e3334ab439874adb10f003807449d7f5a2b5c6d86ed",
+        "started": "2026-12-02T01:19:22.809711+00:00",
+        "state": "fetched-not-reviewed",
+        "url": "https://github.com/rust-lang/cargo/security/advisories/GHSA-p688-r7jv-fm6f"
+      },
+      {
+        "bytes": 161117,
+        "contentType": "text/html; charset=utf-8",
+        "finalUrl": "https://github.com/rust-lang/cargo/security/advisories/GHSA-jq42-7mfv-hm57",
+        "finished": "2026-12-02T01:19:23.997752+00:00",
+        "httpStatus": 200,
+        "name": "cargo-cache",
+        "raw_artifact_name": "cargo-cache.raw",
+        "sha256": "0cf08d961c70ea54026e23527bde71f0a08d94e39831db2797067a0eed4f2cc1",
+        "started": "2026-12-02T01:19:23.351981+00:00",
+        "state": "fetched-not-reviewed",
+        "url": "https://github.com/rust-lang/cargo/security/advisories/GHSA-jq42-7mfv-hm57"
+      },
+      {
+        "bytes": 138980,
+        "contentType": "text/html; charset=utf-8",
+        "finalUrl": "https://github.com/leanprover/lean4/security/advisories",
+        "finished": "2026-12-02T01:19:24.434819+00:00",
+        "httpStatus": 200,
+        "name": "lean-advisories",
+        "raw_artifact_name": "lean-advisories.raw",
+        "sha256": "f99643ebf31bdf1d5bc95fb74db616165f360e6194c5ec566cf48491f42a4bff",
+        "started": "2026-12-02T01:19:23.997772+00:00",
+        "state": "fetched-not-reviewed",
+        "url": "https://github.com/leanprover/lean4/security/advisories"
+      },
+      {
+        "bytes": 377838,
+        "contentType": "text/html; charset=utf-8",
+        "finalUrl": "https://github.com/leanprover/lean4/releases",
+        "finished": "2026-12-02T01:19:25.263594+00:00",
+        "httpStatus": 200,
+        "name": "lean-releases",
+        "raw_artifact_name": "lean-releases.raw",
+        "sha256": "d2c5d3a25b9ec84ce8bb5be40c6a901dbc67e7ac0366fb1860d5dcb83d835f2b",
+        "started": "2026-12-02T01:19:24.434846+00:00",
+        "state": "fetched-not-reviewed",
+        "url": "https://github.com/leanprover/lean4/releases"
+      },
+      {
+        "bytes": 11287,
+        "contentType": "text/plain; charset=utf-8",
+        "finalUrl": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/72xxx/CVE-2026-72844.json",
+        "finished": "2026-12-02T01:19:25.624207+00:00",
+        "httpStatus": 200,
+        "name": "lean-cve-72844",
+        "raw_artifact_name": "lean-cve-72844.raw",
+        "sha256": "2f03f3c4ce5764f1f93cd660551fa9b48f2b59eb3ac9f9da26847cb7045f6eee",
+        "started": "2026-12-02T01:19:25.263608+00:00",
+        "state": "fetched-not-reviewed",
+        "url": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/72xxx/CVE-2026-72844.json"
+      },
+      {
+        "bytes": 8521,
+        "contentType": "text/plain; charset=utf-8",
+        "finalUrl": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/72xxx/CVE-2026-72711.json",
+        "finished": "2026-12-02T01:19:25.870986+00:00",
+        "httpStatus": 200,
+        "name": "lean-cve-72711",
+        "raw_artifact_name": "lean-cve-72711.raw",
+        "sha256": "78bb9f9a599457ccc898b4a6ed85541b81b86cba2316351a54c6acc4dc189e8f",
+        "started": "2026-12-02T01:19:25.624235+00:00",
+        "state": "fetched-not-reviewed",
+        "url": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/72xxx/CVE-2026-72711.json"
+      },
+      {
+        "bytes": 456850,
+        "contentType": "text/html; charset=utf-8",
+        "finalUrl": "https://github.com/leanprover/lean4/commit/a39eab69e1eee9ad38f4efe507907b1026a77808",
+        "finished": "2026-12-02T01:19:26.661887+00:00",
+        "httpStatus": 200,
+        "name": "lean-kernel-fix",
+        "raw_artifact_name": "lean-kernel-fix.raw",
+        "sha256": "32899aaef20c55ce88fce5564a13719c05be4224d94c77d34cfb584b248c7769",
+        "started": "2026-12-02T01:19:25.871013+00:00",
+        "state": "fetched-not-reviewed",
+        "url": "https://github.com/leanprover/lean4/commit/a39eab69e1eee9ad38f4efe507907b1026a77808"
+      },
+      {
+        "bytes": 744426,
+        "contentType": "text/html; charset=utf-8",
+        "finalUrl": "https://github.com/leanprover/lean4/pull/14498",
+        "finished": "2026-12-02T01:19:28.846283+00:00",
+        "httpStatus": 200,
+        "name": "lean-kernel-free-var",
+        "raw_artifact_name": "lean-kernel-free-var.raw",
+        "sha256": "276b734dc000ec07f0f77839318bf791f26657fbaba8700b264e415fb880bffb",
+        "started": "2026-12-02T01:19:26.661913+00:00",
+        "state": "fetched-not-reviewed",
+        "url": "https://github.com/leanprover/lean4/pull/14498"
+      },
+      {
+        "bytes": 317125,
+        "contentType": "text/html; charset=UTF-8",
+        "finalUrl": "https://lean-lang.org/doc/reference/latest/releases/v4.35.0/",
+        "finished": "2026-12-02T01:19:29.703891+00:00",
+        "httpStatus": 200,
+        "name": "lean-backport",
+        "raw_artifact_name": "lean-backport.raw",
+        "sha256": "9f9c35124de6d2a09a24104ce3346ab57825df8e538227bebb2f1375ca1de5d4",
+        "started": "2026-12-02T01:19:28.846314+00:00",
+        "state": "fetched-not-reviewed",
+        "url": "https://lean-lang.org/doc/reference/latest/releases/v4.35.0/"
+      },
+      {
+        "bytes": 355584,
+        "contentType": "text/html; charset=utf-8",
+        "finalUrl": "https://github.com/leanprover/lean4/pull/16279",
+        "finished": "2026-12-02T01:19:30.685018+00:00",
+        "httpStatus": 200,
+        "name": "lean-count-index",
+        "raw_artifact_name": "lean-count-index.raw",
+        "sha256": "c265919d13c547e7065984df11e202d294a417b431a3e7dfbf61779fb5cbc96d",
+        "started": "2026-12-02T01:19:29.703904+00:00",
+        "state": "fetched-not-reviewed",
+        "url": "https://github.com/leanprover/lean4/pull/16279"
+      },
+      {
+        "bytes": 138935,
+        "contentType": "text/html; charset=utf-8",
+        "finalUrl": "https://github.com/leanprover/elan/security/advisories",
+        "finished": "2026-12-02T01:19:31.098726+00:00",
+        "httpStatus": 200,
+        "name": "elan-advisories",
+        "raw_artifact_name": "elan-advisories.raw",
+        "sha256": "ab86675b61f92f636572f87b70ea3cef0c0b17ad813fdf2bc47825abab489fef",
+        "started": "2026-12-02T01:19:30.685043+00:00",
+        "state": "fetched-not-reviewed",
+        "url": "https://github.com/leanprover/elan/security/advisories"
+      },
+      {
+        "bytes": 347801,
+        "contentType": "text/html; charset=utf-8",
+        "finalUrl": "https://github.com/leanprover/elan/releases",
+        "finished": "2026-12-02T01:19:31.925062+00:00",
+        "httpStatus": 200,
+        "name": "elan-releases",
+        "raw_artifact_name": "elan-releases.raw",
+        "sha256": "4be7b286e3a54e8999d93585c9474d1f71baa82fc9a04949a58c8d3b3f96245f",
+        "started": "2026-12-02T01:19:31.098743+00:00",
+        "state": "fetched-not-reviewed",
+        "url": "https://github.com/leanprover/elan/releases"
+      }
+    ],
+    "tree": "d60020d86ba5ed277fd3aa3ef9fcb061fd2255a2"
+  },
+  "fixed_files_identical": true,
+  "kind": "C2-observed-tools-and-C2-fetched-primary-sources",
+  "limits": "実版はC2手元で取得した値。C3各ホストの実バイナリ・build infoの同一性は別担当のC3原記録で確認する。elanの固定版をLeanの固定ファイルから推定しない。C1の上流11本文は引き続き二次引用である。",
+  "new_execution": false,
+  "new_fetch": false,
+  "source": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/c2-local/README.md"
+}

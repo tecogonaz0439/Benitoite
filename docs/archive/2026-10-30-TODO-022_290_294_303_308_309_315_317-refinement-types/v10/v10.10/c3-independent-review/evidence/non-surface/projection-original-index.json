@@ -1,0 +1,1190 @@
+{
+  "request_sha256": "40e1a241401863e70c993fc7112fd5d9b529473238d993e296c5f355397889ee",
+  "reader_sha256": "6b7d026a0236b85f906befc52af12ccaaf03ac2d6c5ecd4267a66db85c71bd4e",
+  "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f",
+  "files": [
+    {
+      "source": {
+        "side": "old",
+        "machine": "mpgz690edgew",
+        "part": "p1-scope-0000",
+        "path": "data/desugar/at-entry/budget-noann/named-programs-corpus.json",
+        "bytes": 3473042,
+        "sha256": "af9e60d0511a513c1c5ebc36a71b7b51e5c98cbbe494db8d7a62d8c804a9e1f9"
+      },
+      "rows": 1,
+      "header": {
+        "annotations": {
+          "tailMatch": [
+            1,
+            0
+          ]
+        },
+        "standardTable": {
+          "digest": "00f1237e2f4927516f9051a7ef0fad2b6ab3349873d91133eed02a04440b051e",
+          "profile": "default",
+          "revision": 1
+        },
+        "version": 19
+      },
+      "projected_rows_sha256": "f8ce256bab8d6dca04c66672ec274b313813165dad3a95c4967f95910a631328",
+      "projection_file": "af9e60d0511a513c1c5ebc36a71b7b51e5c98cbbe494db8d7a62d8c804a9e1f9.projection.json.gz",
+      "projection": {
+        "bytes": 926,
+        "sha256": "0dcfd271ecf87563277e7eb203d4747af122344df5a34d7db802084d8e7d58c7"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "c3",
+        "machine": "mpgz690edgew",
+        "part": "p1-scope-0000",
+        "path": "data/desugar/at-entry/budget-noann/named-programs-corpus.json",
+        "bytes": 3473071,
+        "sha256": "1eaec151cdbba5e59f05d9545b512c25f2fe0b2cab36d639eea7b88f4c442eeb"
+      },
+      "rows": 1,
+      "header": {
+        "annotations": {
+          "tailMatch": [
+            1,
+            0
+          ]
+        },
+        "standardTable": {
+          "digest": "ae951e95ccc1918a55b98bd614b8dfcc2a217bf2799b8a2714794d9d3310bc2c",
+          "profile": "default",
+          "revision": 1
+        },
+        "version": 21
+      },
+      "projected_rows_sha256": "efa4a94f89c1f7db3c4a019ec81a199e489a08127b9534d461c505597677c033",
+      "projection_file": "1eaec151cdbba5e59f05d9545b512c25f2fe0b2cab36d639eea7b88f4c442eeb.projection.json.gz",
+      "projection": {
+        "bytes": 940,
+        "sha256": "2123cc23f22e773e282ce62fed4d8ccef84413abbe1bf345cef6098f682e5b8f"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "old",
+        "machine": "mpgz690edgew",
+        "part": "p1-scope-0000",
+        "path": "data/desugar/named-programs-builtins.json",
+        "bytes": 8757343,
+        "sha256": "6fb76f76f1a9767e25e618ee5c0782e0df2de9d782e25d12529b20972f672cbd"
+      },
+      "rows": 1832,
+      "header": {
+        "standardTable": {
+          "digest": "00f1237e2f4927516f9051a7ef0fad2b6ab3349873d91133eed02a04440b051e",
+          "profile": "default",
+          "revision": 1
+        },
+        "version": 10
+      },
+      "projected_rows_sha256": "9351da7d56250a96ff9dbd66d01d9d3f0c6dc654d19356a11ce5312ba47b2af5",
+      "projection_file": "6fb76f76f1a9767e25e618ee5c0782e0df2de9d782e25d12529b20972f672cbd.projection.json.gz",
+      "projection": {
+        "bytes": 214241,
+        "sha256": "52587d3c6c22924675a0b71d89f26482e1c8cd54c9ad861d62ff7add7e6f6e0d"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "c3",
+        "machine": "mpgz690edgew",
+        "part": "p1-scope-0000",
+        "path": "data/desugar/named-programs-builtins.json",
+        "bytes": 8833207,
+        "sha256": "4c9be801ba9a6ee747d5b992ab63ee43ccdf1dc8777038691f4b94cebd8cec83"
+      },
+      "rows": 1951,
+      "header": {
+        "standardTable": {
+          "digest": "ae951e95ccc1918a55b98bd614b8dfcc2a217bf2799b8a2714794d9d3310bc2c",
+          "profile": "default",
+          "revision": 1
+        },
+        "version": 10
+      },
+      "projected_rows_sha256": "e62d1789381e2f4f16039ecc37ae4f1b57d857664a2b91cd93243574f108b933",
+      "projection_file": "4c9be801ba9a6ee747d5b992ab63ee43ccdf1dc8777038691f4b94cebd8cec83.projection.json.gz",
+      "projection": {
+        "bytes": 227703,
+        "sha256": "426a63c51f5cd6c73c8e5f8659c43eb3a575fb1754963fecfe9219e718bbacd0"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "old",
+        "machine": "mpgz690edgew",
+        "part": "p1-scope-0000",
+        "path": "data/desugar/named-programs-corpus.json",
+        "bytes": 356508724,
+        "sha256": "2957d575cb51756af6a86af23c2794166dcd966b843cd0550364e22d904d3b0c"
+      },
+      "rows": 1832,
+      "header": {
+        "annotations": {
+          "resultMatch": [
+            487,
+            487
+          ],
+          "resultReturn": [
+            2025,
+            2025
+          ],
+          "tailMatch": [
+            7168,
+            0
+          ]
+        },
+        "standardTable": {
+          "digest": "00f1237e2f4927516f9051a7ef0fad2b6ab3349873d91133eed02a04440b051e",
+          "profile": "default",
+          "revision": 1
+        },
+        "version": 19
+      },
+      "projected_rows_sha256": "b268ce9fecd7e7b1b84429cb6cf4b7c53ca08095d4a5394e9610fe4d1d504e70",
+      "projection_file": "2957d575cb51756af6a86af23c2794166dcd966b843cd0550364e22d904d3b0c.projection.json.gz",
+      "projection": {
+        "bytes": 8332494,
+        "sha256": "647a9d4bc24818007988d6916c5cd064daa7ae96e8251b8143592e33945a3bd7"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "c3",
+        "machine": "mpgz690edgew",
+        "part": "p1-scope-0000",
+        "path": "data/desugar/named-programs-corpus.json",
+        "bytes": 360413117,
+        "sha256": "2f53c7e7786e309eaf308b926010fe9ded42a1b908811fab2b6ef33a7e6ad33a"
+      },
+      "rows": 1951,
+      "header": {
+        "annotations": {
+          "resultMatch": [
+            487,
+            487
+          ],
+          "resultReturn": [
+            2025,
+            2025
+          ],
+          "tailMatch": [
+            7172,
+            0
+          ]
+        },
+        "standardTable": {
+          "digest": "ae951e95ccc1918a55b98bd614b8dfcc2a217bf2799b8a2714794d9d3310bc2c",
+          "profile": "default",
+          "revision": 1
+        },
+        "version": 21
+      },
+      "projected_rows_sha256": "5ce8e7422a99bfd138ae5252c69d704cf2681b09161cd501659dc30a2aca9764",
+      "projection_file": "2f53c7e7786e309eaf308b926010fe9ded42a1b908811fab2b6ef33a7e6ad33a.projection.json.gz",
+      "projection": {
+        "bytes": 8389973,
+        "sha256": "f4989ab24ae3a406077439935df6522ff0e087029f6623baddceeba935995852"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "old",
+        "machine": "mpgz690edgew",
+        "part": "p1-scope-0000",
+        "path": "data/desugar/named-programs-interval/interval-manifest-corpus.json",
+        "bytes": 334104813,
+        "sha256": "5c78a304f07533a21127c95313b1c45938abdf84b1d579c7df865f547067a80a"
+      },
+      "rows": 1414,
+      "header": {
+        "kind": "interval-corpus",
+        "profile": "domain",
+        "surfaceVersion": 18,
+        "traversalVersion": 1,
+        "version": 2
+      },
+      "projected_rows_sha256": "a3879f150ee41a2c48efe1de0181ec054da8bc44068d75bb8f676d7bfa71f8d3",
+      "projection_file": "5c78a304f07533a21127c95313b1c45938abdf84b1d579c7df865f547067a80a.projection.json.gz",
+      "projection": {
+        "bytes": 13765826,
+        "sha256": "c0f51084d7cb47e9da96d20849fcb793ca3b381a9093756f98c44286eedd47ea"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "c3",
+        "machine": "mpgz690edgew",
+        "part": "p1-scope-0000",
+        "path": "data/desugar/named-programs-interval/interval-manifest-corpus.json",
+        "bytes": 335599215,
+        "sha256": "b8f8d9fae97440f9fe09516b210f22b5479d9cec1244d872fca19e6eb77463d9"
+      },
+      "rows": 1452,
+      "header": {
+        "kind": "interval-corpus",
+        "profile": "domain",
+        "surfaceVersion": 18,
+        "traversalVersion": 1,
+        "version": 3
+      },
+      "projected_rows_sha256": "ab5c8f6c498b7a6783fe4226529efa1d8fbeeeed9d108e22d58d9f8d8e16a810",
+      "projection_file": "b8f8d9fae97440f9fe09516b210f22b5479d9cec1244d872fca19e6eb77463d9.projection.json.gz",
+      "projection": {
+        "bytes": 13904752,
+        "sha256": "151502e693c9c5b831a24fb569e7bd016283abef4c4213cf66d9cae288b4c5e2"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "old",
+        "machine": "mpgz690edgew",
+        "part": "p1-scope-0000",
+        "path": "data/desugar/named-programs-interval/interval-manifest.json",
+        "bytes": 1005526629,
+        "sha256": "a9a12e7a778324b553498623a01c8bc37909282c0268d673f3869aaa87ab015e"
+      },
+      "rows": 1832,
+      "header": {
+        "excludedModuleKinds": [
+          "Prelude",
+          "Stdlib"
+        ],
+        "kind": "interval-source-manifest",
+        "scope": "sourceModules",
+        "version": 1
+      },
+      "projected_rows_sha256": "57674ed7a11dc7b8ab2b02074b2d0ac982ce8830ed31ed6caf51bf6f0893cd93",
+      "projection_file": "a9a12e7a778324b553498623a01c8bc37909282c0268d673f3869aaa87ab015e.projection.json.gz",
+      "projection": {
+        "bytes": 15107962,
+        "sha256": "77229459c82a7fc81cdf313e81a11582a4195cbe4e847db457912d88ddf6dea7"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "c3",
+        "machine": "mpgz690edgew",
+        "part": "p1-scope-0000",
+        "path": "data/desugar/named-programs-interval/interval-manifest.json",
+        "bytes": 1005890226,
+        "sha256": "4d20f1a6beb7479b542dae24d54aa22633cebaad5e7c49070780520eff3261f1"
+      },
+      "rows": 1951,
+      "header": {
+        "excludedModuleKinds": [
+          "Prelude",
+          "Stdlib"
+        ],
+        "kind": "interval-source-manifest",
+        "scope": "sourceModules",
+        "version": 1
+      },
+      "projected_rows_sha256": "0125b5e5cc4d5b6f9176e883bf894c45fbb491adbad63fce27f0818d0b73423b",
+      "projection_file": "4d20f1a6beb7479b542dae24d54aa22633cebaad5e7c49070780520eff3261f1.projection.json.gz",
+      "projection": {
+        "bytes": 15149295,
+        "sha256": "d3c12a3f8ba9595ad8ee0810d201aa12bc229f96c1ea63fddebce63a62aa3b76"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "old",
+        "machine": "mpgz690edgew",
+        "part": "p1-scope-0000",
+        "path": "data/desugar/named-programs-interval/interval-material.json",
+        "bytes": 323309605,
+        "sha256": "693f37f0e6c040f4e507dc931296db4833c00a35df04e2e718dc80dbf77d95dd"
+      },
+      "rows": 1414,
+      "header": {
+        "expectations": "none",
+        "kind": "interval-source-material",
+        "profile": "domain",
+        "version": 1
+      },
+      "projected_rows_sha256": "119498b5e772b092c6eb90b70597aa695b3df68f249569e605a54b47f25b00f6",
+      "projection_file": "693f37f0e6c040f4e507dc931296db4833c00a35df04e2e718dc80dbf77d95dd.projection.json.gz",
+      "projection": {
+        "bytes": 13446428,
+        "sha256": "fb5586260e6596ccd40d5229facd94f2d13d35567c7546533db703d320eb15cc"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "c3",
+        "machine": "mpgz690edgew",
+        "part": "p1-scope-0000",
+        "path": "data/desugar/named-programs-interval/interval-material.json",
+        "bytes": 324778380,
+        "sha256": "b85c8c51944186429570cbbf4fd5a288b9431afce8a18b3424cf4194b25ee488"
+      },
+      "rows": 1452,
+      "header": {
+        "expectations": "none",
+        "kind": "interval-source-material",
+        "profile": "domain",
+        "version": 1
+      },
+      "projected_rows_sha256": "b715b0cef48d3fe4d1088ac74be18c3df6f352c2ef730166c25cd3f832391fdd",
+      "projection_file": "b85c8c51944186429570cbbf4fd5a288b9431afce8a18b3424cf4194b25ee488.projection.json.gz",
+      "projection": {
+        "bytes": 13643011,
+        "sha256": "faacc67015a976fcc3a3f5ecdf8bd68bc4e1ee4541a7729f3c32554d91298402"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "old",
+        "machine": "mpgz690edgew",
+        "part": "p1-scope-0000",
+        "path": "data/desugar/named-programs-interval/interval-observations.json",
+        "bytes": 776582422,
+        "sha256": "5c50f5870d305032d38c2781f8842cf788e66a774b4b571208ddd0b6b019ad84"
+      },
+      "rows": 1414,
+      "header": {
+        "kind": "interval-source-observations",
+        "version": 2
+      },
+      "projected_rows_sha256": "e3f2ebf705539ee5c7f4473a81388fc829a6511f5c092ec45a29e4e41ccb8ff6",
+      "projection_file": "5c50f5870d305032d38c2781f8842cf788e66a774b4b571208ddd0b6b019ad84.projection.json.gz",
+      "projection": {
+        "bytes": 230396,
+        "sha256": "0142a6da39cad1a212606da96649b4230208bb2bd4d0b379fd148a473f5f12f8"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "c3",
+        "machine": "mpgz690edgew",
+        "part": "p1-scope-0000",
+        "path": "data/desugar/named-programs-interval/interval-observations.json",
+        "bytes": 776923886,
+        "sha256": "0155b0cbad86dc5fc9714751f5c0e96f97df314df0f2d092bc95824eaf5971d4"
+      },
+      "rows": 1452,
+      "header": {
+        "kind": "interval-source-observations",
+        "version": 2
+      },
+      "projected_rows_sha256": "2d7771416cc5a5bcd47e830de56180eaed246228b8365fd44f10e2857fc3dcd6",
+      "projection_file": "0155b0cbad86dc5fc9714751f5c0e96f97df314df0f2d092bc95824eaf5971d4.projection.json.gz",
+      "projection": {
+        "bytes": 236567,
+        "sha256": "7c53a34df95b0028508446b62b37c3f2af58e7d22c4e79fb376acf353bb16d05"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "old",
+        "machine": "mpgz690edgew",
+        "part": "p1-scope-0000",
+        "path": "data/desugar/named-programs-stdlib.json",
+        "bytes": 42420559,
+        "sha256": "d529463b7949ddaf6d8facddb2c55ff5ff41edf75cce5d01795eb659293b9e6b"
+      },
+      "rows": 1832,
+      "header": {
+        "standardTable": {
+          "digest": "00f1237e2f4927516f9051a7ef0fad2b6ab3349873d91133eed02a04440b051e",
+          "profile": "default",
+          "revision": 1
+        },
+        "version": 10
+      },
+      "projected_rows_sha256": "5fd10d386afccde0ddb254241bc8b894945b3a852c5089595ce2ef6fee13abaa",
+      "projection_file": "d529463b7949ddaf6d8facddb2c55ff5ff41edf75cce5d01795eb659293b9e6b.projection.json.gz",
+      "projection": {
+        "bytes": 289113,
+        "sha256": "5ad09d44ce3e8c2208f8df7679db1bd57cdd2b78ea8a982a7e8b5f0e911c397e"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "c3",
+        "machine": "mpgz690edgew",
+        "part": "p1-scope-0000",
+        "path": "data/desugar/named-programs-stdlib.json",
+        "bytes": 43317283,
+        "sha256": "6389935249f68a091e31c3f2204d567e9ba048bae0c5a248a981d237754b555a"
+      },
+      "rows": 1951,
+      "header": {
+        "standardTable": {
+          "digest": "ae951e95ccc1918a55b98bd614b8dfcc2a217bf2799b8a2714794d9d3310bc2c",
+          "profile": "default",
+          "revision": 1
+        },
+        "version": 10
+      },
+      "projected_rows_sha256": "f2d4f5570500149c13a5a213cfd74520468cda3df1885c6d27c0793f07706b0a",
+      "projection_file": "6389935249f68a091e31c3f2204d567e9ba048bae0c5a248a981d237754b555a.projection.json.gz",
+      "projection": {
+        "bytes": 302804,
+        "sha256": "6e5373caaf3cab946f5268f2ea2b6cc99b525ad979f9ec6d5c7949596bba4499"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "old",
+        "machine": "mpgz690edgew",
+        "part": "p1-scope-0000",
+        "path": "data/desugar/whole-budget/at-entry/budget-at-limit/named-programs-corpus.json",
+        "bytes": 3472500,
+        "sha256": "686f06bd32f347b36480d128587d135beeb7a4a0dc59350f02c0d53439a00935"
+      },
+      "rows": 1,
+      "header": {
+        "annotations": {
+          "tailMatch": [
+            1,
+            0
+          ]
+        },
+        "standardTable": {
+          "digest": "00f1237e2f4927516f9051a7ef0fad2b6ab3349873d91133eed02a04440b051e",
+          "profile": "default",
+          "revision": 1
+        },
+        "version": 19
+      },
+      "projected_rows_sha256": "d46fc228c0904ed910c04dc81b6b21d93a174d74e976f09e3ddc4655f75a2cca",
+      "projection_file": "686f06bd32f347b36480d128587d135beeb7a4a0dc59350f02c0d53439a00935.projection.json.gz",
+      "projection": {
+        "bytes": 931,
+        "sha256": "649fa95a0ba34a7c7baacc7e79aa2b0a92b2417d2a1505f8bd312d2a2802cb90"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "c3",
+        "machine": "mpgz690edgew",
+        "part": "p1-scope-0000",
+        "path": "data/desugar/whole-budget/at-entry/budget-at-limit/named-programs-corpus.json",
+        "bytes": 3472529,
+        "sha256": "6bd284f5e5aaac00c7fc1892ee52c8f24ff55d23667202c274fadc8375a2d313"
+      },
+      "rows": 1,
+      "header": {
+        "annotations": {
+          "tailMatch": [
+            1,
+            0
+          ]
+        },
+        "standardTable": {
+          "digest": "ae951e95ccc1918a55b98bd614b8dfcc2a217bf2799b8a2714794d9d3310bc2c",
+          "profile": "default",
+          "revision": 1
+        },
+        "version": 21
+      },
+      "projected_rows_sha256": "ce790d8564618d9a92078b458179616fac2046e5538aca7fafc57cf510317ccc",
+      "projection_file": "6bd284f5e5aaac00c7fc1892ee52c8f24ff55d23667202c274fadc8375a2d313.projection.json.gz",
+      "projection": {
+        "bytes": 944,
+        "sha256": "1e43a57dfbbe3b38c04f74d0401b2bcda9edf5ed0d72172e7d28cf8b0e915646"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "old",
+        "machine": "mpgz690edgew",
+        "part": "p1-scope-0000",
+        "path": "data/desugar/whole-budget/at-entry/budget-past-limit/named-programs-corpus.json",
+        "bytes": 3473047,
+        "sha256": "81c86217c04cb67924fd0cf0273694c2c3fe7b116c84c09a12ae8f1db4929521"
+      },
+      "rows": 1,
+      "header": {
+        "annotations": {
+          "tailMatch": [
+            1,
+            0
+          ]
+        },
+        "standardTable": {
+          "digest": "00f1237e2f4927516f9051a7ef0fad2b6ab3349873d91133eed02a04440b051e",
+          "profile": "default",
+          "revision": 1
+        },
+        "version": 19
+      },
+      "projected_rows_sha256": "0604d7794f4e25994d3254483c37b0aa9b9887f6059e098a2b1beb9b182db19d",
+      "projection_file": "81c86217c04cb67924fd0cf0273694c2c3fe7b116c84c09a12ae8f1db4929521.projection.json.gz",
+      "projection": {
+        "bytes": 933,
+        "sha256": "b669ff70bc32c11558be67e99d30889f0a32a35c9de41a892b88fefe8d01c5a8"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "c3",
+        "machine": "mpgz690edgew",
+        "part": "p1-scope-0000",
+        "path": "data/desugar/whole-budget/at-entry/budget-past-limit/named-programs-corpus.json",
+        "bytes": 3473076,
+        "sha256": "8528359ccb8cb97b154c1163c50967258ee3c3274571ba18ebb77b9fa9aabaa1"
+      },
+      "rows": 1,
+      "header": {
+        "annotations": {
+          "tailMatch": [
+            1,
+            0
+          ]
+        },
+        "standardTable": {
+          "digest": "ae951e95ccc1918a55b98bd614b8dfcc2a217bf2799b8a2714794d9d3310bc2c",
+          "profile": "default",
+          "revision": 1
+        },
+        "version": 21
+      },
+      "projected_rows_sha256": "94e6b8fbb243121d1316bc166e4b49057720ad2ca0f6529c103d1c70293baa9c",
+      "projection_file": "8528359ccb8cb97b154c1163c50967258ee3c3274571ba18ebb77b9fa9aabaa1.projection.json.gz",
+      "projection": {
+        "bytes": 951,
+        "sha256": "d117b0051181e730fb61064949a996bf6f901931fbf829064c08b0653a59e962"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "old",
+        "machine": "mpgz690edgew",
+        "part": "p1-scope-0000",
+        "path": "data/desugar/whole-budget/at-entry/budget-whole-inner/named-programs-corpus.json",
+        "bytes": 13884613,
+        "sha256": "31a2809d672499590c84fde54442274da37d545ca59ab68957537d5ce82d7987"
+      },
+      "rows": 1,
+      "header": {
+        "annotations": {
+          "tailMatch": [
+            1,
+            0
+          ]
+        },
+        "standardTable": {
+          "digest": "00f1237e2f4927516f9051a7ef0fad2b6ab3349873d91133eed02a04440b051e",
+          "profile": "default",
+          "revision": 1
+        },
+        "version": 19
+      },
+      "projected_rows_sha256": "53f6d328b4f7a9a10a3b674bae54b729706bd98cc04427e8e9301c19a5e64a14",
+      "projection_file": "31a2809d672499590c84fde54442274da37d545ca59ab68957537d5ce82d7987.projection.json.gz",
+      "projection": {
+        "bytes": 1080,
+        "sha256": "7543d17b2744d65e4660ccc771a95723e08cca639f0182e2295bf92b572b9f35"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "old",
+        "machine": "mpgz690edgew",
+        "part": "p1-scope-0000",
+        "path": "data/interval/manifest/manifest-interval/interval-manifest-corpus.json",
+        "bytes": 2721268,
+        "sha256": "c364aa57f82a4ab082a7007a76ffe11473125581971610d9d7f776de9b667ab7"
+      },
+      "rows": 17,
+      "header": {
+        "kind": "interval-corpus",
+        "profile": "domain",
+        "surfaceVersion": 18,
+        "traversalVersion": 1,
+        "version": 2
+      },
+      "projected_rows_sha256": "f2e840a0ad77e4717b1f2e825f19e347805a76f105a7c4d0c5fb4ce35360ab47",
+      "projection_file": "c364aa57f82a4ab082a7007a76ffe11473125581971610d9d7f776de9b667ab7.projection.json.gz",
+      "projection": {
+        "bytes": 59361,
+        "sha256": "e9acf7ca81ae85b6f13d535d21a721559479b02d0e7594559aa5d9daf85ad560"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "c3",
+        "machine": "mpgz690edgew",
+        "part": "p1-scope-0000",
+        "path": "data/interval/manifest/manifest-interval/interval-manifest-corpus.json",
+        "bytes": 2726291,
+        "sha256": "8b24d1b3d85894d49701ec30b84d171b5dcc59d1632fa682bd7e71dff778ed8a"
+      },
+      "rows": 17,
+      "header": {
+        "kind": "interval-corpus",
+        "profile": "domain",
+        "surfaceVersion": 18,
+        "traversalVersion": 1,
+        "version": 3
+      },
+      "projected_rows_sha256": "da8db55640959db7ca9c3f0a7cfb00e387c1b8fe5f308e8f80f8a927b4d4d213",
+      "projection_file": "8b24d1b3d85894d49701ec30b84d171b5dcc59d1632fa682bd7e71dff778ed8a.projection.json.gz",
+      "projection": {
+        "bytes": 60241,
+        "sha256": "ebb133c9a4957bce3cb47fa88347f1cf2f95e779af29d496b47276ee795b556f"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "old",
+        "machine": "mpgz690edgew",
+        "part": "p1-scope-0000",
+        "path": "data/interval/manifest/manifest-interval/interval-manifest.json",
+        "bytes": 8488646,
+        "sha256": "4b3df005b7f23d8fd4f93b354134abd9d28f99f0d8e19ff84dd117f76187ecbe"
+      },
+      "rows": 18,
+      "header": {
+        "excludedModuleKinds": [
+          "Prelude",
+          "Stdlib"
+        ],
+        "kind": "interval-source-manifest",
+        "scope": "sourceModules",
+        "version": 1
+      },
+      "projected_rows_sha256": "d1de0a2ed4b5148356aab25253923ac822e0bb558bc2055fcf49a2f14893fbf9",
+      "projection_file": "4b3df005b7f23d8fd4f93b354134abd9d28f99f0d8e19ff84dd117f76187ecbe.projection.json.gz",
+      "projection": {
+        "bytes": 65474,
+        "sha256": "b996cd7a314b7664b378f85d8a0d5b9d29e26113b222291bb0de667898c0eee6"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "c3",
+        "machine": "mpgz690edgew",
+        "part": "p1-scope-0000",
+        "path": "data/interval/manifest/manifest-interval/interval-manifest.json",
+        "bytes": 8489486,
+        "sha256": "2206afb0bee1762f39915b6ddc1d608e7b598e6feee8d8ceea841e09e8499806"
+      },
+      "rows": 18,
+      "header": {
+        "excludedModuleKinds": [
+          "Prelude",
+          "Stdlib"
+        ],
+        "kind": "interval-source-manifest",
+        "scope": "sourceModules",
+        "version": 1
+      },
+      "projected_rows_sha256": "b5b05e9fd120c1b68388fbedce464774cee2d502ab87d94c8f968a4f6a7d25e5",
+      "projection_file": "2206afb0bee1762f39915b6ddc1d608e7b598e6feee8d8ceea841e09e8499806.projection.json.gz",
+      "projection": {
+        "bytes": 65864,
+        "sha256": "48ecb0a80923c7f8f2f37b6a427200bb0b66559713af3a14434e7db27dae9c79"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "old",
+        "machine": "mpgz690edgew",
+        "part": "p1-scope-0000",
+        "path": "data/interval/manifest/manifest-interval/interval-material.json",
+        "bytes": 2680933,
+        "sha256": "101afb35f4d6f873c19a7bfd79e7f5918ab06c17903f4bcadef6e065197bf18c"
+      },
+      "rows": 17,
+      "header": {
+        "expectations": "none",
+        "kind": "interval-source-material",
+        "profile": "domain",
+        "version": 1
+      },
+      "projected_rows_sha256": "4a76cbf2365ebb3340630a49b7abc7839620f2543c520b35ce2e9d03e05e9ad6",
+      "projection_file": "101afb35f4d6f873c19a7bfd79e7f5918ab06c17903f4bcadef6e065197bf18c.projection.json.gz",
+      "projection": {
+        "bytes": 57735,
+        "sha256": "2f24c441eea3b892119032fd6c30df9690390e0849d0d03b5cc3b162cff1a799"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "old",
+        "machine": "mpgz690edgew",
+        "part": "p1-scope-0000",
+        "path": "data/interval/manifest/manifest-interval/interval-observations.json",
+        "bytes": 5179980,
+        "sha256": "86cc2b3b5e520cd7983b273f8b62bfa809c0487351fd053546629187dfd298ed"
+      },
+      "rows": 17,
+      "header": {
+        "kind": "interval-source-observations",
+        "version": 2
+      },
+      "projected_rows_sha256": "af0bb66fd730ce0e949474c7a595bc5cc552945940ca57b1183a12bfc902cde2",
+      "projection_file": "86cc2b3b5e520cd7983b273f8b62bfa809c0487351fd053546629187dfd298ed.projection.json.gz",
+      "projection": {
+        "bytes": 4447,
+        "sha256": "2f634ffa7e452adbb9fce51632fe311afefade46efefaf5a6eeb1395303369c4"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "old",
+        "machine": "mpgz690edgew",
+        "part": "program-desugar-0000",
+        "path": "data/desugar/p1-scope/named-programs-builtins.json",
+        "bytes": 8708911,
+        "sha256": "547b5c017df7016cefae81e2a2e6c21d5b69a4617ed0f0dfc9e2779c17f98709"
+      },
+      "rows": 1808,
+      "header": {
+        "standardTable": {
+          "digest": "00f1237e2f4927516f9051a7ef0fad2b6ab3349873d91133eed02a04440b051e",
+          "profile": "default",
+          "revision": 1
+        },
+        "version": 10
+      },
+      "projected_rows_sha256": "d012947b31e6bdeea6c370d4d8e756b78cce03bcfa355957acf6af7e01e293bc",
+      "projection_file": "547b5c017df7016cefae81e2a2e6c21d5b69a4617ed0f0dfc9e2779c17f98709.projection.json.gz",
+      "projection": {
+        "bytes": 210596,
+        "sha256": "2825072b0e21d6923f8ba12ab02ee133795c384309f16e5b156df02e5effe154"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "c3",
+        "machine": "mpgz690edgew",
+        "part": "program-desugar-0000",
+        "path": "data/desugar/p1-scope/named-programs-builtins.json",
+        "bytes": 8784775,
+        "sha256": "3ff0deef469d79f93e1a830c96cd381c4a8caab95e450a1ef1a6aa69066116a1"
+      },
+      "rows": 1927,
+      "header": {
+        "standardTable": {
+          "digest": "ae951e95ccc1918a55b98bd614b8dfcc2a217bf2799b8a2714794d9d3310bc2c",
+          "profile": "default",
+          "revision": 1
+        },
+        "version": 10
+      },
+      "projected_rows_sha256": "9b88b23a29b3c95040f1bd0b28a75ba2944102d93c96c45fdcfc3d7bd3dbece1",
+      "projection_file": "3ff0deef469d79f93e1a830c96cd381c4a8caab95e450a1ef1a6aa69066116a1.projection.json.gz",
+      "projection": {
+        "bytes": 224026,
+        "sha256": "5e4aa866f82f7106842b0d35092515c7f9e00bf3ae7c896bcd1e5c8788596920"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "old",
+        "machine": "mpgz690edgew",
+        "part": "program-desugar-0000",
+        "path": "data/desugar/p1-scope/named-programs-corpus.json",
+        "bytes": 356071415,
+        "sha256": "7edd7cb9cd6aa86b0a5b62517f3cb4c1656aef9fdbaf414a4d0ba996a43f949d"
+      },
+      "rows": 1808,
+      "header": {
+        "annotations": {
+          "tailMatch": [
+            7159,
+            0
+          ],
+          "resultReturn": [
+            2005,
+            2005
+          ],
+          "resultMatch": [
+            487,
+            487
+          ]
+        },
+        "standardTable": {
+          "digest": "00f1237e2f4927516f9051a7ef0fad2b6ab3349873d91133eed02a04440b051e",
+          "profile": "default",
+          "revision": 1
+        },
+        "version": 19
+      },
+      "projected_rows_sha256": "23bf23089134abec76ea585f8024624d6cdf2318b4c0314aee41f29867871b42",
+      "projection_file": "7edd7cb9cd6aa86b0a5b62517f3cb4c1656aef9fdbaf414a4d0ba996a43f949d.projection.json.gz",
+      "projection": {
+        "bytes": 8323547,
+        "sha256": "4356921f6773c90620e3cbdb8fa0e182659c293d6ba0cf0647c6645dcb24f792"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "c3",
+        "machine": "mpgz690edgew",
+        "part": "program-desugar-0000",
+        "path": "data/desugar/p1-scope/named-programs-corpus.json",
+        "bytes": 359974590,
+        "sha256": "a92be752b5bf91c73b480e96ebbf888ee49f167df0991a45efbfa4c79bd5376b"
+      },
+      "rows": 1927,
+      "header": {
+        "annotations": {
+          "tailMatch": [
+            7163,
+            0
+          ],
+          "resultReturn": [
+            2005,
+            2005
+          ],
+          "resultMatch": [
+            487,
+            487
+          ]
+        },
+        "standardTable": {
+          "digest": "ae951e95ccc1918a55b98bd614b8dfcc2a217bf2799b8a2714794d9d3310bc2c",
+          "profile": "default",
+          "revision": 1
+        },
+        "version": 21
+      },
+      "projected_rows_sha256": "98ee26770d6a8f05542d2fe7f3ef63c9120ad331fb7d4811e48a3d6d6007d363",
+      "projection_file": "a92be752b5bf91c73b480e96ebbf888ee49f167df0991a45efbfa4c79bd5376b.projection.json.gz",
+      "projection": {
+        "bytes": 8380936,
+        "sha256": "724db35e2c7509ee09e16bef14c877026ebd6cf569da4ff115d5fb0ed68b5692"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "old",
+        "machine": "mpgz690edgew",
+        "part": "program-desugar-0000",
+        "path": "data/desugar/p1-scope/named-programs-stdlib.json",
+        "bytes": 41840601,
+        "sha256": "84e79b1708c9ae1107a6c3ab4830ea6c6371773b2c21b28a923124d6e5b9232c"
+      },
+      "rows": 1808,
+      "header": {
+        "standardTable": {
+          "digest": "00f1237e2f4927516f9051a7ef0fad2b6ab3349873d91133eed02a04440b051e",
+          "profile": "default",
+          "revision": 1
+        },
+        "version": 10
+      },
+      "projected_rows_sha256": "766fbeb1b614cdd54a4d3af3fcf0a1f87953413d91431833db3ab484e0a64b43",
+      "projection_file": "84e79b1708c9ae1107a6c3ab4830ea6c6371773b2c21b28a923124d6e5b9232c.projection.json.gz",
+      "projection": {
+        "bytes": 285019,
+        "sha256": "2a22f3d137e59854288026f672b68275aefd3413387970b7b5a9e5c0ebb855ba"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "c3",
+        "machine": "mpgz690edgew",
+        "part": "program-desugar-0000",
+        "path": "data/desugar/p1-scope/named-programs-stdlib.json",
+        "bytes": 42737325,
+        "sha256": "db2ebe9b01ddadb0ab580c8143731c1d0cde1a149b47e4313630a0c9fe5ec90c"
+      },
+      "rows": 1927,
+      "header": {
+        "standardTable": {
+          "digest": "ae951e95ccc1918a55b98bd614b8dfcc2a217bf2799b8a2714794d9d3310bc2c",
+          "profile": "default",
+          "revision": 1
+        },
+        "version": 10
+      },
+      "projected_rows_sha256": "331ecdbe988669817b58055c6ce8761d1ca555d6725adedc0d2a01166511c581",
+      "projection_file": "db2ebe9b01ddadb0ab580c8143731c1d0cde1a149b47e4313630a0c9fe5ec90c.projection.json.gz",
+      "projection": {
+        "bytes": 298814,
+        "sha256": "d5b6b782538cbdfc20097299369c6310a420c8d1ddc55affb62767a4bc19fd0d"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "old",
+        "machine": "mpgz690edgew",
+        "part": "interval-manifest-0000",
+        "path": "data/interval/manifests/0/source-manifest-0.report.json",
+        "bytes": 26471997,
+        "sha256": "e9b60fb86b0ec4cd989601718b7cb3f59928e882c62f4fb65c665c84be201b0c"
+      },
+      "rows": 1414,
+      "header": {
+        "version": 2,
+        "profileManifest": {
+          "requiredProfiles": [
+            "base",
+            "flow",
+            "width",
+            "range",
+            "domain"
+          ],
+          "profile": "domain",
+          "inputCount": "1414",
+          "excludedCount": "0",
+          "definitionCount": "64054",
+          "comparedCount": "0",
+          "bodyCount": "100035"
+        },
+        "profile": "domain",
+        "phaseDepthCount": "0",
+        "mode": "analyze",
+        "matched": true,
+        "kind": "interval-report",
+        "initialFuel": "6615384",
+        "informativeCount": "0",
+        "excludedCount": "0",
+        "comparedCount": "0",
+        "accepted": false,
+        "acceptanceReasons": [
+          "emptyComparison",
+          "allTop"
+        ]
+      },
+      "projected_rows_sha256": "ba03805670418ea38a75cabc22561f8369a49df87f54fb869422e0cc34d65966",
+      "projection_file": "e9b60fb86b0ec4cd989601718b7cb3f59928e882c62f4fb65c665c84be201b0c.projection.json.gz",
+      "projection": {
+        "bytes": 628607,
+        "sha256": "49c6f66c1de3fe4b1c42a90fa118527d1b36c8da4e45853c2e444128fb81f1cd"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    },
+    {
+      "source": {
+        "side": "c3",
+        "machine": "mpgz690edgew",
+        "part": "interval-manifest-0000",
+        "path": "data/interval/manifests/0/source-manifest-0.report.json",
+        "bytes": 26535325,
+        "sha256": "ad1070baa5ae36cfed7b3f1485587355e9f9d211364c7284d1ad7c19dbfc07a6"
+      },
+      "rows": 1452,
+      "header": {
+        "version": 3,
+        "profileManifest": {
+          "requiredProfiles": [
+            "base",
+            "flow",
+            "width",
+            "range",
+            "domain"
+          ],
+          "profile": "domain",
+          "inputCount": "1452",
+          "excludedCount": "0",
+          "definitionCount": "64170",
+          "comparedCount": "0",
+          "bodyCount": "100158"
+        },
+        "profile": "domain",
+        "phaseDepthCount": "0",
+        "mode": "analyze",
+        "matched": true,
+        "kind": "interval-report",
+        "initialFuel": "6617620",
+        "informativeCount": "0",
+        "excludedCount": "0",
+        "comparedCount": "0",
+        "accepted": false,
+        "acceptanceReasons": [
+          "emptyComparison",
+          "allTop"
+        ]
+      },
+      "projected_rows_sha256": "74ed46ce2f4c238b76a87ef15c3fa7f2aee40cba8b9342408d1684ff9ecd5d58",
+      "projection_file": "ad1070baa5ae36cfed7b3f1485587355e9f9d211364c7284d1ad7c19dbfc07a6.projection.json.gz",
+      "projection": {
+        "bytes": 639191,
+        "sha256": "375f0fde81364633af4d41d942c9a9d0958715a034edbfda68f65ff5f54088d7"
+      },
+      "original_full_bytes_hashed": true,
+      "all_original_inputs_parsed": true,
+      "raw_original_not_copied": true,
+      "selected_full_row": "range-selection-waits",
+      "helper_sha256": "c114dc6c064205952bdc9d79d2e64d1453a2288f8df2ed7430dec569aabc8c3f"
+    }
+  ],
+  "product_execution": false,
+  "formal_stage_execution": false,
+  "read_only_originals": true,
+  "designer_acceptance": false,
+  "limitation": "入力全体の指紋・全意味欄/型/本体の子欄指紋と指定した実値の投影であり、全原JSONの公開コピーではない。"
+}

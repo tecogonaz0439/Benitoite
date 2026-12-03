@@ -1,0 +1,64 @@
+# 段14の読者の処置
+
+基準 `02aab22dc`。最終の全既定8入口は2473 jobsで成功し、廃止1件を除く直接58・下流410読者の未検査は0件である。検査の実績はresults.mdとs14-runs.jsonlに記す。
+
+| モジュール | 処置・供給源 |
+|---|---|
+| `Surface.Check` | 同じ候補で変更。定義・言明の差と供給源はs14-definitions.md及びs14-statements.mdへ記録 |
+| `Surface.CheckArguments` | 同じ候補で変更。定義・言明の差と供給源はs14-definitions.md及びs14-statements.mdへ記録 |
+| `Surface.CheckCollectionSound` | 同じ候補で変更。定義・言明の差と供給源はs14-definitions.md及びs14-statements.mdへ記録 |
+| `Surface.CheckDeclarationBase` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.CheckDeclarations` | 同じ候補で変更。定義・言明の差と供給源はs14-definitions.md及びs14-statements.mdへ記録 |
+| `Surface.CheckDeclarationsSound` | 同じ候補で変更。定義・言明の差と供給源はs14-definitions.md及びs14-statements.mdへ記録 |
+| `Surface.CheckExamples` | 同じ候補で変更。定義・言明の差と供給源はs14-definitions.md及びs14-statements.mdへ記録 |
+| `Surface.CheckExprHeadSound` | 同じ候補で変更。定義・言明の差と供給源はs14-definitions.md及びs14-statements.mdへ記録 |
+| `Surface.CheckHandler` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.CheckInfer` | 同じ候補で変更。定義・言明の差と供給源はs14-definitions.md及びs14-statements.mdへ記録 |
+| `Surface.CheckInferExamples` | 同じ候補で変更。定義・言明の差と供給源はs14-definitions.md及びs14-statements.mdへ記録 |
+| `Surface.CheckMethodRangeExamples` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.CheckOpen` | 同じ候補で変更。定義・言明の差と供給源はs14-definitions.md及びs14-statements.mdへ記録 |
+| `Surface.CheckOpenArguments` | 同じ候補で変更。定義・言明の差と供給源はs14-definitions.md及びs14-statements.mdへ記録 |
+| `Surface.CheckOpenCollectionSound` | 同じ候補で変更。定義・言明の差と供給源はs14-definitions.md及びs14-statements.mdへ記録 |
+| `Surface.CheckOpenDeclarations` | 同じ候補で変更。定義・言明の差と供給源はs14-definitions.md及びs14-statements.mdへ記録 |
+| `Surface.CheckOpenExprHeadSound` | 同じ候補で変更。定義・言明の差と供給源はs14-definitions.md及びs14-statements.mdへ記録 |
+| `Surface.CheckOpenFormation` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.CheckOpenInfer` | 同じ候補で変更。定義・言明の差と供給源はs14-definitions.md及びs14-statements.mdへ記録 |
+| `Surface.CheckOpenSound` | 同じ候補で変更。定義・言明の差と供給源はs14-definitions.md及びs14-statements.mdへ記録 |
+| `Surface.CheckOpenSoundBase` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.CheckSound` | 同じ候補で変更。定義・言明の差と供給源はs14-definitions.md及びs14-statements.mdへ記録 |
+| `Surface.CheckSoundBase` | 同じ候補で変更。定義・言明の差と供給源はs14-definitions.md及びs14-statements.mdへ記録 |
+| `Surface.CheckSource` | 同じ候補で変更。定義・言明の差と供給源はs14-definitions.md及びs14-statements.mdへ記録 |
+| `Surface.ClauseNormalTransport` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.ClauseRangeExamples` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.ClauseRangesDesugar` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.Desugar` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.Examples` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.Identity` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.MethodBodyRangeExamples` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.Monad2Examples` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.OpenStandardClauses` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.OpenSurface` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.OpenSurfaceCalls` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.OpenSurfaceHandlers` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.OpenSurfaceProperty1` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.OpenSurfaceScoped` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.OperationRangeExamples` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.PredicateSimulationOpenPipeSafety` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.PredicateSimulationProgram` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.PredicateSimulationSourceCode` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.Program` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.Property1` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.Property1Calls` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.Property1Match` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.RangeCheckBoundary` | 非空なら常に拒否する6補題を廃止。実際の受理と個数・種類の拒否はCheckOperationRangeExamplesへ置き換える |
+| `Surface.RangeFunctionExamples` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.RangeMap` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.RangeStandard` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.RangeSyntaxLemmas` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.Rules` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.ScopeNumbering` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.Scoped` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.SourceRename` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.Syntax` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.TesterTyping` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |
+| `Surface.Theorems` | ソースの変更なし。既定8入口のimport閉包に含めて検査した。署名の変更を要しない |

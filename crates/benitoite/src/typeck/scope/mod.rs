@@ -1,13 +1,15 @@
 //! 型の確定から独立した Scope の必須判定の入力
-//! （設計書 02-05「Scope の必須判定の入力」）。
+//! （設計書 02-05「Inputs for mandatory Scope checking」）。
 //! 構造を先に収集し、番号付けだけに必要な補間の変換の有無を後から補う。
 
 mod accept;
 mod input;
 mod local;
 mod lower;
+pub(crate) mod warnings;
 pub use accept::*;
 pub use local::*;
+pub(in crate::typeck) use warnings::{path_base_difference, path_base_warning};
 #[cfg(test)]
 mod accept_tests;
 #[cfg(test)]
@@ -24,6 +26,8 @@ use crate::base::{BindingId, NodeId, NodeMap, Span};
 pub enum ScopeDeclaration {
     /// パスの検査。
     CheckPath,
+    /// 起点を渡したパスの検査。
+    CheckPathAt,
     /// 要求の検査。
     CheckRequest,
     /// パスの射影。
@@ -41,6 +45,7 @@ impl ScopeDeclaration {
     pub fn name(self) -> &'static str {
         match self {
             Self::CheckPath => "Scope.checkPathIn",
+            Self::CheckPathAt => "Scope.checkPathInAt",
             Self::CheckRequest => "Http.checkRequestIn",
             Self::PathValue => "Scope.pathInValue",
             Self::RequestValue => "Http.requestInValue",

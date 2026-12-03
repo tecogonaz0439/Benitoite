@@ -1,0 +1,5 @@
+function main() -> Unit
+  bind d: Decimal{v | v = 1.00m} <- 1.0m
+  bind e: Decimal{v | 1.0m < v} <- 2.5m
+  ()
+end function

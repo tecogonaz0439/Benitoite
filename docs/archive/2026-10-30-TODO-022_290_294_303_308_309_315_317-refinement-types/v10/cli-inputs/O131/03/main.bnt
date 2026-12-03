@@ -1,0 +1,4 @@
+function main() -> Unit
+  bind xs: List[Integer]{v | List.length(v) = 2} <- [1, 2]
+  ()
+end function

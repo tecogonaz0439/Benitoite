@@ -1,0 +1,10 @@
+import Benitoite.Unofficial.Scope
+function accept[range R: path](witness: Scope.PathIn[R], g: function(path: Scope.PathIn[R]) -> String) -> String
+ return g(path: witness)
+end function
+function topPath(path: Scope.PathIn) -> String
+ return Scope.pathInValue(path: path)
+end function
+function check[range R: path](witness: Scope.PathIn[R]) -> String
+ return accept(witness: witness, g: topPath)
+end function

@@ -1,5 +1,5 @@
 //! 操作数と保持項目数の本体・全体の予算
-//! （設計書 02-05「区間解析の駆動と予算」）。
+//! （設計書 02-05「Driver and budgets for interval analysis」）。
 
 /// ホストの幅・容量によらない上限。
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

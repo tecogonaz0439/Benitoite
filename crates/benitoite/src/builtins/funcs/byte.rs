@@ -1,4 +1,4 @@
-//! Byte の変換とビット演算（設計書 01-04「Byte（初回リリース版）」「ビット演算（初回リリース版）」）。
+//! Byte の変換とビット演算（設計書 01-04「Byte (first release)」「Bitwise operations (first release)」）。
 
 use crate::builtins::iface::{BuiltinDecl, builtin};
 use crate::runtime::heap::Value;

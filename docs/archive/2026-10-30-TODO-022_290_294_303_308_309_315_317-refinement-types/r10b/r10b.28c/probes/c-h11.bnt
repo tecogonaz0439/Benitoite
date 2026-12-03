@@ -1,0 +1,9 @@
+function k[T](x: T, y: T) -> T
+  return x
+end function
+function f(n: Integer{v | 0 < v}) -> Integer{v | 0 < v}
+  return k(x: 1, y: 2)
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,236 @@
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function needEq(a: Integer, b: Integer{v | v = a}) -> Unit
+  ()
+end function
+function lt(a: Integer, b: Integer{v | a < v}) -> Unit
+  ()
+end function
+function pick(a: Integer, b: Integer) -> Integer{v | v = b}
+  return b
+end function
+function idf(x: Integer) -> Integer{v | v = x}
+  return x
+end function
+function g() -> Integer
+  return 0
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+function two[T](a: T, b: T) -> T
+  return a
+end function
+function snd[T](a: T, b: T) -> T
+  return b
+end function
+function f(m: Integer{v | 0 < v}, x: Integer) -> Integer{v | 0 < v}
+  bind r <- match x with
+    case 1 -> m
+    case 2 -> m
+    case 3 -> m
+    case 4 -> m
+    case 5 -> m
+    case 6 -> m
+    case 7 -> m
+    case 8 -> m
+    case 9 -> m
+    case 10 -> m
+    case 11 -> m
+    case 12 -> m
+    case 13 -> m
+    case 14 -> m
+    case 15 -> m
+    case 16 -> m
+    case 17 -> m
+    case 18 -> m
+    case 19 -> m
+    case 20 -> m
+    case 21 -> m
+    case 22 -> m
+    case 23 -> m
+    case 24 -> m
+    case 25 -> m
+    case 26 -> m
+    case 27 -> m
+    case 28 -> m
+    case 29 -> m
+    case 30 -> m
+    case 31 -> m
+    case 32 -> m
+    case 33 -> m
+    case 34 -> m
+    case 35 -> m
+    case 36 -> m
+    case 37 -> m
+    case 38 -> m
+    case 39 -> m
+    case 40 -> m
+    case 41 -> m
+    case 42 -> m
+    case 43 -> m
+    case 44 -> m
+    case 45 -> m
+    case 46 -> m
+    case 47 -> m
+    case 48 -> m
+    case 49 -> m
+    case 50 -> m
+    case 51 -> m
+    case 52 -> m
+    case 53 -> m
+    case 54 -> m
+    case 55 -> m
+    case 56 -> m
+    case 57 -> m
+    case 58 -> m
+    case 59 -> m
+    case 60 -> m
+    case 61 -> m
+    case 62 -> m
+    case 63 -> m
+    case 64 -> m
+    case 65 -> m
+    case 66 -> m
+    case 67 -> m
+    case 68 -> m
+    case 69 -> m
+    case 70 -> m
+    case 71 -> m
+    case 72 -> m
+    case 73 -> m
+    case 74 -> m
+    case 75 -> m
+    case 76 -> m
+    case 77 -> m
+    case 78 -> m
+    case 79 -> m
+    case 80 -> m
+    case 81 -> m
+    case 82 -> m
+    case 83 -> m
+    case 84 -> m
+    case 85 -> m
+    case 86 -> m
+    case 87 -> m
+    case 88 -> m
+    case 89 -> m
+    case 90 -> m
+    case 91 -> m
+    case 92 -> m
+    case 93 -> m
+    case 94 -> m
+    case 95 -> m
+    case 96 -> m
+    case 97 -> m
+    case 98 -> m
+    case 99 -> m
+    case 100 -> m
+    case 101 -> m
+    case 102 -> m
+    case 103 -> m
+    case 104 -> m
+    case 105 -> m
+    case 106 -> m
+    case 107 -> m
+    case 108 -> m
+    case 109 -> m
+    case 110 -> m
+    case 111 -> m
+    case 112 -> m
+    case 113 -> m
+    case 114 -> m
+    case 115 -> m
+    case 116 -> m
+    case 117 -> m
+    case 118 -> m
+    case 119 -> m
+    case 120 -> m
+    case 121 -> m
+    case 122 -> m
+    case 123 -> m
+    case 124 -> m
+    case 125 -> m
+    case 126 -> m
+    case 127 -> m
+    case 128 -> m
+    case 129 -> m
+    case 130 -> m
+    case 131 -> m
+    case 132 -> m
+    case 133 -> m
+    case 134 -> m
+    case 135 -> m
+    case 136 -> m
+    case 137 -> m
+    case 138 -> m
+    case 139 -> m
+    case 140 -> m
+    case 141 -> m
+    case 142 -> m
+    case 143 -> m
+    case 144 -> m
+    case 145 -> m
+    case 146 -> m
+    case 147 -> m
+    case 148 -> m
+    case 149 -> m
+    case 150 -> m
+    case 151 -> m
+    case 152 -> m
+    case 153 -> m
+    case 154 -> m
+    case 155 -> m
+    case 156 -> m
+    case 157 -> m
+    case 158 -> m
+    case 159 -> m
+    case 160 -> m
+    case 161 -> m
+    case 162 -> m
+    case 163 -> m
+    case 164 -> m
+    case 165 -> m
+    case 166 -> m
+    case 167 -> m
+    case 168 -> m
+    case 169 -> m
+    case 170 -> m
+    case 171 -> m
+    case 172 -> m
+    case 173 -> m
+    case 174 -> m
+    case 175 -> m
+    case 176 -> m
+    case 177 -> m
+    case 178 -> m
+    case 179 -> m
+    case 180 -> m
+    case 181 -> m
+    case 182 -> m
+    case 183 -> m
+    case 184 -> m
+    case 185 -> m
+    case 186 -> m
+    case 187 -> m
+    case 188 -> m
+    case 189 -> m
+    case 190 -> m
+    case 191 -> m
+    case 192 -> m
+    case 193 -> m
+    case 194 -> m
+    case 195 -> m
+    case 196 -> m
+    case 197 -> m
+    case 198 -> m
+    case 199 -> m
+    case 200 -> m
+    case _ -> m
+  end match
+  return r
+end function
+function main() -> Unit
+  ()
+end function

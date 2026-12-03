@@ -1,4 +1,4 @@
-//! フォーマッタと `benitoite fmt`（設計書 06-03、06-01「`fmt` のコマンドライン（初回リリース版）」）。
+//! フォーマッタと `benitoite fmt`（設計書 06-03、06-01「`fmt` command line (first release)」）。
 //! 整形は字句と改行の印の列を辿って字句の字面を写し、その間に空白・字下げ・
 //! 空の行・コメントを置く。AST は字句の役割を決めるためだけに使う。
 
@@ -8,7 +8,7 @@ pub mod verify;
 
 use crate::diag::Diagnostic;
 
-/// 字下げの一段の空白の数（06-03「字下げ」）。
+/// 字下げの一段の空白の数（06-03「Indentation」）。
 pub const INDENT_WIDTH: usize = 2;
 
 /// 整形の結果。
@@ -22,13 +22,13 @@ pub struct Formatted {
 /// 整形できなかった理由。
 #[derive(Clone, PartialEq, Debug)]
 pub enum FormatError {
-    /// 字句か構文の誤り（06-03「構文の誤りがあるファイル」）。ファイルを書き換えずに診断を書く
+    /// 字句か構文の誤り（06-03「Files with syntax errors」）。ファイルを書き換えずに診断を書く
     Syntax(Vec<Diagnostic>),
-    /// 整形後の検証の失敗（06-03「整形後の検証」）。処理系の不具合であり、文字列は調べるための説明
+    /// 整形後の検証の失敗（06-03「Post-format verification」）。処理系の不具合であり、文字列は調べるための説明
     Verify(String),
 }
 
-/// `fmt` が書く文と、報告の型板に埋める語（設計書 02-10「文言の言語」）。
+/// `fmt` が書く文と、報告の型板に埋める語（設計書 02-10「Message language」）。
 pub mod text {
     /// `--check` で、整形で変わるファイル一つの行。`{path}` は表示名
     pub const WOULD_REFORMAT: &str = "would reformat {path}";
@@ -62,7 +62,7 @@ use crate::syntax::newline::resolve_newlines;
 use crate::syntax::parser::parse;
 
 /// 一つのソースを整形する（本章「整形の流れ」）。`kind` が `SourceKind::Prelude` なら、標準ライブラリのソースの構文で解析する
-/// （06-03「標準ライブラリのソース」）。`file` は診断の span に使うファイル ID である。
+/// （06-03「Standard library source」）。`file` は診断の span に使うファイル ID である。
 pub fn format_source(
     file: FileId,
     kind: SourceKind,
@@ -80,7 +80,7 @@ pub fn format_source(
         &mut IdGen::new(),
     );
     // 断るのは字句か構文の誤り（E01nn・E02nn）があるときだけで、そのほかの構文解析の診断は捨てる
-    // （本章「整形の流れ」の 2、設計書 06-03「構文の誤りがあるファイル」）。
+    // （本章「整形の流れ」の 2、設計書 06-03「Files with syntax errors」）。
     if lexed.diagnostics.iter().any(is_syntax_error)
         || parsed.diagnostics.iter().any(is_syntax_error)
     {
@@ -101,7 +101,7 @@ pub fn format_source(
 }
 
 /// 整形を断る診断（字句の誤り E01nn か構文の誤り E02nn）か。診断コードの表は区分の欄を持たないので、番号の
-/// 区間（設計書 02-10「診断コード」）で判定する。コードのない診断（処理系の不具合）も断る側に入れる。
+/// 区間（設計書 02-10「Diagnostic codes」）で判定する。コードのない診断（処理系の不具合）も断る側に入れる。
 pub(crate) fn is_syntax_error(diagnostic: &Diagnostic) -> bool {
     diagnostic.code.is_none_or(|code| {
         let id = code.info().id;
@@ -129,12 +129,14 @@ fn run_fmt_with(
     for given in &args.paths {
         let resolved = env.working_directory.join(given);
         let display = given.to_string_lossy().into_owned();
-        // 直接与えたリンクは辿る（設計書 06-01「`fmt` のコマンドライン（初回リリース版）」）ので、`metadata` で辿った先の種類を見る。
+        // 直接与えたリンクは辿る（設計書 06-01「`fmt` command line (first release)」）ので、`metadata` で辿った先の種類を見る。
         let is_dir = std::fs::metadata(&resolved).is_ok_and(|m| m.is_dir());
         if !is_dir {
             status = status.max(fmt_file(args, env, format, &resolved, &display));
             continue;
         }
+        // 設定の内容で収集対象を決めない。`package.bnt` も他のソースと同じ整形へ渡す
+        // （設計書 06-09「Handling of `test` and `fmt`」）。
         match args::bnt_files(&resolved) {
             Ok(files) => {
                 for file in files {
@@ -160,7 +162,7 @@ fn run_fmt_with(
     status
 }
 
-/// 一つのファイルを整形し、終了状態への寄与を返す（設計書 06-01「`fmt` のコマンドライン（初回リリース版）」）。
+/// 一つのファイルを整形し、終了状態への寄与を返す（設計書 06-01「`fmt` command line (first release)」）。
 fn fmt_file(
     args: &PathArgs,
     env: &CliEnv,
@@ -194,7 +196,7 @@ fn fmt_file(
         return EXIT_INTERNAL;
     };
     // panic の記録はスレッドごとに持つため、捕捉も段のスレッドの中で行う
-    // （設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // （設計書 02-01「Function calls and the language implementation stack」）。
     let formatted = match crate::pipeline::on_large_stack(|| {
         panic_boundary::catch(|| format(source_text, file))
     }) {
@@ -279,12 +281,12 @@ fn write_diag(env: &CliEnv, format: DiagFormat, sources: &SourceTable, diag: &Di
     let _result = env.stderr.write_bytes(message.as_bytes());
 }
 
-/// 理由の文（設計書 02-10「文言の言語」）。文は `modules::text::SOURCE_TOO_LARGE` と同じで、そちらが `pub(super)` なので写す。
+/// 理由の文（設計書 02-10「Message language」）。文は `modules::text::SOURCE_TOO_LARGE` と同じで、そちらが `pub(super)` なので写す。
 mod source_text {
     pub(super) const SOURCE_TOO_LARGE: &str = "the source file exceeds the size limit of 256 MiB";
 }
 
-/// 整形の結果でファイルを置き換える（06-01「`fmt` のコマンドライン（初回リリース版）」）。
+/// 整形の結果でファイルを置き換える（06-01「`fmt` command line (first release)」）。
 /// 同じディレクトリに一時ファイルを 0600 で作り、内容を書いて元のファイルの許可の設定を写してから、名前の変更で置き換える。
 /// 元のファイルの所有者が実行した利用者と違う、所有者の書き込みの許可がない、固いリンクが二つ以上ある場合は、
 /// `replacement_refusal` の判定で置き換えを拒む。失敗したら元のファイルを変えずに残し、一時ファイルを消して、
@@ -307,7 +309,7 @@ pub(crate) fn replace_file_with(
             .arg("reason", error.to_string())
             .note("reason")
     };
-    // 直接与えたリンクは辿った先のファイルを置き換え、リンクそのものは変えない（設計書 06-01「`fmt` のコマンドライン（初回リリース版）」）。
+    // 直接与えたリンクは辿った先のファイルを置き換え、リンクそのものは変えない（設計書 06-01「`fmt` command line (first release)」）。
     let is_link = std::fs::symlink_metadata(path).is_ok_and(|m| m.file_type().is_symlink());
     let target = if is_link {
         std::fs::canonicalize(path).map_err(|e| Box::new(write_error(&e).build()))?
@@ -334,7 +336,7 @@ pub(crate) fn replace_file_with(
         }
         file.write_all(content)?;
         file.sync_all()?;
-        // 実行の許可を整形で失わないよう、書き終えた後に元の許可の設定を写す（設計書 06-01「`fmt` のコマンドライン（初回リリース版）」）。
+        // 実行の許可を整形で失わないよう、書き終えた後に元の許可の設定を写す（設計書 06-01「`fmt` command line (first release)」）。
         file.set_permissions(original.permissions())
     });
     drop(file);

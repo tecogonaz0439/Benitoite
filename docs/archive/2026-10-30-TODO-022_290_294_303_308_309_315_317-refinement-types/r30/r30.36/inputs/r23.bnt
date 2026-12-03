@@ -1,0 +1,12 @@
+import Benitoite.Unofficial.Refinement
+function make(n: Integer) -> function(value: Integer) -> Result[Integer{x | x < n}, Refinement.CheckError]
+ return lambda(value: Integer) -> Result[Integer{x | x < n}, Refinement.CheckError]
+   return Refinement.check(value: value)
+  end lambda
+end function
+function main() -> Unit
+ bind g <- make(n: 3)
+ bind c <- g(value: 2)
+ bind s <- Result.isOk(c)
+ ()
+end function

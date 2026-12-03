@@ -1,0 +1,12 @@
+function need(value: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function identity[T](value: T) -> T
+  return value
+end function
+function use(n: Integer) -> Unit
+  need(value: identity(value: n))
+end function
+function main() -> Unit
+  ()
+end function

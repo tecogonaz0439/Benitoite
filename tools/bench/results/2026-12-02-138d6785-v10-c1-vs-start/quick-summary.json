@@ -1,0 +1,56 @@
+{
+  "quick": true,
+  "acceptance_evidence": false,
+  "case_count": 290,
+  "section_counts": {
+    "16.6": 5,
+    "16.7": 12,
+    "runtime": 8,
+    "16.2": 24,
+    "16.3": 49,
+    "16.4": 38,
+    "16.8": 4,
+    "16.9": 11,
+    "16.5": 139
+  },
+  "samples": 2,
+  "commits": {
+    "before": "80e8127a4f7edff946529153b2002666cc35edc1",
+    "after": "138d6785cb6e70880d55d47187ee5e94b04678a1"
+  },
+  "skipped": [
+    {
+      "case": "bridge-nodes-4",
+      "state": "before",
+      "reason": "case excludes this state"
+    },
+    {
+      "case": "bridge-nodes-8",
+      "state": "before",
+      "reason": "case excludes this state"
+    }
+  ],
+  "resources": "none",
+  "invocation": {
+    "command": [
+      "tools/bench/compare/run.py",
+      "--tier",
+      "short",
+      "--state",
+      "before=80e8127a4f7edff946529153b2002666cc35edc1",
+      "--state",
+      "after=138d6785cb6e70880d55d47187ee5e94b04678a1",
+      "--name",
+      "v10-c1-vs-start",
+      "--quick",
+      "--out",
+      "$REPO/target/release-short/quick"
+    ],
+    "seconds": 703.305050346069,
+    "resumed": false
+  },
+  "raw_manifest": {
+    "bytes": 473874,
+    "sha256": "0e671c2f57258171ec73a0b97480e33f7604730e61b4b3858f9389e8bad6ad10"
+  }
+}

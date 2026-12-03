@@ -1,0 +1,196 @@
+{
+  "date": "2026-12-03",
+  "kind": "post-acceptance supplemental check; not a formal rerun",
+  "base_source_equivalent_to": "71512dfb96ecce562818b8e29f375417668124cc",
+  "source_equivalence": "B0 と v0.0.13 の Git tree が同じ。B0 の観測を v0.0.13 の新規実行として数えない。",
+  "cases": [
+    {
+      "input": {
+        "path": "unit-value-args-minimal.bnt",
+        "bytes": 40,
+        "sha256": "e2631ff9b6c475a54ed87dd3f3a3f2b0075c30b1f8283879a047bb6c01fb3746"
+      },
+      "side": "base",
+      "candidate": "80e8127a4f7edff946529153b2002666cc35edc1",
+      "candidate_tree": "8eb71d345e2732471d66e654ef78bc787b27f1d3",
+      "argv": [
+        "benitoite",
+        "check",
+        "<input:unit-value-args-minimal.bnt>"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "binary": {
+        "bytes": 41392520,
+        "sha256": "5a9dd39707e45716ef55815c0673f557bdc7748ae53e35e4dd35edb5961f6e44"
+      },
+      "streams": {
+        "stdout": {
+          "original": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "published": {
+            "path": "base-unit-value-args-minimal.stdout.txt",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "normalization": null
+        },
+        "stderr": {
+          "original": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "published": {
+            "path": "base-unit-value-args-minimal.stderr.txt",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "normalization": null
+        }
+      }
+    },
+    {
+      "input": {
+        "path": "unit-value-args-minimal.bnt",
+        "bytes": 40,
+        "sha256": "e2631ff9b6c475a54ed87dd3f3a3f2b0075c30b1f8283879a047bb6c01fb3746"
+      },
+      "side": "c3",
+      "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "candidate_tree": "498a7086df56c14e50801f92925781d4a398b79f",
+      "argv": [
+        "benitoite",
+        "check",
+        "<input:unit-value-args-minimal.bnt>"
+      ],
+      "exit_code": 3,
+      "timed_out": false,
+      "binary": {
+        "bytes": 46100040,
+        "sha256": "bbbea4c805620d3dfde26ff4e5b4cc18378c6592f8a214750c6c93f9b4668dc8"
+      },
+      "streams": {
+        "stdout": {
+          "original": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "published": {
+            "path": "c3-unit-value-args-minimal.stdout.txt",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "normalization": null
+        },
+        "stderr": {
+          "original": {
+            "bytes": 300,
+            "sha256": "385634ba4abc63ae61d04f279e85930a247f8902fd0fd9e8568c4592d576bb18"
+          },
+          "published": {
+            "path": "c3-unit-value-args-minimal.stderr.txt",
+            "bytes": 300,
+            "sha256": "385634ba4abc63ae61d04f279e85930a247f8902fd0fd9e8568c4592d576bb18"
+          },
+          "normalization": null
+        }
+      }
+    },
+    {
+      "input": {
+        "path": "nonalias-value-args-annotation.bnt",
+        "bytes": 63,
+        "sha256": "e193b1b6d1b67c4f646e480589851bde6091a40bb3d0b4c0e5597927d4648851"
+      },
+      "side": "base",
+      "candidate": "80e8127a4f7edff946529153b2002666cc35edc1",
+      "candidate_tree": "8eb71d345e2732471d66e654ef78bc787b27f1d3",
+      "argv": [
+        "benitoite",
+        "check",
+        "<input:nonalias-value-args-annotation.bnt>"
+      ],
+      "exit_code": 2,
+      "timed_out": false,
+      "binary": {
+        "bytes": 41392520,
+        "sha256": "5a9dd39707e45716ef55815c0673f557bdc7748ae53e35e4dd35edb5961f6e44"
+      },
+      "streams": {
+        "stdout": {
+          "original": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "published": {
+            "path": "base-nonalias-value-args-annotation.stdout.txt",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "normalization": null
+        },
+        "stderr": {
+          "original": {
+            "bytes": 345,
+            "sha256": "e45839cfade36022282278b746c61f8804c0b42f4896eb12c3d606ef036e9e59"
+          },
+          "published": {
+            "path": "base-nonalias-value-args-annotation.stderr.txt",
+            "bytes": 251,
+            "sha256": "6ce72aea189e5fd4e58354ecd352007c24f46c079cc06a0a99a7db49989ca530"
+          },
+          "normalization": "元入力の絶対パス二出現だけを <input:nonalias-value-args-annotation.bnt> に置換。その他のバイトは不変。"
+        }
+      }
+    },
+    {
+      "input": {
+        "path": "nonalias-value-args-annotation.bnt",
+        "bytes": 63,
+        "sha256": "e193b1b6d1b67c4f646e480589851bde6091a40bb3d0b4c0e5597927d4648851"
+      },
+      "side": "c3",
+      "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "candidate_tree": "498a7086df56c14e50801f92925781d4a398b79f",
+      "argv": [
+        "benitoite",
+        "check",
+        "<input:nonalias-value-args-annotation.bnt>"
+      ],
+      "exit_code": 3,
+      "timed_out": false,
+      "binary": {
+        "bytes": 46100040,
+        "sha256": "bbbea4c805620d3dfde26ff4e5b4cc18378c6592f8a214750c6c93f9b4668dc8"
+      },
+      "streams": {
+        "stdout": {
+          "original": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "published": {
+            "path": "c3-nonalias-value-args-annotation.stdout.txt",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "normalization": null
+        },
+        "stderr": {
+          "original": {
+            "bytes": 300,
+            "sha256": "385634ba4abc63ae61d04f279e85930a247f8902fd0fd9e8568c4592d576bb18"
+          },
+          "published": {
+            "path": "c3-nonalias-value-args-annotation.stderr.txt",
+            "bytes": 300,
+            "sha256": "385634ba4abc63ae61d04f279e85930a247f8902fd0fd9e8568c4592d576bb18"
+          },
+          "normalization": null
+        }
+      }
+    }
+  ]
+}

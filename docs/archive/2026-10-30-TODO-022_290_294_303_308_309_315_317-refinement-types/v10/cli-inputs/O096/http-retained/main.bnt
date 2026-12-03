@@ -1,0 +1,22 @@
+import Benitoite.Unofficial.Network.Http
+import Benitoite.Unofficial.IO.Console
+
+function main() -> Result[Unit, String] uses Http.Connect, Console.Write
+ bind original <- Http.ClientRequest(method: "POST", url: "http://127.0.0.1:<port>/retained?q=%2F", headers: [Pair("X-Probe", "one"), Pair("X-Probe", "two")], body: String.toUTF8("posted猫"), timeoutMilliseconds: 2000)
+ bind result: Result[Http.RequestIn["127.0.0.1", <port>], Http.RequestCheckError] <- Http.checkRequestIn(hostPattern: "127.0.0.1", minimumPort: <port>, maximumPort: <port>, request: original)
+ return match result with
+ case Result.Error(_) -> Result.Error("check failed")
+ case Result.Ok(checked) ->
+ bind wide: Http.RequestIn <- Http.widenRequestIn(request: checked)
+ bind projected <- Http.requestInValue(request: wide)
+ bind changed <- Http.ClientRequest(..projected, url: "http://127.0.0.1:<decoy-port>/changed", method: "DELETE", body: Bytes.empty())
+ if projected <> original or Http.ClientRequest.url(changed) <> "http://127.0.0.1:<decoy-port>/changed" then return Result.Error("projection changed request") end if
+ match Http.sendIn(request: wide) with
+ case Result.Error(error) -> Result.Error(NetworkError.message(error))
+ case Result.Ok(response) ->
+  if Http.Response.status(response) <> 200 or Http.Response.body(response) <> String.toUTF8("retained") then return Result.Error("wrong response") end if
+  Console.writeLine("retained endpoint")
+  Result.Ok(())
+ end match
+ end match
+end function

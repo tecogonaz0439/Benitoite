@@ -1,0 +1,30 @@
+{
+  "lines": [
+    "test runtime::io::http::tests::exchange_respond_twice_and_releasing_checks_precede_socket_access ... ok",
+    "test runtime::io::http::tests::registration_without_poll_is_internal_error ... ok",
+    "test runtime::io::http::tests::rejected_connection_closes_only_after_discard_limit ... ok",
+    "test runtime::io::http::tests::rejected_connection_closes_when_peer_shuts_down_write ... ok",
+    "test runtime::io::http::tests::rejected_connection_deadline_survives_registration_retry ... ok",
+    "test runtime::io::http::tests::request_absolute_target_becomes_origin_path_and_query ... ok",
+    "test runtime::io::http::tests::request_continue_requires_http11_body_and_no_received_body_bytes ... ok",
+    "test runtime::io::http::tests::request_host_count_and_value_follow_http_version ... ok",
+    "test runtime::io::http::tests::request_trailers_use_header_syntax_and_limits ... ok",
+    "test runtime::io::http::tests::response_body_and_content_length_follow_status_and_method ... ok",
+    "test runtime::io::http::tests::response_replaces_framing_headers_and_uses_known_reason_phrases ... ok",
+    "test runtime::io::http::tests::resume_peeks_before_validation_and_checks_pending_owner_and_registration_failure ... ok",
+    "test runtime::io::http::tests::stopping_an_exchange_with_a_pending_or_dispatched_release_closes_without_waiting ... ok",
+    "test runtime::io::http::tests::closing_listener_wakes_parked_accept_without_waiting_for_retry_deadline ... ok",
+    "test runtime::io::http::tests::resume_finishes_pending_response_without_replacement_bytes ... ok",
+    "test runtime::io::http::tests::shortage_retries_use_vm_timers_and_one_warning_in_both_modes ... ok",
+    "test runtime::io::http::tests::continue_waits_for_writable_before_reading_body_and_sends_once ... ok"
+  ],
+  "failed": 0,
+  "previousKnownFailures": [
+    "test runtime::io::http::tests::rejected_connection_closes_only_after_discard_limit ... ok",
+    "test runtime::io::http::tests::rejected_connection_closes_when_peer_shuts_down_write ... ok",
+    "test runtime::io::http::tests::rejected_connection_deadline_survives_registration_retry ... ok",
+    "test runtime::io::http::tests::stopping_an_exchange_with_a_pending_or_dispatched_release_closes_without_waiting ... ok",
+    "test runtime::io::http::tests::resume_finishes_pending_response_without_replacement_bytes ... ok",
+    "test runtime::io::http::tests::continue_waits_for_writable_before_reading_body_and_sends_once ... ok"
+  ]
+}

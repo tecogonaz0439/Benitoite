@@ -1,0 +1,491 @@
+{
+  "status": "passed",
+  "original_sha256": "f53102f76a164d98d9086eafa5f05da5143eda5f6519586e1877c578bf995b3d",
+  "repaired_sha256": "cbb0a9fdb2fe1f59ae99f8a61a537dd4a04fb7ad12ba2f1ee93804944c1f8751",
+  "patch_identical": true,
+  "original_25_controls": {
+    "status": "passed",
+    "cases": [
+      {
+        "name": "通常runの正しい整数42",
+        "fixed_row": "O091/refinement-ok",
+        "row_sha256": "199183ae4cedcccc8a7ad86c7da9515fb35de02c0e012d0e072282cd39f163c2",
+        "modified_observation_streams": [],
+        "expected_failure": false,
+        "failures": [],
+        "original": {
+          "exception": "AttributeError",
+          "message": "'int' object has no attribute 'get'"
+        }
+      },
+      {
+        "name": "正規check報告",
+        "fixed_row": "O070/data-contravariant-inference",
+        "row_sha256": "8e1b3aac71a155b68c7af978b2103d57c2286bc316ec49a10a5eeb905b55c156",
+        "modified_observation_streams": [],
+        "expected_failure": false,
+        "failures": [],
+        "original": {
+          "failures": []
+        }
+      },
+      {
+        "name": "正規test報告",
+        "fixed_row": "O145/test-default",
+        "row_sha256": "9ccc2dd56d2fa8070c9147d01d1c6b1222c251fe4104ba14b4173cd5ceafef8f",
+        "modified_observation_streams": [],
+        "expected_failure": false,
+        "failures": [],
+        "original": {
+          "failures": []
+        }
+      },
+      {
+        "name": "正規doc test報告",
+        "fixed_row": "O107/project-doc",
+        "row_sha256": "18b25bec70828782315486cab6d3a1c417c9c38a34a28bd84eb5c23feaa2f2b3",
+        "modified_observation_streams": [],
+        "expected_failure": false,
+        "failures": [],
+        "original": {
+          "failures": []
+        }
+      },
+      {
+        "name": "正規run preflight",
+        "fixed_row": "O135/codec-valid",
+        "row_sha256": "85ec54ada3657ca2deff1b4949013e429e12ad7d08d4810902cf389a217c7f06",
+        "modified_observation_streams": [],
+        "expected_failure": false,
+        "failures": [],
+        "original": {
+          "failures": []
+        }
+      },
+      {
+        "name": "preflightのスカラーは報告にしない 1",
+        "fixed_row": "O135/codec-valid",
+        "row_sha256": "85ec54ada3657ca2deff1b4949013e429e12ad7d08d4810902cf389a217c7f06",
+        "modified_observation_streams": [
+          "stderr"
+        ],
+        "expected_failure": true,
+        "failures": [
+          "実行前報告の有無"
+        ],
+        "original": {
+          "exception": "AttributeError",
+          "message": "'int' object has no attribute 'get'"
+        }
+      },
+      {
+        "name": "preflightのスカラーは報告にしない []",
+        "fixed_row": "O135/codec-valid",
+        "row_sha256": "85ec54ada3657ca2deff1b4949013e429e12ad7d08d4810902cf389a217c7f06",
+        "modified_observation_streams": [
+          "stderr"
+        ],
+        "expected_failure": true,
+        "failures": [
+          "実行前報告の有無"
+        ],
+        "original": {
+          "exception": "AttributeError",
+          "message": "'list' object has no attribute 'get'"
+        }
+      },
+      {
+        "name": "check報告型の負例 42",
+        "fixed_row": "O070/data-contravariant-inference",
+        "row_sha256": "8e1b3aac71a155b68c7af978b2103d57c2286bc316ec49a10a5eeb905b55c156",
+        "modified_observation_streams": [
+          "stdout"
+        ],
+        "expected_failure": true,
+        "failures": [
+          "報告は JSON object"
+        ],
+        "original": {
+          "exception": "AttributeError",
+          "message": "'int' object has no attribute 'get'"
+        }
+      },
+      {
+        "name": "check報告型の負例 0",
+        "fixed_row": "O070/data-contravariant-inference",
+        "row_sha256": "8e1b3aac71a155b68c7af978b2103d57c2286bc316ec49a10a5eeb905b55c156",
+        "modified_observation_streams": [
+          "stdout"
+        ],
+        "expected_failure": true,
+        "failures": [
+          "報告は JSON object"
+        ],
+        "original": {
+          "failures": []
+        }
+      },
+      {
+        "name": "check報告型の負例 false",
+        "fixed_row": "O070/data-contravariant-inference",
+        "row_sha256": "8e1b3aac71a155b68c7af978b2103d57c2286bc316ec49a10a5eeb905b55c156",
+        "modified_observation_streams": [
+          "stdout"
+        ],
+        "expected_failure": true,
+        "failures": [
+          "報告は JSON object"
+        ],
+        "original": {
+          "failures": []
+        }
+      },
+      {
+        "name": "check報告型の負例 null",
+        "fixed_row": "O070/data-contravariant-inference",
+        "row_sha256": "8e1b3aac71a155b68c7af978b2103d57c2286bc316ec49a10a5eeb905b55c156",
+        "modified_observation_streams": [
+          "stdout"
+        ],
+        "expected_failure": true,
+        "failures": [
+          "報告は JSON object"
+        ],
+        "original": {
+          "failures": []
+        }
+      },
+      {
+        "name": "check報告型の負例 \"text\"",
+        "fixed_row": "O070/data-contravariant-inference",
+        "row_sha256": "8e1b3aac71a155b68c7af978b2103d57c2286bc316ec49a10a5eeb905b55c156",
+        "modified_observation_streams": [
+          "stdout"
+        ],
+        "expected_failure": true,
+        "failures": [
+          "報告は JSON object"
+        ],
+        "original": {
+          "exception": "AttributeError",
+          "message": "'str' object has no attribute 'get'"
+        }
+      },
+      {
+        "name": "check報告型の負例 []",
+        "fixed_row": "O070/data-contravariant-inference",
+        "row_sha256": "8e1b3aac71a155b68c7af978b2103d57c2286bc316ec49a10a5eeb905b55c156",
+        "modified_observation_streams": [
+          "stdout"
+        ],
+        "expected_failure": true,
+        "failures": [
+          "報告は JSON object"
+        ],
+        "original": {
+          "failures": []
+        }
+      },
+      {
+        "name": "test報告型の負例 42",
+        "fixed_row": "O145/test-default",
+        "row_sha256": "9ccc2dd56d2fa8070c9147d01d1c6b1222c251fe4104ba14b4173cd5ceafef8f",
+        "modified_observation_streams": [
+          "stdout"
+        ],
+        "expected_failure": true,
+        "failures": [
+          "報告は JSON object"
+        ],
+        "original": {
+          "exception": "AttributeError",
+          "message": "'int' object has no attribute 'get'"
+        }
+      },
+      {
+        "name": "test報告型の負例 0",
+        "fixed_row": "O145/test-default",
+        "row_sha256": "9ccc2dd56d2fa8070c9147d01d1c6b1222c251fe4104ba14b4173cd5ceafef8f",
+        "modified_observation_streams": [
+          "stdout"
+        ],
+        "expected_failure": true,
+        "failures": [
+          "報告は JSON object"
+        ],
+        "original": {
+          "failures": []
+        }
+      },
+      {
+        "name": "test報告型の負例 false",
+        "fixed_row": "O145/test-default",
+        "row_sha256": "9ccc2dd56d2fa8070c9147d01d1c6b1222c251fe4104ba14b4173cd5ceafef8f",
+        "modified_observation_streams": [
+          "stdout"
+        ],
+        "expected_failure": true,
+        "failures": [
+          "報告は JSON object"
+        ],
+        "original": {
+          "failures": []
+        }
+      },
+      {
+        "name": "test報告型の負例 null",
+        "fixed_row": "O145/test-default",
+        "row_sha256": "9ccc2dd56d2fa8070c9147d01d1c6b1222c251fe4104ba14b4173cd5ceafef8f",
+        "modified_observation_streams": [
+          "stdout"
+        ],
+        "expected_failure": true,
+        "failures": [
+          "報告は JSON object"
+        ],
+        "original": {
+          "failures": []
+        }
+      },
+      {
+        "name": "test報告型の負例 \"text\"",
+        "fixed_row": "O145/test-default",
+        "row_sha256": "9ccc2dd56d2fa8070c9147d01d1c6b1222c251fe4104ba14b4173cd5ceafef8f",
+        "modified_observation_streams": [
+          "stdout"
+        ],
+        "expected_failure": true,
+        "failures": [
+          "報告は JSON object"
+        ],
+        "original": {
+          "exception": "AttributeError",
+          "message": "'str' object has no attribute 'get'"
+        }
+      },
+      {
+        "name": "test報告型の負例 []",
+        "fixed_row": "O145/test-default",
+        "row_sha256": "9ccc2dd56d2fa8070c9147d01d1c6b1222c251fe4104ba14b4173cd5ceafef8f",
+        "modified_observation_streams": [
+          "stdout"
+        ],
+        "expected_failure": true,
+        "failures": [
+          "報告は JSON object"
+        ],
+        "original": {
+          "failures": []
+        }
+      },
+      {
+        "name": "通常runのJSON値は報告にしない [1,2]",
+        "fixed_row": "O091/refinement-ok",
+        "row_sha256": "199183ae4cedcccc8a7ad86c7da9515fb35de02c0e012d0e072282cd39f163c2",
+        "modified_observation_streams": [
+          "stdout"
+        ],
+        "expected_failure": true,
+        "failures": [
+          "stdout 全バイト"
+        ],
+        "original": {
+          "exception": "AttributeError",
+          "message": "'list' object has no attribute 'get'"
+        }
+      },
+      {
+        "name": "通常runのJSON値は報告にしない {\"producer\":{},\"diagnostics\":[{\"code\":\"E0000\",\"severity\":\"error\"}],\"targets\":[1]}",
+        "fixed_row": "O091/refinement-ok",
+        "row_sha256": "199183ae4cedcccc8a7ad86c7da9515fb35de02c0e012d0e072282cd39f163c2",
+        "modified_observation_streams": [
+          "stdout"
+        ],
+        "expected_failure": true,
+        "failures": [
+          "stdout 全バイト"
+        ],
+        "original": {
+          "exception": "AttributeError",
+          "message": "'int' object has no attribute 'get'"
+        }
+      },
+      {
+        "name": "test targetsのスカラーは拒否",
+        "fixed_row": "O145/test-default",
+        "row_sha256": "9ccc2dd56d2fa8070c9147d01d1c6b1222c251fe4104ba14b4173cd5ceafef8f",
+        "modified_observation_streams": [
+          "stdout"
+        ],
+        "expected_failure": true,
+        "failures": [
+          "test 報告の targets は object の配列"
+        ],
+        "original": {
+          "exception": "AttributeError",
+          "message": "'int' object has no attribute 'get'"
+        }
+      },
+      {
+        "name": "doc targetsのスカラーは拒否",
+        "fixed_row": "O107/project-doc",
+        "row_sha256": "18b25bec70828782315486cab6d3a1c417c9c38a34a28bd84eb5c23feaa2f2b3",
+        "modified_observation_streams": [
+          "stdout"
+        ],
+        "expected_failure": true,
+        "failures": [
+          "doc Target に上限欄がない",
+          "test 報告の targets は object の配列"
+        ],
+        "original": {
+          "exception": "TypeError",
+          "message": "argument of type 'int' is not iterable"
+        }
+      },
+      {
+        "name": "check上限の改変を引き続き拒否",
+        "fixed_row": "O070/data-contravariant-inference",
+        "row_sha256": "8e1b3aac71a155b68c7af978b2103d57c2286bc316ec49a10a5eeb905b55c156",
+        "modified_observation_streams": [
+          "stdout"
+        ],
+        "expected_failure": true,
+        "failures": [
+          "入口 proofSteps.limit の入力設定と引数からの独立比較"
+        ],
+        "original": {
+          "failures": [
+            "入口 proofSteps.limit の入力設定と引数からの独立比較"
+          ]
+        }
+      },
+      {
+        "name": "報告kindの改変を引き続き拒否",
+        "fixed_row": "O070/data-contravariant-inference",
+        "row_sha256": "8e1b3aac71a155b68c7af978b2103d57c2286bc316ec49a10a5eeb905b55c156",
+        "modified_observation_streams": [
+          "stdout"
+        ],
+        "expected_failure": true,
+        "failures": [
+          "報告の種別"
+        ],
+        "original": {
+          "failures": [
+            "報告の種別"
+          ]
+        }
+      }
+    ],
+    "candidate_executed": false,
+    "expectation_modified": false,
+    "expected_sha256": "caf335eb96b5a5bd25f24fd4337b7e65fd3e8980603c2ab99268170a1b3856b7",
+    "original_sha256": "f53102f76a164d98d9086eafa5f05da5143eda5f6519586e1877c578bf995b3d",
+    "repaired_sha256": "cbb0a9fdb2fe1f59ae99f8a61a537dd4a04fb7ad12ba2f1ee93804944c1f8751"
+  },
+  "extra_negative_controls": [
+    {
+      "name": "check schemaVersion改変拒否",
+      "id": "O070/data-contravariant-inference",
+      "required": "報告の版",
+      "failures": [
+        "報告の版"
+      ]
+    },
+    {
+      "name": "check executed改変拒否",
+      "id": "O070/data-contravariant-inference",
+      "required": "非実行",
+      "failures": [
+        "非実行"
+      ]
+    },
+    {
+      "name": "check status改変拒否",
+      "id": "O070/data-contravariant-inference",
+      "required": "報告 status/complete",
+      "failures": [
+        "報告 status/complete"
+      ]
+    },
+    {
+      "name": "check producer改変拒否",
+      "id": "O070/data-contravariant-inference",
+      "required": "producer 名前・版",
+      "failures": [
+        "producer 名前・版",
+        "producer と版照会の一致"
+      ]
+    },
+    {
+      "name": "通常runのstdout全バイト検査保存",
+      "id": "O091/refinement-ok",
+      "required": "stdout 全バイト",
+      "failures": [
+        "stdout 全バイト"
+      ]
+    },
+    {
+      "name": "test targetsの型 {}",
+      "id": "O145/test-default",
+      "required": "test 報告の targets は object の配列",
+      "failures": [
+        "test 報告の targets は object の配列"
+      ]
+    },
+    {
+      "name": "test targetsの型 None",
+      "id": "O145/test-default",
+      "required": "test 報告の targets は object の配列",
+      "failures": [
+        "test 報告の targets は object の配列"
+      ]
+    },
+    {
+      "name": "test targetsの型 1",
+      "id": "O145/test-default",
+      "required": "test 報告の targets は object の配列",
+      "failures": [
+        "test 報告の targets は object の配列"
+      ]
+    },
+    {
+      "name": "test targetsの型 'targets'",
+      "id": "O145/test-default",
+      "required": "test 報告の targets は object の配列",
+      "failures": [
+        "test 報告の targets は object の配列"
+      ]
+    },
+    {
+      "name": "preflight上限の改変拒否",
+      "id": "O135/codec-valid",
+      "required": "入口 proofSteps.limit の入力設定と引数からの独立比較",
+      "failures": [
+        "入口 proofSteps.limit の入力設定と引数からの独立比較"
+      ]
+    }
+  ],
+  "actual568_changed_failures": [
+    {
+      "id": "O091/refinement-ok",
+      "previous_exception": "AttributeError(\"'int' object has no attribute 'get'\")",
+      "after_failures": []
+    },
+    {
+      "id": "DET-L20/show",
+      "previous_exception": "AttributeError(\"'list' object has no attribute 'get'\")",
+      "after_failures": []
+    }
+  ],
+  "input_hashes_unchanged": {
+    "<preparation>/cli/repin/original_compare.py": "f53102f76a164d98d9086eafa5f05da5143eda5f6519586e1877c578bf995b3d",
+    "<preparation>/cli/compare-repair/original_compare.py": "cbb0a9fdb2fe1f59ae99f8a61a537dd4a04fb7ad12ba2f1ee93804944c1f8751",
+    "<preparation>/cli-observed/expected.json": "caf335eb96b5a5bd25f24fd4337b7e65fd3e8980603c2ab99268170a1b3856b7",
+    "<preparation>/cli-observed/capture/observations.jsonl": "d3ba87fa8b7ab9ae9958ab1a330e0a86fd1a5c01b8a7b2958e8dadc47566839f",
+    "<preparation>/cli/compare-repair/selftest-result.json": "5061f4caa0972a8a9d21e786ccb72167d0e33f6c25dc8f4782e0e5c6da867efb"
+  },
+  "candidate_executed": false,
+  "expectation_or_observation_modified": false
+}

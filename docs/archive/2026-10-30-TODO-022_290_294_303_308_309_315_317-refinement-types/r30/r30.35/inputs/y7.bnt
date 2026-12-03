@@ -1,0 +1,11 @@
+function wrap[T](xs: List[T]) -> T
+  return match xs with
+    case [x] -> x
+    case _ -> wrap(xs: xs)
+  end match
+end function
+function main() -> Unit
+  bind v <- wrap(xs: [[1, 2]])
+  bind a: Integer{x | x <= List.length(v)} <- 0
+  ()
+end function

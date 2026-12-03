@@ -1,0 +1,150 @@
+edda68cc5:formal/Benitoite.lean:1002:import Benitoite.Release.Refinement.Surface.ClauseRangeExamples
+edda68cc5:formal/Benitoite.lean:1003:import Benitoite.Release.Refinement.RangeProgramExamples
+edda68cc5:formal/Benitoite.lean:1005:import Benitoite.Release.Refinement.Surface.CheckMethodRangeExamples
+edda68cc5:formal/Benitoite.lean:1006:import Benitoite.Release.Refinement.Surface.CheckOperationRangeExamples
+edda68cc5:formal/Benitoite/Exchange/Version.lean:162:partial def countNonTopRanges : Json → Nat
+edda68cc5:formal/Benitoite/Exchange/Version.lean:163:  | .arr xs => xs.foldl (fun n v => n + countNonTopRanges v) 0
+edda68cc5:formal/Benitoite/Exchange/Version.lean:169:      n + own + countNonTopRanges v) 0
+edda68cc5:formal/Benitoite/Release/Lemmas/MembershipBase.lean:167:theorem HasTypeVsQ.widen_topRanges {Ψ C ws ts es} {s : PrimSig} {rs : List Scope.Domain.Range}
+edda68cc5:formal/Benitoite/Release/Lemmas/MembershipBase.lean:170:    HasTypeVsQ P B Ψ Q C [] ws ((s.params.map (Ty.instTarget s.topRanges)).map (Ty.subst ts es)) := by
+edda68cc5:formal/Benitoite/Release/Refinement/CloseApplication.lean:241:theorem ClosureTy.meth_view_ranges_nil {P B Ψ R q a e v name ss es ws rs} (hk : ∀ cl cd, P.classes cl = some cd → ∀ m ms, cd.methods m = some ms → ms.rkinds = [])
+edda68cc5:formal/Benitoite/Release/Refinement/CloseApplication.lean:246:    obtain rfl := hb.meth_ranges_nil hk rfl
+edda68cc5:formal/Benitoite/Release/Refinement/External.lean:132:  signatureRanges : d.parameters.RangesScoped 0
+edda68cc5:formal/Benitoite/Release/Refinement/ExternalModelExamples.lean:561:      original.admissible.signatureRanges⟩,?_,original.ground,
+edda68cc5:formal/Benitoite/Release/Refinement/ExternalRangeWitness.lean:219:  exact open_type_not_scoped h.signatureRanges.1.1
+edda68cc5:formal/Benitoite/Release/Refinement/HandlerCalls.lean:132:theorem HasTypeVQ.op_ranges_nil {P B Ψ Q C Γ Φ v T o ts rs}
+edda68cc5:formal/Benitoite/Release/Refinement/HandlerCalls.lean:138:  | .V_Normal hh => exact hh.op_ranges_nil hP hv
+edda68cc5:formal/Benitoite/Release/Refinement/HandlerCalls.lean:139:  | .V_Sub hh .. => exact hh.op_ranges_nil hP hv
+edda68cc5:formal/Benitoite/Release/Refinement/HandlerCalls.lean:140:  | .V_Refine hh .. => exact hh.op_ranges_nil hP hv
+edda68cc5:formal/Benitoite/Release/Refinement/LazyInversion.lean:125:theorem HasTypeCQ.meth_ranges_nil {P : Program} {B : Builtins} {Ψ : StoreTy} {Q : NoFailCtx} {C : TypeCtx} {Γ : Ctx} {Φ : List Pred} {T : Ty} {R : Option Ty} {Δ : LocalCtx} {outEff : Eff} {v} {m} {ss} {es} {ws} {rs} {code}
+edda68cc5:formal/Benitoite/Release/Refinement/LazyInversion.lean:133:  | .C_Normal hh => exact hh.meth_ranges_nil hk hm
+edda68cc5:formal/Benitoite/Release/Refinement/LazyInversion.lean:134:  | .C_Sub hh .. => exact hh.meth_ranges_nil hk hm
+edda68cc5:formal/Benitoite/Release/Refinement/LazyInversion.lean:135:  | .C_Eff hh _ => exact hh.meth_ranges_nil hk hm
+edda68cc5:formal/Benitoite/Release/Refinement/LegacyValues.lean:194:          sg.topRanges (List.replicate sg.nranges S) (by simp [Benitoite.Release.PrimSig.topRanges]) 0 sg.tparams.length 0 h
+edda68cc5:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:396:  ⟨ha.count, ha.kinds.ofExtends h, ha.constraints, ha.types.ofExtends h, ha.signatureRanges⟩
+edda68cc5:formal/Benitoite/Release/Refinement/ProgramWellFormed.lean:104:theorem Program.WellFormed.op_no_ranges {P : Program} (hP : P.WellFormed) {o : OpName} {od : OpDecl}
+edda68cc5:formal/Benitoite/Release/Refinement/ProgramWellFormed.lean:110:theorem Program.WellFormed.meth_no_ranges {P : Program} (hP : P.WellFormed) {cl : ClassName} {cd : ClassDecl}
+edda68cc5:formal/Benitoite/Release/Refinement/RangeExternalResponses.lean:75:  exact Tel.bind_typeEnvAt_rangesScoped 0 [] [] d.parameters h.admissible.signatureRanges
+edda68cc5:formal/Benitoite/Release/Refinement/RangeProgramExamples.lean:8:namespace Benitoite.Release.Refinement.RangeProgramExamples
+edda68cc5:formal/Benitoite/Release/Refinement/RangeProgramExamples.lean:276:end Benitoite.Release.Refinement.RangeProgramExamples
+edda68cc5:formal/Benitoite/Release/Refinement/SafeCheckTyping.lean:17:  ⟨ha.count,ha.kinds.sameTypes hs,ha.constraints,ha.types.sameTypes hs,ha.signatureRanges⟩
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:884:        exact .opRanges ho hc.1 hc.2.1 (satAll_sound hsat hi hc.2.2.1) hsig (rangesFit_sound hfit)
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:939:          exact .methRanges (dict_sound hq hD.dictionaries hsat hΓ hi.1 hg.1 hg.2 hc.1) hcl hms hc.2.1
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/CheckInferRequests.lean:19:private def dropRanges (atoms : List Atom) (n : Nat) (requests : ResumeRequests) : ResumeRequests :=
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/CheckInferRequests.lean:99:        dropRanges atoms nr (dropTypes nt (dropValues (ndicts+n+1) (blockRequests atoms (depth+ndicts+n+1) body gb))) ++ clausesRequests atoms depth rest gr
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/CheckMethodRangeExamples.lean:6:namespace Benitoite.Release.Refinement.Surface.CheckMethodRangeExamples
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/CheckMethodRangeExamples.lean:151:end Benitoite.Release.Refinement.Surface.CheckMethodRangeExamples
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/CheckOpenArgumentLeaves.lean:104:    RangeArguments ks xs kinds := by
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/CheckOpenArgumentLeaves.lean:161:    (hx : RangeArguments q.rangeKinds xs s.rkinds) (h : ranges source admits b s xs = true) :
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:554:      exact .opRanges ho hc.1 hc.2.1
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:601:        exact .methRanges (dict_sound hq hD.dictionaries hsat hΓ hi.1 hg.1 hg.2 hc.1) hcl hms hc.2.1
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/CheckOperationRangeExamples.lean:6:namespace Benitoite.Release.Refinement.Surface.CheckOperationRangeExamples
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/CheckOperationRangeExamples.lean:178:end Benitoite.Release.Refinement.Surface.CheckOperationRangeExamples
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/ClauseRangeExamples.lean:6:namespace Benitoite.Release.Refinement.Surface.ClauseRangeExamples
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/ClauseRangeExamples.lean:256:end Benitoite.Release.Refinement.Surface.ClauseRangeExamples
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/MethodRangeCheck.lean:5:個数、固定範囲の形成、呼出し元の範囲変数の種類を既存の `RangeArguments` で検査する。
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/MethodRangeCheck.lean:13:  RangeArguments ks xs ms.rkinds
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/MethodRangeExamples.lean:95:  have hh := CallHeadTy.methRanges (D := declarations) (B := builtins) (Q := Qempty) (C := [])
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OpenMethodRangeExamples.lean:107:  have hx : RangeArguments [.path] [.rvar 0] [.path] := by
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OpenMethodRangeExamples.lean:113:  have h := OpenSurface.CallHeadTy.methRanges (D := declarations) (B := builtins)
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OpenRangeExchange.lean:105:    (hx : RangeArguments ks xs kinds) (hr : RangesFit rs ks)
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:137:      RangeArguments ks xs fd.rangeParams → fd.tel.RangesScoped fd.rangeParams.length →
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:144:      NamesWF fd.coreNames fd.coreParams → RangeArguments ks xs fd.rangeParams →
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:153:      RangeArguments ks xs s.rkinds → RangesAdmit B ks b s xs →
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:158:  | opRanges {o od ts xs} : D.ops o = some od → od.dictParams = [] → NamesWF od.names od.params →
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:161:      Signature D.core ks C Γ (openRangeTel xs od.tel) (List.replicate od.tparams.length .value) ts [] → RangeArguments ks xs od.rkinds →
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:166:      Signature D.core ks C Γ (openRangeTel xs od.tel) (List.replicate od.tparams.length .value) ts [] → RangeArguments ks xs od.rkinds →
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:168:  | methRanges {d cl τ cd m ms ss es us names ps xs} :
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:173:      MethodRows ks C Γ.length Q ms es → RangeArguments ks xs ms.rkinds →
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:188:  .opRanges ho hd hn (by simpa only [hk, List.length_nil] using hsc)
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:214:  have hx : RangeArguments ks [] ms.rkinds := by
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:217:  exact .methRanges hd hc hm hn hs (by simpa only [hk, List.length_nil] using hsc)
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:229:      MethodRows ks C Γ.length Q ms es ∧ RangeArguments ks xs ms.rkinds ∧
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:232:  | methRanges hd hc hm hn hs hsc hw hi hr hx =>
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:236:theorem CallHeadTy.meth_ranges_nil {D B ks Q C Γ d m ss es us names ps xs t ds}
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:15:theorem ranges_close {ks xs kinds rs} (hx : RangeArguments ks xs kinds) (hr : RangesFit rs ks) :
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:24:      have ht : RangeArguments ks xs kinds := ⟨by simpa using hx.1,
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:29:theorem ranges_fit_close {ks xs kinds rs} (hx : RangeArguments ks xs kinds) (hr : RangesFit rs ks) :
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:89:theorem closedHeadTel {ks xs kinds rs t} (hx : RangeArguments ks xs kinds) (hr : RangesFit rs ks)
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:97:  have hx : RangeArguments ks [] [] := ⟨rfl, by intro i ix k hi; cases hi⟩
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:102:    (hb : B.sig b = some s) (hw : s.Scoped D.core) (hx : RangeArguments ks xs s.rkinds)
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:144:    (hx : RangeArguments ks xs od.rkinds) (hR : D.Realizes P) (σ : Instance ks) :
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:204:    (hx : RangeArguments ks xs fd.rangeParams) (hsc : fd.tel.RangesScoped fd.rangeParams.length)
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:279:  | opRanges ho _ hn hsc hw ha hs hx =>
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:287:  | methRanges => simp [directCallee] at hd
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:353:    (hx : RangeArguments ks xs ms.rkinds) (hR : D.Realizes P) (hA : Builtins.ValueAssumptions P B)
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:432:  have hx : RangeArguments ks [] ms.rkinds := by
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:464:      ha.signatureRanges⟩ hargs
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:491:  | methRanges hdict hcl hms hn hsat hsc hw hsi hrows hx =>
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OperationRangeExamples.lean:82:theorem range_arguments : RangeArguments [.path] [.rvar 0] declaration.rkinds := by
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OperationRangeExamples.lean:92:  have hh := OpenSurface.CallHeadTy.opRanges (D := declarations) (B := builtins)
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OperationRangeExamples.lean:115:theorem wrong_kind : ¬ RangeArguments [.host] [.rvar 0] declaration.rkinds := by
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/OperationRangeExamples.lean:121:theorem wrong_count : ¬ RangeArguments [.path] [] declaration.rkinds := by
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/Property1.lean:989:          had.signatureRanges⟩
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/Property1.lean:1013:        had.types.sameTypes hR.types, had.signatureRanges⟩ (hv.core hR hA (FullShiftMap.outer Γ as).values))
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/Property1Calls.lean:73:  | opRanges ho hdp hn hs hsi hfit =>
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/Property1Calls.lean:81:  | methRanges => simp [directCallee] at hd
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/Property1Calls.lean:128:  | methRanges hdict hcl hms hn hsat hsi hrows hfit =>
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/Property1Calls.lean:159:      had.types.sameTypes hR.types, had.signatureRanges⟩ hargs) (hle.sameTypes hR.types) hc hb'.wf hb'.sorted hb'.declared
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/RangeAliases.lean:18:def RangeArguments (ks : List Scope.Domain.Kind) (xs : List RangeIx) (kinds : List Scope.Domain.Kind) : Prop :=
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/RangeAliases.lean:31:theorem RangeArguments.images {ks xs kinds} (h : RangeArguments ks xs kinds) :
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/RangeAliases.lean:102:    (hx : RangeArguments ks xs a.rangeParams)
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:166:theorem same_range_argument (k : Kind) : RangeArguments [k] [.rvar 0] [k] := by
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/RangeStandard.lean:130:    (hx : RangeArguments ks xs s.rkinds) (h : RangeCheck b xs) :
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/RangeSyntaxLemmas.lean:57:theorem desugar_op_no_ranges (op : OpPrim) (p : Position) (o : OpName) (ts : List Ty) :
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/Rules.lean:121:  | opRanges {o od ts rs} : D.ops o = some od → od.dictParams = [] → NamesWF od.names od.params →
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/Rules.lean:129:  | methRanges {d cl τ cd m ms ss es us names ps rs} :
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/Rules.lean:146:  .opRanges (rs := []) ho hd hn ha hs (RangesFit.nil_iff.mpr hk)
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/Rules.lean:166:  .methRanges (rs := []) hd hc hm hn hs hi hr (RangesFit.nil_iff.mpr hkr)
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/Rules.lean:179:  | methRanges hd hc hm hn hs hi hr hfit =>
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/Rules.lean:183:theorem CallHeadTy.meth_ranges_nil {D B Q C Γ d m ss es us names ps xs t ds}
+edda68cc5:formal/Benitoite/Release/Refinement/Surface/Rules.lean:194:theorem CallHeadTy.meth_no_ranges_view {D B Q C Γ d m ss es us names ps t ds}
+edda68cc5:formal/Benitoite/Release/Refinement/TypeShiftContracts.lean:263:  refine ⟨h.count,⟨h.kinds.1,?_⟩,⟨h.constraints.1,?_⟩,?_,h.signatureRanges⟩
+edda68cc5:formal/Benitoite/Release/Refinement/TypeSubstTyping.lean:150:    refine ⟨by simp [hw.monomorphic],⟨by simp [hw.kinds],?_⟩,⟨by simp [hw.monomorphic],?_⟩,?_,ha.signatureRanges⟩
+edda68cc5:formal/Benitoite/Release/Refinement/TypeSubstTyping.lean:871:    refine ⟨by simp [hw.monomorphic],⟨by simp [hw.kinds],?_⟩,⟨by simp [hw.monomorphic],?_⟩,?_,ha.signatureRanges⟩
+edda68cc5:formal/Benitoite/Release/ShapeOk.lean:100:    (hs : s.shape = .single k p) : B.IoOpOld b (s.inst s.topRanges) ∧ s.topRanges = [.top] := by
+edda68cc5:formal/Benitoite/Release/ShapeOk.lean:104:  have htop : s.topRanges = [.top] := by simp [PrimSig.topRanges, PrimSig.nranges, hr]
+edda68cc5:formal/Benitoite/Release/Typing.lean:133:abbrev PrimSig.topRanges (s : PrimSig) : List Scope.Domain.Range := List.replicate s.nranges .top
+edda68cc5:formal/Benitoite/Release/Typing.lean:160:          | some l => some ⟨s.tparams, s.names, s.params.map (Ty.instTarget s.topRanges), s.ret, l⟩
+edda68cc5:formal/DesugarDiff/Main.lean:442:  let nonTop := countNonTopRanges (← IO.ofExcept (exchangeJson "corpus" json))
+edda68cc5:formal/DesugarDiff/Main.lean:444:    ("mismatches", toJson mismatches), ("nonTopRanges", toJson nonTop)]).pretty ++ "\n")
+edda68cc5:formal/SurfaceCheck/Batch.lean:253:    ("nonTopRanges",toJson (Benitoite.Exchange.countNonTopRanges (Json.arr inputs))),
+edda68cc5:formal/tests/test_range_budget_sources.py:79:        require(case["lean"]["nonTopRangesPositive"] and count > 0, (name, "range group became all Top"))
+edda68cc5:formal/tests/test_range_budget_sources.py:111:            require(all_report["nonTopRanges"] == count and count > 0, 'test_range_budget_sources.py:93: requirement failed')
+edda68cc5:formal/tests/test_range_budget_sources.py:121:        require(desugar["nonTopRanges"] == count and count > 0, 'test_range_budget_sources.py:103: requirement failed')
+edda68cc5:formal/tests/test_range_budget_sources.py:126:                      "reason": case["lean"]["reason"], "nonTopRangesWithoutCandidates": count,
+edda68cc5:formal/tests/test_range_exchange.py:358:                    self.assertEqual(report["nonTopRanges"], non_top_ranges(self.data["corpus"]["inputs"]))
+edda68cc5:formal/tests/test_range_exchange.py:374:                    self.assertEqual(report["nonTopRanges"], non_top_ranges(self.data["corpus"]))
+edda68cc5:formal/tests/test_range_exchange.py:375:                    self.assertGreater(report["nonTopRanges"], 0)
+edda68cc5:formal/tests/test_range_exchange.py:397:                    self.assertEqual(report["nonTopRanges"], count)
+edda68cc5:formal/tests/test_range_exchange.py:398:                    self.assertGreater(report["nonTopRanges"], 0)
+edda68cc5:formal/tests/test_range_exchange.py:463:        self.assertEqual(report["nonTopRanges"], 0)
+edda68cc5:formal/tests/test_range_rejections.py:72:                             'definitions': 1, 'nonTopRanges': 3},
+edda68cc5:formal/tests/test_range_rejections.py:74:                         'definitions': 1, 'nonTopRanges': 3},
+edda68cc5:formal/tests/test_range_rejections.py:76:                              'definitions': 1, 'nonTopRanges': 7},
+edda68cc5:formal/tests/test_range_rejections.py:77:    'effect-not-covered': {'comparison': 'typing', 'rustReason': 'notCovered', 'definitions': 2, 'nonTopRanges': 4},
+edda68cc5:formal/tests/test_range_rejections.py:78:    'effect-atomic': {'comparison': 'typing', 'rustReason': 'atomicCoverOnly', 'definitions': 2, 'nonTopRanges': 6},
+edda68cc5:formal/tests/test_range_rejections.py:79:    'effect-top': {'comparison': 'typing', 'rustReason': 'unknownSource', 'definitions': 2, 'nonTopRanges': 2,
+edda68cc5:formal/tests/test_range_rejections.py:81:    'effect-top-exceeded': {'comparison': 'typing', 'rustReason': 'unknownSource', 'definitions': 2, 'nonTopRanges': 2,
+edda68cc5:formal/tests/test_range_rejections.py:83:    'required-not-covered-accepted': {'comparison': 'accepted', 'definitions': 1, 'nonTopRanges': 3},
+edda68cc5:formal/tests/test_range_rejections.py:84:    'required-unknown-accepted': {'comparison': 'accepted', 'definitions': 1, 'nonTopRanges': 0},
+edda68cc5:formal/tests/test_range_rejections.py:85:    'request-widen-rejected-accepted': {'comparison': 'accepted', 'definitions': 1, 'nonTopRanges': 0},
+edda68cc5:formal/tests/test_range_rejections.py:86:    'effect-not-covered-accepted': {'comparison': 'accepted', 'definitions': 2, 'nonTopRanges': 4},
+edda68cc5:formal/tests/test_range_rejections.py:87:    'effect-atomic-accepted': {'comparison': 'accepted', 'definitions': 2, 'nonTopRanges': 4},
+edda68cc5:formal/tests/test_range_rejections.py:88:    'effect-top-accepted': {'comparison': 'accepted', 'definitions': 2, 'nonTopRanges': 0},
+edda68cc5:formal/tests/test_range_rejections.py:89:    'atomic-union-rejected': {'comparison': 'typing', 'definitions': 2, 'nonTopRanges': 6,
+edda68cc5:formal/tests/test_range_rejections.py:91:    'atomic-left-accepted': {'comparison': 'accepted', 'definitions': 2, 'nonTopRanges': 6},
+edda68cc5:formal/tests/test_range_rejections.py:92:    'atomic-right-accepted': {'comparison': 'accepted', 'definitions': 2, 'nonTopRanges': 6},
+edda68cc5:formal/tests/test_range_rejections.py:287:        require(dd['nonTopRanges'] == expected['nonTopRanges'], (name, 'desugar ranges', dd['nonTopRanges']))
+edda68cc5:formal/tests/test_range_rejections.py:294:                             'definitions': count, 'nonTopRanges': expected['nonTopRanges']})
+edda68cc5:formal/tests/test_range_rejections.py:298:        require(sa['nonTopRanges'] == expected['nonTopRanges'], (name, 'surface ranges', sa['nonTopRanges']))
+edda68cc5:formal/tests/test_range_rejections.py:318:               'definitions': count, 'nonTopRanges': expected['nonTopRanges'],
+edda68cc5:formal/tests/test_range_rejections.py:374:        'definitions': sum(o['definitions'] for o in outcomes), 'nonTopRanges': sum(o['nonTopRanges'] for o in outcomes),
+edda68cc5:formal/tests/test_range_sources.py:211:        require(n>=case['nonTopRangesMinimum'], name+': all-Top range comparison')
+edda68cc5:formal/tests/test_range_sources.py:212:        if 'nonTopRanges' in case:
+edda68cc5:formal/tests/test_range_sources.py:213:            require(n==case['nonTopRanges'],name+': exact nonTopRanges expectation')
+edda68cc5:formal/tests/test_range_sources.py:214:        (counts if case['nonTopRangesMinimum'] else top)[name]=n
+edda68cc5:formal/tests/test_range_sources.py:233:        require(report['nonTopRanges']==n,name+': desugar nonTopRanges')
+edda68cc5:formal/tests/test_range_sources.py:246:                  and report['nonTopRanges']==n and report['preparationErrors']==[])
+edda68cc5:formal/tests/test_range_sources.py:260:        successes.append({'name':name,'definitions':case['definitions'],'definitionKeys':[d['name'] for d in item['definitions']],'tableEntries':{key:[entry.get('name') for entry in value] for key,value in read(builtin)['inputs'][0].items() if isinstance(value,list) and all(isinstance(entry,dict) for entry in value)},'nonTopRanges':n,'coverageEntries':size,'allDefinitionsChecked':True})
+edda68cc5:formal/tests/test_range_sources.py:276:    summary=dict(reportSubset=reports,status='passed' if not classified['mismatched'] else 'failed',surfaceCheck=surface,groups=len(successes),definitions=definitions,rejections=rejections['sourceRejections'],excluded=len(exclusions),nonTopRanges=counts,topCompatibility=top,sixEntries=SIX,successes=successes,exclusions=exclusions,programCoverageEntries=coverage_entries,rejectionReport=rejections)

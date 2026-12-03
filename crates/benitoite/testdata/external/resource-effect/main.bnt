@@ -1,4 +1,4 @@
-// spec: 01-07 外部の関数のエフェクト
+// spec: 01-07 Effects of external functions
 @external("wasm", "x.wasm", "bnt:test/counter@0.1.0#cell")
 type Cell
 @external("wasm", "x.wasm", "bnt:test/counter@0.1.0#[constructor]cell")

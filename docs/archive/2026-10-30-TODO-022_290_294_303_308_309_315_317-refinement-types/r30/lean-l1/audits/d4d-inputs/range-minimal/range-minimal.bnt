@@ -1,0 +1,4 @@
+import Benitoite.Unofficial.Scope
+function sample[range R: path](bases: Scope.PathBases, pattern: String, path: String) -> Result[Scope.PathIn[R], Scope.ScopeError]
+ return Scope.checkPathInAt(bases: bases, pattern: pattern, path: path)
+end function

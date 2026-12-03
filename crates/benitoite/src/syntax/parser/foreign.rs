@@ -1,10 +1,10 @@
-//! 他の言語の記号と書き方への診断（設計書 02-03「他の言語の書き方への診断」）。
+//! 他の言語の記号と書き方への診断（設計書 02-03「Diagnostics for other-language syntax」）。
 use super::{Parser, text};
 use crate::base::Span;
 use crate::diag::{DiagBuilder, DiagCode, Edit};
 use crate::syntax::token::TokenKind;
 
-/// `fn` は予約語でないので、普通の呼び出しと区別する（設計書 02-03「他の言語の書き方への診断」）。
+/// `fn` は予約語でないので、普通の呼び出しと区別する（設計書 02-03「Diagnostics for other-language syntax」）。
 pub(super) fn fn_lambda_ahead(p: &Parser) -> bool {
     if !p.word("fn") || p.peek_nth_kind(1) != TokenKind::LParen {
         return false;
@@ -29,7 +29,7 @@ pub(super) fn fn_lambda_ahead(p: &Parser) -> bool {
 }
 
 /// 対応する閉じ括弧まで一つの旧式として読み飛ばし、派生した E0212 を抑える
-/// （設計書 02-03「他の言語の書き方への診断」、07-03「派生した診断が出ないことのテスト」）。
+/// （設計書 02-03「Diagnostics for other-language syntax」、07-03「Testing absence of cascading diagnostics」）。
 pub(super) fn fn_form(p: &mut Parser, key: &'static str) {
     let keyword = p.bump().span;
     let header = p.pos;
@@ -46,7 +46,7 @@ pub(super) fn fn_form(p: &mut Parser, key: &'static str) {
         let mut braces = 1_u32;
         while !p.at(TokenKind::Eof) {
             // 閉じ波括弧が欠けても、後の宣言の独立した誤りを報告できるようにする
-            // （設計書 02-03「誤りからの回復」）。
+            // （設計書 02-03「Error recovery」）。
             if p.at_line_start() && super::is_decl_start(p.peek_kind()) {
                 break;
             }
@@ -110,7 +110,7 @@ fn operator_replacement(p: &Parser, replacement: &str) -> String {
     let name_char = |byte: &u8| byte.is_ascii_alphanumeric() || *byte == b'_';
     // 記号の前後には空白がなくてもよい。語に置き換えるときは隣の識別子や数字と
     // 結合させず、修正案を当てた後も別の字句として読めるようにする
-    // （設計書 01-01「字句の種類」「数値リテラルの直後の文字」、02-10「修正案」）。
+    // （設計書 01-01「Token kinds」「Characters immediately following numeric literals」、02-10「Suggestions」）。
     let prefix =
         if replacement.as_bytes().first().is_some_and(name_char) && before.is_some_and(name_char) {
             " "
@@ -126,7 +126,20 @@ fn operator_replacement(p: &Parser, replacement: &str) -> String {
     format!("{prefix}{replacement}{suffix}")
 }
 
-/// 読み飛ばす場合も未報告の記号をここで報告する（02-03「誤りからの回復」）。
+// 大文字の名前の直後の `{` に `欄の名前:` が続く形（`Point { x: 1 }`）は、ほかの言語の
+// 構造体の式である。ブロックの書き方ではなく、レコードの構成の書き方を示す
+// （設計書 01-05「Records (first release)」）。
+fn record_literal(p: &Parser) -> Option<(String, String)> {
+    let name = p.tokens.get(p.pos.checked_sub(1)?)?;
+    let field = p.tokens.get(p.pos.checked_add(1)?)?;
+    let colon = p.tokens.get(p.pos.checked_add(2)?)?;
+    (name.kind == TokenKind::UpperIdent
+        && field.kind == TokenKind::LowerIdent
+        && colon.kind == TokenKind::Colon)
+        .then(|| (p.snippet(name.span), p.snippet(field.span)))
+}
+
+/// 読み飛ばす場合も未報告の記号をここで報告する（02-03「Error recovery」）。
 pub(super) fn report_unclaimed(p: &mut Parser) {
     if !p.at(crate::syntax::token::TokenKind::BadSymbol) || p.reported_symbols.contains(&p.pos) {
         return;
@@ -159,10 +172,22 @@ pub(super) fn report_unclaimed(p: &mut Parser) {
                 )
                 .build()
         }
-        "{" => DiagBuilder::new(DiagCode::E0212)
-            .primary(span)
-            .help("open")
-            .build(),
+        "{" => record_literal(p).map_or_else(
+            || {
+                DiagBuilder::new(DiagCode::E0212)
+                    .primary(span)
+                    .help("open")
+                    .build()
+            },
+            |(name, field)| {
+                DiagBuilder::new(DiagCode::E0212)
+                    .arg("name", name)
+                    .arg("field", field)
+                    .primary(span)
+                    .help("record")
+                    .build()
+            },
+        ),
         "}" if !p.blocks.is_empty() => DiagBuilder::new(DiagCode::E0212)
             .arg(
                 "construct",
@@ -176,7 +201,7 @@ pub(super) fn report_unclaimed(p: &mut Parser) {
             .build(),
         "}" => DiagBuilder::new(DiagCode::E0212).primary(span).build(),
         // 演算子を置けない位置なので、語に置き換えても誤りが残る。
-        // 誤りがなくなると決められない修正には edits を付けない（設計書 02-10「修正案」）。
+        // 誤りがなくなると決められない修正には edits を付けない（設計書 02-10「Suggestions」）。
         "==" | "!=" | "&&" | "||" | "!" | "=>" | "%" | "?" => DiagBuilder::new(DiagCode::E0211)
             .arg("symbol", &symbol)
             .primary(span)
@@ -190,6 +215,14 @@ pub(super) fn report_unclaimed(p: &mut Parser) {
                 "%" => "remainder",
                 _ => "question",
             })
+            .build(),
+        // `|` は篩型の束縛名と条件の間にだけ書く記号であり、言語に無い記号ではない。
+        // 他言語の論理和や合併型の綴りと読み分け、篩型の書き方と `or` を案内する
+        // （設計書 01-01「Operators and delimiters」）。
+        "|" => DiagBuilder::new(DiagCode::E0105)
+            .arg("symbol", symbol)
+            .primary_label(span, "bar")
+            .help("bar_help")
             .build(),
         _ => DiagBuilder::new(DiagCode::E0105)
             .arg("symbol", symbol)
@@ -209,7 +242,7 @@ pub(super) fn take_when(p: &mut Parser) -> Option<Span> {
 }
 
 /// `when` は予約しないので、本体の名前や呼び出しを旧式の分岐と取り違えない。
-/// 括弧の外の `:` まである形だけを分岐の始まりとする（設計書 01-02「パターンマッチ」）。
+/// 括弧の外の `:` まである形だけを分岐の始まりとする（設計書 01-02「Pattern matching」）。
 pub(super) fn when_ahead(p: &Parser) -> bool {
     use crate::syntax::token::TokenKind;
     if !p.word("when") {

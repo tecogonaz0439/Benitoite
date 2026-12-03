@@ -1,0 +1,16 @@
+record Span
+  low: Integer
+  high: Integer{h | low <= h}
+end record
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function f(s: Span) -> Unit
+  match s with
+  case Span(low: l, high: _) ->
+    needPositive(n: l)
+  end match
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,14 @@
+trait T[A]
+  function g(a: A, n: Integer) -> Unit
+end trait
+implement T[Integer]
+  function g(a: Integer, n: Integer{v | 0 < v}) -> Unit
+    ()
+  end function
+end implement
+function bad() -> Unit
+  T.g(a: 1, n: 0)
+end function
+function main() -> Unit
+  ()
+end function

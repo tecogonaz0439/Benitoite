@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # 第三者のライセンスの表示 THIRD_PARTY_LICENSES を、一つのビルド先について生成する
-# （設計書 05-01「ライセンスの表示」）。
+# （設計書 05-01「License notices」）。
 #
 # 使い方: scripts/release/licenses.sh <ビルド先> <出力のファイル>
 #
 # - about.toml の targets をそのビルド先だけにした設定で `cargo about generate --locked --offline` を実行する。
-#   ネットワークは使わない（設計書 05-01「ライセンスの表示」）。依存のパッケージは `cargo fetch --locked` で取得しておく。
-# - 各クレートの Cargo.toml の authors は、about.hbs が「Used by」の行に添える（設計書 05-01「ライセンスの表示」）。
+#   ネットワークは使わない（設計書 05-01「License notices」）。依存のパッケージは `cargo fetch --locked` で取得しておく。
+# - 各クレートの Cargo.toml の authors は、about.hbs が「Used by」の行に添える（設計書 05-01「License notices」）。
 # - cargo-about は NOTICE の類のファイルを載せないので、そのビルド先の依存のパッケージの根にある
 #   NOTICE・NOTICE.txt・NOTICE.md を、クレートの名前と版を添えて末尾に加える。
 # - 環境変数 BENITOITE_LICENSES_MANIFEST で、対象の Cargo.toml を差し替えられる（NOTICE の処理を小さなパッケージで確かめるため）。

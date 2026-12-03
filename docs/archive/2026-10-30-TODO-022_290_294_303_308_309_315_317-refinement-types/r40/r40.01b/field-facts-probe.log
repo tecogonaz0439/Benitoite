@@ -1,0 +1,55 @@
+[rtk] /!\ No hook installed — run `rtk init -g` for automatic token savings
+   Compiling benitoite v0.0.13 (<repo>/crates/benitoite)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.58s
+     Running tests/refinement_domains.rs (target/debug/deps/refinement_domains-122372167e3c52e7)
+
+running 1 test
+test range_checked_results_retain_field_facts ... FAILED
+
+failures:
+
+---- range_checked_results_retain_field_facts stdout ----
+
+thread 'range_checked_results_retain_field_facts' (573729) panicked at crates/benitoite/tests/refinement_domains.rs:63:17:
+Range checked fields/integer success retains its value field observation: expected acceptance, got [
+    Diagnostic {
+        kind: Check,
+        severity: Error,
+        code: Some(
+            E0474,
+        ),
+        message: "the refinement condition is not satisfied",
+        primary: Some(
+            Label {
+                span: Span {
+                    file: FileId(
+                        0,
+                    ),
+                    start: BytePos(
+                        11440,
+                    ),
+                    end: BytePos(
+                        11467,
+                    ),
+                },
+                text: "",
+            },
+        ),
+        secondary: [],
+        notes: [],
+        helps: [],
+        trace: None,
+        task_origins: [],
+        waiting: [],
+        backtrace: None,
+    },
+]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    range_checked_results_retain_field_facts
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 49 filtered out; finished in 0.32s
+
+error: test failed, to rerun pass `-p benitoite --test refinement_domains`

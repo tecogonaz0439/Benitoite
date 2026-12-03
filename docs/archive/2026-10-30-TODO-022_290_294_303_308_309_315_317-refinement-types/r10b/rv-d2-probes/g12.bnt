@@ -1,0 +1,13 @@
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function f(p: Integer) -> Unit
+  bind o <- Option.Some(p)
+  match o with
+    case Option.Some(n) -> needPos(n: n)
+    case Option.None -> ()
+  end match
+end function
+function main() -> Unit
+  ()
+end function

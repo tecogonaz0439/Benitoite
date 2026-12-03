@@ -1,0 +1,1947 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "official_original": {
+    "bytes": 23554,
+    "sha256": "c36664992500779047829c853b337a2cb84ae0895b605a9b00645ca599b75737"
+  },
+  "full_report_with_only_two_root_locators_replaced": {
+    "version": 1,
+    "failures": [
+      {
+        "condition": "proofUsage",
+        "count": 2
+      },
+      {
+        "condition": "rows",
+        "count": 2
+      }
+    ],
+    "totals": {
+      "left": {
+        "rejectedCertificates": 0,
+        "aboveProductionLimit": 92,
+        "comparisonLimitExceeded": 4,
+        "used": 4076,
+        "unused": 2068,
+        "undetermined": 0,
+        "proved": 6144,
+        "responseDocuments": 1018,
+        "actions": 30694805,
+        "usedOperations": 101530878,
+        "status:proved": 3077,
+        "status:unproved": 4142,
+        "status:unsupported": 102,
+        "status:stopped": 4
+      },
+      "right": {
+        "rejectedCertificates": 0,
+        "aboveProductionLimit": 56,
+        "comparisonLimitExceeded": 4,
+        "used": 4140,
+        "unused": 2278,
+        "undetermined": 0,
+        "proved": 6418,
+        "responseDocuments": 1039,
+        "actions": 31274888,
+        "usedOperations": 82845220,
+        "status:proved": 3214,
+        "status:unproved": 4174,
+        "status:unsupported": 107,
+        "status:stopped": 4
+      }
+    },
+    "proved": {
+      "lost": [],
+      "missingWithCompleteExchange": [],
+      "gained": 137
+    },
+    "proofUsage": {
+      "compared": 53250,
+      "differing": [],
+      "onlyLeft": [
+        {
+          "entry": {
+            "mode": "implementation",
+            "target": "impl:8091",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/eval/k1-opaque"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "implementation",
+            "target": "impl:4901",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/packages/package-visibility-root"
+          ]
+        }
+      ],
+      "onlyRight": [
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:51",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/alias-range-group-effects.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:44",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-closed-binding.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:47",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/method-proof-steps-project"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-bytes-from-list.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/types/method-proof-steps-project"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-length-equal.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "implementation",
+            "target": "impl:39",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/method-proof-steps-project"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/warnings/w0405-effect.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:44",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-e0475-steps-exhausted-constant.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:45",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/alias-range-group-path-endpoint.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:47",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/method-proof-steps-owned.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:43",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-from-characters.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "implementation",
+            "target": "impl:40",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/binding-method-project"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:43",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-list-at.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:43",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/function-proof-steps-accepted.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:52",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/alias-range-group-effects.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:44",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/warnings/w0405-dynamic-denied.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-positive-length.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:43",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-upper-bound.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:582",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/packages/mapped-host-dependency"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:47",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/alias-range-group-effects.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/types/method-proof-steps-owned.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:46",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/alias-range-group-effects.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:48",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/alias-range-group-single.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "implementation",
+            "target": "impl:8094",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/eval/k1-opaque"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:47",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-o069-accepted.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/warnings/w0405-dynamic.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:44",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/warnings/w0405-type-denied.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/types/alias-range-group-path-endpoint.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-upper-bound.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:43",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-return-type.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:43",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/warnings/w0405-type.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/types/alias-range-group-mixed.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:541",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/method-proof-steps-project"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/types/binding-lambda-handler.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/types/binding-nested.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:43",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-positive-length.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:44",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/warnings/w0406-not-shown.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:43",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-bytes-from-list.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-e0475-steps-exhausted-constant.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:46",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-contravariant-bound.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:45",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/alias-range-group-mixed.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:46",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/binding-method-project"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:46",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/alias-range-group-single.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-dependent-result.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:43",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-nonempty-head.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:50",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/alias-range-group-effects.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:45",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/binding-return-argument.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:44",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/function-proof-steps-accepted.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/warnings/w0406-not-shown.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:46",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-dependent-result.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:45",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/alias-range-group-two-endpoints.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:44",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-bytes-from-list.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/warnings/w0405-effect-denied.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-nonempty-head.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:43",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-sum-with-variable.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:45",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-length-equal.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:45",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-positive-length.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:44",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/alias-range-group-two-endpoints.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:43",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-dependent-result.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/types/alias-range-group-effects.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:43",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/warnings/w0406-not-shown.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:44",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-list-at.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:44",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/warnings/w0405-type.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:43",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/warnings/w0405-effect-denied.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:48",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-o069-accepted.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:44",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/alias-range-group-path-endpoint.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:44",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-contravariant-bound.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:44",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-from-characters.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-sum-with-variable.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:49",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/alias-range-group-single.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:44",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-upper-bound.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "implementation",
+            "target": "impl:62",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/method-proof-steps-owned.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/types/function-proof-steps-accepted.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:47",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/binding-method-project"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/warnings/w0405-type-denied.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:47",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/alias-range-group-single.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:46",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/method-proof-steps-project"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:580",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/packages/mapped-host-dependency"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/warnings/w0405-dynamic-denied.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:48",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/binding-constructor-record.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:44",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-sum-with-variable.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:47",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/binding-lambda-handler.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:43",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-o069-accepted.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:49",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/alias-range-group-effects.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/warnings/w0406-path-bases-denied.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:44",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-o069-accepted.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:45",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/binding-lambda-handler.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/warnings/w0405-type.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/types/binding-return-argument.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:44",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/binding-return-argument.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:50",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/alias-range-group-single.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:541",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/binding-method-project"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:44",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-length-equal.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:46",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-o069-accepted.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/types/binding-constructor-record.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:43",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-binding-annotation.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "implementation",
+            "target": "impl:4904",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/packages/package-visibility-root"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:44",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-dependent-result.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-return-type.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/types/alias-range-group-two-endpoints.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:44",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/warnings/w0405-effect-denied.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:45",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-contravariant-bound.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-binding-annotation.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:45",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-sum-with-variable.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:45",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-dependent-result.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:45",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/binding-nested.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:45",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-binding-annotation.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/types/binding-method-project"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "implementation",
+            "target": "impl:39",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/method-proof-steps-owned.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:48",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/alias-range-group-effects.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:43",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/packages/mapped-host-dependency"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-list-at.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:44",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-return-type.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-o069-accepted.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:44",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/alias-range-group-mixed.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:43",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-contravariant-bound.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "implementation",
+            "target": "impl:4950",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/binding-method-project"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/types/alias-range-group-single.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:44",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-positive-length.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:43",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/binding-return-argument.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:51",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/binding-constructor-record.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-contravariant-bound.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "implementation",
+            "target": "impl:4945",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/method-proof-steps-project"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:49",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/binding-constructor-record.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-from-characters.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/warnings/w0406-path-bases.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:44",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-nonempty-head.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:44",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/warnings/w0405-dynamic.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/packages/mapped-host-dependency"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:43",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-closed-binding.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:45",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/warnings/w0405-dynamic.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:581",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/packages/mapped-host-dependency"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:45",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/warnings/w0405-dynamic-denied.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:44",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-binding-annotation.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:43",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/binding-nested.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:43",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/warnings/w0405-effect.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:44",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/warnings/w0406-path-bases.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:50",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/binding-constructor-record.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:43",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/warnings/w0405-type-denied.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:46",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/binding-return-argument.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:43",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-length-equal.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-closed-binding.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:46",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/binding-lambda-handler.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:45",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-o069-accepted.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:44",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/warnings/w0406-path-bases-denied.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:44",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/binding-nested.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:45",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/types/refinement-list-value-length-upper-bound.bnt"
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:44",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/warnings/w0405-effect.bnt"
+          ]
+        }
+      ],
+      "moved": {
+        "usedToUndetermined": 0,
+        "undeterminedToUsed": 0
+      }
+    },
+    "entryChanges": [
+      {
+        "entry": {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/packages/json-pure-depth-array"
+          ]
+        },
+        "stage": [
+          "rechecked",
+          "rechecked"
+        ],
+        "aboveProductionLimit": [
+          16,
+          0
+        ]
+      },
+      {
+        "entry": {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/packages/json-pure-depth-object"
+          ]
+        },
+        "stage": [
+          "rechecked",
+          "rechecked"
+        ],
+        "aboveProductionLimit": [
+          16,
+          0
+        ]
+      },
+      {
+        "entry": {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/packages/json-pure-same"
+          ]
+        },
+        "stage": [
+          "rechecked",
+          "rechecked"
+        ],
+        "aboveProductionLimit": [
+          16,
+          0
+        ]
+      },
+      {
+        "entry": {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/packages/json-wasm-same"
+          ]
+        },
+        "stage": [
+          "rechecked",
+          "rechecked"
+        ],
+        "aboveProductionLimit": [
+          20,
+          4
+        ]
+      }
+    ],
+    "preparation": {
+      "right": [],
+      "uncertifiedOnly": [],
+      "leftOutcomes": []
+    },
+    "stops": {
+      "acceptedByD1": [],
+      "invalid": []
+    },
+    "rows": {
+      "left": 53694,
+      "right": 53922,
+      "regressions": [
+        {
+          "key": {
+            "group": "golden",
+            "input": "testdata/eval/k1-opaque",
+            "kind": "implementation",
+            "name": "impl:8091"
+          },
+          "right": null
+        },
+        {
+          "key": {
+            "group": "golden",
+            "input": "testdata/packages/package-visibility-root",
+            "kind": "implementation",
+            "name": "impl:4901"
+          },
+          "right": null
+        }
+      ],
+      "otherChanges": [],
+      "onlyRight": 230,
+      "p1Violations": []
+    },
+    "left": "<OLD-MERGED>",
+    "right": "<C3-MERGED>"
+  },
+  "all_root_fields_read": {
+    "entryChanges": {
+      "read": true,
+      "meaning": "all4 exact aboveProductionLimit changes; original final queries/statuses read and four rechecked stages verified"
+    },
+    "failures": {
+      "read": true,
+      "meaning": "formal command exited1: onlyLeft2 and row regressions2 refer to the same two old implementation IDs; source class/target/methods/empty supers and scope prove the two explicit counterparts; original keys/report unmodified"
+    },
+    "left": {
+      "read": true,
+      "meaning": "exact fixed old aggregate; only public locator is replaced"
+    },
+    "preparation": {
+      "read": true,
+      "meaning": "all three arrays empty, no preparation exception inferred"
+    },
+    "proofUsage": {
+      "read": true,
+      "meaning": "all53250 common entries usage agrees; all149 onlyRight=147 new+2 exact implementation counterparts; all2 onlyLeft mapped explicitly; differing empty and moved zeros"
+    },
+    "proved": {
+      "read": true,
+      "meaning": "all 137 gained proved answers reconstructed from original queries and responses in genuinely new entries; lost/missing arrays are empty in the exact official report; existing old/new answer sets were read by the formal original reader, not rerun here"
+    },
+    "right": {
+      "read": true,
+      "meaning": "exact fixed C3 aggregate; only public locator is replaced"
+    },
+    "rows": {
+      "read": true,
+      "meaning": "all2 regressions are old implementation keys whose explicit new counterparts are read; otherChanges and P1 empty; literal onlyRight230=228 new+2 counterparts"
+    },
+    "stops": {
+      "read": true,
+      "meaning": "acceptedByD1 and invalid both empty; existing4 are valid optional branchFact stops in the same accepted candidate, so not four D1 candidate-difference entries"
+    },
+    "totals": {
+      "read": true,
+      "meaning": "assessment fields and 1018/1039 response documents independently recounted; status increase equals new174 original answers; actions/used counters split into four common inputs,21 added documents and explicitly retained residual"
+    },
+    "version": {
+      "read": true,
+      "meaning": "exact version1"
+    }
+  },
+  "all_array_members_bound": true,
+  "formal_original_exit_code": 1,
+  "proof_and_row_failure_records_explained_by_two_explicit_counterparts": true,
+  "new_proved_context_answers": 137,
+  "response_document_counts": {
+    "left": 1018,
+    "right": 1039
+  },
+  "work_accounting_residual": {
+    "actions": 5150,
+    "usedOperations": 141146
+  },
+  "work_accounting_residual_scope": "1014 common response documents other than the four explicitly reread; individual residual action sequences not re-transferred",
+  "all_individual_action_differences_read": false,
+  "unexplained_proof_judgment_changes": 0,
+  "all_raw_payload_differences_attributed": false,
+  "sources": [
+    {
+      "path": "proof-assessment-deltas.json",
+      "bytes": 267794,
+      "sha256": "b41c45a0331240361cdc822c8b91ab0057028e9fe84aa8cef4697da6ed392eef"
+    },
+    {
+      "path": "new-proof-answer-keys-original.json",
+      "bytes": 570979,
+      "sha256": "dac49971dda1cda503eaec61f8ec6582e7556b73bfa5d170f68be80c884c7ac0"
+    },
+    {
+      "path": "four-response-costs.json",
+      "bytes": 343551,
+      "sha256": "825dce4a488ceb689cffa87bd5365d103636adaaba3b0069ed44ebb4ab2684af"
+    },
+    {
+      "path": "implementation-correspondence-readback.json",
+      "bytes": 84769,
+      "sha256": "ec42c07167d2da20a702fb3b3af1551dca44ba563fa5dc611269121aa3d30a4e"
+    },
+    {
+      "path": "d1-pair-readback.json",
+      "bytes": 557548,
+      "sha256": "950da8a21929814f030c8d01314516f0443a90aa0566fccb23c017ed4bc00926"
+    }
+  ],
+  "formal_acceptance": false,
+  "designer_acceptance": false
+}

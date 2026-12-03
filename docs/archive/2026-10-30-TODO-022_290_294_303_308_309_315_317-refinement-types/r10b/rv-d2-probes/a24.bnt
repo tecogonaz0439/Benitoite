@@ -1,0 +1,6 @@
+data D[A]
+  C(A, function(x: Integer{v | 0 < v}) -> Integer{w | x < w})
+end data
+function main() -> Unit
+  ()
+end function

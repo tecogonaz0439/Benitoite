@@ -1,7 +1,7 @@
 //! 処理系の全段が共有する基本の型: 意味の違う整数の専用型、span、ソースの表、ノード番号を鍵とする表、値の表記、
 //! `Decimal` の値の表現、表示の幅と空白の個数の計算。
-//! 設計書: 02-02 ソース管理と位置情報、01-04「Decimal（初回リリース版）」、
-//! 02-01「段と段の間のデータ」「コンパイル済みプログラムと実行ごとの状態」。
+//! 設計書: 02-02 ソース管理と位置情報、01-04「Decimal (first release)」、
+//! 02-01「Data between stages」「Compiled program and per-run state」。
 //! 表示の幅は 03-06「String」に対応する。
 
 pub mod decimal;
@@ -16,7 +16,7 @@ pub mod source;
 pub use decimal::Decimal;
 pub use source::{LineCol, Source, SourceKind, SourceTable};
 
-/// 一つの検査の中でソースを区別する番号（02-02「ソースとファイル ID」）。読んだ順に 0 から振る。
+/// 一つの検査の中でソースを区別する番号（02-02「Sources and file IDs」）。読んだ順に 0 から振る。
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub struct FileId(pub u32);
 
@@ -24,7 +24,7 @@ pub struct FileId(pub u32);
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub struct BytePos(pub u32);
 
-/// モジュールの ID。モジュールのファイルのファイル ID と同じ値を持つ（02-04「モジュールの表」）。
+/// モジュールの ID。モジュールのファイルのファイル ID と同じ値を持つ（02-04「Module table」）。
 /// 同じ値でも役割が違うので、ファイル ID と型を分ける。
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub struct ModuleId(pub u32);
@@ -45,7 +45,7 @@ impl ModuleId {
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub struct NodeId(pub u32);
 
-/// 名前解決の束縛の番号。一つの検査の中で重ならない（02-04「束縛と表」）。
+/// 名前解決の束縛の番号。一つの検査の中で重ならない（02-04「Bindings and tables」）。
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub struct BindingId(pub u32);
 
@@ -69,8 +69,8 @@ impl Span {
 }
 
 /// ノード番号と束縛の番号を振る数え上げの状態。検査ごとに一つ作り、すべてのファイルの
-/// 構文解析と名前解決で共有する（02-03「AST」、02-01「コンパイル済みプログラムと実行ごとの状態」）。
-/// ソースの大きさの和の上限（設計書 02-02「ソースの大きさの上限」）により、
+/// 構文解析と名前解決で共有する（02-03「AST」、02-01「Compiled program and per-run state」）。
+/// ソースの大きさの和の上限（設計書 02-02「Source size limits」）により、
 /// 番号は u32 に収まる。
 #[derive(Debug, Default)]
 pub struct IdGen {
@@ -105,7 +105,7 @@ impl IdGen {
     }
 }
 
-/// ノード番号を鍵とする表（02-01「段と段の間のデータ」）。番号は密なので `Vec` で持つ。
+/// ノード番号を鍵とする表（02-01「Data between stages」）。番号は密なので `Vec` で持つ。
 #[derive(Clone, Debug)]
 pub struct NodeMap<T> {
     slots: Vec<Option<T>>,

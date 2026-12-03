@@ -1,0 +1,9 @@
+function needl(xs: List[Boolean{v | v = true}]) -> Unit
+  ()
+end function
+function bad(b: Boolean{v | v = true}) -> Unit
+  needl([not b])
+end function
+function main() -> Unit
+  ()
+end function

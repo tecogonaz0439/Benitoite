@@ -1,4 +1,4 @@
-// spec: 01-05 パターンの拡張（初回リリース版）
+// spec: 01-05 Pattern extensions (first release)
 function choose(p: Pair[Integer, Integer]) -> Integer
   return match p with
     case Pair(x, 0), Pair(0, x) -> x

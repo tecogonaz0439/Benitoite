@@ -1,4 +1,4 @@
-//! Map と Set の更新と探索を比べる（設計書 07-02「初回リリース版の完了時の測定」）。
+//! Map と Set の更新と探索を比べる（設計書 07-02「First-release completion measurements」）。
 
 use std::collections::{BTreeMap, BTreeSet};
 

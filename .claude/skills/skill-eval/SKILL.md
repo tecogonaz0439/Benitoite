@@ -5,7 +5,7 @@ description: 同梱の Agent Skill（crates/benitoite/skill/）を、tools/skill
 
 # Skill の評価
 
-同梱の Agent Skill を、設計書 06-06「Skill の評価」に従って評価する手順である。道具は `tools/skill-eval/` にあり、使い方は `tools/skill-eval/README.md` に書いてある。
+同梱の Agent Skill を、設計書 06-06「Skill evaluation」に従って評価する手順である。道具は `tools/skill-eval/` にあり、使い方は `tools/skill-eval/README.md` に書いてある。
 
 ## 1. 設計者の了承を得る
 
@@ -64,6 +64,6 @@ python3 tools/skill-eval/skill_eval.py --harness default --task json_summary --t
 - 道具は `tools/skill-eval/results/<日時>-<ハーネス>.md` に記録を書く。記録には、処理系と Skill の版、ハーネスとモデルの版、課題ごとの成功率と検査と修正の回数が入る。記録の表（課題ごとの結果と試行ごとの結果）を書き換えない。
 - 失敗した試行は、`--work-root` に残した作業ディレクトリと `harness.stdout` を読み、失敗の原因（Skill の説明の不足、処理系の診断の分かりにくさ、課題の指示の曖昧さ、ハーネスの不具合）を記録の末尾に「所見」として書き足す。
 - 生の対話の記録と作業ディレクトリは、リポジトリに入れない。
-- 成功した試行のスクリプトを受け入れテストに加えるときは、設計書 07-03「受け入れ例と仕様の項目の対応」に従う（`json_summary` の入力と期待する出力は、受け入れテスト `testdata/acceptance/json_summary` と同じである）。
+- 成功した試行のスクリプトを受け入れテストに加えるときは、設計書 07-03「Mapping acceptance examples to specification sections」に従う（`json_summary` の入力と期待する出力は、受け入れテスト `testdata/acceptance/json_summary` と同じである）。
 - 記録の「診断のコードの集計」から、警告の有効性を読む（README の「診断のコードの統計」）。よく出てよく解消される警告は効いている。出るのに解消されない警告は、文言が伝わっていない可能性がある。一度も出ない警告は、課題で測れていない。所見に書き、設計者に示す。
 - 評価の結果を設計者に報告する。完了条件の確かめでは、ハーネスごとの `json_summary` の成功の数を示す。

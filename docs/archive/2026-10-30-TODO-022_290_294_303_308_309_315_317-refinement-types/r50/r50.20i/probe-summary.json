@@ -1,0 +1,524 @@
+{
+ "version": 1,
+ "inputs": [
+  "testdata/test/opaque-wrapper-equality.bnt",
+  "probes/p1-top.bnt.txt",
+  "probes/p2-covariant.bnt.txt",
+  "probes/p3-set.bnt.txt",
+  "probes/p4-mapkey.bnt.txt",
+  "probes/p5-mapvalue.bnt.txt",
+  "probes/p6-box.bnt.txt",
+  "probes/p7-nonempty.bnt.txt"
+ ],
+ "builds": {
+  "before": {
+   "description": "baseline (f5f0e61aa)",
+   "desugarDiff": {
+    "golden.definitions": {
+     "outside": 0,
+     "mismatched": 10,
+     "matched": 5,
+     "excluded": 0
+    },
+    "mismatchPaths": [
+     [
+      "opaque-wrapper-equality.bnt",
+      "callee.prim.tys[0].data.args[0]"
+     ],
+     [
+      "p1-top.bnt",
+      "callee.prim.tys[0]"
+     ],
+     [
+      "p2-covariant.bnt",
+      "callee.prim.tys[0].data.args[0]"
+     ],
+     [
+      "p2-covariant.bnt",
+      "callee.prim.tys[0].list.elem"
+     ],
+     [
+      "p3-set.bnt",
+      "callee.prim.tys[0].set.elem"
+     ],
+     [
+      "p4-mapkey.bnt",
+      "callee.prim.tys[0].map.key"
+     ],
+     [
+      "p5-mapvalue.bnt",
+      "callee.prim.tys[0].map.value"
+     ],
+     [
+      "p6-box.bnt",
+      "callee.prim.tys[0].data.args[0]"
+     ],
+     [
+      "p7-nonempty.bnt",
+      "callee.prim.tys[0].list.elem"
+     ]
+    ],
+    "mismatchCount": 10
+   },
+   "surface": [
+    {
+     "input": "opaque-wrapper-equality.bnt",
+     "surfaceCheck": {
+      "ok": true
+     },
+     "surfaceCheckAllCounts": {
+      "tailMatchNormalized": 0,
+      "preparationFailure": 0,
+      "outOfScope": 0,
+      "mismatched": 0,
+      "matched": 4,
+      "lazyRestriction": 0
+     },
+     "batchReason": null
+    },
+    {
+     "input": "p1-top.bnt",
+     "surfaceCheck": {
+      "ok": true
+     },
+     "surfaceCheckAllCounts": {
+      "tailMatchNormalized": 0,
+      "preparationFailure": 0,
+      "outOfScope": 0,
+      "mismatched": 0,
+      "matched": 2,
+      "lazyRestriction": 0
+     },
+     "batchReason": null
+    },
+    {
+     "input": "p2-covariant.bnt",
+     "surfaceCheck": {
+      "ok": true
+     },
+     "surfaceCheckAllCounts": {
+      "tailMatchNormalized": 0,
+      "preparationFailure": 0,
+      "outOfScope": 0,
+      "mismatched": 0,
+      "matched": 3,
+      "lazyRestriction": 0
+     },
+     "batchReason": null
+    },
+    {
+     "input": "p3-set.bnt",
+     "surfaceCheck": {
+      "ok": true
+     },
+     "surfaceCheckAllCounts": {
+      "tailMatchNormalized": 0,
+      "preparationFailure": 0,
+      "outOfScope": 0,
+      "mismatched": 0,
+      "matched": 1,
+      "lazyRestriction": 0
+     },
+     "batchReason": null
+    },
+    {
+     "input": "p4-mapkey.bnt",
+     "surfaceCheck": {
+      "ok": true
+     },
+     "surfaceCheckAllCounts": {
+      "tailMatchNormalized": 0,
+      "preparationFailure": 0,
+      "outOfScope": 0,
+      "mismatched": 0,
+      "matched": 1,
+      "lazyRestriction": 0
+     },
+     "batchReason": null
+    },
+    {
+     "input": "p5-mapvalue.bnt",
+     "surfaceCheck": {
+      "ok": true
+     },
+     "surfaceCheckAllCounts": {
+      "tailMatchNormalized": 0,
+      "preparationFailure": 0,
+      "outOfScope": 0,
+      "mismatched": 0,
+      "matched": 1,
+      "lazyRestriction": 0
+     },
+     "batchReason": null
+    },
+    {
+     "input": "p6-box.bnt",
+     "surfaceCheck": {
+      "ok": true
+     },
+     "surfaceCheckAllCounts": {
+      "tailMatchNormalized": 0,
+      "preparationFailure": 0,
+      "outOfScope": 0,
+      "mismatched": 0,
+      "matched": 1,
+      "lazyRestriction": 0
+     },
+     "batchReason": null
+    },
+    {
+     "input": "p7-nonempty.bnt",
+     "surfaceCheck": {
+      "ok": true
+     },
+     "surfaceCheckAllCounts": {
+      "tailMatchNormalized": 0,
+      "preparationFailure": 0,
+      "outOfScope": 0,
+      "mismatched": 0,
+      "matched": 2,
+      "lazyRestriction": 0
+     },
+     "batchReason": null
+    }
+   ],
+   "rawArtifacts": [
+    {
+     "file": "named-programs-corpus.json",
+     "bytes": 98651,
+     "sha256": "41fc02b6809ad4883bd56a65921fab2602bb550d1ef4b3e37671cb4f08dc07c6"
+    },
+    {
+     "file": "desugarDiff-report.json",
+     "bytes": 118779,
+     "sha256": "a221558e5a14b3e3f839c014260e04123a4d5cbf6d4cc41e52dfb9bff303fa00"
+    },
+    {
+     "file": "proof/proof-report.json",
+     "bytes": 41038,
+     "sha256": "c531a1df67176f11d4e23202e76f93e5c476401707c2df5eff09e3092c85e218"
+    }
+   ]
+  },
+  "after": {
+   "description": "rejected: exporter writes the core selection type (rejected-exporter-erasure.patch.txt)",
+   "desugarDiff": {
+    "golden.definitions": {
+     "outside": 0,
+     "mismatched": 0,
+     "matched": 15,
+     "excluded": 0
+    },
+    "mismatchPaths": [],
+    "mismatchCount": 0
+   },
+   "surface": [
+    {
+     "input": "opaque-wrapper-equality.bnt",
+     "surfaceCheck": {
+      "ok": true
+     },
+     "surfaceCheckAllCounts": {
+      "tailMatchNormalized": 0,
+      "preparationFailure": 0,
+      "outOfScope": 0,
+      "mismatched": 0,
+      "matched": 4,
+      "lazyRestriction": 0
+     },
+     "batchReason": null
+    },
+    {
+     "input": "p1-top.bnt",
+     "surfaceCheck": {
+      "ok": true
+     },
+     "surfaceCheckAllCounts": {
+      "tailMatchNormalized": 0,
+      "preparationFailure": 0,
+      "outOfScope": 0,
+      "mismatched": 0,
+      "matched": 2,
+      "lazyRestriction": 0
+     },
+     "batchReason": null
+    },
+    {
+     "input": "p2-covariant.bnt",
+     "surfaceCheck": {
+      "ok": true
+     },
+     "surfaceCheckAllCounts": {
+      "tailMatchNormalized": 0,
+      "preparationFailure": 0,
+      "outOfScope": 0,
+      "mismatched": 0,
+      "matched": 3,
+      "lazyRestriction": 0
+     },
+     "batchReason": null
+    },
+    {
+     "input": "p3-set.bnt",
+     "surfaceCheck": {
+      "ok": false,
+      "error": {
+       "reason": "type or certificate check failed",
+       "path": [
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     "surfaceCheckAllCounts": {
+      "tailMatchNormalized": 0,
+      "preparationFailure": 0,
+      "outOfScope": 0,
+      "mismatched": 1,
+      "matched": 0,
+      "lazyRestriction": 0
+     },
+     "batchReason": "no progress: no new or changed pending query"
+    },
+    {
+     "input": "p4-mapkey.bnt",
+     "surfaceCheck": {
+      "ok": false,
+      "error": {
+       "reason": "type or certificate check failed",
+       "path": [
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     "surfaceCheckAllCounts": {
+      "tailMatchNormalized": 0,
+      "preparationFailure": 0,
+      "outOfScope": 0,
+      "mismatched": 1,
+      "matched": 0,
+      "lazyRestriction": 0
+     },
+     "batchReason": "no progress: no new or changed pending query"
+    },
+    {
+     "input": "p5-mapvalue.bnt",
+     "surfaceCheck": {
+      "ok": true
+     },
+     "surfaceCheckAllCounts": {
+      "tailMatchNormalized": 0,
+      "preparationFailure": 0,
+      "outOfScope": 0,
+      "mismatched": 0,
+      "matched": 1,
+      "lazyRestriction": 0
+     },
+     "batchReason": null
+    },
+    {
+     "input": "p6-box.bnt",
+     "surfaceCheck": {
+      "ok": true
+     },
+     "surfaceCheckAllCounts": {
+      "tailMatchNormalized": 0,
+      "preparationFailure": 0,
+      "outOfScope": 0,
+      "mismatched": 0,
+      "matched": 1,
+      "lazyRestriction": 0
+     },
+     "batchReason": null
+    },
+    {
+     "input": "p7-nonempty.bnt",
+     "surfaceCheck": {
+      "ok": true
+     },
+     "surfaceCheckAllCounts": {
+      "tailMatchNormalized": 0,
+      "preparationFailure": 0,
+      "outOfScope": 0,
+      "mismatched": 0,
+      "matched": 2,
+      "lazyRestriction": 0
+     },
+     "batchReason": null
+    }
+   ],
+   "rawArtifacts": [
+    {
+     "file": "named-programs-corpus.json",
+     "bytes": 91676,
+     "sha256": "820c8b8c86078234341acd04f47653174215d59637d6dddca463b2e213a9aaac"
+    },
+    {
+     "file": "desugarDiff-report.json",
+     "bytes": 10132,
+     "sha256": "e76d68cfa7f3690be2c11bc25b61a35146ec2f5a04122e97e2140a90964c1d19"
+    },
+    {
+     "file": "proof/proof-report.json",
+     "bytes": 40248,
+     "sha256": "54dab8634c23cbdf0615a898e035971e784fa412c2ab0290fd57e20c53a33092"
+    }
+   ]
+  },
+  "opt4": {
+   "description": "adopted: desugaring keeps the refinements of eq/ne T",
+   "desugarDiff": {
+    "golden.definitions": {
+     "outside": 0,
+     "mismatched": 0,
+     "matched": 15,
+     "excluded": 0
+    },
+    "mismatchPaths": [],
+    "mismatchCount": 0
+   },
+   "surface": [
+    {
+     "input": "opaque-wrapper-equality.bnt",
+     "surfaceCheck": {
+      "ok": true
+     },
+     "surfaceCheckAllCounts": {
+      "tailMatchNormalized": 0,
+      "preparationFailure": 0,
+      "outOfScope": 0,
+      "mismatched": 0,
+      "matched": 4,
+      "lazyRestriction": 0
+     },
+     "batchReason": null
+    },
+    {
+     "input": "p1-top.bnt",
+     "surfaceCheck": {
+      "ok": true
+     },
+     "surfaceCheckAllCounts": {
+      "tailMatchNormalized": 0,
+      "preparationFailure": 0,
+      "outOfScope": 0,
+      "mismatched": 0,
+      "matched": 2,
+      "lazyRestriction": 0
+     },
+     "batchReason": null
+    },
+    {
+     "input": "p2-covariant.bnt",
+     "surfaceCheck": {
+      "ok": true
+     },
+     "surfaceCheckAllCounts": {
+      "tailMatchNormalized": 0,
+      "preparationFailure": 0,
+      "outOfScope": 0,
+      "mismatched": 0,
+      "matched": 3,
+      "lazyRestriction": 0
+     },
+     "batchReason": null
+    },
+    {
+     "input": "p3-set.bnt",
+     "surfaceCheck": {
+      "ok": true
+     },
+     "surfaceCheckAllCounts": {
+      "tailMatchNormalized": 0,
+      "preparationFailure": 0,
+      "outOfScope": 0,
+      "mismatched": 0,
+      "matched": 1,
+      "lazyRestriction": 0
+     },
+     "batchReason": null
+    },
+    {
+     "input": "p4-mapkey.bnt",
+     "surfaceCheck": {
+      "ok": true
+     },
+     "surfaceCheckAllCounts": {
+      "tailMatchNormalized": 0,
+      "preparationFailure": 0,
+      "outOfScope": 0,
+      "mismatched": 0,
+      "matched": 1,
+      "lazyRestriction": 0
+     },
+     "batchReason": null
+    },
+    {
+     "input": "p5-mapvalue.bnt",
+     "surfaceCheck": {
+      "ok": true
+     },
+     "surfaceCheckAllCounts": {
+      "tailMatchNormalized": 0,
+      "preparationFailure": 0,
+      "outOfScope": 0,
+      "mismatched": 0,
+      "matched": 1,
+      "lazyRestriction": 0
+     },
+     "batchReason": null
+    },
+    {
+     "input": "p6-box.bnt",
+     "surfaceCheck": {
+      "ok": true
+     },
+     "surfaceCheckAllCounts": {
+      "tailMatchNormalized": 0,
+      "preparationFailure": 0,
+      "outOfScope": 0,
+      "mismatched": 0,
+      "matched": 1,
+      "lazyRestriction": 0
+     },
+     "batchReason": null
+    },
+    {
+     "input": "p7-nonempty.bnt",
+     "surfaceCheck": {
+      "ok": true
+     },
+     "surfaceCheckAllCounts": {
+      "tailMatchNormalized": 0,
+      "preparationFailure": 0,
+      "outOfScope": 0,
+      "mismatched": 0,
+      "matched": 2,
+      "lazyRestriction": 0
+     },
+     "batchReason": null
+    }
+   ],
+   "rawArtifacts": [
+    {
+     "file": "named-programs-corpus.json",
+     "bytes": 105626,
+     "sha256": "d873530b63516926a25f58f00eb160aad1fc17b468c611f57d8e51aa23b23464"
+    },
+    {
+     "file": "desugarDiff-report.json",
+     "bytes": 10132,
+     "sha256": "e76d68cfa7f3690be2c11bc25b61a35146ec2f5a04122e97e2140a90964c1d19"
+    },
+    {
+     "file": "proof/proof-report.json",
+     "bytes": 40879,
+     "sha256": "73722997547968af7d4ef0705bc1094af78f000ba6ddf3d40d47d9f92324c4c8"
+    }
+   ]
+  }
+ }
+}

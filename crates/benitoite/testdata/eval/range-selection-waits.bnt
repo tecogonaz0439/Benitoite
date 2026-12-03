@@ -1,0 +1,11 @@
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.Console
+function size[range R: path](p: Scope.PathIn[R]) -> Integer
+  return 1
+end function
+function main() -> Unit uses Console.Write
+  match Scope.checkPathIn(pattern: "/tmp/**", path: "/tmp/x") with
+    case Result.Ok(p) -> Console.writeLine(Integer.toString(size(p: p)))
+    case Result.Error(_) -> Console.writeLine("err")
+  end match
+end function

@@ -1,0 +1,7 @@
+function f(x: Integer{x | 0 < x}) -> Integer
+  return x
+end function
+
+function main() -> Unit
+  return ()
+end function

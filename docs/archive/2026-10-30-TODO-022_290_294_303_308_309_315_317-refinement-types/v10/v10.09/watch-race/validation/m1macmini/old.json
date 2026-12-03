@@ -1,0 +1,47 @@
+{
+  "version": "old",
+  "driver_sha256": "403fa0b08249d966f21e049c5c9934992d9c46c1e382aa970ff8b23579f9b84b",
+  "platform": "darwin",
+  "python": "3.9.6 (default, Oct 19 2026, 19:18:13) \n[Clang 21.0.0 (clang-2100.4.1.1)]",
+  "cases": [
+    {
+      "input": "0",
+      "os_wait4_returncode": 0,
+      "monitor": {
+        "code": 2,
+        "signal": null,
+        "timedOut": false
+      },
+      "reason": "python3 -c import os,signal,sys,time\ntime.sleep(0.03)\nprint('{\"proof\":true}', flush=True)\nif sys.argv[1] == 'signal': os.kill(os.getpid(),signal.SIGTERM)\nsys.exit(int(sys.argv[1]))\n process-tree RSS watch failed: child is missing from the ps process list",
+      "kill_after_wait4": 1,
+      "log_sha256": "1da7eb22de1cc9361e337a3b621fbeb706d9eccc261e82c4e1ab4eb32103c1de",
+      "outcome": null
+    },
+    {
+      "input": "7",
+      "os_wait4_returncode": 7,
+      "monitor": {
+        "code": 2,
+        "signal": null,
+        "timedOut": false
+      },
+      "reason": "python3 -c import os,signal,sys,time\ntime.sleep(0.03)\nprint('{\"proof\":true}', flush=True)\nif sys.argv[1] == 'signal': os.kill(os.getpid(),signal.SIGTERM)\nsys.exit(int(sys.argv[1]))\n process-tree RSS watch failed: child is missing from the ps process list",
+      "kill_after_wait4": 1,
+      "log_sha256": "1da7eb22de1cc9361e337a3b621fbeb706d9eccc261e82c4e1ab4eb32103c1de",
+      "outcome": null
+    },
+    {
+      "input": "signal",
+      "os_wait4_returncode": -15,
+      "monitor": {
+        "code": null,
+        "signal": 15,
+        "timedOut": false
+      },
+      "reason": "python3 -c import os,signal,sys,time\ntime.sleep(0.03)\nprint('{\"proof\":true}', flush=True)\nif sys.argv[1] == 'signal': os.kill(os.getpid(),signal.SIGTERM)\nsys.exit(int(sys.argv[1]))\n process-tree RSS watch failed: child is missing from the ps process list",
+      "kill_after_wait4": 1,
+      "log_sha256": "1da7eb22de1cc9361e337a3b621fbeb706d9eccc261e82c4e1ab4eb32103c1de",
+      "outcome": null
+    }
+  ]
+}

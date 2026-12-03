@@ -1,0 +1,490 @@
+[
+  {
+    "index": 7,
+    "changes": [
+      {
+        "old_heading": "### Connecting Integer64 subtraction, multiplication, and general negation in interval analysis",
+        "new_heading": "### Connecting Integer64 subtraction, multiplication, and general negation in interval analysis",
+        "old_line": 1838,
+        "new_line": 1838,
+        "removed": [
+          "`analyzeBase_normal_sound`, `analyzeBase_warning_sound`, and their budgeted main counterparts retain identical statements under arbitrary depth, operation-count, and retention limits. Quotient/remainder results are `top`, general products have `top` and overflow possibility true, and no correlation between local intervals is inferred. Match arms for the six widths use the typed arm entry below to analyze bindings, wildcards, and guards. Existing constant-warning rules for standard API `div`/`absolute` and agreement with Rust and VM are outside this connection."
+        ],
+        "added": [
+          "`analyzeBase_normal_sound`, `analyzeBase_warning_sound`, and their budgeted main counterparts retain identical statements under arbitrary depth, operation-count, and retention limits. Quotient/remainder results are `top`, general products have `top` and overflow possibility true, and no correlation between local intervals is inferred. Match arms for the six widths use the kinded arm entry below to analyze bindings, wildcards, and guards. Existing constant-warning rules for standard API `div`/`absolute` and agreement with Rust and VM are outside this connection."
+        ]
+      },
+      {
+        "old_heading": "### Refinement normal forms and constraint interpretation",
+        "new_heading": "### Refinement normal forms and constraint interpretation",
+        "old_line": 3709,
+        "new_line": 3709,
+        "removed": [
+          "`Program.VarianceValid` checks metadata arity, generic-field annotations and value kind, and positive/negative occurrences. Function parameters flip polarity, while Reference, Set, Map keys, dictionary targets, continuations, Fail types, external type arguments, and type-constructor applications are checked as invariant positions. Requirement types are checked as invariant, and public-boundary types at the specified polarity. Field monotonicity is derived from generic-field `WF` and `Sorted []`, occurrence checking, and ordinary-value type arguments (`Ordinary`) on both sides; `Annotation` is not required on intermediate type arguments in transitivity."
+        ],
+        "added": [
+          "`Program.VarianceValid` checks metadata arity, generic-field annotations and value kind, and positive/negative occurrences. Function parameters flip polarity, while Reference, Set, Map keys, dictionary targets, continuations, Fail types, external type arguments, and type-constructor applications are checked as invariant positions. Requirement types are checked as invariant, and visibility-boundary types at the specified polarity. Field monotonicity is derived from generic-field `WF` and `Sorted []`, occurrence checking, and ordinary-value type arguments (`Ordinary`) on both sides; `Annotation` is not required on intermediate type arguments in transitivity."
+        ]
+      },
+      {
+        "old_heading": "### Well-formedness of definitions and programs with refinements",
+        "new_heading": "### Well-formedness of definitions and programs with refinements",
+        "old_line": 3979,
+        "new_line": 3979,
+        "removed": [
+          "`MetadataScoped` checks variance-list length and arity of each stored `some info`, arity of same-named constructors, and upper bounds, absence of rows, `Annotation`, and value kind for all types in `requirements` and `publicBoundary`. If `dataInfo d = none` then the universal condition on that entry holds vacuously, and if `requirements` or `publicBoundary` is empty then only the universal condition on that list holds vacuously; the same-named arity condition of metadata without matching constructors also holds vacuously. Constructor field formation/variance and arity agreement among existing constructors remain as separate conditions. These are checks on the stored table and do not assert completeness of collecting dictionary constraints or public boundaries from original source. This formalization does not guarantee completeness of that collection or agreement with original source."
+        ],
+        "added": [
+          "`MetadataScoped` checks variance-list length and arity of each stored `some info`, arity of same-named constructors, and upper bounds, absence of rows, `Annotation`, and value kind for all types in `requirements` and `publicBoundary`. If `dataInfo d = none` then the universal condition on that entry holds vacuously, and if `requirements` or `publicBoundary` is empty then only the universal condition on that list holds vacuously; the same-named arity condition of metadata without matching constructors also holds vacuously. Constructor field formation/variance and arity agreement among existing constructors remain as separate conditions. These are checks on the stored table and do not assert completeness of collecting dictionary constraints or visibility boundaries from original source. This formalization does not guarantee completeness of that collection or agreement with original source."
+        ]
+      },
+      {
+        "old_heading": "### Properties to verify",
+        "new_heading": "### Properties to verify",
+        "old_line": 5298,
+        "new_line": 5298,
+        "removed": [
+          "Refined `List.mapFrom` and `filterFrom` in `StandardHeadTailBodies` take four arguments: original list, callback, remaining list, and accumulator; the accumulator type requires `length acc + length rest = length xs` for `map` and `length acc + length rest ≤ length xs` for `filter`, calling callback once on `Some` of `head` and advancing to the remaining list on `Some` of `tail`. Public `List.map` and `filter` keep their original two arguments and call helpers with the original list and empty accumulator; result length equals input length for `map` and is at most input length for `filter`. `StandardHeadTailResponse` constructs result refinements of `head`, `tail`, and `append` from actual δ responses, `Ground`, and held-value adequacy for all typed arguments, without using refined signatures of `List.get` or integer addition."
+        ],
+        "added": [
+          "Refined `List.mapFrom` and `filterFrom` in `StandardHeadTailBodies` take five arguments: original list, callback, length `n` with `n = length xs`, index `i` with `i ≤ n`, and accumulator; the accumulator type requires `length acc = i` for `map` and `length acc ≤ i` for `filter`. The body compares `i < n` with `%Integer.less.refined`; on the true branch it reads the element at `i` once with the private `List.getFront`, calls the callback once, and recurses with `i + 1` from `%Integer.add.refined`; on the false branch it returns the accumulator. On exit, the false branch condition and the comparison result give `¬(i < n)`, which with `i ≤ n` gives `i = n`. The step from the accumulator invariant to the result refinement against the input length then uses `n = length xs`. Public `List.map` and `filter` keep their original two arguments, compute `List.length` once, and call helpers with the original list, that length, index 0, and the empty accumulator; `0 ≤ n` follows from nonnegativity of lengths. Result length equals input length for `map` and is at most input length for `filter`. The finite table `bodyBuiltins` holds the five signatures the helpers and public bodies read: refined `List.length`, `List.getFront` (whose result carries no refinement), the precise aliases of integer comparison and addition, and `append`; `concrete_response` connects these five to actual δ for all typed arguments. `StandardHeadTailResponse` keeps constructing result refinements of `head`, `tail`, and `append` from actual δ responses, `Ground`, and held-value adequacy for all typed arguments, for the existing rows that read those three signatures."
+        ]
+      },
+      {
+        "old_heading": "### Properties to verify",
+        "new_heading": "### Properties to verify",
+        "old_line": 5302,
+        "new_line": 5302,
+        "removed": [
+          "`StandardCollectionRefinedBodies` gathers `List.map`/`filter`, `Map.map`/`filter`, `Set.map`/`filter`, and non-empty List `map` into the same finite declaration table and checks bodies against refined result telescopes: `Map.map` equals original size, `Map.filter`/`Set.map`/`Set.filter` are at most original size, and non-empty List `map` has positive length equal to the original list. It keeps parameter name `xs` of the fixed 19-row internal non-empty `map` while also having typing of the same body with public parameter name `value`. `program_typed` gathers all eleven lookups—including two referenced List helpers and two Pair projections—into `Program.WellTyped`, and `response_assumptions` connects eight refined pure signatures of the same table to actual δ on all arguments."
+        ],
+        "added": [
+          "`StandardCollectionRefinedBodies` gathers `List.map`/`filter`, `Map.map`/`filter`, `Set.map`/`filter`, and non-empty List `map` into the same finite declaration table and checks bodies against refined result telescopes: `Map.map` equals original size, `Map.filter`/`Set.map`/`Set.filter` are at most original size, and non-empty List `map` has positive length equal to the original list. It keeps parameter name `xs` of the fixed 19-row internal non-empty `map` while also having typing of the same body with public parameter name `value`. `program_typed` gathers all eleven lookups—including two referenced List helpers and two Pair projections—into `Program.WellTyped`, and `response_assumptions` connects the twelve pure signatures of the same table to actual δ on all arguments: the original eight (`head`, `tail`, `append`, Map/Set construction and projection, and `%Map.replaceValues`) and the four read by the index helpers and the public bodies (`List.length`, `List.getFront`, and the precise aliases of integer comparison and addition)."
+        ]
+      }
+    ]
+  },
+  {
+    "index": 8,
+    "changes": [
+      {
+        "old_heading": "### AST",
+        "new_heading": "### AST",
+        "old_line": 274,
+        "new_line": 274,
+        "removed": [
+          "[Decision] The function AST inside `implement` retains the `@proofSteps` attribute and its span, and associates preceding doc comments with the method. A type class default implementation does not retain attributes. The placement and argument diagnostics follow [Syntax](../01-spec/01-02-syntax.md#attributes-first-release)."
+        ],
+        "added": [
+          "[Decision] The function AST inside `implement` retains the `@proofSteps` attribute and its span, and associates preceding documentation comments with the method. A type class default implementation does not retain attributes. The placement and argument diagnostics follow [Syntax](../01-spec/01-02-syntax.md#attributes-first-release)."
+        ]
+      }
+    ]
+  },
+  {
+    "index": 9,
+    "changes": [
+      {
+        "old_heading": "### Bindings and tables",
+        "new_heading": "### Bindings and tables",
+        "old_line": 144,
+        "new_line": 144,
+        "removed": [
+          "| External declaration table | Binding ID of `@external` function or type | Attribute string and declaration span; external declaration verification adds component bytes and type conversion table for functions, or component bytes and resource export name for types (\"Verification\" in [External functions](../03-interop/03-10-external-functions.md)) |"
+        ],
+        "added": [
+          "| External declaration table | Binding ID of `@external` function or type | Attribute string and declaration span; external declaration verification adds component bytes and type conversion table for functions, or component bytes and resource export name for types (\"Matching\" in [External functions](../03-interop/03-10-external-functions.md)) |"
+        ]
+      },
+      {
+        "old_heading": "### Bindings and tables",
+        "new_heading": "### Bindings and tables",
+        "old_line": 153,
+        "new_line": 153,
+        "removed": [
+          "[Decision] Binding IDs are unique across the entire check and carry their declaring module ID. Cross-module references are linked to these IDs in the reference table (linking). Stages after desugaring refer to definitions by binding ID and do not handle module names or visibility (\"Modules, imports, and visibility\" in [Core calculus and desugaring](../01-spec/01-12-core-calculus.md))."
+        ],
+        "added": [
+          "[Decision] Binding IDs are unique across the entire check and carry their declaring module ID. Cross-module references are linked to these IDs in the reference table (linking). Stages after desugaring refer to definitions by binding ID and do not handle module names or visibility (\"Modules\" in [Core calculus and desugaring](../01-spec/01-12-core-calculus.md))."
+        ]
+      }
+    ]
+  },
+  {
+    "index": 10,
+    "changes": [
+      {
+        "old_heading": "### Local environment for interval analysis",
+        "new_heading": "### Local environment for interval analysis",
+        "old_line": 190,
+        "new_line": 190,
+        "removed": [
+          "Ordinary `bind` stores the right-hand normal value matching the finalized integer type of the binding into a new slot (`Integer64` into the legacy integer slot, six widths into typed integer slots). `shadow` stores into its new resolved ID without mutating the old ID's value. Aliases copy the interval at reference time without recording inter-binding equalities or backward narrowing. Non-seven-kind ordinary values are distinguished from dedicated builder slots carrying no ordinary value; no integer facts are inferred from structure internals, `Reference` contents, or builder lengths/copies."
+        ],
+        "added": [
+          "Ordinary `bind` stores the right-hand normal value matching the finalized integer type of the binding into a new slot (`Integer64` into the legacy integer slot, six widths into kinded integer slots). `shadow` stores into its new resolved ID without mutating the old ID's value. Aliases copy the interval at reference time without recording inter-binding equalities or backward narrowing. Non-seven-kind ordinary values are distinguished from dedicated builder slots carrying no ordinary value; no integer facts are inferred from structure internals, `Reference` contents, or builder lengths/copies."
+        ]
+      },
+      {
+        "old_heading": "### Declaration checks",
+        "new_heading": "### Declaration checks",
+        "old_line": 474,
+        "new_line": 474,
+        "removed": [
+          "- Type declarations and records: zero constructors, wrong type-argument count ([Algebraic data types and pattern matching](../01-spec/01-05-data-types.md)), or writing a type constructor without type arguments or a type-constructor parameter directly in value-type position (\"Kinds of types\" below)."
+        ],
+        "added": [
+          "- Type declarations and records: zero constructors, wrong type-argument count ([Algebraic data types and pattern matching](../01-spec/01-05-data-types.md)), or writing a type constructor without type arguments or a type-constructor parameter directly in value-type position (the description of kinds of types under \"Representation of types and effects\" below)."
+        ]
+      },
+      {
+        "old_heading": "### Value terms and binding relations",
+        "new_heading": "### Value terms and binding relations",
+        "old_line": 714,
+        "new_line": 714,
+        "removed": [
+          "For an unannotated ordinary name binding with a value expression on the right, the checker adds the relation to the value term to the finalized right-hand-side type. It does not add the relation if it cannot construct it or if all its conjuncts already occur in that type. Explicit annotations remain fixed contracts. The candidate is taken before adding the left-hand name to the context, so a reference to the same name on the right of `shadow` denotes the outer binding."
+        ],
+        "added": [
+          "For an unannotated ordinary name binding with a value expression on the right, the checker adds the relation to the value term to the finalized right-hand-side type. It does not add the relation if it cannot construct it or if all its conjuncts already occur in that type. Explicit type annotations remain fixed contracts. The candidate is taken before adding the left-hand name to the context, so a reference to the same name on the right of `shadow` denotes the outer binding."
+        ]
+      },
+      {
+        "old_heading": "### Value terms and binding relations",
+        "new_heading": "### Value terms and binding relations",
+        "old_line": 716,
+        "new_line": 716,
+        "removed": [
+          "The continuation context, obligations originating from this binding, and the exchanged surface binding type use the same enriched type. The checker matches the original binding by identity, not by type alone. It also checks the original source type to avoid replacing types already rewritten, for example by slot relations. Ordinary expression types (`expr_types`) and diagnostics retain the pre-relation type."
+        ],
+        "added": [
+          "The value context for the rest of the block, refinement obligations originating from this binding, and the exchanged surface binding type use the same enriched type. The checker matches the original binding by identity, not by type alone. It also checks the original source type to avoid replacing types already rewritten, for example by slot relations. Ordinary expression types (`expr_types`) and diagnostics retain the pre-relation type."
+        ]
+      },
+      {
+        "old_heading": "### Value terms and binding relations",
+        "new_heading": "### Value terms and binding relations",
+        "old_line": 718,
+        "new_line": 718,
+        "removed": [
+          "[Decision] Under an expected type with a length refinement, list literals add the fact that length equals element count to the query context (the same fact as registered `listValueLength` in the formalization), binding elements first without evaluating element values or predicates to guess length. Solely at call-argument positions, literals whose elements are all value expressions (including outer parentheses and `[]`) count as list values of element value terms for the value arguments of the next section, checking elements against `a` of expected `List[a]` and not counting as values unless expected type is `List`; list values are not added to non-argument value candidates such as bindings, `return`, or record fields. Rationale: The formalization's `Expr.argValueOf?` admits list values only at argument positions without widening `Expr.valueOf?`."
+        ],
+        "added": [
+          "[Decision] Under an expected type with a length refinement, list literals open the refinement with a list value term with one slot per element, binding elements first without evaluating element values or predicates to guess length. The query context gets no separate length fact. When the obligation needs the length, the decision procedure supplies it through the registered `listValueLength` leaf under the conditions in \"Implication decision procedure\"; an obligation can also close by closed evaluation without the leaf. Rationale: Type checking and the responder share this decision procedure, and the certificate that the responder builds for Lean's query carries the leaf that Lean's kernel re-checks.",
+          "",
+          "Solely at call-argument positions, literals whose elements are all value expressions (including outer parentheses and `[]`) count as list values of element value terms for the value arguments of the next section, checking elements against `a` of expected `List[a]` and not counting as values unless expected type is `List`; list values are not added to non-argument value candidates such as bindings, `return`, or record fields. Rationale: The formalization's `Expr.argValueOf?` admits list values only at argument positions without widening `Expr.valueOf?`."
+        ]
+      },
+      {
+        "old_heading": "### Variance inference for data and records",
+        "new_heading": "### Variance inference for data and records",
+        "old_line": 912,
+        "new_line": 914,
+        "removed": [
+          "[Decision] Variance is inferred across all `data` and record declarations (including the standard library) by collecting all constructor field types, type-parameter constraints, and `@opaque` markers: fields are traversed from positive polarity, flipping at function parameters and composing nested type-constructor variances; type arguments occurring only positively are covariant, only negatively contravariant, and in both invariant, while constrained type parameters, unused type arguments, and all type arguments of `@opaque` declarations are invariant. Rationale: To preserve passable value polarity and dictionary types without strengthening public-boundary guarantees from hidden fields."
+        ],
+        "added": [
+          "[Decision] Variance is inferred across all `data` and record declarations (including the standard library) by collecting all constructor field types, type-parameter constraints, and `@opaque` markers: fields are traversed from positive polarity, flipping at function parameters and composing nested type-constructor variances; type arguments occurring only positively are covariant, only negatively contravariant, and in both invariant, while constrained type parameters, unused type arguments, and all type arguments of `@opaque` declarations are invariant. Rationale: To preserve passable value polarity and dictionary types without strengthening visibility-boundary guarantees from hidden fields."
+        ]
+      },
+      {
+        "old_heading": "### Connecting refinement obligations to decision",
+        "new_heading": "### Connecting refinement obligations to decision",
+        "old_line": 920,
+        "new_line": 922,
+        "removed": [
+          "Each leaf query consists of a premise list, a conclusion, and a value-variable sort table. Type-path premises open context types' domain facts and refinements, path facts, and source-type facts at each binding's term; value-term-path top-level queries take context and path facts as premises and the destination predicate opened at the value term as conclusion (value-type conformance is discharged by preceding decomposition leaves). Domain facts include sized integer and `Byte` lower/upper bounds and `Decimal` representability. Context is narrowed by following local and fact dependencies relevant to the leaf, retrying with relevant nodes re-collected from the retained context if unproved, without altering the original obligation's types or conclusion."
+        ],
+        "added": [
+          "Each leaf query consists of a premise list, a conclusion, and a value-variable sort table. Type-path premises open context types' domain facts and refinements, path facts, and source-type facts at each binding's term; value-term-path top-level queries take context and path facts as premises and the destination predicate opened at the value term as conclusion (value-type conformance is discharged by preceding decomposition leaves). Domain facts include sized integer and `Byte` lower/upper bounds and `Decimal` representability. Context is narrowed by following local and fact dependencies relevant to the leaf, retrying with relevant nodes re-collected from the retained context if unproved, without altering the original obligation's types or conclusion. Values in the value context whose type has no sort (values of type-parameter types, functions, `Reference`, `Lazy`, and similar types) are entered in the table as values that can be referenced without a sort, following `Ctx.Readable` in Lean's `Pred.Sorted`: they may appear inside slots of list, map, set, and data values, such as the list value `[seed]` opened from a call argument, and sort checking still rejects them at positions that require a sort. Rationale: The list length does not depend on its elements, so rejecting a proof query whose list value holds such an element would turn an ordinary refinement decision into an internal error."
+        ]
+      },
+      {
+        "old_heading": "### Implication decision procedure",
+        "new_heading": "### Implication decision procedure",
+        "old_line": 930,
+        "new_line": 932,
+        "removed": [
+          "[Decision] Decision entry point `proof::decide` takes one leaf query, counts input nodes, and checks premise and conclusion sorts. If the conclusion evaluates to true under closed evaluation, it builds a closed-leaf proof certificate; otherwise it runs default search. Search never decides acceptance by itself—both paths pass through independent proof certificate checking. Rationale: Never using a search bug directly as typing evidence."
+        ],
+        "added": [
+          "[Decision] Decision entry point `proof::decide` takes one leaf query, counts input nodes, and checks premise and conclusion sorts. If the conclusion is itself the candidate of the registered `listValueLength` leaf (`List.length(listValue slots)` equals the slot count), it builds a certificate with that one leaf without closed evaluation, premise normalization, or search. Otherwise, if the conclusion evaluates to true under closed evaluation, it builds a closed-leaf proof certificate; otherwise it runs default search. Search never decides acceptance by itself—all three paths (the `listValueLength` leaf, the closed leaf, and search) pass through independent proof certificate checking. Rationale: Never using a search bug directly as typing evidence."
+        ]
+      },
+      {
+        "old_heading": "### Implication decision procedure",
+        "new_heading": "### Implication decision procedure",
+        "old_line": 932,
+        "new_line": 934,
+        "removed": [
+          "Default search converts the conjunction of premises and negated conclusion to negation normal form and splits disjunction branches seeking refutation; at branch leaves it searches for constant contradictions, atomic contradictions, and linear-arithmetic contradictions—trying intervals, difference constraints, and Fourier–Motzkin elimination in order, with integer rounding and branching as needed—recording derivations and registered lemma applications used to close in the proof certificate. Branch queues and facts are stored in a single array with undo logs to avoid per-branch full cloning; undoing an attempt never refunds spent `steps`."
+        ],
+        "added": [
+          "Default search converts the conjunction of premises and negated conclusion to negation normal form and splits disjunction branches seeking refutation; at branch leaves it searches for constant contradictions, atomic contradictions, and linear-arithmetic contradictions—trying intervals, difference constraints, and Fourier–Motzkin elimination in order, with integer rounding and branching as needed—recording derivations and registered lemma applications used to close in the proof certificate. When the arithmetic leaves a branch open, search adds one registered lemma leaf and retries. If a non-zero coefficient of a linear fact on that branch has the key `List.length(listValue slots)` for a non-empty list value, search adds the leaf `listValueLength`, which states that the length equals the slot count; the empty list value instead uses a closed leaf for length 0. Both are tried before the nonnegativity leaf of the same key. Branch queues and facts are stored in a single array with undo logs to avoid per-branch full cloning; undoing an attempt never refunds spent `steps`."
+        ]
+      },
+      {
+        "old_heading": "### Diagnostic codes for refinement checking",
+        "new_heading": "### Diagnostic codes for refinement checking",
+        "old_line": 974,
+        "new_line": 976,
+        "removed": [
+          "E0474 reports a violated or unproved refinement and displays a counterexample only if verified with concrete values. E0475 is a cutoff at the per-query limit for the body being checked, distinct from the limit of a referenced declaration. For display and suggested remedies, see [Diagnostics engine](02-10-diagnostics.md#refinement-decision-diagnostics)."
+        ],
+        "added": [
+          "E0474 reports a violated or unproved refinement and displays a counterexample only if verified with concrete values. E0475 is a cutoff at the per-query limit for the body being checked, distinct from the limit of a referenced declaration. For display and suggestions, see [Diagnostics engine](02-10-diagnostics.md#refinement-decision-diagnostics)."
+        ]
+      }
+    ]
+  },
+  {
+    "index": 11,
+    "changes": [
+      {
+        "old_heading": "### Fixing path bases and preparing execution",
+        "new_heading": "### Fixing path bases and preparing execution",
+        "old_line": 84,
+        "new_line": 84,
+        "removed": [
+          "[Decision] The execution input `RunInput.path_env` holds a per-run fixed `PathEnv` σ. For a single-file entry, `root` is the parent of the resolved entry file. For a project, it is the resolved directory argument. Startup resolves `cwd`, `HOME`, and explicit registrations once, and combines them with the entry’s `root`. If `root` or `cwd` cannot be resolved or converted to a valid UTF-8 term, execution input construction fails. An absent or invalid `HOME` leaves `home` unbound."
+        ],
+        "added": [
+          "[Decision] The execution input `RunInput.path_env` holds a per-run fixed `PathEnv` σ. For a single-file entry, `root` is the parent of the resolved entry file. For a project entry, it is the resolved directory argument. Startup resolves `cwd`, `HOME`, and explicit registrations once, and combines them with the entry’s `root` to fix the path bases. If `root` or `cwd` cannot be resolved or converted to a valid UTF-8 term, execution input construction fails. An absent or invalid `HOME` leaves `home` unbound."
+        ]
+      },
+      {
+        "old_heading": "### Fixing path bases and preparing execution",
+        "new_heading": "### Fixing path bases and preparing execution",
+        "old_line": 86,
+        "new_line": 86,
+        "removed": [
+          "`work` and `tmp` must be existing directories. A missing secrets-tree trunk can be registered only when the missing components can be identified and the longest existing ancestor resolves to a directory. In that case the missing suffix is appended to the resolved ancestor. A dangling link or permission error is not an absent component. `PathEnv::new` checks path bases and secrets patterns, distinguishing an unspecified set from an explicitly empty one. Required bases are checked before preflight and VM startup."
+        ],
+        "added": [
+          "`work` and `tmp` must be existing directories. A missing secrets-tree trunk can be registered only when the missing components can be identified and the longest existing ancestor resolves to a directory. In that case the missing suffix is appended to the resolved ancestor. A dangling link or permission error is not an absent component. `PathEnv::new` checks path bases and secrets patterns, distinguishing an unspecified set from an explicitly empty one. Required bases are checked before the preflight report and VM startup."
+        ]
+      }
+    ]
+  },
+  {
+    "index": 12,
+    "changes": [
+      {
+        "old_heading": "### List",
+        "new_heading": "### List",
+        "old_line": 515,
+        "new_line": 515,
+        "removed": [
+          "| `List.map(xs, f)` | `function[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E) -> List[U]{r \\| List.length(r) = List.length(xs)} uses E` | List of results of applying `f` to each element | O(n) | Source |",
+          "| `List.filter(xs, p)` | `function[T, effect E](xs: List[T], p: function(value: T) -> Boolean uses E) -> List[T]{r \\| List.length(r) <= List.length(xs)} uses E` | List of elements for which `p` returns `true`, preserving order | O(n) | Source |"
+        ],
+        "added": [
+          "| `List.map(xs, f)` | `function[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E) -> List[U]{r \\| List.length(r) = List.length(xs)} uses E` | List of results of applying `f` to each element | O(n log n) | Source |",
+          "| `List.filter(xs, p)` | `function[T, effect E](xs: List[T], p: function(value: T) -> Boolean uses E) -> List[T]{r \\| List.length(r) <= List.length(xs)} uses E` | List of elements for which `p` returns `true`, preserving order | O(n log n) | Source |"
+        ]
+      },
+      {
+        "old_heading": "### Internal representation of List",
+        "new_heading": "### Internal representation of List",
+        "old_line": 809,
+        "new_line": 809,
+        "removed": [
+          "- A list header stores a head offset counting hidden elements from the start of the tree-plus-tail-leaf sequence, strictly smaller than the element count of the first leaf (the leftmost leaf of the tree if present, or the tail leaf otherwise). `List.tail` and suffix slices beginning within the first leaf share the tree and leaves while updating only the offset, copying the left boundary path to drop that leaf only when the first leaf is exhausted. Concatenation joins lists with offsets dropped. Length, indexing, and traversal read at offset-adjusted positions, so lists with the same element sequence are indistinguishable under equality, ordering, and display. Rationale: Because standard `List.map` and `List.filter` bodies traverse remaining elements via `List.head` and `List.tail`, copying a path on every `List.tail` would multiply per-element allocation severalfold. Hidden elements are bounded to at most 31 in the first leaf, bounding uncollected retention accordingly."
+        ],
+        "added": [
+          "- A list header stores its length and a head offset counting hidden elements from the start of the tree-plus-tail-leaf sequence. The offset is smaller than 1024 and smaller than the tree's element count (the tail leaf's element count when there is no tree), so hidden elements lie within the tree, or within the tail leaf when there is no tree. Apart from empty and whole-list results, `List.tail` and suffix slices compute the new start position in that sequence and branch on it: a position at or past the end of the tree drops the tree and shares the tail leaf; a position within the tree and below 1024 shares the tree and the tail leaf, updating only the offset; a position within the tree and at or above 1024 copies the left boundary path to drop the hidden elements and resets the offset to 0. Concatenation of two non-empty lists drops the offsets first. Length is read from the header, and indexing and traversal read at offset-adjusted positions, so lists with the same element sequence are indistinguishable under equality, ordering, and display. Rationale: Because standard `List.map` and `List.filter` bodies traverse remaining elements via `List.head` and `List.tail`, copying a path on every `List.tail` would multiply per-element allocation severalfold. While consecutive `List.tail` calls walk a tree long enough to remain, bounding the offset by 1024 rather than by the first leaf copies the left boundary path once per 1024 calls instead of each time a first leaf is used up (every 32 calls when leaves are full), and the bound is checked against the tree's element count in the header without descending to the first leaf. A list keeps at most 1023 hidden elements, which bounds the count of hidden elements, not the bytes of the values they refer to."
+        ]
+      },
+      {
+        "old_heading": "### Internal representation of List",
+        "new_heading": "### Internal representation of List",
+        "old_line": 820,
+        "new_line": 820,
+        "removed": [
+          "| Each node's element-count table matches the sum of its children's element counts; the sum of tree and tail-leaf element counts equals length plus head offset; head offset is smaller than the first leaf's element count | Verified with `debug_assert!` in the implementation in debug builds only; updated together whenever tree representation details change |"
+        ],
+        "added": [
+          "| Each node's element-count table matches the sum of its children's element counts; the sum of tree and tail-leaf element counts equals length plus head offset | Verified with `debug_assert!` in the implementation in debug builds only; updated together whenever tree representation details change |",
+          "| Head offset is smaller than 1024 and than the tree's element count (the tail leaf's when there is no tree) | Checked in all builds when the root, the tail leaf, and the offset are read from a header, reporting an out-of-range offset as an internal error; also checked with `debug_assert!` when a header is built in debug builds |"
+        ]
+      },
+      {
+        "old_heading": "### Writing standard library source",
+        "new_heading": "### Writing standard library source",
+        "old_line": 841,
+        "new_line": 842,
+        "removed": [
+          "- List traversals are written tail-recursively, building result lists by appending to the end with `List.append`. Functions declaring a result-length refinement (`List.map`, `List.filter`) take the remaining list and accumulator list as parameters and write the relationship between accumulator length and remaining length as a refinement on the accumulator parameter. Other functions (`List.fold`, etc.) carry an index as an accumulator parameter."
+        ],
+        "added": [
+          "- List traversals are written tail-recursively, building result lists by appending to the end with `List.append`. Public functions declaring a result-length refinement (`List.map`, `List.filter`) compute the input length once and pass it to a private helper function. The helper function takes the length, an index bounded by that length, and the accumulator list as parameters, reads elements with the private built-in function `getFront`, and writes the relationship between accumulator length and index as a refinement on the accumulator parameter. Other functions (`List.fold`, etc.) carry an index as an accumulator parameter."
+        ]
+      },
+      {
+        "old_heading": "### Writing standard library source",
+        "new_heading": "### Writing standard library source",
+        "old_line": 847,
+        "new_line": 848,
+        "removed": [
+          "  return mapFrom(xs: xs, f: f, rest: xs, acc: [])"
+        ],
+        "added": [
+          "  return mapFrom(xs: xs, f: f, n: length(xs: xs), i: 0, acc: [])"
+        ]
+      },
+      {
+        "old_heading": "### Writing standard library source",
+        "new_heading": "### Writing standard library source",
+        "old_line": 850,
+        "new_line": 851,
+        "removed": [
+          "function mapFrom[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E, rest: List[T], acc: List[U]{a | List.length(a) + List.length(rest) = List.length(xs)}) -> List[U]{r | List.length(r) = List.length(xs)} uses E",
+          "  return match head(xs: rest) with",
+          "    case Option.None -> acc",
+          "    case Option.Some(x) ->",
+          "      bind y <- f(x)",
+          "      match tail(xs: rest) with",
+          "        case Option.None -> acc",
+          "        case Option.Some(ys) -> mapFrom(xs: xs, f: f, rest: ys, acc: append(xs: acc, x: y))",
+          "      end match",
+          "  end match"
+        ],
+        "added": [
+          "function mapFrom[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E, n: Integer{k | k = List.length(xs)}, i: Integer{k | k <= n}, acc: List[U]{a | List.length(a) = i}) -> List[U]{r | List.length(r) = List.length(xs)} uses E",
+          "  return if i < n then",
+          "    bind x <- getFront(xs: xs, index: i)",
+          "    bind y <- f(x)",
+          "    mapFrom(xs: xs, f: f, n: n, i: i + 1, acc: append(xs: acc, x: y))",
+          "  else",
+          "    acc",
+          "  end if"
+        ]
+      },
+      {
+        "old_heading": "### Writing standard library source",
+        "new_heading": "### Writing standard library source",
+        "old_line": 872,
+        "new_line": 871,
+        "removed": [
+          "This example illustrates the style; instead of `List.head` and `List.tail`, standard library source may use built-in functions usable only inside standard library source (extracting elements sequentially without allocating `Option`). The example above is O(n log n) and can be made O(n) using sequential-extraction built-in functions. The actual definitions of standard library source functions are given by the source bundled with the language implementation."
+        ],
+        "added": [
+          "This example illustrates the style. The helper function reads each element with the private built-in function `getFront`, which descends the tree independently for each index like `List.get` (O(log n)), and adds it with `List.append` (O(log n)). Counting one callback call as 1, the example is therefore O(n log n). The actual definitions of standard library source functions are given by the source bundled with the language implementation."
+        ]
+      }
+    ]
+  },
+  {
+    "index": 13,
+    "changes": [
+      {
+        "old_heading": "### Specifying directories (first release)",
+        "new_heading": "### Specifying directories (first release)",
+        "old_line": 106,
+        "new_line": 106,
+        "removed": [
+          "- For module loading, the root directory is the specified directory for a project and the parent of the specified file for a single-file entry. Only files under that root, modules of declared dependency packages in a project, and the standard library can be imported ([Names, scope, and modules](../01-spec/01-03-names-modules.md)).",
+          "- A directory selects a project and loads `package.bnt` directly under the selected root ([Packages](06-09-packages.md)). A single-file entry does not read adjacent settings and rejects an entry `dependency` with E0932 and exit status 2. Neither form searches the working directory or walks parent directories for settings."
+        ],
+        "added": [
+          "- For module loading, the root directory is the specified directory for a project entry and the parent of the specified file for a single-file entry. Only files under that root, modules of declared dependency packages in a project, and the standard library can be imported ([Names, scope, and modules](../01-spec/01-03-names-modules.md)).",
+          "- A directory selects a project entry and loads `package.bnt` directly under the selected root ([Packages](06-09-packages.md)). A single-file entry does not read an adjacent settings file and rejects an entry `dependency` with E0932 and exit status 2. Neither form searches the working directory or walks parent directories for settings."
+        ]
+      },
+      {
+        "old_heading": "### Execution omitting `run` and shebang (first release)",
+        "new_heading": "### Execution omitting `run` and shebang (first release)",
+        "old_line": 115,
+        "new_line": 115,
+        "removed": [
+          "A file passed without `run`, including via a shebang, is a single-file entry and does not load adjacent `package.bnt`. A directory still selects a project."
+        ],
+        "added": [
+          "A file passed without `run`, including via a shebang, is a single-file entry and does not load adjacent `package.bnt`. A directory still selects a project entry."
+        ]
+      },
+      {
+        "old_heading": "### Non-executing inspection report for main",
+        "new_heading": "### Non-executing inspection report for main",
+        "old_line": 336,
+        "new_line": 336,
+        "removed": [
+          "A single-file target has `entryForm: \"singleFile\"` and `rootSource: \"entryParent\"`. A project target has `entryForm: \"project\"` and `rootSource: \"projectRoot\"`. The display `root` preserves a trailing separator on a directory argument and is distinct from the path fixed for execution."
+        ],
+        "added": [
+          "A single-file entry target has `entryForm: \"singleFile\"` and `rootSource: \"entryParent\"`. A project entry target has `entryForm: \"project\"` and `rootSource: \"projectRoot\"`. The display `root` preserves a trailing separator on a directory argument and is distinct from the path fixed for execution."
+        ]
+      },
+      {
+        "old_heading": "### Non-executing inspection report for tests",
+        "new_heading": "### Non-executing inspection report for tests",
+        "old_line": 450,
+        "new_line": 450,
+        "removed": [
+          "If there are no entry points but the specified root settings are rejected, the report has `targets: []` and `status: \"checkError\"`, and exits with status 2."
+        ],
+        "added": [
+          "If there are no entry points but the specified root settings are rejected, the report has `targets: []` and `status: \"checkError\"`, and exits with exit status 2."
+        ]
+      }
+    ]
+  },
+  {
+    "index": 14,
+    "changes": [
+      {
+        "old_heading": "### Root settings and package settings",
+        "new_heading": "### Root settings and package settings",
+        "old_line": 15,
+        "new_line": 15,
+        "removed": [
+          "[Decision] A project’s `package.bnt` sits directly under its root and can hold settings separately from the entry header. Parent directories are not searched. In addition to `language`, `dependency`, and `package`, it can contain one `limits` block with uninterpolated string values. The block can be empty. Entry keys are `proof-steps`, `max-call-stack`, `wasm-memory`, `wasm-fuel`, and `wasm-transfer`. Only `proof-steps` is allowed in dependency settings. Dependency paths are resolved at load time. Package commands check settings syntax and values before editing."
+        ],
+        "added": [
+          "[Decision] A project’s settings file `package.bnt` sits directly under its root and can hold settings separately from the entry header. Parent directories are not searched. In addition to `language`, `dependency`, and `package`, it can contain one `limits` block with uninterpolated string values. The block can be empty. Entry keys are `proof-steps`, `max-call-stack`, `wasm-memory`, `wasm-fuel`, and `wasm-transfer`. Only `proof-steps` is allowed in dependency settings. Dependency paths are resolved at load time. Package commands check settings syntax and values before editing."
+        ]
+      },
+      {
+        "old_heading": "### Settings file checking",
+        "new_heading": "### Settings file checking",
+        "old_line": 56,
+        "new_line": 56,
+        "removed": [
+          "| `0.0.14` | File targets no longer read adjacent `package.bnt` and reject `dependency`; `ScopeError` adds `At`; ten `Range` functions rename `value` to `checked`; `NonEmptyList` becomes a refinement of `List` and cannot be a type class implementation target | Use the project directory with `run`, `check`, or `test` when using settings or dependencies. Add a `ScopeError.At` arm to matches that covered only the six earlier constructors. Keep the absolute Path APIs for absolute paths and use the At APIs with explicit bases for relative paths. Change `value:` to `checked:` in affected named `Range` calls and update corresponding function type parameter names. Where the expected function type still requires `value`, pass a lambda with an annotated `value` parameter or a helper function with that parameter name. Implement user-defined type classes for `List` instead of `NonEmptyList` and handle non-emptiness separately. Annotate `NonEmptyList` types in invariant positions such as `Reference` and `Set`. Replace partial applications of `Property.integer` that fix one bound, even in a pipe, with a lambda with an annotated parameter. Rewrite host patterns naming only IPv4-mapped IPv6 addresses in IPv4 form to avoid W0405 under `--deny-warnings`. Review source and dependencies, then update `language` to the current version and recompute dependency hashes with `benitoite package update`. See the 0.0.14 section of CHANGELOG. |"
+        ],
+        "added": [
+          "| `0.0.14` | File targets no longer read adjacent `package.bnt` and reject `dependency`; `ScopeError` adds `At`; ten `Range` functions rename `value` to `checked`; `NonEmptyList` becomes a refinement type of `List` and cannot be a type class implementation target | Use the project directory with `run`, `check`, or `test` when using settings or dependencies. Add a `ScopeError.At` arm to matches that covered only the six earlier constructors. Keep the absolute Path APIs for absolute paths and use the At APIs with explicit bases for relative paths. Change `value:` to `checked:` in affected named `Range` calls and update corresponding function type parameter names. Where the expected function type still requires `value`, pass a lambda with an annotated `value` parameter or a helper function with that parameter name. Implement user-defined type classes for `List` instead of `NonEmptyList` and handle non-emptiness separately. Annotate `NonEmptyList` types in invariant positions such as `Reference` and `Set`. Replace partial applications of `Property.integer` that fix one bound, even in a pipe, with a lambda with an annotated parameter. Rewrite host patterns naming only IPv4-mapped IPv6 addresses in IPv4 form to avoid W0405 under `--deny-warnings`. Review source and dependencies, then update `language` to the current version and recompute dependency hashes with `benitoite package update`. See the 0.0.14 section of CHANGELOG. |"
+        ]
+      },
+      {
+        "old_heading": "### Handling of `test` and `fmt`",
+        "new_heading": "### Handling of `test` and `fmt`",
+        "old_line": 68,
+        "new_line": 68,
+        "removed": [
+          "[Decision] Directory traversal in `test` does not treat `package.bnt` as an entry point and does not enter subdirectories containing `package.bnt` directly inside them. To test a package, specify the package root. Rationale: Prevents resolving and checking a package's source from the consumer's root. Even when no entry point is found, `test` checks the selected root settings and exits with status 2 on a settings error. `fmt` formats settings but does not validate their values or placement."
+        ],
+        "added": [
+          "[Decision] Directory traversal in `test` does not treat `package.bnt` as an entry point and does not enter subdirectories containing `package.bnt` directly inside them. To test a package, specify the package root. Rationale: Prevents resolving and checking a package's source from the consumer's root. Even when no entry point is found, `test` checks the selected root settings and exits with exit status 2 on a settings error. `fmt` formats settings but does not validate their values or placement."
+        ]
+      }
+    ]
+  },
+  {
+    "index": 15,
+    "changes": [
+      {
+        "old_heading": "### What each mechanism guarantees",
+        "new_heading": "### What each mechanism guarantees",
+        "old_line": 62,
+        "new_line": 62,
+        "removed": [
+          "Paths registered by the launcher determine runtime path bases. Missing required bases yield R0302 before VM startup. Registration, fixing paths, and preflight do not grant permission or provide isolation. Even when a missing secrets-tree trunk can be registered, these mechanisms do not guarantee underlying file identity, prevent later changes, or grant read or write access. Isolation remains the responsibility of the harness and OS."
+        ],
+        "added": [
+          "Paths registered by the launcher determine runtime path bases. Missing required bases yield R0302 before VM startup. Registration, fixing paths, and preflight reports do not grant permission or provide isolation. Even when a missing secrets-tree trunk can be registered, these mechanisms do not guarantee underlying file identity, prevent later changes, or grant read or write access. Isolation remains the responsibility of the harness and OS."
+        ]
+      }
+    ]
+  }
+]

@@ -1,5 +1,5 @@
 //! Range の認定の借用走査と、由来の保存前の計上
-//! （設計書 01-12「区間解析の予算付きの局所走査」）。
+//! （設計書 01-12「Budgeted local scans in interval analysis」）。
 
 use super::*;
 use crate::typeck::interval::input::SurfaceForm;
@@ -379,16 +379,29 @@ impl<'ast> Flow<'_, 'ast, '_> {
             .get(binding)
             .map(|entry| &entry.kind);
         // identity::name_form が PrimName にする組み込みの操作も照会する。
-        // 操作の固定域の項は標準表へ登録しない（設計書 02-05「区間解析の内部入力」）。
-        let ordinary = matches!(
-            kind,
-            Some(BindingKind::Fn | BindingKind::ImplFn { .. } | BindingKind::Field { .. })
-        ) || (primitive
+        // 操作の固定域の項は標準表へ登録しない（設計書 02-05「Internal inputs for interval analysis」）。
+        let prim_name = primitive
             && (matches!(kind, Some(BindingKind::BuiltinFn(_)))
                 || (matches!(kind, Some(BindingKind::Op { .. }))
                     && self.tables.resolved.builtin_ops.get(binding).is_some()
-                    && Some(binding) != self.tables.resolved.stdlib("Benitoite.Failure.raise"))));
-        let direct = ordinary
+                    && Some(binding) != self.tables.resolved.stdlib("Benitoite.Failure.raise")));
+        // 脱糖の組み込みの頭と同じ優先順で、具体化した範囲引数を読む。
+        // 非空の primName は出現表の参照前に断る（設計書 01-12「Budgeted local scans in interval analysis」）。
+        if prim_name
+            && self
+                .tables
+                .call_ranges
+                .get(name.id)
+                .or_else(|| self.tables.call_ranges.get(call.id))
+                .is_some_and(|ranges| !ranges.is_empty())
+        {
+            return Ok(None);
+        }
+        let ordinary = matches!(
+            kind,
+            Some(BindingKind::Fn | BindingKind::ImplFn { .. } | BindingKind::Field { .. })
+        );
+        let direct = (ordinary || prim_name)
             && self.tables.schemes.get(binding).is_some_and(|scheme| {
                 scheme.type_params.is_empty()
                     && scheme.effect_params.is_empty()
@@ -526,7 +539,8 @@ impl<'ast> Flow<'_, 'ast, '_> {
                 return Ok(None);
             }
             flow.tick(Operation::Classification)?;
-            let Some(Expr::Name(name)) = crate::typeck::consts::standard_argument(call, 0, "value")
+            let Some(Expr::Name(name)) =
+                crate::typeck::consts::standard_argument(call, 0, "checked")
             else {
                 return Ok(None);
             };

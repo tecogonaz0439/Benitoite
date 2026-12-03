@@ -29,6 +29,8 @@ fn effect_names(
         effects: &checked.types.effects,
         type_params,
         effect_params,
+        range_params: &[],
+        clause_ranges: &[],
     };
     let mut out = Vec::new();
     for effect in &effects.names {
@@ -298,6 +300,16 @@ fn inventory(request: &Value) -> Result<Value, Box<dyn std::error::Error + Send 
                 "file_uses":file_uses,
                 "effective_effects":program.and_then(|c| match c.types.expr_types.get(l.id)? {
                     Ty::Fn(f) if f.effects.failures.is_empty() => effect_names(&f.effects,c,&[],&[]),
+                    // 効果は基の関数型から読む。
+                    Ty::Refined(r) => match r.base() {
+                        Ty::Fn(f) if f.effects.failures.is_empty() => effect_names(&f.effects,c,&[],&[]),
+                        Ty::Con(..)
+                        | Ty::Fn(_)
+                        | Ty::Param(_)
+                        | Ty::App(..)
+                        | Ty::Rigid { .. }
+                        | Ty::Refined(_) => None,
+                    },
                     Ty::Con(..) | Ty::Fn(_) | Ty::Param(_) | Ty::App(..) | Ty::Rigid { .. } => None,
                 })}),
             )),

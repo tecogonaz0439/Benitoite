@@ -1,5 +1,5 @@
 //! 局所束縛の区間と、枝で共有する環境の接尾辞
-//! （設計書 02-05「区間解析の局所環境」）。
+//! （設計書 02-05「Local environment for interval analysis」）。
 
 use super::budget::{Budget, Item, Lifetime, Operation, StopReason};
 use super::domain::{IntKind, Interval};
@@ -60,7 +60,7 @@ pub(in crate::typeck) struct Environment {
 }
 
 /// 位置の数と次番号を保持する。事実の参照先は局所列、記録の本体は一時領域に置く。
-/// 通常の環境を忘れても番号を再利用しない（設計書 01-12「区間解析の同じ成功値の直接射影」）。
+/// 通常の環境を忘れても番号を再利用しない（設計書 01-12「Direct projection of the same success value in interval analysis」）。
 #[derive(Clone, Copy, Debug, Default)]
 struct RangeScope {
     positions: u64,
@@ -86,7 +86,7 @@ impl SavedEnvironment {
 
 /// 元の長さと先頭、および必要な場合だけ Range の復元情報の添字を持つ。
 /// 空の状態では確保せず、Range の状態を足しても元の三語の枠を大きくしない
-/// （設計書 02-01「関数の呼び出しと処理系のスタック」）。
+/// （設計書 02-01「Function calls and the language implementation stack」）。
 #[derive(Clone, Copy)]
 pub(super) struct Checkpoint {
     length: usize,

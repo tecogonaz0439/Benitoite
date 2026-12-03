@@ -1,0 +1,5 @@
+import Benitoite.Unofficial.IO.Process
+@test
+function second() -> Unit uses Assert.Check, Process.Environment
+  Assert.equal(actual: Process.scriptDirectory(), expected: "<root>/nested")
+end function

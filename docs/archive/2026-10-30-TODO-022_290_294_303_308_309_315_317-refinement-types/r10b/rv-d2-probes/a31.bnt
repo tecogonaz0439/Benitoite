@@ -1,0 +1,9 @@
+record R
+  a: Integer
+  b: Integer
+  c: Integer{v | a < v and b < v}
+  d: List[Integer]{xs | a < List.length(xs)}
+end record
+function main() -> Unit
+  ()
+end function

@@ -5,7 +5,7 @@ import Benitoite.Interval.BudgetProof
 
 成否によらず保存した対応を先行順の接頭辞とし、完走時だけ全体との一致を得る。
 実行時の解析に平坦化や事前走査を追加しない。
-（設計書 01-12「区間解析の予算付きの式とフロー」）。
+（設計書 01-12「Budgeted expressions and flow for interval analysis」）。
 -/
 namespace Benitoite.Interval.BudgetAnalysis
 open Benitoite.Surface Benitoite.Release Budget

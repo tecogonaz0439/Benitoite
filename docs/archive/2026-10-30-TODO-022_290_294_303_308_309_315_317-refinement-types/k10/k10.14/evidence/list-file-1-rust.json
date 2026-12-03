@@ -1,0 +1,149 @@
+{
+  "key": "list/file/1/main.bnt",
+  "sha256": "35d71a742362015aaf132e2cb3747f406621f890fe683d7a144dd4545ba64ca6",
+  "bodies": [
+    {
+      "name": "one",
+      "owner": 43,
+      "span": [
+        0,
+        9,
+        12
+      ],
+      "proofLimit": "StepLimit { value: 100000, source: Default }"
+    },
+    {
+      "name": "needOnes",
+      "owner": 44,
+      "span": [
+        0,
+        71,
+        79
+      ],
+      "proofLimit": "StepLimit { value: 100000, source: Default }"
+    },
+    {
+      "name": "probe",
+      "owner": 45,
+      "span": [
+        0,
+        161,
+        166
+      ],
+      "proofLimit": "StepLimit { value: 1, source: Function(Span { file: FileId(0), start: BytePos(149), end: BytePos(150) }) }"
+    },
+    {
+      "name": "main",
+      "owner": 46,
+      "span": [
+        0,
+        243,
+        247
+      ],
+      "proofLimit": "StepLimit { value: 100000, source: Default }"
+    }
+  ],
+  "obligations": [
+    {
+      "accepted": true,
+      "from": "Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))",
+      "kind": "Return",
+      "leaves": [
+        "LeafRecord { obligation: 0, class: Proved, usage: StepUsage { limit: 100000, used: 52, reserved: 0 }, limit: StepLimit { value: 100000, source: Default }, measures: ProofMeasures { input_nodes: 4, generated_constraints: 0, certificate_nodes: 1, appended_facts: 0, branches: 0 } }"
+      ],
+      "number": 0,
+      "owner": 43,
+      "recordedContext": [
+        {
+          "fact": "True"
+        }
+      ],
+      "span": [
+        0,
+        46,
+        47
+      ],
+      "to": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(1)) })",
+      "value": "Integer(1)"
+    },
+    {
+      "accepted": true,
+      "from": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(1)) })",
+      "kind": "ListElement",
+      "leaves": null,
+      "number": 1,
+      "owner": 45,
+      "recordedContext": [
+        {
+          "call": 26,
+          "index": 0,
+          "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(1)) })"
+        },
+        {
+          "fact": "True"
+        }
+      ],
+      "span": [
+        0,
+        191,
+        192
+      ],
+      "to": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(1)) })",
+      "value": null
+    },
+    {
+      "accepted": true,
+      "from": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(1)) })",
+      "kind": "ListElement",
+      "leaves": null,
+      "number": 2,
+      "owner": 45,
+      "recordedContext": [
+        {
+          "call": 26,
+          "index": 1,
+          "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(1)) })"
+        },
+        {
+          "fact": "True"
+        }
+      ],
+      "span": [
+        0,
+        194,
+        199
+      ],
+      "to": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(1)) })",
+      "value": null
+    },
+    {
+      "accepted": true,
+      "from": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(8)), [Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(1)) })], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(1470))))) })",
+      "kind": "CallArg { index: 1 }",
+      "leaves": null,
+      "number": 3,
+      "owner": 45,
+      "recordedContext": [
+        {
+          "call": 30,
+          "index": 0,
+          "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(8)), [Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(1)) })], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(1470))))) })"
+        },
+        {
+          "binding": 1470,
+          "type": "Con(Builtin(BuiltinTypeId(8)), [Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(1)) })], RangeIndex(None))"
+        },
+        {
+          "fact": "True"
+        }
+      ],
+      "span": [
+        0,
+        216,
+        218
+      ],
+      "to": "Con(Builtin(BuiltinTypeId(8)), [Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(1)) })], RangeIndex(None))",
+      "value": "Var(Local(BindingId(1470)))"
+    }
+  ]
+}

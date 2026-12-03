@@ -1,6 +1,6 @@
 function importedAlias() -> Integer
   return match R.checkInteger(value: 5, maximum: 10, minimum: 0) with
-    case Result.Ok(checked) -> R.value(value: checked)
+    case Result.Ok(checked) -> R.value(checked: checked)
     case Result.Error(_) -> -99
   end match
 end function
@@ -8,7 +8,7 @@ end function
 function savedResult() -> Integer
   bind result <- Range.checkInteger(value: 5, maximum: 10, minimum: 0)
   return match result with
-    case Result.Ok(checked) -> Range.value(value: checked)
+    case Result.Ok(checked) -> Range.value(checked: checked)
     case Result.Error(_) -> -99
   end match
 end function

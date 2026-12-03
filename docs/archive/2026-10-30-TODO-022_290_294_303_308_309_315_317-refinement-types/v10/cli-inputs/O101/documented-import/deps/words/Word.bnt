@@ -1,0 +1,9 @@
+//! ```benitoite test
+//! @test
+//! function never() -> Unit uses Assert.Check
+//!   Assert.fail("imported docs must not run")
+//! end function
+//! ```
+public function number() -> Integer
+  return 7
+end function

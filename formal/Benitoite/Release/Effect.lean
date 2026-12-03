@@ -4,7 +4,7 @@ import Benitoite.Release.TypeShift
 # 型を保持するエフェクトの操作
 
 名前と行の点ごとの所属と、正規化した Fail の型の所属を区別する。
-包含は両方を要求する（設計書 07-04「01-12 との対応」）。
+包含は両方を要求する（設計書 07-04「Correspondence with 01-12」）。
 -/
 
 namespace Benitoite.Release.Eff

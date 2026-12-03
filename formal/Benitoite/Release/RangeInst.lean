@@ -5,8 +5,7 @@ import Benitoite.Release.SubstEnv
 # 署名の範囲の変数の具体化と範囲の具体化の許容
 
 組み込みの署名の範囲の変数（`Scope.Signature.Ix.rvar i`）を、呼び出しが選ぶ閉じた範囲の列 `rs` で具体化する
-（設計書 01-12「構文」の「署名の範囲の変数と具体化」、問 2・5）。具体化の形は次のとおりである（RV-PL10 重大1、
-plan-l10-l50 の注「具体化の条件の置き場所」）。
+（設計書 01-12「Syntax」の「署名の範囲の変数と具体化」）。具体化の形は次のとおりである。
 
 - 結果の型と効果は、全ての範囲の位置を具体化する（`Ty.instR`・`Eff.instR`）。
 - 引数の型は、最上位の対象の位置（`Ty.opaque o (rvar i)` の形の引数）だけを具体化し、ほかの位置の範囲の変数を
@@ -437,7 +436,7 @@ theorem SubstEnv.at_rawInstR (rs : List Scope.Domain.Range) (c : Nat) (ts : List
     intro e _
     exact Eff.rawInstR_rawShift rs c 0 e
 
-/-- 具体化と型代入・行代入の交換（RV-PL10 中5）。代入の型の像と行の像も具体化する。 -/
+/-- 具体化と型代入・行代入の交換。代入の型の像と行の像も具体化する。 -/
 theorem Ty.instR_substAt (rs : List Scope.Domain.Range) (c : Nat) (ts : List Ty) (es : List Eff) (t : Ty) :
     (t.substAt c ts es).instR rs =
       (t.instR rs).substAt c (ts.map (Ty.instR rs)) (es.map fun e => Eff.norm (Eff.rawInstR rs e)) := by
@@ -786,14 +785,14 @@ theorem PrimSig.scoped_iff_scopedRanges {s : PrimSig} (h : s.nranges = 0) : s.Sc
       fun p hp => Or.inr (Ty.VarsInList.iff.mp h2 p hp), fun _ _ => h3⟩
 
 /-- 範囲の変数 0 の表（旧の項目だけの表を含む）では、範囲の変数の番号の上限で読む `sig_scoped` の内容は、
-今の `sig_scoped`（文脈 0）と同値である（問 18 の行 4）。 -/
+今の `sig_scoped`（文脈 0）と同値である。 -/
 theorem sig_scopedRanges_iff (B : Builtins) (hB : ∀ b s, B.sig b = some s → s.nranges = 0) :
     (∀ b s, B.sig b = some s → s.ScopedRanges) ↔ (∀ b s, B.sig b = some s → s.Scoped) := by
   constructor
   · intro h b s hs; exact (PrimSig.scoped_iff_scopedRanges (hB b s hs)).mpr (h b s hs)
   · intro h b s hs; exact (PrimSig.scoped_iff_scopedRanges (hB b s hs)).mp (h b s hs)
 
-/-- 同じ表では、範囲の変数の番号の上限で読む欄は、L20.2 の前の旧の欄とも同値である。 -/
+/-- 同じ表では、範囲の変数の番号の上限で読む欄は、範囲の変数の個数の文脈を加える前の旧の欄とも同値である。 -/
 theorem sig_scopedRanges_iff_old (B : Builtins)
     (hB : ∀ b s, B.sig b = some s → s.nranges = 0 ∧ s.RangesIn 0) :
     (∀ b s, B.sig b = some s → s.ScopedRanges) ↔ (∀ b s, B.sig b = some s → s.ScopedOld) := by
@@ -801,7 +800,7 @@ theorem sig_scopedRanges_iff_old (B : Builtins)
   exact sig_scoped_iff_old_of_rangeFree B hB
 
 /-- 範囲の変数の番号の上限は、範囲の変数を持つ項目でだけ効く。番号が個数以上の範囲の変数を置いた項目は拒否される
-（既定の空の `rkinds` のまま `rvar` を書いた項目を含む。RV-PL10 軽3）。 -/
+（既定の空の `rkinds` のまま `rvar` を書いた項目を含む）。 -/
 theorem PrimSig.not_scopedRanges_of_ret {s : PrimSig} {o : OpaqueName} {i : Nat} (hr : s.ret = .opaque o (.rvar i))
     (hi : s.nranges ≤ i) : ¬ s.ScopedRanges := by
   intro h
@@ -824,7 +823,7 @@ theorem PrimSig.inst_nil_of_canonical {s : PrimSig} (hr : s.ret.Canonical) (he :
   simp only [PrimSig.inst] at hp hret heff ⊢
   rw [hp, hret, heff]
 
-/-- 範囲の変数の番号の上限を満たす署名では、空の具体化は署名を変えない（RV-PL10 中5）。 -/
+/-- 範囲の変数の番号の上限を満たす署名では、空の具体化は署名を変えない。 -/
 theorem PrimSig.inst_nil {s : PrimSig} (hs : s.ScopedRanges) : s.inst [] = s := by
   apply PrimSig.inst_nil_of_canonical
   · exact Ty.WF.canonical _ (Ty.VarsIn.wf _ hs.2.2.1)
@@ -840,7 +839,7 @@ theorem PrimSig.inst_nil_of_scoped {s : PrimSig} (hs : s.Scoped) (h0 : s.nranges
   PrimSig.inst_nil ((PrimSig.scoped_iff_scopedRanges h0).mp hs)
 
 /-- 範囲の変数を持たない署名（`nranges = 0` の `PrimSig.Scoped`）は、どの具体化でも変わらない（旧の項目の具体化）。
-前提 `nranges = 0` は L20.5 で加えた（`PrimSig.Scoped` が範囲の変数を `s.nranges` の文脈で読むため）。 -/
+前提 `nranges = 0` が要る（`PrimSig.Scoped` が範囲の変数を `s.nranges` の文脈で読むため）。 -/
 theorem PrimSig.inst_of_scoped {s : PrimSig} (hs : s.Scoped) (h0 : s.nranges = 0) (rs : List Scope.Domain.Range) :
     s.inst rs = s := by
   have hr0 : s.RangesIn 0 := ((PrimSig.scoped_iff_old s h0).mp hs).2
@@ -867,7 +866,7 @@ theorem PrimSig.inst_params_getElem? (rs : List Scope.Domain.Range) (s : PrimSig
   simp
 
 /-- 具体化は、最上位の対象の位置でない引数の型を変えない。従って二つの具体化（`inst rs` と `inst [Top, …]`）の
-引数の型は、最上位の対象の位置だけで違う（plan-l10-l50 の注「具体化の条件の置き場所」、RV-PL10 重大1）。 -/
+引数の型は、最上位の対象の位置だけで違う（`PrimSig.inst` の定義）。 -/
 theorem PrimSig.inst_params_agree_off_target {s : PrimSig} (rs rs' : List Scope.Domain.Range) {i : Nat} {p : Ty}
     (hp : s.params[i]? = some p) (hoff : ∀ o j, p ≠ .opaque o (.rvar j)) :
     (s.inst rs).params[i]? = some p ∧ (s.inst rs').params[i]? = some p := by
@@ -880,8 +879,7 @@ theorem PrimSig.inst_params_target (rs : List Scope.Domain.Range) {s : PrimSig} 
   simp [hp, Ty.instTarget]
 
 /-- 引数の範囲の変数が最上位の対象の位置だけにある。具体化の後の引数の型が範囲の変数を持たないための条件である。
-`PrimSig.Scoped` はこの条件を `Ty.VarsIn 0` の形で含む（`PrimSig.Scoped.targetRangesOnly`。L20.3 の後の推す案、停止の
-表の例外）。`PrimSig.ScopedRanges` には含めない。 -/
+`PrimSig.Scoped` はこの条件を `Ty.VarsIn 0` の形で含む（`PrimSig.Scoped.targetRangesOnly`）。`PrimSig.ScopedRanges` には含めない。 -/
 def PrimSig.TargetRangesOnly (s : PrimSig) : Prop :=
   ∀ p ∈ s.params, (∃ o ix, p = .opaque o ix) ∨ Ty.RangesIn 0 p
 
@@ -891,8 +889,8 @@ theorem PrimSig.inst_ret_eff_wf_zero {s : PrimSig} (hs : s.ScopedRanges) {rs : L
     Ty.WF 0 s.ntys (s.inst rs).ret ∧ Eff.WF 0 s.ntys (s.inst rs).eff :=
   ⟨Ty.instR_wf_zero hn (Ty.VarsIn.wf _ hs.2.2.1), Eff.instR_wf_zero hn (Eff.VarsIn.wf _ hs.2.2.2)⟩
 
-/-- 個数の合う閉じた列で具体化した署名は、範囲の変数の文脈 0 で整形式である（`Ix.inst_wf_zero` の型への持ち上げ。
-RV-PL10 中5）。引数の型については、範囲の変数が最上位の対象の位置だけにあること（`TargetRangesOnly`）を要する。 -/
+/-- 個数の合う閉じた列で具体化した署名は、範囲の変数の文脈 0 で整形式である（`Ix.inst_wf_zero` の型への持ち上げ）。
+引数の型については、範囲の変数が最上位の対象の位置だけにあること（`TargetRangesOnly`）を要する。 -/
 theorem PrimSig.inst_wf_zero {s : PrimSig} (hs : s.ScopedRanges) (ht : s.TargetRangesOnly)
     {rs : List Scope.Domain.Range} (hn : s.nranges ≤ rs.length) :
     Ty.WFList 0 s.ntys (s.inst rs).params ∧ Ty.WF 0 s.ntys (s.inst rs).ret ∧ Eff.WF 0 s.ntys (s.inst rs).eff := by
@@ -1010,7 +1008,7 @@ theorem fitsKinds_replicate_top (ks : List Scope.Domain.Kind) :
   | nil => exact Scope.Domain.Range.fitsKinds_nil
   | cons k ks ih => exact ⟨Scope.Domain.Range.top_fitsKind k, ih⟩
 
-/-- 全て Top の列（範囲の変数の個数の長さ）は、表の項目の制約によらず常に許す（RV-PL10 中4）。 -/
+/-- 全て Top の列（範囲の変数の個数の長さ）は、表の項目の制約によらず常に許す。 -/
 theorem Builtins.rangeAdmissible_tops (B : Builtins) (b : PrimName) (s : PrimSig) :
     B.RangeAdmissible b s (List.replicate s.nranges .top) := by
   refine ⟨⟨fitsKinds_replicate_top s.rkinds, ?_, Or.inl ?_⟩, ?_⟩
@@ -1027,7 +1025,7 @@ theorem Builtins.rangeAdmissible_iff_nil {B : Builtins} {b : PrimName} {s : Prim
     have := B.rangeAdmissible_tops b s
     rwa [h0, List.replicate_zero] at this
 
-/-! ## 検査済みの対象の値（L20.4 の葉の場合の補題） -/
+/-! ## 検査済みの対象の値（V-Checked の葉の場合の補題。設計書 01-12「Typing rules」） -/
 
 @[simp] theorem Val.target?_checked (t : Scope.Domain.Target) : (Val.checked t).target? = some t := rfl
 

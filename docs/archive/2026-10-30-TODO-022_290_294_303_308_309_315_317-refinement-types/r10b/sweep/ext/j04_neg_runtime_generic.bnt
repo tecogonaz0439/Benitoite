@@ -1,0 +1,7 @@
+import Benitoite.Unofficial.IO.Console
+@external("wasm", "x.wasm", "integer")
+function integer(n: Integer) -> Integer{v | 0 < v}
+function main() -> Unit uses Console.Write
+  bind p <- integer(n: 5)
+  List.forEach(xs: List.prepend(xs: [], x: -p), f: lambda(value: Integer{v | 0 < v}) Console.writeLine(Integer.toString(value)) end lambda)
+end function

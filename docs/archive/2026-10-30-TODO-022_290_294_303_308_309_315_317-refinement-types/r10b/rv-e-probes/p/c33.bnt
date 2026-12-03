@@ -1,0 +1,16 @@
+import Benitoite.Unofficial.IO.Console
+function need(n: Integer{v | 0 < v}) -> Unit uses Console.Write
+  Console.writeLine("need got ${n}")
+end function
+function needNN(n: Integer{v | 0 <= v}) -> Unit uses Console.Write
+  Console.writeLine("need got ${n}")
+end function
+function g(x: Float) -> Unit uses Console.Write
+  if not(x <= 0.0) then
+    bind y: Float{v | 0.0 < v} <- x
+    Console.writeLine("BAD ${y}")
+  end if
+end function
+function main() -> Unit uses Console.Write
+  g(x: Float.squareRoot(-1.0))
+end function

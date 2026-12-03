@@ -4,7 +4,7 @@ import Benitoite.Release.Lemmas.TySubst
 /-!
 # ストアの更新と、状態の型付けの補助の補題（契約名を持つコア）
 
-契約名を含む型のまま補題を示す（設計書 01-12「型付け規則」）。
+契約名を含む型のまま補題を示す（設計書 01-12「Typing rules」）。
 -/
 
 namespace Benitoite.Release

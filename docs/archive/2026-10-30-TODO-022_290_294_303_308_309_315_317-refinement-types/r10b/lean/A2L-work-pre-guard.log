@@ -1,0 +1,8 @@
+== plan: level work against c326e2a3cce276a6975e4706fcc940052603a877 (changed files not classified) (partial selection: --only formal_build)
+   [formal_build] because of --only (estimate: several min (cache dependent))
+      command: (cd formal && lake build); reject declarations using sorry
+   later: stage checks named connections; change covers full regression; release checks the candidate
+== formal_build
+selected checks passed
+
+A1_MEASUREMENT {"argv": ["scripts/check.sh", "--level", "work", "--base", "c326e2a3cce276a6975e4706fcc940052603a877", "--only", "formal_build"], "exit": 0, "timeout": false, "wall_seconds": 0.507, "ru_maxrss": 93454336, "ru_maxrss_unit": "bytes", "source": "os.wait4(command_pid)"}

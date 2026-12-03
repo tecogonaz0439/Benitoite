@@ -1,0 +1,13 @@
+record Span
+  low: Integer
+  high: Integer{h | low <= h}
+end record
+function hofR(k: Integer, f: function(x: Integer{v | k < v}) -> Span) -> Unit
+  ()
+end function
+function f() -> Unit
+  hofR(f: lambda(x) return Span(low: 1, high: x) end lambda, k: -5)
+end function
+function main() -> Unit
+  ()
+end function

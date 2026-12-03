@@ -1,0 +1,48 @@
+factOperations=90001 leafOperations=11
+{ label := "9000-x1",
+  factLimit := 9000,
+  leafLimit := 9000,
+  factDecision := Benitoite.Release.Refinement.Surface.CheckSubtyping.Decision.unknown
+                    (some (Benitoite.Release.Refinement.ProofStop.stepsExhausted)),
+  draftChecksFact := false,
+  checkAdmitsFact := false,
+  leafResult := none }
+{ label := "9000-x10",
+  factLimit := 90000,
+  leafLimit := 90000,
+  factDecision := Benitoite.Release.Refinement.Surface.CheckSubtyping.Decision.unknown
+                    (some (Benitoite.Release.Refinement.ProofStop.stepsExhausted)),
+  draftChecksFact := false,
+  checkAdmitsFact := false,
+  leafResult := none }
+{ label := "fixed-facts",
+  factLimit := 100000,
+  leafLimit := 90000,
+  factDecision := Benitoite.Release.Refinement.Surface.CheckSubtyping.Decision.proved,
+  draftChecksFact := true,
+  checkAdmitsFact := true,
+  leafResult := some (Benitoite.Release.Refinement.Surface.CheckSubtyping.Decision.proved, true) }
+{ label := "leaf-only-stop",
+  factLimit := 100000,
+  leafLimit := 10,
+  factDecision := Benitoite.Release.Refinement.Surface.CheckSubtyping.Decision.proved,
+  draftChecksFact := true,
+  checkAdmitsFact := true,
+  leafResult := some (Benitoite.Release.Refinement.Surface.CheckSubtyping.Decision.unknown
+                   (some (Benitoite.Release.Refinement.ProofStop.stepsExhausted)),
+                 false) }
+{ label := "invalid-at-100000",
+  factLimit := 100000,
+  leafLimit := 90000,
+  factDecision := Benitoite.Release.Refinement.Surface.CheckSubtyping.Decision.rejected,
+  draftChecksFact := false,
+  checkAdmitsFact := false,
+  leafResult := none }
+{ label := "invalid-at-110000",
+  factLimit := 110000,
+  leafLimit := 90000,
+  factDecision := Benitoite.Release.Refinement.Surface.CheckSubtyping.Decision.rejected,
+  draftChecksFact := false,
+  checkAdmitsFact := false,
+  leafResult := none }
+leafWithoutFact=(Benitoite.Release.Refinement.Surface.CheckSubtyping.Decision.rejected, false)

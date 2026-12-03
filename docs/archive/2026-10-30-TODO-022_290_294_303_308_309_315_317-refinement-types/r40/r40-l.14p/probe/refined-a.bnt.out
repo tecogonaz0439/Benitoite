@@ -1,0 +1,11 @@
+error[E0474]: the refinement condition is not satisfied
+  --> refined-a.bnt:4:39
+   |
+ 4 |     case nonempty -> return Result.Ok(nonempty)
+   |                                       ^^^^^^^^
+
+error[E0414]: no `main` function
+   = help: define `function main() -> Unit` in the file where execution starts
+
+error: could not check refined-a.bnt due to 2 previous errors
+exit=2

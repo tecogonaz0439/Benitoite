@@ -1,0 +1,12 @@
+$ rg -n -e \bsorry\b -e \badmit\b formal --glob *.lean --glob !**/.lake/**
+
+exit=1
+$ rg -n ^\s*.*\baxiom\b formal --glob *.lean --glob !**/.lake/**
+formal/Benitoite/Release/Assumptions.lean:7:設計書 07-04「形式化で仮定するもの」の表に対応する。仮定は `axiom` としては置かず、定理の引数として明示する。
+exit=0
+$ rg -n ^\s*(private )?axiom\s formal --glob *.lean --glob !**/.lake/**
+
+exit=1
+$ git diff --check
+
+exit=0

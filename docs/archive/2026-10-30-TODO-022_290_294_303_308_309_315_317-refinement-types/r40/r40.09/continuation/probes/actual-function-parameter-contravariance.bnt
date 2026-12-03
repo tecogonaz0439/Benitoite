@@ -1,0 +1,12 @@
+function need(f: function(value: Set[Integer]) -> Unit) -> Unit
+  ()
+end function
+function narrow(value: Set[Integer]{s | Set.size(s) = 1}) -> Unit
+  ()
+end function
+function use() -> Unit
+  need(f: narrow)
+end function
+function main() -> Unit
+  ()
+end function

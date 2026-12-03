@@ -1,0 +1,7 @@
+// spec: 01-03 Modules and imports (first release)
+import Benitoite.Unofficial.IO.File as Console
+
+function main() -> Result[Unit, String] uses Console.Write
+  return Console.writeText(path: "output.txt", text: "hello")
+    |> Result.mapError(r: _, f: lambda(error) return IOError.message(error) end lambda)
+end function

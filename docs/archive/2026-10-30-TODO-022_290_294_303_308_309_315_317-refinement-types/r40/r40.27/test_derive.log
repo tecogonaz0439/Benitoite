@@ -1,0 +1,88 @@
+test_effectful_dependency_is_refused_only_when_targeted_and_can_be_repaired (__main__.FileEffects) ... ok
+test_generated_pure_functions_reject_file_effects_without_writes (__main__.FileEffects) ... ok
+test_import_only_region_before_file_uses_cannot_gain_declarations (__main__.FileEffects) ... ok
+test_inventory_file_uses_and_original_byte_boundary (__main__.FileEffects) ... ok
+test_pending_imports_with_file_uses_are_refused_without_writes (__main__.FileEffects) ... ok
+test_trait_selections_with_file_effects_are_accepted (__main__.FileEffects) ... ok
+test_refined_container_finite_bases (__main__.FiniteBases) ... ok
+test_custom_whole_field_missing_and_literal_json_keys (__main__.JsonGeneration) ... ok
+test_custom_whole_generic_field_keeps_existing_json_scope (__main__.JsonGeneration) ... ok
+test_imports_preserve_module_doc (__main__.JsonGeneration) ... ok
+test_json_alias_without_refined_fields_checks_whole (__main__.JsonGeneration) ... ok
+test_json_record_predicate_without_refined_fields_is_checked (__main__.JsonGeneration) ... ok
+test_json_refined_containers_keys_and_preceding_binder_capture (__main__.JsonGeneration) ... ok
+test_json_unsupported_refinements_refuse_without_writes (__main__.JsonGeneration) ... ok
+test_ordinary_encode_can_stay_valid_after_field_added_but_check_detects_it (__main__.JsonGeneration) ... ok
+test_refined_alias_decode_checks_fields_then_whole (__main__.JsonGeneration) ... ok
+test_two_level_records_containers_option_renaming_and_failure_order (__main__.JsonGeneration) ... ok
+test_unsupported_lossy_missing_dependency_and_wrong_custom_signatures (__main__.JsonGeneration) ... ok
+test_approval_and_every_input_are_verified_before_writing (__main__.Management) ... ok
+test_builtin_opaque_fields_require_checked_conversions (__main__.Management) ... ok
+test_custom_signature_changes_are_detected_even_when_output_is_identical (__main__.Management) ... ok
+test_formatter_failure_and_cycles_are_rejected_before_artifacts (__main__.Management) ... ok
+test_marker_errors_and_record_changes_do_not_write (__main__.Management) ... ok
+test_multiple_targets_and_regions_apply_together (__main__.Management) ... ok
+test_name_collisions_and_multiple_regions_use_resolved_import_identity (__main__.Management) ... ok
+test_new_imports_stay_in_the_region_and_alias_collisions_are_rejected (__main__.Management) ... ok
+test_older_inventory_record_requires_new_review_and_protects_old_body (__main__.Management) ... ok
+test_opaque_fields_use_explicit_checked_custom_functions (__main__.Management) ... ok
+test_opaque_record_and_data_generation_refused_in_owner_module (__main__.Management) ... ok
+test_ordinary_generation_and_record_keep_baseline (__main__.Management) ... ok
+test_owned_and_unowned_handwritten_regions_are_protected (__main__.Management) ... ok
+test_paths_artifact_collisions_and_detachment (__main__.Management) ... ok
+test_preview_apply_check_reapply_and_empty_second_diff (__main__.Management) ... ok
+test_property_refined_target_refusal_precedes_generation_and_leaves_files (__main__.Management) ... ok
+test_property_whole_record_and_alias_refusals_without_refined_fields (__main__.Management) ... ok
+test_public_cli_empty_workflow_and_argument_errors (__main__.Management) ... ok
+test_public_cli_refuses_unsupported_types_and_invalid_config (__main__.Management) ... ok
+test_range_inventory_validation_hashing_and_custom_refusal (__main__.Management) ... ok
+test_record_io_failure_can_be_completed_using_source_receipt (__main__.Management) ... ok
+test_record_refinement_inventory_hashes_and_edges (__main__.Management) ... ok
+test_refined_inventory_reader_and_predicate_semantic_hash (__main__.Management) ... ok
+test_semantic_hashes_ignore_layout_but_detect_declaration_dependency_and_config_changes (__main__.Management) ... ok
+test_v1_migration_review_and_modified_region_protection (__main__.Management) ... ok
+test_v2_record_migration_receipt_and_stale_review_are_independent (__main__.Management) ... ok
+test_v4_reader_and_semantic_hash_contract (__main__.Management) ... ok
+test_empty_and_unsupported_refinements_refuse_without_writes (__main__.PropertyGeneration) ... ok
+test_field_order_state_size_custom_functions_and_one_field_shrinks (__main__.PropertyGeneration) ... ok
+test_generated_shrinker_defers_later_factories_and_continuations (__main__.PropertyGeneration) ... ok
+test_independent_refinements_generate_checked_values_at_zero_size (__main__.PropertyGeneration) ... ok
+test_json_and_property_two_modules_all_basic_types_and_containers (__main__.PropertyGeneration) ... FAIL
+test_property_only_nested_option_private_record_and_custom_unsupported_field (__main__.PropertyGeneration) ... ok
+test_refined_dependency_generation (__main__.PropertyGeneration) ... ok
+test_refined_shrink_candidates_keep_all_fields_and_work_budget (__main__.PropertyGeneration) ... ok
+test_unsupported_dependencies_and_custom_signatures_refuse_before_artifacts (__main__.PropertyGeneration) ... ok
+test_feature_specific_rejections_do_not_write (__main__.RecursiveGeneration) ... ok
+test_mutual_recursion_and_required_siblings_reserve_minima (__main__.RecursiveGeneration) ... ok
+test_mutual_shrinking_required_fields_map_order_and_dependency_review (__main__.RecursiveGeneration) ... ok
+test_polymorphic_parameter_order_phantoms_and_independent_components (__main__.RecursiveGeneration) ... ok
+test_refined_list_minimum_reserves_recursive_children_at_zero_size (__main__.RecursiveGeneration) ... ok
+test_self_recursion_all_containers_total_budget_and_replay (__main__.RecursiveGeneration) ... ok
+test_another_authenticated_region_cannot_authorize_replacing_an_implementation (__main__.TraitGeneration) ... ok
+test_flags_are_strict_and_unselected_trait_is_not_loaded (__main__.TraitGeneration) ... ok
+test_handwritten_dictionary_for_data_and_generic_record_is_used (__main__.TraitGeneration) ... ok
+test_independent_selections_and_combined_json_property (__main__.TraitGeneration) ... ok
+test_polymorphic_recursive_traits_shrink_order_and_constraints (__main__.TraitGeneration) ... ok
+test_refusals_preserve_source_and_report_specific_contract (__main__.TraitGeneration) ... ok
+test_review_apply_runtime_field_order_dependencies_opaque_and_replay (__main__.TraitGeneration) ... ok
+
+======================================================================
+FAIL: test_json_and_property_two_modules_all_basic_types_and_containers (__main__.PropertyGeneration)
+----------------------------------------------------------------------
+derive.DeriveError: No such file or directory (os error 2)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<repo>/tools/derive/test_derive.py", line 1964, in test_json_and_property_two_modules_all_basic_types_and_containers
+    self.manager.check()
+AssertionError: "derive.migration_required" does not match "No such file or directory (os error 2)"
+
+----------------------------------------------------------------------
+Ran 67 tests in 129.306s
+
+FAILED (failures=1)
+real 129.43
+user 112.55
+sys 13.46
+EXIT 1

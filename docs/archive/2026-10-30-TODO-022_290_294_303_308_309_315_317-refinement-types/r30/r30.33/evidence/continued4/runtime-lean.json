@@ -1,0 +1,20 @@
+{
+  "command": [
+    "env",
+    "LAKE_LOCK_DIR=<locks>",
+    "<lake-locked>",
+    "codex-r33",
+    "env",
+    "lean",
+    "-M",
+    "12288",
+    "../docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r30/r30.33/runtime.lean"
+  ],
+  "exit": 0,
+  "seconds": 2.13,
+  "bytes": 34,
+  "sha256": "e97a9dec5abbd2e4bcbdf09ad7130ed3e6e7eb25da7ff1e89d46e971267afd04",
+  "lines": [
+    "[lake-locked] wait=0s run=3s rc=0"
+  ]
+}

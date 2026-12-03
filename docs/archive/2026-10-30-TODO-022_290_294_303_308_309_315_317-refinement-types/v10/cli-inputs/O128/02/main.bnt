@@ -1,0 +1,11 @@
+function f(x: Float) -> Unit
+  if x > 0.0 then
+    ()
+  else
+    bind y: Float{v | v <= 0.0} <- x
+    ()
+  end if
+end function
+function main() -> Unit
+  ()
+end function

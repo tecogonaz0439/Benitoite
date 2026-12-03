@@ -1,0 +1,8 @@
+function f(n: Decimal) -> Decimal{v | v = 2.0m}
+ bind x <- n
+ return x + 1.0m
+end function
+
+function main() -> Unit
+  ()
+end function

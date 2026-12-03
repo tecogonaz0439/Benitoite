@@ -1,0 +1,9 @@
+function positive(x: Integer{v | 0 < v}) -> Boolean
+  return true
+end function
+function f(x: Integer, b: Boolean{v | v = true and 0 < x}) -> Boolean
+  return b and positive(x)
+end function
+function main() -> Unit
+  ()
+end function

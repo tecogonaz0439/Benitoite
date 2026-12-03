@@ -1,0 +1,6 @@
+CheckInfer: bindの両腕不変、子のseedへの適合、共通core、Bool全層、従来候補を確認
+CheckOpenInfer: bindの両腕不変、子のseedへの適合、共通core、Bool全層、従来候補を確認
+Source: 注釈由来は型補完のみ、constEを走査しない。data全件、末尾の関係の構文照合
+既存公開theorem: 24言明同一。診断用の拒否入力を修正: refinement_accept_reject, nested_proof_errors
+主な十言明は別のaudit-a2l-signatures.pyでファイル全体を照合する
+判定: OK

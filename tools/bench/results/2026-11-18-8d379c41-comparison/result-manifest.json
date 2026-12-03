@@ -1,0 +1,730 @@
+{
+  "goals": [
+    {
+      "label": "functions-main-0-0",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "functions-main-0-1",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "functions-main-64-0",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "functions-main-256-0",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "functions-main-1000-0",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002363183299999605,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "functions-main-1000-1",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.0023526458999995727,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "functions-args-0-0",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "functions-args-0-1",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "functions-args-1000-0",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.0032252708000001466,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "functions-args-1000-1",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.0031711999999998854,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "functions-modules-0-0",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "functions-modules-0-1",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "functions-modules-1000-0",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.0024603458000001413,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "functions-modules-1000-1",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.00244379170000002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "existing-fib",
+      "status": "達成",
+      "value": 0.001504749000005745,
+      "threshold": 0.002
+    },
+    {
+      "label": "existing-loop",
+      "status": "達成",
+      "value": 0.001092333999991979,
+      "threshold": 0.002
+    },
+    {
+      "label": "existing-string",
+      "status": "達成",
+      "value": 0.0011172070000071699,
+      "threshold": 0.002
+    },
+    {
+      "label": "higher-0-0",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "higher-1-0",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "classes-0",
+      "status": "達成",
+      "value": 0.0019242080000054784,
+      "threshold": 0.002230129199999453
+    },
+    {
+      "label": "higher-0-300",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.0036760749999999124,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "higher-1-300",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.003896249999999668,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "classes-300",
+      "status": "達成",
+      "value": 0.0022597500000074433,
+      "threshold": 0.00484385839999959
+    },
+    {
+      "label": "depth-0-8",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "depth-1-8",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "f1-nofail-call",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "f1-join-effects",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "control-16.3",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "interval-bind-64",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "interval-bind-256",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "interval-add-64",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "interval-add-256",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "interval-flow-64",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "interval-flow-256",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002099070799999936,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "interval-range-0",
+      "status": "達成",
+      "value": 0.0021628750000104446,
+      "threshold": 0.002272891599999127
+    },
+    {
+      "label": "interval-range-64",
+      "status": "達成",
+      "value": 0.0022521670000088534,
+      "threshold": 0.0029277249999992705
+    },
+    {
+      "label": "interval-range-256",
+      "status": "達成",
+      "value": 0.003191998999994894,
+      "threshold": 0.005049216700000159
+    },
+    {
+      "label": "interval-http-0",
+      "status": "達成",
+      "value": 0.0019692489999982854,
+      "threshold": 0.002327954199999738
+    },
+    {
+      "label": "interval-http-64",
+      "status": "達成",
+      "value": 0.0024436240000085263,
+      "threshold": 0.0029365708999989693
+    },
+    {
+      "label": "interval-http-256",
+      "status": "達成",
+      "value": 0.003427582999989909,
+      "threshold": 0.004509916700000361
+    },
+    {
+      "label": "interval-width-Integer8-64",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "interval-width-Integer8-256",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002140275000000713,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "interval-width-Integer16-64",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "interval-width-Integer16-256",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.0021566292000002817,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "interval-width-Integer32-64",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "interval-width-Integer32-256",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002171120799999926,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "interval-width-Integer64-64",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "interval-width-Integer64-256",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.00223109580000056,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "interval-width-UnsignedInteger16-64",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "interval-width-UnsignedInteger16-256",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002139787500000523,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "interval-width-UnsignedInteger32-64",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "interval-width-UnsignedInteger32-256",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002113845800001002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "interval-width-UnsignedInteger64-64",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "interval-width-UnsignedInteger64-256",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.0020900542000006797,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "property-seven-24-20-1000-all-ok",
+      "status": "退行の疑い",
+      "value": 0.005193625000003976,
+      "threshold": 0.004557883299999332
+    },
+    {
+      "label": "property-seven-24-20-1000-always-error",
+      "status": "退行の疑い",
+      "value": 0.004896666999997024,
+      "threshold": 0.004409212500000592
+    },
+    {
+      "label": "property-distinct-24-20-1000-all-ok",
+      "status": "退行の疑い",
+      "value": 0.0050497499999977435,
+      "threshold": 0.004541774999999859
+    },
+    {
+      "label": "property-distinct-24-20-1000-always-error",
+      "status": "達成",
+      "value": 0.0040014999999868905,
+      "threshold": 0.004511025000000757
+    },
+    {
+      "label": "property-zero-24-20-1000-all-ok",
+      "status": "退行の疑い",
+      "value": 0.005003250000001458,
+      "threshold": 0.004541237499999795
+    },
+    {
+      "label": "property-zero-24-20-1000-always-error",
+      "status": "退行の疑い",
+      "value": 0.005211581999986947,
+      "threshold": 0.004371695900000816
+    },
+    {
+      "label": "property-max-24-20-1000-all-ok",
+      "status": "退行の疑い",
+      "value": 0.005565665999981206,
+      "threshold": 0.004481637500001057
+    },
+    {
+      "label": "property-max-24-20-1000-always-error",
+      "status": "退行の疑い",
+      "value": 0.00538279200000602,
+      "threshold": 0.004444879199999719
+    },
+    {
+      "label": "order-string-candidates",
+      "status": "退行の疑い",
+      "value": 0.005501916000000051,
+      "threshold": 0.0043696709000002444
+    },
+    {
+      "label": "order-string-all-ok",
+      "status": "退行の疑い",
+      "value": 0.005495042000006833,
+      "threshold": 0.004424666699999591
+    },
+    {
+      "label": "order-string-always-error",
+      "status": "退行の疑い",
+      "value": 0.004434541000009062,
+      "threshold": 0.004375691699999607
+    },
+    {
+      "label": "order-map-candidates",
+      "status": "退行の疑い",
+      "value": 0.004918666999998322,
+      "threshold": 0.004387570800000163
+    },
+    {
+      "label": "order-map-all-ok",
+      "status": "退行の疑い",
+      "value": 0.006128833000005329,
+      "threshold": 0.004406004199999813
+    },
+    {
+      "label": "order-map-always-error",
+      "status": "退行の疑い",
+      "value": 0.004624250000006214,
+      "threshold": 0.004375316699999132
+    },
+    {
+      "label": "order-record-candidates",
+      "status": "退行の疑い",
+      "value": 0.004871998999988136,
+      "threshold": 0.004371683400000848
+    },
+    {
+      "label": "order-record-all-ok",
+      "status": "退行の疑い",
+      "value": 0.005718833000003087,
+      "threshold": 0.004486162500001001
+    },
+    {
+      "label": "order-record-always-error",
+      "status": "退行の疑い",
+      "value": 0.005663792000007106,
+      "threshold": 0.004436120799999799
+    },
+    {
+      "label": "build-string-builder-8-0",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "build-string-builder-all-8-0",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "build-string-concatenate-8-0",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "build-string-join-8-0",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "build-list-builder-8-0",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "build-list-builder-all-8-0",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "build-list-concatenate-8-0",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "build-list-fold-8-0",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "build-bytes-builder-8-0",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "build-bytes-builder-all-8-0",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "build-bytes-concatenate-8-0",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "runtime-fib-short",
+      "status": "退行の疑い",
+      "value": 0.00239837500001272,
+      "threshold": 0.0020336249999985513
+    },
+    {
+      "label": "runtime-loop-short",
+      "status": "達成",
+      "value": 0.002143708999994942,
+      "threshold": 0.002583433300000593
+    },
+    {
+      "label": "runtime-list-short",
+      "status": "達成",
+      "value": 0.003026042000016105,
+      "threshold": 0.003188933299998098
+    },
+    {
+      "label": "runtime-tree-short",
+      "status": "退行の疑い",
+      "value": 0.002353124999984857,
+      "threshold": 0.002067762500001891
+    },
+    {
+      "label": "runtime-eval-short",
+      "status": "退行の疑い",
+      "value": 0.0029676249999965876,
+      "threshold": 0.0024973125000002485
+    },
+    {
+      "label": "runtime-string-short",
+      "status": "退行の疑い",
+      "value": 0.002091500000005908,
+      "threshold": 0.002
+    },
+    {
+      "label": "runtime-println-short",
+      "status": "退行の疑い",
+      "value": 0.002862457999981416,
+      "threshold": 0.002
+    },
+    {
+      "label": "runtime-lines-short",
+      "status": "達成",
+      "value": 0.0010855419999700189,
+      "threshold": 0.0020196958000013865
+    },
+    {
+      "label": "patterns-integer-100",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "codegen-let-100",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "bridge-shared-8",
+      "status": "判定不能",
+      "value": null,
+      "threshold": null,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "external-tests-normal-1",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    }
+  ],
+  "phases": {
+    "16.2": {
+      "verify": 1.0511989580000005,
+      "cli": 6.061361708000021,
+      "warmup": 0.6736818359999717,
+      "probe_warmup": 0,
+      "rss": 0,
+      "stages": 0,
+      "alloc": 0,
+      "external_observer": 0
+    },
+    "16.3": {
+      "verify": 2.6164646670000025,
+      "cli": 13.969688460000057,
+      "warmup": 1.6979440019999714,
+      "probe_warmup": 0,
+      "rss": 0,
+      "stages": 0,
+      "alloc": 0,
+      "external_observer": 0
+    },
+    "16.4": {
+      "verify": 1.6480450829999995,
+      "cli": 11.065294957999981,
+      "warmup": 1.6127407099999687,
+      "probe_warmup": 0,
+      "rss": 0,
+      "stages": 0,
+      "alloc": 0,
+      "external_observer": 0
+    },
+    "16.5": {
+      "verify": 0.4235345830000057,
+      "cli": 3.9055372479999733,
+      "warmup": 0.39867066600007206,
+      "probe_warmup": 0,
+      "rss": 0,
+      "stages": 0,
+      "alloc": 0,
+      "external_observer": 0
+    },
+    "16.6": {
+      "verify": 0.09445374999999956,
+      "cli": 0.3023694999999975,
+      "warmup": 0.031807874999969954,
+      "probe_warmup": 0,
+      "rss": 0,
+      "stages": 0,
+      "alloc": 0,
+      "external_observer": 0
+    },
+    "16.7": {
+      "verify": 0.040968917000000715,
+      "cli": 0.3698212920000117,
+      "warmup": 0.037926833000000215,
+      "probe_warmup": 0,
+      "rss": 0,
+      "stages": 0,
+      "alloc": 0,
+      "external_observer": 0
+    },
+    "16.8": {
+      "verify": 0.005673500000000331,
+      "cli": 0.10840383300001122,
+      "warmup": 0.004932292000006555,
+      "probe_warmup": 0.0043295000000114214,
+      "rss": 0,
+      "stages": 0.020491375000005974,
+      "alloc": 0,
+      "external_observer": 0
+    },
+    "16.9": {
+      "verify": 0.046939958999999476,
+      "cli": 0.36983291699999654,
+      "warmup": 0.038961750000026996,
+      "probe_warmup": 0,
+      "rss": 0,
+      "stages": 0,
+      "alloc": 0,
+      "external_observer": 0.21560970799998813
+    },
+    "runtime": {
+      "verify": 0.4070089579999916,
+      "cli": 3.33999399999999,
+      "warmup": 0.3879909569999711,
+      "probe_warmup": 0,
+      "rss": 0,
+      "stages": 0,
+      "alloc": 0,
+      "external_observer": 0
+    }
+  },
+  "records": [
+    "16.2",
+    "16.3",
+    "16.4",
+    "16.5",
+    "16.6",
+    "16.7",
+    "16.8",
+    "16.9",
+    "runtime"
+  ],
+  "depth_rejections": []
+}

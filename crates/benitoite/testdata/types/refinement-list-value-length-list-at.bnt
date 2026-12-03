@@ -1,0 +1,5 @@
+function probe[U](seed: U, other: U) -> U
+  return List.at(xs: [seed, other], i: 1)
+end function
+function main() -> Unit
+end function

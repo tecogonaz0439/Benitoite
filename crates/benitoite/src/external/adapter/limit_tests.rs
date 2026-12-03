@@ -36,6 +36,7 @@ pub(super) fn fixture(
         route: ExternalRoute::of(&params, result.as_ref()),
         params,
         result,
+        result_check: None,
         adapter: None,
     });
     let bindings = prepare(&[Arc::clone(&spec)], &mut 100_000, GENERATION_LIMIT).unwrap();

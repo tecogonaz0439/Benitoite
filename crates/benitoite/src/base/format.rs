@@ -1,4 +1,4 @@
-//! 検査済み書式の型別の書式化（設計書 02-06「書式化の内部頭」）。
+//! 検査済み書式の型別の書式化（設計書 02-06「Internal formatting heads」）。
 //! 言語の値と実行器に依存せず、出力の各片と全長を確保前に求める。
 
 use super::prim::NumberText;
@@ -10,7 +10,7 @@ use super::{
     prim,
 };
 
-/// 固定定数から復元した書式（設計書 02-06「書式化の内部頭」）。
+/// 固定定数から復元した書式（設計書 02-06「Internal formatting heads」）。
 /// 欄は decode で検査し、その後は変更しない。
 #[derive(Clone, Copy, Debug)]
 pub struct FormatSpec {

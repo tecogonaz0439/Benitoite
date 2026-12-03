@@ -1,6 +1,6 @@
 # Benitoite でよくある誤り
 
-> この文書は、`crates/benitoite/skill/references/common-mistakes.md` の日本語の訳である。翻訳元は Benitoite 0.0.13 の英語版である。英語の版を正とし、食い違うときは英語の版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
+> この文書は、`crates/benitoite/skill/references/common-mistakes.md` の日本語の訳である。翻訳元は Benitoite 0.0.14 の英語版である。英語の版を正とし、食い違うときは英語の版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
 
 <!--
 このファイルのコードの例の検査の方法（tests/skill_examples.rs）:
@@ -549,7 +549,7 @@ Scope.checkHost、Scope.checkPath、Scope.checkEndpoint は、条件と対象を
 
 直接呼び出しは、既知の不正なパターン（E0459）、対象（E0460）、ポートと端点（E0461）、所属の不適合（E0462）をテスト内でも拒否する。`Scope.checkPathIn` と、`Http.checkRequestIn` の既知のホストパターンとポートの端点も含む。後者の URL の解析は実行時に行う。射影は、この追加の定数検査で調べる条件の引数を持たない。Endpoint は既知のホストの二入力と整数の三入力を独立に検査する。実行時 Error のテストには通常の関数の引数を使う。局所の関数値、プレースホルダ、パイプは実行時に検査するが、必須の範囲への受け入れの検査を省略できるわけではない。`*.example.com` は直前の一ラベル、`**.example.com` は一つ以上に一致する。どちらも `example.com` 自体には一致しない。パスのツリーは幹を含み、成分の境界で照合する。
 
-正規形の IP アドレスと CIDR のパターンを受け付ける。不正な四つの十進ラベルの IPv4 表記と、IPv4 射影アドレスの対象は拒否する。射影アドレスのパターンは代数上も IPv6 のままである。受け付ける表記は処理系の [Scope の規則](https://github.com/tecogonaz0439/Benitoite/blob/v0.0.13/docs/reference/benitoite.md#scope)を参照する。範囲の注釈だけでは、検査した値の局所の由来は成立しない。検査の後に、射影と拡大を `bind` の右辺へ直接置く。狭い関数引数や節引数を `bind` へ置いても、由来は成立しない。射影が不要なら、同じ狭い型のまま IO へ転送する。これらは現在の精度の制限である。[範囲付きの値と IO](https://github.com/tecogonaz0439/Benitoite/blob/v0.0.13/docs/reference/benitoite.md#scoped-values-and-io)を参照する。
+正規形の IP アドレスと CIDR のパターンを受け付ける。不正な四つの十進ラベルの IPv4 表記と、IPv4 射影アドレスの対象は拒否する。射影アドレスのパターンは代数上も IPv6 のままである。受け付ける表記は処理系の [Scope の規則](https://github.com/tecogonaz0439/Benitoite/blob/v0.0.14/docs/reference/benitoite.md#scope)を参照する。範囲の注釈だけでは、検査した値の局所の由来は成立しない。検査の後に、射影と拡大を `bind` の右辺へ直接置く。狭い関数引数や節引数を `bind` へ置いても、由来は成立しない。射影が不要なら、同じ狭い型のまま IO へ転送する。これらは現在の精度の制限である。[範囲付きの値と IO](https://github.com/tecogonaz0439/Benitoite/blob/v0.0.14/docs/reference/benitoite.md#scoped-values-and-io)を参照する。
 
 不透明型の構成子は宣言モジュール内だけで使える。@opaque のデータ型とレコードは内容の等値規則に従う。等値比較から除くのは、IOError や Regex.Pattern など等値を持たない組み込みの不透明型と、外部の型である。
 

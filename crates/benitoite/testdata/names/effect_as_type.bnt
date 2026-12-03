@@ -1,5 +1,5 @@
-// spec: 01-03 型パラメータとエフェクト変数の有効範囲
-// spec: 01-03 修飾しない名前の解決
+// spec: 01-03 Scope of type parameters and effect variables
+// spec: 01-03 Resolution of unqualified names
 import Benitoite.Unofficial.IO.Console
 
 function effectVariable[effect E](value: E) -> Unit

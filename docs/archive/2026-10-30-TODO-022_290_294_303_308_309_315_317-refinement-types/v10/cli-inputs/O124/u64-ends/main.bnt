@@ -1,0 +1,5 @@
+function main() -> Unit
+  bind lo: UnsignedInteger64 <- 0u64
+  bind hi: UnsignedInteger64 <- 18446744073709551615u64
+  ()
+end function

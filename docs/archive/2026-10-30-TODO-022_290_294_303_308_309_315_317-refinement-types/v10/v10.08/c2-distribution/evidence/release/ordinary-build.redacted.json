@@ -1,0 +1,50 @@
+{
+  "command": {
+    "label": "ordinary-build",
+    "argv": [
+      "cargo",
+      "build",
+      "--release",
+      "--locked",
+      "-p",
+      "benitoite"
+    ],
+    "cwd": "<candidate-repo>",
+    "started": "2026-12-02T04:36:42.390010+00:00",
+    "returncode": 0,
+    "timedOut": false,
+    "finished": "2026-12-02T04:37:47.582451+00:00",
+    "elapsedSeconds": 65.19244936783798,
+    "stdout": {
+      "path": "commands/009/stdout.raw",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "stderr": {
+      "path": "commands/009/stderr.raw",
+      "sha256": "9de05e07a5a07f1e234e8e8c6b39ecdfd198178f9b7b206a8bcb89912df7d685",
+      "bytes": 576
+    }
+  },
+  "candidate": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+  "tree": "d60020d86ba5ed277fd3aa3ef9fcb061fd2255a2",
+  "features": [
+    "gc-mark-sweep"
+  ],
+  "profile": "release",
+  "target": "x86_64-unknown-linux-gnu",
+  "environmentOverrides": {
+    "CARGO_TARGET_DIR": "<release-output>/cargo-target",
+    "CARGO_INCREMENTAL": "0",
+    "removed": [
+      "BENITOITE_BUILD_COMMIT",
+      "BENITOITE_BUILD_DIRTY",
+      "CARGO_BUILD_TARGET",
+      "RUSTFLAGS",
+      "CARGO_ENCODED_RUSTFLAGS",
+      "PYTHONOPTIMIZE",
+      "RUSTUP_TOOLCHAIN",
+      "ELAN_TOOLCHAIN"
+    ]
+  }
+}

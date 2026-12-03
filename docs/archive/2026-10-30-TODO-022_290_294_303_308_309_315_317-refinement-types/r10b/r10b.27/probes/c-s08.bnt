@@ -1,0 +1,18 @@
+trait Show[T]
+  function show(x: T) -> String
+end trait
+implement Show[Integer]
+  function show(x: Integer) -> String
+    return Integer.toString(x)
+  end function
+end implement
+function describe[T: Show](x: T) -> String
+  return Show.show(x)
+end function
+function f(v: Integer{x | 0 < x}) -> String
+  bind w: Integer <- v
+  return describe(w)
+end function
+function main() -> Unit
+  ()
+end function

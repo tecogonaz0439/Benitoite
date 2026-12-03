@@ -1,5 +1,5 @@
-//! 検査済みの表から報告用の契約を所有して取り出す（設計書 02-01「検査と実行の経路」、
-//! 06-01「main の非実行の検査報告」）。
+//! 検査済みの表から報告用の契約を所有して取り出す（設計書 02-01「Checking and execution paths」、
+//! 06-01「Non-executing inspection report for main」）。
 
 use std::collections::BTreeSet;
 
@@ -9,10 +9,11 @@ use crate::base::{BindingId, Span};
 use crate::ir::InternalError;
 use crate::modules::ModuleKind;
 use crate::pipeline::CheckedProgram;
-use crate::syntax::ast::Item;
-use crate::types::EffectName;
-use crate::types::builtin::BuiltinEffectId;
-use crate::types::scope::{Family, HostPattern, NameKind, PathKind, Range, ip_text};
+use crate::syntax::ast::{EffectRef, Item, ScopeArgKind};
+use crate::types::builtin::{BUILTIN_EFFECTS, BuiltinEffectId};
+use crate::types::scope::Range;
+use crate::types::scope::expr::RangeExpr;
+use crate::types::{EffectName, EffectOrigin};
 
 /// 検査した関数の宣言名・位置・原子的エフェクトの上限。
 /// 名前による照合と範囲を含む報告を分け、型表の原子を被覆で間引かない。
@@ -25,9 +26,41 @@ pub(super) struct FunctionContract {
     pub file_origins: Vec<(BuiltinEffectId, Span)>,
 }
 
+/// 入口の宣言上限の一原子（設計書 06-01「Non-executing inspection report for main」）。
+/// 本体の範囲付きの値の流れは持たない。入口の契約に現れない値を写さないためである。
+pub(super) struct ContractAtom {
+    pub name: String,
+    /// ソースに書いた範囲引数。範囲引数の無い原子と `IO.All` の展開は None。
+    pub written: Option<Vec<WrittenElement>>,
+    pub scope: RangeExpr,
+    /// 同じ原子を加えた全ての宣言。関数の `uses` を先に、ファイル単位の宣言を後に置く。
+    pub origins: Vec<AtomOrigin>,
+}
+
+/// 範囲引数の元の位置。文字列だけは引用符の内側を報告に使う。
+pub(super) struct WrittenElement {
+    pub span: Span,
+    pub quoted: bool,
+}
+
+/// 原子を加えた宣言の種類と位置。
+pub(super) struct AtomOrigin {
+    pub kind: OriginKind,
+    pub location: Span,
+}
+
+/// 出どころの三種。`IO.All` の展開は、書いた場所によらず `IoAll` とし、位置は `IO.All` を書いた位置とする。
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(super) enum OriginKind {
+    Uses,
+    File,
+    IoAll,
+}
+
 /// 宣言上限の名前集合と構造上異なる原子。推論した本体の効果ではない。
+/// 起点付きと secrets の原子も書いた形のまま保持し、表示の段で保守的な形へ写す。
 #[derive(Clone, Default)]
-pub(super) struct EffectSummary(BTreeSet<(String, Range)>);
+pub(super) struct EffectSummary(BTreeSet<(String, RangeExpr)>);
 
 impl EffectSummary {
     /// 同じ名前の冗長な範囲も保持して、検査済みの宣言上限を集約する。
@@ -41,58 +74,42 @@ impl EffectSummary {
     }
 
     /// 完了した検査からだけ作る任意の bounds。未知の対象は all で表す。
+    /// 起点付きと secrets の原子は check の時点で絶対の範囲に定まらないので、宣言より広い
+    /// all で示す。写した後に同じになった原子は一つにまとめる（設計書 06-01「Non-executing inspection report for main」）。
     pub fn value(&self) -> Result<Value, InternalError> {
-        let bounds = self
+        let reported = self
             .0
             .iter()
-            .map(|(name, scope)| Ok(json!({"name": name, "scope": scope_value(scope)?})))
+            .map(|(name, scope)| (name.as_str(), reported_scope(scope)))
+            .collect::<BTreeSet<_>>();
+        let bounds = reported
+            .iter()
+            .map(|(name, scope)| Ok(json!({"name": name, "scope": contract_scope_value(&RangeExpr::Absolute(scope.clone()))?})))
             .collect::<Result<Vec<_>, InternalError>>()?;
         Ok(json!({"basis": "declaredUpperBound", "expanded": self.names(), "bounds": bounds}))
     }
 }
 
-fn host_value(host: &HostPattern) -> Value {
-    match host {
-        HostPattern::Name(pattern) => json!({
-            "kind": match pattern.kind() {
-                NameKind::Exact => "exact", NameKind::One => "one", NameKind::Many => "many"
-            },
-            "name": pattern.stem().labels().join(".")
-        }),
-        HostPattern::Ip(pattern) => {
-            let family = match pattern.address().family() {
-                Family::V4 => "v4",
-                Family::V6 => "v6",
-            };
-            let address = ip_text::format_address(pattern.address());
-            match pattern.prefix_len() {
-                Some(prefix) => json!({
-                    "kind": "cidr", "family": family, "address": address, "prefixLength": prefix
-                }),
-                None => json!({"kind": "exact", "family": family, "address": address}),
-            }
-        }
+/// bounds の分類は絶対の範囲だけを持つ。起点付きと secrets を Top に広げると、bounds だけを
+/// 読む受け手も宣言を覆う上限を得る（設計書 06-01「Non-executing inspection report for main」）。
+fn reported_scope(scope: &RangeExpr) -> Range {
+    match scope {
+        RangeExpr::Absolute(range) => range.clone(),
+        RangeExpr::Based(..) | RangeExpr::Secrets => Range::Top,
     }
 }
 
-fn scope_value(scope: &Range) -> Result<Value, InternalError> {
-    Ok(match scope {
-        Range::Top => json!({"kind": "all"}),
-        Range::Path(pattern) => json!({
-            "kind": match pattern.kind() { PathKind::Exact => "pathExact", PathKind::Tree => "pathTree" },
-            "path": format!("/{}", pattern.stem().parts().join("/"))
-        }),
-        Range::Host(_) => return Err(internal("host-only scope in effect contract")),
-        Range::Endpoint(endpoint) => json!({
-            "kind": "endpoint", "host": host_value(&endpoint.host),
-            "ports": { "minimum": endpoint.ports.lo().value(), "maximum": endpoint.ports.hi().value() }
-        }),
-    })
+/// 契約で使えない host だけの範囲を、利用できる契約と区別する
+/// （設計書 06-01「Non-executing inspection report for main」）。
+pub(super) fn contract_scope_value(scope: &RangeExpr) -> Result<Value, InternalError> {
+    if matches!(scope, RangeExpr::Absolute(Range::Host(_))) {
+        return Err(internal("host-only scope in effect contract"));
+    }
+    Ok(crate::diag::scope_json::range_value(scope))
 }
 
 /// AST と型表を破棄した後も報告に使う所有データ。
 pub(super) struct ProgramInspection {
-    pub main: Option<FunctionContract>,
     pub tests: Vec<FunctionContract>,
     pub process_shell_reference: ShellReference,
 }
@@ -151,6 +168,9 @@ pub(super) fn function_contract(
                 return Err(internal("user effect in checked entry contract"));
             };
             let name = effect_name(*id)?;
+            // 起点付きと secrets は検査済みの閉じた範囲であり、入口のルートディレクトリなどの
+            // 解決は実行の固定に任せる。照合は名前だけを読むので、ここで絶対形を要求しない
+            // （設計書 06-01「Non-executing inspection report for main」）。
             let range = ix
                 .range()
                 .ok_or_else(|| internal("uninstantiated scope in checked entry contract"))?;
@@ -199,6 +219,164 @@ pub(super) fn function_contract(
     })
 }
 
+/// 報告だけが読む原子の字面と出どころを、検査済みの宣言から取り出す。入口の許可の照合に
+/// この情報は要らない（設計書 06-01「Non-executing inspection report for main」）。
+pub(super) fn contract_atoms(
+    checked: &CheckedProgram,
+    contract: &FunctionContract,
+) -> Result<Vec<ContractAtom>, InternalError> {
+    let origins = checked
+        .types
+        .effective_effects
+        .get(contract.binding)
+        .map_or(&[][..], |effective| effective.origins.as_slice());
+    let references = declared_references(checked, contract.binding);
+    contract
+        .bounds
+        .0
+        .iter()
+        .map(|(name, scope)| {
+            let id = contract
+                .effects
+                .iter()
+                .find(|id| {
+                    crate::types::builtin::effect_name(**id).as_deref() == Some(name.as_str())
+                })
+                .ok_or_else(|| {
+                    internal("declared atom without effect name in checked entry contract")
+                })?;
+            contract_atom(
+                checked,
+                origins,
+                &references,
+                name.clone(),
+                scope.clone(),
+                *id,
+            )
+        })
+        .collect()
+}
+
+// 一原子の出どころを、型検査が残した元宣言の一覧から集める。型表の原子は元宣言の和なので、
+// 出どころの無い原子は検査済みの表の不整合である。
+fn contract_atom(
+    checked: &CheckedProgram,
+    origins: &[EffectOrigin],
+    references: &[&EffectRef],
+    name: String,
+    scope: RangeExpr,
+    id: BuiltinEffectId,
+) -> Result<ContractAtom, InternalError> {
+    let mut written = None;
+    let mut found = Vec::new();
+    for origin in origins {
+        let adds = origin.effects.names.iter().any(|effect| {
+            matches!(effect, EffectName::Builtin(other, ix) if *other == id && ix.range() == Some(&scope))
+        });
+        if !adds {
+            continue;
+        }
+        let kind = if io_all_expansion(origin) {
+            OriginKind::IoAll
+        } else if origin.file {
+            OriginKind::File
+        } else {
+            OriginKind::Uses
+        };
+        if kind != OriginKind::IoAll && written.is_none() {
+            written = written_scope(checked, references, origin.span, &scope)?;
+        }
+        found.push(AtomOrigin {
+            kind,
+            location: origin.span,
+        });
+    }
+    if found.is_empty() {
+        return Err(internal(
+            "declared atom without origin in checked entry contract",
+        ));
+    }
+    Ok(ContractAtom {
+        name,
+        written,
+        scope,
+        origins: found,
+    })
+}
+
+// 一つの効果の参照は原子を一つだけ加え、複数の原子を加えるのは IO.All の展開だけである
+// （設計書 02-05「Declaration checks」）。名前の綴りは import の書き方で変わるので、展開の結果で判定する。
+fn io_all_expansion(origin: &EffectOrigin) -> bool {
+    origin.effects.names.len() > 1
+        && origin.effects.names.iter().all(|effect| {
+            matches!(effect, EffectName::Builtin(id, _)
+                if BUILTIN_EFFECTS.get(usize::from(id.0)).is_some_and(|def| def.in_io_all))
+        })
+}
+
+// 入口の関数の uses と、その関数を置いたファイルの単位の uses の効果の参照。
+fn declared_references(checked: &CheckedProgram, binding: BindingId) -> Vec<&EffectRef> {
+    checked
+        .asts
+        .iter()
+        .filter_map(|module| {
+            module.decls.iter().find_map(|top| {
+                let Item::Fn(function) = &top.item else {
+                    return None;
+                };
+                (checked.resolved.decls.get(function.id) == Some(&binding))
+                    .then_some((module, function))
+            })
+        })
+        .flat_map(|(module, function)| {
+            module
+                .file_uses
+                .iter()
+                .chain(&function.uses)
+                .flat_map(|uses| &uses.effects)
+        })
+        .collect()
+}
+
+// 群の略記は原子ごとに同じ位置の参照へ分かれるので、位置と解決した範囲の両方で引く
+// （設計書 06-01「Non-executing inspection report for main」）。
+fn written_scope(
+    checked: &CheckedProgram,
+    references: &[&EffectRef],
+    span: Span,
+    scope: &RangeExpr,
+) -> Result<Option<Vec<WrittenElement>>, InternalError> {
+    let reference = references.iter().find(|reference| {
+        reference.span == span && checked.resolved.scopes.get(reference.id) == Some(scope)
+    });
+    let range = match reference {
+        Some(reference) => reference.scope.as_deref(),
+        None if scope == &RangeExpr::TOP => None,
+        None => return Err(internal("written scope missing from declared contract")),
+    };
+    range
+        .map(|range| {
+            range
+                .selected()
+                .iter()
+                .map(|element| {
+                    let quoted = match &element.kind {
+                        ScopeArgKind::String(_) => true,
+                        ScopeArgKind::Port(..) | ScopeArgKind::Name { .. } => false,
+                        ScopeArgKind::Invalid => {
+                            return Err(internal("invalid scope element in checked contract"));
+                        }
+                    };
+                    Ok(WrittenElement {
+                        span: element.span,
+                        quoted,
+                    })
+                })
+                .collect()
+        })
+        .transpose()
+}
+
 /// main の宣言と型表を照合する。実行前の上限の照合では shell の参照を調べない。
 pub(super) fn main_contract(checked: &CheckedProgram) -> Result<FunctionContract, InternalError> {
     let main = checked
@@ -228,15 +406,6 @@ pub(super) fn main_contract(checked: &CheckedProgram) -> Result<FunctionContract
     )
 }
 
-/// main の宣言と型表を照合し、全参照の表で標準 shell を探す。
-pub(super) fn inspect_main(checked: &CheckedProgram) -> Result<ProgramInspection, InternalError> {
-    Ok(ProgramInspection {
-        main: Some(main_contract(checked)?),
-        tests: Vec::new(),
-        process_shell_reference: shell_reference(checked)?,
-    })
-}
-
 /// 通常の実行器が選んだテストと同じ束縛の宣言上限を取り出す。
 pub(super) fn inspect_tests(
     checked: &CheckedProgram,
@@ -247,13 +416,12 @@ pub(super) fn inspect_tests(
         .map(|test| function_contract(checked, test.binding, &test.function, test.location))
         .collect::<Result<Vec<_>, _>>()?;
     Ok(ProgramInspection {
-        main: None,
         tests,
         process_shell_reference: shell_reference(checked)?,
     })
 }
 
-fn shell_reference(checked: &CheckedProgram) -> Result<ShellReference, InternalError> {
+pub(super) fn shell_reference(checked: &CheckedProgram) -> Result<ShellReference, InternalError> {
     // 索引の欠落とモジュールの未読を区別する。判定のために標準ソースを追加で読まない。
     let process_loaded = checked.modules.modules.iter().any(|module| {
         matches!(module.kind, ModuleKind::Prelude | ModuleKind::Stdlib)
@@ -274,7 +442,7 @@ fn shell_reference(checked: &CheckedProgram) -> Result<ShellReference, InternalE
             .refs
             .iter()
             // 操作名にも同じ束縛が入るため、式の型を持つ参照に限る。
-            // ハンドラの節の名前だけを式の参照に数えない（設計書 06-01「main の非実行の検査報告」）。
+            // ハンドラの節の名前だけを式の参照に数えない（設計書 06-01「Non-executing inspection report for main」）。
             .any(|(node, binding)| {
                 *binding == shell && checked.types.expr_types.get(node).is_some()
             })

@@ -7,7 +7,7 @@ import Benitoite.Release.Lemmas.FailureBase
 /-!
 # 継続の型付けの補題（契約名を持つコア）
 
-契約名を含む型のまま補題を示す（設計書 01-12「型付け規則」）。
+契約名を含む型のまま補題を示す（設計書 01-12「Typing rules」）。
 -/
 
 namespace Benitoite.Release
@@ -61,7 +61,7 @@ theorem ContTy.name_end {Ψ R ε k a b ε0 Re l} (h : ContTy P B Ψ R ε k a b �
 
 /-- `ContTy.name_end` の範囲付きの版。範囲の位置 r を持つ名前の原子 l は、l を処理する `handle` の枠が継続になければ、
 継続の末尾に、それを覆う同じ名前の原子として届く（`handled` は範囲の位置を見ない。`handled_name`）。`handle` の枠の
-節の効果は枠の下の継続の効果に被覆で含まれるので（K-Handle）、範囲の位置は枠を越えるたびに広がりうる（L40.6c）。 -/
+節の効果は枠の下の継続の効果に被覆で含まれるので（K-Handle）、範囲の位置は枠を越えるたびに広がりうる（設計書 01-12「Handlers」）。 -/
 theorem ContTy.name_end_ix {Ψ R ε k a b ε0 Re l r} (h : ContTy P B Ψ R ε k a b ε0 Re)
     (hl : Eff.mem ε (.name l r))
     (hno : ∀ hs, Frame.handleF hs ∈ k → Eff.test (handled P B hs) (.nameTop l) = false) :
@@ -96,7 +96,7 @@ theorem ContTy.name_end_ix {Ψ R ε k a b ε0 Re l r} (h : ContTy P B Ψ R ε k 
   | K_Sub _ _ ih => exact ih hl hno
 
 /-- 継続の型付けは、末尾の添字 ε0 を包含で大きくしても成り立つ。ε0 を読むのは `K_Empty` の `Eff.Sub ε ε0`
-だけである（L20.1 の試行の補題）。 -/
+だけである。 -/
 theorem ContTy.mono_end {Ψ R ε k a b ε0 ε0' Re} (h : ContTy P B Ψ R ε k a b ε0 Re)
     (hs : Eff.Sub ε0 ε0') : ContTy P B Ψ R ε k a b ε0' Re := by
   induction h with
@@ -293,7 +293,7 @@ theorem ContTy.resume_append {Ψ R ε k' b t εκ Rκ} (hcell : ContTy P B Ψ R 
 
 /-- 継続を、操作を処理する `handle` の枠で分ける。枠の穴の効果 εh（保護本体の効果。節の添字はここから選ぶ）は、
 枠より内側の継続が処理しない名前の原子を、継続の先頭の効果 ε から、それを覆う同じ名前の原子として受け取る
-（L30.1。内側の `handle` の枠を越えると範囲の位置は被覆で広がりうる。L40.6c）。 -/
+（内側の `handle` の枠を越えると範囲の位置は被覆で広がりうる。設計書 01-12「Handlers」）。 -/
 theorem ContTy.split {Ψ R ε a b E Re hs k2 k1}
     (h : ContTy P B Ψ R ε (k1 ++ .handleF hs :: k2) a b E Re)
     (ho : handles hs .fail = false) :

@@ -1,0 +1,10 @@
+基準: 939fd998937265b74cea642c6fbf3f26c1e91462
+既定の import の外の対象検査（既定 build の38件には含めない）
+コマンド: cd <repo>/formal && lake env lean -M 12288 Benitoite/Release/Refinement/ExternalRangeModelWitness.lean
+Benitoite/Release/Refinement/ExternalRangeModelWitness.lean:20:66: error: unsolved goals
+case normal
+fields : Model.builtins.TypingFieldsEq (ExternalModel.builtins program Model.builtins fun x x_1 => False)
+conditions : ModelScopeConditions program witnessBuiltins
+⊢ Builtins.NormalRangeAssumptions program witnessBuiltins
+
+exit=1

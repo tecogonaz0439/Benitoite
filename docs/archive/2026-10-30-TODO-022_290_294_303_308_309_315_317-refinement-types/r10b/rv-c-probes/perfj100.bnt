@@ -1,0 +1,232 @@
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function needEq(a: Integer, b: Integer{v | v = a}) -> Unit
+  ()
+end function
+function lt(a: Integer, b: Integer{v | a < v}) -> Unit
+  ()
+end function
+function pick(a: Integer, b: Integer) -> Integer{v | v = b}
+  return b
+end function
+function idf(x: Integer) -> Integer{v | v = x}
+  return x
+end function
+function g() -> Integer
+  return 0
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+function two[T](a: T, b: T) -> T
+  return a
+end function
+function snd[T](a: T, b: T) -> T
+  return b
+end function
+function f(m: Integer{v | 0 < v}, x: Integer) -> Unit
+  bind r1 <- if x < 1 then m else pick(a: x, b: m) end if
+  needPositive(n: r1)
+  bind r2 <- if x < 2 then m else pick(a: x, b: m) end if
+  needPositive(n: r2)
+  bind r3 <- if x < 3 then m else pick(a: x, b: m) end if
+  needPositive(n: r3)
+  bind r4 <- if x < 4 then m else pick(a: x, b: m) end if
+  needPositive(n: r4)
+  bind r5 <- if x < 5 then m else pick(a: x, b: m) end if
+  needPositive(n: r5)
+  bind r6 <- if x < 6 then m else pick(a: x, b: m) end if
+  needPositive(n: r6)
+  bind r7 <- if x < 7 then m else pick(a: x, b: m) end if
+  needPositive(n: r7)
+  bind r8 <- if x < 8 then m else pick(a: x, b: m) end if
+  needPositive(n: r8)
+  bind r9 <- if x < 9 then m else pick(a: x, b: m) end if
+  needPositive(n: r9)
+  bind r10 <- if x < 10 then m else pick(a: x, b: m) end if
+  needPositive(n: r10)
+  bind r11 <- if x < 11 then m else pick(a: x, b: m) end if
+  needPositive(n: r11)
+  bind r12 <- if x < 12 then m else pick(a: x, b: m) end if
+  needPositive(n: r12)
+  bind r13 <- if x < 13 then m else pick(a: x, b: m) end if
+  needPositive(n: r13)
+  bind r14 <- if x < 14 then m else pick(a: x, b: m) end if
+  needPositive(n: r14)
+  bind r15 <- if x < 15 then m else pick(a: x, b: m) end if
+  needPositive(n: r15)
+  bind r16 <- if x < 16 then m else pick(a: x, b: m) end if
+  needPositive(n: r16)
+  bind r17 <- if x < 17 then m else pick(a: x, b: m) end if
+  needPositive(n: r17)
+  bind r18 <- if x < 18 then m else pick(a: x, b: m) end if
+  needPositive(n: r18)
+  bind r19 <- if x < 19 then m else pick(a: x, b: m) end if
+  needPositive(n: r19)
+  bind r20 <- if x < 20 then m else pick(a: x, b: m) end if
+  needPositive(n: r20)
+  bind r21 <- if x < 21 then m else pick(a: x, b: m) end if
+  needPositive(n: r21)
+  bind r22 <- if x < 22 then m else pick(a: x, b: m) end if
+  needPositive(n: r22)
+  bind r23 <- if x < 23 then m else pick(a: x, b: m) end if
+  needPositive(n: r23)
+  bind r24 <- if x < 24 then m else pick(a: x, b: m) end if
+  needPositive(n: r24)
+  bind r25 <- if x < 25 then m else pick(a: x, b: m) end if
+  needPositive(n: r25)
+  bind r26 <- if x < 26 then m else pick(a: x, b: m) end if
+  needPositive(n: r26)
+  bind r27 <- if x < 27 then m else pick(a: x, b: m) end if
+  needPositive(n: r27)
+  bind r28 <- if x < 28 then m else pick(a: x, b: m) end if
+  needPositive(n: r28)
+  bind r29 <- if x < 29 then m else pick(a: x, b: m) end if
+  needPositive(n: r29)
+  bind r30 <- if x < 30 then m else pick(a: x, b: m) end if
+  needPositive(n: r30)
+  bind r31 <- if x < 31 then m else pick(a: x, b: m) end if
+  needPositive(n: r31)
+  bind r32 <- if x < 32 then m else pick(a: x, b: m) end if
+  needPositive(n: r32)
+  bind r33 <- if x < 33 then m else pick(a: x, b: m) end if
+  needPositive(n: r33)
+  bind r34 <- if x < 34 then m else pick(a: x, b: m) end if
+  needPositive(n: r34)
+  bind r35 <- if x < 35 then m else pick(a: x, b: m) end if
+  needPositive(n: r35)
+  bind r36 <- if x < 36 then m else pick(a: x, b: m) end if
+  needPositive(n: r36)
+  bind r37 <- if x < 37 then m else pick(a: x, b: m) end if
+  needPositive(n: r37)
+  bind r38 <- if x < 38 then m else pick(a: x, b: m) end if
+  needPositive(n: r38)
+  bind r39 <- if x < 39 then m else pick(a: x, b: m) end if
+  needPositive(n: r39)
+  bind r40 <- if x < 40 then m else pick(a: x, b: m) end if
+  needPositive(n: r40)
+  bind r41 <- if x < 41 then m else pick(a: x, b: m) end if
+  needPositive(n: r41)
+  bind r42 <- if x < 42 then m else pick(a: x, b: m) end if
+  needPositive(n: r42)
+  bind r43 <- if x < 43 then m else pick(a: x, b: m) end if
+  needPositive(n: r43)
+  bind r44 <- if x < 44 then m else pick(a: x, b: m) end if
+  needPositive(n: r44)
+  bind r45 <- if x < 45 then m else pick(a: x, b: m) end if
+  needPositive(n: r45)
+  bind r46 <- if x < 46 then m else pick(a: x, b: m) end if
+  needPositive(n: r46)
+  bind r47 <- if x < 47 then m else pick(a: x, b: m) end if
+  needPositive(n: r47)
+  bind r48 <- if x < 48 then m else pick(a: x, b: m) end if
+  needPositive(n: r48)
+  bind r49 <- if x < 49 then m else pick(a: x, b: m) end if
+  needPositive(n: r49)
+  bind r50 <- if x < 50 then m else pick(a: x, b: m) end if
+  needPositive(n: r50)
+  bind r51 <- if x < 51 then m else pick(a: x, b: m) end if
+  needPositive(n: r51)
+  bind r52 <- if x < 52 then m else pick(a: x, b: m) end if
+  needPositive(n: r52)
+  bind r53 <- if x < 53 then m else pick(a: x, b: m) end if
+  needPositive(n: r53)
+  bind r54 <- if x < 54 then m else pick(a: x, b: m) end if
+  needPositive(n: r54)
+  bind r55 <- if x < 55 then m else pick(a: x, b: m) end if
+  needPositive(n: r55)
+  bind r56 <- if x < 56 then m else pick(a: x, b: m) end if
+  needPositive(n: r56)
+  bind r57 <- if x < 57 then m else pick(a: x, b: m) end if
+  needPositive(n: r57)
+  bind r58 <- if x < 58 then m else pick(a: x, b: m) end if
+  needPositive(n: r58)
+  bind r59 <- if x < 59 then m else pick(a: x, b: m) end if
+  needPositive(n: r59)
+  bind r60 <- if x < 60 then m else pick(a: x, b: m) end if
+  needPositive(n: r60)
+  bind r61 <- if x < 61 then m else pick(a: x, b: m) end if
+  needPositive(n: r61)
+  bind r62 <- if x < 62 then m else pick(a: x, b: m) end if
+  needPositive(n: r62)
+  bind r63 <- if x < 63 then m else pick(a: x, b: m) end if
+  needPositive(n: r63)
+  bind r64 <- if x < 64 then m else pick(a: x, b: m) end if
+  needPositive(n: r64)
+  bind r65 <- if x < 65 then m else pick(a: x, b: m) end if
+  needPositive(n: r65)
+  bind r66 <- if x < 66 then m else pick(a: x, b: m) end if
+  needPositive(n: r66)
+  bind r67 <- if x < 67 then m else pick(a: x, b: m) end if
+  needPositive(n: r67)
+  bind r68 <- if x < 68 then m else pick(a: x, b: m) end if
+  needPositive(n: r68)
+  bind r69 <- if x < 69 then m else pick(a: x, b: m) end if
+  needPositive(n: r69)
+  bind r70 <- if x < 70 then m else pick(a: x, b: m) end if
+  needPositive(n: r70)
+  bind r71 <- if x < 71 then m else pick(a: x, b: m) end if
+  needPositive(n: r71)
+  bind r72 <- if x < 72 then m else pick(a: x, b: m) end if
+  needPositive(n: r72)
+  bind r73 <- if x < 73 then m else pick(a: x, b: m) end if
+  needPositive(n: r73)
+  bind r74 <- if x < 74 then m else pick(a: x, b: m) end if
+  needPositive(n: r74)
+  bind r75 <- if x < 75 then m else pick(a: x, b: m) end if
+  needPositive(n: r75)
+  bind r76 <- if x < 76 then m else pick(a: x, b: m) end if
+  needPositive(n: r76)
+  bind r77 <- if x < 77 then m else pick(a: x, b: m) end if
+  needPositive(n: r77)
+  bind r78 <- if x < 78 then m else pick(a: x, b: m) end if
+  needPositive(n: r78)
+  bind r79 <- if x < 79 then m else pick(a: x, b: m) end if
+  needPositive(n: r79)
+  bind r80 <- if x < 80 then m else pick(a: x, b: m) end if
+  needPositive(n: r80)
+  bind r81 <- if x < 81 then m else pick(a: x, b: m) end if
+  needPositive(n: r81)
+  bind r82 <- if x < 82 then m else pick(a: x, b: m) end if
+  needPositive(n: r82)
+  bind r83 <- if x < 83 then m else pick(a: x, b: m) end if
+  needPositive(n: r83)
+  bind r84 <- if x < 84 then m else pick(a: x, b: m) end if
+  needPositive(n: r84)
+  bind r85 <- if x < 85 then m else pick(a: x, b: m) end if
+  needPositive(n: r85)
+  bind r86 <- if x < 86 then m else pick(a: x, b: m) end if
+  needPositive(n: r86)
+  bind r87 <- if x < 87 then m else pick(a: x, b: m) end if
+  needPositive(n: r87)
+  bind r88 <- if x < 88 then m else pick(a: x, b: m) end if
+  needPositive(n: r88)
+  bind r89 <- if x < 89 then m else pick(a: x, b: m) end if
+  needPositive(n: r89)
+  bind r90 <- if x < 90 then m else pick(a: x, b: m) end if
+  needPositive(n: r90)
+  bind r91 <- if x < 91 then m else pick(a: x, b: m) end if
+  needPositive(n: r91)
+  bind r92 <- if x < 92 then m else pick(a: x, b: m) end if
+  needPositive(n: r92)
+  bind r93 <- if x < 93 then m else pick(a: x, b: m) end if
+  needPositive(n: r93)
+  bind r94 <- if x < 94 then m else pick(a: x, b: m) end if
+  needPositive(n: r94)
+  bind r95 <- if x < 95 then m else pick(a: x, b: m) end if
+  needPositive(n: r95)
+  bind r96 <- if x < 96 then m else pick(a: x, b: m) end if
+  needPositive(n: r96)
+  bind r97 <- if x < 97 then m else pick(a: x, b: m) end if
+  needPositive(n: r97)
+  bind r98 <- if x < 98 then m else pick(a: x, b: m) end if
+  needPositive(n: r98)
+  bind r99 <- if x < 99 then m else pick(a: x, b: m) end if
+  needPositive(n: r99)
+  bind r100 <- if x < 100 then m else pick(a: x, b: m) end if
+  needPositive(n: r100)
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,30 +1,37 @@
 {
- "version": 6,
- "inputs": [
-  {
-   "group": "golden",
-   "name": "independent-batch5",
-   "matches": [
+  "version": 9,
+  "inputs": [
     {
-     "node": 1,
-     "scrutineeTy": {
-      "base": {
-       "name": "String"
-      }
-     },
-     "arms": [
-      {
-       "alts": [
-        "wild"
-       ],
-       "guarded": false
-      }
-     ],
-     "coverageView": [],
-     "package": "author"
+      "group": "golden",
+      "name": "independent-batch5",
+      "matches": [
+        {
+          "node": 1,
+          "rangeParams": [],
+          "scrutineeTy": {
+            "base": {
+              "name": "String"
+            }
+          },
+          "arms": [
+            {
+              "alts": [
+                "wild"
+              ],
+              "guarded": false
+            }
+          ],
+          "coverageView": [
+            "Benitoite.IOErrorKind.IOErrorKind",
+            "Benitoite.NetworkErrorKind.NetworkErrorKind",
+            "Benitoite.Json.ParseError",
+            "Benitoite.Csv.ParseError",
+            "Benitoite.Json.Codec.ConversionError"
+          ],
+          "package": "author"
+        }
+      ],
+      "bindings": []
     }
-   ],
-   "bindings": []
-  }
- ]
+  ]
 }

@@ -2,6 +2,7 @@
 """入力の生成と結果の一致の確認を行い、JSON の三つの実装を比較する。"""
 
 import argparse
+from dataclasses import dataclass
 import datetime
 import hashlib
 import json
@@ -18,13 +19,60 @@ import subprocess
 import sys
 import tempfile
 import time
+from typing import Optional
 
 ROOT = Path(__file__).resolve().parents[2]
 PROGRAMS = ROOT / "tools/bench/wasm"
 LIBRARIES = ROOT / "crates/benitoite/testdata/packages/libraries.files"
+PROJECT_BENCHMARKS = {"hash-c-fast", "hash-c-list", "json-b", "json-c", "regex-c-once", "regex-c-resource"}
+# 対象の台本は import から始まる。想定外の先頭項目は移さず、準備を失敗にする。
+BENCHMARK_SOURCE = re.compile(
+    r"(?P<prefix>(?:[ \t]*(?://[^\n]*)?\n)*)"
+    r"(?:dependency (?P<dependency>[A-Z][A-Za-z0-9]*)\n"
+    r'  path "(?P<path>[^"\\$\n]+)"\n'
+    r"end dependency\n)?"
+    r"(?P<body>(?:[ \t]*(?://[^\n]*)?\n)*import\b[\s\S]*)"
+)
 DIGEST = re.compile(r"digest=([0-9a-f]{64})")
 TIMING = re.compile(r"first_ms=(\d+) rest_ms=(\d+) rounds=(\d+)")
 RSS = re.compile(r"bench-rss: (\d+)")
+
+
+@dataclass(frozen=True)
+class PreparedEntry:
+    path: Path
+    source: Path
+    dependency: Optional[Path]
+
+
+def prepare_entries(directory):
+    sources = {path.stem: path for path in PROGRAMS.glob("*.bnt") if path.name != "Runner.bnt"}
+    missing = PROJECT_BENCHMARKS - sources.keys()
+    if missing:
+        raise ValueError(f"missing project benchmarks: {', '.join(sorted(missing))}")
+    runner = (PROGRAMS / "Runner.bnt").read_bytes()
+    entries = {}
+    for name, source in sorted(sources.items()):
+        match = BENCHMARK_SOURCE.fullmatch(source.read_text(encoding="utf-8"))
+        if match is None or (match["dependency"] is not None) != (name in PROJECT_BENCHMARKS):
+            raise ValueError(f"unexpected benchmark header: {source.name}")
+        if name not in PROJECT_BENCHMARKS:
+            entries[name] = PreparedEntry(source, source, None)
+            continue
+
+        project = directory / name
+        project.mkdir()
+        # package.bnt の基準が変わっても、元の台本と同じ依存を読む。
+        dependency = (source.parent / match["path"]).resolve(strict=True)
+        path = os.path.relpath(dependency, project.resolve())
+        quoted_path = json.dumps(path, ensure_ascii=False).replace("$", r"\$")
+        (project / "package.bnt").write_text(
+            f'dependency {match["dependency"]}\n  path {quoted_path}\nend dependency\n', encoding="utf-8"
+        )
+        (project / "main.bnt").write_text(match["prefix"] + match["body"], encoding="utf-8")
+        (project / "Runner.bnt").write_bytes(runner)
+        entries[name] = PreparedEntry(project, source, dependency)
+    return entries
 
 
 def node_count(value):
@@ -120,6 +168,13 @@ def run_process(command, timeout):
     return row
 
 
+def run_script(prefix, entry, parameters, timeout):
+    row = run_process([*prefix, entry.path, *parameters], timeout)
+    row["source"] = entry.source.relative_to(ROOT).as_posix()
+    row["dependency"] = entry.dependency.relative_to(ROOT).as_posix() if entry.dependency is not None else None
+    return row
+
+
 def compare(rows, label):
     if not rows or any(row["exit"] != 0 or row["digest"] is None for row in rows):
         raise RuntimeError(f"verification failed: {label}\n" + "\n".join(row["stderr"] for row in rows))
@@ -151,7 +206,7 @@ def suite(args, records):
             value = getattr(args, f"wasm_{option_name}")
             if value is not None:
                 flags.append(f"--wasm-{option_name}={value}")
-        row = run_process([binary, "run", *flags, PROGRAMS / f"{name}.bnt", *parameters], timeout)
+        row = run_script([binary, "run", *flags], entries[name], parameters, timeout)
         row["label"] = label
         row["configured_limits"] = {"memory": args.wasm_memory or "64MiB", "fuel": args.wasm_fuel or "10000000000", "transfer": args.wasm_transfer or "256MiB"}
         records.append(row)
@@ -224,6 +279,7 @@ def suite(args, records):
 
     with tempfile.TemporaryDirectory(prefix="benitoite-wasm-", dir=ROOT / "target") as temporary:
         directory = Path(temporary)
+        entries = prepare_entries(directory)
         sizes = [1024] if args.quick else [1024, 100_000, 10_000_000]
         for size in sizes:
             path = directory / f"json-{size}.json"
@@ -384,7 +440,9 @@ def machine_info():
 def probe(args, records):
     timeouts = []
     with tempfile.TemporaryDirectory(prefix="benitoite-wasm-probe-", dir=ROOT / "target") as temporary:
-        path = Path(temporary) / "json-10mb.json"
+        directory = Path(temporary)
+        entries = prepare_entries(directory)
+        path = directory / "json-10mb.json"
         records.append({"input": "json", **generate_json(10_000_000, args.seed, path)})
         print("| limits | task | result |")
         print("|---|---|---|")
@@ -395,8 +453,8 @@ def probe(args, records):
                     flags += [f"--wasm-memory={memory}", f"--wasm-transfer={transfer}"]
                 if args.wasm_fuel:
                     flags.append(f"--wasm-fuel={args.wasm_fuel}")
-                row = run_process([Path(args.benitoite).resolve(), "run", *flags,
-                                   PROGRAMS / "json-c.bnt", task, path, "1"], args.timeout)
+                row = run_script([Path(args.benitoite).resolve(), "run", *flags],
+                                 entries["json-c"], [task, path, "1"], args.timeout)
                 row.update(label=f"probe-{label}-{task}", configured_limits={"memory": memory, "transfer": transfer, "fuel": args.wasm_fuel or "10000000000"})
                 if row["exit"]:
                     row["limit"] = ("timeout" if row["timed_out"] else "R0905" if "R0905" in row["stderr"]

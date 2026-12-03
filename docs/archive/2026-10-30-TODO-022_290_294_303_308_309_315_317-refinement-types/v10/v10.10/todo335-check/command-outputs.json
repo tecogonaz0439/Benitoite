@@ -1,0 +1,64 @@
+{
+  "commands": [
+    {
+      "label": "candidate-identity",
+      "stdout": "b34f502269fa717c98150c05cc792f2a10e42012\n498a7086df56c14e50801f92925781d4a398b79f\n",
+      "stderr": ""
+    },
+    {
+      "label": "source-clean",
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "proof::realize::tests::one_string_length_is_completed_with_ascii",
+      "stdout": "\nrunning 1 test\ntest proof::realize::tests::one_string_length_is_completed_with_ascii ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2248 filtered out; finished in 0.00s\n\n",
+      "stderr": ""
+    },
+    {
+      "label": "proof::realize::tests::completed_string_failing_recheck_is_unproved",
+      "stdout": "\nrunning 1 test\ntest proof::realize::tests::completed_string_failing_recheck_is_unproved ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2248 filtered out; finished in 0.00s\n\n",
+      "stderr": ""
+    },
+    {
+      "label": "proof::realize::tests::completed_string_respects_steps",
+      "stdout": "\nrunning 1 test\ntest proof::realize::tests::completed_string_respects_steps ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2248 filtered out; finished in 0.00s\n\n",
+      "stderr": ""
+    },
+    {
+      "label": "fresh-clone",
+      "stdout": "",
+      "stderr": "Cloning into '<dedicated-check-directory>/source'...\nhint: Using 'master' as the name for the initial branch. This default branch name\nhint: is subject to change. To configure the initial branch name to use in all\nhint: of your new repositories, which will suppress this warning, call:\nhint:\nhint: \tgit config --global init.defaultBranch <name>\nhint:\nhint: Names commonly chosen instead of 'master' are 'main', 'trunk' and\nhint: 'development'. The just-created branch can be renamed via this command:\nhint:\nhint: \tgit branch -m <name>\ndone.\n"
+    },
+    {
+      "label": "fresh-c3-checkout",
+      "stdout": "",
+      "stderr": "HEAD is now at b34f50226 Preserve child exit status across formal RSS sampling\n"
+    },
+    {
+      "label": "fresh-clean-before-documents",
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "document-diff-scope",
+      "stdout": "docs/design/02-impl/02-05-typechecker.md\ndocs/ja/design/02-impl/02-05-typechecker.md\n",
+      "stderr": ""
+    },
+    {
+      "label": "heading-dry-run",
+      "stdout": "== plan: level work against b34f502269fa717c98150c05cc792f2a10e42012 (changed files not classified) (partial selection: --only heading_refs)\n   [heading_refs] because of --only (estimate: seconds)\n      command: python3 -B scripts/check/check_headings.py --include-lean\n   later: stage checks named connections; change covers full regression; release checks the candidate\n",
+      "stderr": ""
+    },
+    {
+      "label": "heading-run",
+      "stdout": "== plan: level work against b34f502269fa717c98150c05cc792f2a10e42012 (changed files not classified) (partial selection: --only heading_refs)\n   [heading_refs] because of --only (estimate: seconds)\n      command: python3 -B scripts/check/check_headings.py --include-lean\n   later: stage checks named connections; change covers full regression; release checks the candidate\n== heading_refs\nDesign heading references: 6085 checked, 0 invalid\nselected checks passed\n",
+      "stderr": ""
+    },
+    {
+      "label": "document-diff-scope-after",
+      "stdout": "docs/design/02-impl/02-05-typechecker.md\ndocs/ja/design/02-impl/02-05-typechecker.md\n",
+      "stderr": ""
+    }
+  ]
+}

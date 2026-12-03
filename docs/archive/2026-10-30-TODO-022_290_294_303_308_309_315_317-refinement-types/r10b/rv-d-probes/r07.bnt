@@ -1,0 +1,10 @@
+record Box[A]
+  value: A
+  tag: Integer
+end record
+function f(b: Box[Integer{v | 0 < v}]) -> Box[Integer{v | 0 < v}]
+  return Box(..b, value: 0)
+end function
+function main() -> Unit
+  ()
+end function

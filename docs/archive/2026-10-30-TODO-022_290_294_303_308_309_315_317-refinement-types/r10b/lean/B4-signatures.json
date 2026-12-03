@@ -1,0 +1,479 @@
+{
+  "base": "617a0ede1e8aef6dcea96639d8d59eeb6a7b784f",
+  "target": "WORKTREE",
+  "mainTheorems": 10,
+  "protectedFiles": {
+    "formal/Benitoite/Release/Assumptions.lean": "e2eed4915abba8ed2ed3a2e35e2b1596b2a64234cad84b68abd5ea77da6b7bed",
+    "formal/Benitoite/Release/Refinement/MainTheorems.lean": "8417f0bafe1a88f842c57c9aa51b14c523cec86b34f2054373fb6d9e1463b8de",
+    "formal/Benitoite/Release/Refinement/MainStatements.lean": "875777b82c4d3bd789b30408a7e53440c1127c4c3b1bb3514f8a638673351ba8",
+    "formal/Benitoite/Release/Refinement/ConstraintAssumptions.lean": "d898283e2cf57a076f56733fdf9124ca1a03f0f82e084bbab621dcbf9b892573",
+    "formal/Benitoite/Release/Refinement/SubstitutionContracts.lean": "1a28fdc9e9255561feaec500cfc0c97332a8453cba60608b25b9eb7c04330212",
+    "formal/Benitoite/Release/Refinement/StandardModelApplication.lean": "3f2eea5b5fe29024b46fe86b66f357f365334805246a31d52f381ba26ed702c1",
+    "formal/Benitoite/Release/Refinement/Surface/Theorems.lean": "cc4b526aeb3a74f6c73641a5acccf46127bed2e7c4058a9ff9e1bb3bb706fa8f",
+    "formal/Benitoite/Release/Refinement/Surface/CheckProgramSound.lean": "cc3a01c381cbc1f2beaebaed199e8c6e53b32c87f4d102c37ffa81b5d62a556b",
+    "formal/Benitoite/Release/Refinement/Surface/CheckInput.lean": "6cd816e03c78c175a2259405676858e37358eeaaab71943d18a5663f3a5fadb9",
+    "formal/Benitoite/Release/Refinement/Surface/CheckFormationBase.lean": "70d3c22c1f6520708e65f99bf6abc55e622a95da399bfb98be8e310d930cc0b3",
+    "formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean": "b3b367f2147584fd9e71cfae5d8d3f10cc3aceeb4d8a9fd9c61cfc8a12abe39c",
+    "formal/Benitoite/Release/Refinement/Surface/CheckTablesBase.lean": "d02099c98a0f2ef6899a32a22146e5a672e3d2ffe8ac77962aceee4c6dad3566",
+    "formal/Benitoite/Release/Refinement/Surface/Check.lean": "bda46b28b3d6a6fd28aa2d02ce6b94e7d2ba21b1022e2f5d35d562a4689e14e8",
+    "formal/Benitoite/Release/Refinement/Surface/Rules.lean": "c1941b9ae03ed08eb3f494d3f3259d49d276b7e6c30c0f46b37d223c78638342",
+    "formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean": "db5b85419eae7253a3203cd19d75e6465286017eb722ff927bc59686c378a202",
+    "formal/Benitoite/Release/Refinement/Surface/Basic.lean": "928d4dc21a9ccf5afcaf713f60fc1244f49e0cc693597871e9c4bac296785649",
+    "formal/Benitoite/Release/Refinement/Surface/Desugar.lean": "ad2bba82431781c5cc68fa31a9eac4d431568d6952fc6591d4a5def346282ca2",
+    "formal/Benitoite/Release/Refinement/LinearSyntax.lean": "aa6baf97c4697d9e09a251307ed4bbd2be584644db31e480352224f9ab336c51",
+    "formal/Benitoite/Release/Refinement/BuiltinResponse.lean": "43afb5137c3cbb1fa29e588ee46cf16385ebd94839f1a32c173298b351163f21",
+    "formal/Benitoite/Release/Refinement/Typing.lean": "7f26fcd9df8e1de9b1b3925b4ee7061bca9fd2ada57d1fe34d46b27ea3ab16a6"
+  },
+  "unchangedStatements": 18340,
+  "privateStatements": 4355,
+  "changedStatements": [
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+      "name": "sort_rejections",
+      "occurrence": 0,
+      "old": "theorem sort_rejections : closed [] (add one one) int (retag [bool,int] binaryGood) = false ∧ opened [] (add one one) int (retag [bool,int] binaryGood) = false ∧ closed [] (neg one) int (retag [bool] negGood) = false ∧ opened [] (neg one) int (retag [bool] negGood) = false",
+      "new": "theorem sort_rejections : closed [] (add yes one) int binaryGood = false ∧ opened [] (add yes one) int binaryGood = false ∧ closed [] (neg yes) int negGood = false ∧ opened [] (neg yes) int negGood = false"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+      "name": "sort_boundary",
+      "occurrence": 0,
+      "old": "theorem sort_boundary : headReady false (retag [bool,int] binaryGood) = true ∧ closed [] one bool literal = false ∧ opened [] one bool literal = false",
+      "new": "theorem sort_boundary : headReady false binaryGood = true ∧ headReady true negGood = true ∧ fits false [int,int] binaryGood false = true ∧ fits false [int,int] binaryGood true = true ∧ fits true [int] negGood false = true ∧ fits true [int] negGood true = true ∧ closed [] yes int literal = false ∧ opened [] yes int literal = false"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+      "name": "formation_boundary",
+      "occurrence": 0,
+      "old": "theorem formation_boundary : headReady false (retag [illSorted,int] binaryGood) = true ∧ Check.annotation (input []) [] [] [] illSorted = false ∧ CheckOpen.annotation (input [.path]) [] [] [] illSorted = false ∧ rejects [] (add one one) int (retag [illSorted,int] binaryGood) = true",
+      "new": "theorem formation_boundary : headReady false formationGuide = true ∧ both badCtx (.local 0) illSorted localGuide = true ∧ fitsAt badCtx false [illSorted,int] formationGuide false = true ∧ fitsAt badCtx false [illSorted,int] formationGuide true = true ∧ Check.annotation (input []) [] badCtx [] illSorted = false ∧ CheckOpen.annotation (input [.path]) [] badCtx [] illSorted = false ∧ rejects badCtx (add (.local 0) one) int formationGuide = true"
+    }
+  ],
+  "addedStatements": [
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean",
+      "name": "inferBlockExpected_operatorLegacy",
+      "statement": "theorem inferBlockExpected_operatorLegacy (q : Check.Input) (certs : Certificates) (rows : List Bool) (Δ : BuilderCtx) (C : TypeCtx) (Γ : Ctx) (Φ : List Pred) (R : Option Ty) (p : Position) (path : List Nat) (body : Block) (target : Ty) (allowed : Eff) (legacy : Synth) (hm : certs.bindingMode = .related) (hl : inferBlockExpected q {certs with operatorRelations := false} rows Δ C Γ Φ R p path body target allowed = .ok legacy) (hc : Check.checkBlockAt q rows Δ C Γ Φ R p path body target allowed (CheckFinite.guide q.formation.atoms legacy.guide) = true) : ∃ s, inferBlockExpected q certs rows Δ C Γ Φ R p path body target allowed = .ok s ∧ Check.checkBlockAt q rows Δ C Γ Φ R p path body target allowed (CheckFinite.guide q.formation.atoms s.guide) = true"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean",
+      "name": "inferBlockExpected_operatorLegacy",
+      "statement": "theorem inferBlockExpected_operatorLegacy (q : Check.Input) (certs : Certificates) (rows : List Bool) (Δ : BuilderCtx) (C : TypeCtx) (Γ : Ctx) (Φ : List Pred) (R : Option Ty) (p : Position) (path : List Nat) (body : Block) (target : Ty) (allowed : Eff) (legacy : Synth) (hm : certs.bindingMode = .related) (hl : inferBlockExpected q {certs with operatorRelations := false} rows Δ C Γ Φ R p path body target allowed = .ok legacy) (hc : CheckOpen.checkBlockAt q rows Δ C Γ Φ R p path body target allowed (CheckFinite.guide q.formation.atoms legacy.guide) = true) : ∃ s, inferBlockExpected q certs rows Δ C Γ Φ R p path body target allowed = .ok s ∧ CheckOpen.checkBlockAt q rows Δ C Γ Φ R p path body target allowed (CheckFinite.guide q.formation.atoms s.guide) = true"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "add_lookup",
+      "statement": "private theorem add_lookup : completed.sig \"%Integer.add.refined\" = some (Entry.add .integer64).signature"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "sub_lookup",
+      "statement": "private theorem sub_lookup : completed.sig \"%Integer.subtract.refined\" = some (Entry.subtract .integer64).signature"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "neg_lookup",
+      "statement": "private theorem neg_lookup : completed.sig \"%Integer.negate.refined\" = some (Entry.negate .integer64).signature"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "input_sound",
+      "statement": "theorem input_sound : input.Sound"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "inferred_types",
+      "statement": "theorem inferred_types : inferredAs (add one two) addResult = true ∧ inferredAs (sub two one) subResult = true ∧ inferredAs (neg one) negResult = true ∧ (Check.checkExpr input [] [] [] none .other [] (add yes one)).toBool = false ∧ (Check.checkExpr input [] [] [] none .other [] (sub one yes)).toBool = false ∧ (Check.checkExpr input [] [] [] none .other [] (neg yes)).toBool = false"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "open_operators",
+      "statement": "theorem open_operators : opened (add one two) addResult = true ∧ opened (sub two one) subResult = true ∧ opened (neg one) negResult = true ∧ opened (add yes one) int = false ∧ opened (sub one yes) int = false ∧ opened (neg yes) int = false"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "programs",
+      "statement": "theorem programs : accepted (add one two) addResult = true ∧ accepted (sub two one) subResult = true ∧ accepted (neg one) negResult = true ∧ accepted (add yes one) int = false ∧ accepted (sub one yes) int = false ∧ accepted (neg yes) int = false"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "generated_boundary",
+      "statement": "theorem generated_boundary : generated (add one two) false = true ∧ generated (add one two) true = false ∧ generated (sub two one) false = true ∧ generated (sub two one) true = false ∧ generated (neg one) false = true ∧ generated (neg one) true = false ∧ openGenerated (add one two) addResult false = true ∧ openGenerated (add one two) addResult true = false ∧ openGenerated (sub two one) subResult false = true ∧ openGenerated (sub two one) subResult true = false ∧ openGenerated (neg one) negResult false = true ∧ openGenerated (neg one) negResult true = false"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "nonvalues",
+      "statement": "theorem nonvalues : inferredAs (add (neg one) two) int = true ∧ inferredAs (sub two (neg one)) int = true ∧ inferredAs (neg (add one two)) int = true ∧ opened (add (neg one) two) int = true ∧ opened (neg (sub two one)) int = true ∧ accepted (add (neg one) two) int = true ∧ accepted (neg (sub two one)) int = true"
+    }
+  ],
+  "holes": [],
+  "newAxioms": [],
+  "definitions": {
+    "changed": [
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean",
+        "kind": "def",
+        "name": "inferBlock",
+        "occurrence": 0,
+        "old_sha256": "ede9a9c94c1a3e09fafda0f46a6b3d28eb3faad13544fc0d3359231ff35717cb",
+        "new_sha256": "85f8c7037105d61bae1b505635de493b6584a7854e97ff0c7b4ca1e955f975d0",
+        "diff": "--- base/formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean\n+++ target/formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean\n@@ -1,8 +1,7 @@\n def inferBlock (q : Check.Input) (certs : Certificates) (rows : List Bool)\n     (Δ : BuilderCtx) (C : TypeCtx) (Γ : Ctx) (Φ : List Pred) (R : Option Ty) (p : Position)\n     (path : List Nat) (body : Block) : CheckInfer.Result Synth :=\n-  let preferred := inferBlockFuel (4 * blockNodes body + 4) q certs rows Δ C Γ Φ R p path body\n-  if certs.bindingMode == .ordinary then preferred\n-  else CheckOuterValues.preferClosing (fun s => Check.checkBlockAt q rows Δ C Γ Φ R p path body (CheckFinite.ty q.formation.atoms s.type) (CheckFinite.eff q.formation.atoms s.effect) (CheckFinite.guide q.formation.atoms s.guide)) preferred\n-    (fun _ => inferBlockFuel (4 * blockNodes body + 4) q {certs with closeValues := false} rows Δ C Γ Φ R p path body)\n-    (fun _ => inferBlockFuel (4 * blockNodes body + 4) q {certs with bindingMode := .ordinary} rows Δ C Γ Φ R p path body)+  let preferred := inferBlockCandidates q certs rows Δ C Γ Φ R p path body\n+  if certs.bindingMode == .ordinary || !certs.operatorRelations then preferred\n+  else CheckValueBinding.preferChecked (fun s => Check.checkBlockAt q rows Δ C Γ Φ R p path body (CheckFinite.ty q.formation.atoms s.type) (CheckFinite.eff q.formation.atoms s.effect) (CheckFinite.guide q.formation.atoms s.guide)) preferred\n+    (fun _ => inferBlockCandidates q {certs with operatorRelations := false} rows Δ C Γ Φ R p path body)"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean",
+        "kind": "def",
+        "name": "inferBlockExpected",
+        "occurrence": 0,
+        "old_sha256": "8f689e907966530d59f746d86fd4bfa35c6c23e9d4af02da48d2fbd78b4b50f9",
+        "new_sha256": "64440c6ee074cf62a690a79712dcbdc825252b51d9d317d863e6136954ec8da2",
+        "diff": "--- base/formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean\n+++ target/formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean\n@@ -1,8 +1,7 @@\n def inferBlockExpected (q : Check.Input) (certs : Certificates) (rows : List Bool)\n     (Δ : BuilderCtx) (C : TypeCtx) (Γ : Ctx) (Φ : List Pred) (R : Option Ty) (p : Position)\n     (path : List Nat) (body : Block) (target : Ty) (allowed : Eff) : CheckInfer.Result Synth :=\n-  let preferred := inferBlockExpectedFuel (4 * blockNodes body + 4) q certs rows Δ C Γ Φ R p path body target allowed\n-  if certs.bindingMode == .ordinary then preferred\n-  else CheckOuterValues.preferClosing (fun s => Check.checkBlockAt q rows Δ C Γ Φ R p path body target allowed (CheckFinite.guide q.formation.atoms s.guide)) preferred\n-    (fun _ => inferBlockExpectedFuel (4 * blockNodes body + 4) q {certs with closeValues := false} rows Δ C Γ Φ R p path body target allowed)\n-    (fun _ => inferBlockExpectedFuel (4 * blockNodes body + 4) q {certs with bindingMode := .ordinary} rows Δ C Γ Φ R p path body target allowed)+  let preferred := inferBlockExpectedCandidates q certs rows Δ C Γ Φ R p path body target allowed\n+  if certs.bindingMode == .ordinary || !certs.operatorRelations then preferred\n+  else CheckValueBinding.preferChecked (fun s => Check.checkBlockAt q rows Δ C Γ Φ R p path body target allowed (CheckFinite.guide q.formation.atoms s.guide)) preferred\n+    (fun _ => inferBlockExpectedCandidates q {certs with operatorRelations := false} rows Δ C Γ Φ R p path body target allowed)"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean",
+        "kind": "def",
+        "name": "inferExpr",
+        "occurrence": 0,
+        "old_sha256": "df30f63624aacb9d991618b218e9937cba68f38a757030980a32d8537ac3a892",
+        "new_sha256": "83e8e36d924eca853593b558ef8d981978f9c3f176c761ee8105fae943e8ce97",
+        "diff": "--- base/formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean\n+++ target/formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean\n@@ -1,8 +1,7 @@\n def inferExpr (q : Check.Input) (certs : Certificates) (rows : List Bool)\n     (Δ : BuilderCtx) (C : TypeCtx) (Γ : Ctx) (Φ : List Pred) (R : Option Ty) (p : Position)\n     (path : List Nat) (e : Expr) : CheckInfer.Result Synth :=\n-  let preferred := inferExprFuel (4 * exprNodes e + 4) q certs rows Δ C Γ Φ R p path e\n-  if certs.bindingMode == .ordinary then preferred\n-  else CheckOuterValues.preferClosing (fun s => Check.checkExprAt q rows Δ C Γ Φ R p path e (CheckFinite.ty q.formation.atoms s.type) (CheckFinite.eff q.formation.atoms s.effect) (CheckFinite.guide q.formation.atoms s.guide)) preferred\n-    (fun _ => inferExprFuel (4 * exprNodes e + 4) q {certs with closeValues := false} rows Δ C Γ Φ R p path e)\n-    (fun _ => inferExprFuel (4 * exprNodes e + 4) q {certs with bindingMode := .ordinary} rows Δ C Γ Φ R p path e)+  let preferred := inferExprCandidates q certs rows Δ C Γ Φ R p path e\n+  if certs.bindingMode == .ordinary || !certs.operatorRelations then preferred\n+  else CheckValueBinding.preferChecked (fun s => Check.checkExprAt q rows Δ C Γ Φ R p path e (CheckFinite.ty q.formation.atoms s.type) (CheckFinite.eff q.formation.atoms s.effect) (CheckFinite.guide q.formation.atoms s.guide)) preferred\n+    (fun _ => inferExprCandidates q {certs with operatorRelations := false} rows Δ C Γ Φ R p path e)"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean",
+        "kind": "def",
+        "name": "inferExprFuel",
+        "occurrence": 0,
+        "old_sha256": "2ef09e760ceee8b982bf3720df79e02df0f8af19126d6680ebca38dd9c8e9e27",
+        "new_sha256": "0cf7e688e101ce77d5cacbd0ea865dbaa3ee17196cf0cd9fcff97f643fb00251",
+        "diff": "--- base/formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean\n+++ target/formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean\n@@ -124,25 +124,55 @@\n               let (result,resultCert) := closeCallResult q certs env facts path k (.dependentFn t :: ss.types) (none :: ss.terms) r; let ef := effectUnion q sf.effect (effectUnion q ss.effect (outerEffect k ec))\n               let gf := (coerceExpr q certs Γ Φ (child path 0) f sf (.dependentFn t) ef).guide\n               pure {node result ef .E_Call {types := [r], typeLists := [ss.types], effects := [ec], signatures := [t], arguments := [gs], subtypes := [resultCert]} [gf, ss.build ef] with exprAs := some fun target allowed => .node .E_Call {types := [r], typeLists := [ss.types], effects := [ec], signatures := [t], arguments := [gs], subtypes := [inferLe q certs env facts path 0 r (target.shiftV k 0)]} [(coerceExpr q certs Γ Φ (child path 0) f sf (.dependentFn t) allowed).guide, ss.build allowed]}\n-      | .binary op t lhs rhs => do\n-          let (b, ts) ← need path \"operator has no primitive\" (q.opPrim (.binary op) t)\n-          let (sg, _, hg) ← headInfo q rows C Γ path (.primName b ts [] [])\n-          let sl ← inferExprFuel fuel q certs rows Δ C Γ Φ R .other (child path 0) lhs\n-          let sr ← inferExprFuel fuel q certs rows Δ C Γ Φ R .other (child path 1) rhs\n-          let env := bindParams Γ [t,t]; let facts := liftMany 2 Φ\n-          let (r, ec, gs) ← valTelInfo q certs C Γ 2 env facts path [.var 1, .var 0] (Tel.shiftV 2 0 sg)\n-          let result := outerType 2 r; let ef := effectUnion q sl.effect (effectUnion q sr.effect (outerEffect 2 ec))\n-          pure {node result ef .E_Binary {types := [r], effects := [ec], arguments := [gs], heads := [hg], subtypes := [inferLe q certs env facts path 0 r (result.shiftV 2 0)]}\n-            [(coerceExpr q certs Γ Φ (child path 0) lhs sl t ef).guide, (coerceExpr q certs Γ Φ (child path 1) rhs sr t ef).guide] with exprAs := some fun target allowed => Guide.node .E_Binary {types := [r], effects := [ec], arguments := [gs], heads := [hg], subtypes := [inferLe q certs env facts path 0 r (target.shiftV 2 0)]} [(coerceExpr q certs Γ Φ (child path 0) lhs sl t allowed).guide, (coerceExpr q certs Γ Φ (child path 1) rhs sr t allowed).guide]}\n-      | .neg t e => do\n-          let (b, ts) ← need path \"operator has no primitive\" (q.opPrim .neg t)\n-          let (sg, _, hg) ← headInfo q rows C Γ path (.primName b ts [] [])\n-          let se ← inferExprFuel fuel q certs rows Δ C Γ Φ R .other (child path 0) e\n-          let env := bindParams Γ [t]; let facts := liftMany 1 Φ\n-          let (r, ec, gs) ← valTelInfo q certs C Γ 1 env facts path [.var 0] (Tel.shiftV 1 0 sg)\n-          let ef := effectUnion q se.effect (outerEffect 1 ec)\n-          pure (node t ef .E_Neg {types := [r], effects := [ec], arguments := [gs], heads := [hg], subtypes := [inferLe q certs env facts path 0 r (t.shiftV 1 0)]}\n-            [(coerceExpr q certs Γ Φ (child path 0) e se t ef).guide])\n+      | .binary op t lhs rhs =>\n+          if certs.bindingMode == .ordinary || !certs.operatorRelations then do\n+            let (b, ts) ← need path \"operator has no primitive\" (q.opPrim (.binary op) t)\n+            let (sg, _, hg) ← headInfo q rows C Γ path (.primName b ts [] [])\n+            let sl ← inferExprFuel fuel q certs rows Δ C Γ Φ R .other (child path 0) lhs\n+            let sr ← inferExprFuel fuel q certs rows Δ C Γ Φ R .other (child path 1) rhs\n+            let env := bindParams Γ [t,t]; let facts := liftMany 2 Φ\n+            let (r, ec, gs) ← valTelInfo q certs C Γ 2 env facts path [.var 1, .var 0] (Tel.shiftV 2 0 sg)\n+            let result := outerType 2 r; let ef := effectUnion q sl.effect (effectUnion q sr.effect (outerEffect 2 ec))\n+            pure {node result ef .E_Binary {types := [r], effects := [ec], arguments := [gs], heads := [hg], subtypes := [inferLe q certs env facts path 0 r (result.shiftV 2 0)]}\n+              [(coerceExpr q certs Γ Φ (child path 0) lhs sl t ef).guide, (coerceExpr q certs Γ Φ (child path 1) rhs sr t ef).guide] with exprAs := some fun target allowed => Guide.node .E_Binary {types := [r], effects := [ec], arguments := [gs], heads := [hg], subtypes := [inferLe q certs env facts path 0 r (target.shiftV 2 0)]} [(coerceExpr q certs Γ Φ (child path 0) lhs sl t allowed).guide, (coerceExpr q certs Γ Φ (child path 1) rhs sr t allowed).guide]}\n+          else do\n+            let (b, ts) ← need path \"operator has no primitive\" (q.opPrim (.binary op) t)\n+            let (sg, _, hg) ← headInfo q rows C Γ path (.primName b ts [] [])\n+            let sl ← inferExprFuel fuel q certs rows Δ C Γ Φ R .other (child path 0) lhs\n+            let sr ← inferExprFuel fuel q certs rows Δ C Γ Φ R .other (child path 1) rhs\n+            let (sl, left) := bindValue .related q certs Γ Φ (child path 0) lhs sl\n+            let (sr, right) := bindValue .related q certs Γ Φ (child path 1) rhs sr\n+            let types := [sl.type,sr.type]\n+            let env := bindParams Γ types; let facts := liftMany 2 Φ\n+            let (r, ec, gs) ← valTelInfo q certs C Γ 2 env facts path [.var 1,.var 0] (Tel.shiftV 2 0 sg)\n+            let terms := if left.isSome && right.isSome then [left,right] else [none,none]\n+            let (result,resultCert) := closeCallResult q certs env facts path 2 types terms r\n+            let ef := effectUnion q sl.effect (effectUnion q sr.effect (outerEffect 2 ec))\n+            let base := node result ef .E_Binary {types := [r],typeLists := [types],effects := [ec],arguments := [gs],heads := [hg],subtypes := [resultCert]} [(coerceExpr q certs Γ Φ (child path 0) lhs sl sl.type ef).guide,(coerceExpr q certs Γ Φ (child path 1) rhs sr sr.type ef).guide]\n+            pure {base with exprAs := some fun target allowed => Guide.node .E_Binary {types := [r],typeLists := [types],effects := [ec],arguments := [gs],heads := [hg],subtypes := [inferLe q certs env facts path 0 r (target.shiftV 2 0)]} [(coerceExpr q certs Γ Φ (child path 0) lhs sl sl.type allowed).guide,(coerceExpr q certs Γ Φ (child path 1) rhs sr sr.type allowed).guide]}\n+      | .neg t e =>\n+          if certs.bindingMode == .ordinary || !certs.operatorRelations then do\n+\n+            let (b, ts) ← need path \"operator has no primitive\" (q.opPrim .neg t)\n+            let (sg, _, hg) ← headInfo q rows C Γ path (.primName b ts [] [])\n+            let se ← inferExprFuel fuel q certs rows Δ C Γ Φ R .other (child path 0) e\n+            let env := bindParams Γ [t]; let facts := liftMany 1 Φ\n+            let (r, ec, gs) ← valTelInfo q certs C Γ 1 env facts path [.var 0] (Tel.shiftV 1 0 sg)\n+            let ef := effectUnion q se.effect (outerEffect 1 ec)\n+            pure (node t ef .E_Neg {types := [r], effects := [ec], arguments := [gs], heads := [hg], subtypes := [inferLe q certs env facts path 0 r (t.shiftV 1 0)]}\n+              [(coerceExpr q certs Γ Φ (child path 0) e se t ef).guide])\n+          else do\n+            let (b, ts) ← need path \"operator has no primitive\" (q.opPrim .neg t)\n+            let (sg, _, hg) ← headInfo q rows C Γ path (.primName b ts [] [])\n+            let se ← inferExprFuel fuel q certs rows Δ C Γ Φ R .other (child path 0) e\n+            let (se,term) := bindValue .related q certs Γ Φ (child path 0) e se\n+            let types := [se.type]\n+            let env := bindParams Γ types; let facts := liftMany 1 Φ\n+            let (r, ec, gs) ← valTelInfo q certs C Γ 1 env facts path [.var 0] (Tel.shiftV 1 0 sg)\n+            let (result,resultCert) := closeCallResult q certs env facts path 1 types [term] r\n+            let ef := effectUnion q se.effect (outerEffect 1 ec)\n+            let base := node result ef .E_Neg {types := [r],typeLists := [types],effects := [ec],arguments := [gs],heads := [hg],subtypes := [resultCert]} [(coerceExpr q certs Γ Φ (child path 0) e se se.type ef).guide]\n+            pure {base with exprAs := some fun target allowed => Guide.node .E_Neg {types := [r],typeLists := [types],effects := [ec],arguments := [gs],heads := [hg],subtypes := [inferLe q certs env facts path 0 r (target.shiftV 1 0)]} [(coerceExpr q certs Γ Φ (child path 0) e se se.type allowed).guide]}\n       | .not e => do\n           let se ← inferExprFuel fuel q certs rows Δ C Γ Φ R .other (child path 0) e\n           pure (node (.base .boolean) se.effect .E_Not (boolHints q certs Γ Φ path se.type []) [se.guide])\n"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/CheckInferCertificates.lean",
+        "kind": "structure",
+        "name": "Certificates",
+        "occurrence": 0,
+        "old_sha256": "a2686c61c94e1c43f96acf189c62e54c046a15e7a5df966c09715154492ced08",
+        "new_sha256": "ca1bdfcde5d5230d4d598afd77576d2fd7ee9cd935befeddc9cbce7ac1b03f7d",
+        "diff": "--- base/formal/Benitoite/Release/Refinement/Surface/CheckInferCertificates.lean\n+++ target/formal/Benitoite/Release/Refinement/Surface/CheckInferCertificates.lean\n@@ -3,4 +3,6 @@\n                                            \n   bindingMode : CheckValueBinding.BindingMode := .related\n                                        \n-  closeValues : Bool := true+  closeValues : Bool := true\n+                                           \n+  operatorRelations : Bool := true"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean",
+        "kind": "def",
+        "name": "inferBlockExpected",
+        "occurrence": 0,
+        "old_sha256": "a6bb34802e5152170e4ebe65d7a44a77d6f6098902b4804d5a80b7ec89d4168d",
+        "new_sha256": "893b554bd7181e8037728d2d406feaeab7ea2bbb473a8f66f7d871af56c27583",
+        "diff": "--- base/formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean\n+++ target/formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean\n@@ -1,8 +1,7 @@\n def inferBlockExpected (q : Check.Input) (certs : Certificates) (rows : List Bool)\n     (Δ : BuilderCtx) (C : TypeCtx) (Γ : Ctx) (Φ : List Pred) (R : Option Ty) (p : Position)\n     (path : List Nat) (body : Block) (target : Ty) (allowed : Eff) : CheckInfer.Result Synth :=\n-  let preferred := inferBlockExpectedFuel (4 * blockNodes body + 4) q certs rows Δ C Γ Φ R p path body target allowed\n-  if certs.bindingMode == .ordinary then preferred\n-  else CheckOuterValues.preferClosing (fun s => CheckOpen.checkBlockAt q rows Δ C Γ Φ R p path body target allowed (CheckFinite.guide q.formation.atoms s.guide)) preferred\n-    (fun _ => inferBlockExpectedFuel (4 * blockNodes body + 4) q {certs with closeValues := false} rows Δ C Γ Φ R p path body target allowed)\n-    (fun _ => inferBlockExpectedFuel (4 * blockNodes body + 4) q {certs with bindingMode := .ordinary} rows Δ C Γ Φ R p path body target allowed)+  let preferred := inferBlockExpectedCandidates q certs rows Δ C Γ Φ R p path body target allowed\n+  if certs.bindingMode == .ordinary || !certs.operatorRelations then preferred\n+  else CheckValueBinding.preferChecked (fun s => CheckOpen.checkBlockAt q rows Δ C Γ Φ R p path body target allowed (CheckFinite.guide q.formation.atoms s.guide)) preferred\n+    (fun _ => inferBlockExpectedCandidates q {certs with operatorRelations := false} rows Δ C Γ Φ R p path body target allowed)"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean",
+        "kind": "def",
+        "name": "inferExprFuel",
+        "occurrence": 0,
+        "old_sha256": "2ef09e760ceee8b982bf3720df79e02df0f8af19126d6680ebca38dd9c8e9e27",
+        "new_sha256": "0cf7e688e101ce77d5cacbd0ea865dbaa3ee17196cf0cd9fcff97f643fb00251",
+        "diff": "--- base/formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean\n+++ target/formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean\n@@ -124,25 +124,55 @@\n               let (result,resultCert) := closeCallResult q certs env facts path k (.dependentFn t :: ss.types) (none :: ss.terms) r; let ef := effectUnion q sf.effect (effectUnion q ss.effect (outerEffect k ec))\n               let gf := (coerceExpr q certs Γ Φ (child path 0) f sf (.dependentFn t) ef).guide\n               pure {node result ef .E_Call {types := [r], typeLists := [ss.types], effects := [ec], signatures := [t], arguments := [gs], subtypes := [resultCert]} [gf, ss.build ef] with exprAs := some fun target allowed => .node .E_Call {types := [r], typeLists := [ss.types], effects := [ec], signatures := [t], arguments := [gs], subtypes := [inferLe q certs env facts path 0 r (target.shiftV k 0)]} [(coerceExpr q certs Γ Φ (child path 0) f sf (.dependentFn t) allowed).guide, ss.build allowed]}\n-      | .binary op t lhs rhs => do\n-          let (b, ts) ← need path \"operator has no primitive\" (q.opPrim (.binary op) t)\n-          let (sg, _, hg) ← headInfo q rows C Γ path (.primName b ts [] [])\n-          let sl ← inferExprFuel fuel q certs rows Δ C Γ Φ R .other (child path 0) lhs\n-          let sr ← inferExprFuel fuel q certs rows Δ C Γ Φ R .other (child path 1) rhs\n-          let env := bindParams Γ [t,t]; let facts := liftMany 2 Φ\n-          let (r, ec, gs) ← valTelInfo q certs C Γ 2 env facts path [.var 1, .var 0] (Tel.shiftV 2 0 sg)\n-          let result := outerType 2 r; let ef := effectUnion q sl.effect (effectUnion q sr.effect (outerEffect 2 ec))\n-          pure {node result ef .E_Binary {types := [r], effects := [ec], arguments := [gs], heads := [hg], subtypes := [inferLe q certs env facts path 0 r (result.shiftV 2 0)]}\n-            [(coerceExpr q certs Γ Φ (child path 0) lhs sl t ef).guide, (coerceExpr q certs Γ Φ (child path 1) rhs sr t ef).guide] with exprAs := some fun target allowed => Guide.node .E_Binary {types := [r], effects := [ec], arguments := [gs], heads := [hg], subtypes := [inferLe q certs env facts path 0 r (target.shiftV 2 0)]} [(coerceExpr q certs Γ Φ (child path 0) lhs sl t allowed).guide, (coerceExpr q certs Γ Φ (child path 1) rhs sr t allowed).guide]}\n-      | .neg t e => do\n-          let (b, ts) ← need path \"operator has no primitive\" (q.opPrim .neg t)\n-          let (sg, _, hg) ← headInfo q rows C Γ path (.primName b ts [] [])\n-          let se ← inferExprFuel fuel q certs rows Δ C Γ Φ R .other (child path 0) e\n-          let env := bindParams Γ [t]; let facts := liftMany 1 Φ\n-          let (r, ec, gs) ← valTelInfo q certs C Γ 1 env facts path [.var 0] (Tel.shiftV 1 0 sg)\n-          let ef := effectUnion q se.effect (outerEffect 1 ec)\n-          pure (node t ef .E_Neg {types := [r], effects := [ec], arguments := [gs], heads := [hg], subtypes := [inferLe q certs env facts path 0 r (t.shiftV 1 0)]}\n-            [(coerceExpr q certs Γ Φ (child path 0) e se t ef).guide])\n+      | .binary op t lhs rhs =>\n+          if certs.bindingMode == .ordinary || !certs.operatorRelations then do\n+            let (b, ts) ← need path \"operator has no primitive\" (q.opPrim (.binary op) t)\n+            let (sg, _, hg) ← headInfo q rows C Γ path (.primName b ts [] [])\n+            let sl ← inferExprFuel fuel q certs rows Δ C Γ Φ R .other (child path 0) lhs\n+            let sr ← inferExprFuel fuel q certs rows Δ C Γ Φ R .other (child path 1) rhs\n+            let env := bindParams Γ [t,t]; let facts := liftMany 2 Φ\n+            let (r, ec, gs) ← valTelInfo q certs C Γ 2 env facts path [.var 1, .var 0] (Tel.shiftV 2 0 sg)\n+            let result := outerType 2 r; let ef := effectUnion q sl.effect (effectUnion q sr.effect (outerEffect 2 ec))\n+            pure {node result ef .E_Binary {types := [r], effects := [ec], arguments := [gs], heads := [hg], subtypes := [inferLe q certs env facts path 0 r (result.shiftV 2 0)]}\n+              [(coerceExpr q certs Γ Φ (child path 0) lhs sl t ef).guide, (coerceExpr q certs Γ Φ (child path 1) rhs sr t ef).guide] with exprAs := some fun target allowed => Guide.node .E_Binary {types := [r], effects := [ec], arguments := [gs], heads := [hg], subtypes := [inferLe q certs env facts path 0 r (target.shiftV 2 0)]} [(coerceExpr q certs Γ Φ (child path 0) lhs sl t allowed).guide, (coerceExpr q certs Γ Φ (child path 1) rhs sr t allowed).guide]}\n+          else do\n+            let (b, ts) ← need path \"operator has no primitive\" (q.opPrim (.binary op) t)\n+            let (sg, _, hg) ← headInfo q rows C Γ path (.primName b ts [] [])\n+            let sl ← inferExprFuel fuel q certs rows Δ C Γ Φ R .other (child path 0) lhs\n+            let sr ← inferExprFuel fuel q certs rows Δ C Γ Φ R .other (child path 1) rhs\n+            let (sl, left) := bindValue .related q certs Γ Φ (child path 0) lhs sl\n+            let (sr, right) := bindValue .related q certs Γ Φ (child path 1) rhs sr\n+            let types := [sl.type,sr.type]\n+            let env := bindParams Γ types; let facts := liftMany 2 Φ\n+            let (r, ec, gs) ← valTelInfo q certs C Γ 2 env facts path [.var 1,.var 0] (Tel.shiftV 2 0 sg)\n+            let terms := if left.isSome && right.isSome then [left,right] else [none,none]\n+            let (result,resultCert) := closeCallResult q certs env facts path 2 types terms r\n+            let ef := effectUnion q sl.effect (effectUnion q sr.effect (outerEffect 2 ec))\n+            let base := node result ef .E_Binary {types := [r],typeLists := [types],effects := [ec],arguments := [gs],heads := [hg],subtypes := [resultCert]} [(coerceExpr q certs Γ Φ (child path 0) lhs sl sl.type ef).guide,(coerceExpr q certs Γ Φ (child path 1) rhs sr sr.type ef).guide]\n+            pure {base with exprAs := some fun target allowed => Guide.node .E_Binary {types := [r],typeLists := [types],effects := [ec],arguments := [gs],heads := [hg],subtypes := [inferLe q certs env facts path 0 r (target.shiftV 2 0)]} [(coerceExpr q certs Γ Φ (child path 0) lhs sl sl.type allowed).guide,(coerceExpr q certs Γ Φ (child path 1) rhs sr sr.type allowed).guide]}\n+      | .neg t e =>\n+          if certs.bindingMode == .ordinary || !certs.operatorRelations then do\n+\n+            let (b, ts) ← need path \"operator has no primitive\" (q.opPrim .neg t)\n+            let (sg, _, hg) ← headInfo q rows C Γ path (.primName b ts [] [])\n+            let se ← inferExprFuel fuel q certs rows Δ C Γ Φ R .other (child path 0) e\n+            let env := bindParams Γ [t]; let facts := liftMany 1 Φ\n+            let (r, ec, gs) ← valTelInfo q certs C Γ 1 env facts path [.var 0] (Tel.shiftV 1 0 sg)\n+            let ef := effectUnion q se.effect (outerEffect 1 ec)\n+            pure (node t ef .E_Neg {types := [r], effects := [ec], arguments := [gs], heads := [hg], subtypes := [inferLe q certs env facts path 0 r (t.shiftV 1 0)]}\n+              [(coerceExpr q certs Γ Φ (child path 0) e se t ef).guide])\n+          else do\n+            let (b, ts) ← need path \"operator has no primitive\" (q.opPrim .neg t)\n+            let (sg, _, hg) ← headInfo q rows C Γ path (.primName b ts [] [])\n+            let se ← inferExprFuel fuel q certs rows Δ C Γ Φ R .other (child path 0) e\n+            let (se,term) := bindValue .related q certs Γ Φ (child path 0) e se\n+            let types := [se.type]\n+            let env := bindParams Γ types; let facts := liftMany 1 Φ\n+            let (r, ec, gs) ← valTelInfo q certs C Γ 1 env facts path [.var 0] (Tel.shiftV 1 0 sg)\n+            let (result,resultCert) := closeCallResult q certs env facts path 1 types [term] r\n+            let ef := effectUnion q se.effect (outerEffect 1 ec)\n+            let base := node result ef .E_Neg {types := [r],typeLists := [types],effects := [ec],arguments := [gs],heads := [hg],subtypes := [resultCert]} [(coerceExpr q certs Γ Φ (child path 0) e se se.type ef).guide]\n+            pure {base with exprAs := some fun target allowed => Guide.node .E_Neg {types := [r],typeLists := [types],effects := [ec],arguments := [gs],heads := [hg],subtypes := [inferLe q certs env facts path 0 r (target.shiftV 1 0)]} [(coerceExpr q certs Γ Φ (child path 0) e se se.type allowed).guide]}\n       | .not e => do\n           let se ← inferExprFuel fuel q certs rows Δ C Γ Φ R .other (child path 0) e\n           pure (node (.base .boolean) se.effect .E_Not (boolHints q certs Γ Φ path se.type []) [se.guide])\n"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "fits",
+        "occurrence": 0,
+        "old_sha256": "d117c2c7cd75af25d722a23da70d2068863570daa06be595836f47a6c2037694",
+        "new_sha256": "f9812e60c1df973cbd49ca8042d21cc4e42cea9ca03dd02fee63b26f54137d1d",
+        "diff": "--- base/formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean\n+++ target/formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean\n@@ -1,14 +1 @@\n-private def fits (unary : Bool) (types : List Ty) (g : Guide) (opened : Bool) : Bool :=\n-  let q := input (if opened then [.path] else [])\n-  let b := if unary then \"%Integer.negate\" else \"%Integer.add\"\n-  let h := hints (CheckFinite.guide StandardSupport.atoms g)\n-  let head := if opened then CheckOpen.head q [] [] [] [] (.primName b [] [] []) h 0\n-    else Check.head q [] [] [] [] (.primName b [] [] []) h 0\n-  match head with\n-  | none => false\n-  | some (sg,_) =>\n-    let k := if unary then 1 else 2\n-    if opened then CheckOpen.valsTel q [] [] k (bindParams [] types) [] []\n-      (boundVars k) (Tel.shiftV k 0 sg) (h.ty 0) (h.eff 0) h 0\n-    else Check.valsTel q [] [] k (bindParams [] types) [] []\n-      (boundVars k) (Tel.shiftV k 0 sg) (h.ty 0) (h.eff 0) h 0+private def fits := fitsAt []"
+      }
+    ],
+    "added": [
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean",
+        "kind": "def",
+        "name": "inferBlockCandidates",
+        "occurrence": 0,
+        "sha256": "f7647c01be34763465dfe1fc2e7b4b142ce395e1d2a8580cc790b6dfaa56d331",
+        "body": "private def inferBlockCandidates (q : Check.Input) (certs : Certificates) (rows : List Bool)\n    (Δ : BuilderCtx) (C : TypeCtx) (Γ : Ctx) (Φ : List Pred) (R : Option Ty) (p : Position)\n    (path : List Nat) (body : Block) : CheckInfer.Result Synth :=\n  let preferred := inferBlockFuel (4 * blockNodes body + 4) q certs rows Δ C Γ Φ R p path body\n  if certs.bindingMode == .ordinary then preferred\n  else CheckOuterValues.preferClosing (fun s => Check.checkBlockAt q rows Δ C Γ Φ R p path body (CheckFinite.ty q.formation.atoms s.type) (CheckFinite.eff q.formation.atoms s.effect) (CheckFinite.guide q.formation.atoms s.guide)) preferred\n    (fun _ => inferBlockFuel (4 * blockNodes body + 4) q {certs with closeValues := false} rows Δ C Γ Φ R p path body)\n    (fun _ => inferBlockFuel (4 * blockNodes body + 4) q {certs with bindingMode := .ordinary} rows Δ C Γ Φ R p path body)"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean",
+        "kind": "def",
+        "name": "inferBlockExpectedCandidates",
+        "occurrence": 0,
+        "sha256": "adbc9cda6bc1d34f106b5f32dcda919db2bd9c4b260b74c06f8f941f75718829",
+        "body": "private def inferBlockExpectedCandidates (q : Check.Input) (certs : Certificates) (rows : List Bool)\n    (Δ : BuilderCtx) (C : TypeCtx) (Γ : Ctx) (Φ : List Pred) (R : Option Ty) (p : Position)\n    (path : List Nat) (body : Block) (target : Ty) (allowed : Eff) : CheckInfer.Result Synth :=\n  let preferred := inferBlockExpectedFuel (4 * blockNodes body + 4) q certs rows Δ C Γ Φ R p path body target allowed\n  if certs.bindingMode == .ordinary then preferred\n  else CheckOuterValues.preferClosing (fun s => Check.checkBlockAt q rows Δ C Γ Φ R p path body target allowed (CheckFinite.guide q.formation.atoms s.guide)) preferred\n    (fun _ => inferBlockExpectedFuel (4 * blockNodes body + 4) q {certs with closeValues := false} rows Δ C Γ Φ R p path body target allowed)\n    (fun _ => inferBlockExpectedFuel (4 * blockNodes body + 4) q {certs with bindingMode := .ordinary} rows Δ C Γ Φ R p path body target allowed)"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean",
+        "kind": "def",
+        "name": "inferExprCandidates",
+        "occurrence": 0,
+        "sha256": "fb95b19bd8bcc6351a4b82361c6933bb303a0f6e0a187deae200a329a3ad7bd3",
+        "body": "private def inferExprCandidates (q : Check.Input) (certs : Certificates) (rows : List Bool)\n    (Δ : BuilderCtx) (C : TypeCtx) (Γ : Ctx) (Φ : List Pred) (R : Option Ty) (p : Position)\n    (path : List Nat) (e : Expr) : CheckInfer.Result Synth :=\n  let preferred := inferExprFuel (4 * exprNodes e + 4) q certs rows Δ C Γ Φ R p path e\n  if certs.bindingMode == .ordinary then preferred\n  else CheckOuterValues.preferClosing (fun s => Check.checkExprAt q rows Δ C Γ Φ R p path e (CheckFinite.ty q.formation.atoms s.type) (CheckFinite.eff q.formation.atoms s.effect) (CheckFinite.guide q.formation.atoms s.guide)) preferred\n    (fun _ => inferExprFuel (4 * exprNodes e + 4) q {certs with closeValues := false} rows Δ C Γ Φ R p path e)\n    (fun _ => inferExprFuel (4 * exprNodes e + 4) q {certs with bindingMode := .ordinary} rows Δ C Γ Φ R p path e)"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean",
+        "kind": "def",
+        "name": "inferBlockExpectedCandidates",
+        "occurrence": 0,
+        "sha256": "d91d3ecd201e5d18c3f86d7d606104d66c96959c5741badac8e3020b0c6aa462",
+        "body": "private def inferBlockExpectedCandidates (q : Check.Input) (certs : Certificates) (rows : List Bool)\n    (Δ : BuilderCtx) (C : TypeCtx) (Γ : Ctx) (Φ : List Pred) (R : Option Ty) (p : Position)\n    (path : List Nat) (body : Block) (target : Ty) (allowed : Eff) : CheckInfer.Result Synth :=\n  let preferred := inferBlockExpectedFuel (4 * blockNodes body + 4) q certs rows Δ C Γ Φ R p path body target allowed\n  if certs.bindingMode == .ordinary then preferred\n  else CheckOuterValues.preferClosing (fun s => CheckOpen.checkBlockAt q rows Δ C Γ Φ R p path body target allowed (CheckFinite.guide q.formation.atoms s.guide)) preferred\n    (fun _ => inferBlockExpectedFuel (4 * blockNodes body + 4) q {certs with closeValues := false} rows Δ C Γ Φ R p path body target allowed)\n    (fun _ => inferBlockExpectedFuel (4 * blockNodes body + 4) q {certs with bindingMode := .ordinary} rows Δ C Γ Φ R p path body target allowed)"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "badCtx",
+        "occurrence": 0,
+        "sha256": "8e8dad9c0f4f48e08cbf6b70045ccd5d8f267b086a046680916a68a182c8ba0a",
+        "body": "private def badCtx : Ctx := [some illSorted]"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "fitsAt",
+        "occurrence": 0,
+        "sha256": "c3658200537662066f24a438af64ed479f520f42d453b544505cdda461459484",
+        "body": "private def fitsAt (Γ : Ctx) (unary : Bool) (types : List Ty) (g : Guide) (opened : Bool) : Bool :=\n  let q := input (if opened then [.path] else [])\n  let b := if unary then \"%Integer.negate\" else \"%Integer.add\"\n  let h := hints (CheckFinite.guide StandardSupport.atoms g)\n  let head := if opened then CheckOpen.head q [] [] Γ [] (.primName b [] [] []) h 0\n    else Check.head q [] [] Γ [] (.primName b [] [] []) h 0\n  match head with\n  | none => false\n  | some (sg,_) =>\n    let k := if unary then 1 else 2\n    if opened then CheckOpen.valsTel q [] [] k (bindParams Γ types) [] []\n      (boundVars k) (Tel.shiftV k 0 sg) (h.ty 0) (h.eff 0) h 0\n    else Check.valsTel q [] [] k (bindParams Γ types) [] []\n      (boundVars k) (Tel.shiftV k 0 sg) (h.ty 0) (h.eff 0) h 0"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "formationGuide",
+        "occurrence": 0,
+        "sha256": "56813018a3e83f506f7bc0e9ac6bf469b401b83cc774ed7ffa324c08b6d34938",
+        "body": "private def formationGuide : Guide := guide badCtx false [illSorted,int] int [localGuide,literal]"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 0,
+        "sha256": "78e6162213f1ae61a1172f9f45132cffd0d887385a955df967f916273c0cd53e",
+        "body": "attribute [local cbv_opaque] completed StandardModel.complete"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 1,
+        "sha256": "2dc10bbd2b3189786c6a8f3791d1eacf9ea637097150ff21b3ae85d6fbe1b313",
+        "body": "attribute [local cbv_eval] add_lookup sub_lookup neg_lookup"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "accepted",
+        "occurrence": 0,
+        "sha256": "11af8ba72d572e1c260bcc464c95afabff170c95217964f843c854bca237d0c5",
+        "body": "private def accepted (body : Expr) (result : Ty) : Bool :=\n  let m := material body result\n  (CheckAccept.checkProgramAccepted (m.input input) required m.program).toBool"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "add",
+        "occurrence": 0,
+        "sha256": "96814e38ff84fead0a5511bbdc639dbfa746cd22319e6f711f222be98cd7380d",
+        "body": "private def add (x y : Expr) : Expr := .binary .add int x y"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "addResult",
+        "occurrence": 0,
+        "sha256": "d417685880b822cb28a1ee15fec845144973c70355307d0a55bea6a84cbd007a",
+        "body": "private def addResult : Ty := (Entry.add .integer64).result (.integer 1) (.integer 2)"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "completed",
+        "occurrence": 0,
+        "sha256": "523705cb402992cf6e613dafbe2e855925770e6935eea3c17fc56f0248acb955",
+        "body": "private def completed : Builtins :=\n  StandardModel.complete StandardModel.nameLists (StandardModel.dataTable []) StandardModel.ApplicationExamples.noAssumptions"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "corruptTypes",
+        "occurrence": 0,
+        "sha256": "256b6a2bb8555ffca679633f33050659c9a8b8464b344ba1cf432ccae4a5e6a4",
+        "body": "private def corruptTypes : Check.Guide → Check.Guide\n  | .node .E_Binary h gs => .node .E_Binary {h with typeLists := [[.base .boolean,int]]} gs\n  | .node .E_Neg h gs => .node .E_Neg {h with typeLists := [[.base .boolean]]} gs\n  | .node r h gs => .node r h (gs.map corruptTypes)\n  | g => g"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "declarations",
+        "occurrence": 0,
+        "sha256": "9ea71fba1948503ec8faffe37919f99bed5bdd6f707618a96c4ab628c3e50f14",
+        "body": "private def declarations : Declarations := {funs := fun _ => none,cons := fun _ => none}"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "explicitTypes",
+        "occurrence": 0,
+        "sha256": "ca1193d08dba31202fe0821c824086bc68b27b18437b8135600f5663cd1b2b01",
+        "body": "private def explicitTypes : Check.Guide → Bool\n  | .node .E_Binary h _ => match h.typeLists with | [[_,_]] => true | _ => false\n  | .node .E_Neg h _ => match h.typeLists with | [[_]] => true | _ => false\n  | .node _ _ gs => explicitTypesList gs\n  | _ => false"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "explicitTypesList",
+        "occurrence": 0,
+        "sha256": "359d425f8ebea5a0b28dd7f7648cab926437ab3d8d1daf16c68d2bd2b201ac32",
+        "body": "private def explicitTypesList : List Check.Guide → Bool\n  | [] => false\n  | g :: gs => explicitTypes g || explicitTypesList gs"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "generated",
+        "occurrence": 0,
+        "sha256": "01d0457148f63ff96c33d6cc98a6ff923b19d0824dae306f55b4760421694e84",
+        "body": "private def generated (body : Expr) (corrupt : Bool) : Bool :=\n  match CheckInfer.inferExpr input {logic := input.logicCertificates} [] [] [] [] [] none .other [] body with\n  | .error _ => false\n  | .ok s =>\n      let g := if corrupt then corruptTypes s.guide else s.guide\n      explicitTypes s.guide && Check.checkExprAt input [] [] [] [] [] none .other [] body\n        s.type s.effect (CheckFinite.guide input.formation.atoms g)"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "inferredAs",
+        "occurrence": 0,
+        "sha256": "2d5a85af9321226ca79c802ab6bad12d26eebda3c8c4f9b03ded685dfd2cafa2",
+        "body": "private def inferredAs (body : Expr) (target : Ty) : Bool :=\n  match Check.checkExpr input [] [] [] none .other [] body with\n  | .error _ => false\n  | .ok (a,e) => CheckCompare.rawTyEq input.formation.atoms a target &&\n      CheckCompare.rawEffEq input.formation.atoms e Eff.empty"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "input",
+        "occurrence": 0,
+        "sha256": "f65e2c6991bdd997920a083484d9a1d7a244264bd2e4f4838a211b3a3477fa21",
+        "body": "private def input : Check.Input := {\n  D := declarations,\n  builtinSource := .custom completed,\n  admitsDec := fun name _ ts => (dispatch name).isSome && ts.isEmpty,\n  opPrim := select,formation := {atoms := StandardSupport.atoms,ctors := fun _ => []},proofSteps := 1000 }"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "int",
+        "occurrence": 0,
+        "sha256": "0555c1164ca7d21ca9c621dc652d37dee2dbab73606c43030eb9fcd419c6d2bd",
+        "body": "private def int : Ty := .base .integer"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "material",
+        "occurrence": 0,
+        "sha256": "869995940993231259bfbc9fb3d1b6ab09bedb77919b129e268f4505b325f944",
+        "body": "private def material (body : Expr) (result : Ty) : CheckTables.Materials := {defs := [\n  (\"main\",{\n    tparams := [],neffs := 0,names := [],params := [],ret := result,\n    eff := Eff.empty,body := .last body})]}"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "neg",
+        "occurrence": 0,
+        "sha256": "db5c5cd05334f821942877ee40e5cb957a9f6e44396fee881270f867f891498b",
+        "body": "private def neg (x : Expr) : Expr := .neg int x"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "negResult",
+        "occurrence": 0,
+        "sha256": "effc6de5b54311c234420563636b875366dfd3a2a91f88d108fe41d0e143ee6a",
+        "body": "private def negResult : Ty := (Entry.negate .integer64).result (.integer 1) (.integer 0)"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "one",
+        "occurrence": 0,
+        "sha256": "ac5e54a1fb9e61cc0b27ae56d1dbc11c58119ee2ec47e6c65e5306b0314c31df",
+        "body": "private def one : Expr := .literal (.integer ⟨1,by decide⟩)"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "openGenerated",
+        "occurrence": 0,
+        "sha256": "6a2944d5f0c6441bc126af8d56fc2a51a4cfd5fd11c1a7ae8b3948e257cb552b",
+        "body": "private def openGenerated (body : Expr) (target : Ty) (corrupt : Bool) : Bool :=\n  match CheckOpenInfer.inferBlockExpected input {logic := input.logicCertificates}\n      [] [] [] [] [] none .tail [] (.last body) target Eff.empty with\n  | .error _ => false\n  | .ok s =>\n      let g := if corrupt then corruptTypes s.guide else s.guide\n      explicitTypes s.guide && CheckOpen.checkBlockAt input [] [] [] [] [] none .tail [] (.last body)\n        target Eff.empty (CheckFinite.guide input.formation.atoms g)"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "opened",
+        "occurrence": 0,
+        "sha256": "38d3b14069cb345bf9945abe8a082e736ff67b619f7abbe5518a083003d5c35d",
+        "body": "private def opened (body : Expr) (result : Ty) : Bool :=\n  match CheckOpenInfer.inferBlockExpected input {logic := input.logicCertificates}\n      [] [] [] [] [] none .tail [] (.last body) result Eff.empty with\n  | .error _ => false\n  | .ok s => CheckOpen.checkBlockAt input [] [] [] [] [] none .tail [] (.last body)\n      result Eff.empty (CheckFinite.guide [] s.guide)"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "required",
+        "occurrence": 0,
+        "sha256": "6948faff79b1f7e8935b9fbd2648494e7dda0721a79e242b58abcb2ecea4b929",
+        "body": "private def required : CheckAccept.AcceptInput := {\n  ok := \"Ok\",rules := fun _ => none,limits := ⟨⟨100,100⟩,⟨100,100⟩⟩,methodKey := fun i m => i ++ \".\" ++ m }"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "select",
+        "occurrence": 0,
+        "sha256": "075c79ed0091096fd0bf327a1ed9f21264adb2b2dd09cbbe6846c5d46d38f0ae",
+        "body": "private def select : OpPrim\n  | .binary .add, .base .integer => some (\"%Integer.add.refined\", [])\n  | .binary .sub, .base .integer => some (\"%Integer.subtract.refined\", [])\n  | .neg, .base .integer => some (\"%Integer.negate.refined\", [])\n  | _, _ => none"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "sub",
+        "occurrence": 0,
+        "sha256": "f7249477b40244d870b7bb634a7be27cafcc4ba9c9e0c68c204ca89246e006df",
+        "body": "private def sub (x y : Expr) : Expr := .binary .sub int x y"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "subResult",
+        "occurrence": 0,
+        "sha256": "b152b22fa784f9b818856c91485d4c7140dd9dc26d801c45051bb45fa297e726",
+        "body": "private def subResult : Ty := (Entry.subtract .integer64).result (.integer 2) (.integer 1)"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "two",
+        "occurrence": 0,
+        "sha256": "dcd2b2ddc0a65e5f04f8ac9e85c67b475f861aa62ffd9991045d5c0a513197ff",
+        "body": "private def two : Expr := .literal (.integer ⟨2,by decide⟩)"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "yes",
+        "occurrence": 0,
+        "sha256": "6246ed844bc85b4c7c47a6173ec318d60a918048333c7602e49c90a823bc6a0d",
+        "body": "private def yes : Expr := .literal (.boolean true)"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "open",
+        "name": "<command>",
+        "occurrence": 0,
+        "sha256": "14f4a7bd580dd32449ace89fdad5abac5d70d7e0d1ba997200302b4125d416ba",
+        "body": "open StandardOperatorPrecision"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "set_option",
+        "name": "<command>",
+        "occurrence": 0,
+        "sha256": "3b7ce36fb0d41f19d2cf1f2a0d1205e6ca4142476f8fc9ca480291a16d0474e6",
+        "body": "set_option maxHeartbeats 4000000"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "set_option",
+        "name": "<command>",
+        "occurrence": 1,
+        "sha256": "e60b1ed0beed0b52b4a7fc3bf893fe86b7e1a79a323cd0c8a07224a1ce4cafa7",
+        "body": "set_option maxRecDepth 4096\nnoncomputable section"
+      }
+    ],
+    "removed": [],
+    "unchanged": 11991
+  }
+}

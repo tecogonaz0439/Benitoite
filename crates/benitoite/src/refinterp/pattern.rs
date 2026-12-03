@@ -1,4 +1,4 @@
-//! 元の行の順に使うパターンの照合（設計書 01-05「match の意味」、02-06「パターンの拡張」）。
+//! 元の行の順に使うパターンの照合（設計書 01-05「Semantics of `match`」、02-06「Pattern extensions」）。
 //! パターンだけを構文の深さで再帰し、リストの値は平坦な並びで走査する。
 use super::value::{Value, values_equal};
 use crate::ir::core_ir::{Const, CorePat, VarId};

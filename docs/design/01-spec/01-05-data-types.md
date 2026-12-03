@@ -1,22 +1,22 @@
-# 代数的データ型とパターンマッチ
+# Algebraic data types and pattern matching
 
-## 目的と範囲
+## Purpose and scope
 
-代数的データ型の宣言と値の構築、prelude が定める代数的データ型、パターンの種類と照合の意味、`match` の網羅性と選ばれない分岐の検査を定める。
+This chapter specifies algebraic data type declarations and value construction, prelude algebraic data types, pattern kinds and matching semantics, and `match` exhaustiveness and unreachable branch checking.
 
-レコード（後述の「レコード（初回リリース版）」）、組の型（`Pair`・`Triple`）、束縛の文（`bind`・`shadow`）の左辺のパターン（後述の「必ず照合するパターン（初回リリース版）」）、パターンの拡張（ガード、選択肢、範囲、リストのパターン。後述の「パターンの拡張（初回リリース版）」）も定める。括弧のタプルは設けない。
+It also specifies records ("Records (first release)" below), tuple types (`Pair` and `Triple`), patterns on the left-hand side of binding statements (`bind` and `shadow`; "Irrefutable patterns (first release)" below), and pattern extensions (guards, alternatives, range patterns, and list patterns; "Pattern extensions (first release)" below). Parenthesized tuples are not provided.
 
-## 前提
+## Background
 
-代数的データ型の宣言、データ構成子の呼び出し、`match` とパターンの文法は[構文](01-02-syntax.md)で定める。型の等しさ、型パラメータの推論、代数的データ型の値どうしの `=` の型付けは[型システム](01-06-type-system.md)で、`match` の対象と分岐の本体を評価する順序は[評価意味論](01-08-evaluation.md)で定める。
+The syntax of algebraic data type declarations, data constructor calls, `match`, and patterns is specified in [Syntax](01-02-syntax.md). Type equality, type parameter inference, and typing of `=` on algebraic data type values are specified in [Type system](01-06-type-system.md), and evaluation order of `match` targets and branch bodies is specified in [Evaluation semantics](01-08-evaluation.md).
 
-本章で「分岐」と呼ぶのは、`match … with` の中の「`case` パターン `->` 本体」の一つ一つである。
+In this chapter, "branch" refers to each `case pattern -> body` entry inside `match ... with`.
 
-## 仕様
+## Specification
 
-### 型の宣言
+### Type declarations
 
-【方針】型の宣言（代数的データ型の宣言）は、`data 名前 … end data` と書き、型の名前、任意の型パラメータ、一つ以上のデータ構成子（以下、構成子）からなる。構成子は、名前と、0 個以上の引数の型を持つ。`type` は型の別名（[構文](01-02-syntax.md)の「型の別名（初回リリース版）」）にだけ使う。
+[Provisional] A type declaration (algebraic data type declaration) is written `data Name ... end data` and consists of a type name, optional type parameters, and one or more data constructors (hereafter "constructors"). A constructor has a name and zero or more argument types. `type` is used solely for type aliases ("Type aliases (first release)" in [Syntax](01-02-syntax.md)).
 
 ```text
 data Shape
@@ -30,41 +30,41 @@ data Tree[T]
 end data
 ```
 
-- 型の宣言は、少なくとも一つの構成子を持たなければならない。構成子のない型の宣言は誤りとする。
-- 引数を持たない構成子は、括弧を付けずに宣言する。宣言の中で空の括弧を付けた構成子（`Leaf()`）は誤りとする。
-- 同じ型の中で、二つの構成子に同じ名前を付けてはならない。別の型の構成子とは同じ名前でよい。
-- 型パラメータの名前は、同じ宣言の中で一意でなければならない。構成子の引数の型に現れる大文字の名前は、宣言の型パラメータか、トップレベルの型の名前でなければならない。
-- 型は、自分自身を構成子の引数に含めてよい（再帰型）。トップレベルの型の宣言は、宣言の順序によらず互いを参照できる（相互再帰型）。
-- 型パラメータを持つ型は、値の型を書く位置では、すべての型引数を与えなければならない（`Tree[Integer]`）。型引数の個数の誤りは型検査の誤りとする。ただし、型構成子を表す位置（型構成子を引数にとる型クラスの引数など）に限り、型引数を与えずに型の名前を書く（[型システム](01-06-type-system.md)の「高カインド型（初回リリース版）」）。
-- 型の名前に使えない名前と、名前の有効範囲は、[名前・スコープ・モジュール](01-03-names-modules.md)で定める。
+- A type declaration must have at least one constructor; a type declaration with no constructors is an error.
+- A constructor with no arguments is declared without parentheses; writing empty parentheses (`Leaf()`) in a declaration is an error.
+- Two constructors in the same type must not share a name; constructors of different types may share a name.
+- Type parameter names must be unique within the same declaration. Every uppercase name in constructor argument types must be a type parameter of the declaration or a top-level type name.
+- A type may include itself in constructor arguments (recursive type). Top-level type declarations can reference each other regardless of declaration order (mutually recursive types).
+- In value-type positions, a parameterized type must be given all its type arguments (`Tree[Integer]`); wrong type-argument arity is a type error. Only in positions expecting a type constructor (such as arguments to a type class taking a type constructor) is the type name written without type arguments ("Higher-kinded types (first release)" in [Type system](01-06-type-system.md)).
+- Disallowed type names and name scopes are specified in [Names, scope, and modules](01-03-names-modules.md).
 
-型の宣言とレコードの型パラメータは、どれも値の型を表す。型構成子を表す型パラメータ（高カインド型、higher-kinded type）は、型クラスの引数と関数の型パラメータにだけ書ける（[型システム](01-06-type-system.md)の「型クラス（初回リリース版）」）。
+All type parameters on type declarations and records denote value types. Type parameters denoting type constructors (higher-kinded types) can appear only on type class parameters and function type parameters ("Type classes (first release)" in [Type system](01-06-type-system.md)).
 
-### 拡張可能な型
+### Extensible types
 
-【決定】`data` とレコードの宣言には、引数なしの `@extensible` を付けられる。指定のない型は閉じた型である。指定した型を定義したパッケージ内では、宣言済みのすべての構成子を受けるパターンで網羅と判定できる。パッケージの外では、検査用の将来の形を追加し、ガードのない変数か `_` のパターンでその形を覆わなければならない。`Other` という名前の構成子も既知の構成子であり、将来の形を覆わない。理由: 作者が型を拡張できる使用条件を明示し、外部の照合が現在の構成子だけに依存することを防ぐためである。
+[Decision] Argumentless `@extensible` can be attached to `data` and record declarations. Types without it are closed types. Inside the package defining an `@extensible` type, patterns covering all declared constructors are judged exhaustive. Outside that package, checking adds a future shape that must be covered by an unguarded variable or `_` pattern. A constructor named `Other` is still a known constructor and does not cover the future shape. Rationale: To let authors state explicitly that a type can be extended and prevent external matches from depending solely on current constructors.
 
-パッケージの境界は `public(package)` と同じである。根のスクリプトとその利用者モジュール、標準ライブラリと Prelude、同じ依存の内部モジュールは、それぞれ同じパッケージとして扱う。公開範囲が非公開・`public`・`public(package)` のどれでも属性を付けられる。Result と Option 自体は閉じた型である。
+Package boundaries are the same as for `public(package)`: the root script and its user modules, the standard library and prelude, and internal modules of the same dependency each form one package. The attribute can be attached regardless of whether visibility is private, `public`, or `public(package)`. `Result` and `Option` themselves are closed types.
 
-この条件は、`match` と束縛のパターン、入れ子の Result・Option・リスト・レコードの欄、型の別名を展開した位置、選ばれない分岐や選択肢の判定にも適用する。全既知構成子の後の変数や `_` は、外部では将来の形を覆うので選ばれない分岐としない。一方、先行する `_` と重複する後続分岐は従来どおり拒否する。
+This requirement also applies to `match` and binding patterns, nested `Result`, `Option`, list, and record fields, expanded type aliases, and unreachable branch or alternative checking. A variable or `_` following all known constructors covers the future shape outside the defining package and is not treated as unreachable, whereas a subsequent branch duplicating a preceding `_` is still rejected.
 
-レコードの `..` は現在の欄の省略であり、将来の形を覆わない。外部でレコードのパターンだけを使った `match` は E0601、必ず照合する必要のある束縛は E0607 とする。反例は `<future constructor of TypeName>`、レコードでは `<future shape of TypeName>` と表示し、指定した型の宣言の副位置を付ける。E0601 の help はガードのない変数か `_` のパターンの追加を、E0607 の help は `match ... with` に書き換えてガードのない `case _ ->` の分岐を加えることを案内する。レコードの構築・更新・getter は宣言済みの欄の契約を保つ。属性は、外部から構成子を追加する機能や、レコードの欄の追加・変更の互換性を与えない。
+`..` in a record pattern omits current fields and does not cover the future shape. Outside the defining package, a `match` using only record patterns is E0601, and a binding requiring an irrefutable pattern is E0607. Counterexamples are displayed as `<future constructor of TypeName>`, or `<future shape of TypeName>` for records, with a secondary span at the type declaration. Help for E0601 suggests adding an unguarded variable or `_` pattern; help for E0607 suggests rewriting to `match ... with` and adding an unguarded `case _ ->` branch. Record construction, update, and getters preserve the contract of declared fields. The attribute does not allow adding constructors from outside, nor does it grant compatibility for adding or changing record fields.
 
-【決定】標準ライブラリでは `IOErrorKind`・`NetworkErrorKind`・`Json.ParseError`・`Csv.ParseError`・`Json.Codec.ConversionError` の五型に指定する。Result と Option の二択は閉じたままであり、`Result.Error(error)` のように中身全体を変数へ束縛すれば、error の型が拡張可能でも網羅性の条件を満たせる。String の失敗値と、不透明型の IOError・NetworkError にはこの指定を適用しない。理由: 構成子で分解できる専用の失敗型について、パッケージの外からの照合の条件を揃えるためである。
+[Decision] In the standard library, `@extensible` is attached to five types: `IOErrorKind`, `NetworkErrorKind`, `Json.ParseError`, `Csv.ParseError`, and `Json.Codec.ConversionError`. The two variants of `Result` and `Option` remain closed; binding the entire inner value with a variable such as `Result.Error(error)` satisfies exhaustiveness even when `error`'s type is extensible. `String` errors and the opaque types `IOError` and `NetworkError` do not receive this attribute. Rationale: To unify external matching requirements across dedicated failure types decomposable by constructors.
 
-【決定】閉じた型への属性の導入は、外部の全列挙や構成子で分解する束縛を拒否しうる互換性を壊す変更である。拡張可能な data への構成子の追加は、外部のソース照合の網羅性を保つが、同じ実行結果は保証しない。既存の `Other` に分類した値を新しい構成子へ分類し直す変更も、実行結果を変えうる。構成子の削除・改名・欄の変更は、この網羅性の保証に含めない。属性を外す変更は、その後の構成子集合を固定する約束と、包括的な分岐が選ばれないと判定されうることを伴う。理由: 構成子を追加した後も照合が網羅することと、既存のコードが同じ結果を返すことを区別するためである。
+[Decision] Adding `@extensible` to a closed type is a breaking change that can reject external exhaustive enumerations or destructuring bindings. Adding a constructor to an extensible `data` type preserves external pattern-match exhaustiveness, but does not guarantee identical runtime results; reclassifying values previously placed in `Other` into a new constructor can also change runtime results. Removing or renaming constructors or changing record fields is outside this exhaustiveness guarantee. Removing the attribute commits to fixing the constructor set thereafter and can cause catch-all branches to be flagged as unreachable. Rationale: To distinguish keeping matches exhaustive after adding a constructor from guaranteeing that existing code returns the same result.
 
-### 不透明型
+### Opaque types
 
-【決定】不透明型（opaque type）は、構成子を宣言したモジュールの外へ公開しない型である。公開またはパッケージ内公開のdata・レコードには、引数なしの `@opaque` を付けて宣言する。宣言モジュール以外では、同じパッケージであっても、構成子・レコードの更新・内部表現のパターン・自動アクセサを使えない。型注釈と通常の値の受け渡しには使える。等値と鍵の型の可否は内部構造で決める（[型システム](01-06-type-system.md#等値の型)）。組み込みの `IOError` や `Regex.Pattern` なども不透明型だが、それらのうち等値を持たない型は同章で別に定める。
+[Decision] An opaque type is a type whose constructors are not exposed outside its declaring module. It is declared by attaching argumentless `@opaque` to a `public` or `public(package)` `data` or record declaration. Outside the declaring module — even within the same package — constructors, record updates, internal-representation patterns, and auto-generated accessors cannot be used, while type annotations and ordinary value passing are allowed. Equality and key-type eligibility are determined by the internal structure ([Type system](01-06-type-system.md#equality-types)). Built-in types such as `IOError` and `Regex.Pattern` are also opaque types, and those among them lacking equality are specified separately in that chapter.
 
-### 値の構築
+### Value construction
 
-【決定】位置フィールドを持つデータ構成子を関数値に束縛すると、契約名は宣言位置から `arg1`、`arg2`、… となる。直接の構築とパターンの位置指定とは区別する。レコード構成子を関数値にした場合は、宣言順のフィールド名を使う。レコードのフィールドを取り出す関数の一引数の契約名は `value` である。
+[Decision] Binding a data constructor with positional fields to a function value assigns contract names `arg1`, `arg2`, ... from declaration positions; this is distinct from positional direct construction and patterns. Converting a record constructor to a function value uses field names in declaration order. The single parameter contract name of a record field accessor function is `value`.
 
-【決定】構成子は、式の中で型名で修飾して書く。prelude の `Option` と `Result` の構成子も同じである。
+[Decision] Constructors are written qualified by their type name in expressions; this includes prelude constructors of `Option` and `Result`.
 
-【方針】引数を持つ構成子 `T.C` は、引数の型を引数にとり、型 `T` の値を返す関数として使える。引数を持たない構成子 `T.C` は、型 `T` の値そのものである。
+[Provisional] A constructor `T.C` with arguments can be used as a function taking the argument types and returning a value of type `T`. A constructor `T.C` with no arguments is itself a value of type `T`.
 
 ```text
 bind s <- Shape.Circle(1.0)
@@ -73,15 +73,15 @@ bind f <- Shape.Rect(_, 2.0)         // function(arg1: Float) -> Shape
 bind circles <- List.map(xs: radii, f: lambda(value) return Shape.Circle(value))
 ```
 
-- 引数を持つ構成子を呼び出すときは、宣言の引数の個数と同じ個数の引数を与えなければならない。足りない場合は、部分適用のプレースホルダを使う（[構文](01-02-syntax.md)）。
-- 引数を持たない構成子に括弧を付ける（`Tree.Leaf()`）と誤りとする。引数を持つ構成子を括弧なしで書くと、関数の値になる（`Shape.Circle` の型は `function(arg1: Float) -> Shape`）。
-- 型パラメータを持つ型の値の型引数は、推論する（`Tree.Leaf` の型は、使われ方から `Tree[Integer]` などに決まる）。
+- Calling a constructor with arguments must supply the exact number of arguments declared; when fewer are provided, use partial-application placeholders ([Syntax](01-02-syntax.md)).
+- Putting parentheses on a nullary constructor (`Tree.Leaf()`) is an error. Writing a constructor with arguments without parentheses yields a function value (`Shape.Circle` has type `function(arg1: Float) -> Shape`).
+- Type arguments of values of parameterized types are inferred (`Tree.Leaf` gets a type such as `Tree[Integer]` from context).
 
-代数的データ型の値は変更できない。
+Algebraic data type values are immutable.
 
-### prelude が定める型
+### Types defined by the prelude
 
-【方針】prelude は次の代数的データ型を定める。これらの構成子も、型名で修飾して書く（`Option.Some(x)`、`Result.Error(e)`）。
+[Provisional] The prelude defines the following algebraic data types; their constructors are also written qualified by type name (`Option.Some(x)`, `Result.Error(e)`):
 
 ```text
 data Option[T]
@@ -95,7 +95,7 @@ data Result[T, E]
 end data
 ```
 
-【決定】prelude は組の型 `Pair` と `Triple` を定める。4 要素以上の組は、利用者が `record` を宣言して書く。
+[Decision] The prelude defines the tuple types `Pair` and `Triple`. For tuples of 4 or more elements, users declare a `record`.
 
 ```text
 data Pair[A, B]
@@ -107,11 +107,11 @@ data Triple[A, B, C]
 end data
 ```
 
-- 構成子が一つだけで、その名前が型の名前と同じなので、構成子を修飾せずに書く（`Pair(1, "one")`、`case Pair(a, b) ->`。[名前・スコープ・モジュール](01-03-names-modules.md)）。利用者が同じ形の型（構成子が一つで、型と同名のもの）を宣言したときも同じである。
-- 要素は、`Pair.first`・`Pair.second`・`Triple.first`・`Triple.second`・`Triple.third` で取り出すか、パターンで分解する。取り出す関数は[標準ライブラリ](../03-interop/03-06-stdlib.md)で定める。
-- 要素の型がすべて等値の型なら、`Pair` と `Triple` も等値の型である（[型システム](01-06-type-system.md)の「等値の型」）。
+- Because each has a single constructor with the same name as the type, the constructor is written unqualified (`Pair(1, "one")`, `case Pair(a, b) ->`; [Names, scope, and modules](01-03-names-modules.md)). The same applies when a user declares a single-constructor type whose constructor matches the type name.
+- Elements are retrieved with `Pair.first`, `Pair.second`, `Triple.first`, `Triple.second`, `Triple.third` or destructured with patterns. Accessor functions are specified in [Standard library](../03-interop/03-06-stdlib.md).
+- If all element types are equality types, `Pair` and `Triple` are also equality types ("Equality types" in [Type system](01-06-type-system.md)).
 
-【方針】prelude は、バイト列の読み書きで使うバイト順の型 `ByteOrder` を定める（[標準ライブラリ](../03-interop/03-06-stdlib.md)）。構成子は、ほかの型と同じく修飾して書く（`ByteOrder.BigEndian`）。
+[Provisional] The prelude defines the byte-order type `ByteOrder` for byte-sequence reading and writing ([Standard library](../03-interop/03-06-stdlib.md)); its constructors are qualified like other types (`ByteOrder.BigEndian`).
 
 ```text
 data ByteOrder
@@ -120,7 +120,7 @@ data ByteOrder
 end data
 ```
 
-【方針】prelude は、`Decimal` を丸める方向を表す型 `RoundingMode` を定める（[基本型の意味論](01-04-types-basic.md)）。
+[Provisional] The prelude defines `RoundingMode` representing rounding directions for `Decimal` ([Basic types semantics](01-04-types-basic.md)):
 
 ```text
 data RoundingMode
@@ -132,34 +132,34 @@ data RoundingMode
 end data
 ```
 
-【決定】prelude の `List[T]` は、構成子を公開しない型である。`List[T]` の値は、リストリテラル（`[1, 2, 3]`、`[]`）と `List` モジュールの関数で作り、`List` モジュールの関数で調べる。`List[T]` の値は構成子のパターンで分解できない（リストのパターンは後述の「パターンの拡張（初回リリース版）」）。`List` モジュールの関数と、リストの内部の表現は[標準ライブラリ](../03-interop/03-06-stdlib.md)で定める。
+[Decision] The prelude type `List[T]` does not expose constructors. `List[T]` values are created with list literals (`[1, 2, 3]`, `[]`) and `List` module functions and inspected via `List` module functions. `List[T]` values cannot be destructured with constructor patterns (list patterns are specified in "Pattern extensions (first release)" below). `List` module functions and internal list representation are specified in [Standard library](../03-interop/03-06-stdlib.md).
 
-【方針】リストリテラルの要素の型は、[型システム](01-06-type-system.md)の規則に従う。リストリテラルの型を `List[T]` とすると、各要素の型は、`T` と等しいか、エフェクトの包含の規則によって `T` の位置に置けるものでなければならない。
+[Provisional] Element types of list literals follow [Type system](01-06-type-system.md): if a list literal has type `List[T]`, each element's type must equal `T` or be usable where `T` is expected by effect subsumption.
 
-### パターン
+### Patterns
 
-【方針】パターンは次の種類からなる。
+[Provisional] Patterns consist of the following kinds:
 
-| パターン | 例 | 照合する値 | 束縛する変数 |
+| Pattern | Examples | Matched values | Bound variables |
 |---|---|---|---|
-| ワイルドカード | `_` | すべての値 | なし |
-| 変数 | `x` | すべての値 | `x` にその値を束縛する |
-| 整数リテラル | `0`、`-1` | その整数 | なし |
-| 文字列リテラル | `"yes"` | 等しい文字列（[基本型の意味論](01-04-types-basic.md)の `=`） | なし |
-| 文字リテラル | `'a'` | そのスカラー値 | なし |
-| 真偽値 | `true`、`false` | その真偽値 | なし |
-| Unit | `()` | `()` | なし |
-| 構成子 | `Shape.Circle(r)`、`Tree.Leaf`、`Option.Some(x)`、`Option.None`、`Pair(a, b)` | その構成子で作った値のうち、各引数が対応するパターンに照合するもの | 引数のパターンが束縛する変数すべて |
+| Wildcard | `_` | All values | None |
+| Variable | `x` | All values | Binds the value to `x` |
+| Integer literal | `0`, `-1` | That integer | None |
+| String literal | `"yes"` | Equal string (`=` in [Basic types semantics](01-04-types-basic.md)) | None |
+| Character literal | `'a'` | That scalar value | None |
+| Boolean | `true`, `false` | That boolean | None |
+| Unit | `()` | `()` | None |
+| Constructor | `Shape.Circle(r)`, `Tree.Leaf`, `Option.Some(x)`, `Option.None`, `Pair(a, b)` | Values constructed by that constructor whose arguments match the corresponding subpatterns | All variables bound by argument subpatterns |
 
-- 構成子のパターンは、式と同じく型名で修飾して書く。ただし、構成子が一つだけで、その名前が型の名前と同じ型（`Pair`・`Triple` など）の構成子は修飾せずに書く（[名前・スコープ・モジュール](01-03-names-modules.md)の「修飾しない名前の解決」）。
-- 構成子のパターンは、宣言の引数の個数と同じ個数のパターンを持たなければならない。引数を持たない構成子のパターンに括弧を付けると誤りとする。
-- 一つのパターンの中で、同じ名前の変数を二度束縛してはならない（`Shape.Rect(x, x)` は誤り）。
-- パターンの型は、`match` の対象の式の型と一致しなければならない。構成子のパターンの中の各パターンの型は、構成子の引数の型と一致しなければならない。
-- 浮動小数のリテラルはパターンに書けない。
+- Constructor patterns are qualified by type name just as in expressions, except that constructors of single-constructor types sharing the type's name (`Pair`, `Triple`, and so on) are written unqualified ("Resolution of unqualified names" in [Names, scope, and modules](01-03-names-modules.md)).
+- A constructor pattern must have the same number of subpatterns as declared arguments. Writing parentheses on a nullary constructor pattern is an error.
+- The same variable name must not be bound twice in one pattern (`Shape.Rect(x, x)` is an error).
+- A pattern's type must match the `match` target's type, and each subpattern inside a constructor pattern must match the corresponding constructor argument's type.
+- Floating-point literals cannot appear in patterns.
 
-パターンの中の変数が束縛されるのは、その分岐の本体の中（ガードがあればガードの中も）だけである。分岐のパターンの変数は、外側で見えている局所の名前を隠してはならない（[名前・スコープ・モジュール](01-03-names-modules.md)の「シャドーイング」）。
+Variables in a pattern are in scope only within that branch's body (and its guard, if any). Pattern variables in a branch must not shadow visible outer local names ("Shadowing" in [Names, scope, and modules](01-03-names-modules.md)).
 
-【決定】`match` の分岐のパターンの変数に、その位置で見えるトップレベルの定数（[構文](01-02-syntax.md)の「定数（初回リリース版）」）と同じ名前を付けると誤りとする。パターンの小文字の名前は常に新しい変数を束縛し、定数と照合しない。定数と照合するつもりで書いた分岐が、すべての値に照合してしまう誤りを防ぐためである。診断は、ガードで比べる書き方を修正案として示す。
+[Decision] Naming a pattern variable in a `match` branch the same as a visible top-level constant ("Constants (first release)" in [Syntax](01-02-syntax.md)) is an error. A lowercase name in a pattern always binds a new variable rather than matching a constant; this rule prevents a branch intended to match a constant from matching every value. The diagnostic suggests comparing in a guard instead.
 
 ```text
 const maxRetries: Integer = 3
@@ -167,17 +167,17 @@ const maxRetries: Integer = 3
 function describe(count: Integer) -> String
   return match count with
     case 0 -> "none"
-    case n if n = maxRetries -> "limit"      // case maxRetries -> は誤り
+    case n if n = maxRetries -> "limit"      // case maxRetries -> is an error
     case otherCount -> "some"
   end match
 end function
 ```
 
-束縛の文の左辺、関数とラムダの引数が定数と同じ名前を束縛することは、定数を隠す束縛として許す。定数は局所の名前ではないので、束縛の文は `bind` で書く（[名前・スコープ・モジュール](01-03-names-modules.md)の「シャドーイング」）。
+Binding a name that matches a constant on the left-hand side of a binding statement or as a function or lambda parameter is allowed as hiding the constant. Because constants are not local names, binding statements use `bind` ("Shadowing" in [Names, scope, and modules](01-03-names-modules.md)).
 
-### パターンの拡張（初回リリース版）
+### Pattern extensions (first release)
 
-【決定】分岐にはガードと、コンマで並べる選択肢を書け、パターンには範囲とリストのパターンもある。構文は[構文](01-02-syntax.md)の「パターンの拡張（初回リリース版）」で定める。
+[Decision] Branches can carry guards and comma-separated alternatives, and patterns include range patterns and list patterns. Syntax is specified in "Pattern extensions (first release)" in [Syntax](01-02-syntax.md).
 
 ```text
 match command with
@@ -195,103 +195,103 @@ match score with
 end match
 ```
 
-| パターン | 例 | 照合する値 | 束縛する変数 |
+| Pattern | Examples | Matched values | Bound variables |
 |---|---|---|---|
-| 範囲 | `1..9`、`'a'..'z'` | 下端以上、上端以下の `Integer` か `Character` | なし |
-| リスト（残りなし） | `[]`、`[x, 0]` | 長さがパターンの要素の数と等しく、各要素が対応するパターンに照合するリスト | 要素のパターンが束縛する変数 |
-| リスト（残りあり） | `[first, ..rest]`、`[first, .., last]` | 長さが、`..` 以外の要素のパターンの数以上であり、前と後の要素がそれぞれ対応するパターンに照合するリスト | 要素のパターンが束縛する変数と、`..rest` の `rest`（前と後に照合しなかった部分のリスト） |
+| Range | `1..9`, `'a'..'z'` | `Integer` or `Character` from lower bound through upper bound inclusive | None |
+| List (no rest) | `[]`, `[x, 0]` | Lists whose length equals the number of pattern elements and each element matches its subpattern | Variables bound by element subpatterns |
+| List (with rest) | `[first, ..rest]`, `[first, .., last]` | Lists whose length is at least the number of non-`..` element patterns, with prefix and suffix elements matching their subpatterns | Variables bound by element subpatterns, plus `rest` in `..rest` (the list of unmatched middle elements) |
 
-【方針】パターンの拡張の規則は次のとおりである。
+[Provisional] The rules for pattern extensions are as follows:
 
-- 範囲の両端は、同じ型の `Integer` のリテラル（負の数を含む）か `Character` のリテラルでなければならない。両端とも省略できない。下端が上端より大きい範囲は誤りとする。Rust の `..=` や Swift の `..<`・`...` の形で書いたときは、`下端..上端` の形を修正案として示す。
-- リストのパターンの `..` は、一つのリストのパターンの中に一つまでである。`..` の後に名前を書くと、その部分のリストを束縛する。リストリテラルにも、同じ位置と数の規則で展開 `..e` を書け、パターンで分解できる形のリストを同じ形で組み立てられる（[構文](01-02-syntax.md)の「リストの展開（初回リリース版）」）。
-- 分岐にコンマで並べたパターン（選択肢）は、値がどれかに照合すれば、その分岐を選ぶ。選択肢は左から順に調べる。すべての選択肢は、同じ名前の変数を同じ型で束縛しなければならない。束縛する値は、照合した選択肢のものである。
-- ガード `if 条件` は、パターン（選択肢を並べたときはそのどれか）が照合した後に評価する。条件は `Boolean` 型でなければならず、エフェクトを持ってはならない。`false` なら、その分岐を選ばずに次の分岐を調べる。ガードは、分岐の中の変数を使える。ガードの中には、内側の `lambda … end lambda` の本体の中を除き、`return` と `try` を書けない。プレースホルダを含む呼び出しの呼ぶ関数と引数は、展開後のラムダの本体に入るが（[構文](01-02-syntax.md)の「部分適用のプレースホルダ」）、この例外に当たらない。外側の `handle` の節の続きを再開する `resume` も書けない（ガードの中に書いた `handle` の節で、その節の `resume` を書くのはよい。理由は[型システム](01-06-type-system.md)の `resume` の規則）。理由: プレースホルダを含む呼び出しの呼ぶ関数と引数に書いた `return` と `try` は、展開後のラムダから抜けるが、書いた人は囲む関数から抜けるつもりで書いたと読める。型が合えば、意図と違う意味のまま検査を通るので、誤りにする。同じことは明示の `lambda … end lambda` で書ける。
-- 選択肢とガードは `match` の分岐にだけ書ける。範囲とリストのパターンは、パターンを書けるどこにでも書ける。ただし、束縛の文の左辺には必ず照合するパターンだけを書ける（後述の「必ず照合するパターン（初回リリース版）」）。文字の全域を覆わない範囲のパターンと、長さを限るリストのパターン（`[x]`、`[first, ..rest]` など）は必ず照合しないので、束縛の文の左辺に書けない。すべてのリストに照合する `[..rest]` と `[..]` は書ける。
+- Both endpoints of a range must be literals of the same type — either `Integer` literals (including negative integers) or `Character` literals. Neither endpoint can be omitted. A range whose lower bound exceeds its upper bound is an error. Writing Rust `..=` or Swift `..<`/`...` produces a diagnostic suggesting `low..high`.
+- At most one `..` can appear in a list pattern. Writing a name after `..` binds that slice of the list. List literals also allow spreading `..e` under the same position and count rules so lists decomposed by patterns can be constructed in the same shape ("List spreading (first release)" in [Syntax](01-02-syntax.md)).
+- Comma-separated patterns on a branch (alternatives) select that branch if the value matches any alternative, checked from left to right. All alternatives must bind the same set of variable names with the same types; bound values come from the matching alternative.
+- A guard `if condition` is evaluated after the pattern (or one of its alternatives) matches. `condition` must have type `Boolean` and must have no effects. If `false`, the branch is not taken and checking proceeds to the next branch. Guards can use variables bound by the branch. `return` and `try` cannot appear in a guard except inside the body of an inner `lambda ... end lambda`; although the callee and arguments of a placeholder-containing call end up in the expanded lambda's body ("Placeholders for partial application" in [Syntax](01-02-syntax.md)), they do not qualify for this exception. `resume` resuming an outer `handle` clause's continuation also cannot appear (writing a `handle` inside a guard and using that clause's own `resume` is allowed; see the `resume` rules in [Type system](01-06-type-system.md)). Rationale: `return` and `try` inside the callee or arguments of a placeholder-containing call exit the expanded lambda, whereas a reader expects them to exit the enclosing function; if types matched, the unintended meaning would pass checking, so it is rejected, and the same behavior can be written with an explicit `lambda ... end lambda`.
+- Alternatives and guards can appear only in `match` branches. Range and list patterns can appear anywhere patterns are allowed, except that the left-hand side of a binding statement accepts only irrefutable patterns ("Irrefutable patterns (first release)" below). Range patterns not covering all characters and length-restricting list patterns (`[x]`, `[first, ..rest]`, and so on) are refutable and cannot appear on the left-hand side of a binding statement; `[..rest]` and `[..]`, which match all lists, can appear.
 
-### match の意味
+### Semantics of `match`
 
-【方針】`match e with case p1 -> b1 ... case pn -> bn end match` の値は次のように決まる。
+[Provisional] The value of `match e with case p1 -> b1 ... case pn -> bn end match` is determined as follows:
 
-1. `e` を一度だけ評価し、値 `v` を得る。
-2. `p1` から順に、`v` がパターンに照合するかを調べる。最初に照合したパターン `pi` について、`pi` が束縛する変数を束縛したうえで `bi` を評価し、その値を `match` の値とする。ガードが `false` になった分岐は照合しなかったものとして次に進む。
-3. 後述の網羅性の検査により、どのパターンにも照合しない `v` は存在しない。
+1. Evaluate `e` once to obtain a value `v`.
+2. Test whether `v` matches each pattern starting from `p1`. For the first matching pattern `pi`, bind the variables bound by `pi` and evaluate `bi`; its value is the value of the `match`. A branch whose guard evaluates to `false` is treated as not matching and matching continues to the next branch.
+3. By exhaustiveness checking below, every value `v` matches at least one pattern.
 
-`match` の型は、すべての分岐の本体の型を受け入れる一つの型である。各分岐の本体の型は、その型と等しいか、エフェクトの包含の規則（[型システム](01-06-type-system.md)）によってその型の位置に置けるものでなければならない。
+The type of `match` is a single type accepting all branch body types; each branch body's type must equal that type or be usable in its place by effect subsumption ([Type system](01-06-type-system.md)).
 
-### 網羅性の検査
+### Exhaustiveness checking
 
-【方針】`match` は網羅していなければならない。型検査が網羅したと判定しない `match` は型検査の誤りとし、実行しない。網羅性は、何を網羅というかを定める意味の定義と、型検査が使う判定の規則に分けて定める。
+[Provisional] `match` must be exhaustive. A `match` not judged exhaustive by type checking is a type error and is not executed. Exhaustiveness is specified separately as a semantic definition (what it means to be exhaustive) and the decision rules used by type checking.
 
-`match` が網羅しているとは、対象の式の型の値の形をしたどの値にも、ガードのない分岐のパターン（選択肢を並べた分岐では、そのどれか）が少なくとも一つ照合することである（意味の定義）。値の形は、値を構成子とリテラルの形だけで見たものである。宣言の構成子に、引数の型の値の形をした値を与えた値は、その型の値の形をしている。パターンで区別できない型（関数の型、型パラメータなど）には、どの値も属する（正確な定義は[コア計算と脱糖](01-12-core-calculus.md)の「型付け規則」）。ガードの付いた分岐は、ガードが `false` になりうるので、覆うものに数えない。
+A `match` is exhaustive (semantic definition) when every value having the value shape of the target expression's type matches at least one unguarded branch pattern (or at least one alternative of an unguarded branch). A value shape views a value solely by constructor and literal shapes: applying a declared constructor to values having the value shapes of its argument types has the value shape of that type, and every value belongs to types not distinguishable by patterns (function types, type parameters, and so on; exact definition in "Typing rules" in [Core calculus and desugaring](01-12-core-calculus.md)). Guarded branches can evaluate to `false` and are not counted toward coverage.
 
-型検査は、次の判定の規則で網羅したかを判定する。判定の規則は保守的であり、判定が網羅と認めた `match` は意味の定義を満たすが、逆は成り立たない。意味の定義を満たすのに判定が網羅と認めない `match` には、値を一つも作れない型の構成子（後述の「選ばれない分岐の検査」の `L.Mk`）を受ける分岐を省いたものがある。理由: 判定を網羅していない側に倒すので、判定を通った `match` の照合は実行で失敗しない。
+Type checking judges exhaustiveness using the following decision rules. The decision rules are conservative: every `match` accepted as exhaustive satisfies the semantic definition, while the converse does not hold (for instance, omitting a branch for a constructor of an uninhabited type such as `L.Mk` in "Unreachable branch checking" below satisfies the semantic definition but is not judged exhaustive). Rationale: Erring on the non-exhaustive side ensures that every `match` passing checking never fails to match at runtime.
 
-- 誤りを報告するときは、どのパターンにも照合しない値の形の例（`Tree.Node(Tree.Leaf, _, _)` など）を、少なくとも一つ診断に示す。`Integer` の反例には、未被覆の区間を整数の昇順に並べた最初の区間の下端を使う。例えば負の全域と `1..9223372036854775807` に分岐すると、反例は `0` となる。文字の反例には、判定で求めた未被覆の区間の最小の有効な文字を使う。例えば `'a'` だけの分岐に対しては `'\u{0}'` を示す。
-- `Integer`（別名 `Integer64` を含む）は、ガードのないリテラルと範囲の和が値域 `[-9223372036854775808, 9223372036854775807]` の全体を覆えば網羅したとみなす。例えば `-9223372036854775808..-1` と `0..9223372036854775807` の二範囲は網羅する。レコード・構成子・リストの内側にも同じ規則を適用し、欄どうしの相関を保つ。全域を覆った分岐の後の `case _` は選ばれないため、以前のコードから移行するときはその分岐を除く。
-- `String` の型の `match` は、リテラルのパターンだけでは網羅したとみなさず、ワイルドカードか変数のパターンを必要とする。
-- `Character` は、ガードのないリテラルと範囲の和が Unicode スカラー値の全域（U+0000〜U+D7FF と U+E000〜U+10FFFF）を覆えば網羅したとみなす。例えば `'\u{0}'..'\u{10ffff}'` の単独の範囲と、`'\u{0}'..'\u{d7ff}'`・`'\u{e000}'..'\u{10ffff}'` の二範囲はいずれも網羅する。レコード・構成子・リストの内側にも同じ規則を適用し、欄どうしの相関を保つ。全域の範囲の後に置く `_` は選ばれない分岐となる。
-- `Boolean` は `true` と `false`、`Unit` は `()` で網羅できる。代数的データ型とレコードは、宣言のすべての構成子を受ける分岐で網羅できる。ただし、`@extensible` を付けた型をパッケージ外から照合する場合は、前述の「拡張可能な型」の条件も満たさなければならない。値を作れるかどうかは問わない（後述の「選ばれない分岐の検査」）。
-- `Float` と `List[T]` の値は、パターンで区別できないので、ワイルドカードか変数のパターンでしか照合できない。`Byte`・`Decimal`・`Map[K, V]`・`Set[T]`・`Bytes` も同じである。ただし `List[T]` は、リストのパターン（前述の「パターンの拡張（初回リリース版）」）で長さと要素によって照合できる。
-- ガードの付いた分岐は、網羅したかどうかの判定で、覆うものに数えない。コンマで並べた選択肢は、それぞれを別の分岐として数える。
-- リストのパターンは、長さによって網羅を判定する。例えば、`[]` と `[_, ..]` の二つの分岐は、`List[T]` を網羅する。
+- When reporting an error, the diagnostic shows at least one counterexample value shape matching no pattern (such as `Tree.Node(Tree.Leaf, _, _)`). For `Integer`, the counterexample is the lower bound of the first uncovered interval in ascending integer order (for example, matching all negative integers and `1..9223372036854775807` yields counterexample `0`). For `Character`, the counterexample is the smallest valid character in the uncovered intervals found by the decision procedure (for example, matching only `'a'` yields `'\u{0}'`).
+- `Integer` (including its alias `Integer64`) is judged exhaustive if the union of unguarded literals and ranges covers the entire value range `[-9223372036854775808, 9223372036854775807]` (for example, the two ranges `-9223372036854775808..-1` and `0..9223372036854775807`). The same rule applies inside records, constructors, and lists while preserving inter-field correlations. A `case _` after branches covering the full range is unreachable and must be removed when migrating older code.
+- A `match` on `String` is never judged exhaustive by literal patterns alone and requires a wildcard or variable pattern.
+- `Character` is judged exhaustive if the union of unguarded literals and ranges covers all Unicode scalar values (U+0000–U+D7FF and U+E000–U+10FFFF), such as the single range `'\u{0}'..'\u{10ffff}'` or the two ranges `'\u{0}'..'\u{d7ff}'` and `'\u{e000}'..'\u{10ffff}'`. The same rule applies inside records, constructors, and lists while preserving inter-field correlations. A `_` placed after full-range coverage becomes an unreachable branch.
+- `Boolean` is covered by `true` and `false`, and `Unit` by `()`. Algebraic data types and records are covered by branches handling all declared constructors; however, matching an `@extensible` type from outside its defining package must also satisfy "Extensible types" above. Whether a value can actually be constructed is not considered ("Unreachable branch checking" below).
+- Values of `Float` and `List[T]` cannot be distinguished by constructor patterns and match only wildcard or variable patterns; the same applies to `Byte`, `Decimal`, `Map[K, V]`, `Set[T]`, and `Bytes`, except that `List[T]` can match by length and elements via list patterns ("Pattern extensions (first release)" above).
+- Guarded branches are not counted toward coverage. Comma-separated alternatives are each counted as separate branches.
+- List patterns are checked for exhaustiveness by length (for example, `[]` and `[_, ..]` cover `List[T]`).
 
-【方針】処理系は、一つの `match` と一つの束縛の文の判定に使う仕事量に上限を設けてよい。上限を超えて判定を終えられなかった `match` は網羅したと判定しないもの、束縛の文の左辺のパターンは必ず照合すると判定しないもの（後述の「必ず照合するパターン（初回リリース版）」）として、誤りとする。このとき、その `match` の選ばれない分岐と網羅していないことは報告しなくてよい。理由: 判定の手順は分岐とパターンの形によって仕事量が指数的に増えうるので、上限がなければ小さなソースでも検査が終わらない。網羅したと判定しないものを誤りとする規則に含めれば、上限で判定をやめても、判定を通った `match` の照合は実行で失敗しない。
+[Provisional] The language implementation may set a work budget for checking a single `match` or binding statement. If the budget is exceeded before finishing, a `match` is rejected as not judged exhaustive and a binding statement's left-hand side as not judged irrefutable ("Irrefutable patterns (first release)" below); in that case, unreachable branches and non-exhaustiveness of that `match` need not be reported. Rationale: Because decision work can grow exponentially with branch and pattern structure, checking could fail to terminate even on small sources without a budget; rejecting budget-exceeded matches preserves runtime match safety.
 
-### 必ず照合するパターン（初回リリース版）
+### Irrefutable patterns (first release)
 
-【決定】束縛の文（`bind`・`shadow`）の左辺に、必ず照合するパターンを書ける。`Integer` または文字の全域を覆う一範囲も認める。例えば `bind '\u{0}'..'\u{10ffff}' <- c` と書ける。コンマによる選択肢は束縛の文へ追加しない。`shadow` は従来どおり、既存の局所変数を束縛するパターンを必要とする。
+[Decision] An irrefutable pattern can be written on the left-hand side of a binding statement (`bind` or `shadow`). A single range covering the full `Integer` or `Character` domain is also accepted (for example, `bind '\u{0}'..'\u{10ffff}' <- c`). Comma-separated alternatives are not added to binding statements. `shadow` continues to require a pattern binding existing local variables.
 
-- パターン `p` が型 `T` について必ず照合するとは、分岐が `case p ->` 一つだけの `match` が、型 `T` について網羅している（前述の「網羅性の検査」）ことである。変数、ワイルドカード、`()`、構成子が一つだけの型の構成子のパターン（引数のパターンも必ず照合するもの）、レコードのパターン（各フィールドのパターンも必ず照合するもの）、`..` のほかに要素のパターンを持たないリストのパターン（`[..rest]`、`[..]`）が当たる。
-- `bind p <- e` と `shadow p <- e` は、`e` を評価し、その値を `p` に照合して、`p` が束縛する変数を束縛する。`bind` と `shadow` の違いは、パターンの変数がその位置で局所の名前として見えているかどうかの条件だけであり、照合と束縛の意味は同じである。パターンの変数がすべて見えていない名前なら `bind`、すべて見えている局所の名前なら `shadow` と書き、混ざるときは誤りとする（[名前・スコープ・モジュール](01-03-names-modules.md)の「シャドーイング」）。
-- 必ず照合しないパターン（`Option.Some(x)`、リテラル、構成子が二つ以上の型の構成子）を束縛の文の左辺に書くと、型検査の誤りとする。診断は、`match` で分岐する書き方を修正案として示す。
+- A pattern `p` is irrefutable for type `T` when a `match` with the single branch `case p ->` is exhaustive for type `T` ("Exhaustiveness checking" above). This includes variables, wildcards, `()`, patterns of single-constructor types whose argument patterns are also irrefutable, record patterns whose field patterns are also irrefutable, and list patterns with no element patterns other than `..` (`[..rest]`, `[..]`).
+- `bind p <- e` and `shadow p <- e` evaluate `e`, match its value against `p`, and bind the variables bound by `p`. `bind` and `shadow` differ solely in whether the pattern's variables are already visible as local names at that position: use `bind` if none are visible, `shadow` if all are visible, and mixing both is an error ("Shadowing" in [Names, scope, and modules](01-03-names-modules.md)).
+- Writing a refutable pattern (`Option.Some(x)`, literals, constructors of multi-constructor types) on the left-hand side of a binding statement is a type error, and the diagnostic suggests branching with `match`.
 
 ```text
-bind Pair(count, label) <- Pair(3, "items")           // よい
-bind Person(name: n, ..) <- person                    // よい: レコードのパターン
-bind Option.Some(x) <- Integer.parse(text)            // 誤り: Option.None のときに照合しない
+bind Pair(count, label) <- Pair(3, "items")           // valid
+bind Person(name: n, ..) <- person                    // valid: record pattern
+bind Option.Some(x) <- Integer.parse(text)            // error: does not match Option.None
 ```
 
-### 選ばれない分岐の検査
+### Unreachable branch checking
 
-【決定】前の分岐のパターンがすべて照合してしまうために、決して選ばれない分岐を含む `match` は、型検査の誤りとし、実行しない。
+[Decision] A `match` containing a branch that can never be selected because preceding branch patterns already match all values is a type error and is not executed.
 
-型検査は、網羅性の検査と同じ判定の規則で、選択肢ごとに選ばれないかを判定する。選択肢 q が選ばれないとは、q に照合する値のうち、q より前に数える選択肢のどれにも照合しないものがないことである。前に数える選択肢は、前の分岐のうちガードの付いていない分岐の選択肢と、q と同じ分岐の q より左の選択肢（分岐のガードの有無によらない）である。ガードの付いた分岐の選択肢は、網羅性の検査と同じく、後の分岐の選択肢の判定には数えない。ガードの付いた分岐の選択肢自身も、判定の対象にする。選ばれない選択肢が一つでもあれば誤りとする（`case 1, 1 ->` と `case 1, 1 if g ->` の 2 番目の `1` など）。理由: ガードは照合した最初の選択肢の束縛で一度だけ評価し、`false` なら同じ分岐の残りの選択肢を調べずに次の分岐へ進む（前述の「パターンの拡張（初回リリース版）」、[コア計算と脱糖](01-12-core-calculus.md)の E-GuardF）ので、同じ分岐の左の選択肢に覆われる選択肢は、ガードがあっても選ばれないからである。
+Type checking tests each alternative for unreachability using the same decision rules as exhaustiveness checking. An alternative `q` is unreachable when every value matching `q` also matches some alternative counted before `q`. Counted preceding alternatives are all alternatives of preceding unguarded branches and all alternatives to the left of `q` within the same branch (regardless of whether the branch has a guard). Alternatives of guarded branches are not counted when checking later branches, as in exhaustiveness checking, though alternatives of guarded branches are themselves checked. Even one unreachable alternative is an error (such as the second `1` in `case 1, 1 ->` or `case 1, 1 if g ->`). Rationale: A guard is evaluated once with the bindings of the first matching alternative, and if `false` the remaining alternatives of the same branch are skipped to proceed to the next branch ("Pattern extensions (first release)" above, `E-GuardF` in [Core calculus and desugaring](01-12-core-calculus.md)); hence an alternative covered by an earlier alternative in the same branch can never be selected even when guarded.
 
-網羅性の検査と選ばれない分岐の検査は、値を実際に作れるかどうかではなく、構成子とパターンの形で判定する。型のどの構成子についても、その構成子で作った値が存在するものとして扱う。そのため、`data L Mk(L) end data` のように値を一つも作れない型でも、`L.Mk(_)` を受ける分岐は選ばれない分岐にならない。
+Exhaustiveness and unreachable branch checking depend on constructor and pattern structure rather than whether values are inhabitable: every constructor of a type is treated as having constructible values. Thus even for an uninhabited type such as `data L Mk(L) end data`, a branch matching `L.Mk(_)` is not unreachable.
 
 ```text
 match n with
   case _ -> "other"
-  case 0 -> "zero"       // 誤り: 前の分岐がすべての値に照合する
+  case 0 -> "zero"       // error: the preceding branch matches all values
 end match
 ```
 
 ```text
 match n with
   case x if x > 0 -> "positive"
-  case otherNumber -> "other"      // よい: 前の分岐はガードが付いているので、覆うものに数えない
+  case otherNumber -> "other"      // valid: the preceding branch has a guard, so it does not count toward coverage
 end match
 ```
 
-診断は、選ばれない分岐と、それを覆っている前の分岐を示す。
+The diagnostic indicates both the unreachable branch and the preceding branch covering it.
 
-### レコード（初回リリース版）
+### Records (first release)
 
-【決定】レコード（record）は、名前の付いたフィールドを持つ型である。`record` で宣言し、名前付きの引数で値を作る。フィールドの値は、型のモジュールの関数で取り出す。構文は[構文](01-02-syntax.md)の「レコード（初回リリース版）」で定める。
+[Decision] A record is a type with named fields, declared with `record` and constructed with named arguments. Field values are retrieved via functions in the type's module. Syntax is specified in "Records (first release)" in [Syntax](01-02-syntax.md).
 
-【方針】レコードの宣言には、次の規則がある。
+[Provisional] Record declarations obey the following rules:
 
-- フィールドは一つ以上なければならない。一つのレコードの中で、二つのフィールドに同じ名前を付けてはならない。
-- 型パラメータ、再帰、相互再帰、型の名前の制限は、型の宣言と同じである。
-- レコードの型の名前は、同じ名前のモジュールを兼ねる。そのモジュールには、フィールドごとに、同じ名前の関数（`Person.name : function(value: Person) -> String`）が入る。型パラメータを持つレコードでは、この関数も型パラメータを持つ（フィールド `value: T` を持つ `record Box[T]` では `Box.value : function(value: Box[T]) -> T`）。
+- A record must have at least one field, and no two fields in one record may share a name.
+- Type parameters, recursion, mutual recursion, and type-name restrictions are the same as for type declarations.
+- A record's type name also serves as a module of the same name containing one accessor function per field (`Person.name : function(value: Person) -> String`). For parameterized records, these functions are likewise parameterized (for `record Box[T]` with `value: T`, `Box.value : function(value: Box[T]) -> T`).
 
-【方針】`T(f1: e1, ..., fn: en)` は、レコード `T` の値を作る。宣言したフィールドをすべて一度ずつ書かなければならない。書かないフィールド、宣言にないフィールド、二度書いたフィールドは誤りとする。書く順序は宣言の順序と違ってよい。各フィールドの式の型は、関数の呼び出しの引数と同じく、フィールドの型と等しいか、包含の規則でその位置に置けるものでなければならない（[型システム](01-06-type-system.md)）。レコードの型の名前は、`Pair` の構成子と同じく、式の中で修飾せずにこの形で使える（[名前・スコープ・モジュール](01-03-names-modules.md)の「修飾しない名前の解決」。取り込んだモジュールのレコードは `M.T(...)`）。
+[Provisional] `T(f1: e1, ..., fn: en)` constructs a value of record `T`. Every declared field must be written exactly once; missing, undeclared, or duplicate fields are errors. Field order may differ from declaration order. Each field expression's type must equal the field's type or be usable in its place by subsumption, just as for function call arguments ([Type system](01-06-type-system.md)). Like `Pair`'s constructor, a record type name can be used unqualified in expressions in this form ("Resolution of unqualified names" in [Names, scope, and modules](01-03-names-modules.md); records from imported modules use `M.T(...)`).
 
-【方針】`T(..e, f1: e1, ..., fk: ek)` は、`e` の値のうち、書いたフィールドだけを `e1` 〜 `ek` に変えた新しい値を作る。`e` の型はレコード `T` の型でなければならない。一つ以上のフィールドを書かなければならない。`e` の値は変わらない。
+[Provisional] `T(..e, f1: e1, ..., fk: ek)` constructs a new value identical to `e` except with the listed fields updated to `e1` through `ek`. `e` must have record type `T`, at least one field must be written, and `e` is not mutated.
 
-【方針】更新の結果の型は、`e` の型と同じである。型パラメータを持つレコードでは、書いた各フィールドの式は、`e` の型の型引数で置き換えたフィールドの型の位置に置けるものでなければならない。型引数を変える更新は誤りとする（`b : Box[Integer]` のとき、`Box(..b, value: "x")` は誤り）。型引数を変えるときは、すべてのフィールドを書いて値を作る。
+[Provisional] The result type of an update is the same as the type of `e`. For parameterized records, each updated field expression must be usable at the field's type instantiated with `e`'s type arguments; changing type arguments in an update is an error (when `b : Box[Integer]`, `Box(..b, value: "x")` is an error). To change type arguments, construct a value writing all fields.
 
-【方針】レコードのパターン `T(f1: p1, ..., fk: pk)` は、各フィールドの値がそれぞれのパターンと照合するときに照合する。すべてのフィールドを書くか、最後に `..` を書いて残りのフィールドを照合の対象から外す。フィールドは一つ以上書かなければならない（`Person(..)` は構文エラー。[構文](01-02-syntax.md)の「レコード（初回リリース版）」）。網羅性と選ばれない分岐の検査では、レコードのパターンを、フィールドを宣言の順に並べた一つの構成子のパターンとして扱い、書かないフィールドはワイルドカードとして扱う。
+[Provisional] A record pattern `T(f1: p1, ..., fk: pk)` matches when each listed field's value matches its subpattern. Either list every field or end with `..` to ignore remaining fields; at least one field must be written (`Person(..)` is a syntax error; "Records (first release)" in [Syntax](01-02-syntax.md)). For exhaustiveness and unreachable branch checking, a record pattern is treated as a single-constructor pattern with fields in declaration order and omitted fields treated as wildcards.
 
-【方針】レコードの値は変更できない。二つのレコードの値は、すべてのフィールドが等しいときに等しい（等値の型の規則は[型システム](01-06-type-system.md)）。
+[Provisional] Record values are immutable. Two record values are equal when all their fields are equal (equality-type rules are in [Type system](01-06-type-system.md)).

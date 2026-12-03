@@ -1,0 +1,5 @@
+function main() -> Unit
+  bind lo: Integer32 <- -2147483648s32
+  bind hi: Integer32 <- 2147483647s32
+  ()
+end function

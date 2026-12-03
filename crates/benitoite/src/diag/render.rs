@@ -4,6 +4,7 @@ use crate::base::{BytePos, Source, SourceTable, Span};
 
 use super::codes;
 mod excerpt;
+use super::data::{DiagData, ScopeDefinition, ScopeRange};
 use super::{CallTrace, Diagnostic, Edit, FrameName, Label, ReportKind, Severity, TraceFrame};
 use excerpt::prepare_edits;
 
@@ -20,7 +21,7 @@ pub struct TextOptions {
     pub color: bool,
 }
 
-/// 件数の行の動詞（02-10「文章の形式」）。
+/// 件数の行の動詞（02-10「Text format」）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Verb {
     Run,
@@ -307,6 +308,10 @@ pub fn render_json_line(diag: &Diagnostic, sources: &SourceTable) -> String {
         output.push_str("]}");
     }
     output.push(']');
+    if let Some(data) = diag.data.as_ref() {
+        output.push_str(",\"data\":");
+        append_json_data(&mut output, data);
+    }
     if let Some(trace) = diag.trace.as_ref() {
         output.push(',');
         output.push_str(&json_trace_fields(trace, &diag.task_origins, sources));
@@ -426,7 +431,7 @@ fn line_start_offset(source: &[u8], offset: usize) -> usize {
         .map_or(0, |newline| newline.saturating_add(1))
 }
 
-// BOM は列に数えず、抜粋にも示さない（設計書 02-10「文章の形式」）。
+// BOM は列に数えず、抜粋にも示さない（設計書 02-10「Text format」）。
 fn excerpt_start_offset(bytes: &[u8], start: usize) -> usize {
     if start == 0 && bytes.starts_with(b"\xEF\xBB\xBF") {
         b"\xEF\xBB\xBF".len()
@@ -706,7 +711,7 @@ fn append_tagged_line(
     }
 }
 
-// 呼び出しの履歴とタスクの起動の履歴の節を書く。名前の欄の幅は二つの節で揃える（02-10「実行時エラーと資源の不足の報告」）。
+// 呼び出しの履歴とタスクの起動の履歴の節を書く。名前の欄の幅は二つの節で揃える（02-10「Reporting runtime errors and resource exhaustion」）。
 // `render_one_text` と `render_trace_text` の共通の部分。
 fn append_trace_sections(
     output: &mut String,
@@ -1027,6 +1032,99 @@ fn append_json_position(output: &mut String, source: &Source, offset: BytePos) {
     output.push('}');
 }
 
+/// 機械向けの値の欄 `data`（設計書 02-10「JSON format」）。欄は常に全て書き、値の無い欄は
+/// `null` とする。読み手が欄の有無と値の有無を区別しなくて済むようにするためである。
+fn append_json_data(output: &mut String, data: &DiagData) {
+    match data {
+        DiagData::Scope(scope) => {
+            output.push_str("{\"scope\":{\"role\":");
+            push_json_string(output, scope.role.name());
+            output.push_str(",\"reason\":");
+            push_json_string(output, scope.reason.name());
+            output.push_str(",\"definition\":");
+            append_json_optional_string(
+                output,
+                scope.definition.as_ref().map(ScopeDefinition::name),
+            );
+            if matches!(scope.definition, Some(ScopeDefinition::ImplementMethod(_))) {
+                output.push_str(",\"definitionKind\":\"implementMethod\"");
+            }
+            output.push_str(",\"surfacePreorder\":");
+            match scope.surface_preorder {
+                Some(preorder) => output.push_str(&preorder.to_string()),
+                None => output.push_str("null"),
+            }
+            output.push_str(",\"required\":");
+            append_json_ranges(output, scope.required.as_deref());
+            output.push_str(",\"known\":");
+            append_json_ranges(output, scope.known.as_deref());
+            output.push_str(",\"uncoveredAtom\":");
+            append_json_optional_string(output, scope.uncovered_atom.as_deref());
+            output.push_str(",\"source\":");
+            append_json_optional_string(output, scope.source.map(|source| source.name()));
+            output.push_str(",\"budget\":");
+            if scope.budget.is_empty() {
+                output.push_str("null");
+            } else {
+                output.push('[');
+                for (index, budget) in scope.budget.iter().enumerate() {
+                    if index > 0 {
+                        output.push(',');
+                    }
+                    output.push_str("{\"analysis\":");
+                    push_json_string(output, budget.analysis.name());
+                    output.push_str(",\"resource\":");
+                    push_json_string(output, budget.resource.name());
+                    output.push_str(",\"scope\":");
+                    push_json_string(output, budget.scope.name());
+                    output.push_str(",\"limit\":");
+                    output.push_str(&budget.limit.to_string());
+                    output.push('}');
+                }
+                output.push(']');
+            }
+            output.push_str("}}");
+        }
+    }
+}
+
+fn append_json_optional_string(output: &mut String, value: Option<&str>) {
+    match value {
+        Some(value) => push_json_string(output, value),
+        None => output.push_str("null"),
+    }
+}
+
+/// 閉じた範囲は検査報告と同じ形にする。並びそのものが分からない場合だけ `null` にする
+/// （設計書 02-10「JSON format」、06-01「Non-executing inspection report for main」）。
+fn append_json_ranges(output: &mut String, ranges: Option<&[ScopeRange]>) {
+    let Some(ranges) = ranges else {
+        output.push_str("null");
+        return;
+    };
+    output.push('[');
+    for (index, range) in ranges.iter().enumerate() {
+        if index > 0 {
+            output.push(',');
+        }
+        match range {
+            ScopeRange::Fixed(range) => {
+                output.push_str(&super::scope_json::range_value(range).to_string());
+            }
+            ScopeRange::Variable(variable) => {
+                output.push_str("{\"kind\":\"variable\",\"name\":");
+                push_json_string(output, &variable.name);
+                if let Some(operation) = &variable.operation {
+                    output.push_str(",\"operation\":");
+                    push_json_string(output, operation);
+                }
+                output.push('}');
+            }
+        }
+    }
+    output.push(']');
+}
+
 fn append_json_strings(output: &mut String, values: &[String]) {
     output.push('[');
     for (index, value) in values.iter().enumerate() {
@@ -1066,7 +1164,7 @@ mod acceptance_tests;
 mod help_tests;
 
 /// 位置の行（主な位置があれば ` --> ファイル:行:列`。抜粋は書かない）と、呼び出しの履歴・タスクの起動の履歴・末尾呼び出しの
-/// 注記の行を、`render_one_text` の同じ部分と同じ形で書く（02-10「実行時エラーと資源の不足の報告」）。
+/// 注記の行を、`render_one_text` の同じ部分と同じ形で書く（02-10「Reporting runtime errors and resource exhaustion」）。
 pub fn render_trace_text(
     primary: Option<crate::base::Span>,
     trace: &super::CallTrace,

@@ -1,6 +1,6 @@
-//! Show のリテラルの表記（設計書 03-06「標準の型クラス（初回リリース版）」、01-01「文字列リテラル」「文字リテラル」）。
+//! Show のリテラルの表記（設計書 03-06「Standard type classes (first release)」、01-01「String literals」「Character literals」）。
 //! 名前・権限・引数の数は標準ライブラリのソースの宣言と一致させる
-//! （設計書 02-04「標準ライブラリのソースの持ち方」）。番号は表の中の位置で決まるので、DECLS の中の位置は変えない。
+//! （設計書 02-04「Storing standard library source」）。番号は表の中の位置で決まるので、DECLS の中の位置は変えない。
 
 use crate::builtins::iface::{BuiltinDecl, builtin};
 use crate::runtime::MAX_STRING_BYTES;

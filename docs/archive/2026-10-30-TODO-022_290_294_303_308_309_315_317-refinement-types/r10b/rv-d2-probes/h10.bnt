@@ -1,0 +1,6 @@
+function g(r: Reference[function(a: Integer, b: Integer{v | a < v}) -> Unit]) -> Reference[function(a: Integer, b: Integer{v | a <= v}) -> Unit]
+  return r
+end function
+function main() -> Unit
+  ()
+end function

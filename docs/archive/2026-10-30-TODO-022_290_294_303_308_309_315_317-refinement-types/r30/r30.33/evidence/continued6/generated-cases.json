@@ -1,0 +1,50 @@
+[
+  {
+    "name": "budget-at-limit",
+    "accepted": true,
+    "lean": "AtScopeLower.lowerArms / AtScopeRun.admit / Run.enter",
+    "sourceOperationCeiling": 16382
+  },
+  {
+    "name": "budget-past-limit",
+    "accepted": false,
+    "lean": "AtScopeLower.lowerArms / AtScopeRun.admit / Run.enter",
+    "sourceOperationCeiling": 16384,
+    "counterpart": "budget-past-limit-counterpart.bnt",
+    "code": "E0519",
+    "mutation": {
+      "atPattern": "{root}/a",
+      "replaceTop": {
+        "based": {
+          "base": "root",
+          "pattern": {
+            "exact": [
+              "a"
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "budget-whole-inner",
+    "accepted": false,
+    "lean": "AtScopeLower.lowerArms / AtScopeRun.admit / Run.enter",
+    "sourceOperationCeiling": 65536,
+    "counterpart": "budget-whole-inner-counterpart.bnt",
+    "code": "E0519",
+    "mutation": {
+      "atPattern": "{root}/a",
+      "replaceTop": {
+        "based": {
+          "base": "root",
+          "pattern": {
+            "exact": [
+              "a"
+            ]
+          }
+        }
+      }
+    }
+  }
+]

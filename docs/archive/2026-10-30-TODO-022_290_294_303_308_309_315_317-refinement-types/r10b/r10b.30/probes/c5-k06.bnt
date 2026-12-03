@@ -1,0 +1,19 @@
+function idT[T](x: T) -> T
+  return x
+end function
+function first[T](xs: List[T], d: T) -> T
+  return d
+end function
+function some[T](x: T) -> Option[T]
+  return Option.Some(x)
+end function
+function need(xs: List[Integer{v | 0 < v}]) -> Unit
+  ()
+end function
+function f(n: Integer{v | 0 < v}) -> List[Integer]
+  bind xs <- [idT(n), n + 2, n]
+  return xs
+end function
+function main() -> Unit
+  ()
+end function

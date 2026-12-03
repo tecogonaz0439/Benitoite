@@ -1,0 +1,23 @@
+import Benitoite.Unofficial.IO.Console
+function need(n: Integer{v | 0 < v}) -> Unit uses Console.Write
+  Console.writeLine("need got ${n}")
+end function
+type Pos = Integer{v | 0 < v}
+function wrap[A](x: A) -> A
+  return x
+end function
+function firstOk(r: Result[List[Pos], String]) -> Unit uses Console.Write
+  match r with
+    case Result.Ok([h, ..t]) -> need(n: h)
+    case _ -> ()
+  end match
+end function
+function g(r: Result[List[Integer], String]) -> Result[List[Pos], String]
+  return match r with
+    case Result.Ok(xs) -> Result.Ok(xs)
+    case Result.Error(e) -> Result.Error(e)
+  end match
+end function
+function main() -> Unit uses Console.Write
+  firstOk(r: g(r: Result.Ok([-1])))
+end function

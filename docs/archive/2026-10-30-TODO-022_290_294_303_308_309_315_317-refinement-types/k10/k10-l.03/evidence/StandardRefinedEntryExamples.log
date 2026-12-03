@@ -1,0 +1,47 @@
+at-return-fixed-both: Except.ok ()
+at-return-fixed-outside: Except.error (Benitoite.Release.Refinement.Surface.CheckAccept.EntryError.cover
+  { definition := "fn:0", surfacePreorder := 7 }
+  (Benitoite.Release.Refinement.Surface.ScopeAccept.CoverFailure.unknownSource))
+at-return-fixed-inside: Except.error (Benitoite.Release.Refinement.Surface.CheckAccept.EntryError.cover
+  { definition := "fn:0", surfacePreorder := 11 }
+  (Benitoite.Release.Refinement.Surface.ScopeAccept.CoverFailure.unknownSource))
+at-return-open-both: Except.ok ()
+at-return-open-outside: Except.error (Benitoite.Release.Refinement.Surface.CheckAccept.EntryError.cover
+  { definition := "fn:0", surfacePreorder := 7 }
+  (Benitoite.Release.Refinement.Surface.ScopeAccept.CoverFailure.unknownSource))
+at-return-open-inside: Except.error (Benitoite.Release.Refinement.Surface.CheckAccept.EntryError.cover
+  { definition := "fn:0", surfacePreorder := 11 }
+  (Benitoite.Release.Refinement.Surface.ScopeAccept.CoverFailure.unknownSource))
+at-widen-same-base: Except.ok ()
+at-widen-different-base: Except.error (Benitoite.Release.Refinement.Surface.CheckAccept.EntryError.typing
+  { path := [0, 0, 1, 1, 0, 1, 0, 0],
+    reason := "call signature is invalid",
+    kind := Benitoite.Release.Refinement.Surface.Check.ErrorKind.rejected })
+at-widen-reverse: Except.error (Benitoite.Release.Refinement.Surface.CheckAccept.EntryError.typing
+  { path := [0, 0, 1, 1, 0, 1, 0, 0],
+    reason := "call signature is invalid",
+    kind := Benitoite.Release.Refinement.Surface.Check.ErrorKind.rejected })
+open branches: 6 C2 rows per key; 12 matching arm proofs accepted, 12 swapped rejected
+open join: reverse arms=false; 12 C2 rows; accepted with matching proofs
+open join: reverse arms=true; 12 C2 rows; accepted with matching proofs
+mixed lambda: open=false; 6 contravariant C2 rows; n = 0 required
+mixed lambda: open=true; 6 contravariant C2 rows; n = 0 required
+mixed lambda: rejected an out-of-scope annotation and an erased refinement
+List.at bare: Except.ok ()
+List.at argument-paren: Except.ok ()
+List.at head-paren: Except.error (Benitoite.Release.Refinement.Surface.CheckAccept.EntryError.typing
+  { path := [0, 0, 1],
+    reason := "type or certificate check failed",
+    kind := Benitoite.Release.Refinement.Surface.Check.ErrorKind.rejected })
+List.at nested: Except.error (Benitoite.Release.Refinement.Surface.CheckAccept.EntryError.typing
+  { path := [0, 0, 1],
+    reason := "type or certificate check failed",
+    kind := Benitoite.Release.Refinement.Surface.Check.ErrorKind.rejected })
+List.at local: Except.error (Benitoite.Release.Refinement.Surface.CheckAccept.EntryError.typing
+  { path := [0, 0, 1],
+    reason := "type or certificate check failed",
+    kind := Benitoite.Release.Refinement.Surface.Check.ErrorKind.rejected })
+List.at outside: Except.error (Benitoite.Release.Refinement.Surface.CheckAccept.EntryError.typing
+  { path := [0, 0, 1],
+    reason := "type or certificate check failed",
+    kind := Benitoite.Release.Refinement.Surface.Check.ErrorKind.rejected })

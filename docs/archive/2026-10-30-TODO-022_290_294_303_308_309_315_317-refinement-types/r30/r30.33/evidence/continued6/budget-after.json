@@ -1,0 +1,81 @@
+[
+  {
+    "accepted": false,
+    "budget": [
+      {
+        "bodyOperations": 16380,
+        "defaultLimits": true,
+        "definition": ".sample",
+        "maxBodyItems": 32,
+        "maxWholeItems": 32,
+        "stop": "Some(BudgetExceeded { scope: Body, resource: Operations })",
+        "wholeOperations": 16380
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "Some(E0519)",
+        "message": "the scope arguments of the annotated contract for projection `Scope.pathInValue` (requiredUpperBound) do not cover the scope selected by the local Scope rule (knownUpperBound) (budgetExceeded)",
+        "notes": [
+          "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+          "the final pass of local Scope analysis still exceeds the body operations limit; provenance was forgotten while literal patterns remain readable",
+          "reason: budgetExceeded",
+          "requiredUpperBound: [\"{root}/a\"]",
+          "knownUpperBound: Top (all targets)",
+          "source: the final pass of local Scope analysis remains over budget; checked-value provenance was forgotten",
+          "scope call: .sample at surface preorder 20614"
+        ]
+      }
+    ],
+    "lean": "AtScopeLower.lowerArms / AtScopeRun.admit / Run.enter",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": {
+      "atPattern": "{root}/a",
+      "replaceTop": {
+        "based": {
+          "base": "root",
+          "pattern": {
+            "exact": [
+              "a"
+            ]
+          }
+        }
+      }
+    },
+    "name": "budget-past-limit",
+    "sourceAccepted": false,
+    "leanAccepted": false,
+    "matches": true,
+    "classification": "match",
+    "exit": 1,
+    "seconds": 288.873,
+    "result": {
+      "ok": false,
+      "cover": {
+        "reason": "unknownSource",
+        "key": {
+          "surfacePreorder": 20614,
+          "definition": "fn:43"
+        }
+      }
+    },
+    "inputs": [
+      {
+        "file": "budget-past-limit-corpus.json",
+        "bytes": 4708383,
+        "sha256": "91e049735e77fcb289d429ffb8840e7a43c7413e7b0ceb5eaf05c04e927feead"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79423,
+        "sha256": "4ddd2a3dc7529a60403cc569b6ec9a6edd7942de9baa3ab19a8524f51317a5cd"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1984,
+        "sha256": "a3f10091f72be9ba8c83e9d2774c1a3e293126b4389f9f9fb4d4283862bd5aba"
+      }
+    ]
+  }
+]

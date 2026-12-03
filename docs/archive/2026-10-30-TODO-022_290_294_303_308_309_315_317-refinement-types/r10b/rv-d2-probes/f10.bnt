@@ -1,0 +1,13 @@
+data Opt[A]
+  Some(A)
+  None
+end data
+function same[T](a: Opt[T], b: Opt[T]{v | v = a}) -> Unit
+  ()
+end function
+function f() -> Unit
+  same(a: Opt.Some(Opt.None), b: Opt.Some(Opt.None))
+end function
+function main() -> Unit
+  ()
+end function

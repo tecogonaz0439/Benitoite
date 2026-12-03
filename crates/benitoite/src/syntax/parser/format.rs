@@ -1,4 +1,4 @@
-//! 補間の元ソースからの静的な書式の解析（設計書 01-02「文字列補間（初回リリース版）」、02-03「補間の入れ子」）。
+//! 補間の元ソースからの静的な書式の解析（設計書 01-02「String interpolation (first release)」、02-03「Nested interpolation」）。
 use super::Parser;
 use crate::base::{BytePos, Span};
 use crate::diag::{DiagBuilder, DiagCode, Edit};
@@ -38,7 +38,7 @@ pub(super) fn parse_format(p: &mut Parser, owner: InterpolationId) -> Option<Box
     // 置換文字を挿入すると元のバイト位置とずれる。E0102 は字句解析の報告を残す。
     let raw = std::str::from_utf8(p.text.get(begin..end)?).ok()?;
     if !raw.is_ascii() {
-        // 字句にならなかった非 ASCII 文字は字句解析が報告済みである（02-03「字句」）。
+        // 字句にならなかった非 ASCII 文字は字句解析が報告済みである（02-03「Tokens」）。
         // リテラル内の非 ASCII 文字は字句の範囲に入るため、書式の誤りとして検査する。
         let mut previous = begin;
         for token in p.tokens.get(first..index).unwrap_or_default() {

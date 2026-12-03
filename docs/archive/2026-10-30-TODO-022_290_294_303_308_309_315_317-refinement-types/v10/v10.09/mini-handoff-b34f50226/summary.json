@@ -1,0 +1,128 @@
+{
+  "adopted_pilot_parts": 2,
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "global_acceptance": false,
+  "nodes": {
+    "intelmacmini": {
+      "adopted_pilot_identity": {
+        "bytes": 269970,
+        "id": "surface-all-0001",
+        "included_once_in_comparison_count": true,
+        "sha256": "2a7f47464d6c2b7efb065419ea2e726a0bc31f0fcf363084c25e925a2d2c457a",
+        "whole_bytes_equal": true
+      },
+      "adopted_pilot_parts": 1,
+      "all_original_parts": 14,
+      "archive": {
+        "bytes": 672993280,
+        "sha256": "9411ab08bfb68cac721bdf9b602e6458f0f242ef9117df16a73896613f3ff41f"
+      },
+      "central_confirmed_utc": "2026-12-02T12:13:32.091646+00:00",
+      "central_free_bytes_at_readback": 133420269568,
+      "comparison_counts": {
+        "excluded": 89,
+        "matched": 7976
+      },
+      "comparison_inputs": 307,
+      "comparison_parts": 10,
+      "comparison_rows": 8065,
+      "copied_to_local": "all original part JSONs, sealed tree, retries, handoff and receipt; selected control records only",
+      "entire_result_payload_copied_to_local": false,
+      "handoff_bytes": 641878630,
+      "handoff_files": 13124,
+      "input_groups": {
+        "golden": 157,
+        "random": 150
+      },
+      "machine_build_parts": 4,
+      "main_parts": 9,
+      "main_status": {
+        "end": "2026-12-02T12:02:00.096049+00:00",
+        "peakRssBytes": 6369902592,
+        "rawRssUnit": "KiB",
+        "scopeMemoryMaxBytes": null,
+        "scopePeakBytes": null,
+        "scopeSwapMaxBytes": null,
+        "start": "2026-12-02T11:11:14.203307+00:00",
+        "wallSeconds": 3045.893
+      },
+      "originals_source_and_central_equal": true,
+      "retries": {},
+      "seal_end": "2026-12-02T12:05:25.824656+00:00",
+      "seal_exit": 0,
+      "seal_start": "2026-12-02T12:05:22.336487+00:00",
+      "sealed_bytes": 639453101,
+      "sealed_files": 13122,
+      "unapproved_differences": 0,
+      "worker_end": "2026-12-02T12:02:00.204332+00:00",
+      "worker_exit": 0,
+      "worker_start": "2026-12-02T11:11:11.487223+00:00"
+    },
+    "m1macmini": {
+      "adopted_pilot_identity": {
+        "bytes": 207166,
+        "id": "surface-all-0000",
+        "included_once_in_comparison_count": true,
+        "sha256": "91074e7f059923cd8c6383b80eb7fef08d889684c56dbbf4503f847486ec3aeb",
+        "whole_bytes_equal": true
+      },
+      "adopted_pilot_parts": 1,
+      "all_original_parts": 14,
+      "archive": {
+        "bytes": 649011200,
+        "sha256": "2ecc4f2fda3f946a8314c90a28c7fd96884c3a36ed63f11955862db79ed70d2b"
+      },
+      "central_confirmed_utc": "2026-12-02T12:03:53.440943+00:00",
+      "central_free_bytes_at_readback": 135354011648,
+      "comparison_counts": {
+        "excluded": 86,
+        "matched": 7937,
+        "notComparable": 12
+      },
+      "comparison_inputs": 310,
+      "comparison_parts": 10,
+      "comparison_rows": 8035,
+      "copied_to_local": "all original part JSONs, sealed tree, retries, handoff and receipt; selected control records only",
+      "entire_result_payload_copied_to_local": false,
+      "handoff_bytes": 618101087,
+      "handoff_files": 13053,
+      "input_groups": {
+        "golden": 160,
+        "random": 150
+      },
+      "machine_build_parts": 4,
+      "main_parts": 9,
+      "main_status": {
+        "end": "2026-12-02T11:45:29.817207+00:00",
+        "peakRssBytes": 8392146944,
+        "rawRssUnit": "bytes",
+        "scopeMemoryMaxBytes": null,
+        "scopePeakBytes": null,
+        "scopeSwapMaxBytes": null,
+        "start": "2026-12-02T11:11:13.645632+00:00",
+        "wallSeconds": 2056.197
+      },
+      "originals_source_and_central_equal": true,
+      "retries": {},
+      "seal_end": "2026-12-02T11:52:26.517601+00:00",
+      "seal_exit": 0,
+      "seal_start": "2026-12-02T11:52:23.428495+00:00",
+      "sealed_bytes": 615688165,
+      "sealed_files": 13051,
+      "unapproved_differences": 0,
+      "worker_end": "2026-12-02T11:45:30.350921+00:00",
+      "worker_exit": 0,
+      "worker_start": "2026-12-02T11:11:11.147858+00:00"
+    }
+  },
+  "plan_sha256": "ed3674a6c83cc282667a44a6746a51e4badfb997f78c2cf190b17360ae3bb17f",
+  "retryPolicy": "none",
+  "run": "f-final-c3-20261202",
+  "total_comparison_inputs": 617,
+  "total_comparison_parts": 20,
+  "total_comparison_rows": 16100,
+  "total_machine_build_parts": 8,
+  "total_original_parts_including_builds": 28,
+  "tree": "498a7086df56c14e50801f92925781d4a398b79f",
+  "worker_approval_sha256": "e4946094b07a4ce16de725e6e4d39e2b304804e33d5ef16c25e88f58b595c676"
+}

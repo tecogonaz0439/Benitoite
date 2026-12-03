@@ -1,0 +1,24 @@
+{
+  "integer": "bottom",
+  "boolean": [false, false],
+  "other": false,
+  "widths": {
+    "Integer8": "bottom",
+    "Integer16": "bottom",
+    "Integer32": "bottom",
+    "UnsignedInteger16": "bottom",
+    "UnsignedInteger32": "bottom",
+    "UnsignedInteger64": "bottom"
+  },
+  "nonIntegerOther": false,
+  "mayFail": false,
+  "returnedInteger": "bottom",
+  "returnedWidths": {
+    "Integer8": "bottom",
+    "Integer16": "bottom",
+    "Integer32": "bottom",
+    "UnsignedInteger16": "bottom",
+    "UnsignedInteger32": "bottom",
+    "UnsignedInteger64": {"closed": ["18446744073709551615", "18446744073709551615"]}
+  }
+}

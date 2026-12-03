@@ -1,0 +1,8 @@
+// spec: 01-06 Type aliases (first release)
+type Window[T](n: Integer) = List[T]{xs | List.length(xs) = n}
+function f(limit: Integer, xs: Window[Integer{x | x <= limit}](3)) -> Unit
+  ()
+end function
+function main() -> Unit
+  ()
+end function

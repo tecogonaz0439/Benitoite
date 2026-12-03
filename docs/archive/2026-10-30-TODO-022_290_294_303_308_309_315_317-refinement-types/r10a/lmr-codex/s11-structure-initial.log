@@ -1,0 +1,8 @@
+開始版と同一: 核の規則・暫定拒否・信頼条件・状態・主な定理・checkerなど22ファイル
+既存定理の同一署名: 161、新規定理: 39、変更署名: 2
+変更署名: formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean: checkMethods_body
+変更署名: formal/Benitoite/Release/Refinement/Surface/Program.lean: ImplDecl.WellTyped.desugar
+Traceback (most recent call last):
+  File "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10a/lmr-codex/audit-s11-structure.py", line 65, in <module>
+    for p in new:assert p.removesuffix('.lean').removeprefix('formal/').replace('/','.') in seen,p
+AssertionError: formal/Benitoite/Release/Refinement/Surface/MethodBodyRangeExamples.lean

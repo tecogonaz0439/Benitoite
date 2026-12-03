@@ -1,4 +1,4 @@
-//! 生の推論構造と理由を保つ制約の索引キー（設計書 02-05「制約の解決」）。
+//! 生の推論構造と理由を保つ制約の索引キー（設計書 02-05「Constraint solving」）。
 use super::EffectConstraint;
 use crate::base::{BindingId, NodeId, Span};
 use crate::syntax::ast::{BinOp, UnOp};
@@ -17,6 +17,9 @@ enum Part {
     App(IHead, usize),
     Rigid(NodeId, u32),
     Error,
+    // 篩型は述語の構造も鍵に含める。述語が違えば別の制約として登録し、
+    // 重複の除去で義務を落とさない。束縛名は型の等号に影響しないので含めない。
+    Refined(crate::types::refine::SharedPred),
     // 原子の名前と範囲、Fail内の確定型も構造のEq/Hashへ含む。
     Effect(EffectSet, Option<EffInfer>, usize),
 }
@@ -147,6 +150,12 @@ impl EffectConstraintKey {
                     }
                     ITy::Param(i) => parts.push(Part::Param(*i)),
                     ITy::Rigid { clause, index } => parts.push(Part::Rigid(*clause, *index)),
+                    ITy::Refined(r) => {
+                        parts.push(Part::Refined(crate::types::refine::SharedPred::clone(
+                            &r.pred,
+                        )));
+                        pending.push(Pending::Ty(&r.base));
+                    }
                     ITy::Error => parts.push(Part::Error),
                 },
             }

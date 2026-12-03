@@ -1,4 +1,4 @@
-//! スケジューラ（設計書 02-08「タスクの切り替え」、02-09「タスクの待ちと取り消し」）。
+//! スケジューラ（設計書 02-08「Task switching」、02-09「Task waiting and cancellation」）。
 
 pub mod parts;
 pub mod testing;
@@ -56,7 +56,7 @@ impl Scheduler {
         self.next_timer = self.next_timer.wrapping_add(1);
         id
     }
-    /// 実行中のタスクを待たせる。要求を送り出しの列に公開する前に呼ぶ（02-09「IO 実行器」）。
+    /// 実行中のタスクを待たせる。要求を送り出しの列に公開する前に呼ぶ（02-09「IO executor」）。
     pub fn park(&mut self, task: TaskId, reason: WaitReason) {
         if self.check_park(task).is_err() {
             // VM は check_park を先に通す。
@@ -112,8 +112,8 @@ impl Scheduler {
         !self.timers.is_empty() || self.external_waiters != 0
     }
     /// 行き詰まりか: 待ち行列が空で、外部の待ち（`WaitReason::is_external`）で待つタスクもタイマーもなく、
-    /// 待つタスクがあるとき（02-08「タスクの切り替え」、02-09「IO 実行器」）。どのタスクも待って
-    /// いない外部の操作の記録と出力の転送は数えないので、ほかの状態は調べない（設計書 02-09「IO 実行器」）。
+    /// 待つタスクがあるとき（02-08「Task switching」、02-09「IO executor」）。どのタスクも待って
+    /// いない外部の操作の記録と出力の転送は数えないので、ほかの状態は調べない（設計書 02-09「IO executor」）。
     /// 止める手順の途中では、呼び出し側が停止の理由を置き換えない。
     pub fn is_deadlocked(&self) -> bool {
         self.ready.is_empty() && !self.waiting.is_empty() && !self.has_external_waits()

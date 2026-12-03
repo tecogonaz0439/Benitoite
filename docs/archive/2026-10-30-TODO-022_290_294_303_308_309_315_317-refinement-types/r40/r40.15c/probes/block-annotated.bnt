@@ -1,0 +1,14 @@
+data Opt[T]
+ Some(T)
+ None
+end data
+function main() -> Unit
+ ()
+end function
+function f() -> Boolean
+ bind p: Opt[Integer] <- Opt.None
+ bind b <- Opt.isSome(p)
+ return block
+ b
+ end block
+end function

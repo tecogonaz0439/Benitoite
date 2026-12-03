@@ -1,0 +1,9 @@
+function g() -> Integer
+  return 1
+end function
+
+function main() -> Unit
+  g() { bind y <- 1
+    return ()
+  }
+end function

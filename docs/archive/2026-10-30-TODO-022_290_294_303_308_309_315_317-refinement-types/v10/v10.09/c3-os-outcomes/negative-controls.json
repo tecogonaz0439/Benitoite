@@ -1,0 +1,50 @@
+{
+  "negative_controls": 6,
+  "all_matched": true,
+  "cases": [
+    {
+      "case": "summary-count",
+      "expected": "reject",
+      "exit": 1,
+      "matched": true,
+      "reason": "ValueError: 全要約値を原本から再導出"
+    },
+    {
+      "case": "missing-direct-child",
+      "expected": "reject",
+      "exit": 1,
+      "matched": true,
+      "reason": "ValueError: 全直接子を一対一に照合"
+    },
+    {
+      "case": "wrong-copy-origin",
+      "expected": "reject",
+      "exit": 1,
+      "matched": true,
+      "reason": "ValueError: コピー元と配置先"
+    },
+    {
+      "case": "nonzero-relabelled",
+      "expected": "reject",
+      "exit": 1,
+      "matched": true,
+      "reason": "ValueError: budget分類"
+    },
+    {
+      "case": "acceptance-expanded",
+      "expected": "reject",
+      "exit": 1,
+      "matched": true,
+      "reason": "ValueError: 受入と観測範囲を広げない"
+    },
+    {
+      "case": "wrong-candidate",
+      "expected": "reject",
+      "exit": 1,
+      "matched": true,
+      "reason": "ValueError: 正式原束の候補・木・計画・承認"
+    }
+  ],
+  "shared_originals_modified": false,
+  "product_or_ssh_executions": 0
+}

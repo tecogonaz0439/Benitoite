@@ -1,0 +1,151 @@
+{
+  "candidate_commit": "138d6785cb6e70880d55d47187ee5e94b04678a1",
+  "candidate_tree": "d6ae5a60a38c077468f4db5b61e46544c701fc6f",
+  "node": "m1macmini",
+  "run": "f-final-c1-20261202",
+  "start_utc": "2026-12-02T00:33:43.058874+00:00",
+  "end_utc": "2026-12-02T01:12:53.600365+00:00",
+  "wall_seconds": 2350.5746854999998,
+  "exit": 0,
+  "git_clean_after": true,
+  "config_sha256": "a47a6d21dd03ce5a154218aac00c16fce3cd610694d2db4e9af1c3b29366290e",
+  "operator_toolset_sha256": "4bd6c5144ce0df922b5f92e4f390221fb2354a3cdbe3da156056f3399cdcb2c8",
+  "farm_manifest_sha256": "310eec97e3d451f753d5cb2199884c51146b9105a07654fb5182c278ee210329",
+  "operator_file_checks": 51,
+  "toolchains": {
+    "rust": "1.98.1",
+    "rust_commit": "48a229ceaefd4985c50990b14116b6d856af0985",
+    "cargo": "1.98.1",
+    "cargo_commit": "797e8a9bca276c1c9f9f738d2a20f484fa4eea9d",
+    "rust_host": "aarch64-apple-darwin",
+    "lean": "4.34.1",
+    "lean_commit": "5045d0056413266e57c625dcd7c365b10e377c52",
+    "lake": "5.0.0-src+5045d00",
+    "elan": "4.2.4",
+    "elan_commit_prefix": "227caca13",
+    "bash": "3.2.57(1)-release",
+    "python": "3.9.6"
+  },
+  "hardware": {
+    "physical_cpu_count": 8,
+    "logical_cpu_count": 8,
+    "ram_bytes": 17179869184,
+    "model": "Macmini9,1"
+  },
+  "sampled_swap_max_mib": 1105.0,
+  "sampled_swap_limit": "約1分以上の間隔の保存標本だけであり、連続測定の最大値ではない。",
+  "cache": {
+    "source_worktree": "v10ff",
+    "source_commit": "a1daf115c75c067dacf516e6d17eaf6e847b60bb",
+    "independent_copy": true,
+    "candidate_lake_build_executed": true,
+    "old_comparison_outputs_adopted": false
+  },
+  "archive": {
+    "path": "m1-build-evidence.tgz",
+    "bytes": 1556480,
+    "sha256": "9597988c02548d1db456bd7abcb7ac2c3e505031d9e20ea1ff3fbfa6cf74252a"
+  },
+  "stages": {
+    "identity": {
+      "start": "2026-12-02T00:33:43.434936+00:00",
+      "end": "2026-12-02T00:33:44.366028+00:00",
+      "exit": 0,
+      "wallSeconds": 0.931,
+      "peakRssBytes": 56115200,
+      "rawRssUnit": "bytes",
+      "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+      "scopeMemoryMaxBytes": null,
+      "scopeSwapMaxBytes": null
+    },
+    "lake-build": {
+      "start": "2026-12-02T00:33:44.450377+00:00",
+      "end": "2026-12-02T01:07:59.825563+00:00",
+      "exit": 0,
+      "wallSeconds": 2055.404,
+      "peakRssBytes": 10143776768,
+      "rawRssUnit": "bytes",
+      "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+      "scopeMemoryMaxBytes": null,
+      "scopeSwapMaxBytes": null
+    },
+    "rust-answerer": {
+      "start": "2026-12-02T01:07:59.902879+00:00",
+      "end": "2026-12-02T01:10:31.163880+00:00",
+      "exit": 0,
+      "wallSeconds": 151.263,
+      "peakRssBytes": 4679974912,
+      "rawRssUnit": "bytes",
+      "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+      "scopeMemoryMaxBytes": null,
+      "scopeSwapMaxBytes": null
+    },
+    "rust-exchange-cli": {
+      "start": "2026-12-02T01:10:31.205786+00:00",
+      "end": "2026-12-02T01:12:53.226323+00:00",
+      "exit": 0,
+      "wallSeconds": 142.022,
+      "peakRssBytes": 4686544896,
+      "rawRssUnit": "bytes",
+      "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+      "scopeMemoryMaxBytes": null,
+      "scopeSwapMaxBytes": null
+    }
+  },
+  "artifacts": [
+    {
+      "path": "formal/.lake/build/bin/desugarDiff",
+      "exists": true,
+      "bytes": 158377744,
+      "sha256": "28e312d3f803d46e5047cd70cb6396d862a5e25098cb06ada113002454cda365"
+    },
+    {
+      "path": "formal/.lake/build/bin/builtinCheck",
+      "exists": true,
+      "bytes": 158217584,
+      "sha256": "1e5ba99040465b80651e63a06a01deac7f681063e22901466c68ac7c51d2b513"
+    },
+    {
+      "path": "formal/.lake/build/bin/coverageDiff",
+      "exists": true,
+      "bytes": 137840736,
+      "sha256": "757045d9bf74b808b5f797baa75cffc6b3a58a1392c4bb794f6772a8542092bc"
+    },
+    {
+      "path": "formal/.lake/build/bin/coverageProgramDiff",
+      "exists": true,
+      "bytes": 139831024,
+      "sha256": "836fd2b0d16e94af08151c68341ba2c017d4178d659cf992e5e7ad038cf491f0"
+    },
+    {
+      "path": "formal/.lake/build/bin/surfaceCheck",
+      "exists": true,
+      "bytes": 161018720,
+      "sha256": "8dd253129659a4b36fc62d68637a8429f3e719051b9eb62f6a4612b7ad999621"
+    },
+    {
+      "path": "formal/.lake/build/bin/surfaceCheckAll",
+      "exists": true,
+      "bytes": 161104976,
+      "sha256": "27cc106babc09c886dcbe14280a857e80062bc987e4659e9fd2c27b86e6be6b9"
+    },
+    {
+      "path": "formal/.lake/build/bin/intervalDiff",
+      "exists": true,
+      "bytes": 138835264,
+      "sha256": "007eb91f86c474ed2b5afad989dad518599c17d0950b86adbf60d138eeb6b846"
+    },
+    {
+      "path": "target/formal-exchange/debug/examples/answer_proof_queries",
+      "exists": true,
+      "bytes": 9143384,
+      "sha256": "8626b2f0fe2b7ae9b77b1e457a0e71849f6d722089638c89a969e0495130e2d8"
+    },
+    {
+      "path": "target/formal-cli/debug/benitoite",
+      "exists": true,
+      "bytes": 141811528,
+      "sha256": "cb57b408f383c333a5ec3f4c527cdaf2b78d69c8094833f5adbb4e67a85f09f4"
+    }
+  ]
+}

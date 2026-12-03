@@ -1,0 +1,12 @@
+Except.ok ()
+Except.error { path := [1],
+  reason := "type or certificate check failed",
+  kind := Benitoite.Release.Refinement.Surface.Check.ErrorKind.rejected }
+Except.error { path := [1],
+  reason := "type or certificate check failed",
+  kind := Benitoite.Release.Refinement.Surface.Check.ErrorKind.rejected }
+Except.ok ()
+Except.error { path := [1],
+  reason := "type or certificate check failed",
+  kind := Benitoite.Release.Refinement.Surface.Check.ErrorKind.rejected }
+Except.ok ()

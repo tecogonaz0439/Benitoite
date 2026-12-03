@@ -1,0 +1,7 @@
+type Pos = Integer{v | 0 < v}
+function same(a: Pos, b: Pos) -> Boolean
+  return a = b
+end function
+function mixed(a: Pos, b: Integer) -> Boolean
+  return a <> b
+end function

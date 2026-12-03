@@ -1,0 +1,71 @@
+{
+  "C1_upstream_bodies_reverified": 11,
+  "Git_writes": 0,
+  "P_writes": 0,
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "candidateAccepted": false,
+  "generator_files": 20,
+  "links": [
+    {
+      "href": "input-identity.json",
+      "source": "overlay",
+      "target": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.08/c3-cited-local/input-identity.json"
+    },
+    {
+      "href": "check-citations.json",
+      "source": "overlay",
+      "target": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.08/c3-cited-local/check-citations.json"
+    },
+    {
+      "href": "short-citation.json",
+      "source": "overlay",
+      "target": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.08/c3-cited-local/short-citation.json"
+    },
+    {
+      "href": "../../../advisories/v10/c2-local/README.md",
+      "source": "candidate C3",
+      "target": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/c2-local/README.md"
+    },
+    {
+      "href": "../../../advisories/v10/c2-local/change/summary.json",
+      "source": "candidate C3",
+      "target": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/c2-local/change/summary.json"
+    },
+    {
+      "href": "../../../advisories/v10/c2-local/release/summary.json",
+      "source": "candidate C3",
+      "target": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/c2-local/release/summary.json"
+    },
+    {
+      "href": "toolchain-citation.json",
+      "source": "overlay",
+      "target": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.08/c3-cited-local/toolchain-citation.json"
+    },
+    {
+      "href": "../../../../../tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/results.md",
+      "source": "candidate C3",
+      "target": "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/results.md"
+    },
+    {
+      "href": "../c2-short.md",
+      "source": "candidate C3",
+      "target": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.08/c2-short.md"
+    },
+    {
+      "href": "../../../../../tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/binary-provenance.json",
+      "source": "candidate C3",
+      "target": "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/binary-provenance.json"
+    }
+  ],
+  "materialized_input_uses": 234,
+  "materialized_unique_inputs": 117,
+  "network_calls": 0,
+  "new_measurements": 0,
+  "primary_source_bodies_reverified": 16,
+  "private_path_leaks": [],
+  "product_calls": 0,
+  "relevant_input_files": 37,
+  "saved_advisory_DB_commit": "8b46c1ad6c00f8bf237b4b12a64652364eb3b2e8",
+  "short_raw_index_files_reverified": 488,
+  "source_files_bound_to_C3": 168
+}

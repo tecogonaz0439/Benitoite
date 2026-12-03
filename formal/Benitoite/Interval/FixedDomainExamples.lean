@@ -7,7 +7,7 @@ import Benitoite.Interval.BudgetReach
 
 定義域の端・不交差・空区間と、同じ表示名の別宣言を区別する。
 評価関係を実際に合成し、定義域内で他の失敗が残ることも確かめる
-（設計書 01-12「区間解析の直接引数と固定の定義域」）。
+（設計書 01-12「Direct arguments and fixed domains in interval analysis」）。
 -/
 namespace Benitoite.Interval.FixedDomainExamples
 open Benitoite.Release Benitoite.Surface

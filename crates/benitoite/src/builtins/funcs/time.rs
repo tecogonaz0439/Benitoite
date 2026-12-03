@@ -12,7 +12,7 @@ mod text {
     pub const FORMAT_SPECIFIER: &str = "unknown or incomplete time format specifier";
 }
 
-// 欄の位置はソースの宣言順に揃える（設計書 02-06「脱糖」）。
+// 欄の位置はソースの宣言順に揃える（設計書 02-06「Desugaring」）。
 mod instant {
     pub const UNIX_NANOSECONDS: u32 = 0;
 }
@@ -283,7 +283,7 @@ fn error_value<'e>(
 }
 
 // jiff の書き出しを上限付きの構築器につなぐ。資源の不足は jiff の誤りにせず
-// Stop のまま返す（設計書 02-09「一つの操作で作る値の大きさの上限」）。
+// Stop のまま返す（設計書 02-09「Single-operation value size limits」）。
 struct TimeWriter {
     buf: StrBuf,
     failure: Option<Stop>,

@@ -1,0 +1,10 @@
+function f(c: Boolean, a: Option[Integer], b: Option[Integer{v | 0 < v}]) -> Option[Integer{v | 0 < v}]
+  bind n <- try match c with
+    case true -> b
+    case false -> a
+  end match
+  return Option.Some(n)
+end function
+function main() -> Unit
+  ()
+end function

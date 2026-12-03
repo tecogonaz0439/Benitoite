@@ -1,0 +1,8 @@
+== plan: level work against d0ef97481 (changed files not classified) (partial selection: --only formal_build)
+   [formal_build] because of --only (estimate: several min (cache dependent))
+      command: (cd formal && lake build); reject declarations using sorry
+   later: stage checks named connections; change covers full regression; release checks the candidate
+== formal_build
+selected checks passed
+
+LMR_S02_MEASUREMENT {"command": ["../scripts/check.sh", "--level", "work", "--base", "d0ef97481", "--only", "formal_build"], "exit": 0, "wall_seconds": 0.392, "time": "2026-11-13T10:29:09+0900", "ru_maxrss": 91144192}

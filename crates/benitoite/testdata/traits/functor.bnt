@@ -1,4 +1,4 @@
-// spec: 01-06 高カインド型（初回リリース版）
+// spec: 01-06 Higher-kinded types (first release)
 import Benitoite.Trait
 trait Functor[F[_]]
   function map[A, B, effect E](x: F[A], f: function(value: A) -> B uses E) -> F[B] uses E

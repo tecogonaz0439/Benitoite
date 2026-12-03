@@ -1,0 +1,7 @@
+function fl(a: Integer, xs: List[Integer{v | a < v}]) -> Unit
+  ()
+end function
+function main() -> Unit
+  bind h <- fl(xs: _, a: 5)
+  h(xs: [1])
+end function

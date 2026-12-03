@@ -1,5 +1,5 @@
-//! 整形の結果の書き出し（設計書 06-03「字句の間の空白」「字下げ」「コメント」「空の行」「行末と文字」
-//! 「複数行の文字列」）。字句の字面は元のソースから写し、AST を出力し直さない（06-03「整形の考え方」）。
+//! 整形の結果の書き出し（設計書 06-03「Inter-token spacing」「Indentation」「Comments」「Blank lines」「Line endings and characters」
+//! 「Multiline strings」）。字句の字面は元のソースから写し、AST を出力し直さない（06-03「Formatting principles」）。
 
 use super::roles::RoleTable;
 use crate::syntax::token::{Comment, Token};
@@ -22,8 +22,8 @@ use crate::syntax::token::{CommentKind, TokenKind};
 
 /// 整形の結果のバイト列を作る（本章「書き出し」）。
 pub fn print(input: &PrintInput<'_>) -> Vec<u8> {
-    // 書き手の改行の位置は保つ（06-03「整形の考え方」）ので、改行の印で区切った論理の行を単位に、行の種類（シェバン・空・
-    // コメントだけ・コード）を決め、空の行の数と字下げを行ごとに決めてから書き出す（06-03「空の行」「コメント」）。
+    // 書き手の改行の位置は保つ（06-03「Formatting principles」）ので、改行の印で区切った論理の行を単位に、行の種類（シェバン・空・
+    // コメントだけ・コード）を決め、空の行の数と字下げを行ごとに決めてから書き出す（06-03「Blank lines」「Comments」）。
     let text = input.text;
     let lines = split_lines(input);
     let groups = string_groups(input.tokens, text);
@@ -38,7 +38,7 @@ pub fn print(input: &PrintInput<'_>) -> Vec<u8> {
         verbatim_end: 0,
     };
     if text.starts_with(BOM) {
-        // 先頭の U+FEFF は残す（06-03「行末と文字」）。
+        // 先頭の U+FEFF は残す（06-03「Line endings and characters」）。
         printer.out.extend_from_slice(BOM);
     }
     let mut previous: Option<usize> = None;
@@ -71,7 +71,7 @@ pub fn print(input: &PrintInput<'_>) -> Vec<u8> {
     printer.out
 }
 
-/// ファイルの先頭のバイト順マーク（06-03「行末と文字」）。
+/// ファイルの先頭のバイト順マーク（06-03「Line endings and characters」）。
 const BOM: &[u8] = "\u{feff}".as_bytes();
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -99,7 +99,7 @@ struct Line {
     start: usize,
 }
 
-/// 空の行の扱い（06-03「空の行」）。
+/// 空の行の扱い（06-03「Blank lines」）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum BlankRule {
     Zero,
@@ -115,7 +115,7 @@ struct StringGroup {
     /// 組のどれかの字句が改行を含むか（複数行の文字列か）。`StrStart` に改行がなく後の `StrMid` に改行がある組があるので、
     /// 字句の単位でなく組の単位で決める
     multiline: bool,
-    /// 開きの `"""` を含む行の字下げの変化の量（06-03「複数行の文字列」の `b - a`）。組の最初の字句を書くときに決める
+    /// 開きの `"""` を含む行の字下げの変化の量（06-03「Multiline strings」の `b - a`）。組の最初の字句を書くときに決める
     delta: Option<isize>,
 }
 
@@ -231,7 +231,7 @@ fn split_lines(input: &PrintInput<'_>) -> Vec<Line> {
     lines
 }
 
-/// ファイルの先頭（U+FEFF の後）が `#!` で始まるか（01-01「シェバンの行（初回リリース版）」）。
+/// ファイルの先頭（U+FEFF の後）が `#!` で始まるか（01-01「Shebang lines (first release)」）。
 fn is_shebang(text: &[u8]) -> bool {
     text.strip_prefix(BOM).unwrap_or(text).starts_with(b"#!")
 }
@@ -300,7 +300,7 @@ impl Printer<'_, '_> {
         self.tables.line_of_token.get(token).copied().flatten()
     }
 
-    /// 行 `index` の前の空の行の扱い。`previous` は前の空でない行（06-03「空の行」）。
+    /// 行 `index` の前の空の行の扱い。`previous` は前の空でない行（06-03「Blank lines」）。
     fn blank_rule(&self, previous: Option<usize>, index: usize) -> BlankRule {
         let Some(prev_index) = previous else {
             return BlankRule::Zero;
@@ -388,7 +388,7 @@ impl Printer<'_, '_> {
             LineKind::Comment => {
                 // コメントだけの行は、後の最初のコードの行の段に置く。閉じの字句か、
                 // 中身が空の分岐・本体の後の `else`・`with` なら、構文の中の段に置く
-                // （設計書 06-03「コメント」）。
+                // （設計書 06-03「Comments」）。
                 let level = self
                     .next_code(index)
                     .and_then(|i| self.line(i))
@@ -413,7 +413,7 @@ impl Printer<'_, '_> {
                     if token_index == line.first {
                         self.indent(role.level);
                     } else if role.space_before {
-                        // 同じ行の字句の間の空白とタブは、空白一つか何もなしに置き換える（06-03「字句の間の空白」）。
+                        // 同じ行の字句の間の空白とタブは、空白一つか何もなしに置き換える（06-03「Inter-token spacing」）。
                         self.out.push(b' ');
                     }
                     self.write_token(token_index);
@@ -422,7 +422,7 @@ impl Printer<'_, '_> {
                     return;
                 }
                 if line.comment.is_some() {
-                    // 行末のコメントの前は空白一つ（06-03「コメント」）。
+                    // 行末のコメントの前は空白一つ（06-03「Comments」）。
                     self.out.push(b' ');
                     self.write_comment(line.comment);
                 }
@@ -443,7 +443,7 @@ impl Printer<'_, '_> {
         self.out.resize(self.out.len().saturating_add(width), b' ');
     }
 
-    /// コメントを、行末の空白とタブを除いて写す（06-03「コメント」「行末と文字」）。
+    /// コメントを、行末の空白とタブを除いて写す（06-03「Comments」「Line endings and characters」）。
     fn write_comment(&mut self, comment: Option<usize>) {
         let Some(c) = comment.and_then(|c| self.input.comments.get(c)) else {
             return;
@@ -455,7 +455,7 @@ impl Printer<'_, '_> {
     }
 
     /// 字句の字面を写す。複数行の文字列の字句は、内容の行と閉じの行を開きの行の字下げの変化だけ動かす
-    /// （06-03「複数行の文字列」）。
+    /// （06-03「Multiline strings」）。
     fn write_token(&mut self, index: usize) {
         let Some(token) = self.input.tokens.get(index) else {
             return;
@@ -468,7 +468,7 @@ impl Printer<'_, '_> {
             && let Some(raw) = text.get(start..end)
         {
             // 拒否する要素の内部には構文上の役割を付けない。コメントや改行も含めて
-            // 元の範囲を一度だけ写す（設計書 06-03「字句の間の空白」）。
+            // 元の範囲を一度だけ写す（設計書 06-03「Inter-token spacing」）。
             self.out.extend_from_slice(raw);
             self.verbatim_end = end;
             self.verbatim_index = self.verbatim_index.saturating_add(1);
@@ -519,7 +519,7 @@ impl Printer<'_, '_> {
         let mut first = true;
         while let Some(piece) = pieces.next() {
             let is_last = pieces.peek().is_none();
-            // CR LF は LF にする（06-03「行末と文字」）。
+            // CR LF は LF にする（06-03「Line endings and characters」）。
             let piece = if is_last {
                 piece
             } else {
@@ -575,7 +575,7 @@ fn out_line_start(out: &[u8]) -> usize {
     line_start_of(out, out.len())
 }
 
-/// `from` から続く空白とタブの数（06-03「複数行の文字列」の字下げの文字数）。
+/// `from` から続く空白とタブの数（06-03「Multiline strings」の字下げの文字数）。
 fn leading_blank(bytes: &[u8], from: usize) -> usize {
     bytes
         .get(from..)

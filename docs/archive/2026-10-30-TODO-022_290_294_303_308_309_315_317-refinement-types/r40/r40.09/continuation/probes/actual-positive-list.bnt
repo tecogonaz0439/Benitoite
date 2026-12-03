@@ -1,0 +1,10 @@
+function need(ss: List[Set[Integer]]) -> Unit
+  ()
+end function
+function use(xs: List[Integer]) -> Unit
+  bind s <- Set.fromList(xs: xs)
+  need(ss: [s])
+end function
+function main() -> Unit
+  ()
+end function

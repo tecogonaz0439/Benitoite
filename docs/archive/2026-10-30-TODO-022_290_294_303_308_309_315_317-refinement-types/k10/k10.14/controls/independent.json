@@ -1,0 +1,215 @@
+[
+  {
+    "name": "annotation-negative",
+    "entry": "target/inventory-donors/annotation-negative.bnt",
+    "group": "formal-check",
+    "owner": "main",
+    "definition": "fn:44",
+    "bodyPath": [
+      0,
+      1,
+      1
+    ],
+    "path": [
+      "bind",
+      "rest",
+      "last",
+      "expr",
+      "call",
+      "args",
+      0
+    ],
+    "before": {
+      "literal": {
+        "value": {
+          "integer": {
+            "value": 1
+          }
+        }
+      }
+    },
+    "after": {
+      "local": {
+        "index": 0
+      }
+    },
+    "sourceSha256": "a6d2ae13689d932e212722a10f7b268f28d777c83d07010eb93a95786aeaf271",
+    "sha256": {
+      "corpus": "6cec90ffec548168a76c2f0e2d65f96b52db1c568f8e313bedd80f0b2c1a7cc3",
+      "builtins": "270a17308c4dcc625a50417ba73cb0bbdb84abdc02467324b38be47e66666b76",
+      "stdlib": "85429b55355590d94d83d1894f93da0ca8cdc6afcb16f6a02eba873730e1857c",
+      "rejected": "7a841e1aff6d24a69ca487fb8062e8bcfe77edca22e2296544c0590156778542"
+    }
+  },
+  {
+    "name": "discard-negative",
+    "entry": "target/inventory-donors/discard-negative.bnt",
+    "group": "formal-check",
+    "owner": "probe",
+    "definition": "fn:44",
+    "bodyPath": [
+      0,
+      1,
+      1
+    ],
+    "path": [
+      "discard",
+      "rest",
+      "last",
+      "expr",
+      "call",
+      "args",
+      0
+    ],
+    "before": {
+      "literal": {
+        "value": {
+          "integer": {
+            "value": 1
+          }
+        }
+      }
+    },
+    "after": {
+      "local": {
+        "index": 0
+      }
+    },
+    "sourceSha256": "b8f14d9cac0899574eddd11f98126827e8018fe60c839715ee49b7b536df14e7",
+    "sha256": {
+      "corpus": "d1482a507079081775ebad400ea8c8cd98c3f36fe005e16fe7bc4190addcdce1",
+      "builtins": "241aa183c02137c77b9ffee8d19d6b77a86ccfdb695de3025484b3cf9063a196",
+      "stdlib": "356cc94fae8cfb7c80bd228cc5b274d5e341213a531b5848a154f7a319856954",
+      "rejected": "4f42d708e54fb109d2dc8a8b49c5c8aa0d890b62b293c7a5f94904d88af9e5cb"
+    }
+  },
+  {
+    "name": "pattern-negative",
+    "entry": "target/inventory-donors/pattern-negative.bnt",
+    "group": "formal-check",
+    "owner": "main",
+    "definition": "fn:46",
+    "bodyPath": [
+      0,
+      1,
+      1
+    ],
+    "path": [
+      "bindPat",
+      "rest",
+      "last",
+      "expr",
+      "call",
+      "args",
+      0
+    ],
+    "before": {
+      "literal": {
+        "value": {
+          "integer": {
+            "value": 1
+          }
+        }
+      }
+    },
+    "after": {
+      "local": {
+        "index": 0
+      }
+    },
+    "sourceSha256": "f9f7e43da93e2d53f55b1ed5294006ac4e95a2bee2267598c1f59ae201a54173",
+    "sha256": {
+      "corpus": "54eb18d8e12d9a1311b6d7d8235df367011e3443cf2db5c8c1b0aca858ad8f62",
+      "builtins": "f40fda9750e3d8580509f143fcf33c13a5050ccb1763966a299c545cbdde0490",
+      "stdlib": "b4be43f093e014747452f696af002c4b04b38909db8ae22887337f1b29f8c302",
+      "rejected": "2a27c6f0b4880b9a04df191dc1903e98c9b676a89eb8c57a7aad094e7fe49cd1"
+    }
+  },
+  {
+    "name": "list-negative",
+    "entry": "target/inventory-donors/list-negative.bnt",
+    "group": "formal-check",
+    "owner": "main",
+    "definition": "fn:45",
+    "bodyPath": [
+      0,
+      2,
+      1
+    ],
+    "path": [
+      "bind",
+      "rest",
+      "last",
+      "expr",
+      "call",
+      "args",
+      0,
+      "list",
+      "elems",
+      0
+    ],
+    "before": {
+      "literal": {
+        "value": {
+          "integer": {
+            "value": 1
+          }
+        }
+      }
+    },
+    "after": {
+      "local": {
+        "index": 0
+      }
+    },
+    "sourceSha256": "0d7bc90055ebf64e56158550f04d1a5f748b02aebc740874db558fae5dea69d4",
+    "sha256": {
+      "corpus": "f568f4a0f3b8c79005c9b8b868edb4ab14c789f94aeabb03e436e5ca0ff46990",
+      "builtins": "e9f94b5cdb053b35e15b08d0a449e623527e5fbd28acd153f8254947f2e0dc7c",
+      "stdlib": "29d8878c8648676f799a4384b609036df6fcb727b4348d440c8a54fa82eca83e",
+      "rejected": "cc5e8a3bcd5cf20563308930dc5af97388df6a75489f63c3d76f05ed389726e7"
+    }
+  },
+  {
+    "name": "record-negative",
+    "entry": "target/inventory-donors/record-negative.bnt",
+    "group": "formal-check",
+    "owner": "main",
+    "definition": "fn:45",
+    "bodyPath": [
+      0,
+      0,
+      1
+    ],
+    "path": [
+      "bind",
+      "rest",
+      "lastDiscard",
+      "expr",
+      "record",
+      "args",
+      0
+    ],
+    "before": {
+      "literal": {
+        "value": {
+          "integer": {
+            "value": 1
+          }
+        }
+      }
+    },
+    "after": {
+      "local": {
+        "index": 0
+      }
+    },
+    "sourceSha256": "4fd3763b0b4b6c4d495d26067eca3ec0a69d3106a368dabe692bab676da7dd81",
+    "sha256": {
+      "corpus": "622c6684a6933ac345ec7bf901da9a9e7ff6c65f379b7478daa3fe9549ca6715",
+      "builtins": "52b41af7c7a0162317680042284cfda4078d64ea03b81c1c789b1d6df90a086b",
+      "stdlib": "218320cae6d59abd73da7483c41deab140eba054f3d3164cdcf3f3865188c92c",
+      "rejected": "195b88f6fc870c9a26f7c845a237dfc6e8b08b3be8b53d709cb55132379ae03d"
+    }
+  }
+]

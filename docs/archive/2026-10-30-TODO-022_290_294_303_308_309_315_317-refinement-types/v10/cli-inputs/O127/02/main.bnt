@@ -1,0 +1,5 @@
+import Benitoite.String
+function main() -> Unit
+  bind s: String{v | String.charactersIn(text: v, minimum: 'a', maximum: 'z')} <- "Abc"
+  ()
+end function

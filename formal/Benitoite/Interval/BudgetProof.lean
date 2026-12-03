@@ -5,7 +5,7 @@ import Benitoite.Interval.BudgetAnalyze
 
 入力からある保存列には新しい部分木の性質を要求しない。
 成功値の性質と、成功・停止に共通の追加分の性質を別々に合成する。
-（設計書 01-12「区間解析の予算付きの式とフロー」）。
+（設計書 01-12「Budgeted expressions and flow for interval analysis」）。
 -/
 namespace Benitoite.Interval.BudgetAnalysis
 open Benitoite.Surface Benitoite.Release Budget

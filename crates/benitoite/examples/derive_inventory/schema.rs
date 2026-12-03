@@ -1,18 +1,79 @@
-//! 外部契約の型・署名を明示し、内部の番号と表示順へ依存させない（設計書 03-06「外部生成の宣言情報」）。
+//! 外部契約の型・署名を明示し、内部の番号と表示順へ依存させない（設計書 03-06「Declaration inventory for external derivation」）。
 use super::{Error, Output, kind, ranges, text, type_params, visibility};
 use benitoite::{
     base::BindingId,
     resolve::BindingKind,
     syntax::ast::Item,
     types::{
-        EffectName, EffectSet, ParamKind, Scheme, Ty, TyCon, TyHead, TypeArg,
+        EffectName, EffectSet, ParamKind, RefinedTy, Scheme, Ty, TyCon, TyHead, TypeArg,
+        refine::{Comparison, FloatClass, FloatWidth, Measure, Pred, Sort, Term, TermVar},
         signature::RangeSignature,
     },
 };
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
+mod field_text {
+    pub(super) const JSON: &str = "JSON";
+    pub(super) const PROPERTY: &str = "Property";
+    pub(super) const GENERATION: &str = "generation";
+    pub(super) fn path_bases(feature: &str) -> String {
+        format!(
+            "unsupported {feature} field type: PathBases; PathBases must be issued by Process.pathBases"
+        )
+    }
+}
+
+fn refinement_sort(s: &Sort) -> Value {
+    json!(match s {
+        Sort::Integer => "integer",
+        Sort::Character => "character",
+        Sort::Float64 => "float64",
+        Sort::Float32 => "float32",
+        Sort::Decimal => "decimal",
+        Sort::Boolean => "boolean",
+        Sort::Unit => "unit",
+        Sort::String => "string",
+        Sort::List => "list",
+        Sort::Bytes => "bytes",
+        Sort::Map => "map",
+        Sort::Set => "set",
+        Sort::Data => "data",
+        Sort::Target(k) => return json!({"target":ranges::kind(*k)}),
+    })
+}
+
+fn refinement_target(t: &benitoite::types::scope::Target) -> Value {
+    use benitoite::types::scope::{Family, HostTarget, Target};
+    fn host(h: &HostTarget) -> Value {
+        match h {
+            HostTarget::Name(n) => json!({"name":n.labels()}),
+            HostTarget::Ip(ip) => {
+                json!({"ip":{"family":match ip.family(){Family::V4=>"v4",Family::V6=>"v6"},"bits":ip.bits().to_string()}})
+            }
+        }
+    }
+    match t {
+        Target::Path(p) => json!({"path":p.parts()}),
+        Target::Host(h) => json!({"host":host(h)}),
+        Target::Endpoint(e) => json!({"endpoint":{"host":host(&e.host),"port":e.port.value()}}),
+    }
+}
+
 impl Output<'_> {
+    pub(super) fn add_alias_constraints(
+        &self,
+        object: &mut serde_json::Map<String, Value>,
+        scheme: &Scheme,
+    ) -> Result<(), Error> {
+        if !scheme.class_constraints.is_empty() {
+            object.insert(
+                "aliasConstraints".into(),
+                self.constraints(&scheme.class_constraints, &scheme.type_params)?,
+            );
+        }
+        Ok(())
+    }
     fn con_name(&self, con: TyCon) -> Result<String, Error> {
         match con {
             TyCon::Builtin(id) => {
@@ -87,8 +148,262 @@ impl Output<'_> {
                 Ok(json!({"tag":"parameter","index":index}))
             }
             Ty::Fn(f) => self.function_type(&f.param_names, &f.params, &f.ret, &f.effects, s, rs),
+            Ty::Refined(r) => self.refined_type(r, s, rs),
             Ty::Rigid { .. } => Err(text::INVALID_SCHEMA.into()),
         }
+    }
+    #[inline(never)]
+    fn refined_type(&self, r: &RefinedTy, s: &Scheme, rs: &RangeSignature) -> Result<Value, Error> {
+        Ok(json!({"tag":"refined", "base":self.ty(r.base(),s,rs)?,
+            "binder":r.binder().0,"predicate":self.predicate(r.pred())?}))
+    }
+
+    // 宣言の在庫にも述語を残し、生成できるかの判断を消費側に委ねる（設計書 03-06「Declaration inventory for external derivation」）。
+    // 大きい枝を再帰の振り分けから分け、型の深さごとの枠を増やさない。
+    pub(super) fn predicate(&self, p: &Pred) -> Result<Value, Error> {
+        match p {
+            Pred::And(l, r) => self.predicate_pair("and", l, r),
+            Pred::Or(l, r) => self.predicate_pair("or", l, r),
+            Pred::Not(p) => self.predicate_not(p),
+            Pred::True
+            | Pred::False
+            | Pred::Eq(..)
+            | Pred::Le(..)
+            | Pred::Lt(..)
+            | Pred::Compare { .. }
+            | Pred::FloatClass { .. }
+            | Pred::DecimalRepresented(_)
+            | Pred::CharactersIn { .. }
+            | Pred::Member { .. }
+            | Pred::ConstructorIs { .. } => self.predicate_atom(p),
+        }
+    }
+    pub(super) fn check_field_type(&self, ty: &Ty) -> Result<(), Error> {
+        let mut pending = vec![ty];
+        while let Some(ty) = pending.pop() {
+            match ty {
+                Ty::Con(TyCon::Builtin(id), _, _)
+                    if *id == benitoite::types::builtin::BuiltinTypeId::PATH_BASES =>
+                {
+                    // PathBases は処理系が発行する。生成器が欄から構築する入口を作らない（設計書 01-06「Scoped opaque standard types」）。
+                    let feature = if self.targets.iter().any(|t| t.get("json").is_some()) {
+                        field_text::JSON
+                    } else if self.targets.iter().any(|t| t.get("property").is_some()) {
+                        field_text::PROPERTY
+                    } else {
+                        field_text::GENERATION
+                    };
+                    return Err(field_text::path_bases(feature).into());
+                }
+                Ty::Con(_, args, _) | Ty::App(_, args) => pending.extend(args),
+                Ty::Fn(f) => {
+                    pending.extend(&f.params);
+                    pending.push(&f.ret);
+                    pending.extend(&f.effects.failures);
+                }
+                Ty::Refined(r) => pending.push(r.base()),
+                Ty::Param(_) | Ty::Rigid { .. } => {}
+            }
+        }
+        Ok(())
+    }
+    #[inline(never)]
+    fn predicate_pair(&self, tag: &str, l: &Pred, r: &Pred) -> Result<Value, Error> {
+        Ok(json!({"tag":tag,"left":self.predicate(l)?,"right":self.predicate(r)?}))
+    }
+    #[inline(never)]
+    fn predicate_not(&self, p: &Pred) -> Result<Value, Error> {
+        Ok(json!({"tag":"not","value":self.predicate(p)?}))
+    }
+    #[inline(never)]
+    fn predicate_atom(&self, p: &Pred) -> Result<Value, Error> {
+        Ok(match p {
+            Pred::True => json!({"tag":"true"}),
+            Pred::False => json!({"tag":"false"}),
+            Pred::Eq(l, r) => self.predicate_relation("eq", l, r)?,
+            Pred::Le(l, r) => self.predicate_relation("le", l, r)?,
+            Pred::Lt(l, r) => self.predicate_relation("lt", l, r)?,
+            Pred::Compare {
+                sort,
+                op,
+                left,
+                right,
+            } => json!({"tag":"compare","sort":refinement_sort(sort),
+                "op":match op {Comparison::Eq=>"eq",Comparison::Ne=>"ne",Comparison::Lt=>"lt",Comparison::Le=>"le",Comparison::Gt=>"gt",Comparison::Ge=>"ge"},
+                "left":self.term(left)?,"right":self.term(right)?}),
+            Pred::FloatClass {
+                width,
+                class,
+                value,
+            } => {
+                json!({"tag":"floatClass","width":match width {FloatWidth::Binary32=>32,FloatWidth::Binary64=>64},
+                "class":match class {FloatClass::Finite=>"finite",FloatClass::Nan=>"nan",FloatClass::PositiveInfinity=>"positiveInfinity",FloatClass::NegativeInfinity=>"negativeInfinity",FloatClass::PositiveZero=>"positiveZero",FloatClass::NegativeZero=>"negativeZero"},"value":self.term(value)?})
+            }
+            Pred::DecimalRepresented(v) => {
+                json!({"tag":"decimalRepresented","value":self.term(v)?})
+            }
+            Pred::CharactersIn { text, lo, hi } => {
+                json!({"tag":"charactersIn","value":self.term(text)?,"lo":lo.to_string(),"hi":hi.to_string()})
+            }
+            Pred::Member { kind, value, range } => {
+                json!({"tag":"member","kind":ranges::kind(*kind),"value":self.term(value)?,
+                "ix":ranges::index(&benitoite::types::builtin::RangeIndex::fixed(range.clone()),Some(*kind),&RangeSignature::default())?})
+            }
+            Pred::ConstructorIs { value, constructor } => {
+                json!({"tag":"constructorIs","value":self.term(value)?,"constructor":self.constructor_name(constructor)?})
+            }
+            Pred::And(..) | Pred::Or(..) | Pred::Not(..) => return Err(text::INVALID_SCHEMA.into()),
+        })
+    }
+    #[inline(never)]
+    fn predicate_relation(&self, tag: &str, l: &Term, r: &Term) -> Result<Value, Error> {
+        Ok(json!({"tag":tag,"left":self.term(l)?,"right":self.term(r)?}))
+    }
+    fn constructor_name(&self, c: &benitoite::types::refine::ConName) -> Result<String, Error> {
+        match c.binding() {
+            Some(id) => {
+                let name = self.name(id);
+                if name.is_empty() {
+                    Err(text::INVALID_SCHEMA.into())
+                } else {
+                    Ok(name)
+                }
+            }
+            None => Ok(c.text().into_owned()),
+        }
+    }
+    fn term(&self, t: &Term) -> Result<Value, Error> {
+        match t {
+            Term::Field(..)
+            | Term::Measure(..)
+            | Term::Add(..)
+            | Term::Neg(..)
+            | Term::Scale(..) => self.term_operation(t),
+            Term::ListValue(..)
+            | Term::SetValue(..)
+            | Term::MapValue { .. }
+            | Term::DataValue { .. } => self.term_collection(t),
+            Term::Var(_)
+            | Term::Integer(_)
+            | Term::Character(_)
+            | Term::Float64(_)
+            | Term::Float32(_)
+            | Term::Decimal { .. }
+            | Term::Boolean(_)
+            | Term::Unit
+            | Term::String(_)
+            | Term::BytesValue(_)
+            | Term::TargetValue(_) => self.term_leaf(t),
+        }
+    }
+    #[inline(never)]
+    fn term_operation(&self, t: &Term) -> Result<Value, Error> {
+        Ok(match t {
+            Term::Field(f, v) => json!({"tag":"field","record":self.con_name(TyCon::Adt(f.owner))?,
+                "constructor":self.constructor_name(&benitoite::types::refine::ConName::declared(f.constructor))?,
+                "index":f.position,"sort":refinement_sort(&f.result),"of":self.term(v)?}),
+            Term::Measure(m, v) => json!({"tag":"measure","measure":match m {
+                Measure::StringBytes=>"stringBytes",Measure::StringCharacters=>"stringCharacters",Measure::ListLength=>"listLength",
+                Measure::BytesLength=>"bytesLength",Measure::MapSize=>"mapSize",Measure::SetSize=>"setSize",Measure::CharacterCode=>"characterCode"
+            },"of":self.term(v)?}),
+            Term::Add(l, r) => json!({"tag":"add","left":self.term(l)?,"right":self.term(r)?}),
+            Term::Neg(v) => json!({"tag":"neg","value":self.term(v)?}),
+            Term::Scale(n, v) => {
+                json!({"tag":"scale","coefficient":n.to_string(),"value":self.term(v)?})
+            }
+            Term::Var(_)
+            | Term::Integer(_)
+            | Term::Character(_)
+            | Term::Float64(_)
+            | Term::Float32(_)
+            | Term::Decimal { .. }
+            | Term::Boolean(_)
+            | Term::Unit
+            | Term::String(_)
+            | Term::BytesValue(_)
+            | Term::TargetValue(_)
+            | Term::ListValue(_)
+            | Term::MapValue { .. }
+            | Term::SetValue(_)
+            | Term::DataValue { .. } => return Err(text::INVALID_SCHEMA.into()),
+        })
+    }
+    fn term_slots(&self, ts: &[Option<Term>]) -> Result<Vec<Value>, Error> {
+        ts.iter()
+            .map(|t| match t {
+                Some(t) => self.term(t),
+                None => Ok(Value::Null),
+            })
+            .collect()
+    }
+    #[inline(never)]
+    fn term_collection(&self, t: &Term) -> Result<Value, Error> {
+        Ok(match t {
+            Term::ListValue(ts) => json!({"tag":"list","values":self.term_slots(ts)?}),
+            Term::SetValue(ts) => json!({"tag":"set","values":self.term_slots(ts)?}),
+            Term::MapValue { keys, values } => {
+                if keys.len() != values.len() {
+                    return Err(text::INVALID_SCHEMA.into());
+                }
+                json!({"tag":"map","keys":self.term_slots(keys)?,"values":self.term_slots(values)?})
+            }
+            Term::DataValue {
+                constructor,
+                fields,
+            } => {
+                json!({"tag":"data","constructor":self.constructor_name(constructor)?,"fields":self.term_slots(fields)?})
+            }
+            Term::Var(_)
+            | Term::Integer(_)
+            | Term::Character(_)
+            | Term::Float64(_)
+            | Term::Float32(_)
+            | Term::Decimal { .. }
+            | Term::Boolean(_)
+            | Term::Unit
+            | Term::String(_)
+            | Term::BytesValue(_)
+            | Term::TargetValue(_)
+            | Term::Field(..)
+            | Term::Measure(..)
+            | Term::Add(..)
+            | Term::Neg(_)
+            | Term::Scale(..) => return Err(text::INVALID_SCHEMA.into()),
+        })
+    }
+    #[inline(never)]
+    fn term_leaf(&self, t: &Term) -> Result<Value, Error> {
+        Ok(match t {
+            Term::Var(TermVar::Bound(0)) => json!({"tag":"self"}),
+            Term::Var(TermVar::Bound(n)) => {
+                json!({"tag":"argument","index":n.checked_sub(1).ok_or(text::INVALID_SCHEMA)?})
+            }
+            // 本体専用の変数は宣言の契約に出現できない。内部番号を在庫へ漏らさず不具合として断る。
+            Term::Var(TermVar::Local(_) | TermVar::ArgSlot { .. }) => {
+                return Err(text::INVALID_SCHEMA.into());
+            }
+            Term::Integer(n) => json!({"tag":"integer","value":n.to_string()}),
+            Term::Character(c) => json!({"tag":"character","value":c.to_string()}),
+            Term::Float64(n) => json!({"tag":"float64","bits":n.to_string()}),
+            Term::Float32(n) => json!({"tag":"float32","bits":n.to_string()}),
+            Term::Decimal { coefficient, scale } => {
+                json!({"tag":"decimal","coefficient":coefficient.to_string(),"scale":scale})
+            }
+            Term::Boolean(b) => json!({"tag":"boolean","value":b}),
+            Term::Unit => json!({"tag":"unit"}),
+            Term::String(s) => json!({"tag":"string","value":s.as_ref()}),
+            Term::BytesValue(b) => json!({"tag":"bytes","values":b.as_ref()}),
+            Term::TargetValue(v) => json!({"tag":"target","value":refinement_target(v)}),
+            Term::ListValue(_)
+            | Term::MapValue { .. }
+            | Term::SetValue(_)
+            | Term::DataValue { .. }
+            | Term::Field(..)
+            | Term::Measure(..)
+            | Term::Add(..)
+            | Term::Neg(_)
+            | Term::Scale(..) => return Err(text::INVALID_SCHEMA.into()),
+        })
     }
     fn function_type(
         &self,
@@ -151,7 +466,7 @@ impl Output<'_> {
     }
     pub(super) fn signature(&self, s: &Scheme, id: BindingId) -> Result<Value, Error> {
         // 宣言収集の合併済みSchemeを渡し、元ASTの個別usesから作り直さない。
-        // 入れ子の関数型と実装メソッドは追加対象ではない（設計書 03-06「外部生成の宣言情報」）。
+        // 入れ子の関数型と実装メソッドは追加対象ではない（設計書 03-06「Declaration inventory for external derivation」）。
         let default = RangeSignature::default();
         let rs = self.inv.types.range_signatures.get(id).unwrap_or(&default);
         let operation = matches!(
@@ -268,6 +583,7 @@ impl Output<'_> {
                 | BindingKind::Alias
                 | BindingKind::Field { .. }
                 | BindingKind::Ctor { .. }
+                | BindingKind::Tester { .. }
                 | BindingKind::Trait
                 | BindingKind::Method { .. }
                 | BindingKind::Effect
@@ -276,8 +592,10 @@ impl Output<'_> {
                 | BindingKind::Module(_)
                 | BindingKind::NamespaceRoot
                 | BindingKind::TypeParam { .. }
+                | BindingKind::RangeParam { .. }
                 | BindingKind::EffectVar { .. }
-                | BindingKind::Local(_) => continue,
+                | BindingKind::Local(_)
+                | BindingKind::RefinementBinder => continue,
             };
             types.entry(name.clone()).or_insert(json!({"name":name,"kind":tag,"arity":arity,
                 "module":self.inv.modules.get(b.module).map(|m|m.name.dotted()),"visibility":visibility(b)?,

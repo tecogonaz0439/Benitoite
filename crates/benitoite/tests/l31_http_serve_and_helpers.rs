@@ -1,4 +1,4 @@
-//! HTTP のソースの関数を公開パイプラインと実通信で確かめる（設計書 07-03「HTTP のテスト（初回リリース版）」）。
+//! HTTP のソースの関数を公開パイプラインと実通信で確かめる（設計書 07-03「HTTP testing (first release)」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(clippy::unwrap_used, clippy::panic, clippy::indexing_slicing)]
 
@@ -48,7 +48,12 @@ fn compile(source: &str) -> CompiledProgram {
     );
     assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
     let core = pipeline::desugar_checked(checked.program.as_ref().unwrap()).unwrap();
-    pipeline::compile(&core, checked.sources).unwrap()
+    pipeline::compile(
+        &core,
+        checked.sources,
+        &checked.program.as_ref().unwrap().types.narrowed,
+    )
+    .unwrap()
 }
 
 struct Server {
@@ -74,6 +79,15 @@ impl Server {
                 &program,
                 RunEnv {
                     input: RunInput {
+                        path_env: benitoite::types::scope::expr::PathEnv::new(
+                            benitoite::types::scope::Path::parse("/scripts").unwrap(),
+                            benitoite::types::scope::Path::parse("/work").unwrap(),
+                            Some(benitoite::types::scope::Path::parse("/home").unwrap()),
+                            None,
+                            None,
+                            None,
+                        )
+                        .unwrap(),
                         arguments: vec![],
                         working_directory: "/".into(),
                         script_directory: "/".into(),

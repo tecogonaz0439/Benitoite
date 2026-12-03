@@ -1,0 +1,1102 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "close_manifest_sha256": "02b1f9717a7903a66688dd4902c80d474d52b6d90795f108c40ce03bbb1b8871",
+  "all_raw_bytes_and_schema_read": 12863,
+  "status_counts": [
+    {
+      "os_code": 0,
+      "monitor_code": 0,
+      "timedOut": false,
+      "reason": null,
+      "count": 12820
+    },
+    {
+      "os_code": 1,
+      "monitor_code": 1,
+      "timedOut": false,
+      "reason": null,
+      "count": 43
+    }
+  ],
+  "all_signals_null": true,
+  "exceptions": [
+    {
+      "source": {
+        "path": "run/merged/budget-whole-inner-0000/command-0000.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218168622874461
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/named-final-0000/data/desugar/surface-check/surface-all-0023/input-0003/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218212040109478
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/named-final-0000/data/desugar/surface-check/surface-all-0023/input-0005/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218212068110273
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/named-final-0000/data/desugar/surface-check/surface-all-0023/input-0006/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218212080110616
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/named-final-0000/data/desugar/surface-check/surface-all-0023/input-0007/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218212096111070
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/named-final-0000/data/desugar/surface-check/surface-all-0024/input-0009/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218212152112664
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/named-final-0000/data/desugar/surface-check/surface-all-0024/input-0023/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218212180113460
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/named-final-0000/data/desugar/surface-check/surface-all-0024/input-0024/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218212204114142
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/named-final-0000/data/desugar/surface-check/surface-all-0025/input-0031/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218212256115622
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/named-final-0000/data/desugar/surface-check/surface-all-0025/input-0032/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218212268115963
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/named-final-0000/data/desugar/surface-check/surface-all-0025/input-0033/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218212280116303
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/named-final-0000/data/desugar/surface-check/surface-all-0025/input-0034/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218212288116533
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/named-final-0000/data/desugar/surface-check/surface-all-0025/input-0035/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218212300116873
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/named-final-0000/data/desugar/surface-check/surface-all-0025/input-0036/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218212312117214
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/named-final-0000/data/desugar/surface-check/surface-all-0025/input-0037/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218212320117442
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/named-final-0000/data/desugar/surface-check/surface-all-0025/input-0038/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218212328117670
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/named-final-0000/data/desugar/surface-check/surface-all-0025/input-0039/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218212336117897
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/named-final-0000/data/desugar/surface-check/surface-all-0026/input-0000/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218212344118125
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/named-final-0000/data/desugar/surface-check/surface-all-0026/input-0001/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218212352118351
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/named-final-0000/data/desugar/surface-check/surface-all-0026/input-0002/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218212364118694
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/named-final-0000/data/desugar/surface-check/surface-all-0026/input-0003/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218212372118921
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/named-final-0000/data/desugar/surface-check/surface-all-0027/input-0036/command-0006.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218212564124382
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/surface-all-0023/input-0003/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218170486927486
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/surface-all-0023/input-0005/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218170502927941
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/surface-all-0023/input-0006/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218170506928055
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/surface-all-0023/input-0007/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218170518928396
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/surface-all-0024/input-0009/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218170554929420
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/surface-all-0024/input-0023/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218170574929989
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/surface-all-0024/input-0024/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218170586930331
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/surface-all-0025/input-0031/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218170622931355
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/surface-all-0025/input-0032/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218170630931582
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/surface-all-0025/input-0033/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218170634931696
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/surface-all-0025/input-0034/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218170642931924
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/surface-all-0025/input-0035/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218170646932037
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/surface-all-0025/input-0036/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218170654932265
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/surface-all-0025/input-0037/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218170662932492
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/surface-all-0025/input-0038/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218170666932607
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/surface-all-0025/input-0039/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218170670932720
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/surface-all-0026/input-0000/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218170678932948
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/surface-all-0026/input-0001/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218170682933061
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/surface-all-0026/input-0002/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218170690933289
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/surface-all-0026/input-0003/command-0004.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218170694933403
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    },
+    {
+      "source": {
+        "path": "run/merged/surface-all-0027/input-0036/command-0006.outcome.log",
+        "bytes": 118,
+        "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a",
+        "mode": 436,
+        "mtime_ns": 1796218170770935565
+      },
+      "raw_outcome": {
+        "version": 1,
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      "contract_reading_owner": "cli_capture",
+      "contract_attribution": "pending responsible reader original record",
+      "accepted": false
+    }
+  ],
+  "interpretation": "OS/監視の区別と原schema/指紋までの確認。code1の43件の元契約・対照・コピーの独立読解はcli_capture担当へ結合する。0以外という理由で再試行や失敗を決めない。",
+  "all_contracts_read": false,
+  "accepted": false
+}

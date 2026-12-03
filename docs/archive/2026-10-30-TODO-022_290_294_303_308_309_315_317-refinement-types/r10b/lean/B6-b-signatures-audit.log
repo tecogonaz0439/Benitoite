@@ -1,0 +1,7 @@
+COMMAND_PID 36086
+Traceback (most recent call last):
+  File "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/audit-b6-signatures.py", line 63, in <module>
+    before=read(base,f);after=read(target,f);assert before==after,f
+AssertionError: formal/Benitoite/Release/Refinement/Surface/Basic.lean
+
+A1_MEASUREMENT {"argv": ["python3", "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/audit-b6-signatures.py", "--base", "e3bf81110aedd8634f6fea71429ee57a35012865", "--target", "WORKTREE", "--scope", "b", "--details", "<checkpoints>/B6-b-signatures-full.json", "--report", "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B6-b-signatures.json"], "exit": 1, "timeout": false, "wall_seconds": 0.515, "interrupted": false, "ru_maxrss": 15187968, "ru_maxrss_unit": "bytes", "source": "os.wait4(command_pid)"}

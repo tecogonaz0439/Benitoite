@@ -1,0 +1,138 @@
+{
+  "id": "textkit",
+  "point": "100000",
+  "layer": "real",
+  "verdict": "accepted",
+  "process": {
+    "exit": 0,
+    "timeout": false,
+    "wallSeconds": 0.01582865498494357,
+    "peakRss": 21728,
+    "rssUnit": "KiB"
+  },
+  "proof": {
+    "counting": "proof-steps-v1",
+    "entryLimit": {
+      "source": "commandLine",
+      "value": 100000
+    },
+    "packageLimits": [
+      {
+        "alias": "Textkit",
+        "conditions": {
+          "proved": 0,
+          "refuted": 0,
+          "representation": 0,
+          "stepsExceeded": 0,
+          "total": 0,
+          "unproved": 0
+        },
+        "limit": {
+          "source": "commandLine",
+          "value": 100000
+        },
+        "package": "Textkit"
+      }
+    ],
+    "functionLimits": [],
+    "queriesBySource": {
+      "commandLine": 0,
+      "default": 0,
+      "entryPackage": 0,
+      "dependencyPackage": 0,
+      "function": 0
+    },
+    "obligationsWithQueriesBySource": {
+      "commandLine": 0,
+      "default": 0,
+      "entryPackage": 0,
+      "dependencyPackage": 0,
+      "function": 0
+    },
+    "attemptOutcomes": {
+      "proved": 0,
+      "refuted": 0,
+      "unproved": 0,
+      "stepsExceeded": 0,
+      "representation": 0
+    },
+    "queries": 0,
+    "obligations": 1,
+    "obligationsWithoutQueries": 1,
+    "workSteps": 0,
+    "selectedSteps": 0,
+    "selectedMeasures": {
+      "inputNodes": {
+        "maxPerQuery": 0,
+        "total": 0,
+        "unit": "node"
+      },
+      "generatedConstraints": {
+        "maxPerQuery": 0,
+        "total": 0,
+        "unit": "constraint"
+      },
+      "appendedFacts": {
+        "maxPerQuery": 0,
+        "total": 0,
+        "unit": "fact"
+      },
+      "branches": {
+        "maxPerQuery": 0,
+        "total": 0,
+        "unit": "branch"
+      },
+      "certificateNodes": {
+        "maxPerQuery": 0,
+        "total": 0,
+        "unit": "node"
+      }
+    },
+    "certificateNodesAllAttempts": 0,
+    "usedPerObligation": {
+      "count": 1,
+      "p50": 0,
+      "p90": 0,
+      "p95": 0,
+      "p99": 0,
+      "p100": 0
+    },
+    "maxQueryPerObligation": {
+      "count": 0,
+      "p50": null,
+      "p90": null,
+      "p95": null,
+      "p99": null,
+      "p100": null
+    },
+    "hitQueries": [],
+    "obligationIdsWithProvedLeafAfterExhaustion": []
+  },
+  "status": "ok",
+  "producer": {
+    "build": {
+      "commit": "55ac59164e4d9adad6fed1f73693b2188fa6aa39",
+      "dirty": null,
+      "provenance": {
+        "commit": "git",
+        "dirty": "notCollected"
+      },
+      "target": "x86_64-unknown-linux-gnu"
+    },
+    "name": "benitoite",
+    "version": "0.0.13"
+  },
+  "diagnostics": [],
+  "e0475": [],
+  "inventoryCountMatch": true,
+  "evidence": {
+    "report.json": {
+      "bytes": 15190,
+      "sha256": "c8c6a801b8ca89f7d6c919fdbb942a859c2dae07ace56015992b8ef520db07e1"
+    },
+    "stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

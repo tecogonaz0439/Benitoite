@@ -1,0 +1,7 @@
+@proofSteps(10000000)
+function f(x1: Integer{v | v = 0 or v = 1}, x2: Integer{v | v = 0 or v = 2}, x3: Integer{v | v = 0 or v = 3}, x4: Integer{v | v = 0 or v = 4}, s: Integer{v | v = x1 + x2 + x3 + x4}) -> Integer{v | v <= 10}
+  return s
+end function
+function main() -> Unit
+  ()
+end function

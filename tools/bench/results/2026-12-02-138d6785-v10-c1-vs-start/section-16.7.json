@@ -1,0 +1,127 @@
+{
+  "section": "16.7",
+  "phase_seconds": {
+    "verify": 0.05793834594078362,
+    "cli": 0.5382732851430774,
+    "warmup": 0.05814255494624376,
+    "probe_warmup": 0,
+    "rss": 0,
+    "stages": 0,
+    "alloc": 0,
+    "external_observer": 0
+  },
+  "measurements": {
+    "codegen-let-100": {
+      "before": {
+        "verify": [
+          0.036774771055206656
+        ],
+        "warmup": [
+          0.03717570495791733
+        ],
+        "cli": [
+          0.03661055490374565,
+          0.03685012902133167,
+          0.03670770116150379,
+          0.036722387885674834,
+          0.03686668514274061
+        ],
+        "control_cli": [
+          0.033457882003858685,
+          0.03340099100023508,
+          0.033164401073008776,
+          0.033185991924256086,
+          0.0333257419988513
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      },
+      "after": {
+        "verify": [
+          0.021123121958225965
+        ],
+        "warmup": [
+          0.02096684998832643
+        ],
+        "cli": [
+          0.02103601791895926,
+          0.021036058897152543,
+          0.020930089056491852,
+          0.021069400012493134,
+          0.021290899021551013
+        ],
+        "control_cli": [
+          0.01640963996760547,
+          0.016397916013374925,
+          0.016564466059207916,
+          0.016424837987869978,
+          0.01660098391585052
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      }
+    }
+  },
+  "outputs": {
+    "codegen-let-100": {
+      "commands": {
+        "before": [
+          "$REPO/target/bench/builds/80e8127a4f7edff946529153b2002666cc35edc1-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "$REPO/target/bench/compare/inputs/codegen-let-100/shared-1a4cfb0a60f28681/main.bnt"
+        ],
+        "after": [
+          "$REPO/target/bench/builds/138d6785cb6e70880d55d47187ee5e94b04678a1-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "$REPO/target/bench/compare/inputs/codegen-let-100/shared-1a4cfb0a60f28681/main.bnt"
+        ]
+      },
+      "controls": {
+        "before": [
+          "$REPO/target/bench/builds/80e8127a4f7edff946529153b2002666cc35edc1-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "$REPO/target/bench/compare/empty.bnt"
+        ],
+        "after": [
+          "$REPO/target/bench/builds/138d6785cb6e70880d55d47187ee5e94b04678a1-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "$REPO/target/bench/compare/empty.bnt"
+        ]
+      },
+      "verified": {
+        "before": {
+          "seconds": 0.036774771055206656,
+          "status": 0,
+          "stdout": "107\n",
+          "stderr": "",
+          "validation": "verified"
+        },
+        "after": {
+          "seconds": 0.021123121958225965,
+          "status": 0,
+          "stdout": "107\n",
+          "stderr": "",
+          "validation": "verified"
+        }
+      }
+    }
+  }
+}

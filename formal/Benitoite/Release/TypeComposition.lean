@@ -4,7 +4,7 @@ import Benitoite.Release.TypeRows
 # 一般の代入の一致と合成
 
 有限列の外を恒等の行で補い、Fail の内部まで再帰する同時代入を扱う
-（設計書 01-12「コア計算と脱糖」）。
+（設計書 01-12「Core calculus and desugaring」）。
 -/
 
 namespace Benitoite.Release
@@ -137,7 +137,7 @@ theorem Eff.mem_bind (θ : SubstEnv) (e : Eff) (a : Atom) :
   exact (Eff.mem_norm _ _).trans (Eff.mem_rawBind_rowImage θ e a)
 
 /-- 代入は名前の原子の範囲の位置を変えない。代入の後の名前の原子は、同じ名前と同じ範囲の位置で元の効果に
-あるか、行の像から来る（判断 5。範囲を Top に置き換えず、範囲の包含を使わない）。 -/
+あるか、行の像から来る（範囲を Top に置き換えず、範囲の包含を使わない。設計書 01-12「Domain and covering of operation target ranges」）。 -/
 theorem Eff.mem_bind_name (θ : SubstEnv) (e : Eff) (l : EffName) (r : Scope.Signature.Ix) :
     Eff.mem (Eff.bind θ e) (.name l r) ↔
       Eff.mem e (.name l r) ∨ ∃ i, Eff.mem e (.rho i) ∧ Eff.mem (Eff.rowImage θ.rows i) (.name l r) := by

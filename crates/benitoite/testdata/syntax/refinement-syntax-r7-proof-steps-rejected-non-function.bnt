@@ -1,0 +1,13 @@
+// spec: 01-02 Attributes (first release)
+@proofSteps(1)
+data D
+  C
+end data
+
+@proofSteps(2)
+record R
+  x: Integer
+end record
+
+@proofSteps(3)
+type T = Integer

@@ -2,6 +2,49 @@
 
 All notable changes to Benitoite are recorded in this file. Versions follow the policy in [Compatibility](docs/reference/benitoite.md#20-compatibility): while the major version is 0, a minor version may contain incompatible changes, and a patch version contains only bug fixes. Until `0.1.0`, any release may contain incompatible changes. Incompatible changes are listed in each release section.
 
+## 0.0.14 (San Benito)
+
+This release provides source code only. Build from source and reinstall the embedded Skill from the same executable. `benitoite --version` prints `benitoite 0.0.14` on its first line.
+
+### Incompatible changes and migration
+
+| Previous form | What to do in 0.0.14 |
+|---|---|
+| `benitoite run main.bnt` or another file entry used an adjacent `package.bnt` or a dependency declared in the file. | Pass the project directory to `run`, `check`, or `test`. A file target ignores adjacent settings and rejects a `dependency` block with E0932. If only `package.bnt` declares the old version and dependencies, no E0908 is shown and imports from those dependencies fail with E0318. Use `benitoite run .` in the directory containing `package.bnt`. Keep dependency declarations in one place, either the project entry or its `package.bnt`. |
+| A match covered all six constructors of `Scope.ScopeError` explicitly. | Add `case Scope.ScopeError.At(detail) -> ...` and handle the stored failure details. The existing absolute-path APIs keep their behavior and error constructors. For relative path checks, use `Scope.checkPathInAt` with bases from `Process.pathBases()`. Its success value projects to an absolute path, and its failures use `ScopeError.At`. |
+| Named calls or function type annotations used the old parameter name `value` for `Range.minimum`, `maximum`, `value`, `lengthMinimum`, `lengthMaximum`, `checkedLength`, `lengthValues`, `indexValue`, `indexValues`, or `get`. The affected functions could also be passed where a function type requires a parameter named `value`. | Use `checked` in named calls and corresponding function type annotations. Single positional arguments do not need renaming. Where the expected function type still requires `value`, use `lambda(value: Range.CheckedInteger) return Range.value(value) end lambda` for `Range.value`, or pass a helper function with a parameter named `value`. |
+| A user-defined type class had an implementation targeting `NonEmptyList[T]`. | Implement the class for `List[T]` and handle non-emptiness separately, or use a distinct user-defined type when an independent implementation is needed. `NonEmptyList[T]` now expands to a refined `List[T]`, which cannot be an implementation target (E0479). |
+| Type inference preserved `NonEmptyList` in invariant positions such as the type argument of `Reference` or `Set`. | Annotate the binding to keep the non-empty type, for example `bind r: Reference[NonEmptyList.NonEmptyList[Integer]] <- Reference.new(value: xs)`. |
+| One bound of `Property.integer` was fixed in a partial application, including one applied immediately with a pipe. | Use a lambda with an annotated parameter, for example `lambda(limit: Integer) return Property.integer(low: 0, high: limit) end lambda`. |
+| A host pattern named only IPv4-mapped IPv6 addresses. | Rewrite it in IPv4 form. Such patterns now emit W0405 and fail checking with `--deny-warnings`. |
+
+The 0.0.14 language declaration passes compatibility checking. Earlier declarations report E0908 with applicable changes in version order, and newer ones report E0907. Have the harness review source and dependencies, update `language` declarations in the entry or root settings and in dependency packages to `0.0.14`, run `benitoite package update` at the project root, and review the recomputed content hashes and effect records before checking the project again. An omitted declaration uses current rules and does not migrate old code.
+
+### Project entries and inspection
+
+- Project settings can set proof steps, call-stack size, and WASM memory, fuel, and transfer limits. Dependency settings can set proof steps for their own code. Use inspection reports to review the selected limits and declared target bounds before execution.
+- Path patterns can use named bases and relative forms with At. Relative targets are resolved from `cwd` and `~` targets from `home`. Declared scopes in inspection reports are static upper bounds. They do not enforce runtime permissions or filesystem isolation.
+- Inspection reports retain their existing schema versions and add fields for detailed contracts, limits, and proof steps. Use `run --preflight=json` to receive a separate version-1 report before execution. Consumers that decode reports strictly should allow the new fields and keep the existing acceptance checks.
+
+### Refined standard signatures and checks
+
+- Give length and size results to standard functions so callers can use them as facts: `List.length`, `isEmpty`, `prepend`, `append`, `concatenate`, `reverse`, `map`, and `filter`; `Map` and `Set` `fromList`, `toList`, `set`/`add`, `remove`, `size`, `keys`, `values`, `union`, `intersection`, `difference`, `map`, and `filter`; `Bytes.fromList`, `toList`, and `length`; and `String.byteLength`, `characterCount`, and `fromCharacters`. `List.head` and `List.tail` results also record that a nonempty list gives `Some` and that the tail is one element shorter.
+- `Range.CheckedInteger`, `CheckedLength`, and `CheckedIndex` carry their field conditions, and the nine Range projections return results tied to the checked fields. These projections can be written inside refinements, for example `Integer{v | Range.minimum(c) <= v}`.
+- Add `List.at(xs, i)` and `Range.getFrom(checked, ys)`, which return an element without `Option` when the checker can prove the index is in range or the list has the checked length.
+- Add `Float.isFinite`, `isInfinite`, `isPositiveInfinity`, `isNegativeInfinity`, `isPositiveZero`, and `isNegativeZero`; the same functions except `isInfinite` for `Float32`; `String.charactersIn`; and `Scope.pathMatches` and `Scope.hostMatches`. A direct call on a local value or literal, with literal character bounds for `charactersIn` and a literal absolute pattern for `pathMatches` and `hostMatches`, gives its classification or membership as a fact in the true branch.
+- `NonEmptyList[T]` is now a public alias for `List[T]{xs | 0 < List.length(xs)}` instead of an opaque record. Lists with a proven positive length can be used directly; `fromList` returns the same list. Equality, key ordering, `Trait.Show` (for example `[3, 4]`), Assert failure output, and variance are now those of List (covariant), and the internal `first`/`rest` field names no longer exist. `NonEmptyList.map` returns a nonempty list of the same length.
+- Add `Property.listOfLength`, `Property.stringOfLength`, and `Property.refineShrinker`, and give `Property.integer` a generator of values within its bounds.
+- Use the facts of both operands of `and` in the true branch of `if` and `else if`; pass a refined expected type into the branches of `if` and `match` in return and annotated-binding positions; treat list literals of values as values in call arguments; and keep the original values of value arguments when instantiating dependent call signatures.
+- Accept supported higher-order contracts with contravariant parameters and covariant results, and accept supported refinements through covariant collection positions and bounded range parameters. Function parameter names and order, failure-type invariance, and invariant positions such as map keys, set elements, and references still constrain acceptance. A broader scope value does not become a narrower one by annotation.
+- In supported inference for a `data` type with a contravariant parameter, allow a constructor argument to determine the base type rather than a narrower inferred refinement. Invariant positions and incompatible contravariant uses still fail checking.
+- Choose the base type for an unconstrained type argument in an invariant or negative result position and for the failure type of `raise`, keeping refinements in positive positions and in a pipe's immediately applied placeholder call.
+- Report E0407 instead of an internal error for an empty list with an undetermined element type passed to a refined position.
+
+### Development tools and exchange formats
+
+- Update development derive inventories and semantic hashes to version 5 with generator rules `3.2.0-refinement` and Property template revision 4. Verify old generated bodies and use a fresh preview and a newly reviewed manifest hash. Do not use package content hashes or old derive approvals in place of the new semantic hashes. Generated JSON decoders check field, record-wide, and refined-alias conditions after an ordinary decode; generated Property functions support Integer intervals, List length intervals, and String character-count intervals, and refuse other refinements.
+- Regenerate internal formal-comparison corpora and tables with the matching writers. The current readers require corpus 21, built-in and standard-library tables 10, coverage 8, coverage-program 9, and interval exchange 3. This exchange check is separate from package language compatibility.
+
 ## 0.0.13 (San Benito)
 
 A source-only release; no executables are provided. `benitoite --version` prints `benitoite 0.0.13`.

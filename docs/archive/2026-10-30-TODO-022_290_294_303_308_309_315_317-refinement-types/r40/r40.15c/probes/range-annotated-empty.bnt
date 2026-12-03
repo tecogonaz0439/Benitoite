@@ -1,0 +1,13 @@
+import Benitoite.Unofficial.Range
+function index(xs: List[Integer], i: Integer) -> Unit
+ match Range.checkIndex(index: i, values: xs) with
+ case Result.Ok(c) ->
+  bind ys: List[Integer] <- []
+  bind _ <- Range.getFrom(checked: c, ys: ys)
+  ()
+ case Result.Error(_) -> ()
+ end match
+end function
+function main() -> Unit
+ ()
+end function

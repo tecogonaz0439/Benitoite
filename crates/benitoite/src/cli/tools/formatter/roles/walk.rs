@@ -1,10 +1,10 @@
-//! AST を辿って字句ごとの役割を決める（設計書 06-03「字下げ」「字句の間の空白」「空の行」「入力表現」）。
+//! AST を辿って字句ごとの役割を決める（設計書 06-03「Indentation」「Inter-token spacing」「Blank lines」「Input representation」）。
 //!
 //! 字句と AST のノードの対応は span で取る。ノードの span の始まりの位置にある字句をそのノードの最初の字句、
 //! span の終わりより前で最後に始まる字句を最後の字句とする。開きの字句・区切りの字句・閉じの字句は、
-//! 06-03「字下げ」の表の構文ごとに、AST のノードの種類ごとの関数で一か所にまとめて決める。
+//! 06-03「Indentation」の表の構文ごとに、AST のノードの種類ごとの関数で一か所にまとめて決める。
 //! 括弧の閉じの字句は、AST から決めた開きの括弧から、字句の列の括弧の対応で求める。誤りのない AST だけを
-//! 受け取る（設計書 06-03「入力表現」）ので、括弧は必ず対応する。
+//! 受け取る（設計書 06-03「Input representation」）ので、括弧は必ず対応する。
 
 use super::{BlankBefore, LambdaSpans, RoleTable, TokenRole, TopKind, TopRange};
 use crate::base::{BytePos, Span};
@@ -14,9 +14,9 @@ use crate::syntax::ast::{
     Module, Name, OpSig, Param, Pattern, RecordDecl, RecordExpr, ScopeArgKind, ScopeArgs, Stmt,
     TopDecl, TraitDecl, TypeExpr, TypeParamDecl, TypeParamKind, UnOp, WithExpr,
 };
-use crate::syntax::token::{Token, TokenKind};
+use crate::syntax::token::{Token, TokenKind, TokenValue};
 
-/// 行の最初の字句の段の決め方（06-03「字下げ」の規則 1〜3）。添字は字句の列の添字である。
+/// 行の最初の字句の段の決め方（06-03「Indentation」の規則 1〜3）。添字は字句の列の添字である。
 #[derive(Clone, Copy, Debug)]
 enum Place {
     /// 規則 1: 添字の字句を含む行と同じ段
@@ -28,7 +28,7 @@ enum Place {
 }
 
 /// 決め方の強さ。規則 1・2（閉じの字句、`else`、節の並びを始める `with`、`case`）は、規則 3（並びの要素）より
-/// 先に当てはめる（06-03「字下げ」の「次の順に規則を当てはめて」）。
+/// 先に当てはめる（06-03「Indentation」の「次の順に規則を当てはめて」）。
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
 enum Strength {
     Element,
@@ -48,17 +48,17 @@ pub(super) struct Walker<'a> {
     place: Vec<Option<(Strength, Place)>>,
     /// 並びの要素の範囲（最初の字句と最後の字句の添字）。外側の要素を内側の要素より先に入れる
     elements: Vec<(usize, usize)>,
-    /// 前に空白を置かない `(`・`[`（呼び出しや引数の並びを開くもの）
-    tight_open: Vec<bool>,
+    /// 前に空白を置かない括弧と、ヘッダの鍵を構成する二字句目以降
+    tight_before: Vec<bool>,
     /// 単項の `-`
     unary_minus: Vec<bool>,
     /// 閉じの字句か、中身が空の分岐・本体の後の区切りの字句と、その構文の開きの字句の添字
     closers: Vec<(usize, usize)>,
     /// 構文の中身の範囲（開きの字句と、中身の最後の字句の添字）。中身の最初の行の空の行を除くために使う
     contents: Vec<(usize, usize)>,
-    /// コメントだけの行の前でも、前のコードの行との間の空の行を除く字句（設計書 06-03「空の行」）
+    /// コメントだけの行の前でも、前のコードの行との間の空の行を除く字句（設計書 06-03「Blank lines」）
     leading_blank: Vec<bool>,
-    /// その行の直前の空の行だけを除く字句（設計書 06-03「空の行」）
+    /// その行の直前の空の行だけを除く字句（設計書 06-03「Blank lines」）
     direct_blank: Vec<bool>,
     top: Vec<TopRange>,
     lambdas: Vec<LambdaSpans>,
@@ -91,7 +91,7 @@ impl<'a> Walker<'a> {
             {
                 *slot = Some(index);
             }
-            // 書き手の改行を保つので、改行の印の直後の字句は整形の後も行の最初の字句である（設計書 06-03「整形の考え方」）。
+            // 書き手の改行を保つので、改行の印の直後の字句は整形の後も行の最初の字句である（設計書 06-03「Formatting principles」）。
             if at_line_start {
                 if let Some(slot) = line_first.get_mut(index) {
                     *slot = true;
@@ -107,7 +107,7 @@ impl<'a> Walker<'a> {
             close_of,
             place: vec![None; len],
             elements: Vec::new(),
-            tight_open: vec![false; len],
+            tight_before: vec![false; len],
             unary_minus: vec![false; len],
             closers: Vec::new(),
             contents: Vec::new(),
@@ -186,6 +186,14 @@ impl<'a> Walker<'a> {
         self.at(name.span.start)
     }
 
+    /// 字句が指定の `BadSymbol` の記号か。篩の `{`・`}` は字句解析器が `BadSymbol` として
+    /// 渡すので、字面で見分ける。
+    fn symbol(&self, index: usize, symbol: &str) -> bool {
+        self.tokens
+            .get(index)
+            .is_some_and(|token| matches!(&token.value, TokenValue::Symbol(text) if text == symbol))
+    }
+
     /// 名前の並び（修飾した名前）の最後の段の字句の添字。
     fn path_end(&self, path: &[Name]) -> Option<usize> {
         self.name(path.last()?)
@@ -236,7 +244,7 @@ impl<'a> Walker<'a> {
     }
 
     /// 閉じの字句（`end`・`)`・`]`）を記録する。閉じの字句か、中身が空の分岐・本体の後の区切りの字句に
-    /// 付ける `inner_level` のため、開きの字句も記録する（規則 1、設計書 06-03「空の行」「コメント」）。
+    /// 付ける `inner_level` のため、開きの字句も記録する（規則 1、設計書 06-03「Blank lines」「Comments」）。
     fn closer(&mut self, close: usize, open: usize) {
         self.set_place(close, Strength::Fixed, Place::Same(open));
         Self::mark(&mut self.direct_blank, close);
@@ -244,19 +252,19 @@ impl<'a> Walker<'a> {
     }
 
     /// 区切りの字句（`if` の `else`、節の並びを始める `with`）を記録する（規則 1）。中身が空の分岐・本体の
-    /// 後の区切りの字句は、呼び出し側で閉じの字句と同じく `closers` に加える（設計書 06-03「コメント」）。
+    /// 後の区切りの字句は、呼び出し側で閉じの字句と同じく `closers` に加える（設計書 06-03「Comments」）。
     fn separator(&mut self, index: usize, open: usize) {
         self.set_place(index, Strength::Fixed, Place::Same(open));
         Self::mark(&mut self.direct_blank, index);
     }
 
-    /// 構文の中身（開きの字句 `open` の後から `last` まで）を記録する（06-03「空の行」）。
+    /// 構文の中身（開きの字句 `open` の後から `last` まで）を記録する（06-03「Blank lines」）。
     fn content(&mut self, open: usize, last: usize) {
         self.contents.push((open, last));
     }
 
-    /// 丸括弧・角括弧を開く（06-03「字下げ」の表の最後の行）。`tight` は前に空白を置かない括弧
-    /// （06-03「字句の間の空白」の表の、引数の並びなどを開く `(`・`[`）。閉じ括弧の添字を返す。
+    /// 丸括弧・角括弧を開く（06-03「Indentation」の表の最後の行）。`tight` は前に空白を置かない括弧
+    /// （06-03「Inter-token spacing」の表の、引数の並びなどを開く `(`・`[`）。閉じ括弧の添字を返す。
     fn open_bracket(&mut self, open: usize, tight: bool) -> Option<usize> {
         if !matches!(
             self.kind(open),
@@ -265,7 +273,7 @@ impl<'a> Walker<'a> {
             return None;
         }
         if tight {
-            Self::mark(&mut self.tight_open, open);
+            Self::mark(&mut self.tight_before, open);
         }
         let close = self.close_of.get(open).copied().flatten()?;
         self.closer(close, open);
@@ -296,17 +304,25 @@ impl<'a> Walker<'a> {
             let (span, block) = match item {
                 HeaderItem::Language(decl) => (decl.span, None),
                 HeaderItem::Dependency(block) | HeaderItem::Package(block) => {
-                    (block.span, Some(block))
+                    (block.span, Some(&block.fields))
                 }
+                HeaderItem::Limits(block) => (block.span, Some(&block.fields)),
             };
             self.top_range(span, TopKind::Other);
             self.element(span, Place::Top);
-            if let Some(block) = block
+            if let Some(fields) = block
                 && let Some(open) = self.keyword(span)
             {
                 self.open_end(open, span);
-                for field in &block.fields {
+                for field in fields {
                     self.element(field.span, Place::Deeper(open));
+                    // 鍵の内側に空白を足すと別の字面になる。式の減算の空白は変えない
+                    // （設計書 06-03「Inter-token spacing」「Post-format verification」）。
+                    if let Some((first, last)) = self.range(field.name.span) {
+                        for index in (first..=last).skip(1) {
+                            Self::mark(&mut self.tight_before, index);
+                        }
+                    }
                 }
             }
         }
@@ -402,6 +418,9 @@ impl<'a> Walker<'a> {
             for arg in &attr.args {
                 self.element(arg.span, Place::Deeper(open));
             }
+            if let Some(integer) = &attr.integer {
+                self.element(integer.span, Place::Deeper(open));
+            }
         }
     }
 
@@ -415,7 +434,13 @@ impl<'a> Walker<'a> {
             Item::Data(d) => self.data(d),
             Item::Alias(d) => {
                 if let Some(name) = self.name(&d.name) {
-                    self.type_params(name, &d.type_params);
+                    let after = self.type_params(name, &d.type_params);
+                    if !d.value_params.is_empty()
+                        && let Some(open) = self.next_is(after, TokenKind::LParen)
+                        && self.open_bracket(open, true).is_some()
+                    {
+                        self.params(&d.value_params, open);
+                    }
                 }
                 self.ty(&d.ty);
             }
@@ -517,7 +542,7 @@ impl<'a> Walker<'a> {
             }
         }
     }
-    // 正規化した範囲ではなく、元の群と各要素の位置で整形する（06-03「入力表現」）。
+    // 正規化した範囲ではなく、元の群と各要素の位置で整形する（06-03「Input representation」）。
     fn scope(&mut self, scope: &ScopeArgs) {
         if let Some(open) = self.first(scope.span)
             && self.open_bracket(open, true).is_some()
@@ -635,7 +660,24 @@ impl<'a> Walker<'a> {
         }
         self.ty(&decl.target);
         for function in &decl.fns {
-            self.element(function.decl.span, Place::Deeper(open));
+            let place = Place::Deeper(open);
+            for (index, attr) in function.attrs.iter().enumerate() {
+                self.element(attr.span, place);
+                self.attribute(attr);
+                if index != 0
+                    && let Some(first) = self.first(attr.span)
+                {
+                    Self::mark(&mut self.leading_blank, first);
+                }
+            }
+            // 属性と関数を同じ段に置き、見出しの途中の空の行は除く
+            // （設計書 06-03「Indentation」「Blank lines」）。
+            if !function.attrs.is_empty()
+                && let Some(first) = self.first(function.decl.span)
+            {
+                Self::mark(&mut self.leading_blank, first);
+            }
+            self.element(function.decl.span, place);
             self.fn_decl(&function.decl);
         }
     }
@@ -645,23 +687,49 @@ impl<'a> Walker<'a> {
     fn ty(&mut self, ty: &TypeExpr) {
         match ty {
             TypeExpr::Named(t) => {
+                let mut after = self.path_end(&t.path);
                 if let Some(scope) = &t.scope {
                     self.scope(scope);
-                    return;
-                }
-                if t.args.is_empty() {
-                    return;
-                }
-                let Some(name) = self.path_end(&t.path) else {
-                    return;
-                };
-                let Some(open) = self.next_is(name, TokenKind::LBracket) else {
-                    return;
-                };
-                if self.open_bracket(open, true).is_some() {
+                    after = self.last(scope.span);
+                } else if !t.args.is_empty()
+                    && let Some(name) = after
+                    && let Some(open) = self.next_is(name, TokenKind::LBracket)
+                    && self.open_bracket(open, true).is_some()
+                {
                     for arg in &t.args {
                         self.element(arg.span(), Place::Deeper(open));
                         self.ty(arg);
+                    }
+                    after = self.close_of.get(open).copied().flatten();
+                }
+                if let Some(value_args) = &t.value_args
+                    && let Some(open) = after.and_then(|i| self.next_is(i, TokenKind::LParen))
+                    && self.open_bracket(open, true).is_some()
+                {
+                    for arg in value_args {
+                        match arg {
+                            Arg::Expr(e) => {
+                                self.element(e.span(), Place::Deeper(open));
+                                self.expr(e);
+                            }
+                            Arg::Placeholder(p) => {
+                                self.element(p.span, Place::Deeper(open));
+                            }
+                            Arg::Named(a) => {
+                                let span = match &a.value {
+                                    crate::syntax::ast::ArgValue::Expr(e) => {
+                                        a.name.span.to(e.span())
+                                    }
+                                    crate::syntax::ast::ArgValue::Placeholder(p) => {
+                                        a.name.span.to(p.span)
+                                    }
+                                };
+                                self.element(span, Place::Deeper(open));
+                                if let crate::syntax::ast::ArgValue::Expr(e) = &a.value {
+                                    self.expr(e);
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -673,6 +741,34 @@ impl<'a> Walker<'a> {
                     self.element(t.inner.span(), Place::Deeper(open));
                 }
                 self.ty(&t.inner);
+            }
+            TypeExpr::Refined(t) => {
+                self.ty(&t.base);
+                let Some(open) = self.last(t.base.span()).and_then(|last| self.next(last)) else {
+                    return;
+                };
+                if !self.symbol(open, "{") {
+                    return;
+                }
+                // `基{` と `{束縛名` は元の字面どおりに密着させる。
+                Self::mark(&mut self.tight_before, open);
+                if let Some(binder) = self.name(&t.binder) {
+                    Self::mark(&mut self.tight_before, binder);
+                }
+                self.element(t.pred.span(), Place::Deeper(open));
+                self.expr(&t.pred);
+                if let Some(close) = self.last(t.span)
+                    && self.symbol(close, "}")
+                {
+                    // `述語}` も密着させる。
+                    Self::mark(&mut self.tight_before, close);
+                    // 改行の判定は篩の `{` を `(` と同じ開きとして積み、中の改行を文の区切りにしない
+                    // （`syntax::newline`、02-03「Processing flow」の工程 2）。字下げ・空の行・コメントの段も
+                    // 丸括弧と同じにし、行の始めの `}` を `{` の行と同じ段に置く（06-03「Indentation」の表の
+                    // 丸括弧・角括弧の行、06-03「Blank lines」「Comments」）。
+                    self.closer(close, open);
+                    self.content(open, close);
+                }
             }
             TypeExpr::Error(_) => {}
         }
@@ -892,7 +988,7 @@ impl<'a> Walker<'a> {
 
     /// `if` と、`else if` の連なり。`open` は最も外側の `if`（開きの字句）、`branch` はこの分岐を始めた
     /// `if` の字句、`end` は最も外側の `if` の `end` の字句である。`else if` の `if` は開きの字句ではない
-    /// （06-03「字下げ」の表）。
+    /// （06-03「Indentation」の表）。
     fn if_chain(&mut self, e: &IfExpr, open: usize, branch: usize, end: Option<usize>) {
         self.expr(&e.cond);
         self.block(&e.then_block, branch);
@@ -980,7 +1076,7 @@ impl<'a> Walker<'a> {
             LambdaEnding::Explicit { .. } => self.block(&e.body, open),
             LambdaEnding::Omitted { .. } => {
                 // 短い形は同じ物理行の一文であり、ブロックの字下げ・空行の役割を付けない
-                // （設計書 06-03「字下げ」）。文の内側の呼び出し・括弧などは通常どおり辿る。
+                // （設計書 06-03「Indentation」）。文の内側の呼び出し・括弧などは通常どおり辿る。
                 for stmt in &e.body.stmts {
                     self.stmt(stmt);
                 }
@@ -997,7 +1093,7 @@ impl<'a> Walker<'a> {
             return;
         };
         self.open_end(open, e.span);
-        // 2 つ目以降の束縛の行は、`with` の開きの行より一段深い（06-03「字下げ」の表）。
+        // 2 つ目以降の束縛の行は、`with` の開きの行より一段深い（06-03「Indentation」の表）。
         for bind in &e.binds {
             self.element(bind.span, Place::Deeper(open));
             self.expr(&bind.value);
@@ -1215,7 +1311,7 @@ impl<'a> Walker<'a> {
                 direct: self.direct_blank.get(index).copied().unwrap_or(false),
             };
         }
-        // 構文の中身の最初の行（開きの行の次の行）の前の空の行を除く（06-03「空の行」）。
+        // 構文の中身の最初の行（開きの行の次の行）の前の空の行を除く（06-03「Blank lines」）。
         for &(open, last) in &self.contents {
             let from = self.line_firsts.partition_point(|&i| i <= open);
             if let Some(&index) = self.line_firsts.get(from)
@@ -1250,7 +1346,7 @@ impl<'a> Walker<'a> {
         }
     }
 
-    /// 同じ行の直前の字句との間に空白を置くか（06-03「字句の間の空白」の表と、その後の段落）。
+    /// 同じ行の直前の字句との間に空白を置くか（06-03「Inter-token spacing」の表と、その後の段落）。
     fn space_before(&self, index: usize) -> bool {
         use TokenKind as K;
         let Some(kind) = self.kind(index) else {
@@ -1279,8 +1375,8 @@ impl<'a> Walker<'a> {
         if prev_kind == K::DotDot || (kind == K::DotDot && prev_kind != K::Comma) {
             return false;
         }
-        // 呼び出しや引数の並びなどを開く `(`・`[` の前
-        if self.tight_open.get(index).copied().unwrap_or(false) {
+        // 呼び出しなどを開く `(`・`[` の前と、ヘッダの鍵の内側
+        if self.tight_before.get(index) == Some(&true) {
             return false;
         }
         // 単項の `-` の後と、`@` の後

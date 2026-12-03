@@ -1,0 +1,137 @@
+{
+  "planBase": "d9b7f1b47408de9facacb717a011ca811650aef9",
+  "a1Base": "7917665f8dfb15ecde8c17570a1058f1636bacdb",
+  "stageBase": "46c0795896c46e2cfd0bd59db26f806a125b7935",
+  "mainTheorems": 10,
+  "protectedFiles": {
+    "formal/Benitoite/Release/Refinement/MainTheorems.lean": "8417f0bafe1a88f842c57c9aa51b14c523cec86b34f2054373fb6d9e1463b8de",
+    "formal/Benitoite/Release/Refinement/Surface/Theorems.lean": "cc4b526aeb3a74f6c73641a5acccf46127bed2e7c4058a9ff9e1bb3bb706fa8f",
+    "formal/Benitoite/Release/Refinement/Surface/CheckProgramSound.lean": "cc3a01c381cbc1f2beaebaed199e8c6e53b32c87f4d102c37ffa81b5d62a556b",
+    "formal/Benitoite/Release/Assumptions.lean": "e2eed4915abba8ed2ed3a2e35e2b1596b2a64234cad84b68abd5ea77da6b7bed",
+    "formal/Benitoite/Release/Refinement/MainStatements.lean": "875777b82c4d3bd789b30408a7e53440c1127c4c3b1bb3514f8a638673351ba8",
+    "formal/Benitoite/Release/Refinement/ConstraintAssumptions.lean": "d898283e2cf57a076f56733fdf9124ca1a03f0f82e084bbab621dcbf9b892573",
+    "formal/Benitoite/Release/Refinement/SubstitutionContracts.lean": "1a28fdc9e9255561feaec500cfc0c97332a8453cba60608b25b9eb7c04330212",
+    "formal/Benitoite/Release/Refinement/StandardModelApplication.lean": "3f2eea5b5fe29024b46fe86b66f357f365334805246a31d52f381ba26ed702c1",
+    "formal/Benitoite/Release/Refinement/Surface/CheckInput.lean": "6cd816e03c78c175a2259405676858e37358eeaaab71943d18a5663f3a5fadb9",
+    "formal/Benitoite/Release/Refinement/Surface/CheckFormationBase.lean": "70d3c22c1f6520708e65f99bf6abc55e622a95da399bfb98be8e310d930cc0b3",
+    "formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean": "b3b367f2147584fd9e71cfae5d8d3f10cc3aceeb4d8a9fd9c61cfc8a12abe39c",
+    "formal/Benitoite/Release/Refinement/Surface/CheckTablesBase.lean": "d02099c98a0f2ef6899a32a22146e5a672e3d2ffe8ac77962aceee4c6dad3566",
+    "formal/Benitoite/Release/Refinement/Surface/Rules.lean": "705586054f1fae36641c9164041d6d4d7c28034edcf5249f136fe5ac996d85bc",
+    "formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean": "69eb686d75cf4683c3242cf0d7a8056554cd195c28a43ed942826be8a922a85e",
+    "formal/Benitoite/Release/Refinement/Surface/Basic.lean": "f2f930381eedaa22266160620678c71f751aede519f10d1f01db224a4a19ad5f",
+    "formal/Benitoite/Release/Refinement/Surface/Check.lean": "bda46b28b3d6a6fd28aa2d02ce6b94e7d2ba21b1022e2f5d35d562a4689e14e8",
+    "formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean": "acaa9980ee8922ca3c0cf0a8fc1566b12de3df303f63f9590428c8eac19afb80",
+    "formal/Benitoite/Release/Refinement/Surface/Desugar.lean": "ad2bba82431781c5cc68fa31a9eac4d431568d6952fc6591d4a5def346282ca2",
+    "formal/Benitoite/Release/Refinement/LinearSyntax.lean": "aa6baf97c4697d9e09a251307ed4bbd2be584644db31e480352224f9ab336c51"
+  },
+  "baselineFormalFiles": 1480,
+  "changedExistingFormalFiles": [
+    "formal/Benitoite.lean",
+    "formal/Benitoite/Release/Refinement/BuiltinLogic.lean",
+    "formal/Benitoite/Release/Refinement/BuiltinSchema.lean",
+    "formal/Benitoite/Release/Refinement/CertificateEntails.lean",
+    "formal/Benitoite/Release/Refinement/PreparedLeafSyntax.lean",
+    "formal/Benitoite/Release/Refinement/Surface/CheckClauseExamples.lean",
+    "formal/Benitoite/Release/Refinement/Surface/CheckDeclarations.lean",
+    "formal/Benitoite/Release/Refinement/Surface/CheckDeclarationsSound.lean",
+    "formal/Benitoite/Release/Refinement/Surface/CheckEntrypoints.lean",
+    "formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean",
+    "formal/Benitoite/Release/Refinement/Surface/CheckInferCertificates.lean",
+    "formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean",
+    "formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean",
+    "formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean",
+    "formal/Benitoite/Release/Refinement/Surface/CheckOperationRangeExamples.lean",
+    "formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean",
+    "formal/Benitoite/Release/Refinement/Surface/LogExamples.lean",
+    "formal/Benitoite/Release/Refinement/SurfaceCheckedMainExamples.lean"
+  ],
+  "addedFormalFiles": [
+    "formal/Benitoite/Release/Refinement/Surface/CheckOuterValues.lean",
+    "formal/Benitoite/Release/Refinement/Surface/CheckOuterValuesFree.lean",
+    "formal/Benitoite/Release/Refinement/Surface/CheckOuterValuesSound.lean",
+    "formal/Benitoite/Release/Refinement/Surface/CheckValueBinding.lean",
+    "formal/Benitoite/Release/Refinement/Surface/LetBindingCases.lean",
+    "formal/Benitoite/Release/Refinement/Surface/LetBindingCompletion.lean",
+    "formal/Benitoite/Release/Refinement/Surface/LetBindingExamples.lean",
+    "formal/Benitoite/Release/Refinement/Surface/LetBindingProgramExamples.lean",
+    "formal/Benitoite/Release/Refinement/Surface/LetBindingSource.lean",
+    "formal/Benitoite/Release/Refinement/Surface/LetBindingSourceSound.lean",
+    "formal/Benitoite/Release/Refinement/Surface/OuterValueCases.lean",
+    "formal/Benitoite/Release/Refinement/Surface/OuterValueExamples.lean",
+    "formal/Benitoite/Release/Refinement/Surface/ValueBindingAcceptanceExamples.lean",
+    "formal/Benitoite/Release/Refinement/Surface/ValueBindingExamples.lean",
+    "formal/Benitoite/Release/Refinement/Surface/ValueBindingInferExamples.lean",
+    "formal/Benitoite/Release/Refinement/ValueBindingRelation.lean",
+    "formal/Benitoite/Release/Refinement/ValueSlotSound.lean",
+    "formal/Benitoite/Release/Refinement/ValueSlotStable.lean",
+    "formal/Benitoite/Release/Refinement/ValueSlotSyntax.lean",
+    "formal/Benitoite/Release/Refinement/ValueTermSubstitution.lean"
+  ],
+  "unchangedAuxiliaryStatements": 93,
+  "changedAuxiliaryStatements": [
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/CheckClauseExamples.lean",
+      "name": "issuing_clause_rejected",
+      "old": "theorem issuing_clause_rejected : (CheckInfer.inferExpr input ⟨input.logicCertificates⟩ [] [] [] [] [] none .other [] (handled (.prim ScopeSignatures.pathBasesName))).toCheck.toBool = true ∧ CheckHandler.clauseAllowed input.B (.prim ScopeSignatures.pathBasesName) = false ∧ (match Check.checkExpr input [] [] [] none .other [] (handled (.prim ScopeSignatures.pathBasesName)) with | .error error => error.kind = .rejected | _ => False)",
+      "new": "theorem issuing_clause_rejected : (CheckInfer.inferExpr input {logic := input.logicCertificates} [] [] [] [] [] none .other [] (handled (.prim ScopeSignatures.pathBasesName))).toCheck.toBool = true ∧ CheckHandler.clauseAllowed input.B (.prim ScopeSignatures.pathBasesName) = false ∧ (match Check.checkExpr input [] [] [] none .other [] (handled (.prim ScopeSignatures.pathBasesName)) with | .error error => error.kind = .rejected | _ => False)",
+      "constructorNotationOnly": true,
+      "differenceKind": "internal Certificates constructor notation"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/CheckEntrypoints.lean",
+      "name": "checkExpr_unknown",
+      "old": "theorem checkExpr_unknown {q C Γ Φ R p path e error} (h : checkExpr q C Γ Φ R p path e = .error error) (hu : error.kind = .unknown) : InferenceStopped q (CheckInfer.inferExpr q ⟨q.logicCertificates⟩ [] [] C Γ Φ R p path e)",
+      "new": "theorem checkExpr_unknown {q C Γ Φ R p path e error} (h : checkExpr q C Γ Φ R p path e = .error error) (hu : error.kind = .unknown) : InferenceStopped q (CheckInfer.inferExpr q {logic := q.logicCertificates} [] [] C Γ Φ R p path e)",
+      "constructorNotationOnly": true,
+      "differenceKind": "internal Certificates constructor notation"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/CheckEntrypoints.lean",
+      "name": "checkBlock_unknown",
+      "old": "theorem checkBlock_unknown {q C Γ Φ R p path body error} (h : checkBlock q C Γ Φ R p path body = .error error) (hu : error.kind = .unknown) : InferenceStopped q (CheckInfer.inferBlock q ⟨q.logicCertificates⟩ [] [] C Γ Φ R p path body)",
+      "new": "theorem checkBlock_unknown {q C Γ Φ R p path body error} (h : checkBlock q C Γ Φ R p path body = .error error) (hu : error.kind = .unknown) : InferenceStopped q (CheckInfer.inferBlock q {logic := q.logicCertificates} [] [] C Γ Φ R p path body)",
+      "constructorNotationOnly": true,
+      "differenceKind": "internal Certificates constructor notation"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean",
+      "name": "refinement_accept_reject",
+      "old": "theorem refinement_accept_reject : (Check.checkBlock proofInput [] [] [] none .other [] (.lastBind .bind oneType (.literal one))).toBool = true ∧ (Check.checkBlock proofInput [] [some oneType] [] none .other [] (.lastBind .bind (.base .integer) (.local 0))).toBool = true ∧ (Check.checkBlock {proofInput with logicCertificates := fun _ _ => some {certificate := .use 99, actions := []}} [] [] [] none .other [] (.lastBind .bind oneType (.literal one))).toBool = false",
+      "new": "theorem refinement_accept_reject : (Check.checkBlock proofInput [] [] [] none .other [] (.lastBind .bind oneType (.literal one))).toBool = true ∧ (Check.checkBlock proofInput [] [some oneType] [] none .other [] (.lastBind .bind (.base .integer) (.local 0))).toBool = true ∧ (Check.checkBlock {proofInput with logicCertificates := fun _ _ => some {certificate := .use 99, actions := []}} [] [] [] none .other [] (.lastBind .bind oneType (.literal (.integer ⟨2, by decide⟩)))).toBool = false",
+      "constructorNotationOnly": false,
+      "differenceKind": "last rejected literal changed from 1 to 2; other premises/conclusions unchanged"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean",
+      "name": "nested_proof_errors",
+      "old": "theorem nested_proof_errors : (match Check.checkBlock {proofInput with proofSteps := 1} [] [] [] none .other [] nestedRefinement with | .error error => error.kind = .unknown | _ => False) ∧ (match Check.checkBlock malformedInput [] [] [] none .other [] nestedRefinement with | .error error => error.kind = .rejected | _ => False) ∧ (match Check.checkBlock { proofInput with proofSteps := 1 logicCertificates := fun path _ => some (if path.head? = some 0 then closedOne else {certificate := .use 99, actions := []})} [] [] [] none .other [] (.discard (.constE oneType (.literal one)) (.lastDiscard (.constE oneType (.literal one)))) with | .error error => error.kind = .rejected | _ => False)",
+      "new": "theorem nested_proof_errors : (match Check.checkBlock {proofInput with proofSteps := 1} [] [] [] none .other [] nestedRefinement with | .error error => error.kind = .unknown | _ => False) ∧ (match Check.checkBlock malformedInput [] [] [] none .other [] nestedRefinement with | .error error => error.kind = .rejected | _ => False) ∧ (match Check.checkBlock { proofInput with proofSteps := 1 logicCertificates := fun path _ => some (if path.head? = some 0 then closedOne else {certificate := .use 99, actions := []})} [] [] [] none .other [] (.discard (.constE oneType (.literal one)) (.lastDiscard (.constE oneType (.literal (.integer ⟨2, by decide⟩))))) with | .error error => error.kind = .rejected | _ => False)",
+      "constructorNotationOnly": false,
+      "differenceKind": "last rejected literal changed from 1 to 2; other premises/conclusions unchanged"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean",
+      "name": "bodyResult_unknown",
+      "old": "theorem bodyResult_unknown {q rows C Γ Φ path body a e error} (h : bodyResult q rows C Γ Φ path body a e = .error error) (hu : error.kind = .unknown) : InferenceStopped q (CheckOpenInfer.inferBlockExpected q ⟨q.logicCertificates⟩ rows [] C Γ Φ (some a) .tail path body a e)",
+      "new": "theorem bodyResult_unknown {q rows C Γ Φ path body a e error} (h : bodyResult q rows C Γ Φ path body a e = .error error) (hu : error.kind = .unknown) : InferenceStopped q (CheckOpenInfer.inferBlockExpected q {logic := q.logicCertificates} rows [] C Γ Φ (some a) .tail path body a e)",
+      "constructorNotationOnly": true,
+      "differenceKind": "internal Certificates constructor notation"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/CheckOperationRangeExamples.lean",
+      "name": "closed_clause_entry_checked",
+      "old": "theorem closed_clause_entry_checked : (match CheckOpenInfer.inferClausesFuel 50 input ⟨input.logicCertificates⟩ [] [] [] [some (pathTy (.fixed .top)), some (hostTy (.fixed .top))] [] none (.mk (fun a => decide (a = .name \"Source\" (.fixed .top))) []) [] outerClause (hostTy (.fixed .top)) Eff.empty with | .error _ => false | .ok result => Check.checkClausesAt input [] [] [] [some (pathTy (.fixed .top)), some (hostTy (.fixed .top))] [] none (.mk (fun a => decide (a = .name \"Source\" (.fixed .top))) []) [] outerClause (hostTy (.fixed .top)) Eff.empty (CheckFinite.guide input.formation.atoms (result.build Eff.empty))) = true",
+      "new": "theorem closed_clause_entry_checked : (match CheckOpenInfer.inferClausesFuel 50 input {logic := input.logicCertificates} [] [] [] [some (pathTy (.fixed .top)), some (hostTy (.fixed .top))] [] none (.mk (fun a => decide (a = .name \"Source\" (.fixed .top))) []) [] outerClause (hostTy (.fixed .top)) Eff.empty with | .error _ => false | .ok result => Check.checkClausesAt input [] [] [] [some (pathTy (.fixed .top)), some (hostTy (.fixed .top))] [] none (.mk (fun a => decide (a = .name \"Source\" (.fixed .top))) []) [] outerClause (hostTy (.fixed .top)) Eff.empty (CheckFinite.guide input.formation.atoms (result.build Eff.empty))) = true",
+      "constructorNotationOnly": true,
+      "differenceKind": "internal Certificates constructor notation"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/CheckOperationRangeExamples.lean",
+      "name": "fixed_rejected",
+      "old": "theorem fixed_rejected : (let q := {fixedInput with formation := {fixedInput.formation with rangeKinds := [.path]}} let Γ := [some (pathTy (.fixed .top)), some (pathTy (.rvar 0))] let source : Eff := .mk (fun a => decide (a = .name \"Source\" (.fixed .top))) [] match CheckOpenInfer.inferClausesFuel 50 q ⟨q.logicCertificates⟩ [] [] [] Γ [] (some (.base .unit)) source [] (clause (.rvar 0) 1) (.base .unit) (readEffect fixedPath) with | .error _ => false | .ok result => !CheckOpen.checkClausesAt q [] [] [] Γ [] (some (.base .unit)) source [] (clause (.rvar 0) 1) (.base .unit) (readEffect fixedPath) (CheckFinite.guide q.formation.atoms (result.build (readEffect fixedPath)))) = true",
+      "new": "theorem fixed_rejected : (let q := {fixedInput with formation := {fixedInput.formation with rangeKinds := [.path]}} let Γ := [some (pathTy (.fixed .top)), some (pathTy (.rvar 0))] let source : Eff := .mk (fun a => decide (a = .name \"Source\" (.fixed .top))) [] match CheckOpenInfer.inferClausesFuel 50 q {logic := q.logicCertificates} [] [] [] Γ [] (some (.base .unit)) source [] (clause (.rvar 0) 1) (.base .unit) (readEffect fixedPath) with | .error _ => false | .ok result => !CheckOpen.checkClausesAt q [] [] [] Γ [] (some (.base .unit)) source [] (clause (.rvar 0) 1) (.base .unit) (readEffect fixedPath) (CheckFinite.guide q.formation.atoms (result.build (readEffect fixedPath)))) = true",
+      "constructorNotationOnly": true,
+      "differenceKind": "internal Certificates constructor notation"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+type Month = Integer{v | 1 <= v and v <= 12}
+function quarter(n: Month) -> Integer
+  return match n with
+    case 1..3 -> 1
+    case 4..6 -> 2
+    case 7..9 -> 3
+    case 10..12 -> 4
+  end match
+end function
+function head(xs: List[Integer]{v | 0 < List.length(v)}) -> Integer
+  bind [h, ..t] <- xs
+  return h
+end function
+@test("quarters")
+function quarters() -> Unit uses Assert.Check
+  Assert.equal(actual: quarter(n: 5), expected: 2)
+  Assert.equal(actual: quarter(n: 12), expected: 4)
+end function

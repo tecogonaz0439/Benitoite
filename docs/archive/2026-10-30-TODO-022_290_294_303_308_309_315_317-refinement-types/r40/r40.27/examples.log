@@ -1,0 +1,19 @@
+$ python3 -B tools/derive/derive.py check --root tools/derive/examples --config tools/derive/examples/derive.json
+generated regions and records match
+exit=0
+$ target/debug/benitoite check tools/derive/examples/People.bnt
+exit=0
+$ target/debug/benitoite test tools/derive/examples/People.bnt
+test tools/derive/examples/People.bnt: jsonRoundtrip ... ok
+test tools/derive/examples/People.bnt: generatedJsonRoundtrip ... ok
+
+test result: ok. 2 passed; 0 failed
+exit=0
+$ target/debug/benitoite check tools/derive/examples/Bounded.bnt
+exit=0
+$ target/debug/benitoite test tools/derive/examples/Bounded.bnt
+test tools/derive/examples/Bounded.bnt: windowRoundtrip ... ok
+test tools/derive/examples/Bounded.bnt: windowRejectsConditions ... ok
+
+test result: ok. 4 passed; 0 failed
+exit=0

@@ -46,9 +46,23 @@ fn local_builders_connect_source_to_vm_and_reference() {
             "{name}: {:?}",
             benitoite::ir::check::check_program(&core)
         );
-        let program = pipeline::compile(&core, Arc::clone(&checked.sources)).unwrap();
+        let program = pipeline::compile(
+            &core,
+            Arc::clone(&checked.sources),
+            &checked.program.as_ref().unwrap().types.narrowed,
+        )
+        .unwrap();
         benitoite::bytecode::verify::verify(&program).unwrap();
         let input = RunInput {
+            path_env: benitoite::types::scope::expr::PathEnv::new(
+                benitoite::types::scope::Path::parse("/scripts").unwrap(),
+                benitoite::types::scope::Path::parse("/work").unwrap(),
+                Some(benitoite::types::scope::Path::parse("/home").unwrap()),
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
             arguments: vec![],
             working_directory: "/".into(),
             script_directory: "/".into(),

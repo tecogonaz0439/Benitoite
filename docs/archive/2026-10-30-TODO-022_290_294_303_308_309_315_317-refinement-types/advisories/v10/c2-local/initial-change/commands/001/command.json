@@ -1,0 +1,24 @@
+{
+  "label": "installed/rust",
+  "argv": [
+    "rustup",
+    "toolchain",
+    "list"
+  ],
+  "cwd": "<initial-source-copy>",
+  "started": "2026-12-02T01:20:43.629157+00:00",
+  "returncode": 0,
+  "timedOut": false,
+  "finished": "2026-12-02T01:20:43.662719+00:00",
+  "elapsedSeconds": 0.033563124999999694,
+  "stdout": {
+    "path": "commands/001/stdout.raw",
+    "sha256": "1458575ee513aa8da3ad77fe5f7717c4db26aea8300733a4b66a5c688e016512",
+    "bytes": 104
+  },
+  "stderr": {
+    "path": "commands/001/stderr.raw",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  }
+}

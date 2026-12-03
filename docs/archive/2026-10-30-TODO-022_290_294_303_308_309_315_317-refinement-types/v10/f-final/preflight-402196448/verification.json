@@ -1,0 +1,59 @@
+{
+  "status": "passed",
+  "archives": 6,
+  "original_files": 286,
+  "build_nodes": 3,
+  "build_scope_limits_observed_nodes": [
+    "mpgz690edgew"
+  ],
+  "build_scope_limits_unobserved_nodes": [
+    "m1macmini",
+    "intelmacmini"
+  ],
+  "artifacts": 28,
+  "exports": 12,
+  "preflight_stages": 17,
+  "scope24": 16,
+  "scope64": 1,
+  "inputs": 1951,
+  "selected_inputs": 81,
+  "proof_runs": 192,
+  "zero_proof_runs": 182,
+  "final_report_files": 66,
+  "missing_final_report_references": 0,
+  "above_inputs": 5,
+  "above_queries": 56,
+  "positive_reports": 9,
+  "main_final_acceptance": false,
+  "negative_controls": [
+    {
+      "case": "wrong-tree",
+      "rejected": true,
+      "reason": "candidate identity"
+    },
+    {
+      "case": "duplicate-stage",
+      "rejected": true,
+      "reason": "summary/result agreement"
+    },
+    {
+      "case": "count-switch",
+      "rejected": true,
+      "reason": "5 inputs / 56 queries / 9 files"
+    },
+    {
+      "case": "missing-zero-report",
+      "rejected": true,
+      "reason": "final report missing"
+    },
+    {
+      "case": "invent-intel-build-scope",
+      "rejected": true,
+      "reason": "build stage agrees with raw status"
+    }
+  ],
+  "commands_executed": [
+    "offline Python reader only"
+  ],
+  "product_or_build_or_network_executed": false
+}

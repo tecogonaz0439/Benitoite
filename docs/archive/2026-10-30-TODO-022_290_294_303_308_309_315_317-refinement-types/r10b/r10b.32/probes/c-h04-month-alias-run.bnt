@@ -1,0 +1,15 @@
+import Benitoite.Unofficial.IO.Console
+record R
+  xs: List[Integer]{v | 0 < List.length(v)}
+end record
+type Month = Integer{v | 1 <= v and v <= 12}
+function f(m: Month) -> Integer
+  return match m with
+    case 1..6 -> 1
+    case 7..12 -> 2
+  end match
+end function
+function main() -> Unit uses Console.Write
+  Console.writeLine(Integer.toString(f(m: 7)))
+  Console.writeLine(Integer.toString(f(m: 1)))
+end function

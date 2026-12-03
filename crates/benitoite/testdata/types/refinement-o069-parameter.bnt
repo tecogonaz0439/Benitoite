@@ -1,0 +1,9 @@
+function apply(f: function(x: Integer) -> Unit) -> Unit
+  f(x: 1)
+end function
+function main() -> Unit
+  bind g <- lambda(x: Integer{v | 0 < v}) -> Unit
+    ()
+  end lambda
+  apply(f: g)
+end function

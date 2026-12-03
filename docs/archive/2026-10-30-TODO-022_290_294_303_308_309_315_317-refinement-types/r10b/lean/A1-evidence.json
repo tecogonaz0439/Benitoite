@@ -1,0 +1,666 @@
+{
+  "base": "7917665f8dfb15ecde8c17570a1058f1636bacdb",
+  "logs": [
+    {
+      "name": "A1-axioms.log",
+      "bytes": 90793,
+      "sha256": "3782ee0f1f68e76ed2fbe6ff85570214cae1eec2b9968706514ff078f30aa35d",
+      "error_lines": 0,
+      "warning_lines": 0,
+      "hole_warning_lines": [],
+      "completion_lines": [],
+      "measurement": {
+        "argv": [
+          "lake",
+          "env",
+          "lean",
+          "-M",
+          "12288",
+          "../docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/axioms.lean"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 1.004,
+        "ru_maxrss": 2284945408,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "A1-baseline-build.log",
+      "bytes": 414706,
+      "sha256": "dde18d808e8a264d2655aa250bb4da4d9ddcc0c00eda966a1eaab20713c3a546",
+      "error_lines": 0,
+      "warning_lines": 482,
+      "hole_warning_lines": [],
+      "completion_lines": [
+        "Build completed successfully (2478 jobs)."
+      ],
+      "measurement": {
+        "argv": [
+          "lake",
+          "build"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 1600.51,
+        "ru_maxrss": 5039996928,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "A1-certificate-build-01.log",
+      "bytes": 309795,
+      "sha256": "e9940cbbd10dba0a3b99570d172d36c923b713ea8570606b132f2424e600dcab",
+      "error_lines": 9,
+      "warning_lines": 483,
+      "hole_warning_lines": [],
+      "completion_lines": [
+        "error: build failed"
+      ],
+      "measurement": {
+        "argv": [
+          "lake",
+          "build"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "wall_seconds": 1460.251,
+        "ru_maxrss": 5043830784,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "A1-certificate-build-02.log",
+      "bytes": 224693,
+      "sha256": "2cd5060597e7d529d82229f63394968addbbe88078c69eae8e850ed9c4d95290",
+      "error_lines": 0,
+      "warning_lines": 482,
+      "hole_warning_lines": [],
+      "completion_lines": [
+        "Build completed successfully (2482 jobs)."
+      ],
+      "measurement": {
+        "argv": [
+          "lake",
+          "build"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 7.063,
+        "ru_maxrss": 2276556800,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "A1-certificate-build-03.log",
+      "bytes": 237796,
+      "sha256": "c78d1c19bccb4f3649ebe2eb7ba0768aa17fc7ee8ee557ec48699bfdf5328522",
+      "error_lines": 0,
+      "warning_lines": 482,
+      "hole_warning_lines": [],
+      "completion_lines": [
+        "Build completed successfully (2482 jobs)."
+      ],
+      "measurement": {
+        "argv": [
+          "lake",
+          "build"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 328.53,
+        "ru_maxrss": 4900503552,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "A1-examples-check-01.log",
+      "bytes": 1620,
+      "sha256": "2d1c0a3eeb6a2e87cfdbe52a125b9ac650c079a87edfb3575cefca0fc3aaa05c",
+      "error_lines": 4,
+      "warning_lines": 0,
+      "hole_warning_lines": [],
+      "completion_lines": [],
+      "measurement": {
+        "argv": [
+          "lake",
+          "env",
+          "lean",
+          "-M",
+          "12288",
+          "Benitoite/Release/Refinement/Surface/ValueBindingExamples.lean"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "wall_seconds": 71.028,
+        "ru_maxrss": 3904618496,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "A1-examples-check-02.log",
+      "bytes": 7999,
+      "sha256": "ab6c71caa5e815203223f96fe39125ef3df2263529b69dd621942be7c50419e3",
+      "error_lines": 11,
+      "warning_lines": 0,
+      "hole_warning_lines": [],
+      "completion_lines": [],
+      "measurement": {
+        "argv": [
+          "lake",
+          "env",
+          "lean",
+          "-M",
+          "12288",
+          "Benitoite/Release/Refinement/Surface/ValueBindingExamples.lean"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "wall_seconds": 9.587,
+        "ru_maxrss": 1858306048,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "A1-examples-check-03.log",
+      "bytes": 526,
+      "sha256": "8aa6caeb10274ebe396ecdade614c825e255e6b37de0faf0a3a0a7fecd423212",
+      "error_lines": 1,
+      "warning_lines": 0,
+      "hole_warning_lines": [],
+      "completion_lines": [],
+      "measurement": {
+        "argv": [
+          "lake",
+          "env",
+          "lean",
+          "-M",
+          "12288",
+          "Benitoite/Release/Refinement/Surface/ValueBindingExamples.lean"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "wall_seconds": 38.283,
+        "ru_maxrss": 2221998080,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "A1-examples-check-04.log",
+      "bytes": 1537,
+      "sha256": "cf1d9338195263aa4c9197960e236483e4f9ffa90c235bd1cf0a6f809f34f6f0",
+      "error_lines": 1,
+      "warning_lines": 0,
+      "hole_warning_lines": [],
+      "completion_lines": [],
+      "measurement": {
+        "argv": [
+          "lake",
+          "env",
+          "lean",
+          "-M",
+          "12288",
+          "Benitoite/Release/Refinement/Surface/ValueBindingExamples.lean"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "wall_seconds": 34.762,
+        "ru_maxrss": 2196963328,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "A1-examples-check-05.log",
+      "bytes": 4390,
+      "sha256": "92b2f02122c2271d8828108a1a408a350b1fd0efed67bbe489c6ec8621216018",
+      "error_lines": 18,
+      "warning_lines": 0,
+      "hole_warning_lines": [],
+      "completion_lines": [],
+      "measurement": {
+        "argv": [
+          "lake",
+          "env",
+          "lean",
+          "-M",
+          "12288",
+          "Benitoite/Release/Refinement/Surface/ValueBindingExamples.lean"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "wall_seconds": 40.797,
+        "ru_maxrss": 2164637696,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "A1-examples-check-06.log",
+      "bytes": 271,
+      "sha256": "49843a4efb148c4c29d78734b81ff49e2ff52b719798902324119082c2bc2285",
+      "error_lines": 0,
+      "warning_lines": 0,
+      "hole_warning_lines": [],
+      "completion_lines": [],
+      "measurement": {
+        "argv": [
+          "lake",
+          "env",
+          "lean",
+          "-M",
+          "12288",
+          "Benitoite/Release/Refinement/Surface/ValueBindingExamples.lean"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 21.844,
+        "ru_maxrss": 2255093760,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "A1-final-build.log",
+      "bytes": 224745,
+      "sha256": "1f848f9489f348a3008dff5512f164ce5583130f96d2f1b93cb54aa396a52620",
+      "error_lines": 0,
+      "warning_lines": 482,
+      "hole_warning_lines": [],
+      "completion_lines": [
+        "Build completed successfully (2483 jobs)."
+      ],
+      "measurement": {
+        "argv": [
+          "lake",
+          "build"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 27.428,
+        "ru_maxrss": 2470445056,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "A1-foundation-build.log",
+      "bytes": 224791,
+      "sha256": "1dfa124cced9b40cf7d304a97f38d11d4d133cdf144c9b884155739e2dac0db7",
+      "error_lines": 0,
+      "warning_lines": 482,
+      "hole_warning_lines": [],
+      "completion_lines": [
+        "Build completed successfully (2480 jobs)."
+      ],
+      "measurement": {
+        "argv": [
+          "lake",
+          "build"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 2.014,
+        "ru_maxrss": 2274017280,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "A1-propositional-check-01.log",
+      "bytes": 1285,
+      "sha256": "22a54a34103494f342d9c5a011203070a43ef5c2ed71d685773182e668a9d61f",
+      "error_lines": 1,
+      "warning_lines": 1,
+      "hole_warning_lines": [],
+      "completion_lines": [],
+      "measurement": {
+        "argv": [
+          "lake",
+          "env",
+          "lean",
+          "-M",
+          "12288",
+          "Benitoite/Release/Refinement/Surface/CheckPropositional.lean"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "wall_seconds": 1.011,
+        "ru_maxrss": 1805795328,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "A1-propositional-check-02.log",
+      "bytes": 268,
+      "sha256": "5f6dfa5a93d820eacf57f8cf2e5dff02a16eac57830f78b3ab37b4f27ddf69df",
+      "error_lines": 0,
+      "warning_lines": 0,
+      "hole_warning_lines": [],
+      "completion_lines": [],
+      "measurement": {
+        "argv": [
+          "lake",
+          "env",
+          "lean",
+          "-M",
+          "12288",
+          "Benitoite/Release/Refinement/Surface/CheckPropositional.lean"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 1.012,
+        "ru_maxrss": 1805975552,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "A1-relation-check-01.log",
+      "bytes": 1037,
+      "sha256": "b4e6026c82445a453ac0511da2ae0714a4292fd8e43a8eba269c93b03bc20d82",
+      "error_lines": 2,
+      "warning_lines": 0,
+      "hole_warning_lines": [],
+      "completion_lines": [],
+      "measurement": {
+        "argv": [
+          "lake",
+          "env",
+          "lean",
+          "-M",
+          "12288",
+          "Benitoite/Release/Refinement/ValueBindingRelation.lean"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "wall_seconds": 1.01,
+        "ru_maxrss": 730513408,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "A1-relation-check-02.log",
+      "bytes": 261,
+      "sha256": "a5abe2a34374b295dfbec3a9ee1a839826d996c9a3e2637475fdaae72e406f92",
+      "error_lines": 0,
+      "warning_lines": 0,
+      "hole_warning_lines": [],
+      "completion_lines": [],
+      "measurement": {
+        "argv": [
+          "lake",
+          "env",
+          "lean",
+          "-M",
+          "12288",
+          "Benitoite/Release/Refinement/ValueBindingRelation.lean"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 0.507,
+        "ru_maxrss": 731299840,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "A1-spec-coverage.log",
+      "bytes": 4942,
+      "sha256": "664d56545d2d4867197e1d1f967567cd2fc5dd288c65398d3e589ee316d4b620",
+      "error_lines": 0,
+      "warning_lines": 0,
+      "hole_warning_lines": [],
+      "completion_lines": [],
+      "measurement": null
+    },
+    {
+      "name": "A1-substitution-check-01.log",
+      "bytes": 1055,
+      "sha256": "8f0ad4025a6d1f7d5a237574ea274a6d200ff57ea90773ef595bc8c05fc2218d",
+      "error_lines": 2,
+      "warning_lines": 0,
+      "hole_warning_lines": [],
+      "completion_lines": [],
+      "measurement": {
+        "argv": [
+          "lake",
+          "env",
+          "lean",
+          "-M",
+          "12288",
+          "Benitoite/Release/Refinement/ValueTermSubstitution.lean"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "wall_seconds": 0.507,
+        "ru_maxrss": 762200064,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "A1-substitution-check-02.log",
+      "bytes": 526,
+      "sha256": "a2cd5a3277f513f5dd24d6878b8f9ab9e535656297dbf324f27a421f6a8ab7b5",
+      "error_lines": 2,
+      "warning_lines": 0,
+      "hole_warning_lines": [],
+      "completion_lines": [],
+      "measurement": {
+        "argv": [
+          "lake",
+          "env",
+          "lean",
+          "-M",
+          "12288",
+          "Benitoite/Release/Refinement/ValueTermSubstitution.lean"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "wall_seconds": 0.507,
+        "ru_maxrss": 761626624,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "A1-substitution-check-03.log",
+      "bytes": 262,
+      "sha256": "3477b2baa5b9102edb907837da38cc493546d760586874538b786c24f2f9bdb2",
+      "error_lines": 0,
+      "warning_lines": 0,
+      "hole_warning_lines": [],
+      "completion_lines": [],
+      "measurement": {
+        "argv": [
+          "lake",
+          "env",
+          "lean",
+          "-M",
+          "12288",
+          "Benitoite/Release/Refinement/ValueTermSubstitution.lean"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 0.507,
+        "ru_maxrss": 763330560,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "A1-value-check-01.log",
+      "bytes": 267,
+      "sha256": "dcb541972ad4f9cbfac2afe201c96c22a09ee9bbad69cc5953722e262b21909e",
+      "error_lines": 0,
+      "warning_lines": 0,
+      "hole_warning_lines": [],
+      "completion_lines": [],
+      "measurement": {
+        "argv": [
+          "lake",
+          "env",
+          "lean",
+          "-M",
+          "12288",
+          "Benitoite/Release/Refinement/Surface/CheckValueBinding.lean"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 2.526,
+        "ru_maxrss": 1844019200,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "A1-value-check-02.log",
+      "bytes": 1069,
+      "sha256": "eb8e68979e3139f6f32c52a5108a39992c76ee5f13bfe92169052e621c608969",
+      "error_lines": 1,
+      "warning_lines": 0,
+      "hole_warning_lines": [],
+      "completion_lines": [],
+      "measurement": {
+        "argv": [
+          "lake",
+          "env",
+          "lean",
+          "-M",
+          "12288",
+          "Benitoite/Release/Refinement/Surface/CheckValueBinding.lean"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "wall_seconds": 1.009,
+        "ru_maxrss": 889454592,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "A1-value-check-03.log",
+      "bytes": 266,
+      "sha256": "6059abfd6f4e0028660dad50e449552beaf096b7f24dd2ceaf2713124a520acb",
+      "error_lines": 0,
+      "warning_lines": 0,
+      "hole_warning_lines": [],
+      "completion_lines": [],
+      "measurement": {
+        "argv": [
+          "lake",
+          "env",
+          "lean",
+          "-M",
+          "12288",
+          "Benitoite/Release/Refinement/Surface/CheckValueBinding.lean"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 1.011,
+        "ru_maxrss": 888553472,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "A1-work.log",
+      "bytes": 717,
+      "sha256": "aeeb9cd08d033f7c83b2def852f00dbd6a81f01a775a5378ed70867825652531",
+      "error_lines": 0,
+      "warning_lines": 0,
+      "hole_warning_lines": [],
+      "completion_lines": [],
+      "measurement": {
+        "argv": [
+          "scripts/check.sh",
+          "--level",
+          "work",
+          "--base",
+          "7917665f8dfb15ecde8c17570a1058f1636bacdb",
+          "--only",
+          "formal_build"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 1.014,
+        "ru_maxrss": 94453760,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    }
+  ],
+  "patches": [
+    {
+      "name": "A1-01.patch",
+      "bytes": 25749,
+      "sha256": "a19d96498629abdfb171336510708d48cbe6d4934fc089c49f09c93377a85daf"
+    },
+    {
+      "name": "A1-02.patch",
+      "bytes": 26005,
+      "sha256": "7318e0b4482ff2ffb6ef9e6e2125388fa8b46b57c2c6a057fa63056c298edd6e"
+    },
+    {
+      "name": "A1-03.patch",
+      "bytes": 26130,
+      "sha256": "9d24068e4fb5b4fe139a17486a800e6df9cfdca7d6d06ae83c31789257c3ff6e"
+    },
+    {
+      "name": "A1-04.patch",
+      "bytes": 26626,
+      "sha256": "e32dd24774018a82ff656cdd88d49e110d200ac472f92bb9af7f1d7c22ae66d4"
+    },
+    {
+      "name": "A1-05.patch",
+      "bytes": 28571,
+      "sha256": "6c7b695dcab9a67b07df840f5127f2139e85674238d615fe4fca63906afa1875"
+    },
+    {
+      "name": "A1-06.patch",
+      "bytes": 31373,
+      "sha256": "668cdf09d50a14586ca965d9af1db0c0a55210261d4e1b647711190d384f15b2"
+    },
+    {
+      "name": "A1-07.patch",
+      "bytes": 31373,
+      "sha256": "668cdf09d50a14586ca965d9af1db0c0a55210261d4e1b647711190d384f15b2"
+    },
+    {
+      "name": "A1-08.patch",
+      "bytes": 30382,
+      "sha256": "22481b17d80bb6e26de59197b4f32645908827af8e464d1123f1549113d468f5"
+    },
+    {
+      "name": "A1-09.patch",
+      "bytes": 31607,
+      "sha256": "716633f16cc47e0a54b388476d6addc93de288179ce9e777014a06b2d18f1873"
+    },
+    {
+      "name": "A1-10.patch",
+      "bytes": 32605,
+      "sha256": "ad7b958a035b9193b6d1891e07e0ce2b28137ace79f4ca4c7edb8fa1c6741ae3"
+    },
+    {
+      "name": "A1-11.patch",
+      "bytes": 32671,
+      "sha256": "a737be8f3c2f57fd379ea231f5589cc612206fda57b6f00c95198be9351dc8b0"
+    },
+    {
+      "name": "A1-12.patch",
+      "bytes": 32671,
+      "sha256": "a737be8f3c2f57fd379ea231f5589cc612206fda57b6f00c95198be9351dc8b0"
+    }
+  ]
+}

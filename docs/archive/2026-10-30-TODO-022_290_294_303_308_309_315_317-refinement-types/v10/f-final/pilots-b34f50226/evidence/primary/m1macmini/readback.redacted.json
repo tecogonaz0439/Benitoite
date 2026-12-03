@@ -1,0 +1,65 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "node": "m1macmini",
+  "part": {
+    "id": "surface-all-0000",
+    "sha256": "91074e7f059923cd8c6383b80eb7fef08d889684c56dbbf4503f847486ec3aeb",
+    "wall_nanos": 95340110958,
+    "input_count": 40,
+    "input_weight": 40
+  },
+  "groups": {
+    "golden": 40
+  },
+  "stage": {
+    "wallSeconds": 104.194,
+    "peakRssBytes": 8046100480,
+    "rawRssUnit": "bytes",
+    "scopePeakBytes": null,
+    "scopeMemoryMaxBytes": null,
+    "scopeSwapMaxBytes": null
+  },
+  "freeBytes": 287970394112,
+  "files": {
+    "wrapper.json": {
+      "source": "farm/m1macmini-pilot.json",
+      "bytes": 2435,
+      "sha256": "923fc567cb0570cefe81b008ce8abc0ec9ad41bdac05bc9b66f7cf16d3e812b8"
+    },
+    "status.json": {
+      "source": "logs/m1macmini/pilot/status.json",
+      "bytes": 985,
+      "sha256": "8fca91e1892d20198a9ba1ec01a121cc7a3632e31102219124ac07b98d13d8c9"
+    },
+    "memory.json": {
+      "source": "logs/m1macmini/pilot/memory.json",
+      "bytes": 46,
+      "sha256": "0227ea77dacc622e173cf5d0a90137dc51b544bd2096a4ac1f47c14e914335af"
+    },
+    "stage.log": {
+      "source": "logs/m1macmini/pilot/stage.log",
+      "bytes": 17098,
+      "sha256": "69c5caef96e2169fd8110c2069a9707167a33654bc3a5e7c643bb312838f2212"
+    },
+    "part.json": {
+      "source": "results-m1macmini/surface-all-0000/part.json",
+      "bytes": 207166,
+      "sha256": "91074e7f059923cd8c6383b80eb7fef08d889684c56dbbf4503f847486ec3aeb"
+    },
+    "pilot-decision.json": {
+      "source": "pilot-decision.json",
+      "bytes": 1312,
+      "sha256": "dd8a671a826430bbcaf71a53ffc4cbbe697d2818011fb90b6910d726ce6d11ae"
+    },
+    "stage08-receipt.json": {
+      "source": "stage08-receipt.json",
+      "bytes": 6084,
+      "sha256": "09cb2601803dadffa491dfc82c0fa06802300240a30450e2866bf85ff0129477"
+    },
+    "parts.tsv": {
+      "source": "parts.tsv",
+      "bytes": 5815,
+      "sha256": "1b5c745b56a45de54d28edc983eab023917af12c0dc9f357fe86a7c626d65d50"
+    }
+  }
+}

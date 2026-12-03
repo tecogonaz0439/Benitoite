@@ -1,4 +1,4 @@
-//! 明示遅延の評価（設計書 01-08「明示遅延（初回リリース版）」）。
+//! 明示遅延の評価（設計書 01-08「Explicit laziness (first release)」）。
 
 use crate::builtins::iface::{BuiltinDecl, builtin};
 use crate::runtime::Stop;
@@ -6,7 +6,7 @@ use crate::runtime::heap::Value;
 
 builtin! {
     /// `Lazy.force` の表の項目。コード生成が専用の命令 `FORCE` に移すので、
-    /// この本体は呼ばれない（設計書 02-07「コード生成」）。
+    /// この本体は呼ばれない（設計書 02-07「Code generation」）。
     name = "Lazy.force",
     pure fn force(ctx, a0: Value<'e>) -> Value<'e> {
         let _ = (ctx, a0);

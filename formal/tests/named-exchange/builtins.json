@@ -1,146 +1,50 @@
 {
-  "version": 3,
+  "version": 10,
+  "standardTable": {
+    "revision": 1,
+    "profile": "default",
+    "digest": "ae951e95ccc1918a55b98bd614b8dfcc2a217bf2799b8a2714794d9d3310bc2c"
+  },
   "inputs": [
     {
       "group": "golden",
       "name": "independent-named",
-      "prims": [
-        {
-          "name": "List.map",
-          "tparams": [],
-          "neffs": 0,
-          "names": [
-            "xs",
-            "f"
-          ],
-          "params": [
-            {
-              "list": {
-                "elem": {
-                  "base": {
-                    "name": "Integer"
-                  }
-                }
-              }
-            },
-            {
-              "fn": {
-                "names": [
-                  "value"
-                ],
-                "params": [
-                  {
-                    "base": {
-                      "name": "Integer"
-                    }
-                  }
-                ],
-                "ret": {
-                  "base": {
-                    "name": "Integer"
-                  }
-                },
-                "eff": []
-              }
-            }
-          ],
-          "ret": {
-            "list": {
-              "elem": {
-                "base": {
-                  "name": "Integer"
-                }
-              }
-            }
-          },
-          "eff": [],
-          "kind": "pure",
-          "opEff": null,
-          "classConstraints": [],
-          "unconvertibleTypes": []
-        },
+      "primitives": [
         {
           "name": "%eq",
-          "tparams": [
-            {
-              "equality": true,
-              "key": false,
-              "ordered": false
-            }
-          ],
-          "neffs": 0,
-          "names": [
-            "left",
-            "right"
-          ],
-          "params": [
-            {
-              "tvar": {
-                "index": 0
-              }
-            },
-            {
-              "tvar": {
-                "index": 0
-              }
-            }
-          ],
-          "ret": {
-            "base": {
-              "name": "Boolean"
-            }
-          },
-          "eff": [],
-          "kind": "pure",
-          "opEff": null,
-          "classConstraints": [],
-          "unconvertibleTypes": []
+          "kind": "primitive",
+          "owner": null
+        },
+        {
+          "name": "Integer.absolute",
+          "kind": "primitive",
+          "owner": null
+        },
+        {
+          "name": "Console.write",
+          "kind": "operation",
+          "owner": "Console.Write"
         },
         {
           "name": "Console.writeLine",
-          "tparams": [],
-          "neffs": 0,
-          "names": [
-            "text"
-          ],
-          "params": [
-            {
-              "base": {
-                "name": "String"
-              }
-            }
-          ],
-          "ret": {
-            "base": {
-              "name": "Unit"
-            }
-          },
-          "eff": [
-            {
-              "name": {
-                "value": "Console"
-              }
-            }
-          ],
-          "kind": "io",
-          "opEff": "Console",
-          "classConstraints": [],
-          "unconvertibleTypes": []
+          "kind": "operation",
+          "owner": "Console.Write"
+        },
+        {
+          "name": "Console.writeError",
+          "kind": "operation",
+          "owner": "Console.Write"
+        },
+        {
+          "name": "Console.writeErrorLine",
+          "kind": "operation",
+          "owner": "Console.Write"
         }
       ],
       "effects": [
-        {
-          "name": "State",
-          "ops": []
-        },
-        {
-          "name": "Console",
-          "ops": [
-            "Console.writeLine"
-          ]
-        }
+        "State",
+        "Console.Write"
       ],
-      "resources": [],
       "dataDecls": [
         {
           "name": "PosPair",
@@ -160,21 +64,25 @@
                     "name": "Integer"
                   }
                 }
-              ]
+              ],
+              "constructorName": "PosPair"
             }
           ],
           "typeName": "PosPair",
           "isRecord": false,
           "extensible": false,
           "package": "author",
-          "builtin": "ordinary"
+          "builtin": "ordinary",
+          "variances": [],
+          "requirements": [],
+          "publicBoundary": []
         },
         {
-          "name": "Pair",
+          "name": "Fixture.Pair",
           "ntys": 0,
           "ctors": [
             {
-              "name": "Pair",
+              "name": "Fixture.Pair",
               "fields": [
                 "left",
                 "right"
@@ -190,60 +98,29 @@
                     "name": "Integer"
                   }
                 }
-              ]
+              ],
+              "constructorName": "Pair"
             }
           ],
           "typeName": "Pair",
           "isRecord": true,
           "extensible": false,
           "package": "author",
-          "builtin": "ordinary"
+          "builtin": "ordinary",
+          "variances": [],
+          "requirements": [],
+          "publicBoundary": []
         }
-      ],
-      "summaries": [
-        {
-          "name": "PosPair",
-          "eq": {
-            "always": false,
-            "dependsOn": []
-          },
-          "key": {
-            "always": false,
-            "dependsOn": []
-          }
-        },
-        {
-          "name": "Pair",
-          "eq": {
-            "always": false,
-            "dependsOn": []
-          },
-          "key": {
-            "always": false,
-            "dependsOn": []
-          }
-        }
-      ],
-      "statePure": [],
-      "supplementalData": [],
-      "supplementalPrims": []
+      ]
     },
     {
       "group": "golden",
       "name": "implementation-dictionaries",
-      "prims": [],
+      "primitives": [],
       "effects": [
-        {
-          "name": "State",
-          "ops": []
-        }
+        "State"
       ],
-      "resources": [],
-      "dataDecls": [],
-      "summaries": [],
-      "statePure": [],
-      "supplementalData": [],
-      "supplementalPrims": []
+      "dataDecls": []
     }
   ]
 }

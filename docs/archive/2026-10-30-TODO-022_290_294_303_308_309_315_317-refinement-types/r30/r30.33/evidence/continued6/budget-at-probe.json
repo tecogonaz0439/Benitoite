@@ -1,0 +1,25 @@
+{
+  "command": [
+    "env",
+    "BENITOITE_AT_ENTRY_SOURCES=../../target/r30.33/continued6/probe-at-sources",
+    "BENITOITE_DESUGAR_DIFF_DIR=target/r30.33/continued6/probe-at-export",
+    "cargo",
+    "test",
+    "-p",
+    "benitoite",
+    "--test",
+    "desugar_export",
+    "--",
+    "--exact",
+    "scope_tables::at_entry::exports_at_entry_comparison",
+    "--nocapture"
+  ],
+  "exit": 0,
+  "seconds": 0.6,
+  "bytes": 339,
+  "sha256": "9da1bec80eabf0341925a83840959881f944799f6012039329333f37e483f4b8",
+  "lines": [
+    "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+    "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 58 filtered out; finished in 0.49s"
+  ]
+}

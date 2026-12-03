@@ -1,4 +1,4 @@
-//! 言語の規則・後続の段への出力・診断の位置を、実際の読み込みから検査する（設計書 02-05「出力」）。
+//! 言語の規則・後続の段への出力・診断の位置を、実際の読み込みから検査する（設計書 02-05「Output」）。
 // テストの失敗を panic で表し、期待値の位置と公開の表を直接確かめる。
 #![allow(
     clippy::unwrap_used,
@@ -13,14 +13,124 @@ use crate::diag::{DiagCode as C, Diagnostic};
 use crate::modules::LoadOutput;
 use crate::resolve::ResolveOutput;
 use crate::syntax::ast::*;
-use crate::types::builtin::{BuiltinEffectId, BuiltinTypeId as B};
+use crate::types::builtin::{BuiltinEffectId, BuiltinTypeId as B, RangeIndex};
+use crate::types::scope::Kind;
 use crate::types::{ConstValue as V, EffectName, Ty, TyCon, TypeArg};
 
 mod diagnostics_batch4;
 mod interpolation_formats;
+mod refine_check;
+mod refine_query;
+mod refinement;
+mod trust_boundary;
+mod variance;
+
+// 完了条件の試験名を保ち、入力の表は信頼境界の試験へまとめる。
+#[test]
+fn path_bases_cannot_be_forged() {
+    trust_boundary::path_bases_cannot_be_forged();
+}
+
+#[test]
+fn at_detail_is_constructible_but_not_checkable() {
+    trust_boundary::at_detail_is_constructible_but_not_checkable();
+}
 
 fn check(s: &str) -> (LoadOutput, ResolveOutput, TypeckOutput, Vec<Diagnostic>) {
     check_files(&[("main.bnt", s)], false)
+}
+
+// 設定表を受け取らない型検査の入口では、読み込んだ設定を使わず既定値を使う。
+// 設定表を渡すパイプラインの試験では、この入口の契約を確かめられない。
+#[test]
+fn selected_body_proof_steps_at_the_low_level_entry() {
+    use crate::proof::query::{LimitSource, StepLimit};
+
+    let (load, resolved, out, diagnostics) = super::test_support::check_files_in_project(
+        &[
+            (
+                "main.bnt",
+                "trait Check[T]\n function check(x: T) -> Unit\nend trait\nfunction main() -> Unit\nend function\n",
+            ),
+            ("package.bnt", "limits\nproof-steps \"17000\"\nend limits\n"),
+        ],
+        true,
+    );
+    assert!(
+        !diagnostics.iter().any(Diagnostic::is_error),
+        "{diagnostics:?}"
+    );
+    assert_eq!(
+        load.limits.entry.proof_steps.map(std::num::NonZeroU64::get),
+        Some(17_000)
+    );
+    let main = out.main.unwrap().binding;
+    assert_eq!(
+        out.selected_body_proof_steps(main),
+        Some(StepLimit {
+            value: 100_000,
+            source: LimitSource::Default,
+        })
+    );
+    let Item::Trait(class) = &load.asts[0].decls[0].item else {
+        panic!("Check");
+    };
+    let method = *resolved.decls.get(class.methods[0].id).unwrap();
+    assert_eq!(out.selected_body_proof_steps(method), None);
+}
+
+// ハンドラの再推論も同じ本体の上限を使う。一巡で決まる入力だけでは、
+// 二巡目に同じ選択を拒んでしまう退行を捕まえられない（設計書 02-05「Constraint generation」）。
+#[test]
+fn selected_body_proof_steps_survive_handler_reinference() {
+    use crate::proof::query::{LimitSource, StepLimit};
+
+    let source = r#"import Benitoite.Unofficial.IO.File
+effect Tick
+ function tick() -> Integer
+end effect
+function protected() -> Integer uses File.Read["/data/a"]
+ return 1
+end function
+@proofSteps(9000)
+function main() -> Unit uses File.Read["/data/a"]
+ bind run <- lambda(f)
+  return handle f() with
+   case File.readText(path) -> 0
+   case File.openReader(path) -> 0
+   case File.readLine(reader) -> 0
+   case File.readBytes(path) -> 0
+   case File.readTextIn(path) -> 0
+   case File.readBytesIn(path) -> 0
+   case File.readLines(path) -> 0
+   case File.exists(path) -> 0
+   case File.info(path) -> 0
+   case File.listDirectory(path) -> 0
+   case File.walk(path) -> 0
+   case File.canonicalize(path) -> 0
+   case File.readChunk(reader, maximumBytes) -> 0
+  end handle
+ end lambda
+ bind _ <- handle tick() with
+  case tick() -> resume(run(protected))
+ end handle
+end function
+"#;
+    let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], true);
+    assert!(out.handler_reinferences > 0, "{diagnostics:?}");
+    assert!(
+        !diagnostics.iter().any(Diagnostic::is_error),
+        "{diagnostics:?}"
+    );
+    let main = out.main.unwrap().binding;
+    let steps = out.proof_steps.get(main).unwrap();
+    assert_eq!(
+        out.selected_body_proof_steps(main),
+        Some(StepLimit {
+            value: 9000,
+            source: LimitSource::Function(steps.span),
+        })
+    );
 }
 
 // 関門: 公開の型検査で、標準の Result/Option だけが閉じている不変条件を守る。
@@ -955,7 +1065,7 @@ fn declaration_flow_preserves_inner_failure_positions_and_repairs() {
 
 #[test]
 fn unreachable_statements_are_reported_once_per_block_in_effect_children() {
-    // spec: 01-06 必ず抜ける文
+    // spec: 01-06 Terminating statements
     // 関門: 型検査の診断数と最初の後続文の位置を守る。既存の一文だけの例では、
     // 重複とエフェクトの子の見落としを捕まえられない。CLI の診断全体はゴールデンで守る。
     let effect = "effect Ask\n function ask() -> Integer\nend effect\n";
@@ -982,7 +1092,7 @@ fn unreachable_statements_are_reported_once_per_block_in_effect_children() {
 }
 #[test]
 fn unreachable_statements_are_reported_once_per_block() {
-    // spec: 01-06 必ず抜ける文
+    // spec: 01-06 Terminating statements
     // 関門: 後続文の数によらず一度だけ報告し、入れ子とラムダの独立した検査を守る。
     expect(
         "function f() -> Unit\n return ()\n bind x <- 1\n return ()\n bind y <- 2\nend function\n",
@@ -1369,7 +1479,7 @@ fn effect_flow_direction_call_errors_and_float_fix() {
         "function f() -> Boolean\n return match Byte.fromInteger(1) with\n  case Option.Some(b) -> b < b or b = b\n  case Option.None -> false\n end match\nend function\n",
     );
 }
-// spec: 01-02 部分適用のプレースホルダ
+// spec: 01-02 Placeholders for partial application
 // 関門: callee 内の return も生成する関数を抜ける。引数側の CLI テストでは届かない境界であり、
 // 外側の String と照合する退行を型検査の公開入口で捕まえる。差し込み口は不要。
 #[test]
@@ -1380,7 +1490,7 @@ fn placeholder_callee_return_uses_generated_function_boundary() {
 }
 
 // return の値が呼び出しのとき、戻り値の型の食い違いを、関数でない値の呼び出し（E0403）ではなく
-// return の理由の型の食い違い（E0401）として報告する（設計書 02-05「誤りの報告と検査の継続」、FE403）。
+// return の理由の型の食い違い（E0401）として報告する（設計書 02-05「Error reporting and continuing checking」、FE403）。
 #[test]
 fn return_call_mismatch_reports_return_reason() {
     for (s, line, col, expected, found) in [
@@ -1423,7 +1533,7 @@ fn return_call_mismatch_reports_return_reason() {
     );
 }
 // 宣言の戻り値の型で決まる総称の呼び出しは、戻り値の型をその場で比べ、引数の位置の誤りと
-// 修正案を保つ（設計書 02-05「制約の解決」の手順 1、FE403 の退行の防止）。
+// 修正案を保つ（設計書 02-05「Constraint solving」の手順 1、FE403 の退行の防止）。
 #[test]
 fn return_call_keeps_argument_position_diagnostics() {
     let id = "function id[T](x: T) -> T\n return x\nend function\n";
@@ -2124,4 +2234,303 @@ fn prepared_named_call_arguments_keep_higher_order_contracts_strict() {
             "{diagnostics:#?}"
         );
     }
+}
+
+#[test]
+fn new_forms_stop_type_checking_with_a_diagnostic() {
+    // 名前解決がまだ型の表に載せない形は、型検査が処理系の不具合として断る。
+    // この断りが外れると、範囲の表に載らない範囲付きの型・効果を `RangeIndex::TOP`
+    // として広く読む経路が開く。篩の義務まで型の表に載る形は、判定の符号（E0474）や
+    // implement の対象の符号（E0479）を出す。
+    for (what, source, expected) in [
+        (
+            "refined bind annotation",
+            "function f(x: Integer) -> Unit\n  bind y: Integer{v | 0 < v} <- x\n  return ()\nend function\nfunction main() -> Unit\n  ()\nend function",
+            "E0474",
+        ),
+        (
+            "call argument with refinement",
+            "function f(x: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction g(x: Integer) -> Unit\n  f(0)\nend function\nfunction main() -> Unit\n  ()\nend function",
+            "E0474",
+        ),
+        // 定数の宣言の型の篩は型検査の型として扱える。受理と、使う位置の型が
+        // 宣言の型になることは
+        // typeck::tests::refine_check::refined_constant_is_decided が確かめる。
+        // data の構成子の欄の篩は、欄自身の値の文脈で型として読める。
+        // 構築の義務と、他の欄を参照できないことは
+        // typeck::tests::refine_check::constructor_field_refinement_is_decided と
+        // typeck::tests::refine_check::constructor_field_cannot_refer_to_other_fields
+        // が確かめる。
+        (
+            "record refinement construction",
+            "record Span\n  low: Integer\n  high: Integer{h | low <= h}\nend record\nfunction main() -> Unit\n  bind _ <- Span(low: 5, high: 3)\n  ()\nend function",
+            "E0474",
+        ),
+        (
+            "refined implementation target",
+            "trait C[T]\n  function m(x: T) -> Unit\nend trait\nimplement C[Integer{v | 0 < v}]\n  function m(x: Integer) -> Unit\n    ()\n  end function\nend implement\nfunction main() -> Unit\n  ()\nend function",
+            "E0479",
+        ),
+    ] {
+        let (_, resolved, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+        assert!(
+            resolved.diagnostics.iter().all(|d| !d.is_error()),
+            "{what}: name resolution failed: {:#?}",
+            resolved.diagnostics
+        );
+        if let Some(code) = crate::diag::DiagCode::from_id(expected) {
+            assert!(
+                diagnostics.iter().any(|d| d.code == Some(code)),
+                "{what}: {diagnostics:#?}"
+            );
+            assert!(
+                diagnostics.iter().all(|d| {
+                    d.code == Some(code) || d.severity != crate::diag::Severity::Error
+                }),
+                "{what}: {diagnostics:#?}"
+            );
+            continue;
+        }
+        let internal: Vec<_> = diagnostics
+            .iter()
+            .filter(|d| d.kind == crate::diag::ReportKind::Internal)
+            .collect();
+        assert!(!internal.is_empty(), "{what}: {diagnostics:#?}");
+        assert!(
+            internal.iter().all(|d| d.code.is_none()),
+            "{what}: {diagnostics:#?}"
+        );
+        assert!(
+            internal
+                .iter()
+                .any(|d| d.notes.iter().any(|note| note == expected)),
+            "{what}: {diagnostics:#?}"
+        );
+        // 範囲付きの効果の形は、この段の断りとは別に、効果の引数の検査でも
+        // 利用者向けの誤りになる。受け付けられないことは、どの形でも誤りが
+        // 出ていることで確かめる。
+        assert!(
+            diagnostics.iter().any(|d| d.is_error()),
+            "{what}: {diagnostics:#?}"
+        );
+    }
+
+    // 別名の値引数・範囲パラメータ・値引数の適用は、型検査の型へ展開される。
+    for source in [
+        "type Window[T](n: Integer) = List[T]{xs | List.length(xs) = n}\nfunction f(n: Integer, w: Window[Integer](n)) -> Unit\n  ()\nend function",
+        "type Window(n: Integer) = Integer{x | 0 <= x and x < n}\nfunction f(n: Integer, w: Window(n)) -> Unit\n  ()\nend function",
+    ] {
+        let (load, resolved, out, diagnostics) = check_files(&[("main.bnt", source)], false);
+        assert!(
+            diagnostics.iter().all(|d| !d.is_error()),
+            "{diagnostics:#?}"
+        );
+        let binding = load
+            .asts
+            .iter()
+            .flat_map(|module| &module.decls)
+            .find_map(|declaration| {
+                if let Item::Fn(function) = &declaration.item
+                    && function.name.text == "f"
+                {
+                    resolved.decls.get(function.id).copied()
+                } else {
+                    None
+                }
+            })
+            .expect("function f");
+        let scheme = out.decl_types.get(binding).expect("scheme of f");
+        assert!(matches!(scheme.params.get(1), Some(Ty::Refined(_))));
+    }
+    for source in [
+        "import Benitoite.Unofficial.Scope\ntype MyPath[range R: path] = Scope.PathIn[R]\nfunction f[range S: path](p: MyPath[S]) -> Unit\n  ()\nend function",
+        "import Benitoite.Unofficial.Scope\ntype MyPath[range R: path] = Scope.PathIn[R]\nfunction f(p: MyPath[\"/data/**\"]) -> Unit\n  ()\nend function",
+    ] {
+        let (load, resolved, out, diagnostics) = check_files(&[("main.bnt", source)], false);
+        assert!(
+            diagnostics.iter().all(|d| !d.is_error()),
+            "{diagnostics:#?}"
+        );
+        let binding = load
+            .asts
+            .iter()
+            .flat_map(|module| &module.decls)
+            .find_map(|declaration| {
+                if let Item::Fn(function) = &declaration.item
+                    && function.name.text == "f"
+                {
+                    resolved.decls.get(function.id).copied()
+                } else {
+                    None
+                }
+            })
+            .expect("function f");
+        let scheme = out.decl_types.get(binding).expect("scheme of f");
+        assert!(matches!(
+            scheme.params.first(),
+            Some(Ty::Con(TyCon::Builtin(B::PATH_IN), _, _))
+        ));
+    }
+
+    // record の欄の篩と生成判定関数は、型検査の型として使える。
+    for source in [
+        "record Span\n  low: Integer\n  high: Integer{h | low <= h}\nend record\nfunction f(s: Span) -> Integer\n  return Span.high(s)\nend function\nfunction main() -> Unit\n  ()\nend function",
+        "data Shape\n  Circle(Float)\n  Square(Float)\nend data\nfunction f(s: Shape) -> Unit\n  bind _ <- Shape.isCircle(s)\nend function\nfunction main() -> Unit\n  ()\nend function",
+    ] {
+        let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+        assert!(
+            diagnostics.iter().all(|d| !d.is_error()),
+            "{diagnostics:#?}"
+        );
+    }
+
+    // 関数の引数の篩は、この単位で型検査の型（Ty::Refined）になる。
+    let source = "function f(x: Integer{v | 0 < v}) -> Unit\n  ()\nend function";
+    let (load, resolved, out, diagnostics) = check_files(&[("main.bnt", source)], false);
+    assert!(
+        diagnostics.iter().all(|d| !d.is_error()),
+        "{diagnostics:#?}"
+    );
+    let binding = load
+        .asts
+        .iter()
+        .flat_map(|module| &module.decls)
+        .find_map(|declaration| {
+            if let Item::Fn(function) = &declaration.item
+                && function.name.text == "f"
+            {
+                resolved.decls.get(function.id).copied()
+            } else {
+                None
+            }
+        })
+        .expect("function f");
+    let scheme = out.decl_types.get(binding).expect("scheme of f");
+    assert!(matches!(scheme.params.first(), Some(Ty::Refined(_))));
+
+    // 範囲パラメータを持つ関数は、宣言した種類と番号を範囲の表に載せ、
+    // 範囲付きの値の型の位置には範囲変数を置く。
+    for source in [
+        "import Benitoite.Unofficial.Scope\nimport Benitoite.Unofficial.IO.File\nfunction f[range R: path](p: Scope.PathIn[R]) -> Unit uses File.Read[R]\n  ()\nend function",
+        "import Benitoite.Unofficial.Scope\nimport Benitoite.Unofficial.IO.File\nfunction f[range R: path](p: Scope.PathIn[R]) -> Unit uses File.Read[R, \"/tmp/**\"]\n  ()\nend function",
+    ] {
+        let (load, resolved, out, diagnostics) = check_files(&[("main.bnt", source)], false);
+        assert!(
+            diagnostics.iter().all(|d| !d.is_error()),
+            "{diagnostics:#?}"
+        );
+        let binding = load
+            .asts
+            .iter()
+            .flat_map(|module| &module.decls)
+            .find_map(|declaration| {
+                if let Item::Fn(function) = &declaration.item
+                    && function.name.text == "f"
+                {
+                    resolved.decls.get(function.id).copied()
+                } else {
+                    None
+                }
+            })
+            .expect("function f");
+        let signature = out
+            .range_signatures
+            .get(binding)
+            .expect("range signature of f");
+        assert_eq!(signature.kinds, vec![Kind::Path]);
+        let scheme = out.decl_types.get(binding).expect("scheme of f");
+        let Some(Ty::Con(TyCon::Builtin(B::PATH_IN), args, index)) = scheme.params.first() else {
+            panic!("scope value type is not PathIn");
+        };
+        assert!(args.is_empty());
+        assert_eq!(index, &RangeIndex::var(0));
+    }
+}
+
+// 関門: 不透明な実行環境を等号・鍵・表示から観測できないことを型検査の入口で守る。
+#[test]
+fn path_bases_has_no_equality_key_or_show() {
+    let imports = "import Benitoite.Unofficial.Scope\nimport Benitoite.Trait\n";
+    for (body, code) in [
+        ("bind _ <- x = x", C::E0406),
+        ("bind _ <- Map.fromList([Pair(x, 1)])", C::E0423),
+        ("bind _ <- \"${x}\"", C::E0422),
+        ("bind _ <- show(x)", C::E0705),
+    ] {
+        let source = format!(
+            "{imports}function show[T: Trait.Show](x: T) -> String\n return Trait.Show.show(x)\nend function\nfunction f(x: Scope.PathBases) -> Unit\n {body}\nend function\n"
+        );
+        let (_, _, _, diagnostics) = check(&source);
+        assert_eq!(diagnostics.len(), 1, "{body}: {diagnostics:#?}");
+        assert_eq!(diagnostics[0].code, Some(code), "{body}: {diagnostics:#?}");
+    }
+    clean(&format!(
+        "{imports}function keep(x: Scope.PathBases) -> Scope.PathBases\n return x\nend function\n"
+    ));
+}
+
+#[test]
+fn path_bases_has_no_constructor() {
+    let (_, _, _, diagnostics) = check(
+        "import Benitoite.Unofficial.Scope\nfunction f() -> Scope.PathBases\n return Scope.PathBases()\nend function\n",
+    );
+    assert_eq!(diagnostics.len(), 1, "{diagnostics:#?}");
+    assert_eq!(diagnostics[0].code, Some(C::E0304));
+}
+
+// 閉じた失敗の種類を全て照合でき、扱い漏れと存在しない OutsideScope を拒否する。
+#[test]
+fn at_failure_is_exhaustive() {
+    let arms = "case Scope.AtFailure.Unbound(_) -> ()\ncase Scope.AtFailure.SecretsUnbound -> ()\ncase Scope.AtFailure.InvalidPattern -> ()\ncase Scope.AtFailure.InvalidTarget -> ()\ncase Scope.AtFailure.DynamicCondition -> ()\ncase Scope.AtFailure.StaticIndex -> ()";
+    for (name, arms, expected) in [
+        ("all six", arms.to_owned(), None),
+        (
+            "missing StaticIndex",
+            arms.replace("case Scope.AtFailure.StaticIndex -> ()", ""),
+            Some(C::E0601),
+        ),
+        (
+            "no OutsideScope",
+            arms.replace("StaticIndex", "OutsideScope"),
+            Some(C::E0303),
+        ),
+    ] {
+        let source = format!(
+            "import Benitoite.Unofficial.Scope\nfunction sample(failure: Scope.AtFailure) -> Unit\n return match failure with\n{arms}\n end match\nend function"
+        );
+        let (_, _, _, diagnostics) = check(&source);
+        let errors: Vec<_> = diagnostics.iter().filter(|d| d.is_error()).collect();
+        match expected {
+            None => assert!(errors.is_empty(), "{name}: {diagnostics:#?}"),
+            Some(code) => assert!(
+                errors.iter().any(|d| d.code == Some(code)),
+                "{name}: {diagnostics:#?}"
+            ),
+        }
+    }
+}
+
+#[test]
+fn refinement_check_result_comes_from_expected_type() {
+    refinement::refinement_check_result_comes_from_expected_type();
+}
+
+#[test]
+fn refinement_check_needs_annotation_when_ambiguous() {
+    refinement::refinement_check_needs_annotation_when_ambiguous();
+}
+
+#[test]
+fn refinement_check_through_try_and_map_error() {
+    refinement::refinement_check_through_try_and_map_error();
+}
+
+#[test]
+fn refinement_check_rejects_unrelated_target() {
+    refinement::refinement_check_rejects_unrelated_target();
+}
+
+#[test]
+fn refinement_check_widens_refined_input() {
+    refinement::refinement_check_widens_refined_input();
 }

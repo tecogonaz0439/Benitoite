@@ -1,0 +1,41 @@
+B4-build-06.log
+✔ [2508/2517] Built Benitoite.Release.Refinement.Surface.PredicateSimulationFixedProviders (11s)
+✔ [2509/2517] Built Benitoite.Release.Refinement.Surface.PredicateSimulationActiveProviders (808ms)
+✔ [2510/2517] Built Benitoite.Release.Refinement.Surface.PredicateSimulationResponseInputs (8.3s)
+✔ [2511/2517] Built Benitoite.Release.Refinement.Surface.PredicateSimulationResponseSteps (2.8s)
+✔ [2512/2517] Built Benitoite.Release.Refinement.Surface.PredicateSimulationForward (2.7s)
+✔ [2513/2517] Built Benitoite.Release.Refinement.Surface.PredicateSimulationBackward (2.8s)
+✔ [2514/2517] Built Benitoite.Release.Refinement.Surface.PredicateProgramObservations (947ms)
+✔ [2515/2517] Built Benitoite.Release.Refinement.Surface.PredicateMainExamples (27s)
+✔ [2516/2517] Built Benitoite (2.2s)
+Build completed successfully (2517 jobs).
+
+A1_MEASUREMENT {"argv": ["lake", "build"], "exit": 0, "timeout": false, "wall_seconds": 473.683, "ru_maxrss": 7067811840, "ru_maxrss_unit": "bytes", "source": "os.wait4(command_pid)"}
+
+B4-build-07.log
+ℹ [2515/2517] Replayed surfaceCheckAll:exe
+info: stderr:
+ld64.lld: warning: directory not found for option -L/usr/local/lib
+ℹ [2516/2517] Replayed intervalDiff:exe
+info: stderr:
+ld64.lld: warning: directory not found for option -L/usr/local/lib
+ℹ [2517/2517] Built surfaceCheck:exe (1.6s)
+info: stderr:
+ld64.lld: warning: directory not found for option -L/usr/local/lib
+Build completed successfully (2517 jobs).
+
+A1_MEASUREMENT {"argv": ["lake", "build"], "exit": 0, "timeout": false, "wall_seconds": 2.546, "ru_maxrss": 1054883840, "ru_maxrss_unit": "bytes", "source": "os.wait4(command_pid)"}
+
+B4-work.log
+  01-12 表層のブロック式
+  01-12 表層の契約と値の配置
+  01-12 解放の枠と実行時エラーの継続：`with`
+  01-12 閉じた評価で成功が示された検査の消去
+  01-12 閉じた述語の評価と捕捉
+  01-12 関数の境界と `escape`：途中の `return` と `try`
+Unfilled first-release acceptance conditions (未記入):
+  none
+== formal_build
+selected checks passed
+
+A1_MEASUREMENT {"argv": ["scripts/check.sh", "--level", "work", "--base", "617a0ede1e8aef6dcea96639d8d59eeb6a7b784f", "--only", "formal_build,spec_tally"], "exit": 0, "timeout": false, "wall_seconds": 1.53, "ru_maxrss": 94601216, "ru_maxrss_unit": "bytes", "source": "os.wait4(command_pid)"}

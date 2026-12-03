@@ -1,4 +1,4 @@
-//! コア計算の状態と遷移による参照インタプリタ（設計書 01-12、02-08「参照インタプリタ」）。
+//! コア計算の状態と遷移による参照インタプリタ（設計書 01-12、02-08「Reference interpreter」）。
 
 mod builders;
 mod convert;
@@ -38,7 +38,7 @@ pub enum RefOutcome {
     Unsupported(String),
 }
 
-/// `main` を呼ぶ状態 `⟨main[;](), [], ∅⟩` から実行する（01-12「エフェクトの名前と開始状態」）。テストだけで使う。
+/// `main` を呼ぶ状態 `⟨main[;](), [], ∅⟩` から実行する（01-12「Effect names and initial state」）。テストだけで使う。
 /// 継続は `Vec` で持ち、Rust の再帰を使わない。`program.main` が `None` なら、実行せずに `Stop::Internal` の `Stopped` を返す。
 pub fn run(program: &CoreProgram, io: &mut dyn IoServices) -> RefOutcome {
     match eval::Machine::new(program) {

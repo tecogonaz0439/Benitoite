@@ -1,7 +1,7 @@
-import Benitoite.Exchange.Builtins
+import Benitoite.Exchange.StandardCatalog
 
 /-! 契約名とソース順を保持する独立した交換の入口。
-設計書 07-04「証明する性質」の検査対象と既存形式を区別する。 -/
+設計書 07-04「Tools and locations」の検査対象と既存形式を区別する。 -/
 open Lean Benitoite.Exchange
 
 /-- 表層・コアの交換形式の参照を辿る。型の data 名は構成子名と混同しない。 -/
@@ -48,6 +48,8 @@ def summaryMatches (s : Benitoite.Release.BoundSummary) (e : TypeSummary) : Bool
 def summaryForReport (s : Benitoite.Release.BoundSummary) : TypeSummary :=
   ⟨s.always, s.dependsOn⟩
 
+/-- 標準表から作った入力ごとの組込みの表を、同じ入力の corpus と照合する。操作・発行の所属と範囲は `mkBuiltins` の
+`validateEffects` で照合する。 -/
 def validate (input : Input) (b : BuiltinInput) : InputReport := Id.run do
   let mut errors : List String := []
   let mut converted := 0
@@ -59,8 +61,14 @@ def validate (input : Input) (b : BuiltinInput) : InputReport := Id.run do
   if duplicateNames (b.dataDecls.map DataEntry.name) then errors := errors ++ ["duplicate data type"]
   if duplicateNames (b.dataDecls.flatMap (fun d => d.ctors.map DataCtorEntry.name)) then
     errors := errors ++ ["duplicate constructor"]
-  if b.effectOps "State" != some [] then errors := errors ++ ["State must have no operations"]
+  let state := b.effectOps "State"
+  if state.isSome && state != some [] then
+    errors := errors ++ ["State must have no operations"]
   for p in b.prims do
+    let key := CanonicalNames.primitiveName p.name
+    if let some expected := Benitoite.Release.Refinement.StandardModel.resourceClassifications.lookup key then
+      if b.statePure.contains p.name != resourceMatchesLegacyKind expected .pure then
+        errors := errors ++ [s!"{p.name}: State/pure membership disagrees with resource classification"]
     match (p.params ++ [p.ret]).forM (Ty.checkDataNames b.dataDecls) with
     | .error e => errors := errors ++ [s!"{p.name}: {e}"]
     | .ok _ => pure ()
@@ -75,17 +83,6 @@ def validate (input : Input) (b : BuiltinInput) : InputReport := Id.run do
         match p.toMaterial with
         | .ok _ => converted := converted + 1
         | .error e => errors := errors ++ [s!"{p.name}: {e}"]
-    match primKind p.kind with
-    | .error e => errors := errors ++ [e]
-    | .ok k =>
-      if (k == .io || k == .exit) != p.opEff.isSome then
-        errors := errors ++ [s!"{p.name}: kind/opEff mismatch"]
-    if let some l := p.opEff then
-      -- 単一の対象の形の操作の効果は範囲の変数 0 の原子、ほかは Top の原子である（`Builtins.ShapeOk`）。
-      let ix : Benitoite.Scope.Signature.Ix := match p.shape with | .single .. => .rvar 0 | _ => .fixed .top
-      if p.eff != [.name l ix] || p.neffs != 0 ||
-          !((b.effectOps l).getD []).contains p.name then
-        errors := errors ++ [s!"{p.name}: invalid operation effect"]
   for e in b.effects do
     if duplicateNames e.ops then errors := errors ++ [s!"{e.name}: duplicate operation"]
     for name in e.ops do
@@ -108,9 +105,6 @@ def validate (input : Input) (b : BuiltinInput) : InputReport := Id.run do
     match d.toMaterial with
     | .ok m => ds := ds ++ [m]
     | .error e => errors := errors ++ [s!"{d.name}: {e}"]
-  if duplicateNames (b.summaries.map DataSummary.name) ||
-      (b.summaries.map DataSummary.name) != (b.dataDecls.map DataEntry.name) then
-    errors := errors ++ ["summary/data declaration mismatch"]
   for s in b.summaries do
     let n := ((b.dataDecls.find? (fun d => d.name == s.name)).map DataEntry.ntys).getD 0
     if (s.eq.dependsOn ++ s.key.dependsOn).any (· >= n) then
@@ -147,23 +141,17 @@ def validate (input : Input) (b : BuiltinInput) : InputReport := Id.run do
     statePure := b.statePure, summaryComparisons := comparisons, summaryMismatches := mismatches,
     summariesConverged := converged, errors := errors }
 
-def run (args : List String) : IO UInt32 := do
-  let [corpusFile, tableFile, reportFile] := args |
-    throw (IO.userError "usage: builtinCheck corpus.json builtins.json builtin-report.json")
-  let corpus ← IO.ofExcept ((Json.parse (← IO.FS.readFile corpusFile)) >>= readCorpus)
-  let tables ← IO.ofExcept ((Json.parse (← IO.FS.readFile tableFile)) >>= readBuiltins)
-  if sidecarVersion corpus.version != tables.version then throw (IO.userError "exchange version pair mismatch")
-  if duplicateNames (tables.inputs.map (fun b => s!"{b.group}/{b.name}")) then
-    throw (IO.userError "duplicate input table")
-  let checked := corpus.inputs.filter (fun i => i.excluded.isEmpty)
-  if tables.inputs.length != checked.length then throw (IO.userError "input table count mismatch")
-  let mut reports : List InputReport := []
-  for input in checked do
-    let some b := tables.inputs.find? (fun b => b.group == input.group && b.name == input.name) |
-      throw (IO.userError s!"missing input table: {input.group}/{input.name}")
-    if corpus.version >= 9 && input.dataTypes != b.dataDecls.map DataEntry.info then
-      throw (IO.userError "corpus/builtin data type metadata mismatch")
-    reports := reports ++ [validate input b]
+private def runV19 (corpusFile tableFile stdlibFile : String) : IO (List InputReport) := do
+  let read := fun file => do IO.ofExcept (Json.parse (← IO.FS.readFile file))
+  let doc ← V19.loadStandardDocument
+  let (_, rows) ← IO.ofExcept (doc.readInputs (← read corpusFile) (← read tableFile) (← read stdlibFile))
+  let checked := rows.filter fun row => row.1.excluded.isEmpty
+  if checked.isEmpty then throw (IO.userError "no inputs for builtin comparison")
+  IO.ofExcept <| checked.mapM fun row => do
+    let (input, builtin) ← doc.comparisonInput row
+    return validate input builtin
+
+private def writeReport (reports : List InputReport) (reportFile : String) : IO UInt32 := do
   let missing := (reports.flatMap InputReport.missingPrims).eraseDups
   let missingCons := (reports.flatMap InputReport.missingConstructors).eraseDups
   let unconvertible := (reports.flatMap InputReport.unconvertible).eraseDups
@@ -195,6 +183,12 @@ def run (args : List String) : IO UInt32 := do
   for e in errors do IO.println s!"error: {e}"
   return if missing.isEmpty && missingCons.isEmpty && errors.isEmpty &&
       mismatchCount == 0 && nonconverged.isEmpty then 0 else 1
+
+def run (args : List String) : IO UInt32 := do
+  match args with
+  | [corpus, builtins, stdlib, report] =>
+    writeReport (← runV19 corpus builtins stdlib) report
+  | _ => throw (IO.userError "usage: builtinCheck corpus.json builtins.json stdlib.json builtin-report.json")
 
 def main (args : List String) : IO UInt32 := do
   try run args catch e =>

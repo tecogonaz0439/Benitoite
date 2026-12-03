@@ -20,16 +20,16 @@ TEST_REFERENCE = re.compile(
     r"`([^`]+)`|((?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\.bnt)"
 )
 
-MILESTONES = {"初回リリース版": 4}
+MILESTONES = {"First release": 4}
 
 NON_RULE_SECTIONS = {
-    ("01-02", "EBNF の表記"),
-    ("01-02", "初回リリース版に含めない構文"),
-    ("01-02", "例"),
-    ("01-02", "初回リリース版の文法の全体"),
-    ("01-12", "本章の位置付け"),
-    ("01-12", "表記"),
-    ("01-12", "初回リリース版の拡張"),
+    ("01-02", "EBNF notation"),
+    ("01-02", "Syntax excluded from the first release"),
+    ("01-02", "Example"),
+    ("01-02", "Full first-release grammar"),
+    ("01-12", "Role of this chapter"),
+    ("01-12", "Notation"),
+    ("01-12", "First-release extensions"),
 }
 
 @dataclass(frozen=True)
@@ -180,7 +180,7 @@ def roadmap_acceptance_conditions(roadmap_path: Path, milestone: str) -> tuple[l
             current_milestone = line[4:].strip()
             in_completion = False
         elif line.startswith("#### "):
-            in_completion = current_milestone == milestone and line.strip() == "#### 完了条件"
+            in_completion = current_milestone == milestone and line.strip() == "#### Completion conditions"
         if not in_completion:
             continue
         if not line.strip().startswith("|"):
@@ -190,7 +190,7 @@ def roadmap_acceptance_conditions(roadmap_path: Path, milestone: str) -> tuple[l
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
         if not cells or all(re.fullmatch(r":?-{3,}:?", cell) for cell in cells):
             continue
-        if cells[0] in {"スクリプト", "条件"}:
+        if cells[0] == "Condition":
             table_started = True
             continue
         if table_started:
@@ -218,13 +218,13 @@ def read_index(
     in_section = False
     for line in markdown.splitlines():
         if line.startswith("## "):
-            in_section = line.strip() == f"## {milestone}の完了条件"
+            in_section = line.strip() == f"## {milestone} completion conditions"
         if not in_section or not line.strip().startswith("|"):
             continue
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
         if len(cells) < 2 or all(re.fullmatch(r":?-{3,}:?", cell) for cell in cells):
             continue
-        if cells[0] == "完了条件":
+        if cells[0] == "Condition":
             continue
         rows[normalize_condition(cells[0])] = cells[1]
 
@@ -281,7 +281,7 @@ def report_coverage(root: Path) -> int:
             testdata_directory / "acceptance/INDEX.md", testdata_directory, conditions, milestone,
         )
         index_issues.extend(roadmap_issues + issues)
-        if milestone == "初回リリース版":
+        if milestone == "First release":
             first_release_unfilled = unfilled
 
     print("Specification sections without a test reference:")
@@ -316,7 +316,7 @@ def self_test(root: Path) -> int:
             print(f"self-test failed: {issue}", file=sys.stderr)
         return 1
 
-    with tempfile.TemporaryDirectory(prefix="benitoite-spec-coverage-", dir=root / "tools/spec-coverage") as temporary:
+    with tempfile.TemporaryDirectory(prefix="benitoite-spec-coverage-") as temporary:
         fixture_root = Path(temporary)
         fixture_data = fixture_root / "crates/benitoite/testdata"
 
@@ -326,47 +326,51 @@ def self_test(root: Path) -> int:
             path.write_text(text, encoding="utf-8")
             return path
 
-        write("docs/design/01-spec/01-02-syntax.md", """### 追加の規則（初回リリース版）
-### 初回リリース版の規則
-### 未参照の規則
-### 初回リリース版の文法の全体
+        write("docs/design/01-spec/01-02-syntax.md", """### Additional rule (first release)
+### First-release rule
+### Uncovered rule
+### Full first-release grammar
 """
         )
         source = write("crates/benitoite/testdata/acceptance/script.bnt", """#!/usr/bin/env benitoite
-// spec: 01-02 追加の規則（初回リリース版）
+// spec: 01-02 Additional rule (first release)
 fn main() -> Unit = ()
-// spec: 01-02 本体の後の印は読まない
+// spec: 01-02 Marker after the body is ignored
 """
         )
         write("crates/benitoite/testdata/acceptance/project/main.bnt", "// entry point\n")
         write("crates/benitoite/testdata/acceptance/project/Lib/Text.bnt",
-              "// spec: 01-02 初回リリース版の規則\n")
+              "// spec: 01-02 First-release rule\n")
         for suffix in ("files", "formatted"):
             write(f"crates/benitoite/testdata/acceptance/script.{suffix}/ignored.bnt",
-                  "// spec: 01-02 読んではいけない印\n")
+                  "// spec: 01-02 Ignored marker\n")
         write("crates/benitoite/testdata/acceptance/no-main.mode", "check\n")
         write("crates/benitoite/testdata/acceptance/no-main/Other.bnt",
-              "// spec: 01-02 初回リリース版の規則\n")
+              "// spec: 01-02 First-release rule\n")
 
         # 完了条件表を、リンクを含む入力で確かめる。
-        release_rows = [f"| 初回の[条件](distribution.md) {i} | 期待 |" for i in range(4)]
-        write("docs/design/00-overview/00-03-roadmap.md",
-              "### 初回リリース版\n#### 完了条件\n| 条件 | 期待 |\n|---|---|\n"
+        release_rows = [f"| Release [condition](distribution.md) {i} | Expected |" for i in range(4)]
+        roadmap = write("docs/design/00-overview/00-03-roadmap.md",
+              "### Minimum runnable release\n#### Completion conditions\n"
+              "| Condition | Expected behavior |\n|---|---|\n| Unrelated condition | Expected |\n\n"
+              "### First release\n#### Completion conditions\n| Condition | Expected behavior |\n|---|---|\n"
               + "\n".join(release_rows) + "\n")
-        index_text = ("## 初回リリース版の完了条件\n| 完了条件 | テスト |\n|---|---|\n"
-                      + "\n".join(f"| 初回の条件 {i} | |" for i in range(4)) + "\n")
+        index_text = ("## 最小実行版の完了条件\n| 完了条件 | テスト |\n|---|---|\n"
+                      "| Release condition 0 | `acceptance/does_not_exist.bnt` |\n\n"
+                      "## First release completion conditions\n| Condition | Test |\n|---|---|\n"
+                      + "\n".join(f"| Release condition {i} | |" for i in range(4)) + "\n")
         index = write("crates/benitoite/testdata/acceptance/INDEX.md", index_text)
         fixture_spec = load_specification(fixture_root / "docs/design/01-spec")
         fixture_markers, issues = collect_markers(test_files(fixture_data), fixture_data)
         expected_markers = {
-            ("acceptance/script.bnt", 2, "追加の規則（初回リリース版）"),
-            ("acceptance/project/", 1, "初回リリース版の規則"),
-            ("acceptance/no-main/", 1, "初回リリース版の規則"),
+            ("acceptance/script.bnt", 2, "Additional rule (first release)"),
+            ("acceptance/project/", 1, "First-release rule"),
+            ("acceptance/no-main/", 1, "First-release rule"),
         }
         if issues or {(m.test_name, m.line_number, m.heading) for m in fixture_markers} != expected_markers:
             print("self-test failed: source selection or directory marker collection", file=sys.stderr)
             return 1
-        if uncovered_sections(fixture_markers, fixture_spec) != [("01-02", "未参照の規則")]:
+        if uncovered_sections(fixture_markers, fixture_spec) != [("01-02", "Uncovered rule")]:
             print("self-test failed: first-release section coverage", file=sys.stderr)
             return 1
 
@@ -381,16 +385,21 @@ fn main() -> Unit = ()
             return True
 
         # 初回リリース版の表の空欄は誤りにする。
-        if not check_report(1, "no test name for acceptance condition: 初回の条件 3"):
+        if not check_report(1, "no test name for acceptance condition: Release condition 3"):
             return 1
         filled_index = index_text.replace("| |", "| `acceptance/project/` |")
         index.write_text(filled_index, encoding="utf-8")
         if not check_report(0, "  none"):
             return 1
+        complete_roadmap = roadmap.read_text(encoding="utf-8")
+        roadmap.write_text(complete_roadmap.replace(release_rows[3] + "\n", ""), encoding="utf-8")
+        if not check_report(1, "expected 4 completion conditions, found 3"):
+            return 1
+        roadmap.write_text(complete_roadmap, encoding="utf-8")
         # 埋めた表から一行だけテストの名前を消すと、その行を誤りにする。
-        one_emptied = filled_index.replace("| 初回の条件 2 | `acceptance/project/` |", "| 初回の条件 2 | |")
+        one_emptied = filled_index.replace("| Release condition 2 | `acceptance/project/` |", "| Release condition 2 | |")
         index.write_text(one_emptied, encoding="utf-8")
-        if not check_report(1, "no test name for acceptance condition: 初回の条件 2"):
+        if not check_report(1, "no test name for acceptance condition: Release condition 2"):
             return 1
         index.write_text(filled_index.replace("`acceptance/project/`", "`acceptance/missing/`"), encoding="utf-8")
         if not check_report(1, "test does not exist"):

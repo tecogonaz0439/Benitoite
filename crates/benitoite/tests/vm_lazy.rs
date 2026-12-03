@@ -1,4 +1,4 @@
-//! lazy の型検査・コード生成と VM の接続（設計書 02-08「明示遅延」）。
+//! lazy の型検査・コード生成と VM の接続（設計書 02-08「Explicit laziness」）。
 
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
@@ -9,6 +9,40 @@ use benitoite::runtime::io::services::RunInput;
 use benitoite::runtime::run::{self, NoInterrupt, OutputTarget, RunEnv, StdinSource};
 use benitoite::vm::{ExecMode, VmConfig};
 use std::sync::{Arc, Mutex};
+
+#[path = "scoped_calls/retained_support.rs"]
+mod retained_support;
+
+// PathBases が Before の捕捉と Done の結果の双方から辿られ、同じ六欄を保つ契約。
+// 通常の文字列の Lazy 試験では、At による起点と secrets の再解釈まで届かない。
+#[test]
+fn path_bases_in_lazy_is_same_env() {
+    retained_support::run(
+        r#"function delayed(bases: Scope.PathBases) -> Lazy[Scope.PathBases]
+ return lazy bases end lazy
+end function
+function observe(bases: Scope.PathBases) -> String
+ return String.join(xs: [
+  project(bases: bases, pattern: "{root}/**", path: "/project/root-file"),
+  project(bases: bases, pattern: "{cwd}/**", path: "a"),
+  project(bases: bases, pattern: "{home}/**", path: "~/b"),
+  project(bases: bases, pattern: "{work}/**", path: "/fixed-work/c"),
+  project(bases: bases, pattern: "{tmp}/**", path: "/fixed-tmp/d"),
+  project(bases: bases, pattern: "{secrets}", path: "a"),
+  project(bases: bases, pattern: "{secrets}", path: "/project/logs/e"),
+  project(bases: bases, pattern: "{secrets}", path: "/outside/f")
+ ], separator: "|")
+end function"#,
+        r#"bind pending <- delayed(bases: bases)
+ if allocate(rounds) <> rounds * 80 then return Result.Error("allocation") end if
+ bind first <- observe(bases: Lazy.force(pending))
+ if allocate(rounds) <> rounds * 80 then return Result.Error("allocation") end if
+ bind second <- observe(bases: Lazy.force(pending))
+ return Result.Error(if first = second then second else "cached bases changed" end if)"#,
+        "/project/root-file|/project/data/a|/fixed-home/b|/fixed-work/c|/fixed-tmp/d|/project/data/a|/project/logs/e|check failed",
+        "",
+    );
+}
 
 // 関門: 本物のコード生成が LAZY の捕捉と FORCE の戻り先を VM に渡す契約。
 // 手組みの命令だけでは、脱糖・コード生成との接続の誤りを捕まえられない。
@@ -81,13 +115,24 @@ fn scripts_execute_nested_captured_and_repeated_lazy_bodies() {
             "{name}: {:?}",
             checked.diagnostics
         );
-        let core = pipeline::desugar_checked(&checked.program.unwrap()).unwrap();
-        let compiled = pipeline::compile(&core, checked.sources).unwrap();
+        let checked_program = checked.program.unwrap();
+        let core = pipeline::desugar_checked(&checked_program).unwrap();
+        let compiled =
+            pipeline::compile(&core, checked.sources, &checked_program.types.narrowed).unwrap();
         for mode in [ExecMode::Direct, ExecMode::Request] {
             let end = run::run_program(
                 &compiled,
                 RunEnv {
                     input: RunInput {
+                        path_env: benitoite::types::scope::expr::PathEnv::new(
+                            benitoite::types::scope::Path::parse("/scripts").unwrap(),
+                            benitoite::types::scope::Path::parse("/work").unwrap(),
+                            Some(benitoite::types::scope::Path::parse("/home").unwrap()),
+                            None,
+                            None,
+                            None,
+                        )
+                        .unwrap(),
                         arguments: vec![],
                         working_directory: "/".into(),
                         script_directory: "/".into(),

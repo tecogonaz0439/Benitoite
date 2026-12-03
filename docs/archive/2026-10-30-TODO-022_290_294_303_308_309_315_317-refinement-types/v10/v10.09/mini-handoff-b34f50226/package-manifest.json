@@ -1,0 +1,402 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "file_count": 77,
+  "files": [
+    {
+      "bytes": 1866,
+      "path": "evidence/common/operator-views/check-node-results.py.json.gz",
+      "sha256": "aa212272d30fca18b690b393ada006672d1ef600554e18df43aa1dfdb430b56f"
+    },
+    {
+      "bytes": 4066,
+      "path": "evidence/common/operator-views/full_gate.py.json.gz",
+      "sha256": "0b7a20320f35c52b3525cbeda0e90968ace89778b82be48a95d8cdd184d05d13"
+    },
+    {
+      "bytes": 2169,
+      "path": "evidence/common/operator-views/node-operation.py.json.gz",
+      "sha256": "80b201777e78a61fa4c2e04ba9f7b960c7a0490a5fe1f8f72d3cafa4e4487892"
+    },
+    {
+      "bytes": 1428,
+      "path": "evidence/common/operator-views/start-formal-stage.sh.json.gz",
+      "sha256": "4efc7bde980595ee0e1eb722d9623038955edc0644dc68270344f3fde154eb77"
+    },
+    {
+      "bytes": 1596,
+      "path": "evidence/common/operator-views/transfer-farm.sh.json.gz",
+      "sha256": "174cb453ee0502570113a7346ae495351f9068d18f76e29fed889b7850fa1664"
+    },
+    {
+      "bytes": 62,
+      "path": "evidence/intelmacmini/main-memory.json.gz",
+      "sha256": "dff283c0e8fe5f7f119ae2c5fb56eb7999973f9e2683f0f14bf68b2ae22fe524"
+    },
+    {
+      "bytes": 473,
+      "path": "evidence/intelmacmini/main-status.json.gz",
+      "sha256": "4a0edd0aa0fc2b4f719837c3b6758d79ec3967ef6957eabd20b309a2563c110b"
+    },
+    {
+      "bytes": 1218,
+      "path": "evidence/intelmacmini/operations/create-results-stdout.json.gz",
+      "sha256": "ca83bdce25604466907ab01cb2b392012cb2ff2a715e8caa10b6d2c53d06f253"
+    },
+    {
+      "bytes": 478,
+      "path": "evidence/intelmacmini/operations/create-results.json.gz",
+      "sha256": "0dee1334f75e502c2c9f4176fcc12f9c3a234c14443198e10bf07e10e6ffe87e"
+    },
+    {
+      "bytes": 322,
+      "path": "evidence/intelmacmini/operations/receive-results-stdout.json.gz",
+      "sha256": "376136ba8aaa3b88b3351cef99aa55a7db49fc2eb9f28eebec1cb90d03c6d82a"
+    },
+    {
+      "bytes": 511,
+      "path": "evidence/intelmacmini/operations/receive-results.json.gz",
+      "sha256": "86851deacce708c41e8853070dc87b48dc0f7027052125f26dcd5a2cf6dfe2e6"
+    },
+    {
+      "bytes": 381,
+      "path": "evidence/intelmacmini/operations/seal-readback.json.gz",
+      "sha256": "8bf911eaaeda7a134f32a6267543fe0210fdbf1d95d02017a9cc888933145aa9"
+    },
+    {
+      "bytes": 209,
+      "path": "evidence/intelmacmini/operations/seal-start-stdout.json.gz",
+      "sha256": "8be9eeed574503ca6114849a8a1d573c952b176c950efb1bd9ad07045912a93b"
+    },
+    {
+      "bytes": 371,
+      "path": "evidence/intelmacmini/operations/seal-start.json.gz",
+      "sha256": "0070f46b0d44745c1347114d408f3cb7a25e357b45dc6e83a479a6aba044a064"
+    },
+    {
+      "bytes": 213,
+      "path": "evidence/intelmacmini/operations/transfer-results-stdout.json.gz",
+      "sha256": "27c0483c9d72f6e5189b24aa33f604f99a742ebe2f53d5ffbb7bf652b9cd7826"
+    },
+    {
+      "bytes": 379,
+      "path": "evidence/intelmacmini/operations/transfer-results.json.gz",
+      "sha256": "ccde2f212208977205fb995163695f3c9647809f1bc57f32ee055f5d491eb7b6"
+    },
+    {
+      "bytes": 236880,
+      "path": "evidence/intelmacmini/primary/handoff.json.gz",
+      "sha256": "9c3496e89c06883bbb6d5d07ca955324f9e5a1bdbf1dfcdd00e6103b2a351fe5"
+    },
+    {
+      "bytes": 1194,
+      "path": "evidence/intelmacmini/primary/machines/intelmacmini/build-surfaceCheck-0000/part.json.gz",
+      "sha256": "d057f420e74e05126959422143b1e06f365ed18d47d499f8a70fcf5cda4a0326"
+    },
+    {
+      "bytes": 1196,
+      "path": "evidence/intelmacmini/primary/machines/intelmacmini/build-surfaceCheckAll-0000/part.json.gz",
+      "sha256": "2e324450f56622d613606296225146b4f97f91024cd501a5f06cf533f41e1afe"
+    },
+    {
+      "bytes": 1455,
+      "path": "evidence/intelmacmini/primary/machines/intelmacmini/lean-build-0000/part.json.gz",
+      "sha256": "f4f3ed3aad95b784e97379a75e92c30a56e54639cb5a2705e4afd6b983cdeb9b"
+    },
+    {
+      "bytes": 1236,
+      "path": "evidence/intelmacmini/primary/machines/intelmacmini/proof-rust-build-0000/part.json.gz",
+      "sha256": "40bc198ca11b3d1cc8c395a6f0add6463dee7ec72097290d595ec0996d9ec4d3"
+    },
+    {
+      "bytes": 23,
+      "path": "evidence/intelmacmini/primary/retries.json.gz",
+      "sha256": "8b0b8749aba12de93f3cf5d86f9fac9d6de7cac400a17473718f182a34ebb7e9"
+    },
+    {
+      "bytes": 234313,
+      "path": "evidence/intelmacmini/primary/sealed-tree.json.gz",
+      "sha256": "e098950077b227740b82250db9e8ded2935943e753eea51887ab2122c28f1b10"
+    },
+    {
+      "bytes": 30698,
+      "path": "evidence/intelmacmini/primary/surface-all-0001/part.json.gz",
+      "sha256": "11f4c7e26b90eee2668dba82c0788c5319cd66b0312ff770854382b0086e1864"
+    },
+    {
+      "bytes": 22050,
+      "path": "evidence/intelmacmini/primary/surface-all-0008/part.json.gz",
+      "sha256": "96991efd78902889c6a40c3ac66a87bc3df9a27baf2724da41f4ef357dee60ce"
+    },
+    {
+      "bytes": 24501,
+      "path": "evidence/intelmacmini/primary/surface-all-0020/part.json.gz",
+      "sha256": "b0ffea8049b3daf412c516821be4a093e4193e85915c138998928b49b562f53a"
+    },
+    {
+      "bytes": 28835,
+      "path": "evidence/intelmacmini/primary/surface-all-0027/part.json.gz",
+      "sha256": "c4dbde82f963882f068b3928cd7db339df831cf2ddeeab6e298f060b62cf5b3f"
+    },
+    {
+      "bytes": 84872,
+      "path": "evidence/intelmacmini/primary/surface-all-0031/part.json.gz",
+      "sha256": "8e65d87ca2cac4770b16f4fa6fbcc3988c71ee3102d339ac42fabc5fd24559e1"
+    },
+    {
+      "bytes": 84808,
+      "path": "evidence/intelmacmini/primary/surface-all-0038/part.json.gz",
+      "sha256": "adc9c402656c076fabfe8b3f918e96f9a28371ff8b8b27c209bc3ce794b722d5"
+    },
+    {
+      "bytes": 83703,
+      "path": "evidence/intelmacmini/primary/surface-all-0045/part.json.gz",
+      "sha256": "89febcad3ed5ac08ea7027c76eb41a459f24a595e461783f7654891afc9d1eea"
+    },
+    {
+      "bytes": 84027,
+      "path": "evidence/intelmacmini/primary/surface-all-0052/part.json.gz",
+      "sha256": "bf193cb43fbe743feb3239ab5f1d855413cf3d64c73e585a06b3814f22f6445e"
+    },
+    {
+      "bytes": 85135,
+      "path": "evidence/intelmacmini/primary/surface-all-0059/part.json.gz",
+      "sha256": "c9dd26d4080988a41d6312b8ed7190e6e6ed659d2c37f4db7e9e0dcf689a50ed"
+    },
+    {
+      "bytes": 84777,
+      "path": "evidence/intelmacmini/primary/surface-all-0066/part.json.gz",
+      "sha256": "e3f55228d03d077a7efb935da774c3baf88a44752c26b42eb33011fa7b7623b0"
+    },
+    {
+      "bytes": 1321,
+      "path": "evidence/intelmacmini/readiness.json.gz",
+      "sha256": "5c2987dc47cbfd0aa6adf3e473f74f3768deb0d17437ca14fb1bd59d398741bd"
+    },
+    {
+      "bytes": 322,
+      "path": "evidence/intelmacmini/received.json.gz",
+      "sha256": "0015315b028a62bfb7bad2046b5b3b703a552caa50b9d5200c5d9efd9a7a7f4d"
+    },
+    {
+      "bytes": 567,
+      "path": "evidence/intelmacmini/seal.json.gz",
+      "sha256": "8d41786d00303c352492e2738c036cb10acd1699062bfc88bc9006f365ba76af"
+    },
+    {
+      "bytes": 563,
+      "path": "evidence/intelmacmini/worker.json.gz",
+      "sha256": "9fa6ca731e682773407db18cda77d395b03ea6828513c0a76d12ee74e8226357"
+    },
+    {
+      "bytes": 62,
+      "path": "evidence/m1macmini/main-memory.json.gz",
+      "sha256": "aa2aba7c629b684ba8d7c5fde6bf3c0a5f10abb3699d39d0b18c92cea638d75b"
+    },
+    {
+      "bytes": 469,
+      "path": "evidence/m1macmini/main-status.json.gz",
+      "sha256": "37d064f4803abf67effc39d85acd14f8bc6c6f31fc5e18a06c2d85e85c9207af"
+    },
+    {
+      "bytes": 1214,
+      "path": "evidence/m1macmini/operations/create-results-stdout.json.gz",
+      "sha256": "c178f470120459d8402d5f59ebbdf82c399078e348445299d6165ac3b18609d8"
+    },
+    {
+      "bytes": 476,
+      "path": "evidence/m1macmini/operations/create-results.json.gz",
+      "sha256": "0099a244c3d7fb13f402d7d312b87fdd284b6dc13bfcd5e5eb804a407071783b"
+    },
+    {
+      "bytes": 321,
+      "path": "evidence/m1macmini/operations/receive-results-stdout.json.gz",
+      "sha256": "a67755f702efa7c167a354ab42b150f0187ace43429fbdb2195e35b006575a73"
+    },
+    {
+      "bytes": 509,
+      "path": "evidence/m1macmini/operations/receive-results.json.gz",
+      "sha256": "640d05b0bb7eb32e32f6c6759e98a21351d531b8ee9ac7bcfc3edf9769714dc8"
+    },
+    {
+      "bytes": 381,
+      "path": "evidence/m1macmini/operations/seal-readback.json.gz",
+      "sha256": "0c88b5ff16a17b1761233acbaa943cb9052cd3839378038e2b5bb4028fb2b47f"
+    },
+    {
+      "bytes": 204,
+      "path": "evidence/m1macmini/operations/seal-start-stdout.json.gz",
+      "sha256": "1260bf675fb502d1fe0ea8d4cfadaa34e2a7451354e09b3e705da0b02d6c7548"
+    },
+    {
+      "bytes": 369,
+      "path": "evidence/m1macmini/operations/seal-start.json.gz",
+      "sha256": "75178110ce257a91e880a4a258e8ebe829a3d7adb8cda18645f6a9a0de07e1d2"
+    },
+    {
+      "bytes": 213,
+      "path": "evidence/m1macmini/operations/transfer-results-stdout.json.gz",
+      "sha256": "8a9fea781205e1baf3f9254e732696d5d727a304d708625f37cd39d4c5802ac7"
+    },
+    {
+      "bytes": 377,
+      "path": "evidence/m1macmini/operations/transfer-results.json.gz",
+      "sha256": "88dcde10a2909729ea196811228a5c5a0d158df569dd0f861b4cb118289f02d4"
+    },
+    {
+      "bytes": 233373,
+      "path": "evidence/m1macmini/primary/handoff.json.gz",
+      "sha256": "60c10e407610f42b1e19d7ac74f2cbba67c7679e182240a3546fd09eb1f2ef45"
+    },
+    {
+      "bytes": 1199,
+      "path": "evidence/m1macmini/primary/machines/m1macmini/build-surfaceCheck-0000/part.json.gz",
+      "sha256": "6579746115ad7e609e668b283df31b2201237281fc34ac787f682e0472dd9e31"
+    },
+    {
+      "bytes": 1206,
+      "path": "evidence/m1macmini/primary/machines/m1macmini/build-surfaceCheckAll-0000/part.json.gz",
+      "sha256": "955b2ad815900e045048e1c22f66ac36d6944f555944e426c1bb82c36f9d515d"
+    },
+    {
+      "bytes": 1468,
+      "path": "evidence/m1macmini/primary/machines/m1macmini/lean-build-0000/part.json.gz",
+      "sha256": "a35e008d7540f08f4e94bf1b85e704c753c07b4dcd8ebca6670349e9c281cab7"
+    },
+    {
+      "bytes": 1241,
+      "path": "evidence/m1macmini/primary/machines/m1macmini/proof-rust-build-0000/part.json.gz",
+      "sha256": "44efcb7933b20ee49e77adc56b95df1e25861802ff79c24fc2de38c45c3844d5"
+    },
+    {
+      "bytes": 23,
+      "path": "evidence/m1macmini/primary/retries.json.gz",
+      "sha256": "8b0b8749aba12de93f3cf5d86f9fac9d6de7cac400a17473718f182a34ebb7e9"
+    },
+    {
+      "bytes": 230105,
+      "path": "evidence/m1macmini/primary/sealed-tree.json.gz",
+      "sha256": "0375d2b9dee03a044ea1f4fa581d944b70ad1f6c7a9aa7e06124b4f064bac7e9"
+    },
+    {
+      "bytes": 23930,
+      "path": "evidence/m1macmini/primary/surface-all-0000/part.json.gz",
+      "sha256": "a3c185389234893f284145ac293a3eee472ae67b9716026cf031d44d03a05079"
+    },
+    {
+      "bytes": 35104,
+      "path": "evidence/m1macmini/primary/surface-all-0007/part.json.gz",
+      "sha256": "7f1092a0ef910a5c854f25ab16f0b2d5401391d7ba1eaacf942c001fbe01f7b5"
+    },
+    {
+      "bytes": 19917,
+      "path": "evidence/m1macmini/primary/surface-all-0019/part.json.gz",
+      "sha256": "55b6b2004c746014713bd42a35d9f1a5f323fecfc76a6eda577c793623e7e53c"
+    },
+    {
+      "bytes": 21398,
+      "path": "evidence/m1macmini/primary/surface-all-0026/part.json.gz",
+      "sha256": "0aa5fa43f421ab2735aaf00c42df8a6828e1a8badd209c15fdfa2b782becf192"
+    },
+    {
+      "bytes": 83547,
+      "path": "evidence/m1macmini/primary/surface-all-0032/part.json.gz",
+      "sha256": "76d275a2984731f2e8feb27c207480f5268a849398171081d39171b06ade520c"
+    },
+    {
+      "bytes": 84815,
+      "path": "evidence/m1macmini/primary/surface-all-0039/part.json.gz",
+      "sha256": "eac8bef7b873bfce4f526d4b4d9e797c1078b9d0099876a8c582310dd17e5e51"
+    },
+    {
+      "bytes": 84550,
+      "path": "evidence/m1macmini/primary/surface-all-0046/part.json.gz",
+      "sha256": "204289906a0f0ec5537953266511f400d306a83dfb1ad18e7a652c43ce5f418a"
+    },
+    {
+      "bytes": 83640,
+      "path": "evidence/m1macmini/primary/surface-all-0053/part.json.gz",
+      "sha256": "72eaced3b8c9101bd921e0a1ca727baa4d6c65d9ea2cfb3e58e07b405667e4cf"
+    },
+    {
+      "bytes": 84721,
+      "path": "evidence/m1macmini/primary/surface-all-0060/part.json.gz",
+      "sha256": "40677c285f3a9c1723aca0a74b7b5d22a630328f682a2e06580f0d83f53d2a4b"
+    },
+    {
+      "bytes": 83834,
+      "path": "evidence/m1macmini/primary/surface-all-0067/part.json.gz",
+      "sha256": "46c6062a3e5ff6b5a038af7d2d34267d0380b9c0125399a457f6821ead093c02"
+    },
+    {
+      "bytes": 1334,
+      "path": "evidence/m1macmini/readiness.json.gz",
+      "sha256": "73f665a75064217984caa6ec9f2ad3294e4615e8a02ce18f2687b94dc922c6c7"
+    },
+    {
+      "bytes": 318,
+      "path": "evidence/m1macmini/received.json.gz",
+      "sha256": "e9862bf4b74037c19c990e738844615472f99eaaa502a370ebce0db469bc5a18"
+    },
+    {
+      "bytes": 565,
+      "path": "evidence/m1macmini/seal.json.gz",
+      "sha256": "9106d29287676b0d0871a8a60f5ec656d80097ef28d9c9513d5a440abbd2e853"
+    },
+    {
+      "bytes": 562,
+      "path": "evidence/m1macmini/worker.json.gz",
+      "sha256": "7a05aa9c8f11295ff9324284845064ad7b4f0bb62daddd70602536ea60fa73ab"
+    },
+    {
+      "bytes": 2844,
+      "path": "mini_rows.py",
+      "sha256": "21cce50b804fc567ea4f61eef17329f7aa32d3b3fe6bb18da11473fc0eaa65fa"
+    },
+    {
+      "bytes": 1255,
+      "path": "normalize.py",
+      "sha256": "6e47728a2dc56b5db9f4831f7f092a3ea6db36bd60bd2cf49bbcc791315047f0"
+    },
+    {
+      "bytes": 78001,
+      "path": "planned-units.json.gz",
+      "sha256": "560b365edf5a38f23b1b04883c5f36c7483cffbb6a5b947dd80b744e00bc9157"
+    },
+    {
+      "bytes": 7190,
+      "path": "results.md",
+      "sha256": "67bf15b52e4b37f4f4aab1e65ef93d5ae8f476ab1c10dd09b60547b0e0c1d974"
+    },
+    {
+      "bytes": 60591,
+      "path": "source-index.json",
+      "sha256": "b0e19cad3486eec5cbc0df2619c1abaeaac478ad622e7a298a8ddb8987e163c3"
+    },
+    {
+      "bytes": 4554,
+      "path": "summary.json",
+      "sha256": "67fe3e195527c5d13e7d7b1f3d3832bf75dc74a851696fe8a2b2be0b175efc4f"
+    },
+    {
+      "bytes": 223,
+      "path": "verification.json",
+      "sha256": "9de0fb3c92da1878aa539e4377ca9f495cbd5fd7250e8ca41e3fa92d917106f5"
+    },
+    {
+      "bytes": 7703,
+      "path": "verify.py",
+      "sha256": "051cdba40a595ac421d3d7cf922e606cc511c1d775ad2d4072934cd82e58d1e7"
+    }
+  ],
+  "global_acceptance": false,
+  "relative_links_checked": [
+    "../../f-final/pilots-b34f50226/results.md",
+    "source-index.json",
+    "summary.json",
+    "planned-units.json.gz",
+    "../../f-final/preflight-b34f50226/results.md",
+    "../../checks.md"
+  ],
+  "total_bytes": 2352024,
+  "version": 1
+}

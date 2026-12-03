@@ -1,0 +1,23 @@
+fin3 rbkeep/8 exit=0 maxRssKB=69000 wall=0:00.11 bytes=8688160 sha256=5260d578d375326c 
+fin3 rbkeep/16 exit=0 maxRssKB=80968 wall=0:00.21 bytes=17814625 sha256=012431b69077812a 
+fin3 rbkeep/32 exit=0 maxRssKB=123876 wall=0:00.53 bytes=37384353 sha256=3eced071a401cd6c 
+fin3 rbkeep/64 exit=0 maxRssKB=292772 wall=0:01.89 bytes=81790753 sha256=2231c95e66d85949 
+fin3 rbkeep/72 exit=0 maxRssKB=353820 wall=0:02.39 bytes=93989913 sha256=ec90d158d2f3db28 
+fin3 rbkeep/96 exit=0 maxRssKB=587368 wall=0:04.03 bytes=133220985 sha256=55554ace0846a189 
+fin3 rbkeep/todo exit=0 maxRssKB=64436 wall=0:00.37 bytes=50834977 sha256=a1f3c3037c18f65b 
+  fin3 n=8 after  {'proved': 16, 'unproved': 32} actions 194040 used 1005240 proved lost 0 gained 0 
+  fin3 n=16 after  {'proved': 32, 'unproved': 64} actions 396912 used 3495152 proved lost 0 gained 0 
+  fin3 n=32 after  {'proved': 64, 'unproved': 128} actions 829152 used 16148448 proved lost 0 gained 0 
+  fin3 n=64 after  {'proved': 128, 'unproved': 256} actions 1799616 used 94685120 proved lost 0 gained 0 
+  fin3 n=72 after  {'proved': 144, 'unproved': 260, 'stopped': 28} actions 2064312 used 126938752 proved lost 0 gained 10 
+  fin3 n=96 after  {'proved': 192, 'unproved': 260, 'stopped': 124} actions 2911392 used 223785832 proved lost 0 gained 58 
+  fin3 n=todo after  {'proved': 12} actions 1219350 used 1219350 proved lost 0 gained 0 
+fin3 refined-bind-8 exit=0 477624KB 0:04.33 accepted accepted | None | round exit=0 seconds=.746536169 round exit=0 seconds=3.078956435 
+fin3 refined-bind-16 exit=0 582788KB 0:11.53 accepted accepted | None | round exit=0 seconds=.879415217 round exit=0 seconds=9.794500558 
+fin3 refined-bind-32 exit=0 857788KB 0:46.09 accepted accepted | None | round exit=0 seconds=1.401576232 round exit=0 seconds=42.923198146 
+  killed leftover 2743193
+fin3 refined-bind-64 exit=1 767984KB 1:07.29 accepted stopped | surfaceCheck round 1 exceeded 60 seconds | round exit=0 seconds=4.258881555 
+  killed leftover 2744748
+fin3 refined-bind-72 exit=1 997816KB 1:13.69 accepted stopped | surfaceCheck round 1 exceeded 60 seconds | round exit=0 seconds=7.529831724 
+  killed leftover 2747410
+fin3 refined-bind-96 exit=1 1625864KB 1:21.27 accepted stopped | surfaceCheck round 1 exceeded 60 seconds | round exit=0 seconds=12.800533655 

@@ -1,4 +1,4 @@
-//! 本体と自由な変数の表（設計書 02-08「参照インタプリタ」、02-06「コア IR」）。
+//! 本体と自由な変数の表（設計書 02-08「Reference interpreter」、02-06「Core IR」）。
 //! IR の走査だけを再帰で行い、実行中は BodyId から本体を引く。
 
 use crate::base::BindingId;
@@ -51,6 +51,7 @@ impl<'p> Index<'p> {
                         | ValKind::TopFn { .. }
                         | ValKind::Builtin { .. }
                         | ValKind::External { .. }
+                        | ValKind::RefineCheck { .. }
                         | ValKind::Op { .. }
                         | ValKind::Lambda(_)
                         | ValKind::Ctor { .. }
@@ -60,7 +61,7 @@ impl<'p> Index<'p> {
             );
             definitions.insert(def.binding, def);
         }
-        // 前方参照の定数も同じ実行のループで評価できる順に並べる（設計書 01-12「トップレベルの定数」）。
+        // 前方参照の定数も同じ実行のループで評価できる順に並べる（設計書 01-12「Top-level constants」）。
         let mut done = BTreeSet::new();
         let mut active = BTreeSet::new();
         for def in &program.consts {
@@ -154,6 +155,7 @@ impl<'p> Index<'p> {
                 | ValKind::TopFn { .. }
                 | ValKind::Builtin { .. }
                 | ValKind::External { .. }
+                | ValKind::RefineCheck { .. }
                 | ValKind::Op { .. }
                 | ValKind::Ctor { .. }
                 | ValKind::List(_)
@@ -313,6 +315,7 @@ fn walk_val<'p>(v: &'p CoreVal, comps: &mut Vec<&'p Comp>, vals: &mut Vec<&'p Co
         | ValKind::TopFn { .. }
         | ValKind::Builtin { .. }
         | ValKind::External { .. }
+        | ValKind::RefineCheck { .. }
         | ValKind::Op { .. }
         | ValKind::ConstRef(_) => {}
     }

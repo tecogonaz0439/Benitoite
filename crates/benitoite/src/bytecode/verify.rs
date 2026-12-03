@@ -1,4 +1,4 @@
-//! コード生成の出力の範囲と生存の情報を確かめるテスト用の検証器（設計書 02-08「実行の手順」）。
+//! コード生成の出力の範囲と生存の情報を確かめるテスト用の検証器（設計書 02-08「Execution procedure」）。
 //! 本番の読み込みの経路からは呼ばない。値の種類と実行中の枠は保証しない。
 
 use crate::builtins::builtin_decl;
@@ -6,7 +6,7 @@ use crate::builtins::builtin_decl;
 use super::instr::Opcode;
 use super::liveness::{LiveItem, compute_liveness, reg_use};
 use super::program::{
-    BuiltinRefIdx, CaptureSource, ConstDesc, CtorIdx, DictRecipe, ImplIdx, OpIdx, Proto,
+    BuiltinRefIdx, CaptureSource, ConstDesc, CtorIdx, DictRecipe, ImplIdx, OpIdx, Proto, RangeArg,
 };
 
 use super::program::{CompiledProgram, ProtoIdx};
@@ -20,7 +20,7 @@ pub struct VerifyError {
     pub message: String,
 }
 
-/// コンパイル済みプログラムを検証する（設計書 02-08「実行の手順」）。
+/// コンパイル済みプログラムを検証する（設計書 02-08「Execution procedure」）。
 pub fn verify(program: &CompiledProgram) -> Result<(), VerifyError> {
     verify_tables(program)?;
     for (index, proto) in program.protos.iter().enumerate() {
@@ -62,6 +62,10 @@ fn verify_tables(p: &CompiledProgram) -> Result<(), VerifyError> {
         p.main
             .is_none_or(|main| p.proto(main).is_some_and(|p| p.builder_inputs.is_empty())),
         "main prototype is missing",
+    )?;
+    check(
+        u32::try_from(p.ranges.len()).is_ok(),
+        "range table is too large",
     )?;
     for external in &p.externals.functions {
         check(
@@ -208,9 +212,50 @@ fn verify_tables(p: &CompiledProgram) -> Result<(), VerifyError> {
         let signature = crate::builtins::table::builtin_range_signature(reference.id)
             .ok_or_else(|| error(id, None, "builtin range signature is missing"))?;
         check(
-            signature.admits(&reference.ranges),
+            reference.ranges.len() == signature.kinds.len(),
             "builtin ranges are invalid",
         )?;
+        let mut closed = Vec::new();
+        let mut hidden = 0_u16;
+        for (range, kind) in reference.ranges.iter().zip(&signature.kinds) {
+            match range {
+                RangeArg::Closed(range) => {
+                    check(range.fits_kind(*kind), "builtin ranges are invalid")?;
+                    closed.push(range.clone());
+                }
+                RangeArg::Hidden(i) => {
+                    check(
+                        *i == hidden && *i < reference.hidden,
+                        "range value index is out of bounds",
+                    )?;
+                    hidden = hidden
+                        .checked_add(1)
+                        .ok_or_else(|| error(id, None, "hidden range count overflow"))?;
+                }
+            }
+        }
+        let environment = if let Some(plan) = &reference.refine {
+            check(
+                decl.name == "Refinement.check" && plan.outer_only,
+                "invalid refinement builtin plan",
+            )?;
+            for (i, slot) in plan.env.iter().enumerate() {
+                check(
+                    matches!(slot.source, crate::types::check_plan::EnvSource::Hidden(index) if usize::from(index) == i),
+                    "invalid refinement environment source",
+                )?;
+            }
+            plan.env.len()
+        } else {
+            0
+        };
+        check(
+            usize::from(hidden).checked_add(environment) == Some(usize::from(reference.hidden)),
+            "hidden range count mismatch",
+        )?;
+        if hidden == 0 {
+            check(signature.admits(&closed), "builtin ranges are invalid")?;
+        }
         check(
             reference.capability == decl.capability,
             "builtin capability mismatch",
@@ -233,7 +278,7 @@ fn verify_proto(p: &CompiledProgram, id: ProtoIdx, proto: &Proto) -> Result<(), 
     check(!proto.code.is_empty(), "empty prototype")?;
     check(u32::try_from(proto.code.len()).is_ok(), "code is too long")?;
     check(
-        proto.num_params <= proto.num_regs,
+        proto.num_params <= proto.num_regs && proto.range_params <= proto.num_params,
         "parameters exceed the register window",
     )?;
     check(
@@ -279,7 +324,7 @@ fn verify_proto(p: &CompiledProgram, id: ProtoIdx, proto: &Proto) -> Result<(), 
                 .map(|call| (call.args_start, call.arg_count)),
             Opcode::Prim | Opcode::Io => p
                 .builtin(BuiltinRefIdx(u32::from(instr.b())))
-                .map(|info| (instr.c(), info.arity)),
+                .and_then(|info| info.arity.checked_add(info.hidden).map(|n| (instr.c(), n))),
             Opcode::Con | Opcode::ConR => p
                 .ctor(CtorIdx(u32::from(instr.b())))
                 .map(|info| (instr.c(), info.arity)),
@@ -615,12 +660,43 @@ mod tests {
             handlers: vec![HandlerIdx(0)],
             num_regs: regs,
             num_params: params,
+            range_params: 0,
             captures: vec![CaptureSource::Reg(0)],
             builder_slots: 0,
             builder_sites: Vec::new(),
             builder_inputs: Vec::new(),
             builder_parent: None,
             live: LiveInfo::default(),
+        }
+    }
+
+    // 関門: 隠れた値の番号は引数の並びの範囲内で、宣言順に並ぶ必要がある。
+    // 公開の検証器を通し、表の有効な列と壊した列を同じ入口で比べる。
+    #[test]
+    fn range_value_index_is_checked() {
+        let mut builder = crate::bytecode::asm::ProgramBuilder::new();
+        let main = builder.proto("main", 2, 3).unwrap();
+        let b = builder
+            .named_builtin("Scope.pathInValue", 1, Capability::Pure, None)
+            .unwrap();
+        builder.program.builtins[usize::try_from(b.0).unwrap()].ranges = vec![RangeArg::Hidden(0)];
+        builder.program.builtins[usize::try_from(b.0).unwrap()].hidden = 1;
+        builder
+            .code(main)
+            .unwrap()
+            .op(Opcode::Prim, 2, u16::try_from(b.0).unwrap(), 0);
+        builder.code(main).unwrap().ret(2);
+        let mut program = builder.finish(main).unwrap();
+        verify(&program).unwrap();
+        for (hidden, index, expected) in [
+            (0, 0, "range value index is out of bounds"),
+            (1, 1, "range value index is out of bounds"),
+            (1, u16::MAX, "range value index is out of bounds"),
+            (2, 0, "hidden range count mismatch"),
+        ] {
+            program.builtins[usize::try_from(b.0).unwrap()].hidden = hidden;
+            program.builtins[usize::try_from(b.0).unwrap()].ranges = vec![RangeArg::Hidden(index)];
+            assert_eq!(verify(&program).unwrap_err().message, expected);
         }
     }
 
@@ -681,6 +757,8 @@ mod tests {
         method.captures.clear();
         let entry = main.builder_inputs.is_empty().then_some(ProtoIdx(0));
         let mut p = CompiledProgram {
+            entry_bases: Default::default(),
+            ranges: Vec::new(),
             externals: Default::default(),
             protos: vec![main, captured, method],
             consts: vec![ConstDesc::Unit],
@@ -714,6 +792,8 @@ mod tests {
             }],
             builtins: vec![
                 BuiltinRef {
+                    refine: None,
+                    hidden: 0,
                     ranges: vec![],
                     id: lookup_builtin("String.byteLength").unwrap(),
                     arity: 1,
@@ -721,6 +801,8 @@ mod tests {
                     op: None,
                 },
                 BuiltinRef {
+                    refine: None,
+                    hidden: 0,
                     ranges: vec![],
                     id: lookup_builtin("Benitoite.IO.Console.writeLine").unwrap(),
                     arity: 1,
@@ -747,6 +829,7 @@ mod tests {
             .functions
             .push(crate::bytecode::program::ExternalRef {
                 spec: Arc::new(crate::external::ExternalSpec {
+                    result_check: None,
                     adapter: None,
                     id: 0,
                     function: "f".into(),

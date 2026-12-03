@@ -1,0 +1,21 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "-p",
+    "benitoite",
+    "--lib",
+    "--",
+    "--exact",
+    "refinterp::tests::at_static_index_matches_vm",
+    "--nocapture"
+  ],
+  "exit": 0,
+  "seconds": 7.208,
+  "bytes": 412,
+  "sha256": "80156bff573a08b6370d0702494c4f5e63764e8f091798ababc161d9bce8802c",
+  "lines": [
+    "    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.22s",
+    "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2112 filtered out; finished in 0.77s"
+  ]
+}

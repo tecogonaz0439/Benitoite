@@ -5,7 +5,7 @@ import Benitoite.Surface.Syntax
 
 Expr 一つに一番号を割り当て、容器は数えず宣言のフィールド順に辿る。
 評価で未対応の部分木も数え、constE の埋め込み本体も含める
-（設計書 01-12「区間解析の対象構文の評価関係」）。
+（設計書 01-12「Evaluation relation for the interval analysis target fragment」）。
 -/
 namespace Benitoite.Interval
 open Benitoite.Release Benitoite.Surface

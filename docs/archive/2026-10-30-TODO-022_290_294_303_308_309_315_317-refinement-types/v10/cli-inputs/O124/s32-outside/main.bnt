@@ -1,0 +1,4 @@
+function main() -> Unit
+  bind bad: Integer32 <- 2147483648s32
+  ()
+end function

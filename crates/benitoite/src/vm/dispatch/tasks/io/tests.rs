@@ -1,4 +1,4 @@
-//! 要求と完了の競合を本番の VM と筋書きの部品で確かめる（設計書 02-09「IO 実行器」）。
+//! 要求と完了の競合を本番の VM と筋書きの部品で確かめる（設計書 02-09「IO executor」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(
     clippy::unwrap_used,
@@ -1395,7 +1395,7 @@ fn record_readiness_wait(
 
 // 関門: 取り消した準備の待ちが蓄積せず、同じリソースの生きた待ちの登録を保つことを確かめる。
 // 単一操作の古いイベントの選別では捕まえられない共有登録の退行であり、本番の差し込み口は足さない。
-// （設計書 02-09「タスクの待ちと取り消し」）
+// （設計書 02-09「Task waiting and cancellation」）
 #[test]
 fn cancelling_readiness_waits_removes_their_records_and_keeps_live_registrations() {
     let program =
@@ -1457,7 +1457,7 @@ fn cancelling_readiness_waits_removes_their_records_and_keeps_live_registrations
 
 // 関門: 同じ待ちへの二つの準備と、配送後・取り消し後の古い準備を完了の記録の入口で除く。
 // check_completion 自体は記録のない操作を Internal にするため、その前の選別が要る。
-// （設計書 02-09「タスクの待ちと取り消し」）
+// （設計書 02-09「Task waiting and cancellation」）
 #[test]
 fn readiness_deduplicates_live_operations_and_discards_stale_tokens() {
     let program =

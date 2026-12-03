@@ -1,0 +1,20 @@
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+data Shape
+    Circle(Integer)
+    Square(Integer)
+end data
+data Box
+    Box(Integer{v | 0 < v})
+end data
+function f(o: Option[Integer{v | 0 < v}]) -> Integer{v | 0 < v}
+  bind r <- match o with
+    case Option.Some(n) -> n
+    case Option.None -> 0
+  end match
+  return r
+end function
+function main() -> Unit
+  ()
+end function

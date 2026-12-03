@@ -1,0 +1,27 @@
+'Benitoite.Release.Refinement.preservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.steps_preservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.progress' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.step_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.initial_typing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.step_target_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.reachable_target_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.reachable_target_sound_event' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.effect_soundness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.effect_soundness_noLamNames' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckAccept.checkProgramAccepted_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.argumentObligation' does not depend on any axioms
+'Benitoite.Release.Refinement.Surface.CheckInfer.inferValsTys' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.inferValsTel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.argumentObligation_ne_value' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.argumentObligation_injective' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.argumentObligation_ne_child' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckInfer.argumentObligation_ne_binary' depends on axioms: [propext, Quot.sound]
+A-L PASS: 4 modules, 5176 declarations; axioms ⊆ [propext, Classical.choice, Quot.sound]
+[remote-lake] host-wait=0s
+[remote-lake] sync=1s run=1s rc=0 host=mpgz690edgew

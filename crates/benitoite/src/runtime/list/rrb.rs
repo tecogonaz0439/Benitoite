@@ -1,4 +1,4 @@
-//! RRB 木の不変なノードと道筋の操作（設計書 03-06「List の内部の表現」）。
+//! RRB 木の不変なノードと道筋の操作（設計書 03-06「Internal representation of List」）。
 
 use super::{Stop, Value, ValueCtx, invalid_list};
 use crate::runtime::heap::FieldsKind;
@@ -361,7 +361,7 @@ pub(super) fn push_leaf<'e>(
 // 各高さでノードの個数 r と、そのノードが持つ子の数 s を数える。
 // r > ceil(s / 32) + 2 のときだけ詰め直す。満ちたノードが詰め直しの区切りにあれば共有する。
 // 条件は Bagwell・Rompf 2011 の 2.5 節の e = 2。詰め方は論文より強く、ceil(s / 32) 個に詰める
-// （設計書 03-06「List の内部の表現」）。
+// （設計書 03-06「Internal representation of List」）。
 fn slot_count<'e>(ctx: &ValueCtx<'e>, tree: Tree<'e>) -> Result<u32, Stop> {
     let fields = ctx.fields_len(tree.value).ok_or_else(invalid_list)?;
     let count = match role(ctx, tree)? {
@@ -568,9 +568,11 @@ pub(crate) struct Cursor<'e> {
     pending: Vec<Tree<'e>>,
     leaf: Option<Tree<'e>>,
     index: u32,
+    /// まだ読み飛ばす要素の数（頭の先頭のずれ）。最初に読む葉に入るときに 0 にする。
+    skip: u32,
 }
 impl<'e> Cursor<'e> {
-    pub(super) fn new(root: Option<Tree<'e>>, tail: Option<Tree<'e>>) -> Self {
+    pub(super) fn new(root: Option<Tree<'e>>, tail: Option<Tree<'e>>, skip: u32) -> Self {
         let mut pending = Vec::new();
         pending.extend(tail);
         pending.extend(root);
@@ -578,6 +580,7 @@ impl<'e> Cursor<'e> {
             pending,
             leaf: None,
             index: 0,
+            skip,
         }
     }
     /// 次の要素。走査だけではヒープの対象を確保しない。
@@ -592,14 +595,24 @@ impl<'e> Cursor<'e> {
                 self.leaf = None;
             }
             let Some(tree) = self.pending.pop() else {
+                // ずれが木と末尾の葉に収まらなければ、要素を黙って落とさずに不正な値とする。
+                if self.skip != 0 {
+                    return Err(invalid_list());
+                }
                 return Ok(None);
             };
+            // 隠した要素だけからなる部分木は、大きさを親から受け取っているので降りずに飛ばす。
+            if self.skip >= tree.size {
+                self.skip = sub(self.skip, tree.size)?;
+                continue;
+            }
             if tree.shift == 0 {
                 if role(ctx, tree)? != LEAF || ctx.fields_len(tree.value) != Some(tree.size) {
                     return Err(invalid_list());
                 }
+                let skip = std::mem::take(&mut self.skip);
                 self.leaf = Some(tree);
-                self.index = 0;
+                self.index = skip;
             } else {
                 self.pending.extend(children(ctx, tree)?.into_iter().rev());
             }

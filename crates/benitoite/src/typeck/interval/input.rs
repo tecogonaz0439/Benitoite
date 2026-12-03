@@ -1,5 +1,5 @@
 //! 型解決後・finish 前の本体の読み取りと定義の列挙
-//! （設計書 02-05「区間解析の内部入力」）。
+//! （設計書 02-05「Internal inputs for interval analysis」）。
 
 use super::super::context::Body;
 use crate::base::{BindingId, BindingMap, NodeId};
@@ -75,7 +75,7 @@ impl<'ast> BodyInput<'ast> {
         let finalize = |node, ty| {
             // 多相の呼び出し先には、正常な本体でも未解決の型引数が残る。
             // finish と同じ具体化を使い、その位置から値の事実を作らない
-            // （設計書 02-05「区間解析の内部入力」）。
+            // （設計書 02-05「Internal inputs for interval analysis」）。
             body.solver
                 .finalize_valid(ty, body.decls.resolved)
                 .ok_or(InputError::InvalidType(node))
@@ -152,7 +152,7 @@ fn snapshot_types<'a, K: Copy>(
 }
 
 // Body の番号順の表を、そのまま更新しない配列へ具体化する。小さな本体ごとに
-// 木の一節点分を確保しない（設計書 02-05「区間解析の内部入力」）。
+// 木の一節点分を確保しない（設計書 02-05「Internal inputs for interval analysis」）。
 fn type_at<'a, K: Ord>(types: &'a [(K, Ty)], key: &K) -> Option<&'a Ty> {
     let index = types.binary_search_by(|(stored, _)| stored.cmp(key)).ok()?;
     types.get(index).map(|(_, ty)| ty)
@@ -164,6 +164,7 @@ pub(in crate::typeck) struct InputTables<'a> {
     pub constants: &'a BindingMap<ConstValue>,
     pub literals: &'a crate::base::NodeMap<ConstValue>,
     pub range_bounds: &'a crate::base::NodeMap<(ConstValue, ConstValue)>,
+    pub call_ranges: &'a crate::base::NodeMap<Vec<crate::types::builtin::RangeIndex>>,
     pub schemes: &'a BindingMap<Scheme>,
 }
 

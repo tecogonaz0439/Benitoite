@@ -5,7 +5,7 @@ import Benitoite.Interval.BudgetBody
 # call の認定を伴う範囲の公開保証
 
 構文だけの候補範囲とは別に、未認定 call の内側を除く保証を各入口へ接続する。
-（設計書 01-12「区間解析の予算付きの式とフロー」）。
+（設計書 01-12「Budgeted expressions and flow for interval analysis」）。
 -/
 namespace Benitoite.Interval.BudgetAnalysis
 open Benitoite.Surface Benitoite.Release Budget

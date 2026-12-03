@@ -1,0 +1,15 @@
+import Benitoite.Unofficial.Scope
+trait Store[T]
+  function load(path: T) -> Unit
+end trait
+implement Store[Scope.PathIn]
+  function load(path: Scope.PathIn) -> Unit
+    ()
+  end function
+end implement
+function use(path: Scope.PathIn) -> Unit
+  Store.load(path: path)
+end function
+function main() -> Unit
+  ()
+end function

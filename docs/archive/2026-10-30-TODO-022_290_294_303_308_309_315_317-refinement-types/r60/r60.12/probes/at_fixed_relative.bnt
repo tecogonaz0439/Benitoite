@@ -1,0 +1,9 @@
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.Process
+function main() -> Unit uses Process.Environment
+  bind bases <- Process.pathBases()
+  bind r <- Scope.checkPathInAt(bases: bases, pattern: "data/**", path: "/data/a")
+  bind s <- Scope.checkPathInAt(bases: bases, pattern: "{root}/data/**", path: "/data/a")
+  bind t <- Scope.checkPathInAt(bases: bases, pattern: "/data/**", path: "data/a")
+  ()
+end function

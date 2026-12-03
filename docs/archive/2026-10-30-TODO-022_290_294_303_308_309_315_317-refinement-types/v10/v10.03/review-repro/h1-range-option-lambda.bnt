@@ -1,0 +1,7 @@
+import Benitoite.Unofficial.Range
+function lowest(check: Option[Range.CheckedInteger]) -> Option[Integer]
+  return Option.map(o: check, f: lambda(value) return Range.minimum(checked: value) end lambda)
+end function
+function main() -> Unit
+  ()
+end function

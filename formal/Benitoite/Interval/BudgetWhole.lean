@@ -6,7 +6,7 @@ import Benitoite.Interval.BudgetIndependentPosition
 
 読み込み済みモジュールのソース順、定義順、親本体、元の定義から発見した別本体の順。
 別本体の解析結果から再発見しない。深さの停止は予算の停止と別に報告する。
-（設計書 01-12「区間解析の検査全体の駆動」）。
+（設計書 01-12「Driving whole-check interval analysis」）。
 -/
 namespace Benitoite.Interval.BudgetWhole
 open Benitoite.Surface Benitoite.Release Budget
@@ -33,6 +33,14 @@ structure BodyOutput where
 def runBody (limits : Limits) (state : Budget.State) (fuel : Nat)
     (definition : String) (seed : BodySeed) : BodyOutput :=
   ⟨definition, seed, BudgetAnalysis.analyzeBody limits state fuel definition seed⟩
+
+/-- 発見した別本体にも、その本体の名前と入口環境で返却域の所属を与える。 -/
+theorem runBody_returned (limits : Limits) (state : Budget.State) (fuel : Nat)
+    (definition : String) {seed : BodySeed} {concrete type outcome trace}
+    (models : Models (forget seed.initial) concrete)
+    (eval : EvalPartial concrete ⟨bodyRoot seed.body, type, bodyRootKey definition⟩ outcome trace) :
+    BudgetAnalysis.ReturnedCovered (runBody limits state fuel definition seed).output.returned outcome :=
+  BudgetAnalysis.analyzeBody_returned limits state fuel definition models eval
 
 /-- 全体が尽きた後は、次の環境・番号・出力枠を作らない。 -/
 def exhausted (limits : Limits) (state : Budget.State) : Option Halt :=

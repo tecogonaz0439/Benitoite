@@ -1,0 +1,13 @@
+data Opt[A]
+  Some(A)
+  None
+end data
+function bottom[T]() -> T
+  return bottom()
+end function
+function f() -> Boolean{r | r = true}
+  return Opt.isSome(Opt.Some(bottom()))
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,19 @@
+function k(n: Integer, r: Integer{x | x < n}) -> Integer
+  return r
+end function
+function m(n: Integer, r: Result[Integer{x | x < n}, String]) -> Integer
+  return match r with
+    case Result.Ok(v) -> v
+    case Result.Error(_) -> 0
+  end match
+end function
+function same[T](r: T) -> T
+  return r
+end function
+function ok4() -> Result[Integer, String]
+  return Result.Ok(4)
+end function
+function main() -> Unit
+  bind a <- m(r: Result.map(r: ok4(), f: lambda(value: Integer) -> Integer return value end lambda), n: 5)
+  ()
+end function

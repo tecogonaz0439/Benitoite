@@ -1,0 +1,9 @@
+function need(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function f(c: Boolean) -> function(x: Integer) -> Unit
+  return if c then lambda(x) need(n: x) end lambda else lambda(x) () end lambda end if
+end function
+function main() -> Unit
+  ()
+end function

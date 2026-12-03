@@ -1,5 +1,5 @@
 //! 外部コマンドの標準入出力と取り消しを公開の実行経路で確かめる
-//! （設計書 03-07「Process」、02-09「タスクの待ちと取り消し」）。
+//! （設計書 03-07「Process」、02-09「Task waiting and cancellation」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(clippy::unwrap_used, clippy::panic)]
 
@@ -67,7 +67,12 @@ fn compile(source: &str) -> CompiledProgram {
     );
     assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
     let core = pipeline::desugar_checked(checked.program.as_ref().unwrap()).unwrap();
-    pipeline::compile(&core, checked.sources).unwrap()
+    pipeline::compile(
+        &core,
+        checked.sources,
+        &checked.program.as_ref().unwrap().types.narrowed,
+    )
+    .unwrap()
 }
 
 fn capture(program: &CompiledProgram, mode: ExecMode, directory: &Path) -> (String, String) {
@@ -77,6 +82,15 @@ fn capture(program: &CompiledProgram, mode: ExecMode, directory: &Path) -> (Stri
         program,
         RunEnv {
             input: RunInput {
+                path_env: benitoite::types::scope::expr::PathEnv::new(
+                    benitoite::types::scope::Path::parse("/scripts").unwrap(),
+                    benitoite::types::scope::Path::parse("/work").unwrap(),
+                    Some(benitoite::types::scope::Path::parse("/home").unwrap()),
+                    None,
+                    None,
+                    None,
+                )
+                .unwrap(),
                 arguments: vec![],
                 working_directory: directory.to_owned(),
                 script_directory: directory.to_owned(),
@@ -141,7 +155,7 @@ end function
 }
 
 // 関門: バッファの上限を超える一回の出力を受け付けた後も、次の Console.write に追い越されない。
-// 空のバッファは大きな出力を受け付け、転送中の後続の書き込みは待つ（設計書 02-09「出力のバッファ」）。
+// 空のバッファは大きな出力を受け付け、転送中の後続の書き込みは待つ（設計書 02-09「Output buffering」）。
 #[test]
 fn attached_output_larger_than_buffer_keeps_later_writes_in_order() {
     let program = compile(

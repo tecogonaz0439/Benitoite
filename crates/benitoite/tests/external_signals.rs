@@ -1,7 +1,7 @@
 //! Wasm に入った後も Rust のスタックあふれを検出できることを確かめる。
 //! macOS は Mach の例外ポート、Linux はシグナルの処理器の経路を通る。
 //! 中断の検査は Wasm の実行中の SIGINT・SIGTERM を終了状態 130 として扱えることを確かめる
-//! （設計書 03-01「使う Rust のクレート」、02-09「中断の要求」）。
+//! （設計書 03-01「Rust crates used」、02-09「Interrupt requests」）。
 #![cfg(unix)]
 // テストの失敗は panic で表す（AGENTS.md「`#[allow]` を書いてよい箇所」）。
 #![allow(
@@ -130,6 +130,7 @@ end function
             heap: benitoite::runtime::heap::HeapConfig::default(),
             dev_panic: benitoite::cli::DevPanic::None,
             dev_alloc_stats: false,
+            dev_proof_attempts: false,
         },
     );
     std::fs::remove_dir_all(directory).unwrap();

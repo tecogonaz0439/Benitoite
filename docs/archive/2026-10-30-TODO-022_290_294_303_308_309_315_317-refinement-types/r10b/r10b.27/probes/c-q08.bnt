@@ -1,0 +1,9 @@
+data Wrap[T]
+    Wrap(T)
+end data
+function f() -> Wrap[Integer{v | 0 < v}]
+  return Wrap.Wrap(1)
+end function
+function main() -> Unit
+  ()
+end function

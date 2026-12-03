@@ -1,0 +1,15 @@
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function needTrue(b: Boolean{v | v = true}) -> Unit
+  ()
+end function
+function f(x: Integer, b: Boolean{v | v = false or 0 < x}, h: function(n: Integer) -> Unit) -> Unit
+  if b then
+    bind g: function(n: Integer{v | 0 < v}) -> Unit <- h
+    ()
+  end if
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,12 @@
+function constant[T](value: T) -> function(ignored: T) -> T
+  return lambda(ignored) return value end lambda
+end function
+function use(xs: List[Integer]) -> Unit
+  bind s: Set[Integer] <- Set.fromList(xs: xs)
+  bind f <- constant(value: s)
+  bind unused <- f(ignored: Set.empty())
+  ()
+end function
+function main() -> Unit
+  ()
+end function

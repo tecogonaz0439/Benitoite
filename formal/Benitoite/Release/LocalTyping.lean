@@ -5,7 +5,7 @@ import Benitoite.Release.LocalRef
 # 局所参照の種類と共有番号の対応
 
 通常の型と分け、bound は局所環境、loc はストアの専用セルから分類する。
-設計書 01-12「構築器の分類と環境の対応」に対応する。
+設計書 01-12「Builder classification and environment correspondence」に対応する。
 -/
 namespace Benitoite.Release
 

@@ -1,0 +1,20 @@
+// 06-03「Inter-token spacing」: 篩の `{`・`}` は基と述語に密着し、`|` の前後に空白を置く
+type Port=Integer{ p|1<=p and p<=65535 }
+type Small = Integer{n   |   n < 10}
+const limit:Integer{v|0<v}=10
+data Shape
+ Circle(Float{r|0.0<r})
+ Rect(Integer{w|0<w},Integer{h|0<h})
+end data
+function clamp(x:Integer{v|0<=v},xs:List[Integer{e|0<e}])->Integer{r|0<=r}
+ bind y:Integer{z|0<=z}<-x
+ bind f:function(a:Integer{q|0<q})->Integer{q|0<q}<-lambda(a) return a
+ return y
+end function
+type Wrapped=(function(x:Integer)->Integer){f|true}
+type Opt=Option[Integer{i|0<i}]{o|Option.isSome(o) or Option.isNone(o)}
+implement Show[Integer{n|0<n}]
+ function show(value:Integer{n|0<n})->String
+  return Integer.show(value)
+ end function
+end implement

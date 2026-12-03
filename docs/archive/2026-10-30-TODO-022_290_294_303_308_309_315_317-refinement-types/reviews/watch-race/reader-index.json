@@ -1,0 +1,180 @@
+{
+  "baseline_candidate": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+  "source": {
+    "path": "scripts/check/formal_plan.py",
+    "bytes": 528889,
+    "sha256": "403fa0b08249d966f21e049c5c9934992d9c46c1e382aa970ff8b23579f9b84b"
+  },
+  "observed_strict_schema": {
+    "part_keys": [
+      "artifacts",
+      "command",
+      "commandExits",
+      "counts",
+      "environment",
+      "exit",
+      "expected",
+      "first",
+      "id",
+      "keys",
+      "last",
+      "planSha256",
+      "proofRuns",
+      "rowKeys",
+      "rows",
+      "stage",
+      "toolArtifacts",
+      "version",
+      "wallNanos"
+    ],
+    "child_command_keys": [
+      "argv",
+      "artifact",
+      "exit",
+      "key",
+      "proofExchange",
+      "wallNanos"
+    ],
+    "exit_keys": [
+      "code",
+      "signal",
+      "timedOut"
+    ],
+    "environment_keys": [
+      "architecture",
+      "head",
+      "leanArgs",
+      "leanToolchain",
+      "leanVersion",
+      "memoryLimitBytes",
+      "node",
+      "peakRssBytes",
+      "platform",
+      "role",
+      "rustcVersion",
+      "worker"
+    ],
+    "artifact_keys": [
+      "bytes",
+      "path",
+      "sha256"
+    ]
+  },
+  "primary_code_locations": [
+    {
+      "function": "_fields",
+      "line": 244,
+      "end_line": 245
+    },
+    {
+      "function": "_exit",
+      "line": 646,
+      "end_line": 659
+    },
+    {
+      "function": "_part",
+      "line": 752,
+      "end_line": 842
+    },
+    {
+      "function": "_part_environment",
+      "line": 608,
+      "end_line": 637
+    },
+    {
+      "function": "_failed_attempt",
+      "line": 1051,
+      "end_line": 1075
+    },
+    {
+      "function": "_driver_digest",
+      "line": 1206,
+      "end_line": 1215
+    },
+    {
+      "function": "_plan_driver",
+      "line": 1352,
+      "end_line": 1353
+    },
+    {
+      "function": "_worktree_source",
+      "line": 6709,
+      "end_line": 6727
+    },
+    {
+      "function": "_wait_child",
+      "line": 3595,
+      "end_line": 3664
+    },
+    {
+      "function": "_process_tree",
+      "line": 3503,
+      "end_line": 3526
+    },
+    {
+      "function": "_kill_tree",
+      "line": 3529,
+      "end_line": 3565
+    },
+    {
+      "function": "_run_child",
+      "line": 3568,
+      "end_line": 3592
+    }
+  ],
+  "other_reader_routes": [
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/retry.py",
+      "readers": [
+        "validate_failure",
+        "race_rows",
+        "retry_status",
+        "collect"
+      ],
+      "concern": "C2専用R3は候補/plan/原partを固定。新候補へ無断流用しない。新しいsidecarの強制検査は元artifact照合だけで十分とはしない。"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/readback.py",
+      "readers": [
+        "summarize"
+      ],
+      "concern": "全part/原status/実効exitと追加のprocess記録の対応。"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/s10.py",
+      "readers": [
+        "verify_plan",
+        "proof_runs",
+        "audit"
+      ],
+      "concern": "新しいchild履歴とproof履歴/最終原報告の整合。"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/partial/close.py",
+      "readers": [
+        "race_failure",
+        "scan"
+      ],
+      "concern": "歴史的記録の読者。旧版へOS raw終了を後付けしない。"
+    },
+    {
+      "path": "scripts/check/formal_proof_compare.py",
+      "readers": [
+        "proof comparison"
+      ],
+      "concern": "proofの差と監視metadataの差を混同しない。"
+    },
+    {
+      "path": "scripts/check/formal_plan.py",
+      "readers": [
+        "result comparison / reuse / collect / merge / verify"
+      ],
+      "concern": "sidecarの追加・PID/時間の違い・必須証拠と、driver差の正当な不一致を扱う。"
+    }
+  ],
+  "required_versioning_decision": "sidecar +明示process-record版、またはchild参照の明示版。未採用。",
+  "fixed_plan_reuse": "driver変更を除外一覧に入れて旧C2 partを新計画へ偽装しない。",
+  "implementation_review_pending": true,
+  "product_execution": false,
+  "remote_execution": false
+}

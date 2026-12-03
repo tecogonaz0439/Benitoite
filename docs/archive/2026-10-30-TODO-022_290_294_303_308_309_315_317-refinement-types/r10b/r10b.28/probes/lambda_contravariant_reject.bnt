@@ -1,0 +1,10 @@
+function need(f: function(x: Integer) -> Integer) -> Unit
+  ()
+end function
+function call() -> Unit
+  need(f: lambda(x: Integer{v | 0 < v}) return x end lambda)
+  ()
+end function
+function main() -> Unit
+  ()
+end function

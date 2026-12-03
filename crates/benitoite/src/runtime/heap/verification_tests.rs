@@ -1,4 +1,4 @@
-//! 公開のヒープ API と独立のグラフ模型を比較する（設計書 07-03「ヒープとランタイムの確かめ方（初回リリース版）」）。
+//! 公開のヒープ API と独立のグラフ模型を比較する（設計書 07-03「Verifying the heap and runtime (first release)」）。
 // 関門: 固定のグラフでは届かない、確保・上書き・根の増減・候補の復活の組み合わせを守る。
 // 期待する到達先は操作から記録し、Trace と内部層の辿りを使わない。公開の口の追加は不要である。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
@@ -159,7 +159,7 @@ fn random_reachability_matches_model_and_preserves_contents() {
                     match op {
                         0 => {
                             let text = format!("{case}:{step}:{}", "あ".repeat(rng.pick(80)));
-                            let value = ctx.alloc_str(&text, "R11").unwrap();
+                            let value = ctx.alloc_str(&text, "heap test").unwrap();
                             graph.insert(ctx.object_id(value).unwrap(), Node::Str(text));
                             roots.push(ctx, value);
                             expected_roots.push(model(ctx, value));
@@ -175,7 +175,7 @@ fn random_reachability_matches_model_and_preserves_contents() {
                             expected_roots.push(model(ctx, value));
                         }
                         2 | 3 => {
-                            // Host だけの循環は作らない。可変の循環は必ずセルを通す（設計書 02-08「値の表現」）。
+                            // Host だけの循環は作らない。可変の循環は必ずセルを通す（設計書 02-08「Value representation」）。
                             let source = if op == 3
                                 && !matches!(
                                     ctx.object_id(source).and_then(|id| graph.get(&id)),
@@ -254,14 +254,14 @@ fn random_reachability_matches_model_and_preserves_contents() {
                             expected_roots.truncate(index);
                         }
                         8 => {
-                            let value = ctx.alloc_str("resaved", "R11").unwrap();
+                            let value = ctx.alloc_str("resaved", "heap test").unwrap();
                             let len = roots.len();
                             // 同じ区間の 0 → 1 → 0、0 の後の再保存、一度も保存しない一時の値。
                             roots.push(ctx, value);
                             roots.truncate(ctx, len);
                             roots.push(ctx, value);
                             roots.truncate(ctx, len);
-                            let _ = ctx.alloc_str("never saved", "R11").unwrap();
+                            let _ = ctx.alloc_str("never saved", "heap test").unwrap();
                             if rng.pick(2) == 0 {
                                 roots.push(ctx, value);
                                 graph.insert(
@@ -326,7 +326,7 @@ fn omitted_root_is_detected_without_reading_freed_memory() {
         ..HeapConfig::default()
     });
     let empty = RootStack::new();
-    let saved = heap.epoch(|ctx| ctx.new_slot(ctx.alloc_str("omitted", "R11").unwrap()));
+    let saved = heap.epoch(|ctx| ctx.new_slot(ctx.alloc_str("omitted", "heap test").unwrap()));
     heap.collect(&empty);
     assert!(heap.object_ids().is_empty());
     heap.epoch(|ctx| assert!(matches!(ctx.load(&saved), Value::Unit)));

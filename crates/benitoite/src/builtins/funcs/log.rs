@@ -1,11 +1,11 @@
-//! Log の操作宣言と位置の事前展開の境界（設計書 03-07「Log と SourceLocation」）。
+//! Log の操作宣言と位置の事前展開の境界（設計書 03-07「Log and SourceLocation」）。
 
 use crate::builtins::iface::{BuiltinDecl, IoReply, builtin};
 use crate::runtime::Stop;
 use crate::runtime::heap::{StrBuf, Value, ValueCtx};
 use crate::runtime::{Stream, list};
 
-// ハンドラ探索が未処理とした操作だけがここへ来る（設計書 02-08「ハンドラと継続」）。
+// ハンドラ探索が未処理とした操作だけがここへ来る（設計書 02-08「Handlers and continuations」）。
 builtin! {
     /// `Log.emit` の既定処理の入口。
     name = "Benitoite.Log.emit",

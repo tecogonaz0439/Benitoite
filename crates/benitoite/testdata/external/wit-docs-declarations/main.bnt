@@ -1,4 +1,4 @@
-// spec: 01-02 外部の関数の宣言
+// spec: 01-02 External function declarations
 // 文書の宣言と入力を本物のゲストへ渡し、型と結果が実行時にも一致することを確かめる。
 import Benitoite.Unofficial.IO.Console
 @external("wasm", "wasm/fuzzy.wasm", "distance")

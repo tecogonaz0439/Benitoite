@@ -16,6 +16,7 @@ import unittest
 from unittest.mock import patch
 
 import derive
+from type_graph import TypeGraph
 
 
 # Creation gate: protect reviewed edits, regeneration checks, and handwritten
@@ -101,7 +102,7 @@ class FileEffects(Project, unittest.TestCase):
                 data = source.replace('\n', ending).encode()
                 self.source.write_bytes(data)
                 inv = derive.collect(self.root, self.config)
-                self.assertEqual(inv['version'], 4)
+                self.assertEqual(inv['version'], 5)
                 module = next(m for m in inv['modules'] if m['name'] == 'People')
                 use = module['fileUses']
                 self.assertEqual(use['text'], 'uses Log')
@@ -142,7 +143,7 @@ class FileEffects(Project, unittest.TestCase):
         helper.write_text('public function encode(value: String) -> String\n return value\nend function\n'
                           'public function decode(value: String) -> String\n return value\nend function\n')
         # Showだけなら純粋さの事前検査を通るため、独立したimportの配置の
-        # 拒否を引き続き確かめられる（設計書 03-06「外部生成の管理と照合」）。
+        # 拒否を引き続き確かめられる（設計書 03-06「Management and verification of external derivation」）。
         self.config_value['targets'][0].pop('json')
         self.config_value['targets'][0]['show'] = True
         self.config_value['targets'][0]['fields'] = {
@@ -283,6 +284,224 @@ class FileEffects(Project, unittest.TestCase):
 
 
 class Management(Project, unittest.TestCase):
+    # 四問: 在庫の読者とハッシュの境界で欄・全体・別名の義務の保存を守る。
+    # 別名を未知として断る、全体の述語や別名の基を落とす退行を捕まえる。
+    # 既存の署名の試験はrecordの行を通らない。試験専用の入口は不要である。
+    def test_record_refinement_inventory_hashes_and_edges(self):
+        source = ('public record Person\n value: Integer{x | x >= 0}\nend record\n'
+                  'public type W = Person{s | Person.value(s) <= 10}\n')
+        self.source.write_text(source)
+        inv = derive.collect(self.root, self.config)
+        record = inv['targets'][0]
+        original = derive.digest(derive.record_structure(record))
+        self.source.write_text(source.replace('x >= 0', 'x >= 1'))
+        other = derive.collect(self.root, self.config)['targets'][0]
+        # 全体へ射影した述語の差だけで通らないよう、欄だけの変更を分離する。
+        other['recordPredicate'] = copy.deepcopy(record['recordPredicate'])
+        self.assertNotEqual(derive.digest(derive.record_structure(other)), original)
+        only_whole = copy.deepcopy(record)
+        only_whole['recordPredicate'] = {'tag': 'false'}
+        self.assertNotEqual(derive.digest(derive.record_structure(only_whole)), original)
+        renamed = copy.deepcopy(record)
+        renamed['fields'][0]['type']['binder'] = 'renamed'
+        self.assertEqual(derive.digest(derive.record_structure(renamed)), original)
+
+        self.config_value['targets'][0]['type'] = 'People.W'
+        self.save_config()
+        self.source.write_text(source)
+        inv = derive.collect(self.root, self.config)
+        alias = inv['targets'][0]
+        alias_hash = derive.digest(derive.record_structure(alias))
+        self.source.write_text(source.replace('<= 10', '<= 11'))
+        changed = derive.collect(self.root, self.config)['targets'][0]
+        self.assertEqual(changed['fields'], alias['fields'])
+        self.assertEqual(changed['recordPredicate'], alias['recordPredicate'])
+        self.assertNotEqual(derive.digest(derive.record_structure(changed)), alias_hash)
+        graph = TypeGraph(inv, derive.invalid)
+        self.assertEqual(graph.reachable('People.W'), ['People.Person', 'People.W'])
+        self.assertEqual(graph.edges['People.W'], [alias['aliasType']['base']])
+        self.assertEqual(list(derive.record_dependencies(alias, inv)), ['People.Person'])
+
+        malformed = [
+            ('recordPredicate', {'tag': 'unknown'}),
+            ('recordPredicate', {'tag': 'eq', 'left': {'tag': 'argument', 'index': 0},
+                                 'right': {'tag': 'integer', 'value': '0'}}),
+            ('baseRecord', 'People.W'),
+            ('baseRecord', 'Absent.Record'),
+            ('aliasType', alias['aliasType']['base']),
+            ('aliasType', {**alias['aliasType'], 'base': {
+                'tag': 'application', 'head': {'tag': 'named', 'name': 'Benitoite.Integer.Integer'},
+                'arguments': [], 'ix': {'fixed': 'top'}}}),
+            ('aliasConstraints', [{'param': 0, 'class': 'Absent.Class'}]),
+        ]
+        for key, value in malformed:
+            with self.subTest(key=key, value=value):
+                bad = copy.deepcopy(inv)
+                bad['targets'][0][key] = value
+                with self.assertRaisesRegex(ValueError, 'derive.invalid_inventory'):
+                    derive.validate_inventory(bad, self.root)
+        for key in ('baseRecord', 'aliasType'):
+            with self.subTest(missing=key):
+                bad = copy.deepcopy(inv)
+                del bad['targets'][0][key]
+                with self.assertRaisesRegex(ValueError, 'derive.invalid_inventory'):
+                    derive.validate_inventory(bad, self.root)
+
+        self.source.write_text('import Benitoite.Trait\n'
+                               'public record Box[T]\n value: T\n n: Integer\nend record\n'
+                               'public type W[A] = Box[A]{b | 0 <= Box.n(b)}\n')
+        generic = derive.collect(self.root, self.config)
+        row = generic['targets'][0]
+        self.assertEqual(row['fields'][0]['type'], {'tag': 'parameter', 'index': 0})
+        # 別名の制約を構文が許すとは仮定せず、在庫の任意欄の契約を検査する。
+        row['aliasConstraints'] = [{'param': 0, 'class': 'Benitoite.Trait.Show'}]
+        derive.validate_inventory(generic, self.root)
+        changed = copy.deepcopy(row)
+        del changed['aliasConstraints']
+        self.assertNotEqual(derive.digest(derive.record_structure(changed)),
+                            derive.digest(derive.record_structure(row)))
+        renamed = copy.deepcopy(row)
+        renamed['aliasType']['binder'] = 'renamed'
+        self.assertEqual(derive.digest(derive.record_structure(renamed)),
+                         derive.digest(derive.record_structure(row)))
+
+    def test_property_whole_record_and_alias_refusals_without_refined_fields(self):
+        self.config_value['targets'][0].pop('json')
+        self.config_value['targets'][0]['property'] = {'generator': 'genPerson', 'shrinker': 'shrinkPerson'}
+        self.save_config()
+        inv = derive.collect(self.root, self.config)
+        # 現在の構文では全体の述語は欄から集める。在庫の独立した読者には、
+        # 欄に篩が無く全体だけに義務がある行を渡し、副作用による拒否を防ぐ。
+        for record in (inv['records']['People.Person'], inv['targets'][0]):
+            record['recordPredicate'] = {'tag': 'false'}
+        derive.validate_inventory(inv, self.root)
+        target = inv['targets'][0]
+        for operation in (
+            lambda: derive.reject_refined_target(target, inv),
+            lambda: derive.generate(target, inv, derive.Imports({}, set(), inv['modules'])),
+        ):
+            with self.assertRaisesRegex(ValueError, 'derive.unsupported_refinement: record predicate'):
+                operation()
+
+        self.source.write_text('public record Detail\n value: Integer\nend record\n'
+                               'public record Person\n detail: Detail\nend record\n')
+        dependency_inv = derive.collect(self.root, self.config)
+        dependency_inv['records']['People.Detail']['recordPredicate'] = {'tag': 'false'}
+        derive.validate_inventory(dependency_inv, self.root)
+        with self.assertRaisesRegex(ValueError, 'derive.unsupported_refinement: record predicate'):
+            derive.reject_refined_target(dependency_inv['targets'][0], dependency_inv)
+
+        self.source.write_text('public record SpanRaw\n low: Integer\n high: Integer\nend record\n'
+                               'public type W = SpanRaw{s | SpanRaw.high(s) - SpanRaw.low(s) <= 10}\n')
+        self.config_value['targets'][0]['type'] = 'People.W'
+        self.save_config()
+        inv = derive.collect(self.root, self.config)
+        self.assertNotIn('recordPredicate', inv['targets'][0])
+        self.assertTrue(all(f['type']['tag'] == 'application' for f in inv['targets'][0]['fields']))
+        self.assertEqual(inv['types']['People.W']['kind'], 'alias')
+        before = self.files()
+        for operation in (self.preview, self.manager.check):
+            with self.assertRaisesRegex(ValueError, 'derive.unsupported_refinement: alias target'):
+                operation()
+            self.assertEqual(self.files(), before)
+
+    def test_ordinary_generation_and_record_keep_baseline(self):
+        # 基準版790d706e（篩の在庫への対応後）の本文と記録の意味を固定する。
+        # 新実装の出力から期待を作らず、同じ入力を基準版へ渡して採取した。
+        self.source.write_text('public record Person\n name: String\n age: Integer\n active: Boolean\n'
+                               ' scores: List[Integer]\nend record\n')
+        self.config_value['targets'][0].update(
+            json={'encode': 'encodePerson', 'decode': 'decodePerson'},
+            property={'generator': 'genPerson', 'shrinker': 'shrinkPerson'}, show=True, order=True)
+        self.save_config()
+        inv = derive.collect(self.root, self.config)
+        target = inv['targets'][0]
+        dependencies = derive.TraitDependencies(inv, set())
+        dependencies.infer()
+        inv['_traitDependencies'] = dependencies
+        generated = derive.generate(target, inv, derive.Imports({}, set(), inv['modules']))
+        self.assertEqual(hashlib.sha256(generated.body.encode()).hexdigest(),
+                         'f02dba7bdf94656b1721ea60a6a643491a683cc9cf7e7c0a81fd6dc73b16aaba')
+        self.assertEqual(derive.digest(derive.structure(target, inv)),
+                         'ba26354be1623f03c983e4feb1b628845fea8c752c4e4d874579ebc76ba402b6')
+
+    # 四問: 実際の在庫と読者の境界で篩の保存・旧版拒否・厳密な検証を守る。
+    # 基だけを書く、述語をハッシュから落とす、未知の項を許す退行で失敗する。
+    # 既存の範囲の試験は述語を持たない。本番の差し込み口は足さない。
+    def test_refined_inventory_reader_and_predicate_semantic_hash(self):
+        self.source.write_text(self.source.read_text() + '''
+public function bounded(value: Integer{x | x >= 0}) -> Integer{r | r > 0}
+ return value
+end function
+public function dependent(n: Integer, xs: List[Integer]{v | List.length(v) = n}) -> Integer
+ return n
+end function
+''')
+        inv = derive.collect(self.root, self.config)
+        self.assertEqual(inv['version'], 5)
+        signature = inv['functions']['People.bounded']['signature']
+        self.assertEqual(signature['params'][0]['type']['tag'], 'refined')
+        self.assertEqual(signature['returnType']['tag'], 'refined')
+        original = derive.digest(derive.semantic_signature(signature))
+        renamed = copy.deepcopy(signature)
+        renamed['params'][0]['type']['binder'] = 'renamed'
+        self.assertEqual(derive.digest(derive.semantic_signature(renamed)), original)
+        # 元の宣言から述語だけを変え、型・名前・順序を同じに保つ。
+        self.source.write_text(self.source.read_text().replace('x >= 0', 'x >= 1'))
+        other = derive.collect(self.root, self.config)['functions']['People.bounded']['signature']
+        self.assertNotEqual(derive.digest(derive.semantic_signature(other)), original)
+        self.assertEqual(inv['functions']['People.dependent']['signature']['params'][1]['type']['predicate'],
+                         {'tag': 'eq', 'left': {'tag': 'measure', 'measure': 'listLength', 'of': {'tag': 'self'}},
+                          'right': {'tag': 'argument', 'index': 0}})
+        for version in (1, 2, 3, 4):
+            with self.subTest(version=version):
+                changed = copy.deepcopy(inv)
+                changed['version'] = version
+                with self.assertRaisesRegex(ValueError, 'derive.invalid_inventory'):
+                    derive.validate_inventory(changed, self.root)
+        refined = signature['params'][0]['type']
+        malformed = [
+            {**refined, 'unknown': True}, {k: v for k, v in refined.items() if k != 'predicate'},
+            {**refined, 'predicate': {'tag': 'unknown'}},
+            {**refined, 'predicate': {'tag': 'eq', 'left': {'tag': 'local', 'index': 1}, 'right': {'tag': 'self'}}},
+            {**refined, 'predicate': {'tag': 'eq', 'left': {'tag': 'integer', 'value': '01'}, 'right': {'tag': 'self'}}},
+            {**refined, 'predicate': {'tag': 'eq', 'left': {'tag': 'argument', 'index': -1}, 'right': {'tag': 'self'}}},
+        ]
+        for value in malformed:
+            with self.subTest(value=value):
+                changed = copy.deepcopy(inv)
+                changed['functions']['People.bounded']['signature']['params'][0]['type'] = value
+                with self.assertRaisesRegex(ValueError, 'derive.invalid_inventory'):
+                    derive.validate_inventory(changed, self.root)
+
+    def test_property_refined_target_refusal_precedes_generation_and_leaves_files(self):
+        self.config_value['targets'][0].pop('json')
+        self.config_value['targets'][0]['property'] = {'generator': 'genPerson', 'shrinker': 'shrinkPerson'}
+        self.save_config()
+        plain = self.source.read_text()
+        for field, dependency in (
+            ('Integer{x | x <> 0}', ''),
+            ('List[Integer{x | x >= 0}]', ''),
+            ('Detail', 'public record Detail\n value: Integer{x | x <> 0}\nend record\n'),
+        ):
+            with self.subTest(field=field):
+                self.source.write_text(plain.replace('name: String', 'name: ' + field) + dependency)
+                inv = derive.collect(self.root, self.config)
+                before = self.files()
+                with self.assertRaisesRegex(ValueError, 'derive.unsupported_refinement'):
+                    derive.structure(inv['targets'][0], inv)
+                with self.assertRaisesRegex(ValueError, 'derive.unsupported_refinement'):
+                    self.preview()
+                self.assertEqual(self.files(), before)
+        # 同じ本物の入口で、篩のない対象を受け、記録の封筒を維持する。
+        self.source.write_text(plain)
+        manifest, _ = self.preview()
+        plan = json.loads(manifest.read_bytes())
+        self.assertEqual(plan['version'], 3)
+        self.assertEqual(plan['inventoryVersion'], 5)
+        self.assertEqual(plan['hashVersion'], 5)
+        self.assertEqual(plan['generatorVersion'], '3.2.0-refinement')
+
     def test_preview_apply_check_reapply_and_empty_second_diff(self):
         # UTF-8 before the declaration and both original line-ending styles.
         for line_end in ('\n', '\r\n'):
@@ -776,6 +995,31 @@ end function
                     self.assertIn(b'derive.opaque_target', result.stderr)
                     self.assertEqual(result.stdout, b'')
                     self.assertEqual(self.files(), before)
+        # 組込みの対象型にはrecord宣言自体が無いので、inventoryの入口で拒む。
+        # 利用者が同名のopaque型を宣言する試験では標準型の偽造の経路を検査できない。
+        self.source.write_text('import Benitoite.Unofficial.Scope\n'
+                               'import Benitoite.Unofficial.Network.Http\n'
+                               'public record Person\n  name: String\nend record\n')
+        for ty in ('Benitoite.Unofficial.Scope.PathBases',
+                   'Benitoite.Unofficial.Scope.PathIn',
+                   'Benitoite.Unofficial.Network.Http.RequestIn'):
+            for feature in ('json', 'property'):
+                with self.subTest(target=ty, feature=feature):
+                    target['type'] = ty
+                    target.pop('json', None)
+                    target.pop('property', None)
+                    target[feature] = ({'encode': 'enc', 'decode': 'dec'} if feature == 'json'
+                                       else {'generator': 'gen', 'shrinker': 'shrink'})
+                    self.save_config()
+                    before = self.files()
+                    result = subprocess.run([sys.executable, '-B', Path(derive.__file__), 'preview',
+                                             '--root', self.root, '--config', self.config,
+                                             '--out', self.root / 'opaque-preview'], capture_output=True)
+                    self.assertEqual(result.returncode, 1, result.stderr.decode())
+                    self.assertIn('target is not a record: ' + ty, result.stderr.decode())
+                    self.assertEqual(result.stdout, b'')
+                    self.assertEqual(self.files(), before)
+        target['type'] = 'People.Person'
         # 不透明型の欄も、検査付きの作成経路を迂回させない。
         self.source.write_text('@opaque\npublic record Checked\n  value: Integer\nend record\n'
                                'public record Person\n  checked: Checked\nend record\n')
@@ -789,6 +1033,37 @@ end function
             with self.assertRaisesRegex(ValueError, 'unsupported .* field type'):
                 self.preview('opaque-field')
             self.assertFalse((self.root / 'opaque-field').exists())
+
+    # 作成時の関門: 実際の標準対象型を欄にした生成の拒否を守る。
+    # 利用者のopaque宣言だけでは組込みの型表の変更による退行を捕まえられない。
+    # 実CLIを通し、拒否時にソースや出力を変えないことも確かめる。
+    def test_builtin_opaque_fields_require_checked_conversions(self):
+        for ty, type_label in (('Scope.PathBases', 'PathBases'), ('Scope.PathIn', 'PathIn'),
+                               ('Http.RequestIn', 'RequestIn'), ('List[Scope.PathBases]', 'PathBases'),
+                               ('Bases', 'PathBases')):
+            for feature in ('json', 'property'):
+                with self.subTest(type=ty, feature=feature):
+                    self.source.write_text(
+                        'import Benitoite.Unofficial.Scope\n'
+                        'import Benitoite.Unofficial.Network.Http\n'
+                        'public type Bases = Scope.PathBases\n'
+                        'public record Person\n  value: ' + ty + '\nend record\n')
+                    self.config_value['targets'][0] = {
+                        'source': 'People.bnt', 'type': 'People.Person', 'region': 'person',
+                        feature: ({'encode': 'enc', 'decode': 'dec'} if feature == 'json'
+                                  else {'generator': 'gen', 'shrinker': 'shrink'})}
+                    self.save_config()
+                    before = self.files()
+                    result = subprocess.run(
+                        [sys.executable, '-B', Path(derive.__file__), 'preview',
+                         '--root', self.root, '--config', self.config,
+                         '--out', self.root / 'opaque-preview'], capture_output=True)
+                    self.assertEqual(result.returncode, 1, result.stderr.decode())
+                    label = 'JSON' if feature == 'json' else 'Property'
+                    self.assertIn('unsupported ' + label + ' field type:', result.stderr.decode())
+                    self.assertIn(type_label, result.stderr.decode())
+                    self.assertEqual(result.stdout, b'')
+                    self.assertEqual(self.files(), before)
 
     def test_opaque_fields_use_explicit_checked_custom_functions(self):
         self.source.write_text('''import Benitoite.Unofficial.Json as Json
@@ -851,8 +1126,8 @@ end function
         path, checksum = self.preview('migration')
         plan = json.loads(path.read_bytes())
         self.assertEqual(plan['version'], 3)
-        self.assertEqual(plan['recordAfter']['inventoryVersion'], 4)
-        self.assertEqual(plan['recordAfter']['hashVersion'], 4)
+        self.assertEqual(plan['recordAfter']['inventoryVersion'], 5)
+        self.assertEqual(plan['recordAfter']['hashVersion'], 5)
         self.assertEqual(plan['migration']['previousRecord'], old)
         self.assertFalse(plan['migration']['semanticHashesComparable'])
         self.assertEqual((path.parent / 'changes.diff').read_bytes(), b'')
@@ -894,7 +1169,7 @@ end function
         receipt = manifest.with_name(manifest.name + '.receipt.json')
         proof = json.loads(receipt.read_bytes())
         self.assertEqual(proof['version'], 3)
-        self.assertEqual(proof['generatorVersion'], '3.1.0-syntax-batch5')
+        self.assertEqual(proof['generatorVersion'], '3.2.0-refinement')
         self.assertEqual(proof['recordSha256'], hashlib.sha256(self.manager.record.read_bytes()).hexdigest())
         self.manager.check()
         self.assertIsNone(self.manager.apply(manifest, checksum))
@@ -903,6 +1178,8 @@ end function
         self.reject_apply_unchanged(manifest, checksum, 'incompatible_receipt')
 
     def test_older_inventory_record_requires_new_review_and_protects_old_body(self):
+        self.source.write_text('import Address\npublic record Person\n  address: Address.Address\nend record\n')
+        (self.root / 'Address.bnt').write_text('public record Address\n  city: String\nend record\n')
         manifest, _ = self.install()
         approved = json.loads(manifest.read_bytes())
         current_record = self.manager.record.read_bytes()
@@ -910,6 +1187,8 @@ end function
         # 同じ生成規則のinventory/hashだけの更新も、旧承認を引き継がない。
         versions = [
             ('batch4', dict(inventoryVersion=2, generatorVersion='3.0.0-syntax-batch4')),
+            ('inventory4', dict(inventoryVersion=4, hashVersion=4,
+                                generatorVersion='3.1.0-syntax-batch5')),
             ('inventory3', dict(inventoryVersion=3, hashVersion=3,
                                 generatorVersion='3.1.0-syntax-batch5')),
         ]
@@ -923,6 +1202,9 @@ end function
                 self.reject_apply_unchanged(manifest, hashlib.sha256(manifest.read_bytes()).hexdigest(),
                                             'derive.incompatible_manifest')
                 old = {**json.loads(current_record), **previous_versions}
+                # 旧版の承認を比較に残す一方で、依存の意味ハッシュは引き継がない。
+                # 生成本文が同じでも、この欄を再計算しない退行を捕まえる。
+                old['targets'][0]['dependenciesSha256'] = '0' * 64
                 self.manager.record.write_text(json.dumps(old))
                 before = self.files()
                 with self.assertRaisesRegex(ValueError, 'derive.migration_required'):
@@ -932,6 +1214,7 @@ end function
                 plan = json.loads(manifest.read_bytes())
                 self.assertEqual(plan['migration']['previousRecord'], old)
                 self.assertFalse(plan['migration']['semanticHashesComparable'])
+                self.assertEqual(plan['recordAfter'], json.loads(current_record))
                 self.assertEqual((manifest.parent / 'changes.diff').read_bytes(), b'')
                 self.assertEqual(self.manager.apply(manifest, checksum), 0)
                 self.manager.check()
@@ -984,6 +1267,166 @@ class JsonGeneration(Project, unittest.TestCase):
         result = subprocess.run([derive.BENITOITE, command, self.source], capture_output=True)
         self.assertEqual(result.returncode, expected, result.stderr.decode() + result.stdout.decode())
         return result
+
+    def test_refined_alias_decode_checks_fields_then_whole(self):
+        self.source.write_text('''import Benitoite.Unofficial.Refinement
+import Benitoite.Unofficial.Json
+import Benitoite.Unofficial.Json.Codec
+public record Span
+  low: Integer{l | 0 <= l}
+  high: Integer{h | low <= h}
+end record
+public type Window = Span{s | Span.high(s) - Span.low(s) <= 10}
+function main() -> Unit
+  ()
+end function
+''')
+        self.config_value['targets'][0]['type'] = 'People.Window'
+        self.save_config()
+        # 期待はCodecの公開契約とRefinementの型表示から定める。手書きdecodeは呼ばない。
+        rows = [
+            # Lean: StandardDecode.checksBody の successful。
+            ('valid', '{"low":0,"high":3}', 'Result.Ok(Span(low: 0, high: 3))'),
+            # Lean: StandardDecode.checksBody の errorReturn 0。両欄の違反でも先の欄。
+            ('low', '{"low":-1,"high":-2}', ('[Codec.PathPart.Field("low")]',
+                'Integer{l | 0 <= l}', 'integer', 'refinement not satisfied')),
+            # Lean: StandardDecode.checksBody の errorReturn 1。期待型は診断と同じく、
+            # 前の欄を生成した decode の局所の名前で示す。
+            ('high', '{"low":5,"high":3}', ('[Codec.PathPart.Field("high")]',
+                'Integer{h | deriveValue0 <= h}', 'integer', 'refinement not satisfied')),
+            # Lean: StandardDecode.checksBody の errorReturn 2。全体検査の脱落を捕まえる。
+            ('whole', '{"low":0,"high":11}', ('[]',
+                'Span{s | Span.high(s) - Span.low(s) <= 10}', 'object', 'refinement not satisfied')),
+            # Lean: StandardDecode.postprocessBody の errorArm。
+            ('kind', '{"low":"secret-input","high":3}', ('[Codec.PathPart.Field("low")]',
+                'integer', 'string', 'wrong JSON kind')),
+            # Lean: StandardDecode.decodeThen_firstReturn。通常decodeの全段が先である。
+            ('extra', '{"low":-1,"high":3,"extra":null}', ('[Codec.PathPart.Key("extra")]',
+                'known field', 'extra key', 'unexpected object key')),
+        ]
+        for label, document, expected in rows:
+            if isinstance(expected, tuple):
+                path, wanted, found, reason = expected
+                expected = (f'Result.Error(Codec.ConversionError(path: {path}, '
+                            f'expected: {derive.string_literal(wanted)}, found: {derive.string_literal(found)}, '
+                            f'reason: {derive.string_literal(reason)}))')
+            with self.source.open('a') as source:
+                source.write(f'''@test
+function {label}() -> Unit uses Assert.Check
+  bind document <- Result.unwrapOr(r: Json.parse({derive.string_literal(document)}), fallback: Json.Value.Null)
+  Assert.equal(actual: decodePerson(document), expected: {expected})
+end function
+''')
+        self.install()
+        self.normal('check')
+        output = self.normal().stdout.decode()
+        self.assertIn('6 passed', output)
+        self.manager.check()
+
+    def test_json_alias_without_refined_fields_checks_whole(self):
+        # 欄の検出による副作用で別名の対応を確認したことにしない。
+        self.source.write_text('''import Benitoite.Unofficial.Refinement
+import Benitoite.Unofficial.Json
+import Benitoite.Unofficial.Json.Codec
+public record SpanRaw
+  low: Integer
+  high: Integer
+end record
+public type W = SpanRaw{s | SpanRaw.high(s) - SpanRaw.low(s) <= 10}
+function main() -> Unit
+  ()
+end function
+@test
+function whole() -> Unit uses Assert.Check
+  bind good <- Json.Value.Object(Map.fromList([Pair("low", Json.Value.Integer(0)), Pair("high", Json.Value.Integer(10))]))
+  Assert.equal(actual: decodePerson(good), expected: Result.Ok(SpanRaw(low: 0, high: 10)))
+  bind bad <- Json.Value.Object(Map.fromList([Pair("low", Json.Value.Integer(0)), Pair("high", Json.Value.Integer(11))]))
+  Assert.equal(actual: decodePerson(bad), expected: Result.Error(Codec.ConversionError(path: [], expected: "SpanRaw{s | SpanRaw.high(s) - SpanRaw.low(s) <= 10}", found: "object", reason: "refinement not satisfied")))
+end function
+''')
+        self.config_value['targets'][0]['type'] = 'People.W'
+        self.save_config()
+        self.install()
+        self.normal('check')
+        self.normal()
+        self.manager.check()
+
+    def test_json_refined_containers_keys_and_preceding_binder_capture(self):
+        self.source.write_text('''import Benitoite.Unofficial.Refinement
+import Benitoite.Unofficial.Json
+import Benitoite.Unofficial.Json.Codec
+public record Person
+  low: Integer
+  high: Integer{deriveValue0 | low <= deriveValue0}
+  text: String{s | String.characterCount(s) >= 1}
+  items: List[Integer]{xs | List.length(xs) >= 1}
+end record
+function main() -> Unit
+  ()
+end function
+@test
+function bounds() -> Unit uses Assert.Check
+  bind good <- Json.Value.Object(Map.fromList([Pair("low", Json.Value.Integer(5)), Pair("upper", Json.Value.Integer(6)), Pair("text", Json.Value.String("é")), Pair("items", Json.Value.Array([Json.Value.Integer(1)]))]))
+  match decodePerson(good) with
+    case Result.Error(_) -> Assert.equal(actual: false, expected: true)
+    case Result.Ok(person) ->
+      Assert.equal(actual: Person.low(person), expected: 5)
+      Assert.equal(actual: Person.high(person), expected: 6)
+      Assert.equal(actual: Person.text(person), expected: "é")
+      Assert.equal(actual: Person.items(person), expected: [1])
+      Assert.equal(actual: Result.andThen(r: encodePerson(person), f: decodePerson), expected: Result.Ok(person))
+  end match
+  bind bad <- Json.Value.Object(Map.fromList([Pair("low", Json.Value.Integer(5)), Pair("upper", Json.Value.Integer(3)), Pair("text", Json.Value.String("")), Pair("items", Json.Value.Array([]))]))
+  Assert.equal(actual: decodePerson(bad), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("upper")], expected: "Integer{deriveValue0Self | deriveValue0 <= deriveValue0Self}", found: "integer", reason: "refinement not satisfied")))
+  bind emptyText <- Json.Value.Object(Map.fromList([Pair("low", Json.Value.Integer(5)), Pair("upper", Json.Value.Integer(6)), Pair("text", Json.Value.String("")), Pair("items", Json.Value.Array([]))]))
+  Assert.equal(actual: decodePerson(emptyText), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("text")], expected: "String{s | 1 <= String.characterCount(s)}", found: "string", reason: "refinement not satisfied")))
+  bind emptyItems <- Json.Value.Object(Map.fromList([Pair("low", Json.Value.Integer(5)), Pair("upper", Json.Value.Integer(6)), Pair("text", Json.Value.String("é")), Pair("items", Json.Value.Array([]))]))
+  Assert.equal(actual: decodePerson(emptyItems), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("items")], expected: "List[Integer]{xs | 1 <= List.length(xs)}", found: "array", reason: "refinement not satisfied")))
+end function
+''')
+        self.config_value['targets'][0]['json']['keys'] = {'high': 'upper'}
+        self.save_config()
+        self.install()
+        self.normal('check')
+        self.normal()
+        self.manager.check()
+
+    def test_json_record_predicate_without_refined_fields_is_checked(self):
+        # 在庫の独立した入力。欄からの収集による検査と、全体の読取りを分離する。
+        self.source.write_text('import Benitoite.Unofficial.Refinement\nimport Benitoite.Unofficial.Json\nimport Benitoite.Unofficial.Json.Codec\npublic record Person\n value: Integer\nend record\n')
+        inv = derive.collect(self.root, self.config)
+        target = inv['targets'][0]
+        target['recordPredicate'] = {
+            'tag': 'le', 'left': {'tag': 'field', 'record': 'People.Person',
+                'constructor': 'People.Person', 'index': 0, 'sort': 'integer', 'of': {'tag': 'self'}},
+            'right': {'tag': 'integer', 'value': '10'}}
+        derive.validate_inventory(inv, self.root)
+        imports = derive.Imports({}, set(), inv['modules'])
+        generated = derive.generate(target, inv, imports)
+        original = self.source.read_text()
+        self.source.write_text(original + generated.body + '''
+function main() -> Unit
+  ()
+end function
+@test
+function whole() -> Unit uses Assert.Check
+  bind valid <- Json.Value.Object(Map.fromList([Pair("value", Json.Value.Integer(10))]))
+  Assert.equal(actual: decodePerson(valid), expected: Result.Ok(Person(value: 10)))
+  bind invalid <- Json.Value.Object(Map.fromList([Pair("value", Json.Value.Integer(11))]))
+  Assert.equal(actual: decodePerson(invalid), expected: Result.Error(Codec.ConversionError(path: [], expected: "Person{deriveWhole | Person.value(deriveWhole) <= 10}", found: "object", reason: "refinement not satisfied")))
+end function
+''')
+        self.normal('check')
+        self.normal()
+
+    def test_json_unsupported_refinements_refuse_without_writes(self):
+        for field in ('List[Integer{x | x >= 0}]', 'Float{x | Float.isNaN(x)}'):
+            with self.subTest(field=field):
+                self.source.write_text(f'public record Person\n value: {field}\nend record\n')
+                before = self.files()
+                with self.assertRaisesRegex(ValueError, 'derive.unsupported_refinement'):
+                    self.preview()
+                self.assertEqual(self.files(), before)
 
     # 一律のグラフ拒否が既存の単相カスタム変換まで狭める退行を検出する。
     # Json.Codec単体では生成対象の欄の置換を検査できない。
@@ -1262,6 +1705,168 @@ class PropertyGeneration(Project, unittest.TestCase):
         self.assertEqual(result.returncode, expected, result.stderr.decode() + result.stdout.decode())
         return result
 
+    def test_independent_refinements_generate_checked_values_at_zero_size(self):
+        # 標準の生成器の試験と異なり、在庫からの境界の抽出と生成した本体を通す。
+        # Lean: Property の新しい関数は合成表の外。通常の本体と篩の検査を使う。
+        self.source.write_text('''import Benitoite.Unofficial.Test.Property as P
+import Benitoite.Unofficial.IO.Random
+public type Small = Integer{x | -2 <= x}
+public record Person
+  bounded: Integer{v | -3 < v and v < 5}
+  natural: Integer{v | v >= 0}
+  fixed: Integer{v | v = 7}
+  negative: Integer{v | v <= -5}
+  items: List[Integer]{xs | 2 <= List.length(xs) and List.length(xs) <= 4}
+  nonempty: List[Integer]{xs | 0 < List.length(xs)}
+  text: String{s | 1 <= String.characterCount(s) and String.characterCount(s) <= 3}
+  fixedText: String{s | String.characterCount(s) = 2}
+  layered: Small{v | v < 1}
+  emptyItems: List[Integer]{xs | List.length(xs) = 0}
+  emptyText: String{s | String.characterCount(s) = 0}
+end record
+function main() -> Unit
+  ()
+end function
+function obeys(value: Person) -> Result[Unit, String]
+  if Person.layered(value) < -2 or 1 <= Person.layered(value) or List.length(Person.emptyItems(value)) <> 0 or String.characterCount(Person.emptyText(value)) <> 0 then
+    return Result.Error("layered or zero bound violated")
+  end if
+  if -3 < Person.bounded(value) and Person.bounded(value) < 5 and Person.natural(value) >= 0 and Person.fixed(value) = 7 and Person.negative(value) <= -5 and 2 <= List.length(Person.items(value)) and List.length(Person.items(value)) <= 4 and 0 < List.length(Person.nonempty(value)) and 1 <= String.characterCount(Person.text(value)) and String.characterCount(Person.text(value)) <= 3 and String.characterCount(Person.fixedText(value)) = 2 then
+    return Result.Ok(())
+  end if
+  return Result.Error("generated value violates a bound")
+end function
+@test
+function generatedRefinements() -> Unit uses Assert.Check
+  bind run <- P.Gen.run(genPerson())
+  bind zero <- Pair.first(run(generator: Random.fromSeed(17), size: 0))
+  Assert.equal(actual: obeys(zero), expected: Result.Ok(()))
+  Assert.equal(actual: List.length(Person.items(zero)), expected: 2)
+  Assert.equal(actual: List.length(Person.nonempty(zero)), expected: 1)
+  Assert.equal(actual: String.characterCount(Person.text(zero)), expected: 1)
+  Assert.equal(actual: String.characterCount(Person.fixedText(zero)), expected: 2)
+  bind config <- P.Config(seed: 17, trials: 40, size: 6, maxShrinks: 0, maxShrinkWork: 100)
+  Assert.equal(actual: P.check(config: config, gen: genPerson(), shrinker: shrinkPerson(), property: obeys), expected: Result.Ok(()))
+end function
+''')
+        self.install()
+        self.normal('check')
+        self.assertIn(b'1 passed', self.normal().stdout)
+        self.manager.check()
+        second, _ = self.preview('second')
+        self.assertEqual((second.parent / 'changes.diff').read_bytes(), b'')
+
+    def test_refined_shrink_candidates_keep_all_fields_and_work_budget(self):
+        # 標準のアダプタだけでは、生成した欄の更新と検査の接続を確かめられない。
+        self.source.write_text('''import Benitoite.Unofficial.Test.Property as P
+public type Positive = Integer{x | 3 <= x}
+public record Person
+  positive: Positive{x | x <= 12}
+  negative: Integer{x | -12 <= x and x <= -3}
+  fixed: Integer{x | x = 7}
+  items: List[Integer]{xs | 2 <= List.length(xs) and List.length(xs) <= 3}
+  nonempty: List[Integer]{xs | 0 < List.length(xs)}
+  text: String{s | 2 <= String.characterCount(s) and String.characterCount(s) <= 3}
+end record
+function main() -> Unit
+  ()
+end function
+function collect(steps: P.ShrinkStep[Person], acc: List[Person]) -> List[Person]
+  return match steps with
+    case P.ShrinkStep.Done -> acc
+    case P.ShrinkStep.Skip(next) -> collect(steps: next(), acc: acc)
+    case P.ShrinkStep.Yield(value, next) -> collect(steps: next(), acc: List.append(xs: acc, x: value))
+  end match
+end function
+function changed(value: Boolean) -> Boolean
+  return value
+end function
+function obeys(value: Person) -> Boolean
+  return 3 <= Person.positive(value) and Person.positive(value) <= 12 and -12 <= Person.negative(value) and Person.negative(value) <= -3 and Person.fixed(value) = 7 and 2 <= List.length(Person.items(value)) and List.length(Person.items(value)) <= 3 and 0 < List.length(Person.nonempty(value)) and 2 <= String.characterCount(Person.text(value)) and String.characterCount(Person.text(value)) <= 3
+end function
+@test
+function shrunkRefinements() -> Unit uses Assert.Check
+  bind items: List[Integer]{xs | 2 <= List.length(xs) and List.length(xs) <= 3} <- [8, 4, 2]
+  bind nonempty: List[Integer]{xs | 0 < List.length(xs)} <- [8]
+  bind text: String{s | 2 <= String.characterCount(s) and String.characterCount(s) <= 3} <- "é😀a"
+  bind original <- Person(positive: 12, negative: -12, fixed: 7, items: items, nonempty: nonempty, text: text)
+  bind candidates <- collect(steps: P.Shrinker.candidates(shrinkPerson())(original), acc: [])
+  Assert.equal(actual: List.isEmpty(candidates), expected: false)
+  Assert.equal(actual: List.all(xs: candidates, p: obeys), expected: true)
+  Assert.equal(actual: List.any(xs: candidates, p: lambda(value) return Person.positive(value) = 6 end lambda), expected: true)
+  Assert.equal(actual: List.any(xs: candidates, p: lambda(value) return Person.negative(value) = -6 end lambda), expected: true)
+  Assert.equal(actual: List.all(xs: candidates, p: lambda(value)
+    bind changes <- [Person.positive(value) <> 12, Person.negative(value) <> -12, Person.fixed(value) <> 7, Person.items(value) <> [8, 4, 2], Person.nonempty(value) <> [8], Person.text(value) <> "é😀a"]
+    return List.length(List.filter(xs: changes, p: changed)) = 1
+  end lambda), expected: true)
+  bind config <- P.Config(seed: 0, trials: 1, size: 0, maxShrinks: 100, maxShrinkWork: 3)
+  bind result <- P.check(config: config, gen: P.constant(original), shrinker: shrinkPerson(), property: lambda(value)
+    if not obeys(value) then return Result.Error(Integer.toString(1 div 0)) end if
+    return Result.Error("fails")
+  end lambda)
+  Assert.equal(actual: match result with
+    case Result.Error(P.CheckFailure.Falsified(failure)) -> P.Counterexample.shrinkWork(failure) = 3 and P.Counterexample.shrinks(failure) = 0 and P.Counterexample.limitReached(failure) and obeys(P.Counterexample.reduced(failure))
+    case _ -> false
+  end match, expected: true)
+end function
+''')
+        self.install()
+        self.normal('check')
+        self.assertIn(b'1 passed', self.normal().stdout)
+        self.manager.check()
+
+    def test_refined_dependency_generation(self):
+        self.source.write_text('''import Benitoite.Unofficial.Test.Property as P
+public record Detail
+  value: Integer{x | x >= 0}
+end record
+public record Person
+  detail: Detail
+end record
+function main() -> Unit
+  ()
+end function
+@test
+function generatedDependency() -> Unit uses Assert.Check
+  bind config <- P.Config(seed: 42, trials: 20, size: 3, maxShrinks: 0, maxShrinkWork: 100)
+  bind result <- P.check(config: config, gen: genPerson(), shrinker: shrinkPerson(), property: lambda(value)
+    return if Detail.value(Person.detail(value)) >= 0 then Result.Ok(()) else Result.Error("negative") end if
+  end lambda)
+  Assert.equal(actual: result, expected: Result.Ok(()))
+end function
+''')
+        self.config_value['targets'].append({
+            'source': 'People.bnt', 'type': 'People.Detail', 'region': 'detail',
+            'property': {'generator': 'genDetail', 'shrinker': 'shrinkDetail'}})
+        self.save_config()
+        self.install()
+        self.normal('check')
+        self.assertIn(b'1 passed', self.normal().stdout)
+        self.manager.check()
+
+    def test_empty_and_unsupported_refinements_refuse_without_writes(self):
+        # 拒否の期待は区間の空性・対応範囲から決め、出力から写さない。
+        rows = [
+            ('empty-integer', 'n: Integer{x | x < 1 and 1 <= x}', 'derive.empty_refinement'),
+            ('strict-maximum', 'n: Integer{x | x > 9223372036854775807}', 'derive.empty_refinement'),
+            ('strict-minimum', 'n: Integer{x | x < -9223372036854775808}', 'derive.empty_refinement'),
+            ('empty-list', 'items: List[Integer]{xs | List.length(xs) < 0}', 'derive.empty_refinement'),
+            ('empty-string', 'text: String{s | String.characterCount(s) < 0}', 'derive.empty_refinement'),
+            ('preceding-field', 'low: Integer\n high: Integer{x | low <= x}', 'derive.unsupported_refinement'),
+            ('disjunction', 'n: Integer{x | x = 0 or x = 2}', 'derive.unsupported_refinement'),
+            ('not-equal', 'n: Integer{x | x <> 0}', 'derive.unsupported_refinement'),
+            ('byte-length', 'text: String{s | 1 <= String.byteLength(s)}', 'derive.unsupported_refinement'),
+            ('inner-refinement', 'items: List[Integer{x | 0 <= x}]', 'derive.unsupported_refinement'),
+        ]
+        for label, fields, error in rows:
+            with self.subTest(label=label):
+                self.source.write_text('public record Person\n ' + fields + '\nend record\n')
+                before = self.files()
+                for operation in (self.preview, self.manager.check):
+                    with self.assertRaisesRegex(ValueError, error):
+                        operation()
+                    self.assertEqual(self.files(), before)
+
     def test_field_order_state_size_custom_functions_and_one_field_shrinks(self):
         self.source.write_text('''import Benitoite.Unofficial.Test.Property as P
 import Benitoite.Unofficial.IO.Random
@@ -1340,8 +1945,12 @@ end function
 
     def test_json_and_property_two_modules_all_basic_types_and_containers(self):
         # 保存した例そのものを生成入力にし、基本型と容器の実行結果も確かめる。
-        for name in ('People.bnt', 'Address.bnt', 'derive.json', 'derive.generated.json'):
-            (self.root / name).write_bytes((Path(derive.__file__).parent / 'examples' / name).read_bytes())
+        # 写すソースは例の設定の対象から読み、例に対象を足しても名前の決め打ちを直さずに済むようにする。
+        examples = Path(derive.__file__).parent / 'examples'
+        bundled_config = json.loads((examples / 'derive.json').read_bytes())
+        sources = sorted({target['source'] for target in bundled_config['targets']})
+        for name in (*sources, 'derive.json', 'derive.generated.json'):
+            (self.root / name).write_bytes((examples / name).read_bytes())
         # 同じ例の生成・照合を、範囲付きの標準署名を読むimportのある入力で守る。
         self.source.write_text(self.source.read_text().replace('import Address\n',
             'import Address\nimport Benitoite.Unofficial.IO.File\n'
@@ -1361,9 +1970,28 @@ function generatedBasics() -> Unit uses Assert.Check
   Assert.equal(actual: List.contains(xs: booleans, x: true) and List.contains(xs: booleans, x: false), expected: true)
 end function
 ''')
+        # 保存した記録は今の版の承認であり、そのまま照合を通る。
+        bundled = json.loads(self.manager.record.read_bytes())
+        self.assertEqual((bundled['version'], bundled['inventoryVersion'], bundled['hashVersion'],
+                          bundled['generatorVersion']),
+                         (3, derive.INVENTORY_VERSION, derive.HASH_VERSION, derive.GENERATOR_VERSION))
         self.manager.check()
-        preview, _ = self.preview('bundled')
+        # 同じ記録を前の版（inventory・hash 4）の承認に戻す。本文と意味のハッシュが同じでも、
+        # 旧い承認を新しい版の承認として使わず、移行の再確認を省かない。
+        old = {**bundled, 'inventoryVersion': 4, 'hashVersion': 4,
+               'generatorVersion': '3.1.0-syntax-batch5'}
+        self.manager.record.write_text(json.dumps(old))
+        before = self.files()
+        with self.assertRaisesRegex(ValueError, 'derive.migration_required'):
+            self.manager.check()
+        self.assertEqual(self.files(), before)
+        preview, checksum = self.preview('bundled')
+        migration = json.loads(preview.read_bytes())['migration']
+        self.assertEqual(migration['previousRecord'], old)
+        self.assertFalse(migration['semanticHashesComparable'])
         self.assertEqual((preview.parent / 'changes.diff').read_bytes(), b'')
+        self.assertEqual(self.manager.apply(preview, checksum), 0)
+        self.manager.check()
         self.normal('check')
         self.normal()
         path, _ = self.preview()
@@ -1499,6 +2127,135 @@ end function
                 self.assertEqual(self.files(), before)
 
 
+class FiniteBases(unittest.TestCase):
+    # 作成時の関門: 在庫の木から求める有限基底と成分内の費用を守る。
+    # 既存のCLI試験は篩を生成前に拒否するため、長さの下限の無視や
+    # 篩の基を辺から落とす退行に届かない。本番のグラフを直接使う。
+    def test_refined_container_finite_bases(self):
+        def application(name, *arguments):
+            return {'tag': 'application', 'head': {'tag': 'named', 'name': name},
+                    'arguments': list(arguments), 'ix': {'fixed': 'top'}}
+
+        def sequence(child):
+            return application('Benitoite.List.List', child)
+
+        def optional(child):
+            return application('Benitoite.Option.Option', child)
+
+        def integer(value):
+            return {'tag': 'integer', 'value': str(value)}
+
+        length = {'tag': 'measure', 'measure': 'listLength', 'of': {'tag': 'self'}}
+
+        def relation(tag, left, right, **extra):
+            return {'tag': tag, 'left': left, 'right': right, **extra}
+
+        def refined(base, predicate):
+            return {'tag': 'refined', 'base': base, 'binder': 'xs', 'predicate': predicate}
+
+        node, tree = application('People.Node'), application('People.Tree')
+        pair, leaf = application('People.Pair2'), application('People.Leaf')
+        parameter = {'tag': 'parameter', 'index': 0}
+        positive = relation('lt', integer(0), length)
+        two = relation('le', integer(2), length)
+        upper = relation('le', length, integer(3))
+        conjunction = relation('and', two, upper)
+        # 期待は節点の数から手で求める。Pair2 と Leaf は同じ成分であり、
+        # Leaf の Option は空にできるので葉は1、items は2、全体は3となる。
+        rows = [
+            ('positive-self', {'Node': [refined(sequence(node), positive)]},
+             'Node', None, None, 'derive.no_finite_base'),
+            ('ordinary-tree', {'Tree': [sequence(tree)]}, 'Tree', 1, 0, None),
+            ('two-leaves', {'Pair2': [refined(sequence(leaf), two)], 'Leaf': [optional(pair)]},
+             'Pair2', 3, 2, None),
+            ('strict-two-leaves', {'Pair2': [refined(sequence(leaf), relation('lt', integer(1), length))],
+                                   'Leaf': [optional(pair)]}, 'Pair2', 3, 2, None),
+            ('compare-ge', {'Pair2': [refined(sequence(leaf), relation('compare', length, integer(2), op='ge', sort='integer'))],
+                            'Leaf': [optional(pair)]}, 'Pair2', 3, 2, None),
+            ('compare-gt', {'Pair2': [refined(sequence(leaf), relation('compare', length, integer(1), op='gt', sort='integer'))],
+                            'Leaf': [optional(pair)]}, 'Pair2', 3, 2, None),
+            ('equality', {'Pair2': [refined(sequence(leaf), relation('eq', length, integer(2)))],
+                          'Leaf': [optional(pair)]}, 'Pair2', 3, 2, None),
+            ('conjunction', {'Pair2': [refined(sequence(leaf), conjunction)], 'Leaf': [optional(pair)]},
+             'Pair2', 3, 2, None),
+            ('layered', {'Pair2': [refined(refined(sequence(leaf), two), upper)], 'Leaf': [optional(pair)]},
+             'Pair2', 3, 2, None),
+            ('upper-only', {'Tree': [refined(sequence(tree), upper)]}, 'Tree', 1, 0, None),
+            ('strict-upper', {'Tree': [refined(sequence(tree), relation('lt', length, integer(3)))]},
+             'Tree', 1, 0, None),
+            ('reversed-upper', {'Tree': [refined(sequence(tree), relation('compare', integer(3), length, op='gt', sort='integer'))]},
+             'Tree', 1, 0, None),
+            ('upper-parameter', {'Tree': [sequence(application('People.Tree', parameter)), refined(sequence(parameter), upper)]},
+             'Tree', 1, 0, None),
+            ('zero-lower', {'Tree': [refined(sequence(tree), relation('le', integer(0), length))]},
+             'Tree', 1, 0, None),
+            ('negative-lower', {'Tree': [refined(sequence(tree), relation('lt', integer(-2), length))]},
+             'Tree', 1, 0, None),
+            ('optional-inner', {'Node': [optional(refined(sequence(node), positive))]},
+             'Node', 1, 0, None),
+            ('empty-outer', {'Node': [sequence(refined(sequence(node), positive))]},
+             'Node', 1, 0, None),
+            ('positive-outer-empty-inner', {'Node': [refined(sequence(sequence(node)), positive)]},
+             'Node', 1, 0, None),
+            ('positive-both', {'Node': [refined(sequence(refined(sequence(node), positive)), positive)]},
+             'Node', None, None, 'derive.no_finite_base'),
+            ('mutual-positive', {'Pair2': [refined(sequence(leaf), two)], 'Leaf': [pair]},
+             'Pair2', None, None, 'derive.no_finite_base'),
+            ('refined-required', {'Node': [refined(node, {'tag': 'true'})]},
+             'Node', None, None, 'derive.no_finite_base'),
+            ('budget-overflow', {'Pair2': [refined(sequence(leaf), relation('le', integer(9223372036854775807), length))],
+                                 'Leaf': [optional(pair)]},
+             'Pair2', 9223372036854775808, 9223372036854775807, 'derive.generator_budget'),
+        ]
+        for label, fields, target_name, minimum, field_cost, error in rows:
+            with self.subTest(case=label):
+                records = {
+                    'People.' + name: {
+                        'type': 'People.' + name, 'module': 'People', 'typeParams': [],
+                        'fields': [{'name': 'field' + str(i), 'type': ty} for i, ty in enumerate(types)],
+                        'span': {'path': 'People.bnt', 'start': 0, 'end': 1}}
+                    for name, types in fields.items()}
+                if label == 'upper-parameter':
+                    records['People.Tree']['typeParams'] = [{'kind': {'tag': 'value'}}]
+                graph = TypeGraph({'records': records}, derive.invalid)
+                target = records['People.' + target_name]
+                component = graph.scc[target['type']]
+                self.assertIn(component, graph.recursive)
+                self.assertEqual(graph.reachable(target['type']), sorted(records))
+                self.assertEqual(graph.minimum[target['type']], minimum)
+                self.assertEqual(graph.cost(target['fields'][0]['type'], component), field_cost)
+                if error:
+                    with self.assertRaisesRegex(ValueError, error):
+                        graph.validate(target, 'property')
+                else:
+                    graph.validate(target, 'property')
+                if label == 'upper-parameter':
+                    self.assertEqual(graph.cost(target['fields'][1]['type'], component), 0)
+                    self.assertEqual(graph.used[target['type']], {0})
+                    self.assertEqual(graph.shrink_equality[target['type']], {0})
+
+        # 費用を求められない述語を0に落とさず、空の区間も有限基底にしない。
+        # 上の在庫の準備を共有し、式を評価する別の実装は試験へ持ち込まない。
+        for label, predicate, error in [
+            ('relational', relation('le', {'tag': 'argument', 'index': 0}, length),
+             'derive.unsupported_refinement'),
+            ('disjunction', relation('or', positive, upper), 'derive.unsupported_refinement'),
+            ('contradiction', relation('and', two, relation('lt', length, integer(2))),
+             'derive.empty_refinement'),
+            ('negative-upper', relation('lt', length, integer(0)), 'derive.empty_refinement'),
+        ]:
+            with self.subTest(case=label):
+                record = {'type': 'People.Node', 'module': 'People', 'typeParams': [],
+                          'fields': [{'name': 'children', 'type': refined(sequence(node), predicate)}],
+                          'span': {'path': 'People.bnt', 'start': 0, 'end': 1}}
+                unrelated = {**record, 'type': 'People.Plain', 'fields': []}
+                graph = TypeGraph({'records': {'People.Node': record, 'People.Plain': unrelated}}, derive.invalid)
+                self.assertIsNone(graph.minimum['People.Node'])
+                graph.validate(unrelated, 'property')
+                with self.assertRaisesRegex(ValueError, error):
+                    graph.validate(record, 'property')
+
+
 class RecursiveGeneration(Project, unittest.TestCase):
     # 作成時の関門: 実生成コードをCLIで動かし、総節点数・有限基底・乱数の
     # 再現と型引数の契約を検査する。予算の複製、作成時の無限再帰、phantom
@@ -1522,6 +2279,40 @@ class RecursiveGeneration(Project, unittest.TestCase):
         self.assertIsNone(self.manager.apply(manifest, checksum))
         second, _ = self.preview('second')
         self.assertEqual((second.parent / 'changes.diff').read_bytes(), b'')
+
+    def test_refined_list_minimum_reserves_recursive_children_at_zero_size(self):
+        # TypeGraph.cost の正の下限は、同じ成分の子の最小費用を予約する。
+        self.configure('''import Benitoite.Unofficial.Test.Property as P
+import Benitoite.Unofficial.IO.Random
+public record Pair2[T]
+  children: List[Leaf[T]]{xs | 2 <= List.length(xs) and List.length(xs) <= 3}
+end record
+public record Leaf[T]
+  value: T
+  next: Option[Pair2[T]]
+end record
+function nodes(tree: Pair2[Integer]) -> Integer
+  return 1 + List.fold(xs: Pair2.children(tree), initial: 0, f: lambda(acc, value)
+    return acc + 1 + match Leaf.next(value) with
+      case Option.None -> 0
+      case Option.Some(child) -> nodes(child)
+    end match
+  end lambda)
+end function
+@test
+function refinedRecursiveMinimum() -> Unit uses Assert.Check
+  bind run <- P.Gen.run(genPair2(element: P.constant(11)))
+  bind zero <- Pair.first(run(generator: Random.fromSeed(17), size: 0))
+  Assert.equal(actual: List.length(Pair2.children(zero)), expected: 2)
+  Assert.equal(actual: nodes(zero), expected: 3)
+  bind config <- P.Config(seed: 17, trials: 15, size: 3, maxShrinks: 0, maxShrinkWork: 100)
+  bind result <- P.check(config: config, gen: genPair2(element: P.constant(11)), shrinker: shrinkPair2(element: P.shrinkInteger()), property: lambda(value)
+    return if nodes(value) <= 6 and 2 <= List.length(Pair2.children(value)) and List.length(Pair2.children(value)) <= 3 then Result.Ok(()) else Result.Error("minimum or budget violated") end if
+  end lambda)
+  Assert.equal(actual: result, expected: Result.Ok(()))
+end function
+''', ['Pair2', 'Leaf'])
+        self.execute()
 
     def test_self_recursion_all_containers_total_budget_and_replay(self):
         self.configure('''import Benitoite.Unofficial.Test.Property as P

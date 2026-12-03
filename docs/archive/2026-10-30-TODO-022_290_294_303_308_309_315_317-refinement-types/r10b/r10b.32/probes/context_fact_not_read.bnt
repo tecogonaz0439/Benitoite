@@ -1,0 +1,12 @@
+function f(xs: List[Integer]) -> Unit
+  if 0 < List.length(xs) then
+    match xs with
+      case [x, ..rest] -> ()
+    end match
+  else
+    ()
+  end if
+end function
+function main() -> Unit
+  ()
+end function

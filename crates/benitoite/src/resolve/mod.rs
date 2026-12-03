@@ -1,5 +1,5 @@
-//! 名前解決（設計書 02-04）。AST を変更せず、表を出力する（02-01「段と段の間のデータ」）。
-//! プログラム全体を一つの単位として解決する（02-01「段と段の間のデータ」）。
+//! 名前解決（設計書 02-04）。AST を変更せず、表を出力する（02-01「Data between stages」）。
+//! プログラム全体を一つの単位として解決する（02-01「Data between stages」）。
 
 use std::collections::BTreeMap;
 
@@ -8,7 +8,7 @@ use crate::builtins::BuiltinId;
 use crate::diag::Diagnostic;
 use crate::types::builtin::{BuiltinEffectId, BuiltinTypeId};
 
-/// 束縛の種類（02-04「束縛と表」の束縛の種類の表）。
+/// 束縛の種類（02-04「Bindings and tables」の束縛の種類の表）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum BindingKind {
     /// トップレベルの関数（外部の関数の宣言を含む）
@@ -38,6 +38,11 @@ pub enum BindingKind {
     Ctor {
         data: BindingId,
         tag: u32,
+    },
+    /// データの構成子ごとに生成する判定の関数。`constructor` は判定する構成子の束縛。
+    /// 利用者の data の宣言から作り、名前は data の名前で修飾して引く（`Shape.isCircle`）。
+    Tester {
+        constructor: BindingId,
     },
     Trait,
     /// 型クラスのメソッド。`index` は宣言の順の位置
@@ -69,11 +74,20 @@ pub enum BindingKind {
         owner: NodeId,
         index: u32,
     },
+    /// 範囲パラメータ。`owner` はそれを並べた宣言のノード番号、`index` はその宣言の
+    /// 範囲パラメータ（`range R: path`）の並びの中の位置。型パラメータとは別の束縛の
+    /// 種類とし、範囲の位置でだけ引く（設計書 02-04「Resolving scope arguments」）。
+    RangeParam {
+        owner: NodeId,
+        index: u32,
+    },
     /// 局所の束縛
     Local(LocalKind),
+    /// 篩 `{x | p}` の束縛名。その篩の述語の中だけで見える値の名前
+    RefinementBinder,
 }
 
-/// 局所の束縛の種類。シャドーイングの規則（01-03「シャドーイング」）と診断の文言に使う。
+/// 局所の束縛の種類。シャドーイングの規則（01-03「Shadowing」）と診断の文言に使う。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum LocalKind {
     /// 関数・メソッド・操作の引数
@@ -94,11 +108,12 @@ pub enum LocalKind {
 pub enum DeclSite {
     /// AST のノード（設計書 02-03「AST」）
     Node(NodeId),
-    /// 組み込みの表の項目（組み込みの型、`State`・`IO.All`、prelude のモジュール、`Benitoite`）
+    /// ソースのノードを持たない束縛（組み込みの表の項目（組み込みの型、`State`・`IO.All`、
+    /// prelude のモジュール、`Benitoite`）と、data の宣言から生成する構成子の判定の関数）
     Table,
 }
 
-/// 束縛の表の項目（02-04「束縛と表」）。
+/// 束縛の表の項目（02-04「Bindings and tables」）。
 #[derive(Clone, PartialEq, Debug)]
 pub struct Binding {
     pub kind: BindingKind,
@@ -119,10 +134,10 @@ pub struct Binding {
     pub deprecated: Option<String>,
 }
 
-/// 名前解決の出力（02-04「束縛と表」）。
+/// 名前解決の出力（02-04「Bindings and tables」）。
 #[derive(Debug, Default)]
 pub struct ResolveOutput {
-    /// 通常の型・値ではない局所宣言と直接操作（02-05「出力」）。
+    /// 通常の型・値ではない局所宣言と直接操作（02-05「Output」）。
     pub builder_decls: BindingMap<builders::BuilderDecl>,
     pub builder_binds: NodeMap<BindingId>,
     pub builder_calls: NodeMap<builders::BuilderCall>,
@@ -130,8 +145,8 @@ pub struct ResolveOutput {
     pub bindings: BindingMap<Binding>,
     /// 参照の表: 名前を使う箇所のノード番号 → 束縛の番号。解決できなかった名前は載せない
     pub refs: NodeMap<BindingId>,
-    /// 名前の種類を確認し正規化した閉じた範囲。非 Top の注釈だけを載せる。
-    pub scopes: NodeMap<crate::types::scope::Range>,
+    /// 名前の種類を確認し正規化した範囲の式。起点は保持し、非 Top の注釈だけを載せる。
+    pub scopes: NodeMap<crate::types::scope::expr::RangeExpr>,
     /// 宣言したノードのノード番号 → 束縛の番号
     pub decls: NodeMap<BindingId>,
     /// 公開の表: モジュール → そのモジュールのトップレベルの名前 → 束縛の番号。
@@ -143,16 +158,16 @@ pub struct ResolveOutput {
     /// 標準ライブラリの名前の索引: `Benitoite` から始まる完全な名前（`"Benitoite.Option.Some"`、
     /// `"Benitoite.Map.fromList"`、`"Benitoite.IO.Console.Write"`）→ 束縛の番号。読んだ標準ライブラリの
     /// モジュールの公開した名前と、その中の構成子・フィールド・メソッド・操作を載せる。処理系が組み込みの
-    /// 型・関数・エフェクトを綴りでなく名前空間の名前で照合するために使う（02-04「標準ライブラリのソースの持ち方」）
+    /// 型・関数・エフェクトを綴りでなく名前空間の名前で照合するために使う（02-04「Storing standard library source」）
     pub stdlib_names: BTreeMap<String, BindingId>,
-    /// 組み込みのエフェクトの操作の束縛 → 組み込みの関数の表の項目（設計書 02-04「束縛と表」）。
+    /// 組み込みのエフェクトの操作の束縛 → 組み込みの関数の表の項目（設計書 02-04「Bindings and tables」）。
     /// 利用者のエフェクトの操作は載せない
     pub builtin_ops: BindingMap<BuiltinId>,
-    /// 外部の関数の束縛 → 属性と照合の結果（設計書 03-10「照合」）。
+    /// 外部の関数の束縛 → 属性と照合の結果（設計書 03-10「Matching」）。
     /// 名前解決が属性を入れ、外部の関数の照合が spec を埋める。
     pub externals: BindingMap<crate::external::ExternalDecl>,
     /// プログラムの入口: 実行を始めるモジュールのトップレベルの関数 `main`。なければ `None`
-    /// （02-04「宣言の検査」の `main` の位置）
+    /// （02-04「Declaration checks」の `main` の位置）
     pub main: Option<BindingId>,
     /// 誤りと警告（`@deprecated` の参照）
     pub diagnostics: Vec<Diagnostic>,
@@ -162,7 +177,7 @@ use crate::base::{IdGen, SourceTable};
 use crate::modules::{ModuleKind, ModuleTable};
 use crate::syntax::ast::Module;
 
-/// 二つのモジュールが同じパッケージに属するか（02-04「名前の引き方」）。
+/// 二つのモジュールが同じパッケージに属するか（02-04「Name lookup」）。
 /// 根、標準、依存の範囲を区別し、設定ファイルと存在しない ID は同じパッケージとみなさない。
 pub fn same_package(modules: &ModuleTable, a: ModuleId, b: ModuleId) -> bool {
     let (Some(a), Some(b)) = (modules.get(a), modules.get(b)) else {
@@ -183,12 +198,12 @@ pub fn same_package(modules: &ModuleTable, a: ModuleId, b: ModuleId) -> bool {
     }
 }
 
-/// プログラム全体の名前を解決する（02-04「解決の手順」の手順 1〜6）。`asts` の添字はモジュールの ID の値。
+/// プログラム全体の名前を解決する（02-04「Resolution procedure」の手順 1〜6）。`asts` の添字はモジュールの ID の値。
 /// 束縛の番号は `ids` から、トップレベルの宣言にはモジュールの ID の順に、各モジュールの中では宣言の順に振る。
 /// 組み込みの型とエフェクトの束縛は、組み込みの表（`types::builtin`）から作る。
 /// `sources` は読み込みの段のソースの表（`LoadOutput::sources`）。修正案の位置（行の先頭、行末の改行）を
 /// 字句の span から求めるために、ソースの本文を読む。
-/// 誤りがあっても出力を返す。呼び出し側は、診断に誤りが一つでもあれば型検査に進まない（02-01「誤りが見つかったときの段の進め方」）。
+/// 誤りがあっても出力を返す。呼び出し側は、診断に誤りが一つでもあれば型検査に進まない（02-01「Stage progression when errors are found」）。
 pub fn resolve(
     modules: &ModuleTable,
     asts: &[Module],
@@ -203,7 +218,7 @@ pub fn resolve(
 }
 
 // 宣言を読む道具も通常の名前解決と同じ import・可視性・循環の検査を使う
-// （設計書 02-01「宣言だけの収集」）。本体の参照と定数の依存は辿らない。
+// （設計書 02-01「Declaration-only collection」）。本体の参照と定数の依存は辿らない。
 pub(crate) fn resolve_declarations(
     modules: &ModuleTable,
     asts: &[Module],
@@ -233,10 +248,53 @@ impl ResolveOutput {
     pub fn binding_of_ref(&self, node: NodeId) -> Option<&Binding> {
         self.bindings.get(*self.refs.get(node)?)
     }
+    /// 宣言 `owner`（関数・操作などのノード）の範囲パラメータの名前を、宣言の順に並べる。
+    ///
+    /// 範囲変数の番号は宣言ごとに振るので、型を表示する本体の宣言から名前を引く。診断と
+    /// 実行時の値 `CheckError.expected` が同じ名前の表で型を表示するために共有する
+    /// （設計書 03-06「Refinement」）。
+    pub fn range_param_names(&self, owner: NodeId) -> Vec<String> {
+        let mut names = self
+            .bindings
+            .iter()
+            .filter_map(|(_, binding)| match binding.kind {
+                BindingKind::RangeParam {
+                    owner: declared,
+                    index,
+                } if declared == owner => Some((index, binding.name.clone())),
+                BindingKind::Fn
+                | BindingKind::BuiltinFn(_)
+                | BindingKind::ImplFn { .. }
+                | BindingKind::Const
+                | BindingKind::Data
+                | BindingKind::BuiltinType(_)
+                | BindingKind::Alias
+                | BindingKind::ExternalType
+                | BindingKind::Record
+                | BindingKind::Field { .. }
+                | BindingKind::Ctor { .. }
+                | BindingKind::Tester { .. }
+                | BindingKind::Trait
+                | BindingKind::Method { .. }
+                | BindingKind::Effect
+                | BindingKind::BuiltinEffect(_)
+                | BindingKind::Op { .. }
+                | BindingKind::Module(_)
+                | BindingKind::NamespaceRoot
+                | BindingKind::TypeParam { .. }
+                | BindingKind::EffectVar { .. }
+                | BindingKind::RangeParam { .. }
+                | BindingKind::Local(_)
+                | BindingKind::RefinementBinder => None,
+            })
+            .collect::<Vec<_>>();
+        names.sort_by_key(|(index, _)| *index);
+        names.into_iter().map(|(_, name)| name).collect()
+    }
 }
 
 // 段階を一つの値で渡し、公開の印の組み合わせを取り違えない
-// （設計書 02-04「束縛と表」）。
+// （設計書 02-04「Bindings and tables」）。
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 enum Level {
     Private,
@@ -272,3 +330,4 @@ pub(crate) mod test_support;
 mod tests;
 
 mod scope;
+pub(crate) use scope::effect_arguments_diagnostic;

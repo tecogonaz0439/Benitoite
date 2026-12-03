@@ -1,0 +1,23 @@
+function f(p: Integer{v | 0 < v}) -> List[Integer]
+  bind n0 <- p
+  bind n1 <- n0
+  bind n2 <- n1
+  bind n3 <- n2
+  bind n4 <- n3
+  bind n5 <- n4
+  bind n6 <- n5
+  bind n7 <- n6
+  bind n8 <- n7
+  bind n9 <- n8
+  bind n10 <- n9
+  bind n11 <- n10
+  bind n12 <- n11
+  bind n13 <- n12
+  bind n14 <- n13
+  bind n15 <- n14
+  bind n16 <- n15
+  return [n16]
+end function
+function main() -> Unit
+  ()
+end function

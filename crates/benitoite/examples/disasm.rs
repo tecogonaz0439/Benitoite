@@ -53,7 +53,7 @@ fn main() -> ExitCode {
             return ExitCode::from(3);
         }
     };
-    let compiled = match compile(&core, checked.sources) {
+    let compiled = match compile(&core, checked.sources, &program.types.narrowed) {
         Ok(compiled) => compiled,
         Err(CompileError::Limit(diagnostics)) => {
             eprintln!("{}: {diagnostics:?}", text::COMPILE_ERROR);

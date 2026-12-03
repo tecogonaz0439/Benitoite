@@ -6,7 +6,7 @@
     clippy::arithmetic_side_effects
 )]
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
-//! 言語仕様と付録の例を、初回リリース版の構文解析器と名前解決で確かめる（設計書 07-03「言語仕様の例の検査」）。
+//! 言語仕様と付録の例を、初回リリース版の構文解析器と名前解決で確かめる（設計書 07-03「Checking specification examples」）。
 
 mod doc_examples;
 
@@ -33,7 +33,7 @@ const EXPECTED_FAILURES: &[(&str, &str)] = &[
     ("01-01-lexical.md", "..  &"),
     (
         "01-02-syntax.md",
-        "function(action: (function() -> Unit uses Console.Write), count: Integer) -> Unit // 関数型の例",
+        "function(action: (function() -> Unit uses Console.Write), count: Integer) -> Unit // Example of a function type",
     ),
     (
         "01-03-names-modules.md",
@@ -41,11 +41,11 @@ const EXPECTED_FAILURES: &[(&str, &str)] = &[
     ),
     (
         "01-06-type-system.md",
-        "function map[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E) -> List[U] uses E   // 本体は省略",
+        "function map[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E) -> List[U] uses E   // body omitted",
     ),
     (
         "01-06-type-system.md",
-        "function runAll(actions: List[function() -> Unit uses Console.Write]) -> Unit uses Console.Write   // 本体は省略",
+        "function runAll(actions: List[function() -> Unit uses Console.Write]) -> Unit uses Console.Write   // body omitted",
     ),
 ];
 
@@ -291,7 +291,7 @@ fn is_source_block(source: &str) -> bool {
 }
 
 // 仕様の import は正式な名前で書かれている。現在の取り込み名へ直して名前解決まで進める
-// （設計書 07-03「言語仕様の例の検査」）。
+// （設計書 07-03「Checking specification examples」）。
 fn rewrite_unofficial_imports(source: &str) -> String {
     source
         .lines()
@@ -442,7 +442,8 @@ fn check_local_bindings(
             let path = block
                 .fields
                 .iter()
-                .find(|field| field.name.text == "path")?;
+                .find(|field| field.name.text == "path")
+                .expect("構文検査を通った dependency に path がない");
             Some((block.name.text.as_str(), path.value.value.as_str()))
         })
         .collect();
@@ -452,7 +453,7 @@ fn check_local_bindings(
             // 外部のファイルだけを補い、依存の解決も本物の読み込みと名前解決を通す。
             (
                 format!("{path}/package.bnt"),
-                format!("language \"0.0.13\"\npackage {alias}\nend package\n").into_bytes(),
+                format!("language \"0.0.14\"\npackage {alias}\nend package\n").into_bytes(),
             )
         })
         .collect();
@@ -499,15 +500,17 @@ fn check_local_bindings(
             .iter()
             .map(|(path, bytes)| (path.as_str(), bytes.as_slice())),
     );
-    let checked = pipeline::check_files(
-        &files,
-        CheckOptions {
-            require_main: false,
-            deny_warnings: false,
-        },
-    );
+    let options = CheckOptions {
+        require_main: false,
+        deny_warnings: false,
+    };
+    let checked = if dependencies.is_empty() {
+        pipeline::check_files(&files, options)
+    } else {
+        pipeline::check_files_in_project(&files, options)
+    };
     // 読み込みには字句・構文の検査も含まれる。これらの誤りとモジュールの探索の
-    // 誤りがあると名前解決を走らせないため、束縛の検査が済んだと数えない（設計書 02-01「検査と実行の経路」）。
+    // 誤りがあると名前解決を走らせないため、束縛の検査が済んだと数えない（設計書 02-01「Checking and execution paths」）。
     let loading_errors: Vec<_> = checked
         .diagnostics
         .iter()
@@ -530,6 +533,7 @@ fn check_local_bindings(
                                 | DiagCode::E0920
                                 | DiagCode::E0921
                                 | DiagCode::E0922
+                                | DiagCode::E0932
                         )
                 })
         })
@@ -537,6 +541,18 @@ fn check_local_bindings(
         .collect();
     if !loading_errors.is_empty() {
         return Err(loading_errors);
+    }
+    if !dependencies.is_empty() {
+        // 本体の型の診断は束縛検査の対象外なので、依存を含む読取りはソース表で確かめる。
+        for (path, _) in &fixtures {
+            assert!(
+                checked
+                    .sources
+                    .iter()
+                    .any(|(_, source)| Path::new(source.name()) == Path::new(path)),
+                "モジュールの検査用入力を読んでいない: {path}"
+            );
+        }
     }
     Ok(checked
         .diagnostics
@@ -640,7 +656,7 @@ fn read_file_blocks(path: &Path) -> Vec<TextBlock> {
 }
 
 // 設計書の例と処理系のずれは、段ごとのテストでは検出できない。この境界で全例を読む
-// （test-audit「作成時の関門」、設計書 07-03「言語仕様の例の検査」）。
+// （test-audit「作成時の関門」、設計書 07-03「Checking specification examples」）。
 #[test]
 fn spec_and_appendix_examples_are_readable() {
     let mut spec_blocks = Vec::new();
@@ -681,7 +697,7 @@ fn spec_and_appendix_examples_are_readable() {
 
 // 文書の数の例をそのまま実行し、型と診断・結果が説明とずれる退行を検出する。
 // 構文と束縛だけの検査ではこのずれを捕まえられないため、文書の例の境界で
-// 共通の実行器を使う（設計書 01-04「Integer」「Float」、07-03「言語仕様の例の検査」）。
+// 共通の実行器を使う（設計書 01-04「Integer」「Float」、07-03「Checking specification examples」）。
 #[test]
 fn numeric_spec_examples_behave_as_written() {
     let (count, failures) = doc_examples::check_documents(
@@ -705,10 +721,10 @@ fn broken_syntax_example_is_counted_as_unreadable() {
     let block = blocks
         .into_iter()
         .find(|block| {
-            block.heading.as_deref() == Some("### 例")
+            block.heading.as_deref() == Some("### Example")
                 && first_nonempty_line(&block.source) == "data Shape"
         })
-        .expect("01-02 の「例」にある Shape プログラムが必要");
+        .expect("01-02「Example」にある Shape プログラムが必要");
     assert!(matches!(
         classify_example(&block),
         ExampleResult::Read(InputShape::Program)
@@ -735,7 +751,7 @@ fn local_binding_violations_are_counted_and_fragment_shadow_is_allowed() {
         // 仮の名前への診断を無視しても、後の束縛違反を見逃さないことを確かめる。
         ("bind x <- missing\nbind x <- 2", Some("E0334")),
         // 読み替えを誤ると、読み込みで止まり E0334 が出ない。この層で名前解決まで
-        // 進めることを確かめる（設計書 07-03「言語仕様の例の検査」）。
+        // 進めることを確かめる（設計書 07-03「Checking specification examples」）。
         (
             "import Benitoite.IO.Console// comment\nfunction example() -> Unit\nbind x <- 1\nbind x <- 2\nend function",
             Some("E0334"),

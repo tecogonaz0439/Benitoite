@@ -1,0 +1,12 @@
+function f(n: Integer{v | 0 < v}) -> Unit
+  bind xs <- [n, 0]
+  ()
+end function
+function h(r: Result[Integer{v | 0 < v}, String]) -> Result[Unit, String]
+  bind n: Integer{v | 0 < v} <- try r or return
+  bind xs <- [n, 0]
+  return Result.Ok(())
+end function
+function main() -> Unit
+  ()
+end function

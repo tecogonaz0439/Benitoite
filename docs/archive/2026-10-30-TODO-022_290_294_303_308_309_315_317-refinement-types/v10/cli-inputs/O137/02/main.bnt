@@ -1,0 +1,7 @@
+function subOne(x: Integer) -> Unit
+  bind y: Integer{v | x < v} <- x - 1
+  ()
+end function
+function main() -> Unit
+  ()
+end function

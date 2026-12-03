@@ -1,4 +1,4 @@
-//! 初回リリース版の CLI のゴールデンテスト（設計書 07-03「ゴールデンテストの形式（初回リリース版）」）。
+//! 初回リリース版の CLI のゴールデンテスト（設計書 07-03「Golden test format (first release)」）。
 //! 報告の分離のため、スクリプトが `{` で始まる行を標準エラー出力へ書くケースと、
 //! 改行で終えずに標準エラー出力へ書いてから止まるケースは置かない。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
@@ -24,18 +24,21 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use benitoite::cli::{self, CliEnv, Command, DevPanic};
+use benitoite::modules::RealFs;
 use benitoite::pipeline::{self, CheckOptions};
 use benitoite::runtime::heap::HeapConfig;
 use benitoite::runtime::run::{self, NoInterrupt, OutputTarget, StdinSource};
 use benitoite::vm::{ExecMode, VmConfig};
 use differential::Comparison;
 
-const GOLDEN_ROOTS: &[&str] = &["testdata"];
+// 全比較の入力は採否の承認後に登録する。局所の入力も通常と同じゴールデンの入口で検査する
+// （設計書 07-03「Golden test format (first release)」）。
+const GOLDEN_ROOTS: &[&str] = &["testdata", "tests/fixtures/binding-relations"];
 const BENCH_DIRS: &[&str] = &["../../tools/bench/programs"];
 // 時計・乱数を使うケースは名前をここへ加える。CLI のオプションには独自の印を混ぜない。
 const NONDETERMINISTIC_CASES: &[&str] = &["testdata/io/l40-clock-sleep.bnt"];
 // 参照インタプリタの runtime_view は None なので、これを要るケースだけ差分比較から除く。
-// CLI の二方式・コア IR・フォーマッタの検査は残す（設計書 02-06「参照インタプリタの範囲」）。
+// CLI の二方式・コア IR・フォーマッタの検査は残す（設計書 02-06「Scope of the reference interpreter」）。
 const RUNTIME_VIEW_CASES: &[&str] = &["testdata/io/l40-process-attached.bnt"];
 // 参照インタプリタは組み込みの呼び出しごとに引数と結果のリストの全体を変換する。
 // List.map・filter・fold の実装は要素ごとに get・append を呼ぶので、コードからは
@@ -43,11 +46,11 @@ const RUNTIME_VIEW_CASES: &[&str] = &["testdata/io/l40-process-attached.bnt"];
 // 2026-10-12 の測定では、要る根だけを読み、回収を予算に従わせても、5 万要素の差分比較が
 // 300 秒の上限に達して終わらなかった。参照インタプリタは簡単さを優先し、このケースの値は
 // VM 側のゴールデンの期待値で確かめる。回収の強制の構成を除き、CLI の二方式とコア IR の
-// 検査も残す（設計書 07-03「差分テスト」）。
+// 検査も残す（設計書 07-03「Differential testing」）。
 const EXPENSIVE_REFERENCE_CASES: &[&str] = &["testdata/eval/list_hof_long.bnt"];
 // 回収の強制（機能 `gc-stress`）は安全点ごとに生きている構造の全体を辿るので、長さに比例した
 // 生きているリストを持つケースは二次の時間になり終わらない。回収の強制のビルドでだけ除き、
-// 除いた名前を最後に示す（07-03「ヒープとランタイムの確かめ方（初回リリース版）」）。
+// 除いた名前を最後に示す（07-03「Verifying the heap and runtime (first release)」）。
 const STRESS_EXCLUDED_CASES: &[&str] = &["testdata/eval/list_hof_long.bnt"];
 const FILTER_ENV: &str = "BENITOITE_GOLDEN_FILTER";
 const BLESS_ENV: &str = "BENITOITE_BLESS";
@@ -416,7 +419,7 @@ fn load_case(path: PathBuf, bless: bool) -> TestResult<TestCase> {
         return Err(".options with --diagnostics cannot have .diag.json".into());
     }
     // 書き直しでは実際の終了状態を保存するので、初回の `.exit` を省いてよい。
-    // 通常は必須である（設計書 07-03「ゴールデンテストの形式（初回リリース版）」）。
+    // 通常は必須である（設計書 07-03「Golden test format (first release)」）。
     let exit_code = match optional(&sidecar(&stem, "exit"))? {
         None if bless => 0,
         None => return Err("missing .exit".into()),
@@ -504,6 +507,7 @@ fn execute(
                 heap: HeapConfig::default(),
                 dev_panic: DevPanic::None,
                 dev_alloc_stats: false,
+                dev_proof_attempts: false,
             },
         ),
         Err(detail) => {
@@ -564,7 +568,7 @@ fn run_case(
     }
     // `test` の方式は fmt と同じく頭で分け、フォーマッタの性質の確かめ（対象は `check`・`run`）に数えない。
     if case.mode != "test" {
-        // `check`・`run` のすべてのテストで、フォーマッタの性質を確かめる（設計書 07-03「ゴールデンテストの形式（初回リリース版）」）。コマンドラインが
+        // `check`・`run` のすべてのテストで、フォーマッタの性質を確かめる（設計書 07-03「Golden test format (first release)」）。コマンドラインが
         // 使い方の誤りになるテストは `--deny-warnings` を決められないので除き、除いた数に含める。
         {
             let property = match command(case, false)
@@ -645,22 +649,43 @@ fn run_case(
     // 書き直しでは仮の終了状態によって、コア IR の検査と制限の除外を誤って選ばない。
     let expected = if bless { &actuals[0] } else { &case.expected };
     if case.mode == "run"
-        && let Ok(Command::Run { options, .. }) = command(case, false)
+        && let Ok(Command::Run {
+            options, script, ..
+        }) = command(case, false)
     {
         let result = with_directory(case, index, summary, |directory| {
-            let checked = match pipeline::check_path(
-                &case.path,
+            // 同じ入口を検査と参照実行に使い、補った main.bnt を単体として指定し直さない
+            // （設計書 07-03「Differential testing」）。
+            let entry = match pipeline::entry_spec(&script) {
+                Ok(entry) => entry,
+                // 不正な指定は終了状態と診断を CLI の期待値と照合済みである。
+                Err(_) if expected.exit_code == 2 => return Ok(None),
+                Err(error) => return Err(format!("entry error: {error:?}")),
+            };
+            let checked = pipeline::check(
+                &entry,
+                &RealFs,
                 CheckOptions {
                     require_main: true,
                     deny_warnings: options.deny_warnings,
                 },
-            ) {
-                Ok(checked) => checked,
-                // 実行を始めるファイルの指定に誤りがあるケースも CLI の期待値で確かめる。
-                Err(_) => return Ok(None),
-            };
+            );
             let Some(program) = checked.program else {
-                return Ok(None);
+                // 検査による拒否なら比較する実行がない。内部エラーや実行できるはずの
+                // 入力の消失は、期待した拒否に数えない（設計書 07-03「Differential testing」）。
+                if expected.exit_code == 2
+                    && checked.error_count() > 0
+                    && checked
+                        .diagnostics
+                        .iter()
+                        .all(|d| d.kind != benitoite::diag::ReportKind::Internal)
+                {
+                    return Ok(None);
+                }
+                return Err(format!(
+                    "run comparison has no program: {:?}",
+                    checked.diagnostics
+                ));
             };
             let reason = if case.stdin.is_some() {
                 Some("stdin")
@@ -682,8 +707,6 @@ fn run_case(
                     Comparison::Excluded(reason.into()),
                 )));
             }
-            let entry =
-                pipeline::entry_spec(&case.path).map_err(|e| format!("entry error: {e:?}"))?;
             let reference_directory = directory.clone();
             let files = sidecar(&case.stem, "files");
             let prepare_reference = Box::new(move || reset_directory(&reference_directory, &files));
@@ -722,10 +745,10 @@ fn run_case(
     // 関門: CLI の check が成功した入力も脱糖後に型が付く契約を守る。従来は run だけを
     // 検査したため、実行を要しない言語機能の脱糖の誤りを見逃した。
     if expected.exit_code == 0
-        && let Ok(Command::Check { options, .. }) = command(case, false)
+        && let Ok(Command::Check { options, script }) = command(case, false)
     {
         let checked = pipeline::check_path(
-            &case.path,
+            &script,
             CheckOptions {
                 require_main: true,
                 deny_warnings: options.deny_warnings,

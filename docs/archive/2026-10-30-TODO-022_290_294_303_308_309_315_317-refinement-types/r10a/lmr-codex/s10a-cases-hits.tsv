@@ -1,0 +1,1114 @@
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:51:  cases t with
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:59:  · cases h
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:131:  q.methods.all fun m => match cd.methods m, id.methods m with
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:145:  match CheckInfer.inferDict q C Γ path d with
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:160:      match id.supers s with
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:167:  Check.require path "implementation declaration or body is invalid" (match q.D.classes id.cls with
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:183:  cases hb : id.methods m with
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:205:  cases hm : cd.methods m with
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:207:    cases hb : id.methods m with
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:213:    cases hb : id.methods m with
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:225:  cases hb : id.methods m with
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:243:    · cases hu : id.supers s with
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:252:    cases hu : id.supers s with
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:265:  cases hcd : q.D.classes id.cls with
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:56:  · intro c cd h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:57:  · intro c cd h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:58:  · intro i d h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:59:  · intro f d h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:60:  · intro f d h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:61:  · intro f d h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:65:    · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:68:      · cases hm; exact ⟨by trivial, by trivial, effect_support, by exact ⟨trivial, trivial, effect_support⟩⟩
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:69:      · cases hm
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:71:      · cases hc; cases hm
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:72:      · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:73:  · intro f d h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:74:  · intro C a p h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:75:  · intro b signature C ts h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:76:  · intro f r h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:77:  · intro o t b ts h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:105:    · cases h; trivial
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:106:    · cases h
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:110:    · cases h; trivial
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:111:    · cases h
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:118:    · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:123:      · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:127:      · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:132:    · cases h
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:139:    (match checkDef input [] {definition with names := ["value", "value"], params := [.base .unit, .base .unit]} with
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:146:    (match checkImpl {input with methodParamNames := fun _ _ => ["other"]} "implementation" [] implementation with
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:161:    (match checkDef input [] {definition with proofSteps := some 0} with
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:218:  · intro c cd h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:225:      · cases h; trivial
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:226:      · cases h
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:234:        · cases hd'; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:236:        · cases hd'
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:237:      · cases h
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:238:    · intro b sg h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:239:    · intro o d h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:244:      · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:247:        · cases hm
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:249:        · cases hm
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:251:        · cases hc; cases hm
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:252:        · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:253:    · intro f d h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:264:  · cases h; exact ⟨definition_support.signature, by trivial⟩
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:265:  · cases h
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:273:  · cases h
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:278:      · cases hm; trivial
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:279:      · cases hm
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:283:      · cases hu; trivial
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:284:      · cases hu
+formal/Benitoite/Release/Refinement/Surface/CheckDeclarationExamples.lean:285:  · cases h
+formal/Benitoite/Release/Refinement/Surface/CheckEntrypointsSound.lean:15:  have ht := checkExprAt_sound hq (by intro i k h; cases i <;> cases h) hΓ hR hs ha he hg hc
+formal/Benitoite/Release/Refinement/Surface/CheckEntrypointsSound.lean:26:  have ht := checkBlockAt_sound hq (by intro i k h; cases i <;> cases h) hΓ hR hs ha he hg hc
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:100:    · intro c cd h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:101:    · intro c cd h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:106:      · cases h; trivial
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:107:      · cases h
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:115:        · cases hd'; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:117:        · cases hd'
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:118:      · cases h
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:122:      · cases h; exact ⟨trivial, trivial, empty_effect_support _, trivial, empty_effect_support _⟩
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:123:      · cases h
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:124:    · intro o d h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:128:      · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:131:        · cases hm; exact ⟨trivial, trivial, empty_effect_support _, trivial, empty_effect_support _⟩
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:132:        · cases hm
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:133:      · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:134:    · intro f d h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:135:  · intro C a p h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:139:    · cases hb; trivial
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:140:    · cases hb
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:142:  · intro o t b ts h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:150:    · cases h
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:156:    · cases h
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:157:  effects := by intro n os h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:158:  operations := by intro n od h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:159:  dataNames := by intro n info h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:160:  ctorNames := by intro n cd h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:167:  · cases hi
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:171:    · cases hm
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:172:  · cases hi
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:176:  · intro e he; cases he
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:201:    · cases hb; exact body_support r
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:202:    · cases hb
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:203:  · intro s u hu; cases hu
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:215:  supers := by intro s u hu; cases hu
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:222:  · cases hd; exact definition_support r
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:223:  · cases hd
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:230:  · cases hi; exact implementation_support r
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:231:  · cases hi
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:238:  · cases hi; exact implementation_names_complete r
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:239:  · cases hi
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:300:  cases hh
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:329:    (by intro c cd hc; cases hc)
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:369:      (input_sound _) (by intro i kind h; cases i <;> cases h) (CtxSupport.empty _) trivial
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:379:      (input_sound _) (by intro i kind h; cases i <;> cases h) (CtxSupport.empty _) trivial
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:390:      (input_sound _) (by intro i kind h; cases i <;> cases h) (CtxSupport.empty _) trivial
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:401:      (input_sound _) (by intro i kind h; cases i <;> cases h)
+formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:412:      (input_sound _) (by intro i kind h; cases i <;> cases h) (CtxSupport.empty _) trivial trivial
+formal/Benitoite/Release/Refinement/Surface/CheckExprCallSound.lean:29:    · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckExprCallSound.lean:30:  · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckExprCallSound.lean:49:  · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckExprCallSound.lean:69:      cases hhead.1 with
+formal/Benitoite/Release/Refinement/Surface/CheckExprCallSound.lean:78:    · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckExprCallSound.lean:79:  · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckExprCallSound.lean:105:    · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckExprCallSound.lean:106:  · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckExprCallSound.lean:131:    · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckExprCallSound.lean:132:  · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckExprCallSound.lean:156:    · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckExprCallSound.lean:157:  · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckExprCallSound.lean:177:  · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckExprCallSound.lean:199:    · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckExprCallSound.lean:200:  · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckExprCallSound.lean:219:  · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:126:    (match Check.checkExpr input [] [] [] none .other [] resumeOther with
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:150:  · intro c cd h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:151:  · intro c cd h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:152:  · intro i d h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:153:  · intro f d h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:154:  · intro b s h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:155:  · intro o d h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:156:  · intro c cd m ms h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:157:  · intro f d h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:158:  · intro C a p h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:159:  · intro b s C ts h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:160:  · intro b rs h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:161:  · intro o t b ts h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:186:    (match CheckDeclarations.checkDef proofInput [] (proofDefinition 1) with
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:188:    (match CheckDeclarations.checkDef proofInput [] (proofDefinition 0) with
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:222:  match CheckInfer.inferBlock malformedInput ⟨malformedInput.logicCertificates⟩
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:229:    (match Check.checkBlock {proofInput with proofSteps := 1} [] [] [] none .other [] nestedRefinement with
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:231:    (match Check.checkBlock malformedInput [] [] [] none .other [] nestedRefinement with
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:233:    (match Check.checkBlock { proofInput with
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:258:    (match Check.checkExpr { input with
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:263:    (match Check.checkExpr { input with
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:279:  · cases h : Check.checkBlock {proofInput with proofSteps := 1}
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:358:    (match CheckAccept.checkProgramAccepted (stoppedMaterials.input proofInput) acceptance
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:362:  have hu : (match CheckAccept.checkProgramAccepted (stoppedMaterials.input proofInput) acceptance
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:367:  cases h : CheckAccept.checkProgramAccepted (stoppedMaterials.input proofInput) acceptance
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:371:    cases error with
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:378:      · cases hd; rfl
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:379:      · cases hd
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:424:      (.C_Return (.V_Var rfl (by intro b t e h; cases h))) (by trivial)
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:428:      ⟨(by intro a h; cases h), (by intro a h; obtain ⟨t, ht, _⟩ := h; cases ht)⟩ .nil
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:429:  exact ClosureTy.pure inner ha.done_empty (by intro r hr; cases hr) rfl (by intro r hr; cases hr)
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:438:  · cases r with
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:439:    | base b => cases b <;> exact ⟨_, rfl⟩
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:460:    cases hv
+formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean:25:  · cases h
+formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean:30:  match (CheckOpenInfer.inferBlockExpected q ⟨q.logicCertificates⟩ rows [] C Γ Φ (some a) .tail path body a e).toCheck with
+formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean:48:  cases hs : (CheckOpenInfer.inferBlockExpected q ⟨q.logicCertificates⟩ rows [] C Γ Φ (some a) .tail path body a e).toCheck with
+formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean:49:  | error err => simp only [bodyResult, hs] at h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean:57:    exact CheckOpen.checkBlockAt_sound hq (by intro i k h; cases i <;> cases h)
+formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean:65:  cases t with
+formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean:96:    cases guard with
+formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean:97:    | error err => simp only [Except.bind] at h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean:128:  cases hr : (CheckOpenInfer.inferBlockExpected q ⟨q.logicCertificates⟩ rows [] C Γ Φ (some a) .tail path body a e).toCheck with
+formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean:131:    cases h
+formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean:136:    · cases h
+formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean:137:    · cases h
+formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean:143:  cases t with
+formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean:155:  cases guard with
+formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean:161:    · cases hguard
+formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean:162:    · cases hguard; cases hu
+formal/Benitoite/Release/Refinement/Surface/CheckOpenExprCallSound.lean:30:    · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenExprCallSound.lean:31:  · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenExprCallSound.lean:50:  · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenExprCallSound.lean:70:      cases hhead.1 with
+formal/Benitoite/Release/Refinement/Surface/CheckOpenExprCallSound.lean:79:    · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenExprCallSound.lean:80:  · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenExprCallSound.lean:106:    · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenExprCallSound.lean:107:  · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenExprCallSound.lean:132:    · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenExprCallSound.lean:133:  · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenExprCallSound.lean:157:    · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenExprCallSound.lean:158:  · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenExprCallSound.lean:178:  · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenExprCallSound.lean:200:    · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenExprCallSound.lean:201:  · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenExprCallSound.lean:220:  · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:38:  · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:61:  · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:98:    · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:99:  · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:139:    · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:140:  · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:166:  · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:195:  · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:201:  cases children with
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:202:  | nil => cases e <;> simp only [checkExprAt, Bool.and_false, Bool.false_eq_true] at hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:204:    cases children with
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:205:    | cons g children => cases e <;> simp only [checkExprAt, Bool.and_false, Bool.false_eq_true] at hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:207:      cases e <;> try { have hf : false = true := (Bool.and_eq_true_iff.mp hc).2; cases hf }
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:209:        cases ts with
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:212:          cases ts with
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:215:            cases ts with
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:222:  cases children with
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:223:  | nil => cases e <;> simp only [checkExprAt, Bool.and_false, Bool.false_eq_true] at hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:225:    cases children with
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:226:    | cons g children => cases e <;> simp only [checkExprAt, Bool.and_false, Bool.false_eq_true] at hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:228:      cases e <;> try { have hf : false = true := (Bool.and_eq_true_iff.mp hc).2; cases hf }
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:230:        cases ts with
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:233:          cases ts with
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:240:  cases children with
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:241:  | nil => cases e <;> simp only [checkExprAt, Bool.and_false, Bool.false_eq_true] at hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:243:    cases children with
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:244:    | cons g children => cases e <;> simp only [checkExprAt, Bool.and_false, Bool.false_eq_true] at hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:246:      cases e <;> try { have hf : false = true := (Bool.and_eq_true_iff.mp hc).2; cases hf }
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:248:        cases message with
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:255:  cases children with
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:256:  | nil => cases e <;> simp only [checkExprAt, Bool.and_false, Bool.false_eq_true] at hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:258:    cases children with
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:259:    | nil => cases e <;> simp only [checkExprAt, Bool.and_false, Bool.false_eq_true] at hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:261:      cases children with
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:262:      | cons g children => cases e <;> simp only [checkExprAt, Bool.and_false, Bool.false_eq_true] at hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:264:        cases e <;> try { have hf : false = true := (Bool.and_eq_true_iff.mp hc).2; cases hf }
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:266:          cases message with
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:273:  cases children with
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:274:  | nil => cases e <;> simp only [checkExprAt, Bool.and_false, Bool.false_eq_true] at hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:276:    cases children with
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:277:    | cons g children => cases e <;> simp only [checkExprAt, Bool.and_false, Bool.false_eq_true] at hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:279:      cases e <;> try { have hf : false = true := (Bool.and_eq_true_iff.mp hc).2; cases hf }
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:281:        cases message with
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:288:  cases children with
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:289:  | nil => cases e <;> simp only [checkExprAt, Bool.and_false, Bool.false_eq_true] at hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:291:    cases children with
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:292:    | nil => cases e <;> simp only [checkExprAt, Bool.and_false, Bool.false_eq_true] at hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:294:      cases children with
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:295:      | cons g children => cases e <;> simp only [checkExprAt, Bool.and_false, Bool.false_eq_true] at hc
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:297:        cases e <;> try { have hf : false = true := (Bool.and_eq_true_iff.mp hc).2; cases hf }
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:299:          cases message with
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateExamples.lean:37:  cases entry <;> try (rename_i w test; cases w using FloatWidth.casesOn <;> cases test)
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateExamples.lean:44:  · intro c cd h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateExamples.lean:45:  · intro c cd h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateExamples.lean:46:  · intro i d h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateExamples.lean:47:  · intro f d h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateExamples.lean:51:    · cases h; exact signature_support entry
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateExamples.lean:52:    · cases h
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateExamples.lean:53:  · intro o d h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateExamples.lean:54:  · intro c cd m ms h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateExamples.lean:55:  · intro f d h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateExamples.lean:56:  · intro C a p h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateExamples.lean:60:    · cases hlookup
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateExamples.lean:63:    · cases hlookup
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateExamples.lean:64:  · intro b rs h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateExamples.lean:65:  · intro o ty b ts h; cases h
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateExamples.lean:69:  match entry with
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateExamples.lean:123:  cases width <;> cases test <;> cbv <;> simp [Eff.atoms]
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateExamples.lean:185:  cases hv
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateExamples.lean:210:  cases test <;> cbv <;> simp [Eff.atoms]
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateExamples.lean:216:  cases test <;> first | contradiction | (cbv <;> simp [Eff.atoms])
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateExamples.lean:248:  cases width <;> cases test <;> cbv <;> simp [Eff.atoms]
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateExamples.lean:258:    cases i <;> simp at hi
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateExamples.lean:259:    cases hi
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:158:  cases projection.entry <;> try (rename_i width test; cases width <;> cases test)
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:177:        (by intro i a hi; cases i <;> cases hi)
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:215:        cases primitive <;> decide
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:238:    exact Ty.supportList_mono _ (formation_sound.fields c cd hc) (by intro a ha; cases ha)
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:239:  · intro i d found; cases found
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:242:  · intro o d found; cases found
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:243:  · intro c cd m ms found; cases found
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:244:  · intro f d found; cases found
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:248:    cases p with
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:258:      cases found
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:261:      cases found
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:263:  · intro name ranges accepted; cases accepted
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:264:  · intro op type name types found; cases found
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:352:  cases i <;> simp at found
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:353:  cases found
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:392:    (match inferred with | .ok result => result.guide | .error _ => .unknown)
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:416:    (Δ := []) (C := []) (Γ := openContext) (Φ := []) (R := none) (p := .other) (path := []) open_input_sound (by intro i k h; cases i <;> cases h)
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:420:    cases i <;> simp [openContext] at found
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:421:    cases found
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:462:  · intro i d found; cases found
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:480:  · intro o d found; cases found
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:481:  · intro c cd m ms found; cases found
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:482:  · intro f d found; cases found
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:483:  · intro name signature C types found accepted; cases accepted
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:484:  · intro name ranges accepted; cases accepted
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:560:    · cases found
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:561:  · intro name id found; cases found
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:562:  · intro name operations found; cases found
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:563:  · intro name operation found; cases found
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:564:  · intro name info found; cases found
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:578:    · cases found
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:594:    · cases found
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:596:    intro name id found; cases found
+formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean:598:    intro name id found; cases found
+formal/Benitoite/Release/Refinement/Surface/CheckSoundBase.lean:9:  cases i with
+formal/Benitoite/Release/Refinement/Surface/CheckSoundBase.lean:10:  | zero => cases hi
+formal/Benitoite/Release/Refinement/Surface/CheckSoundBase.lean:13:    cases hd : Δ[i]? with
+formal/Benitoite/Release/Refinement/Surface/CheckSoundBase.lean:15:    | some x => cases x with
+formal/Benitoite/Release/Refinement/Surface/CheckSoundBase.lean:21:        cases old <;> try trivial
+formal/Benitoite/Release/Refinement/Surface/CheckSoundBase.lean:29:  induction k with
+formal/Benitoite/Release/Refinement/Surface/CheckSoundBase.lean:37:  cases hg : Γ[i]? with
+formal/Benitoite/Release/Refinement/Surface/CheckSoundBase.lean:39:  | some x => cases x with
+formal/Benitoite/Release/Refinement/Surface/CheckSoundBase.lean:48:  induction ps generalizing Γ with
+formal/Benitoite/Release/Refinement/Surface/CheckSoundBase.lean:54:  cases R with
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:37:  · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:60:  · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:97:    · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:98:  · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:138:    · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:139:  · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:165:  · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:194:  · cases hc
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:200:  cases children with
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:201:  | nil => cases e <;> simp only [checkExprAt, Bool.and_false, Bool.false_eq_true] at hc
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:203:    cases children with
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:204:    | cons g children => cases e <;> simp only [checkExprAt, Bool.and_false, Bool.false_eq_true] at hc
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:206:      cases e <;> try { have hf : false = true := (Bool.and_eq_true_iff.mp hc).2; cases hf }
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:208:        cases ts with
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:211:          cases ts with
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:214:            cases ts with
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:221:  cases children with
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:222:  | nil => cases e <;> simp only [checkExprAt, Bool.and_false, Bool.false_eq_true] at hc
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:224:    cases children with
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:225:    | cons g children => cases e <;> simp only [checkExprAt, Bool.and_false, Bool.false_eq_true] at hc
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:227:      cases e <;> try { have hf : false = true := (Bool.and_eq_true_iff.mp hc).2; cases hf }
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:229:        cases ts with
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:232:          cases ts with
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:239:  cases children with
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:240:  | nil => cases e <;> simp only [checkExprAt, Bool.and_false, Bool.false_eq_true] at hc
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:242:    cases children with
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:243:    | cons g children => cases e <;> simp only [checkExprAt, Bool.and_false, Bool.false_eq_true] at hc
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:245:      cases e <;> try { have hf : false = true := (Bool.and_eq_true_iff.mp hc).2; cases hf }
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:247:        cases message with
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:254:  cases children with
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:255:  | nil => cases e <;> simp only [checkExprAt, Bool.and_false, Bool.false_eq_true] at hc
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:257:    cases children with
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:258:    | nil => cases e <;> simp only [checkExprAt, Bool.and_false, Bool.false_eq_true] at hc
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:260:      cases children with
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:261:      | cons g children => cases e <;> simp only [checkExprAt, Bool.and_false, Bool.false_eq_true] at hc
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:263:        cases e <;> try { have hf : false = true := (Bool.and_eq_true_iff.mp hc).2; cases hf }
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:265:          cases message with
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:272:  cases children with
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:273:  | nil => cases e <;> simp only [checkExprAt, Bool.and_false, Bool.false_eq_true] at hc
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:275:    cases children with
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:276:    | cons g children => cases e <;> simp only [checkExprAt, Bool.and_false, Bool.false_eq_true] at hc
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:278:      cases e <;> try { have hf : false = true := (Bool.and_eq_true_iff.mp hc).2; cases hf }
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:280:        cases message with
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:287:  cases children with
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:288:  | nil => cases e <;> simp only [checkExprAt, Bool.and_false, Bool.false_eq_true] at hc
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:290:    cases children with
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:291:    | nil => cases e <;> simp only [checkExprAt, Bool.and_false, Bool.false_eq_true] at hc
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:293:      cases children with
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:294:      | cons g children => cases e <;> simp only [checkExprAt, Bool.and_false, Bool.false_eq_true] at hc
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:296:        cases e <;> try { have hf : false = true := (Bool.and_eq_true_iff.mp hc).2; cases hf }
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:298:          cases message with
+formal/Benitoite/Release/Refinement/Surface/Examples.lean:57:    · cases hd
+formal/Benitoite/Release/Refinement/Surface/Examples.lean:65:    · cases hd
+formal/Benitoite/Release/Refinement/Surface/Examples.lean:78:    · cases hd; rfl
+formal/Benitoite/Release/Refinement/Surface/Examples.lean:79:    · cases hd)).mp mainProgram_wellFormed).2.1
+formal/Benitoite/Release/Refinement/Surface/Examples.lean:88:    · cases hd
+formal/Benitoite/Release/Refinement/Surface/Examples.lean:93:    · cases hd
+formal/Benitoite/Release/Refinement/Surface/Examples.lean:200:  have hff : ∀ n (o : Option Term), fieldFacts n o [] = [] := by intro n o; cases o <;> rfl
+formal/Benitoite/Release/Refinement/Surface/Examples.lean:219:    (AltsTy.single (.P_Const rfl)) (by intro l hl; cases hl)
+formal/Benitoite/Release/Refinement/Surface/Examples.lean:220:    (by intro q hq; rw [hff] at hq; cases hq) ?_ ?_ ?_
+formal/Benitoite/Release/Refinement/Surface/Examples.lean:234:      (AltsTy.single .P_Wild) (by intro l hl; cases hl) (by intro q hq; rw [hff] at hq; cases hq)
+formal/Benitoite/Release/Refinement/Surface/Examples.lean:271:  have hff : ∀ n (o : Option Term), fieldFacts n o [] = [] := by intro n o; cases o <;> rfl
+formal/Benitoite/Release/Refinement/Surface/Examples.lean:275:    intro Γ; cases scrutObs Γ <;> simp [Alternative.toCore, Pattern.toCore, matchedTests, excludedTests,
+formal/Benitoite/Release/Refinement/Surface/Examples.lean:278:    intro Γ; cases scrutObs Γ <;> simp [Alternative.toCore, Pattern.toCore, matchedTests, patternTest?, pathFacts]
+formal/Benitoite/Release/Refinement/Surface/Examples.lean:288:    (AltsTy.single .P_Wild) (by intro l hl; cases hl) (by intro q hq; rw [hff] at hq; cases hq)
+formal/Benitoite/Release/Refinement/Surface/Examples.lean:289:    (by intro q hq; simp only [Alternative.toCoreList, List.map_cons, List.map_nil, hwild] at hq; cases hq)
+formal/Benitoite/Release/Refinement/Surface/Examples.lean:316:      (AltsTy.single .P_Wild) (by intro l hl; cases hl) (by intro q hq; rw [hff] at hq; cases hq)
+formal/Benitoite/Release/Refinement/Surface/Examples.lean:317:      (by intro q hq; simp only [Alternative.toCoreList, List.map_cons, List.map_nil, hwild] at hq; cases hq) ?_ .nil
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:76:/-- `match scrutinee { name.Ok(v) => yes; name.Error(e) => no }`。腕の中で番号0は束縛した欄、番号1は照合する値である。 -/
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:82:/-- `map(x, f) = return match x { Ok(v) => Ok(f(v)); Error(e) => Error(e) }`。 -/
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:93:/-- `apply(fs, x) = return match fs { Ok(g) => match x { Ok(v) => Ok(g(v)); Error(e) => Error(e) }; Error(e) => Error(e) }`。 -/
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:102:/-- `flatMap(x, f) = return match x { Ok(v) => f(v); Error(e) => Error(e) }`。 -/
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:291:  match k, ha, hk with
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:292:  | 0, ha, hk => cases ha; cases hk; exact ⟨hki, by simp [Ordinary, Ty.core]⟩
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:293:  | 1, ha, hk => cases ha; cases hk; exact ⟨hkj, by simp [Ordinary, Ty.core]⟩
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:385:  cases obs <;> simp [FactsWF, fieldFacts]
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:439:  · intro link h; cases h
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:457:    · intro link h; cases h
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:598:  cases x with
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:600:  | rho i => cases i <;> simp [substAtoms, row, Eff.test, Eff.atoms]
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:754:    ⟨by simp [ht], by intro k t p h; cases h⟩ (by simp [TypeAnnotations]) ⟨by simp [ht], by intro k a kk h; cases h⟩
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:831:  · cases h
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:889:      · cases h
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:933:    · cases hm; subst_vars
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:936:    · cases hm
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:950:    · cases hm; subst_vars
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:954:      · cases hm; subst_vars
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:957:      · cases hm
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:971:    · cases hm; subst_vars
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:974:    · cases hm
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:979:    · intro f d h; cases h
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:985:    · intro o od h; cases h
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:994:          · cases hm
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:996:    · intro i id h; cases h
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:997:    · intro d info h; cases h
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:1000:    · intro o od h; cases h
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:1009:          · cases hm
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:1032:  accessors := by intro f c k h; cases h
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:1033:  testers := by intro f c h; cases h
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:1040:  admits_rename := fun _ _ _ _ _ _ _ h => by cases h
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:1042:  admits_values := fun _ _ _ _ _ _ _ _ _ _ h => by cases h
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:18:  match xs with | [] => t | _ => Tel.norm (Tel.rawMapRanges (aliasRangeEnv xs) t)
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:22:  match ix.inst rs with | .fixed r => r | .rvar _ => .top
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:741:    /-- 01-12「リスト、ラムダ、条件分岐、match」: [e1,…,en]。 -/
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:803:    /-- 01-05「match の意味」「網羅性の検査」。照合する値を束縛した文脈の外で各腕を型付ける。 -/
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:31:    match h with
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:188:    match h with
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:198:    match h with
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:208:    match h with
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:217:    match h with
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:229:    match h with
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:243:    match h with
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:262:  induction h with
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:276:    have hr : RangesFit [] [] := ⟨rfl, (by intro i r k hi; cases hi), by intro r hr; cases hr⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:11:  cases h <;> exact ⟨_, rfl⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:21:  induction h with
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:25:    exact ⟨⟨trivial, trivial, fun _ h => by cases h⟩, hl, hm ▸ valShift_scoped _ hr.1, trivial⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:29:    exact ⟨⟨⟨trivial, trivial, fun _ h => by cases h⟩, hl, hm ▸ valShift_scoped _ hr.1, trivial⟩,
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:34:  cases h with
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:43:  induction h with
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:81:    match h with
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:101:      refine ⟨hs.2.2.1, hs.2.2.2.1, ⟨scopedTypes_shiftTs _ hs.1, by intro _ h; cases h⟩, scopedValues_append ?_ (boundVars_scoped _ _)⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:106:        scopedValues_append ?_ (boundVars_scoped _ _), by intro _ h; cases h⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:268:          cases o <;> simp [Operator.typeArgs, scopedTypes, hs.1]
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:326:            trivial⟩, by intro _ h; cases h⟩,
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:333:        ⟨valShift_scoped 2 (DictEv.Scoped.toVal_ranges (nr := nr) hs.2.1), trivial, trivial, ⟨var0_scoped, trivial⟩, by intro _ h; cases h⟩
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:463:    match h with
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:464:    | .nil => intro m hm; cases hm
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:477:    match h with
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:478:    | .nil => intro m hm; cases hm
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:488:    match h with
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:506:    match h with
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:517:    match h with
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:542:  match h with
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:17:  match h with
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:18:  | .E_BuilderOp .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:19:  | .E_Local .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:20:  | .E_Const .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:21:  | .E_Fun .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:22:  | .E_FunDicts .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:23:  | .E_MethName .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:24:  | .E_Prim .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:25:  | .E_Raise .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:26:  | .E_HandleFail .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:27:  | .E_Op .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:28:  | .E_OpDicts .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:29:  | .E_ExternalName .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:30:  | .E_NullCon .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:31:  | .E_ConValue .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:32:  | .E_Refine _ hv _ _ _ _ _ _ _ => cases he; cases hv
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:33:  | .E_Literal .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:34:  | .E_NegInt .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:35:  | .E_NegFloat .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:36:  | .E_NegDecimal .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:37:  | .E_NegInteger8 .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:38:  | .E_NegInteger16 .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:39:  | .E_NegInteger32 .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:40:  | .E_NegFloat32 .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:41:  | .E_Unit .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:42:  | .E_Block .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:43:  | .E_Paren .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:44:  | .E_Record .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:45:  | .E_RecordUpdate .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:46:  | .E_RecordRefined .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:47:  | .E_RecordUpdateRefined .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:48:  | .E_ConCall .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:49:  | .E_CallDirect .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:50:  | .E_PredicateCall .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:51:  | .E_PredicateProject _ _ hs _ _ _ _ => cases he; exact ⟨_, hs⟩
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:52:  | .E_CallExternal .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:53:  | .E_Call .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:54:  | .E_PipeConCall .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:55:  | .E_PipeConValue .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:56:  | .E_PipeCallDirect .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:57:  | .E_PipeCall .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:58:  | .E_PipeApplyDirect .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:59:  | .E_PipeApply .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:60:  | .E_PartialCallDirect hn _ _ _ _ _ _ _ _ => cases he; exact False.elim (hn rfl)
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:61:  | .E_PartialCall _ hn _ _ _ _ _ _ _ _ => cases he; exact False.elim (hn rfl)
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:62:  | .E_PartialCallDirectDep hn _ _ _ _ _ _ _ _ _ _ _ => cases he; exact False.elim (hn rfl)
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:63:  | .E_PartialCallDep _ hn _ _ _ _ _ _ _ _ _ _ _ => cases he; exact False.elim (hn rfl)
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:64:  | .E_PartialCon .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:65:  | .E_Binary .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:66:  | .E_Neg .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:67:  | .E_Not .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:68:  | .E_And .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:69:  | .E_Or .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:70:  | .E_List .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:71:  | .E_ListRefined .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:72:  | .E_ListSpread .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:73:  | .E_Interpolation .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:74:  | .E_Lam .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:75:  | .E_If .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:76:  | .E_ElseIf .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:77:  | .E_IfOnly .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:78:  | .E_Match .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:79:  | .E_ReturnTail .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:80:  | .E_ReturnOther .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:81:  | .E_TryResult .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:82:  | .E_TryOption .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:83:  | .E_TryResultDie .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:84:  | .E_TryResultDieMessage .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:85:  | .E_TryOptionDie .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:86:  | .E_TryOptionDieMessage .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:87:  | .E_With .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:88:  | .E_Lazy .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:89:  | .E_Handle .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:90:  | .E_Resume .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:109:  match h with
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:110:  | .E_BuilderOp .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:111:  | .E_Local .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:112:  | .E_Const .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:113:  | .E_Fun .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:114:  | .E_FunDicts .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:115:  | .E_MethName .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:116:  | .E_Prim .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:117:  | .E_Raise .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:118:  | .E_HandleFail .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:119:  | .E_Op .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:120:  | .E_OpDicts .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:121:  | .E_ExternalName .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:122:  | .E_NullCon .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:123:  | .E_ConValue .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:124:  | .E_Refine _ hv _ _ _ _ _ _ _ => cases he; cases hv
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:125:  | .E_Literal .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:126:  | .E_NegInt .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:127:  | .E_NegFloat .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:128:  | .E_NegDecimal .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:129:  | .E_NegInteger8 .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:130:  | .E_NegInteger16 .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:131:  | .E_NegInteger32 .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:132:  | .E_NegFloat32 .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:133:  | .E_Unit .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:134:  | .E_Block .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:135:  | .E_Paren .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:136:  | .E_Record .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:137:  | .E_RecordUpdate .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:138:  | .E_RecordRefined .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:139:  | .E_RecordUpdateRefined .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:140:  | .E_ConCall .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:141:  | .E_CallDirect .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:142:  | .E_PredicateCall .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:143:  | .E_PredicateProject _ _ hs _ _ _ _ => cases he; exact ⟨_, hs⟩
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:144:  | .E_CallExternal .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:145:  | .E_Call .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:146:  | .E_PipeConCall .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:147:  | .E_PipeConValue .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:148:  | .E_PipeCallDirect .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:149:  | .E_PipeCall .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:150:  | .E_PipeApplyDirect .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:151:  | .E_PipeApply .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:152:  | .E_PartialCallDirect hn _ _ _ _ _ _ _ _ => cases he; exact False.elim (hn rfl)
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:153:  | .E_PartialCall _ hn _ _ _ _ _ _ _ _ => cases he; exact False.elim (hn rfl)
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:154:  | .E_PartialCallDirectDep hn _ _ _ _ _ _ _ _ _ _ _ => cases he; exact False.elim (hn rfl)
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:155:  | .E_PartialCallDep _ hn _ _ _ _ _ _ _ _ _ _ _ => cases he; exact False.elim (hn rfl)
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:156:  | .E_PartialCon .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:157:  | .E_Binary .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:158:  | .E_Neg .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:159:  | .E_Not .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:160:  | .E_And .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:161:  | .E_Or .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:162:  | .E_List .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:163:  | .E_ListRefined .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:164:  | .E_ListSpread .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:165:  | .E_Interpolation .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:166:  | .E_Lam .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:167:  | .E_If .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:168:  | .E_ElseIf .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:169:  | .E_IfOnly .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:170:  | .E_Match .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:171:  | .E_ReturnTail .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:172:  | .E_ReturnOther .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:173:  | .E_TryResult .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:174:  | .E_TryOption .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:175:  | .E_TryResultDie .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:176:  | .E_TryResultDieMessage .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:177:  | .E_TryOptionDie .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:178:  | .E_TryOptionDieMessage .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:179:  | .E_With .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:180:  | .E_Lazy .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:181:  | .E_Handle .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectSource.lean:182:  | .E_Resume .. => cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionCalls.lean:23:  induction steps with
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionCalls.lean:26:      cases rest with
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionCalls.lean:37:  match target.steps with
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionCalls.lean:49:  · cases h
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionCalls.lean:52:      cases h
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionCalls.lean:54:    · cases h
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionCalls.lean:67:  cases he
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionCalls.lean:92:  match PredicateCalls.apiOfName name with
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionCalls.lean:96:        match PredicateCalls.identify api
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionCalls.lean:125:  cases resolved
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:12:  match typed with
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:15:    cases found : a.fnCore with
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:20:      cases impossible
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:21:  | .E_Refine child value .. => cases shape; cases value
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:22:  | .E_PredicateCall .. => cases shape; exact nonFunction
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:23:  | .E_PredicateProject .. => cases shape; exact nonFunction
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:25:    cases shape; exact False.elim (notEmpty holes)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:27:    cases shape; exact False.elim (notEmpty holes)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:28:  | .E_BuilderOp .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:29:  | .E_Local .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:30:  | .E_Const .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:31:  | .E_Fun .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:32:  | .E_FunDicts .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:33:  | .E_MethName .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:34:  | .E_Prim .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:35:  | .E_Raise .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:36:  | .E_HandleFail .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:37:  | .E_Op .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:38:  | .E_OpDicts .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:39:  | .E_ExternalName .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:40:  | .E_NullCon .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:41:  | .E_ConValue .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:42:  | .E_Literal .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:43:  | .E_NegInt .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:44:  | .E_NegFloat .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:45:  | .E_NegDecimal .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:46:  | .E_NegInteger8 .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:47:  | .E_NegInteger16 .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:48:  | .E_NegInteger32 .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:49:  | .E_NegFloat32 .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:50:  | .E_Unit .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:51:  | .E_Block .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:52:  | .E_Paren .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:53:  | .E_Record .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:54:  | .E_RecordUpdate .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:55:  | .E_RecordRefined .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:56:  | .E_RecordUpdateRefined .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:57:  | .E_ConCall .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:58:  | .E_CallDirect .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:59:  | .E_CallExternal .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:60:  | .E_Call .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:61:  | .E_PipeConCall .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:62:  | .E_PipeConValue .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:63:  | .E_PipeCallDirect .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:64:  | .E_PipeCall .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:65:  | .E_PipeApplyDirect .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:66:  | .E_PipeApply .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:67:  | .E_PartialCon .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:68:  | .E_Binary .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:69:  | .E_Neg .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:70:  | .E_Not .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:71:  | .E_And .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:72:  | .E_Or .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:73:  | .E_List .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:74:  | .E_ListRefined .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:75:  | .E_ListSpread .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:76:  | .E_Interpolation .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:77:  | .E_Lam .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:78:  | .E_If .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:79:  | .E_ElseIf .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:80:  | .E_IfOnly .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:81:  | .E_Match .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:82:  | .E_ReturnTail .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:83:  | .E_ReturnOther .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:84:  | .E_TryResult .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:85:  | .E_TryOption .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:86:  | .E_TryResultDie .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:87:  | .E_TryResultDieMessage .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:88:  | .E_TryOptionDie .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:89:  | .E_TryOptionDieMessage .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:90:  | .E_With .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:91:  | .E_Lazy .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:92:  | .E_Handle .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:93:  | .E_Resume .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:109:  match typed with
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:111:  | .E_Refine child value .. => cases shape; cases value
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:112:  | .E_PipeApplyDirect pvalue head .. => cases shape; cases head
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:114:    cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:116:    cases impossible
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:117:  | .E_BuilderOp .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:118:  | .E_Local .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:119:  | .E_Const .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:120:  | .E_Fun .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:121:  | .E_FunDicts .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:122:  | .E_MethName .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:123:  | .E_Prim .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:124:  | .E_Raise .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:125:  | .E_HandleFail .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:126:  | .E_Op .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:127:  | .E_OpDicts .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:128:  | .E_ExternalName .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:129:  | .E_NullCon .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:130:  | .E_ConValue .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:131:  | .E_Literal .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:132:  | .E_NegInt .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:133:  | .E_NegFloat .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:134:  | .E_NegDecimal .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:135:  | .E_NegInteger8 .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:136:  | .E_NegInteger16 .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:137:  | .E_NegInteger32 .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:138:  | .E_NegFloat32 .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:139:  | .E_Unit .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:140:  | .E_Block .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:141:  | .E_Paren .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:142:  | .E_Record .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:143:  | .E_RecordUpdate .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:144:  | .E_RecordRefined .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:145:  | .E_RecordUpdateRefined .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:146:  | .E_ConCall .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:147:  | .E_CallDirect .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:148:  | .E_PredicateCall .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:149:  | .E_PredicateProject .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:150:  | .E_CallExternal .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:151:  | .E_Call .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:152:  | .E_PipeConCall .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:153:  | .E_PipeConValue .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:154:  | .E_PipeCallDirect .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:155:  | .E_PipeCall .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:156:  | .E_PartialCallDirect .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:157:  | .E_PartialCall .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:158:  | .E_PartialCallDirectDep .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:159:  | .E_PartialCallDep .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:160:  | .E_PartialCon .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:161:  | .E_Binary .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:162:  | .E_Neg .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:163:  | .E_Not .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:164:  | .E_And .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:165:  | .E_Or .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:166:  | .E_List .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:167:  | .E_ListRefined .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:168:  | .E_ListSpread .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:169:  | .E_Interpolation .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:170:  | .E_Lam .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:171:  | .E_If .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:172:  | .E_ElseIf .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:173:  | .E_IfOnly .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:174:  | .E_Match .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:175:  | .E_ReturnTail .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:176:  | .E_ReturnOther .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:177:  | .E_TryResult .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:178:  | .E_TryOption .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:179:  | .E_TryResultDie .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:180:  | .E_TryResultDieMessage .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:181:  | .E_TryOptionDie .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:182:  | .E_TryOptionDieMessage .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:183:  | .E_With .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:184:  | .E_Lazy .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:185:  | .E_Handle .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:186:  | .E_Resume .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:205:  cases typed <;> trivial
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:242:    match typed with
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:322:    match typed with
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:330:    match typed with
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:338:    match typed with
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:347:    match typed with
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:356:    match typed with
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:365:    match typed with
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:384:  induction typed with
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:35:        SafeExpr body ∧ (match message with | none => True | some e => SafeExpr e)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:49:        (match guard with | none => True | some e => SafeExpr e) ∧ SafeBlock body ∧ SafeArms rest
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:62:  cases expression <;> simp_all only [Expr.valueOf?,SafeExpr,reduceCtorEq]
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:66:  cases typed <;> trivial
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:110:    match typed with
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:190:    match typed with
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:198:    match typed with
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:206:    match typed with
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:215:    match typed with
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:224:    match typed with
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:232:    match typed with
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationPipeSafety.lean:251:  induction typed with
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:14:  match typed with
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:17:    cases found : a.fnCore with
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:22:      cases impossible
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:23:  | .E_Refine child value .. => cases shape; cases value
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:24:  | .E_PredicateCall .. => cases shape; exact nonFunction
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:25:  | .E_PredicateProject .. => cases shape; exact nonFunction
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:27:    cases shape; exact False.elim (notEmpty holes)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:29:    cases shape; exact False.elim (notEmpty holes)
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:30:  | .E_BuilderOp .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:31:  | .E_Local .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:32:  | .E_Const .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:33:  | .E_Fun .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:34:  | .E_FunDicts .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:35:  | .E_MethName .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:36:  | .E_Prim .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:37:  | .E_Raise .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:38:  | .E_HandleFail .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:39:  | .E_Op .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:40:  | .E_OpDicts .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:41:  | .E_ExternalName .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:42:  | .E_NullCon .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:43:  | .E_ConValue .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:44:  | .E_Literal .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:45:  | .E_NegInt .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:46:  | .E_NegFloat .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:47:  | .E_NegDecimal .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:48:  | .E_NegInteger8 .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:49:  | .E_NegInteger16 .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:50:  | .E_NegInteger32 .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:51:  | .E_NegFloat32 .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:52:  | .E_Unit .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:53:  | .E_Block .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:54:  | .E_Paren .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:55:  | .E_Record .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:56:  | .E_RecordUpdate .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:57:  | .E_RecordRefined .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:58:  | .E_RecordUpdateRefined .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:59:  | .E_ConCall .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:60:  | .E_CallDirect .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:61:  | .E_CallExternal .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:62:  | .E_Call .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:63:  | .E_PipeConCall .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:64:  | .E_PipeConValue .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:65:  | .E_PipeCallDirect .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:66:  | .E_PipeCall .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:67:  | .E_PipeApplyDirect .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:68:  | .E_PipeApply .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:69:  | .E_PartialCon .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:70:  | .E_Binary .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:71:  | .E_Neg .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:72:  | .E_Not .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:73:  | .E_And .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:74:  | .E_Or .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:75:  | .E_List .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:76:  | .E_ListRefined .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:77:  | .E_ListSpread .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:78:  | .E_Interpolation .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:79:  | .E_Lam .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:80:  | .E_If .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:81:  | .E_ElseIf .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:82:  | .E_IfOnly .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:83:  | .E_Match .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:84:  | .E_ReturnTail .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:85:  | .E_ReturnOther .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:86:  | .E_TryResult .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:87:  | .E_TryOption .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:88:  | .E_TryResultDie .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:89:  | .E_TryResultDieMessage .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:90:  | .E_TryOptionDie .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:91:  | .E_TryOptionDieMessage .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:92:  | .E_With .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:93:  | .E_Lazy .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:94:  | .E_Handle .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:95:  | .E_Resume .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:111:  match typed with
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:113:  | .E_Refine child value .. => cases shape; cases value
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:114:  | .E_PipeApplyDirect pvalue head .. => cases shape; cases head
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:116:    cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:118:    cases impossible
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:119:  | .E_BuilderOp .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:120:  | .E_Local .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:121:  | .E_Const .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:122:  | .E_Fun .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:123:  | .E_FunDicts .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:124:  | .E_MethName .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:125:  | .E_Prim .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:126:  | .E_Raise .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:127:  | .E_HandleFail .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:128:  | .E_Op .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:129:  | .E_OpDicts .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:130:  | .E_ExternalName .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:131:  | .E_NullCon .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:132:  | .E_ConValue .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:133:  | .E_Literal .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:134:  | .E_NegInt .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:135:  | .E_NegFloat .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:136:  | .E_NegDecimal .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:137:  | .E_NegInteger8 .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:138:  | .E_NegInteger16 .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:139:  | .E_NegInteger32 .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:140:  | .E_NegFloat32 .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:141:  | .E_Unit .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:142:  | .E_Block .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:143:  | .E_Paren .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:144:  | .E_Record .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:145:  | .E_RecordUpdate .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:146:  | .E_RecordRefined .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:147:  | .E_RecordUpdateRefined .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:148:  | .E_ConCall .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:149:  | .E_CallDirect .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:150:  | .E_PredicateCall .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:151:  | .E_PredicateProject .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:152:  | .E_CallExternal .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:153:  | .E_Call .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:154:  | .E_PipeConCall .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:155:  | .E_PipeConValue .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:156:  | .E_PipeCallDirect .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:157:  | .E_PipeCall .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:158:  | .E_PartialCallDirect .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:159:  | .E_PartialCall .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:160:  | .E_PartialCallDirectDep .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:161:  | .E_PartialCallDep .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:162:  | .E_PartialCon .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:163:  | .E_Binary .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:164:  | .E_Neg .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:165:  | .E_Not .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:166:  | .E_And .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:167:  | .E_Or .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:168:  | .E_List .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:169:  | .E_ListRefined .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:170:  | .E_ListSpread .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:171:  | .E_Interpolation .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:172:  | .E_Lam .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:173:  | .E_If .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:174:  | .E_ElseIf .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:175:  | .E_IfOnly .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:176:  | .E_Match .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:177:  | .E_ReturnTail .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:178:  | .E_ReturnOther .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:179:  | .E_TryResult .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:180:  | .E_TryOption .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:181:  | .E_TryResultDie .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:182:  | .E_TryResultDieMessage .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:183:  | .E_TryOptionDie .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:184:  | .E_TryOptionDieMessage .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:185:  | .E_With .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:186:  | .E_Lazy .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:187:  | .E_Handle .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTyping.lean:188:  | .E_Resume .. => cases shape
+formal/Benitoite/Release/Refinement/Surface/Program.lean:64:  induction h with
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:20:    match h with
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:30:        ⟨by simp, fun i a hi => by simp at hi⟩ (LocalCtx.Shift.empty 0 0 Δ) (fun p hp => by cases hp)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:31:      have hR0 : R.map (Ty.shiftV 0 0) = R := by cases R <;> simp [Ty.shiftV_zero]
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:168:        cases bop <;> simp only [BuilderOp.resultType, Ty.Declared] <;> exact (ha.sameTypes hR.types).declared)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:258:        · cases ht; exact ⟨rfl, by assumption⟩
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:259:        · cases ht
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:301:        (by intro b t e; simp [Ty.core, Ty.shiftV])) (fun _ h => by cases h) ?_
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:304:          (by intro q hq; cases hq) ?_ ?_
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:315:            (by intro q hq; cases hq) ?_ (.nil ?_)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:359:        (by intro b t e; simp [Ty.core, Ty.shiftV])) (fun _ h => by cases h) ?_
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:362:          (by intro q hq; cases hq) ?_ ?_
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:374:            (by intro q hq; cases hq) ?_ (.nil ?_)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:404:        (by intro b t e; simp [Ty.core, Ty.shiftV])) (fun _ h => by cases h) ?_
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:407:          (by intro q hq; cases hq) ?_ ?_
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:419:            (by intro q hq; cases hq) ?_ (.nil ?_)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:449:        (by intro b t e; simp [Ty.core, Ty.shiftV])) (fun _ h => by cases h) ?_
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:452:          (by intro q hq; cases hq) ?_ ?_
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:464:            (by intro q hq; cases hq) ?_ (.nil ?_)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:505:        (by intro b t e; simp [Ty.core, Ty.shiftV])) (fun _ h => by cases h) ?_
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:508:          (by intro q hq; cases hq) ?_ ?_
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:520:            (by intro q hq; cases hq) ?_ (.nil ?_)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:560:        (by intro b t e; simp [Ty.core, Ty.shiftV])) (fun _ h => by cases h) ?_
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:563:          (by intro q hq; cases hq) ?_ ?_
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:575:            (by intro q hq; cases hq) ?_ (.nil ?_)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:846:        (fun _ h => by cases h) ?_ hX0.declared ((hex.sameTypes hR.types).shiftV (as.length + 1) 0)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:847:      refine HasTypeArmsQ.plainEmpty (hal.sameTypes hR.types) (by intro q hq; cases hq) ?_ (.nil hX)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:879:        (fun _ h => by cases h) ?_ hX.declared ((hex.sameTypes hR.types).shiftV (as.length + 1) 0)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:880:      refine HasTypeArmsQ.plainEmpty (hal.sameTypes hR.types) (by intro q hq; cases hq) ?_ (.nil hX)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1019:    match h with
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1029:    match h with
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1036:    match h with
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1044:    match h with
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1059:    match h with
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1069:    match h with
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1097:        ((Ty.ordinary_shiftV _ _ _).mpr ho)) (fun _ h => by cases h) ?_
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1101:        (by intro q hq; cases hq) (.C_Eff (.C_Return (.V_Const trivial)) (Eff.covers_empty _ _ _)) (.nil ?_)
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1109:        ((Ty.ordinary_shiftV _ _ _).mpr ho)) (fun _ h => by cases h) ?_
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:1115:      refine HasTypeArmsQ.plainEmpty hal (by intro q hq; cases hq) ?_ (.nil (by simpa [bindParams_single] using ha'.under [t]))
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:14:  cases h
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:22:  cases h with
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:31:  cases h with
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:56:      (by intro b s h; cases h) (by
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:58:        cases ho
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:60:        cases Option.some.inj hd
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:81:      (by intro b s h; cases h) (by
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:83:        cases ho
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:85:        cases Option.some.inj hd
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:87:  · exact ⟨(by intro a h; cases h), trivial⟩
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:116:  cases h
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:132:          nestedSignature, operation, TypeCtx.values]) (by intro b s h; cases h) (by
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:134:        cases ho
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:136:        cases Option.some.inj hd
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:151:        nestedSignature, operation, TypeCtx.values]) (by intro b s h; cases h) (by
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:153:        cases ho
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean:155:        cases Option.some.inj hd
+formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:147:  · exact ⟨rfl, by intro i a kind h; cases h⟩
+formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:163:  exact ⟨⟨rfl, by intro i a p ha; cases ha⟩, h.typeScope, h.rowCount, h.rowScope,
+formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:169:  cases i <;> simp at hi hk
+formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:170:  cases hi; cases hk
+formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:282:  cases row <;> decide
+formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:324:    cases i with
+formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:327:      cases hi; cases hk
+formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:330:      cases i <;> simp [ScopeSignatures.widenRequestIn, ScopeSignatures.pureIn] at hi hk
+formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:331:      cases hi; cases hk
+formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:377:  · exact ⟨rfl, by intro i a kind h; cases h⟩
+formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:421:      cases i with
+formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:424:        cases hi; cases hk; rfl
+formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:426:        cases i <;> simp [ScopeSignatures.widenRequestIn, ScopeSignatures.pureIn] at hi hk
+formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:427:        cases hi; cases hk; rfl)
+formal/Benitoite/Release/Refinement/Surface/RangeLeafExamples.lean:51:       cases i with
+formal/Benitoite/Release/Refinement/Surface/RangeLeafExamples.lean:54:         cases ha; cases hk
+formal/Benitoite/Release/Refinement/Surface/RangeLeafExamples.lean:55:         exact ⟨trivial, by intro _ b t e he; cases he⟩
+formal/Benitoite/Release/Refinement/Surface/RangeLeafExamples.lean:65:    (by exact ⟨rfl, by intro i ix k hi; cases hi⟩)
+formal/Benitoite/Release/Refinement/Surface/RangeLeafExamples.lean:66:    (RangeStandard.ranges_of_check (by exact ⟨rfl, by intro i ix k hi; cases hi⟩)
+formal/Benitoite/Release/Refinement/Surface/RangeLeafExamples.lean:67:      (Or.inl (by intro ix hi; cases hi)))
+formal/Benitoite/Release/Refinement/Surface/RangeSignatureExample.lean:46:      · cases hs
+formal/Benitoite/Release/Refinement/Surface/RangeSignatureExample.lean:55:      · cases hs
+formal/Benitoite/Release/Refinement/Surface/RangeSignatureExample.lean:115:  · exact ⟨rfl, by intro i a k ha; cases i <;> cases ha⟩
+formal/Benitoite/Release/Refinement/Surface/RangeSignatureExample.lean:178:  have he := congrArg (fun (a : Ty) => match a with
+formal/Benitoite/Release/Refinement/Surface/RangeSignatureExample.lean:199:  cases hu
+formal/Benitoite/Release/Refinement/Surface/RangeSignatureExample.lean:201:  cases hr
+formal/Benitoite/Release/Refinement/Surface/RangeSignatureExample.lean:220:  cases h with
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:724:    /-- 01-12「リスト、ラムダ、条件分岐、match」: [e1,…,en]。 -/
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:786:    /-- 01-05「match の意味」「網羅性の検査」。照合する値を束縛した文脈の外で各腕を型付ける。 -/
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:17:  cases e <;> simp only [Expr.valueOf?, reduceCtorEq, Option.some.injEq] at hv <;> subst hv
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:32:  | [], _, _, hv => by cases hv
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:48:    · cases h; simp
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:59:  cases hf : fieldAt i ps vs with
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:107:  cases f <;> simp only [directCallee, Option.some.injEq, reduceCtorEq] at hd <;> subst hd <;>
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:128:    · cases h
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:157:  cases hf : fieldAt i positions (boundVars m) with
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:201:  hm ▸ ⟨⟨⟨(scopedTypes_shiftTs k (ts := [t]) ⟨ht, trivial⟩).1, trivial⟩, trivial, fun _ hr => by cases hr⟩,
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:225:  match before, after with
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:258:  induction h with
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:262:    exact ⟨⟨trivial, trivial, fun _ h => by cases h⟩, hl, hm ▸ valShift_scoped _ hr.1, trivial⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:266:    exact ⟨⟨⟨trivial, trivial, fun _ h => by cases h⟩, hl, hm ▸ valShift_scoped _ hr.1, trivial⟩,
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:271:  cases h with
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:280:  induction h with
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:344:    match h with
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:364:      refine ⟨hs.2.2.1, hs.2.2.2.1, ⟨scopedTypes_shiftTs _ hs.1, by intro _ h; cases h⟩, scopedValues_append ?_ (boundVars_scoped _ _)⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:369:        scopedValues_append ?_ (boundVars_scoped _ _), by intro _ h; cases h⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:531:          cases o <;> simp [Operator.typeArgs, scopedTypes, hs.1]
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:589:            trivial⟩, by intro _ h; cases h⟩,
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:596:        ⟨valShift_scoped 2 (DictEv.Scoped.toVal_ranges (nr := nr) hs.2.1), trivial, trivial, ⟨var0_scoped, trivial⟩, by intro _ h; cases h⟩
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:726:    match h with
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:727:    | .nil => intro m hm; cases hm
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:740:    match h with
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:741:    | .nil => intro m hm; cases hm
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:751:    match h with
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:769:    match h with
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean:779:    match h with
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:10:  match Scope.checkPathIn["/data/a.txt"](pattern: "/data/**", path: "/data/a.txt") {
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:166:    cases i <;> simp [ScopeSignatures.checkPathIn,ScopeSignatures.pureIn] at hr hk
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:167:    cases hr; cases hk
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:175:    cases i <;> simp [ScopeSignatures.readTextIn,ScopeSignatures.ioIn] at hr hk
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:176:    cases hr; cases hk
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:221:  · exact ⟨rfl,by intro i a k h; cases i <;> cases h⟩
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:241:  · exact ⟨rfl,by intro i a k h; cases i <;> cases h⟩
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:382:  cases obs <;> simp [FactsWF, fieldFacts]
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:416:  · intro link h; cases h
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:430:    · intro link h; cases h
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:476:    · intro i a param hi; cases hi
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:477:    · intro a h; cases h
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:478:    · intro e h; cases h
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:491:    · exact ⟨rfl, by intro i a k h; cases i <;> cases h⟩
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:536:  · cases h; exact .inl ⟨‹_›, rfl⟩
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:538:    · cases h; exact .inr (.inl ⟨‹_›, rfl⟩)
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:540:      · cases h; exact .inr (.inr ⟨‹_›, rfl⟩)
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:541:      · cases h
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:584:  impls := by intro i id hi; cases hi
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:585:  accessors := by intro f c k h; cases h
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:586:  testers := by intro f c h; cases h
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:612:  impls := by intro i id hi; cases hi
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:633:  cases r with
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:634:  | base b => cases b <;> exact ⟨[],rfl⟩
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:672:        by intro h; cases h⟩⟩)⟩
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean:691:  cases hsig
+formal/Benitoite/Release/Refinement/SurfaceTargetObservedExamples.lean:76:    · cases hd
+formal/Benitoite/Release/Refinement/SurfaceTargetObservedExamples.lean:84:    · cases hd
+formal/Benitoite/Release/Refinement/SurfaceTargetObservedExamples.lean:85:  impls := by intro i id hi; cases hi
+formal/Benitoite/Release/Refinement/SurfaceTargetObservedExamples.lean:86:  accessors := by intro f c k h; cases h
+formal/Benitoite/Release/Refinement/SurfaceTargetObservedExamples.lean:87:  testers := by intro f c h; cases h
+formal/Benitoite/Release/Refinement/SurfaceTargetObservedExamples.lean:121:  · exact ⟨rfl, by intro i a k ha; cases i <;> cases ha⟩
+formal/Benitoite/Release/Refinement/SurfaceTargetObservedExamples.lean:174:    · cases hd
+formal/Benitoite/Release/Refinement/SurfaceTargetObservedExamples.lean:179:    · cases hd
+formal/Benitoite/Release/Refinement/SurfaceTargetObservedExamples.lean:180:  impls := by intro i id hi; cases hi
+formal/Benitoite/Release/Refinement/SurfaceTargetObservedExamples.lean:199:  cases r with
+formal/Benitoite/Release/Refinement/SurfaceTargetObservedExamples.lean:200:  | base b => cases b <;> exact ⟨[],rfl⟩
+formal/Benitoite/Release/Refinement/SurfaceTargetReachExamples.lean:55:    · cases hd
+formal/Benitoite/Release/Refinement/SurfaceTargetReachExamples.lean:62:    · cases hd
+formal/Benitoite/Release/Refinement/SurfaceTargetReachExamples.lean:63:  impls := by intro i id hi; cases hi
+formal/Benitoite/Release/Refinement/SurfaceTargetReachExamples.lean:64:  accessors := by intro f c k h; cases h
+formal/Benitoite/Release/Refinement/SurfaceTargetReachExamples.lean:65:  testers := by intro f c h; cases h
+formal/Benitoite/Release/Refinement/SurfaceTargetReachExamples.lean:96:  · exact ⟨rfl, by intro i a k ha; cases i <;> cases ha⟩
+formal/Benitoite/Release/Refinement/SurfaceTargetReachExamples.lean:146:    · cases hd
+formal/Benitoite/Release/Refinement/SurfaceTargetReachExamples.lean:151:    · cases hd
+formal/Benitoite/Release/Refinement/SurfaceTargetReachExamples.lean:152:  impls := by intro i id hi; cases hi
+formal/Benitoite/Release/Refinement/SurfaceTargetReachExamples.lean:173:  cases r with
+formal/Benitoite/Release/Refinement/SurfaceTargetReachExamples.lean:174:  | base b => cases b <;> exact ⟨[],rfl⟩
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:14:  `match Scope.checkPathIn["/data/a.txt"](pattern: "/data/**", path: "/data/a.txt") { Result.Ok(p) => f(path: p); Result.Error(e) => () }`
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:174:    cases i <;> simp [ScopeSignatures.checkPathIn,ScopeSignatures.pureIn] at hr hk
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:175:    cases hr; cases hk
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:183:    cases i <;> simp [ScopeSignatures.writeTextIn,ScopeSignatures.ioIn] at hr hk
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:184:    cases hr; cases hk
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:229:  · exact ⟨rfl,by intro i a k h; cases i <;> cases h⟩
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:249:  · exact ⟨rfl,by intro i a k h; cases i <;> cases h⟩
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:399:  cases obs <;> simp [FactsWF, fieldFacts]
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:454:  | [], _, _, _, hx, _, _ => by cases hx
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:527:    · intro i a param hi; cases hi
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:528:    · intro a h; cases h
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:529:    · intro e h; cases h
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:542:    · exact ⟨rfl, by intro i a k h; cases i <;> cases h⟩
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:598:    · intro i a param hi; cases hi
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:599:    · intro a h; cases h
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:600:    · intro e h; cases h
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:613:    · exact ⟨rfl, by intro i a k h; cases i <;> cases h⟩
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:658:  · intro link h; cases h
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:672:    · intro link h; cases h
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:699:  · cases h; exact .inl ⟨‹_›, rfl⟩
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:701:    · cases h; exact .inr (.inl ⟨‹_›, rfl⟩)
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:703:      · cases h; exact .inr (.inr (.inl ⟨‹_›, rfl⟩))
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:705:        · cases h; exact .inr (.inr (.inr ⟨‹_›, rfl⟩))
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:706:        · cases h
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:760:  impls := by intro i id hi; cases hi
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:761:  accessors := by intro f c k h; cases h
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:762:  testers := by intro f c h; cases h
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:794:  impls := by intro i id hi; cases hi
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:815:  cases r with
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:816:  | base b => cases b <;> exact ⟨[],rfl⟩
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:857:        by intro h; cases h⟩⟩)⟩
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean:876:  cases hsig

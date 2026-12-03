@@ -1,0 +1,10 @@
+record R
+  n: Integer{v | 0 < v}
+end record
+function bad() -> Unit
+  bind r <- R(n: 0)
+  ()
+end function
+function main() -> Unit
+  ()
+end function

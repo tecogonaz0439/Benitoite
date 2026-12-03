@@ -1,0 +1,60 @@
+{
+  "candidate": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+  "node": "intelmacmini",
+  "part": {
+    "id": "surface-all-0001",
+    "sha256": "0396e51c9aa31fcdd7094cc7a898a7cda49d2533b61e97593d4c8dbad8f051a6",
+    "wall_nanos": 158798248904,
+    "input_count": 40,
+    "input_weight": 40
+  },
+  "groups": {
+    "golden": 40
+  },
+  "stage": {
+    "wallSeconds": 182.431,
+    "peakRssBytes": 6359199744,
+    "rawRssUnit": "KiB",
+    "scopePeakBytes": null,
+    "scopeMemoryMaxBytes": null,
+    "scopeSwapMaxBytes": null
+  },
+  "freeBytes": 340981678080,
+  "files": {
+    "wrapper.json": {
+      "source": "farm/intelmacmini-pilot.json",
+      "bytes": 2455,
+      "sha256": "3466c6c0aed9baa801596a6c8a101526b99c1f9e6ccdd94557992257ed03e9f1"
+    },
+    "status.json": {
+      "source": "logs/intelmacmini/pilot/status.json",
+      "bytes": 994,
+      "sha256": "bd0b4e97669dcdf165fe9d8927eab2e46baa2649e9e4873e6eda3b8f827f4ea2"
+    },
+    "stage.log": {
+      "source": "logs/intelmacmini/pilot/stage.log",
+      "bytes": 19925,
+      "sha256": "07bb0f6b762c3f9ff33f24ae5379981ec78ed4305011cf0fea71d0c54a87b457"
+    },
+    "part.json": {
+      "source": "results-intelmacmini/surface-all-0001/part.json",
+      "bytes": 260655,
+      "sha256": "0396e51c9aa31fcdd7094cc7a898a7cda49d2533b61e97593d4c8dbad8f051a6"
+    },
+    "pilot-decision.json": {
+      "source": "pilot-decision.json",
+      "bytes": 1489,
+      "sha256": "5b0509e8a70df988382b0a96b1b4898baa707b8890358fa3398c1cbfeb2ddd9e"
+    },
+    "stage08-receipt.json": {
+      "source": "stage08-receipt.json",
+      "bytes": 4975,
+      "sha256": "99324811bc2282212ba20eb2e477468df350510be97d111c4760bb0323438a38"
+    },
+    "parts.tsv": {
+      "source": "parts.tsv",
+      "bytes": 5815,
+      "sha256": "1b5c745b56a45de54d28edc983eab023917af12c0dc9f357fe86a7c626d65d50"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+function same(x: Integer) -> Integer{v | v = x}
+  return x
+end function
+
+function mk(a: Integer) -> function(x: Integer) -> Integer{v | v = x}
+  return same
+end function
+
+function need(n: Integer{v | v = 0}) -> Unit
+  ()
+end function
+
+function main() -> Unit
+  bind f <- same
+  bind h <- f(x: _)
+  need(n: h(x: 1))
+end function

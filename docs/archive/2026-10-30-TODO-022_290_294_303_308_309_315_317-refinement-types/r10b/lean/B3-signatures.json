@@ -1,0 +1,381 @@
+{
+  "base": "f585a1088095432e17e97dce13e9fe0632d8ceea",
+  "target": "WORKTREE",
+  "mainTheorems": 10,
+  "protectedFiles": {
+    "formal/Benitoite/Release/Assumptions.lean": "e2eed4915abba8ed2ed3a2e35e2b1596b2a64234cad84b68abd5ea77da6b7bed",
+    "formal/Benitoite/Release/Refinement/MainTheorems.lean": "8417f0bafe1a88f842c57c9aa51b14c523cec86b34f2054373fb6d9e1463b8de",
+    "formal/Benitoite/Release/Refinement/MainStatements.lean": "875777b82c4d3bd789b30408a7e53440c1127c4c3b1bb3514f8a638673351ba8",
+    "formal/Benitoite/Release/Refinement/ConstraintAssumptions.lean": "d898283e2cf57a076f56733fdf9124ca1a03f0f82e084bbab621dcbf9b892573",
+    "formal/Benitoite/Release/Refinement/SubstitutionContracts.lean": "1a28fdc9e9255561feaec500cfc0c97332a8453cba60608b25b9eb7c04330212",
+    "formal/Benitoite/Release/Refinement/StandardModelApplication.lean": "3f2eea5b5fe29024b46fe86b66f357f365334805246a31d52f381ba26ed702c1",
+    "formal/Benitoite/Release/Refinement/Surface/Theorems.lean": "cc4b526aeb3a74f6c73641a5acccf46127bed2e7c4058a9ff9e1bb3bb706fa8f",
+    "formal/Benitoite/Release/Refinement/Surface/CheckProgramSound.lean": "cc3a01c381cbc1f2beaebaed199e8c6e53b32c87f4d102c37ffa81b5d62a556b",
+    "formal/Benitoite/Release/Refinement/Surface/CheckInput.lean": "6cd816e03c78c175a2259405676858e37358eeaaab71943d18a5663f3a5fadb9",
+    "formal/Benitoite/Release/Refinement/Surface/CheckFormationBase.lean": "70d3c22c1f6520708e65f99bf6abc55e622a95da399bfb98be8e310d930cc0b3",
+    "formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean": "b3b367f2147584fd9e71cfae5d8d3f10cc3aceeb4d8a9fd9c61cfc8a12abe39c",
+    "formal/Benitoite/Release/Refinement/Surface/CheckTablesBase.lean": "d02099c98a0f2ef6899a32a22146e5a672e3d2ffe8ac77962aceee4c6dad3566",
+    "formal/Benitoite/Release/Refinement/Surface/Check.lean": "bda46b28b3d6a6fd28aa2d02ce6b94e7d2ba21b1022e2f5d35d562a4689e14e8",
+    "formal/Benitoite/Release/Refinement/Surface/Rules.lean": "c1941b9ae03ed08eb3f494d3f3259d49d276b7e6c30c0f46b37d223c78638342",
+    "formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean": "db5b85419eae7253a3203cd19d75e6465286017eb722ff927bc59686c378a202",
+    "formal/Benitoite/Release/Refinement/Surface/Basic.lean": "928d4dc21a9ccf5afcaf713f60fc1244f49e0cc693597871e9c4bac296785649",
+    "formal/Benitoite/Release/Refinement/Surface/Desugar.lean": "ad2bba82431781c5cc68fa31a9eac4d431568d6952fc6591d4a5def346282ca2",
+    "formal/Benitoite/Release/Refinement/LinearSyntax.lean": "aa6baf97c4697d9e09a251307ed4bbd2be584644db31e480352224f9ab336c51",
+    "formal/Benitoite/Release/Refinement/BuiltinResponse.lean": "43afb5137c3cbb1fa29e588ee46cf16385ebd94839f1a32c173298b351163f21",
+    "formal/Benitoite/Release/Refinement/Typing.lean": "7f26fcd9df8e1de9b1b3925b4ee7061bca9fd2ada57d1fe34d46b27ea3ab16a6"
+  },
+  "unchangedStatements": 18330,
+  "privateStatements": 4353,
+  "changedStatements": [],
+  "addedStatements": [
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/CheckGuide.lean",
+      "name": "Hints.Support.operatorTypes",
+      "statement": "theorem Hints.Support.operatorTypes {s : List Atom} {h : Hints} (hh : h.Support s) {fallback : List Ty} (hf : Ty.SupportList (· ∈ s) fallback) : Ty.SupportList (· ∈ s) (h.operatorTypes fallback)"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+      "name": "add_lookup",
+      "statement": "private theorem add_lookup : completed.sig \"%Integer.add\" = some (StandardArithmeticResponse.API.signature .integer64 .add)"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+      "name": "neg_lookup",
+      "statement": "private theorem neg_lookup : completed.sig \"%Integer.negate\" = some (StandardArithmeticResponse.API.signature .integer64 .negate)"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+      "name": "input_sound",
+      "statement": "theorem input_sound (ks : List Scope.Domain.Kind) : (input ks).Sound"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+      "name": "guides_supported",
+      "statement": "theorem guides_supported (g : Guide) : (CheckFinite.guide StandardSupport.atoms g).Support StandardSupport.atoms"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+      "name": "positives",
+      "statement": "theorem positives : both [] (add one one) int binaryGood = true ∧ both [] (neg one) int negGood = true ∧ both [] (add one one) int (legacy binaryGood) = true ∧ both [] (neg one) int (legacy negGood) = true ∧ both [some (.refined int (.eq (.var 0) (.integer 1)))] (add (.local 0) one) int (guide [some (.refined int (.eq (.var 0) (.integer 1)))] false [.refined int (.eq (.var 0) (.integer 1)),int] int [localGuide,literal]) = true ∧ both [] (neg one) (.refined int (.le (.var 0) (.var 0))) (guide [] true [int] (.refined int (.le (.var 0) (.var 0))) [literal]) = true"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+      "name": "arity_rejections",
+      "statement": "theorem arity_rejections : rejects [] (add one one) int (retag [] binaryGood) = true ∧ rejects [] (add one one) int (retag [int] binaryGood) = true ∧ rejects [] (add one one) int (retag [int,int,int] binaryGood) = true ∧ rejects [] (neg one) int (retag [] negGood) = true ∧ rejects [] (neg one) int (retag [int,int] negGood) = true"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+      "name": "compatibility_rejections",
+      "statement": "theorem compatibility_rejections : closed [] (add yes one) int wrongLeft = false ∧ opened [] (add yes one) int wrongLeft = false ∧ closed [] (add one yes) int wrongRight = false ∧ opened [] (add one yes) int wrongRight = false ∧ closed [] (neg yes) int wrongNeg = false ∧ opened [] (neg yes) int wrongNeg = false"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+      "name": "sort_rejections",
+      "statement": "theorem sort_rejections : closed [] (add one one) int (retag [bool,int] binaryGood) = false ∧ opened [] (add one one) int (retag [bool,int] binaryGood) = false ∧ closed [] (neg one) int (retag [bool] negGood) = false ∧ opened [] (neg one) int (retag [bool] negGood) = false"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+      "name": "compatibility_boundary",
+      "statement": "theorem compatibility_boundary : shape false wrongLeft = true ∧ shape false wrongRight = true ∧ shape true wrongNeg = true ∧ headReady false wrongLeft = true ∧ headReady false wrongRight = true ∧ headReady true wrongNeg = true ∧ Check.annotation (input []) [] [] [] bool = true ∧ Check.annotation (input []) [] [] [] int = true ∧ CheckOpen.annotation (input [.path]) [] [] [] bool = true ∧ CheckOpen.annotation (input [.path]) [] [] [] int = true ∧ both [] yes bool literal = true ∧ both [] one int literal = true ∧ fits false [bool,int] wrongLeft false = false ∧ fits false [bool,int] wrongLeft true = false ∧ fits false [int,bool] wrongRight false = false ∧ fits false [int,bool] wrongRight true = false ∧ fits true [bool] wrongNeg false = false ∧ fits true [bool] wrongNeg true = false"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+      "name": "result_is_distinct",
+      "statement": "theorem result_is_distinct : CheckCompare.rawTyEq StandardSupport.atoms int (.refined int (.le (.var 0) (.var 0))) = false"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+      "name": "sort_boundary",
+      "statement": "theorem sort_boundary : headReady false (retag [bool,int] binaryGood) = true ∧ closed [] one bool literal = false ∧ opened [] one bool literal = false"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+      "name": "formation_boundary",
+      "statement": "theorem formation_boundary : headReady false (retag [illSorted,int] binaryGood) = true ∧ Check.annotation (input []) [] [] [] illSorted = false ∧ CheckOpen.annotation (input [.path]) [] [] [] illSorted = false ∧ rejects [] (add one one) int (retag [illSorted,int] binaryGood) = true"
+    }
+  ],
+  "holes": [],
+  "newAxioms": [],
+  "definitions": {
+    "changed": [
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/CheckNoRangeClauses.lean",
+        "kind": "def",
+        "name": "checkExprAt",
+        "occurrence": 0,
+        "old_sha256": "0cd4a0b2ea2b1a619c96d4ac71b5326a8db4adee125be60b030761b251bde3e1",
+        "new_sha256": "5af9b5a9957d63ceaeb65e71e18e5f9efece2820014cc1ec9e1ff6ff1a577a5c",
+        "diff": "--- base/formal/Benitoite/Release/Refinement/Surface/CheckNoRangeClauses.lean\n+++ target/formal/Benitoite/Release/Refinement/Surface/CheckNoRangeClauses.lean\n@@ -467,12 +467,15 @@\n           match q.opPrim (.binary o) t with\n           | some (b, ts) => match head q rows C Γ path (.primName b ts [] []) h 0 with\n             | some (sg, ds) =>\n-              let Γ' := bindParams Γ [t, t]; let Φ' := liftMany 2 Φ\n-              allChecks [(Operator.binary o).allowed t, CheckArguments.tysEq q.formation.atoms ts ((Operator.binary o).typeArgs t), ds.isEmpty,\n-                checkExprAt q rows Δ C Γ Φ R .other (child path 0) lhs t ε gl,\n-                checkExprAt q rows Δ C Γ Φ R .other (child path 1) rhs t ε gr,\n-                valsTel q C Γ 2 Γ' Φ' path [.var 1, .var 0] (Tel.shiftV 2 0 sg) (h.ty 0) (h.eff 0) h 0,\n-                subtype q Γ' Φ' h 0 (h.ty 0) (a.shiftV 2 0), covers q (ε.shiftV 2 0) (h.eff 0), annotation q C Γ path a]\n+              match h.operatorTypes [t,t] with\n+              | [l,u] =>\n+                let Γ' := bindParams Γ [l,u]; let Φ' := liftMany 2 Φ\n+                allChecks [(if h.typeLists.isEmpty then true else (annotation q C Γ path l && annotation q C Γ path u)), (Operator.binary o).allowed t, CheckArguments.tysEq q.formation.atoms ts ((Operator.binary o).typeArgs t), ds.isEmpty,\n+                  checkExprAt q rows Δ C Γ Φ R .other (child path 0) lhs l ε gl,\n+                  checkExprAt q rows Δ C Γ Φ R .other (child path 1) rhs u ε gr,\n+                  valsTel q C Γ 2 Γ' Φ' path [.var 1, .var 0] (Tel.shiftV 2 0 sg) (h.ty 0) (h.eff 0) h 0,\n+                  subtype q Γ' Φ' h 0 (h.ty 0) (a.shiftV 2 0), covers q (ε.shiftV 2 0) (h.eff 0), annotation q C Γ path a]\n+              | _ => false\n             | none => false\n           | none => false\n         | _, _ => false\n@@ -480,11 +483,14 @@\n         | .neg t e, [ge] => match q.opPrim .neg t with\n           | some (b, ts) => match head q rows C Γ path (.primName b ts [] []) h 0 with\n             | some (sg, ds) =>\n-              let Γ' := bindParams Γ [t]; let Φ' := liftMany 1 Φ\n-              allChecks [Operator.neg.allowed t, ts.isEmpty, ds.isEmpty, rawTyEq q.formation.atoms t a,\n-                checkExprAt q rows Δ C Γ Φ R .other (child path 0) e t ε ge,\n-                valsTel q C Γ 1 Γ' Φ' path [.var 0] (Tel.shiftV 1 0 sg) (h.ty 0) (h.eff 0) h 0,\n-                subtype q Γ' Φ' h 0 (h.ty 0) (t.shiftV 1 0), covers q (ε.shiftV 1 0) (h.eff 0), annotation q C Γ path t]\n+              match h.operatorTypes [t] with\n+              | [l] =>\n+                let Γ' := bindParams Γ [l]; let Φ' := liftMany 1 Φ\n+                allChecks [(if h.typeLists.isEmpty then true else annotation q C Γ path l), Operator.neg.allowed t, ts.isEmpty, ds.isEmpty,\n+                  checkExprAt q rows Δ C Γ Φ R .other (child path 0) e l ε ge,\n+                  valsTel q C Γ 1 Γ' Φ' path [.var 0] (Tel.shiftV 1 0 sg) (h.ty 0) (h.eff 0) h 0,\n+                  subtype q Γ' Φ' h 0 (h.ty 0) (a.shiftV 1 0), covers q (ε.shiftV 1 0) (h.eff 0), annotation q C Γ path t, annotation q C Γ path a]\n+              | _ => false\n             | none => false\n           | none => false\n         | _, _ => false\n"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean",
+        "kind": "def",
+        "name": "checkExprAt",
+        "occurrence": 0,
+        "old_sha256": "123ff81d3f3417e22cc3b27baea9a4c77969143cee4b68173383ba8669d8a316",
+        "new_sha256": "19eb2a886f81b8567d883447bd69e48d726c87ddb60440838c119f0edc868603",
+        "diff": "--- base/formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean\n+++ target/formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean\n@@ -466,12 +466,15 @@\n           match q.opPrim (.binary o) t with\n           | some (b, ts) => match head q rows C Γ path (.primName b ts [] []) h 0 with\n             | some (sg, ds) =>\n-              let Γ' := bindParams Γ [t, t]; let Φ' := liftMany 2 Φ\n-              allChecks [(Operator.binary o).allowed t, CheckArguments.tysEq q.formation.atoms ts ((Operator.binary o).typeArgs t), ds.isEmpty,\n-                checkExprAt q rows Δ C Γ Φ R .other (child path 0) lhs t ε gl,\n-                checkExprAt q rows Δ C Γ Φ R .other (child path 1) rhs t ε gr,\n-                valsTel q C Γ 2 Γ' Φ' path [.var 1, .var 0] (Tel.shiftV 2 0 sg) (h.ty 0) (h.eff 0) h 0,\n-                subtype q Γ' Φ' h 0 (h.ty 0) (a.shiftV 2 0), covers q (ε.shiftV 2 0) (h.eff 0), annotation q C Γ path a]\n+              match h.operatorTypes [t,t] with\n+              | [l,u] =>\n+                let Γ' := bindParams Γ [l,u]; let Φ' := liftMany 2 Φ\n+                allChecks [(if h.typeLists.isEmpty then true else (annotation q C Γ path l && annotation q C Γ path u)), (Operator.binary o).allowed t, CheckArguments.tysEq q.formation.atoms ts ((Operator.binary o).typeArgs t), ds.isEmpty,\n+                  checkExprAt q rows Δ C Γ Φ R .other (child path 0) lhs l ε gl,\n+                  checkExprAt q rows Δ C Γ Φ R .other (child path 1) rhs u ε gr,\n+                  valsTel q C Γ 2 Γ' Φ' path [.var 1, .var 0] (Tel.shiftV 2 0 sg) (h.ty 0) (h.eff 0) h 0,\n+                  subtype q Γ' Φ' h 0 (h.ty 0) (a.shiftV 2 0), covers q (ε.shiftV 2 0) (h.eff 0), annotation q C Γ path a]\n+              | _ => false\n             | none => false\n           | none => false\n         | _, _ => false\n@@ -479,11 +482,14 @@\n         | .neg t e, [ge] => match q.opPrim .neg t with\n           | some (b, ts) => match head q rows C Γ path (.primName b ts [] []) h 0 with\n             | some (sg, ds) =>\n-              let Γ' := bindParams Γ [t]; let Φ' := liftMany 1 Φ\n-              allChecks [Operator.neg.allowed t, ts.isEmpty, ds.isEmpty, rawTyEq q.formation.atoms t a,\n-                checkExprAt q rows Δ C Γ Φ R .other (child path 0) e t ε ge,\n-                valsTel q C Γ 1 Γ' Φ' path [.var 0] (Tel.shiftV 1 0 sg) (h.ty 0) (h.eff 0) h 0,\n-                subtype q Γ' Φ' h 0 (h.ty 0) (t.shiftV 1 0), covers q (ε.shiftV 1 0) (h.eff 0), annotation q C Γ path t]\n+              match h.operatorTypes [t] with\n+              | [l] =>\n+                let Γ' := bindParams Γ [l]; let Φ' := liftMany 1 Φ\n+                allChecks [(if h.typeLists.isEmpty then true else annotation q C Γ path l), Operator.neg.allowed t, ts.isEmpty, ds.isEmpty,\n+                  checkExprAt q rows Δ C Γ Φ R .other (child path 0) e l ε ge,\n+                  valsTel q C Γ 1 Γ' Φ' path [.var 0] (Tel.shiftV 1 0 sg) (h.ty 0) (h.eff 0) h 0,\n+                  subtype q Γ' Φ' h 0 (h.ty 0) (a.shiftV 1 0), covers q (ε.shiftV 1 0) (h.eff 0), annotation q C Γ path t, annotation q C Γ path a]\n+              | _ => false\n             | none => false\n           | none => false\n         | _, _ => false\n"
+      }
+    ],
+    "added": [
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/CheckGuide.lean",
+        "kind": "def",
+        "name": "Hints.operatorTypes",
+        "occurrence": 0,
+        "sha256": "27db7da8693d7a1e65abb9dc2b845cb140e537e40b67ea767e4cd6b7f12d3517",
+        "body": "def Hints.operatorTypes (h : Hints) (fallback : List Ty) : List Ty :=\n  if h.typeLists.isEmpty then fallback else h.tys 0"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 0,
+        "sha256": "78e6162213f1ae61a1172f9f45132cffd0d887385a955df967f916273c0cd53e",
+        "body": "attribute [local cbv_opaque] completed StandardModel.complete"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 1,
+        "sha256": "28d73419ddceaf7b8906c5c0e98986cb74329fd6d88bcd35defe78fa38dac10b",
+        "body": "attribute [local cbv_eval] add_lookup neg_lookup"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "add",
+        "occurrence": 0,
+        "sha256": "96814e38ff84fead0a5511bbdc639dbfa746cd22319e6f711f222be98cd7380d",
+        "body": "private def add (x y : Expr) : Expr := .binary .add int x y"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "binaryGood",
+        "occurrence": 0,
+        "sha256": "52f073ddb7642658387a41baba8f8b4384f122a95c9b86ad99d03c732e140f05",
+        "body": "private def binaryGood : Guide := guide [] false [int,int] int [literal,literal]"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "bool",
+        "occurrence": 0,
+        "sha256": "31976f089cb32f7a442bda77b2a958ffad3e39c217cdd470d3cddb70c22b6197",
+        "body": "private def bool : Ty := .base .boolean"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "both",
+        "occurrence": 0,
+        "sha256": "5fc356d659df76e1cf570c47a7d578f752dd1d698e6fa517c4ddcbe46ae36187",
+        "body": "private def both (Γ : Ctx) (e : Expr) (a : Ty) (g : Guide) : Bool :=\n  closed Γ e a g && opened Γ e a g"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "closed",
+        "occurrence": 0,
+        "sha256": "c8f7a1f1615f6b79fde183b0d98f6175b65423e8fd64d130391f05c699bcd668",
+        "body": "private def closed (Γ : Ctx) (e : Expr) (a : Ty) (g : Guide) : Bool :=\n  Check.checkExprAt (input []) [] [] [] Γ [] none .other [] e a Eff.empty (CheckFinite.guide StandardSupport.atoms g)"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "completed",
+        "occurrence": 0,
+        "sha256": "523705cb402992cf6e613dafbe2e855925770e6935eea3c17fc56f0248acb955",
+        "body": "private def completed : Builtins :=\n  StandardModel.complete StandardModel.nameLists (StandardModel.dataTable []) StandardModel.ApplicationExamples.noAssumptions"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "declarations",
+        "occurrence": 0,
+        "sha256": "9ea71fba1948503ec8faffe37919f99bed5bdd6f707618a96c4ab628c3e50f14",
+        "body": "private def declarations : Declarations := {funs := fun _ => none,cons := fun _ => none}"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "fits",
+        "occurrence": 0,
+        "sha256": "d117c2c7cd75af25d722a23da70d2068863570daa06be595836f47a6c2037694",
+        "body": "private def fits (unary : Bool) (types : List Ty) (g : Guide) (opened : Bool) : Bool :=\n  let q := input (if opened then [.path] else [])\n  let b := if unary then \"%Integer.negate\" else \"%Integer.add\"\n  let h := hints (CheckFinite.guide StandardSupport.atoms g)\n  let head := if opened then CheckOpen.head q [] [] [] [] (.primName b [] [] []) h 0\n    else Check.head q [] [] [] [] (.primName b [] [] []) h 0\n  match head with\n  | none => false\n  | some (sg,_) =>\n    let k := if unary then 1 else 2\n    if opened then CheckOpen.valsTel q [] [] k (bindParams [] types) [] []\n      (boundVars k) (Tel.shiftV k 0 sg) (h.ty 0) (h.eff 0) h 0\n    else Check.valsTel q [] [] k (bindParams [] types) [] []\n      (boundVars k) (Tel.shiftV k 0 sg) (h.ty 0) (h.eff 0) h 0"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "guide",
+        "occurrence": 0,
+        "sha256": "aae499a762e52a22a119fc794bc4a526039393c22b5f0b443f075f19f90912f3",
+        "body": "private def guide (Γ : Ctx) (unary : Bool) (types : List Ty) (result : Ty)\n    (children : List Guide) : Guide := Id.run do\n  let q := input []\n  let b := if unary then \"%Integer.negate\" else \"%Integer.add\"\n  let headExpr := Expr.primName b [] [] []\n  let some hg := inferHeadGuide q [] Γ [] headExpr | return .unknown\n  let h : Hints := {heads := [hg]}\n  let some (sg,_) := Check.head q [] [] Γ [] headExpr h 0 | return .unknown\n  let k := if unary then 1 else 2\n  let env := bindParams Γ types\n  let some (r,ec,gs) := inferValsTel q {} [] Γ k env [] [] (boundVars k) (Tel.shiftV k 0 sg) | return .unknown\n  return .node (if unary then .E_Neg else .E_Binary)\n    {types := [r],typeLists := [types],effects := [ec],arguments := [gs],heads := [hg],\n      subtypes := [inferLe q {} env [] [] 0 r (result.shiftV k 0)]} children"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "headReady",
+        "occurrence": 0,
+        "sha256": "29157542b40a04213a68d3a8ed470bbfcd32b37eabc5330c0401c47e89fecefe",
+        "body": "private def headReady (unary : Bool) (g : Guide) : Bool :=\n  let b := if unary then \"%Integer.negate\" else \"%Integer.add\"\n  (Check.head (input []) [] [] [] [] (.primName b [] [] []) (hints g) 0).isSome &&\n  (CheckOpen.head (input [.path]) [] [] [] [] (.primName b [] [] []) (hints g) 0).isSome"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "hints",
+        "occurrence": 0,
+        "sha256": "45580a34e4f75100101eb22e5eefb1c70e9a6f022a293342d281ba235df0e7ce",
+        "body": "private def hints : Guide → Hints\n  | .node _ h _ => h | _ => {}"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "illSorted",
+        "occurrence": 0,
+        "sha256": "921876e89484fd2ed980bf85a7bcc113a2ab195c0419192a6eb4721b1d81a2ab",
+        "body": "private def illSorted : Ty := .refined int (boolCond (.var 0) true)"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "input",
+        "occurrence": 0,
+        "sha256": "a34164416aeed70e5a5a686e0db281b48e369eab7aa1f5ca03f4d7e77019ebd8",
+        "body": "private def input (ks : List Scope.Domain.Kind := []) : Check.Input := {\n  D := declarations,builtinSource := .custom completed,opPrim := select,\n  admitsDec := fun b _ ts => decide (b = \"%Integer.add\" ∨ b = \"%Integer.negate\") && ts.isEmpty,\n  formation := {atoms := StandardSupport.atoms,ctors := fun _ => [],rangeKinds := ks},proofSteps := 1000 }"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "int",
+        "occurrence": 0,
+        "sha256": "0555c1164ca7d21ca9c621dc652d37dee2dbab73606c43030eb9fcd419c6d2bd",
+        "body": "private def int : Ty := .base .integer"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "legacy",
+        "occurrence": 0,
+        "sha256": "6b1ce9aba94f01d874b0dfc691bc4b5a4f66f37728e8c2409508edb726a20cff",
+        "body": "private def legacy : Guide → Guide\n  | .node r h children => .node r {h with typeLists := []} children\n  | _ => .unknown"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "literal",
+        "occurrence": 0,
+        "sha256": "e1e423bba582c7dcfa46d0f06bd5e78458bc4e505029b3196cbb6284aed59eb3",
+        "body": "private def literal : Guide := .node .E_Literal {} []"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "localGuide",
+        "occurrence": 0,
+        "sha256": "52fe628e9ba547260fb7e199016e32f4538459017bfbc32302893baecbc2a264",
+        "body": "private def localGuide : Guide := .node .E_Local {} []"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "neg",
+        "occurrence": 0,
+        "sha256": "db5c5cd05334f821942877ee40e5cb957a9f6e44396fee881270f867f891498b",
+        "body": "private def neg (x : Expr) : Expr := .neg int x"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "negGood",
+        "occurrence": 0,
+        "sha256": "0c3e6a6281b98ef7d9c0fe5f2b6259b2db5b56f3ff37d33317945e92054fbb77",
+        "body": "private def negGood : Guide := guide [] true [int] int [literal]"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "one",
+        "occurrence": 0,
+        "sha256": "ac5e54a1fb9e61cc0b27ae56d1dbc11c58119ee2ec47e6c65e5306b0314c31df",
+        "body": "private def one : Expr := .literal (.integer ⟨1,by decide⟩)"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "opened",
+        "occurrence": 0,
+        "sha256": "243314fb05a98921b66ce90190cf7c6d746012ba7533fa0faed24796adba36c1",
+        "body": "private def opened (Γ : Ctx) (e : Expr) (a : Ty) (g : Guide) : Bool :=\n  CheckOpen.checkExprAt (input [.path]) [] [] [] Γ [] none .other [] e a Eff.empty (CheckFinite.guide StandardSupport.atoms g)"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "rejects",
+        "occurrence": 0,
+        "sha256": "35c09daaeea496e6305a872bd89345a3c9271247ef3e01bfcf57607ab5332196",
+        "body": "private def rejects (Γ : Ctx) (e : Expr) (a : Ty) (g : Guide) : Bool :=\n  !closed Γ e a g && !opened Γ e a g"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "retag",
+        "occurrence": 0,
+        "sha256": "ea8028e6cf8353851f492c5ec649c2954e2b93180535b9d964f35f81199ada9b",
+        "body": "private def retag (types : List Ty) : Guide → Guide\n  | .node r h children => .node r {h with typeLists := [types]} children\n  | _ => .unknown"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "select",
+        "occurrence": 0,
+        "sha256": "f91f4c308065f099728044d96c2349c1691857e96cb1780e5cf3ae7122f9eec2",
+        "body": "private def select : OpPrim\n  | .binary .add, .base .integer => some (\"%Integer.add\", [])\n  | .neg, .base .integer => some (\"%Integer.negate\", [])\n  | _, _ => none"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "shape",
+        "occurrence": 0,
+        "sha256": "5fb4e6a50012432283d1d542d79ca3c25d684dd1fbe029e5caa9dffeeec1e424",
+        "body": "private def shape (unary : Bool) : Guide → Bool\n  | .node .E_Binary _ [_,_] => !unary\n  | .node .E_Neg _ [_] => unary\n  | _ => false"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "wrongLeft",
+        "occurrence": 0,
+        "sha256": "bc735800638023f87c1a58783a68545e0e992ecdfb0f06d93e6d797cc6ff976a",
+        "body": "private def wrongLeft : Guide := guide [] false [bool,int] int [literal,literal]"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "wrongNeg",
+        "occurrence": 0,
+        "sha256": "f5e1678ef3d07b2bf022f5fbfa4750779f415bb899330bfe5d380d9131691245",
+        "body": "private def wrongNeg : Guide := guide [] true [bool] int [literal]"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "wrongRight",
+        "occurrence": 0,
+        "sha256": "48720928e24f5bbe28cc35cbaed8d0fd4b5eb41294f708974b52f4a693448465",
+        "body": "private def wrongRight : Guide := guide [] false [int,bool] int [literal,literal]"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "yes",
+        "occurrence": 0,
+        "sha256": "6246ed844bc85b4c7c47a6173ec318d60a918048333c7602e49c90a823bc6a0d",
+        "body": "private def yes : Expr := .literal (.boolean true)"
+      }
+    ],
+    "removed": [],
+    "unchanged": 10847
+  }
+}

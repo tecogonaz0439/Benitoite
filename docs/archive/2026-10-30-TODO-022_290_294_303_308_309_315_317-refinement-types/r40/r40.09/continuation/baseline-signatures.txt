@@ -1,0 +1,7 @@
+基準: e289ef429417f29cd848d4305018ffa6d8efdf8e
+crates/benitoite/src/prelude/stdlib/Map.bnt
+public function fromList[K: key, V](pairs: List[Pair[K, V]]) -> Map[K, V]
+public function toList[K: key, V](m: Map[K, V]) -> List[Pair[K, V]]
+crates/benitoite/src/prelude/stdlib/Set.bnt
+public function fromList[T: key](xs: List[T]) -> Set[T]
+public function toList[T: key](s: Set[T]) -> List[T]

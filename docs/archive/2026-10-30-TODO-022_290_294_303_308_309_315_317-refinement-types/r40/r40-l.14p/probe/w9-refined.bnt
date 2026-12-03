@@ -1,0 +1,23 @@
+import Benitoite.Unofficial.NonEmptyList
+import Benitoite.Trait
+
+function nonempty(values: List[Integer]) -> Result[NonEmptyList.NonEmptyList[Integer], NonEmptyList.EmptyListError]
+  return NonEmptyList.fromList(values)
+end function
+
+function refined(values: List[Integer]) -> Result[List[Integer]{v | 0 < List.length(v)}, String]
+  match values with
+    case [] -> return Result.Error("empty")
+    case [first, ..rest] ->
+      bind ys <- List.append(xs: rest, x: first)
+      return Result.Ok(ys)
+  end match
+end function
+
+function main() -> Unit
+  return ()
+end function
+function probe() -> Result[Integer, String]
+  bind x <- try Result.mapError(r: refined([3, 4]), f: lambda(error) return Trait.Show.show(error)) or return
+  return Result.Ok(NonEmptyList.head(x))
+end function

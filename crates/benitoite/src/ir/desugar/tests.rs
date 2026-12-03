@@ -1,4 +1,4 @@
-//! ソースから公開の脱糖を呼び、IR の契約と独立した検査器を確かめる（設計書 07-03「テストの設計の原則」）。
+//! ソースから公開の脱糖を呼び、IR の契約と独立した検査器を確かめる（設計書 07-03「Test design principles」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(
     clippy::unwrap_used,
@@ -13,7 +13,282 @@ use crate::base::ModuleId;
 use crate::types::EffectName;
 
 fn compile(source: &str) -> CoreProgram {
-    desugar_files(&[("main.bnt", source)], false).3
+    let program = desugar_files(&[("main.bnt", source)], false).3;
+    assert_erased(&program);
+    program
+}
+
+#[test]
+fn issuer_is_not_a_core_operation() {
+    let (_, resolved, types, core) = desugar_files(
+        &[(
+            "main.bnt",
+            "import Benitoite.Unofficial.IO.Process\nimport Benitoite.Unofficial.Scope\nfunction f() -> Scope.PathBases uses Process.Environment\n return Process.pathBases()\nend function\n",
+        )],
+        false,
+    );
+    let issuer = resolved.stdlib("Benitoite.IO.Process.pathBases").unwrap();
+    let environment = resolved.stdlib("Benitoite.IO.Process.Environment").unwrap();
+    let effect = types.effects.get(environment).unwrap();
+    // `Builtins.CoreAssumptions.pathBases_membership`: 所属を保ち、操作の表には書かない
+    // （設計書 07-04「Correspondence of path bases and runtime checks with the language implementation」）。
+    assert!(!core.ops.iter().any(|op| op.binding == issuer));
+    assert!(core.issuer_effects.contains(&effect.name));
+    let lower = crate::ir::decision::lower_program(&core).unwrap();
+    assert_eq!(lower.issuer_effects, core.issuer_effects);
+    for name in [
+        "arguments",
+        "scriptDirectory",
+        "environmentVariable",
+        "workingDirectory",
+    ] {
+        let binding = resolved
+            .stdlib(&format!("Benitoite.IO.Process.{name}"))
+            .unwrap();
+        assert!(effect.ops.contains(&binding));
+        assert_eq!(
+            core.ops
+                .iter()
+                .filter(|op| op.binding == binding && op.effect == effect.name)
+                .count(),
+            1
+        );
+    }
+    assert_eq!(effect.ops.len(), 4);
+}
+
+/// 脱糖が IR に書く型のうち、型の引数でない全ての型から篩が消えていることを、
+/// 定義・式・局所・表で確かめる。型検査の入力をそのまま写すと、独立した検査器が
+/// 元の篩を再検査できない。呼び出し・構成子・メソッドの型の引数は、Lean の核と
+/// 同じく篩を残す（設計書 02-06「Core IR」）。その効果の引数は消えている。
+fn assert_erased(program: &CoreProgram) {
+    fn effect(path: &'static str, effects: &EffectSet) {
+        for failure in &effects.failures {
+            ty(path, failure);
+        }
+    }
+    fn ty(path: &'static str, value: &Ty) {
+        let mut pending = vec![value];
+        while let Some(value) = pending.pop() {
+            match value {
+                Ty::Refined(_) => panic!("refinement reached the IR at {path}: {value:?}"),
+                Ty::Con(_, args, _) => pending.extend(args),
+                Ty::Fn(function) => {
+                    effect(path, &function.effects);
+                    pending.extend(&function.params);
+                    pending.push(&function.ret);
+                }
+                Ty::App(_, args) => pending.extend(args),
+                Ty::Param(_) | Ty::Rigid { .. } => {}
+            }
+        }
+    }
+    fn type_args(path: &'static str, args: &TypeArgs) {
+        for effects in &args.effects {
+            effect(path, effects);
+        }
+    }
+    fn dict(path: &'static str, value: &DictVal) {
+        if let TypeArg::Ty(ty_value) = &value.arg {
+            ty(path, ty_value);
+        }
+        match &value.kind {
+            DictKind::Impl { tys, args, .. } => {
+                for arg in tys {
+                    if let TypeArg::Ty(ty_value) = arg {
+                        ty(path, ty_value);
+                    }
+                }
+                for arg in args {
+                    dict(path, arg);
+                }
+            }
+            DictKind::Super { of, .. } => dict(path, of),
+            DictKind::Param(_) | DictKind::ImplParam(_) => {}
+        }
+    }
+    fn var(path: &'static str, value: &Var) {
+        ty(path, &value.ty);
+    }
+    fn value<'a>(
+        path: &'static str,
+        root: &'a CoreVal,
+        pending: &mut Vec<(&'static str, &'a Comp)>,
+    ) {
+        ty(path, &root.ty);
+        match &root.kind {
+            ValKind::TopFn { targs, .. } | ValKind::Builtin { targs, .. } => type_args(path, targs),
+            ValKind::Op { targs, .. } => type_args(path, targs),
+            ValKind::Lambda(lambda) => {
+                for param in &lambda.params {
+                    var(path, param);
+                }
+                pending.push((path, &lambda.body));
+            }
+            ValKind::Ctor { args, .. } => {
+                for arg in args {
+                    value(path, arg, pending);
+                }
+            }
+            ValKind::List(args) => {
+                for arg in args {
+                    value(path, arg, pending);
+                }
+            }
+            ValKind::Var(_)
+            | ValKind::Const(_)
+            | ValKind::ConstRef(_)
+            | ValKind::External { .. }
+            | ValKind::RefineCheck { .. } => {}
+        }
+    }
+    fn comp<'a>(path: &'static str, root: &'a Comp) {
+        let mut pending: Vec<(&'static str, &'a Comp)> = vec![(path, root)];
+        while let Some((path, root)) = pending.pop() {
+            ty(path, &root.ty);
+            effect(path, &root.eff);
+            match &root.kind {
+                CompKind::BuilderLet { kind, body, .. } => {
+                    if let BuilderKind::List(element) = kind {
+                        ty(path, element);
+                    }
+                    pending.push((path, body));
+                }
+                CompKind::BuilderOp { kind, args, .. } => {
+                    if let BuilderKind::List(element) = kind {
+                        ty(path, element);
+                    }
+                    for arg in args {
+                        value(path, arg, &mut pending);
+                    }
+                }
+                CompKind::Return(value_ref) | CompKind::Escape(value_ref) => {
+                    value(path, value_ref, &mut pending);
+                }
+                CompKind::Let {
+                    var: local,
+                    bound,
+                    body,
+                } => {
+                    var(path, local);
+                    pending.push((path, bound));
+                    pending.push((path, body));
+                }
+                CompKind::App {
+                    func,
+                    dicts,
+                    args,
+                    exit_report,
+                } => {
+                    value(path, func, &mut pending);
+                    for arg in dicts {
+                        dict(path, arg);
+                    }
+                    for arg in args {
+                        value(path, arg, &mut pending);
+                    }
+                    if let Some(report) = exit_report {
+                        value(path, &report.cause, &mut pending);
+                        if let Some(message) = &report.message {
+                            value(path, message, &mut pending);
+                        }
+                    }
+                }
+                CompKind::Method(call) => {
+                    dict(path, &call.dict);
+                    dict(path, &call.dict);
+                    type_args(path, &call.targs);
+                    for arg in &call.dicts {
+                        dict(path, arg);
+                    }
+                    for arg in &call.args {
+                        value(path, arg, &mut pending);
+                    }
+                }
+                CompKind::If {
+                    cond,
+                    then_branch,
+                    else_branch,
+                } => {
+                    value(path, cond, &mut pending);
+                    pending.push((path, then_branch));
+                    pending.push((path, else_branch));
+                }
+                CompKind::Match {
+                    scrutinee,
+                    rows: _,
+                    arms,
+                } => {
+                    value(path, scrutinee, &mut pending);
+                    for arm in arms {
+                        for local in &arm.vars {
+                            var(path, local);
+                        }
+                        if let Some(guard) = &arm.guard {
+                            pending.push((path, guard));
+                        }
+                        pending.push((path, &arm.body));
+                    }
+                }
+                CompKind::Use { resource, body } => {
+                    value(path, resource, &mut pending);
+                    pending.push((path, body));
+                }
+                CompKind::Lazy { body, .. } => pending.push((path, body)),
+                CompKind::Handle(handle) => {
+                    pending.push((path, &handle.body));
+                    effect(path, &handle.handled);
+                    for clause in &handle.clauses {
+                        if let Some(failure) = &clause.failure_type {
+                            ty(path, failure);
+                        }
+                        for local in &clause.params {
+                            var(path, local);
+                        }
+                        ty(path, &clause.cont.arg);
+                        pending.push((path, &clause.body));
+                    }
+                }
+                CompKind::Resume { value: resumed, .. } => {
+                    value(path, resumed, &mut pending);
+                }
+            }
+        }
+    }
+    for (_, scheme) in program.schemes.iter() {
+        for param in &scheme.params {
+            ty("schemes", param);
+        }
+        ty("schemes", &scheme.ret);
+        effect("schemes", &scheme.effects);
+    }
+    for (_, adt) in program.adts.adts.iter() {
+        for ctor in &adt.ctors {
+            for field in &ctor.fields {
+                ty("adts", field);
+            }
+        }
+    }
+    for def in &program.defs {
+        for param in &def.params {
+            var("def.params", param);
+        }
+        ty("def.ret", &def.ret);
+        effect("def.eff", &def.eff);
+        comp("def.body", &def.body);
+    }
+    for implementation in &program.impls {
+        if let TypeArg::Ty(target) = &implementation.target {
+            ty("impl.target", target);
+        }
+        for constraint in &implementation.dict_params {
+            let _ = constraint.param;
+        }
+    }
+    for constant in &program.consts {
+        ty("const.ty", &constant.ty);
+        comp("const.body", &constant.body);
+    }
 }
 
 // 関門: 型検査を通った return が、脱糖後も関数の結果の型と整合する契約を守る。
@@ -99,7 +374,7 @@ fn result_position_returns_pass_core_check() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
-// 関門: R は最も内側の関数の型であり、lazy の本体にはない（設計書 01-12「関数の境界と `escape`：途中の `return` と `try`」）。
+// 関門: R は最も内側の関数の型であり、lazy の本体にはない（設計書 01-12「Function boundaries and `escape`: mid-body `return` and `try`」）。
 // 内側のラムダ・lazy の後で R を戻し忘れた場合、外側の with の return に誤った型が付く。
 // 途中の return・try と、ハンドラ・短絡の中には結果の位置を渡さないことも同じ境界で調べる。
 #[test]
@@ -240,6 +515,7 @@ fn walk_value<'a>(v: &'a CoreVal, comps: &mut Vec<&'a Comp>, vals: &mut Vec<&'a 
         | ValKind::TopFn { .. }
         | ValKind::Builtin { .. }
         | ValKind::External { .. }
+        | ValKind::RefineCheck { .. }
         | ValKind::Op { .. }
         | ValKind::ConstRef(_) => {}
     }
@@ -564,6 +840,212 @@ end function
         .unwrap();
     assert!(
         matches!(&nested.kind, CompKind::Let { bound, .. } if matches!(&bound.kind, CompKind::Return(Val { kind: ValKind::Var(_), .. })))
+    );
+}
+
+// 呼び出しの計算の形を、束縛した計算の並びと終端の計算の文字列で表す。`letN` は N 番目の
+// 束縛（書いた順）、引数は宣言の位置の順、名前は引数の名前（プレースホルダの引数は `hole`）である。
+fn call_shape(program: &CoreProgram, params: &[Var], body: &Comp) -> (Vec<String>, String) {
+    let mut lets = vec![];
+    let mut bound = vec![];
+    let mut current = body;
+    while let CompKind::Let {
+        var,
+        bound: computation,
+        body,
+    } = &current.kind
+    {
+        bound.push(shape_comp(program, params, &lets, computation));
+        lets.push(var.id);
+        current = body;
+    }
+    (bound, shape_comp(program, params, &lets, current))
+}
+fn shape_comp(program: &CoreProgram, params: &[Var], lets: &[VarId], c: &Comp) -> String {
+    let list = |vs: &[CoreVal]| {
+        vs.iter()
+            .map(|v| shape_val(program, params, lets, v))
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    if let CompKind::Return(v) = &c.kind {
+        format!("return {}", shape_val(program, params, lets, v))
+    } else if let CompKind::App { func, args, .. } = &c.kind {
+        format!("{}({})", shape_val(program, params, lets, func), list(args))
+    } else if let CompKind::Method(m) = &c.kind {
+        format!("method({})", list(&m.args))
+    } else {
+        "other".into()
+    }
+}
+fn shape_val(program: &CoreProgram, params: &[Var], lets: &[VarId], v: &CoreVal) -> String {
+    if let ValKind::Var(id) = &v.kind {
+        if let Some(i) = lets.iter().position(|l| l == id) {
+            format!("let{i}")
+        } else if let Some(p) = params.iter().find(|p| p.id == *id) {
+            p.name.clone().unwrap_or_else(|| "hole".into())
+        } else {
+            "free".into()
+        }
+    } else if let ValKind::Const(c) = &v.kind {
+        format!("{c:?}")
+    } else if let ValKind::Ctor { tag, args, .. } = &v.kind {
+        let args: Vec<_> = args
+            .iter()
+            .map(|a| shape_val(program, params, lets, a))
+            .collect();
+        format!("ctor{tag}({})", args.join(", "))
+    } else if let ValKind::TopFn { def, .. } = &v.kind {
+        program
+            .defs
+            .iter()
+            .find(|d| d.binding == *def)
+            .map_or_else(|| "fn".into(), |d| d.name.clone())
+    } else if matches!(v.kind, ValKind::Builtin { .. }) {
+        "builtin".into()
+    } else if matches!(v.kind, ValKind::Op { .. }) {
+        "op".into()
+    } else if matches!(v.kind, ValKind::ConstRef(_)) {
+        "constant".into()
+    } else if matches!(v.kind, ValKind::Lambda(_)) {
+        "lambda".into()
+    } else {
+        "other".into()
+    }
+}
+
+// 関門: 直接の頭の呼び出しが値の引数を束縛せずに元の値で渡し、値でない引数だけを書いた順に
+// 一度ずつ束縛することを守る。束縛した頭・パイプ・構成子・部分適用は全ての引数を束縛したまま
+// にすることも守る。期待は Lean の `S/Desugar.lean` の各定義から書いた。
+#[test]
+fn direct_calls_keep_value_arguments_and_bind_the_others_in_source_order() {
+    let source = r#"
+import Benitoite.Trait
+effect Log
+ function write(s: String) -> Unit
+end effect
+data Choice
+ Red
+ Blue(Integer)
+end data
+const limit: Integer = 3
+function one() -> Integer
+ return 1
+end function
+function identity(x: Integer) -> Integer
+ return x
+end function
+function two(a: Integer, b: Integer) -> Integer
+ return a
+end function
+function three(a: Integer, b: Integer, c: Integer) -> Integer
+ return a
+end function
+function pick(c: Choice, u: Unit, s: String, d: Float) -> Integer
+ return 0
+end function
+function apply(f: function(x: Integer) -> Integer, x: Integer) -> Integer
+ return f(x)
+end function
+function allValues(x: Integer) -> Integer
+ return two(b: -1, a: (x))
+end function
+function otherValues() -> Integer
+ return pick(d: -1.5, s: "s", u: (), c: Choice.Red)
+end function
+function mixed(x: Integer) -> Integer
+ return three(c: one(), a: x, b: identity(x))
+end function
+function notValues(x: Integer) -> Integer
+ return two(a: block x end block, b: limit)
+end function
+function functionValue(x: Integer) -> Integer
+ return apply(f: identity, x: x)
+end function
+function builtin(xs: List[Integer]) -> Integer
+ return List.length(xs)
+end function
+function operation(s: String) -> Unit uses Log
+ write(s)
+end function
+function method[T: Trait.Show](x: T) -> String
+ return Trait.Show.show(x)
+end function
+function constructor(x: Integer) -> Choice
+ return Choice.Blue(x)
+end function
+function piped(x: Integer) -> Integer
+ return x |> two(b: 1)
+end function
+function partial(x: Integer) -> function(b: Integer) -> Integer
+ return three(a: x, b: _, c: 2)
+end function
+"#;
+    let p = compile(source);
+    assert!(super::super::check::check_program(&p).is_empty());
+    let rows: [(&str, &[&str], &str); 12] = [
+        // desugarCall の callValues? = some: 括弧付きの値も束縛せず宣言順に渡す。
+        ("allValues", &[], "two(x, Int(-1))"),
+        // Expr.valueOf? の .nullCon・.unit・.literal・.negFloat も値である。
+        (
+            "otherValues",
+            &[],
+            "pick(ctor0(), Unit, Str(\"s\"), Float(-1.5))",
+        ),
+        // MixedCallPlan.desugar: 値でない引数だけを書いた順に束縛し、値と束縛を宣言順に並べる。
+        ("mixed", &["one()", "identity(x)"], "three(x, let1, let0)"),
+        // Expr.valueOf? は .block と .constE を値にしない（Exprs.argPlan の .evaluate）。
+        (
+            "notValues",
+            &["return x", "return constant"],
+            "two(let0, let1)",
+        ),
+        // .funName を値として使う式は値でない。
+        ("functionValue", &["return identity"], "apply(let0, x)"),
+        // directCallee の .primName。
+        ("builtin", &[], "builtin(xs)"),
+        // directCallee の .opName。
+        ("operation", &[], "op(s)"),
+        // directCallee の .methName。
+        ("method", &[], "method(x)"),
+        // directCallee = none（局所の頭）の callComp: 頭を束縛してから全ての引数を束縛する。
+        ("apply", &["return f", "return x"], "let0(let1)"),
+        // desugarExpr の .conCall: 構成子の呼び出しは全ての引数を束縛する。
+        ("constructor", &["return x"], "return ctor1(let0)"),
+        // desugarExpr の .pipe と callComp 1 [.var 0]: パイプの右辺の呼び出しは全ての引数を束縛する。
+        ("piped", &["return x", "return Int(1)"], "two(let0, let1)"),
+        // desugarExpr の .partialCall と desugarHoleArgs: 穴でない式は値でも束縛する
+        // （ラムダの本体の形。下で確かめる）。
+        ("partial", &[], "return lambda"),
+    ];
+    for (name, lets, terminal) in rows {
+        let d = def(&p, name);
+        let expected = (
+            lets.iter().map(ToString::to_string).collect::<Vec<_>>(),
+            terminal.to_string(),
+        );
+        assert_eq!(call_shape(&p, &d.params, &d.body), expected, "{name}");
+    }
+    let partial = def(&p, "partial");
+    let CompKind::Return(Val {
+        kind: ValKind::Lambda(lambda),
+        ..
+    }) = &partial.body.kind
+    else {
+        panic!("partial call is not a lambda")
+    };
+    let params: Vec<_> = partial
+        .params
+        .iter()
+        .chain(&lambda.params)
+        .cloned()
+        .collect();
+    assert_eq!(
+        call_shape(&p, &params, &lambda.body),
+        (
+            vec!["return x".to_string(), "return Int(2)".to_string()],
+            "three(let0, hole, let1)".to_string()
+        )
     );
 }
 
@@ -1506,4 +1988,907 @@ fn prepared_named_call_lowering_preserves_callee_then_source_order_and_argument_
             "desugar"
         );
     }
+}
+
+// 関門: 生成判定関数が三つ以上の構成子を持つ enum で、指定の構成子だけを
+// true、ほかの全てを false にする腕を持つことを守る。
+#[test]
+fn tester_lowers_to_constructor_test() {
+    let program = compile(
+        "data Shape\n  Circle(Float)\n  Square(Float)\n  Triangle(Float)\nend data\nfunction use(v: Shape) -> Unit\n  if Shape.isCircle(v) then () else () end if\n  if Shape.isSquare(v) then () else () end if\n  if Shape.isTriangle(v) then () else () end if\n  return ()\nend function\nfunction main() -> Unit\n  ()\nend function",
+    );
+    for (name, target) in [
+        ("Shape.isCircle", 0),
+        ("Shape.isSquare", 1),
+        ("Shape.isTriangle", 2),
+    ] {
+        let def = program
+            .defs
+            .iter()
+            .find(|def| def.name == name)
+            .unwrap_or_else(|| {
+                panic!(
+                    "missing tester {name}: {:?}",
+                    program.defs.iter().map(|d| &d.name).collect::<Vec<_>>()
+                )
+            });
+        let CompKind::Match { rows, arms, .. } = &def.body.kind else {
+            panic!("{name} is not a match: {:?}", def.body.kind);
+        };
+        assert_eq!(rows.len(), 3, "{name}");
+        assert_eq!(arms.len(), 3, "{name}");
+        for (index, (row, arm)) in rows.iter().zip(arms).enumerate() {
+            let CorePat::Ctor { tag, .. } = &row.pattern else {
+                panic!("{name} row is not a constructor: {:?}", row.pattern);
+            };
+            let expected = u32::try_from(index).unwrap_or(u32::MAX)
+                == u32::try_from(target).unwrap_or(u32::MAX);
+            let CompKind::Return(value) = &arm.body.kind else {
+                panic!("{name} arm is not a return");
+            };
+            let ValKind::Const(Const::Bool(actual)) = &value.kind else {
+                panic!("{name} arm is not a boolean: {:?}", value.kind);
+            };
+            assert_eq!(*actual, expected, "{name} tag {tag}");
+        }
+    }
+}
+
+// 関門: 範囲パラメータを持つ本体の開いた組み込みの参照を、コア IR の検査が受ける。
+
+// 関門: 範囲パラメータを持つ本体の開いた組み込みの参照を、コア IR の検査が受ける。
+#[test]
+fn open_range_reference_passes_core_check() {
+    let program = compile(
+        "import Benitoite.Unofficial.Scope\nimport Benitoite.Unofficial.IO.File\nfunction rd[range R: path](p: Scope.PathIn[R]) -> String uses File.Read[R]\n  bind _ <- File.readTextIn(path: p)\n  return \"\"\nend function",
+    );
+    assert!(program.defs.iter().any(|def| def.name == "rd"));
+}
+
+fn find_builtin_mut(comp: &mut Comp) -> Option<&mut CoreVal> {
+    match &mut comp.kind {
+        CompKind::Let { bound, body, .. } => {
+            if find_builtin_mut(bound).is_none() {
+                find_builtin_mut(body)
+            } else {
+                find_builtin_mut(bound)
+            }
+        }
+        CompKind::App { func, .. } if matches!(func.kind, ValKind::Builtin { .. }) => Some(func),
+        CompKind::App { .. }
+        | CompKind::BuilderLet { .. }
+        | CompKind::BuilderOp { .. }
+        | CompKind::Return(_)
+        | CompKind::Method(_)
+        | CompKind::If { .. }
+        | CompKind::Match { .. }
+        | CompKind::Escape(_)
+        | CompKind::Use { .. }
+        | CompKind::Lazy { .. }
+        | CompKind::Handle(_)
+        | CompKind::Resume { .. } => None,
+    }
+}
+
+fn find_app_argument_mut(comp: &mut Comp) -> Option<&mut CoreVal> {
+    match &mut comp.kind {
+        CompKind::Let { bound, body, .. } => {
+            if find_app_argument_mut(bound).is_none() {
+                find_app_argument_mut(body)
+            } else {
+                find_app_argument_mut(bound)
+            }
+        }
+        CompKind::App { args, .. } => args.first_mut(),
+        CompKind::BuilderLet { .. }
+        | CompKind::BuilderOp { .. }
+        | CompKind::Return(_)
+        | CompKind::Method(_)
+        | CompKind::If { .. }
+        | CompKind::Match { .. }
+        | CompKind::Escape(_)
+        | CompKind::Use { .. }
+        | CompKind::Lazy { .. }
+        | CompKind::Handle(_)
+        | CompKind::Resume { .. } => None,
+    }
+}
+// 関門: 範囲パラメータを持つ本体で、閉じた効果・閉じた引数の値・範囲外の
+// 範囲変数・長さの違う関数参照の列を、コア IR の検査が断る。
+#[test]
+fn core_rejects_range_counterexamples() {
+    use crate::types::builtin::RangeIndex;
+    use crate::types::scope::{PathPattern, Range};
+    let source = "import Benitoite.Unofficial.Scope\nimport Benitoite.Unofficial.IO.File\nfunction rd[range R: path](p: Scope.PathIn[R]) -> String uses File.Read[R]\n  bind _ <- File.readTextIn(path: p)\n  return \"\"\nend function";
+    let etc =
+        Range::Path(PathPattern::parse("/etc/**").unwrap_or_else(|error| panic!("{error:?}")));
+
+    let mut program = compile(source);
+    let rd = program
+        .defs
+        .iter_mut()
+        .find(|def| def.name == "rd")
+        .unwrap_or_else(|| panic!("rd"));
+    let builtin = find_builtin_mut(&mut rd.body).unwrap_or_else(|| panic!("builtin"));
+    let ValKind::Builtin { ranges, .. } = &mut builtin.kind else {
+        panic!("builtin")
+    };
+    *ranges = vec![RangeIndex::fixed(etc.clone())];
+    assert!(!crate::ir::check::check_program(&program).is_empty());
+
+    let mut program = compile(source);
+    let rd = program
+        .defs
+        .iter_mut()
+        .find(|def| def.name == "rd")
+        .unwrap_or_else(|| panic!("rd"));
+    let argument = find_app_argument_mut(&mut rd.body).unwrap_or_else(|| panic!("argument"));
+    argument.ty = Ty::Con(
+        TyCon::Builtin(BuiltinTypeId::PATH_IN),
+        Vec::new(),
+        RangeIndex::fixed(etc),
+    );
+    assert!(!crate::ir::check::check_program(&program).is_empty());
+
+    let mut program = compile(source);
+    let rd = program
+        .defs
+        .iter_mut()
+        .find(|def| def.name == "rd")
+        .unwrap_or_else(|| panic!("rd"));
+    let builtin = find_builtin_mut(&mut rd.body).unwrap_or_else(|| panic!("builtin"));
+    let ValKind::Builtin { ranges, .. } = &mut builtin.kind else {
+        panic!("builtin")
+    };
+    *ranges = vec![RangeIndex::var(1)];
+    assert!(!crate::ir::check::check_program(&program).is_empty());
+}
+
+fn find_topfn_mut(comp: &mut Comp) -> Option<&mut CoreVal> {
+    match &mut comp.kind {
+        CompKind::Let { bound, body, .. } => {
+            if find_topfn_mut(bound).is_none() {
+                find_topfn_mut(body)
+            } else {
+                find_topfn_mut(bound)
+            }
+        }
+        CompKind::App { func, .. } if matches!(func.kind, ValKind::TopFn { .. }) => Some(func),
+        CompKind::App { .. }
+        | CompKind::BuilderLet { .. }
+        | CompKind::BuilderOp { .. }
+        | CompKind::Return(_)
+        | CompKind::Method(_)
+        | CompKind::If { .. }
+        | CompKind::Match { .. }
+        | CompKind::Escape(_)
+        | CompKind::Use { .. }
+        | CompKind::Lazy { .. }
+        | CompKind::Handle(_)
+        | CompKind::Resume { .. } => None,
+    }
+}
+
+// 関門: 範囲の署名が無い関数への範囲引数を、コア IR の検査が長さと
+// 呼出し元の範囲の文脈の両方で断る。
+#[test]
+fn range_arguments_are_checked_without_a_range_signature() {
+    use crate::types::builtin::RangeIndex;
+    let mut program = compile(
+        "function id(x: Integer) -> Integer\n  return x\nend function\nfunction main() -> Unit\n  bind _ <- id(x: 1)\nend function",
+    );
+    let main = program
+        .defs
+        .iter_mut()
+        .find(|def| def.name == "main")
+        .unwrap_or_else(|| panic!("main"));
+    let func = find_topfn_mut(&mut main.body).unwrap_or_else(|| panic!("topfn"));
+    let ValKind::TopFn { ranges, .. } = &mut func.kind else {
+        panic!("topfn")
+    };
+    *ranges = vec![RangeIndex::var(0)];
+    assert!(!crate::ir::check::check_program(&program).is_empty());
+}
+
+// 関門: 脱糖が IR に書く全ての型から篩を消し、定義の効果・射影の関数・
+// ADT の欄の型まで独立した検査器と一致することを守る。
+#[test]
+fn refinement_erasure_covers_effects_projection_functions_and_adt_fields() {
+    let cases = [
+        "import Benitoite.Unofficial.Failure\nfunction f() -> Unit uses Failure.Fail[Integer{v | 0 < v}]\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function",
+        "record Box\n  values: List[Integer{v | 0 < v}]\nend record\nfunction main() -> Unit\n  ()\nend function",
+    ];
+    for source in cases {
+        // compile は脱糖の出力の全ての型を走査する。
+        let program = compile(source);
+        let errors = crate::ir::check::check_program(&program);
+        assert!(errors.is_empty(), "{errors:#?}");
+    }
+}
+
+// 関門: 呼び出しと構成子の型の引数は、コア IR で型検査の篩を残し、下位 IR へ移す
+// ときに芯へ戻る。値の型は芯で求めるので、独立した検査器も通る（設計書 02-06「Core IR」）。
+// Lean の核は型実引数の篩を残し、`E_Fun` と `RefinementCheck.delta` がそれを読む。
+#[test]
+fn call_type_arguments_keep_refinements_until_lowering() {
+    let program = compile(
+        "function id[T](value: T) -> T\n  return value\nend function\nfunction f(x: Integer{v | 0 <= v}) -> Option[Integer{v | 0 <= v}]\n  bind y <- id(value: x)\n  return Option.Some(y)\nend function\nfunction main() -> Unit\n  ()\nend function",
+    );
+    let errors = crate::ir::check::check_program(&program);
+    assert!(errors.is_empty(), "{errors:#?}");
+    let mut f = program
+        .defs
+        .iter()
+        .find(|def| def.name == "f")
+        .unwrap_or_else(|| panic!("f"))
+        .clone();
+    let call = find_topfn_mut(&mut f.body).unwrap_or_else(|| panic!("topfn"));
+    let ValKind::TopFn { targs, .. } = &call.kind else {
+        panic!("topfn")
+    };
+    let [TypeArg::Ty(Ty::Refined(argument))] = targs.tys.as_slice() else {
+        panic!("refined type argument expected: {targs:?}")
+    };
+    assert_eq!(argument.base(), &basic(BuiltinTypeId::INTEGER));
+    // 呼び出しの値の型は芯の引数で代入した型である。
+    let Ty::Fn(function) = &call.ty else {
+        panic!("function type")
+    };
+    assert_eq!(function.params, vec![basic(BuiltinTypeId::INTEGER)]);
+    assert_eq!(function.ret, basic(BuiltinTypeId::INTEGER));
+    let lower = crate::ir::decision::lower_program(&program).unwrap();
+    let lowered = lower
+        .defs
+        .iter()
+        .find(|def| def.name == "f")
+        .unwrap_or_else(|| panic!("lowered f"));
+    let core_text = format!("{:?}", f.body);
+    let lower_text = format!("{:?}", lowered.body);
+    assert!(core_text.contains("Refined("), "{core_text}");
+    assert!(!lower_text.contains("Refined("), "{lower_text}");
+}
+
+// 関門: `=`・`<>` の `eq[T]`・`ne[T]` の T は、明示の型の引数と同じく篩を残し、下位 IR へ
+// 移すときに芯へ戻る（設計書 02-06「Core IR」）。Lean の脱糖は表層の選択の型をそのまま
+// 型実引数にするので、T を芯にすると脱糖の比較が食い違う。集合の要素とマップのキーは
+// Lean の部分型の不変の位置なので、表層の選択の型を芯にして合わせることもできない。
+// 既存の型の引数の試験は名前の式の呼び出しだけを扱い、演算子が合成する T に届かない。
+#[test]
+fn equality_type_arguments_keep_refinements_until_lowering() {
+    let program = compile(
+        "type Pos = Integer{v | 0 < v}\nfunction same(a: Pos, b: Pos) -> Boolean\n  return a = b\nend function\nfunction sets(a: Set[Pos], b: Set[Pos]) -> Boolean\n  return a <> b\nend function\nfunction keys(a: Map[Pos, Integer], b: Map[Pos, Integer]) -> Boolean\n  return a = b\nend function\nfunction main() -> Unit\n  ()\nend function",
+    );
+    let errors = crate::ir::check::check_program(&program);
+    assert!(errors.is_empty(), "{errors:#?}");
+    let lower = crate::ir::decision::lower_program(&program).unwrap();
+    for (name, builtin) in [("same", "%eq"), ("sets", "%ne"), ("keys", "%eq")] {
+        let calls = builtin_calls(&def(&program, name).body);
+        let [(called, targs, _)] = calls.as_slice() else {
+            panic!("{name}: one equality call expected: {calls:?}")
+        };
+        assert_eq!(*called, builtin, "{name}");
+        let [TypeArg::Ty(argument)] = targs.tys.as_slice() else {
+            panic!("{name}: one type argument expected: {targs:?}")
+        };
+        assert!(argument.has_refinement(), "{name}: {argument:?}");
+        let lowered = lower
+            .defs
+            .iter()
+            .find(|def| def.name == name)
+            .unwrap_or_else(|| panic!("lowered {name}"));
+        // 下位 IR の呼び出しの型の引数は芯で、値の型は芯の T の二引数から Boolean への関数である。
+        let mut pending = vec![&lowered.body];
+        let mut lowered_calls = Vec::new();
+        while let Some(comp) = pending.pop() {
+            if let crate::ir::lower_ir::LCompKind::Let { bound, body, .. } = &comp.kind {
+                pending.push(bound);
+                pending.push(body);
+            } else if let crate::ir::lower_ir::LCompKind::App {
+                func:
+                    Val {
+                        kind: ValKind::Builtin { targs, .. },
+                        ty,
+                        ..
+                    },
+                ..
+            } = &comp.kind
+            {
+                lowered_calls.push((targs, ty));
+            }
+        }
+        let [(targs, ty)] = lowered_calls.as_slice() else {
+            panic!("{name}: one lowered equality call expected: {lowered_calls:?}")
+        };
+        let [TypeArg::Ty(core)] = targs.tys.as_slice() else {
+            panic!("{name}: one lowered type argument expected: {targs:?}")
+        };
+        assert!(!core.has_refinement(), "{name}: {core:?}");
+        assert_eq!(core, &argument.erase_refinements(), "{name}");
+        let Ty::Fn(function) = ty else {
+            panic!("{name}: function type expected: {ty:?}")
+        };
+        assert_eq!(function.params, vec![core.clone(), core.clone()], "{name}");
+        assert_eq!(function.ret, basic(BuiltinTypeId::BOOLEAN), "{name}");
+    }
+}
+
+// 関門: 範囲パラメータを持たない定義の範囲変数と、関数参照の列の長さの
+// 違いを、コア IR の検査が断る。
+#[test]
+fn core_rejects_range_variables_outside_and_wrong_length() {
+    use crate::types::builtin::RangeIndex;
+    let mut program = compile(
+        "import Benitoite.Unofficial.Scope\nimport Benitoite.Unofficial.IO.File\nfunction f(p: Scope.PathIn[\"/data/**\"]) -> String uses File.Read[\"/data/**\"]\n  bind _ <- File.readTextIn(path: p)\n  return \"\"\nend function",
+    );
+    let f = program
+        .defs
+        .iter_mut()
+        .find(|def| def.name == "f")
+        .unwrap_or_else(|| panic!("f"));
+    let builtin = find_builtin_mut(&mut f.body).unwrap_or_else(|| panic!("builtin"));
+    let ValKind::Builtin { ranges, .. } = &mut builtin.kind else {
+        panic!("builtin")
+    };
+    *ranges = vec![RangeIndex::var(0)];
+    assert!(!crate::ir::check::check_program(&program).is_empty());
+
+    let mut program = compile(
+        "import Benitoite.Unofficial.Scope\nimport Benitoite.Unofficial.IO.File\nfunction read[range R: path](p: Scope.PathIn[R]) -> String uses File.Read[R]\n  bind _ <- File.readTextIn(path: p)\n  return \"\"\nend function\nfunction caller(p: Scope.PathIn[\"/data/**\"]) -> String uses File.Read[\"/data/**\"]\n  bind _ <- read(p: p)\n  return \"\"\nend function",
+    );
+    let caller = program
+        .defs
+        .iter_mut()
+        .find(|def| def.name == "caller")
+        .unwrap_or_else(|| panic!("caller"));
+    let func = find_topfn_mut(&mut caller.body).unwrap_or_else(|| panic!("topfn"));
+    let ValKind::TopFn { ranges, .. } = &mut func.kind else {
+        panic!("topfn")
+    };
+    *ranges = Vec::new();
+    assert!(!crate::ir::check::check_program(&program).is_empty());
+}
+
+// 関門: 判定の関数の結果を束縛しても、局所の型に篩が残らずコア IR の検査を通る。
+#[test]
+fn tester_result_binding_erases_refinements() {
+    let program = compile(
+        "data Shape\n  Circle(Float)\n  Square(Float)\nend data\nfunction use(c: Shape) -> Unit\n  bind b <- Shape.isCircle(c)\n  if b then () else () end if\nend function\nfunction main() -> Unit\n  ()\nend function",
+    );
+    assert!(program.defs.iter().any(|def| def.name == "use"));
+}
+
+// 関門: 篩型の引数を持つ利用者の関数の定義が、コア IR の検査を通る。
+#[test]
+fn refined_parameter_definition_passes_core_check() {
+    let program = compile(
+        "function f(x: Integer{v | 0 < v}) -> Integer\n  return 1\nend function\nfunction main() -> Unit\n  ()\nend function",
+    );
+    assert!(program.defs.iter().any(|def| def.name == "f"));
+}
+
+// 関門: 範囲パラメータを入れ子の位置に持つ利用者の関数を、コア IR の検査が受ける。
+#[test]
+fn nested_user_range_signature_passes_core_check() {
+    let program = compile(
+        "import Benitoite.Unofficial.Scope\nfunction count[range R: path](ps: List[Scope.PathIn[R]]) -> Integer\n  return 1\nend function\nfunction app[range R: path](p: Scope.PathIn[R], f: function(q: Scope.PathIn[R]) -> Integer) -> Integer\n  return f(q: p)\nend function\nfunction main() -> Unit\n  ()\nend function",
+    );
+    assert!(program.defs.iter().any(|def| def.name == "count"));
+}
+
+// 関門: 総称の関数へ範囲の値を渡す形が、呼出し元の範囲変数を保ったまま
+// コア IR の検査を通る。
+#[test]
+fn generic_application_preserves_caller_range() {
+    let program = compile(
+        "import Benitoite.Unofficial.Scope\nimport Benitoite.Unofficial.IO.File\nfunction id[T](x: T) -> T\n  return x\nend function\nfunction rd[range R: path](p: Scope.PathIn[R]) -> Integer uses File.Read[R]\n  bind q <- id(x: p)\n  return 1\nend function\nfunction main() -> Unit\n  ()\nend function",
+    );
+    assert!(program.defs.iter().any(|def| def.name == "rd"));
+}
+
+// 関門: 範囲と型引数を併せ持つ関数へ範囲の値を渡しても、呼出し元の
+// 範囲変数が呼び出し先の列で読み替わらない。
+#[test]
+fn range_and_type_arguments_preserve_caller_range() {
+    let program = compile(
+        "import Benitoite.Unofficial.Scope\nfunction both[range Q: path, T](p: Scope.PathIn[Q], x: T) -> T\n  return x\nend function\nfunction rd[range R: path](r: Scope.PathIn[R]) -> Scope.PathIn[R]\n  return both(p: r, x: r)\nend function\nfunction main() -> Unit\n  ()\nend function",
+    );
+    assert!(program.defs.iter().any(|def| def.name == "rd"));
+}
+
+// 関門: 篩の結果型を持つ操作を再開しない節で扱う形が、コア IR の検査を通る。
+#[test]
+fn handler_continuation_erases_refined_operation_result() {
+    let program = compile(
+        "effect Ask\n  function ask() -> Integer{v | 0 < v}\nend effect\nfunction f() -> Integer\n  return handle 5 with\n    case ask() -> 2\n  end handle\nend function\nfunction main() -> Unit\n  ()\nend function",
+    );
+    assert!(program.defs.iter().any(|def| def.name == "f"));
+}
+
+// 関門: 入れ子の位置に範囲を持つ利用者の関数を main から呼ぶ形が、
+// コア IR の検査を通る。
+#[test]
+fn nested_user_range_call_passes_core_check() {
+    let program = compile(
+        "import Benitoite.Unofficial.Scope\nfunction count[range R: path](ps: List[Scope.PathIn[R]]) -> Integer\n  return 1\nend function\nfunction main() -> Unit\n  match Scope.checkPathIn(pattern: \"/tmp/**\", path: \"/tmp/x\") with\n    case Result.Ok(p) -> bind _ <- count(ps: [p, p])\n    case Result.Error(_) -> ()\n  end match\nend function",
+    );
+    assert!(program.defs.iter().any(|def| def.name == "count"));
+}
+
+// 関門: 閉じた範囲の引数 e と、呼出し元の範囲 R の引数 r を併せ持つ
+// 呼び出しで、r の型が PathIn[var(0)] のまま保たれる。
+#[test]
+fn closed_and_open_arguments_keep_the_caller_range() {
+    let program = compile(
+        "import Benitoite.Unofficial.Scope\nfunction both[range Q: path, T](p: Scope.PathIn[Q], x: T) -> T\n  return x\nend function\nfunction rd[range R: path](r: Scope.PathIn[R]) -> Scope.PathIn[R]\n  match Scope.checkPathIn(pattern: \"/etc/**\", path: \"/etc/x\") with\n    case Result.Ok(e) -> return both(p: e, x: r)\n    case Result.Error(_) -> return r\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
+    );
+    assert!(program.defs.iter().any(|def| def.name == "rd"));
+}
+
+// 関門: 範囲パラメータを持つメソッドの直接の呼び出しが、呼び出しごとの閉じた列を
+// メソッドの呼び出しの IR に運び、二つの呼び出しが列を共有しないことを守る。
+#[test]
+fn method_call_carries_range_arguments() {
+    let source = r#"import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+record Config
+  name: String
+end record
+trait Store[T]
+  function load[range R: path](target: T, path: Scope.PathIn[R]) -> String uses File.Read[R]
+end trait
+implement Store[Config]
+  function load[range R: path](target: Config, path: Scope.PathIn[R]) -> String uses File.Read[R]
+    return ""
+  end function
+end implement
+function readData(c: Config, p: Scope.PathIn["/data/**"]) -> Unit uses File.Read["/data/**"]
+  bind _ <- Store.load(target: c, path: p)
+  ()
+end function
+function readTmp(c: Config, p: Scope.PathIn["/tmp/**"]) -> Unit uses File.Read["/tmp/**"]
+  bind _ <- Store.load(target: c, path: p)
+  ()
+end function
+"#;
+    let p = compile(source);
+    let column = |pattern: &str| {
+        let parsed = crate::types::scope::PathPattern::parse(pattern)
+            .unwrap_or_else(|_| panic!("path pattern {pattern}"));
+        vec![crate::types::builtin::RangeIndex::fixed(
+            crate::types::scope::Range::Path(parsed),
+        )]
+    };
+    for (function, pattern) in [("readData", "/data/**"), ("readTmp", "/tmp/**")] {
+        let methods: Vec<_> = nodes(&def(&p, function).body)
+            .0
+            .into_iter()
+            .filter_map(|comp| {
+                if let CompKind::Method(method) = &comp.kind {
+                    Some(method.ranges.clone())
+                } else {
+                    None
+                }
+            })
+            .collect();
+        assert_eq!(methods.len(), 1, "{function}");
+        assert_eq!(methods[0], column(pattern), "{function}");
+    }
+}
+
+// 関門: 呼び出しの頭の式の中の入れ子の呼び出しの引数に置いたメソッド・操作の値と、
+// 括弧で囲んだ呼び出しの頭が、参照の位置の閉じた列（Top）を IR に運ぶことを守る。
+// 列が名前の式の鍵で残らないと、脱糖は受理済みの呼び出しの範囲を見つけられない。
+#[test]
+fn value_inside_call_head_carries_its_top_range_column() {
+    let store = r#"import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+record Config
+  name: String
+end record
+trait Store[T]
+  function load[range R: path](target: T, path: Scope.PathIn[R]) -> String uses File.Read[R]
+end trait
+implement Store[Config]
+  function load[range R: path](target: Config, path: Scope.PathIn[R]) -> String uses File.Read[R]
+    return ""
+  end function
+end implement
+function use(c: Config, p: Scope.PathIn) -> Unit uses File.Read
+  bind _ <- (Store.load)(target: c, path: p)
+  ()
+end function
+function main() -> Unit
+  ()
+end function
+"#;
+    let p = compile(store);
+    let (comps, _) = nodes(&def(&p, "use").body);
+    let columns: Vec<_> = comps
+        .into_iter()
+        .filter_map(|comp| match &comp.kind {
+            CompKind::Method(method) => Some(method.ranges.clone()),
+            CompKind::BuilderLet { .. }
+            | CompKind::BuilderOp { .. }
+            | CompKind::Return(_)
+            | CompKind::Let { .. }
+            | CompKind::App { .. }
+            | CompKind::If { .. }
+            | CompKind::Match { .. }
+            | CompKind::Escape(_)
+            | CompKind::Use { .. }
+            | CompKind::Lazy { .. }
+            | CompKind::Handle(_)
+            | CompKind::Resume { .. } => None,
+        })
+        .collect();
+    assert_eq!(
+        columns,
+        vec![vec![crate::types::builtin::RangeIndex::TOP]],
+        "the parenthesized head must be one closed Top column"
+    );
+
+    let operation = r#"import Benitoite.Unofficial.Scope
+effect Source
+  function get[range R: path]() -> Scope.PathIn[R]
+end effect
+function id[T](x: T) -> T
+  return x
+end function
+function use() -> Unit uses Source
+  bind q <- id(x: get)()
+  bind _ <- q
+  ()
+end function
+function main() -> Unit
+  ()
+end function
+"#;
+    let p = compile(operation);
+    let (_, vals) = nodes(&def(&p, "use").body);
+    let columns: Vec<_> = vals
+        .into_iter()
+        .filter_map(|value| match &value.kind {
+            ValKind::Op { ranges, .. } => Some(ranges.clone()),
+            ValKind::Var(_)
+            | ValKind::Const(_)
+            | ValKind::TopFn { .. }
+            | ValKind::Builtin { .. }
+            | ValKind::External { .. }
+            | ValKind::RefineCheck { .. }
+            | ValKind::Lambda(_)
+            | ValKind::Ctor { .. }
+            | ValKind::List(_)
+            | ValKind::ConstRef(_) => None,
+        })
+        .collect();
+    assert_eq!(
+        columns,
+        vec![vec![crate::types::builtin::RangeIndex::TOP]],
+        "the operation value must be one closed Top column"
+    );
+}
+
+// 関門: 範囲パラメータを持つ操作のハンドラの節が、束縛する範囲の個数を IR に保ち、
+// 節の本体の範囲の位置の呼び出しの列に節の剛な範囲の変数を残すことを守る。
+#[test]
+fn clause_binds_operation_range_parameters() {
+    let source = r#"import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+effect Source
+  function fetch[range R: path](path: Scope.PathIn[R]) -> Scope.PathIn[R]
+end effect
+function expect[range S: path](q: Scope.PathIn[S]) -> Unit
+  ()
+end function
+function handled(p: Scope.PathIn["/data/**"]) -> Unit uses File.Read
+  handle
+    bind q <- fetch(path: p)
+    ()
+  with
+    case fetch(path) ->
+      expect(q: path)
+      bind _ <- File.readTextIn(path: path)
+      resume(path)
+  end handle
+end function
+"#;
+    let p = compile(source);
+    let terminal = terminal(&def(&p, "handled").body);
+    let CompKind::Handle(handle) = &terminal.kind else {
+        panic!("expected handle")
+    };
+    assert_eq!(handle.clauses.len(), 1);
+    let clause = &handle.clauses[0];
+    assert_eq!(clause.nranges, 1);
+    let clause_variable = crate::types::builtin::RangeIndex::clause_var(
+        clause.node,
+        0,
+        crate::types::scope::Kind::Path,
+    );
+    assert_eq!(
+        clause.cont.arg,
+        Ty::Con(
+            TyCon::Builtin(BuiltinTypeId::PATH_IN),
+            vec![],
+            clause_variable.clone(),
+        )
+    );
+    let found = nodes(&clause.body).0.into_iter().any(|comp| {
+        matches!(
+            &comp.kind,
+            CompKind::App {
+                func:
+                    CoreVal {
+                        kind: ValKind::Builtin { ranges, .. },
+                        ..
+                    },
+                ..
+            } if ranges == &vec![clause_variable.clone()]
+        )
+    });
+    assert!(
+        found,
+        "clause call does not carry the clause range variable"
+    );
+}
+
+// 関門: 節の本体の効果が handle の式の効果へ流れるとき、節が束縛した剛な範囲の
+// 変数の原子を外の文脈へ残さず、同名の Top の原子へ丸めることを守る。
+#[test]
+fn clause_range_effect_is_widened_to_top_on_the_handle() {
+    let source = r#"import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+effect Source
+  function fetch[range R: path](path: Scope.PathIn[R]) -> Unit
+end effect
+function handled(p: Scope.PathIn["/data/**"]) -> Unit uses File.Read
+  handle
+    fetch(path: p)
+  with
+    case fetch(path) ->
+      bind _ <- File.readTextIn(path: path)
+      resume(())
+  end handle
+end function
+"#;
+    let p = compile(source);
+    let terminal = terminal(&def(&p, "handled").body);
+    let CompKind::Handle(handle) = &terminal.kind else {
+        panic!("expected handle")
+    };
+    let clause = &handle.clauses[0];
+    let clause_variable = crate::types::builtin::RangeIndex::clause_var(
+        clause.node,
+        0,
+        crate::types::scope::Kind::Path,
+    );
+    // 節の中の呼び出しの効果には、節の変数の原子が残る。
+    assert!(
+        nodes(&clause.body).0.iter().any(|comp| comp
+            .eff
+            .names
+            .iter()
+            .any(|name| name.index() == &clause_variable)),
+        "the clause body should use the clause range variable"
+    );
+    // handle の式の効果には、同名の Top の原子だけが残る。
+    assert!(
+        terminal.eff.names.iter().any(|name| name
+            == &EffectName::Builtin(
+                BuiltinEffectId::FILE_READ,
+                crate::types::builtin::RangeIndex::TOP
+            )),
+        "{:?}",
+        terminal.eff
+    );
+    assert!(
+        terminal
+            .eff
+            .names
+            .iter()
+            .all(|name| name.index().clause_variable().is_none()),
+        "{:?}",
+        terminal.eff
+    );
+}
+
+// 関門: 脱糖の公開出力で、消去前の篩と実行へ渡す環境の契約を守る。
+// 型検査と計画の単体試験は、脱糖の targs による消去やラムダの捕捉漏れへ届かない。
+// 本物のソースから通し、既存の IR 走査を使うので本番の差し込み口は不要である。
+fn refine_calls(body: &Comp) -> Vec<(&crate::types::check_plan::RefineCheckPlan, &[CoreVal])> {
+    nodes(body)
+        .0
+        .into_iter()
+        .filter_map(|c| {
+            if let CompKind::App {
+                func:
+                    Val {
+                        kind: ValKind::RefineCheck { plan },
+                        ..
+                    },
+                args,
+                ..
+            } = &c.kind
+            {
+                Some((plan.as_ref(), args.as_slice()))
+            } else {
+                None
+            }
+        })
+        .collect()
+}
+
+#[test]
+fn refine_check_plan_keeps_layers() {
+    use crate::types::check_plan::CheckNode;
+    let rows = [
+        // Lean: RefinementCheck.accepts.refined / PublicNames.checkAdmits。
+        ("alias", "type Pos = Integer{x | 0 < x}", "Pos", "Integer"),
+        // Lean: RefinementCheck.instantiated / V_Sub.forget / PublicNames.checkAdmits。
+        (
+            "widened input",
+            "type Pos = Integer{x | 0 < x}",
+            "Integer{x | x < 10}",
+            "Pos",
+        ),
+        // Lean: RefinementCheck.accepts.refined / Observation.measure.listLength。
+        (
+            "list",
+            "",
+            "List[Integer]{xs | 0 < List.length(xs)}",
+            "List[Integer]",
+        ),
+        // Lean: RefinementCheck.accepts.refined / RecordDecl.refinement。
+        (
+            "record",
+            "record Span\n start: Integer\n stop: Integer\nend record\ntype ValidSpan = Span{s | Span.start(s) <= Span.stop(s)}",
+            "ValidSpan",
+            "Span",
+        ),
+    ];
+    for (label, declarations, target, input) in rows {
+        let source = format!(
+            "import Benitoite.Unofficial.Refinement\n{declarations}\nfunction f(value: {input}) -> Result[{target}, Refinement.CheckError]\n return Refinement.check(value: value)\nend function"
+        );
+        let core = compile(&source);
+        let calls = refine_calls(&def(&core, "f").body);
+        assert_eq!(calls.len(), 1, "{label}");
+        let (plan, args) = calls[0];
+        assert!(plan.outer_only);
+        assert!(
+            matches!(
+                plan.nodes[usize::try_from(plan.root.0).unwrap()],
+                CheckNode::Refined { .. }
+            ),
+            "{label}"
+        );
+        assert_eq!(args.len(), 1);
+        assert!(!plan.expected.is_empty());
+        let lower = crate::ir::decision::lower_program(&core).unwrap();
+        assert!(lower.defs.iter().any(|d| d.name == "f"));
+        // Lean: PublicNames.checkAdmits（p = truth）/ RefinementCheck.accepts。
+        // 同じ入力を裸の目標へ渡せば検査する層は無く、通常の Ok を返す。
+        let bare = source.replace(&format!("Result[{target},"), &format!("Result[{input},"));
+        let bare = compile(&bare);
+        // Pos 自体に層があればその層は残す。
+        if input != "Pos" {
+            assert!(refine_calls(&def(&bare, "f").body).is_empty(), "{label}");
+        }
+        crate::ir::decision::lower_program(&bare).unwrap();
+        // Lean: PublicNames.checkAdmits。芯の異なる目標は受理しない。
+        let unrelated = source.replace(&format!("Result[{target},"), "Result[Boolean,");
+        let (_, _, _, diagnostics) =
+            crate::typeck::test_support::check_files(&[("main.bnt", &unrelated)], false);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|d| d.code == Some(crate::diag::DiagCode::E0401)),
+            "{label}: {diagnostics:#?}"
+        );
+    }
+}
+
+#[test]
+fn refine_check_passes_environment_values() {
+    use crate::types::check_plan::EnvSource;
+    let source = "import Benitoite.Unofficial.Refinement\nfunction f(n: Integer, value: Integer) -> Unit\n bind result: Result[Integer{x | x < n}, Refinement.CheckError] <- Refinement.check(value: value)\n bind check: function(value: Integer) -> Result[Integer{x | x < n}, Refinement.CheckError] <- Refinement.check\n ()\nend function";
+    let core = compile(source);
+    let f = def(&core, "f");
+    let calls = refine_calls(&f.body);
+    assert_eq!(calls.len(), 2);
+    for (plan, args) in calls {
+        assert_eq!(plan.env.len(), 1);
+        assert_eq!(plan.env[0].source, EnvSource::Hidden(0));
+        assert_eq!(args.len(), 2);
+        assert_eq!(args[1].kind, ValKind::Var(f.params[0].id));
+    }
+    let lambdas: Vec<_> = nodes(&f.body)
+        .1
+        .into_iter()
+        .filter_map(|v| {
+            if let ValKind::Lambda(l) = &v.kind {
+                Some(l)
+            } else {
+                None
+            }
+        })
+        .collect();
+    assert_eq!(lambdas.len(), 1);
+    assert_eq!(lambdas[0].params.len(), 1);
+    assert_eq!(refine_calls(&lambdas[0].body).len(), 1);
+    // Lean: Γ.Readable。拒否: 範囲外の変数を捕捉しない。
+    let bad = source.replace("x < n", "x < missing");
+    let (_, _, _, diagnostics) =
+        crate::typeck::test_support::check_files(&[("main.bnt", &bad)], false);
+    assert!(diagnostics.iter().any(crate::diag::Diagnostic::is_error));
+}
+
+#[test]
+fn refine_check_polymorphic_environment_is_unobserved() {
+    use crate::types::check_plan::CheckNode;
+    let core = compile(
+        "import Benitoite.Unofficial.Refinement\nfunction f[T](xs: List[T], value: Integer) -> Unit\n bind result: Result[Integer{x | x < List.length(xs)}, Refinement.CheckError] <- Refinement.check(value: value)\n ()\nend function",
+    );
+    let calls = refine_calls(&def(&core, "f").body);
+    assert_eq!(calls.len(), 1);
+    let (plan, args) = calls[0];
+    assert_eq!(args.len(), 2);
+    assert_eq!(plan.env.len(), 1);
+    // Lean: Ty.sort?.tvar / Val.toTermSlots / Observation.measure.listLength。
+    let CheckNode::List(element) = plan.nodes[usize::try_from(plan.env[0].shape.0).unwrap()] else {
+        panic!("list shape");
+    };
+    assert_eq!(
+        plan.nodes[usize::try_from(element.0).unwrap()],
+        CheckNode::Unobserved
+    );
+    // Lean: FieldRef.Declared。拒否: sort の無い型パラメータを整数として読めない。
+    let (_, _, _, diagnostics) = crate::typeck::test_support::check_files(
+        &[(
+            "main.bnt",
+            "import Benitoite.Unofficial.Refinement\nrecord Box[T]\n value: T\nend record\nfunction f[T](box: Box[T]) -> Unit\n bind result: Result[Integer{x | x < Box.value(box)}, Refinement.CheckError] <- Refinement.check(value: 1)\n ()\nend function",
+        )],
+        false,
+    );
+    assert!(
+        diagnostics
+            .iter()
+            .any(|d| d.code == Some(crate::diag::DiagCode::E0469)),
+        "{diagnostics:#?}"
+    );
+}
+
+#[test]
+fn refine_check_environment_carries_types() {
+    use crate::types::check_plan::CheckNode;
+    let core = compile(
+        "import Benitoite.Unofficial.Refinement\ndata Shape\n Point(Integer)\nend data\nfunction f(xs: List[Shape], value: Integer) -> Unit\n bind result: Result[Integer{x | x < List.length(xs)}, Refinement.CheckError] <- Refinement.check(value: value)\n ()\nend function",
+    );
+    let f = def(&core, "f");
+    let (plan, args) = refine_calls(&f.body)[0];
+    assert_eq!(args.len(), 2);
+    assert_eq!(plan.env.len(), 1);
+    // Lean: Val.toTerm?.list / Val.toTerm?.con。環境の宣言型の行へ到達する。
+    let CheckNode::List(element) = plan.nodes[usize::try_from(plan.env[0].shape.0).unwrap()] else {
+        panic!("list shape");
+    };
+    let CheckNode::Data { decl, .. } = plan.nodes[usize::try_from(element.0).unwrap()] else {
+        panic!("data shape");
+    };
+    let Ty::Con(_, arguments, _) = &f.params[0].ty else {
+        panic!("list type");
+    };
+    let Ty::Con(TyCon::Adt(shape), _, _) = arguments[0] else {
+        panic!("shape type");
+    };
+    assert_eq!(plan.decls[usize::try_from(decl.0).unwrap()].adt, shape);
+    // Lean: PublicNames.checkAdmits。拒否: 同名の自由変数でも型が違えば述語が型付かない。
+    let (_, _, _, diagnostics) = crate::typeck::test_support::check_files(
+        &[(
+            "main.bnt",
+            "import Benitoite.Unofficial.Refinement\nfunction f(xs: Integer) -> Unit\n bind result: Result[Integer{x | x < List.length(xs)}, Refinement.CheckError] <- Refinement.check(value: 1)\n ()\nend function",
+        )],
+        false,
+    );
+    assert!(diagnostics.iter().any(crate::diag::Diagnostic::is_error));
 }

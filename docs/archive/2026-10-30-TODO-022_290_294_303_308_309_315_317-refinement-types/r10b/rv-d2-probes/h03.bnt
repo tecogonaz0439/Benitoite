@@ -1,0 +1,9 @@
+function f2(a: Integer, b: Integer{v | a < v}) -> Unit
+  ()
+end function
+function g() -> Integer
+  return f2
+end function
+function main() -> Unit
+  ()
+end function

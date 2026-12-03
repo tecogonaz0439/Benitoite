@@ -1,4 +1,4 @@
-//! 局所構築器の私有 Host バッファと失敗の原子性（設計書 02-09「構築器の物理バッファ」）。
+//! 局所構築器の私有 Host バッファと失敗の原子性（設計書 02-09「Physical buffers of builders」）。
 
 use super::{CheckedLen, HostData, NoGcCtx, Slot, Trace, Tracer, Value};
 use crate::resolve::builders::{BuilderClass, BuilderOp};

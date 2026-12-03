@@ -1,0 +1,5748 @@
+{
+  "schema_version": 1,
+  "candidate_commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "candidate_tree": "498a7086df56c14e50801f92925781d4a398b79f",
+  "run": "f-final-c3-20261202",
+  "scope": "V10.06 build and preparation only",
+  "builds": [
+    {
+      "node": "m1macmini",
+      "readback_path": "farm-live-m1macmini-b34f5022/build-final-readback.json",
+      "wrapper": {
+        "version": 2,
+        "node": "m1macmini",
+        "action": "build",
+        "invocation_suffix": "",
+        "candidate_commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+        "candidate_tree": "498a7086df56c14e50801f92925781d4a398b79f",
+        "run": "f-final-c3-20261202",
+        "config_sha256": "a0c47687760c11f798e066a7575461d413283c3049edb2440190cc8141a8eb24",
+        "state": "finished",
+        "start": "2026-12-02T08:20:34.858613+00:00",
+        "command": [
+          "bash",
+          "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/run.sh",
+          "m1macmini",
+          "build"
+        ],
+        "inherited_cargo_build_jobs": null,
+        "effective_cargo_build_jobs": "3",
+        "end": "2026-12-02T08:25:29.873943+00:00",
+        "exit": 0,
+        "wall_seconds": 295.017722833
+      },
+      "stages": [
+        {
+          "id": "identity",
+          "state": "finished",
+          "start": "2026-12-02T08:20:35.413249+00:00",
+          "command": [
+            "bash",
+            "-euc",
+            "\n            hostname -s\n            printf \"run.sh Bash %s\\n\" \"$1\"\n            python3 --version\n            uname -a\n            git rev-parse HEAD HEAD^{tree}\n            git branch --show-current\n            git status --porcelain=v1 --untracked-files=all\n            rustc -vV\n            cargo -Vv\n            for name in CARGO_TARGET_DIR CARGO_INCREMENTAL CARGO_BUILD_TARGET RUSTFLAGS CARGO_ENCODED_RUSTFLAGS \\\n                RUSTC_WRAPPER RUSTUP_TOOLCHAIN SOURCE_DATE_EPOCH BENITOITE_BUILD_COMMIT BENITOITE_BUILD_DIRTY; do\n                printf \"%s=%s\\n\" \"$name\" \"${!name-<unset>}\"\n            done\n            elan --version\n            (cd formal && lean --version && lake --version)\n            df -h . \"$2\"\n        ",
+            "identity",
+            "3.2.57(1)-release",
+            "<repo>"
+          ],
+          "scopeMemoryMax": null,
+          "observerPid": 37527,
+          "end": "2026-12-02T08:20:36.539289+00:00",
+          "wallSeconds": 1.125,
+          "exit": 0,
+          "childExit": 0,
+          "peakRssBytes": 56098816,
+          "cgroup": null,
+          "scopePeakBytes": null,
+          "scopeMemoryMaxBytes": null,
+          "scopeSwapMaxBytes": null,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "bytes"
+        },
+        {
+          "id": "lake-build",
+          "state": "finished",
+          "start": "2026-12-02T08:20:36.624234+00:00",
+          "command": [
+            "bash",
+            "-c",
+            "cd formal && lake build"
+          ],
+          "scopeMemoryMax": null,
+          "observerPid": 37545,
+          "end": "2026-12-02T08:20:37.380212+00:00",
+          "wallSeconds": 0.756,
+          "exit": 0,
+          "childExit": 0,
+          "peakRssBytes": 103628800,
+          "cgroup": null,
+          "scopePeakBytes": null,
+          "scopeMemoryMaxBytes": null,
+          "scopeSwapMaxBytes": null,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "bytes"
+        },
+        {
+          "id": "rust-answerer",
+          "state": "finished",
+          "start": "2026-12-02T08:20:37.426163+00:00",
+          "command": [
+            "env",
+            "CARGO_TARGET_DIR=<repo>/target/formal-exchange",
+            "cargo",
+            "build",
+            "--locked",
+            "-p",
+            "benitoite",
+            "--features",
+            "formal-exchange",
+            "--example",
+            "answer_proof_queries"
+          ],
+          "scopeMemoryMax": null,
+          "observerPid": 37550,
+          "end": "2026-12-02T08:23:07.280011+00:00",
+          "wallSeconds": 149.856,
+          "exit": 0,
+          "childExit": 0,
+          "peakRssBytes": 4596105216,
+          "cgroup": null,
+          "scopePeakBytes": null,
+          "scopeMemoryMaxBytes": null,
+          "scopeSwapMaxBytes": null,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "bytes"
+        },
+        {
+          "id": "rust-exchange-cli",
+          "state": "finished",
+          "start": "2026-12-02T08:23:07.323560+00:00",
+          "command": [
+            "env",
+            "CARGO_TARGET_DIR=<repo>/target/formal-cli",
+            "cargo",
+            "build",
+            "--locked",
+            "-p",
+            "benitoite",
+            "--features",
+            "formal-exchange",
+            "--bin",
+            "benitoite"
+          ],
+          "scopeMemoryMax": null,
+          "observerPid": 38272,
+          "end": "2026-12-02T08:25:29.323413+00:00",
+          "wallSeconds": 142.002,
+          "exit": 0,
+          "childExit": 0,
+          "peakRssBytes": 4611899392,
+          "cgroup": null,
+          "scopePeakBytes": null,
+          "scopeMemoryMaxBytes": null,
+          "scopeSwapMaxBytes": null,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "bytes"
+        }
+      ],
+      "artifacts": [
+        {
+          "path": "formal/.lake/build/bin/desugarDiff",
+          "exists": true,
+          "bytes": 158377744,
+          "sha256": "28e312d3f803d46e5047cd70cb6396d862a5e25098cb06ada113002454cda365"
+        },
+        {
+          "path": "formal/.lake/build/bin/builtinCheck",
+          "exists": true,
+          "bytes": 158217584,
+          "sha256": "1e5ba99040465b80651e63a06a01deac7f681063e22901466c68ac7c51d2b513"
+        },
+        {
+          "path": "formal/.lake/build/bin/coverageDiff",
+          "exists": true,
+          "bytes": 137840736,
+          "sha256": "757045d9bf74b808b5f797baa75cffc6b3a58a1392c4bb794f6772a8542092bc"
+        },
+        {
+          "path": "formal/.lake/build/bin/coverageProgramDiff",
+          "exists": true,
+          "bytes": 139831024,
+          "sha256": "836fd2b0d16e94af08151c68341ba2c017d4178d659cf992e5e7ad038cf491f0"
+        },
+        {
+          "path": "formal/.lake/build/bin/surfaceCheck",
+          "exists": true,
+          "bytes": 161018720,
+          "sha256": "8dd253129659a4b36fc62d68637a8429f3e719051b9eb62f6a4612b7ad999621"
+        },
+        {
+          "path": "formal/.lake/build/bin/surfaceCheckAll",
+          "exists": true,
+          "bytes": 161104976,
+          "sha256": "27cc106babc09c886dcbe14280a857e80062bc987e4659e9fd2c27b86e6be6b9"
+        },
+        {
+          "path": "formal/.lake/build/bin/intervalDiff",
+          "exists": true,
+          "bytes": 138835264,
+          "sha256": "007eb91f86c474ed2b5afad989dad518599c17d0950b86adbf60d138eeb6b846"
+        },
+        {
+          "path": "target/formal-exchange/debug/examples/answer_proof_queries",
+          "exists": true,
+          "bytes": 9143384,
+          "sha256": "37a55e43dde427b0b29a28357dad0e418624da8f4b8252700fd632f50eb0dde2"
+        },
+        {
+          "path": "target/formal-cli/debug/benitoite",
+          "exists": true,
+          "bytes": 141811528,
+          "sha256": "eed01284bd0ada30d30868dd7c24595f88a270c880202a7a1c9657f9657b7919"
+        }
+      ],
+      "git_clean_after": true,
+      "available_bytes": 288822366208,
+      "memory_observation": {
+        "heavy_stage_ids": [
+          "lake-build",
+          "rust-answerer",
+          "rust-exchange-cli"
+        ],
+        "scope_limits_observed": false,
+        "scope_memory_max_bytes": null,
+        "scope_swap_max_bytes": null,
+        "separate_outer_scope_values_observed": false
+      }
+    },
+    {
+      "node": "mpgz690edgew",
+      "readback_path": "farm-live-mpgz690edgew-b34f5022/build-final-readback.json",
+      "wrapper": {
+        "version": 2,
+        "node": "mpgz690edgew",
+        "action": "build",
+        "invocation_suffix": "",
+        "candidate_commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+        "candidate_tree": "498a7086df56c14e50801f92925781d4a398b79f",
+        "run": "f-final-c3-20261202",
+        "config_sha256": "a0c47687760c11f798e066a7575461d413283c3049edb2440190cc8141a8eb24",
+        "state": "finished",
+        "start": "2026-12-02T08:20:19.037975+00:00",
+        "command": [
+          "bash",
+          "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/run.sh",
+          "mpgz690edgew",
+          "build"
+        ],
+        "inherited_cargo_build_jobs": null,
+        "effective_cargo_build_jobs": "3",
+        "end": "2026-12-02T08:27:44.557435+00:00",
+        "exit": 0,
+        "wall_seconds": 445.5193816870451
+      },
+      "stages": [
+        {
+          "id": "identity",
+          "state": "finished",
+          "start": "2026-12-02T08:20:19.431087+00:00",
+          "command": [
+            "bash",
+            "-euc",
+            "\n            hostname -s\n            printf \"run.sh Bash %s\\n\" \"$1\"\n            python3 --version\n            uname -a\n            git rev-parse HEAD HEAD^{tree}\n            git branch --show-current\n            git status --porcelain=v1 --untracked-files=all\n            rustc -vV\n            cargo -Vv\n            for name in CARGO_TARGET_DIR CARGO_INCREMENTAL CARGO_BUILD_TARGET RUSTFLAGS CARGO_ENCODED_RUSTFLAGS \\\n                RUSTC_WRAPPER RUSTUP_TOOLCHAIN SOURCE_DATE_EPOCH BENITOITE_BUILD_COMMIT BENITOITE_BUILD_DIRTY; do\n                printf \"%s=%s\\n\" \"$name\" \"${!name-<unset>}\"\n            done\n            elan --version\n            (cd formal && lean --version && lake --version)\n            df -h . \"$2\"\n        ",
+            "identity",
+            "5.2.37(1)-release",
+            "<repo>"
+          ],
+          "scopeMemoryMax": null,
+          "observerPid": 1808335,
+          "end": "2026-12-02T08:20:19.804070+00:00",
+          "wallSeconds": 0.373,
+          "exit": 0,
+          "childExit": 0,
+          "peakRssBytes": 109326336,
+          "cgroup": null,
+          "scopePeakBytes": null,
+          "scopeMemoryMaxBytes": null,
+          "scopeSwapMaxBytes": null,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB"
+        },
+        {
+          "id": "lake-build",
+          "state": "finished",
+          "start": "2026-12-02T08:20:19.937519+00:00",
+          "command": [
+            "bash",
+            "-c",
+            "cd formal && lake build"
+          ],
+          "scopeMemoryMax": "64G",
+          "observerPid": 1808414,
+          "end": "2026-12-02T08:20:20.413091+00:00",
+          "wallSeconds": 0.475,
+          "exit": 0,
+          "childExit": 0,
+          "peakRssBytes": 186843136,
+          "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1808415-i10195685.scope",
+          "scopePeakBytes": 102432768,
+          "scopeMemoryMaxBytes": 68719476736,
+          "scopeSwapMaxBytes": 0,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB"
+        },
+        {
+          "id": "rust-answerer",
+          "state": "finished",
+          "start": "2026-12-02T08:20:20.457028+00:00",
+          "command": [
+            "env",
+            "CARGO_TARGET_DIR=<repo>/target/formal-exchange",
+            "cargo",
+            "build",
+            "--locked",
+            "-p",
+            "benitoite",
+            "--features",
+            "formal-exchange",
+            "--example",
+            "answer_proof_queries"
+          ],
+          "scopeMemoryMax": "64G",
+          "observerPid": 1808432,
+          "end": "2026-12-02T08:22:39.656681+00:00",
+          "wallSeconds": 139.2,
+          "exit": 0,
+          "childExit": 0,
+          "peakRssBytes": 3913515008,
+          "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1808433-i10195703.scope",
+          "scopePeakBytes": 7877304320,
+          "scopeMemoryMaxBytes": 68719476736,
+          "scopeSwapMaxBytes": 0,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB"
+        },
+        {
+          "id": "rust-exchange-cli",
+          "state": "finished",
+          "start": "2026-12-02T08:22:39.688506+00:00",
+          "command": [
+            "env",
+            "CARGO_TARGET_DIR=<repo>/target/formal-cli",
+            "cargo",
+            "build",
+            "--locked",
+            "-p",
+            "benitoite",
+            "--features",
+            "formal-exchange",
+            "--bin",
+            "benitoite"
+          ],
+          "scopeMemoryMax": "64G",
+          "observerPid": 1811501,
+          "end": "2026-12-02T08:24:47.800720+00:00",
+          "wallSeconds": 128.112,
+          "exit": 0,
+          "childExit": 0,
+          "peakRssBytes": 4068704256,
+          "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1811502-i10198772.scope",
+          "scopePeakBytes": 7766237184,
+          "scopeMemoryMaxBytes": 68719476736,
+          "scopeSwapMaxBytes": 0,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB"
+        },
+        {
+          "id": "rust-product-cli",
+          "state": "finished",
+          "start": "2026-12-02T08:24:47.830581+00:00",
+          "command": [
+            "cargo",
+            "build",
+            "--release",
+            "--locked",
+            "-p",
+            "benitoite",
+            "--bin",
+            "benitoite"
+          ],
+          "scopeMemoryMax": "64G",
+          "observerPid": 1814522,
+          "end": "2026-12-02T08:27:43.605011+00:00",
+          "wallSeconds": 175.774,
+          "exit": 0,
+          "childExit": 0,
+          "peakRssBytes": 2999738368,
+          "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1814523-i10201793.scope",
+          "scopePeakBytes": 5484269568,
+          "scopeMemoryMaxBytes": 68719476736,
+          "scopeSwapMaxBytes": 0,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB"
+        },
+        {
+          "id": "systemd",
+          "state": "finished",
+          "start": "2026-12-02T08:20:19.853545+00:00",
+          "command": [
+            "systemd-run",
+            "--user",
+            "--scope",
+            "-p",
+            "MemoryMax=2G",
+            "-p",
+            "MemorySwapMax=0",
+            "--",
+            "true"
+          ],
+          "scopeMemoryMax": null,
+          "observerPid": 1808411,
+          "end": "2026-12-02T08:20:19.906695+00:00",
+          "wallSeconds": 0.053,
+          "exit": 0,
+          "childExit": 0,
+          "peakRssBytes": 18067456,
+          "cgroup": null,
+          "scopePeakBytes": null,
+          "scopeMemoryMaxBytes": null,
+          "scopeSwapMaxBytes": null,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB"
+        }
+      ],
+      "artifacts": [
+        {
+          "path": "formal/.lake/build/bin/desugarDiff",
+          "exists": true,
+          "bytes": 208657920,
+          "sha256": "5a4f57516082682b85e5789e0aad581b812747a700dc4e58986b5b2fac14672e"
+        },
+        {
+          "path": "formal/.lake/build/bin/builtinCheck",
+          "exists": true,
+          "bytes": 208498320,
+          "sha256": "44b478df80713a26a6d790925bc4bbcf38f2d417f2689cb95862b846a35360ec"
+        },
+        {
+          "path": "formal/.lake/build/bin/coverageDiff",
+          "exists": true,
+          "bytes": 187437432,
+          "sha256": "45ab8652bbb93335e47e1fa4e4ef5678bab90e1faafa29747aabde94cf8b1c1c"
+        },
+        {
+          "path": "formal/.lake/build/bin/coverageProgramDiff",
+          "exists": true,
+          "bytes": 189452584,
+          "sha256": "aaf56cc034d2e43434f3f30ed786aa47a498edc1fbbb48bc8bd13e528045f323"
+        },
+        {
+          "path": "formal/.lake/build/bin/surfaceCheck",
+          "exists": true,
+          "bytes": 211513640,
+          "sha256": "e1247e727b10b4fbb97af7873893450b51ddf1a2aa70267937937355bf745ac5"
+        },
+        {
+          "path": "formal/.lake/build/bin/surfaceCheckAll",
+          "exists": true,
+          "bytes": 211619520,
+          "sha256": "6375530efe8e8fa399c16e450a34e337906c31068c55134fbe4229b03346b956"
+        },
+        {
+          "path": "formal/.lake/build/bin/intervalDiff",
+          "exists": true,
+          "bytes": 188486240,
+          "sha256": "e0fa15e437acb4910b71877afb878c96660829ff6010d59c88473589a97affaf"
+        },
+        {
+          "path": "target/formal-exchange/debug/examples/answer_proof_queries",
+          "exists": true,
+          "bytes": 541458760,
+          "sha256": "32e0ed1aec91e997383ecf15a10e59695d8e74e8370f9dccd7eaf56d518c082f"
+        },
+        {
+          "path": "target/formal-cli/debug/benitoite",
+          "exists": true,
+          "bytes": 658981904,
+          "sha256": "2cfc7a3d6a15b674aa43f5ba363f57e2d6e99bfd9a29ff76dbf794d05e8076d3"
+        },
+        {
+          "path": "target/release/benitoite",
+          "exists": true,
+          "bytes": 46100040,
+          "sha256": "bbbea4c805620d3dfde26ff4e5b4cc18378c6592f8a214750c6c93f9b4668dc8"
+        }
+      ],
+      "git_clean_after": true,
+      "available_bytes": 87651401728,
+      "memory_observation": {
+        "heavy_stage_ids": [
+          "lake-build",
+          "rust-answerer",
+          "rust-exchange-cli",
+          "rust-product-cli"
+        ],
+        "scope_limits_observed": true,
+        "scope_memory_max_bytes": 68719476736,
+        "scope_swap_max_bytes": 0,
+        "separate_outer_scope_values_observed": false
+      }
+    },
+    {
+      "node": "intelmacmini",
+      "readback_path": "farm-live-intelmacmini-b34f5022/build-final-readback.json",
+      "wrapper": {
+        "version": 2,
+        "node": "intelmacmini",
+        "action": "build",
+        "invocation_suffix": "",
+        "candidate_commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+        "candidate_tree": "498a7086df56c14e50801f92925781d4a398b79f",
+        "run": "f-final-c3-20261202",
+        "config_sha256": "a0c47687760c11f798e066a7575461d413283c3049edb2440190cc8141a8eb24",
+        "state": "finished",
+        "start": "2026-12-02T08:20:39.137435+00:00",
+        "command": [
+          "bash",
+          "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/run.sh",
+          "intelmacmini",
+          "build"
+        ],
+        "inherited_cargo_build_jobs": null,
+        "effective_cargo_build_jobs": "3",
+        "end": "2026-12-02T08:27:58.396357+00:00",
+        "exit": 0,
+        "wall_seconds": 439.2587980560493
+      },
+      "stages": [
+        {
+          "id": "identity",
+          "state": "finished",
+          "start": "2026-12-02T08:20:39.489082+00:00",
+          "command": [
+            "bash",
+            "-euc",
+            "\n            hostname -s\n            printf \"run.sh Bash %s\\n\" \"$1\"\n            python3 --version\n            uname -a\n            git rev-parse HEAD HEAD^{tree}\n            git branch --show-current\n            git status --porcelain=v1 --untracked-files=all\n            rustc -vV\n            cargo -Vv\n            for name in CARGO_TARGET_DIR CARGO_INCREMENTAL CARGO_BUILD_TARGET RUSTFLAGS CARGO_ENCODED_RUSTFLAGS \\\n                RUSTC_WRAPPER RUSTUP_TOOLCHAIN SOURCE_DATE_EPOCH BENITOITE_BUILD_COMMIT BENITOITE_BUILD_DIRTY; do\n                printf \"%s=%s\\n\" \"$name\" \"${!name-<unset>}\"\n            done\n            elan --version\n            (cd formal && lean --version && lake --version)\n            df -h . \"$2\"\n        ",
+            "identity",
+            "5.3.15(1)-release",
+            "<repo>"
+          ],
+          "scopeMemoryMax": null,
+          "observerPid": 2395262,
+          "end": "2026-12-02T08:20:40.218209+00:00",
+          "wallSeconds": 0.729,
+          "exit": 0,
+          "childExit": 0,
+          "peakRssBytes": 99708928,
+          "cgroup": null,
+          "scopePeakBytes": null,
+          "scopeMemoryMaxBytes": null,
+          "scopeSwapMaxBytes": null,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB"
+        },
+        {
+          "id": "lake-build",
+          "state": "finished",
+          "start": "2026-12-02T08:20:40.406642+00:00",
+          "command": [
+            "bash",
+            "-c",
+            "cd formal && lake build"
+          ],
+          "scopeMemoryMax": null,
+          "observerPid": 2395319,
+          "end": "2026-12-02T08:20:42.514855+00:00",
+          "wallSeconds": 2.108,
+          "exit": 0,
+          "childExit": 0,
+          "peakRssBytes": 150155264,
+          "cgroup": null,
+          "scopePeakBytes": null,
+          "scopeMemoryMaxBytes": null,
+          "scopeSwapMaxBytes": null,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB"
+        },
+        {
+          "id": "rust-answerer",
+          "state": "finished",
+          "start": "2026-12-02T08:20:42.576867+00:00",
+          "command": [
+            "env",
+            "CARGO_TARGET_DIR=<repo>/target/formal-exchange",
+            "cargo",
+            "build",
+            "--locked",
+            "-p",
+            "benitoite",
+            "--features",
+            "formal-exchange",
+            "--example",
+            "answer_proof_queries"
+          ],
+          "scopeMemoryMax": null,
+          "observerPid": 2395333,
+          "end": "2026-12-02T08:24:21.762556+00:00",
+          "wallSeconds": 219.186,
+          "exit": 0,
+          "childExit": 0,
+          "peakRssBytes": 3926016000,
+          "cgroup": null,
+          "scopePeakBytes": null,
+          "scopeMemoryMaxBytes": null,
+          "scopeSwapMaxBytes": null,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB"
+        },
+        {
+          "id": "rust-exchange-cli",
+          "state": "finished",
+          "start": "2026-12-02T08:24:21.808277+00:00",
+          "command": [
+            "env",
+            "CARGO_TARGET_DIR=<repo>/target/formal-cli",
+            "cargo",
+            "build",
+            "--locked",
+            "-p",
+            "benitoite",
+            "--features",
+            "formal-exchange",
+            "--bin",
+            "benitoite"
+          ],
+          "scopeMemoryMax": null,
+          "observerPid": 2398306,
+          "end": "2026-12-02T08:27:58.258535+00:00",
+          "wallSeconds": 216.45,
+          "exit": 0,
+          "childExit": 0,
+          "peakRssBytes": 4195217408,
+          "cgroup": null,
+          "scopePeakBytes": null,
+          "scopeMemoryMaxBytes": null,
+          "scopeSwapMaxBytes": null,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB"
+        }
+      ],
+      "artifacts": [
+        {
+          "path": "formal/.lake/build/bin/desugarDiff",
+          "exists": true,
+          "bytes": 208657920,
+          "sha256": "5a4f57516082682b85e5789e0aad581b812747a700dc4e58986b5b2fac14672e"
+        },
+        {
+          "path": "formal/.lake/build/bin/builtinCheck",
+          "exists": true,
+          "bytes": 208498320,
+          "sha256": "44b478df80713a26a6d790925bc4bbcf38f2d417f2689cb95862b846a35360ec"
+        },
+        {
+          "path": "formal/.lake/build/bin/coverageDiff",
+          "exists": true,
+          "bytes": 187437432,
+          "sha256": "45ab8652bbb93335e47e1fa4e4ef5678bab90e1faafa29747aabde94cf8b1c1c"
+        },
+        {
+          "path": "formal/.lake/build/bin/coverageProgramDiff",
+          "exists": true,
+          "bytes": 189452584,
+          "sha256": "aaf56cc034d2e43434f3f30ed786aa47a498edc1fbbb48bc8bd13e528045f323"
+        },
+        {
+          "path": "formal/.lake/build/bin/surfaceCheck",
+          "exists": true,
+          "bytes": 211513640,
+          "sha256": "e1247e727b10b4fbb97af7873893450b51ddf1a2aa70267937937355bf745ac5"
+        },
+        {
+          "path": "formal/.lake/build/bin/surfaceCheckAll",
+          "exists": true,
+          "bytes": 211619520,
+          "sha256": "6375530efe8e8fa399c16e450a34e337906c31068c55134fbe4229b03346b956"
+        },
+        {
+          "path": "formal/.lake/build/bin/intervalDiff",
+          "exists": true,
+          "bytes": 188486240,
+          "sha256": "e0fa15e437acb4910b71877afb878c96660829ff6010d59c88473589a97affaf"
+        },
+        {
+          "path": "target/formal-exchange/debug/examples/answer_proof_queries",
+          "exists": true,
+          "bytes": 541459464,
+          "sha256": "63354fd00a5d49f41bbcc1b3626309246499fe3b5112004ce42440191a1e72a6"
+        },
+        {
+          "path": "target/formal-cli/debug/benitoite",
+          "exists": true,
+          "bytes": 658982600,
+          "sha256": "1a49823af9f5f9291462b9186f6068e400f7f99e81dccbe412cd98d56c67e7af"
+        }
+      ],
+      "git_clean_after": true,
+      "available_bytes": 324406427648,
+      "memory_observation": {
+        "heavy_stage_ids": [
+          "lake-build",
+          "rust-answerer",
+          "rust-exchange-cli"
+        ],
+        "scope_limits_observed": false,
+        "scope_memory_max_bytes": null,
+        "scope_swap_max_bytes": null,
+        "separate_outer_scope_values_observed": false
+      }
+    }
+  ],
+  "preparation": {
+    "wrapper": {
+      "version": 2,
+      "node": "mpgz690edgew",
+      "action": "prepare",
+      "invocation_suffix": "",
+      "candidate_commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "candidate_tree": "498a7086df56c14e50801f92925781d4a398b79f",
+      "run": "f-final-c3-20261202",
+      "config_sha256": "a0c47687760c11f798e066a7575461d413283c3049edb2440190cc8141a8eb24",
+      "state": "finished",
+      "start": "2026-12-02T08:50:08.100793+00:00",
+      "command": [
+        "bash",
+        "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/run.sh",
+        "mpgz690edgew",
+        "prepare"
+      ],
+      "inherited_cargo_build_jobs": null,
+      "effective_cargo_build_jobs": null,
+      "end": "2026-12-02T09:22:59.194345+00:00",
+      "exit": 0,
+      "wall_seconds": 1971.0934552198742
+    },
+    "outer_stages": [
+      {
+        "id": "fixed-inputs",
+        "state": "finished",
+        "start": "2026-12-02T08:50:08.628915+00:00",
+        "command": [
+          "python3",
+          "-B",
+          "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/draft.py",
+          "inventory"
+        ],
+        "scopeMemoryMax": "64G",
+        "observerPid": 1818277,
+        "end": "2026-12-02T08:50:09.101916+00:00",
+        "wallSeconds": 0.473,
+        "exit": 0,
+        "childExit": 0,
+        "peakRssBytes": 75165696,
+        "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1818278-i10205548.scope",
+        "scopePeakBytes": 72454144,
+        "scopeMemoryMaxBytes": 68719476736,
+        "scopeSwapMaxBytes": 0,
+        "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+        "rawRssUnit": "KiB"
+      },
+      {
+        "id": "writer",
+        "state": "finished",
+        "start": "2026-12-02T08:50:09.127516+00:00",
+        "command": [
+          "env",
+          "BENITOITE_DESUGAR_DIFF_DIR=<repo>/target/f-final-c3-20261202/writer",
+          "CARGO_PROFILE_TEST_OPT_LEVEL=1",
+          "cargo",
+          "test",
+          "--locked",
+          "--features",
+          "formal-exchange",
+          "--test",
+          "desugar_export",
+          "export_desugar_corpus",
+          "--",
+          "--exact",
+          "--ignored",
+          "--nocapture"
+        ],
+        "scopeMemoryMax": "64G",
+        "observerPid": 1818281,
+        "end": "2026-12-02T09:03:28.403083+00:00",
+        "wallSeconds": 799.275,
+        "exit": 0,
+        "childExit": 0,
+        "peakRssBytes": 8689049600,
+        "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1818282-i10205552.scope",
+        "scopePeakBytes": 12316798976,
+        "scopeMemoryMaxBytes": 68719476736,
+        "scopeSwapMaxBytes": 0,
+        "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+        "rawRssUnit": "KiB"
+      },
+      {
+        "id": "draft",
+        "state": "finished",
+        "start": "2026-12-02T09:03:28.428064+00:00",
+        "command": [
+          "python3",
+          "-B",
+          "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/draft.py",
+          "draft",
+          "<repo>/target/f-final-c3-20261202/writer",
+          "<repo>/target/f-final-c3-20261202/draft"
+        ],
+        "scopeMemoryMax": "64G",
+        "observerPid": 1826897,
+        "end": "2026-12-02T09:04:15.827906+00:00",
+        "wallSeconds": 47.4,
+        "exit": 0,
+        "childExit": 0,
+        "peakRssBytes": 6291836928,
+        "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1826898-i10214168.scope",
+        "scopePeakBytes": 6301184000,
+        "scopeMemoryMaxBytes": 68719476736,
+        "scopeSwapMaxBytes": 0,
+        "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+        "rawRssUnit": "KiB"
+      },
+      {
+        "id": "prepare",
+        "state": "finished",
+        "start": "2026-12-02T09:04:15.852321+00:00",
+        "command": [
+          "bash",
+          "scripts/check-formal.sh",
+          "prepare",
+          "--plan",
+          "<repo>/target/f-final-c3-20261202/draft/execution-plan.json",
+          "--output",
+          "<repo>/target/f-final-c3-20261202/prep"
+        ],
+        "scopeMemoryMax": "64G",
+        "observerPid": 1827016,
+        "end": "2026-12-02T09:22:29.953726+00:00",
+        "wallSeconds": 1094.101,
+        "exit": 0,
+        "childExit": 0,
+        "peakRssBytes": 10623954944,
+        "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1827017-i10214287.scope",
+        "scopePeakBytes": 16859402240,
+        "scopeMemoryMaxBytes": 68719476736,
+        "scopeSwapMaxBytes": 0,
+        "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+        "rawRssUnit": "KiB"
+      },
+      {
+        "id": "body-limits",
+        "state": "finished",
+        "start": "2026-12-02T09:22:29.978539+00:00",
+        "command": [
+          "python3",
+          "-B",
+          "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/readback.py",
+          "body_limits",
+          "<repo>/target/f-final-c3-20261202/prep/execution-plan.json",
+          "<repo>/target/f-final-c3-20261202/prep/bundle",
+          "<repo>/target/f-final-c3-20261202/body-limits.json"
+        ],
+        "scopeMemoryMax": "64G",
+        "observerPid": 1833850,
+        "end": "2026-12-02T09:22:53.623467+00:00",
+        "wallSeconds": 23.645,
+        "exit": 0,
+        "childExit": 0,
+        "peakRssBytes": 338362368,
+        "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1833851-i10221121.scope",
+        "scopePeakBytes": 337674240,
+        "scopeMemoryMaxBytes": 68719476736,
+        "scopeSwapMaxBytes": 0,
+        "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+        "rawRssUnit": "KiB"
+      },
+      {
+        "id": "allocate",
+        "state": "finished",
+        "start": "2026-12-02T09:22:53.648236+00:00",
+        "command": [
+          "python3",
+          "-B",
+          "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/draft.py",
+          "allocate",
+          "<repo>/target/f-final-c3-20261202/prep/execution-plan.json",
+          "<repo>/target/f-final-c3-20261202/parts.tsv"
+        ],
+        "scopeMemoryMax": "64G",
+        "observerPid": 1833933,
+        "end": "2026-12-02T09:22:55.141848+00:00",
+        "wallSeconds": 1.494,
+        "exit": 0,
+        "childExit": 0,
+        "peakRssBytes": 129486848,
+        "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1833934-i10221204.scope",
+        "scopePeakBytes": 127856640,
+        "scopeMemoryMaxBytes": 68719476736,
+        "scopeSwapMaxBytes": 0,
+        "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+        "rawRssUnit": "KiB"
+      },
+      {
+        "id": "prep-manifest",
+        "state": "finished",
+        "start": "2026-12-02T09:22:55.166479+00:00",
+        "command": [
+          "python3",
+          "-B",
+          "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/observe.py",
+          "manifest",
+          "<repo>/target/f-final-c3-20261202/prep",
+          "<repo>/target/f-final-c3-20261202/prep.tree.json"
+        ],
+        "scopeMemoryMax": "64G",
+        "observerPid": 1834025,
+        "end": "2026-12-02T09:22:58.924466+00:00",
+        "wallSeconds": 3.758,
+        "exit": 0,
+        "childExit": 0,
+        "peakRssBytes": 31109120,
+        "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1834026-i10221296.scope",
+        "scopePeakBytes": 28397568,
+        "scopeMemoryMaxBytes": 68719476736,
+        "scopeSwapMaxBytes": 0,
+        "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+        "rawRssUnit": "KiB"
+      }
+    ],
+    "internal_exports": [
+      {
+        "key": {
+          "group": "export",
+          "input": "coverage-export"
+        },
+        "argv": [
+          "cargo",
+          "test",
+          "--features",
+          "formal-exchange",
+          "--test",
+          "coverage_export",
+          "--",
+          "--include-ignored",
+          "--nocapture"
+        ],
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallNanos": 8015555576,
+        "artifact": {
+          "path": "command-0000.log",
+          "bytes": 5874,
+          "sha256": "9f1351d97858593e80c6accbaf6cb69d71b411f7362e63a0f5a02e30c349fa7e"
+        },
+        "proofExchange": null
+      },
+      {
+        "key": {
+          "group": "export",
+          "input": "standard-capture"
+        },
+        "argv": [
+          "cargo",
+          "test",
+          "--features",
+          "formal-exchange",
+          "--test",
+          "desugar_export",
+          "exchange::export_standard_bodies",
+          "--",
+          "--exact",
+          "--ignored",
+          "--nocapture"
+        ],
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallNanos": 630825337,
+        "artifact": {
+          "path": "command-0001.log",
+          "bytes": 716,
+          "sha256": "71755e0fae0cf8447370b68e988a31a3a542786117799f1163415bb759fe04bd"
+        },
+        "proofExchange": null
+      },
+      {
+        "key": {
+          "group": "export",
+          "input": "resource-trace-export"
+        },
+        "argv": [
+          "cargo",
+          "test",
+          "--features",
+          "formal-exchange",
+          "-p",
+          "benitoite",
+          "--lib",
+          "resource_trace_file_"
+        ],
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallNanos": 117980086342,
+        "artifact": {
+          "path": "command-0002.log",
+          "bytes": 524,
+          "sha256": "f3d824c4ab3cc34992063c02955eb3638a6c10294020939223025463e267da95"
+        },
+        "proofExchange": null
+      },
+      {
+        "key": {
+          "group": "export",
+          "input": "resource-http-export"
+        },
+        "argv": [
+          "cargo",
+          "test",
+          "--features",
+          "formal-exchange",
+          "-p",
+          "benitoite",
+          "--lib",
+          "runtime::io::http::tests::exchange_respond_twice_and_releasing_checks_precede_socket_access",
+          "--",
+          "--exact"
+        ],
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallNanos": 92867004,
+        "artifact": {
+          "path": "command-0003.log",
+          "bytes": 371,
+          "sha256": "95d2f62af2990f82ca3f2125ba22e356ba1e15797b5249c9b9c4b186abe55fa0"
+        },
+        "proofExchange": null
+      },
+      {
+        "key": {
+          "group": "export",
+          "input": "desugar-export"
+        },
+        "argv": [
+          "cargo",
+          "test",
+          "--features",
+          "formal-exchange",
+          "--test",
+          "desugar_export",
+          "--",
+          "--include-ignored",
+          "--nocapture",
+          "--test-threads=1",
+          "--skip",
+          "export_interval",
+          "--skip",
+          "export_standard_bodies",
+          "--skip",
+          "export_desugar_corpus"
+        ],
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallNanos": 124489424641,
+        "artifact": {
+          "path": "command-0004.log",
+          "bytes": 18065,
+          "sha256": "ee87d94f65364c5e62467dd8e687bac9acecc3f737f5a9fcbe757150d47bfffa"
+        },
+        "proofExchange": null
+      },
+      {
+        "key": {
+          "group": "export",
+          "input": "desugar-export-programs"
+        },
+        "argv": [
+          "cargo",
+          "test",
+          "--features",
+          "formal-exchange",
+          "--test",
+          "desugar_export",
+          "export_desugar_corpus",
+          "--",
+          "--exact",
+          "--ignored",
+          "--nocapture"
+        ],
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallNanos": 744445197854,
+        "artifact": {
+          "path": "command-0005.log",
+          "bytes": 801,
+          "sha256": "3da4c4cc7c1c52ef01feda44d983c3bbfb90f20c07b79f3abe7bb2ef3898ed25"
+        },
+        "proofExchange": null
+      },
+      {
+        "key": {
+          "group": "export",
+          "input": "interval-export-identity"
+        },
+        "argv": [
+          "cargo",
+          "test",
+          "--features",
+          "formal-exchange",
+          "--test",
+          "desugar_export",
+          "export_interval_identity",
+          "--",
+          "--nocapture"
+        ],
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallNanos": 2201391957,
+        "artifact": {
+          "path": "command-0006.log",
+          "bytes": 360,
+          "sha256": "47a22bece472c3066ae98a47048f1585f36419360ee293a0cd304efa3be203ac"
+        },
+        "proofExchange": null
+      },
+      {
+        "key": {
+          "group": "export",
+          "input": "interval-export-manifest"
+        },
+        "argv": [
+          "cargo",
+          "test",
+          "--features",
+          "formal-exchange",
+          "--test",
+          "desugar_export",
+          "export_interval_manifest",
+          "--",
+          "--nocapture"
+        ],
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallNanos": 5894442228,
+        "artifact": {
+          "path": "command-0007.log",
+          "bytes": 311,
+          "sha256": "1acad07288ebbff6a815a6f3de5451f8b934902930ae5b04b8a237372c762c99"
+        },
+        "proofExchange": null
+      },
+      {
+        "key": {
+          "group": "export",
+          "input": "interval-export-range"
+        },
+        "argv": [
+          "cargo",
+          "test",
+          "--features",
+          "formal-exchange",
+          "--test",
+          "desugar_export",
+          "export_interval_range",
+          "--",
+          "--nocapture"
+        ],
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallNanos": 1864214484,
+        "artifact": {
+          "path": "command-0008.log",
+          "bytes": 455,
+          "sha256": "1b1c8b87d79f007dadc636cc08fbc331c03bc0048ee908d16896a204d348782f"
+        },
+        "proofExchange": null
+      },
+      {
+        "key": {
+          "group": "export",
+          "input": "interval-export-vm"
+        },
+        "argv": [
+          "cargo",
+          "test",
+          "--features",
+          "formal-exchange",
+          "--test",
+          "desugar_export",
+          "export_interval_vm",
+          "--",
+          "--nocapture"
+        ],
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallNanos": 1893428131,
+        "artifact": {
+          "path": "command-0009.log",
+          "bytes": 543,
+          "sha256": "35bd8f4e58d341e859fff1fbb3e2f86c773b9e2e70c7cc8efcc62706ee3c11da"
+        },
+        "proofExchange": null
+      },
+      {
+        "key": {
+          "group": "export",
+          "input": "budget-source"
+        },
+        "argv": [
+          "python3",
+          "-B",
+          "scripts/check/generate-budget.py",
+          "<repo>/target/f-final-c3-20261202/prep/export/whole-budget/source"
+        ],
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallNanos": 31658152,
+        "artifact": {
+          "path": "command-0010.log",
+          "bytes": 677,
+          "sha256": "b60b4caec420767b42c732509ed863721a62479dec5d6047f6ed93bed900a927"
+        },
+        "proofExchange": null
+      },
+      {
+        "key": {
+          "group": "export",
+          "input": "budget-rust-export"
+        },
+        "argv": [
+          "cargo",
+          "test",
+          "--features",
+          "formal-exchange",
+          "--test",
+          "desugar_export",
+          "exports_at_entry_comparison",
+          "--",
+          "--nocapture"
+        ],
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallNanos": 31021475622,
+        "artifact": {
+          "path": "command-0011.log",
+          "bytes": 339,
+          "sha256": "85be6b15ff353bb59bf24de0e1c17c1bafe54a7a45a5ecf35da8579f44eb2bd3"
+        },
+        "proofExchange": null
+      }
+    ],
+    "exportTestOptLevel": 1
+  },
+  "preflight": {
+    "summary": {
+      "version": 1,
+      "candidate_commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "candidate_tree": "498a7086df56c14e50801f92925781d4a398b79f",
+      "formal_plan_sha256": "ed3674a6c83cc282667a44a6746a51e4badfb997f78c2cf190b17360ae3bb17f",
+      "formal_plan": "<repo>/target/f-final-c3-20261202/prep/execution-plan.json",
+      "output": "<repo>/target/f-final-c3-20261202-preflight17",
+      "start": "2026-12-02T09:23:03.468587+00:00",
+      "adopted_formal_parts": [],
+      "official_pilot_executed": false,
+      "state": "finished",
+      "stages": [
+        {
+          "id": "interval",
+          "status": "<repo>/target/f-final-c3-20261202-preflight17/observed/interval/status.json",
+          "status_sha256": "61e3fa2b9eed8ce4567befd1a5833375b3a0ca5de68caf93299eab7eef6d6622",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T09:23:03.489280+00:00",
+            "command": [
+              "nohup",
+              "setsid",
+              "--wait",
+              "systemd-run",
+              "--user",
+              "--scope",
+              "-p",
+              "MemoryMax=24G",
+              "-p",
+              "MemorySwapMax=0",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<operator-kit>/farm/preflight17.py",
+              "_scope_sample",
+              "<repo>/target/f-final-c3-20261202-preflight17/observed/interval/scope24.json",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "-c",
+              "from pathlib import Path; import sys; sys.path.insert(0,sys.argv[1]); import readback; b=Path(sys.argv[2]); [i]=sorted(b.rglob(\"manifest-interval\")); r=readback.interval_positive(b,i,sys.argv[3]); print(\"\\n\".join(r[\"report\"])); print(r[\"exclusionExpectation\"])",
+              "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final",
+              "<repo>/target/f-final-c3-20261202/prep/bundle",
+              "b34f502269fa717c98150c05cc792f2a10e42012"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1834104,
+            "end": "2026-12-02T09:23:03.896734+00:00",
+            "wallSeconds": 0.407,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 125452288,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "/usr/bin/python3",
+            "-B",
+            "-c",
+            "from pathlib import Path; import sys; sys.path.insert(0,sys.argv[1]); import readback; b=Path(sys.argv[2]); [i]=sorted(b.rglob(\"manifest-interval\")); r=readback.interval_positive(b,i,sys.argv[3]); print(\"\\n\".join(r[\"report\"])); print(r[\"exclusionExpectation\"])",
+            "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final",
+            "<repo>/target/f-final-c3-20261202/prep/bundle",
+            "b34f502269fa717c98150c05cc792f2a10e42012"
+          ],
+          "tmpdir": null,
+          "cargo_build_jobs": null,
+          "requested_scope_gib": 24,
+          "scope24": {
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1834106-i10221376.scope",
+            "memory_max_bytes": 25769803776,
+            "swap_max_bytes": 0,
+            "exit": 0,
+            "wall_seconds": 0.3056375151500106,
+            "peak_bytes": 122494976,
+            "command": [
+              "/usr/bin/python3",
+              "-B",
+              "-c",
+              "from pathlib import Path; import sys; sys.path.insert(0,sys.argv[1]); import readback; b=Path(sys.argv[2]); [i]=sorted(b.rglob(\"manifest-interval\")); r=readback.interval_positive(b,i,sys.argv[3]); print(\"\\n\".join(r[\"report\"])); print(r[\"exclusionExpectation\"])",
+              "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final",
+              "<repo>/target/f-final-c3-20261202/prep/bundle",
+              "b34f502269fa717c98150c05cc792f2a10e42012"
+            ]
+          },
+          "scope24_sha256": "0e422e633ced033697fc91fc5de3825d25c1ef745026e7defe81f8ecaf1827ea"
+        },
+        {
+          "id": "s10-capture",
+          "status": "<repo>/target/f-final-c3-20261202-preflight17/observed/s10-capture/status.json",
+          "status_sha256": "39a4b6ee3021e1248316a27a8495152f5a0c789de598b3993b1934163ff9432f",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T09:23:03.922320+00:00",
+            "command": [
+              "bash",
+              "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/run.sh",
+              "mpgz690edgew",
+              "s10-capture"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1834109,
+            "end": "2026-12-02T09:30:18.078277+00:00",
+            "wallSeconds": 434.156,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 4956884992,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "bash",
+            "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/run.sh",
+            "mpgz690edgew",
+            "s10-capture"
+          ],
+          "tmpdir": null,
+          "cargo_build_jobs": null,
+          "requested_scope_gib": null,
+          "scope64": {
+            "state": "finished",
+            "start": "2026-12-02T09:23:04.337954+00:00",
+            "command": [
+              "env",
+              "CARGO_TARGET_DIR=<repo>/target/formal-exchange",
+              "python3",
+              "-B",
+              "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/s10.py",
+              "capture",
+              "<repo>",
+              "<repo>/target/f-final-c3-20261202-preflight17/s10-expected"
+            ],
+            "scopeMemoryMax": "64G",
+            "observerPid": 1834141,
+            "end": "2026-12-02T09:30:18.070380+00:00",
+            "wallSeconds": 433.732,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 4956884992,
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1834142-i10221412.scope",
+            "scopePeakBytes": 5701898240,
+            "scopeMemoryMaxBytes": 68719476736,
+            "scopeSwapMaxBytes": 0,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "scope64_sha256": "de93dff2aac3ebeaae60b423a86d61bc628be3b849aac0daf0203cca3139dad1"
+        },
+        {
+          "id": "above-run",
+          "status": "<repo>/target/f-final-c3-20261202-preflight17/observed/above-run/status.json",
+          "status_sha256": "115ae7fc0a0e1de1f7b5c99b9fee7d0e8d7b2bf62d80393e6e9257a868f78d43",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T09:30:18.301963+00:00",
+            "command": [
+              "nohup",
+              "setsid",
+              "--wait",
+              "systemd-run",
+              "--user",
+              "--scope",
+              "-p",
+              "MemoryMax=24G",
+              "-p",
+              "MemorySwapMax=0",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<operator-kit>/farm/preflight17.py",
+              "_scope_sample",
+              "<repo>/target/f-final-c3-20261202-preflight17/observed/above-run/scope24.json",
+              "--",
+              "bash",
+              "scripts/check-formal.sh",
+              "run-worker",
+              "--plan",
+              "<repo>/target/f-final-c3-20261202/prep/execution-plan.json",
+              "--input",
+              "<repo>/target/f-final-c3-20261202/prep/bundle",
+              "--machine",
+              "mpgz690edgew",
+              "--jobs",
+              "2",
+              "--output",
+              "<repo>/target/f-final-c3-20261202-preflight17/above-probe",
+              "--part",
+              "surface-all-0015",
+              "--part",
+              "surface-all-0016",
+              "--part",
+              "surface-all-0024"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1836586,
+            "end": "2026-12-02T09:34:15.119226+00:00",
+            "wallSeconds": 236.817,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 12613464064,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "bash",
+            "scripts/check-formal.sh",
+            "run-worker",
+            "--plan",
+            "<repo>/target/f-final-c3-20261202/prep/execution-plan.json",
+            "--input",
+            "<repo>/target/f-final-c3-20261202/prep/bundle",
+            "--machine",
+            "mpgz690edgew",
+            "--jobs",
+            "2",
+            "--output",
+            "<repo>/target/f-final-c3-20261202-preflight17/above-probe",
+            "--part",
+            "surface-all-0015",
+            "--part",
+            "surface-all-0016",
+            "--part",
+            "surface-all-0024"
+          ],
+          "tmpdir": null,
+          "cargo_build_jobs": null,
+          "requested_scope_gib": 24,
+          "scope24": {
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1836588-i10223858.scope",
+            "memory_max_bytes": 25769803776,
+            "swap_max_bytes": 0,
+            "exit": 0,
+            "wall_seconds": 236.73366567888297,
+            "peak_bytes": 12649508864,
+            "command": [
+              "bash",
+              "scripts/check-formal.sh",
+              "run-worker",
+              "--plan",
+              "<repo>/target/f-final-c3-20261202/prep/execution-plan.json",
+              "--input",
+              "<repo>/target/f-final-c3-20261202/prep/bundle",
+              "--machine",
+              "mpgz690edgew",
+              "--jobs",
+              "2",
+              "--output",
+              "<repo>/target/f-final-c3-20261202-preflight17/above-probe",
+              "--part",
+              "surface-all-0015",
+              "--part",
+              "surface-all-0016",
+              "--part",
+              "surface-all-0024"
+            ]
+          },
+          "scope24_sha256": "7e301856619b12ffa7b5962e424ba379a44595275fa69dba65f6998bfdd8a292"
+        },
+        {
+          "id": "above-count",
+          "status": "<repo>/target/f-final-c3-20261202-preflight17/observed/above-count/status.json",
+          "status_sha256": "90c2e6a9e53854be59dcc95be674f92df4e9a985310128b2d25aa303fb550ab7",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T09:34:15.145098+00:00",
+            "command": [
+              "nohup",
+              "setsid",
+              "--wait",
+              "systemd-run",
+              "--user",
+              "--scope",
+              "-p",
+              "MemoryMax=24G",
+              "-p",
+              "MemorySwapMax=0",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<operator-kit>/farm/preflight17.py",
+              "_scope_sample",
+              "<repo>/target/f-final-c3-20261202-preflight17/observed/above-count/scope24.json",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/preflight-5beeec482/ffd-above.py",
+              "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final",
+              "count",
+              "<repo>/target/f-final-c3-20261202/prep/execution-plan.json",
+              "<repo>/target/f-final-c3-20261202-preflight17/above-probe"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1838377,
+            "end": "2026-12-02T09:34:40.874553+00:00",
+            "wallSeconds": 25.729,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 266428416,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "/usr/bin/python3",
+            "-B",
+            "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/preflight-5beeec482/ffd-above.py",
+            "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final",
+            "count",
+            "<repo>/target/f-final-c3-20261202/prep/execution-plan.json",
+            "<repo>/target/f-final-c3-20261202-preflight17/above-probe"
+          ],
+          "tmpdir": null,
+          "cargo_build_jobs": null,
+          "requested_scope_gib": 24,
+          "scope24": {
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1838379-i10225649.scope",
+            "memory_max_bytes": 25769803776,
+            "swap_max_bytes": 0,
+            "exit": 0,
+            "wall_seconds": 25.625434800051153,
+            "peak_bytes": 264388608,
+            "command": [
+              "/usr/bin/python3",
+              "-B",
+              "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/preflight-5beeec482/ffd-above.py",
+              "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final",
+              "count",
+              "<repo>/target/f-final-c3-20261202/prep/execution-plan.json",
+              "<repo>/target/f-final-c3-20261202-preflight17/above-probe"
+            ]
+          },
+          "scope24_sha256": "4c1e223219c70201f3d90d6f5dab4220fef6c6d3e51763f271ba166ebf803a56"
+        },
+        {
+          "id": "width-independent",
+          "status": "<repo>/target/f-final-c3-20261202-preflight17/observed/width-independent/status.json",
+          "status_sha256": "ea347eb52100a607106b1702652d0241b2787e42939022ded33427e949aaefcf",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T09:34:40.900117+00:00",
+            "command": [
+              "nohup",
+              "setsid",
+              "--wait",
+              "systemd-run",
+              "--user",
+              "--scope",
+              "-p",
+              "MemoryMax=24G",
+              "-p",
+              "MemorySwapMax=0",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<operator-kit>/farm/preflight17.py",
+              "_scope_sample",
+              "<repo>/target/f-final-c3-20261202-preflight17/observed/width-independent/scope24.json",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "scripts/check/formal_plan.py",
+              "_width",
+              "<repo>/target/f-final-c3-20261202-preflight17/tmp/desugar/width-independent"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1838382,
+            "end": "2026-12-02T09:35:17.688918+00:00",
+            "wallSeconds": 36.789,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 391122944,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "/usr/bin/python3",
+            "-B",
+            "scripts/check/formal_plan.py",
+            "_width",
+            "<repo>/target/f-final-c3-20261202-preflight17/tmp/desugar/width-independent"
+          ],
+          "tmpdir": "<repo>/target/f-final-c3-20261202-preflight17/tmp",
+          "cargo_build_jobs": null,
+          "requested_scope_gib": 24,
+          "scope24": {
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1838384-i10225654.scope",
+            "memory_max_bytes": 25769803776,
+            "swap_max_bytes": 0,
+            "exit": 0,
+            "wall_seconds": 36.68535817600787,
+            "peak_bytes": 407896064,
+            "command": [
+              "/usr/bin/python3",
+              "-B",
+              "scripts/check/formal_plan.py",
+              "_width",
+              "<repo>/target/f-final-c3-20261202-preflight17/tmp/desugar/width-independent"
+            ]
+          },
+          "scope24_sha256": "3504b4dd3bec84dba78c3ed477ef5026bab59341dc9e8048cc0d90fce8bfcc35"
+        },
+        {
+          "id": "named-independent",
+          "status": "<repo>/target/f-final-c3-20261202-preflight17/observed/named-independent/status.json",
+          "status_sha256": "0258e84b5146472fe5a30a747b66c068b6b082466bacc63880a2291bce0b13dc",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T09:35:17.716067+00:00",
+            "command": [
+              "nohup",
+              "setsid",
+              "--wait",
+              "systemd-run",
+              "--user",
+              "--scope",
+              "-p",
+              "MemoryMax=24G",
+              "-p",
+              "MemorySwapMax=0",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<operator-kit>/farm/preflight17.py",
+              "_scope_sample",
+              "<repo>/target/f-final-c3-20261202-preflight17/observed/named-independent/scope24.json",
+              "--",
+              "/usr/bin/python3",
+              "-I",
+              "formal/tests/test_named_exchange.py"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1838676,
+            "end": "2026-12-02T09:37:04.163911+00:00",
+            "wallSeconds": 106.448,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 391311360,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "/usr/bin/python3",
+            "-I",
+            "formal/tests/test_named_exchange.py"
+          ],
+          "tmpdir": "<repo>/target/f-final-c3-20261202-preflight17/tmp",
+          "cargo_build_jobs": null,
+          "requested_scope_gib": 24,
+          "scope24": {
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1838678-i10225948.scope",
+            "memory_max_bytes": 25769803776,
+            "swap_max_bytes": 0,
+            "exit": 0,
+            "wall_seconds": 106.34267484396696,
+            "peak_bytes": 327655424,
+            "command": [
+              "/usr/bin/python3",
+              "-I",
+              "formal/tests/test_named_exchange.py"
+            ]
+          },
+          "scope24_sha256": "1ed4ed1627c26d979a814c2b218fcbc7c9d298c56b7b6ef8f775c5600e6484c4"
+        },
+        {
+          "id": "extensible-independent",
+          "status": "<repo>/target/f-final-c3-20261202-preflight17/observed/extensible-independent/status.json",
+          "status_sha256": "6b740052fe32fab5971870f476ed9253ddafb2ecdb4074ac6f0f06321f422512",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T09:37:04.189146+00:00",
+            "command": [
+              "nohup",
+              "setsid",
+              "--wait",
+              "systemd-run",
+              "--user",
+              "--scope",
+              "-p",
+              "MemoryMax=24G",
+              "-p",
+              "MemorySwapMax=0",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<operator-kit>/farm/preflight17.py",
+              "_scope_sample",
+              "<repo>/target/f-final-c3-20261202-preflight17/observed/extensible-independent/scope24.json",
+              "--",
+              "/usr/bin/python3",
+              "-I",
+              "formal/tests/test_extensible_exchange.py"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1839689,
+            "end": "2026-12-02T09:39:24.136627+00:00",
+            "wallSeconds": 139.947,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 391495680,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "/usr/bin/python3",
+            "-I",
+            "formal/tests/test_extensible_exchange.py"
+          ],
+          "tmpdir": "<repo>/target/f-final-c3-20261202-preflight17/tmp",
+          "cargo_build_jobs": null,
+          "requested_scope_gib": 24,
+          "scope24": {
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1839691-i10226961.scope",
+            "memory_max_bytes": 25769803776,
+            "swap_max_bytes": 0,
+            "exit": 0,
+            "wall_seconds": 139.85231851390563,
+            "peak_bytes": 329519104,
+            "command": [
+              "/usr/bin/python3",
+              "-I",
+              "formal/tests/test_extensible_exchange.py"
+            ]
+          },
+          "scope24_sha256": "ab834ebdce4cd58858473930627e5b5b7bef37325fb402c69aac0a79414987b1"
+        },
+        {
+          "id": "try-independent",
+          "status": "<repo>/target/f-final-c3-20261202-preflight17/observed/try-independent/status.json",
+          "status_sha256": "c0d32ff778853b3ceb9ec969fbf573cc028dff202b77baa4e3781697585526b3",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T09:39:24.166218+00:00",
+            "command": [
+              "nohup",
+              "setsid",
+              "--wait",
+              "systemd-run",
+              "--user",
+              "--scope",
+              "-p",
+              "MemoryMax=24G",
+              "-p",
+              "MemorySwapMax=0",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<operator-kit>/farm/preflight17.py",
+              "_scope_sample",
+              "<repo>/target/f-final-c3-20261202-preflight17/observed/try-independent/scope24.json",
+              "--",
+              "/usr/bin/python3",
+              "-I",
+              "formal/tests/test_try_exchange.py"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1841195,
+            "end": "2026-12-02T09:41:23.540148+00:00",
+            "wallSeconds": 119.374,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 391344128,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "/usr/bin/python3",
+            "-I",
+            "formal/tests/test_try_exchange.py"
+          ],
+          "tmpdir": "<repo>/target/f-final-c3-20261202-preflight17/tmp",
+          "cargo_build_jobs": null,
+          "requested_scope_gib": 24,
+          "scope24": {
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1841197-i10228467.scope",
+            "memory_max_bytes": 25769803776,
+            "swap_max_bytes": 0,
+            "exit": 0,
+            "wall_seconds": 119.27154041803442,
+            "peak_bytes": 328617984,
+            "command": [
+              "/usr/bin/python3",
+              "-I",
+              "formal/tests/test_try_exchange.py"
+            ]
+          },
+          "scope24_sha256": "c05950ddbee184d6bf7832680e9e9caf8d9c8323034a20f31324dae251190999"
+        },
+        {
+          "id": "batch2-independent",
+          "status": "<repo>/target/f-final-c3-20261202-preflight17/observed/batch2-independent/status.json",
+          "status_sha256": "b5ec2787ab4258083e2b90cc2ba82fbbaaebfbe9b3234357c6137ead7d85e4c6",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T09:41:23.567500+00:00",
+            "command": [
+              "nohup",
+              "setsid",
+              "--wait",
+              "systemd-run",
+              "--user",
+              "--scope",
+              "-p",
+              "MemoryMax=24G",
+              "-p",
+              "MemorySwapMax=0",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<operator-kit>/farm/preflight17.py",
+              "_scope_sample",
+              "<repo>/target/f-final-c3-20261202-preflight17/observed/batch2-independent/scope24.json",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "formal/tests/test_batch2_exchange.py"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1842346,
+            "end": "2026-12-02T09:41:53.334317+00:00",
+            "wallSeconds": 29.767,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 391122944,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "/usr/bin/python3",
+            "-B",
+            "formal/tests/test_batch2_exchange.py"
+          ],
+          "tmpdir": "<repo>/target/f-final-c3-20261202-preflight17/tmp",
+          "cargo_build_jobs": null,
+          "requested_scope_gib": 24,
+          "scope24": {
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1842348-i10229618.scope",
+            "memory_max_bytes": 25769803776,
+            "swap_max_bytes": 0,
+            "exit": 0,
+            "wall_seconds": 29.68458652915433,
+            "peak_bytes": 329797632,
+            "command": [
+              "/usr/bin/python3",
+              "-B",
+              "formal/tests/test_batch2_exchange.py"
+            ]
+          },
+          "scope24_sha256": "3616a8e27e8d11e590619f6b4c206a1c8df65660ee99df76b7170f90b468338d"
+        },
+        {
+          "id": "batch3-independent",
+          "status": "<repo>/target/f-final-c3-20261202-preflight17/observed/batch3-independent/status.json",
+          "status_sha256": "9cdcc4f3a35d64a7a106c119ea88426583354c9061b8a869b40bb6b72559bcfa",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T09:41:53.362131+00:00",
+            "command": [
+              "nohup",
+              "setsid",
+              "--wait",
+              "systemd-run",
+              "--user",
+              "--scope",
+              "-p",
+              "MemoryMax=24G",
+              "-p",
+              "MemorySwapMax=0",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<operator-kit>/farm/preflight17.py",
+              "_scope_sample",
+              "<repo>/target/f-final-c3-20261202-preflight17/observed/batch3-independent/scope24.json",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "formal/tests/test_batch3_exchange.py"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1842623,
+            "end": "2026-12-02T09:42:39.646182+00:00",
+            "wallSeconds": 46.284,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 391196672,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "/usr/bin/python3",
+            "-B",
+            "formal/tests/test_batch3_exchange.py"
+          ],
+          "tmpdir": "<repo>/target/f-final-c3-20261202-preflight17/tmp",
+          "cargo_build_jobs": null,
+          "requested_scope_gib": 24,
+          "scope24": {
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1842625-i10229895.scope",
+            "memory_max_bytes": 25769803776,
+            "swap_max_bytes": 0,
+            "exit": 0,
+            "wall_seconds": 46.18063658103347,
+            "peak_bytes": 328904704,
+            "command": [
+              "/usr/bin/python3",
+              "-B",
+              "formal/tests/test_batch3_exchange.py"
+            ]
+          },
+          "scope24_sha256": "b9333113edec662cc03b7189639a4e8c1c152d12810794a32bdd3a2c9f9a8b2d"
+        },
+        {
+          "id": "batch4-independent",
+          "status": "<repo>/target/f-final-c3-20261202-preflight17/observed/batch4-independent/status.json",
+          "status_sha256": "af9f9653e99a6d20e2714d513f730919197f1829a0b1e31f2cd9b5d4e8cb2f0a",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T09:42:39.671041+00:00",
+            "command": [
+              "nohup",
+              "setsid",
+              "--wait",
+              "systemd-run",
+              "--user",
+              "--scope",
+              "-p",
+              "MemoryMax=24G",
+              "-p",
+              "MemorySwapMax=0",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<operator-kit>/farm/preflight17.py",
+              "_scope_sample",
+              "<repo>/target/f-final-c3-20261202-preflight17/observed/batch4-independent/scope24.json",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "formal/tests/test_batch4_exchange.py"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1843083,
+            "end": "2026-12-02T09:44:12.244285+00:00",
+            "wallSeconds": 92.573,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 391434240,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "/usr/bin/python3",
+            "-B",
+            "formal/tests/test_batch4_exchange.py"
+          ],
+          "tmpdir": "<repo>/target/f-final-c3-20261202-preflight17/tmp",
+          "cargo_build_jobs": null,
+          "requested_scope_gib": 24,
+          "scope24": {
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1843085-i10230355.scope",
+            "memory_max_bytes": 25769803776,
+            "swap_max_bytes": 0,
+            "exit": 0,
+            "wall_seconds": 92.46142549812794,
+            "peak_bytes": 331382784,
+            "command": [
+              "/usr/bin/python3",
+              "-B",
+              "formal/tests/test_batch4_exchange.py"
+            ]
+          },
+          "scope24_sha256": "37ee7cc78dc929bdd6b1c0d211919296049f781fb02efad22ad1f6984b9e34e6"
+        },
+        {
+          "id": "range-independent",
+          "status": "<repo>/target/f-final-c3-20261202-preflight17/observed/range-independent/status.json",
+          "status_sha256": "2e8590bb30ee45988b44a67b3f00b96bd8e7fe6914b60e5a15d0eaf02c045f05",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T09:44:12.273608+00:00",
+            "command": [
+              "nohup",
+              "setsid",
+              "--wait",
+              "systemd-run",
+              "--user",
+              "--scope",
+              "-p",
+              "MemoryMax=24G",
+              "-p",
+              "MemorySwapMax=0",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<operator-kit>/farm/preflight17.py",
+              "_scope_sample",
+              "<repo>/target/f-final-c3-20261202-preflight17/observed/range-independent/scope24.json",
+              "--",
+              "/usr/bin/python3",
+              "-I",
+              "formal/tests/test_range_exchange.py",
+              "--output",
+              "<repo>/target/f-final-c3-20261202-preflight17/tmp/desugar/range-exchange-comparison"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1843839,
+            "end": "2026-12-02T09:44:32.040788+00:00",
+            "wallSeconds": 19.767,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 391249920,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "/usr/bin/python3",
+            "-I",
+            "formal/tests/test_range_exchange.py",
+            "--output",
+            "<repo>/target/f-final-c3-20261202-preflight17/tmp/desugar/range-exchange-comparison"
+          ],
+          "tmpdir": "<repo>/target/f-final-c3-20261202-preflight17/tmp",
+          "cargo_build_jobs": null,
+          "requested_scope_gib": 24,
+          "scope24": {
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1843842-i10231112.scope",
+            "memory_max_bytes": 25769803776,
+            "swap_max_bytes": 0,
+            "exit": 0,
+            "wall_seconds": 19.666936858091503,
+            "peak_bytes": 367632384,
+            "command": [
+              "/usr/bin/python3",
+              "-I",
+              "formal/tests/test_range_exchange.py",
+              "--output",
+              "<repo>/target/f-final-c3-20261202-preflight17/tmp/desugar/range-exchange-comparison"
+            ]
+          },
+          "scope24_sha256": "9a1c8c1e81021b97baecb728a1901ea10ca2efabf75a66fb9e43b8b69598e233"
+        },
+        {
+          "id": "certificate-scan",
+          "status": "<repo>/target/f-final-c3-20261202-preflight17/observed/certificate-scan/status.json",
+          "status_sha256": "996755b655e47d6a765f117899a39923be14884636b6afc561edccc72533e579",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T09:44:32.067772+00:00",
+            "command": [
+              "nohup",
+              "setsid",
+              "--wait",
+              "systemd-run",
+              "--user",
+              "--scope",
+              "-p",
+              "MemoryMax=24G",
+              "-p",
+              "MemorySwapMax=0",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<operator-kit>/farm/preflight17.py",
+              "_scope_sample",
+              "<repo>/target/f-final-c3-20261202-preflight17/observed/certificate-scan/scope24.json",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "formal/tests/test_certificate_scan.py"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1844028,
+            "end": "2026-12-02T09:44:44.869129+00:00",
+            "wallSeconds": 12.801,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 393285632,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "/usr/bin/python3",
+            "-B",
+            "formal/tests/test_certificate_scan.py"
+          ],
+          "tmpdir": "<repo>/target/f-final-c3-20261202-preflight17/tmp",
+          "cargo_build_jobs": null,
+          "requested_scope_gib": 24,
+          "scope24": {
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1844031-i10231301.scope",
+            "memory_max_bytes": 25769803776,
+            "swap_max_bytes": 0,
+            "exit": 0,
+            "wall_seconds": 12.699013330042362,
+            "peak_bytes": 329846784,
+            "command": [
+              "/usr/bin/python3",
+              "-B",
+              "formal/tests/test_certificate_scan.py"
+            ]
+          },
+          "scope24_sha256": "09ea1bb79e9a18e39fcda89a68856f06340d34dc8d2b41557f3968d6598a24b3"
+        },
+        {
+          "id": "proof-recheck",
+          "status": "<repo>/target/f-final-c3-20261202-preflight17/observed/proof-recheck/status.json",
+          "status_sha256": "31186a8daafa2722ae3f10bf1f683408671934d91112eac89cc34f86f5a0dab7",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T09:44:44.899953+00:00",
+            "command": [
+              "nohup",
+              "setsid",
+              "--wait",
+              "systemd-run",
+              "--user",
+              "--scope",
+              "-p",
+              "MemoryMax=24G",
+              "-p",
+              "MemorySwapMax=0",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<operator-kit>/farm/preflight17.py",
+              "_scope_sample",
+              "<repo>/target/f-final-c3-20261202-preflight17/observed/proof-recheck/scope24.json",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "formal/tests/test_proof_recheck.py",
+              "<repo>/formal/.lake/build/bin/surfaceCheck"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1844227,
+            "end": "2026-12-02T09:45:23.288356+00:00",
+            "wallSeconds": 38.388,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 393973760,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "/usr/bin/python3",
+            "-B",
+            "formal/tests/test_proof_recheck.py",
+            "<repo>/formal/.lake/build/bin/surfaceCheck"
+          ],
+          "tmpdir": "<repo>/target/f-final-c3-20261202-preflight17/tmp",
+          "cargo_build_jobs": null,
+          "requested_scope_gib": 24,
+          "scope24": {
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1844230-i10231500.scope",
+            "memory_max_bytes": 25769803776,
+            "swap_max_bytes": 0,
+            "exit": 0,
+            "wall_seconds": 38.26345148892142,
+            "peak_bytes": 343318528,
+            "command": [
+              "/usr/bin/python3",
+              "-B",
+              "formal/tests/test_proof_recheck.py",
+              "<repo>/formal/.lake/build/bin/surfaceCheck"
+            ]
+          },
+          "scope24_sha256": "ed1998cdcbb655e4f461cdbef0f6662a2b5df33551a00fd90c493718328788be"
+        },
+        {
+          "id": "record-projection",
+          "status": "<repo>/target/f-final-c3-20261202-preflight17/observed/record-projection/status.json",
+          "status_sha256": "262ed5b706ae8e291f55e7bc513ca43209c2a89af57b6cffd308272cfc6ac00b",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T09:45:23.313481+00:00",
+            "command": [
+              "nohup",
+              "setsid",
+              "--wait",
+              "systemd-run",
+              "--user",
+              "--scope",
+              "-p",
+              "MemoryMax=24G",
+              "-p",
+              "MemorySwapMax=0",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<operator-kit>/farm/preflight17.py",
+              "_scope_sample",
+              "<repo>/target/f-final-c3-20261202-preflight17/observed/record-projection/scope24.json",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "formal/tests/test_record_projection.py",
+              "<repo>/formal/.lake/build/bin/surfaceCheck",
+              "<repo>/target/formal-exchange/debug/examples/answer_proof_queries"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1845078,
+            "end": "2026-12-02T09:45:28.271803+00:00",
+            "wallSeconds": 4.958,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 397635584,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "/usr/bin/python3",
+            "-B",
+            "formal/tests/test_record_projection.py",
+            "<repo>/formal/.lake/build/bin/surfaceCheck",
+            "<repo>/target/formal-exchange/debug/examples/answer_proof_queries"
+          ],
+          "tmpdir": "<repo>/target/f-final-c3-20261202-preflight17/tmp",
+          "cargo_build_jobs": null,
+          "requested_scope_gib": 24,
+          "scope24": {
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1845080-i10232350.scope",
+            "memory_max_bytes": 25769803776,
+            "swap_max_bytes": 0,
+            "exit": 0,
+            "wall_seconds": 4.869663743069395,
+            "peak_bytes": 342867968,
+            "command": [
+              "/usr/bin/python3",
+              "-B",
+              "formal/tests/test_record_projection.py",
+              "<repo>/formal/.lake/build/bin/surfaceCheck",
+              "<repo>/target/formal-exchange/debug/examples/answer_proof_queries"
+            ]
+          },
+          "scope24_sha256": "294dc7faeffb74a0f10e0d12b934d286f2a45333ecdcc4a2226eaf36d3b6fa6b"
+        },
+        {
+          "id": "proof-rust-clippy",
+          "status": "<repo>/target/f-final-c3-20261202-preflight17/observed/proof-rust-clippy/status.json",
+          "status_sha256": "6f37a9d3250c1f429c4bb83b7222a28d77f6483c96a45266651092c14136b791",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T09:45:28.302085+00:00",
+            "command": [
+              "nohup",
+              "setsid",
+              "--wait",
+              "systemd-run",
+              "--user",
+              "--scope",
+              "-p",
+              "MemoryMax=24G",
+              "-p",
+              "MemorySwapMax=0",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<operator-kit>/farm/preflight17.py",
+              "_scope_sample",
+              "<repo>/target/f-final-c3-20261202-preflight17/observed/proof-rust-clippy/scope24.json",
+              "--",
+              "env",
+              "CARGO_TARGET_DIR=<repo>/target/formal-exchange",
+              "cargo",
+              "clippy",
+              "-p",
+              "benitoite",
+              "--features",
+              "formal-exchange",
+              "--all-targets",
+              "--",
+              "-D",
+              "warnings"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1845164,
+            "end": "2026-12-02T09:46:13.213897+00:00",
+            "wallSeconds": 44.912,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 3153285120,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "env",
+            "CARGO_TARGET_DIR=<repo>/target/formal-exchange",
+            "cargo",
+            "clippy",
+            "-p",
+            "benitoite",
+            "--features",
+            "formal-exchange",
+            "--all-targets",
+            "--",
+            "-D",
+            "warnings"
+          ],
+          "tmpdir": null,
+          "cargo_build_jobs": null,
+          "requested_scope_gib": 24,
+          "scope24": {
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1845166-i10232436.scope",
+            "memory_max_bytes": 25769803776,
+            "swap_max_bytes": 0,
+            "exit": 0,
+            "wall_seconds": 44.808703643037006,
+            "peak_bytes": 5082759168,
+            "command": [
+              "env",
+              "CARGO_TARGET_DIR=<repo>/target/formal-exchange",
+              "cargo",
+              "clippy",
+              "-p",
+              "benitoite",
+              "--features",
+              "formal-exchange",
+              "--all-targets",
+              "--",
+              "-D",
+              "warnings"
+            ]
+          },
+          "scope24_sha256": "076c74ede8c917367d21641af036d5d49f4365f9f4684ec15d600e6a24ebbce6"
+        },
+        {
+          "id": "proof-rust-test",
+          "status": "<repo>/target/f-final-c3-20261202-preflight17/observed/proof-rust-test/status.json",
+          "status_sha256": "c461b4366f3eb0bd804a0c6073fc9f1635feeba00de8982131d7931c31437634",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T09:46:13.241462+00:00",
+            "command": [
+              "nohup",
+              "setsid",
+              "--wait",
+              "systemd-run",
+              "--user",
+              "--scope",
+              "-p",
+              "MemoryMax=24G",
+              "-p",
+              "MemorySwapMax=0",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<operator-kit>/farm/preflight17.py",
+              "_scope_sample",
+              "<repo>/target/f-final-c3-20261202-preflight17/observed/proof-rust-test/scope24.json",
+              "--",
+              "env",
+              "CARGO_TARGET_DIR=<repo>/target/formal-exchange",
+              "cargo",
+              "test",
+              "-p",
+              "benitoite",
+              "--features",
+              "formal-exchange",
+              "--example",
+              "answer_proof_queries"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1846409,
+            "end": "2026-12-02T09:46:16.707672+00:00",
+            "wallSeconds": 3.466,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 2233786368,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "env",
+            "CARGO_TARGET_DIR=<repo>/target/formal-exchange",
+            "cargo",
+            "test",
+            "-p",
+            "benitoite",
+            "--features",
+            "formal-exchange",
+            "--example",
+            "answer_proof_queries"
+          ],
+          "tmpdir": null,
+          "cargo_build_jobs": null,
+          "requested_scope_gib": 24,
+          "scope24": {
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1846411-i10233681.scope",
+            "memory_max_bytes": 25769803776,
+            "swap_max_bytes": 0,
+            "exit": 0,
+            "wall_seconds": 3.3656106740236282,
+            "peak_bytes": 1205706752,
+            "command": [
+              "env",
+              "CARGO_TARGET_DIR=<repo>/target/formal-exchange",
+              "cargo",
+              "test",
+              "-p",
+              "benitoite",
+              "--features",
+              "formal-exchange",
+              "--example",
+              "answer_proof_queries"
+            ]
+          },
+          "scope24_sha256": "13c27b560571d1a8786f1f314c8140db6a72d97b314b8b2aebbd869a7227dfa8"
+        }
+      ],
+      "exit": 0,
+      "end": "2026-12-02T09:46:20.722049+00:00"
+    },
+    "raw_summary": {
+      "bytes": 48385,
+      "sha256": "57db592caf302786b63e2605a78b7c1961d283ea8ef74dc3bb6f6210804e18a1"
+    },
+    "independent_readback": {
+      "schema_version": 1,
+      "observed_at_utc": "2026-12-02T09:52:45.104562+00:00",
+      "candidate_commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "candidate_tree": "498a7086df56c14e50801f92925781d4a398b79f",
+      "run": "f-final-c3-20261202",
+      "git_clean": true,
+      "summary": {
+        "path": "target/f-final-c3-20261202-preflight17/preflight17-summary.json",
+        "bytes": 48385,
+        "sha256": "57db592caf302786b63e2605a78b7c1961d283ea8ef74dc3bb6f6210804e18a1"
+      },
+      "stage_count": 17,
+      "all_stage_exits_zero": true,
+      "scope24_count": 16,
+      "scope64_count": 1,
+      "surface_population": {
+        "inputs": 1951,
+        "groups": {
+          "golden": 951,
+          "random": 1000
+        },
+        "parts": 68,
+        "row_kinds": {
+          "program": 1951,
+          "definition": 41948,
+          "implementation": 10023
+        },
+        "fixed_matched": {
+          "golden": 1193,
+          "random": 50778
+        }
+      },
+      "named_reference_population": {
+        "inputs": 1951,
+        "definitions": 74127,
+        "coverage": 22535
+      },
+      "named_final_executed": false,
+      "roster": {
+        "path": "crates/benitoite/tests/desugar_export/exchange-manifest.json",
+        "bytes": 594870,
+        "sha256": "9d8e551f4b6133efd9cc9d7bc4f8875c09c80633de8783ff6795790961d96179"
+      },
+      "plan": {
+        "path": "target/f-final-c3-20261202/prep/execution-plan.json",
+        "bytes": 5422142,
+        "sha256": "ed3674a6c83cc282667a44a6746a51e4badfb997f78c2cf190b17360ae3bb17f"
+      },
+      "above_expectation": {
+        "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.08/aggregate/above-production.json",
+        "bytes": 81481,
+        "sha256": "f7b9216eb2655e31d3bf0a66c1c8d5e5939d8f63339c7d6ee6ee4e0683fba364"
+      },
+      "above_input_count": 5,
+      "above_query_count": 56,
+      "above_per_input": [
+        {
+          "group": "golden",
+          "input": "testdata/packages/json-wasm-same",
+          "queries": 4
+        },
+        {
+          "group": "golden",
+          "input": "testdata/packages/todo-handler",
+          "queries": 24
+        },
+        {
+          "group": "golden",
+          "input": "testdata/types/function-proof-steps-accepted.bnt",
+          "queries": 8
+        },
+        {
+          "group": "golden",
+          "input": "testdata/types/method-proof-steps-owned.bnt",
+          "queries": 8
+        },
+        {
+          "group": "golden",
+          "input": "testdata/types/method-proof-steps-project",
+          "queries": 12
+        }
+      ],
+      "proof_reports": [
+        {
+          "path": "above-probe/surface-all-0015/input-0000/program/report-1.json",
+          "bytes": 27015322,
+          "sha256": "e972d253fd89b4b01154ae30df61c428a01314242b4986505600b1a7af319fc3"
+        },
+        {
+          "path": "above-probe/surface-all-0016/input-0020/program/report-1.json",
+          "bytes": 86912,
+          "sha256": "ed5e76c7bcd1e14ebe3f2704df75e1bb3637842f9a07a62bbda74122f0078f58"
+        },
+        {
+          "path": "above-probe/surface-all-0016/input-0020/batch/report-0.json",
+          "bytes": 104514,
+          "sha256": "af7d7f1e90862a3b31165cb2d9c9f9d45732b0d4f211a3b6283e227e9dc26922"
+        },
+        {
+          "path": "above-probe/surface-all-0024/input-0009/program/report-1.json",
+          "bytes": 42417,
+          "sha256": "99145db96ee6716badd3628f93cedda0ba6890bb0423e11ef87d46b4fb2770a0"
+        },
+        {
+          "path": "above-probe/surface-all-0024/input-0009/batch/report-0.json",
+          "bytes": 30996,
+          "sha256": "b8055112695cc271951955903201c8ba2d3c38e1448542e78bae1f3844072192"
+        },
+        {
+          "path": "above-probe/surface-all-0024/input-0023/program/report-1.json",
+          "bytes": 69771,
+          "sha256": "040b0660eb96f66df7436f20775bb9b4b45e0c3071071e3b03f71de5755b274d"
+        },
+        {
+          "path": "above-probe/surface-all-0024/input-0023/batch/report-0.json",
+          "bytes": 54005,
+          "sha256": "1c63ae06bb30d332e57d1e872a2d82e3e14f0bdaa5e9b5a8829fcbf8b083958d"
+        },
+        {
+          "path": "above-probe/surface-all-0024/input-0024/program/report-1.json",
+          "bytes": 74671,
+          "sha256": "beb8d2004cae8ede0059fbb58a3267325125b1b44b80b3ac6288d309701c020f"
+        },
+        {
+          "path": "above-probe/surface-all-0024/input-0024/batch/report-0.json",
+          "bytes": 63841,
+          "sha256": "f24655e4ae8ea15edcdb29cdbcc13213b8c52a103d5be19a2404911b78d734d2"
+        },
+        {
+          "path": "above-probe/surface-all-0024/input-0024/batch/report-0.json",
+          "bytes": 63841,
+          "sha256": "f24655e4ae8ea15edcdb29cdbcc13213b8c52a103d5be19a2404911b78d734d2"
+        }
+      ],
+      "adopted_formal_parts": [],
+      "official_pilot_executed": false,
+      "other_live_compiler_or_product_processes": [],
+      "final_executed": false,
+      "candidate_acceptance": false
+    },
+    "parts": [
+      {
+        "id": "surface-all-0015",
+        "inputs": 1,
+        "counts": {
+          "accepted": 61,
+          "rejected": 0,
+          "matched": 61,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      {
+        "id": "surface-all-0016",
+        "inputs": 40,
+        "counts": {
+          "accepted": 87,
+          "rejected": 0,
+          "matched": 87,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 19,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      {
+        "id": "surface-all-0024",
+        "inputs": 40,
+        "counts": {
+          "accepted": 44,
+          "rejected": 0,
+          "matched": 44,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 29,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      }
+    ],
+    "selected_inputs": 81,
+    "above_per_input": [
+      {
+        "group": "golden",
+        "input": "testdata/packages/json-wasm-same",
+        "queries": 4
+      },
+      {
+        "group": "golden",
+        "input": "testdata/packages/todo-handler",
+        "queries": 24
+      },
+      {
+        "group": "golden",
+        "input": "testdata/types/function-proof-steps-accepted.bnt",
+        "queries": 8
+      },
+      {
+        "group": "golden",
+        "input": "testdata/types/method-proof-steps-owned.bnt",
+        "queries": 8
+      },
+      {
+        "group": "golden",
+        "input": "testdata/types/method-proof-steps-project",
+        "queries": 12
+      }
+    ],
+    "positive_final_report_files": 9,
+    "zero_final_report_references_not_archived": 0,
+    "all_final_report_files": 66,
+    "all_proof_runs": 192,
+    "zero_proof_runs": 182,
+    "all_final_reports_recounted": true,
+    "process_outcome_count": 113,
+    "process_outcomes": [
+      {
+        "part": "surface-all-0015",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/json-wasm-same"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0015/input-0000/command-0000.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0015",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/json-wasm-same"
+        },
+        "phase": {
+          "round": 1,
+          "phase": "answer"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0015/input-0000/command-0001.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0015",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/json-wasm-same"
+        },
+        "phase": {
+          "round": 1,
+          "phase": "recheck"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0015/input-0000/command-0002.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0015",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/json-wasm-same"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0015/input-0000/command-0003.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0015",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/json-wasm-same"
+        },
+        "phase": null,
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0015/input-0000/command-0004.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/local-textkit"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0000/command-0000.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/local-textkit"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0000/command-0001.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/local-textkit"
+        },
+        "phase": null,
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0000/command-0002.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/mapped-host-dependency"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0001/command-0000.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/mapped-host-dependency"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0001/command-0001.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/mapped-host-dependency"
+        },
+        "phase": null,
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0001/command-0002.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/outside-textkit"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0005/command-0000.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/outside-textkit"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0005/command-0001.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/outside-textkit"
+        },
+        "phase": null,
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0005/command-0002.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/package-as-root"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0006/command-0000.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/package-as-root"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0006/command-0001.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/package-as-root"
+        },
+        "phase": null,
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0006/command-0002.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/package-visibility-root"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0015/command-0000.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/package-visibility-root"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0015/command-0001.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/package-visibility-root"
+        },
+        "phase": null,
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0015/command-0002.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/package-visibility-run"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0016/command-0000.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/package-visibility-run"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0016/command-0001.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/package-visibility-run"
+        },
+        "phase": null,
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0016/command-0002.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/package-warning"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0017/command-0000.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/package-warning"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0017/command-0001.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/package-warning"
+        },
+        "phase": null,
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0017/command-0002.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/root-config"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0018/command-0000.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/root-config"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0018/command-0001.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/root-config"
+        },
+        "phase": null,
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0018/command-0002.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/root-fallback"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0019/command-0000.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/root-fallback"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0019/command-0001.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/root-fallback"
+        },
+        "phase": null,
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0019/command-0002.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/todo-handler"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0020/command-0000.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/todo-handler"
+        },
+        "phase": {
+          "round": 1,
+          "phase": "answer"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0020/command-0001.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/todo-handler"
+        },
+        "phase": {
+          "round": 1,
+          "phase": "recheck"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0020/command-0002.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/todo-handler"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0020/command-0003.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/todo-handler"
+        },
+        "phase": null,
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0020/command-0004.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/wasm-hash-same"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0021/command-0000.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/wasm-hash-same"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0021/command-0001.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/wasm-hash-same"
+        },
+        "phase": null,
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0021/command-0002.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/wasm-regex-same"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0022/command-0000.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/wasm-regex-same"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0022/command-0001.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/packages/wasm-regex-same"
+        },
+        "phase": null,
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0022/command-0002.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/patterns/c11-spread-bind-run.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0028/command-0000.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/patterns/c11-spread-bind-run.bnt"
+        },
+        "phase": {
+          "round": 1,
+          "phase": "answer"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0028/command-0001.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/patterns/c11-spread-bind-run.bnt"
+        },
+        "phase": {
+          "round": 1,
+          "phase": "recheck"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0028/command-0002.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/patterns/c11-spread-bind-run.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0028/command-0003.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/patterns/c11-spread-bind-run.bnt"
+        },
+        "phase": null,
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0028/command-0004.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/patterns/exhaustive_bool_unit.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0030/command-0000.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/patterns/exhaustive_bool_unit.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0030/command-0001.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/patterns/exhaustive_bool_unit.bnt"
+        },
+        "phase": null,
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0030/command-0002.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/patterns/f04_commands.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0031/command-0000.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/patterns/f04_commands.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0031/command-0001.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/patterns/f04_commands.bnt"
+        },
+        "phase": null,
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0031/command-0002.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/patterns/f04_scores.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0032/command-0000.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/patterns/f04_scores.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0032/command-0001.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/patterns/f04_scores.bnt"
+        },
+        "phase": null,
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0032/command-0002.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/patterns/f10_guarded.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0033/command-0000.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/patterns/f10_guarded.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0033/command-0001.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/patterns/f10_guarded.bnt"
+        },
+        "phase": null,
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0033/command-0002.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/patterns/f10_irrefutable.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0034/command-0000.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/patterns/f10_irrefutable.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0034/command-0001.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/patterns/f10_irrefutable.bnt"
+        },
+        "phase": null,
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0034/command-0002.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/patterns/f10_list_exhaustive.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0035/command-0000.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/patterns/f10_list_exhaustive.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0035/command-0001.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/patterns/f10_list_exhaustive.bnt"
+        },
+        "phase": null,
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0035/command-0002.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/patterns/float_and_list_wild.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0037/command-0000.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/patterns/float_and_list_wild.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0037/command-0001.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/patterns/float_and_list_wild.bnt"
+        },
+        "phase": null,
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0037/command-0002.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/patterns/nested_patterns_run.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0039/command-0000.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/patterns/nested_patterns_run.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0039/command-0001.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0016",
+        "key": {
+          "group": "golden",
+          "input": "testdata/patterns/nested_patterns_run.bnt"
+        },
+        "phase": null,
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0016/input-0039/command-0002.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/first-release-aliases.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0003/command-0000.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/first-release-aliases.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0003/command-0001.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/first-release-aliases.bnt"
+        },
+        "phase": null,
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0003/command-0002.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/first-release-constants.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0004/command-0000.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/first-release-constants.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0004/command-0001.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/first-release-constants.bnt"
+        },
+        "phase": null,
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0004/command-0002.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/first-release-decimal.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0005/command-0000.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/first-release-decimal.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0005/command-0001.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/first-release-decimal.bnt"
+        },
+        "phase": null,
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0005/command-0002.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/first-release-records.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0006/command-0000.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/first-release-records.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0006/command-0001.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/first-release-records.bnt"
+        },
+        "phase": null,
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0006/command-0002.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/function-proof-steps-accepted.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0009/command-0000.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/function-proof-steps-accepted.bnt"
+        },
+        "phase": {
+          "round": 1,
+          "phase": "answer"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0009/command-0001.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/function-proof-steps-accepted.bnt"
+        },
+        "phase": {
+          "round": 1,
+          "phase": "recheck"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0009/command-0002.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/function-proof-steps-accepted.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0009/command-0003.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/function-proof-steps-accepted.bnt"
+        },
+        "phase": null,
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0009/command-0004.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a"
+        },
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/generic_functions.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0010/command-0000.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/generic_functions.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0010/command-0001.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/generic_functions.bnt"
+        },
+        "phase": null,
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0010/command-0002.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/main_result_ok.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0016/command-0000.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/main_result_ok.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0016/command-0001.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/main_result_ok.bnt"
+        },
+        "phase": null,
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0016/command-0002.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/method-proof-steps-owned.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0023/command-0000.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/method-proof-steps-owned.bnt"
+        },
+        "phase": {
+          "round": 1,
+          "phase": "answer"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0023/command-0001.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/method-proof-steps-owned.bnt"
+        },
+        "phase": {
+          "round": 1,
+          "phase": "recheck"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0023/command-0002.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/method-proof-steps-owned.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0023/command-0003.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/method-proof-steps-owned.bnt"
+        },
+        "phase": null,
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0023/command-0004.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a"
+        },
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/method-proof-steps-project"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0024/command-0000.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/method-proof-steps-project"
+        },
+        "phase": {
+          "round": 1,
+          "phase": "answer"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0024/command-0001.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/method-proof-steps-project"
+        },
+        "phase": {
+          "round": 1,
+          "phase": "recheck"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0024/command-0002.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/method-proof-steps-project"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0024/command-0003.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/method-proof-steps-project"
+        },
+        "phase": null,
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0024/command-0004.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "52073a6feac5a948776585e678aad84d2ccaec71d99873b607dda1d89de6f77a"
+        },
+        "osExit": {
+          "code": 1,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/operator_result_bindings_run.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0037/command-0000.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/operator_result_bindings_run.bnt"
+        },
+        "phase": {
+          "round": 1,
+          "phase": "answer"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0037/command-0001.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/operator_result_bindings_run.bnt"
+        },
+        "phase": {
+          "round": 1,
+          "phase": "recheck"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0037/command-0002.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/operator_result_bindings_run.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0037/command-0003.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/operator_result_bindings_run.bnt"
+        },
+        "phase": null,
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0037/command-0004.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/operator_type_determined.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0039/command-0000.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/operator_type_determined.bnt"
+        },
+        "phase": {
+          "round": 0,
+          "phase": "queries"
+        },
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0039/command-0001.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      },
+      {
+        "part": "surface-all-0024",
+        "key": {
+          "group": "golden",
+          "input": "testdata/types/operator_type_determined.bnt"
+        },
+        "phase": null,
+        "member": "v10-c3-formal/target/f-final-c3-20261202-preflight17/above-probe/surface-all-0024/input-0039/command-0002.outcome.log",
+        "original": {
+          "bytes": 118,
+          "sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb"
+        },
+        "osExit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitorExit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null
+      }
+    ]
+  },
+  "plan": {
+    "original": {
+      "bytes": 5422142,
+      "sha256": "ed3674a6c83cc282667a44a6746a51e4badfb997f78c2cf190b17360ae3bb17f"
+    },
+    "units": 149,
+    "build_units": 10,
+    "nonbuild_units": 139,
+    "stage_counts": {
+      "at-entry": 1,
+      "at-runtime": 1,
+      "batch-profile-b3": 1,
+      "batch-profile-blocks": 1,
+      "batch-profile-g2": 1,
+      "batch-profile-g3": 1,
+      "batch-profile-k3": 1,
+      "batch-profile-k4": 1,
+      "batch-profile-m1": 1,
+      "batch-profile-t3": 1,
+      "batch2-independent": 1,
+      "batch3-independent": 1,
+      "batch4-independent": 1,
+      "batch5": 1,
+      "build-cli": 1,
+      "certificate-scan": 1,
+      "certificate-scan-axioms": 1,
+      "coverage-total": 1,
+      "coverage-view-total": 1,
+      "entry-acceptance": 1,
+      "extensible-independent": 1,
+      "formal-check-test": 1,
+      "interval-collect": 1,
+      "lean-build": 1,
+      "named-accessor-range": 1,
+      "named-independent": 1,
+      "named-input-checked-index-replay": 1,
+      "named-input-extensible-package": 1,
+      "named-input-generated-record-property": 1,
+      "named-input-independent-program": 1,
+      "named-input-named-annotation-only": 1,
+      "named-input-named-calls": 1,
+      "named-input-named-declarations": 1,
+      "named-input-named-positional-holes": 1,
+      "named-input-named-static-calls": 1,
+      "named-input-named-types": 1,
+      "p1-scope": 1,
+      "program-builtins": 1,
+      "program-coverage": 1,
+      "program-desugar": 1,
+      "proof-recheck": 1,
+      "proof-rust-build": 1,
+      "proof-rust-clippy": 1,
+      "proof-rust-test": 1,
+      "range-budget": 1,
+      "range-independent": 1,
+      "range-known-differences": 1,
+      "range-sources": 1,
+      "record-projection": 1,
+      "record-projection-axioms": 1,
+      "refinement-axioms": 1,
+      "refinement-plain": 1,
+      "resource-compare": 1,
+      "resource-preparation": 1,
+      "result-annotations": 1,
+      "standard-bundle-retry": 1,
+      "standard-check-1": 1,
+      "standard-check-2": 1,
+      "standard-check-3": 1,
+      "standard-check-4": 1,
+      "standard-check-5": 1,
+      "standard-check-6": 1,
+      "standard-check-7": 1,
+      "standard-check-8": 1,
+      "standard-list-contrast-3": 1,
+      "standard-preparation": 1,
+      "standard-refinement-contrast-4": 1,
+      "try-independent": 1,
+      "width-independent": 1,
+      "build-builtinCheck": 1,
+      "build-coverageDiff": 1,
+      "build-coverageProgramDiff": 1,
+      "build-desugarDiff": 1,
+      "build-intervalDiff": 1,
+      "build-surfaceCheck": 1,
+      "build-surfaceCheckAll": 1,
+      "check-axioms": 1,
+      "interval": 1,
+      "interval-manifest": 1,
+      "budget-whole-inner": 1,
+      "surface-all": 68,
+      "named-final": 1
+    }
+  },
+  "population": {
+    "inputs": 1951,
+    "groups": {
+      "golden": 951,
+      "random": 1000
+    },
+    "surface_parts": 68,
+    "surface_rows": {
+      "program": 1951,
+      "definition": 41948,
+      "implementation": 10023
+    },
+    "named_reference": {
+      "inputs": 1951,
+      "definitions": 74127,
+      "coverage": 22535
+    },
+    "s10_rows": 1951
+  },
+  "not_executed_in_this_record": [
+    "three-machine-pilot",
+    "named-final",
+    "main-workers",
+    "merge --final",
+    "verify --final",
+    "s10-audit"
+  ],
+  "candidate_acceptance": false,
+  "old_candidate_comparison_results_adopted": false
+}

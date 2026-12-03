@@ -74,7 +74,7 @@ pub(super) fn solve_ready_classes(ctx: &mut Body<'_, '_>) {
     solve::solve_classes(ctx, false);
 }
 
-/// 修正案の判定は推論に制約を加えずに行う（設計書 02-10「修正案」）。
+/// 修正案の判定は推論に制約を加えずに行う（設計書 02-10「Suggestions」）。
 pub(super) fn implements(
     ctx: &Body<'_, '_>,
     solver: &super::solve::Solver,
@@ -90,6 +90,45 @@ pub(super) fn implements(
         &index,
         class,
         &IClassArg::Ty(ty.clone()),
+        &mut parts,
+    )
+    .is_ok()
+}
+
+/// 推論した層付きの型に実装が無いときだけ、芯を型引数として選べるか調べる。
+/// 辞書の照合そのものは通常の選択と共有し、未確定・上限到達を「実装なし」にしない
+/// （設計書 02-05「Determining refinement layers」、設計書 02-05「Resolving type class constraints」）。
+pub(super) fn can_infer_core(
+    ctx: &Body<'_, '_>,
+    solver: &super::solve::Solver,
+    class: BindingId,
+    layered: &ITy,
+    core: &ITy,
+) -> bool {
+    let index = solve::shared_table(ctx.decls);
+    let mut parts = 0;
+    if !matches!(
+        solve::resolve(
+            ctx.decls,
+            solver,
+            &ctx.scheme,
+            &index,
+            class,
+            &IClassArg::Ty(layered.clone()),
+            &mut parts
+        ),
+        Err(solve::Failure::Missing { .. })
+    ) {
+        return false;
+    }
+    parts = 0;
+    solve::resolve(
+        ctx.decls,
+        solver,
+        &ctx.scheme,
+        &index,
+        class,
+        &IClassArg::Ty(core.clone()),
         &mut parts,
     )
     .is_ok()
@@ -119,7 +158,7 @@ pub(super) fn check_bound(
     check_parameter_bound(ctx, &p, mode, set, r, ITy::Param(index));
 }
 
-/// 節の型パラメータを囲む関数のパラメータと混同しない（設計書 01-06「エフェクトの宣言とハンドラの型付け（初回リリース版）」）。
+/// 節の型パラメータを囲む関数のパラメータと混同しない（設計書 01-06「Typing effect declarations and handlers (first release)」）。
 pub(super) fn check_rigid_bound(
     ctx: &mut Body<'_, '_>,
     clause: NodeId,
@@ -232,7 +271,7 @@ fn check_parameter_bound(
 /// 修正案の名前は診断と同じモジュールの import に合わせる。
 pub(super) fn trait_import_alias<'a>(ctx: &'a Body<'_, '_>, span: Span) -> Option<&'a str> {
     // 別のモジュールが取り込んだ Trait は、この位置から参照できない
-    // （設計書 01-03「モジュールと import（初回リリース版）」）。
+    // （設計書 01-03「Modules and imports (first release)」）。
     ctx.decls
         .asts
         .iter()
@@ -272,7 +311,7 @@ fn constraint_name(ctx: &Body<'_, '_>, class: BindingId) -> String {
         return name;
     }
     // 修正案でも取り込み時の名前を使う。標準ライブラリ名と利用者の別名を同じ表で扱う
-    // （設計書 01-03「修飾された名前の解決」、02-10「修正案」）。
+    // （設計書 01-03「Resolution of qualified names」、02-10「Suggestions」）。
     let Some(module) = ctx.decls.modules.get(owner) else {
         return name;
     };
@@ -309,7 +348,7 @@ fn parameter_edit(d: &Decls<'_>, scope: &Scope, index: u32, constraint: &str) ->
     let Some(p) = collect::parameter(d, id) else {
         return vec![];
     };
-    // 既存の制約の末尾へ加え、制約のない場合は名前の後へ挿入する（設計書 02-05「誤りの報告と検査の継続」）。
+    // 既存の制約の末尾へ加え、制約のない場合は名前の後へ挿入する（設計書 02-05「Error reporting and continuing checking」）。
     let (end, prefix) = if p.constraints.is_empty() {
         (p.span.end, ": ")
     } else {

@@ -152,7 +152,7 @@ def render(record: Path) -> Path:
     page = page.replace('const ratios = BENCHES.map(', 'const ratios = BENCHES.filter(b => RUNTIMES.some(rt => t(b, rt) != null)).map(')
     page = page.replace('const worst = ratios.reduce(', 'if (ratios.length) { const worst = ratios.reduce(')
     page = page.replace('（" + worst.b + "）" });', '（" + worst.b + "）" }); }')
-    # 古い記録はそのまま描き、C16 の動作確認とデータ構造の違いは今回の記録だけに示す。
+    # 古い記録はそのまま描き、動作確認とデータ構造の違いは今回の記録だけに示す。
     if data["metrics"]:
         page = page.replace('</div>\n<div id="tip" hidden></div>', render_metrics(data) + '</div>\n<div id="tip" hidden></div>')
         page = page.replace("Benitoite の list は連結リストで", "Benitoite の list は永続ベクタで")

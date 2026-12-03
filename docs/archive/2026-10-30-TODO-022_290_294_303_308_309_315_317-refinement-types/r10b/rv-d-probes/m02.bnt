@@ -1,0 +1,12 @@
+record Span
+  low: Integer
+  high: Integer{h | low <= h}
+end record
+function f() -> Integer
+  return match Span(low: 1, high: 5) with
+    case Span(low: l, high: h) -> h - l
+  end match
+end function
+function main() -> Unit
+  ()
+end function

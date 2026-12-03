@@ -1,0 +1,65 @@
+{
+  "version": 3,
+  "package": "c3-farm",
+  "role": "C3 V10.06準備に使う運用控え。full/pilotを起動しない。",
+  "source_package_manifest_sha256": "310eec97e3d451f753d5cb2199884c51146b9105a07654fb5182c278ee210329",
+  "candidate_commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "candidate_tree": "498a7086df56c14e50801f92925781d4a398b79f",
+  "operational_files": [
+    {
+      "path": "config.template.json",
+      "bytes": 774,
+      "sha256": "b89262265c9a9ae2ca5f3bb10ff432b44a0ed226895aba26faf9ba9fd1515e8d",
+      "unchanged_from_original": true
+    },
+    {
+      "path": "decision_draft.py",
+      "bytes": 4426,
+      "sha256": "bd3888b188d84cbfc75bbdcc3fc0a7f825a8e89ad619b08dde4dcbd79a450f9f",
+      "unchanged_from_original": true
+    },
+    {
+      "path": "estimate.py",
+      "bytes": 3456,
+      "sha256": "8bd108c559ce1e93195387c7020a3b536b2164b35af869ac0afc003f43df689c",
+      "unchanged_from_original": true
+    },
+    {
+      "path": "handoff.py",
+      "bytes": 8940,
+      "sha256": "1cfe7912b3cb53daa441d3aa5d88b33f667328f692df1b86ccbe00bfd1da8f20",
+      "unchanged_from_original": true
+    },
+    {
+      "path": "preflight17.py",
+      "bytes": 9785,
+      "sha256": "13cd15e7312cc5dff1e8318e3e16961f1c3278e25959c017f4daa1a0d48e65fd",
+      "unchanged_from_original": true
+    },
+    {
+      "path": "recovery.py",
+      "bytes": 9294,
+      "sha256": "6b9c81800175df3b38bbde6eae0cef7104ca14df39a6a7103ea52762a3b5a90f",
+      "unchanged_from_original": true
+    },
+    {
+      "path": "reviewed-sources.json",
+      "bytes": 4867,
+      "sha256": "1bb34baff614adad00bf750c76030c7f9c5b01e2f02c820adbe91c16bd52da5d",
+      "unchanged_from_original": false
+    },
+    {
+      "path": "run_once.py",
+      "bytes": 13343,
+      "sha256": "56e22db81e1480598a914ce67778365228026391ff7478e6f5481b5108b0f0ec",
+      "unchanged_from_original": true
+    },
+    {
+      "path": "stage08-receipt.template.json",
+      "bytes": 842,
+      "sha256": "286b6ec9f289086f7d674fd6dd0a3f0313b2bb52531b939d801b3eecc133a848",
+      "unchanged_from_original": true
+    }
+  ],
+  "source_count": 22
+}

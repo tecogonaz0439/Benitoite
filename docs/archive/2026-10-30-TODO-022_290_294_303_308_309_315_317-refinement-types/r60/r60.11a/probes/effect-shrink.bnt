@@ -1,0 +1,10 @@
+import Benitoite.Unofficial.IO.File
+function apply(f: function() -> Unit uses File.Read["/data/input"]) -> Unit uses File.Read["/data/input"]
+  f()
+end function
+function main() -> Unit uses File.Read["/data/**"]
+  bind g <- lambda() -> Unit uses File.Read["/data/**"]
+    ()
+  end lambda
+  apply(f: g)
+end function

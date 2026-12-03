@@ -1,0 +1,18 @@
+{
+  "command": [
+    "env",
+    "LAKE_LOCK_DIR=<locks>",
+    "<lake-locked>",
+    "codex-r33",
+    "build",
+    "surfaceCheck"
+  ],
+  "exit": 0,
+  "seconds": 0.553,
+  "bytes": 184156,
+  "sha256": "5473a07bf725e7e96936c213aa8efdd6d47fd5dd9ba3ec6119959f717ec8f92a",
+  "lines": [
+    "Build completed successfully (2090 jobs).",
+    "[lake-locked] wait=0s run=0s rc=0"
+  ]
+}

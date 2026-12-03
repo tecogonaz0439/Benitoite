@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "runs": [
+    {
+      "basis": {
+        "key": {
+          "group": "formal-check",
+          "input": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10-p.01/inputs/bind-slot/project/9000/main.bnt",
+          "kind": "program",
+          "name": null
+        },
+        "entry": {
+          "mode": "program",
+          "target": null,
+          "variant": "original"
+        },
+        "proofSteps": {
+          "value": 100000,
+          "source": "--proof-steps"
+        },
+        "proofMultiplier": 10,
+        "corpusSha256": "80b9a24e63f2a6bb26115906a3dcc587be91c494eb293971ac2b773a5ea09d27",
+        "builtinsSha256": "b48459ec34acea67411b509b2fc0c9c59f32782421efd21e98a18c34da740b82",
+        "stdlibSha256": "e6acf7de1da4085a86ed27c7b5e0628dfa734d00c1c8a1557c7c4dbca48f3440"
+      },
+      "rounds": [
+        {
+          "round": 1,
+          "queries": {
+            "path": "queries-0/queries.json",
+            "bytes": 4774,
+            "sha256": "986ab9f81862b99d54c11b89a757af0b57462bfd029915d417f57a6da34618f9"
+          },
+          "responses": {
+            "path": "answers-1.json",
+            "bytes": 328249,
+            "sha256": "ed2173bf259ce9d1eab4016f19f862defe60c3b89fb6abbe90af2748a291718a"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "f02_bindings": {
+    "sha256": "7355fc82cdb4761e1da46c433d2fb66bae07bad3cb439b9ef68643ffc4cf99b0",
+    "bytes": 45070,
+    "rust": {
+      "status": "accepted"
+    },
+    "leanStatus": "accepted",
+    "strictResult": {
+      "ok": true
+    },
+    "stage": "rechecked",
+    "rejectedCertificates": 0,
+    "comparisonLimitExceeded": 0,
+    "selected": [
+      {
+        "candidate": {
+          "bindingMode": "related",
+          "closeValues": true,
+          "operatorRelations": true
+        },
+        "path": [
+          0,
+          0,
+          1
+        ],
+        "priority": 0
+      },
+      {
+        "candidate": {
+          "bindingMode": "related",
+          "closeValues": true,
+          "operatorRelations": true
+        },
+        "path": [
+          0,
+          1,
+          1
+        ],
+        "priority": 0
+      }
+    ],
+    "stderr": ""
+  },
+  "width-arithmetic": {
+    "sha256": "64f1c0a8a268efeceb4d5299c142b0d0c56b1f1cf1cef0c3d156cb0122eb333a",
+    "bytes": 51335,
+    "rust": {
+      "status": "accepted"
+    },
+    "leanStatus": "accepted",
+    "strictResult": {
+      "ok": true
+    },
+    "stage": "rechecked",
+    "rejectedCertificates": 0,
+    "comparisonLimitExceeded": 0,
+    "selected": [
+      {
+        "candidate": {
+          "bindingMode": "related",
+          "closeValues": true,
+          "operatorRelations": true
+        },
+        "path": [
+          0,
+          0,
+          1
+        ],
+        "priority": 0
+      },
+      {
+        "candidate": {
+          "bindingMode": "related",
+          "closeValues": true,
+          "operatorRelations": true
+        },
+        "path": [
+          0,
+          1,
+          1
+        ],
+        "priority": 0
+      }
+    ],
+    "stderr": "warning[W0402]: this calculation overflows `Integer8`\n  --> crates/benitoite/testdata/warnings/width-arithmetic.bnt:3:13\n   |\n 3 |   bind _ <- 127s8 + 1s8\n   |             ^^^^^^^^^^^ always overflows\n\nwarning[W0402]: this calculation overflows `Integer16`\n  --> crates/benitoite/testdata/warnings/width-arithmetic.bnt:4:13\n   |\n 4 |   bind _ <- -32768s16 div -1s16\n   |             ^^^^^^^^^^^^^^^^^^^ always overflows\n\nwarning[W0402]: this calculation overflows `Integer32`\n  --> crates/benitoite/testdata/warnings/width-arithmetic.bnt:5:13\n   |\n 5 |   bind _ <- -(-2147483648s32)\n   |             ^^^^^^^^^^^^^^^^^ always overflows\n\nwarning[W0402]: this calculation overflows `UnsignedInteger16`\n  --> crates/benitoite/testdata/warnings/width-arithmetic.bnt:6:13\n   |\n 6 |   bind _ <- 0u16 - 1u16\n   |             ^^^^^^^^^^^ always overflows\n\nwarning[W0402]: this calculation overflows `UnsignedInteger32`\n  --> crates/benitoite/testdata/warnings/width-arithmetic.bnt:7:13\n   |\n 7 |   bind _ <- 4294967295u32 * 2u32\n   |             ^^^^^^^^^^^^^^^^^^^^ always overflows\n\nwarning[W0402]: this calculation overflows `UnsignedInteger64`\n  --> crates/benitoite/testdata/warnings/width-arithmetic.bnt:8:13\n   |\n 8 |   bind _ <- 18446744073709551615u64 + 1u64\n   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ always overflows\n\nwarning[W0401]: this divides by zero\n  --> crates/benitoite/testdata/warnings/width-arithmetic.bnt:9:21\n   |\n 9 |   bind _ <- 1s8 div 0s8\n   |                     ^^^ the divisor is always 0\n\nwarning[W0401]: this divides by zero\n  --> crates/benitoite/testdata/warnings/width-arithmetic.bnt:10:19\n   |\n10 |   bind _ <- a mod (1u64 - 1u64)\n   |                   ^^^^^^^^^^^^^ the divisor is always 0\n\nwarning[W0403]: the key `18446744073709551615` appears more than once\n  --> crates/benitoite/testdata/warnings/width-arithmetic.bnt:14:52\n   |\n14 |   bind _ <- Set.fromList([18446744073709551615u64, 18446744073709551615u64 - 0u64])\n   |                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ repeated key\n   |                           ----------------------- first given here\n\nwarning: 9 warnings emitted\n"
+  },
+  "opaque-wrapper-key": {
+    "sha256": "33b312d3e4af6767add1ecd06af47f2a2fc30b78ece6d20598afebc979cf6def",
+    "bytes": 233,
+    "rust": {
+      "status": "rejected"
+    },
+    "leanStatus": "notRun",
+    "strictResult": null,
+    "stage": null,
+    "rejectedCertificates": null,
+    "comparisonLimitExceeded": null,
+    "selected": null,
+    "stderr": "error[E0414]: no `main` function\n   = help: define `function main() -> Unit` in the file where execution starts\n\nerror: could not check crates/benitoite/testdata/test/opaque-wrapper-key.bnt due to 1 previous error\n"
+  }
+}

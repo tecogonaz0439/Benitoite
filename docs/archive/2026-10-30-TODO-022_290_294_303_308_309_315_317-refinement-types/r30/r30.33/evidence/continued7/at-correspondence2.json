@@ -1,0 +1,14 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "crates/benitoite/tests/desugar_export/check_at.py",
+    "target/r30.33/continued7/export/at-entry",
+    "--self-test"
+  ],
+  "exit": 1,
+  "seconds": 0.082,
+  "bytes": 617,
+  "sha256": "f6c92bf875aac6c788bc5e2f6f2fff575cc4edb1b7c8c232c7bb9fb1d5d9205d",
+  "lines": []
+}

@@ -4,7 +4,7 @@ import Benitoite.Interval.BudgetCause
 # 任意の共有予算に対する警告の健全性
 
 成功・停止に共通する追加警告の原因を、具体評価の部分木ごとに合成する。
-（設計書 01-12「区間解析の予算付きの式とフロー」）。
+（設計書 01-12「Budgeted expressions and flow for interval analysis」）。
 -/
 namespace Benitoite.Interval.BudgetAnalysis
 open Benitoite.Surface Benitoite.Release Budget

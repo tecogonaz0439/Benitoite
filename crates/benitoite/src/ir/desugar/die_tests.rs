@@ -1,5 +1,5 @@
 //! ソースの解析から、脱糖の評価順と一回性を独立したコアと実行結果で確かめる
-//! （設計書 02-06「内部の終了報告」、07-03「テストの設計の原則」）。
+//! （設計書 02-06「Internal exit reporting」、07-03「Test design principles」）。
 // テストの失敗は panic で表す（AGENTS.md「`#[allow]` を書いてよい箇所」）。
 #![allow(
     clippy::unwrap_used,
@@ -201,6 +201,7 @@ fn die_failure_core_has_one_message_then_one_cause_and_canonical_exit() {
                         },
                         method: 0,
                         targs: TypeArgs::default(),
+                        ranges: vec![],
                         dicts: vec![],
                         args: vec![reference(&arms[1].vars[0], at)],
                     })),
@@ -372,6 +373,15 @@ end function
         // この補助は require_main=false の公開の型検査を使う。実行する入口だけを指定する。
         core.main = Some(core.defs.iter().find(|d| d.name == "main").unwrap().binding);
         let mut io = FixedIo::new(RunInput {
+            path_env: crate::types::scope::expr::PathEnv::new(
+                crate::types::scope::Path::parse("/scripts").unwrap(),
+                crate::types::scope::Path::parse("/work").unwrap(),
+                Some(crate::types::scope::Path::parse("/home").unwrap()),
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
             arguments: vec![],
             script_directory: ".".into(),
             working_directory: ".".into(),
@@ -426,6 +436,15 @@ end function
                 crate::runtime::heap::HeapConfig::default(),
             );
             let mut services = crate::vm::dispatch::test_support::TestIo::new(RunInput {
+                path_env: crate::types::scope::expr::PathEnv::new(
+                    crate::types::scope::Path::parse("/scripts").unwrap(),
+                    crate::types::scope::Path::parse("/work").unwrap(),
+                    Some(crate::types::scope::Path::parse("/home").unwrap()),
+                    None,
+                    None,
+                    None,
+                )
+                .unwrap(),
                 arguments: vec![],
                 working_directory: ".".into(),
                 script_directory: ".".into(),

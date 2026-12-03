@@ -1,0 +1,66 @@
+{
+  "scope": "合成なし（表層と解析上限の部分のみ）",
+  "head": "c6697c78c2411bcbc8bf83ce9d9025bce51ad15d",
+  "planSha256": "9cb8523bfc1c875cdec0e4f9abdf4caacae5dba27ec364beb41f5018d31e9cdc",
+  "inputCounts": {
+    "golden": 937,
+    "random": 1000
+  },
+  "wholeBudgetInputs": 1,
+  "corpus": {
+    "path": "named-programs-corpus.json",
+    "bytes": 359977443,
+    "sha256": "6bb19e95dffd11b5bba71597020f774a669aeb4656b957c6c6da4a96d87b93f5"
+  },
+  "inventory": {
+    "path": "expected.jsonl",
+    "bytes": 16406146,
+    "sha256": "3b5ff769e686fbaf4f7becb6fa98955bb32039088711f097aad1b08e7b883299"
+  },
+  "counts": {
+    "sourceDeclarations": 51977,
+    "bundleBodies": 51977,
+    "withoutBudgetInCorpus": 0,
+    "accepted": 1438,
+    "rejected": 496,
+    "preparationFailed": 3,
+    "surfaceBodies": 51935,
+    "productionTerminals": 1414,
+    "aboveProductionInputs": 4,
+    "aboveProductionQueries": 48,
+    "notRun": 499,
+    "outOfScope": 24,
+    "queries:user": 10539,
+    "wholeBudgetBodies:bundle": 2,
+    "wholeBudgetBodies:part": 2
+  },
+  "violations": {
+    "missing": 0,
+    "duplicate": 0,
+    "unknownOwner": 0,
+    "valueMismatch": 0
+  },
+  "aboveProductionKeys": [
+    {
+      "group": "golden",
+      "input": "testdata/packages/json-wasm-same",
+      "queries": 4
+    },
+    {
+      "group": "golden",
+      "input": "testdata/packages/todo-handler",
+      "queries": 24
+    },
+    {
+      "group": "golden",
+      "input": "testdata/types/method-proof-steps-owned.bnt",
+      "queries": 8
+    },
+    {
+      "group": "golden",
+      "input": "testdata/types/method-proof-steps-project",
+      "queries": 12
+    }
+  ],
+  "differences": []
+}

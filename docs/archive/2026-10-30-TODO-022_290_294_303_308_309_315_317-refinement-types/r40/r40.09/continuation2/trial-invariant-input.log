@@ -1,0 +1,54 @@
+   Compiling benitoite v0.0.13 (<repo>/crates/benitoite)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.66s
+     Running unittests src/lib.rs (target/debug/deps/benitoite-d363d81c5cb1e143)
+
+running 1 test
+test typeck::tests::refinement::inferred_type_arguments_follow_result_variance ... FAILED
+
+failures:
+
+---- typeck::tests::refinement::inferred_type_arguments_follow_result_variance stdout ----
+
+thread 'typeck::tests::refinement::inferred_type_arguments_follow_result_variance' (32930476) panicked at crates/benitoite/src/typeck/tests/refinement.rs:6589:13:
+invariant input fixes its inner argument: [
+    Diagnostic {
+        kind: Check,
+        severity: Error,
+        code: Some(
+            E0401,
+        ),
+        message: "mismatched types",
+        primary: Some(
+            Label {
+                span: Span {
+                    file: FileId(
+                        0,
+                    ),
+                    start: BytePos(
+                        203,
+                    ),
+                    end: BytePos(
+                        204,
+                    ),
+                },
+                text: "expected `Reference[Integer]`, found `Reference[Integer{v | 0 < v}]`",
+            },
+        ),
+        secondary: [],
+        notes: [],
+        helps: [],
+        trace: None,
+        task_origins: [],
+        waiting: [],
+        backtrace: None,
+    },
+]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    typeck::tests::refinement::inferred_type_arguments_follow_result_variance
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2120 filtered out; finished in 2.09s
+
+error: test failed, to rerun pass `-p benitoite --lib`

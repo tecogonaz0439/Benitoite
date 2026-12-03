@@ -1,7 +1,7 @@
-//! コア計算の遷移のループ（設計書 01-12「実行の規則」「初回リリース版の拡張」）。
+//! コア計算の遷移のループ（設計書 01-12「Execution rules」「First-release extensions」）。
 //! 継続の先頭は Vec の末尾とする。言語の呼び出しは状態を置き換え、Rust の再帰を使わない。
 use super::convert::{BuiltinBridge, BuiltinOutcome};
-use super::value::{Closure, DictCode, FunctionCode, Value, Values};
+use super::value::{Closure, DictCode, FunctionCode, RangeEnv, Value, Values};
 use super::{RefOutcome, index::Index, pattern, resources};
 use crate::base::{BindingId, Span};
 use crate::builtins::iface::{Capability, IoServices};
@@ -9,12 +9,15 @@ use crate::builtins::table::tags;
 use crate::ir::core_ir::*;
 use crate::runtime::heap::ResourceId;
 use crate::runtime::{ReleaseFailure, RuntimeError, Stop};
+use crate::types::builtin::RangeIndex;
+use crate::types::scope::expr::RangeExpr;
 use crate::vm::MainOutcome;
 use std::collections::HashMap;
 use std::rc::Rc;
 
 #[derive(Clone)]
 struct Env {
+    ranges: Rc<RangeEnv>,
     vars: Vec<Option<Value>>,
     impl_dicts: Rc<Values>,
     builders: HashMap<BuilderId, usize>,
@@ -22,6 +25,7 @@ struct Env {
 impl Env {
     fn new(count: u32) -> Result<Self, Stop> {
         Ok(Self {
+            ranges: Rc::default(),
             vars: vec![None; usize::try_from(count).map_err(|_| fault("variable count overflow"))?],
             impl_dicts: Rc::new(Values { items: vec![] }),
             builders: HashMap::new(),
@@ -128,6 +132,7 @@ enum State<'p> {
         exit_report: Option<ExitReportValues>,
     },
     Method {
+        ranges: Rc<[RangeExpr]>,
         dict: Value,
         method: u32,
         dicts: Vec<Value>,
@@ -198,7 +203,7 @@ impl<'p> Machine<'p> {
             }
             let at = state.origin();
             // 巻き戻し中の Stop::Internal は、元の停止と集めた解放の失敗を置き換える。
-            // 参照インタプリタの不具合なので、差分テストは必ず失敗にする（設計書 07-03「差分テスト」）。
+            // 参照インタプリタの不具合なので、差分テストは必ず失敗にする（設計書 07-03「Differential testing」）。
             state = self.step(state, io).unwrap_or_else(|s| error(s, at));
         }
     }
@@ -225,6 +230,7 @@ impl<'p> Machine<'p> {
             vec![],
             vec![],
             Rc::new(Values { items: vec![] }),
+            Rc::from([]),
         )
     }
     fn mark(&mut self) {
@@ -238,8 +244,21 @@ impl<'p> Machine<'p> {
         dicts: Vec<Value>,
         args: Vec<Value>,
         impl_dicts: Rc<Values>,
+        ranges: Rc<[RangeExpr]>,
     ) -> Result<State<'p>, Stop> {
         let mut env = Env::new(def.var_count)?;
+        let expected = self
+            .program
+            .range_signatures
+            .get(def.binding)
+            .map_or(0, |sig| sig.range_count());
+        if ranges.len() != expected {
+            return Err(fault(text::FUNCTION_RANGES));
+        }
+        env.ranges = Rc::new(RangeEnv {
+            params: ranges,
+            ..RangeEnv::default()
+        });
         env.impl_dicts = impl_dicts;
         env.bind(def.dict_params.iter().map(|d| d.var), dicts)?;
         env.bind(def.params.iter().map(|p| p.id), args)?;
@@ -255,24 +274,22 @@ impl<'p> Machine<'p> {
                 .get(id)
                 .cloned()
                 .ok_or_else(|| fault("constant has not been evaluated")),
-            ValKind::TopFn { def, .. } => Ok(function(
-                FunctionCode::TopFn(*def),
-                vec![],
-                Rc::new(Values { items: vec![] }),
-            )),
+            ValKind::TopFn { def, ranges, .. } => {
+                named_function(FunctionCode::TopFn(*def), ranges, &env.ranges)
+            }
+            ValKind::RefineCheck { .. } => Err(fault("refinement check must be applied directly")),
             ValKind::External { .. } => Err(fault("external function used as a value")),
             ValKind::Builtin {
                 id, info, ranges, ..
             } => Ok(function(
-                FunctionCode::Builtin(*id, *info, Rc::from(ranges.clone())),
+                FunctionCode::Builtin(*id, *info, close_ranges(ranges, &env.ranges)?),
                 vec![],
                 Rc::new(Values { items: vec![] }),
+                Rc::default(),
             )),
-            ValKind::Op { op, .. } => Ok(function(
-                FunctionCode::Op(*op),
-                vec![],
-                Rc::new(Values { items: vec![] }),
-            )),
+            ValKind::Op { op, ranges, .. } => {
+                named_function(FunctionCode::Op(*op), ranges, &env.ranges)
+            }
             ValKind::Lambda(l) => {
                 let body = self
                     .index
@@ -288,6 +305,7 @@ impl<'p> Machine<'p> {
                     FunctionCode::Body(l.id),
                     captures,
                     Rc::clone(&env.impl_dicts),
+                    Rc::clone(&env.ranges),
                 ))
             }
             ValKind::Ctor { tag, args, .. } => Ok(Value::ctor(*tag, self.values(args, env)?)),
@@ -320,7 +338,7 @@ impl<'p> Machine<'p> {
                     items: self.dicts(args, env)?,
                 }),
             }),
-            // V-Super は値の形を残す。上位の実装の循環を E-Super の遷移で扱う（設計書 01-12「型クラス」）。
+            // V-Super は値の形を残す。上位の実装の循環を E-Super の遷移で扱う（設計書 01-12「Type classes」）。
             DictKind::Super { of, index } => Ok(Value::Dict {
                 code: DictCode::Super(*index),
                 args: Rc::new(Values {
@@ -363,6 +381,7 @@ impl<'p> Machine<'p> {
                         .get(number(index)?)
                         .ok_or_else(|| fault("super projection out of range"))?;
                     let env = Env {
+                        ranges: Rc::default(),
                         vars: vec![],
                         builders: HashMap::new(),
                         impl_dicts: Rc::clone(args),
@@ -399,7 +418,7 @@ impl<'p> Machine<'p> {
             .store
             .get_mut(n)
             .ok_or_else(|| fault("continuation location missing"))?;
-        // releases(K') の順序は Vec の順を保つ。pop は内側の枠を先に取り出す（設計書 01-12「ハンドラ」）。
+        // releases(K') の順序は Vec の順を保つ。pop は内側の枠を先に取り出す（設計書 01-12「Handlers」）。
         match std::mem::replace(entry, Store::Used) {
             Store::Cont(frames) => self.stack.extend(
                 frames
@@ -413,7 +432,57 @@ impl<'p> Machine<'p> {
         }
         Ok(())
     }
-    fn operation(&mut self, op: BindingId, args: Vec<Value>) -> Result<Option<State<'p>>, Stop> {
+    #[inline(never)]
+    fn bind_clause_ranges(
+        &self,
+        clause: &Clause<Comp>,
+        ranges: &[RangeExpr],
+        env: &mut RangeEnv,
+    ) -> Result<(), Stop> {
+        if number(clause.nranges)? != ranges.len() {
+            return Err(fault(text::CLAUSE_RANGES));
+        }
+        // 標準の操作の範囲は節のパラメータではない（設計書 02-06「Core IR」）。
+        let op = self
+            .program
+            .ops
+            .iter()
+            .find(|op| op.binding == clause.op)
+            .ok_or_else(|| fault(text::OPERATION_MISSING))?;
+        let signature = self.program.range_signatures.get(clause.op);
+        let expected = if op.builtin.is_some() {
+            0
+        } else {
+            signature.map_or(0, |sig| sig.range_count())
+        };
+        if ranges.len() != expected {
+            return Err(fault(text::OPERATION_RANGES));
+        }
+        if ranges.is_empty() {
+            return Ok(());
+        }
+        let signature = signature.ok_or_else(|| fault(text::OPERATION_SIGNATURE))?;
+        if signature.range_count() != ranges.len() {
+            return Err(fault(text::OPERATION_RANGES));
+        }
+        for (index, (kind, range)) in signature.kinds.iter().zip(ranges).enumerate() {
+            if !range.fits_kind(*kind) {
+                return Err(fault(text::OPERATION_KIND));
+            }
+            let index = u32::try_from(index).map_err(|_| fault(text::RANGE_OVERFLOW))?;
+            Rc::make_mut(&mut env.clauses).insert(
+                RangeIndex::clause_var(clause.node, index, *kind),
+                range.clone(),
+            );
+        }
+        Ok(())
+    }
+    fn operation(
+        &mut self,
+        op: BindingId,
+        ranges: &[RangeExpr],
+        args: Vec<Value>,
+    ) -> Result<Option<State<'p>>, Stop> {
         let found = self
             .stack
             .iter()
@@ -437,6 +506,7 @@ impl<'p> Machine<'p> {
         let Some((n, clause, mut env)) = found else {
             return Ok(None);
         };
+        self.bind_clause_ranges(clause, ranges, Rc::make_mut(&mut env.ranges))?;
         // 枠の写しには該当する handle 自体も含めるので、再開後にも同じ節を使う（E-Op）。
         let captured = self
             .stack
@@ -518,10 +588,9 @@ impl<'p> Machine<'p> {
                     {
                         return Err(fault("exit report requires canonical Process.exit(1)"));
                     }
-                    if let ValKind::External { spec, .. } = &func.kind {
-                        if spec.route == crate::external::ExternalRoute::Stateful {
-                            return Ok(State::End(RefOutcome::Unsupported(spec.function.clone())));
-                        }
+                    if let ValKind::RefineCheck { plan } = &func.kind {
+                        self.refinement_check(plan, dicts, args, &env)
+                    } else if let ValKind::External { spec, .. } = &func.kind {
                         if !dicts.is_empty() {
                             return Err(fault("external dictionaries"));
                         }
@@ -551,6 +620,7 @@ impl<'p> Machine<'p> {
                     }
                 }
                 CompKind::Method(m) => Ok(State::Method {
+                    ranges: close_ranges(&m.ranges, &env.ranges)?,
                     dict: self.dict(&m.dict, &env)?,
                     method: m.method,
                     dicts: self.dicts(&m.dicts, &env)?,
@@ -617,6 +687,7 @@ impl<'p> Machine<'p> {
                         .ok_or_else(|| fault("lazy body missing"))?;
                     let mut captured = Env::new(info.var_count)?;
                     captured.impl_dicts = Rc::clone(&env.impl_dicts);
+                    captured.ranges = Rc::clone(&env.ranges);
                     for id in &info.free {
                         captured.set(*id, env.get(*id)?)?;
                     }
@@ -682,6 +753,7 @@ impl<'p> Machine<'p> {
                         dicts,
                         args,
                         Rc::clone(&closure.impl_dicts),
+                        Rc::clone(&closure.ranges.params),
                     ),
                     FunctionCode::Body(id) => {
                         if !dicts.is_empty() {
@@ -694,6 +766,7 @@ impl<'p> Machine<'p> {
                             .ok_or_else(|| fault("lambda body missing"))?;
                         let mut env = Env::new(info.var_count)?;
                         env.impl_dicts = Rc::clone(&closure.impl_dicts);
+                        env.ranges = Rc::clone(&closure.ranges);
                         for (id, v) in &closure.captures {
                             env.set(*id, v.clone())?;
                         }
@@ -703,7 +776,11 @@ impl<'p> Machine<'p> {
                         Ok(State::Eval(body, env))
                     }
                     FunctionCode::Op(op) => self
-                        .operation(op, dicts.into_iter().chain(args).collect())?
+                        .operation(
+                            op,
+                            &closure.ranges.params,
+                            dicts.into_iter().chain(args).collect(),
+                        )?
                         .ok_or_else(|| fault("unhandled user operation")),
                     FunctionCode::Builtin(id, info, ranges) => {
                         self.builtin((id, info, &ranges), args, origin, exit_report, io)
@@ -711,6 +788,7 @@ impl<'p> Machine<'p> {
                 }
             }
             State::Method {
+                ranges,
                 dict,
                 method,
                 dicts,
@@ -726,6 +804,7 @@ impl<'p> Machine<'p> {
                 };
                 match code {
                     DictCode::Super(_) => Ok(State::Method {
+                        ranges,
                         dict: self.super_step(dict)?,
                         method,
                         dicts,
@@ -743,7 +822,7 @@ impl<'p> Machine<'p> {
                             .methods
                             .get(number(method)?)
                             .ok_or_else(|| fault("method index out of range"))?;
-                        self.enter_def(def, dicts, args, Rc::clone(impl_dicts))
+                        self.enter_def(def, dicts, args, Rc::clone(impl_dicts), ranges)
                     }
                 }
             }
@@ -764,7 +843,7 @@ impl<'p> Machine<'p> {
                     if let Some(guard) = &arm.guard {
                         // 行は元の分岐の順に並び、同じ分岐の選択肢は連続する。
                         // ガードが偽なら、その分岐の残りを飛ばす
-                        // （設計書 02-06「パターンの拡張」、01-12「実行の規則」）。
+                        // （設計書 02-06「Pattern extensions」、01-12「Execution rules」）。
                         debug_assert!(m.rows.windows(2).all(|rows| {
                             let [a, b] = rows else {
                                 return false;
@@ -905,12 +984,26 @@ impl<'p> Machine<'p> {
             State::End(outcome) => Ok(State::End(outcome)),
         }
     }
+    #[inline(never)]
+    fn refinement_check(
+        &self,
+        plan: &crate::types::check_plan::RefineCheckPlan,
+        dicts: &[DictVal],
+        args: &[CoreVal],
+        env: &Env,
+    ) -> Result<State<'p>, Stop> {
+        if !dicts.is_empty() {
+            return Err(fault("refinement check received dictionaries"));
+        }
+        let values = self.values(args, env)?;
+        super::convert::refine_check(plan, &values).map(State::Return)
+    }
     fn builtin(
         &mut self,
         (id, info, ranges): (
             crate::builtins::BuiltinId,
             BuiltinInfo,
-            &[crate::types::scope::Range],
+            &[crate::types::scope::expr::RangeExpr],
         ),
         args: Vec<Value>,
         origin: Span,
@@ -929,7 +1022,7 @@ impl<'p> Machine<'p> {
         }
         if info.class == Capability::Io
             && let Some(op) = info.op
-            && let Some(state) = self.operation(op, args.clone())?
+            && let Some(state) = self.operation(op, &[], args.clone())?
         {
             return Ok(state);
         }
@@ -1089,16 +1182,60 @@ impl<'p> Machine<'p> {
         }))
     }
 }
-fn function(code: FunctionCode, captures: Vec<(VarId, Value)>, impl_dicts: Rc<Values>) -> Value {
+// 閉じた式をそのまま保ち、開いた番号は今の枠の束縛からだけ読む。
+// 未束縛を Top に置き換えると呼び出しごとの契約を失う（設計書 02-08「Reference interpreter」）。
+#[inline(never)]
+fn close_ranges(indices: &[RangeIndex], env: &RangeEnv) -> Result<Rc<[RangeExpr]>, Stop> {
+    indices
+        .iter()
+        .map(|index| {
+            if let Some(range) = index.range() {
+                return Ok(range.clone());
+            }
+            let range = if let Some(index) = index.variable() {
+                env.params.get(number(index)?)
+            } else {
+                env.clauses.get(index)
+            };
+            range.cloned().ok_or_else(|| fault(text::UNBOUND_RANGE))
+        })
+        .collect::<Result<Vec<_>, _>>()
+        .map(Rc::from)
+}
+#[inline(never)]
+fn named_function(
+    code: FunctionCode,
+    indices: &[RangeIndex],
+    env: &RangeEnv,
+) -> Result<Value, Stop> {
+    Ok(function(
+        code,
+        vec![],
+        Rc::new(Values { items: vec![] }),
+        Rc::new(RangeEnv {
+            params: close_ranges(indices, env)?,
+            ..RangeEnv::default()
+        }),
+    ))
+}
+fn function(
+    code: FunctionCode,
+    captures: Vec<(VarId, Value)>,
+    impl_dicts: Rc<Values>,
+    ranges: Rc<RangeEnv>,
+) -> Value {
     Value::Func(Rc::new(Closure {
         code,
         captures,
         impl_dicts,
+        ranges,
     }))
 }
 fn number(n: u32) -> Result<usize, Stop> {
     usize::try_from(n).map_err(|_| fault("index does not fit usize"))
 }
+#[cold]
+#[inline(never)]
 fn fault(message: &str) -> Stop {
     Stop::Internal(message.into())
 }
@@ -1115,4 +1252,15 @@ pub(super) fn stopped(stop: Stop, origin: Option<Span>) -> RefOutcome {
         origin,
         release_failures: vec![],
     }
+}
+
+mod text {
+    pub(super) const FUNCTION_RANGES: &str = "function range argument count mismatch";
+    pub(super) const CLAUSE_RANGES: &str = "clause range argument count mismatch";
+    pub(super) const OPERATION_MISSING: &str = "operation definition missing";
+    pub(super) const OPERATION_RANGES: &str = "operation range argument count mismatch";
+    pub(super) const OPERATION_SIGNATURE: &str = "operation range signature missing";
+    pub(super) const OPERATION_KIND: &str = "operation range kind mismatch";
+    pub(super) const RANGE_OVERFLOW: &str = "range index overflow";
+    pub(super) const UNBOUND_RANGE: &str = "unbound reference range variable";
 }

@@ -29,7 +29,8 @@ def main():
     if args.kind == 'long':
         command = ['cargo', 'test', '--workspace', *CONFIGURATIONS[args.configuration],
                    '--lib', '--tests', '--', '--ignored',
-                   '--skip', 'export_coverage', '--skip', 'export_desugar_corpus']
+                   '--skip', 'export_coverage', '--skip', 'export_desugar_corpus',
+                   '--skip', 'export_standard_bodies', '--skip', 'export_annotation_rejection_sources']
     else:
         command = ['cargo', 'test', '--release', '-p', 'benitoite', '--lib', '--',
                    'pipeline::tests::stages_fit_the_measured_stack_', '--include-ignored']

@@ -1,5 +1,5 @@
-// spec: 01-05 網羅性の検査
-// spec: 01-05 prelude が定める型
+// spec: 01-05 Exhaustiveness checking
+// spec: 01-05 Types defined by the prelude
 function describe(value: Option[Integer]) -> String
     return match value with
         case Option.Some(1) -> "one"

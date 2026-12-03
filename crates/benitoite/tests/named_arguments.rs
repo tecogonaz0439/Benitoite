@@ -1,4 +1,4 @@
-//! 一般の名前付き呼び出しの診断（設計書 02-05「制約の生成」「誤りの報告と検査の継続」）。
+//! 一般の名前付き呼び出しの診断（設計書 02-05「Constraint generation」「Error reporting and continuing checking」）。
 // テストの失敗は panic で表す（AGENTS.md「`#[allow]` を書いてよい箇所」）。
 #![allow(clippy::unwrap_used, clippy::panic, clippy::indexing_slicing)]
 use benitoite::diag::DiagCode as C;
@@ -1158,11 +1158,21 @@ fn final_higher_order_contracts_preserve_parameter_order() {
                 self, EndKind, NoInterrupt, OutputTarget, RunEnv, StdinSource,
             };
             use std::sync::{Arc, Mutex};
-            let compiled = pipeline::compile(&core, result.sources).unwrap();
+            let compiled =
+                pipeline::compile(&core, result.sources, &program.types.narrowed).unwrap();
             let end = run::run_program(
                 &compiled,
                 RunEnv {
                     input: benitoite::runtime::io::services::RunInput {
+                        path_env: benitoite::types::scope::expr::PathEnv::new(
+                            benitoite::types::scope::Path::parse("/scripts").unwrap(),
+                            benitoite::types::scope::Path::parse("/work").unwrap(),
+                            Some(benitoite::types::scope::Path::parse("/home").unwrap()),
+                            None,
+                            None,
+                            None,
+                        )
+                        .unwrap(),
                         arguments: vec![],
                         working_directory: "/".into(),
                         script_directory: "/".into(),
@@ -1652,7 +1662,8 @@ fn list_and_bytes_builders_keep_types_and_boundaries() {
                     benitoite::ir::check::check_program(&core).is_empty(),
                     "{class}/{name}"
                 );
-                let bytecode = pipeline::compile(&core, checked.sources).unwrap();
+                let bytecode =
+                    pipeline::compile(&core, checked.sources, &program.types.narrowed).unwrap();
                 assert!(
                     benitoite::bytecode::verify::verify(&bytecode).is_ok(),
                     "{class}/{name}"
@@ -1735,7 +1746,7 @@ fn list_and_bytes_builders_keep_types_and_boundaries() {
 
 // 関門: block を通じた持ち出し・捕捉・return の禁止と通常 State の残存を、
 // 公開 check の診断で守る。既存の構築器の入力は block 内の文脈を通らない。
-// spec: 01-02 ブロック式
+// spec: 01-02 Block expressions
 #[test]
 fn block_expressions_preserve_scope_effects_and_escape_diagnostics() {
     for (name, body, expected) in [

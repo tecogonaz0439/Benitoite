@@ -1,0 +1,21 @@
+{
+  "head": "a2f31c51fa2ec7bac6ee105e4ef23850be3694ff",
+  "proofSteps": 100000,
+  "proofMultiplier": 10,
+  "proofCycle": [
+    {"stem": "named-calls", "group": "golden", "name": "named-calls"},
+    {"stem": "connection-examples/connection", "group": "golden", "name": "connection-proof.bnt"},
+    {"stem": "connection-examples/connection", "group": "golden", "name": "connection-dependent.bnt"},
+    {"stem": "connection-examples/connection", "group": "golden", "name": "connection-return-u64.bnt"},
+    {"stem": "connection-examples/connection", "group": "golden", "name": "connection-external"},
+    {"stem": "connection-examples/connection", "group": "golden", "name": "connection-at.bnt"},
+    {"stem": "generated-record-property", "group": "golden", "name": "generated-record-property"},
+    {"stem": "manifest", "group": "golden", "name": "testdata/packages/json-wasm-same"}
+  ],
+  "split": [
+    {"stem": "connection-examples/connection", "group": "golden", "name": "connection-dependent.bnt"},
+    {"stem": "connection-examples/connection", "group": "golden", "name": "connection-return-u64.bnt"}
+  ],
+  "intervalIdentity": ["point", "lambda", "return-widths"],
+  "intervalManifest": ["nonintegerMatch", "bodyBudget"]
+}

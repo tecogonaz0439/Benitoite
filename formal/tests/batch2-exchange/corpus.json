@@ -1,12 +1,10 @@
 {
-  "version": 11,
-  "operators": [
-    {
-      "op": "eq",
-      "operand": null,
-      "name": "%eq"
-    }
-  ],
+  "version": 21,
+  "standardTable": {
+    "revision": 1,
+    "profile": "default",
+    "digest": "ae951e95ccc1918a55b98bd614b8dfcc2a217bf2799b8a2714794d9d3310bc2c"
+  },
   "inputs": [
     {
       "group": "golden",
@@ -18,6 +16,7 @@
           "scope": {
             "inScope": {
               "surface": {
+                "effectiveProofSteps": null,
                 "header": {
                   "tparams": [],
                   "neffs": 0,
@@ -37,7 +36,10 @@
                     }
                   },
                   "eff": [],
-                  "effParams": []
+                  "effParams": [],
+                  "tparamKinds": [],
+                  "rangeParams": [],
+                  "proofSteps": null
                 },
                 "body": {
                   "last": {
@@ -61,7 +63,13 @@
                 "implementation": "ShowInt",
                 "method": "show",
                 "supers": [],
-                "coverageView": [],
+                "coverageView": [
+                  "Benitoite.IOErrorKind.IOErrorKind",
+                  "Benitoite.NetworkErrorKind.NetworkErrorKind",
+                  "Benitoite.Json.ParseError",
+                  "Benitoite.Csv.ParseError",
+                  "Benitoite.Json.Codec.ConversionError"
+                ],
                 "package": "author"
               },
               "core": {
@@ -84,7 +92,10 @@
                     }
                   },
                   "eff": [],
-                  "effParams": []
+                  "effParams": [],
+                  "tparamKinds": [],
+                  "rangeParams": [],
+                  "proofSteps": null
                 },
                 "body": {
                   "ret": {
@@ -99,13 +110,15 @@
                 "supers": []
               }
             }
-          }
+          },
+          "annotations": {}
         },
         {
           "name": "batch2 (fn:101)",
           "scope": {
             "inScope": {
               "surface": {
+                "effectiveProofSteps": null,
                 "header": {
                   "tparams": [],
                   "neffs": 0,
@@ -126,7 +139,10 @@
                       }
                     }
                   ],
-                  "effParams": []
+                  "effParams": [],
+                  "tparamKinds": [],
+                  "rangeParams": [],
+                  "proofSteps": null
                 },
                 "body": {
                   "last": {
@@ -181,7 +197,13 @@
                 "method": null,
                 "supers": [],
                 "package": "author",
-                "coverageView": []
+                "coverageView": [
+                  "Benitoite.IOErrorKind.IOErrorKind",
+                  "Benitoite.NetworkErrorKind.NetworkErrorKind",
+                  "Benitoite.Json.ParseError",
+                  "Benitoite.Csv.ParseError",
+                  "Benitoite.Json.Codec.ConversionError"
+                ]
               },
               "core": {
                 "header": {
@@ -204,7 +226,10 @@
                       }
                     }
                   ],
-                  "effParams": []
+                  "effParams": [],
+                  "tparamKinds": [],
+                  "rangeParams": [],
+                  "proofSteps": null
                 },
                 "body": {
                   "letIn": {
@@ -265,13 +290,15 @@
                 "supers": []
               }
             }
-          }
+          },
+          "annotations": {}
         },
         {
           "name": "batch2 (fn:102)",
           "scope": {
             "inScope": {
               "surface": {
+                "effectiveProofSteps": null,
                 "header": {
                   "tparams": [],
                   "neffs": 0,
@@ -283,7 +310,10 @@
                     }
                   },
                   "eff": [],
-                  "effParams": []
+                  "effParams": [],
+                  "tparamKinds": [],
+                  "rangeParams": [],
+                  "proofSteps": null
                 },
                 "body": {
                   "last": {
@@ -369,7 +399,13 @@
                 "method": null,
                 "supers": [],
                 "package": "author",
-                "coverageView": []
+                "coverageView": [
+                  "Benitoite.IOErrorKind.IOErrorKind",
+                  "Benitoite.NetworkErrorKind.NetworkErrorKind",
+                  "Benitoite.Json.ParseError",
+                  "Benitoite.Csv.ParseError",
+                  "Benitoite.Json.Codec.ConversionError"
+                ]
               },
               "core": {
                 "header": {
@@ -383,7 +419,10 @@
                     }
                   },
                   "eff": [],
-                  "effParams": []
+                  "effParams": [],
+                  "tparamKinds": [],
+                  "rangeParams": [],
+                  "proofSteps": null
                 },
                 "body": {
                   "handle": {
@@ -465,7 +504,8 @@
                               }
                             }
                           }
-                        }
+                        },
+                        "nranges": 0
                       }
                     ]
                   }
@@ -474,13 +514,15 @@
                 "supers": []
               }
             }
-          }
+          },
+          "annotations": {}
         },
         {
           "name": "batch2 (fn:103)",
           "scope": {
             "inScope": {
               "surface": {
+                "effectiveProofSteps": null,
                 "header": {
                   "tparams": [],
                   "neffs": 1,
@@ -510,7 +552,10 @@
                     {
                       "noFail": true
                     }
-                  ]
+                  ],
+                  "tparamKinds": [],
+                  "rangeParams": [],
+                  "proofSteps": null
                 },
                 "body": {
                   "last": {
@@ -539,7 +584,13 @@
                 "method": null,
                 "supers": [],
                 "package": "author",
-                "coverageView": []
+                "coverageView": [
+                  "Benitoite.IOErrorKind.IOErrorKind",
+                  "Benitoite.NetworkErrorKind.NetworkErrorKind",
+                  "Benitoite.Json.ParseError",
+                  "Benitoite.Csv.ParseError",
+                  "Benitoite.Json.Codec.ConversionError"
+                ]
               },
               "core": {
                 "header": {
@@ -571,7 +622,10 @@
                     {
                       "noFail": true
                     }
-                  ]
+                  ],
+                  "tparamKinds": [],
+                  "rangeParams": [],
+                  "proofSteps": null
                 },
                 "body": {
                   "ret": {
@@ -590,13 +644,15 @@
                 "supers": []
               }
             }
-          }
+          },
+          "annotations": {}
         },
         {
           "name": "batch2 (fn:104)",
           "scope": {
             "inScope": {
               "surface": {
+                "effectiveProofSteps": null,
                 "header": {
                   "tparams": [],
                   "neffs": 0,
@@ -610,11 +666,17 @@
                   "eff": [
                     {
                       "name": {
-                        "value": "Echo"
+                        "value": "Echo",
+                        "ix": {
+                          "fixed": "top"
+                        }
                       }
                     }
                   ],
-                  "effParams": []
+                  "effParams": [],
+                  "tparamKinds": [],
+                  "rangeParams": [],
+                  "proofSteps": null
                 },
                 "body": {
                   "last": {
@@ -656,13 +718,22 @@
                                     }
                                   }
                                 ],
+                                "ret": {
+                                  "base": {
+                                    "name": "Integer"
+                                  }
+                                },
                                 "eff": [
                                   {
                                     "name": {
-                                      "value": "Echo"
+                                      "value": "Echo",
+                                      "ix": {
+                                        "fixed": "top"
+                                      }
                                     }
                                   }
-                                ]
+                                ],
+                                "ranges": []
                               }
                             },
                             "labels": [
@@ -693,7 +764,13 @@
                 "method": null,
                 "supers": [],
                 "package": "author",
-                "coverageView": []
+                "coverageView": [
+                  "Benitoite.IOErrorKind.IOErrorKind",
+                  "Benitoite.NetworkErrorKind.NetworkErrorKind",
+                  "Benitoite.Json.ParseError",
+                  "Benitoite.Csv.ParseError",
+                  "Benitoite.Json.Codec.ConversionError"
+                ]
               },
               "core": {
                 "header": {
@@ -709,70 +786,66 @@
                   "eff": [
                     {
                       "name": {
-                        "value": "Echo"
+                        "value": "Echo",
+                        "ix": {
+                          "fixed": "top"
+                        }
                       }
                     }
                   ],
-                  "effParams": []
+                  "effParams": [],
+                  "tparamKinds": [],
+                  "rangeParams": [],
+                  "proofSteps": null
                 },
                 "body": {
-                  "letIn": {
-                    "bound": {
-                      "ret": {
-                        "value": {
-                          "const": {
-                            "value": {
-                              "integer": {
-                                "value": 3
-                              }
+                  "app": {
+                    "callee": {
+                      "op": {
+                        "name": "echo",
+                        "tys": [
+                          {
+                            "base": {
+                              "name": "Integer"
+                            }
+                          }
+                        ],
+                        "ranges": []
+                      }
+                    },
+                    "args": [
+                      {
+                        "dict": {
+                          "name": "ShowInt",
+                          "tys": [],
+                          "args": []
+                        }
+                      },
+                      {
+                        "const": {
+                          "value": {
+                            "integer": {
+                              "value": 3
                             }
                           }
                         }
                       }
-                    },
-                    "body": {
-                      "app": {
-                        "callee": {
-                          "op": {
-                            "name": "echo",
-                            "tys": [
-                              {
-                                "base": {
-                                  "name": "Integer"
-                                }
-                              }
-                            ]
-                          }
-                        },
-                        "args": [
-                          {
-                            "dict": {
-                              "name": "ShowInt",
-                              "tys": [],
-                              "args": []
-                            }
-                          },
-                          {
-                            "var": {
-                              "index": 0
-                            }
-                          }
-                        ]
-                      }
-                    }
+                    ]
                   }
                 },
                 "lambdaEffects": [],
                 "supers": []
               }
             }
-          }
+          },
+          "annotations": {}
         },
         {
           "name": "batch2 (fn:105)",
           "scope": {
             "inScope": {
               "surface": {
+                "effectiveProofSteps": null,
                 "header": {
                   "tparams": [],
                   "neffs": 0,
@@ -798,14 +871,20 @@
                       "eff": [
                         {
                           "name": {
-                            "value": "Echo"
+                            "value": "Echo",
+                            "ix": {
+                              "fixed": "top"
+                            }
                           }
                         }
                       ]
                     }
                   },
                   "eff": [],
-                  "effParams": []
+                  "effParams": [],
+                  "tparamKinds": [],
+                  "rangeParams": [],
+                  "proofSteps": null
                 },
                 "body": {
                   "last": {
@@ -831,7 +910,10 @@
                             "eff": [
                               {
                                 "name": {
-                                  "value": "Echo"
+                                  "value": "Echo",
+                                  "ix": {
+                                    "fixed": "top"
+                                  }
                                 }
                               }
                             ]
@@ -866,13 +948,22 @@
                                 }
                               }
                             ],
+                            "ret": {
+                              "base": {
+                                "name": "Integer"
+                              }
+                            },
                             "eff": [
                               {
                                 "name": {
-                                  "value": "Echo"
+                                  "value": "Echo",
+                                  "ix": {
+                                    "fixed": "top"
+                                  }
                                 }
                               }
-                            ]
+                            ],
+                            "ranges": []
                           }
                         }
                       }
@@ -884,7 +975,13 @@
                 "method": null,
                 "supers": [],
                 "package": "author",
-                "coverageView": []
+                "coverageView": [
+                  "Benitoite.IOErrorKind.IOErrorKind",
+                  "Benitoite.NetworkErrorKind.NetworkErrorKind",
+                  "Benitoite.Json.ParseError",
+                  "Benitoite.Csv.ParseError",
+                  "Benitoite.Json.Codec.ConversionError"
+                ]
               },
               "core": {
                 "header": {
@@ -912,14 +1009,20 @@
                       "eff": [
                         {
                           "name": {
-                            "value": "Echo"
+                            "value": "Echo",
+                            "ix": {
+                              "fixed": "top"
+                            }
                           }
                         }
                       ]
                     }
                   },
                   "eff": [],
-                  "effParams": []
+                  "effParams": [],
+                  "tparamKinds": [],
+                  "rangeParams": [],
+                  "proofSteps": null
                 },
                 "body": {
                   "ret": {
@@ -946,7 +1049,8 @@
                                       "name": "Integer"
                                     }
                                   }
-                                ]
+                                ],
+                                "ranges": []
                               }
                             },
                             "args": [
@@ -973,7 +1077,10 @@
                   [
                     {
                       "name": {
-                        "value": "Echo"
+                        "value": "Echo",
+                        "ix": {
+                          "fixed": "top"
+                        }
                       }
                     }
                   ]
@@ -981,13 +1088,15 @@
                 "supers": []
               }
             }
-          }
+          },
+          "annotations": {}
         },
         {
           "name": "handler (fn:106)",
           "scope": {
             "inScope": {
               "surface": {
+                "effectiveProofSteps": null,
                 "header": {
                   "tparams": [],
                   "neffs": 0,
@@ -999,7 +1108,10 @@
                     }
                   },
                   "eff": [],
-                  "effParams": []
+                  "effParams": [],
+                  "tparamKinds": [],
+                  "rangeParams": [],
+                  "proofSteps": null
                 },
                 "body": {
                   "last": {
@@ -1045,13 +1157,22 @@
                                             }
                                           }
                                         ],
+                                        "ret": {
+                                          "base": {
+                                            "name": "Integer"
+                                          }
+                                        },
                                         "eff": [
                                           {
                                             "name": {
-                                              "value": "Echo"
+                                              "value": "Echo",
+                                              "ix": {
+                                                "fixed": "top"
+                                              }
                                             }
                                           }
-                                        ]
+                                        ],
+                                        "ranges": []
                                       }
                                     },
                                     "labels": [
@@ -1119,13 +1240,22 @@
                                             }
                                           }
                                         ],
+                                        "ret": {
+                                          "tvar": {
+                                            "index": 0
+                                          }
+                                        },
                                         "eff": [
                                           {
                                             "name": {
-                                              "value": "Echo"
+                                              "value": "Echo",
+                                              "ix": {
+                                                "fixed": "top"
+                                              }
                                             }
                                           }
-                                        ]
+                                        ],
+                                        "ranges": []
                                       }
                                     },
                                     "rest": {
@@ -1143,7 +1273,8 @@
                                       }
                                     }
                                   }
-                                }
+                                },
+                                "nranges": 0
                               }
                             ]
                           }
@@ -1157,7 +1288,13 @@
                 "method": null,
                 "supers": [],
                 "package": "author",
-                "coverageView": []
+                "coverageView": [
+                  "Benitoite.IOErrorKind.IOErrorKind",
+                  "Benitoite.NetworkErrorKind.NetworkErrorKind",
+                  "Benitoite.Json.ParseError",
+                  "Benitoite.Csv.ParseError",
+                  "Benitoite.Json.Codec.ConversionError"
+                ]
               },
               "core": {
                 "header": {
@@ -1171,55 +1308,46 @@
                     }
                   },
                   "eff": [],
-                  "effParams": []
+                  "effParams": [],
+                  "tparamKinds": [],
+                  "rangeParams": [],
+                  "proofSteps": null
                 },
                 "body": {
                   "handle": {
                     "body": {
-                      "letIn": {
-                        "bound": {
-                          "ret": {
-                            "value": {
-                              "const": {
-                                "value": {
-                                  "integer": {
-                                    "value": 3
-                                  }
+                      "app": {
+                        "callee": {
+                          "op": {
+                            "name": "echo",
+                            "tys": [
+                              {
+                                "base": {
+                                  "name": "Integer"
+                                }
+                              }
+                            ],
+                            "ranges": []
+                          }
+                        },
+                        "args": [
+                          {
+                            "dict": {
+                              "name": "ShowInt",
+                              "tys": [],
+                              "args": []
+                            }
+                          },
+                          {
+                            "const": {
+                              "value": {
+                                "integer": {
+                                  "value": 3
                                 }
                               }
                             }
                           }
-                        },
-                        "body": {
-                          "app": {
-                            "callee": {
-                              "op": {
-                                "name": "echo",
-                                "tys": [
-                                  {
-                                    "base": {
-                                      "name": "Integer"
-                                    }
-                                  }
-                                ]
-                              }
-                            },
-                            "args": [
-                              {
-                                "dict": {
-                                  "name": "ShowInt",
-                                  "tys": [],
-                                  "args": []
-                                }
-                              },
-                              {
-                                "var": {
-                                  "index": 0
-                                }
-                              }
-                            ]
-                          }
-                        }
+                        ]
                       }
                     },
                     "clauses": [
@@ -1260,7 +1388,8 @@
                                                   "index": 0
                                                 }
                                               }
-                                            ]
+                                            ],
+                                            "ranges": []
                                           }
                                         },
                                         "args": [
@@ -1305,7 +1434,8 @@
                               }
                             }
                           }
-                        }
+                        },
+                        "nranges": 0
                       }
                     ]
                   }
@@ -1314,7 +1444,10 @@
                   [
                     {
                       "name": {
-                        "value": "Echo"
+                        "value": "Echo",
+                        "ix": {
+                          "fixed": "top"
+                        }
                       }
                     }
                   ]
@@ -1322,7 +1455,8 @@
                 "supers": []
               }
             }
-          }
+          },
+          "annotations": {}
         }
       ],
       "constants": [],
@@ -1351,14 +1485,23 @@
             "eff": [
               {
                 "name": {
-                  "value": "Ask"
+                  "value": "Ask",
+                  "ix": {
+                    "fixed": "top"
+                  }
                 }
               }
             ],
-            "effParams": []
+            "effParams": [],
+            "tparamKinds": [],
+            "rangeParams": [],
+            "proofSteps": null
           },
           "dictParams": [],
-          "effectKind": "ordinary"
+          "effectKind": "ordinary",
+          "declaredRange": {
+            "fixed": "top"
+          }
         },
         {
           "name": "echo",
@@ -1407,11 +1550,22 @@
             "eff": [
               {
                 "name": {
-                  "value": "Echo"
+                  "value": "Echo",
+                  "ix": {
+                    "fixed": "top"
+                  }
                 }
               }
             ],
-            "effParams": []
+            "effParams": [],
+            "tparamKinds": [
+              "value"
+            ],
+            "rangeParams": [],
+            "proofSteps": null
+          },
+          "declaredRange": {
+            "fixed": "top"
           }
         }
       ],
@@ -1420,13 +1574,21 @@
           "name": "Ask",
           "ops": [
             "ask"
-          ]
+          ],
+          "issuers": [],
+          "declaredRange": {
+            "fixed": "top"
+          }
         },
         {
           "name": "Echo",
           "ops": [
             "echo"
-          ]
+          ],
+          "issuers": [],
+          "declaredRange": {
+            "fixed": "top"
+          }
         }
       ],
       "primOps": [
@@ -1466,10 +1628,14 @@
                   }
                 },
                 "eff": [],
-                "effParams": []
+                "effParams": [],
+                "tparamKinds": [],
+                "rangeParams": [],
+                "proofSteps": null
               }
             }
-          ]
+          ],
+          "argumentKind": "value"
         }
       ],
       "impls": [
@@ -1492,17 +1658,51 @@
           "isRecord": false,
           "extensible": false,
           "package": "author",
-          "builtin": "ordinary"
+          "builtin": "ordinary",
+          "constructors": [
+            [
+              "PosPair",
+              "PosPair"
+            ]
+          ]
         },
         {
-          "name": "Pair",
+          "name": "Fixture.Pair",
           "typeName": "Pair",
           "isRecord": true,
           "extensible": false,
           "package": "author",
-          "builtin": "ordinary"
+          "builtin": "ordinary",
+          "constructors": [
+            [
+              "Fixture.Pair",
+              "Pair"
+            ]
+          ]
         }
-      ]
+      ],
+      "aliases": [],
+      "records": [],
+      "testers": [],
+      "externals": [],
+      "logicCertificates": [],
+      "candidates": [],
+      "scopeAcceptance": {
+        "patterns": [],
+        "hosts": [],
+        "limits": {
+          "body": {
+            "operations": 1000000,
+            "items": 1000000
+          },
+          "whole": {
+            "operations": 10000000,
+            "items": 10000000
+          }
+        }
+      },
+      "issuerEffects": [],
+      "handlerObservations": []
     }
   ],
   "annotations": {

@@ -1,0 +1,6 @@
+// 属性を書けない定数の本体の問い合わせは、上限 1 で打ち切られる。
+const positive: Integer{v | 0 < v} = 1
+
+function main() -> Unit
+  ()
+end function

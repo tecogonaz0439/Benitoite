@@ -39,7 +39,9 @@ end function
 
 /// Adds an outer path component to a relative failure.
 public function prepend(part: PathPart, error: ConversionError) -> ConversionError
-  return ConversionError(..error, path: List.prepend(xs: ConversionError.path(error), x: part))
+  // 経路の長さはこの本体の契約に使わない（設計書 02-05「Constraint solving」）。
+  bind path: List[PathPart] <- List.prepend(xs: ConversionError.path(error), x: part)
+  return ConversionError(..error, path: path)
 end function
 
 /// Requires an object before decoding any record fields.

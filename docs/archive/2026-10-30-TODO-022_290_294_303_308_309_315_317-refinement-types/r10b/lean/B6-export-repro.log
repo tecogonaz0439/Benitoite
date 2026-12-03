@@ -1,0 +1,70 @@
+COMMAND_PID 37826
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
+     Running tests/desugar_export.rs (target/debug/deps/desugar_export-d06f7de8bc4d0b0d)
+
+running 1 test
+
+thread 'export_desugar_corpus' (12162557) panicked at crates/benitoite/tests/desugar_export/scope.rs:74:9:
+rvar outside signature/rkinds
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/panicking.rs:679:5
+   1: core::panicking::panic_fmt
+             at /rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/panicking.rs:80:14
+   2: desugar_export::exchange::scope_export::index
+             at ./tests/desugar_export/scope.rs:74:9
+   3: <desugar_export::exchange::Surface>::ty
+             at ./tests/desugar_export/exchange.rs:855:112
+   4: desugar_export::exchange::interval_definitions::{closure#0}::{closure#0}
+             at ./tests/desugar_export/exchange.rs:2880:76
+   5: core::iter::adapters::map::map_fold::<&benitoite::types::Ty, serde_json::value::Value, (), desugar_export::exchange::interval_definitions::{closure#0}::{closure#0}, core::iter::traits::iterator::Iterator::for_each::call<serde_json::value::Value, <alloc::vec::Vec<serde_json::value::Value>>::extend_trusted<core::iter::adapters::map::Map<core::slice::iter::Iter<benitoite::types::Ty>, desugar_export::exchange::interval_definitions::{closure#0}::{closure#0}>>::{closure#0}>::{closure#0}>::{closure#0}
+             at <rustup>/toolchains/1.98.1-aarch64-apple-darwin/lib/rustlib/src/rust/library/core/src/iter/adapters/map.rs:88:28
+   6: <core::slice::iter::Iter<benitoite::types::Ty> as core::iter::traits::iterator::Iterator>::fold::<(), core::iter::adapters::map::map_fold<&benitoite::types::Ty, serde_json::value::Value, (), desugar_export::exchange::interval_definitions::{closure#0}::{closure#0}, core::iter::traits::iterator::Iterator::for_each::call<serde_json::value::Value, <alloc::vec::Vec<serde_json::value::Value>>::extend_trusted<core::iter::adapters::map::Map<core::slice::iter::Iter<benitoite::types::Ty>, desugar_export::exchange::interval_definitions::{closure#0}::{closure#0}>>::{closure#0}>::{closure#0}>::{closure#0}>
+             at <rustup>/toolchains/1.98.1-aarch64-apple-darwin/lib/rustlib/src/rust/library/core/src/slice/iter/macros.rs:279:27
+   7: <core::iter::adapters::map::Map<core::slice::iter::Iter<benitoite::types::Ty>, desugar_export::exchange::interval_definitions::{closure#0}::{closure#0}> as core::iter::traits::iterator::Iterator>::fold::<(), core::iter::traits::iterator::Iterator::for_each::call<serde_json::value::Value, <alloc::vec::Vec<serde_json::value::Value>>::extend_trusted<core::iter::adapters::map::Map<core::slice::iter::Iter<benitoite::types::Ty>, desugar_export::exchange::interval_definitions::{closure#0}::{closure#0}>>::{closure#0}>::{closure#0}>
+             at <rustup>/toolchains/1.98.1-aarch64-apple-darwin/lib/rustlib/src/rust/library/core/src/iter/adapters/map.rs:128:19
+   8: <core::iter::adapters::map::Map<core::slice::iter::Iter<benitoite::types::Ty>, desugar_export::exchange::interval_definitions::{closure#0}::{closure#0}> as core::iter::traits::iterator::Iterator>::for_each::<<alloc::vec::Vec<serde_json::value::Value>>::extend_trusted<core::iter::adapters::map::Map<core::slice::iter::Iter<benitoite::types::Ty>, desugar_export::exchange::interval_definitions::{closure#0}::{closure#0}>>::{closure#0}>
+             at <rustup>/toolchains/1.98.1-aarch64-apple-darwin/lib/rustlib/src/rust/library/core/src/iter/traits/iterator.rs:887:14
+   9: <alloc::vec::Vec<serde_json::value::Value>>::extend_trusted::<core::iter::adapters::map::Map<core::slice::iter::Iter<benitoite::types::Ty>, desugar_export::exchange::interval_definitions::{closure#0}::{closure#0}>>
+             at <rustup>/toolchains/1.98.1-aarch64-apple-darwin/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:4077:26
+  10: <alloc::vec::Vec<serde_json::value::Value> as alloc::vec::spec_extend::SpecExtend<serde_json::value::Value, core::iter::adapters::map::Map<core::slice::iter::Iter<benitoite::types::Ty>, desugar_export::exchange::interval_definitions::{closure#0}::{closure#0}>>>::spec_extend
+             at <rustup>/toolchains/1.98.1-aarch64-apple-darwin/lib/rustlib/src/rust/library/alloc/src/vec/spec_extend.rs:27:14
+  11: <alloc::vec::Vec<serde_json::value::Value> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<serde_json::value::Value, core::iter::adapters::map::Map<core::slice::iter::Iter<benitoite::types::Ty>, desugar_export::exchange::interval_definitions::{closure#0}::{closure#0}>>>::from_iter
+             at <rustup>/toolchains/1.98.1-aarch64-apple-darwin/lib/rustlib/src/rust/library/alloc/src/vec/spec_from_iter_nested.rs:60:16
+  12: <alloc::vec::Vec<serde_json::value::Value> as alloc::vec::spec_from_iter::SpecFromIter<serde_json::value::Value, core::iter::adapters::map::Map<core::slice::iter::Iter<benitoite::types::Ty>, desugar_export::exchange::interval_definitions::{closure#0}::{closure#0}>>>::from_iter
+             at <rustup>/toolchains/1.98.1-aarch64-apple-darwin/lib/rustlib/src/rust/library/alloc/src/vec/spec_from_iter.rs:33:9
+  13: <alloc::vec::Vec<serde_json::value::Value> as core::iter::traits::collect::FromIterator<serde_json::value::Value>>::from_iter::<core::iter::adapters::map::Map<core::slice::iter::Iter<benitoite::types::Ty>, desugar_export::exchange::interval_definitions::{closure#0}::{closure#0}>>
+             at <rustup>/toolchains/1.98.1-aarch64-apple-darwin/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:3941:9
+  14: <core::iter::adapters::map::Map<core::slice::iter::Iter<benitoite::types::Ty>, desugar_export::exchange::interval_definitions::{closure#0}::{closure#0}> as core::iter::traits::iterator::Iterator>::collect::<alloc::vec::Vec<serde_json::value::Value>>
+             at <rustup>/toolchains/1.98.1-aarch64-apple-darwin/lib/rustlib/src/rust/library/core/src/iter/traits/iterator.rs:2090:9
+  15: desugar_export::exchange::interval_definitions::{closure#0}
+             at ./tests/desugar_export/exchange.rs:2880:84
+  16: desugar_export::exchange::interval_definitions
+             at ./tests/desugar_export/exchange.rs:2902:55
+  17: desugar_export::exchange::definitions_recorded
+             at ./tests/desugar_export/exchange.rs:2943:13
+  18: <desugar_export::interval::manifest::Export>::push
+             at ./tests/desugar_export/interval/manifest.rs:164:19
+  19: <desugar_export::CorpusStream>::export
+             at ./tests/desugar_export.rs:612:24
+  20: desugar_export::export_desugar_corpus
+             at ./tests/desugar_export.rs:679:30
+  21: desugar_export::export_desugar_corpus::{closure#0}
+             at ./tests/desugar_export.rs:656:27
+  22: <desugar_export::export_desugar_corpus::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at <rustup>/toolchains/1.98.1-aarch64-apple-darwin/lib/rustlib/src/rust/library/core/src/ops/function.rs:250:5
+  23: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+test export_desugar_corpus ... FAILED
+
+failures:
+
+failures:
+    export_desugar_corpus
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 54 filtered out; finished in 26.74s
+
+error: test failed, to rerun pass `--test desugar_export`
+
+A1_MEASUREMENT {"argv": ["env", "RUST_BACKTRACE=1", "BENITOITE_DESUGAR_DIFF_DIR=target/desugar-diff/B6-repro", "cargo", "test", "--test", "desugar_export", "export_desugar_corpus", "--", "--exact", "--ignored", "--nocapture"], "exit": 101, "timeout": false, "wall_seconds": 27.276, "interrupted": false, "ru_maxrss": 185270272, "ru_maxrss_unit": "bytes", "source": "os.wait4(command_pid)"}

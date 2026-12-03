@@ -1,0 +1,1167 @@
+[
+  {
+    "key": "testdata/syntax/f02_bindings.bnt",
+    "inputSha256": "12999130d5930a72957a95692e0a6b42340698984d38d1a3aa3bb814a473b7d7",
+    "source": "testdata/syntax/f02_bindings.bnt",
+    "owner": 43,
+    "name": "increment",
+    "declaration": [
+      0,
+      43,
+      52
+    ],
+    "status": "unconfirmed",
+    "reason": "slot has no written binding type; its expression origin needs checking",
+    "mainExample": {
+      "inputSha256": "12999130d5930a72957a95692e0a6b42340698984d38d1a3aa3bb814a473b7d7",
+      "uses": [
+        [
+          0,
+          "from"
+        ]
+      ],
+      "created": {
+        "base": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"value\"), pred: Eq(Var(Bound(0)), Add(Var(Local(BindingId(575))), Integer(1))) })",
+        "call": 14,
+        "event": "slot",
+        "index": 0,
+        "kind": "CallArg { index: 1 }",
+        "predicate": "Eq(Var(Bound(0)), Var(Local(BindingId(1466))))",
+        "span": [
+          0,
+          131,
+          132
+        ],
+        "term": "Var(Local(BindingId(1466)))",
+        "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"value\"), pred: And(Eq(Var(Bound(0)), Add(Var(Local(BindingId(575))), Integer(1))), Eq(Var(Bound(0)), Var(Local(BindingId(1466))))) })"
+      },
+      "status": "unconfirmed",
+      "reason": "slot has no written binding type; its expression origin needs checking"
+    },
+    "mainObligation": {
+      "accepted": true,
+      "from": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"value\"), pred: And(Eq(Var(Bound(0)), Add(Var(Local(BindingId(575))), Integer(1))), Eq(Var(Bound(0)), Var(Local(BindingId(1466))))) })",
+      "kind": "CallArg { index: 1 }",
+      "leaves": [
+        "LeafRecord { obligation: 0, class: Proved, usage: StepUsage { limit: 100000, used: 7407, reserved: 0 }, limit: StepLimit { value: 100000, source: Default }, measures: ProofMeasures { input_nodes: 38, generated_constraints: 16, certificate_nodes: 32, appended_facts: 16, branches: 2 } }"
+      ],
+      "number": 0,
+      "owner": 43,
+      "recordedContext": [
+        {
+          "call": 14,
+          "index": 1,
+          "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(2)) })"
+        },
+        {
+          "call": 14,
+          "index": 0,
+          "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"value\"), pred: And(Eq(Var(Bound(0)), Add(Var(Local(BindingId(575))), Integer(1))), Eq(Var(Bound(0)), Var(Local(BindingId(1466))))) })"
+        },
+        {
+          "binding": 1466,
+          "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"value\"), pred: Eq(Var(Bound(0)), Add(Var(Local(BindingId(575))), Integer(1))) })"
+        },
+        {
+          "binding": 575,
+          "type": "Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))"
+        },
+        {
+          "fact": "True"
+        }
+      ],
+      "span": [
+        0,
+        131,
+        132
+      ],
+      "to": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"value\"), pred: Eq(Var(Bound(0)), Add(Var(Local(BindingId(575))), Integer(1))) })",
+      "value": null
+    },
+    "otherOccurrences": []
+  },
+  {
+    "key": "testdata/warnings/width-arithmetic.bnt",
+    "inputSha256": "249569f51c53d9fe653960329293c1e96a9644852ac6d881cee248a026885545",
+    "source": "testdata/warnings/width-arithmetic.bnt",
+    "owner": 43,
+    "name": "f",
+    "declaration": [
+      0,
+      30,
+      31
+    ],
+    "status": "unconfirmed",
+    "reason": "slot has no written binding type; its expression origin needs checking",
+    "mainExample": {
+      "inputSha256": "249569f51c53d9fe653960329293c1e96a9644852ac6d881cee248a026885545",
+      "uses": [
+        [
+          0,
+          "from"
+        ]
+      ],
+      "created": {
+        "base": "Con(Builtin(BuiltinTypeId(30)), [], RangeIndex(None))",
+        "call": 73,
+        "event": "slot",
+        "index": 0,
+        "kind": "ListElement",
+        "predicate": "Eq(Var(Bound(0)), Integer(18446744073709551615))",
+        "span": [
+          0,
+          417,
+          440
+        ],
+        "term": "Integer(18446744073709551615)",
+        "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(30)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(18446744073709551615)) })"
+      },
+      "status": "unconfirmed",
+      "reason": "slot has no written binding type; its expression origin needs checking"
+    },
+    "mainObligation": {
+      "accepted": true,
+      "from": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(30)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(18446744073709551615)) })",
+      "kind": "ListElement",
+      "leaves": [
+        "LeafRecord { obligation: 0, class: Proved, usage: StepUsage { limit: 100000, used: 2654, reserved: 0 }, limit: StepLimit { value: 100000, source: Default }, measures: ProofMeasures { input_nodes: 22, generated_constraints: 10, certificate_nodes: 20, appended_facts: 10, branches: 2 } }"
+      ],
+      "number": 0,
+      "owner": 43,
+      "recordedContext": [
+        {
+          "call": 73,
+          "index": 0,
+          "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(30)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(18446744073709551615)) })"
+        },
+        {
+          "binding": 576,
+          "type": "Con(Builtin(BuiltinTypeId(30)), [], RangeIndex(None))"
+        },
+        {
+          "fact": "True"
+        }
+      ],
+      "span": [
+        0,
+        417,
+        440
+      ],
+      "to": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(30)), [], RangeIndex(None)), binder: BinderName(\"value\"), pred: Eq(Var(Bound(0)), Add(Integer(18446744073709551615), Neg(Integer(0)))) })",
+      "value": null
+    },
+    "otherOccurrences": []
+  },
+  {
+    "key": "testdata/test/opaque-wrapper-key.bnt",
+    "inputSha256": "87c870ee03f8fbe3bfdef0b547904b0e49b3e948c57353c51dd4dd789e5b717e",
+    "source": "testdata/test/opaque-wrapper-key.bnt",
+    "owner": 43,
+    "name": "structuralKeys",
+    "declaration": [
+      0,
+      271,
+      285
+    ],
+    "status": "unconfirmed",
+    "reason": "slot has no written binding type; its expression origin needs checking",
+    "mainExample": {
+      "inputSha256": "87c870ee03f8fbe3bfdef0b547904b0e49b3e948c57353c51dd4dd789e5b717e",
+      "uses": [
+        [
+          5,
+          "from"
+        ]
+      ],
+      "created": {
+        "base": "Refined(RefinedTy { base: Con(Adt(BindingId(555)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"value\"), pred: And(Eq(Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 2, result: Integer }, Var(Bound(0))), Measure(ListLength, Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 3, result: List }, Var(Bound(0))))), And(Le(Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 0, result: Integer }, Var(Bound(0))), Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 2, result: Integer }, Var(Bound(0)))), Le(Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 2, result: Integer }, Var(Bound(0))), Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 1, result: Integer }, Var(Bound(0)))))) })",
+        "call": 53,
+        "event": "slot",
+        "index": 0,
+        "kind": "CallArg { index: 1 }",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }, ConstructorIs { value: Var(Local(BindingId(2221))), constructor: ConName(Declared(BindingId(555))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }), Not(ConstructorIs { value: Var(Local(BindingId(2221))), constructor: ConName(Declared(BindingId(555))) }))), True)",
+        "span": [
+          0,
+          756,
+          757
+        ],
+        "term": "Var(Local(BindingId(2221)))",
+        "type": "Refined(RefinedTy { base: Con(Adt(BindingId(555)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"value\"), pred: And(Eq(Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 2, result: Integer }, Var(Bound(0))), Measure(ListLength, Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 3, result: List }, Var(Bound(0))))), And(Le(Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 0, result: Integer }, Var(Bound(0))), Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 2, result: Integer }, Var(Bound(0)))), And(Le(Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 2, result: Integer }, Var(Bound(0))), Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 1, result: Integer }, Var(Bound(0)))), Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }, ConstructorIs { value: Var(Local(BindingId(2221))), constructor: ConName(Declared(BindingId(555))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }), Not(ConstructorIs { value: Var(Local(BindingId(2221))), constructor: ConName(Declared(BindingId(555))) })))))) })"
+      },
+      "status": "unconfirmed",
+      "reason": "slot has no written binding type; its expression origin needs checking"
+    },
+    "mainObligation": {
+      "accepted": true,
+      "from": "Refined(RefinedTy { base: Con(Adt(BindingId(555)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"value\"), pred: And(Eq(Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 2, result: Integer }, Var(Bound(0))), Measure(ListLength, Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 3, result: List }, Var(Bound(0))))), And(Le(Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 0, result: Integer }, Var(Bound(0))), Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 2, result: Integer }, Var(Bound(0)))), And(Le(Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 2, result: Integer }, Var(Bound(0))), Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 1, result: Integer }, Var(Bound(0)))), Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }, ConstructorIs { value: Var(Local(BindingId(2221))), constructor: ConName(Declared(BindingId(555))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }), Not(ConstructorIs { value: Var(Local(BindingId(2221))), constructor: ConName(Declared(BindingId(555))) })))))) })",
+      "kind": "CallArg { index: 1 }",
+      "leaves": [
+        "LeafRecord { obligation: 5, class: Proved, usage: StepUsage { limit: 100000, used: 70383, reserved: 0 }, limit: StepLimit { value: 100000, source: Default }, measures: ProofMeasures { input_nodes: 131, generated_constraints: 84, certificate_nodes: 126, appended_facts: 84, branches: 8 } }"
+      ],
+      "number": 5,
+      "owner": 43,
+      "recordedContext": [
+        {
+          "call": 53,
+          "index": 1,
+          "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(5)) })"
+        },
+        {
+          "call": 53,
+          "index": 0,
+          "type": "Refined(RefinedTy { base: Con(Adt(BindingId(555)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"value\"), pred: And(Eq(Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 2, result: Integer }, Var(Bound(0))), Measure(ListLength, Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 3, result: List }, Var(Bound(0))))), And(Le(Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 0, result: Integer }, Var(Bound(0))), Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 2, result: Integer }, Var(Bound(0)))), And(Le(Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 2, result: Integer }, Var(Bound(0))), Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 1, result: Integer }, Var(Bound(0)))), Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }, ConstructorIs { value: Var(Local(BindingId(2221))), constructor: ConName(Declared(BindingId(555))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }), Not(ConstructorIs { value: Var(Local(BindingId(2221))), constructor: ConName(Declared(BindingId(555))) })))))) })"
+        },
+        {
+          "binding": 2221,
+          "type": "Refined(RefinedTy { base: Con(Adt(BindingId(555)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"value\"), pred: And(Eq(Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 2, result: Integer }, Var(Bound(0))), Measure(ListLength, Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 3, result: List }, Var(Bound(0))))), And(Le(Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 0, result: Integer }, Var(Bound(0))), Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 2, result: Integer }, Var(Bound(0)))), Le(Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 2, result: Integer }, Var(Bound(0))), Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 1, result: Integer }, Var(Bound(0)))))) })"
+        },
+        {
+          "binding": 2220,
+          "type": "Refined(RefinedTy { base: Con(Adt(BindingId(555)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"value\"), pred: And(Eq(Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 2, result: Integer }, Var(Bound(0))), Measure(ListLength, Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 3, result: List }, Var(Bound(0))))), And(Le(Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 0, result: Integer }, Var(Bound(0))), Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 2, result: Integer }, Var(Bound(0)))), Le(Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 2, result: Integer }, Var(Bound(0))), Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 1, result: Integer }, Var(Bound(0)))))) })"
+        },
+        {
+          "binding": 2219,
+          "type": "Refined(RefinedTy { base: Con(Adt(BindingId(555)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"value\"), pred: And(Eq(Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 2, result: Integer }, Var(Bound(0))), Measure(ListLength, Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 3, result: List }, Var(Bound(0))))), And(Le(Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 0, result: Integer }, Var(Bound(0))), Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 2, result: Integer }, Var(Bound(0)))), Le(Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 2, result: Integer }, Var(Bound(0))), Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 1, result: Integer }, Var(Bound(0)))))) })"
+        },
+        {
+          "binding": 2218,
+          "type": "Refined(RefinedTy { base: Con(Adt(BindingId(555)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"value\"), pred: And(Eq(Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 2, result: Integer }, Var(Bound(0))), Measure(ListLength, Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 3, result: List }, Var(Bound(0))))), And(Le(Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 0, result: Integer }, Var(Bound(0))), Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 2, result: Integer }, Var(Bound(0)))), Le(Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 2, result: Integer }, Var(Bound(0))), Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 1, result: Integer }, Var(Bound(0)))))) })"
+        },
+        {
+          "binding": 2217,
+          "type": "Refined(RefinedTy { base: Con(Adt(BindingId(555)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"value\"), pred: And(Eq(Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 2, result: Integer }, Var(Bound(0))), Measure(ListLength, Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 3, result: List }, Var(Bound(0))))), And(Le(Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 0, result: Integer }, Var(Bound(0))), Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 2, result: Integer }, Var(Bound(0)))), Le(Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 2, result: Integer }, Var(Bound(0))), Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 1, result: Integer }, Var(Bound(0)))))) })"
+        },
+        {
+          "fact": "True"
+        }
+      ],
+      "span": [
+        0,
+        756,
+        757
+      ],
+      "to": "Refined(RefinedTy { base: Con(Adt(BindingId(555)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"value\"), pred: And(Eq(Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 2, result: Integer }, Var(Bound(0))), Measure(ListLength, Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 3, result: List }, Var(Bound(0))))), And(Le(Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 0, result: Integer }, Var(Bound(0))), Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 2, result: Integer }, Var(Bound(0)))), Le(Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 2, result: Integer }, Var(Bound(0))), Field(FieldRef { owner: BindingId(555), constructor: BindingId(555), position: 1, result: Integer }, Var(Bound(0)))))) })",
+      "value": null
+    },
+    "otherOccurrences": [
+      {
+        "call": 57,
+        "index": 0,
+        "span": [
+          0,
+          768,
+          769
+        ],
+        "kind": "CallArg { index: 1 }",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }, ConstructorIs { value: Var(Local(BindingId(2219))), constructor: ConName(Declared(BindingId(555))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }), Not(ConstructorIs { value: Var(Local(BindingId(2219))), constructor: ConName(Declared(BindingId(555))) }))), True)",
+        "uses": [
+          [
+            7,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 61,
+        "index": 0,
+        "span": [
+          0,
+          780,
+          781
+        ],
+        "kind": "CallArg { index: 1 }",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }, ConstructorIs { value: Var(Local(BindingId(2217))), constructor: ConName(Declared(BindingId(555))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }), Not(ConstructorIs { value: Var(Local(BindingId(2217))), constructor: ConName(Declared(BindingId(555))) }))), True)",
+        "uses": [
+          [
+            9,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 65,
+        "index": 0,
+        "span": [
+          0,
+          792,
+          793
+        ],
+        "kind": "CallArg { index: 1 }",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }, ConstructorIs { value: Var(Local(BindingId(2220))), constructor: ConName(Declared(BindingId(555))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }), Not(ConstructorIs { value: Var(Local(BindingId(2220))), constructor: ConName(Declared(BindingId(555))) }))), True)",
+        "uses": [
+          [
+            11,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 69,
+        "index": 0,
+        "span": [
+          0,
+          804,
+          805
+        ],
+        "kind": "CallArg { index: 1 }",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }, ConstructorIs { value: Var(Local(BindingId(2218))), constructor: ConName(Declared(BindingId(555))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }), Not(ConstructorIs { value: Var(Local(BindingId(2218))), constructor: ConName(Declared(BindingId(555))) }))), True)",
+        "uses": [
+          [
+            13,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 82,
+        "index": 0,
+        "span": [
+          0,
+          865,
+          866
+        ],
+        "kind": "ListElement",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }, ConstructorIs { value: Var(Local(BindingId(2217))), constructor: ConName(Declared(BindingId(555))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }), Not(ConstructorIs { value: Var(Local(BindingId(2217))), constructor: ConName(Declared(BindingId(555))) }))), True)",
+        "uses": [
+          [
+            17,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 82,
+        "index": 1,
+        "span": [
+          0,
+          868,
+          869
+        ],
+        "kind": "ListElement",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }, ConstructorIs { value: Var(Local(BindingId(2218))), constructor: ConName(Declared(BindingId(555))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }), Not(ConstructorIs { value: Var(Local(BindingId(2218))), constructor: ConName(Declared(BindingId(555))) }))), True)",
+        "uses": [
+          [
+            18,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 82,
+        "index": 2,
+        "span": [
+          0,
+          871,
+          872
+        ],
+        "kind": "ListElement",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }, ConstructorIs { value: Var(Local(BindingId(2219))), constructor: ConName(Declared(BindingId(555))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }), Not(ConstructorIs { value: Var(Local(BindingId(2219))), constructor: ConName(Declared(BindingId(555))) }))), True)",
+        "uses": [
+          [
+            19,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 82,
+        "index": 3,
+        "span": [
+          0,
+          874,
+          875
+        ],
+        "kind": "ListElement",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }, ConstructorIs { value: Var(Local(BindingId(2220))), constructor: ConName(Declared(BindingId(555))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }), Not(ConstructorIs { value: Var(Local(BindingId(2220))), constructor: ConName(Declared(BindingId(555))) }))), True)",
+        "uses": [
+          [
+            20,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 82,
+        "index": 4,
+        "span": [
+          0,
+          877,
+          878
+        ],
+        "kind": "ListElement",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }, ConstructorIs { value: Var(Local(BindingId(2221))), constructor: ConName(Declared(BindingId(555))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }), Not(ConstructorIs { value: Var(Local(BindingId(2221))), constructor: ConName(Declared(BindingId(555))) }))), True)",
+        "uses": [
+          [
+            21,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 93,
+        "index": 0,
+        "span": [
+          0,
+          933,
+          934
+        ],
+        "kind": "ListElement",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }, ConstructorIs { value: Var(Local(BindingId(2221))), constructor: ConName(Declared(BindingId(555))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }), Not(ConstructorIs { value: Var(Local(BindingId(2221))), constructor: ConName(Declared(BindingId(555))) }))), True)",
+        "uses": [
+          [
+            22,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 93,
+        "index": 1,
+        "span": [
+          0,
+          936,
+          937
+        ],
+        "kind": "ListElement",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }, ConstructorIs { value: Var(Local(BindingId(2219))), constructor: ConName(Declared(BindingId(555))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }), Not(ConstructorIs { value: Var(Local(BindingId(2219))), constructor: ConName(Declared(BindingId(555))) }))), True)",
+        "uses": [
+          [
+            23,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 93,
+        "index": 2,
+        "span": [
+          0,
+          939,
+          940
+        ],
+        "kind": "ListElement",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }, ConstructorIs { value: Var(Local(BindingId(2217))), constructor: ConName(Declared(BindingId(555))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }), Not(ConstructorIs { value: Var(Local(BindingId(2217))), constructor: ConName(Declared(BindingId(555))) }))), True)",
+        "uses": [
+          [
+            24,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 93,
+        "index": 3,
+        "span": [
+          0,
+          942,
+          943
+        ],
+        "kind": "ListElement",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }, ConstructorIs { value: Var(Local(BindingId(2220))), constructor: ConName(Declared(BindingId(555))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }), Not(ConstructorIs { value: Var(Local(BindingId(2220))), constructor: ConName(Declared(BindingId(555))) }))), True)",
+        "uses": [
+          [
+            25,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 93,
+        "index": 4,
+        "span": [
+          0,
+          945,
+          946
+        ],
+        "kind": "ListElement",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }, ConstructorIs { value: Var(Local(BindingId(2218))), constructor: ConName(Declared(BindingId(555))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }), Not(ConstructorIs { value: Var(Local(BindingId(2218))), constructor: ConName(Declared(BindingId(555))) }))), True)",
+        "uses": [
+          [
+            26,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 93,
+        "index": 5,
+        "span": [
+          0,
+          948,
+          949
+        ],
+        "kind": "ListElement",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }, ConstructorIs { value: Var(Local(BindingId(2217))), constructor: ConName(Declared(BindingId(555))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }), Not(ConstructorIs { value: Var(Local(BindingId(2217))), constructor: ConName(Declared(BindingId(555))) }))), True)",
+        "uses": [
+          [
+            27,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 101,
+        "index": 0,
+        "span": [
+          0,
+          965,
+          966
+        ],
+        "kind": "ListElement",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }, ConstructorIs { value: Var(Local(BindingId(2217))), constructor: ConName(Declared(BindingId(555))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }), Not(ConstructorIs { value: Var(Local(BindingId(2217))), constructor: ConName(Declared(BindingId(555))) }))), True)",
+        "uses": [
+          [
+            30,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 101,
+        "index": 1,
+        "span": [
+          0,
+          968,
+          969
+        ],
+        "kind": "ListElement",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }, ConstructorIs { value: Var(Local(BindingId(2218))), constructor: ConName(Declared(BindingId(555))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }), Not(ConstructorIs { value: Var(Local(BindingId(2218))), constructor: ConName(Declared(BindingId(555))) }))), True)",
+        "uses": [
+          [
+            31,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 101,
+        "index": 2,
+        "span": [
+          0,
+          971,
+          972
+        ],
+        "kind": "ListElement",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }, ConstructorIs { value: Var(Local(BindingId(2219))), constructor: ConName(Declared(BindingId(555))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }), Not(ConstructorIs { value: Var(Local(BindingId(2219))), constructor: ConName(Declared(BindingId(555))) }))), True)",
+        "uses": [
+          [
+            32,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 101,
+        "index": 3,
+        "span": [
+          0,
+          974,
+          975
+        ],
+        "kind": "ListElement",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }, ConstructorIs { value: Var(Local(BindingId(2220))), constructor: ConName(Declared(BindingId(555))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }), Not(ConstructorIs { value: Var(Local(BindingId(2220))), constructor: ConName(Declared(BindingId(555))) }))), True)",
+        "uses": [
+          [
+            33,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 101,
+        "index": 4,
+        "span": [
+          0,
+          977,
+          978
+        ],
+        "kind": "ListElement",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }, ConstructorIs { value: Var(Local(BindingId(2221))), constructor: ConName(Declared(BindingId(555))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(555))) }), Not(ConstructorIs { value: Var(Local(BindingId(2221))), constructor: ConName(Declared(BindingId(555))) }))), True)",
+        "uses": [
+          [
+            34,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 162,
+        "index": 0,
+        "span": [
+          0,
+          1456,
+          1457
+        ],
+        "kind": "CallArg { index: 1 }",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }, ConstructorIs { value: Var(Local(BindingId(2226))), constructor: ConName(Declared(BindingId(568))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }), Not(ConstructorIs { value: Var(Local(BindingId(2226))), constructor: ConName(Declared(BindingId(568))) }))), True)",
+        "uses": [
+          [
+            40,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 166,
+        "index": 0,
+        "span": [
+          0,
+          1468,
+          1469
+        ],
+        "kind": "CallArg { index: 1 }",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }, ConstructorIs { value: Var(Local(BindingId(2225))), constructor: ConName(Declared(BindingId(568))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }), Not(ConstructorIs { value: Var(Local(BindingId(2225))), constructor: ConName(Declared(BindingId(568))) }))), True)",
+        "uses": [
+          [
+            42,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 170,
+        "index": 0,
+        "span": [
+          0,
+          1480,
+          1481
+        ],
+        "kind": "CallArg { index: 1 }",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }, ConstructorIs { value: Var(Local(BindingId(2223))), constructor: ConName(Declared(BindingId(568))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }), Not(ConstructorIs { value: Var(Local(BindingId(2223))), constructor: ConName(Declared(BindingId(568))) }))), True)",
+        "uses": [
+          [
+            44,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 174,
+        "index": 0,
+        "span": [
+          0,
+          1492,
+          1493
+        ],
+        "kind": "CallArg { index: 1 }",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }, ConstructorIs { value: Var(Local(BindingId(2224))), constructor: ConName(Declared(BindingId(568))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }), Not(ConstructorIs { value: Var(Local(BindingId(2224))), constructor: ConName(Declared(BindingId(568))) }))), True)",
+        "uses": [
+          [
+            46,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 186,
+        "index": 0,
+        "span": [
+          0,
+          1553,
+          1554
+        ],
+        "kind": "ListElement",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }, ConstructorIs { value: Var(Local(BindingId(2223))), constructor: ConName(Declared(BindingId(568))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }), Not(ConstructorIs { value: Var(Local(BindingId(2223))), constructor: ConName(Declared(BindingId(568))) }))), True)",
+        "uses": [
+          [
+            50,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 186,
+        "index": 1,
+        "span": [
+          0,
+          1556,
+          1557
+        ],
+        "kind": "ListElement",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }, ConstructorIs { value: Var(Local(BindingId(2224))), constructor: ConName(Declared(BindingId(568))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }), Not(ConstructorIs { value: Var(Local(BindingId(2224))), constructor: ConName(Declared(BindingId(568))) }))), True)",
+        "uses": [
+          [
+            51,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 186,
+        "index": 2,
+        "span": [
+          0,
+          1559,
+          1560
+        ],
+        "kind": "ListElement",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }, ConstructorIs { value: Var(Local(BindingId(2225))), constructor: ConName(Declared(BindingId(568))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }), Not(ConstructorIs { value: Var(Local(BindingId(2225))), constructor: ConName(Declared(BindingId(568))) }))), True)",
+        "uses": [
+          [
+            52,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 186,
+        "index": 3,
+        "span": [
+          0,
+          1562,
+          1563
+        ],
+        "kind": "ListElement",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }, ConstructorIs { value: Var(Local(BindingId(2226))), constructor: ConName(Declared(BindingId(568))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }), Not(ConstructorIs { value: Var(Local(BindingId(2226))), constructor: ConName(Declared(BindingId(568))) }))), True)",
+        "uses": [
+          [
+            53,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 196,
+        "index": 0,
+        "span": [
+          0,
+          1618,
+          1619
+        ],
+        "kind": "ListElement",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }, ConstructorIs { value: Var(Local(BindingId(2226))), constructor: ConName(Declared(BindingId(568))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }), Not(ConstructorIs { value: Var(Local(BindingId(2226))), constructor: ConName(Declared(BindingId(568))) }))), True)",
+        "uses": [
+          [
+            54,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 196,
+        "index": 1,
+        "span": [
+          0,
+          1621,
+          1622
+        ],
+        "kind": "ListElement",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }, ConstructorIs { value: Var(Local(BindingId(2225))), constructor: ConName(Declared(BindingId(568))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }), Not(ConstructorIs { value: Var(Local(BindingId(2225))), constructor: ConName(Declared(BindingId(568))) }))), True)",
+        "uses": [
+          [
+            55,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 196,
+        "index": 2,
+        "span": [
+          0,
+          1624,
+          1625
+        ],
+        "kind": "ListElement",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }, ConstructorIs { value: Var(Local(BindingId(2223))), constructor: ConName(Declared(BindingId(568))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }), Not(ConstructorIs { value: Var(Local(BindingId(2223))), constructor: ConName(Declared(BindingId(568))) }))), True)",
+        "uses": [
+          [
+            56,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 196,
+        "index": 3,
+        "span": [
+          0,
+          1627,
+          1628
+        ],
+        "kind": "ListElement",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }, ConstructorIs { value: Var(Local(BindingId(2224))), constructor: ConName(Declared(BindingId(568))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }), Not(ConstructorIs { value: Var(Local(BindingId(2224))), constructor: ConName(Declared(BindingId(568))) }))), True)",
+        "uses": [
+          [
+            57,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 196,
+        "index": 4,
+        "span": [
+          0,
+          1630,
+          1631
+        ],
+        "kind": "ListElement",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }, ConstructorIs { value: Var(Local(BindingId(2223))), constructor: ConName(Declared(BindingId(568))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }), Not(ConstructorIs { value: Var(Local(BindingId(2223))), constructor: ConName(Declared(BindingId(568))) }))), True)",
+        "uses": [
+          [
+            58,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 203,
+        "index": 0,
+        "span": [
+          0,
+          1647,
+          1648
+        ],
+        "kind": "ListElement",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }, ConstructorIs { value: Var(Local(BindingId(2223))), constructor: ConName(Declared(BindingId(568))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }), Not(ConstructorIs { value: Var(Local(BindingId(2223))), constructor: ConName(Declared(BindingId(568))) }))), True)",
+        "uses": [
+          [
+            61,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 203,
+        "index": 1,
+        "span": [
+          0,
+          1650,
+          1651
+        ],
+        "kind": "ListElement",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }, ConstructorIs { value: Var(Local(BindingId(2224))), constructor: ConName(Declared(BindingId(568))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }), Not(ConstructorIs { value: Var(Local(BindingId(2224))), constructor: ConName(Declared(BindingId(568))) }))), True)",
+        "uses": [
+          [
+            62,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 203,
+        "index": 2,
+        "span": [
+          0,
+          1653,
+          1654
+        ],
+        "kind": "ListElement",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }, ConstructorIs { value: Var(Local(BindingId(2225))), constructor: ConName(Declared(BindingId(568))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }), Not(ConstructorIs { value: Var(Local(BindingId(2225))), constructor: ConName(Declared(BindingId(568))) }))), True)",
+        "uses": [
+          [
+            63,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 203,
+        "index": 3,
+        "span": [
+          0,
+          1656,
+          1657
+        ],
+        "kind": "ListElement",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }, ConstructorIs { value: Var(Local(BindingId(2226))), constructor: ConName(Declared(BindingId(568))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(568))) }), Not(ConstructorIs { value: Var(Local(BindingId(2226))), constructor: ConName(Declared(BindingId(568))) }))), True)",
+        "uses": [
+          [
+            64,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 257,
+        "index": 0,
+        "span": [
+          0,
+          2054,
+          2055
+        ],
+        "kind": "CallArg { index: 1 }",
+        "predicate": "Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(2231)))))",
+        "uses": [
+          [
+            74,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 261,
+        "index": 0,
+        "span": [
+          0,
+          2066,
+          2067
+        ],
+        "kind": "CallArg { index: 1 }",
+        "predicate": "Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(2230)))))",
+        "uses": [
+          [
+            76,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 265,
+        "index": 0,
+        "span": [
+          0,
+          2078,
+          2079
+        ],
+        "kind": "CallArg { index: 1 }",
+        "predicate": "Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(2228)))))",
+        "uses": [
+          [
+            78,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 269,
+        "index": 0,
+        "span": [
+          0,
+          2090,
+          2091
+        ],
+        "kind": "CallArg { index: 1 }",
+        "predicate": "Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(2229)))))",
+        "uses": [
+          [
+            80,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 281,
+        "index": 0,
+        "span": [
+          0,
+          2151,
+          2152
+        ],
+        "kind": "ListElement",
+        "predicate": "Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(2228)))))",
+        "uses": [
+          [
+            84,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 281,
+        "index": 1,
+        "span": [
+          0,
+          2154,
+          2155
+        ],
+        "kind": "ListElement",
+        "predicate": "Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(2229)))))",
+        "uses": [
+          [
+            85,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 281,
+        "index": 2,
+        "span": [
+          0,
+          2157,
+          2158
+        ],
+        "kind": "ListElement",
+        "predicate": "Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(2230)))))",
+        "uses": [
+          [
+            86,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 281,
+        "index": 3,
+        "span": [
+          0,
+          2160,
+          2161
+        ],
+        "kind": "ListElement",
+        "predicate": "Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(2231)))))",
+        "uses": [
+          [
+            87,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 291,
+        "index": 0,
+        "span": [
+          0,
+          2216,
+          2217
+        ],
+        "kind": "ListElement",
+        "predicate": "Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(2231)))))",
+        "uses": [
+          [
+            88,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 291,
+        "index": 1,
+        "span": [
+          0,
+          2219,
+          2220
+        ],
+        "kind": "ListElement",
+        "predicate": "Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(2230)))))",
+        "uses": [
+          [
+            89,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 291,
+        "index": 2,
+        "span": [
+          0,
+          2222,
+          2223
+        ],
+        "kind": "ListElement",
+        "predicate": "Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(2228)))))",
+        "uses": [
+          [
+            90,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 291,
+        "index": 3,
+        "span": [
+          0,
+          2225,
+          2226
+        ],
+        "kind": "ListElement",
+        "predicate": "Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(2229)))))",
+        "uses": [
+          [
+            91,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 291,
+        "index": 4,
+        "span": [
+          0,
+          2228,
+          2229
+        ],
+        "kind": "ListElement",
+        "predicate": "Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(2228)))))",
+        "uses": [
+          [
+            92,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 298,
+        "index": 0,
+        "span": [
+          0,
+          2245,
+          2246
+        ],
+        "kind": "ListElement",
+        "predicate": "Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(2228)))))",
+        "uses": [
+          [
+            95,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 298,
+        "index": 1,
+        "span": [
+          0,
+          2248,
+          2249
+        ],
+        "kind": "ListElement",
+        "predicate": "Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(2229)))))",
+        "uses": [
+          [
+            96,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 298,
+        "index": 2,
+        "span": [
+          0,
+          2251,
+          2252
+        ],
+        "kind": "ListElement",
+        "predicate": "Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(2230)))))",
+        "uses": [
+          [
+            97,
+            "from"
+          ]
+        ]
+      },
+      {
+        "call": 298,
+        "index": 3,
+        "span": [
+          0,
+          2254,
+          2255
+        ],
+        "kind": "ListElement",
+        "predicate": "Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(2231)))))",
+        "uses": [
+          [
+            98,
+            "from"
+          ]
+        ]
+      }
+    ]
+  }
+]

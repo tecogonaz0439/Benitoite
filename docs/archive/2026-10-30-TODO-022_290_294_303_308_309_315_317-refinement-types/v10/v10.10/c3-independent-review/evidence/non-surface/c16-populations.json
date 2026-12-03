@@ -1,0 +1,625 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "source_refs": [
+    {
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "path": "scripts/check/fixtures/formal-surface-expectations.json",
+      "bytes": 493437,
+      "sha256": "87ff5ad103a32a1ee3a7e01bae857addf9d32c8bf0ff507cf1c5759725d1fd6e"
+    },
+    {
+      "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+      "path": "crates/benitoite/tests/desugar_export/exchange-manifest.json",
+      "bytes": 594870,
+      "sha256": "9d8e551f4b6133efd9cc9d7bc4f8875c09c80633de8783ff6795790961d96179"
+    }
+  ],
+  "fixed_total": 524,
+  "classes": [
+    {
+      "rust_status": "rejected",
+      "comparison": "excluded",
+      "count": 499
+    },
+    {
+      "rust_status": "accepted",
+      "comparison": "notComparable",
+      "count": 24
+    },
+    {
+      "rust_status": "rejected",
+      "comparison": "expectedRejection",
+      "count": 1
+    }
+  ],
+  "catalog_outside": [
+    {
+      "key": {
+        "group": "golden",
+        "input": "testdata/concurrency/c12-all-results.bnt",
+        "kind": "program",
+        "name": null
+      },
+      "p1Outside": [
+        "Task.all"
+      ],
+      "comparison": "notComparable",
+      "rust": {
+        "status": "accepted",
+        "code": null,
+        "location": null
+      },
+      "lean": {
+        "status": "outOfScope",
+        "code": null,
+        "location": null
+      },
+      "reason": "outOfScope"
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "testdata/concurrency/c12-allok-results.bnt",
+        "kind": "program",
+        "name": null
+      },
+      "p1Outside": [
+        "Task.allOk"
+      ],
+      "comparison": "notComparable",
+      "rust": {
+        "status": "accepted",
+        "code": null,
+        "location": null
+      },
+      "lean": {
+        "status": "outOfScope",
+        "code": null,
+        "location": null
+      },
+      "reason": "outOfScope"
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "testdata/concurrency/c12-cancelled-await.bnt",
+        "kind": "program",
+        "name": null
+      },
+      "p1Outside": [
+        "Task.await",
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ],
+      "comparison": "notComparable",
+      "rust": {
+        "status": "accepted",
+        "code": null,
+        "location": null
+      },
+      "lean": {
+        "status": "outOfScope",
+        "code": null,
+        "location": null
+      },
+      "reason": "outOfScope"
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "testdata/concurrency/c12-cancelled-reader.bnt",
+        "kind": "program",
+        "name": null
+      },
+      "p1Outside": [
+        "Task.race"
+      ],
+      "comparison": "notComparable",
+      "rust": {
+        "status": "accepted",
+        "code": null,
+        "location": null
+      },
+      "lean": {
+        "status": "outOfScope",
+        "code": null,
+        "location": null
+      },
+      "reason": "outOfScope"
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "testdata/concurrency/c12-deadlock.bnt",
+        "kind": "program",
+        "name": null
+      },
+      "p1Outside": [
+        "Task.await",
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ],
+      "comparison": "notComparable",
+      "rust": {
+        "status": "accepted",
+        "code": null,
+        "location": null
+      },
+      "lean": {
+        "status": "outOfScope",
+        "code": null,
+        "location": null
+      },
+      "reason": "outOfScope"
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "testdata/concurrency/c12-group-join-await.bnt",
+        "kind": "program",
+        "name": null
+      },
+      "p1Outside": [
+        "Task.await",
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ],
+      "comparison": "notComparable",
+      "rust": {
+        "status": "accepted",
+        "code": null,
+        "location": null
+      },
+      "lean": {
+        "status": "outOfScope",
+        "code": null,
+        "location": null
+      },
+      "reason": "outOfScope"
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "testdata/concurrency/c12-group-released.bnt",
+        "kind": "program",
+        "name": null
+      },
+      "p1Outside": [
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ],
+      "comparison": "notComparable",
+      "rust": {
+        "status": "accepted",
+        "code": null,
+        "location": null
+      },
+      "lean": {
+        "status": "outOfScope",
+        "code": null,
+        "location": null
+      },
+      "reason": "outOfScope"
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "testdata/concurrency/c12-inherited-handler.bnt",
+        "kind": "program",
+        "name": null
+      },
+      "p1Outside": [
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ],
+      "comparison": "notComparable",
+      "rust": {
+        "status": "accepted",
+        "code": null,
+        "location": null
+      },
+      "lean": {
+        "status": "outOfScope",
+        "code": null,
+        "location": null
+      },
+      "reason": "outOfScope"
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "testdata/concurrency/c12-race-and-timeout.bnt",
+        "kind": "program",
+        "name": null
+      },
+      "p1Outside": [
+        "Task.race",
+        "Task.withTimeout"
+      ],
+      "comparison": "notComparable",
+      "rust": {
+        "status": "accepted",
+        "code": null,
+        "location": null
+      },
+      "lean": {
+        "status": "outOfScope",
+        "code": null,
+        "location": null
+      },
+      "reason": "outOfScope"
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "testdata/concurrency/inherited_operation_task_location.bnt",
+        "kind": "program",
+        "name": null
+      },
+      "p1Outside": [
+        "Task.await",
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ],
+      "comparison": "notComparable",
+      "rust": {
+        "status": "accepted",
+        "code": null,
+        "location": null
+      },
+      "lean": {
+        "status": "outOfScope",
+        "code": null,
+        "location": null
+      },
+      "reason": "outOfScope"
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "testdata/concurrency/r41-inherited-non-tail.bnt",
+        "kind": "program",
+        "name": null
+      },
+      "p1Outside": [
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ],
+      "comparison": "notComparable",
+      "rust": {
+        "status": "accepted",
+        "code": null,
+        "location": null
+      },
+      "lean": {
+        "status": "outOfScope",
+        "code": null,
+        "location": null
+      },
+      "reason": "outOfScope"
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "testdata/concurrency/r41-task-error.bnt",
+        "kind": "program",
+        "name": null
+      },
+      "p1Outside": [
+        "Task.all"
+      ],
+      "comparison": "notComparable",
+      "rust": {
+        "status": "accepted",
+        "code": null,
+        "location": null
+      },
+      "lean": {
+        "status": "outOfScope",
+        "code": null,
+        "location": null
+      },
+      "reason": "outOfScope"
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "testdata/network/address-in-use.bnt",
+        "kind": "program",
+        "name": null
+      },
+      "p1Outside": [
+        "Benitoite.Network.Http.serve"
+      ],
+      "comparison": "notComparable",
+      "rust": {
+        "status": "accepted",
+        "code": null,
+        "location": null
+      },
+      "lean": {
+        "status": "outOfScope",
+        "code": null,
+        "location": null
+      },
+      "reason": "outOfScope"
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "testdata/network/redirect.bnt",
+        "kind": "program",
+        "name": null
+      },
+      "p1Outside": [
+        "Task.await",
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ],
+      "comparison": "notComparable",
+      "rust": {
+        "status": "accepted",
+        "code": null,
+        "location": null
+      },
+      "lean": {
+        "status": "outOfScope",
+        "code": null,
+        "location": null
+      },
+      "reason": "outOfScope"
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "testdata/network/respond-twice.bnt",
+        "kind": "program",
+        "name": null
+      },
+      "p1Outside": [
+        "Task.await",
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ],
+      "comparison": "notComparable",
+      "rust": {
+        "status": "accepted",
+        "code": null,
+        "location": null
+      },
+      "lean": {
+        "status": "outOfScope",
+        "code": null,
+        "location": null
+      },
+      "reason": "outOfScope"
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "testdata/network/routes-and-post.bnt",
+        "kind": "program",
+        "name": null
+      },
+      "p1Outside": [
+        "Task.await",
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ],
+      "comparison": "notComparable",
+      "rust": {
+        "status": "accepted",
+        "code": null,
+        "location": null
+      },
+      "lean": {
+        "status": "outOfScope",
+        "code": null,
+        "location": null
+      },
+      "reason": "outOfScope"
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "testdata/network/status-above-range.bnt",
+        "kind": "program",
+        "name": null
+      },
+      "p1Outside": [
+        "Task.await",
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ],
+      "comparison": "notComparable",
+      "rust": {
+        "status": "accepted",
+        "code": null,
+        "location": null
+      },
+      "lean": {
+        "status": "outOfScope",
+        "code": null,
+        "location": null
+      },
+      "reason": "outOfScope"
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "testdata/network/status-below-range.bnt",
+        "kind": "program",
+        "name": null
+      },
+      "p1Outside": [
+        "Task.await",
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ],
+      "comparison": "notComparable",
+      "rust": {
+        "status": "accepted",
+        "code": null,
+        "location": null
+      },
+      "lean": {
+        "status": "outOfScope",
+        "code": null,
+        "location": null
+      },
+      "reason": "outOfScope"
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "testdata/network/status-informational.bnt",
+        "kind": "program",
+        "name": null
+      },
+      "p1Outside": [
+        "Task.await",
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ],
+      "comparison": "notComparable",
+      "rust": {
+        "status": "accepted",
+        "code": null,
+        "location": null
+      },
+      "lean": {
+        "status": "outOfScope",
+        "code": null,
+        "location": null
+      },
+      "reason": "outOfScope"
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "testdata/network/todo194-json-parse-server.bnt",
+        "kind": "program",
+        "name": null
+      },
+      "p1Outside": [
+        "Task.await",
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ],
+      "comparison": "notComparable",
+      "rust": {
+        "status": "accepted",
+        "code": null,
+        "location": null
+      },
+      "lean": {
+        "status": "outOfScope",
+        "code": null,
+        "location": null
+      },
+      "reason": "outOfScope"
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "testdata/network/todo198-cancelled-accept-reregisters.bnt",
+        "kind": "program",
+        "name": null
+      },
+      "p1Outside": [
+        "Task.await",
+        "Task.withTimeout",
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ],
+      "comparison": "notComparable",
+      "rust": {
+        "status": "accepted",
+        "code": null,
+        "location": null
+      },
+      "lean": {
+        "status": "outOfScope",
+        "code": null,
+        "location": null
+      },
+      "reason": "outOfScope"
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "testdata/network/unanswered-exchange.bnt",
+        "kind": "program",
+        "name": null
+      },
+      "p1Outside": [
+        "Task.await",
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ],
+      "comparison": "notComparable",
+      "rust": {
+        "status": "accepted",
+        "code": null,
+        "location": null
+      },
+      "lean": {
+        "status": "outOfScope",
+        "code": null,
+        "location": null
+      },
+      "reason": "outOfScope"
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "testdata/test/runtime_error.bnt",
+        "kind": "program",
+        "name": null
+      },
+      "p1Outside": [
+        "Task.all"
+      ],
+      "comparison": "notComparable",
+      "rust": {
+        "status": "accepted",
+        "code": null,
+        "location": null
+      },
+      "lean": {
+        "status": "outOfScope",
+        "code": null,
+        "location": null
+      },
+      "reason": "outOfScope"
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "testdata/test/task_assert.bnt",
+        "kind": "program",
+        "name": null
+      },
+      "p1Outside": [
+        "Task.all"
+      ],
+      "comparison": "notComparable",
+      "rust": {
+        "status": "accepted",
+        "code": null,
+        "location": null
+      },
+      "lean": {
+        "status": "outOfScope",
+        "code": null,
+        "location": null
+      },
+      "reason": "outOfScope"
+    }
+  ],
+  "rejected_subset_count": 500,
+  "catalog_outside_keyset_equal": true,
+  "interpretation": "固定期待524行と、rust.status=rejectedだけを数える現在側C16欄500行は母数の定義が異なる。24は同じ実keyでmanifestのcatalog外へ結ぶ。500だけを524期待全体の件数と呼ばず、catalog外24のRust受理を診断拒否へ足さない。",
+  "current_reader_source": "surface_content.py:69-73 in current-readback-b34f50226",
+  "designer_acceptance": false
+}

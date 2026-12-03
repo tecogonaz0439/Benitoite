@@ -1,4 +1,4 @@
-// spec: 01-07 型付きの失敗
+// spec: 01-07 Typed failures
 import Benitoite.Unofficial.Failure
 function choose[T, effect Rest](body: function() -> T uses Failure.Fail[String], Rest, other: function() -> T uses Rest) -> (function() -> T uses Failure.Fail[String], Rest)
  return body

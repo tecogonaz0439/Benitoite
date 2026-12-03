@@ -1,0 +1,8 @@
+Benitoite/Release/Refinement/Surface/Monad2Examples.lean:681:35: warning: This simp argument is unused:
+  Eff.row
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [row, Eff.RangesScoped, rangesScopedTypes]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+[lake-locked] wait=226s run=2s rc=0

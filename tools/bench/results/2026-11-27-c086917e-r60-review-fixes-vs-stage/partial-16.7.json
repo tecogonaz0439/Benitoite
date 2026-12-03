@@ -1,0 +1,121 @@
+{
+  "section": "16.7",
+  "phase_seconds": {
+    "verify": 0.02435708299998396,
+    "cli": 0.22675599999999463
+  },
+  "measurements": {
+    "codegen-let-100": {
+      "before": {
+        "verify": [
+          0.012034749999997985
+        ],
+        "warmup": [
+          0.012096374999998716
+        ],
+        "cli": [
+          0.01223666699999626,
+          0.012443708999995806,
+          0.011848332999988997,
+          0.012670583000016222,
+          0.012057000000027074
+        ],
+        "control_cli": [
+          0.010310042000014619,
+          0.01017920799998251,
+          0.010246166000001722,
+          0.01049108300000512,
+          0.010494958000009547
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      },
+      "after": {
+        "verify": [
+          0.012177500000007058
+        ],
+        "warmup": [
+          0.012567500000017162
+        ],
+        "cli": [
+          0.01211916699998028,
+          0.012123042000013129,
+          0.011843083000002252,
+          0.012275499999987005,
+          0.012103749999994307
+        ],
+        "control_cli": [
+          0.01068195900001001,
+          0.01010862499998666,
+          0.010749707999991642,
+          0.010670333000007304,
+          0.010311166999997567
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      }
+    }
+  },
+  "outputs": {
+    "codegen-let-100": {
+      "commands": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite-r60i/target/bench/builds/19a0b88a4f98c98182df38709fe191c9cee495f2-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite-r60i/target/bench/compare/inputs/codegen-let-100/shared-1a4cfb0a60f28681/main.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite-r60i/target/bench/builds/c086917ec53b2579b979f35e7cc9a996b1f0ae34-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite-r60i/target/bench/compare/inputs/codegen-let-100/shared-1a4cfb0a60f28681/main.bnt"
+        ]
+      },
+      "controls": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite-r60i/target/bench/builds/19a0b88a4f98c98182df38709fe191c9cee495f2-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite-r60i/target/bench/compare/empty.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite-r60i/target/bench/builds/c086917ec53b2579b979f35e7cc9a996b1f0ae34-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite-r60i/target/bench/compare/empty.bnt"
+        ]
+      },
+      "verified": {
+        "before": {
+          "seconds": 0.012034749999997985,
+          "status": 0,
+          "stdout": "107\n",
+          "stderr": "",
+          "validation": "verified"
+        },
+        "after": {
+          "seconds": 0.012177500000007058,
+          "status": 0,
+          "stdout": "107\n",
+          "stderr": "",
+          "validation": "verified"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,60 @@
+[
+  {
+    "label": "written reference layer",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation2/counterexamples/written-reference-layer.bnt",
+    "source_sha256": "a6871cae9437a38df82bf66a3e219bb7b53aad13e89fc4b12f30cc3dbd321ebe",
+    "old_expected": "E0401",
+    "exit": 0,
+    "seconds": 1.2776,
+    "diagnostics": []
+  },
+  {
+    "label": "declared result reference layer",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation2/counterexamples/declared-result-reference-layer.bnt",
+    "source_sha256": "5478f10b613c61afc0d4f14f4542fd7c958038a5c64483d83478ce3f166f2dc6",
+    "old_expected": "E0401",
+    "exit": 0,
+    "seconds": 0.0402,
+    "diagnostics": []
+  },
+  {
+    "label": "opaque written layer",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation2/counterexamples/opaque-written-layer.bnt",
+    "source_sha256": "435d30b77ed303f7f0c53a07eaf5a7d886e077974cd0f64e6a25aa74073fbb94",
+    "old_expected": "E0401",
+    "exit": 0,
+    "seconds": 0.0409,
+    "diagnostics": []
+  },
+  {
+    "label": "already constructed reference",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation2/counterexamples/already-constructed-reference.bnt",
+    "source_sha256": "fa5ae120b54e8d3076f9a0f786f75abf59d53b43d8f3511321e2aaeffd1263d2",
+    "exit": 2,
+    "diagnostics": [
+      {
+        "code": "E0401",
+        "helps": [],
+        "kind": "check",
+        "message": "mismatched types",
+        "notes": [],
+        "primary": {
+          "end": {
+            "column": 41,
+            "line": 3,
+            "offset": 129
+          },
+          "file": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation2/counterexamples/already-constructed-reference.bnt",
+          "label": "expected `Reference[Integer]`, found `Reference[Integer{v | 0 < v}]`",
+          "start": {
+            "column": 33,
+            "line": 3,
+            "offset": 121
+          }
+        },
+        "secondary": [],
+        "severity": "error"
+      }
+    ]
+  }
+]

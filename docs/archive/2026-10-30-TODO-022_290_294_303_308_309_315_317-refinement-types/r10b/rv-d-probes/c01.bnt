@@ -1,0 +1,11 @@
+data Wrap[T]
+  Wrap(T)
+end data
+function f() -> Unit
+  bind c <- Wrap.Wrap
+  bind w: Wrap[Integer{v | 0 < v}] <- c(0)
+  ()
+end function
+function main() -> Unit
+  ()
+end function

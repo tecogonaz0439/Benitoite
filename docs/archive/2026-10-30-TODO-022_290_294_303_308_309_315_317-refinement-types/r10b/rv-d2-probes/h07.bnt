@@ -1,0 +1,7 @@
+function g(x: Integer) -> String
+  bind y <- x
+  return y
+end function
+function main() -> Unit
+  ()
+end function

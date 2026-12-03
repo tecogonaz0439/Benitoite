@@ -1,4 +1,4 @@
-// spec: 01-10 `with` の構文
+// spec: 01-10 `with` syntax
 import Benitoite.Unofficial.IO.File
 
 function headers(src: String, dst: String) -> Result[Pair[String, String], String] uses File.Read, State

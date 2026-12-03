@@ -1,0 +1,76 @@
+{
+  "source": "R30.33 続き3の処理系作業木。読み取り専用。",
+  "head": "17534696081591e951988270a9f85be2e30cb4cf",
+  "sources": [
+    {
+      "path": "crates/benitoite/src/types/builtin.rs",
+      "bytes": 37772,
+      "sha256": "b81ffcaa6f94f0f51e378f5378ad2c93e1267d96ce9bf0403ee3070ddc8f4171"
+    },
+    {
+      "path": "crates/benitoite/src/types/check_plan.rs",
+      "bytes": 47901,
+      "sha256": "352e37017949d7ee14969ed7e27299980ae012ab4845e530f8200aafd3a059b8"
+    },
+    {
+      "path": "crates/benitoite/src/typeck/decls.rs",
+      "bytes": 164955,
+      "sha256": "91c148df94fa48ae427b17ef0abb949bc9b4b545f569dcd3f6b2a62871110c00"
+    },
+    {
+      "path": "crates/benitoite/src/typeck/effects/handle.rs",
+      "bytes": 33464,
+      "sha256": "4467d75cfeebe92343f6be1ab618d1f477e4cfd0cb887f2d5e81712a0d2ffa68"
+    },
+    {
+      "path": "crates/benitoite/src/typeck/scoped_calls.rs",
+      "bytes": 72592,
+      "sha256": "95b688a7318980b7659cee753140cb0da9e6584bf0f0813976d6f31c08f52d34"
+    },
+    {
+      "path": "crates/benitoite/src/typeck/scope/accept.rs",
+      "bytes": 12836,
+      "sha256": "3e27e869a6379d19db25db6c98ac7a7103608c1630324920701601263246c746"
+    },
+    {
+      "path": "crates/benitoite/src/ir/core_ir.rs",
+      "bytes": 23127,
+      "sha256": "9138d39931fa1642f9f185073b88f2bc2bf271714bec580caa954c4f129461ff"
+    },
+    {
+      "path": "crates/benitoite/src/ir/desugar/decls.rs",
+      "bytes": 22922,
+      "sha256": "640b439c4cbc26b1744bac866cf272e9a44c415928fd3a6f145bdaaa24d3f269"
+    },
+    {
+      "path": "crates/benitoite/src/ir/desugar/effects.rs",
+      "bytes": 25209,
+      "sha256": "54e5dd5fb1dd1fc7010cd6ba7200ecd3b9a32d3274119bd0cbbb93be6fb12568"
+    },
+    {
+      "path": "crates/benitoite/src/ir/desugar/refinement_check.rs",
+      "bytes": 8983,
+      "sha256": "67a88025814f23e97ef17f66dc2d51b2ad8f9b93e726d65628c0b7493428b80b"
+    },
+    {
+      "path": "crates/benitoite/tests/desugar_export/exchange.rs",
+      "bytes": 152009,
+      "sha256": "390ddfa9d982ad9b10ae15a15e4e5c45962db69350869e2d652145a641273266"
+    },
+    {
+      "path": "crates/benitoite/tests/desugar_export/at-entry/clause-variable.bnt",
+      "bytes": 802,
+      "sha256": "3928196424940d12691a93e389b355aeba68cb9012908fde2aae089cb4723c58"
+    },
+    {
+      "path": "docs/design/01-spec/01-06-type-system.md",
+      "bytes": 86982,
+      "sha256": "f7b5b0c206040226253b68a364cdfe24870ac37d562447ffef5537f37ea27a2f"
+    },
+    {
+      "path": "docs/design/01-spec/01-07-effects.md",
+      "bytes": 52822,
+      "sha256": "cd1a75356c5c20ea2ce8c3683c0ed0203cc90c1bb4dd764423272626c76fbe42"
+    }
+  ]
+}

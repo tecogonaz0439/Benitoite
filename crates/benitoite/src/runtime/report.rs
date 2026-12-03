@@ -1,8 +1,8 @@
-//! 止まったときの報告の組み立て（設計書 02-08「実行時エラーの情報の記録」、02-10「実行時エラーと資源の不足の報告」
-//! 「解放の失敗の報告」「処理系の不具合と処理系の制限の報告」）。
+//! 止まったときの報告の組み立て（設計書 02-08「Recording runtime error information」、02-10「Reporting runtime errors and resource exhaustion」
+//! 「Reporting release failures」「Reporting internal errors and implementation limits」）。
 //! 報告を標準エラー出力に書くのは呼び出し側である。ここでは `Diagnostic` を作るだけにする。
 
-/// 処理系の不具合が起きたスレッド（02-10「処理系の不具合と処理系の制限の報告」）。
+/// 処理系の不具合が起きたスレッド（02-10「Reporting internal errors and implementation limits」）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum FaultThread {
     /// 主スレッド（CLI の外側の境界と、`fmt`・`test`・`skill` の本体）
@@ -17,14 +17,14 @@ pub enum FaultThread {
     Writer,
 }
 
-/// `Process.exit` と中断の要求で止める途中の解放の失敗の報告（`"release"`）の、止めた理由（02-10「解放の失敗の報告」）。
+/// `Process.exit` と中断の要求で止める途中の解放の失敗の報告（`"release"`）の、止めた理由（02-10「Reporting release failures」）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum ReleaseCause {
     Exit(u8),
     Interrupted,
 }
 
-/// 報告の型板に埋める値の語（02-10「文言の言語」）。
+/// 報告の型板に埋める値の語（02-10「Message language」）。
 pub mod text {
     /// `FaultThread` の呼び名（`codes::text::INTERNAL_THREAD` の `{thread}`）
     pub const THREAD_MAIN: &str = "main";
@@ -71,7 +71,7 @@ use crate::runtime::{
 use crate::vm::{DeadlockWaitKind, FrameRecord, InstrRef, SpawnRecord, StopInfo};
 
 /// 所有した失敗終了の情報を、文章と JSON に共通の報告へ写す
-/// （設計書 06-01「終了状態」）。説明が空でも、指定があれば注記を残す。
+/// （設計書 06-01「Exit status」）。説明が空でも、指定があれば注記を残す。
 pub fn die_diagnostic(failure: &crate::vm::DieFailure) -> Diagnostic {
     let mut notes = Vec::new();
     if let Some(message) = &failure.message {
@@ -100,16 +100,22 @@ pub fn die_diagnostic(failure: &crate::vm::DieFailure) -> Diagnostic {
         task_origins: Vec::new(),
         waiting: Vec::new(),
         backtrace: None,
+        data: None,
     }
 }
 
 /// 実行時エラー・資源の不足の報告を作る。`Stop` の値ごとのコードは診断の規則に従う
-/// （設計書 02-10「実行時エラーと資源の不足の報告」）。
-/// 主な位置、呼び出しの履歴、タスクの起動の履歴は 02-08「実行時エラーの情報の記録」の 1〜4 で作る。
+/// （設計書 02-10「Reporting runtime errors and resource exhaustion」）。
+/// 主な位置、呼び出しの履歴、タスクの起動の履歴は 02-08「Recording runtime error information」の 1〜4 で作る。
 /// 書き込みの失敗は主な位置と履歴を持たない。行き詰まり（R1001）は主な位置を持たず、段のない履歴と、待つタスクの並びを持つ。
 /// `Stop::Internal` は処理系の不具合の報告（`internal_diagnostic` と同じ形。panic ではないのでスレッドの注記なし）にする。
 pub fn stop_diagnostic(program: &CompiledProgram, info: &StopInfo) -> Diagnostic {
     let builder = match &info.stop {
+        Stop::Runtime(RuntimeError::ExternalRefinement { function, expected }) => {
+            DiagBuilder::new(DiagCode::R0602)
+                .arg("function", function.clone())
+                .arg("expected", expected.clone())
+        }
         Stop::Runtime(RuntimeError::ExternalTrap {
             function,
             component,
@@ -336,7 +342,7 @@ pub fn stop_diagnostic(program: &CompiledProgram, info: &StopInfo) -> Diagnostic
     report
 }
 
-/// 実行時エラーか資源の不足で止める途中の解放の失敗を、先の報告に注記として加える（02-10「解放の失敗の報告」）。
+/// 実行時エラーか資源の不足で止める途中の解放の失敗を、先の報告に注記として加える（02-10「Reporting release failures」）。
 /// 注記は `codes::text::RELEASE_WHILE_STOPPING` の形で、末尾呼び出しの注記の前に置く。
 pub fn add_release_failures(
     report: &mut Diagnostic,
@@ -353,7 +359,7 @@ pub fn add_release_failures(
 }
 
 /// `Process.exit` と中断の要求で止める途中の解放の失敗一つの報告（R0401、報告の種類 `Release`）。
-/// 解放の失敗を報告しないリソースの型（`Http.Exchange`。02-10「解放の失敗の報告」）の失敗は、呼び出し側が渡さない。
+/// 解放の失敗を報告しないリソースの型（`Http.Exchange`。02-10「Reporting release failures」）の失敗は、呼び出し側が渡さない。
 pub fn release_report(
     program: &CompiledProgram,
     failure: &ReleaseFailure,
@@ -374,7 +380,7 @@ pub fn release_report(
     report
 }
 
-/// 出力の最後の転送の失敗の報告（R0201・R0202。主な位置と履歴を持たない。02-09「プログラムの実行の流れ」）。
+/// 出力の最後の転送の失敗の報告（R0201・R0202。主な位置と履歴を持たない。02-09「Program execution flow」）。
 pub fn write_failed(stream: Stream, reason: &str) -> Diagnostic {
     let code = match stream {
         Stream::Stdout => DiagCode::R0201,
@@ -404,7 +410,7 @@ pub fn add_flush_failure(report: &mut Diagnostic, stream: Stream, reason: &str) 
     );
 }
 
-/// 処理系の不具合の報告（02-10「処理系の不具合と処理系の制限の報告」）。コードを持たないので `DiagBuilder` を使わず、
+/// 処理系の不具合の報告（02-10「Reporting internal errors and implementation limits」）。コードを持たないので `DiagBuilder` を使わず、
 /// `Diagnostic` を直接組み立てる（kind は `Internal`、文言は `codes::text::INTERNAL_*`）。版・段・報告を求める文と、
 /// panic のときだけスレッド・panic の内容を注記に、バックトレースを `backtrace` に入れる。
 /// `stage` は段の名前、`message` は不具合の説明。同じ説明を panic の内容と重ねて書かない。
@@ -469,10 +475,11 @@ pub fn internal_diagnostic(
         task_origins: Vec::new(),
         waiting: Vec::new(),
         backtrace: panic.and_then(|p| p.backtrace.clone()),
+        data: None,
     }
 }
 
-/// 原型の名前と由来の種類から、履歴の段の名前を作る（02-10「実行時エラーと資源の不足の報告」の名前の規則）。
+/// 原型の名前と由来の種類から、履歴の段の名前を作る（02-10「Reporting runtime errors and resource exhaustion」の名前の規則）。
 /// 標準ライブラリの補助の関数は `None`（履歴に含めない）。
 pub fn frame_name(program: &CompiledProgram, proto: ProtoIdx) -> Option<FrameName> {
     let proto = program.proto(proto)?;
@@ -506,7 +513,7 @@ pub fn instr_span(program: &CompiledProgram, at: InstrRef) -> Option<Span> {
     proto.positions.get(pc).copied().flatten()
 }
 
-// 省く数は補助の関数を除いた後に数える（設計書 02-08「実行時エラーの情報の記録」）。
+// 省く数は補助の関数を除いた後に数える（設計書 02-08「Recording runtime error information」）。
 const TRACE_MAX: usize = 20;
 const TRACE_KEEP: usize = 10;
 
@@ -540,7 +547,7 @@ fn call_trace(program: &CompiledProgram, records: &[FrameRecord]) -> Result<Call
     let mut frames = Vec::new();
     // 材料は内側から並ぶ。最も外側の枠は末尾呼び出しで置き換わっても位置を示さない。
     // 補助の関数を除く前の材料で判定し、起動の履歴の位置は保つ
-    // （設計書 02-08「実行時エラーの情報の記録」）。
+    // （設計書 02-08「Recording runtime error information」）。
     let outermost = records.len().saturating_sub(1);
     for (index, record) in records.iter().enumerate() {
         if let Some(name) = trace_name(program, record.proto)? {
@@ -578,7 +585,7 @@ fn spawn_frame(program: &CompiledProgram, record: &SpawnRecord) -> Result<TraceF
         });
     }
     // この枠の関数が利用者側から呼ばれた位置を選ぶ。位置を含む原型の名前ではない
-    // （設計書 02-10「実行時エラーと資源の不足の報告」の Http.serve の例）。
+    // （設計書 02-10「Reporting runtime errors and resource exhaustion」の Http.serve の例）。
     for frame in &record.spawner_frames {
         let name = trace_name(program, frame.proto)?;
         if let Some(call_site) = frame.call_site.and_then(|at| user_span(program, at))
@@ -742,8 +749,98 @@ mod tests {
     const USER: FileId = FileId(0);
     const STDLIB: FileId = FileId(1);
 
+    // 関門: 外部の篩の失敗から、終了状態・文章と JSON の報告までを確かめる。
+    // 外部呼び出しの停止だけの試験では、報告の分類と引数の取り違えを捕まえない。
+    #[test]
+    fn external_refinement_report() {
+        use crate::diag::render::{TextOptions, render_json_line, render_one_text};
+        use crate::pipeline::{self, CheckOptions};
+        use crate::runtime::heap::HeapConfig;
+        use crate::runtime::io::services::RunInput;
+        use crate::runtime::run::{self, EndKind, NoInterrupt, OutputTarget, RunEnv, StdinSource};
+        use crate::types::scope::{Path, expr::PathEnv};
+        use crate::vm::{ExecMode, VmConfig};
+
+        let checked = pipeline::check_files(
+            &[
+                (
+                    "main.bnt",
+                    include_bytes!("../../testdata/external/refinement-outer-failure/main.bnt"),
+                ),
+                (
+                    "x.wasm",
+                    include_bytes!("../../testdata/external/refinement-outer-failure/x.wasm"),
+                ),
+            ],
+            CheckOptions {
+                require_main: true,
+                deny_warnings: false,
+            },
+        );
+        assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
+        let typed = checked.program.unwrap();
+        let core = pipeline::desugar_checked(&typed).unwrap();
+        let program =
+            pipeline::compile(&core, Arc::clone(&checked.sources), &typed.types.narrowed).unwrap();
+        for mode in [ExecMode::Direct, ExecMode::Request] {
+            let end = run::run_program(
+                &program,
+                RunEnv {
+                    input: RunInput {
+                        arguments: vec![],
+                        working_directory: "/work".into(),
+                        script_directory: "/scripts".into(),
+                        path_env: PathEnv::new(
+                            Path::parse("/scripts").unwrap(),
+                            Path::parse("/work").unwrap(),
+                            None,
+                            None,
+                            None,
+                            None,
+                        )
+                        .unwrap(),
+                    },
+                    stdin: StdinSource::Empty,
+                    stdout: OutputTarget::Capture(Arc::default()),
+                    stderr: OutputTarget::Capture(Arc::default()),
+                    interrupt: Box::new(NoInterrupt),
+                    parts: None,
+                    mode,
+                    vm: VmConfig::default(),
+                    heap: HeapConfig::default(),
+                    dev_panic_after_first_write: false,
+                },
+            );
+            assert_eq!(end.exit_code, 1, "{mode:?}: {end:?}");
+            assert_eq!(end.end, EndKind::Stopped, "{mode:?}: {end:?}");
+            assert_eq!(end.main_error, None);
+            assert_eq!(end.die_failure, None);
+            let [diagnostic] = end.reports.as_slice() else {
+                panic!("{mode:?}: {end:?}");
+            };
+            let text = render_one_text(diagnostic, &checked.sources, TextOptions { color: false });
+            assert_eq!(
+                text.lines().next(),
+                Some(
+                    "runtime error[R0602]: the result of external function `add` does not satisfy `Integer{x | 0 < x}`"
+                )
+            );
+            let json: serde_json::Value =
+                serde_json::from_str(&render_json_line(diagnostic, &checked.sources)).unwrap();
+            assert_eq!(json["kind"], "runtime");
+            assert_eq!(json["severity"], "error");
+            assert_eq!(json["code"], "R0602");
+            assert_eq!(
+                json["message"],
+                "the result of external function `add` does not satisfy `Integer{x | 0 < x}`"
+            );
+            assert_eq!(json["primary"]["file"], "main.bnt");
+            assert_eq!(json["primary"]["start"]["line"], 3);
+        }
+    }
+
     // 関門: 報告の入口で説明の省略と空文字列を区別し、原因・位置・引用符を文章と JSON に残す。
-    // 既存の Stop の報告にはこの構造化した終了理由がない（設計書 06-01「終了状態」）。
+    // 既存の Stop の報告にはこの構造化した終了理由がない（設計書 06-01「Exit status」）。
     #[test]
     fn die_reports_preserve_optional_messages_causes_and_locations() {
         use crate::diag::render::{TextOptions, render_json_line, render_one_text};

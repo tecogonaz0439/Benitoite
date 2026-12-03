@@ -1,0 +1,47 @@
+dependent_function_result_local_obligations: test
+generic_type_arguments_from_dependent_function_results: test
+generic_type_arguments_in_dependent_arguments: test
+map_set_from_list_type_argument_inference: test
+map_set_list_conversion_contracts: test
+o124_integer_widths_and_signs: test
+o125_byte_value_range: test
+o126_character_value_range: test
+o127_string_character_range: test
+o128_float_and_float32: test
+o129_decimal_range_and_comparison: test
+o130_string_lengths: test
+o131_list_length: test
+o132_bytes_length: test
+o133_map_size_and_variance: test
+o134_set_size_and_invariance: test
+o135_record_fields_and_whole_condition: test
+o136_dependent_endpoints_and_linear_relations: test
+o137_arithmetic_contracts: test
+o138_branch_and_short_circuit_facts: test
+o139_named_function_and_lambda_contracts: test
+o140_higher_order_contracts: test
+o141_permission_uses_and_target_membership: test
+o142_nonempty_list_is_usable: test
+o143_same_length_index_is_usable: test
+o144_logic_measure_and_target_membership: test
+o167_inference_restrictions_and_their_contrasts: test
+refinement_annotations_read_inferred_locals: test
+refinement_check_bare_and_widened_targets: test
+refinement_check_captured_environment: test
+refinement_check_environment_with_data_collection: test
+refinement_check_in_dependent_arguments: test
+refinement_check_none_sort_target: test
+refinement_check_on_list_length: test
+refinement_check_on_record_refinement: test
+refinement_check_on_recursive_data: test
+refinement_check_polymorphic_environment_two_data_types: test
+refinement_check_polymorphic_function_value: test
+refinement_check_polymorphic_set_and_map_environment: test
+refinement_check_runs: test
+refinement_check_uses_runtime_environment: test
+refinement_check_value_evaluated_once: test
+value_arguments_instantiate_dependent_calls: test
+
+43 tests, 0 benchmarks
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/refinement_domains.rs (target/debug/deps/refinement_domains-122372167e3c52e7)

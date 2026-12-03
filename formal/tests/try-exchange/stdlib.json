@@ -1,5 +1,10 @@
 {
-  "version": 3,
+  "version": 10,
+  "standardTable": {
+    "revision": 1,
+    "profile": "default",
+    "digest": "ae951e95ccc1918a55b98bd614b8dfcc2a217bf2799b8a2714794d9d3310bc2c"
+  },
   "inputs": [
     {
       "group": "golden",
@@ -7,21 +12,27 @@
       "functions": [],
       "impls": [
         {
-          "signature": {
-            "name": "Show",
-            "tparams": [],
-            "dictParams": [],
-            "cls": "class:7",
-            "target": {
-              "base": {
-                "name": "String"
-              }
-            }
-          },
-          "methods": [
-            "meth:9"
-          ],
-          "supers": []
+          "name": "impl:7",
+          "bodyKeys": {
+            "implementation": "Trait.Show.Integer",
+            "cls": "Trait.Show",
+            "methods": [
+              [
+                "Trait.Show.show",
+                "Trait.Show.Integer.show"
+              ]
+            ],
+            "supers": []
+          }
+        }
+      ],
+      "standardRefs": [
+        {
+          "kind": "class",
+          "keys": [
+            "Trait.Show",
+            "Trait.Show"
+          ]
         }
       ]
     }

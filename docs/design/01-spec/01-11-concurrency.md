@@ -1,142 +1,142 @@
-# 並行処理
+# Concurrency
 
-## 目的と範囲
+## Purpose and scope
 
-並行操作の意味・保証・制限を定める。VM を複数のスレッドから利用するかは処理系の設計事項であり、[パイプライン](../02-impl/02-01-pipeline.md)が扱う。
+This chapter specifies the semantics, guarantees, and limitations of concurrent operations. Whether the VM is used from multiple threads is an implementation design matter handled in [Pipeline](../02-impl/02-01-pipeline.md).
 
-初回リリース版の並行処理は、外部に作用する操作（IO とネットワークの操作。[エフェクト](01-07-effects.md)）の完了を待つ間にほかの計算を進めるものであり、複数のコアで同時に計算すること（並列）は含まない。
+Concurrency in the first release advances other computations while waiting for external operations (IO and network operations; [Effects](01-07-effects.md)) to complete; it does not include parallel computation across multiple CPU cores.
 
-## 前提
+## Background
 
-- タスクを起動する関数は、起動する関数のエフェクトをエフェクト変数で受け渡す（[型システム](01-06-type-system.md)）。時間に依存する操作は `Benitoite.IO.Clock` のエフェクト `Clock.Time`、タスクの集まりの操作は prelude のエフェクト `State` を持つ（[エフェクト](01-07-effects.md)）。
-- タスクの中の評価の順序は、[評価意味論](01-08-evaluation.md)に従う。
-- `TaskGroup` はリソースの型であり、`with` の規則（[リソース管理](01-10-resources.md)）に従う。
-- 実行時エラーは捕捉できない（[エラー処理](01-09-errors.md)）。
+- Functions that start tasks propagate the started function's effects through an effect variable ([Type system](01-06-type-system.md)). Time-dependent operations carry `Clock.Time` from `Benitoite.IO.Clock`, and task-group operations carry the prelude effect `State` ([Effects](01-07-effects.md)).
+- Evaluation order within a task follows [Evaluation semantics](01-08-evaluation.md).
+- `TaskGroup` is a resource type and follows the `with` rules ([Resource management](01-10-resources.md)).
+- Runtime errors cannot be caught ([Error handling](01-09-errors.md)).
 
-## 仕様
+## Specification
 
-### タスク
+### Tasks
 
-【決定】タスク（task）は、ほかのタスクと並行に進む計算である。プログラムの `main` の呼び出しは、最初のタスクとして進む。タスクは、引数のない関数（`function() -> T uses E`）を渡して起動し、その関数の呼び出しとして進む。関数の戻り値が、タスクの結果である。
+[Decision] A task is a computation progressing concurrently with other tasks. The program's call to `main` runs as the initial task. A task is started by passing a zero-argument function (`function() -> T uses E`) and runs as a call to that function; the function's return value is the task's result.
 
-【決定】並行処理は構造化されている。タスクを起動する操作は、後述の `Task.all`・`Task.allOk`・`Task.race`・`Task.withTimeout` と `TaskGroup.spawn` だけである。次のどちらかの時点で、起動したタスクはすべて終わっている。
+[Decision] Concurrency is structured. The only operations that start tasks are `Task.all`, `Task.allOk`, `Task.race`, `Task.withTimeout`, and `TaskGroup.spawn` below. Every started task has finished by one of the following points:
 
-- `Task.all`・`Task.allOk`・`Task.race`・`Task.withTimeout` の呼び出しが終わる時点。これらの関数が起動したタスクについて成り立つ。
-- `TaskGroup` を束縛した `with` を抜ける時点。その `TaskGroup` で起動したタスクについて成り立つ。
+- When the call to `Task.all`, `Task.allOk`, `Task.race`, or `Task.withTimeout` finishes (for tasks started by those functions).
+- When leaving the `with` binding a `TaskGroup` (for tasks started in that `TaskGroup`).
 
-したがって、`main` の呼び出しが終わった時点で、終わっていないタスクはない。起動した側が終わりを待たないタスクを作る操作はない。
+Thus no task remains unfinished when `main` finishes; there is no operation creating a task whose completion nobody awaits.
 
-### タスクの切り替え
+### Task switching
 
-【方針】初回リリース版の処理系は、同時に一つのタスクだけを進める。進めるタスクは、次のように切り替える。
+[Provisional] The first-release language implementation advances one task at a time, switching among tasks as follows:
 
-- 外部に作用する操作の完了を待つタスクがあれば、その間にほかの進められるタスクを進める。
-- 外部に作用する操作を行わずに計算を続けるタスクがあっても、処理系は一定の量を実行するごとに、ほかの進められるタスクに切り替える。進められるタスクが、ほかのタスクの計算のために止まり続けることはない。
+- While a task is waiting for an external operation to complete, other runnable tasks are advanced.
+- Even when a task keeps computing without performing external operations, the language implementation switches to other runnable tasks after executing a bounded amount of work, so runnable tasks are never starved indefinitely by another task's computation.
 
-【決定】タスクを切り替える位置は、処理系が決める。プログラムは、切り替わる位置に依存してはならない。二つのタスクの操作がどの順に起きるかは定めない。ただし、あるタスクの結果を待つ操作（後述の `Task.await`・`Task.all` など）の後に起きる操作は、待ったタスクのすべての操作の後に起きる。
+[Decision] Switching points are chosen by the language implementation. Programs must not depend on where switches occur, and the relative order of operations across two tasks is unspecified. However, operations performed after awaiting a task's result (`Task.await`, `Task.all`, and so on below) occur after all operations of the awaited task.
 
-【決定】次の操作は、ほかのタスクの操作と混ざらずに、一つのまとまりとして起きる。
+[Decision] The following operations occur atomically without interleaving with operations of other tasks:
 
-- 可変のセルの操作（`Reference.new`・`Reference.get`・`Reference.set`・`Reference.update`。[エフェクト](01-07-effects.md)）。
-- 標準出力と標準エラー出力への一回の書き込み（`Console.writeLine` などの一回の呼び出しの文字列は、ほかのタスクの出力に割り込まれない）。
+- Mutable cell operations (`Reference.new`, `Reference.get`, `Reference.set`, `Reference.update`; [Effects](01-07-effects.md)).
+- A single write to stdout or stderr (the string written by one call such as `Console.writeLine` is not interleaved with another task's output).
 
-同じタスクの中の操作は、[評価意味論](01-08-evaluation.md)の順序で起きる。
+Operations within the same task occur in the order specified in [Evaluation semantics](01-08-evaluation.md).
 
-### タスクを起動する関数
+### Functions that start tasks
 
-【方針】タスクを起動し、結果を待つ関数は次のとおりである。すべて prelude の `Task` モジュールの関数である。起動する関数のエフェクト `E` は、呼び出しのエフェクトになる。どのタスクの結果が先に得られるかは時間と切り替えの順序に依存するので、`Task.race` と `Task.withTimeout` は `Clock.Time` と `State` のエフェクトも持つ（`State` は、`handle` で `Clock.Time` を除いても、これらを呼ぶ関数が純粋にならないようにするため）。`Task` は prelude のモジュールなので import なしで呼べるが、これらを呼ぶ関数の `uses` に `Clock.Time` を書くには、`Benitoite.IO.Clock` の import が要る（`uses IO.All` と書くときは要らない。[エフェクト](01-07-effects.md)）。表の `actions` はタスクとして起動する関数のリストであり、`action` は一つの関数である。
+[Provisional] Functions that start tasks and wait for their results are listed below; all belong to the prelude module `Task`. The effect `E` of the started function becomes an effect of the call. Because which task finishes first depends on timing and switching order, `Task.race` and `Task.withTimeout` also carry `Clock.Time` and `State` (`State` ensures that even if `handle` handles `Clock.Time`, calling them does not become pure). Although `Task` is in the prelude and needs no import, writing `Clock.Time` in a caller's `uses` requires importing `Benitoite.IO.Clock` (unnecessary when writing `uses IO.All`; [Effects](01-07-effects.md)). In the table, `actions` is a list of functions to start as tasks, and `action` is a single function.
 
-| 関数 | 型 | 値 |
+| Function | Type | Value |
 |---|---|---|
-| `Task.all(actions)` | `function[T, effect E](actions: List[function() -> T uses E]) -> List[T] uses E` | `actions` の各関数をタスクとして起動し、すべてが終わるのを待って、結果を `actions` と同じ順に並べたリスト |
-| `Task.allOk(actions)` | `function[T, X, effect E](actions: List[function() -> Result[T, X] uses E]) -> Result[List[T], X] uses E` | すべてのタスクが `Result.Ok` を返したら、値を `actions` と同じ順に並べたリストの `Result.Ok`。どれかが `Result.Error` を返したら、`Result.Error` を返したタスクのうち `actions` の中で最も前にあるものの `Result.Error`（後述） |
-| `Task.race(actions)` | `function[T, effect E](actions: List[function() -> T uses E]) -> Option[T] uses Clock.Time, State, E` | 最初に終わったタスクの結果の `Option.Some`。そのほかのタスクは取り消す。`actions` が空なら `Option.None` |
-| `Task.withTimeout(milliseconds: milliseconds, action: action)` | `function[T, effect E](milliseconds: Integer, action: function() -> T uses E) -> Option[T] uses Clock.Time, State, E` | `action` を起動し、`milliseconds` ミリ秒が過ぎる前に終われば結果の `Option.Some`。そうでなければ `Option.None`。期限までに終わらなければタスクを取り消し、期限の時刻以後に終わったときは結果を捨てる。`milliseconds` が 0 以下なら、0 として扱う |
+| `Task.all(actions)` | `function[T, effect E](actions: List[function() -> T uses E]) -> List[T] uses E` | Starts each function in `actions` as a task, waits for all to finish, and returns their results in the same order as `actions` |
+| `Task.allOk(actions)` | `function[T, X, effect E](actions: List[function() -> Result[T, X] uses E]) -> Result[List[T], X] uses E` | Returns `Result.Ok` with the values in the order of `actions` if all tasks return `Result.Ok`; otherwise returns the `Result.Error` of the earliest task in `actions` that returned `Result.Error` (below) |
+| `Task.race(actions)` | `function[T, effect E](actions: List[function() -> T uses E]) -> Option[T] uses Clock.Time, State, E` | `Option.Some` of the first task to finish, cancelling all others; `Option.None` if `actions` is empty |
+| `Task.withTimeout(milliseconds: milliseconds, action: action)` | `function[T, effect E](milliseconds: Integer, action: function() -> T uses E) -> Option[T] uses Clock.Time, State, E` | Starts `action` and returns `Option.Some` of its result if it finishes before `milliseconds` ms elapse, else `Option.None`; cancels the task if it does not finish by the deadline and discards its result if it finishes at or after the deadline. Values `<= 0` are treated as 0 |
 
-【方針】`Task.withTimeout` で、`action` のタスクが期限の前に終わったかは、処理系がタスクの終わりの後に時刻を読んだ時点で判定してよい。このため、期限の直前に終わったタスクも `Option.None` になりうる。
+[Provisional] In `Task.withTimeout`, whether `action` finished before the deadline may be judged when the language implementation reads the clock after the task finishes; hence a task finishing just before the deadline can still yield `Option.None`.
 
-【決定】`Task.allOk` の結果は、タスクを切り替える位置によらない。理由: `E` が空の `Task.allOk` の呼び出しは純粋であり、結果が切り替えの順序で変わると、純粋な関数は同じ引数なら同じ値を返すという保証（[エフェクト](01-07-effects.md)）と食い違う。`actions` の i 番目のタスクが `Result.Error` を返したら、i より後ろの、終わっていないタスクを取り消し、i より前のタスクの終わりを待つ。i より前のタスクがすべて `Result.Ok` を返したら、i 番目のタスクの `Result.Error` を返す。i より前のタスクが `Result.Error` を返したら、そのタスクについて同じ規則を繰り返す。起動したタスクのどれも実行時エラーで止まらず、エフェクト `E` が空のとき、結果の値は、各関数を `actions` の順に呼び、最初の `Result.Error` で打ち切ったときの値と一致する。起動したタスクが実行時エラーで止まるときは、切り替えの順序によって、`Result.Error` を返すか実行時エラーで止まるかが変わりうる。`Task.all` で複数のタスクが実行時エラーで止まりうるときも、どの実行時エラーで止まるかは切り替えの順序に依存しうる。
+[Decision] The result of `Task.allOk` does not depend on task-switching points. Rationale: A `Task.allOk` call with empty `E` is pure, and letting its result depend on switching order would violate the guarantee that pure functions return the same value for the same arguments ([Effects](01-07-effects.md)). When the `i`-th task in `actions` returns `Result.Error`, unfinished tasks after `i` are cancelled and tasks before `i` are awaited: if all tasks before `i` return `Result.Ok`, the `i`-th task's `Result.Error` is returned; if a task before `i` returns `Result.Error`, the same rule repeats for it. When no started task stops with a runtime error and `E` is empty, the result agrees with calling each function in `actions` in order and stopping at the first `Result.Error`. When a started task stops with a runtime error, switching order can affect whether `Result.Error` is returned or execution stops with a runtime error; likewise in `Task.all`, when multiple tasks can raise runtime errors, which error stops execution can depend on switching order.
 
-【方針】呼び出したタスクを止めて時間の経過を待つ関数は、`Benitoite.IO.Clock` のエフェクト `Clock.Time` の操作であり、`Task` には置かない。
+[Provisional] The function that suspends the calling task to wait for time to pass is an operation of `Clock.Time` in `Benitoite.IO.Clock`, not in `Task`:
 
-| 関数 | 型 | 値 |
+| Function | Type | Value |
 |---|---|---|
-| `Clock.sleep(milliseconds)` | `function(milliseconds: Integer) -> Unit uses Clock.Time` | 呼び出したタスクを、少なくとも `milliseconds` ミリ秒止める。その間、ほかのタスクを進める。`milliseconds` が 0 以下なら、止めずに戻る |
+| `Clock.sleep(milliseconds)` | `function(milliseconds: Integer) -> Unit uses Clock.Time` | Suspends the calling task for at least `milliseconds` ms while other tasks advance; returns immediately if `milliseconds <= 0` |
 
-### タスクの集まり
+### Task groups
 
-【方針】要求を受け付けるたびに処理を起動する場合のように、起動するタスクの数が前もって決まらないときは、タスクの集まり `TaskGroup` を使う。`TaskGroup` はリソースの型であり、`with` で束縛して使う（[リソース管理](01-10-resources.md)）。
+[Provisional] When the number of tasks to start is not known in advance (such as starting a task per incoming request), use a task group `TaskGroup`. `TaskGroup` is a resource type bound with `with` ([Resource management](01-10-resources.md)).
 
-【決定】`TaskGroup.open()` の呼び出しは、`with` の束縛の式（`with group = TaskGroup.open() do`）としてだけ書ける。それ以外の位置の呼び出しと、`TaskGroup.open` を関数の値として参照すること（引数に渡す、`bind` で束縛するなど）は、型検査の誤りとする。診断は、`with` で束縛する書き方を修正案として示す。理由: `with` の外で作れると、起動したタスクの終わりを誰も待たずに `main` を抜けられ、並行処理の構造化（前述の「タスク」）が崩れる。`with` で束縛した `TaskGroup` を、関数の引数に渡したり、ラムダに捕捉したりするのはよい。`Task[T]` は、起動したタスクを表す、組み込みの不透明型である（[型システム](01-06-type-system.md)）。
+[Decision] Calling `TaskGroup.open()` is allowed only as a binding expression of `with` (`with group = TaskGroup.open() do`). Calling it anywhere else or referencing `TaskGroup.open` as a function value (passing it as an argument, binding with `bind`, and so on) is a type error suggesting binding with `with`. Rationale: Creating one outside `with` would let `main` exit without awaiting started tasks, breaking structured concurrency ("Tasks" above). Passing a `with`-bound `TaskGroup` as a function argument or capturing it in a lambda is allowed. `Task[T]` is a built-in opaque type representing a started task ([Type system](01-06-type-system.md)).
 
-| 関数 | 型 | 値 |
+| Function | Type | Value |
 |---|---|---|
-| `TaskGroup.open()` | `function() -> TaskGroup uses State` | 空のタスクの集まり |
-| `TaskGroup.spawn(group: group, action: action)` | `function[T, effect E](group: TaskGroup, action: function() -> T uses E) -> Task[T] uses State, E` | `action` をタスクとして起動し、`group` に加える。起動したタスクの終わりを待たずに戻る |
-| `Task.await(task)` | `function[T](task: Task[T]) -> T uses State` | `task` が終わるのを待ち、その結果を返す。終わっていれば、すぐに結果を返す。`task` が取り消したタスクなら実行時エラー（後述の「取り消し」） |
+| `TaskGroup.open()` | `function() -> TaskGroup uses State` | An empty task group |
+| `TaskGroup.spawn(group: group, action: action)` | `function[T, effect E](group: TaskGroup, action: function() -> T uses E) -> Task[T] uses State, E` | Starts `action` as a task in `group` and returns without waiting for it to finish |
+| `Task.await(task)` | `function[T](task: Task[T]) -> T uses State` | Waits for `task` to finish and returns its result (immediately if already finished); runtime error if `task` was cancelled ("Cancellation" below) |
 
-【方針】`TaskGroup` の解放（`with` を抜けるとき）は、その集まりで起動したすべてのタスクが終わるのを待つ。タスクを取り消しはしない。`Task.await` で待たなかったタスクの結果は捨てる。解放した `TaskGroup` に `TaskGroup.spawn` でタスクを加えると、実行時エラー（解放したリソースの使用）とする。
+[Provisional] Releasing a `TaskGroup` (upon leaving `with`) waits for all tasks started in the group to finish without cancelling them, discarding results of tasks not awaited with `Task.await`. Adding a task with `TaskGroup.spawn` to a released `TaskGroup` is a runtime error (use of a released resource).
 
-【決定】プログラムが止まる途中（実行時エラー、資源の不足、`Process.exit`、中断の要求）の `TaskGroup` の解放は、その集まりで起動したタスクの終わりを待たない。それらのタスクも、同じ停止の手順で止まる（後述の「失敗と停止」）。理由: 解放が子のタスクの終わりを待つと、子のタスクが止まらない限りプログラムも止まらない。
+[Decision] When releasing a `TaskGroup` during program shutdown (runtime error, resource exhaustion, `Process.exit`, or interrupt request), release does not wait for tasks started in the group; those tasks also stop under the same shutdown procedure ("Failure and shutdown" below). Rationale: If release waited for child tasks, the program could not stop as long as a child task did not stop.
 
-タスクの中で、別の `TaskGroup` を開いたり、`Task.all` などを呼んだりしてよい。タスクの集まりは入れ子にできる。
+A task may open another `TaskGroup` or call `Task.all` and similar functions; task groups can be nested.
 
-### 取り消し
+### Cancellation
 
-【決定】外部の関数の実行中はほかのタスクへ切り替えず、`Task.withTimeout` の取り消しは効かない（[外部の関数](../03-interop/03-10-external-functions.md)）。中断の要求は実行中にも受け付ける。
+[Decision] While an external function is executing, task switching does not occur and `Task.withTimeout` cancellation does not take effect ([External functions](../03-interop/03-10-external-functions.md)); interrupt requests are still accepted during execution.
 
-【方針】`Task.allOk`・`Task.race`・`Task.withTimeout` は、終わっていないタスクを取り消す。取り消しは次のとおりである。
+[Provisional] `Task.allOk`, `Task.race`, and `Task.withTimeout` cancel unfinished tasks. Cancellation behaves as follows:
 
-- 取り消したタスクは、処理系が次にそのタスクを切り替えうる位置で止まる。外部に作用する操作の完了を待っているタスクは、待つのをやめて止まる。`Task.all` などで起動したタスクの終わりを待っているタスクを取り消すと、待っていたタスクも取り消す。
-- 止まる前に、そのタスクの中で開いている `with` のリソースを、内側のスコープから順に解放する。解放の失敗の扱いは[リソース管理](01-10-resources.md)の「解放の失敗」に従う。そのタスクが開いている `TaskGroup` で起動したタスクも、取り消す。
-- 取り消したタスクの結果はない。取り消したタスクの `return` と `try` は、呼び出し元に値を返さない。
-- 取り消したタスクが始めていた外部に作用する操作は、取り消した時点で終わっているとは限らない。取り消しは、その操作（ファイルの書き込み、コマンドの実行、HTTP の要求の送信など）が起きなかったことを保証しない。
+- A cancelled task stops at the next point where the language implementation can switch that task. A task waiting on an external operation stops waiting and terminates. Cancelling a task that is awaiting tasks started by `Task.all` or similar also cancels those awaited tasks.
+- Before stopping, all open `with` resources in the cancelled task are released from the innermost scope outward (release failures follow "Release failure" in [Resource management](01-10-resources.md)), and tasks started in any `TaskGroup` opened by that task are also cancelled.
+- A cancelled task produces no result; its `return` and `try` return no value to callers.
+- An external operation already begun by a cancelled task has not necessarily finished at cancellation; cancellation does not guarantee that the operation (writing a file, running a command, sending an HTTP request, and so on) did not occur.
 
-【決定】取り消したタスクを `Task.await` で待つと、待ったタスクの側で実行時エラー（取り消したタスクの結果の待ち。[評価意味論](01-08-evaluation.md)の「実行時エラーによる停止」）となる。待つ時点で既に取り消して終わっていた場合も、待っている間に取り消して終わった場合も同じである。この実行時エラーは、`TaskGroup.spawn` が返した `Task` の値を `Reference` などに入れて `with` の外へ持ち出した後に、その `TaskGroup` のタスクが取り消された場合に起きる（その `TaskGroup` を開いたタスクの取り消しや、後述の「タスクとハンドラ」の `resume` を呼ばずに終わった節による取り消し）。
+[Decision] Calling `Task.await` on a cancelled task is a runtime error (awaiting a cancelled task; "Stopping on runtime errors" in [Evaluation semantics](01-08-evaluation.md)) in the awaiting task, whether the task had already finished cancelled or became cancelled while being awaited. This occurs when a `Task` value returned by `TaskGroup.spawn` escapes its `with` (for example via a `Reference`) and that `TaskGroup`'s task is later cancelled (by cancelling the task that opened the `TaskGroup`, or by a non-resuming handler clause in "Tasks and handlers" below).
 
-`TaskGroup.spawn` で起動したタスクを、プログラムから取り消す関数は、初回リリース版にはない。
+The first release provides no function to cancel a task started with `TaskGroup.spawn` directly from user code.
 
-【決定】子タスク内の `try e or die` が既定の終了操作へ進むと、その子だけでなく実行全体を状態 1 で終える。ほかのタスクを取り消し、貸し出し中のリソースの返却を待ち、`with` の解放と出力の転送を行う。取消し前に始めた外部操作の効果は巻き戻さない。言語のハンドラが終了操作を処理した場合は、そのハンドラの規則に従う（[エラー処理](01-09-errors.md#失敗時に終了する処置)）。
+[Decision] When `try e or die` in a child task proceeds to the default exit operation, it terminates the entire execution (not just the child) with status 1: other tasks are cancelled, lent resources are awaited for return, `with` resources are released, and output is flushed. Effects of external operations started before cancellation are not rolled back. If a language handler handles the exit operation, that handler's rules apply ([Error handling](01-09-errors.md#termination-action-on-failure)).
 
-### タスクとハンドラ
+### Tasks and handlers
 
-【決定】`handle` の本体の中で起動したタスクは、そのハンドラを引き継ぐ。タスクの中で呼んだ操作は、タスクを起動した位置で有効だったハンドラが処理し、節はその操作を呼んだタスクの中で実行する。
+[Decision] A task started inside the body of a `handle` inherits that handler. Operations called in the task are handled by handlers active where the task was started, and clauses execute inside the task that called the operation.
 
-- `handle` は、本体の中で起動したタスク（外側で開いた `TaskGroup` に加えたものを含む）がすべて終わるまで終わらない。本体が途中の `return` や失敗を返す `try`（裸または `or return`）で `handle` を抜けるときも同じである。
-- `handle` を評価したタスク自身が呼んだ操作の節が `resume` を呼ばずに終わったときは、本体の中で起動した、終わっていないタスクを取り消す（前述の「取り消し」）。
+- A `handle` does not finish until all tasks started inside its body (including those added to an outer `TaskGroup`) have finished, even when the body exits `handle` via early `return` or error-returning `try` (bare or `or return`).
+- When a clause for an operation called by the task evaluating `handle` itself finishes without calling `resume`, unfinished tasks started inside the body are cancelled ("Cancellation" above).
 
-【決定】タスクの中で呼んだ操作を、そのタスクが引き継いだハンドラ（そのタスクの外で評価を始めた `handle`）が処理するときは、その操作の節は末尾で再開する節でなければならない。理由: 子のタスクの中で再開した続きを実行し終えて得られるのは子のタスクの結果であり、`handle` の式の値ではないので、`resume` の値を使う節や、`resume` を呼ばずに終わる節の意味が定まらない。
+[Decision] When an operation called inside a task is handled by an inherited handler (a `handle` whose evaluation started outside that task), that operation's clause must be a tail-resumptive clause. Rationale: Running a resumed continuation inside a child task yields the child task's result rather than the `handle` expression's value, leaving the meaning of clauses that inspect `resume`'s value or finish without calling `resume` undefined.
 
-- 末尾で再開する節とは、節の本体のどの終わり方も末尾位置の `resume(v)` であり、節の中（内側のラムダを除く）に `return` と失敗を返す `try`（裸または `or return`）がない節である。末尾で再開するかどうかは、節ごとに構文から決まる。
-- 末尾で再開する節は、操作を呼んだタスクの中で実行する。`resume(v)` に達したら、操作の呼び出しの結果を `v` とし、そのタスクの続きを実行する。節の値は使わない。
-- 操作の節が末尾で再開する節でなければ、節を実行せずに実行時エラー（引き継いだハンドラの節の誤り）とする。
+- A tail-resumptive clause is a clause where every exit of the clause body is a `resume(v)` in tail position and no `return` or error-returning `try` (bare or `or return`) appears in the clause (excluding inner lambdas). Tail-resumptiveness is determined syntactically per clause.
+- A tail-resumptive clause runs inside the task that called the operation. Reaching `resume(v)` supplies `v` as the operation's result and resumes that task; the clause's own value is unused.
+- If the clause is not tail-resumptive, it is not executed and a runtime error (inherited handler clause error) is raised.
 
 ```text
 handle
   Task.all([lambda() return File.readText("a.txt")])
 with
   case File.readText(path) ->
-    resume(Result.Ok("text"))       // よい: 末尾で再開する節
+    resume(Result.Ok("text"))       // valid: tail-resumptive clause
 end handle
 ```
 
-【決定】Failure.raise の節は非再開なので、親から引き継いだ失敗ハンドラを子が使うと、同じ引き継ぎの制限による実行時エラーとなる。子自身の内側で Failure.toResult を呼び、Result をタスクの結果として返す形は許す。toResult はタスクの停止や取消しを Result.Error へ変換しない。
+[Decision] Because `Failure.raise` clauses are non-resuming, a child using a failure handler inherited from its parent raises the same inherited-handler runtime error. Calling `Failure.toResult` inside the child itself and returning `Result` as the task's result is allowed; `toResult` does not convert task stops or cancellations into `Result.Error`.
 
-### 失敗と停止
+### Failure and shutdown
 
-【決定】どれかのタスクで実行時エラーが起きたら、プログラム全体を止める。止める手順は[評価意味論](01-08-evaluation.md)の「実行時エラーによる停止」に従う。このとき、すべてのタスクについて、そのタスクの中で開いている `with` のリソースを内側のスコープから順に解放する。タスクの間で解放する順序は定めない。`Process.Exit` のエフェクトの操作によってプロセスを終えるときも同じである（[エフェクト](01-07-effects.md)の「影響の大きい操作（初回リリース版）」）。
+[Decision] A runtime error in any task stops the entire program following "Stopping on runtime errors" in [Evaluation semantics](01-08-evaluation.md). All open `with` resources in every task are released from the innermost scope outward; release order across tasks is unspecified. The same applies when terminating the process via a `Process.Exit` effect operation ("High-impact operations (first release)" in [Effects](01-07-effects.md)).
 
-【決定】進められるタスクがなく、外部に作用する操作の完了（標準入力の読み取り、`Http.accept` の次の要求、`Clock.sleep` と `Task.withTimeout` の時間の経過など）を待つタスクもないときに、待つタスクがあれば、実行時エラー（タスクの待ち合いの行き詰まり）とする。ここで待つタスクとは、ほかのタスクの終わり（`Task.await`・`Task.all` などの呼び出し、`handle` の終わり、`TaskGroup` を束縛した `with` の終わり）か、ほかのタスクが評価している `Lazy` の評価の終わりを待つタスクである。この状態では、実行の外で何が起きても、どのタスクも進まない。`Task` の値を可変のセルに入れて、二つのタスクが互いを `Task.await` で待つ場合などに起きる。
+[Decision] When no task is runnable and no task is waiting on an external operation (reading stdin, the next `Http.accept` request, elapsed time in `Clock.sleep` or `Task.withTimeout`, and so on), if any task is waiting, it is a runtime error (task deadlock). Waiting tasks include tasks waiting for another task to finish (`Task.await`, `Task.all`, and similar calls, `handle` completion, or `with` completion on a `TaskGroup`) or waiting for another task's `Lazy` evaluation to finish. In this state nothing external can make any task progress — for example, when two tasks store `Task` handles in mutable cells and `Task.await` each other.
 
-- 止める手順は、ほかの実行時エラーと同じである。
-- 報告は、待つタスクごとに、何を待っているかと、その位置を示す。形式は[診断エンジン](../02-impl/02-10-diagnostics.md)で定める。
-- 外部に作用する操作の完了を待つタスクがあるあいだは、ほかのタスクが待ち合っていても、この実行時エラーにしない。
+- The shutdown procedure is the same as for other runtime errors.
+- The report lists each waiting task, what it is waiting for, and its source span; format is specified in [Diagnostics engine](../02-impl/02-10-diagnostics.md).
+- As long as at least one task is waiting on an external operation, deadlock is not raised even if other tasks are mutually waiting.
 
-タスクの中の失敗を呼び出し元で扱うときは、タスクの関数が `Result` を返すようにする。`Task.allOk` は、そのための関数である。
+To handle in-task failures at the call site, have task functions return `Result`; `Task.allOk` supports this pattern.
 
-### 例
+### Examples
 
-次の例は、HTTP の要求を受け付けるたびに、その処理をタスクとして起動する。`Http.listen`・`Http.accept`・`Http.requestOf`・`Http.respond` は、`Benitoite.Network.Http` の関数である（[ネットワークのモジュール](../03-interop/03-09-network.md)）。`respondTo` は、要求から応答を作る利用者の関数とする。ファイルに `import Benitoite.Unofficial.Network.Http` が要る。
+The following example starts a task per incoming HTTP request. `Http.listen`, `Http.accept`, `Http.requestOf`, and `Http.respond` are functions in `Benitoite.Network.Http` ([Network modules](../03-interop/03-09-network.md)). `respondTo` is a user function building a response from a request; the file requires `import Benitoite.Unofficial.Network.Http`.
 
 ```text
 function serve(listener: Http.Listener, group: TaskGroup) -> Result[Unit, NetworkError] uses Http.Listen, State
@@ -157,9 +157,9 @@ function main() -> Result[Unit, String] uses Http.Listen, State
 end function
 ```
 
-同じ振る舞いのサーバは、`Http.serve(host: "127.0.0.1", port: 8080, handler: lambda(request) return respondTo(request))` の一回の呼び出しでも書ける。`Http.accept` が次の要求を待つ間も、処理系は起動済みの要求の処理を進める。一つの要求の処理が長い計算を続けても、ほかの要求の処理と受け付けは止まらない。クライアントが接続を切っても、`with` を抜けるときの `Http.Exchange` の解放の失敗は実行時エラーにならないので、サーバは止まらない（[ネットワークのモジュール](../03-interop/03-09-network.md)）。
+A server with the same behavior can also be written as a single call `Http.serve(host: "127.0.0.1", port: 8080, handler: lambda(request) return respondTo(request))`. While `Http.accept` waits for the next request, the language implementation advances already-started requests, and a long computation in one request does not block other requests or acceptance. Because release failure of `Http.Exchange` on leaving `with` is not a runtime error when a client disconnects, the server does not stop ([Network modules](../03-interop/03-09-network.md)).
 
-次の例は、二つのコマンドを並行に実行し、両方の結果を待つ。`Process.run` と `Process.command` は、`Benitoite.IO.Process` の関数である（[IO のモジュール](../03-interop/03-07-io-modules.md)の「Process」）。この式のエフェクトは `Process.Run` であり、ファイルに `import Benitoite.Unofficial.IO.Process` が要る。
+The following example runs two commands concurrently and waits for both results. `Process.run` and `Process.command` are functions in `Benitoite.IO.Process` ("Process" in [IO modules](../03-interop/03-07-io-modules.md)). This expression has effect `Process.Run` and requires `import Benitoite.Unofficial.IO.Process`.
 
 ```text
 bind outputs <- Task.all([

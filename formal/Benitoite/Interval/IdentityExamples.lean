@@ -4,7 +4,7 @@ import Benitoite.Interval.BudgetTraversal
 # 本体と元の出現の識別の独立例
 
 根・捕捉境界・親の番号・元 AST への多対一の対応と、予算停止の接続を確認する。
-（設計書 01-12「区間解析の本体の識別と元の出現の対応」）。
+（設計書 01-12「Body identity and correspondence to original occurrences in interval analysis」）。
 -/
 namespace Benitoite.Interval
 open Benitoite.Surface Benitoite.Release

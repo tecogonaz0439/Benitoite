@@ -1,0 +1,6 @@
+// spec: 01-06 型の推論と型注釈
+function main() -> Unit
+    bind recursive <- lambda(f) return f(f) end lambda
+    bind _ <- recursive
+    return ()
+end function

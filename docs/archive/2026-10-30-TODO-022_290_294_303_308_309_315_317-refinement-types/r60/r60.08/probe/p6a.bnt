@@ -1,0 +1,18 @@
+@proofSteps(18446744073709551616)
+function f() -> Unit
+  ()
+end function
+
+@proofSteps(99999999999999999999999999999999999999999)
+function g() -> Unit
+  ()
+end function
+
+@proofSteps(18446744073709551615)
+function h() -> Unit
+  ()
+end function
+
+function main() -> Unit
+  ()
+end function

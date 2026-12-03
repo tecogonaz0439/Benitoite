@@ -1,5 +1,5 @@
 //! テスト用の IO の口。環境・時計・乱数に与えた値を返し、出力を書き込みごとに記録する
-//! （設計書 02-08「組み込みの関数の呼び出し」）。
+//! （設計書 02-08「Calling built-in functions」）。
 
 use std::collections::BTreeMap;
 use std::ffi::OsString;
@@ -63,6 +63,9 @@ impl IoServices for FixedIo {
         self.output.push((stream, text.as_bytes().to_vec()));
         Ok(None)
     }
+    fn path_env(&self) -> &crate::types::scope::expr::PathEnv {
+        &self.input.path_env
+    }
     fn arguments(&self) -> &[String] {
         &self.input.arguments
     }
@@ -125,6 +128,15 @@ mod tests {
     fn input() -> RunInput {
         let directory = std::env::current_dir().unwrap();
         RunInput {
+            path_env: crate::types::scope::expr::PathEnv::new(
+                crate::types::scope::Path::parse("/scripts").unwrap(),
+                crate::types::scope::Path::parse("/work").unwrap(),
+                Some(crate::types::scope::Path::parse("/home").unwrap()),
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
             arguments: vec!["arg".into()],
             working_directory: directory.clone(),
             script_directory: directory.join("scripts"),

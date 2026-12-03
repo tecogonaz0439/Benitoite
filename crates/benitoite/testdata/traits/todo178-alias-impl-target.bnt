@@ -1,5 +1,5 @@
-// spec: 01-06 型の別名（初回リリース版）
-// spec: 01-06 型クラス（初回リリース版）
+// spec: 01-06 Type aliases (first release)
+// spec: 01-06 Type classes (first release)
 type Bad = Option[Integer, Integer]
 trait Score[T]
   function score(x: T) -> Integer

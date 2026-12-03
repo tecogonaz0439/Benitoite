@@ -1,4 +1,4 @@
-//! 外部の関数の診断の型板に埋める語（設計書 02-10「文言の言語」）。
+//! 外部の関数の診断の型板に埋める語（設計書 02-10「Message language」）。
 
 pub(super) const ROOT: &str = "root directory";
 pub(super) const ROUTE_TYPED: &str = "typed";
@@ -178,3 +178,8 @@ pub(super) fn external_mismatch(
 pub(super) fn resource_drop(name: &str) -> String {
     format!("[resource-drop]{name}")
 }
+
+/// 型検査済みの外部の結果型と検査計画の不整合。
+pub const INVALID_RESULT_CHECK_PLAN: &str = "invalid external result refinement plan";
+pub const INVALID_RESULT_CHECK_ENV: &str = "invalid external result refinement environment";
+pub const MISSING_REFERENCE: &str = "external reference missing";

@@ -1,0 +1,9 @@
+function need(m: Map[String{v | 0 < String.byteLength(v)}, Integer]) -> Unit
+  ()
+end function
+function f(m: Map[String, Integer]) -> Unit
+  need(m: m)
+end function
+function main() -> Unit
+  ()
+end function

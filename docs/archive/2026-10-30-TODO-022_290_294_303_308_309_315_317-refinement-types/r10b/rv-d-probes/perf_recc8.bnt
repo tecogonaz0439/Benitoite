@@ -1,0 +1,17 @@
+record W
+  f0: Integer
+  f1: Integer{v | f0 < v}
+  f2: Integer{v | f1 < v}
+  f3: Integer{v | f2 < v}
+  f4: Integer{v | f3 < v}
+  f5: Integer{v | f4 < v}
+  f6: Integer{v | f5 < v}
+  f7: Integer{v | f6 < v}
+  f8: Integer{v | f7 < v}
+end record
+function f() -> W
+  return W(f0: 0, f1: 1, f2: 2, f3: 3, f4: 4, f5: 5, f6: 6, f7: 7, f8: 8)
+end function
+function main() -> Unit
+  ()
+end function

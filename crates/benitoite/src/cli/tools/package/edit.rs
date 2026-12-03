@@ -53,6 +53,7 @@ pub(super) fn range(source: &str, module: &Module) -> Range<usize> {
             crate::syntax::ast::HeaderItem::Language(decl) => decl.span.end.0,
             crate::syntax::ast::HeaderItem::Dependency(block)
             | crate::syntax::ast::HeaderItem::Package(block) => block.span.end.0,
+            crate::syntax::ast::HeaderItem::Limits(block) => block.span.end.0,
         })
         .and_then(|end| usize::try_from(end).ok())
         .unwrap_or(start);

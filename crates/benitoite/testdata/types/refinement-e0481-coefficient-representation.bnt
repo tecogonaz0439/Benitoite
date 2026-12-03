@@ -1,0 +1,12 @@
+// 係数が符号付き 128 ビットに収まらず判定が打ち切られた拒否。steps の上限とは
+// 別の符号で示し、関数の `@proofSteps` があっても上限を上げる修正案を付けない。
+function inherited(x: Integer, y: Integer{v | 1152921504606846977 * x + v <= 0 and v - 1152921504606846975 * x <= -1}) -> Integer{v | v = 0}
+  return y
+end function
+@proofSteps(50000)
+function limited(x: Integer, y: Integer{v | 1152921504606846977 * x + v <= 0 and v - 1152921504606846975 * x <= -1}) -> Integer{v | v = 0}
+  return y
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,1312 @@
+{
+  "candidate": "5beeec48237a76ea28af6f566c295c8745fdfbb5",
+  "tree": "bad2d429426c76af67f4235f1d95b2afaded61d4",
+  "host": "mpgz690edgew",
+  "gitStatus": "",
+  "status": [
+    "copy-inputs start 2026-12-01T22:52:42+09:00",
+    "copy-inputs 0 57",
+    "body-limits start 2026-12-01T22:53:39+09:00",
+    "body-limits 0 39",
+    "allocate start 2026-12-01T22:54:18+09:00",
+    "allocate 0 4",
+    "prep-manifest start 2026-12-01T22:54:22+09:00",
+    "prep-manifest 0 4",
+    "script-manifest start 2026-12-01T22:54:26+09:00",
+    "script-manifest 0 0",
+    "interval start 2026-12-01T22:54:26+09:00",
+    "interval 0 1",
+    "s10-capture start 2026-12-01T22:54:27+09:00",
+    "s10-capture 0 422",
+    "above-run start 2026-12-01T23:01:29+09:00",
+    "above-run 0 280",
+    "above-count start 2026-12-01T23:06:09+09:00",
+    "above-count 0 25",
+    "width-independent start 2026-12-01T23:06:34+09:00",
+    "width-independent 0 37",
+    "named-independent start 2026-12-01T23:07:11+09:00",
+    "named-independent 0 107",
+    "extensible-independent start 2026-12-01T23:08:58+09:00",
+    "extensible-independent 0 140",
+    "try-independent start 2026-12-01T23:11:18+09:00",
+    "try-independent 0 119",
+    "batch2-independent start 2026-12-01T23:13:17+09:00",
+    "batch2-independent 0 30",
+    "batch3-independent start 2026-12-01T23:13:47+09:00",
+    "batch3-independent 0 46",
+    "batch4-independent start 2026-12-01T23:14:33+09:00",
+    "batch4-independent 0 92",
+    "range-independent start 2026-12-01T23:16:05+09:00",
+    "range-independent 0 20",
+    "certificate-scan start 2026-12-01T23:16:25+09:00",
+    "certificate-scan 0 13",
+    "proof-recheck start 2026-12-01T23:16:38+09:00",
+    "proof-recheck 0 38",
+    "record-projection start 2026-12-01T23:17:16+09:00",
+    "record-projection 0 5",
+    "proof-rust-clippy start 2026-12-01T23:17:21+09:00",
+    "proof-rust-clippy 0 25",
+    "proof-rust-test start 2026-12-01T23:17:46+09:00",
+    "proof-rust-test 0 3",
+    "done",
+    "exit 0 2026-12-01T23:17:50+09:00"
+  ],
+  "stages": {
+    "copy-inputs": {
+      "started": "2026-12-01T22:52:42+09:00",
+      "exit": 0,
+      "wallSeconds": 57,
+      "log": {
+        "bytes": 302,
+        "sha256": "e9343d22d4596f5f9d3c292bba4134a28a38d225cb04fff724c35b2807c34a8a"
+      },
+      "summary": []
+    },
+    "body-limits": {
+      "started": "2026-12-01T22:53:39+09:00",
+      "exit": 0,
+      "wallSeconds": 39,
+      "log": {
+        "bytes": 164,
+        "sha256": "6292f5cc85a9fd36549cb5818bddf6cf95fbe2e85c2658ce9118369e245a9b38"
+      },
+      "summary": [],
+      "observer": {
+        "start": "2026-12-01T13:53:39.445976+00:00",
+        "end": "2026-12-01T13:54:18.117284+00:00",
+        "state": "finished",
+        "exit": 0,
+        "childExit": 0,
+        "wallSeconds": 38.671,
+        "peakRssBytes": 344121344,
+        "rawRssUnit": "KiB",
+        "scopePeakBytes": 785768448,
+        "scopeMemoryMaxBytes": 68719476736,
+        "scopeSwapMaxBytes": 0
+      }
+    },
+    "allocate": {
+      "started": "2026-12-01T22:54:18+09:00",
+      "exit": 0,
+      "wallSeconds": 4,
+      "log": {
+        "bytes": 158,
+        "sha256": "ab168bc76947407bafbfb9c074cb6b56e636e433fdfec7f580ca66fe9969f7e3"
+      },
+      "summary": [],
+      "observer": {
+        "start": "2026-12-01T13:54:18.162996+00:00",
+        "end": "2026-12-01T13:54:22.889939+00:00",
+        "state": "finished",
+        "exit": 0,
+        "childExit": 0,
+        "wallSeconds": 4.727,
+        "peakRssBytes": 128827392,
+        "rawRssUnit": "KiB",
+        "scopePeakBytes": 127238144,
+        "scopeMemoryMaxBytes": 68719476736,
+        "scopeSwapMaxBytes": 0
+      }
+    },
+    "prep-manifest": {
+      "started": "2026-12-01T22:54:22+09:00",
+      "exit": 0,
+      "wallSeconds": 4,
+      "log": {
+        "bytes": 168,
+        "sha256": "b2fa3c09c32850ad0c08642198ccf55a8571de401d2f4abceef50ed9ac0ace54"
+      },
+      "summary": [],
+      "observer": {
+        "start": "2026-12-01T13:54:22.917164+00:00",
+        "end": "2026-12-01T13:54:26.766671+00:00",
+        "state": "finished",
+        "exit": 0,
+        "childExit": 0,
+        "wallSeconds": 3.849,
+        "peakRssBytes": 31748096,
+        "rawRssUnit": "KiB",
+        "scopePeakBytes": 28966912,
+        "scopeMemoryMaxBytes": 68719476736,
+        "scopeSwapMaxBytes": 0
+      }
+    },
+    "script-manifest": {
+      "started": "2026-12-01T22:54:26+09:00",
+      "exit": 0,
+      "wallSeconds": 0,
+      "log": {
+        "bytes": 109,
+        "sha256": "cd69f4585bef9c5e829a0a36c5f4051008434a6db4dd655f9ab8e2944b9180f0"
+      },
+      "summary": []
+    },
+    "interval": {
+      "started": "2026-12-01T22:54:26+09:00",
+      "exit": 0,
+      "wallSeconds": 1,
+      "log": {
+        "bytes": 1323,
+        "sha256": "8cb8b90dd91376ec5009219588cf0a2be4c8774202cdd410fea537aeed375adb"
+      },
+      "summary": []
+    },
+    "s10-capture": {
+      "started": "2026-12-01T22:54:27+09:00",
+      "exit": 0,
+      "wallSeconds": 422,
+      "log": {
+        "bytes": 164,
+        "sha256": "92058163ff1e750ec031fc223dad8f420cdfd497caaea4994c2a7d14b1c20479"
+      },
+      "summary": [],
+      "observer": {
+        "start": "2026-12-01T13:54:28.339034+00:00",
+        "end": "2026-12-01T14:01:29.060848+00:00",
+        "state": "finished",
+        "exit": 0,
+        "childExit": 0,
+        "wallSeconds": 420.722,
+        "peakRssBytes": 4697149440,
+        "rawRssUnit": "KiB",
+        "scopePeakBytes": 4864598016,
+        "scopeMemoryMaxBytes": 68719476736,
+        "scopeSwapMaxBytes": 0
+      }
+    },
+    "above-run": {
+      "started": "2026-12-01T23:01:29+09:00",
+      "exit": 0,
+      "wallSeconds": 280,
+      "log": {
+        "bytes": 37629,
+        "sha256": "785a90a3dce0e1e4f03bdf2756a175e6b197c2d16859aa210c45fd919dd12442"
+      },
+      "summary": []
+    },
+    "above-count": {
+      "started": "2026-12-01T23:06:09+09:00",
+      "exit": 0,
+      "wallSeconds": 25,
+      "log": {
+        "bytes": 1095,
+        "sha256": "ad99b4696556c39ca599650185c84fd756005115cb8de7061839179d319c1052"
+      },
+      "summary": [
+        "見込みの鍵 [('golden', 'testdata/packages/json-wasm-same'), ('golden', 'testdata/packages/todo-handler'), ('golden', 'testdata/types/function-proof-steps-accepted.bnt'), ('golden', 'testdata/types/method-proof-steps-owned.bnt'), ('golden', 'testdata/types/method-proof-steps-project')]",
+        "超過した入力（照会数） {'golden:testdata/packages/json-wasm-same': 4, 'golden:testdata/packages/todo-handler': 24, 'golden:testdata/types/function-proof-steps-accepted.bnt': 8, 'golden:testdata/types/method-proof-steps-owned.bnt': 8, 'golden:testdata/types/method-proof-steps-project': 12}",
+        "見込みとの一致 True 見込みの外 [] 見込みで超過なし []"
+      ]
+    },
+    "width-independent": {
+      "started": "2026-12-01T23:06:34+09:00",
+      "exit": 0,
+      "wallSeconds": 37,
+      "log": {
+        "bytes": 197,
+        "sha256": "6206f11bd929dac4ffb8b003fcdd5a2381487539130fbd5a07d5852caa10c5d5"
+      },
+      "summary": [
+        "Ran 4 tests in 36.560s",
+        "OK"
+      ]
+    },
+    "named-independent": {
+      "started": "2026-12-01T23:07:11+09:00",
+      "exit": 0,
+      "wallSeconds": 107,
+      "log": {
+        "bytes": 209,
+        "sha256": "5ec13cad27aca99c5a8d4bd5b1a9082e3bef49613f20ffea43a391ec1cc2b9ba"
+      },
+      "summary": [
+        "Ran 14 tests in 106.205s",
+        "OK"
+      ]
+    },
+    "extensible-independent": {
+      "started": "2026-12-01T23:08:58+09:00",
+      "exit": 0,
+      "wallSeconds": 140,
+      "log": {
+        "bytes": 217,
+        "sha256": "04fc77801233a4a302f885aadec176083a040189152b5c24e2b58d689bf0d405"
+      },
+      "summary": [
+        "Ran 22 tests in 139.843s",
+        "OK"
+      ]
+    },
+    "try-independent": {
+      "started": "2026-12-01T23:11:18+09:00",
+      "exit": 0,
+      "wallSeconds": 119,
+      "log": {
+        "bytes": 203,
+        "sha256": "18232f3dec19f7baacf82175a01ae894fc78960e18e44974cc4132b5a9b31adf"
+      },
+      "summary": [
+        "Ran 9 tests in 119.394s",
+        "OK"
+      ]
+    },
+    "batch2-independent": {
+      "started": "2026-12-01T23:13:17+09:00",
+      "exit": 0,
+      "wallSeconds": 30,
+      "log": {
+        "bytes": 201,
+        "sha256": "c06d06216418db3ff3e4af6f5adbe38ecc9b33ec23a1368aa7fae984cb39d526"
+      },
+      "summary": [
+        "Ran 8 tests in 29.669s",
+        "OK"
+      ]
+    },
+    "batch3-independent": {
+      "started": "2026-12-01T23:13:47+09:00",
+      "exit": 0,
+      "wallSeconds": 46,
+      "log": {
+        "bytes": 199,
+        "sha256": "ed0d7e8b1fa4db0817742d90ac0d93e546e87bae640103b55d7e0b71df96b852"
+      },
+      "summary": [
+        "Ran 6 tests in 46.104s",
+        "OK"
+      ]
+    },
+    "batch4-independent": {
+      "started": "2026-12-01T23:14:33+09:00",
+      "exit": 0,
+      "wallSeconds": 92,
+      "log": {
+        "bytes": 209,
+        "sha256": "94e022a427a410bf4b1573d165124f01646c6071db02864e3495fc99b4455840"
+      },
+      "summary": [
+        "Ran 15 tests in 92.408s",
+        "OK"
+      ]
+    },
+    "range-independent": {
+      "started": "2026-12-01T23:16:05+09:00",
+      "exit": 0,
+      "wallSeconds": 20,
+      "log": {
+        "bytes": 1268,
+        "sha256": "926cad90a5bebbec7d5b820930b07ce54ff38d81ea7aaaadf67d321652eebe87"
+      },
+      "summary": [
+        "Ran 10 tests in 19.607s",
+        "OK"
+      ]
+    },
+    "certificate-scan": {
+      "started": "2026-12-01T23:16:25+09:00",
+      "exit": 0,
+      "wallSeconds": 13,
+      "log": {
+        "bytes": 3106,
+        "sha256": "08e64077297b9c893edd53bf83be91c9b253a655f6cb2e68b01d1cb5c3022272"
+      },
+      "summary": []
+    },
+    "proof-recheck": {
+      "started": "2026-12-01T23:16:38+09:00",
+      "exit": 0,
+      "wallSeconds": 38,
+      "log": {
+        "bytes": 8368,
+        "sha256": "fd4c7ed5489e52419921aeed8fce5a8119929321e588381de4b47d235e132f9b"
+      },
+      "summary": []
+    },
+    "record-projection": {
+      "started": "2026-12-01T23:17:16+09:00",
+      "exit": 0,
+      "wallSeconds": 5,
+      "log": {
+        "bytes": 1068,
+        "sha256": "98f58e21cc2eaea5b9ae214f25af6e87c60b5028994d3d2bdcfad9cb61fcc311"
+      },
+      "summary": []
+    },
+    "proof-rust-clippy": {
+      "started": "2026-12-01T23:17:21+09:00",
+      "exit": 0,
+      "wallSeconds": 25,
+      "log": {
+        "bytes": 289,
+        "sha256": "ad3d6454c147627408a2716a9e84c91fd6a6b51aefa7b17c679aadfa87f1e407"
+      },
+      "summary": []
+    },
+    "proof-rust-test": {
+      "started": "2026-12-01T23:17:46+09:00",
+      "exit": 0,
+      "wallSeconds": 3,
+      "log": {
+        "bytes": 2208,
+        "sha256": "699d11c46e4aaf2c5d1bace0348dc7a607b597192d9cff28ce5bf928497f4cc6"
+      },
+      "summary": [
+        "test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.82s"
+      ]
+    }
+  },
+  "raw": {
+    "prep/execution-plan.json": {
+      "bytes": 5420510,
+      "sha256": "cb8970d3ba8d21170cec4f79c57a77b49b3e2138d9c819a7fb8a63969d42e9a2"
+    },
+    "prep/expected-diff.json": {
+      "bytes": 208,
+      "sha256": "31b3f9bb4ce4faeb26f9134e64d09e08bc618699d158e5f7ff81a7bb14b6c5db"
+    },
+    "prep.tree.json": {
+      "bytes": 817939,
+      "sha256": "444f9c1e52c51341786a25a181105c490939086bbdf649377674965799f8797d"
+    },
+    "scripts.tree.json": {
+      "bytes": 3221,
+      "sha256": "9e379fcc949dfaef5cf0db963ffff389fddff47752e724f143771ac88a2ba585"
+    },
+    "parts.tsv": {
+      "bytes": 5815,
+      "sha256": "1b5c745b56a45de54d28edc983eab023917af12c0dc9f357fe86a7c626d65d50"
+    },
+    "allocations.json": {
+      "bytes": 14334,
+      "sha256": "99cb6364004e7cc8f6bf872321ec8f4bc4b475f44498c1511f13121ff9593868"
+    },
+    "body-limits.json": {
+      "bytes": 942755,
+      "sha256": "dc2ba894f3176b72dad1173e7f3fd72278ded438ecc895dad40fa01b25a7228d"
+    },
+    "s10-expected/capture.json": {
+      "bytes": 508,
+      "sha256": "d7c6dd0ddea046dd3fe1b10b2b3b6538fb14fc28a4386cffdbe1034fb7aae354"
+    },
+    "s10-expected/budget.json": {
+      "bytes": 1643,
+      "sha256": "96932fd318dd9dc297acbf10139e7f6511c0ac356699df8abafc7718ff9d7181"
+    },
+    "s10-expected/expected.jsonl": {
+      "bytes": 16426833,
+      "sha256": "736e52bd64238c095cce9d8e5e7d63e0648443a63a4ee258d6a3a1ba90ff2257"
+    },
+    "above-parts.txt": {
+      "bytes": 51,
+      "sha256": "47456161bd564ffc37558cac605b1d5f5ac24f5e5995cac6aed081558d2c9b61"
+    },
+    "status": {
+      "bytes": 1529,
+      "sha256": "9c6f21b7eca70c7e20f61740d0e2b85bfc1298f73daae79530bb05ecd4a68e96"
+    }
+  },
+  "preflightLauncher": {
+    "bytes": 5095,
+    "sha256": "d8aaee4b2e5acc7eee668450e252bdbb4c5ddccdb5657fcd5dcd3e909f22bd67"
+  },
+  "selectionScript": {
+    "bytes": 1352,
+    "sha256": "e74fa04c41a396fbe84e3cf9375a0ce295ac3ec816236881f464ad2c934a96e7"
+  },
+  "binaries": {
+    "release": {
+      "bytes": 46100648,
+      "sha256": "bfc3c6187f100fedbc02fdbac75b34d29310133f777a5dbfe7545a6d51207820"
+    },
+    "formalCli": {
+      "bytes": 658855880,
+      "sha256": "61ffbae72aae5903ec31f27448b879171bcbbec040e952e792af58509e07c614"
+    },
+    "responder": {
+      "bytes": 541458496,
+      "sha256": "14d566911aa24369edeeb2df927c6f2c49a2e7f3eb5c6caadb655d44a38e7058"
+    }
+  },
+  "bodyLimits": {
+    "goldenPending": 452,
+    "rustRejected": 499,
+    "compared": 40778,
+    "matched": 40778,
+    "notExportedAsBody": 12000,
+    "methodPending": 10000,
+    "superclassUnit": 10000
+  },
+  "s10": {
+    "groups": {
+      "golden": 951,
+      "random": 1000
+    },
+    "uniqueInputs": 1951,
+    "capture": {
+      "head": "5beeec48237a76ea28af6f566c295c8745fdfbb5",
+      "inventory": {
+        "path": "expected.jsonl",
+        "bytes": 16426833,
+        "sha256": "736e52bd64238c095cce9d8e5e7d63e0648443a63a4ee258d6a3a1ba90ff2257"
+      },
+      "pilot": false,
+      "budget": {
+        "path": "budget.json",
+        "bytes": 1643,
+        "sha256": "96932fd318dd9dc297acbf10139e7f6511c0ac356699df8abafc7718ff9d7181"
+      },
+      "tools": {
+        "s10.py": "b422e8d90e5d4d5eabf6f50351e790d99d5e0ab56badd27f3f44269499a5e93a",
+        "inventory.rs": "132212d604e084990b614cf40db50c3b4b0afb8828dca38bd169e4dd48f36a33"
+      }
+    }
+  },
+  "interval": [
+    "testdata/external/resource .createMany typed observed .createMany",
+    "testdata/external/resource .main typed observed .main",
+    "testdata/external/wit-docs-declarations .main typed observed .main",
+    "testdata/packages/json-wasm-same .compare typed observed .compare,.compare%body:59:0",
+    "testdata/packages/json-wasm-same .pointers typed observed .pointers,.pointers%body:14:0,.pointers%body:128:0",
+    "testdata/packages/wasm-regex-same WasmRegex.Pattern.compile typed observed WasmRegex.Pattern.compile",
+    "testdata/packages/wasm-regex-same WasmRegex.Pattern.isMatch typed observed WasmRegex.Pattern.isMatch",
+    "testdata/packages/wasm-regex-same WasmRegex.Pattern.find typed observed WasmRegex.Pattern.find",
+    "testdata/packages/wasm-regex-same WasmRegex.Pattern.findAll typed observed WasmRegex.Pattern.findAll",
+    "testdata/packages/wasm-regex-same WasmRegex.Pattern.replaceAll typed observed WasmRegex.Pattern.replaceAll",
+    "testdata/packages/wasm-regex-same WasmRegex.Pattern.count typed observed WasmRegex.Pattern.count",
+    "inputs=18 checkerSucceeded=17 excludedDefinitions=3",
+    "{'path': 'crates/benitoite/tests/desugar_export/interval.rs', 'commit': '5beeec48237a76ea28af6f566c295c8745fdfbb5', 'sha256': '33d92cf0f32df585c2305393b3ac36a4ec317b5e4256b8e1edcc712eea4efc45'}"
+  ],
+  "above": {
+    "plannedInputs": 81,
+    "parts": {
+      "surface-all-0015": {
+        "plannedInputs": 1,
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "counts": {
+          "accepted": 61,
+          "rejected": 0,
+          "matched": 61,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "partJson": {
+          "bytes": 120202,
+          "sha256": "af9f8f7ca54e329d2c7ed7dfffce026976d81e3f6c952c5038288784666ea5df"
+        }
+      },
+      "surface-all-0016": {
+        "plannedInputs": 40,
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "counts": {
+          "accepted": 87,
+          "rejected": 0,
+          "matched": 87,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 19,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "partJson": {
+          "bytes": 304293,
+          "sha256": "03ab29ef22eeb51fea3e8071b64183b9495fe5afdbf97d47d26ea6b276da3b46"
+        }
+      },
+      "surface-all-0024": {
+        "plannedInputs": 40,
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "counts": {
+          "accepted": 44,
+          "rejected": 0,
+          "matched": 44,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 29,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "partJson": {
+          "bytes": 210059,
+          "sha256": "82b3272291bb55643ea64c1e06930bedc89ed1d79063ccf9fb106243d83eb8b9"
+        }
+      }
+    },
+    "expected": [
+      [
+        "golden",
+        "testdata/packages/json-wasm-same"
+      ],
+      [
+        "golden",
+        "testdata/packages/todo-handler"
+      ],
+      [
+        "golden",
+        "testdata/types/function-proof-steps-accepted.bnt"
+      ],
+      [
+        "golden",
+        "testdata/types/method-proof-steps-owned.bnt"
+      ],
+      [
+        "golden",
+        "testdata/types/method-proof-steps-project"
+      ]
+    ],
+    "found": [
+      {
+        "group": "golden",
+        "input": "testdata/packages/json-wasm-same",
+        "queries": 4
+      },
+      {
+        "group": "golden",
+        "input": "testdata/packages/todo-handler",
+        "queries": 24
+      },
+      {
+        "group": "golden",
+        "input": "testdata/types/function-proof-steps-accepted.bnt",
+        "queries": 8
+      },
+      {
+        "group": "golden",
+        "input": "testdata/types/method-proof-steps-owned.bnt",
+        "queries": 8
+      },
+      {
+        "group": "golden",
+        "input": "testdata/types/method-proof-steps-project",
+        "queries": 12
+      }
+    ],
+    "matchesExpected": true
+  },
+  "publicRecord": {
+    "version": 1,
+    "sourceFingerprint": {
+      "bytes": 18664,
+      "sha256": "5937aefc699e20b045b314963daf365e4f7abc6ce2c973ed55b3898bd78e6a12"
+    },
+    "collectorFingerprint": {
+      "bytes": 5852,
+      "sha256": "091238f42e64ca725c397bfe850de8530d736c1693fe98359fe079eaf548a8b3"
+    },
+    "machineName": "logical",
+    "postPrepareStages": [
+      "interval",
+      "s10-capture",
+      "above-run",
+      "above-count",
+      "width-independent",
+      "named-independent",
+      "extensible-independent",
+      "try-independent",
+      "batch2-independent",
+      "batch3-independent",
+      "batch4-independent",
+      "range-independent",
+      "certificate-scan",
+      "proof-recheck",
+      "record-projection",
+      "proof-rust-clippy",
+      "proof-rust-test"
+    ],
+    "postPrepareStageCount": 17,
+    "selectedInputPopulation": 81,
+    "selectedPartPopulation": 3,
+    "selectedAboveInputs": 5,
+    "selectedAboveQueryOccurrences": 56,
+    "selectedTotalQueryCount": null,
+    "fullPopulationAboveSetConfirmed": false,
+    "s10AuditPerformed": false,
+    "finalSurfaceAndNamedComparisonPerformed": false,
+    "additionalLogFingerprintsMatched": 4,
+    "selectionScriptFingerprintMatched": true
+  },
+  "completedPrepareSource": {
+    "stage": {
+      "start": "2026-12-01T13:12:55.246427+00:00",
+      "end": "2026-12-01T13:31:08.580527+00:00",
+      "exit": 0,
+      "wallSeconds": 1093.334,
+      "scopePeakBytes": 17450885120,
+      "scopeMemoryMaxBytes": 68719476736,
+      "scopeSwapMaxBytes": 0
+    },
+    "commandCount": 12,
+    "commands": [
+      {
+        "stage": "coverage-export",
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallSeconds": 7.966
+      },
+      {
+        "stage": "standard-capture",
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallSeconds": 0.63
+      },
+      {
+        "stage": "resource-trace-export",
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallSeconds": 118.918
+      },
+      {
+        "stage": "resource-http-export",
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallSeconds": 0.119
+      },
+      {
+        "stage": "desugar-export",
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallSeconds": 125.063
+      },
+      {
+        "stage": "desugar-export-programs",
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallSeconds": 741.405
+      },
+      {
+        "stage": "interval-export-identity",
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallSeconds": 2.205
+      },
+      {
+        "stage": "interval-export-manifest",
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallSeconds": 5.842
+      },
+      {
+        "stage": "interval-export-range",
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallSeconds": 1.862
+      },
+      {
+        "stage": "interval-export-vm",
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallSeconds": 1.93
+      },
+      {
+        "stage": "budget-source",
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallSeconds": 0.032
+      },
+      {
+        "stage": "budget-rust-export",
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallSeconds": 30.442
+      }
+    ],
+    "prepared": {
+      "parts": 149,
+      "artifacts": 2907,
+      "draft": {
+        "bytes": 5012408,
+        "sha256": "1684bab3355465f51a4ef3773d73ae2b89e7f1aed678799ae628fd0890e8af74"
+      },
+      "plan": {
+        "bytes": 5420510,
+        "sha256": "cb8970d3ba8d21170cec4f79c57a77b49b3e2138d9c819a7fb8a63969d42e9a2"
+      },
+      "changes": 0,
+      "unexplained": 0
+    },
+    "writerFiles": {
+      "corpus": {
+        "bytes": 360413117,
+        "sha256": "2f53c7e7786e309eaf308b926010fe9ded42a1b908811fab2b6ef33a7e6ad33a"
+      },
+      "builtins": {
+        "bytes": 8833207,
+        "sha256": "4c9be801ba9a6ee747d5b992ab63ee43ccdf1dc8777038691f4b94cebd8cec83"
+      },
+      "stdlib": {
+        "bytes": 43317283,
+        "sha256": "6389935249f68a091e31c3f2204d567e9ba048bae0c5a248a981d237754b555a"
+      },
+      "coverage": {
+        "bytes": 11322951,
+        "sha256": "e34871cb71e5503e262804f6147c45fa0f4d055b1e992742a7623bd0021d8072"
+      }
+    }
+  },
+  "detailLogs": {
+    "certificate-scan": {
+      "log": {
+        "bytes": 3106,
+        "sha256": "08e64077297b9c893edd53bf83be91c9b253a655f6cb2e68b01d1cb5c3022272"
+      },
+      "labelledCommandCount": 18,
+      "exitHistogram": {
+        "0": 14,
+        "1": 4
+      },
+      "commands": [
+        {
+          "ordinal": 1,
+          "label": "multi",
+          "exit": 0,
+          "queryRowsReported": 36
+        },
+        {
+          "ordinal": 2,
+          "label": "return",
+          "exit": 0,
+          "queryRowsReported": 6
+        },
+        {
+          "ordinal": 3,
+          "label": "return-open",
+          "exit": 0,
+          "queryRowsReported": 6
+        },
+        {
+          "ordinal": 4,
+          "label": "record",
+          "exit": 0,
+          "queryRowsReported": 6
+        },
+        {
+          "ordinal": 5,
+          "label": "list",
+          "exit": 0,
+          "queryRowsReported": 6
+        },
+        {
+          "ordinal": 6,
+          "label": "spread",
+          "exit": 0,
+          "queryRowsReported": 6
+        },
+        {
+          "ordinal": 7,
+          "label": "auto",
+          "exit": 0,
+          "queryRowsReported": 0
+        },
+        {
+          "ordinal": 8,
+          "label": "formation",
+          "exit": 1,
+          "queryRowsReported": 0
+        },
+        {
+          "ordinal": 9,
+          "label": "return-proof",
+          "exit": 0
+        },
+        {
+          "ordinal": 10,
+          "label": "return-proof-open",
+          "exit": 0
+        },
+        {
+          "ordinal": 11,
+          "label": "return-wrong-index",
+          "exit": 1
+        },
+        {
+          "ordinal": 12,
+          "label": "return-wrong-path",
+          "exit": 1
+        },
+        {
+          "ordinal": 13,
+          "label": "return-wrong-index-open",
+          "exit": 1
+        },
+        {
+          "ordinal": 14,
+          "label": "saturation",
+          "exit": 0,
+          "queryRowsReported": 6
+        },
+        {
+          "ordinal": 15,
+          "label": "lean-default",
+          "exit": 0,
+          "queryRowsReported": 6
+        },
+        {
+          "ordinal": 16,
+          "label": "join-reverse",
+          "exit": 0,
+          "queryRowsReported": 0
+        },
+        {
+          "ordinal": 17,
+          "label": "join-reverse-negative",
+          "exit": 0,
+          "queryRowsReported": 6
+        },
+        {
+          "ordinal": 18,
+          "label": "join-pending",
+          "exit": 0,
+          "queryRowsReported": 18
+        }
+      ],
+      "countMeaning": "ラベル付きの実行ログ行の数。子プロセス総数、テスト総数、固有の照会数ではない。",
+      "invalidArgumentFormsRejected": 4,
+      "queryRowsReportedSum": 102
+    },
+    "proof-recheck": {
+      "log": {
+        "bytes": 8368,
+        "sha256": "fd4c7ed5489e52419921aeed8fce5a8119929321e588381de4b47d235e132f9b"
+      },
+      "labelledCommandCount": 51,
+      "exitHistogram": {
+        "0": 24,
+        "1": 24,
+        "2": 3
+      },
+      "commands": [
+        {
+          "ordinal": 1,
+          "label": "return-initial",
+          "exit": 0,
+          "exchangeStage": "collected"
+        },
+        {
+          "ordinal": 2,
+          "label": "handwritten",
+          "exit": 0,
+          "exchangeStage": "rechecked"
+        },
+        {
+          "ordinal": 3,
+          "label": "bad-path",
+          "exit": 1,
+          "exchangeStage": "failed"
+        },
+        {
+          "ordinal": 4,
+          "label": "bad-index",
+          "exit": 1,
+          "exchangeStage": "failed"
+        },
+        {
+          "ordinal": 5,
+          "label": "bad-premises",
+          "exit": 1,
+          "exchangeStage": "failed"
+        },
+        {
+          "ordinal": 6,
+          "label": "bad-sorts",
+          "exit": 1,
+          "exchangeStage": "failed"
+        },
+        {
+          "ordinal": 7,
+          "label": "bad-comparisonLimit",
+          "exit": 1,
+          "exchangeStage": "failed"
+        },
+        {
+          "ordinal": 8,
+          "label": "bad-dependsOn",
+          "exit": 1,
+          "exchangeStage": "failed"
+        },
+        {
+          "ordinal": 9,
+          "label": "extra-response",
+          "exit": 1,
+          "exchangeStage": "failed"
+        },
+        {
+          "ordinal": 10,
+          "label": "bad-ticket",
+          "exit": 1,
+          "exchangeStage": "failed"
+        },
+        {
+          "ordinal": 11,
+          "label": "missing-work",
+          "exit": 1,
+          "exchangeStage": "failed"
+        },
+        {
+          "ordinal": 12,
+          "label": "return-open-initial",
+          "exit": 0,
+          "exchangeStage": "collected"
+        },
+        {
+          "ordinal": 13,
+          "label": "budget-reservation",
+          "exit": 1,
+          "exchangeStage": "failed"
+        },
+        {
+          "ordinal": 14,
+          "label": "required-stop-0",
+          "exit": 1,
+          "exchangeStage": "failed"
+        },
+        {
+          "ordinal": 15,
+          "label": "required-stop-None",
+          "exit": 1,
+          "exchangeStage": "failed"
+        },
+        {
+          "ordinal": 16,
+          "label": "required-stop-71",
+          "exit": 1,
+          "exchangeStage": "failed"
+        },
+        {
+          "ordinal": 17,
+          "label": "required-stop-72",
+          "exit": 0,
+          "exchangeStage": "rechecked"
+        },
+        {
+          "ordinal": 18,
+          "label": "required-stop-73",
+          "exit": 0,
+          "exchangeStage": "rechecked"
+        },
+        {
+          "ordinal": 19,
+          "label": "required-stop-74",
+          "exit": 1,
+          "exchangeStage": "failed"
+        },
+        {
+          "ordinal": 20,
+          "label": "selected-stop",
+          "exit": 1,
+          "exchangeStage": "failed"
+        },
+        {
+          "ordinal": 21,
+          "label": "unaccepted-stops",
+          "exit": 1,
+          "exchangeStage": "failed"
+        },
+        {
+          "ordinal": 22,
+          "label": "optional-initial",
+          "exit": 0,
+          "exchangeStage": "collected"
+        },
+        {
+          "ordinal": 23,
+          "label": "optional-stops",
+          "exit": 0,
+          "exchangeStage": "rechecked"
+        },
+        {
+          "ordinal": 24,
+          "label": "optional-bad-proof",
+          "exit": 1,
+          "exchangeStage": "failed"
+        },
+        {
+          "ordinal": 25,
+          "label": "return-open-production-initial",
+          "exit": 0,
+          "exchangeStage": "collected"
+        },
+        {
+          "ordinal": 26,
+          "label": "above-production",
+          "exit": 0,
+          "exchangeStage": "rechecked"
+        },
+        {
+          "ordinal": 27,
+          "label": "sparse-initial",
+          "exit": 0,
+          "exchangeStage": "collected"
+        },
+        {
+          "ordinal": 28,
+          "label": "restored-slot",
+          "exit": 0,
+          "exchangeStage": "rechecked"
+        },
+        {
+          "ordinal": 29,
+          "label": "sparse-two-initial",
+          "exit": 0,
+          "exchangeStage": "collected"
+        },
+        {
+          "ordinal": 30,
+          "label": "restored-split",
+          "exit": 0,
+          "exchangeStage": "rechecked"
+        },
+        {
+          "ordinal": 31,
+          "label": "mixed-initial",
+          "exit": 0,
+          "exchangeStage": "collected"
+        },
+        {
+          "ordinal": 32,
+          "label": "mixed-recheck",
+          "exit": 0,
+          "exchangeStage": "rechecked"
+        },
+        {
+          "ordinal": 33,
+          "label": "join-pending-initial",
+          "exit": 0,
+          "exchangeStage": "collected"
+        },
+        {
+          "ordinal": 34,
+          "label": "join-round-1",
+          "exit": 0,
+          "exchangeStage": "collected"
+        },
+        {
+          "ordinal": 35,
+          "label": "join-round-2",
+          "exit": 1,
+          "exchangeStage": "failed"
+        },
+        {
+          "ordinal": 36,
+          "label": "record-initial",
+          "exit": 0,
+          "exchangeStage": "collected"
+        },
+        {
+          "ordinal": 37,
+          "label": "distinct-contexts-no-proof",
+          "exit": 1,
+          "exchangeStage": "failed"
+        },
+        {
+          "ordinal": 38,
+          "label": "changed-sort-recheck",
+          "exit": 2,
+          "exchangeStage": null
+        },
+        {
+          "ordinal": 39,
+          "label": "changed-sort-strict",
+          "exit": 2,
+          "exchangeStage": null
+        },
+        {
+          "ordinal": 40,
+          "label": "initial",
+          "exit": 0,
+          "exchangeStage": "collected"
+        },
+        {
+          "ordinal": 41,
+          "label": "recheck",
+          "exit": 0,
+          "exchangeStage": "rechecked"
+        },
+        {
+          "ordinal": 42,
+          "label": "strict",
+          "exit": 0,
+          "exchangeStage": null
+        },
+        {
+          "ordinal": 43,
+          "label": "initial",
+          "exit": 0,
+          "exchangeStage": "collected"
+        },
+        {
+          "ordinal": 44,
+          "label": "recheck",
+          "exit": 1,
+          "exchangeStage": "failed"
+        },
+        {
+          "ordinal": 45,
+          "label": "strict",
+          "exit": 1,
+          "exchangeStage": null
+        },
+        {
+          "ordinal": 46,
+          "label": "no-progress",
+          "exit": 1,
+          "exchangeStage": "failed"
+        },
+        {
+          "ordinal": 47,
+          "label": "bad-hash",
+          "exit": 2,
+          "exchangeStage": null
+        },
+        {
+          "ordinal": 48,
+          "label": "strict-same-table",
+          "exit": 0,
+          "exchangeStage": null
+        },
+        {
+          "ordinal": 49,
+          "label": "strict-missing-row",
+          "exit": 1,
+          "exchangeStage": null
+        },
+        {
+          "ordinal": 50,
+          "label": "strict-positive",
+          "exit": 0,
+          "exchangeStage": null
+        },
+        {
+          "ordinal": 51,
+          "label": "strict-negative",
+          "exit": 1,
+          "exchangeStage": null
+        }
+      ],
+      "countMeaning": "ラベル付きの実行ログ行の数。子プロセス総数、テスト総数、固有の照会数ではない。"
+    },
+    "record-projection": {
+      "log": {
+        "bytes": 1068,
+        "sha256": "98f58e21cc2eaea5b9ae214f25af6e87c60b5028994d3d2bdcfad9cb61fcc311"
+      },
+      "labelledCommandCount": 7,
+      "exitHistogram": {
+        "0": 5,
+        "1": 2
+      },
+      "commands": [
+        {
+          "ordinal": 1,
+          "label": "record-initial",
+          "exit": 0,
+          "exchangeStage": "collected"
+        },
+        {
+          "ordinal": 2,
+          "label": "record-rust-recheck",
+          "exit": 0,
+          "exchangeStage": "rechecked"
+        },
+        {
+          "ordinal": 3,
+          "label": "record-recheck",
+          "exit": 0,
+          "exchangeStage": "rechecked"
+        },
+        {
+          "ordinal": 4,
+          "label": "record-strict",
+          "exit": 0,
+          "exchangeStage": null
+        },
+        {
+          "ordinal": 5,
+          "label": "missing-field-initial",
+          "exit": 0,
+          "exchangeStage": "collected"
+        },
+        {
+          "ordinal": 6,
+          "label": "missing-field-recheck",
+          "exit": 1,
+          "exchangeStage": "failed"
+        },
+        {
+          "ordinal": 7,
+          "label": "missing-field-strict",
+          "exit": 1,
+          "exchangeStage": null
+        }
+      ],
+      "countMeaning": "ラベル付きの実行ログ行の数。子プロセス総数、テスト総数、固有の照会数ではない。",
+      "rustResponderCertificatesReported": 7
+    },
+    "above-count": {
+      "log": {
+        "bytes": 1095,
+        "sha256": "ad99b4696556c39ca599650185c84fd756005115cb8de7061839179d319c1052"
+      },
+      "selectedPartCount": 3,
+      "selectedInputCount": 81,
+      "reportedAboveInputCount": 5,
+      "reportedAboveQueryOccurrences": 56,
+      "selectedTotalQueryCount": null
+    }
+  }
+}

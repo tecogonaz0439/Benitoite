@@ -1,5 +1,5 @@
-// spec: 01-06 型の推論と型注釈
-// 06-04「テストの実行」: 検査の誤りのあるファイルのテストは実行せず、ほかのファイルのテストは実行する。
+// spec: 01-06 Type inference and type annotations
+// 06-04「Test execution」: 検査の誤りのあるファイルのテストは実行せず、ほかのファイルのテストは実行する。
 
 @test
 function bad() -> Unit

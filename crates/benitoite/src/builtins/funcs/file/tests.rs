@@ -71,7 +71,7 @@ fn read_line_limit_counts_content_without_line_ending() {
 }
 
 // 関門: 作業用の仕事が相対パスで書き、完了が成功・OS の失敗を Result にする契約。
-// 組み込みの関数は関数ごとの単体テストで確かめる（設計書 07-03「差分テスト」）。
+// 組み込みの関数は関数ごとの単体テストで確かめる（設計書 07-03「Differential testing」）。
 #[test]
 fn write_and_append_round_trip_and_classify_os_errors() {
     let dir = TempDir::new();

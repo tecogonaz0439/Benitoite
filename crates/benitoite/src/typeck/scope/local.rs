@@ -1,16 +1,19 @@
-//! Scope の成功値の局所解析（設計書 02-05「Scope の必須判定の入力」）。
+//! Scope の成功値の局所解析（設計書 02-05「Inputs for mandatory Scope checking」）。
 //! 型・警告・区間の状態を読まない。
 
 use super::lower::{Argument, Instruction};
 use super::*;
-use crate::types::scope::{Kind, PathPattern, Range};
+use crate::types::builtin::RangeIndex;
+use crate::types::scope::{Kind, PathPattern, Range, expr::RangeExpr};
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
 /// 検査で読めた条件。未知と既知の Top を混同しない。
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ScopeBound {
-    Known(Range),
+    Known(RangeExpr),
+    /// At とその明示拡大が型の制約を解いて選んだ添字。未確定を未知の由来にしない。
+    Selected(NodeId),
     Unknown,
 }
 
@@ -126,7 +129,7 @@ pub struct ScopeLimits {
 }
 
 /// 通常ソースの測定から採用した Scope 専用の上限。
-/// Range の警告解析とは、値も状態も共有しない（設計書 02-05「Scope の必須判定の入力」）。
+/// Range の警告解析とは、値も状態も共有しない（設計書 02-05「Inputs for mandatory Scope checking」）。
 pub const DEFAULT_SCOPE_LIMITS: ScopeLimits = ScopeLimits {
     body: ScopeCap {
         operations: 16_384,
@@ -150,19 +153,75 @@ pub struct ScopeMetrics {
     pub stops: Vec<(u64, ScopeInputStop)>,
 }
 
+impl ScopeMetrics {
+    /// 二つの解析の計量を、欄ごとの最大値と、先行順の順に並べた停止にまとめる。
+    fn combined(legacy: &Self, at: &Self) -> Self {
+        let mut stops: Vec<_> = legacy.stops.iter().chain(&at.stops).copied().collect();
+        stops.sort_by_key(|(position, _)| *position);
+        Self {
+            body_operations: legacy.body_operations.max(at.body_operations),
+            whole_operations: legacy.whole_operations.max(at.whole_operations),
+            max_body_items: legacy.max_body_items.max(at.max_body_items),
+            max_whole_items: legacy.max_whole_items.max(at.max_whole_items),
+            stops,
+        }
+    }
+}
+
+/// 必須の判定の局所解析の二つの解析。旧の由来の解析と At の成功値の解析は、
+/// それぞれ同じ `ScopeLimits` の予算を持つ（設計書 02-05「Inputs for mandatory Scope checking」）。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ScopeRunKind {
+    /// 旧の検査とその射影・拡大の由来の解析（Lean の `ScopeLower`）。
+    Legacy,
+    /// At の成功値の解析（Lean の `AtScopeLower`）。
+    At,
+}
+
+/// 一つの解析の最後の Run の状態と計量。
+#[derive(Clone, Debug, Default)]
+pub struct ScopeRunSummary {
+    pub metrics: ScopeMetrics,
+    /// 最後の Run の予算の停止。内側だけで超過して外側が回復した場合と、入力の停止は含めない。
+    pub stopped: Option<ScopeInputStop>,
+    /// 最後の Run の全体の操作数。
+    pub whole_operations: u64,
+}
+
 /// 本体の解析結果。型制約への接続と範囲の列の選択は含まない。
 #[derive(Debug)]
 pub struct ScopeAnalysis {
+    /// 二つの解析の計量を欄ごとの最大値でまとめたもの。
     pub metrics: ScopeMetrics,
     pub input: ScopeNumberedInput,
     pub records: Vec<ScopeRecord>,
     pub calls: Vec<ScopeCallFacts>,
-    /// 最後の Run の停止。内側だけで超過して外側が回復した場合は含めない。
+    /// 入力の停止、旧の解析の最後の Run の停止、At の解析の最後の Run の停止の順に、最初のもの。
+    /// どちらかの解析の最後の Run が予算を超えていれば、予算の停止になる。
     pub stopped: Option<ScopeInputStop>,
+    /// 旧の由来の解析の最後の Run。
+    pub legacy: ScopeRunSummary,
+    /// At の成功値の解析の最後の Run。
+    pub at: ScopeRunSummary,
+    pub(super) selected_indices: BTreeMap<NodeId, RangeIndex>,
     pub(super) fact_indices: BTreeMap<u64, Vec<usize>>,
 }
 
 impl ScopeAnalysis {
+    /// 最後の Run が予算を超えた解析と、その停止。旧の解析を先に並べる。
+    pub fn budget_stops(&self) -> Vec<(ScopeRunKind, ScopeInputStop)> {
+        [
+            (ScopeRunKind::Legacy, self.legacy.stopped),
+            (ScopeRunKind::At, self.at.stopped),
+        ]
+        .into_iter()
+        .filter_map(|(kind, stop)| match stop {
+            Some(stop @ ScopeInputStop::BudgetExceeded { .. }) => Some((kind, stop)),
+            _ => None,
+        })
+        .collect()
+    }
+
     /// 補間の型が確定した後に番号ラベルだけを更新する。事実・操作費用・停止は作り直さない。
     /// 対応は元の文・呼び出しの NodeId から取り、仮の番号を最終の照合へ残さない。
     pub fn renumber(&mut self, input: ScopeNumberedInput) -> Result<(), ScopeInputStop> {
@@ -239,7 +298,13 @@ impl ScopeAnalysis {
                 }
             }
         }
-        for (position, _) in &mut self.metrics.stops {
+        for (position, _) in self
+            .metrics
+            .stops
+            .iter_mut()
+            .chain(&mut self.legacy.metrics.stops)
+            .chain(&mut self.at.metrics.stops)
+        {
             if let Some(final_position) = positions.get(position) {
                 *position = *final_position;
             }
@@ -270,18 +335,41 @@ struct Run {
     stopped: Option<ScopeInputStop>,
 }
 
+/// 一つの解析が命令列を一度辿った結果。
+struct Pass<'a> {
+    run: Run,
+    /// 予算以外の入力の停止。二つの解析は同じ位置で止まる。
+    input_stop: Option<ScopeInputStop>,
+    /// 旧の解析だけが文の始まりの状態を記録する。
+    snapshots: Vec<(u64, Snapshot)>,
+    /// At の解析だけが射影・拡大の使用地点の状態を記録する。
+    at_reads: BTreeMap<NodeId, Vec<(Snapshot, Option<&'a Argument>)>>,
+    metrics: ScopeMetrics,
+}
+
+impl Pass<'_> {
+    fn summary(&self) -> ScopeRunSummary {
+        ScopeRunSummary {
+            metrics: self.metrics.clone(),
+            stopped: self.run.stopped,
+            whole_operations: self.run.budget.whole,
+        }
+    }
+}
+
 struct Analysis<'a> {
     structure: &'a super::input::Structure,
     program: &'a super::lower::Program,
     input: &'a ScopeNumberedInput,
     calls_by_node: BTreeMap<NodeId, &'a ScopeCall>,
+    statements: BTreeMap<NodeId, u64>,
     slots: Vec<Slot>,
     epoch: u64,
     metrics: ScopeMetrics,
     position: u64,
 }
 
-impl Analysis<'_> {
+impl<'a> Analysis<'a> {
     fn key(&self, preorder: u64) -> ScopeKey {
         ScopeKey {
             definition: self.input.body_key.definition.clone(),
@@ -376,7 +464,71 @@ impl Analysis<'_> {
             .collect()
     }
 
-    fn transfer(&self, call: &ScopeCall, arguments: &[ScopeArgument]) -> Option<ScopeFact> {
+    fn at_arguments(
+        &self,
+        state: &Snapshot,
+        call: &ScopeCall,
+        pipe: Option<&Argument>,
+    ) -> Option<Vec<ScopeArgument>> {
+        // パイプの左辺も、直接の引数と同じ局所の成功値である場合だけ読む。
+        // 通常の arguments は旧 API の factFree を保ち、パイプから由来を作らない。
+        let arguments = if matches!(
+            call.contract_to_source.as_slice(),
+            [ScopeArgumentSource::PipeLeft(_)]
+        ) {
+            vec![self.argument(state, pipe?)]
+        } else {
+            self.arguments(state, call)
+        };
+        matches!(arguments.as_slice(), [ScopeArgument::Local {
+            id, fact: Some(ScopeFact::Checked { origin, success_id }),
+        }] if id == success_id && matches!(origin.bound, ScopeBound::Selected(_)))
+        .then_some(arguments)
+    }
+
+    /// At の成功値の解析の転送（Lean の `AtScopeLower.transfer`）。直接の At の Result と、
+    /// At の同じ成功値の明示拡大だけが事実を作る。
+    fn at_transfer(
+        &self,
+        call: &ScopeCall,
+        arguments: &[ScopeArgument],
+        next_id: u64,
+    ) -> Option<ScopeFact> {
+        match call.declaration {
+            ScopeDeclaration::WidenPath => match arguments {
+                [
+                    ScopeArgument::Local {
+                        id,
+                        fact: Some(ScopeFact::Checked { origin, success_id }),
+                    },
+                ] if id == success_id && matches!(origin.bound, ScopeBound::Selected(_)) => {
+                    Some(ScopeFact::Checked {
+                        origin: ScopeValueOrigin {
+                            key: self.key(call.preorder),
+                            kind: Kind::Path,
+                            bound: ScopeBound::Selected(call.node),
+                        },
+                        success_id: next_id,
+                    })
+                }
+                _ => None,
+            },
+            ScopeDeclaration::CheckPathAt => Some(ScopeFact::Result(ScopeValueOrigin {
+                key: self.key(call.preorder),
+                kind: Kind::Path,
+                bound: ScopeBound::Selected(call.node),
+            })),
+            ScopeDeclaration::CheckPath
+            | ScopeDeclaration::CheckRequest
+            | ScopeDeclaration::PathValue
+            | ScopeDeclaration::RequestValue
+            | ScopeDeclaration::WidenRequest => None,
+        }
+    }
+
+    /// 旧の由来の解析の転送（Lean の `ScopeState.absApply`）。旧の表は At の規則を持たないので、
+    /// At とその拡大は事実を作らない。旧検査は絶対形の条件だけを保持する。
+    fn legacy_transfer(&self, call: &ScopeCall, arguments: &[ScopeArgument]) -> Option<ScopeFact> {
         let (kind, bound) = match call.declaration {
             ScopeDeclaration::CheckPath => (
                 Kind::Path,
@@ -399,7 +551,8 @@ impl Analysis<'_> {
                     _ => None,
                 },
             ),
-            ScopeDeclaration::PathValue
+            ScopeDeclaration::CheckPathAt
+            | ScopeDeclaration::PathValue
             | ScopeDeclaration::RequestValue
             | ScopeDeclaration::WidenPath
             | ScopeDeclaration::WidenRequest => return None,
@@ -407,7 +560,9 @@ impl Analysis<'_> {
         Some(ScopeFact::Result(ScopeValueOrigin {
             key: self.key(call.preorder),
             kind,
-            bound: bound.map_or(ScopeBound::Unknown, ScopeBound::Known),
+            bound: bound.map_or(ScopeBound::Unknown, |range| {
+                ScopeBound::Known(RangeExpr::Absolute(range))
+            }),
         }))
     }
 
@@ -469,70 +624,248 @@ impl Analysis<'_> {
         }
     }
 
-    fn step(&mut self, run: &mut Run, instruction: &Instruction, limits: ScopeLimits) {
-        // Run.step の stopped 分岐は blindStep だけを行い、引数・転送・費用を再計算しない。
-        if run.stopped.is_some() {
-            let binding = match instruction {
-                Instruction::Bind { binding, .. } | Instruction::Ok { binding, .. } => *binding,
-                Instruction::Record(_)
-                | Instruction::Stop(_)
-                | Instruction::Save
-                | Instruction::Restore
-                | Instruction::Enter(_)
-                | Instruction::Leave => return,
-            };
-            self.extend(&mut run.state, binding, None);
-            return;
-        }
-        let (binding, fact, cost) = match instruction {
-            Instruction::Bind {
-                binding,
-                rhs,
-                alias,
-                call,
-            } => {
+    /// 呼び出しの同定と引数の読み取りの操作数。
+    fn call_cost(&self, st: &Snapshot, args: &[Argument]) -> u64 {
+        args.iter()
+            .fold(1_u64, |n, a| n.saturating_add(self.arg_cost(st, a)))
+    }
+
+    /// 一段の転送と費用。旧の解析は `ScopeState.stepCost`、At の解析は
+    /// `AtScopeLower.actionCost` に合わせる（設計書 02-05「Inputs for mandatory Scope checking」）。
+    fn transfer_and_cost(
+        &self,
+        kind: ScopeRunKind,
+        st: &Snapshot,
+        instruction: &Instruction,
+    ) -> Option<(Option<BindingId>, Option<ScopeFact>, u64)> {
+        Some(match (kind, instruction) {
+            // 呼び出しは同定に1、引数ごとの読み取り、事実を書けば1。別名は1、ほかは0。
+            (
+                ScopeRunKind::Legacy,
+                Instruction::Bind {
+                    binding,
+                    rhs,
+                    alias,
+                    call,
+                    ..
+                },
+            ) => {
                 let fact = call
                     .as_ref()
                     .and_then(|_| rhs.and_then(|node| self.calls_by_node.get(&node).copied()))
-                    .and_then(|c| self.transfer(c, &self.arguments(&run.state, c)));
+                    .and_then(|c| self.legacy_transfer(c, &self.arguments(st, c)));
                 let cost = call.as_ref().map_or(u64::from(*alias), |args| {
-                    args.iter()
-                        .fold(1_u64, |n, a| n.saturating_add(self.arg_cost(&run.state, a)))
+                    self.call_cost(st, args)
                         .saturating_add(u64::from(fact.is_some()))
                 });
                 (*binding, fact, cost)
             }
-            Instruction::Ok { binding, scrutinee } => {
-                let origin = self
-                    .local(&run.state, *scrutinee)
-                    .and_then(|(_, f)| match f {
-                        Some(ScopeFact::Result(o)) => Some(o.clone()),
-                        _ => None,
-                    });
+            // bindAction: 直接の At は検査（2 + 引数）、At の同じ成功値の拡大は 2 + 読み取り。
+            // それ以外の束縛は unknown であり、費用を課さない。
+            (
+                ScopeRunKind::At,
+                Instruction::Bind {
+                    binding, rhs, call, ..
+                },
+            ) => {
+                let fact = call
+                    .as_ref()
+                    .and_then(|_| rhs.and_then(|node| self.calls_by_node.get(&node).copied()))
+                    .and_then(|c| self.at_transfer(c, &self.arguments(st, c), st.next_id));
+                let cost = match (call, &fact) {
+                    (Some(args), Some(_)) => self.call_cost(st, args).saturating_add(1),
+                    _ => 0,
+                };
+                (*binding, fact, cost)
+            }
+            // Ok の腕は Result の読み取りに1、由来を写せば1。
+            (
+                ScopeRunKind::Legacy,
+                Instruction::Ok {
+                    binding, scrutinee, ..
+                },
+            ) => {
+                let origin = self.local(st, *scrutinee).and_then(|(_, f)| match f {
+                    Some(ScopeFact::Result(o)) => Some(o.clone()),
+                    _ => None,
+                });
                 let cost = 1_u64.saturating_add(u64::from(origin.is_some()));
                 (
                     *binding,
                     origin.map(|origin| ScopeFact::Checked {
                         origin,
-                        success_id: run.state.next_id,
+                        success_id: st.next_id,
                     }),
                     cost,
                 )
             }
-            Instruction::Record(_)
-            | Instruction::Stop(_)
-            | Instruction::Save
-            | Instruction::Restore
-            | Instruction::Enter(_)
-            | Instruction::Leave => return,
+            // At の Ok の腕は、At の Result の由来を写すときだけ2。
+            (
+                ScopeRunKind::At,
+                Instruction::Ok {
+                    binding, scrutinee, ..
+                },
+            ) => {
+                let origin = self.local(st, *scrutinee).and_then(|(_, f)| match f {
+                    Some(ScopeFact::Result(o)) if matches!(o.bound, ScopeBound::Selected(_)) => {
+                        Some(o.clone())
+                    }
+                    _ => None,
+                });
+                let cost = if origin.is_some() { 2 } else { 0 };
+                (
+                    *binding,
+                    origin.map(|origin| ScopeFact::Checked {
+                        origin,
+                        success_id: st.next_id,
+                    }),
+                    cost,
+                )
+            }
+            (
+                _,
+                Instruction::Record(_)
+                | Instruction::ReadAt { .. }
+                | Instruction::Stop(_)
+                | Instruction::Save { .. }
+                | Instruction::Restore { .. }
+                | Instruction::Enter { .. }
+                | Instruction::Leave { .. },
+            ) => return None,
+        })
+    }
+
+    fn step(
+        &mut self,
+        kind: ScopeRunKind,
+        run: &mut Run,
+        instruction: &Instruction,
+        limits: ScopeLimits,
+    ) {
+        // Run.step の stopped 分岐は blindStep だけを行い、引数・転送・費用を再計算しない。
+        if run.stopped.is_some() {
+            if let Instruction::Bind { binding, .. } | Instruction::Ok { binding, .. } = instruction
+            {
+                self.extend(&mut run.state, *binding, None);
+            }
+            return;
+        }
+        let Some((binding, fact, cost)) = self.transfer_and_cost(kind, &run.state, instruction)
+        else {
+            return;
         };
         let held = run.state.held.saturating_add(u64::from(fact.is_some()));
-        let fact = if run.stopped.is_none() && self.admit(run, limits, cost, held) {
+        let fact = if self.admit(run, limits, cost, held) {
             fact
         } else {
             None
         };
         self.extend(&mut run.state, binding, fact);
+    }
+
+    /// 一つの解析で命令列を辿る。旧の解析は At だけの命令を飛ばす。
+    /// 入力の停止の位置は二つの解析で同じにする。
+    fn pass(&mut self, kind: ScopeRunKind, entry: &Snapshot, limits: ScopeLimits) -> Pass<'a> {
+        let program: &'a super::lower::Program = self.program;
+        self.metrics = ScopeMetrics::default();
+        self.position = 0;
+        let mut run = Run {
+            state: entry.clone(),
+            ..Run::default()
+        };
+        let mut input_stop = None;
+        let mut saved = Vec::new();
+        let mut snapshots = Vec::new();
+        let mut at_reads: BTreeMap<NodeId, Vec<(Snapshot, Option<&'a Argument>)>> = BTreeMap::new();
+        for instruction in &program.code {
+            if kind == ScopeRunKind::Legacy && instruction.at_only() {
+                continue;
+            }
+            match instruction {
+                Instruction::Stop(reason) => {
+                    input_stop = Some(*reason);
+                    break;
+                }
+                Instruction::Record(node) => {
+                    if let Some(preorder) = self.statements.get(node).copied() {
+                        self.position = preorder;
+                        if kind == ScopeRunKind::Legacy {
+                            snapshots.push((preorder, run.state.clone()));
+                        }
+                    } else {
+                        input_stop = Some(ScopeInputStop::MissingInput(*node));
+                        break;
+                    }
+                }
+                Instruction::ReadAt { node, pipe } => {
+                    if !self.calls_by_node.contains_key(node) {
+                        input_stop = Some(ScopeInputStop::MissingInput(*node));
+                        break;
+                    }
+                    if kind == ScopeRunKind::At {
+                        at_reads
+                            .entry(*node)
+                            .or_default()
+                            .push((run.state.clone(), pipe.as_ref()));
+                    }
+                }
+                Instruction::Save { .. } => saved.push(run.clone()),
+                Instruction::Enter { bindings, .. } => {
+                    saved.push(run.clone());
+                    let whole_stop = matches!(
+                        run.stopped,
+                        Some(ScopeInputStop::BudgetExceeded {
+                            scope: ScopeBudgetScope::Whole,
+                            ..
+                        })
+                    );
+                    if !whole_stop {
+                        run.budget.body = 0;
+                        run.budget.outer_items =
+                            run.budget.outer_items.saturating_add(run.state.held);
+                        run.stopped = None;
+                    }
+                    self.forget(&mut run.state);
+                    for binding in bindings {
+                        self.extend(&mut run.state, *binding, None);
+                    }
+                }
+                Instruction::Restore { .. } | Instruction::Leave { .. } => {
+                    if let Some(mut outer) = saved.pop() {
+                        if matches!(instruction, Instruction::Leave { .. }) {
+                            outer.budget.whole = run.budget.whole;
+                            if matches!(
+                                run.stopped,
+                                Some(ScopeInputStop::BudgetExceeded {
+                                    scope: ScopeBudgetScope::Whole,
+                                    ..
+                                })
+                            ) {
+                                outer.stopped = run.stopped;
+                                self.forget(&mut outer.state);
+                            }
+                        } else {
+                            outer.budget = run.budget;
+                            if run.stopped.is_some() {
+                                outer.stopped = run.stopped;
+                                self.forget(&mut outer.state);
+                            }
+                        }
+                        run = outer;
+                    }
+                }
+                Instruction::Bind { .. } | Instruction::Ok { .. } => {
+                    self.step(kind, &mut run, instruction, limits)
+                }
+            }
+        }
+        Pass {
+            run,
+            input_stop,
+            snapshots,
+            at_reads,
+            metrics: std::mem::take(&mut self.metrics),
+        }
     }
 }
 
@@ -566,10 +899,11 @@ impl ScopeBodyInput {
     }
 
     fn analyze_input(&self, input: ScopeNumberedInput, limits: ScopeLimits) -> ScopeAnalysis {
-        let mut metrics = ScopeMetrics::default();
         let mut records = Vec::new();
         let mut calls = Vec::new();
         let mut stopped = input.stopped;
+        let mut legacy = ScopeRunSummary::default();
+        let mut at = ScopeRunSummary::default();
         if stopped.is_none()
             && let Some(body) = self.structure.bodies.get(self.index)
         {
@@ -579,12 +913,17 @@ impl ScopeBodyInput {
                 program,
                 input: &input,
                 calls_by_node: input.calls.iter().map(|c| (c.node, c)).collect(),
+                statements: input
+                    .statements
+                    .iter()
+                    .map(|s| (s.statement, s.preorder))
+                    .collect(),
                 slots: Vec::new(),
                 epoch: 0,
                 metrics: ScopeMetrics::default(),
                 position: 0,
             };
-            let mut run = Run::default();
+            let mut entry = Snapshot::default();
             // entry.positions は既に最後の引数が先頭であり、重ねて逆順にはしない。
             for (i, binding) in input.entry.positions.iter().enumerate().rev() {
                 let id = u64::try_from(i).unwrap_or(u64::MAX);
@@ -594,103 +933,58 @@ impl ScopeBodyInput {
                         id,
                         fact: None,
                     },
-                    tail: run.state.head,
+                    tail: entry.head,
                     epoch: 0,
                 });
-                run.state.head = analysis.slots.len().checked_sub(1);
+                entry.head = analysis.slots.len().checked_sub(1);
             }
-            run.state.next_id = input.entry.next_id;
-            let statements: BTreeMap<NodeId, u64> = input
-                .statements
-                .iter()
-                .map(|s| (s.statement, s.preorder))
-                .collect();
-            let mut saved = Vec::new();
-            let mut snapshots = Vec::new();
-            for instruction in &program.code {
-                match instruction {
-                    Instruction::Stop(reason) => {
-                        stopped = Some(*reason);
-                        break;
-                    }
-                    Instruction::Record(node) => {
-                        if let Some(preorder) = statements.get(node) {
-                            analysis.position = *preorder;
-                            snapshots.push((*preorder, run.state.clone()));
-                        } else {
-                            stopped = Some(ScopeInputStop::MissingInput(*node));
-                            break;
-                        }
-                    }
-                    Instruction::Save => saved.push(run.clone()),
-                    Instruction::Enter(bindings) => {
-                        saved.push(run.clone());
-                        let whole_stop = matches!(
-                            run.stopped,
-                            Some(ScopeInputStop::BudgetExceeded {
-                                scope: ScopeBudgetScope::Whole,
-                                ..
-                            })
-                        );
-                        if !whole_stop {
-                            run.budget.body = 0;
-                            run.budget.outer_items =
-                                run.budget.outer_items.saturating_add(run.state.held);
-                            run.stopped = None;
-                        }
-                        analysis.forget(&mut run.state);
-                        for binding in bindings {
-                            analysis.extend(&mut run.state, *binding, None);
-                        }
-                    }
-                    Instruction::Restore | Instruction::Leave => {
-                        if let Some(mut outer) = saved.pop() {
-                            if matches!(instruction, Instruction::Leave) {
-                                outer.budget.whole = run.budget.whole;
-                                if matches!(
-                                    run.stopped,
-                                    Some(ScopeInputStop::BudgetExceeded {
-                                        scope: ScopeBudgetScope::Whole,
-                                        ..
-                                    })
-                                ) {
-                                    outer.stopped = run.stopped;
-                                    analysis.forget(&mut outer.state);
-                                }
-                            } else {
-                                outer.budget = run.budget;
-                                if run.stopped.is_some() {
-                                    outer.stopped = run.stopped;
-                                    analysis.forget(&mut outer.state);
-                                }
-                            }
-                            run = outer;
-                        }
-                    }
-                    Instruction::Bind { .. } | Instruction::Ok { .. } => {
-                        analysis.step(&mut run, instruction, limits)
-                    }
-                }
-            }
-            stopped = stopped.or(run.stopped);
+            entry.next_id = input.entry.next_id;
+            // 旧の由来の解析と At の成功値の解析は、同じ入口から別々の予算で辿る。
+            // 位置と番号は同じ命令から作るので一致し、事実と予算だけが別になる
+            // （設計書 02-05「Inputs for mandatory Scope checking」）。
+            let legacy_pass = analysis.pass(ScopeRunKind::Legacy, &entry, limits);
+            let at_pass = analysis.pass(ScopeRunKind::At, &entry, limits);
+            legacy = legacy_pass.summary();
+            at = at_pass.summary();
+            stopped = legacy_pass
+                .input_stop
+                .or(at_pass.input_stop)
+                .or(legacy.stopped)
+                .or(at.stopped);
             let mut by_key: BTreeMap<u64, Vec<&Snapshot>> = BTreeMap::new();
-            for (key, state) in &snapshots {
+            for (key, state) in &legacy_pass.snapshots {
                 by_key.entry(*key).or_default().push(state);
             }
+            let empty = Snapshot::default();
             for call in &input.calls {
-                let empty = Snapshot::default();
-                let states = by_key
-                    .get(&call.preorder)
-                    .cloned()
-                    .unwrap_or_else(|| vec![&empty]);
+                // 全ての使用地点で At の同じ成功値を認定できる出現だけを At へ振り分ける
+                // （Lean の `AtScopeAccept.dispatched`）。文の右辺の出現も含める。旧の解析の
+                // 状態は At の事実を持たないためである。旧 API の factFree は変えず、
+                // 射影の値・別名・未知の引数には事実を新設しない
+                // （設計書 02-05「Inputs for mandatory Scope checking」）。
+                if let Some(arguments) = at_pass.at_reads.get(&call.node).and_then(|reads| {
+                    reads
+                        .iter()
+                        .map(|(read, pipe)| analysis.at_arguments(read, call, *pipe))
+                        .collect::<Option<Vec<_>>>()
+                }) {
+                    for arguments in arguments {
+                        calls.push(ScopeCallFacts {
+                            key: analysis.key(call.preorder),
+                            declaration: call.declaration,
+                            arguments,
+                            result: None,
+                        });
+                    }
+                    continue;
+                }
+                let recorded = by_key.get(&call.preorder);
+                let states = recorded.cloned().unwrap_or_else(|| vec![&empty]);
                 for st in states {
                     let arguments = analysis.arguments(st, call);
                     // analyzeExpr が辿らないパイプ等の内側には transfer も置かない。
                     // 引数のリテラルは残し、受理の index は factFree で計算できる。
-                    let result = by_key
-                        .contains_key(&call.preorder)
-                        .then(|| analysis.transfer(call, &arguments))
-                        .flatten();
+                    let result = recorded.and_then(|_| analysis.legacy_transfer(call, &arguments));
                     calls.push(ScopeCallFacts {
                         key: analysis.key(call.preorder),
                         declaration: call.declaration,
@@ -699,9 +993,8 @@ impl ScopeBodyInput {
                     });
                 }
             }
-            metrics = analysis.metrics;
             let slots = Arc::new(analysis.slots);
-            for (preorder, snapshot) in snapshots {
+            for (preorder, snapshot) in legacy_pass.snapshots {
                 records.push(ScopeRecord {
                     key: ScopeKey {
                         definition: input.body_key.definition.clone(),
@@ -722,12 +1015,15 @@ impl ScopeBodyInput {
                 .push(index);
         }
         ScopeAnalysis {
-            metrics,
+            metrics: ScopeMetrics::combined(&legacy.metrics, &at.metrics),
             input,
             records,
             calls,
             stopped,
+            legacy,
+            at,
             fact_indices,
+            selected_indices: BTreeMap::new(),
         }
     }
 }

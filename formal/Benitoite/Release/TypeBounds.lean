@@ -6,7 +6,7 @@ import Benitoite.Release.TypeSubstLemmas
 
 生の代入で列が未整列になる段階と、正規化後の型の整形式を分けて証明する。
 同じ共有型上の補助述語であり、型付けの整形式を弱めるものではない
-（設計書 01-12「型付け規則」）。
+（設計書 01-12「Typing rules」）。
 -/
 
 namespace Benitoite.Release

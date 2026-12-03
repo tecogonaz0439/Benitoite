@@ -1,4 +1,4 @@
-// spec: 01-02 組と `bind`・`shadow` のパターン（初回リリース版）
+// spec: 01-02 Tuples and `bind`/`shadow` patterns (first release)
 function main() -> Unit
   bind p <- (1, "x")
 end function

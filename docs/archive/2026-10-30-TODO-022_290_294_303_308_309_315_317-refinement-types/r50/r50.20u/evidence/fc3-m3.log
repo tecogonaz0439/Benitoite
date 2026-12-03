@@ -1,0 +1,11 @@
+m3 refined-bind-8 exit=0 484144KB 0:04.04 accepted accepted | None | round exit=0 seconds=.684453832 round exit=0 seconds=2.871504139 
+m3 refined-bind-16 exit=0 588912KB 0:10.83 accepted accepted | None | round exit=0 seconds=.809350207 round exit=0 seconds=9.249935769 
+m3 refined-bind-32 exit=0 912176KB 0:43.66 accepted accepted | None | round exit=0 seconds=1.308973317 round exit=0 seconds=40.657060241 
+  killed leftover 2503772
+m3 refined-bind-64 exit=1 760408KB 1:06.64 accepted stopped | surfaceCheck round 1 exceeded 60 seconds | round exit=0 seconds=4.060779715 
+  killed leftover 2503866
+m3 refined-bind-72 exit=1 997952KB 1:08.47 accepted stopped | surfaceCheck round 1 exceeded 60 seconds | round exit=0 seconds=5.317157953 
+  killed leftover 2503978
+m3 refined-bind-96 exit=1 1632708KB 1:17.06 accepted stopped | surfaceCheck round 1 exceeded 60 seconds | round exit=0 seconds=11.764000663 
+./tools/fc_run.sh: 行 12: <work>/fc3/m3-todo-handler/rounds: そのようなファイルやディレクトリはありません
+m3 todo-handler exit=2 24820KB 0:00.01 rejected notRun | Rust rejected the input before producing exchange material | 

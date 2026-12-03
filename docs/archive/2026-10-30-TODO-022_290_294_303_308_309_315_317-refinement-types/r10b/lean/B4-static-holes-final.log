@@ -1,0 +1,2 @@
+
+A1_MEASUREMENT {"argv": ["rg", "-n", "--glob", "*.lean", "--glob", "!**/.lake/**", "(^|[^A-Za-z0-9_])(sorry|admit)([^A-Za-z0-9_]|$)", "formal"], "exit": 1, "timeout": false, "wall_seconds": 0.512, "ru_maxrss": 8601600, "ru_maxrss_unit": "bytes", "source": "os.wait4(command_pid)"}

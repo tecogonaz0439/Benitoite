@@ -1,0 +1,9 @@
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+function f(r: Result[(function(path: Scope.PathIn["/data/**"]) -> Unit uses File.Read["/data/**"]), String]) -> Result[Unit, String]
+  bind g: function(path: Scope.PathIn["/data/**"]) -> Unit uses File.Read["/other/**"] <- try r or return
+  return Result.Ok(())
+end function
+function main() -> Unit
+  ()
+end function

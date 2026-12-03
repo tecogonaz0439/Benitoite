@@ -1,0 +1,9 @@
+function hof(f: function(x: Integer) -> Option[Integer{v | 0 < v}]) -> Unit
+  ()
+end function
+function f() -> Unit
+  hof(f: lambda(x) return Option.Some(x) end lambda)
+end function
+function main() -> Unit
+  ()
+end function

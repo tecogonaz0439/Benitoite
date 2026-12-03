@@ -1,4 +1,4 @@
-//! 出力の待ちを本物の VM・IO 実行器と筋書きで確かめる（設計書 02-09「出力のバッファ」「IO 実行器」、02-08「IO の命令」）。
+//! 出力の待ちを本物の VM・IO 実行器と筋書きで確かめる（設計書 02-09「Output buffering」「IO executor」、02-08「IO instructions」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(
     clippy::unwrap_used,
@@ -30,6 +30,15 @@ fn runtime(
     TestIo {
         rt: IoRuntime::new(
             RunInput {
+                path_env: crate::types::scope::expr::PathEnv::new(
+                    crate::types::scope::Path::parse("/scripts").unwrap(),
+                    crate::types::scope::Path::parse("/work").unwrap(),
+                    Some(crate::types::scope::Path::parse("/home").unwrap()),
+                    None,
+                    None,
+                    None,
+                )
+                .unwrap(),
                 arguments: vec![],
                 working_directory: "/".into(),
                 script_directory: "/".into(),
@@ -60,7 +69,7 @@ fn vm(program: &CompiledProgram) -> Vm<'_> {
 }
 // 関門: 小さい非端末出力は、ほかのタスクが走っている間の予算切り替えでも届く。
 // OutputPort 単体では VM の切り替えとの接続を確かめられない。出力先からの通知で
-// 到着を待ち、実時間を切り替えの順序に使わない（設計書 02-09「出力のバッファ」）。
+// 到着を待ち、実時間を切り替えの順序に使わない（設計書 02-09「Output buffering」）。
 #[test]
 fn budget_switch_transfers_both_short_outputs_while_another_task_computes() {
     let program = compile(&format!(

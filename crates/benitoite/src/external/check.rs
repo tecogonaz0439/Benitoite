@@ -1,4 +1,4 @@
-//! 型検査の後で外部の関数の宣言を照合する（設計書 03-10「照合」）。
+//! 型検査の後で外部の関数の宣言を照合する（設計書 03-10「Matching」）。
 
 use super::types::DeclPlan;
 use super::{ComponentSource, ExternalDecl, ExternalSpec, path, text, types};
@@ -144,6 +144,7 @@ pub(crate) fn check_externals_counted(
             task_origins: Vec::new(),
             waiting: Vec::new(),
             backtrace: None,
+            data: None,
         }],
     };
     (diagnostics, compilations)
@@ -161,7 +162,11 @@ fn check_all(
     let engine = Engine::new(&super::engine_config())
         .map_err(|error| format!("cannot create Wasmtime engine: {error}"))?;
     // 読み込みと照合の間にディレクトリが変化した場合も、宣言の位置で I/O の失敗を報告する。
+    // モジュール探索のルートディレクトリを ModuleFs で正規化する。実行時の PathBase.Root は使わない。
     let root = fs.canonicalize(&entry.root);
+    // 単体の依存宣言と、入口・設定の両方に書いた依存宣言は読み込みで拒否される。
+    // 照合に進む場合、読み込みと同じモジュール探索のルートディレクトリと同じ依存の記述を使える
+    // （設計書 01-03「Dependency declarations and `package.bnt`」、03-10「Component paths」）。
     let dependencies = crate::modules::package::dependency_roots(entry, fs, modules, asts);
     let mut root_package = None;
     for module in modules
@@ -173,7 +178,7 @@ fn check_all(
             .ok_or_else(|| "missing configuration AST".to_owned())?;
         root_package = ast.header.iter().find_map(|item| match item {
             HeaderItem::Package(block) => Some(block.name.text.as_str()),
-            HeaderItem::Language(_) | HeaderItem::Dependency(_) => None,
+            HeaderItem::Language(_) | HeaderItem::Dependency(_) | HeaderItem::Limits(_) => None,
         });
     }
     let mut cache: BTreeMap<PathBuf, CachedComponent> = BTreeMap::new();
@@ -191,12 +196,15 @@ fn check_all(
             .is_some_and(|b| b.kind == crate::resolve::BindingKind::ExternalType)
     });
     let mut resources = types::ResourceBindings::new();
+    let mut resource_types = BTreeMap::<PathBuf, Vec<_>>::new();
     let names = TyNames {
         bindings: &resolved.bindings,
         adts: &types.adts,
         effects: &types.effects,
         type_params: &[],
         effect_params: &[],
+        range_params: &[],
+        clause_ranges: &[],
     };
     let mut expansion_remaining = 1_000_000;
     for (binding, mut decl) in declarations {
@@ -241,7 +249,7 @@ fn check_all(
                 .chain(result.iter())
                 .flat_map(DeclPlan::external_ids)
                 .collect();
-            // 型の照合が失敗したときは、関数に同じ原因の診断を重ねない（設計書 03-10「照合」）。
+            // 型の照合が失敗したときは、関数に同じ原因の診断を重ねない（設計書 03-10「Matching」）。
             if external_ids.iter().any(|id| !resources.contains_key(id)) {
                 continue;
             }
@@ -335,7 +343,7 @@ fn check_all(
                 (Some(instance), export)
             });
         // 型の側の get_export は文字列の完全一致で引く。版の互換性による
-        // 検索を使わず、宣言の契約を検査する（設計書 03-10「照合」）。
+        // 検索を使わず、宣言の契約を検査する（設計書 03-10「Matching」）。
         let exported = match instance {
             None => component_type
                 .get_export(&engine, export)
@@ -352,12 +360,23 @@ fn check_all(
                 diagnostics.push(missing_resource(&decl, &component_type, &engine));
                 continue;
             };
+            let representatives = resource_types.entry(canonical.clone()).or_default();
+            let representative = match representatives.iter().position(|ty| *ty == resource) {
+                Some(index) => index,
+                None => {
+                    let index = representatives.len();
+                    representatives.push(resource);
+                    index
+                }
+            };
             resources.insert(binding, (canonical, resource));
             decl.external_type = Some(Arc::new(super::ExternalTypeSpec {
                 id: binding.0,
                 component: Arc::clone(source),
                 instance: instance.map(str::to_owned),
                 name: export.to_owned(),
+                resource: u32::try_from(representative)
+                    .map_err(|_| "external resource index overflow")?,
             }));
             resolved.externals.insert(binding, decl);
             continue;
@@ -505,6 +524,15 @@ fn check_all(
                 .checked_add(1)
                 .ok_or_else(|| "external function index overflow".to_owned())?;
             let spec = Arc::new(ExternalSpec {
+                result_check: crate::types::check_plan::build(
+                    &scheme.ret,
+                    types,
+                    false,
+                    scheme.ret.show(&names),
+                    &crate::types::check_plan::EnvBinding::ExternalParams(&scheme.params),
+                )
+                .map_err(|error| format!("{}: {error:?}", text::INVALID_RESULT_CHECK_PLAN))?
+                .map(Arc::new),
                 adapter: None,
                 id,
                 function,
@@ -769,7 +797,7 @@ fn user_type_note(
     }
 }
 
-// 長い型の診断でも、見出しと注記が出力を埋め尽くさない（設計書 03-10「型の対応」）。
+// 長い型の診断でも、見出しと注記が出力を埋め尽くさない（設計書 03-10「Type correspondence」）。
 fn limited_display(value: String) -> String {
     if value.chars().count() <= 2_000 {
         value
@@ -837,4 +865,177 @@ pub(super) fn resource_exports(
         }
     }
     resources
+}
+
+#[cfg(test)]
+mod tests {
+    // 試験の失敗は panic で表す（AGENTS.md「実装の規約」）。
+    #![allow(clippy::unwrap_used, clippy::panic, clippy::indexing_slicing)]
+    use super::*;
+    use crate::pipeline::{self, CheckOptions};
+    use crate::types::check_plan::{CheckNode, EnvSource, RefineCheckPlan};
+    use crate::types::refine::{Pred, Term, TermVar};
+
+    fn spec(source: &str, wat: &str) -> Arc<ExternalSpec> {
+        let bytes = wat::parse_str(wat).unwrap();
+        let checked = pipeline::check_files(
+            &[("main.bnt", source.as_bytes()), ("x.wasm", &bytes)],
+            CheckOptions {
+                require_main: true,
+                deny_warnings: false,
+            },
+        );
+        assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
+        checked
+            .program
+            .unwrap()
+            .resolved
+            .externals
+            .iter()
+            .next()
+            .unwrap()
+            .1
+            .spec
+            .clone()
+            .unwrap()
+    }
+    fn layers(plan: &RefineCheckPlan) -> usize {
+        plan.nodes
+            .iter()
+            .filter(|node| matches!(node, CheckNode::Refined { .. }))
+            .count()
+    }
+
+    #[test]
+    fn result_check_plan_keeps_nested_layers() {
+        // 関門: 消去前の型と宣言の欄が共有の ExternalSpec へ届く契約を守る。
+        // build の試験だけでは、照合が消去後の型を渡す退行を捕まえない。
+        let roundtrip = include_str!("../../testdata/external/roundtrip/x.wat");
+        for (name, definitions, params, result, export, count, dependent) in [
+            // Lean: externalCheck.refined。外側の層。
+            (
+                "outer",
+                "",
+                "v: Integer",
+                "Integer{x | 0 < x}",
+                "integer",
+                1,
+                false,
+            ),
+            // Lean: externalCheckEach。型引数と別名の内側。
+            (
+                "alias-list",
+                "type Pos = Integer{x | 0 < x}\ntype PosList = List[Pos]\n",
+                "v: List[Integer]",
+                "PosList",
+                "list",
+                1,
+                false,
+            ),
+            // Lean: externalCheck.refined / externalCheckEach。内外の両方。
+            (
+                "nested",
+                "type Pos = Integer{x | 0 < x}\n",
+                "v: List[Integer]",
+                "List[Pos]{xs | 0 < List.length(xs)}",
+                "list",
+                2,
+                false,
+            ),
+            // Lean: externalCheckedOutcome / Ty.subst。引数の環境。
+            (
+                "dependent",
+                "",
+                "v: Integer",
+                "Integer{x | v < x}",
+                "integer",
+                1,
+                true,
+            ),
+            // Lean: externalCheck.base。篩の無い結果では計画を持たない。
+            ("plain", "", "v: Integer", "Integer", "integer", 0, false),
+        ] {
+            let source = format!(
+                "{definitions}@external(\"wasm\", \"x.wasm\", \"{export}\")\nfunction f({params}) -> {result}\nfunction main() -> Unit\n ()\nend function\n"
+            );
+            let spec = spec(&source, roundtrip);
+            if count == 0 {
+                assert!(spec.result_check.is_none(), "{name}");
+                continue;
+            }
+            let plan = spec.result_check.as_ref().unwrap();
+            assert!(!plan.outer_only, "{name}");
+            assert_eq!(layers(plan), count, "{name}");
+            assert_eq!(plan.env.len(), usize::from(dependent), "{name}");
+            if name == "alias-list" {
+                let CheckNode::List(element) = plan.nodes[usize::try_from(plan.root.0).unwrap()]
+                else {
+                    panic!("alias list")
+                };
+                assert!(matches!(
+                    plan.nodes[usize::try_from(element.0).unwrap()],
+                    CheckNode::Refined { .. }
+                ));
+            }
+            if dependent {
+                assert_eq!(plan.env[0].source, EnvSource::ExternalArgument(0));
+                assert!(matches!(
+                    plan.nodes[usize::try_from(plan.root.0).unwrap()],
+                    CheckNode::Refined { .. }
+                ));
+            }
+        }
+        // Lean: RecordDecl.conDecl / externalCheckFields。record の欄の内側だけを残す。
+        let record = r#"(component (core module $m (memory (export "memory") 1)
+            (func (export "f") (result i32) i32.const 0))
+            (core instance $i (instantiate $m))
+            (type $r (record (field "items" (list s64))))
+            (export $record "container" (type $r))
+            (func (export "f") (result $record)
+                (canon lift (core func $i "f") (memory (core memory $i "memory")))))"#;
+        let record_spec = spec(
+            "type Pos = Integer{x | 0 < x}\nrecord Container\n items: List[Pos]\nend record\n@external(\"wasm\", \"x.wasm\", \"f\")\nfunction f() -> Container\nfunction main() -> Unit\n ()\nend function\n",
+            record,
+        );
+        let plan = record_spec.result_check.as_ref().unwrap();
+        assert_eq!(layers(plan), 1);
+        let field = plan.decls[0].ctors[0].fields[0];
+        let CheckNode::List(element) = plan.nodes[usize::try_from(field.0).unwrap()] else {
+            panic!("list field")
+        };
+        assert!(
+            matches!(&plan.nodes[usize::try_from(element.0).unwrap()], CheckNode::Refined { layer, .. }
+            if layer.pred == Pred::Lt(Term::Integer(0), Term::Var(TermVar::Bound(0))))
+        );
+    }
+
+    #[test]
+    fn data_field_only_refinement_reaches_spec() {
+        // Lean: externalCheck.data / externalCheckFields。CtorDef.fields の消去で欄を失わない。
+        for (field, count) in [("Integer{x | 0 < x}", 1), ("Integer", 0)] {
+            let source = format!(
+                "record Point\n byteStart: Integer\n y: Integer\nend record\ndata Box\n Circle({field})\n Rect(Point)\n Empty\nend data\n@external(\"wasm\", \"x.wasm\", \"bnt:test/shapes#echo-shape\")\nfunction f(s: Box) -> Box\nfunction main() -> Unit\n ()\nend function\n"
+            );
+            let spec = spec(
+                &source,
+                include_str!("../../testdata/external/records/x.wat"),
+            );
+            if count == 0 {
+                assert!(spec.result_check.is_none());
+            } else {
+                let plan = spec.result_check.as_ref().unwrap();
+                assert_eq!(layers(plan), count);
+                assert!(matches!(
+                    plan.nodes[usize::try_from(plan.root.0).unwrap()],
+                    CheckNode::Data { .. }
+                ));
+                assert!(
+                    plan.nodes
+                        .iter()
+                        .any(|node| matches!(node, CheckNode::Refined { layer, .. }
+                    if layer.pred == Pred::Lt(Term::Integer(0), Term::Var(TermVar::Bound(0)))))
+                );
+            }
+        }
+    }
 }

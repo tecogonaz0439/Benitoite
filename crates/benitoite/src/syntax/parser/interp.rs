@@ -1,4 +1,4 @@
-//! 文字列補間の解析と由来位置（設計書 01-02「文字列補間（初回リリース版）」、02-02「合成ノードの由来位置」）。
+//! 文字列補間の解析と由来位置（設計書 01-02「String interpolation (first release)」、02-02「Origin spans of synthetic nodes」）。
 use super::{Fail, PResult, Parser, exprs, nth_child, text};
 use crate::base::{BytePos, Span};
 use crate::syntax::{
@@ -7,7 +7,7 @@ use crate::syntax::{
     token::{TokenKind, TokenValue},
 };
 
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 pub(super) fn parse_interp(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     p.enter(depth)?;
@@ -86,7 +86,7 @@ fn push_segment(
         tail,
     });
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn finish_interp(
     p: &mut Parser,

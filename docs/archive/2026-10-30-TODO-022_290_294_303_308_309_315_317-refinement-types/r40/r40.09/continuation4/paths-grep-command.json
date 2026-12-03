@@ -1,0 +1,10 @@
+[
+  "rg",
+  "-n",
+  "erase_refinements|fn targs|fn basic_id|fn equality|equality on a refinement type|fn dict|DictKind::Impl",
+  "crates/benitoite/src/ir/desugar.rs",
+  "crates/benitoite/src/ir/desugar/decls.rs",
+  "crates/benitoite/src/ir/desugar/dicts.rs",
+  "crates/benitoite/src/ir/desugar/exprs.rs",
+  "crates/benitoite/src/bytecode/codegen/emit.rs"
+]

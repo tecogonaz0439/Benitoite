@@ -1,0 +1,32 @@
+[
+  {
+    "input": "block-tester-return.bnt",
+    "status": 3,
+    "output": "internal error: internal compiler error\n   = note: benitoite 0.0.13\n   = note: the error occurred in the check stage\n   = note: refine obligation context has an unresolved type\n   = note: this is a bug in the implementation; please report it with the script that caused it, after removing any secrets\n"
+  },
+  {
+    "input": "head-empty.bnt",
+    "status": 3,
+    "output": "internal error: internal compiler error\n   = note: benitoite 0.0.13\n   = note: the error occurred in the check stage\n   = note: refine obligation has an unresolved type\n   = note: this is a bug in the implementation; please report it with the script that caused it, after removing any secrets\n"
+  },
+  {
+    "input": "need-empty.bnt",
+    "status": 3,
+    "output": "internal error: internal compiler error\n   = note: benitoite 0.0.13\n   = note: the error occurred in the check stage\n   = note: refine obligation has an unresolved type\n   = note: this is a bug in the implementation; please report it with the script that caused it, after removing any secrets\n"
+  },
+  {
+    "input": "outer-refined.bnt",
+    "status": 3,
+    "output": "internal error: internal compiler error\n   = note: benitoite 0.0.13\n   = note: the error occurred in the check stage\n   = note: refine obligation context has an unresolved type\n   = note: this is a bug in the implementation; please report it with the script that caused it, after removing any secrets\n"
+  },
+  {
+    "input": "phantom_param.bnt",
+    "status": 3,
+    "output": "internal error: internal compiler error\n   = note: benitoite 0.0.13\n   = note: the error occurred in the check stage\n   = note: refine obligation has an unresolved type\n   = note: this is a bug in the implementation; please report it with the script that caused it, after removing any secrets\n"
+  },
+  {
+    "input": "range-empty.bnt",
+    "status": 3,
+    "output": "internal error: internal compiler error\n   = note: benitoite 0.0.13\n   = note: the error occurred in the check stage\n   = note: refine obligation has an unresolved type\n   = note: this is a bug in the implementation; please report it with the script that caused it, after removing any secrets\n"
+  }
+]

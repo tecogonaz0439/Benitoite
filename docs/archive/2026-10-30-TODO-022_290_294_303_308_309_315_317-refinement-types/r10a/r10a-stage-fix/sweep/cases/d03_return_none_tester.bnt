@@ -1,0 +1,6 @@
+function bad() -> Option[Integer]{v | Option.isSome(v)}
+  return Option.None
+end function
+function main() -> Unit
+  ()
+end function

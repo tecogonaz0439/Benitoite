@@ -1,0 +1,6 @@
+function refined(values: List[Integer]) -> Result[List[Integer]{v | 0 < List.length(v)}, String]
+  match values with
+    case [] -> return Result.Error("empty")
+    case nonempty -> return Result.Ok(nonempty)
+  end match
+end function

@@ -1,0 +1,7 @@
+import Benitoite.Unofficial.Scope
+function f(p: String{v | Scope.pathMatches(pattern: "/data/**", path: v)}) -> Unit
+  ()
+end function
+function main() -> Unit
+  f(p: "/etc/passwd")
+end function

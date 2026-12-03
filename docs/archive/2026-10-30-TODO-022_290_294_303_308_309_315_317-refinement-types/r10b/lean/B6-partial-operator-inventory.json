@@ -1,0 +1,44 @@
+{
+  "scope": "First 127 inputs of incomplete Rust export. This is not a Lean acceptance result.",
+  "counts": {
+    "neg": 1,
+    "add": 100,
+    "sub": 9
+  },
+  "examples": {
+    "neg": [
+      {
+        "input": "testdata/eval/int_overflow_neg.bnt",
+        "definition": "main (fn:43)"
+      }
+    ],
+    "add": [
+      {
+        "input": "testdata/acceptance/adt_list_sum.bnt",
+        "definition": "sum (fn:48)"
+      },
+      {
+        "input": "testdata/acceptance/deep_tail_recursion.bnt",
+        "definition": "count_down (fn:43)"
+      },
+      {
+        "input": "testdata/acceptance/fmt_comments.bnt",
+        "definition": "withTax (fn:43)"
+      }
+    ],
+    "sub": [
+      {
+        "input": "testdata/acceptance/deep_tail_recursion.bnt",
+        "definition": "count_down (fn:43)"
+      },
+      {
+        "input": "testdata/concurrency/c12-allok-results.bnt",
+        "definition": "failAfterWork (fn:43)"
+      },
+      {
+        "input": "testdata/eval/call_stack_limit.bnt",
+        "definition": "recurse (fn:43)"
+      }
+    ]
+  }
+}

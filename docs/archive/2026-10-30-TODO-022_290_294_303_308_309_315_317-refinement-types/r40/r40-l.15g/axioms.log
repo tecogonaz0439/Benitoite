@@ -1,0 +1,21 @@
+'Benitoite.Release.Refinement.Surface.CheckAccept.checkProgramAccepted' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckAccept.checkProgramAccepted_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckTables.checkProgram' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.inferExpr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.inferBlockExpected' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.logicProof' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Certificate.check' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Certificate.sound_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.PreparedLeaf.raw_sound_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.PublicNames.safeEntries' does not depend on any axioms
+'Benitoite.Release.Refinement.FunctionNames.publicTarget' depends on axioms: [propext]
+'Benitoite.Release.Refinement.StandardModel.length_signature' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.StandardHeadTail.nonemptyPublicTel' depends on axioms: [propext]

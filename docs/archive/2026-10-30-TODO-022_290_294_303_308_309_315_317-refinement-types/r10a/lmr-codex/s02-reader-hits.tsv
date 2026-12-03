@@ -1,0 +1,46 @@
+formal/Benitoite.lean	250	import Benitoite.Release.Refinement.ContextNormTransport
+formal/Benitoite/Release/Refinement/AdmissibleMap.lean	26	theorem instantiatedTel_norm_images (t : Tel) (ts : List Ty) (es : List Eff) :
+formal/Benitoite/Release/Refinement/AdmissibleMap.lean	31	    Ty.subst_norm_images_all (.dependentFn t) ts es
+formal/Benitoite/Release/Refinement/AdmissibleMap.lean	43	theorem SignatureInstance.norm_images {P C Γ t ks ts es}
+formal/Benitoite/Release/Refinement/AdmissibleMap.lean	53	  · rw [instantiatedTel_norm_images]; exact h.result
+formal/Benitoite/Release/Refinement/AdmissibleMap.lean	130	theorem PrimitiveAdmissible.norm {C nv s Q ts es}
+formal/Benitoite/Release/Refinement/DeclaredTransport.lean	40	  rw [bindDataArgs_eq_norm, Ty.subst_norm_images]
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1482	    rw [instantiatedTel_norm_images] at hh
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1534	    rw [instantiatedTel_norm_images] at hh
+formal/Benitoite/Release/Refinement/PatternBindingSupport.lean	178	    rw [Ty.subst_norm_images] at hwt
+formal/Benitoite/Release/Refinement/ValueBinding.lean	258	  rw [bindDataArgs_eq_norm, Ty.subst_norm_images] at hs
+formal/Benitoite/Release/Refinement/ContextNormTransport.lean	10	namespace Benitoite.Release.Refinement.ContextNormTransport
+formal/Benitoite/Release/Refinement/ContextNormTransport.lean	753	end Benitoite.Release.Refinement.ContextNormTransport
+formal/Benitoite/Release/Refinement/PatternBindings.lean	39	          have hts : Ty.subst (Ty.normTys ts) [] = Ty.subst ts [] := funext (fun a => Ty.subst_norm_images a ts)
+formal/Benitoite/Release/Refinement/TypeValueExchange.lean	24	theorem Ty.substAt_norm_images_all (a : Ty) (c : Nat) (ts : List Ty) (es : List Eff) :
+formal/Benitoite/Release/Refinement/TypeValueExchange.lean	28	theorem Eff.substAt_norm_images_all (e : Eff) (c : Nat) (ts : List Ty) (es : List Eff) :
+formal/Benitoite/Release/Refinement/TypeValueExchange.lean	32	theorem Tel.substAt_norm_images_all (t : Tel) (c : Nat) (ts : List Ty) (es : List Eff) :
+formal/Benitoite/Release/Refinement/TypeValueExchange.lean	47	    (Ty.substAt_norm_images_all (a.substV σ) c (ts.map (Ty.rawSubstV σ))
+formal/Benitoite/Release/Refinement/TypeValueExchange.lean	61	    (Eff.substAt_norm_images_all (Eff.substV σ e) c (ts.map (Ty.rawSubstV σ))
+formal/Benitoite/Release/Refinement/TypeValueExchange.lean	80	    (Tel.substAt_norm_images_all (Tel.substV σ t) c (ts.map (Ty.rawSubstV σ))
+formal/Benitoite/Release/Refinement/BindCongr.lean	42	theorem Ty.subst_norm_images (a : Ty) (ts : List Ty) : a.subst (Ty.normTys ts) [] = a.subst ts [] := by
+formal/Benitoite/Release/Refinement/ValueInstantiation.lean	104	theorem Ty.subst_norm_images_all (a : Ty) (ts : List Ty) (es : List Eff) :
+formal/Benitoite/Release/Refinement/ValueInstantiation.lean	121	    (Ty.subst_norm_images_all a (ts.map (Ty.rawSubstV ν)) (es.map (Eff.rawSubstV ν))).symm
+formal/Benitoite/Release/Refinement/ValueFacts.lean	227	  rw [Ty.subst_norm_images] at hl
+formal/Benitoite/Release/Refinement/StateLeaves.lean	79	        rw [←instantiatedTel_norm_images (Tel.instR [] s.tel) ts []]
+formal/Benitoite/Release/Refinement/StateLeaves.lean	82	    have heq := instantiatedTel_norm_images (Tel.instR [] s.tel) ts ([] : List Eff)
+formal/Benitoite/Release/Refinement/StateLeaves.lean	111	    hi.norm_images.typeRanges a (by rw [hts]; exact List.mem_cons_self)
+formal/Benitoite/Release/Refinement/TypedMeaning.lean	18	  have he : Ty.subst (Ty.normTys ts) [] = Ty.subst ts [] := funext (fun a => Ty.subst_norm_images a ts)
+formal/Benitoite/Release/Refinement/PatternNormalForm.lean	151	      intro cd; apply List.map_congr_left; intro a _; exact a.subst_norm_images ts
+formal/Benitoite/Release/Refinement/SuperClosure.lean	71	  rw [htypesclose,←Ty.normTys_eq_map,Ty.subst_norm_images] at htargetclose
+formal/Benitoite/Release/Refinement/PatternMatchAnnotations.lean	89	            cases normal <;> simpa only [annotationType_false,annotationType_true,id_eq,List.map_id,←Ty.normTys_eq_map,Ty.subst_norm_images] using hh
+formal/Benitoite/Release/Refinement/TypeFormation.lean	125	  rw [hm, Ty.subst_norm_images]
+formal/Benitoite/Release/Refinement/BuiltinResponse.lean	39	  refine ⟨ha.norm,hr,hs.norm_images,?_,hg,?_,?_,⟨hw.resultAnnotation.wf,hn.1⟩,⟨hw.effect_wf,hn.2⟩⟩
+formal/Benitoite/Release/Refinement/BuiltinResponse.lean	40	  · rw [instantiatedTel_norm_images]; exact hw
+formal/Benitoite/Release/Refinement/TypeSubstFormation.lean	80	  rw [hm, Ty.subst_norm_images]
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTypeShift.lean	42	  rw [Ty.substAt_norm_source, Ty.substAt_norm_images_all] at exchange
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTypeShift.lean	71	  rw [Eff.substAt_norm_images_all, source] at exchange
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationTypeShift.lean	103	  rw [Tel.substAt_norm_images_all] at exchange
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceDict.lean	29	    rw [hn, Ty.subst_norm_images]
+formal/Benitoite/Release/Refinement/Surface/PredicateOverlayExternalShape.lean	60	    simpa only [Ty.subst_norm_images] using fields c cd found owner field member
+formal/Benitoite/Release/Refinement/Surface/NormalContext.lean	2	import Benitoite.Release.Refinement.ContextNormTransport
+formal/Benitoite/Release/Refinement/Surface/NormalContext.lean	19	  ContextNormTransport.comp h hA hw hn hΓ hΔ
+formal/Benitoite/Release/Refinement/Surface/NormalContext.lean	25	  ContextNormTransport.clause_shape hw hn t e
+formal/Benitoite/Release/Refinement/Surface/OpenSignatureExchange.lean	24	  have h := Tel.substAt_norm_images_all (Tel.mapRanges ρ t) 0
+formal/Benitoite/Release/Refinement/Surface/OpenPatterns.lean	94	  rw [hn, Ty.subst_norm_images]
+formal/Benitoite/Release/Refinement/Surface/PredicateOverlayExternal.lean	230	      simpa only [Ty.subst_norm_images, normal] using value)

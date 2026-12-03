@@ -1,0 +1,17 @@
+path	line	kind	chapter	before
+crates/benitoite/Cargo.toml	21	comment	10-19	第三者のライセンスの表示
+crates/benitoite/src/builtins/funcs/scope/bases.rs	1	comment	07-04	PathBases の発行
+crates/benitoite/src/ir/desugar/tests.rs	34	comment	07-04	PathBases の発行
+crates/benitoite/src/resolve/tests.rs	3055	comment	02-08	別名の展開
+crates/benitoite/src/syntax/parser/exprs.rs	651	comment	02-03	式
+crates/benitoite/src/typeck/context.rs	1072	comment	01-07	エフェクトの包含
+crates/benitoite/src/typeck/decls.rs	3810	comment	01-12	data の変性
+crates/benitoite/src/typeck/decls.rs	4189	comment	07-04	PathBases の発行
+crates/benitoite/src/typeck/scoped_calls.rs	342	comment	02-05	typeck::scoped_calls
+crates/benitoite/src/typeck/tests/refinement.rs	4091	comment	01-07	エフェクトの包含
+crates/benitoite/src/types/mod.rs	59	comment	01-04	Float32
+crates/benitoite/tests/fmt_command.rs	549	comment	06-09	設定ファイル
+fuzz/README.md	16	comment	00-02	依存するクレート
+tools/syntax-measure/bntmeasure/checker.py	7	comment	01-02	属性
+tools/syntax-measure/bntmeasure/checker.py	246	comment	01-02	組と let のパターン
+tools/syntax-measure/bntmeasure/syntax_engine.py	29	comment	01-02	パターンの拡張

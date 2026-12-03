@@ -1,0 +1,157 @@
+{
+  "base": "f5e4d25c221c827a027da09119278c3134962920",
+  "exit": 101,
+  "wall_seconds": 116.091,
+  "timeout": false,
+  "failed_stage": "Rust export",
+  "failed_test": "export_desugar_corpus",
+  "reason": "rvar outside signature/rkinds",
+  "rust_export_tests": {
+    "passed": 50,
+    "failed": 1,
+    "ignored": 0,
+    "filtered": 4
+  },
+  "reached": [
+    {
+      "name": "lake build",
+      "status": "completed-before-failure"
+    },
+    {
+      "name": "lake build desugarDiff",
+      "status": "completed-before-failure"
+    },
+    {
+      "name": "lake build builtinCheck",
+      "status": "completed-before-failure"
+    },
+    {
+      "name": "lake build coverageDiff",
+      "status": "completed-before-failure"
+    },
+    {
+      "name": "Rust coverage export",
+      "status": "completed-before-failure"
+    },
+    {
+      "name": "coverageDiff",
+      "status": "completed-before-failure"
+    },
+    {
+      "name": "coverageDiff with views",
+      "status": "completed-before-failure"
+    },
+    {
+      "name": "lake build coverageProgramDiff",
+      "status": "completed-before-failure"
+    },
+    {
+      "name": "lake build surfaceCheck",
+      "status": "completed-before-failure"
+    },
+    {
+      "name": "lake build surfaceCheckAll",
+      "status": "completed-before-failure"
+    },
+    {
+      "name": "lake build intervalDiff",
+      "status": "completed-before-failure"
+    },
+    {
+      "name": "width exchange",
+      "status": "completed-before-failure"
+    },
+    {
+      "name": "named exchange",
+      "status": "completed-before-failure"
+    },
+    {
+      "name": "extensible exchange",
+      "status": "completed-before-failure"
+    },
+    {
+      "name": "try exchange",
+      "status": "completed-before-failure"
+    },
+    {
+      "name": "batch2 independent exchange",
+      "status": "completed-before-failure"
+    },
+    {
+      "name": "batch3 independent exchange",
+      "status": "completed-before-failure"
+    },
+    {
+      "name": "batch4 independent exchange",
+      "status": "completed-before-failure"
+    },
+    {
+      "name": "range independent exchange",
+      "status": "completed-before-failure"
+    },
+    {
+      "name": "Rust export",
+      "status": "failed"
+    }
+  ],
+  "not_reached": [
+    "Rust interval exports",
+    "independent range sources and rejection comparison",
+    "range numbering and analysis budgets",
+    "named range exclusions and accepted controls",
+    "interval independent/Rust/eval/VM comparison",
+    "batch3/batch4 Rust exchange",
+    "batch5 independent/Rust exchange",
+    "desugarDiff",
+    "builtinCheck",
+    "coverageProgramDiff",
+    "surfaceCheckAll",
+    "per-program final Rust exports"
+  ],
+  "coverage": [
+    {
+      "report": "target/coverage-diff/B6/report.json",
+      "size": 12787,
+      "sha256": "7b27add8efea79f9cbcc1f0fa29997fd18074483c7fbd197c9842e3ac70a5732",
+      "cases": 10020,
+      "matched": 10020,
+      "mismatched": 0,
+      "fuelExhausted": 0
+    },
+    {
+      "report": "target/coverage-diff/B6/future-report.json",
+      "size": 8923154,
+      "sha256": "2a572cdcc4081771e69a4f9f833c2318d72e3f1654c383cd1a2fa81f8430f88d",
+      "cases": 10028,
+      "matched": 10028,
+      "mismatched": 0,
+      "fuelExhausted": 0
+    }
+  ],
+  "script_sha256": "09aa4eb572ef3a9a9368400fe4e0d84df5aee3b7563e247c5b027c99803c2cb1",
+  "six_full_entries": {
+    "desugarDiff": "not reached: Rust export failed before final full-corpus comparison",
+    "builtinCheck": "not reached: Rust export failed before final full-corpus comparison",
+    "coverageDiff": "passed: two coverage corpora, mismatched=0, fuelExhausted=0",
+    "coverageProgramDiff": "not reached: Rust export failed before final full-corpus comparison",
+    "surfaceCheck": "not reached: Rust export failed before final full-corpus comparison",
+    "surfaceCheckAll": "not reached: Rust export failed before final full-corpus comparison"
+  },
+  "compatibility_candidate_in_full_inputs": "未確認。独立交換は候補の選択を出力せず、全件のsurfaceCheckAllへ未到達。B5のbudget_compatibilityの確認は全比較の試料として数えない。",
+  "failure_source": {
+    "file": "crates/benitoite/testdata/eval/range-selection-waits.bnt",
+    "size": 418,
+    "sha256": "3cf99b9042eeba2a6f57c3ee1e3c2169445374ddd413a70a9c32ca29405cac65",
+    "rust_check_exit": 0,
+    "last_completed_input": "testdata/eval/r41-main-tail-error.bnt",
+    "completed_inputs": 127,
+    "next_input": "testdata/eval/range-selection-waits.bnt"
+  },
+  "partial_output_archive": {
+    "name": "B6-partial-full-output.tar.gz",
+    "size": 4098281,
+    "sha256": "37509fa2e114c0b07ba74de8532465d1b8141a01a0e7e5de7c9766fbecdac438"
+  },
+  "full_success": false,
+  "acceptance_gate_G8": "not satisfied"
+}

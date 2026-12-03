@@ -1,4 +1,4 @@
-//! 外部の宣言のエフェクトを確定した型で検査する（設計書 02-05「宣言の検査」、03-10「型の対応」）。
+//! 外部の宣言のエフェクトを確定した型で検査する（設計書 02-05「Declaration checks」、03-10「Type correspondence」）。
 
 use super::{decls::Decls, text};
 use crate::base::Span;

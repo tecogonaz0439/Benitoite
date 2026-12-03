@@ -1,0 +1,2010 @@
+diff --git a/formal/Benitoite.lean b/formal/Benitoite.lean
+index 13fd223ec..fe98e1ede 100644
+--- a/formal/Benitoite.lean
++++ b/formal/Benitoite.lean
+@@ -996,3 +996,8 @@ import Benitoite.Release.Refinement.Surface.MethodRangeCheck
+ import Benitoite.Release.Refinement.Surface.MethodRangeExamples
+ import Benitoite.Release.Refinement.Surface.OpenMethodRangeExamples
+ import Benitoite.Release.Refinement.Surface.MethodBodyRangeExamples
++import Benitoite.Release.Refinement.Surface.ClauseRangeExchange
++import Benitoite.Release.Refinement.Surface.ClauseRangeContext
++import Benitoite.Release.Refinement.Surface.ClauseNormalTransport
++import Benitoite.Release.Refinement.Surface.OperationRangeExamples
++import Benitoite.Release.Refinement.Surface.ClauseRangeExamples
+diff --git a/formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean b/formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean
+index 9e2a98bda..e89823ff0 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean
+@@ -80,6 +80,7 @@ theorem checkDefWith_sound {check : BlockChecker} (hs : BlockCheckerSound check)
+     funext fun i => propext (telQ_scoped hr i)
+   refine ⟨hh.1, CheckFormation.kindTy_sound hq.formation.ctors hh.2.2.1,
+     Check.annotation_sound hq (Check.CtxSupport.empty _) hd.signature hh.2.2.2.1, ?_⟩
++  apply Or.inl
+   rw [← hQ]
+   exact checkBodyTel_sound hs hq (Check.CtxSupport.empty _) hd.signature hd.body hh.2.2.2.2
+ 
+@@ -195,7 +196,7 @@ private theorem checkMethods_body {check : BlockChecker} (hs : BlockCheckerSound
+       (Check.CtxSupport.bind (Check.CtxSupport.empty _) (shiftedDicts_support q id ms.tparams.length))
+       ht.2 (hi.methods m body hb) hc.2.2.2.2
+     rw [ht.1, shiftedDicts_eq, hQ] at hbody
+-    exact ⟨body, rfl, hc.2.1, by simpa only [hc.2.2.2.1, bodyTyR_nil, Check.Input.B] using hbody⟩
++    exact ⟨body, rfl, hc.2.1, by rw [hc.2.2.2.1]; exact hbody.toBodyTyR⟩
+ 
+ private theorem checkMethods_flags {check q i path id cd views}
+     (hn : ImplNamesComplete q id) (hcd : q.D.classes id.cls = some cd)
+diff --git a/formal/Benitoite/Release/Refinement/Surface/Examples.lean b/formal/Benitoite/Release/Refinement/Surface/Examples.lean
+index 5bfd0b4b1..a18cbe470 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/Examples.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/Examples.lean
+@@ -89,7 +89,7 @@ theorem mainProgram_wellTyped (B : Builtins) (op : OpPrim) : mainProgram.WellTyp
+       refine ⟨by simp [FunDecl.coreNames, FunDecl.coreParams, FunDecl.dictTys, internalNames, NamesWF, mainDef], ?_,
+         by rw [mainDef_tel]; exact (mainTel_annotation _).range_empty, ?_⟩
+       · rw [mainDef_tel]; simp [Ty.HasKind, kindsTel, kindsEff, kindsList, Eff.empty]
+-      · rw [mainDef_tel]; exact .done .B_Empty
++      · rw [mainDef_tel]; exact (BodyTy.done HasBlockQ.B_Empty).toBodyTyR
+     · cases hd
+   impls := fun _ _ h => by simp [mainProgram] at h
+   effects := ⟨fun _ _ _ h => by simp [Program.declarationsFor, Program.declarations, Declarations.core, mainProgram] at h,
+diff --git a/formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean b/formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean
+index d939378be..e4af955dc 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean
+@@ -766,7 +766,7 @@ theorem functor_typed {name : String} (hn : Named name) :
+     obtain ⟨rfl, rfl⟩ := this
+     refine ⟨mapBody name, by simp [functorImpl], by simp [mapSig, NamesWF], ?_⟩
+     simp only [functorImpl, map_tel]
+-    exact map_body hn _
++    exact (map_body hn _).toBodyTyR
+   · intro s hs; simp [functor2] at hs
+ 
+ theorem applicative_typed {name : String} (hn : Named name) :
+@@ -784,12 +784,12 @@ theorem applicative_typed {name : String} (hn : Named name) :
+       subst this
+       refine ⟨pureBody name, by simp [applicativeImpl], by simp [pureSig, NamesWF], ?_⟩
+       simp only [applicativeImpl, pure_tel]
+-      exact pure_body hn _
++      exact (pure_body hn _).toBodyTyR
+     · have : m = "apply" ∧ ms = applySig := by simp [applicative2, h] at hm; exact ⟨hm.1, hm.2.symm⟩
+       obtain ⟨rfl, rfl⟩ := this
+       refine ⟨applyBody name, by simp [applicativeImpl], by simp [applySig, NamesWF], ?_⟩
+       simp only [applicativeImpl, apply_tel]
+-      exact apply_body hn _
++      exact (apply_body hn _).toBodyTyR
+   · intro s hs
+     simp [applicative2] at hs; subst hs
+     exact ⟨_, by simp [applicativeImpl], super_dict hn (impl_lookup hn).1 rfl rfl rfl⟩
+@@ -804,7 +804,7 @@ theorem monad_typed {name : String} (hn : Named name) :
+     obtain ⟨rfl, rfl⟩ := this
+     refine ⟨flatMapBody name, by simp [monadImpl], by simp [flatMapSig, mapSig, NamesWF], ?_⟩
+     simp only [monadImpl, flatMap_tel]
+-    exact flatMap_body hn _
++    exact (flatMap_body hn _).toBodyTyR
+   · intro s hs
+     simp [monad2] at hs; subst hs
+     exact ⟨_, by simp [monadImpl], super_dict hn (impl_lookup hn).2.1 rfl rfl rfl⟩
+@@ -847,7 +847,7 @@ private theorem generic_names : NamesWF genericMap.coreNames genericMap.corePara
+   simp [genericMap, FunDecl.coreNames, FunDecl.coreParams, FunDecl.dictTys, internalNames, NamesWF, mapSig]; decide
+ 
+ theorem generic_typed : Def.WellTyped D builtins op genericMap :=
+-  (Def.wellTyped_no_ranges rfl).mpr ⟨generic_names, generic_kind, generic_annotation', generic_body _⟩
++  (Def.wellTyped_no_ranges rfl).mpr ⟨generic_names, generic_kind, generic_annotation', Or.inl (generic_body _)⟩
+ 
+ theorem program_wellTyped : program.WellTyped builtins op where
+   variance := by
+diff --git a/formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean b/formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean
+index 7e79317a5..c210f73db 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean
+@@ -155,16 +155,16 @@ inductive CallHeadTy (D : Declarations) (B : Builtins) (ks : List Scope.Domain.K
+       Signature D.core ks C Γ (openRangeTel xs s.tel) (TypeCtx.kinds s.tparams) ts es →
+       CallHeadTy D B ks Q C Γ (.primName b ts es xs)
+         (instantiatedTel (openRangeTel xs s.tel) ts es) []
+-  | op {o od ts} : D.ops o = some od → od.dictParams = [] → NamesWF od.names od.params →
+-      od.tel.RangesScoped 0 → od.tel.WF 0 od.tparams.length 0 →
++  | opRanges {o od ts xs} : D.ops o = some od → od.dictParams = [] → NamesWF od.names od.params →
++      od.tel.RangesScoped od.rkinds.length → od.tel.WF od.rkinds.length od.tparams.length 0 →
+       Satisfies B ks C ts od.tparams →
+-      Signature D.core ks C Γ od.tel (List.replicate od.tparams.length .value) ts [] → od.rkinds = [] →
+-      CallHeadTy D B ks Q C Γ (.opName o ts) (instantiatedTel od.tel ts []) []
+-  | opDicts {o od ts ds names ps} : D.ops o = some od → od.dictParams ≠ [] → NamesWF od.names od.params →
+-      od.tel.RangesScoped 0 → od.tel.WF 0 od.tparams.length 0 →
++      Signature D.core ks C Γ (openRangeTel xs od.tel) (List.replicate od.tparams.length .value) ts [] → RangeArguments ks xs od.rkinds →
++      CallHeadTy D B ks Q C Γ (.opName o ts xs) (instantiatedTel (openRangeTel xs od.tel) ts []) []
++  | opDictsRanges {o od ts ds names ps xs} : D.ops o = some od → od.dictParams ≠ [] → NamesWF od.names od.params →
++      od.tel.RangesScoped od.rkinds.length → od.tel.WF od.rkinds.length od.tparams.length 0 →
+       Satisfies B ks C ts od.tparams →
+-      Signature D.core ks C Γ od.tel (List.replicate od.tparams.length .value) ts [] → od.rkinds = [] →
+-      CallHeadTy D B ks Q C Γ (.opDicts o ts ds names ps) (instantiatedTel od.tel ts []) ds
++      Signature D.core ks C Γ (openRangeTel xs od.tel) (List.replicate od.tparams.length .value) ts [] → RangeArguments ks xs od.rkinds →
++      CallHeadTy D B ks Q C Γ (.opDicts o ts ds names ps xs) (instantiatedTel (openRangeTel xs od.tel) ts []) ds
+   | methRanges {d cl τ cd m ms ss es us names ps xs} :
+       DictEv.HasType D B ks C Γ d (.dict cl τ) → D.classes cl = some cd → cd.methods m = some ms →
+       NamesWF ms.names ms.params → Satisfies B ks C ss (TypeCtx.constraints ms.tparams) →
+@@ -177,6 +177,30 @@ inductive CallHeadTy (D : Declarations) (B : Builtins) (ks : List Scope.Domain.K
+       ExternalAdmits D.core B ks C d ts →
+       CallHeadTy D B ks Q C Γ (.externalName f ts) (Tel.bind (typeEnv ts) d.parameters) []
+ 
++/-- 範囲パラメータを持たない操作の頭の空列の系。 -/
++theorem CallHeadTy.op {D B ks Q C Γ o od ts}
++    (ho : D.ops o = some od) (hd : od.dictParams = []) (hn : NamesWF od.names od.params)
++    (hsc : od.tel.RangesScoped 0) (hw : od.tel.WF 0 od.tparams.length 0)
++    (ha : Satisfies B ks C ts od.tparams)
++    (hs : Signature D.core ks C Γ od.tel (List.replicate od.tparams.length .value) ts [])
++    (hk : od.rkinds = []) :
++    CallHeadTy D B ks Q C Γ (.opName o ts) (instantiatedTel od.tel ts []) [] :=
++  .opRanges ho hd hn (by simpa only [hk, List.length_nil] using hsc)
++    (by simpa only [hk, List.length_nil] using hw) ha hs
++    ⟨by simp [hk], by intro i ix k hi; cases hi⟩
++
++/-- 辞書付き操作の頭の空列の系。 -/
++theorem CallHeadTy.opDicts {D B ks Q C Γ o od ts ds names ps}
++    (ho : D.ops o = some od) (hd : od.dictParams ≠ []) (hn : NamesWF od.names od.params)
++    (hsc : od.tel.RangesScoped 0) (hw : od.tel.WF 0 od.tparams.length 0)
++    (ha : Satisfies B ks C ts od.tparams)
++    (hs : Signature D.core ks C Γ od.tel (List.replicate od.tparams.length .value) ts [])
++    (hk : od.rkinds = []) :
++    CallHeadTy D B ks Q C Γ (.opDicts o ts ds names ps) (instantiatedTel od.tel ts []) ds :=
++  .opDictsRanges ho hd hn (by simpa only [hk, List.length_nil] using hsc)
++    (by simpa only [hk, List.length_nil] using hw) ha hs
++    ⟨by simp [hk], by intro i ix k hi; cases hi⟩
++
+ /-- 範囲パラメータが空のメソッドは、元の頭の判断を構成する。 -/
+ theorem CallHeadTy.meth {D B ks Q C Γ d cl τ cd m ms ss es us names ps}
+     (hd : DictEv.HasType D B ks C Γ d (.dict cl τ))
+@@ -362,19 +386,19 @@ mutual
+           ((shiftTypes 1 0 t).shiftV 2 0) ((shiftRowsTypes 1 0 ec).shiftV 2 0) →
+         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.handleFail E t body clause) t (Eff.union rest ec)
+     /-- 01-12「ハンドラ」: 操作を値として使う。 -/
+-    | E_Op {ks opPrim Q Δ C Γ Φ R p o ts t} :
+-        CallHeadTy D B ks Q C Γ (.opName o ts) t [] →
+-        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.opName o ts) (.dependentFn t) Eff.empty
++    | E_Op {ks opPrim Q Δ C Γ Φ R p o ts xs t} :
++        CallHeadTy D B ks Q C Γ (.opName o ts xs) t [] →
++        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.opName o ts xs) (.dependentFn t) Eff.empty
+     /-- 01-12「形式化した操作の制約と節の辞書」: 辞書を値の作成時に捕え、公開の引数だけをラムダで受ける。 -/
+-    | E_OpDicts {ks opPrim Q Δ C Γ Φ R p o ts ds names ps t r ε r' e'} :
+-        CallHeadTy D B ks Q C Γ (.opDicts o ts ds names ps) t ds →
++    | E_OpDicts {ks opPrim Q Δ C Γ Φ R p o ts ds names ps xs t r ε r' e'} :
++        CallHeadTy D B ks Q C Γ (.opDicts o ts ds names ps xs) t ds →
+         NamesWF names ps → Ty.AnnotationR D.core ks C Γ (.fn names ps r ε) →
+         ValsTel D B ks C (hideConts Γ) ps.length (bindParams (hideConts Γ) ps) (liftMany ps.length Φ)
+           (ds.map (fun d => d.toVal.rename (· + ps.length)) ++ boundVars ps.length)
+           (Tel.shiftV ps.length 0 t) r' e' →
+         Ty.LeQ D.core (bindParams (hideConts Γ) ps) (liftMany ps.length Φ) r' (r.shiftV ps.length 0) →
+         Eff.Covers (bindParams (hideConts Γ) ps) (liftMany ps.length Φ) (Eff.shiftV ps.length 0 ε) e' →
+-        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.opDicts o ts ds names ps) (.fn names ps r ε) Eff.empty
++        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.opDicts o ts ds names ps xs) (.fn names ps r ε) Eff.empty
+     /-- 01-12「外部の型と関数」: 外部関数を値として使う。 -/
+     | E_ExternalName {ks opPrim Q Δ C Γ Φ R p f d ts} :
+         D.core.externalFunction f = some d → d.parameters.RangesScoped 0 → ExternalAdmits D.core B ks C d ts →
+@@ -1066,6 +1090,27 @@ mutual
+         HasClausesQ D B ks opPrim Q Δ C Γ Φ R εb cs t ε →
+         HasClausesQ D B ks opPrim Q Δ C Γ Φ R εb (.cons o n ntys body cs ndicts) t ε
+ 
++    /-- 利用者の節は内側の範囲を先頭に束縛し、外の文脈をその個数だけ移す。 -/
++    | consRanges {ks opPrim Q Δ C Γ Φ R εb o od nr n ntys body cs t ε ndicts} :
++        D.ops o = some od → od.rkinds.length = nr + 1 →
++        NamesWF od.names od.params → ndicts + n = od.params.length → ntys = od.tparams.length →
++        od.tel.RangesScoped od.rkinds.length → od.tel.WF od.rkinds.length od.tparams.length 0 →
++        (∀ (i : Nat) (a : Ty), Γ[i]? = some (some a) → a.WF ks.length C.length Γ.length) →
++        (∀ a ∈ Γ, ∀ t, a = some t → t.RangesScoped ks.length) →
++        (Ty.AnnotationR D.core ks C Γ t ∧ t.RangesScoped ks.length) →
++        (RowAnnotations D.core ks C Γ [ε] ∧ ε.RangesScoped ks.length) →
++        (∀ r, R = some r → Ty.AnnotationR D.core ks C Γ r ∧ r.RangesScoped ks.length) →
++        HasBlockQ D B (od.rkinds ++ ks) opPrim Q [] ((od.sigR []).tparams ++ C)
++          ((od.sigR []).context (Γ.mapRanges (fun i => .rvar (shiftIndex (nr + 1) 0 i)))
++            (t.shiftR (nr + 1) 0) (Eff.shiftR (nr + 1) 0 ε))
++          (liftMany (od.params.length + 1) Φ)
++          (R.map (fun r => (shiftTypes od.tparams.length 0 (r.shiftR (nr + 1) 0)).shiftV (od.params.length + 1) 0))
++          .other body ((shiftTypes od.tparams.length 0 (t.shiftR (nr + 1) 0)).shiftV (od.params.length + 1) 0)
++          ((shiftRowsTypes od.tparams.length 0 (Eff.shiftR (nr + 1) 0 ε)).shiftV (od.params.length + 1) 0) →
++        HasClausesQ D B ks opPrim Q Δ C Γ Φ R εb cs t ε →
++        HasClausesQ D B ks opPrim Q Δ C Γ Φ R εb
++          (.cons (.user o) n ntys body cs ndicts (nr + 1)) t ε
++
+   inductive HasBlockQ (D : Declarations) (B : Builtins) :
+       (ks : List Scope.Domain.Kind) → (opPrim : OpPrim) → (Q : NoFailCtx) →
+       BuilderCtx → TypeCtx → Ctx → List Pred → Option Ty → Position → Block → Ty → Eff → Prop
+@@ -1236,6 +1281,8 @@ theorem HasClausesQ.rebuild {D B ks opPrim Q Δ C Γ Φ R εb cs t ε}
+   | nil => exact .nil
+   | closed h0 h1 => exact .closed h0 h1
+   | cons h0 h1 h2 h3 h4 h5 h6 h7 h8 => exact .cons h0 h1 h2 h3 h4 h5 h6 h7 h8
++  | consRanges h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 =>
++    exact .consRanges h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13
+ 
+ /-- 同じ範囲文脈・操作表・NoFail文脈で、既存の各規則を再構成する。 -/
+ theorem HasBlockQ.rebuild {D B ks opPrim Q Δ C Γ Φ R p body a ε}
+diff --git a/formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean b/formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean
+index a19ddcf9a..af13e69c6 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean
+@@ -136,6 +136,56 @@ theorem prim_core {P B ks Q C Γ Φ b s ts es xs} {D : Declarations}
+   rw [he]
+   exact hv
+ 
++theorem op_ranges_core {P B ks Q C Γ Φ o od ts xs} {D : Declarations}
++    (ho : D.ops o = some od) (hn : NamesWF od.names od.params)
++    (hsc : od.tel.RangesScoped od.rkinds.length) (hw : od.tel.WF od.rkinds.length od.tparams.length 0)
++    (ha : Satisfies B ks C ts od.tparams)
++    (hs : Signature D.core ks C Γ (openRangeTel xs od.tel) (List.replicate od.tparams.length .value) ts [])
++    (hx : RangeArguments ks xs od.rkinds) (hR : D.Realizes P) (σ : Instance ks) :
++    HasTypeVQ P B StoreTy.empty Q C (rangeCtx σ.val Γ) Φ
++      ((Val.op o ts xs).instR σ.val)
++      (.dependentFn (rangeTel σ.val (instantiatedTel (openRangeTel xs od.tel) ts []))) := by
++  have hfit := ranges_fit_close hx σ.property
++  have hactual : Tel.norm (od.instTel (xs.map (closeRange σ.val))) =
++      Tel.instR (xs.map (closeRange σ.val)) od.tel := by
++    simp only [OpDecl.instTel]
++    exact rangeTel_norm _ _
++  have hactualWF : (od.instTel (xs.map (closeRange σ.val))).WF 0
++      (List.replicate od.tparams.length TyKind.value).length 0 := by
++    simp only [List.length_replicate]
++    cases xs with
++    | nil =>
++      have hk : od.rkinds.length = 0 := hx.1.symm
++      simpa only [List.map_nil, OpDecl.instTel, hk] using hw
++    | cons x xs =>
++      simp only [List.map_cons, OpDecl.instTel, Tel.instR_eq_bind]
++      exact Tel.rawBind_norm_wf _ hw (SubstEnv.rangesOnly_wfImages hfit.1)
++  have hsig := signature_source_convert ((hs σ).sameTypes hR.types) hactualWF
++    (hactual.trans (closedHeadTel hx σ.property hsc).symm)
++  have hv := HasTypeVQ.operation_ranges (Ψ := StoreTy.empty) (Q := Q) (Φ := Φ) (Γ := rangeCtx σ.val Γ)
++    (hR.ops ▸ ho) hn (ha σ) (by simpa only [List.map_nil] using hsig) hfit
++  have ht : instantiatedTel (od.instTel (xs.map (closeRange σ.val))) (ts.map (rangeTy σ.val)) [] =
++      rangeTel σ.val (instantiatedTel (openRangeTel xs od.tel) ts []) := by
++    rw [← instantiatedTel_norm_source, hactual, ← closedHeadTel hx σ.property hsc,
++      instantiatedTel_norm_source, OpenSignatureExchange.rangeTel_instantiated, List.map_nil]
++  rw [ht] at hv
++  have he : (Val.op o ts xs).instR σ.val =
++      .op o (ts.map (rangeTy σ.val)) ((xs.map (closeRange σ.val)).map RangeIx.fixed) := by
++    have hc := ranges_close hx σ.property
++    cases hσ : σ.val with
++    | nil =>
++      have hc' : xs = (xs.map (closeRange [])).map RangeIx.fixed := by simpa [hσ] using hc
++      simp only [Val.instR_nil]
++      change Val.op o ts xs = Val.op o (ts.map id) _
++      rw [List.map_id]
++      exact congrArg (fun xs => Val.op o ts xs) hc'
++    | cons r rs =>
++      simpa [hσ, Val.instR, Val.substR, Val.mapRangesN, rangeTy, Ty.instR,
++        Ty.substRAt, mapIx_rangeAt] using
++        congrArg (fun xs => Val.op o (ts.map (rangeTy σ.val)) xs) hc
++  rw [he]
++  exact hv
++
+ theorem op_core {P B ks Q C Γ Φ o od ts} {D : Declarations}
+     (ho : D.ops o = some od) (hn : NamesWF od.names od.params)
+     (hsc : od.tel.RangesScoped 0) (hw : od.tel.WF 0 od.tparams.length 0)
+@@ -145,22 +195,9 @@ theorem op_core {P B ks Q C Γ Φ o od ts} {D : Declarations}
+     HasTypeVQ P B StoreTy.empty Q C (rangeCtx σ.val Γ) Φ
+       ((Val.op o ts).instR σ.val)
+       (.dependentFn (rangeTel σ.val (instantiatedTel od.tel ts []))) := by
+-  have hsig := signature_source_convert ((hs σ).sameTypes hR.types)
+-    (by simpa only [List.length_replicate] using hw) (closedTel_norm hsc σ).symm
+-  have hv := HasTypeVQ.V_Op (Ψ := StoreTy.empty) (Q := Q) (Φ := Φ) (Γ := rangeCtx σ.val Γ)
+-    (hR.ops ▸ ho) hn (ha σ) (by simpa only [List.map_nil] using hsig) hkr
+-  have ht : instantiatedTel od.tel (ts.map (rangeTy σ.val)) [] =
+-      rangeTel σ.val (instantiatedTel od.tel ts []) := by
+-    rw [OpenSignatureExchange.rangeTel_instantiated, List.map_nil,
+-      ← instantiatedTel_norm_source (rangeTel σ.val od.tel), closedTel_norm hsc σ,
+-      instantiatedTel_norm_source]
+-  rw [ht] at hv
+-  have he : (Val.op o ts).instR σ.val = .op o (ts.map (rangeTy σ.val)) := by
+-    cases rs : σ.val with
+-    | nil => change Val.op o ts = .op o (ts.map id); rw [List.map_id]
+-    | cons r rs => rfl
+-  rw [he]
+-  exact hv
++  exact op_ranges_core ho hn (by simpa only [hkr, List.length_nil] using hsc)
++    (by simpa only [hkr, List.length_nil] using hw) ha hs
++    ⟨by simp [hkr], by intro i ix k hi; cases hi⟩ hR σ
+ 
+ theorem fn_core {P B ks Q C Γ Φ f fd ts es xs} {D : Declarations}
+     (hf : D.funs f = some fd) (hn : NamesWF fd.coreNames fd.coreParams)
+@@ -239,14 +276,14 @@ theorem CallHeadTy.app_value {P B ks Q C Γ Φ f t ds v dl} {D : Declarations}
+     simp only [directCallee, Option.some.injEq, CallHead.app.injEq] at hd
+     obtain ⟨rfl, rfl⟩ := hd
+     exact ⟨prim_core hb hw hx hr hn ha hs hR σ, rfl⟩
+-  | op ho _ hn hsc hw ha hs hkr =>
++  | opRanges ho _ hn hsc hw ha hs hx =>
+     simp only [directCallee, Option.some.injEq, CallHead.app.injEq] at hd
+     obtain ⟨rfl, rfl⟩ := hd
+-    exact ⟨op_core ho hn hsc hw ha hs hkr hR σ, rfl⟩
+-  | opDicts ho _ hn hsc hw ha hs hkr =>
++    exact ⟨op_ranges_core ho hn hsc hw ha hs hx hR σ, rfl⟩
++  | opDictsRanges ho _ hn hsc hw ha hs hx =>
+     simp only [directCallee, Option.some.injEq, CallHead.app.injEq] at hd
+     obtain ⟨rfl, rfl⟩ := hd
+-    exact ⟨op_core ho hn hsc hw ha hs hkr hR σ, rfl⟩
++    exact ⟨op_ranges_core ho hn hsc hw ha hs hx hR σ, rfl⟩
+   | methRanges => simp [directCallee] at hd
+   | external => simp [directCallee] at hd
+ 
+diff --git a/formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean b/formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean
+index 48c1a94e2..f93c79467 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean
+@@ -6,6 +6,7 @@ import Benitoite.Release.Refinement.Surface.OpenSurfaceCollections
+ import Benitoite.Release.Refinement.Surface.OpenSurfaceConstructors
+ import Benitoite.Release.Refinement.Surface.OpenSurfaceExternal
+ import Benitoite.Release.Refinement.Surface.OpenSurfaceHandlers
++import Benitoite.Release.Refinement.Surface.ClauseRangesDesugar
+ import Benitoite.Release.Refinement.Surface.OpenSurfaceNamedValues
+ import Benitoite.Release.Refinement.Surface.OpenSurfacePartial
+ import Benitoite.Release.Refinement.Surface.OpenSurfacePartialCon
+@@ -235,6 +236,9 @@ mutual
+         Benitoite.Release.Refinement.Surface.HasClausesQ.desugar hclosed hR hA
+     | .cons ha hs hn hc hk hw hsyntax hb hr =>
+       exact clauses_cons_core hR hA σ ha hs hn hc hk hw hsyntax (hb.desugar hR hA σ) (hr.desugar hR hA σ)
++    | .consRanges hd hl hn hc hk hsc hw hΓwf hΓ ht he hret hb hr =>
++      exact clause_ranges_desugar hR hA σ hd hl hn hc hk hsc hw hΓwf hΓ ht he hret
++        (fun τ => hb.desugar hR hA τ) (hr.desugar hR hA σ)
+ 
+   theorem HasBlockQ.desugar {D B ks op Q Δ C Γ Φ R p body a ε}
+       (h : HasBlockQ D B ks op Q Δ C Γ Φ R p body a ε) (hR : D.Realizes P)
+diff --git a/formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean b/formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean
+index f302ad55e..68a8f921d 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean
+@@ -6,6 +6,16 @@ namespace Benitoite.Release.Refinement.Surface.OpenSurface
+ 
+ variable {B : Builtins} {nr : Nat} {ks : List Scope.Domain.Kind}
+ 
++private theorem clause_extendMany_length (Γ : Ctx) (ps : List Ty) :
++    (Γ.extendMany ps).length = Γ.length + ps.length := by
++  induction ps generalizing Γ with
++  | nil => simp [Ctx.extendMany]
++  | cons a ps ih => simp [Ctx.extendMany, ih, Ctx.extend, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
++
++private theorem clause_context_length (sg : OpSig) (Γ : Ctx) (t : Ty) (e : Eff) :
++    (sg.context Γ t e).length = Γ.length + sg.params.length + 1 := by
++  simp [OpSig.context, Ctx.extend, clause_extendMany_length, Ctx.shiftE, Ctx.shiftEAt]
++
+ theorem CallHeadTy.direct {D Q C Γ f t ds} (h : CallHeadTy D B ks Q C Γ f t ds) :
+     ∃ hd, directCallee f = some hd := by
+   cases h <;> exact ⟨_, rfl⟩
+@@ -126,12 +136,12 @@ theorem HasTypeQ.scoped {nr : Nat} {D op Q Δ C Γ Φ R p e a ε ne}
+       (fun {ks op Q Δ C Γ Φ R p E t body clause eb rest ec} hb _ _ _ _ _ hcl ih_hb ih_hcl => by
+         intro nr ne hs
+         exact ⟨ih_hb (nr := nr) hs.2.1, hs.1, by simpa using ih_hcl (nr := nr) (by simpa using hs.2.2), trivial⟩)
+-      (fun {ks op Q Δ C Γ Φ R p o ts t} _ => by
++      (fun {ks op Q Δ C Γ Φ R p o ts xs t} _ => by
+         intro nr ne hs
+         exact hs)
+-      (fun {ks op Q Δ C Γ Φ R p o ts ds names ps t r ε r' e'} _ _ _ _ _ _ => by
++      (fun {ks op Q Δ C Γ Φ R p o ts ds names ps xs t r ε r' e'} _ _ _ _ _ _ => by
+         intro nr ne hs
+-        refine ⟨hs.2.2.1, hs.2.2.2.1, ⟨scopedTypes_shiftTs _ hs.1, by intro _ h; cases h⟩, scopedValues_append ?_ (boundVars_scoped _ _)⟩
++        refine ⟨hs.2.2.1, hs.2.2.2.1, ⟨scopedTypes_shiftTs _ hs.1, hs.2.2.2.2⟩, scopedValues_append ?_ (boundVars_scoped _ _)⟩
+         have := scopedValues.shift (k := ps.length) (c := 0) (Nat.zero_le _) (DictEv.ScopedList.toValList_ranges (nr := nr) hs.2.1)
+         simpa only [shiftIndex_add] using this)
+       (fun {ks op Q Δ C Γ Φ R p f d ts} _ _ _ _ => by
+@@ -622,6 +632,14 @@ theorem HasTypeQ.scoped {nr : Nat} {D op Q Δ C Γ Φ R p e a ε ne}
+         refine ⟨?_, ih_hrest (nr := nr) hs.2⟩
+         have ih := ih_hb (nr := nr) (by simpa [hcount, hk, Nat.add_comm] using hs.1)
+         simpa [hcount, hk, Nat.add_comm, Nat.add_assoc] using ih)
++      (fun {ks op Q Δ C Γ Φ R εb o od inner n ntys body cs t ε ndicts}
++          _ hnr _ hcount hk _ _ _ _ _ _ _ hb hrest ih_hb ih_hrest => by
++        intro nr ne hs
++        refine ⟨?_, ih_hrest (nr := nr) hs.2⟩
++        have ih := ih_hb (nr := nr + (inner + 1)) (ne := ne)
++          (by simpa [hcount, hk, OpDecl.sigR_tparams, OpDecl.sigR_params_length,
++            clause_context_length, Ctx.mapRanges, Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using hs.1)
++        simpa [hcount, hk, OpDecl.sigR_tparams, Ctx.mapRanges, Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using ih)
+       (fun {ks op Q Δ C Γ Φ R p k rest a ε} _ _ hrest _ ih_hrest => by
+         intro nr ne hs
+         exact ⟨hs.1, by simpa using ih_hrest (nr := nr) (by simpa using hs.2)⟩)
+@@ -720,6 +738,12 @@ theorem HasClausesQ.scoped {nr : Nat} {D op Q Δ C Γ Φ R εb cs t ε ne}
+     refine ⟨?_, HasClausesQ.scoped (nr := nr) hrest hs.2⟩
+     have ih := HasBlockQ.scoped (nr := nr) hb (by simpa [hcount, hk, Nat.add_comm] using hs.1)
+     simpa [hcount, hk, Nat.add_comm, Nat.add_assoc] using ih
++  | .consRanges _ hnr _ hcount hk _ _ _ _ _ _ _ hb hrest =>
++    refine ⟨?_, HasClausesQ.scoped (nr := nr) hrest hs.2⟩
++    have ih := HasBlockQ.scoped (nr := nr + _) hb
++      (by simpa [clause_context_length, Ctx.mapRanges, OpDecl.sigR_tparams,
++        OpDecl.sigR_params_length, hcount, hk, hnr, Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using hs.1)
++    simpa [hcount, hk, hnr, Ctx.mapRanges, Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using ih
+ 
+ 
+ 
+diff --git a/formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean b/formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean
+index 36dd252b7..de50dd295 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean
+@@ -357,6 +357,7 @@ mutual
+     | .nil .. => open_predicate_safety_case True.intro
+     | .closed _ closed => exact Surface.HasClausesQ.predicate_pipe_safe closed
+     | .cons .. => open_predicate_safety_case True.intro
++    | .consRanges .. => open_predicate_safety_case True.intro
+   termination_by structural typed
+ 
+   /-- 型導出の全ての実行する子について、非関数の内部呼出しへのパイプを除く。 -/
+@@ -395,6 +396,8 @@ theorem BodyTyR.predicate_pipe_safe {D B op Q ks C Γ Φ telescope body}
+     (typed : BodyTyR D B op Q ks C Γ Φ telescope body) : SafeBlock body := by
+   unfold BodyTyR at typed
+   split at typed
+-  · exact typed.predicate_pipe_safe
++  · rcases typed with hclosed | hopen
++    · exact hclosed.predicate_pipe_safe
++    · exact hopen.predicate_pipe_safe
+   · exact typed.predicate_pipe_safe
+ end Benitoite.Release.Refinement.Surface
+diff --git a/formal/Benitoite/Release/Refinement/Surface/Program.lean b/formal/Benitoite/Release/Refinement/Surface/Program.lean
+index 655a5307b..542f7196b 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/Program.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/Program.lean
+@@ -21,16 +21,32 @@ inductive BodyTy (D : Declarations) (B : Builtins) (opPrim : OpPrim) (Q : NoFail
+   | param {C Γ Φ name a rest body} : BodyTy D B opPrim Q C (Γ.extend a) (Φ.map Pred.lift) rest body →
+       BodyTy D B opPrim Q C Γ Φ (.param name a rest) body
+ 
+-/-- 範囲文脈が空なら既存の判断を使い、非空なら開いた表層の有限な導出を使う。 -/
++/-- 範囲文脈が空なら旧判断と開いた判断の両方を受け、非空なら開いた有限な導出を使う。 -/
+ def BodyTyR (D : Declarations) (B : Builtins) (op : OpPrim) (Q : NoFailCtx)
+     (ks : List Scope.Domain.Kind) (C : TypeCtx) (Γ : Ctx) (Φ : List Pred) (t : Tel) (body : Block) : Prop :=
+-  if ks = [] then BodyTy D B op Q C Γ Φ t body else OpenSurface.BodyTy D B ks op Q C Γ Φ t body
++  if ks = [] then
++    BodyTy D B op Q C Γ Φ t body ∨ OpenSurface.BodyTy D B [] op Q C Γ Φ t body
++  else OpenSurface.BodyTy D B ks op Q C Γ Φ t body
+ 
+-/-- 範囲パラメータのない本体は、元の表層の本体の判断と同値である。 -/
++/-- 範囲パラメータのない本体も、旧判断か開いた有限な導出を持つ。 -/
+ @[simp] theorem bodyTyR_nil {D B op Q C Γ Φ t body} :
+-    BodyTyR D B op Q [] C Γ Φ t body ↔ BodyTy D B op Q C Γ Φ t body := by
++    BodyTyR D B op Q [] C Γ Φ t body ↔
++      BodyTy D B op Q C Γ Φ t body ∨ OpenSurface.BodyTy D B [] op Q C Γ Φ t body := by
+   simp [BodyTyR]
+ 
++
++/-- 旧の閉じた本体の導出は、空の範囲文脈の左の枝で保つ。 -/
++theorem BodyTy.toBodyTyR {D B op Q C Γ Φ t body}
++    (h : BodyTy D B op Q C Γ Φ t body) : BodyTyR D B op Q [] C Γ Φ t body :=
++  bodyTyR_nil.mpr (Or.inl h)
++
++/-- 開いた有限な本体の導出は、範囲文脈の空・非空によらず使える。 -/
++theorem BodyTyR.of_open {D B op Q ks C Γ Φ t body}
++    (h : OpenSurface.BodyTy D B ks op Q C Γ Φ t body) : BodyTyR D B op Q ks C Γ Φ t body := by
++  by_cases hk : ks = []
++  · subst ks; exact bodyTyR_nil.mpr (Or.inr h)
++  · simpa only [BodyTyR,hk,ite_false] using h
++
+ /-- 関数の定義の型付け。 -/
+ def Def.WellTyped (D : Declarations) (B : Builtins) (opPrim : OpPrim) (d : Def) : Prop :=
+   NamesWF d.coreNames d.coreParams ∧
+@@ -58,7 +74,7 @@ def ImplDecl.WellTyped (D : Declarations) (B : Builtins) (opPrim : OpPrim) (id :
+     (∀ s ∈ cd.supers, ∃ u, id.supers s = some u ∧
+       DictEv.HasType D B (TypeCtx.values id.tparams) (bindParams [] id.dictTys) u (.dict s id.target))
+ 
+-/-- 選んだ実装の全メソッドが範囲を束縛しなければ、元の閉じた本体の判断へ戻る。 -/
++/-- 選んだ実装の全メソッドが範囲を束縛しなければ、空文脈の二つの本体の判断へ戻る。 -/
+ theorem ImplDecl.wellTyped_no_ranges {D B op id views}
+     (hkr : ∀ cd, D.classes id.cls = some cd → ∀ m ms, cd.methods m = some ms → ms.rkinds = []) :
+     ImplDecl.WellTyped D B op id views ↔
+@@ -69,9 +85,12 @@ theorem ImplDecl.wellTyped_no_ranges {D B op id views}
+     TypeAnnotations D.core (TypeCtx.values id.tparams) [] id.dictTys ∧
+     (∀ m ms, cd.methods m = some ms → ∃ body, id.methods m = some body ∧
+       NamesWF ms.names ms.params ∧
+-      BodyTy (D.withView (views m)) B op (QTel ms.tel) (ms.tparams ++ TypeCtx.values id.tparams)
++      (BodyTy (D.withView (views m)) B op (QTel ms.tel) (ms.tparams ++ TypeCtx.values id.tparams)
+         (bindParams [] (id.dictTys.map (Ty.shift ms.tparams.length 0))) []
+-        (Tel.shiftV id.dictTys.length 0 (Tel.bind (typeEnvAt ms.tparams.length [id.target] []) ms.tel)) body) ∧
++        (Tel.shiftV id.dictTys.length 0 (Tel.bind (typeEnvAt ms.tparams.length [id.target] []) ms.tel)) body ∨
++      OpenSurface.BodyTy (D.withView (views m)) B [] op (QTel ms.tel) (ms.tparams ++ TypeCtx.values id.tparams)
++        (bindParams [] (id.dictTys.map (Ty.shift ms.tparams.length 0))) []
++        (Tel.shiftV id.dictTys.length 0 (Tel.bind (typeEnvAt ms.tparams.length [id.target] []) ms.tel)) body)) ∧
+     (∀ s ∈ cd.supers, ∃ u, id.supers s = some u ∧
+       DictEv.HasType D B (TypeCtx.values id.tparams) (bindParams [] id.dictTys) u (.dict s id.target)) := by
+   constructor
+@@ -93,12 +112,13 @@ theorem BodyTy.desugar {D op Q C Γ Φ t body} (h : BodyTy D B op Q C Γ Φ t bo
+   | done hb => exact .done (hb.desugar hR hA)
+   | param _ ih => exact .param ih
+ 
+-/-- 範囲のない定義の条件は、元の名前・kind・注釈・本体の四条件へ戻る。 -/
++/-- 範囲のない定義は、名前・kind・注釈と、空文脈の二つの本体の判断を持つ。 -/
+ theorem Def.wellTyped_no_ranges {D op d} (hr : d.rangeParams = []) :
+     Def.WellTyped D B op d ↔ NamesWF d.coreNames d.coreParams ∧
+       Ty.HasKind D.core (TypeCtx.kinds d.tparams) (.dependentFn d.toFunDecl.tel) .value ∧
+       Ty.Annotation D.core d.tparams [] (.dependentFn d.toFunDecl.tel) ∧
+-      BodyTy D B op (QTel d.toFunDecl.tel) d.tparams [] [] d.toFunDecl.tel d.body := by
++      (BodyTy D B op (QTel d.toFunDecl.tel) d.tparams [] [] d.toFunDecl.tel d.body ∨
++        OpenSurface.BodyTy D B [] op (QTel d.toFunDecl.tel) d.tparams [] [] d.toFunDecl.tel d.body) := by
+   simp only [Def.WellTyped, hr, Ty.annotationR_nil, bodyTyR_nil]
+ 
+ /-- 表層の本体の一度の導出から、核の全適格具体化の判断を得る。 -/
+@@ -107,7 +127,9 @@ theorem BodyTyR.desugar {D op Q ks C Γ Φ t body} (h : BodyTyR D B op Q ks C Γ
+     TelBodyTyR P B StoreTy.empty Q ks C Γ Φ t (desugarBlock op .tail body) := by
+   by_cases hk : ks = []
+   · subst ks
+-    exact telBodyTyR_nil.mpr ((bodyTyR_nil.mp h).desugar hR hA)
++    rcases bodyTyR_nil.mp h with hclosed | hopen
++    · exact telBodyTyR_nil.mpr (hclosed.desugar hR hA)
++    · exact hopen.desugar hR hA
+   · exact (by simpa only [BodyTyR, hk, ite_false] using h : OpenSurface.BodyTy D B ks op Q C Γ Φ t body).desugar hR hA
+ 
+ theorem Def.WellTyped.desugar {D op d} (h : Def.WellTyped D B op d) (hR : D.Realizes P)
+diff --git a/formal/Benitoite/Release/Refinement/Surface/Property1Calls.lean b/formal/Benitoite/Release/Refinement/Surface/Property1Calls.lean
+index be41bea07..40bbce576 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/Property1Calls.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/Property1Calls.lean
+@@ -25,6 +25,18 @@ theorem renameTy_add (k : Nat) : renameTy (· + k) = Ty.shiftV k 0 := by
+ theorem renameEff_add (k : Nat) : renameEff (· + k) = Eff.shiftV k 0 := by
+   rw [← shiftIndex_add, renameEff_shiftIndex]
+ 
++/-- 空列と非空列の操作値を同じ署名の具体化で構成する。 -/
++theorem _root_.Benitoite.Release.Refinement.HasTypeVQ.operation_ranges {P B Ψ Q C Γ Φ o od ts rs}
++    (ho : P.ops o = some od) (hn : NamesWF od.names od.params)
++    (ha : SatAll B C ts od.tparams)
++    (hs : SignatureInstance P C Γ (od.instTel rs) (List.replicate od.tparams.length .value) ts [])
++    (hr : RangesFit rs od.rkinds) :
++    HasTypeVQ P B Ψ Q C Γ Φ (.op o ts (rs.map RangeIx.fixed))
++      (.dependentFn (instantiatedTel (od.instTel rs) ts [])) := by
++  cases rs with
++  | nil => exact .V_Op ho hn ha hs (RangesFit.nil_iff.mp hr)
++  | cons r rs => exact .V_OpR ho hn hr ha hs
++
+ /-- 値の頭を元の文脈で型付ける。 -/
+ theorem CallHeadTy.app_value {D Γ Φ f t ds v dl} (h : CallHeadTy D B Q C Γ f t ds)
+     (hd : directCallee f = some (.app v dl)) (hR : D.Realizes P) :
+@@ -58,14 +70,14 @@ theorem CallHeadTy.app_value {D Γ Φ f t ds v dl} (h : CallHeadTy D B Q C Γ f
+     simp only [directCallee, Option.some.injEq, CallHead.app.injEq] at hd
+     obtain ⟨rfl, rfl⟩ := hd
+     exact ⟨.V_Prim hb hr hn ha (hs.sameTypes hR.types), by simp [DictEv.toValList]⟩
+-  | op ho hdp hn hs hsi hkr =>
++  | opRanges ho hdp hn hs hsi hfit =>
+     simp only [directCallee, Option.some.injEq, CallHead.app.injEq] at hd
+     obtain ⟨rfl, rfl⟩ := hd
+-    exact ⟨.V_Op (hR.types.ops ▸ ho) hn hs (hsi.sameTypes hR.types) hkr, by simp [DictEv.toValList]⟩
+-  | opDicts ho hdp hn hs hsi hkr =>
++    exact ⟨.operation_ranges (hR.types.ops ▸ ho) hn hs (hsi.sameTypes hR.types) hfit, by simp [DictEv.toValList]⟩
++  | opDictsRanges ho hdp hn hs hsi hfit =>
+     simp only [directCallee, Option.some.injEq, CallHead.app.injEq] at hd
+     obtain ⟨rfl, rfl⟩ := hd
+-    exact ⟨.V_Op (hR.types.ops ▸ ho) hn hs (hsi.sameTypes hR.types) hkr, rfl⟩
++    exact ⟨.operation_ranges (hR.types.ops ▸ ho) hn hs (hsi.sameTypes hR.types) hfit, rfl⟩
+   | methRanges => simp [directCallee] at hd
+   | external => simp [directCallee] at hd
+ 
+diff --git a/formal/Benitoite/Release/Refinement/Surface/Rules.lean b/formal/Benitoite/Release/Refinement/Surface/Rules.lean
+index 823b1bb83..a0facd4a8 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/Rules.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/Rules.lean
+@@ -118,14 +118,14 @@ inductive CallHeadTy (D : Declarations) (B : Builtins) (Q : NoFailCtx) (C : Type
+       SignatureInstance D.core C Γ (Tel.instR rs s.tel) (TypeCtx.kinds s.tparams) ts es →
+       CallHeadTy D B Q C Γ (.primName b ts es (rs.map RangeIx.fixed))
+         (instantiatedTel (Tel.instR rs s.tel) ts es) []
+-  | op {o od ts} : D.ops o = some od → od.dictParams = [] → NamesWF od.names od.params →
++  | opRanges {o od ts rs} : D.ops o = some od → od.dictParams = [] → NamesWF od.names od.params →
+       SatAll B C ts od.tparams →
+-      SignatureInstance D.core C Γ od.tel (List.replicate od.tparams.length .value) ts [] → od.rkinds = [] →
+-      CallHeadTy D B Q C Γ (.opName o ts) (instantiatedTel od.tel ts []) []
+-  | opDicts {o od ts ds names ps} : D.ops o = some od → od.dictParams ≠ [] → NamesWF od.names od.params →
++      SignatureInstance D.core C Γ (od.instTel rs) (List.replicate od.tparams.length .value) ts [] → RangesFit rs od.rkinds →
++      CallHeadTy D B Q C Γ (.opName o ts (rs.map RangeIx.fixed)) (instantiatedTel (od.instTel rs) ts []) []
++  | opDictsRanges {o od ts ds names ps rs} : D.ops o = some od → od.dictParams ≠ [] → NamesWF od.names od.params →
+       SatAll B C ts od.tparams →
+-      SignatureInstance D.core C Γ od.tel (List.replicate od.tparams.length .value) ts [] → od.rkinds = [] →
+-      CallHeadTy D B Q C Γ (.opDicts o ts ds names ps) (instantiatedTel od.tel ts []) ds
++      SignatureInstance D.core C Γ (od.instTel rs) (List.replicate od.tparams.length .value) ts [] → RangesFit rs od.rkinds →
++      CallHeadTy D B Q C Γ (.opDicts o ts ds names ps (rs.map RangeIx.fixed)) (instantiatedTel (od.instTel rs) ts []) ds
+   | methRanges {d cl τ cd m ms ss es us names ps rs} :
+       DictEv.HasType D B C Γ d (.dict cl τ) → D.classes cl = some cd → cd.methods m = some ms →
+       NamesWF ms.names ms.params → SatAll B C ss (TypeCtx.constraints ms.tparams) →
+@@ -136,6 +136,24 @@ inductive CallHeadTy (D : Declarations) (B : Builtins) (Q : NoFailCtx) (C : Type
+   | external {f d ts} : D.core.externalFunction f = some d → ExternalCallAdmissible D.core B C d ts →
+       CallHeadTy D B Q C Γ (.externalName f ts) (Tel.bind (typeEnv ts) d.parameters) []
+ 
++/-- 範囲パラメータを持たない操作は、空列の一般規則を使う。 -/
++theorem CallHeadTy.op {D B Q C Γ o od ts}
++    (ho : D.ops o = some od) (hd : od.dictParams = []) (hn : NamesWF od.names od.params)
++    (ha : SatAll B C ts od.tparams)
++    (hs : SignatureInstance D.core C Γ od.tel (List.replicate od.tparams.length .value) ts [])
++    (hk : od.rkinds = []) :
++    CallHeadTy D B Q C Γ (.opName o ts) (instantiatedTel od.tel ts []) [] :=
++  .opRanges (rs := []) ho hd hn ha hs (RangesFit.nil_iff.mpr hk)
++
++/-- 辞書付き操作の空列の系。 -/
++theorem CallHeadTy.opDicts {D B Q C Γ o od ts ds names ps}
++    (ho : D.ops o = some od) (hd : od.dictParams ≠ []) (hn : NamesWF od.names od.params)
++    (ha : SatAll B C ts od.tparams)
++    (hs : SignatureInstance D.core C Γ od.tel (List.replicate od.tparams.length .value) ts [])
++    (hk : od.rkinds = []) :
++    CallHeadTy D B Q C Γ (.opDicts o ts ds names ps) (instantiatedTel od.tel ts []) ds :=
++  .opDictsRanges (rs := []) ho hd hn ha hs (RangesFit.nil_iff.mpr hk)
++
+ /-- 範囲パラメータを持たないメソッドの頭は、空の範囲列で一般の規則を使う。 -/
+ theorem CallHeadTy.meth {D B Q C Γ d cl τ cd m ms ss es us names ps}
+     (hd : DictEv.HasType D B C Γ d (.dict cl τ)) (hc : D.classes cl = some cd)
+@@ -352,19 +370,19 @@ mutual
+           ((shiftTypes 1 0 t).shiftV 2 0) ((shiftRowsTypes 1 0 ec).shiftV 2 0) →
+         HasTypeQ D B opPrim Q Δ C Γ Φ R p (.handleFail E t body clause) t (Eff.union rest ec)
+     /-- 01-12「ハンドラ」: 操作を値として使う。 -/
+-    | E_Op {Δ C Γ Φ R p o ts t} :
+-        CallHeadTy D B Q C Γ (.opName o ts) t [] →
+-        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.opName o ts) (.dependentFn t) Eff.empty
++    | E_Op {Δ C Γ Φ R p o ts xs t} :
++        CallHeadTy D B Q C Γ (.opName o ts xs) t [] →
++        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.opName o ts xs) (.dependentFn t) Eff.empty
+     /-- 01-12「形式化した操作の制約と節の辞書」: 辞書を値の作成時に捕え、公開の引数だけをラムダで受ける。 -/
+-    | E_OpDicts {Δ C Γ Φ R p o ts ds names ps t r ε r' e'} :
+-        CallHeadTy D B Q C Γ (.opDicts o ts ds names ps) t ds →
++    | E_OpDicts {Δ C Γ Φ R p o ts ds names ps xs t r ε r' e'} :
++        CallHeadTy D B Q C Γ (.opDicts o ts ds names ps xs) t ds →
+         NamesWF names ps → Ty.Annotation D.core C Γ (.fn names ps r ε) →
+         ValsTel D B C (hideConts Γ) ps.length (bindParams (hideConts Γ) ps) (liftMany ps.length Φ)
+           (ds.map (fun d => d.toVal.rename (· + ps.length)) ++ boundVars ps.length)
+           (Tel.shiftV ps.length 0 t) r' e' →
+         Ty.LeQ D.core (bindParams (hideConts Γ) ps) (liftMany ps.length Φ) r' (r.shiftV ps.length 0) →
+         Eff.Covers (bindParams (hideConts Γ) ps) (liftMany ps.length Φ) (Eff.shiftV ps.length 0 ε) e' →
+-        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.opDicts o ts ds names ps) (.fn names ps r ε) Eff.empty
++        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.opDicts o ts ds names ps xs) (.fn names ps r ε) Eff.empty
+     /-- 01-12「外部の型と関数」: 外部関数を値として使う。 -/
+     | E_ExternalName {Δ C Γ Φ R p f d ts} :
+         D.core.externalFunction f = some d → ExternalCallAdmissible D.core B C d ts →
+diff --git a/formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean b/formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean
+index 89a7a82d8..42d13779a 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean
+@@ -361,7 +361,7 @@ mutual
+       have := scopedValues.shift (k := ps.length) (c := 0) (Nat.zero_le _) (DictEv.ScopedList.toValList_ranges (nr := nr) hs.2.2.1)
+       simpa only [shiftIndex_add] using this
+     | .E_OpDicts (ps := ps) _ _ _ _ _ _ =>
+-      refine ⟨hs.2.2.1, hs.2.2.2.1, ⟨scopedTypes_shiftTs _ hs.1, by intro _ h; cases h⟩, scopedValues_append ?_ (boundVars_scoped _ _)⟩
++      refine ⟨hs.2.2.1, hs.2.2.2.1, ⟨scopedTypes_shiftTs _ hs.1, hs.2.2.2.2⟩, scopedValues_append ?_ (boundVars_scoped _ _)⟩
+       have := scopedValues.shift (k := ps.length) (c := 0) (Nat.zero_le _) (DictEv.ScopedList.toValList_ranges (nr := nr) hs.2.1)
+       simpa only [shiftIndex_add] using this
+     | .E_MethName (ps := ps) _ _ _ _ _ _ =>
+diff --git a/formal/Benitoite/Release/Refinement/Surface/Theorems.lean b/formal/Benitoite/Release/Refinement/Surface/Theorems.lean
+index c548a3259..5790fd71e 100644
+--- a/formal/Benitoite/Release/Refinement/Surface/Theorems.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/Theorems.lean
+@@ -261,7 +261,9 @@ theorem BodyTyR.scoped {D op Q ks C Γ Φ t body ne} (h : BodyTyR D B op Q ks C
+     (desugarBlock op .tail body).SourceScoped ks.length C.length ne (Γ.length + telBinders t) := by
+   by_cases hk : ks = []
+   · subst ks
+-    exact (bodyTyR_nil.mp h).scoped hs
++    rcases bodyTyR_nil.mp h with hclosed | hopen
++    · exact hclosed.scoped hs
++    · exact hopen.scoped hs
+   · exact (by simpa only [BodyTyR, hk, ite_false] using h : OpenSurface.BodyTy D B ks op Q C Γ Φ t body).scoped hs
+ 
+ /-- 同じ型の宣言を持つプログラムへ、範囲文脈の署名の形成を移す。 -/
+diff --git a/formal/Benitoite/Release/Refinement/SurfaceMainExamples.lean b/formal/Benitoite/Release/Refinement/SurfaceMainExamples.lean
+index fbdb5c094..41e39b915 100644
+--- a/formal/Benitoite/Release/Refinement/SurfaceMainExamples.lean
++++ b/formal/Benitoite/Release/Refinement/SurfaceMainExamples.lean
+@@ -111,8 +111,7 @@ theorem checked (externals : List (ExternalKey × ExternalDecl)) : CheckTables.C
+       · simp [Examples.mainDef,FunDecl.tel,FunDecl.coreNames,FunDecl.coreParams,FunDecl.dictTys,internalNames,signatureTel,
+           Ty.HasKind,kindsTel,kindsEff,kindsList,Eff.empty]
+       · exact (Examples.mainTel_annotation _).range_empty
+-      · apply bodyTyR_nil.mpr
+-        exact .done .B_Empty
++      · exact (BodyTy.done HasBlockQ.B_Empty).toBodyTyR
+     · cases hd
+   extension := CheckTables.Extends.refl _
+   effects := by
+diff --git a/formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean b/formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean
+index b56cfaa2d..22f426e12 100644
+--- a/formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean
++++ b/formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean
+@@ -595,12 +595,13 @@ theorem wellTyped : source.WellTyped table op where
+     · refine ⟨by simp [mainDef, Examples.mainDef, FunDecl.coreNames, FunDecl.coreParams, FunDecl.dictTys,
+           internalNames, NamesWF], ?_, by rw [mainDef_tel]; exact (mainEff_annotation []).range_empty, ?_⟩
+       · rw [mainDef_tel]; simp [Ty.HasKind, kindsTel, kindsEff, kindsList, mainEff]
+-      · rw [mainDef_tel]; exact .done (body_typed _ _ _)
++      · rw [mainDef_tel]; apply BodyTy.toBodyTyR; exact .done (body_typed _ _ _)
+     · refine ⟨by simp [gDef, Examples.mainDef, FunDecl.coreNames, FunDecl.coreParams, FunDecl.dictTys,
+           internalNames, NamesWF], ?_, ?_, ?_⟩
+       · rw [gDef_tel]; simp [Ty.HasKind, kindsTel, kindsEff, kindsList, narrowEff]
+       · rw [gDef_tel]; exact (param_annotation narrow_annotation []).range_empty
+       · rw [gDef_tel]
++        apply BodyTy.toBodyTyR
+         exact .param (.done (.B_LastDiscard (read_typed_in narrowEff (by simpa using Eff.Covers.refl [] [] narrowEff)
+           _ _ _ _ _ (by simp [Ctx.extend, Ty.shiftV]))))
+     · refine ⟨by simp [hDef, Examples.mainDef, FunDecl.coreNames, FunDecl.coreParams, FunDecl.dictTys,
+@@ -608,6 +609,7 @@ theorem wellTyped : source.WellTyped table op where
+       · rw [hDef_tel]; simp [Ty.HasKind, kindsTel, kindsEff, kindsList, mainEff]
+       · rw [hDef_tel]; exact (param_annotation mainEff_annotation []).range_empty
+       · rw [hDef_tel]
++        apply BodyTy.toBodyTyR
+         exact .param (.done (.B_LastDiscard (callG_typed _ _ _ _ _ (by simp [Ctx.extend, Ty.shiftV]))))
+   impls := by intro i id hi; cases hi
+   effects := ⟨fun _ _ _ h => by simp [Program.declarationsFor, Program.declarations, Declarations.core, source,
+diff --git a/formal/Benitoite/Release/Refinement/SurfaceTargetObservedExamples.lean b/formal/Benitoite/Release/Refinement/SurfaceTargetObservedExamples.lean
+index 47e1cfcf5..c9b938473 100644
+--- a/formal/Benitoite/Release/Refinement/SurfaceTargetObservedExamples.lean
++++ b/formal/Benitoite/Release/Refinement/SurfaceTargetObservedExamples.lean
+@@ -175,7 +175,7 @@ theorem wellTyped (p : String) : (source p).WellTyped (table p) op where
+       refine ⟨by simp [mainDef, Examples.mainDef, FunDecl.coreNames, FunDecl.coreParams, FunDecl.dictTys,
+           internalNames, NamesWF], ?_, by rw [mainDef_tel]; exact (main_annotation _).range_empty, ?_⟩
+       · rw [mainDef_tel]; simp [Ty.HasKind, kindsTel, kindsEff, kindsList, readEff, Eff.single]
+-      · rw [mainDef_tel]; exact .done (.B_LastDiscard (read_typed p _))
++      · rw [mainDef_tel]; apply BodyTy.toBodyTyR; exact .done (.B_LastDiscard (read_typed p _))
+     · cases hd
+   impls := by intro i id hi; cases hi
+   effects := ⟨fun _ _ _ h => by simp [Program.declarationsFor, Program.declarations, Declarations.core, source,
+diff --git a/formal/Benitoite/Release/Refinement/SurfaceTargetReachExamples.lean b/formal/Benitoite/Release/Refinement/SurfaceTargetReachExamples.lean
+index 346e1999b..6fcfc4064 100644
+--- a/formal/Benitoite/Release/Refinement/SurfaceTargetReachExamples.lean
++++ b/formal/Benitoite/Release/Refinement/SurfaceTargetReachExamples.lean
+@@ -147,7 +147,7 @@ theorem wellTyped : source.WellTyped table op where
+       refine ⟨by simp [mainDef, Examples.mainDef, FunDecl.coreNames, FunDecl.coreParams, FunDecl.dictTys,
+           internalNames, NamesWF], ?_, by rw [mainDef_tel]; exact (main_annotation _).range_empty, ?_⟩
+       · rw [mainDef_tel]; simp [Ty.HasKind, kindsTel, kindsEff, kindsList, writeEff, Eff.single]
+-      · rw [mainDef_tel]; exact .done (.B_LastDiscard (print_typed _ _))
++      · rw [mainDef_tel]; exact BodyTy.toBodyTyR (.done (.B_LastDiscard (print_typed _ _)))
+     · cases hd
+   impls := by intro i id hi; cases hi
+   effects := ⟨fun _ _ _ h => by simp [Program.declarationsFor, Program.declarations, Declarations.core, source,
+diff --git a/formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean b/formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean
+index bccbf2213..c4a804f51 100644
+--- a/formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean
++++ b/formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean
+@@ -771,18 +771,20 @@ theorem wellTyped : source.WellTyped table op where
+     · refine ⟨by simp [mainDef, Examples.mainDef, FunDecl.coreNames, FunDecl.coreParams, FunDecl.dictTys,
+           internalNames, NamesWF], ?_, by rw [mainDef_tel]; exact (mainEff_annotation []).range_empty, ?_⟩
+       · rw [mainDef_tel]; simp [Ty.HasKind, kindsTel, kindsEff, kindsList, mainEff]
+-      · rw [mainDef_tel]; exact .done (body_typed _ _ _)
++      · rw [mainDef_tel]; apply BodyTy.toBodyTyR; exact .done (body_typed _ _ _)
+     · refine ⟨by simp [fDef, Examples.mainDef, FunDecl.coreNames, FunDecl.coreParams, FunDecl.dictTys,
+           internalNames, NamesWF], ?_, ?_, ?_⟩
+       · rw [fDef_tel]; simp [Ty.HasKind, kindsTel, kindsEff, kindsList, mainEff]
+       · rw [fDef_tel]; exact (param_annotation mainEff_annotation []).range_empty
+       · rw [fDef_tel]
++        apply BodyTy.toBodyTyR
+         exact .param (.done (.B_LastDiscard (write_typed _ _ _ _ _ (by simp [Ctx.extend, Ty.shiftV]))))
+     · refine ⟨by simp [gDef, Examples.mainDef, FunDecl.coreNames, FunDecl.coreParams, FunDecl.dictTys,
+           internalNames, NamesWF], ?_, ?_, ?_⟩
+       · rw [gDef_tel]; simp [Ty.HasKind, kindsTel, kindsEff, kindsList, narrowEff]
+       · rw [gDef_tel]; exact (param_annotation narrow_annotation []).range_empty
+       · rw [gDef_tel]
++        apply BodyTy.toBodyTyR
+         exact .param (.done (.B_LastDiscard (write_typed_in narrowEff (by simpa using Eff.Covers.refl [] [] narrowEff)
+           _ _ _ _ _ (by simp [Ctx.extend, Ty.shiftV]))))
+     · refine ⟨by simp [hDef, Examples.mainDef, FunDecl.coreNames, FunDecl.coreParams, FunDecl.dictTys,
+@@ -790,6 +792,7 @@ theorem wellTyped : source.WellTyped table op where
+       · rw [hDef_tel]; simp [Ty.HasKind, kindsTel, kindsEff, kindsList, mainEff]
+       · rw [hDef_tel]; exact (param_annotation mainEff_annotation []).range_empty
+       · rw [hDef_tel]
++        apply BodyTy.toBodyTyR
+         exact .param (.done (.B_LastDiscard (callG_typed _ _ _ _ _ (by simp [Ctx.extend, Ty.shiftV]))))
+   impls := by intro i id hi; cases hi
+   effects := ⟨fun _ _ _ h => by simp [Program.declarationsFor, Program.declarations, Declarations.core, source,
+diff --git a/formal/Benitoite/Release/Refinement/Surface/ClauseNormalTransport.lean b/formal/Benitoite/Release/Refinement/Surface/ClauseNormalTransport.lean
+new file mode 100644
+index 000000000..074ae60aa
+--- /dev/null
++++ b/formal/Benitoite/Release/Refinement/Surface/ClauseNormalTransport.lean
+@@ -0,0 +1,190 @@
++import Benitoite.Release.Refinement.Surface.NormalContext
++import Benitoite.Release.Refinement.TypeShiftContracts
++import Benitoite.Release.Refinement.CaptureRegularity
++
++/-! # 節の具体化で生じる戻り値の契約の正規形の差 -/
++namespace Benitoite.Release.Refinement.Surface.ClauseNormalTransport
++noncomputable section
++
++/-- 戻り値の契約は、正規形が等しく、対象側の注釈が形成されている。 -/
++structure ReturnEq (P : Refinement.Program) (C : TypeCtx) (Γ : Ctx) (R S : Option Ty) : Prop where
++  normal : R.map Ty.norm = S.map Ty.norm
++  annotation : ∀ a, S = some a → Ty.Annotation P C Γ a
++
++private theorem annotation_many {P C Γ a} (ha : Ty.Annotation P C Γ a) (ps : List Ty) :
++    Ty.Annotation P C (Γ.extendMany ps) (a.shiftV ps.length 0) := by
++  induction ps generalizing Γ a with
++  | nil => simpa only [Ctx.extendMany,List.length_nil,Ty.shiftV_zero] using ha
++  | cons x ps ih =>
++    have hh := ih ((ShiftMap.outerValue Γ (some (x.shiftV 1 0))).annotation ha)
++    simpa only [Ctx.extendMany,Ctx.extend,List.length_cons,Ty.shiftV_add,Nat.add_comm 1] using hh
++
++theorem ReturnEq.shift {P C Γ Δ R S k} (h : ReturnEq P C Γ R S)
++    (hm : ShiftMap k 0 Γ Δ) :
++    ReturnEq P C Δ (R.map (Ty.shiftV k 0)) (S.map (Ty.shiftV k 0)) := by
++  constructor
++  · simpa only [Option.map_map,Function.comp_def,Ty.norm_shiftV] using congrArg (Option.map (Ty.shiftV k 0)) h.normal
++  · intro a ha
++    obtain ⟨b,hb,rfl⟩ := Option.map_eq_some_iff.mp ha
++    exact hm.annotation (h.annotation b hb)
++
++theorem ReturnEq.poly {P C Γ R S} (h : ReturnEq P C Γ R S)
++    (extra : TypeCtx) (ps : List Ty) (tail : Option Ty) :
++    ReturnEq P (extra ++ C) (tail :: (((Γ.shiftE extra.length).extendMany ps).map (Option.map (Ty.shiftV 1 0))))
++      (R.map (fun r => (shiftTypes extra.length 0 r).shiftV (ps.length+1) 0))
++      (S.map (fun r => (shiftTypes extra.length 0 r).shiftV (ps.length+1) 0)) := by
++  constructor
++  · simpa only [Option.map_map,Function.comp_def,Ty.norm_shiftV,Ty.norm_shiftTypes] using
++      congrArg (Option.map (fun r => (shiftTypes extra.length 0 r).shiftV (ps.length+1) 0)) h.normal
++  · intro a ha
++    obtain ⟨b,hb,rfl⟩ := Option.map_eq_some_iff.mp ha
++    have h0 := (TypeCtxMap.shiftEAt Γ extra.length 0).annotation
++      (C' := extra ++ C) (by simp [Nat.add_comm]) (h.annotation b hb)
++      (by simpa only [shiftIndex_add] using TypeParamRenaming.prefix C extra)
++    have h1 := annotation_many h0 ps
++    have h2 := (ShiftMap.outerValue ((Γ.shiftE extra.length).extendMany ps) tail).annotation h1
++    simpa only [Ty.shiftV_add,Nat.add_comm] using h2
++
++/-- 節の型・値の束縛の下へ、外側の注釈を移す。 -/
++theorem annotation_clause {P C Γ a} (ha : Ty.Annotation P C Γ a)
++    (sg : OpSig) (t : Ty) (e : Eff) :
++    Ty.Annotation P (sg.tparams ++ C) (sg.context Γ t e)
++      ((shiftTypes sg.tparams.length 0 a).shiftV (sg.params.length+1) 0) := by
++  have hr : ReturnEq P C Γ (some a) (some a) := ⟨rfl, by intro b hb; cases hb; exact ha⟩
++  have hh := (hr.poly sg.tparams sg.params (some ((sg.continuation t e).shiftV 1 0))).annotation
++    ((shiftTypes sg.tparams.length 0 a).shiftV (sg.params.length+1) 0) rfl
++  simpa only [OpSig.context,Ctx.extend] using hh
++
++/-- 節の下でも、外側の効果の注釈を同じ型・値の移しで読む。 -/
++theorem row_annotation_clause {P C Γ e} (ha : RowAnnotations P C Γ [e])
++    (sg : OpSig) (t : Ty) (f : Eff) :
++    RowAnnotations P (sg.tparams ++ C) (sg.context Γ t f)
++      [((shiftRowsTypes sg.tparams.length 0 e).shiftV (sg.params.length+1) 0)] := by
++  intro e' he
++  simp only [List.mem_singleton] at he
++  subst e'
++  simpa only [shiftTypes,Ty.shiftV,shiftTypesList,shiftVTys] using
++    annotation_clause (ha e (by simp)) sg t f
++
++/-- 実行時の継続セルを持たないストア。表層の脱糖は空ストアを使う。 -/
++def NoCont (Ψ : StoreTy) : Prop := ∀ l b t e R, Ψ l ≠ some (.cont b t e R)
++
++private theorem NoCont.hide {Ψ} (h : NoCont Ψ) : NoCont (hideBuilders Ψ) := by
++  intro l b t e R he
++  unfold hideBuilders at he
++  cases hv : Ψ l with
++  | none => simp [hv] at he
++  | some s => cases s <;> simp_all [NoCont]
++
++mutual
++  theorem comp_return {P B Ψ Q C Γ Φ R m a e L}
++      (h : HasTypeCQ P B Ψ Q C Γ Φ R m a e L) (hs : NoCont Ψ) {S}
++      (hr : ReturnEq P C Γ R S) : HasTypeCQ P B Ψ Q C Γ Φ S m a e L := by
++    match h with
++    | .C_BuilderLet ha hk hb hd => exact .C_BuilderLet ha hk (comp_return hb hs (hr.shift (ShiftMap.outerNone Γ))) hd
++    | .C_BuilderOp ha hk hl hv => exact .C_BuilderOp ha hk hl hv
++    | .C_Return hv => exact .C_Return hv
++    | .C_Let (a := a0) hm hn hd =>
++      exact .C_Let (comp_return hm hs hr)
++        (comp_return hn hs (hr.shift (ShiftMap.outerValue Γ (some (a0.shiftV 1 0))))) hd
++    | .C_App hf hv => exact .C_App hf hv
++    | .C_DependentApp hf hv => exact .C_DependentApp hf hv
++    | .C_If hv ho hm hn => exact .C_If hv ho (comp_return hm hs hr) (comp_return hn hs hr)
++    | .C_Match hv ho ha hd he => exact .C_Match hv ho (arms_return ha hs hr) hd he
++    | .C_Lazy hb ha => exact .C_Lazy hb ha
++    | .C_Escape (r := r) hv ha =>
++      cases hS : S with
++      | none => have hx := hr.normal; simp [hS] at hx
++      | some s =>
++        have hn : r.norm = s.norm := by simpa only [Option.map_some,Option.some.injEq,hS] using hr.normal
++        have ht := hr.annotation s hS
++        exact .C_Escape (.V_Sub hv (.convert hn) ht.wf ht.sorted ht.declared) ha
++    | .C_Use hv hr0 hb he => exact .C_Use hv hr0 (comp_return hb hs hr) he
++    | .C_Handle hb he hc => exact .C_Handle (comp_return hb hs hr) he (clauses_return hc hs hr)
++    | .C_Handle_Fail hb he hn hc => exact .C_Handle_Fail (comp_return hb hs hr) he hn (failure_return hc hs hr)
++    | .C_Resume hl hv hd => exact .C_Resume hl hv hd
++    | .C_ResumeL hl hv hd => exact False.elim (hs _ _ _ _ _ hl)
++    | .C_ResumeNorm hl hv hd => exact .C_ResumeNorm hl hv hd
++    | .C_ResumeLNorm hl hn hv hd => exact False.elim (hs _ _ _ _ _ hl)
++    | .C_Normal hb => exact .C_Normal (comp_return hb hs hr)
++    | .C_Meth hd hc hm hn hsat hi hrows hargs hv ha hk => exact .C_Meth hd hc hm hn hsat hi hrows hargs hv ha hk
++    | .C_MethR hd hc hm hn hsat hi hrows hargs hv ha hk => exact .C_MethR hd hc hm hn hsat hi hrows hargs hv ha hk
++    | .C_External hd he hi hv => exact .C_External hd he hi hv
++    | .C_IssuePathBases h0 h1 h2 h3 h4 h5 h6 h7 => exact .C_IssuePathBases h0 h1 h2 h3 h4 h5 h6 h7
++    | .C_CheckAt ha => exact .C_CheckAt ha
++    | .C_Sub hb hl hc hw hsort hd => exact .C_Sub (comp_return hb hs hr) hl hc hw hsort hd
++    | .C_Eff hb he => exact .C_Eff (comp_return hb hs hr) he
++  termination_by structural h
++
++  theorem arms_return {P B Ψ Q C Γ Φ R obs arms a b e L}
++      (h : HasTypeArmsQ P B Ψ Q C Γ Φ R obs arms a b e L) (hs : NoCont Ψ) {S}
++      (hr : ReturnEq P C Γ R S) : HasTypeArmsQ P B Ψ Q C Γ Φ S obs arms a b e L := by
++    match h with
++    | .nil ha => exact .nil ha
++    | .plain (δ := δ) h0 h1 h2 h3 hb ht =>
++      exact .plain h0 h1 h2 h3
++        (comp_return hb hs (hr.shift (ShiftMap.outer Γ δ))) (arms_return ht hs hr)
++    | .guarded (δ := δ) h0 h1 h2 h3 h4 hg hb ht =>
++      exact .guarded h0 h1 h2 h3 h4 hg
++        (comp_return hb hs (hr.shift (ShiftMap.outer Γ δ))) (arms_return ht hs hr)
++  termination_by structural h
++
++  theorem clauses_return {P B Ψ Q C Γ Φ R eb cs t e L}
++      (h : HasTypeClausesQ P B Ψ Q C Γ Φ R eb cs t e L) (hs : NoCont Ψ) {S}
++      (hr : ReturnEq P C Γ R S) : HasTypeClausesQ P B Ψ Q C Γ Φ S eb cs t e L := by
++    match h with
++    | .nil => exact .nil
++    | .cons (sg := sg) h0 h1 h2 h3 hw hb ht =>
++      exact .cons h0 h1 h2 h3 hw
++        (comp_return hb hs.hide (by simpa only [OpSig.context,Ctx.extend] using hr.poly sg.tparams sg.params (some ((sg.continuation t e).shiftV 1 0))))
++        (clauses_return ht hs hr)
++    | .consRanges (od := od) hd hl hn hc hk hw hb ht =>
++      exact .consRanges hd hl hn hc hk hw (fun us hu =>
++        comp_return (hb us hu) hs.hide (by
++          simpa only [OpSig.context,Ctx.extend] using hr.poly _ _ (some (((od.sigR us).continuation t e).shiftV 1 0))))
++        (clauses_return ht hs hr)
++  termination_by structural h
++
++  theorem failure_return {P B Ψ Q C Γ Φ E R cs t e L}
++      (h : HasFailureClause P B Ψ Q C Γ Φ E R cs t e L) (hs : NoCont Ψ) {S}
++      (hr : ReturnEq P C Γ R S) : HasFailureClause P B Ψ Q C Γ Φ E S cs t e L := by
++    match h with
++    | .one hE ht he hb =>
++      exact .one hE ht he (comp_return hb hs.hide (by
++        simpa only [failureContext,Ctx.extendNone,Ctx.extend,TypeCtx.valueParam,List.length_cons,List.length_nil,List.cons_append,List.nil_append,Ctx.extendMany,Nat.zero_add,Nat.add_zero] using
++          hr.poly [TypeCtx.valueParam] [shiftTypes 1 0 E] none))
++  termination_by structural h
++end
++
++/-- 整形式な型の非通常値は、生の継続型の形を持つ。 -/
++theorem context_shape_of_wf {nr nt nv : Nat} {Γ : Ctx}
++    (hw : ∀ (i : Nat) (a : Ty), Γ[i]? = some (some a) → a.WF nr nt nv) :
++    ∀ (i : Nat) (a : Ty), Γ[i]? = some (some a) →
++      a.Ordinary ∨ (∃ b t e, a = .cont b t e) ∨ a.norm = a := by
++  classical
++  intro i a hi
++  by_cases hc : ∃ b t e, a = .cont b t e
++  · exact Or.inr (Or.inl hc)
++  · exact Or.inl (Ty.WF.ordinary_of_not_cont (hw i a hi) (by
++      intro b t e he
++      exact hc ⟨b,t,e,he⟩))
++
++/-- 空ストアに実行時の継続セルは無い。 -/
++theorem NoCont.empty : NoCont StoreTy.empty := by
++  intro l b t e R h
++  cases h
++
++/-- 正規形の等しい戻り値の契約・結果型・効果を、元の注釈で読む。 -/
++theorem comp_result {P B Ψ Q C Γ Φ R S m a b e f L}
++    (h : HasTypeCQ P B Ψ Q C Γ Φ R m a e L) (hs : NoCont Ψ)
++    (hr : ReturnEq P C Γ R S) (ha : a.norm = b.norm) (he : e.norm = f.norm)
++    (hb : Ty.Annotation P C Γ b) :
++    HasTypeCQ P B Ψ Q C Γ Φ S m b f L := by
++  apply HasTypeCQ.C_Sub (comp_return h hs hr) (.convert ha) ?_ hb.wf hb.sorted hb.declared
++  apply Eff.covers_norm_left.mp
++  apply Eff.covers_norm_right.mp
++  rw [he]
++  exact .refl _ _ _
++
++end
++end Benitoite.Release.Refinement.Surface.ClauseNormalTransport
+diff --git a/formal/Benitoite/Release/Refinement/Surface/ClauseRangeContext.lean b/formal/Benitoite/Release/Refinement/Surface/ClauseRangeContext.lean
+new file mode 100644
+index 000000000..66a25e4de
+--- /dev/null
++++ b/formal/Benitoite/Release/Refinement/Surface/ClauseRangeContext.lean
+@@ -0,0 +1,208 @@
++import Benitoite.Release.Refinement.Surface.ClauseRangeExchange
++import Benitoite.Release.Refinement.RangeExchange
++import Benitoite.Release.Refinement.RangeClauseContracts
++
++/-! # 節の内外を具体化した文脈の照合 -/
++namespace Benitoite.Release.Refinement.Surface.OpenSurface
++noncomputable section
++
++private theorem context_rangeTy_shiftV (rs : List RangeExpr) (a : Ty) (k c : Nat) :
++    rangeTy rs (a.shiftV k c) = (rangeTy rs a).shiftV k c := by
++  cases rs with
++  | nil => rfl
++  | cons r rs =>
++    exact (congrArg Ty.norm (Ty.rawMapRanges_shiftV a (rangeAt 0 (r :: rs)) k c)).trans
++      (Ty.norm_shiftV _ k c)
++
++private theorem context_rangeEff_shiftV (rs : List RangeExpr) (e : Eff) (k c : Nat) :
++    rangeEff rs (Eff.shiftV k c e) = Eff.shiftV k c (rangeEff rs e) := by
++  cases rs with
++  | nil => rfl
++  | cons r rs =>
++    exact (congrArg Eff.norm (Eff.rawMapRanges_shiftV e (rangeAt 0 (r :: rs)) k c)).trans
++      (Eff.norm_shiftV _ k c)
++
++private theorem context_rangeCtx_extend (rs : List RangeExpr) (Γ : Ctx) (a : Ty) :
++    rangeCtx rs (Γ.extend a) = (rangeCtx rs Γ).extend (rangeTy rs a) := by
++  cases rs with
++  | nil => rfl
++  | cons r rs =>
++    simp only [rangeCtx, rangeTy, Ctx.mapRanges, Ctx.extend, List.map_cons, Option.map_some,
++      List.map_map, Option.map_map, Function.comp_def]
++    congr 2
++    · exact context_rangeTy_shiftV (r :: rs) a 1 0
++    · funext a
++      cases a with
++      | none => rfl
++      | some a => exact congrArg some (context_rangeTy_shiftV (r :: rs) a 1 0)
++
++private theorem context_rangeTy_cont (rs : List RangeExpr) (b t : Ty) (e : Eff) :
++    rangeTy rs (.cont b t e) = .cont (rangeTy rs b) (rangeTy rs t) (rangeEff rs e) := by cases rs <;> rfl
++
++
++private theorem context_rangeTy_shiftTypes (rs : List RangeExpr) (a : Ty) (k c : Nat) :
++    rangeTy rs (shiftTypes k c a) = shiftTypes k c (rangeTy rs a) := by
++  cases rs with
++  | nil => rfl
++  | cons r rs => exact (congrArg Ty.norm (shiftTypes_mapRanges a k c _)).trans (Ty.norm_shiftTypes _ _ _)
++
++private theorem context_rangeEff_shiftTypes (rs : List RangeExpr) (e : Eff) (k c : Nat) :
++    rangeEff rs (shiftRowsTypes k c e) = shiftRowsTypes k c (rangeEff rs e) := by
++  cases rs with
++  | nil => rfl
++  | cons r rs => exact (congrArg Eff.norm (shiftRowsTypes_mapRanges e k c _)).trans (Eff.norm_shiftTypes _ _ _)
++
++private theorem context_rangeCtx_shiftE (rs : List RangeExpr) (Γ : Ctx) (k : Nat) :
++    rangeCtx rs (Γ.shiftE k) = (rangeCtx rs Γ).shiftE k := by
++  cases rs with
++  | nil => rfl
++  | cons r rs =>
++    simp only [rangeCtx, Ctx.mapRanges, Ctx.shiftE, Ctx.shiftEAt, List.map_map, Option.map_map, Function.comp_def]
++    congr 1
++    funext oa
++    cases oa with
++    | none => rfl
++    | some a => exact congrArg some (context_rangeTy_shiftTypes (r :: rs) a k 0)
++
++private theorem context_context_rangeCtx_extendMany (rs : List RangeExpr) (Γ : Ctx) (ps : List Ty) :
++    rangeCtx rs (Γ.extendMany ps) = (rangeCtx rs Γ).extendMany (ps.map (rangeTy rs)) := by
++  induction ps generalizing Γ with
++  | nil => rfl
++  | cons a ps ih => simp only [Ctx.extendMany, List.map_cons, ih, context_rangeCtx_extend]
++
++private theorem context_rangeCtx_clauseContext (rs : List RangeExpr) (sg : OpSig) (Γ : Ctx) (t : Ty) (e : Eff) :
++    rangeCtx rs (sg.context Γ t e) =
++      {sg with params := sg.params.map (rangeTy rs), ret := rangeTy rs sg.ret}.context
++        (rangeCtx rs Γ) (rangeTy rs t) (rangeEff rs e) := by
++  simp only [OpSig.context, context_rangeCtx_extend, context_context_rangeCtx_extendMany, context_rangeCtx_shiftE,
++    OpSig.continuation, context_rangeTy_cont, context_rangeTy_shiftV, context_rangeTy_shiftTypes, context_rangeEff_shiftV,
++    context_rangeEff_shiftTypes, List.length_map]
++
++
++private theorem normCtx_extendMany (Γ : Ctx) (ps : List Ty) :
++    (Γ.extendMany ps).map (Option.map Ty.norm) =
++      Ctx.extendMany (Γ.map (Option.map Ty.norm)) (ps.map Ty.norm) := by
++  induction ps generalizing Γ with
++  | nil => rfl
++  | cons a ps ih =>
++    simp only [Ctx.extendMany, List.map_cons, ih, Ctx.extend, List.map_cons, List.map_map,
++      Option.map_some, Option.map_map, Function.comp_def, Ty.norm_shiftV]
++
++private theorem normCtx_shiftE (Γ : Ctx) (k : Nat) :
++    (Γ.shiftE k).map (Option.map Ty.norm) = Ctx.shiftE (Γ.map (Option.map Ty.norm)) k := by
++  simp only [Ctx.shiftE, Ctx.shiftEAt, List.map_map, Option.map_map, Function.comp_def]
++  congr 1
++  funext a
++  cases a <;> simp only [Option.map_some, Option.map_none, Ty.norm_shiftTypes]
++
++private theorem normCtx_extend (Γ : Ctx) (a : Ty) :
++    (Γ.extend a).map (Option.map Ty.norm) = Ctx.extend (Γ.map (Option.map Ty.norm)) a.norm := by
++  simp only [Ctx.extend, List.map_cons, Option.map_some, List.map_map,
++    Option.map_map, Function.comp_def, Ty.norm_shiftV]
++
++private theorem normCtx_clause (sg : OpSig) (Γ : Ctx) (t : Ty) (e : Eff) :
++    (sg.context Γ t e).map (Option.map Ty.norm) =
++      Ctx.extend ((Ctx.shiftE (Γ.map (Option.map Ty.norm)) sg.tparams.length).extendMany
++        (sg.params.map Ty.norm))
++        (.cont sg.ret.norm ((shiftTypes sg.tparams.length 0 t.norm).shiftV sg.params.length 0)
++          ((shiftRowsTypes sg.tparams.length 0 e.norm).shiftV sg.params.length 0)) := by
++  simp only [OpSig.context, normCtx_extend, normCtx_extendMany, normCtx_shiftE,
++    OpSig.continuation, Ty.norm, Ty.norm_shiftV, Ty.norm_shiftTypes, Eff.norm_shiftV,
++    Eff.norm_shiftTypes]
++
++/-- 節の範囲変数と外側の範囲変数を別々に具体化した後、同じ文脈を得る。 -/
++theorem clause_context_outer_inner (od : OpDecl) (Γ : Ctx) (t : Ty) (e : Eff)
++    (us rs : List RangeExpr) (hu : us ≠ [])
++    (hp : ∀ a ∈ od.params, a.RangesScoped us.length)
++    (hr : od.ret.RangesScoped us.length)
++    (hΓ : ∀ a ∈ Γ, ∀ t, a = some t → t.RangesScoped rs.length)
++    (ht : t.RangesScoped rs.length) (he : e.RangesScoped rs.length) :
++    (rangeCtx (us ++ rs) ((od.sigR []).context
++      (Γ.mapRanges (fun i => .rvar (shiftIndex us.length 0 i)))
++      (t.shiftR us.length 0) (e.shiftR us.length 0))).NormEq
++      ((od.sigR us).context (rangeCtx rs Γ) (rangeTy rs t) (rangeEff rs e)) := by
++  rw [context_rangeCtx_clauseContext]
++  have hps : ((od.sigR []).params.map (rangeTy (us ++ rs))).map Ty.norm =
++      (od.sigR us).params.map Ty.norm := by
++    simp only [OpDecl.sigR, List.map_map, Function.comp_def]
++    apply List.map_congr_left
++    intro a ha
++    rw [rangeTy_append_inner a us rs hu (hp a ha)]
++    cases us with
++    | nil => exact False.elim (hu rfl)
++    | cons u us => rfl
++  have hret : (rangeTy (us ++ rs) (od.sigR []).ret).norm = (od.sigR us).ret.norm := by
++    simp only [OpDecl.sigR_nil]
++    rw [rangeTy_append_inner od.ret us rs hu hr]
++    cases us with
++    | nil => exact False.elim (hu rfl)
++    | cons u us => rfl
++  have hbase := rangeCtx_shiftR_outer Γ us rs hu hΓ
++  have htt := rangeTy_shiftR_outer t us rs hu ht
++  have hee := rangeEff_shiftR_outer e us rs hu he
++  simp only [Ctx.NormEq, normCtx_clause, List.length_map, OpDecl.sigR_tparams,
++    hps, hret, htt, hee, Ty.norm_idem, Eff.norm_idem,
++    OpDecl.sigR_params_length]
++  rw [hbase]
++
++private def ClauseShape (a : Ty) : Prop :=
++  a.Ordinary ∨ (∃ b t e, a = .cont b t e) ∨ a.norm = a
++
++private theorem ClauseShape.of_wf {nr nt nv a} (hw : a.WF nr nt nv) : ClauseShape a := by
++  cases a with
++  | cont b t e => exact Or.inr (Or.inl ⟨b, t, e, rfl⟩)
++  | refined a p => exact Or.inl hw.2.2
++  | _ => exact Or.inl (by intro b t e he; cases he)
++
++private theorem ClauseShape.shiftV {a : Ty} (h : ClauseShape a) (k c : Nat) : ClauseShape (a.shiftV k c) := by
++  rcases h with ho | ⟨b,t,e,rfl⟩ | hn
++  · exact Or.inl ((Ty.ordinary_shiftV _ _ _).mpr ho)
++  · exact Or.inr (Or.inl ⟨_, _, _, rfl⟩)
++  · exact Or.inr (Or.inr (by rw [Ty.norm_shiftV, hn]))
++
++private def ContextClauseShape (Γ : Ctx) : Prop := ∀ (i : Nat) (a : Ty), Γ[i]? = some (some a) → ClauseShape a
++
++private theorem ContextClauseShape.extend {Γ a} (h : ContextClauseShape Γ) (ha : ClauseShape a) :
++    ContextClauseShape (Γ.extend a) := by
++  intro i b hb
++  cases i with
++  | zero =>
++    simp only [Ctx.extend, List.getElem?_cons_zero, Option.some.injEq] at hb
++    subst b
++    exact ha.shiftV 1 0
++  | succ i =>
++    simp only [Ctx.extend, List.getElem?_cons_succ, List.getElem?_map] at hb
++    obtain ⟨oa, ho, he⟩ := Option.map_eq_some_iff.mp hb
++    cases oa with
++    | none => cases he
++    | some a => cases he; exact (h i a ho).shiftV 1 0
++
++private theorem ContextClauseShape.many {Γ nt n ps} (h : ContextClauseShape Γ)
++    (hw : BinderTypes.LocalWF nt n ps) : ContextClauseShape (Γ.extendMany ps) := by
++  induction ps generalizing Γ n with
++  | nil => exact h
++  | cons a as ih => exact ih (h.extend (ClauseShape.of_wf hw.1)) hw.2
++
++
++/-- 外側の文脈に既にある形の条件を、節の引数・resumeの束縛の下でも保つ。 -/
++theorem clause_shape_of_context {sg : OpSig} (hw : sg.WF) {Γ : Ctx}
++    (hn : ∀ (i : Nat) (a : Ty), Γ[i]? = some (some a) →
++      a.Ordinary ∨ (∃ b t e, a = .cont b t e) ∨ a.norm = a) (t : Ty) (e : Eff) :
++    ∀ (i : Nat) (a : Ty), (sg.context Γ t e)[i]? = some (some a) →
++      a.Ordinary ∨ (∃ b t e, a = .cont b t e) ∨ a.norm = a := by
++  have hbase : ContextClauseShape (Γ.shiftE sg.tparams.length) := by
++    intro i a hi
++    simp only [Ctx.shiftE, Ctx.shiftEAt, List.getElem?_map] at hi
++    obtain ⟨oa, ho, he⟩ := Option.map_eq_some_iff.mp hi
++    cases oa with
++    | none => cases he
++    | some a =>
++      cases he
++      rcases hn i a ho with hord | ⟨b,t,e,rfl⟩ | hnorm
++      · exact Or.inl ((Ty.ordinary_shiftTypes _ _ _).mpr hord)
++      · exact Or.inr (Or.inl ⟨_,_,_,rfl⟩)
++      · exact Or.inr (Or.inr (by rw [Ty.norm_shiftTypes, hnorm]))
++  exact (hbase.many hw.1).extend (Or.inr (Or.inl ⟨_, _, _, rfl⟩))
++
++end
++end Benitoite.Release.Refinement.Surface.OpenSurface
+diff --git a/formal/Benitoite/Release/Refinement/Surface/ClauseRangeExamples.lean b/formal/Benitoite/Release/Refinement/Surface/ClauseRangeExamples.lean
+new file mode 100644
+index 000000000..566622e5a
+--- /dev/null
++++ b/formal/Benitoite/Release/Refinement/Surface/ClauseRangeExamples.lean
+@@ -0,0 +1,256 @@
++import Benitoite.Release.Refinement.Surface.OperationRangeExamples
++import Benitoite.Release.Refinement.Surface.OpenSurfaceProperty1
++import Benitoite.Release.Refinement.Surface.Program
++
++/-! # 節の内側のpathと外側のhostを区別する有限な導出 -/
++namespace Benitoite.Release.Refinement.Surface.ClauseRangeExamples
++noncomputable section
++open OpenSurface
++
++abbrev innerType : Ty := .scoped "Target" .path (.rvar 0)
++abbrev outerType : Ty := .scoped "Host" .host (.rvar 0)
++abbrev shiftedOuterType : Ty := .scoped "Host" .host (.rvar 1)
++
++def declaration : OpDecl where
++  eff := "Source"
++  tparams := []
++  names := ["path"]
++  params := [innerType]
++  ret := innerType
++  rkinds := [.path]
++
++def declarations : Declarations where
++  funs := fun _ => none
++  cons := fun _ => none
++  classes := fun _ => none
++  ops := fun o => if o = "fetch" then some declaration else none
++
++abbrev builtins := OperationRangeExamples.builtins
++
++def outerContext : Ctx := [some outerType]
++def innerContext : Ctx :=
++  [some (.cont innerType shiftedOuterType Eff.empty), some innerType, some shiftedOuterType]
++
++def body : Block := .discard (.local 2) (.last (.resume 0 (.local 1)))
++def clauses : Clauses := .cons (.user "fetch") 1 0 body .nil 0 1
++
++private theorem empty_atoms (ρ : Nat → RangeIx) :
++    mapRangeAtoms ρ (fun _ => false) = (fun _ => false) := by
++  funext a
++  simp [mapRangeAtoms]
++
++/-- 内側の変数0はpath、外側の変数0は節の下で1へ移る。 -/
++theorem clause_context :
++    (declaration.sigR []).context (outerContext.mapRanges (fun i => .rvar (shiftIndex 1 0 i)))
++      (outerType.shiftR 1 0) (Eff.shiftR 1 0 Eff.empty) = innerContext := by
++  simp [declaration, OpDecl.sigR, outerContext, innerContext, OpSig.context,
++    OpSig.continuation, Ctx.mapRanges, Ctx.shiftE, Ctx.shiftEAt, Ctx.extendMany,
++    Ctx.extend, Ty.shiftR, Eff.shiftR, Ty.mapRanges, Eff.mapRanges,
++    Ty.rawMapRanges, Eff.rawMapRanges, Ty.norm, Eff.norm, Ty.shiftV, renameTy,
++    shiftTypes, shiftRowsTypes, renameEff, empty_atoms, shiftIndex, mapIx, Eff.empty, Eff.shiftV]
++
++/-- 本体は外のhostの値を読み、内側のpathの値を同じpathを要求するresumeへ渡す。 -/
++theorem body_typed (op : OpPrim) :
++    OpenSurface.HasBlockQ declarations builtins [.path, .host] op Qempty [] [] innerContext [] none
++      .other body shiftedOuterType Eff.empty := by
++  apply OpenSurface.HasBlockQ.B_Discard (t := shiftedOuterType)
++  · exact .E_Local rfl (by simp [Ordinary, Ty.core])
++  · exact .B_Last (.E_Resume rfl (by simp [Ordinary, Ty.core])
++      (.E_Local rfl (by simp [Ordinary, Ty.core])) trivial)
++  · trivial
++
++/-- 種類の異なる内外の範囲文脈を持つ、一度だけ検査する節の導出。 -/
++theorem clauses_typed (op : OpPrim) :
++    OpenSurface.HasClausesQ declarations builtins [.host] op Qempty [] [] outerContext [] none
++      Eff.empty clauses outerType Eff.empty := by
++  apply OpenSurface.HasClausesQ.consRanges (od := declaration) (nr := 0)
++  · simp [declarations]
++  · rfl
++  · simp [declaration, NamesWF]
++  · rfl
++  · rfl
++  · simp [declaration, OpDecl.tel, signatureTel, Tel.RangesScoped, Ty.RangesScoped,
++      rangesScopedTypes, Eff.RangesScoped, RangeIx.WF]
++    intro name ix hi
++    cases ix with
++    | fixed r => trivial
++    | rvar i => cases hi
++  · simp [declaration, OpDecl.tel, signatureTel, Ty.WF, Tel.WF, Ty.WFList,
++      RangeIx.WF, Eff.WF, Eff.Canonical, Eff.norm]
++  · intro i a hi
++    cases i with
++    | zero => simp only [outerContext, List.getElem?_cons_zero, Option.some.injEq] at hi
++              subst a; simp [Ty.WF, RangeIx.WF]
++    | succ i => simp [outerContext] at hi
++  · intro a ha t he
++    simp only [outerContext, List.mem_singleton] at ha
++    cases ha; cases he
++    simp [Ty.RangesScoped, RangeIx.WF]
++  · constructor
++    · constructor <;> simp [Ty.WF, RangeIx.WF, Ty.Sorted, Ty.Declared]
++    · simp [Ty.RangesScoped, RangeIx.WF]
++  · constructor
++    · intro e he
++      simp only [List.mem_singleton] at he
++      subst e
++      constructor <;> simp [Ty.WF, Ty.WFList, NamesWF, Eff.WF, Eff.Canonical,
++        Eff.norm, Eff.empty, Ty.Sorted, sortedTys, sortedEff, Ty.Declared, declaredTys, declaredEff]
++    · simp [Eff.RangesScoped, Eff.empty, rangesScopedTypes]
++  · intro r hr; cases hr
++  · rw [clause_context]
++    simpa [declaration, OpDecl.sigR, TypeCtx.values, shiftTypes, shiftRowsTypes,
++      Ty.shiftR, Eff.shiftR, Ty.mapRanges, Eff.mapRanges, Ty.rawMapRanges, Eff.rawMapRanges,
++      Ty.norm, Eff.norm, Ty.shiftV, renameTy, renameEff, empty_atoms, shiftIndex, mapIx,
++      liftMany_eq, body, innerContext, shiftedOuterType, List.map_nil, Eff.empty, Eff.shiftV] using body_typed op
++  · exact .nil
++
++/-- 同じ添字0の内外の変数を区別する、結果型の構造の確認。 -/
++theorem inner_outer_distinct : innerType ≠ shiftedOuterType := by simp
++
++/-- 外のhostと内のpathを持つ有限導出に、性質1を適用する。 -/
++theorem clauses_desugar {P : Refinement.Program} (op : OpPrim)
++    (hR : declarations.Realizes P) (hA : Builtins.ValueAssumptions P builtins)
++    (σ : Instance [.host]) :
++    ClausesCore P builtins op Qempty [] [] outerContext [] none Eff.empty clauses outerType Eff.empty σ.val :=
++  (clauses_typed op).desugar hR hA σ
++
++abbrev closedInnerContext : Ctx :=
++  [some (.cont innerType (.base .unit) Eff.empty), some innerType]
++def closedBody : Block := .last (.resume 0 (.local 1))
++def closedClauses : Clauses := .cons (.user "fetch") 1 0 closedBody .nil 0 1
++
++/-- 外の範囲文脈が空でも、節の内側にはpathの範囲を束縛する。 -/
++theorem closed_clause_context :
++    (declaration.sigR []).context (Ctx.mapRanges [] (fun i => .rvar (shiftIndex 1 0 i)))
++      ((Ty.base .unit).shiftR 1 0) (Eff.shiftR 1 0 Eff.empty) = closedInnerContext := by
++  simp [declaration, OpDecl.sigR, closedInnerContext, OpSig.context,
++    OpSig.continuation, Ctx.mapRanges, Ctx.shiftE, Ctx.shiftEAt, Ctx.extendMany,
++    Ctx.extend, Ty.shiftR, Eff.shiftR, Ty.mapRanges, Eff.mapRanges,
++    Ty.rawMapRanges, Eff.rawMapRanges, Ty.norm, Eff.norm, Ty.shiftV, renameTy,
++    shiftTypes, shiftRowsTypes, renameEff, empty_atoms, shiftIndex, mapIx, Eff.empty, Eff.shiftV]
++
++theorem closed_body_typed (op : OpPrim) :
++    OpenSurface.HasBlockQ declarations builtins [.path] op Qempty [] [] closedInnerContext [] none
++      .other closedBody (.base .unit) Eff.empty := by
++  exact .B_Last (.E_Resume rfl (by simp [Ordinary, Ty.core])
++    (.E_Local rfl (by simp [Ordinary, Ty.core])) trivial)
++
++/-- 空の外側で一度だけ構成する、非空の内側範囲を持つ節の導出。 -/
++theorem closed_clauses_typed (op : OpPrim) :
++    OpenSurface.HasClausesQ declarations builtins [] op Qempty [] [] [] [] none
++      Eff.empty closedClauses (.base .unit) Eff.empty := by
++  apply OpenSurface.HasClausesQ.consRanges (od := declaration) (nr := 0)
++  · simp [declarations]
++  · rfl
++  · simp [declaration, NamesWF]
++  · rfl
++  · rfl
++  · simp [declaration, OpDecl.tel, signatureTel, Tel.RangesScoped, Ty.RangesScoped,
++      rangesScopedTypes, Eff.RangesScoped, RangeIx.WF]
++    intro name ix hi
++    cases ix with
++    | fixed r => trivial
++    | rvar i => cases hi
++  · simp [declaration, OpDecl.tel, signatureTel, Ty.WF, Tel.WF, Ty.WFList,
++      RangeIx.WF, Eff.WF, Eff.Canonical, Eff.norm]
++  · intro i a hi; cases hi
++  · intro a ha; cases ha
++  · constructor
++    · constructor <;> simp [Ty.WF, RangeIx.WF, Ty.Sorted, Ty.Declared]
++    · trivial
++  · constructor
++    · intro e he
++      simp only [List.mem_singleton] at he
++      subst e
++      constructor <;> simp [Ty.WF, Ty.WFList, NamesWF, Eff.WF, Eff.Canonical,
++        Eff.norm, Eff.empty, Ty.Sorted, sortedTys, sortedEff, Ty.Declared, declaredTys, declaredEff]
++    · simp [Eff.RangesScoped, Eff.empty, rangesScopedTypes]
++  · intro r hr; cases hr
++  · rw [closed_clause_context]
++    simpa [declaration, OpDecl.sigR, TypeCtx.values, shiftTypes, shiftRowsTypes,
++      Ty.shiftR, Eff.shiftR, Ty.mapRanges, Eff.mapRanges, Ty.rawMapRanges, Eff.rawMapRanges,
++      Ty.norm, Eff.norm, Ty.shiftV, renameTy, renameEff, empty_atoms, shiftIndex, mapIx,
++      liftMany_eq, closedBody, closedInnerContext, List.map_nil, Eff.empty, Eff.shiftV] using closed_body_typed op
++  · exact .nil
++
++/-- 外側の具体化が空の枝でも、核の非空の節の規則へ接続する。 -/
++theorem closed_clauses_desugar {P : Refinement.Program} (op : OpPrim)
++    (hR : declarations.Realizes P) (hA : Builtins.ValueAssumptions P builtins) :
++    ClausesCore P builtins op Qempty [] [] [] [] none Eff.empty closedClauses (.base .unit) Eff.empty [] :=
++  (closed_clauses_typed op).desugar hR hA ⟨[], RangesFit.nil_iff.mpr rfl⟩
++
++theorem closed_body_with_return (op : OpPrim) :
++    OpenSurface.HasBlockQ declarations builtins [.path] op Qempty [] [] closedInnerContext [] (some (.base .unit))
++      .other closedBody (.base .unit) Eff.empty := by
++  exact .B_Last (.E_Resume rfl (by simp [Ordinary, Ty.core])
++    (.E_Local rfl (by simp [Ordinary, Ty.core])) trivial)
++
++theorem closed_clauses_with_return (op : OpPrim) :
++    OpenSurface.HasClausesQ declarations builtins [] op Qempty [] [] [] [] (some (.base .unit))
++      Eff.empty closedClauses (.base .unit) Eff.empty := by
++  apply OpenSurface.HasClausesQ.consRanges (od := declaration) (nr := 0)
++  · simp [declarations]
++  · rfl
++  · simp [declaration, NamesWF]
++  · rfl
++  · rfl
++  · simp [declaration, OpDecl.tel, signatureTel, Tel.RangesScoped, Ty.RangesScoped,
++      rangesScopedTypes, Eff.RangesScoped, RangeIx.WF]
++    intro name ix hi
++    cases ix with
++    | fixed r => trivial
++    | rvar i => cases hi
++  · simp [declaration, OpDecl.tel, signatureTel, Ty.WF, Tel.WF, Ty.WFList,
++      RangeIx.WF, Eff.WF, Eff.Canonical, Eff.norm]
++  · intro i a hi; cases hi
++  · intro a ha; cases ha
++  · constructor
++    · constructor <;> simp [Ty.WF, RangeIx.WF, Ty.Sorted, Ty.Declared]
++    · trivial
++  · constructor
++    · intro e he
++      simp only [List.mem_singleton] at he
++      subst e
++      constructor <;> simp [Ty.WF, Ty.WFList, NamesWF, Eff.WF, Eff.Canonical,
++        Eff.norm, Eff.empty, Ty.Sorted, sortedTys, sortedEff, Ty.Declared, declaredTys, declaredEff]
++    · simp [Eff.RangesScoped, Eff.empty, rangesScopedTypes]
++  · intro r hr
++    cases hr
++    exact ⟨by constructor <;> simp [Ty.WF, Ty.Sorted, Ty.Declared], trivial⟩
++  · rw [closed_clause_context]
++    simpa [declaration, OpDecl.sigR, TypeCtx.values, shiftTypes, shiftRowsTypes,
++      Ty.shiftR, Eff.shiftR, Ty.mapRanges, Eff.mapRanges, Ty.rawMapRanges, Eff.rawMapRanges,
++      Ty.norm, Eff.norm, Ty.shiftV, renameTy, renameEff, empty_atoms, shiftIndex, mapIx,
++      liftMany_eq, closedBody, closedInnerContext, List.map_nil, Eff.empty, Eff.shiftV] using closed_body_with_return op
++  · exact .nil
++
++def handledBody : Block := .last (.handleE (.last .unit) closedClauses)
++
++/-- 範囲パラメータを持たない関数本体にも、非空の範囲を束縛する節を置ける。 -/
++theorem handled_body_open (op : OpPrim) :
++    OpenSurface.BodyTy declarations builtins [] op Qempty [] [] []
++      (.done (.base .unit) Eff.empty) handledBody := by
++  apply OpenSurface.BodyTy.done
++  apply OpenSurface.HasBlockQ.B_Last
++  apply OpenSurface.HasTypeQ.E_Handle (εbody := Eff.empty)
++  · exact .B_Last .E_Unit
++  · constructor
++    · intro a ha; cases ha
++    · intro t ht; rcases ht with ⟨a,ha,he⟩; cases ha
++  · exact closed_clauses_with_return op
++
++/-- 空の範囲文脈の開いた有限導出を、関数本体の共通入口へ渡す。 -/
++theorem handled_body_range (op : OpPrim) :
++    BodyTyR declarations builtins op Qempty [] [] [] []
++      (.done (.base .unit) Eff.empty) handledBody :=
++  BodyTyR.of_open (handled_body_open op)
++
++/-- 共通入口から核の本体の全具体化まで、同じ非空の節を保つ。 -/
++theorem handled_body_desugar {P : Refinement.Program} (op : OpPrim)
++    (hR : declarations.Realizes P) (hA : Builtins.ValueAssumptions P builtins) :
++    TelBodyTyR P builtins StoreTy.empty Qempty [] [] [] []
++      (.done (.base .unit) Eff.empty) (desugarBlock op .tail handledBody) :=
++  (handled_body_range op).desugar hR hA
++
++end
++end Benitoite.Release.Refinement.Surface.ClauseRangeExamples
+diff --git a/formal/Benitoite/Release/Refinement/Surface/ClauseRangeExchange.lean b/formal/Benitoite/Release/Refinement/Surface/ClauseRangeExchange.lean
+new file mode 100644
+index 000000000..e8ff18ec9
+--- /dev/null
++++ b/formal/Benitoite/Release/Refinement/Surface/ClauseRangeExchange.lean
+@@ -0,0 +1,248 @@
++import Benitoite.Release.Refinement.ContextNormEqBase
++import Benitoite.Release.Refinement.RangeTyping
++import Benitoite.Release.Refinement.RangeScopedCodeBase
++import Benitoite.Release.Refinement.AnnotationNormalizeCommute
++
++/-! # 節の内外の範囲具体化の合成 -/
++namespace Benitoite.Release.Refinement
++noncomputable section
++
++private theorem ix_comp (ρ τ : Nat → RangeIx) (ix : RangeIx) :
++    mapIx τ (mapIx ρ ix) = mapIx (fun i => mapIx τ (ρ i)) ix := by
++  cases ix <;> rfl
++
++private theorem atom_comp (ρ τ : Nat → RangeIx) (a : Atom) :
++    mapAtomRanges τ (mapAtomRanges ρ a) = mapAtomRanges (fun i => mapIx τ (ρ i)) a := by
++  cases a <;> simp [mapAtomRanges, ix_comp]
++
++private theorem atoms_comp (ρ τ : Nat → RangeIx) (a : Atom → Bool) :
++    mapRangeAtoms τ (mapRangeAtoms ρ a) = mapRangeAtoms (fun i => mapIx τ (ρ i)) a := by
++  funext x
++  apply Bool.eq_iff_iff.mpr
++  simp only [mapRangeAtoms_spec]
++  constructor
++  · rintro ⟨y, ⟨z, hz, rfl⟩, rfl⟩
++    exact ⟨z, hz, (atom_comp ρ τ z).symm⟩
++  · rintro ⟨z, hz, rfl⟩
++    exact ⟨mapAtomRanges ρ z, ⟨z, hz, rfl⟩, atom_comp ρ τ z⟩
++
++mutual
++  theorem Ty.rawMapRanges_comp (a : Ty) (ρ τ : Nat → RangeIx) :
++      (a.rawMapRanges ρ).rawMapRanges τ = a.rawMapRanges (fun i => mapIx τ (ρ i)) := by
++    cases a <;> simp only [Ty.rawMapRanges, ix_comp, Ty.rawMapRanges_comp, tys_comp, Eff.rawMapRanges_comp, Tel.rawMapRanges_comp]
++  private theorem tys_comp (as : List Ty) (ρ τ : Nat → RangeIx) :
++      mapRangesTys τ (mapRangesTys ρ as) = mapRangesTys (fun i => mapIx τ (ρ i)) as := by
++    cases as <;> simp only [mapRangesTys, Ty.rawMapRanges_comp, tys_comp]
++  theorem Eff.rawMapRanges_comp (e : Eff) (ρ τ : Nat → RangeIx) :
++      Eff.rawMapRanges τ (Eff.rawMapRanges ρ e) = Eff.rawMapRanges (fun i => mapIx τ (ρ i)) e := by
++    cases e <;> simp only [Eff.rawMapRanges, atoms_comp, tys_comp]
++  theorem Tel.rawMapRanges_comp (t : Tel) (ρ τ : Nat → RangeIx) :
++      Tel.rawMapRanges τ (Tel.rawMapRanges ρ t) = Tel.rawMapRanges (fun i => mapIx τ (ρ i)) t := by
++    cases t <;> simp only [Tel.rawMapRanges, Ty.rawMapRanges_comp, Eff.rawMapRanges_comp, Tel.rawMapRanges_comp]
++end
++
++
++theorem Ty.mapRanges_comp (a : Ty) (ρ τ : Nat → RangeIx) :
++    (a.mapRanges ρ).mapRanges τ = a.mapRanges (fun i => mapIx τ (ρ i)) := by
++  simp only [Ty.mapRanges, Ty.norm_rawMapRanges, Ty.rawMapRanges_comp]
++
++theorem Eff.mapRanges_comp (e : Eff) (ρ τ : Nat → RangeIx) :
++    (e.mapRanges ρ).mapRanges τ = e.mapRanges (fun i => mapIx τ (ρ i)) := by
++  simp only [Eff.mapRanges, Eff.norm_rawMapRanges, Eff.rawMapRanges_comp]
++
++theorem Tel.mapRanges_comp (t : Tel) (ρ τ : Nat → RangeIx) :
++    (t.mapRanges ρ).mapRanges τ = t.mapRanges (fun i => mapIx τ (ρ i)) := by
++  simp only [Tel.mapRanges, Tel.norm_rawMapRanges, Tel.rawMapRanges_comp]
++
++private theorem lift_comp (n : Nat) (ρ τ : Nat → RangeIx) :
++    (fun i => mapIx (liftRanges n τ) (liftRanges n ρ i)) =
++      liftRanges n (fun i => mapIx τ (ρ i)) := by
++  induction n with
++  | zero => rfl
++  | succ n ih =>
++    funext i
++    cases i with
++    | zero => rfl
++    | succ i =>
++      simp only [liftRanges]
++      have he := congrFun ih i
++      cases hx : liftRanges n ρ i with
++      | fixed r => simpa only [hx, mapIx] using congrArg (mapIx (fun j => .rvar (j+1))) he
++      | rvar j => simpa only [hx, mapIx, liftRanges] using congrArg (mapIx (fun j => .rvar (j+1))) he
++
++private theorem kind_comp (k : BuilderKind) (ρ τ : Nat → RangeIx) :
++    (k.mapRangesN ρ).mapRangesN τ = k.mapRangesN (fun i => mapIx τ (ρ i)) := by
++  cases k <;> simp only [BuilderKind.mapRangesN, Ty.mapRanges_comp]
++
++mutual
++  theorem Val.mapRangesN_comp (v : Val) (ρ τ : Nat → RangeIx) :
++      (v.mapRangesN ρ).mapRangesN τ = v.mapRangesN (fun i => mapIx τ (ρ i)) := by
++    cases v <;> simp only [Val.mapRangesN, List.map_map, Function.comp_def,
++      Ty.mapRanges_comp, Eff.mapRanges_comp, Tel.mapRanges_comp, ix_comp,
++      Val.mapRangesN_comp, Val.mapRangesListN_comp, Comp.mapRangesN_comp]
++  termination_by structural v
++  theorem Val.mapRangesListN_comp (vs : List Val) (ρ τ : Nat → RangeIx) :
++      Val.mapRangesListN τ (Val.mapRangesListN ρ vs) =
++        Val.mapRangesListN (fun i => mapIx τ (ρ i)) vs := by
++    cases vs <;> simp only [Val.mapRangesListN, Val.mapRangesN_comp, Val.mapRangesListN_comp]
++  termination_by structural vs
++  theorem Comp.mapRangesN_comp (m : Comp) (ρ τ : Nat → RangeIx) :
++      (m.mapRangesN ρ).mapRangesN τ = m.mapRangesN (fun i => mapIx τ (ρ i)) := by
++    cases m with
++    | checkAt k o sh bs p v ix =>
++      cases bs <;> simp only [Comp.mapRangesN, Ty.mapRanges_comp, Val.mapRangesN_comp, ix_comp]
++    | _ => simp only [Comp.mapRangesN, kind_comp, Val.mapRangesN_comp,
++        Val.mapRangesListN_comp, Comp.mapRangesN_comp, Arm.mapRangesListN_comp,
++        Clause.mapRangesListN_comp, List.map_map, Function.comp_def,
++        Ty.mapRanges_comp, Eff.mapRanges_comp, ix_comp]
++  termination_by structural m
++  theorem Arm.mapRangesListN_comp (arms : List Arm) (ρ τ : Nat → RangeIx) :
++      Arm.mapRangesListN τ (Arm.mapRangesListN ρ arms) =
++        Arm.mapRangesListN (fun i => mapIx τ (ρ i)) arms := by
++    cases arms with
++    | nil => rfl
++    | cons a arms =>
++      cases a with
++      | mk alts guard body => cases guard <;> simp only [Arm.mapRangesListN,
++          Comp.mapRangesN_comp, Arm.mapRangesListN_comp]
++  termination_by structural arms
++  theorem Clause.mapRangesListN_comp (cs : List Clause) (ρ τ : Nat → RangeIx) :
++      Clause.mapRangesListN τ (Clause.mapRangesListN ρ cs) =
++        Clause.mapRangesListN (fun i => mapIx τ (ρ i)) cs := by
++    cases cs with
++    | nil => rfl
++    | cons c cs => cases c <;> simp only [Clause.mapRangesListN, Comp.mapRangesN_comp,
++        Clause.mapRangesListN_comp, Ty.mapRanges_comp, lift_comp]
++  termination_by structural cs
++end
++
++/-- 外を束縛数だけ飛ばして具体化した後、内側を具体化する写像の合成。 -/
++theorem rangeAt_outer_inner (us rs : List RangeExpr) :
++    (fun i => mapIx (rangeAt 0 us) (liftRanges us.length (rangeAt 0 rs) i)) =
++      rangeAt 0 (us ++ rs) := by
++  rw [liftRanges_rangeAt]
++  funext i
++  simp only [Nat.add_zero]
++  by_cases hi : i < us.length
++  · simp only [rangeAt, hi, ↓reduceIte, Nat.not_lt_zero, Nat.sub_zero,
++      List.getElem?_append_left hi]
++    simp only [mapIx, rangeAt, Nat.not_lt_zero, ↓reduceIte, Nat.sub_zero]
++  · simp only [rangeAt, hi, ↓reduceIte, Nat.not_lt_zero, Nat.sub_zero,
++      List.getElem?_append_right (by omega : us.length ≤ i)]
++    cases h : rs[i-us.length]? with
++    | some r => rfl
++    | none =>
++      simp only [mapIx]
++      simp only [rangeAt, Nat.not_lt_zero, ↓reduceIte, Nat.sub_zero,
++        List.getElem?_eq_none (by omega : us.length ≤ i)]
++
++/-- 節の内外の具体化は、内側を先に並べた一つの具体化と等しい。 -/
++theorem Comp.instR_clause_outer_inner (body : Comp) (us rs : List RangeExpr)
++    (hne : us ≠ []) :
++    (body.mapRangesN (liftRanges us.length (rangeAt 0 rs))).instR us =
++      body.instR (us ++ rs) := by
++  cases us with
++  | nil => exact False.elim (hne rfl)
++  | cons u us =>
++    simp only [Comp.instR, Comp.substR, Comp.mapRangesN_comp]
++    rw [rangeAt_outer_inner]
++    rfl
++
++/-- 空の外側具体化はコードをそのまま保ち、内側だけを具体化する。 -/
++theorem Comp.instR_clause_outer_nil (body : Comp) (us : List RangeExpr) :
++    body.instR us = body.instR (us ++ []) := by rw [List.append_nil]
++
++private theorem shifted_rangeAt {us rs : List RangeExpr} {i : Nat} (hi : i < rs.length) :
++    mapIx (rangeAt 0 (us ++ rs)) (.rvar (shiftIndex us.length 0 i)) = rangeAt 0 rs i := by
++  simp only [mapIx, shiftIndex, Nat.not_lt_zero, ↓reduceIte, rangeAt,
++    Nat.sub_zero, List.getElem?_append_right (by omega : us.length ≤ i + us.length)]
++  have he : i + us.length - us.length = i := by omega
++  simp only [he, List.getElem?_eq_getElem hi]
++
++/-- 束縛数だけ移した外側の型は、内側の具体値に依存しない。空の外側では正規形を返す。 -/
++theorem rangeTy_shiftR_outer (a : Ty) (us rs : List RangeExpr) (hu : us ≠ [])
++    (ha : a.RangesScoped rs.length) :
++    rangeTy (us ++ rs) (a.shiftR us.length 0) = (rangeTy rs a).norm := by
++  have hcongr := Ty.rawMapRanges_congr_of_rangesScoped a ha
++    (fun i => mapIx (rangeAt 0 (us ++ rs)) (.rvar (shiftIndex us.length 0 i)))
++    (rangeAt 0 rs) (fun i hi => shifted_rangeAt hi)
++  cases us with
++  | nil => exact False.elim (hu rfl)
++  | cons u us =>
++    simp only [rangeTy, List.cons_append, Ty.instR, Ty.substRAt, Ty.shiftR, Ty.mapRanges_comp]
++    change (a.rawMapRanges _).norm = (rangeTy rs a).norm
++    simp only [List.cons_append] at hcongr
++    rw [hcongr]
++    cases rs with
++    | nil => simp only [rangeTy, rangeAt_nil, Ty.rawMapRanges_id]
++    | cons r rs => exact (Ty.norm_idem _).symm
++
++/-- 外側の効果の変数も、内側の束縛数を飛ばして同じ具体化を読む。 -/
++theorem rangeEff_shiftR_outer (e : Eff) (us rs : List RangeExpr) (hu : us ≠ [])
++    (he : e.RangesScoped rs.length) :
++    rangeEff (us ++ rs) (e.shiftR us.length 0) = (rangeEff rs e).norm := by
++  have hcongr := Eff.rawMapRanges_congr_of_rangesScoped e he
++    (fun i => mapIx (rangeAt 0 (us ++ rs)) (.rvar (shiftIndex us.length 0 i)))
++    (rangeAt 0 rs) (fun i hi => shifted_rangeAt hi)
++  cases us with
++  | nil => exact False.elim (hu rfl)
++  | cons u us =>
++    simp only [rangeEff, List.cons_append, Eff.instR, Eff.substRAt, Eff.shiftR, Eff.mapRanges_comp]
++    change (e.rawMapRanges _).norm = (rangeEff rs e).norm
++    simp only [List.cons_append] at hcongr
++    rw [hcongr]
++    cases rs with
++    | nil => simp only [rangeEff, rangeAt_nil, Eff.rawMapRanges_id]
++    | cons r rs => exact (Eff.norm_idem _).symm
++
++/-- 持ち上げた外側文脈は、内外を具体化した後で元の外側文脈と同じ正規形になる。 -/
++theorem rangeCtx_shiftR_outer (Γ : Ctx) (us rs : List RangeExpr) (hu : us ≠ [])
++    (hΓ : ∀ a ∈ Γ, ∀ t, a = some t → t.RangesScoped rs.length) :
++    (rangeCtx (us ++ rs) (Γ.mapRanges (fun i => .rvar (shiftIndex us.length 0 i)))).NormEq
++      (rangeCtx rs Γ) := by
++  have he : ∀ a ∈ Γ, Option.map (fun t => (rangeTy (us ++ rs) (t.shiftR us.length 0)).norm) a =
++      Option.map (fun t => (rangeTy rs t).norm) a := by
++    intro a ha
++    cases a with
++    | none => rfl
++    | some t => simp only [Option.map_some, rangeTy_shiftR_outer t us rs hu (hΓ _ ha t rfl), Ty.norm_idem]
++  unfold Ctx.NormEq
++  cases us with
++  | nil => exact False.elim (hu rfl)
++  | cons u us =>
++    cases rs <;> simp only [rangeCtx, Ctx.mapRanges, List.cons_append,
++      List.map_map, Option.map_map, Function.comp_def]
++    all_goals apply List.map_congr_left; intro a ha
++    all_goals simpa only [rangeTy, List.cons_append, Ty.instR, Ty.substRAt, Ty.shiftR,
++      Option.map_map, Function.comp_def] using he a ha
++
++private theorem rangeAt_append_inner {us rs : List RangeExpr} {i : Nat} (hi : i < us.length) :
++    rangeAt 0 (us ++ rs) i = rangeAt 0 us i := by
++  simp only [rangeAt, Nat.not_lt_zero, ↓reduceIte, Nat.sub_zero, List.getElem?_append_left hi]
++
++/-- 操作が束縛した型の範囲は、後ろに並べた外側の具体化に依存しない。 -/
++theorem rangeTy_append_inner (a : Ty) (us rs : List RangeExpr) (hu : us ≠ [])
++    (ha : a.RangesScoped us.length) :
++    rangeTy (us ++ rs) a = rangeTy us a := by
++  have he := Ty.rawMapRanges_congr_of_rangesScoped a ha (rangeAt 0 (us ++ rs)) (rangeAt 0 us)
++    (fun i hi => rangeAt_append_inner hi)
++  cases us with
++  | nil => exact False.elim (hu rfl)
++  | cons u us =>
++    simp only [rangeTy, List.cons_append, Ty.instR, Ty.substRAt, Ty.mapRanges]
++    exact congrArg Ty.norm he
++
++/-- 操作が束縛した効果の範囲も、外側の具体化を読まない。 -/
++theorem rangeEff_append_inner (e : Eff) (us rs : List RangeExpr) (hu : us ≠ [])
++    (he : e.RangesScoped us.length) :
++    rangeEff (us ++ rs) e = rangeEff us e := by
++  have heq := Eff.rawMapRanges_congr_of_rangesScoped e he (rangeAt 0 (us ++ rs)) (rangeAt 0 us)
++    (fun i hi => rangeAt_append_inner hi)
++  cases us with
++  | nil => exact False.elim (hu rfl)
++  | cons u us =>
++    simp only [rangeEff, List.cons_append, Eff.instR, Eff.substRAt, Eff.mapRanges]
++    exact congrArg Eff.norm heq
++
++end
++end Benitoite.Release.Refinement
+diff --git a/formal/Benitoite/Release/Refinement/Surface/ClauseRangesDesugar.lean b/formal/Benitoite/Release/Refinement/Surface/ClauseRangesDesugar.lean
+new file mode 100644
+index 000000000..1bb4e3713
+--- /dev/null
++++ b/formal/Benitoite/Release/Refinement/Surface/ClauseRangesDesugar.lean
+@@ -0,0 +1,173 @@
++import Benitoite.Release.Refinement.Surface.OpenSurfaceHandlers
++import Benitoite.Release.Refinement.Surface.ClauseRangeContext
++import Benitoite.Release.Refinement.Surface.ClauseNormalTransport
++import Benitoite.Release.Refinement.RangeSourceProperties
++
++/-! # 表層の節から核の全範囲具体化を構成する -/
++namespace Benitoite.Release.Refinement.Surface.OpenSurface
++noncomputable section
++
++private theorem fit_append {us vs ks ls} (hu : RangesFit us ks) (hv : RangesFit vs ls) :
++    RangesFit (us ++ vs) (ks ++ ls) := by
++  refine ⟨by simp only [List.length_append, hu.1, hv.1], ?_, ?_⟩
++  · intro i r k hi hk
++    by_cases hil : i < us.length
++    · rw [List.getElem?_append_left hil] at hi
++      rw [List.getElem?_append_left (hu.1 ▸ hil)] at hk
++      exact hu.2.1 i r k hi hk
++    · rw [List.getElem?_append_right (by omega)] at hi
++      rw [List.getElem?_append_right (by have hlen := hu.1; omega)] at hk
++      rw [← hu.1] at hk
++      exact hv.2.1 _ _ _ hi hk
++  · intro r hr
++    rcases List.mem_append.mp hr with hi | hi
++    · exact hu.2.2 r hi
++    · exact hv.2.2 r hi
++
++private theorem signature_ranges {ns ps r e nr} (hn : NamesWF ns ps)
++    (hs : (signatureTel ns ps r e).RangesScoped nr) :
++    (∀ a ∈ ps, a.RangesScoped nr) ∧ r.RangesScoped nr := by
++  induction ns generalizing ps with
++  | nil => cases ps <;> simp_all [NamesWF, signatureTel, Tel.RangesScoped]
++  | cons n ns ih =>
++    cases ps with
++    | nil => simp [NamesWF] at hn
++    | cons a ps =>
++      have hh := ih (ps := ps) ⟨by have h := hn.1; simp only [List.length_cons] at h; omega, hn.2.of_cons⟩ hs.2
++      exact ⟨by intro b hb; rcases List.mem_cons.mp hb with he | hm; exact he ▸ hs.1; exact hh.1 b hm, hh.2⟩
++
++private theorem instantiated_signature_wf {od : OpDecl} {us : List RangeExpr}
++    (hw : od.tel.WF od.rkinds.length od.tparams.length 0)
++    (hu : RangesFit us od.rkinds) (hne : us ≠ []) :
++    (od.instTel us).WF 0 od.tparams.length 0 := by
++  have hh := Tel.rawMapRanges_norm_wf od.tel hw
++    (ρ := rangeAt 0 us) (m := 0) (fun ix hi => by
++      simpa only [mapIx_rangeAt] using RangeIx.wf_inst hi hu.1)
++  cases us with
++  | nil => exact False.elim (hne rfl)
++  | cons u us => exact hh
++
++private theorem context_normal (rs : List RangeExpr) (hne : rs ≠ []) (Γ : Ctx) :
++    ∀ (i : Nat) (a : Ty), (rangeCtx rs Γ)[i]? = some (some a) → a.norm = a := by
++  cases rs with
++  | nil => exact False.elim (hne rfl)
++  | cons r rs =>
++    intro i a ha
++    simp only [rangeCtx, Ctx.mapRanges, List.getElem?_map] at ha
++    obtain ⟨oa, _, he⟩ := Option.map_eq_some_iff.mp ha
++    cases oa with
++    | none => cases he
++    | some a => cases he; exact Ty.norm_idem _
++
++private theorem outer_shape {Γ : Ctx} {nr nt nv} (rs : List RangeExpr)
++    (hΓ : ∀ (i : Nat) (a : Ty), Γ[i]? = some (some a) → a.WF nr nt nv) :
++    ∀ (i : Nat) (a : Ty), (rangeCtx rs Γ)[i]? = some (some a) →
++      a.Ordinary ∨ (∃ b t e, a = .cont b t e) ∨ a.norm = a := by
++  cases rs with
++  | nil =>
++    intro i a ha
++    have hw := hΓ i a ha
++    cases a with
++    | cont b t e => exact Or.inr (Or.inl ⟨b,t,e,rfl⟩)
++    | refined b q => exact Or.inl hw.2.2
++    | _ => exact Or.inl (by intro b t e he; cases he)
++  | cons r rs => intro i a ha; exact Or.inr (Or.inr (context_normal _ (by simp) _ i a ha))
++
++private theorem clauses_ranges_instR (rs : List RangeExpr) (o : OpRef) (n k nr : Nat) (m : Comp) (cs : List Clause) :
++    Clause.instRList rs (.mk o n k m nr :: cs) =
++      .mk o n k (match rs with | [] => m | _ => m.mapRangesN (liftRanges nr (rangeAt 0 rs))) nr ::
++        Clause.instRList rs cs := by cases rs <;> rfl
++
++/-- 有限な表層導出についての帰納仮定から、内側の全具体化を供給する。 -/
++theorem clause_ranges_desugar {D : Declarations} {P B ks op Q Δ C Γ Φ R eb o od nr n ntys body cs t e ndicts}
++    (hR : D.Realizes P) (hA : Builtins.ValueAssumptions P B) (σ : Instance ks)
++    (hd : D.ops o = some od) (hl : od.rkinds.length = nr + 1)
++    (hn : NamesWF od.names od.params) (hc : ndicts + n = od.params.length) (hk : ntys = od.tparams.length)
++    (hsc : od.tel.RangesScoped od.rkinds.length) (hw : od.tel.WF od.rkinds.length od.tparams.length 0)
++    (hΓwf : ∀ (i : Nat) (a : Ty), Γ[i]? = some (some a) → a.WF ks.length C.length Γ.length)
++    (hΓ : ∀ a ∈ Γ, ∀ t, a = some t → t.RangesScoped ks.length)
++    (ht : Ty.AnnotationR D.core ks C Γ t ∧ t.RangesScoped ks.length)
++    (he : RowAnnotations D.core ks C Γ [e] ∧ e.RangesScoped ks.length)
++    (hr : ∀ r, R = some r → Ty.AnnotationR D.core ks C Γ r ∧ r.RangesScoped ks.length)
++    (hb : ∀ τ : Instance (od.rkinds ++ ks),
++      BlockCore P B op Q [] ((od.sigR []).tparams ++ C)
++        ((od.sigR []).context (Γ.mapRanges (fun i => .rvar (shiftIndex (nr + 1) 0 i)))
++          (t.shiftR (nr + 1) 0) (Eff.shiftR (nr + 1) 0 e))
++        (liftMany (od.params.length + 1) Φ)
++        (R.map (fun r => (shiftTypes od.tparams.length 0 (r.shiftR (nr + 1) 0)).shiftV (od.params.length + 1) 0))
++        .other body ((shiftTypes od.tparams.length 0 (t.shiftR (nr + 1) 0)).shiftV (od.params.length + 1) 0)
++        ((shiftRowsTypes od.tparams.length 0 (Eff.shiftR (nr + 1) 0 e)).shiftV (od.params.length + 1) 0) τ.val)
++    (hrest : ClausesCore P B op Q Δ C Γ Φ R eb cs t e σ.val) :
++    ClausesCore P B op Q Δ C Γ Φ R eb
++      (.cons (.user o) n ntys body cs ndicts (nr + 1)) t e σ.val := by
++  have hdp : P.ops o = some od := by simpa only [hR.ops] using hd
++  unfold ClausesCore
++  rw [desugarClauses, clauses_ranges_instR]
++  apply HasTypeClausesQ.consRanges hdp hl hn hc hk
++  · intro us hu
++    exact od.sigR_wf us hn (instantiated_signature_wf hw hu (by intro h; have he := hu.1; simp only [h, List.length_nil, hl] at he; omega))
++  · intro us hu
++    have hlen : us.length = nr + 1 := hu.1.trans hl
++    have hune : us ≠ [] := by intro h; simp only [h, List.length_nil] at hlen; omega
++    have hsumne : us ++ σ.val ≠ [] := by simp [hune]
++    have hsigw := od.sigR_wf us hn (instantiated_signature_wf hw hu hune)
++    have hsr := signature_ranges hn hsc
++    have ht0 := annotation (B := B) (annotation_sameTypes ht.1 hR.types) σ
++    have hctx := clause_context_outer_inner od Γ t e us σ.val hune
++      (by simpa only [hu.1] using hsr.1) (by simpa only [hu.1] using hsr.2)
++      (by simpa only [σ.property.1] using hΓ)
++      (by simpa only [σ.property.1] using ht.2)
++      (by simpa only [σ.property.1] using he.2)
++    have hh := hb ⟨us ++ σ.val, fit_append hu σ.property⟩
++    simp only [BlockCore, rangeTy_shiftV, rangeTy_shiftTypes, rangeEff_shiftV,
++      rangeEff_shiftTypes, rangeLocal_nil, Option.map_map, Function.comp_def] at hh
++    rw [← hideBuilders_empty] at hh
++    have hh' := NormalContext.comp hh hA (by intro l a ha; cases ha)
++      (by simpa only [hlen] using hctx)
++      (context_normal _ hsumne _) (clause_shape_of_context hsigw (outer_shape σ.val hΓwf) _ _)
++    have hbody : (match σ.val with
++        | [] => desugarBlock op .other body
++        | _ => (desugarBlock op .other body).mapRangesN (liftRanges (nr+1) (rangeAt 0 σ.val))).instR us =
++        (desugarBlock op .other body).instR (us ++ σ.val) := by
++      cases hv : σ.val with
++      | nil => simp only [List.append_nil]
++      | cons r rs => simpa only [hv, hlen] using Comp.instR_clause_outer_inner (desugarBlock op .other body) us σ.val hune
++    rw [hbody]
++    let sg := od.sigR us
++    let Rt := R.map (rangeTy σ.val)
++    have hret : ClauseNormalTransport.ReturnEq P C (rangeCtx σ.val Γ) (Rt.map Ty.norm) Rt := by
++      constructor
++      · simp only [Option.map_map, Function.comp_def, Ty.norm_idem]
++      · intro a ha
++        obtain ⟨r, hrr, rfl⟩ := Option.map_eq_some_iff.mp ha
++        exact annotation (B := B) (annotation_sameTypes (hr r hrr).1 hR.types) σ
++    have hret' := hret.poly sg.tparams sg.params (some ((sg.continuation (rangeTy σ.val t) (rangeEff σ.val e)).shiftV 1 0))
++    have hfinal := ClauseNormalTransport.comp_result
++      (S := Rt.map (fun r => (shiftTypes sg.tparams.length 0 r).shiftV (sg.params.length+1) 0))
++      (f := (shiftRowsTypes sg.tparams.length 0 (rangeEff σ.val e)).shiftV (sg.params.length+1) 0)
++      hh' ?_ ?_ ?_ ?_
++      (ClauseNormalTransport.annotation_clause ht0 sg (rangeTy σ.val t) (rangeEff σ.val e))
++    · simpa only [sg, Rt, OpDecl.sigR_tparams, TypeCtx.values, List.length_map, OpDecl.sigR_params_length,
++        Option.map_map, Function.comp_def] using hfinal
++    · exact fun l b t e R h => by cases h
++    · have hRn : R.map (fun x => (shiftTypes od.tparams.length 0
++          (rangeTy (us ++ σ.val) (x.shiftR (nr+1) 0))).shiftV (od.params.length+1) 0) =
++          R.map (fun x => (shiftTypes od.tparams.length 0 (rangeTy σ.val x).norm).shiftV (od.params.length+1) 0) := by
++        cases h0 : R with
++        | none => rfl
++        | some r =>
++          simp only [Option.map_some]
++          rw [← hlen, rangeTy_shiftR_outer r us σ.val hune (by simpa only [σ.property.1] using (hr r h0).2)]
++      rw [hRn]
++      simpa only [sg, Rt, OpDecl.sigR_tparams, TypeCtx.values, List.length_map, OpDecl.sigR_params_length,
++        OpSig.context, Ctx.extend, Option.map_map, Function.comp_def] using hret'
++    · have htR := rangeTy_shiftR_outer t us σ.val hune (by simpa only [σ.property.1] using ht.2)
++      simp only [← hlen, htR, sg, OpDecl.sigR_tparams, TypeCtx.values, List.length_map, OpDecl.sigR_params_length,
++        Ty.norm_shiftV, Ty.norm_shiftTypes, Ty.norm_idem]
++    · have heR := rangeEff_shiftR_outer e us σ.val hune (by simpa only [σ.property.1] using he.2)
++      simp only [← hlen, heR, sg, OpDecl.sigR_tparams, TypeCtx.values, List.length_map, OpDecl.sigR_params_length,
++        Eff.norm_shiftV, Eff.norm_shiftTypes, Eff.norm_idem]
++  · exact hrest
++
++end
++end Benitoite.Release.Refinement.Surface.OpenSurface
+diff --git a/formal/Benitoite/Release/Refinement/Surface/OperationRangeExamples.lean b/formal/Benitoite/Release/Refinement/Surface/OperationRangeExamples.lean
+new file mode 100644
+index 000000000..1a3fc1119
+--- /dev/null
++++ b/formal/Benitoite/Release/Refinement/Surface/OperationRangeExamples.lean
+@@ -0,0 +1,129 @@
++import Benitoite.Release.Refinement.Surface.OpenLeafFormation
++
++/-! # 非空の操作範囲と、値化する位置での具体化の局所例 -/
++namespace Benitoite.Release.Refinement.Surface.OperationRangeExamples
++noncomputable section
++open OpenSurface
++
++def declaration : OpDecl where
++  eff := "Source"
++  tparams := []
++  names := []
++  params := []
++  ret := .list (.scoped "Target" .path (.rvar 0))
++  rkinds := [.path]
++
++def declarations : Declarations where
++  funs := fun _ => none
++  cons := fun _ => none
++  classes := fun _ => none
++  ops := fun o => if o = "fetch" then some declaration else none
++
++def builtins : Builtins where
++  sig := fun _ => none
++  delta := fun _ _ _ _ _ => none
++  ioResponse := fun _ _ _ _ _ _ => False
++  releaseResponse := fun _ _ => False
++  isResource := fun _ => false
++  effects := fun _ => none
++  sat := fun _ _ _ => True
++  refGet := "get"
++  refSet := "set"
++
++private theorem source_atoms (ρ : Nat → RangeIx) :
++    mapRangeAtoms ρ (fun a => match a with | .name n (.fixed .top) => decide (n = "Source") | _ => false) =
++      (fun a => match a with | .name n (.fixed .top) => decide (n = "Source") | _ => false) := by
++  let atoms : Atom → Bool := fun a => match a with
++    | .name n (.fixed .top) => decide (n = "Source") | _ => false
++  have fixed (a : Atom) (h : atoms a = true) : mapAtomRanges ρ a = a := by
++    cases a with
++    | rho i => cases h
++    | name n ix => cases ix with
++      | fixed r => rfl
++      | rvar i => cases h
++  funext a
++  apply Bool.eq_iff_iff.mpr
++  simp only [mapRangeAtoms_spec]
++  constructor
++  · rintro ⟨b,hb,rfl⟩
++    simpa only [fixed b hb] using hb
++  · intro ha
++    exact ⟨a,ha,fixed a ha⟩
++
++theorem open_tel : openRangeTel [.rvar 0] declaration.tel = declaration.tel := by
++  simp [openRangeTel, declaration, OpDecl.tel, signatureTel, Tel.rawMapRanges,
++    Ty.rawMapRanges, Eff.rawMapRanges, mapIx, aliasRangeEnv,
++    Tel.norm, Ty.norm, Ty.normTys, Eff.norm]
++  exact source_atoms _
++
++theorem instantiated_tel : instantiatedTel declaration.tel [] [] = declaration.tel := by
++  simp [instantiatedTel, declaration, OpDecl.tel, signatureTel, Tel.bind, Tel.rawBind,
++    Ty.rawBind, Eff.rawBind, typeEnvAt, RangeIx.inst, rowFails, substAtoms_nil,
++    instAtoms_nil, Tel.norm, Ty.norm, Ty.normTys, Eff.norm]
++
++/-- 結果の入れ子にある範囲変数も、呼出し元の深さで一度だけ検査する。 -/
++theorem signature_check : OpenLeafFormation.SignatureCheck declarations.core [.path] [] []
++    (openRangeTel [.rvar 0] declaration.tel) [] [] [] := by
++  rw [open_tel]
++  constructor
++  · simp [declaration, OpDecl.tel, signatureTel, Ty.WF, Tel.WF, Ty.WFList,
++      Eff.WF, Eff.Canonical, Eff.norm, RangeIx.WF]
++  · simp [Annotations]
++  · exact ⟨rfl, by intro i a k hi; cases hi⟩
++  · intro e he; cases he
++  · simp
++  · rw [instantiated_tel]
++    constructor <;> simp [declaration, OpDecl.tel, signatureTel, Ty.WF, Tel.WF, Ty.WFList,
++      RangeIx.WF, Eff.WF, Eff.Canonical, Eff.norm, Ty.Sorted, Tel.Sorted,
++      sortedTys, sortedEff, Ty.Declared, Tel.Declared, declaredTys, declaredEff]
++  · simp
++  · simp
++
++theorem range_arguments : RangeArguments [.path] [.rvar 0] declaration.rkinds := by
++  refine ⟨rfl, ?_⟩
++  intro i ix k hi hk
++  cases i <;> simp at hi hk
++  cases hi; cases hk
++  rfl
++
++/-- 同じ範囲が入れ子の結果型に残る、操作名の有限な表層導出。 -/
++theorem operation_head : OpenSurface.CallHeadTy declarations builtins [.path] Qempty [] []
++    (.opName "fetch" [] [.rvar 0]) declaration.tel [] := by
++  have hh := OpenSurface.CallHeadTy.opRanges (D := declarations) (B := builtins)
++    (ks := [.path]) (Q := Qempty) (C := []) (Γ := []) (o := "fetch") (od := declaration)
++    (ts := []) (xs := [.rvar 0]) (by simp [declarations]) rfl
++    (by simp [declaration, NamesWF])
++    (by simp [declaration, OpDecl.tel, signatureTel, Tel.RangesScoped, Ty.RangesScoped,
++      rangesScopedTypes, Eff.RangesScoped, RangeIx.WF]
++        intro name ix hi
++        cases ix with
++        | fixed r => trivial
++        | rvar i => cases hi)
++    (by simp [declaration, OpDecl.tel, signatureTel, Ty.WF, Tel.WF, Ty.WFList,
++      RangeIx.WF, Eff.WF, Eff.Canonical, Eff.norm])
++    (by intro σ; exact ⟨rfl, by intro i a p hi; cases hi⟩)
++    signature_check.sound range_arguments
++  simpa only [open_tel, instantiated_tel] using hh
++
++/-- 値化の位置で選んだ一つの範囲列を、操作の値に保持する。 -/
++theorem operation_value (op : OpPrim) {R p} :
++    OpenSurface.HasTypeQ declarations builtins [.path] op Qempty [] [] [] [] R p
++      (.opName "fetch" [] [.rvar 0]) (.dependentFn declaration.tel) Eff.empty :=
++  .E_Op operation_head
++
++/-- 操作の種類と合わない呼出し元の変数は有限条件を満たさない。 -/
++theorem wrong_kind : ¬ RangeArguments [.host] [.rvar 0] declaration.rkinds := by
++  intro h
++  have hx := h.2 0 (.rvar 0) .path rfl rfl
++  cases hx
++
++/-- 操作の個数と違う範囲列は有限条件を満たさない。 -/
++theorem wrong_count : ¬ RangeArguments [.path] [] declaration.rkinds := by
++  intro h
++  cases h.1
++
++/-- 非空の導出は、空種類専用の旧構成では作られていない。 -/
++theorem operation_has_range : declaration.rkinds ≠ [] := by decide
++
++end
++end Benitoite.Release.Refinement.Surface.OperationRangeExamples

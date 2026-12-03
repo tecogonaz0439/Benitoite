@@ -1,10 +1,11 @@
 import Benitoite.Interval.BudgetNormal
+import Benitoite.Interval.BudgetReturned
 
 /-!
 # 共有予算の解析の独立例
 
 局所走査だけでは検出できない、式・Block・腕列の接続と途中停止を確かめる。
-（設計書 01-12「区間解析の予算付きの式とフロー」）。
+（設計書 01-12「Budgeted expressions and flow for interval analysis」）。
 -/
 namespace Benitoite.Interval.BudgetAnalysis
 open Benitoite.Surface Benitoite.Release Budget
@@ -271,5 +272,49 @@ example :
   simp only [Ty.base.injEq, reduceCtorEq, true_and, false_and, not_false_eq_true, and_true]
   infer_instance)
 
+
+section
+private def matchReturnKey := bodyRootKey "Example.matchReturn"
+private def matchReturnEnv := AbstractEnv.ofLocals []
+private def matchReturnConcrete : ConcreteEnv := ⟨[], [], fun _ => none⟩
+private def matchReturnLimits : Budget.Limits := ⟨⟨128, 128⟩, ⟨128, 128⟩⟩
+private def matchReturnOne : Integer64Value := ⟨1, by decide⟩
+private def matchReturnSeven : Integer64Value := ⟨7, by decide⟩
+private def matchReturnCall : Expr := .call (.funName "Example.scrutinee" [] []) [] [] .nil
+private def matchReturnOperand : Expr := .literal (.integer ⟨7, by decide⟩)
+private def matchReturnArm : Block := .last (.returnE (.base .integer) matchReturnOperand)
+private def matchReturnArms : Arms := .cons [⟨.wild, []⟩] none matchReturnArm .nil
+private def matchReturnSource (tested : Expr) : Expr := .matchE (.base .integer) tested matchReturnArms
+private def matchReturnSeed (tested : Expr) : BodySeed :=
+  startBody .function [] matchReturnEnv (.last (matchReturnSource tested))
+private def matchReturnReport (tested : Expr) : Report :=
+  analyzeBody matchReturnLimits {} 16 matchReturnKey.definition (matchReturnSeed tested)
+
+private theorem evalMatchReturn :
+    EvalPartial matchReturnConcrete
+      ⟨matchReturnSource matchReturnCall, .base .integer, childKey matchReturnKey []⟩
+      (.returned (.integer matchReturnSeven)) [] := by
+  have pick : IntegerSelection [⟨.wild, []⟩] matchReturnOne [] :=
+    ⟨[], ⟨.wild, []⟩, [], [], [], rfl, by simp, rfl, rfl, rfl, rfl⟩
+  exact .matchInteger _ _ _ _ _ matchReturnOne _ [] _
+    (.unknownNormal _ _ (.integer matchReturnOne) (Or.inr (Or.inr rfl)) rfl)
+    (.body _ _ _ _ _ _ _ [] _ [] pick
+      (.last _ _ _ _ _ _ (.returnE _ _ _ _ (.base .integer) _ _ (.integer _ _ ⟨7, by decide⟩))))
+
+-- 比較する報告と同じ本体で、具体評価は 7 を返す。
+example : EvalPartial matchReturnConcrete
+    ⟨bodyRoot (matchReturnSeed matchReturnCall).body, .base .integer, matchReturnKey⟩
+    (.returned (.integer matchReturnSeven)) [] :=
+  .block _ _ _ _ _ _ (.last _ _ _ _ _ _ evalMatchReturn)
+
+-- 具体評価で選んだ 7 は未対応の全値域に属し、認定した対照では一点になる。
+#guard
+  let unknown := matchReturnReport matchReturnCall
+  let complete := matchReturnReport (.literal (.integer ⟨1, by decide⟩))
+  unknown.coverage = .unsupported ∧ unknown.returned.rangeKind .integer64 = top ∧
+    Mem 7 (unknown.returned.rangeKind .integer64) ∧
+    complete.coverage = .complete ∧ complete.returned.rangeKind .integer64 = normalize 7 7 ∧
+    ¬ Mem 11 (complete.returned.rangeKind .integer64)
+end
 
 end Benitoite.Interval.BudgetAnalysis

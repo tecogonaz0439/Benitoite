@@ -1,0 +1,86 @@
+# R70 の起動単位
+
+## 全単位に渡す条件
+
+各単位には [共通依頼文](../implementation-request.md)、[詳細案](detail.md)の起動時点の判断、[署名](signatures.md)の指定行、[検査](checks.md)の該当行と、B_WORK の完全 ID を添える。以下の `src/`・`tests/`・`examples/` は `crates/benitoite/` からのパス。実装は Codex 一人で表の順に行う。各単位を新しいセッションで起動し、前の会話ではなく取り込みの ID、残った実際の検査対象、失敗と処置を書面で渡す。同一の共有ファイルを二人で同時に編集する並行案は置かない。取りまとめの別機の検査と Claude のレビューは、同じ入力・出力ディレクトリを共有しない場合だけ独立に進められる。
+
+担当は黙って弱める形を書かない。特に `unwrap_or`・`=> true`・`continue`・`filter_map` が失敗や出どころを落としていないか、各単位の末尾で変更箇所を示す。意図した省略は、データの分類と、どの診断又は不変条件で捕まえるかを示す。入力が誤りだったことと処理系の不具合を区別し、出どころの無い値に default や unknown を補わない。
+
+テストを加える前に [test-audit](../../../../.agents/skills/test-audit/SKILL.md) の作成時の関門に従う。守る観測、失敗する退行、既存テストで届かない理由、本番に不要な差込み口が無いことを各 results.md に書く。表の試験名は新規の所有者又は既存行の追加先で、同じ境界に既存の表があればそこへ行を足す。退行は変更前に意図した理由で失敗することを確認する。どの単位にも担当の局所検査と取りまとめの work を割り当てる。変更していない既定 lib 全件を担当が繰り返さない。共有の `.diag.json` を変更した単位は[証拠の照合](checks.md#診断の期待の照合)の新旧表と照合を必須とする。
+
+## 群 A — 設定・出どころ・入口の方式
+
+R70.01〜.05。群のレビューは `RV-R70.A`（Claude）。A では五上限の型、設定の検証と位置、入口形、優先順、実行前報告の契約を確認する。J-R70-13 の推奨案では A〜E を R70 の統合の枝だけへ積む。各群の取り込み、work、レビュー、short はその枝で行い、E と段末の検査・処置が終わるまで `san_benito` に入れない。途中の版は公開・配布せず、新設定を無視して成功するコマンドを有効性の根拠にしない。仮の製品向け拒否は置かない。.02/.03 は構文と読込みの入口で検査し、結果に「適用は未接続」と明記する。proof の CLI での適用は .13、四つの実行上限は .20 で検査し、段末で両方を確認する。採る方式は取りまとめが起動前に J-R70-13 の回答で固定する。
+
+| 単位・見込み・依存 | 読む箇所、編集と手順 | 完了条件・局所の検査・この変更で失敗を隠す例 |
+|---|---|---|
+| R70.01（45〜60 分、起動） | S03〜S08・S20、D44〜D46、U09、`cli/mod.rs::parse_size`、`cli/wasm.rs::{parse,execution,report}`、`external/runtime.rs::Limits`。編集は `modules/settings.rs`（新規）と `modules/mod.rs`、`cli/{mod,wasm}.rs` の値解析。CLI の従来の変換を共通の検証へ移し、型と優先表を固定。S25〜S27 の有効な JSON 例を独立に読み、両方の出口で表せることを results に示す。取りまとめの改め（2026-11-27）: S04 は既存 CLI が使う三つの変換に限り、S05・S07 と S20 の実行上限の型を置き、S03・S06 と設定側の `parse_steps`、S08 の選択は後続単位へ移す。 | `cli::tests::wasm_options_accept_units_and_reject_invalid_ranges` と値の表。0／1／u64::MAX／その次、1MiB／4GiB／その外、桁を掛けた際のあふれ。既存CLI は同じ値・状態。既存の検査報告は入力が既定と同値でも source は commandLine。型が合わないときは仮の String/unknown や parse 失敗の既定値を置かない |
+| R70.02（55〜65 分、.01） | S01〜S04/S28〜S32、`syntax/{ast,header,parser/header}.rs` の先頭・回復、`modules/package.rs::check_header`、`cli/tools/formatter/roles/walk.rs`。AST とヘッダの認識を作り、既存の全 `HeaderItem` 読者を列挙して用途別に扱う。`diag/codes.rs` の E0912 を S33 に合わせ、2 件の診断期待と生成診断文書を同じ差分で更新。非文字列・補間・値なしは E0201 で回復して次の鍵を読む。取りまとめの改め（2026-11-27）: S03 を .03 で実装できるよう、ここで S02 の `HeaderItem::Limits` と S30/S31 の診断をそろえる。 | `limits_header_reports_exact_key_and_value_spans`。未知、値の型、二鍵/二ブロック、`dependency` 中への取り違え、import 先、閉じ忘れ、関数内 `limits`、fmt 二度で同一。構文木に乗らない欄を捨てて通さない。構文・読込み段の検査であって上限の適用は未接続と記録。E0912 2 ファイルは主位置・符号・終了不変、新旧のサイズと SHA-256 表、`gen_skill` の作り直しを確認。候補の符号が他の段で割当済みなら起動を止める。CLI の位置と secondary を stdout の文字列だけで判断しない。S03 が読む `Limits` の鍵と値の位置、および E0930/E0931 の診断の定義をそろえる |
+| R70.03（45〜60 分、.02） | S03〜S08、`modules/load.rs::read_config/load`、`modules/find.rs` の config ID、`modules/package.rs::check_overlap/dependency_roots`。入口と依存で役割を分けて同じバイトから検証し、構成 ID と読み込みの診断を設定表へ結ぶ。取りまとめの改め（2026-11-27）: S03 の `parse_config_limits`、設定の検証で使う S04 の `parse_steps`、S06 の `LoadOutput.limits` とその表の構築をここで実装する。 | `project_limits_reject_every_invalid_entry_and_dependency_value`。構文診断を保ったまま、5 鍵について文字列の形式・範囲と重複、4 鍵の依存位置、入口/依存いずれの allow-effects も失敗。上書き CLI があっても E0930/31。局所では読込み結果と診断までを確認し、上限の適用は未接続と記録。依存にパッケージ名が同じ別名 2 本でも所有者の ID は別。設定がディレクトリや壊れたリンクなら不在として無視しない。E0911 で dependency 両側なら片側だけ、language だけなら設定の依存も辿る。S06 の所有者の表に検証済みの空設定も入れ、所有者・設定 ID の欠落と区別する |
+| R70.04（45〜60 分、.03） | S09 と [直接構築表](inventory.md#直接構築-30-箇所の移行表)。`modules/mod.rs`、`pipeline.rs::entry_spec/memory_entry` と 30 構築箇所。選択元をまず型として保持。収集・編集・仮入力はそれぞれの元指定を渡し、実行用入口と編集の仮入口を同じ判定にしない | `entry_spec_retains_requested_form_and_root` と全読者の clippy。ディレクトリとその main の指定で path は同じ、form/requested は異なる。読込みを変える .06 までは旧の挙動と比較できる状態にする。無関係な入力に project を一律設定して test を通さない |
+| R70.05（45〜60 分、.04） | S06〜S08/S11/S21〜S27、R60.15/16 の報告。編集は `pipeline.rs` と `cli/check_report.rs` の共通解決・値の serializer、既存生成テスト。不正な読み込みを CheckResult の限度へ写さない。一つの値を両表示に使う構成を固定、群 A に選択の例を一つ保存。取りまとめの改め（2026-11-27）: S08 の `ProofLimits` と `resolve_limits` は、パイプラインから呼び出すこの単位で置く。 | `resolved_limits_preserve_source_when_values_are_equal`、`cli_process` の report。ローダ失敗と型検査失敗を区別。size の text/bytes/fuel、R60 形式と新値の JSON を照合。依存の値を runtime の上限に混ぜない。未接続の型検査や実行が設定を使ったと表示しない。群 A の最後に実接続の所有者・起動時の承認事項をレビューする。新型で入力が既定と同値でも出どころは commandLine とし、Rust の接続と JSON の最初の実例を群の work でも確認する |
+
+## 群 B — 単体・project・収集・編集の入口
+
+R70.06〜.11。群レビュー `RV-R70.B`（Claude）。同じ実ファイルを指定しても読んだ設定と依存が実行形で分かれる。メモリ、設定なしの project、下位 package、doc と package 編集、全交換の固定読者を落とさず、指定した root を保存する。入口を切り替える .06 と呼出しを移す .07〜.11 は同一取り込み候補に積む。既存対象が到達しなくなった途中の失敗は同じ群の指定単位で処置し、未処置で群を取り込まない。
+
+| 単位・見込み・依存 | 読む箇所、編集と手順 | 完了条件・局所の検査・この変更で失敗を隠す例 |
+|---|---|---|
+| R70.06（45〜60 分、A） | S09〜S11/S31/32、D47〜D50、`modules/load.rs::load/read_config`、`package.rs::check_header/check_overlap`、`pipeline.rs`。単体の設定読取りと依存探索を止め、明示のメモリ project API。既存の read/parse 順を維持する | `entry_form_controls_config_and_dependency_loading`。隣不正/正常と祖先の設定を読まない単体、ローカル import、dependency が E0932 でその語の位置、設定なし project、main 無しの CLI 使用法、重複 E0911 の二位置。出どころの差だけでなく source names と不在の依存を照合。群 A のレビューからの申し送り（2026-11-27）: 単体指定の検査報告の上限の出どころが `default` または `commandLine` だけになることと、隣の `package.bnt` がディレクトリでも単体指定が成功することを確かめる。 |
+| R70.07（40〜55 分、.06） | D48・DET-R24/25、`test_runner/mod.rs::select_test_entries/test_files` と `tools/args.rs::collect_bnt_files`、`formatter/mod.rs::run_fmt_with`、`tests/{test_command,fmt_command}.rs`。収集した入口に元指定と形を入れ、fmt は設定を評価しないことを照合 | `check_report_and_execution_select_the_same_entries_and_functions` の表に、同パスの明示と収集・重複指定、下位 package、main なし、設定自身の除外と fmt の包含、壊れた設定の必須拒否（test）を追加。設定否定の理由を fmt の選択模様で黙って無視しない |
+| R70.08（45〜60 分、.07） | D51、S09/S31〜S33、`cli/tools/package/{mod,edit}.rs` の project/destination/validate/move、`tests/package_command.rs` と `diag/codes.rs`。E0927 の案内を S33 に合わせる。編集の対象と読取りの検証を分ける。元の設定にある limits を保持。編集後の設定誤りは aliases 絞り込みの外に落とさない | `add_update_project_targets_preserve_limits_and_reject_other_files`。dir/main/package の三指定、main 無し、任意単体 E0927、move とコメント、E0911/E0929。E0927 の実 CLI で終了 2 と新しい案内を照合し、`gen_skill` を作り直す。診断差分表で既存 `.diag.json` の変更対象は 0 と再確認し、追加で対象があれば新旧の指紋を記録。旧 6 呼出しを directory に移し、ハッシュ更新後の受理を対照。不正な鍵の既定化や他のファイルへの書込みが 0 |
+| R70.09（45〜60 分、.07 と .08） | S10/11/S35、`doc_examples/input.rs`、`test_runner/docs/prepare.rs`、`pipeline.rs` の doc origin。設定読み込みの観測だけ保存し、doc 仮入口に形と元バイトを渡す。共有 `tests/doc_examples/mod.rs::execute_now` と `tests/test_command.rs` の設定例を必要な時だけ project にする | `doc_inherits_headers` 系を拡張し、設定側＋依存側の源、元コメントの行・バイト、入れ子で元の `@proofSteps` の位置を用いることを確認。単体 doc の隣設定不読取。未取得の設定を real FS 再読や空設定へ落とさず、エラー期待に I/O・内部エラーを使わない |
+| R70.10（40〜55 分、.09） | `pipeline/declarations.rs`、`examples/derive_inventory/mod.rs`、`tests/{declarations,spec_examples,cli_process}.rs`、`external/check.rs::check_all` の読者。明示のメモリ例と共有 CLI の当該入力を移す。依存 root の選択がローダと外部で一致するか確認 | `declarations`: 設定の uses は E0912、依存付きの文書例だけ読む。derive の在庫と既存の生成物は一致。外部の配置制限で拒否した入力の位置・符号不変。依存到達を消して別の型エラーで通すことを防ぐ |
+| R70.11（45〜60 分、.09〜.10） | [比較への影響](checks.md#k10-へ渡す比較への影響)、`golden.rs`、`desugar_export/named.rs::export_extensible_package`、`at_entry.rs`、`coverage_export.rs`、`pipeline/interval_inventory.rs`、`cli/formal_check.rs`。元指定・パッケージの形・主位置を保存。F-CONN の入力キーを変える案は J-R70-11 の判断へ | `named.rs` の固定入力 1 を directory にして Dep.Inspect を出す。旧候補 49 と追加 1 のモードと依存を再照合。golden は既存期待を最初に比較、違いを一覧化。診断の期待を一律 bless せず、試験の入口選択が意図どおりか先に確認。対象外の交換のコード・並べ方を変えない |
+
+## 群 C — 証明の予算と検査報告
+
+R70.12〜.17。群レビュー `RV-R70.C`（Claude）。run/check/test と doc の問い合わせが同じ上限選択を使う。採用した結果と試した全問い合わせの会計を別に確かめる。R60 version 1 の欄を置換しない。同じ予算で主位置・符号・終了の変化 0 を確認する。実行上限の設定を使う機能の取り込みは D の実行先までつないで完了とする。
+
+| 単位・見込み・依存 | 読む箇所、編集と手順 | 完了条件・局所の検査・この変更で失敗を隠す例 |
+|---|---|---|
+| R70.12（40〜55 分、B） | S04/S11/S14〜S16、`cli/mod.rs::{takes_option_value,parse_invocation}`・`tools/args.rs::{parse_path_args,parse_test_invocation}`、CLI テスト。既存の走査と report の取り扱いを保ち有効な proof 値を request に渡す | `proof_steps_option_has_same_grammar_in_run_check_test`。正値・未指定・分離・二重・ゼロ・u64桁あふれ、誤りの report 順、パス以後。字面を parse した後に既定値を渡さない。既存 wasm/check の非対称を変更しない |
+| R70.13（50〜60 分、.12） | S06〜S08/S12、`typeck/{mod,decls,context,solve}.rs` と `pipeline.rs::check_stages_counted`。所有者を本文の初期化で決め、`finish` の義務と `join_limit` へ。関数、ラムダ、定数・実装メソッド、依存所有者別の経路を棚卸し。取りまとめの改め（2026-11-27）: S08 の `proof_limit_for_module` は、本体の所有者の予算を引くこの単位で置く。 | `proof_budget_is_owned_by_the_body_not_the_referenced_definition`。入口→依存、依存→自身、同名依存二つ、CLI 低/高、依存有/無、関数属性、標準既定を異なる値で確認。設定だけで E0475 と終了 2 になり、同じ入口を優先する値で検査すると証明できる実 CLI の対照を置く。所有者欠落を入口/既定にしない。必要な証明書と型の失敗を除かない。S08 の所有者の検索で設定モジュールを本体として渡した場合も内部不変条件違反にする。群 A のレビューからの申し送り（2026-11-27）: `check_stages_counted` で使わずに束縛している `ProofLimits` の分解を取り除き、本文の所有者を引いて上限を適用する。 |
+| R70.14（45〜60 分、.13） | S12/S33、`typeck/refine_check.rs::accessor_predicate`、`refine_ctx.rs::field_relation_pred`、`scoped_calls.rs`、`typeck/limits.rs`。前処理の二箇所を `typeck::limits::FIELD_RELATION_BUILD_STEPS = 100_000` に接続し、製品既定値への参照をなくす。固定の別予算と所有者の予算の使い分けを検査。[固定の内部予算](checks.md#固定の内部予算) の各既存試験に最小の対照を置く | `fixed_budgets_do_not_accept_when_evidence_is_missing` の行で E0519、区間の停止/Top、E0435、E0609、E0208。未知又は保持の省略を成功へ変換しない。前処理の境界で従来と同じ事実の有無を確認する。U08 に反する新 unknown を作らない。大きなスタックの検査を取りまとめの work で全件確認 |
+| R70.15（50〜60 分、.13 と .14） | S13、02-05「篩の義務から判定への接続」・「判定の上限と steps の計上」、`typeck/{refine_check,context,mod}.rs`。既存の選択と葉記録をそのまま保ち、別経路と再試行が実行した記録の u64 の合計を採る。詳細は明示時だけ | `proof_steps_keep_only_the_successful_retry`・`proof_steps_retain_only_the_selected_route_even_when_stopped` を維持。別途、`condition_work_adds_full_retry_without_changing_selected_route`。同じ条件で Narrowed と Full が別予算、選択済み葉の件数は増えない。Reduced、型経路、失敗、0 の対照。切捨て・加算を min(limit) にしない。判定を追加しない。群 A のレビューからの申し送り（2026-11-27）: `check_stages_counted` に残る `_proof_attempts` の束縛を除き、試行の記録要求を型検査へ渡す。 |
+| R70.16（45〜60 分、.15） | S11/S21〜S24、`pipeline/proof_steps.rs::summarize_with_aliases`、`cli/check_report.rs`、R60.15、`tests/cli_process.rs`。生の module owner と集計の alias を一致させ、報告の max/total と条件位置を製品 CLI で明示時だけ出す | `limit_reports::proof_steps_report_function_limits_and_leaf_outcomes` に 5 source を追加。S21 の `requestedTargets/path` と Target の形・root の対照を保存。型検査前 null、型エラーで保持、packages の別名、steps と表現外。決定済み E0474 の中間の help を入れ子の外側に付けない。掛け合わせで source の欄と同じ数の異なる例を使う |
+| R70.17（50〜65 分、.16） | S11/S20〜S24、`cli/tools/test_runner/{mod,check_report,docs/prepare}.rs`、R60.16。各 Target は自身の resolved のみ。doc は同じ override を 1 回渡し、版2の省略を維持。設定の無い入口と読めなかった入口を混ぜない | `test_check_limits_are_per_target`。run/check と同じ入口の値、設定分離、拒否の Target にも既知値、独立した失敗と順序、明示実行専用引数を拒否、同じファイルの明示指定と収集を `requestIndex`、`entryForm`、`rootSource`、`entry/root` で区別。版 2 は同じ組を Target に置き、それ以外の従来の省略を保つ。解決できなかった限度を `for_test_check` の既定へ落とさない |
+
+## 群 D — 固定する起点と実行前の確認
+
+R70.18〜.23・.27（.23 の次）。群レビュー `RV-R70.D`（Claude）。同じ固定 σ と選択済み上限で表示・実行。check は観測であり、allow-effects は名前 ID の照合のみ。準備に失敗したら VM を起動しない。VM・heap・値の保持は変えない。
+
+| 単位・見込み・依存 | 読む箇所、編集と手順 | 完了条件・局所の検査・この変更で失敗を隠す例 |
+|---|---|---|
+| R70.18（45〜60 分、C） | S16/17、D54/D60/DET-R19/21、`cli/{mod,tools/args}.rs`、`runtime/run.rs` の登録型と `types/scope{,/expr}.rs` の字句。両 CLI の走査を共通経路へ。既存 root/cwd と登録名を混ぜない | `registrations_distinguish_unset_empty_and_patterns`。未指定/空/重複した空/混在、絶対/~、自己参照、`~user/x`・`$HOME/x`・`${X}/x` の非展開と拒否、相対/NUL/途中dot/一般glob、非実行と fmt で拒否。誤りの値を empty/default へ補わず、診断に秘密の実値を必要なく出さない |
+| R70.19（50〜60 分、.18） | S18/19/S34、`runtime/run.rs::{run_input,preparation_failure,run_entry}`、`types/scope/expr.rs::PathEnv`、02-09「パスの起点の固定と実行の準備」。登録の解決を一度に行い RunInput と表示へ渡す。リンクの字句と実体の差を保持 | `registered_run_input_preserves_entry_root_and_script_directory`。既存 dir/work/tmp、HOME 未設定と ~ の明示、リンクと非 UTF-8、正規化できない明示値、root/cwd 相違。未登録 R0302 と明示無効終了2。cwd/temp で補わず、到達した At の成功と固定した対象を対照 |
+| R70.20（45〜60 分、.19） | S07/S18〜S20/S34、`cli/mod.rs::execute_script`、`cli/wasm.rs`、`test_runner/{mod,docs/execute}.rs` の VM 入口。VM/外部は選択済み値のみ。test は登録を解決済みの一組から各入口になる。doc は元の実ファイルの基準 | `limits_and_bases_reach_run_test_and_doc`。実 VM と wasm（既存の wasm_limits_and_stats の行）で異なる cap、CLI の勝ち、処理系既定と package 由来、test の対象別上限。設定の四上限の適用を実行結果または既存の上限超過の診断で示す。読んだ値を適用済みにしない。非実行で VM なし。明示の低い値を normalize して上げない。群 A のレビューからの申し送り（2026-11-27）: 実行する run・test の WASM 三上限と `--max-call-stack` を一組の `LimitOverrides` として `CheckRequest` に渡し、選択済みの同じ値を VM・外部実行に使う。 |
+| R70.21（45〜60 分、.20） | S21/S23〜S27、`cli/{mod,check_report,inspection,effect_limit}.rs`。新仕様の renderer を共通値から作り、main の許可・実行準備の後、VM 呼出しの前に出す。失敗する書込みを成功として無視しない | `run_preflight_matches_checked_limits_and_fixed_bases`。既定 stdout/stderr、text/json opt-in、`executed:false` と遷移、E0512/R0302 で副作用マーカーなし、秘密の一覧は name/count、静的な W0406 は root/cwd 同位置でも通常警告/deny で終了2。群 A のレビューからの申し送り（2026-11-27）: .20 で実行に渡す選択済みの四上限と同じ値を実行前の確認に使い、一致を確かめるまでは実行する経路の `CheckResult.limits` を表示しない。 |
+| R70.22（45〜60 分、.21） | S20/S22/S25〜S27、`test_runner/{mod,report,docs/execute}.rs` と `cli/wasm.rs`。test/doc の確認と集計、既存の許可の全対象の先行照合を保つ。別設定を単一の統計の値にしない | `test_preflight_distinguishes_request_root_and_doc_location`。各確認の後だけ実行、複数 target の source、doc の元位置、J-R70-14 の決定に従い、混合設定の wasm-stats と同一上限での旧形、未登録と明示空を区別。早い対象を E0512 の拒否の前に実行しない。test で対象のパスを root と取り違えない |
+| R70.23（35〜50 分、.22） | D47/D52/D53/DET-R18・S16/S25/S33、`cli/mod.rs` の実行入口、`cli/text` の help、`tests/cli_process.rs` と既存 golden。実 CLI の実行形の対照を確定して D10/V10 へコマンドを渡す | `implicit_run_and_shebang_remain_single_file`。ファイル・省略・シェバン、directory と既定/設定の差、cwd の対照、root 上書き引数の非受理、隣接への警告なし。shell の地域差を提案の事実と扱わない。不足の案内で設定を上書きする引数を提案しない |
+| R70.27（45〜60 分、.23） | J-R70-12 と [testdata の外の入口](inventory.md#testdata-の外の入口)。`tools/bench/wasm_bench.py` の通常起動と `--probe` の二箇所、`tools/bench/README.md`。依存付き 6 本だけを、名前ごとに別の一時 project の `main.bnt` へ写す。元の依存ブロックだけを `package.bnt` に移し、path は元ファイルの親から解決した依存へ向ける。共通 `Runner.bnt` を同じルートに写し、処理系へ渡すパスだけディレクトリに替える。依存のない測定は元ファイル指定、測定 ID・引数・cwd・依存先・結果は保つ | 6 本の実 CLI の `check` で依存と Runner への到達を確認。通常と `--probe` が同じ入口選択を使うことを小さい入力で確認し、`--quick` の出力照合を通す。既存の測定結果は変更しない。失敗する測定をスキップせず、残ったファイル指定や想定しないヘッダは失敗。`wasm_bench.py` は一回の起動につき、計時前の準備で一時ディレクトリに生成し、同じ起動内の測定で再利用する。作成と除去は計時区間に含めず、生成物を Git の追跡下に置かない。 |
+
+## 群 E — 既定値の判断と引き渡し
+
+R70.24〜.26。群レビュー `RV-R70.E`（Claude）。計測は .15/.16 の製品の検査経路を使い、計測専用の探索器を置かない。U04 の判断、比較と独立期待の差、全義務、S-C、段末へ出す報告をそろえる。
+
+| 単位・見込み・依存 | 読む箇所、編集と手順 | 完了条件・局所の検査・この変更で失敗を隠す例 |
+|---|---|---|
+| R70.24（50〜60 分、D） | [U04](checks.md#実スクリプトで測る既定値-u04)、O020/028、.15/.16 の出力。Codex は入力目録と分類、採取手順と集計表を作り、取りまとめのログで判断材料をまとめる。取りまとめは最適化したビルドで一巡を実行し、範囲と所要を見積もって設計者の了承後に本測定。既定値は変えない | 25k/50k/100k/200k/400k で同一入力。正負の件数、位置付きの停止、使用数、RSS、証明書量。固定した source、明示の関数・依存で上書きされた件数を別に示す。欠測・失敗を 0 で埋めない。長い本実行の待ちは能動時間に含めない |
+| R70.25（40〜55 分、.24 と U04 の回答） | O154/C16、[比較への引渡し](checks.md#k10-へ渡す比較への影響)。承認されたときだけ `proof/query.rs::DEFAULT_PROOF_STEPS` を変え、既定の値の期待を直す。標準本体の葉は新値で検査し、前処理の固定値（.14 と群 C のレビュー処置）は変えない。低下の場合は D10/V10 の版付き登録と実 CLI の案を作る | 変更時は R40 の標準本体全件検査を新値で通し、四件の名前と件数を work の記録へ出す。無指定と旧値強制を別に比較、受理差一覧・位置、P1 の新受理を K10 へ。維持なら登録不要の理由と実測を記録。診断と元の受理の違いを証拠だけの変更に混ぜない。群 A のレビューからの申し送り（2026-11-27）: 段末の設計書反映（D10）で 06-01「main の非実行の検査報告」「テストの非実行の検査報告」と `limits` の説明を実装に合わせ、解決前の null と入口設定の出どころ、および `dir/` を指定したときの `root` が `dir/` になることを記す。群 B のレビューからの申し送り（2026-11-27）: L4 は、入口のない根が設定だけで拒否されたときの `test` の JSON 集計に成否をどう表すかを 06-04「結果の報告」で決める。それまでは全件 0 の集計だけで成功と判断せず、終了状態 2 と併せて読む。I4 は D10 で次を照合する。06-01 の根の設定読取りと `package add/update` の対象、06-09「設定ファイルの検査」のプロジェクト限定、06-04「テストの実行」と 06-09「`test` と `fmt` の扱い」の入口のない根の設定検査と終了 2、06-04「docの例」の観測した設定の写しと未観測の E0933。英語リファレンスの旧 104・2205 行は M1 で修正済みであり、段末に設計書との整合を確認する。 群 C のレビューからの申し送り（2026-11-28）: D10 では 06-01 の `proofSteps.totalUsed` を採った葉の合計、`proofSteps.work` を全問い合わせの `queries`・`totalUsed`・`maxPerCondition` として記す。計測時だけ `conditionDetails` を出す。全体の `limit` は入口の選択値、`packages[].limit` は入口の写しでなく依存自身の選択値である。06-01「開発用の設定」に `BENITOITE_DEV_PROOF_ATTEMPTS=1`（`check --report=json`、デバッグ用・最適化したビルド）を、同章「オプション」に `--proof-steps=N`（run・check・test、fmt は拒否）を記す。02-05 の選択順は入口が CLI → 入口設定 → 既定、依存が依存設定 → CLI → 既定、標準本体が既定で、関数属性は当該本体の値を上書きする。E0475 と E0474 の解説を実装に合わせる。02-05「判定の上限と steps の計上」には「採らなかった試行でも、証明書が独立検査に拒否されたときは処理系の不具合として報告する（終了 3）。」と記す。回復中の義務の記録と固定の前処理も [群 C の処置結果](r70.c-fix/results.md) に合わせる。 群 D のレビューからの申し送り（2026-11-28）: D10 では 02-09「パスの起点の固定と実行の準備」に単体の root（実入口の親）と project の root（指定ディレクトリ）の違い、起点を登録・固定してから必要な起点を VM 起動前に照合する順を記す。06-01「オプション」には `--work`・`--tmp`・`--secrets`・`--preflight` と非実行での拒否、work/tmp は既存ディレクトリに限ること、秘密の範囲の未作成の幹を受け付ける条件を記す。実行前の確認は標準エラー出力へ出し、自動続行する。JSON は対象ごとに `runPreflight` 版 1 を一行出し、`executed: false` は報告時点の値、秘密の登録は出どころと件数だけを示す。登録の誤りはソースの検査前に報告し、必要な起点の不足で R0302 になった対象は確認にも `--wasm-stats` の適用済み上限にも含めない。統計の上限が対象間で異なる場合の `targetLimits` と、W0406 の `{home}` の案内も実装と照合する。 |
+| R70.26（50〜65 分、.25） | [義務](obligations.md)と[検査](checks.md)。Codex は比較の影響・C16 の主位置・義務証拠を照合し、期待の照合台本と自己検査を用意。取りまとめは台本の別実行、S-C、最終 work の RSS、段末レビューと処置を担当 | 36/36 段別判定と証拠、両順序の失敗確認、期待の照合、台本の `check.sh --dry-run` で分類停止なしと `test_policy.py` の対照を確認（[診断の期待の照合](checks.md#診断の期待の照合)）、報告とコードの矛盾 0。性能や処置の別の起動が必要なら当該群の後続単位として同じレビューに追加。長い全比較は行わず K10 へ |
+
+## 所要時間
+
+| 群 | 単位の所要時間（能動時間） | 群として閉じるもの |
+|---|---:|---|
+| A | 235〜305 分 | 方式の合意、位置付き設定、型と出どころ |
+| B | 260〜350 分 | 六系統の入口と比較の旧読者 |
+| C | 280〜360 分 | 所有者の証明上限、会計と検査報告 |
+| D | 310〜410 分 | 固定 σ と実行上限、確認と実際の続行 |
+| E | 140〜180 分 | U04 の判断と接続の証拠 |
+| 27 単位の和 | **1,225〜1,605 分（20時間25分〜26時間45分）** | Codex の所要時間（能動時間）の見込み。取りまとめの実行・検査・レビューの時間は含めない |
+| 処置・性能調査の予備 | 2〜4 時間 | 各群の当該レビューに含める。性能の対策で規則を弱めない |
+| 合計 | **22時間25分〜30時間45分（中心 約26時間35分）** | plan の 15〜35 時間、中心25 時間の枠内。ワークの待ち、独立レビューの待ち、性能 short、測定の実行待ちは別 |
+
+取りまとめが初回の群の work と short の外側時間を採り、残りを更新する。所要の見込みの上端の 2 倍を超えそうな時点で、原因・済んだ範囲・残りを報告する。単位の手戻りを続きのセッションで隠さない。能動時間と外側の時間を分けられない記録から能動時間を推計しない。

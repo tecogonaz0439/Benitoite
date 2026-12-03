@@ -1,0 +1,6 @@
+function f(r: Reference[Integer{v | 0 < v}]) -> Option[Reference[Integer]]
+  return Option.Some(r)
+end function
+function main() -> Unit
+  ()
+end function

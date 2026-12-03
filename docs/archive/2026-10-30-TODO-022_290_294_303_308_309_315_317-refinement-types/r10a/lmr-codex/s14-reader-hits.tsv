@@ -1,0 +1,234 @@
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Check.lean:84:        | e@(.opName _ _ []), [] => match head q rows C Γ path e h 0 with
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Check.lean:115:        | e@(.opDicts _ _ ds names ps []), [] => match head q rows C Γ path e h 0 with
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Check.lean:761:            checkClausesAt q rows Δ C Γ Φ R eb (child path 1) cs a ε gc]
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Check.lean:858:  def checkClausesAt (q : Input) (rows : List Bool) (Δ : BuilderCtx) (C : TypeCtx) (Γ : Ctx) (Φ : List Pred)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Check.lean:863:      match CheckHandler.clauseSig q.formation q.D.core q.B εbody o (h.range 0) with
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Check.lean:870:          checkClausesAt q rows Δ C Γ Φ R εbody (child path 1) rest a ε gr]
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Check.lean:918:  checkFixedAt.eq_def checkArmsAt.eq_def checkClausesAt.eq_def checkBlockAt.eq_def
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:692:  | .opName _ ts _ | .opDicts _ ts _ _ _ _ | .externalName _ ts => Ty.SupportList (· ∈ q.atoms) ts
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:736:  | .opName o ts [], .plain => do
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:742:  | .opDicts o ts ds _names _ps [], .plain => do
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:860:  case opName.plain o ts xs =>
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:874:  case opDicts.plain o ts dictionaries names params xs =>
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:886:      exact .opDicts ho hc.1 hc.2.1 (satAll_sound hsat hi hc.2.2.1)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:942:  | .funDicts _ _ _ ds _ _ _ | .opDicts _ _ ds _ _ _ | .methName _ _ _ _ ds _ _ _ => ds
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:987:  case opName.plain o ts xs =>
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:995:  case opDicts.plain o ts dictionaries names params xs =>
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckCollectionSound.lean:83:theorem checkClausesAt_step {g : Guide} (ih : SoundBelow g) : ClausesSoundAt g := by
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckCollectionSound.lean:85:  unfold checkClausesAt at h
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckCollectionSound.lean:94:      have hsig := CheckHandler.clauseSig_sound heb
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:201:    BodyTyR q.D q.B q.opPrim (NoFailCtxOf rows) q.formation.rangeKinds C Γ Φ t body
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:209:      BodyTyR (q.D.withView (views m)) q.B q.opPrim (QTel ms.tel) ms.rkinds (ms.tparams ++ TypeCtx.values id.tparams)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:233:      BodyTyR (q.D.withView (views m)) q.B q.opPrim (QTel ms.tel) ms.rkinds (ms.tparams ++ TypeCtx.values id.tparams)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean:252:    exact ⟨body, rfl, hc.2.1, by rw [hk]; exact hbody.toBodyTyR⟩
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckDeclarations.lean:12:def bodyResult (q : Check.Input) (rows : List Bool) (C : TypeCtx) (Γ : Ctx) (Φ : List Pred)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckDeclarations.lean:23:  (bodyResult q rows C Γ Φ path body a e).toBool
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckDeclarations.lean:27:  | .done a e, body => bodyResult q rows C Γ Φ path body a e
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckDeclarations.lean:40:  if q.formation.rangeKinds = [] then bodyResult q rows C Γ Φ path body a e
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckDeclarations.lean:42:    (CheckOpen.constructorsClosed q)) (fun _ => CheckOpenDeclarations.bodyResult q rows C Γ Φ path body a e)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckDeclarations.lean:192:private theorem bodyResult_unknown {q rows C Γ Φ path body a e error}
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckDeclarations.lean:193:    (h : bodyResult q rows C Γ Φ path body a e = .error error) (hu : error.kind = .unknown) :
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckDeclarations.lean:198:    simp only [bodyResult, hr] at h
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckDeclarations.lean:202:    simp only [bodyResult, hr] at h
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckDeclarations.lean:212:  | done a e => exact bodyResult_unknown h hu
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckDeclarations.lean:222:      (show BodyTelStopped q rows C Γ Φ path (.done a e) body from bodyResult_unknown h hu)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckDeclarations.lean:231:    | ok value => exact CheckOpenDeclarations.bodyResult_unknown (by simpa only [hc, Except.bind] using h) hu
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationsSound.lean:10:  | error err => simp only [bodyChecker, bodyResult, hs, Except.toBool] at h; cases h
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationsSound.lean:17:      · simp [bodyChecker, bodyResult, hs, hc, Except.toBool] at h
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationsSound.lean:62:      exact .done (CheckOpenDeclarations.bodyResult_sound ⟨hq, hcomplete, hclosed⟩ hΓ hb ht.1 ht.2
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationsSound.lean:74:    exact (checkBodyTel_sound bodyChecker_sound hq hΓ ht hb hc).toBodyTyR
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckDeclarationsSound.lean:75:  · simp only [BodyTyR, hk, ite_false]
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean:411:    (checkClausesAt_sound (q := auxiliaryInput) (rows := []) (Δ := []) (C := []) (Γ := []) (Φ := []) (R := none) (path := []) (ε := Eff.empty) (cs := .nil) (εbody := Eff.empty) (a := .base .unit) (g := .node .Clauses_nil {} [])
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckExprHeadSound.lean:113:theorem opDicts_step {h cs} : ExprSoundAt (.node .E_OpDicts h cs) := by
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckHandler.lean:86:def clauseSig (q : CheckFormation.Input) (P : Refinement.Program) (B : Builtins) (e : Eff)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckHandler.lean:96:theorem clauseSig_sound {q : CheckFormation.Input} {P : Refinement.Program} {B : Builtins} {e : Eff} {o : OpRef} {r : RangeExpr} {sg : OpSig}
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckHandler.lean:99:    (h : clauseSig q P B e o r = some sg) : ClauseSig P B e o sg := by
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckHandler.lean:100:  unfold clauseSig at h
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:275:      | .funName _ _ _ _ | .primName _ _ _ _ | .opName _ _ _ => do
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:282:      | .funDicts _ _ _ ds names ps _ | .opDicts _ _ ds names ps _ | .methName _ _ _ _ ds names ps _ => do
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:291:          let rule := match e with | .funDicts .. => Rule.E_FunDicts | .opDicts .. => .E_OpDicts | _ => .E_MethName
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:628:          let sg ← need path "handler operation signature is invalid" (CheckHandler.clauseSig q.formation q.D.core q.B bodyEffect op ix)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:652:          let sg ← need path "handler operation signature is invalid" (CheckHandler.clauseSig q.formation q.D.core q.B bodyEffect op ix)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:75:  .handleE (.last (.call (.opName "Example.ping" []) [] [] .nil))
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:116:      (.handleE (.last (.call (.opName "Example.ping" []) [] [] .nil)) .nil))).toBool = false := by
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:120:  .handleE (.last (.call (.opName "Example.ping" []) [] [] .nil))
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:122:      (.last (.resume 0 (.call (.opName "Example.other" []) [] [] .nil))) .nil)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckMethodRangeExamples.lean:90:/-- 同じ成功結果を一般の健全性に渡し、非空のBodyTyRを持つ実装を得る。 -/
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean:70:        | e@(.opName _ _ []), [] => match head q rows C Γ path e h 0 with
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean:101:        | e@(.opDicts _ _ ds names ps []), [] => match head q rows C Γ path e h 0 with
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean:746:            checkClausesAt q rows Δ C Γ Φ R eb (child path 1) cs a ε gc]
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean:843:  def checkClausesAt (q : Input) (rows : List Bool) (Δ : BuilderCtx) (C : TypeCtx) (Γ : Ctx) (Φ : List Pred)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean:848:      match CheckHandler.clauseSig q.formation q.D.core q.B εbody o (h.range 0) with
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean:849:      | some sg => CheckHandler.clauseAllowed q.B o && (CheckOpenFormation.clauseSyntaxCheck q.formation sg && allChecks [decide (NamesWF sg.names sg.params ∧ ndicts + n = sg.params.length ∧ ntys = sg.tparams.length),
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean:855:          checkClausesAt q rows Δ C Γ Φ R εbody (child path 1) rest a ε gr])
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean:903:  checkFixedAt.eq_def checkArmsAt.eq_def checkClausesAt.eq_def checkBlockAt.eq_def
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:420:  | .opName o ts [], .plain => do
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:427:  | .opDicts o ts ds _names _ps [], .plain => do
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:537:  case opName.plain o ts xs =>
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:554:  case opDicts.plain o ts dictionaries names params xs =>
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:567:      exact .opDicts ho hc.1 hc.2.1
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:655:  case opName.plain o ts xs =>
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:663:  case opDicts.plain o ts dictionaries names params xs =>
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenCollectionSound.lean:84:theorem checkClausesAt_step {g : Guide} (ih : SoundBelow g) : ClausesSoundAt g := by
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenCollectionSound.lean:86:  unfold checkClausesAt at h
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenCollectionSound.lean:97:      have hsig := CheckHandler.clauseSig_sound heb
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenCollectionSound.lean:108:        (CheckOpenFormation.clauseSyntaxCheck_sound hfields.1 hfields.2 hsyntax)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean:28:def bodyResult (q : Check.Input) (rows : List Bool) (C : TypeCtx) (Γ : Ctx) (Φ : List Pred)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean:39:  | .done a e, body => bodyResult q rows C Γ Φ path body a e
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean:42:theorem bodyResult_sound {q rows C Γ Φ path body a e}
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean:45:    (he : e.Support (· ∈ q.formation.atoms)) (h : bodyResult q rows C Γ Φ path body a e = .ok ()) :
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean:49:  | error err => simp only [bodyResult, hs] at h; cases h
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean:56:      · simp [bodyResult, hs, hc] at h
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean:66:  | done a e => exact .done (bodyResult_sound hq hΓ hb ht.1 ht.2 h)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean:108:  simp only [BodyTyR, hk, ite_false]
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean:124:theorem bodyResult_unknown {q rows C Γ Φ path body a e error}
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean:125:    (h : bodyResult q rows C Γ Φ path body a e = .error error) (hu : error.kind = .unknown) :
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean:130:    simp only [bodyResult, hr] at h
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean:134:    simp only [bodyResult, hr] at h
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean:144:  | done a e => exact bodyResult_unknown h hu
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenExprHeadSound.lean:114:theorem opDicts_step {h cs} : ExprSoundAt (.node .E_OpDicts h cs) := by
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenFormation.lean:165:def clauseSyntaxCheck (q : CheckFormation.Input) (sg : OpSig) : Bool :=
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenFormation.lean:168:theorem clauseSyntaxCheck_sound {q sg} (hp : Ty.SupportList (· ∈ q.atoms) sg.params)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenFormation.lean:169:    (hr : sg.ret.Support (· ∈ q.atoms)) (h : clauseSyntaxCheck q sg = true) :
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:278:      | .funName _ _ _ _ | .primName _ _ _ _ | .opName _ _ _ => do
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:285:      | .funDicts _ _ _ ds names ps _ | .opDicts _ _ ds names ps _ | .methName _ _ _ _ ds names ps _ => do
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:294:          let rule := match e with | .funDicts .. => Rule.E_FunDicts | .opDicts .. => .E_OpDicts | _ => .E_MethName
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:631:          let sg ← need path "handler operation signature is invalid" (CheckHandler.clauseSig q.formation q.D.core q.B bodyEffect op ix)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:655:          let sg ← need path "handler operation signature is invalid" (CheckHandler.clauseSig q.formation q.D.core q.B bodyEffect op ix)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenSound.lean:38:    case E_OpDicts => exact opDicts_step
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenSound.lean:115:      checkArmsAt_step ih, checkClausesAt_step ih, checkBlockAt_step g ih⟩)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenSoundBase.lean:44:abbrev ClausesSoundAt (g : Guide) : Prop :=
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenSoundBase.lean:49:    checkClausesAt q rows Δ C Γ Φ R εbody path cs a ε g = true →
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckOpenSoundBase.lean:66:  clauses : ClausesSoundAt g
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckSound.lean:37:    case E_OpDicts => exact opDicts_step
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckSound.lean:114:      checkArmsAt_step ih, checkClausesAt_step ih, checkBlockAt_step g ih⟩)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckSound.lean:121:theorem checkClausesAt_sound {g : Guide} : ClausesSoundAt g := (guideSound g).clauses
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckSoundBase.lean:102:abbrev ClausesSoundAt (g : Guide) : Prop :=
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckSoundBase.lean:107:    checkClausesAt q rows Δ C Γ Φ R εbody path cs a ε g = true →
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckSoundBase.lean:124:  clauses : ClausesSoundAt g
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckSource.lean:18:    | e@(.funName _ _ _ _) | e@(.primName _ _ _ _) | e@(.opName _ _ _) | e@(.externalName _ _) => HeadInputsSupport q B e
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/CheckSource.lean:19:    | e@(.funDicts _ _ _ ds _ ps _) | e@(.opDicts _ _ ds _ ps _) | e@(.methName _ _ _ _ ds _ ps _) =>
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/ClauseNormalTransport.lean:141:    | .consRanges (od := od) hd hl hn hc hk hw hb ht =>
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/ClauseNormalTransport.lean:142:      exact .consRanges hd hl hn hc hk hw (fun us hu =>
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/ClauseRangeExamples.lean:66:  apply OpenSurface.HasClausesQ.consRanges (od := declaration) (nr := 0)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/ClauseRangeExamples.lean:142:  apply OpenSurface.HasClausesQ.consRanges (od := declaration) (nr := 0)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/ClauseRangeExamples.lean:191:  apply OpenSurface.HasClausesQ.consRanges (od := declaration) (nr := 0)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/ClauseRangeExamples.lean:244:    BodyTyR declarations builtins op Qempty [] [] [] []
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/ClauseRangeExamples.lean:246:  BodyTyR.of_open (handled_body_open op)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/ClauseRangeExamples.lean:251:    TelBodyTyR P builtins StoreTy.empty Qempty [] [] [] []
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/ClauseRangesDesugar.lean:106:  apply HasTypeClausesQ.consRanges hdp hl hn hc hk
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Desugar.lean:86:  | .opName o ts rs => some (.app (.op o ts rs) [])
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Desugar.lean:87:  | .opDicts o ts ds _ _ rs => some (.app (.op o ts rs) (DictEv.toValList ds))
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Desugar.lean:262:    | .opName o ts rs => .ret (.op o ts rs)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Desugar.lean:265:    | .opDicts o ts ds names ps rs => .ret (.lam names ps
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Examples.lean:90:      · rw [mainDef_tel]; exact (BodyTy.done HasBlockQ.B_Empty).toBodyTyR
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Identity.lean:17:    | .primName _ _ _ _ | .opName .. | .opDicts .. | .raise _ _
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/MethodBodyRangeExamples.lean:27:    BodyTyR declarations B op (QTel method.tel) method.rkinds [] [] [] method.tel .empty := by
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/MethodBodyRangeExamples.lean:64:    TelBodyTyR P B StoreTy.empty (QTel method.tel) method.rkinds [] [] [] method.tel
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:769:    exact (map_body hn _).toBodyTyR
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:787:      exact (pure_body hn _).toBodyTyR
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:792:      exact (apply_body hn _).toBodyTyR
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:807:    exact (flatMap_body hn _).toBodyTyR
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/OpenStandardClauses.lean:57:theorem standard_clauseSig_prim {externals e b sg}
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:162:      CallHeadTy D B ks Q C Γ (.opName o ts xs) (instantiatedTel (openRangeTel xs od.tel) ts []) []
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:163:  | opDictsRanges {o od ts ds names ps xs} : D.ops o = some od → od.dictParams ≠ [] → NamesWF od.names od.params →
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:167:      CallHeadTy D B ks Q C Γ (.opDicts o ts ds names ps xs) (instantiatedTel (openRangeTel xs od.tel) ts []) ds
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:187:    CallHeadTy D B ks Q C Γ (.opName o ts) (instantiatedTel od.tel ts []) [] :=
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:193:theorem CallHeadTy.opDicts {D B ks Q C Γ o od ts ds names ps}
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:199:    CallHeadTy D B ks Q C Γ (.opDicts o ts ds names ps) (instantiatedTel od.tel ts []) ds :=
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:200:  .opDictsRanges ho hd hn (by simpa only [hk, List.length_nil] using hsc)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:390:        CallHeadTy D B ks Q C Γ (.opName o ts xs) t [] →
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:391:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.opName o ts xs) (.dependentFn t) Eff.empty
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:394:        CallHeadTy D B ks Q C Γ (.opDicts o ts ds names ps xs) t ds →
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:401:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.opDicts o ts ds names ps xs) (.fn names ps r ε) Eff.empty
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1094:    | consRanges {ks opPrim Q Δ C Γ Φ R εb o od nr n ntys body cs t ε ndicts} :
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1284:  | consRanges h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 =>
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:1285:    exact .consRanges h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:283:  | opDictsRanges ho _ hn hsc hw ha hs hx =>
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceHandlers.lean:39:theorem clauseSig_rangeEff {P B e o sg} (h : ClauseSig P B e o sg) (rs : List RangeExpr) :
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceHandlers.lean:335:  apply HasTypeClausesQ.cons (clauseSig_sameTypes hR (clauseSig_rangeEff hsig σ.val)) hn hcount hk hw ?_ hrest
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:239:    | .consRanges hd hl hn hc hk hsc hw hΓwf hΓ ht he hret hb hr =>
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:276:    TelBodyTyR P B StoreTy.empty Q ks C Γ Φ t (desugarBlock op .tail body) := by
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:279:    apply telBodyTyR_nil.mpr
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceProperty1.lean:282:  · simp only [TelBodyTyR, hk, ↓reduceIte]
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceScoped.lean:741:  | .consRanges _ hnr _ hcount hk _ _ _ _ _ _ _ hb hrest =>
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/OperationRangeExamples.lean:91:    (.opName "fetch" [] [.rvar 0]) declaration.tel [] := by
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/OperationRangeExamples.lean:111:      (.opName "fetch" [] [.rvar 0]) (.dependentFn declaration.tel) Eff.empty :=
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:360:    | .consRanges .. => open_predicate_safety_case True.intro
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:395:theorem BodyTyR.predicate_pipe_safe {D B op Q ks C Γ Φ telescope body}
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:396:    (typed : BodyTyR D B op Q ks C Γ Φ telescope body) : SafeBlock body := by
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOpenPipeSafety.lean:397:  unfold BodyTyR at typed
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationProgram.lean:46:    exact BodyTyR.predicate_pipe_safe typed.2.2.2
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationProgram.lean:61:      exact BodyTyR.predicate_pipe_safe typed
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationSourceCode.lean:117:    | .opName .., _, _ => Code.refl _
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/PredicateSimulationSourceCode.lean:118:    | .opDicts .., _, _ => Code.refl _
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Program.lean:25:def BodyTyR (D : Declarations) (B : Builtins) (op : OpPrim) (Q : NoFailCtx)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Program.lean:33:    BodyTyR D B op Q [] C Γ Φ t body ↔
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Program.lean:35:  simp [BodyTyR]
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Program.lean:39:theorem BodyTy.toBodyTyR {D B op Q C Γ Φ t body}
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Program.lean:40:    (h : BodyTy D B op Q C Γ Φ t body) : BodyTyR D B op Q [] C Γ Φ t body :=
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Program.lean:44:theorem BodyTyR.of_open {D B op Q ks C Γ Φ t body}
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Program.lean:45:    (h : OpenSurface.BodyTy D B ks op Q C Γ Φ t body) : BodyTyR D B op Q ks C Γ Φ t body := by
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Program.lean:48:  · simpa only [BodyTyR,hk,ite_false] using h
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Program.lean:55:  BodyTyR D B opPrim (QTel d.toFunDecl.tel) d.rangeParams d.tparams [] [] d.toFunDecl.tel d.body
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Program.lean:71:      BodyTyR (D.withView (views m)) B opPrim (QTel ms.tel) ms.rkinds (ms.tparams ++ TypeCtx.values id.tparams)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Program.lean:125:theorem BodyTyR.desugar {D op Q ks C Γ Φ t body} (h : BodyTyR D B op Q ks C Γ Φ t body)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Program.lean:127:    TelBodyTyR P B StoreTy.empty Q ks C Γ Φ t (desugarBlock op .tail body) := by
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Program.lean:131:    · exact telBodyTyR_nil.mpr (hclosed.desugar hR hA)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Program.lean:133:  · exact (by simpa only [BodyTyR, hk, ite_false] using h : OpenSurface.BodyTy D B ks op Q C Γ Φ t body).desugar hR hA
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Property1.lean:1064:      exact .cons (clauseSig_sameTypes hR hsig) hn hcount hk hw ih (HasClausesQ.desugar hrest hR hA)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Property1Calls.lean:77:  | opDictsRanges ho hdp hn hs hsi hfit =>
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Property1Match.lean:63:theorem clauseSig_sameTypes {D : Declarations} {e o sg} (hR : D.Realizes P) (h : ClauseSig D.core B e o sg) :
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/RangeCheckBoundary.lean:12:    CheckArguments.head q D B sat admits admitsR rows C Γ path (.opName o ts (r :: rs)) g = none := by
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/RangeCheckBoundary.lean:15:theorem check_opDicts_nonempty_ranges {q D B sat admits admitsR rows C Γ path o ts ds ns ps r rs}
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/RangeCheckBoundary.lean:18:      (.opDicts o ts ds ns ps (r :: rs)) g = none := by
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/RangeCheckBoundary.lean:24:      (.opName o ts (r :: rs)) g = none := by
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/RangeCheckBoundary.lean:27:theorem checkOpen_opDicts_nonempty_ranges {q D source sat admits admitsR rows C Γ path o ts ds ns ps r rs}
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/RangeCheckBoundary.lean:30:      (.opDicts o ts ds ns ps (r :: rs)) g = none := by
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/RangeCheckBoundary.lean:35:    Check.checkClausesAt q rows Δ C Γ Φ R eb path (.cons o n k body rest nd (nr + 1)) a e g = false := by
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/RangeCheckBoundary.lean:36:  rw [Check.checkClausesAt.eq_def]
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/RangeCheckBoundary.lean:41:    CheckOpen.checkClausesAt q rows Δ C Γ Φ R eb path (.cons o n k body rest nd (nr + 1)) a e g = false := by
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/RangeCheckBoundary.lean:42:  rw [CheckOpen.checkClausesAt.eq_def]
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:482:  · change BodyTyR (declarations k) (builtins k) op (QTel (inspectDecl k).tel)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:484:    simpa only [BodyTyR, List.cons_ne_nil, ↓reduceIte] using
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:492:  · change BodyTyR (declarations k) (builtins k) op (QTel (inspectDecl k).tel)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:494:    simpa only [BodyTyR, List.cons_ne_nil, ↓reduceIte] using
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:523:  · change BodyTyR (declarations .endpoint) (StandardModel.builtins P) op
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean:525:    simpa only [BodyTyR, List.cons_ne_nil, ↓reduceIte] using
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/RangeMap.lean:37:    | .opName o tys ranges => .opName o (tys.map (Ty.rawMapRanges ρ)) (ranges.map (mapIx ρ))
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/RangeMap.lean:38:    | .opDicts o tys dicts names params ranges => .opDicts o (tys.map (Ty.rawMapRanges ρ)) (mapDicts ρ dicts) names (params.map (Ty.rawMapRanges ρ)) (ranges.map (mapIx ρ))
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/RangeStandard.lean:187:  have hs := OpenStandardClauses.standard_clauseSig_prim h
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/RangeSyntaxLemmas.lean:23:    desugarExpr op p (.opName o ts rs) = .ret (.op o ts rs) := rfl
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/RangeSyntaxLemmas.lean:25:theorem desugar_opDicts_ranges (op : OpPrim) (p : Position) (o : OpName)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/RangeSyntaxLemmas.lean:27:    desugarExpr op p (.opDicts o ts ds names ps rs) =
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/RangeSyntaxLemmas.lean:37:    directCallee (.opName o ts rs) = some (.app (.op o ts rs) []) := rfl
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/RangeSyntaxLemmas.lean:39:theorem direct_opDicts_ranges (o : OpName) (ts : List Ty) (ds : List DictEv)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/RangeSyntaxLemmas.lean:41:    directCallee (.opDicts o ts ds names ps rs) = some (.app (.op o ts rs) (DictEv.toValList ds)) := rfl
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/RangeSyntaxLemmas.lean:58:    desugarExpr op p (.opName o ts) = .ret (.op o ts) := desugar_op_ranges op p o ts []
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/RangeSyntaxLemmas.lean:60:theorem desugar_opDicts_no_ranges (op : OpPrim) (p : Position) (o : OpName)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/RangeSyntaxLemmas.lean:62:    desugarExpr op p (.opDicts o ts ds names ps) =
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/RangeSyntaxLemmas.lean:65:  desugar_opDicts_ranges op p o ts ds names ps []
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/RangeSyntaxLemmas.lean:88:      (.cons (.user o) 0 0 (.last (.opName o [] [.rvar 0, .rvar 1])) .nil 0 1) =
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/RangeSyntaxLemmas.lean:89:      .cons (.user o) 0 0 (.last (.opName o [] [.rvar 0, mapIx (liftRanges 1 ρ) (.rvar 1)])) .nil 0 1 := by
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Rules.lean:124:      CallHeadTy D B Q C Γ (.opName o ts (rs.map RangeIx.fixed)) (instantiatedTel (od.instTel rs) ts []) []
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Rules.lean:125:  | opDictsRanges {o od ts ds names ps rs} : D.ops o = some od → od.dictParams ≠ [] → NamesWF od.names od.params →
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Rules.lean:128:      CallHeadTy D B Q C Γ (.opDicts o ts ds names ps (rs.map RangeIx.fixed)) (instantiatedTel (od.instTel rs) ts []) ds
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Rules.lean:145:    CallHeadTy D B Q C Γ (.opName o ts) (instantiatedTel od.tel ts []) [] :=
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Rules.lean:149:theorem CallHeadTy.opDicts {D B Q C Γ o od ts ds names ps}
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Rules.lean:154:    CallHeadTy D B Q C Γ (.opDicts o ts ds names ps) (instantiatedTel od.tel ts []) ds :=
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Rules.lean:155:  .opDictsRanges (rs := []) ho hd hn ha hs (RangesFit.nil_iff.mpr hk)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Rules.lean:374:        CallHeadTy D B Q C Γ (.opName o ts xs) t [] →
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Rules.lean:375:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.opName o ts xs) (.dependentFn t) Eff.empty
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Rules.lean:378:        CallHeadTy D B Q C Γ (.opDicts o ts ds names ps xs) t ds →
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Rules.lean:385:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.opDicts o ts ds names ps xs) (.fn names ps r ε) Eff.empty
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/ScopeNumbering.lean:202:    | .local .. | .builderOp .. | .constE .. | .funName .. | .funDicts .. | .methName .. | .primName .. | .opName .. | .opDicts .. | .raise .. | .nullCon .. | .conValue .. | .literal .. | .negInt .. | .negFloat .. | .negDecimal .. | .negInteger8 .. | .negInteger16 .. | .negInteger32 .. | .negFloat32 .. | .unit .. | .conCall .. | .record .. | .recordUpdate .. | .pipe .. | .partialCall .. | .partialCon .. | .binary .. | .neg .. | .not .. | .and .. | .or .. | .list .. | .listSpread .. | .interpolation .. | .tryResult .. | .tryOption .. | .tryResultDie .. | .tryOptionDie .. | .resume .. | .externalName .. =>
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Scoped.lean:42:    | .opName _ ts rs => scopedTypes nr nt ne nv ts ∧
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Scoped.lean:44:    | .opDicts _ ts ds names ps rs => scopedTypes nr nt ne nv ts ∧ DictEv.ScopedList nt ne nv (nr := nr) ds ∧
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/SourceRename.lean:40:    | .opName o tys ranges => .opName o (tys.map (renameTy ξ)) ranges
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/SourceRename.lean:41:    | .opDicts o tys dicts names params ranges => .opDicts o (tys.map (renameTy ξ)) (renameDicts ξ dicts) names (params.map (renameTy ξ)) ranges
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Syntax.lean:151:    | opName (o : OpName) (tys : List Ty) (ranges : List RangeIx := [])
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Syntax.lean:153:    | opDicts (o : OpName) (tys : List Ty) (dicts : List DictEv)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/TesterTyping.lean:108:  apply telBodyTyR_nil.mpr
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Theorems.lean:259:theorem BodyTyR.scoped {D op Q ks C Γ Φ t body ne} (h : BodyTyR D B op Q ks C Γ Φ t body)
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Theorems.lean:267:  · exact (by simpa only [BodyTyR, hk, ite_false] using h : OpenSurface.BodyTy D B ks op Q C Γ Φ t body).scoped hs
+02aab22dc:formal/Benitoite/Release/Refinement/Surface/Theorems.lean:297:  apply telBodyTyR_nil.mpr

@@ -1,9 +1,9 @@
-//! 公開のコレクション操作と独立したモデルの比較（設計書 07-03「ほかの章が求めるテスト（初回リリース版）」）。
+//! 公開のコレクション操作と独立したモデルの比較（設計書 07-03「Tests required by other chapters (first release)」）。
 
 // 作成時の関門: 公開 API の順序・永続性・集合演算と、元の鍵の保存を守る。
 // 回転や分割の取り違えを、操作の列とモデルの比較で検出する。
 // BTreeMap・BTreeSet を独立した期待値とし、公開の口を増やさない。
-// 大きな木の確保数を測り、道筋の外のノードを共有する契約を確かめる（設計書 03-06「Map と Set（初回リリース版）」）。
+// 大きな木の確保数を測り、道筋の外のノードを共有する契約を確かめる（設計書 03-06「Map and Set (first release)」）。
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -437,7 +437,7 @@ fn key_order_is_lexicographic_for_all_key_kinds_and_rejects_invalid_values() {
 // 既存の深い構成子は子が一つなので、共有を展開する退行を捕まえない。
 // 組を覚える仕組みが壊れると、共有を指数時間で展開するため、このテストは終わらなくなる。
 // 別に作った等しい鍵と、等しい第 1 欄の後に違う第 2 欄を持つ鍵を公開の比較関数で調べる。
-// 差し込み口は増やさない（設計書 03-06「Map と Set（初回リリース版）」、02-08「組み込みの関数の呼び出し」）。
+// 差し込み口は増やさない（設計書 03-06「Map and Set (first release)」、02-08「Calling built-in functions」）。
 #[test]
 fn shared_keys_preserve_lexicographic_order_without_expansion() {
     let mut heap = Heap::new(HeapConfig::default());
@@ -471,7 +471,7 @@ fn shared_keys_preserve_lexicographic_order_without_expansion() {
 // 平衡の崩れは make の debug_assert! で捕まえるため、デバッグビルドで走らせる。
 // 既存の無作為のテストは鍵が 257 種類で浅く、昇順・降順の更新を含まない。
 // 差し込み口は増やさず、既存の heap.stats() で確保数を観察する
-// （設計書 03-06「Map と Set（初回リリース版）」）。
+// （設計書 03-06「Map and Set (first release)」）。
 #[test]
 fn skewed_workloads_keep_update_paths_logarithmic() {
     let started = std::time::Instant::now();

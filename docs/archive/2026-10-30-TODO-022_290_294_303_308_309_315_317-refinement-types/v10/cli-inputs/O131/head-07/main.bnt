@@ -1,0 +1,15 @@
+function count(xs: List[Integer]) -> Integer
+  return List.length(xs: xs)
+end function
+function run(k: function(xs: List[Integer]{v | 0 < List.length(v)}) -> Integer) -> Integer
+  return 0
+end function
+function use(xs: List[Integer]) -> Integer
+  return match List.head(xs) with
+    case Option.None -> run(k: count)
+    case Option.Some(_) -> 0
+  end match
+end function
+function main() -> Unit
+  ()
+end function

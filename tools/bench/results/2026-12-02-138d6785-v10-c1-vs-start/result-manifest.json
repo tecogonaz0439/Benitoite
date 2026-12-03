@@ -1,0 +1,673 @@
+{
+  "goals": [
+    {
+      "label": "functions-main-0-0",
+      "status": "達成",
+      "value": -0.011723533039912581,
+      "threshold": 0.0025898901047185065
+    },
+    {
+      "label": "functions-main-0-1",
+      "status": "達成",
+      "value": -0.01117422105744481,
+      "threshold": 0.0025596239138394594
+    },
+    {
+      "label": "functions-main-64-0",
+      "status": "達成",
+      "value": -0.012009312864392996,
+      "threshold": 0.0027921455912292004
+    },
+    {
+      "label": "functions-main-256-0",
+      "status": "達成",
+      "value": -0.01083059492520988,
+      "threshold": 0.003201256087049842
+    },
+    {
+      "label": "functions-main-1000-0",
+      "status": "達成",
+      "value": -0.009333149995654821,
+      "threshold": 0.005280447704717518
+    },
+    {
+      "label": "functions-main-1000-1",
+      "status": "達成",
+      "value": -0.009930975968018174,
+      "threshold": 0.005269827996380628
+    },
+    {
+      "label": "functions-args-0-0",
+      "status": "達成",
+      "value": -0.01182399969547987,
+      "threshold": 0.0026051341788843278
+    },
+    {
+      "label": "functions-args-0-1",
+      "status": "達成",
+      "value": -0.011254321783781052,
+      "threshold": 0.002573854592628777
+    },
+    {
+      "label": "functions-args-1000-0",
+      "status": "達成",
+      "value": -0.004166361875832081,
+      "threshold": 0.007579848705790937
+    },
+    {
+      "label": "functions-args-1000-1",
+      "status": "達成",
+      "value": -0.004315373254939914,
+      "threshold": 0.007552822213619948
+    },
+    {
+      "label": "functions-modules-0-0",
+      "status": "達成",
+      "value": -0.01177969016134739,
+      "threshold": 0.0025998729979619384
+    },
+    {
+      "label": "functions-modules-0-1",
+      "status": "達成",
+      "value": -0.011170217068865895,
+      "threshold": 0.0025745765073224903
+    },
+    {
+      "label": "functions-modules-1000-0",
+      "status": "達成",
+      "value": -0.006419193930923939,
+      "threshold": 0.005007481900975108
+    },
+    {
+      "label": "functions-modules-1000-1",
+      "status": "達成",
+      "value": -0.0068019849713891745,
+      "threshold": 0.004986874293535948
+    },
+    {
+      "label": "existing-fib",
+      "status": "達成",
+      "value": -0.008618288906291127,
+      "threshold": 0.002720453985966742
+    },
+    {
+      "label": "existing-loop",
+      "status": "達成",
+      "value": -0.008488520979881287,
+      "threshold": 0.002713984902948141
+    },
+    {
+      "label": "existing-string",
+      "status": "達成",
+      "value": -0.008651345269754529,
+      "threshold": 0.0027256616158410907
+    },
+    {
+      "label": "higher-0-0",
+      "status": "達成",
+      "value": -0.01140893204137683,
+      "threshold": 0.0026006723986938597
+    },
+    {
+      "label": "higher-1-0",
+      "status": "達成",
+      "value": -0.01338495034724474,
+      "threshold": 0.0028078042203560473
+    },
+    {
+      "label": "classes-0",
+      "status": "達成",
+      "value": -0.021452059037983418,
+      "threshold": 0.004379828693345189
+    },
+    {
+      "label": "higher-0-300",
+      "status": "達成",
+      "value": -0.0010460189078003168,
+      "threshold": 0.006933165108785034
+    },
+    {
+      "label": "higher-1-300",
+      "status": "達成",
+      "value": -0.003030013758689165,
+      "threshold": 0.00769387879408896
+    },
+    {
+      "label": "classes-300",
+      "status": "達成",
+      "value": -0.005023038014769554,
+      "threshold": 0.009746979409828783
+    },
+    {
+      "label": "depth-0-8",
+      "status": "達成",
+      "value": -0.012127601075917482,
+      "threshold": 0.0029503805097192528
+    },
+    {
+      "label": "depth-1-8",
+      "status": "達成",
+      "value": -0.01189329824410379,
+      "threshold": 0.0030391066102311015
+    },
+    {
+      "label": "f1-nofail-call",
+      "status": "達成",
+      "value": -0.012755038915202022,
+      "threshold": 0.002807351388037205
+    },
+    {
+      "label": "f1-join-effects",
+      "status": "達成",
+      "value": -0.013243628200143576,
+      "threshold": 0.002788701700046659
+    },
+    {
+      "label": "control-16.3",
+      "status": "達成",
+      "value": -0.011787685099989176,
+      "threshold": 0.0025911967037245635
+    },
+    {
+      "label": "interval-bind-64",
+      "status": "達成",
+      "value": -0.01104364194907248,
+      "threshold": 0.0026194410864263775
+    },
+    {
+      "label": "interval-bind-256",
+      "status": "達成",
+      "value": -0.011208731913939118,
+      "threshold": 0.002798708993941546
+    },
+    {
+      "label": "interval-add-64",
+      "status": "達成",
+      "value": -0.011419348185881972,
+      "threshold": 0.002663468918763101
+    },
+    {
+      "label": "interval-add-256",
+      "status": "達成",
+      "value": -0.010010955156758428,
+      "threshold": 0.0029616255080327394
+    },
+    {
+      "label": "interval-flow-64",
+      "status": "達成",
+      "value": -0.009891686262562871,
+      "threshold": 0.002857135911472142
+    },
+    {
+      "label": "interval-flow-256",
+      "status": "達成",
+      "value": -0.004130752058699727,
+      "threshold": 0.0036579725099727513
+    },
+    {
+      "label": "interval-range-0",
+      "status": "達成",
+      "value": -0.022451145108789206,
+      "threshold": 0.004626909806393087
+    },
+    {
+      "label": "interval-range-64",
+      "status": "達成",
+      "value": -0.0037859620060771704,
+      "threshold": 0.0058591590961441405
+    },
+    {
+      "label": "interval-range-256",
+      "status": "退行の疑い",
+      "value": 0.05381618603132665,
+      "threshold": 0.009518386097624898
+    },
+    {
+      "label": "interval-http-0",
+      "status": "達成",
+      "value": -0.023602830013260245,
+      "threshold": 0.004786578402854503
+    },
+    {
+      "label": "interval-http-64",
+      "status": "達成",
+      "value": -0.021226254990324378,
+      "threshold": 0.0056892264867201454
+    },
+    {
+      "label": "interval-http-256",
+      "status": "達成",
+      "value": -0.01285708392970264,
+      "threshold": 0.007945226691663266
+    },
+    {
+      "label": "interval-width-Integer8-64",
+      "status": "達成",
+      "value": -0.009440316120162606,
+      "threshold": 0.0028161751106381416
+    },
+    {
+      "label": "interval-width-Integer8-256",
+      "status": "達成",
+      "value": -0.00366105861030519,
+      "threshold": 0.0036196940811350944
+    },
+    {
+      "label": "interval-width-Integer16-64",
+      "status": "達成",
+      "value": -0.009535806719213724,
+      "threshold": 0.002826933888718486
+    },
+    {
+      "label": "interval-width-Integer16-256",
+      "status": "達成",
+      "value": -0.0033078999258577824,
+      "threshold": 0.0036023088032379746
+    },
+    {
+      "label": "interval-width-Integer32-64",
+      "status": "達成",
+      "value": -0.009299315977841616,
+      "threshold": 0.0027979064034298062
+    },
+    {
+      "label": "interval-width-Integer32-256",
+      "status": "達成",
+      "value": -0.003624542150646448,
+      "threshold": 0.0036135646980255845
+    },
+    {
+      "label": "interval-width-Integer64-64",
+      "status": "達成",
+      "value": -0.009439864195883274,
+      "threshold": 0.002812582114711404
+    },
+    {
+      "label": "interval-width-Integer64-256",
+      "status": "達成",
+      "value": -0.003275990951806307,
+      "threshold": 0.0036070252070203425
+    },
+    {
+      "label": "interval-width-UnsignedInteger16-64",
+      "status": "達成",
+      "value": -0.009563821135088801,
+      "threshold": 0.0027993353083729747
+    },
+    {
+      "label": "interval-width-UnsignedInteger16-256",
+      "status": "達成",
+      "value": -0.0031989070121198893,
+      "threshold": 0.003522209101356566
+    },
+    {
+      "label": "interval-width-UnsignedInteger32-64",
+      "status": "達成",
+      "value": -0.009602991864085197,
+      "threshold": 0.002803769987076521
+    },
+    {
+      "label": "interval-width-UnsignedInteger32-256",
+      "status": "達成",
+      "value": -0.0032973040360957384,
+      "threshold": 0.003514079796150327
+    },
+    {
+      "label": "interval-width-UnsignedInteger64-64",
+      "status": "達成",
+      "value": -0.009724627016112208,
+      "threshold": 0.0028118235990405084
+    },
+    {
+      "label": "interval-width-UnsignedInteger64-256",
+      "status": "達成",
+      "value": -0.0031284866854548454,
+      "threshold": 0.003519212384708226
+    },
+    {
+      "label": "property-seven-24-20-1000-all-ok",
+      "status": "達成",
+      "value": -0.04249485628679395,
+      "threshold": 0.010223130113445222
+    },
+    {
+      "label": "property-seven-24-20-1000-always-error",
+      "status": "達成",
+      "value": -0.04273851006291807,
+      "threshold": 0.009833083604462445
+    },
+    {
+      "label": "property-distinct-24-20-1000-all-ok",
+      "status": "達成",
+      "value": -0.04245421011000872,
+      "threshold": 0.009982206812128426
+    },
+    {
+      "label": "property-distinct-24-20-1000-always-error",
+      "status": "達成",
+      "value": -0.042577113257721066,
+      "threshold": 0.00981318571139127
+    },
+    {
+      "label": "property-zero-24-20-1000-all-ok",
+      "status": "達成",
+      "value": -0.04264000500552356,
+      "threshold": 0.010113705694675446
+    },
+    {
+      "label": "property-zero-24-20-1000-always-error",
+      "status": "達成",
+      "value": -0.042617872124537826,
+      "threshold": 0.009809904405847192
+    },
+    {
+      "label": "property-max-24-20-1000-all-ok",
+      "status": "達成",
+      "value": -0.04248801292851567,
+      "threshold": 0.01018988909199834
+    },
+    {
+      "label": "property-max-24-20-1000-always-error",
+      "status": "達成",
+      "value": -0.04233459499664605,
+      "threshold": 0.009788038418628277
+    },
+    {
+      "label": "order-string-candidates",
+      "status": "達成",
+      "value": -0.047242925968021154,
+      "threshold": 0.00970007940195501
+    },
+    {
+      "label": "order-string-all-ok",
+      "status": "達成",
+      "value": -0.04347718274220824,
+      "threshold": 0.009960040985606612
+    },
+    {
+      "label": "order-string-always-error",
+      "status": "達成",
+      "value": -0.04253358603455126,
+      "threshold": 0.009724932303652168
+    },
+    {
+      "label": "order-map-candidates",
+      "status": "達成",
+      "value": -0.04690265282988548,
+      "threshold": 0.009825648996047676
+    },
+    {
+      "label": "order-map-all-ok",
+      "status": "達成",
+      "value": -0.041403695242479444,
+      "threshold": 0.009887000615708531
+    },
+    {
+      "label": "order-map-always-error",
+      "status": "達成",
+      "value": -0.04100771574303508,
+      "threshold": 0.009784761583432555
+    },
+    {
+      "label": "order-record-candidates",
+      "status": "達成",
+      "value": -0.05547078722156584,
+      "threshold": 0.010020240815356374
+    },
+    {
+      "label": "order-record-all-ok",
+      "status": "達成",
+      "value": -0.05034696706570685,
+      "threshold": 0.010012460290454328
+    },
+    {
+      "label": "order-record-always-error",
+      "status": "達成",
+      "value": -0.05055682291276753,
+      "threshold": 0.009997708792798222
+    },
+    {
+      "label": "build-string-builder-8-0",
+      "status": "達成",
+      "value": -0.01612796215340495,
+      "threshold": 0.003383795008994639
+    },
+    {
+      "label": "build-string-builder-all-8-0",
+      "status": "達成",
+      "value": -0.016123553039506078,
+      "threshold": 0.0034103604033589364
+    },
+    {
+      "label": "build-string-concatenate-8-0",
+      "status": "達成",
+      "value": -0.01606580731458962,
+      "threshold": 0.0033774565206840636
+    },
+    {
+      "label": "build-string-join-8-0",
+      "status": "達成",
+      "value": -0.0159497051499784,
+      "threshold": 0.0033417881000787023
+    },
+    {
+      "label": "build-list-builder-8-0",
+      "status": "達成",
+      "value": -0.015872351825237274,
+      "threshold": 0.0034031177870929245
+    },
+    {
+      "label": "build-list-builder-all-8-0",
+      "status": "達成",
+      "value": -0.016096720937639475,
+      "threshold": 0.0034217955078929664
+    },
+    {
+      "label": "build-list-concatenate-8-0",
+      "status": "達成",
+      "value": -0.01533221104182303,
+      "threshold": 0.003467326005920768
+    },
+    {
+      "label": "build-list-fold-8-0",
+      "status": "達成",
+      "value": -0.01484690885990858,
+      "threshold": 0.0034024929860606793
+    },
+    {
+      "label": "build-bytes-builder-8-0",
+      "status": "達成",
+      "value": -0.016055296873673797,
+      "threshold": 0.0033977707847952844
+    },
+    {
+      "label": "build-bytes-builder-all-8-0",
+      "status": "達成",
+      "value": -0.015912978909909725,
+      "threshold": 0.0034592662006616595
+    },
+    {
+      "label": "build-bytes-concatenate-8-0",
+      "status": "達成",
+      "value": -0.015771612990647554,
+      "threshold": 0.003485249006189406
+    },
+    {
+      "label": "runtime-fib-short",
+      "status": "達成",
+      "value": -0.01305652898736298,
+      "threshold": 0.0039240079000592235
+    },
+    {
+      "label": "runtime-loop-short",
+      "status": "達成",
+      "value": -0.014345721807330847,
+      "threshold": 0.005580392200499773
+    },
+    {
+      "label": "runtime-list-short",
+      "status": "達成",
+      "value": -0.01135228993371129,
+      "threshold": 0.007075517601333559
+    },
+    {
+      "label": "runtime-tree-short",
+      "status": "達成",
+      "value": -0.012783508049324155,
+      "threshold": 0.004031685902737081
+    },
+    {
+      "label": "runtime-eval-short",
+      "status": "達成",
+      "value": -0.013538909843191504,
+      "threshold": 0.004980769078247249
+    },
+    {
+      "label": "runtime-string-short",
+      "status": "達成",
+      "value": -0.012941299006342888,
+      "threshold": 0.0036848698044195773
+    },
+    {
+      "label": "runtime-println-short",
+      "status": "達成",
+      "value": -0.012890053680166602,
+      "threshold": 0.0036940758815035227
+    },
+    {
+      "label": "runtime-lines-short",
+      "status": "達成",
+      "value": -0.0176475727930665,
+      "threshold": 0.004021285800263286
+    },
+    {
+      "label": "patterns-integer-100",
+      "status": "達成",
+      "value": -0.011503617744892836,
+      "threshold": 0.002905998192727566
+    },
+    {
+      "label": "codegen-let-100",
+      "status": "達成",
+      "value": -0.01568632898852229,
+      "threshold": 0.0036722387885674834
+    },
+    {
+      "label": "bridge-shared-8",
+      "status": "判定不能",
+      "value": null,
+      "threshold": 0.002,
+      "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+    },
+    {
+      "label": "external-tests-normal-1",
+      "status": "達成",
+      "value": -0.01606149412691593,
+      "threshold": 0.003888137615285814
+    }
+  ],
+  "phases": {
+    "16.2": {
+      "verify": 2.750617274083197,
+      "cli": 9.163004822097719,
+      "warmup": 1.1492231818847358,
+      "probe_warmup": 0,
+      "rss": 0,
+      "stages": 0,
+      "alloc": 0,
+      "external_observer": 0
+    },
+    "16.3": {
+      "verify": 6.502815714105964,
+      "cli": 20.867118556518108,
+      "warmup": 2.686777247581631,
+      "probe_warmup": 0,
+      "rss": 0,
+      "stages": 0,
+      "alloc": 0,
+      "external_observer": 0
+    },
+    "16.4": {
+      "verify": 2.620383390923962,
+      "cli": 17.319647406693548,
+      "warmup": 2.6133350087329745,
+      "probe_warmup": 0,
+      "rss": 0,
+      "stages": 0,
+      "alloc": 0,
+      "external_observer": 0
+    },
+    "16.5": {
+      "verify": 0.5814905359875411,
+      "cli": 5.650168142048642,
+      "warmup": 0.5783614499960095,
+      "probe_warmup": 0,
+      "rss": 0,
+      "stages": 0,
+      "alloc": 0,
+      "external_observer": 0
+    },
+    "16.6": {
+      "verify": 0.17519608419388533,
+      "cli": 0.43405617005191743,
+      "warmup": 0.046681144973263144,
+      "probe_warmup": 0,
+      "rss": 0,
+      "stages": 0,
+      "alloc": 0,
+      "external_observer": 0
+    },
+    "16.7": {
+      "verify": 0.05793834594078362,
+      "cli": 0.5382732851430774,
+      "warmup": 0.05814255494624376,
+      "probe_warmup": 0,
+      "rss": 0,
+      "stages": 0,
+      "alloc": 0,
+      "external_observer": 0
+    },
+    "16.8": {
+      "verify": 0.003858461044728756,
+      "cli": 0.26740829017944634,
+      "warmup": 0.0038207441102713346,
+      "probe_warmup": 0.003682810114696622,
+      "rss": 0,
+      "stages": 0.018855760572478175,
+      "alloc": 0,
+      "external_observer": 0
+    },
+    "16.9": {
+      "verify": 0.061964043881744146,
+      "cli": 0.5584382568486035,
+      "warmup": 0.06399069377221167,
+      "probe_warmup": 0,
+      "rss": 0,
+      "stages": 0,
+      "alloc": 0,
+      "external_observer": 0.31281442171894014
+    },
+    "runtime": {
+      "verify": 0.6321107938420027,
+      "cli": 5.160179253667593,
+      "warmup": 0.6365683074109256,
+      "probe_warmup": 0,
+      "rss": 0,
+      "stages": 0,
+      "alloc": 0,
+      "external_observer": 0
+    }
+  },
+  "records": [
+    "16.2",
+    "16.3",
+    "16.4",
+    "16.5",
+    "16.6",
+    "16.7",
+    "16.8",
+    "16.9",
+    "runtime"
+  ],
+  "depth_rejections": []
+}

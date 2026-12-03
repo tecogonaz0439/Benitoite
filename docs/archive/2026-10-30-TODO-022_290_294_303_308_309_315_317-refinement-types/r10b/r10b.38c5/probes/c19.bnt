@@ -1,0 +1,20 @@
+type Pos = Integer{v | 0 < v}
+function need(n: Pos) -> Unit
+  ()
+end function
+function takesPos(value: Pos) -> Unit
+  ()
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+function take(n: Integer, f: function(x: Integer{v | v < n}) -> Unit) -> Unit
+  ()
+end function
+function f(n: Integer) -> Unit
+  bind fs: List[function(x: Integer{v | v < n}) -> Unit] <- [lambda(x) need(n: n - x)]
+  ()
+end function
+function main() -> Unit
+  ()
+end function

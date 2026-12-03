@@ -1,0 +1,24 @@
+{
+  "command": [
+    "env",
+    "BENITOITE_DESUGAR_DIFF_DIR=target/r30.33/continued4/exchange",
+    "cargo",
+    "test",
+    "-p",
+    "benitoite",
+    "--test",
+    "desugar_export",
+    "--",
+    "--exact",
+    "scope_tables::at_entry::exports_at_entry_comparison",
+    "--nocapture"
+  ],
+  "exit": 101,
+  "seconds": 4.8,
+  "bytes": 63786,
+  "sha256": "b992ea89b9ff25d7c9d697b5a56b87956ad69a2f949b0ce32a75be8ab9897a78",
+  "lines": [
+    "    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.43s",
+    "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 58 filtered out; finished in 2.39s"
+  ]
+}

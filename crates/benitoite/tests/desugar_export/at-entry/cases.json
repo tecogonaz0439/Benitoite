@@ -1,0 +1,452 @@
+[
+  {
+    "name": "absolute",
+    "lean": "AtScopeAccept.acceptBody / AtScopeLower.bindAction",
+    "accepted": true
+  },
+  {
+    "name": "based",
+    "lean": "AtScopeAccept.acceptBody / AtScopeLower.bindAction",
+    "accepted": true
+  },
+  {
+    "name": "secrets",
+    "lean": "AtScopeAccept.acceptBody / AtScopeLower.bindAction",
+    "accepted": true
+  },
+  {
+    "name": "based-projection",
+    "lean": "AtScopeAccept.acceptBody / AtScopeLower.bindAction",
+    "accepted": true
+  },
+  {
+    "name": "with-at-value",
+    "lean": "AtScopeLower.lowerExpr.withE / CheckAccept.checkProgramAccepted",
+    "accepted": true
+  },
+  {
+    "name": "with-in-list",
+    "lean": "AtScopeLower.lowerExpr.withE / AtScopeLower.actionCost.okArm",
+    "accepted": true
+  },
+  {
+    "name": "walk-ctor-arg",
+    "lean": "AtScopeLower.lowerExpr.conCall (arguments in .at) / lowerBlock .atBind",
+    "accepted": true
+  },
+  {
+    "name": "ctor-lambda-in-with",
+    "lean": "AtScopeLower.lowerExpr.conCall / ScopeAccept.factFree (unknownSource)",
+    "accepted": false,
+    "counterpart": "walk-ctor-arg.bnt",
+    "mutation": {
+      "atPattern": "{root}/a",
+      "replaceTopPath": {
+        "based": {
+          "base": "root",
+          "pattern": {
+            "exact": [
+              "a"
+            ]
+          }
+        }
+      }
+    },
+    "code": "E0519",
+    "reason": "unknownSource"
+  },
+  {
+    "name": "walk-partial",
+    "lean": "AtScopeLower.lowerExpr.partialCall (callee and arguments in .at)",
+    "accepted": true
+  },
+  {
+    "name": "walk-call-arg",
+    "lean": "AtScopeLower.lowerExpr.call (ordinary inherited) / lowerBlock .normal",
+    "accepted": true
+  },
+  {
+    "name": "walk-resume",
+    "lean": "AtScopeLower.lowerExpr.resume (value in .at) / withE",
+    "accepted": true
+  },
+  {
+    "name": "range-variable",
+    "lean": "AtCallAdmissibleR.instR / AtScopeAccept.acceptBody",
+    "accepted": true
+  },
+  {
+    "name": "range-minimal",
+    "lean": "CheckOpenArguments.ranges / CheckInput.prepareParts",
+    "accepted": true
+  },
+  {
+    "name": "range-header",
+    "lean": "CheckInput.prepareParts / CheckOpenArguments.ranges",
+    "accepted": true
+  },
+  {
+    "name": "based-widen",
+    "lean": "AtScopeLower.transfer.widen / RangeExpr.Covers",
+    "accepted": true
+  },
+  {
+    "name": "range-widen",
+    "lean": "AtCallAdmissibleR.instR / RangeIx.Covers",
+    "accepted": true
+  },
+  {
+    "name": "expression-constructor",
+    "lean": "AtScopeLower.lowerExpr.con",
+    "accepted": true
+  },
+  {
+    "name": "expression-list",
+    "lean": "AtScopeLower.lowerExpr.list",
+    "accepted": true
+  },
+  {
+    "name": "expression-interpolation",
+    "lean": "AtScopeLower.lowerExpr.interpolation",
+    "accepted": true
+  },
+  {
+    "name": "expression-binary",
+    "lean": "AtScopeLower.lowerExpr.binary",
+    "accepted": true
+  },
+  {
+    "name": "expression-pipe",
+    "lean": "AtScopeLower.Site.pipe",
+    "accepted": true
+  },
+  {
+    "name": "expression-try",
+    "lean": "AtScopeLower.lowerExpr.tryResult",
+    "accepted": true
+  },
+  {
+    "name": "expression-record",
+    "lean": "AtScopeLower.lowerExpr.record",
+    "accepted": true
+  },
+  {
+    "name": "expression-match",
+    "lean": "AtScopeLower.lowerExpr.matchE",
+    "accepted": true
+  },
+  {
+    "name": "expression-lambda",
+    "lean": "AtScopeLower.lowerExpr.lam / AtScopeLower.analyzeBody",
+    "accepted": true
+  },
+  {
+    "name": "clause-variable",
+    "lean": "CheckRangeShift / AtCallAdmissibleR.instR / AtScopeAccept.acceptBody",
+    "accepted": true
+  },
+  {
+    "name": "different-base",
+    "lean": "OpenScopeAccept.covers / AtScopeAccept.acceptAt",
+    "accepted": false,
+    "counterpart": "different-base-counterpart.bnt",
+    "mutation": {
+      "replaceTop": {
+        "based": {
+          "base": "cwd",
+          "pattern": {
+            "tree": []
+          }
+        }
+      }
+    },
+    "code": "E0519"
+  },
+  {
+    "name": "reverse-widen",
+    "lean": "OpenScopeAccept.covers / AtScopeAccept.acceptAt",
+    "accepted": false,
+    "counterpart": "reverse-widen-counterpart.bnt",
+    "mutation": {
+      "replaceTop": {
+        "based": {
+          "base": "root",
+          "pattern": {
+            "exact": [
+              "a"
+            ]
+          }
+        }
+      }
+    },
+    "code": "E0519"
+  },
+  {
+    "name": "alias",
+    "lean": "AtScopeState.transfer.unknown / AtScopeAccept.source?",
+    "accepted": false,
+    "counterpart": "alias-counterpart.bnt",
+    "mutation": {
+      "alias": true
+    },
+    "code": "E0519"
+  },
+  {
+    "name": "success-mismatch",
+    "lean": "AtScopeState.checked? / AtScopeAccept.source_local",
+    "accepted": false,
+    "counterpart": "success-mismatch-counterpart.bnt",
+    "mutation": {
+      "replaceTop": {
+        "based": {
+          "base": "root",
+          "pattern": {
+            "exact": [
+              "a"
+            ]
+          }
+        }
+      }
+    },
+    "code": "E0519"
+  },
+  {
+    "name": "unknown",
+    "lean": "ScopeAccept.factFree / Required.unknown",
+    "accepted": false,
+    "counterpart": "unknown-counterpart.bnt",
+    "mutation": {
+      "replaceTop": {
+        "based": {
+          "base": "root",
+          "pattern": {
+            "exact": [
+              "a"
+            ]
+          }
+        }
+      }
+    },
+    "code": "E0519"
+  },
+  {
+    "name": "captured",
+    "lean": "AtScopeLower.Plan.enter / AtScopeAccept.source?",
+    "accepted": false,
+    "counterpart": "captured-counterpart.bnt",
+    "mutation": {
+      "atPattern": "{root}/a",
+      "replaceTop": {
+        "based": {
+          "base": "root",
+          "pattern": {
+            "exact": [
+              "a"
+            ]
+          }
+        }
+      }
+    },
+    "code": "E0519"
+  },
+  {
+    "name": "clause-argument",
+    "lean": "AtScopeLower.Plan.enter / AtScopeAccept.source?",
+    "accepted": false,
+    "counterpart": "clause-argument-counterpart.bnt",
+    "mutation": {
+      "clauseArgument": true
+    },
+    "code": "E0519",
+    "reason": "unknownSource"
+  },
+  {
+    "name": "range-param-top",
+    "lean": "ScopeAccept.acceptOccurrence (Top contract) in a range-parameter function",
+    "accepted": true
+  },
+  {
+    "name": "range-param-top-widen",
+    "lean": "ScopeAccept.acceptOccurrence (Top to Top widening) in a range-parameter function",
+    "accepted": true
+  },
+  {
+    "name": "clause-top",
+    "lean": "ScopeAccept.acceptOccurrence (Top contract) in a clause with range parameters",
+    "accepted": true
+  },
+  {
+    "name": "range-param-var",
+    "lean": "ScopeAccept.factFree / Required.unknown (range-variable contract)",
+    "accepted": false,
+    "counterpart": "range-param-top.bnt",
+    "mutation": {
+      "replaceTopIx": {
+        "rvar": 0
+      }
+    },
+    "code": "E0519",
+    "reason": "unknownSource"
+  },
+  {
+    "name": "range-other",
+    "lean": "OpenScopeAccept.covers / AtScopeAccept.acceptAt",
+    "accepted": false,
+    "counterpart": "range-other-counterpart.bnt",
+    "mutation": {
+      "replaceTopIx": {
+        "rvar": 1
+      }
+    },
+    "code": "E0519"
+  },
+  {
+    "name": "range-fixed",
+    "lean": "OpenScopeAccept.covers / AtScopeAccept.acceptAt",
+    "accepted": false,
+    "counterpart": "range-fixed-counterpart.bnt",
+    "mutation": {
+      "replaceTopIx": {
+        "fixed": {
+          "path": {
+            "tree": [
+              "data"
+            ]
+          }
+        }
+      }
+    },
+    "code": "E0519"
+  },
+  {
+    "name": "legacy-dynamic",
+    "lean": "ScopeLower.bindAction / ScopeAccept.factFree",
+    "accepted": true
+  },
+  {
+    "name": "legacy-relative",
+    "lean": "ScopeAccept.required / Range.parse",
+    "accepted": false,
+    "counterpart": "legacy-relative-counterpart.bnt",
+    "mutation": {
+      "legacyRelative": true
+    },
+    "code": "E0459"
+  },
+  {
+    "name": "legacy-widen",
+    "lean": "ScopeLower.bindAction / ScopeState.widen",
+    "accepted": false,
+    "counterpart": "legacy-widen-counterpart.bnt",
+    "mutation": {
+      "replaceTop": {
+        "path": {
+          "tree": [
+            "data"
+          ]
+        }
+      }
+    },
+    "code": "E0519"
+  },
+  {
+    "name": "legacy-known-based",
+    "lean": "CheckArguments.head (call signature is invalid: the destination does not cover the source)",
+    "accepted": false,
+    "counterpart": "legacy-known-based-counterpart.bnt",
+    "mutation": {
+      "replaceTop": {
+        "based": {
+          "base": "root",
+          "pattern": {
+            "exact": [
+              "a"
+            ]
+          }
+        }
+      }
+    },
+    "code": "E0519",
+    "reason": "notCovered"
+  },
+  {
+    "name": "legacy-expression",
+    "lean": "ScopeLower.analyzeExpr / ScopeAccept.factFree",
+    "accepted": true
+  },
+  {
+    "name": "budget-at-limit",
+    "lean": "AtScopeLower.actionCost / Run.enter / Run.admit",
+    "accepted": true,
+    "limits": {
+      "body": {
+        "operations": 6,
+        "items": 100
+      },
+      "whole": {
+        "operations": 100,
+        "items": 100
+      }
+    },
+    "limitedExpected": true
+  },
+  {
+    "name": "budget-past-limit",
+    "lean": "AtScopeLower.actionCost / Run.enter / Run.admit",
+    "accepted": true,
+    "limits": {
+      "body": {
+        "operations": 5,
+        "items": 100
+      },
+      "whole": {
+        "operations": 100,
+        "items": 100
+      }
+    },
+    "limitedExpected": false
+  },
+  {
+    "name": "budget-whole-inner",
+    "lean": "AtScopeLower.actionCost / Run.enter / Run.admit",
+    "accepted": true,
+    "limits": {
+      "body": {
+        "operations": 100,
+        "items": 100
+      },
+      "whole": {
+        "operations": 4,
+        "items": 100
+      }
+    },
+    "limitedExpected": false
+  },
+  {
+    "name": "budget-noann",
+    "lean": "AtScopeLower.Run.step (body operations) / ScopeAccept budgetExceeded; the checked result has no annotation",
+    "accepted": false,
+    "counterpart": "budget-noann-counterpart",
+    "mutation": {
+      "atPattern": "{root}/a",
+      "replaceTop": {
+        "based": {
+          "base": "root",
+          "pattern": {
+            "exact": [
+              "a"
+            ]
+          }
+        }
+      }
+    },
+    "code": "E0519",
+    "reason": "budgetExceeded",
+    "generated": "budget-noann"
+  },
+  {
+    "name": "legacy-request",
+    "lean": "ScopeLower.checkRequest / requestValue / widenRequest",
+    "accepted": true
+  }
+]

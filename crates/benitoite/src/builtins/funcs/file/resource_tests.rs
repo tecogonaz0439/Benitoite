@@ -488,7 +488,7 @@ impl OsResource for FailRelease {
 }
 
 // 関門: closeWriter が待ちの後の理由を Other と文字列で返す。StateServices だけの検査では
-// IOError の値への変換を確かめられない（設計書 02-09「リソースの追跡」）。
+// IOError の値への変換を確かめられない（設計書 02-09「Resource tracking」）。
 #[test]
 fn close_writer_returns_the_blocking_release_failure_as_ioerror() {
     let mut resources = ResourceTable::default();
@@ -714,7 +714,7 @@ end function
 }
 
 // 関門: 明示の close の Error を扱った後の with は成功し、close しない with は ReleaseFailed。
-// 外部の解放の失敗だけを差し替え、VM の待ちと解放の枠は本物を使う（01-10「解放の失敗」）。
+// 外部の解放の失敗だけを差し替え、VM の待ちと解放の枠は本物を使う（01-10「Release failure」）。
 #[test]
 fn with_reports_release_failure_unless_close_has_already_returned_it() {
     let dir = TempDir::new();
@@ -824,7 +824,7 @@ impl crate::runtime::sched::parts::WorkerExec for ReleaseWorkers {
     }
     fn idle(&mut self, deadline: Option<u64>) -> crate::runtime::sched::parts::IdleWake {
         // 進められるタスクがなくなるまで書き込みまたは解放を保留する。勝者が終わって
-        // 取り消しの後始末が完了を待つ位置で進める（設計書 02-09「リソースの追跡」）。
+        // 取り消しの後始末が完了を待つ位置で進める（設計書 02-09「Resource tracking」）。
         if (self.inner.hold_resources || self.hold_release)
             && !*self.delayed.borrow()
             && let Some(&op) = self.inner.resource_jobs.borrow().first()
@@ -902,7 +902,7 @@ end function
     ))
 }
 
-// 関門: 貸した Writer を race で取り消し、返却してから一度だけ書き出す（設計書 02-09「リソースの追跡」）。
+// 関門: 貸した Writer を race で取り消し、返却してから一度だけ書き出す（設計書 02-09「Resource tracking」）。
 // ScriptedWorkers が write を保留し、勝者の後に返却を待つ位置で仕事を許す。
 #[test]
 fn cancelled_write_returns_writer_before_flushing_in_both_io_modes() {
@@ -992,7 +992,7 @@ fn child_die_waits_for_cancelled_write_and_releases_it_once() {
 }
 
 // 関門: 要求の方式で外側に公開した write を、送り出す前に race が取り消す。
-// 貸した後のテストでは、期限切れの要求が本体を呼ぶ退行を捕まえられない（設計書 02-09「IO 実行器」）。
+// 貸した後のテストでは、期限切れの要求が本体を呼ぶ退行を捕まえられない（設計書 02-09「IO executor」）。
 #[test]
 fn outstanding_write_cancelled_by_race_is_never_invoked_or_lent() {
     let dir = TempDir::new();
@@ -1031,7 +1031,7 @@ fn outstanding_write_cancelled_by_race_is_never_invoked_or_lent() {
 // 関門: closeWriter を待つタスクを取り消すと、with で束縛していないリソースでは
 // そのタスクが始めた解放の失敗だけを、他の close が先に受け取らなければ捨てる。
 // 他の呼び手が始めた解放の失敗は残す。with の失敗は後の close か枠で一度だけ報告する
-// （設計書 01-10「解放の失敗」、02-09「リソースの追跡」）。親の with も守る。
+// （設計書 01-10「Release failure」、02-09「Resource tracking」）。親の with も守る。
 // 書き込み待ちや、後で close しないテストでは理由の残留を捕まえられない。
 // 取り消された呼び手を先に選ぶ行だけでは、待っていた別の呼び手が失敗を受け取る
 // 経路を守れない。未報告の理由を渡さず成功に変える退行を、選ぶ順序を変えた行で捕まえる。
@@ -1208,4 +1208,263 @@ end function
             assert_eq!(record.remaining, 0, "{name}, {mode:?}: {record:?}");
         }
     }
+}
+
+// File の実応答と資源表を、Lean が読む正規 ID 付きの記録にする。
+#[test]
+fn resource_trace_file_reader() {
+    use crate::runtime::io::resource_trace_test::{self as trace, Call, Event, Trace};
+    use crate::vm::state::RunState;
+    use crate::vm::unwind::{ReleaseLog, UnwindCause, UnwindStep, unwind_release};
+    use serde_json::{Value as Json, json};
+
+    let dir = TempDir::new();
+    std::fs::write(dir.0.join("trace.txt"), "line\n").unwrap();
+    let script = ScheduleHandle::new([], false);
+    let (mut io, _) = runtime(&dir.0, ExecMode::Direct, &script);
+    let mut run = RunState::new(VmConfig::default(), 0);
+    let mut trace = Trace::new();
+    let owner = TaskId {
+        index: 0,
+        generation: 0,
+    };
+    let snapshot = |table: &ResourceTable, id| {
+        trace::snapshot(
+            "reader",
+            trace::closed(table, id),
+            None,
+            Json::Null,
+            false,
+            None,
+        )
+    };
+    Heap::new(HeapConfig::default()).epoch(|ctx| {
+        let path = ctx.alloc_str("trace.txt", "test").unwrap();
+        let opened = io_call(
+            ctx,
+            &mut io,
+            &mut run.resources,
+            &open_reader::DECL,
+            &[path],
+        )
+        .unwrap();
+        let id = payload(ctx, opened, tags::RESULT_OK).as_resource().unwrap();
+        assert_eq!(run.resources.kind(id), Some(ResourceKind::FileReader));
+        let issued = trace.issue(id);
+        trace.record(Call {
+            key: "File.openReader",
+            kind: "io",
+            id,
+            argument: "trace.txt",
+            before: Json::Null,
+            after: snapshot(&run.resources, id),
+            result: trace::result("issued", json!(issued)),
+            event: Event::Io,
+            targets: &["trace.txt"],
+        });
+
+        for expected_start in [true, false] {
+            let before = snapshot(&run.resources, id);
+            let was_closed = trace::closed(&run.resources, id);
+            let mut services = BorrowedStateServices {
+                current_task: owner,
+                resources: &mut run.resources,
+                scheduler: &mut run.scheduler,
+            };
+            let StateReply::Done(value) = close_reader(
+                CallCtx::new(ctx, None, Some(&mut services), None)
+                    .state_ctx()
+                    .unwrap(),
+                id,
+            )
+            .unwrap() else {
+                panic!("close waited")
+            };
+            assert!(matches!(payload(ctx, value, tags::RESULT_OK), Value::Unit));
+            let is_closed = trace::closed(&run.resources, id);
+            let started = !was_closed && is_closed;
+            assert_eq!(started, expected_start);
+            trace.record(Call {
+                key: "File.closeReader",
+                kind: "close",
+                id,
+                argument: "",
+                before,
+                after: snapshot(&run.resources, id),
+                result: trace::result("ok", Json::Null),
+                event: Event::explicit_close(is_closed),
+                targets: &[],
+            });
+        }
+        let before = snapshot(&run.resources, id);
+        let was_closed = trace::closed(&run.resources, id);
+        let mut log = ReleaseLog::default();
+        let step = unwind_release(
+            ctx,
+            &mut run,
+            owner,
+            id,
+            crate::vm::InstrRef {
+                proto: crate::bytecode::program::ProtoIdx(0),
+                pc: 0,
+            },
+            UnwindCause::Return,
+            &mut log,
+        )
+        .unwrap();
+        assert!(matches!(step, UnwindStep::Popped));
+        assert!(log.failures.is_empty());
+        trace.record(Call {
+            key: "with.release",
+            kind: "automatic",
+            id,
+            argument: "",
+            before,
+            after: snapshot(&run.resources, id),
+            result: trace::result("ok", Json::Null),
+            event: Event::automatic(was_closed, trace::closed(&run.resources, id)),
+            targets: &[],
+        });
+    });
+    trace.write("file-reader");
+}
+
+fn writer_trace_snapshot(
+    resources: &mut ResourceTable,
+    id: ResourceId,
+    path: &str,
+) -> serde_json::Value {
+    use crate::runtime::io::resource_trace_test as trace;
+
+    let closed = trace::closed(resources, id);
+    let failure = if closed {
+        None
+    } else {
+        let ResourceContent::Os(Some(handle)) =
+            &mut resources.entries.get_mut(&id).unwrap().content
+        else {
+            panic!("writer missing")
+        };
+        let writer = handle.as_any_mut().downcast_mut::<FileWriter>().unwrap();
+        writer
+            .failure
+            .as_ref()
+            .map(|failure| failure.reason.as_str())
+    };
+    trace::snapshot(
+        "writer",
+        closed,
+        failure,
+        serde_json::Value::Null,
+        false,
+        Some(path),
+    )
+}
+
+#[test]
+fn resource_trace_file_writer() {
+    use crate::runtime::io::resource_trace_test::{self as trace, Call, Event, Trace};
+    use serde_json::{Value as Json, json};
+
+    let dir = TempDir::new();
+    std::fs::write(dir.0.join("readonly"), "original").unwrap();
+    let script = ScheduleHandle::new([], false);
+    let (mut io, _) = runtime(&dir.0, ExecMode::Direct, &script);
+    let mut resources = ResourceTable::default();
+    let mut scheduler = Scheduler::default();
+    let mut trace = Trace::new();
+    Heap::new(HeapConfig::default()).epoch(|ctx| {
+        let bad = register_readonly_writer(&mut resources, &dir.0);
+        trace.seed(bad, writer_trace_snapshot(&mut resources, bad, "readonly"));
+        let path = ctx.alloc_str("output", "test").unwrap();
+        let opened = io_call(
+            ctx,
+            &mut io,
+            &mut resources,
+            &open_writer::DECL,
+            &[path, Value::Tag(CtorTag(tags::FILE_WRITE_MODE_REPLACE))],
+        )
+        .unwrap();
+        let good = payload(ctx, opened, tags::RESULT_OK).as_resource().unwrap();
+        trace.seed(good, writer_trace_snapshot(&mut resources, good, "output"));
+        let flush_error = register_readonly_writer(&mut resources, &dir.0);
+        trace.seed(
+            flush_error,
+            writer_trace_snapshot(&mut resources, flush_error, "readonly"),
+        );
+
+        let large = "x".repeat(20_000);
+        for (id, path, text, fails) in [
+            (bad, "readonly", large.as_str(), true),
+            (bad, "readonly", "later", true),
+            (good, "output", "buffered", false),
+            (flush_error, "readonly", "buffered", false),
+        ] {
+            let before = writer_trace_snapshot(&mut resources, id, path);
+            let data = ctx.alloc_str(text, "test").unwrap();
+            let result = io_call(
+                ctx,
+                &mut io,
+                &mut resources,
+                &write::DECL,
+                &[Value::Resource(id), data],
+            )
+            .unwrap();
+            let result = if fails {
+                let error = payload(ctx, result, tags::RESULT_ERROR);
+                trace::result(
+                    "ioError",
+                    json!(ctx.str(ctx.field(error, 0).unwrap()).unwrap()),
+                )
+            } else {
+                assert!(matches!(payload(ctx, result, tags::RESULT_OK), Value::Unit));
+                trace::result("ok", Json::Null)
+            };
+            trace.record(Call {
+                key: "File.write",
+                kind: "io",
+                id,
+                argument: text,
+                before,
+                after: writer_trace_snapshot(&mut resources, id, path),
+                result,
+                event: Event::Io,
+                targets: &[path],
+            });
+        }
+        assert_eq!(std::fs::read(dir.0.join("output")).unwrap(), b"");
+        for (id, path, fails) in [
+            (bad, "readonly", true),
+            (good, "output", false),
+            (flush_error, "readonly", true),
+        ] {
+            let before = writer_trace_snapshot(&mut resources, id, path);
+            let result = finish_close(ctx, &mut resources, &mut scheduler, id);
+            let result = if fails {
+                assert_eq!(error_kind(ctx, result), tags::IO_ERROR_KIND_OTHER);
+                let error = payload(ctx, result, tags::RESULT_ERROR);
+                trace::result(
+                    "ioError",
+                    json!(ctx.str(ctx.field(error, 0).unwrap()).unwrap()),
+                )
+            } else {
+                assert!(matches!(payload(ctx, result, tags::RESULT_OK), Value::Unit));
+                trace::result("ok", Json::Null)
+            };
+            trace.record(Call {
+                key: "File.closeWriter",
+                kind: "close",
+                id,
+                argument: "",
+                before,
+                after: writer_trace_snapshot(&mut resources, id, path),
+                result,
+                event: Event::explicit_close(trace::closed(&resources, id)),
+                targets: &[],
+            });
+        }
+    });
+    assert_eq!(std::fs::read(dir.0.join("readonly")).unwrap(), b"original");
+    assert_eq!(std::fs::read(dir.0.join("output")).unwrap(), b"buffered");
+    trace.write("file-writer");
 }

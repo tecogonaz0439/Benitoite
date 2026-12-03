@@ -1,5 +1,5 @@
 //! ゴールデンテストの `fmt`・`fmt-check` の方式と、`check`・`run` のテストでのフォーマッタの性質の確かめ
-//! （設計書 07-03「ゴールデンテストの形式（初回リリース版）」、06-03「テスト」）。
+//! （設計書 07-03「Golden test format (first release)」、06-03「Testing」）。
 
 use std::ffi::OsString;
 use std::fs;
@@ -19,7 +19,7 @@ use super::{
     has_diagnostics_option, sidecar, sorted_entries, split_actual, with_directory, write_expected,
 };
 
-/// `fmt`・`fmt-check` のテストを一つ実行する（設計書 06-01「`fmt` のコマンドライン（初回リリース版）」）。
+/// `fmt`・`fmt-check` のテストを一つ実行する（設計書 06-01「`fmt` command line (first release)」）。
 pub(super) fn run_fmt_case(
     case: &TestCase,
     index: usize,
@@ -91,7 +91,7 @@ pub(super) fn run_fmt_case(
                 )),
             }
         }
-        // 冪等でない結果を期待値として固定しない（設計書 06-03「テスト」）。
+        // 冪等でない結果を期待値として固定しない（設計書 06-03「Testing」）。
         if bless && failures.len() != previous_failures {
             return Ok(());
         }
@@ -282,6 +282,7 @@ fn execute_fmt(
                 heap: HeapConfig::default(),
                 dev_panic: DevPanic::None,
                 dev_alloc_stats: false,
+                dev_proof_attempts: false,
             },
         ),
         Err(detail) => {
@@ -306,13 +307,13 @@ pub(super) enum Property {
     Failed(String),
 }
 
-/// 実際の整形の結果を再び整形し、変わらないことを確かめる（設計書 06-03「テスト」）。
+/// 実際の整形の結果を再び整形し、変わらないことを確かめる（設計書 06-03「Testing」）。
 fn is_idempotent(file: FileId, formatted: &[u8]) -> Result<bool, FormatError> {
     format_source(file, SourceKind::User, formatted).map(|again| !again.changed)
 }
 
 /// `check`・`run` のテストについて、整形の冪等性と、整形の前後で `check` の診断のコードと文言の並びが同じことを
-/// 確かめる（位置は比べない。設計書 07-03「ゴールデンテストの形式（初回リリース版）」）。
+/// 確かめる（位置は比べない。設計書 07-03「Golden test format (first release)」）。
 pub(super) fn check_properties(case: &TestCase, deny_warnings: bool) -> TestResult<Property> {
     let mut files = script_files(&case.path)?;
     if case.path.is_dir() {

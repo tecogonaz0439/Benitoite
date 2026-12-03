@@ -1,0 +1,212 @@
+[
+  {
+    "block": 8,
+    "first_line": "| V_Fun {Ψ Q C Γ Φ f d ts es rs} : P.defs f = some d → NamesWF d.names d.params →",
+    "source_files": [
+      "formal/Benitoite/Release/Refinement/Typing.lean"
+    ]
+  },
+  {
+    "block": 8,
+    "first_line": "| V_Prim {Ψ Q C Γ Φ b s ts es rs} : B.sig b = some s → B.RangeAdmissible b s rs →",
+    "source_files": [
+      "formal/Benitoite/Release/Refinement/Typing.lean"
+    ]
+  },
+  {
+    "block": 8,
+    "first_line": "| E_Fun {f ts es rs ws k μ d} {q : Closure} :",
+    "source_files": [
+      "formal/Benitoite/Release/Refinement/Semantics.lean"
+    ]
+  },
+  {
+    "block": 9,
+    "first_line": "structure TypeSubstInput (P : Program) (B : Builtins)",
+    "source_files": [
+      "formal/Benitoite/Release/Refinement/TypeSubstContracts.lean"
+    ]
+  },
+  {
+    "block": 9,
+    "first_line": "structure ClosedTypeSubstInput (P : Program) (B : Builtins)",
+    "source_files": [
+      "formal/Benitoite/Release/Refinement/TypeSubstContracts.lean"
+    ]
+  },
+  {
+    "block": 10,
+    "first_line": "| V_Op {Ψ Q C Γ Φ o od ts} : P.ops o = some od → NamesWF od.names od.params →",
+    "source_files": [
+      "formal/Benitoite/Release/Refinement/Typing.lean"
+    ]
+  },
+  {
+    "block": 10,
+    "first_line": "| V_OpR {Ψ Q C Γ Φ o od ts r rs} : P.ops o = some od → NamesWF od.names od.params →",
+    "source_files": [
+      "formal/Benitoite/Release/Refinement/Typing.lean"
+    ]
+  },
+  {
+    "block": 10,
+    "first_line": "| C_Meth {Ψ Q C Γ Φ Δ R v cl τ cd m ms ss es ws as a ε} :",
+    "source_files": [
+      "formal/Benitoite/Release/Refinement/Typing.lean"
+    ]
+  },
+  {
+    "block": 10,
+    "first_line": "| C_MethR {Ψ Q C Γ Φ Δ R v cl τ cd m ms ss es ws as a ε r rs} :",
+    "source_files": [
+      "formal/Benitoite/Release/Refinement/Typing.lean"
+    ]
+  },
+  {
+    "block": 13,
+    "first_line": "structure SignatureInstance (P : Program) (C : TypeCtx) (Γ : Ctx)",
+    "source_files": [
+      "formal/Benitoite/Release/Refinement/Admissible.lean"
+    ]
+  },
+  {
+    "block": 15,
+    "first_line": "| methRanges {d cl τ cd m ms ss es us names ps rs} :",
+    "source_files": [
+      "formal/Benitoite/Release/Refinement/Surface/Rules.lean"
+    ]
+  },
+  {
+    "block": 15,
+    "first_line": "| methRanges {d cl τ cd m ms ss es us names ps xs} :",
+    "source_files": [
+      "formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean"
+    ]
+  },
+  {
+    "block": 16,
+    "first_line": "| opRanges {o od ts rs} : D.ops o = some od → od.dictParams = [] → NamesWF od.names od.params →",
+    "source_files": [
+      "formal/Benitoite/Release/Refinement/Surface/Rules.lean"
+    ]
+  },
+  {
+    "block": 16,
+    "first_line": "| opDictsRanges {o od ts ds names ps rs} : D.ops o = some od → od.dictParams ≠ [] → NamesWF od.names od.params →",
+    "source_files": [
+      "formal/Benitoite/Release/Refinement/Surface/Rules.lean"
+    ]
+  },
+  {
+    "block": 16,
+    "first_line": "| opRanges {o od ts xs} : D.ops o = some od → od.dictParams = [] → NamesWF od.names od.params →",
+    "source_files": [
+      "formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean"
+    ]
+  },
+  {
+    "block": 16,
+    "first_line": "| opDictsRanges {o od ts ds names ps xs} : D.ops o = some od → od.dictParams ≠ [] → NamesWF od.names od.params →",
+    "source_files": [
+      "formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean"
+    ]
+  },
+  {
+    "block": 17,
+    "first_line": "| consRanges {ks opPrim Q Δ C Γ Φ R εb o od nr n ntys body cs t ε ndicts} :",
+    "source_files": [
+      "formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean"
+    ]
+  },
+  {
+    "block": 18,
+    "first_line": "def BodyTyR (D : Declarations) (B : Builtins) (op : OpPrim) (Q : NoFailCtx)",
+    "source_files": [
+      "formal/Benitoite/Release/Refinement/Surface/Program.lean"
+    ]
+  },
+  {
+    "block": 19,
+    "first_line": "def ImplDecl.WellTyped (D : Declarations) (B : Builtins) (opPrim : OpPrim) (id : ImplDecl)",
+    "source_files": [
+      "formal/Benitoite/Release/Refinement/Surface/Program.lean"
+    ]
+  },
+  {
+    "block": 22,
+    "first_line": "def SignatureScopedR (P : Program) (ks : List Scope.Domain.Kind) (C : TypeCtx) (ne : Nat) (t : Tel) : Prop :=",
+    "source_files": [
+      "formal/Benitoite/Release/Refinement/ProgramWellFormed.lean"
+    ]
+  },
+  {
+    "block": 22,
+    "first_line": "def OpDecl.Scoped (P : Program) (od : OpDecl) : Prop :=",
+    "source_files": [
+      "formal/Benitoite/Release/Refinement/ProgramWellFormed.lean"
+    ]
+  },
+  {
+    "block": 22,
+    "first_line": "def MethSig.Scoped (P : Program) (argumentKind : TyKind) (ms : MethSig) : Prop :=",
+    "source_files": [
+      "formal/Benitoite/Release/Refinement/ProgramWellFormed.lean"
+    ]
+  },
+  {
+    "block": 22,
+    "first_line": "def ImplDecl.Scoped (P : Program) (id : ImplDecl) : Prop :=",
+    "source_files": [
+      "formal/Benitoite/Release/Refinement/ProgramWellFormed.lean"
+    ]
+  },
+  {
+    "block": 37,
+    "first_line": "structure OpSig where",
+    "source_files": [
+      "formal/Benitoite/Release/Refinement/HandlerContracts.lean"
+    ]
+  },
+  {
+    "block": 37,
+    "first_line": "noncomputable def OpDecl.sigR (od : OpDecl) (us : List RangeExpr) : OpSig :=",
+    "source_files": [
+      "formal/Benitoite/Release/Refinement/HandlerContracts.lean"
+    ]
+  },
+  {
+    "block": 37,
+    "first_line": "inductive HasTypeClausesQ (P : Program) (B : Builtins) :",
+    "source_files": [
+      "formal/Benitoite/Release/Refinement/Typing.lean"
+    ]
+  },
+  {
+    "block": 37,
+    "first_line": "| nil {Ψ Q C Γ Φ Δ R eb t ε} : HasTypeClausesQ P B Ψ Q C Γ Φ R eb [] t ε Δ",
+    "source_files": [
+      "formal/Benitoite/Release/Refinement/Typing.lean"
+    ]
+  },
+  {
+    "block": 37,
+    "first_line": "| cons {Ψ Q C Γ Φ Δ R eb o n k body cs t ε sg} : ClauseSig P B eb o sg →",
+    "source_files": [
+      "formal/Benitoite/Release/Refinement/Typing.lean"
+    ]
+  },
+  {
+    "block": 37,
+    "first_line": "| consRanges {Ψ Q C Γ Φ Δ R eb o od nr n k body cs t ε} :",
+    "source_files": [
+      "formal/Benitoite/Release/Refinement/Typing.lean"
+    ]
+  },
+  {
+    "block": 43,
+    "first_line": "structure Builtins.NormalRangeAssumptions (P : Program) (B : Builtins) : Prop where",
+    "source_files": [
+      "formal/Benitoite/Release/Refinement/BuiltinResponse.lean"
+    ]
+  }
+]

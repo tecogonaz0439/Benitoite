@@ -1,93 +1,99 @@
-# フォーマッタ
+# Formatter
 
 
-## 目的と範囲
+## Purpose and scope
 
-CLI の `fmt` が使うフォーマッタを定める。対象は、整形の規則（字句の間の空白、字下げ、コメント、空の行、行末と文字、複数行の文字列）、フォーマッタの入力、整形後の検証、構文の誤りがあるファイルと標準ライブラリのソースの扱い、フォーマッタのテストである。フォーマッタの入力表現は[字句解析器と構文解析器](../02-impl/02-03-frontend.md)が保持する情報に依存する。
+This chapter specifies the formatter used by CLI `fmt`. It covers formatting rules (inter-token spacing, indentation, comments, blank lines, line endings and characters, multiline strings), formatter input, post-format verification, handling of files with syntax errors and standard library source, and formatter testing. The formatter's input representation depends on information retained by [Lexer and parser](../02-impl/02-03-frontend.md).
 
-## 前提
+## Background
 
-フォーマッタは、CLI の `fmt` から使う。`fmt` のコマンドライン、`--check`、終了状態、書き換えの手順（一時ファイルと名前の変更）は [CLI](06-01-cli.md) の「`fmt` のコマンドライン（初回リリース版）」で定め、本章では繰り返さない。`fmt` は構文だけを扱い、名前解決と型検査を行わない。
+The formatter is invoked via CLI `fmt`. The `fmt` command line, `--check`, exit status, and overwrite procedure (temporary file and rename) are specified in "`fmt` command line (first release)" in [CLI](06-01-cli.md) and are not repeated here. `fmt` operates on syntax only and performs neither name resolution nor type checking.
 
-整形の規則は、[字句構造](../01-spec/01-01-lexical.md)と[構文](../01-spec/01-02-syntax.md)の規則を前提とする。特に、文は改行で区切り、改行を文の区切り（NEWLINE）とするか空白とするかは、改行の前後の字句と、開いている括弧とブロックで決まる（[字句構造](../01-spec/01-01-lexical.md)の「改行による区切り」）。行頭の字下げの量は、プログラムの意味に影響しない（同章の「空白」）。表層構文を見直したときは、本章の規則もあわせて見直す。
+Formatting rules presuppose the rules of [Lexical structure](../01-spec/01-01-lexical.md) and [Syntax](../01-spec/01-02-syntax.md). In particular, statements are separated by line breaks, and whether a line break acts as a statement separator (`NEWLINE`) or whitespace depends on surrounding tokens and open brackets/blocks ("Line breaks as separators" in [Lexical structure](../01-spec/01-01-lexical.md)). Leading indentation does not affect program meaning ("Whitespace" in the same chapter). When surface syntax is revised, the rules in this chapter are revised accordingly.
 
-## 仕様
+## Specification
 
-【決定】名前付き引数と関数型の名前を保持し、引数のソース順を並べ替えない。名前付き引数と型注釈のコロンの後には空白を一つ置く。整形のために宣言順へ並べ替えると副作用の順が変わるため、ラベルを付けたまま書き手の順を保つ。
+[Decision] Named arguments and parameter names in function types are preserved without reordering arguments from source order. A single space is placed after the colon in named arguments and type annotations. Because reordering into declaration order during formatting would change the order of side effects, labels and the author's order are preserved.
 
-### 整形の考え方
+### Formatting principles
 
-【決定】フォーマッタは設定を持たない。字下げの幅、字句の間の空白、空の行の数は処理系が決め、設定ファイルとオプションで変えられない。理由: スクリプトの主な書き手は LLM であり、利用者がコードに直接触るのは表面の小さな修正に限られるので、整形の好みを選ぶ必要が小さいからである。
+[Decision] The formatter has no configuration. Indentation width, inter-token spacing, and blank-line counts are fixed by the language implementation and cannot be changed via settings files or options. Rationale: Because scripts are written primarily by LLMs and users touch code only for small surface edits, there is little need to customize formatting style.
 
-【決定】フォーマッタは、書き手が置いた改行の位置を保ち、行の中の空白、字下げ、空の行、行末の空白、ファイルの終わりの改行だけを整える。行の長さに上限を設けず、長い行を折り返さず、行を結合しない。`public` と `(package)` の間の改行も保ち、`(package)` から始まる行は続きの行として一段深くする。宣言の本体と `end` も、その続きの行の深さを基準にする。理由: 改行が文の区切りになるので、改行の位置を動かすと、文の区切りが変わり、プログラムの意味が変わるおそれがあるからである。
+[Decision] The formatter preserves author-placed line-break positions and adjusts only intra-line spaces, indentation, blank lines, trailing spaces, and the trailing newline at end of file. It imposes no line-length limit, neither wraps long lines nor joins lines. Line breaks between `public` and `(package)` are also preserved, indenting the line starting with `(package)` one level deeper as a continuation line; the declaration body and `end` take that continuation line's depth as reference. Rationale: Because line breaks separate statements, moving line breaks could change statement boundaries and alter program meaning.
 
-【決定】ラムダの終端の有無は、書き手の選択を保つ。短いラムダは、引数・型注釈と本体を含めて同じ物理行に保ち、`end lambda` を自動で追加・削除しない。理由: 終端の選択と本体の範囲を整形で変えず、[構文](../01-spec/01-02-syntax.md)の「ラムダ」の一行条件を保つためである。
+[Decision] Whether a lambda has an explicit terminator preserves the author's choice. Short lambdas keep parameters, type annotations, and body on the same physical line without automatically adding or removing `end lambda`. Rationale: Preserves the author's terminator choice and body extent as well as the single-line rule in "Lambdas" in [Syntax](../01-spec/01-02-syntax.md).
 
-【決定】`try` の裸の形と `or return`・`or die`・`or die(message)` を書いた明示形は、処置と任意の説明を含めて書き手の選択を保つ。裸の形へ処置を自動追加せず、die の説明も同じ式として再解析できる形で残す。処置は入力の式の後に残し、パイプを括弧の内外へ移さない。`or` の前後の改行とコメントの順序を保ち、短いラムダでは処置も同じ物理行に残す。理由: 処置の有無と入力の範囲を変える整形は、書き手が選んだ構文を保持しないためである。
+[Decision] Bare `try` and explicit `or return`, `or die`, and `or die(message)` preserve the author's choice of failure action and optional message. Actions are never auto-inserted onto bare `try`, and `die` messages remain re-parseable as the same expression. Failure actions remain after the input expression without moving pipes across parentheses. Line breaks around `or` and comment order are preserved, and in short lambdas the failure action stays on the same physical line. Rationale: Formatting that alters action presence or input extent would fail to preserve the author's chosen syntax.
 
-【決定】フォーマッタは、空白と字下げだけを変え、字句を加えも除きもしない。括弧を加えたり外したりせず、末尾の `,` を加えたり除いたりせず、import の宣言を並べ替えない。理由: 整形の前後の字句の並びと構文の範囲を、後述の「整形後の検証」で比較できるようにするためである。
+[Decision] The formatter modifies only whitespace and indentation and neither adds nor removes tokens. It neither inserts nor removes parentheses, neither inserts nor removes trailing `,`, and does not reorder `import` declarations. Rationale: Enables comparing token sequences and syntactic spans before and after formatting in "Post-format verification" below.
 
-これらの規則により、整形の結果は、元のソースの字句の並び、字句の間の改行の有無、コメントの本文と順序から一つに決まる。この結果を、そのソースの**正規形**（canonical form）と呼ぶ。同じ字句の並びでも、書き手が改行を置いた位置が違えば、正規形は違う。正規形のソースを整形すると、同じソースになる（冪等性）。
+By these rules, formatted output is uniquely determined by the original source's token sequence, the presence of line breaks between tokens, and comment bodies and order. This output is called the source's **canonical form**. Even with the same token sequence, canonical form differs if author-placed line breaks differ. Formatting a source already in canonical form yields the same source (idempotence).
 
-以下の節では、個々の整形規則と検証の手順を定める。以下の節の規則は、どれも【方針】である。
+The following sections specify individual formatting rules and verification procedures. All rules in the sections below are [Provisional].
 
-### 字句の間の空白
+Integer literals in `@proofSteps(n)` preserve their original lexeme including underscores and width suffixes.
 
-【方針】同じ行に並ぶ二つの字句の間には、空白を一つ置く。ただし、次の表の位置には空白を置かない。行の先頭の空白は字下げ（次節）で決め、行の末尾には空白を置かない。
+### Inter-token spacing
 
-| 位置 | 例 |
+[Provisional] A single space is placed between two adjacent tokens on the same line, except at the positions in the table below. Leading spaces on a line are determined by indentation (next section), and no spaces are placed at the end of a line.
+
+| Position | Example |
 |---|---|
-| `(`・`[` の後と、`)`・`]` の前 | `f(x)`、`[1, 2]`、`()` |
-| `,` の前 | `f(a: a, b: b)` |
-| `:` の前 | `x: Integer`、`bind n: Integer <- 0` |
-| `.` の前と後 | `Console.writeLine` |
-| `..` の後と、`,` の後でない `..` の前 | `Person(..p, age: 1)`、`[first, ..rest]`、`90..100` |
-| 呼び出しの引数の並び、宣言・ラムダ・操作の引数の並び、関数の型の引数の型の並び、型引数・範囲引数と型パラメータの並び、構成子とレコードのパターンの括弧、属性の引数の並びを開く `(`・`[` と、`public(package)` の `(` の前 | `f(x)(y)`、`List[Integer]`、`function getOr[A](opt: Option[A], default: A)`、`lambda(x)`、`function(x: Integer) -> Integer`、`implement[T: Show] Show[Option[T]]`、`resume(())`、`public(package)` |
-| 単項の `-` の後 | `-x`、`-(a + b)` |
-| `@` の後 | `@test` |
-| 補間の開始と中間の字句（StrStart・StrMid）の後と、補間の中間と終わりの字句（StrMid・StrEnd）の前 | `"total: ${total}"` |
+| After `(` or `[`, and before `)` or `]` | `f(x)`, `[1, 2]`, `()` |
+| Before and after refinement `{`, and before `}` | `Integer{p \| 1 <= p}` |
+| Before `(` opening type-alias value parameters or type value arguments | `type Window[T](n: Integer)`, `Bounded(List.length(xs))` |
+| Before `,` | `f(a: a, b: b)` |
+| Before `:` | `x: Integer`, `bind n: Integer <- 0` |
+| Before and after `.` | `Console.writeLine` |
+| After `..`, and before `..` unless preceded by `,` | `Person(..p, age: 1)`, `[first, ..rest]`, `90..100` |
+| Before `(` or `[` opening call argument lists, declaration/lambda/operation parameter lists, function-type parameter type lists, type-argument/scope-argument/type-parameter lists, constructor/record pattern parentheses, attribute argument lists, and `(` in `public(package)` | `f(x)(y)`, `List[Integer]`, `function getOr[A](opt: Option[A], default: A)`, `lambda(x)`, `function(x: Integer) -> Integer`, `implement[T: Show] Show[Option[T]]`, `resume(())`, `public(package)` |
+| After unary `-` | `-x`, `-(a + b)` |
+| After `@` | `@test` |
+| After interpolation start/middle tokens (`StrStart`, `StrMid`), and before interpolation middle/end tokens (`StrMid`, `StrEnd`) | `"total: ${total}"` |
 
-表の位置のほかは空白を一つ置くので、二項演算子（`=` と `->`・`<-`・`|>`・`&`・`and`・`or`・`div`・`mod` を含む）の前後、`,` と `:` の後、キーワードの前後には、空白が一つ入る。括弧の式、リストリテラル、リストのパターン、`()` の値、括弧の型を開く `(`・`[` の前も、同じく空白を一つ置く（`return (x)`、`not (a or b)`、`case [x, ..rest] ->`、`else (if b then 1 end if)`）。ただし、`(`・`[` の直後と、単項の `-` の直後では、表の規則が優先する（`f((a))`、`-(x)`）。`not` はキーワードなので、後に空白を一つ置く。
+Everywhere outside the table, one space is inserted: around binary operators (including `=`, `->`, `<-`, `|>`, `&`, `and`, `or`, `div`, `mod`), after `,` and `:`, and around keywords. A single space is also placed before `(` or `[` opening parenthesized expressions, list literals, list patterns, `()` values, or parenthesized types (`return (x)`, `not (a or b)`, `case [x, ..rest] ->`, `else (if b then 1 end if)`). Immediately after `(`, `[`, or unary `-`, however, the table rule takes precedence (`f((a))`, `-(x)`). Because `not` is a keyword, one space follows it.
 
-連続する行の束縛の文の `<-` の列は揃えない。`bind` と `shadow` の語の長さや、左辺の名前の長さが違っても、`<-` の前の空白は一つである。揃えると、一つの名前を変えただけで周りの行の空白も変わり、変更の差分が広がるからである（行末のコメントの列を揃えないのと同じ理由）。
+A single space is placed before and after `|` separating the binder name and predicate in a refinement. Range parameters place one space between `range` and the name and after `:`, as in `[range R: path]`. When writing a value-parameterized alias as a lambda return type in `-> (Bounded(n))`, the outer parentheses form a parenthesized type, so one space precedes `(`.
 
-`(`・`[` の前に空白を置くかは、その括弧が呼び出しや引数の並びを開くか、式や型をまとめるかで決まり、前の字句だけでは決まらない。フォーマッタは、これを構文解析の結果から判断する（後述の「入力表現」）。単項の `-` と二項の `-` の区別も同じである。
+`<-` columns across consecutive binding statements are not aligned. Regardless of differing lengths of `bind`/`shadow` or left-hand names, one space precedes `<-`. Aligning them would change whitespace on neighboring lines whenever one name changed, widening diffs (the same reason trailing-comment columns are not aligned).
 
-【決定】文字列補間の書式は、通常の演算子・数リテラルの空白規則を適用せず、元の字面を保つ。式を通常どおり整形し、式と書式のコロンの間の空白を除く。コロン以後の有効な書式には空白を加えず、閉じの `}` に密着させる。例えば `${n :#08x}` は `${n:#08x}` とし、名前付き引数の `${f(value:n):>8}` は `${f(value: n):>8}` とする。不正な書式は E0262 で拒否し、ファイルを変えない。
+Whether a space precedes `(` or `[` depends on whether the bracket opens a call/argument list or groups an expression/type, and cannot be decided from the preceding token alone. The formatter determines this from parse results ("Input representation" below). The distinction between unary `-` and binary `-` is handled the same way.
 
-【決定】範囲引数の略記は元の角括弧の群を保ち、原子の列へ書き換えない。文字列の字面・ホスト名の大小文字・IP/CIDR の綴り・整数の基数と下線・範囲の順序は変えない。名前解決で正規化した範囲を整形の出力に使わない。角括弧と各要素の空白・字下げは型引数と同じ規則で整え、ポートの `..` の前後には空白を置かない。
+[Decision] Format specifications in string interpolation preserve their original lexeme without applying ordinary operator or numeric-literal spacing rules. The expression is formatted normally, spaces between the expression and the format colon are removed, no spaces are added within valid format specifications after the colon, and the specification sits flush against the closing `}`. For example, `${n :#08x}` becomes `${n:#08x}` and `${f(value:n):>8}` with a named argument becomes `${f(value: n):>8}`. Invalid format specifications are rejected with E0262 without modifying the file.
 
-範囲引数として受理しない式・補間・定数参照の要素は、最初から最後の字句までを元のソースから写し、内部の空白・字下げ・空行・コメントを保つ。要素の外の区切りには通常の整形規則を適用する。
+[Decision] Scope-argument shorthands preserve their original bracketed group rather than expanding into a sequence of atoms. String lexemes, hostname casing, IP/CIDR spelling, integer radices and underscores, and range order are left unchanged. Ranges normalized by name resolution are not used in formatted output. Brackets and spacing/indentation of each element follow type-argument rules, with no spaces around port `..`.
 
-### 字下げ
+Expression, interpolation, or constant-reference elements not accepted as scope arguments are copied verbatim from the original source from first token to last, preserving internal spaces, indentation, blank lines, and comments. Separators outside those elements follow ordinary formatting rules.
 
-【方針】字下げの一段は、空白 2 つとする。トップレベルの宣言（import の宣言と属性を含む）が始まる行の段は 0 である。行の段は、その行の最初の字句で決める。行の最初の字句とは、行の先頭が文字列の字句の途中（複数行の文字列の内容の行と、閉じの `"""` の行）でない行の、最初の字句である。複数行の文字列の内容の行は、後述の「複数行の文字列」の規則で動かす。
+### Indentation
 
-【決定】ファイル単位のエフェクトの宣言は、import 群の後、通常宣言の前に保持する。元の AST から役割を決め、個別の関数の `uses` へ複写しない。効果の順序とコメントを保ち、型の誤りがある入力も構文に従って整形する。宣言の最初の行は段 0、続きの行はその行より一段深くし、型引数の括弧内には通常の字下げの規則を適用する。宣言の前後には、トップレベルの宣言と同じ空の行の規則を適用する。
+[Provisional] One indentation level is 2 spaces. Lines beginning a top-level declaration (including `import` declarations and attributes) have level 0. A line's level is determined by its first token—specifically, the first token of a line whose start is not inside a string token (multiline string content lines and closing `"""` lines). Multiline string content lines are shifted per "Multiline strings" below.
 
-行の段を決めるために、構文ごとに、開きの字句と、区切りの字句、閉じの字句を次のように定める。開きの字句を含む行を、その構文の開きの行と呼ぶ。
+[Decision] File-level effect declarations are retained after `import` declarations and before ordinary declarations. Their role is determined from the original AST, without copying them into individual function `uses` clauses. Effect order and comments are preserved, and inputs with type errors are still formatted syntactically. The declaration's first line is at level 0, continuation lines are one level deeper, and lines inside type-argument brackets follow ordinary indentation rules. Top-level declaration blank-line rules apply before and after the declaration.
 
-| 構文 | 開きの字句 | 開きの行と同じ段に置く行 | 開きの行より一段深くする行 |
+To determine line levels, opening, separator, and closing tokens for each construct are defined as follows. The line containing an opening token is called the construct's opening line.
+
+| Construct | Opening token | Lines at the same level as the opening line | Lines one level deeper than the opening line |
 |---|---|---|---|
-| 関数の宣言（本体を持つもの）、代数的データ型・レコード・型クラス・実装・エフェクトの宣言 | `function`・`data`・`record`・`trait`・`implement`・`effect` | `end` で始まる行 | 本体の文、構成子、フィールド、メソッド、操作、実装の中の関数の宣言の行 |
-| 終端付きの `lambda`・`with`・`lazy` | 同じ語 | `end` で始まる行 | 本体の文の行、`with` の 2 つ目以降の束縛の行 |
-| `if` | `if`（`else` の直後の `if` を除く） | `else` で始まる行、`end` で始まる行 | 分岐の文の行 |
-| `match` | `match` | `end` で始まる行 | 分岐の `case` で始まる行（分岐の本体の文の行は、その `case` の行より一段深くする） |
-| `handle` | `handle` | 節の並びを始める `with` で始まる行、`end` で始まる行 | 本体の文の行、節の `case` で始まる行（節の本体の文の行は、その `case` の行より一段深くする） |
-| 丸括弧・角括弧 | `(`・`[` | 閉じ括弧で始まる行 | 括弧の中の要素の行 |
+| Function declarations (with body), algebraic data type / record / type class / implementation / effect declarations | `function`, `data`, `record`, `trait`, `implement`, `effect` | Lines starting with `end` | Body statements, constructors, fields, methods, operations, and function declaration lines inside implementations |
+| Terminated `lambda`, `with`, `lazy` | Same keyword | Lines starting with `end` | Body statement lines, and 2nd and subsequent binding lines of `with` |
+| `if` | `if` (excluding `if` immediately after `else`) | Lines starting with `else` or `end` | Branch statement lines |
+| `match` | `match` | Lines starting with `end` | Branch lines starting with `case` (branch body statement lines are one level deeper than their `case` line) |
+| `handle` | `handle` | Lines starting with `with` (opening the clause list) or `end` | Body statement lines, and clause lines starting with `case` (clause body statement lines are one level deeper than their `case` line) |
+| Parentheses, brackets, refinements | `(`, `[`, refinement `{` | Lines starting with the matching closing token | Element lines inside brackets, or refinement predicate lines |
 
-関数の宣言と、代数的データ型・レコード・型クラス・実装・エフェクトの宣言は、改行による区切りの規則ではブロックの開きとして数えない（[字句構造](../01-spec/01-01-lexical.md)の「改行による区切り」）が、字下げでは開きの字句として扱う。`match` の分岐と `handle` の節の並びを始める `with` と、分岐のガードの `if` は、開きの字句ではない。`match` の `with` は `match 対象` と同じ行に書く（[構文](../01-spec/01-02-syntax.md)の「パターンマッチ」）ので、行の最初の字句にならない。
+Function, algebraic data type, record, type class, implementation, and effect declarations are not counted as block openers by the line-break separator rule ("Line breaks as separators" in [Lexical structure](../01-spec/01-01-lexical.md)), but are treated as opening tokens for indentation. The `with` opening `match` branches or `handle` clauses and guard `if` in branches are not opening tokens. Because `match`'s `with` is written on the same line as `match <target>` ("Pattern matching" in [Syntax](../01-spec/01-02-syntax.md)), it never starts a line.
 
-短いラムダの本体の単文には、ブロックの字下げと空の行の役割を付けない。単文の内側の呼び出し・括弧・一行のブロックには、それぞれの構文の規則を適用する。
+The single statement of a short lambda body is not given block-indentation or blank-line roles. Calls, brackets, and single-line blocks inside that statement follow their respective construct rules.
 
-行の段は、次の順に規則を当てはめて決める。
+A line's indentation level is determined by applying the following rules in order:
 
-1. 行の最初の字句が、閉じの字句（`end`・`)`・`]`）か、`if` の `else` か、`handle` の節の並びを始める `with` であれば、その字句が属する構文の開きの行と同じ段とする。
-2. 行の最初の字句が `match` の分岐か `handle` の節の `case` であれば、`match` か `handle` の開きの行より一段深くする。
-3. 行の最初の字句が、並びの要素の最初の字句であれば、その要素を囲む構文の表の規則で段を決める。並びの要素とは、文、トップレベルの宣言とその属性と import の宣言、宣言の中の構成子・フィールド・メソッド・操作・関数の宣言、`with` の束縛、括弧の中の要素（引数、リストの要素、フィールドの引数、パターンの要素、型引数・範囲引数など）である。`if` の分岐の文は、その分岐を始めた `if` か `else` の行より、`match` の分岐と `handle` の節の本体の文は、その `case` の行より、一段深くする。
-4. 上のどれにも当たらない行を、続きの行と呼ぶ。続きの行は、その最初の字句を含む最も内側の並びの要素が始まる行より、一段深くする。この規則では、`match` の分岐と `handle` の節も並びの要素に数える（分岐と節の頭の続きの行は、その `case` の行より一段深くなる）。一つの要素の続きの行が複数あっても、段はどれも同じである。
+1. If the line's first token is a closing token (`end`, `)`, `]`, refinement `}`), `else` of `if`, or `with` opening `handle` clauses, the level equals that of its construct's opening line.
+2. If the line's first token is `case` for a `match` branch or `handle` clause, the level is one deeper than the `match` or `handle` opening line.
+3. If the line's first token is the first token of a sequence item, the level follows the table above for its enclosing construct. Sequence items are statements, top-level declarations with their attributes and `import` declarations, constructors/fields/methods/operations/function declarations inside declarations, `with` bindings, and elements inside brackets (arguments, list elements, field arguments, pattern elements, type arguments, scope arguments, etc.). Statements in an `if` branch are one level deeper than the `if` or `else` line starting that branch; statements in a `match` branch or `handle` clause body are one level deeper than their `case` line.
+4. Any line matching none of the above is a continuation line, indented one level deeper than the starting line of the innermost sequence item containing its first token. Under this rule, `match` branches and `handle` clauses also count as sequence items (continuation lines of a branch or clause header are one level deeper than its `case` line). Multiple continuation lines of a single item share the same level.
 
-規則 4 により、次の書き方は、どれも前の行の続きとして一段深くなる。
+By rule 4, all of the following are indented one level deeper as continuations of the preceding line:
 
 ```text
 bind total <- price
@@ -98,7 +104,7 @@ bind n <- lines
   |> List.length
 ```
 
-一つの行で複数の構文を開いたときは、最も内側の構文の開きの行で段を決めるので、深くなるのは一段だけである。
+When multiple constructs open on a single line, the innermost construct's opening line determines the level, so indentation increases by only one level:
 
 ```text
 List.forEach(xs: items, f: lambda(value)
@@ -107,64 +113,66 @@ List.forEach(xs: items, f: lambda(value)
 end lambda)
 ```
 
-`lambda` の本体の文は、`lambda` の開きの行より一段深い。`end lambda)` の行は `end` で始まるので、`lambda` の開きの行と同じ段になる。
+Body statements of `lambda` are one level deeper than the line opening `lambda`. Because `end lambda)` starts with `end`, it sits at the same level as the line opening `lambda`.
 
-先頭の部分の項目も段を 0 とし、`dependency`・`package` の欄は開きの行より一段深く、`end` は開きの行と同じ段に置く。
+File-header items also sit at level 0, with fields of `dependency` and `package` indented one level deeper than their opening line and `end` at the same level as the opening line.
 
-### コメント
+### Comments
 
-【方針】コメントの本文は変えない。本文の中の空白とタブも変えない。ただし、行末の空白は除く（後述の「行末と文字」）。`//` の後に空白を加えることもしない。
+Indent an implementation method’s `@proofSteps` and its preceding documentation comments at the method’s depth. Keep the order of comments, attribute, and declaration. Formatting the result again leaves it unchanged.
 
-【方針】コードの後に同じ行で書いたコメント（行末のコメント）は、その行に残し、前の字句との間に空白を一つ置く。連続する行の行末のコメントの列は揃えない。揃えると、一つの行を変えただけで周りの行の空白も変わり、変更の差分が広がるからである。
+[Provisional] Comment bodies are not modified, including spaces and tabs inside them, except that trailing spaces are removed ("Line endings and characters" below). No space is inserted after `//`.
 
-【方針】コメントだけの行は、その後の最初のコードの行（コメントだけの行と空の行を除いた行）と同じ段に置く。ただし、その行が閉じの字句（`end`・`)`・`]`）で始まるときは、閉じる構文の中の行と同じ段（開きの行より一段深い段）に置く。`else` か、`handle` の節の並びを始める `with` で始まる行も、その前の分岐・本体に文がないときは、閉じの字句と同じく構文の中の段に置く。理由: コメントだけからなる分岐・本体では、コメントがその中身に属するためである。後にコードの行がないときは、段を 0 とする。この規則により、文を含む分岐の後の `else` の前のコメントは `else` と同じ段に、`end if` の前のコメントは分岐の文と同じ段に置かれる。
+[Provisional] Comments written on the same line after code (trailing comments) remain on that line separated from the preceding token by one space. Trailing-comment columns on consecutive lines are not aligned, because changing one line would alter whitespace on neighboring lines and widen diffs.
 
-【方針】ドキュメントコメント（`///`・`//!`）も、コメントだけの行として同じ規則で字下げする。`///` の行は説明する宣言の直前にあり（[構文](../01-spec/01-02-syntax.md)の「ドキュメントコメント（初回リリース版）」）、フォーマッタは行を動かさないので、宣言との結び付きは変わらない。空の行の規則（次節）は、`///` の行と宣言の間、`///` の行と属性の間に空の行を加えない。`//!` の行は、ファイルの先頭（シェバンの行があればその直後）に置いたままにする。
+[Provisional] Comment-only lines sit at the same level as the next code line (skipping comment-only and blank lines). However, if that code line starts with a closing token (`end`, `)`, `]`, refinement `}`), the comment sits at the interior level of the closing construct (one level deeper than its opening line). Lines starting with `else`, or `with` opening `handle` clauses, also place preceding comments at the interior level when the preceding branch or body has no statements. Rationale: In a branch or body consisting solely of comments, the comments belong to its interior. If no code line follows, the level is 0. Under this rule, a comment before `else` after a non-empty branch aligns with `else`, and a comment before `end if` aligns with branch statements.
 
-### 空の行
+[Provisional] Documentation comments (`///`, `//!`) are indented as comment-only lines by the same rules. Because `///` lines immediately precede the declaration they document ("Documentation comments (first release)" in [Syntax](../01-spec/01-02-syntax.md)) and the formatter does not move lines, attachment to declarations is preserved. Blank-line rules (next section) never insert blank lines between `///` lines and declarations or attributes. `//!` lines stay at the top of the file (immediately after any shebang line).
 
-【方針】空の行とは、空白とタブだけからなる行と、何もない行である。複数行の文字列の内容の行は、空の行として扱わない。空の行は、次の規則で整える。
+### Blank lines
 
-- 先頭の部分の項目どうしと、最後の項目と最初の import・宣言の間に、空の行をちょうど一つ置く。
-- トップレベルの宣言（import の宣言を含む）の最後の行と、その後の最初の行の間には、空の行をちょうど一つ置く。空の行がなければ加え、二つ以上あれば一つにまとめる。後に行がなければ（ファイルの終わりであれば）置かない。
-- ただし、import の宣言の後に import の宣言が続くときと、定数の宣言の後に定数の宣言が続くときは、書き手の空の行を、一つまでにまとめて保つ。空の行がなければ加えない。二つの宣言の間にコメントだけの行があるときも同じである。
-- 属性の行と宣言の間の空の行は除く。
-- ブロックの中と括弧の中では、書き手の空の行を一つまでにまとめて保つ。
-- 構文の中身の最初の行（開きの行の次の行。コメントだけの行を含めて数える）の前の空の行と、閉じの字句で始まる行と `else` で始まる行と `handle` の節の並びを始める `with` で始まる行の前の空の行を除く。構文の中身とは、ブロック、分岐と節の本体、宣言の中身、括弧の中である。`match` の分岐と `handle` の節の `case` の前の空の行は、一つまでにまとめて保つ。
-- ファイルの先頭の空の行を除く。シェバンの行と `//!` の行の後の空の行は、一つまでにまとめて保つ。
-- ファイルの終わりの空の行を除く。
+[Provisional] A blank line is a line containing only spaces and tabs, or an empty line. Content lines of multiline strings are not treated as blank lines. Blank lines are normalized by the following rules:
 
-`///` の行と宣言・属性の間に空の行を置いたファイルは E0228 になり、整形しない。
+- Place exactly one blank line between file-header items, and between the last header item and the first `import` or declaration.
+- Place exactly one blank line between the last line of a top-level declaration (including `import` declarations) and the next line: insert one if absent, and collapse two or more into one. Place none if no line follows (end of file).
+- However, when an `import` declaration follows an `import` declaration, or a constant declaration follows a constant declaration, preserve author-placed blank lines collapsed to at most one, without inserting one if absent. The same applies when comment-only lines appear between the two declarations.
+- Remove blank lines between attribute lines and their declaration.
+- Inside blocks, brackets, and refinements, preserve author-placed blank lines collapsed to at most one.
+- Remove blank lines before the first line inside a construct (the line after its opening line, counting comment-only lines) and before lines starting with a closing token, `else`, or `with` opening `handle` clauses. Construct interiors are blocks, branch/clause bodies, declaration interiors, brackets, and refinements. Before `case` lines of `match` branches and `handle` clauses, preserve blank lines collapsed to at most one.
+- Remove leading blank lines at the start of the file. Preserve blank lines after shebang and `//!` lines collapsed to at most one.
+- Remove trailing blank lines at the end of the file.
 
-トップレベルの宣言の範囲は、属性とドキュメントコメントを含めて、最初の行から `end` の行まで（`end` のない宣言は最後の字句の行まで）とする。宣言の後に行末のコメントがあれば、その行を宣言の最後の行とする。宣言の間にコメントだけの行があるときは、前の宣言の直後に空の行を一つ置き、コメントだけの行と次の宣言の間は、書き手の空の行を一つまでにまとめて保つ。
+A file with a blank line between `///` lines and a declaration or attribute triggers E0228 and is not formatted.
 
-### 行末と文字
+The span of a top-level declaration includes its attributes and documentation comments, from its first line through its `end` line (or the line of its last token for declarations without `end`). If a trailing comment follows on the declaration's last line, that line is the last line. When comment-only lines appear between declarations, place one blank line immediately after the preceding declaration and preserve at most one author blank line between the comment-only lines and the next declaration.
 
-【方針】ソースの文字は次のように整える。
+### Line endings and characters
 
-- 改行は LF とする。CR LF は LF にする。複数行の文字列の中の改行も LF にする。複数行の文字列の値の改行は、ソースの改行によらず U+000A である（[字句構造](../01-spec/01-01-lexical.md)の「複数行の文字列と raw 文字列（初回リリース版）」）ので、値は変わらない。
-- 文字列リテラル・文字リテラル・コメントの外のタブは、字下げと字句の間の空白の規則で決め直す。行頭のタブは字下げの空白に、字句の間のタブは前述の表の空白（空白一つか、空白なし）に置き換わる。文字列リテラル・文字リテラル・コメントの中のタブは変えない。
-- 行末の空白とタブを除く。ただし、複数行の文字列の内容の行（空の行を除く）の行末の空白は、文字列の値に含まれるので変えない。
-- ファイルは改行一つで終える。最後の行に改行がなければ加える。
-- ファイルの先頭の U+FEFF（バイト順マーク）は、あれば残し、なければ加えない。
-- シェバンの行は、行末の空白も含めて、書いたとおりに残す。
+[Provisional] Source characters are normalized as follows:
 
-ドキュメントコメントの本文の行末の空白も除く。Markdown の行末の二つの空白による改行（hard line break）は、この規則で失われるので、ドキュメントコメントでは行末の `\` で書く（CommonMark の[行末の `\`](https://spec.commonmark.org/0.31.2/#hard-line-break)による改行）。
+- Line endings are LF; CR LF is converted to LF, including line breaks inside multiline strings. Because multiline string values always use U+000A regardless of source line endings ("Multiline strings and raw strings (first release)" in [Lexical structure](../01-spec/01-01-lexical.md)), values do not change.
+- Tabs outside string literals, character literals, and comments are recomputed by indentation and inter-token spacing rules: leading tabs become indentation spaces, and inter-token tabs become either one space or no space per the table above. Tabs inside string literals, character literals, and comments are untouched.
+- Trailing spaces and tabs are removed, except trailing spaces on non-empty content lines of multiline strings, which belong to the string value and are left unchanged.
+- Files end with a single newline; one is added if missing on the last line.
+- A leading U+FEFF (byte order mark) at the start of a file is preserved if present and not added if absent.
+- Shebang lines are preserved verbatim, including any trailing spaces.
 
-### 複数行の文字列
+Trailing spaces in documentation comment bodies are also removed. Because Markdown's two-trailing-space hard line break is lost under this rule, write hard line breaks in documentation comments with a trailing `\` (CommonMark [trailing `\`](https://spec.commonmark.org/0.31.2/#hard-line-break) hard line break).
 
-【方針】複数行の文字列（`"""`・`r"""`）の内容の行と閉じの `"""` の行は、開きの `"""` を含む行の字下げの変化と同じ量だけ動かす。
+### Multiline strings
 
-- 開きの `"""` を含む行の、整形の前の字下げの文字数を `a`、整形の後の字下げの文字数を `b` とする。字下げの文字数は、空白もタブも 1 文字として数える。
-- `b > a` のときは、内容の行（空の行を除く）と閉じの `"""` の行の先頭に、`b - a` 個の文字を加える。加える文字は、整形の前の閉じの `"""` の前の空白の並びの最初の文字（空白かタブ）とし、その並びが空であれば空白とする。
-- `b < a` のときは、それらの行の先頭から `a - b` 個の文字を除く。ただし、除く数は、閉じの `"""` の前の空白の並びの文字数を超えない。
-- 内容の空の行は、何もない行にする。空白だけの行は、字下げを除いた後に空の行になる（[字句構造](../01-spec/01-01-lexical.md)）ので、値は変わらない。
+[Provisional] Content lines and the closing `"""` line of a multiline string (`"""` or `r"""`) are shifted by the same amount as the indentation change of the line containing the opening `"""`:
 
-内容の行は、どれも閉じの `"""` の前の空白の並びで始まる（空の行を除く）ので、この規則で動かしても、除かれる字下げと内容の相対的な位置は変わらず、文字列の値は変わらない。整形の後の開きの行の字下げは正規形の字下げなので、二度目の整形では `a = b` となり、内容の行は動かない。
+- Let `a` be the indentation character count of the line containing the opening `"""` before formatting, and `b` after formatting, counting each space or tab as 1 character.
+- If `b > a`, prepend `b - a` characters to each non-empty content line and to the closing `"""` line. The prepended character is the first character (space or tab) of the pre-format whitespace before the closing `"""`, or space if that whitespace is empty.
+- If `b < a`, remove `a - b` characters from the start of those lines, without exceeding the character count of the whitespace before the closing `"""`.
+- Blank content lines become empty lines. Because whitespace-only lines become empty after indentation stripping ([Lexical structure](../01-spec/01-01-lexical.md)), the string value does not change.
 
-### 整形の例
+Because every non-empty content line starts with the whitespace prefix before the closing `"""`, shifting preserves the relative offset between stripped indentation and content, leaving the string value unchanged. Because the opening line's post-format indentation is canonical-form indentation, a second formatting pass has `a = b` and does not move content lines.
 
-【方針】次のソースを整形すると、その次のソースになる。
+### Formatting example
+
+[Provisional] Formatting the following source produces the second source:
 
 ```text
 import Benitoite.Unofficial.IO.Console
@@ -217,60 +225,60 @@ function main() -> Unit uses Console.Write
 end function
 ```
 
-整形の前後で、字句の並びと、字句の間の改行の有無は同じである。変わったのは、字句の間の空白、字下げ、宣言の間の空の行（加えた）、`main` の本体の最初の行の前の空の行（除いた）、行末のコメントの前の空白である。`Shape.Rect(w, h)` の分岐の本体は、書き手が `->` の後で改行したので次の行に残り、`case` の行より一段深くなる。`|>` で始まる二つの行は `bind total` の文の続きの行なので、文より一段深くなる。
+Before and after formatting, the token sequence and the presence of line breaks between tokens are identical. What changed are inter-token spaces, indentation, blank lines between declarations (inserted), the blank line before the first line of `main`'s body (removed), and spaces before the trailing comment. The body of the `Shape.Rect(w, h)` branch stays on the next line because the author placed a line break after `->`, indented one level deeper than its `case` line. The two lines starting with `|>` are continuation lines of the `bind total` statement and sit one level deeper than the statement.
 
-### 入力表現
+### Input representation
 
-【方針】フォーマッタは、ファイルを一つずつ字句解析と構文解析にかけ（[字句解析器と構文解析器](../02-impl/02-03-frontend.md)）、次の三つを入力にする。ファイルごとの構文解析と整形・整形後の検証は、検査の段と同じく 64 MiB のスタックを持つスレッドで行い、そのスレッドの panic は処理系の不具合として報告する（[パイプライン](../02-impl/02-01-pipeline.md)の「関数の呼び出しと処理系のスタック」）。
+[Provisional] The formatter lexes and parses each file individually ([Lexer and parser](../02-impl/02-03-frontend.md)), taking the following three inputs. Per-file parsing, formatting, and post-format verification run on a thread with a 64 MiB stack just like checking stages, reporting panics on that thread as internal errors ("Function calls and the language implementation stack" in [Pipeline](../02-impl/02-01-pipeline.md)).
 
-| 入力 | 使いみち |
+| Input | Purpose |
 |---|---|
-| 字句を切り出す工程が作る、字句と改行の印の列（それぞれ span を持つ） | 字句の並び、書き手の改行の位置、空の行の位置、複数行の文字列の字下げを知る。整形の結果の字句を書き出す元にする |
-| コメントの一覧（本文、種類、span） | コメントを元の行に書き戻す |
-| AST | 元の範囲引数群と各要素の位置、構文の開き・区切り・閉じの字句（前述の「字下げ」の表）、並びの要素の最初の字句、`(`・`[` が呼び出しや引数の並びを開くか、`-` が単項か二項かを知る |
+| Sequence of tokens and line-break markers produced by tokenization (each with a `span`) | Provides token sequence, author line-break positions, blank-line positions, and multiline string indentation; serves as the source for emitting formatted tokens |
+| Comment list (body, kind, `span`) | Writes comments back onto their original lines |
+| AST | Provides original scope-argument groups and element spans, construct opening/separator/closing tokens ("Indentation" table above), first tokens of sequence items, whether `(` or `[` opens a call or argument list, and whether `-` is unary or binary |
 
-改行による区切りの判定は、ブロックを開く語として `lambda`・`if`・`match`・`with`（分岐の並びを始めるものを除く）・`lazy`・`handle` だけを数える（[字句構造](../01-spec/01-01-lexical.md)の「改行による区切り」、[字句解析器と構文解析器](../02-impl/02-03-frontend.md)の「処理の流れ」）ので、関数の宣言や代数的データ型の宣言の中身の段は、字句の列だけでは決まらない。`case` が `match` の分岐か `handle` の節か、`if` がガードかも、構文解析の結果で決まる。そこで、フォーマッタは AST を辿って、字句の位置（span）ごとに、字下げと空白の規則に要る役割（開き・区切り・閉じの字句か、並びの要素の最初の字句か、呼び出しの括弧か、単項の `-` か）の表を作る。
+Because line-break separator judgment counts only `lambda`, `if`, `match`, `with` (excluding branch-list openers), `lazy`, and `handle` as block openers ("Line breaks as separators" in [Lexical structure](../01-spec/01-01-lexical.md), "Processing flow" in [Lexer and parser](../02-impl/02-03-frontend.md)), indentation inside function or algebraic data type declarations cannot be determined from the token stream alone. Whether `case` belongs to a `match` branch or a `handle` clause, and whether `if` is a guard, are also determined by parsing. Therefore, the formatter traverses the AST to build a table keyed by token `span` recording the roles required by indentation and spacing rules (opening/separator/closing token, first token of a sequence item, call bracket, unary `-`).
 
-整形の結果は、AST を出力し直して作らない。字句と改行の印の列を先頭から辿り、字句の字面をそのまま書き出し、字句の間に、前述の規則で決めた空白・字下げ・空の行と、コメントを置いて作る。書き手の改行の位置は AST に残らず、字句と改行の印の列の span に残るからである。複数行の文字列の字句は、字面を行ごとに書き出し、内容の行を前節の規則で動かす。
+Formatted output is not produced by pretty-printing the AST. Instead, the formatter walks the token and line-break marker stream from start to finish, emitting token lexemes verbatim and inserting the spaces, indentation, blank lines, and comments determined by the rules above, because author line-break positions are absent from the AST and remain on spans of the token/line-break stream. Multiline string tokens emit their lexeme line by line, shifting content lines per the previous section.
 
-### 整形後の検証
+### Post-format verification
 
-【方針】フォーマッタは、整形の結果をファイルに書く前に、整形の結果を字句解析して、次の二つが整形の前と一致することを確かめる。
+[Provisional] Before writing formatted output to a file, the formatter lexes the formatted output and verifies that the following two items match the pre-format source:
 
-- 字句の並び。改行による区切りの判定の後の列（NEWLINE を含む）で比べる。字句は、種類と、文字列の字句（文字列リテラルと、補間の開始・中間・終わり）では字句が持つ値（複数行の文字列では字下げを除いた後の文字列）、NEWLINE と入力の終わりでは種類だけを、ほかの字句では字面で比べる（改行の字面は CR LF から LF に変わるため）。入力の終わりの直前の NEWLINE は比べない（最後の改行を加える規則で、整形の前になかった NEWLINE が後に現れるため。この NEWLINE は文を区切らない）。
-- コメントの並び。コメントの種類と、行末の空白を除いた本文を、順に比べる。
+- Token sequence: compared on the stream after line-break separator judgment (including `NEWLINE`). Tokens are compared by kind plus: token value for string tokens (string literals and interpolation start/middle/end, using indentation-stripped values for multiline strings), kind alone for `NEWLINE` and end-of-input, and lexeme for all other tokens (since newline lexemes convert from CR LF to LF). A `NEWLINE` immediately preceding end-of-input is excluded from comparison (since the trailing-newline rule can introduce a final `NEWLINE` that does not separate statements).
+- Comment sequence: compared in order by comment kind and body with trailing spaces stripped.
 
-【方針】あわせて、整形の前後を構文解析し、字句の誤りと構文の誤りがないことを確かめる。ここで誤りとして扱うのは、後述の「構文の誤りがあるファイル」で整形を断る誤りと同じ範囲である。ドキュメントコメントと宣言の結び付きは、字句の並びではなく、行の隣り合いで決まる（[字句解析器と構文解析器](../02-impl/02-03-frontend.md)の「コメントとドキュメントコメント」）ので、字句とコメントの比較だけでは確かめられないからである。
+[Provisional] In addition, both pre-format and post-format sources are parsed to verify the absence of lexical and syntax errors, using the same error scope that rejects formatting in "Files with syntax errors" below. Because documentation comment attachment to declarations depends on line adjacency rather than token sequence alone ("Comments and documentation comments" in [Lexer and parser](../02-impl/02-03-frontend.md)), comparing tokens and comments alone cannot verify it.
 
-【決定】構文解析の結果から、入れ子を含む各ラムダの全体と本体の字句範囲、終端の種別、明示の終端の字句範囲または省略した本体の末尾を比較する。範囲は、改行の印・NEWLINE・入力の終わりを除いた字句の通し番号による半開区間とする。ラムダの開始字句の順と全体の範囲で、木の中の対応を取る。短い形の字句は、先頭から本体の末尾まで同じ物理行にあることも確かめる。理由: バイト位置と絶対の行番号は整形で変わるが、字句番号なら、本体に属する字句と終端の対応を整形の前後で比較できるためである。
+[Decision] From parse results, the formatter compares for every lambda (including nested ones) its overall and body token ranges, terminator kind, and explicit terminator token range or omitted-body end. Ranges are half-open intervals of sequential token numbers excluding line-break markers, `NEWLINE`, and end-of-input. Lambdas are matched across the tree by start-token order and overall range. For short lambdas, it also verifies that all tokens from start through body end lie on the same physical line. Rationale: Byte offsets and absolute line numbers change during formatting, whereas token numbers allow comparing body membership and terminator correspondence before and after formatting.
 
-【方針】一致しないか、構文の誤りがあれば、そのファイルを書き換えず、処理系の不具合として報告する。ほかのファイルの整形は続け、`fmt` は終了状態 3 で終える（[CLI](06-01-cli.md) の「`fmt` のコマンドライン（初回リリース版）」）。`--check` を指定したときも、同じ検証を行ってから、整形の結果を元のファイルと比べる。検証を通り、整形の結果が元のファイルとバイトの並びで同じであれば、ファイルを書き換えない。
+[Provisional] If verification fails to match or finds syntax errors, the file is left unmodified and an internal error is reported; formatting continues for remaining files and `fmt` exits with exit status 3 ("`fmt` command line (first release)" in [CLI](06-01-cli.md)). `--check` runs the same verification before comparing formatted output against the original file. If verification passes and formatted output is byte-identical to the original file, the file is not overwritten.
 
-この検証は、フォーマッタの実装の誤りで字句が変わったり、改行が文の区切りになったり、区切りでなくなったりすることを、ファイルを書き換える前に見つけるためのものである。ラムダの物理行と本体・終端の対応も確かめ、整形によって構文の範囲と型検査の結果が変わることを防ぐ。
+This verification catches formatter implementation bugs that alter tokens or turn line breaks into or out of statement separators before overwriting files. It also verifies physical-line and body/terminator correspondence of lambdas so formatting never changes syntactic extents or type-checking results.
 
-### 構文の誤りがあるファイル
+### Files with syntax errors
 
-`return` の値を次行から書き始めたソースも E0201 の対象になり、整形せず書き換えない。フォーマッタは行を結合して移行する機能を持たない。`return` と同じ物理行で値を書き始めた後の有効な継続行は、元の改行位置を保って整形する。
+Source starting a `return` value on the next line also triggers E0201 and is left unformatted and unmodified. The formatter has no feature for migrating code by joining lines. Valid continuation lines after a value starting on the same physical line as `return` are formatted preserving original line-break positions.
 
-【方針】字句の誤り（診断コードが `E01nn` のもの）か構文の誤り（`E02nn` のもの）があるファイルは、整形せず、書き換えない。診断を標準エラー出力に書き、ほかのファイルの整形を続ける。構文の誤りから回復した AST（誤りのノードを含むもの）は、字下げの役割を決めるのに使えないからである。診断コードの区分は[診断エンジン](../02-impl/02-10-diagnostics.md)の「診断コード」で定める。
+[Provisional] Files with lexical errors (diagnostic codes `E01nn`) or syntax errors (`E02nn`) are neither formatted nor overwritten; diagnostics are written to standard error and formatting continues for remaining files, because an AST recovered from syntax errors (containing error nodes) cannot determine indentation roles. Diagnostic code categories are specified in "Diagnostic codes" in [Diagnostics engine](../02-impl/02-10-diagnostics.md).
 
-【方針】構文解析器が報告するそのほかの誤り（属性の誤りの E0801・E0803・E0804、`resume` を書けない位置の E0509、先頭の部分の知らない欄や二度書きなどの E0901〜E0906 など）だけがあるファイルは、型検査の誤りがあるファイルと同じく整形し、`fmt` はそれらの診断を書かない。
+[Provisional] Files having only other errors reported by the parser (attribute errors E0801, E0803, E0804; invalid `resume` position E0509; unknown or duplicate header fields E0901–E0906, etc.) are formatted just like files with type-checking errors, and `fmt` does not print those diagnostics.
 
-### 標準ライブラリのソース
+### Standard library source
 
-【方針】処理系に同梱する標準ライブラリのソース（[標準ライブラリ](../03-interop/03-06-stdlib.md)の「標準ライブラリのソースの書き方」）も、本章の規則で整形した正規形で置く。標準ライブラリのソースは、本体のない `@builtin` の関数の宣言を含み、構文解析器に標準ライブラリのソースとして解析させる必要がある（[字句解析器と構文解析器](../02-impl/02-03-frontend.md)の「標準ライブラリのソースの構文」）。CLI の `fmt` は利用者のソースとして解析するので、標準ライブラリのソースは、処理系のテストの中で、フォーマッタの関数に標準ライブラリのソースであることを指定して確かめる（次節）。
+[Provisional] Standard library source bundled with the language implementation ("Writing standard library source" in [Standard library](../03-interop/03-06-stdlib.md)) is also stored in canonical form formatted by this chapter's rules. Because standard library source contains bodyless `@builtin` function declarations, it needs to be parsed as standard library source ("Standard library source syntax" in [Lexer and parser](../02-impl/02-03-frontend.md)). Since CLI `fmt` parses inputs as user source, standard library source is verified in compiler tests by invoking the formatter function flagged as standard library source (next section).
 
-### テスト
+### Testing
 
-【方針】フォーマッタは、次のテストで確かめる。テストの種類と置き方は[処理系のテスト戦略](../07-quality/07-03-compiler-testing.md)で定める。
+[Provisional] The formatter is verified by the following tests; test kinds and organization are specified in [Compiler testing strategy](../07-quality/07-03-compiler-testing.md):
 
-| 確かめること | テスト |
+| What is verified | Test |
 |---|---|
-| 整形の規則の個々の場合（空白の表、字下げの規則、コメント、空の行、行末と文字、複数行の文字列） | ゴールデンテストの `fmt` の方式。`.formatted` に期待する正規形を置き、実際の整形の結果を再び整形しても変わらないこと（冪等性）を確かめる |
-| 裸と明示 return、入れ子の処置、入力のパイプ、補間とコメントの保持 | `fmt` のゴールデンテスト。再解析を含む整形後の検証と冪等性も確かめる |
-| `--check` の終了状態と、変わるファイルの報告 | ゴールデンテストの `fmt-check` の方式 |
-| 整形の後に `check` の診断が変わらないこと、整形が冪等であること | `check` と `run` のすべてのゴールデンテストで、テストの実行器が自動で確かめる |
-| 任意の入力で処理系の不具合が起きないこと、冪等性、整形の前後の診断 | fuzzing |
-| 短いラムダの同一物理行、本体・終端の保持、コメント、終端前の空行の除去、冪等性 | 段ごとの単体テスト。整形の公開の関数から混在・入れ子を含む入力を整形し、期待する正規形と比較する |
-| 整形後の検証が、字句の並び・コメント・ラムダの境界の違いを見つけること | 段ごとの単体テスト。検証の関数に、字句を変えた結果、コメントを落とした結果、短い形を複数行にした結果と終端の対応を変えた結果を与える |
-| 同梱する標準ライブラリのソースが正規形であること | 段ごとの単体テスト。すべてのモジュールを、標準ライブラリのソースとして整形し、元と同じであることを確かめる |
+| Individual formatting rules (spacing table, indentation rules, comments, blank lines, line endings and characters, multiline strings) | `fmt` mode of golden tests: place expected canonical form in `.formatted` and verify that formatting the formatted output again leaves it unchanged (idempotence) |
+| Bare and explicit `return`, nested failure actions, input pipes, interpolation, and comment preservation | `fmt` golden tests, also verifying post-format verification including re-parsing and idempotence |
+| `--check` exit status and reporting of changed files | `fmt-check` mode of golden tests |
+| `check` diagnostics unchanged after formatting, and formatting idempotence | Automatically verified by the test runner across all `check` and `run` golden tests |
+| No internal errors on arbitrary input, idempotence, and diagnostics before/after formatting | Fuzzing |
+| Short-lambda same physical line, body/terminator preservation, comments, blank-line removal before terminators, and idempotence | Per-stage unit tests: format mixed/nested inputs via the public formatting function and compare against expected canonical form |
+| Post-format verification detects token-sequence, comment, and lambda-boundary differences | Per-stage unit tests: pass modified tokens, dropped comments, multi-line short forms, and altered terminators to the verification function |
+| Bundled standard library source is in canonical form | Per-stage unit tests: format every module as standard library source and verify that the result is identical to the original |

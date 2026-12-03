@@ -1,0 +1,14 @@
+import Benitoite.Unofficial.IO.Console
+record P
+  n: Integer
+  f: function(x: Integer, y: Integer{v | x < v}) -> Unit uses Console.Write
+end record
+function need(x: Integer{v | 0 < v}) -> Unit uses Console.Write
+  Console.writeLine("need got ${x}")
+end function
+function main() -> Unit uses Console.Write
+  bind p <- P(n: 0, f: lambda(x: Integer, y: Integer{v | x < v}) need(x: y - x) end lambda)
+  match p with
+    case P(n: k, f: h) -> h(x: 5, y: 3)
+  end match
+end function

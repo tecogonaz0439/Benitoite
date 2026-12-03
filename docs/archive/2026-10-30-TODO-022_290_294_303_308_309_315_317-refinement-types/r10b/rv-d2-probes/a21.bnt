@@ -1,0 +1,8 @@
+type F = function(x: Integer{v | 0 < v}) -> Unit
+record R
+  n: Integer
+  g: F
+end record
+function main() -> Unit
+  ()
+end function

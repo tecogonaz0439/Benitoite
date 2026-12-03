@@ -1,0 +1,155 @@
+{
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "binaries": {
+    "base": "1e8a70dbf37884afcfc014a5a24608dd32fc129748cdadd3ee32b7697292766a",
+    "current": "0fae2f0e33879278e0aac046c685d06349d7598124dce1a14b7fadd50a6a78d3"
+  },
+  "inputs": {
+    "functions-args-1000-0": {
+      "path": "target/bench/compare/inputs/functions-args-1000-0/shared-f4444ab0d83c3f9f/main.bnt",
+      "sha256": "958efba8d73b73ee8eef7caa8f93dda2c1f33282416345ebcea11a4a3654b060"
+    },
+    "interval-flow-256": {
+      "path": "target/bench/compare/inputs/interval-flow-256/shared-510c93f64387f81f/main.bnt",
+      "sha256": "96794840f36412a8905937464d1027372db7a7b7a49c73727de4054ed528d5ae"
+    },
+    "higher-0-300": {
+      "path": "target/bench/compare/inputs/higher-0-300/shared-42b85f8fd9c14cf4/main.bnt",
+      "sha256": "687cdb723237bb12672abb6379b7f3fb7b701ff9b26186c2c520d5885987e0d9"
+    },
+    "classes-300": {
+      "path": "target/bench/compare/inputs/classes-300/shared-f0984801a3f71e10/main.bnt",
+      "sha256": "34289c37c68bd1a610a60b5e7447ae92d621a672ba6ac0fc19b6ebceab92d355"
+    },
+    "interval-http-256": {
+      "path": "target/bench/compare/inputs/interval-http-256/shared-20b72703f9fffd54/main.bnt",
+      "sha256": "ca11bf64634998a99954d967de7ea655b22ea89bcc449a9f29ed4122e139f294"
+    },
+    "interval-range-256": {
+      "path": "target/bench/compare/inputs/interval-range-256/shared-a53ae0b3aef46ecf/main.bnt",
+      "sha256": "e3563b1d4a41ef4576e03be8a9ef507f7445a4eefc3417db50f8bf09448d2611"
+    }
+  },
+  "samples_ms": {
+    "functions-args-1000-0": {
+      "base": [
+        30.287375,
+        30.735,
+        30.10775,
+        29.825791,
+        29.844041,
+        30.116834,
+        30.090667
+      ],
+      "current": [
+        30.058333,
+        30.965917,
+        29.988292,
+        30.39025,
+        30.321833,
+        30.444542,
+        30.407917
+      ]
+    },
+    "interval-flow-256": {
+      "base": [
+        20.067917,
+        19.185,
+        19.043833,
+        18.594166,
+        18.873125,
+        19.004542,
+        18.823917
+      ],
+      "current": [
+        20.150667,
+        19.646209,
+        19.501208,
+        19.137834,
+        19.200542,
+        19.209583,
+        19.099
+      ]
+    },
+    "higher-0-300": {
+      "base": [
+        32.811833,
+        33.363458,
+        32.622542,
+        32.924375,
+        32.642833,
+        32.343125,
+        32.598208
+      ],
+      "current": [
+        32.63725,
+        32.262334,
+        32.587167,
+        34.495959,
+        32.530417,
+        32.210958,
+        32.594916
+      ]
+    },
+    "classes-300": {
+      "base": [
+        44.819291,
+        44.823333,
+        45.16575,
+        45.424375,
+        44.719292,
+        44.669417,
+        44.897959
+      ],
+      "current": [
+        44.920875,
+        43.825875,
+        44.553416,
+        45.257584,
+        44.821709,
+        44.622292,
+        44.96525
+      ]
+    },
+    "interval-http-256": {
+      "base": [
+        42.679917,
+        42.006458,
+        41.865042,
+        42.419083,
+        42.349959,
+        41.837875,
+        42.127083
+      ],
+      "current": [
+        41.838,
+        42.385708,
+        42.784417,
+        42.45575,
+        41.948667,
+        42.034667,
+        41.809208
+      ]
+    },
+    "interval-range-256": {
+      "base": [
+        46.990083,
+        47.099125,
+        47.121458,
+        47.281666,
+        46.822625,
+        47.111666,
+        47.177916
+      ],
+      "current": [
+        47.5045,
+        48.014375,
+        46.812916,
+        46.836917,
+        47.570125,
+        47.567792,
+        47.235375
+      ]
+    }
+  }
+}

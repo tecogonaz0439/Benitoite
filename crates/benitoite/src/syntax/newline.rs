@@ -1,8 +1,8 @@
-//! 改行の判定（設計書 01-01「改行による区切り」、02-03「処理の流れ」の工程 2）。
+//! 改行の判定（設計書 01-01「Line breaks as separators」、02-03「Processing flow」の工程 2）。
 //! 閉じ方の誤りでは一致する開きまで戻し、診断は構文解析器に委ねる。
 
 use super::lambda_bounds::Bounds;
-use super::token::{Token, TokenKind};
+use super::token::{Token, TokenKind, TokenValue};
 
 #[derive(Clone, Copy)]
 struct Opening {
@@ -11,9 +11,11 @@ struct Opening {
     /// 分岐の頭の括弧の深さ。内側の式の `if` とガードを区別する。
     guard: Option<usize>,
     short_line: Option<(u32, crate::base::BytePos)>,
+    /// 篩の `{`。閉じの `}` はこの印の開きだけを閉じる（02-03「Processing flow」の工程 2）。
+    refinement_brace: bool,
 }
 
-/// 改行の印ごとに、NEWLINE を置くか空白として捨てるかを決める（01-01「改行による区切り」）。
+/// 改行の印ごとに、NEWLINE を置くか空白として捨てるかを決める（01-01「Line breaks as separators」）。
 /// 入力は `lex` の字句の列。出力は `LineBreak` を含まない。連続する NEWLINE は一つにまとめる。
 pub fn resolve_newlines(tokens: Vec<Token>) -> Vec<Token> {
     use TokenKind as K;
@@ -31,7 +33,7 @@ pub fn resolve_newlines(tokens: Vec<Token>) -> Vec<Token> {
         let mut token = token.clone();
         let kind = token.kind;
         // 補間内の未対応の括弧・ブロックを外側へ漏らさない。
-        // 文字列全体は外側では一つの値になる（02-03「補間の入れ子」）。
+        // 文字列全体は外側では一つの値になる（02-03「Nested interpolation」）。
         if kind == K::StrStart {
             strings.push((
                 std::mem::take(&mut stack),
@@ -80,9 +82,9 @@ pub fn resolve_newlines(tokens: Vec<Token>) -> Vec<Token> {
             let next = input.peek().map(|t| t.kind);
             let in_parens = stack
                 .last()
-                .is_some_and(|o| matches!(o.kind, K::LParen | K::LBracket));
+                .is_some_and(|o| matches!(o.kind, K::LParen | K::LBracket) || o.refinement_brace);
             // return の値は同じ物理行で始める。括弧内と次行の演算子でも
-            // この区切りを消さない（設計書 01-01「改行による区切り」）。
+            // この区切りを消さない（設計書 01-01「Line breaks as separators」）。
             let keep = previous == Some(K::KwReturn)
                 || previous_ends_die && !in_parens
                 || previous.is_some()
@@ -116,12 +118,31 @@ pub fn resolve_newlines(tokens: Vec<Token>) -> Vec<Token> {
                     depth,
                     guard: None,
                     short_line: None,
+                    refinement_brace: false,
                 });
             } else if kind == K::RParen {
                 close(&mut stack, K::LParen, &mut depth);
                 die_message_depths.retain(|d| *d <= depth);
             } else if kind == K::RBracket {
                 close(&mut stack, K::LBracket, &mut depth);
+            } else if kind == K::BadSymbol && symbol_is(&token, "{") {
+                // 篩の `{` かを構文解析器の `refinement_ahead` に近い形で先に見る。
+                // 篩は型の直後にだけ書けるので、直前が型の終わりになりうる字句のときだけ
+                // 開きにする。直後が改行か `}` ならブロックの `{` として開きにしない。
+                // ここで決めるのは改行を読み飛ばす範囲だけで、篩としての受理は構文解析器が
+                // 決める（02-03「Type parsing」）。
+                if refinement_brace_ahead(output.last(), input.peek().copied()) {
+                    depth = depth.saturating_add(1);
+                    stack.push(Opening {
+                        kind,
+                        depth,
+                        guard: None,
+                        short_line: None,
+                        refinement_brace: true,
+                    });
+                }
+            } else if kind == K::BadSymbol && symbol_is(&token, "}") {
+                close_refinement_brace(&mut stack, &mut depth);
             } else if kind == K::KwCase {
                 if let Some(top) = stack
                     .last_mut()
@@ -141,6 +162,7 @@ pub fn resolve_newlines(tokens: Vec<Token>) -> Vec<Token> {
                         depth,
                         guard: None,
                         short_line: None,
+                        refinement_brace: false,
                     });
                 }
             } else if kind == K::KwWith {
@@ -154,6 +176,7 @@ pub fn resolve_newlines(tokens: Vec<Token>) -> Vec<Token> {
                         depth,
                         guard: None,
                         short_line: None,
+                        refinement_brace: false,
                     });
                 }
             } else if matches!(
@@ -168,6 +191,7 @@ pub fn resolve_newlines(tokens: Vec<Token>) -> Vec<Token> {
                         .get(&token)
                         .filter(|b| !b.explicit)
                         .map(|b| (b.line, b.boundary)),
+                    refinement_brace: false,
                 });
             }
         }
@@ -220,6 +244,37 @@ fn is_keyword(kind: TokenKind) -> bool {
             | K::KwUses
             | K::KwWith
     )
+}
+
+/// 篩の開き `{` を、構文解析器が篩として読む形のときだけ開きにする。篩は型の直後に
+/// だけ書けるので、直前が型を終えうる字句（名前の型・`]`・`)`）のときに限る。直後が
+/// 改行・ファイルの終わり・字句の誤り・`}` なら、型注釈の後のブロックである
+/// （types::refinement_ahead）。
+fn refinement_brace_ahead(previous: Option<&Token>, next: Option<&Token>) -> bool {
+    previous.is_some_and(|token| {
+        matches!(
+            token.kind,
+            TokenKind::UpperIdent | TokenKind::KwDie | TokenKind::RParen | TokenKind::RBracket
+        )
+    }) && next.is_some_and(|token| {
+        !matches!(
+            token.kind,
+            TokenKind::LineBreak | TokenKind::Eof | TokenKind::Error
+        ) && !symbol_is(token, "}")
+    })
+}
+
+fn symbol_is(token: &Token, symbol: &str) -> bool {
+    token.kind == TokenKind::BadSymbol
+        && matches!(&token.value, TokenValue::Symbol(s) if s == symbol)
+}
+
+/// 閉じの `}` は、最も内側の篩の開きだけを閉じる。篩でない `}` の扱いは変えない。
+fn close_refinement_brace(stack: &mut Vec<Opening>, depth: &mut usize) {
+    if let Some(index) = stack.iter().rposition(|o| o.refinement_brace) {
+        stack.truncate(index);
+        *depth = stack.last().map_or(0, |o| o.depth);
+    }
 }
 
 fn close(stack: &mut Vec<Opening>, kind: TokenKind, depth: &mut usize) {

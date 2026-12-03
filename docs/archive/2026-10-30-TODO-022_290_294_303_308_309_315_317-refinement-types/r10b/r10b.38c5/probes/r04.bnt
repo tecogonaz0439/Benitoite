@@ -1,0 +1,14 @@
+type Pos = Integer{v | 0 < v}
+function need(n: Pos) -> Unit
+  ()
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+function f() -> Unit uses State
+  bind r <- Reference.new(3)
+  need(n: Reference.get(r))
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,10 +1,10 @@
-//! 計算と値の移し方（設計書 02-07「コード生成」）。
+//! 計算と値の移し方（設計書 02-07「Code generation」）。
 
 use super::*;
 use crate::builtins::table::{ListPatternOp, list_pattern_builtin};
 
 impl<'p> Gen<'p> {
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     pub(super) fn comp(
         &mut self,
@@ -87,7 +87,7 @@ impl<'p> Gen<'p> {
         }
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn escape_(
         &mut self,
@@ -119,7 +119,7 @@ impl<'p> Gen<'p> {
         Ok(())
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn lazy_(
         &mut self,
@@ -151,7 +151,7 @@ impl<'p> Gen<'p> {
         Ok(())
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn resume_(
         &mut self,
@@ -177,7 +177,7 @@ impl<'p> Gen<'p> {
         Ok(())
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn return_(
         &mut self,
@@ -198,7 +198,7 @@ impl<'p> Gen<'p> {
             }
         }
     }
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn let_(
         &mut self,
@@ -209,7 +209,7 @@ impl<'p> Gen<'p> {
     ) -> CgResult<()> {
         // 各boundの前に索引の接尾範囲を参照し、割り当てと別名の順を保つ。
         // 解放は本体の後で逆順に行い、文の数に比例する再帰を避ける
-        // （設計書 02-07「コード生成」、02-01「関数の呼び出しと処理系のスタック」）。
+        // （設計書 02-07「Code generation」、02-01「Function calls and the language implementation stack」）。
         let mut current = c;
         let mut bindings = Vec::new();
         let mut builders = Vec::new();
@@ -261,7 +261,7 @@ impl<'p> Gen<'p> {
         }
         Ok(())
     }
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn app(
         &mut self,
@@ -283,7 +283,7 @@ impl<'p> Gen<'p> {
         let origin = c.origin;
         let mark = fg.next_reg;
         // 報告値も引数の生成中に使う。捕捉した値はここでレジスタへ読み直す。
-        // （設計書 02-07「内部の終了報告」）
+        // （設計書 02-07「Internal exit reporting」）
         let report_site = if let Some(report) = report {
             if !matches!(&func.kind, ValKind::Builtin { id, info, .. }
                 if Some(*id) == crate::builtins::lookup_builtin("Benitoite.IO.Process.exit")
@@ -348,9 +348,16 @@ impl<'p> Gen<'p> {
                 if usize::from(decl.arity) != args.len() || decl.capability != info.class {
                     return Err(internal("builtin call disagrees with declaration"));
                 }
-                let b = self.scoped_builtin(*id, info.op, ranges)?;
-                let base = fg.alloc_block(count(args.len())?);
+                let ranges = range_args(ranges)?;
+                let b = self.scoped_builtin(*id, info.op, &ranges)?;
+                let base = fg.alloc_block(count(args.len().saturating_add(hidden_count(&ranges)))?);
                 self.vals(fg, args, base, future)?;
+                self.hidden_ranges(
+                    fg,
+                    &func.kind,
+                    base.saturating_add(count(args.len())?),
+                    origin,
+                )?;
                 let dst = fg.result(target);
                 let pc = fg.emit(
                     Instr::abc(
@@ -370,6 +377,8 @@ impl<'p> Gen<'p> {
                     .ok_or_else(|| internal("missing exit report slot"))? = report_site;
                 fg.returned(target, dst, Some(origin))?;
             }
+        } else if let ValKind::RefineCheck { plan } = &func.kind {
+            self.refinement_call(fg, plan, dicts, args, (target, origin), future)?;
         } else if let ValKind::External { spec, .. } = &func.kind {
             if !dicts.is_empty() || args.len() != spec.params.len() {
                 return Err(internal("external call disagrees with declaration"));
@@ -383,19 +392,30 @@ impl<'p> Gen<'p> {
                 Some(origin),
             )?;
             fg.returned(target, dst, Some(origin))?;
-        } else if let ValKind::Op { op, .. } = &func.kind {
+        } else if let ValKind::Op { op, ranges, .. } = &func.kind {
             let index = self.operation(*op)?;
             let arity = self
                 .out
                 .op(index)
                 .ok_or_else(|| internal("unknown operation"))?
                 .arity;
-            if usize::from(arity) != dicts.len().saturating_add(args.len()) {
+            if usize::from(arity)
+                != dicts
+                    .len()
+                    .saturating_add(ranges.len())
+                    .saturating_add(args.len())
+            {
                 return Err(internal("wrong operation arity"));
             }
-            let base = fg.alloc_block(count(dicts.len().saturating_add(args.len()))?);
+            let base = fg.alloc_block(u32::from(arity));
             self.dicts(fg, dicts, base)?;
-            self.vals(fg, args, base.saturating_add(count(dicts.len())?), future)?;
+            self.range_values(fg, ranges, base.saturating_add(count(dicts.len())?), origin)?;
+            self.vals(
+                fg,
+                args,
+                base.saturating_add(count(dicts.len().saturating_add(ranges.len()))?),
+                future,
+            )?;
             let dst = fg.result(target);
             fg.emit(
                 Instr::abc(Opcode::Perform, r16(dst), r16(index.0), r16(base)),
@@ -403,18 +423,34 @@ impl<'p> Gen<'p> {
             )?;
             fg.returned(target, dst, Some(origin))?;
         } else {
-            let n = count(dicts.len().saturating_add(args.len()))?;
+            let ranges = if let ValKind::TopFn { ranges, .. } = &func.kind {
+                ranges.as_slice()
+            } else {
+                &[]
+            };
+            let n = count(
+                dicts
+                    .len()
+                    .saturating_add(ranges.len())
+                    .saturating_add(args.len()),
+            )?;
             let base = fg.alloc_block(n.saturating_add(1));
             let mut next = future.with_values(&fg.analysis, args)?;
             for d in dicts {
                 next.add(&fg.analysis, Node::Dict(d))?;
             }
-            self.val(fg, func, base, &next)?;
+            if let ValKind::TopFn { def, .. } = &func.kind {
+                self.top_function(fg, *def, ranges.len(), base, origin)?;
+            } else {
+                self.val(fg, func, base, &next)?;
+            }
             self.dicts(fg, dicts, base.saturating_add(1))?;
+            let range_base = base.saturating_add(1).saturating_add(count(dicts.len())?);
+            self.range_values(fg, ranges, range_base, origin)?;
             self.vals(
                 fg,
                 args,
-                base.saturating_add(1).saturating_add(count(dicts.len())?),
+                range_base.saturating_add(count(ranges.len())?),
                 future,
             )?;
             let instr = match target {
@@ -426,7 +462,7 @@ impl<'p> Gen<'p> {
         fg.release(mark);
         Ok(())
     }
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn method(
         &mut self,
@@ -439,14 +475,25 @@ impl<'p> Gen<'p> {
         let mark = fg.next_reg;
         let class = self.trait_(m.dict.class)?;
         let base = fg.alloc_block(count(
-            m.dicts.len().saturating_add(m.args.len()).saturating_add(1),
+            m.dicts
+                .len()
+                .saturating_add(m.ranges.len())
+                .saturating_add(m.args.len())
+                .saturating_add(1),
         )?);
         self.dict(fg, &m.dict, base)?;
         self.dicts(fg, &m.dicts, base.saturating_add(1))?;
+        self.range_values(
+            fg,
+            &m.ranges,
+            base.saturating_add(1).saturating_add(count(m.dicts.len())?),
+            origin,
+        )?;
         self.vals(
             fg,
             &m.args,
-            base.saturating_add(1).saturating_add(count(m.dicts.len())?),
+            base.saturating_add(1)
+                .saturating_add(count(m.dicts.len().saturating_add(m.ranges.len()))?),
             future,
         )?;
         let instr = match target {
@@ -516,7 +563,7 @@ impl<'p> Gen<'p> {
         }
         Ok(())
     }
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn if_(
         &mut self,
@@ -549,7 +596,7 @@ impl<'p> Gen<'p> {
         merge_reuse(&mut fg.reuse, &after);
         fg.end(end)
     }
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn use_(
         &mut self,
@@ -698,6 +745,8 @@ fn equality(ty: &Ty, negate: bool) -> CgResult<Plan> {
         | Ty::App(_, _)
         | Ty::Rigid { .. } => Opcode::EqV,
         Ty::Fn(_) => return Err(internal("equality on a function type")),
+        // 義務の残る定義は受理しないので、コード生成に篩型は届かない。
+        Ty::Refined(_) => return Err(internal("equality on a refinement type")),
     };
     Ok(Plan::Binary {
         op,
@@ -707,7 +756,7 @@ fn equality(ty: &Ty, negate: bool) -> CgResult<Plan> {
 }
 
 impl<'p> Gen<'p> {
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn case_ctor(
         &mut self,
@@ -850,7 +899,7 @@ impl<'p> Gen<'p> {
         fg.release(mark);
         Ok(jumps)
     }
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn case_const(
         &mut self,
@@ -873,6 +922,23 @@ impl<'p> Gen<'p> {
             scrutinee,
             &future.with(fg.analysis.range(Node::Comp(c))?),
         )?;
+        // 腕も既定の枝も無い定数の `case` は、篩で網羅と判定した `match` の
+        // 行の無い枝である。値が届いたら、構成子の分岐と同じく処理系の不具合
+        // として止める（設計書 02-06「Lowering to decision trees」）。空の分岐表の `Switch` は、
+        // どの値でも当たる枝が無いので `Stop::Internal` になる。
+        if arms.is_empty() && default.is_none() {
+            let table = fg.switch_tables.len();
+            fg.switch_tables.push(SwitchTable {
+                targets: Vec::new(),
+                default: None,
+            });
+            fg.emit(
+                Instr::abx(Opcode::Switch, r16(s), count(table)?),
+                Some(c.origin),
+            )?;
+            fg.release(mark);
+            return Ok(());
+        }
         let before = Box::new(fg.reuse.clone());
         let mut after = before.clone();
         let mut ends = Vec::new();
@@ -898,9 +964,6 @@ impl<'p> Gen<'p> {
             self.comp(fg, body, target, future)?;
             merge_reuse(&mut after, &fg.reuse);
         }
-        if arms.is_empty() && default.is_none() {
-            return Err(internal("empty constant case"));
-        }
         fg.reuse = *after;
         for j in ends {
             fg.patch_here(j)?;
@@ -908,7 +971,7 @@ impl<'p> Gen<'p> {
         fg.release(mark);
         Ok(())
     }
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn case_length(
         &mut self,
@@ -956,7 +1019,7 @@ impl<'p> Gen<'p> {
             fg.release(mark);
             return Ok(());
         }
-        // 大きい長さを先に分け、残る小さい長さを昇順で調べる（設計書 02-06「判定の木への変換」）。
+        // 大きい長さを先に分け、残る小さい長さを昇順で調べる（設計書 02-06「Lowering to decision trees」）。
         let temp_mark = fg.next_reg;
         let t = fg.alloc();
         let k = self.constant(ConstDesc::Int(i64::from(*at_least)))?;
@@ -1037,7 +1100,7 @@ impl<'p> Gen<'p> {
         fg.release(mark);
         Ok(())
     }
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn join(
         &mut self,
@@ -1089,7 +1152,7 @@ impl<'p> Gen<'p> {
         for (param, reg) in params.iter().zip(regs) {
             fg.bind(Key::Var(param.id), Loc::Reg(reg))?;
         }
-        // 合流へ跳んだ道筋だけで使用と捕捉を合わせる。合流を通らない道筋の使用で候補を失わない（02-07「その場での再利用」）。
+        // 合流へ跳んだ道筋だけで使用と捕捉を合わせる。合流を通らない道筋の使用で候補を失わない（02-07「In-place reuse」）。
         let mut saved = std::mem::replace(&mut fg.reuse, incoming);
         self.comp(fg, handler, target, future)?;
         merge_reuse(&mut saved, &fg.reuse);
@@ -1119,7 +1182,7 @@ impl<'p> Gen<'p> {
         if params.len() != args.len() {
             return Err(internal("jump arity mismatch"));
         }
-        // 合流の引数が元の値を上書きしないよう、全引数を読んでから移す（02-07「分岐と合流の並べ方」）。
+        // 合流の引数が元の値を上書きしないよう、全引数を読んでから移す（02-07「Laying out branches and joins」）。
         let mark = fg.next_reg;
         let base = fg.alloc_block(count(args.len())?);
         self.vals(fg, args, base, future)?;
@@ -1200,7 +1263,7 @@ impl<'p> Gen<'p> {
         future: &Reads<'_>,
     ) -> CgResult<()> {
         // 残る引数は連続する使用位置の範囲として引く。集合の作成・複製は行わない
-        // （設計書 02-07「関数の値と捕捉」）。
+        // （設計書 02-07「Function values and captures」）。
         for (i, v) in values.iter().enumerate() {
             let rest = values
                 .get(i.saturating_add(1)..)
@@ -1210,7 +1273,7 @@ impl<'p> Gen<'p> {
         }
         Ok(())
     }
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn val(
         &mut self,
@@ -1229,31 +1292,13 @@ impl<'p> Gen<'p> {
                 let k = self.const_ref(*binding)?;
                 fg.load(dst, k, Some(v.origin))
             }
-            ValKind::TopFn { def, .. } => {
-                let index = self
-                    .def_protos
-                    .get(def)
-                    .copied()
-                    .ok_or_else(|| internal("unknown top-level function"))?;
-                let k = self.constant(ConstDesc::Func(index))?;
-                fg.load(dst, k, Some(v.origin))
+            ValKind::TopFn { def, ranges, .. } => {
+                self.top_function_value(fg, *def, ranges, dst, v.origin)
             }
+            ValKind::RefineCheck { .. } => Err(internal("refinement check used as a value")),
             ValKind::External { .. } => Err(internal("external function used as a value")),
-            ValKind::Builtin {
-                id,
-                targs,
-                info,
-                ranges,
-            } => {
-                let index = self.builtin_value(*id, targs, *info, ranges, fg.def)?;
-                let k = self.constant(ConstDesc::Func(index))?;
-                fg.load(dst, k, Some(v.origin))
-            }
-            ValKind::Op { op, .. } => {
-                let index = self.op_value(*op, fg.def)?;
-                let k = self.constant(ConstDesc::Func(index))?;
-                fg.load(dst, k, Some(v.origin))
-            }
+            ValKind::Builtin { .. } => self.builtin_into(fg, v, dst),
+            ValKind::Op { op, ranges, .. } => self.op_into(fg, *op, ranges, dst, v.origin),
             ValKind::Lambda(l) => {
                 let mark = fg.next_reg;
                 let params: Vec<Key> = l.params.iter().map(|p| Key::Var(p.id)).collect();
@@ -1290,7 +1335,7 @@ impl<'p> Gen<'p> {
             }
         }
     }
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn ctor_val(
         &mut self,
@@ -1441,6 +1486,12 @@ impl<'p> Gen<'p> {
         let mut inner = Box::new(self.fn_gen(fg.def, boundary));
         inner.analysis = std::rc::Rc::clone(&analysis);
         inner.method_body = false;
+        inner.range_params = r16(count(
+            params
+                .iter()
+                .filter(|key| matches!(key, Key::ClauseRange(..)))
+                .count(),
+        )?);
         for key in params {
             let r = inner.alloc();
             inner.bind(*key, Loc::Reg(r))?;
@@ -1518,7 +1569,7 @@ impl<'p> Gen<'p> {
         }
         Ok(())
     }
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn handle(
         &mut self,
@@ -1552,13 +1603,10 @@ impl<'p> Gen<'p> {
                 .op(op)
                 .ok_or_else(|| internal("missing operation"))?;
             let name = format!("{}{}>", text::CASE_PREFIX, info.name);
-            let params: Vec<Key> = cl
-                .dict_params
-                .iter()
-                .map(|p| Key::Var(p.var))
-                .chain(cl.params.iter().map(|p| Key::Var(p.id)))
-                .chain(std::iter::once(Key::Var(cl.cont.id)))
-                .collect();
+            let params = analysis::clause_params(cl);
+            if usize::from(info.arity).saturating_add(1) != params.len() {
+                return Err(internal("clause parameter count mismatch"));
+            }
             let index = self.body_proto(
                 fg,
                 &cl.body,
@@ -1591,12 +1639,246 @@ impl<'p> Gen<'p> {
         fg.release(mark);
         Ok(())
     }
+    #[inline(never)]
+    fn range_values(
+        &mut self,
+        fg: &mut FnGen<'p>,
+        ranges: &[crate::types::builtin::RangeIndex],
+        base: u32,
+        origin: Span,
+    ) -> CgResult<()> {
+        for (i, range) in ranges.iter().enumerate() {
+            let dst = base.saturating_add(count(i)?);
+            if let Some(closed) = range.range() {
+                let index = if let Some(i) = self.out.ranges.iter().position(|r| r == closed) {
+                    count(i)?
+                } else {
+                    let i = count(self.out.ranges.len())?;
+                    self.out.ranges.push(closed.clone());
+                    i
+                };
+                let k = self.constant(ConstDesc::Int(i64::from(index)))?;
+                fg.load(dst, k, Some(origin))?;
+            } else if let Some(key) = Key::range(range) {
+                self.key_into(fg, key, dst, origin)?;
+            } else {
+                return Err(internal("clause range is not supported by this version"));
+            }
+        }
+        Ok(())
+    }
+
+    #[inline(never)]
+    fn refinement_call(
+        &mut self,
+        fg: &mut FnGen<'p>,
+        plan: &Arc<crate::types::check_plan::RefineCheckPlan>,
+        dicts: &[DictVal],
+        args: &'p [LowVal],
+        (target, origin): (Target, Span),
+        future: &Reads<'_>,
+    ) -> CgResult<()> {
+        if !dicts.is_empty() || args.len() != plan.env.len().saturating_add(1) {
+            return Err(internal("refinement check call disagrees with plan"));
+        }
+        let index = self.refinement_builtin(plan)?;
+        let base = fg.alloc_block(count(args.len())?);
+        self.vals(fg, args, base, future)?;
+        let dst = fg.result(target);
+        fg.emit(
+            Instr::abc(Opcode::Prim, r16(dst), r16(index.0), r16(base)),
+            Some(origin),
+        )?;
+        fg.returned(target, dst, Some(origin))
+    }
+
+    #[inline(never)]
+    fn hidden_ranges(
+        &mut self,
+        fg: &mut FnGen<'p>,
+        kind: &ValKind<LComp>,
+        base: u32,
+        origin: Span,
+    ) -> CgResult<()> {
+        let ValKind::Builtin { ranges, .. } = kind else {
+            return Err(internal("expected builtin range arguments"));
+        };
+        let mut offset = 0;
+        for range in ranges {
+            if range.range().is_none() {
+                self.range_values(
+                    fg,
+                    std::slice::from_ref(range),
+                    base.saturating_add(offset),
+                    origin,
+                )?;
+                offset = offset.saturating_add(1);
+            }
+        }
+        Ok(())
+    }
+
+    fn top_function(
+        &mut self,
+        fg: &mut FnGen<'p>,
+        binding: BindingId,
+        ranges: usize,
+        dst: u32,
+        origin: Span,
+    ) -> CgResult<()> {
+        if self.range_count(binding)? != count(ranges)? {
+            return Err(internal("function range arity mismatch"));
+        }
+        let index = self
+            .def_protos
+            .get(&binding)
+            .copied()
+            .ok_or_else(|| internal("unknown top-level function"))?;
+        let k = self.constant(ConstDesc::Func(index))?;
+        fg.load(dst, k, Some(origin))
+    }
+
+    #[inline(never)]
+    fn top_function_value(
+        &mut self,
+        fg: &mut FnGen<'p>,
+        binding: BindingId,
+        ranges: &[crate::types::builtin::RangeIndex],
+        dst: u32,
+        origin: Span,
+    ) -> CgResult<()> {
+        if ranges.is_empty() {
+            return self.top_function(fg, binding, 0, dst, origin);
+        }
+        let def = self
+            .input
+            .defs
+            .iter()
+            .find(|d| d.binding == binding)
+            .ok_or_else(|| internal("unknown function declaration"))?;
+        let dicts = count(def.dict_params.len())?;
+        let args = count(def.params.len())?;
+        let nr = count(ranges.len())?;
+        let mark = fg.next_reg;
+        let captures = fg.alloc_block(nr);
+        self.range_values(fg, ranges, captures, origin)?;
+        let mut inner = self.fn_gen(fg.def, true);
+        inner.alloc_block(dicts.saturating_add(args));
+        let base = inner.alloc_block(
+            dicts
+                .saturating_add(nr)
+                .saturating_add(args)
+                .saturating_add(1),
+        );
+        self.top_function(&mut inner, binding, ranges.len(), base, origin)?;
+        for i in 0..dicts {
+            inner.emit(
+                Instr::abc(
+                    Opcode::Move,
+                    r16(base.saturating_add(1).saturating_add(i)),
+                    r16(i),
+                    0,
+                ),
+                None,
+            )?;
+        }
+        for i in 0..nr {
+            inner
+                .captures
+                .push(CaptureSource::Reg(r16(captures.saturating_add(i))));
+            inner.emit(
+                Instr::abc(
+                    Opcode::GetCap,
+                    r16(base
+                        .saturating_add(1)
+                        .saturating_add(dicts)
+                        .saturating_add(i)),
+                    r16(i),
+                    0,
+                ),
+                None,
+            )?;
+        }
+        for i in 0..args {
+            inner.emit(
+                Instr::abc(
+                    Opcode::Move,
+                    r16(base
+                        .saturating_add(1)
+                        .saturating_add(dicts)
+                        .saturating_add(nr)
+                        .saturating_add(i)),
+                    r16(dicts.saturating_add(i)),
+                    0,
+                ),
+                None,
+            )?;
+        }
+        inner.emit(
+            Instr::abc(
+                Opcode::TailCall,
+                0,
+                r16(base),
+                r16(dicts.saturating_add(nr).saturating_add(args)),
+            ),
+            None,
+        )?;
+        let proto = self.finish(
+            inner,
+            def.name.clone(),
+            ProtoOrigin::BuiltinValue,
+            None,
+            dicts.saturating_add(args),
+        )?;
+        let index = self.reserve_proto()?;
+        self.set_proto(index, proto)?;
+        fg.emit(Instr::abx(Opcode::Closure, r16(dst), index.0), Some(origin))?;
+        fg.release(mark);
+        Ok(())
+    }
+
+    #[inline(never)]
+    fn builtin_into(&mut self, fg: &mut FnGen<'p>, v: &LowVal, dst: u32) -> CgResult<()> {
+        let ValKind::Builtin {
+            id,
+            targs,
+            info,
+            ranges,
+        } = &v.kind
+        else {
+            return Err(internal("expected builtin value"));
+        };
+        let mut captures = Vec::new();
+        for range in ranges {
+            if let Some(key) = Key::range(range) {
+                captures.push(match fg.lookup(key)? {
+                    Loc::Reg(r) => CaptureSource::Reg(r16(r)),
+                    Loc::Cap(i) => CaptureSource::Capture(r16(i)),
+                });
+            }
+        }
+        let ranges = range_args(ranges)?;
+        let captured = !captures.is_empty();
+        let index = self.builtin_value(*id, targs, *info, &ranges, captures, fg.def)?;
+        if captured {
+            fg.emit(
+                Instr::abx(Opcode::Closure, r16(dst), index.0),
+                Some(v.origin),
+            )?;
+            Ok(())
+        } else {
+            let k = self.constant(ConstDesc::Func(index))?;
+            fg.load(dst, k, Some(v.origin))
+        }
+    }
+
     fn builtin_value(
         &mut self,
         id: BuiltinId,
         types: &TypeArgs,
         info: BuiltinInfo,
-        ranges: &[crate::types::scope::Range],
+        ranges: &[RangeArg],
+        captures: Vec<CaptureSource>,
         def: &'p LowerDef,
     ) -> CgResult<ProtoIdx> {
         let key = (
@@ -1606,16 +1888,25 @@ impl<'p> Gen<'p> {
             } else {
                 vec![]
             },
-            ranges.to_vec(),
+            range_key(ranges),
         );
-        if let Some(index) = self.builtin_protos.get(&key) {
+        if captures.is_empty()
+            && let Some(index) = self.builtin_protos.get(&key)
+        {
             return Ok(*index);
         }
         let decl = crate::builtins::builtin_decl(id).ok_or_else(|| internal("unknown builtin"))?;
         let index = self.reserve_proto()?;
         let mut fg = self.fn_gen(def, true);
         let n = u32::from(decl.arity);
-        fg.alloc_block(n.max(1));
+        fg.alloc_block(n.saturating_add(count(captures.len())?).max(1));
+        fg.captures = captures;
+        for i in 0..count(fg.captures.len())? {
+            fg.emit(
+                Instr::abc(Opcode::GetCap, r16(n.saturating_add(i)), r16(i), 0),
+                None,
+            )?;
+        }
         if let Some(intrinsic) = info.intrinsic {
             let args: Vec<u32> = (0..n).collect();
             self.emit_plan(&mut fg, plan(intrinsic, types)?, &args, 0, None)?;
@@ -1644,9 +1935,98 @@ impl<'p> Gen<'p> {
             n,
         )?;
         self.set_proto(index, proto)?;
-        self.builtin_protos.insert(key, index);
+        if hidden_count(ranges) == 0 {
+            self.builtin_protos.insert(key, index);
+        }
         Ok(index)
     }
+    #[inline(never)]
+    fn op_into(
+        &mut self,
+        fg: &mut FnGen<'p>,
+        binding: BindingId,
+        ranges: &[crate::types::builtin::RangeIndex],
+        dst: u32,
+        origin: Span,
+    ) -> CgResult<()> {
+        if self.range_count(binding)? != count(ranges.len())? {
+            return Err(internal("operation range arity mismatch"));
+        }
+        if ranges.is_empty() {
+            let index = self.op_value(binding, fg.def)?;
+            let k = self.constant(ConstDesc::Func(index))?;
+            return fg.load(dst, k, Some(origin));
+        }
+        let op = self.operation(binding)?;
+        let info = self
+            .out
+            .op(op)
+            .ok_or_else(|| internal("missing operation"))?;
+        let name = info.name.clone();
+        let total = u32::from(info.arity);
+        let nr = count(ranges.len())?;
+        let n = total
+            .checked_sub(nr)
+            .ok_or_else(|| internal("operation range arity mismatch"))?;
+        let args = self
+            .input
+            .ops
+            .iter()
+            .find(|op| op.binding == binding)
+            .ok_or_else(|| internal("missing operation declaration"))?
+            .param_names
+            .len();
+        let dicts = n
+            .checked_sub(count(args)?)
+            .ok_or_else(|| internal("operation dictionary arity mismatch"))?;
+        let mark = fg.next_reg;
+        let captures = fg.alloc_block(nr);
+        self.range_values(fg, ranges, captures, origin)?;
+        let mut inner = self.fn_gen(fg.def, true);
+        inner.alloc_block(n);
+        let base = inner.alloc_block(total.max(1));
+        // 操作を値にすると参照時の具体化が固定されるため、呼び出しごとの引数とは別に捕える（設計書 02-07「Function values and captures」）。
+        for i in 0..dicts {
+            inner.emit(
+                Instr::abc(Opcode::Move, r16(base.saturating_add(i)), r16(i), 0),
+                None,
+            )?;
+        }
+        for i in 0..nr {
+            inner
+                .captures
+                .push(CaptureSource::Reg(r16(captures.saturating_add(i))));
+            inner.emit(
+                Instr::abc(
+                    Opcode::GetCap,
+                    r16(base.saturating_add(dicts).saturating_add(i)),
+                    r16(i),
+                    0,
+                ),
+                None,
+            )?;
+        }
+        for i in dicts..n {
+            inner.emit(
+                Instr::abc(
+                    Opcode::Move,
+                    r16(base.saturating_add(nr).saturating_add(i)),
+                    r16(i),
+                    0,
+                ),
+                None,
+            )?;
+        }
+        inner.emit(Instr::abc(Opcode::Perform, 0, r16(op.0), r16(base)), None)?;
+        inner.emit(Instr::abc(Opcode::Return, 0, 0, 0), None)?;
+        let proto = self.finish(inner, name, ProtoOrigin::BuiltinValue, None, n)?;
+        let index = self.reserve_proto()?;
+        self.set_proto(index, proto)?;
+        fg.emit(Instr::abx(Opcode::Closure, r16(dst), index.0), Some(origin))?;
+        fg.release(mark);
+        Ok(())
+    }
+
     fn op_value(&mut self, binding: BindingId, def: &'p LowerDef) -> CgResult<ProtoIdx> {
         if let Some(index) = self.op_protos.get(&binding) {
             return Ok(*index);
@@ -1700,4 +2080,41 @@ mod text {
     pub const LAZY: &str = "<lazy>";
     pub const HANDLE: &str = "<handle>";
     pub const CASE_PREFIX: &str = "<case ";
+}
+
+fn range_args(ranges: &[crate::types::builtin::RangeIndex]) -> CgResult<Vec<RangeArg>> {
+    let mut hidden = 0_u16;
+    ranges
+        .iter()
+        .map(|range| {
+            if let Some(closed) = range.range() {
+                Ok(RangeArg::Closed(closed.clone()))
+            } else if Key::range(range).is_some() {
+                let i = hidden;
+                hidden = hidden
+                    .checked_add(1)
+                    .ok_or_else(|| internal("too many hidden range values"))?;
+                Ok(RangeArg::Hidden(i))
+            } else {
+                Err(internal("clause range is not supported by this version"))
+            }
+        })
+        .collect()
+}
+
+fn hidden_count(ranges: &[RangeArg]) -> usize {
+    ranges
+        .iter()
+        .filter(|r| matches!(r, RangeArg::Hidden(_)))
+        .count()
+}
+
+pub(super) fn range_key(ranges: &[RangeArg]) -> Vec<Option<crate::types::scope::expr::RangeExpr>> {
+    ranges
+        .iter()
+        .map(|r| match r {
+            RangeArg::Closed(r) => Some(r.clone()),
+            RangeArg::Hidden(_) => None,
+        })
+        .collect()
 }

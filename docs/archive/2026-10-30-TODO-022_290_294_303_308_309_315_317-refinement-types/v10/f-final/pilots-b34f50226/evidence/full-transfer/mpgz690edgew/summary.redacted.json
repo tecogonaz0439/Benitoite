@@ -1,0 +1,106 @@
+{
+  "node": "mpgz690edgew",
+  "received": 4,
+  "all_full_bytes_readback_confirmed": true,
+  "binding_sha256": "3210ea9c30f331dedcf55b0850d5c418a361bece1f24f29ab0f8f81f1c5d0638",
+  "worker_sha256": "e4946094b07a4ce16de725e6e4d39e2b304804e33d5ef16c25e88f58b595c676",
+  "worker_started": false,
+  "records": [
+    {
+      "node": "mpgz690edgew",
+      "role": "m1macmini/wrapper",
+      "remote_run_relative": "farm-pilots/m1macmini.json",
+      "source": "c3-full-ops/approval/receipts/m1macmini/wrapper.json",
+      "bytes": 2435,
+      "sha256": "923fc567cb0570cefe81b008ce8abc0ec9ad41bdac05bc9b66f7cf16d3e812b8",
+      "command": [
+        "/Library/Developer/CommandLineTools/usr/bin/python3",
+        "-B",
+        "<operator-evidence>/c3-full-ops/exchange-formal-record.py",
+        "send",
+        "mpgz690edgew",
+        "farm-pilots/m1macmini.json",
+        "<operator-evidence>/c3-full-ops/approval/receipts/m1macmini/wrapper.json",
+        "923fc567cb0570cefe81b008ce8abc0ec9ad41bdac05bc9b66f7cf16d3e812b8"
+      ],
+      "start_local_utc": "2026-12-02T11:10:31.169404+00:00",
+      "end_local_utc": "2026-12-02T11:10:31.429021+00:00",
+      "exit": 0,
+      "stdout": "mpgz690edgew farm-pilots/m1macmini.json 2435 923fc567cb0570cefe81b008ce8abc0ec9ad41bdac05bc9b66f7cf16d3e812b8\n",
+      "stderr": "Host key fingerprint is: SHA256:SavVrmpOWjge1eBleK2XsVyLSsX5xPfaKar2EvlxvL8\n+--[ED25519 256]--+\n|                 |\n|       . o o     |\n|      o = * + .  |\n|     . B B O o . |\n|      o S O +   .|\n|     o + * . o o.|\n|    + + . + o.o..|\n|   . *.  + ....  |\n|    ooo.o.+o  .E.|\n+----[SHA256]-----+\r\n",
+      "full_byte_readback_confirmed": true
+    },
+    {
+      "node": "mpgz690edgew",
+      "role": "intelmacmini/wrapper",
+      "remote_run_relative": "farm-pilots/intelmacmini.json",
+      "source": "c3-full-ops/approval/receipts/intelmacmini/wrapper.json",
+      "bytes": 2455,
+      "sha256": "bc84f1c86a646f878fc64b6b60768ff27a06b76660dd0dd6509ce948371a8fa2",
+      "command": [
+        "/Library/Developer/CommandLineTools/usr/bin/python3",
+        "-B",
+        "<operator-evidence>/c3-full-ops/exchange-formal-record.py",
+        "send",
+        "mpgz690edgew",
+        "farm-pilots/intelmacmini.json",
+        "<operator-evidence>/c3-full-ops/approval/receipts/intelmacmini/wrapper.json",
+        "bc84f1c86a646f878fc64b6b60768ff27a06b76660dd0dd6509ce948371a8fa2"
+      ],
+      "start_local_utc": "2026-12-02T11:10:31.430898+00:00",
+      "end_local_utc": "2026-12-02T11:10:31.708510+00:00",
+      "exit": 0,
+      "stdout": "mpgz690edgew farm-pilots/intelmacmini.json 2455 bc84f1c86a646f878fc64b6b60768ff27a06b76660dd0dd6509ce948371a8fa2\n",
+      "stderr": "Host key fingerprint is: SHA256:SavVrmpOWjge1eBleK2XsVyLSsX5xPfaKar2EvlxvL8\n+--[ED25519 256]--+\n|                 |\n|       . o o     |\n|      o = * + .  |\n|     . B B O o . |\n|      o S O +   .|\n|     o + * . o o.|\n|    + + . + o.o..|\n|   . *.  + ....  |\n|    ooo.o.+o  .E.|\n+----[SHA256]-----+\r\n",
+      "full_byte_readback_confirmed": true
+    },
+    {
+      "node": "mpgz690edgew",
+      "role": "mpgz690edgew/wrapper",
+      "remote_run_relative": "farm-pilots/mpgz690edgew.json",
+      "source": "c3-full-ops/approval/receipts/mpgz690edgew/wrapper.json",
+      "bytes": 2547,
+      "sha256": "9f98fa5b357ae720e9e2c8f4456b7bd4159c498c03b3a527fba4f9e9cde5264f",
+      "command": [
+        "/Library/Developer/CommandLineTools/usr/bin/python3",
+        "-B",
+        "<operator-evidence>/c3-full-ops/exchange-formal-record.py",
+        "send",
+        "mpgz690edgew",
+        "farm-pilots/mpgz690edgew.json",
+        "<operator-evidence>/c3-full-ops/approval/receipts/mpgz690edgew/wrapper.json",
+        "9f98fa5b357ae720e9e2c8f4456b7bd4159c498c03b3a527fba4f9e9cde5264f"
+      ],
+      "start_local_utc": "2026-12-02T11:10:31.710469+00:00",
+      "end_local_utc": "2026-12-02T11:10:31.982231+00:00",
+      "exit": 0,
+      "stdout": "mpgz690edgew farm-pilots/mpgz690edgew.json 2547 9f98fa5b357ae720e9e2c8f4456b7bd4159c498c03b3a527fba4f9e9cde5264f\n",
+      "stderr": "Host key fingerprint is: SHA256:SavVrmpOWjge1eBleK2XsVyLSsX5xPfaKar2EvlxvL8\n+--[ED25519 256]--+\n|                 |\n|       . o o     |\n|      o = * + .  |\n|     . B B O o . |\n|      o S O +   .|\n|     o + * . o o.|\n|    + + . + o.o..|\n|   . *.  + ....  |\n|    ooo.o.+o  .E.|\n+----[SHA256]-----+\r\n",
+      "full_byte_readback_confirmed": true
+    },
+    {
+      "node": "mpgz690edgew",
+      "role": "worker",
+      "remote_run_relative": "worker-decision.json",
+      "source": "c3-full-ops/approval/receipts/worker-decision.json",
+      "bytes": 3124,
+      "sha256": "e4946094b07a4ce16de725e6e4d39e2b304804e33d5ef16c25e88f58b595c676",
+      "command": [
+        "/Library/Developer/CommandLineTools/usr/bin/python3",
+        "-B",
+        "<operator-evidence>/c3-full-ops/exchange-formal-record.py",
+        "send",
+        "mpgz690edgew",
+        "worker-decision.json",
+        "<operator-evidence>/c3-full-ops/approval/receipts/worker-decision.json",
+        "e4946094b07a4ce16de725e6e4d39e2b304804e33d5ef16c25e88f58b595c676"
+      ],
+      "start_local_utc": "2026-12-02T11:10:31.983978+00:00",
+      "end_local_utc": "2026-12-02T11:10:32.261193+00:00",
+      "exit": 0,
+      "stdout": "mpgz690edgew worker-decision.json 3124 e4946094b07a4ce16de725e6e4d39e2b304804e33d5ef16c25e88f58b595c676\n",
+      "stderr": "Host key fingerprint is: SHA256:SavVrmpOWjge1eBleK2XsVyLSsX5xPfaKar2EvlxvL8\n+--[ED25519 256]--+\n|                 |\n|       . o o     |\n|      o = * + .  |\n|     . B B O o . |\n|      o S O +   .|\n|     o + * . o o.|\n|    + + . + o.o..|\n|   . *.  + ....  |\n|    ooo.o.+o  .E.|\n+----[SHA256]-----+\r\n",
+      "full_byte_readback_confirmed": true
+    }
+  ]
+}

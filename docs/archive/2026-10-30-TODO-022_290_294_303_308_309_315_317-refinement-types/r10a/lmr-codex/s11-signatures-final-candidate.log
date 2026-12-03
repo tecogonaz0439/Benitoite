@@ -1,0 +1,39 @@
+言明の基準: 段N b9b6c4b37
+段Nと同一: MainTheorems.lean: preservation
+段Nと同一: MainTheorems.lean: steps_preservation
+段Nと同一: MainTheorems.lean: progress
+段Nと同一: MainTheorems.lean: step_sound
+段Nと同一: MainTheorems.lean: initial_typing
+段Nと同一: MainTheorems.lean: step_target_sound
+段Nと同一: MainTheorems.lean: reachable_target_sound
+段Nと同一: MainTheorems.lean: reachable_target_sound_event
+段Nと同一: MainEffects.lean: effect_soundness
+承認差: MainEffects.lean: effect_soundness_noLamNames: 開始条件 q.RangesClosed だけを追加（案A）
+段Nと同一: Surface/Theorems.lean: desugar_typed
+段Nと同一: Surface/CheckProgramSound.lean: checkProgram_sound
+段Nと同一: LegacyStateTyping.lean: embedStateTyE
+段Nと同一: SurfaceMain.lean: desugar_additions
+段Nと同一: SurfaceMain.lean: main_typed_realized
+段Nと同一: SurfaceMain.lean: main_typed
+段Nと同一: SurfaceMain.lean: main_start
+段Nと同一: SurfaceMain.lean: surface_effect_soundness
+段Nと同一: SurfaceMain.lean: surface_target_sound
+承認差: ProgramGuarantees.effect_soundness_noLamNames: 開始条件 q.RangesClosed だけを追加（案A）
+段Nとコード同一（コメントを除外）: LegacyStateInputs.lean
+段Nとコード同一（コメントを除外）: ExternalResponse.lean
+段Nとコード同一（コメントを除外）: SubstitutionContracts.lean
+定義・入力のレビュー済み基準: 63a65a93a
+レビュー済み候補とコード同一（コメントを除外）: MainStatements.lean
+レビュー済み候補とコード同一（コメントを除外）: LegacyStateInputs.lean
+レビュー済み候補とコード同一（コメントを除外）: ConstraintAssumptions.lean
+レビュー済み候補とコード同一（コメントを除外）: BuiltinResponse.lean
+レビュー済み候補とコード同一（コメントを除外）: ExternalResponse.lean
+レビュー済み候補とコード同一（コメントを除外）: SubstitutionContracts.lean
+レビュー済み候補とコード同一（コメントを除外）: TypeSubstContracts.lean
+レビュー済み候補とコード同一（コメントを除外）: Admissible.lean
+レビュー済み候補とコード同一（コメントを除外）: Context/Declarations.lean
+レビュー済み候補とコード同一（コメントを除外）: External.lean
+レビュー済み候補とコード同一（コメントを除外）: RangeState.lean
+レビュー済み候補とコード同一（コメントを除外）: RangeScope.lean
+レビュー済み候補とコード同一（コメントを除外）: StateTyping.lean
+判定: OK（19定理: 段Nと同一18・承認差1、ProgramGuaranteesの承認差1、定義・旧入力13ファイルを照合）

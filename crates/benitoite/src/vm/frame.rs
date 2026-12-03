@@ -1,11 +1,11 @@
-//! 区画と枠（設計書 02-08「枠の積み重ね」「枠の種類」）。
+//! 区画と枠（設計書 02-08「Frame stacks」「Frame kinds」）。
 
 use crate::bytecode::program::ProtoIdx;
 use crate::runtime::heap::{Discard, Discarder, ResourceId, Slot, Trace, Tracer};
 
 use super::InstrRef;
 
-/// 呼び出しの枠（02-08「枠の種類」）。
+/// 呼び出しの枠（02-08「Frame kinds」）。
 #[derive(Debug)]
 pub struct CallFrame {
     /// 実行中の関数の値。メソッドの呼び出しでは辞書（`GETDICT` が読む）
@@ -23,18 +23,18 @@ pub struct CallFrame {
     pub ret: Option<u32>,
     /// 呼び出した命令。`main` の枠とタスクの最初の枠では `None`
     pub call_site: Option<InstrRef>,
-    /// 関数の境界の印（02-07「関数の境界」。`ESCAPE` はここで止まる）。枠を積むときに、呼んだ原型の
-    /// `Proto::boundary`（設計書 02-07「関数の境界」）を写す
+    /// 関数の境界の印（02-07「Function boundaries」。`ESCAPE` はここで止まる）。枠を積むときに、呼んだ原型の
+    /// `Proto::boundary`（設計書 02-07「Function boundaries」）を写す
     pub boundary: bool,
     /// 引き継いだハンドラの末尾で再開する節を直接呼んだ枠では、見つけたハンドラより外側の連鎖の始まり
-    /// （タスクの引き継いだハンドラの連鎖の中の位置）。ハンドラを探す処理はここで連鎖を移る（02-08「ハンドラと継続」）
+    /// （タスクの引き継いだハンドラの連鎖の中の位置）。ハンドラを探す処理はここで連鎖を移る（02-08「Handlers and continuations」）
     pub chain_resume: Option<u32>,
 }
 
-/// セルの更新の枠が持つもの（02-08「可変のセル」）。
+/// セルの更新の枠が持つもの（02-08「Mutable cells」）。
 #[derive(Debug)]
 pub struct CellUpdate {
-    /// 積んだ UPDATE の命令（設計書 02-08「実行時エラーの情報の記録」）。
+    /// 積んだ UPDATE の命令（設計書 02-08「Recording runtime error information」）。
     pub at: InstrRef,
     pub cell: Slot,
     /// 読んだときの版の番号
@@ -43,10 +43,10 @@ pub struct CellUpdate {
     pub func: Slot,
 }
 
-/// `handle` の枠が持つもの（02-08「ハンドラの記録とハンドラの連鎖」）。
+/// `handle` の枠が持つもの（02-08「Handler records and handler chains」）。
 #[derive(Debug)]
 pub struct HandleFrame {
-    /// ハンドラの記録（`Host` の対象。設計書 02-08「ハンドラと継続」）
+    /// ハンドラの記録（`Host` の対象。設計書 02-08「Handlers and continuations」）
     pub record: Slot,
     /// 値を返したときの戻り先。この区画のすぐ下の区画の `regs` の中の位置。
     /// 初めは `HANDLE` の結果のレジスタ、`RESUME` で区画を戻すたびに `RESUME` の結果のレジスタに付け替える
@@ -84,7 +84,7 @@ pub struct OtherFrame {
     pub kind: OtherKind,
 }
 
-/// 枠の種類（枠を降ろす処理の表の行。設計書 02-08「枠を降ろす原因と処理」）。
+/// 枠の種類（枠を降ろす処理の表の行。設計書 02-08「Causes and handling of frame unwinding」）。
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum FrameKind {
     Call,
@@ -119,7 +119,7 @@ pub enum FrameAt {
     Other(usize),
 }
 
-/// 区画（設計書 02-08「枠の積み重ね」）。
+/// 区画（設計書 02-08「Frame stacks」）。
 #[derive(Debug, Default)]
 pub struct Segment {
     pub calls: Vec<CallFrame>,
@@ -140,7 +140,7 @@ impl Segment {
         calls.checked_sub(1).map(FrameAt::Call)
     }
 
-    /// 枠の数（二つの `Vec` の両方。02-08「呼び出しの入れ子の上限」）。
+    /// 枠の数（二つの `Vec` の両方。02-08「Call nesting limit」）。
     pub fn frame_count(&self) -> u64 {
         let n = self.calls.len().saturating_add(self.others.len());
         u64::try_from(n).unwrap_or(u64::MAX)

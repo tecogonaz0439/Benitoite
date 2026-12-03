@@ -1,9 +1,9 @@
 //! 束縛・局所参照・ブロックの正常値の伝播
-//! （設計書 02-05「区間解析の局所環境」）。
+//! （設計書 02-05「Local environment for interval analysis」）。
 //! 対象算術の候補は値と分けて保存する
-//! （設計書 02-05「区間解析のInteger64算術」）。
+//! （設計書 02-05「Integer64 arithmetic in interval analysis」）。
 //! 比較と短絡条件の事実を枝の内側で使い、正常値だけを凸に合流する
-//! （設計書 02-05「区間解析の単一比較とifの合流」）。
+//! （設計書 02-05「Single comparisons and if joins in interval analysis」）。
 
 mod fixed_domain;
 mod independent;
@@ -46,23 +46,43 @@ pub(in crate::typeck) struct Approx {
 
 impl Approx {
     /// 任意の交換記録先だけから呼び、解析の値・予算・公開型を変更しない。
-    pub(super) fn observed(&self) -> serde_json::Value {
+    pub(super) fn observed(
+        value: &Result<Self, IdentityStop>,
+        unsupported: bool,
+    ) -> serde_json::Value {
+        match value {
+            Ok(value) => value.observed_approx(unsupported),
+            Err(_) => Self::unknown().observed_approx(true),
+        }
+    }
+
+    /// 未対応や停止では返却域が確定しないため、交換には各型の全値域を出す。
+    fn observed_approx(&self, unknown_return: bool) -> serde_json::Value {
         use serde_json::json;
         let interval = |value: Interval| match value.bounds() {
             None => json!("bottom"),
             Some((lo, hi)) => json!({"closed":[lo.to_string(), hi.to_string()]}),
         };
-        let widths: serde_json::Map<_, _> = IntKind::WIDTHS
-            .into_iter()
-            .map(|kind| (format!("{kind:?}"), interval(self.range_kind(kind))))
-            .collect();
+        let widths = |values: &widths::Widths| -> serde_json::Map<_, _> {
+            IntKind::WIDTHS
+                .into_iter()
+                .map(|kind| (format!("{kind:?}"), interval(values.range(kind))))
+                .collect()
+        };
         let other = self.non_integer_other
             || IntKind::WIDTHS
                 .into_iter()
                 .any(|kind| !self.range_kind(kind).is_bottom());
+        let top_widths = widths::Widths::Top;
+        let (returned, returned_widths) = if unknown_return {
+            (Interval::top(), &top_widths)
+        } else {
+            (self.returned, &self.returned_widths)
+        };
         json!({"integer":interval(self.normal), "boolean":[self.boolean.0,self.boolean.1],
-            "other":other,"widths":widths,"nonIntegerOther":self.non_integer_other,
-            "mayFail":self.may_fail, "returnedInteger":interval(self.returned)})
+            "other":other,"widths":widths(&self.widths),"nonIntegerOther":self.non_integer_other,
+            "mayFail":self.may_fail, "returnedInteger":interval(returned),
+            "returnedWidths":widths(returned_widths)})
     }
 
     fn unknown() -> Self {
@@ -426,7 +446,7 @@ impl<'ast> Flow<'_, 'ast, '_> {
             return Ok(values);
         }
         let mut output = projected.map_or_else(Approx::unknown, Approx::integer);
-        // 精密な射影でも失敗可能性を残す（設計書 01-12「区間解析の土台の解析と健全性」）。
+        // 精密な射影でも失敗可能性を残す（設計書 01-12「Base interval analysis and soundness」）。
         output.may_fail = true;
         output.unsupported = false;
         output.preceded_by(&values);
@@ -928,7 +948,7 @@ impl<'ast> Flow<'_, 'ast, '_> {
         fuel: u32,
     ) -> Result<Approx, IdentityStop> {
         // 型の分類の一時値を、全ての式で再帰する振り分けの枠へ積まない
-        // （設計書 02-01「関数の呼び出しと処理系のスタック」）。
+        // （設計書 02-01「Function calls and the language implementation stack」）。
         let kind = IntKind::of_type(
             self.input
                 .expression_type(source.operand.id())
@@ -1115,7 +1135,7 @@ impl<'ast> Flow<'_, 'ast, '_> {
                     return Err(IdentityStop::MissingConstant(binding));
                 };
                 // constE は clearLocals の環境で読む。局所区間とその由来をともに隠し、
-                // 成功・停止のどちらでも呼び出し元へ戻す（設計書 02-05「区間解析の局所環境」）。
+                // 成功・停止のどちらでも呼び出し元へ戻す（設計書 02-05「Local environment for interval analysis」）。
                 let checkpoint = self.env.checkpoint();
                 self.env.clear_locals();
                 let previous = std::mem::replace(&mut self.input, input);
@@ -1146,7 +1166,10 @@ impl<'ast> Flow<'_, 'ast, '_> {
                     },
                 })
             }
-            BindingKind::Fn
+            // 判定の関数は値としては関数であり、数の区間を持たない。本体はまだ
+            // 脱糖しないので、区間は未知として扱う。
+            BindingKind::Tester { .. }
+            | BindingKind::Fn
             | BindingKind::BuiltinFn(_)
             | BindingKind::ImplFn { .. }
             | BindingKind::Data
@@ -1164,7 +1187,9 @@ impl<'ast> Flow<'_, 'ast, '_> {
             | BindingKind::Module(_)
             | BindingKind::NamespaceRoot
             | BindingKind::TypeParam { .. }
-            | BindingKind::EffectVar { .. } => {
+            | BindingKind::RangeParam { .. }
+            | BindingKind::EffectVar { .. }
+            | BindingKind::RefinementBinder => {
                 fuel.checked_sub(1).ok_or(IdentityStop::Depth)?;
                 Ok(Approx::unknown())
             }

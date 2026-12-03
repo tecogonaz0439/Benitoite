@@ -1,9 +1,9 @@
-//! 型検査の辞書の求め方を IR に移す（設計書 02-06「辞書の引数」、01-12「型クラス」）。
+//! 型検査の辞書の求め方を IR に移す（設計書 02-06「Dictionary arguments」、01-12「Type classes」）。
 use super::*;
 use crate::types::{DictExpr, ParamKind, TyHead};
 
 impl State<'_> {
-    /// 01-12「型クラス」の V-Dict と V-Super。制約の番号は実装の文脈で読み替える。
+    /// 01-12「Type classes」の V-Dict と V-Super。制約の番号は実装の文脈で読み替える。
     pub(super) fn dict(&self, expr: &DictExpr, span: Span) -> Result<DictVal, InternalError> {
         match expr {
             DictExpr::Impl {
@@ -143,7 +143,7 @@ impl State<'_> {
         }
     }
 
-    /// 01-12「型クラス」の制約を持つ関数の呼び出しの行。辞書の順は宣言の制約の順。
+    /// 01-12「Type classes」の制約を持つ関数の呼び出しの行。辞書の順は宣言の制約の順。
     pub(super) fn name_dicts(
         &self,
         name: &ast::NameExpr,
@@ -162,10 +162,11 @@ impl State<'_> {
             .collect()
     }
 
-    /// 01-12「型クラス」のメソッドの呼び出しの行。
+    /// 01-12「Type classes」のメソッドの呼び出しの行。
     pub(super) fn method(
         &self,
         name: &ast::NameExpr,
+        call: Option<NodeId>,
         args: Vec<CoreVal>,
         span: Span,
     ) -> Result<Comp, InternalError> {
@@ -178,7 +179,20 @@ impl State<'_> {
             .next()
             .ok_or_else(|| error(format!("missing method dictionary for {:?}", name.id)))?;
         let targs = self.targs(name.id, binding)?;
-        let ty = self.ty(name.id)?;
+        // メソッド自身の範囲パラメータは、直接の呼び出しなら呼び出しの式の列、
+        // 値として使う位置なら名前の式の列で具体化する（設計書 01-12「Type classes」）。
+        let ranges = self.range_arguments(name, call, binding)?;
+        let scheme = super::decls::erase_scheme(self.declared(binding)?.clone());
+        let scheme = match self.types.range_signatures.get(binding) {
+            Some(signature) => signature
+                .instantiate_indices_user(&scheme, &ranges, &self.range_kinds)
+                .ok_or_else(|| error("method range instantiation failed"))?,
+            None => scheme,
+        };
+        // メソッドの呼び出しは篩を残した型の引数を持ち、型は芯の引数で代入する
+        // （設計書 02-06「Core IR」）。
+        let erased = targs.erase_refinements();
+        let ty = scheme.fn_ty().subst(&erased.tys, &erased.effects);
         let Ty::Fn(f) = ty else {
             return Err(error("method scheme is not a function"));
         };
@@ -193,13 +207,14 @@ impl State<'_> {
                     tys: targs.tys.into_iter().skip(1).collect(),
                     effects: targs.effects,
                 },
+                ranges,
                 dicts: dicts.collect(),
                 args,
             })),
         })
     }
 
-    /// 01-12「型クラス」のメソッド・制約を持つ関数を値として使う二つの行。
+    /// 01-12「Type classes」のメソッド・制約を持つ関数を値として使う二つの行。
     pub(super) fn dictionary_lambda(
         &mut self,
         name: &ast::NameExpr,
@@ -217,7 +232,7 @@ impl State<'_> {
             .collect::<Result<Vec<_>, _>>()?;
         let args = params.iter().map(|p| variable(p, name.span)).collect();
         let body = if matches!(self.binding(binding)?.kind, BindingKind::Method { .. }) {
-            self.method(name, args, name.span)?
+            self.method(name, None, args, name.span)?
         } else {
             app(
                 self.direct_name(name)?,

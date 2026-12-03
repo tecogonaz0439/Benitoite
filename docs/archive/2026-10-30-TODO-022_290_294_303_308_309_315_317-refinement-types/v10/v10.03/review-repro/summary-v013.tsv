@@ -1,0 +1,22 @@
+h1-control-checked-result	exit=0	complete=True	-
+h1-control-direct-param	exit=0	complete=True	-
+h1-control-list-match	exit=0	complete=True	-
+h1-range-map-hole	exit=2	complete=False	error:E0451@3:46-3:53
+h1-range-map-lambda-annotated	exit=0	complete=True	-
+h1-range-map-lambda-function	exit=0	complete=True	-
+h1-range-map-lambda-positional	exit=0	complete=True	-
+h1-range-map-lambda	exit=2	complete=False	error:E0451@3:67-3:74
+h1-range-map	exit=0	complete=True	-
+h1-range-option-lambda	exit=2	complete=False	error:E0451@3:69-3:76
+h1-range-option	exit=0	complete=True	-
+m1-reference-annotated	exit=0	complete=True	-
+m1-reference	exit=0	complete=True	-
+m1-set-annotated	exit=0	complete=True	-
+m1-set	exit=0	complete=True	-
+m2-integer-direct	exit=0	complete=True	-
+m2-integer-lambda	exit=0	complete=True	-
+m2-integer-partial-high	exit=0	complete=True	-
+m2-integer-partial-low	exit=0	complete=True	-
+m2-integer-pipe	exit=0	complete=True	-
+m3-w0405-checkhost	exit=0	complete=True	- deny_exit=0 plain_exit=0
+m3-w0405-effect	exit=0	complete=True	- deny_exit=0 plain_exit=0

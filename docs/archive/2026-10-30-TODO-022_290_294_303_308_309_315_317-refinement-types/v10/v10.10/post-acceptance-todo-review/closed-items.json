@@ -1,0 +1,126 @@
+{
+  "date": "2026-12-03",
+  "product_candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "tree": "498a7086df56c14e50801f92925781d4a398b79f",
+  "technical_evidence_commit": "690486f5b875920a03653d79da2536376e11b861",
+  "accepted_original_ten": [
+    22,
+    290,
+    294,
+    303,
+    308,
+    309,
+    315,
+    317,
+    378,
+    380
+  ],
+  "accepted_additional_twelve": [
+    277,
+    293,
+    330,
+    335,
+    340,
+    343,
+    344,
+    345,
+    347,
+    356,
+    358,
+    359
+  ],
+  "accepted_total": 22,
+  "audit_original_open_items": 276,
+  "new_item": 386,
+  "decision": "設計者は追加12件を閉鎖し、TODO-386 を既知の回帰として記録した上で C3 の保管を続行することを了承した。",
+  "formal_counts_changed": false,
+  "items": [
+    {
+      "id": "TODO-277",
+      "topic": "Writer の中断",
+      "verified_scope": "Linux の C2 回帰で資源の解放と二度目の SIGINT を各3回確認。C3 は同じ実装と当該15単位を引用する。",
+      "evidence": "../results.md",
+      "action": "閉鎖（設計者了承済み）"
+    },
+    {
+      "id": "TODO-293",
+      "topic": "交換の診断に残る絶対パス",
+      "verified_scope": "書出側で入口の誤りをリポジトリ相対へ直し、二つの manifest の元6件と Linux 三構成の回帰を照合。",
+      "evidence": "../results.md",
+      "action": "閉鎖（設計者了承済み）"
+    },
+    {
+      "id": "TODO-330",
+      "topic": "旧形式化の具体例",
+      "verified_scope": "Log 検査器、型付き失敗、脱糖順の例を篩付きの既定 import へ戻した。検査器受理の別課題 TODO-331 は継続。",
+      "evidence": "../../l70/stage-results.md",
+      "action": "閉鎖（設計者了承済み）"
+    },
+    {
+      "id": "TODO-335",
+      "topic": "文字列の反例候補",
+      "verified_scope": "長さが片方だけ分かる非負整数 n の候補を ASCII a の n 個で実現する既存実装を英日02-05へ記載し、訳元指紋・見出し・指定3試験を確認。",
+      "evidence": "todo335-check/README.md",
+      "action": "閉鎖（設計者了承済み）"
+    },
+    {
+      "id": "TODO-340",
+      "topic": "標準宣言に起因する起動費用",
+      "verified_scope": "R30.32 の到達本体の選別と共通の起点を、段の比較と現行経路へ逆引きして確認。一般的な parse・resolve・標準ソースの費用を扱う TODO-275/304 は継続。",
+      "evidence": "../../r30/r30.32/results.md",
+      "action": "閉鎖（設計者了承済み）"
+    },
+    {
+      "id": "TODO-343",
+      "topic": "比較測定の変換補助",
+      "verified_scope": "版ごとの API に合わせた補助の修正と C2 short の両版各5標本・利用不能 probe が空であることを照合。C3 の新規測定とは扱わない。",
+      "evidence": "../v10.08/c2-short.md",
+      "action": "閉鎖（設計者了承済み）"
+    },
+    {
+      "id": "TODO-344",
+      "topic": "交換入口の標準範囲の許容",
+      "verified_scope": "標準の許容規則を核の表へ結ぶ実装と補題、元表と最終 closure を通す実入口、C3 の既定 Lean ビルドを確認。",
+      "evidence": "../f-final/preflight-b34f50226/results.json",
+      "action": "閉鎖（設計者了承済み）"
+    },
+    {
+      "id": "TODO-345",
+      "topic": "At の成功値の射影",
+      "verified_scope": "resume の引数と lazy・handle・with の本体について R50.22 の受理・拒否対照を現行の実装と照合。",
+      "evidence": "../../r50/r50.22/results.md",
+      "action": "閉鎖（設計者了承済み）"
+    },
+    {
+      "id": "TODO-347",
+      "topic": "関数値を返す呼出しの直接適用",
+      "verified_scope": "R40.38 の元3形を C3 で受理し、誤った篩の対照は E0474・終了2になることを追加確認。下記の Unit() の内部エラーを別の TODO-386 として区別。",
+      "evidence": "../../r40/r40.38/results.md",
+      "action": "閉鎖（設計者了承済み）"
+    },
+    {
+      "id": "TODO-356",
+      "topic": "篩型の表示",
+      "verified_scope": "R60.01/01b/01c の計量名・中置の論理・生成した診断期待の同期を実装と回帰へ戻して確認。",
+      "evidence": "../../r60/r60.01b/results.md",
+      "action": "閉鎖（設計者了承済み）"
+    },
+    {
+      "id": "TODO-358",
+      "topic": "論理の証明書の鍵",
+      "verified_scope": "R50-L.09 の六つの衝突例、L.09a の非衝突の規則と推論への接続、A-fix3 の規範の同期を確認。",
+      "evidence": "../../r50/r50-l.09a/results.md",
+      "action": "閉鎖（設計者了承済み）"
+    },
+    {
+      "id": "TODO-359",
+      "topic": "利用者 record の値の篩",
+      "verified_scope": "元の pos_effect 入力を中央の C3 の実交換入口で別途照合。書出し・回答器・最終再検査は終了0、最終 result.ok は true。",
+      "evidence": "post-acceptance-todo-review/pos359-observation.json",
+      "action": "閉鎖（設計者了承済み）"
+    }
+  ],
+  "status_updates": 34,
+  "open_after_new_issue": 265,
+  "closed_after_review": 121
+}

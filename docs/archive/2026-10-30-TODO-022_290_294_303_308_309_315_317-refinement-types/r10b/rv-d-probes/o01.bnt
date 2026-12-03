@@ -1,0 +1,18 @@
+import Benitoite.Unofficial.IO.Console
+record Span
+  low: Integer
+  high: Integer{h | low <= h}
+end record
+function say(s: String, n: Integer) -> Integer uses Console.Write
+  Console.writeLine(s)
+  return n
+end function
+function base() -> Span uses Console.Write
+  Console.writeLine("base")
+  return Span(low: 0, high: 0)
+end function
+function main() -> Unit uses Console.Write
+  bind a <- Span(high: say(s: "high", n: 5), low: say(s: "low", n: 1))
+  bind b <- Span(..base(), high: say(s: "high2", n: 9), low: say(s: "low2", n: 1))
+  Console.writeLine("${Span.low(b)} ${Span.high(b)}")
+end function

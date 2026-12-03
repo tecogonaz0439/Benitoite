@@ -1,4 +1,4 @@
-//! ヒープ（設計書 02-09「メモリの管理」）。
+//! ヒープ（設計書 02-09「Memory management」）。
 //!
 //! 公開の層（value・slot・trace・ctx・build・stats）は `unsafe` を書かず、内部の層（core とその子）の
 //! 安全な関数だけを呼ぶ。不変条件は下の一覧の H1〜H12 である。
@@ -31,7 +31,7 @@
 //!   `alloc_str_space_padded`（`&str` の前後へ U+0020 を補う）だけで、正しい UTF-8 の入力と空白だけから作る。
 
 //! 安全の範囲: 公開の層に `unsafe fn` はないが、公開の層の API は無条件に安全（sound）ではない
-//! （設計書 02-09「メモリの管理」）。H4 と H5 は呼び出す側が守る契約であり、根に入れず、
+//! （設計書 02-09「Memory management」）。H4 と H5 は呼び出す側が守る契約であり、根に入れず、
 //! 根から辿れる対象の中にもない `Slot`（`Trace` が訪れなかった `Slot` を含む）を回収の後に読むと、
 //! `NoGcCtx::load` などの安全な関数だけで、解放した対象を読む（解放後の使用）。
 //! 機能 `heap-verify` の構成は確保の世代の照合でこれを見つけ、不具合（`HeapFaultKind::StaleReference`）を
@@ -60,9 +60,9 @@ pub use value::{
     CtorTag, Epoch, FieldsKind, HostData, ObjId, ObjKind, ObjRef, OpaqueData, ResourceId, Value,
 };
 
-/// マーク・スイープの回収を要求する確保の量の下限（4 MiB。設計書 02-09「メモリの管理」）。
+/// マーク・スイープの回収を要求する確保の量の下限（4 MiB。設計書 02-09「Memory management」）。
 pub const MIN_COLLECT_TRIGGER_BYTES: u64 = 4_194_304;
-/// 回収の閾値の係数 k の値（百分率。k = 1。設計書 02-09「メモリの管理」）。
+/// 回収の閾値の係数 k の値（百分率。k = 1。設計書 02-09「Memory management」）。
 pub const DEFAULT_TRIGGER_FACTOR_PERCENT: u32 = 100;
-/// 機能 `heap-verify` の構成で、解放した領域を埋める値（設計書 07-03「ヒープとランタイムの確かめ方（初回リリース版）」）。
+/// 機能 `heap-verify` の構成で、解放した領域を埋める値（設計書 07-03「Verifying the heap and runtime (first release)」）。
 pub const POISON_BYTE: u8 = 0xDB;

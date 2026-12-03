@@ -1,0 +1,14 @@
+record Pos
+  n: Integer{v | 0 < v}
+end record
+function need(f: function(x: Pos) -> Unit) -> Unit
+  ()
+end function
+function bad() -> Unit
+  need(f: lambda(x: Pos{z | 0 < Pos.n(z)}) -> Unit
+    ()
+  end lambda)
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,9 @@
+function f(x: Integer{v | 0 < v}) -> Integer{v | 0 < v}
+  match true with
+  case true -> return x
+  case false -> return 1
+  end match
+end function
+function main() -> Unit
+  ()
+end function

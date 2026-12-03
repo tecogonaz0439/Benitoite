@@ -1,4 +1,4 @@
-//! VM と参照インタプリタの比較（設計書 07-03「差分テスト」「コア IR の検査」）。
+//! VM と参照インタプリタの比較（設計書 07-03「Differential testing」「Core IR checking」）。
 //! ランダムなプログラムのテストからも使うため、ゴールデンテストのファイルの形式には依存しない。
 
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
@@ -91,7 +91,7 @@ fn compare_on_stage(
     if !errors.is_empty() {
         return Comparison::Failed(format!("core IR check failed: {errors:?}"));
     }
-    let program = match pipeline::compile(&core, Arc::clone(&sources)) {
+    let program = match pipeline::compile(&core, Arc::clone(&sources), &checked.types.narrowed) {
         Ok(program) => program,
         // 処理系の制限は抽象機械の規則にない。実行時の資源の上限と同じく比較から外す。
         Err(CompileError::Limit(_)) if options.expected_limit => {
@@ -133,7 +133,7 @@ fn compare_on_stage(
             vm.reports
         ));
     }
-    // 資源の上限は抽象機械の規則にない。深い再帰を参照側で走らせる前に外す（設計書 07-03「差分テスト」）。
+    // 資源の上限は抽象機械の規則にない。深い再帰を参照側で走らせる前に外す（設計書 07-03「Differential testing」）。
     if vm.reports.iter().any(|d| d.kind == ReportKind::Resource) {
         return Comparison::Excluded("resource exhaustion".into());
     }
@@ -286,7 +286,7 @@ fn user_span(span: Option<Span>, sources: &SourceTable) -> Option<Span> {
     })
 }
 
-// 外部の入力と出力だけを置き換える。値・評価・組み込みの本体は本物を使う（設計書 02-08「参照インタプリタ」）。
+// 外部の入力と出力だけを置き換える。値・評価・組み込みの本体は本物を使う（設計書 02-08「Reference interpreter」）。
 struct ReferenceIo {
     input: RunInput,
     stdout: Vec<u8>,
@@ -300,6 +300,9 @@ impl IoServices for ReferenceIo {
         }
         .extend_from_slice(text.as_bytes());
         Ok(None)
+    }
+    fn path_env(&self) -> &benitoite::types::scope::expr::PathEnv {
+        &self.input.path_env
     }
     fn arguments(&self) -> &[String] {
         &self.input.arguments

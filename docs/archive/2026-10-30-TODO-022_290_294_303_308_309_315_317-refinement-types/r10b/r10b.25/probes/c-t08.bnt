@@ -1,0 +1,11 @@
+function parse[T](s: String) -> Result[T, String]
+  return Result.Error(s)
+end function
+function f() -> Result[Unit, String]
+  bind n: Integer <- try parse(s: "x") or return
+  bind m: Integer <- try parse("x") or return
+  return Result.Ok(())
+end function
+function main() -> Unit
+  ()
+end function

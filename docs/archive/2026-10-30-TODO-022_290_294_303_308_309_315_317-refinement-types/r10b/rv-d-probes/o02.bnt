@@ -1,0 +1,15 @@
+import Benitoite.Unofficial.IO.Console
+record Span
+  low: Integer
+  high: Integer{h | low <= h}
+end record
+function main() -> Unit uses Console.Write
+  bind a <- Span(high: 5, low: 1)
+  bind b <- Span(..a, high: 9, low: 2)
+  bind c <- match b with
+    case Span(low: l, high: h) -> h - l
+  end match
+  Console.writeLine("${Span.low(b)} ${Span.high(b)} ${c} ${a = b}")
+  bind xs <- [a, b]
+  Console.writeLine("${List.length(xs)}")
+end function

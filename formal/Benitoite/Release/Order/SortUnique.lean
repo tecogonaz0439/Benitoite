@@ -4,7 +4,7 @@ import Std
 # 全順序による整列と重複除去
 
 型内部の Fail 列の代表を一意にするための、型表現に依存しない補題である。
-空列と単一要素の列は比較を評価しない（設計書 07-04「01-12 との対応」）。
+空列と単一要素の列は比較を評価しない（設計書 07-04「Correspondence with 01-12」）。
 -/
 
 namespace Benitoite.Release.Order

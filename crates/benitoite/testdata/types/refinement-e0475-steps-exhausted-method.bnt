@@ -1,0 +1,13 @@
+// 属性の指定がない実装メソッドで、steps の上限に達したため篩の判定を打ち切る。
+// 上限を上げる修正案には、メソッドの `@proofSteps` での指定を示す。
+trait Sum[T]
+  function total(x1: Integer{v | v = 0 or v = 1}, x2: Integer{v | v = 0 or v = 2}, x3: Integer{v | v = 0 or v = 3}, x4: Integer{v | v = 0 or v = 4}, s: Integer{v | v = x1 + x2 + x3 + x4}, t: T) -> Integer{v | v <= 10}
+end trait
+implement Sum[Unit]
+  function total(x1: Integer{v | v = 0 or v = 1}, x2: Integer{v | v = 0 or v = 2}, x3: Integer{v | v = 0 or v = 3}, x4: Integer{v | v = 0 or v = 4}, s: Integer{v | v = x1 + x2 + x3 + x4}, t: Unit) -> Integer{v | v <= 10}
+    return s
+  end function
+end implement
+function main() -> Unit
+  ()
+end function

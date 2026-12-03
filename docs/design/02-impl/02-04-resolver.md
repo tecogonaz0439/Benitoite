@@ -1,304 +1,312 @@
-# 名前解決とモジュール読込
+# Name resolution and module loading
 
-## 目的と範囲
+## Purpose and scope
 
-名前解決と、複数モジュールを実行可能な形にまとめる工程。モジュールの識別と探索、依存グラフ、循環検出、型検査の単位（全体を一括で処理するかモジュールごとか）、モジュール間のシンボル参照の接続（リンク）、初期化の実装、インクリメンタル処理を扱う。依存の取得・バージョン選択・ロック（パッケージ管理）は初回リリース版に含めない。
+Name resolution and the steps that assemble multiple modules into an executable form: module identification and lookup, dependency graph, cycle detection, type-checking units (whole-program versus per-module), linking symbol references across modules, initialization implementation, and incremental processing. Dependency fetching, version selection, and lockfiles (package management) are excluded from the first release.
 
-本章は、初回リリース版（[ロードマップ](../00-overview/00-03-roadmap.md)）と、その後に実験的として加えた依存のパッケージの読み込みを定める。プログラムは、実行を始めるモジュールと、そこから import で辿れるすべてのモジュールからなる（[名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)）。
+This chapter specifies the first-release ([Roadmap](../00-overview/00-03-roadmap.md)) language implementation and dependency-package loading added afterward as experimental. A program consists of the starting module and all modules reachable from it via `import` ([Names, scope, and modules](../01-spec/01-03-names-modules.md)).
 
-## 前提
+## Background
 
-名前の種類、有効範囲、シャドーイング、修飾された名前の解決、モジュールと import、公開、循環する import の規則は[名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)で定める。本章はそれを実装する方法を定める。
+Rules for kinds of names, scope, shadowing, qualified name resolution, modules and imports, visibility, and cyclic imports are defined in [Names, scope, and modules](../01-spec/01-03-names-modules.md); this chapter specifies how to implement them.
 
-ファイルは、読み込みの段が import を辿って読み、読むたびに構文解析する（[パイプライン](02-01-pipeline.md)、[ソース管理と位置情報](02-02-source-and-spans.md)）。名前解決は、すべてのファイルに読み込みと構文の誤りがないときだけ、すべてのモジュールの AST を受け取る（[パイプライン](02-01-pipeline.md)の「誤りが見つかったときの段の進め方」）。
+Files are loaded by following `import` during loading and parsed as each file is read ([Pipeline](02-01-pipeline.md), [Source management and spans](02-02-source-and-spans.md)). Name resolution receives ASTs of all modules only when no file has loading or syntax errors ("Stage progression when errors are found" in [Pipeline](02-01-pipeline.md)).
 
-## 仕様
+## Specification
 
-【決定】呼び出しのラベルと関数型の契約名は値の参照として解決せず、ラベルに同名の局所変数を要求しない。名前付き引数の値だけを通常の式として辿る。関数型内の重複名は E0310 とする。`Pair.Pair(arg1: x)` のようにレコード構文として解析した入力でも、束縛が位置フィールドのデータ構成子なら、ラベル位置へ E0456 を出す。真のレコードの未知・重複・不足の診断は維持する。
+[Decision] Call labels and function-type contract names are not resolved as value references, and labels do not require local variables of the same name. Only the values of named arguments are traversed as ordinary expressions. Duplicate names inside a function type report E0310. Even when input such as `Pair.Pair(arg1: x)` is parsed with record syntax, if the binding is a positional-field data constructor, E0456 is emitted at the label span; diagnostics for unknown, duplicate, and missing fields on true records are preserved.
 
-### モジュールの表
+### Module table
 
-【方針】読み込みの段は、読んだモジュールごとに次のものを持つ表（モジュールの表）を作り、名前解決に渡す。
+[Provisional] The loading stage builds a table (module table) holding the following fields per loaded module and passes it to name resolution.
 
-| 項目 | 内容 |
+| Field | Contents |
 |---|---|
-| モジュールの ID | モジュールのファイルのファイル ID と同じ値（[ソース管理と位置情報](02-02-source-and-spans.md)） |
-| 名前 | 根のディレクトリからの名前（`Lib.Text`）。実行を始めるモジュールは段のない空の名前とし、import の名前と一致しない（実行を始めるファイルを取り込む誤りは、後述の「モジュールの探し方」の手順 4 で、ファイルのパスで判定する）。依存のモジュールでは依存の別名とパッケージの根からの名前（`Textkit.Slug`）。標準ライブラリのモジュールでは `Benitoite` の名前空間の名前（`Benitoite.IO.Console`）。非公式のモジュールでも、取り込みの名前（`Benitoite.Unofficial.IO.Console`）ではなく、この名前とする |
-| 種類 | 実行を始めるモジュール、利用者のモジュール、依存のパッケージのモジュール、prelude のモジュール、prelude でない標準ライブラリのモジュール、根の設定ファイル、依存の設定ファイルのどれか |
-| 取り込み先 | import の宣言ごとの、取り込むモジュールの ID |
-| 内部依存 | 構文が要求する標準モジュールの ID と、その構文の Span。import の宣言とは別に保持する |
+| Module ID | Same value as the file ID of the module's file ([Source management and spans](02-02-source-and-spans.md)) |
+| Name | Name relative to the root directory (`Lib.Text`). The starting module has an empty zero-segment name and never matches any `import` name (importing the entry file is caught by file path in step 4 of "Module lookup" below). Dependency modules use the dependency alias plus path from the package root (`Textkit.Slug`). Standard library modules use their `Benitoite` namespace name (`Benitoite.IO.Console`), even for unofficial modules rather than their import name (`Benitoite.Unofficial.IO.Console`) |
+| Kind | One of: starting module, user module, dependency package module, prelude module, non-prelude standard library module, entry settings file, or dependency settings file |
+| Import targets | Target module ID for each `import` declaration |
+| Internal dependencies | IDs of standard modules required by syntax and the `Span` of that syntax, held separately from `import` declarations |
 
-設定ファイルの名前は、根では `["package.bnt"]`、依存では `[別名, "package.bnt"]` とする。小文字と `.` を含むので import の名前と一致しない。設定ファイルも表に一項目として加え、ファイルの ID とモジュールの ID を揃える。AST は先頭の部分だけを持ち、import と宣言の並びは空とする。
+Settings file names are `["package.bnt"]` for root and `[alias, "package.bnt"]` for dependencies; containing lowercase letters and `.`, they never collide with `import` names. Settings files are entered into the table as one row each so file IDs and module IDs align, with an AST containing only the file header and empty import/declaration lists.
 
-モジュールの表は、読み込みを終えた後は変更しない。
+The module table is immutable once loading completes.
 
-### モジュールの探し方
+### Module lookup
 
-【方針】読み込みの段は、import の宣言の名前（[名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)の「モジュールと import（初回リリース版）」）から、次の手順で読むモジュールを決める。
+[Provisional] The loading stage determines which module to load from an `import` declaration name ("Modules and imports (first release)" in [Names, scope, and modules](../01-spec/01-03-names-modules.md)) by the following steps.
 
-1. 名前の最初の要素が `Benitoite` であれば、標準ライブラリのモジュールとして、処理系に埋め込んだ標準ライブラリのソースから引く（後述の「標準ライブラリのソースの持ち方」）。ファイルシステムは探さない。2 番目の要素が `Unofficial` であれば、それを除いた名前（`Benitoite.Unofficial.IO.Console` なら `Benitoite.IO.Console`）の非公式のモジュールを引き、そうでなければ名前のとおりの標準のモジュールを引く（[名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)の「標準ライブラリの名前空間と prelude（初回リリース版）」）。見つからなければ誤りとする。状態の違うモジュールが同じ名前で見つかるとき（非公式のモジュールを `Benitoite.IO.Console` と書いたときなど）は、診断は、正しい取り込みの名前を修正案として示す。どのモジュールも見つからないときは、最後の段が標準ライブラリのモジュールの最後の段と大文字小文字を区別せずに一致する候補を、修正案として名前の順に示す。候補が一つなら、取り込みの名前だけを置き換える編集を付け、`as` の別名は残す。複数なら文だけを示す。最後の段が一致する候補がないときは、取り込みの名前のうち編集距離（[誤りと修正案](#誤りと修正案)）が 2 以下のものを、距離の小さいものから最大 3 つ修正案として示し、候補が一つなら置き換えを付ける。根のディレクトリの直下に `Benitoite` という名前のファイルやディレクトリがあれば、診断は、それを取り込めないことを添える。
-2. それ以外の名前 `A.B.C` は、根のディレクトリ（実行を始めるファイルのあるディレクトリ）の下の `A/B/C.bnt` を指す。途中のディレクトリと最後のファイルは、ディレクトリの項目の一覧を読み、名前が大文字と小文字まで一致する項目を選ぶ。大文字と小文字だけが違う項目しかないときは、見つからない誤りとし、診断はその項目の名前を示す。そうした項目もないときは、同じディレクトリの大文字で始まる名前の項目のうち、編集距離が 2 以下のものを候補として示す。【決定】ファイルを開けたかどうかでは照合しない。大文字と小文字を区別しないファイルシステム（macOS の既定の APFS など）では、名前の大文字と小文字が違っていてもファイルを開けるからである。ディレクトリの項目の一覧には保存した名前が現れるので、一覧で照合すれば、ファイルシステムが大文字と小文字を区別するかどうかに関わらず同じ結果になる。モジュールの名前は ASCII の識別子なので、Unicode の正規化の違いは照合に影響しない。
-3. 選んだファイルのシンボリックリンクを解決した絶対パスが、根のディレクトリ（これもシンボリックリンクを解決したもの）の下になければ誤りとする。
-4. 選んだファイルが実行を始めるファイルであれば誤りとする。
+1. If the first segment is `Benitoite`, treat it as a standard library module and look it up in standard library source embedded in the language implementation ("Storing standard library source" below) without searching the filesystem. If the second segment is `Unofficial`, look up the unofficial module with that segment removed (`Benitoite.IO.Console` for `Benitoite.Unofficial.IO.Console`); otherwise look up the standard module as written ("Standard library namespace and prelude (first release)" in [Names, scope, and modules](../01-spec/01-03-names-modules.md)). If not found, report an error. If a module with the same name exists in the other stability state (such as writing `Benitoite.IO.Console` for an unofficial module), suggest the proper import name. If no module matches, list standard library modules whose final segment matches case-insensitively as suggestions in alphabetical order; if exactly one candidate exists, attach an edit replacing only the import name while keeping any `as` alias, and if multiple exist, show text only. If no final-segment match exists, suggest up to 3 import names within edit distance 2 ([Errors and suggestions](#errors-and-suggestions)), sorted by ascending distance, attaching a replacement if only one candidate exists. If a file or directory named `Benitoite` exists directly under the root directory, note in the diagnostic that it cannot be imported.
+2. Any other name `A.B.C` denotes `A/B/C.bnt` under the root directory (the parent of the specified file for a single-file entry, or the selected directory for a project entry). For each intermediate directory and final file, read the directory's entry listing and select the entry matching case-sensitively. If only a case-differing entry exists, report a not-found error showing that entry's name; otherwise suggest uppercase-starting entries in the same directory within edit distance 2. [Decision] Matching is never tested by attempting to open the path, because case-insensitive filesystems (such as default APFS on macOS) succeed in opening paths with differing case. Directory listings preserve stored names, yielding identical results regardless of filesystem case sensitivity. Because module names are ASCII identifiers, Unicode normalization differences do not affect matching.
+3. If the symlink-resolved absolute path of the selected file does not lie under the symlink-resolved root directory, report an error.
+4. If the selected file is the entry file, report an error.
 
-【決定】標準ライブラリ以外の import は、取り込む側がパッケージのモジュールなら、そのパッケージの根だけで手順 2〜4 を行う。根のモジュールからの import が依存の別名で始まるなら、残りの段で依存の根を探し、元の名前で根も探す。両方が異なる正規化したパスを指せば E0918 とし、同じならパッケージとして読む。一方だけならそれを使う。別名だけなら依存側は見つからないものとする。それ以外は根を探す。理由: パッケージの内部を根から独立させ、取り込みが指すソースを一意にするためである。
+[Decision] For non-standard-library imports, if the importing module is a package module, run steps 2–4 solely under that package's root. If an import from a root module starts with a dependency alias, look up the remaining segments under the dependency root and also look up the original name under the root: if both resolve to different canonicalized paths, report E0918; if they resolve to the same path, load as the package; if only one exists, use it; if only the alias appears with no remaining segments, treat the dependency side as not found. Otherwise search the root. Rationale: To keep package internals independent of the root and make every import identify a unique source.
 
-依存のモジュールの名前は別名とパッケージの根からの段で作り、種類をパッケージとする。パッケージで見つからないときの E0318 のラベルと、根の外を指すときの E0319 の本文には、探索先がパッケージの根であることを示す。E0318 には、パッケージの名前と表示の根も注記する。根の外の判定にはパッケージの正規化した根を使い、入口の取り込み禁止も当てる。
+Dependency module names are formed from the alias plus segments from the package root, with kind set to package. E0318 labels (not found in package) and E0319 messages (outside root) indicate that the search target is the package root, and E0318 also notes the package name and display root. Outside-root checks use the canonicalized package root and also enforce the ban on importing the entry file.
 
-根のモジュールとして選んだファイルが依存の正規化した根の下にあれば E0921 とする。正規化した相対パスの段がすべて import に書ける名前なら、依存の別名を通した取り込み方と import のパスの置き換えを示す。それ以外はパッケージの注記だけを付ける。根と依存が同じファイルを指してパッケージとして選ぶ場合は、この検査の対象にしない。読めなかった依存の別名から始まる import は、根の探索へ戻さず、読み込みの誤りに重ねて E0318 を出さない。
+If a file chosen as a root module lies under a dependency's canonicalized root, report E0921. When every segment of the canonicalized relative path is a valid import name, suggest importing via the dependency alias with a path-replacement edit; otherwise attach only a package note. When root and dependency resolve to the same file and it is loaded as a package, this check does not apply. Imports starting with an unreadable dependency alias do not fall back to searching the root and do not stack E0318 on top of the loading error.
 
-ディレクトリの一覧では、シンボリックリンクの項目だけ、リンク先がディレクトリかを調べる。リンク先を読めない場合は非ディレクトリの項目として残し、一覧全体を失敗させない。理由: モジュールの名前に一致しない編集用のロックファイルなどが、探索を妨げないようにするためである。
+In directory listings, whether a link target is a directory is checked only for symlink entries; if a link target cannot be read, keep it as a non-directory entry without failing the entire listing. Rationale: So editor lockfiles or similar entries not matching module names do not disrupt lookup.
 
-これらの誤りは読み込みの段の誤りであり、診断は、import の宣言のモジュールの名前の span を主な位置とする。選んだファイルは、普通のファイルであるときだけ、上限付きで読む（[ソース管理と位置情報](02-02-source-and-spans.md)の「ソースとファイル ID」）。FIFO などを選んだときも、読めないファイルとして同じ位置で報告する。
+These errors are loading-stage errors whose primary span is the module name span in the `import` declaration. The selected file is read with size limits only if it is a regular file ("Sources and file IDs" in [Source management and spans](02-02-source-and-spans.md)); selecting a FIFO or similar is likewise reported as an unreadable file at the same span.
 
-### 依存グラフと循環の検出
+### Dependency graph and cycle detection
 
-【方針】モジュールの表の取り込み先は、モジュールを頂点、import の宣言と内部依存を辺とする有向グラフ（依存グラフ）を表す。読み込みの段は、すべてのファイルを読み終えた後、依存グラフの循環を調べる。
+[Provisional] Import targets in the module table define a directed graph (dependency graph) whose vertices are modules and whose edges are `import` declarations and internal dependencies. After all files are loaded, the loading stage checks the dependency graph for cycles.
 
-- モジュールの表の順に未訪問のモジュールを起点とし、明示 import の順、内部依存の順に深さ優先で辿る。入口から未到達の prelude と標準モジュールも調べる。辿っている途中のモジュール（深さ優先の道筋の上にあるモジュール）に戻る辺を見つけたら、その辺で閉じる循環を一つ報告する。
-- 深さ優先の探索は、明示の積み重ねを使った繰り返しで書く。モジュールの数に比例して処理系の再帰を深くしない。
-- prelude のモジュールは、import で取り込まずに使えるので、依存グラフに prelude への辺はない。標準ライブラリのモジュールの間の循環は、処理系の不具合であり、処理系のテストで検出する。
+- Starting from each unvisited module in module-table order, traverse depth-first following explicit imports in order and then internal dependencies in order. Prelude and standard modules unreachable from the entry point are also checked. Upon finding a back-edge to a module currently on the active DFS path, report one cycle closed by that edge.
+- Depth-first search is written iteratively with an explicit stack so language-implementation recursion depth does not grow with module count.
+- Because prelude modules are usable without `import`, the dependency graph has no edges to prelude modules. Any cycle among standard library modules is an internal error of the language implementation caught by tests of the language implementation.
 
-【決定】循環の診断は、循環を作る import の並びを、モジュールの名前で `Lib.A -> Lib.B -> Lib.A` の形に示す。主な位置は循環を閉じる辺の位置とし、循環の中のほかの辺の位置を補助の位置として示す。内部依存の辺には構文の Span を使う。
+[Decision] Cycle diagnostics display the cyclic import chain using module names in the form `Lib.A -> Lib.B -> Lib.A`. The primary span is the edge closing the cycle, with other edges in the cycle shown as secondary spans; internal-dependency edges use the syntax's `Span`.
 
-実行を始めるモジュールは取り込めない（前節の手順 4）ので、循環に実行を始めるモジュールが含まれることはない。循環の検出は、構文の誤りのあるファイルがあっても、構文解析できた import の宣言について行い、ほかの読み込みの誤りと一緒に報告する。
+Because the starting module cannot be imported (step 4 of the previous section), it never participates in a cycle. Cycle detection runs on successfully parsed `import` declarations even when some files have syntax errors, reporting cycles alongside other loading errors.
 
-【決定】解析済みの Die から Trait と IO.Process の内部依存を抽出し、通常の読み込みのキューで標準モジュールを共有する。利用者の名前空間や AST の import は増やさず、架空の宣言番号を作らない。説明の中の式も抽出の走査に含める。本番の parser から通常の読み込みへ接続し、import のない die も標準依存を追加する。明示 import の有無によらず通常の循環検査を通す。
+[Decision] Internal dependencies on `Trait` and `IO.Process` are extracted from parsed `Die` actions and share standard modules through the normal loading queue, without growing user namespaces or AST imports or fabricating declaration IDs. Expressions inside messages are included in extraction traversal. Production parsing connects to ordinary loading so even `die` without imports adds standard dependencies, passing through normal cycle checking regardless of explicit imports.
 
-### 標準ライブラリのソースの持ち方
+### Storing standard library source
 
-【決定】標準ライブラリは処理系と一緒に配るモジュールの全体であり、prelude はそのうち import なしで使える部分である（[名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)）。標準ライブラリのソースは、利用者のモジュールと同じ構文のモジュールとして書き、`public` を付けたものを公開する。モジュール `Benitoite.X.Y` のソースは、標準ライブラリの根の下の `X/Y.bnt` に置き、診断などに示す表示名は `<benitoite>/X/Y.bnt` とする。組み込みの関数は、本体のない関数の宣言に `@builtin("名前")` を付けて宣言する（[字句解析器と構文解析器](02-03-frontend.md)の「標準ライブラリのソースの構文」）。
+[Decision] The standard library is the entire set of modules distributed with the language implementation, and the prelude is the subset usable without `import` ([Names, scope, and modules](../01-spec/01-03-names-modules.md)). Standard library source is written as modules using the same syntax as user modules and exposes items with `public`. Source for module `Benitoite.X.Y` lives at `X/Y.bnt` under the standard library root and has display name `<benitoite>/X/Y.bnt` in diagnostics. Built-in functions are declared as bodyless function declarations annotated with `@builtin("name")` ("Standard library source syntax" in [Lexer and parser](02-03-frontend.md)).
 
-【方針】標準ライブラリのソースのファイルは、処理系のソースコードの中の標準ライブラリの根のディレクトリに置き、Rust の `include_str!` マクロで処理系に埋め込む。`include_str!` は、指定したファイルの内容を、コンパイルのときに `&'static str` の値として読み込む（[include_str!](https://doc.rust-lang.org/std/macro.include_str.html)）。処理系は、根からの相対パス（`IO/Console.bnt`）から内容を引く表を持ち、読み込みの段はこの表でモジュールを引く。
+[Provisional] Standard library source files live in the standard library root directory inside the language implementation's source tree and are embedded via Rust's `include_str!` macro, which loads a file's contents at compile time as `&'static str` ([include_str!](https://doc.rust-lang.org/std/macro.include_str.html)). The language implementation holds a table mapping relative paths from the root (`IO/Console.bnt`) to contents, and the loading stage looks up modules in this table.
 
-【決定】読むのは、prelude のモジュールと、import で辿れる標準ライブラリのモジュールだけである（[パイプライン](02-01-pipeline.md)）。
+[Decision] Only prelude modules and standard library modules reachable via `import` are loaded ([Pipeline](02-01-pipeline.md)).
 
-【方針】標準ライブラリの実装は、次のものから成る。
+[Provisional] The standard library implementation consists of the following components.
 
-| 部分 | 内容 | 持ち方 |
+| Component | Contents | Storage |
 |---|---|---|
-| 標準ライブラリのソース | 標準ライブラリのモジュール。型・レコード・型クラス・実装・エフェクトの宣言、言語で書く関数（[標準ライブラリ](../03-interop/03-06-stdlib.md)で実装の欄をソースとした関数と、その補助の関数）、`@builtin` を付けた組み込みの関数の宣言 | 処理系に埋め込んだソースファイル |
-| 組み込みの関数の表 | `@builtin` の名前から、Rust の実装への対応 | 処理系の Rust のコードに書いた表 |
-| 組み込みの型の表 | ソースに宣言の構文がない、組み込みの型（基本型、`List`・`Map`・`Set`・`Bytes`・`Reference`・`Lazy`・`Task`・`TaskGroup`・`IOError`・`NetworkError`・`Regex.Pattern`・`Regex.Match`・`Random.Generator` など）の、名前、型パラメータの数、属する標準ライブラリのモジュール | 同上 |
-| 数の型の名前の表 | 組み込みの型の番号と、正の名前・受け付ける別名・表示名の対応 | 同上 |
-| 組み込みのエフェクトの表 | ソースの宣言で表せないエフェクト（操作を持たない `State` と、ほかのエフェクトをまとめた `IO.All`）と、`IO.All` がまとめるエフェクトの一覧 | 同上 |
-| 標準ライブラリのモジュールの一覧 | すべての標準ライブラリのモジュールの名前と、prelude に入るか、非公式のモジュールか | 同上 |
+| Standard library source | Standard library modules: type, record, type class, implementation, and effect declarations; functions written in Benitoite (marked as source-implemented in [Standard library](../03-interop/03-06-stdlib.md) plus helper functions); `@builtin` declarations of built-in functions | Source files embedded in the language implementation |
+| Built-in function table | Mapping from `@builtin` names to Rust implementations | Table written in the language implementation's Rust code |
+| Built-in type table | Names, type-parameter counts, and owning standard library modules of built-in types lacking declaration syntax (basic types, `List`, `Map`, `Set`, `Bytes`, `Reference`, `Lazy`, `Task`, `TaskGroup`, `IOError`, `NetworkError`, `Regex.Pattern`, `Regex.Match`, `Random.Generator`, etc.) | Same as above |
+| Numeric type name table | Mapping between built-in type IDs and canonical names, accepted aliases, and display names | Same as above |
+| Built-in effect table | Effects unrepresentable by source declarations (operationless `State` and aggregate `IO.All`) and the list of effects aggregated by `IO.All` | Same as above |
+| Standard library module list | Names of all standard library modules, plus whether each belongs to the prelude or is unofficial | Same as above |
 
-これらの表は、初期化の後に変更しないので、大域に置いてよい（[パイプライン](02-01-pipeline.md)の「コンパイル済みプログラムと実行ごとの状態」）。
+Because these tables are immutable after initialization, they may be held globally ("Compiled program and per-run state" in [Pipeline](02-01-pipeline.md)).
 
-【決定】数の型の正の名前・別名・表示名は、組み込みの型の定義とは別の名前の表で持つ。`Integer64` と `Integer`、`Float64` と `Float`、`UnsignedInteger8` と `Byte`、`UnsignedInteger64` と `UnsignedInteger` は、それぞれ同じ `BuiltinTypeId` を指す。既存の型の番号と定義の所属を保ち、新しい七種だけを型の表の末尾に加える。表示名は `Integer`・`Float`・`Byte` を保ち、新しい七種は幅付きの名前とする。理由: 型の同一性と型クラスの実装の所属を変えず、既存の診断やインターフェースの表示を保つためである。
+[Decision] Canonical names, aliases, and display names of numeric types are held in a separate name table from built-in type definitions. `Integer64` and `Integer`, `Float64` and `Float`, `UnsignedInteger8` and `Byte`, and `UnsignedInteger64` and `UnsignedInteger` each denote the same `BuiltinTypeId`. Existing type IDs and owning modules are preserved, with only the seven new widths appended to the end of the type table; display names preserve `Integer`, `Float`, and `Byte` while the seven new widths use width-explicit names. Rationale: To keep type identity and type class implementation ownership unchanged and preserve existing diagnostics and interface displays.
 
-prelude の名前だけでなく、数の各標準モジュールの同名の型にも、名前の表から同じ型の番号を登録する。標準ライブラリの名前の索引 `stdlib_names` は、その型の束縛と公開した関数を載せる。型を書く位置での `Integer64`・`Benitoite.Integer64`・`Integer64.Integer64` は同じ型になり、修飾の段での `Integer64` はその標準モジュールを指す。利用者が書く `type` の別名は従来どおり型検査で展開し、この組み込みの名前の表に追加しない。
+In addition to prelude names, the same type IDs from the name table are registered on the identically named types in each numeric standard module. The standard library name index `stdlib_names` records those type bindings and public functions. In type position, `Integer64`, `Benitoite.Integer64`, and `Integer64.Integer64` denote the same type, while `Integer64` as a qualifier segment denotes that standard module. User-written `type` aliases continue to be expanded during type checking and are not added to this built-in name table.
 
-【方針】標準ライブラリのソースは、次のように扱う。
+[Provisional] Standard library source is handled as follows.
 
-- 名前解決は、`@builtin` の名前が組み込みの関数の表にあることを確かめる。なければ、標準ライブラリのソースの誤り（処理系の不具合）とする。宣言の型が Rust の実装と合うことは、処理系のテストで確かめる。
-- 組み込みの型は、属するモジュール（[ライブラリの構成](../03-interop/03-01-library-structure.md)の「処理系が特別に扱う型と関数」）のトップレベルの型として束縛を作る。`Unit` は、`State` と同じく prelude の名前として束縛を作る。組み込みのエフェクトの表のエフェクトは、`State` を prelude の名前として、`IO.All` を prelude のモジュール `Benitoite.IO` のトップレベルのエフェクトとして束縛を作る。
-- `Console.Write` などの操作を持つ組み込みのエフェクトは、標準ライブラリのソースに普通のエフェクトの宣言として書く。操作の束縛の種類は、利用者の操作と同じくエフェクトの操作である。名前解決は、組み込みのエフェクトの操作の束縛ごとに、操作の `Benitoite` の名前空間の名前（`Benitoite.IO.Console.writeLine` など）で組み込みの関数の表を引き、見つけた項目を組み込みの操作の表（後述の「束縛と表」）に載せる。表にない操作は、標準ライブラリのソースの誤り（処理系の不具合）とする。脱糖は、この表を使って組み込みの操作の呼び出しを組み込みの関数 `b[T̄; Ē]` の適用に移す（[中間表現と脱糖](02-06-ir-and-lowering.md)の「脱糖」）。どのハンドラも処理しない操作は、処理系が、その組み込みの関数に当たるハンドラ表の関数で行う（[ランタイム](02-09-runtime.md)の「組み込みの操作とハンドラ表」）。
-- 標準ライブラリのソースの中だけで使う組み込みの関数と補助の関数は、`public` を付けずに宣言する。宣言したモジュールの中からだけ使え、利用者のモジュールの名前と束縛の番号で区別されるので、同じ名前でも衝突しない。
-- 標準ライブラリのモジュール `Benitoite.X` が同じ名前の型 `X` を宣言しているとき（`Benitoite.List` の型 `List` など）、名前 `X` は、型を書く位置ではその型を、修飾の段ではそのモジュールを指す。`List.map` の `List` は、型 `List` のモジュールとして、モジュール `Benitoite.List` のトップレベルの名前を引く（[名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)の「トップレベルの名前空間」）。
+- Name resolution verifies that every `@builtin` name exists in the built-in function table; a missing entry is a standard library source error (internal error). Agreement between declared types and Rust implementations is verified by tests of the language implementation.
+- Built-in types get bindings as top-level types in their owning modules ("Types and functions special-cased by the language implementation" in [Library structure](../03-interop/03-01-library-structure.md)). `Unit` gets a prelude binding like `State`. Effects from the built-in effect table get bindings with `State` as a prelude name and `IO.All` as a top-level effect of prelude module `Benitoite.IO`.
+- Built-in effects with operations such as `Console.Write` are written as ordinary effect declarations in standard library source, and their operations have the same effect-operation binding kind as user operations. For each built-in effect operation binding, name resolution looks up its `Benitoite` namespace name (`Benitoite.IO.Console.writeLine`, etc.) in the built-in function table and records the match in the built-in operation table ("Bindings and tables" below); a missing operation is a standard library source error (internal error). Desugaring uses this table to lower calls to built-in operations into built-in function applications `b[T̄; Ē]` ("Desugaring" in [Intermediate representations and desugaring](02-06-ir-and-lowering.md)). Operations not caught by any handler are executed by the language implementation via the corresponding handler-table function for that built-in function ("Built-in operations and handler tables" in [Runtime](02-09-runtime.md)).
+- Built-in functions and helper functions used only inside standard library source are declared without `public`; they are accessible only inside their declaring module and are distinguished from user module names by binding ID, avoiding collisions even with identical names.
+- When standard library module `Benitoite.X` declares a type `X` of the same name (such as type `List` in `Benitoite.List`), name `X` denotes the type in type position and the module as a qualifier segment; `List` in `List.map` looks up top-level names of module `Benitoite.List` as the module of type `List` ("Top-level namespace" in [Names, scope, and modules](../01-spec/01-03-names-modules.md)).
 
-【方針】標準ライブラリのソースの誤りは処理系の不具合であり、処理系のテストで検出する（[処理系のテスト戦略](../07-quality/07-03-compiler-testing.md)）。検査のたびに、読む標準ライブラリのモジュールも利用者のモジュールと同じく名前解決から型検査までの段を通す。
+[Provisional] Errors in standard library source are internal errors of the language implementation caught by tests of the language implementation ([Compiler testing strategy](../07-quality/07-03-compiler-testing.md)). On every check, loaded standard library modules run through name resolution through type checking alongside user modules.
 
-【決定】標準モジュールと同名の内部宣言を選ぶ位置にEffectを含める。Logのモジュール束縛を組み込みの根の名前で上書きせず、標準内部宣言Log.Logの識別を組み込みのエフェクト表と照合する。利用者同名の宣言には正規表示Logを適用しない。診断の位置のモジュールで利用者のモジュールなどがpreludeのLogを隠している場合、W0501の置換とE0501の修正案は `uses Benitoite.Log` と書く。
+[Decision] `Effect` is included among positions selecting an inner declaration with the same name as a standard module. The module binding of `Log` is not overwritten by a built-in root name, and identification of standard inner declaration `Log.Log` matches against the built-in effect table; canonical display `Log` is not applied to identically named user declarations. When a user module or similar shadows prelude `Log` in the diagnostic's module, W0501 replacements and E0501 suggestions write `uses Benitoite.Log`.
 
-### 範囲引数の解決
+### Resolving scope arguments
 
-【決定】略記の群の名前は最初の原子で一度だけ解決し、成功したエフェクトの束縛を後続の原子でも使う。名前の検索や種類の誤りの診断と修正案は、展開した原子ごとに重ねない。
+[Decision] The name of a shorthand group is resolved only once on the first atom, reusing the succeeding effect binding for subsequent atoms so name-lookup and kind-error diagnostics and suggestions are not repeated per expanded atom.
 
-【決定】エフェクトの束縛と標準ライブラリの所有元を確認してから、引数の種類を検査する。標準の `File.Read`・`File.Write` はパス、`Http.Connect` はホストとポートの組として `types::scope` で正規化する。同名の利用者のエフェクトにはこの規則を付けない。`Failure.Fail` だけは従来どおり一つの値の型引数を名前解決する。利用者のエフェクトと `IO.All`・`State` 等の対象を持たない名前への引数は E0513 とする。File に型引数を書いた場合と範囲の空・個数・種類・字句の不正は E0520 とする。`InvalidScope::Internal` は入力の誤りにせず、報告の種類を Internal とする（CLI の終了状態3）。
+[Decision] Argument kinds are checked only after confirming the effect binding and standard library ownership. Standard `File.Read` and `File.Write` normalize paths, and `Http.Connect` normalizes host-and-port pairs via `types::scope`. Paths are parsed via `scope::text::parse_pattern_text` for absolute, based, and `secrets` forms, with relative ranges anchored at `root`; name resolution reads neither OS paths nor environment variables. Identically named user effects do not receive these rules. `Failure.Fail` alone resolves one value type argument as before. Arguments on user effects or untargeted names such as `IO.All` or `State` report E0513. Writing type arguments on `File` or empty, wrong-count, wrong-kind, or malformed ranges reports E0520. `InvalidScope::Internal` is not treated as a user input error and is reported as `Internal` (CLI exit status 3).
 
-【決定】正規化した範囲は注釈のノード番号で範囲の表へ残し、型検査が効果の原子と型の添字へ渡す。明示した同一原子の重複は、展開後の名前と範囲を比較し、元の両要素の位置を示す。範囲の正規化で AST の字句・群・要素の位置を変えない。登録された範囲付き標準値型以外への範囲引数は拒否する。この E0520 では、束縛の型パラメータが一つ以上なら型引数を期待すると示し、なければ範囲引数を取らないと示す。
+[Decision] Normalized ranges are recorded in the range table keyed by annotation node ID and passed by type checking to effect atoms and type indices. Explicit duplicate identical atoms compare expanded names and ranges and show spans of both original elements. Range normalization never mutates AST tokens, groups, or element spans. Scope arguments on anything other than registered scoped standard value types or type aliases matching the rule below are rejected; this E0520 states that type arguments are expected when the binding has one or more type parameters, and otherwise states that it takes no scope arguments.
 
-### 位置の式の事前展開
+Once `File.Read` resolves to the standard effect, its scope-argument check rejects a list expression retained as a candidate, as in `uses File.Read[[secretPath]]`. E0520 points to the invalid element `[secretPath]`, including the inner brackets and excluding the outer brackets.
 
-【決定】パイプラインは名前解決後、型検査前に `Benitoite.SourceLocation.here` の束縛を指す引数なしの直接呼び出しを展開する。共有のIdGenから欄とリテラルのノード番号を振り、通常のLocationレコード名と三つの欄を解決済みの標準束縛へ結ぶ。型検査・定数評価・脱糖には通常レコードとリテラルだけを渡す。hereのための新しいコア項は作らない。
+[Decision] For a type alias declaring one or more bracketed parameters that are all range parameters with no value parameters, bracketed actual arguments are partitioned in parameter declaration order: a closed `path` or `host` takes one element, a closed `endpoint` takes two elements (host and port), and a range variable takes one element regardless of kind. A port takes one element whether a single point or a closed range. The same rule applies to aliases with a single range parameter; aliases with value parameters do not partition bracketed actual arguments under this rule. Rationale: The two elements of an `endpoint` specify a single range rather than two independent scope arguments.
 
-【決定】値化やパイプなどの不正な位置の式はE0467を報告し、その式を同じノード番号・範囲の誤りの式（`Expr::Error`）に置き換える。誤りの式は型検査の既存の回復（[型検査](02-05-typechecker.md)の「誤りの報告と検査の継続」）で扱い、プログラム全体の独立した誤りも報告する。誤りの式そのものには定数の形のE0433を重ねず、誤りの式を含む関数では、失われた引数のエフェクトに基づくW0501の修正案を出さない。診断の一次位置と誤りの式の範囲を一致させ、型検査はこの位置を原因の識別に使う。注釈のない束縛と再束縛、および複合型の未知の部分では、後の型注釈や引数の要求から元の値へ流し込まれた型を、さらに後の不一致の根拠にしない。既知の外側と別の部分の不一致は残す。束縛自身の型注釈に対する不一致は残す。引数のある直接呼び出しは置き換えず、通常の個数・ラベルの診断へ渡す。誤りがあれば外部の照合・脱糖・実行へは進まない。
+In a group parsed as scope-argument candidates, missing elements of the required shape, excess elements, or normalization failures report E0520. Missing elements identify the parameter name and kind; excess elements explain that each parameter takes one range; a trailing port after an `endpoint` range variable notes that the variable represents the entire endpoint. Range variable kinds are also checked. Closed `host` and `endpoint` values passing normalization and group checking undergo W0405 checking on their original specifications.
 
-【決定】doc実行器は既存のSourceMapと元ソースを検査の開始時に渡し、型検査・定数評価より前に元コメントの位置を求める。診断を復元した後に実行時の値を書き換えない。内部生成コードに利用者の呼び出しを補わない。
+For example, given alias `Pair` with two `path` parameters, `Pair["/a", "/b"]` has a closed leading element and `Pair[P, "/b"]` mixes a name and a closed element; both resolve as scope-argument groups. Name-only `Pair[P, P]` resolves through type-argument syntax, looking up names as range variables at declared range-parameter positions. Too few resolved names in `Pair[P]` report E0410 during type checking. Excess range variables such as `Pair[P, P, P]` resolve positions beyond declared range parameters as type names, reporting E0304 on the excess range variable (or E0410 in type checking if the extra name also resolves as a type name).
 
-### 束縛と表
+### Pre-expansion of source location expressions
 
-【決定】opaqueの印はData/RecordのBinding.opaqueにだけ保持する。構成子のCtor.dataと欄のField.recordから親型を引き、親型のmoduleと使用元のModuleIdが違えば、Value・Record構築/更新・構成子/レコードパターンの位置でE0340を返す。型参照の位置は受理する。checked_name・record_call_nameとパターンの共通の検索を通し、自動アクセサ・パイプ・部分適用・値化にも同じ判定を使う。型別名は既存の型参照として扱い、構築の機能を追加しない。内部の型表・構成子表を減らさない。
+[Decision] After name resolution and before type checking, the pipeline expands zero-argument direct calls denoting the `Benitoite.SourceLocation.here` binding. Using the shared `IdGen`, it allocates node IDs for fields and literals and links the ordinary `Location` record name and three fields to resolved standard bindings, passing only ordinary records and literals to type checking, constant evaluation, and desugaring. No new core term is introduced for `here`.
 
-公開契約の検査では不透明型自身の構成子引数と欄を免除し、宣言の型パラメータの参照は免除せず、公開関数・公開メソッドの署名の検査も保つ。宣言だけの収集もresolved.bindingsに印と所有元を残し、生成道具が生成先からの使用可否を判定できるようにする。
+[Decision] Invalid source location expressions such as value references or pipes report E0467 and replace the expression with an error expression (`Expr::Error`) having the same node ID and span. Error expressions follow existing type-checker recovery ("Error reporting and continuing checking" in [Type checker](02-05-typechecker.md)) so independent errors across the program are also reported. Constant-form E0433 is not stacked on the error expression itself, and functions containing error expressions do not emit W0501 suggestions based on lost argument effects. The diagnostic's primary span matches the error expression's span, which the type checker uses to identify the cause. For unannotated bindings/rebindings and unknown parts of compound types, types flowed back to the original value from later type annotations or argument requirements are not used as evidence for further downstream mismatches, while mismatches against known outer types, independent parts, or a binding's own type annotation remain reported. Direct calls with arguments are not replaced and fall through to normal arity/label diagnostics. Whenever any error exists, external verification, desugaring, and execution do not proceed.
 
-【決定】名前解決は AST を変更せず、次の表を出力する（[パイプライン](02-01-pipeline.md)の「段と段の間のデータ」）。
+[Decision] The doc runner passes the existing `SourceMap` and original source at the start of checking and computes original comment positions before type checking and constant evaluation, without rewriting runtime values after restoring diagnostics or synthesizing user calls in internally generated code.
 
-| 表 | 鍵 | 値 |
+### Bindings and tables
+
+[Decision] The `opaque` flag is stored only on `Binding.opaque` of `Data`/`Record` bindings. Looking up the parent type via `Ctor.data` for constructors and `Field.record` for fields, whenever the parent type's module differs from the usage site's `ModuleId`, E0340 is emitted in value, record construction/update, and constructor/record pattern positions, while type-reference positions are accepted. Passing through shared `checked_name`, `record_call_name`, and pattern lookup applies the same rule to automatic accessors, pipes, partial application, and value references. Type aliases are handled as existing type references without adding construction capabilities, and internal type/constructor tables are not reduced.
+
+Public-contract checks exempt an opaque type's own constructor arguments and fields while keeping checks on declared type-parameter references and public function/method signatures. Declaration-only collection also preserves the flag and owning module in `resolved.bindings` so generation tools can determine usability from target modules.
+
+[Decision] Name resolution does not mutate the AST and outputs the following tables ("Data between stages" in [Pipeline](02-01-pipeline.md)).
+
+| Table | Key | Value |
 |---|---|---|
-| 束縛の表 | 束縛の番号 | 束縛の種類、名前、宣言したモジュールの ID、宣言したノードのノード番号（組み込みの型と組み込みのエフェクトは表の項目）、span、`public` だけを付けたか、`public(package)` を付けたか、Data/Recordの `opaque` の印、`@deprecated` の文字列 |
-| 参照の表 | 名前を使う箇所のノード番号 | 束縛の番号 |
-| 範囲の表 | 範囲付き注釈のノード番号 | 名前の種類を確認し正規化した閉じた範囲（`ResolveOutput.scopes`）。非 Top の注釈だけを載せる |
-| 公開の表 | モジュールの ID と名前 | `public` の束縛の番号（`ResolveOutput.exports`） |
-| パッケージの中だけの公開の表 | モジュールの ID と名前 | `public(package)` の束縛の番号。名前解決の内部で持つ |
-| 外部の宣言の表 | `@external` を付けた関数と型の束縛の番号 | 属性の文字列と宣言の位置。外部の宣言の照合の段が、関数にはコンポーネントのバイト列と型の変換表、型にはコンポーネントのバイト列と resource の書き出しの名前を加える（[外部の関数](../03-interop/03-10-external-functions.md)の「照合」） |
-| 組み込みの操作の表 | 組み込みのエフェクトの操作の束縛の番号 | 組み込みの関数の表の項目（前述の「標準ライブラリのソースの持ち方」） |
-| prelude を隠した参照の表 | 利用者の名前が prelude の名前を隠した参照のノード番号 | 隠された prelude の束縛の番号 |
-| 宣言の表 | 名前を束縛する箇所（宣言）のノード番号 | 束縛の番号 |
-| 標準ライブラリの名前の索引 | `Benitoite` から始まる完全な名前（`Benitoite.Option.Some`） | 束縛の番号。読んだ標準ライブラリのモジュールの公開した名前と、その中の構成子・フィールド・メソッド・操作を載せる。処理系は、組み込みの型・関数・エフェクトを、綴りでなくこの名前で照合する |
-| 入口 | （一つだけ） | 実行を始めるモジュールのトップレベルの関数 `main` の束縛の番号。なければ空（後述の「宣言の検査」） |
+| Binding table | Binding ID | Binding kind, name, declaring module ID, declaring node ID (table entry for built-in types and built-in effects), `span`, whether `public` only or `public(package)` was written, `opaque` flag for `Data`/`Record`, `@deprecated` string |
+| Reference table | Node ID of name-use site | Binding ID |
+| Range table | Node ID of scoped annotation | Kind-checked normalized closed range expression `RangeExpr` (`ResolveOutput.scopes`), holding only non-`Top` annotations |
+| Export table | Module ID and name | `public` binding ID (`ResolveOutput.exports`) |
+| Package visibility export table | Module ID and name | `public(package)` binding ID, held internally during name resolution |
+| External declaration table | Binding ID of `@external` function or type | Attribute string and declaration span; external declaration verification adds component bytes and type conversion table for functions, or component bytes and resource export name for types ("Matching" in [External functions](../03-interop/03-10-external-functions.md)) |
+| Built-in operation table | Binding ID of built-in effect operation | Built-in function table entry ("Storing standard library source" above) |
+| Prelude-shadowing reference table | Node ID of reference where a user name shadowed a prelude name | Shadowed prelude binding ID |
+| Declaration table | Node ID of name-binding site (declaration) | Binding ID |
+| Standard library name index | Full name starting with `Benitoite` (`Benitoite.Option.Some`) | Binding ID. Contains public names of loaded standard library modules along with their constructors, fields, methods, and operations; the language implementation matches built-in types, functions, and effects by this name rather than spelling |
+| Entry point | (Singleton) | Binding ID of top-level function `main` in the starting module, or empty if absent ("Declaration checks" below) |
 
-【決定】構成子・フィールド・メソッド・操作の束縛は、包む宣言の公開の段階を受け継ぐ。
+[Decision] Constructor, field, method, and operation bindings inherit the visibility level of their enclosing declaration.
 
-【決定】束縛の番号は、検査全体で一意であり、宣言したモジュールの ID を持つ。モジュールの間の参照は、参照の表でこの番号に結び付ける（リンク）。脱糖より後の段は、定義を束縛の番号で指すので、モジュールの名前と公開を扱わない（[コア計算と脱糖](../01-spec/01-12-core-calculus.md)の「モジュールと import、公開」）。
+[Decision] Binding IDs are unique across the entire check and carry their declaring module ID. Cross-module references are linked to these IDs in the reference table (linking). Stages after desugaring refer to definitions by binding ID and do not handle module names or visibility ("Modules" in [Core calculus and desugaring](../01-spec/01-12-core-calculus.md)).
 
-【方針】束縛の番号は、ノード番号と同じく、検査ごとに持つ数え上げの状態から振る。トップレベルの宣言の束縛には、モジュールの ID の順に、各モジュールの中では宣言の順に番号を振るので、同じソースの集まりからは同じ番号が振られる。
+[Provisional] Binding IDs are allocated from a per-check counter just like node IDs. Top-level declaration bindings are numbered in module ID order and declaration order within each module, so the same set of sources always receives the same IDs.
 
-【方針】束縛の種類は次のとおりである。
+[Provisional] Binding kinds are as follows.
 
-| 束縛の種類 | 宣言したノード |
+| Binding kind | Declaring node |
 |---|---|
-| トップレベルの関数（実装の中の関数を含む） | 関数の宣言 |
-| 組み込みの関数 | `@builtin` を付けた本体のない関数の宣言 |
-| 定数 | 定数の宣言 |
-| データ構成子 | データ構成子の宣言 |
-| 型、組み込みの型 | 型の宣言、組み込みの型の表の項目 |
-| 型の別名 | 型の別名の宣言 |
-| 外部の型 | `@external` を付けた右辺のない型の宣言 |
-| レコード | レコードの宣言 |
-| フィールド（フィールドを取り出す関数を兼ねる） | フィールドの宣言 |
-| 型クラス | 型クラスの宣言 |
-| メソッド | メソッドの宣言 |
-| エフェクト、組み込みのエフェクト | エフェクトの宣言、組み込みのエフェクトの表の項目 |
-| エフェクトの操作 | 操作の宣言 |
-| モジュール | import の宣言（取り込んだモジュールに付けた名前）。prelude のモジュールと名前空間の根 `Benitoite` は、モジュールの表の項目 |
-| 型パラメータ、エフェクト変数 | 型パラメータの宣言 |
-| 局所の束縛 | 引数、束縛の文（`bind`・`shadow`）の左辺の名前とパターンの変数、ラムダの引数、パターンの変数（リストのパターンの残りの変数を含む）、`with` の束縛、`handle` の節の引数 |
+| Top-level function (including functions inside implementations) | Function declaration |
+| Built-in function | Bodyless function declaration annotated with `@builtin` |
+| Constant | Constant declaration |
+| Data constructor | Data constructor declaration |
+| Type, built-in type | Type declaration, built-in type table entry |
+| Type alias | Type alias declaration |
+| External type | Bodyless type declaration annotated with `@external` |
+| Record | Record declaration |
+| Field (also serves as field accessor function) | Field declaration |
+| Type class | Type class declaration |
+| Method | Method declaration |
+| Effect, built-in effect | Effect declaration, built-in effect table entry |
+| Effect operation | Operation declaration |
+| Module | `import` declaration (name given to imported module); prelude modules and namespace root `Benitoite` are module-table entries |
+| Type parameter, effect variable | Type parameter declaration |
+| Local binding | Parameter, left-hand name and pattern variables of binding statements (`bind`/`shadow`), lambda parameter, pattern variables (including rest variable of list patterns), `with` binding, `handle` clause parameter |
 
-実装（`implement`）は名前を持たないので、束縛を作らない。実装の中の関数は束縛を作るが、モジュールのトップレベルの名前の表と公開の表には入れない。型検査器と脱糖は、実装を宣言のノード番号で指す。実装の中の関数の宣言の名前は、型クラスのメソッドを使う箇所として、参照の表でメソッドの束縛に結び付ける。
+Implementations (`implement`) have no name and create no binding. Functions inside implementations create bindings but are not entered into module top-level name tables or export tables; the type checker and desugaring refer to implementations by declaration node ID, and each implementation function's declaration name is linked to the type class method binding in the reference table as a method-use site.
 
-名前を使う箇所は、式の名前、名前の型、`uses` の並びの中のエフェクトの名前、構成子のパターンとレコードのパターン、レコードの構築とパターンのフィールドの名前、`handle` の節の操作の名前、制約と `implement` と上位の型クラスに書いた型クラスの名前、import の宣言のモジュールの名前、実装の中の関数の宣言の名前のノードである。修飾された名前は、段ごとに指す束縛を定め、最後の段が指す束縛を参照の表に載せる。
+Name-use sites are expression names, named types, effect names in `uses` lists, constructor and record patterns, field names in record construction and patterns, operation names in `handle` clauses, type class names in constraints, `implement`, and superclasses, module names in `import` declarations, and function-declaration name nodes inside implementations. Qualified names determine the binding denoted by each segment and record the final segment's binding in the reference table.
 
-### 解決の手順
+### Resolution procedure
 
-【決定】名前解決は、プログラム全体を一つの単位として行う。すべてのモジュールのトップレベルの宣言を先に集めて公開の表を作り、その後で本体を解決する。
+[Decision] Name resolution operates on the entire program as a single unit, first collecting top-level declarations of all modules to build export tables and then resolving bodies.
 
-【方針】名前解決は、次の順に行う。モジュールは、どの手順でもモジュールの ID の順に扱う。
+[Provisional] Name resolution runs in the following order, processing modules in module ID order at every step.
 
-1. トップレベルの名前を集める。各モジュールのトップレベルの宣言（関数、定数、型、型の別名、レコード、型クラス、エフェクト）と、宣言の中の名前（構成子、フィールド、メソッド、エフェクトの操作）の束縛を作り、モジュールごとのトップレベルの名前の表と公開の表を作る。組み込みの型とエフェクトの束縛もここで作る。[名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)の「トップレベルの名前空間」の誤り（名前の重複、`Benitoite` という名前）、一つの型の宣言の中の構成子の名前の重複、一つのレコードの中のフィールドの名前の重複、エフェクトとモジュールの同じ名前（標準のBuiltinEffectDefに一致するLog.Logだけを除く）、操作と同じモジュールの関数・定数の同じ名前を、ここで報告する。
-2. import の宣言を解決する。各 import の宣言に付けた名前（最後の要素か `as` の名前）の束縛を、モジュールの表の取り込み先に結び付ける。import の宣言の誤り（後述）を、ここで報告する。
-3. 宣言のシグネチャを解決する。関数・メソッド・操作の引数の型と戻り値の型と `uses`、型パラメータの制約、構成子の引数の型、フィールドの型、型の別名の右辺、定数の型の注釈、型クラスの上位の型クラス、`implement` の型クラスと対象の型を解決する。
-4. 宣言の検査を行う（後述の「宣言の検査」）。
-5. 本体を解決する。関数（実装の中の関数を含む）の本体と、定数の定数式を、有効範囲の積み重ねを持って辿り、名前を解決する。
-6. 本体の後の検査を行う。定数の循環を判定する（後述の「宣言の検査」）。定数式の形は、型検査器が定数の検査の最初に判定する（[型検査器](02-05-typechecker.md)の「定数の検査と評価」）。
+1. Collect top-level names. Create bindings for each module's top-level declarations (functions, constants, types, type aliases, records, type classes, effects) and inner declaration names (constructors, fields, methods, effect operations) to build per-module top-level name tables and export tables; built-in type and effect bindings are also created here. Report "Top-level namespace" errors from [Names, scope, and modules](../01-spec/01-03-names-modules.md) (duplicate names, naming an item `Benitoite`), duplicate constructor names within one type declaration, duplicate field names within one record, identical effect and module names (except `Log.Log` matching standard `BuiltinEffectDef`), and operation names colliding with functions or constants in the same module.
+2. Resolve `import` declarations. Link each `import` declaration's local name (last segment or `as` alias) to its target in the module table, reporting `import` declaration errors (below).
+3. Resolve declaration signatures. Resolve parameter types, return types, and `uses` of functions, methods, and operations, type-parameter constraints, constructor argument types, field types, type alias right-hand sides, constant type annotations, type class superclasses, and `implement` type classes and target types.
+4. Run declaration checks ("Declaration checks" below).
+5. Resolve bodies. Traverse function bodies (including implementation functions) and constant expressions with a scope stack to resolve names.
+6. Run post-body checks. Detect constant cycles ("Declaration checks" below). Constant-expression syntax restrictions are checked at the start of constant checking by the type checker ("Constant checking and evaluation" in [Type checker](02-05-typechecker.md)).
 
-手順 3 と 5 は、宣言ごとに独立に行い、ある宣言の誤りは、ほかの宣言の解決を妨げない。すべての宣言を先に集めるので、宣言の順序とモジュールの順序によらず参照できる。
+Steps 3 and 5 run independently per declaration so an error in one declaration does not block resolving others. Because all declarations are collected first, references do not depend on declaration or module order.
 
-【決定】シグネチャを辿る前に、`Module.file_uses` の効果名と具体型を、そのモジュールの型・効果変数を持たない文脈で一度だけ解決する。元の NodeId と参照先を保持し、各関数の文脈では解決し直さない。直下の関数で最も広い公開範囲（`public`、なければ `public(package)`）の一つを代表とし、この解決済み参照の可視性を一度だけ検査する。個別のシグネチャの可視性は従来どおり関数ごとに検査する。
+[Decision] Before traversing signatures, effect names and concrete types in `Module.file_uses` are resolved once in a context with no type or effect variables for that module, preserving original `NodeId`s and targets without re-resolving per function. Choosing one direct function with the widest visibility (`public`, or `public(package)` if none) as representative, visibility of these resolved references is checked once, while individual signature visibility continues to be checked per function.
 
-【決定】block の式では局所の範囲を一段積んで内部の文列を解決し、終端で降ろす。構築器の境界の印は変更しない。理由: 名前の範囲だけを区切り、外側の構築器に対する専用操作は通常の文列と同じく許すためである。
+[Decision] A `block` expression pushes one local scope level to resolve its inner statement sequence and pops it at the end, without changing builder-boundary markers. Rationale: To delimit only name scope while permitting dedicated operations on outer builders just like ordinary statement sequences.
 
-### import の宣言の誤り
+### Errors in import declarations
 
-【方針】名前解決は、import の宣言について次の誤りを報告する（[名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)の「モジュールと import（初回リリース版）」）。ファイルが見つからないなどの誤りは、読み込みの段が報告済みである（前述の「モジュールの探し方」）。
+[Provisional] Name resolution reports the following errors on `import` declarations ("Modules and imports (first release)" in [Names, scope, and modules](../01-spec/01-03-names-modules.md)); missing files and similar errors are already reported during loading ("Module lookup" above).
 
-- 二つの import の宣言に付けた名前が同じ場合。診断は、少なくとも一方に `as` を書くよう示す。
-- `as Benitoite` と書いた場合。
-- 取り込んだモジュールに付けた名前が、同じファイルの型・レコード・型クラス・エフェクト・型の別名の名前と同じ場合。
-- 一つのファイルの中で、同じモジュールを二度取り込んだ場合（別々の名前を付けた場合を含む）。
-- 組み込みのエフェクトを宣言するモジュールに `as` を書いた場合（本来の名前と同じ別名を含む）。対象は、取り込み先が prelude か標準ライブラリのモジュールで、名前から先頭の `Benitoite` を除いた部分が、組み込みのエフェクトの表のどれかのエフェクトを宣言するモジュールと一致するものである。名前の綴りの規則ではなく、この表から決める。診断（E0339）は、そのモジュールのシグネチャと本体を解決し終えた後に組み立てる。修正案には、`as` から別名までを消す編集と、同じファイルの式・`uses`・型・パターンにある別名への参照の最初の段を、本来の名前に替える編集を含める。衝突は import とトップレベルの名前だけで判定する。本来の名前が別の import の名前かトップレベルの名前と衝突するときは、参照の編集を付けず、削除の編集と書き換えるよう示す文だけにする。同じモジュールの二度目の取り込みには、この誤りを出さない（二度目の取り込みの行を消す修正案と重ねない）。誤りの後も別名で束縛を作り、本来の名前が衝突しなければ、その名前でも同じモジュールを引けるようにする。理由: 本来の名前で書いた `uses` などに、同じ import を足す派生の修正案を重ねないためである。
+- Two `import` declarations introduce the same local name; suggest writing `as` on at least one.
+- Writing `as Benitoite`.
+- An imported module's local name collides with a type, record, type class, effect, or type alias in the same file.
+- Importing the same module twice in one file (even under different aliases).
+- Writing `as` on a module declaring a built-in effect (including an alias identical to its original name). This applies when the target is a prelude or standard library module whose name with leading `Benitoite` stripped matches a module declaring any effect in the built-in effect table, determined from the table rather than spelling rules. Diagnostic E0339 is assembled after resolving that module's signatures and bodies. Its suggestion includes an edit deleting `as` through the alias plus edits replacing the leading segment of references to that alias in expressions, `uses`, types, and patterns in the same file with the original name. Collisions are checked solely against imports and top-level names; if the original name collides with another import or top-level name, omit reference edits and emit only the deletion edit with guidance to rewrite references. This error is not emitted on a second import of the same module (avoiding overlap with the duplicate-import deletion suggestion). Even after the error, a binding is created under the alias and, if the original name does not collide, also under the original name. Rationale: To avoid stacking spurious add-import suggestions on `uses` written with the original name.
 
-【方針】名前の重なりの修正案は、組み込みのエフェクトを宣言するモジュールに `as` を付ける形にしない。その形は、上の誤りを新たに生むからである。
+[Provisional] Name-collision suggestions never suggest adding `as` to a module declaring a built-in effect, as doing so would trigger the error above.
 
-- 二つの import の名前が同じ場合は、`as` を付ける（または別名を変える）編集を、組み込みのエフェクトを宣言するモジュールでない側に付ける。どちらかの import が組み込みのエフェクトを宣言するモジュールに `as` を書いていれば、その `as` を消す修正案が衝突も解くので、改名の修正案を重ねない。両方が組み込みのエフェクトを宣言するモジュールのときも、改名の修正案を出さない。
-- import の名前がトップレベルの宣言の名前と同じ場合は、取り込んだモジュールが組み込みのエフェクトを宣言するモジュールなら、`as` の編集を出さず、宣言の名前を変えるよう示す。その import に `as` を書いていれば、改名の修正案を出さず、`as` を消す修正案に任せる。
+- When two imports share a name, attach the add-`as` (or rename-alias) edit to the one not declaring a built-in effect. If either already wrote `as` on a built-in-effect module, its remove-`as` suggestion also resolves the collision, so no rename suggestion is stacked. When both declare built-in effects, emit no rename suggestion.
+- When an import name collides with a top-level declaration and the imported module declares a built-in effect, omit an `as` edit and suggest renaming the declaration; if that import already has `as`, omit rename suggestions and defer to the remove-`as` suggestion.
 
-import の宣言に付けた名前が prelude の名前と同じときは、誤りにしない。別のモジュールを取り込むと、利用者の名前が prelude の名前を隠す（後述の「名前の引き方」）。同じ prelude のモジュールを明示して取り込んだ場合は、隠したものとして扱わない。
+An import name matching a prelude name is not an error: importing a different module shadows the prelude name ("Name lookup" below), while explicitly importing the same prelude module is not treated as shadowing.
 
-### 宣言の検査
+### Declaration checks
 
-【方針】名前解決は、名前と宣言の関係だけで判定できる次の検査を行う。型を比べる検査（実装の重なりなど）と、実装の対象の型構成子を決めてから行う孤立した実装の検査は、型検査器が行う（[型検査器](02-05-typechecker.md)の「実装の検査」）。
+[Provisional] Name resolution performs the following checks decidable from names and declaration relationships alone. Checks comparing types (such as overlapping implementations) and orphan instance checks after resolving target type constructors are performed by the type checker ("Implementation checks" in [Type checker](02-05-typechecker.md)).
 
-| 検査 | 内容 | 定める箇所 |
+| Check | Description | Defining location |
 |---|---|---|
-| 公開する契約 | `public` または `public(package)` の宣言のシグネチャ（関数の型の内側を含む）と `uses`、上位の型クラス、制約に現れる型・型の別名・型クラス・エフェクトが、宣言の公開の段階以上であること。別のモジュールの `public(package)` の名前も検査する | [名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)の「公開（初回リリース版）」 |
-| 型の別名の循環 | 別名が、直接または別の別名を通して自分自身を参照しないこと。診断は循環する別名の並びを示す | [型システム](../01-spec/01-06-type-system.md)の「型の別名（初回リリース版）」 |
-| 上位の型クラスの循環 | 型クラスの上位の型クラスの関係が循環しないこと | [型システム](../01-spec/01-06-type-system.md) |
-| 型クラスのメソッドの名前 | 一つの型クラスの宣言の中で、二つのメソッドに同じ名前を付けていないこと | [型システム](../01-spec/01-06-type-system.md) |
-| 実装のメソッド | `implement` の中の関数の名前が、型クラスのメソッドのどれかであり、すべてのメソッドを一度ずつ定義していること | [型システム](../01-spec/01-06-type-system.md) |
-| 定数の循環 | 定数の定数式が、直接またはほかの定数を通して自分自身を参照しないこと。診断は循環する定数の並びを示す。手順 6 で判定する | [名前・スコープ・モジュール](../01-spec/01-03-names-modules.md) |
-| `main` の位置 | プログラムの入口として、実行を始めるモジュールのトップレベルの関数 `main` だけを引き、その束縛を型検査器に渡す。ほかのモジュールの `main` は普通の関数として扱う。`main` がないときと、条件を満たさないときの誤りは型検査器が報告する | [名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)の「実行を始めるモジュール（初回リリース版）」、[エフェクト](../01-spec/01-07-effects.md) |
+| Public contract | Types, type aliases, type classes, and effects appearing in signatures (including inside function types), `uses`, superclasses, and constraints of `public` or `public(package)` declarations have at least that declaration's visibility level; `public(package)` names from other modules are also checked | "Visibility (first release)" in [Names, scope, and modules](../01-spec/01-03-names-modules.md) |
+| Type alias cycles | An alias does not reference itself directly or via other aliases; diagnostics display the cyclic alias chain | "Type aliases (first release)" in [Type system](../01-spec/01-06-type-system.md) |
+| Superclass cycles | Superclass relationships among type classes contain no cycles | [Type system](../01-spec/01-06-type-system.md) |
+| Type class method names | No two methods in one type class declaration share a name | [Type system](../01-spec/01-06-type-system.md) |
+| Implementation methods | Every function in `implement` names a method of the type class, and every method is defined exactly once | [Type system](../01-spec/01-06-type-system.md) |
+| Constant cycles | A constant's constant expression does not reference itself directly or via other constants; diagnostics display the cyclic constant chain (checked in step 6) | [Names, scope, and modules](../01-spec/01-03-names-modules.md) |
+| Location of `main` | Looks up only top-level function `main` in the starting module as the program entry point and passes its binding to the type checker; `main` in other modules is an ordinary function. Missing `main` or invalid signatures are reported by the type checker | "Starting module (first release)" in [Names, scope, and modules](../01-spec/01-03-names-modules.md), [Effects](../01-spec/01-07-effects.md) |
 
-【方針】`@deprecated` を付けた宣言を、その宣言の外から名前で参照したときは、名前解決が警告を出し、属性の文字列を示す（[構文](../01-spec/01-02-syntax.md)の「属性（初回リリース版）」）。警告は次の段に進むことを妨げない（[パイプライン](02-01-pipeline.md)）。
+[Provisional] Referencing a `@deprecated` declaration by name from outside that declaration emits a warning from name resolution displaying the attribute string ("Attributes (first release)" in [Syntax](../01-spec/01-02-syntax.md)). Warnings do not block subsequent stages ([Pipeline](02-01-pipeline.md)).
 
-【決定】StringBuilder・ListBuilder・BytesBuilderの標準専用名は、普通のBindingKindや宣言の型を追加せず、標準ModuleIdに結び付けた私有の契約表で判定する。局所の束縛には通常のBindingIdを振り、builder_declsに分類・宣言ノード・宣言元の捕捉境界を記録する。builder_bindsとbuilder_callsは、専用注釈の宣言と直接操作をノード番号から識別する。通常値の参照を記録する前に、専用対象と境界を確認する。import別名も通常のモジュール束縛を通して照合する。
+[Decision] Dedicated standard names `StringBuilder`, `ListBuilder`, and `BytesBuilder` are identified by a private contract table keyed by standard `ModuleId` without adding ordinary `BindingKind` variants or declaration types. Local bindings receive ordinary `BindingId`s, recording classification, declaration node, and capture boundary in `builder_decls`. `builder_binds` and `builder_calls` identify dedicated-annotated declarations and direct operations by node ID, checking dedicated targets and boundaries before recording ordinary value references; import aliases are matched through ordinary module bindings.
 
-### 名前の引き方
+### Name lookup
 
-【方針】有効範囲の積み重ねは、関数の本体、ブロック、ラムダ、`match` の分岐、`handle` の節、`with` に入るときに一段積み、出るときに降ろす。各段は、名前から束縛の番号への表を持つ。積み重ねに載るのは局所の名前だけであり、トップレベルの名前は載らない。同じ段に同じ名前を加えるのは、同じブロックの中の `shadow` だけである。このときは、後の束縛で置き換える。束縛を段に加える時点は、次のとおりである（[名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)の「局所の束縛の有効範囲」）。
+[Provisional] The scope stack pushes one level upon entering a function body, block, lambda, `match` branch, `handle` clause, or `with`, and pops upon exit. Each level maps names to binding IDs and holds only local names, never top-level names. Adding an existing name to the same level occurs only for `shadow` in the same block, replacing the earlier binding. Bindings enter a level at the following points ("Scope of local bindings" in [Names, scope, and modules](../01-spec/01-03-names-modules.md)).
 
-- 束縛の文は、右辺を解決した後で、左辺のパターンが束縛するすべての名前を現在の段に加える。
-- `with` の束縛は、書いた順に、右辺を解決した直後にその名前を加える。後の束縛の右辺と本体から、前の束縛を使える（[リソース管理](../01-spec/01-10-resources.md)）。
-- `match` の分岐は、パターンの変数を加えてから、ガードと本体を解決する。
-- `handle` の節は、引数の名前を加えてから、節の本体を解決する。
+- Binding statements add all names bound by the left-hand pattern to the current level after resolving the right-hand side.
+- `with` bindings add each name in written order immediately after resolving its right-hand side, allowing subsequent binding right-hand sides and the body to use earlier bindings ([Resource management](../01-spec/01-10-resources.md)).
+- `match` branches add pattern variables before resolving the guard and body.
+- `handle` clauses add parameter names before resolving the clause body.
 
-【方針】`match` の分岐のパターンについて、次のことを行う（[代数的データ型とパターンマッチ](../01-spec/01-05-data-types.md)の「パターンの拡張（初回リリース版）」）。
+[Provisional] For patterns in `match` branches, the following rules apply ("Pattern extensions (first release)" in [Algebraic data types and pattern matching](../01-spec/01-05-data-types.md)).
 
-- コンマで並べた選択肢は、どれも同じ名前の集まりを束縛していなければならない。名前の集まりが違えば誤りとし、診断は、足りない名前と余分な名前を示す。型が同じかは型検査器が確かめる。
-- 選択肢の同じ名前の変数には、同じ束縛の番号を使う。束縛の表の宣言したノードは最初の選択肢の変数のノードとし、ほかの選択肢の変数のノードは、参照の表でその束縛に結び付ける。本体の名前は、照合した選択肢によらず一つの束縛を指す。
-- 一つのパターン（一つの選択肢）の中で同じ名前を二度束縛すると誤りとする。リストのパターンの `..rest` の `rest` も、パターンの変数として数える。
-- `match` の分岐のパターンの変数に、その位置で見えるトップレベルの定数と同じ名前を付けると誤りとし、診断はガードで比べる書き方を示す。理由: パターンの中の小文字の名前は定数との照合にならず新しい変数を束縛するので、定数と照合するつもりで書いた分岐がどの値にも合ってしまうからである。束縛の文の左辺と引数では、定数と同じ名前をシャドーイングとして許す。
+- Comma-separated alternatives are required to bind the same set of names; any mismatch is an error whose diagnostic reports missing and extra names. Type agreement is checked by the type checker.
+- Variables of the same name across alternatives share one binding ID: the binding table's declaring node is the variable node in the first alternative, and variable nodes in later alternatives link to that binding in the reference table so body references denote a single binding regardless of which alternative matched.
+- Binding the same name twice within one pattern (one alternative) is an error; `rest` in a list pattern `..rest` counts as a pattern variable.
+- Giving a `match` branch pattern variable the same name as a top-level constant visible at that position is an error suggesting comparing in a guard. Rationale: Because a lowercase name in a pattern binds a new variable rather than matching a constant, a branch intended to match a constant would match every value. On the left-hand side of binding statements and in parameters, shadowing a constant name is permitted.
 
-【方針】束縛を段に加える直前に、[名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)の「シャドーイング」の規則を検査する。「局所の名前として見えている」は、その名前が有効範囲の積み重ねのどれかの段にあることで判定する。トップレベルの関数と定数は積み重ねに載らないので、この判定に数えない。検査するのは次のことである。
+[Provisional] Immediately before adding bindings to a level, check the "Shadowing" rules of [Names, scope, and modules](../01-spec/01-03-names-modules.md). "Visible as a local name" holds when the name exists in any level on the scope stack; top-level functions and constants are not on the stack and are not counted. The checks are as follows.
 
-- `bind` の文: 左辺の変数が一つも積み重ねにないこと。すべての変数が積み重ねにあれば誤りとし、診断は `shadow` と書く修正案を示す。
-- `shadow` の文: 左辺が変数を一つ以上束縛し、そのすべてが積み重ねにあること。どの変数も積み重ねになければ誤りとし、診断は `bind` と書く修正案を示す。左辺が変数を一つも束縛しない（`_`、リテラルや構成子だけのパターン）ときは誤りとし、診断は `bind _ <- e` の書き方を示す。
-- 束縛の文の左辺のパターンの変数に、積み重ねにある名前とない名前が混ざるときは、`bind` と `shadow` のどちらで書いても誤りとし、診断は束縛を分けて書く修正案を示す。
-- キーワードを書けない束縛（ラムダの引数、`match` の分岐のパターンの変数、`handle` の節の引数、`with` の束縛）: 束縛する名前が積み重ねにないこと。積み重ねにあれば誤りとし、診断は名前を変える修正案を示す。`match` の分岐の選択肢が同じ名前を束縛するのは一つの束縛なので、この検査は選択肢ごとではなく、分岐の名前の集まりについて一度行う。`with` の束縛は書いた順に段に加えるので、同じ `with` の前の束縛と同じ名前も誤りになる。関数の宣言の引数は、積み重ねが空のときに加えるので、この検査に当たらない。
+- `bind` statements: no left-hand variable may exist on the stack. If all exist on the stack, report an error suggesting `shadow`.
+- `shadow` statements: the left-hand side binds at least one variable and all of them exist on the stack. If none exist on the stack, report an error whose diagnostic suggests `bind`; if the left-hand side binds no variables (patterns consisting only of literals and constructors, or `_`), report an error whose diagnostic suggests `bind _ <- e`.
+- If a binding statement's left-hand pattern mixes names on the stack and names not on the stack, report an error for both `bind` and `shadow`, suggesting splitting the bindings.
+- Keywordless bindings (lambda parameters, `match` branch pattern variables, `handle` clause parameters, `with` bindings): no bound name may exist on the stack; if present, report an error suggesting renaming. Because alternatives of a `match` branch share one binding per name, this check runs once per branch name set rather than per alternative. Because `with` bindings enter the level in written order, duplicating an earlier binding in the same `with` is also an error. Function declaration parameters enter an empty stack and never trigger this check.
 
-どの誤りの診断も、隠そうとした束縛（または隠す束縛がないこと）を示すために、積み重ねで見つけた束縛の宣言の span を副ラベルに示す。診断コードは[診断エンジン](02-10-diagnostics.md)の「診断コード」に従う。修正案は `help:` の文で示し、ソースを書き換えない。
+Every such diagnostic attaches the declaring span of the stack binding as a secondary label to show the shadowed binding (or its absence). Diagnostic codes follow "Diagnostic codes" in [Diagnostics engine](02-10-diagnostics.md); suggestions are shown as `help:` text without editing source.
 
-【方針】名前を引く順序は、[名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)の「修飾しない名前の解決」と「修飾された名前の解決」に従い、次のように実装する。
+[Provisional] Name lookup order implements "Resolution of unqualified names" and "Resolution of qualified names" in [Names, scope, and modules](../01-spec/01-03-names-modules.md) as follows.
 
-- 修飾しない小文字の名前は、有効範囲の積み重ね（内側から）、同じモジュールのトップレベルの関数・定数・そのモジュールで宣言したエフェクトの操作の順に引く。
-- 型を書く位置と `uses` の修飾しない大文字の名前は、その位置で有効な型パラメータとエフェクト変数、同じモジュールのトップレベルの名前、import で付けた名前、prelude の名前の順に引く。
-- 修飾した名前は、最初の段を、型パラメータとエフェクト変数（型と `uses` の位置だけ）、同じモジュールのトップレベルの大文字の名前、import で付けた名前、prelude の名前、名前空間の根 `Benitoite` の順に引き、次の段からは、直前の段が指すものの中で引く。ほかのモジュールの中で引くときは、そのモジュールの公開の表を使う。同じパッケージなら、パッケージの中だけの公開の表も合わせて使う。依存のモジュールどうしは、名前の先頭の段（依存の別名）が同じなら同じパッケージとする。入口と利用者のモジュールどうし、prelude と標準ライブラリのモジュールどうしも、それぞれ同じパッケージとする。設定ファイルは、どのモジュールとも同じパッケージとしない。
-- 名前空間の根 `Benitoite` の中では、prelude のモジュールと、prelude の名前 `Unit`・`State` だけを引く。prelude でない標準ライブラリのモジュールは、取り込んでいても `Benitoite.IO.Console` の形では引けない。
-- 実行を始めるモジュールと利用者のモジュールの中で、名前（修飾した名前では最初の段）が、同じ綴りの prelude の名前と別のものを指す束縛に解決したときは、引いた位置（式・型・`uses`・構成子・型クラス）によらず、その参照を prelude を隠した参照の表に載せる。名前解決は、最初の段が prelude を隠し、2 番目の段で E0303・E0330 を報告するとき、隠したことの注記と、隠した宣言か import の位置の補助のラベルを添える。注記とラベルは、同じファイルの宣言と import を区別して示す。隠された prelude の束縛がその段の名前を公開していれば、最初の段の前に `Benitoite.` を挿入する修正案を示す。型検査器は、E0401 の期待と実際の型の一方に、診断の位置と同じモジュールで宣言した prelude と同じ名前の型 `X` が含まれ、他方に prelude の型 `X` が含まれるとき、または E0410 の書いた型がそのような宣言に解決したとき、注記と `Benitoite.X` で prelude の型を書けることを添える（置き換えなし）。正しい参照に警告は出さない。
-- パイプとプレースホルダは AST に書かれたままの形で辿る。プレースホルダは名前ではないので、解決しない。
+- Unqualified lowercase names are looked up in the scope stack (innermost first), then top-level functions, constants, and effect operations declared in the same module.
+- Unqualified uppercase names in type and `uses` positions are looked up in active type parameters and effect variables, top-level names of the same module, import local names, and prelude names, in that order.
+- Qualified names look up the first segment in type parameters and effect variables (in type and `uses` positions only), top-level uppercase names of the same module, import local names, prelude names, and namespace root `Benitoite`, in that order; each subsequent segment is looked up inside the target of the preceding segment. Lookups inside other modules use their export tables, plus package visibility export tables when in the same package. Dependency modules with the same leading segment (dependency alias) belong to the same package; entry and user modules form one package; prelude and standard library modules form one package; settings files share a package with no module.
+- Inside namespace root `Benitoite`, only prelude modules and prelude names `Unit` and `State` can be looked up; non-prelude standard library modules cannot be accessed as `Benitoite.IO.Console` even when imported.
+- In the starting module and user modules, whenever a name (or the first segment of a qualified name) resolves to a binding different from an identically spelled prelude name, record the reference in the prelude-shadowing reference table regardless of syntactic position (expression, type, `uses`, constructor, or type class). When the first segment shadows the prelude and the second segment reports E0303 or E0330, name resolution attaches a shadowing note and a secondary label at the shadowing declaration or import (distinguishing local declarations from imports); if the shadowed prelude binding exports that segment name, suggest inserting `Benitoite.` before the first segment. In the type checker, when either side of an E0401 expected/actual mismatch contains a same-module type `X` shadowing prelude `X` while the other side contains prelude `X`, or when an E0410 written type resolves to such a declaration, attach a note explaining that prelude `X` can be written `Benitoite.X` (without a replacement edit). Valid references emit no warning.
+- Pipes and placeholders are traversed as written in the AST; placeholders are not names and are not resolved.
 
-### 誤りと修正案
+### Errors and suggestions
 
-【方針】名前解決は、次の誤りを報告する。一つの誤りを報告した後も、ほかの名前の解決を続ける。解決できなかった名前は、参照の表に載せない。
+[Provisional] Name resolution reports the following errors, continuing to resolve other names after reporting an error; unresolved names are omitted from the reference table.
 
-- 見つからない名前（修飾しない名前、修飾した名前の各段）。診断は、どの段で見つからなかったかを、その段の span で示す。
-- 公開されていない名前（ほかのモジュールの非公開の名前と、別のパッケージの `public(package)` の名前）。見つからない名前と区別し、その名前が公開されていないことを示す（[名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)の「公開（初回リリース版）」）。
-- 種類の合わない名前（式の中にドットなしで書いた型の名前、型を書く位置のエフェクト、型の別名で修飾した名前など。[名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)、[型システム](../01-spec/01-06-type-system.md)）。`handle` の節に書いた名前は、式の小文字の名前と同じく引き、それが操作であるかは型検査器が判定する（[型検査器](02-05-typechecker.md)の「書く位置の検査」）。
-- 名前の重複（前述の「解決の手順」の手順 1、引数の並び、一つのパターンの中、型パラメータの並び）。一つの `handle` の同じ操作の節は、型検査器が報告する（[型検査器](02-05-typechecker.md)の「書く位置の検査」）。
-- 型パラメータの名前がトップレベルの大文字の名前か `Benitoite` と同じ場合。
-- `uses` の並びの中の、エフェクト変数でもエフェクトでもない名前（型、型パラメータ、モジュールの名前）。
-- レコードの構築とパターンのフィールドの名前が、レコードの宣言のフィールドと合わない場合（[代数的データ型とパターンマッチ](../01-spec/01-05-data-types.md)の「レコード（初回リリース版）」）。
-- 前述の「名前の引き方」の束縛の書き分けの誤り（`bind` と `shadow` の取り違え、変数の混ざった左辺、変数のない `shadow`、キーワードを書けない束縛による局所の名前の隠し）。
-- 前述の「import の宣言の誤り」と「宣言の検査」の誤り。
+- Unknown names (unqualified names and any segment of qualified names), reporting the failing segment's span.
+- Non-public names (private names in other modules and `public(package)` names in other packages), distinguished from unknown names and reporting that the name is not public ("Visibility (first release)" in [Names, scope, and modules](../01-spec/01-03-names-modules.md)).
+- Kind mismatches (unqualified type names in expressions, effects in type position, names qualified by a type alias, etc.; [Names, scope, and modules](../01-spec/01-03-names-modules.md), [Type system](../01-spec/01-06-type-system.md)). Names in `handle` clauses are looked up like lowercase expression names, and whether they denote operations is checked by the type checker ("Position checks" in [Type checker](02-05-typechecker.md)).
+- Duplicate names (step 1 of "Resolution procedure" above, parameter lists, within a single pattern, type parameter lists); duplicate clauses for the same operation in one `handle` are reported by the type checker ("Position checks" in [Type checker](02-05-typechecker.md)).
+- A type parameter sharing a name with a top-level uppercase name or `Benitoite`.
+- A name in a `uses` list that is neither an effect variable nor an effect (such as a type, type parameter, or module name).
+- Field names in record construction or patterns that do not match the record declaration's fields ("Records (first release)" in [Algebraic data types and pattern matching](../01-spec/01-05-data-types.md)).
+- Binding-keyword mistakes from "Name lookup" above (swapping `bind` and `shadow`, mixed left-hand variables, variableless `shadow`, shadowing of local names in keywordless bindings).
+- Errors from "Errors in import declarations" and "Declaration checks" above.
 
-【決定】`uses` の並びの 2 番目以降にエフェクトでない名前があれば、それは関数の型の後の `uses` の並びを最長一致で読んだために、型の並びの次の要素が取り込まれたものでありうる。この場合の診断は、`help:` で、`uses` を持つ関数の型を括弧で囲む書き方（`function((function() -> Unit uses Console.Write), Integer) -> Unit`）を示す（[字句解析器と構文解析器](02-03-frontend.md)の「型の解析」）。並びの最初の名前であれば、エフェクトの名前ではないことだけを示す。
+[Decision] A non-effect name in the second or later position of a `uses` list may result from longest-match `uses` parsing after a function type consuming the next element of an enclosing type list. In that case, the diagnostic shows `help:` suggesting parenthesizing the function type carrying `uses` (`function((function() -> Unit uses Console.Write), Integer) -> Unit`; "Type parsing" in [Lexer and parser](02-03-frontend.md)); in the first position, it reports only that the name is not an effect.
 
-【決定】`uses IO` の `IO` は、prelude のモジュールであってエフェクトではない。この誤りの診断は、`uses IO.All` を修正案として示す（[エフェクト](../01-spec/01-07-effects.md)の「組み込みのエフェクト」）。
+[Decision] In `uses IO`, `IO` is a prelude module rather than an effect; the diagnostic suggests `uses IO.All` ("Built-in effects" in [Effects](../01-spec/01-07-effects.md)).
 
-【決定】公開する契約の E0329 は、宣言と使った名前の公開の段階を示す。非公開の宣言には `public ` または `public(package) ` を挿入し、`public` の宣言が使う `public(package)` の型には `(package)` を削除する編集を示す。E0330 で依存の `public(package)` の名前を使った場合は、同じパッケージの中だけで使えることを注記し、依存を編集する修正案は出さない。根の非公開の名前には、従来どおり `public ` を挿入する案を示す。
+[Decision] Public-contract E0329 shows the visibility levels of both the declaration and the referenced name. For private declarations it offers inserting `public ` or `public(package) `, and for a `public(package)` type referenced by a `public` declaration it offers deleting `(package)`. When E0330 fires on a dependency's `public(package)` name, it notes that the name is usable only within the same package and emits no edit touching the dependency; for private root names it continues suggesting inserting `public `.
 
-【決定】修飾した名前の途中の段が見つからない診断（E0303）と、公開されていない名前の診断（E0330）は、見つからない段の前までをソースに書いた形で示す。別名を含み、`String`・`Benitoite.String`・`S` を書き分ける。公開の段階を変える修正案では、宣言したモジュールの本来の名前を示す。理由: 参照の誤りは書いた名前で示し、別のファイルを直す修正案は宣言先を示すことで、直す場所を判断できるからである。
+[Decision] Diagnostics for missing middle segments of qualified names (E0303) and non-public names (E0330) display the prefix before the missing segment as written in source, preserving aliases (`String`, `Benitoite.String`, `S`). Suggestions that change visibility levels display the original name of the declaring module. Rationale: Showing written names identifies the reference error, while showing declaring module names tells the reader which file needs editing.
 
-【方針】見つからない名前の診断には、次の修正案を示す。
+[Provisional] Diagnostics for unknown names attach the following suggestions.
 
-- 足りない import の宣言。修飾した名前の最初の段が見つからず、それが標準ライブラリのモジュールの名前の最後の要素（`Console`、`Json` など）と一致するときは、`import Benitoite.Unofficial.IO.Console` のような import の宣言を示す（[名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)の「修飾された名前の解決」）。直前の段が名前空間の根か、prelude・標準ライブラリのモジュールを指し、途中の段までが、取り込みを要する標準ライブラリのモジュールのパスと一致するときも示す。先頭の `Benitoite` は照合から除く。`Benitoite.Unofficial.<モジュールのパス>.<名前>` では、`Unofficial` の後の段と最も長く一致する非公式のモジュールのパスを探す。この場合は、import の挿入と、参照の `IO.Console` などを取り込む名前に替える編集を一つの修正案に含める。既に取り込んでいれば、その名前（別名を含む）を使うよう示し、参照の置換だけにする。取り込む名前が同じファイルの別の import やトップレベルの名前と衝突するときは、`as <name>` で別名を付けて使うよう文だけで示す。非公式のモジュールでは、取り込みの名前（`import Benitoite.Unofficial.IO.Console`）を示す。読んでいない標準ライブラリのモジュールは名前の表にないので、候補は、組み込みの表の標準ライブラリのモジュールの一覧から探す。
-- 標準ライブラリの旧名と、他言語で使われる別名。表を綴りの近い名前より先に引き、当たれば正しい名前を一つだけ示す。旧名には改名した版（`0.0.1`）を示す。引数の数と順が同じ場合は、見つからない段を正しい名前に替える編集を付ける。`Int` などのモジュールの旧名も同じ表から示し、`Benitoite.Int` のように根から書いた場合も扱う。`Int.abs` は `Integer.absolute` に替え、`Int.toString` のように次の段が新しいモジュールに実在すれば最初の段だけを替える。単独の旧名は、置き換え先が標準のモジュールを指し、書いた位置の種類として受け付けられる場合だけ編集を付ける。次の段を解決できない場合は文だけを示す。`List.count` は述語を取る呼び出しとの区別がつかないので、`List.length` を文だけで示す。キーワードの旧名・別名（`Int.mod`、`Option.bind`）は構文解析の E0216 で扱い、直前の段の綴りから同じ表を引いて置換を示す。構文解析では取り込みの別名を解決しない。
-- 単位を持たない `String.length` などには、[基本型の意味論](../01-spec/01-04-types-basic.md)が定める修正案を示す。`Option` と `Result` のモジュールで見つからない名前が `unwrap` か `expect` であれば、`unwrapOr` と `match` を修正案として示す。修正案のモジュールの名前も、参照に書いた形で示す。
-- 綴りの近い名前。候補は、その位置で見える同じ種類の名前（修飾しない名前ならその位置で有効な局所の束縛と同じモジュールのトップレベルの名前、修飾された名前なら直前の段が指すものの中の名前。ほかのモジュールではその位置から見える公開の段階の名前だけ）のうち、編集距離（edit distance。ここではレーベンシュタイン距離）が 2 以下のものとし、距離の小さいものから最大 3 つを示す。単位や `unwrap` の専用の修正案があれば併記する。
-- `Option` と `Result` の構成子を修飾せずに書いたとき（`Some(x)`、`Ok(x)`、`Err(e)`）は、修飾した書き方を示す（[名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)の「修飾しない名前の解決」）。
+- Missing `import` declarations. When the first segment of a qualified name is not found and matches the final segment of a standard library module name (`Console`, `Json`, etc.), suggest an `import` declaration such as `import Benitoite.Unofficial.IO.Console` ("Resolution of qualified names" in [Names, scope, and modules](../01-spec/01-03-names-modules.md)). Also suggest when the preceding segment denotes the namespace root or a prelude/standard module and prefix segments match the path of a standard module requiring import, ignoring leading `Benitoite`. For `Benitoite.Unofficial.<module-path>.<name>`, search for the longest-matching unofficial module path after `Unofficial`. In this case, combine inserting the `import` and replacing `IO.Console` etc. with the imported name into one suggestion. If already imported, suggest using that name (including any alias) with a reference replacement only. If the imported name collides with another import or top-level name in the same file, suggest using `as <name>` in text only. For unofficial modules, show the unofficial import name (`import Benitoite.Unofficial.IO.Console`). Because unloaded standard modules are absent from name tables, candidates are searched in the built-in standard library module list.
+- Standard library legacy names and aliases used in other languages. This table is checked before edit-distance suggestions and, on a hit, shows only the single right name, citing the renaming version (`0.0.1`) for legacy names. When argument count and order match, attach an edit replacing the missing segment with the right name. Legacy module names such as `Int` are shown from the same table, including root-qualified forms like `Benitoite.Int`: `Int.abs` becomes `Integer.absolute`, and when the next segment exists in the new module as in `Int.toString`, only the first segment is replaced. Standalone legacy names attach an edit only when the target denotes a standard module valid for the syntactic position; when the next segment cannot be resolved, text only is shown. Because `List.count` cannot be distinguished from a predicate-taking call, `List.length` is shown in text only. Keyword legacy names and aliases (`Int.mod`, `Option.bind`) are handled by parser E0216 using the same table indexed by the preceding segment's spelling without resolving import aliases.
+- Unitless operations such as `String.length` emit the suggestions specified in [Basic types semantics](../01-spec/01-04-types-basic.md). Missing `unwrap` or `expect` on `Option` or `Result` modules suggests `unwrapOr` and `match`, displaying the module name as written in the reference.
+- Close spellings. Candidates are same-kind names visible at that position (for unqualified names, active local bindings and same-module top-level names; for qualified names, names inside the preceding segment's target, restricted to names at visible visibility levels for other modules) within edit distance (Levenshtein distance) 2, showing up to 3 sorted by ascending distance, alongside any dedicated unit or `unwrap` suggestion.
+- Writing `Option` or `Result` constructors unqualified (`Some(x)`, `Ok(x)`, `Err(e)`) suggests their qualified forms ("Resolution of unqualified names" in [Names, scope, and modules](../01-spec/01-03-names-modules.md)).
 
-【決定】E0303 では、隠された prelude を指す `Benitoite.` の挿入、途中の段の足りない import、レコードの構築、旧名と別名の表、専用の修正案と綴りの近い名前の順に判定し、最初に当たった分類だけを示す。どれも修正案を示さなかったときは、その位置で引ける名前を名前の順に並べた一覧を注記で示す。一覧は最大 40 個とし、超えた場合は先頭の 40 個と残りの数を示す。一覧が空なら注記を付けない。理由: 直し方が分かる場合はその案内を優先し、分からない場合は実在する名前を調べる材料を示すためである。
+[Decision] On E0303, classification runs in the order: inserting `Benitoite.` for a shadowed prelude, missing mid-segment import, record construction, legacy-name/alias table, dedicated suggestions and close spellings—emitting only the first matching category. When none produces a suggestion, attach a note listing up to 40 names accessible at that position in alphabetical order (showing the first 40 plus remaining count if more exist, or omitting the note if empty). Rationale: To prioritize actionable fixes when known, and otherwise provide concrete material for finding existing names.
 
-【決定】レコードの名前を値の位置に書いた E0304 では、宣言順のフィールドの名前を用いた構築の形（`Point(x: ..., y: ...)`）を示す。レコードの E0303 で、見つからない名前が `new`・`create`・`make`・`of`・`init` の場合も同じ案内を示す。参照に書いた修飾名を使う。利用者のモジュールから同名のレコードを案内するときは、モジュールの参照名にレコードの名前を加える（`import Geometry as G` なら `G.Geometry(...)`）。標準ライブラリのモジュールが同名の型を兼ねるときだけ、モジュールの参照名のまま示す。構成子のパターンには構築の案内を付けず、どの構築の案内にも置き換えは付けない。理由: 名前だけでは各フィールドに渡す値を決められないためである。
+[Decision] On E0304 when a record name is written in value position, suggest construction using field names in declaration order (`Point(x: ..., y: ...)`). The same guidance is shown on record E0303 when the missing name is `new`, `create`, `make`, `of`, or `init`. The qualified name written in the reference is used: for an identically named record in a user module, append the record name to the module reference name (`G.Geometry(...)` for `import Geometry as G`), keeping the module reference name alone only when a standard library module shares its name with a type. Constructor patterns receive no construction guidance, and no construction guidance attaches a replacement edit. Rationale: Names alone cannot determine the values to pass to each field.
 
-### 型検査の単位
+### Unit of type checking
 
-【決定】型検査は、プログラム全体（読んだ標準ライブラリのモジュールを含む）を一つの単位として行う。宣言（型、型クラス、実装、関数のシグネチャ）をプログラム全体で先に検査し、その後で関数の本体を一つずつ検査する（[パイプライン](02-01-pipeline.md)、[型検査器](02-05-typechecker.md)）。
+[Decision] Type checking operates on the entire program (including loaded standard library modules) as a single unit, first checking declarations (types, type classes, implementations, function signatures) across the entire program and then checking function bodies one by one ([Pipeline](02-01-pipeline.md), [Type checker](02-05-typechecker.md)).
 
-### 初期化とインクリメンタルな処理
+### Initialization and incremental processing
 
-【方針】トップレベルの値の定義は、実行の前に値の定まる定数に限る（[名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)の「実行を始めるモジュール（初回リリース版）」）。定数の値は型検査の段で求め（[パイプライン](02-01-pipeline.md)の「定数の評価」）、実行を始めるときにモジュールを初期化する処理はない。
+[Provisional] Top-level value definitions are restricted to constants whose values are determined before execution ("Starting module (first release)" in [Names, scope, and modules](../01-spec/01-03-names-modules.md)). Constant values are computed during type checking ("Constant evaluation" in [Pipeline](02-01-pipeline.md)), and there is no module initialization step when starting execution.
 
-【決定】変わったモジュールだけを検査し直すインクリメンタルな処理は、初回リリース版では行わない。検査のたびに、すべてのモジュールを読み込みから検査し直す。
+[Decision] Incremental processing that rechecks only changed modules is excluded from the first release; every check reloads and rechecks all modules.

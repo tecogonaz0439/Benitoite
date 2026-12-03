@@ -4,7 +4,7 @@ import Std
 # 非空Listの独立した小モデル
 
 headとtailを別に保存する。mapは純粋な関数を対象とし、効果を持つ通常コードの
-実行は別途照合する（設計書 01-12「検査済みの値の独立した小モデル」）。
+実行は別途照合する（設計書 01-12「Standalone small models of checked values」）。
 -/
 namespace Benitoite.Checked.NonEmptyList
 

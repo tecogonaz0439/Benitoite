@@ -1,0 +1,12 @@
+import Benitoite.Unofficial.Scope
+trait Project[T]
+ function project(value: T) -> String
+end trait
+implement Project[Scope.PathIn["/data/**"]]
+ function project(value: Scope.PathIn["/data/**"]) -> String
+  return Scope.pathInValue(path: value)
+ end function
+end implement
+function main() -> Unit
+ ()
+end function

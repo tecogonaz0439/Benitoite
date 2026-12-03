@@ -1,0 +1,26 @@
+effect Signal
+  function signal() -> Unit
+end effect
+
+function need(n: Integer{v | v = 1}) -> Unit
+  ()
+end function
+
+function invoke(f: function() -> Unit) -> Unit
+  f()
+end function
+
+function main() -> Unit
+  invoke(f: lambda()
+    bind y <- 1
+    need(n: y)
+  end lambda)
+  handle
+    signal()
+  with
+    case signal() ->
+      bind y <- 1
+      need(n: y)
+      resume(())
+  end handle
+end function

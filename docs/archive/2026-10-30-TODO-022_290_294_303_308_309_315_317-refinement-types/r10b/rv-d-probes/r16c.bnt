@@ -1,0 +1,10 @@
+record R
+  n: Integer
+  o: Option[Integer{v | n < v}]
+end record
+function f() -> R
+  return R(n: 5, o: Option.Some(6))
+end function
+function main() -> Unit
+  ()
+end function

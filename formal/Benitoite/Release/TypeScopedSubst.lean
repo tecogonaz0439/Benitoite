@@ -6,7 +6,7 @@ import Benitoite.Release.TypeVariables
 # 範囲内の型と行の代入
 
 一般の合成から、宣言の束縛数で制限した代入と閉じた型の恒等性を導く
-（設計書 01-12「コア計算と脱糖」）。
+（設計書 01-12「Core calculus and desugaring」）。
 -/
 
 namespace Benitoite.Release

@@ -1,0 +1,7 @@
+import Benitoite.Unofficial.IO.File
+function tick[range R: path]() -> Unit uses File.Read[R]
+  ()
+end function
+function main() -> Unit uses File.Read
+  tick()
+end function

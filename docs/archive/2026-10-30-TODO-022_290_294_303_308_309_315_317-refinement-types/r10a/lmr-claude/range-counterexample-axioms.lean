@@ -1,0 +1,23 @@
+import Benitoite.Release.Refinement.ExternalRangeModelWitness
+import Benitoite.Release.Refinement.RangeExternalResponses
+
+/-! 検査済みの反例と、その構成に使う主要な証明の公理依存を確認する。 -/
+open Benitoite.Release.Refinement
+
+#check ExternalRangeWitness.fully_typed_counterexample_of_admissible
+#print axioms ExternalRangeWitness.fully_typed_counterexample_of_admissible
+#print axioms ExternalRangeWitness.preservation_obstruction
+#print axioms ExternalRangeWitness.witness_core
+#print axioms ExternalRangeWitness.source_typed
+#print axioms ExternalRangeWitness.program_wf
+#print axioms ExternalRangeWitness.signature_wf
+#print axioms ExternalRangeWitness.source_prepared
+#print axioms ExternalRangeWitness.response
+#print axioms ExternalRangeWitness.witness_delta_ranges
+#print axioms ExternalRangeWitness.witness_io_ranges
+#check ExternalRangeWitness.witness_call_rejected
+#print axioms ExternalRangeWitness.witness_call_rejected
+#print axioms ExternalCarrier.rangesScoped
+#print axioms ExternalArgs.result_rangesScoped
+#print axioms Builtins.ExternalAssumptions.rangesClosed
+#print axioms externalCheckedOutcome_rangesClosed

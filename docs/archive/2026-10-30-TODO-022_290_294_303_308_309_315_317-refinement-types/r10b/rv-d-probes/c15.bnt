@@ -1,0 +1,9 @@
+data Box[A]
+  Box(A, Integer{v | 0 < v})
+end data
+function f() -> Box[String]
+  return Box.Box("a", 0)
+end function
+function main() -> Unit
+  ()
+end function

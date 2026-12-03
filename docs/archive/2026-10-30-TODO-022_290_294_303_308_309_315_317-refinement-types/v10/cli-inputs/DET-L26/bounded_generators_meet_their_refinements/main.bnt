@@ -1,0 +1,102 @@
+
+import Benitoite.Unofficial.Test.Property
+import Benitoite.Unofficial.IO.Random
+function expect(condition: Boolean, message: String) -> Result[Unit, String]
+  return if condition then Result.Ok(()) else Result.Error(message) end if
+end function
+function draw[T](gen: Property.Gen[T], seed: Integer, size: Integer) -> T
+  bind run <- Property.Gen.run(gen)
+  return Pair.first(run(generator: Random.fromSeed(seed), size: size))
+end function
+function samples[T](gen: Property.Gen[T], size: Integer) -> List[T]
+  return List.map(xs: List.range(start: 0, stop: 80), f: lambda(value) return draw(gen: gen, seed: value, size: size) end lambda)
+end function
+function nonASCII(value: String) -> Boolean
+  return hasNonASCII(cs: String.characters(value))
+end function
+function hasNonASCII(cs: List[Character]) -> Boolean
+  return List.any(xs: cs, p: lambda(value) return Character.toInteger(value) > 127 end lambda)
+end function
+function allFour(xs: List[Integer]) -> Boolean
+  return List.all(xs: xs, p: lambda(value) return value = 4 end lambda)
+end function
+function collect[T](steps: Property.ShrinkStep[T], acc: List[T]) -> List[T]
+  return match steps with
+    case Property.ShrinkStep.Done -> acc
+    case Property.ShrinkStep.Skip(next) -> collect(steps: next(), acc: acc)
+    case Property.ShrinkStep.Yield(value, next) -> collect(steps: next(), acc: List.append(xs: acc, x: value))
+  end match
+end function
+function main() -> Result[Unit, String]
+
+  bind config <- Property.Config(seed: 42, trials: 32, size: 0, maxShrinks: 0, maxShrinkWork: 0)
+  try expect(condition: List.all(xs: [Pair(-9223372036854775808, 9223372036854775807), Pair(-7, -3), Pair(-2, 4), Pair(3, 7), Pair(0, 0), Pair(9223372036854775807, 9223372036854775807)], p: lambda(value)
+    bind bounds <- value
+    return boundedInteger(config: config, low: Pair.first(bounds), high: Pair.second(bounds))
+  end lambda), message: "inclusive integer refinements across signed endpoints")
+  try expect(condition: List.all(xs: [Pair(0, 0), Pair(0, 4), Pair(2, 2), Pair(2, 5)], p: lambda(value)
+    bind bounds <- value
+    return boundedLengths(config: config, minimum: Pair.first(bounds), maximum: Pair.second(bounds))
+  end lambda), message: "length and Unicode character count independent of size zero")
+  try expect(condition: match Property.integer(low: 2, high: 1) with
+    case Result.Error(_) -> true
+    case _ -> false
+  end match, message: "reversed interval fails before check")
+  bind crashing <- Property.Gen(run: lambda(generator: Random.Generator, size: Integer) return Pair(1 div 0, generator) end lambda)
+  return expect(condition: List.all(xs: [Pair(-1, 2), Pair(3, 2), Pair(-3, -1)], p: lambda(value)
+    bind bounds <- value
+    bind minimum <- Pair.first(bounds)
+    bind maximum <- Pair.second(bounds)
+    return (match Property.listOfLength(element: crashing, minimum: minimum, maximum: maximum) with
+      case Result.Error(_) -> true
+      case _ -> false
+    end match) and (match Property.stringOfLength(minimum: minimum, maximum: maximum) with
+      case Result.Error(_) -> true
+      case _ -> false
+    end match)
+  end lambda), message: "invalid lengths fail at construction without running the element")
+
+end function
+
+
+function boundedInteger(config: Property.Config, low: Integer, high: Integer) -> Boolean
+  bind built <- Property.integer(low: low, high: high)
+  match built with
+    case Result.Error(_) -> return false
+    case Result.Ok(gen) ->
+      bind ordinary: Property.Gen[Integer] <- gen
+      return match Property.check(config: config, gen: ordinary, shrinker: Property.shrinkInteger(), property: lambda(value)
+        return expect(condition: low <= value and value <= high, message: "integer outside bounds")
+      end lambda) with
+        case Result.Ok(_) -> true
+        case _ -> false
+      end match
+  end match
+end function
+function elementsHaveSize(xs: List[Integer], size: Integer) -> Boolean
+  return List.all(xs: xs, p: lambda(value) return value = size end lambda)
+end function
+function boundedLengths(config: Property.Config, minimum: Integer, maximum: Integer) -> Boolean
+  bind sized <- Property.Gen(run: lambda(generator: Random.Generator, size: Integer) return Pair(size, generator) end lambda)
+  bind lists <- Property.listOfLength(element: sized, minimum: minimum, maximum: maximum)
+  bind strings <- Property.stringOfLength(minimum: minimum, maximum: maximum)
+  match Pair(lists, strings) with
+    case Pair(Result.Ok(listGen), Result.Ok(stringGen)) ->
+      bind ordinaryList: Property.Gen[List[Integer]] <- listGen
+      bind ordinaryString: Property.Gen[String] <- stringGen
+      bind listResult <- Property.check(config: config, gen: ordinaryList, shrinker: Property.shrinkList(Property.shrinkInteger()), property: lambda(value)
+        return expect(condition: minimum <= List.length(value) and List.length(value) <= maximum and elementsHaveSize(xs: value, size: Property.Config.size(config)), message: "list length or element size")
+      end lambda)
+      bind stringResult <- Property.check(config: config, gen: ordinaryString, shrinker: Property.shrinkString(), property: lambda(value)
+        return expect(condition: minimum <= String.characterCount(value) and String.characterCount(value) <= maximum, message: "character count")
+      end lambda)
+      return (match listResult with
+        case Result.Ok(_) -> true
+        case _ -> false
+      end match) and (match stringResult with
+        case Result.Ok(_) -> true
+        case _ -> false
+      end match)
+    case _ -> return false
+  end match
+end function

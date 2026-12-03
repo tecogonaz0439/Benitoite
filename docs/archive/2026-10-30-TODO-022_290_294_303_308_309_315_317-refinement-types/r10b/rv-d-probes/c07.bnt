@@ -1,0 +1,14 @@
+record P[A]
+  x: A
+  n: Integer
+  m: Integer{v | n < v}
+end record
+function mk(g: function(x: String, n: Integer, m: Integer) -> P[String]) -> P[String]
+  return g(x: "a", n: 5, m: 1)
+end function
+function f() -> P[String]
+  return mk(g: P)
+end function
+function main() -> Unit
+  ()
+end function

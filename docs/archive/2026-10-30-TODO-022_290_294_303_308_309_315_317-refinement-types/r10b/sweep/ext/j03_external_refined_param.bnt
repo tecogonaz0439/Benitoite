@@ -1,0 +1,5 @@
+@external("wasm", "x.wasm", "integer")
+function integer(n: Integer{v | 0 < v}) -> Integer
+function main() -> Unit
+  bind _ <- integer(n: -5)
+end function

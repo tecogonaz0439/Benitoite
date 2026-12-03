@@ -1,0 +1,8 @@
+import Benitoite.Unofficial.IO.Process
+function f(r: Result[Integer, String]) -> Integer{v | 0 < v} uses Process.Exit
+  bind n <- try r or die
+  return n
+end function
+function main() -> Unit
+  ()
+end function

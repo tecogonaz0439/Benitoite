@@ -1,0 +1,6 @@
+function h(n: Integer) -> Result[Integer, String{s | 0 < String.length(s)}]
+  return Result.Error("")
+end function
+function main() -> Unit
+  ()
+end function

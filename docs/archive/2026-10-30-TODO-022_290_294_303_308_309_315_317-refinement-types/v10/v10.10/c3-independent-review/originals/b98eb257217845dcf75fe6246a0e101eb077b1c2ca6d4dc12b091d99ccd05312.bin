@@ -1,0 +1,10 @@
+// spec: 01-06 演算子の型付け
+// spec: 01-04 Float
+function scale(value: Float) -> Float
+    return value * 2
+end function
+
+function main() -> Unit
+    bind _ <- scale(1.0)
+    return ()
+end function

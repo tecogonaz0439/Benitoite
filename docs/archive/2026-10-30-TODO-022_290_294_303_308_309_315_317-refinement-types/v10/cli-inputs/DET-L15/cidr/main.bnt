@@ -1,0 +1,7 @@
+import Benitoite.Unofficial.Scope
+function narrow(text: String{v | 0 < String.byteLength(v)}) -> String{v | Scope.hostMatches(pattern: "192.168.1.0/24", host: v)}
+  return text
+end function
+function main() -> Unit
+  ()
+end function

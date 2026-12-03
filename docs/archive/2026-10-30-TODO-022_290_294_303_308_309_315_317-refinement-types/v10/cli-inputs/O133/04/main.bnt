@@ -1,0 +1,9 @@
+function need(m: Map[Integer, String]) -> Unit
+  ()
+end function
+function use(m: Map[Integer{v | 0 <= v}, String]) -> Unit
+  need(m: m)
+end function
+function main() -> Unit
+  ()
+end function

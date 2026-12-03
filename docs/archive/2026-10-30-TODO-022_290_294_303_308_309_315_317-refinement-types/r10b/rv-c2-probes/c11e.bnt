@@ -1,0 +1,9 @@
+function pickg[T](t: T, b: Integer) -> Integer{v | v = b}
+  return b
+end function
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function main() -> Unit
+  needPositive(n: pickg(t: [], b: 5))
+end function

@@ -1,0 +1,16 @@
+type Pos = Integer{v | 0 < v}
+function mk[T](x: T) -> function(value: T) -> Unit
+  return lambda(value) ()
+end function
+data Sink[T]
+  Sink(function(value: T) -> Unit)
+end data
+function takesInt(value: Integer) -> Unit
+  ()
+end function
+function f() -> function(value: Pos) -> Unit
+  return mk(x: 0)
+end function
+function main() -> Unit
+  ()
+end function

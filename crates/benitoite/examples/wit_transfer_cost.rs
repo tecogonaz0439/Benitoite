@@ -1,4 +1,4 @@
-//! 外部の関数の生成・コンパイル・受け渡しを直接計時する（設計書 07-02「測る項目」）。
+//! 外部の関数の生成・コンパイル・受け渡しを直接計時する（設計書 07-02「Metrics」）。
 //! 内部の生成器と復号器はこの例のクレート内に読み込み、公開 API は増やさない。
 
 #[path = "../src/base/mod.rs"]
@@ -21,6 +21,8 @@ pub mod modules;
 pub mod pipeline;
 #[path = "../src/prelude/mod.rs"]
 pub mod prelude;
+#[path = "../src/proof/mod.rs"]
+pub mod proof;
 #[path = "../src/refinterp/mod.rs"]
 pub mod refinterp;
 #[path = "../src/resolve/mod.rs"]
@@ -482,7 +484,8 @@ fn execute() -> Outcome<()> {
     .map_err(error)?;
     let program = checked.program.ok_or_else(|| error(checked.diagnostics))?;
     let core = pipeline::desugar_checked(&program).map_err(error)?;
-    let compiled = pipeline::compile(&core, checked.sources).map_err(error)?;
+    let compiled =
+        pipeline::compile(&core, checked.sources, &program.types.narrowed).map_err(error)?;
     let fixtures: Json = serde_json::from_slice(
         &std::fs::read("tools/bench/wit-transfer/expected/small-values.json").map_err(error)?,
     )

@@ -1,4 +1,4 @@
-//! 整形後の検証のテスト（設計書 06-03「整形後の検証」「テスト」、07-03「ほかの章が求めるテスト（初回リリース版）」）。
+//! 整形後の検証のテスト（設計書 06-03「Post-format verification」「Testing」、07-03「Tests required by other chapters (first release)」）。
 //! 検証の関数に、字句・改行・コメントを変えた出力を与えて、食い違いを見つけることを確かめる。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(
@@ -82,7 +82,7 @@ fn rejects_changed_lambda_boundaries() {
     let before = "function f() -> Unit\n  use(lambda(x) return call(x, 1)) // tail\nend function\n";
     for after in [
         // return 直後の改行は字句の比較で拒否する。値を始めた後の改行も
-        // 次の二件で拒否する（設計書 06-03「整形後の検証」）。
+        // 次の二件で拒否する（設計書 06-03「Post-format verification」）。
         before.replace("return call", "return\n call"),
         before.replace("return call(", "return call(\n "),
         before.replace("call(x, 1)", "call(x,\n 1)"),

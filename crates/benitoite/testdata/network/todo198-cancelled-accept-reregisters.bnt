@@ -1,5 +1,5 @@
-// spec: 01-11 取り消し
-// 設計書 02-09「タスクの待ちと取り消し」。
+// spec: 01-11 Cancellation
+// 設計書 02-09「Task waiting and cancellation」。
 // 関門: 最後の accept の取り消し後の再登録と、生きた待ちがある間の登録の維持を実通信で確かめる。
 // 表を組む単体テストでは OS の登録の付け外しを通らず、ここでは専用の差し込み口を使わない。
 import Benitoite.Unofficial.Network.Http

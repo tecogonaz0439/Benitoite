@@ -5,13 +5,13 @@ import Benitoite.Interval.Eval
 
 数学上の和と正常値の区間を分け、中間の失敗を後続の演算で取り消さない。
 子の正常値がなければ、親の加算のあふれを新しく主張しない
-（設計書 01-12「区間解析のInteger64加算」）。
+（設計書 01-12「Integer64 addition in interval analysis」）。
 整数除算と剰余は除数0だけを警告し、商・剰余の正常区間を伝播しない
-（設計書 01-12「区間解析のInteger64除算と剰余」）。
+（設計書 01-12「Integer64 division and remainder in interval analysis」）。
 減算と符号付き負号の局所の正常区間と失敗条件を定義する
-（設計書 01-12「区間解析の減算と符号付き負号」）。
+（設計書 01-12「Subtraction and signed negation in interval analysis」）。
 一点との積は符号で端点を交換し、一般の積はTopへ退く
-（設計書 01-12「区間解析の定数倍」）。
+（設計書 01-12「Constant scaling in interval analysis」）。
 -/
 namespace Benitoite.Interval
 open Benitoite.Release Benitoite.Surface

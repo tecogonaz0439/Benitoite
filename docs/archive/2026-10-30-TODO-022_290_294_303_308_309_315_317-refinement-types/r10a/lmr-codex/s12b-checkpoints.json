@@ -1,0 +1,39 @@
+[
+  {
+    "checkpoint": "s12b-001.patch",
+    "command": [
+      "lake",
+      "build",
+      "Benitoite.Release.Refinement.TypeSubstCallSites",
+      "Benitoite.Release.Refinement.ProgramExtension"
+    ],
+    "finished": "2026-11-13T16:32:39.900658+09:00",
+    "bytes": 43299,
+    "sha256": "bcdf487f42860e810893b4287e24dfd5ce33343ed135204a031c086d2940378a"
+  },
+  {
+    "checkpoint": "s12b-002.patch",
+    "command": [
+      "lake",
+      "build",
+      "Benitoite.Release.Refinement.RangeProgramExamples",
+      "Benitoite.Release.Refinement.Surface.Theorems",
+      "Benitoite.Release.Refinement.ExternalRangeModelWitness",
+      "Benitoite.Release.Refinement.SurfaceMainExamples"
+    ],
+    "finished": "2026-11-13T16:51:17.646808+09:00",
+    "bytes": 46596,
+    "sha256": "6b94572c22f2ce33b80e9251107515bf057f98992881dd863574bba95b63b789"
+  },
+  {
+    "checkpoint": "s12b-003.patch",
+    "command": [
+      "lake",
+      "build",
+      "Benitoite.Release.Refinement.Surface.Monad2Examples"
+    ],
+    "finished": "2026-11-13T16:57:59.452210+09:00",
+    "bytes": 47728,
+    "sha256": "8cf75b207ab35f66aa4e929abad15c089ff6800e6932ac5f25deab6b85daf53c"
+  }
+]

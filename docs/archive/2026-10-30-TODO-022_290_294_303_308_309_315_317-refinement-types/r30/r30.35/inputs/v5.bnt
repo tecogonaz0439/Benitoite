@@ -1,0 +1,21 @@
+import Benitoite.Unofficial.Refinement
+import Benitoite.Unofficial.IO.Console
+function g(n: Integer, r: Result[Integer{x | x < n}, Refinement.CheckError]) -> Boolean
+  return match r with
+    case Result.Ok(_) -> true
+    case Result.Error(_) -> false
+  end match
+end function
+function h(n: Integer, f: function(value: Integer) -> Result[Integer{x | x < n}, Refinement.CheckError]) -> Boolean
+  return match f(value: 4) with
+    case Result.Ok(_) -> true
+    case Result.Error(_) -> false
+  end match
+end function
+function same[T](r: T) -> T
+  return r
+end function
+function main() -> Unit uses Console.Write
+  bind a <- h(f: same(r: Refinement.check), n: 5)
+  Console.writeLine("${a}")
+end function

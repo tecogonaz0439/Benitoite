@@ -1,0 +1,12 @@
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.Console
+function check[range R: path](pattern: String, path: String) -> Result[Scope.PathIn[R], Scope.ScopeError]
+  return Scope.checkPathIn(pattern: pattern, path: path)
+end function
+function main() -> Unit uses Console.Write
+  bind r: Result[Scope.PathIn["/data/**"], Scope.ScopeError] <- check(pattern: "/data/**", path: "/data/a")
+  match r with
+    case Result.Ok(p) -> Console.write(Scope.pathInValue(p))
+    case Result.Error(_) -> Console.write("err")
+  end match
+end function

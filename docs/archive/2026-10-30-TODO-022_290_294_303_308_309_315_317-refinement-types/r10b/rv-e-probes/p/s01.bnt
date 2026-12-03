@@ -1,0 +1,17 @@
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+import Benitoite.Unofficial.IO.Console
+function idT[T](x: T) -> T
+  return x
+end function
+function sample[range R: path](values: Option[Scope.PathIn[R]]) -> Unit uses File.Read[R]
+  match values with
+    case Option.Some(p) ->
+      bind f: function() -> String <- lambda() return File.readTextIn(path: p) end lambda
+      ()
+    case Option.None -> ()
+  end match
+end function
+function main() -> Unit
+  ()
+end function

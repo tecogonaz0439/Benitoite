@@ -1,0 +1,26 @@
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+
+data H
+  H(function(x: Integer) -> Unit uses File.Read["/data/**"])
+end data
+
+function ok(x: Integer) -> Unit uses File.Read["/data/**"]
+  ()
+end function
+
+function other(x: Integer) -> Unit uses File.Read["/other/**"]
+  ()
+end function
+
+function f() -> H
+  return H.H(ok)
+end function
+
+function g() -> H
+  return H.H(other)
+end function
+
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,601 @@
+{
+  "schema_version": 1,
+  "old_candidate": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "scope": "four-parts-five-children-only",
+  "old_plan_sha256": "38fdc4230be1b4d9b79761a16581e45ea526bca4d47879612b7cabe2d2196e4e",
+  "plan_sha256": "ed3674a6c83cc282667a44a6746a51e4badfb997f78c2cf190b17360ae3bb17f",
+  "source_request": {
+    "bytes": 8661,
+    "sha256": "f28feebab74ad17a11ad154c3ddb4a49a0a18e7ebf31e425b5c4b0884e3e7741"
+  },
+  "source_comparison": {
+    "bytes": 336490,
+    "sha256": "34644e8d63aca62c47f917c45cb2e69922de83a39afe432d6af3c1d676f8d02d"
+  },
+  "source_archives": {
+    "first-failures-0004-0029.tgz": {
+      "bytes": 181962,
+      "sha256": "6503ee340c900a72c0f85dec0ac312d349a860c1a25285671ebf97d71b84c65f"
+    },
+    "first-failures-0043-0061.tgz": {
+      "bytes": 204580,
+      "sha256": "3a12a5f209c4d652d830902fa846a51706a2744485855f41789096a5da0559c0"
+    }
+  },
+  "observed_children": 5,
+  "related_comparison_rows": 210,
+  "same_exchange_references": 15,
+  "parts": [
+    {
+      "id": "surface-all-0004",
+      "stage": "surface-all",
+      "first_inclusive": 160,
+      "last_exclusive": 200,
+      "input_keys": 40,
+      "row_keys": 115,
+      "C2": {
+        "evidence": "C2/surface-all-0004/part.json",
+        "rows": 115,
+        "comparisons": {
+          "matched": 109,
+          "excluded": 6
+        },
+        "exit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        }
+      },
+      "C3": {
+        "evidence": "C3/surface-all-0004/part.json",
+        "rows": 115,
+        "comparisons": {
+          "matched": 109,
+          "excluded": 6
+        },
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        }
+      }
+    },
+    {
+      "id": "surface-all-0029",
+      "stage": "surface-all",
+      "first_inclusive": 976,
+      "last_exclusive": 1001,
+      "input_keys": 25,
+      "row_keys": 1299,
+      "C2": {
+        "evidence": "C2/surface-all-0029/part.json",
+        "rows": 1299,
+        "comparisons": {
+          "matched": 1297,
+          "mismatched": 2
+        },
+        "exit": {
+          "code": 2,
+          "signal": null,
+          "timedOut": false
+        }
+      },
+      "C3": {
+        "evidence": "C3/surface-all-0029/part.json",
+        "rows": 1299,
+        "comparisons": {
+          "matched": 1299
+        },
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        }
+      }
+    },
+    {
+      "id": "surface-all-0043",
+      "stage": "surface-all",
+      "first_inclusive": 1326,
+      "last_exclusive": 1351,
+      "input_keys": 25,
+      "row_keys": 1297,
+      "C2": {
+        "evidence": "C2/surface-all-0043/part.json",
+        "rows": 1297,
+        "comparisons": {
+          "matched": 1297
+        },
+        "exit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        }
+      },
+      "C3": {
+        "evidence": "C3/surface-all-0043/part.json",
+        "rows": 1297,
+        "comparisons": {
+          "matched": 1297
+        },
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        }
+      }
+    },
+    {
+      "id": "surface-all-0061",
+      "stage": "surface-all",
+      "first_inclusive": 1776,
+      "last_exclusive": 1801,
+      "input_keys": 25,
+      "row_keys": 1294,
+      "C2": {
+        "evidence": "C2/surface-all-0061/part.json",
+        "rows": 1294,
+        "comparisons": {
+          "matched": 1294
+        },
+        "exit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        }
+      },
+      "C3": {
+        "evidence": "C3/surface-all-0061/part.json",
+        "rows": 1294,
+        "comparisons": {
+          "matched": 1294
+        },
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        }
+      }
+    }
+  ],
+  "rows": [
+    {
+      "part": "surface-all-0004",
+      "key": {
+        "group": "golden",
+        "input": "testdata/eval/width-unsigned-u32-add-overflow.bnt"
+      },
+      "tool": "surfaceCheck",
+      "production": true,
+      "phase": null,
+      "same_exchange_inputs": [
+        {
+          "path": "input-0014/exchange/corpus.json",
+          "bytes": 6241,
+          "sha256": "f3f2500fa254bcbb522a5282596b65127295c3ad9e22559368802f407f8e2b5b"
+        },
+        {
+          "path": "input-0014/exchange/builtins.json",
+          "bytes": 1656,
+          "sha256": "87c5ae01cdd24cb02cfec658c535d36f843be1a3011dc7b5417fefc09461240d"
+        },
+        {
+          "path": "input-0014/exchange/stdlib.json",
+          "bytes": 21113,
+          "sha256": "82cb8fec714c0b8db055b356ac5df2c9a0d5c9e5d42e5491ca14a2f93448e066"
+        }
+      ],
+      "C2": {
+        "part_exit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reported_child_exit": {
+          "code": 2,
+          "signal": null,
+          "timedOut": false
+        },
+        "os_exit": null,
+        "os_exit_availability": "unknown-not-recorded",
+        "monitor_marker": "formal plan: process-tree RSS watch failed: child is missing from the ps process list",
+        "json_result_ok": true,
+        "command_pointer": "/commandExits/44",
+        "part_evidence": "C2/surface-all-0004/part.json",
+        "log_evidence": "C2/surface-all-0004/input-0014/command-0002.log",
+        "related_rows": 3,
+        "related_comparisons": {
+          "matched": 3
+        }
+      },
+      "C3": {
+        "part_exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "child_exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "os_exit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitor_exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null,
+        "json_result_ok": true,
+        "failure_marker_present": false,
+        "command_pointer": "/commandExits/44",
+        "part_evidence": "C3/surface-all-0004/part.json",
+        "log_evidence": "C3/surface-all-0004/input-0014/command-0002.log",
+        "outcome_evidence": "C3/surface-all-0004/input-0014/command-0002.outcome.log",
+        "report_evidence": [
+          "C3/surface-all-0004/input-0014/production.json"
+        ],
+        "related_rows": 3,
+        "related_comparisons": {
+          "matched": 3
+        }
+      }
+    },
+    {
+      "part": "surface-all-0029",
+      "key": {
+        "group": "random",
+        "input": "random-28.bnt"
+      },
+      "tool": "surfaceCheck",
+      "production": false,
+      "phase": {
+        "round": 1,
+        "phase": "recheck"
+      },
+      "same_exchange_inputs": [
+        {
+          "path": "input-0003/exchange/corpus.json",
+          "bytes": 360046,
+          "sha256": "53b5bcd99583766f6c4244d921d97907dd8b91d0d6cc1be779181cb1dc517d6f"
+        },
+        {
+          "path": "input-0003/exchange/builtins.json",
+          "bytes": 8024,
+          "sha256": "873ea03ff50b38c73412973dd75764be4349eb35088f9b12fb494761878ef69e"
+        },
+        {
+          "path": "input-0003/exchange/stdlib.json",
+          "bytes": 33451,
+          "sha256": "7bdf1dbccfb43dd14d780843c8c8e78788ca9b845f3bc0b12a229cbde46e3549"
+        }
+      ],
+      "C2": {
+        "part_exit": {
+          "code": 2,
+          "signal": null,
+          "timedOut": false
+        },
+        "reported_child_exit": {
+          "code": 2,
+          "signal": null,
+          "timedOut": false
+        },
+        "os_exit": null,
+        "os_exit_availability": "unknown-not-recorded",
+        "monitor_marker": "formal plan: process-tree RSS watch failed: child is missing from the ps process list",
+        "json_result_ok": true,
+        "command_pointer": "/commandExits/17",
+        "part_evidence": "C2/surface-all-0029/part.json",
+        "log_evidence": "C2/surface-all-0029/input-0003/command-0002.log",
+        "related_rows": 55,
+        "related_comparisons": {
+          "mismatched": 1,
+          "matched": 54
+        }
+      },
+      "C3": {
+        "part_exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "child_exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "os_exit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitor_exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null,
+        "json_result_ok": true,
+        "failure_marker_present": false,
+        "command_pointer": "/commandExits/17",
+        "part_evidence": "C3/surface-all-0029/part.json",
+        "log_evidence": "C3/surface-all-0029/input-0003/command-0002.log",
+        "outcome_evidence": "C3/surface-all-0029/input-0003/command-0002.outcome.log",
+        "report_evidence": [
+          "C3/surface-all-0029/input-0003/program/report-1.json"
+        ],
+        "related_rows": 55,
+        "related_comparisons": {
+          "matched": 55
+        }
+      }
+    },
+    {
+      "part": "surface-all-0029",
+      "key": {
+        "group": "random",
+        "input": "random-32.bnt"
+      },
+      "tool": "surfaceCheck",
+      "production": false,
+      "phase": {
+        "round": 1,
+        "phase": "recheck"
+      },
+      "same_exchange_inputs": [
+        {
+          "path": "input-0007/exchange/corpus.json",
+          "bytes": 343796,
+          "sha256": "e31d10d4a0c0d0721c905c120a009a146afc24e1463056bae293c56c31399945"
+        },
+        {
+          "path": "input-0007/exchange/builtins.json",
+          "bytes": 8193,
+          "sha256": "2cfb3321aaa451fac56f0cf737c305f97db6d5789341cfbc1b70266cafd078e7"
+        },
+        {
+          "path": "input-0007/exchange/stdlib.json",
+          "bytes": 33167,
+          "sha256": "0b8a614d9210f945ccd2d938313bd0ade03c809638c628c98982ec03f65475ec"
+        }
+      ],
+      "C2": {
+        "part_exit": {
+          "code": 2,
+          "signal": null,
+          "timedOut": false
+        },
+        "reported_child_exit": {
+          "code": 2,
+          "signal": null,
+          "timedOut": false
+        },
+        "os_exit": null,
+        "os_exit_availability": "unknown-not-recorded",
+        "monitor_marker": "formal plan: process-tree RSS watch failed: child is missing from the ps process list",
+        "json_result_ok": true,
+        "command_pointer": "/commandExits/37",
+        "part_evidence": "C2/surface-all-0029/part.json",
+        "log_evidence": "C2/surface-all-0029/input-0007/command-0002.log",
+        "related_rows": 49,
+        "related_comparisons": {
+          "mismatched": 1,
+          "matched": 48
+        }
+      },
+      "C3": {
+        "part_exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "child_exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "os_exit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitor_exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null,
+        "json_result_ok": true,
+        "failure_marker_present": false,
+        "command_pointer": "/commandExits/37",
+        "part_evidence": "C3/surface-all-0029/part.json",
+        "log_evidence": "C3/surface-all-0029/input-0007/command-0002.log",
+        "outcome_evidence": "C3/surface-all-0029/input-0007/command-0002.outcome.log",
+        "report_evidence": [
+          "C3/surface-all-0029/input-0007/program/report-1.json"
+        ],
+        "related_rows": 49,
+        "related_comparisons": {
+          "matched": 49
+        }
+      }
+    },
+    {
+      "part": "surface-all-0043",
+      "key": {
+        "group": "random",
+        "input": "random-376.bnt"
+      },
+      "tool": "surfaceCheck",
+      "production": true,
+      "phase": null,
+      "same_exchange_inputs": [
+        {
+          "path": "input-0001/exchange/corpus.json",
+          "bytes": 360318,
+          "sha256": "2e1de1953e01594a299116d6a0e88ceba11e033ed04b6ec6b757d2b108d5806b"
+        },
+        {
+          "path": "input-0001/exchange/builtins.json",
+          "bytes": 8327,
+          "sha256": "0498a9e4371bbe9cc917a0ab6be73018df49208fdcaa80bb42ec4126aaee1841"
+        },
+        {
+          "path": "input-0001/exchange/stdlib.json",
+          "bytes": 33330,
+          "sha256": "d1648ec35df8d91499e5cb14cc8542337ab7a8d301062b4f38c9a6369c126006"
+        }
+      ],
+      "C2": {
+        "part_exit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reported_child_exit": {
+          "code": 2,
+          "signal": null,
+          "timedOut": false
+        },
+        "os_exit": null,
+        "os_exit_availability": "unknown-not-recorded",
+        "monitor_marker": "formal plan: process-tree RSS watch failed: child is missing from the ps process list",
+        "json_result_ok": true,
+        "command_pointer": "/commandExits/9",
+        "part_evidence": "C2/surface-all-0043/part.json",
+        "log_evidence": "C2/surface-all-0043/input-0001/command-0004.log",
+        "related_rows": 54,
+        "related_comparisons": {
+          "matched": 54
+        }
+      },
+      "C3": {
+        "part_exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "child_exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "os_exit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitor_exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null,
+        "json_result_ok": true,
+        "failure_marker_present": false,
+        "command_pointer": "/commandExits/9",
+        "part_evidence": "C3/surface-all-0043/part.json",
+        "log_evidence": "C3/surface-all-0043/input-0001/command-0004.log",
+        "outcome_evidence": "C3/surface-all-0043/input-0001/command-0004.outcome.log",
+        "report_evidence": [
+          "C3/surface-all-0043/input-0001/production.json"
+        ],
+        "related_rows": 54,
+        "related_comparisons": {
+          "matched": 54
+        }
+      }
+    },
+    {
+      "part": "surface-all-0061",
+      "key": {
+        "group": "random",
+        "input": "random-833.bnt"
+      },
+      "tool": "surfaceCheck",
+      "production": true,
+      "phase": null,
+      "same_exchange_inputs": [
+        {
+          "path": "input-0008/exchange/corpus.json",
+          "bytes": 347947,
+          "sha256": "8bb88f13c1a3b29fbc6b758d89b6b5918845acfe6b2be9e1ba5c273f1cb93532"
+        },
+        {
+          "path": "input-0008/exchange/builtins.json",
+          "bytes": 8194,
+          "sha256": "ddbd950c438240ab85835de9ed85d947e03686954f49a9f7e9c869bfeb7b09ee"
+        },
+        {
+          "path": "input-0008/exchange/stdlib.json",
+          "bytes": 33168,
+          "sha256": "7401d93bad6d87c71d14e71f71967b2fdaec4cdc962efef6a5538ff97ba86db2"
+        }
+      ],
+      "C2": {
+        "part_exit": {
+          "code": 1,
+          "signal": null,
+          "timedOut": false
+        },
+        "reported_child_exit": {
+          "code": 2,
+          "signal": null,
+          "timedOut": false
+        },
+        "os_exit": null,
+        "os_exit_availability": "unknown-not-recorded",
+        "monitor_marker": "formal plan: process-tree RSS watch failed: child is missing from the ps process list",
+        "json_result_ok": true,
+        "command_pointer": "/commandExits/44",
+        "part_evidence": "C2/surface-all-0061/part.json",
+        "log_evidence": "C2/surface-all-0061/input-0008/command-0004.log",
+        "related_rows": 49,
+        "related_comparisons": {
+          "matched": 49
+        }
+      },
+      "C3": {
+        "part_exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "child_exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "os_exit": {
+          "code": 0,
+          "signal": null
+        },
+        "monitor_exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "reason": null,
+        "json_result_ok": true,
+        "failure_marker_present": false,
+        "command_pointer": "/commandExits/44",
+        "part_evidence": "C3/surface-all-0061/part.json",
+        "log_evidence": "C3/surface-all-0061/input-0008/command-0004.log",
+        "outcome_evidence": "C3/surface-all-0061/input-0008/command-0004.outcome.log",
+        "report_evidence": [
+          "C3/surface-all-0061/input-0008/production.json"
+        ],
+        "related_rows": 49,
+        "related_comparisons": {
+          "matched": 49
+        }
+      }
+    }
+  ],
+  "old_OS_exit_not_inferred": true,
+  "whole_C3_run_acceptance": false,
+  "no_population_or_recurrence_rate_inferred": true,
+  "product_or_ssh_executions": 0
+}

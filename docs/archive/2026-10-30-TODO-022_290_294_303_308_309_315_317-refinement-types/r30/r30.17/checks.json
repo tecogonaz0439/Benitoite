@@ -1,0 +1,79 @@
+[
+  {
+    "key": "build",
+    "command": "rtk proxy cargo build -p benitoite --all-targets",
+    "exit_code": 0,
+    "seconds": 27.53,
+    "log": "logs/build.log"
+  },
+  {
+    "key": "clippy",
+    "command": "rtk proxy cargo clippy -p benitoite --all-targets -- -D warnings",
+    "exit_code": 0,
+    "seconds": 7.72,
+    "log": "logs/clippy.log"
+  },
+  {
+    "key": "fmt",
+    "command": "rtk proxy cargo fmt --all -- --check",
+    "exit_code": 0,
+    "seconds": 3.81,
+    "log": "logs/fmt.log"
+  },
+  {
+    "key": "required_bases_follow_lean_required",
+    "command": "rtk proxy cargo test -p benitoite --lib -- --exact ir::required::tests::required_bases_follow_lean_required",
+    "exit_code": 0,
+    "seconds": 2.44,
+    "log": "logs/required_bases_follow_lean_required.log"
+  },
+  {
+    "key": "unbound_required_base_stops_before_main",
+    "command": "rtk proxy cargo test -p benitoite --lib -- --exact runtime::run::tests::unbound_required_base_stops_before_main",
+    "exit_code": 0,
+    "seconds": 0.84,
+    "log": "logs/unbound_required_base_stops_before_main.log"
+  },
+  {
+    "key": "missing_home_rejects_only_home_contracts",
+    "command": "rtk proxy cargo test -p benitoite --lib -- --exact runtime::run::tests::missing_home_rejects_only_home_contracts",
+    "exit_code": 0,
+    "seconds": 0.35,
+    "log": "logs/missing_home_rejects_only_home_contracts.log"
+  },
+  {
+    "key": "unset_home_child_process_follows_required_bases",
+    "command": "rtk proxy cargo test -p benitoite --lib -- --exact runtime::run::tests::unset_home_child_process_follows_required_bases",
+    "exit_code": 0,
+    "seconds": 0.35,
+    "log": "logs/unset_home_child_process_follows_required_bases.log"
+  },
+  {
+    "key": "root_cwd_are_always_ready",
+    "command": "rtk proxy cargo test -p benitoite --lib -- --exact runtime::run::tests::root_cwd_are_always_ready",
+    "exit_code": 0,
+    "seconds": 0.34,
+    "log": "logs/root_cwd_are_always_ready.log"
+  },
+  {
+    "key": "lib",
+    "command": "rtk proxy cargo test -p benitoite --lib",
+    "exit_code": 101,
+    "seconds": 108.05,
+    "log": "logs/lib.log"
+  },
+  {
+    "key": "ir-required",
+    "command": "rtk proxy cargo test -p benitoite --lib ir::required",
+    "exit_code": 0,
+    "seconds": 1.11,
+    "log": "logs/ir-required.log"
+  },
+  {
+    "key": "runtime-run",
+    "command": "rtk proxy cargo test -p benitoite --lib runtime::run",
+    "exit_code": 0,
+    "seconds": 1.16,
+    "log": "logs/runtime-run.log"
+  }
+]

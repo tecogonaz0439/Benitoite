@@ -1,4 +1,4 @@
-//! import の名前の照合と修正案（設計書 02-04「モジュールの探し方」）。
+//! import の名前の照合と修正案（設計書 02-04「Module lookup」）。
 
 use std::path::{Path, PathBuf};
 
@@ -324,8 +324,8 @@ impl<'a> Finder<'a> {
             if package.is_some() {
                 return Err(diagnostic);
             }
-            // 根のリンクが依存と同じファイルを指すなら、依存の根を境界として読む。
-            // 根として選んだときだけ、根の外の誤りを報告する（設計書 01-03「依存のパッケージの取り込み」）。
+            // モジュール探索のルートディレクトリ内のリンクが依存と同じファイルを指すなら、依存パッケージのルートディレクトリを境界として読む。
+            // 入口側のモジュールとして選んだときだけ、モジュール探索のルートディレクトリ外の誤りを報告する（設計書 01-03「Importing dependency packages」）。
             Some(diagnostic)
         } else {
             None
@@ -485,7 +485,7 @@ impl Lookup {
     }
 }
 
-/// test の入口が根の下にある場合も、設定と依存の表示名を根から組み立てる。
+/// test の入口がモジュール探索のルートディレクトリの下にある場合も、設定と依存の表示名をそのルートディレクトリから組み立てる。
 pub(super) fn display_root(entry: &EntrySpec) -> String {
     let relative_parts = entry
         .path

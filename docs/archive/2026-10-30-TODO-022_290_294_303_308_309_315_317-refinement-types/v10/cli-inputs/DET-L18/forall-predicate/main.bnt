@@ -1,0 +1,9 @@
+function forall(values: List[Integer], predicate: function(value: Integer) -> Boolean) -> Boolean
+  return List.all(xs: values, p: predicate)
+end function
+function sample(xs: List[Integer]{self | forall(values: self, predicate: lambda(value: Integer) -> Boolean return 0 < value end lambda)}) -> Unit
+  ()
+end function
+function main() -> Unit
+  ()
+end function

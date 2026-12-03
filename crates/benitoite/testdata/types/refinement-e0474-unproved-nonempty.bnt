@@ -1,0 +1,7 @@
+// 候補が空でない列を要するので、反例を確かめられない（実現できない候補を反例と呼ばない）。
+function longer(xs: List[Integer]{v | 0 < List.length(v)}) -> List[Integer]{v | 2 < List.length(v)}
+  return xs
+end function
+function main() -> Unit
+  ()
+end function

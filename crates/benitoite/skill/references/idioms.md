@@ -555,7 +555,7 @@ end function
 
 Use a direct `bind` for projection and explicit widening. The annotation below selects the checked value's endpoint range; widening preserves its request and endpoint. This example is checked without making a connection.
 
-`Http.RequestCheckError` has no standard Show implementation. Match `InvalidUrl(message)` and `Scope(error)` explicitly; the inner ScopeError has Show if needed. Sending errors use NetworkError instead. The processor defines URL acceptance and these errors under [checked HTTP requests](https://github.com/tecogonaz0439/Benitoite/blob/v0.0.13/docs/reference/benitoite.md#checked-http-requests).
+`Http.RequestCheckError` has no standard Show implementation. Match `InvalidUrl(message)` and `Scope(error)` explicitly; the inner ScopeError has Show if needed. Sending errors use NetworkError instead. The processor defines URL acceptance and these errors under [checked HTTP requests](https://github.com/tecogonaz0439/Benitoite/blob/v0.0.14/docs/reference/benitoite.md#checked-http-requests).
 
 ```benitoite check
 import Benitoite.Unofficial.Network.Http
@@ -753,7 +753,7 @@ end function
 
 Replace a built-in operation in a test with `handle ... with case Op(args) -> ...`. The handler runs instead of the real operation, so the test does not touch files or start commands. `resume(value)` returns `value` to the code that called the operation. Handling some operations of an effect does not remove the effect from the type, so the test still lists `File.Read` and `Process.Run` in `uses`. Functions whose type has `State` (`Reference`, `TaskGroup`, `Task.await`, the `close...` functions) cannot be handled in a `case`.
 
-File.Read has 13 operations and File.Write has 16; a `readText` clause alone leaves the other 12 Read operations unhandled. Complete handlers must include the scoped operations too. See the processor's [complete and partial handlers](https://github.com/tecogonaz0439/Benitoite/blob/v0.0.13/docs/reference/benitoite.md#complete-and-partial-handlers) for all operation sets and clause effects.
+File.Read has 13 operations and File.Write has 16; a `readText` clause alone leaves the other 12 Read operations unhandled. Complete handlers must include the scoped operations too. See the processor's [complete and partial handlers](https://github.com/tecogonaz0439/Benitoite/blob/v0.0.14/docs/reference/benitoite.md#complete-and-partial-handlers) for all operation sets and clause effects.
 
 ```benitoite test
 import Benitoite.Unofficial.IO.File

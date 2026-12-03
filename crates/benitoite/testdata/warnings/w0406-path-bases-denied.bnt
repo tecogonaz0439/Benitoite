@@ -1,0 +1,11 @@
+// spec: 01-07 Closed scope arguments
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.Process
+const dataTree: String = "data/**"
+function main() -> Result[Unit, String] uses Process.Environment
+  bind bases <- Process.pathBases()
+  bind literal <- Scope.checkPathInAt(bases: bases, pattern: "data/**", path: "data/in.txt")
+  bind constant <- Scope.checkPathInAt(bases: bases, pattern: dataTree, path: "~/data/in.txt")
+  bind outsideEverywhere <- Scope.checkPathInAt(bases: bases, pattern: "~/notes", path: "data/a")
+  return Result.Ok(())
+end function

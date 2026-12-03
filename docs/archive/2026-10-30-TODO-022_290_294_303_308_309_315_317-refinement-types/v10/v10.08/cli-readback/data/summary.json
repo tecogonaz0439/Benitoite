@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "candidate": "5beeec48237a76ea28af6f566c295c8745fdfbb5",
+  "candidate_tree": "bad2d429426c76af67f4235f1d95b2afaded61d4",
+  "fixed_document_sha256": "198592c711f5b1a7481a824ac51e8e826f5ec199a76287b5750bb5bdaed98953",
+  "frozen_expected_sha256": "caf335eb96b5a5bd25f24fd4337b7e65fd3e8980603c2ab99268170a1b3856b7",
+  "observations_sha256": "d3ba87fa8b7ab9ae9958ab1a330e0a86fd1a5c01b8a7b2958e8dadc47566839f",
+  "sections": 137,
+  "rows": 821,
+  "kinds": {
+    "execute": 568,
+    "alias": 234,
+    "evidence": 7,
+    "section_reference": 7,
+    "out_of_scope": 4,
+    "additional_assertion": 1
+  },
+  "executed_rows": 568,
+  "reviewed_observation_match_rows": 565,
+  "fixed_expectation_mismatch_rows": [
+    "O097/detail",
+    "O101/unobserved-settings",
+    "DET-L14/refinement-syntax-s8-range-parameter-accepted"
+  ],
+  "derived_machine_expectation_error_rows": 23,
+  "literal_dispositions": {
+    "reviewed_match": 555,
+    "derived_exit_error": 5,
+    "fixed_expectation_mismatch": 3,
+    "derived_quote_error": 4,
+    "derived_negation_error": 1
+  },
+  "basic_assertions": 1319,
+  "additional_conditions": 7180,
+  "alias_rows": 234,
+  "aliases_to_mismatches": [
+    "O107/O101/unobserved-settings",
+    "O111/O101/unobserved-settings",
+    "DET-R22/O097/detail"
+  ],
+  "non_execution_rows": 19,
+  "readback_complete": true,
+  "accepted": false,
+  "limits": [
+    "内部の型引数選択は直接観測しない",
+    "二実体のバイナリ本体は回収外",
+    "非CLIは別根拠へ帰属",
+    "三差は未処置",
+    "集約後の候補ではproducerの再照合を要する"
+  ],
+  "comparison_imported_or_executed": false,
+  "product_executed": false,
+  "expectations_or_observations_modified": false
+}

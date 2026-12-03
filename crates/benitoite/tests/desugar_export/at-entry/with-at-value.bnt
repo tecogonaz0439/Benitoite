@@ -1,0 +1,20 @@
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.Process
+import Benitoite.Unofficial.IO.File
+function sample(input: String) -> Integer uses Process.Environment, File.Read, Process.Exit, State
+ bind bases <- Process.pathBases()
+ with reader = block
+   bind checked: Result[Scope.PathIn["{cwd}/data/**"], Scope.ScopeError] <- Scope.checkPathInAt(bases: bases, pattern: "{cwd}/data/**", path: input)
+   bind name <- match checked with
+     case Result.Ok(value) -> Scope.pathInValue(path: value)
+     case Result.Error(_) -> "missing"
+   end match
+   try File.openReader(name) or die
+ end block do
+  return 0
+ end with
+end function
+function main() -> Unit uses Process.Environment, File.Read, Process.Exit, State
+ bind _ <- sample(input: "x")
+ ()
+end function

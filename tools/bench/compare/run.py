@@ -133,7 +133,7 @@ def materialize(root, cases, features=None):
 
 
 def work_ratio(case, calibration):
-    """Runtime recursion grows with nodes/calls; other grids retain Q1's linear model."""
+    """Estimate runtime recursion by node and call counts, and other grids by linear scaling."""
     if case.section == 'runtime' and case.family == 'tree':
         return (2**(case.n+1)-1)/(2**(calibration['n']+1)-1)
     if case.section == 'runtime' and case.family == 'fib':

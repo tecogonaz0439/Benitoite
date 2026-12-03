@@ -1,4 +1,4 @@
-// spec: 01-07 型付きの失敗
+// spec: 01-07 Typed failures
 import Benitoite.Unofficial.Failure
 function bad() -> Unit uses Failure.Fail
 end function

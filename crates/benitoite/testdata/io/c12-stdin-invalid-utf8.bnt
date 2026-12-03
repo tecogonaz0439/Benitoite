@@ -1,5 +1,5 @@
-// spec: 01-07 外部から受け取る文字列
-// spec: 01-07 IO の失敗
+// spec: 01-07 Strings received from outside
+// spec: 01-07 IO failures
 // 関門: 無効な UTF-8 を値の失敗として返す規則を守り、置換文字への変換と panic を捕まえる。
 // CLI への接続と診断・出力を守る。段ごとのテストではこの接続を通らず、専用の差し込み口は要らない。
 import Benitoite.Unofficial.IO.Console

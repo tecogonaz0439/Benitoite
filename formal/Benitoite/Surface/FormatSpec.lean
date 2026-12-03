@@ -1,7 +1,7 @@
 import Benitoite.Release.Syntax
 
 /-! 解析済みの補間書式と、書式化の内部頭の契約。
-設計書 01-12「文字列補間」の独立した定義であり、文字列の解析と書式化の算法は含まない。
+設計書 01-12「String interpolation」の独立した定義であり、文字列の解析と書式化の算法は含まない。
 -/
 namespace Benitoite.Surface
 open Benitoite.Release

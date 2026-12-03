@@ -1,0 +1,7 @@
+function f(x: Integer, z: Integer) -> Integer
+ bind y <- x + z
+ return y
+end function
+function main() -> Unit
+  ()
+end function

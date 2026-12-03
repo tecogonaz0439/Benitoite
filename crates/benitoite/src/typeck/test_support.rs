@@ -1,4 +1,4 @@
-//! 後続の段のテストが使う実際の読み込み・名前解決・型検査（設計書 02-01「検査と実行の経路」）。
+//! 後続の段のテストが使う実際の読み込み・名前解決・型検査（設計書 02-01「Checking and execution paths」）。
 // テストの準備の失敗は panic で表す（AGENTS.md「`#[allow]` を書いてよい箇所」）。
 #![allow(
     clippy::unwrap_used,
@@ -7,27 +7,42 @@
     clippy::indexing_slicing
 )]
 use super::{TypeckOutput, typecheck};
+use crate::base::IdGen;
 use crate::diag::Diagnostic;
-use crate::modules::LoadOutput;
-use crate::resolve::{ResolveOutput, test_support::resolve_files};
-/// メモリ上のソースを本物の標準ライブラリとともに検査する。誤りのある前段の出力は後段へ渡さない（02-01「誤りが見つかったときの段の進め方」）。
+use crate::modules::{LoadOutput, memfs};
+use crate::resolve::{ResolveOutput, resolve};
+
+/// メモリ上のソースを単体の入口から本物の標準ライブラリとともに検査する。
 pub(crate) fn check_files(
     files: &[(&str, &str)],
     require_main: bool,
 ) -> (LoadOutput, ResolveOutput, TypeckOutput, Vec<Diagnostic>) {
-    // 名前解決のテストの補助は読み込みの成功を前提にする。失敗の場合も全診断を返すため、先に読み込む。
-    let (loaded, _) = crate::modules::memfs::load_files(files);
-    if loaded.diagnostics.iter().any(Diagnostic::is_error) {
-        let diagnostics = loaded.diagnostics.clone();
+    check_loaded_files(memfs::load_files(files), require_main)
+}
+
+/// 依存を使う試験のために、仮の根を指定したプロジェクトとして読み込んで検査する。
+pub(crate) fn check_files_in_project(
+    files: &[(&str, &str)],
+    require_main: bool,
+) -> (LoadOutput, ResolveOutput, TypeckOutput, Vec<Diagnostic>) {
+    check_loaded_files(memfs::load_project_files(files), require_main)
+}
+
+// 誤りのある前段の出力は後段へ渡さない（設計書 02-01「Stage progression when errors are found」）。
+fn check_loaded_files(
+    (load, mut ids): (LoadOutput, IdGen),
+    require_main: bool,
+) -> (LoadOutput, ResolveOutput, TypeckOutput, Vec<Diagnostic>) {
+    let mut diagnostics = load.diagnostics.clone();
+    if diagnostics.iter().any(Diagnostic::is_error) {
         return (
-            loaded,
+            load,
             ResolveOutput::default(),
             TypeckOutput::default(),
             diagnostics,
         );
     }
-    let (load, resolved, _) = resolve_files(files);
-    let mut diagnostics = load.diagnostics.clone();
+    let resolved = resolve(&load.modules, &load.asts, &load.sources, &mut ids);
     diagnostics.extend(resolved.diagnostics.clone());
     let out = if diagnostics.iter().any(Diagnostic::is_error) {
         TypeckOutput::default()
@@ -216,4 +231,24 @@ pub(crate) fn check_die_source(
         out
     };
     (load, resolved, out, diagnostics)
+}
+
+/// 指定したファイルの関数本体だけを対象にする。標準の本体の型は検査したまま除く。
+pub(crate) fn function_expression_nodes(
+    load: &LoadOutput,
+    file: crate::base::FileId,
+) -> std::collections::HashSet<crate::base::NodeId> {
+    let mut nodes = std::collections::HashSet::new();
+    for module in load.asts.iter().filter(|module| module.file == file) {
+        for declaration in &module.decls {
+            if let crate::syntax::ast::Item::Fn(function) = &declaration.item
+                && let Some(body) = &function.body
+            {
+                super::consts::visit_block(body, &mut |expression| {
+                    nodes.insert(expression.id());
+                });
+            }
+        }
+    }
+    nodes
 }

@@ -1,0 +1,24 @@
+fn doc_inherits_only_settings_observed_by_the_project() {
+    let dir = Directory::new("doc-only-observed-settings");
+    write_documented_words(&dir);
+    let code = "dependency Words\n  path \"deps/words\"\nend dependency\nimport Words.Word\n";
+    dir.write(
+        "Docs.bnt",
+        &(documentation(" check", code, None)
+            + &documentation(" error", code, Some(("diagnostic", "E0933\n")))),
+    );
+    let out = run(&dir, &["--doc", "--check", "--report=json", &dir.path("")]);
+    assert_eq!(out.exit, 2, "{} {}", out.stdout, out.stderr);
+    let report: serde_json::Value = serde_json::from_str(&out.stdout).unwrap();
+    assert_eq!(report["status"], "checkError");
+    for (index, line) in [(0, 2), (1, 8)] {
+        let example = &report["targets"][0]["docExamples"][index];
+        assert_eq!(example["complete"], false);
+        let observed = &example["observedDiagnostics"][0];
+        assert_eq!(observed["code"], "E0933");
+        assert_eq!(observed["primary"]["file"], "<dir>/Docs.bnt");
+        assert_eq!(observed["primary"]["start"]["line"], line);
+    }
+}
+
+#[test]

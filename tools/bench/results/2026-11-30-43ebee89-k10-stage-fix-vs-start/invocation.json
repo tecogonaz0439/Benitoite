@@ -1,0 +1,15 @@
+{
+  "command": [
+    "tools/bench/compare/run.py",
+    "--tier",
+    "short",
+    "--state",
+    "before=081aec16fa1853d08e8ec08ac7ea86f7a19c33ac",
+    "--state",
+    "after=43ebee89538d0aa9cb88aae2233a40eded95fd76",
+    "--name",
+    "k10-stage-fix-vs-start"
+  ],
+  "seconds": 126.587990583,
+  "resumed": false
+}

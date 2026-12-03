@@ -1,10 +1,13 @@
 import Benitoite.Exchange.Builtins
-import Benitoite.Release.CoverageShow
+import Benitoite.Release.Refinement.CoverageShow
 import Lean
 
 /-! 契約名とソース順を保持する独立した交換の入口。
-設計書 07-04「証明する性質」の検査対象と既存形式を区別する。 -/
-open Lean Benitoite.Release
+処理系が受理したプログラムの照合と束縛を、篩付きの型の網羅性の判定
+（設計書 01-12「Exhaustiveness reading refinements and value meaning」）で検査する。
+設計書 07-04「Tools and locations」の検査対象と既存形式を区別する。 -/
+open Lean Benitoite.Release.Refinement
+open Benitoite.Release (Pat ConName DataName)
 namespace CoverageProgramDiff
 open Benitoite.Exchange
 
@@ -16,6 +19,7 @@ structure RawMatch where
   package : String
   coverageView : List String
   node : Nat
+  rangeParams : List Benitoite.Scope.Domain.Kind
   scrutineeTy : Benitoite.Exchange.Ty
   arms : List RawArm
   deriving FromJson, ToJson
@@ -23,6 +27,7 @@ structure RawBinding where
   package : String
   coverageView : List String
   node : Nat
+  rangeParams : List Benitoite.Scope.Domain.Kind
   kind : String
   ty : Benitoite.Exchange.Ty
   pattern : Pattern
@@ -46,7 +51,7 @@ def program (ds : List DataMaterial) : Program :=
 def pattern (p : Pattern) : Except String Pat := do
   return (← p.toSurface).toCore
 
-def arms (as : List RawArm) : Except String (List Benitoite.Release.Arm) :=
+def arms (as : List RawArm) : Except String (List Benitoite.Release.Refinement.Arm) :=
   as.mapM fun a => do
     if a.alts.isEmpty then throw "empty alternatives"
     let ps ← a.alts.mapM pattern
@@ -107,7 +112,8 @@ def compareBinding (P : Program) (ctors : DataName → List ConName) (ds : List 
         return ⟨"outOfScope", 0, toJson e⟩
     | .ok t => pure t
   let p ← pattern b.pattern
-  let r := usefulReportWithView P ctors view [t] [[p]] [.wild]
+  -- 束縛の判定と同じ初期領域の問いから、燃料切れと反例を読む。
+  let r := Coverage.domainReport P ctors view (Coverage.initialDomain t) [p]
   let ok := irrefutableWithView P ctors view t p
   return ⟨if ok then "matched" else "mismatched", if r.fuelExhausted then 1 else 0,
     Json.mkObj [("irrefutable",toJson ok),
@@ -128,10 +134,12 @@ def read [FromJson α] (file : String) : IO α := do
 def run (args : List String) : IO UInt32 := do
   let [corpusFile, builtinFile, reportFile] := args
     | throw (IO.userError "usage: coverageProgramDiff coverage-matches.json builtins.json report.json")
-  let corpus : Corpus ← IO.ofExcept ((Json.parse (← IO.FS.readFile corpusFile)) >>=
-    exchangeJson "coverage-program" >>= fromJson?)
+  let raw ← IO.ofExcept (Json.parse (← IO.FS.readFile corpusFile))
+  -- プログラムの網羅性の文書（版9）と table 10 を読み、標準鍵を共有する。
+  let validated ← IO.ofExcept (exchangeJson "coverage-program" raw)
   let builtins ← IO.ofExcept ((Json.parse (← IO.FS.readFile builtinFile)) >>= readBuiltins)
-  if corpus.version != builtins.version then throw (IO.userError "exchange version pair mismatch")
+  let corpus : Corpus ← IO.ofExcept (fromJson? validated)
+  -- 各文書の版は直前の読取で検査する。組み合わせる入力は名前と順序で照合する。
   if corpus.inputs.length != builtins.inputs.length then throw (IO.userError "input count mismatch")
   let mut matchCounts : Counts := {}
   let mut bindings : Counts := {}

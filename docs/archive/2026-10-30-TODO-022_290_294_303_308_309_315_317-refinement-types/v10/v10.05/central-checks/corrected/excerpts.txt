@@ -1,0 +1,16 @@
+Old probe: child exit 2; BASH_XTRACEFD=9; matched=true
+bash: BASH_XTRACEFD: 9: invalid value for trace file descriptor
+Corrected probe: child exit 2; BASH_XTRACEFD unset; matched=true
+error: --level requires a value
+== heading_refs
+Design heading references: 6085 checked, 0 invalid
+== python_syntax
+AST source argv: 61 files, including 7 archived K10.05/K10.06 files
+== policy_selftest
+Ran 44 tests in 86.283s
+OK
+selected checks passed
+before-tree == after-tree; tracked worktree clean; before-untracked == after-untracked
+memory.max=25769803776; memory.swap.max=0
+Elapsed wall clock: 1:27.75; maximum RSS: 272708 KiB
+Wrapper exit: 0

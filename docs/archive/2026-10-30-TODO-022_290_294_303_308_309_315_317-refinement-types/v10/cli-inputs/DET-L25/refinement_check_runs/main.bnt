@@ -1,0 +1,24 @@
+import Benitoite.Unofficial.Refinement
+import Benitoite.Unofficial.IO.Console
+type Pos = Integer{x | 0 < x}
+function isOk[T](r: Result[T, Refinement.CheckError]) -> Boolean
+  return match r with
+    case Result.Ok(_) -> true
+    case Result.Error(_) -> false
+  end match
+end function
+function main() -> Result[Unit, String] uses Console.Write
+
+  bind yes: Result[Pos, Refinement.CheckError] <- Refinement.check(value: 443)
+  bind no: Result[Pos, Refinement.CheckError] <- Refinement.check(value: 0)
+  bind positive <- match yes with
+    case Result.Ok(x) -> x = 443
+    case Result.Error(_) -> false
+  end match
+  bind rejected <- match no with
+    case Result.Ok(_) -> false
+    case Result.Error(e) -> Refinement.CheckError.expected(e) = "Integer{x | 0 < x}"
+  end match
+  return if positive and rejected then Result.Ok(()) else Result.Error("scalar") end if
+
+end function

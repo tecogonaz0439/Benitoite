@@ -1,0 +1,9 @@
+type Bounded(n: Integer) = Integer{i | 0 <= i and i < n}
+
+function f(i: Bounded) -> Integer
+  return i
+end function
+
+function main() -> Unit
+  ()
+end function

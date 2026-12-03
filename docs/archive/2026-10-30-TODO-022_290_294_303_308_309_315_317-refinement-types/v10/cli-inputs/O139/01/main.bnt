@@ -1,0 +1,10 @@
+function apply(f: function(x: Integer{v | 0 < v}) -> Integer{v | 0 < v}, x: Integer{v | 0 < v}) -> Integer{v | 0 < v}
+  return f(x: x)
+end function
+function main() -> Unit
+  bind g <- lambda(x: Integer{v | 0 < v}) -> Integer{v | 0 < v}
+    return x
+  end lambda
+  bind y: Integer{v | 0 < v} <- apply(f: g, x: 1)
+  ()
+end function

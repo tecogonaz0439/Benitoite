@@ -1,0 +1,9 @@
+dependency Dep
+  path "deps/dep"
+end dependency
+limits
+  proof-steps "17000"
+end limits
+dependency Other
+  path "deps/other"
+end dependency

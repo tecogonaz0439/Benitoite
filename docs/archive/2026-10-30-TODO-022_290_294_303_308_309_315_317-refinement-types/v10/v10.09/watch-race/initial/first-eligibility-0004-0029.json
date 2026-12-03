@@ -1,0 +1,389 @@
+[
+  {
+    "id": "surface-all-0004",
+    "planSha256": "38fdc4230be1b4d9b79761a16581e45ea526bca4d47879612b7cabe2d2196e4e",
+    "partSha256": "e5898401c46c7823cd6ef4ef5f6d381fb053633770d9c301fa12e4a4547a111f",
+    "reporter": "retry.validate_failure",
+    "outputUnchanged": true,
+    "witnesses": [
+      {
+        "path": "input-0014/command-0002.log",
+        "sha256": "906d19b4b432676ffb2293563c9293fc872f0cfc995e8e8bdb6e9105afa41435",
+        "lastLine": "formal plan: process-tree RSS watch failed: child is missing from the ps process list",
+        "key": {
+          "group": "golden",
+          "input": "testdata/eval/width-unsigned-u32-add-overflow.bnt"
+        },
+        "exit": {
+          "code": 2,
+          "signal": null,
+          "timedOut": false
+        }
+      }
+    ],
+    "p1Violations": [],
+    "excluded": [
+      {
+        "key": {
+          "group": "golden",
+          "input": "testdata/external/argument-type",
+          "kind": "program",
+          "name": null
+        },
+        "observedReason": "rustDiagnostic",
+        "planExpected": {
+          "key": {
+            "group": "golden",
+            "input": "testdata/external/argument-type",
+            "kind": "program",
+            "name": null
+          },
+          "comparison": "excluded",
+          "rust": {
+            "status": "rejected",
+            "code": "E1008",
+            "location": {
+              "source": "testdata/external/argument-type/main.bnt",
+              "start": 110,
+              "end": 116,
+              "path": null,
+              "index": null
+            }
+          },
+          "lean": {
+            "status": "notRun",
+            "code": null,
+            "location": null
+          },
+          "batch": null,
+          "reason": "rustDiagnostic",
+          "evidence": [
+            {
+              "path": "crates/benitoite/testdata/external/argument-type.diag.json",
+              "bytes": 480,
+              "sha256": "49714043c4d2d14d7dc2323320a2cd60850b219024811c73046af86b570d8120"
+            },
+            {
+              "path": "crates/benitoite/testdata/external/argument-type.mode",
+              "bytes": 6,
+              "sha256": "b78232388282c6420137ababfeb08b77a605007fe7650cfce4e36bb6afa013fb"
+            }
+          ],
+          "approval": {
+            "date": "2026-11-25",
+            "reviewer": "取りまとめ（群 F）と独立のレビュー（RV-R50.20b-expect）",
+            "decision": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50.20c/approval.md"
+          }
+        }
+      },
+      {
+        "key": {
+          "group": "golden",
+          "input": "testdata/external/diagnostics",
+          "kind": "program",
+          "name": null
+        },
+        "observedReason": "rustDiagnostic",
+        "planExpected": {
+          "key": {
+            "group": "golden",
+            "input": "testdata/external/diagnostics",
+            "kind": "program",
+            "name": null
+          },
+          "comparison": "excluded",
+          "rust": {
+            "status": "rejected",
+            "code": "E1002",
+            "location": {
+              "source": "testdata/external/diagnostics/main.bnt",
+              "start": 106,
+              "end": 122,
+              "path": null,
+              "index": null
+            }
+          },
+          "lean": {
+            "status": "notRun",
+            "code": null,
+            "location": null
+          },
+          "batch": null,
+          "reason": "rustDiagnostic",
+          "evidence": [
+            {
+              "path": "crates/benitoite/testdata/external/diagnostics.diag.json",
+              "bytes": 1329,
+              "sha256": "15cf54a2d71c79efafe52849d3b3a5068911f491b1940d7a77f12bad91161c4a"
+            },
+            {
+              "path": "crates/benitoite/testdata/external/diagnostics.mode",
+              "bytes": 6,
+              "sha256": "b78232388282c6420137ababfeb08b77a605007fe7650cfce4e36bb6afa013fb"
+            }
+          ],
+          "approval": {
+            "date": "2026-11-25",
+            "reviewer": "取りまとめ（群 F）と独立のレビュー（RV-R50.20b-expect）",
+            "decision": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50.20c/approval.md"
+          }
+        }
+      },
+      {
+        "key": {
+          "group": "golden",
+          "input": "testdata/external/imports",
+          "kind": "program",
+          "name": null
+        },
+        "observedReason": "rustDiagnostic",
+        "planExpected": {
+          "key": {
+            "group": "golden",
+            "input": "testdata/external/imports",
+            "kind": "program",
+            "name": null
+          },
+          "comparison": "excluded",
+          "rust": {
+            "status": "rejected",
+            "code": "E1005",
+            "location": {
+              "source": "testdata/external/imports/main.bnt",
+              "start": 60,
+              "end": 73,
+              "path": null,
+              "index": null
+            }
+          },
+          "lean": {
+            "status": "notRun",
+            "code": null,
+            "location": null
+          },
+          "batch": null,
+          "reason": "rustDiagnostic",
+          "evidence": [
+            {
+              "path": "crates/benitoite/testdata/external/imports.diag.json",
+              "bytes": 493,
+              "sha256": "4e8c1353ab03bab6f2b230e928cf4b83bc72b648afe2dd5c235fec4add5127a4"
+            },
+            {
+              "path": "crates/benitoite/testdata/external/imports.mode",
+              "bytes": 6,
+              "sha256": "b78232388282c6420137ababfeb08b77a605007fe7650cfce4e36bb6afa013fb"
+            }
+          ],
+          "approval": {
+            "date": "2026-11-25",
+            "reviewer": "取りまとめ（群 F）と独立のレビュー（RV-R50.20b-expect）",
+            "decision": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50.20c/approval.md"
+          }
+        }
+      },
+      {
+        "key": {
+          "group": "golden",
+          "input": "testdata/external/interface-diagnostics",
+          "kind": "program",
+          "name": null
+        },
+        "observedReason": "rustDiagnostic",
+        "planExpected": {
+          "key": {
+            "group": "golden",
+            "input": "testdata/external/interface-diagnostics",
+            "kind": "program",
+            "name": null
+          },
+          "comparison": "excluded",
+          "rust": {
+            "status": "rejected",
+            "code": "E1006",
+            "location": {
+              "source": "testdata/external/interface-diagnostics/main.bnt",
+              "start": 74,
+              "end": 98,
+              "path": null,
+              "index": null
+            }
+          },
+          "lean": {
+            "status": "notRun",
+            "code": null,
+            "location": null
+          },
+          "batch": null,
+          "reason": "rustDiagnostic",
+          "evidence": [
+            {
+              "path": "crates/benitoite/testdata/external/interface-diagnostics.diag.json",
+              "bytes": 2851,
+              "sha256": "29cb39663ee582a94dfbe9947ae87d69ebe208731354a842315c7925722c2ebe"
+            },
+            {
+              "path": "crates/benitoite/testdata/external/interface-diagnostics.mode",
+              "bytes": 6,
+              "sha256": "b78232388282c6420137ababfeb08b77a605007fe7650cfce4e36bb6afa013fb"
+            }
+          ],
+          "approval": {
+            "date": "2026-11-25",
+            "reviewer": "取りまとめ（群 F）と独立のレビュー（RV-R50.20b-expect）",
+            "decision": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50.20c/approval.md"
+          }
+        }
+      },
+      {
+        "key": {
+          "group": "golden",
+          "input": "testdata/external/missing",
+          "kind": "program",
+          "name": null
+        },
+        "observedReason": "rustDiagnostic",
+        "planExpected": {
+          "key": {
+            "group": "golden",
+            "input": "testdata/external/missing",
+            "kind": "program",
+            "name": null
+          },
+          "comparison": "excluded",
+          "rust": {
+            "status": "rejected",
+            "code": "E1001",
+            "location": {
+              "source": "testdata/external/missing/main.bnt",
+              "start": 60,
+              "end": 73,
+              "path": null,
+              "index": null
+            }
+          },
+          "lean": {
+            "status": "notRun",
+            "code": null,
+            "location": null
+          },
+          "batch": null,
+          "reason": "rustDiagnostic",
+          "evidence": [
+            {
+              "path": "crates/benitoite/testdata/external/missing.diag.json",
+              "bytes": 305,
+              "sha256": "766579c6cff3ff3b99f31452b4aa80c1bb61d3130745169d5930e4e78b86daa8"
+            },
+            {
+              "path": "crates/benitoite/testdata/external/missing.mode",
+              "bytes": 6,
+              "sha256": "b78232388282c6420137ababfeb08b77a605007fe7650cfce4e36bb6afa013fb"
+            }
+          ],
+          "approval": {
+            "date": "2026-11-25",
+            "reviewer": "取りまとめ（群 F）と独立のレビュー（RV-R50.20b-expect）",
+            "decision": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50.20c/approval.md"
+          }
+        }
+      },
+      {
+        "key": {
+          "group": "golden",
+          "input": "testdata/external/record-mismatch",
+          "kind": "program",
+          "name": null
+        },
+        "observedReason": "rustDiagnostic",
+        "planExpected": {
+          "key": {
+            "group": "golden",
+            "input": "testdata/external/record-mismatch",
+            "kind": "program",
+            "name": null
+          },
+          "comparison": "excluded",
+          "rust": {
+            "status": "rejected",
+            "code": "E1008",
+            "location": {
+              "source": "testdata/external/record-mismatch/main.bnt",
+              "start": 163,
+              "end": 168,
+              "path": null,
+              "index": null
+            }
+          },
+          "lean": {
+            "status": "notRun",
+            "code": null,
+            "location": null
+          },
+          "batch": null,
+          "reason": "rustDiagnostic",
+          "evidence": [
+            {
+              "path": "crates/benitoite/testdata/external/record-mismatch.diag.json",
+              "bytes": 2348,
+              "sha256": "47609e0cf634d72cc7fe49c850f6f1c24b0e4443c71c000a59cfc0650594fc40"
+            },
+            {
+              "path": "crates/benitoite/testdata/external/record-mismatch.mode",
+              "bytes": 6,
+              "sha256": "b78232388282c6420137ababfeb08b77a605007fe7650cfce4e36bb6afa013fb"
+            }
+          ],
+          "approval": {
+            "date": "2026-11-25",
+            "reviewer": "取りまとめ（群 F）と独立のレビュー（RV-R50.20b-expect）",
+            "decision": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50.20c/approval.md"
+          }
+        }
+      }
+    ],
+    "eligible": false,
+    "exception": "ValueError",
+    "reason": "surface-all-0004: 初回に判定の不一致・準備失敗・P1 違反、または走り直し対象外の行がある"
+  },
+  {
+    "id": "surface-all-0029",
+    "planSha256": "38fdc4230be1b4d9b79761a16581e45ea526bca4d47879612b7cabe2d2196e4e",
+    "partSha256": "e232b911552c05ff4f6a2efab0f57d4928a79b14056cd3744fd2be736aeaac9b",
+    "reporter": "retry.validate_failure",
+    "outputUnchanged": true,
+    "witnesses": [
+      {
+        "path": "input-0003/command-0002.log",
+        "sha256": "fe0e49ce2ee60d83e8b467f3d64826cdbd5f1ac753106d29260bc9c8ee6a4ffe",
+        "lastLine": "formal plan: process-tree RSS watch failed: child is missing from the ps process list",
+        "key": {
+          "group": "random",
+          "input": "random-28.bnt"
+        },
+        "exit": {
+          "code": 2,
+          "signal": null,
+          "timedOut": false
+        }
+      },
+      {
+        "path": "input-0007/command-0002.log",
+        "sha256": "56cd52d4107516c8056d6dfe4cbdd911d6451b1753a934e0abcc76bffcece144",
+        "lastLine": "formal plan: process-tree RSS watch failed: child is missing from the ps process list",
+        "key": {
+          "group": "random",
+          "input": "random-32.bnt"
+        },
+        "exit": {
+          "code": 2,
+          "signal": null,
+          "timedOut": false
+        }
+      }
+    ],
+    "p1Violations": [],
+    "excluded": [],
+    "eligible": true
+  }
+]

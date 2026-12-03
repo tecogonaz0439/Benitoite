@@ -1,0 +1,16 @@
+type Pos = Integer{v | 0 < v}
+function need(n: Pos) -> Unit
+  ()
+end function
+function needSmall(n: Integer{v | v < 3}) -> Unit
+  ()
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+function f() -> Unit
+  List.forEach(xs: [2, 1], f: lambda(value) need(n: value))
+end function
+function main() -> Unit
+  ()
+end function

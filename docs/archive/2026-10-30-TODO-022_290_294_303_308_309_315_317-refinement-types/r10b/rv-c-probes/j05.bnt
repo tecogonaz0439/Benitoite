@@ -1,0 +1,10 @@
+function f(n: Integer, m: Integer, p: Integer{v | m < v}, q: Integer{v | n < v}, o: Option[Integer]) -> Integer{v | n < v}
+  bind r <- match o with
+    case Option.Some(k) if n <= m -> p
+    case _ -> q
+  end match
+  return r
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,22 @@
+'Benitoite.Release.Refinement.preservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.steps_preservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.progress' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.step_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.initial_typing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.step_target_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.reachable_target_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.reachable_target_sound_event' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.effect_soundness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.effect_soundness_noLamNames' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckAccept.checkProgramAccepted_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.desugar_typed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.factIndex' does not depend on any axioms
+'Benitoite.Release.Refinement.Surface.CheckInfer.factIndex_ne_zero' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.factIndex_injective' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.factIndex_true_ne_false' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.foldl_length_le_succ' depends on axioms: [propext, Quot.sound]
+A-L PASS: 5 modules, 4314 declarations; axioms ⊆ [propext, Classical.choice, Quot.sound]
+[remote-lake] host-wait=1s
+[remote-lake] sync=0s run=2s rc=0 host=mpgz690edgew

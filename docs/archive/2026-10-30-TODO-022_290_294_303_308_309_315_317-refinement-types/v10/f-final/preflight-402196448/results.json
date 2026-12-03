@@ -1,0 +1,2963 @@
+{
+  "schema_version": 1,
+  "candidate_commit": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+  "candidate_tree": "d60020d86ba5ed277fd3aa3ef9fcb061fd2255a2",
+  "run": "f-final-c2-20261202",
+  "scope": "V10.06 build and preparation only",
+  "builds": [
+    {
+      "node": "m1macmini",
+      "readback_path": "farm-live-m1macmini-40219644/build-final-readback.json",
+      "wrapper": {
+        "version": 2,
+        "node": "m1macmini",
+        "action": "build",
+        "invocation_suffix": "",
+        "candidate_commit": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+        "candidate_tree": "d60020d86ba5ed277fd3aa3ef9fcb061fd2255a2",
+        "run": "f-final-c2-20261202",
+        "config_sha256": "c09c49bf8481d7db482023956860b6e6690485420c60751fdf0d0fe81d9d5190",
+        "state": "finished",
+        "start": "2026-12-02T01:25:26.853747+00:00",
+        "command": [
+          "bash",
+          "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/run.sh",
+          "m1macmini",
+          "build"
+        ],
+        "inherited_cargo_build_jobs": null,
+        "effective_cargo_build_jobs": "3",
+        "end": "2026-12-02T01:30:24.097790+00:00",
+        "exit": 0,
+        "wall_seconds": 297.244782667
+      },
+      "stages": [
+        {
+          "id": "identity",
+          "state": "finished",
+          "start": "2026-12-02T01:25:27.747687+00:00",
+          "command": [
+            "bash",
+            "-euc",
+            "\n            hostname -s\n            printf \"run.sh Bash %s\\n\" \"$1\"\n            python3 --version\n            uname -a\n            git rev-parse HEAD HEAD^{tree}\n            git branch --show-current\n            git status --porcelain=v1 --untracked-files=all\n            rustc -vV\n            cargo -Vv\n            for name in CARGO_TARGET_DIR CARGO_INCREMENTAL CARGO_BUILD_TARGET RUSTFLAGS CARGO_ENCODED_RUSTFLAGS \\\n                RUSTC_WRAPPER RUSTUP_TOOLCHAIN SOURCE_DATE_EPOCH BENITOITE_BUILD_COMMIT BENITOITE_BUILD_DIRTY; do\n                printf \"%s=%s\\n\" \"$name\" \"${!name-<unset>}\"\n            done\n            elan --version\n            (cd formal && lean --version && lake --version)\n            df -h . \"$2\"\n        ",
+            "identity",
+            "3.2.57(1)-release",
+            "<repo>"
+          ],
+          "scopeMemoryMax": null,
+          "observerPid": 15343,
+          "end": "2026-12-02T01:25:29.053579+00:00",
+          "wallSeconds": 1.306,
+          "exit": 0,
+          "childExit": 0,
+          "peakRssBytes": 56131584,
+          "cgroup": null,
+          "scopePeakBytes": null,
+          "scopeMemoryMaxBytes": null,
+          "scopeSwapMaxBytes": null,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "bytes"
+        },
+        {
+          "id": "lake-build",
+          "state": "finished",
+          "start": "2026-12-02T01:25:29.138568+00:00",
+          "command": [
+            "bash",
+            "-c",
+            "cd formal && lake build"
+          ],
+          "scopeMemoryMax": null,
+          "observerPid": 15361,
+          "end": "2026-12-02T01:25:29.903483+00:00",
+          "wallSeconds": 0.765,
+          "exit": 0,
+          "childExit": 0,
+          "peakRssBytes": 104005632,
+          "cgroup": null,
+          "scopePeakBytes": null,
+          "scopeMemoryMaxBytes": null,
+          "scopeSwapMaxBytes": null,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "bytes"
+        },
+        {
+          "id": "rust-answerer",
+          "state": "finished",
+          "start": "2026-12-02T01:25:29.951909+00:00",
+          "command": [
+            "env",
+            "CARGO_TARGET_DIR=<repo>/target/formal-exchange",
+            "cargo",
+            "build",
+            "--locked",
+            "-p",
+            "benitoite",
+            "--features",
+            "formal-exchange",
+            "--example",
+            "answer_proof_queries"
+          ],
+          "scopeMemoryMax": null,
+          "observerPid": 15365,
+          "end": "2026-12-02T01:27:58.877934+00:00",
+          "wallSeconds": 148.926,
+          "exit": 0,
+          "childExit": 0,
+          "peakRssBytes": 4681662464,
+          "cgroup": null,
+          "scopePeakBytes": null,
+          "scopeMemoryMaxBytes": null,
+          "scopeSwapMaxBytes": null,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "bytes"
+        },
+        {
+          "id": "rust-exchange-cli",
+          "state": "finished",
+          "start": "2026-12-02T01:27:58.921830+00:00",
+          "command": [
+            "env",
+            "CARGO_TARGET_DIR=<repo>/target/formal-cli",
+            "cargo",
+            "build",
+            "--locked",
+            "-p",
+            "benitoite",
+            "--features",
+            "formal-exchange",
+            "--bin",
+            "benitoite"
+          ],
+          "scopeMemoryMax": null,
+          "observerPid": 16091,
+          "end": "2026-12-02T01:30:23.385130+00:00",
+          "wallSeconds": 144.463,
+          "exit": 0,
+          "childExit": 0,
+          "peakRssBytes": 4679188480,
+          "cgroup": null,
+          "scopePeakBytes": null,
+          "scopeMemoryMaxBytes": null,
+          "scopeSwapMaxBytes": null,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "bytes"
+        }
+      ],
+      "artifacts": [
+        {
+          "path": "formal/.lake/build/bin/desugarDiff",
+          "exists": true,
+          "bytes": 158377744,
+          "sha256": "28e312d3f803d46e5047cd70cb6396d862a5e25098cb06ada113002454cda365"
+        },
+        {
+          "path": "formal/.lake/build/bin/builtinCheck",
+          "exists": true,
+          "bytes": 158217584,
+          "sha256": "1e5ba99040465b80651e63a06a01deac7f681063e22901466c68ac7c51d2b513"
+        },
+        {
+          "path": "formal/.lake/build/bin/coverageDiff",
+          "exists": true,
+          "bytes": 137840736,
+          "sha256": "757045d9bf74b808b5f797baa75cffc6b3a58a1392c4bb794f6772a8542092bc"
+        },
+        {
+          "path": "formal/.lake/build/bin/coverageProgramDiff",
+          "exists": true,
+          "bytes": 139831024,
+          "sha256": "836fd2b0d16e94af08151c68341ba2c017d4178d659cf992e5e7ad038cf491f0"
+        },
+        {
+          "path": "formal/.lake/build/bin/surfaceCheck",
+          "exists": true,
+          "bytes": 161018720,
+          "sha256": "8dd253129659a4b36fc62d68637a8429f3e719051b9eb62f6a4612b7ad999621"
+        },
+        {
+          "path": "formal/.lake/build/bin/surfaceCheckAll",
+          "exists": true,
+          "bytes": 161104976,
+          "sha256": "27cc106babc09c886dcbe14280a857e80062bc987e4659e9fd2c27b86e6be6b9"
+        },
+        {
+          "path": "formal/.lake/build/bin/intervalDiff",
+          "exists": true,
+          "bytes": 138835264,
+          "sha256": "007eb91f86c474ed2b5afad989dad518599c17d0950b86adbf60d138eeb6b846"
+        },
+        {
+          "path": "target/formal-exchange/debug/examples/answer_proof_queries",
+          "exists": true,
+          "bytes": 9143384,
+          "sha256": "02d5a41f4fd65e809143aaa821ec314d6dfa09a0860f97125f5804361c9ed8f7"
+        },
+        {
+          "path": "target/formal-cli/debug/benitoite",
+          "exists": true,
+          "bytes": 141811528,
+          "sha256": "8ea91d76967842d00ce6e0093cdc24406db940663d57870cddd89650885471a6"
+        }
+      ],
+      "git_clean_after": true,
+      "available_bytes": 306680152064,
+      "memory_observation": {
+        "platform": "macOS",
+        "heavy_stage_ids": [
+          "lake-build",
+          "rust-answerer",
+          "rust-exchange-cli"
+        ],
+        "scope_limits_observed": false,
+        "scope_memory_max_bytes": null,
+        "scope_swap_max_bytes": null,
+        "separate_outer_scope_values_observed": false,
+        "evidence": "各段のstatus.jsonとmemory.json。独立した外側systemdの実scope値を示す原記録は本収録にない。",
+        "interpretation": "macOSの原statusのcgroup/scope値はnull。Leanの-M設定とは区別する。"
+      }
+    },
+    {
+      "node": "mpgz690edgew",
+      "readback_path": "farm-live-mpgz690edgew-40219644/build-final-readback.json",
+      "wrapper": {
+        "version": 2,
+        "node": "mpgz690edgew",
+        "action": "build",
+        "invocation_suffix": "",
+        "candidate_commit": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+        "candidate_tree": "d60020d86ba5ed277fd3aa3ef9fcb061fd2255a2",
+        "run": "f-final-c2-20261202",
+        "config_sha256": "c09c49bf8481d7db482023956860b6e6690485420c60751fdf0d0fe81d9d5190",
+        "state": "finished",
+        "start": "2026-12-02T01:25:13.279954+00:00",
+        "command": [
+          "bash",
+          "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/run.sh",
+          "mpgz690edgew",
+          "build"
+        ],
+        "inherited_cargo_build_jobs": null,
+        "effective_cargo_build_jobs": "3",
+        "end": "2026-12-02T01:32:51.094480+00:00",
+        "exit": 0,
+        "wall_seconds": 457.81442798813805
+      },
+      "stages": [
+        {
+          "id": "identity",
+          "state": "finished",
+          "start": "2026-12-02T01:25:13.916144+00:00",
+          "command": [
+            "bash",
+            "-euc",
+            "\n            hostname -s\n            printf \"run.sh Bash %s\\n\" \"$1\"\n            python3 --version\n            uname -a\n            git rev-parse HEAD HEAD^{tree}\n            git branch --show-current\n            git status --porcelain=v1 --untracked-files=all\n            rustc -vV\n            cargo -Vv\n            for name in CARGO_TARGET_DIR CARGO_INCREMENTAL CARGO_BUILD_TARGET RUSTFLAGS CARGO_ENCODED_RUSTFLAGS \\\n                RUSTC_WRAPPER RUSTUP_TOOLCHAIN SOURCE_DATE_EPOCH BENITOITE_BUILD_COMMIT BENITOITE_BUILD_DIRTY; do\n                printf \"%s=%s\\n\" \"$name\" \"${!name-<unset>}\"\n            done\n            elan --version\n            (cd formal && lean --version && lake --version)\n            df -h . \"$2\"\n        ",
+            "identity",
+            "5.2.37(1)-release",
+            "<repo>"
+          ],
+          "scopeMemoryMax": null,
+          "observerPid": 1372872,
+          "end": "2026-12-02T01:25:14.568149+00:00",
+          "wallSeconds": 0.652,
+          "exit": 0,
+          "childExit": 0,
+          "peakRssBytes": 105144320,
+          "cgroup": null,
+          "scopePeakBytes": null,
+          "scopeMemoryMaxBytes": null,
+          "scopeSwapMaxBytes": null,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB"
+        },
+        {
+          "id": "lake-build",
+          "state": "finished",
+          "start": "2026-12-02T01:25:14.711732+00:00",
+          "command": [
+            "bash",
+            "-c",
+            "cd formal && lake build"
+          ],
+          "scopeMemoryMax": "64G",
+          "observerPid": 1372954,
+          "end": "2026-12-02T01:25:15.237840+00:00",
+          "wallSeconds": 0.526,
+          "exit": 0,
+          "childExit": 0,
+          "peakRssBytes": 168464384,
+          "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1372955-i9760225.scope",
+          "scopePeakBytes": 84512768,
+          "scopeMemoryMaxBytes": 68719476736,
+          "scopeSwapMaxBytes": 0,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB"
+        },
+        {
+          "id": "rust-answerer",
+          "state": "finished",
+          "start": "2026-12-02T01:25:15.268113+00:00",
+          "command": [
+            "env",
+            "CARGO_TARGET_DIR=<repo>/target/formal-exchange",
+            "cargo",
+            "build",
+            "--locked",
+            "-p",
+            "benitoite",
+            "--features",
+            "formal-exchange",
+            "--example",
+            "answer_proof_queries"
+          ],
+          "scopeMemoryMax": "64G",
+          "observerPid": 1372974,
+          "end": "2026-12-02T01:27:42.153529+00:00",
+          "wallSeconds": 146.885,
+          "exit": 0,
+          "childExit": 0,
+          "peakRssBytes": 3793436672,
+          "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1372975-i9760245.scope",
+          "scopePeakBytes": 7331045376,
+          "scopeMemoryMaxBytes": 68719476736,
+          "scopeSwapMaxBytes": 0,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB"
+        },
+        {
+          "id": "rust-exchange-cli",
+          "state": "finished",
+          "start": "2026-12-02T01:27:42.186345+00:00",
+          "command": [
+            "env",
+            "CARGO_TARGET_DIR=<repo>/target/formal-cli",
+            "cargo",
+            "build",
+            "--locked",
+            "-p",
+            "benitoite",
+            "--features",
+            "formal-exchange",
+            "--bin",
+            "benitoite"
+          ],
+          "scopeMemoryMax": "64G",
+          "observerPid": 1376065,
+          "end": "2026-12-02T01:29:53.518334+00:00",
+          "wallSeconds": 131.332,
+          "exit": 0,
+          "childExit": 0,
+          "peakRssBytes": 3929161728,
+          "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1376066-i9763336.scope",
+          "scopePeakBytes": 7341797376,
+          "scopeMemoryMaxBytes": 68719476736,
+          "scopeSwapMaxBytes": 0,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB"
+        },
+        {
+          "id": "rust-product-cli",
+          "state": "finished",
+          "start": "2026-12-02T01:29:53.548112+00:00",
+          "command": [
+            "cargo",
+            "build",
+            "--release",
+            "--locked",
+            "-p",
+            "benitoite",
+            "--bin",
+            "benitoite"
+          ],
+          "scopeMemoryMax": "64G",
+          "observerPid": 1379087,
+          "end": "2026-12-02T01:32:49.877421+00:00",
+          "wallSeconds": 176.329,
+          "exit": 0,
+          "childExit": 0,
+          "peakRssBytes": 2881622016,
+          "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1379088-i9766358.scope",
+          "scopePeakBytes": 4838207488,
+          "scopeMemoryMaxBytes": 68719476736,
+          "scopeSwapMaxBytes": 0,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB"
+        },
+        {
+          "id": "systemd",
+          "state": "finished",
+          "start": "2026-12-02T01:25:14.617491+00:00",
+          "command": [
+            "systemd-run",
+            "--user",
+            "--scope",
+            "-p",
+            "MemoryMax=2G",
+            "-p",
+            "MemorySwapMax=0",
+            "--",
+            "true"
+          ],
+          "scopeMemoryMax": null,
+          "observerPid": 1372947,
+          "end": "2026-12-02T01:25:14.671161+00:00",
+          "wallSeconds": 0.054,
+          "exit": 0,
+          "childExit": 0,
+          "peakRssBytes": 18079744,
+          "cgroup": null,
+          "scopePeakBytes": null,
+          "scopeMemoryMaxBytes": null,
+          "scopeSwapMaxBytes": null,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB"
+        }
+      ],
+      "artifacts": [
+        {
+          "path": "formal/.lake/build/bin/desugarDiff",
+          "exists": true,
+          "bytes": 208657920,
+          "sha256": "5a4f57516082682b85e5789e0aad581b812747a700dc4e58986b5b2fac14672e"
+        },
+        {
+          "path": "formal/.lake/build/bin/builtinCheck",
+          "exists": true,
+          "bytes": 208498320,
+          "sha256": "44b478df80713a26a6d790925bc4bbcf38f2d417f2689cb95862b846a35360ec"
+        },
+        {
+          "path": "formal/.lake/build/bin/coverageDiff",
+          "exists": true,
+          "bytes": 187437432,
+          "sha256": "45ab8652bbb93335e47e1fa4e4ef5678bab90e1faafa29747aabde94cf8b1c1c"
+        },
+        {
+          "path": "formal/.lake/build/bin/coverageProgramDiff",
+          "exists": true,
+          "bytes": 189452584,
+          "sha256": "aaf56cc034d2e43434f3f30ed786aa47a498edc1fbbb48bc8bd13e528045f323"
+        },
+        {
+          "path": "formal/.lake/build/bin/surfaceCheck",
+          "exists": true,
+          "bytes": 211513640,
+          "sha256": "e1247e727b10b4fbb97af7873893450b51ddf1a2aa70267937937355bf745ac5"
+        },
+        {
+          "path": "formal/.lake/build/bin/surfaceCheckAll",
+          "exists": true,
+          "bytes": 211619520,
+          "sha256": "6375530efe8e8fa399c16e450a34e337906c31068c55134fbe4229b03346b956"
+        },
+        {
+          "path": "formal/.lake/build/bin/intervalDiff",
+          "exists": true,
+          "bytes": 188486240,
+          "sha256": "e0fa15e437acb4910b71877afb878c96660829ff6010d59c88473589a97affaf"
+        },
+        {
+          "path": "target/formal-exchange/debug/examples/answer_proof_queries",
+          "exists": true,
+          "bytes": 541458760,
+          "sha256": "a6553f4fc59650e085f8b126324ec7fdc49e230d038dc4ed5278dcac5aadc1af"
+        },
+        {
+          "path": "target/formal-cli/debug/benitoite",
+          "exists": true,
+          "bytes": 658980864,
+          "sha256": "880a95274973615e46ec7bddf383667be4e3c9e8a185bacc43eb10e5d5bc0ef6"
+        },
+        {
+          "path": "target/release/benitoite",
+          "exists": true,
+          "bytes": 46100088,
+          "sha256": "617060e057f3ddce80d33a3a94935287b26a0bd6d066f556b0a9aca0d87ca024"
+        }
+      ],
+      "git_clean_after": true,
+      "available_bytes": 251778068480,
+      "memory_observation": {
+        "platform": "Linux",
+        "heavy_stage_ids": [
+          "lake-build",
+          "rust-answerer",
+          "rust-exchange-cli",
+          "rust-product-cli"
+        ],
+        "scope_limits_observed": true,
+        "scope_memory_max_bytes": 68719476736,
+        "scope_swap_max_bytes": 0,
+        "separate_outer_scope_values_observed": false,
+        "evidence": "各段のstatus.jsonとmemory.json。独立した外側systemdの実scope値を示す原記録は本収録にない。",
+        "interpretation": "MPGの重い4段だけ64 GiB/swap 0を実測。"
+      }
+    },
+    {
+      "node": "intelmacmini",
+      "readback_path": "farm-live-intelmacmini-40219644/build-final-readback.json",
+      "wrapper": {
+        "version": 2,
+        "node": "intelmacmini",
+        "action": "build",
+        "invocation_suffix": "",
+        "candidate_commit": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+        "candidate_tree": "d60020d86ba5ed277fd3aa3ef9fcb061fd2255a2",
+        "run": "f-final-c2-20261202",
+        "config_sha256": "c09c49bf8481d7db482023956860b6e6690485420c60751fdf0d0fe81d9d5190",
+        "state": "finished",
+        "start": "2026-12-02T01:37:30.083361+00:00",
+        "command": [
+          "bash",
+          "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/run.sh",
+          "intelmacmini",
+          "build"
+        ],
+        "inherited_cargo_build_jobs": null,
+        "effective_cargo_build_jobs": "3",
+        "end": "2026-12-02T03:00:42.284445+00:00",
+        "exit": 0,
+        "wall_seconds": 4992.2010227679275
+      },
+      "stages": [
+        {
+          "id": "identity",
+          "state": "finished",
+          "start": "2026-12-02T01:37:31.636333+00:00",
+          "command": [
+            "bash",
+            "-euc",
+            "\n            hostname -s\n            printf \"run.sh Bash %s\\n\" \"$1\"\n            python3 --version\n            uname -a\n            git rev-parse HEAD HEAD^{tree}\n            git branch --show-current\n            git status --porcelain=v1 --untracked-files=all\n            rustc -vV\n            cargo -Vv\n            for name in CARGO_TARGET_DIR CARGO_INCREMENTAL CARGO_BUILD_TARGET RUSTFLAGS CARGO_ENCODED_RUSTFLAGS \\\n                RUSTC_WRAPPER RUSTUP_TOOLCHAIN SOURCE_DATE_EPOCH BENITOITE_BUILD_COMMIT BENITOITE_BUILD_DIRTY; do\n                printf \"%s=%s\\n\" \"$name\" \"${!name-<unset>}\"\n            done\n            elan --version\n            (cd formal && lean --version && lake --version)\n            df -h . \"$2\"\n        ",
+            "identity",
+            "5.3.15(1)-release",
+            "<repo>"
+          ],
+          "scopeMemoryMax": null,
+          "observerPid": 2331108,
+          "end": "2026-12-02T01:37:33.549317+00:00",
+          "wallSeconds": 1.913,
+          "exit": 0,
+          "childExit": 0,
+          "peakRssBytes": 99889152,
+          "cgroup": null,
+          "scopePeakBytes": null,
+          "scopeMemoryMaxBytes": null,
+          "scopeSwapMaxBytes": null,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB"
+        },
+        {
+          "id": "lake-build",
+          "state": "finished",
+          "start": "2026-12-02T01:37:33.736379+00:00",
+          "command": [
+            "bash",
+            "-c",
+            "cd formal && lake build"
+          ],
+          "scopeMemoryMax": null,
+          "observerPid": 2331166,
+          "end": "2026-12-02T02:53:24.885990+00:00",
+          "wallSeconds": 4551.149,
+          "exit": 0,
+          "childExit": 0,
+          "peakRssBytes": 11560517632,
+          "cgroup": null,
+          "scopePeakBytes": null,
+          "scopeMemoryMaxBytes": null,
+          "scopeSwapMaxBytes": null,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB"
+        },
+        {
+          "id": "rust-answerer",
+          "state": "finished",
+          "start": "2026-12-02T02:53:24.961763+00:00",
+          "command": [
+            "env",
+            "CARGO_TARGET_DIR=<repo>/target/formal-exchange",
+            "cargo",
+            "build",
+            "--locked",
+            "-p",
+            "benitoite",
+            "--features",
+            "formal-exchange",
+            "--example",
+            "answer_proof_queries"
+          ],
+          "scopeMemoryMax": null,
+          "observerPid": 2340576,
+          "end": "2026-12-02T02:57:04.028748+00:00",
+          "wallSeconds": 219.067,
+          "exit": 0,
+          "childExit": 0,
+          "peakRssBytes": 3800805376,
+          "cgroup": null,
+          "scopePeakBytes": null,
+          "scopeMemoryMaxBytes": null,
+          "scopeSwapMaxBytes": null,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB"
+        },
+        {
+          "id": "rust-exchange-cli",
+          "state": "finished",
+          "start": "2026-12-02T02:57:04.072957+00:00",
+          "command": [
+            "env",
+            "CARGO_TARGET_DIR=<repo>/target/formal-cli",
+            "cargo",
+            "build",
+            "--locked",
+            "-p",
+            "benitoite",
+            "--features",
+            "formal-exchange",
+            "--bin",
+            "benitoite"
+          ],
+          "scopeMemoryMax": null,
+          "observerPid": 2343518,
+          "end": "2026-12-02T03:00:38.659428+00:00",
+          "wallSeconds": 214.586,
+          "exit": 0,
+          "childExit": 0,
+          "peakRssBytes": 4188635136,
+          "cgroup": null,
+          "scopePeakBytes": null,
+          "scopeMemoryMaxBytes": null,
+          "scopeSwapMaxBytes": null,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB"
+        }
+      ],
+      "artifacts": [
+        {
+          "path": "formal/.lake/build/bin/desugarDiff",
+          "exists": true,
+          "bytes": 208657920,
+          "sha256": "5a4f57516082682b85e5789e0aad581b812747a700dc4e58986b5b2fac14672e"
+        },
+        {
+          "path": "formal/.lake/build/bin/builtinCheck",
+          "exists": true,
+          "bytes": 208498320,
+          "sha256": "44b478df80713a26a6d790925bc4bbcf38f2d417f2689cb95862b846a35360ec"
+        },
+        {
+          "path": "formal/.lake/build/bin/coverageDiff",
+          "exists": true,
+          "bytes": 187437432,
+          "sha256": "45ab8652bbb93335e47e1fa4e4ef5678bab90e1faafa29747aabde94cf8b1c1c"
+        },
+        {
+          "path": "formal/.lake/build/bin/coverageProgramDiff",
+          "exists": true,
+          "bytes": 189452584,
+          "sha256": "aaf56cc034d2e43434f3f30ed786aa47a498edc1fbbb48bc8bd13e528045f323"
+        },
+        {
+          "path": "formal/.lake/build/bin/surfaceCheck",
+          "exists": true,
+          "bytes": 211513640,
+          "sha256": "e1247e727b10b4fbb97af7873893450b51ddf1a2aa70267937937355bf745ac5"
+        },
+        {
+          "path": "formal/.lake/build/bin/surfaceCheckAll",
+          "exists": true,
+          "bytes": 211619520,
+          "sha256": "6375530efe8e8fa399c16e450a34e337906c31068c55134fbe4229b03346b956"
+        },
+        {
+          "path": "formal/.lake/build/bin/intervalDiff",
+          "exists": true,
+          "bytes": 188486240,
+          "sha256": "e0fa15e437acb4910b71877afb878c96660829ff6010d59c88473589a97affaf"
+        },
+        {
+          "path": "target/formal-exchange/debug/examples/answer_proof_queries",
+          "exists": true,
+          "bytes": 541459464,
+          "sha256": "0d5f5d77230cb4b3746a9ab3e9aa8a46c0eb40e3c80ff36ee7ad49beaa0ac67d"
+        },
+        {
+          "path": "target/formal-cli/debug/benitoite",
+          "exists": true,
+          "bytes": 658981552,
+          "sha256": "522ec757a30747bab7e45aefdbad242451ca02d840b2a8fa9aed7fa154f639b6"
+        }
+      ],
+      "git_clean_after": true,
+      "available_bytes": 341824147456,
+      "memory_observation": {
+        "platform": "Linux",
+        "heavy_stage_ids": [
+          "lake-build",
+          "rust-answerer",
+          "rust-exchange-cli"
+        ],
+        "scope_limits_observed": false,
+        "scope_memory_max_bytes": null,
+        "scope_swap_max_bytes": null,
+        "separate_outer_scope_values_observed": false,
+        "evidence": "各段のstatus.jsonとmemory.json。独立した外側systemdの実scope値を示す原記録は本収録にない。",
+        "interpretation": "Linuxだが重い3段のcgroup/scope値はすべてnull。実scope上限は未観測で、64 GiB/swap 0とも上限なしとも推定しない。"
+      }
+    }
+  ],
+  "preparation": {
+    "wrapper": {
+      "version": 2,
+      "node": "mpgz690edgew",
+      "action": "prepare",
+      "invocation_suffix": "",
+      "candidate_commit": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+      "candidate_tree": "d60020d86ba5ed277fd3aa3ef9fcb061fd2255a2",
+      "run": "f-final-c2-20261202",
+      "config_sha256": "c09c49bf8481d7db482023956860b6e6690485420c60751fdf0d0fe81d9d5190",
+      "state": "finished",
+      "start": "2026-12-02T01:32:54.917024+00:00",
+      "command": [
+        "bash",
+        "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/run.sh",
+        "mpgz690edgew",
+        "prepare"
+      ],
+      "inherited_cargo_build_jobs": null,
+      "effective_cargo_build_jobs": null,
+      "end": "2026-12-02T02:05:57.883792+00:00",
+      "exit": 0,
+      "wall_seconds": 1982.9666703259572
+    },
+    "outer_stages": [
+      {
+        "id": "fixed-inputs",
+        "state": "finished",
+        "start": "2026-12-02T01:32:55.689899+00:00",
+        "command": [
+          "python3",
+          "-B",
+          "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/draft.py",
+          "inventory"
+        ],
+        "scopeMemoryMax": "64G",
+        "observerPid": 1382701,
+        "end": "2026-12-02T01:32:56.178545+00:00",
+        "wallSeconds": 0.489,
+        "exit": 0,
+        "childExit": 0,
+        "peakRssBytes": 76693504,
+        "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1382702-i9769972.scope",
+        "scopePeakBytes": 73826304,
+        "scopeMemoryMaxBytes": 68719476736,
+        "scopeSwapMaxBytes": 0,
+        "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+        "rawRssUnit": "KiB"
+      },
+      {
+        "id": "writer",
+        "state": "finished",
+        "start": "2026-12-02T01:32:56.204110+00:00",
+        "command": [
+          "env",
+          "BENITOITE_DESUGAR_DIFF_DIR=<repo>/target/f-final-c2-20261202/writer",
+          "CARGO_PROFILE_TEST_OPT_LEVEL=1",
+          "cargo",
+          "test",
+          "--locked",
+          "--features",
+          "formal-exchange",
+          "--test",
+          "desugar_export",
+          "export_desugar_corpus",
+          "--",
+          "--exact",
+          "--ignored",
+          "--nocapture"
+        ],
+        "scopeMemoryMax": "64G",
+        "observerPid": 1382705,
+        "end": "2026-12-02T01:46:19.147658+00:00",
+        "wallSeconds": 802.943,
+        "exit": 0,
+        "childExit": 0,
+        "peakRssBytes": 8462938112,
+        "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1382706-i9769976.scope",
+        "scopePeakBytes": 10926366720,
+        "scopeMemoryMaxBytes": 68719476736,
+        "scopeSwapMaxBytes": 0,
+        "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+        "rawRssUnit": "KiB"
+      },
+      {
+        "id": "draft",
+        "state": "finished",
+        "start": "2026-12-02T01:46:19.172681+00:00",
+        "command": [
+          "python3",
+          "-B",
+          "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/draft.py",
+          "draft",
+          "<repo>/target/f-final-c2-20261202/writer",
+          "<repo>/target/f-final-c2-20261202/draft"
+        ],
+        "scopeMemoryMax": "64G",
+        "observerPid": 1391279,
+        "end": "2026-12-02T01:47:09.059377+00:00",
+        "wallSeconds": 49.887,
+        "exit": 0,
+        "childExit": 0,
+        "peakRssBytes": 6291386368,
+        "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1391280-i9778550.scope",
+        "scopePeakBytes": 6302683136,
+        "scopeMemoryMaxBytes": 68719476736,
+        "scopeSwapMaxBytes": 0,
+        "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+        "rawRssUnit": "KiB"
+      },
+      {
+        "id": "prepare",
+        "state": "finished",
+        "start": "2026-12-02T01:47:09.084122+00:00",
+        "command": [
+          "bash",
+          "scripts/check-formal.sh",
+          "prepare",
+          "--plan",
+          "<repo>/target/f-final-c2-20261202/draft/execution-plan.json",
+          "--output",
+          "<repo>/target/f-final-c2-20261202/prep"
+        ],
+        "scopeMemoryMax": "64G",
+        "observerPid": 1391388,
+        "end": "2026-12-02T02:05:26.459307+00:00",
+        "wallSeconds": 1097.375,
+        "exit": 0,
+        "childExit": 0,
+        "peakRssBytes": 10749771776,
+        "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1391389-i9778659.scope",
+        "scopePeakBytes": 17821556736,
+        "scopeMemoryMaxBytes": 68719476736,
+        "scopeSwapMaxBytes": 0,
+        "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+        "rawRssUnit": "KiB"
+      },
+      {
+        "id": "body-limits",
+        "state": "finished",
+        "start": "2026-12-02T02:05:26.483990+00:00",
+        "command": [
+          "python3",
+          "-B",
+          "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/readback.py",
+          "body_limits",
+          "<repo>/target/f-final-c2-20261202/prep/execution-plan.json",
+          "<repo>/target/f-final-c2-20261202/prep/bundle",
+          "<repo>/target/f-final-c2-20261202/body-limits.json"
+        ],
+        "scopeMemoryMax": "64G",
+        "observerPid": 1398256,
+        "end": "2026-12-02T02:05:51.020282+00:00",
+        "wallSeconds": 24.536,
+        "exit": 0,
+        "childExit": 0,
+        "peakRssBytes": 337956864,
+        "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1398257-i9785527.scope",
+        "scopePeakBytes": 336896000,
+        "scopeMemoryMaxBytes": 68719476736,
+        "scopeSwapMaxBytes": 0,
+        "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+        "rawRssUnit": "KiB"
+      },
+      {
+        "id": "allocate",
+        "state": "finished",
+        "start": "2026-12-02T02:05:51.045060+00:00",
+        "command": [
+          "python3",
+          "-B",
+          "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/draft.py",
+          "allocate",
+          "<repo>/target/f-final-c2-20261202/prep/execution-plan.json",
+          "<repo>/target/f-final-c2-20261202/parts.tsv"
+        ],
+        "scopeMemoryMax": "64G",
+        "observerPid": 1398325,
+        "end": "2026-12-02T02:05:53.543804+00:00",
+        "wallSeconds": 2.499,
+        "exit": 0,
+        "childExit": 0,
+        "peakRssBytes": 129175552,
+        "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1398326-i9785596.scope",
+        "scopePeakBytes": 127672320,
+        "scopeMemoryMaxBytes": 68719476736,
+        "scopeSwapMaxBytes": 0,
+        "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+        "rawRssUnit": "KiB"
+      },
+      {
+        "id": "prep-manifest",
+        "state": "finished",
+        "start": "2026-12-02T02:05:53.568707+00:00",
+        "command": [
+          "python3",
+          "-B",
+          "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/observe.py",
+          "manifest",
+          "<repo>/target/f-final-c2-20261202/prep",
+          "<repo>/target/f-final-c2-20261202/prep.tree.json"
+        ],
+        "scopeMemoryMax": "64G",
+        "observerPid": 1398417,
+        "end": "2026-12-02T02:05:57.373384+00:00",
+        "wallSeconds": 3.805,
+        "exit": 0,
+        "childExit": 0,
+        "peakRssBytes": 30990336,
+        "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1398418-i9785688.scope",
+        "scopePeakBytes": 28336128,
+        "scopeMemoryMaxBytes": 68719476736,
+        "scopeSwapMaxBytes": 0,
+        "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+        "rawRssUnit": "KiB"
+      }
+    ],
+    "internal_exports": [
+      {
+        "key": {
+          "group": "export",
+          "input": "coverage-export"
+        },
+        "argv": [
+          "cargo",
+          "test",
+          "--features",
+          "formal-exchange",
+          "--test",
+          "coverage_export",
+          "--",
+          "--include-ignored",
+          "--nocapture"
+        ],
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallNanos": 8743096344,
+        "artifact": {
+          "path": "command-0000.log",
+          "bytes": 5874,
+          "sha256": "462b78ebd91b668cf47a77f395c8fa81c568e5b25fa8150a3e21e4aa1ff45291"
+        },
+        "proofExchange": null
+      },
+      {
+        "key": {
+          "group": "export",
+          "input": "standard-capture"
+        },
+        "argv": [
+          "cargo",
+          "test",
+          "--features",
+          "formal-exchange",
+          "--test",
+          "desugar_export",
+          "exchange::export_standard_bodies",
+          "--",
+          "--exact",
+          "--ignored",
+          "--nocapture"
+        ],
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallNanos": 642032334,
+        "artifact": {
+          "path": "command-0001.log",
+          "bytes": 716,
+          "sha256": "f46bf82e4f72eafe286191543660ee85e62ff711b8057c976d1112b20d89fd10"
+        },
+        "proofExchange": null
+      },
+      {
+        "key": {
+          "group": "export",
+          "input": "resource-trace-export"
+        },
+        "argv": [
+          "cargo",
+          "test",
+          "--features",
+          "formal-exchange",
+          "-p",
+          "benitoite",
+          "--lib",
+          "resource_trace_file_"
+        ],
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallNanos": 122423702303,
+        "artifact": {
+          "path": "command-0002.log",
+          "bytes": 524,
+          "sha256": "98d5c46a923a67b2541ef3d6fbb567db4b537867962c29854f43941b116a5373"
+        },
+        "proofExchange": null
+      },
+      {
+        "key": {
+          "group": "export",
+          "input": "resource-http-export"
+        },
+        "argv": [
+          "cargo",
+          "test",
+          "--features",
+          "formal-exchange",
+          "-p",
+          "benitoite",
+          "--lib",
+          "runtime::io::http::tests::exchange_respond_twice_and_releasing_checks_precede_socket_access",
+          "--",
+          "--exact"
+        ],
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallNanos": 95828234,
+        "artifact": {
+          "path": "command-0003.log",
+          "bytes": 371,
+          "sha256": "95d2f62af2990f82ca3f2125ba22e356ba1e15797b5249c9b9c4b186abe55fa0"
+        },
+        "proofExchange": null
+      },
+      {
+        "key": {
+          "group": "export",
+          "input": "desugar-export"
+        },
+        "argv": [
+          "cargo",
+          "test",
+          "--features",
+          "formal-exchange",
+          "--test",
+          "desugar_export",
+          "--",
+          "--include-ignored",
+          "--nocapture",
+          "--test-threads=1",
+          "--skip",
+          "export_interval",
+          "--skip",
+          "export_standard_bodies",
+          "--skip",
+          "export_desugar_corpus"
+        ],
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallNanos": 125690836421,
+        "artifact": {
+          "path": "command-0004.log",
+          "bytes": 18065,
+          "sha256": "f3f448d42b082fdccd2d65591cc6f217000af51ed7bfd7ab1b5fb6e6d8431960"
+        },
+        "proofExchange": null
+      },
+      {
+        "key": {
+          "group": "export",
+          "input": "desugar-export-programs"
+        },
+        "argv": [
+          "cargo",
+          "test",
+          "--features",
+          "formal-exchange",
+          "--test",
+          "desugar_export",
+          "export_desugar_corpus",
+          "--",
+          "--exact",
+          "--ignored",
+          "--nocapture"
+        ],
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallNanos": 740926899331,
+        "artifact": {
+          "path": "command-0005.log",
+          "bytes": 801,
+          "sha256": "53db1f6d8d1fdffdf550370b51d8e3863dc628d9e9932566d73574f416390be5"
+        },
+        "proofExchange": null
+      },
+      {
+        "key": {
+          "group": "export",
+          "input": "interval-export-identity"
+        },
+        "argv": [
+          "cargo",
+          "test",
+          "--features",
+          "formal-exchange",
+          "--test",
+          "desugar_export",
+          "export_interval_identity",
+          "--",
+          "--nocapture"
+        ],
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallNanos": 2473836527,
+        "artifact": {
+          "path": "command-0006.log",
+          "bytes": 360,
+          "sha256": "4d3ad0cb06597c25d490c0d0fc34322133f971dd909b969114b0b5f1c21cfd80"
+        },
+        "proofExchange": null
+      },
+      {
+        "key": {
+          "group": "export",
+          "input": "interval-export-manifest"
+        },
+        "argv": [
+          "cargo",
+          "test",
+          "--features",
+          "formal-exchange",
+          "--test",
+          "desugar_export",
+          "export_interval_manifest",
+          "--",
+          "--nocapture"
+        ],
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallNanos": 5851925988,
+        "artifact": {
+          "path": "command-0007.log",
+          "bytes": 311,
+          "sha256": "ff8fa43bd8b552d22c55583b50e9ba41776db2a3ebc8e0d2f56f058db6fb6b20"
+        },
+        "proofExchange": null
+      },
+      {
+        "key": {
+          "group": "export",
+          "input": "interval-export-range"
+        },
+        "argv": [
+          "cargo",
+          "test",
+          "--features",
+          "formal-exchange",
+          "--test",
+          "desugar_export",
+          "export_interval_range",
+          "--",
+          "--nocapture"
+        ],
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallNanos": 1856563517,
+        "artifact": {
+          "path": "command-0008.log",
+          "bytes": 455,
+          "sha256": "08e5ad8624fcbd2d497439b153a4ecc3639be51ae1f1a5d9f4df14a73315da72"
+        },
+        "proofExchange": null
+      },
+      {
+        "key": {
+          "group": "export",
+          "input": "interval-export-vm"
+        },
+        "argv": [
+          "cargo",
+          "test",
+          "--features",
+          "formal-exchange",
+          "--test",
+          "desugar_export",
+          "export_interval_vm",
+          "--",
+          "--nocapture"
+        ],
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallNanos": 1890810532,
+        "artifact": {
+          "path": "command-0009.log",
+          "bytes": 543,
+          "sha256": "35bd8f4e58d341e859fff1fbb3e2f86c773b9e2e70c7cc8efcc62706ee3c11da"
+        },
+        "proofExchange": null
+      },
+      {
+        "key": {
+          "group": "export",
+          "input": "budget-source"
+        },
+        "argv": [
+          "python3",
+          "-B",
+          "scripts/check/generate-budget.py",
+          "<repo>/target/f-final-c2-20261202/prep/export/whole-budget/source"
+        ],
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallNanos": 31844896,
+        "artifact": {
+          "path": "command-0010.log",
+          "bytes": 677,
+          "sha256": "b60b4caec420767b42c732509ed863721a62479dec5d6047f6ed93bed900a927"
+        },
+        "proofExchange": null
+      },
+      {
+        "key": {
+          "group": "export",
+          "input": "budget-rust-export"
+        },
+        "argv": [
+          "cargo",
+          "test",
+          "--features",
+          "formal-exchange",
+          "--test",
+          "desugar_export",
+          "exports_at_entry_comparison",
+          "--",
+          "--nocapture"
+        ],
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "timedOut": false
+        },
+        "wallNanos": 30834889256,
+        "artifact": {
+          "path": "command-0011.log",
+          "bytes": 339,
+          "sha256": "467733ad40677a571e8069d5c453ceb37f976ef9c851c043a503f15be1205c8e"
+        },
+        "proofExchange": null
+      }
+    ],
+    "exportTestOptLevel": 1,
+    "body_limits": {
+      "counts": {
+        "goldenPending": 452,
+        "rustRejected": 499,
+        "compared": 40778,
+        "matched": 40778,
+        "notExportedAsBody": 12000,
+        "methodPending": 10000,
+        "superclassUnit": 10000
+      },
+      "differences": [],
+      "planSha256": "38fdc4230be1b4d9b79761a16581e45ea526bca4d47879612b7cabe2d2196e4e",
+      "head": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+      "corpus": {
+        "path": "named-programs-corpus.json",
+        "bytes": 360413117,
+        "sha256": "2f53c7e7786e309eaf308b926010fe9ded42a1b908811fab2b6ef33a7e6ad33a"
+      },
+      "expectationSources": [
+        {
+          "path": "crates/benitoite/tests/desugar_export.rs",
+          "bytes": 192547,
+          "sha256": "946ecaeade43abbe93eba15b343fcd31ce16e56655eec736687b8c2c99e0a3a6"
+        },
+        {
+          "path": "crates/benitoite/src/proof/query.rs",
+          "bytes": 17245,
+          "sha256": "39093711ddf3e07059b24143ac9d45511915ebed731c70c8346d9b7469c1a245"
+        },
+        {
+          "path": "crates/benitoite/src/pipeline.rs",
+          "bytes": 105097,
+          "sha256": "dca88d0405757940c1993a82641570459461187059674c341e58d54dee4f09ff"
+        }
+      ],
+      "scope": "生成の仮想一ファイルの既定と、観測した root の通常関数の値だけ",
+      "inventoryVerified": false
+    }
+  },
+  "preflight": {
+    "summary": {
+      "version": 1,
+      "candidate_commit": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+      "candidate_tree": "d60020d86ba5ed277fd3aa3ef9fcb061fd2255a2",
+      "formal_plan_sha256": "38fdc4230be1b4d9b79761a16581e45ea526bca4d47879612b7cabe2d2196e4e",
+      "formal_plan": "<repo>/target/f-final-c2-20261202/prep/execution-plan.json",
+      "output": "<repo>/target/f-final-c2-20261202-preflight17",
+      "start": "2026-12-02T02:06:02.667628+00:00",
+      "adopted_formal_parts": [],
+      "official_pilot_executed": false,
+      "state": "finished",
+      "stages": [
+        {
+          "id": "interval",
+          "status": "<repo>/target/f-final-c2-20261202-preflight17/observed/interval/status.json",
+          "status_sha256": "3e50ab76bb4f5faf287c18b690fcc69a4a2d5af714d1507954f17af0c52a24fe",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T02:06:02.688362+00:00",
+            "command": [
+              "nohup",
+              "setsid",
+              "--wait",
+              "systemd-run",
+              "--user",
+              "--scope",
+              "-p",
+              "MemoryMax=24G",
+              "-p",
+              "MemorySwapMax=0",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<operator-kit>/farm/preflight17.py",
+              "_scope_sample",
+              "<repo>/target/f-final-c2-20261202-preflight17/observed/interval/scope24.json",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "-c",
+              "from pathlib import Path; import sys; sys.path.insert(0,sys.argv[1]); import readback; b=Path(sys.argv[2]); [i]=sorted(b.rglob(\"manifest-interval\")); r=readback.interval_positive(b,i,sys.argv[3]); print(\"\\n\".join(r[\"report\"])); print(r[\"exclusionExpectation\"])",
+              "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final",
+              "<repo>/target/f-final-c2-20261202/prep/bundle",
+              "402196448c447c2a952fa4c4cf8ba919f45cec18"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1398495,
+            "end": "2026-12-02T02:06:03.094568+00:00",
+            "wallSeconds": 0.406,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 125083648,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "/usr/bin/python3",
+            "-B",
+            "-c",
+            "from pathlib import Path; import sys; sys.path.insert(0,sys.argv[1]); import readback; b=Path(sys.argv[2]); [i]=sorted(b.rglob(\"manifest-interval\")); r=readback.interval_positive(b,i,sys.argv[3]); print(\"\\n\".join(r[\"report\"])); print(r[\"exclusionExpectation\"])",
+            "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final",
+            "<repo>/target/f-final-c2-20261202/prep/bundle",
+            "402196448c447c2a952fa4c4cf8ba919f45cec18"
+          ],
+          "tmpdir": null,
+          "cargo_build_jobs": null,
+          "requested_scope_gib": 24,
+          "scope24": {
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1398497-i9785767.scope",
+            "memory_max_bytes": 25769803776,
+            "swap_max_bytes": 0,
+            "exit": 0,
+            "wall_seconds": 0.3111122560221702,
+            "peak_bytes": 122208256,
+            "command": [
+              "/usr/bin/python3",
+              "-B",
+              "-c",
+              "from pathlib import Path; import sys; sys.path.insert(0,sys.argv[1]); import readback; b=Path(sys.argv[2]); [i]=sorted(b.rglob(\"manifest-interval\")); r=readback.interval_positive(b,i,sys.argv[3]); print(\"\\n\".join(r[\"report\"])); print(r[\"exclusionExpectation\"])",
+              "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final",
+              "<repo>/target/f-final-c2-20261202/prep/bundle",
+              "402196448c447c2a952fa4c4cf8ba919f45cec18"
+            ]
+          },
+          "scope24_sha256": "0bd68310166841c4bf901bb4a9aafb32e5c4b690e9da4be76464145b572aa38f"
+        },
+        {
+          "id": "s10-capture",
+          "status": "<repo>/target/f-final-c2-20261202-preflight17/observed/s10-capture/status.json",
+          "status_sha256": "6df3312bdbd0adcd4bdbc7f9cc0e3dbed318a49b49632f3d15c4292efc6f6e39",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T02:06:03.120465+00:00",
+            "command": [
+              "bash",
+              "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/run.sh",
+              "mpgz690edgew",
+              "s10-capture"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1398500,
+            "end": "2026-12-02T02:13:17.996113+00:00",
+            "wallSeconds": 434.876,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 4917399552,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "bash",
+            "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/run.sh",
+            "mpgz690edgew",
+            "s10-capture"
+          ],
+          "tmpdir": null,
+          "cargo_build_jobs": null,
+          "requested_scope_gib": null,
+          "scope64": {
+            "state": "finished",
+            "start": "2026-12-02T02:06:03.781430+00:00",
+            "command": [
+              "env",
+              "CARGO_TARGET_DIR=<repo>/target/formal-exchange",
+              "python3",
+              "-B",
+              "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/s10.py",
+              "capture",
+              "<repo>",
+              "<repo>/target/f-final-c2-20261202-preflight17/s10-expected"
+            ],
+            "scopeMemoryMax": "64G",
+            "observerPid": 1398532,
+            "end": "2026-12-02T02:13:17.987817+00:00",
+            "wallSeconds": 434.206,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 4917399552,
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1398533-i9785803.scope",
+            "scopePeakBytes": 5755809792,
+            "scopeMemoryMaxBytes": 68719476736,
+            "scopeSwapMaxBytes": 0,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "scope64_sha256": "0d69b7987a780dca4b93030e54d39bf3ecc650c0da4bf59710c0463fb55c8196"
+        },
+        {
+          "id": "above-run",
+          "status": "<repo>/target/f-final-c2-20261202-preflight17/observed/above-run/status.json",
+          "status_sha256": "3111adaff58a333c4507bc0a8587de68838966568e35e3fdb96cf74f7a598fba",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T02:13:18.217374+00:00",
+            "command": [
+              "nohup",
+              "setsid",
+              "--wait",
+              "systemd-run",
+              "--user",
+              "--scope",
+              "-p",
+              "MemoryMax=24G",
+              "-p",
+              "MemorySwapMax=0",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<operator-kit>/farm/preflight17.py",
+              "_scope_sample",
+              "<repo>/target/f-final-c2-20261202-preflight17/observed/above-run/scope24.json",
+              "--",
+              "bash",
+              "scripts/check-formal.sh",
+              "run-worker",
+              "--plan",
+              "<repo>/target/f-final-c2-20261202/prep/execution-plan.json",
+              "--input",
+              "<repo>/target/f-final-c2-20261202/prep/bundle",
+              "--machine",
+              "mpgz690edgew",
+              "--jobs",
+              "2",
+              "--output",
+              "<repo>/target/f-final-c2-20261202-preflight17/above-probe",
+              "--part",
+              "surface-all-0015",
+              "--part",
+              "surface-all-0016",
+              "--part",
+              "surface-all-0024"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1400987,
+            "end": "2026-12-02T02:17:16.546382+00:00",
+            "wallSeconds": 238.329,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 12600893440,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "bash",
+            "scripts/check-formal.sh",
+            "run-worker",
+            "--plan",
+            "<repo>/target/f-final-c2-20261202/prep/execution-plan.json",
+            "--input",
+            "<repo>/target/f-final-c2-20261202/prep/bundle",
+            "--machine",
+            "mpgz690edgew",
+            "--jobs",
+            "2",
+            "--output",
+            "<repo>/target/f-final-c2-20261202-preflight17/above-probe",
+            "--part",
+            "surface-all-0015",
+            "--part",
+            "surface-all-0016",
+            "--part",
+            "surface-all-0024"
+          ],
+          "tmpdir": null,
+          "cargo_build_jobs": null,
+          "requested_scope_gib": 24,
+          "scope24": {
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1400989-i9788259.scope",
+            "memory_max_bytes": 25769803776,
+            "swap_max_bytes": 0,
+            "exit": 0,
+            "wall_seconds": 238.23297024215572,
+            "peak_bytes": 12662300672,
+            "command": [
+              "bash",
+              "scripts/check-formal.sh",
+              "run-worker",
+              "--plan",
+              "<repo>/target/f-final-c2-20261202/prep/execution-plan.json",
+              "--input",
+              "<repo>/target/f-final-c2-20261202/prep/bundle",
+              "--machine",
+              "mpgz690edgew",
+              "--jobs",
+              "2",
+              "--output",
+              "<repo>/target/f-final-c2-20261202-preflight17/above-probe",
+              "--part",
+              "surface-all-0015",
+              "--part",
+              "surface-all-0016",
+              "--part",
+              "surface-all-0024"
+            ]
+          },
+          "scope24_sha256": "e114d76878685c3ea935a4a7c8e3b031d08e37832cf68c57bdcf27b9c7ad49f5"
+        },
+        {
+          "id": "above-count",
+          "status": "<repo>/target/f-final-c2-20261202-preflight17/observed/above-count/status.json",
+          "status_sha256": "38909b0435275a56056f9795ddfd36d1b70ab509858f2c4f26031b3b379abf39",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T02:17:16.574081+00:00",
+            "command": [
+              "nohup",
+              "setsid",
+              "--wait",
+              "systemd-run",
+              "--user",
+              "--scope",
+              "-p",
+              "MemoryMax=24G",
+              "-p",
+              "MemorySwapMax=0",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<operator-kit>/farm/preflight17.py",
+              "_scope_sample",
+              "<repo>/target/f-final-c2-20261202-preflight17/observed/above-count/scope24.json",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/preflight-5beeec482/ffd-above.py",
+              "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final",
+              "count",
+              "<repo>/target/f-final-c2-20261202/prep/execution-plan.json",
+              "<repo>/target/f-final-c2-20261202-preflight17/above-probe"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1402926,
+            "end": "2026-12-02T02:17:42.618471+00:00",
+            "wallSeconds": 26.044,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 265781248,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "/usr/bin/python3",
+            "-B",
+            "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/preflight-5beeec482/ffd-above.py",
+            "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final",
+            "count",
+            "<repo>/target/f-final-c2-20261202/prep/execution-plan.json",
+            "<repo>/target/f-final-c2-20261202-preflight17/above-probe"
+          ],
+          "tmpdir": null,
+          "cargo_build_jobs": null,
+          "requested_scope_gib": 24,
+          "scope24": {
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1402928-i9790198.scope",
+            "memory_max_bytes": 25769803776,
+            "swap_max_bytes": 0,
+            "exit": 0,
+            "wall_seconds": 25.964995553949848,
+            "peak_bytes": 263589888,
+            "command": [
+              "/usr/bin/python3",
+              "-B",
+              "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/preflight-5beeec482/ffd-above.py",
+              "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final",
+              "count",
+              "<repo>/target/f-final-c2-20261202/prep/execution-plan.json",
+              "<repo>/target/f-final-c2-20261202-preflight17/above-probe"
+            ]
+          },
+          "scope24_sha256": "453b2c4c8f7e834952c8e100cd61f6f8f25e77d1cdf6ae063dca8728ffc5d925"
+        },
+        {
+          "id": "width-independent",
+          "status": "<repo>/target/f-final-c2-20261202-preflight17/observed/width-independent/status.json",
+          "status_sha256": "6666e4e0d89a154421083b32e83329b4137de32d0a77949f1cce549662f69565",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T02:17:42.643400+00:00",
+            "command": [
+              "nohup",
+              "setsid",
+              "--wait",
+              "systemd-run",
+              "--user",
+              "--scope",
+              "-p",
+              "MemoryMax=24G",
+              "-p",
+              "MemorySwapMax=0",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<operator-kit>/farm/preflight17.py",
+              "_scope_sample",
+              "<repo>/target/f-final-c2-20261202-preflight17/observed/width-independent/scope24.json",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "scripts/check/formal_plan.py",
+              "_width",
+              "<repo>/target/f-final-c2-20261202-preflight17/tmp/desugar/width-independent"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1402935,
+            "end": "2026-12-02T02:18:19.537747+00:00",
+            "wallSeconds": 36.894,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 391147520,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "/usr/bin/python3",
+            "-B",
+            "scripts/check/formal_plan.py",
+            "_width",
+            "<repo>/target/f-final-c2-20261202-preflight17/tmp/desugar/width-independent"
+          ],
+          "tmpdir": "<repo>/target/f-final-c2-20261202-preflight17/tmp",
+          "cargo_build_jobs": null,
+          "requested_scope_gib": 24,
+          "scope24": {
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1402937-i9790207.scope",
+            "memory_max_bytes": 25769803776,
+            "swap_max_bytes": 0,
+            "exit": 0,
+            "wall_seconds": 36.782606430817395,
+            "peak_bytes": 463593472,
+            "command": [
+              "/usr/bin/python3",
+              "-B",
+              "scripts/check/formal_plan.py",
+              "_width",
+              "<repo>/target/f-final-c2-20261202-preflight17/tmp/desugar/width-independent"
+            ]
+          },
+          "scope24_sha256": "b8eaaaec5fb41046e0419f02a2be75682ef2c8a2021c2642339a6c968b4025f5"
+        },
+        {
+          "id": "named-independent",
+          "status": "<repo>/target/f-final-c2-20261202-preflight17/observed/named-independent/status.json",
+          "status_sha256": "2c0dd0746d940fbaee91b0c92284a386355964faf82ea90065c4302adccff92a",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T02:18:19.567263+00:00",
+            "command": [
+              "nohup",
+              "setsid",
+              "--wait",
+              "systemd-run",
+              "--user",
+              "--scope",
+              "-p",
+              "MemoryMax=24G",
+              "-p",
+              "MemorySwapMax=0",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<operator-kit>/farm/preflight17.py",
+              "_scope_sample",
+              "<repo>/target/f-final-c2-20261202-preflight17/observed/named-independent/scope24.json",
+              "--",
+              "/usr/bin/python3",
+              "-I",
+              "formal/tests/test_named_exchange.py"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1403229,
+            "end": "2026-12-02T02:20:05.631291+00:00",
+            "wallSeconds": 106.064,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 391389184,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "/usr/bin/python3",
+            "-I",
+            "formal/tests/test_named_exchange.py"
+          ],
+          "tmpdir": "<repo>/target/f-final-c2-20261202-preflight17/tmp",
+          "cargo_build_jobs": null,
+          "requested_scope_gib": 24,
+          "scope24": {
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1403231-i9790501.scope",
+            "memory_max_bytes": 25769803776,
+            "swap_max_bytes": 0,
+            "exit": 0,
+            "wall_seconds": 105.95392781216651,
+            "peak_bytes": 327405568,
+            "command": [
+              "/usr/bin/python3",
+              "-I",
+              "formal/tests/test_named_exchange.py"
+            ]
+          },
+          "scope24_sha256": "59f83ae258009a6c9e02381478fee86ebf7ef3ac5d2d9e80f69fcfd79bc23742"
+        },
+        {
+          "id": "extensible-independent",
+          "status": "<repo>/target/f-final-c2-20261202-preflight17/observed/extensible-independent/status.json",
+          "status_sha256": "90fe22541951c26da90e520f43871e1344e5cbaa95aecefed697cb5e3913394a",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T02:20:05.656929+00:00",
+            "command": [
+              "nohup",
+              "setsid",
+              "--wait",
+              "systemd-run",
+              "--user",
+              "--scope",
+              "-p",
+              "MemoryMax=24G",
+              "-p",
+              "MemorySwapMax=0",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<operator-kit>/farm/preflight17.py",
+              "_scope_sample",
+              "<repo>/target/f-final-c2-20261202-preflight17/observed/extensible-independent/scope24.json",
+              "--",
+              "/usr/bin/python3",
+              "-I",
+              "formal/tests/test_extensible_exchange.py"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1404221,
+            "end": "2026-12-02T02:22:25.333015+00:00",
+            "wallSeconds": 139.676,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 391512064,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "/usr/bin/python3",
+            "-I",
+            "formal/tests/test_extensible_exchange.py"
+          ],
+          "tmpdir": "<repo>/target/f-final-c2-20261202-preflight17/tmp",
+          "cargo_build_jobs": null,
+          "requested_scope_gib": 24,
+          "scope24": {
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1404223-i9791493.scope",
+            "memory_max_bytes": 25769803776,
+            "swap_max_bytes": 0,
+            "exit": 0,
+            "wall_seconds": 139.564733246807,
+            "peak_bytes": 328888320,
+            "command": [
+              "/usr/bin/python3",
+              "-I",
+              "formal/tests/test_extensible_exchange.py"
+            ]
+          },
+          "scope24_sha256": "8a93f60bdcc949785a0a7e7ef31e9b6eb0cfb2ab3279cb4b1ad856bd8cecc27a"
+        },
+        {
+          "id": "try-independent",
+          "status": "<repo>/target/f-final-c2-20261202-preflight17/observed/try-independent/status.json",
+          "status_sha256": "95f4eb670be34ca7b721ef32da2cf8bc430ca9c839ea4755f9a39746de6e9372",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T02:22:25.366189+00:00",
+            "command": [
+              "nohup",
+              "setsid",
+              "--wait",
+              "systemd-run",
+              "--user",
+              "--scope",
+              "-p",
+              "MemoryMax=24G",
+              "-p",
+              "MemorySwapMax=0",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<operator-kit>/farm/preflight17.py",
+              "_scope_sample",
+              "<repo>/target/f-final-c2-20261202-preflight17/observed/try-independent/scope24.json",
+              "--",
+              "/usr/bin/python3",
+              "-I",
+              "formal/tests/test_try_exchange.py"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1405705,
+            "end": "2026-12-02T02:24:24.430857+00:00",
+            "wallSeconds": 119.065,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 391528448,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "/usr/bin/python3",
+            "-I",
+            "formal/tests/test_try_exchange.py"
+          ],
+          "tmpdir": "<repo>/target/f-final-c2-20261202-preflight17/tmp",
+          "cargo_build_jobs": null,
+          "requested_scope_gib": 24,
+          "scope24": {
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1405707-i9792977.scope",
+            "memory_max_bytes": 25769803776,
+            "swap_max_bytes": 0,
+            "exit": 0,
+            "wall_seconds": 118.96428048005328,
+            "peak_bytes": 328048640,
+            "command": [
+              "/usr/bin/python3",
+              "-I",
+              "formal/tests/test_try_exchange.py"
+            ]
+          },
+          "scope24_sha256": "ad48040a63199b52179d27e7ad651a504e852a73aa4de12b8ef4466505a347b8"
+        },
+        {
+          "id": "batch2-independent",
+          "status": "<repo>/target/f-final-c2-20261202-preflight17/observed/batch2-independent/status.json",
+          "status_sha256": "bd7cee96e91ed2b9e2cbd9b6fcb1f2bd91dad06227bc9729934a53e61392f589",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T02:24:24.459108+00:00",
+            "command": [
+              "nohup",
+              "setsid",
+              "--wait",
+              "systemd-run",
+              "--user",
+              "--scope",
+              "-p",
+              "MemoryMax=24G",
+              "-p",
+              "MemorySwapMax=0",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<operator-kit>/farm/preflight17.py",
+              "_scope_sample",
+              "<repo>/target/f-final-c2-20261202-preflight17/observed/batch2-independent/scope24.json",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "formal/tests/test_batch2_exchange.py"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1406807,
+            "end": "2026-12-02T02:24:54.261973+00:00",
+            "wallSeconds": 29.803,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 391385088,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "/usr/bin/python3",
+            "-B",
+            "formal/tests/test_batch2_exchange.py"
+          ],
+          "tmpdir": "<repo>/target/f-final-c2-20261202-preflight17/tmp",
+          "cargo_build_jobs": null,
+          "requested_scope_gib": 24,
+          "scope24": {
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1406809-i9794079.scope",
+            "memory_max_bytes": 25769803776,
+            "swap_max_bytes": 0,
+            "exit": 0,
+            "wall_seconds": 29.70026280800812,
+            "peak_bytes": 328982528,
+            "command": [
+              "/usr/bin/python3",
+              "-B",
+              "formal/tests/test_batch2_exchange.py"
+            ]
+          },
+          "scope24_sha256": "c09536bed11d3d5250935f8d7840a22973c2a2415d1e6618cd414fa055dba288"
+        },
+        {
+          "id": "batch3-independent",
+          "status": "<repo>/target/f-final-c2-20261202-preflight17/observed/batch3-independent/status.json",
+          "status_sha256": "15a3a5b9a5260ca540698bcafd8b37d8255b3180dfe18d0d12a534c42a19b96c",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T02:24:54.290072+00:00",
+            "command": [
+              "nohup",
+              "setsid",
+              "--wait",
+              "systemd-run",
+              "--user",
+              "--scope",
+              "-p",
+              "MemoryMax=24G",
+              "-p",
+              "MemorySwapMax=0",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<operator-kit>/farm/preflight17.py",
+              "_scope_sample",
+              "<repo>/target/f-final-c2-20261202-preflight17/observed/batch3-independent/scope24.json",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "formal/tests/test_batch3_exchange.py"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1407089,
+            "end": "2026-12-02T02:25:40.445190+00:00",
+            "wallSeconds": 46.155,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 391204864,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "/usr/bin/python3",
+            "-B",
+            "formal/tests/test_batch3_exchange.py"
+          ],
+          "tmpdir": "<repo>/target/f-final-c2-20261202-preflight17/tmp",
+          "cargo_build_jobs": null,
+          "requested_scope_gib": 24,
+          "scope24": {
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1407091-i9794361.scope",
+            "memory_max_bytes": 25769803776,
+            "swap_max_bytes": 0,
+            "exit": 0,
+            "wall_seconds": 46.06282615894452,
+            "peak_bytes": 328720384,
+            "command": [
+              "/usr/bin/python3",
+              "-B",
+              "formal/tests/test_batch3_exchange.py"
+            ]
+          },
+          "scope24_sha256": "e3a2f174538bb717e83fde2e28300ee8aa216df9dac24f9cf0d7349d00ae6d36"
+        },
+        {
+          "id": "batch4-independent",
+          "status": "<repo>/target/f-final-c2-20261202-preflight17/observed/batch4-independent/status.json",
+          "status_sha256": "0a93a053c53faf6728d2e9a44dfa5a19f722bb95c713cfc14cf77de088b40e49",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T02:25:40.469947+00:00",
+            "command": [
+              "nohup",
+              "setsid",
+              "--wait",
+              "systemd-run",
+              "--user",
+              "--scope",
+              "-p",
+              "MemoryMax=24G",
+              "-p",
+              "MemorySwapMax=0",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<operator-kit>/farm/preflight17.py",
+              "_scope_sample",
+              "<repo>/target/f-final-c2-20261202-preflight17/observed/batch4-independent/scope24.json",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "formal/tests/test_batch4_exchange.py"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1407551,
+            "end": "2026-12-02T02:27:12.874689+00:00",
+            "wallSeconds": 92.405,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 391393280,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "/usr/bin/python3",
+            "-B",
+            "formal/tests/test_batch4_exchange.py"
+          ],
+          "tmpdir": "<repo>/target/f-final-c2-20261202-preflight17/tmp",
+          "cargo_build_jobs": null,
+          "requested_scope_gib": 24,
+          "scope24": {
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1407553-i9794823.scope",
+            "memory_max_bytes": 25769803776,
+            "swap_max_bytes": 0,
+            "exit": 0,
+            "wall_seconds": 92.31222255318426,
+            "peak_bytes": 332763136,
+            "command": [
+              "/usr/bin/python3",
+              "-B",
+              "formal/tests/test_batch4_exchange.py"
+            ]
+          },
+          "scope24_sha256": "2c1522c31d769b0540aca6444e0fd55aa4bfce9107673905cf0a12315753d91e"
+        },
+        {
+          "id": "range-independent",
+          "status": "<repo>/target/f-final-c2-20261202-preflight17/observed/range-independent/status.json",
+          "status_sha256": "34a584637f20d4ace419c6995ef95a15813a8a0d17ebc2d002d7bfb9c52a08fe",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T02:27:12.901572+00:00",
+            "command": [
+              "nohup",
+              "setsid",
+              "--wait",
+              "systemd-run",
+              "--user",
+              "--scope",
+              "-p",
+              "MemoryMax=24G",
+              "-p",
+              "MemorySwapMax=0",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<operator-kit>/farm/preflight17.py",
+              "_scope_sample",
+              "<repo>/target/f-final-c2-20261202-preflight17/observed/range-independent/scope24.json",
+              "--",
+              "/usr/bin/python3",
+              "-I",
+              "formal/tests/test_range_exchange.py",
+              "--output",
+              "<repo>/target/f-final-c2-20261202-preflight17/tmp/desugar/range-exchange-comparison"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1408343,
+            "end": "2026-12-02T02:27:32.634265+00:00",
+            "wallSeconds": 19.733,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 391450624,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "/usr/bin/python3",
+            "-I",
+            "formal/tests/test_range_exchange.py",
+            "--output",
+            "<repo>/target/f-final-c2-20261202-preflight17/tmp/desugar/range-exchange-comparison"
+          ],
+          "tmpdir": "<repo>/target/f-final-c2-20261202-preflight17/tmp",
+          "cargo_build_jobs": null,
+          "requested_scope_gib": 24,
+          "scope24": {
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1408345-i9795615.scope",
+            "memory_max_bytes": 25769803776,
+            "swap_max_bytes": 0,
+            "exit": 0,
+            "wall_seconds": 19.643321064999327,
+            "peak_bytes": 368500736,
+            "command": [
+              "/usr/bin/python3",
+              "-I",
+              "formal/tests/test_range_exchange.py",
+              "--output",
+              "<repo>/target/f-final-c2-20261202-preflight17/tmp/desugar/range-exchange-comparison"
+            ]
+          },
+          "scope24_sha256": "f43e23208a9916a4731eb0fa63011b56e39cd6b59d484df832ec2a6806c5fcb9"
+        },
+        {
+          "id": "certificate-scan",
+          "status": "<repo>/target/f-final-c2-20261202-preflight17/observed/certificate-scan/status.json",
+          "status_sha256": "2093bd7092460aa13a3a29a1f427860ca58511c3cec9689542abcf4ee4aa7c89",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T02:27:32.659257+00:00",
+            "command": [
+              "nohup",
+              "setsid",
+              "--wait",
+              "systemd-run",
+              "--user",
+              "--scope",
+              "-p",
+              "MemoryMax=24G",
+              "-p",
+              "MemorySwapMax=0",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<operator-kit>/farm/preflight17.py",
+              "_scope_sample",
+              "<repo>/target/f-final-c2-20261202-preflight17/observed/certificate-scan/scope24.json",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "formal/tests/test_certificate_scan.py"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1408532,
+            "end": "2026-12-02T02:27:45.428003+00:00",
+            "wallSeconds": 12.769,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 393097216,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "/usr/bin/python3",
+            "-B",
+            "formal/tests/test_certificate_scan.py"
+          ],
+          "tmpdir": "<repo>/target/f-final-c2-20261202-preflight17/tmp",
+          "cargo_build_jobs": null,
+          "requested_scope_gib": 24,
+          "scope24": {
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1408534-i9795804.scope",
+            "memory_max_bytes": 25769803776,
+            "swap_max_bytes": 0,
+            "exit": 0,
+            "wall_seconds": 12.670969703933224,
+            "peak_bytes": 330366976,
+            "command": [
+              "/usr/bin/python3",
+              "-B",
+              "formal/tests/test_certificate_scan.py"
+            ]
+          },
+          "scope24_sha256": "6561dec5702f41965a296eb4c3770c8c22c30da600ec9b0660d95215d47d410c"
+        },
+        {
+          "id": "proof-recheck",
+          "status": "<repo>/target/f-final-c2-20261202-preflight17/observed/proof-recheck/status.json",
+          "status_sha256": "7dd13a278598eea275da811d7c91a98adebe869556529107cb0e1024faca9b23",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T02:27:45.453255+00:00",
+            "command": [
+              "nohup",
+              "setsid",
+              "--wait",
+              "systemd-run",
+              "--user",
+              "--scope",
+              "-p",
+              "MemoryMax=24G",
+              "-p",
+              "MemorySwapMax=0",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<operator-kit>/farm/preflight17.py",
+              "_scope_sample",
+              "<repo>/target/f-final-c2-20261202-preflight17/observed/proof-recheck/scope24.json",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "formal/tests/test_proof_recheck.py",
+              "<repo>/formal/.lake/build/bin/surfaceCheck"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1408730,
+            "end": "2026-12-02T02:28:23.721802+00:00",
+            "wallSeconds": 38.268,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 394436608,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "/usr/bin/python3",
+            "-B",
+            "formal/tests/test_proof_recheck.py",
+            "<repo>/formal/.lake/build/bin/surfaceCheck"
+          ],
+          "tmpdir": "<repo>/target/f-final-c2-20261202-preflight17/tmp",
+          "cargo_build_jobs": null,
+          "requested_scope_gib": 24,
+          "scope24": {
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1408732-i9796002.scope",
+            "memory_max_bytes": 25769803776,
+            "swap_max_bytes": 0,
+            "exit": 0,
+            "wall_seconds": 38.16525862691924,
+            "peak_bytes": 343879680,
+            "command": [
+              "/usr/bin/python3",
+              "-B",
+              "formal/tests/test_proof_recheck.py",
+              "<repo>/formal/.lake/build/bin/surfaceCheck"
+            ]
+          },
+          "scope24_sha256": "59f0f32f86115bceb3b4eceab619c7c96d7083c6ee43025e5c804b96441d0492"
+        },
+        {
+          "id": "record-projection",
+          "status": "<repo>/target/f-final-c2-20261202-preflight17/observed/record-projection/status.json",
+          "status_sha256": "40f239457f7323abbf712a6e4c12ef8f7b00e09310b619926a97a7fa2bb2e1af",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T02:28:23.746767+00:00",
+            "command": [
+              "nohup",
+              "setsid",
+              "--wait",
+              "systemd-run",
+              "--user",
+              "--scope",
+              "-p",
+              "MemoryMax=24G",
+              "-p",
+              "MemorySwapMax=0",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<operator-kit>/farm/preflight17.py",
+              "_scope_sample",
+              "<repo>/target/f-final-c2-20261202-preflight17/observed/record-projection/scope24.json",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "formal/tests/test_record_projection.py",
+              "<repo>/formal/.lake/build/bin/surfaceCheck",
+              "<repo>/target/formal-exchange/debug/examples/answer_proof_queries"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1409584,
+            "end": "2026-12-02T02:28:28.685516+00:00",
+            "wallSeconds": 4.939,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 396939264,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "/usr/bin/python3",
+            "-B",
+            "formal/tests/test_record_projection.py",
+            "<repo>/formal/.lake/build/bin/surfaceCheck",
+            "<repo>/target/formal-exchange/debug/examples/answer_proof_queries"
+          ],
+          "tmpdir": "<repo>/target/f-final-c2-20261202-preflight17/tmp",
+          "cargo_build_jobs": null,
+          "requested_scope_gib": 24,
+          "scope24": {
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1409586-i9796856.scope",
+            "memory_max_bytes": 25769803776,
+            "swap_max_bytes": 0,
+            "exit": 0,
+            "wall_seconds": 4.8411763871554285,
+            "peak_bytes": 342896640,
+            "command": [
+              "/usr/bin/python3",
+              "-B",
+              "formal/tests/test_record_projection.py",
+              "<repo>/formal/.lake/build/bin/surfaceCheck",
+              "<repo>/target/formal-exchange/debug/examples/answer_proof_queries"
+            ]
+          },
+          "scope24_sha256": "53dc0bc8ae8b31635464c4975ba34e6cf41fcf03e5d1a8e4ef3e1a09bb5e29ed"
+        },
+        {
+          "id": "proof-rust-clippy",
+          "status": "<repo>/target/f-final-c2-20261202-preflight17/observed/proof-rust-clippy/status.json",
+          "status_sha256": "adcbb3964b84e14b96db0bbcc617487385bbd396e54a9058a4f0b50b57f5e76c",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T02:28:28.713209+00:00",
+            "command": [
+              "nohup",
+              "setsid",
+              "--wait",
+              "systemd-run",
+              "--user",
+              "--scope",
+              "-p",
+              "MemoryMax=24G",
+              "-p",
+              "MemorySwapMax=0",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<operator-kit>/farm/preflight17.py",
+              "_scope_sample",
+              "<repo>/target/f-final-c2-20261202-preflight17/observed/proof-rust-clippy/scope24.json",
+              "--",
+              "env",
+              "CARGO_TARGET_DIR=<repo>/target/formal-exchange",
+              "cargo",
+              "clippy",
+              "-p",
+              "benitoite",
+              "--features",
+              "formal-exchange",
+              "--all-targets",
+              "--",
+              "-D",
+              "warnings"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1409670,
+            "end": "2026-12-02T02:29:13.433337+00:00",
+            "wallSeconds": 44.72,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 3108327424,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "env",
+            "CARGO_TARGET_DIR=<repo>/target/formal-exchange",
+            "cargo",
+            "clippy",
+            "-p",
+            "benitoite",
+            "--features",
+            "formal-exchange",
+            "--all-targets",
+            "--",
+            "-D",
+            "warnings"
+          ],
+          "tmpdir": null,
+          "cargo_build_jobs": null,
+          "requested_scope_gib": 24,
+          "scope24": {
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1409672-i9796942.scope",
+            "memory_max_bytes": 25769803776,
+            "swap_max_bytes": 0,
+            "exit": 0,
+            "wall_seconds": 44.6344499620609,
+            "peak_bytes": 5014454272,
+            "command": [
+              "env",
+              "CARGO_TARGET_DIR=<repo>/target/formal-exchange",
+              "cargo",
+              "clippy",
+              "-p",
+              "benitoite",
+              "--features",
+              "formal-exchange",
+              "--all-targets",
+              "--",
+              "-D",
+              "warnings"
+            ]
+          },
+          "scope24_sha256": "02ac5073e1a62f88130412c3e1418fd06eeaea6cf5853483eae0fc264f1287d0"
+        },
+        {
+          "id": "proof-rust-test",
+          "status": "<repo>/target/f-final-c2-20261202-preflight17/observed/proof-rust-test/status.json",
+          "status_sha256": "76e3d01f78a568a0dfb057c5181f2c812a40790c478d6332a2cef8b7f09d263f",
+          "receipt": {
+            "state": "finished",
+            "start": "2026-12-02T02:29:13.459529+00:00",
+            "command": [
+              "nohup",
+              "setsid",
+              "--wait",
+              "systemd-run",
+              "--user",
+              "--scope",
+              "-p",
+              "MemoryMax=24G",
+              "-p",
+              "MemorySwapMax=0",
+              "--",
+              "/usr/bin/python3",
+              "-B",
+              "<operator-kit>/farm/preflight17.py",
+              "_scope_sample",
+              "<repo>/target/f-final-c2-20261202-preflight17/observed/proof-rust-test/scope24.json",
+              "--",
+              "env",
+              "CARGO_TARGET_DIR=<repo>/target/formal-exchange",
+              "cargo",
+              "test",
+              "-p",
+              "benitoite",
+              "--features",
+              "formal-exchange",
+              "--example",
+              "answer_proof_queries"
+            ],
+            "scopeMemoryMax": null,
+            "observerPid": 1410917,
+            "end": "2026-12-02T02:29:17.372279+00:00",
+            "wallSeconds": 3.913,
+            "exit": 0,
+            "childExit": 0,
+            "peakRssBytes": 2232098816,
+            "cgroup": null,
+            "scopePeakBytes": null,
+            "scopeMemoryMaxBytes": null,
+            "scopeSwapMaxBytes": null,
+            "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+            "rawRssUnit": "KiB"
+          },
+          "product_argv": [
+            "env",
+            "CARGO_TARGET_DIR=<repo>/target/formal-exchange",
+            "cargo",
+            "test",
+            "-p",
+            "benitoite",
+            "--features",
+            "formal-exchange",
+            "--example",
+            "answer_proof_queries"
+          ],
+          "tmpdir": null,
+          "cargo_build_jobs": null,
+          "requested_scope_gib": 24,
+          "scope24": {
+            "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1410919-i9798189.scope",
+            "memory_max_bytes": 25769803776,
+            "swap_max_bytes": 0,
+            "exit": 0,
+            "wall_seconds": 3.8106766960117966,
+            "peak_bytes": 2175528960,
+            "command": [
+              "env",
+              "CARGO_TARGET_DIR=<repo>/target/formal-exchange",
+              "cargo",
+              "test",
+              "-p",
+              "benitoite",
+              "--features",
+              "formal-exchange",
+              "--example",
+              "answer_proof_queries"
+            ]
+          },
+          "scope24_sha256": "bfa552539c16703ab67b5601b88a71ca8fbcc771f7cf442ae6cef230ffa48cc9"
+        }
+      ],
+      "exit": 0,
+      "end": "2026-12-02T02:29:23.883950+00:00"
+    },
+    "raw_summary": {
+      "bytes": 48349,
+      "sha256": "b2b24498426d4789e11b1cb92b48aaf1d4231a8ff5d23e7703c38f296d4c9418"
+    },
+    "independent_readback": {
+      "schema_version": 1,
+      "observed_at_utc": "2026-12-02T02:43:32.779777+00:00",
+      "candidate_commit": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+      "candidate_tree": "d60020d86ba5ed277fd3aa3ef9fcb061fd2255a2",
+      "run": "f-final-c2-20261202",
+      "git_clean": true,
+      "summary": {
+        "path": "target/f-final-c2-20261202-preflight17/preflight17-summary.json",
+        "bytes": 48349,
+        "sha256": "b2b24498426d4789e11b1cb92b48aaf1d4231a8ff5d23e7703c38f296d4c9418"
+      },
+      "stage_count": 17,
+      "all_stage_exits_zero": true,
+      "scope24_count": 16,
+      "scope64_count": 1,
+      "surface_population": {
+        "inputs": 1951,
+        "groups": {
+          "golden": 951,
+          "random": 1000
+        },
+        "parts": 68,
+        "row_kinds": {
+          "program": 1951,
+          "definition": 41948,
+          "implementation": 10023
+        },
+        "fixed_matched": {
+          "golden": 1193,
+          "random": 50778
+        }
+      },
+      "named_reference_population": {
+        "inputs": 1951,
+        "definitions": 74127,
+        "coverage": 22535
+      },
+      "named_final_executed": false,
+      "roster": {
+        "path": "crates/benitoite/tests/desugar_export/exchange-manifest.json",
+        "bytes": 594870,
+        "sha256": "9d8e551f4b6133efd9cc9d7bc4f8875c09c80633de8783ff6795790961d96179"
+      },
+      "plan": {
+        "path": "target/f-final-c2-20261202/prep/execution-plan.json",
+        "bytes": 5420510,
+        "sha256": "38fdc4230be1b4d9b79761a16581e45ea526bca4d47879612b7cabe2d2196e4e"
+      },
+      "above_expectation": {
+        "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.08/aggregate/above-production.json",
+        "bytes": 81481,
+        "sha256": "f7b9216eb2655e31d3bf0a66c1c8d5e5939d8f63339c7d6ee6ee4e0683fba364"
+      },
+      "above_input_count": 5,
+      "above_query_count": 56,
+      "above_per_input": [
+        {
+          "group": "golden",
+          "input": "testdata/packages/json-wasm-same",
+          "queries": 4
+        },
+        {
+          "group": "golden",
+          "input": "testdata/packages/todo-handler",
+          "queries": 24
+        },
+        {
+          "group": "golden",
+          "input": "testdata/types/function-proof-steps-accepted.bnt",
+          "queries": 8
+        },
+        {
+          "group": "golden",
+          "input": "testdata/types/method-proof-steps-owned.bnt",
+          "queries": 8
+        },
+        {
+          "group": "golden",
+          "input": "testdata/types/method-proof-steps-project",
+          "queries": 12
+        }
+      ],
+      "proof_reports": [
+        {
+          "path": "above-probe/surface-all-0015/input-0000/program/report-1.json",
+          "bytes": 27015322,
+          "sha256": "86322c9462cd64313290767b4f5b13bd389c085ae0bb67646d4823bdf6b20ea1"
+        },
+        {
+          "path": "above-probe/surface-all-0016/input-0020/program/report-1.json",
+          "bytes": 86912,
+          "sha256": "839261beadf224b1a13da3ce225c10c080bd312ab24ecfaa92a36ec9e6938453"
+        },
+        {
+          "path": "above-probe/surface-all-0016/input-0020/batch/report-0.json",
+          "bytes": 104514,
+          "sha256": "9854097246c19ee423e4c5c2ef5ce0296960a5a320a925f259bb523f17e66c40"
+        },
+        {
+          "path": "above-probe/surface-all-0024/input-0009/program/report-1.json",
+          "bytes": 42417,
+          "sha256": "03e1db3e887be323eb2e9bf47d239595d266a61cbbc9d9e4aceac774708bfc34"
+        },
+        {
+          "path": "above-probe/surface-all-0024/input-0009/batch/report-0.json",
+          "bytes": 30996,
+          "sha256": "edf1d90fec8703fc2614c61da1cf0452b4e72a6e8486ec5e68ff244071ee0ea7"
+        },
+        {
+          "path": "above-probe/surface-all-0024/input-0023/program/report-1.json",
+          "bytes": 69771,
+          "sha256": "5663768ce6b1744f5e079cd1d555b4913b091cc59cdd19a396ae8d9e0da5dacc"
+        },
+        {
+          "path": "above-probe/surface-all-0024/input-0023/batch/report-0.json",
+          "bytes": 54005,
+          "sha256": "ba494435f2d8a640f9aefa77fd4fec7399c76649873b4c4e318eaebffe73d0ac"
+        },
+        {
+          "path": "above-probe/surface-all-0024/input-0024/program/report-1.json",
+          "bytes": 74671,
+          "sha256": "bffc3f0af3352e6e5fe292338dff5822d43141ff8279c5cb2608b26b8966eec4"
+        },
+        {
+          "path": "above-probe/surface-all-0024/input-0024/batch/report-0.json",
+          "bytes": 63841,
+          "sha256": "85558470bc5428099e73af03c9742eb07be98ec2b6bd8deae9d7837df9fdc0a3"
+        },
+        {
+          "path": "above-probe/surface-all-0024/input-0024/batch/report-0.json",
+          "bytes": 63841,
+          "sha256": "85558470bc5428099e73af03c9742eb07be98ec2b6bd8deae9d7837df9fdc0a3"
+        }
+      ],
+      "adopted_formal_parts": [],
+      "official_pilot_executed": false,
+      "other_live_compiler_or_product_processes": [],
+      "final_executed": false,
+      "candidate_acceptance": false
+    },
+    "parts": [
+      {
+        "id": "surface-all-0015",
+        "inputs": 1,
+        "counts": {
+          "accepted": 61,
+          "rejected": 0,
+          "matched": 61,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      {
+        "id": "surface-all-0016",
+        "inputs": 40,
+        "counts": {
+          "accepted": 87,
+          "rejected": 0,
+          "matched": 87,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 19,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      {
+        "id": "surface-all-0024",
+        "inputs": 40,
+        "counts": {
+          "accepted": 44,
+          "rejected": 0,
+          "matched": 44,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 29,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      }
+    ],
+    "selected_inputs": 81,
+    "above_per_input": [
+      {
+        "group": "golden",
+        "input": "testdata/packages/json-wasm-same",
+        "queries": 4
+      },
+      {
+        "group": "golden",
+        "input": "testdata/packages/todo-handler",
+        "queries": 24
+      },
+      {
+        "group": "golden",
+        "input": "testdata/types/function-proof-steps-accepted.bnt",
+        "queries": 8
+      },
+      {
+        "group": "golden",
+        "input": "testdata/types/method-proof-steps-owned.bnt",
+        "queries": 8
+      },
+      {
+        "group": "golden",
+        "input": "testdata/types/method-proof-steps-project",
+        "queries": 12
+      }
+    ],
+    "positive_final_report_files": 9,
+    "zero_final_report_references_not_archived": 0,
+    "supplement": {
+      "original_archive": {
+        "bytes": 678496,
+        "sha256": "91288c99aa830a86c204900ff9df256266c24f12b900196642fe9225308e9c6b"
+      },
+      "files": 57,
+      "original_file_bytes": 30506040,
+      "max_original_file_bytes": 28460852,
+      "previously_unarchived_references": 171
+    },
+    "all_final_report_files": 66,
+    "all_proof_runs": 192,
+    "zero_proof_runs": 182,
+    "all_final_reports_recounted": true
+  },
+  "plan": {
+    "original": {
+      "bytes": 5420510,
+      "sha256": "38fdc4230be1b4d9b79761a16581e45ea526bca4d47879612b7cabe2d2196e4e"
+    },
+    "units": 149,
+    "build_units": 10,
+    "nonbuild_units": 139,
+    "stage_counts": {
+      "at-entry": 1,
+      "at-runtime": 1,
+      "batch-profile-b3": 1,
+      "batch-profile-blocks": 1,
+      "batch-profile-g2": 1,
+      "batch-profile-g3": 1,
+      "batch-profile-k3": 1,
+      "batch-profile-k4": 1,
+      "batch-profile-m1": 1,
+      "batch-profile-t3": 1,
+      "batch2-independent": 1,
+      "batch3-independent": 1,
+      "batch4-independent": 1,
+      "batch5": 1,
+      "build-cli": 1,
+      "certificate-scan": 1,
+      "certificate-scan-axioms": 1,
+      "coverage-total": 1,
+      "coverage-view-total": 1,
+      "entry-acceptance": 1,
+      "extensible-independent": 1,
+      "formal-check-test": 1,
+      "interval-collect": 1,
+      "lean-build": 1,
+      "named-accessor-range": 1,
+      "named-independent": 1,
+      "named-input-checked-index-replay": 1,
+      "named-input-extensible-package": 1,
+      "named-input-generated-record-property": 1,
+      "named-input-independent-program": 1,
+      "named-input-named-annotation-only": 1,
+      "named-input-named-calls": 1,
+      "named-input-named-declarations": 1,
+      "named-input-named-positional-holes": 1,
+      "named-input-named-static-calls": 1,
+      "named-input-named-types": 1,
+      "p1-scope": 1,
+      "program-builtins": 1,
+      "program-coverage": 1,
+      "program-desugar": 1,
+      "proof-recheck": 1,
+      "proof-rust-build": 1,
+      "proof-rust-clippy": 1,
+      "proof-rust-test": 1,
+      "range-budget": 1,
+      "range-independent": 1,
+      "range-known-differences": 1,
+      "range-sources": 1,
+      "record-projection": 1,
+      "record-projection-axioms": 1,
+      "refinement-axioms": 1,
+      "refinement-plain": 1,
+      "resource-compare": 1,
+      "resource-preparation": 1,
+      "result-annotations": 1,
+      "standard-bundle-retry": 1,
+      "standard-check-1": 1,
+      "standard-check-2": 1,
+      "standard-check-3": 1,
+      "standard-check-4": 1,
+      "standard-check-5": 1,
+      "standard-check-6": 1,
+      "standard-check-7": 1,
+      "standard-check-8": 1,
+      "standard-list-contrast-3": 1,
+      "standard-preparation": 1,
+      "standard-refinement-contrast-4": 1,
+      "try-independent": 1,
+      "width-independent": 1,
+      "build-builtinCheck": 1,
+      "build-coverageDiff": 1,
+      "build-coverageProgramDiff": 1,
+      "build-desugarDiff": 1,
+      "build-intervalDiff": 1,
+      "build-surfaceCheck": 1,
+      "build-surfaceCheckAll": 1,
+      "check-axioms": 1,
+      "interval": 1,
+      "interval-manifest": 1,
+      "budget-whole-inner": 1,
+      "surface-all": 68,
+      "named-final": 1
+    }
+  },
+  "population": {
+    "inputs": 1951,
+    "groups": {
+      "golden": 951,
+      "random": 1000
+    },
+    "surface_parts": 68,
+    "surface_rows": {
+      "program": 1951,
+      "definition": 41948,
+      "implementation": 10023
+    },
+    "named_reference": {
+      "inputs": 1951,
+      "definitions": 74127,
+      "coverage": 22535
+    },
+    "s10_rows": 1951
+  },
+  "not_executed_in_this_record": [
+    "three-machine-pilot",
+    "named-final",
+    "main-workers",
+    "merge --final",
+    "verify --final",
+    "s10-audit"
+  ],
+  "candidate_acceptance": false,
+  "old_candidate_comparison_results_adopted": false
+}

@@ -1,0 +1,2048 @@
+{
+  "planSha256": "9cb8523bfc1c875cdec0e4f9abdf4caacae5dba27ec364beb41f5018d31e9cdc",
+  "head": "c6697c78c2411bcbc8bf83ce9d9025bce51ad15d",
+  "surfaceParts": 56,
+  "programs": {
+    "golden": {
+      "checked": 414,
+      "excluded": 499,
+      "notComparable": 24
+    },
+    "random": {
+      "checked": 1000
+    }
+  },
+  "coverage": {
+    "golden": {
+      "matchesBeforeP1": 252,
+      "bindingsBeforeP1": 48,
+      "matches": 239,
+      "bindings": 48,
+      "inputs": 913
+    },
+    "random": {
+      "matchesBeforeP1": 16235,
+      "bindingsBeforeP1": 6000,
+      "matches": 16235,
+      "bindings": 6000,
+      "inputs": 1000
+    }
+  },
+  "standardBodies": {
+    "checked": 2315,
+    "tailNotCompared": 2315
+  },
+  "standardKeys": {
+    "count": 2315,
+    "sha256": "50ab73cb26210bbccfd491f90c774204d74af6f26d478af294fcd996f898f8d2"
+  },
+  "observed": {
+    "golden": {
+      "matched": 1156,
+      "tailMatchNormalized": 0,
+      "outOfScope": 0,
+      "lazyRestriction": 0,
+      "mismatched": 0,
+      "preparationFailure": 0
+    },
+    "random": {
+      "matched": 50778,
+      "tailMatchNormalized": 0,
+      "outOfScope": 0,
+      "lazyRestriction": 0,
+      "mismatched": 0,
+      "preparationFailure": 0
+    }
+  },
+  "fixed": {
+    "golden": {
+      "matched": 1084,
+      "tailMatchNormalized": 0,
+      "outOfScope": 0,
+      "lazyRestriction": 0,
+      "mismatched": 0,
+      "preparationFailure": 0
+    },
+    "random": {
+      "matched": 50778,
+      "tailMatchNormalized": 0,
+      "outOfScope": 0,
+      "lazyRestriction": 0,
+      "mismatched": 0,
+      "preparationFailure": 0
+    }
+  },
+  "inventoryExpected": {
+    "golden": {
+      "matched": 1156,
+      "tailMatchNormalized": 0,
+      "outOfScope": 0,
+      "lazyRestriction": 0,
+      "mismatched": 0,
+      "preparationFailure": 0
+    },
+    "random": {
+      "matched": 50778,
+      "tailMatchNormalized": 0,
+      "outOfScope": 0,
+      "lazyRestriction": 0,
+      "mismatched": 0,
+      "preparationFailure": 0
+    }
+  },
+  "delta": {
+    "golden": {
+      "matched": 72,
+      "tailMatchNormalized": 0,
+      "outOfScope": 0,
+      "lazyRestriction": 0,
+      "mismatched": 0,
+      "preparationFailure": 0
+    },
+    "random": {
+      "matched": 0,
+      "tailMatchNormalized": 0,
+      "outOfScope": 0,
+      "lazyRestriction": 0,
+      "mismatched": 0,
+      "preparationFailure": 0
+    }
+  },
+  "approvedGroups": {
+    "1": {
+      "registered": {
+        "count": 72,
+        "sha256": "27c7876323cc7ec19eeafaf505d3c154b1de88453f911e269de71688e49958e8"
+      },
+      "rejected": {
+        "count": 72,
+        "sha256": "27c7876323cc7ec19eeafaf505d3c154b1de88453f911e269de71688e49958e8"
+      },
+      "batch": {
+        "count": 0,
+        "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      },
+      "kinds": {},
+      "categories": {}
+    },
+    "2": {
+      "registered": {
+        "count": 16,
+        "sha256": "bb9ba0a32964dd1e10b9a97ccb9c36ae32b59149cba40aca6614ccd0a7e7706a"
+      },
+      "rejected": {
+        "count": 0,
+        "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      },
+      "batch": {
+        "count": 44,
+        "sha256": "dc92a58360be6e47ca430d7b8223c37a8ab27cbc39a9cf43c79cbdb0c31ef9fc"
+      },
+      "kinds": {
+        "definition": 44
+      },
+      "categories": {
+        "matched": 44
+      }
+    },
+    "3": {
+      "registered": {
+        "count": 7,
+        "sha256": "194c985cbaa279074364b66e60601af6ee49467b70178832c37332393733199a"
+      },
+      "rejected": {
+        "count": 0,
+        "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      },
+      "batch": {
+        "count": 27,
+        "sha256": "b7782ef593279ecbfc1c889644659f6569c1493a50cdf4b20c5049062db0d3e6"
+      },
+      "kinds": {
+        "definition": 21,
+        "implementation": 6
+      },
+      "categories": {
+        "matched": 27
+      }
+    },
+    "4": {
+      "registered": {
+        "count": 3,
+        "sha256": "18e3deb68699c6b4d12168afe17b94313e1a26aa6b69d6ca6f87756cfdfa189f"
+      },
+      "rejected": {
+        "count": 3,
+        "sha256": "18e3deb68699c6b4d12168afe17b94313e1a26aa6b69d6ca6f87756cfdfa189f"
+      },
+      "batch": {
+        "count": 0,
+        "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      },
+      "kinds": {},
+      "categories": {}
+    },
+    "5": {
+      "registered": {
+        "count": 7,
+        "sha256": "9ddeec65018227e2475370e19586e46ef03b7caba12bd8b12c944d75bf4b655c"
+      },
+      "rejected": {
+        "count": 6,
+        "sha256": "e3b9bea3316b843745aa9a07d728cf6162dd959edf980575fc0db935fdfeb11b"
+      },
+      "batch": {
+        "count": 1,
+        "sha256": "e36d78e7aff708b22de4fbe029383f5ce29750dbd5f9c38ef1857bd0f39fcc6b"
+      },
+      "kinds": {
+        "definition": 1
+      },
+      "categories": {
+        "matched": 1
+      }
+    }
+  },
+  "newBatchKeys": {
+    "count": 72,
+    "sha256": "c566ed58b9074d1c4520e38b9e040ea28ac8befa856f2b986b7cddc4f1c88f74"
+  },
+  "goldenBatchKeys": {
+    "count": 1156,
+    "sha256": "5b0aa137bcd206b10703a41b38876c2ac835fa932924c3972b9fa528d19d91e3"
+  },
+  "existingGoldenBatchKeys": {
+    "count": 1084,
+    "sha256": "155b85d60f1f0a56c77edaef2d6e17c589337f54aea444bba123912723a0d0de"
+  },
+  "stagedReports": {
+    "program-desugar": {
+      "golden": {
+        "programs": {
+          "outside": 0,
+          "mismatched": 0,
+          "matched": 414,
+          "excluded": 499
+        },
+        "programElements": [],
+        "elements": [],
+        "definitions": {
+          "outside": 0,
+          "mismatched": 0,
+          "matched": 1270,
+          "excluded": 0
+        },
+        "constructions": [
+          [
+            "guard",
+            12
+          ],
+          [
+            "alternatives",
+            5
+          ],
+          [
+            "alternative",
+            11
+          ],
+          [
+            "alternative: reordered binders",
+            0
+          ],
+          [
+            "guarded alternatives",
+            2
+          ],
+          [
+            "range pattern",
+            22
+          ],
+          [
+            "range pattern: negative Integer",
+            2
+          ],
+          [
+            "range pattern: Character",
+            10
+          ],
+          [
+            "list pattern: no rest",
+            20
+          ],
+          [
+            "list pattern: skip",
+            5
+          ],
+          [
+            "list pattern: bind",
+            12
+          ],
+          [
+            "list pattern: suffix",
+            2
+          ],
+          [
+            "list pattern binding",
+            2
+          ],
+          [
+            "constant reference",
+            261
+          ],
+          [
+            "constant: basic",
+            247
+          ],
+          [
+            "constant: list",
+            10
+          ],
+          [
+            "constant: record",
+            0
+          ],
+          [
+            "constant: data",
+            0
+          ],
+          [
+            "constant: nested",
+            10
+          ],
+          [
+            "constant: call argument",
+            232
+          ],
+          [
+            "constant: constructor field",
+            150
+          ],
+          [
+            "constant: list element",
+            17
+          ],
+          [
+            "constant: lambda",
+            0
+          ],
+          [
+            "constant: record update base",
+            0
+          ],
+          [
+            "constant: under local binding",
+            128
+          ],
+          [
+            "Decimal literal",
+            22
+          ],
+          [
+            "Decimal direct negation",
+            3
+          ],
+          [
+            "Decimal direct negative zero",
+            1
+          ],
+          [
+            "spread: first",
+            12
+          ],
+          [
+            "spread: middle",
+            1
+          ],
+          [
+            "spread: last",
+            9
+          ],
+          [
+            "spread: before empty",
+            12
+          ],
+          [
+            "spread: after empty",
+            9
+          ],
+          [
+            "spread: both empty",
+            0
+          ],
+          [
+            "interpolation",
+            188
+          ],
+          [
+            "interpolation: text",
+            299
+          ],
+          [
+            "interpolation: empty text",
+            321
+          ],
+          [
+            "interpolation: String",
+            32
+          ],
+          [
+            "interpolation: Integer",
+            98
+          ],
+          [
+            "interpolation: Float",
+            4
+          ],
+          [
+            "interpolation: Character",
+            1
+          ],
+          [
+            "interpolation: Boolean",
+            169
+          ],
+          [
+            "interpolation: Byte",
+            4
+          ],
+          [
+            "interpolation: Decimal",
+            10
+          ],
+          [
+            "interpolation: consecutive expressions",
+            0
+          ],
+          [
+            "interpolation: parts 0",
+            0
+          ],
+          [
+            "interpolation: parts 1",
+            79
+          ],
+          [
+            "interpolation: parts 2+",
+            109
+          ],
+          [
+            "record construction",
+            64
+          ],
+          [
+            "record construction: reordered",
+            1
+          ],
+          [
+            "record update: partial",
+            7
+          ],
+          [
+            "record update: all",
+            3
+          ],
+          [
+            "record update: reordered",
+            0
+          ],
+          [
+            "record pattern",
+            28
+          ],
+          [
+            "record pattern: partial",
+            18
+          ],
+          [
+            "record pattern: nested",
+            1
+          ],
+          [
+            "record pattern: reordered",
+            0
+          ],
+          [
+            "accessor definition",
+            90
+          ],
+          [
+            "accessor definition: polymorphic",
+            3
+          ],
+          [
+            "accessor direct: call",
+            89
+          ],
+          [
+            "accessor parenthesized: call",
+            0
+          ],
+          [
+            "accessor direct: pipe rule 1",
+            0
+          ],
+          [
+            "accessor parenthesized: pipe rule 1",
+            0
+          ],
+          [
+            "accessor direct: pipe rule 2",
+            0
+          ],
+          [
+            "accessor parenthesized: pipe rule 2",
+            0
+          ],
+          [
+            "accessor direct: placeholder",
+            0
+          ],
+          [
+            "accessor parenthesized: placeholder",
+            0
+          ],
+          [
+            "accessor direct: placeholder pipe rule 2",
+            0
+          ],
+          [
+            "accessor parenthesized: placeholder pipe rule 2",
+            0
+          ],
+          [
+            "accessor parenthesized value",
+            0
+          ],
+          [
+            "interpolation: parts 5",
+            25
+          ],
+          [
+            "interpolation: parts 4",
+            9
+          ],
+          [
+            "interpolation: parts 2",
+            19
+          ],
+          [
+            "interpolation: formatted String",
+            1
+          ],
+          [
+            "interpolation: formatted Integer",
+            1
+          ],
+          [
+            "interpolation: formatted Boolean",
+            1
+          ],
+          [
+            "interpolation: parts 9",
+            4
+          ],
+          [
+            "methName: empty U",
+            247
+          ],
+          [
+            "DictEv.impl",
+            369
+          ],
+          [
+            "methName: empty U direct: call",
+            242
+          ],
+          [
+            "implementation method",
+            24
+          ],
+          [
+            "implementation supers unit",
+            23
+          ],
+          [
+            "methName: nonempty U",
+            4
+          ],
+          [
+            "DictEv.local",
+            19
+          ],
+          [
+            "methName: nonempty U direct: call",
+            2
+          ],
+          [
+            "funDicts",
+            24
+          ],
+          [
+            "methName: nonempty U direct: placeholder",
+            1
+          ],
+          [
+            "funDicts direct: pipe rule 1",
+            1
+          ],
+          [
+            "interpolation: Integer8",
+            17
+          ],
+          [
+            "interpolation: parts 17",
+            7
+          ],
+          [
+            "interpolation: Integer16",
+            17
+          ],
+          [
+            "interpolation: Integer32",
+            17
+          ],
+          [
+            "interpolation: UnsignedInteger16",
+            14
+          ],
+          [
+            "interpolation: UnsignedInteger32",
+            15
+          ],
+          [
+            "interpolation: UnsignedInteger64",
+            16
+          ],
+          [
+            "interpolation: Float32",
+            15
+          ],
+          [
+            "interpolation: parts 3",
+            28
+          ],
+          [
+            "interpolation: parts 7",
+            8
+          ],
+          [
+            "interpolation: parts 10",
+            2
+          ],
+          [
+            "interpolation: parts 6",
+            1
+          ],
+          [
+            "interpolation: parts 25",
+            3
+          ],
+          [
+            "interpolation: parts 19",
+            3
+          ],
+          [
+            "constant: other type",
+            4
+          ],
+          [
+            "funDicts direct: call",
+            23
+          ],
+          [
+            "DictEv.super",
+            9
+          ],
+          [
+            "implementation superclass dictionary",
+            3
+          ]
+        ],
+        "constructionUnits": [
+          [
+            "guard",
+            10
+          ],
+          [
+            "alternatives",
+            5
+          ],
+          [
+            "alternative",
+            5
+          ],
+          [
+            "alternative: reordered binders",
+            0
+          ],
+          [
+            "guarded alternatives",
+            2
+          ],
+          [
+            "range pattern",
+            12
+          ],
+          [
+            "range pattern: negative Integer",
+            2
+          ],
+          [
+            "range pattern: Character",
+            4
+          ],
+          [
+            "list pattern: no rest",
+            10
+          ],
+          [
+            "list pattern: skip",
+            3
+          ],
+          [
+            "list pattern: bind",
+            11
+          ],
+          [
+            "list pattern: suffix",
+            2
+          ],
+          [
+            "list pattern binding",
+            2
+          ],
+          [
+            "constant reference",
+            70
+          ],
+          [
+            "constant: basic",
+            68
+          ],
+          [
+            "constant: list",
+            3
+          ],
+          [
+            "constant: record",
+            0
+          ],
+          [
+            "constant: data",
+            0
+          ],
+          [
+            "constant: nested",
+            5
+          ],
+          [
+            "constant: call argument",
+            65
+          ],
+          [
+            "constant: constructor field",
+            54
+          ],
+          [
+            "constant: list element",
+            2
+          ],
+          [
+            "constant: lambda",
+            0
+          ],
+          [
+            "constant: record update base",
+            0
+          ],
+          [
+            "constant: under local binding",
+            43
+          ],
+          [
+            "Decimal literal",
+            4
+          ],
+          [
+            "Decimal direct negation",
+            2
+          ],
+          [
+            "Decimal direct negative zero",
+            1
+          ],
+          [
+            "spread: first",
+            8
+          ],
+          [
+            "spread: middle",
+            1
+          ],
+          [
+            "spread: last",
+            2
+          ],
+          [
+            "spread: before empty",
+            8
+          ],
+          [
+            "spread: after empty",
+            2
+          ],
+          [
+            "spread: both empty",
+            0
+          ],
+          [
+            "interpolation",
+            80
+          ],
+          [
+            "interpolation: text",
+            64
+          ],
+          [
+            "interpolation: empty text",
+            69
+          ],
+          [
+            "interpolation: String",
+            25
+          ],
+          [
+            "interpolation: Integer",
+            44
+          ],
+          [
+            "interpolation: Float",
+            3
+          ],
+          [
+            "interpolation: Character",
+            1
+          ],
+          [
+            "interpolation: Boolean",
+            38
+          ],
+          [
+            "interpolation: Byte",
+            3
+          ],
+          [
+            "interpolation: Decimal",
+            3
+          ],
+          [
+            "interpolation: consecutive expressions",
+            0
+          ],
+          [
+            "interpolation: parts 0",
+            0
+          ],
+          [
+            "interpolation: parts 1",
+            26
+          ],
+          [
+            "interpolation: parts 2+",
+            64
+          ],
+          [
+            "record construction",
+            48
+          ],
+          [
+            "record construction: reordered",
+            1
+          ],
+          [
+            "record update: partial",
+            7
+          ],
+          [
+            "record update: all",
+            3
+          ],
+          [
+            "record update: reordered",
+            0
+          ],
+          [
+            "record pattern",
+            9
+          ],
+          [
+            "record pattern: partial",
+            5
+          ],
+          [
+            "record pattern: nested",
+            1
+          ],
+          [
+            "record pattern: reordered",
+            0
+          ],
+          [
+            "accessor definition",
+            90
+          ],
+          [
+            "accessor definition: polymorphic",
+            3
+          ],
+          [
+            "accessor direct: call",
+            58
+          ],
+          [
+            "accessor parenthesized: call",
+            0
+          ],
+          [
+            "accessor direct: pipe rule 1",
+            0
+          ],
+          [
+            "accessor parenthesized: pipe rule 1",
+            0
+          ],
+          [
+            "accessor direct: pipe rule 2",
+            0
+          ],
+          [
+            "accessor parenthesized: pipe rule 2",
+            0
+          ],
+          [
+            "accessor direct: placeholder",
+            0
+          ],
+          [
+            "accessor parenthesized: placeholder",
+            0
+          ],
+          [
+            "accessor direct: placeholder pipe rule 2",
+            0
+          ],
+          [
+            "accessor parenthesized: placeholder pipe rule 2",
+            0
+          ],
+          [
+            "accessor parenthesized value",
+            0
+          ],
+          [
+            "interpolation: parts 5",
+            14
+          ],
+          [
+            "interpolation: parts 4",
+            9
+          ],
+          [
+            "interpolation: parts 2",
+            16
+          ],
+          [
+            "interpolation: formatted String",
+            1
+          ],
+          [
+            "interpolation: formatted Integer",
+            1
+          ],
+          [
+            "interpolation: formatted Boolean",
+            1
+          ],
+          [
+            "interpolation: parts 9",
+            3
+          ],
+          [
+            "methName: empty U",
+            62
+          ],
+          [
+            "DictEv.impl",
+            55
+          ],
+          [
+            "methName: empty U direct: call",
+            57
+          ],
+          [
+            "implementation method",
+            24
+          ],
+          [
+            "implementation supers unit",
+            23
+          ],
+          [
+            "methName: nonempty U",
+            2
+          ],
+          [
+            "DictEv.local",
+            15
+          ],
+          [
+            "methName: nonempty U direct: call",
+            2
+          ],
+          [
+            "funDicts",
+            9
+          ],
+          [
+            "methName: nonempty U direct: placeholder",
+            1
+          ],
+          [
+            "funDicts direct: pipe rule 1",
+            1
+          ],
+          [
+            "interpolation: Integer8",
+            3
+          ],
+          [
+            "interpolation: parts 17",
+            7
+          ],
+          [
+            "interpolation: Integer16",
+            3
+          ],
+          [
+            "interpolation: Integer32",
+            3
+          ],
+          [
+            "interpolation: UnsignedInteger16",
+            3
+          ],
+          [
+            "interpolation: UnsignedInteger32",
+            4
+          ],
+          [
+            "interpolation: UnsignedInteger64",
+            3
+          ],
+          [
+            "interpolation: Float32",
+            4
+          ],
+          [
+            "interpolation: parts 3",
+            16
+          ],
+          [
+            "interpolation: parts 7",
+            8
+          ],
+          [
+            "interpolation: parts 10",
+            2
+          ],
+          [
+            "interpolation: parts 6",
+            1
+          ],
+          [
+            "interpolation: parts 25",
+            1
+          ],
+          [
+            "interpolation: parts 19",
+            1
+          ],
+          [
+            "constant: other type",
+            2
+          ],
+          [
+            "funDicts direct: call",
+            8
+          ],
+          [
+            "DictEv.super",
+            6
+          ],
+          [
+            "implementation superclass dictionary",
+            3
+          ]
+        ]
+      },
+      "random": {
+        "programs": {
+          "outside": 0,
+          "mismatched": 0,
+          "matched": 1000,
+          "excluded": 0
+        },
+        "programElements": [],
+        "elements": [],
+        "definitions": {
+          "outside": 0,
+          "mismatched": 0,
+          "matched": 72778,
+          "excluded": 0
+        },
+        "constructions": [
+          [
+            "guard",
+            7000
+          ],
+          [
+            "alternatives",
+            5000
+          ],
+          [
+            "alternative",
+            10000
+          ],
+          [
+            "alternative: reordered binders",
+            5000
+          ],
+          [
+            "guarded alternatives",
+            4000
+          ],
+          [
+            "range pattern",
+            3000
+          ],
+          [
+            "range pattern: negative Integer",
+            1000
+          ],
+          [
+            "range pattern: Character",
+            1000
+          ],
+          [
+            "list pattern: no rest",
+            3000
+          ],
+          [
+            "list pattern: skip",
+            3000
+          ],
+          [
+            "list pattern: bind",
+            7000
+          ],
+          [
+            "list pattern: suffix",
+            6000
+          ],
+          [
+            "list pattern binding",
+            2000
+          ],
+          [
+            "constant reference",
+            61000
+          ],
+          [
+            "constant: basic",
+            54000
+          ],
+          [
+            "constant: list",
+            3000
+          ],
+          [
+            "constant: record",
+            4000
+          ],
+          [
+            "constant: data",
+            0
+          ],
+          [
+            "constant: nested",
+            43000
+          ],
+          [
+            "constant: call argument",
+            2000
+          ],
+          [
+            "constant: constructor field",
+            14000
+          ],
+          [
+            "constant: list element",
+            10000
+          ],
+          [
+            "constant: lambda",
+            2000
+          ],
+          [
+            "constant: record update base",
+            1000
+          ],
+          [
+            "constant: under local binding",
+            16000
+          ],
+          [
+            "Decimal literal",
+            3000
+          ],
+          [
+            "Decimal direct negation",
+            3000
+          ],
+          [
+            "Decimal direct negative zero",
+            1000
+          ],
+          [
+            "spread: first",
+            1346
+          ],
+          [
+            "spread: middle",
+            1000
+          ],
+          [
+            "spread: last",
+            1367
+          ],
+          [
+            "spread: before empty",
+            1346
+          ],
+          [
+            "spread: after empty",
+            1367
+          ],
+          [
+            "spread: both empty",
+            1287
+          ],
+          [
+            "interpolation",
+            8000
+          ],
+          [
+            "interpolation: text",
+            3000
+          ],
+          [
+            "interpolation: empty text",
+            23000
+          ],
+          [
+            "interpolation: String",
+            5000
+          ],
+          [
+            "interpolation: Integer",
+            6000
+          ],
+          [
+            "interpolation: Float",
+            1000
+          ],
+          [
+            "interpolation: Character",
+            1000
+          ],
+          [
+            "interpolation: Boolean",
+            1000
+          ],
+          [
+            "interpolation: Byte",
+            1000
+          ],
+          [
+            "interpolation: Decimal",
+            3000
+          ],
+          [
+            "interpolation: consecutive expressions",
+            9000
+          ],
+          [
+            "interpolation: parts 0",
+            0
+          ],
+          [
+            "interpolation: parts 1",
+            4000
+          ],
+          [
+            "interpolation: parts 2+",
+            4000
+          ],
+          [
+            "record construction",
+            6000
+          ],
+          [
+            "record construction: reordered",
+            5509
+          ],
+          [
+            "record update: partial",
+            3000
+          ],
+          [
+            "record update: all",
+            3000
+          ],
+          [
+            "record update: reordered",
+            3667
+          ],
+          [
+            "record pattern",
+            14000
+          ],
+          [
+            "record pattern: partial",
+            5000
+          ],
+          [
+            "record pattern: nested",
+            2000
+          ],
+          [
+            "record pattern: reordered",
+            6986
+          ],
+          [
+            "accessor definition",
+            12000
+          ],
+          [
+            "accessor definition: polymorphic",
+            5000
+          ],
+          [
+            "accessor direct: call",
+            3000
+          ],
+          [
+            "accessor parenthesized: call",
+            1000
+          ],
+          [
+            "accessor direct: pipe rule 1",
+            1000
+          ],
+          [
+            "accessor parenthesized: pipe rule 1",
+            1000
+          ],
+          [
+            "accessor direct: pipe rule 2",
+            1000
+          ],
+          [
+            "accessor parenthesized: pipe rule 2",
+            1000
+          ],
+          [
+            "accessor direct: placeholder",
+            2000
+          ],
+          [
+            "accessor parenthesized: placeholder",
+            2000
+          ],
+          [
+            "accessor direct: placeholder pipe rule 2",
+            1000
+          ],
+          [
+            "accessor parenthesized: placeholder pipe rule 2",
+            1000
+          ],
+          [
+            "accessor parenthesized value",
+            6000
+          ],
+          [
+            "methName: empty U",
+            30000
+          ],
+          [
+            "DictEv.local",
+            116000
+          ],
+          [
+            "funDicts",
+            27000
+          ],
+          [
+            "DictEv.super",
+            4000
+          ],
+          [
+            "DictEv.impl",
+            79000
+          ],
+          [
+            "methName: nonempty U",
+            21000
+          ],
+          [
+            "methName: nonempty U parenthesized: placeholder",
+            5000
+          ],
+          [
+            "funDicts parenthesized: call",
+            3000
+          ],
+          [
+            "methName: empty U parenthesized: pipe rule 2",
+            2000
+          ],
+          [
+            "methName: empty U direct: call",
+            4000
+          ],
+          [
+            "funDicts direct: call",
+            3000
+          ],
+          [
+            "funDicts direct: pipe rule 1",
+            2000
+          ],
+          [
+            "funDicts parenthesized: pipe rule 1",
+            2000
+          ],
+          [
+            "funDicts direct: placeholder",
+            4000
+          ],
+          [
+            "funDicts direct: placeholder pipe rule 2",
+            2000
+          ],
+          [
+            "funDicts parenthesized: placeholder",
+            4000
+          ],
+          [
+            "funDicts parenthesized: placeholder pipe rule 2",
+            2000
+          ],
+          [
+            "methName: nonempty U direct: call",
+            2000
+          ],
+          [
+            "methName: nonempty U direct: pipe rule 1",
+            2000
+          ],
+          [
+            "methName: nonempty U parenthesized: call",
+            2000
+          ],
+          [
+            "methName: nonempty U parenthesized: pipe rule 1",
+            2000
+          ],
+          [
+            "methName: nonempty U direct: placeholder",
+            4000
+          ],
+          [
+            "methName: nonempty U direct: placeholder pipe rule 2",
+            2000
+          ],
+          [
+            "methName: nonempty U parenthesized: placeholder pipe rule 2",
+            2000
+          ],
+          [
+            "methName: empty U direct: pipe rule 1",
+            1000
+          ],
+          [
+            "methName: empty U parenthesized: call",
+            1000
+          ],
+          [
+            "methName: empty U parenthesized: pipe rule 1",
+            1000
+          ],
+          [
+            "methName: empty U direct: placeholder",
+            2000
+          ],
+          [
+            "methName: empty U direct: placeholder pipe rule 2",
+            1000
+          ],
+          [
+            "methName: empty U parenthesized: placeholder",
+            2000
+          ],
+          [
+            "methName: empty U parenthesized: placeholder pipe rule 2",
+            1000
+          ],
+          [
+            "methName: empty U direct: pipe rule 2",
+            1000
+          ],
+          [
+            "funDicts direct: pipe rule 2",
+            1000
+          ],
+          [
+            "funDicts parenthesized: pipe rule 2",
+            1000
+          ],
+          [
+            "methName: nonempty U direct: pipe rule 2",
+            1000
+          ],
+          [
+            "methName: nonempty U parenthesized: pipe rule 2",
+            1000
+          ],
+          [
+            "interpolation: parts 3",
+            1000
+          ],
+          [
+            "interpolation: parts 5",
+            1000
+          ],
+          [
+            "interpolation: parts 2",
+            1000
+          ],
+          [
+            "interpolation: parts 7",
+            1000
+          ],
+          [
+            "implementation method",
+            10000
+          ],
+          [
+            "implementation supers unit",
+            10000
+          ],
+          [
+            "implementation superclass dictionary",
+            2000
+          ]
+        ],
+        "constructionUnits": [
+          [
+            "guard",
+            5000
+          ],
+          [
+            "alternatives",
+            4000
+          ],
+          [
+            "alternative",
+            4000
+          ],
+          [
+            "alternative: reordered binders",
+            4000
+          ],
+          [
+            "guarded alternatives",
+            4000
+          ],
+          [
+            "range pattern",
+            1000
+          ],
+          [
+            "range pattern: negative Integer",
+            1000
+          ],
+          [
+            "range pattern: Character",
+            1000
+          ],
+          [
+            "list pattern: no rest",
+            1000
+          ],
+          [
+            "list pattern: skip",
+            1000
+          ],
+          [
+            "list pattern: bind",
+            2000
+          ],
+          [
+            "list pattern: suffix",
+            2000
+          ],
+          [
+            "list pattern binding",
+            1000
+          ],
+          [
+            "constant reference",
+            2000
+          ],
+          [
+            "constant: basic",
+            2000
+          ],
+          [
+            "constant: list",
+            2000
+          ],
+          [
+            "constant: record",
+            2000
+          ],
+          [
+            "constant: data",
+            0
+          ],
+          [
+            "constant: nested",
+            2000
+          ],
+          [
+            "constant: call argument",
+            1000
+          ],
+          [
+            "constant: constructor field",
+            2000
+          ],
+          [
+            "constant: list element",
+            2000
+          ],
+          [
+            "constant: lambda",
+            1000
+          ],
+          [
+            "constant: record update base",
+            1000
+          ],
+          [
+            "constant: under local binding",
+            1000
+          ],
+          [
+            "Decimal literal",
+            1000
+          ],
+          [
+            "Decimal direct negation",
+            1000
+          ],
+          [
+            "Decimal direct negative zero",
+            1000
+          ],
+          [
+            "spread: first",
+            1000
+          ],
+          [
+            "spread: middle",
+            1000
+          ],
+          [
+            "spread: last",
+            1000
+          ],
+          [
+            "spread: before empty",
+            1000
+          ],
+          [
+            "spread: after empty",
+            1000
+          ],
+          [
+            "spread: both empty",
+            1000
+          ],
+          [
+            "interpolation",
+            1000
+          ],
+          [
+            "interpolation: text",
+            1000
+          ],
+          [
+            "interpolation: empty text",
+            1000
+          ],
+          [
+            "interpolation: String",
+            1000
+          ],
+          [
+            "interpolation: Integer",
+            1000
+          ],
+          [
+            "interpolation: Float",
+            1000
+          ],
+          [
+            "interpolation: Character",
+            1000
+          ],
+          [
+            "interpolation: Boolean",
+            1000
+          ],
+          [
+            "interpolation: Byte",
+            1000
+          ],
+          [
+            "interpolation: Decimal",
+            1000
+          ],
+          [
+            "interpolation: consecutive expressions",
+            1000
+          ],
+          [
+            "interpolation: parts 0",
+            0
+          ],
+          [
+            "interpolation: parts 1",
+            1000
+          ],
+          [
+            "interpolation: parts 2+",
+            1000
+          ],
+          [
+            "record construction",
+            3000
+          ],
+          [
+            "record construction: reordered",
+            3000
+          ],
+          [
+            "record update: partial",
+            3000
+          ],
+          [
+            "record update: all",
+            2000
+          ],
+          [
+            "record update: reordered",
+            3000
+          ],
+          [
+            "record pattern",
+            4000
+          ],
+          [
+            "record pattern: partial",
+            3000
+          ],
+          [
+            "record pattern: nested",
+            1000
+          ],
+          [
+            "record pattern: reordered",
+            4000
+          ],
+          [
+            "accessor definition",
+            12000
+          ],
+          [
+            "accessor definition: polymorphic",
+            5000
+          ],
+          [
+            "accessor direct: call",
+            3000
+          ],
+          [
+            "accessor parenthesized: call",
+            1000
+          ],
+          [
+            "accessor direct: pipe rule 1",
+            1000
+          ],
+          [
+            "accessor parenthesized: pipe rule 1",
+            1000
+          ],
+          [
+            "accessor direct: pipe rule 2",
+            1000
+          ],
+          [
+            "accessor parenthesized: pipe rule 2",
+            1000
+          ],
+          [
+            "accessor direct: placeholder",
+            1000
+          ],
+          [
+            "accessor parenthesized: placeholder",
+            1000
+          ],
+          [
+            "accessor direct: placeholder pipe rule 2",
+            1000
+          ],
+          [
+            "accessor parenthesized: placeholder pipe rule 2",
+            1000
+          ],
+          [
+            "accessor parenthesized value",
+            1000
+          ],
+          [
+            "methName: empty U",
+            12000
+          ],
+          [
+            "DictEv.local",
+            15000
+          ],
+          [
+            "funDicts",
+            6000
+          ],
+          [
+            "DictEv.super",
+            1000
+          ],
+          [
+            "DictEv.impl",
+            9000
+          ],
+          [
+            "methName: nonempty U",
+            2000
+          ],
+          [
+            "methName: nonempty U parenthesized: placeholder",
+            2000
+          ],
+          [
+            "funDicts parenthesized: call",
+            2000
+          ],
+          [
+            "methName: empty U parenthesized: pipe rule 2",
+            2000
+          ],
+          [
+            "methName: empty U direct: call",
+            3000
+          ],
+          [
+            "funDicts direct: call",
+            2000
+          ],
+          [
+            "funDicts direct: pipe rule 1",
+            1000
+          ],
+          [
+            "funDicts parenthesized: pipe rule 1",
+            1000
+          ],
+          [
+            "funDicts direct: placeholder",
+            1000
+          ],
+          [
+            "funDicts direct: placeholder pipe rule 2",
+            1000
+          ],
+          [
+            "funDicts parenthesized: placeholder",
+            1000
+          ],
+          [
+            "funDicts parenthesized: placeholder pipe rule 2",
+            1000
+          ],
+          [
+            "methName: nonempty U direct: call",
+            1000
+          ],
+          [
+            "methName: nonempty U direct: pipe rule 1",
+            1000
+          ],
+          [
+            "methName: nonempty U parenthesized: call",
+            1000
+          ],
+          [
+            "methName: nonempty U parenthesized: pipe rule 1",
+            1000
+          ],
+          [
+            "methName: nonempty U direct: placeholder",
+            1000
+          ],
+          [
+            "methName: nonempty U direct: placeholder pipe rule 2",
+            1000
+          ],
+          [
+            "methName: nonempty U parenthesized: placeholder pipe rule 2",
+            1000
+          ],
+          [
+            "methName: empty U direct: pipe rule 1",
+            1000
+          ],
+          [
+            "methName: empty U parenthesized: call",
+            1000
+          ],
+          [
+            "methName: empty U parenthesized: pipe rule 1",
+            1000
+          ],
+          [
+            "methName: empty U direct: placeholder",
+            1000
+          ],
+          [
+            "methName: empty U direct: placeholder pipe rule 2",
+            1000
+          ],
+          [
+            "methName: empty U parenthesized: placeholder",
+            1000
+          ],
+          [
+            "methName: empty U parenthesized: placeholder pipe rule 2",
+            1000
+          ],
+          [
+            "methName: empty U direct: pipe rule 2",
+            1000
+          ],
+          [
+            "funDicts direct: pipe rule 2",
+            1000
+          ],
+          [
+            "funDicts parenthesized: pipe rule 2",
+            1000
+          ],
+          [
+            "methName: nonempty U direct: pipe rule 2",
+            1000
+          ],
+          [
+            "methName: nonempty U parenthesized: pipe rule 2",
+            1000
+          ],
+          [
+            "interpolation: parts 3",
+            1000
+          ],
+          [
+            "interpolation: parts 5",
+            1000
+          ],
+          [
+            "interpolation: parts 2",
+            1000
+          ],
+          [
+            "interpolation: parts 7",
+            1000
+          ],
+          [
+            "implementation method",
+            10000
+          ],
+          [
+            "implementation supers unit",
+            10000
+          ],
+          [
+            "implementation superclass dictionary",
+            2000
+          ]
+        ]
+      }
+    },
+    "program-builtins": {
+      "checkedInputs": 1414,
+      "summaryMismatchCount": 0,
+      "nonconvergedCount": 0
+    },
+    "program-coverage": {
+      "inputs": 1913,
+      "cases": 22522,
+      "matched": 22522,
+      "mismatched": 0,
+      "outOfScope": 0,
+      "fuelExhausted": 0
+    },
+    "coverage-total": {
+      "matched": 10020,
+      "mismatched": 0,
+      "fuelExhausted": 0
+    },
+    "coverage-view-total": {
+      "matched": 10028,
+      "mismatched": 0,
+      "fuelExhausted": 0
+    }
+  },
+  "checks": {
+    "surfaceAgainstInventory": null,
+    "standardBodies": null,
+    "routing": null,
+    "coverageExports": null,
+    "program-desugar": null,
+    "program-builtins": null,
+    "program-coverage": null,
+    "coverage-total": null,
+    "coverage-view-total": null
+  }
+}

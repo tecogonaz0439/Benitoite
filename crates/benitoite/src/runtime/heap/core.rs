@@ -1,4 +1,4 @@
-//! ヒープの内部の層の入口（設計書 02-09「メモリの管理」）。確保器、対象の頭、根の列挙、マーク・スイープの実装を子のモジュールに置く。
+//! ヒープの内部の層の入口（設計書 02-09「Memory management」）。確保器、対象の頭、根の列挙、マーク・スイープの実装を子のモジュールに置く。
 //! 守る不変条件: `runtime::heap` の先頭の一覧の H1〜H12。
 //! 子のモジュールは、関わる項目を先頭の `//!` に挙げる。
 //!
@@ -13,7 +13,7 @@
 //! 方式へ知らせる出来事: 参照の開始・終了（retain/release）、対象と量の確保（allocated）、
 //! セルの確保（cell_allocated）、解放（freed）、回収（collect）、要求と新しい要求の問い合わせ
 //! （collect_requested/take_collect_signal）、一意な構成子の書き換え（reuse_ctor）。
-//! 参照の通知の境目は、後で書き込みの障壁を加えるために残す（設計書 02-09「メモリの管理」）。
+//! 参照の通知の境目は、後で書き込みの障壁を加えるために残す（設計書 02-09「Memory management」）。
 //! Slot の移動では元の対象の開始・終了を省き、移動先の前の参照だけを終了する。
 //! O8: Host の可変参照は NoGcCtx の可変借用中の閉包だけに渡す。SlotOps は対象を借用する機能を持たない。
 //! O7: 解放には、このヒープの生存中の対象から得た、確保時の provenance を持つポインタを渡す。
@@ -22,7 +22,7 @@
 //! O9: 生存対象の記録の charged_bytes の合計は current_bytes と等しい。
 //!     両者は allocate・free_object・recharge_host だけが、同じ関数の中で揃えて直す。
 
-// 内部の層は生のポインタで対象を読み書きする（設計書 02-09「メモリの管理」）。`unsafe` のブロックは操作を一つだけ含め、
+// 内部の層は生のポインタで対象を読み書きする（設計書 02-09「Memory management」）。`unsafe` のブロックは操作を一つだけ含め、
 // `// SAFETY:` のコメントで不変条件の番号を引く（AGENTS.md「実装の規約」の「`unsafe` の書き方」）。
 #![allow(unsafe_code)]
 
@@ -54,7 +54,7 @@ use crate::runtime::Stop;
 use alloc::{Allocation, Allocator};
 use layout::{CellPayload, ObjectLayout};
 
-// Heap::new が呼ぶ内部の初期化だけが増やす（設計書 02-09「メモリの管理」）。
+// Heap::new が呼ぶ内部の初期化だけが増やす（設計書 02-09「Memory management」）。
 static NEXT_HEAP_NO: AtomicU32 = AtomicU32::new(1);
 
 /// ヒープの状態（ヒープの番号、確保器、回収の要求、測定の記録、方式ごとの状態）。区間の中で `&HeapCore` から
@@ -288,7 +288,7 @@ impl HeapCore {
         self.header(value).map(|head| head.tag.get())
     }
 
-    /// 回収方式の印を頭の内部の可変性だけで扱う。書き込みの障壁は方式の境目に加える（設計書 02-09「メモリの管理」）。
+    /// 回収方式の印を頭の内部の可変性だけで扱う。書き込みの障壁は方式の境目に加える（設計書 02-09「Memory management」）。
     pub(super) fn word(&self, value: Value<'_>) -> Option<&Cell<u64>> {
         self.header(value).map(|head| &head.word)
     }
@@ -428,7 +428,7 @@ impl HeapCore {
             return Err(Stop::Internal("padded string length mismatch".into()));
         }
         // &str と前後の個数は不変であり、検査した長さどおりに全体を初期化する。
-        // U+0020 と正しい UTF-8 の連結なので H12 も保つ（設計書 02-09「メモリの管理」）。
+        // U+0020 と正しい UTF-8 の連結なので H12 も保つ（設計書 02-09「Memory management」）。
         self.allocate(epoch, layout, 0, |payload| {
             let dst = payload.as_ptr();
             // SAFETY: O2・O3。before は size 以下であり、確保済みの未公開領域の先頭に収まる。
@@ -546,7 +546,7 @@ impl HeapCore {
         data: T,
     ) -> Result<Value<'e>, Stop> {
         // 箱の中身と、この対象だけが所有する別領域を一度だけ数える
-        // （設計書 02-09「メモリの管理」）。
+        // （設計書 02-09「Memory management」）。
         let external = std::mem::size_of::<T>()
             .checked_add(data.heap_bytes())
             .ok_or_else(size_overflow)?;
@@ -563,7 +563,7 @@ impl HeapCore {
         data: T,
     ) -> Result<Value<'e>, Stop> {
         // 箱の中身と、この対象だけが所有する別領域の確保時の容量を数える。後の増減は with_host_mut が数え直す
-        // （設計書 02-09「メモリの管理」）。
+        // （設計書 02-09「Memory management」）。
         let external = std::mem::size_of::<T>()
             .checked_add(data.heap_bytes())
             .ok_or_else(size_overflow)?;
@@ -782,7 +782,7 @@ impl HeapCore {
 
 impl Drop for HeapCore {
     fn drop(&mut self) {
-        // 対象を辿る再帰はせず、すべての Rust の所有値を一度ずつ捨てる（設計書 02-09「メモリの管理」）。
+        // 対象を辿る再帰はせず、すべての Rust の所有値を一度ずつ捨てる（設計書 02-09「Memory management」）。
         while let Some(record) = self.objects.get_mut().last() {
             let object = record.allocation.ptr.cast::<ObjHeader>();
             if self.free_object(object).is_err() {
@@ -974,7 +974,7 @@ impl HeapCore {
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     pub(super) fn slot_take<'e>(&self, src: &mut Slot, epoch: Epoch<'e>) -> Value<'e> {
-        // 読み出しと消去の両方に同じ比較の結果を使い、番号を二度比べない（H9、設計書 02-09「メモリの管理」）。
+        // 読み出しと消去の両方に同じ比較の結果を使い、番号を二度比べない（H9、設計書 02-09「Memory management」）。
         let value = self.slot_load(src, epoch);
         self.release(value);
         src.set_raw(Value::Unit, self.heap_no);
@@ -1002,11 +1002,11 @@ impl HeapCore {
         self.infallible_allocation(self.alloc_host(epoch, data))
     }
     pub(super) fn new_opaque<'e, T: OpaqueData>(&'e self, epoch: Epoch<'e>, data: T) -> Value<'e> {
-        // 結果型に Stop がない確保は、セルと Host と同じく不具合を安全点で報告する（設計書 02-09「メモリの管理」）。
+        // 結果型に Stop がない確保は、セルと Host と同じく不具合を安全点で報告する（設計書 02-09「Memory management」）。
         self.infallible_allocation(self.alloc_opaque(epoch, data))
     }
     pub(super) fn new_decimal<'e>(&'e self, epoch: Epoch<'e>, d: Decimal) -> Value<'e> {
-        // Stop を返さない公開の確保も、失敗は安全点で報告する（設計書 02-09「メモリの管理」）。
+        // Stop を返さない公開の確保も、失敗は安全点で報告する（設計書 02-09「Memory management」）。
         self.infallible_allocation(self.alloc_decimal(epoch, d))
     }
     fn infallible_allocation<'e>(&self, value: Result<Value<'e>, Stop>) -> Value<'e> {
@@ -1039,7 +1039,7 @@ impl HeapCore {
             .ok_or_else(|| Stop::Internal("cell version overflow".into()))?;
         self.retain(value);
         self.release(body.value.get());
-        // 書き込みの障壁を置く唯一の箇所（H7、設計書 02-09「メモリの管理」）。
+        // 書き込みの障壁を置く唯一の箇所（H7、設計書 02-09「Memory management」）。
         body.value.set(retime(value, Epoch::new()));
         body.version.set(version);
         Ok(())
@@ -1103,7 +1103,7 @@ impl HeapCore {
                 record.charged_bytes = charged;
                 self.current_bytes.set(current);
                 // A は前回の回収からの累計なので、容量が減っても引かない
-                // （設計書 02-09「メモリの管理」）。
+                // （設計書 02-09「Memory management」）。
             }
             Some(())
         })();
@@ -1123,7 +1123,7 @@ impl HeapCore {
         tag: u32,
         args: &[Value<'e>],
     ) -> Result<Option<Value<'e>>, Stop> {
-        // 種類と長さの契約は、回収方式と再利用の設定によらない（設計書 02-07「その場での再利用」）。
+        // 種類と長さの契約は、回収方式と再利用の設定によらない（設計書 02-07「In-place reuse」）。
         if !matches!(
             self.kind(candidate),
             Some(ObjKind::Fields(FieldsKind::Ctor))
@@ -1162,7 +1162,7 @@ impl HeapCore {
 
 #[cfg(all(test, feature = "heap-verify"))]
 mod region_verifier_tests {
-    // 内部層の入口で、頭を壊す操作だけを直接行う（設計書 07-03「テストの設計の原則」）。
+    // 内部層の入口で、頭を壊す操作だけを直接行う（設計書 07-03「Test design principles」）。
     // 作成時の関門: 公開層の正常な操作では壊れた頭を作れない。
     // 中身を読む前に頭の範囲の食い違いを拒む独立した契約を守る。
     #![allow(

@@ -1,0 +1,16 @@
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+record Span
+  low: Integer
+  high: Integer{h | low <= h}
+end record
+function g(o: Option[Span]) -> Unit
+  match o with
+  case Option.Some(Span(low: l, high: h)) -> needPos(n: h)
+  case _ -> ()
+  end match
+end function
+function main() -> Unit
+  ()
+end function

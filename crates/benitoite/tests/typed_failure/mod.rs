@@ -1,4 +1,4 @@
-//! Result との変換と非再開の実行の対照（設計書 01-09「型付きの失敗と Result の変換」）。
+//! Result との変換と非再開の実行の対照（設計書 01-09「Typed failures and Result conversion」）。
 
 /// 名前、追加宣言、整数を返す式、独立に求めた期待値、停止の診断。
 pub const CASES: &[(

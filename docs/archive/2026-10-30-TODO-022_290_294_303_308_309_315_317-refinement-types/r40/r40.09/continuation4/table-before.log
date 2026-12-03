@@ -1,0 +1,22 @@
+   Compiling benitoite v0.0.13 (<repo>/crates/benitoite)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.91s
+     Running tests/runtime_builtins.rs (target/debug/deps/runtime_builtins-ca6d8befff548214)
+
+running 1 test
+test refined_values_erase_runtime_operation_types_and_preserve_results ... FAILED
+
+failures:
+
+---- refined_values_erase_runtime_operation_types_and_preserve_results stdout ----
+
+thread 'refined_values_erase_runtime_operation_types_and_preserve_results' (33098870) panicked at crates/benitoite/tests/runtime_builtins.rs:941:17:
+Map equality: [CoreTypeError { def: "probe", origin: Span { file: FileId(0), start: BytePos(192), end: BytePos(197) }, message: "refinement type reached the core checker" }, CoreTypeError { def: "probe", origin: Span { file: FileId(0), start: BytePos(192), end: BytePos(197) }, message: "refinement type reached the core checker" }, CoreTypeError { def: "probe", origin: Span { file: FileId(0), start: BytePos(192), end: BytePos(197) }, message: "type argument Ty(Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(9)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"v\"), pred: Le(Measure(MapSize, Var(Bound(0))), Integer(2)) })) does not satisfy Equality" }, CoreTypeError { def: "probe", origin: Span { file: FileId(0), start: BytePos(192), end: BytePos(197) }, message: "refinement type reached the core checker" }, CoreTypeError { def: "probe", origin: Span { file: FileId(0), start: BytePos(192), end: BytePos(197) }, message: "expected Fn(FnTy { param_names: [\"left\", \"right\"], params: [Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(9)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"v\"), pred: Le(Measure(MapSize, Var(Bound(0))), Integer(2)) }), Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(9)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"v\"), pred: Le(Measure(MapSize, Var(Bound(0))), Integer(2)) })], ret: Con(Builtin(BuiltinTypeId(4)), [], RangeIndex(None)), effects: EffectSet { failures: [], names: [], vars: [] } }), found Fn(FnTy { param_names: [\"left\", \"right\"], params: [Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(9)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"v\"), pred: Le(Measure(MapSize, Var(Bound(0))), Integer(2)) }), Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(9)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"v\"), pred: Le(Measure(MapSize, Var(Bound(0))), Integer(2)) })], ret: Con(Builtin(BuiltinTypeId(4)), [], RangeIndex(None)), effects: EffectSet { failures: [], names: [], vars: [] } })" }, CoreTypeError { def: "probe", origin: Span { file: FileId(0), start: BytePos(192), end: BytePos(193) }, message: "expected a type accepted by Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(9)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"v\"), pred: Le(Measure(MapSize, Var(Bound(0))), Integer(2)) }), found Con(Builtin(BuiltinTypeId(9)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None))" }, CoreTypeError { def: "probe", origin: Span { file: FileId(0), start: BytePos(196), end: BytePos(197) }, message: "expected a type accepted by Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(9)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"v\"), pred: Le(Measure(MapSize, Var(Bound(0))), Integer(2)) }), found Con(Builtin(BuiltinTypeId(9)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None))" }]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    refined_values_erase_runtime_operation_types_and_preserve_results
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.16s
+
+error: test failed, to rerun pass `-p benitoite --test runtime_builtins`

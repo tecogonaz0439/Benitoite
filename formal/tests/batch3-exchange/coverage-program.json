@@ -1,81 +1,95 @@
 {
- "version": 4,
- "inputs": [
-  {
-   "group": "golden",
-   "name": "independent-batch3",
-   "matches": [
+  "version": 9,
+  "inputs": [
     {
-     "node": 1,
-     "scrutineeTy": {
-      "fn": {
-       "names": [
-        "value"
-       ],
-       "params": [
+      "group": "golden",
+      "name": "independent-batch3",
+      "matches": [
         {
-         "base": {
-          "name": "Integer"
-         }
+          "node": 1,
+          "rangeParams": [],
+          "scrutineeTy": {
+            "fn": {
+              "names": [
+                "value"
+              ],
+              "params": [
+                {
+                  "base": {
+                    "name": "Integer"
+                  }
+                }
+              ],
+              "ret": {
+                "base": {
+                  "name": "Integer"
+                }
+              },
+              "eff": [
+                {
+                  "kind": "fail",
+                  "error": {
+                    "base": {
+                      "name": "String"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "arms": [
+            {
+              "alts": [
+                "wild"
+              ],
+              "guarded": false
+            }
+          ],
+          "coverageView": [
+            "Benitoite.IOErrorKind.IOErrorKind",
+            "Benitoite.NetworkErrorKind.NetworkErrorKind",
+            "Benitoite.Json.ParseError",
+            "Benitoite.Csv.ParseError",
+            "Benitoite.Json.Codec.ConversionError"
+          ],
+          "package": "author"
         }
-       ],
-       "ret": {
-        "base": {
-         "name": "Integer"
-        }
-       },
-       "eff": [
+      ],
+      "bindings": [
         {
-         "kind": "fail",
-         "error": {
-          "base": {
-           "name": "String"
-          }
-         }
+          "node": 2,
+          "rangeParams": [],
+          "kind": "bind",
+          "ty": {
+            "data": {
+              "name": "Fixture.Pair",
+              "args": []
+            }
+          },
+          "pattern": {
+            "record": {
+              "name": "Fixture.Pair",
+              "n": 2,
+              "positions": [
+                1,
+                0
+              ],
+              "args": [
+                "var",
+                "wild"
+              ]
+            }
+          },
+          "coverageView": [
+            "Benitoite.IOErrorKind.IOErrorKind",
+            "Benitoite.NetworkErrorKind.NetworkErrorKind",
+            "Benitoite.Json.ParseError",
+            "Benitoite.Csv.ParseError",
+            "Benitoite.Json.Codec.ConversionError"
+          ],
+          "package": "author"
         }
-       ]
-      }
-     },
-     "arms": [
-      {
-       "alts": [
-        "wild"
-       ],
-       "guarded": false
-      }
-     ],
-     "coverageView": [],
-     "package": "author"
+      ]
     }
-   ],
-   "bindings": [
-    {
-     "node": 2,
-     "kind": "bind",
-     "ty": {
-      "data": {
-       "name": "Pair",
-       "args": []
-      }
-     },
-     "pattern": {
-      "record": {
-       "name": "Pair",
-       "n": 2,
-       "positions": [
-        1,
-        0
-       ],
-       "args": [
-        "var",
-        "wild"
-       ]
-      }
-     },
-     "coverageView": [],
-     "package": "author"
-    }
-   ]
-  }
- ]
+  ]
 }

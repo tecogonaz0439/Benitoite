@@ -1,4 +1,4 @@
-// spec: 01-02 外部の関数の宣言
+// spec: 01-02 External function declarations
 @external("wasm", "x.wasm", "bnt:test/api@1.0.0#add")
 function wrongVersion(a: Integer, b: Integer) -> Integer
 @external("wasm", "x.wasm", "bnt:test/api@1.2.0")

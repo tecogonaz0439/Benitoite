@@ -1,0 +1,16 @@
+{
+  "issue": "最終検査用の一時lake包みがロック付きlakeの中でも再び呼ばれ、待ち合った。",
+  "actual_lake_started_during_deadlock": false,
+  "recovery": "包みのPATHから自分のディレクトリを除き、ロックの持ち主の直接の子の呼び出しは同じロック内で実lakeへ渡す。一時の自分のロックを控えへ移して待ち合いを解消。",
+  "wait_seconds": 146,
+  "real_build_seconds": 7,
+  "wrapper_log_entries": [
+    "2026-11-18 14:33:18 wait=146 run=7 rc=0 dir=<repo>/formal args=build",
+    "2026-11-18 14:33:18 wait=0 run=0 rc=0 dir=<repo>/formal args=build",
+    "2026-11-18 14:33:18 wait=0 run=153 rc=0 dir=<repo>/formal args=build",
+    "2026-11-18 14:33:18 wait=0 run=0 rc=0 dir=<repo>/formal args=build"
+  ],
+  "all_observed_wrapper_exits": 0,
+  "replayed_builds": "包みの修正中に同一状態のbuildの再呼び出しも発生。全て終了0。",
+  "work_invocations": 1
+}

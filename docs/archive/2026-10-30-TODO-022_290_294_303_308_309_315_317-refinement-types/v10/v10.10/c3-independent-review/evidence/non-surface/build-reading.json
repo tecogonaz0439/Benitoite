@@ -1,0 +1,2261 @@
+{
+  "builds": [
+    {
+      "side": "old",
+      "machine": "intelmacmini",
+      "part": "intelmacmini/lean-build-0000",
+      "stage": "lean-build",
+      "part_sha256": "2e2445d669fa225e744afe4b8163a08a0039bac450af53e8645d57885832b83d",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 2153120236,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 391939,
+            "sha256": "cfccd08dee77d86fb41b81e13088f69203a83a7411f05ae0a22883af16458837"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "54238e7fc23ede3da0d3705830b1c81c86d1e6e3e4886395e2f9f16375ad0d9b"
+        },
+        {
+          "name": "builtinCheck",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "f124feee1f21721e1ec8164c4d9d054124c5309f5a1971be8ba69c1738630678"
+        },
+        {
+          "name": "coverageDiff",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "0dd006f62a1b5e4477f00bfeef458788ce30c9e51729fc93cdb56d30faa928fc"
+        },
+        {
+          "name": "coverageProgramDiff",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "1f86f7543e9071313f3416520d3d97c041ec1a56cffc5ca215b19545d13c9bc9"
+        },
+        {
+          "name": "desugarDiff",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "fa4d9b44654aa48be61be3135dbdc19e504826077f1370be8a4b8aae1d440285"
+        },
+        {
+          "name": "intervalDiff",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "13c262d5480fb66a208f0da36b09073d87aef019bc08fcf826b1a7102d5b7545"
+        },
+        {
+          "name": "surfaceCheck",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "8db8700c43fedcc31ed91c30ec7bf9d93ea9d32c9a926eb4f537586ac724fe58"
+        },
+        {
+          "name": "surfaceCheckAll",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "5ec64e69e5b1eb63cc81c9ee6f4b3469fe18ff0b96b5d9e66ef8e4c0a01afd09"
+        }
+      ]
+    },
+    {
+      "side": "old",
+      "machine": "m1macmini",
+      "part": "m1macmini/lean-build-0000",
+      "stage": "lean-build",
+      "part_sha256": "c52131d825670616c920984fb7023298a3d41cbaecb92d1e8b4dad285647875e",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 861956708,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 391925,
+            "sha256": "9647ab0c64522364b89dd351f16078761453a23f48c11ac76d0749c4b62c8947"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "d52c4516a6c6f0cc14cab0ecf36e5058a764f39b109d8609be7dd1279ca41e9f"
+        },
+        {
+          "name": "builtinCheck",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "ed454ca6e9b8c852acce8628353f02126c6a6e6446e8cf14a4f96608d71b6315"
+        },
+        {
+          "name": "coverageDiff",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "9c0781274d5e5ae9cd386b12a183831a4c20d69109bd9e760332a8590863e6b7"
+        },
+        {
+          "name": "coverageProgramDiff",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "28f5028ff165a2ea1f9f8e9c0a5fc82b91aba781e3c98f76e93640b88aa3c40b"
+        },
+        {
+          "name": "desugarDiff",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "d1bfdf83997dee70ca199c9e4b2ef9cc4743d8a21d506e978adbd8ab4bd50e09"
+        },
+        {
+          "name": "intervalDiff",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "48283f15b14940d66c595cb1e7fb6006cd21cf31264e46e568a48201883b172d"
+        },
+        {
+          "name": "surfaceCheck",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "0c098196fdda168be43592adad664b1826e0cb10a28275d7ea75ca57f0fb5c35"
+        },
+        {
+          "name": "surfaceCheckAll",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "0100f100a74f3cfc0f1576f2017cc652977692b17368f7b2200b00ab0acf8477"
+        }
+      ]
+    },
+    {
+      "side": "old",
+      "machine": "mpgz690edgew",
+      "part": "mpgz690edgew/lean-build-0000",
+      "stage": "lean-build",
+      "part_sha256": "467fb698be46adeaba7769d16d1010c5b519b3ec51f5a9d4c0af1de3e9357983",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 441333995,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 391877,
+            "sha256": "621cba0aeb087873afdd52a66c0a0b88c757fa9d8694034066e2e399e7ecd956"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "54238e7fc23ede3da0d3705830b1c81c86d1e6e3e4886395e2f9f16375ad0d9b"
+        },
+        {
+          "name": "builtinCheck",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "f124feee1f21721e1ec8164c4d9d054124c5309f5a1971be8ba69c1738630678"
+        },
+        {
+          "name": "coverageDiff",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "0dd006f62a1b5e4477f00bfeef458788ce30c9e51729fc93cdb56d30faa928fc"
+        },
+        {
+          "name": "coverageProgramDiff",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "1f86f7543e9071313f3416520d3d97c041ec1a56cffc5ca215b19545d13c9bc9"
+        },
+        {
+          "name": "desugarDiff",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "fa4d9b44654aa48be61be3135dbdc19e504826077f1370be8a4b8aae1d440285"
+        },
+        {
+          "name": "intervalDiff",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "13c262d5480fb66a208f0da36b09073d87aef019bc08fcf826b1a7102d5b7545"
+        },
+        {
+          "name": "surfaceCheck",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "8db8700c43fedcc31ed91c30ec7bf9d93ea9d32c9a926eb4f537586ac724fe58"
+        },
+        {
+          "name": "surfaceCheckAll",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "5ec64e69e5b1eb63cc81c9ee6f4b3469fe18ff0b96b5d9e66ef8e4c0a01afd09"
+        }
+      ]
+    },
+    {
+      "side": "old",
+      "machine": "intelmacmini",
+      "part": "intelmacmini/build-desugarDiff-0000",
+      "stage": "build-desugarDiff",
+      "part_sha256": "f2b318dbba1fa650f6b2114ddfb6887a74b8f7d4c5a601cdb1388156a4cfb3e8",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build",
+            "desugarDiff"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 451309338,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 207896,
+            "sha256": "d0fb833ef8b56a393a36394e0430e2d99946643bf581a1f672bb2daa43cc8985"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "54238e7fc23ede3da0d3705830b1c81c86d1e6e3e4886395e2f9f16375ad0d9b"
+        },
+        {
+          "name": "desugarDiff",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "fa4d9b44654aa48be61be3135dbdc19e504826077f1370be8a4b8aae1d440285"
+        }
+      ]
+    },
+    {
+      "side": "old",
+      "machine": "m1macmini",
+      "part": "m1macmini/build-desugarDiff-0000",
+      "stage": "build-desugarDiff",
+      "part_sha256": "a7cf8eb1216578075bee96ba00bc43abc840178ee9adbd01c84f8413abcda6ec",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build",
+            "desugarDiff"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 521528250,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 207902,
+            "sha256": "fe97d39922a2f0673a0aa103718f2d23831a74fa08b5b5d43d342e27500faec1"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "d52c4516a6c6f0cc14cab0ecf36e5058a764f39b109d8609be7dd1279ca41e9f"
+        },
+        {
+          "name": "desugarDiff",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "d1bfdf83997dee70ca199c9e4b2ef9cc4743d8a21d506e978adbd8ab4bd50e09"
+        }
+      ]
+    },
+    {
+      "side": "old",
+      "machine": "mpgz690edgew",
+      "part": "mpgz690edgew/build-desugarDiff-0000",
+      "stage": "build-desugarDiff",
+      "part_sha256": "8ce421992f40669ce7abd25b0b2452c7a6c13082923760b9a7c0f7a674a7e142",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build",
+            "desugarDiff"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 440255761,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 207914,
+            "sha256": "ab40ad15899431196e578936a8e1c4abcdd2e013fffc781cc95ff2a134f6331b"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "54238e7fc23ede3da0d3705830b1c81c86d1e6e3e4886395e2f9f16375ad0d9b"
+        },
+        {
+          "name": "desugarDiff",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "fa4d9b44654aa48be61be3135dbdc19e504826077f1370be8a4b8aae1d440285"
+        }
+      ]
+    },
+    {
+      "side": "old",
+      "machine": "intelmacmini",
+      "part": "intelmacmini/build-builtinCheck-0000",
+      "stage": "build-builtinCheck",
+      "part_sha256": "29ef97d305eacdf5870e7dc815d09879f8fec69ead660f709c0f081365596a32",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build",
+            "builtinCheck"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 448884187,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 207896,
+            "sha256": "32ef3644740c81d84d013b4991bcf9c61ab6e6ef1601aa60d311c0285bb70dd7"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "54238e7fc23ede3da0d3705830b1c81c86d1e6e3e4886395e2f9f16375ad0d9b"
+        },
+        {
+          "name": "builtinCheck",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "f124feee1f21721e1ec8164c4d9d054124c5309f5a1971be8ba69c1738630678"
+        }
+      ]
+    },
+    {
+      "side": "old",
+      "machine": "m1macmini",
+      "part": "m1macmini/build-builtinCheck-0000",
+      "stage": "build-builtinCheck",
+      "part_sha256": "9d00c1313f6f25b065a938add914a975a79a4d5f28f7edf160ae558af5fc8fe6",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build",
+            "builtinCheck"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 392286709,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 207914,
+            "sha256": "6c5bc921f9d1d9c89f435b439d2563cba22ab63f5f8a388479eb8daf874a7edd"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "d52c4516a6c6f0cc14cab0ecf36e5058a764f39b109d8609be7dd1279ca41e9f"
+        },
+        {
+          "name": "builtinCheck",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "ed454ca6e9b8c852acce8628353f02126c6a6e6446e8cf14a4f96608d71b6315"
+        }
+      ]
+    },
+    {
+      "side": "old",
+      "machine": "mpgz690edgew",
+      "part": "mpgz690edgew/build-builtinCheck-0000",
+      "stage": "build-builtinCheck",
+      "part_sha256": "a6aff1aeb91b0c1ca4c17e738c1a46adcccee96be5eea912ec1f756c597ba0b2",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build",
+            "builtinCheck"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 341073004,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 207909,
+            "sha256": "4d1dc113bc107fab95a56e90dfa6ce89a50e7239853a351939f94d3a96d6f546"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "54238e7fc23ede3da0d3705830b1c81c86d1e6e3e4886395e2f9f16375ad0d9b"
+        },
+        {
+          "name": "builtinCheck",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "f124feee1f21721e1ec8164c4d9d054124c5309f5a1971be8ba69c1738630678"
+        }
+      ]
+    },
+    {
+      "side": "old",
+      "machine": "intelmacmini",
+      "part": "intelmacmini/build-coverageDiff-0000",
+      "stage": "build-coverageDiff",
+      "part_sha256": "ecb65273f1e8c443bca8d44cd61f713ca191a6a780681588494f7d3e1d757444",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build",
+            "coverageDiff"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 349533783,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 198868,
+            "sha256": "597758cfd486bdc72483a7c5ba25720b9443662ef63f73ce6beb0a6e1d24b8c6"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "54238e7fc23ede3da0d3705830b1c81c86d1e6e3e4886395e2f9f16375ad0d9b"
+        },
+        {
+          "name": "coverageDiff",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "0dd006f62a1b5e4477f00bfeef458788ce30c9e51729fc93cdb56d30faa928fc"
+        }
+      ]
+    },
+    {
+      "side": "old",
+      "machine": "m1macmini",
+      "part": "m1macmini/build-coverageDiff-0000",
+      "stage": "build-coverageDiff",
+      "part_sha256": "6f96a646a9dd5ffc5ad8fc3bf725bc50f394dcd6718bc732ae702032bd0786d6",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build",
+            "coverageDiff"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 281447000,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 198891,
+            "sha256": "6ec5bb736555c061863b657f3c12ea33e69ed1ea68b06353efc3ba4a4870081b"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "d52c4516a6c6f0cc14cab0ecf36e5058a764f39b109d8609be7dd1279ca41e9f"
+        },
+        {
+          "name": "coverageDiff",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "9c0781274d5e5ae9cd386b12a183831a4c20d69109bd9e760332a8590863e6b7"
+        }
+      ]
+    },
+    {
+      "side": "old",
+      "machine": "mpgz690edgew",
+      "part": "mpgz690edgew/build-coverageDiff-0000",
+      "stage": "build-coverageDiff",
+      "part_sha256": "7cccd9729a79983a4adaa6f15a52f9ef2c489a64ca93d5a230a1443c53bd32ac",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build",
+            "coverageDiff"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 237853577,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 198883,
+            "sha256": "ecb897889be19f025d69fe039de2f435b11a98846c050c9a9a2e067ae4ad797e"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "54238e7fc23ede3da0d3705830b1c81c86d1e6e3e4886395e2f9f16375ad0d9b"
+        },
+        {
+          "name": "coverageDiff",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "0dd006f62a1b5e4477f00bfeef458788ce30c9e51729fc93cdb56d30faa928fc"
+        }
+      ]
+    },
+    {
+      "side": "old",
+      "machine": "intelmacmini",
+      "part": "intelmacmini/build-coverageProgramDiff-0000",
+      "stage": "build-coverageProgramDiff",
+      "part_sha256": "ba4217d39b5970ce0296d3a63f434623a2514dbfea1d39bdde21499e8eeef1e0",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build",
+            "coverageProgramDiff"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 453908369,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 198874,
+            "sha256": "31dd87f92574e627aab1793d58248bb2ddf84fbb36c4999a7ca8611764f30b4f"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "54238e7fc23ede3da0d3705830b1c81c86d1e6e3e4886395e2f9f16375ad0d9b"
+        },
+        {
+          "name": "coverageProgramDiff",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "1f86f7543e9071313f3416520d3d97c041ec1a56cffc5ca215b19545d13c9bc9"
+        }
+      ]
+    },
+    {
+      "side": "old",
+      "machine": "m1macmini",
+      "part": "m1macmini/build-coverageProgramDiff-0000",
+      "stage": "build-coverageProgramDiff",
+      "part_sha256": "8b970311e9d00fdac3c0c1d906b11574f6c74c51bacefc9a6ff45cd9b96cf10d",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build",
+            "coverageProgramDiff"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 281046375,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 198891,
+            "sha256": "3e285a3cff000ac33670ebd6f58540b2f20a1b86ee9524152ba2c9ae9f660349"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "d52c4516a6c6f0cc14cab0ecf36e5058a764f39b109d8609be7dd1279ca41e9f"
+        },
+        {
+          "name": "coverageProgramDiff",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "28f5028ff165a2ea1f9f8e9c0a5fc82b91aba781e3c98f76e93640b88aa3c40b"
+        }
+      ]
+    },
+    {
+      "side": "old",
+      "machine": "mpgz690edgew",
+      "part": "mpgz690edgew/build-coverageProgramDiff-0000",
+      "stage": "build-coverageProgramDiff",
+      "part_sha256": "fc9dc6424e44dc0dc8fb4afb58d9387f11a3670cd03e70d75f1ff0c5c48c7f51",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build",
+            "coverageProgramDiff"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 239763075,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 198884,
+            "sha256": "a359adb2a78950b985228d0985bb8bf7b744032526fa29fd9e72c699ab71748e"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "54238e7fc23ede3da0d3705830b1c81c86d1e6e3e4886395e2f9f16375ad0d9b"
+        },
+        {
+          "name": "coverageProgramDiff",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "1f86f7543e9071313f3416520d3d97c041ec1a56cffc5ca215b19545d13c9bc9"
+        }
+      ]
+    },
+    {
+      "side": "old",
+      "machine": "intelmacmini",
+      "part": "intelmacmini/build-surfaceCheck-0000",
+      "stage": "build-surfaceCheck",
+      "part_sha256": "201245b8015567d76f7dcbbd3ab9ab064cfc7e8ce3f945d17cc3ec010db40e62",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build",
+            "surfaceCheck"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 551586712,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 207914,
+            "sha256": "7602f1f307c8236fe526b1f3eb4148d3a2e6bb20034a83036e44f4992ab365d4"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "54238e7fc23ede3da0d3705830b1c81c86d1e6e3e4886395e2f9f16375ad0d9b"
+        },
+        {
+          "name": "surfaceCheck",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "8db8700c43fedcc31ed91c30ec7bf9d93ea9d32c9a926eb4f537586ac724fe58"
+        }
+      ]
+    },
+    {
+      "side": "old",
+      "machine": "m1macmini",
+      "part": "m1macmini/build-surfaceCheck-0000",
+      "stage": "build-surfaceCheck",
+      "part_sha256": "800c60d5f5e3099b01a767e4af9edb9ab10de718870c6008a70000b790d85c3d",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build",
+            "surfaceCheck"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 391894584,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 207914,
+            "sha256": "465eeb34d82a3983e77c7ee5d0c366853b792101f28b74369d6d73f1ade4d3b0"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "d52c4516a6c6f0cc14cab0ecf36e5058a764f39b109d8609be7dd1279ca41e9f"
+        },
+        {
+          "name": "surfaceCheck",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "0c098196fdda168be43592adad664b1826e0cb10a28275d7ea75ca57f0fb5c35"
+        }
+      ]
+    },
+    {
+      "side": "old",
+      "machine": "mpgz690edgew",
+      "part": "mpgz690edgew/build-surfaceCheck-0000",
+      "stage": "build-surfaceCheck",
+      "part_sha256": "34353d496aafe59dd88571ce382d38cd419c3022a3a9aa4b66567017fa6f588f",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build",
+            "surfaceCheck"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 338188397,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 207899,
+            "sha256": "bfb8ef425ad0c8a42bc33bc37928c3bacf45a6f2a3f50b58c3ef9ea3ab63ac9a"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "54238e7fc23ede3da0d3705830b1c81c86d1e6e3e4886395e2f9f16375ad0d9b"
+        },
+        {
+          "name": "surfaceCheck",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "8db8700c43fedcc31ed91c30ec7bf9d93ea9d32c9a926eb4f537586ac724fe58"
+        }
+      ]
+    },
+    {
+      "side": "old",
+      "machine": "intelmacmini",
+      "part": "intelmacmini/build-surfaceCheckAll-0000",
+      "stage": "build-surfaceCheckAll",
+      "part_sha256": "f37d2c910e6d39322305c458f3a6ab5adbcd674f5d5f519ea96c88ea689d29f7",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build",
+            "surfaceCheckAll"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 448021091,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 207897,
+            "sha256": "5a0c8bb580d758068715a676feb248b96d98406eb97c1609dc579e7b0c0827d7"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "54238e7fc23ede3da0d3705830b1c81c86d1e6e3e4886395e2f9f16375ad0d9b"
+        },
+        {
+          "name": "surfaceCheckAll",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "5ec64e69e5b1eb63cc81c9ee6f4b3469fe18ff0b96b5d9e66ef8e4c0a01afd09"
+        }
+      ]
+    },
+    {
+      "side": "old",
+      "machine": "m1macmini",
+      "part": "m1macmini/build-surfaceCheckAll-0000",
+      "stage": "build-surfaceCheckAll",
+      "part_sha256": "ddcba7dcd77d79c19ee8dd20d718c5b1729275afde49d971f2e7d410c7069d0d",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build",
+            "surfaceCheckAll"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 392097250,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 207914,
+            "sha256": "3ca5fc2cbc123ef4c1d2b1403b61ff97e6ddcfea663331eccad5b83af2221a66"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "d52c4516a6c6f0cc14cab0ecf36e5058a764f39b109d8609be7dd1279ca41e9f"
+        },
+        {
+          "name": "surfaceCheckAll",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "0100f100a74f3cfc0f1576f2017cc652977692b17368f7b2200b00ab0acf8477"
+        }
+      ]
+    },
+    {
+      "side": "old",
+      "machine": "mpgz690edgew",
+      "part": "mpgz690edgew/build-surfaceCheckAll-0000",
+      "stage": "build-surfaceCheckAll",
+      "part_sha256": "3a7fd05240c387891f0bff92149ea507a18a85983b4e2788c34daf23df41f507",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build",
+            "surfaceCheckAll"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 340602197,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 207917,
+            "sha256": "27bb1ed5533c8f1cbb9752fe2d1884487eb299e5cd0075cc5383ffeae1846e46"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "54238e7fc23ede3da0d3705830b1c81c86d1e6e3e4886395e2f9f16375ad0d9b"
+        },
+        {
+          "name": "surfaceCheckAll",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "5ec64e69e5b1eb63cc81c9ee6f4b3469fe18ff0b96b5d9e66ef8e4c0a01afd09"
+        }
+      ]
+    },
+    {
+      "side": "old",
+      "machine": "intelmacmini",
+      "part": "intelmacmini/build-intervalDiff-0000",
+      "stage": "build-intervalDiff",
+      "part_sha256": "e0484743f4ce0cf2852a852b3c4518fffefa2b9cd690f4f219ac2c3b7d7b548e",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build",
+            "intervalDiff"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 448513422,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 203617,
+            "sha256": "2082911b30cc25aeb69d36eafe620f912cce64d712839b8c6e7a27885635020c"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "54238e7fc23ede3da0d3705830b1c81c86d1e6e3e4886395e2f9f16375ad0d9b"
+        },
+        {
+          "name": "intervalDiff",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "13c262d5480fb66a208f0da36b09073d87aef019bc08fcf826b1a7102d5b7545"
+        }
+      ]
+    },
+    {
+      "side": "old",
+      "machine": "m1macmini",
+      "part": "m1macmini/build-intervalDiff-0000",
+      "stage": "build-intervalDiff",
+      "part_sha256": "9d52d3ef4ecca42f751e63a8516597393062d7f68040ad9be73d1ea366e4ecba",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build",
+            "intervalDiff"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 391495459,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 203636,
+            "sha256": "9559a3bb3438da581a3cc1b548506fe3b3d8ef43e465c033bce3822d34b003c5"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "d52c4516a6c6f0cc14cab0ecf36e5058a764f39b109d8609be7dd1279ca41e9f"
+        },
+        {
+          "name": "intervalDiff",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "48283f15b14940d66c595cb1e7fb6006cd21cf31264e46e568a48201883b172d"
+        }
+      ]
+    },
+    {
+      "side": "old",
+      "machine": "mpgz690edgew",
+      "part": "mpgz690edgew/build-intervalDiff-0000",
+      "stage": "build-intervalDiff",
+      "part_sha256": "83f680b07a1c4574c1e11d7cd797d99fd8a40ec2544fdf63404084195f3e59c8",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build",
+            "intervalDiff"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 339337647,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 203636,
+            "sha256": "e40caaf97bd34c5730db3fa586e7e2ced4435ded51bf6187eb217b4fc4634790"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "54238e7fc23ede3da0d3705830b1c81c86d1e6e3e4886395e2f9f16375ad0d9b"
+        },
+        {
+          "name": "intervalDiff",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "13c262d5480fb66a208f0da36b09073d87aef019bc08fcf826b1a7102d5b7545"
+        }
+      ]
+    },
+    {
+      "side": "old",
+      "machine": "intelmacmini",
+      "part": "intelmacmini/proof-rust-build-0000",
+      "stage": "proof-rust-build",
+      "part_sha256": "bda1484e360f52c0df7ba5ef3bd42705965f05214118108d973a7efa90e82cc3",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "cargo",
+            "build",
+            "-p",
+            "benitoite",
+            "--features",
+            "formal-exchange",
+            "--example",
+            "answer_proof_queries"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 312446278,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 72,
+            "sha256": "9d892c5778d0c975f64a671e66ea5a753502353da3addd1dfdf3825225e406a2"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "cargo",
+          "version": "cargo 1.98.1 (797e8a9bc 2026-08-05)",
+          "sha256": "b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55"
+        },
+        {
+          "name": "answer_proof_queries",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "cb7357bc75c4e6e1d0f46f137f0a4555396bbbe3c902c8676ee0590ee95aa92f"
+        }
+      ]
+    },
+    {
+      "side": "old",
+      "machine": "m1macmini",
+      "part": "m1macmini/proof-rust-build-0000",
+      "stage": "proof-rust-build",
+      "part_sha256": "1e1ad82266fd71621320ad944e48e32d07a17e525b42f910faf28a96d76173c9",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "cargo",
+            "build",
+            "-p",
+            "benitoite",
+            "--features",
+            "formal-exchange",
+            "--example",
+            "answer_proof_queries"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 289394833,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 72,
+            "sha256": "5604fc8f0c276397a55db4bd7008236712075c0ad37d3b3a0f1fe362b1b85a36"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "cargo",
+          "version": "cargo 1.98.1 (797e8a9bc 2026-08-05)",
+          "sha256": "f7c7e11eb2e07f006e532a8aaac77b32f4527d305ac386c0c633ca6133d35ca9"
+        },
+        {
+          "name": "answer_proof_queries",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "3919ad1169f7ffe6bf931c7a432022cc183ef32fd49f61b7bd8807d21662869c"
+        }
+      ]
+    },
+    {
+      "side": "old",
+      "machine": "mpgz690edgew",
+      "part": "mpgz690edgew/proof-rust-build-0000",
+      "stage": "proof-rust-build",
+      "part_sha256": "25bb8e45b90199d28299b3e587f7868d0f4fa2447e1843318c699255fc86d042",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "cargo",
+            "build",
+            "-p",
+            "benitoite",
+            "--features",
+            "formal-exchange",
+            "--example",
+            "answer_proof_queries"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 248601779,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 72,
+            "sha256": "f4403412cb20dc7d8a0a94c08c9c8853e4bac9b3e8489158834f30512311ed97"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "cargo",
+          "version": "cargo 1.98.1 (797e8a9bc 2026-08-05)",
+          "sha256": "b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55"
+        },
+        {
+          "name": "answer_proof_queries",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "d9c37e0bf70a9dd64c65210b0356f4026c87ee7a69259cb85fc4922f4b373a37"
+        }
+      ]
+    },
+    {
+      "side": "old",
+      "machine": "mpgz690edgew",
+      "part": "mpgz690edgew/build-cli-0000",
+      "stage": "build-cli",
+      "part_sha256": "84eac8d80518b2447db6d31119937599f6f07fd44294449ca33f163b99b6a2f0",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "cargo",
+            "build",
+            "-p",
+            "benitoite",
+            "--features",
+            "formal-exchange",
+            "--bin",
+            "benitoite"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 82468368,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 72,
+            "sha256": "99f71393b9903dca098310bb446022a4bdee195ea9996f351a787195555210a6"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "cargo",
+          "version": "cargo 1.98.1 (797e8a9bc 2026-08-05)",
+          "sha256": "b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55"
+        },
+        {
+          "name": "benitoite",
+          "version": "F-CONN e8e88b8d6",
+          "sha256": "a5be2398da74747c8977c51de0206a8d26d9b26699a875e3fa06a23cd6ac2fa2"
+        }
+      ]
+    },
+    {
+      "side": "c3",
+      "machine": "mpgz690edgew",
+      "part": "mpgz690edgew/build-cli-0000",
+      "stage": "build-cli",
+      "part_sha256": "9366b771660bc3d2ad609b469f85a002d1537b3148222daed9bdb227e2ebf880",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "cargo",
+            "build",
+            "-p",
+            "benitoite",
+            "--features",
+            "formal-exchange",
+            "--bin",
+            "benitoite"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 102800888,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 72,
+            "sha256": "8c233a54790c4800d3dd585436af679aa838da259bfdb129412e2d51cdb75cdc"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "cargo",
+          "version": "rustup",
+          "sha256": "b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55"
+        },
+        {
+          "name": "benitoite",
+          "version": "benitoite",
+          "sha256": "2cfc7a3d6a15b674aa43f5ba363f57e2d6e99bfd9a29ff76dbf794d05e8076d3"
+        }
+      ]
+    },
+    {
+      "side": "c3",
+      "machine": "intelmacmini",
+      "part": "intelmacmini/lean-build-0000",
+      "stage": "lean-build",
+      "part_sha256": "49fe1fd10dcbd653b0582f9f5b0254172614f5cd063d4fcc27466a58e942ab68",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 2250104059,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 398911,
+            "sha256": "2e0741a34a94c4c0d02af923fe6f70492bfd3b7207f8793c40ba4b0d4880df4a"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "lake",
+          "sha256": "54238e7fc23ede3da0d3705830b1c81c86d1e6e3e4886395e2f9f16375ad0d9b"
+        },
+        {
+          "name": "builtinCheck",
+          "version": "builtinCheck",
+          "sha256": "44b478df80713a26a6d790925bc4bbcf38f2d417f2689cb95862b846a35360ec"
+        },
+        {
+          "name": "coverageDiff",
+          "version": "coverageDiff",
+          "sha256": "45ab8652bbb93335e47e1fa4e4ef5678bab90e1faafa29747aabde94cf8b1c1c"
+        },
+        {
+          "name": "coverageProgramDiff",
+          "version": "coverageProgramDiff",
+          "sha256": "aaf56cc034d2e43434f3f30ed786aa47a498edc1fbbb48bc8bd13e528045f323"
+        },
+        {
+          "name": "desugarDiff",
+          "version": "desugarDiff",
+          "sha256": "5a4f57516082682b85e5789e0aad581b812747a700dc4e58986b5b2fac14672e"
+        },
+        {
+          "name": "intervalDiff",
+          "version": "intervalDiff",
+          "sha256": "e0fa15e437acb4910b71877afb878c96660829ff6010d59c88473589a97affaf"
+        },
+        {
+          "name": "surfaceCheck",
+          "version": "surfaceCheck",
+          "sha256": "e1247e727b10b4fbb97af7873893450b51ddf1a2aa70267937937355bf745ac5"
+        },
+        {
+          "name": "surfaceCheckAll",
+          "version": "surfaceCheckAll",
+          "sha256": "6375530efe8e8fa399c16e450a34e337906c31068c55134fbe4229b03346b956"
+        }
+      ]
+    },
+    {
+      "side": "c3",
+      "machine": "m1macmini",
+      "part": "m1macmini/lean-build-0000",
+      "stage": "lean-build",
+      "part_sha256": "04ca7aa1bdeaeee3fecb2c7ff1445f9667b5123f22d827e9259f0bc25ceabf7d",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 741313000,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 399767,
+            "sha256": "aff68bebf6e8b1091a760feaa4c8e319a11feda7b45fa8b4bb420a8da8eb0e4f"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "lake",
+          "sha256": "d52c4516a6c6f0cc14cab0ecf36e5058a764f39b109d8609be7dd1279ca41e9f"
+        },
+        {
+          "name": "builtinCheck",
+          "version": "builtinCheck",
+          "sha256": "1e5ba99040465b80651e63a06a01deac7f681063e22901466c68ac7c51d2b513"
+        },
+        {
+          "name": "coverageDiff",
+          "version": "coverageDiff",
+          "sha256": "757045d9bf74b808b5f797baa75cffc6b3a58a1392c4bb794f6772a8542092bc"
+        },
+        {
+          "name": "coverageProgramDiff",
+          "version": "coverageProgramDiff",
+          "sha256": "836fd2b0d16e94af08151c68341ba2c017d4178d659cf992e5e7ad038cf491f0"
+        },
+        {
+          "name": "desugarDiff",
+          "version": "desugarDiff",
+          "sha256": "28e312d3f803d46e5047cd70cb6396d862a5e25098cb06ada113002454cda365"
+        },
+        {
+          "name": "intervalDiff",
+          "version": "intervalDiff",
+          "sha256": "007eb91f86c474ed2b5afad989dad518599c17d0950b86adbf60d138eeb6b846"
+        },
+        {
+          "name": "surfaceCheck",
+          "version": "surfaceCheck",
+          "sha256": "8dd253129659a4b36fc62d68637a8429f3e719051b9eb62f6a4612b7ad999621"
+        },
+        {
+          "name": "surfaceCheckAll",
+          "version": "surfaceCheckAll",
+          "sha256": "27cc106babc09c886dcbe14280a857e80062bc987e4659e9fd2c27b86e6be6b9"
+        }
+      ]
+    },
+    {
+      "side": "c3",
+      "machine": "mpgz690edgew",
+      "part": "mpgz690edgew/lean-build-0000",
+      "stage": "lean-build",
+      "part_sha256": "fb8638e60ad00b4bd16598e23c203ca3184d5b1ed5aa091b39ec23d6700a76a3",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 640494902,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 398866,
+            "sha256": "d9e31d5a97d4bef4218a300684f76593716e4f130c8d20633d89622c4a8c5a66"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "lake",
+          "sha256": "54238e7fc23ede3da0d3705830b1c81c86d1e6e3e4886395e2f9f16375ad0d9b"
+        },
+        {
+          "name": "builtinCheck",
+          "version": "builtinCheck",
+          "sha256": "44b478df80713a26a6d790925bc4bbcf38f2d417f2689cb95862b846a35360ec"
+        },
+        {
+          "name": "coverageDiff",
+          "version": "coverageDiff",
+          "sha256": "45ab8652bbb93335e47e1fa4e4ef5678bab90e1faafa29747aabde94cf8b1c1c"
+        },
+        {
+          "name": "coverageProgramDiff",
+          "version": "coverageProgramDiff",
+          "sha256": "aaf56cc034d2e43434f3f30ed786aa47a498edc1fbbb48bc8bd13e528045f323"
+        },
+        {
+          "name": "desugarDiff",
+          "version": "desugarDiff",
+          "sha256": "5a4f57516082682b85e5789e0aad581b812747a700dc4e58986b5b2fac14672e"
+        },
+        {
+          "name": "intervalDiff",
+          "version": "intervalDiff",
+          "sha256": "e0fa15e437acb4910b71877afb878c96660829ff6010d59c88473589a97affaf"
+        },
+        {
+          "name": "surfaceCheck",
+          "version": "surfaceCheck",
+          "sha256": "e1247e727b10b4fbb97af7873893450b51ddf1a2aa70267937937355bf745ac5"
+        },
+        {
+          "name": "surfaceCheckAll",
+          "version": "surfaceCheckAll",
+          "sha256": "6375530efe8e8fa399c16e450a34e337906c31068c55134fbe4229b03346b956"
+        }
+      ]
+    },
+    {
+      "side": "c3",
+      "machine": "intelmacmini",
+      "part": "intelmacmini/proof-rust-build-0000",
+      "stage": "proof-rust-build",
+      "part_sha256": "8d81f597fc130ef1b381459ea1018763da6b53c2f089627ee69103b76fa08bd2",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "cargo",
+            "build",
+            "-p",
+            "benitoite",
+            "--features",
+            "formal-exchange",
+            "--example",
+            "answer_proof_queries"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 1184033952,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 72,
+            "sha256": "6a81f119d29a3ac9f57fb3eafe4abb242e49574cb892c525ca92bee3dc842a9c"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "cargo",
+          "version": "rustup",
+          "sha256": "b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55"
+        },
+        {
+          "name": "answer_proof_queries",
+          "version": "answer_proof_queries",
+          "sha256": "63354fd00a5d49f41bbcc1b3626309246499fe3b5112004ce42440191a1e72a6"
+        }
+      ]
+    },
+    {
+      "side": "c3",
+      "machine": "m1macmini",
+      "part": "m1macmini/proof-rust-build-0000",
+      "stage": "proof-rust-build",
+      "part_sha256": "2dece3fa76f9b870506cf57fd83891d3a3847a5c64177921d8d5c2eaba6fa736",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "cargo",
+            "build",
+            "-p",
+            "benitoite",
+            "--features",
+            "formal-exchange",
+            "--example",
+            "answer_proof_queries"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 224654083,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 72,
+            "sha256": "d7dae192715495fa89ccbe279af3efb9792c1dae1768228e369035e68a1df673"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "cargo",
+          "version": "rustup",
+          "sha256": "f7c7e11eb2e07f006e532a8aaac77b32f4527d305ac386c0c633ca6133d35ca9"
+        },
+        {
+          "name": "answer_proof_queries",
+          "version": "answer_proof_queries",
+          "sha256": "37a55e43dde427b0b29a28357dad0e418624da8f4b8252700fd632f50eb0dde2"
+        }
+      ]
+    },
+    {
+      "side": "c3",
+      "machine": "mpgz690edgew",
+      "part": "mpgz690edgew/proof-rust-build-0000",
+      "stage": "proof-rust-build",
+      "part_sha256": "5014ff5960e7d456fcd025942bdd522540134991a6c3f7a3c67f71ce0f3c6570",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "cargo",
+            "build",
+            "-p",
+            "benitoite",
+            "--features",
+            "formal-exchange",
+            "--example",
+            "answer_proof_queries"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 351903263,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 72,
+            "sha256": "32d47f791eadf1ea833d9f8c84fbfea5cab1f438e113e93be05bd5b908e1c2ac"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "cargo",
+          "version": "rustup",
+          "sha256": "b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55"
+        },
+        {
+          "name": "answer_proof_queries",
+          "version": "answer_proof_queries",
+          "sha256": "32e0ed1aec91e997383ecf15a10e59695d8e74e8370f9dccd7eaf56d518c082f"
+        }
+      ]
+    },
+    {
+      "side": "c3",
+      "machine": "mpgz690edgew",
+      "part": "mpgz690edgew/build-builtinCheck-0000",
+      "stage": "build-builtinCheck",
+      "part_sha256": "ccdd2de38048687581c208485d6e94d609c72c01a343f97675405a6f44f608f5",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build",
+            "builtinCheck"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 337313657,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 207911,
+            "sha256": "52766024c17bc6eba1f37cd34e9abb2b327afed12258f419e8188e241f910169"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "lake",
+          "sha256": "54238e7fc23ede3da0d3705830b1c81c86d1e6e3e4886395e2f9f16375ad0d9b"
+        },
+        {
+          "name": "builtinCheck",
+          "version": "builtinCheck",
+          "sha256": "44b478df80713a26a6d790925bc4bbcf38f2d417f2689cb95862b846a35360ec"
+        }
+      ]
+    },
+    {
+      "side": "c3",
+      "machine": "mpgz690edgew",
+      "part": "mpgz690edgew/build-coverageDiff-0000",
+      "stage": "build-coverageDiff",
+      "part_sha256": "1c95b60b754bbd08545b36eda70d3003574a6f365f8cfeaea9ee52c5c48634ab",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build",
+            "coverageDiff"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 241693370,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 198879,
+            "sha256": "c8d7dd776eb428c39696ad70897902e6902f6108fe4e6dfa8aa875c575b55636"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "lake",
+          "sha256": "54238e7fc23ede3da0d3705830b1c81c86d1e6e3e4886395e2f9f16375ad0d9b"
+        },
+        {
+          "name": "coverageDiff",
+          "version": "coverageDiff",
+          "sha256": "45ab8652bbb93335e47e1fa4e4ef5678bab90e1faafa29747aabde94cf8b1c1c"
+        }
+      ]
+    },
+    {
+      "side": "c3",
+      "machine": "mpgz690edgew",
+      "part": "mpgz690edgew/build-coverageProgramDiff-0000",
+      "stage": "build-coverageProgramDiff",
+      "part_sha256": "55605e0b7882e017e76e03a1b3aad1e33cc08f794bc981838726291aa750c6f1",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build",
+            "coverageProgramDiff"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 240597377,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 198883,
+            "sha256": "68e660655aac3d05f46486ecf1101edae27b6d43de7bd51de98d0b1436577bcb"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "lake",
+          "sha256": "54238e7fc23ede3da0d3705830b1c81c86d1e6e3e4886395e2f9f16375ad0d9b"
+        },
+        {
+          "name": "coverageProgramDiff",
+          "version": "coverageProgramDiff",
+          "sha256": "aaf56cc034d2e43434f3f30ed786aa47a498edc1fbbb48bc8bd13e528045f323"
+        }
+      ]
+    },
+    {
+      "side": "c3",
+      "machine": "mpgz690edgew",
+      "part": "mpgz690edgew/build-desugarDiff-0000",
+      "stage": "build-desugarDiff",
+      "part_sha256": "c3cfadb91ee19dac36f359b58bc2e1156cb50fc05d9a8db5da5cb94165b3387b",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build",
+            "desugarDiff"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 341013799,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 207911,
+            "sha256": "0398c379597f45a37bb4d711e5e9d310ad8144d0001a03ac4d423d12cc98b10f"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "lake",
+          "sha256": "54238e7fc23ede3da0d3705830b1c81c86d1e6e3e4886395e2f9f16375ad0d9b"
+        },
+        {
+          "name": "desugarDiff",
+          "version": "desugarDiff",
+          "sha256": "5a4f57516082682b85e5789e0aad581b812747a700dc4e58986b5b2fac14672e"
+        }
+      ]
+    },
+    {
+      "side": "c3",
+      "machine": "mpgz690edgew",
+      "part": "mpgz690edgew/build-intervalDiff-0000",
+      "stage": "build-intervalDiff",
+      "part_sha256": "4669f4a34425480b46cca60c21fa9e1677107638f87619768d039b3abe933c14",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build",
+            "intervalDiff"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 338749776,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 203663,
+            "sha256": "42f76d3d3b544bc2ef0081e851b36b80edb7215858f4fc3f836bb5180400b183"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "lake",
+          "sha256": "54238e7fc23ede3da0d3705830b1c81c86d1e6e3e4886395e2f9f16375ad0d9b"
+        },
+        {
+          "name": "intervalDiff",
+          "version": "intervalDiff",
+          "sha256": "e0fa15e437acb4910b71877afb878c96660829ff6010d59c88473589a97affaf"
+        }
+      ]
+    },
+    {
+      "side": "c3",
+      "machine": "intelmacmini",
+      "part": "intelmacmini/build-surfaceCheck-0000",
+      "stage": "build-surfaceCheck",
+      "part_sha256": "49599adc669d8ab534b1a6d55cdf81005fc04bf42b7987a0eec573fc3fb94baa",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build",
+            "surfaceCheck"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 550336040,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 207911,
+            "sha256": "2cce384b37ea790346fae1f1489815fc86eac34c6848dfb6055f3a1efeca6ccd"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "lake",
+          "sha256": "54238e7fc23ede3da0d3705830b1c81c86d1e6e3e4886395e2f9f16375ad0d9b"
+        },
+        {
+          "name": "surfaceCheck",
+          "version": "surfaceCheck",
+          "sha256": "e1247e727b10b4fbb97af7873893450b51ddf1a2aa70267937937355bf745ac5"
+        }
+      ]
+    },
+    {
+      "side": "c3",
+      "machine": "m1macmini",
+      "part": "m1macmini/build-surfaceCheck-0000",
+      "stage": "build-surfaceCheck",
+      "part_sha256": "0baee06345c2ed60d5f1726595c5c4ee347fcbd3984b9bbfd76a439eb6beb095",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build",
+            "surfaceCheck"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 393494708,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 208034,
+            "sha256": "65e3642454fb7859fc83934a11fa69926bcfc667fe7a3872ea78c2c83f6c7683"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "lake",
+          "sha256": "d52c4516a6c6f0cc14cab0ecf36e5058a764f39b109d8609be7dd1279ca41e9f"
+        },
+        {
+          "name": "surfaceCheck",
+          "version": "surfaceCheck",
+          "sha256": "8dd253129659a4b36fc62d68637a8429f3e719051b9eb62f6a4612b7ad999621"
+        }
+      ]
+    },
+    {
+      "side": "c3",
+      "machine": "mpgz690edgew",
+      "part": "mpgz690edgew/build-surfaceCheck-0000",
+      "stage": "build-surfaceCheck",
+      "part_sha256": "614d03c57d3b53d950ab49cae4328d8c68816c3a3ccc5d19e49219eafa58c0f1",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build",
+            "surfaceCheck"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 339027155,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 207907,
+            "sha256": "434b593f838143c51f16be6465b88e562a79751de2e8759a560412d72170a9f9"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "lake",
+          "sha256": "54238e7fc23ede3da0d3705830b1c81c86d1e6e3e4886395e2f9f16375ad0d9b"
+        },
+        {
+          "name": "surfaceCheck",
+          "version": "surfaceCheck",
+          "sha256": "e1247e727b10b4fbb97af7873893450b51ddf1a2aa70267937937355bf745ac5"
+        }
+      ]
+    },
+    {
+      "side": "c3",
+      "machine": "intelmacmini",
+      "part": "intelmacmini/build-surfaceCheckAll-0000",
+      "stage": "build-surfaceCheckAll",
+      "part_sha256": "7f380e0ae1b0072a1e555ef1ff40a277da5227562deb3a0415fd6ae29f8da3f0",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build",
+            "surfaceCheckAll"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 448320534,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 207899,
+            "sha256": "d389ecc716bb4f27b1a4a0a3ffbd89e81258c10b3b33f37544786168975eccd7"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "lake",
+          "sha256": "54238e7fc23ede3da0d3705830b1c81c86d1e6e3e4886395e2f9f16375ad0d9b"
+        },
+        {
+          "name": "surfaceCheckAll",
+          "version": "surfaceCheckAll",
+          "sha256": "6375530efe8e8fa399c16e450a34e337906c31068c55134fbe4229b03346b956"
+        }
+      ]
+    },
+    {
+      "side": "c3",
+      "machine": "m1macmini",
+      "part": "m1macmini/build-surfaceCheckAll-0000",
+      "stage": "build-surfaceCheckAll",
+      "part_sha256": "de4e5c7ce1c885f0728b223ae8937381763e70875fee5b3c4e6b859227cdf6f0",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build",
+            "surfaceCheckAll"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 392925834,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 208037,
+            "sha256": "01c09de9d20b4b8843f26bbffd162435c809a36850adb0cec6b0f67d824969e4"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "lake",
+          "sha256": "d52c4516a6c6f0cc14cab0ecf36e5058a764f39b109d8609be7dd1279ca41e9f"
+        },
+        {
+          "name": "surfaceCheckAll",
+          "version": "surfaceCheckAll",
+          "sha256": "27cc106babc09c886dcbe14280a857e80062bc987e4659e9fd2c27b86e6be6b9"
+        }
+      ]
+    },
+    {
+      "side": "c3",
+      "machine": "mpgz690edgew",
+      "part": "mpgz690edgew/build-surfaceCheckAll-0000",
+      "stage": "build-surfaceCheckAll",
+      "part_sha256": "fee7c0b25258e7fbc602d8da39897dce5898413c548aef5b718aaa0e21608c94",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false
+      },
+      "commands": [
+        {
+          "argv": [
+            "lake",
+            "build",
+            "surfaceCheckAll"
+          ],
+          "exit": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "wallNanos": 340321837,
+          "raw_log": {
+            "path": "command-0000.log",
+            "bytes": 207911,
+            "sha256": "ee59df0776fbb8c8d70e69aae5414d7ee17e86991ad4148c3b0c0e3b624be802"
+          }
+        }
+      ],
+      "tool_artifacts": [
+        {
+          "name": "lake",
+          "version": "lake",
+          "sha256": "54238e7fc23ede3da0d3705830b1c81c86d1e6e3e4886395e2f9f16375ad0d9b"
+        },
+        {
+          "name": "surfaceCheckAll",
+          "version": "surfaceCheckAll",
+          "sha256": "6375530efe8e8fa399c16e450a34e337906c31068c55134fbe4229b03346b956"
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "old": {
+      "intelmacmini / build": 9,
+      "m1macmini / build": 9,
+      "mpgz690edgew / build": 10,
+      "mpgz690edgew / comparison": 50,
+      "m1macmini / comparison": 18,
+      "intelmacmini / comparison": 2
+    },
+    "c3": {
+      "mpgz690edgew / comparison": 70,
+      "mpgz690edgew / build": 10,
+      "intelmacmini / build": 4,
+      "m1macmini / build": 4
+    }
+  },
+  "dependent_tool_bindings_verified": 560,
+  "interpretation": "機械別のbuild段原記録を数える。miniの個別五段の削減を五ツール未ビルドとは読まない。各miniのlake build原票には既定の7比較器の実SHAが存在する。wallNanosはこのbuild段の観測で、cold build全体の比較ではない。",
+  "designer_acceptance": false
+}

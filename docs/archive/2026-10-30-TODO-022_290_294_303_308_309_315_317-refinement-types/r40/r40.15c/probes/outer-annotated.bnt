@@ -1,0 +1,13 @@
+record P
+ a: Integer
+end record
+function main() -> Unit
+ ()
+end function
+function f(n: Integer{v | 0 < v}) -> Unit
+ bind g <- lambda(x: Integer)
+ bind z <- P(a: n)
+ ()
+ end lambda
+ ()
+end function

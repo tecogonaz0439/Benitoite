@@ -1,0 +1,14 @@
+@external("wasm", "x.wasm", "bnt:test/counter@0.1.0#cell")
+type Cell
+data Fake
+  Cell(Integer)
+end data
+function read(cell: Cell) -> Unit
+  match cell with
+    case Fake.Cell(_) -> ()
+    case _ -> ()
+  end match
+end function
+function main() -> Unit
+  ()
+end function

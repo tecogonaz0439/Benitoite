@@ -1,0 +1,801 @@
+path	line	kind	chapter	before	after
+crates/benitoite/testdata/interval-budget/budget-reference.lean	3	comment	01-12	区間解析の予算付きの式とフロー	Budgeted expressions and flow for interval analysis
+crates/benitoite/testdata/interval-budget/budget-reference.lean	4	comment	02-05	区間解析の駆動と予算	Driver and budgets for interval analysis
+crates/benitoite/testdata/interval-budget/summary-reference.lean	4	comment	02-05	区間解析の報告の集計	Aggregating interval analysis reports
+formal/Benitoite/Checked/Access.lean	7	comment	01-12	検査済みの値の独立した小モデル	Standalone small models of checked values
+formal/Benitoite/Checked/ListIndex.lean	7	comment	01-12	検査済みの値の独立した小モデル	Standalone small models of checked values
+formal/Benitoite/Checked/ListLength.lean	7	comment	01-12	検査済みの値の独立した小モデル	Standalone small models of checked values
+formal/Benitoite/Checked/NonEmptyList.lean	7	comment	01-12	検査済みの値の独立した小モデル	Standalone small models of checked values
+formal/Benitoite/Checked/Range.lean	7	comment	01-12	検査済みの値の独立した小モデル	Standalone small models of checked values
+formal/Benitoite/Checked/Scope.lean	8	comment	01-12	操作の対象の範囲の領域と被覆	Domain and covering of operation target ranges
+formal/Benitoite/Checked/Scope.lean	10	comment	01-12	検査済みの値の独立した小モデル	Standalone small models of checked values
+formal/Benitoite/Checked/Scope.lean	13	comment	01-12	操作の対象の範囲の領域と被覆	Domain and covering of operation target ranges
+formal/Benitoite/Checked/Scope.lean	461	comment	01-12	操作の対象の範囲の領域と被覆	Domain and covering of operation target ranges
+formal/Benitoite/Checked/Scope.lean	502	comment	01-12	検査済みの値の独立した小モデル	Standalone small models of checked values
+formal/Benitoite/Exchange/BodyFormation.lean	10	comment	07-04	篩を含む形式化の範囲	Scope of the formalization with refinements
+formal/Benitoite/Exchange/BuilderExamples.lean	8	comment	01-12	構築器の局所宣言と捕捉	Local builder declarations and capture
+formal/Benitoite/Exchange/BuilderExamples.lean	8	comment	07-04	道具と置き場所	Tools and locations
+formal/Benitoite/Exchange/BuiltinAgreement.lean	10	comment	07-04	証明する性質	Properties proved
+formal/Benitoite/Exchange/Builtins.lean	10	comment	07-04	道具と置き場所	Tools and locations
+formal/Benitoite/Exchange/Builtins.lean	105	comment	07-04	形式化で仮定するもの	Assumptions of the formalization
+formal/Benitoite/Exchange/CanonicalNames.lean	619	comment	07-04	交換の形式の版	Exchange format versions
+formal/Benitoite/Exchange/CanonicalNamesExamples.lean	7	comment	07-04	篩を含む形式化の範囲	Scope of the formalization with refinements
+formal/Benitoite/Exchange/CheckInput.lean	18	comment	07-04	証明する性質	Properties proved
+formal/Benitoite/Exchange/CheckInput.lean	1309	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Exchange/CheckInput.lean	1720	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Exchange/CheckInput.lean	2802	comment	01-12	型クラス	Type classes
+formal/Benitoite/Exchange/CheckInput.lean	2971	comment	07-04	篩を含む形式化の範囲	Scope of the formalization with refinements
+formal/Benitoite/Exchange/CheckInput.lean	3146	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Exchange/CheckInput.lean	4992	comment	03-10	型の対応	Type correspondence
+formal/Benitoite/Exchange/CheckInputSimulation.lean	9	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Exchange/CheckInputSimulation.lean	373	comment	07-04	篩を含む形式化の範囲	Scope of the formalization with refinements
+formal/Benitoite/Exchange/CheckSupport.lean	8	comment	07-04	篩を含む形式化の範囲	Scope of the formalization with refinements
+formal/Benitoite/Exchange/CheckedDataEntryExamples.lean	8	comment	07-04	篩を含む形式化の範囲	Scope of the formalization with refinements
+formal/Benitoite/Exchange/CompletionAgreement.lean	161	comment	07-04	形式化で仮定するもの	Assumptions of the formalization
+formal/Benitoite/Exchange/CompletionAgreement.lean	669	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Exchange/Convert.lean	358	comment	07-04	道具と置き場所	Tools and locations
+formal/Benitoite/Exchange/Convert.lean	834	comment	07-04	道具と置き場所	Tools and locations
+formal/Benitoite/Exchange/FormatExamples.lean	6	comment	01-12	文字列補間	String interpolation
+formal/Benitoite/Exchange/FormatExamples.lean	6	comment	07-04	書式付き補間の交換形式	Exchange format for formatted interpolation
+formal/Benitoite/Exchange/IntegerExamples.lean	7	comment	01-12	構文	Syntax
+formal/Benitoite/Exchange/IntegerExamples.lean	7	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Exchange/Observe.lean	8	comment	07-04	交換の形式の版	Exchange format versions
+formal/Benitoite/Exchange/ObserveExamples.lean	7	comment	07-04	交換の形式の版	Exchange format versions
+formal/Benitoite/Exchange/ProofAnswerData.lean	121	comment	07-04	証明する性質	Properties proved
+formal/Benitoite/Exchange/ProofAnswerData.lean	126	comment	07-04	証明する性質	Properties proved
+formal/Benitoite/Exchange/ProofAnswerData.lean	134	comment	07-04	証明する性質	Properties proved
+formal/Benitoite/Exchange/ProofRecheck.lean	251	comment	07-04	証明する性質	Properties proved
+formal/Benitoite/Exchange/Range.lean	11	comment	07-04	交換の形式の版	Exchange format versions
+formal/Benitoite/Exchange/RangeExamples.lean	7	comment	07-04	交換の形式の版	Exchange format versions
+formal/Benitoite/Exchange/Refined.lean	6	comment	07-04	交換の形式の版	Exchange format versions
+formal/Benitoite/Exchange/Refined.lean	20	comment	07-04	交換の形式の版	Exchange format versions
+formal/Benitoite/Exchange/Refined.lean	22	comment	01-12	リスト、ラムダ、条件分岐、match	Lists, lambdas, conditionals, and match
+formal/Benitoite/Exchange/StandardBodyBundles/Check.lean	25	comment	07-04	証明する性質	Properties proved
+formal/Benitoite/Exchange/StandardBodyBundles/CoreLinks.lean	8	comment	07-04	証明する性質	Properties proved
+formal/Benitoite/Exchange/StandardBodyBundles/Inventory.lean	38	comment	07-04	証明する性質	Properties proved
+formal/Benitoite/Exchange/StandardBodyBundles/Inventory.lean	149	comment	07-04	証明する性質	Properties proved
+formal/Benitoite/Exchange/StandardBodyBundles/Inventory.lean	282	comment	07-04	証明する性質	Properties proved
+formal/Benitoite/Exchange/StandardBodyBundles/Inventory.lean	407	comment	07-04	証明する性質	Properties proved
+formal/Benitoite/Exchange/StandardBodyBundles/Inventory.lean	547	comment	07-04	証明する性質	Properties proved
+formal/Benitoite/Exchange/StandardBodyBundles/Inventory.lean	650	comment	07-04	証明する性質	Properties proved
+formal/Benitoite/Exchange/StandardBodyBundles/Inventory.lean	766	comment	07-04	証明する性質	Properties proved
+formal/Benitoite/Exchange/StandardBodyBundles/Inventory.lean	880	comment	07-04	証明する性質	Properties proved
+formal/Benitoite/Exchange/StandardRefinedEntryExamples.lean	7	comment	07-04	証明する性質	Properties proved
+formal/Benitoite/Exchange/Syntax.lean	6	comment	07-04	道具と置き場所	Tools and locations
+formal/Benitoite/Exchange/Syntax.lean	236	comment	01-12	型クラス	Type classes
+formal/Benitoite/Exchange/Version.lean	212	comment	07-04	交換の形式の版	Exchange format versions
+formal/Benitoite/Interval/Analyze.lean	9	comment	01-12	区間解析の局所環境と本体境界	Local environments and body boundaries in interval analysis
+formal/Benitoite/Interval/Analyze.lean	11	comment	01-12	区間解析のInteger64除算と剰余	Integer64 division and remainder in interval analysis
+formal/Benitoite/Interval/Arithmetic.lean	8	comment	01-12	区間解析のInteger64加算	Integer64 addition in interval analysis
+formal/Benitoite/Interval/Arithmetic.lean	10	comment	01-12	区間解析のInteger64除算と剰余	Integer64 division and remainder in interval analysis
+formal/Benitoite/Interval/Arithmetic.lean	12	comment	01-12	区間解析の減算と符号付き負号	Subtraction and signed negation in interval analysis
+formal/Benitoite/Interval/Arithmetic.lean	14	comment	01-12	区間解析の定数倍	Constant scaling in interval analysis
+formal/Benitoite/Interval/BindingScope.lean	7	comment	01-12	区間解析の同じ成功値の直接射影	Direct projection of the same success value in interval analysis
+formal/Benitoite/Interval/Budget.lean	7	comment	01-12	区間解析の予算の状態と計上	Budget state and accounting in interval analysis
+formal/Benitoite/Interval/BudgetAnalysisExamples.lean	8	comment	01-12	区間解析の予算付きの式とフロー	Budgeted expressions and flow for interval analysis
+formal/Benitoite/Interval/BudgetAnalyze.lean	11	comment	01-12	区間解析の予算付きの式とフロー	Budgeted expressions and flow for interval analysis
+formal/Benitoite/Interval/BudgetBody.lean	8	comment	01-12	区間解析の予算付きの式とフロー	Budgeted expressions and flow for interval analysis
+formal/Benitoite/Interval/BudgetCallReach.lean	7	comment	01-12	区間解析の予算付きの式とフロー	Budgeted expressions and flow for interval analysis
+formal/Benitoite/Interval/BudgetCause.lean	9	comment	01-12	区間解析の予算付きの式とフロー	Budgeted expressions and flow for interval analysis
+formal/Benitoite/Interval/BudgetChildren.lean	8	comment	01-12	区間解析の独立入力の保存と保証	Saving and guaranteeing independent inputs in interval analysis
+formal/Benitoite/Interval/BudgetChildrenExamples.lean	8	comment	01-12	区間解析の独立入力の保存と保証	Saving and guaranteeing independent inputs in interval analysis
+formal/Benitoite/Interval/BudgetCount.lean	8	comment	01-12	区間解析の予算付きの別本体の発見	Budgeted discovery of separate bodies in interval analysis
+formal/Benitoite/Interval/BudgetDiscover.lean	9	comment	01-12	区間解析の予算付きの別本体の発見	Budgeted discovery of separate bodies in interval analysis
+formal/Benitoite/Interval/BudgetEnvironment.lean	8	comment	01-12	区間解析の予算付きの局所走査	Budgeted local scans in interval analysis
+formal/Benitoite/Interval/BudgetExamples.lean	7	comment	01-12	区間解析の予算の状態と計上	Budget state and accounting in interval analysis
+formal/Benitoite/Interval/BudgetIndependent.lean	9	comment	01-12	区間解析の独立入力の保存と保証	Saving and guaranteeing independent inputs in interval analysis
+formal/Benitoite/Interval/BudgetIndependentExamples.lean	8	comment	01-12	区間解析の独立入力の保存と保証	Saving and guaranteeing independent inputs in interval analysis
+formal/Benitoite/Interval/BudgetIndependentPosition.lean	8	comment	01-12	区間解析の独立入力の保存と保証	Saving and guaranteeing independent inputs in interval analysis
+formal/Benitoite/Interval/BudgetIndependentRun.lean	8	comment	01-12	区間解析の独立入力の保存と保証	Saving and guaranteeing independent inputs in interval analysis
+formal/Benitoite/Interval/BudgetIndependentSound.lean	8	comment	01-12	区間解析の独立入力の保存と保証	Saving and guaranteeing independent inputs in interval analysis
+formal/Benitoite/Interval/BudgetLocated.lean	8	comment	01-12	区間解析の予算付きの式とフロー	Budgeted expressions and flow for interval analysis
+formal/Benitoite/Interval/BudgetNormal.lean	8	comment	01-12	区間解析の予算付きの式とフロー	Budgeted expressions and flow for interval analysis
+formal/Benitoite/Interval/BudgetPatterns.lean	7	comment	01-12	区間解析の予算付きの局所走査	Budgeted local scans in interval analysis
+formal/Benitoite/Interval/BudgetProof.lean	8	comment	01-12	区間解析の予算付きの式とフロー	Budgeted expressions and flow for interval analysis
+formal/Benitoite/Interval/BudgetRange.lean	11	comment	01-12	区間解析の予算付きの式とフロー	Budgeted expressions and flow for interval analysis
+formal/Benitoite/Interval/BudgetRangeBorrow.lean	7	comment	01-12	区間解析の予算付きの式とフロー	Budgeted expressions and flow for interval analysis
+formal/Benitoite/Interval/BudgetReach.lean	10	comment	01-12	区間解析の予算付きの式とフロー	Budgeted expressions and flow for interval analysis
+formal/Benitoite/Interval/BudgetScan.lean	10	comment	01-12	区間解析の予算付きの局所走査	Budgeted local scans in interval analysis
+formal/Benitoite/Interval/BudgetScanExamples.lean	7	comment	01-12	区間解析の予算付きの局所走査	Budgeted local scans in interval analysis
+formal/Benitoite/Interval/BudgetSound.lean	7	comment	01-12	区間解析の予算付きの式とフロー	Budgeted expressions and flow for interval analysis
+formal/Benitoite/Interval/BudgetTraversal.lean	8	comment	01-12	区間解析の予算付きの式とフロー	Budgeted expressions and flow for interval analysis
+formal/Benitoite/Interval/BudgetWalk.lean	9	comment	01-12	区間解析の予算付きの式とフロー	Budgeted expressions and flow for interval analysis
+formal/Benitoite/Interval/BudgetWhole.lean	9	comment	01-12	区間解析の検査全体の駆動	Driving whole-check interval analysis
+formal/Benitoite/Interval/CallReach.lean	9	comment	01-12	区間解析の予算付きの式とフロー	Budgeted expressions and flow for interval analysis
+formal/Benitoite/Interval/CallReachIndependent.lean	8	comment	01-12	区間解析の独立入力の保存と保証	Saving and guaranteeing independent inputs in interval analysis
+formal/Benitoite/Interval/CallReachSound.lean	8	comment	01-12	区間解析の予算付きの式とフロー	Budgeted expressions and flow for interval analysis
+formal/Benitoite/Interval/CallReachWhole.lean	8	comment	01-12	区間解析の独立入力の保存と保証	Saving and guaranteeing independent inputs in interval analysis
+formal/Benitoite/Interval/CallTables.lean	7	comment	01-12	区間解析の予算付きの式とフロー	Budgeted expressions and flow for interval analysis
+formal/Benitoite/Interval/DomainExamples.lean	10	comment	01-12	区間解析の閉じた対象入力の評価	Closed target-input evaluation in interval analysis
+formal/Benitoite/Interval/Environment.lean	8	comment	01-12	区間解析の局所環境と本体境界	Local environments and body boundaries in interval analysis
+formal/Benitoite/Interval/Eval.lean	10	comment	01-12	区間解析の対象構文の評価関係	Evaluation relation for the interval analysis target fragment
+formal/Benitoite/Interval/EvalClosed.lean	8	comment	01-12	区間解析の閉じた対象入力の評価	Closed target-input evaluation in interval analysis
+formal/Benitoite/Interval/Examples.lean	10	comment	01-12	区間解析の閉じた対象入力の評価	Closed target-input evaluation in interval analysis
+formal/Benitoite/Interval/Exchange.lean	15	comment	07-04	区間解析の独立交換の読者	Standalone exchange reader for interval analysis
+formal/Benitoite/Interval/Exchange.lean	706	comment	07-04	区間解析の独立交換の読者	Standalone exchange reader for interval analysis
+formal/Benitoite/Interval/Exchange.lean	746	comment	07-04	交換の形式の版	Exchange format versions
+formal/Benitoite/Interval/ExchangeExamples.lean	8	comment	07-04	区間解析の独立交換の読者	Standalone exchange reader for interval analysis
+formal/Benitoite/Interval/FixedDomain.lean	8	comment	01-12	区間解析の直接引数と固定の定義域	Direct arguments and fixed domains in interval analysis
+formal/Benitoite/Interval/FixedDomainExamples.lean	10	comment	01-12	区間解析の直接引数と固定の定義域	Direct arguments and fixed domains in interval analysis
+formal/Benitoite/Interval/Flow.lean	8	comment	01-12	区間解析の束縛保存と単一比較	Saving bindings and single comparisons in interval analysis
+formal/Benitoite/Interval/Flow.lean	10	comment	01-12	区間解析の単一ifと正常値の合流	Single if and normal-value joins in interval analysis
+formal/Benitoite/Interval/Flow.lean	12	comment	01-12	区間解析の短絡と複合条件	Short-circuiting and compound conditions in interval analysis
+formal/Benitoite/Interval/Flow.lean	14	comment	01-12	区間解析のIntegerパターンと腕入口	Integer patterns and arm entries in interval analysis
+formal/Benitoite/Interval/Flow.lean	16	comment	01-12	区間解析のguardとreturnの局所規則	Local rules for guard and return in interval analysis
+formal/Benitoite/Interval/Flow.lean	951	comment	01-02	パターンマッチ	Pattern matching
+formal/Benitoite/Interval/FlowExamples.lean	7	comment	01-12	区間解析のguardとreturnの局所規則	Local rules for guard and return in interval analysis
+formal/Benitoite/Interval/Identity.lean	8	comment	01-12	区間解析の対象構文の評価関係	Evaluation relation for the interval analysis target fragment
+formal/Benitoite/Interval/IdentityExamples.lean	7	comment	01-12	区間解析の本体の識別と元の出現の対応	Body identity and correspondence to original occurrences in interval analysis
+formal/Benitoite/Interval/Range.lean	9	comment	01-12	区間解析のRangeの評価規則と小モデル	Range evaluation rules and small model in interval analysis
+formal/Benitoite/Interval/RangeState.lean	8	comment	01-12	区間解析の同じ成功値の直接射影	Direct projection of the same success value in interval analysis
+formal/Benitoite/Interval/Sound.lean	9	comment	01-12	区間解析の土台の解析と健全性	Base interval analysis and soundness
+formal/Benitoite/Interval/Sound.lean	11	comment	01-12	区間解析の短絡と複合条件	Short-circuiting and compound conditions in interval analysis
+formal/Benitoite/Interval/Sound.lean	13	comment	01-12	区間解析のguardとreturnの局所規則	Local rules for guard and return in interval analysis
+formal/Benitoite/Interval/Sound.lean	2088	comment	01-12	区間解析の土台の解析と健全性	Base interval analysis and soundness
+formal/Benitoite/Interval/SurfaceSyntax.lean	10	comment	01-12	区間解析の対象構文の評価関係	Evaluation relation for the interval analysis target fragment
+formal/Benitoite/Interval/SyntacticReach.lean	10	comment	01-12	区間解析の予算付きの式とフロー	Budgeted expressions and flow for interval analysis
+formal/Benitoite/Interval/SyntacticReachExamples.lean	9	comment	01-12	区間解析の予算付きの式とフロー	Budgeted expressions and flow for interval analysis
+formal/Benitoite/Interval/TablePreservation.lean	7	comment	01-12	区間解析の予算付きの式とフロー	Budgeted expressions and flow for interval analysis
+formal/Benitoite/Library/ResultLaws.lean	5	comment	01-12	Resultの法則と二引数辞書の具体例	Result laws and concrete examples of two-argument dictionaries
+formal/Benitoite/Release/Admissible.lean	8	comment	01-12	構文	Syntax
+formal/Benitoite/Release/Assumptions.lean	7	comment	07-04	形式化で仮定するもの	Assumptions of the formalization
+formal/Benitoite/Release/Assumptions.lean	22	comment	01-07	可変のセル（初回リリース版）	Mutable cells (first release)
+formal/Benitoite/Release/Assumptions.lean	22	comment	01-06	明示遅延の型（初回リリース版）	Types of explicit laziness (first release)
+formal/Benitoite/Release/Assumptions.lean	42	comment	07-04	篩を含む形式化の信頼条件	Trust conditions of the formalization with refinements
+formal/Benitoite/Release/Assumptions.lean	67	comment	07-04	形式化で仮定するもの	Assumptions of the formalization
+formal/Benitoite/Release/Assumptions.lean	123	comment	07-04	形式化で仮定するもの	Assumptions of the formalization
+formal/Benitoite/Release/Assumptions.lean	131	comment	07-04	形式化で仮定するもの	Assumptions of the formalization
+formal/Benitoite/Release/Assumptions.lean	139	comment	07-04	形式化で仮定するもの	Assumptions of the formalization
+formal/Benitoite/Release/Atom.lean	7	comment	01-12	エフェクトの名前と開始状態	Effect names and initial state
+formal/Benitoite/Release/Atom.lean	9	comment	01-12	構文	Syntax
+formal/Benitoite/Release/Atom.lean	9	comment	01-12	表記	Notation
+formal/Benitoite/Release/Atom.lean	17	comment	01-12	エフェクトの名前と開始状態	Effect names and initial state
+formal/Benitoite/Release/Atom.lean	21	comment	01-07	可変のセル（初回リリース版）	Mutable cells (first release)
+formal/Benitoite/Release/Atom.lean	36	comment	01-12	操作の対象の範囲の領域と被覆	Domain and covering of operation target ranges
+formal/Benitoite/Release/Atom.lean	44	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/BuilderContents.lean	8	comment	01-12	構築器の専用セルの内容と上限	Contents and limits of dedicated builder cells
+formal/Benitoite/Release/BuilderExec.lean	7	comment	01-12	構築器の専用セルの内容と上限	Contents and limits of dedicated builder cells
+formal/Benitoite/Release/BuiltinTable.lean	3	comment	01-06	等値の型	Equality types
+formal/Benitoite/Release/BuiltinTable.lean	146	comment	01-12	型の情報を付けた表層の構文と型付け	Elaborated surface syntax and surface typing
+formal/Benitoite/Release/Coverage.lean	8	comment	02-05	本体の後の検査	Post-body checks
+formal/Benitoite/Release/Coverage.lean	21	comment	02-05	本体の後の検査	Post-body checks
+formal/Benitoite/Release/Coverage.lean	217	comment	02-05	本体の後の検査	Post-body checks
+formal/Benitoite/Release/Coverage.lean	1575	comment	02-05	本体の後の検査	Post-body checks
+formal/Benitoite/Release/CoverageTypes.lean	7	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Effect.lean	7	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/EffectCover.lean	9	comment	01-12	エフェクトの名前と開始状態	Effect names and initial state
+formal/Benitoite/Release/EffectCover.lean	20	comment	01-12	操作の対象の範囲の領域と被覆	Domain and covering of operation target ranges
+formal/Benitoite/Release/EffectCover.lean	22	comment	01-12	操作の対象の範囲の領域と被覆	Domain and covering of operation target ranges
+formal/Benitoite/Release/EffectCover.lean	327	comment	01-12	操作の対象の範囲の領域と被覆	Domain and covering of operation target ranges
+formal/Benitoite/Release/EffectCover.lean	358	comment	01-12	操作の対象の範囲の領域と被覆	Domain and covering of operation target ranges
+formal/Benitoite/Release/EffectCoverDef.lean	7	comment	01-12	操作の対象の範囲の領域と被覆	Domain and covering of operation target ranges
+formal/Benitoite/Release/EffectCoverDef.lean	10	comment	01-12	エフェクトの名前と開始状態	Effect names and initial state
+formal/Benitoite/Release/EffectCoverDef.lean	19	comment	01-12	エフェクトの名前と開始状態	Effect names and initial state
+formal/Benitoite/Release/EffectCoverDef.lean	69	comment	01-12	エフェクトの名前と開始状態	Effect names and initial state
+formal/Benitoite/Release/EffectCoverDef.lean	119	comment	01-12	エフェクトの名前と開始状態	Effect names and initial state
+formal/Benitoite/Release/EffectCoverDef.lean	149	comment	01-12	エフェクトの名前と開始状態	Effect names and initial state
+formal/Benitoite/Release/Examples.lean	251	comment	01-12	パターン	Patterns
+formal/Benitoite/Release/Lemmas/Basic.lean	8	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Lemmas/Canonical.lean	8	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Lemmas/Closed.lean	9	comment	01-12	初回リリース版の拡張	First-release extensions
+formal/Benitoite/Release/Lemmas/ContLemmas.lean	10	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Lemmas/ContLemmas.lean	64	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/Lemmas/ContLemmas.lean	296	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/Lemmas/Inversion.lean	9	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Lemmas/Membership.lean	7	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Lemmas/Membership.lean	145	comment	01-12	保持要求と組み込みの遷移	Held requests and built-in transitions
+formal/Benitoite/Release/Lemmas/MembershipBase.lean	8	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Lemmas/MembershipBase.lean	187	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/Lemmas/MembershipBase.lean	191	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/Lemmas/OuterC.lean	10	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Lemmas/PresHelpers.lean	7	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Lemmas/PresHelpers.lean	7	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/Lemmas/Regularity.lean	13	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Lemmas/Rename.lean	9	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Lemmas/Rename.lean	9	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/Lemmas/StoreLemmas.lean	7	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Lemmas/SubstTyping.lean	13	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Lemmas/TargetSound.lean	6	comment	07-04	形式化で仮定するもの	Assumptions of the formalization
+formal/Benitoite/Release/Lemmas/TargetSound.lean	15	comment	07-04	形式化で仮定するもの	Assumptions of the formalization
+formal/Benitoite/Release/Lemmas/TyLemmas.lean	9	comment	01-12	コア計算と脱糖	Core calculus and desugaring
+formal/Benitoite/Release/Lemmas/TySubst.lean	10	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	10	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	379	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/LocalRef.lean	7	comment	01-12	構築器の分類と環境の対応	Builder classification and environment correspondence
+formal/Benitoite/Release/LocalTyping.lean	8	comment	01-12	構築器の分類と環境の対応	Builder classification and environment correspondence
+formal/Benitoite/Release/ModelHttp.lean	11	comment	01-12	構文	Syntax
+formal/Benitoite/Release/ModelHttp.lean	11	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/ModelHttp.lean	23	comment	07-04	形式化で仮定するもの	Assumptions of the formalization
+formal/Benitoite/Release/NoFail.lean	7	comment	01-12	構文	Syntax
+formal/Benitoite/Release/Normalize.lean	7	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Order/Atoms.lean	10	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Order/Labels.lean	8	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Order/Range.lean	8	comment	01-12	操作の対象の範囲の領域と被覆	Domain and covering of operation target ranges
+formal/Benitoite/Release/Order/SortUnique.lean	7	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Order/Tree.lean	7	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Order/Types.lean	10	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/RangeInst.lean	8	comment	01-12	構文	Syntax
+formal/Benitoite/Release/RangeInst.lean	1028	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/RangeInstDef.lean	6	comment	01-12	構文	Syntax
+formal/Benitoite/Release/RangeWF.lean	7	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/RangeWF.lean	9	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Refinement/AccountingWork.lean	4	comment	01-12	篩の係数と基本操作の計上	Refinement coefficients and primitive-operation accounting
+formal/Benitoite/Release/Refinement/AtInput.lean	128	comment	01-07	閉じた範囲引数	Closed scope arguments
+formal/Benitoite/Release/Refinement/AtPatternText.lean	6	comment	01-07	閉じた範囲引数	Closed scope arguments
+formal/Benitoite/Release/Refinement/BuilderStore.lean	10	comment	01-12	構築器の専用セルの内容と上限	Contents and limits of dedicated builder cells
+formal/Benitoite/Release/Refinement/BuiltinFacts.lean	7	comment	01-12	閉じた述語の評価と捕捉	Closed predicate evaluation and capture
+formal/Benitoite/Release/Refinement/CallBodyScope.lean	4	comment	01-12	篩を含む状態の型付け	State typing with refinements
+formal/Benitoite/Release/Refinement/CaptureApplicationAlgebra.lean	4	comment	01-12	篩を含む状態の型付け	State typing with refinements
+formal/Benitoite/Release/Refinement/CaptureRegularity.lean	11	comment	01-12	閉じた述語の評価と捕捉	Closed predicate evaluation and capture
+formal/Benitoite/Release/Refinement/CaptureTransport.lean	4	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Refinement/CarrierFacts.lean	5	comment	01-12	篩の正規形と制約の読み方	Refinement normal forms and constraint interpretation
+formal/Benitoite/Release/Refinement/CertificateKernelBind.lean	5	comment	01-12	篩を含むコア計算の形式化	Core calculus formalization with refinements
+formal/Benitoite/Release/Refinement/CloseApplication.lean	4	comment	01-12	篩を含む状態の型付け	State typing with refinements
+formal/Benitoite/Release/Refinement/CloseTyping.lean	6	comment	01-12	篩を含む状態の型付け	State typing with refinements
+formal/Benitoite/Release/Refinement/ClosureApply.lean	5	comment	01-12	篩を含む状態の型付け	State typing with refinements
+formal/Benitoite/Release/Refinement/ClosureCallInputs.lean	5	comment	01-12	篩を含む状態の型付け	State typing with refinements
+formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean	9	comment	01-12	篩を含む状態の型付け	State typing with refinements
+formal/Benitoite/Release/Refinement/ClosureViewTyping.lean	4	comment	01-12	篩を含む状態の型付け	State typing with refinements
+formal/Benitoite/Release/Refinement/ConstraintAssumptions.lean	109	comment	07-04	篩を含む形式化の信頼条件	Trust conditions of the formalization with refinements
+formal/Benitoite/Release/Refinement/ContextRegularity.lean	4	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Refinement/ContextTransport.lean	4	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Refinement/Coverage.lean	10	comment	01-12	篩を読む網羅性と値の意味	Exhaustiveness reading refinements and value meaning
+formal/Benitoite/Release/Refinement/Coverage.lean	19	comment	02-05	本体の後の検査	Post-body checks
+formal/Benitoite/Release/Refinement/Coverage.lean	216	comment	02-05	本体の後の検査	Post-body checks
+formal/Benitoite/Release/Refinement/Coverage.lean	1742	comment	02-05	本体の後の検査	Post-body checks
+formal/Benitoite/Release/Refinement/CoverageExtension.lean	3	comment	01-12	網羅性	
+formal/Benitoite/Release/Refinement/CoverageInitial.lean	9	comment	01-12	篩を読む網羅性と値の意味	Exhaustiveness reading refinements and value meaning
+formal/Benitoite/Release/Refinement/CoverageIntegerExamples.lean	8	comment	01-12	網羅性検査	
+formal/Benitoite/Release/Refinement/CoverageRuntime.lean	7	comment	02-05	本体の後の検査	Post-body checks
+formal/Benitoite/Release/Refinement/CoverageRuntime.lean	7	comment	01-12	網羅性検査	
+formal/Benitoite/Release/Refinement/CoverageShow.lean	6	comment	01-12	篩を読む網羅性と値の意味	Exhaustiveness reading refinements and value meaning
+formal/Benitoite/Release/Refinement/CoverageShow.lean	7	comment	02-05	本体の後の検査	Post-body checks
+formal/Benitoite/Release/Refinement/CoverageShow.lean	38	comment	02-05	本体の後の検査	Post-body checks
+formal/Benitoite/Release/Refinement/EffectFacts.lean	5	comment	01-12	コア計算と脱糖	Core calculus and desugaring
+formal/Benitoite/Release/Refinement/EmbeddedLocalRefs.lean	9	comment	01-12	篩を含む状態の型付け	State typing with refinements
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	10	comment	01-12	篩を含む状態の型付け	State typing with refinements
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	10	comment	07-04	篩を含む形式化の範囲	Scope of the formalization with refinements
+formal/Benitoite/Release/Refinement/FailureExamples.lean	7	comment	01-12	実行の規則	Execution rules
+formal/Benitoite/Release/Refinement/FailureTypingExamples.lean	13	comment	01-12	実行の規則	Execution rules
+formal/Benitoite/Release/Refinement/LegacyDeclarationInputs.lean	3	comment	01-12	旧判断の適格な入力	Well-formed legacy inputs
+formal/Benitoite/Release/Refinement/LegacyHeldTyping.lean	4	comment	01-12	旧判断の適格な入力	Well-formed legacy inputs
+formal/Benitoite/Release/Refinement/LegacyInput.lean	207	comment	01-12	旧判断の適格な入力	Well-formed legacy inputs
+formal/Benitoite/Release/Refinement/LegacyKinds.lean	4	comment	01-12	旧判断の適格な入力	Well-formed legacy inputs
+formal/Benitoite/Release/Refinement/LegacyProgramTyping.lean	4	comment	01-12	旧判断の適格な入力	Well-formed legacy inputs
+formal/Benitoite/Release/Refinement/LegacyStateInputs.lean	4	comment	01-12	旧判断の適格な入力	Well-formed legacy inputs
+formal/Benitoite/Release/Refinement/LegacyStateTyping.lean	7	comment	01-12	旧判断の適格な入力	Well-formed legacy inputs
+formal/Benitoite/Release/Refinement/LegacyTyping.lean	6	comment	01-12	旧判断の適格な入力	Well-formed legacy inputs
+formal/Benitoite/Release/Refinement/Linearization.lean	6	comment	01-12	閉じた述語の評価と捕捉	Closed predicate evaluation and capture
+formal/Benitoite/Release/Refinement/LocalTyping.lean	3	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Refinement/LogicNormalization.lean	5	comment	01-12	閉じた述語の評価と捕捉	Closed predicate evaluation and capture
+formal/Benitoite/Release/Refinement/MainConfigEffects.lean	5	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/Refinement/MainConfigStepSound.lean	5	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/Refinement/MainConfigTargets.lean	6	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/Refinement/MainConfigTheorems.lean	6	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/Refinement/MainProgress.lean	14	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/Refinement/MainStatements.lean	11	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/Refinement/MainStepSound.lean	5	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/Refinement/MainTargets.lean	5	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/Refinement/MainTheorems.lean	8	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/Refinement/MappedHostPatterns.lean	8	comment	01-07	閉じた範囲引数	Closed scope arguments
+formal/Benitoite/Release/Refinement/MatchStateLeaves.lean	9	comment	01-12	篩を含む状態の型付け	State typing with refinements
+formal/Benitoite/Release/Refinement/MeaningOrder.lean	4	comment	01-12	篩を読む網羅性と値の意味	Exhaustiveness reading refinements and value meaning
+formal/Benitoite/Release/Refinement/MeaningTransport.lean	6	comment	01-12	篩を読む網羅性と値の意味	Exhaustiveness reading refinements and value meaning
+formal/Benitoite/Release/Refinement/MeaningTransportObstruction.lean	4	comment	01-12	篩を読む網羅性と値の意味	Exhaustiveness reading refinements and value meaning
+formal/Benitoite/Release/Refinement/MethodClosure.lean	5	comment	01-12	篩を含む状態の型付け	State typing with refinements
+formal/Benitoite/Release/Refinement/MethodTypeComposition.lean	3	comment	01-12	篩を含む状態の型付け	State typing with refinements
+formal/Benitoite/Release/Refinement/NestedContinuation.lean	5	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Refinement/Normalize.lean	7	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Refinement/PathBaseDifference.lean	6	comment	01-07	閉じた範囲引数	Closed scope arguments
+formal/Benitoite/Release/Refinement/PatternBindingExamples.lean	4	comment	01-12	篩を読む網羅性と値の意味	Exhaustiveness reading refinements and value meaning
+formal/Benitoite/Release/Refinement/PatternBindingSupport.lean	4	comment	01-12	篩を読む網羅性と値の意味	Exhaustiveness reading refinements and value meaning
+formal/Benitoite/Release/Refinement/PatternBindings.lean	4	comment	01-12	篩を読む網羅性と値の意味	Exhaustiveness reading refinements and value meaning
+formal/Benitoite/Release/Refinement/PatternBindingsAdequate.lean	4	comment	01-12	篩を読む網羅性と値の意味	Exhaustiveness reading refinements and value meaning
+formal/Benitoite/Release/Refinement/PatternBindingsGround.lean	3	comment	01-12	篩を読む網羅性と値の意味	Exhaustiveness reading refinements and value meaning
+formal/Benitoite/Release/Refinement/PatternTypeSubst.lean	4	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Refinement/PrimitiveScoped.lean	3	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Refinement/ProgramExtension.lean	9	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	6	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Refinement/ProgramTyping.lean	5	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Refinement/ProgramWellFormed.lean	5	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Refinement/ProofContract.lean	48	comment	01-12	篩の係数と基本操作の計上	Refinement coefficients and primitive-operation accounting
+formal/Benitoite/Release/Refinement/ProofContract.lean	70	comment	01-12	篩の係数と基本操作の計上	Refinement coefficients and primitive-operation accounting
+formal/Benitoite/Release/Refinement/ProofContract.lean	86	comment	01-12	篩の係数と基本操作の計上	Refinement coefficients and primitive-operation accounting
+formal/Benitoite/Release/Refinement/ProofContractExamples.lean	153	comment	01-12	篩の係数と基本操作の計上	Refinement coefficients and primitive-operation accounting
+formal/Benitoite/Release/Refinement/PublicNames.lean	11	comment	07-04	篩を含む形式化の範囲	Scope of the formalization with refinements
+formal/Benitoite/Release/Refinement/RangeFormation.lean	6	comment	01-12	コア計算と脱糖	Core calculus and desugaring
+formal/Benitoite/Release/Refinement/RangeProgramExamples.lean	7	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Refinement/RefutationSound.lean	5	comment	01-12	閉じた述語の評価と捕捉	Closed predicate evaluation and capture
+formal/Benitoite/Release/Refinement/SafeCheckConfig.lean	8	comment	01-12	解放の枠と実行時エラーの継続：`with`	Release frames and runtime-error continuations: `with`
+formal/Benitoite/Release/Refinement/SafeCheckErasure.lean	6	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/Refinement/ScopePublic.lean	6	comment	07-04	篩を含む形式化の範囲	Scope of the formalization with refinements
+formal/Benitoite/Release/Refinement/ScopePublicTyping.lean	10	comment	07-04	篩を含む形式化の範囲	Scope of the formalization with refinements
+formal/Benitoite/Release/Refinement/ScopePublicValues.lean	10	comment	07-04	篩を含む形式化の範囲	Scope of the formalization with refinements
+formal/Benitoite/Release/Refinement/ScopeWiden.lean	7	comment	01-12	Scope の組み込み	
+formal/Benitoite/Release/Refinement/SourceScope.lean	4	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Refinement/StandardData.lean	6	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Refinement/StandardFieldGetters.lean	6	comment	01-05	レコード	
+formal/Benitoite/Release/Refinement/StandardHigherPositions.lean	7	comment	01-12	篩を含む型判断	
+formal/Benitoite/Release/Refinement/StandardIntegerResponse.lean	7	comment	01-12	標準契約と数値の正常応答	Standard contracts and numeric normal responses
+formal/Benitoite/Release/Refinement/StandardModelApplication.lean	8	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/Refinement/StandardModelCompletion.lean	11	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Refinement/StandardModelCompletion.lean	443	comment	07-04	篩を含む形式化の範囲	Scope of the formalization with refinements
+formal/Benitoite/Release/Refinement/StandardModelComposedRows.lean	10	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Refinement/StandardModelGeneral.lean	9	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Refinement/StandardModelNameLists.lean	4	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Refinement/StandardStatic.lean	8	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Refinement/StartLamNames.lean	7	comment	07-04	篩を含む形式化の範囲	Scope of the formalization with refinements
+formal/Benitoite/Release/Refinement/SubstAgreement.lean	4	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Refinement/SubstCongruence.lean	4	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Refinement/SuperClosure.lean	4	comment	01-12	篩を含む状態の型付け	State typing with refinements
+formal/Benitoite/Release/Refinement/Surface/AcceptIndex.lean	11	comment	07-04	道具と置き場所	Tools and locations
+formal/Benitoite/Release/Refinement/Surface/Aliases.lean	18	comment	01-12	型の情報を付けた表層の構文と型付け	Elaborated surface syntax and surface typing
+formal/Benitoite/Release/Refinement/Surface/AndConditionEntryExamples.lean	11	comment	01-12	篩を含む表層の検査と受理	Surface checking and acceptance with refinements
+formal/Benitoite/Release/Refinement/Surface/AndConditionEntryExamples.lean	127	comment	01-12	篩を含む表層の検査と受理	Surface checking and acceptance with refinements
+formal/Benitoite/Release/Refinement/Surface/AndConditionEntryExamples.lean	404	comment	01-12	篩を含む表層の検査と受理	Surface checking and acceptance with refinements
+formal/Benitoite/Release/Refinement/Surface/AtScopeAccept.lean	7	comment	01-12	At の成功値の局所解析と受理	Local analysis and acceptance of At success values
+formal/Benitoite/Release/Refinement/Surface/AtScopeAccept.lean	66	comment	01-12	At の成功値の局所解析と受理	Local analysis and acceptance of At success values
+formal/Benitoite/Release/Refinement/Surface/AtScopeAccept.lean	165	comment	01-12	Scope の必須の判定の受理と拒否の理由	Acceptance and rejection reasons of mandatory Scope checking
+formal/Benitoite/Release/Refinement/Surface/AtScopeEntryExamples.lean	7	comment	01-12	At の成功値の局所解析と受理	Local analysis and acceptance of At success values
+formal/Benitoite/Release/Refinement/Surface/Basic.lean	9	comment	01-12	型の情報を付けた表層の構文と型付け	Elaborated surface syntax and surface typing
+formal/Benitoite/Release/Refinement/Surface/Basic.lean	279	comment	01-06	演算子の型付け	Operator typing
+formal/Benitoite/Release/Refinement/Surface/Basic.lean	297	comment	01-01	識別子	Identifiers
+formal/Benitoite/Release/Refinement/Surface/Basic.lean	359	comment	01-06	必ず抜ける文	Terminating statements
+formal/Benitoite/Release/Refinement/Surface/Basic.lean	384	comment	01-12	型クラス	Type classes
+formal/Benitoite/Release/Refinement/Surface/Basic.lean	497	comment	01-12	構成子の判定の関数	
+formal/Benitoite/Release/Refinement/Surface/BuilderExamples.lean	7	comment	01-12	構築器の専用操作と脱糖	Dedicated builder operations and desugaring
+formal/Benitoite/Release/Refinement/Surface/CertificateDraftInfer.lean	265	comment	01-12	有限の案内と独立検査	Finite guides and independent checking
+formal/Benitoite/Release/Refinement/Surface/CertificateDraftInfer.lean	306	comment	01-12	篩を含む表層の検査と受理	Surface checking and acceptance with refinements
+formal/Benitoite/Release/Refinement/Surface/CertificateDraftInfer.lean	449	comment	01-12	有限の案内と独立検査	Finite guides and independent checking
+formal/Benitoite/Release/Refinement/Surface/CertificateDraftInfer.lean	532	comment	01-12	篩を含む表層の検査と受理	Surface checking and acceptance with refinements
+formal/Benitoite/Release/Refinement/Surface/CertificateDraftInfer.lean	1555	comment	01-12	篩を含む表層の検査と受理	Surface checking and acceptance with refinements
+formal/Benitoite/Release/Refinement/Surface/CertificateDraftInfer.lean	1701	comment	01-12	有限の案内と独立検査	Finite guides and independent checking
+formal/Benitoite/Release/Refinement/Surface/CertificateDraftInfer.lean	1784	comment	01-12	篩を含む表層の検査と受理	Surface checking and acceptance with refinements
+formal/Benitoite/Release/Refinement/Surface/CheckAcceptBase.lean	42	comment	01-12	Scope の必須の判定の受理と拒否の理由	Acceptance and rejection reasons of mandatory Scope checking
+formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean	11	comment	01-12	型の情報を付けた表層の構文と型付け	Elaborated surface syntax and surface typing
+formal/Benitoite/Release/Refinement/Surface/CheckBodyScoped.lean	10	comment	01-12	型の情報を付けた表層の構文と型付け	Elaborated surface syntax and surface typing
+formal/Benitoite/Release/Refinement/Surface/CheckBodyScoped.lean	10	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Refinement/Surface/CheckBuilderRejection.lean	6	comment	01-12	構築器の分類と環境の対応	Builder classification and environment correspondence
+formal/Benitoite/Release/Refinement/Surface/CheckBuilderRejection.lean	6	comment	01-12	脱糖	
+formal/Benitoite/Release/Refinement/Surface/CheckCompare.lean	6	comment	01-12	部分型と被覆	
+formal/Benitoite/Release/Refinement/Surface/CheckFormationBase.lean	4	comment	01-12	型の情報を付けた表層の構文と型付け	Elaborated surface syntax and surface typing
+formal/Benitoite/Release/Refinement/Surface/CheckHandler.lean	5	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean	28	comment	01-12	篩を含む表層の検査と受理	Surface checking and acceptance with refinements
+formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean	203	comment	01-12	有限の案内と独立検査	Finite guides and independent checking
+formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean	336	comment	01-12	篩を含む表層の検査と受理	Surface checking and acceptance with refinements
+formal/Benitoite/Release/Refinement/Surface/CheckInferCertificates.lean	11	comment	01-12	篩を含む表層の検査と受理	Surface checking and acceptance with refinements
+formal/Benitoite/Release/Refinement/Surface/CheckInferCertificates.lean	469	comment	01-12	有限の案内と独立検査	Finite guides and independent checking
+formal/Benitoite/Release/Refinement/Surface/CheckInferCertificates.lean	606	comment	01-12	有限の案内と独立検査	Finite guides and independent checking
+formal/Benitoite/Release/Refinement/Surface/CheckInterpolation.lean	7	comment	01-12	リストの展開	List spread
+formal/Benitoite/Release/Refinement/Surface/CheckInterpolation.lean	7	comment	01-12	文字列補間	String interpolation
+formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean	32	comment	01-12	篩を含む表層の検査と受理	Surface checking and acceptance with refinements
+formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean	210	comment	01-12	有限の案内と独立検査	Finite guides and independent checking
+formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean	343	comment	01-12	篩を含む表層の検査と受理	Surface checking and acceptance with refinements
+formal/Benitoite/Release/Refinement/Surface/CheckOpenInterpolation.lean	9	comment	01-12	リストの展開	List spread
+formal/Benitoite/Release/Refinement/Surface/CheckOpenInterpolation.lean	9	comment	01-12	文字列補間	String interpolation
+formal/Benitoite/Release/Refinement/Surface/CheckSingle.lean	4	comment	01-12	型付きの失敗の表層検査	Surface checking of typed failure
+formal/Benitoite/Release/Refinement/Surface/CheckSourcePreparation.lean	10	comment	07-04	篩を含む形式化の範囲	Scope of the formalization with refinements
+formal/Benitoite/Release/Refinement/Surface/CheckSubtyping.lean	6	comment	01-12	部分型と被覆	
+formal/Benitoite/Release/Refinement/Surface/CheckVariance.lean	8	comment	01-12	data の変性	
+formal/Benitoite/Release/Refinement/Surface/CheckedRangeEntryExamples.lean	9	comment	01-12	型の情報を付けた表層の構文と型付け	Elaborated surface syntax and surface typing
+formal/Benitoite/Release/Refinement/Surface/ClauseCoverage.lean	3	comment	01-12	篩を含むコア計算の形式化	Core calculus formalization with refinements
+formal/Benitoite/Release/Refinement/Surface/DependentValueMergeEntryExamples.lean	8	comment	01-12	篩を含む表層の検査と受理	Surface checking and acceptance with refinements
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	68	comment	01-12	呼び出し	Calls
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	79	comment	01-12	型クラス	Type classes
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	84	comment	01-12	外部の型と関数	
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	86	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	96	comment	01-12	表層からの脱糖	Desugaring from the surface language
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	352	comment	01-12	die のモデル	Model of `die`
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	387	comment	01-12	型クラス	Type classes
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	407	comment	01-12	名前とリテラル	Names and literals
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	412	comment	01-12	トップレベルの定数	Top-level constants
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	418	comment	01-12	型クラス	Type classes
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	433	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	435	comment	01-12	形式化した操作の制約と節の辞書	Formalized operation constraints and clause dictionaries
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	449	comment	01-12	基本型とコレクションの型	Basic types and collection types
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	451	comment	01-12	名前とリテラル	Names and literals
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	455	comment	01-12	基本型とコレクションの型	Basic types and collection types
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	459	comment	01-12	名前とリテラル	Names and literals
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	465	comment	01-12	名前とリテラル	Names and literals
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	470	comment	01-12	呼び出し	Calls
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	471	comment	01-12	レコード	Records
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	475	comment	01-12	レコード	Records
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	489	comment	01-12	型クラス	Type classes
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	490	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	503	comment	01-12	表層からの脱糖	Desugaring from the surface language
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	504	comment	01-12	リスト、ラムダ、条件分岐、match	Lists, lambdas, conditionals, and match
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	516	comment	01-12	演算子	Operators
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	537	comment	01-12	リスト、ラムダ、条件分岐、match	Lists, lambdas, conditionals, and match
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	539	comment	01-12	リストの展開	List spread
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	550	comment	01-12	文字列補間	String interpolation
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	558	comment	01-12	リスト、ラムダ、条件分岐、match	Lists, lambdas, conditionals, and match
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	575	comment	01-12	return	
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	580	comment	01-12	関数の境界と `escape`：途中の `return` と `try`	Function boundaries and `escape`: mid-body `return` and `try`
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	591	comment	01-12	die のモデル	Model of `die`
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	610	comment	01-12	解放の枠と実行時エラーの継続：`with`	Release frames and runtime-error continuations: `with`
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	617	comment	01-12	ストア：可変のセルと明示遅延	Store: mutable cells and explicit laziness
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	620	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	628	comment	01-12	外部の型と関数	
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	654	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	662	comment	01-12	ブロック	Blocks
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	689	comment	01-12	トップレベルの関数	Top-level functions
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	692	comment	01-12	型クラス	Type classes
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	696	comment	01-12	型クラス	Type classes
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	703	comment	01-12	レコード	Records
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean	710	comment	01-12	構成子の判定の関数	
+formal/Benitoite/Release/Refinement/Surface/ExpectedBranchEntryExamples.lean	12	comment	01-12	篩を含む表層の検査と受理	Surface checking and acceptance with refinements
+formal/Benitoite/Release/Refinement/Surface/FailureExamples.lean	9	comment	01-12	型付きの失敗の表層検査	Surface checking of typed failure
+formal/Benitoite/Release/Refinement/Surface/Identity.lean	8	comment	01-12	Scope の局所解析の表層からの対応	Surface-to-local Scope analysis correspondence
+formal/Benitoite/Release/Refinement/Surface/LetBindingCases.lean	61	comment	01-12	表層からの脱糖	Desugaring from the surface language
+formal/Benitoite/Release/Refinement/Surface/LetChain.lean	7	comment	01-12	表層からの脱糖	Desugaring from the surface language
+formal/Benitoite/Release/Refinement/Surface/ListLengthRelationEntryExamples.lean	11	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Refinement/Surface/ListLiteralEntryExamples.lean	9	comment	01-12	リスト、ラムダ、条件分岐、match	Lists, lambdas, conditionals, and match
+formal/Benitoite/Release/Refinement/Surface/LogExamples.lean	10	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/Refinement/Surface/MapSetHigherEntryExamples.lean	12	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Refinement/Surface/MapSizeRelationEntryExamples.lean	11	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean	20	comment	01-12	型クラス	Type classes
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean	20	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean	20	comment	07-04	証明する性質	Properties proved
+formal/Benitoite/Release/Refinement/Surface/NonEmptyListEntryExamples.lean	12	comment	01-12	型の情報を付けた表層の構文と型付け	Elaborated surface syntax and surface typing
+formal/Benitoite/Release/Refinement/Surface/NonEmptyPipeEntryExamples.lean	13	comment	01-12	型の情報を付けた表層の構文と型付け	Elaborated surface syntax and surface typing
+formal/Benitoite/Release/Refinement/Surface/NonEmptyPipeEntryExamples.lean	15	comment	01-02	パイプ	Pipes
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	65	comment	01-12	型クラス	Type classes
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	251	comment	01-12	リストの展開	List spread
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	277	comment	01-12	文字列補間	String interpolation
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	302	comment	01-12	文字列補間	String interpolation
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	344	comment	01-12	名前とリテラル	Names and literals
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	348	comment	01-06	定数の型	
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	352	comment	01-12	名前とリテラル	Names and literals
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	356	comment	01-12	型クラス	Type classes
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	381	comment	01-12	名前とリテラル	Names and literals
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	385	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	399	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	403	comment	01-12	形式化した操作の制約と節の辞書	Formalized operation constraints and clause dictionaries
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	414	comment	01-12	型クラス	Type classes
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	428	comment	01-12	外部の型と関数	
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	434	comment	01-12	名前とリテラル	Names and literals
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	440	comment	01-12	名前とリテラル	Names and literals
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	458	comment	01-12	名前とリテラル	Names and literals
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	483	comment	01-05	レコード	
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	493	comment	01-05	レコード	
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	509	comment	01-05	レコード	
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	545	comment	01-12	呼び出し	Calls
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	554	comment	01-12	呼び出し	Calls
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	595	comment	01-12	外部の型と関数	
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	618	comment	01-12	呼び出し	Calls
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	633	comment	01-02	パイプ	Pipes
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	701	comment	01-12	表層からの脱糖	Desugaring from the surface language
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	819	comment	01-12	演算子	Operators
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	830	comment	01-12	演算子	Operators
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	840	comment	01-12	演算子	Operators
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	845	comment	01-12	演算子	Operators
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	856	comment	01-12	演算子	Operators
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	863	comment	01-12	リスト、ラムダ、条件分岐、match	Lists, lambdas, conditionals, and match
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	877	comment	01-12	リストの展開	List spread
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	887	comment	01-12	文字列補間	String interpolation
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	925	comment	01-05	match の意味	Semantics of `match`
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	925	comment	01-05	網羅性の検査	Exhaustiveness checking
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	934	comment	01-12	return	
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	938	comment	01-12	return	
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	942	comment	01-12	関数の境界と escape	
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	964	comment	01-12	die のモデル	Model of `die`
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	1030	comment	01-10	with の構文	
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	1038	comment	01-06	明示遅延の型	
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	1043	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	1054	comment	01-06	エフェクトの包含	Effect subsumption
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean	1172	comment	01-12	構築器の局所宣言と捕捉	Local builder declarations and capture
+formal/Benitoite/Release/Refinement/Surface/ParenValueEntryExamples.lean	8	comment	01-12	表層からの脱糖	Desugaring from the surface language
+formal/Benitoite/Release/Refinement/Surface/PredicateBranchEntryExamples.lean	10	comment	01-12	篩を含む表層の検査と受理	Surface checking and acceptance with refinements
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationConfig.lean	12	comment	01-12	解放の枠と実行時エラーの継続：`with`	Release frames and runtime-error continuations: `with`
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationConfigReplies.lean	20	comment	01-12	解放の枠と実行時エラーの継続：`with`	Release frames and runtime-error continuations: `with`
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationConfigReplies.lean	93	comment	07-04	形式化で仮定するもの	Assumptions of the formalization
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationResourceCalls.lean	15	comment	07-04	形式化で仮定するもの	Assumptions of the formalization
+formal/Benitoite/Release/Refinement/Surface/Predicates.lean	8	comment	01-12	型の情報を付けた表層の構文と型付け	Elaborated surface syntax and surface typing
+formal/Benitoite/Release/Refinement/Surface/Program.lean	7	comment	01-12	トップレベルの関数	Top-level functions
+formal/Benitoite/Release/Refinement/Surface/Property1.lean	7	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/Refinement/Surface/Property1Base.lean	7	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/Refinement/Surface/Property1Base.lean	97	comment	01-12	表層からの脱糖	Desugaring from the surface language
+formal/Benitoite/Release/Refinement/Surface/Property1Calls.lean	11	comment	01-12	呼び出し	Calls
+formal/Benitoite/Release/Refinement/Surface/Property1Calls.lean	11	comment	01-12	型クラス	Type classes
+formal/Benitoite/Release/Refinement/Surface/Property1Calls.lean	29	comment	01-12	型クラス	Type classes
+formal/Benitoite/Release/Refinement/Surface/Property1Control.lean	6	comment	01-12	リスト、ラムダ、条件分岐、match	Lists, lambdas, conditionals, and match
+formal/Benitoite/Release/Refinement/Surface/Property1Die.lean	7	comment	01-12	die のモデル	Model of `die`
+formal/Benitoite/Release/Refinement/Surface/Property1Interp.lean	7	comment	01-12	文字列補間	String interpolation
+formal/Benitoite/Release/Refinement/Surface/Property1Match.lean	9	comment	01-05	match の意味	Semantics of `match`
+formal/Benitoite/Release/Refinement/Surface/Property1Partial.lean	6	comment	01-12	表層からの脱糖	Desugaring from the surface language
+formal/Benitoite/Release/Refinement/Surface/Property1Spread.lean	7	comment	01-12	リストの展開	List spread
+formal/Benitoite/Release/Refinement/Surface/RangeFunctionExamples.lean	238	comment	01-12	呼び出し	Calls
+formal/Benitoite/Release/Refinement/Surface/RangeProjectionEntryExamples.lean	11	comment	01-12	型の情報を付けた表層の構文と型付け	Elaborated surface syntax and surface typing
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	10	comment	01-12	型の情報を付けた表層の構文と型付け	Elaborated surface syntax and surface typing
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	21	comment	01-12	型クラス	Type classes
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	140	comment	01-12	外部の型と関数	
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	233	comment	01-12	リストの展開	List spread
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	259	comment	01-12	文字列補間	String interpolation
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	284	comment	01-12	文字列補間	String interpolation
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	327	comment	01-12	名前とリテラル	Names and literals
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	331	comment	01-06	定数の型	
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	335	comment	01-12	名前とリテラル	Names and literals
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	339	comment	01-12	型クラス	Type classes
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	364	comment	01-12	名前とリテラル	Names and literals
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	368	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	382	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	386	comment	01-12	形式化した操作の制約と節の辞書	Formalized operation constraints and clause dictionaries
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	397	comment	01-12	型クラス	Type classes
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	411	comment	01-12	外部の型と関数	
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	417	comment	01-12	名前とリテラル	Names and literals
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	423	comment	01-12	名前とリテラル	Names and literals
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	441	comment	01-12	名前とリテラル	Names and literals
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	466	comment	01-05	レコード	
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	476	comment	01-05	レコード	
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	492	comment	01-05	レコード	
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	528	comment	01-12	呼び出し	Calls
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	537	comment	01-12	呼び出し	Calls
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	578	comment	01-12	外部の型と関数	
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	601	comment	01-12	呼び出し	Calls
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	616	comment	01-02	パイプ	Pipes
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	684	comment	01-12	表層からの脱糖	Desugaring from the surface language
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	802	comment	01-12	演算子	Operators
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	813	comment	01-12	演算子	Operators
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	823	comment	01-12	演算子	Operators
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	828	comment	01-12	演算子	Operators
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	839	comment	01-12	演算子	Operators
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	846	comment	01-12	リスト、ラムダ、条件分岐、match	Lists, lambdas, conditionals, and match
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	860	comment	01-12	リストの展開	List spread
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	870	comment	01-12	文字列補間	String interpolation
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	908	comment	01-05	match の意味	Semantics of `match`
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	908	comment	01-05	網羅性の検査	Exhaustiveness checking
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	917	comment	01-12	return	
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	921	comment	01-12	return	
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	925	comment	01-12	関数の境界と escape	
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	947	comment	01-12	die のモデル	Model of `die`
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	1013	comment	01-10	with の構文	
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	1021	comment	01-06	明示遅延の型	
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	1026	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	1037	comment	01-06	エフェクトの包含	Effect subsumption
+formal/Benitoite/Release/Refinement/Surface/Rules.lean	1121	comment	01-12	構築器の局所宣言と捕捉	Local builder declarations and capture
+formal/Benitoite/Release/Refinement/Surface/SafeGetEntryExamples.lean	12	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Refinement/Surface/SafeGetEntryExamples.lean	449	comment	01-12	篩を含む表層の検査と受理	Surface checking and acceptance with refinements
+formal/Benitoite/Release/Refinement/Surface/ScopeAccept.lean	11	comment	01-12	Scope の必須の判定の受理と拒否の理由	Acceptance and rejection reasons of mandatory Scope checking
+formal/Benitoite/Release/Refinement/Surface/ScopeAccept.lean	382	comment	01-12	Scope の必須の判定の受理と拒否の理由	Acceptance and rejection reasons of mandatory Scope checking
+formal/Benitoite/Release/Refinement/Surface/ScopeConnection.lean	14	comment	01-12	Scope の局所解析の接続定理	Connection theorems for local Scope analysis
+formal/Benitoite/Release/Refinement/Surface/ScopeConnection.lean	14	comment	07-04	証明する性質	Properties proved
+formal/Benitoite/Release/Refinement/Surface/ScopeConnectionConfig.lean	10	comment	01-12	解放の枠と実行時エラーの継続：`with`	Release frames and runtime-error continuations: `with`
+formal/Benitoite/Release/Refinement/Surface/ScopeConnectionExamples.lean	17	comment	01-12	Scope の局所解析の接続定理	Connection theorems for local Scope analysis
+formal/Benitoite/Release/Refinement/Surface/ScopeEval.lean	10	comment	01-12	Scope の局所解析の状態と規則の表	Local Scope analysis state and rule tables
+formal/Benitoite/Release/Refinement/Surface/ScopeEval.lean	10	comment	01-12	Scope の局所解析の予算と忘却	Local Scope analysis budgets and forgetting
+formal/Benitoite/Release/Refinement/Surface/ScopeFactExamples.lean	12	comment	01-12	Scope の局所解析の接続定理	Connection theorems for local Scope analysis
+formal/Benitoite/Release/Refinement/Surface/ScopeFactExamples.lean	12	comment	01-12	Scope の局所解析の状態と規則の表	Local Scope analysis state and rule tables
+formal/Benitoite/Release/Refinement/Surface/ScopeLitBound.lean	6	comment	01-12	Scope の局所解析の状態と規則の表	Local Scope analysis state and rule tables
+formal/Benitoite/Release/Refinement/Surface/ScopeLower.lean	9	comment	01-12	Scope の局所解析の表層からの対応	Surface-to-local Scope analysis correspondence
+formal/Benitoite/Release/Refinement/Surface/ScopeNumbering.lean	6	comment	01-12	Scope の局所解析の表層からの対応	Surface-to-local Scope analysis correspondence
+formal/Benitoite/Release/Refinement/Surface/ScopeReach.lean	11	comment	01-12	Scope の局所解析の表層からの対応	Surface-to-local Scope analysis correspondence
+formal/Benitoite/Release/Refinement/Surface/ScopeReach.lean	11	comment	01-12	Scope の局所解析の接続定理	Connection theorems for local Scope analysis
+formal/Benitoite/Release/Refinement/Surface/ScopeRequestExamples.lean	8	comment	01-12	Scope の局所解析の接続定理	Connection theorems for local Scope analysis
+formal/Benitoite/Release/Refinement/Surface/ScopeRules.lean	7	comment	01-12	Scope の局所解析の状態と規則の表	Local Scope analysis state and rule tables
+formal/Benitoite/Release/Refinement/Surface/ScopeShift.lean	10	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Refinement/Surface/ScopeSound.lean	9	comment	01-12	Scope の局所解析の状態と規則の表	Local Scope analysis state and rule tables
+formal/Benitoite/Release/Refinement/Surface/ScopeSound.lean	9	comment	07-04	証明する性質	Properties proved
+formal/Benitoite/Release/Refinement/Surface/ScopeState.lean	10	comment	01-12	Scope の局所解析の状態と規則の表	Local Scope analysis state and rule tables
+formal/Benitoite/Release/Refinement/Surface/ScopeState.lean	10	comment	01-12	Scope の局所解析の予算と忘却	Local Scope analysis budgets and forgetting
+formal/Benitoite/Release/Refinement/Surface/Scoped.lean	8	comment	01-12	型の情報を付けた表層の構文と型付け	Elaborated surface syntax and surface typing
+formal/Benitoite/Release/Refinement/Surface/Scoped.lean	8	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Refinement/Surface/Scoped.lean	15	comment	01-12	型クラス	Type classes
+formal/Benitoite/Release/Refinement/Surface/ScopedProof.lean	8	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Refinement/Surface/SourceRename.lean	9	comment	01-12	型の情報を付けた表層の構文と型付け	Elaborated surface syntax and surface typing
+formal/Benitoite/Release/Refinement/Surface/SourceRename.lean	9	comment	01-12	区間解析の対象構文の評価関係	Evaluation relation for the interval analysis target fragment
+formal/Benitoite/Release/Refinement/Surface/SourceRename.lean	153	comment	07-04	篩を含む形式化の範囲	Scope of the formalization with refinements
+formal/Benitoite/Release/Refinement/Surface/Syntax.lean	7	comment	01-12	型の情報を付けた表層の構文と型付け	Elaborated surface syntax and surface typing
+formal/Benitoite/Release/Refinement/Surface/Syntax.lean	31	comment	02-06	コア IR	Core IR
+formal/Benitoite/Release/Refinement/Surface/Syntax.lean	43	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Refinement/Surface/Syntax.lean	90	comment	01-12	型クラス	Type classes
+formal/Benitoite/Release/Refinement/Surface/Syntax.lean	138	comment	01-12	トップレベルの定数	Top-level constants
+formal/Benitoite/Release/Refinement/Surface/Syntax.lean	142	comment	01-12	型クラス	Type classes
+formal/Benitoite/Release/Refinement/Surface/Syntax.lean	152	comment	01-12	型の情報を付けた表層の構文と型付け	Elaborated surface syntax and surface typing
+formal/Benitoite/Release/Refinement/Surface/Syntax.lean	221	comment	01-12	die のモデル	Model of `die`
+formal/Benitoite/Release/Refinement/Surface/Syntax.lean	221	comment	07-04	道具と置き場所	Tools and locations
+formal/Benitoite/Release/Refinement/Surface/Syntax.lean	237	comment	01-12	外部の型と関数	
+formal/Benitoite/Release/Refinement/Surface/Syntax.lean	313	comment	01-12	型の情報を付けた表層の構文と型付け	Elaborated surface syntax and surface typing
+formal/Benitoite/Release/Refinement/Surface/TesterTyping.lean	7	comment	01-12	構成子の判定の関数	
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	9	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	392	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/Refinement/Surface/Transport.lean	11	comment	01-12	型の情報を付けた表層の構文と型付け	Elaborated surface syntax and surface typing
+formal/Benitoite/Release/Refinement/Surface/Typing.lean	6	comment	01-12	型の情報を付けた表層の構文と型付け	Elaborated surface syntax and surface typing
+formal/Benitoite/Release/Refinement/Surface/ValueCallEntryExamples.lean	8	comment	01-12	呼び出し	Calls
+formal/Benitoite/Release/Refinement/SurfaceConfigMain.lean	7	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/Refinement/SurfaceConfigMain.lean	7	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Refinement/SurfaceConfigTargetExamples.lean	8	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/Refinement/SurfaceConfigTargetExamples.lean	8	comment	07-04	証明する性質	Properties proved
+formal/Benitoite/Release/Refinement/SurfaceLibrary.lean	6	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/Refinement/SurfaceMain.lean	7	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/Refinement/SurfaceMain.lean	7	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	13	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	13	comment	07-04	証明する性質	Properties proved
+formal/Benitoite/Release/Refinement/SurfaceTargetCoverExamples.lean	22	comment	07-04	証明する性質	Properties proved
+formal/Benitoite/Release/Refinement/SurfaceTargetObservedExamples.lean	14	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/Refinement/SurfaceTargetObservedExamples.lean	14	comment	07-04	証明する性質	Properties proved
+formal/Benitoite/Release/Refinement/SurfaceTargetReachExamples.lean	10	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/Refinement/SurfaceTargetReachExamples.lean	11	comment	07-04	証明する性質	Properties proved
+formal/Benitoite/Release/Refinement/SurfaceTargetStepExamples.lean	7	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/Refinement/SurfaceTargetStepExamples.lean	7	comment	07-04	証明する性質	Properties proved
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean	21	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/Refinement/SurfaceTargetWriteExamples.lean	22	comment	07-04	証明する性質	Properties proved
+formal/Benitoite/Release/Refinement/Syntax.lean	19	comment	01-12	篩を含むコア計算の形式化	Core calculus formalization with refinements
+formal/Benitoite/Release/Refinement/Syntax.lean	19	comment	07-04	篩を含む形式化の範囲	Scope of the formalization with refinements
+formal/Benitoite/Release/Refinement/Syntax.lean	166	comment	01-12	構文	Syntax
+formal/Benitoite/Release/Refinement/Syntax.lean	275	comment	01-06	エフェクトの宣言とハンドラの型付け（初回リリース版）	Typing effect declarations and handlers (first release)
+formal/Benitoite/Release/Refinement/Syntax.lean	486	comment	01-12	実行の規則	Execution rules
+formal/Benitoite/Release/Refinement/Syntax.lean	489	comment	01-12	実行の規則	Execution rules
+formal/Benitoite/Release/Refinement/Syntax.lean	497	comment	01-06	等値の型	Equality types
+formal/Benitoite/Release/Refinement/Syntax.lean	497	comment	01-06	鍵の型（初回リリース版）	Key types (first release)
+formal/Benitoite/Release/Refinement/Syntax.lean	503	comment	07-04	形式化で仮定するもの	Assumptions of the formalization
+formal/Benitoite/Release/Refinement/Syntax.lean	561	comment	01-12	篩を含むコア計算の形式化	Core calculus formalization with refinements
+formal/Benitoite/Release/Refinement/Syntax.lean	561	comment	07-04	篩を含む形式化の範囲	Scope of the formalization with refinements
+formal/Benitoite/Release/Refinement/TypeArgumentRegularity.lean	8	comment	01-12	篩の正規形と制約の読み方	Refinement normal forms and constraint interpretation
+formal/Benitoite/Release/Refinement/TypeBounds.lean	5	comment	01-12	コア計算と脱糖	Core calculus and desugaring
+formal/Benitoite/Release/Refinement/TypeRegularity.lean	4	comment	01-12	コア計算と脱糖	Core calculus and desugaring
+formal/Benitoite/Release/Refinement/TypeRows.lean	6	comment	01-12	コア計算と脱糖	Core calculus and desugaring
+formal/Benitoite/Release/Refinement/TypeShiftFacts.lean	4	comment	01-12	コア計算と脱糖	Core calculus and desugaring
+formal/Benitoite/Release/Refinement/TypeSubstAux.lean	4	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Refinement/TypeSubstBindings.lean	4	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	6	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Refinement/TypeSubstCodeNormal.lean	4	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Refinement/TypeSubstGateExamples.lean	3	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Refinement/TypeSubstLocalSignature.lean	6	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Refinement/TypeSubstRowObstruction.lean	4	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Refinement/TypeValueExchange.lean	4	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Refinement/TypeVariables.lean	6	comment	01-12	コア計算と脱糖	Core calculus and desugaring
+formal/Benitoite/Release/Refinement/TypedCoverage.lean	4	comment	01-12	篩を読む網羅性と値の意味	Exhaustiveness reading refinements and value meaning
+formal/Benitoite/Release/Refinement/TypedMeaning.lean	6	comment	01-12	篩を読む網羅性と値の意味	Exhaustiveness reading refinements and value meaning
+formal/Benitoite/Release/Refinement/TypedMeaningExamples.lean	3	comment	01-12	篩を読む網羅性と値の意味	Exhaustiveness reading refinements and value meaning
+formal/Benitoite/Release/Refinement/ValueRenamingFixed.lean	10	comment	01-12	部分適用	
+formal/Benitoite/Release/Semantics.lean	12	comment	01-12	型クラス	Type classes
+formal/Benitoite/Release/Semantics.lean	15	comment	01-12	実行の規則	Execution rules
+formal/Benitoite/Release/Semantics.lean	18	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/Semantics.lean	63	comment	01-12	実行の規則	Execution rules
+formal/Benitoite/Release/Semantics.lean	150	comment	01-12	型クラス	Type classes
+formal/Benitoite/Release/Semantics.lean	190	comment	01-12	プロセスの終了	Process exit
+formal/Benitoite/Release/Semantics.lean	308	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/Semantics.lean	359	comment	01-12	実行の規則	Execution rules
+formal/Benitoite/Release/Semantics.lean	545	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/Semantics.lean	561	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/Semantics.lean	562	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/Semantics.lean	569	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/Semantics.lean	575	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/Semantics.lean	586	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/Semantics.lean	593	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/Semantics.lean	611	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/Semantics.lean	618	comment	01-12	エフェクトの名前と開始状態	Effect names and initial state
+formal/Benitoite/Release/Semantics.lean	677	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/ShapeOk.lean	7	comment	07-04	篩を含む形式化の信頼条件	Trust conditions of the formalization with refinements
+formal/Benitoite/Release/ShapeOk.lean	9	comment	07-04	形式化で仮定するもの	Assumptions of the formalization
+formal/Benitoite/Release/ShapeOk.lean	62	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/SubstEnv.lean	9	comment	01-12	コア計算と脱糖	Core calculus and desugaring
+formal/Benitoite/Release/Syntax.lean	7	comment	01-12	コア計算と脱糖	Core calculus and desugaring
+formal/Benitoite/Release/Syntax.lean	9	comment	01-12	型パラメータの組み込みの制約	Built-in constraints on type parameters
+formal/Benitoite/Release/Syntax.lean	10	comment	07-04	進め方	Approach
+formal/Benitoite/Release/Syntax.lean	13	comment	01-12	コア計算と脱糖	Core calculus and desugaring
+formal/Benitoite/Release/Syntax.lean	15	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Syntax.lean	19	comment	01-06	エフェクトの宣言とハンドラの型付け（初回リリース版）	Typing effect declarations and handlers (first release)
+formal/Benitoite/Release/Syntax.lean	31	comment	01-12	構築器の分類と環境の対応	Builder classification and environment correspondence
+formal/Benitoite/Release/Syntax.lean	108	comment	01-06	組み込みの制約（初回リリース版）	Built-in constraints (first release)
+formal/Benitoite/Release/Syntax.lean	108	comment	01-12	型パラメータの組み込みの制約	Built-in constraints on type parameters
+formal/Benitoite/Release/Syntax.lean	127	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/Syntax.lean	197	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/Syntax.lean	231	comment	01-12	構文	Syntax
+formal/Benitoite/Release/Syntax.lean	237	comment	01-12	構文	Syntax
+formal/Benitoite/Release/Syntax.lean	309	comment	01-12	型パラメータの組み込みの制約	Built-in constraints on type parameters
+formal/Benitoite/Release/Syntax.lean	327	comment	01-06	エフェクトの宣言とハンドラの型付け（初回リリース版）	Typing effect declarations and handlers (first release)
+formal/Benitoite/Release/TargetTable.lean	18	comment	07-04	形式化で仮定するもの	Assumptions of the formalization
+formal/Benitoite/Release/TypeBounds.lean	9	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/TypeComposition.lean	7	comment	01-12	コア計算と脱糖	Core calculus and desugaring
+formal/Benitoite/Release/TypeComposition.lean	140	comment	01-12	操作の対象の範囲の領域と被覆	Domain and covering of operation target ranges
+formal/Benitoite/Release/TypeCongruence.lean	8	comment	01-12	コア計算と脱糖	Core calculus and desugaring
+formal/Benitoite/Release/TypeRegularity.lean	7	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/TypeRows.lean	7	comment	01-12	コア計算と脱糖	Core calculus and desugaring
+formal/Benitoite/Release/TypeScopedSubst.lean	9	comment	01-12	コア計算と脱糖	Core calculus and desugaring
+formal/Benitoite/Release/TypeShift.lean	7	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/TypeSubst.lean	7	comment	01-12	コア計算と脱糖	Core calculus and desugaring
+formal/Benitoite/Release/TypeSubstLemmas.lean	7	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/TypeSupport.lean	7	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Release/TypeVariables.lean	8	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/TypeVariables.lean	18	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Types.lean	7	comment	01-12	コア計算と脱糖	Core calculus and desugaring
+formal/Benitoite/Release/Types.lean	30	comment	01-12	型クラス	Type classes
+formal/Benitoite/Release/Typing.lean	14	comment	01-12	型パラメータの組み込みの制約	Built-in constraints on type parameters
+formal/Benitoite/Release/Typing.lean	18	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/Typing.lean	23	comment	01-06	エフェクトの宣言とハンドラの型付け（初回リリース版）	Typing effect declarations and handlers (first release)
+formal/Benitoite/Release/Typing.lean	42	comment	01-12	ストア：可変のセルと明示遅延	Store: mutable cells and explicit laziness
+formal/Benitoite/Release/Typing.lean	43	comment	01-12	プロセスの終了	Process exit
+formal/Benitoite/Release/Typing.lean	60	comment	01-12	構文	Syntax
+formal/Benitoite/Release/Typing.lean	84	comment	01-12	実行の規則	Execution rules
+formal/Benitoite/Release/Typing.lean	87	comment	01-12	実行の規則	Execution rules
+formal/Benitoite/Release/Typing.lean	95	comment	01-06	等値の型	Equality types
+formal/Benitoite/Release/Typing.lean	95	comment	01-06	鍵の型（初回リリース版）	Key types (first release)
+formal/Benitoite/Release/Typing.lean	101	comment	07-04	形式化で仮定するもの	Assumptions of the formalization
+formal/Benitoite/Release/Typing.lean	123	comment	07-04	形式化で仮定するもの	Assumptions of the formalization
+formal/Benitoite/Release/Typing.lean	126	comment	07-04	形式化で仮定するもの	Assumptions of the formalization
+formal/Benitoite/Release/Typing.lean	164	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/Typing.lean	179	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/Typing.lean	186	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/Typing.lean	191	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/Typing.lean	198	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/Typing.lean	253	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/Typing.lean	268	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Typing.lean	331	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Typing.lean	525	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/Typing.lean	556	comment	01-12	確かめる性質	Properties to verify
+formal/Benitoite/Release/Typing.lean	579	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Typing.lean	586	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Release/Typing.lean	617	comment	01-12	エフェクトの名前と開始状態	Effect names and initial state
+formal/Benitoite/Release/Typing.lean	636	comment	01-12	ストア：可変のセルと明示遅延	Store: mutable cells and explicit laziness
+formal/Benitoite/Release/Typing.lean	636	comment	01-12	関数の境界と `escape`：途中の `return` と `try`	Function boundaries and `escape`: mid-body `return` and `try`
+formal/Benitoite/Release/Typing.lean	636	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/Typing.lean	659	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Release/WellFormed.lean	15	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Scope/Cover.lean	6	comment	01-12	操作の対象の範囲の領域と被覆	Domain and covering of operation target ranges
+formal/Benitoite/Scope/Domain.lean	7	comment	01-12	操作の対象の範囲の領域と被覆	Domain and covering of operation target ranges
+formal/Benitoite/Scope/Domain.lean	21	comment	01-12	操作の対象の範囲の領域と被覆	Domain and covering of operation target ranges
+formal/Benitoite/Scope/Domain.lean	260	comment	01-12	操作の対象の範囲の領域と被覆	Domain and covering of operation target ranges
+formal/Benitoite/Scope/Domain.lean	524	comment	01-12	操作の対象の範囲の領域と被覆	Domain and covering of operation target ranges
+formal/Benitoite/Scope/Domain.lean	612	comment	07-04	形式化で仮定するもの	Assumptions of the formalization
+formal/Benitoite/Scope/IPCover.lean	6	comment	01-12	操作の対象の範囲の領域と被覆	Domain and covering of operation target ranges
+formal/Benitoite/Scope/IPCover.lean	173	comment	01-12	操作の対象の範囲の領域と被覆	Domain and covering of operation target ranges
+formal/Benitoite/Scope/IPCover.lean	431	comment	01-12	操作の対象の範囲の領域と被覆	Domain and covering of operation target ranges
+formal/Benitoite/Scope/Inference.lean	8	comment	01-12	Scope の局所解析の状態と規則の表	Local Scope analysis state and rule tables
+formal/Benitoite/Scope/Inference.lean	22	comment	01-12	Scope の局所解析の予算と忘却	Local Scope analysis budgets and forgetting
+formal/Benitoite/Scope/Inference.lean	164	comment	01-12	Scope の局所解析の状態と規則の表	Local Scope analysis state and rule tables
+formal/Benitoite/Scope/InferenceExamples.lean	11	comment	01-12	Scope の局所解析の接続定理	Connection theorems for local Scope analysis
+formal/Benitoite/Scope/RangeCover.lean	7	comment	01-12	操作の対象の範囲の領域と被覆	Domain and covering of operation target ranges
+formal/Benitoite/Scope/RangeCover.lean	90	comment	01-12	操作の対象の範囲の領域と被覆	Domain and covering of operation target ranges
+formal/Benitoite/Scope/RangeCover.lean	231	comment	01-12	操作の対象の範囲の領域と被覆	Domain and covering of operation target ranges
+formal/Benitoite/Scope/RangeCover.lean	464	comment	01-12	操作の対象の範囲の領域と被覆	Domain and covering of operation target ranges
+formal/Benitoite/Scope/RangeCover.lean	533	comment	01-12	操作の対象の範囲の領域と被覆	Domain and covering of operation target ranges
+formal/Benitoite/Scope/RepresentationExamplesI.lean	306	comment	01-12	操作の対象の範囲の領域と被覆	Domain and covering of operation target ranges
+formal/Benitoite/Scope/Signature.lean	8	comment	01-12	構文	Syntax
+formal/Benitoite/Scope/Signature.lean	13	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Scope/Signature.lean	14	comment	07-04	形式化で仮定するもの	Assumptions of the formalization
+formal/Benitoite/Scope/Signature.lean	24	comment	07-04	形式化で仮定するもの	Assumptions of the formalization
+formal/Benitoite/Scope/Signature.lean	36	comment	01-12	構文	Syntax
+formal/Benitoite/Scope/Signature.lean	65	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Scope/Signature.lean	92	comment	07-04	形式化で仮定するもの	Assumptions of the formalization
+formal/Benitoite/Scope/SignatureExamples.lean	414	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Scope/SwitchExamples.lean	194	comment	01-12	ハンドラ	Handlers
+formal/Benitoite/Scope/SwitchExamples.lean	340	comment	01-12	型付け規則	Typing rules
+formal/Benitoite/Scope/TopCompat.lean	12	comment	01-12	操作の対象の範囲の領域と被覆	Domain and covering of operation target ranges
+formal/Benitoite/Shared/Integer.lean	11	comment	01-12	構文	Syntax
+formal/Benitoite/Shared/Interval.lean	7	comment	01-12	整数の閉区間の領域	Domain of closed integer intervals
+formal/Benitoite/Surface/BuilderSyntax.lean	7	comment	01-12	構築器の分類と環境の対応	Builder classification and environment correspondence
+formal/Benitoite/Surface/FormatSpec.lean	4	comment	01-12	文字列補間	String interpolation
+formal/Benitoite/Surface/Syntax.lean	7	comment	01-12	型の情報を付けた表層の構文と型付け	Elaborated surface syntax and surface typing
+formal/Benitoite/Surface/Syntax.lean	33	comment	02-06	コア IR	Core IR
+formal/Benitoite/Surface/Syntax.lean	42	comment	01-12	型の情報を付けた表層の構文と型付け	Elaborated surface syntax and surface typing
+formal/Benitoite/Surface/Syntax.lean	61	comment	07-04	01-12 との対応	Correspondence with 01-12
+formal/Benitoite/Surface/Syntax.lean	146	comment	01-12	レコード	Records
+formal/Benitoite/Surface/Syntax.lean	202	comment	01-12	型クラス	Type classes
+formal/Benitoite/Surface/Syntax.lean	213	comment	01-12	型クラス	Type classes
+formal/Benitoite/Surface/Syntax.lean	257	comment	01-06	演算子の型付け	Operator typing
+formal/Benitoite/Surface/Syntax.lean	279	comment	01-01	識別子	Identifiers
+formal/Benitoite/Surface/Syntax.lean	304	comment	01-12	トップレベルの定数	Top-level constants
+formal/Benitoite/Surface/Syntax.lean	308	comment	01-12	型クラス	Type classes
+formal/Benitoite/Surface/Syntax.lean	315	comment	01-12	型の情報を付けた表層の構文と型付け	Elaborated surface syntax and surface typing
+formal/Benitoite/Surface/Syntax.lean	384	comment	01-12	die のモデル	Model of `die`
+formal/Benitoite/Surface/Syntax.lean	384	comment	07-04	道具と置き場所	Tools and locations
+formal/Benitoite/Surface/Syntax.lean	483	comment	01-06	必ず抜ける文	Terminating statements
+formal/Benitoite/Surface/Syntax.lean	520	comment	01-12	型クラス	Type classes
+formal/Benitoite/Surface/Syntax.lean	539	comment	01-12	型の情報を付けた表層の構文と型付け	Elaborated surface syntax and surface typing
+formal/Benitoite/Surface/Syntax.lean	584	comment	01-12	型の情報を付けた表層の構文と型付け	Elaborated surface syntax and surface typing
+formal/BuiltinCheck/Main.lean	4	comment	07-04	道具と置き場所	Tools and locations
+formal/CoverageDiff/Main.lean	6	comment	01-12	篩を読む網羅性と値の意味	Exhaustiveness reading refinements and value meaning
+formal/CoverageDiff/Main.lean	7	comment	07-04	道具と置き場所	Tools and locations
+formal/CoverageProgramDiff/Main.lean	7	comment	01-12	篩を読む網羅性と値の意味	Exhaustiveness reading refinements and value meaning
+formal/CoverageProgramDiff/Main.lean	8	comment	07-04	道具と置き場所	Tools and locations
+formal/DesugarDiff/Main.lean	422	comment	01-12	篩を含む状態の型付け	State typing with refinements
+formal/DesugarDiff/Main.lean	423	comment	02-06	コア IR	Core IR
+formal/IntervalDiff/Main.lean	7	comment	07-04	区間解析の独立交換の読者	Standalone exchange reader for interval analysis
+formal/SurfaceCheck/Batch.lean	6	comment	07-04	道具と置き場所	Tools and locations
+formal/SurfaceCheck/Batch.lean	593	comment	07-04	証明する性質	Properties proved
+formal/SurfaceCheck/Main.lean	6	comment	07-04	証明する性質	Properties proved
+formal/SurfaceCheck/Main.lean	38	comment	07-04	交換の形式の版	Exchange format versions
+formal/SurfaceCheck/Validation.lean	4	comment	07-04	証明する性質	Properties proved
+formal/SurfaceCheck/Walk.lean	4	comment	01-12	型の情報を付けた表層の構文と型付け	Elaborated surface syntax and surface typing
+formal/tests/refinement_type_audit.lean	94	comment	01-12	At の成功値の局所解析と受理	Local analysis and acceptance of At success values

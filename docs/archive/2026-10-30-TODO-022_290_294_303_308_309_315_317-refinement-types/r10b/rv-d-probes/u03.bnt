@@ -1,0 +1,6 @@
+function f() -> Boolean
+  return Option.isSome(Option.None)
+end function
+function main() -> Unit
+  ()
+end function

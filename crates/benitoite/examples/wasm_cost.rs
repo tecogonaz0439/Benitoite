@@ -1,5 +1,5 @@
 //! 外部の呼び出し、燃料、大きさごとのコンパイルの費用を測る
-//! （設計書 07-02「測る項目」、02-09「外部の関数の実行」）。
+//! （設計書 07-02「Metrics」、02-09「Executing external functions」）。
 
 use std::error::Error;
 use std::hint::black_box;

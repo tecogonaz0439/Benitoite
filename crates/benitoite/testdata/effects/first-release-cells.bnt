@@ -1,4 +1,4 @@
-// spec: 01-07 可変のセル（初回リリース版）
+// spec: 01-07 Mutable cells (first release)
 function countNonEmpty(lines: List[String]) -> Integer uses State
   bind n <- Reference.new(0)
   List.forEach(xs: lines, f: lambda(value)

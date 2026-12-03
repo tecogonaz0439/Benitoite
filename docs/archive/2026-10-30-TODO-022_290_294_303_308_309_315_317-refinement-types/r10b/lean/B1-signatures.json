@@ -1,0 +1,624 @@
+{
+  "base": "e3bf81110aedd8634f6fea71429ee57a35012865",
+  "target": "WORKTREE",
+  "mainTheorems": 10,
+  "protectedFiles": {
+    "formal/Benitoite/Release/Assumptions.lean": "e2eed4915abba8ed2ed3a2e35e2b1596b2a64234cad84b68abd5ea77da6b7bed",
+    "formal/Benitoite/Release/Refinement/MainTheorems.lean": "8417f0bafe1a88f842c57c9aa51b14c523cec86b34f2054373fb6d9e1463b8de",
+    "formal/Benitoite/Release/Refinement/MainStatements.lean": "875777b82c4d3bd789b30408a7e53440c1127c4c3b1bb3514f8a638673351ba8",
+    "formal/Benitoite/Release/Refinement/ConstraintAssumptions.lean": "d898283e2cf57a076f56733fdf9124ca1a03f0f82e084bbab621dcbf9b892573",
+    "formal/Benitoite/Release/Refinement/SubstitutionContracts.lean": "1a28fdc9e9255561feaec500cfc0c97332a8453cba60608b25b9eb7c04330212",
+    "formal/Benitoite/Release/Refinement/StandardModelApplication.lean": "3f2eea5b5fe29024b46fe86b66f357f365334805246a31d52f381ba26ed702c1",
+    "formal/Benitoite/Release/Refinement/Surface/Theorems.lean": "cc4b526aeb3a74f6c73641a5acccf46127bed2e7c4058a9ff9e1bb3bb706fa8f",
+    "formal/Benitoite/Release/Refinement/Surface/CheckProgramSound.lean": "cc3a01c381cbc1f2beaebaed199e8c6e53b32c87f4d102c37ffa81b5d62a556b",
+    "formal/Benitoite/Release/Refinement/Surface/Rules.lean": "705586054f1fae36641c9164041d6d4d7c28034edcf5249f136fe5ac996d85bc",
+    "formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean": "69eb686d75cf4683c3242cf0d7a8056554cd195c28a43ed942826be8a922a85e",
+    "formal/Benitoite/Release/Refinement/Surface/Basic.lean": "f2f930381eedaa22266160620678c71f751aede519f10d1f01db224a4a19ad5f",
+    "formal/Benitoite/Release/Refinement/Surface/CheckInput.lean": "6cd816e03c78c175a2259405676858e37358eeaaab71943d18a5663f3a5fadb9",
+    "formal/Benitoite/Release/Refinement/Surface/CheckFormationBase.lean": "70d3c22c1f6520708e65f99bf6abc55e622a95da399bfb98be8e310d930cc0b3",
+    "formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean": "b3b367f2147584fd9e71cfae5d8d3f10cc3aceeb4d8a9fd9c61cfc8a12abe39c",
+    "formal/Benitoite/Release/Refinement/Surface/CheckTablesBase.lean": "d02099c98a0f2ef6899a32a22146e5a672e3d2ffe8ac77962aceee4c6dad3566",
+    "formal/Benitoite/Release/Refinement/Surface/Check.lean": "bda46b28b3d6a6fd28aa2d02ce6b94e7d2ba21b1022e2f5d35d562a4689e14e8",
+    "formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean": "acaa9980ee8922ca3c0cf0a8fc1566b12de3df303f63f9590428c8eac19afb80",
+    "formal/Benitoite/Release/Refinement/Surface/Desugar.lean": "ad2bba82431781c5cc68fa31a9eac4d431568d6952fc6591d4a5def346282ca2",
+    "formal/Benitoite/Release/Refinement/LinearSyntax.lean": "aa6baf97c4697d9e09a251307ed4bbd2be584644db31e480352224f9ab336c51",
+    "formal/Benitoite/Release/Refinement/BuiltinResponse.lean": "43afb5137c3cbb1fa29e588ee46cf16385ebd94839f1a32c173298b351163f21"
+  },
+  "unchangedStatements": 18208,
+  "privateStatements": 4284,
+  "changedStatements": [],
+  "addedStatements": [
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardArithmeticResponse.lean",
+      "name": "response_values",
+      "statement": "theorem response_values {P B Ψ ws} (k : IntKind) (api : API) (available : API.available k api) (values : HasTypeVsQ P B Ψ Qempty [] [] [] ws (if api = .negate then [embedTy k.type] else [embedTy k.type,embedTy k.type])) : ∃ left right : IntegerValue k, ws = (if api = .negate then [.const (embedConst (IntegerValue.toConst k left))] else [.const (embedConst (IntegerValue.toConst k left)),.const (embedConst (IntegerValue.toConst k right))]) ∧ ∃ out, integerDelta (API.name k api) [] [] [] ws = some out ∧ Outcome.Typed P B Ψ out (embedTy k.type) ∧ AdequateResult ws out ∧ (∀ i, out ≠ .exit i) ∧ out = integerOutcome (integerChecked k (api.number left.toInt right.toInt)) ∧ (out = .err \"IntegerOverflow\" ↔ api.number left.toInt right.toInt < k.min ∨ k.max < api.number left.toInt right.toInt) ∧ (∀ value, out = .val value → ∃ target : IntegerValue k, value = .const (embedConst (IntegerValue.toConst k target)) ∧ target.toInt = api.number left.toInt right.toInt)"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelOperatorRows.lean",
+      "name": "PureRow.operatorPrecision",
+      "statement": "theorem PureRow.operatorPrecision {P : Program} {B : Builtins} [RowLookup B] (row : Primitive) (entry : StandardOperatorPrecision.Entry) (hname : row.name = entry.name) (hsig : row.signatureWith B.sat = entry.signature) (hprovider : row.provider.delta = (StandardOperatorPrecision.table signatureBase).delta) (hrow : row.readsKeys = false := by decide) : PureRowOn P B row.name"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p393",
+      "statement": "private theorem lookup_p393 : primitive \"%Integer8.less.refined\" = some Primitive.p393"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p394",
+      "statement": "private theorem lookup_p394 : primitive \"%Integer8.lessOrEqual.refined\" = some Primitive.p394"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p395",
+      "statement": "private theorem lookup_p395 : primitive \"%Integer8.greater.refined\" = some Primitive.p395"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p396",
+      "statement": "private theorem lookup_p396 : primitive \"%Integer8.greaterOrEqual.refined\" = some Primitive.p396"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p397",
+      "statement": "private theorem lookup_p397 : primitive \"%Integer16.less.refined\" = some Primitive.p397"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p398",
+      "statement": "private theorem lookup_p398 : primitive \"%Integer16.lessOrEqual.refined\" = some Primitive.p398"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p399",
+      "statement": "private theorem lookup_p399 : primitive \"%Integer16.greater.refined\" = some Primitive.p399"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p400",
+      "statement": "private theorem lookup_p400 : primitive \"%Integer16.greaterOrEqual.refined\" = some Primitive.p400"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p401",
+      "statement": "private theorem lookup_p401 : primitive \"%Integer32.less.refined\" = some Primitive.p401"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p402",
+      "statement": "private theorem lookup_p402 : primitive \"%Integer32.lessOrEqual.refined\" = some Primitive.p402"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p403",
+      "statement": "private theorem lookup_p403 : primitive \"%Integer32.greater.refined\" = some Primitive.p403"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p404",
+      "statement": "private theorem lookup_p404 : primitive \"%Integer32.greaterOrEqual.refined\" = some Primitive.p404"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p405",
+      "statement": "private theorem lookup_p405 : primitive \"%Integer.less.refined\" = some Primitive.p405"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p406",
+      "statement": "private theorem lookup_p406 : primitive \"%Integer.lessOrEqual.refined\" = some Primitive.p406"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p407",
+      "statement": "private theorem lookup_p407 : primitive \"%Integer.greater.refined\" = some Primitive.p407"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p408",
+      "statement": "private theorem lookup_p408 : primitive \"%Integer.greaterOrEqual.refined\" = some Primitive.p408"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p409",
+      "statement": "private theorem lookup_p409 : primitive \"%UnsignedInteger16.less.refined\" = some Primitive.p409"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p410",
+      "statement": "private theorem lookup_p410 : primitive \"%UnsignedInteger16.lessOrEqual.refined\" = some Primitive.p410"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p411",
+      "statement": "private theorem lookup_p411 : primitive \"%UnsignedInteger16.greater.refined\" = some Primitive.p411"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p412",
+      "statement": "private theorem lookup_p412 : primitive \"%UnsignedInteger16.greaterOrEqual.refined\" = some Primitive.p412"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p413",
+      "statement": "private theorem lookup_p413 : primitive \"%UnsignedInteger32.less.refined\" = some Primitive.p413"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p414",
+      "statement": "private theorem lookup_p414 : primitive \"%UnsignedInteger32.lessOrEqual.refined\" = some Primitive.p414"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p415",
+      "statement": "private theorem lookup_p415 : primitive \"%UnsignedInteger32.greater.refined\" = some Primitive.p415"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p416",
+      "statement": "private theorem lookup_p416 : primitive \"%UnsignedInteger32.greaterOrEqual.refined\" = some Primitive.p416"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p417",
+      "statement": "private theorem lookup_p417 : primitive \"%UnsignedInteger64.less.refined\" = some Primitive.p417"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p418",
+      "statement": "private theorem lookup_p418 : primitive \"%UnsignedInteger64.lessOrEqual.refined\" = some Primitive.p418"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p419",
+      "statement": "private theorem lookup_p419 : primitive \"%UnsignedInteger64.greater.refined\" = some Primitive.p419"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p420",
+      "statement": "private theorem lookup_p420 : primitive \"%UnsignedInteger64.greaterOrEqual.refined\" = some Primitive.p420"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p421",
+      "statement": "private theorem lookup_p421 : primitive \"%Byte.less.refined\" = some Primitive.p421"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p422",
+      "statement": "private theorem lookup_p422 : primitive \"%Byte.lessOrEqual.refined\" = some Primitive.p422"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p423",
+      "statement": "private theorem lookup_p423 : primitive \"%Byte.greater.refined\" = some Primitive.p423"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p424",
+      "statement": "private theorem lookup_p424 : primitive \"%Byte.greaterOrEqual.refined\" = some Primitive.p424"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p425",
+      "statement": "private theorem lookup_p425 : primitive \"%Character.less.refined\" = some Primitive.p425"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p426",
+      "statement": "private theorem lookup_p426 : primitive \"%Character.lessOrEqual.refined\" = some Primitive.p426"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p427",
+      "statement": "private theorem lookup_p427 : primitive \"%Character.greater.refined\" = some Primitive.p427"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p428",
+      "statement": "private theorem lookup_p428 : primitive \"%Character.greaterOrEqual.refined\" = some Primitive.p428"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p429",
+      "statement": "private theorem lookup_p429 : primitive \"%Float32.less.refined\" = some Primitive.p429"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p430",
+      "statement": "private theorem lookup_p430 : primitive \"%Float32.lessOrEqual.refined\" = some Primitive.p430"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p431",
+      "statement": "private theorem lookup_p431 : primitive \"%Float32.greater.refined\" = some Primitive.p431"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p432",
+      "statement": "private theorem lookup_p432 : primitive \"%Float32.greaterOrEqual.refined\" = some Primitive.p432"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p433",
+      "statement": "private theorem lookup_p433 : primitive \"%Float.less.refined\" = some Primitive.p433"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p434",
+      "statement": "private theorem lookup_p434 : primitive \"%Float.lessOrEqual.refined\" = some Primitive.p434"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p435",
+      "statement": "private theorem lookup_p435 : primitive \"%Float.greater.refined\" = some Primitive.p435"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p436",
+      "statement": "private theorem lookup_p436 : primitive \"%Float.greaterOrEqual.refined\" = some Primitive.p436"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p437",
+      "statement": "private theorem lookup_p437 : primitive \"%Decimal.less.refined\" = some Primitive.p437"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p438",
+      "statement": "private theorem lookup_p438 : primitive \"%Decimal.lessOrEqual.refined\" = some Primitive.p438"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p439",
+      "statement": "private theorem lookup_p439 : primitive \"%Decimal.greater.refined\" = some Primitive.p439"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p440",
+      "statement": "private theorem lookup_p440 : primitive \"%Decimal.greaterOrEqual.refined\" = some Primitive.p440"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p441",
+      "statement": "private theorem lookup_p441 : primitive \"%Integer8.add.refined\" = some Primitive.p441"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p442",
+      "statement": "private theorem lookup_p442 : primitive \"%Integer8.subtract.refined\" = some Primitive.p442"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p443",
+      "statement": "private theorem lookup_p443 : primitive \"%Integer16.add.refined\" = some Primitive.p443"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p444",
+      "statement": "private theorem lookup_p444 : primitive \"%Integer16.subtract.refined\" = some Primitive.p444"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p445",
+      "statement": "private theorem lookup_p445 : primitive \"%Integer32.add.refined\" = some Primitive.p445"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p446",
+      "statement": "private theorem lookup_p446 : primitive \"%Integer32.subtract.refined\" = some Primitive.p446"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p447",
+      "statement": "private theorem lookup_p447 : primitive \"%Integer.add.refined\" = some Primitive.p447"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p448",
+      "statement": "private theorem lookup_p448 : primitive \"%Integer.subtract.refined\" = some Primitive.p448"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p449",
+      "statement": "private theorem lookup_p449 : primitive \"%UnsignedInteger16.add.refined\" = some Primitive.p449"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p450",
+      "statement": "private theorem lookup_p450 : primitive \"%UnsignedInteger16.subtract.refined\" = some Primitive.p450"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p451",
+      "statement": "private theorem lookup_p451 : primitive \"%UnsignedInteger32.add.refined\" = some Primitive.p451"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p452",
+      "statement": "private theorem lookup_p452 : primitive \"%UnsignedInteger32.subtract.refined\" = some Primitive.p452"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p453",
+      "statement": "private theorem lookup_p453 : primitive \"%UnsignedInteger64.add.refined\" = some Primitive.p453"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p454",
+      "statement": "private theorem lookup_p454 : primitive \"%UnsignedInteger64.subtract.refined\" = some Primitive.p454"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p455",
+      "statement": "private theorem lookup_p455 : primitive \"%Integer8.negate.refined\" = some Primitive.p455"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p456",
+      "statement": "private theorem lookup_p456 : primitive \"%Integer16.negate.refined\" = some Primitive.p456"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p457",
+      "statement": "private theorem lookup_p457 : primitive \"%Integer32.negate.refined\" = some Primitive.p457"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p458",
+      "statement": "private theorem lookup_p458 : primitive \"%Integer.negate.refined\" = some Primitive.p458"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPureInputs.lean",
+      "name": "precision_values",
+      "statement": "private theorem precision_values {P B} (entry : StandardOperatorPrecision.Entry) : ∃ ws a e, HasTypeTelArgsQ P B StoreTy.empty Qempty [] [] [] ws (instantiatedTel (Tel.instR [] entry.signature.tel) [] []) a e ∧ (∀ v ∈ ws, v.Ground) ∧ a.WF 0 0 0 ∧ a.Canonical ∧ Eff.WF 0 0 0 e ∧ e.Canonical"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPureInputs.lean",
+      "name": "PureRow.Satisfiable.operatorPrecision",
+      "statement": "theorem PureRow.Satisfiable.operatorPrecision {P : Program} (row : Primitive) (entry : StandardOperatorPrecision.Entry) (hsig : row.signature = entry.signature) : PureRow.Satisfiable P row.name"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOrderResponse.lean",
+      "name": "response_values",
+      "statement": "theorem response_values {P B Ψ ws} (kind : Kind) (op : Comparison) (ordered : Ordered op) (η : ObservationEnvModel) (values : HasTypeVsQ P B Ψ Qempty [] [] [] ws [.base kind.base,.base kind.base]) : ∃ out, kind.delta (name kind op) [] [] [] ws = some out ∧ Outcome.Typed P B Ψ out (.base .boolean) ∧ AdequateResult ws out ∧ (∀ i, out ≠ .exit i) ∧ Relation kind op η ws out"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean",
+      "name": "explicit_certificate_nonvalue_true",
+      "statement": "theorem explicit_certificate_nonvalue_true : (Expr.constE (.base .integer) (.literal one)).valueOf? = none ∧ (Check.checkExpr proofInput [] [] [] none .other [] (.constE (.refined (.base .integer) (.eq (.integer 1) (.integer 1))) (.constE (.base .integer) (.literal one)))).toBool = true ∧ (match Check.checkExpr {proofInput with logicCertificates := fun _ _ => some {certificate := .use 99,actions := []}} [] [] [] none .other [] (.constE (.refined (.base .integer) (.eq (.integer 1) (.integer 1))) (.constE (.base .integer) (.literal one))) with | .error error => error.kind = .rejected | .ok _ => False)"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/PredicateStandardSupport.lean",
+      "name": "support_operatorPrecision",
+      "statement": "theorem support_operatorPrecision (entry : StandardOperatorPrecision.Entry) : Supported entry.signature"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecision.lean",
+      "name": "Order.ordered",
+      "statement": "theorem Order.ordered (op : Order) : StandardOrderResponse.Ordered op.comparison"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecision.lean",
+      "name": "entries_count",
+      "statement": "theorem entries_count : entries.length = 66"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecision.lean",
+      "name": "entries_unique",
+      "statement": "theorem entries_unique : (entries.map Entry.name).Pairwise (· ≠ ·)"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecision.lean",
+      "name": "dispatch_name",
+      "statement": "theorem dispatch_name (entry : Entry) : dispatch entry.name = some entry"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionModel.lean",
+      "name": "row_name",
+      "statement": "theorem row_name (entry : Entry) : entry.row.name = entry.name"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionModel.lean",
+      "name": "row_signature",
+      "statement": "theorem row_signature (entry : Entry) : entry.row.signature = entry.signature"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionModel.lean",
+      "name": "row_signatureWith",
+      "statement": "theorem row_signatureWith (entry : Entry) (sat) : entry.row.signatureWith sat = entry.signature"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionModel.lean",
+      "name": "row_provider",
+      "statement": "theorem row_provider (entry : Entry) : entry.row.provider = table StandardModel.signatureBase"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionModel.lean",
+      "name": "row_readsKeys",
+      "statement": "theorem row_readsKeys (entry : Entry) : entry.row.readsKeys = false"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionModel.lean",
+      "name": "model_lookup",
+      "statement": "theorem model_lookup (P : Program) (entry : Entry) : (StandardModel.builtins P).sig entry.name = some entry.signature"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionModel.lean",
+      "name": "model_delta",
+      "statement": "theorem model_delta (P : Program) (entry : Entry) : (StandardModel.builtins P).delta entry.name = entry.delta entry.name"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionModel.lean",
+      "name": "complete_lookup",
+      "statement": "theorem complete_lookup {L : StandardModel.NameLists} (hL : L.WF) {P : Program} (T : StandardModel.DataTable P) (A : StandardModel.AssumedTable) (entry : Entry) : (StandardModel.complete L T A).sig entry.name = some entry.signature"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionModel.lean",
+      "name": "complete_delta",
+      "statement": "theorem complete_delta {L : StandardModel.NameLists} (hL : L.WF) {P : Program} (T : StandardModel.DataTable P) (A : StandardModel.AssumedTable) (entry : Entry) : (StandardModel.complete L T A).delta entry.name = entry.delta entry.name"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionModel.lean",
+      "name": "complete_core",
+      "statement": "theorem complete_core (externals : List (ExternalKey × ExternalDecl)) : Builtins.CoreAssumptions (StandardModel.program externals) (StandardModel.complete StandardModel.nameLists (StandardModel.dataTable externals) StandardModel.ApplicationExamples.noAssumptions)"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionRanges.lean",
+      "name": "Entry.delta_rangesClosed",
+      "statement": "theorem Entry.delta_rangesClosed (entry : Entry) : DeltaRangesClosed entry.delta"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionRanges.lean",
+      "name": "table_delta_rangesClosed",
+      "statement": "theorem table_delta_rangesClosed (base : Builtins) : DeltaRangesClosed (table base).delta"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "instantiated",
+      "statement": "theorem instantiated (entry : Entry) : instantiatedTel (Tel.instR [] entry.signature.tel) [] [] = if entry.unary then .param \"value\" (.base entry.input) (.done (entry.result (.var 1) (.var 1)) Eff.empty) else .param \"left\" (.base entry.input) (.param \"right\" (.base entry.input) (.done (entry.result (.var 2) (.var 1)) Eff.empty))"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "result_bind",
+      "statement": "theorem result_bind (entry : Entry) (θ : SubstEnv) (left right : Term) : (entry.result left right).bind θ = entry.result (termBind (upValues θ.values) left) (termBind (upValues θ.values) right)"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "termBind_closed_eq",
+      "statement": "@[simp] theorem termBind_closed_eq {t : Term} (h : t.Closed) (ν : ObservationEnv) : termBind ν t = t"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "base_bind",
+      "statement": "@[simp] theorem base_bind (b : BaseTy) (θ : SubstEnv) : (Ty.base b).bind θ = .base b"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "empty_bind",
+      "statement": "@[simp] theorem empty_bind (θ : SubstEnv) : Eff.bind θ Eff.empty = Eff.empty"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "input_hasSort",
+      "statement": "theorem input_hasSort (entry : Entry) : (Ty.base entry.input).carrier.HasSort (inputSort entry)"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "arguments",
+      "statement": "theorem arguments {P B Ψ ts es rs ws a e} (entry : Entry) (args : BuiltinArgs P B Ψ entry.name entry.signature ts es rs ws a e) : ts = [] ∧ es = [] ∧ rs = [] ∧ e = Eff.empty ∧ ∃ left right : Val, ∃ lt rt : Term, ws = (if entry.unary then [left] else [left,right]) ∧ HasTypeVQ P B Ψ Qempty [] [] [] left (.base entry.input) ∧ HasTypeVQ P B Ψ Qempty [] [] [] right (.base entry.input) ∧ left.toTerm? = some lt ∧ right.toTerm? = some rt ∧ lt.Closed ∧ rt.Closed ∧ lt.HasSort [] (inputSort entry) ∧ rt.HasSort [] (inputSort entry) ∧ a = entry.result lt rt"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "comparison_fact",
+      "statement": "theorem comparison_fact (k : StandardOrderResponse.Kind) (op : Order) (left right : Term) (value : Bool) (hl : left.HasSort [] (inputSort (.order k op))) (hr : right.HasSort [] (inputSort (.order k op))) (hwl : left.Closed) (hwr : right.Closed) (rl : termReady (fun _ => none) (inputSort (.order k op)) left = true) (rr : termReady (fun _ => none) (inputSort (.order k op)) right = true) (fact : (StandardOrderResponse.predicate k op.comparison left right).interpret (fun _ => none) = value) : Entails [] (((Entry.order k op).predicate left right).open (.boolean value))"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "order_response",
+      "statement": "theorem order_response {P B Ψ ts es rs ws a e} (k : StandardOrderResponse.Kind) (op : Order) (args : BuiltinArgs P B Ψ (.order k op : Entry).name (.order k op : Entry).signature ts es rs ws a e) : ∃ out, (.order k op : Entry).delta (.order k op : Entry).name ts es rs ws = some out ∧ Outcome.Typed P B Ψ out a ∧ AdequateResult ws out ∧ (∀ i, out ≠ .exit i)"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "integer_fact",
+      "statement": "theorem integer_fact (api : StandardArithmeticResponse.API) (left right target : Int) (math : target = api.number left right) : Entails [] ((arithmeticPredicate api (.integer left) (.integer right)).open (.integer target))"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "base_integerBase",
+      "statement": "theorem base_integerBase (k : IntKind) : Ty.base (integerBase k) = embedTy k.type"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "integer_refined",
+      "statement": "theorem integer_refined {P B Ψ} (k : IntKind) (api : StandardArithmeticResponse.API) (left right : Int) (target : IntegerValue k) (ann : Ty.Annotation P [] [] (.refined (embedTy k.type) (arithmeticPredicate api (.integer left) (.integer right)))) (math : target.toInt = api.number left right) : HasTypeVQ P B Ψ Qempty [] [] [] (.const (embedConst (IntegerValue.toConst k target))) (.refined (embedTy k.type) (arithmeticPredicate api (.integer left) (.integer right)))"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "integer_response",
+      "statement": "theorem integer_response {P B Ψ ts es rs ws a e} (entry : Entry) (k : IntKind) (api : StandardArithmeticResponse.API) (available : StandardArithmeticResponse.API.available k api) (hi : entry.input = integerBase k) (ho : entry.output = integerBase k) (hu : entry.unary = decide (api = .negate)) (hp : ∀ left right, entry.predicate left right = arithmeticPredicate api left right) (hd : ∀ ts es rs ws, entry.delta entry.name ts es rs ws = integerDelta (StandardArithmeticResponse.API.name k api) ts es rs ws) (args : BuiltinArgs P B Ψ entry.name entry.signature ts es rs ws a e) : ∃ out, entry.delta entry.name ts es rs ws = some out ∧ Outcome.Typed P B Ψ out a ∧ AdequateResult ws out ∧ (∀ i, out ≠ .exit i)"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "response",
+      "statement": "theorem response {P B Ψ ts es rs ws a e} (entry : Entry) (args : BuiltinArgs P B Ψ entry.name entry.signature ts es rs ws a e) : ∃ out, entry.delta entry.name ts es rs ws = some out ∧ Outcome.Typed P B Ψ out a ∧ AdequateResult ws out ∧ (∀ i, out ≠ .exit i)"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "table_response",
+      "statement": "theorem table_response {P base Ψ ts es rs ws a e} (entry : Entry) (args : BuiltinArgs P (table base) Ψ entry.name entry.signature ts es rs ws a e) : (table base).sig entry.name = some entry.signature ∧ ∃ out, (table base).delta entry.name ts es rs ws = some out ∧ Outcome.Typed P (table base) Ψ out a ∧ AdequateResult ws out ∧ (∀ i, out ≠ .exit i)"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "signature_scoped",
+      "statement": "theorem signature_scoped (P : Program) (entry : Entry) : PrimSig.Scoped P entry.signature"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "instantiated_nil",
+      "statement": "theorem instantiated_nil (t : Tel) : instantiatedTel t [] [] = Tel.norm t"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "signature_instance",
+      "statement": "theorem signature_instance (P : Program) (entry : Entry) : SignatureInstance P [] [] (Tel.instR [] entry.signature.tel) [] [] []"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+      "name": "integer_lookup",
+      "statement": "private theorem integer_lookup : completed.sig \"%Integer.add.refined\" = some (Entry.add .integer64).signature"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+      "name": "float_lookup",
+      "statement": "private theorem float_lookup : completed.sig \"%Float32.greater.refined\" = some (Entry.order .float32 .gt).signature"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+      "name": "input_sound",
+      "statement": "theorem input_sound : input.Sound"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+      "name": "inferred_types",
+      "statement": "theorem inferred_types : inferredAs (add one two) intResult = true ∧ inferredAs nanCompare floatResult = true ∧ (Check.checkExpr input [] [] [] none .other [] (add (.literal (.boolean true)) two)).toBool = false"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+      "name": "open_calls",
+      "statement": "theorem open_calls : opened (add one two) intResult = true ∧ opened nanCompare floatResult = true ∧ opened (add (.literal (.boolean true)) two) intResult = false"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+      "name": "programs",
+      "statement": "theorem programs : accepted (add one two) intResult = true ∧ accepted nanCompare floatResult = true ∧ accepted (add (.literal (.boolean true)) two) intResult = false"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+      "name": "replies",
+      "statement": "theorem replies : completed.delta (Entry.add .integer8).name [] [] [] [.const (.integer8 127),.const (.integer8 1)] = some (.err \"IntegerOverflow\") ∧ completed.delta (Entry.order .float32 .gt).name [] [] [] [.const (.float32 2143289344),.const (.float32 0)] = some (.val (.const (.boolean false))) ∧ completed.delta (Entry.add .integer64).name [] [] [] [.const (.integer ⟨1,by decide⟩),.const (.integer ⟨2,by decide⟩)] = some (.val (.const (.integer ⟨3,by decide⟩)))"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+      "name": "nan_boundary",
+      "statement": "theorem nan_boundary : (Pred.not (.compare .float32 .gt (.float32 2143289344) (.float32 0))).interpret (fun _ => none) = true ∧ (Pred.compare .float32 .le (.float32 2143289344) (.float32 0)).interpret (fun _ => none) = false"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionSupport.lean",
+      "name": "signature",
+      "statement": "theorem signature (atoms : List Atom) (entry : StandardOperatorPrecision.Entry) : CheckArguments.SignatureSupport atoms entry.signature.params entry.signature.ret entry.signature.eff entry.signature.tel"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOperatorPrecision.lean",
+      "name": "precision_inputs_equal",
+      "statement": "theorem precision_inputs_equal {P B Ψ source rows ts es rs xs ys a e} (entry : StandardOperatorPrecision.Entry) (typed : BuiltinArgs P B Ψ entry.name entry.signature ts es rs ys a e) (related : Values source rows xs ys) : xs = ys"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOperatorPrecision.lean",
+      "name": "precision_reply_noMint",
+      "statement": "theorem precision_reply_noMint {P B Ψ keys ts es rs values out a e} (entry : StandardOperatorPrecision.Entry) (typed : BuiltinArgs P B Ψ entry.name entry.signature ts es rs values a e) (reply : Outcome.Typed P B Ψ out a) : OutcomeAvoid keys out"
+    }
+  ],
+  "holes": [],
+  "newAxioms": []
+}

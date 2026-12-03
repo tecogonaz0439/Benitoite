@@ -1,0 +1,16 @@
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function lt(a: Integer, b: Integer{v | a < v}) -> Unit
+  ()
+end function
+function pick(a: Integer, b: Integer) -> Integer{v | v = b}
+  return b
+end function
+function mk(n: Integer, d: List[Integer{v | n < v}]) -> List[Integer{v | n < v}]
+  return d
+end function
+function main() -> Unit
+  bind xs <- mk(n: 5, d: [])
+  ()
+end function

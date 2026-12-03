@@ -1,0 +1,4 @@
+command: ["rg", "-n", "\\b(sorry|admit)\\b", "formal", "--glob", "*.lean", "--glob", "!**/.lake/**"]
+exit: 1
+stdout:
+stderr:

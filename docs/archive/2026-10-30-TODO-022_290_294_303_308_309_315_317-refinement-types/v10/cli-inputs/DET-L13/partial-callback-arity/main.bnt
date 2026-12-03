@@ -1,0 +1,5 @@
+function main() -> Unit
+  bind g <- lambda(value: Integer, extra: Integer) return value + extra
+  bind mapper: function(xs: List[Integer]) -> List[Integer] <- List.map(xs: _, f: g)
+  ()
+end function

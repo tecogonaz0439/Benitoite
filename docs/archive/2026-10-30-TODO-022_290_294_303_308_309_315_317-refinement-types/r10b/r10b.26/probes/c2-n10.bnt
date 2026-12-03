@@ -1,0 +1,10 @@
+record Span
+  low: Integer
+  high: Integer{h | low <= h}
+end record
+function f(xs: List[Integer]) -> List[Span]
+  return List.map(xs: xs, f: lambda(value) return Span(low: value, high: value) end lambda)
+end function
+function main() -> Unit
+  ()
+end function

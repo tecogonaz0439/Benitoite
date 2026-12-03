@@ -1,0 +1,12 @@
+function f(x: Integer) -> Integer
+ bind y <- x + 1
+ bind z <- y + 1
+ bind w <- z * y
+ if w > y then
+  return w
+ end if
+ return z
+end function
+function main() -> Unit
+  ()
+end function

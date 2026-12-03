@@ -1,0 +1,7 @@
+function f(n: Integer{v | false}) -> Unit
+  bind 1 <- n
+  ()
+end function
+function main() -> Unit
+  ()
+end function

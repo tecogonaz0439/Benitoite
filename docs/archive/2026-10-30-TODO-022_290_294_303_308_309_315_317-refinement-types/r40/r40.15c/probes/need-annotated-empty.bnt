@@ -1,0 +1,7 @@
+function need[U](xs: List[Integer], acc: List[U]{a | List.length(a) = 1}) -> Unit
+ ()
+end function
+function main() -> Unit
+ bind ys: List[Integer] <- []
+ need(xs: [1], acc: ys)
+end function

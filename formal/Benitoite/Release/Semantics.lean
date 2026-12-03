@@ -4,18 +4,18 @@ import Benitoite.Release.BuilderExec
 /-!
 # 実行の規則（段階 B）
 
-設計書 01-12 の「実行の規則」を、「初回リリース版の拡張」のストア、`escape`、`with`、プロセスの終了、
+設計書 01-12 の「Execution rules」を、01-12「First-release extensions」のストア、`escape`、`with`、プロセスの終了、
 ハンドラの規則で広げたものを書き写す。構成子の名前は 01-12 の規則の名前に対応させる。
 
 01-12 との表現の違い:
 
-- E-Super は、値の等しさではなく、メソッドの呼び出しの辞書から `↑` を一段取り出す遷移として定める（01-12「型クラス」）。
+- E-Super は、値の等しさではなく、メソッドの呼び出しの辞書から `↑` を一段取り出す遷移として定める（01-12「Type classes」）。
 - ストアは、場所から中身への関数とする。有限であることは、ストアの型付け（`StoreOk`）の条件にする。
 - 組み込みの操作の E-Op は、規則 E-OpPrim として分けて書く。
-- IO の事象は、組み込みの関数の名前、引数、応答、観測からなり、型引数とエフェクト引数を含めない（01-12「実行の規則」）。
-  観測は、その応答で作用した対象の有限列であり、応答の関係が応答とともに与える（問 8 の O1）。観測は状態に入らない。
+- IO の事象は、組み込みの関数の名前、引数、応答、観測からなり、型引数とエフェクト引数を含めない（01-12「Execution rules」）。
+  観測は、その応答で作用した対象の有限列であり、応答の関係が応答とともに与える（`Builtins.ioResponse`）。観測は状態に入らない。
   応答の関係は、型引数とエフェクト引数も受け取る。範囲の列は受け取らない（範囲の列は δ にだけ渡す）。
-- `escape`、実行時エラーの状態、終了の状態が `drop κ` の枠を通るときの扱い（01-12「ハンドラ」の箇条）を、
+- `escape`、実行時エラーの状態、終了の状態が `drop κ` の枠を通るときの扱い（01-12「Handlers」の箇条）を、
   E-EscDrop・E-EscDropRel・E-ErrDrop・E-ErrDropRel・E-ExitDrop・E-ExitDropRel の規則として書く。
 -/
 
@@ -60,7 +60,7 @@ inductive State where
   | matchRun (v : Val) (arms : List Arm) (next : Nat) (k : Cont) (σ : Store)
 
 /-- 事象。IO の事象 `b(W̄) ↦ … @ obs` と、解放の事象 `release(V) ↦ ok | error(r)`。IO の事象の `obs` は、その応答で
-作用した対象の観測（有限列）である。順と重複は意味を持たない（設計書 01-12「実行の規則」）。 -/
+作用した対象の観測（有限列）である。順と重複は意味を持たない（設計書 01-12「Execution rules」）。 -/
 inductive Event where
   | io (b : PrimName) (ws : List Val) (o : Outcome) (obs : List Scope.Domain.Target)
   | release (v : Val) (r : Option ErrKind)
@@ -147,7 +147,7 @@ inductive Step (P : Program) (B : Builtins) : State → Option Event → State �
       ss.length = ms.tparams.length → es.length = ms.neffs →
       Step P B (.run (.meth (.dict i ts vs) m ss es ws) k σ) none
         (.run ((body.substTy (ss ++ ts) es).instantiate (vs ++ ws)) (markPush k) σ)
-  /-- E-Super。メソッドの呼び出しの辞書が上位の型クラスの辞書 `V↑S` のとき、`↑` を一段取り出す（01-12「型クラス」）。 -/
+  /-- E-Super。メソッドの呼び出しの辞書が上位の型クラスの辞書 `V↑S` のとき、`↑` を一段取り出す（01-12「Type classes」）。 -/
   | E_Super {v v' m ss es ws k σ} :
       v.superStep P = some v' →
       Step P B (.run (.meth v m ss es ws) k σ) none (.run (.meth v' m ss es ws) k σ)
@@ -187,7 +187,7 @@ inductive Step (P : Program) (B : Builtins) : State → Option Event → State �
       B.sig b = some s → s.kind = .io → NoHandler k (.prim b) →
       B.ioResponse b ts es ws (.val v) obs →
       Step P B (.run (.app (.prim b ts es rs) ws) k σ) (some (.io b ws (.val v) obs)) (.run (.ret v) k σ)
-  /-- E-IOErr。プロセスの終了の関数の、引数が定義域の外のときの応答も `error(r)` である（01-12「プロセスの終了」）。 -/
+  /-- E-IOErr。プロセスの終了の関数の、引数が定義域の外のときの応答も `error(r)` である（01-12「Process exit」）。 -/
   | E_IOErr {b ts es rs ws k σ s r obs} :
       B.sig b = some s → (s.kind = .io ∨ s.kind = .exit) → NoHandler k (.prim b) →
       B.ioResponse b ts es ws (.err r) obs →
@@ -305,7 +305,7 @@ inductive Step (P : Program) (B : Builtins) : State → Option Event → State �
       σ κ = some (.cont k') →
       Step P B (.run (.ret v) (.drop κ :: k) σ) none
         (.run (.ret v) (releases k' ++ k) (σ.set κ .used))
-  /-- `escape`、実行時エラーの状態、終了の状態が `drop κ` の枠を通るとき（01-12「ハンドラ」の箇条）。 -/
+  /-- `escape`、実行時エラーの状態、終了の状態が `drop κ` の枠を通るとき（01-12「Handlers」の箇条）。 -/
   | E_EscDrop {v κ k σ} :
       σ κ = some .used →
       Step P B (.run (.escape v) (.drop κ :: k) σ) none (.run (.escape v) k σ)
@@ -356,7 +356,7 @@ def releaseStep (rel : Val → Option ErrKind) (v : Val) (ok : State) (err : Err
   | some r => some (some (.release v (some r)), err r)
 
 /-- 一歩の遷移を計算する関数。IO の応答は `oracle`、解放の応答は `rel`、新しい場所は `fresh` から得る。
-位置による実行の遷移関係を `Step` に定義する（設計書 01-12「実行の規則」）。 -/
+位置による実行の遷移関係を `Step` に定義する（設計書 01-12「Execution rules」）。 -/
 def step (P : Program) (B : Builtins) (oracle : Oracle) (rel : Val → Option ErrKind)
     (fresh : Store → Nat) : State → Option (Option Event × State)
   | .run (.builderLet kind body) k σ =>
@@ -542,7 +542,7 @@ def run (P : Program) (B : Builtins) (oracle : Oracle) (rel : Val → Option Err
 
 /-! ## 継続とストアの型付け -/
 
-/-- `R; ε ⊢k K : A ⇒ B ! ε0`（01-12「確かめる性質」）。最後の添字 `Rend` は、継続の末尾（空の継続）での
+/-- `R; ε ⊢k K : A ⇒ B ! ε0`（01-12「Properties to verify」）。最後の添字 `Rend` は、継続の末尾（空の継続）での
 R である。ストアの継続の型付けで、末尾の `handle` の枠を κ を作った節の R で型付けすることを表すために使う。 -/
 inductive ContTy (P : Program) (B : Builtins) (Ψ : StoreTy) :
     Option Ty → Eff → Cont → Ty → Ty → Eff → Option Ty → Prop
@@ -558,21 +558,21 @@ inductive ContTy (P : Program) (B : Builtins) (Ψ : StoreTy) :
   | K_Release {R ε v o k a b ε0 Re} :
       HasTypeV P B Ψ [] [] v (.opaqueTop o) → B.isResource o = true → Eff.mem ε (.nameTop stateEff) →
       ContTy P B Ψ R ε k a b ε0 Re → ContTy P B Ψ R ε (.release v :: k) a b ε0 Re
-  /-- K-Handle。節は、枠の下の継続が許すエフェクト ε に被覆で含まれる（判断 5 の一原子の被覆 `Eff.Covers`。L40.6c）
-  エフェクト εc で検査する（01-12「確かめる性質」）。枠の穴の効果 εb は保護本体の効果であり、`εc ∪ handled(H)` に
-  構造上の包含で含まれる。節の添字は εb から選ぶ（L30.1。`ClauseSig`）。 -/
+  /-- K-Handle。節は、枠の下の継続が許すエフェクト ε に被覆で含まれる（一原子の被覆 `Eff.Covers`。設計書 01-12「Handlers」）
+  エフェクト εc で検査する（01-12「Properties to verify」）。枠の穴の効果 εb は保護本体の効果であり、`εc ∪ handled(H)` に
+  構造上の包含で含まれる。節の添字は εb から選ぶ（`ClauseSig`）。 -/
   | K_Handle {R ε εc εb h k t b ε0 Re} :
       ContTy P B Ψ R ε k t b ε0 Re → Eff.Covers ε εc → Eff.Sub εb (Eff.union εc (handled P B h)) →
       HasTypeClauses P B Ψ.hideBuilders [] [] R εb h t εc →
       Ty.WF 0 0 t →
       ContTy P B Ψ R εb (.handleF h :: k) t b ε0 Re
-  /-- Fail節の出力を、捕捉する本体の上限へ混ぜない。Rest と節の効果は、枠の下の継続の効果に被覆で含まれる（L40.6c）。 -/
+  /-- Fail節の出力を、捕捉する本体の上限へ混ぜない。Rest と節の効果は、枠の下の継続の効果に被覆で含まれる（設計書 01-12「Handlers」）。 -/
   | K_Handle_Fail {R ε ec Rest E h k t b ε0 Re} :
       ContTy P B Ψ R ε k t b ε0 Re → Eff.Covers ε Rest → NoFail Qempty Rest →
       HasFailureClause P B Ψ.hideBuilders Qempty [] [] E R h t ec → Eff.Covers ε ec → Ty.WF 0 0 t →
       ContTy P B Ψ R (Eff.union (Eff.singleFail E) Rest) (.handleF h :: k) t b ε0 Re
   /-- K-Drop。捨てる継続の解放の枠を、この位置で実行できるように、κ の継続の型のエフェクトが `State` を
-  含むなら、ε も `State` を含む（01-12「確かめる性質」）。 -/
+  含むなら、ε も `State` を含む（01-12「Properties to verify」）。 -/
   | K_Drop {R ε κ k a b ε0 Re b' t' ε' R'} :
       Ψ κ = some (.cont b' t' ε' R') → (Eff.mem ε' (.nameTop stateEff) → Eff.mem ε (.nameTop stateEff)) →
       ContTy P B Ψ R ε k a b ε0 Re →
@@ -583,14 +583,14 @@ inductive ContTy (P : Program) (B : Builtins) (Ψ : StoreTy) :
       MatchPrefix v arms next → HasTypeC P B Ψ [] [] R body a ε1 →
       ContTy P B Ψ R ε k a b ε0 Re →
       ContTy P B Ψ none Eff.empty (.guardF v arms next body :: k) (.base .boolean) b ε0 Re
-  /-- K-Sub。継続が受け取る型を広げる（01-12「確かめる性質」）。 -/
+  /-- K-Sub。継続が受け取る型を広げる（01-12「Properties to verify」）。 -/
   | K_Sub {R ε k a a' b ε0 Re} :
       ContTy P B Ψ R ε k a' b ε0 Re → Ty.Le a a' → ContTy P B Ψ R ε k a b ε0 Re
 
 /-- 継続が `handle` の枠で終わる。 -/
 def EndsWithHandle (k : Cont) : Prop := ∃ k1 h, k = k1 ++ [.handleF h]
 
-/-- ストアの中身の型付け（01-12「確かめる性質」の箇条）。 -/
+/-- ストアの中身の型付け（01-12「Properties to verify」の箇条）。 -/
 def CellOk (P : Program) (B : Builtins) (Ψ : StoreTy) (l : Nat) : Cell → Prop
   | .builder c => ∃ k, Ψ l = some (.builder k) ∧ BuilderCellOk P B Ψ k c
   | .val v => ∃ a, Ψ l = some (.ref a) ∧ HasTypeV P B Ψ [] [] v a
@@ -608,21 +608,21 @@ def LocTy.WF : LocTy → Prop
   | .cont b t e r => Ty.WF 0 0 b ∧ Ty.WF 0 0 t ∧ (∀ x, r = some x → Ty.WF 0 0 x) ∧ Eff.WF 0 0 e ∧ Eff.Canonical e
 
 /-- ストアがストアの型付けに合う。ストアは有限であり、Ψ が型を与える場所には中身がある（`dom Ψ = dom σ`。
-01-12「確かめる性質」）。 -/
+01-12「Properties to verify」）。 -/
 def StoreOk (P : Program) (B : Builtins) (Ψ : StoreTy) (σ : Store) : Prop :=
   (∃ n, ∀ l, n ≤ l → σ l = none) ∧ (∀ l x, Ψ l = some x → x.WF) ∧
     (∀ l x, Ψ l = some x → σ l ≠ none) ∧
     (∀ l c, σ l = some c → CellOk P B Ψ l c)
 
 /-- 継続の末尾で許すエフェクト Eb は、Fail を含まない組み込みのエフェクトの名前の原子の集合である。原子の範囲の
-位置は問わず、名前が組み込みのエフェクトであること（利用者が宣言した名前でないこと）で判定する（案 BA。L20.1 の後の
-設計者の決定）。範囲付きの組み込みのエフェクト（`File.Write[/data/**]` など）を末尾に許すので、範囲付きの効果を
+位置は問わず、名前が組み込みのエフェクトであること（利用者が宣言した名前でないこと）で判定する（設計書 01-12「Effect names and initial state」）。
+範囲付きの組み込みのエフェクト（`File.Write[/data/**]` など）を末尾に許すので、範囲付きの効果を
 宣言した関数を呼ぶ状態も型が付く。 -/
 def BuiltinOnly (P : Program) (B : Builtins) (ε : Eff) : Prop :=
   ε.fails = [] ∧
     ∀ a, Eff.mem ε a → ∃ l r, a = .name l r ∧ P.effects l = none ∧ (B.effects l).isSome
 
-/-- L20.7 の前の `BuiltinOnly`（原子は Top の名前の原子だけ）。旧の像での同値（`BuiltinOnly.iff_old`）の比較に使う。 -/
+/-- 範囲付きの原子を末尾に許す前の `BuiltinOnly`（原子は Top の名前の原子だけ）。旧の像での同値（`BuiltinOnly.iff_old`）の比較に使う。 -/
 def BuiltinOnlyOld (P : Program) (B : Builtins) (ε : Eff) : Prop :=
   ε.fails = [] ∧
     ∀ a, Eff.mem ε a → ∃ l, a = .nameTop l ∧ P.effects l = none ∧ (B.effects l).isSome
@@ -674,7 +674,7 @@ def Store.Closed (σ : Store) : Prop := ∀ l c, σ l = some c → c.Closed
 
 /-! ## 状態の型付け -/
 
-/-- 状態に型が付く（01-12「確かめる性質」の初回リリース版の状態の型付け）。継続の判断は、末尾の K-Empty を
+/-- 状態に型が付く（01-12「Properties to verify」の初回リリース版の状態の型付け）。継続の判断は、末尾の K-Empty を
 `R = none` で使う導出で満たす（同節）。加えて、状態の中の項が型の変数を含まないこと
 （`WellFormed.lean` の冒頭）を求める。 -/
 def StateTy (P : Program) (B : Builtins) : State → Prop

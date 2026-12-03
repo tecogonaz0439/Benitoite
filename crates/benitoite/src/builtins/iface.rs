@@ -1,4 +1,4 @@
-//! 組み込みの関数の型付きの形（設計書 02-08「組み込みの関数の呼び出し」、02-09「組み込みの操作とハンドラ表」）。
+//! 組み込みの関数の型付きの形（設計書 02-08「Calling built-in functions」、02-09「Built-in operations and handler tables」）。
 //! 実装者は `builtin!` で名前と型の付いた引数を受け取る関数を書き、内部の共通の形（`RawFn`）を直接書かない。
 
 use std::any::Any;
@@ -22,7 +22,7 @@ pub enum Capability {
 
 // ---- 応答と待つ理由 ---------------------------------------------------------
 
-/// 出力の待ちの種類（02-09「出力のバッファ」）。
+/// 出力の待ちの種類（02-09「Output buffering」）。
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum OutputWaitKind {
     /// 転送していない量の上限（容量が空くのを待つ）
@@ -73,7 +73,7 @@ pub enum StateWait {
     Resource(ResourceId),
 }
 
-/// close の関数が解放を始めた結果（設計書 02-09「リソースの追跡」）。
+/// close の関数が解放を始めた結果（設計書 02-09「Resource tracking」）。
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum CloseStep {
     /// 解放を終えた。失敗したときは理由の文字列を持つ
@@ -82,7 +82,7 @@ pub enum CloseStep {
     Wait(StateWait),
 }
 
-/// タスクの起動の待ち方（02-08「タスクの起動と待ち方」）。
+/// タスクの起動の待ち方（02-08「Spawning and awaiting tasks」）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum SpawnMode {
     All,
@@ -133,7 +133,7 @@ pub enum WaitRequest {
     State(StateWait),
 }
 
-/// 応答（内部の共通の形。設計書 02-08「組み込みの関数の呼び出し」）。
+/// 応答（内部の共通の形。設計書 02-08「Calling built-in functions」）。
 #[derive(Debug)]
 pub enum Reply<'e> {
     Done(Value<'e>),
@@ -169,7 +169,7 @@ impl<'e> From<IoReply<'e>> for Reply<'e> {
 pub trait OsResource: Send + Debug + Any {
     /// 具体的な型で操作するために、`Any` として借りる。
     fn as_any_mut(&mut self) -> &mut dyn Any;
-    /// 解放の処理（02-09「リソースの追跡」のリソースの型ごとの解放）。作業用のスレッドで呼ぶ。
+    /// 解放の処理（02-09「Resource tracking」のリソースの型ごとの解放）。作業用のスレッドで呼ぶ。
     /// 失敗は理由の文字列で返す。
     fn release(self: Box<Self>) -> Result<(), String>;
 }
@@ -190,7 +190,7 @@ pub enum Lent<'a> {
     Stdin(&'a mut dyn BufRead),
 }
 
-/// 完了を言語の値に変える処理。環境を捕えない `fn` ポインタである（設計書 02-08「組み込みの関数の呼び出し」）。
+/// 完了を言語の値に変える処理。環境を捕えない `fn` ポインタである（設計書 02-08「Calling built-in functions」）。
 /// `args` は、待った組み込みの関数の呼び出しの引数（レジスタから読み直したもの）。
 pub type CompleteFn<O> =
     for<'c, 'e> fn(&mut IoCtx<'c, 'e>, O, &[Value<'e>]) -> Result<Value<'e>, Stop>;
@@ -268,7 +268,7 @@ impl WorkerWait {
         self.after_output_flush
     }
 
-    /// 仕事を実行する（作業用のスレッド、またはテスト用の実装では VM のスレッド。設計書 07-03「順序を与えるスケジューラと仮想の時間（初回リリース版）」）。
+    /// 仕事を実行する（作業用のスレッド、またはテスト用の実装では VM のスレッド。設計書 07-03「Ordered scheduler and virtual time (first release)」）。
     pub fn run(self, lent: Lent<'_>) -> WorkerDone {
         WorkerDone {
             done: (self.job)(lent),
@@ -300,20 +300,22 @@ impl WorkerDone {
 
 // ---- ランタイムの口 ---------------------------------------------------------
 
-/// `io` の関数が使うランタイムの口（設計書 02-09「実行ごとの状態」）。
+/// `io` の関数が使うランタイムの口（設計書 02-09「Per-run state」）。
 pub trait IoServices {
-    /// 出力のバッファに書く（02-09「出力のバッファ」）。受け付けたら `None`、転送していない量の上限で
+    /// 実行ごとに固定した基準（設計書 02-09「Fixing path bases and preparing execution」）。環境を読み直さず、実行の入力を返す。
+    fn path_env(&self) -> &crate::types::scope::expr::PathEnv;
+    /// 出力のバッファに書く（02-09「Output buffering」）。受け付けたら `None`、転送していない量の上限で
     /// 受け付けられなければ、書き込みを預けたうえで待つ理由を返す。書き出しの失敗が記録されていれば、
     /// 書き込みの失敗の実行時エラーを返す。
     fn write_output(&mut self, stream: Stream, text: &str) -> Result<Option<IoWait>, Stop>;
     /// コマンドライン引数（`Process.arguments`）
     fn arguments(&self) -> &[String];
     fn script_directory(&self) -> &Path;
-    /// 基準のディレクトリ（02-09「実行ごとの状態」）
+    /// 基準のディレクトリ（02-09「Per-run state」）
     fn working_directory(&self) -> &Path;
     fn environment_variable(&self, name: &str) -> Option<OsString>;
     /// UTC の 1970-01-01 からのミリ秒（`Clock.now`）。値は差し替えられる時計の部品が決める
-    /// （設計書 02-09「実行ごとの状態」）。
+    /// （設計書 02-09「Per-run state」）。
     fn now_millis(&self) -> i64;
     /// 地方時の UTC からの差（分）
     fn local_offset_minutes(&self) -> i32;
@@ -321,14 +323,14 @@ pub trait IoServices {
     fn monotonic_millis(&self) -> i64;
     /// 隠れた乱数の生成器から次の 64 ビットを得る（`Random.Generate`）
     fn random_u64(&mut self) -> u64;
-    /// 開いたリソースを表に加える（02-09「リソースの追跡」）。完了の処理から呼ぶ
+    /// 開いたリソースを表に加える（02-09「Resource tracking」）。完了の処理から呼ぶ
     fn register_resource(
         &mut self,
         kind: ResourceKind,
         handle: Box<dyn OsResource>,
         opened_at: Option<InstrRef>,
     ) -> ResourceId;
-    /// 実行ごとの状態のうちランタイムが持つものと、リソースの表を借りる（設計書 02-09「実行ごとの状態」）。
+    /// 実行ごとの状態のうちランタイムが持つものと、リソースの表を借りる（設計書 02-09「Per-run state」）。
     /// `IoView` は `Some` を返す。参照インタプリタとテスト用の実装は既定の `None` のままとし、
     /// この口を使う組み込みの関数は `None` のとき `Stop::Internal` を返す。
     fn runtime_view(&mut self) -> Option<crate::runtime::io::services::IoView<'_>> {
@@ -344,20 +346,20 @@ pub enum TaskPoll<'e> {
     Pending(TaskId),
 }
 
-/// `state` の関数が使うランタイムの口。VM が実装する（設計書 02-08「組み込みの関数の呼び出し」）。
+/// `state` の関数が使うランタイムの口。VM が実装する（設計書 02-08「Calling built-in functions」）。
 pub trait StateServices {
     /// `Task` の値のタスクが終わっていれば結果を返す。
     fn task_poll<'e>(&mut self, ctx: &NoGcCtx<'e>, task: Value<'e>) -> Result<TaskPoll<'e>, Stop>;
     /// 空の `TaskGroup` をリソースの表に加える。
     fn open_task_group(&mut self, opened_at: Option<InstrRef>) -> ResourceId;
-    /// リソースの解放を始める（02-08「リソースの解放の枠」）。すぐに終われば `None`、待つなら待つ理由を返す。
+    /// リソースの解放を始める（02-08「Resource release frames」）。すぐに終われば `None`、待つなら待つ理由を返す。
     /// 解放の失敗は、リソースの型の規則に従って `Stop` にするか無視する。
     fn begin_release(&mut self, resource: ResourceId) -> Result<Option<StateWait>, Stop>;
-    /// リソースの表を借りる（設計書 03-09「サーバの接続と要求の読み方」）。VM の実装だけが `Some` を返す。
+    /// リソースの表を借りる（設計書 03-09「Server connections and reading requests」）。VM の実装だけが `Some` を返す。
     fn resource_table(&mut self) -> Option<&mut crate::runtime::io::resources::ResourceTable> {
         None
     }
-    /// close の関数が解放を始める（設計書 02-09「リソースの追跡」）。すぐに終われば `CloseStep::Done`、待つなら `CloseStep::Wait` を返す。
+    /// close の関数が解放を始める（設計書 02-09「Resource tracking」）。すぐに終われば `CloseStep::Done`、待つなら `CloseStep::Wait` を返す。
     /// 解放の失敗は `Stop` にも捨てもせず、理由の文字列を `CloseStep::Done(Some(..))` で返す。待った後にもう一度
     /// 呼ばれたときは、記録した解放の失敗を一度だけ取り出して返す。既定の本体は `begin_release` に委ね、失敗の理由を
     /// 返さない。VM の側の実装が上書きする。
@@ -371,13 +373,73 @@ pub trait StateServices {
 
 // ---- 文脈 -----------------------------------------------------------------
 
+/// 一つの呼び出しで範囲付きの組込みが受け取る範囲の個数の上限。標準の署名の範囲の列は
+/// 高々二つ（単一の対象、または被覆の外と内）なので、余裕を持たせた固定の大きさで足りる。
+pub const MAX_CALL_RANGES: usize = 4;
+
+/// 使わない枠を埋める値。読まれない（`RangeRefs::as_slice` は長さまでしか返さない）。
+static UNUSED_RANGE: crate::types::scope::expr::RangeExpr =
+    crate::types::scope::expr::RangeExpr::Secrets;
+
+/// 一つの呼び出しの確定した範囲の列を、プログラムの表の借用として持つ。呼び出しごとに
+/// 範囲の式（パスの要素の文字列を含む）を複製せず、確保もしない（設計書 07-02「Performance gate」）。
+#[derive(Clone, Copy)]
+pub struct RangeRefs<'a> {
+    refs: [&'a crate::types::scope::expr::RangeExpr; MAX_CALL_RANGES],
+    len: usize,
+}
+
+impl<'a> RangeRefs<'a> {
+    pub fn new() -> RangeRefs<'a> {
+        RangeRefs {
+            refs: [&UNUSED_RANGE; MAX_CALL_RANGES],
+            len: 0,
+        }
+    }
+
+    /// 範囲を一つ足す。上限を超えるのは処理系の不具合である。
+    pub fn push(&mut self, range: &'a crate::types::scope::expr::RangeExpr) -> Result<(), Stop> {
+        let slot = self
+            .refs
+            .get_mut(self.len)
+            .ok_or_else(|| Stop::Internal(String::from("too many call ranges")))?;
+        *slot = range;
+        self.len = self
+            .len
+            .checked_add(1)
+            .ok_or_else(|| Stop::Internal(String::from("too many call ranges")))?;
+        Ok(())
+    }
+
+    /// 持ち主のある範囲の列から作る（試験と、範囲を値として持つ経路）。
+    pub fn of(ranges: &'a [crate::types::scope::expr::RangeExpr]) -> Result<RangeRefs<'a>, Stop> {
+        let mut out = RangeRefs::new();
+        for range in ranges {
+            out.push(range)?;
+        }
+        Ok(out)
+    }
+
+    pub fn as_slice(&self) -> &[&'a crate::types::scope::expr::RangeExpr] {
+        self.refs.get(..self.len).unwrap_or_default()
+    }
+}
+
+impl Default for RangeRefs<'_> {
+    fn default() -> Self {
+        RangeRefs::new()
+    }
+}
+
 /// VM が組み込みの関数を呼ぶときに作る文脈（内部の共通の形）。
 pub struct CallCtx<'c, 'e> {
     heap: &'c mut NoGcCtx<'e>,
     io: Option<&'c mut dyn IoServices>,
     state: Option<&'c mut dyn StateServices>,
     site: Option<InstrRef>,
-    ranges: &'c [crate::types::scope::Range],
+    ranges: &'c [&'c crate::types::scope::expr::RangeExpr],
+    refine: Option<&'c crate::types::check_plan::RefineCheckPlan>,
+    hidden_values: &'c [Value<'e>],
 }
 
 impl<'c, 'e> CallCtx<'c, 'e> {
@@ -394,12 +456,25 @@ impl<'c, 'e> CallCtx<'c, 'e> {
             state,
             site,
             ranges: &[],
+            refine: None,
+            hidden_values: &[],
         }
     }
 
     /// 型検査と検証器が受理した範囲の列を、そのまま実行本体へ渡す。
-    pub fn with_ranges(mut self, ranges: &'c [crate::types::scope::Range]) -> Self {
+    pub fn with_ranges(mut self, ranges: &'c [&'c crate::types::scope::expr::RangeExpr]) -> Self {
         self.ranges = ranges;
+        self
+    }
+
+    /// VM が計画と範囲値の後ろの環境値を渡す。
+    pub(crate) fn with_refinement(
+        mut self,
+        plan: Option<&'c crate::types::check_plan::RefineCheckPlan>,
+        values: &'c [Value<'e>],
+    ) -> Self {
+        self.refine = plan;
+        self.hidden_values = values;
         self
     }
 
@@ -408,6 +483,8 @@ impl<'c, 'e> CallCtx<'c, 'e> {
         PureCtx {
             values: self.heap,
             ranges: self.ranges,
+            refine: self.refine,
+            hidden_values: self.hidden_values,
         }
     }
 
@@ -445,17 +522,29 @@ impl<'c, 'e> CallCtx<'c, 'e> {
 #[derive(Clone, Copy)]
 pub struct PureCtx<'c, 'e> {
     values: &'c ValueCtx<'e>,
-    ranges: &'c [crate::types::scope::Range],
+    ranges: &'c [&'c crate::types::scope::expr::RangeExpr],
+    refine: Option<&'c crate::types::check_plan::RefineCheckPlan>,
+    hidden_values: &'c [Value<'e>],
 }
 
 impl<'c, 'e> PureCtx<'c, 'e> {
+    /// 消去前の型から保存した、この呼び出しの検査の計画。
+    pub fn refine_plan(self) -> Option<&'c crate::types::check_plan::RefineCheckPlan> {
+        self.refine
+    }
+
+    /// 隠れた範囲値に続く、検査の環境値。
+    pub fn hidden_values(self) -> &'c [Value<'e>] {
+        self.hidden_values
+    }
+
     /// 区間の寿命 `'c` の間借りる値の文脈（`&str` の引数を読むときに使う）。
     pub fn values(self) -> &'c ValueCtx<'e> {
         self.values
     }
 
     /// この呼び出しの確定した範囲の列。範囲変数は含まない。
-    pub fn ranges(self) -> &'c [crate::types::scope::Range] {
+    pub fn ranges(self) -> &'c [&'c crate::types::scope::expr::RangeExpr] {
         self.ranges
     }
 }
@@ -473,12 +562,12 @@ pub struct IoCtx<'c, 'e> {
     values: &'c ValueCtx<'e>,
     services: &'c mut dyn IoServices,
     site: Option<InstrRef>,
-    ranges: &'c [crate::types::scope::Range],
+    ranges: &'c [&'c crate::types::scope::expr::RangeExpr],
 }
 
 impl<'c, 'e> IoCtx<'c, 'e> {
     /// この呼び出しの確定した範囲の列。範囲変数は含まない。
-    pub fn ranges(&self) -> &'c [crate::types::scope::Range] {
+    pub fn ranges(&self) -> &'c [&'c crate::types::scope::expr::RangeExpr] {
         self.ranges
     }
     pub fn values(&self) -> &'c ValueCtx<'e> {
@@ -656,7 +745,7 @@ impl<'c, 'e> FromArg<'c, 'e> for &'c [u8] {
 
 /// `pure` の関数の結果を値にする。確保の要らない型だけに実装する。文字列やリストは、関数の中で
 /// 大きさを確かめる確保の関数で値にしてから `Value` で返す。Rust の `String` などには実装しない
-/// （大きさを確かめない値の作り方を型で塞ぐ。設計書 02-09「一つの操作で作る値の大きさの上限」）。
+/// （大きさを確かめない値の作り方を型で塞ぐ。設計書 02-09「Single-operation value size limits」）。
 pub trait IntoValue<'e> {
     fn into_value(self) -> Value<'e>;
 }
@@ -747,7 +836,7 @@ impl<'e> IntoValue<'e> for () {
 
 // ---- 登録 -----------------------------------------------------------------
 
-/// 内部の共通の形（設計書 02-08「組み込みの関数の呼び出し」）。`builtin!` が作り、実装者は直接書かない。
+/// 内部の共通の形（設計書 02-08「Calling built-in functions」）。`builtin!` が作り、実装者は直接書かない。
 pub type RawFn = for<'c, 'e> fn(&'c mut CallCtx<'c, 'e>, &[Value<'e>]) -> Result<Reply<'e>, Stop>;
 
 /// 組み込みの関数の登録の項目。`builtin!` が関数ごとに `DECL` として作る。
@@ -775,7 +864,7 @@ pub fn arg_mismatch(name: &'static str) -> Stop {
     Stop::Internal(format!("builtin {name}: argument count or kind mismatch"))
 }
 
-/// 組み込みの関数を宣言する（設計書 02-08「組み込みの関数の呼び出し」）。
+/// 組み込みの関数を宣言する（設計書 02-08「Calling built-in functions」）。
 ///
 /// 次の例は、権限と値の作り方の誤りがコンパイルの誤りになることを確かめる。
 ///

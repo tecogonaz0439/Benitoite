@@ -1,0 +1,54 @@
+[
+  {
+    "accepted": false,
+    "budget": [
+      {
+        "bodyOperations": 16384,
+        "defaultLimits": true,
+        "definition": ".sample",
+        "maxBodyItems": 32,
+        "maxWholeItems": 32,
+        "stop": "Some(BudgetExceeded { scope: Whole, resource: Operations })",
+        "wholeOperations": 65536
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "Some(E0519)",
+        "message": "the scope arguments of the annotated contract for projection `Scope.pathInValue` (requiredUpperBound) do not cover the scope selected by the local Scope rule (knownUpperBound) (budgetExceeded)",
+        "notes": [
+          "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+          "the final pass of local Scope analysis still exceeds the whole operations limit; provenance was forgotten while literal patterns remain readable",
+          "reason: budgetExceeded",
+          "requiredUpperBound: [\"{root}/a\"]",
+          "knownUpperBound: Top (all targets)",
+          "source: the final pass of local Scope analysis remains over budget; checked-value provenance was forgotten",
+          "scope call: .sample at surface preorder 82481"
+        ]
+      }
+    ],
+    "lean": "AtScopeLower.lowerArms / AtScopeRun.admit / Run.enter",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": {
+      "atPattern": "{root}/a",
+      "replaceTop": {
+        "based": {
+          "base": "root",
+          "pattern": {
+            "exact": [
+              "a"
+            ]
+          }
+        }
+      }
+    },
+    "name": "budget-whole-inner",
+    "classification": "timeout",
+    "leanAccepted": null,
+    "matches": false,
+    "exit": 124,
+    "seconds": 600.011,
+    "result": null
+  }
+]

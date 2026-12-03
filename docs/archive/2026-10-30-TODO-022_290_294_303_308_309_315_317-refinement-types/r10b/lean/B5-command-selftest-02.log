@@ -1,0 +1,5 @@
+COMMAND_PID 27215
+SIGINTで子をSIGTERMにより終了・回収し、計時を保存、親の終了130: OK
+1秒の上限で子をSIGTERMにより終了・回収し、計時を保存、親の終了124: OK
+
+A1_MEASUREMENT {"argv": ["python3", "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B5-command-selftest.py", "--raw-dir", "<checkpoints>/B5-command-retest"], "exit": 0, "timeout": false, "wall_seconds": 2.548, "interrupted": false, "ru_maxrss": 12812288, "ru_maxrss_unit": "bytes", "source": "os.wait4(command_pid)"}

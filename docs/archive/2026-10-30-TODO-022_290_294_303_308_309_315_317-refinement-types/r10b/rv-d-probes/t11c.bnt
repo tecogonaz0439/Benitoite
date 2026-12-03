@@ -1,0 +1,10 @@
+data Opt[A]
+  Some(A)
+  None
+end data
+function f(o: Opt[Integer]) -> Boolean{v | v = true}
+  return Opt.isSome(o)
+end function
+function main() -> Unit
+  ()
+end function

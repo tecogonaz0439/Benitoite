@@ -1,0 +1,16 @@
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function lt(a: Integer, b: Integer{v | a < v}) -> Unit
+  ()
+end function
+function pick(a: Integer, b: Integer) -> Integer{v | v = b}
+  return b
+end function
+function two(a: Integer, b: Integer) -> Integer{v | v = b}{v | a < v}
+  return b
+end function
+function main() -> Unit
+  bind h <- two(a: 0, b: _)
+  needPositive(n: h(b: 0))
+end function

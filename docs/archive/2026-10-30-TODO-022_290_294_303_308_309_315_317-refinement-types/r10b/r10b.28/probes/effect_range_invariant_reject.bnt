@@ -1,0 +1,11 @@
+import Benitoite.Unofficial.IO.File
+function need(f: function() -> Unit uses File.Read["/data/**"]) -> Unit uses File.Read["/data/**"]
+  ()
+end function
+function other() -> Unit uses File.Read["/etc/**"]
+  ()
+end function
+function main() -> Unit uses File.Read["/data/**"]
+  need(f: other)
+  ()
+end function

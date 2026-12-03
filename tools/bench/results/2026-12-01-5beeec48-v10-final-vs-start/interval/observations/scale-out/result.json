@@ -1,0 +1,392 @@
+{
+  "phase": "scale",
+  "builds": {
+    "before": {
+      "commit": "80e8127a4f7edff946529153b2002666cc35edc1",
+      "binary": "<repo>/target/bench/builds/80e8127a4f7edff946529153b2002666cc35edc1-default/release/benitoite",
+      "binary_sha256": "5a9dd39707e45716ef55815c0673f557bdc7748ae53e35e4dd35edb5961f6e44",
+      "probe": "<repo>/target/bench/builds/80e8127a4f7edff946529153b2002666cc35edc1-default/timing-probe",
+      "probe_sha256": "e9797189732f787fb2296747386f22807f51d8ebbdfba5a854d685ddc891a2dc"
+    },
+    "after": {
+      "commit": "5beeec48237a76ea28af6f566c295c8745fdfbb5",
+      "binary": "<repo>/target/bench/builds/5beeec48237a76ea28af6f566c295c8745fdfbb5-default/release/benitoite",
+      "binary_sha256": "ed311df551b8b27b60181433f811a78c31337600cb256db186ef36cef9999df0",
+      "probe": "<repo>/target/bench/builds/5beeec48237a76ea28af6f566c295c8745fdfbb5-default/timing-probe",
+      "probe_sha256": "d1eb888c5e0d343f351a9635050dd8d2b832124b96e2132fbd508b17cf9eec3a"
+    }
+  },
+  "plan_sha256": "6260c964bb13f9e7c1c72210a13821c2d988c96b4ed8e4ac1783511402e2dcb5",
+  "os": "Linux-7.3.3-310.t2.fc45.x86_64-x86_64-with-glibc2.44",
+  "python": "3.15.2",
+  "load_average_start": [
+    0.080078125,
+    0.0166015625,
+    0.1318359375
+  ],
+  "compare_execute": "<repo>/tools/bench/compare/run.py",
+  "io": "BENITOITE_DEV_IO_MODE=direct",
+  "inherited_diagnostic_environment": {},
+  "formal_benchmark": false,
+  "profile_only": false,
+  "note": "検証段の単発probeと正式CLI5標本は別。新しい対照も正式shortへ合算しない。",
+  "status": "completed",
+  "wall_seconds": 0.9167152259033173,
+  "load_average_end": [
+    0.080078125,
+    0.0166015625,
+    0.1318359375
+  ],
+  "records": [
+    {
+      "case": "official-0",
+      "state": "before",
+      "commit": "80e8127a4f7edff946529153b2002666cc35edc1",
+      "mode": "cli",
+      "warmup": true,
+      "round": null,
+      "command": [
+        "<repo>/target/bench/builds/80e8127a4f7edff946529153b2002666cc35edc1-default/release/benitoite",
+        "check",
+        "--diagnostics=json",
+        "<inputs>/inputs/official-0/main.bnt"
+      ],
+      "seconds": 0.046250469982624054,
+      "status": 0,
+      "stdout_file": "001-official-0-before-cli.stdout",
+      "stderr_file": "001-official-0-before-cli.stderr"
+    },
+    {
+      "case": "official-0",
+      "state": "before",
+      "commit": "80e8127a4f7edff946529153b2002666cc35edc1",
+      "mode": "probe",
+      "warmup": true,
+      "round": null,
+      "command": [
+        "<repo>/target/bench/builds/80e8127a4f7edff946529153b2002666cc35edc1-default/timing-probe",
+        "<inputs>/inputs/official-0/main.bnt",
+        "check"
+      ],
+      "seconds": 0.05126061895862222,
+      "status": 0,
+      "stdout_file": "002-official-0-before-probe.stdout",
+      "stderr_file": "002-official-0-before-probe.stderr",
+      "metrics": {
+        "errors": 0,
+        "load_parse": 0.007401278,
+        "reparse": 0.00541273,
+        "resolve": 0.003771732,
+        "typeck": 0.030315431
+      }
+    },
+    {
+      "case": "official-0",
+      "state": "after",
+      "commit": "5beeec48237a76ea28af6f566c295c8745fdfbb5",
+      "mode": "cli",
+      "warmup": true,
+      "round": null,
+      "command": [
+        "<repo>/target/bench/builds/5beeec48237a76ea28af6f566c295c8745fdfbb5-default/release/benitoite",
+        "check",
+        "--diagnostics=json",
+        "<inputs>/inputs/official-0/main.bnt"
+      ],
+      "seconds": 0.02351674484089017,
+      "status": 0,
+      "stdout_file": "003-official-0-after-cli.stdout",
+      "stderr_file": "003-official-0-after-cli.stderr"
+    },
+    {
+      "case": "official-0",
+      "state": "after",
+      "commit": "5beeec48237a76ea28af6f566c295c8745fdfbb5",
+      "mode": "probe",
+      "warmup": true,
+      "round": null,
+      "command": [
+        "<repo>/target/bench/builds/5beeec48237a76ea28af6f566c295c8745fdfbb5-default/timing-probe",
+        "<inputs>/inputs/official-0/main.bnt",
+        "check"
+      ],
+      "seconds": 0.07028423412702978,
+      "status": 0,
+      "stdout_file": "004-official-0-after-probe.stdout",
+      "stderr_file": "004-official-0-after-probe.stderr",
+      "metrics": {
+        "errors": 0,
+        "load_parse": 0.009296048,
+        "reparse": 0.006821244,
+        "resolve": 0.005757696,
+        "typeck": 0.043284277
+      }
+    },
+    {
+      "case": "official-128",
+      "state": "before",
+      "commit": "80e8127a4f7edff946529153b2002666cc35edc1",
+      "mode": "cli",
+      "warmup": false,
+      "round": 0,
+      "command": [
+        "<repo>/target/bench/builds/80e8127a4f7edff946529153b2002666cc35edc1-default/release/benitoite",
+        "check",
+        "--diagnostics=json",
+        "<inputs>/inputs/official-128/main.bnt"
+      ],
+      "seconds": 0.06934395292773843,
+      "status": 0,
+      "stdout_file": "005-official-128-before-cli.stdout",
+      "stderr_file": "005-official-128-before-cli.stderr"
+    },
+    {
+      "case": "official-128",
+      "state": "before",
+      "commit": "80e8127a4f7edff946529153b2002666cc35edc1",
+      "mode": "probe",
+      "warmup": false,
+      "round": 0,
+      "command": [
+        "<repo>/target/bench/builds/80e8127a4f7edff946529153b2002666cc35edc1-default/timing-probe",
+        "<inputs>/inputs/official-128/main.bnt",
+        "check"
+      ],
+      "seconds": 0.07616947498172522,
+      "status": 0,
+      "stdout_file": "006-official-128-before-probe.stdout",
+      "stderr_file": "006-official-128-before-probe.stderr",
+      "metrics": {
+        "errors": 0,
+        "load_parse": 0.009417883,
+        "reparse": 0.006934524,
+        "resolve": 0.004826834,
+        "typeck": 0.049631012
+      }
+    },
+    {
+      "case": "official-128",
+      "state": "after",
+      "commit": "5beeec48237a76ea28af6f566c295c8745fdfbb5",
+      "mode": "cli",
+      "warmup": false,
+      "round": 0,
+      "command": [
+        "<repo>/target/bench/builds/5beeec48237a76ea28af6f566c295c8745fdfbb5-default/release/benitoite",
+        "check",
+        "--diagnostics=json",
+        "<inputs>/inputs/official-128/main.bnt"
+      ],
+      "seconds": 0.0843729788903147,
+      "status": 0,
+      "stdout_file": "007-official-128-after-cli.stdout",
+      "stderr_file": "007-official-128-after-cli.stderr"
+    },
+    {
+      "case": "official-128",
+      "state": "after",
+      "commit": "5beeec48237a76ea28af6f566c295c8745fdfbb5",
+      "mode": "probe",
+      "warmup": false,
+      "round": 0,
+      "command": [
+        "<repo>/target/bench/builds/5beeec48237a76ea28af6f566c295c8745fdfbb5-default/timing-probe",
+        "<inputs>/inputs/official-128/main.bnt",
+        "check"
+      ],
+      "seconds": 0.13039024802856147,
+      "status": 0,
+      "stdout_file": "008-official-128-after-probe.stdout",
+      "stderr_file": "008-official-128-after-probe.stderr",
+      "metrics": {
+        "errors": 0,
+        "load_parse": 0.011189597,
+        "reparse": 0.008510107,
+        "resolve": 0.006956605,
+        "typeck": 0.096418835
+      }
+    },
+    {
+      "case": "official-128",
+      "state": "after",
+      "commit": "5beeec48237a76ea28af6f566c295c8745fdfbb5",
+      "mode": "cli",
+      "warmup": false,
+      "round": 1,
+      "command": [
+        "<repo>/target/bench/builds/5beeec48237a76ea28af6f566c295c8745fdfbb5-default/release/benitoite",
+        "check",
+        "--diagnostics=json",
+        "<inputs>/inputs/official-128/main.bnt"
+      ],
+      "seconds": 0.08438548515550792,
+      "status": 0,
+      "stdout_file": "009-official-128-after-cli.stdout",
+      "stderr_file": "009-official-128-after-cli.stderr"
+    },
+    {
+      "case": "official-128",
+      "state": "after",
+      "commit": "5beeec48237a76ea28af6f566c295c8745fdfbb5",
+      "mode": "probe",
+      "warmup": false,
+      "round": 1,
+      "command": [
+        "<repo>/target/bench/builds/5beeec48237a76ea28af6f566c295c8745fdfbb5-default/timing-probe",
+        "<inputs>/inputs/official-128/main.bnt",
+        "check"
+      ],
+      "seconds": 0.13079823297448456,
+      "status": 0,
+      "stdout_file": "010-official-128-after-probe.stdout",
+      "stderr_file": "010-official-128-after-probe.stderr",
+      "metrics": {
+        "errors": 0,
+        "load_parse": 0.011190182,
+        "reparse": 0.008530982,
+        "resolve": 0.006920655,
+        "typeck": 0.09681263
+      }
+    },
+    {
+      "case": "official-128",
+      "state": "before",
+      "commit": "80e8127a4f7edff946529153b2002666cc35edc1",
+      "mode": "cli",
+      "warmup": false,
+      "round": 1,
+      "command": [
+        "<repo>/target/bench/builds/80e8127a4f7edff946529153b2002666cc35edc1-default/release/benitoite",
+        "check",
+        "--diagnostics=json",
+        "<inputs>/inputs/official-128/main.bnt"
+      ],
+      "seconds": 0.06926812091842294,
+      "status": 0,
+      "stdout_file": "011-official-128-before-cli.stdout",
+      "stderr_file": "011-official-128-before-cli.stderr"
+    },
+    {
+      "case": "official-128",
+      "state": "before",
+      "commit": "80e8127a4f7edff946529153b2002666cc35edc1",
+      "mode": "probe",
+      "warmup": false,
+      "round": 1,
+      "command": [
+        "<repo>/target/bench/builds/80e8127a4f7edff946529153b2002666cc35edc1-default/timing-probe",
+        "<inputs>/inputs/official-128/main.bnt",
+        "check"
+      ],
+      "seconds": 0.07647101185284555,
+      "status": 0,
+      "stdout_file": "012-official-128-before-probe.stdout",
+      "stderr_file": "012-official-128-before-probe.stderr",
+      "metrics": {
+        "errors": 0,
+        "load_parse": 0.009435885,
+        "reparse": 0.006955286,
+        "resolve": 0.004828711,
+        "typeck": 0.049891652
+      }
+    }
+  ],
+  "summaries": [
+    {
+      "case": "official-128",
+      "state": "before",
+      "mode": "cli",
+      "wall": {
+        "median": 0.06930603692308068,
+        "noise": 3.791600465774536e-05,
+        "iqr": 3.791600465774536e-05,
+        "samples": 2
+      }
+    },
+    {
+      "case": "official-128",
+      "state": "before",
+      "mode": "probe",
+      "wall": {
+        "median": 0.07632024341728538,
+        "noise": 0.00015076843556016684,
+        "iqr": 0.00015076843556016684,
+        "samples": 2
+      },
+      "metrics": {
+        "load_parse": {
+          "median": 0.009426884,
+          "noise": 9.0009999999998e-06,
+          "iqr": 9.001000000001536e-06,
+          "samples": 2
+        },
+        "reparse": {
+          "median": 0.0069449049999999995,
+          "noise": 1.0380999999999845e-05,
+          "iqr": 1.0381000000001146e-05,
+          "samples": 2
+        },
+        "resolve": {
+          "median": 0.004827772500000001,
+          "noise": 9.384999999999775e-07,
+          "iqr": 9.384999999995439e-07,
+          "samples": 2
+        },
+        "typeck": {
+          "median": 0.049761332000000005,
+          "noise": 0.00013031999999999974,
+          "iqr": 0.00013031999999999627,
+          "samples": 2
+        }
+      }
+    },
+    {
+      "case": "official-128",
+      "state": "after",
+      "mode": "cli",
+      "wall": {
+        "median": 0.08437923202291131,
+        "noise": 6.253132596611977e-06,
+        "iqr": 6.253132596611977e-06,
+        "samples": 2
+      }
+    },
+    {
+      "case": "official-128",
+      "state": "after",
+      "mode": "probe",
+      "wall": {
+        "median": 0.13059424050152302,
+        "noise": 0.000203992472961545,
+        "iqr": 0.000203992472961545,
+        "samples": 2
+      },
+      "metrics": {
+        "load_parse": {
+          "median": 0.011189889500000001,
+          "noise": 2.9249999999956394e-07,
+          "iqr": 2.925000000004313e-07,
+          "samples": 2
+        },
+        "reparse": {
+          "median": 0.0085205445,
+          "noise": 1.043750000000003e-05,
+          "iqr": 1.0437499999998295e-05,
+          "samples": 2
+        },
+        "resolve": {
+          "median": 0.00693863,
+          "noise": 1.7974999999999935e-05,
+          "iqr": 1.7974999999999935e-05,
+          "samples": 2
+        },
+        "typeck": {
+          "median": 0.0966157325,
+          "noise": 0.00019689750000000117,
+          "iqr": 0.0001968974999999873,
+          "samples": 2
+        }
+      }
+    }
+  ]
+}

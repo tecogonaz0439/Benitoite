@@ -1,6 +1,6 @@
-// spec: 01-11 タスクの集まり
-// spec: 01-11 タスクの切り替え
-// spec: 01-11 例
+// spec: 01-11 Task groups
+// spec: 01-11 Task switching
+// spec: 01-11 Examples
 // 関門: await と with の終了での待ちを守り、終わりを待たずに main を終える退行を捕まえる。
 // CLI への接続と診断・出力を守る。段ごとのテストではこの接続を通らず、専用の差し込み口は要らない。
 import Benitoite.Unofficial.IO.Console

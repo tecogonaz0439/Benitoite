@@ -1,0 +1,7 @@
+function f(n: Integer{v | 0 < v}) -> Result[List[Integer{v | 0 < v}], String]
+  bind r: Result[List[Integer{v | 0 < v}], String] <- Result.Ok([n, 1])
+  return r
+end function
+function main() -> Unit
+  ()
+end function

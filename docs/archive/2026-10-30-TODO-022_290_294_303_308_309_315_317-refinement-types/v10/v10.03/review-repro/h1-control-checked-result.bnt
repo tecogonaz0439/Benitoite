@@ -1,0 +1,10 @@
+import Benitoite.Unofficial.Range
+function checkedValue() -> Integer
+  return match Range.checkInteger(minimum: 1, maximum: 10, value: 5) with
+    case Result.Ok(c) -> Range.value(c)
+    case Result.Error(_) -> 0
+  end match
+end function
+function main() -> Unit
+  ()
+end function

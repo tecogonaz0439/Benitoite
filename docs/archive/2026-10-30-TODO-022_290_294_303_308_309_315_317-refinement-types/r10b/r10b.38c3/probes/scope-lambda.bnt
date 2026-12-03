@@ -1,0 +1,13 @@
+function idT[T](x: T) -> T
+ return x
+end function
+function build() -> Boolean
+ bind x <- lambda()
+ return block bind n <- 2
+ n + 3 end block
+end lambda
+ return x() = 5
+end function
+function main() -> Unit
+ ()
+end function

@@ -1,0 +1,8 @@
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function main() -> Unit
+  bind h <- needPositive(n: _)
+  bind k: function(n: Integer) -> Unit <- h
+  ()
+end function

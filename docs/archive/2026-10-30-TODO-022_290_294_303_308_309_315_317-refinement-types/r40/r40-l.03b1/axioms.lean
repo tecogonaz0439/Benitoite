@@ -1,0 +1,46 @@
+import Benitoite.Release.Refinement.StandardListLengthRelations
+import Benitoite.Release.Refinement.MainEffects
+import Benitoite.Release.Refinement.Surface.CheckAccept
+
+#print axioms Benitoite.Release.Refinement.StandardListLengthRelations.isEmptyPredicate
+#print axioms Benitoite.Release.Refinement.StandardListLengthRelations.prependPredicate
+#print axioms Benitoite.Release.Refinement.StandardListLengthRelations.concatenatePredicate
+#print axioms Benitoite.Release.Refinement.StandardListLengthRelations.reversePredicate
+#print axioms Benitoite.Release.Refinement.StandardListLengthRelations.isEmptySignature
+#print axioms Benitoite.Release.Refinement.StandardListLengthRelations.prependSignature
+#print axioms Benitoite.Release.Refinement.StandardListLengthRelations.concatenateSignature
+#print axioms Benitoite.Release.Refinement.StandardListLengthRelations.reverseSignature
+#print axioms Benitoite.Release.Refinement.StandardListLengthRelations.signature_erases
+#print axioms Benitoite.Release.Refinement.StandardListLengthRelations.isEmpty_tel
+#print axioms Benitoite.Release.Refinement.StandardListLengthRelations.prepend_tel
+#print axioms Benitoite.Release.Refinement.StandardListLengthRelations.concatenate_tel
+#print axioms Benitoite.Release.Refinement.StandardListLengthRelations.reverse_tel
+#print axioms Benitoite.Release.Refinement.StandardListLengthRelations.isEmpty_eval
+#print axioms Benitoite.Release.Refinement.StandardListLengthRelations.prepend_eval
+#print axioms Benitoite.Release.Refinement.StandardListLengthRelations.concatenate_eval
+#print axioms Benitoite.Release.Refinement.StandardListLengthRelations.reverse_eval
+#print axioms Benitoite.Release.Refinement.StandardListLengthRelations.isEmpty_value
+#print axioms Benitoite.Release.Refinement.StandardListLengthRelations.prepend_value
+#print axioms Benitoite.Release.Refinement.StandardListLengthRelations.concatenate_value
+#print axioms Benitoite.Release.Refinement.StandardListLengthRelations.reverse_value
+#print axioms Benitoite.Release.Refinement.StandardListLengthRelations.isEmpty_response
+#print axioms Benitoite.Release.Refinement.StandardListLengthRelations.prepend_response
+#print axioms Benitoite.Release.Refinement.StandardListLengthRelations.concatenate_response
+#print axioms Benitoite.Release.Refinement.StandardListLengthRelations.reverse_response
+#print axioms Benitoite.Release.Refinement.StandardListLengthRelations.response
+#print axioms Benitoite.Release.Refinement.StandardListLengthRelations.lookup
+#print axioms Benitoite.Release.Refinement.StandardListLengthRelations.lookup_name
+#print axioms Benitoite.Release.Refinement.StandardListLengthRelations.table
+#print axioms Benitoite.Release.Refinement.StandardListLengthRelations.table_delta
+#print axioms Benitoite.Release.Refinement.StandardListLengthRelations.table_response
+#print axioms Benitoite.Release.Refinement.preservation
+#print axioms Benitoite.Release.Refinement.steps_preservation
+#print axioms Benitoite.Release.Refinement.progress
+#print axioms Benitoite.Release.Refinement.step_sound
+#print axioms Benitoite.Release.Refinement.initial_typing
+#print axioms Benitoite.Release.Refinement.step_target_sound
+#print axioms Benitoite.Release.Refinement.reachable_target_sound
+#print axioms Benitoite.Release.Refinement.reachable_target_sound_event
+#print axioms Benitoite.Release.Refinement.effect_soundness
+#print axioms Benitoite.Release.Refinement.effect_soundness_noLamNames
+#print axioms Benitoite.Release.Refinement.Surface.CheckAccept.checkProgramAccepted_sound

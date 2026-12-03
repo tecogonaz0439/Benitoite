@@ -1,0 +1,20 @@
+type Pos = Integer{v | 0 < v}
+function need(n: Pos) -> Unit
+  ()
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+function lt(a: Integer, b: Integer{v | a < v}) -> Unit
+  ()
+end function
+function fold2[A, B](xs: List[A], init: B, f: function(acc: B, value: A) -> B) -> B
+  return init
+end function
+function f() -> Unit
+  bind s: Pos <- fold2(xs: [0], init: 1, f: lambda(acc, value) return acc)
+  ()
+end function
+function main() -> Unit
+  ()
+end function

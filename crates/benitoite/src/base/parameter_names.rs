@@ -1,4 +1,4 @@
-//! 処理系が補う関数の引数名（設計書 02-05「型とエフェクトの表現」「出力」）。
+//! 処理系が補う関数の引数名（設計書 02-05「Representation of types and effects」「Output」）。
 
 pub(crate) const VALUE: &str = "value";
 pub(crate) const LEFT: &str = "left";

@@ -1,0 +1,1406 @@
+name	module	line	source
+SignatureInstance	Benitoite.Release.Refinement.LegacyPrimitiveCase	97	have si : SignatureInstance (embedProgramWithKinds K P0) (legacyTypeCtx C κ)
+SignatureInstance	Benitoite.Release.Refinement.CaptureReadBoundary	215	private theorem inspect_signature : SignatureInstance modelProgram [] [] (Tel.instR [] inspectSig.tel) [] [] [] := by
+SignatureInstance	Benitoite.Release.Refinement.ExternalSurfaceLeaves	13	(inst : SignatureInstance P C Γ d.parameters d.kinds ts []) :
+SignatureInstance	Benitoite.Release.Refinement.ExternalSurfaceLeaves	32	(inst : SignatureInstance P C Γ d.parameters d.kinds ts [])
+SignatureInstance	Benitoite.Release.Refinement.ExternalSurfaceLeaves	116	(inst : SignatureInstance P C Γ d.parameters d.kinds ts []) :
+SignatureInstance	Benitoite.Release.Refinement.ExternalSurfaceLeaves	161	(inst : SignatureInstance P C Γ d.parameters d.kinds ts [])
+SignatureInstance	Benitoite.Release.Refinement.ExternalSurfaceLeaves	167	`Ctx.WF` は呼出し側の文脈から、元の列の注釈は参照の型付けの `SignatureInstance` から供給する。 -/
+SignatureInstance	Benitoite.Release.Refinement.ExternalSurfaceLeaves	226	(inst : SignatureInstance P C Γ d.parameters d.kinds ts [])
+SignatureInstance	Benitoite.Release.Refinement.Narrowing	320	(h : ContextMap P B store Q C Γ Δ Ξ) (ht : SignatureInstance P C Γ t ks ts es) :
+SignatureInstance	Benitoite.Release.Refinement.Narrowing	321	SignatureInstance P C Δ t ks ts es :=
+SignatureInstance	Benitoite.Release.Refinement.TypingShift	307	(ht : SignatureInstance P C Γ t ks ts es) :
+SignatureInstance	Benitoite.Release.Refinement.TypingShift	308	SignatureInstance P C Δ t ks (ts.map (Ty.shiftV k c)) (es.map (Eff.shiftV k c)) := by
+SignatureInstance	Benitoite.Release.Refinement.RangeFunctionExamples	89	SignatureInstance program [] Γ (Tel.instR [r] ScopeSignatures.readTextIn.tel) [] [] [] := by
+SignatureInstance	Benitoite.Release.Refinement.RangeFunctionExamples	343	have hsig : SignatureInstance (targetProgram k) [] [] ((targetDef k).instTel [r]) [] [] [] := by
+SignatureInstance	Benitoite.Release.Refinement.StandardHeadTailBodies	116	SignatureInstance P (params filter) Γ (fromDefinition filter).tel
+SignatureInstance	Benitoite.Release.Refinement.StandardHeadTailBodies	185	have inst : SignatureInstance P (params filter) Γ (Tel.instR [] p.signature.tel)
+SignatureInstance	Benitoite.Release.Refinement.StandardHeadTailBodies	640	SignatureInstance P (params filter) Γ (publicDefinition filter).tel
+SignatureInstance	Benitoite.Release.Refinement.SubstTyping	262	(h : TypedImages P B store Q C Γ Δ Ξ σ) (ht : SignatureInstance P C Γ t ks ts es) :
+SignatureInstance	Benitoite.Release.Refinement.SubstTyping	263	SignatureInstance P C Δ t ks (ts.map (substTyValues σ)) (es.map (substEffValues σ)) := by
+SignatureInstance	Benitoite.Release.Refinement.SubstTyping	1790	(hi : SignatureInstance P C Γ t ks ts es) :
+SignatureInstance	Benitoite.Release.Refinement.SubstTyping	1791	SignatureInstance P C Δ t ks (ts.map (substTyValues ν)) (es.map (substEffValues ν)) := h.images.signature hi
+SignatureInstance	Benitoite.Release.Refinement.StandardModelApplicationExamples	163	have hsig : SignatureInstance (userProgram externals) [] [] userDef.tel [] [] [] := by
+SignatureInstance	Benitoite.Release.Refinement.StandardSafeBodies	185	have inst : SignatureInstance P (if two then D2 else C) Γ (Tel.instR [] frontSig.tel)
+SignatureInstance	Benitoite.Release.Refinement.StandardSafeBodies	510	have inst : SignatureInstance safeProgram C Γ headDefinition.tel
+SignatureInstance	Benitoite.Release.Refinement.AdmissibleMap	43	theorem SignatureInstance.norm_images {P C Γ t ks ts es}
+SignatureInstance	Benitoite.Release.Refinement.AdmissibleMap	44	(h : SignatureInstance P C Γ t ks ts es) :
+SignatureInstance	Benitoite.Release.Refinement.AdmissibleMap	45	SignatureInstance P C Γ t ks (Ty.normTys ts) (es.map Eff.norm) := by
+SignatureInstance	Benitoite.Release.Refinement.ModelHttpApplications	258	have hi : SignatureInstance P [] [] (Tel.instR [] pathBases.tel) [] [] [] := by
+SignatureInstance	Benitoite.Release.Refinement.ProgramExtensionTransport	281	theorem SignatureInstance.ofExtends (h : P.Extends P') {C Γ t ks ts es}
+SignatureInstance	Benitoite.Release.Refinement.ProgramExtensionTransport	282	(hs : SignatureInstance P C Γ t ks ts es) : SignatureInstance P' C Γ t ks ts es :=
+SignatureInstance	Benitoite.Release.Refinement.ScopedTargetExamples	17	(signature : SignatureInstance P [] [] (Tel.instR rs sg.tel)
+SignatureInstance	Benitoite.Release.Refinement.ScopedTargetExamples	52	(signature : SignatureInstance P [] [] (Tel.instR rs sg.tel)
+SignatureInstance	Benitoite.Release.Refinement.StandardModelCollectionBodies	156	have inst : SignatureInstance P (higherParams map filter) Γ (collectionListDefinition filter).tel
+SignatureInstance	Benitoite.Release.Refinement.StandardModelCollectionBodies	208	have inst : SignatureInstance P (higherParams map filter) Γ
+SignatureInstance	Benitoite.Release.Refinement.StandardModelCollectionBodies	332	have inst : SignatureInstance P (higherParams true false) Γ
+SignatureInstance	Benitoite.Release.Refinement.StandardModelCollectionBodies	634	have inst : SignatureInstance P (higherParams map filter) Γ (StandardBodies.collectionListDefinition filter).tel
+SignatureInstance	Benitoite.Release.Refinement.TypeSubstCalls	19	theorem SignatureInstance.substAt {P B} {Ψ : StoreTy} {C0 C1 Γ t ks as fs ts es}
+SignatureInstance	Benitoite.Release.Refinement.TypeSubstCalls	22	(h : SignatureInstance P (C1 ++ C0) Γ t ks as fs)
+SignatureInstance	Benitoite.Release.Refinement.TypeSubstCalls	24	SignatureInstance P C1 (Γ.bindTypes (typeEnvAt C1.length ts es)) t ks
+SignatureInstance	Benitoite.Release.Refinement.TypeSubstCalls	99	have hi' : SignatureInstance P (C1 ++ C0) Γ od.tel
+SignatureInstance	Benitoite.Release.Refinement.TypeSubstCalls	154	have hi' : SignatureInstance P (C1 ++ C0) Γ (d.instTel rs) (TypeCtx.kinds d.tparams) args effs := by
+SignatureInstance	Benitoite.Release.Refinement.TypeSubstCalls	301	(hsi : SignatureInstance P (C1 ++ C0) Γ ms.tel
+SignatureInstance	Benitoite.Release.Refinement.TypeSubstCalls	525	theorem SignatureInstance.closedInput {P B C0 C1 t ts es}
+SignatureInstance	Benitoite.Release.Refinement.TypeSubstCalls	526	(h : SignatureInstance P [] [] t (TypeCtx.kinds C0) ts es)
+SignatureInstance	Benitoite.Release.Refinement.TypeSubstCalls	691	(hi : SignatureInstance P [] [] t (TypeCtx.kinds ms.tparams ++ [ks]) (ss++[τ]) es)
+SignatureInstance	Benitoite.Release.Refinement.ReferenceCalls	219	SignatureInstance P C Γ (Tel.instR rs s.tel) (s.tparams.map TParamDecl.kind) ts es ∧
+SignatureInstance	Benitoite.Release.Refinement.ReferenceCalls	250	SignatureInstance P C Γ (Tel.instR rs s.tel) (s.tparams.map TParamDecl.kind) ts es := by
+SignatureInstance	Benitoite.Release.Refinement.StandardDecodeComparison	221	have inst : SignatureInstance recordProgram [] Γ (Tel.instR [] comparisonSignature.tel) [] [] [] := by
+SignatureInstance	Benitoite.Release.Refinement.StandardModelCoreBodies	145	have inst : SignatureInstance P p.context Γ
+SignatureInstance	Benitoite.Release.Refinement.LegacyOperationCase	63	have si : SignatureInstance (embedProgramWithKinds K P0) (legacyTypeCtx C κ) (Γ.map (Option.map embedTy))
+SignatureInstance	Benitoite.Release.Refinement.HandlerCalls	96	SignatureInstance P C Γ od.tel (List.replicate od.tparams.length .value) ts [] ∧
+SignatureInstance	Benitoite.Release.Refinement.HandlerCalls	141	SignatureInstance P C Γ od.tel (List.replicate od.tparams.length .value) ts [] := by
+SignatureInstance	Benitoite.Release.Refinement.HandlerCalls	145	/-- 操作の型引数の形成と非継続は、V_OpとSignatureInstanceから得る。 -/
+SignatureInstance	Benitoite.Release.Refinement.TypeShiftContracts	91	(hn : C'.length=C.length+k) (ha : SignatureInstance P C Γ t ks ts es) (hC : TypeParamRenaming C C' (shiftIndex k c)) :
+SignatureInstance	Benitoite.Release.Refinement.TypeShiftContracts	92	SignatureInstance P C' Δ t ks (ts.map (shiftTypes k c)) (es.map (shiftRowsTypes k c)) := by
+SignatureInstance	Benitoite.Release.Refinement.TypeShiftContracts	254	theorem SignatureInstance.shiftTel {P C Γ t ks ts es} (hi : SignatureInstance P C Γ t ks ts es)
+SignatureInstance	Benitoite.Release.Refinement.NormalReplyExamples	411	have hsig : SignatureInstance modelProgram [] [] (Tel.instR [] s.tel) (s.tparams.map TParamDecl.kind) [] [] := by
+SignatureInstance	Benitoite.Release.Refinement.StandardCollectionBodies	134	have inst : SignatureInstance P (higherParams map filter) Γ
+SignatureInstance	Benitoite.Release.Refinement.StandardCollectionBodies	213	have inst : SignatureInstance P (higherParams map filter) Γ (collectionListDefinition filter).tel
+SignatureInstance	Benitoite.Release.Refinement.StandardCollectionBodies	259	have inst : SignatureInstance P (higherParams true filter) Γ (collectionPairProjection second).tel
+SignatureInstance	Benitoite.Release.Refinement.LeafInputs	22	(SignatureInstance P [] [] (d.instTel rs) (TypeCtx.kinds d.tparams) ts es) ∧
+SignatureInstance	Benitoite.Release.Refinement.LeafInputs	46	(SignatureInstance P [] [] d.tel (TypeCtx.kinds d.tparams) ts es) ∧
+SignatureInstance	Benitoite.Release.Refinement.LeafInputs	71	(SignatureInstance P [] [] od.tel (List.replicate od.tparams.length .value) ts []) ∧
+SignatureInstance	Benitoite.Release.Refinement.LeafInputs	225	SignatureInstance P [] [] d.parameters d.kinds ts [] ∧
+SignatureInstance	Benitoite.Release.Refinement.ModelTargetsApplications	163	have hi : SignatureInstance program [] [] (Tel.instR [] op.signature.tel) [] [] [] := by
+SignatureInstance	Benitoite.Release.Refinement.StandardOrdinaryCoreProgram	676	have inst : SignatureInstance P r.context Γ r.source.tel (TypeCtx.kinds r.source.tparams) r.args r.rows := by
+SignatureInstance	Benitoite.Release.Refinement.StandardOrdinaryCoreProgram	758	have inst : SignatureInstance P p.context Γ (Tel.instR [] p.source.tel) (TypeCtx.kinds p.source.tparams) p.args [] := by
+SignatureInstance	Benitoite.Release.Refinement.CanonicalValues	160	SignatureInstance P C Γ d.parameters d.kinds ts [] ∧
+SignatureInstance	Benitoite.Release.Refinement.StandardActualListBodies	106	(inst : SignatureInstance P C Γ (Tel.instR [] s.tel) (TypeCtx.kinds s.tparams) ts [])
+SignatureInstance	Benitoite.Release.Refinement.StandardActualListBodies	200	SignatureInstance P (valueParams (if filter then 1 else 2)) Γ
+SignatureInstance	Benitoite.Release.Refinement.StandardModelListBodies	111	(inst : SignatureInstance P C Γ (Tel.instR [] s.tel) (TypeCtx.kinds s.tparams) ts [])
+SignatureInstance	Benitoite.Release.Refinement.StandardModelListBodies	191	SignatureInstance P (valueParams (if filter then 1 else 2)) Γ
+SignatureInstance	Benitoite.Release.Refinement.StandardModelListBodies	559	SignatureInstance P (params filter) Γ (fromDefinition filter).tel
+SignatureInstance	Benitoite.Release.Refinement.StandardModelListBodies	628	have inst : SignatureInstance P (params filter) Γ (Tel.instR [] p.signature.tel)
+SignatureInstance	Benitoite.Release.Refinement.StandardModelListBodies	1101	SignatureInstance P (params filter) Γ (publicDefinition filter).tel
+SignatureInstance	Benitoite.Release.Refinement.TypeSubstCallSites	34	SignatureInstance P [] [] (d.instTel rs) (TypeCtx.kinds d.tparams) ts es ∧
+SignatureInstance	Benitoite.Release.Refinement.TypeSubstCallSites	49	SignatureInstance P [] [] d.tel (TypeCtx.kinds d.tparams) ts es ∧
+SignatureInstance	Benitoite.Release.Refinement.TypeSubstCallSites	132	apply SignatureInstance.closedInput (ts := ts) (es := []) (t := od.tel)
+SignatureInstance	Benitoite.Release.Refinement.ModelTargetsExamples	26	have hi : SignatureInstance P [] [] (Tel.instR [] pathBases.tel) [] [] [] := by
+SignatureInstance	Benitoite.Release.Refinement.ScopedCallContracts	15	(signature : SignatureInstance P [] [] (Tel.instR rs sg.tel)
+SignatureInstance	Benitoite.Release.Refinement.ScopedCallContracts	40	(signature : SignatureInstance P [] [] (Tel.instR rs sg.tel)
+SignatureInstance	Benitoite.Release.Refinement.LegacyDeclarations	70	SignatureInstance (embedProgramWithKinds K P0) (legacyTypeCtx C κ) Γ t ks (embedTys ts) (es.map embedEff) :=
+SignatureInstance	Benitoite.Release.Refinement.LegacyDeclarations	96	SignatureInstance (embedProgramWithKinds K P0) (legacyTypeCtx C κ) Γ (embedDefWithKinds (K.functionParams f) d).tel
+SignatureInstance	Benitoite.Release.Refinement.LegacyDeclarations	116	SignatureInstance (embedProgramWithKinds K P0) (legacyTypeCtx C κ) Γ (embedMethSigWithKinds (K.methodParams cl m) ms).tel
+SignatureInstance	Benitoite.Release.Refinement.Typing	170	SignatureInstance P C Γ (d.instTel rs) (TypeCtx.kinds d.tparams) ts es →
+SignatureInstance	Benitoite.Release.Refinement.Typing	175	SignatureInstance P C Γ (Tel.instR rs s.tel) (TypeCtx.kinds s.tparams) ts es →
+SignatureInstance	Benitoite.Release.Refinement.Typing	180	SignatureInstance P C Γ od.tel (List.replicate od.tparams.length .value) ts [] →
+SignatureInstance	Benitoite.Release.Refinement.Typing	186	SignatureInstance P C Γ (od.instTel (r :: rs)) (List.replicate od.tparams.length .value) ts [] →
+SignatureInstance	Benitoite.Release.Refinement.Typing	191	SignatureInstance P C Γ d.parameters d.kinds ts [] →
+SignatureInstance	Benitoite.Release.Refinement.Typing	358	SignatureInstance P C Γ ms.tel (TypeCtx.kinds ms.tparams ++ [cd.argumentKind]) (ss ++ [τ]) es →
+SignatureInstance	Benitoite.Release.Refinement.Typing	368	SignatureInstance P C Γ (ms.instTel (r :: rs)) (TypeCtx.kinds ms.tparams ++ [cd.argumentKind]) (ss ++ [τ]) es →
+SignatureInstance	Benitoite.Release.Refinement.Typing	632	(hi : SignatureInstance P C Γ d.tel (TypeCtx.kinds d.tparams) ts es) :
+SignatureInstance	Benitoite.Release.Refinement.TypeSubstTyping	83	SignatureInstance P C Γ (d.instTel rs) (TypeCtx.kinds d.tparams) ts es →
+SignatureInstance	Benitoite.Release.Refinement.TypeSubstTyping	96	SignatureInstance P C Γ (Tel.instR rs s.tel) (TypeCtx.kinds s.tparams) ts es →
+SignatureInstance	Benitoite.Release.Refinement.TypeSubstTyping	119	SignatureInstance P C Γ od.tel (List.replicate od.tparams.length TyKind.value) ts [] →
+SignatureInstance	Benitoite.Release.Refinement.TypeSubstTyping	138	SignatureInstance P C Γ d.parameters d.kinds ts [] →
+SignatureInstance	Benitoite.Release.Refinement.TypeSubstTyping	811	SignatureInstance P C Γ ms.tel (TypeCtx.kinds ms.tparams ++ [cd.argumentKind]) (ss ++ [τ]) es →
+SignatureInstance	Benitoite.Release.Refinement.ValueInversion	53	(SignatureInstance P C Γ (d.instTel rs) (TypeCtx.kinds d.tparams) ts es) ∧
+SignatureInstance	Benitoite.Release.Refinement.ValueInversion	84	(SignatureInstance P C Γ d.tel (TypeCtx.kinds d.tparams) ts es) ∧
+SignatureInstance	Benitoite.Release.Refinement.ValueInversion	99	(SignatureInstance P C Γ (Tel.instR rs s.tel) (TypeCtx.kinds s.tparams) ts es) ∧
+SignatureInstance	Benitoite.Release.Refinement.ValueInversion	149	(SignatureInstance P C Γ od.tel (List.replicate od.tparams.length .value) ts []) ∧
+SignatureInstance	Benitoite.Release.Refinement.ValueInversion	191	(SignatureInstance P C Γ (od.instTel rs) (List.replicate od.tparams.length .value) ts []) ∧
+SignatureInstance	Benitoite.Release.Refinement.StandardCollectionRefinedBodies	153	have inst : SignatureInstance P (higherParams map filter) Γ (collectionListDefinition filter).tel
+SignatureInstance	Benitoite.Release.Refinement.StandardCollectionRefinedBodies	205	have inst : SignatureInstance P (higherParams map filter) Γ
+SignatureInstance	Benitoite.Release.Refinement.StandardCollectionRefinedBodies	292	have inst : SignatureInstance P (higherParams true false) Γ
+SignatureInstance	Benitoite.Release.Refinement.StandardSafeSlice	272	have inst : SignatureInstance program C Γ (Tel.instR [] sliceSignature.tel)
+SignatureInstance	Benitoite.Release.Refinement.SurfaceTargetObservedExamples	116	SignatureInstance (source p).declarations.core [] [] (Tel.instR [] ModelTargets.readTextSig.tel) [] [] [] := by
+SignatureInstance	Benitoite.Release.Refinement.SurfaceTargetWriteExamples	221	SignatureInstance source.declarations.core [] Γ (Tel.instR [exactRange] ScopeSignatures.checkPathIn.tel)
+SignatureInstance	Benitoite.Release.Refinement.SurfaceTargetWriteExamples	239	SignatureInstance source.declarations.core [] Γ (Tel.instR [exactRange] ScopeSignatures.writeTextIn.tel)
+SignatureInstance	Benitoite.Release.Refinement.SurfaceTargetWriteExamples	533	have hsig : SignatureInstance source.declarations.core [] Γ (rangeTel [] gDef.toFunDecl.tel)
+SignatureInstance	Benitoite.Release.Refinement.SurfaceTargetWriteExamples	602	have hsig : SignatureInstance source.declarations.core [] Γ (rangeTel [] fDef.toFunDecl.tel)
+SignatureInstance	Benitoite.Release.Refinement.SurfaceTargetReachExamples	91	SignatureInstance P [] [] (Tel.instR [] ModelTargets.printSig.tel) [] [] [] := by
+SignatureInstance	Benitoite.Release.Refinement.SurfaceTargetCoverExamples	213	SignatureInstance source.declarations.core [] Γ (Tel.instR [exactRange] ScopeSignatures.checkPathIn.tel)
+SignatureInstance	Benitoite.Release.Refinement.SurfaceTargetCoverExamples	231	SignatureInstance source.declarations.core [] Γ (Tel.instR [exactRange] ScopeSignatures.readTextIn.tel)
+SignatureInstance	Benitoite.Release.Refinement.SurfaceTargetCoverExamples	482	have hsig : SignatureInstance source.declarations.core [] Γ (rangeTel [] gDef.toFunDecl.tel)
+SignatureInstance	Benitoite.Release.Refinement.StandardOrdinaryCoreBodies	378	have inst : SignatureInstance P g.record.params Γ g.definition.tel
+SignatureInstance	Benitoite.Release.Refinement.Admissible	117	structure SignatureInstance (P : Program) (C : TypeCtx) (Γ : Ctx)
+SignatureInstance	Benitoite.Release.Refinement.Admissible	131	theorem SignatureInstance.ordinary {P C Γ t ks ts es}
+SignatureInstance	Benitoite.Release.Refinement.Admissible	132	(h : SignatureInstance P C Γ t ks ts es) : ∀ a ∈ ts, Ordinary a := h.kinds.ordinary
+SignatureInstance	Benitoite.Release.Refinement.Admissible	134	theorem SignatureInstance.typeScope {P C Γ t ks ts es}
+SignatureInstance	Benitoite.Release.Refinement.Admissible	135	(h : SignatureInstance P C Γ t ks ts es) :
+SignatureInstance	Benitoite.Release.Refinement.StandardModelSafeBodies	288	have inst : SignatureInstance P (if two then D2 else C) Γ (Tel.instR [] frontSig.tel)
+SignatureInstance	Benitoite.Release.Refinement.ApplicationInputs	68	SignatureInstance P [] [] (Tel.instR rs sg.tel) (TypeCtx.kinds sg.tparams) ts es ∧
+SignatureInstance	Benitoite.Release.Refinement.StateLeaves	77	have hi' : SignatureInstance P C Γ (Tel.instR [] s.tel) (s.tparams.map TParamDecl.kind) ts [] :=
+SignatureInstance	Benitoite.Release.Refinement.SurfaceMain	73	have hsig : SignatureInstance P [] [] d.toFunDecl.tel [] [] [] :=
+SignatureInstance	Benitoite.Release.Refinement.ComputationInputs	209	(SignatureInstance P C Γ ms.tel (TypeCtx.kinds ms.tparams ++ [cd.argumentKind]) (ss ++ [τ]) es) ∧
+SignatureInstance	Benitoite.Release.Refinement.ComputationInputs	238	(SignatureInstance P C Γ (ms.instTel (r :: rs)) (TypeCtx.kinds ms.tparams ++ [cd.argumentKind]) (ss ++ [τ]) es) ∧
+SignatureInstance	Benitoite.Release.Refinement.ComputationInputs	402	(SignatureInstance P C Γ (ms.instTel (r :: rs)) (TypeCtx.kinds ms.tparams ++ [cd.argumentKind]) (ss ++ [τ]) es) ∧
+SignatureInstance	Benitoite.Release.Refinement.ComputationInputs	416	(SignatureInstance P C Γ ms.tel (TypeCtx.kinds ms.tparams ++ [cd.argumentKind]) (ss ++ [τ]) es) ∧
+SignatureInstance	Benitoite.Release.Refinement.TypeArgumentRegularity	26	theorem SignatureInstance.method_typeScope {P C Γ t ss τ es} {ms : MethSig} {cd : ClassDecl}
+SignatureInstance	Benitoite.Release.Refinement.TypeArgumentRegularity	27	(h : SignatureInstance P C Γ t (ms.tparams.map TParamDecl.kind ++ [cd.argumentKind]) (ss ++ [τ]) es) :
+SignatureInstance	Benitoite.Release.Refinement.OperationStateExamples	38	private theorem call_signature {P} : SignatureInstance P [] [] declaration.tel [.value] [rowType] [] := by
+SignatureInstance	Benitoite.Release.Refinement.OperationStateExamples	220	have hi : SignatureInstance P [] [] (Tel.instR [] primitiveSig.tel) [] [] [] := by
+SignatureInstance	Benitoite.Release.Refinement.BuiltinResponse	14	signature : SignatureInstance P [] [] (Tel.instR rs sg.tel) (sg.tparams.map TParamDecl.kind) ts es
+SignatureInstance	Benitoite.Release.Refinement.BuiltinResponse	34	(hs : SignatureInstance P [] [] (Tel.instR rs sg.tel) (sg.tparams.map TParamDecl.kind) ts es)
+SignatureInstance	Benitoite.Release.Refinement.TypeSubstGateExamples	58	have si : SignatureInstance P [TypeCtx.valueParam] [] opDecl.tel [.value] [.tvar 0] [] := by
+SignatureInstance	Benitoite.Release.Refinement.TypeSubstGateExamples	77	¬ SignatureInstance P [ctorParam] Γ opDecl.tel [.value] [.tvar 0] [] := by
+SignatureInstance	Benitoite.Release.Refinement.TypeSubstGateExamples	91	have si : SignatureInstance P [ctorParam] [] funDecl.tel [.constructor 1] [.tvar 0] [] := by
+SignatureInstance	Benitoite.Release.Refinement.TypeSubstGateExamples	137	have si : SignatureInstance P [TypeCtx.valueParam] methodCtx methodSig.tel
+SignatureInstance	Benitoite.Release.Refinement.TypeSubstGateExamples	362	¬ SignatureInstance P [TypeCtx.valueParam] Γ funDecl.tel [.constructor 1] [.tvar 0] [] := by
+SignatureInstance	Benitoite.Release.Refinement.TypeSubstGateExamples	399	have si : SignatureInstance P [] [] opDecl.tel [.value] [nestedTy] [] := by
+SignatureInstance	Benitoite.Release.Refinement.ExternalLeafSelection	268	have inst : SignatureInstance program [] [] positiveSignature.parameters positiveSignature.kinds [] [] :=
+SignatureInstance	Benitoite.Release.Refinement.ExternalLeafSelection	381	SignatureInstance program [] Γ pairSignature.parameters pairSignature.kinds [] [] :=
+SignatureInstance	Benitoite.Release.Refinement.StandardListBodies	110	(inst : SignatureInstance P C Γ (Tel.instR [] s.tel) (TypeCtx.kinds s.tparams) ts [])
+SignatureInstance	Benitoite.Release.Refinement.StandardListBodies	202	SignatureInstance P (valueParams (if filter then 1 else 2)) Γ
+SignatureInstance	Benitoite.Release.Refinement.StandardOrdinaryListBodies	98	(inst : SignatureInstance P C Γ (Tel.instR [] s.tel) (TypeCtx.kinds s.tparams) ts [])
+SignatureInstance	Benitoite.Release.Refinement.StandardOrdinaryListBodies	255	have inst : SignatureInstance P o.context Γ o.definition.tel (TypeCtx.kinds o.definition.tparams) o.args [Eff.row 0] := by
+SignatureInstance	Benitoite.Release.Refinement.Context.Declarations	136	structure SignatureInstanceAt (P : Program) (D : List TParamDecl) (Γ : Ctx)
+SignatureInstance	Benitoite.Release.Refinement.Context.Declarations	147	theorem SignatureInstanceAt.forget {P D Γ t ks ts es} (h : SignatureInstanceAt P D Γ t ks ts es) :
+SignatureInstance	Benitoite.Release.Refinement.Context.Declarations	148	SignatureInstance P D Γ t ks ts es :=
+SignatureInstance	Benitoite.Release.Refinement.Surface.RangeFunctionExamples	139	SignatureInstance P [] Γ (Tel.instR [r] (inspectSig k).tel) [] [] [] := by
+SignatureInstance	Benitoite.Release.Refinement.Surface.RangeFunctionExamples	350	SignatureInstance P [] Γ
+SignatureInstance	Benitoite.Release.Refinement.Surface.Transport	251	theorem SignatureInstance.sameTypes {C Γ t ks ts es} (h : SignatureInstance P C Γ t ks ts es)
+SignatureInstance	Benitoite.Release.Refinement.Surface.Transport	252	(hs : P.SameTypes Q) : SignatureInstance Q C Γ t ks ts es :=
+SignatureInstance	Benitoite.Release.Refinement.Surface.RangeAdmissibilityExample	149	theorem signature_instance_rejected : ¬ SignatureInstance declarations.core [] []
+SignatureInstance	Benitoite.Release.Refinement.Surface.RangeAdmissibilityExample	204	¬ SignatureInstance declarations.core [] []
+SignatureInstance	Benitoite.Release.Refinement.Surface.Rules	107	SignatureInstance D.core C Γ (rangeTel rs fd.tel) (TypeCtx.kinds fd.tparams) ts es →
+SignatureInstance	Benitoite.Release.Refinement.Surface.Rules	113	SignatureInstance D.core C Γ (rangeTel rs fd.tel) (TypeCtx.kinds fd.tparams) ts es →
+SignatureInstance	Benitoite.Release.Refinement.Surface.Rules	118	SignatureInstance D.core C Γ (Tel.instR rs s.tel) (TypeCtx.kinds s.tparams) ts es →
+SignatureInstance	Benitoite.Release.Refinement.Surface.Rules	123	SignatureInstance D.core C Γ od.tel (List.replicate od.tparams.length .value) ts [] →
+SignatureInstance	Benitoite.Release.Refinement.Surface.Rules	127	SignatureInstance D.core C Γ od.tel (List.replicate od.tparams.length .value) ts [] →
+SignatureInstance	Benitoite.Release.Refinement.Surface.Rules	132	SignatureInstance D.core C Γ ms.tel (TypeCtx.kinds ms.tparams ++ [cd.argumentKind]) (ss ++ [τ]) es →
+SignatureInstance	Benitoite.Release.Refinement.Surface.Rules	319	SignatureInstance D.core C Γ d.parameters d.kinds ts [] →
+SignatureInstance	Benitoite.Release.Refinement.Surface.CheckFormation	326	(h : signatureInstance q P C Γ path t ks ts es = true) : SignatureInstance P C Γ t ks ts es := by
+SignatureInstance	Benitoite.Release.Refinement.Surface.OpenSurfaceCalls	75	theorem signature_norm_source {P C Γ t kinds ts es} (h : SignatureInstance P C Γ t kinds ts es) :
+SignatureInstance	Benitoite.Release.Refinement.Surface.OpenSurfaceCalls	76	SignatureInstance P C Γ (Tel.norm t) kinds ts es := by
+SignatureInstance	Benitoite.Release.Refinement.Surface.OpenSurfaceCalls	81	(h : SignatureInstance P C Γ t kinds ts es) (hw : u.WF 0 kinds.length 0)
+SignatureInstance	Benitoite.Release.Refinement.Surface.OpenSurfaceCalls	82	(he : Tel.norm u = Tel.norm t) : SignatureInstance P C Γ u kinds ts es := by
+SignatureInstance	Benitoite.Release.Refinement.Surface.RangeSignatureExample	109	private theorem signature_instance : SignatureInstance declarations.core [] []
+SignatureInstance	Benitoite.Release.Refinement.Surface.OpenSurface	48	∀ σ : Instance ks, SignatureInstance P C (rangeCtx σ.val Γ) (rangeTel σ.val t) kinds
+SignatureInstance	Benitoite.Release.Refinement.Surface.NormalContext	236	(h : ContextMap P B store Q C Γ Δ Ξ) (ht : SignatureInstance P C Γ t ks ts es) :
+SignatureInstance	Benitoite.Release.Refinement.Surface.NormalContext	237	SignatureInstance P C Δ t ks ts es :=
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstAux	119	(hi : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstBindings	126	private theorem typeEnv_prefix {P B C0 C1 ts es} (h : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstBindings	157	theorem Ty.substAt_shift_types {P B C0 C1 ts es} (h : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstBindings	164	theorem Eff.substAt_shift_types {P B C0 C1 ts es} (h : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstBindings	171	theorem Ctx.bindTypes_extend {P B C0 C1 ts es} (h : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstBindings	185	theorem Ctx.bindTypes_extendNone {P B C0 C1 ts es} (h : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstBindings	198	theorem Ctx.bindTypes_extendMany {P B C0 C1 ts es} (h : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstBindings	207	theorem Ctx.bindTypes_shiftE {P B C0 C1 ts es} (h : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstBindings	221	theorem OpSig.context_typeSubst {P B C0 C1 ts es} (h : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstBindings	241	theorem failureContext_typeSubst {P B C0 C1 ts es} (h : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstBindings	248	theorem BuilderKind.substAt_rename_shift {P B C0 C1 ts es} (h : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstBindings	255	theorem LocalCtx.typeSubst_extend {P B C0 C1 ts es} (h : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstBindings	268	theorem LocalCtx.typeSubst_localExtend {P B C0 C1 ts es} (h : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstBindings	276	theorem return_typeSubst_shiftV {P B C0 C1 ts es} (h : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstBindings	293	(hi : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstCalls	21	(hi : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstCalls	44	(hi : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstCalls	92	TypeSubstInput P B C0 C1 ts es → RowTransport Q Q' es →
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstCalls	136	(hi : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstCalls	147	TypeSubstInput P B C0 C1 ts es → RowTransport Q Q' es →
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstCalls	212	(hi : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstCalls	223	(hi : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstCalls	297	(hi : TypeSubstInput P B C0 C1 ts es) (hq : RowTransport Q Q' es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstCalls	370	(hi : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstCalls	387	(hi : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstCalls	417	(hi : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstCalls	483	theorem TypeSubstInput.under {P B C0 C1 ts es}
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstCalls	484	(h : TypeSubstInput P B C0 C1 ts es) (hf : B.CoreAssumptions P) (extra : TypeCtx) :
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstCalls	485	TypeSubstInput P B C0 (extra ++ C1) ts es :=
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstCalls	490	ClosedTypeSubstInput P B [TypeCtx.valueParam] [] [] [T] [] := by
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstCalls	528	TypeSubstInput P B C0 C1 ts es :=
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstCalls	545	(hi : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstCalls	566	(hi : TypeSubstInput P B C0 C1 ts es) (hb : B.sig b = some s)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstCalls	594	(hi : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstCalls	696	TypeSubstInput P B (ms.tparams ++ TypeCtx.values id.tparams) [] (ss++us) es := by
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstCalls	738	TypeSubstInput P B (ms.tparams ++ TypeCtx.values id.tparams) [] (ss++us) fs ∧
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstCalls	764	TypeSubstInput P B (ms.tparams ++ TypeCtx.values id.tparams) [] (ss++us) fs ∧
+TypeSubstInput	Benitoite.Release.Refinement.HandlerGeneral	313	private theorem op_context_inst {P B C ts} (hi : TypeSubstInput P B C [] ts [])
+TypeSubstInput	Benitoite.Release.Refinement.HandlerGeneral	329	private theorem op_result_inst {P B C ts} (hi : TypeSubstInput P B C [] ts [])
+TypeSubstInput	Benitoite.Release.Refinement.HandlerGeneral	334	private theorem op_effect_inst {P B C ts} (hi : TypeSubstInput P B C [] ts [])
+TypeSubstInput	Benitoite.Release.Refinement.HandlerGeneral	365	(inp : TypeSubstInput P B sg.tparams [] ts [])
+TypeSubstInput	Benitoite.Release.Refinement.HandlerGeneral	1010	simp only [failureContext,Ctx.bindTypes_extendNone inp.toTypeSubstInput,
+TypeSubstInput	Benitoite.Release.Refinement.HandlerGeneral	1011	Ctx.bindTypes_extend inp.toTypeSubstInput]
+TypeSubstInput	Benitoite.Release.Refinement.HandlerGeneral	1014	simp only [show (1 : Nat) = [T].length from rfl,op_result_inst inp.toTypeSubstInput,
+TypeSubstInput	Benitoite.Release.Refinement.HandlerGeneral	1015	op_effect_inst inp.toTypeSubstInput,Option.map_map,Function.comp_def] at hbody'
+TypeSubstInput	Benitoite.Release.Refinement.HandlerGeneral	1352	(hi : TypeSubstInput P B s.tparams [] ts []) (hsource : s.Scoped P) (ho : s.opEff ≠ none) :
+TypeSubstInput	Benitoite.Release.Refinement.HandlerGeneral	1529	have inp : TypeSubstInput P B s.tparams [] ts [] :=
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstCallSites	66	have inp : ClosedTypeSubstInput P B d.tparams [] [] ts es :=
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstCallSites	67	{toTypeSubstInput := hi.closedInput ha.types,context := CaptureContextRegular.empty P d.tparams}
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstCallSites	113	have inp : ClosedTypeSubstInput P B (ms.tparams ++ TypeCtx.values id.tparams) []
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstCallSites	115	{toTypeSubstInput := hi,context := CaptureContextRegular.bindParams_empty hdicts}
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstCallSites	126	(hl : P.ops o = some od) : TypeSubstInput P B (TypeCtx.values od.tparams) [] ts [] := by
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstCallSites	162	have inp : TypeSubstInput P B (TypeCtx.values d.tparams) [] ts [] := hcall.op_body_input rfl rfl rfl hd
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstCallSites	185	base.toTypeSubstInput (Or.inl rfl)
+TypeSubstInput	Benitoite.Release.Refinement.StandardModelCollectionInputs	402	have hi : TypeSubstInput (program externals) (builtins (program externals)) row.signature.tparams [] ts [] :=
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstContracts	7	structure TypeSubstInput (P : Program) (B : Builtins)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstContracts	20	structure ClosedTypeSubstInput (P : Program) (B : Builtins)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstContracts	22	: Prop extends TypeSubstInput P B C0 C1 ts es where
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstContracts	25	theorem ClosedTypeSubstInput.extend {P B C0 C1 Γ ts es a}
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstContracts	26	(h : ClosedTypeSubstInput P B C0 C1 Γ ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstContracts	28	ClosedTypeSubstInput P B C0 C1 (Γ.extend a) ts es :=
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstContracts	38	(P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (ClosedTypeSubstInput P B C0 C1 Γ ts es) → TypeSubstCode es (fun nr nt ne nv => v.SourceScoped nr nt ne nv) → RowTransport Q Q' es →
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstContracts	45	(P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (ClosedTypeSubstInput P B C0 C1 Γ ts es) → TypeSubstCode es (fun nr nt ne nv => scopedValues nr nt ne nv vs) → RowTransport Q Q' es →
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstContracts	52	(P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (ClosedTypeSubstInput P B C0 C1 Γ ts es) → TypeSubstCode es (fun nr nt ne nv => scopedValues nr nt ne nv vs) → RowTransport Q Q' es →
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstContracts	59	(P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (ClosedTypeSubstInput P B C0 C1 Γ ts es) → TypeSubstCode es (fun nr nt ne nv => m.SourceScoped nr nt ne nv) → RowTransport Q Q' es →
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstContracts	66	(P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (ClosedTypeSubstInput P B C0 C1 Γ ts es) → TypeSubstCode es (fun nr nt ne nv => scopedValues nr nt ne nv vs) → RowTransport Q Q' es →
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstContracts	73	(P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (ClosedTypeSubstInput P B C0 C1 Γ ts es) → TypeSubstCode es (fun nr nt ne nv => m.SourceScoped nr nt ne nv) → RowTransport Q Q' es →
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstContracts	96	(P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (ClosedTypeSubstInput P B C0 C1 Γ ts es) → TypeSubstCode es (fun nr nt ne nv => (match bases with | none => True | some b => b.SourceScoped nr nt ne nv) ∧ pattern.SourceScoped nr nt ne nv ∧ input.SourceScoped nr nt ne nv) → RowTransport Q Q' es →
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstContracts	103	(P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (ClosedTypeSubstInput P B C0 C1 Γ ts es) → TypeSubstCode es (fun nr nt ne nv => scopedArms nr nt ne nv arms) → RowTransport Q Q' es →
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstContracts	110	(P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (ClosedTypeSubstInput P B C0 C1 Γ ts es) → TypeSubstCode es (fun nr nt ne nv => scopedClauses nr nt ne nv clauses) → RowTransport Q Q' es →
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstContracts	117	(P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (ClosedTypeSubstInput P B C0 C1 Γ ts es) → TypeSubstCode es (fun nr nt ne nv => scopedClauses nr nt ne nv clauses) → RowTransport Q Q' es →
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstContracts	130	(P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => m.SourceScoped nr nt ne nv) → RowTransport Q Q' es →
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstContracts	137	(P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => m.SourceScoped nr nt ne nv) → RowTransport Q Q' es →
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstContracts	144	(P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => scopedArms nr nt ne nv arms) → RowTransport Q Q' es →
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstContracts	151	(P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => scopedClauses nr nt ne nv clauses) → RowTransport Q Q' es →
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstContracts	157	fun hf hi hc hq ht => h hf hi.toTypeSubstInput hc hq ht
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstContracts	160	fun hf hi hc hq ht => h hf hi.toTypeSubstInput hc hq ht
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstContracts	163	fun hf hi hc hq ht => h hf hi.toTypeSubstInput hc hq ht
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstContracts	166	fun hf hi hc hq ht => h hf hi.toTypeSubstInput hc hq ht
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstMain	8	(P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => v.SourceScoped nr nt ne nv) → RowTransport Q Q' es →
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstMain	14	(P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => scopedValues nr nt ne nv vs) → RowTransport Q Q' es →
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstMain	20	(P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => scopedValues nr nt ne nv vs) → RowTransport Q Q' es →
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstMain	26	(P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => scopedValues nr nt ne nv vs) → RowTransport Q Q' es →
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstMain	32	(P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => (match bases with | none => True | some b => b.SourceScoped nr nt ne nv) ∧ pattern.SourceScoped nr nt ne nv ∧ input.SourceScoped nr nt ne nv) → RowTransport Q Q' es →
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstMain	38	(P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => scopedClauses nr nt ne nv clauses) → RowTransport Q Q' es →
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstMain	43	fun hf hi hc hq ht => h hf hi.toTypeSubstInput hc hq ht
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstMain	46	fun hf hi hc hq ht => h hf hi.toTypeSubstInput hc hq ht
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstMain	49	fun hf hi hc hq ht => h hf hi.toTypeSubstInput hc hq ht
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstMain	52	fun hf hi hc hq ht => h hf hi.toTypeSubstInput hc hq ht
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstMain	55	fun hf hi hc hq ht => h hf hi.toTypeSubstInput hc hq ht
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstMain	58	fun hf hi hc hq ht => h hf hi.toTypeSubstInput hc hq ht
+TypeSubstInput	Benitoite.Release.Refinement.SuperClosure	39	have inp : TypeSubstInput P B (TypeCtx.values id.tparams) [] us [] :=
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstFormation	368	(h : TypeSubstInput P B C0 C1 ts es) :
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstFormation	384	(h : TypeSubstInput P B C0 C1 ts es) :
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstFormation	394	(hi : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstFormation	403	(hi : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstFormation	412	(hi : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstFormation	419	(hi : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstFormation	426	(hi : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstFormation	436	(hi : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstFormation	536	(h : TypeSubstInput P B C0 C1 ts es) :
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstFormation	551	(h : TypeSubstInput P B C0 C1 ts es) :
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstFormation	561	(hi : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstFormation	576	(hi : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstFormation	592	(hi : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstFormation	601	(hi : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstFormation	627	(hi : TypeSubstInput P B C0 C1 ts []) (hw : a.WF 0 0 0)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstFormation	637	(hi : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstFormation	650	(hi : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstFormation	663	(hi : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstFormation	689	(hi : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstFormation	1010	(hi : TypeSubstInput P B C0 C1 ts es)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstFormation	1020	(hi : TypeSubstInput P B C0 C1 ts es) (h : Pred.Sorted Γ (some a) p) :
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstFormation	1029	(hi : TypeSubstInput P B C0 C1 ts es) :
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstFormation	1035	(hi : TypeSubstInput P B C0 C1 ts es) (h : FactsWF P (C1 ++ C0) Γ Φ) :
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstLocalSignature	221	(hi : TypeSubstInput P B C0 C1 ts es) (sg : OpSig) (hw : sg.WF)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstGateExamples	19	ClosedTypeSubstInput P B [p] [] [] [a] [] := by
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstGateExamples	55	have inp : ClosedTypeSubstInput P B [TypeCtx.valueParam] [] [] [.bytes] [] :=
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstGateExamples	74	exact gate_op_case hf inp.toTypeSubstInput (Or.inl rfl) (by intro i hi; cases hi) src
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstGateExamples	88	have inp : ClosedTypeSubstInput P B [ctorParam] [] [] [.ctor .list] [] :=
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstGateExamples	115	exact gate_fun_case hf inp.toTypeSubstInput (Or.inl rfl) (by intro i hi; cases hi) src
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstGateExamples	131	have base : ClosedTypeSubstInput P B [TypeCtx.valueParam] [] [] [.bytes] [] :=
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstGateExamples	134	have inp : ClosedTypeSubstInput P B [TypeCtx.valueParam] [] methodCtx [.bytes] [] := by
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstGateExamples	202	(v := .var 0) (m := "m") hf inp.toTypeSubstInput (by intro i hi; cases hi) hc (by simp [methodClass])
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstGateExamples	227	have inp : ClosedTypeSubstInput P B [ctorParam] [] [] [.ctor (.data "GateData")] [] :=
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstGateExamples	237	(v := .const .unit) (e := Eff.empty) (L := []) hf inp.toTypeSubstInput ha
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstGateExamples	253	have inp : ClosedTypeSubstInput P B [ctorParam] [] [] [.ctor (.data "GateData")] [] :=
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstGateExamples	267	hf inp.toTypeSubstInput (by simp [NamesWF]) ha (by
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstGateExamples	293	have inp : ClosedTypeSubstInput P B [ctorParam] [] [] [.ctor .list] [] :=
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstGateExamples	298	have hb := ha.substAt hf inp.toTypeSubstInput
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstGateExamples	330	have base : ClosedTypeSubstInput P B [TypeCtx.valueParam] [] [] [.bytes] [] :=
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstGateExamples	332	have inp : ClosedTypeSubstInput P B [TypeCtx.valueParam] []
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstGateExamples	349	⟨hf.1, hf.2.1, hf.2.2.1, hf.2.2.2.hide⟩ inp.toTypeSubstInput ann
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstGateExamples	426	(hi : ClosedTypeSubstInput P B [] [] [] [] []) :
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstGateExamples	435	(ts := []) (es := []) hf hi.toTypeSubstInput (Or.inl rfl) (by intro i hi; cases hi)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstGateExamples	441	(hi : ClosedTypeSubstInput P B C0 C1 Γ ts es) :
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstGateExamples	448	hf hi.toTypeSubstInput (Or.inr ⟨0, 0, 0, 0, trivial⟩)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstGateExamples	454	(hi : ClosedTypeSubstInput P B C0 C1 Γ ts es) :
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstGateExamples	465	(hi.toTypeSubstInput.under hf.2.2.1 sg.tparams) (Or.inr ⟨0, 0, 0, 0, trivial⟩)
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstTypingMotives	8	(P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => v.SourceScoped nr nt ne nv) → RowTransport Q Q' es →
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstTypingMotives	13	(P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => scopedValues nr nt ne nv vs) → RowTransport Q Q' es →
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstTypingMotives	18	(P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => scopedValues nr nt ne nv vs) → RowTransport Q Q' es →
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstTypingMotives	23	(P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => m.SourceScoped nr nt ne nv) → RowTransport Q Q' es →
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstTypingMotives	28	(P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => scopedValues nr nt ne nv vs) → RowTransport Q Q' es →
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstTypingMotives	33	(P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => m.SourceScoped nr nt ne nv) → RowTransport Q Q' es →
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstTypingMotives	38	(P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => (match bases with | none => True | some b => b.SourceScoped nr nt ne nv) ∧ pattern.SourceScoped nr nt ne nv ∧ input.SourceScoped nr nt ne nv) → RowTransport Q Q' es →
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstTypingMotives	43	(P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => scopedArms nr nt ne nv arms) → RowTransport Q Q' es →
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstTypingMotives	48	(P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => scopedClauses nr nt ne nv clauses) → RowTransport Q Q' es →
+TypeSubstInput	Benitoite.Release.Refinement.TypeSubstTypingMotives	53	(P.WellFormed ∧ P.WellTyped B ∧ B.CoreAssumptions P ∧ Ψ.WF) → (TypeSubstInput P B C0 C1 ts es) → TypeSubstCode es (fun nr nt ne nv => scopedClauses nr nt ne nv clauses) → RowTransport Q Q' es →
+NormalRangeAssumptions	Benitoite.Release.Refinement.StandardModelCore	112	toNormalRangeAssumptions := weakNormalRangeAssumptions _
+NormalRangeAssumptions	Benitoite.Release.Refinement.RangeBuiltinResponses	42	theorem Builtins.NormalRangeAssumptions.of_raw {P B}
+NormalRangeAssumptions	Benitoite.Release.Refinement.RangeBuiltinResponses	44	Builtins.NormalRangeAssumptions P B where
+NormalRangeAssumptions	Benitoite.Release.Refinement.ModelTargets	464	(normal : Builtins.NormalRangeAssumptions P builtins) :
+NormalRangeAssumptions	Benitoite.Release.Refinement.ModelHttpConditions	349	(normal : Builtins.NormalRangeAssumptions P builtins) :
+NormalRangeAssumptions	Benitoite.Release.Refinement.RangeStandardPureRows	78	theorem weakNormalRangeAssumptions (P : Program) :
+NormalRangeAssumptions	Benitoite.Release.Refinement.RangeStandardPureRows	79	Builtins.NormalRangeAssumptions P (builtins P) :=
+NormalRangeAssumptions	Benitoite.Release.Refinement.RangeStandardPureRows	80	Builtins.NormalRangeAssumptions.of_raw (builtins_delta_rangesClosed P) (builtins_io_rangesClosed P)
+NormalRangeAssumptions	Benitoite.Release.Refinement.ExternalModelTransport	35	(h : Builtins.NormalRangeAssumptions P base) :
+NormalRangeAssumptions	Benitoite.Release.Refinement.ExternalModelTransport	36	Builtins.NormalRangeAssumptions P (builtins P base release) where
+NormalRangeAssumptions	Benitoite.Release.Refinement.ExternalModelTransport	133	theorem model_normal (P : Program) : Builtins.NormalRangeAssumptions P (model P) :=
+NormalRangeAssumptions	Benitoite.Release.Refinement.ExternalModelTransport	136	theorem targets_normal (P : Program) : Builtins.NormalRangeAssumptions P (targets P) where
+NormalRangeAssumptions	Benitoite.Release.Refinement.ExternalModelTransport	144	theorem http_normal (P : Program) : Builtins.NormalRangeAssumptions P (http P) where
+NormalRangeAssumptions	Benitoite.Release.Refinement.Model	200	theorem normalRanges (P : Program) : Builtins.NormalRangeAssumptions P builtins where
+NormalRangeAssumptions	Benitoite.Release.Refinement.TargetModelConditions	35	(normal : Builtins.NormalRangeAssumptions P B) : Builtins.CoreAssumptions P B where
+NormalRangeAssumptions	Benitoite.Release.Refinement.TargetModelConditions	36	toNormalRangeAssumptions := normal
+NormalRangeAssumptions	Benitoite.Release.Refinement.TargetModelConditions	59	(normal : Builtins.NormalRangeAssumptions P B) :
+NormalRangeAssumptions	Benitoite.Release.Refinement.BuiltinResponse	67	structure Builtins.NormalRangeAssumptions (P : Program) (B : Builtins) : Prop where
+NormalRangeAssumptions	Benitoite.Release.Refinement.ConstraintAssumptions	110	Builtins.NormalRangeAssumptions P B where
+StateTyE	Benitoite.Release.Refinement.ReplyState	27	StateTyE P B σ Eb (.run (Closure.pure (.ret v)) k μ) := by
+StateTyE	Benitoite.Release.Refinement.ReplyState	35	theorem StateTyE.error_from_run {P B σ Eb q k μ rs}
+StateTyE	Benitoite.Release.Refinement.ReplyState	36	(h : StateTyE P B σ Eb (.run q k μ)) : StateTyE P B σ Eb (.error rs k μ) := by
+StateTyE	Benitoite.Release.Refinement.ReplyState	40	theorem StateTyE.exit_from_run {P B σ Eb q k μ n rs}
+StateTyE	Benitoite.Release.Refinement.ReplyState	41	(h : StateTyE P B σ Eb (.run q k μ)) : StateTyE P B σ Eb (.exit n rs k μ) := by
+StateTyE	Benitoite.Release.Refinement.ReplyState	56	theorem StateTyE.primitive_value_all {P B σ Eb q b ts es rs ws k μ s v}
+StateTyE	Benitoite.Release.Refinement.ReplyState	58	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .app (.prim b ts es (List.map RangeIx.fixed rs)) ws)
+StateTyE	Benitoite.Release.Refinement.ReplyState	62	StateTyE P B σ Eb (.run (Closure.pure (.ret v)) k μ) := by
+StateTyE	Benitoite.Release.Refinement.ReplyState	78	theorem StateTyE.primitive_error_all {P B σ Eb q b ts es rs ws k μ s r}
+StateTyE	Benitoite.Release.Refinement.ReplyState	79	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .app (.prim b ts es (List.map RangeIx.fixed rs)) ws)
+StateTyE	Benitoite.Release.Refinement.ReplyState	82	Step P B σ (.run q k μ) none (.error [r] k μ) ∧ StateTyE P B σ Eb (.error [r] k μ) :=
+StateTyE	Benitoite.Release.Refinement.ReplyState	85	theorem StateTyE.io_value_all {P B σ Eb q b ts es rs ws k μ s v obs}
+StateTyE	Benitoite.Release.Refinement.ReplyState	87	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .app (.prim b ts es (List.map RangeIx.fixed rs)) ws)
+StateTyE	Benitoite.Release.Refinement.ReplyState	91	StateTyE P B σ Eb (.run (Closure.pure (.ret v)) k μ) := by
+StateTyE	Benitoite.Release.Refinement.ReplyState	105	theorem StateTyE.io_error_all {P B σ Eb q b ts es rs ws k μ s r obs}
+StateTyE	Benitoite.Release.Refinement.ReplyState	106	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .app (.prim b ts es (List.map RangeIx.fixed rs)) ws)
+StateTyE	Benitoite.Release.Refinement.ReplyState	110	StateTyE P B σ Eb (.error [r] k μ) :=
+StateTyE	Benitoite.Release.Refinement.ReplyState	113	theorem StateTyE.io_exit_all {P B σ Eb q b ts es rs ws k μ s n obs}
+StateTyE	Benitoite.Release.Refinement.ReplyState	114	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .app (.prim b ts es (List.map RangeIx.fixed rs)) ws)
+StateTyE	Benitoite.Release.Refinement.ReplyState	118	StateTyE P B σ Eb (.exit n [] k μ) :=
+StateTyE	Benitoite.Release.Refinement.HandlerOperation	199	theorem StateTyE.operation_under_guard_false
+StateTyE	Benitoite.Release.Refinement.HandlerOperation	202	(h : StateTyE P B σ Eb (.run (Closure.pure (.app (.op o []) [arg]))
+StateTyE	Benitoite.Release.Refinement.HandlerOperation	277	theorem StateTyE.operation_one {P B σ Eb o name x y eff v cap cs k1 k2 k μ body l}
+StateTyE	Benitoite.Release.Refinement.HandlerOperation	279	(h : StateTyE P B σ Eb (.run (Closure.pure (.app (.op o []) [v])) k μ))
+StateTyE	Benitoite.Release.Refinement.HandlerOperation	289	StateTyE P B σ Eb
+StateTyE	Benitoite.Release.Refinement.HandlerOperation	434	theorem StateTyE.operation_typeScope {P B σ Eb o ts v k μ}
+StateTyE	Benitoite.Release.Refinement.HandlerOperation	435	(h : StateTyE P B σ Eb (.run (Closure.pure (.app (.op o ts) [v])) k μ)) :
+StateTyE	Benitoite.Release.Refinement.CaptureReadBoundary	268	private theorem source_typed (l : Nat) (σ : PathEnv) : StateTyE modelProgram modelBuiltins σ Eff.empty
+StateTyE	Benitoite.Release.Refinement.CaptureReadBoundary	286	StateTyE modelProgram modelBuiltins σ Eff.empty (.run (Closure.pure (call 7)) [] Store.empty) ∧
+StateTyE	Benitoite.Release.Refinement.CaptureReadBoundary	287	StateTyE modelProgram modelBuiltins σ Eff.empty (.run (Closure.pure (call 8)) [] Store.empty) ∧
+StateTyE	Benitoite.Release.Refinement.CaptureReadBoundary	301	(StateTyE modelProgram modelBuiltins σ Eff.empty (.error ["HiddenBuilder7"] [] Store.empty) ∧
+StateTyE	Benitoite.Release.Refinement.CaptureReadBoundary	303	(StateTyE modelProgram modelBuiltins σ Eff.empty (.error ["HiddenBuilderOther"] [] Store.empty) ∧
+StateTyE	Benitoite.Release.Refinement.ScopedTargetInputs	22	(state : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.ScopedTargetInputs	51	(state : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.ScopedTargetInputs	59	StateTyE P B σ Eb (destination out k μ) := by
+StateTyE	Benitoite.Release.Refinement.ScopedTargetInputs	73	(state : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.ScopedTargetInputs	83	StateTyE P B σ Eb (destination out k μ) ∧
+StateTyE	Benitoite.Release.Refinement.ScopedTargetInputs	120	(declared : P.EffectsOk B) (state : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.ScopedTargetInputs	130	StateTyE P B σ Eb
+StateTyE	Benitoite.Release.Refinement.ScopedTargetInputs	139	(state : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.ScopedTargetInputs	147	(state : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.ScopedTargetInputs	154	StateTyE P B σ Eb
+StateTyE	Benitoite.Release.Refinement.ScopedTargetInputs	163	(state : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.ScopedTargetInputs	173	StateTyE P B σ Eb
+StateTyE	Benitoite.Release.Refinement.ScopedTargetInputs	185	(state : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.ScopedTargetInputs	192	StateTyE P B σ Eb
+StateTyE	Benitoite.Release.Refinement.ScopedTargetInputs	200	(state : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.ScopedTargetInputs	203	∃ next, Step P B σ (.run q k μ) none next ∧ StateTyE P B σ Eb next := by
+StateTyE	Benitoite.Release.Refinement.ScopedTargetInputs	209	(state : StateTyE P B σ Eb (.run q k μ)) (view : q.view = .app (.prim b [] [] []) [])
+StateTyE	Benitoite.Release.Refinement.ScopedTargetInputs	213	StateTyE P B σ Eb (.run (.mk q.capture (.issuePathBases b)) k μ) := by
+StateTyE	Benitoite.Release.Refinement.ScopedTargetInputs	221	(state : StateTyE P B σ Eb (.run q k μ)) (view : q.view = .issuePathBases b)
+StateTyE	Benitoite.Release.Refinement.ScopedTargetInputs	227	StateTyE P B σ Eb (.run (Closure.pure (.ret (.pathBases σ))) k μ) := by
+StateTyE	Benitoite.Release.Refinement.ScopedTargetInputs	235	(state : StateTyE P ModelTargets.builtins σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.ScopedTargetInputs	240	StateTyE P ModelTargets.builtins σ Eb (destination out k μ) := by
+StateTyE	Benitoite.Release.Refinement.ScopedTargetInputs	248	(state : StateTyE P ModelTargets.builtins σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.ScopedTargetInputs	254	StateTyE P ModelTargets.builtins σ Eb (destination out k μ) := by
+StateTyE	Benitoite.Release.Refinement.ScopedTargetInputs	264	(state : StateTyE P ModelHttp.builtins σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.ScopedTargetInputs	269	StateTyE P ModelHttp.builtins σ Eb (destination out k μ) := by
+StateTyE	Benitoite.Release.Refinement.ScopedTargetInputs	277	(state : StateTyE P ModelHttp.builtins σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.ScopedTargetInputs	283	StateTyE P ModelHttp.builtins σ Eb (destination out k μ) := by
+StateTyE	Benitoite.Release.Refinement.ScopedTargetInputs	292	(state : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.ScopedTargetInputs	307	(state : StateTyE P ModelHttp.builtins σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.ScopedTargetInputs	314	StateTyE P ModelHttp.builtins σ Eb
+StateTyE	Benitoite.Release.Refinement.ScopedTargetInputs	324	(state : StateTyE P Model.builtins σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.ScopedTargetInputs	330	StateTyE P Model.builtins σ Eb (.run (Closure.pure (.ret (.pathBases σ))) k μ) := by
+StateTyE	Benitoite.Release.Refinement.ControlLeafSelection	27	theorem StateTyE.control_leaf {P B σ Eb s event dest}
+StateTyE	Benitoite.Release.Refinement.ControlLeafSelection	29	(h : StateTyE P B σ Eb s) (hi : ControlLeafInputs P B σ s event dest) :
+StateTyE	Benitoite.Release.Refinement.ControlLeafSelection	30	Step P B σ s event dest ∧ StateTyE P B σ Eb dest ∧ LocalStateInvariant P B σ dest := by
+StateTyE	Benitoite.Release.Refinement.ControlLeafSelection	31	have result : Step P B σ s event dest ∧ StateTyE P B σ Eb dest := by
+StateTyE	Benitoite.Release.Refinement.ControlLeafSelection	46	StateTyE P B σ Eff.empty (.run (Closure.pure (.ret (.const .unit))) [] Store.empty) := by
+StateTyE	Benitoite.Release.Refinement.ControlLeafSelection	53	have hs : StateTyE P B σ Eff.empty (.run (Closure.pure (.escape (.const .unit))) [.mark] Store.empty) :=
+StateTyE	Benitoite.Release.Refinement.ControlLeafSelection	64	StateTyE P B σ Eff.empty (.error [rResume] [] Store.empty)) ∧
+StateTyE	Benitoite.Release.Refinement.ControlLeafSelection	67	StateTyE P B σ Eff.empty (.run (Closure.pure (.escape (.const .unit))) [.mark] Store.empty)) := by
+StateTyE	Benitoite.Release.Refinement.ControlLeafSelection	74	have he : StateTyE P B σ Eff.empty (.error [rResume] [.mark] Store.empty) :=
+StateTyE	Benitoite.Release.Refinement.ControlLeafSelection	87	have hs : StateTyE P B σ Eff.empty
+StateTyE	Benitoite.Release.Refinement.ControlLeafSelection	105	StateTyE P B σ Eff.empty (.error [rResume] [] Store.empty)) ∧
+StateTyE	Benitoite.Release.Refinement.ControlLeafSelection	108	StateTyE P B σ Eff.empty (.run (Closure.pure (.escape (.const .unit))) [.mark] Store.empty)) := by
+StateTyE	Benitoite.Release.Refinement.ControlLeafSelection	117	StateTyE P B σ Eff.empty (.run (Closure.pure (.ret (.const .unit))) [] Store.empty) := by
+StateTyE	Benitoite.Release.Refinement.AtStateLeaves	63	theorem StateTyE.at_ok_all {P B σ Eb q kind name shape bases pattern input index snapshot pat target bound t k μ}
+StateTyE	Benitoite.Release.Refinement.AtStateLeaves	65	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.AtStateLeaves	73	StateTyE P B σ Eb
+StateTyE	Benitoite.Release.Refinement.AtStateLeaves	140	theorem StateTyE.at_error_all {P B σ Eb q kind name shape bases pattern input index snapshot pat target bound detail k μ}
+StateTyE	Benitoite.Release.Refinement.AtStateLeaves	141	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.AtStateLeaves	148	StateTyE P B σ Eb (.run (Closure.pure (.ret (.con shape.error [.scoped name kind (.fixed bound),q.capture.closeTy shape.errorType]
+StateTyE	Benitoite.Release.Refinement.AtStateLeaves	176	theorem StateTyE.at_prepare_error_all {P B σ Eb q kind name shape bases pattern input index detail k μ}
+StateTyE	Benitoite.Release.Refinement.AtStateLeaves	177	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.AtStateLeaves	182	StateTyE P B σ Eb (.run (Closure.pure (.ret (.con shape.error [.scoped name kind index,q.capture.closeTy shape.errorType]
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	231	StateTyE modelProgram modelBuiltins σ Eb (.run (Closure.pure (.ret value)) k μ) := by
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	241	StateTyE modelProgram modelBuiltins σ Eb (.run (Closure.pure (.escape value)) k μ) := by
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	273	StateTyE modelProgram modelBuiltins σ empty (.run (Closure.pure (.ret value)) [] usedStore) ∧
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	274	StateTyE modelProgram modelBuiltins σ empty (.run (Closure.pure (.ret value)) [] (savedStore.set 0 .used)) ∧
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	275	StateTyE modelProgram modelBuiltins σ empty (.run (Closure.pure (.escape value)) [.mark] usedStore) ∧
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	276	StateTyE modelProgram modelBuiltins σ empty (.run (Closure.pure (.escape value)) [.mark] (savedStore.set 0 .used)) := by
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	320	StateTyE modelProgram modelBuiltins σ empty (.error [rResume] [] usedStore) := by
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	327	have h : StateTyE modelProgram modelBuiltins σ empty
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	336	StateTyE modelProgram modelBuiltins σ Eb (.error rs k μ) ∧
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	337	StateTyE modelProgram modelBuiltins σ Eb (.exit n rs k μ) :=
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	342	StateTyE modelProgram modelBuiltins σ empty (.error [rResume] [] usedStore) ∧
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	343	StateTyE modelProgram modelBuiltins σ empty (.exit 7 [rResume] [] usedStore) ∧
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	344	StateTyE modelProgram modelBuiltins σ empty (.error [rResume] [] (savedStore.set 0 .used)) ∧
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	345	StateTyE modelProgram modelBuiltins σ empty (.exit 7 [rResume] [] (savedStore.set 0 .used)) := by
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	357	StateTyE modelProgram modelBuiltins σ empty (.error [rResume] [] Store.empty) ∧
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	358	StateTyE modelProgram modelBuiltins σ empty (.exit 7 [rResume] [] Store.empty) ∧
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	359	StateTyE modelProgram modelBuiltins σ state (.error [rResume] [] Store.empty) ∧
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	360	StateTyE modelProgram modelBuiltins σ state (.error [rResume,rValueTooLarge] [] Store.empty) ∧
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	361	StateTyE modelProgram modelBuiltins σ state (.exit 7 [rResume] [] Store.empty) ∧
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	362	StateTyE modelProgram modelBuiltins σ state (.exit 7 [rResume,rValueTooLarge] [] Store.empty) := by
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	373	StateTyE modelProgram modelBuiltins σ state (.run (Closure.pure (.ret value)) [] Store.empty) ∧
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	374	StateTyE modelProgram modelBuiltins σ state (.error [rValueTooLarge] [] Store.empty) ∧
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	375	StateTyE modelProgram modelBuiltins σ state (.run (Closure.pure (.escape value)) [.mark] Store.empty) ∧
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	376	StateTyE modelProgram modelBuiltins σ state (.error [rValueTooLarge] [.mark] Store.empty) := by
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	386	StateTyE modelProgram modelBuiltins σ state
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	392	have h : StateTyE modelProgram modelBuiltins σ state
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	414	StateTyE modelProgram modelBuiltins σ empty
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	428	∃ l, StateTyE modelProgram modelBuiltins σ empty
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	449	(∃ l, StateTyE modelProgram modelBuiltins σ empty
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	451	(∃ l, StateTyE modelProgram modelBuiltins σ empty
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	453	(∃ l, StateTyE modelProgram modelBuiltins σ empty
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	461	StateTyE modelProgram modelBuiltins σ empty
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	469	have h : StateTyE modelProgram modelBuiltins σ empty
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	474	have hnew : StateTyE modelProgram modelBuiltins σ empty
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	493	StateTyE modelProgram modelBuiltins σ empty
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	496	StateTyE modelProgram modelBuiltins σ empty
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	511	have h : StateTyE modelProgram modelBuiltins σ empty
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	632	StateTyE modelProgram modelBuiltins σ empty
+StateTyE	Benitoite.Release.Refinement.HandlerStoreExamples	647	StateTyE modelProgram modelBuiltins σ empty (.run (Closure.pure (.resume (.loc 0) value)) [] usedStore) ∧
+StateTyE	Benitoite.Release.Refinement.ReferencePreservation	188	theorem StateTyE.reference_new {P B σ Eb b ts es rs v k μ s l}
+StateTyE	Benitoite.Release.Refinement.ReferencePreservation	190	(h : StateTyE P B σ Eb (.run (Closure.pure (.app (.prim b ts es (List.map RangeIx.fixed rs)) [v])) k μ))
+StateTyE	Benitoite.Release.Refinement.ReferencePreservation	192	StateTyE P B σ Eb (.run (Closure.pure (.ret (.loc l))) k (μ.set l (.val v))) := by
+StateTyE	Benitoite.Release.Refinement.ReferencePreservation	214	theorem StateTyE.reference_get {P B σ Eb b ts es rs l k μ s v}
+StateTyE	Benitoite.Release.Refinement.ReferencePreservation	216	(h : StateTyE P B σ Eb (.run (Closure.pure (.app (.prim b ts es (List.map RangeIx.fixed rs)) [.loc l])) k μ))
+StateTyE	Benitoite.Release.Refinement.ReferencePreservation	218	StateTyE P B σ Eb (.run (Closure.pure (.ret v)) k μ) := by
+StateTyE	Benitoite.Release.Refinement.ReferencePreservation	232	theorem StateTyE.reference_set {P B σ Eb b ts es rs l v k μ s}
+StateTyE	Benitoite.Release.Refinement.ReferencePreservation	234	(h : StateTyE P B σ Eb (.run (Closure.pure (.app (.prim b ts es (List.map RangeIx.fixed rs)) [.loc l,v])) k μ))
+StateTyE	Benitoite.Release.Refinement.ReferencePreservation	236	StateTyE P B σ Eb (.run (Closure.pure (.ret (.const .unit))) k (μ.set l (.val v))) := by
+StateTyE	Benitoite.Release.Refinement.ReferencePreservation	462	theorem StateTyE.reference_update {P B σ Eb b ts es rs l runtime body k μ s}
+StateTyE	Benitoite.Release.Refinement.ReferencePreservation	464	(h : StateTyE P B σ Eb (.run (Closure.pure (.app (.prim b ts es (List.map RangeIx.fixed rs)) [.loc l,.closure runtime body])) k μ))
+StateTyE	Benitoite.Release.Refinement.ReferencePreservation	466	StateTyE P B σ Eb
+StateTyE	Benitoite.Release.Refinement.ReferencePreservation	540	theorem StateTyE.reference_new_transition {P B σ Eb b ts es rs v k μ s l}
+StateTyE	Benitoite.Release.Refinement.ReferencePreservation	542	(h : StateTyE P B σ Eb (.run (Closure.pure (.app (.prim b ts es (List.map RangeIx.fixed rs)) [v])) k μ))
+StateTyE	Benitoite.Release.Refinement.ReferencePreservation	547	StateTyE P B σ Eb (.run (Closure.pure (.ret (.loc l))) k (μ.set l (.val v))) := by
+StateTyE	Benitoite.Release.Refinement.ReferencePreservation	550	StateTyE.reference_new hA ⟨Ψ,R,a,c,e,e1,hsμ,hq,he,hk0,had,hclosed,hkc,hμc,hranges⟩ hs hk hl⟩
+StateTyE	Benitoite.Release.Refinement.ReferencePreservation	552	theorem StateTyE.reference_get_transition {P B σ Eb b ts es rs l k μ s v}
+StateTyE	Benitoite.Release.Refinement.ReferencePreservation	554	(h : StateTyE P B σ Eb (.run (Closure.pure (.app (.prim b ts es (List.map RangeIx.fixed rs)) [.loc l])) k μ))
+StateTyE	Benitoite.Release.Refinement.ReferencePreservation	558	StateTyE P B σ Eb (.run (Closure.pure (.ret v)) k μ) := by
+StateTyE	Benitoite.Release.Refinement.ReferencePreservation	561	StateTyE.reference_get hA ⟨Ψ,R,a,c,e,e1,hsμ,hq,he,hk0,had,hclosed,hkc,hμc,hranges⟩ hs hk hl⟩
+StateTyE	Benitoite.Release.Refinement.ReferencePreservation	563	theorem StateTyE.reference_set_transition {P B σ Eb b ts es rs l v k μ s}
+StateTyE	Benitoite.Release.Refinement.ReferencePreservation	565	(h : StateTyE P B σ Eb (.run (Closure.pure (.app (.prim b ts es (List.map RangeIx.fixed rs)) [.loc l,v])) k μ))
+StateTyE	Benitoite.Release.Refinement.ReferencePreservation	570	StateTyE P B σ Eb (.run (Closure.pure (.ret (.const .unit))) k (μ.set l (.val v))) := by
+StateTyE	Benitoite.Release.Refinement.ReferencePreservation	573	StateTyE.reference_set hA ⟨Ψ,R,a,c,e,e1,hsμ,hq,he,hk0,had,hclosed,hkc,hμc,hranges⟩ hs hk⟩
+StateTyE	Benitoite.Release.Refinement.ReferencePreservation	575	theorem StateTyE.reference_update_transition {P B σ Eb b ts es rs l runtime body k μ s}
+StateTyE	Benitoite.Release.Refinement.ReferencePreservation	577	(h : StateTyE P B σ Eb (.run (Closure.pure (.app (.prim b ts es (List.map RangeIx.fixed rs)) [.loc l,.closure runtime body])) k μ))
+StateTyE	Benitoite.Release.Refinement.ReferencePreservation	583	StateTyE P B σ Eb
+StateTyE	Benitoite.Release.Refinement.ReferencePreservation	589	StateTyE.reference_update hA ⟨Ψ,R,a,c,e,e1,hsμ,hq,he,hk0,had,hclosed,hkc,hμc,hranges⟩ hs hk⟩
+StateTyE	Benitoite.Release.Refinement.StepLeafSelection	253	theorem StateTyE.selected_primitive_step {P B σ Eb externalOracle rel fresh q b ts es rs ws k μ sg}
+StateTyE	Benitoite.Release.Refinement.StepLeafSelection	255	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .app (.prim b ts es (List.map RangeIx.fixed rs)) ws)
+StateTyE	Benitoite.Release.Refinement.IntervalControlLeaves	13	(source : StateTyE P B σ Eb (.run q k μ)) (view : q.view = .ret v)
+StateTyE	Benitoite.Release.Refinement.IntervalControlLeaves	24	(source : StateTyE P B σ Eb s) (input : ControlLeafInputs P B σ s ev dest) :
+StateTyE	Benitoite.Release.Refinement.IntervalControlLeaves	25	Step P B σ s ev dest ∧ StateTyE P B σ Eb dest ∧ dest.Inputs P B σ Eb := by
+StateTyE	Benitoite.Release.Refinement.IntervalControlLeaves	32	(source : StateTyE P B σ Eb (.run q (.letF n :: k) μ)) (view : q.view = .escape v)
+StateTyE	Benitoite.Release.Refinement.IntervalControlLeaves	35	StateTyE P B σ Eb (.run (Closure.pure (.escape v)) k μ) ∧
+StateTyE	Benitoite.Release.Refinement.IntervalControlLeaves	44	(source : StateTyE P B σ Eb (.run q (.handleF cap handler :: k) μ)) (view : q.view = .escape v)
+StateTyE	Benitoite.Release.Refinement.IntervalControlLeaves	47	StateTyE P B σ Eb (.run (Closure.pure (.escape v)) k μ) ∧
+StateTyE	Benitoite.Release.Refinement.IntervalControlLeaves	57	(source : StateTyE P B σ Eb (.run q (.mark :: k) μ)) (view : q.view = .escape v)
+StateTyE	Benitoite.Release.Refinement.IntervalControlLeaves	60	StateTyE P B σ Eb (.run (Closure.pure (.ret v)) k μ) ∧
+StateTyE	Benitoite.Release.Refinement.IntervalControlLeaves	74	(source : StateTyE P B σ Eb (.error errors (.letF n :: k) μ)) :
+StateTyE	Benitoite.Release.Refinement.IntervalControlLeaves	76	StateTyE P B σ Eb (.error errors k μ) := by
+StateTyE	Benitoite.Release.Refinement.IntervalControlLeaves	82	(source : StateTyE P B σ Eb (.error errors (.mark :: k) μ)) :
+StateTyE	Benitoite.Release.Refinement.IntervalControlLeaves	84	StateTyE P B σ Eb (.error errors k μ) := by
+StateTyE	Benitoite.Release.Refinement.IntervalControlLeaves	90	(source : StateTyE P B σ Eb (.exit code errors (.letF n :: k) μ)) :
+StateTyE	Benitoite.Release.Refinement.IntervalControlLeaves	92	StateTyE P B σ Eb (.exit code errors k μ) ∧ (State.exit code errors k μ).Inputs P B σ Eb := by
+StateTyE	Benitoite.Release.Refinement.IntervalControlLeaves	97	(source : StateTyE P B σ Eb (.exit code errors (.mark :: k) μ)) :
+StateTyE	Benitoite.Release.Refinement.IntervalControlLeaves	99	StateTyE P B σ Eb (.exit code errors k μ) ∧ (State.exit code errors k μ).Inputs P B σ Eb := by
+StateTyE	Benitoite.Release.Refinement.IntervalControlLeaves	105	(source : StateTyE P B σ Eb (.run q (.letF n :: k) μ)) (view : q.view = .escape v)
+StateTyE	Benitoite.Release.Refinement.IntervalControlLeaves	111	(source : StateTyE P B σ Eb (.run q (.handleF cap handler :: k) μ)) (view : q.view = .escape v)
+StateTyE	Benitoite.Release.Refinement.IntervalControlLeaves	117	(source : StateTyE P B σ Eb (.run q (.mark :: k) μ)) (view : q.view = .escape v)
+StateTyE	Benitoite.Release.Refinement.IntervalControlLeaves	122	(source : StateTyE P B σ Eb (.error errors (.letF n :: k) μ)) :=
+StateTyE	Benitoite.Release.Refinement.IntervalControlLeaves	126	(source : StateTyE P B σ Eb (.error errors (.mark :: k) μ)) :=
+StateTyE	Benitoite.Release.Refinement.IntervalControlLeaves	130	(source : StateTyE P B σ Eb (.exit code errors (.letF n :: k) μ)) :=
+StateTyE	Benitoite.Release.Refinement.IntervalControlLeaves	134	(source : StateTyE P B σ Eb (.exit code errors (.mark :: k) μ)) :=
+StateTyE	Benitoite.Release.Refinement.IntervalControlLeaves	144	StateTyE P B σ Eff.empty (.run (Closure.pure (.ret (.const (.boolean true)))) [] Store.empty) ∧
+StateTyE	Benitoite.Release.Refinement.IntervalControlLeaves	154	have source : StateTyE P B σ Eff.empty
+StateTyE	Benitoite.Release.Refinement.IntervalControlLeaves	169	StateTyE P B σ Eff.empty (.run (Closure.pure (.ret (.const (.boolean true)))) [] Store.empty) ∧
+StateTyE	Benitoite.Release.Refinement.IntervalControlLeaves	176	(source : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.IntervalControlLeaves	194	(source : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.AtErrorReaders	61	(state : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.AtErrorReaders	71	StateTyE P B σ Eb
+StateTyE	Benitoite.Release.Refinement.LegacyFullEmbeddingExamples	256	Benitoite.Release.StateTyE oldProgram oldBuiltins E
+StateTyE	Benitoite.Release.Refinement.AtTargets	30	theorem StateTyE.at_index {P B σ Eb q k μ kind name shape bases pattern input index}
+StateTyE	Benitoite.Release.Refinement.AtTargets	31	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.AtTargets	38	theorem StateTyE.at_prepare_failure {P B σ Eb q k μ kind name shape bases pattern input index detail}
+StateTyE	Benitoite.Release.Refinement.AtTargets	39	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.AtTargets	46	StateTyE P B σ Eb
+StateTyE	Benitoite.Release.Refinement.AtTargets	52	theorem StateTyE.at_step {P B σ Eb q k μ kind name shape bases pattern input index}
+StateTyE	Benitoite.Release.Refinement.AtTargets	54	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.AtTargets	56	∃ next, Step P B σ (.run q k μ) none next ∧ StateTyE P B σ Eb next := by
+StateTyE	Benitoite.Release.Refinement.AtTargets	141	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.AtTargets	143	∃ next, Step P B σ (.run q k μ) none next ∧ StateTyE P B σ Eb next :=
+StateTyE	Benitoite.Release.Refinement.MatchStateExamples	74	StateTyE P B σ Eff.empty (.run (Closure.pure m) [] Store.empty) := by
+StateTyE	Benitoite.Release.Refinement.MatchStateExamples	82	StateTyE P B σ Eff.empty
+StateTyE	Benitoite.Release.Refinement.MatchStateExamples	92	StateTyE P B σ Eff.empty
+StateTyE	Benitoite.Release.Refinement.MatchStateExamples	104	StateTyE P B σ Eff.empty (.run (.mk (Capture.empty.extendMany [unit,.list [unit]]) result) [] Store.empty)
+StateTyE	Benitoite.Release.Refinement.MatchStateExamples	106	StateTyE P B σ Eff.empty (.matchRun root Capture.empty (guardArms b) 1 [] Store.empty) := by
+StateTyE	Benitoite.Release.Refinement.MatchStateExamples	113	StateTyE P B σ Eff.empty (.run (.mk (Capture.empty.extendMany [unit,.list [unit]]) result) [] Store.empty) :=
+StateTyE	Benitoite.Release.Refinement.MatchStateExamples	117	StateTyE P B σ Eff.empty (.matchRun root Capture.empty (guardArms false) 1 [] Store.empty) :=
+StateTyE	Benitoite.Release.Refinement.MatchStateExamples	121	StateTyE P B σ Eff.empty (.run (Closure.pure result) [] Store.empty) := by
+StateTyE	Benitoite.Release.Refinement.MatchStateExamples	131	StateTyE P B σ Eff.empty (.error [] [] Store.empty) ∧
+StateTyE	Benitoite.Release.Refinement.MatchStateExamples	132	StateTyE P B σ Eff.empty (.exit 0 [] [] Store.empty) := by
+StateTyE	Benitoite.Release.Refinement.MatchStateExamples	134	have herr : StateTyE P B σ Eff.empty
+StateTyE	Benitoite.Release.Refinement.MatchStateExamples	137	have hext : StateTyE P B σ Eff.empty
+StateTyE	Benitoite.Release.Refinement.MatchStateExamples	143	StateTyE P B σ Eff.empty (.error [] [] Store.empty) ∧
+StateTyE	Benitoite.Release.Refinement.MatchStateExamples	144	StateTyE P B σ Eff.empty (.exit 0 [] [] Store.empty) := guard_propagation hP hPB hB
+StateTyE	Benitoite.Release.Refinement.MatchStateExamples	199	StateTyE P B σ Eff.empty (.run (.mk (Capture.empty.extendMany [unit,.list [unit]]) result) [] Store.empty) :=
+StateTyE	Benitoite.Release.Refinement.MatchStateExamples	203	StateTyE P B σ Eff.empty (.run (Closure.pure result) [] Store.empty) := handler_returned hP hPB hB
+StateTyE	Benitoite.Release.Refinement.LambdaApplicationExamples	57	StateTyE P B σ E s := by
+StateTyE	Benitoite.Release.Refinement.LambdaApplicationExamples	130	StateTyE P B σ E initial := by
+StateTyE	Benitoite.Release.Refinement.LambdaApplicationExamples	147	StateTyE P B σ E initial ∧
+StateTyE	Benitoite.Release.Refinement.LambdaApplicationExamples	168	StateTyE P B σ E (target [] Store.empty) := by
+StateTyE	Benitoite.Release.Refinement.LambdaApplicationExamples	176	∃ source dest, StateTyE P B σ E source ∧ Step P B σ source none dest := by
+StateTyE	Benitoite.Release.Refinement.SurfaceLibrary	156	initial : StateTyE P B σ ε (.run mainClosure [] Store.empty)
+StateTyE	Benitoite.Release.Refinement.BuilderStateLeaves	81	theorem StateTyE.builder_new {P B σ Eb q kind body k μ l}
+StateTyE	Benitoite.Release.Refinement.BuilderStateLeaves	83	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .builderLet kind body) (hl : μ l = none) :
+StateTyE	Benitoite.Release.Refinement.BuilderStateLeaves	86	StateTyE P B σ Eb
+StateTyE	Benitoite.Release.Refinement.BuilderStateLeaves	322	theorem StateTyE.builder_operation {P B σ Eb q kind op l args k μ c c' v}
+StateTyE	Benitoite.Release.Refinement.BuilderStateLeaves	324	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .builderOp kind op (.loc l) args)
+StateTyE	Benitoite.Release.Refinement.BuilderStateLeaves	327	StateTyE P B σ Eb (.run (Closure.pure (.ret v)) k (μ.set l (.builder c'))) := by
+StateTyE	Benitoite.Release.Refinement.BuilderStateLeaves	361	theorem StateTyE.builder_error {P B σ Eb q kind op l args k μ c r}
+StateTyE	Benitoite.Release.Refinement.BuilderStateLeaves	362	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .builderOp kind op (.loc l) args)
+StateTyE	Benitoite.Release.Refinement.BuilderStateLeaves	364	Step P B σ (.run q k μ) none (.error [r] k μ) ∧ StateTyE P B σ Eb (.error [r] k μ) := by
+StateTyE	Benitoite.Release.Refinement.DependentBeta	222	theorem StateTyE.dependent_beta_one
+StateTyE	Benitoite.Release.Refinement.DependentBeta	239	StateTyE P B σ Eb
+StateTyE	Benitoite.Release.Refinement.DependentBeta	244	StateTyE P B σ Eb (.run ((Closure.pure body).apply [v]) (markPush k) μ) := by
+StateTyE	Benitoite.Release.Refinement.DependentBeta	308	obtain ⟨h0,hstep,h1⟩ := StateTyE.dependent_beta_one hA ht hn hb hv hg hcv hs hR hk he
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	9	theorem StateTyE.step_preserved {P B σ Eb source event dest}
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	12	(state : StateTyE P B σ Eb source) (step : Step P B σ source event dest) :
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	13	StateTyE P B σ Eb dest := by
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	18	| (apply And.left; apply And.right; apply StateTyE.store_reply <;> first | assumption | (constructor <;> assumption))
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	19	| (apply And.left; apply And.right; apply StateTyE.control_leaf <;> first | assumption | (constructor <;> assumption))
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	20	| (apply And.right; apply StateTyE.external_value_all <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	21	| (apply And.right; apply StateTyE.external_error_all <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	22	| (apply And.right; apply StateTyE.issue_path_bases_all <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	23	| (apply And.right; apply StateTyE.at_ok_all <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	24	| (apply And.right; apply StateTyE.at_error_all <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	25	| (apply And.right; apply StateTyE.at_prepare_error_all <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	26	| (apply And.right; apply StateTyE.primitive_value_all <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	27	| (apply And.right; apply StateTyE.io_value_all <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	28	| (apply And.right; apply StateTyE.io_error_all <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	29	| (apply And.right; apply StateTyE.force_done_all <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	30	| (apply And.right; apply StateTyE.builder_new <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	31	| (apply StateTyE.builder_new <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	32	| (apply And.right; apply StateTyE.builder_operation <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	33	| (apply StateTyE.builder_operation <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	34	| (apply And.right; apply StateTyE.builder_error <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	35	| (apply StateTyE.builder_error <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	36	| (apply And.right; apply StateTyE.let_step <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	37	| (apply StateTyE.let_step <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	38	| (apply And.right; apply StateTyE.return_step <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	39	| (apply StateTyE.return_step <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	40	| (apply And.right; apply StateTyE.lambda_beta_all <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	41	| (apply StateTyE.lambda_beta_all <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	42	| (apply And.right; apply StateTyE.fun_step_ranges <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	43	| (apply StateTyE.fun_step_ranges <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	44	| (apply And.right; apply StateTyE.method_step_ranges <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	45	| (apply StateTyE.method_step_ranges <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	46	| (apply And.right; apply StateTyE.super_step_ranges <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	47	| (apply StateTyE.super_step_ranges <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	48	| (apply And.right; apply StateTyE.if_true <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	49	| (apply StateTyE.if_true <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	50	| (apply And.right; apply StateTyE.if_false <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	51	| (apply StateTyE.if_false <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	52	| (apply And.right; apply StateTyE.match_start <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	53	| (apply StateTyE.match_start <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	54	| (apply And.right; apply StateTyE.match_skip <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	55	| (apply StateTyE.match_skip <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	56	| (apply And.right; apply StateTyE.match_body <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	57	| (apply StateTyE.match_body <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	58	| (apply And.right; apply StateTyE.match_guard <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	59	| (apply StateTyE.match_guard <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	60	| (apply And.right; apply StateTyE.guard_true <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	61	| (apply StateTyE.guard_true <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	62	| (apply And.right; apply StateTyE.guard_false <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	63	| (apply StateTyE.guard_false <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	64	| (apply And.right; apply StateTyE.err_pop_guard <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	65	| (apply StateTyE.err_pop_guard <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	66	| (apply And.right; apply StateTyE.exit_pop_guard <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	67	| (apply StateTyE.exit_pop_guard <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	68	| (apply And.right; apply StateTyE.mark_step <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	69	| (apply StateTyE.mark_step <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	70	| (apply And.right; apply StateTyE.handle_step <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	71	| (apply StateTyE.handle_step <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	72	| (apply And.right; apply StateTyE.handler_return <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	73	| (apply StateTyE.handler_return <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	74	| (apply And.right; apply StateTyE.operation_all_ranges <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	75	| (apply StateTyE.operation_all_ranges <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	76	| (apply And.right; apply StateTyE.operation_failure <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	77	| (apply StateTyE.operation_failure <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	78	| (apply And.right; apply StateTyE.operation_primitive <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	79	| (apply StateTyE.operation_primitive <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	80	| (apply And.right; apply StateTyE.resume_all <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	81	| (apply StateTyE.resume_all <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	82	| (apply And.right; apply StateTyE.resume_used <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	83	| (apply StateTyE.resume_used <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	84	| (apply And.right; apply StateTyE.drop_used_all <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	85	| (apply StateTyE.drop_used_all <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	86	| (apply And.right; apply StateTyE.drop_release_all <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	87	| (apply StateTyE.drop_release_all <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	88	| (apply And.right; apply StateTyE.escape_drop_used <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	89	| (apply StateTyE.escape_drop_used <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	90	| (apply And.right; apply StateTyE.escape_drop_release <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	91	| (apply StateTyE.escape_drop_release <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	92	| (apply And.right; apply StateTyE.error_drop <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	93	| (apply StateTyE.error_drop <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	94	| (apply And.right; apply StateTyE.exit_drop <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	95	| (apply StateTyE.exit_drop <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	96	| (apply And.right; apply StateTyE.err_drop_rel <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	97	| (apply StateTyE.err_drop_rel <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	98	| (apply And.right; apply StateTyE.exit_drop_rel <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	99	| (apply StateTyE.exit_drop_rel <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	100	| (apply And.right; apply StateTyE.error_handler <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	101	| (apply StateTyE.error_handler <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	102	| (apply And.right; apply StateTyE.exit_handler <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	103	| (apply StateTyE.exit_handler <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	104	| (apply And.right; apply StateTyE.error_release <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	105	| (apply StateTyE.error_release <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	106	| (apply And.right; apply StateTyE.error_release_failure <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	107	| (apply StateTyE.error_release_failure <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	108	| (apply And.right; apply StateTyE.exit_release <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	109	| (apply StateTyE.exit_release <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	110	| (apply And.right; apply StateTyE.exit_release_failure <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	111	| (apply StateTyE.exit_release_failure <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	112	| (apply And.right; apply StateTyE.return_release <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	113	| (apply StateTyE.return_release <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	114	| (apply And.right; apply StateTyE.return_release_failure <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	115	| (apply StateTyE.return_release_failure <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	116	| (apply And.right; apply StateTyE.escape_release <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	117	| (apply StateTyE.escape_release <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	118	| (apply And.right; apply StateTyE.escape_release_failure <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	119	| (apply StateTyE.escape_release_failure <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	120	| (apply And.right; apply StateTyE.use_all <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	121	| (apply StateTyE.use_all <;> assumption)
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	124	theorem StateTyE.steps_preserved {P B σ Eb source events dest}
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	127	(state : StateTyE P B σ Eb source) (trace : Steps P B σ source events dest) :
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	128	StateTyE P B σ Eb dest := by
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	139	∃ source dest, P.EffectsOk B ∧ StateTyE P B σ Eff.empty source ∧
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	140	Steps P B σ source [] dest ∧ StateTyE P B σ Eff.empty dest := by
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	152	have hs : StateTyE P B σ Eff.empty
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	169	StateTyE P B σ Eff.empty source ∧ Steps P B σ source [] dest ∧
+StateTyE	Benitoite.Release.Refinement.FiniteStepPreservation	170	StateTyE P B σ Eff.empty dest := by
+StateTyE	Benitoite.Release.Refinement.EmbeddedLocalRefs	76	(h : StateTyE P B σ Eb (embedState s)) :
+StateTyE	Benitoite.Release.Refinement.StoreReplyLeaves	111	theorem StateTyE.store_reply {P B σ Eb s event dest}
+StateTyE	Benitoite.Release.Refinement.StoreReplyLeaves	113	(h : StateTyE P B σ Eb s) (inputs : StoreReplyInputs P B σ s event dest) :
+StateTyE	Benitoite.Release.Refinement.StoreReplyLeaves	114	Step P B σ s event dest ∧ StateTyE P B σ Eb dest ∧ LocalStateInvariant P B σ dest := by
+StateTyE	Benitoite.Release.Refinement.StoreReplyLeaves	115	obtain ⟨hs,hd⟩ : Step P B σ s event dest ∧ StateTyE P B σ Eb dest := by
+StateTyE	Benitoite.Release.Refinement.MainProgress	53	theorem StateTyE.return_progress {P B σ Eb q k μ v}
+StateTyE	Benitoite.Release.Refinement.MainProgress	55	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .ret v) :
+StateTyE	Benitoite.Release.Refinement.MainProgress	85	theorem StateTyE.escape_progress {P B σ Eb q k μ v}
+StateTyE	Benitoite.Release.Refinement.MainProgress	87	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .escape v) :
+StateTyE	Benitoite.Release.Refinement.MainProgress	118	theorem StateTyE.error_progress {P B σ Eb rs k μ} (hB : B.CoreAssumptions P)
+StateTyE	Benitoite.Release.Refinement.MainProgress	119	(h : StateTyE P B σ Eb (.error rs k μ)) :
+StateTyE	Benitoite.Release.Refinement.MainProgress	144	theorem StateTyE.exit_progress {P B σ Eb n rs k μ} (hB : B.CoreAssumptions P)
+StateTyE	Benitoite.Release.Refinement.MainProgress	145	(h : StateTyE P B σ Eb (.exit n rs k μ)) :
+StateTyE	Benitoite.Release.Refinement.MainProgress	234	theorem StateTyE.match_progress {P B σ Eb v cap arms next k μ}
+StateTyE	Benitoite.Release.Refinement.MainProgress	236	(h : StateTyE P B σ Eb (.matchRun v cap arms next k μ)) :
+StateTyE	Benitoite.Release.Refinement.MainProgress	439	theorem StateTyE.primitive_progress {P B σ Eb q k μ b ts es rs ws}
+StateTyE	Benitoite.Release.Refinement.MainProgress	441	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .app (.prim b ts es (List.map RangeIx.fixed rs)) ws) :
+StateTyE	Benitoite.Release.Refinement.MainProgress	564	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .app (.op o ts) ws) :
+StateTyE	Benitoite.Release.Refinement.MainProgress	585	theorem StateTyE.operation_progress {P B σ Eb q k μ o ts ws}
+StateTyE	Benitoite.Release.Refinement.MainProgress	587	(hEb : BuiltinOnly P B Eb) (h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.MainProgress	712	theorem StateTyE.raise_progress {P B σ Eb q k μ t e0 ws}
+StateTyE	Benitoite.Release.Refinement.MainProgress	714	(hEb : BuiltinOnly P B Eb) (h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.MainProgress	741	theorem StateTyE.app_progress {P B σ Eb q k μ f ws}
+StateTyE	Benitoite.Release.Refinement.MainProgress	743	(hEb : BuiltinOnly P B Eb) (h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .app f ws) :
+StateTyE	Benitoite.Release.Refinement.MainProgress	789	theorem StateTyE.method_progress {P B σ Eb q k μ v m ss es ws}
+StateTyE	Benitoite.Release.Refinement.MainProgress	791	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .meth v m ss es ws) :
+StateTyE	Benitoite.Release.Refinement.MainProgress	834	theorem StateTyE.resume_progress {P B σ Eb q k μ w v}
+StateTyE	Benitoite.Release.Refinement.MainProgress	835	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .resume w v) :
+StateTyE	Benitoite.Release.Refinement.MainProgress	928	theorem StateTyE.builder_progress {P B σ Eb q k μ kind op r args}
+StateTyE	Benitoite.Release.Refinement.MainProgress	930	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .builderOp kind op r args) :
+StateTyE	Benitoite.Release.Refinement.MainProgress	964	theorem StateTyE.run_progress {P B σ Eb q k μ}
+StateTyE	Benitoite.Release.Refinement.MainProgress	966	(hσ : σ.Valid) (hEb : BuiltinOnly P B Eb) (h : StateTyE P B σ Eb (.run q k μ)) :
+StateTyE	Benitoite.Release.Refinement.MainProgress	997	obtain ⟨_,_,_,_,_,hst,_⟩ := StateTyE.external_response_step hP hPB hB h rfl
+StateTyE	Benitoite.Release.Refinement.MainProgress	1005	obtain ⟨next,hst,_⟩ := StateTyE.at_step hP hPB hB hσ h rfl
+StateTyE	Benitoite.Release.Refinement.MainProgress	1015	theorem StateTyE.progress {P B σ Eb s}
+StateTyE	Benitoite.Release.Refinement.MainProgress	1017	(hσ : σ.Valid) (hEb : BuiltinOnly P B Eb) (h : StateTyE P B σ Eb s) :
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	52	theorem StateTyE.handle_step {P B σ Eb q k μ m cs}
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	54	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .handle m cs) :
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	55	StateTyE P B σ Eb (.run (.mk q.capture m) (.handleF q.capture cs :: k) μ) := by
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	132	theorem StateTyE.handler_return {P B σ Eb q v cap cs k μ}
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	134	(h : StateTyE P B σ Eb (.run q (.handleF cap cs :: k) μ)) (hv : q.view = .ret v) :
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	135	StateTyE P B σ Eb (.run (Closure.pure (.ret v)) k μ) := by
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	592	theorem StateTyE.operation_all {P B σ Eb q o ts ws k μ k1 cs k2 c l hcap}
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	594	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .app (.op o ts) ws)
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	597	StateTyE P B σ Eb (.run (.mk (hcap.extendMany (ws ++ [.loc l])) (c.body.substTy ts []))
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	726	theorem StateTyE.operation_all_ranges {P B σ Eb q o ts rs ws k μ k1 cs k2 c l hcap}
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	728	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .app (.op o ts (List.map RangeIx.fixed rs)) ws)
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	731	StateTyE P B σ Eb (.run (.mk (hcap.extendMany (ws ++ [.loc l])) ((c.body.instR rs).substTy ts []))
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	911	theorem StateTyE.resume_all {P B σ Eb q l v k μ saved}
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	913	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .resume (.loc l) v)
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	915	StateTyE P B σ Eb (.run (Closure.pure (.ret v)) (saved ++ k) (μ.set l .used)) := by
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	948	theorem StateTyE.operation_failure {P B σ Eb q T E0 v k μ k1 E body k2 l hcap}
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	950	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .app (.raise T E0) [v])
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	952	StateTyE P B σ Eb (.run (.mk (hcap.extendMany [v,.loc l]) (body.substTy [T] []))
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1462	theorem StateTyE.primitive_effect_input {P B σ Eb q b s ts es rs ws k μ}
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1464	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1493	theorem StateTyE.operation_primitive {P B σ Eb q b s ts es rs ws k μ k1 cs k2 c l hcap}
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1496	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .app (.prim b ts es (List.map RangeIx.fixed rs)) ws)
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1500	StateTyE P B σ Eb (.run (.mk (hcap.extendMany (ws ++ [.loc l])) (c.body.substTy ts []))
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1768	theorem StateTyE.drop_used_all {P B σ Eb q v l k μ}
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1770	(h : StateTyE P B σ Eb (.run q (.drop l :: k) μ))
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1773	StateTyE P B σ Eb (.run (Closure.pure (.ret v)) k μ) := by
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1786	theorem StateTyE.drop_release_all {P B σ Eb q v l k μ saved}
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1789	(h : StateTyE P B σ Eb (.run q (.drop l :: k) μ))
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1793	StateTyE P B σ Eb (.run (Closure.pure (.ret v)) (releases saved ++ k) (μ.set l .used)) := by
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1815	theorem StateTyE.escape_drop_used {P B σ Eb q v l k μ}
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1817	(h : StateTyE P B σ Eb (.run q (.drop l :: k) μ))
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1820	StateTyE P B σ Eb (.run (Closure.pure (.escape v)) k μ) := by
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1832	theorem StateTyE.escape_drop_release {P B σ Eb q v l k μ saved}
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1835	(h : StateTyE P B σ Eb (.run q (.drop l :: k) μ))
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1839	StateTyE P B σ Eb (.run (Closure.pure (.escape v)) (releases saved ++ k) (μ.set l .used)) := by
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1871	theorem StateTyE.error_drop {P B σ Eb rs l k μ}
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1872	(h : StateTyE P B σ Eb (.error rs ((.drop l) :: k) μ))
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1875	StateTyE P B σ Eb (.error rs k μ) := by
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1880	theorem StateTyE.exit_drop {P B σ Eb n rs l k μ}
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1881	(h : StateTyE P B σ Eb (.exit n rs ((.drop l) :: k) μ))
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1884	StateTyE P B σ Eb (.exit n rs k μ) := by
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1889	theorem StateTyE.error_handler {P B σ Eb rs cap cs k μ}
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1890	(h : StateTyE P B σ Eb (.error rs ((.handleF cap cs) :: k) μ)) :
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1892	StateTyE P B σ Eb (.error rs k μ) := by
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1897	theorem StateTyE.exit_handler {P B σ Eb n rs cap cs k μ}
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1898	(h : StateTyE P B σ Eb (.exit n rs ((.handleF cap cs) :: k) μ)) :
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1900	StateTyE P B σ Eb (.exit n rs k μ) := by
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1905	theorem StateTyE.error_release {P B σ Eb rs v k μ}
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1906	(h : StateTyE P B σ Eb (.error rs ((.release v) :: k) μ))
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1909	StateTyE P B σ Eb (.error rs k μ) := by
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1914	theorem StateTyE.error_release_failure {P B σ Eb rs v r k μ}
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1915	(h : StateTyE P B σ Eb (.error rs ((.release v) :: k) μ))
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1918	StateTyE P B σ Eb (.error (rs ++ [r]) k μ) := by
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1923	theorem StateTyE.exit_release {P B σ Eb n rs v k μ}
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1924	(h : StateTyE P B σ Eb (.exit n rs ((.release v) :: k) μ))
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1927	StateTyE P B σ Eb (.exit n rs k μ) := by
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1932	theorem StateTyE.exit_release_failure {P B σ Eb n rs v r k μ}
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1933	(h : StateTyE P B σ Eb (.exit n rs ((.release v) :: k) μ))
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1936	StateTyE P B σ Eb (.exit n (rs ++ [r]) k μ) := by
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1941	theorem StateTyE.return_release {P B σ Eb q w v k μ}
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1943	(h : StateTyE P B σ Eb (.run q (.release v :: k) μ))
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1946	(.run (Closure.pure (.ret w)) k μ) ∧ StateTyE P B σ Eb (.run (Closure.pure (.ret w)) k μ) := by
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1958	theorem StateTyE.return_release_failure {P B σ Eb q w v k μ r}
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1959	(h : StateTyE P B σ Eb (.run q (.release v :: k) μ))
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1962	(.error [r] k μ) ∧ StateTyE P B σ Eb (.error [r] k μ) := by
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1967	theorem StateTyE.escape_release {P B σ Eb q w v k μ}
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1969	(h : StateTyE P B σ Eb (.run q (.release v :: k) μ))
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1972	(.run (Closure.pure (.escape w)) k μ) ∧ StateTyE P B σ Eb (.run (Closure.pure (.escape w)) k μ) := by
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1984	theorem StateTyE.escape_release_failure {P B σ Eb q w v k μ r}
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1985	(h : StateTyE P B σ Eb (.run q (.release v :: k) μ))
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	1988	(.error [r] k μ) ∧ StateTyE P B σ Eb (.error [r] k μ) := by
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	2025	theorem StateTyE.use_all {P B σ Eb q v m k μ}
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	2027	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .use v m) :
+StateTyE	Benitoite.Release.Refinement.HandlerGeneral	2029	StateTyE P B σ Eb (.run (.mk q.capture m) (.release v :: k) μ) := by
+StateTyE	Benitoite.Release.Refinement.PathBasesTargets	19	theorem StateTyE.at_current {P B σ Eb q k μ kind name shape bs p v ix snap pat t bound}
+StateTyE	Benitoite.Release.Refinement.PathBasesTargets	20	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.PathBasesTargets	43	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .issuePathBases b)
+StateTyE	Benitoite.Release.Refinement.PathBasesTargets	48	StateTyE P B σ Eb (.run (Closure.pure (.ret (.pathBases σ))) k μ) := by
+StateTyE	Benitoite.Release.Refinement.PathBasesTargets	54	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .app (.prim b [] [] []) [])
+StateTyE	Benitoite.Release.Refinement.PathBasesTargets	57	StateTyE P B σ Eb (.run (.mk q.capture (.issuePathBases b)) k μ) :=
+StateTyE	Benitoite.Release.Refinement.NormalReplyExamples	440	StateTyE modelProgram modelBuiltins σ e (.run (Closure.pure m) [] Store.empty) := by
+StateTyE	Benitoite.Release.Refinement.NormalReplyExamples	451	StateTyE modelProgram modelBuiltins σ e (.run (Closure.pure (.ret v)) [] Store.empty) ∧
+StateTyE	Benitoite.Release.Refinement.HiddenCaptureBoundary	20	private theorem hidden_state_typed (P : Program) (B : Builtins) (σ : PathEnv) : StateTyE P B σ Eff.empty hiddenState := by
+StateTyE	Benitoite.Release.Refinement.HiddenCaptureBoundary	39	StateTyE P B σ Eff.empty hiddenState ∧ ¬SlotBuilderLive Store.empty hiddenCapture := by
+StateTyE	Benitoite.Release.Refinement.HiddenCaptureBoundary	48	StateTyE P B σ Eff.empty (.run (Closure.pure (.ret (.const .unit))) [] Store.empty) ∧
+StateTyE	Benitoite.Release.Refinement.HiddenCaptureBoundary	66	¬StateTyE P B σ Eff.empty (.run hiddenBody [] Store.empty) := by
+StateTyE	Benitoite.Release.Refinement.LegacyStateEmbeddingExamples	170	¬ StateTyE (embedProgramWithKinds kinds oldProgram) builtins σ (embedEff E)
+StateTyE	Benitoite.Release.Refinement.LegacyStateEmbeddingExamples	188	StateTyE (embedProgramWithKinds kinds oldProgram) builtins σ (embedEff E) (embedState matchState) :=
+StateTyE	Benitoite.Release.Refinement.LegacyStateEmbeddingExamples	189	embedStateTyE kinds_wf tables state_input
+StateTyE	Benitoite.Release.Refinement.LegacyStateEmbeddingExamples	212	StateTyE (embedProgramWithKinds kinds oldProgram) builtins σ (embedEff E)
+StateTyE	Benitoite.Release.Refinement.LegacyStateEmbeddingExamples	214	embedStateTyE kinds_wf tables LegacyFullEmbeddingExamples.run_input
+StateTyE	Benitoite.Release.Refinement.LegacyStateEmbeddingExamples	217	StateTyE (embedProgramWithKinds kinds oldProgram) builtins σ (embedEff E)
+StateTyE	Benitoite.Release.Refinement.LegacyStateEmbeddingExamples	219	StateTyE (embedProgramWithKinds kinds oldProgram) builtins σ (embedEff E)
+StateTyE	Benitoite.Release.Refinement.LegacyStateEmbeddingExamples	222	exact ⟨embedStateTyE kinds_wf tables ⟨Ψ,R,a,b,e,hk,store,cont,kclosed,μclosed⟩,
+StateTyE	Benitoite.Release.Refinement.LegacyStateEmbeddingExamples	223	embedStateTyE kinds_wf tables ⟨Ψ,R,a,b,e,hk,store,cont,kclosed,μclosed⟩⟩
+StateTyE	Benitoite.Release.Refinement.LegacyStateEmbeddingExamples	350	StateTyE (embedProgramWithKinds kinds oldProgram) builtins σ (embedEff E) (embedState listState) ∧
+StateTyE	Benitoite.Release.Refinement.LegacyStateEmbeddingExamples	353	refine ⟨embedStateTyE kinds_wf tables list_state_input,?_⟩
+StateTyE	Benitoite.Release.Refinement.StandardModelApplication	22	StateTyE P B σ ε (.run q [] Store.empty)
+StateTyE	Benitoite.Release.Refinement.StandardModelApplication	27	∀ Eb s s' b ws o obs, StateTyE P B σ Eb s → Step P B σ s (some (.io b ws o obs)) s' →
+StateTyE	Benitoite.Release.Refinement.IntervalRelationBoundary	31	StateTyE P B σ Eff.empty (.run (Closure.pure (.escape (.const .unit))) [.mark] Store.empty) := by
+StateTyE	Benitoite.Release.Refinement.IntervalRelationBoundary	46	StateTyE P B σ Eff.empty (.run (Closure.pure (.escape (.const .unit))) [.mark] Store.empty) ∧
+StateTyE	Benitoite.Release.Refinement.LocalInvariant	144	theorem StateTyE.local_invariant {P B σ Eb s} (h : StateTyE P B σ Eb s) : LocalStateInvariant P B σ s := by
+StateTyE	Benitoite.Release.Refinement.LocalInvariant	168	theorem StateTyE.builder_live {P B σ Eb q k μ kind op l args}
+StateTyE	Benitoite.Release.Refinement.LocalInvariant	169	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.PathConditions	181	theorem StateTyE.if_selected {P B σ Eb q k μ m n} (b : Bool)
+StateTyE	Benitoite.Release.Refinement.PathConditions	182	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.PathConditions	184	StateTyE P B σ Eb (.run (.mk q.capture (if b then m else n)) k μ) := by
+StateTyE	Benitoite.Release.Refinement.PathConditions	195	theorem StateTyE.if_true {P B σ Eb q k μ m n}
+StateTyE	Benitoite.Release.Refinement.PathConditions	196	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.PathConditions	198	StateTyE P B σ Eb (.run (.mk q.capture m) k μ) := h.if_selected true hv
+StateTyE	Benitoite.Release.Refinement.PathConditions	200	theorem StateTyE.if_false {P B σ Eb q k μ m n}
+StateTyE	Benitoite.Release.Refinement.PathConditions	201	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.PathConditions	203	StateTyE P B σ Eb (.run (.mk q.capture n) k μ) := h.if_selected false hv
+StateTyE	Benitoite.Release.Refinement.LeafInputs	13	theorem StateTyE.fnRef_contract_inputs_ranges {P B σ Eb q k μ f ts es rs ws}
+StateTyE	Benitoite.Release.Refinement.LeafInputs	15	(state : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	37	theorem StateTyE.fnRef_contract_inputs {P B σ Eb q k μ f ts es ws}
+StateTyE	Benitoite.Release.Refinement.LeafInputs	39	(state : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	53	(state : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	63	theorem StateTyE.op_contract_inputs {P B σ Eb q k μ o ts ws}
+StateTyE	Benitoite.Release.Refinement.LeafInputs	65	(state : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	84	(state : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	94	theorem StateTyE.lam_contract_inputs {P B σ Eb q k μ ns ps body ws}
+StateTyE	Benitoite.Release.Refinement.LeafInputs	96	(state : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	117	(state : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	127	theorem StateTyE.dependentLam_contract_inputs {P B σ Eb q k μ t body ws}
+StateTyE	Benitoite.Release.Refinement.LeafInputs	129	(state : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	146	(state : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	156	theorem StateTyE.closure_contract_inputs {P B σ Eb q k μ runtime body ws}
+StateTyE	Benitoite.Release.Refinement.LeafInputs	158	(state : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	176	(state : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	186	theorem StateTyE.raise_contract_inputs {P B σ Eb q k μ t e ws}
+StateTyE	Benitoite.Release.Refinement.LeafInputs	188	(state : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	207	(state : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	217	theorem StateTyE.externalRef_contract_inputs {P B σ Eb q k μ f ts ws}
+StateTyE	Benitoite.Release.Refinement.LeafInputs	219	(state : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	238	(state : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	343	theorem StateTyE.inputs {P B σ Eb s} (h : StateTyE P B σ Eb s) :
+StateTyE	Benitoite.Release.Refinement.LeafInputs	380	example {P B σ Eb q k μ} (h : StateTyE P B σ Eb (.run q k μ)) :
+StateTyE	Benitoite.Release.Refinement.LeafInputs	386	theorem StateTyE.match_inputs {P B σ Eb v cap arms next k μ}
+StateTyE	Benitoite.Release.Refinement.LeafInputs	387	(h : StateTyE P B σ Eb (.matchRun v cap arms next k μ)) :
+StateTyE	Benitoite.Release.Refinement.LeafInputs	403	(h : StateTyE P B σ Eb (.matchRun v cap arms next k μ)) :
+StateTyE	Benitoite.Release.Refinement.LeafInputs	431	theorem StateTyE.if_inputs {P B σ Eb q k μ v m n}
+StateTyE	Benitoite.Release.Refinement.LeafInputs	433	(h : StateTyE P B σ Eb (.run q k μ)) (view : q.view = .ite v m n) :
+StateTyE	Benitoite.Release.Refinement.LeafInputs	445	(h : StateTyE P B σ Eb (.run q k μ)) (view : q.view = .ite v m n) :
+StateTyE	Benitoite.Release.Refinement.LeafInputs	465	theorem StateTyE.lambda_inputs {P B σ Eb q k μ f runtime body ws}
+StateTyE	Benitoite.Release.Refinement.LeafInputs	467	(state : StateTyE P B σ Eb (.run q k μ)) (view : q.view = .app f ws)
+StateTyE	Benitoite.Release.Refinement.LeafInputs	482	(state : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	489	(state : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	496	(state : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	503	theorem StateTyE.guard_op_inputs {P B σ Eb q k μ o ts ws v cap arms next body}
+StateTyE	Benitoite.Release.Refinement.LeafInputs	505	(state : StateTyE P B σ Eb (.run q (.guardF v cap arms next body :: k) μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	524	(state : StateTyE P B σ Eb (.run q (.guardF v cap arms next body :: k) μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	541	(h : StateTyE P B σ Eb (.run q k μ)) (view : q.view = .app f ws) :
+StateTyE	Benitoite.Release.Refinement.LeafInputs	548	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .letIn m n) :
+StateTyE	Benitoite.Release.Refinement.LeafInputs	550	have next := (StateTyE.let_step h hv).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	556	(h : StateTyE P B σ Eb (.run q (.letF n :: k) μ)) (hview : q.view = .ret v) :
+StateTyE	Benitoite.Release.Refinement.LeafInputs	558	have next := (StateTyE.return_step hP hPB hB h hview).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	564	(h : StateTyE P B σ Eb (.run q (.mark :: k) μ)) (hview : q.view = .ret v) :
+StateTyE	Benitoite.Release.Refinement.LeafInputs	566	have next := (StateTyE.mark_step hP hPB hB h hview).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	572	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	576	have next := (StateTyE.fun_step hP hPB hB h hv hd hws hts hes).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	582	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	590	have next := (StateTyE.method_step hP hPB hB h hv hid hbody hcl hm hws hvs hus hss hes).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	596	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	599	have next := (StateTyE.super_step hP hPB hB h hv hstep).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	604	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	607	have next := StateTyE.if_selected b h hv
+StateTyE	Benitoite.Release.Refinement.LeafInputs	612	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .match v arms) :
+StateTyE	Benitoite.Release.Refinement.LeafInputs	614	have next := StateTyE.match_start h hv
+StateTyE	Benitoite.Release.Refinement.LeafInputs	619	(h : StateTyE P B σ Eb (.matchRun v cap arms n k μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	622	have next := StateTyE.match_skip h hi hf
+StateTyE	Benitoite.Release.Refinement.LeafInputs	628	(h : StateTyE P B σ Eb (.run q (.guardF v cap arms next body :: k) μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	631	have next := StateTyE.guard_true hA h hv
+StateTyE	Benitoite.Release.Refinement.LeafInputs	636	(h : StateTyE P B σ Eb (.run q (.guardF v cap arms next body :: k) μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	639	have next := StateTyE.guard_false h _hv
+StateTyE	Benitoite.Release.Refinement.LeafInputs	645	(h : StateTyE P B σ Eb (.matchRun v cap arms n k μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	648	have next := StateTyE.match_body hP hPB hB h hi hm
+StateTyE	Benitoite.Release.Refinement.LeafInputs	654	(h : StateTyE P B σ Eb (.matchRun v cap arms n k μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	658	have next := StateTyE.match_guard hP hPB hB h hi hm
+StateTyE	Benitoite.Release.Refinement.LeafInputs	663	(h : StateTyE P B σ Eb (.error rs (.guardF v cap arms n body :: k) μ)) :
+StateTyE	Benitoite.Release.Refinement.LeafInputs	665	have next := StateTyE.err_pop_guard h
+StateTyE	Benitoite.Release.Refinement.LeafInputs	670	(h : StateTyE P B σ Eb (.exit code rs (.guardF v cap arms n body :: k) μ)) :
+StateTyE	Benitoite.Release.Refinement.LeafInputs	672	have next := StateTyE.exit_pop_guard h
+StateTyE	Benitoite.Release.Refinement.LeafInputs	678	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	681	have next := (StateTyE.lazy_transition hA h hv hl).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	687	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .app (.prim b ts es (List.map RangeIx.fixed rs)) [.loc l])
+StateTyE	Benitoite.Release.Refinement.LeafInputs	690	have next := (StateTyE.force_thunk_all hP hPB hB h hv hs hk hl).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	696	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .app (.prim b ts es (List.map RangeIx.fixed rs)) [.loc l])
+StateTyE	Benitoite.Release.Refinement.LeafInputs	699	have next := (StateTyE.force_done_all hP hPB hB h hv hs hk hl).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	705	(h : StateTyE P B σ Eb (.run q (.update l::k) μ)) (hv : q.view = .ret v) :
+StateTyE	Benitoite.Release.Refinement.LeafInputs	707	have next := (StateTyE.lazy_update_all hP hPB hB h hv).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	713	(h : StateTyE P B σ Eb (.run q (.mark :: k) μ)) (hv : q.view = .escape v) :
+StateTyE	Benitoite.Release.Refinement.LeafInputs	715	have next := (StateTyE.escape_mark hP hPB hB h hv).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	721	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .handle m cs) :
+StateTyE	Benitoite.Release.Refinement.LeafInputs	723	have next := StateTyE.handle_step hB h hv
+StateTyE	Benitoite.Release.Refinement.LeafInputs	729	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .use v m) :
+StateTyE	Benitoite.Release.Refinement.LeafInputs	731	have next := (StateTyE.use_all hP hPB hB h hv).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	737	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .resume (.loc l) v)
+StateTyE	Benitoite.Release.Refinement.LeafInputs	740	have next := StateTyE.resume_all hP hPB hB h hv hl
+StateTyE	Benitoite.Release.Refinement.LeafInputs	746	(h : StateTyE P B σ Eb (.run q (.handleF cap cs :: k) μ)) (hv : q.view = .ret v) :
+StateTyE	Benitoite.Release.Refinement.LeafInputs	748	have next := StateTyE.handler_return hP hPB hB h hv
+StateTyE	Benitoite.Release.Refinement.LeafInputs	754	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .app (.op o ts) ws)
+StateTyE	Benitoite.Release.Refinement.LeafInputs	759	have next := StateTyE.operation_all hP hPB hB h hv hsp hc hf
+StateTyE	Benitoite.Release.Refinement.LeafInputs	765	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .app (.raise T E0) [v])
+StateTyE	Benitoite.Release.Refinement.LeafInputs	769	have next := StateTyE.operation_failure hP hPB hB h hv hsp hf
+StateTyE	Benitoite.Release.Refinement.LeafInputs	775	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .builderLet kind body) (hl : μ l = none) :
+StateTyE	Benitoite.Release.Refinement.LeafInputs	777	have next := (StateTyE.builder_new hB h hv hl).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	783	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .builderOp kind op (.loc l) args)
+StateTyE	Benitoite.Release.Refinement.LeafInputs	786	have next := (StateTyE.builder_operation hP hPB hB h hv hl hr).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	791	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .builderOp kind op (.loc l) args)
+StateTyE	Benitoite.Release.Refinement.LeafInputs	794	have next := (StateTyE.builder_error h hv hl hr).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	800	(h : StateTyE P B σ Eb s) (inputs : StoreReplyInputs P B σ s event dest) :
+StateTyE	Benitoite.Release.Refinement.LeafInputs	802	have next := (StateTyE.store_reply hP hPB hB hσ h inputs).2.1
+StateTyE	Benitoite.Release.Refinement.LeafInputs	808	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .app (.prim b ts es (List.map RangeIx.fixed rs)) [v])
+StateTyE	Benitoite.Release.Refinement.LeafInputs	811	have next := (StateTyE.reference_new_all hP hPB hB h hv hs hk hl).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	817	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .app (.prim b ts es (List.map RangeIx.fixed rs)) [.loc l])
+StateTyE	Benitoite.Release.Refinement.LeafInputs	820	have next := (StateTyE.reference_get_all hP hPB hB h hv hs hk hl).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	826	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .app (.prim b ts es (List.map RangeIx.fixed rs)) [.loc l,v])
+StateTyE	Benitoite.Release.Refinement.LeafInputs	829	have next := (StateTyE.reference_set_all hP hPB hB h hv hs hk).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	835	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .app (.prim b ts es (List.map RangeIx.fixed rs)) [.loc l,f])
+StateTyE	Benitoite.Release.Refinement.LeafInputs	839	have next := (StateTyE.reference_update_all hP hPB hB h hv hsig hkind).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	845	(h : StateTyE P B σ Eb (.run q (.letF n :: k) μ)) (hv : q.view = .escape v) :
+StateTyE	Benitoite.Release.Refinement.LeafInputs	847	have next := (StateTyE.escape_let hP hPB hB h hv).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	853	(h : StateTyE P B σ Eb (.run q (.handleF cap cs :: k) μ)) (hv : q.view = .escape v) :
+StateTyE	Benitoite.Release.Refinement.LeafInputs	855	have next := (StateTyE.escape_handler hP hPB hB h hv).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	861	(h : StateTyE P B σ Eb (.run q (.release v :: k) μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	864	have next := (StateTyE.return_release hP hPB hB h hv hr).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	869	(h : StateTyE P B σ Eb (.run q (.release v :: k) μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	872	have next := (StateTyE.return_release_failure h hv hr).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	878	(h : StateTyE P B σ Eb (.run q (.release v :: k) μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	881	have next := (StateTyE.escape_release hP hPB hB h hv hr).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	886	(h : StateTyE P B σ Eb (.run q (.release v :: k) μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	889	have next := (StateTyE.escape_release_failure h hv hr).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	894	(h : StateTyE P B σ Eb (.error rs (.letF n :: k) μ)) :
+StateTyE	Benitoite.Release.Refinement.LeafInputs	896	have next := (StateTyE.error_let h).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	901	(h : StateTyE P B σ Eb (.error rs (.mark :: k) μ)) :
+StateTyE	Benitoite.Release.Refinement.LeafInputs	903	have next := (StateTyE.error_mark h).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	908	(h : StateTyE P B σ Eb (.error rs (.update l :: k) μ)) :
+StateTyE	Benitoite.Release.Refinement.LeafInputs	910	have next := (StateTyE.lazy_update_pop_error h).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	915	(h : StateTyE P B σ Eb (.error rs ((.handleF cap cs) :: k) μ)) :
+StateTyE	Benitoite.Release.Refinement.LeafInputs	917	have next := (StateTyE.error_handler h).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	922	(h : StateTyE P B σ Eb (.error rs ((.release v) :: k) μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	925	have next := (StateTyE.error_release h hr).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	930	(h : StateTyE P B σ Eb (.error rs ((.release v) :: k) μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	933	have next := (StateTyE.error_release_failure h hr).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	938	(h : StateTyE P B σ Eb (.exit code rs (.letF n :: k) μ)) :
+StateTyE	Benitoite.Release.Refinement.LeafInputs	940	have next := (StateTyE.exit_let h).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	945	(h : StateTyE P B σ Eb (.exit code rs (.mark :: k) μ)) :
+StateTyE	Benitoite.Release.Refinement.LeafInputs	947	have next := (StateTyE.exit_mark h).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	952	(h : StateTyE P B σ Eb (.exit n rs (.update l :: k) μ)) :
+StateTyE	Benitoite.Release.Refinement.LeafInputs	954	have next := (StateTyE.lazy_update_pop_exit h).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	959	(h : StateTyE P B σ Eb (.exit n rs ((.handleF cap cs) :: k) μ)) :
+StateTyE	Benitoite.Release.Refinement.LeafInputs	961	have next := (StateTyE.exit_handler h).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	966	(h : StateTyE P B σ Eb (.exit n rs ((.release v) :: k) μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	969	have next := (StateTyE.exit_release h hr).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	974	(h : StateTyE P B σ Eb (.exit n rs ((.release v) :: k) μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	977	have next := (StateTyE.exit_release_failure h hr).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	984	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .app (.prim b ts es (List.map RangeIx.fixed rs)) ws)
+StateTyE	Benitoite.Release.Refinement.LeafInputs	990	have next := (StateTyE.operation_primitive hP hPB hB hdecl h hv hsig hkind hsp hc hf)
+StateTyE	Benitoite.Release.Refinement.LeafInputs	995	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	998	have next := (StateTyE.resume_used h hv hl).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	1004	(h : StateTyE P B σ Eb (.run q (.drop l :: k) μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	1007	have next := (StateTyE.drop_used_all hP hPB hB h hv hl).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	1014	(h : StateTyE P B σ Eb (.run q (.drop l :: k) μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	1017	have next := (StateTyE.drop_release_all hdecl hP hPB hB h hv hl).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	1023	(h : StateTyE P B σ Eb (.run q (.drop l :: k) μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	1026	have next := (StateTyE.escape_drop_used hP hPB hB h hv hl).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	1033	(h : StateTyE P B σ Eb (.run q (.drop l :: k) μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	1036	have next := (StateTyE.escape_drop_release hdecl hP hPB hB h hv hl).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	1041	(h : StateTyE P B σ Eb (.error rs ((.drop l) :: k) μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	1044	have next := (StateTyE.error_drop h hl).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	1050	(h : StateTyE P B σ Eb (.error rs (.drop l :: k) μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	1053	have next := (StateTyE.err_drop_rel hdecl hA h hl).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	1058	(h : StateTyE P B σ Eb (.exit n rs ((.drop l) :: k) μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	1061	have next := (StateTyE.exit_drop h hl).2
+StateTyE	Benitoite.Release.Refinement.LeafInputs	1067	(h : StateTyE P B σ Eb (.exit n rs (.drop l :: k) μ))
+StateTyE	Benitoite.Release.Refinement.LeafInputs	1070	have next := (StateTyE.exit_drop_rel hdecl hA h hl).2
+StateTyE	Benitoite.Release.Refinement.IntervalConnection	722	(source : StateTyE P B σ Eb (.run q (.mark :: k) μ))
+StateTyE	Benitoite.Release.Refinement.IntervalConnection	724	StateTyE P B σ Eb (.run (Closure.pure (.ret v)) k μ) ∧
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	264	(h : StateTyE P B σ Eb (.run q (.release v :: k) μ)) (r : Option Benitoite.Release.ErrKind) :
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	270	(h : StateTyE P B σ Eb (.error rs (.release v :: k) μ)) (r : Option Benitoite.Release.ErrKind) :
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	276	(h : StateTyE P B σ Eb (.exit n rs (.release v :: k) μ)) (r : Option Benitoite.Release.ErrKind) :
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	282	theorem StateTyE.use_release_all {P B σ Eb q v m k μ}
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	285	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .use v m) :
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	287	StateTyE P B σ Eb (.run (.mk q.capture m) (.release v :: k) μ)) ∧
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	293	theorem StateTyE.release_return_all {P B σ Eb q w v k μ}
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	296	(h : StateTyE P B σ Eb (.run q (.release v :: k) μ)) (hv : q.view = .ret w) :
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	299	StateTyE P B σ Eb (.run (Closure.pure (.ret w)) k μ)) ∧
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	301	StateTyE P B σ Eb (.error [r] k μ) :=
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	306	theorem StateTyE.release_escape_all {P B σ Eb q w v k μ}
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	309	(h : StateTyE P B σ Eb (.run q (.release v :: k) μ)) (hv : q.view = .escape w) :
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	312	StateTyE P B σ Eb (.run (Closure.pure (.escape w)) k μ)) ∧
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	314	StateTyE P B σ Eb (.error [r] k μ) :=
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	319	theorem StateTyE.release_error_all {P B σ Eb rs v k μ} (table : ResourceRelease.Table B)
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	320	(h : StateTyE P B σ Eb (.error rs (.release v :: k) μ)) :
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	322	StateTyE P B σ Eb (.error rs k μ)) ∧
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	324	(.error (rs ++ [r]) k μ) ∧ StateTyE P B σ Eb (.error (rs ++ [r]) k μ) :=
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	329	theorem StateTyE.release_exit_all {P B σ Eb n rs v k μ} (table : ResourceRelease.Table B)
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	330	(h : StateTyE P B σ Eb (.exit n rs (.release v :: k) μ)) :
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	332	StateTyE P B σ Eb (.exit n rs k μ)) ∧
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	334	(.exit n (rs ++ [r]) k μ) ∧ StateTyE P B σ Eb (.exit n (rs ++ [r]) k μ) :=
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	339	theorem StateTyE.release_selected_run {P B σ Eb oracle externalOracle fresh q w v k μ}
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	343	(h : StateTyE P B σ Eb (.run q (.release v :: k) μ))
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	349	StateTyE P B σ Eb dest := by
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	362	theorem StateTyE.release_selected_error {P B σ Eb oracle externalOracle fresh rs v k μ}
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	363	(table : ResourceRelease.Table B) (h : StateTyE P B σ Eb (.error rs (.release v :: k) μ)) :
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	368	StateTyE P B σ Eb dest := by
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	378	theorem StateTyE.release_selected_exit {P B σ Eb oracle externalOracle fresh n rs v k μ}
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	379	(table : ResourceRelease.Table B) (h : StateTyE P B σ Eb (.exit n rs (.release v :: k) μ)) :
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	384	StateTyE P B σ Eb dest := by
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	397	(run : StateTyE P (ExternalModels.targets P) σ Eb (.run q (.release v :: k) μ))
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	399	(error : StateTyE P (ExternalModels.targets P) σ Eb (.error rs (.release v :: k) μ))
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	400	(exit : StateTyE P (ExternalModels.targets P) σ Eb (.exit n rs (.release v :: k) μ)) :
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	404	StateTyE P (ExternalModels.targets P) σ Eb dest) ∧
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	408	StateTyE P (ExternalModels.targets P) σ Eb dest) ∧
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	412	StateTyE P (ExternalModels.targets P) σ Eb dest) := by
+StateTyE	Benitoite.Release.Refinement.ResourceReleaseLeaves	433	(h : StateTyE P (ExternalModels.targets P) σ Eb (.run q k μ)) (hv : q.view = .use v m)
+StateTyE	Benitoite.Release.Refinement.MatchStateLeaves	228	theorem StateTyE.match_body {P B σ Eb v cap arms n alts body ws k μ}
+StateTyE	Benitoite.Release.Refinement.MatchStateLeaves	230	(h : StateTyE P B σ Eb (.matchRun v cap arms n k μ))
+StateTyE	Benitoite.Release.Refinement.MatchStateLeaves	232	StateTyE P B σ Eb (.run (.mk (cap.extendMany ws) body) k μ) := by
+StateTyE	Benitoite.Release.Refinement.MatchStateLeaves	379	theorem StateTyE.err_pop_guard {P B σ Eb rs v cap arms n body k μ}
+StateTyE	Benitoite.Release.Refinement.MatchStateLeaves	380	(h : StateTyE P B σ Eb (.error rs (.guardF v cap arms n body :: k) μ)) :
+StateTyE	Benitoite.Release.Refinement.MatchStateLeaves	381	StateTyE P B σ Eb (.error rs k μ) := by
+StateTyE	Benitoite.Release.Refinement.MatchStateLeaves	387	theorem StateTyE.exit_pop_guard {P B σ Eb code rs v cap arms n body k μ}
+StateTyE	Benitoite.Release.Refinement.MatchStateLeaves	388	(h : StateTyE P B σ Eb (.exit code rs (.guardF v cap arms n body :: k) μ)) :
+StateTyE	Benitoite.Release.Refinement.MatchStateLeaves	389	StateTyE P B σ Eb (.exit code rs k μ) := by
+StateTyE	Benitoite.Release.Refinement.MatchStateLeaves	405	theorem StateTyE.match_guard {P B σ Eb v cap arms n alts guard body ws k μ}
+StateTyE	Benitoite.Release.Refinement.MatchStateLeaves	407	(h : StateTyE P B σ Eb (.matchRun v cap arms n k μ))
+StateTyE	Benitoite.Release.Refinement.MatchStateLeaves	409	StateTyE P B σ Eb (.run (.mk (cap.extendMany ws) guard)
+StateTyE	Benitoite.Release.Refinement.MatchPaths	254	theorem StateTyE.guard_true {P B σ Eb q v cap arms next body k μ}
+StateTyE	Benitoite.Release.Refinement.MatchPaths	256	(h : StateTyE P B σ Eb (.run q (.guardF v cap arms next body :: k) μ))
+StateTyE	Benitoite.Release.Refinement.MatchPaths	258	StateTyE P B σ Eb (.run body k μ) := by
+StateTyE	Benitoite.Release.Refinement.MatchPaths	268	theorem StateTyE.guard_false {P B σ Eb q v cap arms next body k μ}
+StateTyE	Benitoite.Release.Refinement.MatchPaths	269	(h : StateTyE P B σ Eb (.run q (.guardF v cap arms next body :: k) μ))
+StateTyE	Benitoite.Release.Refinement.MatchPaths	271	StateTyE P B σ Eb (.matchRun v cap arms next k μ) := by
+StateTyE	Benitoite.Release.Refinement.MatchPaths	410	theorem StateTyE.match_start {P B σ Eb q k μ v arms}
+StateTyE	Benitoite.Release.Refinement.MatchPaths	411	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .match v arms) :
+StateTyE	Benitoite.Release.Refinement.MatchPaths	412	StateTyE P B σ Eb (.matchRun v q.capture arms 0 k μ) := by
+StateTyE	Benitoite.Release.Refinement.MatchPaths	460	theorem StateTyE.match_skip {P B σ Eb v cap arms n alts guard body k μ}
+StateTyE	Benitoite.Release.Refinement.MatchPaths	461	(h : StateTyE P B σ Eb (.matchRun v cap arms n k μ))
+StateTyE	Benitoite.Release.Refinement.MatchPaths	463	StateTyE P B σ Eb (.matchRun v cap arms (n+1) k μ) := by
+StateTyE	Benitoite.Release.Refinement.MatchPaths	629	theorem StateTyE.match_body_zero {P B σ Eb v cap arms n alts body k μ}
+StateTyE	Benitoite.Release.Refinement.MatchPaths	630	(h : StateTyE P B σ Eb (.matchRun v cap arms n k μ))
+StateTyE	Benitoite.Release.Refinement.MatchPaths	633	StateTyE P B σ Eb (.run (.mk cap body) k μ) := by
+StateTyE	Benitoite.Release.Refinement.IntervalConnectionExamples	362	StateTyE P B σ Eff.empty (.run (Closure.pure (.ret (.const .unit))) [] Store.empty) ∧
+StateTyE	Benitoite.Release.Refinement.IntervalConnectionExamples	370	have hs : StateTyE P B σ Eff.empty (.run (Closure.pure (.escape (.const .unit))) [.mark] Store.empty) :=
+StateTyE	Benitoite.Release.Refinement.IntervalConnectionExamples	380	EndState (fun _ _ => False) (.normal .unit) [] state ∧ StateTyE P B σ Eff.empty state := by
+StateTyE	Benitoite.Release.Refinement.MainStepSound	76	theorem StateTyE.run_step_sound {P B σ Eb oracle externalOracle rel fresh q k μ l s'}
+StateTyE	Benitoite.Release.Refinement.MainStepSound	79	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.MainStepSound	687	theorem StateTyE.error_step_sound {P B σ Eb oracle externalOracle rel fresh rs k μ l s'}
+StateTyE	Benitoite.Release.Refinement.MainStepSound	689	(h : StateTyE P B σ Eb (.error rs k μ))
+StateTyE	Benitoite.Release.Refinement.MainStepSound	748	theorem StateTyE.exit_step_sound {P B σ Eb oracle externalOracle rel fresh n rs k μ l s'}
+StateTyE	Benitoite.Release.Refinement.MainStepSound	750	(h : StateTyE P B σ Eb (.exit n rs k μ))
+StateTyE	Benitoite.Release.Refinement.MainStepSound	809	theorem StateTyE.step_sound {P B σ Eb oracle externalOracle rel fresh s l s'}
+StateTyE	Benitoite.Release.Refinement.MainStepSound	811	(hsel : StepSelection B oracle externalOracle rel fresh) (h : StateTyE P B σ Eb s)
+StateTyE	Benitoite.Release.Refinement.StateTyping	159	def StateTyE (P : Program) (B : Builtins) (σ : PathEnv) (Eb : Eff) : State → Prop
+StateTyE	Benitoite.Release.Refinement.StateTyping	172	theorem StateTyE.rangesClosed {P B σ Eb s} (h : StateTyE P B σ Eb s) : s.RangesClosed := by
+StateTyE	Benitoite.Release.Refinement.StateTyping	185	σ.Valid ∧ ∃ Eb, BuiltinOnly P B Eb ∧ StateTyE P B σ Eb s
+StateTyE	Benitoite.Release.Refinement.LazyPreservation	71	theorem StateTyE.force_done_transition {P B σ Eb b ts es rs l k μ s v}
+StateTyE	Benitoite.Release.Refinement.LazyPreservation	73	(h : StateTyE P B σ Eb (.run (Closure.pure (.app (.prim b ts es (List.map RangeIx.fixed rs)) [.loc l])) k μ))
+StateTyE	Benitoite.Release.Refinement.LazyPreservation	77	StateTyE P B σ Eb (.run (Closure.pure (.ret v)) k μ) := by
+StateTyE	Benitoite.Release.Refinement.LazyPreservation	92	theorem StateTyE.force_thunk_transition {P B σ Eb b ts es rs l k μ s m}
+StateTyE	Benitoite.Release.Refinement.LazyPreservation	94	(h : StateTyE P B σ Eb (.run (Closure.pure (.app (.prim b ts es (List.map RangeIx.fixed rs)) [.loc l])) k μ))
+StateTyE	Benitoite.Release.Refinement.LazyPreservation	98	StateTyE P B σ Eb (.run m (.update l :: k) μ) := by
+StateTyE	Benitoite.Release.Refinement.LazyPreservation	282	theorem StateTyE.lazy_transition {P B σ Eb q m k μ l}
+StateTyE	Benitoite.Release.Refinement.LazyPreservation	284	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.LazyPreservation	288	StateTyE P B σ Eb
+StateTyE	Benitoite.Release.Refinement.LazyPreservation	349	theorem StateTyE.lazy_update_any_cell {P B σ Eb v l k μ}
+StateTyE	Benitoite.Release.Refinement.LazyPreservation	351	(h : StateTyE P B σ Eb (.run (Closure.pure (.ret v)) (.update l :: k) μ))
+StateTyE	Benitoite.Release.Refinement.LazyPreservation	355	StateTyE P B σ Eb (.run (Closure.pure (.ret v)) k (μ.set l (.done v))) := by
+StateTyE	Benitoite.Release.Refinement.LazyPreservation	374	theorem StateTyE.lazy_update_const_transition {P B σ Eb q c l k μ}
+StateTyE	Benitoite.Release.Refinement.LazyPreservation	376	(h : StateTyE P B σ Eb (.run q (.update l :: k) μ))
+StateTyE	Benitoite.Release.Refinement.LazyPreservation	380	StateTyE P B σ Eb
+StateTyE	Benitoite.Release.Refinement.LazyPreservation	401	theorem StateTyE.lazy_update_pop_error {P B σ Eb rs l k μ}
+StateTyE	Benitoite.Release.Refinement.LazyPreservation	402	(h : StateTyE P B σ Eb (.error rs (.update l :: k) μ)) :
+StateTyE	Benitoite.Release.Refinement.LazyPreservation	404	StateTyE P B σ Eb (.error rs k μ) := by
+StateTyE	Benitoite.Release.Refinement.LazyPreservation	411	theorem StateTyE.lazy_update_pop_exit {P B σ Eb n rs l k μ}
+StateTyE	Benitoite.Release.Refinement.LazyPreservation	412	(h : StateTyE P B σ Eb (.exit n rs (.update l :: k) μ)) :
+StateTyE	Benitoite.Release.Refinement.LazyPreservation	414	StateTyE P B σ Eb (.exit n rs k μ) := by
+StateTyE	Benitoite.Release.Refinement.MainStatements	84	StateTyE P B σ ε (.run q [] Store.empty)
+StateTyE	Benitoite.Release.Refinement.MainStatements	100	∀ Eb s s' b ws o obs, StateTyE P B σ Eb s → Step P B σ s (some (.io b ws o obs)) s' →
+StateTyE	Benitoite.Release.Refinement.ApplicationInputs	44	theorem StateTyE.app_inputs {P B σ Eb q k μ f ws}
+StateTyE	Benitoite.Release.Refinement.ApplicationInputs	46	(state : StateTyE P B σ Eb (.run q k μ)) (view : q.view = .app f ws) :
+StateTyE	Benitoite.Release.Refinement.ApplicationInputs	62	theorem StateTyE.primitive_contract_inputs {P B σ Eb q k μ b ts es rs ws}
+StateTyE	Benitoite.Release.Refinement.ApplicationInputs	64	(state : StateTyE P B σ Eb (.run q k μ)) (view : q.view = .app (.prim b ts es (List.map RangeIx.fixed rs)) ws) :
+StateTyE	Benitoite.Release.Refinement.ApplicationInputs	84	(state : StateTyE P B σ Eb (.run q k μ)) (view : q.view = .app (.prim b ts es (List.map RangeIx.fixed rs)) ws) :
+StateTyE	Benitoite.Release.Refinement.PublicNames	163	持つ。内容型を持たない名前の At の失敗は九欄の公開形で観測される（`StateTyE.at_prepare_public`・
+StateTyE	Benitoite.Release.Refinement.PublicNames	164	`StateTyE.at_check_public`）ので、公開形を持たない固定の値で観測されるのは、公開の入口を持たない要求の At の
+StateTyE	Benitoite.Release.Refinement.PublicNames	175	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.code = checkPathInAt bases pattern path index)
+StateTyE	Benitoite.Release.Refinement.PublicNames	179	obtain ⟨t, _, ht, typed⟩ := StateTyE.at_prepare_public hP hPB hB h hv hn he
+StateTyE	Benitoite.Release.Refinement.StateLeaves	15	theorem StateTyE.app_view_pure {P B σ Eb q f ws k μ}
+StateTyE	Benitoite.Release.Refinement.StateLeaves	17	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .app f ws) :
+StateTyE	Benitoite.Release.Refinement.StateLeaves	18	StateTyE P B σ Eb (.run (Closure.pure (.app f ws)) k μ) := by
+StateTyE	Benitoite.Release.Refinement.StateLeaves	35	theorem StateTyE.reference_new_all {P B σ Eb q b ts es rs v k μ s l}
+StateTyE	Benitoite.Release.Refinement.StateLeaves	37	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .app (.prim b ts es (List.map RangeIx.fixed rs)) [v])
+StateTyE	Benitoite.Release.Refinement.StateLeaves	40	StateTyE P B σ Eb (.run (Closure.pure (.ret (.loc l))) k (μ.set l (.val v))) :=
+StateTyE	Benitoite.Release.Refinement.StateLeaves	43	theorem StateTyE.reference_get_all {P B σ Eb q b ts es rs l k μ s v}
+StateTyE	Benitoite.Release.Refinement.StateLeaves	45	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .app (.prim b ts es (List.map RangeIx.fixed rs)) [.loc l])
+StateTyE	Benitoite.Release.Refinement.StateLeaves	48	StateTyE P B σ Eb (.run (Closure.pure (.ret v)) k μ) :=
+StateTyE	Benitoite.Release.Refinement.StateLeaves	51	theorem StateTyE.reference_set_all {P B σ Eb q b ts es rs l v k μ s}
+StateTyE	Benitoite.Release.Refinement.StateLeaves	53	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .app (.prim b ts es (List.map RangeIx.fixed rs)) [.loc l,v])
+StateTyE	Benitoite.Release.Refinement.StateLeaves	56	StateTyE P B σ Eb (.run (Closure.pure (.ret (.const .unit))) k (μ.set l (.val v))) :=
+StateTyE	Benitoite.Release.Refinement.StateLeaves	127	theorem StateTyE.reference_update_all {P B σ Eb q b ts es rs l f k μ s}
+StateTyE	Benitoite.Release.Refinement.StateLeaves	129	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .app (.prim b ts es (List.map RangeIx.fixed rs)) [.loc l,f])
+StateTyE	Benitoite.Release.Refinement.StateLeaves	134	StateTyE P B σ Eb
+StateTyE	Benitoite.Release.Refinement.StateLeaves	185	theorem StateTyE.force_done_all {P B σ Eb q b ts es rs l k μ s v}
+StateTyE	Benitoite.Release.Refinement.StateLeaves	187	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .app (.prim b ts es (List.map RangeIx.fixed rs)) [.loc l])
+StateTyE	Benitoite.Release.Refinement.StateLeaves	190	StateTyE P B σ Eb (.run (Closure.pure (.ret v)) k μ) :=
+StateTyE	Benitoite.Release.Refinement.StateLeaves	193	theorem StateTyE.force_thunk_all {P B σ Eb q b ts es rs l k μ s m}
+StateTyE	Benitoite.Release.Refinement.StateLeaves	195	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .app (.prim b ts es (List.map RangeIx.fixed rs)) [.loc l])
+StateTyE	Benitoite.Release.Refinement.StateLeaves	198	StateTyE P B σ Eb (.run m (.update l::k) μ) :=
+StateTyE	Benitoite.Release.Refinement.StateLeaves	201	theorem StateTyE.lazy_update_all {P B σ Eb q v l k μ}
+StateTyE	Benitoite.Release.Refinement.StateLeaves	203	(h : StateTyE P B σ Eb (.run q (.update l::k) μ)) (hv : q.view = .ret v) :
+StateTyE	Benitoite.Release.Refinement.StateLeaves	205	StateTyE P B σ Eb (.run (Closure.pure (.ret v)) k (μ.set l (.done v))) := by
+StateTyE	Benitoite.Release.Refinement.StateLeaves	237	theorem StateTyE.escape_let {P B σ Eb q v n k μ}
+StateTyE	Benitoite.Release.Refinement.StateLeaves	239	(h : StateTyE P B σ Eb (.run q (.letF n :: k) μ)) (hv : q.view = .escape v) :
+StateTyE	Benitoite.Release.Refinement.StateLeaves	241	StateTyE P B σ Eb (.run (Closure.pure (.escape v)) k μ) := by
+StateTyE	Benitoite.Release.Refinement.StateLeaves	263	theorem StateTyE.escape_handler {P B σ Eb q v cap cs k μ}
+StateTyE	Benitoite.Release.Refinement.StateLeaves	265	(h : StateTyE P B σ Eb (.run q (.handleF cap cs :: k) μ)) (hv : q.view = .escape v) :
+StateTyE	Benitoite.Release.Refinement.StateLeaves	267	StateTyE P B σ Eb (.run (Closure.pure (.escape v)) k μ) := by
+StateTyE	Benitoite.Release.Refinement.StateLeaves	288	theorem StateTyE.escape_mark {P B σ Eb q v k μ}
+StateTyE	Benitoite.Release.Refinement.StateLeaves	290	(h : StateTyE P B σ Eb (.run q (.mark :: k) μ)) (hv : q.view = .escape v) :
+StateTyE	Benitoite.Release.Refinement.StateLeaves	292	StateTyE P B σ Eb (.run (Closure.pure (.ret v)) k μ) := by
+StateTyE	Benitoite.Release.Refinement.StateLeaves	313	theorem StateTyE.error_let {P B σ Eb rs n k μ}
+StateTyE	Benitoite.Release.Refinement.StateLeaves	314	(h : StateTyE P B σ Eb (.error rs (.letF n :: k) μ)) :
+StateTyE	Benitoite.Release.Refinement.StateLeaves	316	StateTyE P B σ Eb (.error rs k μ) := by
+StateTyE	Benitoite.Release.Refinement.StateLeaves	322	theorem StateTyE.exit_let {P B σ Eb rs n k μ code}
+StateTyE	Benitoite.Release.Refinement.StateLeaves	323	(h : StateTyE P B σ Eb (.exit code rs (.letF n :: k) μ)) :
+StateTyE	Benitoite.Release.Refinement.StateLeaves	325	StateTyE P B σ Eb (.exit code rs k μ) := by
+StateTyE	Benitoite.Release.Refinement.StateLeaves	331	theorem StateTyE.error_mark {P B σ Eb rs k μ}
+StateTyE	Benitoite.Release.Refinement.StateLeaves	332	(h : StateTyE P B σ Eb (.error rs (.mark :: k) μ)) :
+StateTyE	Benitoite.Release.Refinement.StateLeaves	334	StateTyE P B σ Eb (.error rs k μ) := by
+StateTyE	Benitoite.Release.Refinement.StateLeaves	340	theorem StateTyE.exit_mark {P B σ Eb rs k μ code}
+StateTyE	Benitoite.Release.Refinement.StateLeaves	341	(h : StateTyE P B σ Eb (.exit code rs (.mark :: k) μ)) :
+StateTyE	Benitoite.Release.Refinement.StateLeaves	343	StateTyE P B σ Eb (.exit code rs k μ) := by
+StateTyE	Benitoite.Release.Refinement.LegacyStateInputs	116	Benitoite.Release.StateTyE P0 B0 Eb s := by
+StateTyE	Benitoite.Release.Refinement.ScopePublicTyping	346	theorem _root_.Benitoite.Release.Refinement.StateTyE.at_public_inputs {P B σ Eb q k μ kind name shape bases pattern input index}
+StateTyE	Benitoite.Release.Refinement.ScopePublicTyping	348	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.ScopePublicTyping	377	theorem _root_.Benitoite.Release.Refinement.StateTyE.at_prepare_public {P B σ Eb q k μ kind name shape bases pattern input index detail}
+StateTyE	Benitoite.Release.Refinement.ScopePublicTyping	379	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.ScopePublicTyping	385	obtain ⟨hp, hi⟩ := StateTyE.at_public_inputs hP hPB hB h hv hn
+StateTyE	Benitoite.Release.Refinement.ScopePublicTyping	390	theorem _root_.Benitoite.Release.Refinement.StateTyE.at_check_public {P B σ Eb q k μ kind name shape bases pattern input index
+StateTyE	Benitoite.Release.Refinement.ScopePublicTyping	393	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.ScopePublicTyping	400	obtain ⟨hp, hi⟩ := StateTyE.at_public_inputs hP hPB hB h hv hn
+StateTyE	Benitoite.Release.Refinement.IntervalReport	49	(source : StateTyE P B σ Eb (.run q (.mark :: k) μ)) (view : q.view = .escape v)
+StateTyE	Benitoite.Release.Refinement.IntervalReport	52	StateTyE P B σ Eb (.run (Closure.pure (.ret v)) k μ) ∧
+StateTyE	Benitoite.Release.Refinement.IntervalReport	78	StateTyE P B σ Eb (.run q (.mark :: k) μ) → q.view = .escape v → ValueRel c v →
+StateTyE	Benitoite.Release.Refinement.IntervalReport	80	StateTyE P B σ Eb (.run (Closure.pure (.ret v)) k μ) ∧
+StateTyE	Benitoite.Release.Refinement.IntervalReport	128	(source : StateTyE P B σ Eff.empty
+StateTyE	Benitoite.Release.Refinement.PathBasesLeaves	30	theorem StateTyE.path_bases_apply_all {P B σ Eb q b s k μ}
+StateTyE	Benitoite.Release.Refinement.PathBasesLeaves	32	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .app (.prim b [] [] []) [])
+StateTyE	Benitoite.Release.Refinement.PathBasesLeaves	35	StateTyE P B σ Eb (.run (.mk q.capture (.issuePathBases b)) k μ) := by
+StateTyE	Benitoite.Release.Refinement.PathBasesLeaves	85	theorem StateTyE.issue_path_bases_all {P B σ Eb q b s k μ}
+StateTyE	Benitoite.Release.Refinement.PathBasesLeaves	86	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .issuePathBases b)
+StateTyE	Benitoite.Release.Refinement.PathBasesLeaves	90	StateTyE P B σ Eb (.run (Closure.pure (.ret (.pathBases σ))) k μ) := by
+StateTyE	Benitoite.Release.Refinement.MainEffects	33	(h : StateTyE P B σ Eff.empty (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.MainEffects	42	theorem StateTyE.no_event {P B σ s}
+StateTyE	Benitoite.Release.Refinement.MainEffects	44	(h : StateTyE P B σ Eff.empty s) : ∀ ev s', ¬ Step P B σ s (some ev) s' := by
+StateTyE	Benitoite.Release.Refinement.MainEffects	102	theorem StateTyE.no_unhandledOp {P B σ Eb s}
+StateTyE	Benitoite.Release.Refinement.MainEffects	104	(hσ : σ.Valid) (hEb : BuiltinOnly P B Eb) (h : StateTyE P B σ Eb s) : ¬ UnhandledOp s := by
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	72	theorem StateTyE.lambda_beta_all {P B σ Eb q k μ f runtime body vs}
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	74	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	78	StateTyE P B σ Eb (.run (body.apply vs) (markPush k) μ) := by
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	121	theorem StateTyE.dependent_beta_all {P B σ Eb q k μ runtime body vs}
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	123	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	127	StateTyE P B σ Eb (.run (body.apply vs) (markPush k) μ) :=
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	158	theorem StateTyE.let_step {P B σ Eb q k μ m n}
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	159	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .letIn m n) :
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	162	StateTyE P B σ Eb (.run (.mk q.capture m) (.letF (.mk q.capture n) :: k) μ) := by
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	223	theorem StateTyE.return_step {P B σ Eb q k μ n v}
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	225	(h : StateTyE P B σ Eb (.run q (.letF n :: k) μ)) (hview : q.view = .ret v) :
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	227	StateTyE P B σ Eb (.run (n.apply [v]) k μ) := by
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	244	theorem StateTyE.mark_step {P B σ Eb q k μ v}
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	246	(h : StateTyE P B σ Eb (.run q (.mark :: k) μ)) (hview : q.view = .ret v) :
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	248	StateTyE P B σ Eb (.run (Closure.pure (.ret v)) k μ) := by
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	271	theorem StateTyE.fun_step_ranges {P B σ Eb q k μ f d ts es rs ws}
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	273	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	278	StateTyE P B σ Eb
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	313	theorem StateTyE.fun_step {P B σ Eb q k μ f d ts es ws}
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	315	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	320	StateTyE P B σ Eb
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	325	theorem StateTyE.method_step {P B σ Eb q k μ i us vs name ss es ws id cd ms body}
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	327	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	336	StateTyE P B σ Eb
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	394	theorem StateTyE.super_step {P B σ Eb q k μ v w name ss es ws}
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	396	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	399	StateTyE P B σ Eb (.run (Closure.pure (.meth w name ss es ws)) k μ)
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	428	theorem StateTyE.method_step_ranges {P B σ Eb q k μ i us vs name ss es ws rs id cd ms body}
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	430	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	439	StateTyE P B σ Eb
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	448	theorem StateTyE.super_step_ranges {P B σ Eb q k μ v w name ss es ws rs}
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	450	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	453	StateTyE P B σ Eb (.run (Closure.pure (.meth w name ss es ws rs)) k μ) := by
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	466	obtain ⟨hst,hdst⟩ := StateTyE.let_step hs hv
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	475	obtain ⟨hst,hdst⟩ := StateTyE.return_step hP hPB hB hs hview
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	484	obtain ⟨hst,hdst⟩ := StateTyE.mark_step hP hPB hB hs hview
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	498	obtain ⟨hst,hdst⟩ := StateTyE.fun_step_ranges hP hPB hB hs hv hd hws hts hes
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	528	obtain ⟨hst,hdst⟩ := StateTyE.method_step hP hPB hB hs hv hid hbody hcl hm hws hvs hus hss hes
+StateTyE	Benitoite.Release.Refinement.ClosureStateLeaves	539	obtain ⟨hst,hdst⟩ := StateTyE.super_step hP hPB hB hs hv hstep
+StateTyE	Benitoite.Release.Refinement.ExternalRangeModelWitness	42	(σ : PathEnv) : StateTyE program witnessBuiltins σ Eff.empty source := by
+StateTyE	Benitoite.Release.Refinement.HandlerPreservation	97	theorem StateTyE.handler_return_const {P B σ Eb q c cap cs k μ}
+StateTyE	Benitoite.Release.Refinement.HandlerPreservation	99	(h : StateTyE P B σ Eb (.run q (.handleF cap cs :: k) μ))
+StateTyE	Benitoite.Release.Refinement.HandlerPreservation	103	StateTyE P B σ Eb (.run (Closure.pure (.ret (.const c))) k μ) := by
+StateTyE	Benitoite.Release.Refinement.HandlerPreservation	116	theorem StateTyE.drop_used_const {P B σ Eb q c l k μ}
+StateTyE	Benitoite.Release.Refinement.HandlerPreservation	118	(h : StateTyE P B σ Eb (.run q (.drop l :: k) μ))
+StateTyE	Benitoite.Release.Refinement.HandlerPreservation	122	StateTyE P B σ Eb (.run (Closure.pure (.ret (.const c))) k μ) := by
+StateTyE	Benitoite.Release.Refinement.HandlerPreservation	135	theorem StateTyE.resume_used {P B σ Eb q l v k μ}
+StateTyE	Benitoite.Release.Refinement.HandlerPreservation	136	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.HandlerPreservation	139	StateTyE P B σ Eb (.error [rResume] k μ) := by
+StateTyE	Benitoite.Release.Refinement.HandlerPreservation	230	theorem StateTyE.resume_const {P B σ Eb q l c k μ saved}
+StateTyE	Benitoite.Release.Refinement.HandlerPreservation	232	(h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.HandlerPreservation	236	StateTyE P B σ Eb
+StateTyE	Benitoite.Release.Refinement.HandlerPreservation	291	theorem StateTyE.drop_rel_const {P B σ Eb q c l k μ saved} (hdecl : P.EffectsOk B)
+StateTyE	Benitoite.Release.Refinement.HandlerPreservation	293	(h : StateTyE P B σ Eb (.run q (.drop l :: k) μ))
+StateTyE	Benitoite.Release.Refinement.HandlerPreservation	297	StateTyE P B σ Eb (.run (Closure.pure (.ret (.const c))) (releases saved ++ k) (μ.set l .used)) := by
+StateTyE	Benitoite.Release.Refinement.HandlerPreservation	322	theorem StateTyE.esc_drop_rel_const {P B σ Eb c l k μ saved}
+StateTyE	Benitoite.Release.Refinement.HandlerPreservation	324	(h : StateTyE P B σ Eb (.run (Closure.pure (.escape (.const c))) (.drop l :: k) μ))
+StateTyE	Benitoite.Release.Refinement.HandlerPreservation	328	StateTyE P B σ Eb (.run (Closure.pure (.escape (.const c))) (releases saved ++ k) (μ.set l .used)) := by
+StateTyE	Benitoite.Release.Refinement.HandlerPreservation	343	theorem StateTyE.err_drop_rel {P B σ Eb rs l k μ saved}
+StateTyE	Benitoite.Release.Refinement.HandlerPreservation	345	(h : StateTyE P B σ Eb (.error rs (.drop l :: k) μ))
+StateTyE	Benitoite.Release.Refinement.HandlerPreservation	349	StateTyE P B σ Eb (.error rs (releases saved ++ k) (μ.set l .used)) := by
+StateTyE	Benitoite.Release.Refinement.HandlerPreservation	364	theorem StateTyE.exit_drop_rel {P B σ Eb n rs l k μ saved}
+StateTyE	Benitoite.Release.Refinement.HandlerPreservation	366	(h : StateTyE P B σ Eb (.exit n rs (.drop l :: k) μ))
+StateTyE	Benitoite.Release.Refinement.HandlerPreservation	370	StateTyE P B σ Eb (.exit n rs (releases saved ++ k) (μ.set l .used)) := by
+StateTyE	Benitoite.Release.Refinement.FirstReturn	32	(initial : StateTyE P B σ Eb source)
+StateTyE	Benitoite.Release.Refinement.FirstReturn	34	StateTyE P B σ Eb (.run q k μ) :=
+StateTyE	Benitoite.Release.Refinement.CapturedFacts	93	theorem StateTyE.captured_beta_one
+StateTyE	Benitoite.Release.Refinement.CapturedFacts	111	StateTyE P B σ Eb
+StateTyE	Benitoite.Release.Refinement.CapturedFacts	118	StateTyE P B σ Eb (.run (.mk (cap.extend v) body) (markPush k) μ) := by
+StateTyE	Benitoite.Release.Refinement.CapturedFacts	186	obtain ⟨hsrc,hstep,hdst⟩ := StateTyE.captured_beta_one hA hc hb ha hv hg hcv hs hR hk he
+StateTyE	Benitoite.Release.Refinement.SurfaceTargetStepExamples	65	(hs : StateTyE (core p) (table p) σ0 writeReadBound s) (hobs : passwd ∈ obs) :
+StateTyE	Benitoite.Release.Refinement.OperationStateExamples	98	StateTyE P B σ e (.run (Closure.pure m) [] Store.empty) := by
+StateTyE	Benitoite.Release.Refinement.OperationStateExamples	108	StateTyE P B σ outputEffect (.run (Closure.pure source) [] Store.empty) := by
+StateTyE	Benitoite.Release.Refinement.OperationStateExamples	122	StateTyE P B σ outputEffect opState ∧ StateTyE P B σ outputEffect resumeState := by
+StateTyE	Benitoite.Release.Refinement.OperationStateExamples	124	have ho : StateTyE P B σ outputEffect opState := by
+StateTyE	Benitoite.Release.Refinement.OperationStateExamples	161	StateTyE P B σ (Eff.union Eff.empty (Eff.single stateEff))
+StateTyE	Benitoite.Release.Refinement.OperationStateExamples	193	StateTyE P B σ primitiveEffect
+StateTyE	Benitoite.Release.Refinement.OperationStateExamples	201	StateTyE P B σ primitiveEffect
+StateTyE	Benitoite.Release.Refinement.OperationStateExamples	210	StateTyE P B σ primitiveEffect
+StateTyE	Benitoite.Release.Refinement.OperationStateExamples	440	StateTyE modelProgram modelBuiltins σ outputEffect opState ∧
+StateTyE	Benitoite.Release.Refinement.OperationStateExamples	441	StateTyE modelProgram modelBuiltins σ outputEffect resumeState :=
+StateTyE	Benitoite.Release.Refinement.LegacyStateTyping	439	theorem embedStateTyE {K : DeclarationKinds} {P0 : Benitoite.Release.Program}
+StateTyE	Benitoite.Release.Refinement.LegacyStateTyping	444	StateTyE (embedProgramWithKinds K P0) B σ (embedEff Eb) (embedState s) := by
+StateTyE	Benitoite.Release.Refinement.MainTheorems	9	閉じる。各定理は、継続の末尾の効果 Eb を固定した状態の型付け `StateTyE` についての一段の性質（保存・進行・実行関数の
+StateTyE	Benitoite.Release.Refinement.MainTheorems	123	StateTyE P B σ Eff.empty (.run q [] Store.empty) := by
+StateTyE	Benitoite.Release.Refinement.MainTargets	38	(ht : B.TargetAgreement P) (h : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.MainTargets	60	theorem StateTyE.io_target_sound {P B σ Eb s s' b ws o obs}
+StateTyE	Benitoite.Release.Refinement.MainTargets	62	(ht : B.TargetAgreement P) (h : StateTyE P B σ Eb s)
+StateTyE	Benitoite.Release.Refinement.ExternalStateLeaves	121	theorem StateTyE.external_value_all {P B σ Eb q f ts vs k μ d out obs v}
+StateTyE	Benitoite.Release.Refinement.ExternalStateLeaves	123	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .externalCall f ts vs)
+StateTyE	Benitoite.Release.Refinement.ExternalStateLeaves	127	StateTyE P B σ Eb (.run (Closure.pure (.ret v)) k μ) := by
+StateTyE	Benitoite.Release.Refinement.ExternalStateLeaves	142	theorem StateTyE.external_error_all {P B σ Eb q f ts vs k μ d out obs r}
+StateTyE	Benitoite.Release.Refinement.ExternalStateLeaves	143	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .externalCall f ts vs)
+StateTyE	Benitoite.Release.Refinement.ExternalStateLeaves	146	Step P B σ (.run q k μ) none (.error [r] k μ) ∧ StateTyE P B σ Eb (.error [r] k μ) :=
+StateTyE	Benitoite.Release.Refinement.ExternalStateLeaves	208	theorem StateTyE.external_apply_all {P B σ Eb q f ts vs k μ}
+StateTyE	Benitoite.Release.Refinement.ExternalStateLeaves	210	(h : StateTyE P B σ Eb (.run q k μ)) (hv : q.view = .app (.externalRef f ts) vs) :
+StateTyE	Benitoite.Release.Refinement.ExternalStateLeaves	212	StateTyE P B σ Eb (.run (Closure.pure (.externalCall f ts vs)) k μ) := by
+StateTyE	Benitoite.Release.Refinement.ExternalLeafSelection	30	theorem StateTyE.external_args {P B σ Eb q f ts ws k μ}
+StateTyE	Benitoite.Release.Refinement.ExternalLeafSelection	32	(state : StateTyE P B σ Eb (.run q k μ)) (view : q.view = .externalCall f ts ws) :
+StateTyE	Benitoite.Release.Refinement.ExternalLeafSelection	41	theorem StateTyE.external_receive {P B σ Eb q f ts ws k μ out obs}
+StateTyE	Benitoite.Release.Refinement.ExternalLeafSelection	43	(state : StateTyE P B σ Eb (.run q k μ)) (view : q.view = .externalCall f ts ws)
+StateTyE	Benitoite.Release.Refinement.ExternalLeafSelection	52	theorem StateTyE.external_step_of_response {P B σ Eb q f ts ws k μ out obs}
+StateTyE	Benitoite.Release.Refinement.ExternalLeafSelection	54	(state : StateTyE P B σ Eb (.run q k μ)) (view : q.view = .externalCall f ts ws)
+StateTyE	Benitoite.Release.Refinement.ExternalLeafSelection	59	Step P B σ (.run q k μ) none dest ∧ StateTyE P B σ Eb dest := by
+StateTyE	Benitoite.Release.Refinement.ExternalLeafSelection	71	theorem StateTyE.external_response_step {P B σ Eb q f ts ws k μ}
+StateTyE	Benitoite.Release.Refinement.ExternalLeafSelection	74	(state : StateTyE P B σ Eb (.run q k μ))
+StateTyE	Benitoite.Release.Refinement.ExternalLeafSelection	78	Step P B σ (.run q k μ) none dest ∧ StateTyE P B σ Eb dest := by
+StateTyE	Benitoite.Release.Refinement.ExternalLeafSelection	106	(state : StateTyE P B σ Eb (.run q k μ)) (view : q.view = .externalCall f ts ws) :
+StateTyE	Benitoite.Release.Refinement.ExternalLeafSelection	110	Step P B σ (.run q k μ) none dest ∧ StateTyE P B σ Eb dest := by
+StateTyE	Benitoite.Release.Refinement.ExternalLeafSelection	128	(state : StateTyE P B σ Eb (.run q k μ)) (view : q.view = .app (.externalRef f ts) ws) :
+StateTyE	Benitoite.Release.Refinement.ExternalLeafSelection	132	StateTyE P B σ Eb (.run (Closure.pure (.externalCall f ts ws)) k μ) := by
+StateTyE	Benitoite.Release.Refinement.ExternalLeafSelection	250	StateTyE program builtins σ Eff.empty (.run (Closure.pure m) [] Store.empty) := by
+StateTyE	Benitoite.Release.Refinement.ExternalLeafSelection	259	theorem start_typed (σ : PathEnv) : StateTyE program builtins σ Eff.empty start := by
+StateTyE	Benitoite.Release.Refinement.ExternalLeafSelection	266	theorem applyStart_typed (σ : PathEnv) : StateTyE program builtins σ Eff.empty applyStart := by
+StateTyE	Benitoite.Release.Refinement.ExternalLeafSelection	310	StateTyE program builtins σ Eff.empty
+StateTyE	Benitoite.Release.Refinement.ExternalLeafSelection	313	StateTyE program builtins σ Eff.empty (.error ["ExternalRefinement"] [] Store.empty)) ∧
+StateTyE	Benitoite.Release.Refinement.ExternalLeafSelection	315	StateTyE program builtins σ Eff.empty (.error [r] [] Store.empty)) ∧
+StateTyE	Benitoite.Release.Refinement.ExternalLeafSelection	316	(Step program builtins σ applyStart none start ∧ StateTyE program builtins σ Eff.empty start) := by
+StateTyE	Benitoite.Release.Refinement.ExternalLeafSelection	328	Step program builtins σ start none dest ∧ StateTyE program builtins σ Eff.empty dest) ∧
+StateTyE	Benitoite.Release.Refinement.ExternalLeafSelection	332	Step program builtins σ start none dest ∧ StateTyE program builtins σ Eff.empty dest) ∧
+StateTyE	Benitoite.Release.Refinement.ExternalLeafSelection	470	StateTyE.externalRef_contract_inputs wellFormed wellTyped core (applyStart_typed σ) apply_view
+StateTyE	Benitoite.Release.Refinement.StandardListBodies	518	(initial : StateTyE P B σ Eb source)
+StateTyE	Benitoite.Release.Refinement.StandardListBodies	563	(initial : StateTyE P B σ Eb source)
+StateTyE	Benitoite.Release.Refinement.StandardListBodies	953	(initial : StateTyE P B σ Eb (.run (.mk cap (listFromBody false)) k μ))
+StateTyE	Benitoite.Release.Refinement.StandardListBodies	955	StateTyE P B σ Eb (.run q k μ') :=
+StateTyE	Benitoite.Release.Refinement.EffectSoundnessExamples	143	StateTyE program Model.builtins σFull (Eff.single processEnvironmentEff) t := by
+StateTyE	Benitoite.Release.Refinement.EffectSoundnessExamples	154	StateTyE program Model.builtins σFull
+StateTyE	Benitoite.Release.Refinement.EffectSoundnessExamples	159	StateTyE program Model.builtins σFull
+StateTyE	Benitoite.Release.Refinement.EffectSoundnessExamples	161	StateTyE program Model.builtins σFull
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationScalarSteps	108	(state : StateTyE P (Check.predicateOverlay B rows) σ Eb (.run (.mk cap (.app (.prim key [] [] []) [value])) k μ)) :
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationProjectedSteps	49	(state : StateTyE Q (Check.predicateOverlay B rows) σ effect
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationProjectedSteps	130	(typed : StateTyE Q (Check.predicateOverlay B rows) σ effect
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationProjectedSteps	154	(typed : StateTyE Q (Check.predicateOverlay B rows) σ effect
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationProjectedSteps	180	(typed : StateTyE Q (Check.predicateOverlay B rows) σ effect
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationProjectedSteps	229	(typed : StateTyE Q (Check.predicateOverlay B rows) σ effect
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationProjectedSteps	260	(typed : StateTyE Q (Check.predicateOverlay B rows) σ effect
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationBackward	17	(typed : StateTyE Q (responseTable config rows) σ effect second)
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationBackward	28	(typed : StateTyE Q (responseTable config rows) σ effect second)
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationBackward	130	(typed : StateTyE Q (responseTable config rows) σ effect (.run (.mk cap' (.ret w)) l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationBackward	241	(typed : StateTyE Q (responseTable config rows) σ effect (.run (.mk cap' (.letIn m' n')) l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationBackward	259	(typed : StateTyE Q (responseTable config rows) σ effect (.run (.mk cap' (.builderLet kind n)) l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationBackward	288	(typed : StateTyE Q (responseTable config rows) σ effect (.run (.mk cap' (.builderOp kind op reference ws)) l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationBackward	339	(typed : StateTyE Q (responseTable config rows) σ effect (.run (.mk cap' (.ite w m' n')) l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationBackward	371	(typed : StateTyE Q (responseTable config rows) σ effect (.run (.mk cap' (.match w targets)) l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationBackward	390	(typed : StateTyE Q (responseTable config rows) σ effect (.run (.mk cap' (.lazyC n)) l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationBackward	409	(typed : StateTyE Q (responseTable config rows) σ effect (.run (.mk cap' (.use w n)) l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationBackward	428	(typed : StateTyE Q (responseTable config rows) σ effect (.run (.mk cap' (.handle n targets)) l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationBackward	446	(typed : StateTyE Q (responseTable config rows) σ effect (.run (.mk cap' (.escape w)) l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationBackward	524	(typed : StateTyE Q (responseTable config rows) σ effect (.run (.mk cap' (.issuePathBases name)) l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationBackward	544	(typed : StateTyE Q (responseTable config rows) σ effect (.run (.mk cap' (.app g ws)) l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationBackward	635	obtain ⟨Ψ,r,ef,args⟩ := StateTyE.builtin_args setting.wellFormed setting.wellTyped setting.core typed second found
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationBackward	648	obtain ⟨Ψ,r,ef,args⟩ := StateTyE.builtin_args setting.wellFormed setting.wellTyped setting.core typed second found
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationBackward	661	obtain ⟨Ψ,r,ef,args⟩ := StateTyE.builtin_args setting.wellFormed setting.wellTyped setting.core typed second found
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationBackward	674	obtain ⟨Ψ,r,ef,args⟩ := StateTyE.builtin_args setting.wellFormed setting.wellTyped setting.core typed second found
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationBackward	687	obtain ⟨Ψ,r,ef,args⟩ := StateTyE.builtin_args setting.wellFormed setting.wellTyped setting.core typed second found
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationBackward	877	(typed : StateTyE Q (responseTable config rows) σ effect (.run (.mk cap' (.resume kw w)) l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationBackward	925	(typed : StateTyE Q (responseTable config rows) σ effect (.run (.mk cap' (.externalCall function ts ws)) l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationBackward	937	obtain ⟨Ψ,declaration,a,e,targetFound,args⟩ := StateTyE.external_args setting.wellFormed setting.wellTyped setting.core
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationBackward	974	(typed : StateTyE Q (responseTable config rows) σ effect (.run (.mk cap' (.meth d' method types effects ws rs)) l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationBackward	1038	(typed : StateTyE Q (responseTable config rows) σ effect
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationBackward	1100	(typed : StateTyE Q (responseTable config rows) σ effect (.matchRun w cap' targets next l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationBackward	1150	(typed : StateTyE Q (responseTable config rows) σ effect (.error errors l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationBackward	1193	(typed : StateTyE Q (responseTable config rows) σ effect (.exit code errors l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationBackward	1237	(typed : StateTyE Q (responseTable config rows) σ effect t)
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationForward	41	(typed : StateTyE Q (responseTable config rows) σ effect second)
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationForward	50	(typed : StateTyE Q (responseTable config rows) σ effect second)
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationForward	59	(typed : StateTyE Q (responseTable config rows) σ effect second)
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationForward	67	(typed : StateTyE Q (responseTable config rows) σ effect second)
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationForward	77	(typed : StateTyE Q (responseTable config rows) σ effect second)
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationForward	96	(typed : StateTyE Q (responseTable config rows) σ effect (.run (.mk cap' (.ret w)) l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationForward	210	(typed : StateTyE Q (responseTable config rows) σ effect (.run (.mk cap' (.letIn m' n')) l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationForward	231	(typed : StateTyE Q (responseTable config rows) σ effect (.run (.mk cap' (.builderLet kind n)) l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationForward	255	(typed : StateTyE Q (responseTable config rows) σ effect (.run (.mk cap' (.builderOp kind op reference ws)) l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationForward	298	(typed : StateTyE Q (responseTable config rows) σ effect (.run (.mk cap' (.ite w m' n')) l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationForward	321	(typed : StateTyE Q (responseTable config rows) σ effect (.run (.mk cap' (.match w targets)) l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationForward	340	(typed : StateTyE Q (responseTable config rows) σ effect (.run (.mk cap' (.lazyC n)) l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationForward	358	(typed : StateTyE Q (responseTable config rows) σ effect (.run (.mk cap' (.use w n)) l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationForward	377	(typed : StateTyE Q (responseTable config rows) σ effect (.run (.mk cap' (.handle n targets)) l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationForward	395	(typed : StateTyE Q (responseTable config rows) σ effect (.run (.mk cap' (.escape w)) l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationForward	467	(typed : StateTyE Q (responseTable config rows) σ effect (.run (.mk cap' (.issuePathBases name)) l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationForward	489	(typed : StateTyE Q (responseTable config rows) σ effect (.run (.mk cap' (.resume kw w)) l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationForward	531	theorem StateTyE.builtin_args {P B σ Eb q k μ b ts es rs ws s}
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationForward	533	(state : StateTyE P B σ Eb (.run q k μ)) (view : q.view = .app (.prim b ts es (List.map RangeIx.fixed rs)) ws)
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationForward	582	(typed : StateTyE Q (responseTable config rows) σ effect (.run (.mk cap' (.app g ws)) l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationForward	665	obtain ⟨Ψ,r,ef,args⟩ := StateTyE.builtin_args setting.wellFormed setting.wellTyped setting.core typed (primTarget sameF) targetSig
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationForward	675	obtain ⟨Ψ,r,ef,args⟩ := StateTyE.builtin_args setting.wellFormed setting.wellTyped setting.core typed (primTarget sameF) targetSig
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationForward	685	obtain ⟨Ψ,r,ef,args⟩ := StateTyE.builtin_args setting.wellFormed setting.wellTyped setting.core typed (primTarget sameF) targetSig
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationForward	695	obtain ⟨Ψ,r,ef,args⟩ := StateTyE.builtin_args setting.wellFormed setting.wellTyped setting.core typed (primTarget sameF) targetSig
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationForward	705	obtain ⟨Ψ,r,ef,args⟩ := StateTyE.builtin_args setting.wellFormed setting.wellTyped setting.core typed (primTarget sameF) targetSig
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationForward	862	(typed : StateTyE Q (responseTable config rows) σ effect (.run (.mk cap' (.externalCall function ts ws)) l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationForward	872	obtain ⟨Ψ,declaration,a,e,targetFound,args⟩ := StateTyE.external_args setting.wellFormed setting.wellTyped setting.core
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationForward	906	(typed : StateTyE Q (responseTable config rows) σ effect (.run (.mk cap' (.meth d' method types effects ws rs)) l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationForward	955	(typed : StateTyE Q (responseTable config rows) σ effect (.matchRun w cap' targets next l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationForward	977	(typed : StateTyE Q (responseTable config rows) σ effect (.error errors l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationForward	1011	(typed : StateTyE Q (responseTable config rows) σ effect (.exit code errors l ν))
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationForward	1058	(typed : StateTyE Q (responseTable config rows) σ effect
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationForward	1110	(typed : StateTyE Q (responseTable config rows) σ effect t)
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationInvariant	15	StateRel source rows first second ∧ NoGeneratedKeys rows first ∧ StateTyE Q D σ effect second
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationInvariant	33	(typed : StateTyE Q D σ effect second) (step : Step Q D σ second label next)
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationInvariant	43	(typed : StateTyE Q D σ effect second) (step : Step P B σ first label destination) :
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationInvariant	51	(typed : StateTyE Q D σ effect second) (targetStep : Step Q D σ second label destination)
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationInvariant	100	(typed : StateTyE Q (Check.predicateOverlay B rows) σ effect
+StateTyE	Benitoite.Release.Refinement.Surface.PredicateSimulationInvariant	141	(typed : StateTyE Q (Check.predicateOverlay B rows) σ effect
+StateTyE	Benitoite.Release.Lemmas.PresHelpers	16	def StateTyE (P : Program) (B : Builtins) (Eb : Eff) : State → Prop
+StateTyE	Benitoite.Release.Lemmas.PresHelpers	31	theorem stateTy_iff {s : State} : StateTy P B s ↔ ∃ Eb, BuiltinOnly P B Eb ∧ StateTyE P B Eb s := by
+StateTyE	Benitoite.Release.Lemmas.PresHelpers	34	simp only [StateTy, StateTyE]
+StateTyE	Benitoite.Release.Lemmas.PresHelpers	41	simp only [StateTy, StateTyE]
+StateTyE	Benitoite.Release.Lemmas.PresHelpers	48	simp only [StateTy, StateTyE]
+StateTyE	Benitoite.Release.Lemmas.PresHelpers	53	simp only [StateTy, StateTyE]
+StateTyE	Benitoite.Release.Lemmas.PresHelpers	59	/-- `StateTyE` は末尾の添字 Eb について単調である（L20.1 の試行の補題）。 -/
+StateTyE	Benitoite.Release.Lemmas.PresHelpers	60	theorem StateTyE.mono {Eb Eb' : Eff} {s : State} (h : StateTyE P B Eb s) (hs : Eff.Sub Eb Eb') :
+StateTyE	Benitoite.Release.Lemmas.PresHelpers	61	StateTyE P B Eb' s := by
+StateTyE	Benitoite.Release.Lemmas.PresHelpers	64	simp only [StateTyE] at h ⊢
+StateTyE	Benitoite.Release.Lemmas.PresHelpers	68	simp only [StateTyE] at h ⊢
+StateTyE	Benitoite.Release.Lemmas.PresHelpers	72	simp only [StateTyE] at h ⊢
+StateTyE	Benitoite.Release.Lemmas.PresHelpers	76	simp only [StateTyE] at h ⊢
+StateTyE	Benitoite.Release.Lemmas.PresHelpers	82	theorem stateTy_of_stateTyE_sub {Eb Eb' : Eff} {s : State} (h : StateTyE P B Eb s)
+StateTyE	Benitoite.Release.Lemmas.PresHelpers	88	theorem stateTy_of_old {s : State} (h : ∃ Eb, BuiltinOnlyOld P B Eb ∧ StateTyE P B Eb s) : StateTy P B s := by
+InitialPrepared.source_state	Benitoite.Release.Refinement.SourcePreparation	9	theorem InitialPrepared.source_state {P B σ m a e}
+InitialPrepared.source_state	Benitoite.Release.Refinement.PreparationTargets	90	theorem InitialPrepared.source_state_of_source {P B σ m a e}
+ModelScopeConditions.core	Benitoite.Release.Refinement.TargetModelConditions	31	theorem ModelScopeConditions.core {P B} (h : ModelScopeConditions P B)

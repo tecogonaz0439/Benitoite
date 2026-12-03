@@ -146,7 +146,10 @@ end effect
         assert_eq!(errors.len(), usize::from(rejected), "{main}\n{errors:?}");
         if rejected {
             assert_eq!(errors[0].code, Some(DiagCode::E0519));
-            assert!(errors[0].message.contains("notCovered"), "{errors:?}");
+            assert!(
+                super::scope_reason(errors[0]) == Some("notCovered"),
+                "{errors:?}"
+            );
         } else {
             let program = result.program.unwrap();
             let ranges: Vec<_> = program

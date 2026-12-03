@@ -1,0 +1,54 @@
+⚠ [99/120] Replayed Benitoite.Release.Refinement.TypeSubst
+warning: Benitoite/Release/Refinement/TypeSubst.lean:224:51: This simp argument is unused:
+  rawApply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Ty.rawBind, shiftTypes, Ty.rawBind_shiftTypes, rawBindTys_shiftTypes, Eff.rawBind_shiftTypes,
+    Tel.rawBind_shiftTypes]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [101/120] Replayed Benitoite.Release.Refinement.RangeSubst
+warning: Benitoite/Release/Refinement/RangeSubst.lean:407:6: This simp argument is unused:
+  rawApply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Ty.rawMapRanges, Ty.rawBind, Ty.rawMapRanges_rangesOnly, mapRangesTys_rangesOnly,
+    Eff.rawMapRanges_rangesOnly, Tel.rawMapRanges_rangesOnly, mapIx_rangeAt]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [120/120] Built Benitoite.Release.Refinement.AnnotationNormalizeCommute (487ms)
+warning: Benitoite/Release/Refinement/AnnotationNormalizeCommute.lean:46:25: This simp argument is unused:
+  List.map_id
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Val.mapRangesN, List.map_map, Function.comp_def, type_after, row_after, tel_after, value_after,
+    values_after, comp_after, mapIx_id_fun, id_eq]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/AnnotationNormalizeCommute.lean:61:27: This simp argument is unused:
+  List.map_id
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Comp.mapRangesN, kind_after, value_after, values_after, comp_after, arms_after, clauses_after,
+    List.map_map, Function.comp_def, type_after, row_after, mapIx_id_fun, id_eq]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/AnnotationNormalizeCommute.lean:91:19: This simp argument is unused:
+  id_eq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Val.mapRangesN, List.map_map, Function.comp_def, type_before, row_before, tel_before, value_before,
+    values_before, comp_before, mapIx_id_fun, List.map_id]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/AnnotationNormalizeCommute.lean:106:21: This simp argument is unused:
+  id_eq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Comp.mapRangesN, kind_before, value_before, values_before, comp_before, arms_before,
+    clauses_before, List.map_map, Function.comp_def, type_before, row_before, mapIx_id_fun, List.map_id]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Build completed successfully (120 jobs).
+
+LMR_S02_MEASUREMENT {"command": ["lake", "build", "Benitoite.Release.Refinement.AnnotationNormalizeCommute"], "exit": 0, "wall_seconds": 0.616, "time": "2026-11-13T10:26:05+0900", "ru_maxrss": 769392640}

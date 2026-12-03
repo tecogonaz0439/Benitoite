@@ -1,0 +1,26 @@
+// 確かめた反例の値を Show と同じ書式で示す（文字の逃がし・空の対応と集合・bytes・
+// 複数 byte の文字）。長い文字列は引用符を閉じて上限の内で切り、後ろの変数を数で示す。
+function nul(c: Character) -> Character{v | 0 < Character.toInteger(v)}
+  return c
+end function
+function apostrophe(c: Character{v | Character.toInteger(v) = 39}) -> Character{v | Character.toInteger(v) < 10}
+  return c
+end function
+function emptyMap(m: Map[Integer, Integer]) -> Map[Integer, Integer]{v | 0 < Map.size(v)}
+  return m
+end function
+function emptySet(s: Set[Integer]) -> Set[Integer]{v | 0 < Set.size(v)}
+  return s
+end function
+function zeros(b: Bytes{v | 3 <= Bytes.length(v)}) -> Bytes{v | Bytes.length(v) < 3}
+  return b
+end function
+function wide(s: String{v | String.characterCount(v) = 2 and String.byteLength(v) = 7}) -> String{v | v = "x"}
+  return s
+end function
+function long(s: String{v | 5000 <= String.characterCount(v)}) -> String{v | String.characterCount(v) < 5000}
+  return s
+end function
+function main() -> Unit
+  ()
+end function

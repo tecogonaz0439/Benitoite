@@ -1,0 +1,9 @@
+const y: Integer{v | ((((((v = 1 or v = 2) or (v = 3 or v = 4)) or ((v = 5 or v = 6) or (v = 7 or v = 8))) or (((v = 9 or v = 10) or (v = 11 or v = 12)) or ((v = 13 or v = 14) or (v = 15 or v = 16)))) or ((((v = 17 or v = 18) or (v = 19 or v = 20)) or ((v = 21 or v = 22) or (v = 23 or v = 24))) or (((v = 25 or v = 26) or (v = 27 or v = 28)) or ((v = 29 or v = 30) or (v = 31 or v = 32))))) or (((((v = 33 or v = 34) or (v = 35 or v = 36)) or ((v = 37 or v = 38) or (v = 39 or v = 40))) or (((v = 41 or v = 42) or (v = 43 or v = 44)) or ((v = 45 or v = 46) or (v = 47 or v = 48)))) or ((((v = 49 or v = 50) or (v = 51 or v = 52)) or ((v = 53 or v = 54) or (v = 55 or v = 56))) or (((v = 57 or v = 58) or (v = 59 or v = 60)) or ((v = 61 or v = 62) or (v = 63 or v = 64))))))} = 1
+const positive: Integer{v | v <= 64} = y
+function main() -> Unit
+  ()
+end function
+
+function observe() -> Integer
+  return positive
+end function

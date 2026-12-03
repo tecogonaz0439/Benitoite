@@ -1,0 +1,534 @@
+[
+  {
+    "accepted": true,
+    "name": "absolute",
+    "leanAccepted": true,
+    "matches": true,
+    "exit": 0,
+    "seconds": 0.179,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "named-programs-corpus.json",
+        "bytes": 29645,
+        "sha256": "e6e57ac2f1f6b34d666c3773746800e579576274f0f0703bfdd0d9fa9f455388"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79414,
+        "sha256": "ba72be7228283758d0e6566f57886981f980a13e5dd84ae62880363f921f9339"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1963,
+        "sha256": "42be5ec02cac99ac8772574d01198c03f217132d7f9253eb440b44a0e921a893"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "name": "based",
+    "leanAccepted": true,
+    "matches": true,
+    "exit": 0,
+    "seconds": 0.118,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "named-programs-corpus.json",
+        "bytes": 28222,
+        "sha256": "c172b6ef236448074f5fd0d6c51406f30e7e3ef91c229aabe3a374f4138f54e8"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79059,
+        "sha256": "f40e7cb5409d03dc005cf7839573c08896a1ded9fec8acecac8eb0fee1669e68"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1960,
+        "sha256": "a777f91cf458d623bb0f2ea081ef3c68e3bf063233be4142bbd456619e4a7c28"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "name": "secrets",
+    "leanAccepted": true,
+    "matches": true,
+    "exit": 0,
+    "seconds": 0.173,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "named-programs-corpus.json",
+        "bytes": 29480,
+        "sha256": "29f4b39bb8cec8958310c849cf15f8acc5cd7eba8827d9854ddcedd99050456e"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79413,
+        "sha256": "8dc85496a0d8f2f570becfeb5dc12e4f11c37109c87394307f733a6a8493d0bb"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1962,
+        "sha256": "e02f31762caef521e425b0009a56483629fb97f9a7ce1359b9b5ac69b44d3138"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "name": "based-projection",
+    "leanAccepted": true,
+    "matches": true,
+    "exit": 0,
+    "seconds": 0.169,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "named-programs-corpus.json",
+        "bytes": 29697,
+        "sha256": "457d4bea997fafe1a6c771ed6a32acd3885f2b7c0146b44e9f167f1029446224"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79422,
+        "sha256": "46a534386cd012a855ac81223cdd8c924f93af47b6f0de5df4cfa2966a9cb098"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1971,
+        "sha256": "825542fc97c44349c6b95b815ac8088d2041531ad02b5c7cd638bd39b64da039"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "name": "with-at-value",
+    "leanAccepted": true,
+    "matches": true,
+    "exit": 0,
+    "seconds": 0.439,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "named-programs-corpus.json",
+        "bytes": 52404,
+        "sha256": "180f3f7fe6cda4240d1f69429f2e0e233f1ad8279d66f3e9e9d8e621cb75b680"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 78348,
+        "sha256": "bb3132bebfc48487ff3ea1c695837fb0f59e562145b5d56b8e35304ea799cde2"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 13341,
+        "sha256": "ec3c4fb2c4833cf8782a05c5ec1dfb6fa2dd30713412fbadb7cc5b6eeb67c6e6"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "name": "range-variable",
+    "leanAccepted": true,
+    "matches": true,
+    "exit": 0,
+    "seconds": 0.186,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "named-programs-corpus.json",
+        "bytes": 29568,
+        "sha256": "d1abfe8633602f4d9558a235ca5016cf47c88e2d4a9fad38e843376748ff3e3c"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79420,
+        "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1969,
+        "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "name": "range-minimal",
+    "leanAccepted": true,
+    "matches": true,
+    "exit": 0,
+    "seconds": 0.119,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "named-programs-corpus.json",
+        "bytes": 28258,
+        "sha256": "10145c11b98df49b53708f74623a78d27d3e616c1b36edea9f45dbf1b2e4ffe8"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79067,
+        "sha256": "2f95bfacd9fee647c29193730bb9ce0f6e41149acff9114fbce71c1de08c78a1"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1968,
+        "sha256": "804944fa44f37b83a17f7999bc07523ee048107b56ee5e6d531c08143775050b"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "name": "range-header",
+    "leanAccepted": true,
+    "matches": true,
+    "exit": 0,
+    "seconds": 0.072,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "named-programs-corpus.json",
+        "bytes": 28302,
+        "sha256": "2ef50797575cf61431cf0fa3bdea0d489fbc85c01a656e94ee311249a462b247"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 78576,
+        "sha256": "d94101378c65f3ca01ab23d5af505956ac3a768b2955d897dab6e6c4a4c2b80b"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1967,
+        "sha256": "c367301ff2c9721a4a310d72a5a11d0c07310abe930886b4a9294547d52c07c3"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "name": "based-widen",
+    "leanAccepted": true,
+    "matches": true,
+    "exit": 0,
+    "seconds": 0.403,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "named-programs-corpus.json",
+        "bytes": 32857,
+        "sha256": "1853fec64fd54a00eb2bbd5c62ee6e38b9c88c62be781b7d4111e69763feabb4"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 80172,
+        "sha256": "21713a673c48a4a837361ac7de65a645e62c17926085d6d9b99443548402f002"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1966,
+        "sha256": "0ef03b6fbe08912607541a6b4530fb83c43cffd7bcbc8dda673fd85d12813496"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "name": "range-widen",
+    "leanAccepted": true,
+    "matches": true,
+    "exit": 0,
+    "seconds": 0.37,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "named-programs-corpus.json",
+        "bytes": 31522,
+        "sha256": "832f0449605e6c9db9838a0135208bb0441848d4526f0827cd1f912862b6bcc4"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 80172,
+        "sha256": "ea9209440dfbcc05f2ce597ed99b3ea34071b26de4ff014b5649b2e9c14b5a6d"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1966,
+        "sha256": "5db0e6d06b713b1f11c2a50f93361b4eba757b376232470528323832ee640558"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "name": "expression-constructor",
+    "leanAccepted": true,
+    "matches": true,
+    "exit": 0,
+    "seconds": 0.175,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "named-programs-corpus.json",
+        "bytes": 30385,
+        "sha256": "8695bc3db663dceb7039d0699559f53d53849db7bde7db6c67d7fd8cd8770ae0"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79428,
+        "sha256": "ba9bb51e1aeb912ab0abe62220f7bbebc17801cc9f4a1552e2f061d63db2b13b"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1977,
+        "sha256": "d31c293e23f48cd94a1037d9de259dc6516cbc9bd53402053abc38ae61de6857"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "name": "expression-list",
+    "leanAccepted": true,
+    "matches": true,
+    "exit": 0,
+    "seconds": 0.21,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "named-programs-corpus.json",
+        "bytes": 30274,
+        "sha256": "03c99d25eacd90f67ba535bd5391a995d7aeb8c72ecb6f6893b6824682034826"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79793,
+        "sha256": "77a1b1db2d8691fc7a1add4b96bf6696c94a013116e052b9e62722e169b08d55"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1970,
+        "sha256": "71759145824465c69235b5c390b6ab80bd94ce2f02b469e755970bfdde77b9f8"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "name": "expression-interpolation",
+    "leanAccepted": true,
+    "matches": true,
+    "exit": 0,
+    "seconds": 0.176,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "named-programs-corpus.json",
+        "bytes": 29880,
+        "sha256": "abd053267b3a5cc104df8cee10759c1a76ac47332aabd1ac099fa8df34f6a4b3"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79430,
+        "sha256": "c404c47165f7fb4f03fe0a1e9f8f3b6280811166144531a4385a323919cd6cbf"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1979,
+        "sha256": "0668faa57705ba5a4f7566d8848dfe76c11150fe6373e4008be480f54b9102de"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "name": "expression-binary",
+    "leanAccepted": true,
+    "matches": true,
+    "exit": 0,
+    "seconds": 0.222,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "named-programs-corpus.json",
+        "bytes": 30598,
+        "sha256": "b141689c6ffd7140a2459ba4cab02ca946792c19b56205816ec8b861be3bbc45"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79800,
+        "sha256": "42b29a67d8a0377d9f89e4cba7d35bcee96171c9e6595b607e299e4ab79a0b18"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1972,
+        "sha256": "ddb1be245b211b893dc401d03170e8a7747b51637dbb7586845a7305d53b4c98"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "name": "expression-pipe",
+    "leanAccepted": true,
+    "matches": true,
+    "exit": 0,
+    "seconds": 0.17,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "named-programs-corpus.json",
+        "bytes": 29713,
+        "sha256": "b5d50a5060413deb5c283d5d849f6b483d08cc0d556b3367534963688783803e"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79421,
+        "sha256": "e9732bf831b90dad9b768f0715753cfe5785e6a72007b1c39bd3279f020a942c"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1970,
+        "sha256": "3967376085003e5a545e7779b9d264ff9c0e17e3bba08d969c7d3d65a61291a3"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "name": "expression-try",
+    "leanAccepted": true,
+    "matches": true,
+    "exit": 0,
+    "seconds": 0.177,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "named-programs-corpus.json",
+        "bytes": 31255,
+        "sha256": "62bc78babf4238e47fbe3e22467184e836a775abb9db1fa3a18e41a9881515c5"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79420,
+        "sha256": "b538ca0f3319a94258cba95c7c135f73b2bb78cd0d501f0278bcc5887ce1ba37"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1969,
+        "sha256": "243aebbb1596d5c1c9050759ab864bb0b9240bdda0e5b9359552dcd97a5734fe"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "name": "expression-record",
+    "leanAccepted": true,
+    "matches": true,
+    "exit": 0,
+    "seconds": 0.197,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "named-programs-corpus.json",
+        "bytes": 30933,
+        "sha256": "4ff6d0a1586c3fd3c40a3e0fc3139113c870c30cdb3e9d69b80299949ca08ea3"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79806,
+        "sha256": "58c760f82e71a16eccf8a8165392481be2797276cd1fdd64c9fd0630ddb5bc96"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1972,
+        "sha256": "d4f393a05dac604c3a9e40c6cd64fec9be281844a560efad9216de2437491060"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "name": "expression-match",
+    "leanAccepted": true,
+    "matches": true,
+    "exit": 0,
+    "seconds": 0.166,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "named-programs-corpus.json",
+        "bytes": 30113,
+        "sha256": "ddd9360efc1284cdb2f938ace1071894cb9d6f569ef84a4db68bbb6273df15f7"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79422,
+        "sha256": "7691e963542fea0522935e539455ef46cef860a2710540f833178f11817c4899"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1971,
+        "sha256": "c35b3bb73e5278f571851b7bd3edc44914932aa24b0e7f44fb809de836002e79"
+      }
+    ]
+  },
+  {
+    "accepted": true,
+    "name": "expression-lambda",
+    "leanAccepted": true,
+    "matches": true,
+    "exit": 0,
+    "seconds": 0.392,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "named-programs-corpus.json",
+        "bytes": 32222,
+        "sha256": "3c4d2672d904a30dad2fc0c20914853f34413082c05991fbc4da3b93d060acd4"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79423,
+        "sha256": "7ffa1890fa70250875d7fa52ca24a6662f3b2079a37e5c7870fb5e7ee58891a5"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1972,
+        "sha256": "832369de04086357b89a1dc084ede3a62c432fb869843d2437191f5bba1540b8"
+      }
+    ]
+  }
+]

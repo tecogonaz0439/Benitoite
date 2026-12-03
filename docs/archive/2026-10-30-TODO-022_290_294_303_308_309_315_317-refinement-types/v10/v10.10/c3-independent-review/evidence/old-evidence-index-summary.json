@@ -1,0 +1,1147 @@
+{
+  "scope": "旧実metadataの全件索引。raw報告/照会/応答の意味は未読。C3実結果ではない。",
+  "old_head": "e8e88b8d6462f0cf34307f69dd199d6bb4b3d150",
+  "results_sha256": "b3717d5461c77766e8c133e7da43280e82a390bf11015b97136e8d3a11510359",
+  "parts": [
+    {
+      "machine": "intelmacmini",
+      "part": "lean-build-0000",
+      "path": "machines/intelmacmini/lean-build-0000/part.json",
+      "sha256": "2e2445d669fa225e744afe4b8163a08a0039bac450af53e8645d57885832b83d",
+      "stage": "lean-build"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "lean-build-0000",
+      "path": "machines/m1macmini/lean-build-0000/part.json",
+      "sha256": "c52131d825670616c920984fb7023298a3d41cbaecb92d1e8b4dad285647875e",
+      "stage": "lean-build"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "lean-build-0000",
+      "path": "machines/mpgz690edgew/lean-build-0000/part.json",
+      "sha256": "467fb698be46adeaba7769d16d1010c5b519b3ec51f5a9d4c0af1de3e9357983",
+      "stage": "lean-build"
+    },
+    {
+      "machine": "intelmacmini",
+      "part": "build-desugarDiff-0000",
+      "path": "machines/intelmacmini/build-desugarDiff-0000/part.json",
+      "sha256": "f2b318dbba1fa650f6b2114ddfb6887a74b8f7d4c5a601cdb1388156a4cfb3e8",
+      "stage": "build-desugarDiff"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "build-desugarDiff-0000",
+      "path": "machines/m1macmini/build-desugarDiff-0000/part.json",
+      "sha256": "a7cf8eb1216578075bee96ba00bc43abc840178ee9adbd01c84f8413abcda6ec",
+      "stage": "build-desugarDiff"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "build-desugarDiff-0000",
+      "path": "machines/mpgz690edgew/build-desugarDiff-0000/part.json",
+      "sha256": "8ce421992f40669ce7abd25b0b2452c7a6c13082923760b9a7c0f7a674a7e142",
+      "stage": "build-desugarDiff"
+    },
+    {
+      "machine": "intelmacmini",
+      "part": "build-builtinCheck-0000",
+      "path": "machines/intelmacmini/build-builtinCheck-0000/part.json",
+      "sha256": "29ef97d305eacdf5870e7dc815d09879f8fec69ead660f709c0f081365596a32",
+      "stage": "build-builtinCheck"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "build-builtinCheck-0000",
+      "path": "machines/m1macmini/build-builtinCheck-0000/part.json",
+      "sha256": "9d00c1313f6f25b065a938add914a975a79a4d5f28f7edf160ae558af5fc8fe6",
+      "stage": "build-builtinCheck"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "build-builtinCheck-0000",
+      "path": "machines/mpgz690edgew/build-builtinCheck-0000/part.json",
+      "sha256": "a6aff1aeb91b0c1ca4c17e738c1a46adcccee96be5eea912ec1f756c597ba0b2",
+      "stage": "build-builtinCheck"
+    },
+    {
+      "machine": "intelmacmini",
+      "part": "build-coverageDiff-0000",
+      "path": "machines/intelmacmini/build-coverageDiff-0000/part.json",
+      "sha256": "ecb65273f1e8c443bca8d44cd61f713ca191a6a780681588494f7d3e1d757444",
+      "stage": "build-coverageDiff"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "build-coverageDiff-0000",
+      "path": "machines/m1macmini/build-coverageDiff-0000/part.json",
+      "sha256": "6f96a646a9dd5ffc5ad8fc3bf725bc50f394dcd6718bc732ae702032bd0786d6",
+      "stage": "build-coverageDiff"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "build-coverageDiff-0000",
+      "path": "machines/mpgz690edgew/build-coverageDiff-0000/part.json",
+      "sha256": "7cccd9729a79983a4adaa6f15a52f9ef2c489a64ca93d5a230a1443c53bd32ac",
+      "stage": "build-coverageDiff"
+    },
+    {
+      "machine": "intelmacmini",
+      "part": "build-coverageProgramDiff-0000",
+      "path": "machines/intelmacmini/build-coverageProgramDiff-0000/part.json",
+      "sha256": "ba4217d39b5970ce0296d3a63f434623a2514dbfea1d39bdde21499e8eeef1e0",
+      "stage": "build-coverageProgramDiff"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "build-coverageProgramDiff-0000",
+      "path": "machines/m1macmini/build-coverageProgramDiff-0000/part.json",
+      "sha256": "8b970311e9d00fdac3c0c1d906b11574f6c74c51bacefc9a6ff45cd9b96cf10d",
+      "stage": "build-coverageProgramDiff"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "build-coverageProgramDiff-0000",
+      "path": "machines/mpgz690edgew/build-coverageProgramDiff-0000/part.json",
+      "sha256": "fc9dc6424e44dc0dc8fb4afb58d9387f11a3670cd03e70d75f1ff0c5c48c7f51",
+      "stage": "build-coverageProgramDiff"
+    },
+    {
+      "machine": "intelmacmini",
+      "part": "build-surfaceCheck-0000",
+      "path": "machines/intelmacmini/build-surfaceCheck-0000/part.json",
+      "sha256": "201245b8015567d76f7dcbbd3ab9ab064cfc7e8ce3f945d17cc3ec010db40e62",
+      "stage": "build-surfaceCheck"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "build-surfaceCheck-0000",
+      "path": "machines/m1macmini/build-surfaceCheck-0000/part.json",
+      "sha256": "800c60d5f5e3099b01a767e4af9edb9ab10de718870c6008a70000b790d85c3d",
+      "stage": "build-surfaceCheck"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "build-surfaceCheck-0000",
+      "path": "machines/mpgz690edgew/build-surfaceCheck-0000/part.json",
+      "sha256": "34353d496aafe59dd88571ce382d38cd419c3022a3a9aa4b66567017fa6f588f",
+      "stage": "build-surfaceCheck"
+    },
+    {
+      "machine": "intelmacmini",
+      "part": "build-surfaceCheckAll-0000",
+      "path": "machines/intelmacmini/build-surfaceCheckAll-0000/part.json",
+      "sha256": "f37d2c910e6d39322305c458f3a6ab5adbcd674f5d5f519ea96c88ea689d29f7",
+      "stage": "build-surfaceCheckAll"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "build-surfaceCheckAll-0000",
+      "path": "machines/m1macmini/build-surfaceCheckAll-0000/part.json",
+      "sha256": "ddcba7dcd77d79c19ee8dd20d718c5b1729275afde49d971f2e7d410c7069d0d",
+      "stage": "build-surfaceCheckAll"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "build-surfaceCheckAll-0000",
+      "path": "machines/mpgz690edgew/build-surfaceCheckAll-0000/part.json",
+      "sha256": "3a7fd05240c387891f0bff92149ea507a18a85983b4e2788c34daf23df41f507",
+      "stage": "build-surfaceCheckAll"
+    },
+    {
+      "machine": "intelmacmini",
+      "part": "build-intervalDiff-0000",
+      "path": "machines/intelmacmini/build-intervalDiff-0000/part.json",
+      "sha256": "e0484743f4ce0cf2852a852b3c4518fffefa2b9cd690f4f219ac2c3b7d7b548e",
+      "stage": "build-intervalDiff"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "build-intervalDiff-0000",
+      "path": "machines/m1macmini/build-intervalDiff-0000/part.json",
+      "sha256": "9d52d3ef4ecca42f751e63a8516597393062d7f68040ad9be73d1ea366e4ecba",
+      "stage": "build-intervalDiff"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "build-intervalDiff-0000",
+      "path": "machines/mpgz690edgew/build-intervalDiff-0000/part.json",
+      "sha256": "83f680b07a1c4574c1e11d7cd797d99fd8a40ec2544fdf63404084195f3e59c8",
+      "stage": "build-intervalDiff"
+    },
+    {
+      "machine": "intelmacmini",
+      "part": "proof-rust-build-0000",
+      "path": "machines/intelmacmini/proof-rust-build-0000/part.json",
+      "sha256": "bda1484e360f52c0df7ba5ef3bd42705965f05214118108d973a7efa90e82cc3",
+      "stage": "proof-rust-build"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "proof-rust-build-0000",
+      "path": "machines/m1macmini/proof-rust-build-0000/part.json",
+      "sha256": "1e1ad82266fd71621320ad944e48e32d07a17e525b42f910faf28a96d76173c9",
+      "stage": "proof-rust-build"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "proof-rust-build-0000",
+      "path": "machines/mpgz690edgew/proof-rust-build-0000/part.json",
+      "sha256": "25bb8e45b90199d28299b3e587f7868d0f4fa2447e1843318c699255fc86d042",
+      "stage": "proof-rust-build"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "build-cli-0000",
+      "path": "machines/mpgz690edgew/build-cli-0000/part.json",
+      "sha256": "84eac8d80518b2447db6d31119937599f6f07fd44294449ca33f163b99b6a2f0",
+      "stage": "build-cli"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "surface-all-0000",
+      "path": "surface-all-0000/part.json",
+      "sha256": "9316ffdebb1239d915bc26e7b6f73c6e1f2c5d00dda8dd462d8a8d2c9d5ad922",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "surface-all-0001",
+      "path": "surface-all-0001/part.json",
+      "sha256": "1ac8d1e5f51f8431508c72a9854adfab96aef6f0194a53b5cae021b032cd4ec0",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "surface-all-0002",
+      "path": "surface-all-0002/part.json",
+      "sha256": "5874a0605d88ce1d0f6b83a6710a666e1c6a2e9dba68f2e53b0ffb4c5e42974a",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "surface-all-0003",
+      "path": "surface-all-0003/part.json",
+      "sha256": "78e79fdd32c7afd539ffab2529413d02cc65b3182834b2d567655380f913f94c",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "surface-all-0004",
+      "path": "surface-all-0004/part.json",
+      "sha256": "223f4b7cfdc77dbb1547bb85ccccb411d7abe012d60210e9bfd048c56fabb267",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "surface-all-0005",
+      "path": "surface-all-0005/part.json",
+      "sha256": "3ef11eb6703798829477f758fd5c6bde2fffc27ca737529446eb7782809c3f4d",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "surface-all-0006",
+      "path": "surface-all-0006/part.json",
+      "sha256": "c44232595e4e4b1ebf575b203800f7d62a02014fbfcfbcdb482d4d075fa1e72e",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "surface-all-0007",
+      "path": "surface-all-0007/part.json",
+      "sha256": "6be72127c57f8113de7ba62cbb86a3e91a8902b9252984daa72d1dc96c9fa646",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0008",
+      "path": "surface-all-0008/part.json",
+      "sha256": "4beb972657eea0dbb16ec368efcf9774babe291ca00d05bcf7443f21129be510",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0009",
+      "path": "surface-all-0009/part.json",
+      "sha256": "48dd1f2183afd5695878d6ab644f9b19ac7b95d6594d01cad5d442f4f52adb3b",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0010",
+      "path": "surface-all-0010/part.json",
+      "sha256": "1f15945bb88f12e2705cd2c197924f8efb0b5c870c6dbe2823efc6e7af6f241c",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0011",
+      "path": "surface-all-0011/part.json",
+      "sha256": "54a5a534e89c7475adf148f014b8359af4ad6c094c073f39c90ef7111d17326a",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0012",
+      "path": "surface-all-0012/part.json",
+      "sha256": "11632a3958465117d98b31f0c8e23962e4e4e108fc6df6ffd3727089540e7af8",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0013",
+      "path": "surface-all-0013/part.json",
+      "sha256": "da139142a62780594e6a10f9f8cb24b6693206a099af30fb297e3067e980d51e",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0014",
+      "path": "surface-all-0014/part.json",
+      "sha256": "83775bb8d6acdb4ff56bb12296fb3d94e65f00d17ecadba816b5812c322c3b04",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0015",
+      "path": "surface-all-0015/part.json",
+      "sha256": "1436538336d074174e96dec2745480c4d3c75209fe47ad5da8668812f8a63549",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "intelmacmini",
+      "part": "surface-all-0016",
+      "path": "surface-all-0016/part.json",
+      "sha256": "1cf50831a8c7513123ee81be6e9ed5df2b5d4625e68a3d3e7ba2e9ff1b2c6e31",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "intelmacmini",
+      "part": "surface-all-0017",
+      "path": "surface-all-0017/part.json",
+      "sha256": "a6b67503a536dae12d2dc06538feca1e802cd1b2dd2f09022b0d3de1b1715410",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "intelmacmini",
+      "part": "surface-all-0018",
+      "path": "surface-all-0018/part.json",
+      "sha256": "7dc828f4c6356c05ea37d1a3b44f4a5b776ef998224bde36a4afad48b5f66481",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0019",
+      "path": "surface-all-0019/part.json",
+      "sha256": "951efa526dbbfcd85fe0e0ca90d8de58598a862a66fdde9e6e547225491fe098",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0020",
+      "path": "surface-all-0020/part.json",
+      "sha256": "6a128f75c525d885e56db6e12102da940ca82bced0f7e82bc29b7af63ea38242",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0021",
+      "path": "surface-all-0021/part.json",
+      "sha256": "c086144e308b822b815f13b396028fbf279fcedb426941bafb88e49a8fd4464a",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0022",
+      "path": "surface-all-0022/part.json",
+      "sha256": "8b7a4270e7f40fd411a2b2759571b65cf9104f2d2604667abfa0cc91e170e4a0",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0023",
+      "path": "surface-all-0023/part.json",
+      "sha256": "85019223d13bffdcac13c3b87a4deef0031cca598a9cc72b4fa90ae4757d97ee",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0024",
+      "path": "surface-all-0024/part.json",
+      "sha256": "caefd905eb4dc0c1a4f973bc5109e4b38ce54b157171e0f2fa8ec2fd439a2fd6",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0025",
+      "path": "surface-all-0025/part.json",
+      "sha256": "dd9746fa8f76943252bb7fda75787d79732bc44e59599289e999f915c6578a2f",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0026",
+      "path": "surface-all-0026/part.json",
+      "sha256": "01d4e2f3edb06c61006ea1c1375df87e68bafd69449f0b81a53174a7084ea0a0",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0027",
+      "path": "surface-all-0027/part.json",
+      "sha256": "3e2f50dbccdf2816295e3515521c1a09f6c2dc753ac109a601db7312f24d01e3",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0028",
+      "path": "surface-all-0028/part.json",
+      "sha256": "6ec9fd923045585421dfeec23bd7824f466bfd4490516c14d5f9b53965904238",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0029",
+      "path": "surface-all-0029/part.json",
+      "sha256": "18bf4c9ad882489d68c07a99f999be8421f99be6d283425be22fb214c2ba0595",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0030",
+      "path": "surface-all-0030/part.json",
+      "sha256": "2c82d5b672c5c8ed048d0b0c15bfdbd83c91b5615149939c98a9adfb5d0a96d3",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0031",
+      "path": "surface-all-0031/part.json",
+      "sha256": "4d936b82d6defab3fd7a857879a58595198d9186005e41dfb58f25eefbb8462b",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0032",
+      "path": "surface-all-0032/part.json",
+      "sha256": "4b1630df32f229c529c3261f16279505b8d57ab3ee35c04d5d70eab93d19f9e9",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0033",
+      "path": "surface-all-0033/part.json",
+      "sha256": "db7817f6f0f1d56ce0d2b8f9c902ecff41318cb0e13f117da1677dd218e411a9",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0034",
+      "path": "surface-all-0034/part.json",
+      "sha256": "1549b08f0a804866ee8ed6b1505d4b3bdbcac1e2d49a38476d243ce98d546dc2",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "intelmacmini",
+      "part": "surface-all-0035",
+      "path": "surface-all-0035/part.json",
+      "sha256": "6eb18b63d0d2a1b89b58fe0d610f4f0bb8fab4211c1f182e848b38e04ff6c446",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "intelmacmini",
+      "part": "surface-all-0036",
+      "path": "surface-all-0036/part.json",
+      "sha256": "d7bcee42de7f05148d7de3f2145ee553b8042c5b3d84dee3b6eee8ae57c78061",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "intelmacmini",
+      "part": "surface-all-0037",
+      "path": "surface-all-0037/part.json",
+      "sha256": "d6b1815c61205cf35cec2781b9fcfd4a6f9f054d5e2a5375c07580c2955d44a6",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "intelmacmini",
+      "part": "surface-all-0038",
+      "path": "surface-all-0038/part.json",
+      "sha256": "5b2bca45f4e8f281a8bbea4ac1c8ef5de0ea7eac84099a122e109672568cbe11",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0039",
+      "path": "surface-all-0039/part.json",
+      "sha256": "85268c26a426c914976f09f8ed14c27d29d4e528e3f59b73ba6de3539e35ea49",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "surface-all-0040",
+      "path": "surface-all-0040/part.json",
+      "sha256": "5e40ab122bf97b8234f0ee66a906f06942e6b61132e4d680d58f49e9cf29874e",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "surface-all-0041",
+      "path": "surface-all-0041/part.json",
+      "sha256": "5e5ab7c82583362d4f38aff6891c37442b1cfe463a69535b4970995e7b9859c5",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "surface-all-0042",
+      "path": "surface-all-0042/part.json",
+      "sha256": "900d61a96fc9f7b857483f9cbf569c1c118237555afe9887a1129f59037eb98a",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "surface-all-0043",
+      "path": "surface-all-0043/part.json",
+      "sha256": "8ea47068ea677e3032e9d5d0e280eeb94a26dbe330ac9c068e4684d50ba165d2",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0044",
+      "path": "surface-all-0044/part.json",
+      "sha256": "be44797a7c037e526d32b1d84e86ffba528fa8cf100eae0ac2df8eb05fde4365",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0045",
+      "path": "surface-all-0045/part.json",
+      "sha256": "187d9a6c93ae1ce5722932a4a4430cc71cd0ead44d1f1cb0863e4689aa851b19",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0046",
+      "path": "surface-all-0046/part.json",
+      "sha256": "0ae818d3c68ac95e80076be39e2ab541e54f893f2ed3db5b8b713f7803234817",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0047",
+      "path": "surface-all-0047/part.json",
+      "sha256": "91fa2660ccd4f795c91bd411f0433de4ff5568c65b987ef4c6423b148e8e1e3a",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0048",
+      "path": "surface-all-0048/part.json",
+      "sha256": "7c273b0c27ab0674d2f5696cb223677e8b943f8b6a9077b044ebbf235c07198e",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0049",
+      "path": "surface-all-0049/part.json",
+      "sha256": "8ac54b0072b20b0a863320c049c71bf9fc3d3e546e8bd8d550690cc58585dfd8",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0050",
+      "path": "surface-all-0050/part.json",
+      "sha256": "03ad42221bcd5e9f598187b7219ebd16f6becfc3acfd4cd72b6840f69fa69a2b",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0051",
+      "path": "surface-all-0051/part.json",
+      "sha256": "c39032a918eb5f349e5e8c41b006024fe38968fe34efb1616a768de4e83ba963",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0052",
+      "path": "surface-all-0052/part.json",
+      "sha256": "5664c55e8986bfd33268c6ab2e1f2d56142e81396423dd0dc5ec21f38def4a61",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0053",
+      "path": "surface-all-0053/part.json",
+      "sha256": "152c80390d735266005d6a35123932babaeee73247ff41c71fd6a8f855d56288",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0054",
+      "path": "surface-all-0054/part.json",
+      "sha256": "79e5a8feb85851f525d6dc231905b73d86f5bb622aadb9af432bc87dccb160f0",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "surface-all-0055",
+      "path": "surface-all-0055/part.json",
+      "sha256": "5483e6e35e44069c95643bb3e19bb4ef2bd3d6f593d6e5c07dfca4a7fb6f853b",
+      "stage": "surface-all"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "proof-rust-clippy-0000",
+      "path": "proof-rust-clippy-0000/part.json",
+      "sha256": "e3ff6f7c9a1b751193d27f48143aa3b1743a069f05cd8bc97bafc390f0d3cf9c",
+      "stage": "proof-rust-clippy"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "proof-rust-test-0000",
+      "path": "proof-rust-test-0000/part.json",
+      "sha256": "85ecb070d80eff21d124868803747878a5887cde26a255abf70de15db3952b90",
+      "stage": "proof-rust-test"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "formal-check-test-0000",
+      "path": "formal-check-test-0000/part.json",
+      "sha256": "7fe7f26696d4b01c8f076b8201478e0acd3a9b0b33971c993926af3710cef05e",
+      "stage": "formal-check-test"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "coverage-total-0000",
+      "path": "coverage-total-0000/part.json",
+      "sha256": "8df8bde2e3441f156b9f01ab97fa8ca48e6214d0cf9751fc1bdc93bbe59588b8",
+      "stage": "coverage-total"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "coverage-view-total-0000",
+      "path": "coverage-view-total-0000/part.json",
+      "sha256": "fa345dc054ffcdcf312153c63c543e3a2718928080dbb7efa49807e609b522cf",
+      "stage": "coverage-view-total"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "standard-check-1-0000",
+      "path": "standard-check-1-0000/part.json",
+      "sha256": "d510e20fd45e90baf02585b7019e635e290e8a57cdd328a14c0df77eef5d944d",
+      "stage": "standard-check-1"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "standard-check-2-0000",
+      "path": "standard-check-2-0000/part.json",
+      "sha256": "6c56fbfb8fe3b0cf236e5f1bf15bb1984bcd239bdb4b0aa98f1fc7898d4a2753",
+      "stage": "standard-check-2"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "standard-check-3-0000",
+      "path": "standard-check-3-0000/part.json",
+      "sha256": "fbc11a68d0ef51e7b6fc2bf6633c73b42bad27889ba3f496b57b3558e1eea1f8",
+      "stage": "standard-check-3"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "standard-check-4-0000",
+      "path": "standard-check-4-0000/part.json",
+      "sha256": "4f8b4528e87399e221253dee14bdea6c0b4f6be74fa72864d61434b4cead028f",
+      "stage": "standard-check-4"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "standard-check-5-0000",
+      "path": "standard-check-5-0000/part.json",
+      "sha256": "51cba0e7961d831af632778410c1887d9d9fa0b154f855e5c9d77743f9b39125",
+      "stage": "standard-check-5"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "standard-check-6-0000",
+      "path": "standard-check-6-0000/part.json",
+      "sha256": "f95a381cc389b0d9888563e36f5eba7eeb64619ce4674b878be53d680e1b9a98",
+      "stage": "standard-check-6"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "standard-check-7-0000",
+      "path": "standard-check-7-0000/part.json",
+      "sha256": "5fdf04f8e3a75999858b30295659da34f826746360eb91e9037193cc4e9ffbd0",
+      "stage": "standard-check-7"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "standard-check-8-0000",
+      "path": "standard-check-8-0000/part.json",
+      "sha256": "fe29ec104cdfeb6d09ecf352a645ec8ed7da8519da0fc2fea796278c30518d42",
+      "stage": "standard-check-8"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "standard-list-contrast-3-0000",
+      "path": "standard-list-contrast-3-0000/part.json",
+      "sha256": "fc51d032302b92a8487ea9517d29b617c52fb2577e270d863e75fb573c7a22c5",
+      "stage": "standard-list-contrast-3"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "standard-refinement-contrast-4-0000",
+      "path": "standard-refinement-contrast-4-0000/part.json",
+      "sha256": "0c54b892c89aa515bae6b0a5006d2b6cc997b93fe53c42c36edc506f69b25aa6",
+      "stage": "standard-refinement-contrast-4"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "standard-bundle-retry-0000",
+      "path": "standard-bundle-retry-0000/part.json",
+      "sha256": "dc18b41e868161f82f658ed6e5d23f10b31133942b57913192cd262a993e8ebc",
+      "stage": "standard-bundle-retry"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "resource-compare-0000",
+      "path": "resource-compare-0000/part.json",
+      "sha256": "a4561d4fd4a80f8cb73ed1105f4a0e0a6667c526d91338065a26d91abfeb4936",
+      "stage": "resource-compare"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "standard-preparation-0000",
+      "path": "standard-preparation-0000/part.json",
+      "sha256": "4411c3b702cd68710f379adedb7c30f10d8cebcd4a3961b0297e2b9a85961d09",
+      "stage": "standard-preparation"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "resource-preparation-0000",
+      "path": "resource-preparation-0000/part.json",
+      "sha256": "af4184da95e4fa41e052e990c8695887d0c796939226c6a4c7deed2e14d0b6eb",
+      "stage": "resource-preparation"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "width-independent-0000",
+      "path": "width-independent-0000/part.json",
+      "sha256": "b1ef6c890ac6a2e71e7786d9322088126f8486713b09c0bbc2c47bdd73923dbc",
+      "stage": "width-independent"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "named-independent-0000",
+      "path": "named-independent-0000/part.json",
+      "sha256": "d1aa6f09c92352790bbd415b9f26e67352c5871c47c059758cdc31c367a1c5bc",
+      "stage": "named-independent"
+    },
+    {
+      "machine": "intelmacmini",
+      "part": "certificate-scan-0000",
+      "path": "certificate-scan-0000/part.json",
+      "sha256": "f0ce43dc9ad48ad3e0747b931d3a3e88a4c73167c6896b3eaee689f1ba7bd069",
+      "stage": "certificate-scan"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "proof-recheck-0000",
+      "path": "proof-recheck-0000/part.json",
+      "sha256": "4e2e27d42afde64db3c6ae4cc7e57dd57c852ac6ae3ea4cf1004229efe128211",
+      "stage": "proof-recheck"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "record-projection-0000",
+      "path": "record-projection-0000/part.json",
+      "sha256": "e158ce43a02b100c537b5d6764358fa2a5dd4738d5fa0130f3ee43bdc52a2bb2",
+      "stage": "record-projection"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "certificate-scan-axioms-0000",
+      "path": "certificate-scan-axioms-0000/part.json",
+      "sha256": "a55f7eddba7daeb722bc7fe16d52708ab7b94a8e90d80bef64f1086d284407a5",
+      "stage": "certificate-scan-axioms"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "record-projection-axioms-0000",
+      "path": "record-projection-axioms-0000/part.json",
+      "sha256": "7637a92d6ae133cda056a96a730f00d2008df9d8ddc525e84215fbb6fa7be22c",
+      "stage": "record-projection-axioms"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "refinement-axioms-0000",
+      "path": "refinement-axioms-0000/part.json",
+      "sha256": "7b82ff14f98e98dbc8206be47ca801fe53a02f2eeb47a458cea64f855c7df2c0",
+      "stage": "refinement-axioms"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "extensible-independent-0000",
+      "path": "extensible-independent-0000/part.json",
+      "sha256": "5b07fd1b551963a52176d4878c657f4ea3026783bebc317830929b2d64a68a0d",
+      "stage": "extensible-independent"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "try-independent-0000",
+      "path": "try-independent-0000/part.json",
+      "sha256": "5d109fb22f866b35653db3185d2186f68e57e7086cf88eee738edcb156147300",
+      "stage": "try-independent"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "batch2-independent-0000",
+      "path": "batch2-independent-0000/part.json",
+      "sha256": "b6dd5efb32a250d57b8caefdf9a86ff39653716e7e9be9403c2bc5b02201a9a1",
+      "stage": "batch2-independent"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "batch3-independent-0000",
+      "path": "batch3-independent-0000/part.json",
+      "sha256": "5689f56075384667bfa334e97e4312b60455c5f11a29f54bbbcb6520362fe00d",
+      "stage": "batch3-independent"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "batch4-independent-0000",
+      "path": "batch4-independent-0000/part.json",
+      "sha256": "dd405724ffa925f1594657a17433adf060603cd72640e9f20823bd9e9e171107",
+      "stage": "batch4-independent"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "range-independent-0000",
+      "path": "range-independent-0000/part.json",
+      "sha256": "dd573c0e1df059a74776784072f90ccdb46fc1187d4bf1e3a78b1196209c9fe4",
+      "stage": "range-independent"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "p1-scope-0000",
+      "path": "p1-scope-0000/part.json",
+      "sha256": "30e810cc8751281cce46c498739356a4145f48a82dfdf7ea379219978cac235f",
+      "stage": "p1-scope"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "result-annotations-0000",
+      "path": "result-annotations-0000/part.json",
+      "sha256": "f75772a9bddfea8fa4b78a5736ab8800c0b2f5837751ead2609898bd4eb481ce",
+      "stage": "result-annotations"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "named-accessor-range-0000",
+      "path": "named-accessor-range-0000/part.json",
+      "sha256": "b7db602e605bdfd76de5ed3f25a7cebc03d17521ef379ad640c3f0242f501a89",
+      "stage": "named-accessor-range"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "at-entry-0000",
+      "path": "at-entry-0000/part.json",
+      "sha256": "ceec0ed04d8c38e4e77c1f741ab66229621023993cc61352dd1002d362766e61",
+      "stage": "at-entry"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "at-runtime-0000",
+      "path": "at-runtime-0000/part.json",
+      "sha256": "9ef14aaccb6bd272b2053a2422884c2efa2d192339afc69eb900831e2d985ebf",
+      "stage": "at-runtime"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "entry-acceptance-0000",
+      "path": "entry-acceptance-0000/part.json",
+      "sha256": "288e851ddd02e4fc99d1bf4a10a0791f596ed0ac214a8a95dbf71ac0ed6a9033",
+      "stage": "entry-acceptance"
+    },
+    {
+      "machine": "intelmacmini",
+      "part": "refinement-plain-0000",
+      "path": "refinement-plain-0000/part.json",
+      "sha256": "ba33a97baf9f4f8019fd5d20967e448911dc19b272345403ad2e87baca0bd548",
+      "stage": "refinement-plain"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "range-sources-0000",
+      "path": "range-sources-0000/part.json",
+      "sha256": "fea39abf072e333ab8bea214f3bd5a426421fac576fe63c82bfc0d88a59a2dd5",
+      "stage": "range-sources"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "range-budget-0000",
+      "path": "range-budget-0000/part.json",
+      "sha256": "4c2a56e64fa6d9ca5730ce9be2a03da111cb54a07ebb4fa4d17f44ba369ee8df",
+      "stage": "range-budget"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "range-known-differences-0000",
+      "path": "range-known-differences-0000/part.json",
+      "sha256": "861e0655f0b1c478de9785dc6f32984b58a62e8abc7bec38d89fd833c6ebd4eb",
+      "stage": "range-known-differences"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "interval-collect-0000",
+      "path": "interval-collect-0000/part.json",
+      "sha256": "0bf4af33c29ad04cfc41800d424ea100b503d1c43e5ef4fc0bf723c89ad8721b",
+      "stage": "interval-collect"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "batch-profile-b3-0000",
+      "path": "batch-profile-b3-0000/part.json",
+      "sha256": "cdeb9a4c9a65c3e038dad62c132293693a14352d0e8aa75df9d33f8844325b17",
+      "stage": "batch-profile-b3"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "batch-profile-blocks-0000",
+      "path": "batch-profile-blocks-0000/part.json",
+      "sha256": "3a107fe390c21a59d30607e43d6c80a845511f895a9f78c384e6e53ade66167b",
+      "stage": "batch-profile-blocks"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "batch-profile-g2-0000",
+      "path": "batch-profile-g2-0000/part.json",
+      "sha256": "aaaba520519a59b0bf0a05f11f7b63d866d4d4e69475b53f46ccf54cc05a27a3",
+      "stage": "batch-profile-g2"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "batch-profile-g3-0000",
+      "path": "batch-profile-g3-0000/part.json",
+      "sha256": "a1c2344da2adb86669a0be1dd08cb70cc6e9362739c5c5fe77f8651bdaf2dead",
+      "stage": "batch-profile-g3"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "batch-profile-k3-0000",
+      "path": "batch-profile-k3-0000/part.json",
+      "sha256": "6c865e2b46bdd5789939add846ad1b94450ea83da5863489a32588b5ec767fde",
+      "stage": "batch-profile-k3"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "batch-profile-k4-0000",
+      "path": "batch-profile-k4-0000/part.json",
+      "sha256": "e8150fce3b9c557d0cf42c00b4556d3c9c96e785a36848085115cc3f9fe90593",
+      "stage": "batch-profile-k4"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "batch-profile-m1-0000",
+      "path": "batch-profile-m1-0000/part.json",
+      "sha256": "a0a2a4011900d8546d6acad090ebd9393ecd6d38739be31fd9515de7a4d361f4",
+      "stage": "batch-profile-m1"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "batch-profile-t3-0000",
+      "path": "batch-profile-t3-0000/part.json",
+      "sha256": "738aade083db1d8fbec30734defb7e995da1a012e235591f69efc42d6155cceb",
+      "stage": "batch-profile-t3"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "batch5-0000",
+      "path": "batch5-0000/part.json",
+      "sha256": "9dcfe6a9e5acd98702be2105b900e54fa5714228f0b1f77aa53e14936cd5ded5",
+      "stage": "batch5"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "program-desugar-0000",
+      "path": "program-desugar-0000/part.json",
+      "sha256": "c88a428548810b91107e5fc6962f33253c5e0c4b7fdc033398aecdb36f020385",
+      "stage": "program-desugar"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "program-builtins-0000",
+      "path": "program-builtins-0000/part.json",
+      "sha256": "fa8e1d79507937374d0af4df2ea8d3f9de152d837b418a0ba81cce2181464272",
+      "stage": "program-builtins"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "program-coverage-0000",
+      "path": "program-coverage-0000/part.json",
+      "sha256": "725805a7be4ed10090d0410e9f63ccdcef86f43a95e762945d46ec4f384ae787",
+      "stage": "program-coverage"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "named-input-named-types-0000",
+      "path": "named-input-named-types-0000/part.json",
+      "sha256": "cc86b271c03f8ccc62ca29a3616ff333f2886d25a6f86a9cd1b8c025377c986f",
+      "stage": "named-input-named-types"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "named-input-named-declarations-0000",
+      "path": "named-input-named-declarations-0000/part.json",
+      "sha256": "a9e9a4d1fb984bff83cc010ca02715996aeb8ef8ecc26dfd46a838b9fc8685c4",
+      "stage": "named-input-named-declarations"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "named-input-named-calls-0000",
+      "path": "named-input-named-calls-0000/part.json",
+      "sha256": "1a9cfd04108455722ea834a7767b74797441dd589e1c1e661a5fd087049c542a",
+      "stage": "named-input-named-calls"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "named-input-named-static-calls-0000",
+      "path": "named-input-named-static-calls-0000/part.json",
+      "sha256": "5ccce108c6bd6ae9869957e539ffbf72ff5a5e8adee3903446c72be1512b58c7",
+      "stage": "named-input-named-static-calls"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "named-input-named-positional-holes-0000",
+      "path": "named-input-named-positional-holes-0000/part.json",
+      "sha256": "018bba56b75c94f93341bd2dbd1647e247178bd970fec551605f413cd9ff85f9",
+      "stage": "named-input-named-positional-holes"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "named-input-named-annotation-only-0000",
+      "path": "named-input-named-annotation-only-0000/part.json",
+      "sha256": "97a182a4c73ea4b080ab38947a5b4ed6f45f64faa5ad6e3e9e5675e20f072b9b",
+      "stage": "named-input-named-annotation-only"
+    },
+    {
+      "machine": "m1macmini",
+      "part": "named-input-independent-program-0000",
+      "path": "named-input-independent-program-0000/part.json",
+      "sha256": "2f1a99ab9ecefd47002ac441fc61495ad05d32a7bb47bc96826c674d0341e2f0",
+      "stage": "named-input-independent-program"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "named-input-extensible-package-0000",
+      "path": "named-input-extensible-package-0000/part.json",
+      "sha256": "7ac71e3b2f061705dd42acb8453017d0941cad987c2459dc94feaa825cfa9212",
+      "stage": "named-input-extensible-package"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "named-input-generated-record-property-0000",
+      "path": "named-input-generated-record-property-0000/part.json",
+      "sha256": "77889f2392c0be406ecb475b4b2e1cc4a2ccd15fb644f566c5c9d2703c53875c",
+      "stage": "named-input-generated-record-property"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "named-input-checked-index-replay-0000",
+      "path": "named-input-checked-index-replay-0000/part.json",
+      "sha256": "c49eee9f38d3d8a53887aff135f53e273f3bc8dd8e5c6608c2ecad17dd595542",
+      "stage": "named-input-checked-index-replay"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "budget-whole-inner-0000",
+      "path": "budget-whole-inner-0000/part.json",
+      "sha256": "84984968c6fa4cb7cf0029ba5f7f98bd2c4338dd89f1e1824f75294591829079",
+      "stage": "budget-whole-inner"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "check-axioms-0000",
+      "path": "check-axioms-0000/part.json",
+      "sha256": "ab8c5a7c89935635f55827c0b59109d8670a366f7912ea484605d68b009ed544",
+      "stage": "check-axioms"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "interval-0000",
+      "path": "interval-0000/part.json",
+      "sha256": "769693c3730fdb926e8bd9217a8389ea5148ea0bae8211a62ccf7eaef2f6e3f8",
+      "stage": "interval"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "named-final-0000",
+      "path": "named-final-0000/part.json",
+      "sha256": "5d8b280f29483956325fae013239de4d62f01fce10bc148b62a14ff0275581cf",
+      "stage": "named-final"
+    },
+    {
+      "machine": "mpgz690edgew",
+      "part": "interval-manifest-0000",
+      "path": "interval-manifest-0000/part.json",
+      "sha256": "777a3fc4c0dc8193eec4206fb0c992101b28cd20e5ffe6e0125469010ed1f714",
+      "stage": "interval-manifest"
+    }
+  ],
+  "surface_input_count": 1832,
+  "four_field_rows": 53694,
+  "proof_entries": 53252,
+  "row_comparisons": {
+    "matched": 53252,
+    "excluded": 418,
+    "notComparable": 24
+  },
+  "proof_assessment_statuses": {
+    "complete": 53252
+  },
+  "proof_assessment_reasons": {
+    "None": 53252
+  },
+  "assessment_totals": {
+    "needed": 10392,
+    "proved": 6144,
+    "used": 4076,
+    "unused": 2068,
+    "undetermined": 0,
+    "rejectedCertificates": 0,
+    "aboveProductionLimit": 92,
+    "comparisonLimitExceeded": 4
+  },
+  "entries_with_paired_query_response_rounds": 1018,
+  "entries_without_paired_rounds": 52234,
+  "references": {
+    "queries": {
+      "unique_part_paths": 1391,
+      "bytes": 16230798,
+      "unique_content_hashes": 1391
+    },
+    "issued": {
+      "unique_part_paths": 1018,
+      "bytes": 299799620,
+      "unique_content_hashes": 1018
+    },
+    "responses": {
+      "unique_part_paths": 1018,
+      "bytes": 1369569506,
+      "unique_content_hashes": 1018
+    },
+    "final": {
+      "unique_part_paths": 2780,
+      "bytes": 789675767,
+      "unique_content_hashes": 2780
+    }
+  },
+  "query_identity_definition": "(tuple(path), index, canonical(candidate))",
+  "context_sha256_definition": "SHA256(canonical({premises,goal,sorts,productionLimit,comparisonLimit}))",
+  "actual_C3_result_received": false,
+  "attribution_complete": false,
+  "accepted": false,
+  "product_or_remote_execution": false,
+  "observed_at": "2026-12-02T22:27:48.068179+09:00"
+}

@@ -6,7 +6,7 @@ import Benitoite.Release.LocalTyping
 
 番号の付け替え、ストアの型付けの拡大（Ψ ⊆ Ψ'）、`hideConts` についての補題。
 契約名の整形式の証拠を保持し、環境とストアだけを変える
-（設計書 01-12「型付け規則」「ハンドラ」）。
+（設計書 01-12「Typing rules」「Handlers」）。
 -/
 
 namespace Benitoite.Release

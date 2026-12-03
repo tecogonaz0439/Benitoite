@@ -1,0 +1,21 @@
+# 応答器（answer_proof_queries の release、基準＋案 B2＋上限 4096 の写し）を mpgz690edgew で MemoryMax=16G の下で走らせた結果
+# 入力は gen_shapes.py の refined-bind-n。照会は Lean の周回 0 のもの（wrap3.sh で取り出した）
+variant	n	queries	premisesMax	queriesBytes	exit	maxRssKB	wallSeconds	proved	unproved	actions	usedTotal	maxUsed	answersBytes
+full	4	24	25	64288	0	294008	0.20	8	16	190940	425580	30271	8548368
+full	8	48	37	175646	0	809524	0.46	16	32	536248	1273880	51565	24104100
+full	12	72	-	336161	0	1620636	0.89	24	48	1078548	2688132	78187	48643481
+full	16	96	61	547091	0	2788440	1.49	32	64	1860464	4811568	110137	84142193
+full	24	144	-	1137317	0	6449148	3.40	48	96	4313640	11758920	190021	195922139
+full	32	192	109	2008353	0	12294208	6.36	64	128	8236768	23261792	291217	375252893
+full	40	240	-	3190493	143	-	-	-	-	-	-	-	-
+full	48	288	157	4711385	143	-	-	-	-	-	-	-	-
+noactions	8	48	37	175646	0	68804	0.06	16	32	16	1273880	51565	40644
+noactions	16	96	61	547091	0	80896	0.11	32	64	32	4811568	110137	99889
+noactions	32	192	109	2008353	0	124144	0.31	64	128	64	23261792	291217	276107
+noactions	48	288	157	4711385	0	194848	0.69	96	192	96	64517520	576242	529211
+noactions	64	384	205	8880017	0	309936	1.42	128	256	128	137745600	967162	859115
+fconn5-todo-handler	-	12	2	-	0	1816372	0.98	12	0	1219350	-	101617	50834977
+# formal-check 全体（同じ CLI、wrap.sh）: n, exit, maxRssKB, wall, stdoutBytes, lean.status / reason
+# 8	1	1671296	11.88	24239721	toolFailure certificates-1/certificates.json: recursion limit exceeded at line 66029 column 128
+# 16	1	5578140	65.30	84562035	stopped surfaceCheck round 1 exceeded 60 seconds
+# 24	1	12800784	70.95	196781067	stopped surfaceCheck round 1 exceeded 60 seconds

@@ -1,4 +1,4 @@
-// spec: 01-02 ブロックと文
+// spec: 01-02 Blocks and statements
 function main() -> Unit
   bind m <- Map.empty[String, Integer]()
   bind _ <- Map.set(m: m, key: "x", value: 1)

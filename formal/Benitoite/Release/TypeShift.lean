@@ -4,7 +4,7 @@ import Benitoite.Release.Normalize
 # 型とエフェクトの変数移動
 
 型内部の Fail のエラー型まで移動する。束縛を越える移動は型変数だけを対象とする。
-型構築後の正規形は、設計書 07-04「01-12 との対応」に従う。
+型構築後の正規形は、設計書 07-04「Correspondence with 01-12」に従う。
 -/
 
 namespace Benitoite.Release

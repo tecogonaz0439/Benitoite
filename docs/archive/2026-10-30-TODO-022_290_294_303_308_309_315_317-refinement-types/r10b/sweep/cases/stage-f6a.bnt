@@ -1,0 +1,11 @@
+type Pos = Integer{v | 0 < v}
+
+function f(r: Result[Unit, Pos]) -> Result[Unit, Pos]
+  bind copied <- r
+  bind x <- try copied or return
+  return Result.Ok(())
+end function
+
+function main() -> Unit
+  ()
+end function

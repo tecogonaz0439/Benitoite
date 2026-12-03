@@ -7,7 +7,7 @@ import Benitoite.Release.Order.Range
 
 任意の支持を持つ関数を、原子の符号が最小の相違点で比較する。
 有限支持に制限せず、等号は関数の外延性と一致する。
-型表現の移行前に順序の法則を確かめる（設計書 07-04「01-12 との対応」）。
+型表現の移行前に順序の法則を確かめる（設計書 07-04「Correspondence with 01-12」）。
 -/
 
 namespace Benitoite.Release

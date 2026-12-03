@@ -7,7 +7,7 @@ import Benitoite.Release.Order.SortUnique
 # 共有する型の辞書式順序
 
 構成子とその欄を宣言順に比較し、ラベル付きの木への単射から全順序を得る。
-型付けの等号を変えず、型の列の整列に使う（設計書 07-04「01-12 との対応」）。
+型付けの等号を変えず、型の列の整列に使う（設計書 07-04「Correspondence with 01-12」）。
 -/
 
 namespace Benitoite.Release

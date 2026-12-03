@@ -1,0 +1,7 @@
+import Benitoite.Unofficial.Scope
+function f(h: String{v | Scope.endpointMatches(pattern: "example.com:443", endpoint: v)}) -> Unit
+  ()
+end function
+function main() -> Unit
+  f(h: "example.org:80")
+end function

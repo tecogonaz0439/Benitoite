@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10a/lmr-codex/audit-s15-structure.py", line 39, in <module>
+    assert set(changed)==set(expected),(changed,expected)
+AssertionError: ([], ['M\tformal/Benitoite.lean', 'A\tformal/Benitoite/Release/Refinement/MethodRangeExamples.lean', 'A\tformal/Benitoite/Release/Refinement/OperationRangeExamples.lean', 'A\tformal/Benitoite/Release/Refinement/Surface/MethodOperationRangeExamples.lean'])

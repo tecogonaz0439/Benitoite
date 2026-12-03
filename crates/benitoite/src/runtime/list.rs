@@ -1,9 +1,16 @@
-//! リストの値（設計書 03-06「List の内部の表現」、02-08「値の表現」）。
+//! リストの値（設計書 03-06「Internal representation of List」、02-08「Value representation」）。
 //!
 //! 非空のリストは `ListNode` の頭を指す。tag の下位 2 ビットは、0 = 頭、
 //! 1 = 厳密な内部ノード、2 = 緩和した内部ノード、3 = 葉。上位ビットは
 //! シフト量（葉は 0、内部ノードは 5 刻み）であり、頭の tag は 0 とする。
-//! 頭の欄は `[長さ, 根のシフト量, 根（空なら Unit）, 末尾の葉]`。
+//! 頭の欄は `[長さ, 根のシフト量, 根（空なら Unit）, 末尾の葉, 先頭のずれ]`。
+//! 先頭のずれ d は、木と末尾の葉を順に並べた列の先頭から隠す要素の数であり、
+//! `OFFSET_LIMIT`（1024）より小さく、根があれば根の要素数より、なければ末尾の葉の
+//! 要素数より小さい（隠す要素は根の中か、根がなければ末尾の葉の中にある）。
+//! 長さは隠した後の要素の数で、木と末尾の葉の要素の数の和は長さ + d である。
+//! `tail` と、末尾まで残す切り出しのうち d が上限に収まるものは、木と葉を共有して
+//! d だけを変えた頭を作る。根を使い切るときは根を外して末尾の葉を共有する。
+//! d が上限に達するときだけ cut で左の境界の道筋を写し、d を 0 に戻す。
 //! 緩和したノードの欄は `[子 k 個, 累積要素数 k 個]`、厳密なノードは子だけを持つ。
 //!
 //! 連結は末尾の葉を木へ押し込んで、両端の道筋を下から結合する。
@@ -46,11 +53,11 @@ pub fn from_values<'e>(
             .map(|c| rrb::branch(ctx, c, false))
             .collect::<Result<_, _>>()?;
     }
-    head(ctx, length, nodes.pop(), tail)
+    head(ctx, length, nodes.pop(), tail, 0)
 }
 /// 要素数を先に検査し、反復子から葉へ直接詰めて中間の値の並びを省く。
 /// 外部の型付きの戻り値に要素数分の Vec<Value> を重ねて確保しないためである
-/// （設計書 02-09「外部の関数の実行」、03-06「List の内部の表現」）。
+/// （設計書 02-09「Executing external functions」、03-06「Internal representation of List」）。
 pub(crate) fn from_iter_exact<'e>(
     ctx: &ValueCtx<'e>,
     length: u64,
@@ -140,6 +147,7 @@ impl<'e> TryListBuilder<'e> {
             self.length,
             self.nodes.pop(),
             self.tail.ok_or_else(invalid_list)?,
+            0,
         )
     }
 }
@@ -163,8 +171,12 @@ pub fn get<'e>(ctx: &ValueCtx<'e>, list: Value<'e>, i: u32) -> Result<Option<Val
     if i >= length {
         return Ok(None);
     }
-    let (root, tail) = parts(ctx, list, length)?;
-    let tree_len = length.checked_sub(tail.size).ok_or_else(invalid_list)?;
+    let (root, tail, skip) = parts(ctx, list, length)?;
+    // 先頭のずれを足して、木と末尾の葉を並べた列の中の位置にする。
+    let i = i.checked_add(skip).ok_or_else(invalid_list)?;
+    let tree_len = total_len(length, skip)?
+        .checked_sub(tail.size)
+        .ok_or_else(invalid_list)?;
     let item = if i >= tree_len {
         rrb::lookup(ctx, tail, i.checked_sub(tree_len).ok_or_else(invalid_list)?)?
     } else {
@@ -172,12 +184,18 @@ pub fn get<'e>(ctx: &ValueCtx<'e>, list: Value<'e>, i: u32) -> Result<Option<Val
     };
     Ok(Some(item))
 }
+/// 先頭のずれの上限。隠して保持する要素は 1023 個まで（葉 32 枚分に満たない）とし、
+/// 左の境界の道筋の写しを、`tail` の 1024 回に一回にまとめる（設計書 03-06「Internal representation of List」）。
+const OFFSET_LIMIT: u32 = 1024;
+
 /// 先頭の要素を除いたリスト。空なら `None`。
+/// 先頭のずれが上限に収まる間は木と葉を共有し、頭だけを作る（`slice` の先頭のずれの経路）。
 pub fn tail<'e>(ctx: &ValueCtx<'e>, list: Value<'e>) -> Result<Option<Value<'e>>, Stop> {
-    if len(ctx, list)? == 0 {
+    let length = len(ctx, list)?;
+    if length == 0 {
         Ok(None)
     } else {
-        Ok(Some(slice(ctx, list, 1, u32::MAX)?))
+        Ok(Some(slice_within(ctx, list, length, 1, length)?))
     }
 }
 /// 元のリストを共有し、先頭に要素を加える。
@@ -203,7 +221,8 @@ pub fn append<'e>(
     if old_len == 0 {
         return from_values(ctx, &[x], function);
     }
-    let (mut root, tail) = parts(ctx, list, old_len)?;
+    // 追加は右端だけを変え、最初の葉を縮めないので、先頭のずれをそのまま保つ。
+    let (mut root, tail, skip) = parts(ctx, list, old_len)?;
     let tail = if tail.size < 32 {
         let mut items = rrb::elements(ctx, tail)?;
         items.push(x);
@@ -212,7 +231,7 @@ pub fn append<'e>(
         root = Some(rrb::push_leaf(ctx, root, tail)?);
         rrb::leaf(ctx, &[x])?
     };
-    head(ctx, length, root, tail)
+    head(ctx, length, root, tail, skip)
 }
 /// 二つのリストを順に連結する。
 pub fn concat<'e>(
@@ -230,13 +249,14 @@ pub fn concat<'e>(
     if b_len == 0 {
         return Ok(a);
     }
-    let (ar, at) = parts(ctx, a, a_len)?;
-    let (br, bt) = parts(ctx, b, b_len)?;
+    // 連結は境界の葉の要素を詰め直すので、隠した要素を先に落とした形で結ぶ。
+    let (ar, at) = exact_parts(ctx, a, a_len)?;
+    let (br, bt) = exact_parts(ctx, b, b_len)?;
     let a = rrb::push_leaf(ctx, ar, at)?;
     let b = rrb::push_leaf(ctx, br, bt)?;
     let joined = rrb::join(ctx, a, b)?;
     let (root, tail) = rrb::pop_leaf(ctx, joined)?;
-    head(ctx, length, root, tail)
+    head(ctx, length, root, tail, 0)
 }
 /// 位置 `start` 以上 `end` 未満の要素のリスト（`start` と `end` は長さの中に切り詰める）。
 pub fn slice<'e>(
@@ -246,8 +266,16 @@ pub fn slice<'e>(
     end: u32,
 ) -> Result<Value<'e>, Stop> {
     let length = len(ctx, list)?;
-    let start = start.min(length);
-    let end = end.min(length);
+    slice_within(ctx, list, length, start.min(length), end.min(length))
+}
+/// 長さを読んだ後の `slice`。`start` と `end` は長さの中にある。
+fn slice_within<'e>(
+    ctx: &ValueCtx<'e>,
+    list: Value<'e>,
+    length: u32,
+    start: u32,
+    end: u32,
+) -> Result<Value<'e>, Stop> {
     if start >= end {
         return Ok(Value::EmptyList);
     }
@@ -255,12 +283,33 @@ pub fn slice<'e>(
         return Ok(list);
     }
     let count = end.checked_sub(start).ok_or_else(invalid_list)?;
-    let (root, tail) = parts(ctx, list, length)?;
-    let tree_len = length.checked_sub(tail.size).ok_or_else(invalid_list)?;
-    // 元の末尾を含む切り出しでは、その葉を押し込み直す必要がない。
-    if end == length && start < tree_len {
+    let (root, tail, skip) = parts(ctx, list, length)?;
+    // 以下の位置は、先頭のずれを足した、木と末尾の葉を並べた列の中の位置である。
+    let start = start.checked_add(skip).ok_or_else(invalid_list)?;
+    let end = end.checked_add(skip).ok_or_else(invalid_list)?;
+    let tree_len = total_len(length, skip)?
+        .checked_sub(tail.size)
+        .ok_or_else(invalid_list)?;
+    if end == total_len(length, skip)? {
+        // 末尾まで残す切り出し（tail など）は、先頭のずれが上限に収まる間、木と葉を共有して
+        // ずれだけを変える。根の大きさは頭から求まるので、木を降りずに判定できる。
+        if start >= tree_len {
+            // 根をすべて隠すなら根を外し、末尾の葉を共有する。ずれは葉の中に収まる。
+            return head(
+                ctx,
+                count,
+                None,
+                tail,
+                start.checked_sub(tree_len).ok_or_else(invalid_list)?,
+            );
+        }
+        if start < OFFSET_LIMIT {
+            return head(ctx, count, root, tail, start);
+        }
+        // 上限に達したら左の境界の道筋を写して隠した要素を落とす。元の末尾の葉は
+        // 切り出しに含まれるので、押し込み直さずに共有する。
         let root = rrb::cut(ctx, root.ok_or_else(invalid_list)?, start, tree_len)?;
-        return head(ctx, count, Some(root), tail);
+        return head(ctx, count, Some(root), tail, 0);
     }
     if start >= tree_len {
         let sliced = rrb::cut(
@@ -269,7 +318,7 @@ pub fn slice<'e>(
             start.checked_sub(tree_len).ok_or_else(invalid_list)?,
             end.checked_sub(tree_len).ok_or_else(invalid_list)?,
         )?;
-        return head(ctx, count, None, sliced);
+        return head(ctx, count, None, sliced, 0);
     }
     let tree = if end <= tree_len {
         root.ok_or_else(invalid_list)?
@@ -278,7 +327,7 @@ pub fn slice<'e>(
     };
     let cut = rrb::cut(ctx, tree, start, end)?;
     let (root, tail) = rrb::pop_leaf(ctx, cut)?;
-    head(ctx, count, root, tail)
+    head(ctx, count, root, tail, 0)
 }
 /// 要素を先頭から順に並べた `Vec`。
 pub fn to_vec<'e>(ctx: &ValueCtx<'e>, list: Value<'e>) -> Result<Vec<Value<'e>>, Stop> {
@@ -298,16 +347,16 @@ pub fn to_vec<'e>(ctx: &ValueCtx<'e>, list: Value<'e>) -> Result<Vec<Value<'e>>,
 pub(crate) fn is_list<'e>(ctx: &ValueCtx<'e>, list: Value<'e>) -> bool {
     matches!(list, Value::EmptyList)
         || (ctx.fields_header(list) == Some((FieldsKind::ListNode, rrb::HEAD))
-            && ctx.fields_len(list) == Some(4))
+            && ctx.fields_len(list) == Some(5))
 }
 /// 表現を外へ見せず、要素を順に辿る走査を作る。
 pub(crate) fn cursor<'e>(ctx: &ValueCtx<'e>, list: Value<'e>) -> Result<Cursor<'e>, Stop> {
     let length = len(ctx, list)?;
     if length == 0 {
-        return Ok(Cursor::new(None, None));
+        return Ok(Cursor::new(None, None, 0));
     }
-    let (root, tail) = parts(ctx, list, length)?;
-    Ok(Cursor::new(root, Some(tail)))
+    let (root, tail, skip) = parts(ctx, list, length)?;
+    Ok(Cursor::new(root, Some(tail), skip))
 }
 fn integer<'e>(ctx: &ValueCtx<'e>, list: Value<'e>, i: u32) -> Result<u32, Stop> {
     ctx.field(list, i)
@@ -324,41 +373,75 @@ fn checked_sum(a: u32, b: u32, function: &'static str) -> Result<u32, Stop> {
     )?
     .get())
 }
+/// 木と末尾の葉の要素の数の和（長さ + 先頭のずれ）。
+fn total_len(length: u32, skip: u32) -> Result<u32, Stop> {
+    length.checked_add(skip).ok_or_else(invalid_list)
+}
+/// 頭から根・末尾の葉・先頭のずれを読み、ずれが上限と根（なければ末尾の葉）に収まることを確かめる。
 fn parts<'e>(
     ctx: &ValueCtx<'e>,
     list: Value<'e>,
     length: u32,
-) -> Result<(Option<Tree<'e>>, Tree<'e>), Stop> {
+) -> Result<(Option<Tree<'e>>, Tree<'e>, u32), Stop> {
     let tail = rrb::leaf_tree(ctx, ctx.field(list, 3).ok_or_else(invalid_list)?)?;
-    let size = length.checked_sub(tail.size).ok_or_else(invalid_list)?;
+    let skip = integer(ctx, list, 4)?;
+    if skip >= OFFSET_LIMIT {
+        return Err(invalid_list());
+    }
+    let size = total_len(length, skip)?
+        .checked_sub(tail.size)
+        .ok_or_else(invalid_list)?;
     let shift = integer(ctx, list, 1)?;
     if shift % rrb::BITS != 0 || shift > rrb::MAX_SHIFT {
         return Err(invalid_list());
     }
     let value = ctx.field(list, 2).ok_or_else(invalid_list)?;
+    // 根がなければ長さが 1 以上なので、ずれは末尾の葉の中にある。
     let root = if size == 0 {
         if !matches!(value, Value::Unit) || shift != 0 {
             return Err(invalid_list());
         }
         None
     } else {
+        if skip >= size {
+            return Err(invalid_list());
+        }
         Some(Tree { value, shift, size })
     };
-    Ok((root, tail))
+    Ok((root, tail, skip))
+}
+/// 先頭のずれを落とした根と末尾の葉。ずれは根（なければ末尾の葉）の中にあるので、
+/// 左の境界の道筋とその葉の残りだけを写す。
+fn exact_parts<'e>(
+    ctx: &ValueCtx<'e>,
+    list: Value<'e>,
+    length: u32,
+) -> Result<(Option<Tree<'e>>, Tree<'e>), Stop> {
+    let (root, tail, skip) = parts(ctx, list, length)?;
+    if skip == 0 {
+        return Ok((root, tail));
+    }
+    match root {
+        None => Ok((None, rrb::cut(ctx, tail, skip, tail.size)?)),
+        Some(tree) => Ok((Some(rrb::cut(ctx, tree, skip, tree.size)?), tail)),
+    }
 }
 fn head<'e>(
     ctx: &ValueCtx<'e>,
     length: u32,
     root: Option<Tree<'e>>,
     tail: Tree<'e>,
+    skip: u32,
 ) -> Result<Value<'e>, Stop> {
     // 作成と追加は子が一つの根を作らず、連結・切り出しは各操作が根を縮める。
     // 頭では辿り直さず、末尾の葉だけを写す追加の定数の費用を保つ。
     debug_assert_eq!(
         root.map_or(0, |tree| tree.size).checked_add(tail.size),
-        Some(length)
+        length.checked_add(skip)
     );
     debug_assert!(root.is_none_or(|tree| tree.shift <= rrb::MAX_SHIFT));
+    // 隠す要素は根（なければ末尾の葉）の中に収まり、保持する隠した要素は 1023 個までである。
+    debug_assert!(skip < OFFSET_LIMIT && skip < root.map_or(tail.size, |tree| tree.size));
     let (value, shift) = root.map_or((Value::Unit, 0), |tree| (tree.value, tree.shift));
     ctx.alloc_fields(
         FieldsKind::ListNode,
@@ -368,6 +451,7 @@ fn head<'e>(
             Value::Int(i64::from(shift)),
             value,
             tail.value,
+            Value::Int(i64::from(skip)),
         ],
     )
 }
@@ -428,7 +512,7 @@ mod tests {
     // 関門: 葉の境界と末尾を既存の構築と同じに保ち、構造の等値と長さを守る。
     // 新しい入口の要素数の不一致と確保前の上限検査は、既存の操作の検査では届かない。
     // 本番にテスト用の入口を加えず、反復子からの構築そのものを呼ぶ。
-    // spec: 03-06 List の内部の表現
+    // spec: 03-06 Internal representation of List
     #[test]
     fn iterator_build_matches_values_at_leaf_and_tree_boundaries() {
         let mut heap = Heap::new(HeapConfig::default());
@@ -618,6 +702,7 @@ mod tests {
                 Value::Int(0),
                 Value::Unit,
                 Value::Unit,
+                Value::Int(0),
             ],
         )
         .unwrap()
@@ -805,12 +890,298 @@ mod tests {
         assert!(heap.take_fault().is_none());
     }
 
+    // 関門: tail を繰り返して長いリストを辿るとき、tail ごとのヒープの確保を定数に保ち、
+    // 先頭のずれを持つ値への添字・追加・連結・切り出し・旧値の永続性を Vec と突き合わせる。
+    // 既存の無作為テストは tail を数回しか連ねず、ずれの上限の境界と確保の量に届かない。
+    // ずれを最初の葉の中に限っていた版は、既定（10 万回）と gc-stress（5,000 回）の件数で確保の
+    // 上限の表明に失敗する。Miri の 200 回では旧版も上限に収まる（設計書 03-06「Internal representation of List」）。
+    #[test]
+    fn repeated_tails_share_nodes_and_match_vec() {
+        let count: u32 = if cfg!(miri) {
+            200
+        } else if cfg!(feature = "gc-stress") {
+            5_000
+        } else {
+            100_000
+        };
+        let mut heap = Heap::new(HeapConfig::default());
+        let saved = heap.epoch(|ctx| {
+            let values: Vec<_> = (0..count).map(|n| Value::Int(i64::from(n))).collect();
+            ctx.new_slot(from_values(ctx, &values, "list").unwrap())
+        });
+        let before = heap.stats().allocations;
+        heap.epoch(|ctx| {
+            let mut list = ctx.load(&saved);
+            let mut remaining = count;
+            while let Some(next) = tail(ctx, list).unwrap() {
+                list = next;
+                remaining -= 1;
+            }
+            assert_eq!(remaining, 0);
+        });
+        // 頭一つに加え、ずれが上限に達する 1024 回に一回だけ左の境界の道筋（高さ 4 以下）と
+        // 葉の残りを写す。旧版は 10 万回で頭 99,999 個に加え、根が複数の葉を持つ間の cut で
+        // 枝を少なくとも 3,123 個確保し、合計 103,122 個以上が上限 101,570 個を超える。
+        // この表明は確保が段階的に増える退行を捕まえる予算であり、ずれが 1023 まで共有されることを
+        // 単独では保証しない（隠した要素の共有は collection_keeps_hidden_elements_until_the_offset_is_dropped
+        // が、隠した文字列の生存で確かめる）。
+        let allocations = heap.stats().allocations - before;
+        assert!(
+            allocations < u64::from(count) + u64::from(count) / 64 + 8,
+            "{allocations} allocations for {count} tails"
+        );
+        heap.epoch(|ctx| {
+            let original = ctx.load(&saved);
+            let mut list = original;
+            // 先頭からの要素の除去は、Vec の先頭を毎回詰めず、位置をずらした部分列で表す。
+            let full: Vec<i64> = (0..i64::from(count)).collect();
+            let mut versions = Vec::new();
+            let mut step = 0_i64;
+            for offset in 1..=full.len() {
+                step += 1;
+                list = tail(ctx, list).unwrap().unwrap_or(Value::EmptyList);
+                let model = &full[offset..];
+                if step % 6007 != 0 && model.len() >= 70 {
+                    continue;
+                }
+                assert_eq!(ints(ctx, list), model);
+                for pos in [0, 1, 30, 31, 32, 33] {
+                    assert_eq!(
+                        get(ctx, list, pos).unwrap().map(|v| v.as_int().unwrap()),
+                        model.get(usize::try_from(pos).unwrap()).copied()
+                    );
+                }
+                if model.len() < 2048 {
+                    assert_valid_tree(ctx, list);
+                }
+                let mut expected = model.to_vec();
+                expected.push(-step);
+                let result = append(ctx, list, Value::Int(-step), "append").unwrap();
+                assert_eq!(ints(ctx, result), expected);
+                let mut expected = model.to_vec();
+                expected.insert(0, -step);
+                let result = prepend(ctx, list, Value::Int(-step), "prepend").unwrap();
+                assert_eq!(ints(ctx, result), expected);
+                let mut expected = model.to_vec();
+                expected.extend(model);
+                let result = concat(ctx, list, list, "concat").unwrap();
+                assert_eq!(ints(ctx, result), expected);
+                let middle = model.len() / 2;
+                let result = slice(ctx, list, 1, u32::try_from(middle).unwrap()).unwrap();
+                assert_eq!(ints(ctx, result), model[1.min(middle)..middle].to_vec());
+                let result = slice(ctx, list, 40, u32::MAX).unwrap();
+                assert_eq!(ints(ctx, result), model[40.min(model.len())..].to_vec());
+                versions.push((list, model.to_vec()));
+            }
+            assert!(matches!(list, Value::EmptyList));
+            assert_eq!(
+                ints(ctx, original),
+                (0..i64::from(count)).collect::<Vec<_>>()
+            );
+            for (old, expected) in versions {
+                assert_eq!(ints(ctx, old), expected);
+            }
+            ctx.discard(saved);
+        });
+        assert!(heap.take_fault().is_none());
+    }
+
+    // 関門: 末尾まで残す切り出しと tail が、ずれの上限（1024）と、根と末尾の葉の境をまたぐとき、
+    // 要素の順・添字・追加・連結・入れ子の切り出しと旧値の永続性を Vec と突き合わせる。
+    // 長さ 2100 の土台で 1025 を切り出した後に 1023 を重ねる行は、1 回目の cut で根の最初の子が
+    // 1023 要素になり（根の子二つの直下の葉は 32 枚と 1 枚で合計 33 枚なので normalize で一段に縮まらない）、2 回目は
+    // ずれ 1023 を持つので、走査がその子を丸ごと飛ばして元の位置 2048 から読む。長さ 33 のリストの
+    // 連結は、32 要素に満たない葉を含む緩和した木の土台にする。既存のテストは作成した直後の満ちた木から tail を連ねるか、
+    // 無作為の切り出しを数回重ねるだけで、上限の前後・根をすべて隠す形・小さい葉をまたぐずれを
+    // 名指しで作らない（設計書 03-06「Internal representation of List」）。
+    #[test]
+    fn suffix_slices_across_offset_limit_match_vec() {
+        fn check<'e>(ctx: &ValueCtx<'e>, list: Value<'e>, model: &[i64]) {
+            let n = model.len();
+            assert_eq!(usize::try_from(len(ctx, list).unwrap()).unwrap(), n);
+            assert_eq!(ints(ctx, list), model);
+            if n == 0 {
+                assert!(matches!(list, Value::EmptyList));
+                return;
+            }
+            assert_valid_tree(ctx, list);
+            for pos in [0, 1, 31, 32, 33, 1023, 1024, n - 1, n] {
+                assert_eq!(
+                    get(ctx, list, u32::try_from(pos).unwrap())
+                        .unwrap()
+                        .map(|v| v.as_int().unwrap()),
+                    model.get(pos).copied(),
+                    "get {pos} of {n}"
+                );
+            }
+            let mut expected = model.to_vec();
+            expected.push(-1);
+            assert_eq!(
+                ints(ctx, append(ctx, list, Value::Int(-1), "append").unwrap()),
+                expected
+            );
+            let mut expected = model.to_vec();
+            expected.insert(0, -2);
+            assert_eq!(
+                ints(ctx, prepend(ctx, list, Value::Int(-2), "prepend").unwrap()),
+                expected
+            );
+            let mut expected = model.to_vec();
+            expected.extend(model);
+            let joined = concat(ctx, list, list, "concat").unwrap();
+            assert_eq!(ints(ctx, joined), expected);
+            assert_valid_tree(ctx, joined);
+            let half = u32::try_from(n / 2).unwrap();
+            assert_eq!(
+                ints(ctx, slice(ctx, list, 0, half).unwrap()),
+                model[..n / 2]
+            );
+            let inner = slice(ctx, list, 1, u32::try_from(n - 1).unwrap()).unwrap();
+            assert_eq!(ints(ctx, inner), model[1.min(n - 1)..n - 1]);
+            let mut rest = list;
+            for k in 1..=3.min(n) {
+                rest = tail(ctx, rest).unwrap().unwrap_or(Value::EmptyList);
+                assert_eq!(ints(ctx, rest), model[k..]);
+            }
+        }
+        let mut heap = Heap::new(HeapConfig::default());
+        heap.epoch(|ctx| {
+            let small = cfg!(miri);
+            let mut bases: Vec<(Value<'_>, Vec<i64>)> = Vec::new();
+            let sizes: &[i64] = if small {
+                &[1, 33, 70]
+            } else {
+                &[1, 32, 33, 1056, 1057, 2100]
+            };
+            for &n in sizes {
+                let model: Vec<i64> = (0..n).collect();
+                let values: Vec<_> = model.iter().copied().map(Value::Int).collect();
+                bases.push((from_values(ctx, &values, "list").unwrap(), model));
+            }
+            // 長さ 33 のリストを連結し、32 要素に満たない葉を含む緩和した木を作る
+            // （葉の並びは連結の詰め直しで決まる）。
+            let mut list = Value::EmptyList;
+            let mut model = Vec::new();
+            for k in 0..if small { 3 } else { 40 } {
+                let part: Vec<i64> = (0..33).map(|i| k * 100 + i).collect();
+                let values: Vec<_> = part.iter().copied().map(Value::Int).collect();
+                list = concat(
+                    ctx,
+                    list,
+                    from_values(ctx, &values, "list").unwrap(),
+                    "concat",
+                )
+                .unwrap();
+                model.extend(part);
+            }
+            bases.push((list, model));
+            // 末尾の追加だけで作り、木へ押し込んだ葉を持つ形。
+            let mut list = Value::EmptyList;
+            let mut model = Vec::new();
+            for i in 0..if small { 40 } else { 1100 } {
+                list = append(ctx, list, Value::Int(i), "append").unwrap();
+                model.push(i);
+            }
+            bases.push((list, model));
+            let snapshots: Vec<Vec<i64>> = bases.iter().map(|(l, _)| ints(ctx, *l)).collect();
+            for (base, model) in &bases {
+                let n = model.len();
+                let mut starts = vec![
+                    0, 1, 2, 31, 32, 33, 40, 63, 64, 65, 1022, 1023, 1024, 1025, 1100,
+                ];
+                starts.extend([n.saturating_sub(33), n.saturating_sub(32)]);
+                starts.extend([n.saturating_sub(31), n.saturating_sub(1), n]);
+                for &start in starts.iter().filter(|&&s| s <= n) {
+                    let first = slice(ctx, *base, u32::try_from(start).unwrap(), u32::MAX).unwrap();
+                    check(ctx, first, &model[start..]);
+                    // 隠した要素を持つ値をさらに切り出し、ずれを重ねて上限をまたがせる。
+                    for again in [1, 1000, 1023] {
+                        let rest = &model[start..];
+                        let again = again.min(rest.len());
+                        let second =
+                            slice(ctx, first, u32::try_from(again).unwrap(), u32::MAX).unwrap();
+                        check(ctx, second, &rest[again..]);
+                    }
+                }
+            }
+            for ((base, _), before) in bases.iter().zip(snapshots) {
+                assert_eq!(ints(ctx, *base), before);
+            }
+        });
+        assert!(heap.take_fault().is_none());
+    }
+
+    // 関門: 広がった先頭のずれを持つリストだけを根にして回収をまたぐとき、隠した要素が指す
+    // 対象を早く回収せず、ずれを落とした後は隠した部分の対象だけを回収することを、対象の識別で確かめる。
+    // ほかの列のテストは要素が即値か、ずれを持つ値を根にして回収しない。隠した要素を別の根で
+    // 保持しないので、走査が隠した欄を辿らない誤りや、cut の後に古い部分木を残す誤りで失敗する
+    // （設計書 03-06「Internal representation of List」、02-09「Memory management」）。
+    #[test]
+    fn collection_keeps_hidden_elements_until_the_offset_is_dropped() {
+        use crate::runtime::heap::Slot;
+        use std::collections::BTreeSet;
+        // 長さ 1057 の作成では、根が要素 0〜1055（1024 と 32 の二つの子）、末尾の葉が要素 1056 になる。
+        let marked = [0_i64, 1022, 1023, 1024, 1056];
+        let mut heap = Heap::new(HeapConfig::default());
+        let mut saved = Slot::default();
+        let ids = heap.epoch(|ctx| {
+            let mut ids = Vec::new();
+            let mut values = Vec::new();
+            for i in 0..1057_i64 {
+                if marked.contains(&i) {
+                    let s = ctx.alloc_str(&format!("item {i}"), "test").unwrap();
+                    ids.push(ctx.object_id(s).unwrap());
+                    values.push(s);
+                } else {
+                    values.push(Value::Int(i));
+                }
+            }
+            let list = from_values(ctx, &values, "list").unwrap();
+            // 先頭 1023 個を隠したリストだけを根に残す。
+            let dropped = slice(ctx, list, 1023, u32::MAX).unwrap();
+            ctx.store(&mut saved, dropped);
+            ids
+        });
+        heap.collect(&saved);
+        let live: BTreeSet<_> = heap.object_ids().into_iter().collect();
+        for id in &ids {
+            assert!(live.contains(id), "{id:?} was collected while hidden");
+        }
+        heap.epoch(|ctx| {
+            let list = ctx.load(&saved);
+            assert_eq!(len(ctx, list).unwrap(), 34);
+            let first = get(ctx, list, 0).unwrap().unwrap();
+            assert_eq!(ctx.str(first), Some("item 1023"));
+            // ずれが上限に達するので、左の境界を写して隠した要素を落とす。
+            let next = tail(ctx, list).unwrap().unwrap();
+            ctx.store(&mut saved, next);
+        });
+        heap.collect(&saved);
+        let live: BTreeSet<_> = heap.object_ids().into_iter().collect();
+        for (i, id) in marked.iter().zip(&ids) {
+            assert_eq!(live.contains(id), *i >= 1024, "item {i}");
+        }
+        heap.epoch(|ctx| {
+            let list = ctx.load(&saved);
+            assert_eq!(len(ctx, list).unwrap(), 33);
+            let first = get(ctx, list, 0).unwrap().unwrap();
+            assert_eq!(ctx.str(first), Some("item 1024"));
+            let last = get(ctx, list, 32).unwrap().unwrap();
+            assert_eq!(ctx.str(last), Some("item 1056"));
+            ctx.discard(saved);
+        });
+        assert!(heap.take_fault().is_none());
+    }
+
     fn assert_valid_tree<'e>(ctx: &ValueCtx<'e>, list: Value<'e>) {
         let length = len(ctx, list).unwrap();
         if length == 0 {
             return;
         }
-        let (root, tail) = parts(ctx, list, length).unwrap();
+        let (root, tail, skip) = parts(ctx, list, length).unwrap();
+        // 隠す要素は上限の内にあり、根（なければ末尾の葉）の中に収まる。
+        assert!(skip < OFFSET_LIMIT);
+        assert!(skip < root.map_or(tail.size, |tree| tree.size));
         let mut pending: Vec<_> = root.into_iter().chain(Some(tail)).collect();
         let mut total = 0;
         while let Some(tree) = pending.pop() {
@@ -824,7 +1195,7 @@ mod tests {
                 pending.extend(children);
             }
         }
-        assert_eq!(total, usize::try_from(length).unwrap());
+        assert_eq!(total, usize::try_from(length + skip).unwrap());
     }
 
     // 関門: 2^20 回の末尾追加と全添字の読み出し、連結・分割の非再帰と永続性を守る。
@@ -883,7 +1254,7 @@ mod tests {
 
     // 関門: 切り出しの単子鎖を連結・再切り出しで蓄積させても、公開 API が値を拒まない。
     // 32769 要素までの無作為テストと短い葉だけの連結では、この履歴の退行に届かない。
-    // 修正前は二巡目の連結で get が Internal になった。高さは検査せず Vec と比べる（設計書 03-06「List の内部の表現」）。
+    // 修正前は二巡目の連結で get が Internal になった。高さは検査せず Vec と比べる（設計書 03-06「Internal representation of List」）。
     #[test]
     #[ignore = "long: 大きさで確かめるテスト。全体の検査（scripts/check.sh --full）で走らせる"]
     fn repeated_cuts_of_joined_lists_preserve_sequences() {
@@ -942,7 +1313,7 @@ mod tests {
     }
 
     // 関門: 小さいリストの反復連結で疎な境界が蓄積しても値と順序を保ち、再帰しない。
-    // 単発の境界テストでは反復連結の平衡の退行を検出できない。高さは検査しない（設計書 03-06「List の内部の表現」）。
+    // 単発の境界テストでは反復連結の平衡の退行を検出できない。高さは検査しない（設計書 03-06「Internal representation of List」）。
     #[test]
     #[ignore = "long: 大きさで確かめるテスト。全体の検査（scripts/check.sh --full）で走らせる"]
     fn hundred_thousand_short_concatenations_match_vec() {

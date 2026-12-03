@@ -1,0 +1,541 @@
+{
+  "started": "2026-12-02T01:20:44.527637+00:00",
+  "config": "deny.toml",
+  "targets": [
+    {
+      "name": "workspace",
+      "manifest": "Cargo.toml",
+      "lock": "Cargo.lock",
+      "lock_sha256": "31aec6efdf14b4aa1205082e560cb30e71b5242848ca5192bb495ac47cbfc286",
+      "lock_sha256_after": "31aec6efdf14b4aa1205082e560cb30e71b5242848ca5192bb495ac47cbfc286",
+      "state": "advisories",
+      "reason": "completed",
+      "count": 12,
+      "ids": [
+        "RUSTSEC-2026-0422",
+        "RUSTSEC-2026-0423",
+        "RUSTSEC-2026-0424",
+        "RUSTSEC-2026-0486",
+        "RUSTSEC-2026-0566",
+        "RUSTSEC-2026-0567",
+        "RUSTSEC-2026-0568",
+        "RUSTSEC-2026-0569",
+        "RUSTSEC-2026-0570",
+        "RUSTSEC-2026-0571",
+        "RUSTSEC-2026-0572",
+        "RUSTSEC-2026-0573"
+      ],
+      "advisories": [
+        {
+          "id": "RUSTSEC-2026-0486",
+          "package": "rustix",
+          "versions": [
+            "1.1.5"
+          ],
+          "notes": [
+            "ID: RUSTSEC-2026-0486",
+            "Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0486",
+            "The extended-attribute functions in `rustix::fs` (`getxattr`, `lgetxattr`, `fgetxattr`, `listxattr`, `llistxattr` and `flistxattr`) write into a `Buffer` and then mark as many bytes initialized as the system call reported. When the buffer has zero length, the operating system treats the call as a size query: it writes nothing and returns the size of the attribute value or of the name list. rustix still marked that many bytes as initialized.\n\nPassing a `Vec` whose length equals its capacity through `spare_capacity` gives such a zero-length buffer, and rustix then set the vector's length past its capacity over memory that was never written. This is undefined behavior reachable from safe code. With an empty `&mut [MaybeUninit<u8>]` the call panics instead.\n\nFrom 1.1.6 these functions return an empty result for a zero-length buffer, and new `getxattr_query`, `lgetxattr_query`, `fgetxattr_query`, `listxattr_query`, `llistxattr_query` and `flistxattr_query` functions return the size. The 0.38 series did not have the `Buffer` API and is not affected.",
+            "Announcement: https://github.com/bytecodealliance/rustix/commit/8e6aaa6713d2bb64b1fdd8c472e3a32a10a76d70",
+            "Solution: Upgrade to >=1.1.6 (try `cargo update -p rustix`)"
+          ],
+          "graphs": [
+            {
+              "Krate": {
+                "name": "rustix",
+                "version": "1.1.5"
+              },
+              "parents": [
+                {
+                  "Krate": {
+                    "name": "benitoite",
+                    "version": "0.0.14"
+                  }
+                },
+                {
+                  "Krate": {
+                    "name": "memfd",
+                    "version": "0.6.6"
+                  },
+                  "parents": [
+                    {
+                      "Krate": {
+                        "name": "wasmtime",
+                        "version": "49.0.4"
+                      },
+                      "parents": [
+                        {
+                          "Krate": {
+                            "name": "benitoite",
+                            "version": "0.0.14"
+                          },
+                          "repeat": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "Krate": {
+                    "name": "wasmtime",
+                    "version": "49.0.4"
+                  },
+                  "repeat": true
+                }
+              ]
+            }
+          ],
+          "url": "https://rustsec.org/advisories/RUSTSEC-2026-0486.html"
+        },
+        {
+          "id": "RUSTSEC-2026-0422",
+          "package": "wasmtime",
+          "versions": [
+            "49.0.4"
+          ],
+          "notes": [
+            "ID: RUSTSEC-2026-0422",
+            "Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0422",
+            "This is an entry in the RustSec database for the Wasmtime security advisory\nlocated at\nhttps://github.com/bytecodealliance/wasmtime/security/advisories/GHSA-3982-jqvv-277m\nFor more information see the GitHub-hosted security advisory.",
+            "Announcement: https://github.com/bytecodealliance/wasmtime/pull/15076",
+            "Solution: Upgrade to >=48.0.8, <49.0.0 OR >=49.0.5, <50.0.0 OR >=50.0.1 (try `cargo update -p wasmtime`)"
+          ],
+          "graphs": [
+            {
+              "Krate": {
+                "name": "wasmtime",
+                "version": "49.0.4"
+              },
+              "parents": [
+                {
+                  "Krate": {
+                    "name": "benitoite",
+                    "version": "0.0.14"
+                  }
+                }
+              ]
+            }
+          ],
+          "url": "https://rustsec.org/advisories/RUSTSEC-2026-0422.html"
+        },
+        {
+          "id": "RUSTSEC-2026-0423",
+          "package": "wasmtime",
+          "versions": [
+            "49.0.4"
+          ],
+          "notes": [
+            "ID: RUSTSEC-2026-0423",
+            "Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0423",
+            "This is an entry in the RustSec database for the Wasmtime security advisory\nlocated at\nhttps://github.com/bytecodealliance/wasmtime/security/advisories/GHSA-qw58-7h65-crq2\nFor more information see the GitHub-hosted security advisory.",
+            "Announcement: https://github.com/bytecodealliance/wasmtime/pull/15078",
+            "Solution: Upgrade to >=48.0.8, <49.0.0 OR >=49.0.5, <50.0.0 OR >=50.0.1 (try `cargo update -p wasmtime`)"
+          ],
+          "graphs": [
+            {
+              "Krate": {
+                "name": "wasmtime",
+                "version": "49.0.4"
+              },
+              "parents": [
+                {
+                  "Krate": {
+                    "name": "benitoite",
+                    "version": "0.0.14"
+                  }
+                }
+              ]
+            }
+          ],
+          "url": "https://rustsec.org/advisories/RUSTSEC-2026-0423.html"
+        },
+        {
+          "id": "RUSTSEC-2026-0424",
+          "package": "wasmtime",
+          "versions": [
+            "49.0.4"
+          ],
+          "notes": [
+            "ID: RUSTSEC-2026-0424",
+            "Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0424",
+            "This is an entry in the RustSec database for the Wasmtime security advisory\nlocated at\nhttps://github.com/bytecodealliance/wasmtime/security/advisories/GHSA-6fr9-xmw9-5352\nFor more information see the GitHub-hosted security advisory.",
+            "Announcement: https://github.com/bytecodealliance/wasmtime/pull/15075",
+            "Solution: Upgrade to >=36.0.20, <37.0.0 OR >=48.0.8, <49.0.0 OR >=49.0.5, <50.0.0 OR >=50.0.1 (try `cargo update -p wasmtime`)"
+          ],
+          "graphs": [
+            {
+              "Krate": {
+                "name": "wasmtime",
+                "version": "49.0.4"
+              },
+              "parents": [
+                {
+                  "Krate": {
+                    "name": "benitoite",
+                    "version": "0.0.14"
+                  }
+                }
+              ]
+            }
+          ],
+          "url": "https://rustsec.org/advisories/RUSTSEC-2026-0424.html"
+        },
+        {
+          "id": "RUSTSEC-2026-0566",
+          "package": "wasmtime",
+          "versions": [
+            "49.0.4"
+          ],
+          "notes": [
+            "ID: RUSTSEC-2026-0566",
+            "Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0566",
+            "This is an entry in the RustSec database for the Wasmtime security advisory\nlocated at\nhttps://github.com/bytecodealliance/wasmtime/security/advisories/GHSA-5m8g-xhq4-4h93\nFor more information see the GitHub-hosted security advisory.",
+            "Announcement: https://github.com/bytecodealliance/wasmtime/pull/15317",
+            "Solution: Upgrade to >=36.0.21, <37.0.0 OR >=48.0.9, <49.0.0 OR >=49.0.6, <50.0.0 OR >=50.0.2 (try `cargo update -p wasmtime`)"
+          ],
+          "graphs": [
+            {
+              "Krate": {
+                "name": "wasmtime",
+                "version": "49.0.4"
+              },
+              "parents": [
+                {
+                  "Krate": {
+                    "name": "benitoite",
+                    "version": "0.0.14"
+                  }
+                }
+              ]
+            }
+          ],
+          "url": "https://rustsec.org/advisories/RUSTSEC-2026-0566.html"
+        },
+        {
+          "id": "RUSTSEC-2026-0567",
+          "package": "wasmtime",
+          "versions": [
+            "49.0.4"
+          ],
+          "notes": [
+            "ID: RUSTSEC-2026-0567",
+            "Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0567",
+            "This is an entry in the RustSec database for the Wasmtime security advisory\nlocated at\nhttps://github.com/bytecodealliance/wasmtime/security/advisories/GHSA-2674-w29h-wqvj\nFor more information see the GitHub-hosted security advisory.",
+            "Announcement: https://github.com/bytecodealliance/wasmtime/pull/15314",
+            "Solution: Upgrade to >=48.0.9, <49.0.0 OR >=49.0.6, <50.0.0 OR >=50.0.2 (try `cargo update -p wasmtime`)"
+          ],
+          "graphs": [
+            {
+              "Krate": {
+                "name": "wasmtime",
+                "version": "49.0.4"
+              },
+              "parents": [
+                {
+                  "Krate": {
+                    "name": "benitoite",
+                    "version": "0.0.14"
+                  }
+                }
+              ]
+            }
+          ],
+          "url": "https://rustsec.org/advisories/RUSTSEC-2026-0567.html"
+        },
+        {
+          "id": "RUSTSEC-2026-0568",
+          "package": "wasmtime",
+          "versions": [
+            "49.0.4"
+          ],
+          "notes": [
+            "ID: RUSTSEC-2026-0568",
+            "Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0568",
+            "This is an entry in the RustSec database for the Wasmtime security advisory\nlocated at\nhttps://github.com/bytecodealliance/wasmtime/security/advisories/GHSA-43j2-gcp4-m22g.\nFor more information see the GitHub-hosted security advisory.",
+            "Announcement: https://github.com/bytecodealliance/wasmtime/pull/15316",
+            "Solution: Upgrade to >=48.0.9, <49.0.0 OR >=49.0.6, <50.0.0 OR >=50.0.2 (try `cargo update -p wasmtime`)"
+          ],
+          "graphs": [
+            {
+              "Krate": {
+                "name": "wasmtime",
+                "version": "49.0.4"
+              },
+              "parents": [
+                {
+                  "Krate": {
+                    "name": "benitoite",
+                    "version": "0.0.14"
+                  }
+                }
+              ]
+            }
+          ],
+          "url": "https://rustsec.org/advisories/RUSTSEC-2026-0568.html"
+        },
+        {
+          "id": "RUSTSEC-2026-0569",
+          "package": "wasmtime",
+          "versions": [
+            "49.0.4"
+          ],
+          "notes": [
+            "ID: RUSTSEC-2026-0569",
+            "Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0569",
+            "This is an entry in the RustSec database for the Wasmtime security advisory\nlocated at\nhttps://github.com/bytecodealliance/wasmtime/security/advisories/GHSA-hj27-mpw9-ff4c\nFor more information see the GitHub-hosted security advisory.",
+            "Announcement: https://github.com/bytecodealliance/wasmtime/pull/15319",
+            "Solution: Upgrade to >=36.0.21, <37.0.0 OR >=48.0.9, <49.0.0 OR >=49.0.6, <50.0.0 OR >=50.0.2 (try `cargo update -p wasmtime`)"
+          ],
+          "graphs": [
+            {
+              "Krate": {
+                "name": "wasmtime",
+                "version": "49.0.4"
+              },
+              "parents": [
+                {
+                  "Krate": {
+                    "name": "benitoite",
+                    "version": "0.0.14"
+                  }
+                }
+              ]
+            }
+          ],
+          "url": "https://rustsec.org/advisories/RUSTSEC-2026-0569.html"
+        },
+        {
+          "id": "RUSTSEC-2026-0570",
+          "package": "wasmtime",
+          "versions": [
+            "49.0.4"
+          ],
+          "notes": [
+            "ID: RUSTSEC-2026-0570",
+            "Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0570",
+            "This is an entry in the RustSec database for the Wasmtime security advisory\nlocated at\nhttps://github.com/bytecodealliance/wasmtime/security/advisories/GHSA-rc4p-x33f-vpr2.\nFor more information see the GitHub-hosted security advisory.",
+            "Announcement: https://github.com/bytecodealliance/wasmtime/pull/15322",
+            "Solution: Upgrade to >=48.0.9, <49.0.0 OR >=49.0.6, <50.0.0 OR >=50.0.2 (try `cargo update -p wasmtime`)"
+          ],
+          "graphs": [
+            {
+              "Krate": {
+                "name": "wasmtime",
+                "version": "49.0.4"
+              },
+              "parents": [
+                {
+                  "Krate": {
+                    "name": "benitoite",
+                    "version": "0.0.14"
+                  }
+                }
+              ]
+            }
+          ],
+          "url": "https://rustsec.org/advisories/RUSTSEC-2026-0570.html"
+        },
+        {
+          "id": "RUSTSEC-2026-0571",
+          "package": "wasmtime",
+          "versions": [
+            "49.0.4"
+          ],
+          "notes": [
+            "ID: RUSTSEC-2026-0571",
+            "Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0571",
+            "This is an entry in the RustSec database for the Wasmtime security advisory\nlocated at\nhttps://github.com/bytecodealliance/wasmtime/security/advisories/GHSA-f8mm-ggr3-89wh\nFor more information see the GitHub-hosted security advisory.",
+            "Announcement: https://github.com/bytecodealliance/wasmtime/pull/15315",
+            "Solution: Upgrade to >=36.0.21, <37.0.0 OR >=48.0.9, <49.0.0 OR >=49.0.6, <50.0.0 OR >=50.0.2 (try `cargo update -p wasmtime`)"
+          ],
+          "graphs": [
+            {
+              "Krate": {
+                "name": "wasmtime",
+                "version": "49.0.4"
+              },
+              "parents": [
+                {
+                  "Krate": {
+                    "name": "benitoite",
+                    "version": "0.0.14"
+                  }
+                }
+              ]
+            }
+          ],
+          "url": "https://rustsec.org/advisories/RUSTSEC-2026-0571.html"
+        },
+        {
+          "id": "RUSTSEC-2026-0572",
+          "package": "wasmtime",
+          "versions": [
+            "49.0.4"
+          ],
+          "notes": [
+            "ID: RUSTSEC-2026-0572",
+            "Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0572",
+            "This is an entry in the RustSec database for the Wasmtime security advisory\nlocated at\nhttps://github.com/bytecodealliance/wasmtime/security/advisories/GHSA-xrvr-8678-5wp8.\nFor more information see the GitHub-hosted security advisory.",
+            "Announcement: https://github.com/bytecodealliance/wasmtime/pull/15318",
+            "Solution: Upgrade to >=48.0.9, <49.0.0 OR >=49.0.6, <50.0.0 OR >=50.0.2 (try `cargo update -p wasmtime`)"
+          ],
+          "graphs": [
+            {
+              "Krate": {
+                "name": "wasmtime",
+                "version": "49.0.4"
+              },
+              "parents": [
+                {
+                  "Krate": {
+                    "name": "benitoite",
+                    "version": "0.0.14"
+                  }
+                }
+              ]
+            }
+          ],
+          "url": "https://rustsec.org/advisories/RUSTSEC-2026-0572.html"
+        },
+        {
+          "id": "RUSTSEC-2026-0573",
+          "package": "wasmtime",
+          "versions": [
+            "49.0.4"
+          ],
+          "notes": [
+            "ID: RUSTSEC-2026-0573",
+            "Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0573",
+            "This is an entry in the RustSec database for the Wasmtime security advisory\nlocated at\nhttps://github.com/bytecodealliance/wasmtime/security/advisories/GHSA-wvgq-g5hf-6gm6\nFor more information see the GitHub-hosted security advisory.",
+            "Announcement: https://github.com/bytecodealliance/wasmtime/pull/15320",
+            "Solution: Upgrade to >=48.0.9, <49.0.0 OR >=49.0.6, <50.0.0 OR >=50.0.2 (try `cargo update -p wasmtime`)"
+          ],
+          "graphs": [
+            {
+              "Krate": {
+                "name": "wasmtime",
+                "version": "49.0.4"
+              },
+              "parents": [
+                {
+                  "Krate": {
+                    "name": "benitoite",
+                    "version": "0.0.14"
+                  }
+                }
+              ]
+            }
+          ],
+          "url": "https://rustsec.org/advisories/RUSTSEC-2026-0573.html"
+        }
+      ],
+      "raw": {
+        "command": [
+          "cargo",
+          "deny",
+          "--format",
+          "json",
+          "--log-level",
+          "debug",
+          "--manifest-path",
+          "Cargo.toml",
+          "--config",
+          "<repo>/target/check-advisories/20261202T012044Z-f3eflsy7/deny.effective.toml",
+          "--locked",
+          "check",
+          "advisories"
+        ],
+        "started": "2026-12-02T01:20:44.555175+00:00",
+        "finished": "2026-12-02T01:20:45.596266+00:00",
+        "exit": 1,
+        "error": null,
+        "stdout": "workspace.stdout",
+        "stderr": "workspace.stderr"
+      },
+      "databases": [
+        {
+          "url": "https://github.com/RustSec/advisory-db",
+          "fetched": "2026-12-02T01:20:45.507654Z"
+        },
+        {
+          "path": "<db>/advisory-db-3157b0e258782691",
+          "commit": "8b46c1ad6c00f8bf237b4b12a64652364eb3b2e8"
+        }
+      ]
+    },
+    {
+      "name": "fuzz",
+      "manifest": "fuzz/Cargo.toml",
+      "lock": "fuzz/Cargo.lock",
+      "lock_sha256": "1b6372ad7b0aeeb30758c73e4a053b66e7ba3bb7d633f22643301cb7df16d9a3",
+      "lock_sha256_after": "1b6372ad7b0aeeb30758c73e4a053b66e7ba3bb7d633f22643301cb7df16d9a3",
+      "state": "unverified",
+      "reason": "failed to fetch crates: error: current package believes it's in a workspace when it's not:\ncurrent:   <repo>/fuzz/Cargo.toml\nworkspace: <home>/src/Benitoite/Cargo.toml\n\nthis may be fixable by adding `<initial-source-copy>/fuzz` to the `workspace.members` array of the manifest located at: <home>/src/Benitoite/Cargo.toml\nAlternatively, to keep it out of the workspace, add the package to the `workspace.exclude` array, or add an empty `[workspace]` table to the package's manifest.\n; `cargo metadata` exited with an error: error: current package believes it's in a workspace when it's not:\ncurrent:   <repo>/fuzz/Cargo.toml\nworkspace: <home>/src/Benitoite/Cargo.toml\n\nthis may be fixable by adding `<initial-source-copy>/fuzz` to the `workspace.members` array of the manifest located at: <home>/src/Benitoite/Cargo.toml\nAlternatively, to keep it out of the workspace, add the package to the `workspace.exclude` array, or add an empty `[workspace]` table to the package's manifest.\n; missing or ambiguous completion summary",
+      "count": 0,
+      "ids": [],
+      "advisories": [],
+      "raw": {
+        "command": [
+          "cargo",
+          "deny",
+          "--format",
+          "json",
+          "--log-level",
+          "debug",
+          "--manifest-path",
+          "fuzz/Cargo.toml",
+          "--config",
+          "<repo>/target/check-advisories/20261202T012044Z-f3eflsy7/deny.effective.toml",
+          "--locked",
+          "check",
+          "advisories"
+        ],
+        "started": "2026-12-02T01:20:45.606217+00:00",
+        "finished": "2026-12-02T01:20:46.457356+00:00",
+        "exit": 1,
+        "error": null,
+        "stdout": "fuzz.stdout",
+        "stderr": "fuzz.stderr"
+      },
+      "databases": [
+        {
+          "url": "https://github.com/RustSec/advisory-db",
+          "fetched": "2026-12-02T01:20:46.416429Z"
+        },
+        {
+          "path": "<db>/advisory-db-3157b0e258782691",
+          "commit": "8b46c1ad6c00f8bf237b4b12a64652364eb3b2e8"
+        }
+      ]
+    }
+  ],
+  "exit": 0,
+  "config_sha256": "be3a44ae7ba8be1804238592020094f8c49b5e9e9ed2fc0f625d6d72f5ab5d31",
+  "db_path_override": "<db>",
+  "effective_config": "<repo>/target/check-advisories/20261202T012044Z-f3eflsy7/deny.effective.toml",
+  "effective_config_sha256": "d5b98243f07c231a6dad8553baeff313ce71fde8e4aca7a6bfaf491af72fed9a",
+  "version": {
+    "command": [
+      "cargo",
+      "deny",
+      "--version"
+    ],
+    "started": "2026-12-02T01:20:44.528287+00:00",
+    "finished": "2026-12-02T01:20:44.555025+00:00",
+    "exit": 0,
+    "error": null,
+    "stdout": "version.stdout",
+    "stderr": "version.stderr"
+  },
+  "cargo_deny": "cargo-deny 0.20.2",
+  "finished": "2026-12-02T01:20:46.466412+00:00",
+  "path_redaction": {
+    "applied": true,
+    "placeholders": [
+      "<repo>",
+      "<home>",
+      "<tmp>"
+    ],
+    "config_sha256": "before path redaction"
+  }
+}

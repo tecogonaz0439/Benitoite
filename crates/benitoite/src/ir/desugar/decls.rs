@@ -1,9 +1,10 @@
-//! モジュールの定義を宣言の順にまとめる（設計書 01-12「モジュール」、02-06「コア IR」）。
+//! モジュールの定義を宣言の順にまとめる（設計書 01-12「Modules」、02-06「Core IR」）。
 use super::*;
 use crate::modules::{ModuleInfo, ModuleKind};
+use crate::typeck::TesterInfo;
 use crate::types::{TyHead, TyNames};
 
-/// 01-12「初回リリース版の拡張」のモジュール・型の別名・ドキュメントコメントの行。
+/// 01-12「First-release extensions」のモジュール・型の別名・ドキュメントコメントの行。
 /// 別名は型検査済みの型に現れず、コメントは実行の意味を持たない。
 pub(super) fn program(
     modules: &ModuleTable,
@@ -16,9 +17,16 @@ pub(super) fn program(
         impls: vec![],
         consts: vec![],
         ops: vec![],
-        adts: types.adts.clone(),
+        issuer_effects: vec![],
+        adts: erase_adts(&types.adts),
         traits: types.traits.clone(),
-        schemes: types.decl_types.clone(),
+        schemes: {
+            let mut schemes = crate::base::BindingMap::new();
+            for (binding, scheme) in types.decl_types.iter() {
+                schemes.insert(binding, erase_scheme(scheme.clone()));
+            }
+            schemes
+        },
         range_signatures: types.range_signatures.clone(),
         main: types.main.map(|m| m.binding),
         main_returns_result: types.main.is_some_and(|m| m.returns_result),
@@ -30,6 +38,9 @@ pub(super) fn program(
             .ok_or_else(|| error(format!("missing AST for {:?}", module.id)))?;
         for decl in &ast.decls {
             match &decl.item {
+                // 届く範囲だけを型検査したときの、検査していない標準の本体は作らない。
+                ast::Item::Fn(f) if types.skipped_bodies.contains(&f.id) => {}
+                ast::Item::Impl(i) if types.skipped_bodies.contains(&i.id) => {}
                 ast::Item::Fn(f) if f.body.is_some() => {
                     out.defs.push(definition(
                         module,
@@ -80,7 +91,34 @@ pub(super) fn program(
             }
         }
     }
+    // 参照の表の全件を判定の関数ごとに走査しないよう、参照された判定の関数を一度だけ集める。
+    let referenced_testers: std::collections::BTreeSet<BindingId> = resolved
+        .refs
+        .iter()
+        .filter_map(|(_, binding)| types.testers.get(*binding).map(|_| *binding))
+        .collect();
+    for (tester, info) in types.testers.iter() {
+        // 判定の関数は、名前が参照されたときだけ IR の定義にする。宣言だけの
+        // data に定義を増やすと、脱糖の出力を使う利用者に見えない関数が増える。
+        if !referenced_testers.contains(&tester) {
+            continue;
+        }
+        if let Some(scheme) = types.decl_types.get(tester).cloned() {
+            out.schemes.insert(tester, erase_scheme(scheme));
+        }
+        out.defs.push(tester_definition(
+            modules,
+            resolved,
+            types,
+            tester,
+            info,
+            &mut out.body_count,
+        )?);
+    }
     for (_, effect) in types.effects.iter() {
+        if !effect.issuers.is_empty() {
+            out.issuer_effects.push(effect.name.clone());
+        }
         for id in &effect.ops {
             let b = resolved
                 .bindings
@@ -171,7 +209,7 @@ fn dictionaries(state: &mut State<'_>) -> Result<(), InternalError> {
     Ok(())
 }
 
-/// 01-12「トップレベルの関数」。宣言の型から値の引数と辞書の引数を作る。
+/// 01-12「Top-level functions」。宣言の型から値の引数と辞書の引数を作る。
 fn definition(
     module: &ModuleInfo,
     f: &ast::FnDecl,
@@ -186,12 +224,20 @@ fn definition(
         .get(f.id)
         .copied()
         .ok_or_else(|| error(format!("missing decls for {:?}", f.id)))?;
-    let scheme = types
-        .decl_types
-        .get(binding)
-        .cloned()
-        .ok_or_else(|| error(format!("missing decl_types for {binding:?}")))?;
+    let scheme = erase_scheme(
+        types
+            .decl_types
+            .get(binding)
+            .cloned()
+            .ok_or_else(|| error(format!("missing decl_types for {binding:?}")))?,
+    );
     let mut state = State::new(resolved, types, bodies, scheme.clone());
+    state.range_kinds = types
+        .range_signatures
+        .get(binding)
+        .map(|signature| signature.kinds.clone())
+        .unwrap_or_default();
+    state.range_owner = Some(f.id);
     state.return_ty = Some(scheme.ret.clone());
     state.impl_constraints = implementation.map_or(0, |(_, count)| count);
     dictionaries(&mut state)?;
@@ -251,7 +297,151 @@ fn definition(
     })
 }
 
-/// 01-12「レコード」のフィールドを取り出す関数の行。
+/// スキームの引数・結果・失敗の型から篩を消す。脱糖が IR に書く型は
+/// 静的な篩を持たない。
+pub(super) fn erase_scheme(mut scheme: Scheme) -> Scheme {
+    scheme.params = scheme.params.iter().map(Ty::erase_refinements).collect();
+    scheme.ret = scheme.ret.erase_refinements();
+    scheme.effects = crate::types::EffectSet {
+        failures: scheme
+            .effects
+            .failures
+            .iter()
+            .map(Ty::erase_refinements)
+            .collect(),
+        names: scheme.effects.names.clone(),
+        vars: scheme.effects.vars.clone(),
+    };
+    scheme
+}
+
+/// ADT の表の欄の型からも篩を消す。表は式や定義と同じ型を指すため、
+/// 片方だけ消すと独立した検査器の比較が食い違う。
+fn erase_adts(adts: &crate::types::AdtTable) -> crate::types::AdtTable {
+    let mut out = crate::types::AdtTable::default();
+    for (binding, adt) in adts.adts.iter() {
+        let mut adt = adt.clone();
+        for ctor in &mut adt.ctors {
+            ctor.fields = ctor.fields.iter().map(Ty::erase_refinements).collect();
+        }
+        out.adts.insert(binding, adt);
+    }
+    out
+}
+
+/// 構成子ごとの生成判定関数の行。ソースを持たないので、引数の構成子を
+/// 全ての構成子の腕で照合する本体をここで作る。
+fn tester_definition(
+    modules: &ModuleTable,
+    resolved: &ResolveOutput,
+    types: &TypeckOutput,
+    tester: BindingId,
+    info: &TesterInfo,
+    bodies: &mut u32,
+) -> Result<CoreDef, InternalError> {
+    let scheme = erase_scheme(
+        types
+            .decl_types
+            .get(tester)
+            .cloned()
+            .ok_or_else(|| error(format!("missing tester scheme for {tester:?}")))?,
+    );
+    let adt = types
+        .adts
+        .get(info.data)
+        .ok_or_else(|| error("missing tester ADT"))?
+        .clone();
+    let module = resolved
+        .bindings
+        .get(tester)
+        .and_then(|binding| modules.get(binding.module))
+        .ok_or_else(|| error("missing tester module"))?;
+    let tester_name = resolved
+        .bindings
+        .get(tester)
+        .map(|binding| binding.name.clone())
+        .ok_or_else(|| error("missing tester binding"))?;
+    let public = resolved
+        .bindings
+        .get(tester)
+        .is_some_and(|binding| binding.public);
+    let span = resolved
+        .bindings
+        .get(tester)
+        .and_then(|binding| binding.span)
+        .or_else(|| {
+            resolved
+                .bindings
+                .get(info.constructor)
+                .and_then(|binding| binding.span)
+        })
+        .or_else(|| {
+            resolved
+                .bindings
+                .get(info.data)
+                .and_then(|binding| binding.span)
+        })
+        .ok_or_else(|| error("missing tester span"))?;
+    let mut state = State::new(resolved, types, bodies, scheme.clone());
+    let argument = state.var(
+        scheme.param_names.first().cloned(),
+        scheme
+            .params
+            .first()
+            .cloned()
+            .ok_or_else(|| error("tester has no parameter"))?,
+    )?;
+    let mut rows = Vec::new();
+    let mut arms = Vec::new();
+    for (index, ctor) in adt.ctors.iter().enumerate() {
+        let pattern = CorePat::Ctor {
+            adt: info.data,
+            tag: ctor.tag,
+            args: vec![CorePat::Wild; ctor.fields.len()],
+        };
+        rows.push(MatchRow {
+            pattern,
+            arm: number(index)?,
+        });
+        arms.push(MatchArm {
+            vars: Vec::new(),
+            guard: None,
+            body: returned(value(
+                ValKind::Const(Const::Bool(ctor.binding == info.constructor)),
+                scheme.ret.clone(),
+                span,
+            )),
+        });
+    }
+    let body = Comp {
+        kind: CompKind::Match {
+            scrutinee: variable(&argument, span),
+            rows,
+            arms,
+        },
+        ty: scheme.ret.clone(),
+        eff: EffectSet::empty(),
+        origin: span,
+    };
+    Ok(Def {
+        param_names: scheme.param_names.clone(),
+        binding: tester,
+        name: format!("{}.{}", adt.name, tester_name),
+        origin: origin(module, public),
+        kind: DefKind::Fn,
+        type_params: scheme.type_params.iter().map(|p| p.name.clone()).collect(),
+        effect_params: scheme.effect_params,
+        dict_params: vec![],
+        params: vec![argument],
+        ret: scheme.ret,
+        eff: scheme.effects,
+        body,
+        span,
+        var_count: state.vars,
+    })
+}
+
+/// 01-12「Records」のフィールドを取り出す関数の行。
 fn getters(
     module: &ModuleInfo,
     record: &ast::RecordDecl,
@@ -270,11 +460,13 @@ fn getters(
             .get(field.id)
             .copied()
             .ok_or_else(|| error(format!("missing field decls for {:?}", field.id)))?;
-        let scheme = types
-            .decl_types
-            .get(binding)
-            .cloned()
-            .ok_or_else(|| error(format!("missing field scheme for {binding:?}")))?;
+        let scheme = erase_scheme(
+            types
+                .decl_types
+                .get(binding)
+                .cloned()
+                .ok_or_else(|| error(format!("missing field scheme for {binding:?}")))?,
+        );
         let mut state = State::new(resolved, types, &mut out.body_count, scheme.clone());
         let r = state.var(
             None,
@@ -343,7 +535,7 @@ fn getters(
     Ok(())
 }
 
-/// 01-12「トップレベルの定数」。計算と型検査済みの値を両方残す（設計書 02-06「コア IR」）。
+/// 01-12「Top-level constants」。計算と型検査済みの値を両方残す（設計書 02-06「Core IR」）。
 fn const_def(
     c: &ast::ConstDecl,
     resolved: &ResolveOutput,
@@ -355,11 +547,13 @@ fn const_def(
         .get(c.id)
         .copied()
         .ok_or_else(|| error(format!("missing constant decls for {:?}", c.id)))?;
-    let scheme = types
-        .decl_types
-        .get(binding)
-        .cloned()
-        .ok_or_else(|| error(format!("missing constant scheme for {binding:?}")))?;
+    let scheme = erase_scheme(
+        types
+            .decl_types
+            .get(binding)
+            .cloned()
+            .ok_or_else(|| error(format!("missing constant scheme for {binding:?}")))?,
+    );
     let mut state = State::new(resolved, types, bodies, scheme.clone());
     let body = state.expr(&c.value, Position::Other)?;
     Ok(ConstDef {
@@ -377,7 +571,7 @@ fn const_def(
     })
 }
 
-/// 01-12「型クラス」の実装の定義（D-Impl）。メソッドは型クラスの宣言の順にする。
+/// 01-12「Type classes」の実装の定義（D-Impl）。メソッドは型クラスの宣言の順にする。
 fn implementation(
     module: &ModuleInfo,
     decl: &ast::ImplDecl,
@@ -396,9 +590,12 @@ fn implementation(
         effects: &types.effects,
         type_params: &type_params,
         effect_params: &[],
+        range_params: &[],
+        clause_ranges: &[],
     };
     let target = match &info.target {
-        TypeArg::Ty(t) => t.show(&names),
+        // IR の実装の対象にも篩を残さない。
+        TypeArg::Ty(t) => t.erase_refinements().show(&names),
         TypeArg::Head(TyHead::Param(i)) => type_params
             .get(usize::try_from(*i).map_err(|_| error("type parameter overflow"))?)
             .cloned()

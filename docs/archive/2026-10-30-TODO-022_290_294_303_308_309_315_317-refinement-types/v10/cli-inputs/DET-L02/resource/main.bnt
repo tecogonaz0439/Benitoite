@@ -1,0 +1,12 @@
+import Benitoite.Unofficial.IO.File
+
+function readSucceeded(reader: File.Reader) -> Boolean uses File.Read
+  return Result.isOk(File.readLine(reader: reader))
+end function
+
+function sample(reader: File.Reader, n: Integer{v | readSucceeded(reader: reader)}) -> Unit
+  ()
+end function
+function main() -> Unit
+  ()
+end function

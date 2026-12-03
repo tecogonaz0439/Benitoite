@@ -1,0 +1,9 @@
+基準: f0beba10c。開始版の検査・推論本体を名前空間だけ変更し、同じ入力へ適用する
+監査入力 bytes=147307 SHA-256=0a98a1b105432daaadfa4c37e5005f8d95f509f73907275d5e70f46462fa0e50
+<控え>/s18-before-input.lean:854:76: warning: Variable name `h` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _h
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+開始版の拒否と修正後の受理の型検査: 0

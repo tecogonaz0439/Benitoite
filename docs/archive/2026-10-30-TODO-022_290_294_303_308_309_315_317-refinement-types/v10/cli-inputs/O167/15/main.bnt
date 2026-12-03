@@ -1,0 +1,6 @@
+function pick(cond: Boolean, a: Integer{v | 0 < v}, b: Integer{v | 0 < v}) -> Integer{v | 0 < v}
+  return if cond then a else b end if
+end function
+function main() -> Unit
+  ()
+end function

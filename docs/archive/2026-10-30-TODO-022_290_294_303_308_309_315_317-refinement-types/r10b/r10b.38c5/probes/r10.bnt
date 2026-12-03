@@ -1,0 +1,17 @@
+type Pos = Integer{v | 0 < v}
+function need(n: Pos) -> Unit
+  ()
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+function dupR[T](x: T) -> function(r: Reference[T]) -> T
+  return lambda(r) x
+end function
+function f() -> Unit uses State
+  bind h: function(r: Reference[Integer]) -> Pos <- dupR(x: 3)
+  ()
+end function
+function main() -> Unit
+  ()
+end function

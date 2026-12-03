@@ -1,0 +1,1953 @@
+[
+  {
+    "name": "annotation-negative",
+    "positive": {
+      "ok": true
+    },
+    "negative": {
+      "ok": false,
+      "error": {
+        "reason": "type or certificate check failed",
+        "path": [
+          0,
+          1,
+          1
+        ]
+      }
+    }
+  },
+  {
+    "name": "discard-negative",
+    "positive": {
+      "ok": true
+    },
+    "negative": {
+      "ok": false,
+      "error": {
+        "reason": "type or certificate check failed",
+        "path": [
+          0,
+          1,
+          1
+        ]
+      }
+    }
+  },
+  {
+    "name": "list-negative",
+    "positive": {
+      "ok": true
+    },
+    "negative": {
+      "ok": false,
+      "error": {
+        "reason": "type or certificate check failed",
+        "path": [
+          0,
+          2,
+          1
+        ]
+      }
+    }
+  },
+  {
+    "name": "pattern-negative",
+    "positive": {
+      "ok": true
+    },
+    "negative": {
+      "ok": false,
+      "error": {
+        "reason": "type or certificate check failed",
+        "path": [
+          0,
+          1,
+          1
+        ]
+      }
+    }
+  },
+  {
+    "name": "record-negative",
+    "positive": {
+      "result": {
+        "ok": true
+      },
+      "round": 1,
+      "stage": "rechecked",
+      "reason": null,
+      "field": [
+        {
+          "round": 1,
+          "query": {
+            "sorts": [
+              "integer",
+              "integer"
+            ],
+            "productionLimit": 100000,
+            "priority": 0,
+            "premises": [
+              {
+                "le": {
+                  "right": {
+                    "var": {
+                      "index": 0
+                    }
+                  },
+                  "left": {
+                    "integer": {
+                      "value": -9223372036854775808
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "integer": {
+                      "value": 9223372036854775807
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 0
+                    }
+                  }
+                }
+              },
+              {
+                "eq": {
+                  "right": {
+                    "integer": {
+                      "value": 1
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 0
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "var": {
+                      "index": 1
+                    }
+                  },
+                  "left": {
+                    "integer": {
+                      "value": -9223372036854775808
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "integer": {
+                      "value": 9223372036854775807
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 1
+                    }
+                  }
+                }
+              },
+              {
+                "eq": {
+                  "right": {
+                    "integer": {
+                      "value": 0
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 1
+                    }
+                  }
+                }
+              }
+            ],
+            "path": [
+              0,
+              0,
+              1,
+              1,
+              0
+            ],
+            "index": 0,
+            "goal": {
+              "and": {
+                "right": "truth",
+                "left": {
+                  "eq": {
+                    "right": {
+                      "integer": {
+                        "value": 1
+                      }
+                    },
+                    "left": {
+                      "field": {
+                        "ref": {
+                          "result": "integer",
+                          "position": 0,
+                          "owner": "data:43",
+                          "constructor": "con:43:0"
+                        },
+                        "receiver": {
+                          "dataValue": {
+                            "fields": [
+                              {
+                                "var": {
+                                  "index": 0
+                                }
+                              }
+                            ],
+                            "constructor": "con:43:0"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "dependsOn": [],
+            "comparisonLimit": 1000000,
+            "candidate": {
+              "operatorRelations": true,
+              "closeValues": true,
+              "bindingMode": "related"
+            }
+          },
+          "answer": "proved",
+          "reason": null,
+          "usedOperations": 3346,
+          "adoption": "used"
+        },
+        {
+          "round": 1,
+          "query": {
+            "sorts": [
+              "integer",
+              "integer"
+            ],
+            "productionLimit": 100000,
+            "priority": 1,
+            "premises": [
+              {
+                "le": {
+                  "right": {
+                    "var": {
+                      "index": 0
+                    }
+                  },
+                  "left": {
+                    "integer": {
+                      "value": -9223372036854775808
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "integer": {
+                      "value": 9223372036854775807
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 0
+                    }
+                  }
+                }
+              },
+              {
+                "eq": {
+                  "right": {
+                    "integer": {
+                      "value": 1
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 0
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "var": {
+                      "index": 1
+                    }
+                  },
+                  "left": {
+                    "integer": {
+                      "value": -9223372036854775808
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "integer": {
+                      "value": 9223372036854775807
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 1
+                    }
+                  }
+                }
+              },
+              {
+                "eq": {
+                  "right": {
+                    "integer": {
+                      "value": 0
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 1
+                    }
+                  }
+                }
+              }
+            ],
+            "path": [
+              0,
+              0,
+              1,
+              1,
+              0
+            ],
+            "index": 0,
+            "goal": {
+              "and": {
+                "right": "truth",
+                "left": {
+                  "eq": {
+                    "right": {
+                      "integer": {
+                        "value": 1
+                      }
+                    },
+                    "left": {
+                      "field": {
+                        "ref": {
+                          "result": "integer",
+                          "position": 0,
+                          "owner": "data:43",
+                          "constructor": "con:43:0"
+                        },
+                        "receiver": {
+                          "dataValue": {
+                            "fields": [
+                              {
+                                "var": {
+                                  "index": 0
+                                }
+                              }
+                            ],
+                            "constructor": "con:43:0"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "dependsOn": [],
+            "comparisonLimit": 1000000,
+            "candidate": {
+              "operatorRelations": true,
+              "closeValues": false,
+              "bindingMode": "related"
+            }
+          },
+          "answer": "proved",
+          "reason": null,
+          "usedOperations": 3346,
+          "adoption": "unused"
+        },
+        {
+          "round": 1,
+          "query": {
+            "sorts": [
+              "integer",
+              "integer"
+            ],
+            "productionLimit": 100000,
+            "priority": 2,
+            "premises": [
+              {
+                "le": {
+                  "right": {
+                    "var": {
+                      "index": 0
+                    }
+                  },
+                  "left": {
+                    "integer": {
+                      "value": -9223372036854775808
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "integer": {
+                      "value": 9223372036854775807
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 0
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "var": {
+                      "index": 1
+                    }
+                  },
+                  "left": {
+                    "integer": {
+                      "value": -9223372036854775808
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "integer": {
+                      "value": 9223372036854775807
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 1
+                    }
+                  }
+                }
+              },
+              {
+                "eq": {
+                  "right": {
+                    "integer": {
+                      "value": 0
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 1
+                    }
+                  }
+                }
+              }
+            ],
+            "path": [
+              0,
+              0,
+              1,
+              1,
+              0
+            ],
+            "index": 0,
+            "goal": {
+              "and": {
+                "right": "truth",
+                "left": {
+                  "eq": {
+                    "right": {
+                      "integer": {
+                        "value": 1
+                      }
+                    },
+                    "left": {
+                      "field": {
+                        "ref": {
+                          "result": "integer",
+                          "position": 0,
+                          "owner": "data:43",
+                          "constructor": "con:43:0"
+                        },
+                        "receiver": {
+                          "dataValue": {
+                            "fields": [
+                              {
+                                "var": {
+                                  "index": 0
+                                }
+                              }
+                            ],
+                            "constructor": "con:43:0"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "dependsOn": [],
+            "comparisonLimit": 1000000,
+            "candidate": {
+              "operatorRelations": true,
+              "closeValues": true,
+              "bindingMode": "ordinary"
+            }
+          },
+          "answer": "unproved",
+          "reason": "counterexample",
+          "usedOperations": 1574,
+          "adoption": "unproved"
+        },
+        {
+          "round": 1,
+          "query": {
+            "sorts": [
+              "integer",
+              "integer"
+            ],
+            "productionLimit": 100000,
+            "priority": 3,
+            "premises": [
+              {
+                "le": {
+                  "right": {
+                    "var": {
+                      "index": 0
+                    }
+                  },
+                  "left": {
+                    "integer": {
+                      "value": -9223372036854775808
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "integer": {
+                      "value": 9223372036854775807
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 0
+                    }
+                  }
+                }
+              },
+              {
+                "eq": {
+                  "right": {
+                    "integer": {
+                      "value": 1
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 0
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "var": {
+                      "index": 1
+                    }
+                  },
+                  "left": {
+                    "integer": {
+                      "value": -9223372036854775808
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "integer": {
+                      "value": 9223372036854775807
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 1
+                    }
+                  }
+                }
+              },
+              {
+                "eq": {
+                  "right": {
+                    "integer": {
+                      "value": 0
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 1
+                    }
+                  }
+                }
+              }
+            ],
+            "path": [
+              0,
+              0,
+              1,
+              1,
+              0
+            ],
+            "index": 0,
+            "goal": {
+              "and": {
+                "right": "truth",
+                "left": {
+                  "eq": {
+                    "right": {
+                      "integer": {
+                        "value": 1
+                      }
+                    },
+                    "left": {
+                      "field": {
+                        "ref": {
+                          "result": "integer",
+                          "position": 0,
+                          "owner": "data:43",
+                          "constructor": "con:43:0"
+                        },
+                        "receiver": {
+                          "dataValue": {
+                            "fields": [
+                              {
+                                "var": {
+                                  "index": 0
+                                }
+                              }
+                            ],
+                            "constructor": "con:43:0"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "dependsOn": [],
+            "comparisonLimit": 1000000,
+            "candidate": {
+              "operatorRelations": false,
+              "closeValues": true,
+              "bindingMode": "related"
+            }
+          },
+          "answer": "proved",
+          "reason": null,
+          "usedOperations": 3346,
+          "adoption": "unused"
+        },
+        {
+          "round": 1,
+          "query": {
+            "sorts": [
+              "integer",
+              "integer"
+            ],
+            "productionLimit": 100000,
+            "priority": 4,
+            "premises": [
+              {
+                "le": {
+                  "right": {
+                    "var": {
+                      "index": 0
+                    }
+                  },
+                  "left": {
+                    "integer": {
+                      "value": -9223372036854775808
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "integer": {
+                      "value": 9223372036854775807
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 0
+                    }
+                  }
+                }
+              },
+              {
+                "eq": {
+                  "right": {
+                    "integer": {
+                      "value": 1
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 0
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "var": {
+                      "index": 1
+                    }
+                  },
+                  "left": {
+                    "integer": {
+                      "value": -9223372036854775808
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "integer": {
+                      "value": 9223372036854775807
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 1
+                    }
+                  }
+                }
+              },
+              {
+                "eq": {
+                  "right": {
+                    "integer": {
+                      "value": 0
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 1
+                    }
+                  }
+                }
+              }
+            ],
+            "path": [
+              0,
+              0,
+              1,
+              1,
+              0
+            ],
+            "index": 0,
+            "goal": {
+              "and": {
+                "right": "truth",
+                "left": {
+                  "eq": {
+                    "right": {
+                      "integer": {
+                        "value": 1
+                      }
+                    },
+                    "left": {
+                      "field": {
+                        "ref": {
+                          "result": "integer",
+                          "position": 0,
+                          "owner": "data:43",
+                          "constructor": "con:43:0"
+                        },
+                        "receiver": {
+                          "dataValue": {
+                            "fields": [
+                              {
+                                "var": {
+                                  "index": 0
+                                }
+                              }
+                            ],
+                            "constructor": "con:43:0"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "dependsOn": [],
+            "comparisonLimit": 1000000,
+            "candidate": {
+              "operatorRelations": false,
+              "closeValues": false,
+              "bindingMode": "related"
+            }
+          },
+          "answer": "proved",
+          "reason": null,
+          "usedOperations": 3346,
+          "adoption": "unused"
+        },
+        {
+          "round": 1,
+          "query": {
+            "sorts": [
+              "integer",
+              "integer"
+            ],
+            "productionLimit": 100000,
+            "priority": 5,
+            "premises": [
+              {
+                "le": {
+                  "right": {
+                    "var": {
+                      "index": 0
+                    }
+                  },
+                  "left": {
+                    "integer": {
+                      "value": -9223372036854775808
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "integer": {
+                      "value": 9223372036854775807
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 0
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "var": {
+                      "index": 1
+                    }
+                  },
+                  "left": {
+                    "integer": {
+                      "value": -9223372036854775808
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "integer": {
+                      "value": 9223372036854775807
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 1
+                    }
+                  }
+                }
+              },
+              {
+                "eq": {
+                  "right": {
+                    "integer": {
+                      "value": 0
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 1
+                    }
+                  }
+                }
+              }
+            ],
+            "path": [
+              0,
+              0,
+              1,
+              1,
+              0
+            ],
+            "index": 0,
+            "goal": {
+              "and": {
+                "right": "truth",
+                "left": {
+                  "eq": {
+                    "right": {
+                      "integer": {
+                        "value": 1
+                      }
+                    },
+                    "left": {
+                      "field": {
+                        "ref": {
+                          "result": "integer",
+                          "position": 0,
+                          "owner": "data:43",
+                          "constructor": "con:43:0"
+                        },
+                        "receiver": {
+                          "dataValue": {
+                            "fields": [
+                              {
+                                "var": {
+                                  "index": 0
+                                }
+                              }
+                            ],
+                            "constructor": "con:43:0"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "dependsOn": [],
+            "comparisonLimit": 1000000,
+            "candidate": {
+              "operatorRelations": false,
+              "closeValues": true,
+              "bindingMode": "ordinary"
+            }
+          },
+          "answer": "unproved",
+          "reason": "counterexample",
+          "usedOperations": 1574,
+          "adoption": "unproved"
+        }
+      ]
+    },
+    "negative": {
+      "result": {
+        "ok": false,
+        "error": {
+          "reason": "type or certificate check failed",
+          "path": [
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "round": 1,
+      "stage": "failed",
+      "reason": "no progress: no new or changed pending query",
+      "field": [
+        {
+          "round": 1,
+          "query": {
+            "sorts": [
+              "integer",
+              "integer"
+            ],
+            "productionLimit": 100000,
+            "priority": 0,
+            "premises": [
+              {
+                "le": {
+                  "right": {
+                    "var": {
+                      "index": 0
+                    }
+                  },
+                  "left": {
+                    "integer": {
+                      "value": -9223372036854775808
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "integer": {
+                      "value": 9223372036854775807
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 0
+                    }
+                  }
+                }
+              },
+              {
+                "eq": {
+                  "right": {
+                    "integer": {
+                      "value": 0
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 0
+                    }
+                  }
+                }
+              },
+              {
+                "eq": {
+                  "right": {
+                    "var": {
+                      "index": 1
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 0
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "var": {
+                      "index": 1
+                    }
+                  },
+                  "left": {
+                    "integer": {
+                      "value": -9223372036854775808
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "integer": {
+                      "value": 9223372036854775807
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 1
+                    }
+                  }
+                }
+              },
+              {
+                "eq": {
+                  "right": {
+                    "integer": {
+                      "value": 0
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 1
+                    }
+                  }
+                }
+              }
+            ],
+            "path": [
+              0,
+              0,
+              1,
+              1,
+              0
+            ],
+            "index": 0,
+            "goal": {
+              "and": {
+                "right": "truth",
+                "left": {
+                  "eq": {
+                    "right": {
+                      "integer": {
+                        "value": 1
+                      }
+                    },
+                    "left": {
+                      "field": {
+                        "ref": {
+                          "result": "integer",
+                          "position": 0,
+                          "owner": "data:43",
+                          "constructor": "con:43:0"
+                        },
+                        "receiver": {
+                          "dataValue": {
+                            "fields": [
+                              {
+                                "var": {
+                                  "index": 0
+                                }
+                              }
+                            ],
+                            "constructor": "con:43:0"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "dependsOn": [],
+            "comparisonLimit": 1000000,
+            "candidate": {
+              "operatorRelations": true,
+              "closeValues": true,
+              "bindingMode": "related"
+            }
+          },
+          "answer": "unproved",
+          "reason": "counterexample",
+          "usedOperations": 2691,
+          "adoption": "unproved"
+        },
+        {
+          "round": 1,
+          "query": {
+            "sorts": [
+              "integer",
+              "integer"
+            ],
+            "productionLimit": 100000,
+            "priority": 1,
+            "premises": [
+              {
+                "le": {
+                  "right": {
+                    "var": {
+                      "index": 0
+                    }
+                  },
+                  "left": {
+                    "integer": {
+                      "value": -9223372036854775808
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "integer": {
+                      "value": 9223372036854775807
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 0
+                    }
+                  }
+                }
+              },
+              {
+                "eq": {
+                  "right": {
+                    "integer": {
+                      "value": 0
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 0
+                    }
+                  }
+                }
+              },
+              {
+                "eq": {
+                  "right": {
+                    "var": {
+                      "index": 1
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 0
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "var": {
+                      "index": 1
+                    }
+                  },
+                  "left": {
+                    "integer": {
+                      "value": -9223372036854775808
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "integer": {
+                      "value": 9223372036854775807
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 1
+                    }
+                  }
+                }
+              },
+              {
+                "eq": {
+                  "right": {
+                    "integer": {
+                      "value": 0
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 1
+                    }
+                  }
+                }
+              }
+            ],
+            "path": [
+              0,
+              0,
+              1,
+              1,
+              0
+            ],
+            "index": 0,
+            "goal": {
+              "and": {
+                "right": "truth",
+                "left": {
+                  "eq": {
+                    "right": {
+                      "integer": {
+                        "value": 1
+                      }
+                    },
+                    "left": {
+                      "field": {
+                        "ref": {
+                          "result": "integer",
+                          "position": 0,
+                          "owner": "data:43",
+                          "constructor": "con:43:0"
+                        },
+                        "receiver": {
+                          "dataValue": {
+                            "fields": [
+                              {
+                                "var": {
+                                  "index": 0
+                                }
+                              }
+                            ],
+                            "constructor": "con:43:0"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "dependsOn": [],
+            "comparisonLimit": 1000000,
+            "candidate": {
+              "operatorRelations": true,
+              "closeValues": false,
+              "bindingMode": "related"
+            }
+          },
+          "answer": "unproved",
+          "reason": "counterexample",
+          "usedOperations": 2691,
+          "adoption": "unproved"
+        },
+        {
+          "round": 1,
+          "query": {
+            "sorts": [
+              "integer",
+              "integer"
+            ],
+            "productionLimit": 100000,
+            "priority": 2,
+            "premises": [
+              {
+                "le": {
+                  "right": {
+                    "var": {
+                      "index": 0
+                    }
+                  },
+                  "left": {
+                    "integer": {
+                      "value": -9223372036854775808
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "integer": {
+                      "value": 9223372036854775807
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 0
+                    }
+                  }
+                }
+              },
+              {
+                "eq": {
+                  "right": {
+                    "integer": {
+                      "value": 0
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 0
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "var": {
+                      "index": 1
+                    }
+                  },
+                  "left": {
+                    "integer": {
+                      "value": -9223372036854775808
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "integer": {
+                      "value": 9223372036854775807
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 1
+                    }
+                  }
+                }
+              },
+              {
+                "eq": {
+                  "right": {
+                    "integer": {
+                      "value": 0
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 1
+                    }
+                  }
+                }
+              }
+            ],
+            "path": [
+              0,
+              0,
+              1,
+              1,
+              0
+            ],
+            "index": 0,
+            "goal": {
+              "and": {
+                "right": "truth",
+                "left": {
+                  "eq": {
+                    "right": {
+                      "integer": {
+                        "value": 1
+                      }
+                    },
+                    "left": {
+                      "field": {
+                        "ref": {
+                          "result": "integer",
+                          "position": 0,
+                          "owner": "data:43",
+                          "constructor": "con:43:0"
+                        },
+                        "receiver": {
+                          "dataValue": {
+                            "fields": [
+                              {
+                                "var": {
+                                  "index": 0
+                                }
+                              }
+                            ],
+                            "constructor": "con:43:0"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "dependsOn": [],
+            "comparisonLimit": 1000000,
+            "candidate": {
+              "operatorRelations": true,
+              "closeValues": true,
+              "bindingMode": "ordinary"
+            }
+          },
+          "answer": "unproved",
+          "reason": "counterexample",
+          "usedOperations": 2031,
+          "adoption": "unproved"
+        },
+        {
+          "round": 1,
+          "query": {
+            "sorts": [
+              "integer",
+              "integer"
+            ],
+            "productionLimit": 100000,
+            "priority": 3,
+            "premises": [
+              {
+                "le": {
+                  "right": {
+                    "var": {
+                      "index": 0
+                    }
+                  },
+                  "left": {
+                    "integer": {
+                      "value": -9223372036854775808
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "integer": {
+                      "value": 9223372036854775807
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 0
+                    }
+                  }
+                }
+              },
+              {
+                "eq": {
+                  "right": {
+                    "integer": {
+                      "value": 0
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 0
+                    }
+                  }
+                }
+              },
+              {
+                "eq": {
+                  "right": {
+                    "var": {
+                      "index": 1
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 0
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "var": {
+                      "index": 1
+                    }
+                  },
+                  "left": {
+                    "integer": {
+                      "value": -9223372036854775808
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "integer": {
+                      "value": 9223372036854775807
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 1
+                    }
+                  }
+                }
+              },
+              {
+                "eq": {
+                  "right": {
+                    "integer": {
+                      "value": 0
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 1
+                    }
+                  }
+                }
+              }
+            ],
+            "path": [
+              0,
+              0,
+              1,
+              1,
+              0
+            ],
+            "index": 0,
+            "goal": {
+              "and": {
+                "right": "truth",
+                "left": {
+                  "eq": {
+                    "right": {
+                      "integer": {
+                        "value": 1
+                      }
+                    },
+                    "left": {
+                      "field": {
+                        "ref": {
+                          "result": "integer",
+                          "position": 0,
+                          "owner": "data:43",
+                          "constructor": "con:43:0"
+                        },
+                        "receiver": {
+                          "dataValue": {
+                            "fields": [
+                              {
+                                "var": {
+                                  "index": 0
+                                }
+                              }
+                            ],
+                            "constructor": "con:43:0"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "dependsOn": [],
+            "comparisonLimit": 1000000,
+            "candidate": {
+              "operatorRelations": false,
+              "closeValues": true,
+              "bindingMode": "related"
+            }
+          },
+          "answer": "unproved",
+          "reason": "counterexample",
+          "usedOperations": 2691,
+          "adoption": "unproved"
+        },
+        {
+          "round": 1,
+          "query": {
+            "sorts": [
+              "integer",
+              "integer"
+            ],
+            "productionLimit": 100000,
+            "priority": 4,
+            "premises": [
+              {
+                "le": {
+                  "right": {
+                    "var": {
+                      "index": 0
+                    }
+                  },
+                  "left": {
+                    "integer": {
+                      "value": -9223372036854775808
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "integer": {
+                      "value": 9223372036854775807
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 0
+                    }
+                  }
+                }
+              },
+              {
+                "eq": {
+                  "right": {
+                    "integer": {
+                      "value": 0
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 0
+                    }
+                  }
+                }
+              },
+              {
+                "eq": {
+                  "right": {
+                    "var": {
+                      "index": 1
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 0
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "var": {
+                      "index": 1
+                    }
+                  },
+                  "left": {
+                    "integer": {
+                      "value": -9223372036854775808
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "integer": {
+                      "value": 9223372036854775807
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 1
+                    }
+                  }
+                }
+              },
+              {
+                "eq": {
+                  "right": {
+                    "integer": {
+                      "value": 0
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 1
+                    }
+                  }
+                }
+              }
+            ],
+            "path": [
+              0,
+              0,
+              1,
+              1,
+              0
+            ],
+            "index": 0,
+            "goal": {
+              "and": {
+                "right": "truth",
+                "left": {
+                  "eq": {
+                    "right": {
+                      "integer": {
+                        "value": 1
+                      }
+                    },
+                    "left": {
+                      "field": {
+                        "ref": {
+                          "result": "integer",
+                          "position": 0,
+                          "owner": "data:43",
+                          "constructor": "con:43:0"
+                        },
+                        "receiver": {
+                          "dataValue": {
+                            "fields": [
+                              {
+                                "var": {
+                                  "index": 0
+                                }
+                              }
+                            ],
+                            "constructor": "con:43:0"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "dependsOn": [],
+            "comparisonLimit": 1000000,
+            "candidate": {
+              "operatorRelations": false,
+              "closeValues": false,
+              "bindingMode": "related"
+            }
+          },
+          "answer": "unproved",
+          "reason": "counterexample",
+          "usedOperations": 2691,
+          "adoption": "unproved"
+        },
+        {
+          "round": 1,
+          "query": {
+            "sorts": [
+              "integer",
+              "integer"
+            ],
+            "productionLimit": 100000,
+            "priority": 5,
+            "premises": [
+              {
+                "le": {
+                  "right": {
+                    "var": {
+                      "index": 0
+                    }
+                  },
+                  "left": {
+                    "integer": {
+                      "value": -9223372036854775808
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "integer": {
+                      "value": 9223372036854775807
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 0
+                    }
+                  }
+                }
+              },
+              {
+                "eq": {
+                  "right": {
+                    "integer": {
+                      "value": 0
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 0
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "var": {
+                      "index": 1
+                    }
+                  },
+                  "left": {
+                    "integer": {
+                      "value": -9223372036854775808
+                    }
+                  }
+                }
+              },
+              {
+                "le": {
+                  "right": {
+                    "integer": {
+                      "value": 9223372036854775807
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 1
+                    }
+                  }
+                }
+              },
+              {
+                "eq": {
+                  "right": {
+                    "integer": {
+                      "value": 0
+                    }
+                  },
+                  "left": {
+                    "var": {
+                      "index": 1
+                    }
+                  }
+                }
+              }
+            ],
+            "path": [
+              0,
+              0,
+              1,
+              1,
+              0
+            ],
+            "index": 0,
+            "goal": {
+              "and": {
+                "right": "truth",
+                "left": {
+                  "eq": {
+                    "right": {
+                      "integer": {
+                        "value": 1
+                      }
+                    },
+                    "left": {
+                      "field": {
+                        "ref": {
+                          "result": "integer",
+                          "position": 0,
+                          "owner": "data:43",
+                          "constructor": "con:43:0"
+                        },
+                        "receiver": {
+                          "dataValue": {
+                            "fields": [
+                              {
+                                "var": {
+                                  "index": 0
+                                }
+                              }
+                            ],
+                            "constructor": "con:43:0"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "dependsOn": [],
+            "comparisonLimit": 1000000,
+            "candidate": {
+              "operatorRelations": false,
+              "closeValues": true,
+              "bindingMode": "ordinary"
+            }
+          },
+          "answer": "unproved",
+          "reason": "counterexample",
+          "usedOperations": 2031,
+          "adoption": "unproved"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,12 @@
+function need(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+function f() -> Unit
+  need(n: idT(5))
+end function
+function main() -> Unit
+  ()
+end function

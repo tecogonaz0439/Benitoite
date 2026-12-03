@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""性能の関門の測定（設計書 07-02「性能の関門」）。
+"""性能の関門の測定（設計書 07-02「Performance gate」）。
 
 fib(35) と loop（1,500 万回）を、比べる版ごとに交互に走らせ、中央値と最小値を出す。
 比べる版は examples/bench_run を、最小実行版の VM（`d4668a9^`）は CLI の `run` を使う。
@@ -84,7 +84,7 @@ def main():
                 raise SystemExit(f"invalid bench_run statistics: {label} {name}: {error}") from error
         return wall, runtime
 
-    # 一度ずつ出力と統計を確かめて温め、測定の標本には含めない（設計書 07-02「性能の関門」）。
+    # 一度ずつ出力と統計を確かめて温め、測定の標本には含めない（設計書 07-02「Performance gate」）。
     for name in INPUTS:
         for label, cmd in commands(args, name).items():
             sample(label, cmd, name)

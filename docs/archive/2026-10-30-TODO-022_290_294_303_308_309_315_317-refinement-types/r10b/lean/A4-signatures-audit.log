@@ -1,0 +1,23 @@
+B_PLANとA1開始版のformal差0。A4の既存formal差はrootの例のimportだけ
+主な言明同一: MainTheorems.lean:preservation（ファイル全体一致）
+主な言明同一: MainTheorems.lean:steps_preservation（ファイル全体一致）
+主な言明同一: MainTheorems.lean:progress（ファイル全体一致）
+主な言明同一: MainTheorems.lean:step_sound（ファイル全体一致）
+主な言明同一: MainTheorems.lean:initial_typing（ファイル全体一致）
+主な言明同一: MainTheorems.lean:step_target_sound（ファイル全体一致）
+主な言明同一: MainTheorems.lean:reachable_target_sound（ファイル全体一致）
+主な言明同一: MainTheorems.lean:reachable_target_sound_event（ファイル全体一致）
+主な言明同一: Surface/Theorems.lean:desugar_typed（ファイル全体一致）
+主な言明同一: Surface/CheckProgramSound.lean:checkProgram_sound（ファイル全体一致）
+既存formal 1480ファイル中、許可した変更18件、他の差0。新規20件
+宣言的判断・Input.Sound・Def/ImplSupport・CheckedUnder・ProgramGuarantees・Builtins.*Assumptionsの展開先: ファイル全体一致
+変更した既存ファイルの旧公開言明: 同一93、差の一覧8
+補助言明の差: formal/Benitoite/Release/Refinement/Surface/CheckClauseExamples.lean:issuing_clause_rejected; internal Certificates constructor notation
+補助言明の差: formal/Benitoite/Release/Refinement/Surface/CheckEntrypoints.lean:checkExpr_unknown; internal Certificates constructor notation
+補助言明の差: formal/Benitoite/Release/Refinement/Surface/CheckEntrypoints.lean:checkBlock_unknown; internal Certificates constructor notation
+補助言明の差: formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:refinement_accept_reject; last rejected literal changed from 1 to 2; other premises/conclusions unchanged
+補助言明の差: formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:nested_proof_errors; last rejected literal changed from 1 to 2; other premises/conclusions unchanged
+補助言明の差: formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean:bodyResult_unknown; internal Certificates constructor notation
+補助言明の差: formal/Benitoite/Release/Refinement/Surface/CheckOperationRangeExamples.lean:closed_clause_entry_checked; internal Certificates constructor notation
+補助言明の差: formal/Benitoite/Release/Refinement/Surface/CheckOperationRangeExamples.lean:fixed_rejected; internal Certificates constructor notation
+a全体の言明・信頼条件の監査: OK

@@ -1,0 +1,14 @@
+type Pos = Integer{v | 0 < v}
+function need(n: Pos) -> Unit
+  ()
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+function f() -> Pos
+  bind g <- lambda(x) return idT(x: x)
+  return g(x: 0)
+end function
+function main() -> Unit
+  ()
+end function

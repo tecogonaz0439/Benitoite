@@ -1,0 +1,2440 @@
+{
+  "base": "e3bf81110aedd8634f6fea71429ee57a35012865",
+  "target": "WORKTREE",
+  "mainTheorems": 10,
+  "protectedFiles": {
+    "formal/Benitoite/Release/Assumptions.lean": "e2eed4915abba8ed2ed3a2e35e2b1596b2a64234cad84b68abd5ea77da6b7bed",
+    "formal/Benitoite/Release/Refinement/MainTheorems.lean": "8417f0bafe1a88f842c57c9aa51b14c523cec86b34f2054373fb6d9e1463b8de",
+    "formal/Benitoite/Release/Refinement/MainStatements.lean": "875777b82c4d3bd789b30408a7e53440c1127c4c3b1bb3514f8a638673351ba8",
+    "formal/Benitoite/Release/Refinement/ConstraintAssumptions.lean": "d898283e2cf57a076f56733fdf9124ca1a03f0f82e084bbab621dcbf9b892573",
+    "formal/Benitoite/Release/Refinement/SubstitutionContracts.lean": "1a28fdc9e9255561feaec500cfc0c97332a8453cba60608b25b9eb7c04330212",
+    "formal/Benitoite/Release/Refinement/StandardModelApplication.lean": "3f2eea5b5fe29024b46fe86b66f357f365334805246a31d52f381ba26ed702c1",
+    "formal/Benitoite/Release/Refinement/Surface/Theorems.lean": "cc4b526aeb3a74f6c73641a5acccf46127bed2e7c4058a9ff9e1bb3bb706fa8f",
+    "formal/Benitoite/Release/Refinement/Surface/CheckProgramSound.lean": "cc3a01c381cbc1f2beaebaed199e8c6e53b32c87f4d102c37ffa81b5d62a556b",
+    "formal/Benitoite/Release/Refinement/Surface/CheckInput.lean": "6cd816e03c78c175a2259405676858e37358eeaaab71943d18a5663f3a5fadb9",
+    "formal/Benitoite/Release/Refinement/Surface/CheckFormationBase.lean": "70d3c22c1f6520708e65f99bf6abc55e622a95da399bfb98be8e310d930cc0b3",
+    "formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean": "b3b367f2147584fd9e71cfae5d8d3f10cc3aceeb4d8a9fd9c61cfc8a12abe39c",
+    "formal/Benitoite/Release/Refinement/Surface/CheckTablesBase.lean": "d02099c98a0f2ef6899a32a22146e5a672e3d2ffe8ac77962aceee4c6dad3566",
+    "formal/Benitoite/Release/Refinement/Surface/Check.lean": "bda46b28b3d6a6fd28aa2d02ce6b94e7d2ba21b1022e2f5d35d562a4689e14e8",
+    "formal/Benitoite/Release/Refinement/Surface/Desugar.lean": "ad2bba82431781c5cc68fa31a9eac4d431568d6952fc6591d4a5def346282ca2",
+    "formal/Benitoite/Release/Refinement/LinearSyntax.lean": "aa6baf97c4697d9e09a251307ed4bbd2be584644db31e480352224f9ab336c51",
+    "formal/Benitoite/Release/Refinement/BuiltinResponse.lean": "43afb5137c3cbb1fa29e588ee46cf16385ebd94839f1a32c173298b351163f21",
+    "formal/Benitoite/Release/Refinement/Typing.lean": "7f26fcd9df8e1de9b1b3925b4ee7061bca9fd2ada57d1fe34d46b27ea3ab16a6",
+    "formal/Benitoite/Release/Refinement/ExternalResponse.lean": "cf14b937c8dbae77168fb4a9bd0db6b62c26c89c88212f79307b39e761188bff"
+  },
+  "unchangedStatements": 18206,
+  "privateStatements": 4284,
+  "changedStatements": [
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCallExpr.lean",
+      "name": "binary_core",
+      "occurrence": 0,
+      "old": "theorem binary_core {P B ks op Q Δ C Γ Φ R p o t b s ts lhs rhs r e a ε} {D : Declarations} (hop : op (.binary o) t = some (b, ts)) (hh : CallHeadTy D B ks Q C Γ (.primName b ts [] []) s []) (hv : ValsTel D B ks C Γ 2 (bindParams Γ [t, t]) (liftMany 2 Φ) [.var 1, .var 0] (Tel.shiftV 2 0 s) r e) (hle : Ty.LeQ D.core (bindParams Γ [t, t]) (liftMany 2 Φ) r (a.shiftV 2 0)) (hc : Eff.Covers (bindParams Γ [t, t]) (liftMany 2 Φ) (Eff.shiftV 2 0 ε) e) (ha : Ty.AnnotationR D.core ks C Γ a) (hR : D.Realizes P) (hA : Builtins.ValueAssumptions P B) (σ : Instance ks) (hl : ExprCore P B op Q Δ C Γ Φ R .other lhs t ε σ.val) (hr : ExprCore P B op Q Δ C Γ Φ R .other rhs t ε σ.val) : ExprCore P B op Q Δ C Γ Φ R p (.binary o t lhs rhs) a ε σ.val",
+      "new": "theorem binary_core {P B ks op Q Δ C Γ Φ R p o t l u b s ts lhs rhs r e a ε} {D : Declarations} (hop : op (.binary o) t = some (b, ts)) (hh : CallHeadTy D B ks Q C Γ (.primName b ts [] []) s []) (hv : ValsTel D B ks C Γ 2 (bindParams Γ [l, u]) (liftMany 2 Φ) [.var 1, .var 0] (Tel.shiftV 2 0 s) r e) (hle : Ty.LeQ D.core (bindParams Γ [l, u]) (liftMany 2 Φ) r (a.shiftV 2 0)) (hc : Eff.Covers (bindParams Γ [l, u]) (liftMany 2 Φ) (Eff.shiftV 2 0 ε) e) (ha : Ty.AnnotationR D.core ks C Γ a) (hR : D.Realizes P) (hA : Builtins.ValueAssumptions P B) (σ : Instance ks) (hl : ExprCore P B op Q Δ C Γ Φ R .other lhs l ε σ.val) (hr : ExprCore P B op Q Δ C Γ Φ R .other rhs u ε σ.val) : ExprCore P B op Q Δ C Γ Φ R p (.binary o t lhs rhs) a ε σ.val"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCallExpr.lean",
+      "name": "neg_core",
+      "occurrence": 0,
+      "old": "theorem neg_core {P B ks op Q Δ C Γ Φ R p t b s ts e0 r e ε} {D : Declarations} (hop : op .neg t = some (b, ts)) (hh : CallHeadTy D B ks Q C Γ (.primName b ts [] []) s []) (hv : ValsTel D B ks C Γ 1 (bindParams Γ [t]) (liftMany 1 Φ) [.var 0] (Tel.shiftV 1 0 s) r e) (hle : Ty.LeQ D.core (bindParams Γ [t]) (liftMany 1 Φ) r (t.shiftV 1 0)) (hc : Eff.Covers (bindParams Γ [t]) (liftMany 1 Φ) (Eff.shiftV 1 0 ε) e) (ha : Ty.AnnotationR D.core ks C Γ t) (hR : D.Realizes P) (hA : Builtins.ValueAssumptions P B) (σ : Instance ks) (he : ExprCore P B op Q Δ C Γ Φ R .other e0 t ε σ.val) : ExprCore P B op Q Δ C Γ Φ R p (.neg t e0) t ε σ.val",
+      "new": "theorem neg_core {P B ks op Q Δ C Γ Φ R p t l b s ts e0 r e a ε} {D : Declarations} (hop : op .neg t = some (b, ts)) (hh : CallHeadTy D B ks Q C Γ (.primName b ts [] []) s []) (hv : ValsTel D B ks C Γ 1 (bindParams Γ [l]) (liftMany 1 Φ) [.var 0] (Tel.shiftV 1 0 s) r e) (hle : Ty.LeQ D.core (bindParams Γ [l]) (liftMany 1 Φ) r (a.shiftV 1 0)) (hc : Eff.Covers (bindParams Γ [l]) (liftMany 1 Φ) (Eff.shiftV 1 0 ε) e) (ha : Ty.AnnotationR D.core ks C Γ a) (hR : D.Realizes P) (hA : Builtins.ValueAssumptions P B) (σ : Instance ks) (he : ExprCore P B op Q Δ C Γ Φ R .other e0 l ε σ.val) : ExprCore P B op Q Δ C Γ Φ R p (.neg t e0) a ε σ.val"
+    }
+  ],
+  "addedStatements": [
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardArithmeticResponse.lean",
+      "name": "response_values",
+      "statement_sha256": "2ce1a8865213e8999e6e149921f7a9593e60d54bc5fc5d44ea900037704d98cb"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelOperatorRows.lean",
+      "name": "PureRow.operatorPrecision",
+      "statement_sha256": "843ce3d5f5007acf87000d33420f490ac0cbfcb80a65f9666ded37328cf7c89d"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p393",
+      "statement_sha256": "610930dcae2eae37b6271fecac3e08ae947dc1c53ffb2c7b67f65b6251158138"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p394",
+      "statement_sha256": "3c0f9ca8988f9a245fe4ee5f40efa905727ddce5922ba3d58804e88998f8384f"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p395",
+      "statement_sha256": "fb6761d2c2006b77bd68518d653752a03230b5246c1bf462f361f32de30e9ac0"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p396",
+      "statement_sha256": "4f648c9a3893328508f9e1d7897f0a0d05a3e573514854a08c14667613e2a0e7"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p397",
+      "statement_sha256": "e378dd7d1b5336b8a38323ebb23bdf43ce08690a789a16e6310b7b336262909b"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p398",
+      "statement_sha256": "b61cea5ed630ff404a6496a327eca127b6dc5b32382657a45523046416ffdb09"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p399",
+      "statement_sha256": "381444cc982e70f6cd101f52f90e8cafeee2fe5b9057e2df96144e3fd6d60f79"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p400",
+      "statement_sha256": "6559f6523b6cc81e2696051b909db55630890676186d14424c80ee5899258557"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p401",
+      "statement_sha256": "287af1aa9bbfd301b423d36a6dc419c6da1beaf49c65446bfa09357d7c19923d"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p402",
+      "statement_sha256": "3797e8b50504ffabef0f31a9e5b96393f4c6f2eed65e1594a5aaac299c4c39fc"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p403",
+      "statement_sha256": "3c1a7114f193ce10eede182fa21f00a5daea406bd3534c6583c55bfc63bdfceb"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p404",
+      "statement_sha256": "b2697c2af79ea615d4ada06e4b6bb9433ed821533f47e9828aae5becc2a67370"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p405",
+      "statement_sha256": "914c40ec95d484b7914542bacadd295948bf9897fa300f4c1bfabf8ab004c5e7"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p406",
+      "statement_sha256": "582cad2ec078aaaf69a1e2a43dbcacd952de62a8e062f1ce050914ffdb20c531"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p407",
+      "statement_sha256": "57d7ef52d5c7addb26edb8e79bfbd8d70bf88ad5a2ae02c3be0c9ab2b14e8a85"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p408",
+      "statement_sha256": "6839c6956daadf6e917b7e3cdc019cf4f8c649ca46165fe1f8cfc40adc720567"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p409",
+      "statement_sha256": "b54053e9951b4e9ff242eff78d65bf95f481d4afa268b228df74ac69568bc10a"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p410",
+      "statement_sha256": "cdabc542fffa61e55cea534d271656eba663884c2feb689d31546a1b25459c99"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p411",
+      "statement_sha256": "d51083a898baebece73d73f9b69373cf1eb283cc435862f136aa2ffe69d33e94"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p412",
+      "statement_sha256": "fff78ea44854a87148749a462bc4210f02a54304ae66efa720f6f93d4a6a26e4"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p413",
+      "statement_sha256": "7fa1379026c88af1e480690179ab88060262b79e845fafcfe9e7100c40a04235"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p414",
+      "statement_sha256": "98cef96663f8f24d85300c1a42e357f145aa4960c1ca673c384b8a898e192ae3"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p415",
+      "statement_sha256": "b8e9d1db16036b55248a4a54b1b8db3ae8539a03eb0f714854fbea669771f397"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p416",
+      "statement_sha256": "1774aaf83d8d4ebddc5fe91ca5ae1d3a702926af8eb63e02d36035169961eec3"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p417",
+      "statement_sha256": "7b16699a7d43bf34514be9d582a286fd6fe7de1a4633ae1291ba59b567982fed"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p418",
+      "statement_sha256": "6649efc0b8ef93f30ae378851b68f338fd41d848e2b1141dcb8b600de826991f"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p419",
+      "statement_sha256": "afc3bfc3d179d45cb7215de1425a5d5331237c4ff8c8d422d352ae7025bba52e"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p420",
+      "statement_sha256": "6e825e1c128575731f1b2bb40c35d7c74b42832734190fe88ac1972337b639f4"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p421",
+      "statement_sha256": "80111070c47a0c656dd9446fa929a8bac1c0c0085a942584f74af4d81eff42d4"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p422",
+      "statement_sha256": "a65a7bf2b0f5649e242f7f5b1ace0c8554e712fd452e9e6a5e32fd30e97b024d"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p423",
+      "statement_sha256": "109d124dad691854df0ddde603bb48134ea51d3b2184445c76cfeb661a86e76f"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p424",
+      "statement_sha256": "6909c6534ad3d39afab81d8b4cb05de1c9a301d30abf67a7759e2c7dfaa0953b"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p425",
+      "statement_sha256": "5bd581936b6dac2678d3d2ab045ed96551de5dd81c541cd55ef6fca4bf7e2dd8"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p426",
+      "statement_sha256": "f9fa53facf6f5380a1a578a89799159ba0066477b2c03d308ff6cda42ac9b2c5"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p427",
+      "statement_sha256": "7c2909ea88d89772f078c87e502153e28d92b0c92ce5fd97d58282b4237f6ba5"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p428",
+      "statement_sha256": "03acb4f30aaaf0e7ae2abad093d6349d365c36158cb093593e18d605639f5e4e"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p429",
+      "statement_sha256": "1bb2807baf342b51c2bbdcaedc85904a6c347c575c7dcaf3a56dedf57ad9d5dc"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p430",
+      "statement_sha256": "8b1ee3b91c3e01ab79c1e73ee43b69b6e0c0b7f0474ff67441c9c317f0909a4f"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p431",
+      "statement_sha256": "fe997a0f89f6526ad9ad6963b0a6d51f95d240eb0495489c08a904f550684b5c"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p432",
+      "statement_sha256": "94eaf61f7e5ed0f69082bd42de0d76791d02a39488aaad22ffd7a5f4a7c28b66"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p433",
+      "statement_sha256": "55e80d1fb0b12a9c0dded30d2bb152b83d4db0d9f6afec9d7374b6285ca3c9f0"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p434",
+      "statement_sha256": "a26597cd015db8412ceaf9cae1af27eca0ab9d4b3c4ac82111887f210d6474b6"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p435",
+      "statement_sha256": "b311a3326c1aff200b4fc0bc957e76e69b7528ba536b4cd9504312b1a462690c"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p436",
+      "statement_sha256": "c6b0939251f78bb7d651ac1d111199dfac5ed9c890ec5f84190d1324fdef67a9"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p437",
+      "statement_sha256": "542c32dc414bad428257b191cfd1c1f234159761873c32feb44853689ac98bc0"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p438",
+      "statement_sha256": "51c40bf87a2ee8d582af8bbfa205a563c87c8698e1f628271f5d5e8ceef47605"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p439",
+      "statement_sha256": "ce6c15491412c86329944868ff8fe68a715313824722200d86e2000c6604d789"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p440",
+      "statement_sha256": "d1da36bbf64e686e19e476c8e421e20b7f2d67d7cc41dad9db9ab3cb09e229d6"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p441",
+      "statement_sha256": "527851aed155b65688bce7b3d2e9534b9ba9dd1bf178b229fb34e99058fe6c11"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p442",
+      "statement_sha256": "e1adcc413ad21ec60c14da0c7664f7cd2143767521f651e3e24834d53fa08cc3"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p443",
+      "statement_sha256": "daed979d26426b462490d972644bb6062d6977cd5fd243ee592b01ebc2bf5430"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p444",
+      "statement_sha256": "949885faf92474718cff9faebac45654c910c1532d2100074501c2654d41fbd0"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p445",
+      "statement_sha256": "289f428c2b1e5234fa1041b5abf3959b4b0fbf31bff1040dedaee5078604dd2e"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p446",
+      "statement_sha256": "831a334c3bab8ee4461c1ea13eb8b96274a30ab23974eb6ae8a7167264f8dd3f"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p447",
+      "statement_sha256": "87035d6ca7109dd89f4e3cd878fcb66a6ca62ec065372e554341add5e2b51602"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p448",
+      "statement_sha256": "50ad635cf1d53e4b07268b292649dadae78db200a40913b3928bc5387aa418a3"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p449",
+      "statement_sha256": "cd135c5855bf10a1ae2938cf66b5594b0a65366bb9080f9a77d8c733710f155a"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p450",
+      "statement_sha256": "cdd377dc0a56d92ff8d840f0ffc0f8bdc52da925f57cdd0eba477c1d62f9745c"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p451",
+      "statement_sha256": "053f2162d57c65a62cee415951dc9e95155194f342e6814fd3bb20cf58453f47"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p452",
+      "statement_sha256": "3135d2ebc7ab31564cadf1fdb466b0ee12295885f1751215512668b8b2fbb456"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p453",
+      "statement_sha256": "a997540782e4c10ec34a439adacfc7aabfff7f129f3a2b4fbc552ea44ed06a99"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p454",
+      "statement_sha256": "45b52fcda2ac977cb285dd4d2a958aa060e4635435fcc4162e834629afc5dceb"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p455",
+      "statement_sha256": "0b259d836032d83813fe5b725d32a727d49ce712fad7708edb2cb58fa36386c7"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p456",
+      "statement_sha256": "c7d1f1c47fb3356ed61fc834c0f79c498b7d3206f2f7c5730276e578b9380a2d"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p457",
+      "statement_sha256": "310c877d19431880cd64147e4868fc47c2dee7d2117dc077e70fc0fa1c265f9d"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPrimitiveLookup.lean",
+      "name": "lookup_p458",
+      "statement_sha256": "c271effd9e3ddcd22e5eed081386bb4facf177a1ff9ab477095c61d36f6d7aef"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPureInputs.lean",
+      "name": "precision_values",
+      "statement_sha256": "91e47addb62e6ad7f88e6f9ef4bf2a75dfb415ed114b101435cfbf1472cd5632"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardModelPureInputs.lean",
+      "name": "PureRow.Satisfiable.operatorPrecision",
+      "statement_sha256": "207d36d8deed2d092f6b5baf6b2bc606011211f778c1ce2300a5b37c3cfba55b"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOrderResponse.lean",
+      "name": "response_values",
+      "statement_sha256": "a34172f96dac83150eab12e867be718cb4b4226b78d24744b400ee773fb30f95"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/CheckEntrypoints.lean",
+      "name": "checkExpr_operatorLegacy",
+      "statement_sha256": "2c5b6887331265f224a68b4bc30aa325ee061cad1a1daa702d7415811333d65f"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/CheckEntrypoints.lean",
+      "name": "checkBlock_operatorLegacy",
+      "statement_sha256": "7c478517ee9d22ed6baaa6eef7edfb2b5eb1513a019e22b18c8a1de166fe4cb4"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/CheckGuide.lean",
+      "name": "Hints.Support.operatorTypes",
+      "statement_sha256": "636f1d31445cfa51b7ce173f9eeff9560eb079371a8a24174a6620d7725910dd"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean",
+      "name": "inferBlockExpected_operatorLegacy",
+      "statement_sha256": "8a089d91489afcd399d82c4dbfb0093de334405988e8c0f039257cb81ab5e88c"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean",
+      "name": "inferExpr_operatorLegacy",
+      "statement_sha256": "8d15e9528c4779d1ad603f87b641631b84d4ce0f7cff63977486d94f75d73d3b"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean",
+      "name": "inferBlock_operatorLegacy",
+      "statement_sha256": "967595f490a3757a3241c0d84390882fdf521158b7f918529c9778b0a2fc9973"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean",
+      "name": "explicit_certificate_nonvalue_true",
+      "statement_sha256": "6dd8bc0eb4d282fdfb47a798c70de6fb9edd437723b464d30d24608c8efb85a6"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean",
+      "name": "bodyResult_operatorLegacy",
+      "statement_sha256": "b3aef5d1eccc1d0c5eff43ef6afdd005ba0cbce7825bae0df8821c76df5296d7"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/CheckOpenDeclarations.lean",
+      "name": "expressionBodyResult_operatorLegacy",
+      "statement_sha256": "1be50af8a6ca529d451ec747657d21aaa0e1baf6299f3e195200fb22d640e755"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean",
+      "name": "inferBlockExpected_operatorLegacy",
+      "statement_sha256": "bb9bf0093ca4afca9aaf7b64835a6771270c815ae3e6a528b168163eba668e4a"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean",
+      "name": "HasTypeQ.binary_legacy",
+      "statement_sha256": "7098dd8a9c91371fb95f52847c33b702bf52b6428a91871ae885816992155fef"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean",
+      "name": "HasTypeQ.neg_legacy",
+      "statement_sha256": "0e831a2f5d96cbb74d0346ffc1a308e3c1a6d23722eee13639a88cc2f329ed66"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/PredicateStandardSupport.lean",
+      "name": "support_operatorPrecision",
+      "statement_sha256": "c501117a0be325f6750a73100d4fe51b2bcae313ba22fe435f552d0f24e3b85d"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/Rules.lean",
+      "name": "HasTypeQ.binary_legacy",
+      "statement_sha256": "f4998481ab96422ab05dc2259871709bc9e46b9e106f4a4120dafbad672f9d78"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/Rules.lean",
+      "name": "HasTypeQ.neg_legacy",
+      "statement_sha256": "e13aef9d9b789b06d1d7d09439e76f468e27eafe99dd9c9af21aa6d708488c80"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecision.lean",
+      "name": "Order.ordered",
+      "statement_sha256": "612d6c2b0003841e427aa1cd98d5f73278128f454f7d058d52d94c76e979b613"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecision.lean",
+      "name": "entries_count",
+      "statement_sha256": "e8d53c643b6c9a3d569f6ac5618bc417279aa27f6489cb28dc7c6358e6a894eb"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecision.lean",
+      "name": "entries_unique",
+      "statement_sha256": "85bdf75d285b41da02e38f0b269f2d45609700d9bc00695bd3b544b644469a35"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecision.lean",
+      "name": "dispatch_name",
+      "statement_sha256": "013f3cb47de3783bb66b36239fb8f9d89e39b95e0006718fa75e7c35ff199266"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionModel.lean",
+      "name": "row_name",
+      "statement_sha256": "bf023bd34a98b0719e796a954daa3be84e3a6168745057a532004df4dfea7f60"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionModel.lean",
+      "name": "row_signature",
+      "statement_sha256": "c045d9512aff5de09ec04d3fd8691aaeb4bb4f310c7e8ead59e65ea5ccaee610"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionModel.lean",
+      "name": "row_signatureWith",
+      "statement_sha256": "1b39b226816b40a7c2c164dc25310e394f25d518fe3d93c634e6c6e4e6e503ab"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionModel.lean",
+      "name": "row_provider",
+      "statement_sha256": "2dce69e999cb6b208059ae96eed78f0e90fb3e293c1217dc2b0c7c9647103d7d"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionModel.lean",
+      "name": "row_readsKeys",
+      "statement_sha256": "bbd2161fd08b64a966948072974f9ee30d59b5bb84718c132efb7808e354ee41"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionModel.lean",
+      "name": "model_lookup",
+      "statement_sha256": "8804d9720f7347d8a52e95aacc87f6a61fd4b001853e040848d1d6e001f1011c"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionModel.lean",
+      "name": "model_delta",
+      "statement_sha256": "892691d5ab4211e248e325ccfbbe4630f08c52f1e1d77d88f3b947037fb93e28"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionModel.lean",
+      "name": "complete_lookup",
+      "statement_sha256": "f01b6edcd801dd052ea68cc2dad565d688a57414f95e7379af31d766a8f980b4"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionModel.lean",
+      "name": "complete_delta",
+      "statement_sha256": "e1c9b840fe03f44e0bd432dc6700e5fff55e33d5aa7409d6de2cd1e7f148f772"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionModel.lean",
+      "name": "complete_core",
+      "statement_sha256": "225de6b1eb7aa17aebb8c800fe477a47256eed11dce84568fe3ee4ef376e1017"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionRanges.lean",
+      "name": "Entry.delta_rangesClosed",
+      "statement_sha256": "9a2883b00e3c73ed79e012402f92b79e0ba2c3b93a597a8127555825e97ff0a5"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionRanges.lean",
+      "name": "table_delta_rangesClosed",
+      "statement_sha256": "e0fbe25da05427fce4dc6151b6b7b87b6a177e261215078e02da2aabac74ff03"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "instantiated",
+      "statement_sha256": "9f49eccc89ae3450da88042bc45b390e965e9d5b656dc6a0af93d570f36692cb"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "result_bind",
+      "statement_sha256": "490354c1fddda1473c2e539ace83da286d1c47b00d20fd82af5f178227c715db"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "termBind_closed_eq",
+      "statement_sha256": "efc0d9a58c54ea3a2cb2d66fac7d2f52bdb81ca2612a697bf329d3d271bd0a13"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "base_bind",
+      "statement_sha256": "19ba95b619082bb6dab07454dc4db72883d16a051650f4edef6d910bfd691529"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "empty_bind",
+      "statement_sha256": "ff37dc0ce1987883b88388325776e197d9b35677a0762c89c0f46729b88c7613"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "input_hasSort",
+      "statement_sha256": "b9fb10ed7040bd397d59c2fd5977dbcfb08431dc0fd3457c50c1e99a20660859"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "arguments",
+      "statement_sha256": "860d28947e7e84fa1345e418ec9ab53569106e1b7ae301f19e59fb4ba5ecd50c"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "comparison_fact",
+      "statement_sha256": "9d0ac4a8a17414d687099ca691447c47eb9f1959524a9f21062b3b2f2397122b"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "order_response",
+      "statement_sha256": "af13a9d8cc34e4b25ebccd8c23fb0da333269364e468a0d047bf5bbfbee32607"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "integer_fact",
+      "statement_sha256": "782ffc0078644d6dfdafe21527ce901d38cebde51dc063cefae005378116fbe1"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "base_integerBase",
+      "statement_sha256": "1886b771c87620e9dd07db1ea97dd03cf3ebb8f17f736a06e24f6bcf5a506190"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "integer_refined",
+      "statement_sha256": "2c5978819550de60d165a2abb5cfdbc8e6f093da27d5b8a47f77211febf98b02"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "integer_response",
+      "statement_sha256": "8daf855bc3176bbb95c7be5c171aeac09175f5c06a06c26c14eb4924881180a1"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "response",
+      "statement_sha256": "cba9203358e42013bbc991ede33aa6103b328d6a6480fd8dfa6cab6c87aada70"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "table_response",
+      "statement_sha256": "499a1e4b0b50c7cf7e98157fbea9b81852c714519f63d1b33b8b4a6a57d6bb44"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "signature_scoped",
+      "statement_sha256": "6a6a4c2d80f1adb850d3d72404ebda5bd56702ed7e9b9804c6023943697ca005"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "instantiated_nil",
+      "statement_sha256": "9098f10df41b223e7492afaf57dac975adc1abaeb32bc89d43e7ed13749f8c7a"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+      "name": "signature_instance",
+      "statement_sha256": "43ae8e5b1be093383faf7e4768e3c3047b6b6df1385d47fd18af84ef0662e0f4"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+      "name": "add_lookup",
+      "statement_sha256": "206a7bb98027ed518e3ab6a340449fcda1d78b4c01acd4160d692bcc53e13e9f"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+      "name": "neg_lookup",
+      "statement_sha256": "97dc44fa9f4aee25833877774c7465ff66dab0de34d141baea7f16d97c1d0c9f"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+      "name": "input_sound",
+      "statement_sha256": "dbf09185187f2c4fae0ff0c86a1b7052c4f6b2019cfcb625a7e499c372bff7fb"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+      "name": "guides_supported",
+      "statement_sha256": "7d44d1fd5d979c90a7398358e7c7f47606d417ba98ad990985f7579ce368a690"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+      "name": "positives",
+      "statement_sha256": "36d9ed26dcd054542bc7298ec452deb6df4e1a3eb7057964236de20a2ec71bed"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+      "name": "arity_rejections",
+      "statement_sha256": "c83596a1342caeab83f43ac962cef3b672461f04f58a4a5df072ab8f8a87ddd4"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+      "name": "compatibility_rejections",
+      "statement_sha256": "4125bb884a3e1214757f2963f3722b3cdcc21a00d23dbf625455ecd8cbb478be"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+      "name": "sort_rejections",
+      "statement_sha256": "43124b4728026b3f4df830cac7b61e58f60e419ec8df0e36168df8eb351659d6"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+      "name": "compatibility_boundary",
+      "statement_sha256": "d8f434317bf1f60623cf7cfc83b7f3f143fe3186fcb462263818db5874b8521d"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+      "name": "result_is_distinct",
+      "statement_sha256": "eeec0424cc8158b850316eea519b9dae0baceffb2b0895c890618a0bb381a060"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+      "name": "sort_boundary",
+      "statement_sha256": "693430eb2604858ca14fcf0a1e1316e6637e49ff91e28e0259b1bc379a31a6c8"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+      "name": "formation_boundary",
+      "statement_sha256": "739d5a9f686eb9e30e0a3eef1d2ce813205971ca93abe90bd7ed1e8809281dd3"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "add_lookup",
+      "statement_sha256": "035c95f1a9c086176e5b48c062f06a2d37090dc4399094439e381d33dc731094"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "sub_lookup",
+      "statement_sha256": "ce5a58f89205f9686da1906654e10ef3b1568caa4bba180b9b21efa7f88c020a"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "neg_lookup",
+      "statement_sha256": "ab2675356d5c3dac66958f24b624d906bbc6fb549e3ba3b963f24b7fdeb20d5f"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "input_sound",
+      "statement_sha256": "6dda6399cc13c07b8b4913bdaf8c4f39bba718613032cea8c08151d642b7fc04"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "inferred_types",
+      "statement_sha256": "8c3273f825f983855c5980dfcfc70464030db61c190c3ac8c4f7dd8a89ea00fd"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "open_operators",
+      "statement_sha256": "ee7d2644ee4c880dad54aabc31f6d2ad88bafa61fce9cae8ba8064c20bad8546"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "programs",
+      "statement_sha256": "e91417e37e28b170a70447e28729b87ae9e4888f732912a649b3e693d602d906"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "generated_boundary",
+      "statement_sha256": "01126ff231356c2d103a0ff499e9c87e4607b6b61cbb7548ac2c80d578525927"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "nonvalues",
+      "statement_sha256": "7f36760681738401d31fe08d85481bdd3cff658e1a3bd00a5d23d8e12bdd4c3a"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Integer_greater_old",
+      "statement_sha256": "6f04bd7c1ffc0b6d098188e154940e99c2cdf0bd152ae017db512be01a302941"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Integer_greater_precise",
+      "statement_sha256": "ebf67b9efc839e2a8899cf1bbeda70462a5c9d4eb88cce1441e18d1b97353fbf"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Float_greater_old",
+      "statement_sha256": "f4c87285ce83f444cf808b6dd09e620f7f7058ec7a63cb399d55281ec40f9420"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Float_greater_precise",
+      "statement_sha256": "7cbb9627a56a3ce729ca30f8cc6c5316f3d0ee7d040549256ff221b25a8a80fa"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Float_lessOrEqual_old",
+      "statement_sha256": "d6c7cc5dfd603a45ede45466133cc67c626029b175981da3c833ab872473a2da"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Float_lessOrEqual_precise",
+      "statement_sha256": "293a4f5670b1677f1441d1e9368bf6a227742c0a52773754c47aca4e9ccec365"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Float32_greater_old",
+      "statement_sha256": "6a4497d876966138953e65f42f9d4d52c531cfe1c3529bd6bb80df35c6a932f5"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Float32_greater_precise",
+      "statement_sha256": "2a1690a5fc00656783788813fc2e73e42a720bfbbe96e993537384155491fc71"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Float32_lessOrEqual_old",
+      "statement_sha256": "f97f037b76b36816bb5bcb28f86ff652d78caeab6f4525b2264cf23d812ebe47"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Float32_lessOrEqual_precise",
+      "statement_sha256": "776abda29e85707b2c3ea69661ca386d0cee7c8cb29193013fa63726f204ce5f"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Integer_add_old",
+      "statement_sha256": "b6869cb905bedc011e09799afb1fa97477ddbe17fd16fc65a06c12845a009e66"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Integer_subtract_old",
+      "statement_sha256": "2369357c30099ac2d80dc4db3c26755d1d4ad40e6bf12608ab27dc62d49649ce"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Integer_negate_old",
+      "statement_sha256": "6f5c299f7c9af76aecfe2dafd7eec2c68a41b8ae65747fd23d1f0e1b03777a55"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "operatorInput_sound",
+      "statement_sha256": "c0eaa6a26907d20a6623ea61cd7dc0b99573f43049287efd4e9fee967be573bb"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "float_false_branches",
+      "statement_sha256": "8e2fde06faf6f77ef67e3c41efb494ab93d63be3f824a9a9135639899cce67b7"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "integer_true_branch",
+      "statement_sha256": "f0df7e5bca264f398506793db21f27129ecf2602c8853a4f11ead5fa880fc54e"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "integer_false_branch",
+      "statement_sha256": "1b434215c3d018a4e07802d494b76412f63748807cf5a4d0bdeae8e1a6ca1c31"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "integer_arithmetic",
+      "statement_sha256": "6d7a471c2d2263726eae0837418c45317f405b563dd4bcf6b7373d82deef3ef8"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "budget_boundaries",
+      "statement_sha256": "c00b45e8c991acd57974abf6f9cf28d7c6f5b5e617a19e7cade8dd5ace5eec0e"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "budget_compatibility",
+      "statement_sha256": "519cef42bfa176012988427f7abf4bbb5f0a310e2e570da83b3a30145aa79fe8"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "wrong_sort_boundary",
+      "statement_sha256": "9d164e05c204a4c32a89e14897450e1c2804be501081de7c51ae437aa62c7142"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Float32_greater_delta_old",
+      "statement_sha256": "b105f561ad27582b934d0c72c44b8520ab431f6feed08cad49270370daf75a1a"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Float32_greater_delta_precise",
+      "statement_sha256": "dfdc45ac59518eb8669cf33f26378b5c57b099fb9011557cfd07b4e76026ee4f"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Float32_lessOrEqual_delta_old",
+      "statement_sha256": "5808f7e1c9deb30915436dd2a73becb6309936c3f4089ddaead01c091d8feab3"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Float32_lessOrEqual_delta_precise",
+      "statement_sha256": "3d6c96b57b24b084e562a9a8bcad18023e159be83ed3d48667e2cb3e8861d2c3"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Float_greater_delta_old",
+      "statement_sha256": "32cb00831d120b3191ddbafca55c34373eeea399472e5589eafc81521cea9187"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Float_greater_delta_precise",
+      "statement_sha256": "abef7ccc8e86ce98089d831c9f741139650fff975081d6823914444ab09529ca"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Float_lessOrEqual_delta_old",
+      "statement_sha256": "ea6878df7cf890aacfe51c4478e2eb4553ffbc9f172959e496cb119b82549057"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Float_lessOrEqual_delta_precise",
+      "statement_sha256": "590ef5392db15d810cdd9859a9de7ec0bd1d11a0d0c10a2352222f84917b3f73"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Integer_add_delta_old",
+      "statement_sha256": "044eb2d8bb88f278b6fa743b3022dd89c6441f6b29bba1be6b0dacb9b12dafe5"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Integer_add_delta_precise",
+      "statement_sha256": "78571a0782d477b4499fb10434907062e3e1621def0c3a396b5bb92ab60b228c"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Integer_negate_delta_old",
+      "statement_sha256": "f7dfc21f66fdc978011661d9d325d79a5fcbc79ad156533800c5856cf7c6501d"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "Integer_negate_delta_precise",
+      "statement_sha256": "5d7daf5f053e2e87eaf1ca38bae6c4a34abd8f681f08b26baab06b9daa572420"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "float_actual_replies",
+      "statement_sha256": "f11fdb68421cafe78773e2b032c4156ba9e5d85b28407e74400ebb9af050c763"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "integer_actual_stop",
+      "statement_sha256": "d4779c93e0bfb9c49336922b4ba9094f6932b31d303f6713837295a9f0ab1c0e"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "name": "old_and_precise_programs",
+      "statement_sha256": "92d31b2a403465842f53572e329c230f90a0057e1ad8ebec9c3d257da1dbced5"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+      "name": "integer_lookup",
+      "statement_sha256": "5664499666b065c9172f674a2fc99135e8724d109396d19c993fbb98cbe7e92d"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+      "name": "float_lookup",
+      "statement_sha256": "37af4452390e530d406f198b56ec699c96f562d23a50e3be2236ab8d9aafcd52"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+      "name": "input_sound",
+      "statement_sha256": "6dda6399cc13c07b8b4913bdaf8c4f39bba718613032cea8c08151d642b7fc04"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+      "name": "inferred_types",
+      "statement_sha256": "a5ad2cb0c46b853c36faf7d94f607d97f57f983a3e9cea2773a8f12312f3c2a2"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+      "name": "open_calls",
+      "statement_sha256": "c839876833d47990accc99e52f113e53839b67a3d0bea5442669289ec9e7a38b"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+      "name": "programs",
+      "statement_sha256": "8432479bfb471777a92e9e3f902ca9eecfdb6a4c8ab841faa6931cd32d42d55f"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+      "name": "replies",
+      "statement_sha256": "b9efbfd987cc1c7ca6d9953024d74faa704111cbbf355c4179b19566c73d3d6d"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+      "name": "nan_boundary",
+      "statement_sha256": "6bf6aac828eb32264ad41ee4ba3a713ed55cf57edd6eb0b7069018b770f7e547"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionSupport.lean",
+      "name": "signature",
+      "statement_sha256": "a7e24543f32e1f26e9ab3c28491e5e2292e17abd4ccd326fef50b14320092829"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOperatorPrecision.lean",
+      "name": "precision_inputs_equal",
+      "statement_sha256": "87996c1ee7631975f61c0b2dddce52c6626166c3529b8702bfa09a1f17112cc3"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/PredicateSimulationOperatorPrecision.lean",
+      "name": "precision_reply_noMint",
+      "statement_sha256": "09cc0fba8016df861dfb3f14ffaa53e61252bba9a8b4ad47ff94d200a7561be9"
+    }
+  ],
+  "holes": [],
+  "newAxioms": [],
+  "definitions": {
+    "changed": [
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardModelOperatorRows.lean",
+        "kind": "def",
+        "name": "Primitive.operator",
+        "occurrence": 0,
+        "old_sha256": "f6700a87e148c9907ed9c4aa8375231ac0162e240f6fb16225833971e1a37885",
+        "new_sha256": "5a8b31cee063c6db7af3e71533df27d913de813e374f0916f21f55d33d20ceb9"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardModelSignatures.lean",
+        "kind": "def",
+        "name": "Primitive.name",
+        "occurrence": 0,
+        "old_sha256": "712b3e77b8a80c6c1e5b5cf5ccd134d4deff5d6389d37b19fa611cef12168451",
+        "new_sha256": "6b2d7303263a563c5303221d3306e9eb90aaf34a96481e8fda44bb907c58bea4"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardModelSignatures.lean",
+        "kind": "def",
+        "name": "Primitive.provider",
+        "occurrence": 0,
+        "old_sha256": "1cd0119ec83fc06beeedc0a79e21614a5413859e631d525f3b1fab2d41b0953a",
+        "new_sha256": "f43c1d593b2607e1f92a9098b5b7828d97d221f24a73bb7231ff2311b5cc578b"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardModelSignatures.lean",
+        "kind": "def",
+        "name": "Primitive.signature",
+        "occurrence": 0,
+        "old_sha256": "334d568f144aacd33f195cee722264e33768d76a0ef225b411ca3a6f0e0ce946",
+        "new_sha256": "c728fd94be211c75482255f3ba33b330c38b813bcf93375cac38081fc17ce366"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardModelSignatures.lean",
+        "kind": "def",
+        "name": "primitiveTree",
+        "occurrence": 0,
+        "old_sha256": "9e50e0f22f9e3dc58ff69a8066303951ca4d477fd515d866a5560ef9738dd760",
+        "new_sha256": "eca8ce879f3d3e834803b0f23df92fd7a710f5f3ed0ccc0ed319e3180e99b927"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardModelSignatures.lean",
+        "kind": "inductive",
+        "name": "Primitive",
+        "occurrence": 0,
+        "old_sha256": "8250c53d47e521ce72fff0ac7c7db392351de128953a4d2ba3b3be5a8c06ed66",
+        "new_sha256": "e9548efe24bfd734215f79f978f2c3929c1ab4210fd00b2b916ddef1afcc3a4c"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOrderResponse.lean",
+        "kind": "set_option",
+        "name": "<command>",
+        "occurrence": 0,
+        "old_sha256": "cbaa48a9aa9bdf3d809ec58988fc79c37e4415ceb3dd7c7242e86619497d189f",
+        "new_sha256": "35025c0650483f59cf781975a841166b65c611ca7c974de3d1a1105f4c97c6bd"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean",
+        "kind": "def",
+        "name": "inferBlock",
+        "occurrence": 0,
+        "old_sha256": "ede9a9c94c1a3e09fafda0f46a6b3d28eb3faad13544fc0d3359231ff35717cb",
+        "new_sha256": "85f8c7037105d61bae1b505635de493b6584a7854e97ff0c7b4ca1e955f975d0"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean",
+        "kind": "def",
+        "name": "inferBlockExpected",
+        "occurrence": 0,
+        "old_sha256": "8f689e907966530d59f746d86fd4bfa35c6c23e9d4af02da48d2fbd78b4b50f9",
+        "new_sha256": "64440c6ee074cf62a690a79712dcbdc825252b51d9d317d863e6136954ec8da2"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean",
+        "kind": "def",
+        "name": "inferExpr",
+        "occurrence": 0,
+        "old_sha256": "df30f63624aacb9d991618b218e9937cba68f38a757030980a32d8537ac3a892",
+        "new_sha256": "83e8e36d924eca853593b558ef8d981978f9c3f176c761ee8105fae943e8ce97"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean",
+        "kind": "def",
+        "name": "inferExprFuel",
+        "occurrence": 0,
+        "old_sha256": "2ef09e760ceee8b982bf3720df79e02df0f8af19126d6680ebca38dd9c8e9e27",
+        "new_sha256": "0cf7e688e101ce77d5cacbd0ea865dbaa3ee17196cf0cd9fcff97f643fb00251"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/CheckInferCertificates.lean",
+        "kind": "structure",
+        "name": "Certificates",
+        "occurrence": 0,
+        "old_sha256": "a2686c61c94e1c43f96acf189c62e54c046a15e7a5df966c09715154492ced08",
+        "new_sha256": "ca1bdfcde5d5230d4d598afd77576d2fd7ee9cd935befeddc9cbce7ac1b03f7d"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/CheckNoRangeClauses.lean",
+        "kind": "def",
+        "name": "checkExprAt",
+        "occurrence": 0,
+        "old_sha256": "0cd4a0b2ea2b1a619c96d4ac71b5326a8db4adee125be60b030761b251bde3e1",
+        "new_sha256": "5af9b5a9957d63ceaeb65e71e18e5f9efece2820014cc1ec9e1ff6ff1a577a5c"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean",
+        "kind": "def",
+        "name": "checkExprAt",
+        "occurrence": 0,
+        "old_sha256": "123ff81d3f3417e22cc3b27baea9a4c77969143cee4b68173383ba8669d8a316",
+        "new_sha256": "19eb2a886f81b8567d883447bd69e48d726c87ddb60440838c119f0edc868603"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean",
+        "kind": "def",
+        "name": "inferBlockExpected",
+        "occurrence": 0,
+        "old_sha256": "a6bb34802e5152170e4ebe65d7a44a77d6f6098902b4804d5a80b7ec89d4168d",
+        "new_sha256": "893b554bd7181e8037728d2d406feaeab7ea2bbb473a8f66f7d871af56c27583"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean",
+        "kind": "def",
+        "name": "inferExprFuel",
+        "occurrence": 0,
+        "old_sha256": "2ef09e760ceee8b982bf3720df79e02df0f8af19126d6680ebca38dd9c8e9e27",
+        "new_sha256": "0cf7e688e101ce77d5cacbd0ea865dbaa3ee17196cf0cd9fcff97f643fb00251"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean",
+        "kind": "inductive",
+        "name": "HasTypeQ",
+        "occurrence": 0,
+        "old_sha256": "53aea2c64d1c6fe40a9f988b4585ce98315d30544ed095bf87bd70a8531ed7d9",
+        "new_sha256": "629845a550239e788990e54c13c6725b89986aafad37a0a7fccfc2bfc37fa2c9"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/Rules.lean",
+        "kind": "inductive",
+        "name": "HasTypeQ",
+        "occurrence": 0,
+        "old_sha256": "5c4d3929811b88ce846d80c0228dfb044b81e3e6f5d68ba24f085a39e0064714",
+        "new_sha256": "87ef34459c759d92f13ddd0b1c07ac9638c9393468c3a3dd68683150bde35527"
+      }
+    ],
+    "added": [
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardModelCoreRows.lean",
+        "kind": "set_option",
+        "name": "<command>",
+        "occurrence": 1,
+        "sha256": "a3c9714885d8d9b253103aa8fa007fc2133b2c5a3488ecf1f0fa9204216a8fd5"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecision.lean",
+        "kind": "def",
+        "name": "Entry.delta",
+        "occurrence": 0,
+        "sha256": "55c0c5b1ace506e29f22d552b15ce8eef01051e29e3eb585fe75726a00119986"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecision.lean",
+        "kind": "def",
+        "name": "Entry.input",
+        "occurrence": 0,
+        "sha256": "604cf354bbf6659396e966dcf0ed5db5bc1228b945f62ce444213444690bdab2"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecision.lean",
+        "kind": "def",
+        "name": "Entry.name",
+        "occurrence": 0,
+        "sha256": "c0ffc3477f3814ccdc7490594f8ee58d6302beaff97938b8e703931cbb17959a"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecision.lean",
+        "kind": "def",
+        "name": "Entry.original",
+        "occurrence": 0,
+        "sha256": "794f95e9637cdfd54b2121bd405eab244285ed37a43a97059516956b28024ef6"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecision.lean",
+        "kind": "def",
+        "name": "Entry.output",
+        "occurrence": 0,
+        "sha256": "8962252161c2884af07841f889c1d832a6f2d1dd5c80cb3631c82c48827e0cc0"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecision.lean",
+        "kind": "def",
+        "name": "Entry.predicate",
+        "occurrence": 0,
+        "sha256": "9b7d142b091b7a73059d7fa5f94c9983db62869f4f4e170cf1f2aaca04f507cb"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecision.lean",
+        "kind": "def",
+        "name": "Entry.result",
+        "occurrence": 0,
+        "sha256": "fd9e83fe5fa87927519fef00f3070b5fd4a0167979d832b6021e0a91d6c74491"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecision.lean",
+        "kind": "def",
+        "name": "Entry.signature",
+        "occurrence": 0,
+        "sha256": "5823734df569d487b0bf75d001fe4358aec2cafec0c85c11ed42b6561f662f47"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecision.lean",
+        "kind": "def",
+        "name": "Entry.unary",
+        "occurrence": 0,
+        "sha256": "de9cfd14c087badfdf9aaf9777aba4d8753ed09ee9090955489efc25b9c49834"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecision.lean",
+        "kind": "def",
+        "name": "Order.comparison",
+        "occurrence": 0,
+        "sha256": "64e76fdc0756e14bed24a0d3d2e641b8226c14d258e5e1c6709f5fdc9b4ae081"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecision.lean",
+        "kind": "def",
+        "name": "Signed.kind",
+        "occurrence": 0,
+        "sha256": "bc2c2e8d0ffd5a0e6b1b8a19055a6746053ad82e8eecfa9d86c5a3b827084a45"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecision.lean",
+        "kind": "def",
+        "name": "dispatch",
+        "occurrence": 0,
+        "sha256": "f73325539e618f7a213a93a8368882b252929b2a6371e59b49fb884a8526da65"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecision.lean",
+        "kind": "def",
+        "name": "entries",
+        "occurrence": 0,
+        "sha256": "6cd7eade0f06266ca60afb1a2855b1a8680ab8002b342d62fa20f9ef2343c9c4"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecision.lean",
+        "kind": "def",
+        "name": "integerBase",
+        "occurrence": 0,
+        "sha256": "cb670e159bb15a277b3f0738d6ecf70f0269c2ac7a148164efe7dba4bc4c4704"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecision.lean",
+        "kind": "def",
+        "name": "lookup",
+        "occurrence": 0,
+        "sha256": "00575d2930a65824ca48b98871fa20263c133276abef52ac12e29bba120d4084"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecision.lean",
+        "kind": "def",
+        "name": "table",
+        "occurrence": 0,
+        "sha256": "4fbed3bb0d217849ed4773c8a2c35dddfba9f75d3878127def6605f230916cdd"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecision.lean",
+        "kind": "inductive",
+        "name": "Entry",
+        "occurrence": 0,
+        "sha256": "5fe95e1c9112b619fbb6772ddd487cb6a689471f51b4edf64138d581f6d1d3dc"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecision.lean",
+        "kind": "inductive",
+        "name": "Order",
+        "occurrence": 0,
+        "sha256": "a03a909ff7c3323941c9b355bb4e2b0094f3cbf47814a88126da43b188f42d23"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecision.lean",
+        "kind": "inductive",
+        "name": "Signed",
+        "occurrence": 0,
+        "sha256": "0db8daec9514512a4c639b986ff9b9d1f86f47f08fb7a2691bed65c5aad6064c"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecision.lean",
+        "kind": "open",
+        "name": "<command>",
+        "occurrence": 0,
+        "sha256": "428b1b1da94b637e8fbaa80af52d4228b16615e9b27402a6dc721da78037a9b5"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecision.lean",
+        "kind": "set_option",
+        "name": "<command>",
+        "occurrence": 0,
+        "sha256": "1056640faa2f5155ade01de25b6f5840b05f8b21da6765746f0d1df23080d681"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionModel.lean",
+        "kind": "def",
+        "name": "Entry.row",
+        "occurrence": 0,
+        "sha256": "e6567a2b6cf3cdc63ec0c718f7935b277e6b22d97fc3940e199e934abe1eca06"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionRanges.lean",
+        "kind": "open",
+        "name": "<command>",
+        "occurrence": 0,
+        "sha256": "b9357c4add6d9d9a6b0eeedab7c8bd33f74c1bf57d3b27c7d4f2364d50fb2b7c"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+        "kind": "declaration_attributes",
+        "name": "theorem:base_bind",
+        "occurrence": 0,
+        "sha256": "4f8f18a14ab78c11ab01bcdc9a2b3e3561a80cfcde4303f7e886081dd2178571"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+        "kind": "declaration_attributes",
+        "name": "theorem:empty_bind",
+        "occurrence": 0,
+        "sha256": "4f8f18a14ab78c11ab01bcdc9a2b3e3561a80cfcde4303f7e886081dd2178571"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+        "kind": "declaration_attributes",
+        "name": "theorem:termBind_closed_eq",
+        "occurrence": 0,
+        "sha256": "4f8f18a14ab78c11ab01bcdc9a2b3e3561a80cfcde4303f7e886081dd2178571"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+        "kind": "def",
+        "name": "arithmeticPredicate",
+        "occurrence": 0,
+        "sha256": "1254fb2b742ee788dc54f8d6ae7f9b805db3d194bd1dc79cb41267fae6efdc63"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+        "kind": "def",
+        "name": "inputSort",
+        "occurrence": 0,
+        "sha256": "9000cb0228243c7fe82224e4d2c15b6cbc61e43ca0cc315b9d0e6259cb4abc99"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+        "kind": "open",
+        "name": "<command>",
+        "occurrence": 0,
+        "sha256": "4e3f14c7da20051c9f31efbd308bb98eeb68b95582893712022ffccb7a356e15"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+        "kind": "set_option",
+        "name": "<command>",
+        "occurrence": 0,
+        "sha256": "6470be42a8f43a4fc45406330d027ffca0f54adb4a8b026a50e250d4f12acd55"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+        "kind": "set_option",
+        "name": "<command>",
+        "occurrence": 1,
+        "sha256": "9b76e4fcd55adf3517ddcdbbfe67319bf6895a53d117f68a483a3468ac2e3537"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+        "kind": "set_option",
+        "name": "<command>",
+        "occurrence": 2,
+        "sha256": "f702ecda9f6dc775ff2e6247f130690dc27f8e6fc01d48dff91485b5f900997a"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/StandardOperatorPrecisionResponse.lean",
+        "kind": "set_option",
+        "name": "<command>",
+        "occurrence": 3,
+        "sha256": "ef5bb6a07afad6a840191cbc43ef1110815e3f57b3fef200f8fbf17c7ed0ab29"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/CheckGuide.lean",
+        "kind": "def",
+        "name": "Hints.operatorTypes",
+        "occurrence": 0,
+        "sha256": "27db7da8693d7a1e65abb9dc2b845cb140e537e40b67ea767e4cd6b7f12d3517"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean",
+        "kind": "def",
+        "name": "inferBlockCandidates",
+        "occurrence": 0,
+        "sha256": "f7647c01be34763465dfe1fc2e7b4b142ce395e1d2a8580cc790b6dfaa56d331"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean",
+        "kind": "def",
+        "name": "inferBlockExpectedCandidates",
+        "occurrence": 0,
+        "sha256": "adbc9cda6bc1d34f106b5f32dcda919db2bd9c4b260b74c06f8f941f75718829"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean",
+        "kind": "def",
+        "name": "inferExprCandidates",
+        "occurrence": 0,
+        "sha256": "fb95b19bd8bcc6351a4b82361c6933bb303a0f6e0a187deae200a329a3ad7bd3"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean",
+        "kind": "def",
+        "name": "inferBlockExpectedCandidates",
+        "occurrence": 0,
+        "sha256": "d91d3ecd201e5d18c3f86d7d606104d66c96959c5741badac8e3020b0c6aa462"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 0,
+        "sha256": "78e6162213f1ae61a1172f9f45132cffd0d887385a955df967f916273c0cd53e"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 1,
+        "sha256": "28d73419ddceaf7b8906c5c0e98986cb74329fd6d88bcd35defe78fa38dac10b"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "add",
+        "occurrence": 0,
+        "sha256": "96814e38ff84fead0a5511bbdc639dbfa746cd22319e6f711f222be98cd7380d"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "badCtx",
+        "occurrence": 0,
+        "sha256": "8e8dad9c0f4f48e08cbf6b70045ccd5d8f267b086a046680916a68a182c8ba0a"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "binaryGood",
+        "occurrence": 0,
+        "sha256": "52f073ddb7642658387a41baba8f8b4384f122a95c9b86ad99d03c732e140f05"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "bool",
+        "occurrence": 0,
+        "sha256": "31976f089cb32f7a442bda77b2a958ffad3e39c217cdd470d3cddb70c22b6197"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "both",
+        "occurrence": 0,
+        "sha256": "5fc356d659df76e1cf570c47a7d578f752dd1d698e6fa517c4ddcbe46ae36187"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "closed",
+        "occurrence": 0,
+        "sha256": "c8f7a1f1615f6b79fde183b0d98f6175b65423e8fd64d130391f05c699bcd668"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "completed",
+        "occurrence": 0,
+        "sha256": "523705cb402992cf6e613dafbe2e855925770e6935eea3c17fc56f0248acb955"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "declarations",
+        "occurrence": 0,
+        "sha256": "9ea71fba1948503ec8faffe37919f99bed5bdd6f707618a96c4ab628c3e50f14"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "fits",
+        "occurrence": 0,
+        "sha256": "f9812e60c1df973cbd49ca8042d21cc4e42cea9ca03dd02fee63b26f54137d1d"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "fitsAt",
+        "occurrence": 0,
+        "sha256": "c3658200537662066f24a438af64ed479f520f42d453b544505cdda461459484"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "formationGuide",
+        "occurrence": 0,
+        "sha256": "56813018a3e83f506f7bc0e9ac6bf469b401b83cc774ed7ffa324c08b6d34938"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "guide",
+        "occurrence": 0,
+        "sha256": "aae499a762e52a22a119fc794bc4a526039393c22b5f0b443f075f19f90912f3"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "headReady",
+        "occurrence": 0,
+        "sha256": "29157542b40a04213a68d3a8ed470bbfcd32b37eabc5330c0401c47e89fecefe"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "hints",
+        "occurrence": 0,
+        "sha256": "45580a34e4f75100101eb22e5eefb1c70e9a6f022a293342d281ba235df0e7ce"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "illSorted",
+        "occurrence": 0,
+        "sha256": "921876e89484fd2ed980bf85a7bcc113a2ab195c0419192a6eb4721b1d81a2ab"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "input",
+        "occurrence": 0,
+        "sha256": "a34164416aeed70e5a5a686e0db281b48e369eab7aa1f5ca03f4d7e77019ebd8"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "int",
+        "occurrence": 0,
+        "sha256": "0555c1164ca7d21ca9c621dc652d37dee2dbab73606c43030eb9fcd419c6d2bd"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "legacy",
+        "occurrence": 0,
+        "sha256": "6b1ce9aba94f01d874b0dfc691bc4b5a4f66f37728e8c2409508edb726a20cff"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "literal",
+        "occurrence": 0,
+        "sha256": "e1e423bba582c7dcfa46d0f06bd5e78458bc4e505029b3196cbb6284aed59eb3"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "localGuide",
+        "occurrence": 0,
+        "sha256": "52fe628e9ba547260fb7e199016e32f4538459017bfbc32302893baecbc2a264"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "neg",
+        "occurrence": 0,
+        "sha256": "db5c5cd05334f821942877ee40e5cb957a9f6e44396fee881270f867f891498b"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "negGood",
+        "occurrence": 0,
+        "sha256": "0c3e6a6281b98ef7d9c0fe5f2b6259b2db5b56f3ff37d33317945e92054fbb77"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "one",
+        "occurrence": 0,
+        "sha256": "ac5e54a1fb9e61cc0b27ae56d1dbc11c58119ee2ec47e6c65e5306b0314c31df"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "opened",
+        "occurrence": 0,
+        "sha256": "243314fb05a98921b66ce90190cf7c6d746012ba7533fa0faed24796adba36c1"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "rejects",
+        "occurrence": 0,
+        "sha256": "35c09daaeea496e6305a872bd89345a3c9271247ef3e01bfcf57607ab5332196"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "retag",
+        "occurrence": 0,
+        "sha256": "ea8028e6cf8353851f492c5ec649c2954e2b93180535b9d964f35f81199ada9b"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "select",
+        "occurrence": 0,
+        "sha256": "f91f4c308065f099728044d96c2349c1691857e96cb1780e5cf3ae7122f9eec2"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "shape",
+        "occurrence": 0,
+        "sha256": "5fb4e6a50012432283d1d542d79ca3c25d684dd1fbe029e5caa9dffeeec1e424"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "wrongLeft",
+        "occurrence": 0,
+        "sha256": "bc735800638023f87c1a58783a68545e0e992ecdfb0f06d93e6d797cc6ff976a"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "wrongNeg",
+        "occurrence": 0,
+        "sha256": "f5e1678ef3d07b2bf022f5fbfa4750779f415bb899330bfe5d380d9131691245"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "wrongRight",
+        "occurrence": 0,
+        "sha256": "48720928e24f5bbe28cc35cbaed8d0fd4b5eb41294f708974b52f4a693448465"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "def",
+        "name": "yes",
+        "occurrence": 0,
+        "sha256": "6246ed844bc85b4c7c47a6173ec318d60a918048333c7602e49c90a823bc6a0d"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "open",
+        "name": "<command>",
+        "occurrence": 0,
+        "sha256": "01e3da4e12497f3526a3fde9a45e73ef8a1d40f61186bf450253163363e951ed"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "set_option",
+        "name": "<command>",
+        "occurrence": 0,
+        "sha256": "5863b0f31ead45c910a533e2caee1cc3234036061fca826e4e2f4a4bd1b7c24f"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorGuideExamples.lean",
+        "kind": "set_option",
+        "name": "<command>",
+        "occurrence": 1,
+        "sha256": "8d7a08d915b98362612c80673c451da2ff6402b07b65394f1eaf2d518e81f549"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 0,
+        "sha256": "78e6162213f1ae61a1172f9f45132cffd0d887385a955df967f916273c0cd53e"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 1,
+        "sha256": "2dc10bbd2b3189786c6a8f3791d1eacf9ea637097150ff21b3ae85d6fbe1b313"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 2,
+        "sha256": "cfbf832a77a69083018b37da196e5ab9ac0e9943674521b283a9f7b8fbd9c21c"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 3,
+        "sha256": "257e8795f64e0d28a60b939b67839c51a870d17df3047f24ecb5d7d40462c4f9"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 4,
+        "sha256": "fa73e8e69c063aef12a0999f883e17ffcbe6e8bb2fa70dbb5c2f678dc8c36da1"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 5,
+        "sha256": "fc83c91d5d9d6e99d6611b827c7362263144e714928433f71bf71dc14f8d6875"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 6,
+        "sha256": "1ab02fb7a8d1bbbbb521ec4761075c2ab058d1b556281eeadec6fbdae6e04f64"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 7,
+        "sha256": "3fc37cd43dd148b8831b807b14cb6a23efca4173c5ec98e87c329ab00e8cf991"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 8,
+        "sha256": "6c2faa6aa93452a841f1a4e9e6edab6fa17f9698d7d10d2afa1401d9d46024ec"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 9,
+        "sha256": "f13e2da4bad1cf4020f63089c0aa549090d9736042c760c410a75f13226755f2"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 10,
+        "sha256": "2476360757479af9b654684f926dc56015d8f115a2b884112870d9ffa52c4e43"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 11,
+        "sha256": "782d2b15ddc257ed7e86a5cb387a0a8a119c301e1aa38a810d19b3d738670519"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 12,
+        "sha256": "a83d00591f4b8ad74b1833c887e3d36fb8f6c268ec2e4e26a4764f9d05ee322f"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 13,
+        "sha256": "23311af82af291c946e50757a275bfb49e0d42de06acdba980323c05fa46b844"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 14,
+        "sha256": "a1db7a5572e6f53fe9241d0ca1ad591a369071e5aec5a1f3021fa9d63f8779f9"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 15,
+        "sha256": "c3e37ec983d905d53967487090945435c4461ee5ca6db20168032153e444a13d"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 16,
+        "sha256": "1977605d25856114cc833f265cadc79b2583ceeb4dbfb7e63e8862b23a2ba8ac"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 17,
+        "sha256": "528b1374cd8cd0ae7463bef0d0b37b27c275ec7832092441b991141ecf204e16"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 18,
+        "sha256": "18e3f46bd936b1c5c39863675b7d1265763fdcbe6a584736e3067914f586e98e"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 19,
+        "sha256": "d81375fabd8e80e399458aafadb9f25d31865f3c3b5580e9281168181c4673f1"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 20,
+        "sha256": "131e15f3b5601e3f81b71a95002dc9950064a5f15d5517843010b54b15999b38"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 21,
+        "sha256": "78e6162213f1ae61a1172f9f45132cffd0d887385a955df967f916273c0cd53e"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "accepted",
+        "occurrence": 0,
+        "sha256": "11af8ba72d572e1c260bcc464c95afabff170c95217964f843c854bca237d0c5"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "add",
+        "occurrence": 0,
+        "sha256": "96814e38ff84fead0a5511bbdc639dbfa746cd22319e6f711f222be98cd7380d"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "addResult",
+        "occurrence": 0,
+        "sha256": "d417685880b822cb28a1ee15fec845144973c70355307d0a55bea6a84cbd007a"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "arithmeticInput",
+        "occurrence": 0,
+        "sha256": "fd140d5708fdbe9f585c5d0aaa4591a1a16d57a7bf55371c5442cd14874741ae"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "boolCertificates",
+        "occurrence": 0,
+        "sha256": "a000ab3b8c2e85122794b836d6ea8a26d2b0d757ba2ce2ebc37d2dbddffd1443"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "boolInput",
+        "occurrence": 0,
+        "sha256": "070cb895a121689dcd4fccf5db0e596ef5ecd2c09de2875a7176247bab6c0cd6"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "branchFalseProof",
+        "occurrence": 0,
+        "sha256": "03eec97c2a6d4935e2b7558fd48dd78c5237955fcedafef0c936c19364189a68"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "branchTrueProof",
+        "occurrence": 0,
+        "sha256": "905e991c30af30d1365f3e6c815e5917cda9faf86a1ae2fd5b613a5b784d6495"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "budgetObservation",
+        "occurrence": 0,
+        "sha256": "acd9ec92330238f3d2a6aa470302856cfa850795668692e7a5743e309f48e9fd"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "budgetTypeIs",
+        "occurrence": 0,
+        "sha256": "23ca9de0cff955403c747017cb333c4f8ced968b45f0b21ad9445f833516a937"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "completed",
+        "occurrence": 0,
+        "sha256": "523705cb402992cf6e613dafbe2e855925770e6935eea3c17fc56f0248acb955"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "corruptTypes",
+        "occurrence": 0,
+        "sha256": "256b6a2bb8555ffca679633f33050659c9a8b8464b344ba1cf432ccae4a5e6a4"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "declarations",
+        "occurrence": 0,
+        "sha256": "9ea71fba1948503ec8faffe37919f99bed5bdd6f707618a96c4ab628c3e50f14"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "decrementProof",
+        "occurrence": 0,
+        "sha256": "f3ae48d417b11945c6e52d8f8c751ac8a370edef31f884f4ca29e17b66206f1c"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "expectedReplies",
+        "occurrence": 0,
+        "sha256": "ee1ffad054e67a06f57233d40bb33b7134f6411a6dbddaf4abbd3fa725ca4f1a"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "explicitTypes",
+        "occurrence": 0,
+        "sha256": "ca1193d08dba31202fe0821c824086bc68b27b18437b8135600f5663cd1b2b01"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "explicitTypesList",
+        "occurrence": 0,
+        "sha256": "359d425f8ebea5a0b28dd7f7648cab926437ab3d8d1daf16c68d2bd2b201ac32"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "f32Replies",
+        "occurrence": 0,
+        "sha256": "a17ac3a3f5479a0899690a96c68a57408d41f98b1d3dfaf691557af774e1fb5f"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "f64Replies",
+        "occurrence": 0,
+        "sha256": "fb2f5adeedde5cc6770be0976e2bf0c1eb006e93c60ebafb3aa98d47fe0242a4"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "falseArm",
+        "occurrence": 0,
+        "sha256": "37830c318c1b8be6e226a8c31bac3af80b09e632ee288aa6c20bf22694091310"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "floatAccepted",
+        "occurrence": 0,
+        "sha256": "63ea8aaf65fd9fe0c17c1f9b928ddccc963a9f07efd4507f7ff4d505ff9fb4da"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "floatMaterial",
+        "occurrence": 0,
+        "sha256": "0157baf3a5577229904678804f1d871a1038b796c9c9d90d56aad397a10ca914"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "generated",
+        "occurrence": 0,
+        "sha256": "01d0457148f63ff96c33d6cc98a6ff923b19d0824dae306f55b4760421694e84"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "gt",
+        "occurrence": 0,
+        "sha256": "8b050ba82ab21e478e7357d22e40926cb81db7ccf58bc917ac79475dd7289efd"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "headReady",
+        "occurrence": 0,
+        "sha256": "2e7d909bb1ea96cbb6ee82c2666263183f6f381a7c4ec6da147c86f5bdf7a8ed"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "incrementProof",
+        "occurrence": 0,
+        "sha256": "e6e799f64645f3db58734926f9a134c66be80955d5b7578f59d63154555a7c3a"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "inferredAs",
+        "occurrence": 0,
+        "sha256": "2d5a85af9321226ca79c802ab6bad12d26eebda3c8c4f9b03ded685dfd2cafa2"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "input",
+        "occurrence": 0,
+        "sha256": "f65e2c6991bdd997920a083484d9a1d7a244264bd2e4f4838a211b3a3477fa21"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "int",
+        "occurrence": 0,
+        "sha256": "0555c1164ca7d21ca9c621dc652d37dee2dbab73606c43030eb9fcd419c6d2bd"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "legacySelected",
+        "occurrence": 0,
+        "sha256": "e727bbd01173bc6187ca35589425ccd22b9b3ddbf6ba3d669f31ccf8a7fa702a"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "material",
+        "occurrence": 0,
+        "sha256": "869995940993231259bfbc9fb3d1b6ab09bedb77919b129e268f4505b325f944"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "maxInteger",
+        "occurrence": 0,
+        "sha256": "18a2abd7052b1cbc09fd5bfd3273f7ae1ee2163e2cf9a1c644108a0fe7493946"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "mismatchReason",
+        "occurrence": 0,
+        "sha256": "751924910a3d8b089ed620956574d9840cdcc6b4babe13a2e034080191737e05"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "neg",
+        "occurrence": 0,
+        "sha256": "db5c5cd05334f821942877ee40e5cb957a9f6e44396fee881270f867f891498b"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "negResult",
+        "occurrence": 0,
+        "sha256": "effc6de5b54311c234420563636b875366dfd3a2a91f88d108fe41d0e143ee6a"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "negative",
+        "occurrence": 0,
+        "sha256": "a4cc982dc293dedeec50c8086dc17d3b36233f2de2d0f7b8055796a246e87d69"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "nonpositive",
+        "occurrence": 0,
+        "sha256": "e355359f66a695d1ba660ad5b2641648c59eb8c2f0fc57f7d15214939d51bef6"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "nonpositiveArm",
+        "occurrence": 0,
+        "sha256": "6f8670a828a7de94d3e4cf0458d8279ad70b77c8bf67455691eab99a3b4f286e"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "nonpositiveInput",
+        "occurrence": 0,
+        "sha256": "911fb6c98ef0a5cdcbf5379be5b31dbf00dfcd9180bcc75911199ef390727633"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "nonpositiveLocalProof",
+        "occurrence": 0,
+        "sha256": "71b2cace80fee2fc30d5547090cf9e169ebd64199bb28b1eec2159fec4e93851"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "one",
+        "occurrence": 0,
+        "sha256": "ac5e54a1fb9e61cc0b27ae56d1dbc11c58119ee2ec47e6c65e5306b0314c31df"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "openGenerated",
+        "occurrence": 0,
+        "sha256": "6a2944d5f0c6441bc126af8d56fc2a51a4cfd5fd11c1a7ae8b3948e257cb552b"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "opened",
+        "occurrence": 0,
+        "sha256": "11d1885f09894f11a5c5208b96dab6a8cc9cd09d216c31aa6c33723c2766c55c"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "operatorInput",
+        "occurrence": 0,
+        "sha256": "de018a958a4e25ba5da411714471688fd5a3abf6163b2ea13c1f1949cddfd70f"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "operatorSelect",
+        "occurrence": 0,
+        "sha256": "892ca2d32970cf67fb8270b5218e60693c6aed8b46489b5654f503414cfb591d"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "overflowResult",
+        "occurrence": 0,
+        "sha256": "b8b734a9d67a71e76d3c759bb5c95edf2dadb01a622fca8c73fe6b9e2edfb230"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "positive",
+        "occurrence": 0,
+        "sha256": "4e6f382b07d342e289ca38e8addd8328a673b83d4772b983a20e0de9782e9d88"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "positiveInput",
+        "occurrence": 0,
+        "sha256": "8b271ebc5cbe2c62d306b12d3046872873ed255defdee1564ce0bc2c80658330"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "positiveLocalProof",
+        "occurrence": 0,
+        "sha256": "51a6bd0451aecda75cc4a1b62d4daba608536ec0129a4f636e94b0eefbc21d54"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "primaryChecked",
+        "occurrence": 0,
+        "sha256": "cbdf18b466ae13c46428a85ffaa40c709a34f57203f899aa292ff324c036dc52"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "programAccepted",
+        "occurrence": 0,
+        "sha256": "fbd4a4adcc826184c19e58ab7078c82d9aad9d9c84a96a8f9fca3b8fea61a602"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "programMaterial",
+        "occurrence": 0,
+        "sha256": "e9394071f7272ef12331c23e36687f15a0df43d617bb45771589bb1ee9e57cc8"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "required",
+        "occurrence": 0,
+        "sha256": "6948faff79b1f7e8935b9fbd2648494e7dda0721a79e242b58abcb2ecea4b929"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "select",
+        "occurrence": 0,
+        "sha256": "075c79ed0091096fd0bf327a1ed9f21264adb2b2dd09cbbe6846c5d46d38f0ae"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "stepDown",
+        "occurrence": 0,
+        "sha256": "964b0ce3249fce1f704b0c61edd7402659822d29bae209c6fff5f085f0502948"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "stepUp",
+        "occurrence": 0,
+        "sha256": "e437eb83835d459f6f0d0ff912ab72e9aa7b9c6f9722e13062f6a613f1f9be08"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "sub",
+        "occurrence": 0,
+        "sha256": "f7249477b40244d870b7bb634a7be27cafcc4ba9c9e0c68c204ca89246e006df"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "subResult",
+        "occurrence": 0,
+        "sha256": "b152b22fa784f9b818856c91485d4c7140dd9dc26d801c45051bb45fa297e726"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "trueArm",
+        "occurrence": 0,
+        "sha256": "234faec8f059c299adc01f4a5e1db09a6db6e1db87510f8056ab123b2871cbd7"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "two",
+        "occurrence": 0,
+        "sha256": "dcd2b2ddc0a65e5f04f8ac9e85c67b475f861aa62ffd9991045d5c0a513197ff"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "wrongSortIsolated",
+        "occurrence": 0,
+        "sha256": "f00ed52d6585a6fb88c6f58f7cb8032aedd2f09cc2b4fac98547e6a3d58ef29a"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "yes",
+        "occurrence": 0,
+        "sha256": "6246ed844bc85b4c7c47a6173ec318d60a918048333c7602e49c90a823bc6a0d"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "def",
+        "name": "zero",
+        "occurrence": 0,
+        "sha256": "f9fe7e41858d3caf099f3381526f77afc08f2cb4b4dfcc476040e9d23919e023"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "open",
+        "name": "<command>",
+        "occurrence": 0,
+        "sha256": "88a820c6032f3d6c83c9cf86f6c7296e11117884f89ed60854c4de2806a14c44"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "set_option",
+        "name": "<command>",
+        "occurrence": 0,
+        "sha256": "5863b0f31ead45c910a533e2caee1cc3234036061fca826e4e2f4a4bd1b7c24f"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+        "kind": "set_option",
+        "name": "<command>",
+        "occurrence": 1,
+        "sha256": "8d7a08d915b98362612c80673c451da2ff6402b07b65394f1eaf2d518e81f549"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 0,
+        "sha256": "78e6162213f1ae61a1172f9f45132cffd0d887385a955df967f916273c0cd53e"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+        "kind": "attribute",
+        "name": "<command>",
+        "occurrence": 1,
+        "sha256": "7a2cb2acf0de3e416d7f4977bce3446be6143001b235d1e459c563d28115984c"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+        "kind": "def",
+        "name": "accepted",
+        "occurrence": 0,
+        "sha256": "11af8ba72d572e1c260bcc464c95afabff170c95217964f843c854bca237d0c5"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+        "kind": "def",
+        "name": "add",
+        "occurrence": 0,
+        "sha256": "5c3915addf5a85e43620a6e2202a48f4493b8e0c4a5966cc341af72cbbfc2243"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+        "kind": "def",
+        "name": "completed",
+        "occurrence": 0,
+        "sha256": "523705cb402992cf6e613dafbe2e855925770e6935eea3c17fc56f0248acb955"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+        "kind": "def",
+        "name": "declarations",
+        "occurrence": 0,
+        "sha256": "9ea71fba1948503ec8faffe37919f99bed5bdd6f707618a96c4ab628c3e50f14"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+        "kind": "def",
+        "name": "floatResult",
+        "occurrence": 0,
+        "sha256": "88b7ab1b56a28bbae699b0557a50c77710bb96a7ce3c4f17c57dd1a25c61721c"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+        "kind": "def",
+        "name": "inferredAs",
+        "occurrence": 0,
+        "sha256": "2d5a85af9321226ca79c802ab6bad12d26eebda3c8c4f9b03ded685dfd2cafa2"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+        "kind": "def",
+        "name": "input",
+        "occurrence": 0,
+        "sha256": "2ed9529628de2f810d0b6aba13ca1af2c8b7d0cc036f701421cea547b941436e"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+        "kind": "def",
+        "name": "intResult",
+        "occurrence": 0,
+        "sha256": "e3985530f02454d008d6df6228818cd6cdaba46f81a00766c4b1fcf78ce78252"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+        "kind": "def",
+        "name": "material",
+        "occurrence": 0,
+        "sha256": "869995940993231259bfbc9fb3d1b6ab09bedb77919b129e268f4505b325f944"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+        "kind": "def",
+        "name": "nanCompare",
+        "occurrence": 0,
+        "sha256": "2f68cf41a64b1e813f0c596dc1e4a4fa5da9531231a476c31dafd3d018cd0842"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+        "kind": "def",
+        "name": "one",
+        "occurrence": 0,
+        "sha256": "ac5e54a1fb9e61cc0b27ae56d1dbc11c58119ee2ec47e6c65e5306b0314c31df"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+        "kind": "def",
+        "name": "opened",
+        "occurrence": 0,
+        "sha256": "38d3b14069cb345bf9945abe8a082e736ff67b619f7abbe5518a083003d5c35d"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+        "kind": "def",
+        "name": "required",
+        "occurrence": 0,
+        "sha256": "6948faff79b1f7e8935b9fbd2648494e7dda0721a79e242b58abcb2ecea4b929"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+        "kind": "def",
+        "name": "two",
+        "occurrence": 0,
+        "sha256": "dcd2b2ddc0a65e5f04f8ac9e85c67b475f861aa62ffd9991045d5c0a513197ff"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+        "kind": "open",
+        "name": "<command>",
+        "occurrence": 0,
+        "sha256": "88a820c6032f3d6c83c9cf86f6c7296e11117884f89ed60854c4de2806a14c44"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+        "kind": "set_option",
+        "name": "<command>",
+        "occurrence": 0,
+        "sha256": "5863b0f31ead45c910a533e2caee1cc3234036061fca826e4e2f4a4bd1b7c24f"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+        "kind": "set_option",
+        "name": "<command>",
+        "occurrence": 1,
+        "sha256": "8d7a08d915b98362612c80673c451da2ff6402b07b65394f1eaf2d518e81f549"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/PredicateRowCollection.lean",
+        "kind": "set_option",
+        "name": "<command>",
+        "occurrence": 0,
+        "sha256": "c65db67413add9976c9eb26d6cd3f5597eba6346c5321badafa1e47d96a2876e"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/PredicateSimulationLookup.lean",
+        "kind": "set_option",
+        "name": "<command>",
+        "occurrence": 0,
+        "sha256": "e207799813bdaee642c1434e3fae908ed8254a8abd2fa66ee2201717064ed29d"
+      }
+    ],
+    "removed": [],
+    "unchanged": 11895
+  },
+  "scope": "b",
+  "details": {
+    "name": "B6-b-signatures-full.json",
+    "size": 276178,
+    "sha256": "272e3b4e5d86b4be466ae762e5bf8f07d811a7b810464ecac03ad0ea815a418f"
+  }
+}

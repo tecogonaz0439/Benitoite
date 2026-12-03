@@ -1,4 +1,4 @@
-// spec: 01-05 選ばれない分岐の検査
+// spec: 01-05 Unreachable branch checking
 function f(n: Integer) -> Unit
   match n with
     case x if x > 0 -> ()

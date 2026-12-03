@@ -1,0 +1,19 @@
+type Pos = Integer{v | 0 < v}
+function need(n: Pos) -> Unit
+  ()
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+function lt(a: Integer, b: Integer{v | a < v}) -> Unit
+  ()
+end function
+function upd(f: function(acc: Integer, value: Integer{v | 0 < v}) -> Integer) -> Unit
+  ()
+end function
+function f() -> Unit
+  upd(f: idT(x: lambda(acc, value) return acc))
+end function
+function main() -> Unit
+  ()
+end function

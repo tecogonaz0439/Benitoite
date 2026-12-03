@@ -1,0 +1,50 @@
+{
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 4137,
+      "sha256": "3f84f23735a81a97fb2184f71091f83b4f74fcfcc4f5745c0bb4e3bdbf8a97bd"
+    },
+    {
+      "path": "c2-observation.json",
+      "bytes": 4831,
+      "sha256": "2a8a4f9d8738d36f8548d45e2007c1cb71b7fb807d8211b8961027b2c77fcbea"
+    },
+    {
+      "path": "command-outputs.json",
+      "bytes": 3541,
+      "sha256": "56170d32e821d571190835941644fe9c3b5f9bafcc3c7171ad9d48e2a6d0eb2a"
+    },
+    {
+      "path": "results.json",
+      "bytes": 26382,
+      "sha256": "00a3b2b6f212f19e3ad046faa9ab6ae23f5d02624e0833a3acd5b875acf0b486"
+    },
+    {
+      "path": "source-identity.json",
+      "bytes": 2370,
+      "sha256": "14f215252ba76247d9edca9e93cafb23bf8e2775e15983a563dd81f697ef8b81"
+    }
+  ],
+  "verification": {
+    "all_output_hashes_reread": true,
+    "forbidden_private_paths": 0,
+    "scope_exit": 0,
+    "tests": 3,
+    "heading_refs": 6085,
+    "invalid": 0
+  },
+  "original_receipt": {
+    "bytes": 32425,
+    "sha256": "e85452bb065918466ec8bce419f0ffeac06e5101224585a2ea3903e17d03e73c"
+  },
+  "previous_manifest": {
+    "bytes": 1083,
+    "sha256": "cf474e80b4e3cb5dba6032a188bcd584d2aff0cdb137b67f4210c6ca049d2e86"
+  },
+  "publication_change": "READMEの外向き三参照をcommit付きリポジトリ相対パスの文字参照へ変更。同じ改造内の実リンクと全検査結果は維持。",
+  "previous_readme": {
+    "bytes": 4269,
+    "sha256": "59a9f2686148e09add07ef00e133264d2e3ce4f1c5f6012d2be668a3113be118"
+  }
+}

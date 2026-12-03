@@ -1,10 +1,10 @@
-//! 同梱の Agent Skill の埋め込み・導入・取得（設計書 06-06「同梱の Agent Skill の構成」
-//! 「Skill の導入（初回リリース版）」「同梱文書の取得」、06-01「`skill` のコマンドライン（初回リリース版）」）。
+//! 同梱の Agent Skill の埋め込み・導入・取得（設計書 06-06「Bundled Agent Skill layout」
+//! 「Skill installation (first release)」「Retrieving bundled documents」、06-01「`skill` command line (first release)」）。
 
 pub mod bundle;
 pub mod generate;
 
-/// Skill の名前（書き出す先のディレクトリの名前。06-06「同梱の Agent Skill の構成」）。
+/// Skill の名前（書き出す先のディレクトリの名前。06-06「Bundled Agent Skill layout」）。
 pub const SKILL_NAME: &str = "benitoite";
 /// `SKILL.md` の前付けの `metadata` の、処理系の版の欄の名前。この欄があれば `install` が書き出したものとみなす
 pub const VERSION_KEY: &str = "benitoite-version";
@@ -19,7 +19,7 @@ pub struct SkillFile {
     pub text: &'static str,
 }
 
-/// 書き出す先の単位（06-06「Skill の導入（初回リリース版）」）。
+/// 書き出す先の単位（06-06「Skill installation (first release)」）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Scope {
     User,
@@ -34,7 +34,7 @@ pub enum Agent {
     OpenCode,
 }
 
-/// 文（設計書 02-10「文言の言語」）。`{名前}` は埋める値。
+/// 文（設計書 02-10「Message language」）。`{名前}` は埋める値。
 pub mod text {
     pub const STAGE_SKILL: &str = "skill";
     pub const INSTALLED: &str = "installed {path}";
@@ -77,7 +77,7 @@ pub fn files() -> &'static [SkillFile] {
 /// 書き出す先の Skill のディレクトリ（`<base>/.claude/skills/benitoite` など）を、重複を除いて返す。
 /// `agents` が空なら、すべてのエージェントとする。`base` は、`User` ではホームのディレクトリ、`Project` では作業ディレクトリ。
 pub fn target_dirs(scope: Scope, agents: &[Agent], base: &Path) -> Vec<PathBuf> {
-    // 置き場所の相対パスは、ホームと作業ディレクトリのどちらを基準にしても同じである（06-06「Skill の導入（初回リリース版）」）
+    // 置き場所の相対パスは、ホームと作業ディレクトリのどちらを基準にしても同じである（06-06「Skill installation (first release)」）
     let _ignored = scope;
     let all = [Agent::ClaudeCode, Agent::Codex, Agent::OpenCode];
     let chosen: &[Agent] = if agents.is_empty() { &all } else { agents };
@@ -129,7 +129,7 @@ pub fn install_dir(dir: &Path, version: &str) -> Result<(), String> {
         });
     }
     // 置き換え: 古いものを退け、新しいものを据え、古いものを消す。新しいものの名前を据える前の段で失敗したら
-    // 元に戻す。据えた後は置き換えが済んだものとし、古いものを消しきれなくても新しいものを残す（設計書 06-06「Skill の導入（初回リリース版）」）
+    // 元に戻す。据えた後は置き換えが済んだものとし、古いものを消しきれなくても新しいものを残す（設計書 06-06「Skill installation (first release)」）
     let old = parent.join(format!(".{SKILL_NAME}.old-{pid}"));
     let _ignored = std::fs::remove_dir_all(&old);
     if let Err(error) = std::fs::rename(dir, &old) {
@@ -161,7 +161,7 @@ fn write_files(temp: &Path, version: &str) -> Result<(), String> {
     Ok(())
 }
 
-// 導入と取得で、版を置き換える文書と本文を揃える（設計書 06-06「同梱文書の取得」）。
+// 導入と取得で、版を置き換える文書と本文を揃える（設計書 06-06「Retrieving bundled documents」）。
 fn render_document(file: &SkillFile, version: &str) -> String {
     if file.path == "SKILL.md" {
         file.text.replace(VERSION_PLACEHOLDER, version)
@@ -177,7 +177,7 @@ fn valid_document_name(name: &str) -> bool {
             .all(|component| !matches!(component, "" | "." | ".."))
 }
 
-// 一件でも不整合があれば、一覧の一部を成功として返さない（設計書 06-06「同梱文書の取得」）。
+// 一件でも不整合があれば、一覧の一部を成功として返さない（設計書 06-06「Retrieving bundled documents」）。
 fn document_list(files: &[SkillFile]) -> Result<Vec<&SkillFile>, String> {
     let mut names = std::collections::BTreeSet::new();
     for file in files {
@@ -200,7 +200,7 @@ fn document_list(files: &[SkillFile]) -> Result<Vec<&SkillFile>, String> {
 }
 
 /// `dir` が `install` の書き出したものか。`SKILL.md` の前付けの `metadata:` の下に `benitoite-version:` の行があるかで
-/// 判定する（前付けを YAML として解析するクレートは加えない。設計書 03-01「使う Rust のクレート」）。
+/// 判定する（前付けを YAML として解析するクレートは加えない。設計書 03-01「Rust crates used」）。
 fn is_ours(dir: &Path) -> bool {
     let Ok(metadata) = std::fs::symlink_metadata(dir) else {
         return false;
@@ -359,7 +359,10 @@ fn parse_skill_args(args: Vec<OsString>) -> Result<SkillArgs, String> {
             continue;
         }
         let agent_name = if arg == "--agent" {
-            match iter.next() {
+            match iter
+                .next()
+                .filter(|value| crate::cli::is_separate_option_value(value))
+            {
                 Some(value) => Some(value.to_string_lossy().into_owned()),
                 None => {
                     return Err(cli_text::BAD_VALUE
@@ -404,7 +407,9 @@ fn parse_skill_args(args: Vec<OsString>) -> Result<SkillArgs, String> {
                 });
             }
             _ if arg.starts_with('-') => {
-                return Err(cli_text::UNKNOWN_OPTION.replace("{name}", &arg));
+                return Err(
+                    cli_text::UNKNOWN_OPTION.replace("{name}", crate::cli::usage_argument(&arg))
+                );
             }
             _ if action == Some(SkillAction::Show) && document.is_none() => {
                 document = Some(arg);
@@ -459,13 +464,13 @@ fn parse_skill_args(args: Vec<OsString>) -> Result<SkillArgs, String> {
     })
 }
 
-/// `benitoite skill` の後の引数を解釈して実行し、終了状態を返す（06-01「`skill` のコマンドライン（初回リリース版）」）。
+/// `benitoite skill` の後の引数を解釈して実行し、終了状態を返す（06-01「`skill` command line (first release)」）。
 /// `home` は利用者のホームのディレクトリ。`list`・`show` は使わず、環境変数からの補完もしない。
 pub fn run_skill(args: Vec<OsString>, env: CliEnv, home: Option<PathBuf>) -> u8 {
     run_skill_with_home(args, env, || home)
 }
 
-/// CLI の入口。ホームは導入・除去の分岐でだけ取得する（設計書 06-06「同梱文書の取得」）。
+/// CLI の入口。ホームは導入・除去の分岐でだけ取得する（設計書 06-06「Retrieving bundled documents」）。
 pub(super) fn run_skill_cli(args: Vec<OsString>, env: CliEnv) -> u8 {
     run_skill_with_home(args, env, || {
         std::env::var_os("HOME")
@@ -537,7 +542,7 @@ fn run_skill_with_home(
                 DocumentFormat::Text => text,
                 DocumentFormat::Json => {
                     // 同じ本文から長さ・ハッシュ・text を確定してから一度だけ書く
-                    // （設計書 06-06「同梱文書の取得」）。
+                    // （設計書 06-06「Retrieving bundled documents」）。
                     let value = json!({
                         "schemaVersion": 1, "kind": "skillDocument",
                         "producer": build_info::producer(), "name": file.path,

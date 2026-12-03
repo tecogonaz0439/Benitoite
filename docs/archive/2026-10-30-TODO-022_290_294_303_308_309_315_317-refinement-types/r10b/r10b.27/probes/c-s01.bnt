@@ -1,0 +1,6 @@
+function f(v: Integer{x | 0 < x}) -> String
+  return Show.show(v)
+end function
+function main() -> Unit
+  ()
+end function

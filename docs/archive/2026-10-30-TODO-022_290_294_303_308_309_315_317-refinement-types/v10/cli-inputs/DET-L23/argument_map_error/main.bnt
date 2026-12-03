@@ -1,0 +1,7 @@
+function f(r: Result[Integer{v | 0 <= v}, Integer]) -> Result[Unit, String]
+  bind port: Integer{v | 0 <= v} <- try Result.mapError(r: r, f: lambda(error) return Integer.toString(error) end lambda) or return
+  return Result.Ok(())
+end function
+function main() -> Unit
+  ()
+end function

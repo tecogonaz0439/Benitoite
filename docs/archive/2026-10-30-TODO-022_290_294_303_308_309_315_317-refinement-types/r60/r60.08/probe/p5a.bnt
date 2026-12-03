@@ -1,0 +1,2 @@
+type Bad = Integer{x > 0}
+type Worse = Integer{0 < x}

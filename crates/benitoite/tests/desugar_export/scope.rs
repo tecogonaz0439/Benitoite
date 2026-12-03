@@ -1,19 +1,21 @@
-//! 範囲と署名の有限表を交換し、項との境界を保つ（設計書 07-04「交換の形式の版」）。
+//! 範囲と署名の有限表を交換し、項との境界を保つ（設計書 07-04「Exchange format versions」）。
 use super::*;
 use benitoite::types::builtin::{BUILTIN_EFFECTS, BUILTIN_TYPES, BuiltinEffectId, RangeIndex};
 use benitoite::types::scope::{Family, HostPattern, Kind, NameKind, PathKind, Range};
 use benitoite::types::signature::{IoShape, RangeAdmission, RangeSignature};
 
 // 利用者向けの名前は IO/Network を省くが、交換の識別名は既存の完全名を保つ。
-pub(crate) fn effect_name(id: BuiltinEffectId) -> String {
-    let d = id.def().unwrap();
-    if d.module == ["IO", "Process"] && d.name == "Exit" {
+pub(crate) fn effect_name(id: BuiltinEffectId) -> Result<String, String> {
+    let d = id
+        .def()
+        .ok_or_else(|| format!("unregistered builtin effect: {id:?}"))?;
+    Ok(if d.module == ["IO", "Process"] && d.name == "Exit" {
         "Process.Exit".to_owned()
     } else if d.module.is_empty() {
         d.name.to_owned()
     } else {
         format!("{}.{}", d.module.join("."), d.name)
-    }
+    })
 }
 
 pub(super) fn kind(k: Kind) -> &'static str {
@@ -69,15 +71,39 @@ pub(super) fn range(r: &Range) -> Value {
     }
 }
 
-pub(crate) fn index(ix: &RangeIndex, bound: Option<usize>) -> Value {
+pub(crate) fn index(ix: &RangeIndex, bound: Option<usize>) -> Result<Value, String> {
     if let Some(i) = ix.variable() {
-        assert!(
-            bound.is_some_and(|n| usize::try_from(i).unwrap() < n),
-            "rvar outside signature/rkinds"
-        );
-        json!({"rvar":i})
+        let position = usize::try_from(i).map_err(|error| format!("range index: {error}"))?;
+        if !bound.is_some_and(|count| position < count) {
+            return Err("rvar outside signature/rkinds".to_owned());
+        }
+        Ok(json!({"rvar":i}))
     } else {
-        json!({"fixed":range(ix.range().expect("closed range index"))})
+        let range = ix.range().ok_or("missing closed range index")?;
+        Ok(json!({"fixed":expression(range)}))
+    }
+}
+
+/// 起点を解決せず、Lean の encodeRangeExpr と同じ記号付きの形を保つ。
+pub(crate) fn expression(r: &benitoite::types::scope::expr::RangeExpr) -> Value {
+    use benitoite::types::scope::expr::{PathBase, RangeExpr};
+    match r {
+        RangeExpr::Absolute(r) => range(r),
+        RangeExpr::Secrets => json!("secrets"),
+        RangeExpr::Based(base, pattern) => {
+            let base = match base {
+                PathBase::Root => "root",
+                PathBase::Cwd => "cwd",
+                PathBase::Home => "home",
+                PathBase::Work => "work",
+                PathBase::Tmp => "tmp",
+            };
+            let tag = match pattern.kind() {
+                PathKind::Exact => "exact",
+                PathKind::Tree => "tree",
+            };
+            json!({"based":{"base":base,"pattern":{tag:pattern.stem().parts()}}})
+        }
     }
 }
 
@@ -85,8 +111,11 @@ pub(crate) fn index(ix: &RangeIndex, bound: Option<usize>) -> Value {
 #[test]
 #[should_panic(expected = "rvar outside signature/rkinds")]
 fn rejects_range_index_equal_to_signature_bound() {
-    assert_eq!(index(&RangeIndex::var(0), Some(1)), json!({"rvar":0}));
-    index(&RangeIndex::var(1), Some(1));
+    assert_eq!(
+        index(&RangeIndex::var(0), Some(1)).expect("range index"),
+        json!({"rvar":0})
+    );
+    index(&RangeIndex::var(1), Some(1)).expect("range index");
 }
 
 pub(super) fn shape(s: IoShape) -> Value {
@@ -99,44 +128,45 @@ pub(super) fn shape(s: IoShape) -> Value {
     }
 }
 
-pub(crate) fn table_data(prims: &[(String, RangeSignature)], request_content: Value) -> Value {
-    let eff_kinds: Vec<_> = BUILTIN_EFFECTS
-        .iter()
-        .enumerate()
-        .filter_map(|(i, _)| {
-            let id = BuiltinEffectId(u16::try_from(i).unwrap());
-            id.scope_kind()
-                .map(|k| json!({"name":effect_name(id),"kind":kind(k)}))
-        })
-        .collect();
-    let val_kinds: Vec<_> = BUILTIN_TYPES
-        .iter()
-        .enumerate()
-        .filter_map(|(i, _)| {
-            let id = BuiltinTypeId(u16::try_from(i).unwrap());
-            id.value_kind()
-                .map(|k| json!({"name":format!("{}:[]",id.0),"kind":kind(k)}))
-        })
-        .collect();
-    let admits: Vec<_> = prims
-        .iter()
-        .map(|(name, s)| {
-            let rule = match s.admission {
-                RangeAdmission::Any => json!("any"),
-                RangeAdmission::Covers { outer, inner } => {
-                    assert!(usize::try_from(inner).unwrap() < s.kinds.len());
-                    assert!(usize::try_from(outer).unwrap() < s.kinds.len());
-                    json!({"covers":{"inner":inner,"outer":outer}})
-                }
-            };
-            json!({"name":name,"rule":rule})
-        })
-        .collect();
+pub(crate) fn table_data(
+    prims: &[(String, RangeSignature)],
+    request_content: Value,
+) -> Result<Value, String> {
+    let mut eff_kinds = Vec::new();
+    for (i, _) in BUILTIN_EFFECTS.iter().enumerate() {
+        let id = BuiltinEffectId(u16::try_from(i).required("builtin effect ID")?);
+        if let Some(k) = id.scope_kind() {
+            eff_kinds.push(json!({"name":effect_name(id)?,"kind":kind(k)}));
+        }
+    }
+    let mut val_kinds = Vec::new();
+    for (i, _) in BUILTIN_TYPES.iter().enumerate() {
+        let id = BuiltinTypeId(u16::try_from(i).required("builtin type ID")?);
+        if let Some(k) = id.value_kind() {
+            val_kinds.push(json!({"name":format!("{}:[]",id.0),"kind":kind(k)}));
+        }
+    }
+    let mut admits = Vec::new();
+    for (name, s) in prims {
+        let rule = match s.admission {
+            RangeAdmission::Any => json!("any"),
+            RangeAdmission::Covers { outer, inner } => {
+                let inner_position = usize::try_from(inner).required("inner range position")?;
+                let outer_position = usize::try_from(outer).required("outer range position")?;
+                require!(
+                    inner_position < s.kinds.len() && outer_position < s.kinds.len(),
+                    "range cover scope differs: {name}"
+                );
+                json!({"covers":{"inner":inner,"outer":outer}})
+            }
+        };
+        admits.push(json!({"name":name,"rule":rule}));
+    }
     let contents = json!([{
         "name":format!("{}:[]",BuiltinTypeId::REQUEST_IN.0),
         "content":request_content
     }]);
-    json!({"effKinds":eff_kinds,"valKinds":val_kinds,"admitsR":admits,"valContents":contents})
+    Ok(json!({"effKinds":eff_kinds,"valKinds":val_kinds,"admitsR":admits,"valContents":contents}))
 }
 
 /// 表層のリテラルは構文解析済みの文字列であり、範囲の解析には本番と同じ解析器を使う。
@@ -150,7 +180,11 @@ pub(crate) fn acceptance(input: &Value) -> Value {
         match value {
             Value::Array(values) => pending.extend(values),
             Value::Object(fields) => {
-                if let Some(text) = value.get("string").and_then(|s| s["value"].as_str()) {
+                if let Some(text) = value
+                    .get("string")
+                    .and_then(|s| s.get("value"))
+                    .and_then(Value::as_str)
+                {
                     strings.insert(text);
                 }
                 pending.extend(fields.values());

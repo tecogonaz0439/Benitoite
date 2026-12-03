@@ -1,0 +1,10 @@
+import Benitoite.Unofficial.Range
+function probe(v: Integer) -> Boolean
+  return match Range.checkInteger(minimum: 0, maximum: 9, value: v) with
+    case Result.Ok(c) ->
+      bind low <- Range.minimum(c)
+      bind n: Integer{q | low <= q} <- Range.value(c)
+      low <= n
+    case Result.Error(_) -> false
+  end match
+end function

@@ -1,0 +1,6 @@
+function f(xs: List[Integer{x | 0 < x}]) -> List[Integer{x | 0 < x}]
+  return List.sort(xs)
+end function
+function main() -> Unit
+  ()
+end function

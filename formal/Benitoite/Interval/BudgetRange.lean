@@ -8,7 +8,7 @@ import Benitoite.Interval.RangeBorrowed
 
 固定個数の引数は元の構文を借用し、表と局所位置は一項ずつ読む。
 成功値の由来は保存の直前に auxiliary 一項を確保する。
-（設計書 01-12「区間解析の予算付きの式とフロー」）。
+（設計書 01-12「Budgeted expressions and flow for interval analysis」）。
 -/
 namespace Benitoite.Interval.BudgetScan
 open Benitoite.Surface Benitoite.Release Budget

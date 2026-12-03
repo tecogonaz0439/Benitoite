@@ -1,0 +1,6 @@
+function ok(x: Integer{v | 0 < v}, y: Integer{v | v < 0}) -> Integer
+  return x + y
+end function
+function main() -> Unit
+  ()
+end function

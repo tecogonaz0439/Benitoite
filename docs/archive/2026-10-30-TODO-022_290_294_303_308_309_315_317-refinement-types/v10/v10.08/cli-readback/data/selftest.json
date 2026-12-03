@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "full_ledger_validation": true,
+  "positive_controls": [
+    "clean",
+    "real-difference",
+    "derived-negative",
+    "derived-negation",
+    "nested-quotes"
+  ],
+  "negative_controls": [
+    {
+      "label": "表行の欠落",
+      "rejected": true
+    },
+    {
+      "label": "表行IDの重複",
+      "rejected": true
+    },
+    {
+      "label": "候補の変更",
+      "rejected": true
+    },
+    {
+      "label": "未処置なのにaccepted=true",
+      "rejected": true
+    },
+    {
+      "label": "既知の実差を成功へ変更",
+      "rejected": true
+    },
+    {
+      "label": "参照先を存在しない行へ変更",
+      "rejected": true
+    },
+    {
+      "label": "参照の循環",
+      "rejected": true
+    },
+    {
+      "label": "非CLI行の欠落",
+      "rejected": true
+    },
+    {
+      "label": "追加条件の不一致を成功に数える",
+      "rejected": true
+    },
+    {
+      "label": "行指紋の形式破損",
+      "rejected": true
+    },
+    {
+      "label": "拒否対照が終了0",
+      "rejected": true
+    },
+    {
+      "label": "禁止した網羅性診断を追加",
+      "rejected": true
+    },
+    {
+      "label": "unknown-optionの本文を変更",
+      "rejected": true
+    }
+  ],
+  "negative_rejections": 13,
+  "python_3_9_syntax": true,
+  "product_or_comparator_executed": false
+}

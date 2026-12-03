@@ -1,0 +1,1339 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "candidateTree": "498a7086df56c14e50801f92925781d4a398b79f",
+  "run": "f-final-c3-20261202",
+  "planSha256": "ed3674a6c83cc282667a44a6746a51e4badfb997f78c2cf190b17360ae3bb17f",
+  "decisionSha256": "e4946094b07a4ce16de725e6e4d39e2b304804e33d5ef16c25e88f58b595c676",
+  "workerHistory": {
+    "polls": 289,
+    "workerTimes": {
+      "m1macmini": {
+        "state": "finished",
+        "exit": 0,
+        "start": "2026-12-02T11:11:11.147858+00:00",
+        "end": "2026-12-02T11:45:30.350921+00:00"
+      },
+      "mpgz690edgew": {
+        "state": "finished",
+        "exit": 0,
+        "start": "2026-12-02T11:11:10.375669+00:00",
+        "end": "2026-12-02T12:52:33.663790+00:00"
+      },
+      "intelmacmini": {
+        "state": "finished",
+        "exit": 0,
+        "start": "2026-12-02T11:11:11.487223+00:00",
+        "end": "2026-12-02T12:02:00.204332+00:00"
+      }
+    },
+    "source": {
+      "bytes": 2278,
+      "sha256": "7cfb1f7bd490ad2986c7467e403096741ae415e4e752a61ca59f9c72eda72769"
+    }
+  },
+  "firstWorkerToThreeFinalManifestsSeconds": 10665.935878,
+  "phases": [
+    {
+      "phase": "close",
+      "start": "2026-12-02T12:55:32.230641+00:00",
+      "end": "2026-12-02T14:08:56.311547+00:00",
+      "exit": 0,
+      "wallSeconds": 4404.0807812630665,
+      "command": [
+        "bash",
+        "<home>/src/benitoite-m014/v10-c3-formal/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/run.sh",
+        "mpgz690edgew",
+        "close"
+      ],
+      "wrapperOriginal": {
+        "bytes": 985,
+        "sha256": "44298f92a0a377a3e42ce575d4eb584d16a6be754b02ba0cdac6c057bbb92ff8"
+      },
+      "stages": [
+        {
+          "name": "received-results-m1macmini",
+          "command": [
+            "python3",
+            "-B",
+            "<home>/src/benitoite-m014/v10-c3-formal/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/observe.py",
+            "check",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/incoming/results-m1macmini",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/incoming/results-m1macmini.tree.json"
+          ],
+          "start": "2026-12-02T12:55:33.624358+00:00",
+          "end": "2026-12-02T12:55:35.459122+00:00",
+          "wallSeconds": 1.835,
+          "exit": 0,
+          "childExit": 0,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB",
+          "peakRssBytes": 51392512,
+          "scopePeakBytes": 655699968,
+          "scopeMemoryMaxBytes": 68719476736,
+          "scopeSwapMaxBytes": 0,
+          "statusOriginal": {
+            "bytes": 962,
+            "sha256": "457f888ca0a019f23230c64bc88000c8a5aaf0572e096228bae40e2238691136"
+          },
+          "memoryOriginal": {
+            "bytes": 239,
+            "sha256": "ea7ec5e131d8abf997c85108842d3015a438fbe785d64695f464ca1667abe4db"
+          },
+          "logOriginal": {
+            "bytes": 210,
+            "sha256": "fdf23e85f7df04e0241f9c794319a2c77651093eb42bd00272f377985e592ba9"
+          }
+        },
+        {
+          "name": "received-results-intelmacmini",
+          "command": [
+            "python3",
+            "-B",
+            "<home>/src/benitoite-m014/v10-c3-formal/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/observe.py",
+            "check",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/incoming/results-intelmacmini",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/incoming/results-intelmacmini.tree.json"
+          ],
+          "start": "2026-12-02T12:55:35.484047+00:00",
+          "end": "2026-12-02T12:55:36.570324+00:00",
+          "wallSeconds": 1.086,
+          "exit": 0,
+          "childExit": 0,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB",
+          "peakRssBytes": 52047872,
+          "scopePeakBytes": 163233792,
+          "scopeMemoryMaxBytes": 68719476736,
+          "scopeSwapMaxBytes": 0,
+          "statusOriginal": {
+            "bytes": 968,
+            "sha256": "90d14f0ace01e7334f9385f9ad7f401e561a0ffc8ac0fb1911caed230226cc25"
+          },
+          "memoryOriginal": {
+            "bytes": 239,
+            "sha256": "48a7ed594903eebc5f609476058484eb715a9a6ec4285e897e1ccdd8be82ad5c"
+          },
+          "logOriginal": {
+            "bytes": 210,
+            "sha256": "70e586e3d308e13fcd1d61816893119d4ad8639f57c459c0877bf514030321d3"
+          }
+        },
+        {
+          "name": "received-results-mpgz690edgew",
+          "command": [
+            "python3",
+            "-B",
+            "<home>/src/benitoite-m014/v10-c3-formal/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/observe.py",
+            "check",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/results-mpgz690edgew",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/results-mpgz690edgew.tree.json"
+          ],
+          "start": "2026-12-02T12:55:36.595054+00:00",
+          "end": "2026-12-02T12:55:50.357375+00:00",
+          "wallSeconds": 13.762,
+          "exit": 0,
+          "childExit": 0,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB",
+          "peakRssBytes": 212893696,
+          "scopePeakBytes": 210432000,
+          "scopeMemoryMaxBytes": 68719476736,
+          "scopeSwapMaxBytes": 0,
+          "statusOriginal": {
+            "bytes": 952,
+            "sha256": "0c7ebff2ccb66f080999cc2c3a82f420283ddced3db3639debb69dc70e766db4"
+          },
+          "memoryOriginal": {
+            "bytes": 240,
+            "sha256": "2ffdddb5767f44c0792a6ebb63396eaccfe5001216f9e044ccad77b9bf0d2148"
+          },
+          "logOriginal": {
+            "bytes": 212,
+            "sha256": "a4a3bb90ccf2e054f3278789abb7af4b58c2a660fa613a1ebfcd5ba77f4103ba"
+          }
+        },
+        {
+          "name": "before-collect",
+          "command": [
+            "python3",
+            "-B",
+            "<home>/src/benitoite-m014/v10-c3-formal/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/readback.py",
+            "sources",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/prep/execution-plan.json",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/parts.tsv",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/incoming/results-m1macmini",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/incoming/results-intelmacmini",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/results-mpgz690edgew"
+          ],
+          "start": "2026-12-02T12:55:50.382190+00:00",
+          "end": "2026-12-02T12:55:52.503733+00:00",
+          "wallSeconds": 2.121,
+          "exit": 0,
+          "childExit": 0,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB",
+          "peakRssBytes": 106848256,
+          "scopePeakBytes": 105934848,
+          "scopeMemoryMaxBytes": 68719476736,
+          "scopeSwapMaxBytes": 0,
+          "statusOriginal": {
+            "bytes": 1264,
+            "sha256": "3234d5cf7540e6b7ca7e5506acc93363785b1309fcfd3a81dce3fd8c8d24f7f9"
+          },
+          "memoryOriginal": {
+            "bytes": 240,
+            "sha256": "5faf737c69baf28d9f18e8b4f89a53d92b4844a7fa0fa530bc1cf6f1b47ee488"
+          },
+          "logOriginal": {
+            "bytes": 156,
+            "sha256": "a0403f6b3b4d6d27e9869fd2726c2e01cecc53fa6850d33c3a7b31e1a130f7b7"
+          }
+        },
+        {
+          "name": "collect",
+          "command": [
+            "bash",
+            "scripts/check-formal.sh",
+            "collect",
+            "--plan",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/prep/execution-plan.json",
+            "--output",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/store",
+            "--source",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/incoming/results-m1macmini",
+            "--source",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/incoming/results-intelmacmini",
+            "--source",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/results-mpgz690edgew"
+          ],
+          "start": "2026-12-02T12:55:53.517080+00:00",
+          "end": "2026-12-02T12:56:44.677167+00:00",
+          "wallSeconds": 51.16,
+          "exit": 0,
+          "childExit": 0,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB",
+          "peakRssBytes": 129961984,
+          "scopePeakBytes": 22113402880,
+          "scopeMemoryMaxBytes": 68719476736,
+          "scopeSwapMaxBytes": 0,
+          "statusOriginal": {
+            "bytes": 1208,
+            "sha256": "d6869547dba1589bddc583d87f9e08661f7d2f2d989fe0f68764648514a5deca"
+          },
+          "memoryOriginal": {
+            "bytes": 242,
+            "sha256": "987a8159e962cf8e7120550a9c490b79150d4e8111fd5b4eabd24ccc5b2cbac6"
+          },
+          "logOriginal": {
+            "bytes": 231,
+            "sha256": "d91c8bdef0850c60a1cf1bc785cdb5601301208eba92cc852364eef184238bd5"
+          }
+        },
+        {
+          "name": "named-final",
+          "command": [
+            "bash",
+            "scripts/check-formal.sh",
+            "run-worker",
+            "--plan",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/prep/execution-plan.json",
+            "--input",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/prep/bundle",
+            "--machine",
+            "mpgz690edgew",
+            "--jobs",
+            "1",
+            "--output",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/store",
+            "--part",
+            "named-final-0000"
+          ],
+          "start": "2026-12-02T12:56:44.712118+00:00",
+          "end": "2026-12-02T13:10:49.688074+00:00",
+          "wallSeconds": 844.976,
+          "exit": 0,
+          "childExit": 0,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB",
+          "peakRssBytes": 11612082176,
+          "scopePeakBytes": 13038768128,
+          "scopeMemoryMaxBytes": 68719476736,
+          "scopeSwapMaxBytes": 0,
+          "statusOriginal": {
+            "bytes": 1048,
+            "sha256": "6a6fc78971a852bc6574643a95518765486ab566cedbeb1accb465418d68ba2e"
+          },
+          "memoryOriginal": {
+            "bytes": 244,
+            "sha256": "1a563ae2ff7a5690e68e59451e61b73dc04ae397f8c324ef675b443e70e5fe24"
+          },
+          "logOriginal": {
+            "bytes": 688,
+            "sha256": "29bd02603e1ab908254498a85e6a94a832517a04db76dc97879e9b3bd7e1f642"
+          }
+        },
+        {
+          "name": "merge",
+          "command": [
+            "bash",
+            "scripts/check-formal.sh",
+            "merge",
+            "--plan",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/prep/execution-plan.json",
+            "--input",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/prep/bundle",
+            "--results",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/store",
+            "--output",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/merged",
+            "--final"
+          ],
+          "start": "2026-12-02T13:10:49.713701+00:00",
+          "end": "2026-12-02T13:50:14.217564+00:00",
+          "wallSeconds": 2364.504,
+          "exit": 0,
+          "childExit": 0,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB",
+          "peakRssBytes": 16965890048,
+          "scopePeakBytes": 56504954880,
+          "scopeMemoryMaxBytes": 68719476736,
+          "scopeSwapMaxBytes": 0,
+          "statusOriginal": {
+            "bytes": 1068,
+            "sha256": "37713e377fb364d3921c34d5f5d5337a6f1fbbedf4811da769a2d0e44cee78ed"
+          },
+          "memoryOriginal": {
+            "bytes": 244,
+            "sha256": "90092fcf9c2bedcfea4eeb0ed640ecaf577177749e18e6c051955f0cf06b1375"
+          },
+          "logOriginal": {
+            "bytes": 535,
+            "sha256": "13e0cdcb95f21b136231c332cb055f40982ee1b771f4983330bb303a3a5272e6"
+          }
+        },
+        {
+          "name": "verify",
+          "command": [
+            "bash",
+            "scripts/check-formal.sh",
+            "verify",
+            "--plan",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/prep/execution-plan.json",
+            "--output",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/merged",
+            "--final"
+          ],
+          "start": "2026-12-02T13:50:14.242500+00:00",
+          "end": "2026-12-02T14:08:55.893022+00:00",
+          "wallSeconds": 1121.65,
+          "exit": 0,
+          "childExit": 0,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB",
+          "peakRssBytes": 16840904704,
+          "scopePeakBytes": 20296962048,
+          "scopeMemoryMaxBytes": 68719476736,
+          "scopeSwapMaxBytes": 0,
+          "statusOriginal": {
+            "bytes": 852,
+            "sha256": "a7dc1f53b430b0b9f306400e705d4f105979e42dd584329323fb1d504ec8d486"
+          },
+          "memoryOriginal": {
+            "bytes": 244,
+            "sha256": "6e4b06859634bb914ea0e11de36550de7ede7ca7e653a96848eb86e8a9ddaf58"
+          },
+          "logOriginal": {
+            "bytes": 130,
+            "sha256": "a4d507ee731d94a656aaab0f8bfd654b9dcadcd2029d329e72736f092364c2c9"
+          }
+        },
+        {
+          "name": "final-manifests",
+          "command": [
+            "python3",
+            "-B",
+            "<home>/src/benitoite-m014/v10-c3-formal/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/observe.py",
+            "manifest",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/verified.tree.json",
+            "merged/manifests",
+            "merged/execution-plan.json",
+            "merged/expected-diff.json",
+            "merged/results.json",
+            "retry-ledger.json"
+          ],
+          "start": "2026-12-02T14:08:55.917785+00:00",
+          "end": "2026-12-02T14:08:56.072202+00:00",
+          "wallSeconds": 0.154,
+          "exit": 0,
+          "childExit": 0,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB",
+          "peakRssBytes": 20414464,
+          "scopePeakBytes": 17571840,
+          "scopeMemoryMaxBytes": 68719476736,
+          "scopeSwapMaxBytes": 0,
+          "statusOriginal": {
+            "bytes": 1062,
+            "sha256": "200695924094c3209c6418728ac7e91be24e73b774bdb68a5d46a5abae061cab"
+          },
+          "memoryOriginal": {
+            "bytes": 238,
+            "sha256": "629a05239abaddc2a4cbd7d5cd3bfacaf50c4cef3bb8782b01b6377379eeec88"
+          },
+          "logOriginal": {
+            "bytes": 205,
+            "sha256": "f558648d77f2585b6744cbf08e47aee14bd1d897983d3cd9e6b882ca23dd022a"
+          }
+        }
+      ],
+      "intake": {
+        "fileCount": 16147,
+        "bytes": 1033304451,
+        "originalArchive": {
+          "bytes": 34755509,
+          "sha256": "3369063b07fd006ae919d698a042bfe2f29c114855854bb8a23100aa44820f49"
+        },
+        "originalFileManifest": {
+          "bytes": 4390538,
+          "sha256": "02b1f9717a7903a66688dd4902c80d474d52b6d90795f108c40ce03bbb1b8871"
+        }
+      }
+    },
+    {
+      "phase": "local-controls",
+      "start": "2026-12-02T14:11:45.843656+00:00",
+      "end": "2026-12-02T14:17:19.821500+00:00",
+      "exit": 0,
+      "wallSeconds": 333.97774420003407,
+      "command": [
+        "bash",
+        "<home>/src/benitoite-m014/v10-c3-formal/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/run.sh",
+        "mpgz690edgew",
+        "local-controls"
+      ],
+      "wrapperOriginal": {
+        "bytes": 811,
+        "sha256": "a57e35248cdf492c4b4973244f7e74ab9714c65c530a0deee3e56c7e7be1621d"
+      },
+      "stages": [
+        {
+          "name": "constant-writer-build",
+          "command": [
+            "env",
+            "CARGO_TARGET_DIR=<home>/src/benitoite-m014/v10-c3-formal/target/formal-cli",
+            "cargo",
+            "build",
+            "--locked",
+            "-p",
+            "benitoite",
+            "--features",
+            "formal-exchange",
+            "--example",
+            "binding_relation_inventory"
+          ],
+          "start": "2026-12-02T14:11:46.232574+00:00",
+          "end": "2026-12-02T14:12:41.327681+00:00",
+          "wallSeconds": 55.095,
+          "exit": 0,
+          "childExit": 0,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB",
+          "peakRssBytes": 5002641408,
+          "scopePeakBytes": 5924245504,
+          "scopeMemoryMaxBytes": 68719476736,
+          "scopeSwapMaxBytes": 0,
+          "statusOriginal": {
+            "bytes": 812,
+            "sha256": "1bcdf418ce95f4816b9aedc712e939c26f3c1559c3e89d5a3eb3b91a217262f5"
+          },
+          "memoryOriginal": {
+            "bytes": 242,
+            "sha256": "2bedf40e46513a04eea22bfae844e7aea2c4ef564f78d168301ee2339a2f666d"
+          },
+          "logOriginal": {
+            "bytes": 943,
+            "sha256": "b926764859a1fe293db24f107ac17a680106c59061a1f22791a15377621865b9"
+          }
+        },
+        {
+          "name": "constant-controls",
+          "command": [
+            "python3",
+            "-B",
+            "<home>/src/benitoite-m014/v10-c3-formal/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/controls.py",
+            "constants",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/prep/execution-plan.json",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/constant-controls",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/formal-cli/debug/benitoite",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/formal-cli/debug/examples/binding_relation_inventory"
+          ],
+          "start": "2026-12-02T14:12:41.352921+00:00",
+          "end": "2026-12-02T14:12:51.655698+00:00",
+          "wallSeconds": 10.303,
+          "exit": 0,
+          "childExit": 0,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB",
+          "peakRssBytes": 394002432,
+          "scopePeakBytes": 529870848,
+          "scopeMemoryMaxBytes": 68719476736,
+          "scopeSwapMaxBytes": 0,
+          "statusOriginal": {
+            "bytes": 1154,
+            "sha256": "3fc5290fceb9d0b34f4254218dac2aea86848317e254725d9d360da8f3256afc"
+          },
+          "memoryOriginal": {
+            "bytes": 240,
+            "sha256": "191c0d4ad931e7744a9ac0d15614dade2ebcd351dd58bccdd27bcd5c7c017bf5"
+          },
+          "logOriginal": {
+            "bytes": 95,
+            "sha256": "d6673438429873fccc43746f85490adc22e7a63cb47ba7925164d2789973f2b1"
+          }
+        },
+        {
+          "name": "p1-sample-writer",
+          "command": [
+            "env",
+            "BENITOITE_DESUGAR_DIFF_DIR=<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/p1-sample-writer",
+            "CARGO_PROFILE_TEST_OPT_LEVEL=1",
+            "cargo",
+            "test",
+            "--locked",
+            "--features",
+            "formal-exchange",
+            "--test",
+            "desugar_export",
+            "export_desugar_corpus_p1_sample",
+            "--",
+            "--exact",
+            "--ignored",
+            "--nocapture"
+          ],
+          "start": "2026-12-02T14:12:51.681263+00:00",
+          "end": "2026-12-02T14:13:12.100132+00:00",
+          "wallSeconds": 20.419,
+          "exit": 0,
+          "childExit": 0,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB",
+          "peakRssBytes": 197898240,
+          "scopePeakBytes": 334950400,
+          "scopeMemoryMaxBytes": 68719476736,
+          "scopeSwapMaxBytes": 0,
+          "statusOriginal": {
+            "bytes": 941,
+            "sha256": "225fdfee4ad0559c9a4af56b384e806277f1fff88b8c0b2495f7b8c3f8173774"
+          },
+          "memoryOriginal": {
+            "bytes": 240,
+            "sha256": "f25ee9538e8ad35a02bfeb13a1baff48758facd8cf23cd55158bdcc4928df1bc"
+          },
+          "logOriginal": {
+            "bytes": 414,
+            "sha256": "f6711c3837fbaa302f8f4bf7554ccb53c627509388253e44d812bdf5f474c578"
+          }
+        },
+        {
+          "name": "p1-sample-surface",
+          "command": [
+            "bash",
+            "scripts/check-formal.sh",
+            "_surface",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/p1-sample-writer",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/p1-sample-surface",
+            "named-programs-"
+          ],
+          "start": "2026-12-02T14:13:12.127052+00:00",
+          "end": "2026-12-02T14:17:14.416293+00:00",
+          "wallSeconds": 242.289,
+          "exit": 0,
+          "childExit": 0,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB",
+          "peakRssBytes": 409501696,
+          "scopePeakBytes": 721715200,
+          "scopeMemoryMaxBytes": 68719476736,
+          "scopeSwapMaxBytes": 0,
+          "statusOriginal": {
+            "bytes": 831,
+            "sha256": "fe7174f835bc709f16b94010d88c57ab4ee248e968ca0247dac9236b2b1a116c"
+          },
+          "memoryOriginal": {
+            "bytes": 240,
+            "sha256": "b23732bc85bb808d28f864071f6729e1b068e6fc100769e9fbc45f22f0d68014"
+          },
+          "logOriginal": {
+            "bytes": 17629,
+            "sha256": "6414ac24715a14526d17c2fa9d1904d384720e4e9df3453baa2bee1a3ba43a2a"
+          }
+        },
+        {
+          "name": "hand-written-external",
+          "command": [
+            "python3",
+            "-B",
+            "<home>/src/benitoite-m014/v10-c3-formal/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/controls.py",
+            "hand-written",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/prep/execution-plan.json"
+          ],
+          "start": "2026-12-02T14:17:14.441226+00:00",
+          "end": "2026-12-02T14:17:19.544866+00:00",
+          "wallSeconds": 5.104,
+          "exit": 0,
+          "childExit": 0,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB",
+          "peakRssBytes": 2849247232,
+          "scopePeakBytes": 543350784,
+          "scopeMemoryMaxBytes": 68719476736,
+          "scopeSwapMaxBytes": 0,
+          "statusOriginal": {
+            "bytes": 850,
+            "sha256": "bc86952ae9ccd25789f15788872a2356ec7720c98789b0e1298657d41f04552d"
+          },
+          "memoryOriginal": {
+            "bytes": 241,
+            "sha256": "129df012c2ac27dd343f66c3fa05ca54d20938e8475c54ebe5bfb43c927d375d"
+          },
+          "logOriginal": {
+            "bytes": 1173,
+            "sha256": "f5080eca62aca2278de976d7356a5253a48847acab67346372287890c1429a76"
+          }
+        }
+      ],
+      "intake": {
+        "fileCount": 2534,
+        "bytes": 221283439,
+        "originalArchive": {
+          "bytes": 8418342,
+          "sha256": "320c8e1d5038da81599a6b448b66740d4c30eb92626a9f0d4d35f0c2cde43f48"
+        },
+        "originalFileManifest": {
+          "bytes": 656949,
+          "sha256": "3f4feab469671f64934a2587736078d400ee2c03941a7c3292943947a35b54ce"
+        }
+      }
+    },
+    {
+      "phase": "report",
+      "start": "2026-12-02T14:19:03.898525+00:00",
+      "end": "2026-12-02T14:27:51.831835+00:00",
+      "exit": 0,
+      "wallSeconds": 527.9332181259524,
+      "command": [
+        "bash",
+        "<home>/src/benitoite-m014/v10-c3-formal/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/run.sh",
+        "mpgz690edgew",
+        "report"
+      ],
+      "wrapperOriginal": {
+        "bytes": 794,
+        "sha256": "880e42d16340926ccdc2e8a73360a12a9a3cfae67b49bff64509e0e076e983ae"
+      },
+      "stages": [
+        {
+          "name": "summary-manifests",
+          "command": [
+            "python3",
+            "-B",
+            "<home>/src/benitoite-m014/v10-c3-formal/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/observe.py",
+            "check",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/verified.tree.json",
+            "merged/manifests",
+            "merged/execution-plan.json",
+            "merged/expected-diff.json",
+            "merged/results.json",
+            "retry-ledger.json"
+          ],
+          "start": "2026-12-02T14:19:04.288502+00:00",
+          "end": "2026-12-02T14:19:04.430389+00:00",
+          "wallSeconds": 0.142,
+          "exit": 0,
+          "childExit": 0,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB",
+          "peakRssBytes": 20402176,
+          "scopePeakBytes": 17514496,
+          "scopeMemoryMaxBytes": 68719476736,
+          "scopeSwapMaxBytes": 0,
+          "statusOriginal": {
+            "bytes": 1059,
+            "sha256": "dd82b4e3d5b0185106f82856926168b7ba398106b142840ede57b2eb55823429"
+          },
+          "memoryOriginal": {
+            "bytes": 238,
+            "sha256": "482fad55ddf37c057444354a5e19dca6352809bb2c7bd4345735770293e2db0a"
+          },
+          "logOriginal": {
+            "bytes": 205,
+            "sha256": "66ac23f32092707fabea6ff3327aafc1094b0137327b46dcf816bd27b91d3a94"
+          }
+        },
+        {
+          "name": "summary",
+          "command": [
+            "python3",
+            "-B",
+            "<home>/src/benitoite-m014/v10-c3-formal/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/readback.py",
+            "summarize",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/merged",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/summary",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/logs/mpgz690edgew/merge/status.json",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/logs/mpgz690edgew/verify/status.json",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/parts.tsv"
+          ],
+          "start": "2026-12-02T14:19:04.455214+00:00",
+          "end": "2026-12-02T14:27:51.589739+00:00",
+          "wallSeconds": 527.134,
+          "exit": 0,
+          "childExit": 0,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB",
+          "peakRssBytes": 605192192,
+          "scopePeakBytes": 857923584,
+          "scopeMemoryMaxBytes": 68719476736,
+          "scopeSwapMaxBytes": 0,
+          "statusOriginal": {
+            "bytes": 1253,
+            "sha256": "4c04cde2d33da52ec09529d7fc6670f1d6093478680dacd9bf300cec18291376"
+          },
+          "memoryOriginal": {
+            "bytes": 240,
+            "sha256": "aa5d68f2733064a7a572268ea4448447fa8899916bc0887380af41eb79f6f087"
+          },
+          "logOriginal": {
+            "bytes": 203,
+            "sha256": "e953e1c052a2ecd909dcf0ead7bc41f8d46f2e0c225157814663955eb63cca71"
+          }
+        }
+      ],
+      "intake": {
+        "fileCount": 26,
+        "bytes": 11387168,
+        "originalArchive": {
+          "bytes": 1150537,
+          "sha256": "17f4ded3197f0b14b2ff4e1708bfcc31fe04affbfe38a3d134d43adec895a20c"
+        },
+        "originalFileManifest": {
+          "bytes": 6850,
+          "sha256": "2157c6b45e93f4be525866362059294727064fe40fd9865e9d927a2f56d9e34b"
+        }
+      }
+    },
+    {
+      "phase": "s10-capture",
+      "start": "2026-12-02T14:36:33.469189+00:00",
+      "end": "2026-12-02T14:42:58.526047+00:00",
+      "exit": 0,
+      "wallSeconds": 385.05675837094896,
+      "command": [
+        "bash",
+        "<home>/src/benitoite-m014/v10-c3-formal/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/run.sh",
+        "mpgz690edgew",
+        "s10-capture"
+      ],
+      "wrapperOriginal": {
+        "bytes": 805,
+        "sha256": "cb765d0f98e5e6e8ebbcc48c0a8e2935442049d975e72cac14fcfee31fc5584b"
+      },
+      "stages": [
+        {
+          "name": "s10-capture",
+          "command": [
+            "env",
+            "CARGO_TARGET_DIR=<home>/src/benitoite-m014/v10-c3-formal/target/formal-exchange",
+            "python3",
+            "-B",
+            "<home>/src/benitoite-m014/v10-c3-formal/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/s10.py",
+            "capture",
+            "<home>/src/benitoite-m014/v10-c3-formal",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/s10-expected"
+          ],
+          "start": "2026-12-02T14:36:33.857763+00:00",
+          "end": "2026-12-02T14:42:58.278478+00:00",
+          "wallSeconds": 384.421,
+          "exit": 0,
+          "childExit": 0,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB",
+          "peakRssBytes": 2322972672,
+          "scopePeakBytes": 2790215680,
+          "scopeMemoryMaxBytes": 68719476736,
+          "scopeSwapMaxBytes": 0,
+          "statusOriginal": {
+            "bytes": 994,
+            "sha256": "c0a547b7d29fbb425cfea71530452b92c22f0b891918e2e822798190152b92e6"
+          },
+          "memoryOriginal": {
+            "bytes": 242,
+            "sha256": "c37e9c26f34edbf73ae8bcdf27f5e08f29bf41957eebf02392795429538ba2d2"
+          },
+          "logOriginal": {
+            "bytes": 167,
+            "sha256": "ae19ae4012cb2c7d92cdba2980bfedd5198a4d53a98900497d91f6d334f463a8"
+          }
+        }
+      ],
+      "intake": {
+        "fileCount": 27,
+        "bytes": 27739343,
+        "originalArchive": {
+          "bytes": 1533651,
+          "sha256": "7f18f74faaa0b1d5554ce47952ceab328da452534d35951b67dc96c27d512109"
+        },
+        "originalFileManifest": {
+          "bytes": 7161,
+          "sha256": "4f1994e2be6464d03aa805ee5c0288a8ced6bc70c029595a0a8849493702541f"
+        }
+      }
+    },
+    {
+      "phase": "s10-audit",
+      "start": "2026-12-02T14:45:32.260172+00:00",
+      "end": "2026-12-02T14:46:19.707941+00:00",
+      "exit": 0,
+      "wallSeconds": 47.447674251161516,
+      "command": [
+        "bash",
+        "<home>/src/benitoite-m014/v10-c3-formal/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/run.sh",
+        "mpgz690edgew",
+        "s10-audit"
+      ],
+      "wrapperOriginal": {
+        "bytes": 801,
+        "sha256": "f5c66465c2fb3f5e0f7be01b000ee9e9991a4a3fa04f7c04af5e6a99dd0b783e"
+      },
+      "stages": [
+        {
+          "name": "s10-audit",
+          "command": [
+            "python3",
+            "-B",
+            "<home>/src/benitoite-m014/v10-c3-formal/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/s10.py",
+            "audit",
+            "<home>/src/benitoite-m014/v10-c3-formal",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/s10-expected",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/s10-audit",
+            "--summary",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/summary",
+            "--worker",
+            "m1macmini=<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/incoming/results-m1macmini",
+            "--worker",
+            "intelmacmini=<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/incoming/results-intelmacmini",
+            "--worker",
+            "mpgz690edgew=<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/results-mpgz690edgew"
+          ],
+          "start": "2026-12-02T14:45:32.781004+00:00",
+          "end": "2026-12-02T14:46:19.469316+00:00",
+          "wallSeconds": 46.688,
+          "exit": 0,
+          "childExit": 0,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB",
+          "peakRssBytes": 1057837056,
+          "scopePeakBytes": 1289662464,
+          "scopeMemoryMaxBytes": 68719476736,
+          "scopeSwapMaxBytes": 0,
+          "statusOriginal": {
+            "bytes": 1579,
+            "sha256": "6ee25be21f829c95aba9ce596934bf9c31e17391cccb65b051edc7154b6d595a"
+          },
+          "memoryOriginal": {
+            "bytes": 242,
+            "sha256": "6a089cc9543e1386c9623c98a742ef0bfa41226e90920b77e0795d71041a034e"
+          },
+          "logOriginal": {
+            "bytes": 289,
+            "sha256": "f9c8256939ef42e868065905c23fc2f1c8ed1fac65e15ebb3efdb61b032e3c73"
+          }
+        }
+      ],
+      "intake": {
+        "fileCount": 21,
+        "bytes": 63995106,
+        "originalArchive": {
+          "bytes": 3629545,
+          "sha256": "a15d70a38ac18357019b136e93f78acb32d55b54806ea1c29ce670cafc57df19"
+        },
+        "originalFileManifest": {
+          "bytes": 5639,
+          "sha256": "5ffec517af8b73e1f2e557fc67217a4262fdefc67e092f90eaf28693e1f9f3fd"
+        }
+      }
+    },
+    {
+      "phase": "old",
+      "start": "2026-12-02T14:57:11.005854+00:00",
+      "end": "2026-12-02T16:44:55.531039+00:00",
+      "exit": 0,
+      "wallSeconds": 6464.525091207121,
+      "command": [
+        "bash",
+        "<home>/src/benitoite-m014/v10-c3-formal/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/run.sh",
+        "mpgz690edgew",
+        "old",
+        "<home>/src/benitoite-m014/r50q/target/fconn-r50q4/merged-4a"
+      ],
+      "wrapperOriginal": {
+        "bytes": 864,
+        "sha256": "4d62697e64286ff38bd83435a3beaeb2a8b38ab8ee0f6f90415d81411fa2cc96"
+      },
+      "stages": [
+        {
+          "name": "old-fingerprints",
+          "command": [
+            "python3",
+            "-B",
+            "<home>/src/benitoite-m014/v10-c3-formal/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/readback.py",
+            "old",
+            "<home>/src/benitoite-m014/r50q/target/fconn-r50q4/merged-4a"
+          ],
+          "start": "2026-12-02T14:57:11.523936+00:00",
+          "end": "2026-12-02T14:57:12.133708+00:00",
+          "wallSeconds": 0.61,
+          "exit": 0,
+          "childExit": 0,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB",
+          "peakRssBytes": 203792384,
+          "scopePeakBytes": 295333888,
+          "scopeMemoryMaxBytes": 68719476736,
+          "scopeSwapMaxBytes": 0,
+          "statusOriginal": {
+            "bytes": 807,
+            "sha256": "2895de86f996935102efe15835b05e645a5cb448ff4d5a426d2f56669cace520"
+          },
+          "memoryOriginal": {
+            "bytes": 240,
+            "sha256": "b0b945af22a992c3b0f0d4df46b086692d26e6ece81264e6a6e0f37377af9743"
+          },
+          "logOriginal": {
+            "bytes": 290,
+            "sha256": "ee213004ca0f2ed934941560ee31d9d1033de7ac61589a35264cd1f0211b2a75"
+          }
+        },
+        {
+          "name": "compare-results",
+          "command": [
+            "bash",
+            "scripts/check-formal.sh",
+            "compare-results",
+            "--left",
+            "<home>/src/benitoite-m014/r50q/target/fconn-r50q4/merged-4a",
+            "--right",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/merged",
+            "--output",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/compare-results.json"
+          ],
+          "start": "2026-12-02T14:57:12.159720+00:00",
+          "end": "2026-12-02T16:41:39.461747+00:00",
+          "wallSeconds": 6267.302,
+          "exit": 1,
+          "childExit": 1,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB",
+          "peakRssBytes": 28857397248,
+          "scopePeakBytes": 49377927168,
+          "scopeMemoryMaxBytes": 68719476736,
+          "scopeSwapMaxBytes": 0,
+          "statusOriginal": {
+            "bytes": 934,
+            "sha256": "ee1e9cb52d75f429b727534884a68c82453d39a7adc7645fa6cb8e701e50b840"
+          },
+          "memoryOriginal": {
+            "bytes": 244,
+            "sha256": "50c6ef6e95ca848fe466d46c38cd9a4582693f468f1c56f6ae15c6170a6cba56"
+          },
+          "logOriginal": {
+            "bytes": 3388,
+            "sha256": "4f8a1913fd482bed62e97c97b868dd1751ec713c964894e2040a09c486eb654f"
+          }
+        },
+        {
+          "name": "proof-compare",
+          "command": [
+            "python3",
+            "-B",
+            "scripts/check/formal_proof_compare.py",
+            "--left",
+            "<home>/src/benitoite-m014/r50q/target/fconn-r50q4/merged-4a",
+            "--right",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/merged",
+            "--output",
+            "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/proof-compare.json"
+          ],
+          "start": "2026-12-02T16:41:39.486752+00:00",
+          "end": "2026-12-02T16:44:55.233840+00:00",
+          "wallSeconds": 195.747,
+          "exit": 1,
+          "childExit": 1,
+          "rssMeter": "getrusage(RUSAGE_CHILDREN).ru_maxrss",
+          "rawRssUnit": "KiB",
+          "peakRssBytes": 1273929728,
+          "scopePeakBytes": 3887484928,
+          "scopeMemoryMaxBytes": 68719476736,
+          "scopeSwapMaxBytes": 0,
+          "statusOriginal": {
+            "bytes": 933,
+            "sha256": "5a16ccc1defb20cc2cf0a9bff0a6f6b3198ef0c65951308123ce79742a8b686e"
+          },
+          "memoryOriginal": {
+            "bytes": 242,
+            "sha256": "df2621a0e5cffccfd81322ad0ede6216db5b97ee122a990b064959c3988e0078"
+          },
+          "logOriginal": {
+            "bytes": 2594,
+            "sha256": "9f318a410501b3d1cff23a1b3aa83d9eb8c7358aa0705d7bf4059ddced78b0fb"
+          }
+        }
+      ],
+      "intake": {
+        "fileCount": 26,
+        "bytes": 123289859,
+        "originalArchive": {
+          "bytes": 7032323,
+          "sha256": "f91ca0e4e89921d8f19c07a0c7610eda70e9406a3d2a431640b2850395e266ae"
+        },
+        "originalFileManifest": {
+          "bytes": 7023,
+          "sha256": "74cebcacf93de2cb1db2052dab1c6fb5ce1fa031bf35c0a90761335f19af9843"
+        }
+      }
+    }
+  ],
+  "result": {
+    "merged": {
+      "bytes": 36573953,
+      "sha256": "5e0fd6cbac983e270d10eeb50fda21c79332dd521f36e6cb56dc6d918a7e7099"
+    },
+    "manifests": [
+      {
+        "path": "manifests/coverage.json",
+        "bytes": 10088,
+        "sha256": "81d637a85a1e9500af0e04f0ac2d43f5a5bbb1af8f9c39e67842ea2d65013a51",
+        "references": 63
+      },
+      {
+        "path": "manifests/desugar.json",
+        "bytes": 33986561,
+        "sha256": "dd67e22b16454152d47d07ed352703e5fef8c040c78d56c3cfe6ae3d1b979527",
+        "references": 186763
+      },
+      {
+        "path": "manifests/interval.json",
+        "bytes": 2943170,
+        "sha256": "a7c62e4a0d979385ef1d33ee792076668a4aa74fd1ca33f39724318b508dceef",
+        "references": 16074
+      }
+    ],
+    "parts": {
+      "planned": 139,
+      "selected": 139,
+      "withBuilds": 157,
+      "buildPairs": 18,
+      "usedBuildPairs": 18
+    },
+    "selectedByNode": {
+      "mpgz690edgew": 129,
+      "intelmacmini": 14,
+      "m1macmini": 14
+    },
+    "firstAttemptOnly": true,
+    "reusedParts": [],
+    "counts": {
+      "accepted": 53399,
+      "rejected": 1,
+      "matched": 53399,
+      "mismatched": 0,
+      "knownNarrower": 0,
+      "expectedRejection": 1,
+      "notComparable": 24,
+      "excluded": 499,
+      "notReached": 0,
+      "preparationFailed": 0
+    },
+    "terminal": {
+      "unknown": 0,
+      "exchangeIncomplete": 0,
+      "p1Violations": 0,
+      "productionUnknown": 0,
+      "notReached": 0,
+      "preparationFailed": 0,
+      "mismatched": 0
+    },
+    "surfaceBatch": {
+      "golden": {
+        "matched": 1193,
+        "tailMatchNormalized": 0,
+        "outOfScope": 0,
+        "lazyRestriction": 0,
+        "mismatched": 0,
+        "preparationFailure": 0
+      },
+      "random": {
+        "matched": 50778,
+        "tailMatchNormalized": 0,
+        "outOfScope": 0,
+        "lazyRestriction": 0,
+        "mismatched": 0,
+        "preparationFailure": 0
+      }
+    },
+    "namedFinal": {
+      "inputs": 1951,
+      "definitions": 74127,
+      "coverage": 22535
+    },
+    "production": {
+      "initial": {
+        "acceptedAtBoth": 1407,
+        "comparisonOnly": 0,
+        "productionOnly": 0,
+        "acceptedAtNeither": 21
+      },
+      "rechecked": {
+        "acceptedAtBoth": 1407,
+        "comparisonOnly": 21,
+        "productionOnly": 0,
+        "acceptedAtNeither": 0
+      }
+    },
+    "externalReasonRows": {
+      "externaltype": 0,
+      "externalfunction": 0,
+      "externalUnclassified": 0
+    },
+    "s10": {
+      "inputCounts": {
+        "golden": 951,
+        "random": 1000
+      },
+      "wholeBudgetInputs": 1,
+      "counts": {
+        "sourceDeclarations": 52014,
+        "bundleBodies": 52014,
+        "withoutBudgetInCorpus": 0,
+        "accepted": 1452,
+        "rejected": 496,
+        "preparationFailed": 3,
+        "surfaceBodies": 51972,
+        "productionTerminals": 1428,
+        "aboveProductionInputs": 5,
+        "aboveProductionQueries": 56,
+        "notRun": 499,
+        "outOfScope": 24,
+        "queries:user": 10703,
+        "wholeBudgetBodies:bundle": 2,
+        "wholeBudgetBodies:part": 2
+      },
+      "violations": {
+        "missing": 0,
+        "duplicate": 0,
+        "unknownOwner": 0,
+        "valueMismatch": 0
+      },
+      "differences": [],
+      "aboveProductionKeys": [
+        {
+          "group": "golden",
+          "input": "testdata/packages/json-wasm-same",
+          "queries": 4
+        },
+        {
+          "group": "golden",
+          "input": "testdata/packages/todo-handler",
+          "queries": 24
+        },
+        {
+          "group": "golden",
+          "input": "testdata/types/function-proof-steps-accepted.bnt",
+          "queries": 8
+        },
+        {
+          "group": "golden",
+          "input": "testdata/types/method-proof-steps-owned.bnt",
+          "queries": 8
+        },
+        {
+          "group": "golden",
+          "input": "testdata/types/method-proof-steps-project",
+          "queries": 12
+        }
+      ]
+    },
+    "s10EntryExclusions": [
+      {
+        "key": {
+          "group": "golden",
+          "input": "testdata/modules/c11-no-main",
+          "kind": "program",
+          "name": null
+        },
+        "reason": "NoMainFile"
+      },
+      {
+        "key": {
+          "group": "golden",
+          "input": "testdata/test/check_error",
+          "kind": "program",
+          "name": null
+        },
+        "reason": "NoMainFile"
+      },
+      {
+        "key": {
+          "group": "golden",
+          "input": "testdata/test/directory",
+          "kind": "program",
+          "name": null
+        },
+        "reason": "NoMainFile"
+      }
+    ]
+  },
+  "designerAcceptanceEvaluated": false,
+  "finalRead": {
+    "originalStdout": {
+      "bytes": 10062,
+      "sha256": "2a3ddb90b03f458d5573c516bcad9f1d13511a9a8c661640e5085d378ca25f82"
+    },
+    "originalStderr": {
+      "bytes": 297,
+      "sha256": "a57946e8eb42ae322834d03a775716ca1395d2eed4e208d3bcc9019bc6617d17"
+    },
+    "recheckExit": 0,
+    "checks": [
+      {
+        "command": [
+          "/usr/bin/python3",
+          "-B",
+          "<home>/src/benitoite-m014/v10-c3-formal/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/observe.py",
+          "check",
+          "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/incoming/results-m1macmini",
+          "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/incoming/results-m1macmini.tree.json"
+        ],
+        "exit": 0
+      },
+      {
+        "command": [
+          "/usr/bin/python3",
+          "-B",
+          "<home>/src/benitoite-m014/v10-c3-formal/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/observe.py",
+          "check",
+          "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/incoming/results-intelmacmini",
+          "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/incoming/results-intelmacmini.tree.json"
+        ],
+        "exit": 0
+      },
+      {
+        "command": [
+          "/usr/bin/python3",
+          "-B",
+          "<home>/src/benitoite-m014/v10-c3-formal/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/observe.py",
+          "check",
+          "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/results-mpgz690edgew",
+          "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/results-mpgz690edgew.tree.json"
+        ],
+        "exit": 0
+      },
+      {
+        "command": [
+          "/usr/bin/python3",
+          "-B",
+          "<home>/src/benitoite-m014/v10-c3-formal/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/observe.py",
+          "check",
+          "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202",
+          "<home>/src/benitoite-m014/v10-c3-formal/target/f-final-c3-20261202/verified.tree.json",
+          "merged/manifests",
+          "merged/execution-plan.json",
+          "merged/expected-diff.json",
+          "merged/results.json",
+          "retry-ledger.json"
+        ],
+        "exit": 0
+      }
+    ],
+    "retryInventories": {
+      "m1macmini": {
+        "bytes": 3,
+        "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+      },
+      "intelmacmini": {
+        "bytes": 3,
+        "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+      },
+      "mpgz690edgew": {
+        "bytes": 3,
+        "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+      }
+    },
+    "outputs": [
+      {
+        "path": "verified.tree.json",
+        "bytes": 1065,
+        "sha256": "9b62932d840613e3d0fa01449236ec47a8b1292e891185576c36efef2064d713"
+      },
+      {
+        "path": "retry-ledger.json",
+        "bytes": 3,
+        "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+      },
+      {
+        "path": "compare-results.json",
+        "bytes": 115863126,
+        "sha256": "7c5ffb18112dc2a1e6516344ac9d575db0cb7577ea7c43b7cf43e34ed8a0df98"
+      },
+      {
+        "path": "proof-compare.json",
+        "bytes": 23554,
+        "sha256": "c36664992500779047829c853b337a2cb84ae0895b605a9b00645ca599b75737"
+      },
+      {
+        "path": "summary/above-production.json",
+        "bytes": 472056,
+        "sha256": "f4eac0e7bcf868f7189c1d17db4b4c472bb1f55e7c3df310196f49bf7d078d79"
+      },
+      {
+        "path": "summary/c16.json",
+        "bytes": 396181,
+        "sha256": "a341fca4b3aae2059944381d6e13493953c001dea94d5d2f703dc0c47d23ac81"
+      },
+      {
+        "path": "summary/external.json",
+        "bytes": 1151764,
+        "sha256": "be26ece6aa2ccf07cea1699e6c2566460bce919f23999fbd0a783e64b83f2591"
+      },
+      {
+        "path": "summary/production.json",
+        "bytes": 1888652,
+        "sha256": "a367e48d33e208c388329c386685bd02d8edf2c5607cec13e6ea47c8de6d0e2d"
+      },
+      {
+        "path": "summary/stages.json",
+        "bytes": 82068,
+        "sha256": "aecb904d3d25bac745f7f36277f738920eb5ae7d768d3288f749734f1e63a5ea"
+      },
+      {
+        "path": "summary/summary.json",
+        "bytes": 17155,
+        "sha256": "7f035975fadeef60cff7e7df543dab28cd1dcf3597362b2e384824538d9028ec"
+      },
+      {
+        "path": "s10-audit/p1-acceptance.jsonl",
+        "bytes": 56597230,
+        "sha256": "347cc676a134381cc287b304a4b6f6d078e64543d89ac009df7882c52f6d65f4"
+      },
+      {
+        "path": "s10-audit/s10-summary.json",
+        "bytes": 1814,
+        "sha256": "262f7fefe48a73af591dbcb238c1e2f2861613464dc986414515a1c2bb588492"
+      }
+    ]
+  }
+}

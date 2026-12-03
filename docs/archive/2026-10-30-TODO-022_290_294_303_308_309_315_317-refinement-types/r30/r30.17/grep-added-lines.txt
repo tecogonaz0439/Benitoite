@@ -1,0 +1,16 @@
++            assert!(out.lock().unwrap().is_empty());
++            assert_eq!(out.lock().unwrap().as_slice(), b"started");
++            let required = &program.entry_bases[&program.main.unwrap()];
++                let path = Path::parse("/bound").unwrap();
++                .unwrap();
++                assert!(out.lock().unwrap().is_empty());
++                assert_eq!(out.lock().unwrap().as_slice(), b"started");
++        assert!(out.lock().unwrap().is_empty());
++            std::fs::write(&entry.path, &source).unwrap();
++            let input = run_input_with_home(&entry, vec![], fixture.0.clone(), None).unwrap();
++                std::fs::write(&entry.path, &source).unwrap();
++                let input = run_input(&entry, vec![], fixture.0.clone()).unwrap();
++        let output = std::process::Command::new(std::env::current_exe().unwrap())
++            .unwrap();
++            std::fs::write(&entry.path, &source).unwrap();
++            let input = run_input_with_home(&entry, vec![], fixture.0.clone(), None).unwrap();

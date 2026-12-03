@@ -1,0 +1,10 @@
+function keep(m: Map[String, Integer]{v | Map.size(v) = 1}) -> Map[String, Integer]{v | Map.size(v) = 1}
+  return m
+end function
+function use(m: Map[String, Integer]{v | Map.size(v) = 1}) -> Unit
+  bind n <- keep(m: m)
+  ()
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,7 @@
+function f(r: Reference[Integer{v | 0 < v}]) -> Unit
+  bind s: Reference[Integer] <- r
+  ()
+end function
+function main() -> Unit
+  ()
+end function

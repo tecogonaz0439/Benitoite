@@ -1,0 +1,16 @@
+record Span
+  low: Integer
+  high: Integer
+end record
+type S = Span{x | Span.low(x) <= Span.high(x)}
+trait Sh[T]
+  function sh(x: T) -> String
+end trait
+implement Sh[S]
+  function sh(x: S) -> String
+    return "a"
+  end function
+end implement
+function main() -> Unit
+  ()
+end function

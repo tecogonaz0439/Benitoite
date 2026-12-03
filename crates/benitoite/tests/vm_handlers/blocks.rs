@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex};
 
 // 関門: block の脱糖でラムダや return の境界を増やす退行、最後の値の欠落、
 // ガードの巻き戻しや説明の先行/重複評価を固定した結果で検出する。
-// spec: 01-02 ブロック式
+// spec: 01-02 Block expressions
 #[test]
 fn block_values_returns_guards_and_die_reach_vm_and_reference() {
     let imports = "import Benitoite.StringBuilder\nimport Benitoite.ListBuilder\nimport Benitoite.BytesBuilder\nimport Benitoite.Bytes\nimport Benitoite.Unofficial.IO.Process\neffect Pause\n function pause() -> Unit\nend effect\n";
@@ -128,9 +128,23 @@ fn check_execution(name: &str, source: &str, expected: &str, die: Option<&str>) 
     );
     let core = pipeline::desugar_checked(checked.program.as_ref().unwrap()).unwrap();
     assert!(benitoite::ir::check::check_program(&core).is_empty());
-    let program = pipeline::compile(&core, Arc::clone(&checked.sources)).unwrap();
+    let program = pipeline::compile(
+        &core,
+        Arc::clone(&checked.sources),
+        &checked.program.as_ref().unwrap().types.narrowed,
+    )
+    .unwrap();
     benitoite::bytecode::verify::verify(&program).unwrap();
     let input = RunInput {
+        path_env: benitoite::types::scope::expr::PathEnv::new(
+            benitoite::types::scope::Path::parse("/scripts").unwrap(),
+            benitoite::types::scope::Path::parse("/work").unwrap(),
+            Some(benitoite::types::scope::Path::parse("/home").unwrap()),
+            None,
+            None,
+            None,
+        )
+        .unwrap(),
         arguments: vec![],
         working_directory: "/".into(),
         script_directory: "/".into(),

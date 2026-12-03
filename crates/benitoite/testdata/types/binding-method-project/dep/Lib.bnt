@@ -1,0 +1,15 @@
+trait Measure[T]
+  function measure(x: Integer{v | 0 < v}, tag: T) -> Integer{v | 1 < v}
+end trait
+implement Measure[Unit]
+  @proofSteps(9000)
+  function measure(x: Integer{v | 0 < v}, tag: Unit) -> Integer{v | 1 < v}
+    bind y <- 2
+    return y
+  end function
+end implement
+public function probe() -> Unit
+  bind y <- 1
+  bind _ <- Measure.measure(x: y, tag: ())
+  return ()
+end function

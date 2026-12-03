@@ -1,5 +1,5 @@
-// spec: 01-08 正格評価
-// ゴールデン検査の時間を抑えるため、5 万要素に抑える。差分比較からは外す。64 KiB の上限で長さに比例した入れ子も検出する（設計書 03-06「関数を引数にとる関数の共通の規則」、07-03「差分テスト」）。
+// spec: 01-08 Strict evaluation
+// ゴールデン検査の時間を抑えるため、5 万要素に抑える。差分比較からは外す。64 KiB の上限で長さに比例した入れ子も検出する（設計書 03-06「Common rules for functions taking functions」、07-03「Differential testing」）。
 import Benitoite.Unofficial.IO.Console
 
 function main() -> Unit uses Console.Write

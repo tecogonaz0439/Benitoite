@@ -1,0 +1,9 @@
+function build() -> Boolean
+ bind f <- lambda(n: Integer)
+ return lazy (n + 3) end lazy
+ end lambda
+ return Lazy.force(f(2)) = 5
+end function
+function main() -> Unit
+ ()
+end function

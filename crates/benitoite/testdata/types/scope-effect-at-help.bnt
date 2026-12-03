@@ -1,0 +1,22 @@
+// spec: 01-07 Closed scope arguments
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+// 絶対形の範囲は起点付きの上限に覆われない。同じ起点の At を案内する。
+function based(p: String) -> String uses File.Read["{root}/data/**"]
+  return match Scope.checkPathIn(pattern: "/data/**", path: p) with
+    case Result.Ok(x) -> match File.readTextIn(path: x) with
+      case Result.Ok(t) -> t
+      case Result.Error(_) -> ""
+    end match
+    case Result.Error(_) -> ""
+  end match
+end function
+// 絶対形どうしの被覆の誤りには At を案内しない。
+function callee() -> Unit uses File.Read["/**"]
+end function
+function absolute() -> Unit uses File.Read["/data/**"]
+  callee()
+end function
+function main() -> Unit
+  ()
+end function

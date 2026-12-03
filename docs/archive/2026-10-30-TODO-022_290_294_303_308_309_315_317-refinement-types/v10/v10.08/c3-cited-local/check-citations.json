@@ -1,0 +1,527 @@
+{
+  "citations": [
+    {
+      "check_inputs": "input-identity.json",
+      "citation": {
+        "date": "2026-12-02",
+        "designer_acceptance": false,
+        "reason": "二manifest・二lock・許諾/勧告の設定・実行器・固定ツールチェーンはC2とC3で同じ。唯一の実装差formal_plan.pyはこの名指し二単位から起動されない。",
+        "rerun": "入力/設定/道具/DBの更新が必要な時は当該二単位。今回は同日の保存済みDBの観測を引用し、新しいDB取得とはしない。",
+        "result": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/c2-local/change/summary.json",
+        "reviewer": "Codex cli_expected（取りまとめ依頼に基づく引用適否の確認）"
+      },
+      "execution": {
+        "advisories": {
+          "report": "advisories/report.json",
+          "targets": [
+            {
+              "count": 12,
+              "databases": [
+                {
+                  "fetched": "2026-12-02T01:23:01.110616Z",
+                  "url": "https://github.com/RustSec/advisory-db"
+                },
+                {
+                  "commit": "8b46c1ad6c00f8bf237b4b12a64652364eb3b2e8",
+                  "path": "<db>/advisory-db-3157b0e258782691"
+                }
+              ],
+              "ids": [
+                "RUSTSEC-2026-0422",
+                "RUSTSEC-2026-0423",
+                "RUSTSEC-2026-0424",
+                "RUSTSEC-2026-0486",
+                "RUSTSEC-2026-0566",
+                "RUSTSEC-2026-0567",
+                "RUSTSEC-2026-0568",
+                "RUSTSEC-2026-0569",
+                "RUSTSEC-2026-0570",
+                "RUSTSEC-2026-0571",
+                "RUSTSEC-2026-0572",
+                "RUSTSEC-2026-0573"
+              ],
+              "name": "workspace",
+              "raw": {
+                "command": [
+                  "cargo",
+                  "deny",
+                  "--format",
+                  "json",
+                  "--log-level",
+                  "debug",
+                  "--manifest-path",
+                  "Cargo.toml",
+                  "--config",
+                  "<repo>/target/check-advisories/20261202T012300Z-npi79h8u/deny.effective.toml",
+                  "--locked",
+                  "check",
+                  "advisories"
+                ],
+                "error": null,
+                "exit": 1,
+                "finished": "2026-12-02T01:23:01.217673+00:00",
+                "started": "2026-12-02T01:23:00.379020+00:00",
+                "stderr": "workspace.stderr",
+                "stdout": "workspace.stdout"
+              },
+              "state": "advisories"
+            },
+            {
+              "count": 11,
+              "databases": [
+                {
+                  "fetched": "2026-12-02T01:23:01.969101Z",
+                  "url": "https://github.com/RustSec/advisory-db"
+                },
+                {
+                  "commit": "8b46c1ad6c00f8bf237b4b12a64652364eb3b2e8",
+                  "path": "<db>/advisory-db-3157b0e258782691"
+                }
+              ],
+              "ids": [
+                "RUSTSEC-2026-0422",
+                "RUSTSEC-2026-0423",
+                "RUSTSEC-2026-0424",
+                "RUSTSEC-2026-0566",
+                "RUSTSEC-2026-0567",
+                "RUSTSEC-2026-0568",
+                "RUSTSEC-2026-0569",
+                "RUSTSEC-2026-0570",
+                "RUSTSEC-2026-0571",
+                "RUSTSEC-2026-0572",
+                "RUSTSEC-2026-0573"
+              ],
+              "name": "fuzz",
+              "raw": {
+                "command": [
+                  "cargo",
+                  "deny",
+                  "--format",
+                  "json",
+                  "--log-level",
+                  "debug",
+                  "--manifest-path",
+                  "fuzz/Cargo.toml",
+                  "--config",
+                  "<repo>/target/check-advisories/20261202T012300Z-npi79h8u/deny.effective.toml",
+                  "--locked",
+                  "check",
+                  "advisories"
+                ],
+                "error": null,
+                "exit": 1,
+                "finished": "2026-12-02T01:23:02.053252+00:00",
+                "started": "2026-12-02T01:23:01.228990+00:00",
+                "stderr": "fuzz.stderr",
+                "stdout": "fuzz.stdout"
+              },
+              "state": "advisories"
+            }
+          ],
+          "unitExit": 0
+        },
+        "commands": [
+          {
+            "argv": [
+              "scripts/check.sh",
+              "--level",
+              "change",
+              "--base",
+              "80e8127a4f7edff946529153b2002666cc35edc1",
+              "--only",
+              "licenses,advisories",
+              "--dry-run"
+            ],
+            "cwd": "<repo>",
+            "elapsedSeconds": 0.009085457999999935,
+            "finished": "2026-12-02T01:22:59.962664+00:00",
+            "label": "dry-run",
+            "returncode": 0,
+            "started": "2026-12-02T01:22:59.953581+00:00",
+            "stderr": {
+              "bytes": 0,
+              "path": "commands/007/stderr.raw",
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "stdout": {
+              "bytes": 1114,
+              "path": "commands/007/stdout.raw",
+              "sha256": "8fe1fb6ae3e175831cc1a8c9d4d4486b4ab3cc6e3c4f6653117cdfed628a8041"
+            },
+            "timedOut": false
+          },
+          {
+            "argv": [
+              "scripts/check.sh",
+              "--level",
+              "change",
+              "--base",
+              "80e8127a4f7edff946529153b2002666cc35edc1",
+              "--only",
+              "licenses,advisories"
+            ],
+            "cwd": "<repo>",
+            "elapsedSeconds": 2.106541959,
+            "finished": "2026-12-02T01:23:02.069921+00:00",
+            "label": "check/change",
+            "returncode": 0,
+            "started": "2026-12-02T01:22:59.963379+00:00",
+            "stderr": {
+              "bytes": 0,
+              "path": "commands/008/stderr.raw",
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "stdout": {
+              "bytes": 70514,
+              "path": "commands/008/stdout.raw",
+              "sha256": "7534742e7fc5284bede3cbae9842177c5c3a77c133072c3878c8bbcd42d4a1cb"
+            },
+            "timedOut": false
+          }
+        ],
+        "dry_run_output": "== plan: level change against 80e8127a4f7edff946529153b2002666cc35edc1 (changed files not classified) (partial selection: --only licenses,advisories)\n   [licenses] because of --only (estimate: seconds to a few min)\n      command: check_licenses (Python compares deny.toml and scripts/release/about.toml; cargo deny --version; cargo deny check licenses)\n   [advisories] because of --only (estimate: ~1-3 min; initial DB fetch unknown)\n      command: python3 -B scripts/check/advisories.py (save raw output/status and target results under target/check-advisories/)\n        cargo deny --version\n        cargo deny --format json --log-level debug --manifest-path Cargo.toml --config deny.toml --locked check advisories\n        cargo deny --format json --log-level debug --manifest-path fuzz/Cargo.toml --config deny.toml --locked check advisories\n        DB override: <db> (copy deny.toml; add db-path only; both commands use the copy)\n   later: stage checks named connections; change covers full regression; release checks the candidate\n",
+        "environment_limits": "手元実行器の検査timeout既定1800秒・版照会60秒。外側のoverride値は元summaryに記録がなく未取得。両実行ともtimedOut=false。製品/Leanのビルド・検査なし。64GiB等の本番scopeはこの検査へ適用していない。",
+        "finished": "2026-12-02T01:23:04.347317+00:00",
+        "level": "change",
+        "report": {
+          "config_sha256": "be3a44ae7ba8be1804238592020094f8c49b5e9e9ed2fc0f625d6d72f5ab5d31",
+          "effective_config_sha256": "d5b98243f07c231a6dad8553baeff313ce71fde8e4aca7a6bfaf491af72fed9a",
+          "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/c2-local/change/advisories/report.json",
+          "sha256": "aa87c16a904049ea780e4d5ad8e30b47d47d2b758043bb079c2305d860d2751a",
+          "version": {
+            "command": [
+              "cargo",
+              "deny",
+              "--version"
+            ],
+            "error": null,
+            "exit": 0,
+            "finished": "2026-12-02T01:23:00.378838+00:00",
+            "started": "2026-12-02T01:23:00.352862+00:00",
+            "stderr": "version.stderr",
+            "stdout": "version.stdout"
+          }
+        },
+        "selected_tasks": [
+          "licenses",
+          "advisories"
+        ],
+        "started": "2026-12-02T01:22:59.736109+00:00",
+        "tools": [
+          {
+            "command": 3,
+            "state": "observed",
+            "text": "rustc 1.98.1 (48a229cea 2026-09-01)\nbinary: rustc\ncommit-hash: 48a229ceaefd4985c50990b14116b6d856af0985\ncommit-date: 2026-09-01\nhost: aarch64-apple-darwin\nrelease: 1.98.1\nLLVM version: 22.1.8",
+            "tool": "rust"
+          },
+          {
+            "command": 4,
+            "state": "observed",
+            "text": "cargo 1.98.1 (797e8a9bc 2026-08-05)\nrelease: 1.98.1\ncommit-hash: 797e8a9bca276c1c9f9f738d2a20f484fa4eea9d\ncommit-date: 2026-08-05\nhost: aarch64-apple-darwin\nlibgit2: 1.9.4 (sys:0.21.0 vendored)\nlibcurl: 8.7.1 (sys:0.4.90+curl-8.21.0 system ssl:(SecureTransport) LibreSSL/3.3.6)\nssl: OpenSSL 3.6.3 9 Jun 2026\nos: Mac OS 27.2.1 [64-bit]",
+            "tool": "cargo"
+          },
+          {
+            "command": 5,
+            "state": "observed",
+            "text": "Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
+            "tool": "lean"
+          },
+          {
+            "command": 6,
+            "state": "observed",
+            "text": "elan 4.2.4 (227caca13 2026-08-25)",
+            "tool": "elan"
+          }
+        ]
+      },
+      "fixes": {
+        "cause": "写しの祖先ワークスペースをfuzzが検出して初回fuzz未照合。",
+        "initial_attempt": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/c2-local/initial-change/summary.json",
+        "resolution": "祖先にCargo.tomlのない専用パスのC2写しでchange/releaseを別出力へ再実行。初回は採用しない。"
+      },
+      "name": "change",
+      "scope": "changeの既存licenses単位はworkspaceの許諾照合。fuzzの二lock照合はadvisories単位。",
+      "target_state": {
+        "C2_recorded_clean_before_after": true,
+        "baseline": "80e8127a4f7edff946529153b2002666cc35edc1",
+        "cited_for_candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+        "cited_for_tree": "498a7086df56c14e50801f92925781d4a398b79f",
+        "current_HEAD": "b34f502269fa717c98150c05cc792f2a10e42012",
+        "current_worktree_clean": true,
+        "full_path_list_record": "input-identity.json#/state/C2_to_C3_paths",
+        "implementation_changes": [
+          "scripts/check/formal_plan.py"
+        ],
+        "inspected_utc": "2026-12-02T09:40:11.783125+00:00",
+        "performed_candidate": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+        "performed_tree": "d60020d86ba5ed277fd3aa3ef9fcb061fd2255a2",
+        "uncommitted_diff_paths": [],
+        "uncommitted_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "untracked_inputs": [],
+        "untracked_inputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "check_inputs": "input-identity.json",
+      "citation": {
+        "date": "2026-12-02",
+        "designer_acceptance": false,
+        "reason": "二manifest・二lock・許諾/勧告の設定・実行器・固定ツールチェーンはC2とC3で同じ。唯一の実装差formal_plan.pyはこの名指し二単位から起動されない。",
+        "rerun": "入力/設定/道具/DBの更新が必要な時は当該二単位。今回は同日の保存済みDBの観測を引用し、新しいDB取得とはしない。",
+        "result": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/c2-local/release/summary.json",
+        "reviewer": "Codex cli_expected（取りまとめ依頼に基づく引用適否の確認）"
+      },
+      "execution": {
+        "advisories": {
+          "report": "advisories/report.json",
+          "targets": [
+            {
+              "count": 12,
+              "databases": [
+                {
+                  "fetched": "2026-12-02T01:23:34.714306Z",
+                  "url": "https://github.com/RustSec/advisory-db"
+                },
+                {
+                  "commit": "8b46c1ad6c00f8bf237b4b12a64652364eb3b2e8",
+                  "path": "<db>/advisory-db-3157b0e258782691"
+                }
+              ],
+              "ids": [
+                "RUSTSEC-2026-0422",
+                "RUSTSEC-2026-0423",
+                "RUSTSEC-2026-0424",
+                "RUSTSEC-2026-0486",
+                "RUSTSEC-2026-0566",
+                "RUSTSEC-2026-0567",
+                "RUSTSEC-2026-0568",
+                "RUSTSEC-2026-0569",
+                "RUSTSEC-2026-0570",
+                "RUSTSEC-2026-0571",
+                "RUSTSEC-2026-0572",
+                "RUSTSEC-2026-0573"
+              ],
+              "name": "workspace",
+              "raw": {
+                "command": [
+                  "cargo",
+                  "deny",
+                  "--format",
+                  "json",
+                  "--log-level",
+                  "debug",
+                  "--manifest-path",
+                  "Cargo.toml",
+                  "--config",
+                  "<repo>/target/check-advisories/20261202T012333Z-wofp7xq6/deny.effective.toml",
+                  "--locked",
+                  "check",
+                  "advisories"
+                ],
+                "error": null,
+                "exit": 1,
+                "finished": "2026-12-02T01:23:34.814203+00:00",
+                "started": "2026-12-02T01:23:33.909345+00:00",
+                "stderr": "workspace.stderr",
+                "stdout": "workspace.stdout"
+              },
+              "state": "advisories"
+            },
+            {
+              "count": 11,
+              "databases": [
+                {
+                  "fetched": "2026-12-02T01:23:35.524075Z",
+                  "url": "https://github.com/RustSec/advisory-db"
+                },
+                {
+                  "commit": "8b46c1ad6c00f8bf237b4b12a64652364eb3b2e8",
+                  "path": "<db>/advisory-db-3157b0e258782691"
+                }
+              ],
+              "ids": [
+                "RUSTSEC-2026-0422",
+                "RUSTSEC-2026-0423",
+                "RUSTSEC-2026-0424",
+                "RUSTSEC-2026-0566",
+                "RUSTSEC-2026-0567",
+                "RUSTSEC-2026-0568",
+                "RUSTSEC-2026-0569",
+                "RUSTSEC-2026-0570",
+                "RUSTSEC-2026-0571",
+                "RUSTSEC-2026-0572",
+                "RUSTSEC-2026-0573"
+              ],
+              "name": "fuzz",
+              "raw": {
+                "command": [
+                  "cargo",
+                  "deny",
+                  "--format",
+                  "json",
+                  "--log-level",
+                  "debug",
+                  "--manifest-path",
+                  "fuzz/Cargo.toml",
+                  "--config",
+                  "<repo>/target/check-advisories/20261202T012333Z-wofp7xq6/deny.effective.toml",
+                  "--locked",
+                  "check",
+                  "advisories"
+                ],
+                "error": null,
+                "exit": 1,
+                "finished": "2026-12-02T01:23:35.600553+00:00",
+                "started": "2026-12-02T01:23:34.824965+00:00",
+                "stderr": "fuzz.stderr",
+                "stdout": "fuzz.stdout"
+              },
+              "state": "advisories"
+            }
+          ],
+          "unitExit": 0
+        },
+        "commands": [
+          {
+            "argv": [
+              "scripts/check.sh",
+              "--level",
+              "release",
+              "--base",
+              "80e8127a4f7edff946529153b2002666cc35edc1",
+              "--only",
+              "advisories",
+              "--dry-run"
+            ],
+            "cwd": "<repo>",
+            "elapsedSeconds": 0.008609166999999918,
+            "finished": "2026-12-02T01:23:33.843700+00:00",
+            "label": "dry-run",
+            "returncode": 0,
+            "started": "2026-12-02T01:23:33.835094+00:00",
+            "stderr": {
+              "bytes": 0,
+              "path": "commands/007/stderr.raw",
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "stdout": {
+              "bytes": 1240,
+              "path": "commands/007/stdout.raw",
+              "sha256": "35a61aa46715459c37539da61a38e911b8bf90fb8e15b01f88656323371d4dfc"
+            },
+            "timedOut": false
+          },
+          {
+            "argv": [
+              "scripts/check.sh",
+              "--level",
+              "release",
+              "--base",
+              "80e8127a4f7edff946529153b2002666cc35edc1",
+              "--only",
+              "advisories"
+            ],
+            "cwd": "<repo>",
+            "elapsedSeconds": 1.771233042,
+            "finished": "2026-12-02T01:23:35.615638+00:00",
+            "label": "check/release",
+            "returncode": 0,
+            "started": "2026-12-02T01:23:33.844405+00:00",
+            "stderr": {
+              "bytes": 0,
+              "path": "commands/008/stderr.raw",
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "stdout": {
+              "bytes": 70696,
+              "path": "commands/008/stdout.raw",
+              "sha256": "8f04fd1c8c55532cec739992212a599258a7cf70710529a06114be0591785f26"
+            },
+            "timedOut": false
+          }
+        ],
+        "dry_run_output": "== plan: level release against 80e8127a4f7edff946529153b2002666cc35edc1 (changed files not classified) (partial selection: --only advisories)\n   [advisories] because of --only (estimate: ~1-3 min; initial DB fetch unknown)\n      command: python3 -B scripts/check/advisories.py (save raw output/status and target results under target/check-advisories/)\n        cargo deny --version\n        cargo deny --format json --log-level debug --manifest-path Cargo.toml --config deny.toml --locked check advisories\n        cargo deny --format json --log-level debug --manifest-path fuzz/Cargo.toml --config deny.toml --locked check advisories\n        DB override: <db> (copy deny.toml; add db-path only; both commands use the copy)\n   manual verification required: identify the actual candidate (version, commit, dirty state, build configuration, bundled/generated files); match regression evidence, CLI examples, migration guidance and distribution steps.\n   release_stack success alone does not complete release acceptance; record the manual verification separately.\n   later: stage checks named connections; change covers full regression; release checks the candidate\n",
+        "environment_limits": "手元実行器の検査timeout既定1800秒・版照会60秒。外側のoverride値は元summaryに記録がなく未取得。両実行ともtimedOut=false。製品/Leanのビルド・検査なし。64GiB等の本番scopeはこの検査へ適用していない。",
+        "finished": "2026-12-02T01:23:37.783416+00:00",
+        "level": "release",
+        "report": {
+          "config_sha256": "be3a44ae7ba8be1804238592020094f8c49b5e9e9ed2fc0f625d6d72f5ab5d31",
+          "effective_config_sha256": "d5b98243f07c231a6dad8553baeff313ce71fde8e4aca7a6bfaf491af72fed9a",
+          "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/c2-local/release/advisories/report.json",
+          "sha256": "3ed8bcc324a242cbdb890c01cfc684f6a5e43939eb83ce6565f4e14fd3f797b2",
+          "version": {
+            "command": [
+              "cargo",
+              "deny",
+              "--version"
+            ],
+            "error": null,
+            "exit": 0,
+            "finished": "2026-12-02T01:23:33.909175+00:00",
+            "started": "2026-12-02T01:23:33.882587+00:00",
+            "stderr": "version.stderr",
+            "stdout": "version.stdout"
+          }
+        },
+        "selected_tasks": [
+          "advisories"
+        ],
+        "started": "2026-12-02T01:23:33.612098+00:00",
+        "tools": [
+          {
+            "command": 3,
+            "state": "observed",
+            "text": "rustc 1.98.1 (48a229cea 2026-09-01)\nbinary: rustc\ncommit-hash: 48a229ceaefd4985c50990b14116b6d856af0985\ncommit-date: 2026-09-01\nhost: aarch64-apple-darwin\nrelease: 1.98.1\nLLVM version: 22.1.8",
+            "tool": "rust"
+          },
+          {
+            "command": 4,
+            "state": "observed",
+            "text": "cargo 1.98.1 (797e8a9bc 2026-08-05)\nrelease: 1.98.1\ncommit-hash: 797e8a9bca276c1c9f9f738d2a20f484fa4eea9d\ncommit-date: 2026-08-05\nhost: aarch64-apple-darwin\nlibgit2: 1.9.4 (sys:0.21.0 vendored)\nlibcurl: 8.7.1 (sys:0.4.90+curl-8.21.0 system ssl:(SecureTransport) LibreSSL/3.3.6)\nssl: OpenSSL 3.6.3 9 Jun 2026\nos: Mac OS 27.2.1 [64-bit]",
+            "tool": "cargo"
+          },
+          {
+            "command": 5,
+            "state": "observed",
+            "text": "Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
+            "tool": "lean"
+          },
+          {
+            "command": 6,
+            "state": "observed",
+            "text": "elan 4.2.4 (227caca13 2026-08-25)",
+            "tool": "elan"
+          }
+        ]
+      },
+      "fixes": {
+        "cause": "写しの祖先ワークスペースをfuzzが検出して初回fuzz未照合。",
+        "initial_attempt": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/c2-local/initial-change/summary.json",
+        "resolution": "祖先にCargo.tomlのない専用パスのC2写しでchange/releaseを別出力へ再実行。初回は採用しない。"
+      },
+      "name": "release",
+      "scope": "changeの既存licenses単位はworkspaceの許諾照合。fuzzの二lock照合はadvisories単位。",
+      "target_state": {
+        "C2_recorded_clean_before_after": true,
+        "baseline": "80e8127a4f7edff946529153b2002666cc35edc1",
+        "cited_for_candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+        "cited_for_tree": "498a7086df56c14e50801f92925781d4a398b79f",
+        "current_HEAD": "b34f502269fa717c98150c05cc792f2a10e42012",
+        "current_worktree_clean": true,
+        "full_path_list_record": "input-identity.json#/state/C2_to_C3_paths",
+        "implementation_changes": [
+          "scripts/check/formal_plan.py"
+        ],
+        "inspected_utc": "2026-12-02T09:40:11.783125+00:00",
+        "performed_candidate": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+        "performed_tree": "d60020d86ba5ed277fd3aa3ef9fcb061fd2255a2",
+        "uncommitted_diff_paths": [],
+        "uncommitted_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "untracked_inputs": [],
+        "untracked_inputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "kind": "C2-executed-checks-cited-for-unchanged-C3-inputs",
+  "new_execution": false
+}

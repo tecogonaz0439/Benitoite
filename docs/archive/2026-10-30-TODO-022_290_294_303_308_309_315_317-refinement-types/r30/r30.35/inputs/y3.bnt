@@ -1,0 +1,15 @@
+function same[T](r: T) -> T
+  return r
+end function
+function head[T](xs: List[T], d: T) -> T
+  return match xs with
+    case [] -> d
+    case [x] -> x
+    case _ -> d
+  end match
+end function
+function main() -> Unit
+  bind v <- head(xs: [[1, 2]], d: [])
+  bind a: Integer{x | x <= List.length(v)} <- 0
+  ()
+end function

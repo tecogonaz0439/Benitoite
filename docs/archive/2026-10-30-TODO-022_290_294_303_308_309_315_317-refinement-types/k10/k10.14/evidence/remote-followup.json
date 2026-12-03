@@ -1,0 +1,481 @@
+{
+  "head": "80a50bf585f1a5918f586b0073f88f12c8c7bcfe",
+  "host": "mpgz690edgew",
+  "status": {
+    "lean-build": {
+      "exit": 0,
+      "seconds": 0
+    },
+    "rust-build": {
+      "exit": 0,
+      "seconds": 101
+    },
+    "solver-build": {
+      "exit": 0,
+      "seconds": 108
+    },
+    "surface-list": {
+      "exit": 0,
+      "seconds": 2
+    },
+    "surface-corpus": {
+      "exit": 0,
+      "seconds": 2
+    },
+    "formal-constructor-record.bnt": {
+      "exit": 0,
+      "seconds": 3
+    },
+    "formal-nested.bnt": {
+      "exit": 0,
+      "seconds": 2
+    },
+    "formal-lambda-handler.bnt": {
+      "exit": 0,
+      "seconds": 1
+    },
+    "formal-return-argument.bnt": {
+      "exit": 0,
+      "seconds": 3
+    },
+    "formal-method-project": {
+      "exit": 0,
+      "seconds": 3
+    },
+    "independent": {
+      "exit": 1,
+      "seconds": 5
+    },
+    "work": {
+      "exit": 1,
+      "seconds": 524
+    }
+  },
+  "positiveFormalCheck": {
+    "constructor-record.bnt": {
+      "candidate": 7,
+      "stage": "rechecked",
+      "round": 1,
+      "report": {
+        "originalPath": "out/constructor-record.bnt.formal.json",
+        "bytes": 108326,
+        "sha256": "992403bf756247eaaf08ebe996c3d37097061a6a35bb8f20c36522a20ee8edbf"
+      },
+      "recordField": {
+        "candidate": {
+          "bindingMode": "related",
+          "closeValues": true,
+          "operatorRelations": true
+        },
+        "index": 0,
+        "path": [
+          0,
+          2,
+          1,
+          1,
+          1,
+          0
+        ],
+        "query": {
+          "candidate": {
+            "bindingMode": "related",
+            "closeValues": true,
+            "operatorRelations": true
+          },
+          "comparisonLimit": 1000000,
+          "dependsOn": [],
+          "goal": {
+            "and": {
+              "left": {
+                "eq": {
+                  "left": {
+                    "field": {
+                      "receiver": {
+                        "dataValue": {
+                          "constructor": "con:46:0",
+                          "fields": [
+                            {
+                              "var": {
+                                "index": 0
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "ref": {
+                        "constructor": "con:46:0",
+                        "owner": "data:46",
+                        "position": 0,
+                        "result": "integer"
+                      }
+                    }
+                  },
+                  "right": {
+                    "integer": {
+                      "value": 1
+                    }
+                  }
+                }
+              },
+              "right": "truth"
+            }
+          },
+          "index": 0,
+          "path": [
+            0,
+            2,
+            1,
+            1,
+            1,
+            0
+          ],
+          "premises": [
+            {
+              "le": {
+                "left": {
+                  "integer": {
+                    "value": -9223372036854775808
+                  }
+                },
+                "right": {
+                  "var": {
+                    "index": 0
+                  }
+                }
+              }
+            },
+            {
+              "le": {
+                "left": {
+                  "var": {
+                    "index": 0
+                  }
+                },
+                "right": {
+                  "integer": {
+                    "value": 9223372036854775807
+                  }
+                }
+              }
+            },
+            {
+              "eq": {
+                "left": {
+                  "var": {
+                    "index": 0
+                  }
+                },
+                "right": {
+                  "integer": {
+                    "value": 1
+                  }
+                }
+              }
+            },
+            {
+              "eq": {
+                "left": {
+                  "var": {
+                    "index": 0
+                  }
+                },
+                "right": {
+                  "var": {
+                    "index": 2
+                  }
+                }
+              }
+            },
+            {
+              "le": {
+                "left": {
+                  "integer": {
+                    "value": -9223372036854775808
+                  }
+                },
+                "right": {
+                  "var": {
+                    "index": 2
+                  }
+                }
+              }
+            },
+            {
+              "le": {
+                "left": {
+                  "var": {
+                    "index": 2
+                  }
+                },
+                "right": {
+                  "integer": {
+                    "value": 9223372036854775807
+                  }
+                }
+              }
+            },
+            {
+              "eq": {
+                "left": {
+                  "var": {
+                    "index": 2
+                  }
+                },
+                "right": {
+                  "integer": {
+                    "value": 1
+                  }
+                }
+              }
+            }
+          ],
+          "priority": 0,
+          "productionLimit": 100000,
+          "sorts": [
+            "integer",
+            "data",
+            "integer"
+          ]
+        },
+        "reason": null,
+        "round": 1,
+        "status": "used",
+        "usedOperations": 4318
+      }
+    },
+    "nested.bnt": {
+      "candidate": 8,
+      "stage": "rechecked",
+      "round": 1,
+      "report": {
+        "originalPath": "out/nested.bnt.formal.json",
+        "bytes": 47180,
+        "sha256": "ac22340266eb00df37b0680d53a0705e4420b911a3f07942be2dfc2e69342673"
+      }
+    },
+    "lambda-handler.bnt": {
+      "candidate": 9,
+      "stage": "collected",
+      "round": 1,
+      "report": {
+        "originalPath": "out/lambda-handler.bnt.formal.json",
+        "bytes": 24016,
+        "sha256": "8bc0569e7791d26d9554116dd94cbe0bca9435ebd49b4d8abf644dfe3a29847f"
+      }
+    },
+    "method-project": {
+      "candidate": 10,
+      "stage": "rechecked",
+      "round": 1,
+      "report": {
+        "originalPath": "out/method-project.formal.json",
+        "bytes": 82052,
+        "sha256": "6af7577cd2e4abe80c67f171a8dadd659e15ce656622d46250d7c689442b34cd"
+      }
+    },
+    "return-argument.bnt": {
+      "candidate": 11,
+      "stage": "rechecked",
+      "round": 1,
+      "report": {
+        "originalPath": "out/return-argument.bnt.formal.json",
+        "bytes": 82959,
+        "sha256": "99744d841e4a6195d6885c104ff205d95038c787ce72e16175511336e7c9d338"
+      }
+    }
+  },
+  "independentStrict": {
+    "annotation-negative": {
+      "corpus": {
+        "result": {
+          "ok": true
+        },
+        "report": {
+          "originalPath": "out/independent/annotation-negative/corpus.report.json",
+          "bytes": 1536,
+          "sha256": "cf278ed226a13227e9bbb631005461656244475a1546a92904dab4e38cd53925"
+        },
+        "effectiveDefaultProofSteps": 4096
+      },
+      "rejected": {
+        "result": {
+          "ok": false,
+          "error": {
+            "reason": "type or certificate check failed",
+            "path": [
+              0,
+              1,
+              1
+            ]
+          }
+        },
+        "report": {
+          "originalPath": "out/independent/annotation-negative/rejected.report.json",
+          "bytes": 1616,
+          "sha256": "6f1f86fbdd5eb254e4cc7da4fb15d4137dfc3f3e2df283c35fe80881268970aa"
+        },
+        "effectiveDefaultProofSteps": 4096
+      }
+    },
+    "discard-negative": {
+      "corpus": {
+        "result": {
+          "ok": true
+        },
+        "report": {
+          "originalPath": "out/independent/discard-negative/corpus.report.json",
+          "bytes": 1533,
+          "sha256": "c878fc05a1cf82b6e5b882b8c6ec71381e68bc02ae7e6e228ab8a989d6abfc65"
+        },
+        "effectiveDefaultProofSteps": 4096
+      },
+      "rejected": {
+        "result": {
+          "ok": false,
+          "error": {
+            "reason": "type or certificate check failed",
+            "path": [
+              0,
+              1,
+              1
+            ]
+          }
+        },
+        "report": {
+          "originalPath": "out/independent/discard-negative/rejected.report.json",
+          "bytes": 1613,
+          "sha256": "3659c4a35ea07c436e84cd05c94665d2ff8cb41ab0dda4a64923baa2c7b05ef1"
+        },
+        "effectiveDefaultProofSteps": 4096
+      }
+    },
+    "pattern-negative": {
+      "corpus": {
+        "result": {
+          "ok": true
+        },
+        "report": {
+          "originalPath": "out/independent/pattern-negative/corpus.report.json",
+          "bytes": 1533,
+          "sha256": "c23212555eef23c1b01a7b38099f164dab499fde3c2f3b0ff1e0607a853d357c"
+        },
+        "effectiveDefaultProofSteps": 4096
+      },
+      "rejected": {
+        "result": {
+          "ok": false,
+          "error": {
+            "reason": "type or certificate check failed",
+            "path": [
+              0,
+              1,
+              1
+            ]
+          }
+        },
+        "report": {
+          "originalPath": "out/independent/pattern-negative/rejected.report.json",
+          "bytes": 1613,
+          "sha256": "28ebf75464a5f3aa190c2a59b63ea849a215dd903f532cce9795d931ac9c0388"
+        },
+        "effectiveDefaultProofSteps": 4096
+      }
+    },
+    "list-negative": {
+      "corpus": {
+        "result": {
+          "ok": true
+        },
+        "report": {
+          "originalPath": "out/independent/list-negative/corpus.report.json",
+          "bytes": 1530,
+          "sha256": "58fb56cce556f96a317db12ad29edce4173e17f799da710727fc315cc7bd7bb0"
+        },
+        "effectiveDefaultProofSteps": 4096
+      },
+      "rejected": {
+        "result": {
+          "ok": false,
+          "error": {
+            "reason": "type or certificate check failed",
+            "path": [
+              0,
+              2,
+              1
+            ]
+          }
+        },
+        "report": {
+          "originalPath": "out/independent/list-negative/rejected.report.json",
+          "bytes": 1611,
+          "sha256": "179658be4b74243459fc6f719358a6d496e096afb9105c19f338eda9adeb6332"
+        },
+        "effectiveDefaultProofSteps": 4096
+      }
+    },
+    "record-negative": {
+      "corpus": {
+        "result": {
+          "ok": false,
+          "error": {
+            "reason": "type or certificate check failed",
+            "path": [
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "report": {
+          "originalPath": "out/independent/record-negative/corpus.report.json",
+          "bytes": 1613,
+          "sha256": "2a838bbfde89a01ba05140e591b4f028d956bf90f4cc41f54cb22af1247072dc",
+          "path": "record-positive-strict.json.gz"
+        },
+        "effectiveDefaultProofSteps": 4096
+      },
+      "rejected": {
+        "status": "notRun"
+      }
+    }
+  },
+  "work": {
+    "remote": {
+      "originalPath": "work-summary.txt",
+      "bytes": 3972,
+      "sha256": "bf8f9e936235be8b8cd6ba092145ca3f3218a945c8b28af69fbf58581f116a82"
+    },
+    "remoteStdout": {
+      "originalPath": "out/work.stdout",
+      "bytes": 222630,
+      "sha256": "c627e0e6e6c311d1db1cc6de48fb0d55b978cc4af8e026da61aac6bd5c7690ad"
+    },
+    "remoteStderr": {
+      "originalPath": "out/work.stderr",
+      "bytes": 9789,
+      "sha256": "a6bc2239fd8039aabeb5d9f086254274d743784c3bd819285be12d9538dc7e54"
+    },
+    "localLicenses": {
+      "originalPath": "licenses-local.log",
+      "bytes": 489,
+      "sha256": "54276714ba9b496edd91d6338d087a7ff51ed079e7363e3598b1acec4570798c"
+    }
+  },
+  "logs": {
+    "status": {
+      "originalPath": "status",
+      "bytes": 262,
+      "sha256": "938c12e8e955bd81be532cea1259c2c8d98e0265c72ad662aa08877e3b7ecd4d"
+    },
+    "leanBuild": {
+      "originalPath": "out/lean-build.stdout",
+      "bytes": 207914,
+      "sha256": "ac3dbdc4c3e7f1b3ee42f03acf7e9e24eea28ddd208574affdf102d377b6a03b"
+    },
+    "independentStderr": {
+      "originalPath": "out/independent.stderr",
+      "bytes": 326,
+      "sha256": "59b9bcbfbcd3ebdeb000363b99475b539c2a2abc365800205e9dcc7aaf38b97c"
+    }
+  }
+}

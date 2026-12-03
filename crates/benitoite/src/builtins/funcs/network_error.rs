@@ -1,4 +1,4 @@
-//! ネットワークの失敗の種類と理由（設計書 01-09「ネットワークの失敗の種類（初回リリース版）」）。
+//! ネットワークの失敗の種類と理由（設計書 01-09「Kinds of network failures (first release)」）。
 use crate::builtins::iface::{BuiltinDecl, builtin};
 use crate::runtime::{
     Stop,

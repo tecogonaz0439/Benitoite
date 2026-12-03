@@ -1,5 +1,5 @@
-// spec: 01-11 タスクの集まり
-// 設計書 03-08「Json」、03-09「応答を作る関数と、要求を調べる関数」。
+// spec: 01-11 Task groups
+// 設計書 03-08「Json」、03-09「Functions for building responses and inspecting requests」。
 // 関門: Json.parse の不具合がハンドラからサーバ全体を止める TODO-194 の退行を捕まえる。
 // 単体テストでは届かない、特殊なキーの POST の後も次の要求へ応答する契約を守る。
 import Benitoite.Unofficial.Network.Http

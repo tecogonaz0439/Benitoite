@@ -1,0 +1,11 @@
+function apply(f: function(x: Integer) -> Integer{v | 0 < v}, x: Integer) -> Unit
+  bind y: Integer{v | 0 < v} <- f(x: x)
+  ()
+end function
+function main() -> Unit
+  bind bad <- lambda(x: Integer) -> Integer
+    return 0
+  end lambda
+  apply(f: bad, x: 1)
+  ()
+end function

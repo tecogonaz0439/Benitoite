@@ -1,0 +1,6 @@
+function same(xs: List[Integer]) -> List[Integer]{v | List.length(v) = List.length(xs)}
+  return List.reverse(xs: xs)
+end function
+function main() -> Unit
+  ()
+end function

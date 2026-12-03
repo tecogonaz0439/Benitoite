@@ -1,0 +1,13 @@
+function need(f: function(x: Integer) -> Unit) -> Unit
+  ()
+end function
+function f(r: Result[Integer{v | 0 < v}, String]) -> Result[Unit, String]
+  bind v <- try r or return
+  need(f: lambda(x: Integer{v | 0 < v}) -> Unit
+    ()
+  end lambda)
+  return Result.Ok(())
+end function
+function main() -> Unit
+  ()
+end function

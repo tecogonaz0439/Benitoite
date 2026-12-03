@@ -1,0 +1,7 @@
+function need(path: String{q | Scope.pathMatches(pattern: "data/**", path: q)}) -> Unit
+  ()
+end function
+
+function main() -> Unit
+  ()
+end function

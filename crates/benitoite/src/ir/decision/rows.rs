@@ -1,4 +1,4 @@
-//! 行と選択肢の順を保つ、予算超過時の照合（設計書 02-06「判定の木への変換」）。
+//! 行と選択肢の順を保つ、予算超過時の照合（設計書 02-06「Lowering to decision trees」）。
 
 use super::*;
 use std::mem::size_of;
@@ -204,8 +204,10 @@ impl Lowerer<'_> {
                         for len in 0..fixed {
                             exact.push((
                                 len,
-                                next.clone()
-                                    .ok_or_else(|| error("nonexhaustive list pattern"))?,
+                                Some(
+                                    next.clone()
+                                        .ok_or_else(|| error("nonexhaustive list pattern"))?,
+                                ),
                             ));
                         }
                         if rest {
@@ -213,19 +215,20 @@ impl Lowerer<'_> {
                                 column,
                                 exact,
                                 at_least: fixed,
-                                otherwise: success,
+                                otherwise: Some(success),
                             })?
                         } else {
-                            exact.push((fixed, success));
+                            exact.push((fixed, Some(success)));
                             self.node(Tree::Length {
                                 column,
                                 exact,
                                 at_least: fixed
                                     .checked_add(1)
                                     .ok_or_else(|| self.limit_error("edges"))?,
-                                otherwise: next
-                                    .clone()
-                                    .ok_or_else(|| error("nonexhaustive list pattern"))?,
+                                otherwise: Some(
+                                    next.clone()
+                                        .ok_or_else(|| error("nonexhaustive list pattern"))?,
+                                ),
                             })?
                         }
                     }

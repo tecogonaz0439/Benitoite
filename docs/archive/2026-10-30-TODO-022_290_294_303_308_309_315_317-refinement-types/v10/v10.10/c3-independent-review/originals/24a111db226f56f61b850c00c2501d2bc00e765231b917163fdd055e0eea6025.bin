@@ -1,0 +1,10 @@
+// spec: 01-03 トップレベルの名前空間
+function value() -> Integer
+  return 1
+end function
+	function value() -> Integer
+  return 2
+end function
+function main() -> Unit
+  return ()
+end function

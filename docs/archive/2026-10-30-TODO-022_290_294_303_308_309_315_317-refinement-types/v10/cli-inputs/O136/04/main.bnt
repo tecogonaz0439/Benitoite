@@ -1,0 +1,10 @@
+function inc(x: Integer{v | 0 < v}) -> Integer{v | v = x + 1}
+  return x + 1
+end function
+function use(p: Integer{v | 0 < v}) -> Unit
+  bind y: Integer{v | 2 < v} <- inc(x: p)
+  ()
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,58 @@
+{
+  "before_count": 94986,
+  "after_count": 94996,
+  "raw_identical": 94966,
+  "authored_type_changes": [
+    "Benitoite.Exchange.AdmitsEntry.admitsRDec_sound",
+    "Benitoite.Exchange.AdmitsRule.check_sound"
+  ],
+  "definition_equation_changes": [
+    "Benitoite.Exchange.AdmitsRule.check._sparseCasesOn_1.else_eq",
+    "Benitoite.Exchange.AdmitsRule.check.eq_1",
+    "Benitoite.Exchange.AdmitsRule.check.eq_2",
+    "Benitoite.Exchange.builtinsOf.eq_1",
+    "_private.Benitoite.Exchange.Range.0.Benitoite.Exchange.AdmitsRule.Holds.match_1.eq_1",
+    "_private.Benitoite.Exchange.Range.0.Benitoite.Exchange.AdmitsRule.Holds.match_1.eq_2",
+    "_private.Benitoite.Exchange.Range.0.Benitoite.Exchange.AdmitsRule.check.match_1.eq_1",
+    "_private.Benitoite.Exchange.Range.0.Benitoite.Exchange.AdmitsRule.check.match_1.eq_2"
+  ],
+  "removed_absolute_conversion_theorem_and_generated_equations": [
+    "Benitoite.Exchange.absoluteRanges._sparseCasesOn_1.else_eq",
+    "Benitoite.Exchange.absoluteRanges.eq_1",
+    "Benitoite.Exchange.absoluteRanges.eq_2",
+    "Benitoite.Exchange.absoluteRanges.eq_3",
+    "Benitoite.Exchange.absoluteRanges.eq_def",
+    "Benitoite.Exchange.absoluteRanges_eq",
+    "Benitoite.Exchange.absoluteRanges_eq._simp_1_5",
+    "_private.Benitoite.Exchange.Builtins.0.Benitoite.Exchange.absoluteRanges.match_1.eq_1",
+    "_private.Benitoite.Exchange.Builtins.0.Benitoite.Exchange.absoluteRanges.match_1.eq_2",
+    "_private.Benitoite.Exchange.Builtins.0.Benitoite.Exchange.absoluteRanges.match_1.eq_3"
+  ],
+  "added": [
+    "Benitoite.Exchange.rangeExprCovers._sparseCasesOn_1.else_eq",
+    "Benitoite.Exchange.rangeExprCovers._sparseCasesOn_2.else_eq",
+    "Benitoite.Exchange.rangeExprCovers._sparseCasesOn_3.else_eq",
+    "Benitoite.Exchange.rangeExprCovers.eq_1",
+    "Benitoite.Exchange.rangeExprCovers.eq_2",
+    "Benitoite.Exchange.rangeExprCovers.eq_3",
+    "Benitoite.Exchange.rangeExprCovers.eq_4",
+    "Benitoite.Exchange.rangeExprCovers_spec",
+    "Benitoite.Exchange.rangeExprCovers_spec._simp_1_6",
+    "Benitoite.Exchange.rangeExprCovers_spec._simp_1_7",
+    "_private.Benitoite.Exchange.Range.0.Benitoite.Exchange.rangeExprCovers.match_1.eq_1",
+    "_private.Benitoite.Exchange.Range.0.Benitoite.Exchange.rangeExprCovers.match_1.eq_2",
+    "_private.Benitoite.Exchange.Range.0.Benitoite.Exchange.rangeExprCovers.match_1.eq_3",
+    "_private.Benitoite.Exchange.Range.0.Benitoite.Exchange.rangeExprCovers.match_1.eq_4",
+    "_private.Benitoite.Exchange.Range.0.Benitoite.Scope.Domain.Range.Covers.match_1.eq_1",
+    "_private.Benitoite.Exchange.Range.0.Benitoite.Scope.Domain.Range.Covers.match_1.eq_2",
+    "_private.Benitoite.Exchange.Range.0.Benitoite.Scope.Domain.Range.Covers.match_1.eq_3",
+    "_private.Benitoite.Exchange.Range.0.Benitoite.Scope.Domain.Range.Covers.match_1.eq_4",
+    "_private.Benitoite.Exchange.Range.0.Benitoite.Scope.Domain.Range.Covers.match_1.eq_5",
+    "_private.Benitoite.Exchange.RangeAdmissionExamples.0.Benitoite.Exchange.RangeAdmissionExamples.endpoint._proof_1"
+  ],
+  "main_statement_and_trust_condition_changes": [],
+  "main_axiom_comparisons": 72,
+  "main_axiom_changes": [],
+  "project_axioms": [],
+  "unclassified_changes": []
+}

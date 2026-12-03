@@ -1,4 +1,4 @@
-// spec: 01-02 パターンの拡張（初回リリース版）
+// spec: 01-02 Pattern extensions (first release)
 function main() -> Unit
   bind n <- match 1 with
     case n where n > 0 -> 1

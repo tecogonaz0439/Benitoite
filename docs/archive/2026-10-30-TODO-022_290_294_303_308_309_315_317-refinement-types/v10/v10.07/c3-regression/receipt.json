@@ -1,0 +1,602 @@
+{
+  "candidateCommit": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "candidateTree": "498a7086df56c14e50801f92925781d4a398b79f",
+  "workBase": "f60383f80f05780d69b960acba16d79b3dfae4b4",
+  "changeBase": "80e8127a4f7edff946529153b2002666cc35edc1",
+  "originalCandidate": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+  "originalTree": "d60020d86ba5ed277fd3aa3ef9fcb061fd2255a2",
+  "complete": true,
+  "scope": "別機担当のV10.07の18単位。手元の許諾・二lock勧告の根拠は別票に記録する。",
+  "date": "2026-12-02T09:54:02Z",
+  "reviewer": "Codex（取りまとめ）",
+  "host": "mpgz690edgew",
+  "limitsBytes": {
+    "memory": 25769803776,
+    "swap": 0
+  },
+  "targetStatus": "C2とC3は追跡差分、未追跡入力とも空。各回の実行前後に検査した。",
+  "afterChanges": {
+    "paths": 2054,
+    "recordsOnly": 2053,
+    "operational": [
+      "scripts/check/formal_plan.py"
+    ],
+    "pathStatusGitSha256": "351c7ae0f2a0c8d2af92a3c6ad44dc072ad98f6f2a02a8d3a0402adbe6bf614b",
+    "identityProof": "input-identity.json",
+    "emptyDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "emptyUntrackedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "toolsObservedC3": [
+    "Python 3.13.5",
+    "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "cargo 1.98.1 (797e8a9bc 2026-08-05)",
+    "Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
+    "Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)",
+    "Linux 6.12.115+deb13.1-amd64 x86_64"
+  ],
+  "sourceConditionsC2": {
+    "change": "../c2-regression/change.json",
+    "origin": "../c2-regression/origin.json",
+    "aggregateSeconds": 5875,
+    "originalLogSha256": "fd087be29faad3e042c00f6ba5056eebe8843af17b2d2b3aba8cb24539467a63",
+    "sourceCandidate": "402196448c447c2a952fa4c4cf8ba919f45cec18"
+  },
+  "timings": {
+    "work": {
+      "wallSeconds": 83.88,
+      "peakRssKiB": 272632
+    },
+    "heading": {
+      "wallSeconds": 1.27,
+      "peakRssKiB": 57900
+    }
+  },
+  "actualRaw": {
+    "change-classification.log": {
+      "bytes": 5728,
+      "sha256": "ae9fc895e83230be25c90b03ab37722b440f3270fe982fc27ffe4d2840f1a516"
+    },
+    "change-selected-18.log": {
+      "bytes": 3685,
+      "sha256": "133dc557055a6a32e5fd000de8a085f29cef6cdbec11167f00792b280c6e183b"
+    },
+    "classification.exit": {
+      "bytes": 2,
+      "sha256": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2"
+    },
+    "disk-after.log": {
+      "bytes": 147,
+      "sha256": "5651438cad333a3fe4348028c1b3f7af0ee44a90d39dc085a51668532bc2e51d"
+    },
+    "disk-before.log": {
+      "bytes": 147,
+      "sha256": "11f90782c6be74d94ddac5da7cba72622302d7b490d1f83f4aa0ab554fd80a9c"
+    },
+    "driver-syntax.log": {
+      "bytes": 151,
+      "sha256": "009da7ffaf28440744a77dfebee25c8eba64a71863665c15e94c7e737388c182"
+    },
+    "fix-diff.tsv": {
+      "bytes": 31,
+      "sha256": "0c6625f3df9b998b73154a955f61e7d862f5893d45d37fdf83ec66305cf6527b"
+    },
+    "heading-selected.log": {
+      "bytes": 374,
+      "sha256": "e1395b2e993dd79b6407cce46bc63a6a26304afa39744bb2ffaebddb4394336d"
+    },
+    "heading.log": {
+      "bytes": 464,
+      "sha256": "a45105059e9fb13a1996ba9eda6b3d7cf0e1a79e289670972223816c9925f102"
+    },
+    "heading.time": {
+      "bytes": 818,
+      "sha256": "9d411a083a774d16b284f9bf910b01607562aea63da972a300fc8b6611fc3c83"
+    },
+    "identity.log": {
+      "bytes": 823,
+      "sha256": "b0352d477b1fa272bd915b763cdcf50a8b4f173cc5baaa3fa56d9d34bff5c54b"
+    },
+    "limits.log": {
+      "bytes": 99,
+      "sha256": "3289fb1d33eafbb614d4fc24a7be175d686e9ea2b73ce317accbc2b9cbd147f8"
+    },
+    "prepared": {
+      "bytes": 30,
+      "sha256": "cf3ee509db918a14e963f90b53237775a85a9a32663b0dc1500f364908e26dfb"
+    },
+    "status": {
+      "bytes": 119,
+      "sha256": "e2ffdcc123f0ce0dddefb6111d262ed933b1a903640923ffe737938e0f5c4e33"
+    },
+    "work-selected.log": {
+      "bytes": 713,
+      "sha256": "16ffcffd05abed7baf58fc18c6974819847c483fdf801560b47c9cd757e14277"
+    },
+    "work.log": {
+      "bytes": 916,
+      "sha256": "118737d8afaa661caf1661442f46c6d691f3a87a25f62ae0333b03dd664beb3a"
+    },
+    "work.time": {
+      "bytes": 846,
+      "sha256": "de82ef9a7b9972d1adb99113b6effa71af855ddf6f1a6ad0f48d6ed41f635441"
+    }
+  },
+  "workCommand": [
+    "scripts/check.sh",
+    "--level",
+    "work",
+    "--base",
+    "f60383f80f05780d69b960acba16d79b3dfae4b4",
+    "--only",
+    "python_syntax,policy_selftest"
+  ],
+  "changeRemainderCommand": [
+    "scripts/check.sh",
+    "--level",
+    "change",
+    "--base",
+    "80e8127a4f7edff946529153b2002666cc35edc1",
+    "--only",
+    "heading_refs"
+  ],
+  "sourceChangeCommand": [
+    "scripts/check.sh",
+    "--level",
+    "change",
+    "--base",
+    "80e8127a4f7edff946529153b2002666cc35edc1",
+    "--only",
+    "fmt,lint_default,lint_heap,test_default_all,test_heap_all,test_stress,doc_default,source_rules,skill_generated,spec_tally,heading_refs,python_syntax,migrate_selftests,skill_eval_selftest,policy_selftest,long_only,heap_checks,formal_build"
+  ],
+  "status": [
+    "start 2026-12-02T09:52:36Z",
+    "work 0 2026-12-02T09:54:00Z",
+    "heading_refs 0 2026-12-02T09:54:01Z",
+    "exit 0 2026-12-02T09:54:02Z"
+  ],
+  "units": [
+    {
+      "name": "fmt",
+      "commands": [
+        "cargo fmt --all --check"
+      ],
+      "kind": "C2の実行を引用",
+      "from": "../c2-regression/change.json",
+      "rationale": "Rust原本・manifestとcargo fmtの入力は不変。Python監視器はRust書式の入力でない。",
+      "result": [
+        {
+          "name": "fmt"
+        }
+      ]
+    },
+    {
+      "name": "lint_default",
+      "commands": [
+        "cargo clippy -p benitoite --lib --tests --examples --no-default-features --features gc-mark-sweep"
+      ],
+      "kind": "C2の実行を引用",
+      "from": "../c2-regression/change.json",
+      "rationale": "Rust全ターゲットと既定feature・lint設定・依存lock・build.rsは不変。",
+      "result": [
+        {
+          "name": "lint_default"
+        }
+      ]
+    },
+    {
+      "name": "lint_heap",
+      "commands": [
+        "cargo clippy --workspace --all-targets --no-default-features --features gc-mark-sweep\\,heap-verify\\,alloc-stats"
+      ],
+      "kind": "C2の実行を引用",
+      "from": "../c2-regression/change.json",
+      "rationale": "heap-verify/alloc-statsのRust全ターゲットと依存・設定は不変。",
+      "result": [
+        {
+          "name": "lint_heap"
+        }
+      ]
+    },
+    {
+      "name": "test_default_all",
+      "commands": [
+        "cargo test --workspace --all-targets"
+      ],
+      "kind": "C2の実行を引用",
+      "from": "../c2-regression/change.json",
+      "rationale": "既定Rust全ターゲットの実装・テスト・fixture・期待は不変。formal_plan.pyの実行はこのRust集合に含まれない。",
+      "result": [
+        {
+          "name": "test_default_all",
+          "namedTests": [
+            {
+              "name": "typeck::scope::tests::measure_scope_budget",
+              "status": "ignored"
+            },
+            {
+              "name": "sigint_at_sort_end_overrides_a_unit_return",
+              "status": "ok"
+            },
+            {
+              "name": "sigint_at_sort_end_overrides_a_result_error_return",
+              "status": "ok"
+            },
+            {
+              "name": "at_dynamic_failure_details_equal_source_constructors",
+              "status": "ok"
+            },
+            {
+              "name": "typeck::scope::tests::measure_scope_budget",
+              "status": "ignored"
+            }
+          ],
+          "cargo": {
+            "summaries": 55,
+            "passed": 5162,
+            "failed": 0,
+            "ignored": 80
+          }
+        }
+      ]
+    },
+    {
+      "name": "test_heap_all",
+      "commands": [
+        "cargo test --workspace --all-targets --no-default-features --features gc-mark-sweep\\,heap-verify"
+      ],
+      "kind": "C2の実行を引用",
+      "from": "../c2-regression/change.json",
+      "rationale": "heap-verify全ターゲットと割り込み回帰の原本・規模・期待・機能構成が不変。",
+      "result": [
+        {
+          "name": "test_heap_all",
+          "namedTests": [
+            {
+              "name": "typeck::scope::tests::measure_scope_budget",
+              "status": "ignored"
+            },
+            {
+              "name": "sigint_at_sort_end_overrides_a_unit_return",
+              "status": "ok"
+            },
+            {
+              "name": "sigint_at_sort_end_overrides_a_result_error_return",
+              "status": "ok"
+            },
+            {
+              "name": "at_dynamic_failure_details_equal_source_constructors",
+              "status": "ok"
+            },
+            {
+              "name": "typeck::scope::tests::measure_scope_budget",
+              "status": "ignored"
+            }
+          ],
+          "cargo": {
+            "summaries": 55,
+            "passed": 5176,
+            "failed": 0,
+            "ignored": 80
+          }
+        }
+      ]
+    },
+    {
+      "name": "test_stress",
+      "commands": [
+        "cargo test --workspace --lib --tests --no-default-features --features gc-mark-sweep\\,heap-verify\\,gc-stress"
+      ],
+      "kind": "C2の実行を引用",
+      "from": "../c2-regression/change.json",
+      "rationale": "gc-stress/heap-verifyのlib・統合の原本・規模・期待が不変。",
+      "result": [
+        {
+          "name": "test_stress",
+          "namedTests": [
+            {
+              "name": "typeck::scope::tests::measure_scope_budget",
+              "status": "ignored"
+            },
+            {
+              "name": "sigint_at_sort_end_overrides_a_result_error_return",
+              "status": "ok"
+            },
+            {
+              "name": "sigint_at_sort_end_overrides_a_unit_return",
+              "status": "ok"
+            },
+            {
+              "name": "at_dynamic_failure_details_equal_source_constructors",
+              "status": "ok"
+            }
+          ],
+          "cargo": {
+            "summaries": 45,
+            "passed": 2966,
+            "failed": 0,
+            "ignored": 47
+          }
+        }
+      ]
+    },
+    {
+      "name": "doc_default",
+      "commands": [
+        "cargo test --workspace --doc"
+      ],
+      "kind": "C2の実行を引用",
+      "from": "../c2-regression/change.json",
+      "rationale": "Rust doctest原本とcompile-fail期待・文書抽出対象が不変。",
+      "result": [
+        {
+          "name": "doc_default",
+          "compileFailPassed": 17,
+          "cargo": {
+            "summaries": 2,
+            "passed": 34,
+            "failed": 0,
+            "ignored": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "source_rules",
+      "commands": [
+        "check_placeholder_allows",
+        "check_unsafe_allows"
+      ],
+      "kind": "C2の実行を引用",
+      "from": "../c2-regression/change.json",
+      "rationale": "仮置きとunsafe許可の対象Rustソース・検査定義が不変。",
+      "result": [
+        {
+          "name": "source_rules"
+        },
+        {
+          "name": "source_rules"
+        }
+      ]
+    },
+    {
+      "name": "skill_generated",
+      "commands": [
+        "cargo run -q -p benitoite --example gen_skill (compare git status --porcelain before/after for crates/benitoite/skill and crates/benitoite/src/cli/tools/skill/bundle.rs)"
+      ],
+      "kind": "C2の実行を引用",
+      "from": "../c2-regression/change.json",
+      "rationale": "生成器・入力文法/診断/stdlib・同梱全74原本と一覧が不変。実候補producerの採取とは区別。",
+      "result": [
+        {
+          "name": "skill_generated"
+        }
+      ]
+    },
+    {
+      "name": "spec_tally",
+      "commands": [
+        "python3 tools/spec-coverage/spec_coverage.py --self-test",
+        "python3 tools/spec-coverage/spec_coverage.py"
+      ],
+      "kind": "C2の実行を引用",
+      "from": "../c2-regression/change.json",
+      "rationale": "仕様印の対象Rust・設計書・集計器が不変。",
+      "result": [
+        {
+          "name": "spec_tally",
+          "messages": [
+            "self-test passed (6 runner marker(s), first-release headings, directory tests, shebang, ignored fixtures, completion tables and invalid input)"
+          ]
+        },
+        {
+          "name": "spec_tally"
+        }
+      ]
+    },
+    {
+      "name": "heading_refs",
+      "commands": [
+        "python3 -B scripts/check/check_headings.py --include-lean"
+      ],
+      "kind": "C3実行",
+      "from": "heading.log",
+      "rationale": "両水準のdry-runと検査定義で同じ子コマンドを確認した。",
+      "result": [
+        {
+          "name": "heading_refs",
+          "messages": [
+            "Design heading references: 6085 checked, 0 invalid"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "python_syntax",
+      "commands": [
+        "check_python_tools (python3 -c ast.parse for tools/{bench,bench/compare,bench/compare/scenarios,skill-eval,spec-coverage,syntax-measure,syntax-measure/bntmeasure,source-migrate,try-actions-migrate,derive}/*.py and K10.05/K10.06 scripts (active or archived))"
+      ],
+      "kind": "C3のwork実行をchangeへ引用",
+      "from": "work.log",
+      "rationale": "両水準のdry-runと検査定義で同じ子コマンドを確認した。",
+      "result": [
+        {
+          "name": "python_syntax"
+        }
+      ]
+    },
+    {
+      "name": "migrate_selftests",
+      "commands": [
+        "python3 -B tools/source-migrate/test_source_migrate.py",
+        "cargo build -p benitoite --example try_actions_inventory",
+        "python3 -B tools/try-actions-migrate/test_migrate.py"
+      ],
+      "kind": "C2の実行を引用",
+      "from": "../c2-regression/change.json",
+      "rationale": "移行器・inventory example・自己検査入力と期待は不変。",
+      "result": [
+        {
+          "name": "migrate_selftests",
+          "messages": [
+            "Ran 6 tests in 0.006s",
+            "OK"
+          ]
+        },
+        {
+          "name": "migrate_selftests"
+        },
+        {
+          "name": "migrate_selftests",
+          "messages": [
+            "Ran 10 tests in 4.050s",
+            "OK"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "skill_eval_selftest",
+      "commands": [
+        "python3 tools/skill-eval/skill_eval.py --self-test"
+      ],
+      "kind": "C2の実行を引用",
+      "from": "../c2-regression/change.json",
+      "rationale": "評価器・自己検査の入力と期待は不変。LLMのSkill評価ではない。",
+      "result": [
+        {
+          "name": "skill_eval_selftest",
+          "messages": [
+            "self-test: 0 of 12 failed"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "policy_selftest",
+      "commands": [
+        "python3 -B scripts/check/test_policy.py"
+      ],
+      "kind": "C3のwork実行をchangeへ引用",
+      "from": "work.log",
+      "rationale": "両水準のdry-runと検査定義で同じ子コマンドを確認した。",
+      "result": [
+        {
+          "name": "policy_selftest",
+          "messages": [
+            "Ran 44 tests in 83.676s",
+            "OK"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "long_only",
+      "commands": [
+        "python3 -B scripts/check/run_ignored.py --kind long --configuration heap",
+        "python3 -B scripts/check/run_ignored.py --kind long --configuration stress"
+      ],
+      "kind": "C2の実行を引用",
+      "from": "../c2-regression/change.json",
+      "rationale": "二構成のignored集合・規模・期待・run_ignored.pyは不変。形式化書出し除外も不変。",
+      "result": [
+        {
+          "name": "long_only",
+          "messages": [
+            "completed 41 long tests"
+          ],
+          "namedTests": [
+            {
+              "name": "typeck::scope::tests::measure_scope_budget",
+              "status": "ok"
+            }
+          ],
+          "cargo": {
+            "summaries": 45,
+            "passed": 41,
+            "failed": 0,
+            "ignored": 0
+          }
+        },
+        {
+          "name": "long_only",
+          "messages": [
+            "completed 41 long tests"
+          ],
+          "namedTests": [
+            {
+              "name": "typeck::scope::tests::measure_scope_budget",
+              "status": "ok"
+            }
+          ],
+          "cargo": {
+            "summaries": 45,
+            "passed": 41,
+            "failed": 0,
+            "ignored": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "heap_checks",
+      "commands": [
+        "scripts/check-heap.sh"
+      ],
+      "kind": "C2の実行を引用",
+      "from": "../c2-regression/change.json",
+      "rationale": "Miri二構成と到達可能性のRust原本・入力列・ツール・上限は不変。check-heap.shはformal_plan.pyを読まない。",
+      "result": [
+        {
+          "name": "heap_checks"
+        },
+        {
+          "name": "Miri availability"
+        },
+        {
+          "name": "Miri (mark-sweep)",
+          "cargo": {
+            "summaries": 1,
+            "passed": 59,
+            "failed": 0,
+            "ignored": 1
+          }
+        },
+        {
+          "name": "Miri per-object (mark-sweep)",
+          "cargo": {
+            "summaries": 1,
+            "passed": 52,
+            "failed": 0,
+            "ignored": 1
+          }
+        },
+        {
+          "name": "heap random cases (mark-sweep)",
+          "messages": [
+            "all heap checks passed"
+          ],
+          "cargo": {
+            "summaries": 1,
+            "passed": 51,
+            "failed": 0,
+            "ignored": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "formal_build",
+      "commands": [
+        "(cd formal && lake build); reject declarations using sorry"
+      ],
+      "kind": "C2の実行を引用",
+      "from": "../c2-regression/change.json",
+      "rationale": "既定lake buildのLean原本・lake設定・固定Leanが不変。正式全比較やPython監視器の成功を代替しない。",
+      "result": [
+        {
+          "name": "formal_build"
+        }
+      ]
+    }
+  ]
+}

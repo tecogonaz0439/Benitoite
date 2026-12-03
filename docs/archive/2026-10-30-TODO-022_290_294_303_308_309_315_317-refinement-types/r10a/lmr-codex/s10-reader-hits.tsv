@@ -1,0 +1,210 @@
+formal/Benitoite/Exchange/Convert.lean:571:    | .methName d n ts es ds names ps _ => return .methName (← d.toSurface) n (← ts.mapM Ty.toRelease) (← es.mapM Eff.toRelease) (← ds.mapM DictEv.toSurface) names (← ps.mapM Ty.toRelease)
+formal/Benitoite/Exchange/Convert.lean:572:    | .opDicts n ts ds names ps _ => return .opDicts n (← ts.mapM Ty.toRelease) (← ds.mapM DictEv.toSurface) names (← ps.mapM Ty.toRelease)
+formal/Benitoite/Exchange/Convert.lean:576:    | .opName n ts => return .opName n (← ts.mapM Ty.toRelease)
+formal/Benitoite/Exchange/Convert.lean:809:    | .funDicts _ _ _ _ _ _ e _ | .methName _ _ _ _ _ _ _ e => [e]
+formal/Benitoite/Exchange/Convert.lean:831:    | .opDicts _ _ _ _ _ e => [e]
+formal/Benitoite/Exchange/Convert.lean:843:    | .funDicts .. | .methName .. | .opDicts .. => []
+formal/Benitoite/Exchange/Convert.lean:1009:/-- HasClauses.cons の arity・ntys の前提を交換形式でも検査する。
+formal/Benitoite/Exchange/Convert.lean:1015:      if let .ok o := j.getObjVal? "opDicts" then
+formal/Benitoite/Exchange/Syntax.lean:228:    | methName (dict : DictEv) (name : String) (tys : List Ty) (effs : List Eff)
+formal/Benitoite/Exchange/Syntax.lean:233:    | opName (name : String) (tys : List Ty)
+formal/Benitoite/Exchange/Syntax.lean:234:    | opDicts (name : String) (tys : List Ty) (dicts : List DictEv) (names : List String) (params : List Ty) (eff : Eff)
+formal/Benitoite/Exchange/Syntax.lean:310:    | .methName dict name tys effs dicts names params eff => Json.mkObj [("methName", Json.mkObj [("names", toJson names), ("dict", toJson dict), ("name", toJson name), ("tys", toJson tys), ("effs", toJson effs), ("dicts", toJson dicts), ("params", toJson params), ("eff", toJson eff)])]
+formal/Benitoite/Exchange/Syntax.lean:356:    | .opName name tys => Json.mkObj [("opName", Json.mkObj [("name", toJson name), ("tys", toJson tys)])]
+formal/Benitoite/Exchange/Syntax.lean:360:    | .opDicts name tys dicts names params eff => Json.mkObj [("opDicts", Json.mkObj [("name", toJson name), ("tys", toJson tys), ("dicts", toJson dicts), ("names", toJson names), ("params", toJson params), ("eff", toJson eff)])]
+formal/Benitoite/Exchange/Syntax.lean:401:      ("opDicts", ["name", "tys", "dicts", "names", "params", "eff"])] do
+formal/Benitoite/Exchange/Syntax.lean:433:    if let .ok o := j.getObjVal? "opDicts" then return .opDicts (← o.getObjValAs? String "name") (← o.getObjValAs? (List Ty) "tys") (← o.getObjValAs? (List DictEv) "dicts") (← o.getObjValAs? (List String) "names") (← o.getObjValAs? (List Ty) "params") (← o.getObjValAs? Eff "eff")
+formal/Benitoite/Exchange/Syntax.lean:439:    if let .ok o := j.getObjVal? "methName" then
+formal/Benitoite/Exchange/Syntax.lean:440:      return .methName (← fromJson? (← o.getObjVal? "dict")) (← fromJson? (← o.getObjVal? "name")) (← fromJson? (← o.getObjVal? "tys")) (← fromJson? (← o.getObjVal? "effs")) (← fromJson? (← o.getObjVal? "dicts")) (← fromJson? (← o.getObjVal? "names")) (← fromJson? (← o.getObjVal? "params")) (← fromJson? (← o.getObjVal? "eff"))
+formal/Benitoite/Exchange/Syntax.lean:533:    if let .ok o := j.getObjVal? "opName" then
+formal/Benitoite/Exchange/Syntax.lean:534:      return .opName (← fromJson? (← o.getObjVal? "name")) (← fromJson? (← o.getObjVal? "tys"))
+formal/Benitoite/Interval/Analyze.lean:44:    | .local _ | .funName _ _ _ | .funDicts _ _ _ _ _ _ | .methName _ _ _ _ _ _ _
+formal/Benitoite/Interval/Analyze.lean:45:    | .primName _ _ _ _ | .opName _ _ | .opDicts _ _ _ _ _ | .raise _ _
+formal/Benitoite/Interval/BudgetChildren.lean:50:    | .local _ | .funName _ _ _ | .funDicts _ _ _ _ _ _ | .methName _ _ _ _ _ _ _
+formal/Benitoite/Interval/BudgetChildren.lean:51:    | .primName _ _ _ _ | .opName _ _ | .opDicts _ _ _ _ _ | .raise _ _
+formal/Benitoite/Interval/BudgetCount.lean:22:    | .local _ | .funName _ _ _ | .funDicts _ _ _ _ _ _ | .methName _ _ _ _ _ _ _
+formal/Benitoite/Interval/BudgetCount.lean:23:    | .primName _ _ _ _ | .opName _ _ | .opDicts _ _ _ _ _ | .raise _ _
+formal/Benitoite/Interval/BudgetDiscover.lean:161:    | .local _ | .funName _ _ _ | .funDicts _ _ _ _ _ _ | .methName _ _ _ _ _ _ _
+formal/Benitoite/Interval/BudgetDiscover.lean:162:    | .primName _ _ _ _ | .opName _ _ | .opDicts _ _ _ _ _ | .raise _ _
+formal/Benitoite/Interval/BudgetWalk.lean:111:    | .local _ | .funName _ _ _ | .funDicts _ _ _ _ _ _ | .methName _ _ _ _ _ _ _
+formal/Benitoite/Interval/BudgetWalk.lean:112:    | .primName _ _ _ _ | .opName _ _ | .opDicts _ _ _ _ _ | .raise _ _
+formal/Benitoite/Interval/DomainExamples.lean:41:  .call (if operation then .opName binding.declaration []
+formal/Benitoite/Interval/DomainExamples.lean:191:-- 利用者の操作の opName は、固定域を持つ表が渡されても認定しない。
+formal/Benitoite/Interval/DomainExamples.lean:206:     .opName binding.declaration [], .opName binding.declaration [.base .unit],
+formal/Benitoite/Interval/DomainExamples.lean:208:     .opDicts binding.declaration [] [.local 0] ["a", "n"] [.base .integer, .base .integer],
+formal/Benitoite/Interval/DomainExamples.lean:209:     .methName (.local 0) binding.declaration [] [] [] ["a", "n"] [.base .integer, .base .integer]]
+formal/Benitoite/Interval/Eval.lean:29:  | .funName _ _ _ | .funDicts _ _ _ _ _ _ | .methName _ _ _ _ _ _ _
+formal/Benitoite/Interval/Eval.lean:30:  | .primName _ _ _ _ | .opName _ _ | .opDicts _ _ _ _ _ | .raise _ _
+formal/Benitoite/Interval/Identity.lean:44:  | .local _ | .funName _ _ _ | .funDicts _ _ _ _ _ _ | .methName _ _ _ _ _ _ _
+formal/Benitoite/Interval/Identity.lean:45:  | .primName _ _ _ _ | .opName _ _ | .opDicts _ _ _ _ _ | .raise _ _
+formal/Benitoite/Interval/Identity.lean:82:    | .local _ | .funName _ _ _ | .funDicts _ _ _ _ _ _ | .methName _ _ _ _ _ _ _
+formal/Benitoite/Interval/Identity.lean:83:    | .primName _ _ _ _ | .opName _ _ | .opDicts _ _ _ _ _ | .raise _ _
+formal/Benitoite/Interval/Sound.lean:2476:    | .funName .. | .funDicts .. | .methName .. | .primName .. | .opName .. | .opDicts ..
+formal/Benitoite/Interval/SurfaceSyntax.lean:184:    | .methName dict m tys effs dicts names params => .methName (eraseDictAt ρ dict) m (eraseTys tys) (effs.map eraseEff) (eraseDictsAt ρ dicts) names (eraseTys params)
+formal/Benitoite/Interval/SurfaceSyntax.lean:186:    | .opName o tys => .opName o (eraseTys tys)
+formal/Benitoite/Interval/SurfaceSyntax.lean:187:    | .opDicts o tys dicts names params => .opDicts o (eraseTys tys) (eraseDictsAt ρ dicts) names (eraseTys params)
+formal/Benitoite/Interval/SurfaceSyntax.lean:294:    | .methName dict m tys effs dicts names params => .methName (liftDict dict) m (Benitoite.Release.Refinement.embedTys tys) (effs.map Benitoite.Release.Refinement.embedEff) (liftDicts dicts) names (Benitoite.Release.Refinement.embedTys params)
+formal/Benitoite/Interval/SurfaceSyntax.lean:296:    | .opName o tys => .opName o (Benitoite.Release.Refinement.embedTys tys)
+formal/Benitoite/Interval/SurfaceSyntax.lean:297:    | .opDicts o tys dicts names params => .opDicts o (Benitoite.Release.Refinement.embedTys tys) (liftDicts dicts) names (Benitoite.Release.Refinement.embedTys params)
+formal/Benitoite/Release/Refinement/Surface/Check.lean:84:        | e@(.opName _ _), [] => match head q rows C Γ path e h 0 with
+formal/Benitoite/Release/Refinement/Surface/Check.lean:102:        | e@(.methName _ _ _ _ ds names ps), [] => match head q rows C Γ path e h 0 with
+formal/Benitoite/Release/Refinement/Surface/Check.lean:115:        | e@(.opDicts _ _ ds names ps), [] => match head q rows C Γ path e h 0 with
+formal/Benitoite/Release/Refinement/Surface/Check.lean:682:            match head q rows C Γ path (.methName dict showMethod [] [] [] [] []) h 0,
+formal/Benitoite/Release/Refinement/Surface/Check.lean:702:            match head q rows C Γ path (.methName dict showMethod [] [] [] [] []) h 0,
+formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:686:  | .methName d _ ts es _ _ _ => DictSupport q.atoms d ∧
+formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:692:  | .opName _ ts | .opDicts _ ts _ _ _ | .externalName _ ts => Ty.SupportList (· ∈ q.atoms) ts
+formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:736:  | .opName o ts, .plain => do
+formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:742:  | .opDicts o ts ds _names _ps, .plain => do
+formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:748:  | .methName d m ts es us _names _ps, .method owner target dg => do
+formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:858:  case opName.plain o ts =>
+formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:871:  case opDicts.plain o ts dictionaries names params =>
+formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:882:      exact .opDicts ho hc.1 hc.2.1 (satAll_sound hsat hi hc.2.2.1)
+formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:884:  case methName.method d m ts es dictionaries names params owner target dg =>
+formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:928:  | .funDicts _ _ _ ds _ _ _ | .opDicts _ _ ds _ _ | .methName _ _ _ _ ds _ _ => ds
+formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:973:  case opName.plain o ts =>
+formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:980:  case opDicts.plain o ts dictionaries names params =>
+formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:987:  case methName.method d m ts es dictionaries names params owner target dg =>
+formal/Benitoite/Release/Refinement/Surface/CheckExprHeadSound.lean:87:theorem methName_step {h cs} : ExprSoundAt (.node .E_MethName h cs) := by
+formal/Benitoite/Release/Refinement/Surface/CheckExprHeadSound.lean:113:theorem opDicts_step {h cs} : ExprSoundAt (.node .E_OpDicts h cs) := by
+formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:275:      | .funName _ _ _ _ | .primName _ _ _ _ | .opName _ _ => do
+formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:282:      | .funDicts _ _ _ ds names ps _ | .opDicts _ _ ds names ps | .methName _ _ _ _ ds names ps => do
+formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:291:          let rule := match e with | .funDicts .. => Rule.E_FunDicts | .opDicts .. => .E_OpDicts | _ => .E_MethName
+formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean:844:          let (ts,_,hs) ← headInfo q rows C Γ path (.methName dict showMethod [] [] [] [] [])
+formal/Benitoite/Release/Refinement/Surface/CheckInferCertificates.lean:249:  | .methName d _ _ _ _ _ _ => do
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:75:  .handleE (.last (.call (.opName "Example.ping" []) [] [] .nil))
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:116:      (.handleE (.last (.call (.opName "Example.ping" []) [] [] .nil)) .nil))).toBool = false := by
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:120:  .handleE (.last (.call (.opName "Example.ping" []) [] [] .nil))
+formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean:122:      (.last (.resume 0 (.call (.opName "Example.other" []) [] [] .nil))) .nil)
+formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean:70:        | e@(.opName _ _), [] => match head q rows C Γ path e h 0 with
+formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean:88:        | e@(.methName _ _ _ _ ds names ps), [] => match head q rows C Γ path e h 0 with
+formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean:101:        | e@(.opDicts _ _ ds names ps), [] => match head q rows C Γ path e h 0 with
+formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean:667:            match head q rows C Γ path (.methName dict showMethod [] [] [] [] []) h 0,
+formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean:687:            match head q rows C Γ path (.methName dict showMethod [] [] [] [] []) h 0,
+formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:420:  | .opName o ts, .plain => do
+formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:427:  | .opDicts o ts ds _names _ps, .plain => do
+formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:434:  | .methName d m ts es us _names _ps, .method owner target dg => do
+formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:536:  case opName.plain o ts =>
+formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:552:  case opDicts.plain o ts dictionaries names params =>
+formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:564:      exact .opDicts ho hc.1 hc.2.1
+formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:568:  case methName.method d m ts es dictionaries names params owner target dg =>
+formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:649:  case opName.plain o ts =>
+formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:656:  case opDicts.plain o ts dictionaries names params =>
+formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:663:  case methName.method d m ts es dictionaries names params owner target dg =>
+formal/Benitoite/Release/Refinement/Surface/CheckOpenExprHeadSound.lean:88:theorem methName_step {h cs} : ExprSoundAt (.node .E_MethName h cs) := by
+formal/Benitoite/Release/Refinement/Surface/CheckOpenExprHeadSound.lean:114:theorem opDicts_step {h cs} : ExprSoundAt (.node .E_OpDicts h cs) := by
+formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:278:      | .funName _ _ _ _ | .primName _ _ _ _ | .opName _ _ => do
+formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:285:      | .funDicts _ _ _ ds names ps _ | .opDicts _ _ ds names ps | .methName _ _ _ _ ds names ps => do
+formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:294:          let rule := match e with | .funDicts .. => Rule.E_FunDicts | .opDicts .. => .E_OpDicts | _ => .E_MethName
+formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean:847:          let (ts,_,hs) ← headInfo q rows C Γ path (.methName dict showMethod [] [] [] [] [])
+formal/Benitoite/Release/Refinement/Surface/CheckOpenSound.lean:37:    case E_MethName => exact methName_step
+formal/Benitoite/Release/Refinement/Surface/CheckOpenSound.lean:38:    case E_OpDicts => exact opDicts_step
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:82:          (.methName dict showMethod [] [] [] [] []) from ⟨hsrc.2.1, trivial, by simp⟩) hg.1 hshow
+formal/Benitoite/Release/Refinement/Surface/CheckOpenTrySound.lean:123:          (.methName dict showMethod [] [] [] [] []) from ⟨hsrc.2.1, trivial, by simp⟩) hg.1 hshow
+formal/Benitoite/Release/Refinement/Surface/CheckSound.lean:36:    case E_MethName => exact methName_step
+formal/Benitoite/Release/Refinement/Surface/CheckSound.lean:37:    case E_OpDicts => exact opDicts_step
+formal/Benitoite/Release/Refinement/Surface/CheckSource.lean:18:    | e@(.funName _ _ _ _) | e@(.primName _ _ _ _) | e@(.opName _ _) | e@(.externalName _ _) => HeadInputsSupport q B e
+formal/Benitoite/Release/Refinement/Surface/CheckSource.lean:19:    | e@(.funDicts _ _ _ ds _ ps _) | e@(.opDicts _ _ ds _ ps) | e@(.methName _ _ _ _ ds _ ps) =>
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:81:          (.methName dict showMethod [] [] [] [] []) from ⟨hsrc.2.1, trivial, by simp⟩) hg.1 hshow
+formal/Benitoite/Release/Refinement/Surface/CheckTrySound.lean:122:          (.methName dict showMethod [] [] [] [] []) from ⟨hsrc.2.1, trivial, by simp⟩) hg.1 hshow
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean:81:  | .methName d m ss es us _ _ => some (.meth d.toVal m ss es (DictEv.toValList us))
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean:86:  | .opName o ts => some (.app (.op o ts) [])
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean:87:  | .opDicts o ts ds _ _ => some (.app (.op o ts) (DictEv.toValList ds))
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean:256:    | .methName d m ss es us names ps => .ret (.lam names ps
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean:262:    | .opName o ts => .ret (.op o ts)
+formal/Benitoite/Release/Refinement/Surface/Desugar.lean:265:    | .opDicts o ts ds names ps => .ret (.lam names ps
+formal/Benitoite/Release/Refinement/Surface/Identity.lean:16:    | .local _ | .funName _ _ _ _ | .funDicts _ _ _ _ _ _ _ | .methName _ _ _ _ _ _ _
+formal/Benitoite/Release/Refinement/Surface/Identity.lean:17:    | .primName _ _ _ _ | .opName _ _ | .opDicts _ _ _ _ _ | .raise _ _
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:136:      (.call (.methName (.super (.super (.local 2) "Applicative2") "Functor2")
+formal/Benitoite/Release/Refinement/Surface/Monad2Examples.lean:649:      (.methName (.super (.super (.local 2) "Applicative2") "Functor2") "map" [t0, t1, t2] [row] [] ["x", "f"]
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:162:      CallHeadTy D B ks Q C Γ (.opName o ts) (instantiatedTel od.tel ts []) []
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:163:  | opDicts {o od ts ds names ps} : D.ops o = some od → od.dictParams ≠ [] → NamesWF od.names od.params →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:167:      CallHeadTy D B ks Q C Γ (.opDicts o ts ds names ps) (instantiatedTel od.tel ts []) ds
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:174:      CallHeadTy D B ks Q C Γ (.methName d m ss es us names ps) (instantiatedTel ms.tel (ss ++ [τ]) es) us
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:293:        CallHeadTy D B ks Q C Γ (.methName d m ss es us names ps) t us →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:300:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.methName d m ss es us names ps) (.fn names ps r ε) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:321:        CallHeadTy D B ks Q C Γ (.opName o ts) t [] →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:322:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.opName o ts) (.dependentFn t) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:325:        CallHeadTy D B ks Q C Γ (.opDicts o ts ds names ps) t ds →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:332:        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.opDicts o ts ds names ps) (.fn names ps r ε) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:850:        CallHeadTy D B ks Q C Γ (.methName dict showMethod [] [] [] [] []) ts [] →
+formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean:868:        CallHeadTy D B ks Q C Γ (.methName dict showMethod [] [] [] [] []) ts [] →
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:246:  | opDicts ho _ hn hsc hw ha hs hkr =>
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:424:    (hh1 : CallHeadTy D B ks Q C Γ (.methName dict showMethod [] [] [] [] []) ts [])
+formal/Benitoite/Release/Refinement/Surface/OpenSurfaceTryDie.lean:490:    (hh1 : CallHeadTy D B ks Q C Γ (.methName dict showMethod [] [] [] [] []) ts [])
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationSourceCode.lean:115:    | .methName .., _, _ => Code.refl _
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationSourceCode.lean:117:    | .opName .., _, _ => Code.refl _
+formal/Benitoite/Release/Refinement/Surface/PredicateSimulationSourceCode.lean:118:    | .opDicts .., _, _ => Code.refl _
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:499:      have hdc1 : directCallee (.methName dict showMethod [] [] [] [] []) =
+formal/Benitoite/Release/Refinement/Surface/Property1.lean:554:      have hdc1 : directCallee (.methName dict showMethod [] [] [] [] []) =
+formal/Benitoite/Release/Refinement/Surface/Property1Calls.lean:64:  | opDicts ho hdp hn hs hsi hkr =>
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:124:      CallHeadTy D B Q C Γ (.opName o ts) (instantiatedTel od.tel ts []) []
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:125:  | opDicts {o od ts ds names ps} : D.ops o = some od → od.dictParams ≠ [] → NamesWF od.names od.params →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:128:      CallHeadTy D B Q C Γ (.opDicts o ts ds names ps) (instantiatedTel od.tel ts []) ds
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:134:      CallHeadTy D B Q C Γ (.methName d m ss es us names ps) (instantiatedTel ms.tel (ss ++ [τ]) es) us
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:276:        CallHeadTy D B Q C Γ (.methName d m ss es us names ps) t us →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:283:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.methName d m ss es us names ps) (.fn names ps r ε) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:304:        CallHeadTy D B Q C Γ (.opName o ts) t [] →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:305:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.opName o ts) (.dependentFn t) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:308:        CallHeadTy D B Q C Γ (.opDicts o ts ds names ps) t ds →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:315:        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.opDicts o ts ds names ps) (.fn names ps r ε) Eff.empty
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:833:        CallHeadTy D B Q C Γ (.methName dict showMethod [] [] [] [] []) ts [] →
+formal/Benitoite/Release/Refinement/Surface/Rules.lean:851:        CallHeadTy D B Q C Γ (.methName dict showMethod [] [] [] [] []) ts [] →
+formal/Benitoite/Release/Refinement/Surface/ScopeNumbering.lean:202:    | .local .. | .builderOp .. | .constE .. | .funName .. | .funDicts .. | .methName .. | .primName .. | .opName .. | .opDicts .. | .raise .. | .nullCon .. | .conValue .. | .literal .. | .negInt .. | .negFloat .. | .negDecimal .. | .negInteger8 .. | .negInteger16 .. | .negInteger32 .. | .negFloat32 .. | .unit .. | .conCall .. | .record .. | .recordUpdate .. | .pipe .. | .partialCall .. | .partialCon .. | .binary .. | .neg .. | .not .. | .and .. | .or .. | .list .. | .listSpread .. | .interpolation .. | .tryResult .. | .tryOption .. | .tryResultDie .. | .tryOptionDie .. | .resume .. | .externalName .. =>
+formal/Benitoite/Release/Refinement/Surface/Scoped.lean:38:    | .methName d _ ss es us names ps => d.Scoped nt ne nv (nr := nr) ∧ scopedTypes nr nt ne nv ss ∧
+formal/Benitoite/Release/Refinement/Surface/Scoped.lean:40:    | .nullCon _ ts | .opName _ ts | .externalName _ ts => scopedTypes nr nt ne nv ts
+formal/Benitoite/Release/Refinement/Surface/Scoped.lean:41:    | .opDicts _ ts ds names ps => scopedTypes nr nt ne nv ts ∧ DictEv.ScopedList nt ne nv (nr := nr) ds ∧
+formal/Benitoite/Release/Refinement/Surface/SourceRename.lean:38:    | .methName dict m tys effs dicts names params => .methName (renameDict ξ dict) m (tys.map (renameTy ξ)) (effs.map (renameEff ξ)) (renameDicts ξ dicts) names (params.map (renameTy ξ))
+formal/Benitoite/Release/Refinement/Surface/SourceRename.lean:40:    | .opName o tys => .opName o (tys.map (renameTy ξ))
+formal/Benitoite/Release/Refinement/Surface/SourceRename.lean:41:    | .opDicts o tys dicts names params => .opDicts o (tys.map (renameTy ξ)) (renameDicts ξ dicts) names (params.map (renameTy ξ))
+formal/Benitoite/Release/Refinement/Surface/Syntax.lean:146:    | methName (dict : DictEv) (m : MethName) (tys : List Ty) (effs : List Eff)
+formal/Benitoite/Release/Refinement/Surface/Syntax.lean:151:    | opName (o : OpName) (tys : List Ty)
+formal/Benitoite/Release/Refinement/Surface/Syntax.lean:153:    | opDicts (o : OpName) (tys : List Ty) (dicts : List DictEv)
+formal/Benitoite/Surface/Syntax.lean:312:    | methName (dict : DictEv) (m : MethName) (tys : List Ty) (effs : List Eff)
+formal/Benitoite/Surface/Syntax.lean:317:    | opName (o : OpName) (tys : List Ty)
+formal/Benitoite/Surface/Syntax.lean:319:    | opDicts (o : OpName) (tys : List Ty) (dicts : List DictEv)
+formal/DesugarDiff/Main.lean:42:      let method := if let .ok m := j.getObjVal? "methName" then
+formal/DesugarDiff/Main.lean:44:          [if ds.isEmpty then "methName: empty U" else "methName: nonempty U"] ++
+formal/DesugarDiff/Main.lean:57:      else if let .ok m := head.getObjVal? "methName" then
+formal/DesugarDiff/Main.lean:59:        some (if ds.isEmpty then "methName: empty U" else "methName: nonempty U")
+formal/SurfaceCheck/Batch.lean:48:  | .methName _ _ _ _ _ _ _ => "methName"
+formal/SurfaceCheck/Batch.lean:50:  | .opDicts _ _ _ _ _ => "opDicts"
+formal/tests/batch2-exchange/corpus.json:665:                              "opDicts": {
+formal/tests/batch2-exchange/corpus.json:894:                          "opDicts": {
+formal/tests/batch2-exchange/corpus.json:1089:                                      "opDicts": {
+formal/tests/batch2-exchange/corpus.json:1164:                                      "opDicts": {
+formal/tests/batch3-exchange/corpus.json:665:                              "opDicts": {
+formal/tests/batch3-exchange/corpus.json:894:                          "opDicts": {
+formal/tests/batch3-exchange/corpus.json:1089:                                      "opDicts": {
+formal/tests/batch3-exchange/corpus.json:1164:                                      "opDicts": {
+formal/tests/batch3-exchange/corpus.json:5113:                              "methName": {
+formal/tests/batch3-exchange/corpus.json:5359:                                      "opDicts": {
+formal/tests/batch3-exchange/corpus.json:5514:                                              "opDicts": {
+formal/tests/batch3-exchange/corpus.json:7127:                                          "opName": {
+formal/tests/batch3-exchange/corpus.json:8614:                              "methName": {
+formal/tests/batch3-exchange/corpus.json:9220:                          "methName": {
+formal/tests/batch3-exchange/corpus.json:9719:                              "methName": {
+formal/tests/batch3-exchange/corpus.json:9967:                              "methName": {
+formal/tests/batch4-exchange/corpus.json:665:                              "opDicts": {
+formal/tests/batch4-exchange/corpus.json:894:                          "opDicts": {
+formal/tests/batch4-exchange/corpus.json:1089:                                      "opDicts": {
+formal/tests/batch4-exchange/corpus.json:1164:                                      "opDicts": {
+formal/tests/batch4-exchange/corpus.json:2763:                              "methName": {
+formal/tests/batch4-exchange/corpus.json:2950:                                      "opDicts": {
+formal/tests/batch4-exchange/corpus.json:3045:                                              "opDicts": {
+formal/tests/batch4-exchange/corpus.json:3953:                                          "opName": {
+formal/tests/batch4-exchange/corpus.json:4675:                              "methName": {
+formal/tests/batch4-exchange/corpus.json:5281:                          "methName": {
+formal/tests/batch4-exchange/corpus.json:5780:                              "methName": {
+formal/tests/batch4-exchange/corpus.json:6028:                              "methName": {
+formal/tests/named-exchange/README.md:40:| `funDicts`、`methName`、`conValue` | 値化のラムダの利用者向け `names`。型や辞書の並びと区別する |
+formal/tests/named-exchange/corpus.json:1141:                              "opName": {
+formal/tests/named-exchange/corpus.json:1399:                          "methName": {
+formal/tests/test_batch2_exchange.py:89:                    shared['expr'](data, 4)['call']['callee']['opDicts']['dicts'] = []
+formal/tests/test_batch2_exchange.py:112:        evidence = shared['expr'](data, 6)['handleE']['clauses'][0]['body']['discard']['expr']['opDicts']['dicts'][0]['clause']
+formal/tests/test_batch3_exchange.py:98:            if mutation == 'super': call['callee']['methName']['dict']['super']['cls'] = 'Missing'
+formal/tests/test_batch3_exchange.py:99:            else: call['callee']['methName']['tys'][1] = {'base': {'name': 'Integer'}}
+formal/tests/test_batch4_exchange.py:108:                ask = {'call': dict(callee={'opName': dict(name='ask', tys=[])}, labels=[None],
+formal/tests/test_batch4_exchange.py:152:            if variant == 'depth': rest['expr']['opDicts']['dicts'][0]['clause']['depth'] = 1
+formal/tests/test_batch4_exchange.py:160:                definition(data, 'fn:209')['surface']['body']['builderBind']['rest']['last']['expr']['returnE']['inner']['methName']['dict']['local']['index'] = 1
+formal/tests/test_interval_exchange.py:493:    assert any('primName' in e for e in operations) and any('opName' in e for e in operations)
+formal/tests/test_interval_exchange.py:580:            head['opName'] = dict(name=value['name'], tys=[])

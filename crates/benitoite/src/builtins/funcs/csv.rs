@@ -14,7 +14,7 @@ mod text {
     pub const FIELD_COUNT: &str = "field count differs from header";
 }
 
-// レコードの宣言順を一か所で定める（設計書 02-06「脱糖」）。
+// レコードの宣言順を一か所で定める（設計書 02-06「Desugaring」）。
 mod parse_error {
     pub const LINE: usize = 0;
     pub const MESSAGE: usize = 1;
@@ -352,7 +352,7 @@ mod tests {
     )]
     // 関門: 03-08 の行・引用符・見出し・区切り・往復の契約を本体の境界で守る。
     // CRLF の二重計数、空の行の生成、列の取り違え、引用符の閉じ忘れの見逃しを捕まえる。
-    // 組み込みの関数は関数ごとの単体テストで確かめる（設計書 07-03「差分テスト」）。
+    // 組み込みの関数は関数ごとの単体テストで確かめる（設計書 07-03「Differential testing」）。
     // レコードの脱糖と欄の宣言順は tests/l23_csv.rs のスクリプトだけで確かめる。
     use super::*;
     use crate::builtins::funcs::operators::tests::direct;

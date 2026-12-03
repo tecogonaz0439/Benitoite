@@ -1,4 +1,4 @@
-//! セルの更新の枠と回収の根の契約（設計書 02-08「可変のセル」）。
+//! セルの更新の枠と回収の根の契約（設計書 02-08「Mutable cells」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(
     clippy::unwrap_used,
@@ -23,6 +23,15 @@ fn stress() -> HeapConfig {
 }
 fn services() -> TestIo {
     TestIo::new(RunInput {
+        path_env: crate::types::scope::expr::PathEnv::new(
+            crate::types::scope::Path::parse("/scripts").unwrap(),
+            crate::types::scope::Path::parse("/work").unwrap(),
+            Some(crate::types::scope::Path::parse("/home").unwrap()),
+            None,
+            None,
+            None,
+        )
+        .unwrap(),
         arguments: vec![],
         working_directory: "/".into(),
         script_directory: "/".into(),
@@ -141,7 +150,7 @@ fn update_frame_is_the_only_root_for_cell_and_original_function() {
     check_cell_update_roots();
 }
 
-/// 更新枠だけを根にした書き込みを Miri からも通す（設計書 07-03「ヒープとランタイムの確かめ方（初回リリース版）」）。
+/// 更新枠だけを根にした書き込みを Miri からも通す（設計書 07-03「Verifying the heap and runtime (first release)」）。
 pub(crate) fn check_cell_update_roots() {
     let mut b = ProgramBuilder::new();
     let main = b.proto("main", 0, 3).unwrap();
@@ -339,8 +348,10 @@ fn division_by_zero_in_update_stops_without_writing_cell() {
         },
     );
     assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
-    let core = pipeline::desugar_checked(&checked.program.unwrap()).unwrap();
-    let program = pipeline::compile(&core, checked.sources).unwrap();
+    let checked_program = checked.program.unwrap();
+    let core = pipeline::desugar_checked(&checked_program).unwrap();
+    let program =
+        pipeline::compile(&core, checked.sources, &checked_program.types.narrowed).unwrap();
     let config = VmConfig::default();
     let mut vm = Vm::new(&program, config, stress());
     vm.start_main().unwrap();

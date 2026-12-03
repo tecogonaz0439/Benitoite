@@ -4,7 +4,7 @@ import Std
 # Listの長さの検査の独立した小モデル
 
 数学上のListとIntを使う。実装の長さ上限、Integerの表現可能性、不透明型の
-公開境界は別途照合する（設計書 01-12「検査済みの値の独立した小モデル」）。
+公開境界は別途照合する（設計書 01-12「Standalone small models of checked values」）。
 -/
 namespace Benitoite.Checked.ListLength
 

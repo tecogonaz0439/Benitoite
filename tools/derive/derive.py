@@ -14,7 +14,7 @@ import subprocess
 import sys
 import tempfile
 
-from type_graph import TypeGraph, parameter_name
+from type_graph import TypeGraph, applications, parameter_name
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / 'tools/source-migrate'))
@@ -25,10 +25,13 @@ BENITOITE = REPO / 'target/debug/benitoite'
 # Includes the management protocol and template revision. Bump when rules change.
 # 純粋さの契約に既に反する生成の事前拒否は、受理入力の本文と記録を
 # 変えないため、生成規則の版を上げる変更には当たらない。
-GENERATOR_VERSION = '3.1.0-syntax-batch5'
-INVENTORY_VERSION = 4
-HASH_VERSION = 4
+GENERATOR_VERSION = '3.2.0-refinement'
+INVENTORY_VERSION = 5
+HASH_VERSION = 5
 MARKER = re.compile(rb'// benitoite-derive:(begin|end) ([A-Za-z0-9_-]+)')
+_UNSUPPORTED_ALIAS = ': derive.unsupported_refinement: alias target requires checked generation'
+_UNSUPPORTED_RECORD_PREDICATE = ': derive.unsupported_refinement: record predicate requires checked generation'
+_UNSUPPORTED_REFINED_FIELD = ': derive.unsupported_refinement: refined fields require checked generation'
 
 
 class DeriveError(ValueError):
@@ -64,6 +67,8 @@ def digest(value):
 
 def semantic_type(ty):
     tag = ty['tag']
+    if tag == 'refined':
+        return {'tag': tag, 'base': semantic_type(ty['base']), 'predicate': ty['predicate']}
     if tag == 'application':
         return {'tag': tag, 'head': semantic_head(ty['head']),
                 'arguments': [semantic_type(t) for t in ty['arguments']], 'ix': ty['ix']}
@@ -176,6 +181,7 @@ def location(target):
 
 def structure(target, inventory):
     """Hash ordered declarations, transitive dependencies, and custom signatures."""
+    reject_refined_target(target, inventory)
     graph = inventory.get('_typeGraph') or TypeGraph(inventory, invalid)
     for feature in ('json', 'property', 'show', 'order'):
         if target['config'].get(feature):
@@ -189,7 +195,7 @@ def structure(target, inventory):
         'configSha256': digest(normalized_config(target['config'])),
         'inventoryVersion': INVENTORY_VERSION, 'hashVersion': HASH_VERSION,
         'fieldOrder': [f['name'] for f in target['fields']],
-        'templates': {k: ('3' if k == 'property' else '2' if k in ('show', 'order') else '1') for k in ('json', 'property', 'show', 'order') if target['config'].get(k)},
+        'templates': {k: ('4' if k == 'property' else '2' if k in ('show', 'order') else '1') for k in ('json', 'property', 'show', 'order') if target['config'].get(k)},
         'propertyLibraryVersion': '2.0.0' if 'property' in target['config'] else None,
         'implementationDependencies': [],
         'declarationGraph': [{
@@ -204,22 +210,56 @@ def structure(target, inventory):
 
 
 def record_dependencies(record, inventory):
-    def walk(ty):
-        if ty['tag'] == 'application':
-            h = ty['head']
-            if h['tag'] == 'named' and h['name'] in inventory['records']:
-                yield h['name']
-            for child in ty['arguments']:
-                yield from walk(child)
-        elif ty['tag'] == 'function':
-            for t in [*(p['type'] for p in ty['params']), ty['returnType'], *ty['effects']['failures']]:
-                yield from walk(t)
-    return dict.fromkeys(name for field in record['fields'] for name in walk(field['type']))
+    trees = [f['type'] for f in record['fields']]
+    if 'aliasType' in record:
+        trees.append(record['aliasType'])
+    return dict.fromkeys(t['head']['name'] for tree in trees for t in applications(tree)
+                         if t['head']['tag'] == 'named' and t['head']['name'] in inventory['records'])
+
+
+def reject_refined_target(target, inventory):
+    """生成前に依存先も辿り、篩の義務をテンプレートへ渡す前に明示に断る。"""
+    json_only = ('json' in target['config'] and not any(
+        target['config'].get(k) for k in ('property', 'show', 'order')))
+    property_fields = ('property' in target['config'] and not any(
+        target['config'].get(k) for k in ('show', 'order')))
+    pending, visited = [target], {target['type']}
+    while pending:
+        record = pending.pop()
+        if json_only:
+            JsonRefinements(record, inventory, Imports({}, set(), inventory['modules'])).validate()
+        if property_fields:
+            from property_gen import validate_refinements
+            validate_refinements(record, lambda message: invalid(location(target) + ': ' + message))
+        if not json_only and inventory['types'][record['type']]['kind'] == 'alias':
+            invalid(location(target) + _UNSUPPORTED_ALIAS)
+        if not json_only and not property_fields and 'recordPredicate' in record:
+            invalid(location(target) + _UNSUPPORTED_RECORD_PREDICATE)
+        trees = [unrefined(f['type']) if json_only or property_fields else f['type'] for f in record['fields']]
+        while trees:
+            ty = trees.pop()
+            if ty['tag'] == 'refined':
+                invalid(location(target) + _UNSUPPORTED_REFINED_FIELD)
+            if ty['tag'] == 'application':
+                trees.extend(ty['arguments'])
+                h = ty['head']
+                if h['tag'] == 'named' and h['name'] in inventory['records'] and h['name'] not in visited:
+                    visited.add(h['name'])
+                    pending.append(inventory['records'][h['name']])
+            elif ty['tag'] == 'function':
+                trees.extend([*(p['type'] for p in ty['params']), ty['returnType'], *ty['effects']['failures']])
 
 
 def record_structure(record):
-    return {**{k: record[k] for k in ('type', 'visibility', 'opaque', 'canConstruct', 'canInspect', 'typeParams')},
-            'fields': [{'name': f['name'], 'type': semantic_type(f['type'])} for f in record['fields']]}
+    result = {**{k: record[k] for k in ('type', 'visibility', 'opaque', 'canConstruct', 'canInspect', 'typeParams')},
+              'fields': [{'name': f['name'], 'type': semantic_type(f['type'])} for f in record['fields']]}
+    # 義務のある行だけを足し、篩のない宣言の生成記録を保つ（設計書03-06）。
+    for key in ('recordPredicate', 'baseRecord', 'aliasConstraints'):
+        if key in record:
+            result[key] = record[key]
+    if 'aliasType' in record:
+        result['aliasType'] = semantic_type(record['aliasType'])
+    return result
 
 
 def template_type(ty, inventory):
@@ -261,6 +301,8 @@ def resolved_type(ty):
         args = ty['arguments']
         return (name + ('[' + ', '.join(resolved_type(t) for t in args) + ']' if args else '')
                 + range_suffix(ty['ix']))
+    if ty['tag'] == 'refined':
+        return resolved_type(ty['base']) + '{' + ty['binder'] + ' | ' + json.dumps(ty['predicate'], ensure_ascii=False, sort_keys=True, separators=(',', ':')) + '}'
     if ty['tag'] == 'parameter':
         return '$' + str(ty['index'])
     return ('function(' + ', '.join(p['name'] + ': ' + resolved_type(p['type']) for p in ty['params'])
@@ -354,7 +396,7 @@ def _validate_inventory(inv, root):
     require(isinstance(types, dict) and isinstance(classes, dict))
     for name, t in types.items():
         obj(t, ('name', 'kind', 'arity', 'module', 'visibility', 'public', 'package', 'opaque', 'extensible', 'rangeKind'))
-        require(t['name'] == name and t['kind'] in ('data', 'record', 'builtin', 'external'))
+        require(t['name'] == name and t['kind'] in ('data', 'record', 'builtin', 'external', 'alias'))
         require(isinstance(name, str) and bool(name))
         number(t['arity'])
         require(t['rangeKind'] in (None, 'path', 'host', 'endpoint'))
@@ -467,7 +509,7 @@ def _validate_inventory(inv, root):
         return {'IO.File.Read': 'path', 'IO.File.Write': 'path',
                 'Network.Http.Connect': 'endpoint'}.get(name)
 
-    def effects(e, ps, es, rs):
+    def effects(e, ps, es, rs, values=0):
         obj(e, ('names', 'vars', 'failures'))
         for n in e['names']:
             obj(n, ('tag', 'name', 'ix'))
@@ -481,22 +523,166 @@ def _validate_inventory(inv, root):
             number(i, len(es))
         require(e['vars'] == sorted(set(e['vars'])))
         for t in e['failures']:
-            ty(t, ps, es, rs)
+            ty(t, ps, es, rs, values)
         keys = [json.dumps(t, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode() for t in e['failures']]
         require(keys == sorted(set(keys)), 'noncanonical inventory failure types')
 
-    def function(f, ps, es, rs):
+    def function(f, ps, es, rs, values=0):
         names = []
-        for p in f['params']:
+        for i, p in enumerate(f['params']):
             obj(p, ('name', 'type'))
             require(isinstance(p['name'], str) and bool(p['name']))
             names.append(p['name'])
-            ty(p['type'], ps, es, rs)
+            ty(p['type'], ps, es, rs, values + i)
         require(len(set(names)) == len(names), 'duplicate inventory contract name')
-        ty(f['returnType'], ps, es, rs)
-        effects(f['effects'], ps, es, rs)
+        ty(f['returnType'], ps, es, rs, values + len(f['params']))
+        effects(f['effects'], ps, es, rs, values + len(f['params']))
 
-    def ty(t, ps, es, rs=()):
+    def decimal_integer(v, lo=-(1 << 127), hi=(1 << 127) - 1):
+        require(isinstance(v, str) and re.fullmatch(r'0|-?[1-9][0-9]*', v) is not None,
+                'invalid inventory refinement integer')
+        require(lo <= int(v) <= hi, 'inventory refinement integer out of bounds')
+
+    def sort(v):
+        if isinstance(v, dict):
+            obj(v, ('target',))
+            require(v['target'] in ('path', 'host', 'endpoint'))
+        else:
+            require(v in ('integer', 'character', 'float64', 'float32', 'decimal', 'boolean',
+                          'unit', 'string', 'list', 'bytes', 'map', 'set', 'data'))
+
+    def character(v):
+        require(isinstance(v, str) and len(v) == 1 and not 0xd800 <= ord(v) <= 0xdfff)
+
+    def slots(v, bindings):
+        require(isinstance(v, list))
+        for value in v:
+            if value is not None:
+                term(value, bindings)
+
+    def target_value(v):
+        form, value = variant(v, ('path', 'host', 'endpoint'))
+        if form == 'path':
+            closed_range({'path': {'exact': value}})
+        elif form == 'host':
+            target_host(value)
+        else:
+            obj(value, ('host', 'port'))
+            target_host(value['host'])
+            number(value['port'], 65536)
+
+    def target_host(v):
+        form, value = variant(v, ('name', 'ip'))
+        if form == 'name':
+            host({'name': {'exact': value}})
+        else:
+            obj(value, ('family', 'bits'))
+            require(value['family'] in ('v4', 'v6'))
+            decimal_integer(value['bits'], 0, (1 << (32 if value['family'] == 'v4' else 128)) - 1)
+
+    def term(t, bindings):
+        require(isinstance(t, dict))
+        tag = t.get('tag')
+        fields = {
+            'self': (), 'argument': ('index',), 'integer': ('value',), 'character': ('value',),
+            'float64': ('bits',), 'float32': ('bits',), 'decimal': ('coefficient', 'scale'),
+            'boolean': ('value',), 'unit': (), 'string': ('value',), 'bytes': ('values',),
+            'list': ('values',), 'set': ('values',), 'map': ('keys', 'values'),
+            'data': ('constructor', 'fields'), 'target': ('value',),
+            'field': ('record', 'constructor', 'index', 'sort', 'of'),
+            'measure': ('measure', 'of'), 'add': ('left', 'right'),
+            'neg': ('value',), 'scale': ('coefficient', 'value'),
+        }
+        require(isinstance(tag, str) and tag in fields, 'unknown inventory refinement term')
+        obj(t, ('tag', *fields[tag]))
+        if tag == 'argument':
+            number(t['index'], min(bindings, (1 << 32) - 1))
+        elif tag == 'integer':
+            decimal_integer(t['value'])
+        elif tag == 'character':
+            character(t['value'])
+        elif tag in ('float32', 'float64'):
+            decimal_integer(t['bits'], 0, (1 << (32 if tag == 'float32' else 64)) - 1)
+        elif tag == 'decimal':
+            decimal_integer(t['coefficient'])
+            number(t['scale'], 1 << 32)
+        elif tag == 'boolean':
+            require(type(t['value']) is bool)
+        elif tag == 'string':
+            require(isinstance(t['value'], str))
+        elif tag == 'bytes':
+            require(isinstance(t['values'], list))
+            for b in t['values']:
+                number(b, 256)
+        elif tag in ('list', 'set'):
+            slots(t['values'], bindings)
+        elif tag == 'map':
+            slots(t['keys'], bindings)
+            slots(t['values'], bindings)
+            require(len(t['keys']) == len(t['values']), 'inventory refinement map length mismatch')
+        elif tag == 'data':
+            require(isinstance(t['constructor'], str))
+            slots(t['fields'], bindings)
+        elif tag == 'target':
+            target_value(t['value'])
+        elif tag == 'field':
+            require(t['record'] in types and types[t['record']]['kind'] in ('record', 'data'))
+            require(isinstance(t['constructor'], str))
+            number(t['index'], 1 << 32)
+            sort(t['sort'])
+            term(t['of'], bindings)
+        elif tag == 'measure':
+            require(t['measure'] in ('stringBytes', 'stringCharacters', 'listLength', 'bytesLength',
+                                     'mapSize', 'setSize', 'characterCode'))
+            term(t['of'], bindings)
+        elif tag == 'add':
+            term(t['left'], bindings)
+            term(t['right'], bindings)
+        elif tag in ('neg', 'scale'):
+            if tag == 'scale':
+                decimal_integer(t['coefficient'])
+            term(t['value'], bindings)
+
+    def predicate(p, bindings):
+        require(isinstance(p, dict))
+        tag = p.get('tag')
+        fields = {'true': (), 'false': (), 'eq': ('left', 'right'), 'le': ('left', 'right'),
+                  'lt': ('left', 'right'), 'compare': ('sort', 'op', 'left', 'right'),
+                  'and': ('left', 'right'), 'or': ('left', 'right'), 'not': ('value',),
+                  'floatClass': ('width', 'class', 'value'), 'decimalRepresented': ('value',),
+                  'charactersIn': ('value', 'lo', 'hi'), 'member': ('kind', 'value', 'ix'),
+                  'constructorIs': ('value', 'constructor')}
+        require(isinstance(tag, str) and tag in fields, 'unknown inventory refinement predicate')
+        obj(p, ('tag', *fields[tag]))
+        if tag in ('and', 'or'):
+            predicate(p['left'], bindings)
+            predicate(p['right'], bindings)
+        elif tag == 'not':
+            predicate(p['value'], bindings)
+        elif tag in ('eq', 'le', 'lt', 'compare'):
+            if tag == 'compare':
+                sort(p['sort'])
+                require(p['op'] in ('eq', 'ne', 'lt', 'le', 'gt', 'ge'))
+            term(p['left'], bindings)
+            term(p['right'], bindings)
+        elif tag not in ('true', 'false'):
+            term(p['value'], bindings)
+            if tag == 'floatClass':
+                require(type(p['width']) is int and p['width'] in (32, 64))
+                require(p['class'] in ('finite', 'nan', 'positiveInfinity', 'negativeInfinity',
+                                       'positiveZero', 'negativeZero'))
+            elif tag == 'charactersIn':
+                character(p['lo'])
+                character(p['hi'])
+                require(ord(p['lo']) <= ord(p['hi']))
+            elif tag == 'member':
+                require(p['kind'] in ('path', 'host', 'endpoint'))
+                require(isinstance(p['ix'], dict) and 'fixed' in p['ix'])
+                index(p['ix'], p['kind'], ())
+            elif tag == 'constructorIs':
+                require(isinstance(p['constructor'], str))
+
+    def ty(t, ps, es, rs=(), values=0):
         require(isinstance(t, dict))
         tag = t.get('tag')
         if tag == 'application':
@@ -506,14 +692,19 @@ def _validate_inventory(inv, root):
             h = t['head']
             index(t['ix'], types[h['name']]['rangeKind'] if h['tag'] == 'named' else None, rs)
             for a in t['arguments']:
-                ty(a, ps, es, rs)
+                ty(a, ps, es, rs, values)
         elif tag == 'parameter':
             obj(t, ('tag', 'index'))
             number(t['index'], len(ps))
             require(kind(ps[t['index']]['kind']) == 0, 'constructor parameter used as value')
         elif tag == 'function':
             obj(t, ('tag', 'params', 'returnType', 'effects'))
-            function(t, ps, es, rs)
+            function(t, ps, es, rs, values)
+        elif tag == 'refined':
+            obj(t, ('tag', 'base', 'binder', 'predicate'))
+            require(isinstance(t['binder'], str))
+            ty(t['base'], ps, es, rs, values)
+            predicate(t['predicate'], values)
         else:
             invalid('derive.invalid_inventory: unknown inventory type tag')
 
@@ -570,18 +761,36 @@ def _validate_inventory(inv, root):
         signature(f['signature'])
     for r in [*inv['records'].values(), *inv['targets']]:
         visibility(r)
-        require(r['type'] in types and types[r['type']]['kind'] == 'record')
+        require(r['type'] in types and types[r['type']]['kind'] in ('record', 'alias'))
         require(r['opaque'] == types[r['type']]['opaque'])
         require(type(r['canConstruct']) is bool and type(r['canInspect']) is bool)
         require(r['module'] == types[r['type']]['module'])
         params(r['typeParams'])
         require(len(r['typeParams']) == types[r['type']]['arity'])
         names = []
-        for f in r['fields']:
+        for position, f in enumerate(r['fields']):
             obj(f, ('name', 'span', 'typeSpan', 'type', 'metadata'))
             names.append(f['name'])
-            ty(f['type'], r['typeParams'], [])
+            ty(f['type'], r['typeParams'], [], values=position)
         require(len(names) == len(set(names)))
+        if 'recordPredicate' in r:
+            predicate(r['recordPredicate'], 0)
+        if types[r['type']]['kind'] == 'alias':
+            require(r['baseRecord'] in inv['records'] and types[r['baseRecord']]['kind'] == 'record',
+                    'invalid inventory alias base record')
+            alias = r['aliasType']
+            ty(alias, r['typeParams'], [])
+            require(alias['tag'] == 'refined' and alias['base']['tag'] == 'application'
+                    and alias['base']['head'] == {'tag': 'named', 'name': r['baseRecord']},
+                    'inventory alias type/base mismatch')
+            require(names == [f['name'] for f in inv['records'][r['baseRecord']]['fields']],
+                    'inventory alias field mismatch')
+            if 'aliasConstraints' in r:
+                require(isinstance(r['aliasConstraints'], list))
+                constraints(r['aliasConstraints'], r['typeParams'])
+        else:
+            require(not any(k in r for k in ('baseRecord', 'aliasType', 'aliasConstraints')),
+                    'alias metadata on inventory record')
         for f in r.get('customFunctions', {}).values():
             visibility(f)
             signature(f['signature'])
@@ -720,6 +929,7 @@ class Template:
 
 
 def generate(target, inventory, imports):
+    reject_refined_target(target, inventory)
     if (target['opaque'] and any(k in target['config'] for k in ('json', 'property'))
             or not target['canConstruct'] or not target['canInspect']):
         invalid(location(target) + ': derive.opaque_target: opaque type requires handwritten checked construction')
@@ -894,6 +1104,16 @@ def ordered_targets(inventory):
 
 def generate_json(target, inventory, imports):
     """Generate ordinary Result-based JSON conversions from resolved types."""
+    if ('aliasType' in target or 'recordPredicate' in target
+            or any(f['type']['_tree']['tag'] == 'refined' for f in target['fields'])):
+        return generate_refined_json(target, inventory, imports)
+    adapters, encoder, decoder, adapter_names = json_conversion_parts(target, inventory, imports)
+    return Generated(adapters + encoder + decoder,
+                     (target['config']['json']['encode'], target['config']['json']['decode'], *adapter_names))
+
+
+def json_conversion_parts(target, inventory, imports, encoder=None):
+    """Raw の decode と検査済みの encode に、同じ通常の欄変換を使う。"""
     codec = imports.require('Benitoite.Json.Codec', 'Codec')
     js = imports.require('Benitoite.Json', 'Json')
     template = Template(target, inventory, imports)
@@ -921,6 +1141,7 @@ def generate_json(target, inventory, imports):
     name = target['name']
     encode_name = target['config']['json']['encode']
     decode_name = target['config']['json']['decode']
+    encode_prefix, encode_type, encode_owner, encode_name = encoder or (prefix, name, name, encode_name)
     keys = target['config']['json'].get('keys', {})
     encodes, decodes, members, fields, adapters, adapter_names = [], [], [], [], [], []
     for index, field in enumerate(target['fields']):
@@ -948,16 +1169,16 @@ def generate_json(target, inventory, imports):
         missing = missing or f'{codec}.missing'
         # All local names are generated, independent of user field spellings.
         local = f'deriveField{index}'
-        encodes.append(f'  bind {local} <- try Result.mapError(r: ({enc})({name}.{field["name"]}(value)), '
+        encodes.append(f'  bind {local} <- try Result.mapError(r: ({enc})({encode_owner}.{field["name"]}(value)), '
                        f'f: lambda(error) return {codec}.prepend(part: {codec}.PathPart.Field({literal}), error: error) end lambda)\n')
         decodes.append(f'  bind {local} <- try {codec}.decodeField(members: deriveMembers, key: {literal}, decode: {dec}, decodeMissing: {missing})\n')
         members.append(f'Pair({literal}, {local})')
         fields.append(f'{field["name"]}: {local}')
-    body = (''.join(adapters) + f'/// Encodes {name} in declaration order, returning the first relative conversion failure.\n'
-            f'{prefix}function {encode_name}(value: {name}) -> {result_type(js + ".Value")}\n'
+    encode_body = (f'/// Encodes {encode_type} in declaration order, returning the first relative conversion failure.\n'
+            f'{encode_prefix}function {encode_name}(value: {encode_type}) -> {result_type(js + ".Value")}\n'
             + ''.join(encodes)
-            + f'  return Result.Ok({js}.Value.Object(Map.fromList([{", ".join(members)}])))\nend function\n\n'
-            + f'/// Decodes {name} in declaration order, then rejects the first extra key.\n'
+            + f'  return Result.Ok({js}.Value.Object(Map.fromList([{", ".join(members)}])))\nend function\n\n')
+    decode_body = (f'/// Decodes {name} in declaration order, then rejects the first extra key.\n'
             + f'{prefix}function {decode_name}(value: {js}.Value) -> {result_type(name)}\n'
             + f'  bind deriveMembers <- try {codec}.decodeObject(value)\n'
             + ''.join(decodes)
@@ -965,20 +1186,224 @@ def generate_json(target, inventory, imports):
             + ', '.join(string_literal(keys.get(f['name'], f['name'])) for f in target['fields'])
             + '])\n'
             + f'  return Result.Ok({name}({", ".join(fields)}))\nend function\n')
-    return Generated(body, (encode_name, decode_name, *adapter_names))
+    return ''.join(adapters), encode_body, decode_body, tuple(adapter_names)
+
+
+def unrefined(ty):
+    """外側だけを Raw に移し、容器の内側の義務は消さない。"""
+    while ty['tag'] == 'refined':
+        ty = ty['base']
+    return ty
+
+
+class JsonRefinements(Template):
+    """在庫の述語を通常の篩の構文へ写す。未対応の項は明示に断る。"""
+    def unsupported(self, detail):
+        invalid(location(self.target) + ': derive.unsupported_refinement: ' + detail)
+
+    def term(self, term, binder, preceding):
+        tag = term['tag']
+        if tag == 'self':
+            return binder
+        if tag == 'argument':
+            if term['index'] >= len(preceding):
+                self.unsupported('unavailable preceding field')
+            return preceding[term['index']]
+        if tag == 'integer':
+            return term['value']
+        if tag == 'boolean':
+            return 'true' if term['value'] else 'false'
+        if tag == 'string':
+            return string_literal(term['value'])
+        if tag == 'unit':
+            return '()'
+        if tag == 'field':
+            record = self.inventory['records'].get(term['record'])
+            if (record is None or term['constructor'] != term['record']
+                    or term['index'] >= len(record['fields'])):
+                self.unsupported('unavailable record projection')
+            owner = self.reference(term['record'])
+            field = record['fields'][term['index']]['name']
+            return f'{owner}.{field}({self.term(term["of"], binder, preceding)})'
+        if tag == 'measure':
+            names = {'listLength': 'Benitoite.List.List.length',
+                     'mapSize': 'Benitoite.Map.Map.size', 'setSize': 'Benitoite.Set.Set.size',
+                     'stringCharacters': 'Benitoite.String.String.characterCount',
+                     'stringBytes': 'Benitoite.String.String.byteLength',
+                     'bytesLength': 'Benitoite.Bytes.Bytes.length',
+                     'characterCode': 'Benitoite.Character.Character.toInteger'}
+            # 組込み型の名前はモジュール名と重なるため、関数はモジュールから参照する。
+            module, _, function = names[term['measure']].rsplit('.', 2)
+            alias = self.imports.require(module, module.rsplit('.', 1)[-1])
+            return f'{alias}.{function}({self.term(term["of"], binder, preceding)})'
+        if tag == 'add':
+            return f'({self.term(term["left"], binder, preceding)} + {self.term(term["right"], binder, preceding)})'
+        if tag == 'neg':
+            return f'(-{self.term(term["value"], binder, preceding)})'
+        if tag == 'scale':
+            return f'({term["coefficient"]} * {self.term(term["value"], binder, preceding)})'
+        self.unsupported('term ' + tag)
+
+    def predicate(self, pred, binder, preceding=()):
+        tag = pred['tag']
+        if tag in ('true', 'false'):
+            return tag
+        if tag in ('and', 'or'):
+            return f'({self.predicate(pred["left"], binder, preceding)} {tag} {self.predicate(pred["right"], binder, preceding)})'
+        if tag == 'not':
+            return f'(not {self.predicate(pred["value"], binder, preceding)})'
+        if tag in ('eq', 'le', 'lt', 'compare'):
+            op = pred['op'] if tag == 'compare' else tag
+            symbol = {'eq': '=', 'ne': '<>', 'lt': '<', 'le': '<=', 'gt': '>', 'ge': '>='}[op]
+            return f'({self.term(pred["left"], binder, preceding)} {symbol} {self.term(pred["right"], binder, preceding)})'
+        self.unsupported('predicate ' + tag)
+
+    def annotation(self, ty, preceding=()):
+        if ty['tag'] == 'refined':
+            binder = ty['binder']
+            while binder in preceding:
+                binder += 'Self'
+            return (self.annotation(ty['base'], preceding) + '{' + binder + ' | '
+                    + self.predicate(ty['predicate'], binder, preceding) + '}')
+        return self.type_name(ty)
+
+    def validate(self):
+        preceding = []
+        for index, field in enumerate(self.target['fields']):
+            ty = field['type']
+            trees = [unrefined(ty)]
+            while trees:
+                child = trees.pop()
+                if child['tag'] == 'refined':
+                    self.unsupported('refinement inside a field container or function')
+                if child['tag'] == 'application':
+                    trees.extend(child['arguments'])
+                elif child['tag'] == 'function':
+                    trees.extend([*(p['type'] for p in child['params']), child['returnType'],
+                                  *child['effects']['failures']])
+            if ty['tag'] == 'refined':
+                self.annotation(ty, preceding)
+            preceding.append(f'deriveValue{index}')
+        if 'recordPredicate' in self.target:
+            self.predicate(self.target['recordPredicate'], 'deriveWhole')
+        if 'aliasType' in self.target:
+            self.annotation(self.target['aliasType'])
+            if self.target.get('aliasConstraints'):
+                self.unsupported('alias constraints')
+
+
+def generate_refined_json(target, inventory, imports):
+    """通常の decode が成功してから、欄と全体の順に検査する（設計書03-08）。"""
+    template = JsonRefinements(target, inventory, imports)
+    codec = imports.require('Benitoite.Json.Codec', 'Codec')
+    js = imports.require('Benitoite.Json', 'Json')
+    refinement = imports.require('Benitoite.Refinement', 'Refinement')
+    name = target['name']
+    encode, decode = (target['config']['json'][op] for op in ('encode', 'decode'))
+    raw_name, raw_decode = f'Derive_{decode}_Raw', f'derive_{decode}_raw'
+    error_name = f'derive_{decode}_error'
+    base_name = template.reference(target.get('baseRecord', target['type']))
+    raw_fields = [{**f, 'type': template_type(unrefined(f['type']['_tree']), inventory)}
+                  for f in target['fields']]
+    raw_target = {k: v for k, v in target.items() if k not in ('aliasType', 'recordPredicate')}
+    raw_target.update(name=raw_name, public=False, fields=raw_fields,
+                      config={**target['config'], 'json': {**target['config']['json'],
+                              'encode': f'derive_{encode}_raw', 'decode': raw_decode}})
+    adapters, encode_body, decode_body, adapter_names = json_conversion_parts(
+        raw_target, inventory, imports,
+        encoder=('public ' if target['public'] else '', name, base_name, encode))
+    result = f'Result[{name}, {codec}.ConversionError]'
+    lines = [f'record {raw_name}\n']
+    lines.extend(f'  {f["name"]}: {template.type_name(f["type"])}\n' for f in raw_fields)
+    lines += ['end record\n\n', adapters, encode_body, decode_body,
+              f'\nfunction {error_name}(error: {codec}.ConversionError) -> {result}\n',
+              '  return Result.Error(error)\nend function\n\n',
+              f'{"public " if target["public"] else ""}function {decode}(value: {js}.Value) -> {result}\n',
+              f'  bind deriveRaw <- {raw_decode}(value)\n', '  return match deriveRaw with\n',
+              f'    case Result.Error(error) -> {error_name}(error)\n', '    case Result.Ok(raw) ->\n']
+    indent, closing, preceding = '      ', [], []
+
+    def check(value, annotation, local, path, found):
+        nonlocal indent
+        lines.extend([f'{indent}bind {local}Result: Result[{annotation}, {refinement}.CheckError] <- {refinement}.check(value: {value})\n',
+                      f'{indent}match {local}Result with\n',
+                      f'{indent}  case Result.Error(error) -> {error_name}({codec}.ConversionError(path: {path}, expected: {refinement}.CheckError.expected(error), found: {found}, reason: "refinement not satisfied"))\n',
+                      f'{indent}  case Result.Ok({local}Checked) ->\n'])
+        closing.append(indent + 'end match\n')
+        indent += '    '
+        lines.append(f'{indent}bind {local}: {annotation} <- {local}Checked\n')
+
+    keys = target['config']['json'].get('keys', {})
+    for index, field in enumerate(target['fields']):
+        local, ty = f'deriveValue{index}', field['type']['_tree']
+        raw_value = f'{raw_name}.{field["name"]}(raw)'
+        if ty['tag'] == 'refined':
+            # 通常decode済みでも、found は元のJSONの種類を報告する。
+            # Rawの再encodeは利用者のcustom変換を再実行するため使わない。
+            key = string_literal(keys.get(field['name'], field['name']))
+            found = (f'(match {js}.get(value: value, k: {key}) with\n'
+                     f'case Option.Some(original) -> {codec}.kind(original)\n'
+                     'case Option.None -> "missing"\nend match)')
+            check(raw_value, template.annotation(ty, preceding), local,
+                  f'[{codec}.PathPart.Field({key})]', found)
+        else:
+            lines.append(f'{indent}bind {local}: {template.type_name(ty)} <- {raw_value}\n')
+        preceding.append(local)
+    fields = ', '.join(f'{f["name"]}: {local}' for f, local in zip(target['fields'], preceding))
+    lines.append(f'{indent}bind deriveRecord <- {base_name}({fields})\n')
+    value = 'deriveRecord'
+    if 'recordPredicate' in target:
+        annotation = base_name + '{deriveWhole | ' + template.predicate(target['recordPredicate'], 'deriveWhole') + '}'
+        check(value, annotation, 'deriveRecordChecked', '[]', f'{codec}.kind(value)')
+        value = 'deriveRecordChecked'
+    if 'aliasType' in target:
+        check(value, name, 'deriveAlias', '[]', f'{codec}.kind(value)')
+        value = 'deriveAlias'
+    lines += [f'{indent}Result.Ok({value})\n', *reversed(closing), '  end match\nend function\n']
+    return Generated(''.join(lines), (encode, decode, raw_name, raw_decode, error_name, *adapter_names))
 
 
 def generate_property(target, inventory, imports):
     """Thread random state and defer each field shrinker in declaration order."""
     prop = imports.require('Benitoite.Test.Property', 'Property')
     random = imports.require('Benitoite.IO.Random', 'Random')
-    template = Template(target, inventory, imports)
+    class PropertyTemplate(JsonRefinements):
+        def type_name(self, ty):
+            ty = ty.get('_tree', ty)
+            if ty['tag'] != 'refined':
+                return super().type_name(ty)
+            binder, predicates = ty['binder'], []
+            while ty['tag'] == 'refined':
+                predicates.append(self.predicate(ty['predicate'], binder))
+                ty = ty['base']
+            return super().type_name(ty) + '{' + binder + ' | ' + ' and '.join(predicates) + '}'
+
+        def checked_value(self, value, ty):
+            ty = ty.get('_tree', ty)
+            return engine.checked(value, ty) if ty['tag'] == 'refined' else value
+
+        def record_update(self, original, field, value):
+            if not any(f['type']['_tree']['tag'] == 'refined' for f in target['fields']):
+                return f'{target["name"]}(..{original}, {field["name"]}: {value})'
+            bindings, values = [], []
+            for i, other in enumerate(target['fields']):
+                local = f'deriveUpdated{i}'
+                expression = value if other['name'] == field['name'] else f'{target["name"]}.{other["name"]}({original})'
+                expression = self.checked_value(expression, other['type'])
+                bindings.append(f' bind {local}: {self.type_name(other["type"])} <- {expression}\n')
+                values.append(f'{other["name"]}: {local}')
+            return 'block\n' + ''.join(bindings) + f' {target["name"]}({", ".join(values)})\nend block'
+
+    template = PropertyTemplate(target, inventory, imports)
     graph = inventory.get('_typeGraph') or TypeGraph(inventory, invalid)
     used = sorted(graph.used[target['type']])
     parameters = target['typeParams']
     recursive = graph.scc[target['type']] in graph.recursive
     extended = bool(parameters) or any(graph.scc[n] in graph.recursive or inventory['records'][n]['typeParams']
                                       for n in graph.reachable(target['type']))
+    refined = any(f['type']['tag'] == 'refined' for n in graph.reachable(target['type'])
+                  for f in inventory['records'][n]['fields'])
+    extended = extended or refined
     generic = ('[' + ', '.join(p['name'] + (': ' + p['builtin'] if p['builtin'] else '') for p in parameters) + ']') if parameters else ''
     # 縮小は既存の標準容器を遅延合成し、そのequality要求を署名へ伝える。
     # 生成器の署名には縮小器だけの制約を加えない（設計書03-08）。
@@ -986,8 +1411,24 @@ def generate_property(target, inventory, imports):
     value_type = target['name'] + ('[' + ', '.join(p['name'] for p in parameters) + ']' if parameters else '')
     shrink_params = ', '.join(f'{parameter_name(i)}: {prop}.Shrinker[{parameters[i]["name"]}]' for i in used)
     shrink_args = ', '.join(f'{parameter_name(i)}: {parameter_name(i)}' for i in used)
+    from property_gen import Generator
+    engine = Generator(target, inventory, imports, template, graph, Generated)
+    refinement_adapters, refinement_names = [], []
 
     def component(ty, operation, field):
+        raw = ty.get('_tree', ty)
+        if raw['tag'] == 'refined':
+            if operation == 'gen':
+                return engine.factory(raw, field)
+            base = unrefined(raw)
+            from property_shrink import refined_shrinker
+            narrow = f'derive_{target["config"]["property"]["shrinker"]}_narrow{len(refinement_names)}'
+            factory = component(template_type(base, inventory), operation, field)
+            shrinker, body, names = refined_shrinker(
+                prop, template, base, raw, factory, shrink_generic, narrow)
+            refinement_names.extend(names)
+            refinement_adapters.append(body)
+            return shrinker
         tag = ty['tag']
         if tag == 'parameter':
             return parameter_name(ty['index'])
@@ -1041,7 +1482,7 @@ def generate_property(target, inventory, imports):
         adapter = f'derive_{shrink_name}_{index}'
         adapter_names.append(adapter)
         adapters.append(f'function {adapter}{generic}(original: {name}, value: {template.type_name(field["type"])}) -> {name}\n'
-                        f'  return {constructor}(..original, {field["name"]}: value)\nend function\n\n')
+                        f'  return {template.record_update("original", field, "value")}\nend function\n\n')
         step = f'derive_{shrink_name}_steps_{index}'
         adapter_names.append(step)
         following = (f'derive_{shrink_name}_steps_{index + 1}(' + (shrink_args + ', value: value' if shrink_args else 'value') + ')'
@@ -1049,7 +1490,7 @@ def generate_property(target, inventory, imports):
         adapters.append(f'function {step}{shrink_generic}(' + ', '.join(v for v in (shrink_params, f'value: {name}') if v) + f') -> {prop}.ShrinkStep[{name}]\n'
                         f'  return {prop}.ShrinkStep.Skip(lambda()\n'
                         f'    bind candidates <- {prop}.Shrinker.candidates({shrink})\n'
-                        f'    return {prop}.appendSteps(left: {prop}.mapSteps(steps: candidates({constructor}.{field["name"]}(value)), '
+                        f'    return {prop}.appendSteps(left: {prop}.mapSteps(steps: candidates({template.checked_value(constructor + "." + field["name"] + "(value)", field["type"])}), '
                         f'f: {adapter}(original: value, value: _)), right: lambda() return {following} end lambda)\n'
                         f'  end lambda)\nend function\n\n')
     if recursive:
@@ -1072,10 +1513,10 @@ def generate_property(target, inventory, imports):
             + '    return ' + (f'derive_{shrink_name}_steps_0(' + first_step_args + ')' if target['fields'] else f'{prop}.ShrinkStep.Done') + '\n'
             + '  end lambda)\nend function\n')
     if extended:
-        from property_gen import Generator
-        generated = Generator(target, inventory, imports, template, graph, Generated).generate()
+        generated = engine.generate()
         shrink_body = body[body.index('/// Shrinks'): ]
-        return Generated(''.join(adapters) + generated.body + shrink_body, (*generated.names, shrink_name, *adapter_names))
+        return Generated(''.join(refinement_adapters) + ''.join(adapters) + generated.body + shrink_body,
+                         (*generated.names, shrink_name, *adapter_names, *refinement_names))
     return Generated(''.join(adapters) + body, (gen_name, shrink_name, *adapter_names))
 
 
@@ -1138,6 +1579,8 @@ class Manager:
             if (target['opaque'] and any(k in target['config'] for k in ('json', 'property'))
                     or not target['canConstruct'] or not target['canInspect']):
                 invalid(location(target) + ': derive.opaque_target: opaque type requires handwritten checked construction')
+        for target in inventory['targets']:
+            reject_refined_target(target, inventory)
         inventory['_typeGraph'] = TypeGraph(inventory, invalid)
         old_hash = file_state(self.record)
         old = read_json(self.record.read_bytes()) if old_hash else None

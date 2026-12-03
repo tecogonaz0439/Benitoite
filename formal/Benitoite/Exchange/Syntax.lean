@@ -1,9 +1,9 @@
 import Lean
-import Benitoite.Surface.Desugar
+import Benitoite.Exchange.RefinedJson
 import Benitoite.Exchange.Range
 
 /-! 契約名とソース順を保持する独立した交換の入口。
-設計書 07-04「証明する性質」の検査対象と既存形式を区別する。 -/
+設計書 07-04「Tools and locations」の検査対象と既存形式を区別する。 -/
 namespace Benitoite.Exchange
 open Lean
 
@@ -14,14 +14,15 @@ inductive TyCon where
 
 mutual
   inductive Atom where
-    /-- 名前の原子と範囲の位置（corpus 15・sidecar 7。旧版は明示の Top で読む。`Exchange/Range.lean`）。 -/
-    | name (value : String) (ix : Scope.Signature.Ix)
+    /-- 名前の原子と範囲の位置（固定の範囲・基準からの範囲・範囲変数を区別する。`Exchange/Range.lean`）。 -/
+    | name (value : String) (ix : Benitoite.Release.Refinement.RangeIx)
     | rho (index : Nat)
     | fail (error : Ty)
   inductive Ty where
     | base (name : String)
-    /-- 不透明型と範囲の位置（corpus 15・sidecar 7。旧版は明示の Top で読む）。 -/
-    | opaque (name : String) (ix : Scope.Signature.Ix)
+    /-- 不透明型と範囲の位置（固定の範囲・基準からの範囲・範囲変数を区別する）。 -/
+    | opaque (name : String) (ix : Benitoite.Release.Refinement.RangeIx)
+    | opaqueApp (name : String) (args : List Ty) (ix : Benitoite.Release.Refinement.RangeIx)
     | data (name : String) (args : List Ty)
     | list (elem : Ty)
     | fn (names : List String) (params : List Ty) (ret : Ty) (eff : List Atom)
@@ -34,6 +35,13 @@ mutual
     | dict (cls : String) (arg : Ty)
     | tapp (index : Nat) (args : List Ty)
     | ctor (head : TyCon)
+    | refined (base : Ty) (predicate : Benitoite.Release.Refinement.Pred)
+    | dependentFn (names : List String) (params : List Ty) (ret : Ty) (eff : List Atom)
+    | cont (argument result : Ty) (eff : List Atom)
+    | external (id : Nat) (args : List Ty)
+    | scoped (name : String) (kind : Benitoite.Scope.Domain.Kind) (ix : Benitoite.Release.Refinement.RangeIx)
+    | pathBases
+    | scopePattern (kind : Benitoite.Scope.Domain.Kind)
 
 
 end
@@ -42,12 +50,14 @@ abbrev Eff := List Atom
 
 mutual
   partial def encodeAtom : Atom → Json
-    | .name n ix => Json.mkObj [("name", encodeNameBody n ix)]
+    | .name n ix => Json.mkObj [("name", encodeRefinedNameBody n ix)]
     | .rho i => Json.mkObj [("rho", Json.mkObj [("index", toJson i)])]
     | .fail t => Json.mkObj [("kind", toJson "fail"), ("error", encodeTy t)]
   partial def encodeTy : Ty → Json
     | .base x0 => Json.mkObj [("base", Json.mkObj [("name", toJson x0)])]
-    | .opaque x0 ix => Json.mkObj [("opaque", encodeOpaqueBody x0 ix)]
+    | .opaque x0 ix => Json.mkObj [("opaque", encodeRefinedOpaqueBody x0 ix)]
+    | .opaqueApp name args ix => Json.mkObj [("opaqueApp", Json.mkObj
+        [("name", toJson name), ("args", Json.arr (args.map encodeTy).toArray), ("ix", encodeRefinedIx ix)])]
     | .data x0 x1 => Json.mkObj [("data", Json.mkObj [("name", toJson x0), ("args", Json.arr (x1.map encodeTy).toArray)])]
     | .list x0 => Json.mkObj [("list", Json.mkObj [("elem", encodeTy x0)])]
     | .fn x0 x1 x2 x3 => Json.mkObj [("fn", Json.mkObj [("names", toJson x0), ("params", Json.arr (x1.map encodeTy).toArray), ("ret", encodeTy x2), ("eff", Json.arr (x3.map encodeAtom).toArray)])]
@@ -60,6 +70,14 @@ mutual
     | .dict x0 x1 => Json.mkObj [("dict", Json.mkObj [("cls", toJson x0), ("arg", encodeTy x1)])]
     | .tapp x0 x1 => Json.mkObj [("tapp", Json.mkObj [("index", toJson x0), ("args", Json.arr (x1.map encodeTy).toArray)])]
     | .ctor x0 => Json.mkObj [("ctor", Json.mkObj [("head", toJson x0)])]
+    | .refined a p => Json.mkObj [("refined", Json.mkObj [("base", encodeTy a), ("predicate", toJson p)])]
+    | .dependentFn ns ps r e => Json.mkObj [("dependentFn", Json.mkObj [("names", toJson ns), ("params", Json.arr (ps.map encodeTy).toArray), ("ret", encodeTy r), ("eff", Json.arr (e.map encodeAtom).toArray)])]
+    | .cont a r e => Json.mkObj [("cont", Json.mkObj [("argument", encodeTy a), ("result", encodeTy r), ("eff", Json.arr (e.map encodeAtom).toArray)])]
+    | .external i as => Json.mkObj [("external", Json.mkObj [("id", toJson i), ("args", Json.arr (as.map encodeTy).toArray)])]
+    | .scoped n k ix => Json.mkObj [("scoped", Json.mkObj [("name", toJson n), ("kind", toJson k), ("ix", encodeRefinedIx ix)])]
+    | .pathBases => toJson "pathBases"
+    | .scopePattern k => Json.mkObj [("scopePattern", Json.mkObj [("kind", toJson k)])]
+
 end
 mutual
   partial def decodeAtom (j : Json) : Except String Atom := do
@@ -67,18 +85,24 @@ mutual
       if k != toJson "fail" || (← j.getObj?).toArray.size != 2 then throw "invalid Fail atom"
       return .fail (← decodeTy (← j.getObjVal? "error"))
     if let .ok o := j.getObjVal? "name" then
-      let (l, ix) ← decodeNameBody o
+      let (l, ix) ← decodeRefinedNameBody o
       -- 新版の必須の欄を補わず、余りの欄を読み捨てない。
-      if encodeNameBody l ix != o then throw "unexpected effect atom fields"
+      if encodeRefinedNameBody l ix != o then throw "unexpected effect atom fields"
       return .name l ix
     if let .ok o := j.getObjVal? "rho" then return .rho (← o.getObjValAs? Nat "index")
     throw "unknown effect atom"
   partial def decodeTy (j : Json) : Except String Ty := do
     if let .ok o := j.getObjVal? "base" then return .base (← fromJson? (← o.getObjVal? "name"))
     if let .ok o := j.getObjVal? "opaque" then
-      let (n, ix) ← decodeOpaqueBody o
-      if encodeOpaqueBody n ix != o then throw "unexpected opaque type fields"
+      let (n, ix) ← decodeRefinedOpaqueBody o
+      if encodeRefinedOpaqueBody n ix != o then throw "unexpected opaque type fields"
       return .opaque n ix
+    if let .ok o := j.getObjVal? "opaqueApp" then
+      let name ← o.getObjValAs? String "name"
+      let args ← (← (← o.getObjVal? "args").getArr?).toList.mapM decodeTy
+      let ix ← decodeRefinedIxStrict (← o.getObjVal? "ix")
+      if encodeTy (.opaqueApp name args ix) != j then throw "unexpected opaque application fields"
+      return .opaqueApp name args ix
     if let .ok o := j.getObjVal? "data" then return .data (← fromJson? (← o.getObjVal? "name")) (← (← (← o.getObjVal? "args").getArr?).toList.mapM decodeTy)
     if let .ok o := j.getObjVal? "list" then return .list (← decodeTy (← o.getObjVal? "elem"))
     if let .ok o := j.getObjVal? "fn" then return .fn (← fromJson? (← o.getObjVal? "names")) (← (← (← o.getObjVal? "params").getArr?).toList.mapM decodeTy) (← decodeTy (← o.getObjVal? "ret")) (← (← (← o.getObjVal? "eff").getArr?).toList.mapM decodeAtom)
@@ -91,6 +115,14 @@ mutual
     if let .ok o := j.getObjVal? "dict" then return .dict (← fromJson? (← o.getObjVal? "cls")) (← decodeTy (← o.getObjVal? "arg"))
     if let .ok o := j.getObjVal? "tapp" then return .tapp (← fromJson? (← o.getObjVal? "index")) (← (← (← o.getObjVal? "args").getArr?).toList.mapM decodeTy)
     if let .ok o := j.getObjVal? "ctor" then return .ctor (← fromJson? (← o.getObjVal? "head"))
+
+    if let .ok o := j.getObjVal? "refined" then return .refined (← decodeTy (← o.getObjVal? "base")) (← o.getObjValAs? Benitoite.Release.Refinement.Pred "predicate")
+    if let .ok o := j.getObjVal? "dependentFn" then return .dependentFn (← o.getObjValAs? (List String) "names") (← (← (← o.getObjVal? "params").getArr?).toList.mapM decodeTy) (← decodeTy (← o.getObjVal? "ret")) (← (← (← o.getObjVal? "eff").getArr?).toList.mapM decodeAtom)
+    if let .ok o := j.getObjVal? "cont" then return .cont (← decodeTy (← o.getObjVal? "argument")) (← decodeTy (← o.getObjVal? "result")) (← (← (← o.getObjVal? "eff").getArr?).toList.mapM decodeAtom)
+    if let .ok o := j.getObjVal? "external" then return .external (← o.getObjValAs? Nat "id") (← (← (← o.getObjVal? "args").getArr?).toList.mapM decodeTy)
+    if let .ok o := j.getObjVal? "scoped" then return .scoped (← o.getObjValAs? String "name") (← o.getObjValAs? Benitoite.Scope.Domain.Kind "kind") (← decodeRefinedIxStrict (← o.getObjVal? "ix"))
+    if j == toJson "pathBases" then return .pathBases
+    if let .ok o := j.getObjVal? "scopePattern" then return .scopePattern (← o.getObjValAs? Benitoite.Scope.Domain.Kind "kind")
     throw "unknown type constructor"
 end
 instance : ToJson Atom := ⟨encodeAtom⟩
@@ -199,15 +231,20 @@ mutual
     | builderOp (op : BuilderOp) (index : Nat) (args : List Expr) (kind : BuilderKind)
     | local (index : Nat)
     | constName (name : String)
-    | funName (name : String) (tys : List Ty) (effs : List Eff)
+    | funName (name : String) (tys : List Ty) (effs : List Eff) (ranges : List Benitoite.Release.Refinement.RangeIx := [])
+    /-- `params` は値の引数の型の依存列、`ret` と `eff` は値として使うときの結果の型と潜在効果で、全ての値の引数の下で読む
+    （設計書 01-12「Type classes」）。 -/
     | funDicts (name : String) (tys : List Ty) (effs : List Eff)
-        (dicts : List DictEv) (names : List String) (params : List Ty) (eff : Eff)
+        (dicts : List DictEv) (names : List String) (params : List Ty) (ret : Ty) (eff : Eff) (ranges : List Benitoite.Release.Refinement.RangeIx := [])
     | methName (dict : DictEv) (name : String) (tys : List Ty) (effs : List Eff)
-        (dicts : List DictEv) (names : List String) (params : List Ty) (eff : Eff)
-    /-- 型検査器が選んだ範囲の列を持つ（corpus 15。旧版は空の列で読む）。 -/
-    | primName (name : String) (tys : List Ty) (effs : List Eff) (ranges : List Scope.Domain.Range)
-    | opName (name : String) (tys : List Ty)
-    | opDicts (name : String) (tys : List Ty) (dicts : List DictEv) (names : List String) (params : List Ty) (eff : Eff)
+        (dicts : List DictEv) (names : List String) (params : List Ty) (ret : Ty) (eff : Eff)
+        (ranges : List Benitoite.Release.Refinement.RangeIx := [])
+    /-- 型検査器が選んだ範囲の列を持つ（範囲の位置の列をそのまま保持する）。 -/
+    | primName (name : String) (tys : List Ty) (effs : List Eff) (ranges : List Benitoite.Release.Refinement.RangeIx)
+    | externalName (id : Nat) (tys : List Ty)
+    | opName (name : String) (tys : List Ty) (ranges : List Benitoite.Release.Refinement.RangeIx := [])
+    | opDicts (name : String) (tys : List Ty) (dicts : List DictEv) (names : List String) (params : List Ty) (ret : Ty) (eff : Eff)
+        (ranges : List Benitoite.Release.Refinement.RangeIx := [])
     | raise (result error : Ty)
     | handleFail (error result : Ty) (body clause : Block)
     | nullCon (name : String) (tys : List Ty)
@@ -259,7 +296,7 @@ mutual
     | handleE (body : Block) (clauses : List SurfaceClause)
     | resume (index : Nat) (inner : Expr)
   inductive SurfaceClause where
-    | mk (op : OpRef) (arity ntys : Nat) (body : Block) (dictCount : Nat) (failureType : Option Ty)
+    | mk (op : OpRef) (arity ntys : Nat) (body : Block) (dictCount : Nat) (failureType : Option Ty) (nranges : Nat := 0)
   inductive HoleArg where
     | expr (label : Option String) (position : Nat) (inner : Expr)
     | hole (label : Option String) (position : Nat) (ty : Ty)
@@ -282,11 +319,12 @@ mutual
   partial def encodeExpr : Expr → Json
     | .builderOp op index args kind => Json.mkObj [("builderOp", Json.mkObj [("op", toJson op), ("index", toJson index), ("args", Json.arr (args.map encodeExpr).toArray), ("kind", toJson kind)])]
     | .constName name => Json.mkObj [("constName", Json.mkObj [("name", toJson name)])]
-    | .funDicts name tys effs dicts names params eff => Json.mkObj [("funDicts", Json.mkObj [("names", toJson names), ("name", toJson name), ("tys", toJson tys), ("effs", toJson effs), ("dicts", toJson dicts), ("params", toJson params), ("eff", toJson eff)])]
-    | .methName dict name tys effs dicts names params eff => Json.mkObj [("methName", Json.mkObj [("names", toJson names), ("dict", toJson dict), ("name", toJson name), ("tys", toJson tys), ("effs", toJson effs), ("dicts", toJson dicts), ("params", toJson params), ("eff", toJson eff)])]
+    | .funDicts name tys effs dicts names params ret eff ranges => Json.mkObj [("funDicts", Json.mkObj [("names", toJson names), ("name", toJson name), ("tys", toJson tys), ("effs", toJson effs), ("dicts", toJson dicts), ("params", toJson params), ("ret", toJson ret), ("eff", toJson eff), ("ranges", toJson ranges)])]
+    | .methName dict name tys effs dicts names params ret eff ranges => Json.mkObj [("methName", Json.mkObj [("names", toJson names), ("dict", toJson dict), ("name", toJson name), ("tys", toJson tys), ("effs", toJson effs), ("dicts", toJson dicts), ("params", toJson params), ("ret", toJson ret), ("eff", toJson eff), ("ranges", toJson ranges)])]
+    | .externalName id tys => Json.mkObj [("externalName", Json.mkObj [("id", toJson id), ("tys", toJson tys)])]
     | .local index => Json.mkObj [("local", Json.mkObj [("index", toJson index)])]
-    | .funName name tys effs => Json.mkObj [("funName", Json.mkObj [("name", toJson name), ("tys", toJson tys), ("effs", toJson effs)])]
-    | .primName name tys effs ranges => Json.mkObj [("primName", Json.mkObj [("name", toJson name), ("tys", toJson tys), ("effs", toJson effs), ("ranges", encodeRanges ranges)])]
+    | .funName name tys effs ranges => Json.mkObj [("funName", Json.mkObj [("name", toJson name), ("tys", toJson tys), ("effs", toJson effs), ("ranges", toJson ranges)])]
+    | .primName name tys effs ranges => Json.mkObj [("primName", Json.mkObj [("name", toJson name), ("tys", toJson tys), ("effs", toJson effs), ("ranges", toJson ranges)])]
     | .nullCon name tys => Json.mkObj [("nullCon", Json.mkObj [("name", toJson name), ("tys", toJson tys)])]
     | .conValue name tys names params => Json.mkObj [("conValue", Json.mkObj [("names", toJson names), ("name", toJson name), ("tys", toJson tys), ("params", toJson params)])]
     | .literal value => Json.mkObj [("literal", Json.mkObj [("value", toJson value)])]
@@ -328,14 +366,14 @@ mutual
     | .tryOptionDie ty someCon noneCon exit inner message => Json.mkObj [("tryOptionDie", Json.mkObj [("ty", toJson ty), ("someCon", toJson someCon), ("noneCon", toJson noneCon), ("exit", toJson exit), ("inner", encodeExpr inner), ("message", (message.map encodeExpr).getD Json.null)])]
     | .withE o bound body => Json.mkObj [("withE", Json.mkObj [("o", toJson o), ("bound", encodeExpr bound), ("body", encodeBlock body)])]
     | .lazyE body => Json.mkObj [("lazyE", Json.mkObj [("body", encodeBlock body)])]
-    | .opName name tys => Json.mkObj [("opName", Json.mkObj [("name", toJson name), ("tys", toJson tys)])]
+    | .opName name tys ranges => Json.mkObj [("opName", Json.mkObj [("name", toJson name), ("tys", toJson tys), ("ranges", toJson ranges)])]
     | .handleE body clauses => Json.mkObj [("handleE", Json.mkObj [("body", encodeBlock body), ("clauses", Json.arr (clauses.map encodeSurfaceClause).toArray)])]
     | .resume index inner => Json.mkObj [("resume", Json.mkObj [("index", toJson index), ("inner", encodeExpr inner)])]
     | .raise result error => Json.mkObj [("raise", Json.mkObj [("result", toJson result), ("error", toJson error)])]
-    | .opDicts name tys dicts names params eff => Json.mkObj [("opDicts", Json.mkObj [("name", toJson name), ("tys", toJson tys), ("dicts", toJson dicts), ("names", toJson names), ("params", toJson params), ("eff", toJson eff)])]
+    | .opDicts name tys dicts names params ret eff ranges => Json.mkObj [("opDicts", Json.mkObj [("name", toJson name), ("tys", toJson tys), ("dicts", toJson dicts), ("names", toJson names), ("params", toJson params), ("ret", toJson ret), ("eff", toJson eff), ("ranges", toJson ranges)])]
     | .handleFail error result body clause => Json.mkObj [("handleFail", Json.mkObj [("error", toJson error), ("result", toJson result), ("body", encodeBlock body), ("clause", encodeBlock clause)])]
   partial def encodeSurfaceClause : SurfaceClause → Json
-    | .mk op arity ntys body dictCount failureType => Json.mkObj [("op", toJson op), ("arity", toJson arity), ("ntys", toJson ntys), ("dictCount", toJson dictCount), ("failureType", toJson failureType), ("body", encodeBlock body)]
+    | .mk op arity ntys body dictCount failureType nranges => Json.mkObj [("op", toJson op), ("arity", toJson arity), ("ntys", toJson ntys), ("dictCount", toJson dictCount), ("failureType", toJson failureType), ("body", encodeBlock body), ("nranges", toJson nranges)]
   partial def encodeHoleArg : HoleArg → Json
     | .expr label position inner => Json.mkObj [("expr", Json.mkObj [("label", toJson label), ("position", toJson position), ("inner", encodeExpr inner)])]
     | .hole label position ty => Json.mkObj [("hole", Json.mkObj [("label", toJson label), ("position", toJson position), ("ty", toJson ty)])]
@@ -373,7 +411,7 @@ def checkTryFields (j : Json) : Except String Unit := do
 def checkBatch2ExprFields (j : Json) : Except String Unit := do
   for (tag, fields) in [("raise", ["result", "error"]),
       ("handleFail", ["error", "result", "body", "clause"]),
-      ("opDicts", ["name", "tys", "dicts", "names", "params", "eff"])] do
+      ("opDicts", ["name", "tys", "dicts", "names", "params", "ret", "eff", "ranges"])] do
     if let .ok payload := j.getObjVal? tag then
       if (← j.getObj?).toArray.size != 1 then throw "ambiguous batch2 expression"
       let obj ← payload.getObj?
@@ -397,6 +435,7 @@ def checkBuilderFields (j : Json) : Except String Unit := do
       let kind : BuilderKind ← fromJson? raw
       if toJson kind != raw then throw "unexpected builder kind fields"
 
+
 mutual
   partial def decodeExpr (j : Json) : Except String Expr := do
     checkBuilderFields j
@@ -405,20 +444,21 @@ mutual
     checkTryFields j
     checkBatch2ExprFields j
     if let .ok o := j.getObjVal? "raise" then return .raise (← o.getObjValAs? Ty "result") (← o.getObjValAs? Ty "error")
-    if let .ok o := j.getObjVal? "opDicts" then return .opDicts (← o.getObjValAs? String "name") (← o.getObjValAs? (List Ty) "tys") (← o.getObjValAs? (List DictEv) "dicts") (← o.getObjValAs? (List String) "names") (← o.getObjValAs? (List Ty) "params") (← o.getObjValAs? Eff "eff")
+    if let .ok o := j.getObjVal? "opDicts" then return .opDicts (← o.getObjValAs? String "name") (← o.getObjValAs? (List Ty) "tys") (← o.getObjValAs? (List DictEv) "dicts") (← o.getObjValAs? (List String) "names") (← o.getObjValAs? (List Ty) "params") (← o.getObjValAs? Ty "ret") (← o.getObjValAs? Eff "eff") (← o.getObjValAs? (List Benitoite.Release.Refinement.RangeIx) "ranges")
     if let .ok o := j.getObjVal? "handleFail" then return .handleFail (← o.getObjValAs? Ty "error") (← o.getObjValAs? Ty "result") (← decodeBlock (← o.getObjVal? "body")) (← decodeBlock (← o.getObjVal? "clause"))
     if let .ok o := j.getObjVal? "constName" then
       return .constName (← fromJson? (← o.getObjVal? "name"))
     if let .ok o := j.getObjVal? "funDicts" then
-      return .funDicts (← fromJson? (← o.getObjVal? "name")) (← fromJson? (← o.getObjVal? "tys")) (← fromJson? (← o.getObjVal? "effs")) (← fromJson? (← o.getObjVal? "dicts")) (← fromJson? (← o.getObjVal? "names")) (← fromJson? (← o.getObjVal? "params")) (← fromJson? (← o.getObjVal? "eff"))
+      return .funDicts (← fromJson? (← o.getObjVal? "name")) (← fromJson? (← o.getObjVal? "tys")) (← fromJson? (← o.getObjVal? "effs")) (← fromJson? (← o.getObjVal? "dicts")) (← fromJson? (← o.getObjVal? "names")) (← fromJson? (← o.getObjVal? "params")) (← fromJson? (← o.getObjVal? "ret")) (← fromJson? (← o.getObjVal? "eff")) (← o.getObjValAs? (List Benitoite.Release.Refinement.RangeIx) "ranges")
     if let .ok o := j.getObjVal? "methName" then
-      return .methName (← fromJson? (← o.getObjVal? "dict")) (← fromJson? (← o.getObjVal? "name")) (← fromJson? (← o.getObjVal? "tys")) (← fromJson? (← o.getObjVal? "effs")) (← fromJson? (← o.getObjVal? "dicts")) (← fromJson? (← o.getObjVal? "names")) (← fromJson? (← o.getObjVal? "params")) (← fromJson? (← o.getObjVal? "eff"))
+      return .methName (← fromJson? (← o.getObjVal? "dict")) (← fromJson? (← o.getObjVal? "name")) (← fromJson? (← o.getObjVal? "tys")) (← fromJson? (← o.getObjVal? "effs")) (← fromJson? (← o.getObjVal? "dicts")) (← fromJson? (← o.getObjVal? "names")) (← fromJson? (← o.getObjVal? "params")) (← fromJson? (← o.getObjVal? "ret")) (← fromJson? (← o.getObjVal? "eff")) (← o.getObjValAs? (List Benitoite.Release.Refinement.RangeIx) "ranges")
+    if let .ok o := j.getObjVal? "externalName" then return .externalName (← o.getObjValAs? Nat "id") (← o.getObjValAs? (List Ty) "tys")
     if let .ok o := j.getObjVal? "local" then
       return .local (← fromJson? (← o.getObjVal? "index"))
     if let .ok o := j.getObjVal? "funName" then
-      return .funName (← fromJson? (← o.getObjVal? "name")) (← fromJson? (← o.getObjVal? "tys")) (← fromJson? (← o.getObjVal? "effs"))
+      return .funName (← fromJson? (← o.getObjVal? "name")) (← fromJson? (← o.getObjVal? "tys")) (← fromJson? (← o.getObjVal? "effs")) (← o.getObjValAs? (List Benitoite.Release.Refinement.RangeIx) "ranges")
     if let .ok o := j.getObjVal? "primName" then
-      return .primName (← fromJson? (← o.getObjVal? "name")) (← fromJson? (← o.getObjVal? "tys")) (← fromJson? (← o.getObjVal? "effs")) (← decodeRanges (← o.getObjVal? "ranges"))
+      return .primName (← fromJson? (← o.getObjVal? "name")) (← fromJson? (← o.getObjVal? "tys")) (← fromJson? (← o.getObjVal? "effs")) (← o.getObjValAs? (List Benitoite.Release.Refinement.RangeIx) "ranges")
     if let .ok o := j.getObjVal? "nullCon" then
       return .nullCon (← fromJson? (← o.getObjVal? "name")) (← fromJson? (← o.getObjVal? "tys"))
     if let .ok o := j.getObjVal? "conValue" then
@@ -505,14 +545,14 @@ mutual
     if let .ok o := j.getObjVal? "lazyE" then
       return .lazyE (← decodeBlock (← o.getObjVal? "body"))
     if let .ok o := j.getObjVal? "opName" then
-      return .opName (← fromJson? (← o.getObjVal? "name")) (← fromJson? (← o.getObjVal? "tys"))
+      return .opName (← fromJson? (← o.getObjVal? "name")) (← fromJson? (← o.getObjVal? "tys")) (← o.getObjValAs? (List Benitoite.Release.Refinement.RangeIx) "ranges")
     if let .ok o := j.getObjVal? "handleE" then
       return .handleE (← decodeBlock (← o.getObjVal? "body")) (← (← (← o.getObjVal? "clauses").getArr?).toList.mapM decodeSurfaceClause)
     if let .ok o := j.getObjVal? "resume" then
       return .resume (← fromJson? (← o.getObjVal? "index")) (← decodeExpr (← o.getObjVal? "inner"))
     throw "unknown Expr constructor"
   partial def decodeSurfaceClause (j : Json) : Except String SurfaceClause := do
-    return .mk (← fromJson? (← j.getObjVal? "op")) (← fromJson? (← j.getObjVal? "arity")) (← fromJson? (← j.getObjVal? "ntys")) (← decodeBlock (← j.getObjVal? "body")) (← j.getObjValAs? Nat "dictCount") (← j.getObjValAs? (Option Ty) "failureType")
+    return .mk (← fromJson? (← j.getObjVal? "op")) (← fromJson? (← j.getObjVal? "arity")) (← fromJson? (← j.getObjVal? "ntys")) (← decodeBlock (← j.getObjVal? "body")) (← j.getObjValAs? Nat "dictCount") (← j.getObjValAs? (Option Ty) "failureType") (← j.getObjValAs? Nat "nranges")
   partial def decodeHoleArg (j : Json) : Except String HoleArg := do
     if let .ok o := j.getObjVal? "expr" then
       return .expr (← fromJson? (← o.getObjVal? "label")) (← fromJson? (← o.getObjVal? "position")) (← decodeExpr (← o.getObjVal? "inner"))
@@ -585,12 +625,14 @@ mutual
   inductive Val where
     | var (index : Nat)
     | const (value : Const)
-    | fnRef (name : String) (tys : List Ty) (effs : List Eff)
-    /-- 具体化した範囲の列を持つ（corpus 15。旧版は空の列で読む）。 -/
-    | prim (name : String) (tys : List Ty) (effs : List Eff) (ranges : List Scope.Domain.Range)
-    | op (name : String) (tys : List Ty)
+    | fnRef (name : String) (tys : List Ty) (effs : List Eff) (ranges : List Benitoite.Release.Refinement.RangeIx := [])
+    /-- 具体化した範囲の列を持つ（範囲の位置の列をそのまま保持する）。 -/
+    | prim (name : String) (tys : List Ty) (effs : List Eff) (ranges : List Benitoite.Release.Refinement.RangeIx)
+    | op (name : String) (tys : List Ty) (ranges : List Benitoite.Release.Refinement.RangeIx := [])
     | raise (result error : Ty)
     | lam (names : List String) (params : List Ty) (body : Comp)
+    | dependentLam (signature : Ty) (body : Comp)
+    | externalRef (id : Nat) (tys : List Ty)
     | con (name : String) (tys : List Ty) (args : List Val)
     | list (elems : List Val)
     | dict (name : String) (tys : List Ty) (args : List Val)
@@ -602,7 +644,10 @@ mutual
     | ret (value : Val)
     | letIn (bound body : Comp)
     | app (callee : Val) (args : List Val)
+    | externalCall (id : Nat) (tys : List Ty) (args : List Val)
+    | issuePathBases (name : String)
     | meth (dict : Val) (name : String) (tys : List Ty) (effs : List Eff) (args : List Val)
+        (ranges : List Benitoite.Release.Refinement.RangeIx := [])
     | ite (cond : Val) (yes no : Comp)
     | matchC (scrutinee : Val) (arms : List CoreArm)
     | escape (value : Val)
@@ -614,27 +659,31 @@ mutual
   inductive CoreArm where
     | mk (alts : List Alternative) (guard : Option Comp) (body : Comp)
   inductive CoreClause where
-    | mk (op : OpRef) (arity ntys : Nat) (body : Comp) (dictCount : Nat) (failureType : Option Ty)
+    | mk (op : OpRef) (arity ntys : Nat) (body : Comp) (dictCount : Nat) (failureType : Option Ty) (nranges : Nat := 0)
 end
 deriving instance BEq for Val, Comp, CoreArm, CoreClause
 mutual
   partial def encodeVal : Val → Json
+    | .dependentLam signature body => Json.mkObj [("dependentLam", Json.mkObj [("signature", toJson signature), ("body", encodeComp body)])]
+    | .externalRef id tys => Json.mkObj [("externalRef", Json.mkObj [("id", toJson id), ("tys", toJson tys)])]
     | .dict name tys args => Json.mkObj [("dict", Json.mkObj [("name", toJson name), ("tys", toJson tys), ("args", Json.arr (args.map encodeVal).toArray)])]
     | .super dict cls => Json.mkObj [("super", Json.mkObj [("dict", encodeVal dict), ("cls", toJson cls)])]
     | .var index => Json.mkObj [("var", Json.mkObj [("index", toJson index)])]
     | .const value => Json.mkObj [("const", Json.mkObj [("value", toJson value)])]
-    | .fnRef name tys effs => Json.mkObj [("fnRef", Json.mkObj [("name", toJson name), ("tys", toJson tys), ("effs", toJson effs)])]
-    | .prim name tys effs ranges => Json.mkObj [("prim", Json.mkObj [("name", toJson name), ("tys", toJson tys), ("effs", toJson effs), ("ranges", encodeRanges ranges)])]
+    | .fnRef name tys effs ranges => Json.mkObj [("fnRef", Json.mkObj [("name", toJson name), ("tys", toJson tys), ("effs", toJson effs), ("ranges", toJson ranges)])]
+    | .prim name tys effs ranges => Json.mkObj [("prim", Json.mkObj [("name", toJson name), ("tys", toJson tys), ("effs", toJson effs), ("ranges", toJson ranges)])]
     | .lam names params body => Json.mkObj [("lam", Json.mkObj [("names", toJson names), ("params", toJson params), ("body", encodeComp body)])]
     | .con name tys args => Json.mkObj [("con", Json.mkObj [("name", toJson name), ("tys", toJson tys), ("args", Json.arr (args.map encodeVal).toArray)])]
     | .list elems => Json.mkObj [("list", Json.mkObj [("elems", Json.arr (elems.map encodeVal).toArray)])]
     | .unsupported name => Json.mkObj [("unsupported", Json.mkObj [("name", toJson name)])]
-    | .op name tys => Json.mkObj [("op", Json.mkObj [("name", toJson name), ("tys", toJson tys)])]
+    | .op name tys ranges => Json.mkObj [("op", Json.mkObj [("name", toJson name), ("tys", toJson tys), ("ranges", toJson ranges)])]
     | .raise result error => Json.mkObj [("raise", Json.mkObj [("result", toJson result), ("error", toJson error)])]
   partial def encodeComp : Comp → Json
+    | .externalCall id tys args => Json.mkObj [("externalCall", Json.mkObj [("id", toJson id), ("tys", toJson tys), ("args", Json.arr (args.map encodeVal).toArray)])]
+    | .issuePathBases name => Json.mkObj [("issuePathBases", Json.mkObj [("name", toJson name)])]
     | .builderLet kind body => Json.mkObj [("builderLet", Json.mkObj [("kind", toJson kind), ("body", encodeComp body)])]
     | .builderOp kind op ref args => Json.mkObj [("builderOp", Json.mkObj [("kind", toJson kind), ("op", toJson op), ("ref", toJson ref), ("args", Json.arr (args.map encodeVal).toArray)])]
-    | .meth dict name tys effs args => Json.mkObj [("meth", Json.mkObj [("dict", encodeVal dict), ("name", toJson name), ("tys", toJson tys), ("effs", toJson effs), ("args", Json.arr (args.map encodeVal).toArray)])]
+    | .meth dict name tys effs args ranges => Json.mkObj [("meth", Json.mkObj [("dict", encodeVal dict), ("name", toJson name), ("tys", toJson tys), ("effs", toJson effs), ("args", Json.arr (args.map encodeVal).toArray), ("ranges", toJson ranges)])]
     | .ret value => Json.mkObj [("ret", Json.mkObj [("value", encodeVal value)])]
     | .letIn bound body => Json.mkObj [("letIn", Json.mkObj [("bound", encodeComp bound), ("body", encodeComp body)])]
     | .app callee args => Json.mkObj [("app", Json.mkObj [("callee", encodeVal callee), ("args", Json.arr (args.map encodeVal).toArray)])]
@@ -649,10 +698,12 @@ mutual
   partial def encodeCoreArm : CoreArm → Json
     | .mk alts guard body => Json.mkObj [("mk", Json.mkObj [("alts", toJson alts), ("guard", guard.map encodeComp |>.getD Json.null), ("body", encodeComp body)])]
   partial def encodeCoreClause : CoreClause → Json
-    | .mk op arity ntys body dictCount failureType => Json.mkObj [("op", toJson op), ("arity", toJson arity), ("ntys", toJson ntys), ("dictCount", toJson dictCount), ("failureType", toJson failureType), ("body", encodeComp body)]
+    | .mk op arity ntys body dictCount failureType nranges => Json.mkObj [("op", toJson op), ("arity", toJson arity), ("ntys", toJson ntys), ("dictCount", toJson dictCount), ("failureType", toJson failureType), ("body", encodeComp body), ("nranges", toJson nranges)]
 end
 mutual
   partial def decodeVal (j : Json) : Except String Val := do
+    if let .ok o := j.getObjVal? "dependentLam" then return .dependentLam (← o.getObjValAs? Ty "signature") (← decodeComp (← o.getObjVal? "body"))
+    if let .ok o := j.getObjVal? "externalRef" then return .externalRef (← o.getObjValAs? Nat "id") (← o.getObjValAs? (List Ty) "tys")
     checkBatch2ExprFields j
     if let .ok o := j.getObjVal? "raise" then return .raise (← o.getObjValAs? Ty "result") (← o.getObjValAs? Ty "error")
     if let .ok o := j.getObjVal? "dict" then
@@ -664,9 +715,9 @@ mutual
     if let .ok o := j.getObjVal? "const" then
       return .const (← fromJson? (← o.getObjVal? "value"))
     if let .ok o := j.getObjVal? "fnRef" then
-      return .fnRef (← fromJson? (← o.getObjVal? "name")) (← fromJson? (← o.getObjVal? "tys")) (← fromJson? (← o.getObjVal? "effs"))
+      return .fnRef (← fromJson? (← o.getObjVal? "name")) (← fromJson? (← o.getObjVal? "tys")) (← fromJson? (← o.getObjVal? "effs")) (← o.getObjValAs? (List Benitoite.Release.Refinement.RangeIx) "ranges")
     if let .ok o := j.getObjVal? "prim" then
-      return .prim (← fromJson? (← o.getObjVal? "name")) (← fromJson? (← o.getObjVal? "tys")) (← fromJson? (← o.getObjVal? "effs")) (← decodeRanges (← o.getObjVal? "ranges"))
+      return .prim (← fromJson? (← o.getObjVal? "name")) (← fromJson? (← o.getObjVal? "tys")) (← fromJson? (← o.getObjVal? "effs")) (← o.getObjValAs? (List Benitoite.Release.Refinement.RangeIx) "ranges")
     if let .ok o := j.getObjVal? "lam" then
       return .lam (← fromJson? (← o.getObjVal? "names")) (← fromJson? (← o.getObjVal? "params")) (← decodeComp (← o.getObjVal? "body"))
     if let .ok o := j.getObjVal? "con" then
@@ -676,9 +727,11 @@ mutual
     if let .ok o := j.getObjVal? "unsupported" then
       return .unsupported (← fromJson? (← o.getObjVal? "name"))
     if let .ok o := j.getObjVal? "op" then
-      return .op (← fromJson? (← o.getObjVal? "name")) (← fromJson? (← o.getObjVal? "tys"))
+      return .op (← fromJson? (← o.getObjVal? "name")) (← fromJson? (← o.getObjVal? "tys")) (← o.getObjValAs? (List Benitoite.Release.Refinement.RangeIx) "ranges")
     throw "unknown Val constructor"
   partial def decodeComp (j : Json) : Except String Comp := do
+    if let .ok o := j.getObjVal? "externalCall" then return .externalCall (← o.getObjValAs? Nat "id") (← o.getObjValAs? (List Ty) "tys") (← (← (← o.getObjVal? "args").getArr?).toList.mapM decodeVal)
+    if let .ok o := j.getObjVal? "issuePathBases" then return .issuePathBases (← o.getObjValAs? String "name")
     checkCoreBuilderFields j
     if let .ok o := j.getObjVal? "builderLet" then
       return .builderLet (← o.getObjValAs? BuilderKind "kind") (← decodeComp (← o.getObjVal? "body"))
@@ -686,7 +739,7 @@ mutual
       return .builderOp (← o.getObjValAs? BuilderKind "kind") (← o.getObjValAs? BuilderOp "op")
         (← o.getObjValAs? LocalRef "ref") (← (← (← o.getObjVal? "args").getArr?).toList.mapM decodeVal)
     if let .ok o := j.getObjVal? "meth" then
-      return .meth (← decodeVal (← o.getObjVal? "dict")) (← fromJson? (← o.getObjVal? "name")) (← fromJson? (← o.getObjVal? "tys")) (← fromJson? (← o.getObjVal? "effs")) (← (← (← o.getObjVal? "args").getArr?).toList.mapM decodeVal)
+      return .meth (← decodeVal (← o.getObjVal? "dict")) (← fromJson? (← o.getObjVal? "name")) (← fromJson? (← o.getObjVal? "tys")) (← fromJson? (← o.getObjVal? "effs")) (← (← (← o.getObjVal? "args").getArr?).toList.mapM decodeVal) (← o.getObjValAs? (List Benitoite.Release.Refinement.RangeIx) "ranges")
     if let .ok o := j.getObjVal? "ret" then
       return .ret (← decodeVal (← o.getObjVal? "value"))
     if let .ok o := j.getObjVal? "letIn" then
@@ -715,7 +768,7 @@ mutual
     let g ← o.getObjVal? "guard"
     return .mk (← fromJson? (← o.getObjVal? "alts")) (← if g == Json.null then pure none else some <$> decodeComp g) (← decodeComp (← o.getObjVal? "body"))
   partial def decodeCoreClause (j : Json) : Except String CoreClause := do
-    return .mk (← fromJson? (← j.getObjVal? "op")) (← fromJson? (← j.getObjVal? "arity")) (← fromJson? (← j.getObjVal? "ntys")) (← decodeComp (← j.getObjVal? "body")) (← j.getObjValAs? Nat "dictCount") (← j.getObjValAs? (Option Ty) "failureType")
+    return .mk (← fromJson? (← j.getObjVal? "op")) (← fromJson? (← j.getObjVal? "arity")) (← fromJson? (← j.getObjVal? "ntys")) (← decodeComp (← j.getObjVal? "body")) (← j.getObjValAs? Nat "dictCount") (← j.getObjValAs? (Option Ty) "failureType") (← j.getObjValAs? Nat "nranges")
 end
 instance : ToJson Val := ⟨encodeVal⟩
 instance : FromJson Val := ⟨decodeVal⟩
@@ -729,12 +782,15 @@ structure EffParam where
 
 structure Header where
   tparams : List (Bool × Bool)
+  tparamKinds : List Benitoite.Release.Refinement.TyKind := tparams.map (fun _ => .value)
   neffs : Nat
   effParams : List EffParam
   names : List String
   params : List Ty
   ret : Ty
   eff : Eff
+  rangeParams : List Benitoite.Scope.Domain.Kind := []
+  proofSteps : Option Nat := none
   deriving BEq, ToJson, FromJson
 
 structure SurfaceDef where
@@ -746,6 +802,8 @@ structure SurfaceDef where
   implementation : Option String
   method : Option String
   supers : List (String × DictEv)
+  /-- 本体で選択済みの上限。明示属性とは別に保持する（設計書 07-04「Exchange format versions」）。 -/
+  effectiveProofSteps : Option Nat := none
   deriving ToJson, FromJson
 structure CoreDef where
   header : Header
@@ -767,6 +825,7 @@ inductive Scope where
   deriving ToJson, FromJson
 structure Definition where
   name : String
+  annotations : Json := Json.mkObj []
   scope : Scope
   deriving ToJson, FromJson
 structure OpEntry where
@@ -775,10 +834,13 @@ structure OpEntry where
   name : String
   eff : String
   header : Header
+  declaredRange : Benitoite.Release.Refinement.RangeIx
   deriving ToJson, FromJson
 structure EffectEntry where
   name : String
   ops : List String
+  issuers : List String
+  declaredRange : Benitoite.Release.Refinement.RangeIx
   deriving ToJson, FromJson
 /-- 組み込みの操作は利用者の表に含めず、節の束縛数の検査に必要な部分だけ持つ。 -/
 structure PrimOpEntry where
@@ -794,6 +856,7 @@ structure MethodEntry where
   deriving ToJson, FromJson
 structure ClassEntry where
   name : String
+  argumentKind : Benitoite.Release.Refinement.TyKind := .value
   supers : List String
   methods : List MethodEntry
   deriving ToJson, FromJson
@@ -810,6 +873,8 @@ structure ConstantEntry where
   name : String
   ty : Ty
   body : Expr
+  /-- 宣言元で選んだ上限。独立材料だけが継承を表す none を使う。 -/
+  effectiveProofSteps : Option Nat := none
   deriving ToJson, FromJson
 /-- 表示名とは独立した、標準ライブラリの既知の型の識別。 -/
 inductive BuiltinData where
@@ -823,7 +888,44 @@ structure DataTypeInfo where
   typeName : String
   isRecord : Bool
   extensible : Bool
+  constructors : List (String × String) := []
   deriving BEq, ToJson, FromJson
+
+structure AliasEntry where
+  name : String
+  tparams : List (Bool × Bool)
+  tparamKinds : List Benitoite.Release.Refinement.TyKind := tparams.map (fun _ => .value)
+  valueParams : List (String × Ty)
+  rangeParams : List Benitoite.Scope.Domain.Kind
+  body : Ty
+  deriving ToJson, FromJson
+
+structure RecordEntry where
+  constructor : String
+  data : String
+  ntys : Nat
+  fields : List (String × Ty)
+  deriving ToJson, FromJson
+
+structure TesterEntry where
+  function : String
+  constructor : String
+  deriving ToJson, FromJson
+
+inductive ExternalEntry where
+  | type (id component : Nat) (displayName : String) (arity resource : Nat)
+  | function (id component : Nat) (displayName : String) (header : Header)
+      (uses : List Benitoite.Release.Refinement.ExternalUse)
+  deriving ToJson, FromJson
+
+structure HandlerObservation where
+  definition : String
+  path : List Nat
+  effect : Atom
+  issuesSelected : Bool
+  rustTypeckHandled : Bool
+  rustIrHandled : Bool
+  deriving ToJson, FromJson
 
 structure Input where
   dataTypes : List DataTypeInfo
@@ -832,23 +934,26 @@ structure Input where
   excluded : List String
   definitions : List Definition
   constants : List ConstantEntry
+  candidates : Eff := []
   ops : List OpEntry
   effects : List EffectEntry
   primOps : List PrimOpEntry
   classes : List ClassEntry
   impls : List ImplEntry
-  /-- 必須の判定の入力（corpus 15。`Exchange/Observe.lean` の `ScopeAcceptanceEntry`）。旧版は `null`（規則のない受理
-  の入力、旧の像）で読む。中身は `CheckInput.prepare` が読む。 -/
+  /-- 必須の判定の入力。`Exchange/Observe.lean` の `ScopeAcceptanceEntry` を保持し、
+  `CheckInput.prepare` が規則の受理の入力へ写す。 -/
   scopeAcceptance : Json
+  aliases : List AliasEntry := []
+  records : List RecordEntry := []
+  testers : List TesterEntry := []
+  externals : List ExternalEntry := []
+  logicCertificates : List LogicCertificateEntry := []
+  issuerEffects : List String
+  handlerObservations : List HandlerObservation
   deriving ToJson, FromJson
 structure OperatorEntry where
   op : String
   operand : Option Ty
   name : String
-  deriving ToJson, FromJson
-structure Corpus where
-  version : Nat
-  operators : List OperatorEntry
-  inputs : List Input
   deriving ToJson, FromJson
 end Benitoite.Exchange

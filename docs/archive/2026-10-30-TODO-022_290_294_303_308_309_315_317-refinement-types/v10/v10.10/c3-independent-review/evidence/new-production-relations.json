@@ -1,0 +1,2009 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "new_accepted_inputs": 38,
+  "originals": [
+    {
+      "key": [
+        "golden",
+        "testdata/packages/mapped-host-dependency"
+      ],
+      "part": "surface-all-0016",
+      "part_sha256": "6587b061ae826366d4c302f6b646037d3d669880b60753c65efa79402a831503",
+      "production": {
+        "reference": {
+          "path": "input-0001/production.json",
+          "bytes": 2877,
+          "sha256": "a18c66522e4cf6d04c55cad6bf3c4e900c34f0be3edf80381446c037a7432341"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 3552,
+          "path": "input-0001/program/report-0.json",
+          "sha256": "0aa02e3ff2c9372b53bb1579646cfc33652c9b76d2804703b8bdb578ae043d98"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 3552,
+          "path": "input-0001/program/report-0.json",
+          "sha256": "0aa02e3ff2c9372b53bb1579646cfc33652c9b76d2804703b8bdb578ae043d98"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": true,
+      "comparison_initial_ok": true,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtBoth",
+        "rechecked": "acceptedAtBoth"
+      },
+      "production_result": {
+        "ok": true
+      },
+      "initial_stage": "collected",
+      "final_stage": "collected"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/types/alias-range-group-effects.bnt"
+      ],
+      "part": "surface-all-0022",
+      "part_sha256": "42d066d9caacae0a40f45f83d3272774e25fbfdfc4f7012b033cce3ac4941ae5",
+      "production": {
+        "reference": {
+          "path": "input-0027/production.json",
+          "bytes": 3087,
+          "sha256": "cd0f56d2ca76239edfead42c9cfd20ae5eff287364940159717db96afbe46303"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 3766,
+          "path": "input-0027/program/report-0.json",
+          "sha256": "da386e8216b7f3240f2df4f19ed31795d0e28ad1280199eb3416b669cefcd172"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 3766,
+          "path": "input-0027/program/report-0.json",
+          "sha256": "da386e8216b7f3240f2df4f19ed31795d0e28ad1280199eb3416b669cefcd172"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": true,
+      "comparison_initial_ok": true,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtBoth",
+        "rechecked": "acceptedAtBoth"
+      },
+      "production_result": {
+        "ok": true
+      },
+      "initial_stage": "collected",
+      "final_stage": "collected"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/types/alias-range-group-mixed.bnt"
+      ],
+      "part": "surface-all-0022",
+      "part_sha256": "42d066d9caacae0a40f45f83d3272774e25fbfdfc4f7012b033cce3ac4941ae5",
+      "production": {
+        "reference": {
+          "path": "input-0029/production.json",
+          "bytes": 1753,
+          "sha256": "7783d22f9f055e0a1937f565c5ae693720008a4282715c6d2359ce5386099687"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 2430,
+          "path": "input-0029/program/report-0.json",
+          "sha256": "165a35357aeb233db62c0cc9582e81ec3e76bb37ddc777be7f9eae67fd712c64"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 2430,
+          "path": "input-0029/program/report-0.json",
+          "sha256": "165a35357aeb233db62c0cc9582e81ec3e76bb37ddc777be7f9eae67fd712c64"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": true,
+      "comparison_initial_ok": true,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtBoth",
+        "rechecked": "acceptedAtBoth"
+      },
+      "production_result": {
+        "ok": true
+      },
+      "initial_stage": "collected",
+      "final_stage": "collected"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/types/alias-range-group-path-endpoint.bnt"
+      ],
+      "part": "surface-all-0022",
+      "part_sha256": "42d066d9caacae0a40f45f83d3272774e25fbfdfc4f7012b033cce3ac4941ae5",
+      "production": {
+        "reference": {
+          "path": "input-0030/production.json",
+          "bytes": 1761,
+          "sha256": "e6d7e59cf624281ffad4d697580b333ec9ae1abfefe8a9f8b47f722bb67dd7ef"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 2446,
+          "path": "input-0030/program/report-0.json",
+          "sha256": "f77bda919bc163badb3b3be1e637aec1e85c96e579ebf143305d7d9b335a9d67"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 2446,
+          "path": "input-0030/program/report-0.json",
+          "sha256": "f77bda919bc163badb3b3be1e637aec1e85c96e579ebf143305d7d9b335a9d67"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": true,
+      "comparison_initial_ok": true,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtBoth",
+        "rechecked": "acceptedAtBoth"
+      },
+      "production_result": {
+        "ok": true
+      },
+      "initial_stage": "collected",
+      "final_stage": "collected"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/types/alias-range-group-single.bnt"
+      ],
+      "part": "surface-all-0022",
+      "part_sha256": "42d066d9caacae0a40f45f83d3272774e25fbfdfc4f7012b033cce3ac4941ae5",
+      "production": {
+        "reference": {
+          "path": "input-0032/production.json",
+          "bytes": 2240,
+          "sha256": "4595b1350c505b167d6f74833c1a29c2c52102975fce08f8ad5391f82b9a0283"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 2918,
+          "path": "input-0032/program/report-0.json",
+          "sha256": "a4fde6b1cac18177f82c21dda24539ad9884c0ca0b0d9b0ec33c3571305e4640"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 2918,
+          "path": "input-0032/program/report-0.json",
+          "sha256": "a4fde6b1cac18177f82c21dda24539ad9884c0ca0b0d9b0ec33c3571305e4640"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": true,
+      "comparison_initial_ok": true,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtBoth",
+        "rechecked": "acceptedAtBoth"
+      },
+      "production_result": {
+        "ok": true
+      },
+      "initial_stage": "collected",
+      "final_stage": "collected"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/types/alias-range-group-two-endpoints.bnt"
+      ],
+      "part": "surface-all-0022",
+      "part_sha256": "42d066d9caacae0a40f45f83d3272774e25fbfdfc4f7012b033cce3ac4941ae5",
+      "production": {
+        "reference": {
+          "path": "input-0035/production.json",
+          "bytes": 1761,
+          "sha256": "aa505e00b460b67ecbb04e63dc9b168b62cbf67c2b61e16f87381f988ad39716"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 2446,
+          "path": "input-0035/program/report-0.json",
+          "sha256": "249dede9fffd68796cd748e467f2d6073a9574eb186b739be39bf6f9ef32e9d9"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 2446,
+          "path": "input-0035/program/report-0.json",
+          "sha256": "249dede9fffd68796cd748e467f2d6073a9574eb186b739be39bf6f9ef32e9d9"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": true,
+      "comparison_initial_ok": true,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtBoth",
+        "rechecked": "acceptedAtBoth"
+      },
+      "production_result": {
+        "ok": true
+      },
+      "initial_stage": "collected",
+      "final_stage": "collected"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/types/binding-constructor-record.bnt"
+      ],
+      "part": "surface-all-0023",
+      "part_sha256": "b66a1508afdfbacbfaaaa7442e4da1e10a1231681e334f95e1beb7ee2dde2cf5",
+      "production": {
+        "reference": {
+          "path": "input-0003/production.json",
+          "bytes": 2095,
+          "sha256": "d0612f3ad0dd2df0945ec7393614675653b44fbfb4f22bc2887162dd7a7126ea"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 86284,
+          "path": "input-0003/program/report-0.json",
+          "sha256": "0285fe87c33208332ec43971e436856000a38d679dd949092bd1fb7f0364c820"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 115520,
+          "path": "input-0003/program/report-1.json",
+          "sha256": "be41aaedd785506e85dbe8528a4126e0c53065c854b33924c4eaceb2282f7a08"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": false,
+      "comparison_initial_ok": false,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtNeither",
+        "rechecked": "comparisonOnly"
+      },
+      "production_result": {
+        "ok": false,
+        "error": {
+          "reason": "type or certificate check failed",
+          "path": [
+            0,
+            2,
+            1
+          ]
+        }
+      },
+      "initial_stage": "collected",
+      "final_stage": "rechecked"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/types/binding-lambda-handler.bnt"
+      ],
+      "part": "surface-all-0023",
+      "part_sha256": "b66a1508afdfbacbfaaaa7442e4da1e10a1231681e334f95e1beb7ee2dde2cf5",
+      "production": {
+        "reference": {
+          "path": "input-0004/production.json",
+          "bytes": 1908,
+          "sha256": "81b3e44e0940265e1d43a7d4865ee9ab2a955bcfacc19bb52fecc6785bcbd0d5"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 29141,
+          "path": "input-0004/program/report-0.json",
+          "sha256": "7ea5fb04c77085fb34862536449e7d8cf9d4edc6643a3d63abe0f9764683287b"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 29141,
+          "path": "input-0004/program/report-0.json",
+          "sha256": "7ea5fb04c77085fb34862536449e7d8cf9d4edc6643a3d63abe0f9764683287b"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": true,
+      "comparison_initial_ok": true,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtBoth",
+        "rechecked": "acceptedAtBoth"
+      },
+      "production_result": {
+        "ok": true
+      },
+      "initial_stage": "collected",
+      "final_stage": "collected"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/types/binding-method-project"
+      ],
+      "part": "surface-all-0023",
+      "part_sha256": "b66a1508afdfbacbfaaaa7442e4da1e10a1231681e334f95e1beb7ee2dde2cf5",
+      "production": {
+        "reference": {
+          "path": "input-0005/production.json",
+          "bytes": 2250,
+          "sha256": "9cecbf1a348382e11df5d8186be88cb11931ef0df2bfe3fe2bc6f4a8191575b6"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 43797,
+          "path": "input-0005/program/report-0.json",
+          "sha256": "97f33600e74de9c4f947eaf243e3fda05fb980902da98c66b254711978655495"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 75519,
+          "path": "input-0005/program/report-1.json",
+          "sha256": "a14b6064df9dbeb86be629f43b1264a4c980c57a586d088fe6777fdfd3810c75"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": false,
+      "comparison_initial_ok": false,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtNeither",
+        "rechecked": "comparisonOnly"
+      },
+      "production_result": {
+        "ok": false,
+        "error": {
+          "reason": "type or certificate check failed",
+          "path": [
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "initial_stage": "collected",
+      "final_stage": "rechecked"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/types/binding-nested.bnt"
+      ],
+      "part": "surface-all-0023",
+      "part_sha256": "b66a1508afdfbacbfaaaa7442e4da1e10a1231681e334f95e1beb7ee2dde2cf5",
+      "production": {
+        "reference": {
+          "path": "input-0006/production.json",
+          "bytes": 1920,
+          "sha256": "fa5aac937fd7dff19c6368e69c40e085dccd49996e7f756d67925af40d141907"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 38916,
+          "path": "input-0006/program/report-0.json",
+          "sha256": "94af99765c78c9e5814f4ac18331a72215e203d222578d8336cc7a880caf7f4f"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 49016,
+          "path": "input-0006/program/report-1.json",
+          "sha256": "5324d7c0c1a7e313fafc96001f1bcdbb6d360de6c108fe9d1ddd577162dc2b81"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": false,
+      "comparison_initial_ok": false,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtNeither",
+        "rechecked": "comparisonOnly"
+      },
+      "production_result": {
+        "ok": false,
+        "error": {
+          "reason": "type or certificate check failed",
+          "path": [
+            0,
+            1,
+            1
+          ]
+        }
+      },
+      "initial_stage": "collected",
+      "final_stage": "rechecked"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/types/binding-return-argument.bnt"
+      ],
+      "part": "surface-all-0023",
+      "part_sha256": "b66a1508afdfbacbfaaaa7442e4da1e10a1231681e334f95e1beb7ee2dde2cf5",
+      "production": {
+        "reference": {
+          "path": "input-0007/production.json",
+          "bytes": 2092,
+          "sha256": "a8826fa20e358981393a3fd157f432ab3f3a85fa376454eb1c468c460e45ae80"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 40838,
+          "path": "input-0007/program/report-0.json",
+          "sha256": "2880b9fb48624a2480a9a6d8d7ea04240b6f9e12837fc3633e44e4eb8b2169ef"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 77895,
+          "path": "input-0007/program/report-1.json",
+          "sha256": "bd7126ec73ac37a45f37c4742441023fe0f219f054104692ba13b07e31468d49"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": false,
+      "comparison_initial_ok": false,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtNeither",
+        "rechecked": "comparisonOnly"
+      },
+      "production_result": {
+        "ok": false,
+        "error": {
+          "reason": "type or certificate check failed",
+          "path": [
+            0,
+            2,
+            1
+          ]
+        }
+      },
+      "initial_stage": "collected",
+      "final_stage": "rechecked"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/types/function-proof-steps-accepted.bnt"
+      ],
+      "part": "surface-all-0024",
+      "part_sha256": "58c719db5afcc22cb8b8df4fa68e17f845fb961c08dbdfa1d06bcc25b90aed9d",
+      "production": {
+        "reference": {
+          "path": "input-0009/production.json",
+          "bytes": 1773,
+          "sha256": "8001ee1ab17c819c90ffee39085c4809cb6180c50d58436fa7dbdce6941d121f"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 16935,
+          "path": "input-0009/program/report-0.json",
+          "sha256": "f2c7f60e0ab2297688bd783538cf6d3a66889e10639b15820bf4cfa98d19258a"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 42417,
+          "path": "input-0009/program/report-1.json",
+          "sha256": "b13308ab47076cd9df88c949067b9aeab996bbd6f799881bdec74433deee8a72"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": false,
+      "comparison_initial_ok": false,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtNeither",
+        "rechecked": "comparisonOnly"
+      },
+      "production_result": {
+        "ok": false,
+        "error": {
+          "reason": "type or certificate check failed",
+          "path": [
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "initial_stage": "collected",
+      "final_stage": "rechecked"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/types/method-proof-steps-owned.bnt"
+      ],
+      "part": "surface-all-0024",
+      "part_sha256": "58c719db5afcc22cb8b8df4fa68e17f845fb961c08dbdfa1d06bcc25b90aed9d",
+      "production": {
+        "reference": {
+          "path": "input-0023/production.json",
+          "bytes": 1935,
+          "sha256": "11a65303fc48f51ef6e2faf3a679661c422b76a3f98b7a832548062655194025"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 31760,
+          "path": "input-0023/program/report-0.json",
+          "sha256": "b02fdfae4e94f0bfb5943b2524742dc720eb0613f782b0ad2b96ec730f04c315"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 69771,
+          "path": "input-0023/program/report-1.json",
+          "sha256": "c7569521eafbe3115b33e26b595fc9b75bf2263815026d332f056dc3f8316f19"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": false,
+      "comparison_initial_ok": false,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtNeither",
+        "rechecked": "comparisonOnly"
+      },
+      "production_result": {
+        "ok": false,
+        "error": {
+          "reason": "type or certificate check failed",
+          "path": [
+            1,
+            0,
+            1,
+            0
+          ]
+        }
+      },
+      "initial_stage": "collected",
+      "final_stage": "rechecked"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/types/method-proof-steps-project"
+      ],
+      "part": "surface-all-0024",
+      "part_sha256": "58c719db5afcc22cb8b8df4fa68e17f845fb961c08dbdfa1d06bcc25b90aed9d",
+      "production": {
+        "reference": {
+          "path": "input-0024/production.json",
+          "bytes": 2259,
+          "sha256": "1df44305e5764325057a11c9575f0a77937a3d16050e4668f201ca67e1cb6b00"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 32004,
+          "path": "input-0024/program/report-0.json",
+          "sha256": "35addaa88d1d13c375248f0345f615f999d4eea4f3af2f1e1f82f153d97fb075"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 74671,
+          "path": "input-0024/program/report-1.json",
+          "sha256": "a621244501ed46d4b4c9b49cb6c72a6d3d4042f363c6bddbd5774e48160c28da"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": false,
+      "comparison_initial_ok": false,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtNeither",
+        "rechecked": "comparisonOnly"
+      },
+      "production_result": {
+        "ok": false,
+        "error": {
+          "reason": "type or certificate check failed",
+          "path": [
+            1,
+            0,
+            1,
+            0
+          ]
+        }
+      },
+      "initial_stage": "collected",
+      "final_stage": "rechecked"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/types/refinement-e0475-steps-exhausted-constant.bnt"
+      ],
+      "part": "surface-all-0025",
+      "part_sha256": "e0633323aeea263137322199120a0a2c6e2e070363517ddbd1e75c4eec7d0224",
+      "production": {
+        "reference": {
+          "path": "input-0025/production.json",
+          "bytes": 1542,
+          "sha256": "a24bd8fd1c352d956334eff12c221e2d449928a4391a8ef8a74ae71b05879a03"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 2237,
+          "path": "input-0025/program/report-0.json",
+          "sha256": "837804847331d31d68674f915e80d8fcdc096d68b0fea81136f80a93d579cf39"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 2237,
+          "path": "input-0025/program/report-0.json",
+          "sha256": "837804847331d31d68674f915e80d8fcdc096d68b0fea81136f80a93d579cf39"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": true,
+      "comparison_initial_ok": true,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtBoth",
+        "rechecked": "acceptedAtBoth"
+      },
+      "production_result": {
+        "ok": true
+      },
+      "initial_stage": "collected",
+      "final_stage": "collected"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/types/refinement-list-value-length-binding-annotation.bnt"
+      ],
+      "part": "surface-all-0025",
+      "part_sha256": "e0633323aeea263137322199120a0a2c6e2e070363517ddbd1e75c4eec7d0224",
+      "production": {
+        "reference": {
+          "path": "input-0031/production.json",
+          "bytes": 1953,
+          "sha256": "3307d43bfc46484b37450aca1a8b3bf8fb23da8e0da6e1f1d59e0f1b34584d51"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 26496,
+          "path": "input-0031/program/report-0.json",
+          "sha256": "7897a675de339714ee259e0926f0068c92d91d0532a27a7f744b6015e4533de1"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 34354,
+          "path": "input-0031/program/report-1.json",
+          "sha256": "bf57acff0806cc3acc932a6f426d2953f7a387fe16014b86ab45da146e135cc5"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": false,
+      "comparison_initial_ok": false,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtNeither",
+        "rechecked": "comparisonOnly"
+      },
+      "production_result": {
+        "ok": false,
+        "error": {
+          "reason": "type or certificate check failed",
+          "path": [
+            0,
+            1,
+            1
+          ]
+        }
+      },
+      "initial_stage": "collected",
+      "final_stage": "rechecked"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/types/refinement-list-value-length-bytes-from-list.bnt"
+      ],
+      "part": "surface-all-0025",
+      "part_sha256": "e0633323aeea263137322199120a0a2c6e2e070363517ddbd1e75c4eec7d0224",
+      "production": {
+        "reference": {
+          "path": "input-0032/production.json",
+          "bytes": 1788,
+          "sha256": "a5ce89ed8ff2fb8525bbb57bddf8d0e3eb565cc17445f532f84708cabe1f84ed"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 8357,
+          "path": "input-0032/program/report-0.json",
+          "sha256": "f4c035de56e6f22efd5568efc1463ad84bacd25d18da8f6327f4d717b8fbc3f2"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 16794,
+          "path": "input-0032/program/report-1.json",
+          "sha256": "9172c115b8075169cba321e28e247fbfcdd677c85174e3354e8d24977d192532"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": false,
+      "comparison_initial_ok": false,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtNeither",
+        "rechecked": "comparisonOnly"
+      },
+      "production_result": {
+        "ok": false,
+        "error": {
+          "reason": "type or certificate check failed",
+          "path": [
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "initial_stage": "collected",
+      "final_stage": "rechecked"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/types/refinement-list-value-length-closed-binding.bnt"
+      ],
+      "part": "surface-all-0025",
+      "part_sha256": "e0633323aeea263137322199120a0a2c6e2e070363517ddbd1e75c4eec7d0224",
+      "production": {
+        "reference": {
+          "path": "input-0033/production.json",
+          "bytes": 1786,
+          "sha256": "57a1557e4c696ee53749e236a2a574437f3aedbe97643461d3adc9cc762307d1"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 10329,
+          "path": "input-0033/program/report-0.json",
+          "sha256": "8c1774f44cf289b3dda8c0d1f23112fc53d4525d6a7d27ade00936d1763d2fcc"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 20692,
+          "path": "input-0033/program/report-1.json",
+          "sha256": "7a856b4504be907714d59fc19d4b2693fdc8ec3ed2328f6b46f0f9e057fdd6b7"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": false,
+      "comparison_initial_ok": false,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtNeither",
+        "rechecked": "comparisonOnly"
+      },
+      "production_result": {
+        "ok": false,
+        "error": {
+          "reason": "type or certificate check failed",
+          "path": [
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "initial_stage": "collected",
+      "final_stage": "rechecked"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/types/refinement-list-value-length-contravariant-bound.bnt"
+      ],
+      "part": "surface-all-0025",
+      "part_sha256": "e0633323aeea263137322199120a0a2c6e2e070363517ddbd1e75c4eec7d0224",
+      "production": {
+        "reference": {
+          "path": "input-0034/production.json",
+          "bytes": 2116,
+          "sha256": "c8cd11ab1ac2f9e7036d16d8932480df65a4ea5336c080c40bd0a38fd090a335"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 9534,
+          "path": "input-0034/program/report-0.json",
+          "sha256": "b6cbf8c7313bc1bce1751cd9a753b72670232b838f564bbaf9e8de6aab9d3f9a"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 19096,
+          "path": "input-0034/program/report-1.json",
+          "sha256": "826abcf562ec963ec026d1237c2412d25f7449834ff9e9184fb62bb07991025b"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": false,
+      "comparison_initial_ok": false,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtNeither",
+        "rechecked": "comparisonOnly"
+      },
+      "production_result": {
+        "ok": false,
+        "error": {
+          "reason": "type or certificate check failed",
+          "path": [
+            0,
+            2,
+            1
+          ]
+        }
+      },
+      "initial_stage": "collected",
+      "final_stage": "rechecked"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/types/refinement-list-value-length-dependent-result.bnt"
+      ],
+      "part": "surface-all-0025",
+      "part_sha256": "e0633323aeea263137322199120a0a2c6e2e070363517ddbd1e75c4eec7d0224",
+      "production": {
+        "reference": {
+          "path": "input-0035/production.json",
+          "bytes": 2113,
+          "sha256": "483ccfe7570558dcd0a06544f26d3d4fdc419a352a573f8c605c4d201920b3b3"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 17945,
+          "path": "input-0035/program/report-0.json",
+          "sha256": "1245a8f4a53e7dfae39e3cce2d5f163e60d156f50204788d89a5cfa06ad38be6"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 26308,
+          "path": "input-0035/program/report-1.json",
+          "sha256": "afe00417fd3794d3e4e1f34d709a851cbbf3b7914e19771753b8cae0438969e9"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": false,
+      "comparison_initial_ok": false,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtNeither",
+        "rechecked": "comparisonOnly"
+      },
+      "production_result": {
+        "ok": false,
+        "error": {
+          "reason": "type or certificate check failed",
+          "path": [
+            0,
+            2,
+            1
+          ]
+        }
+      },
+      "initial_stage": "collected",
+      "final_stage": "rechecked"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/types/refinement-list-value-length-from-characters.bnt"
+      ],
+      "part": "surface-all-0025",
+      "part_sha256": "e0633323aeea263137322199120a0a2c6e2e070363517ddbd1e75c4eec7d0224",
+      "production": {
+        "reference": {
+          "path": "input-0036/production.json",
+          "bytes": 1788,
+          "sha256": "cd431a9a0c6fe5caa99cabb839ee75363a3226a1d3c0cf2464bfd16b47068667"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 8429,
+          "path": "input-0036/program/report-0.json",
+          "sha256": "bf7af9527543020056b2b7d89eee3de718754f46bdcf9b57a08362247e9c8f7b"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 16938,
+          "path": "input-0036/program/report-1.json",
+          "sha256": "6dbd1d946f3fcb43fb1d4dc578860481b5c10111d9a1484d1d0d78898ec18ac5"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": false,
+      "comparison_initial_ok": false,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtNeither",
+        "rechecked": "comparisonOnly"
+      },
+      "production_result": {
+        "ok": false,
+        "error": {
+          "reason": "type or certificate check failed",
+          "path": [
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "initial_stage": "collected",
+      "final_stage": "rechecked"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/types/refinement-list-value-length-length-equal.bnt"
+      ],
+      "part": "surface-all-0025",
+      "part_sha256": "e0633323aeea263137322199120a0a2c6e2e070363517ddbd1e75c4eec7d0224",
+      "production": {
+        "reference": {
+          "path": "input-0037/production.json",
+          "bytes": 1946,
+          "sha256": "20f38a8c845acd5030ca9fb5beb484600ed43beff9955fc23a2b4b4955fab3f5"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 6677,
+          "path": "input-0037/program/report-0.json",
+          "sha256": "28276022611ab8897b4d7cfb78fe8b145a776a371788b61fe99b67eafe69a0fe"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 13400,
+          "path": "input-0037/program/report-1.json",
+          "sha256": "411124c2ffff77127e7c8f52bf07ed915af42d176cbcf4b7116368d7987a15d2"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": false,
+      "comparison_initial_ok": false,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtNeither",
+        "rechecked": "comparisonOnly"
+      },
+      "production_result": {
+        "ok": false,
+        "error": {
+          "reason": "type or certificate check failed",
+          "path": [
+            0,
+            1,
+            1
+          ]
+        }
+      },
+      "initial_stage": "collected",
+      "final_stage": "rechecked"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/types/refinement-list-value-length-list-at.bnt"
+      ],
+      "part": "surface-all-0025",
+      "part_sha256": "e0633323aeea263137322199120a0a2c6e2e070363517ddbd1e75c4eec7d0224",
+      "production": {
+        "reference": {
+          "path": "input-0038/production.json",
+          "bytes": 1954,
+          "sha256": "605bb666c508c347d4918631d224f876724f026911ab7035b307ce2a928d53d4"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 7988,
+          "path": "input-0038/program/report-0.json",
+          "sha256": "350f515789a507b2492a639c9a10f89bec929e1ee2d82080222b3a7135df0222"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 16048,
+          "path": "input-0038/program/report-1.json",
+          "sha256": "08fc4099d0b8883e3cc4cf97fc652b7491e49e40492d7c0806292abff0dd94c0"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": false,
+      "comparison_initial_ok": false,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtNeither",
+        "rechecked": "comparisonOnly"
+      },
+      "production_result": {
+        "ok": false,
+        "error": {
+          "reason": "type or certificate check failed",
+          "path": [
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "initial_stage": "collected",
+      "final_stage": "rechecked"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/types/refinement-list-value-length-nonempty-head.bnt"
+      ],
+      "part": "surface-all-0025",
+      "part_sha256": "e0633323aeea263137322199120a0a2c6e2e070363517ddbd1e75c4eec7d0224",
+      "production": {
+        "reference": {
+          "path": "input-0039/production.json",
+          "bytes": 1810,
+          "sha256": "85385806098c9d8ece97f4f9df8b9e49597631e493b24274609b0363dcfb875f"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 6542,
+          "path": "input-0039/program/report-0.json",
+          "sha256": "2d82a6a5ea39c0547a4a489e5098270f6e7ce50d1d18bc95d0fc3c594ea7114c"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 13131,
+          "path": "input-0039/program/report-1.json",
+          "sha256": "16449ddf28c77c8ab17c6e90bd574a34ffa71cc4177933b78837ad63f4063dff"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": false,
+      "comparison_initial_ok": false,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtNeither",
+        "rechecked": "comparisonOnly"
+      },
+      "production_result": {
+        "ok": false,
+        "error": {
+          "reason": "type or certificate check failed",
+          "path": [
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "initial_stage": "collected",
+      "final_stage": "rechecked"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/types/refinement-list-value-length-positive-length.bnt"
+      ],
+      "part": "surface-all-0026",
+      "part_sha256": "d6dc0ce5470bc04e3d3685d4d3bda162932f8cc887785e3b37dbc9315eb37754",
+      "production": {
+        "reference": {
+          "path": "input-0000/production.json",
+          "bytes": 1949,
+          "sha256": "327c830fb169bf4e15040bc7d6b4c4386833338b7c99e93323b96485cadf9401"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 8370,
+          "path": "input-0000/program/report-0.json",
+          "sha256": "807b047b23895d9a3e13d84b2706afc51253ec04c88e45046d4009b80691ee76"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 16790,
+          "path": "input-0000/program/report-1.json",
+          "sha256": "cab0570b0584c18cd1a6d5c439c67448e3a2cc4ccfd9f8844446163092d742d6"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": false,
+      "comparison_initial_ok": false,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtNeither",
+        "rechecked": "comparisonOnly"
+      },
+      "production_result": {
+        "ok": false,
+        "error": {
+          "reason": "type or certificate check failed",
+          "path": [
+            0,
+            1,
+            1
+          ]
+        }
+      },
+      "initial_stage": "collected",
+      "final_stage": "rechecked"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/types/refinement-list-value-length-return-type.bnt"
+      ],
+      "part": "surface-all-0026",
+      "part_sha256": "d6dc0ce5470bc04e3d3685d4d3bda162932f8cc887785e3b37dbc9315eb37754",
+      "production": {
+        "reference": {
+          "path": "input-0001/production.json",
+          "bytes": 1783,
+          "sha256": "562b291dbc51e804b0d0821188675c069bcb5e225584d5e736d5aef3c2843e01"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 9686,
+          "path": "input-0001/program/report-0.json",
+          "sha256": "1f6f307a727f21f1b52a40901febf83d74658e18d72b74cb8777dd5ab3d5d8d5"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 19434,
+          "path": "input-0001/program/report-1.json",
+          "sha256": "2b02effe262910afed82b4cc4853a69d8f51e4d6cb1a72f17ba456dda2b5d55a"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": false,
+      "comparison_initial_ok": false,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtNeither",
+        "rechecked": "comparisonOnly"
+      },
+      "production_result": {
+        "ok": false,
+        "error": {
+          "reason": "type or certificate check failed",
+          "path": [
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "initial_stage": "collected",
+      "final_stage": "rechecked"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/types/refinement-list-value-length-sum-with-variable.bnt"
+      ],
+      "part": "surface-all-0026",
+      "part_sha256": "d6dc0ce5470bc04e3d3685d4d3bda162932f8cc887785e3b37dbc9315eb37754",
+      "production": {
+        "reference": {
+          "path": "input-0002/production.json",
+          "bytes": 1951,
+          "sha256": "8becce7837d463ea8c20ecb2224d4479a445aefc6fb3f5d18689bca3be2495de"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 8984,
+          "path": "input-0002/program/report-0.json",
+          "sha256": "742a98c9fdf2a1707718247a62c8a0434038ae5da97e5e669a796ef9d9ee35d3"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 18028,
+          "path": "input-0002/program/report-1.json",
+          "sha256": "cd02260c1d3460ad287cf8fbec2d2ba50326eb48993319de3a8c96b83b3d8612"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": false,
+      "comparison_initial_ok": false,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtNeither",
+        "rechecked": "comparisonOnly"
+      },
+      "production_result": {
+        "ok": false,
+        "error": {
+          "reason": "type or certificate check failed",
+          "path": [
+            0,
+            1,
+            1
+          ]
+        }
+      },
+      "initial_stage": "collected",
+      "final_stage": "rechecked"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/types/refinement-list-value-length-upper-bound.bnt"
+      ],
+      "part": "surface-all-0026",
+      "part_sha256": "d6dc0ce5470bc04e3d3685d4d3bda162932f8cc887785e3b37dbc9315eb37754",
+      "production": {
+        "reference": {
+          "path": "input-0003/production.json",
+          "bytes": 1945,
+          "sha256": "d534fc8453dd5ecf04c9cc1036cda878d614f03e641f6237b9e0eecc0bbcea72"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 6952,
+          "path": "input-0003/program/report-0.json",
+          "sha256": "bee88ddea765556260e6f1b38370f53d4433683af7f159bbd66a20dc10b01714"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 13962,
+          "path": "input-0003/program/report-1.json",
+          "sha256": "116fda7690e51767bef1e049e6f57f5f5a007bef73e8139e419517a5c8ac90fa"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": false,
+      "comparison_initial_ok": false,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtNeither",
+        "rechecked": "comparisonOnly"
+      },
+      "production_result": {
+        "ok": false,
+        "error": {
+          "reason": "type or certificate check failed",
+          "path": [
+            0,
+            1,
+            1
+          ]
+        }
+      },
+      "initial_stage": "collected",
+      "final_stage": "rechecked"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/types/refinement-o069-accepted.bnt"
+      ],
+      "part": "surface-all-0026",
+      "part_sha256": "d6dc0ce5470bc04e3d3685d4d3bda162932f8cc887785e3b37dbc9315eb37754",
+      "production": {
+        "reference": {
+          "path": "input-0006/production.json",
+          "bytes": 2627,
+          "sha256": "69e3e47db486534cadfe9933b3848d09390f3c35ed1eee5fe095f8cbff0b26f5"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 17417,
+          "path": "input-0006/program/report-0.json",
+          "sha256": "46730478f5d50de5369c0491570c5db0a39d415acd179bc1d32871004c507ede"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 21357,
+          "path": "input-0006/program/report-1.json",
+          "sha256": "a3c65457bd4f067c6dfd1c1c78b9e475e6867af0afe2f56220f9e1738ff339ec"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": true,
+      "comparison_initial_ok": true,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtBoth",
+        "rechecked": "acceptedAtBoth"
+      },
+      "production_result": {
+        "ok": true
+      },
+      "initial_stage": "collected",
+      "final_stage": "rechecked"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/warnings/w0405-dynamic-denied.bnt"
+      ],
+      "part": "surface-all-0027",
+      "part_sha256": "623ff9e1e2cc7a986071a158542ad7cf5a317311d4b512b7e84348a207c63460",
+      "production": {
+        "reference": {
+          "path": "input-0024/production.json",
+          "bytes": 2063,
+          "sha256": "95cf1de9ff461b3c1776f16b61f2608b905a545dd02edf5ada25835a4528c319"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 2740,
+          "path": "input-0024/program/report-0.json",
+          "sha256": "6338fe81e515d3ac9fa1cfcdbdf291edcbdc59157e6c6610d86a96c98b205672"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 2740,
+          "path": "input-0024/program/report-0.json",
+          "sha256": "6338fe81e515d3ac9fa1cfcdbdf291edcbdc59157e6c6610d86a96c98b205672"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": true,
+      "comparison_initial_ok": true,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtBoth",
+        "rechecked": "acceptedAtBoth"
+      },
+      "production_result": {
+        "ok": true
+      },
+      "initial_stage": "collected",
+      "final_stage": "collected"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/warnings/w0405-dynamic.bnt"
+      ],
+      "part": "surface-all-0027",
+      "part_sha256": "623ff9e1e2cc7a986071a158542ad7cf5a317311d4b512b7e84348a207c63460",
+      "production": {
+        "reference": {
+          "path": "input-0025/production.json",
+          "bytes": 2056,
+          "sha256": "22a56502820c5561bd1fa2a605ae8ef41df618c4df789ccf9097d0b86974c6d1"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 2726,
+          "path": "input-0025/program/report-0.json",
+          "sha256": "b352adacfa6112f21b0482ac4ee9483b592976a968a0c79ab65136ac2b695162"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 2726,
+          "path": "input-0025/program/report-0.json",
+          "sha256": "b352adacfa6112f21b0482ac4ee9483b592976a968a0c79ab65136ac2b695162"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": true,
+      "comparison_initial_ok": true,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtBoth",
+        "rechecked": "acceptedAtBoth"
+      },
+      "production_result": {
+        "ok": true
+      },
+      "initial_stage": "collected",
+      "final_stage": "collected"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/warnings/w0405-effect-denied.bnt"
+      ],
+      "part": "surface-all-0027",
+      "part_sha256": "623ff9e1e2cc7a986071a158542ad7cf5a317311d4b512b7e84348a207c63460",
+      "production": {
+        "reference": {
+          "path": "input-0026/production.json",
+          "bytes": 1963,
+          "sha256": "d4da22b6eae9d32cdc29b4de9093a5c97bc195ce952835849d7959f0fb54d670"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 2639,
+          "path": "input-0026/program/report-0.json",
+          "sha256": "7cde6512b53526a202f0770082af53e0de6deea600781a2d8e84bfd88b65ee85"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 2639,
+          "path": "input-0026/program/report-0.json",
+          "sha256": "7cde6512b53526a202f0770082af53e0de6deea600781a2d8e84bfd88b65ee85"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": true,
+      "comparison_initial_ok": true,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtBoth",
+        "rechecked": "acceptedAtBoth"
+      },
+      "production_result": {
+        "ok": true
+      },
+      "initial_stage": "collected",
+      "final_stage": "collected"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/warnings/w0405-effect.bnt"
+      ],
+      "part": "surface-all-0027",
+      "part_sha256": "623ff9e1e2cc7a986071a158542ad7cf5a317311d4b512b7e84348a207c63460",
+      "production": {
+        "reference": {
+          "path": "input-0027/production.json",
+          "bytes": 1956,
+          "sha256": "4c4b77e4410a2ea78a2685e37b7a137addca3d4c21d98db657e34210fecbd688"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 2625,
+          "path": "input-0027/program/report-0.json",
+          "sha256": "eff391f61dbbe0be7fa48a26b53a64e21350a349ab9f3f86dc45bbee4521ed85"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 2625,
+          "path": "input-0027/program/report-0.json",
+          "sha256": "eff391f61dbbe0be7fa48a26b53a64e21350a349ab9f3f86dc45bbee4521ed85"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": true,
+      "comparison_initial_ok": true,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtBoth",
+        "rechecked": "acceptedAtBoth"
+      },
+      "production_result": {
+        "ok": true
+      },
+      "initial_stage": "collected",
+      "final_stage": "collected"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/warnings/w0405-type-denied.bnt"
+      ],
+      "part": "surface-all-0027",
+      "part_sha256": "623ff9e1e2cc7a986071a158542ad7cf5a317311d4b512b7e84348a207c63460",
+      "production": {
+        "reference": {
+          "path": "input-0028/production.json",
+          "bytes": 1750,
+          "sha256": "ba9498bc2646ce9332e7853b2fe19c629fd6f8dc6021be1192f4f7f433da9c88"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 2424,
+          "path": "input-0028/program/report-0.json",
+          "sha256": "41ad09b1d02f85d64c818a9ec7d4505d1e3fae873d2c2c1d6c569e1688443f70"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 2424,
+          "path": "input-0028/program/report-0.json",
+          "sha256": "41ad09b1d02f85d64c818a9ec7d4505d1e3fae873d2c2c1d6c569e1688443f70"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": true,
+      "comparison_initial_ok": true,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtBoth",
+        "rechecked": "acceptedAtBoth"
+      },
+      "production_result": {
+        "ok": true
+      },
+      "initial_stage": "collected",
+      "final_stage": "collected"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/warnings/w0405-type.bnt"
+      ],
+      "part": "surface-all-0027",
+      "part_sha256": "623ff9e1e2cc7a986071a158542ad7cf5a317311d4b512b7e84348a207c63460",
+      "production": {
+        "reference": {
+          "path": "input-0029/production.json",
+          "bytes": 1743,
+          "sha256": "ae19ca5396bf755136bca4e02ee8a01c19d68b77b17a53380d551f4860301e29"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 2410,
+          "path": "input-0029/program/report-0.json",
+          "sha256": "503f890703a1d4354481efb3d8c795ddbf707266cb3c8da952878d9f7b858493"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 2410,
+          "path": "input-0029/program/report-0.json",
+          "sha256": "503f890703a1d4354481efb3d8c795ddbf707266cb3c8da952878d9f7b858493"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": true,
+      "comparison_initial_ok": true,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtBoth",
+        "rechecked": "acceptedAtBoth"
+      },
+      "production_result": {
+        "ok": true
+      },
+      "initial_stage": "collected",
+      "final_stage": "collected"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/warnings/w0406-not-shown.bnt"
+      ],
+      "part": "surface-all-0027",
+      "part_sha256": "623ff9e1e2cc7a986071a158542ad7cf5a317311d4b512b7e84348a207c63460",
+      "production": {
+        "reference": {
+          "path": "input-0032/production.json",
+          "bytes": 1678,
+          "sha256": "303e54c53071d05309ab5b6bed7a7050833579d15db229507a7cc6fc2e137235"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 2350,
+          "path": "input-0032/program/report-0.json",
+          "sha256": "d66087d2bddcda5b409700efe0c0375eb74f5f7887588f78a131f5dcfcd4b375"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 2350,
+          "path": "input-0032/program/report-0.json",
+          "sha256": "d66087d2bddcda5b409700efe0c0375eb74f5f7887588f78a131f5dcfcd4b375"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": true,
+      "comparison_initial_ok": true,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtBoth",
+        "rechecked": "acceptedAtBoth"
+      },
+      "production_result": {
+        "ok": true
+      },
+      "initial_stage": "collected",
+      "final_stage": "collected"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/warnings/w0406-path-bases-denied.bnt"
+      ],
+      "part": "surface-all-0027",
+      "part_sha256": "623ff9e1e2cc7a986071a158542ad7cf5a317311d4b512b7e84348a207c63460",
+      "production": {
+        "reference": {
+          "path": "input-0034/production.json",
+          "bytes": 1522,
+          "sha256": "394771faffe49060c158fe35f314fdb2d296cfb5d4f149edd43194137b790dad"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 2202,
+          "path": "input-0034/program/report-0.json",
+          "sha256": "fcd7d740a30e3a9cf0c6fd042356afdba0a330316360bbf88fa67c4986a93342"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 2202,
+          "path": "input-0034/program/report-0.json",
+          "sha256": "fcd7d740a30e3a9cf0c6fd042356afdba0a330316360bbf88fa67c4986a93342"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": true,
+      "comparison_initial_ok": true,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtBoth",
+        "rechecked": "acceptedAtBoth"
+      },
+      "production_result": {
+        "ok": true
+      },
+      "initial_stage": "collected",
+      "final_stage": "collected"
+    },
+    {
+      "key": [
+        "golden",
+        "testdata/warnings/w0406-path-bases.bnt"
+      ],
+      "part": "surface-all-0027",
+      "part_sha256": "623ff9e1e2cc7a986071a158542ad7cf5a317311d4b512b7e84348a207c63460",
+      "production": {
+        "reference": {
+          "path": "input-0035/production.json",
+          "bytes": 1515,
+          "sha256": "52dfe85978ce66570c30f8d7b329cab2e3c25c1285b28775beb12bd0e898f3ed"
+        },
+        "collection": "current-details-01",
+        "raw_bytes_read": true
+      },
+      "initial": {
+        "reference": {
+          "bytes": 2188,
+          "path": "input-0035/program/report-0.json",
+          "sha256": "9110291983166b62294e081ddf946f2a0deadbc688530fa83f0ad077536c153e"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "final": {
+        "reference": {
+          "bytes": 2188,
+          "path": "input-0035/program/report-0.json",
+          "sha256": "9110291983166b62294e081ddf946f2a0deadbc688530fa83f0ad077536c153e"
+        },
+        "collection": "close-01",
+        "raw_bytes_read": true
+      },
+      "production_ok": true,
+      "comparison_initial_ok": true,
+      "comparison_final_ok": true,
+      "categories": {
+        "initial": "acceptedAtBoth",
+        "rechecked": "acceptedAtBoth"
+      },
+      "production_result": {
+        "ok": true
+      },
+      "initial_stage": "collected",
+      "final_stage": "collected"
+    }
+  ],
+  "new_input_relations": {
+    "initial": {
+      "acceptedAtBoth": 18,
+      "acceptedAtNeither": 20
+    },
+    "rechecked": {
+      "acceptedAtBoth": 18,
+      "comparisonOnly": 20
+    }
+  },
+  "official_production_limit_delta": {
+    "initial": {
+      "acceptedAtBoth": 18,
+      "comparisonOnly": 0,
+      "productionOnly": 0,
+      "acceptedAtNeither": 20
+    },
+    "rechecked": {
+      "acceptedAtBoth": 18,
+      "comparisonOnly": 20,
+      "productionOnly": 0,
+      "acceptedAtNeither": 0
+    }
+  },
+  "whole_old_relations": {
+    "initial": {
+      "acceptedAtBoth": 1389,
+      "comparisonOnly": 0,
+      "productionOnly": 0,
+      "acceptedAtNeither": 1
+    },
+    "rechecked": {
+      "acceptedAtBoth": 1389,
+      "comparisonOnly": 1,
+      "productionOnly": 0,
+      "acceptedAtNeither": 0
+    }
+  },
+  "whole_c3_relations": {
+    "initial": {
+      "acceptedAtBoth": 1407,
+      "comparisonOnly": 0,
+      "productionOnly": 0,
+      "acceptedAtNeither": 21
+    },
+    "rechecked": {
+      "acceptedAtBoth": 1407,
+      "comparisonOnly": 21,
+      "productionOnly": 0,
+      "acceptedAtNeither": 0
+    }
+  },
+  "net_production_relation_delta_entirely_reproduced_by_new_38_inputs": true,
+  "scope": "Original production (multiplier1), first comparison and final comparison remain separate. New20 initially atNeither become comparisonOnly; new18 remain acceptedAtBoth. This is not a claim that production accepted certificates or that internal work counters are equal.",
+  "designer_acceptance": false
+}

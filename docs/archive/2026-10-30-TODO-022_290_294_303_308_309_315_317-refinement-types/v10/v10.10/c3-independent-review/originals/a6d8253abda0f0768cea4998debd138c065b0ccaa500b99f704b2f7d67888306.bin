@@ -1,0 +1,9 @@
+// spec: 01-01 文字列リテラル
+// spec: 01-01 文字リテラル
+function main() -> Unit
+  bind _ <- "\q"
+  bind _ <- "\u{110000}"
+  bind _ <- "\u{D800}"
+  bind _ <- "\'"
+  return ()
+end function

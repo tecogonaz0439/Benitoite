@@ -1,0 +1,36 @@
+data Box
+  Box(Integer{v | v = 1})
+end data
+
+record Window
+  width: Integer{v | v = 1}
+end record
+
+function need(n: Integer{v | v = 1}) -> Unit
+  ()
+end function
+
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+
+function probe() -> Unit
+  bind n <- 1
+  bind box <- Box.Box(n)
+  bind w <- Window(width: n)
+  match box with
+    case Box.Box(_) ->
+      bind y <- 1
+      need(n: y)
+      bind m <- Window.width(w)
+      if 0 < m then
+        needPositive(n: m)
+      else
+        ()
+      end if
+  end match
+end function
+
+function main() -> Unit
+  probe()
+end function

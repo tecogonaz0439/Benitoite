@@ -1,0 +1,22 @@
+import Benitoite.ListBuilder
+type Pos = Integer{v | 0 < v}
+function need(n: Pos) -> Unit
+  ()
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+record Box[T]
+  value: T
+end record
+data Two[T]
+  A(T)
+  B(T)
+end data
+function f() -> Unit
+  bind xs: ListBuilder[Pos] <- ListBuilder.new()
+  ListBuilder.append(value: idT(x: 0), builder: xs)
+end function
+function main() -> Unit
+  ()
+end function

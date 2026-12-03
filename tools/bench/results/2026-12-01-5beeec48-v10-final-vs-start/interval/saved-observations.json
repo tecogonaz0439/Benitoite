@@ -1,0 +1,268 @@
+{
+  "final": {
+    "raw": "<formal-short>",
+    "environment": {
+      "os": "Linux-7.3.3-310.t2.fc45.x86_64-x86_64-with-glibc2.44",
+      "cpu": "",
+      "rust": "rustc 1.98.1 (48a229cea 2026-09-01)\nbinary: rustc\ncommit-hash: 48a229ceaefd4985c50990b14116b6d856af0985\ncommit-date: 2026-09-01\nhost: x86_64-unknown-linux-gnu\nrelease: 1.98.1\nLLVM version: 22.1.8\n",
+      "cargo": "cargo 1.98.1 (797e8a9bc 2026-08-05)",
+      "python": "3.15.2",
+      "io": "BENITOITE_DEV_IO_MODE=direct",
+      "cargo_rust_environment": {
+        "CARGO_BUILD_JOBS": "3",
+        "CARGO_INCREMENTAL": "0"
+      },
+      "inherited_cargo_config": "Cargo also reads user configuration; inspect before the full run"
+    },
+    "evidence": {
+      "commits": {
+        "before": "80e8127a4f7edff946529153b2002666cc35edc1",
+        "after": "5beeec48237a76ea28af6f566c295c8745fdfbb5"
+      },
+      "cargo_locks": {
+        "before": "075ddfa31b648a04030efcbfb30365910dff6d8de62b0e903b57d28dc5e6324d",
+        "after": "31aec6efdf14b4aa1205082e560cb30e71b5242848ca5192bb495ac47cbfc286"
+      },
+      "dependency_lock_sha256": {
+        "before": "1be3e8c9b5a5f2d639d8180fc4c97dab1a4feeae717ef7b1f4b2b8b6b11ff8e6",
+        "after": "1be3e8c9b5a5f2d639d8180fc4c97dab1a4feeae717ef7b1f4b2b8b6b11ff8e6"
+      },
+      "lock_self_version_only": true
+    },
+    "facts": [
+      {
+        "case": "interval-range-0",
+        "n": 0,
+        "state": "before",
+        "commit": "80e8127a4f7edff946529153b2002666cc35edc1",
+        "formal_cli_samples": [
+          0.04603309603407979,
+          0.04604504397138953,
+          0.04612907092086971,
+          0.04642889788374305,
+          0.04624548298306763
+        ],
+        "formal_cli_count": 5,
+        "formal_cli_median": 0.04612907092086971,
+        "formal_cli_min": 0.04603309603407979,
+        "formal_cli_max": 0.04642889788374305,
+        "verification_cli": 0.04604349401779473,
+        "verification_probe_wall": 0.052060593850910664,
+        "verification_probe": {
+          "errors": 0,
+          "load_parse": 0.007406096,
+          "reparse": 0.005397709,
+          "resolve": 0.003790651,
+          "typeck": 0.031088441
+        },
+        "verification_probe_count": 1
+      },
+      {
+        "case": "interval-range-0",
+        "n": 0,
+        "state": "after",
+        "commit": "5beeec48237a76ea28af6f566c295c8745fdfbb5",
+        "formal_cli_samples": [
+          0.023782512871548533,
+          0.023784095887094736,
+          0.02388617885299027,
+          0.023907703114673495,
+          0.023649567971006036
+        ],
+        "formal_cli_count": 5,
+        "formal_cli_median": 0.023784095887094736,
+        "formal_cli_min": 0.023649567971006036,
+        "formal_cli_max": 0.023907703114673495,
+        "verification_cli": 0.023731812834739685,
+        "verification_probe_wall": 0.06994612608104944,
+        "verification_probe": {
+          "errors": 0,
+          "load_parse": 0.009344443,
+          "reparse": 0.006811604,
+          "resolve": 0.005742603,
+          "typeck": 0.042845763
+        },
+        "verification_probe_count": 1
+      },
+      {
+        "case": "interval-range-64",
+        "n": 64,
+        "state": "before",
+        "commit": "80e8127a4f7edff946529153b2002666cc35edc1",
+        "formal_cli_samples": [
+          0.058599735144525766,
+          0.05851023690775037,
+          0.05845109303481877,
+          0.05837985314428806,
+          0.05813977401703596
+        ],
+        "formal_cli_count": 5,
+        "formal_cli_median": 0.05845109303481877,
+        "formal_cli_min": 0.05813977401703596,
+        "formal_cli_max": 0.058599735144525766,
+        "verification_cli": 0.05811127903871238,
+        "verification_probe_wall": 0.06376426503993571,
+        "verification_probe": {
+          "errors": 0,
+          "load_parse": 0.008538942,
+          "reparse": 0.006089806,
+          "resolve": 0.004279738,
+          "typeck": 0.039931804
+        },
+        "verification_probe_count": 1
+      },
+      {
+        "case": "interval-range-64",
+        "n": 64,
+        "state": "after",
+        "commit": "5beeec48237a76ea28af6f566c295c8745fdfbb5",
+        "formal_cli_samples": [
+          0.05511942901648581,
+          0.05475848913192749,
+          0.054862457094714046,
+          0.05457181599922478,
+          0.0545414281077683
+        ],
+        "formal_cli_count": 5,
+        "formal_cli_median": 0.05475848913192749,
+        "formal_cli_min": 0.0545414281077683,
+        "formal_cli_max": 0.05511942901648581,
+        "verification_cli": 0.05473236716352403,
+        "verification_probe_wall": 0.09971025004051626,
+        "verification_probe": {
+          "errors": 0,
+          "load_parse": 0.010367766,
+          "reparse": 0.007498765,
+          "resolve": 0.006380428,
+          "typeck": 0.069136213
+        },
+        "verification_probe_count": 1
+      },
+      {
+        "case": "interval-range-256",
+        "n": 256,
+        "state": "before",
+        "commit": "80e8127a4f7edff946529153b2002666cc35edc1",
+        "formal_cli_samples": [
+          0.09605074604041874,
+          0.09539026999846101,
+          0.0947583019733429,
+          0.09482283494435251,
+          0.09529765602201223
+        ],
+        "formal_cli_count": 5,
+        "formal_cli_median": 0.09529765602201223,
+        "formal_cli_min": 0.0947583019733429,
+        "formal_cli_max": 0.09605074604041874,
+        "verification_cli": 0.09511227090843022,
+        "verification_probe_wall": 0.10374453384429216,
+        "verification_probe": {
+          "errors": 0,
+          "load_parse": 0.012037426,
+          "reparse": 0.009176249,
+          "resolve": 0.005887928,
+          "typeck": 0.070190749
+        },
+        "verification_probe_count": 1
+      },
+      {
+        "case": "interval-range-256",
+        "n": 256,
+        "state": "after",
+        "commit": "5beeec48237a76ea28af6f566c295c8745fdfbb5",
+        "formal_cli_samples": [
+          0.15023137908428907,
+          0.14975248812697828,
+          0.149533896939829,
+          0.15009174006991088,
+          0.15649830596521497
+        ],
+        "formal_cli_count": 5,
+        "formal_cli_median": 0.15009174006991088,
+        "formal_cli_min": 0.149533896939829,
+        "formal_cli_max": 0.15649830596521497,
+        "verification_cli": 0.15020268806256354,
+        "verification_probe_wall": 0.19917896506376565,
+        "verification_probe": {
+          "errors": 0,
+          "load_parse": 0.013797049,
+          "reparse": 0.011555944,
+          "resolve": 0.008100776,
+          "typeck": 0.155919877
+        },
+        "verification_probe_count": 1
+      }
+    ],
+    "summarize": {
+      "before": {
+        "cli_256_minus_import": 0.049168585101142526,
+        "cli_64_to_256_per_unit": 0.00019190918222496597,
+        "single_probe_typeck_256_minus_import": 0.039102307999999995,
+        "single_probe_typeck_64_to_256_per_unit": 0.00015759867187499998
+      },
+      "after": {
+        "cli_256_minus_import": 0.12630764418281615,
+        "cli_64_to_256_per_unit": 0.0004965273486353302,
+        "single_probe_typeck_256_minus_import": 0.113074114,
+        "single_probe_typeck_64_to_256_per_unit": 0.00045199825000000004
+      }
+    }
+  },
+  "previous": {
+    "path": "<source-repo>/tools/bench/results/2026-11-30-43ebee89-k10-stage-fix-vs-start",
+    "environment": {
+      "os": "macOS-27.2.1-arm64-arm-64bit",
+      "cpu": "Apple M4",
+      "rust": "rustc 1.98.1 (48a229cea 2026-09-01)\nbinary: rustc\ncommit-hash: 48a229ceaefd4985c50990b14116b6d856af0985\ncommit-date: 2026-09-01\nhost: aarch64-apple-darwin\nrelease: 1.98.1\nLLVM version: 22.1.8\n",
+      "cargo": "cargo 1.98.1 (797e8a9bc 2026-08-05)",
+      "python": "3.9.6",
+      "io": "BENITOITE_DEV_IO_MODE=direct",
+      "cargo_rust_environment": {},
+      "inherited_cargo_config": "Cargo also reads user configuration; inspect before the full run"
+    },
+    "evidence": {
+      "commits": {
+        "before": "081aec16fa1853d08e8ec08ac7ea86f7a19c33ac",
+        "after": "43ebee89538d0aa9cb88aae2233a40eded95fd76"
+      },
+      "cargo_locks": {
+        "before": "075ddfa31b648a04030efcbfb30365910dff6d8de62b0e903b57d28dc5e6324d",
+        "after": "075ddfa31b648a04030efcbfb30365910dff6d8de62b0e903b57d28dc5e6324d"
+      },
+      "dependency_lock_sha256": {
+        "before": "1be3e8c9b5a5f2d639d8180fc4c97dab1a4feeae717ef7b1f4b2b8b6b11ff8e6",
+        "after": "1be3e8c9b5a5f2d639d8180fc4c97dab1a4feeae717ef7b1f4b2b8b6b11ff8e6"
+      },
+      "lock_self_version_only": true
+    },
+    "range_256": {
+      "before": {
+        "samples": [
+          0.06705716700000153,
+          0.06548591700000372,
+          0.06491195799999616,
+          0.06647970900000644,
+          0.06734445799999378
+        ],
+        "median": 0.06647970900000644
+      },
+      "after": {
+        "samples": [
+          0.06578274999999678,
+          0.06606575000000703,
+          0.06606525000000829,
+          0.06904808299999843,
+          0.06894158400000094
+        ],
+        "median": 0.06606575000000703
+      }
+    },
+    "input_sha256": "e3563b1d4a41ef4576e03be8a9ef507f7445a4eefc3417db50f8bf09448d2611"
+  },
+  "limitations": [
+    "正式CLIは5標本。検証段のprobeは1回だけで合算しない",
+    "公開typecheckはStdlibBodies::All、候補CLIはReachable",
+    "前の正式shortはApple M4/macOS、finalはLinux/x86_64。絶対時間を版差にしない",
+    "入力名interval-rangeは族名であり、その全時間が区間解析の時間ではない"
+  ]
+}

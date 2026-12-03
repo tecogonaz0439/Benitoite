@@ -1,4 +1,4 @@
-//! HTTP の応答と準備の待ち、資源不足の再試行（設計書 03-09「サーバ」「失敗の種類」）。
+//! HTTP の応答と準備の待ち、資源不足の再試行（設計書 03-09「Server」「Failure kinds」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(
     clippy::unwrap_used,
@@ -165,7 +165,7 @@ fn rejected_connection_closes_when_peer_shuts_down_write() {
 
 // 関門: 100 の送信が WouldBlock で止まった後、未読の本体で空回りせず、書き込みの準備で
 // 再開して 100 を一度だけ送り切る契約を実ソケットで守る。既存の小さい応答では待ちを通らない。
-// 本番の差し込み口は加えず、送りのバッファが埋まるまで書く（設計書 03-09「サーバの接続と要求の読み方」、RFC 9110 §10.1.1）。
+// 本番の差し込み口は加えず、送りのバッファが埋まるまで書く（設計書 03-09「Server connections and reading requests」、RFC 9110 §10.1.1）。
 #[test]
 fn continue_waits_for_writable_before_reading_body_and_sends_once() {
     use std::time::Instant;
@@ -635,7 +635,7 @@ fn request_trailers_use_header_syntax_and_limits() {
 }
 
 // 関門: 解析した要求の path・query と 400 を守る。対象の文法と絶対形の変換は、
-// 既存の表に足し、補助の判定だけを直接呼ぶテストを重ねない（設計書 03-09「サーバの接続と要求の読み方」）。
+// 既存の表に足し、補助の判定だけを直接呼ぶテストを重ねない（設計書 03-09「Server connections and reading requests」）。
 #[test]
 fn request_absolute_target_becomes_origin_path_and_query() {
     for (method, target, path, query) in [
@@ -755,7 +755,7 @@ fn request_absolute_target_becomes_origin_path_and_query() {
 }
 
 // 関門: 応答のバイト列で接続の実際と食い違うヘッダの除去を守る。
-// 判定の補助関数だけを確かめず、長さの検査と書き出しの入口を通す（設計書 03-09「サーバの接続と要求の読み方」）。
+// 判定の補助関数だけを確かめず、長さの検査と書き出しの入口を通す（設計書 03-09「Server connections and reading requests」）。
 #[test]
 fn response_replaces_framing_headers_and_uses_known_reason_phrases() {
     let bytes = response_bytes(
@@ -1039,6 +1039,15 @@ fn run_injected(program: &crate::bytecode::program::CompiledProgram, mode: ExecM
     );
     let mut rt = IoRuntime::new(
         RunInput {
+            path_env: crate::types::scope::expr::PathEnv::new(
+                crate::types::scope::Path::parse("/scripts").unwrap(),
+                crate::types::scope::Path::parse("/work").unwrap(),
+                Some(crate::types::scope::Path::parse("/home").unwrap()),
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
             arguments: vec![],
             working_directory: "/".into(),
             script_directory: "/".into(),
@@ -1115,8 +1124,10 @@ function main() -> Result[Unit, String] uses Http.Listen, Console.Write, Clock.T
 end function
 "#, crate::pipeline::CheckOptions { require_main: true, deny_warnings: false });
     assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
-    let core = crate::pipeline::desugar_checked(checked.program.as_ref().unwrap()).unwrap();
-    let program = crate::pipeline::compile(&core, checked.sources).unwrap();
+    let checked_program = checked.program.as_ref().unwrap();
+    let core = crate::pipeline::desugar_checked(checked_program).unwrap();
+    let program =
+        crate::pipeline::compile(&core, checked.sources, &checked_program.types.narrowed).unwrap();
     for mode in [ExecMode::Direct, ExecMode::Request] {
         let evidence = run_injected(&program, mode);
         assert_eq!(evidence.end, VmStep::Finished(MainOutcome::Ok));
@@ -1158,8 +1169,14 @@ fn registration_without_poll_is_internal_error() {
 // 関門: 二度目の応答と解放後の操作は HTTP の失敗の値でなく実行時エラー（03-09）。
 #[test]
 fn exchange_respond_twice_and_releasing_checks_precede_socket_access() {
-    let mut table = ResourceTable::default();
-    let id = table.insert(
+    use crate::runtime::heap::Heap;
+    use crate::runtime::io::resource_trace_test::{self as trace, Call, Event, Trace};
+    use crate::vm::state::RunState;
+    use crate::vm::unwind::{ReleaseLog, UnwindCause, UnwindStep, unwind_release};
+    use serde_json::{Value as Json, json};
+
+    let mut run = RunState::new(VmConfig::default(), 0);
+    let id = run.resources.insert(
         ResourceKind::HttpExchange,
         ResourceContent::Os(Some(Box::new(Exchange {
             socket: None,
@@ -1167,8 +1184,11 @@ fn exchange_respond_twice_and_releasing_checks_precede_socket_access() {
             registration: None,
             response: None,
             response_owner: None,
-            responded: true,
-            registration_failure: None,
+            responded: false,
+            registration_failure: Some(Failure {
+                kind: tags::NETWORK_ERROR_KIND_OTHER,
+                reason: "trace registration failure".into(),
+            }),
         }))),
         None,
     );
@@ -1176,17 +1196,139 @@ fn exchange_respond_twice_and_releasing_checks_precede_socket_access() {
         index: 0,
         generation: 0,
     };
+    let request = RequestData {
+        method: "GET".into(),
+        path: "/trace".into(),
+        query: vec![],
+        headers: vec![],
+        body: vec![],
+    };
+    run.resources
+        .attachments
+        .insert(id, Box::new(request.clone()));
+    let snapshot = |table: &mut ResourceTable, closed_phase: Option<bool>| {
+        let closed = trace::closed(table, id);
+        let (attached, responded) = if closed {
+            (&request, closed_phase.unwrap())
+        } else {
+            let responded = resource::<Exchange>(table, id, ResourceKind::HttpExchange)
+                .unwrap()
+                .responded;
+            let attached = table
+                .attachments
+                .get(&id)
+                .unwrap()
+                .downcast_ref::<RequestData>()
+                .unwrap();
+            (attached, responded)
+        };
+        assert!(
+            attached.query.is_empty() && attached.headers.is_empty() && attached.body.is_empty()
+        );
+        trace::snapshot(
+            "exchange",
+            closed,
+            None,
+            json!({"method": attached.method, "path": attached.path}),
+            responded,
+            None,
+        )
+    };
+    let mut trace = Trace::new();
+    trace.seed(id, snapshot(&mut run.resources, None));
+    let body = "trace";
+    let response = || response_bytes(200, &[], body.as_bytes(), ResponseFraming::Other).unwrap();
+    let before = snapshot(&mut run.resources, None);
+    let Some(Err(failure)) = respond(&mut run.resources, id, owner, response()).unwrap() else {
+        panic!("registration failure was not returned");
+    };
+    assert_eq!(failure.kind, tags::NETWORK_ERROR_KIND_OTHER);
+    assert_eq!(failure.reason, "trace registration failure");
+    let after = snapshot(&mut run.resources, None);
+    trace.record(Call {
+        key: "Http.respond",
+        kind: "io",
+        id,
+        argument: body,
+        before,
+        after,
+        result: trace::result("networkError", json!(failure.reason)),
+        event: Event::Io,
+        targets: &[],
+    });
+    let before = snapshot(&mut run.resources, None);
+    let twice = respond(&mut run.resources, id, owner, response()).unwrap_err();
     assert!(matches!(
-        respond(&mut table, id, owner, vec![]),
-        Err(Stop::Runtime(RuntimeError::ResponseSentTwice))
+        twice,
+        Stop::Runtime(RuntimeError::ResponseSentTwice)
     ));
-    table.request_release(id, ExtOpId(2));
+    trace.record(Call {
+        key: "Http.respond",
+        kind: "io",
+        id,
+        argument: body,
+        before,
+        after: snapshot(&mut run.resources, None),
+        result: trace::stop(twice),
+        event: Event::Io,
+        targets: &[],
+    });
+    let before = snapshot(&mut run.resources, None);
+    let phase = resource::<Exchange>(&mut run.resources, id, ResourceKind::HttpExchange)
+        .unwrap()
+        .responded;
+    let was_closed = trace::closed(&run.resources, id);
+    let mut log = ReleaseLog::default();
+    Heap::new(Default::default()).epoch(|ctx| {
+        let at = crate::vm::InstrRef {
+            proto: crate::bytecode::program::ProtoIdx(0),
+            pc: 0,
+        };
+        assert!(matches!(
+            unwind_release(ctx, &mut run, owner, id, at, UnwindCause::Return, &mut log).unwrap(),
+            UnwindStep::Wait(_)
+        ));
+        let (resource, _, handle) = run.resources.take_release_job().unwrap();
+        assert_eq!(resource, id);
+        run.resources.finish_release(id, handle.release());
+        assert!(matches!(
+            unwind_release(ctx, &mut run, owner, id, at, UnwindCause::Return, &mut log).unwrap(),
+            UnwindStep::Popped
+        ));
+    });
+    assert!(log.failures.is_empty());
+    trace.record(Call {
+        key: "with.release",
+        kind: "automatic",
+        id,
+        argument: "",
+        before,
+        after: snapshot(&mut run.resources, Some(phase)),
+        result: trace::result("ok", Json::Null),
+        event: Event::automatic(was_closed, trace::closed(&run.resources, id)),
+        targets: &[],
+    });
+    let before = snapshot(&mut run.resources, Some(phase));
+    let released = respond(&mut run.resources, id, owner, response()).unwrap_err();
     assert!(matches!(
-        respond(&mut table, id, owner, vec![]),
-        Err(Stop::Runtime(RuntimeError::ReleasedResourceUsed {
+        released,
+        Stop::Runtime(RuntimeError::ReleasedResourceUsed {
             kind: ResourceKind::HttpExchange
-        }))
+        })
     ));
+    assert!(!run.resources.attachments.contains_key(&id));
+    trace.record(Call {
+        key: "Http.respond",
+        kind: "io",
+        id,
+        argument: body,
+        before,
+        after: snapshot(&mut run.resources, Some(phase)),
+        result: trace::stop(released),
+        event: Event::Io,
+        targets: &[],
+    });
+    trace.write("http-exchange");
 }
 
 // 関門: CLI の部分応答の停止は、まだ始まっていない解放を通る。
@@ -1302,8 +1444,10 @@ function main() -> Result[Unit, String] uses Http.Listen, Clock.Time, State
 end function
 "#, crate::pipeline::CheckOptions { require_main: true, deny_warnings: false });
     assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
-    let core = crate::pipeline::desugar_checked(checked.program.as_ref().unwrap()).unwrap();
-    let program = crate::pipeline::compile(&core, checked.sources).unwrap();
+    let checked_program = checked.program.as_ref().unwrap();
+    let core = crate::pipeline::desugar_checked(checked_program).unwrap();
+    let program =
+        crate::pipeline::compile(&core, checked.sources, &checked_program.types.narrowed).unwrap();
     for mode in [ExecMode::Direct, ExecMode::Request] {
         let evidence = run_injected(&program, mode);
         assert!(

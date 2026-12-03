@@ -96,7 +96,7 @@ fn unit<'e>(result: Value<'e>, ctx: &ValueCtx<'e>) {
 
 // 関門: 13 項目の成功、置換・追記・基準ディレクトリ・LF/CR の契約を実物のファイルで守る。
 // 既存の readText/writeText のテストは Bytes・パスの操作を呼ばない。差し込み口は加えない。
-// 組み込みの関数は関数ごとの単体テストで確かめる（設計書 07-03「差分テスト」）。
+// 組み込みの関数は関数ごとの単体テストで確かめる（設計書 07-03「Differential testing」）。
 #[test]
 fn path_operations_succeed_and_preserve_bytes_lines_and_relative_paths() {
     let dir = TempDir::new();

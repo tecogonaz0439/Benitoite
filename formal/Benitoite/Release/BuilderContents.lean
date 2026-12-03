@@ -5,7 +5,7 @@ import Benitoite.Release.LocalRef
 # 専用セルの内容と論理上限
 
 通常の値と区別したまま、種類・長さ・要素の型を検査する。
-設計書 01-12「構築器の専用セルの内容と上限」に対応する。
+設計書 01-12「Contents and limits of dedicated builder cells」に対応する。
 -/
 namespace Benitoite.Release
 

@@ -1,0 +1,57 @@
+function f(r: Result[Integer{v | 0 < v}, String]) -> Result[Integer{v | 0 < v}, String]
+  bind n0 <- try r or return
+  bind n1 <- try Result.Ok(n0) or return
+  bind n2 <- try Result.Ok(n1) or return
+  bind n3 <- try Result.Ok(n2) or return
+  bind n4 <- try Result.Ok(n3) or return
+  bind n5 <- try Result.Ok(n4) or return
+  bind n6 <- try Result.Ok(n5) or return
+  bind n7 <- try Result.Ok(n6) or return
+  bind n8 <- try Result.Ok(n7) or return
+  bind n9 <- try Result.Ok(n8) or return
+  bind n10 <- try Result.Ok(n9) or return
+  bind n11 <- try Result.Ok(n10) or return
+  bind n12 <- try Result.Ok(n11) or return
+  bind n13 <- try Result.Ok(n12) or return
+  bind n14 <- try Result.Ok(n13) or return
+  bind n15 <- try Result.Ok(n14) or return
+  bind n16 <- try Result.Ok(n15) or return
+  bind n17 <- try Result.Ok(n16) or return
+  bind n18 <- try Result.Ok(n17) or return
+  bind n19 <- try Result.Ok(n18) or return
+  bind n20 <- try Result.Ok(n19) or return
+  bind n21 <- try Result.Ok(n20) or return
+  bind n22 <- try Result.Ok(n21) or return
+  bind n23 <- try Result.Ok(n22) or return
+  bind n24 <- try Result.Ok(n23) or return
+  bind n25 <- try Result.Ok(n24) or return
+  bind n26 <- try Result.Ok(n25) or return
+  bind n27 <- try Result.Ok(n26) or return
+  bind n28 <- try Result.Ok(n27) or return
+  bind n29 <- try Result.Ok(n28) or return
+  bind n30 <- try Result.Ok(n29) or return
+  bind n31 <- try Result.Ok(n30) or return
+  bind n32 <- try Result.Ok(n31) or return
+  bind n33 <- try Result.Ok(n32) or return
+  bind n34 <- try Result.Ok(n33) or return
+  bind n35 <- try Result.Ok(n34) or return
+  bind n36 <- try Result.Ok(n35) or return
+  bind n37 <- try Result.Ok(n36) or return
+  bind n38 <- try Result.Ok(n37) or return
+  bind n39 <- try Result.Ok(n38) or return
+  bind n40 <- try Result.Ok(n39) or return
+  bind n41 <- try Result.Ok(n40) or return
+  bind n42 <- try Result.Ok(n41) or return
+  bind n43 <- try Result.Ok(n42) or return
+  bind n44 <- try Result.Ok(n43) or return
+  bind n45 <- try Result.Ok(n44) or return
+  bind n46 <- try Result.Ok(n45) or return
+  bind n47 <- try Result.Ok(n46) or return
+  bind n48 <- try Result.Ok(n47) or return
+  bind n49 <- try Result.Ok(n48) or return
+  bind n50 <- try Result.Ok(n49) or return
+  return Result.Ok(n50)
+end function
+function main() -> Unit
+  ()
+end function

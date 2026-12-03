@@ -1,0 +1,21 @@
+import Benitoite.Unofficial.IO.Console
+function need(n: Integer{v | 0 < v}) -> Unit uses Console.Write
+  if n <= 0 then
+    Console.writeLine("need got ${n}")
+  end if
+end function
+effect Src
+  function get(k: Integer) -> Integer{v | k < v}
+end effect
+function body() -> Unit uses Src, Console.Write
+  bind r <- get(k: 5)
+  ()
+end function
+function main() -> Unit uses Console.Write
+  handle
+    body()
+  with
+    case get(k) ->
+      resume(k + 1)
+  end handle
+end function

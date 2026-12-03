@@ -1,0 +1,184 @@
+{
+ "h1-control-checked-result": {
+  "complete": true,
+  "producer": "71512dfb96ecce562818b8e29f375417668124cc",
+  "diagnostics": []
+ },
+ "h1-control-direct-param": {
+  "complete": true,
+  "producer": "71512dfb96ecce562818b8e29f375417668124cc",
+  "diagnostics": []
+ },
+ "h1-control-list-match": {
+  "complete": true,
+  "producer": "71512dfb96ecce562818b8e29f375417668124cc",
+  "diagnostics": []
+ },
+ "h1-range-map-hole": {
+  "complete": false,
+  "producer": "71512dfb96ecce562818b8e29f375417668124cc",
+  "diagnostics": [
+   {
+    "code": "E0451",
+    "severity": "error",
+    "message": "this function has no parameter named `checked`",
+    "primary": {
+     "end": {
+      "column": 53,
+      "line": 3,
+      "offset": 155
+     },
+     "file": "h1-range-map-hole.bnt",
+     "label": "",
+     "start": {
+      "column": 46,
+      "line": 3,
+      "offset": 148
+     }
+    },
+    "notes": [
+     "available parameters, in declaration order: `value`"
+    ],
+    "helps": []
+   }
+  ]
+ },
+ "h1-range-map-lambda-annotated": {
+  "complete": true,
+  "producer": "71512dfb96ecce562818b8e29f375417668124cc",
+  "diagnostics": []
+ },
+ "h1-range-map-lambda-function": {
+  "complete": true,
+  "producer": "71512dfb96ecce562818b8e29f375417668124cc",
+  "diagnostics": []
+ },
+ "h1-range-map-lambda-positional": {
+  "complete": true,
+  "producer": "71512dfb96ecce562818b8e29f375417668124cc",
+  "diagnostics": []
+ },
+ "h1-range-map-lambda": {
+  "complete": false,
+  "producer": "71512dfb96ecce562818b8e29f375417668124cc",
+  "diagnostics": [
+   {
+    "code": "E0451",
+    "severity": "error",
+    "message": "this function has no parameter named `checked`",
+    "primary": {
+     "end": {
+      "column": 74,
+      "line": 3,
+      "offset": 176
+     },
+     "file": "h1-range-map-lambda.bnt",
+     "label": "",
+     "start": {
+      "column": 67,
+      "line": 3,
+      "offset": 169
+     }
+    },
+    "notes": [
+     "available parameters, in declaration order: `value`"
+    ],
+    "helps": []
+   }
+  ]
+ },
+ "h1-range-map": {
+  "complete": true,
+  "producer": "71512dfb96ecce562818b8e29f375417668124cc",
+  "diagnostics": []
+ },
+ "h1-range-option-lambda": {
+  "complete": false,
+  "producer": "71512dfb96ecce562818b8e29f375417668124cc",
+  "diagnostics": [
+   {
+    "code": "E0451",
+    "severity": "error",
+    "message": "this function has no parameter named `checked`",
+    "primary": {
+     "end": {
+      "column": 76,
+      "line": 3,
+      "offset": 181
+     },
+     "file": "h1-range-option-lambda.bnt",
+     "label": "",
+     "start": {
+      "column": 69,
+      "line": 3,
+      "offset": 174
+     }
+    },
+    "notes": [
+     "available parameters, in declaration order: `value`"
+    ],
+    "helps": []
+   }
+  ]
+ },
+ "h1-range-option": {
+  "complete": true,
+  "producer": "71512dfb96ecce562818b8e29f375417668124cc",
+  "diagnostics": []
+ },
+ "m1-reference-annotated": {
+  "complete": true,
+  "producer": "71512dfb96ecce562818b8e29f375417668124cc",
+  "diagnostics": []
+ },
+ "m1-reference": {
+  "complete": true,
+  "producer": "71512dfb96ecce562818b8e29f375417668124cc",
+  "diagnostics": []
+ },
+ "m1-set-annotated": {
+  "complete": true,
+  "producer": "71512dfb96ecce562818b8e29f375417668124cc",
+  "diagnostics": []
+ },
+ "m1-set": {
+  "complete": true,
+  "producer": "71512dfb96ecce562818b8e29f375417668124cc",
+  "diagnostics": []
+ },
+ "m2-integer-direct": {
+  "complete": true,
+  "producer": "71512dfb96ecce562818b8e29f375417668124cc",
+  "diagnostics": []
+ },
+ "m2-integer-lambda": {
+  "complete": true,
+  "producer": "71512dfb96ecce562818b8e29f375417668124cc",
+  "diagnostics": []
+ },
+ "m2-integer-partial-high": {
+  "complete": true,
+  "producer": "71512dfb96ecce562818b8e29f375417668124cc",
+  "diagnostics": []
+ },
+ "m2-integer-partial-low": {
+  "complete": true,
+  "producer": "71512dfb96ecce562818b8e29f375417668124cc",
+  "diagnostics": []
+ },
+ "m2-integer-pipe": {
+  "complete": true,
+  "producer": "71512dfb96ecce562818b8e29f375417668124cc",
+  "diagnostics": []
+ },
+ "m3-w0405-checkhost": {
+  "complete": true,
+  "producer": "71512dfb96ecce562818b8e29f375417668124cc",
+  "diagnostics": []
+ },
+ "m3-w0405-effect": {
+  "complete": true,
+  "producer": "71512dfb96ecce562818b8e29f375417668124cc",
+  "diagnostics": []
+ }
+}

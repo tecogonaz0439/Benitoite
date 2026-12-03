@@ -1,0 +1,7 @@
+function bad(o: Option[Integer]) -> Option[Integer]{v | Option.isSome(v)}
+  bind n <- try o
+  return Option.Some(n)
+end function
+function main() -> Unit
+  ()
+end function

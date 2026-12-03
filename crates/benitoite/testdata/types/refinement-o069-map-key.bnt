@@ -1,0 +1,7 @@
+function take(m: Map[Integer{v | 0 < v}, String]) -> Unit
+  ()
+end function
+function main() -> Unit
+  bind m: Map[Integer, String] <- Map.empty()
+  take(m: m)
+end function

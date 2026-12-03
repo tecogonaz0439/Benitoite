@@ -1,4 +1,4 @@
-//! 引き継いだ診断描画の出力契約を、新しい診断の型で確かめる（設計書 02-10「文章の形式」「JSON の形式」）。
+//! 引き継いだ診断描画の出力契約を、新しい診断の型で確かめる（設計書 02-10「Text format」「JSON format」）。
 
 // テストの失敗は assert で表し、準備データには必要な添字と算術を使う。
 #![allow(
@@ -51,6 +51,7 @@ pub(super) fn check_diag(message: &str) -> Diagnostic {
         task_origins: Vec::new(),
         waiting: Vec::new(),
         backtrace: None,
+        data: None,
     }
 }
 
@@ -119,6 +120,7 @@ fn runtime_trace_diagnostic(file: FileId, bytes: &[u8]) -> Diagnostic {
         task_origins: Vec::new(),
         waiting: Vec::new(),
         backtrace: None,
+        data: None,
     }
 }
 
@@ -189,6 +191,7 @@ fn positionless_runtime_error_text_shows_only_its_note() {
         task_origins: Vec::new(),
         waiting: Vec::new(),
         backtrace: None,
+        data: None,
     };
 
     assert_eq!(
@@ -528,6 +531,7 @@ fn internal_reports_have_no_code_and_put_backtrace_last_in_json() {
         task_origins: Vec::new(),
         waiting: Vec::new(),
         backtrace: Some("frame one\nframe two".to_owned()),
+        data: None,
     };
 
     let text = render_one_text(&diag, &sources, TextOptions { color: false });

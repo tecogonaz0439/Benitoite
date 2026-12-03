@@ -1,4 +1,4 @@
-//! 型クラス・実装・組み込みの制約の解析（設計書 01-02「型クラス（初回リリース版）」、02-03「文脈の制限」）。
+//! 型クラス・実装・組み込みの制約の解析（設計書 01-02「Type classes (first release)」、02-03「Context restrictions」）。
 use super::{Fail, PResult, Parser, Recovery, child, decls, items, text, types};
 use crate::base::SourceKind;
 use crate::diag::{DiagBuilder, DiagCode, Edit};
@@ -62,7 +62,7 @@ fn parse_trait_param(p: &mut Parser, depth: u32) -> PResult<TypeParamDecl> {
             if p.at(TokenKind::LowerIdent) {
                 let invalid = p.bump();
                 // 唯一の制約なら ':' も取り除き、途中なら隣の '&' も取り除く。
-                // 修正後も制約の並びを読めるようにする（設計書 02-10「修正案」）。
+                // 修正後も制約の並びを読めるようにする（設計書 02-10「Suggestions」）。
                 let remove = if constraints.is_empty() && p.at(TokenKind::Amp) {
                     invalid.span.to(p.peek().span)
                 } else {
@@ -107,8 +107,14 @@ fn parse_trait_param(p: &mut Parser, depth: u32) -> PResult<TypeParamDecl> {
 
 fn push_method(p: &mut Parser, depth: u32, out: &mut Vec<MethodSig>) -> PResult<()> {
     p.enter(depth)?;
-    let start = p.pos;
     let doc = p.docs.take_for(p.peek().span, &mut p.diagnostics);
+    // 宣言には属性を置けないため、位置の診断にだけ使い、署名の範囲に含めない
+    // （設計書 01-02「Attributes (first release)」）。
+    drop(items::parse_method_attributes(
+        p,
+        items::MethodAttributeTarget::Declaration,
+    ));
+    let start = p.pos;
     let sig = decls::parse_signature(p, depth)?;
     out.push(MethodSig {
         id: p.node_id(),
@@ -127,7 +133,7 @@ pub(super) fn parse_impl_decl(p: &mut Parser, depth: u32) -> PResult<Item> {
     p.enter(depth)?;
     let start = p.pos;
     let opened = p.bump().span;
-    let type_params = types::parse_type_params(p, depth, true)?;
+    let type_params = types::parse_impl_type_params(p, depth)?;
     let from = p.pos;
     let path = p.qual_name(true)?;
     let class = ClassRef {
@@ -178,19 +184,23 @@ pub(super) fn parse_impl_decl(p: &mut Parser, depth: u32) -> PResult<Item> {
 }
 fn push_impl_fn(p: &mut Parser, depth: u32, out: &mut Vec<ImplFn>) -> PResult<()> {
     let doc = p.docs.take_for(p.peek().span, &mut p.diagnostics);
+    let attrs = items::parse_method_attributes(p, items::MethodAttributeTarget::Implementation);
     let (public, package) = items::parse_public(p);
     if let Some(span) = public {
         items::reject_public(p, span.to(package.unwrap_or(span)));
     }
-    let decl = decls::parse_function(p, depth, items::BodyRule::Required, &[])?;
+    // 属性で実装の本体を省略できないため、トップレベルの本体規則を使わない
+    // （設計書 01-02「Type classes (first release)」）。
+    let decl = decls::parse_function(p, depth, items::BodyRule::Required, &attrs)?;
     out.push(ImplFn {
         id: p.node_id(),
         doc,
+        attrs,
         decl,
     });
     Ok(())
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn finish_line(p: &mut Parser, from: usize) {
     if p.pos == from && !p.at(TokenKind::Eof) {
@@ -316,7 +326,7 @@ mod tests {
             assert_eq!(t.span.start, position(&src, "trait").unwrap());
             assert_eq!(m.span.end, position(&src, "\nend trait").unwrap());
         }
-        // メソッド名の重なりは名前解決の持ち物（02-04「宣言の検査」）。
+        // メソッド名の重なりは名前解決の持ち物（02-04「Declaration checks」）。
         let out = user("trait T[A]\nfunction f() -> A\nfunction f() -> A\nend trait");
         assert!(out.diagnostics.is_empty());
     }
@@ -353,6 +363,201 @@ mod tests {
             "implement Person\nfunction f() -> Unit\n()\nend function\nend implement",
             &[DiagCode::E0245],
         );
+    }
+
+    #[test]
+    fn implementation_method_proof_steps_keep_the_attribute_and_doc() {
+        for separator in [" ", "\n", "\n\n"] {
+            let src = format!(
+                "implement Show[Integer]\n  /// メソッドの説明\n  @proofSteps(9_000u64){separator}function show(x: Integer) -> String\n    return \"number\"\n  end function\nend implement"
+            );
+            let out = user(&src);
+            assert!(out.diagnostics.is_empty(), "{src}: {:?}", out.diagnostics);
+            let Item::Impl(i) = &out.module.decls[0].item else {
+                panic!()
+            };
+            let [method] = i.fns.as_slice() else { panic!() };
+            assert_eq!(method.doc.as_ref().unwrap().text.trim(), "メソッドの説明");
+            let [attr] = method.attrs.as_slice() else {
+                panic!("{:?}", method.attrs)
+            };
+            assert_eq!(attr.name.text, "proofSteps");
+            assert!(attr.args.is_empty());
+            assert_span_text(&src, attr.span, "@proofSteps(9_000u64)");
+            let integer = attr.integer.as_ref().unwrap();
+            assert_eq!(integer.digits, "9_000");
+            assert_span_text(&src, integer.span, "9_000u64");
+            assert_eq!(method.decl.span.start, position(&src, "function").unwrap());
+            assert!(method.decl.body.is_some());
+        }
+    }
+
+    #[test]
+    fn method_attribute_diagnostics() {
+        for (header, end, body, what) in [
+            (
+                "implement C[Integer]",
+                "end implement",
+                "\n  ()\nend function",
+                "an implementation method",
+            ),
+            (
+                "trait C[T]",
+                "end trait",
+                "",
+                "a type-class method declaration",
+            ),
+        ] {
+            let wrong_position = [
+                "@test",
+                "@deprecated(\"old\")",
+                "@external(\"wasm\", \"m.wasm\", \"f\")",
+                "@extensible",
+                "@opaque",
+            ]
+            .map(|attribute| (attribute, SourceKind::User, DiagCode::E0802, attribute));
+            let other = [
+                (
+                    "@builtin(\"f\")",
+                    SourceKind::Prelude,
+                    DiagCode::E0802,
+                    "@builtin(\"f\")",
+                ),
+                (
+                    "@builtin(\"f\")",
+                    SourceKind::User,
+                    DiagCode::E0807,
+                    "builtin",
+                ),
+                ("@foo", SourceKind::User, DiagCode::E0801, "foo"),
+            ];
+            for (attribute, kind, expected, primary) in wrong_position.into_iter().chain(other) {
+                let src = format!("{header}\n{attribute}\nfunction f() -> Unit{body}\n{end}");
+                let (out, lex) = parse_source(&src, kind);
+                assert!(lex.is_empty(), "{src}: {lex:?}");
+                assert_eq!(codes(&out), [expected], "{src}: {:?}", out.diagnostics);
+                let diag = &out.diagnostics[0];
+                assert_span_text(&src, diag.primary.as_ref().unwrap().span, primary);
+                if expected == DiagCode::E0802 {
+                    assert!(diag.message.contains(what), "{diag:?}");
+                }
+            }
+        }
+    }
+
+    fn assert_span_text(src: &str, span: crate::base::Span, expected: &str) {
+        let start = position(src, expected).unwrap();
+        assert_eq!(span.start, start, "{src}");
+        assert_eq!(
+            span.end.0,
+            start.0 + u32::try_from(expected.len()).unwrap(),
+            "{src}"
+        );
+    }
+
+    #[test]
+    fn method_proof_steps_errors_preserve_value_and_body_rules() {
+        for (header, end, body, declaration) in [
+            (
+                "implement C[Integer]",
+                "end implement",
+                "\n  ()\nend function",
+                false,
+            ),
+            ("trait C[T]", "end trait", "", true),
+        ] {
+            for (attribute, primary) in [
+                ("@proofSteps", "@proofSteps"),
+                ("@proofSteps()", "@proofSteps()"),
+                ("@proofSteps(1, 2)", "2"),
+                ("@proofSteps(0)", "0"),
+                ("@proofSteps(-1)", "-1"),
+                ("@proofSteps(0x10)", "0x10"),
+                ("@proofSteps(\"1\")", "\"1\""),
+                ("@proofSteps(18446744073709551616)", "18446744073709551616"),
+            ] {
+                let src = format!("{header}\n{attribute}\nfunction f() -> Unit{body}\n{end}");
+                let out = user(&src);
+                assert_eq!(
+                    codes(&out),
+                    [DiagCode::E0201],
+                    "{src}: {:?}",
+                    out.diagnostics
+                );
+                assert_span_text(
+                    &src,
+                    out.diagnostics[0].primary.as_ref().unwrap().span,
+                    primary,
+                );
+            }
+            let src = format!(
+                "{header}\n@proofSteps(1)\n@proofSteps(2)\nfunction f() -> Unit{body}\n{end}"
+            );
+            let out = user(&src);
+            let expected = if declaration {
+                &[DiagCode::E0802, DiagCode::E0803][..]
+            } else {
+                &[DiagCode::E0803][..]
+            };
+            assert_eq!(codes(&out), expected, "{src}: {:?}", out.diagnostics);
+            let diag = out.diagnostics.last().unwrap();
+            let second = diag.primary.as_ref().unwrap().span;
+            assert_span_text(&src, second, "@proofSteps(2)");
+            assert_span_text(&src, diag.secondary[0].span, "@proofSteps(1)");
+            let edit = &diag.helps[0].edits[0];
+            assert_eq!(edit.span, second);
+            assert!(edit.replacement.is_empty());
+            if declaration {
+                assert_span_text(
+                    &src,
+                    out.diagnostics[0].primary.as_ref().unwrap().span,
+                    "@proofSteps(1)",
+                );
+            }
+        }
+
+        let src = "trait C[T]\n@proofSteps(1\nfunction f() -> Unit\nend trait";
+        let out = user(src);
+        assert_eq!(codes(&out), [DiagCode::E0201], "{:?}", out.diagnostics);
+        assert_span_text(
+            src,
+            out.diagnostics[0].primary.as_ref().unwrap().span,
+            "function",
+        );
+
+        for (src, expected) in [
+            (
+                "@proofSteps(1)\nimplement C[Integer]\nend implement",
+                &[(DiagCode::E0802, "@proofSteps(1)")][..],
+            ),
+            (
+                "trait C[T]\n@proofSteps(1)\nfunction f() -> Unit return ()\nend trait",
+                &[
+                    (DiagCode::E0802, "@proofSteps(1)"),
+                    (DiagCode::E0201, "return"),
+                ][..],
+            ),
+            (
+                "implement C[Integer]\n@proofSteps(1)\nfunction missing() -> Unit\nend implement",
+                &[(DiagCode::E0214, "end")][..],
+            ),
+            (
+                "effect E\n@proofSteps(1)\nfunction f() -> Unit\nend effect",
+                &[(DiagCode::E0201, "@")][..],
+            ),
+        ] {
+            let out = user(src);
+            assert_eq!(
+                out.diagnostics.len(),
+                expected.len(),
+                "{src}: {:?}",
+                out.diagnostics
+            );
+            for (diag, (code, primary)) in out.diagnostics.iter().zip(expected) {
+                assert_eq!(diag.code, Some(*code), "{src}: {diag:?}");
+                assert_span_text(src, diag.primary.as_ref().unwrap().span, primary);
+            }
+        }
     }
     #[test]
     fn constraint_diagnostics_remove_only_the_invalid_constraint() {

@@ -1,4 +1,4 @@
-//! 修正案を当てた行と、挿入した文字の印を組み立てる（設計書 02-10「文章の形式」）。
+//! 修正案を当てた行と、挿入した文字の印を組み立てる（設計書 02-10「Text format」）。
 
 use crate::base::{FileId, Source, SourceTable};
 use crate::diag::Edit;
@@ -27,7 +27,7 @@ pub(super) fn prepare_edits(edits: &[Edit], sources: &SourceTable) -> Vec<Edited
         .iter()
         .any(|edit| sources.get(edit.span.file).is_none())
     {
-        // 一部だけの編集では修正案の意図を満たさない（設計書 02-10「修正案」）。
+        // 一部だけの編集では修正案の意図を満たさない（設計書 02-10「Suggestions」）。
         return Vec::new();
     }
     // ファイルは修正案に現れた順、各ファイルの置き換えは元のソース上の順で当てる。
@@ -119,7 +119,7 @@ fn finish_row(
     before_lf: bool,
 ) {
     // CR LF の CR は逃がす前に除き、その表示幅の印も除く。単独の CR は残す
-    // （設計書 02-10「文章の形式」、Source::line_text と同じ行末の扱い）。
+    // （設計書 02-10「Text format」、Source::line_text と同じ行末の扱い）。
     if before_lf && text.ends_with('\r') {
         text.pop();
         markers.truncate(markers.len().saturating_sub(source_unit_width('\r')));

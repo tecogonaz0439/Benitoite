@@ -1,0 +1,212 @@
+[
+  {
+    "name": "clause-variable",
+    "before": true,
+    "expectedExit": 2,
+    "expectedReason": null,
+    "expectedPath": null,
+    "expectedStderr": "unsupported opName field: ranges",
+    "exit": 2,
+    "result": null,
+    "stderr": "surfaceCheck: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: unsupported opName field: ranges",
+    "matches": true,
+    "seconds": 0.026,
+    "inputs": [
+      {
+        "file": "clause-variable-corpus.json",
+        "bytes": 30678,
+        "sha256": "9538736a1c01a6d67f33811a044452a741a13996ca2234fabccb250ed8af0b9f"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79420,
+        "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1969,
+        "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+      }
+    ]
+  },
+  {
+    "name": "operation-dictionaries",
+    "before": true,
+    "expectedExit": 2,
+    "expectedReason": null,
+    "expectedPath": null,
+    "expectedStderr": "unsupported opDicts field: ranges",
+    "exit": 2,
+    "result": null,
+    "stderr": "surfaceCheck: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: unsupported opDicts field: ranges",
+    "matches": true,
+    "seconds": 0.027,
+    "inputs": [
+      {
+        "file": "operation-dictionaries-corpus.json",
+        "bytes": 31166,
+        "sha256": "e34944bb85f72726d76274369b294ca4b5d7e0a33b87d9503d1e5a4ec254174b"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79420,
+        "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1969,
+        "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+      }
+    ]
+  },
+  {
+    "name": "method-ranges",
+    "before": true,
+    "expectedExit": 2,
+    "expectedReason": null,
+    "expectedPath": null,
+    "expectedStderr": "unsupported methName field: ranges",
+    "exit": 2,
+    "result": null,
+    "stderr": "surfaceCheck: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: unsupported methName field: ranges",
+    "matches": true,
+    "seconds": 0.026,
+    "inputs": [
+      {
+        "file": "method-ranges-corpus.json",
+        "bytes": 29200,
+        "sha256": "88141a584366e96d0a5cf003c624d1b18978017aeb9d071fd68afc6bccfa466d"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79420,
+        "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1969,
+        "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+      }
+    ]
+  },
+  {
+    "name": "outer-range-effect-shift",
+    "before": true,
+    "expectedExit": 2,
+    "expectedReason": null,
+    "expectedPath": null,
+    "expectedStderr": "unsupported opName field: ranges",
+    "exit": 2,
+    "result": null,
+    "stderr": "surfaceCheck: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: unsupported opName field: ranges",
+    "matches": true,
+    "seconds": 0.026,
+    "inputs": [
+      {
+        "file": "outer-range-effect-shift-corpus.json",
+        "bytes": 28469,
+        "sha256": "74dcf188f600781b0302e55974fbc043fd2694e488935ba75355a08e84547bae"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79420,
+        "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1969,
+        "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+      }
+    ]
+  },
+  {
+    "name": "nested-range-effect-shift",
+    "before": true,
+    "expectedExit": 2,
+    "expectedReason": null,
+    "expectedPath": null,
+    "expectedStderr": "unsupported opName field: ranges",
+    "exit": 2,
+    "result": null,
+    "stderr": "surfaceCheck: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: unsupported opName field: ranges",
+    "matches": true,
+    "seconds": 0.026,
+    "inputs": [
+      {
+        "file": "nested-range-effect-shift-corpus.json",
+        "bytes": 28839,
+        "sha256": "321eaa75578fbb542bf892c6f069aad1918e89edb231d6bc251aabfd2b89756a"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79420,
+        "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1969,
+        "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+      }
+    ]
+  },
+  {
+    "name": "clause-lambda-effect",
+    "before": true,
+    "expectedExit": 2,
+    "expectedReason": null,
+    "expectedPath": null,
+    "expectedStderr": "unsupported opName field: ranges",
+    "exit": 2,
+    "result": null,
+    "stderr": "surfaceCheck: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: unsupported opName field: ranges",
+    "matches": true,
+    "seconds": 0.027,
+    "inputs": [
+      {
+        "file": "clause-lambda-effect-corpus.json",
+        "bytes": 31254,
+        "sha256": "791c2dee644c6521612fc1a51f7f46cbba83bfd117f92b08b0f95a9d7609cd64"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79420,
+        "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1969,
+        "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+      }
+    ]
+  },
+  {
+    "name": "sibling-scope-closed",
+    "before": true,
+    "expectedExit": 2,
+    "expectedReason": null,
+    "expectedPath": null,
+    "expectedStderr": "unsupported opName field: ranges",
+    "exit": 2,
+    "result": null,
+    "stderr": "surfaceCheck: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: unsupported opName field: ranges",
+    "matches": true,
+    "seconds": 0.026,
+    "inputs": [
+      {
+        "file": "sibling-scope-closed-corpus.json",
+        "bytes": 31122,
+        "sha256": "334fcd1b7e7ac164e1bbb09b4b75a4f3ac4415e8c4921076b707f0fbdadcfa33"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79420,
+        "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1969,
+        "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+      }
+    ]
+  }
+]

@@ -1,22 +1,22 @@
 import Benitoite.Release.TypeSubst
+import Benitoite.Shared.Integer
 
 /-!
 # 契約名を持つコア計算の構文
 
-設計書 01-12「コア計算と脱糖」の「初回リリース版の拡張」のうち、コア計算に構成を加えるものを書き写す。
-段階 B1 は、制御の構成（ストア、`escape`、`with`、プロセスの終了、エフェクトの名前、ハンドラ）と、型パラメータの
-組み込みの制約（01-12「型パラメータの組み込みの制約」）を加えた。段階 B2 は、`Map`・`Set`・`Bytes` と、型クラスの辞書
-（高カインド型を含む）を加える（設計書 07-04「進め方」）。段階 A（`Benitoite.Core`）の定義は最小実行版の
-ものとして残し、段階 B は別の名前空間に写して広げる。段階 B2 は、段階 B1 の定義を同じ名前空間で広げる。
+設計書 01-12「Core calculus and desugaring」の01-12「First-release extensions」のうち、コア計算に構成を加えるものを書き写す。
+制御の構成（ストア、`escape`、`with`、プロセスの終了、エフェクトの名前、ハンドラ）、型パラメータの組み込みの制約
+（01-12「Built-in constraints on type parameters」）、`Map`・`Set`・`Bytes` と、型クラスの辞書（高カインド型を含む）を含む。
+この旧 Release の定義は、篩付きの核への埋め込みの定義域として既定 import に残す（設計書 07-04「Approach」）。
 
 契約名は関数型・ラムダ・関数と操作の宣言・メソッドのシグネチャの静的な注釈として保持する。
-既存のコアの規則（設計書 01-12「コア計算と脱糖」）から、値の束縛と位置による実行を引き継ぐ。
+既存のコアの規則（設計書 01-12「Core calculus and desugaring」）から、値の束縛と位置による実行を引き継ぐ。
 
-段階 A からの表現の違い（設計書 07-04「01-12 との対応」の表に記す）:
+段階 A からの表現の違い（設計書 07-04「Correspondence with 01-12」の表に記す）:
 
 - 型の変数は、内側から数えた de Bruijn の番号で表す。関数の定義の本体では、定義の型パラメータが
   `0..n-1` である。`handle` の節は、操作の型パラメータを番号 `0..k-1` に束縛し、節の外側の型の変数の番号を
-  k だけずらす（01-06「エフェクトの宣言とハンドラの型付け（初回リリース版）」の「その型パラメータをほかの何とも等しくない型として
+  k だけずらす（01-06「Typing effect declarations and handlers (first release)」の「その型パラメータをほかの何とも等しくない型として
   扱う」）。閉じた値は、節の内側へ運んでも変わらない。
 - エフェクトの原子は、エフェクトの名前（モジュールと名前の組を一つの文字列で表す）とエフェクト変数である。
 - 組み込みの関数のうち、ストアの操作（`Reference.new` など）とプロセスの終了は、組み込みの関数の種類
@@ -28,7 +28,7 @@ import Benitoite.Release.TypeSubst
 
 namespace Benitoite.Release
 
-/-- 通常の型とは別の、専用セルの分類（設計書 01-12「構築器の分類と環境の対応」）。 -/
+/-- 通常の型とは別の、専用セルの分類（設計書 01-12「Builder classification and environment correspondence」）。 -/
 inductive BuilderKind where
   | string | list (element : Ty) | bytes
 
@@ -105,41 +105,13 @@ noncomputable def BuilderKind.substTyAt (c : Nat) (ts : List Ty) (es : List Eff)
   | .list a => .list (a.substAt c ts es)
   | .bytes => .bytes
 
-/-- 型パラメータに付けた組み込みの制約（01-06「組み込みの制約（初回リリース版）」、01-12「型パラメータの組み込みの制約」）。 -/
+/-- 型パラメータに付けた組み込みの制約（01-06「Built-in constraints (first release)」、01-12「Built-in constraints on type parameters」）。 -/
 structure TParam where
   equality : Bool := false
   key : Bool := false
 
 /-- 鍵の型であるという制約（V-Map・V-Set の「A は鍵の型である」）。 -/
 def TParam.keyC : TParam := { key := true }
-
-/-- Integer の下端（設計書 01-12「構文」）。 -/
-def min64 : Int := -9223372036854775808
-/-- Integer の上端。別幅の整数の表現は変えない。 -/
-def max64 : Int := 9223372036854775807
-
-/-- Integer の全値は構文の時点で範囲内である。 -/
-abbrev Integer64Value := { n : Int // min64 ≤ n ∧ n ≤ max64 }
-
-/-- 区間の計算に使う数学的な整数への射影。 -/
-def Integer64Value.toInt (n : Integer64Value) : Int := n.val
-
-/-- 射影した数学的な整数も Integer の両端の内側にある。 -/
-theorem Integer64Value.toInt_bounds (n : Integer64Value) :
-    min64 ≤ n.toInt ∧ n.toInt ≤ max64 := n.property
-
-/-- 正のリテラルの大きさ。 -/
-abbrev Integer64Literal := { n : Nat // n ≤ 9223372036854775807 }
-/-- 直接負号の大きさは、正のリテラルより一つ大きい値まで許す。 -/
-abbrev Integer64Magnitude := { n : Nat // n ≤ 9223372036854775808 }
-
-/-- 正のリテラルを全域に変換する。 -/
-def Integer64Literal.toValue (n : Integer64Literal) : Integer64Value :=
-  ⟨Int.ofNat n.val, by have h := n.property; simp only [min64, max64, Int.ofNat_eq_natCast]; omega⟩
-
-/-- 直接負号は最小値の大きさも受理する。 -/
-def Integer64Magnitude.negValue (n : Integer64Magnitude) : Integer64Value :=
-  ⟨-Int.ofNat n.val, by have h := n.property; simp only [min64, max64, Int.ofNat_eq_natCast]; omega⟩
 
 /-- 定数。`O` の型の値（`IOError` の値、リソースなど）は、型の名前と番号で表す。 -/
 inductive Const where
@@ -152,7 +124,7 @@ inductive Const where
   | byte (n : Nat)
   | decimal (n : Int) (scale : Nat)
   | opaque (o : OpaqueName) (id : Nat)
-  /-- 幅と符号は構成子で区別する。値域の検査は型付けの条件にしない（設計書 07-04「01-12 との対応」）。 -/
+  /-- 幅と符号は構成子で区別する。値域の検査は型付けの条件にしない（設計書 07-04「Correspondence with 01-12」）。 -/
   | integer8 (n : Int)
   | integer16 (n : Int)
   | integer32 (n : Int)
@@ -222,7 +194,7 @@ structure Alt where
   slots : List Nat
 
 /-- 節が処理する操作。利用者が宣言したエフェクトの操作と、組み込みのエフェクトの操作
-（外部に作用する組み込みの関数）がある（01-12「ハンドラ」）。 -/
+（外部に作用する組み込みの関数）がある（01-12「Handlers」）。 -/
 inductive OpRef where
   | user (o : OpName)
   | prim (b : PrimName)
@@ -235,7 +207,7 @@ mutual
     | var (i : Nat)
     | const (c : Const)
     | fnRef (f : FunName) (tys : List Ty) (effs : List Eff)
-    /-- 組み込みの関数 `b[T̄; Ē; R̄]`。`rs` は具体化した範囲の列（問 5）。 -/
+    /-- 組み込みの関数 `b[T̄; Ē; R̄]`。`rs` は具体化した範囲の列。 -/
     | prim (b : PrimName) (tys : List Ty) (effs : List Eff) (rs : List Scope.Domain.Range)
     | lam (names : List String) (params : List Ty) (body : Comp)
     | con (c : ConName) (tys : List Ty) (args : List Val)
@@ -256,13 +228,13 @@ mutual
     | dict (i : ImplName) (tys : List Ty) (args : List Val)
     /-- 上位の型クラスの辞書 `V↑S`。 -/
     | super (v : Val) (s : ClassName)
-    /-- 検査済みの対象の値（問 6 の A）。範囲付きの値型 `opaque o (fixed R)` の値に当たる（設計書 01-12「構文」）。
+    /-- 検査済みの対象の値。範囲付きの値型 `opaque o (fixed R)` の値に当たる（設計書 01-12「Syntax」）。
     型と値の変数を持たないので、代入・改名・shift で変わらない。表層の構文と脱糖はこの値を作らない。型付けは
     所属を前提に持つ葉の規則 V-Checked だけで行う（`HasTypeVQ.inv_checked`）。遷移の規則はこの値を特別に作らず、
     この値を作るのは組み込みの表の δ（検査の項目）である。 -/
     | checked (t : Scope.Domain.Target)
-    /-- 検査済みの要求の値（決定の判断 7）。`Http.RequestIn[H,P]` の値に当たり、検査した要求 `req` と、検査で得た実効の
-    endpoint の対象 `t` を保持する（設計書 01-12「構文」）。保持する要求は `Http.ClientRequest` のレコードの閉じた値
+    /-- 検査済みの要求の値。`Http.RequestIn[H,P]` の値に当たり、検査した要求 `req` と、検査で得た実効の
+    endpoint の対象 `t` を保持する（設計書 01-12「Syntax」）。保持する要求は `Http.ClientRequest` のレコードの閉じた値
     （同じストアの型付けのもとで、空の NoFail の文脈・型の文脈・値の文脈で型を持つ値）である。型の変数を含まないことは
     規則の前提ではなく、実例の表の検査の δ が `ModelHttp.groundVal` で保証する。閉じた値なので、代入・改名・shift は
     この値を変えない（中へ下りない）。型付けは規則 V-CheckedRequest だけで行う。 -/
@@ -334,7 +306,7 @@ def Clause.body : Clause → Comp
   | .fail _ m => m
 
 /-- トップレベルの関数の定義。`fn f[ᾱ : c̄; ρ̄](x̄:Ā) : B ! ε = M`。`tparams` は型パラメータと、その
-組み込みの制約である（01-12「型パラメータの組み込みの制約」）。 -/
+組み込みの制約である（01-12「Built-in constraints on type parameters」）。 -/
 structure Def where
   tparams : List TParam
   neffs : Nat
@@ -352,7 +324,7 @@ structure ConDecl where
   args : List Ty
 
 /-- 利用者が宣言したエフェクトの操作 `function op[ᾱ](x̄: Ā) -> B` の宣言。型は
-`∀ᾱ. (Ā) → B ! {L}` である（01-06「エフェクトの宣言とハンドラの型付け（初回リリース版）」）。 -/
+`∀ᾱ. (Ā) → B ! {L}` である（01-06「Typing effect declarations and handlers (first release)」）。 -/
 structure OpDecl where
   eff : EffName
   tparams : List TParam

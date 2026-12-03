@@ -1,0 +1,8 @@
+function needSmall[T](acc: List[T]{a | List.length(a) <= 2}) -> Unit
+  return ()
+end function
+function probe(seed: String) -> Unit
+  return needSmall(acc: [seed, seed])
+end function
+function main() -> Unit
+end function

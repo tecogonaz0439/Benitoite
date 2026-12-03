@@ -1,0 +1,6 @@
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+import Benitoite.Unofficial.IO.Console
+function idT[T](x: T) -> T
+  return x
+end function

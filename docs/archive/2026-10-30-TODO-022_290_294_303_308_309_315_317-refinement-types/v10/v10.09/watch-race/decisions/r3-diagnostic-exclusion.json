@@ -1,0 +1,341 @@
+{
+  "version": 1,
+  "approvalStatus": "approved",
+  "approvalAuthority": "designer",
+  "date": "2026-12-02",
+  "candidateCommit": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+  "candidateTree": "d60020d86ba5ed277fd3aa3ef9fcb061fd2255a2",
+  "run": "f-final-c2-20261202",
+  "planSha256": "38fdc4230be1b4d9b79761a16581e45ea526bca4d47879612b7cabe2d2196e4e",
+  "workerDecisionSha256": "381caa97fedd02c4c590339deb2ccadf4ae583010883c758118059e27c97c549",
+  "originalEligibilitySha256": "fea14ef4bb34dbe3cd23b4689612e9cc8d8b5fe5298a3258ba677ed2daea7a4a",
+  "question": "中央機の `0004` について、再試行を判定する運用台本を修正してよいですか。正式な関数では `0029` は再試行可、`0004` は不可でした。`0004` の失敗原因もメモリ監視競合ですが、別入力の6行が事前計画どおり `rustDiagnostic` で対象外となっており、台本がこの区分を一律に拒みます。推奨案は、事前に固定した診断除外と全欄が一致する行に限り許容し、変更前後の台本・初回失敗を記録し、独立レビュー後に同じ C2・入力・上限で該当部分だけ一度再試行するものです。",
+  "answer": "固定どおりの診断除外を認め、同じ候補で検査を続行（推奨）",
+  "retryPolicy": "rss-watch-race-once",
+  "initialParts": {
+    "surface-all-0004": "e5898401c46c7823cd6ef4ef5f6d381fb053633770d9c301fa12e4a4547a111f",
+    "surface-all-0029": "e232b911552c05ff4f6a2efab0f57d4928a79b14056cd3744fd2be736aeaac9b"
+  },
+  "exceptionPart": "surface-all-0004",
+  "reason": "rustDiagnostic",
+  "expectedRows": [
+    {
+      "key": {
+        "group": "golden",
+        "input": "testdata/external/argument-type",
+        "kind": "program",
+        "name": null
+      },
+      "observedReason": "rustDiagnostic",
+      "planExpected": {
+        "key": {
+          "group": "golden",
+          "input": "testdata/external/argument-type",
+          "kind": "program",
+          "name": null
+        },
+        "comparison": "excluded",
+        "rust": {
+          "status": "rejected",
+          "code": "E1008",
+          "location": {
+            "source": "testdata/external/argument-type/main.bnt",
+            "start": 110,
+            "end": 116,
+            "path": null,
+            "index": null
+          }
+        },
+        "lean": {
+          "status": "notRun",
+          "code": null,
+          "location": null
+        },
+        "batch": null,
+        "reason": "rustDiagnostic",
+        "evidence": [
+          {
+            "path": "crates/benitoite/testdata/external/argument-type.diag.json",
+            "bytes": 480,
+            "sha256": "49714043c4d2d14d7dc2323320a2cd60850b219024811c73046af86b570d8120"
+          },
+          {
+            "path": "crates/benitoite/testdata/external/argument-type.mode",
+            "bytes": 6,
+            "sha256": "b78232388282c6420137ababfeb08b77a605007fe7650cfce4e36bb6afa013fb"
+          }
+        ],
+        "approval": {
+          "date": "2026-11-25",
+          "reviewer": "取りまとめ（群 F）と独立のレビュー（RV-R50.20b-expect）",
+          "decision": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50.20c/approval.md"
+        }
+      }
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "testdata/external/diagnostics",
+        "kind": "program",
+        "name": null
+      },
+      "observedReason": "rustDiagnostic",
+      "planExpected": {
+        "key": {
+          "group": "golden",
+          "input": "testdata/external/diagnostics",
+          "kind": "program",
+          "name": null
+        },
+        "comparison": "excluded",
+        "rust": {
+          "status": "rejected",
+          "code": "E1002",
+          "location": {
+            "source": "testdata/external/diagnostics/main.bnt",
+            "start": 106,
+            "end": 122,
+            "path": null,
+            "index": null
+          }
+        },
+        "lean": {
+          "status": "notRun",
+          "code": null,
+          "location": null
+        },
+        "batch": null,
+        "reason": "rustDiagnostic",
+        "evidence": [
+          {
+            "path": "crates/benitoite/testdata/external/diagnostics.diag.json",
+            "bytes": 1329,
+            "sha256": "15cf54a2d71c79efafe52849d3b3a5068911f491b1940d7a77f12bad91161c4a"
+          },
+          {
+            "path": "crates/benitoite/testdata/external/diagnostics.mode",
+            "bytes": 6,
+            "sha256": "b78232388282c6420137ababfeb08b77a605007fe7650cfce4e36bb6afa013fb"
+          }
+        ],
+        "approval": {
+          "date": "2026-11-25",
+          "reviewer": "取りまとめ（群 F）と独立のレビュー（RV-R50.20b-expect）",
+          "decision": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50.20c/approval.md"
+        }
+      }
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "testdata/external/imports",
+        "kind": "program",
+        "name": null
+      },
+      "observedReason": "rustDiagnostic",
+      "planExpected": {
+        "key": {
+          "group": "golden",
+          "input": "testdata/external/imports",
+          "kind": "program",
+          "name": null
+        },
+        "comparison": "excluded",
+        "rust": {
+          "status": "rejected",
+          "code": "E1005",
+          "location": {
+            "source": "testdata/external/imports/main.bnt",
+            "start": 60,
+            "end": 73,
+            "path": null,
+            "index": null
+          }
+        },
+        "lean": {
+          "status": "notRun",
+          "code": null,
+          "location": null
+        },
+        "batch": null,
+        "reason": "rustDiagnostic",
+        "evidence": [
+          {
+            "path": "crates/benitoite/testdata/external/imports.diag.json",
+            "bytes": 493,
+            "sha256": "4e8c1353ab03bab6f2b230e928cf4b83bc72b648afe2dd5c235fec4add5127a4"
+          },
+          {
+            "path": "crates/benitoite/testdata/external/imports.mode",
+            "bytes": 6,
+            "sha256": "b78232388282c6420137ababfeb08b77a605007fe7650cfce4e36bb6afa013fb"
+          }
+        ],
+        "approval": {
+          "date": "2026-11-25",
+          "reviewer": "取りまとめ（群 F）と独立のレビュー（RV-R50.20b-expect）",
+          "decision": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50.20c/approval.md"
+        }
+      }
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "testdata/external/interface-diagnostics",
+        "kind": "program",
+        "name": null
+      },
+      "observedReason": "rustDiagnostic",
+      "planExpected": {
+        "key": {
+          "group": "golden",
+          "input": "testdata/external/interface-diagnostics",
+          "kind": "program",
+          "name": null
+        },
+        "comparison": "excluded",
+        "rust": {
+          "status": "rejected",
+          "code": "E1006",
+          "location": {
+            "source": "testdata/external/interface-diagnostics/main.bnt",
+            "start": 74,
+            "end": 98,
+            "path": null,
+            "index": null
+          }
+        },
+        "lean": {
+          "status": "notRun",
+          "code": null,
+          "location": null
+        },
+        "batch": null,
+        "reason": "rustDiagnostic",
+        "evidence": [
+          {
+            "path": "crates/benitoite/testdata/external/interface-diagnostics.diag.json",
+            "bytes": 2851,
+            "sha256": "29cb39663ee582a94dfbe9947ae87d69ebe208731354a842315c7925722c2ebe"
+          },
+          {
+            "path": "crates/benitoite/testdata/external/interface-diagnostics.mode",
+            "bytes": 6,
+            "sha256": "b78232388282c6420137ababfeb08b77a605007fe7650cfce4e36bb6afa013fb"
+          }
+        ],
+        "approval": {
+          "date": "2026-11-25",
+          "reviewer": "取りまとめ（群 F）と独立のレビュー（RV-R50.20b-expect）",
+          "decision": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50.20c/approval.md"
+        }
+      }
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "testdata/external/missing",
+        "kind": "program",
+        "name": null
+      },
+      "observedReason": "rustDiagnostic",
+      "planExpected": {
+        "key": {
+          "group": "golden",
+          "input": "testdata/external/missing",
+          "kind": "program",
+          "name": null
+        },
+        "comparison": "excluded",
+        "rust": {
+          "status": "rejected",
+          "code": "E1001",
+          "location": {
+            "source": "testdata/external/missing/main.bnt",
+            "start": 60,
+            "end": 73,
+            "path": null,
+            "index": null
+          }
+        },
+        "lean": {
+          "status": "notRun",
+          "code": null,
+          "location": null
+        },
+        "batch": null,
+        "reason": "rustDiagnostic",
+        "evidence": [
+          {
+            "path": "crates/benitoite/testdata/external/missing.diag.json",
+            "bytes": 305,
+            "sha256": "766579c6cff3ff3b99f31452b4aa80c1bb61d3130745169d5930e4e78b86daa8"
+          },
+          {
+            "path": "crates/benitoite/testdata/external/missing.mode",
+            "bytes": 6,
+            "sha256": "b78232388282c6420137ababfeb08b77a605007fe7650cfce4e36bb6afa013fb"
+          }
+        ],
+        "approval": {
+          "date": "2026-11-25",
+          "reviewer": "取りまとめ（群 F）と独立のレビュー（RV-R50.20b-expect）",
+          "decision": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50.20c/approval.md"
+        }
+      }
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "testdata/external/record-mismatch",
+        "kind": "program",
+        "name": null
+      },
+      "observedReason": "rustDiagnostic",
+      "planExpected": {
+        "key": {
+          "group": "golden",
+          "input": "testdata/external/record-mismatch",
+          "kind": "program",
+          "name": null
+        },
+        "comparison": "excluded",
+        "rust": {
+          "status": "rejected",
+          "code": "E1008",
+          "location": {
+            "source": "testdata/external/record-mismatch/main.bnt",
+            "start": 163,
+            "end": 168,
+            "path": null,
+            "index": null
+          }
+        },
+        "lean": {
+          "status": "notRun",
+          "code": null,
+          "location": null
+        },
+        "batch": null,
+        "reason": "rustDiagnostic",
+        "evidence": [
+          {
+            "path": "crates/benitoite/testdata/external/record-mismatch.diag.json",
+            "bytes": 2348,
+            "sha256": "47609e0cf634d72cc7fe49c850f6f1c24b0e4443c71c000a59cfc0650594fc40"
+          },
+          {
+            "path": "crates/benitoite/testdata/external/record-mismatch.mode",
+            "bytes": 6,
+            "sha256": "b78232388282c6420137ababfeb08b77a605007fe7650cfce4e36bb6afa013fb"
+          }
+        ],
+        "approval": {
+          "date": "2026-11-25",
+          "reviewer": "取りまとめ（群 F）と独立のレビュー（RV-R50.20b-expect）",
+          "decision": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50.20c/approval.md"
+        }
+      }
+    }
+  ]
+}

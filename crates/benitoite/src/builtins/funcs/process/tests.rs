@@ -52,6 +52,9 @@ impl IoServices for Environment {
         );
         self.0.environment_variable(name)
     }
+    fn path_env(&self) -> &crate::types::scope::expr::PathEnv {
+        self.0.path_env()
+    }
     fn arguments(&self) -> &[String] {
         self.0.arguments()
     }
@@ -91,6 +94,15 @@ impl IoServices for Environment {
 #[test]
 fn environment_variable_validates_names_and_preserves_values() {
     let mut io = Environment(FixedIo::new(RunInput {
+        path_env: crate::types::scope::expr::PathEnv::new(
+            crate::types::scope::Path::parse("/scripts").unwrap(),
+            crate::types::scope::Path::parse("/work").unwrap(),
+            Some(crate::types::scope::Path::parse("/home").unwrap()),
+            None,
+            None,
+            None,
+        )
+        .unwrap(),
         arguments: vec![],
         working_directory: "/work".into(),
         script_directory: "/scripts".into(),
@@ -147,6 +159,15 @@ fn environment_variable_validates_names_and_preserves_values() {
 #[test]
 fn directories_use_run_input_and_reject_invalid_utf8() {
     let mut io = FixedIo::new(RunInput {
+        path_env: crate::types::scope::expr::PathEnv::new(
+            crate::types::scope::Path::parse("/scripts").unwrap(),
+            crate::types::scope::Path::parse("/work").unwrap(),
+            Some(crate::types::scope::Path::parse("/home").unwrap()),
+            None,
+            None,
+            None,
+        )
+        .unwrap(),
         arguments: vec![],
         working_directory: "/work/資料".into(),
         script_directory: "/scripts".into(),
@@ -175,6 +196,15 @@ fn directories_use_run_input_and_reject_invalid_utf8() {
         );
         let bad = std::path::PathBuf::from(OsString::from_vec(b"/bad\xff".to_vec()));
         let mut io = FixedIo::new(RunInput {
+            path_env: crate::types::scope::expr::PathEnv::new(
+                crate::types::scope::Path::parse("/scripts").unwrap(),
+                crate::types::scope::Path::parse("/work").unwrap(),
+                Some(crate::types::scope::Path::parse("/home").unwrap()),
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
             arguments: vec![],
             working_directory: bad.clone(),
             script_directory: bad,
@@ -197,4 +227,110 @@ fn directories_use_run_input_and_reject_invalid_utf8() {
         };
         assert_eq!(error_kind(ctx, value), tags::IO_ERROR_KIND_INVALID_UTF8);
     });
+}
+
+// 関門: 発行の境界で固定した σ の全欄を保ち、OS の現在値から読み直さないことを守る。
+#[test]
+fn path_bases_returns_the_fixed_env() {
+    use crate::builtins::funcs::scope::bases::{alloc_path_bases, read_path_bases};
+    use crate::types::scope::expr::PathEnv;
+    use crate::types::scope::{Path as ScopePath, PathPattern};
+    // Val.pathBases / Comp.issuePathBases: 未束縛、明示の空一覧、全欄ありを区別する。
+    for (home, work, tmp, secrets) in [
+        // Val.pathBases / Comp.issuePathBases: 任意の基準を未束縛のまま保つ。
+        (None, None, None, None),
+        // Val.pathBases / Comp.issuePathBases: 束縛した空の secrets を None と区別する。
+        (Some("/home/利用者"), None, None, Some(vec![])),
+        // Val.pathBases / Comp.issuePathBases: 全ての基準とパターンを同じ σ から読む。
+        (
+            Some("/home"),
+            Some("/work"),
+            Some("/tmp"),
+            Some(vec!["/**", "/secret/**", "/exact"]),
+        ),
+    ] {
+        let env = PathEnv::new(
+            ScopePath::parse("/entry").unwrap(),
+            ScopePath::parse("/").unwrap(),
+            home.map(|s| ScopePath::parse(s).unwrap()),
+            work.map(|s| ScopePath::parse(s).unwrap()),
+            tmp.map(|s| ScopePath::parse(s).unwrap()),
+            secrets.map(|ss| {
+                ss.into_iter()
+                    .map(|s| PathPattern::parse(s).unwrap())
+                    .collect()
+            }),
+        )
+        .unwrap();
+        let mut io = FixedIo::new(RunInput {
+            path_env: env.clone(),
+            arguments: vec![],
+            working_directory: "/different/cwd".into(),
+            script_directory: "/different/root".into(),
+        });
+        Heap::new(HeapConfig::default()).epoch(|ctx| {
+            for _ in 0..2 {
+                let IoReply::Done(value) = path_bases(
+                    CallCtx::new(ctx, Some(&mut io), None, None)
+                        .io_ctx()
+                        .unwrap(),
+                )
+                .unwrap() else {
+                    unreachable!()
+                };
+                assert_eq!(read_path_bases(ctx, value).unwrap(), env);
+            }
+            assert_eq!(
+                read_path_bases(ctx, alloc_path_bases(ctx, &env).unwrap()).unwrap(),
+                env
+            );
+            // Val.pathBases の外形と PathEnv.Valid を満たさない値は内部の誤り。
+            let root = ctx.alloc_str("/entry", "test").unwrap();
+            let none = Value::Tag(crate::runtime::heap::CtorTag(tags::OPTION_NONE));
+            let malformed_option = ctx
+                .alloc_fields(FieldsKind::Ctor, tags::OPTION_SOME, &[root, root])
+                .unwrap();
+            let some_bad_list = super::super::option(ctx, Some(Value::Int(1))).unwrap();
+            let bad_path = ctx.alloc_str("relative", "test").unwrap();
+            let bad_pattern = ctx.alloc_str("/a/../b", "test").unwrap();
+            let list = crate::runtime::list::from_values(ctx, &[bad_pattern], "test").unwrap();
+            let bad_secrets = super::super::option(ctx, Some(list)).unwrap();
+            for value in [
+                Value::Int(1),
+                ctx.alloc_fields(FieldsKind::Ctor, tags::RECORD, &[root])
+                    .unwrap(),
+                ctx.alloc_fields(FieldsKind::Ctor, 99, &[root, root, none, none, none, none])
+                    .unwrap(),
+                ctx.alloc_fields(
+                    FieldsKind::Ctor,
+                    tags::RECORD,
+                    &[bad_path, root, none, none, none, none],
+                )
+                .unwrap(),
+                ctx.alloc_fields(
+                    FieldsKind::Ctor,
+                    tags::RECORD,
+                    &[root, root, malformed_option, none, none, none],
+                )
+                .unwrap(),
+                ctx.alloc_fields(
+                    FieldsKind::Ctor,
+                    tags::RECORD,
+                    &[root, root, none, none, none, some_bad_list],
+                )
+                .unwrap(),
+                ctx.alloc_fields(
+                    FieldsKind::Ctor,
+                    tags::RECORD,
+                    &[root, root, none, none, none, bad_secrets],
+                )
+                .unwrap(),
+            ] {
+                assert!(matches!(
+                    read_path_bases(ctx, value),
+                    Err(Stop::Internal(_))
+                ));
+            }
+        });
+    }
 }

@@ -1,0 +1,563 @@
+{
+  "stageBase": "f6708d194482150cb9ce4ead6659d793a9f5e106",
+  "logs": [
+    {
+      "argv": [
+        "python3",
+        "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/audit-acceptance.py",
+        "--output",
+        "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/A3-acceptance.json",
+        "--baseline",
+        "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/baseline-acceptance.json",
+        "--raw-dir",
+        "<checkpoints>/A3-acceptance"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 14.624,
+      "ru_maxrss": 62816256,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A3-acceptance-run.log",
+      "bytes": 1610,
+      "sha256": "8309d0266f825cb151bbece0834c0c2349feaf7553418c77f198c648d4d8f193",
+      "error_lines": 0,
+      "location": "checkpoints"
+    },
+    {
+      "argv": [
+        "lake",
+        "build"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 3.525,
+      "ru_maxrss": 717111296,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A3-build-01.log",
+      "bytes": 226121,
+      "sha256": "409933564127fe19369e7c47114020c06217e4e10f2970633ba27750e415a21c",
+      "error_lines": 2,
+      "location": "checkpoints"
+    },
+    {
+      "argv": [
+        "lake",
+        "build"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 2.523,
+      "ru_maxrss": 748453888,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A3-build-02.log",
+      "bytes": 229577,
+      "sha256": "9492f0426ab92ae2825bdefcc0418caaaf07cbee87f03e2085cc1a7f3539de03",
+      "error_lines": 27,
+      "location": "checkpoints"
+    },
+    {
+      "argv": [
+        "lake",
+        "build"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 10.088,
+      "ru_maxrss": 2395553792,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A3-build-03.log",
+      "bytes": 225075,
+      "sha256": "94da153b52ee3c62d80e2500583a9682a4340e4498ee5aa1a9acbefc70ea2bb2",
+      "error_lines": 0,
+      "location": "checkpoints"
+    },
+    {
+      "argv": [
+        "lake",
+        "build"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 2.517,
+      "ru_maxrss": 2393817088,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A3-build-04.log",
+      "bytes": 225150,
+      "sha256": "8291ba30a2041b17c43955dbae2eb982ef938f2074409c9bf7ab66c211a9bfd1",
+      "error_lines": 0,
+      "location": "checkpoints"
+    },
+    {
+      "argv": [
+        "lake",
+        "build"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 56.435,
+      "ru_maxrss": 1267433472,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A3-build-05.log",
+      "bytes": 40128,
+      "sha256": "3f3fd87e781413033dc7be1c3e685f119d0e9f4b09065b6a9dcec0280734db4e",
+      "error_lines": 2,
+      "location": "checkpoints"
+    },
+    {
+      "argv": [
+        "lake",
+        "build"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 1638.374,
+      "ru_maxrss": 5285380096,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A3-build-06.log",
+      "bytes": 286253,
+      "sha256": "bada5465aa6af420fc999f4dc4cb8e98eb7eb2cab2c5ce5579d1ffd9a21c8d62",
+      "error_lines": 0,
+      "location": "checkpoints"
+    },
+    {
+      "argv": [
+        "lake",
+        "build"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 35.267,
+      "ru_maxrss": 2460811264,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A3-build-07.log",
+      "bytes": 241409,
+      "sha256": "2130727a6ea68898a2cd5a8f84100debca5c34a294fee925f69bc6874f6613ba",
+      "error_lines": 23,
+      "location": "checkpoints"
+    },
+    {
+      "argv": [
+        "lake",
+        "build"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 17.122,
+      "ru_maxrss": 2474622976,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A3-build-08.log",
+      "bytes": 232370,
+      "sha256": "70e62be20e9982bcd7d5eee4b19527b9339bcd6ac68c11c42e1f7ca6e78ccf0b",
+      "error_lines": 7,
+      "location": "checkpoints"
+    },
+    {
+      "argv": [
+        "lake",
+        "build"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 403.435,
+      "ru_maxrss": 5804589056,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A3-build-09.log",
+      "bytes": 241257,
+      "sha256": "79820092c40a9086b3b85db94086fe0bb89adbf4bb202a3115b4b15cc64acc6e",
+      "error_lines": 0,
+      "location": "checkpoints"
+    },
+    {
+      "argv": [
+        "lake",
+        "build"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 26.722,
+      "ru_maxrss": 2544091136,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A3-build-10.log",
+      "bytes": 236565,
+      "sha256": "71a5dfa12a6df11bc8d9ce1d9edf9dc1b4b1f081831f3321a7a2b075c73d42c5",
+      "error_lines": 19,
+      "location": "checkpoints"
+    },
+    {
+      "argv": [
+        "lake",
+        "build"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 36.814,
+      "ru_maxrss": 3138142208,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A3-build-11.log",
+      "bytes": 227654,
+      "sha256": "560cd0c13d5b5d6553c59856ca2880695832fade8f9a36bb8a94aa9a1579815a",
+      "error_lines": 0,
+      "location": "checkpoints"
+    },
+    {
+      "argv": [
+        "lake",
+        "build"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 467.888,
+      "ru_maxrss": 5840224256,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A3-build-12.log",
+      "bytes": 242121,
+      "sha256": "941e4c5514955ed6559797bb8b453590841f746b84b99e6c028c4fec014c8e68",
+      "error_lines": 2,
+      "location": "checkpoints"
+    },
+    {
+      "argv": [
+        "lake",
+        "build"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 366.629,
+      "ru_maxrss": 5809225728,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A3-build-13.log",
+      "bytes": 241168,
+      "sha256": "cea774d40e81eef6862d23258d87a2d684cb833c1d85aeec819d7ed6207b6be8",
+      "error_lines": 4,
+      "location": "checkpoints"
+    },
+    {
+      "argv": [
+        "lake",
+        "build"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 361.171,
+      "ru_maxrss": 5800296448,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A3-build-14.log",
+      "bytes": 238504,
+      "sha256": "55419c263070ad6aa05320fa7904fb3df239b153223785a8312ea383e5b0cdfc",
+      "error_lines": 0,
+      "location": "checkpoints"
+    },
+    {
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "Benitoite/Release/Refinement/Surface/OuterValueExamples.lean"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 23.66,
+      "ru_maxrss": 2262499328,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A3-examples-01.log",
+      "bytes": 803,
+      "sha256": "a3802df52fee429b8554c03d014e058b92316246b42cd7c70ccf411af3212233",
+      "error_lines": 5,
+      "location": "checkpoints"
+    },
+    {
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "Benitoite/Release/Refinement/Surface/OuterValueExamples.lean"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 30.741,
+      "ru_maxrss": 2352480256,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A3-examples-02.log",
+      "bytes": 382,
+      "sha256": "e0133f1304f59881c395cd0e6e717bc380277a1acc76c89625e4f099ba571b44",
+      "error_lines": 1,
+      "location": "checkpoints"
+    },
+    {
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "Benitoite/Release/Refinement/Surface/OuterValueExamples.lean"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 18.135,
+      "ru_maxrss": 2354511872,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A3-examples-03.log",
+      "bytes": 269,
+      "sha256": "82de5a3d47af9b2c1b02d08e8fcacb27d3dbf9bd95fd3f7f1657e7d51064ff8d",
+      "error_lines": 0,
+      "location": "checkpoints"
+    },
+    {
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "Benitoite/Release/Refinement/Surface/OuterValueExamples.lean"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 24.708,
+      "ru_maxrss": 2480422912,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A3-examples-04.log",
+      "bytes": 1445,
+      "sha256": "af3b4fbb66aadbaec3091f43ffd87d056088e69c8ccd00acc8653a336566460c",
+      "error_lines": 6,
+      "location": "checkpoints"
+    },
+    {
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "Benitoite/Release/Refinement/Surface/CheckOuterValuesSound.lean"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 2.027,
+      "ru_maxrss": 864665600,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A3-sound-01.log",
+      "bytes": 2405,
+      "sha256": "75c645d4a5cb8a1e27d8c1ff46b68cdb96dc3b449b55e408ab47ddbf0392ac4d",
+      "error_lines": 3,
+      "location": "checkpoints"
+    },
+    {
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "Benitoite/Release/Refinement/Surface/CheckOuterValuesSound.lean"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 0.508,
+      "ru_maxrss": 864583680,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A3-sound-02.log",
+      "bytes": 270,
+      "sha256": "a0738fdece72bfc37fcb39b0bebca81e068c958e3f1419fd92ecdc3ca923052c",
+      "error_lines": 0,
+      "location": "checkpoints"
+    },
+    {
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "Benitoite/Release/Refinement/Surface/CheckOuterValuesSound.lean"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 1.008,
+      "ru_maxrss": 864468992,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A3-sound-03.log",
+      "bytes": 270,
+      "sha256": "85f35618c8b9d6d20a807d95c571ffe0c2a22f6e1bee20c7d9f739ac157f87c9",
+      "error_lines": 0,
+      "location": "checkpoints"
+    },
+    {
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "Benitoite/Release/Refinement/ValueSlotStable.lean"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 1.008,
+      "ru_maxrss": 748797952,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A3-stable-01.log",
+      "bytes": 2673,
+      "sha256": "bd486ca99100026437da5e7b5e2eddfd2f02de7ff2029da7cf199be8210033ac",
+      "error_lines": 0,
+      "location": "checkpoints"
+    },
+    {
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "Benitoite/Release/Refinement/ValueSlotSyntax.lean"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 3.521,
+      "ru_maxrss": 714244096,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A3-syntax-01.log",
+      "bytes": 1117,
+      "sha256": "918b86b424c46c6110e8ef29b67b2b3ee8dd8fe3ff1ed08e45e7693f13b86994",
+      "error_lines": 4,
+      "location": "checkpoints"
+    },
+    {
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "Benitoite/Release/Refinement/Surface/OuterValueExamples.lean"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 30.714,
+      "ru_maxrss": 2689384448,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A3-widen-repro.log",
+      "bytes": 370,
+      "sha256": "652e64adfe56980273e9803492617c8d57f9650c3c5adbcad3363316c7a2fadc",
+      "error_lines": 1,
+      "location": "checkpoints"
+    },
+    {
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "../docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/A3-axioms.lean"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 1.012,
+      "ru_maxrss": 2447097856,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A3-axioms.log",
+      "bytes": 123496,
+      "sha256": "7d2f862ef63f56fec0e5804540c3de50d497c431abe51866b6edbfad8c3fca6e",
+      "error_lines": 0,
+      "location": "r10b/lean"
+    },
+    {
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "-M",
+        "12288",
+        "../docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/A3-replay.lean"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 3.023,
+      "ru_maxrss": 1959149568,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A3-replay.log",
+      "bytes": 1566,
+      "sha256": "8d40e11b4ba11a3e1f86dd0a7298890f707c7d0397ac01ca4f9c56fcee7d38ab",
+      "error_lines": 0,
+      "location": "r10b/lean"
+    },
+    {
+      "argv": [
+        "scripts/check.sh",
+        "--level",
+        "work",
+        "--base",
+        "f6708d194482150cb9ce4ead6659d793a9f5e106",
+        "--dry-run"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 0.507,
+      "ru_maxrss": 18087936,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A3-work-dry-run.log",
+      "bytes": 1029,
+      "sha256": "da8e33a8680f2673542c58195c9419bed37bc94977366ba8ad7542b604e97b60",
+      "error_lines": 0,
+      "location": "r10b/lean"
+    },
+    {
+      "argv": [
+        "scripts/check.sh",
+        "--level",
+        "work",
+        "--base",
+        "f6708d194482150cb9ce4ead6659d793a9f5e106",
+        "--only",
+        "formal_build,spec_tally"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 1.513,
+      "ru_maxrss": 98582528,
+      "ru_maxrss_unit": "bytes",
+      "source": "os.wait4(command_pid)",
+      "file": "A3-work.log",
+      "bytes": 6051,
+      "sha256": "edd8d2a20b9de4321e6c60dfc1188412396b7c25402f5d65759984a1d60925fb",
+      "error_lines": 0,
+      "location": "r10b/lean"
+    }
+  ],
+  "measuredWallTotalSeconds": 3585.219,
+  "timeoutCount": 0
+}

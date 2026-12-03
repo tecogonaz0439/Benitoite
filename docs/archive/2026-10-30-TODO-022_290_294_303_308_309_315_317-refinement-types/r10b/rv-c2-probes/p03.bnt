@@ -1,0 +1,18 @@
+import Benitoite.Unofficial.IO.Console
+function show(a: Integer, b: Integer{v | a < v}) -> Unit uses Console.Write
+  Console.writeLine("${Integer.toString(a)} < ${Integer.toString(b)}")
+end function
+function mk(n: Integer) -> function(x: Integer{v | n < v}) -> Unit uses Console.Write
+  return lambda(x: Integer{v | n < v}) -> Unit uses Console.Write
+    show(a: n, b: x)
+  end lambda
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+function main() -> Unit uses Console.Write
+  bind h <- block
+    mk(n: 5)
+  end block
+  h(x: 1)
+end function

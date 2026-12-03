@@ -1,0 +1,6 @@
+function f(x: Integer, y: Integer, z: Integer{v | 9223372036854775783 * x + 9223372036854775643 * y + v <= 0 and 9223372036854775549 * y - 9223372036854775507 * x + v <= -1 and v - 9223372036854775433 * x - 9223372036854775421 * y <= -3}) -> Integer{v | v = 0}
+  return z
+end function
+function main() -> Unit
+  ()
+end function

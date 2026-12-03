@@ -1,0 +1,147 @@
+(b 局所束縛) 失敗した長さの問い合わせ: [{ path := [0, 1, 1, 0, 1, 0, 1, 0, 2, 1],
+    premises :=
+      [Pred.eq (Term.measure Measure.listLength (Term.var 0)) (Term.measure Measure.listLength (Term.var 2)),
+        Pred.eq
+          (Term.field
+            { owner := "Benitoite.Range.CheckedLength", constructor := "Benitoite.Range.CheckedLength", position := 2,
+              result := «Sort».integer }
+            (Term.var 1))
+          (Term.measure Measure.listLength
+            (Term.field
+              { owner := "Benitoite.Range.CheckedLength", constructor := "Benitoite.Range.CheckedLength", position := 3,
+                result := «Sort».list }
+              (Term.var 1))),
+        Pred.le
+          (Term.field
+            { owner := "Benitoite.Range.CheckedLength", constructor := "Benitoite.Range.CheckedLength", position := 0,
+              result := «Sort».integer }
+            (Term.var 1))
+          (Term.field
+            { owner := "Benitoite.Range.CheckedLength", constructor := "Benitoite.Range.CheckedLength", position := 2,
+              result := «Sort».integer }
+            (Term.var 1)),
+        Pred.le
+          (Term.field
+            { owner := "Benitoite.Range.CheckedLength", constructor := "Benitoite.Range.CheckedLength", position := 2,
+              result := «Sort».integer }
+            (Term.var 1))
+          (Term.field
+            { owner := "Benitoite.Range.CheckedLength", constructor := "Benitoite.Range.CheckedLength", position := 1,
+              result := «Sort».integer }
+            (Term.var 1)),
+        ((Pred.constructorIs (Term.var 1) "Benitoite.Range.CheckedLength").and
+              (Pred.constructorIs (Term.var 3) "Benitoite.Range.CheckedLength")).or
+          ((Pred.constructorIs (Term.var 1) "Benitoite.Range.CheckedLength").not.and
+            (Pred.constructorIs (Term.var 3) "Benitoite.Range.CheckedLength").not),
+        Pred.eq
+          (Term.field
+            { owner := "Benitoite.Range.CheckedLength", constructor := "Benitoite.Range.CheckedLength", position := 2,
+              result := «Sort».integer }
+            (Term.var 3))
+          (Term.measure Measure.listLength
+            (Term.field
+              { owner := "Benitoite.Range.CheckedLength", constructor := "Benitoite.Range.CheckedLength", position := 3,
+                result := «Sort».list }
+              (Term.var 3))),
+        Pred.le
+          (Term.field
+            { owner := "Benitoite.Range.CheckedLength", constructor := "Benitoite.Range.CheckedLength", position := 0,
+              result := «Sort».integer }
+            (Term.var 3))
+          (Term.field
+            { owner := "Benitoite.Range.CheckedLength", constructor := "Benitoite.Range.CheckedLength", position := 2,
+              result := «Sort».integer }
+            (Term.var 3)),
+        Pred.le
+          (Term.field
+            { owner := "Benitoite.Range.CheckedLength", constructor := "Benitoite.Range.CheckedLength", position := 2,
+              result := «Sort».integer }
+            (Term.var 3))
+          (Term.field
+            { owner := "Benitoite.Range.CheckedLength", constructor := "Benitoite.Range.CheckedLength", position := 1,
+              result := «Sort».integer }
+            (Term.var 3)),
+        (((Pred.constructorIs (Term.var 3) "Benitoite.Range.CheckedLength").and
+                  (Pred.constructorIs
+                    (Term.field
+                      { owner := "Benitoite.Result.Result", constructor := "Benitoite.Result.Result.Ok", position := 0,
+                        result := «Sort».data }
+                      (Term.var 4))
+                    "Benitoite.Range.CheckedLength")).or
+              ((Pred.constructorIs (Term.var 3) "Benitoite.Range.CheckedLength").not.and
+                (Pred.constructorIs
+                    (Term.field
+                      { owner := "Benitoite.Result.Result", constructor := "Benitoite.Result.Result.Ok", position := 0,
+                        result := «Sort».data }
+                      (Term.var 4))
+                    "Benitoite.Range.CheckedLength").not)).and
+          Pred.truth,
+        Pred.constructorIs (Term.var 4) "Benitoite.Result.Result.Ok"],
+    goal :=
+      Pred.eq (Term.measure Measure.listLength (Term.var 0))
+        (Term.field
+          { owner := "Benitoite.Range.CheckedLength", constructor := "Benitoite.Range.CheckedLength", position := 2,
+            result := «Sort».integer }
+          (Term.var 1)) }]
+(c 局所束縛) 失敗した長さの問い合わせ: [{ path := [0, 0, 1, 0, 1, 0, 1, 0, 2, 1],
+    premises :=
+      [Pred.eq (Term.measure Measure.listLength (Term.var 0)) (Term.measure Measure.listLength (Term.var 2)),
+        Pred.le (Term.integer 0)
+          (Term.field
+            { owner := "Benitoite.Range.CheckedIndex", constructor := "Benitoite.Range.CheckedIndex", position := 1,
+              result := «Sort».integer }
+            (Term.var 1)),
+        Pred.lt
+          (Term.field
+            { owner := "Benitoite.Range.CheckedIndex", constructor := "Benitoite.Range.CheckedIndex", position := 1,
+              result := «Sort».integer }
+            (Term.var 1))
+          (Term.measure Measure.listLength
+            (Term.field
+              { owner := "Benitoite.Range.CheckedIndex", constructor := "Benitoite.Range.CheckedIndex", position := 0,
+                result := «Sort».list }
+              (Term.var 1))),
+        ((Pred.constructorIs (Term.var 1) "Benitoite.Range.CheckedIndex").and
+              (Pred.constructorIs (Term.var 3) "Benitoite.Range.CheckedIndex")).or
+          ((Pred.constructorIs (Term.var 1) "Benitoite.Range.CheckedIndex").not.and
+            (Pred.constructorIs (Term.var 3) "Benitoite.Range.CheckedIndex").not),
+        Pred.le (Term.integer 0)
+          (Term.field
+            { owner := "Benitoite.Range.CheckedIndex", constructor := "Benitoite.Range.CheckedIndex", position := 1,
+              result := «Sort».integer }
+            (Term.var 3)),
+        Pred.lt
+          (Term.field
+            { owner := "Benitoite.Range.CheckedIndex", constructor := "Benitoite.Range.CheckedIndex", position := 1,
+              result := «Sort».integer }
+            (Term.var 3))
+          (Term.measure Measure.listLength
+            (Term.field
+              { owner := "Benitoite.Range.CheckedIndex", constructor := "Benitoite.Range.CheckedIndex", position := 0,
+                result := «Sort».list }
+              (Term.var 3))),
+        Pred.le (Term.integer (-9223372036854775808)) (Term.var 5),
+        Pred.le (Term.var 5) (Term.integer 9223372036854775807),
+        (((Pred.constructorIs (Term.var 3) "Benitoite.Range.CheckedIndex").and
+                  (Pred.constructorIs
+                    (Term.field
+                      { owner := "Benitoite.Result.Result", constructor := "Benitoite.Result.Result.Ok", position := 0,
+                        result := «Sort».data }
+                      (Term.var 4))
+                    "Benitoite.Range.CheckedIndex")).or
+              ((Pred.constructorIs (Term.var 3) "Benitoite.Range.CheckedIndex").not.and
+                (Pred.constructorIs
+                    (Term.field
+                      { owner := "Benitoite.Result.Result", constructor := "Benitoite.Result.Result.Ok", position := 0,
+                        result := «Sort».data }
+                      (Term.var 4))
+                    "Benitoite.Range.CheckedIndex").not)).and
+          Pred.truth,
+        Pred.constructorIs (Term.var 4) "Benitoite.Result.Result.Ok"],
+    goal :=
+      Pred.eq (Term.measure Measure.listLength (Term.var 0))
+        (Term.measure Measure.listLength
+          (Term.field
+            { owner := "Benitoite.Range.CheckedIndex", constructor := "Benitoite.Range.CheckedIndex", position := 0,
+              result := «Sort».list }
+            (Term.var 1))) }]

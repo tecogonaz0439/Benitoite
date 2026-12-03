@@ -1,4 +1,4 @@
-//! ソースと行の表、および行と列の変換（設計書 02-02「ソースとファイル ID」「行と列」）。
+//! ソースと行の表、および行と列の変換（設計書 02-02「Sources and file IDs」「Lines and columns」）。
 
 use super::{BytePos, FileId};
 
@@ -13,7 +13,7 @@ pub enum SourceKind {
     Prelude,
 }
 
-/// 1 から数える行と列。列はコードポイントの数（02-02「行と列」）。
+/// 1 から数える行と列。列はコードポイントの数（02-02「Lines and columns」）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct LineCol {
     pub line: u32,
@@ -162,7 +162,7 @@ impl SourceTable {
     }
 }
 
-// 位置が UTF-8 の文字途中でも列に加えず、不正 UTF-8 は先頭の 1 バイトごとに数える（設計書 02-02「行と列」）。
+// 位置が UTF-8 の文字途中でも列に加えず、不正 UTF-8 は先頭の 1 バイトごとに数える（設計書 02-02「Lines and columns」）。
 fn count_code_points(text: &[u8], start: usize, end: usize) -> u32 {
     let mut offset = start;
     let mut count = 0_u32;

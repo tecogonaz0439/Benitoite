@@ -9,11 +9,11 @@
 
 /// Returns the number of elements.
 @builtin("List.length")
-public function length[T](xs: List[T]) -> Integer
+public function length[T](xs: List[T]) -> Integer{r | r = List.length(xs)}
 
 /// Returns whether the list has no elements.
 @builtin("List.isEmpty")
-public function isEmpty[T](xs: List[T]) -> Boolean
+public function isEmpty[T](xs: List[T]) -> Boolean{r | (r = true and List.length(xs) = 0) or (not (r = true) and not (List.length(xs) = 0))}
 
 /// Returns the first element, or `Option.None` when the list is empty.
 @builtin("List.head")
@@ -27,21 +27,24 @@ public function tail[T](xs: List[T]) -> Option[List[T]]
 @builtin("List.get")
 public function get[T](xs: List[T], i: Integer) -> Option[T]
 
+@builtin("List.getFront")
+function getFront[T](xs: List[T], index: Integer) -> T
+
 /// Returns the list with `x` added at the front.
 @builtin("List.prepend")
-public function prepend[T](xs: List[T], x: T) -> List[T]
+public function prepend[T](xs: List[T], x: T) -> List[T]{r | List.length(r) = List.length(xs) + 1}
 
 /// Returns the list with `x` added at the end.
 @builtin("List.append")
-public function append[T](xs: List[T], x: T) -> List[T]
+public function append[T](xs: List[T], x: T) -> List[T]{r | List.length(r) = List.length(xs) + 1}
 
 /// Returns the elements of `xs` followed by the elements of `ys`.
 @builtin("List.concatenate")
-public function concatenate[T](xs: List[T], ys: List[T]) -> List[T]
+public function concatenate[T](xs: List[T], ys: List[T]) -> List[T]{r | List.length(r) = List.length(xs) + List.length(ys)}
 
 /// Returns the elements in reverse order.
 @builtin("List.reverse")
-public function reverse[T](xs: List[T]) -> List[T]
+public function reverse[T](xs: List[T]) -> List[T]{r | List.length(r) = List.length(xs)}
 
 /// Returns the first `n` elements.
 @builtin("List.take")
@@ -64,34 +67,37 @@ public function contains[T: equality](xs: List[T], x: T) -> Boolean
 public function sort[T: ordered](xs: List[T]) -> List[T]
 
 /// Returns the list of `f` applied to each element.
-public function map[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E) -> List[U] uses E
-  return mapFrom(xs: xs, f: f, i: 0, acc: [])
+public function map[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E) -> List[U]{r | List.length(r) = List.length(xs)} uses E
+  return mapFrom(xs: xs, f: f, n: length(xs: xs), i: 0, acc: [])
 end function
 
-function mapFrom[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E, i: Integer, acc: List[U]) -> List[U] uses E
-  return match get(xs: xs, i: i) with
-    case Option.None -> acc
-    case Option.Some(x) ->
-      bind y <- f(x)
-      mapFrom(xs: xs, f: f, i: i + 1, acc: append(xs: acc, x: y))
-  end match
+function mapFrom[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E, n: Integer{k | k = List.length(xs)}, i: Integer{k | k <= n}, acc: List[U]{a | List.length(a) = i}) -> List[U]{r | List.length(r) = List.length(xs)} uses E
+  return if i < n then
+    bind x <- getFront(xs: xs, index: i)
+    bind y <- f(x)
+    mapFrom(xs: xs, f: f, n: n, i: i + 1, acc: append(xs: acc, x: y))
+  else
+    acc
+  end if
 end function
 
 /// Returns the elements for which `p` returns `true`, in order.
-public function filter[T, effect E](xs: List[T], p: function(value: T) -> Boolean uses E) -> List[T] uses E
-  return filterFrom(xs: xs, p: p, i: 0, acc: [])
+public function filter[T, effect E](xs: List[T], p: function(value: T) -> Boolean uses E) -> List[T]{r | List.length(r) <= List.length(xs)} uses E
+  return filterFrom(xs: xs, p: p, n: length(xs: xs), i: 0, acc: [])
 end function
 
-function filterFrom[T, effect E](xs: List[T], p: function(value: T) -> Boolean uses E, i: Integer, acc: List[T]) -> List[T] uses E
-  return match get(xs: xs, i: i) with
-    case Option.None -> acc
-    case Option.Some(x) ->
-      if p(x) then
-        filterFrom(xs: xs, p: p, i: i + 1, acc: append(xs: acc, x: x))
-      else
-        filterFrom(xs: xs, p: p, i: i + 1, acc: acc)
-      end if
-  end match
+function filterFrom[T, effect E](xs: List[T], p: function(value: T) -> Boolean uses E, n: Integer{k | k = List.length(xs)}, i: Integer{k | k <= n}, acc: List[T]{a | List.length(a) <= i}) -> List[T]{r | List.length(r) <= List.length(xs)} uses E
+  return if i < n then
+    bind x <- getFront(xs: xs, index: i)
+    bind keep <- p(x)
+    if keep then
+      filterFrom(xs: xs, p: p, n: n, i: i + 1, acc: append(xs: acc, x: x))
+    else
+      filterFrom(xs: xs, p: p, n: n, i: i + 1, acc: acc)
+    end if
+  else
+    acc
+  end if
 end function
 
 /// Combines the elements from the first with `f`, starting from `initial`.
@@ -159,4 +165,9 @@ function findFrom[T, effect E](xs: List[T], p: function(value: T) -> Boolean use
         findFrom(xs: xs, p: p, i: i + 1)
       end if
   end match
+end function
+
+/// Returns the element at a statically checked zero-based index.
+public function at[T](xs: List[T], i: Integer{k | 0 <= k and k < List.length(xs)}) -> T
+  return getFront(xs: xs, index: i)
 end function

@@ -1,0 +1,27 @@
+# D4f-target-build.log
+error: Benitoite/Release/Refinement/RangeScopedIOResponses.lean:19:32: Tactic `assumption` failed
+error: Benitoite/Release/Refinement/RangeScopedIOResponses.lean:31:15: unsolved goals
+error: Benitoite/Release/Refinement/RangeScopedIOResponses.lean:36:13: unsolved goals
+error: Benitoite/Release/Refinement/ScopedIOExamples.lean:129:35: Application type mismatch: The argument
+error: Benitoite/Release/Refinement/ScopedIOExamples.lean:130:29: Application type mismatch: The argument
+error: build failed
+[lake-locked] wait=0s run=27s rc=1
+# D4f-target-build-2.log
+error: Benitoite/Release/Refinement/ModelHttpApplications.lean:84:104: unsolved goals
+error: Benitoite/Release/Refinement/ModelHttpApplications.lean:99:44: Insufficient number of fields for `⟨...⟩` constructor: Constructor `True.intro` does not have explicit fields, but 2 were provided
+error: Benitoite/Release/Refinement/StandardModelWellFormed.lean:331:105: unsolved goals
+error: build failed
+[lake-locked] wait=0s run=306s rc=1
+# D4f-target-build-3.log
+error: Benitoite/Release/Refinement/StandardModelIOInputs.lean:331:6: unsolved goals
+error: build failed
+[lake-locked] wait=0s run=124s rc=1
+# D4f-first-work.log
+error: Benitoite/Release/Refinement/SurfaceCheckedMainExamples.lean:147:12: `simp` made no progress
+error: Benitoite/Release/Refinement/Surface/PredicateSimulationHttpShape.lean:28:2: unsolved goals
+error: Benitoite/Release/Refinement/Surface/PredicateSimulationIOProviders.lean:176:11: Type mismatch
+error: build failed
+[lake-locked] wait=0s run=743s rc=1
+# D4f-final-fix-build.log
+Build completed successfully (1064 jobs).
+[lake-locked] wait=0s run=20s rc=0

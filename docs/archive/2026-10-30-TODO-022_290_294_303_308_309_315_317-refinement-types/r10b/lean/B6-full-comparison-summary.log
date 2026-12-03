@@ -1,0 +1,41 @@
+== formal: lake build
+lake build: 1s
+== formal: lake build desugarDiff
+lake build desugarDiff: 0s
+== formal: lake build builtinCheck
+lake build builtinCheck: 1s
+== formal: lake build coverageDiff
+lake build coverageDiff: 0s
+== formal: Rust coverage export
+== formal: coverageDiff
+coverageDiff: cases=10020 matched=10020 mismatched=0 fuelExhausted=0
+== formal: coverageDiff with views
+coverageDiff: cases=10028 matched=10028 mismatched=0 fuelExhausted=0
+coverage stages: 34s
+== formal: lake build coverageProgramDiff
+lake build coverageProgramDiff: 0s
+== formal: lake build surfaceCheck
+== formal: lake build surfaceCheckAll
+lake build surfaceCheckAll: 0s
+== formal: lake build intervalDiff
+lake build intervalDiff: 1s
+== formal: width exchange
+width exchange: 5s; reports: target/p3a-gate/width-exchange/
+== formal: named exchange
+named exchange: 8s
+== formal: extensible exchange
+extensible exchange: 9s
+== formal: try exchange
+try exchange: 6s
+== formal: batch2 independent exchange
+batch2 exchange: 3s
+== formal: batch3 independent exchange
+batch3 independent exchange: 4s
+== formal: batch4 independent exchange
+batch4 independent exchange: 11s
+== formal: range independent exchange
+range independent exchange: 4s
+== formal: Rust export
+test result: FAILED. 50 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 25.31s
+error: test failed, to rerun pass `--test desugar_export`
+EXIT 101; WALL_SECONDS 116.091; FAILED_ENTRY export_desugar_corpus

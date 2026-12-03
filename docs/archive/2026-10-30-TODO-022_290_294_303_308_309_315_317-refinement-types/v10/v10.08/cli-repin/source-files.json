@@ -1,0 +1,626 @@
+[
+  {
+    "file": "tools/repin/capture.py",
+    "original_sha256": "abb80e7e6cfb4dddd6a3c3afb581f8e0868114e9946c65fe59593fd57744bb35",
+    "original_bytes": 27825,
+    "published_sha256": "abb80e7e6cfb4dddd6a3c3afb581f8e0868114e9946c65fe59593fd57744bb35",
+    "published_bytes": 27825,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "tools/repin/capture-preflight-check.py",
+    "original_sha256": "2b4f5b628247388ee15f82b8174c45ddf1342f608c7b9d789367356f70d28b4c",
+    "original_bytes": 6586,
+    "published_sha256": "2b4f5b628247388ee15f82b8174c45ddf1342f608c7b9d789367356f70d28b4c",
+    "published_bytes": 6586,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "tools/repin/compare.py",
+    "original_sha256": "afb4f3ed0227e9d4869e74e830ed1df0794674920e5226af49cc346806c4166e",
+    "original_bytes": 7394,
+    "published_sha256": "afb4f3ed0227e9d4869e74e830ed1df0794674920e5226af49cc346806c4166e",
+    "published_bytes": 7394,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "tools/repin/validation.py",
+    "original_sha256": "0a2510851e2b8b8bf68ffad561006f1e9b58bb31d37bde001597aae1aacdce3f",
+    "original_bytes": 11570,
+    "published_sha256": "0a2510851e2b8b8bf68ffad561006f1e9b58bb31d37bde001597aae1aacdce3f",
+    "published_bytes": 11570,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "tools/repin/original_compare.py",
+    "original_sha256": "f53102f76a164d98d9086eafa5f05da5143eda5f6519586e1877c578bf995b3d",
+    "original_bytes": 29771,
+    "published_sha256": "f53102f76a164d98d9086eafa5f05da5143eda5f6519586e1877c578bf995b3d",
+    "published_bytes": 29771,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "tools/repin/original-sha256.tsv",
+    "original_sha256": "51e961df44d639d4147dc90827941076dbc09145a2fee2099079f8c9deb3550b",
+    "original_bytes": 84041,
+    "published_sha256": "51e961df44d639d4147dc90827941076dbc09145a2fee2099079f8c9deb3550b",
+    "published_bytes": 84041,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "tools/repin/sha256.tsv",
+    "original_sha256": "a259f0296a24c3a9f75ddf7e398a2ad019c7c4079d104375faa555f7feb98e82",
+    "original_bytes": 84041,
+    "published_sha256": "a259f0296a24c3a9f75ddf7e398a2ad019c7c4079d104375faa555f7feb98e82",
+    "published_bytes": 84041,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "tools/repin/origin.json",
+    "original_sha256": "6adc5d3ddcacb7f93c022e4d2ebc7dbc0c1170ca13f4d008271ef1f2b9b713ab",
+    "original_bytes": 11275,
+    "published_sha256": "6adc5d3ddcacb7f93c022e4d2ebc7dbc0c1170ca13f4d008271ef1f2b9b713ab",
+    "published_bytes": 11275,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "tools/repin/replacements.json",
+    "original_sha256": "25360748353884dca06def5aca223336fcbed0575f620b012069760e6f52d5db",
+    "original_bytes": 9574,
+    "published_sha256": "25360748353884dca06def5aca223336fcbed0575f620b012069760e6f52d5db",
+    "published_bytes": 9574,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "tools/repin/diagnostic-expectations.json",
+    "original_sha256": "4324466436ed0b6e882aedb9da8200d7d113d734bad48b0bf21bd412b51f5f96",
+    "original_bytes": 6978,
+    "published_sha256": "4324466436ed0b6e882aedb9da8200d7d113d734bad48b0bf21bd412b51f5f96",
+    "published_bytes": 6978,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "tools/repin/generation.json",
+    "original_sha256": "4913b16b407a8fafaa4947d2dc1ee9729b148c96a1a3c7b9607237c7eb2a4e86",
+    "original_bytes": 852,
+    "published_sha256": "4913b16b407a8fafaa4947d2dc1ee9729b148c96a1a3c7b9607237c7eb2a4e86",
+    "published_bytes": 852,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "tools/repin/selftest.py",
+    "original_sha256": "50d9c224405ac825f891aaf978b535429e6639a7feeaaf8e2ec2146abac76db4",
+    "original_bytes": 8403,
+    "published_sha256": "50d9c224405ac825f891aaf978b535429e6639a7feeaaf8e2ec2146abac76db4",
+    "published_bytes": 8403,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "tools/original-capture.py",
+    "original_sha256": "0989ce668ae521e1947d8023cdea245d52c509048a94d3f25a7147adbf8a7c14",
+    "original_bytes": 24888,
+    "published_sha256": "0989ce668ae521e1947d8023cdea245d52c509048a94d3f25a7147adbf8a7c14",
+    "published_bytes": 24888,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "tools/repin/prepare.py",
+    "original_sha256": "e21a7d25f850a5a8c506d2bde63d8b7942c94dde2fafa1fff61514e38eaece5e",
+    "original_bytes": 8517,
+    "published_sha256": "34abda026c1eeaa777ce32c26c5ffbb151e30f1dd8731cc16661f9737f635720",
+    "published_bytes": 8523,
+    "copy": "portable-path-adaptation",
+    "changes": [
+      {
+        "old": "from pathlib import Path",
+        "new": "from pathlib import Path\nimport os"
+      },
+      {
+        "old": "利用者固有の配置",
+        "new": "REPO = Path(os.environ['CLI_CANDIDATE_REPO'])"
+      }
+    ]
+  },
+  {
+    "file": "tools/evidence-drift/collect.py",
+    "original_sha256": "51f529a608d7a61ecad1ede39b56d3688bc34ce7238087d33c9e70174ec81ba9",
+    "original_bytes": 4694,
+    "published_sha256": "b83ae8cd054e9e0a791dd36d358874c859a3c735e158803986f6d0db08d41dec",
+    "published_bytes": 4700,
+    "copy": "portable-path-adaptation",
+    "changes": [
+      {
+        "old": "from pathlib import Path",
+        "new": "from pathlib import Path\nimport os"
+      },
+      {
+        "old": "利用者固有の配置",
+        "new": "REPO = Path(os.environ['CLI_CANDIDATE_REPO'])"
+      }
+    ]
+  },
+  {
+    "file": "tools/evidence-drift/annotate.py",
+    "original_sha256": "d227f442b43b6b10a802d2d018b80eb2851cab5becc9ed6b9397b893c8028df0",
+    "original_bytes": 18992,
+    "published_sha256": "d227f442b43b6b10a802d2d018b80eb2851cab5becc9ed6b9397b893c8028df0",
+    "published_bytes": 18992,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "tools/evidence-drift/verification.json",
+    "original_sha256": "e6623acde93dbc59ab8be8addfe5db3e90d18a425264386a90e349c522f30b12",
+    "original_bytes": 419,
+    "published_sha256": "e6623acde93dbc59ab8be8addfe5db3e90d18a425264386a90e349c522f30b12",
+    "published_bytes": 419,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "tools/evidence-drift/drift.json",
+    "original_sha256": "43dab4c53203edc3e8f92bf782a7ed1b843dda3e286d1394f09b0dcb7d993edb",
+    "original_bytes": 281001,
+    "published_sha256": "5f0fd064cac76970c6d103751d1b53f43fb8126038acccb3a4727238d8bd1777",
+    "published_bytes": 281015,
+    "copy": "private-paths-replaced",
+    "changes": [
+      "利用者固有の作業木、採取先、台本配置、端末の識別とPython配置を役割名に置換"
+    ]
+  },
+  {
+    "file": "tools/prestart-review/verify-evidence.py",
+    "original_sha256": "ac3c1dea28474053892260a456c1bde118ad1aeb7df1e84a8511edb57b6943b6",
+    "original_bytes": 9580,
+    "published_sha256": "ac3c1dea28474053892260a456c1bde118ad1aeb7df1e84a8511edb57b6943b6",
+    "published_bytes": 9580,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "tools/compare-repair/original_compare.py",
+    "original_sha256": "cbb0a9fdb2fe1f59ae99f8a61a537dd4a04fb7ad12ba2f1ee93804944c1f8751",
+    "original_bytes": 30643,
+    "published_sha256": "cbb0a9fdb2fe1f59ae99f8a61a537dd4a04fb7ad12ba2f1ee93804944c1f8751",
+    "published_bytes": 30643,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "tools/compare-repair/original_compare.patch",
+    "original_sha256": "4159400ccffdb3d6ad8af0fc69e35c8e211794cac6573f7108b8c5125f0ec6d2",
+    "original_bytes": 4095,
+    "published_sha256": "4159400ccffdb3d6ad8af0fc69e35c8e211794cac6573f7108b8c5125f0ec6d2",
+    "published_bytes": 4095,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "tools/compare-repair/selftest.py",
+    "original_sha256": "944920c29f203746f720be20f81e750e8f1b975dc64c4e47593bc6965fa8a9a4",
+    "original_bytes": 5822,
+    "published_sha256": "1ee5d594586d9bf66bd03d15597051a32e69d3719212b3cbe1fb368deaa078f0",
+    "published_bytes": 5833,
+    "copy": "portable-path-adaptation",
+    "changes": [
+      {
+        "old": "from pathlib import Path",
+        "new": "from pathlib import Path\nimport os"
+      },
+      {
+        "old": "SOURCE = HERE.parent.parent / 'cli-observed'",
+        "new": "SOURCE = Path(os.environ['CLI_OBSERVATIONS'])"
+      }
+    ]
+  },
+  {
+    "file": "tools/compare-repair/scan.py",
+    "original_sha256": "545f047de5f0438f556b8d2d18f30939a528e5300591d146c5efc0b8268b3073",
+    "original_bytes": 3457,
+    "published_sha256": "46bcead8fcd152eabf84a27ba1400ed6731857fd2d38a3fe58bb40ee2b60f960",
+    "published_bytes": 3468,
+    "copy": "portable-path-adaptation",
+    "changes": [
+      {
+        "old": "from pathlib import Path",
+        "new": "from pathlib import Path\nimport os"
+      },
+      {
+        "old": "SOURCE = HERE.parent.parent / 'cli-observed'",
+        "new": "SOURCE = Path(os.environ['CLI_OBSERVATIONS'])"
+      }
+    ]
+  },
+  {
+    "file": "tools/compare-repair/triage.py",
+    "original_sha256": "181a17706ceced83cca29b0fd10a5e70c34ad41e4d128b655c7917ac751ab85d",
+    "original_bytes": 6817,
+    "published_sha256": "f84f35972bb2c7286173490d6f31f709447d1f275813b2006681c68eac589c87",
+    "published_bytes": 6828,
+    "copy": "portable-path-adaptation",
+    "changes": [
+      {
+        "old": "from pathlib import Path",
+        "new": "from pathlib import Path\nimport os"
+      },
+      {
+        "old": "SOURCE = HERE.parent.parent / 'cli-observed'",
+        "new": "SOURCE = Path(os.environ['CLI_OBSERVATIONS'])"
+      }
+    ]
+  },
+  {
+    "file": "tools/capture-readback/audit.py",
+    "original_sha256": "749622ed3222342414b9d2336cc335911614f24ad8eb12ccdde466300816a249",
+    "original_bytes": 14706,
+    "published_sha256": "bbf3f8657797626dfdedf12369634e8f7392dbbc168d9d8b79c5b7ad1a026b95",
+    "published_bytes": 14710,
+    "copy": "portable-path-adaptation",
+    "changes": [
+      {
+        "old": "from pathlib import Path",
+        "new": "from pathlib import Path\nimport os"
+      },
+      {
+        "old": "BASE = HERE.parents[1] / 'cli-observed'",
+        "new": "BASE = Path(os.environ['CLI_OBSERVATIONS'])"
+      },
+      {
+        "old": "利用者固有の配置",
+        "new": "REPO = Path(os.environ['CLI_CANDIDATE_REPO'])"
+      }
+    ]
+  },
+  {
+    "file": "tools/capture-readback/review-compare.py",
+    "original_sha256": "ca81acbb64c4fe8d7f82ea7b1cf2be9d79b55c277fe0cde6b1d2a718f6deda0a",
+    "original_bytes": 5260,
+    "published_sha256": "df36990bb24e680e85bf665d5956d158b4680ec675157b36bd73924abe91d48e",
+    "published_bytes": 5276,
+    "copy": "portable-path-adaptation",
+    "changes": [
+      {
+        "old": "from pathlib import Path",
+        "new": "from pathlib import Path\nimport os"
+      },
+      {
+        "old": "SOURCE=HERE.parents[1]/'cli-observed'",
+        "new": "SOURCE=Path(os.environ['CLI_OBSERVATIONS'])"
+      }
+    ]
+  },
+  {
+    "file": "evidence/prestart/summary.json",
+    "original_sha256": "cb23ce8e54932a6382376ec5ed6e8de0f8b82bf50783aa009c017bc6c50205cf",
+    "original_bytes": 1108,
+    "published_sha256": "cb23ce8e54932a6382376ec5ed6e8de0f8b82bf50783aa009c017bc6c50205cf",
+    "published_bytes": 1108,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "evidence/prestart/ledger-verification.json",
+    "original_sha256": "eabc3a1e967c50249e8a1b35948e32a6b119f9cbb4395fc936bd3898654e2c59",
+    "original_bytes": 217550,
+    "published_sha256": "eabc3a1e967c50249e8a1b35948e32a6b119f9cbb4395fc936bd3898654e2c59",
+    "published_bytes": 217550,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "evidence/prestart/execution-input-verification.json",
+    "original_sha256": "c61fe66144255c7ea313d6d97010b45f987b766c468c51ddcda7cf115ff9f5b8",
+    "original_bytes": 93088,
+    "published_sha256": "c61fe66144255c7ea313d6d97010b45f987b766c468c51ddcda7cf115ff9f5b8",
+    "published_bytes": 93088,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "evidence/prestart/drift-objects.json",
+    "original_sha256": "04d0d506c86c636aa8788ac1cd83595f006d333bff06373ff15054a55e7fa94e",
+    "original_bytes": 7746,
+    "published_sha256": "04d0d506c86c636aa8788ac1cd83595f006d333bff06373ff15054a55e7fa94e",
+    "published_bytes": 7746,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "evidence/prestart/diagnostic-changes-proposed.json",
+    "original_sha256": "7624d904ed43ee6ae961215e53da8c440407f4ea94e1ea6d141f6236e18fa762",
+    "original_bytes": 7696,
+    "published_sha256": "7624d904ed43ee6ae961215e53da8c440407f4ea94e1ea6d141f6236e18fa762",
+    "published_bytes": 7696,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "evidence/prestart/review-provenance.json",
+    "original_sha256": "67e302bfb3c936043d6b4ffb16d38e10231d568a4e856a2fe6789ade0c88ebf4",
+    "original_bytes": 3831,
+    "published_sha256": "67e302bfb3c936043d6b4ffb16d38e10231d568a4e856a2fe6789ade0c88ebf4",
+    "published_bytes": 3831,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "evidence/prestart/rust-referenced-functions.json",
+    "original_sha256": "8f2a2ad7730243f6fa476f9538f69b5d7c8a317c32258bd0c3542cfe39c80562",
+    "original_bytes": 10394,
+    "published_sha256": "8f2a2ad7730243f6fa476f9538f69b5d7c8a317c32258bd0c3542cfe39c80562",
+    "published_bytes": 10394,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "evidence/prestart/doc-changed-sections.json",
+    "original_sha256": "07c08be04da5424877d3e6befc84da6842d69a1790f6d0dc6bfc44d3e989fa9a",
+    "original_bytes": 52575,
+    "published_sha256": "07c08be04da5424877d3e6befc84da6842d69a1790f6d0dc6bfc44d3e989fa9a",
+    "published_bytes": 52575,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "evidence/prestart/affected-reference-closure.json",
+    "original_sha256": "a1d62dfc919956b6f02a59a6b8fe3d82d7cc6832d6f2c03999a3a3c3263dc0f2",
+    "original_bytes": 247,
+    "published_sha256": "a1d62dfc919956b6f02a59a6b8fe3d82d7cc6832d6f2c03999a3a3c3263dc0f2",
+    "published_bytes": 247,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "evidence/readback/summary.json",
+    "original_sha256": "64e0ec08a9d27f958683ae865ac073488d02ecb1a6be2fcecdbc5074dc186d06",
+    "original_bytes": 37488,
+    "published_sha256": "64e0ec08a9d27f958683ae865ac073488d02ecb1a6be2fcecdbc5074dc186d06",
+    "published_bytes": 37488,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "evidence/readback/file-inventory.json",
+    "original_sha256": "0f6b59b0fda4a63b9e7aaaf5833e0312d37baedc3978782dcd55faed674cfe28",
+    "original_bytes": 781757,
+    "published_sha256": "0f6b59b0fda4a63b9e7aaaf5833e0312d37baedc3978782dcd55faed674cfe28",
+    "published_bytes": 781757,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "evidence/readback/rows.json",
+    "original_sha256": "b999d06fdebb9005d53dd74224612132b5cb6d0a9215453f2c0bc8a16139145c",
+    "original_bytes": 422128,
+    "published_sha256": "b999d06fdebb9005d53dd74224612132b5cb6d0a9215453f2c0bc8a16139145c",
+    "published_bytes": 422128,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "evidence/readback/side-effects.json",
+    "original_sha256": "cd5055348db34b79b1d790a27e402d0437af6afe5825baa5465162845465cb1e",
+    "original_bytes": 3520,
+    "published_sha256": "cd5055348db34b79b1d790a27e402d0437af6afe5825baa5465162845465cb1e",
+    "published_bytes": 3520,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "evidence/readback/refrozen-diagnostics.json",
+    "original_sha256": "8bc188a3ec269ccb1d865c1aa0763086320c4e928991449f34a29d980502ab66",
+    "original_bytes": 11322,
+    "published_sha256": "8bc188a3ec269ccb1d865c1aa0763086320c4e928991449f34a29d980502ab66",
+    "published_bytes": 11322,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "evidence/readback/machine-assertion-differences.json",
+    "original_sha256": "5a6098105022955c59ba772a632acf03e15a033482ad0265f218bceabdaf8652",
+    "original_bytes": 5266,
+    "published_sha256": "5a6098105022955c59ba772a632acf03e15a033482ad0265f218bceabdaf8652",
+    "published_bytes": 5266,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "evidence/readback/existing-checker-readback.json",
+    "original_sha256": "291e97623414581bd065e39b829938015cca69042c4c7caaf4729232f56dd1a8",
+    "original_bytes": 20491,
+    "published_sha256": "291e97623414581bd065e39b829938015cca69042c4c7caaf4729232f56dd1a8",
+    "published_bytes": 20491,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "evidence/readback/compare-review.json",
+    "original_sha256": "d012ab23fac2659ba9a270d31bbb400372a1643df508ff610db91acdcbec1e76",
+    "original_bytes": 15990,
+    "published_sha256": "f18bd6008c50666cc720814fac4153bf8604bf81967053ac6cff3c0c9903fa79",
+    "published_bytes": 15765,
+    "copy": "private-paths-replaced",
+    "changes": [
+      "利用者固有の作業木、採取先、台本配置、端末の識別とPython配置を役割名に置換"
+    ]
+  },
+  {
+    "file": "evidence/comparator-repair/selftest-result.json",
+    "original_sha256": "5061f4caa0972a8a9d21e786ccb72167d0e33f6c25dc8f4782e0e5c6da867efb",
+    "original_bytes": 11349,
+    "published_sha256": "5061f4caa0972a8a9d21e786ccb72167d0e33f6c25dc8f4782e0e5c6da867efb",
+    "published_bytes": 11349,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "evidence/comparator-repair/origin.json",
+    "original_sha256": "8682c13e6475cf388dd92c570018894e401942421a6a8666d11ee550e6671b6e",
+    "original_bytes": 981,
+    "published_sha256": "8682c13e6475cf388dd92c570018894e401942421a6a8666d11ee550e6671b6e",
+    "published_bytes": 981,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "evidence/preflight/summary.json",
+    "original_sha256": "24efc0f0f3c56f0315c8bc2f9bf806c46320b691765c523b1e8fba1262c3b979",
+    "original_bytes": 12665,
+    "published_sha256": "7e44ebb860b635b60c8b3a8d6064e1ef3803654e6b98a6ceecfbaddbca96dcae",
+    "published_bytes": 10939,
+    "copy": "private-paths-replaced",
+    "changes": [
+      "利用者固有の作業木、採取先、台本配置、端末の識別とPython配置を役割名に置換"
+    ]
+  },
+  {
+    "file": "decision.json",
+    "original_sha256": "c66690c324156df3e00938cd7a4a1d9628bc7ae05fa092d3871673225a69bb6f",
+    "original_bytes": 1042,
+    "published_sha256": "c66690c324156df3e00938cd7a4a1d9628bc7ae05fa092d3871673225a69bb6f",
+    "published_bytes": 1042,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "evidence/capture/freeze.log",
+    "original_sha256": "7438bf4b7203307c1c8c8c72d14190038c365c4e9717d4d4feb0f47bcb0d6015",
+    "original_bytes": 505,
+    "published_sha256": "7438bf4b7203307c1c8c8c72d14190038c365c4e9717d4d4feb0f47bcb0d6015",
+    "published_bytes": 505,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "evidence/capture/capture.log",
+    "original_sha256": "80694c369023329129c243a1f7ecdf399012cceb7d5c0f2650fdb45db74eaff8",
+    "original_bytes": 14682,
+    "published_sha256": "80694c369023329129c243a1f7ecdf399012cceb7d5c0f2650fdb45db74eaff8",
+    "published_bytes": 14682,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "evidence/capture/compare.log",
+    "original_sha256": "1d1e2ce9706f4a2068f37ab6abefa4ff67e66186f48309c1b1396caa600ce0ab",
+    "original_bytes": 1352,
+    "published_sha256": "cc75d8767d35d48d9d7f01f65de453cc331fcdf3d4cccf1771a81a36cb6c4b9c",
+    "published_bytes": 1058,
+    "copy": "private-paths-replaced",
+    "changes": [
+      "利用者固有の作業木、採取先、台本配置、端末の識別とPython配置を役割名に置換"
+    ]
+  },
+  {
+    "file": "evidence/capture/status",
+    "original_sha256": "fb40515f46341ad6f8a1fb87393465943107fe1403b9849b82345776263b90ce",
+    "original_bytes": 188,
+    "published_sha256": "fb40515f46341ad6f8a1fb87393465943107fe1403b9849b82345776263b90ce",
+    "published_bytes": 188,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "evidence/capture/manifest.json",
+    "original_sha256": "5cee2a0d3cfc6264de2fc0d17f82d4bb9e91a0c99ed41f4b431e7e477cd9da11",
+    "original_bytes": 2963,
+    "published_sha256": "c554b5ab0e50c14478b0fb025e7c4817a19d8cae0bcfb3e5bfdcf56b127134eb",
+    "published_bytes": 2785,
+    "copy": "private-paths-replaced",
+    "changes": [
+      "利用者固有の作業木、採取先、台本配置、端末の識別とPython配置を役割名に置換"
+    ]
+  },
+  {
+    "file": "evidence/capture/repin-verification.json",
+    "original_sha256": "33a06b69ca2c536659b9ed6f6250418755dac5899172ac91f0f66355cc4b5633",
+    "original_bytes": 134380,
+    "published_sha256": "33a06b69ca2c536659b9ed6f6250418755dac5899172ac91f0f66355cc4b5633",
+    "published_bytes": 134380,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "evidence/capture/original-input-verification.json",
+    "original_sha256": "eabc3a1e967c50249e8a1b35948e32a6b119f9cbb4395fc936bd3898654e2c59",
+    "original_bytes": 217550,
+    "published_sha256": "eabc3a1e967c50249e8a1b35948e32a6b119f9cbb4395fc936bd3898654e2c59",
+    "published_bytes": 217550,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "evidence/capture/input-verification.json",
+    "original_sha256": "cb366f47a276e85bfda909decf0c97d6ad7e8de526ff49739bc6b533ec38445b",
+    "original_bytes": 336563,
+    "published_sha256": "cb366f47a276e85bfda909decf0c97d6ad7e8de526ff49739bc6b533ec38445b",
+    "published_bytes": 336563,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "tools/reread-cli.sh",
+    "original_sha256": "71ac01e54a2be3e3adc858907b225f9aeaab845dc8b2b96248b346e1730b9df4",
+    "original_bytes": 1518,
+    "published_sha256": "ad19ceee2d9f74c565ba7f0dddc91f1ad5a1a962933b1bcd748327a8fac2adf7",
+    "published_bytes": 1517,
+    "copy": "portable-path-adaptation",
+    "changes": [
+      {
+        "old": "base=\"$HOME/src/benitoite-m014\"",
+        "new": "base=\"${CLI_OPERATION_ROOT:?}\""
+      }
+    ]
+  },
+  {
+    "file": "evidence/formal-reread/status",
+    "original_sha256": "ff0e76cae3ebb7182a95419a598f458294e111d02a3a3e5cd24911376d935a4c",
+    "original_bytes": 99,
+    "published_sha256": "ff0e76cae3ebb7182a95419a598f458294e111d02a3a3e5cd24911376d935a4c",
+    "published_bytes": 99,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "evidence/formal-reread/compare.log",
+    "original_sha256": "7b1c06717a05a439776b50879eee0734646731158a39f7a6313ef58035d9241c",
+    "original_bytes": 102,
+    "published_sha256": "7b1c06717a05a439776b50879eee0734646731158a39f7a6313ef58035d9241c",
+    "published_bytes": 102,
+    "copy": "exact",
+    "changes": []
+  },
+  {
+    "file": "evidence/formal-reread/before-and-after.sha256",
+    "original_sha256": "71de88c1cbf4017a204e4b4eba7c4729f3c545012ba5086c56705605ecd552ce",
+    "original_bytes": 553,
+    "published_sha256": "7857729a07d1dc4951a921d2a7ea4ddead577970ad7203b4903f25112ead8154",
+    "published_bytes": 457,
+    "copy": "private-paths-replaced",
+    "changes": [
+      "利用者固有の作業木、採取先、台本配置、端末の識別とPython配置を役割名に置換"
+    ]
+  },
+  {
+    "file": "evidence/formal-reread/report.validation.json",
+    "original_sha256": "33a06b69ca2c536659b9ed6f6250418755dac5899172ac91f0f66355cc4b5633",
+    "original_bytes": 134380,
+    "published_sha256": "33a06b69ca2c536659b9ed6f6250418755dac5899172ac91f0f66355cc4b5633",
+    "published_bytes": 134380,
+    "copy": "exact",
+    "changes": []
+  }
+]

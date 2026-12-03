@@ -1,4 +1,4 @@
-//! 下位 IR をレジスタ型の命令へ移す（設計書 02-07「コード生成」）。
+//! 下位 IR をレジスタ型の命令へ移す（設計書 02-07「Code generation」）。
 //! 表をすべて埋めてから生存の情報を求める。
 
 mod analysis;
@@ -28,14 +28,14 @@ use std::sync::Arc;
 /// コード生成の失敗。
 #[derive(Debug)]
 pub enum CodegenError {
-    /// 処理系の制限（原型ごとの L0101〜L0104 と、設計書 02-07「処理系の制限」の表の大きさの制限 L0105〜L0111）。原型ごとの同じ制限は当たった定義ごとに一つ、表の大きさの制限は表ごとに一つ
+    /// 処理系の制限（原型ごとの L0101〜L0104 と、設計書 02-07「Implementation limits」の表の大きさの制限 L0105〜L0111）。原型ごとの同じ制限は当たった定義ごとに一つ、表の大きさの制限は表ごとに一つ
     Limit(Vec<Diagnostic>),
     Internal(InternalError),
 }
 
 type CgResult<T> = Result<T, Box<CodegenError>>;
 
-/// 下位 IR からコンパイル済みプログラムを作る（設計書 02-07「コード生成」）。
+/// 下位 IR からコンパイル済みプログラムを作る（設計書 02-07「Code generation」）。
 pub fn codegen(
     program: &LowerProgram,
     sources: Arc<SourceTable>,
@@ -48,6 +48,11 @@ fn generate(
     sources: Arc<SourceTable>,
 ) -> CgResult<Result<CompiledProgram, CodegenError>> {
     let mut g = Gen::new(input, sources);
+    // テストの入口は後から top_fns で選ばれるので、各トップレベル定義の契約を保存する。
+    // 全ての定義の要求を一度の走査で求める（定義ごとに到達を辿り直さない）。
+    let entries = input.defs.iter().map(|def| def.binding).collect::<Vec<_>>();
+    let mut required = crate::ir::required::required_bases_for(input, &entries)
+        .map_err(|e| Box::new(CodegenError::Internal(e)))?;
     // 相互再帰と後の定義への参照のため、本体より先に番号を振る。
     for def in &input.defs {
         let index = g.reserve_proto()?;
@@ -55,6 +60,10 @@ fn generate(
             return Err(internal("duplicate top-level binding"));
         }
         g.out.top_fns.push((def.binding, index));
+        let bases = required
+            .remove(&def.binding)
+            .ok_or_else(|| internal("missing required bases of a top-level definition"))?;
+        g.out.entry_bases.insert(index, bases);
     }
     for imp in &input.impls {
         let mut methods = Vec::new();
@@ -117,6 +126,12 @@ fn generate(
     Ok(Ok(g.out))
 }
 
+type BuiltinProtoKey = (
+    BuiltinId,
+    Vec<TypeArg>,
+    Vec<Option<crate::types::scope::expr::RangeExpr>>,
+);
+
 struct Gen<'p> {
     input: &'p LowerProgram,
     out: CompiledProgram,
@@ -124,7 +139,7 @@ struct Gen<'p> {
     body_parents: HashMap<ProtoIdx, ProtoIdx>,
     def_protos: HashMap<BindingId, ProtoIdx>,
     method_protos: HashMap<NodeId, Vec<ProtoIdx>>,
-    builtin_protos: HashMap<(BuiltinId, Vec<TypeArg>, Vec<crate::types::scope::Range>), ProtoIdx>,
+    builtin_protos: HashMap<BuiltinProtoKey, ProtoIdx>,
     op_protos: HashMap<BindingId, ProtoIdx>,
     const_index: HashMap<tables::ConstKey, ConstIdx>,
     const_refs: HashMap<BindingId, ConstIdx>,
@@ -132,7 +147,7 @@ struct Gen<'p> {
     trait_index: HashMap<BindingId, TraitIdx>,
     impl_index: HashMap<NodeId, ImplIdx>,
     op_index: HashMap<BindingId, OpIdx>,
-    builtin_index: HashMap<(BuiltinId, Vec<crate::types::scope::Range>), BuiltinRefIdx>,
+    builtin_index: HashMap<tables::BuiltinKey, BuiltinRefIdx>,
     external_index: HashMap<u32, u32>,
     diags: Vec<Diagnostic>,
     limit_keys: HashSet<(DiagCode, String)>,
@@ -156,6 +171,8 @@ impl<'p> Gen<'p> {
         Self {
             input,
             out: CompiledProgram {
+                entry_bases: Default::default(),
+                ranges: Vec::new(),
                 protos: Vec::new(),
                 consts: Vec::new(),
                 top_fns: Vec::new(),
@@ -237,6 +254,12 @@ impl<'p> Gen<'p> {
             .ok_or_else(|| internal("invalid prototype index"))? = true;
         Ok(())
     }
+    fn range_count(&self, binding: BindingId) -> CgResult<u32> {
+        self.input
+            .range_signatures
+            .get(binding)
+            .map_or(Ok(0), |s| count(s.kinds.len()))
+    }
     fn definition(&mut self, def: &'p LowerDef, index: ProtoIdx) -> CgResult<()> {
         let mut fg = Box::new(self.fn_gen(def, true));
         fg.analysis = std::rc::Rc::new(BodyAnalysis::new(
@@ -244,12 +267,20 @@ impl<'p> Gen<'p> {
             def.dict_params
                 .iter()
                 .map(|p| Key::Var(p.var))
+                .chain((0..self.range_count(def.binding)?).map(Key::Range))
                 .chain(def.params.iter().map(|p| Key::Var(p.id)))
                 .collect(),
         )?);
         for p in &def.dict_params {
             let r = fg.alloc();
             fg.bind(Key::Var(p.var), Loc::Reg(r))?;
+        }
+        let range_count = self.range_count(def.binding)?;
+        fg.range_params =
+            u16::try_from(range_count).map_err(|_| internal("too many range parameters"))?;
+        for i in 0..range_count {
+            let r = fg.alloc();
+            fg.bind(Key::Range(i), Loc::Reg(r))?;
         }
         for p in &def.params {
             let r = fg.alloc();
@@ -267,7 +298,9 @@ impl<'p> Gen<'p> {
             DefOrigin::StdlibPublic => ProtoOrigin::StdlibPublic,
             DefOrigin::StdlibHelper => ProtoOrigin::StdlibHelper,
         };
-        let params = count(def.dict_params.len().saturating_add(def.params.len()))?;
+        let params = count(def.dict_params.len().saturating_add(def.params.len()))?
+            .checked_add(range_count)
+            .ok_or_else(|| internal("parameter count overflow"))?;
         let proto = self.finish(*fg, def.name.clone(), origin, None, params)?;
         self.set_proto(index, proto)
     }
@@ -310,6 +343,7 @@ impl<'p> Gen<'p> {
             handlers: fg.handlers,
             num_regs: r16(fg.max_regs),
             num_params: r16(params),
+            range_params: fg.range_params,
             captures: fg.captures,
             builder_slots: fg.builder_slots,
             builder_sites: fg.builder_sites,

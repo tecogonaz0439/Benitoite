@@ -1,0 +1,9 @@
+function needl(xs: List[Boolean{v | v = true}]) -> Unit
+  ()
+end function
+function bad(x: Integer{v | 0 < v}) -> Unit
+  needl([x < x])
+end function
+function main() -> Unit
+  ()
+end function

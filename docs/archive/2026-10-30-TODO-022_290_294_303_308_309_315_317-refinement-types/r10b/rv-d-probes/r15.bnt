@@ -1,0 +1,10 @@
+type Pos = Integer{v | 0 < v}
+record R
+  ns: List[Pos]
+end record
+function f() -> R
+  return R(ns: [1, 0])
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,15 @@
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function g(x: Integer) -> Boolean{v | 0 < x}
+  return g(x: x)
+end function
+function f(x: Integer) -> Unit
+  bind c <- g(x: x)
+  if c then
+    needPos(n: x)
+  end if
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,4 +1,4 @@
-//! 専用コアの保持と独立参照評価を実行の境界で比べる（設計書 02-08「参照インタプリタ」）。
+//! 専用コアの保持と独立参照評価を実行の境界で比べる（設計書 02-08「Reference interpreter」）。
 // テストの準備の添字と失敗の表現を許す（AGENTS.md「実装の規約」）。
 #![allow(
     clippy::unwrap_used,
@@ -99,7 +99,7 @@ fn handle(c: &Comp) -> Handle<Comp> {
 }
 
 // 関門: 専用コアを直接入力し、脱糖の切替前にも全三種類の命令・専用入力を実行する。
-// Host 単体検査では捕まらない（設計書 02-07「命令」）、親/保存枠の同じ根、捕捉の種類、再開と破棄、
+// Host 単体検査では捕まらない（設計書 02-07「Instructions」）、親/保存枠の同じ根、捕捉の種類、再開と破棄、
 // copy の後の追記による退行を、VM と独立ストアと固定した期待値で検出する。
 #[test]
 fn dedicated_builders_survive_handle_resume_drop_and_nested_bodies() {
@@ -221,6 +221,7 @@ fn dedicated_builders_survive_handle_resume_drop_and_nested_bodies() {
                                     tys: vec![],
                                     effects: vec![],
                                 },
+                                ranges: Vec::new(),
                             },
                             ty: core.schemes.get(fragment.binding).unwrap().fn_ty(),
                             origin,
@@ -279,6 +280,7 @@ fn dedicated_builders_survive_handle_resume_drop_and_nested_bodies() {
                                 tys: vec![],
                                 effects: vec![],
                             },
+                            ranges: Vec::new(),
                         },
                         ty: core.schemes.get(observe.binding).unwrap().fn_ty(),
                         origin,
@@ -325,8 +327,12 @@ fn dedicated_builders_survive_handle_resume_drop_and_nested_bodies() {
                 "{:?}",
                 crate::ir::check::check_program(&core)
             );
-            let program =
-                crate::pipeline::compile(&core, std::sync::Arc::new(load.sources)).unwrap();
+            let program = crate::pipeline::compile(
+                &core,
+                std::sync::Arc::new(load.sources),
+                &std::collections::HashSet::new(),
+            )
+            .unwrap();
             crate::bytecode::verify::verify(&program).unwrap();
             for mode in [ExecMode::Direct, ExecMode::Request] {
                 let result = super::run(
@@ -349,6 +355,15 @@ fn dedicated_builders_survive_handle_resume_drop_and_nested_bodies() {
                 );
             }
             let mut fixed = crate::builtins::funcs::fixed_io::FixedIo::new(RunInput {
+                path_env: crate::types::scope::expr::PathEnv::new(
+                    crate::types::scope::Path::parse("/scripts").unwrap(),
+                    crate::types::scope::Path::parse("/work").unwrap(),
+                    Some(crate::types::scope::Path::parse("/home").unwrap()),
+                    None,
+                    None,
+                    None,
+                )
+                .unwrap(),
                 arguments: vec![],
                 working_directory: "/".into(),
                 script_directory: "/".into(),
@@ -396,7 +411,12 @@ end function
 "#;
     let (load, _, _, core) = desugar_files(&[("builder-cancel.bnt", source)], true);
     assert!(crate::ir::check::check_program(&core).is_empty());
-    let program = crate::pipeline::compile(&core, std::sync::Arc::new(load.sources)).unwrap();
+    let program = crate::pipeline::compile(
+        &core,
+        std::sync::Arc::new(load.sources),
+        &std::collections::HashSet::new(),
+    )
+    .unwrap();
     crate::bytecode::verify::verify(&program).unwrap();
     let mut vm = Vm::new(
         &program,

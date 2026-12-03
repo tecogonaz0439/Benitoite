@@ -1,4 +1,4 @@
-//! パッケージの CLI の出力・終了状態・書き換えの結果（設計書 06-01「`package` のコマンドライン」、06-09「`benitoite package`」）。
+//! パッケージの CLI の出力・終了状態・書き換えの結果（設計書 06-01「`package` command line」、06-09「`benitoite package`」）。
 // 関門: 実際のファイルとプロセスで命令の契約を確かめる。既存の fmt の検査は依存の検証を扱わない。
 // 固定のハッシュは sha256sum と同じ要約を Python の hashlib で独立して計算した。
 // テストの失敗は panic で表す（AGENTS.md「`#[allow]` を書いてよい箇所」）。
@@ -15,7 +15,7 @@ use std::{
     process::{Command, Output},
     time::{SystemTime, UNIX_EPOCH},
 };
-const CONFIG: &str = "language \"0.0.13\"\n\npackage Words\nend package\n";
+const CONFIG: &str = "language \"0.0.14\"\n\npackage Words\nend package\n";
 const MAIN: &str = "function main() -> Unit\n  ()\nend function\n";
 const READ: &str = "import Benitoite.Unofficial.IO.File\n\npublic function read() -> Unit uses File.Read\n  ()\nend function\n";
 struct Directory(PathBuf);
@@ -111,7 +111,8 @@ fn add_and_update_record_hashes_effect_deltas_and_unchanged_state() {
     dir.fixture();
     let add = dir.package(&["add", "Text", "--path", "deps/words"]);
     success(&add);
-    let hash = "sha256:4eefbd9e6069548683f4aad0bed473b5b76b734591264b65e49b51854d70ffb8";
+    let hash = "sha256:702f30a8da33b349cf8fae77fe34cbd5e645e6b786b3a3c37d301c8c3a4836bb";
+    let old_hash = "sha256:4eefbd9e6069548683f4aad0bed473b5b76b734591264b65e49b51854d70ffb8";
     assert!(stdout(&add).starts_with("added dependency Text (package Words) to "));
     assert!(stdout(&add).ends_with(&format!(
         "  hash: {hash}\n  effects: File.Read\n  components: (none)\n"
@@ -122,6 +123,25 @@ fn add_and_update_record_hashes_effect_deltas_and_unchanged_state() {
             "dependency Text\n  path \"deps/words\"\n  hash \"{hash}\"\n  effects \"File.Read\"\nend dependency\n\n{MAIN}"
         )
     );
+    // 関門: 版の変更だけでも古い内容ハッシュではロードできない。ローダの版の表では、
+    // package update が移行後のハッシュを書き戻すか確かめられない。
+    let current = dir.read("main.bnt");
+    let old = current.replace(hash, old_hash);
+    dir.write(
+        "deps/words/package.bnt",
+        &CONFIG.replace("0.0.14", "0.0.13"),
+    );
+    dir.write("main.bnt", &old);
+    error(&dir.package(&["update", "Text"]), "E0908");
+    assert_eq!(dir.read("main.bnt"), old);
+    dir.write("deps/words/package.bnt", CONFIG);
+    error(&dir.command(&["check", "."]), "E0919");
+    let migrated = dir.package(&["update", "Text"]);
+    success(&migrated);
+    assert!(stdout(&migrated).contains(hash));
+    assert_eq!(dir.read("main.bnt"), current);
+    success(&dir.command(&["check", "."]));
+
     let modified_before = fs::metadata(dir.0.join("main.bnt"))
         .unwrap()
         .modified()
@@ -138,36 +158,95 @@ fn add_and_update_record_hashes_effect_deltas_and_unchanged_state() {
     );
     let modified = READ.replace("File.Read", "File.Write");
     dir.write("deps/words/Value.bnt", &modified);
+    error(&dir.command(&["check", "."]), "E0919");
     let update = dir.package(&["update", "Text"]);
     success(&update);
     assert!(stdout(&update).contains("  effects: + File.Write\n           - File.Read\n"));
-    assert!(dir.read("main.bnt").contains("effects \"File.Write\""));
-    success(&dir.command(&["check", "main.bnt"]));
+    let modified_hash = "sha256:65a23386ad890fb51b5d3523dbd3e7afacf2f00c17c7b19a3349fd4242a5a541";
+    assert_eq!(
+        dir.read("main.bnt"),
+        current
+            .replace(hash, modified_hash)
+            .replace("effects \"File.Read\"", "effects \"File.Write\"")
+    );
+    success(&dir.command(&["check", "."]));
 }
 
+// 関門: 編集先と読み込みの形を取り違えると、依存の検査を飛ばすか別のファイルに書く。
 // spec: 06-09 `benitoite package`
 #[test]
-fn config_destination_root_only_and_unhashed_dependencies() {
-    for entry in [false, true] {
+fn add_update_project_targets_preserve_limits_and_reject_other_files() {
+    let settings = "// settings\nlimits\n  proof-steps \"7\" // keep\nend limits\n";
+    for (target, entry, absolute_path) in [
+        (".", true, false),
+        ("main.bnt", true, true),
+        ("package.bnt", false, false),
+        ("package.bnt", true, true),
+    ] {
         let dir = Directory::new();
         dir.fixture();
         if !entry {
             fs::remove_file(dir.0.join("main.bnt")).unwrap();
         }
-        dir.write("package.bnt", "// config\n");
+        dir.write("package.bnt", settings);
         let absolute = dir.0.join("deps/words");
-        let path = if entry {
+        let path = if absolute_path {
             absolute.to_str().unwrap()
         } else {
             "deps/words"
         };
-        let output = dir.package(&["add", "Text", "--path", path, "package.bnt"]);
-        success(&output);
-        assert!(dir.read("package.bnt").contains("dependency Text"));
+        success(&dir.package(&["add", "Text", "--path", path, target]));
+        let added = dir.read("package.bnt");
+        assert!(added.starts_with(settings), "{added}");
+        assert!(added.contains("effects \"File.Read\""), "{added}");
         if entry {
             assert_eq!(dir.read("main.bnt"), MAIN);
         }
+
+        dir.write(
+            "deps/words/Value.bnt",
+            &READ.replace("File.Read", "File.Write"),
+        );
+        success(&dir.package(&["update", "Text", target]));
+        let updated = dir.read("package.bnt");
+        assert!(updated.starts_with(settings), "{updated}");
+        assert!(updated.contains("effects \"File.Write\""), "{updated}");
+        if entry {
+            assert_eq!(dir.read("main.bnt"), MAIN);
+        } else {
+            assert!(!dir.0.join("main.bnt").exists());
+            let invalid = updated.replace("proof-steps \"7\"", "proof-steps \"0\"");
+            dir.write("package.bnt", &invalid);
+            error(&dir.package(&["update", "Text", target]), "E0930");
+            assert_eq!(dir.read("package.bnt"), invalid);
+            assert!(!dir.0.join("main.bnt").exists());
+        }
     }
+
+    let dir = Directory::new();
+    dir.fixture();
+    dir.write("other.bnt", MAIN);
+    let config = format!("{settings}\ndependency Text\n  path \"deps/words\"\nend dependency\n");
+    dir.write("package.bnt", &config);
+    for args in [
+        &["add", "Extra", "--path=deps/words", "other.bnt"][..],
+        &["update", "Text", "other.bnt"][..],
+    ] {
+        let output = dir.package(args);
+        error(&output, "E0927");
+        assert!(
+            String::from_utf8_lossy(&output.stderr)
+                .contains("specify a project directory containing main.bnt, or create package.bnt")
+        );
+        assert_eq!(dir.read("package.bnt"), config);
+        assert_eq!(dir.read("main.bnt"), MAIN);
+        assert_eq!(dir.read("other.bnt"), MAIN);
+    }
+}
+
+// spec: 06-09 `benitoite package`
+#[test]
+fn update_requires_an_alias_to_record_a_previously_unhashed_dependency() {
     let dir = Directory::new();
     dir.fixture();
     let source = format!("dependency Text\n  path \"deps/words\"\nend dependency\n\n{MAIN}");
@@ -182,17 +261,46 @@ fn config_destination_root_only_and_unhashed_dependencies() {
     assert!(dir.read("main.bnt").contains("  hash \"sha256:"));
 }
 
+// 関門: 更新対象がなければ既知のファイルを検査するだけで、根の列挙は必要ない。
+#[test]
+fn update_without_targets_checks_limits_without_listing_the_project() {
+    use std::os::unix::fs::PermissionsExt;
+
+    for (config, expected_error) in [
+        ("// settings\n", None),
+        ("limits\n  proof-steps \"0\"\nend limits\n", Some("E0930")),
+    ] {
+        let dir = Directory::new();
+        dir.write("project/main.bnt", MAIN);
+        dir.write("project/package.bnt", config);
+        let root = dir.0.join("project");
+        let permissions = fs::metadata(&root).unwrap().permissions();
+        fs::set_permissions(&root, fs::Permissions::from_mode(0o111)).unwrap();
+        let output = dir.package(&["update", "project"]);
+        fs::set_permissions(&root, permissions).unwrap();
+        if let Some(code) = expected_error {
+            error(&output, code);
+        } else {
+            success(&output);
+            assert_eq!(stdout(&output), "no dependencies with hash to update\n");
+        }
+        assert_eq!(dir.read("project/main.bnt"), MAIN);
+        assert_eq!(dir.read("project/package.bnt"), config);
+    }
+}
+
 // spec: 06-09 `benitoite package`
 #[test]
 fn move_preserves_check_results_and_rolls_back_when_entry_is_read_only() {
     use std::os::unix::fs::PermissionsExt;
     let dir = Directory::new();
     dir.fixture();
+    let body = format!("import Text.Value\n\n{MAIN}");
     let source = format!(
-        "//! main\n\n// version\nlanguage \"0.0.13\" // keep\n\ndependency Text\n  path \"deps/words\"\nend dependency\n\n{MAIN}"
+        "//! main\n\n// version\nlanguage \"0.0.14\" // keep\n\ndependency Text\n  path \"deps/words\"\nend dependency\n\n{body}"
     );
     dir.write("main.bnt", &source);
-    success(&dir.command(&["check", "main.bnt"]));
+    success(&dir.command(&["check", "."]));
     fs::set_permissions(dir.0.join("main.bnt"), fs::Permissions::from_mode(0o755)).unwrap();
     let output = dir.package(&["move", "main.bnt"]);
     success(&output);
@@ -213,12 +321,12 @@ fn move_preserves_check_results_and_rolls_back_when_entry_is_read_only() {
             & 0o777,
         0o755
     );
-    assert_eq!(dir.read("main.bnt"), format!("//! main\n\n{MAIN}"));
+    assert_eq!(dir.read("main.bnt"), format!("//! main\n\n{body}"));
     assert_eq!(
         dir.read("package.bnt"),
-        "// version\nlanguage \"0.0.13\" // keep\n\ndependency Text\n  path \"deps/words\"\nend dependency\n"
+        "// version\nlanguage \"0.0.14\" // keep\n\ndependency Text\n  path \"deps/words\"\nend dependency\n"
     );
-    success(&dir.command(&["check", "main.bnt"]));
+    success(&dir.command(&["check", "."]));
     for existing in [false, true] {
         dir.write("main.bnt", &source);
         fs::remove_file(dir.0.join("package.bnt")).unwrap();
@@ -235,6 +343,42 @@ fn move_preserves_check_results_and_rolls_back_when_entry_is_read_only() {
             dir.write("package.bnt", "");
         }
         fs::set_permissions(dir.0.join("main.bnt"), fs::Permissions::from_mode(0o644)).unwrap();
+    }
+}
+
+// 関門: 移動後の設定の検査で断れば、入口も移動先も書き換えない。
+#[test]
+fn move_rejects_invalid_limits_before_writing() {
+    let empty_limits = "limits\nend limits\n";
+    for (header, config, code, secondary) in [
+        ("limits\nproof-steps \"0\"\nend limits\n", None, "E0930", 0),
+        (
+            "limits\nproof-steps \"1\"\nproof-steps \"2\"\nend limits\n",
+            None,
+            "E0902",
+            1,
+        ),
+        (empty_limits, Some(empty_limits), "E0902", 1),
+    ] {
+        let dir = Directory::new();
+        let entry = format!("{header}\n{MAIN}");
+        dir.write("main.bnt", &entry);
+        if let Some(config) = config {
+            dir.write("package.bnt", config);
+        }
+        let output = dir.package(&["move", "main.bnt", "--diagnostics=json"]);
+        error(&output, code);
+        let diagnostic: serde_json::Value = serde_json::from_slice(&output.stderr).unwrap();
+        assert_eq!(diagnostic["code"], code, "{diagnostic}");
+        let primary = diagnostic["primary"]["file"].as_str().unwrap();
+        assert!(Path::new(primary).ends_with("package.bnt"), "{diagnostic}");
+        assert_eq!(diagnostic["secondary"].as_array().unwrap().len(), secondary);
+        assert_eq!(dir.read("main.bnt"), entry);
+        if let Some(config) = config {
+            assert_eq!(dir.read("package.bnt"), config);
+        } else {
+            assert!(!dir.0.join("package.bnt").exists());
+        }
     }
 }
 
@@ -267,12 +411,18 @@ fn rejected_commands_do_not_write_files_and_support_json_diagnostics() {
             None,
             "E0201",
         ),
+        (
+            vec!["add", "Text", "--path=deps/words", "main.bnt"],
+            format!("language \"0.0.14\"\n{MAIN}"),
+            Some("// settings\nlanguage \"0.0.14\"\n"),
+            "E0911",
+        ),
         (vec!["update", "Absent"], MAIN.into(), None, "E0924"),
         (vec!["move", "main.bnt"], MAIN.into(), None, "E0925"),
         (
             vec!["move", "main.bnt"],
-            format!("language \"0.0.13\"\n{MAIN}"),
-            Some("language \"0.0.13\"\n"),
+            format!("language \"0.0.14\"\n{MAIN}"),
+            Some("language \"0.0.14\"\n"),
             "E0926",
         ),
     ] {
@@ -288,11 +438,120 @@ fn rejected_commands_do_not_write_files_and_support_json_diagnostics() {
         let output = dir.package(&args);
         error(&output, expected);
         for line in String::from_utf8_lossy(&output.stderr).lines() {
-            let _: serde_json::Value = serde_json::from_str(line).unwrap();
+            let diagnostic: serde_json::Value = serde_json::from_str(line).unwrap();
+            if diagnostic["code"] == "E0911" {
+                let primary = &diagnostic["primary"];
+                let secondary = diagnostic["secondary"].as_array().unwrap();
+                assert_eq!(secondary.len(), 1, "{diagnostic}");
+                for (location, file, line) in
+                    [(primary, "main.bnt", 1), (&secondary[0], "package.bnt", 2)]
+                {
+                    assert!(Path::new(location["file"].as_str().unwrap()).ends_with(file));
+                    assert_eq!(location["start"]["line"], line);
+                    assert_eq!(location["start"]["column"], 1);
+                }
+            }
         }
         assert_eq!(dir.read("main.bnt"), source);
         if let Some(config) = config {
             assert_eq!(dir.read("package.bnt"), config);
+        }
+    }
+}
+
+// 関門: 読み込みで診断した入口側の上限の誤りを、依存の編集が見落とさないことを実 CLI で確かめる。
+#[test]
+fn package_edits_validate_project_limits_outside_the_target_alias() {
+    let existing = "dependency Existing\npath \"deps/words\"\nend dependency\n";
+    let other = "dependency Other\npath \"deps/other\"\nproof-steps \"1\"\nend dependency\n";
+    let range = "limits\nproof-steps \"0\"\nend limits\n";
+    let valid_limits = "limits\n  proof-steps \"1\"\nend limits\n";
+    for (entry, config, rejection) in [
+        (
+            format!("{other}{existing}{MAIN}"),
+            None,
+            Some(("main.bnt", "E0931")),
+        ),
+        (
+            format!("limits\nend limits\n{existing}{MAIN}"),
+            None,
+            Some(("main.bnt", "E0931")),
+        ),
+        (
+            MAIN.into(),
+            Some(format!("{range}{existing}")),
+            Some(("package.bnt", "E0930")),
+        ),
+        (
+            format!("{existing}{MAIN}"),
+            Some(range.into()),
+            Some(("package.bnt", "E0930")),
+        ),
+        (
+            MAIN.into(),
+            Some(format!("limits\nproof-step \"1\"\nend limits\n{existing}")),
+            Some(("package.bnt", "E0901")),
+        ),
+        (
+            MAIN.into(),
+            Some(format!(
+                "limits\nproof-steps \"1\"\nproof-steps \"2\"\nend limits\n{existing}"
+            )),
+            Some(("package.bnt", "E0902")),
+        ),
+        (
+            MAIN.into(),
+            Some(format!("{valid_limits}\n{existing}")),
+            None,
+        ),
+    ] {
+        for (args, recorded_alias, dep_path) in [
+            (
+                &["add", "Fresh", "--path=deps/fresh", "--diagnostics=json"][..],
+                Some("Fresh"),
+                "deps/fresh",
+            ),
+            (
+                &["update", "Existing", "--diagnostics=json"][..],
+                Some("Existing"),
+                "deps/words",
+            ),
+            (&["update", "--diagnostics=json"][..], None, ""),
+        ] {
+            let dir = Directory::new();
+            dir.fixture();
+            dir.write("deps/fresh/package.bnt", CONFIG);
+            dir.write("deps/other/package.bnt", CONFIG);
+            dir.write("main.bnt", &entry);
+            if let Some(config) = &config {
+                dir.write("package.bnt", config);
+            }
+            let output = dir.package(args);
+            if let Some((file, code)) = rejection {
+                assert_eq!(output.status.code(), Some(2), "{args:?}: {output:?}");
+                assert!(output.stdout.is_empty());
+                let diagnostic: serde_json::Value = serde_json::from_slice(&output.stderr).unwrap();
+                assert_eq!(diagnostic["code"], code, "{args:?}: {diagnostic}");
+                let primary = diagnostic["primary"]["file"].as_str().unwrap();
+                assert!(Path::new(primary).ends_with(file), "{diagnostic}");
+            } else {
+                success(&output);
+            }
+            assert_eq!(dir.read("main.bnt"), entry);
+            if let (None, Some(alias)) = (rejection, recorded_alias) {
+                let after = dir.read("package.bnt");
+                assert!(after.starts_with(valid_limits), "{after}");
+                assert!(
+                    after.contains(&format!(
+                        "dependency {alias}\n  path \"{dep_path}\"\n  hash \"sha256:"
+                    )),
+                    "{after}"
+                );
+            } else if let Some(config) = &config {
+                assert_eq!(&dir.read("package.bnt"), config);
+            } else {
+                assert!(!dir.0.join("package.bnt").exists());
+            }
         }
     }
 }
@@ -397,17 +656,17 @@ fn command_preconditions_reject_unwritable_or_missing_destinations_and_package_d
     dir.write(
         "main.bnt",
         &format!(
-            "language \"0.0.13\"\n\ndependency Text\n  path \"deps/words\"\nend dependency\n\n{MAIN}"
+            "language \"0.0.14\"\n\ndependency Text\n  path \"deps/words\"\nend dependency\n\n{MAIN}"
         ),
     );
     error(&dir.package(&["move", "main.bnt"]), "E0915");
     assert_eq!(dir.read("package.bnt"), "package Words\nend package\n");
-    dir.write("main.bnt", &format!("language \"0.0.13\"\n\n{MAIN}"));
+    dir.write("main.bnt", &format!("language \"0.0.14\"\n\n{MAIN}"));
     success(&dir.package(&["move", "main.bnt"]));
-    assert!(dir.read("package.bnt").contains("language \"0.0.13\""));
+    assert!(dir.read("package.bnt").contains("language \"0.0.14\""));
 }
 
-// spec: 06-01 `package` のコマンドライン
+// spec: 06-01 `package` command line
 #[test]
 fn usage_errors_and_terminal_controls_do_not_change_other_files() {
     let dir = Directory::new();
@@ -434,8 +693,26 @@ fn usage_errors_and_terminal_controls_do_not_change_other_files() {
     assert_eq!(dir.read("main.bnt"), MAIN);
     dir.write("odd\n.bnt", MAIN);
     let output = dir.package(&["add", "Text", "--path=deps/words", "odd\n.bnt"]);
+    error(&output, "E0927");
+    assert_eq!(dir.read("odd\n.bnt"), MAIN);
+    assert!(!dir.0.join("package.bnt").exists());
+
+    let body = format!("import Local\n\n{MAIN}");
+    dir.write(
+        "Local.bnt",
+        "public function value() -> Integer\n  return 7\nend function\n",
+    );
+    dir.write(
+        "odd\n.bnt",
+        &format!("// keep\nlanguage \"0.0.14\"\n\n{body}"),
+    );
+    success(&dir.command(&["check", "odd\n.bnt"]));
+    let output = dir.package(&["move", "odd\n.bnt"]);
     success(&output);
-    assert_eq!(stdout(&output).lines().count(), 4);
+    assert_eq!(stdout(&output).lines().count(), 1);
+    assert!(stdout(&output).contains(r"odd\u{A}.bnt"));
+    assert_eq!(dir.read("odd\n.bnt"), body);
+    assert_eq!(dir.read("package.bnt"), "// keep\nlanguage \"0.0.14\"\n");
     assert_eq!(dir.read("main.bnt"), MAIN);
 }
 
@@ -449,7 +726,7 @@ fn move_appends_to_comment_only_config_without_reformatting_comments() {
     ] {
         let dir = Directory::new();
         dir.fixture();
-        dir.write("main.bnt", &format!("language \"0.0.13\"\n\n{MAIN}"));
+        dir.write("main.bnt", &format!("language \"0.0.14\"\n\n{MAIN}"));
         dir.write("package.bnt", comments);
         success(&dir.package(&["move", "main.bnt"]));
         let nl = if comments.contains("\r\n") {
@@ -460,12 +737,12 @@ fn move_appends_to_comment_only_config_without_reformatting_comments() {
         assert_eq!(
             dir.read("package.bnt"),
             format!(
-                "{}{nl}{nl}language \"0.0.13\"{nl}",
+                "{}{nl}{nl}language \"0.0.14\"{nl}",
                 comments.trim_end_matches(['\r', '\n'])
             )
         );
         assert_eq!(dir.read("main.bnt"), MAIN);
-        success(&dir.command(&["check", "main.bnt"]));
+        success(&dir.command(&["check", "."]));
     }
 }
 
@@ -476,12 +753,12 @@ fn update_repairs_malformed_effects_and_reports_unknown_previous_contract() {
     let dir = Directory::new();
     dir.fixture();
     dir.write("main.bnt", &format!("dependency Text\n  path \"deps/words\"\n  effects \"file.read\"\nend dependency\n\n{MAIN}"));
-    error(&dir.command(&["check", "main.bnt"]), "E0929");
+    error(&dir.command(&["check", "."]), "E0929");
     let result = dir.package(&["update", "Text"]);
     success(&result);
     assert!(stdout(&result).contains("(not recorded) -> File.Read"));
     assert!(dir.read("main.bnt").contains("effects \"File.Read\""));
-    success(&dir.command(&["check", "main.bnt"]));
+    success(&dir.command(&["check", "."]));
 }
 
 // 関門: 対象外の設定の失敗は追加を止めず、対象の設定の誤りは仮の編集として報告する。
@@ -523,7 +800,7 @@ fn add_validates_only_the_target_dependency_config_and_marks_proposed_locations(
 }
 
 // 関門: 明示した設定がない場合に別のファイルを書かず、ディレクトリの move は使い方を示す。
-// spec: 06-01 `package` のコマンドライン
+// spec: 06-01 `package` command line
 #[test]
 fn explicit_missing_config_and_directory_move_do_not_edit_the_entry() {
     let dir = Directory::new();

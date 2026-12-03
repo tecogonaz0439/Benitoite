@@ -1,0 +1,6 @@
+function f(v: Integer{x | 0 < x}) -> String
+  return Integer.toString(v)
+end function
+function main() -> Unit
+  ()
+end function

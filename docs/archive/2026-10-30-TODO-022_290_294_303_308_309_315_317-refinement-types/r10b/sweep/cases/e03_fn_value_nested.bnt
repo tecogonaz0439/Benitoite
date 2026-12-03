@@ -1,0 +1,12 @@
+function need(x: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function hof(f: function(x: Integer{v | 0 < v}) -> Unit) -> Unit
+  ()
+end function
+function ok() -> Unit
+  hof(f: need)
+end function
+function main() -> Unit
+  ()
+end function

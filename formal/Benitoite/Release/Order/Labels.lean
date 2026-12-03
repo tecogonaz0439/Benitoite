@@ -5,7 +5,7 @@ import Benitoite.Release.Order.Atoms
 
 構成子の順位、番号、名前、契約名の列、名前と行の所属関数を区別する。
 文字列は Unicode スカラー値列の辞書式順で比較する。
-型から木への写像を接続するための部品である（設計書 07-04「01-12 との対応」）。
+型から木への写像を接続するための部品である（設計書 07-04「Correspondence with 01-12」）。
 -/
 
 namespace Benitoite.Release.Order

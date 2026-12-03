@@ -1,0 +1,10 @@
+✖ [723/826] Building Benitoite.Release.Refinement.Surface.ClauseRangesDesugar (908ms)
+error: Benitoite/Release/Refinement/Surface/ClauseRangesDesugar.lean:125:22: Invalid field `instR`: The environment does not contain `And.instR`, so it is not possible to project the field `instR` from an expression
+error: Benitoite/Release/Refinement/Surface/ClauseRangesDesugar.lean:124:35: unsolved goals
+error: build failed
+✔ [823/826] Built Benitoite.Release.Refinement.StandardModelResponse (1.6s)
+✔ [824/826] Built Benitoite.Release.Refinement.Surface.OpenLeafFormation (1.6s)
+✔ [825/826] Built Benitoite.Release.Refinement.Surface.OperationRangeExamples (1.4s)
+Some required targets logged failures:
+- Benitoite.Release.Refinement.Surface.ClauseRangesDesugar
+error: build failed

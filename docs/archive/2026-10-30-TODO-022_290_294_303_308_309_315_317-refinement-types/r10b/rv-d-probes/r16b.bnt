@@ -1,0 +1,10 @@
+record R
+  n: Integer
+  o: List[Integer{v | n < v}]
+end record
+function f() -> R
+  return R(n: 5, o: [1])
+end function
+function main() -> Unit
+  ()
+end function

@@ -120,7 +120,7 @@ pub(super) fn parse_range_rest(
         );
     let mut extra = if invalid { Some(p.bump()) } else { None };
     // '..<-1' の '<-' は字句の最長一致で一つになる。範囲の文脈では '<' と
-    // 上端の負号に分ける（設計書 01-01「演算子と区切り記号」、02-03「他の言語の書き方への診断」）。
+    // 上端の負号に分ける（設計書 01-01「Operators and delimiters」、02-03「Diagnostics for other-language syntax」）。
     let negative = if let Some(token) = &mut extra
         && token.kind == TokenKind::LeftArrow
     {
@@ -297,7 +297,7 @@ fn push_list_rest(
     }));
     Ok(())
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn finish_list_pattern(p: &mut Parser, start: usize, parts: Vec<ListPart>) -> Box<Pattern> {
     let mut before = Vec::new();
@@ -351,7 +351,7 @@ pub(super) fn report_tuple(p: &mut Parser, count: usize, span: Span) {
 
 #[cfg(test)]
 // 公開の parse でパターンの区切り・文脈・修正後の意味を確かめる。意味と回復を検査し、
-// 本番用の差し込み口は足さない（設計書 07-03「テストの設計の原則」、test-audit）。
+// 本番用の差し込み口は足さない（設計書 07-03「Test design principles」、test-audit）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #[allow(
     clippy::unwrap_used,
@@ -452,7 +452,7 @@ mod tests {
     }
     #[test]
     fn guard_context_requires_parenthesized_if_and_restores_escape() {
-        // spec: 01-05 パターンの拡張（初回リリース版）
+        // spec: 01-05 Pattern extensions (first release)
         for (head, expected) in [
             ("n if n > 0", None),
             ("n if (if a then true else false end if)", None),

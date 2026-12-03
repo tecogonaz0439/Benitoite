@@ -1,4 +1,4 @@
-//! HTTP の値の契約と解放の失敗（設計書 03-09「サーバ」、02-09「リソースの追跡」）。
+//! HTTP の値の契約と解放の失敗（設計書 03-09「Server」、02-09「Resource tracking」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(clippy::unwrap_used, clippy::panic, clippy::indexing_slicing)]
 use super::*;
@@ -154,7 +154,7 @@ fn request_record_fields_and_release_check() {
         ));
     });
 }
-// 関門: 明示 close は解放の理由を NetworkError.Other として返す（設計書 02-09「リソースの追跡」）。
+// 関門: 明示 close は解放の理由を NetworkError.Other として返す（設計書 02-09「Resource tracking」）。
 // 失敗を返す OsResource を入れ、OS の特定の失敗に依存しない。
 #[test]
 fn explicit_close_returns_other_and_then_release_is_idempotent() {
@@ -279,7 +279,7 @@ builtin! {
     }
 }
 // 関門: close で受け取った失敗は with を抜けるとき再報告しない。Exchange の
-// with の解放の失敗は捨てる（設計書 02-09「リソースの追跡」）。失敗を返す release で確かめる。
+// with の解放の失敗は捨てる（設計書 02-09「Resource tracking」）。失敗を返す release で確かめる。
 #[test]
 fn close_failures_and_exchange_implicit_release_follow_vm_scopes() {
     use crate::vm::{MainOutcome, Vm, VmConfig, VmStep};
@@ -385,7 +385,7 @@ fn respond_status_checks_argument_one() {
         }
     });
 }
-// 関門: 不正な応答ヘッダを送る前に第二引数の範囲違反として止める（設計書 03-09「サーバの接続と要求の読み方」）。
+// 関門: 不正な応答ヘッダを送る前に第二引数の範囲違反として止める（設計書 03-09「Server connections and reading requests」）。
 // 従来の応答テストは不正文字を含まない。実際の組み込み関数を呼び、
 // 許す値は解放済みリソースの検査まで進むことを確かめ、差し込み口を加えない。
 #[test]

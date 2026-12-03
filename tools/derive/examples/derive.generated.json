@@ -1,8 +1,8 @@
 {
   "version": 3,
-  "inventoryVersion": 4,
-  "hashVersion": 4,
-  "generatorVersion": "3.1.0-syntax-batch5",
+  "inventoryVersion": 5,
+  "hashVersion": 5,
+  "generatorVersion": "3.2.0-refinement",
   "targets": [
     {
       "source": "People.bnt",
@@ -12,8 +12,8 @@
       "dependenciesSha256": "c15714fa3b76aca5d0f2a70982e2cd413a5312e0e87eadfdfd1bef0b4cff19fe",
       "customSignaturesSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
       "configSha256": "9b33e37896f2e44a40bafe51148a1fa75288764a6bddd05ee38d09c29e485c74",
-      "inventoryVersion": 4,
-      "hashVersion": 4,
+      "inventoryVersion": 5,
+      "hashVersion": 5,
       "fieldOrder": [
         "displayName",
         "address",
@@ -24,7 +24,7 @@
       ],
       "templates": {
         "json": "1",
-        "property": "3",
+        "property": "4",
         "show": "2"
       },
       "propertyLibraryVersion": "2.0.0",
@@ -1621,7 +1621,7 @@
         "show": true,
         "order": false
       },
-      "semanticSha256": "303785e3709cd512e2199f9a87e9ef4ee82c2a2cf2c011e8ff94c05d7c500010",
+      "semanticSha256": "6fbb6778ed25d5324939dd8d5606c1caa68cc36aca09666233409dc858d46230",
       "outputSha256": "32fee87c0a4da559e3625fdacc7eca130e5c1d3d10e247a9433d78fe5b8a73d1"
     },
     {
@@ -1632,14 +1632,14 @@
       "dependenciesSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
       "customSignaturesSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
       "configSha256": "4a822785f3153edf9cee66530a68df489282a0cf75082a978410d443485a1f4b",
-      "inventoryVersion": 4,
-      "hashVersion": 4,
+      "inventoryVersion": 5,
+      "hashVersion": 5,
       "fieldOrder": [
         "city"
       ],
       "templates": {
         "json": "1",
-        "property": "3",
+        "property": "4",
         "show": "2",
         "order": "2"
       },
@@ -2003,8 +2003,707 @@
         "show": true,
         "order": true
       },
-      "semanticSha256": "50d76e54e67bf177291bb7c9e17ca03b61e4c72f09d9a3cd274dd883529aedf4",
+      "semanticSha256": "e6c066e71db37614a535118e17a0ba153f7299e9feafc7e9484cc9d40049f3f9",
       "outputSha256": "7110aec2b719649b9aab577c42da9ed1d721143b55a78df05b5b40ea2bceff3b"
+    },
+    {
+      "source": "Bounded.bnt",
+      "region": "sample",
+      "type": "Bounded.Sample",
+      "declarationSha256": "fc7ed771efab943338bd9ec093a14b2b3f0cacf505bd5a5f4454f4ad6f8bf19e",
+      "dependenciesSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "customSignaturesSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "configSha256": "d53aa15b06b0d688d0691aea45a03eb9f0838942abcb37eacff22d9ffaf65fa1",
+      "inventoryVersion": 5,
+      "hashVersion": 5,
+      "fieldOrder": [
+        "count",
+        "items",
+        "label"
+      ],
+      "templates": {
+        "json": "1",
+        "property": "4"
+      },
+      "propertyLibraryVersion": "2.0.0",
+      "implementationDependencies": [],
+      "declarationGraph": [
+        {
+          "name": "Bounded.Sample",
+          "structure": {
+            "type": "Bounded.Sample",
+            "visibility": "public",
+            "opaque": false,
+            "canConstruct": true,
+            "canInspect": true,
+            "typeParams": [],
+            "fields": [
+              {
+                "name": "count",
+                "type": {
+                  "tag": "refined",
+                  "base": {
+                    "tag": "application",
+                    "head": {
+                      "tag": "named",
+                      "name": "Benitoite.Integer.Integer"
+                    },
+                    "arguments": [],
+                    "ix": {
+                      "fixed": "top"
+                    }
+                  },
+                  "predicate": {
+                    "left": {
+                      "left": {
+                        "tag": "integer",
+                        "value": "3"
+                      },
+                      "right": {
+                        "tag": "self"
+                      },
+                      "tag": "le"
+                    },
+                    "right": {
+                      "left": {
+                        "tag": "self"
+                      },
+                      "right": {
+                        "tag": "integer",
+                        "value": "12"
+                      },
+                      "tag": "le"
+                    },
+                    "tag": "and"
+                  }
+                }
+              },
+              {
+                "name": "items",
+                "type": {
+                  "tag": "refined",
+                  "base": {
+                    "tag": "application",
+                    "head": {
+                      "tag": "named",
+                      "name": "Benitoite.List.List"
+                    },
+                    "arguments": [
+                      {
+                        "tag": "application",
+                        "head": {
+                          "tag": "named",
+                          "name": "Benitoite.Integer.Integer"
+                        },
+                        "arguments": [],
+                        "ix": {
+                          "fixed": "top"
+                        }
+                      }
+                    ],
+                    "ix": {
+                      "fixed": "top"
+                    }
+                  },
+                  "predicate": {
+                    "left": {
+                      "left": {
+                        "tag": "integer",
+                        "value": "2"
+                      },
+                      "right": {
+                        "measure": "listLength",
+                        "of": {
+                          "tag": "self"
+                        },
+                        "tag": "measure"
+                      },
+                      "tag": "le"
+                    },
+                    "right": {
+                      "left": {
+                        "measure": "listLength",
+                        "of": {
+                          "tag": "self"
+                        },
+                        "tag": "measure"
+                      },
+                      "right": {
+                        "tag": "integer",
+                        "value": "3"
+                      },
+                      "tag": "le"
+                    },
+                    "tag": "and"
+                  }
+                }
+              },
+              {
+                "name": "label",
+                "type": {
+                  "tag": "refined",
+                  "base": {
+                    "tag": "application",
+                    "head": {
+                      "tag": "named",
+                      "name": "Benitoite.String.String"
+                    },
+                    "arguments": [],
+                    "ix": {
+                      "fixed": "top"
+                    }
+                  },
+                  "predicate": {
+                    "left": {
+                      "left": {
+                        "tag": "integer",
+                        "value": "2"
+                      },
+                      "right": {
+                        "measure": "stringCharacters",
+                        "of": {
+                          "tag": "self"
+                        },
+                        "tag": "measure"
+                      },
+                      "tag": "le"
+                    },
+                    "right": {
+                      "left": {
+                        "measure": "stringCharacters",
+                        "of": {
+                          "tag": "self"
+                        },
+                        "tag": "measure"
+                      },
+                      "right": {
+                        "tag": "integer",
+                        "value": "3"
+                      },
+                      "tag": "le"
+                    },
+                    "tag": "and"
+                  }
+                }
+              }
+            ],
+            "recordPredicate": {
+              "left": {
+                "left": {
+                  "left": {
+                    "tag": "integer",
+                    "value": "3"
+                  },
+                  "right": {
+                    "constructor": "Bounded.Sample",
+                    "index": 0,
+                    "of": {
+                      "tag": "self"
+                    },
+                    "record": "Bounded.Sample",
+                    "sort": "integer",
+                    "tag": "field"
+                  },
+                  "tag": "le"
+                },
+                "right": {
+                  "left": {
+                    "constructor": "Bounded.Sample",
+                    "index": 0,
+                    "of": {
+                      "tag": "self"
+                    },
+                    "record": "Bounded.Sample",
+                    "sort": "integer",
+                    "tag": "field"
+                  },
+                  "right": {
+                    "tag": "integer",
+                    "value": "12"
+                  },
+                  "tag": "le"
+                },
+                "tag": "and"
+              },
+              "right": {
+                "left": {
+                  "left": {
+                    "left": {
+                      "tag": "integer",
+                      "value": "2"
+                    },
+                    "right": {
+                      "measure": "listLength",
+                      "of": {
+                        "constructor": "Bounded.Sample",
+                        "index": 1,
+                        "of": {
+                          "tag": "self"
+                        },
+                        "record": "Bounded.Sample",
+                        "sort": "list",
+                        "tag": "field"
+                      },
+                      "tag": "measure"
+                    },
+                    "tag": "le"
+                  },
+                  "right": {
+                    "left": {
+                      "measure": "listLength",
+                      "of": {
+                        "constructor": "Bounded.Sample",
+                        "index": 1,
+                        "of": {
+                          "tag": "self"
+                        },
+                        "record": "Bounded.Sample",
+                        "sort": "list",
+                        "tag": "field"
+                      },
+                      "tag": "measure"
+                    },
+                    "right": {
+                      "tag": "integer",
+                      "value": "3"
+                    },
+                    "tag": "le"
+                  },
+                  "tag": "and"
+                },
+                "right": {
+                  "left": {
+                    "left": {
+                      "tag": "integer",
+                      "value": "2"
+                    },
+                    "right": {
+                      "measure": "stringCharacters",
+                      "of": {
+                        "constructor": "Bounded.Sample",
+                        "index": 2,
+                        "of": {
+                          "tag": "self"
+                        },
+                        "record": "Bounded.Sample",
+                        "sort": "string",
+                        "tag": "field"
+                      },
+                      "tag": "measure"
+                    },
+                    "tag": "le"
+                  },
+                  "right": {
+                    "left": {
+                      "measure": "stringCharacters",
+                      "of": {
+                        "constructor": "Bounded.Sample",
+                        "index": 2,
+                        "of": {
+                          "tag": "self"
+                        },
+                        "record": "Bounded.Sample",
+                        "sort": "string",
+                        "tag": "field"
+                      },
+                      "tag": "measure"
+                    },
+                    "right": {
+                      "tag": "integer",
+                      "value": "3"
+                    },
+                    "tag": "le"
+                  },
+                  "tag": "and"
+                },
+                "tag": "and"
+              },
+              "tag": "and"
+            }
+          },
+          "edges": [],
+          "component": [
+            "Bounded.Sample"
+          ],
+          "minimum": 0,
+          "parameters": [],
+          "shrinkEquality": []
+        }
+      ],
+      "budgetRule": "minimum+max(size,0);reserve-required;subtract-consumed;independent-scc;v1",
+      "dependencyPlans": [
+        {
+          "name": "Bounded.Sample",
+          "config": {
+            "json": {
+              "keys": {},
+              "decode": "decodeSample",
+              "encode": "encodeSample"
+            },
+            "property": {
+              "generator": "genSample",
+              "shrinker": "shrinkSample"
+            },
+            "region": "sample",
+            "source": "Bounded.bnt",
+            "type": "Bounded.Sample",
+            "fields": {}
+          },
+          "customSignatures": {},
+          "implementations": []
+        }
+      ],
+      "generatedSignatures": {
+        "typeParams": [],
+        "valueParameters": [],
+        "shrinkEquality": [],
+        "traits": {}
+      },
+      "semanticSha256": "ea911caae121d8f26e4d8b1c65af0554e39aeca6792a833d57d82d73ad067089",
+      "outputSha256": "abc420c8fc98f0d5f2316c50e8f9694790a6778ae6daa94f93ccb552c911d653"
+    },
+    {
+      "source": "Bounded.bnt",
+      "region": "window",
+      "type": "Bounded.Window",
+      "declarationSha256": "9a7c950044711d74a86556e5c11779121c1d78b05794ce9fcb637f4c2b8ddbf7",
+      "dependenciesSha256": "ab5a52581d4a0837be00a75dc6305e0171d911927bfc9761d188b63dd59be8ca",
+      "customSignaturesSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "configSha256": "32cf22382a3fcefe10b5c692a851281733144ac4958c0f7288a9d9d400854ab6",
+      "inventoryVersion": 5,
+      "hashVersion": 5,
+      "fieldOrder": [
+        "low",
+        "high"
+      ],
+      "templates": {
+        "json": "1"
+      },
+      "propertyLibraryVersion": null,
+      "implementationDependencies": [],
+      "declarationGraph": [
+        {
+          "name": "Bounded.Span",
+          "structure": {
+            "type": "Bounded.Span",
+            "visibility": "public",
+            "opaque": false,
+            "canConstruct": true,
+            "canInspect": true,
+            "typeParams": [],
+            "fields": [
+              {
+                "name": "low",
+                "type": {
+                  "tag": "refined",
+                  "base": {
+                    "tag": "application",
+                    "head": {
+                      "tag": "named",
+                      "name": "Benitoite.Integer.Integer"
+                    },
+                    "arguments": [],
+                    "ix": {
+                      "fixed": "top"
+                    }
+                  },
+                  "predicate": {
+                    "left": {
+                      "tag": "integer",
+                      "value": "0"
+                    },
+                    "right": {
+                      "tag": "self"
+                    },
+                    "tag": "le"
+                  }
+                }
+              },
+              {
+                "name": "high",
+                "type": {
+                  "tag": "refined",
+                  "base": {
+                    "tag": "application",
+                    "head": {
+                      "tag": "named",
+                      "name": "Benitoite.Integer.Integer"
+                    },
+                    "arguments": [],
+                    "ix": {
+                      "fixed": "top"
+                    }
+                  },
+                  "predicate": {
+                    "left": {
+                      "index": 0,
+                      "tag": "argument"
+                    },
+                    "right": {
+                      "tag": "self"
+                    },
+                    "tag": "le"
+                  }
+                }
+              }
+            ],
+            "recordPredicate": {
+              "left": {
+                "left": {
+                  "tag": "integer",
+                  "value": "0"
+                },
+                "right": {
+                  "constructor": "Bounded.Span",
+                  "index": 0,
+                  "of": {
+                    "tag": "self"
+                  },
+                  "record": "Bounded.Span",
+                  "sort": "integer",
+                  "tag": "field"
+                },
+                "tag": "le"
+              },
+              "right": {
+                "left": {
+                  "constructor": "Bounded.Span",
+                  "index": 0,
+                  "of": {
+                    "tag": "self"
+                  },
+                  "record": "Bounded.Span",
+                  "sort": "integer",
+                  "tag": "field"
+                },
+                "right": {
+                  "constructor": "Bounded.Span",
+                  "index": 1,
+                  "of": {
+                    "tag": "self"
+                  },
+                  "record": "Bounded.Span",
+                  "sort": "integer",
+                  "tag": "field"
+                },
+                "tag": "le"
+              },
+              "tag": "and"
+            }
+          },
+          "edges": [],
+          "component": [
+            "Bounded.Span"
+          ],
+          "minimum": 0,
+          "parameters": [],
+          "shrinkEquality": []
+        },
+        {
+          "name": "Bounded.Window",
+          "structure": {
+            "type": "Bounded.Window",
+            "visibility": "public",
+            "opaque": false,
+            "canConstruct": true,
+            "canInspect": true,
+            "typeParams": [],
+            "fields": [
+              {
+                "name": "low",
+                "type": {
+                  "tag": "refined",
+                  "base": {
+                    "tag": "application",
+                    "head": {
+                      "tag": "named",
+                      "name": "Benitoite.Integer.Integer"
+                    },
+                    "arguments": [],
+                    "ix": {
+                      "fixed": "top"
+                    }
+                  },
+                  "predicate": {
+                    "left": {
+                      "tag": "integer",
+                      "value": "0"
+                    },
+                    "right": {
+                      "tag": "self"
+                    },
+                    "tag": "le"
+                  }
+                }
+              },
+              {
+                "name": "high",
+                "type": {
+                  "tag": "refined",
+                  "base": {
+                    "tag": "application",
+                    "head": {
+                      "tag": "named",
+                      "name": "Benitoite.Integer.Integer"
+                    },
+                    "arguments": [],
+                    "ix": {
+                      "fixed": "top"
+                    }
+                  },
+                  "predicate": {
+                    "left": {
+                      "index": 0,
+                      "tag": "argument"
+                    },
+                    "right": {
+                      "tag": "self"
+                    },
+                    "tag": "le"
+                  }
+                }
+              }
+            ],
+            "recordPredicate": {
+              "left": {
+                "left": {
+                  "tag": "integer",
+                  "value": "0"
+                },
+                "right": {
+                  "constructor": "Bounded.Span",
+                  "index": 0,
+                  "of": {
+                    "tag": "self"
+                  },
+                  "record": "Bounded.Span",
+                  "sort": "integer",
+                  "tag": "field"
+                },
+                "tag": "le"
+              },
+              "right": {
+                "left": {
+                  "constructor": "Bounded.Span",
+                  "index": 0,
+                  "of": {
+                    "tag": "self"
+                  },
+                  "record": "Bounded.Span",
+                  "sort": "integer",
+                  "tag": "field"
+                },
+                "right": {
+                  "constructor": "Bounded.Span",
+                  "index": 1,
+                  "of": {
+                    "tag": "self"
+                  },
+                  "record": "Bounded.Span",
+                  "sort": "integer",
+                  "tag": "field"
+                },
+                "tag": "le"
+              },
+              "tag": "and"
+            },
+            "baseRecord": "Bounded.Span",
+            "aliasType": {
+              "tag": "refined",
+              "base": {
+                "tag": "application",
+                "head": {
+                  "tag": "named",
+                  "name": "Bounded.Span"
+                },
+                "arguments": [],
+                "ix": {
+                  "fixed": "top"
+                }
+              },
+              "predicate": {
+                "left": {
+                  "left": {
+                    "constructor": "Bounded.Span",
+                    "index": 1,
+                    "of": {
+                      "tag": "self"
+                    },
+                    "record": "Bounded.Span",
+                    "sort": "integer",
+                    "tag": "field"
+                  },
+                  "right": {
+                    "tag": "neg",
+                    "value": {
+                      "constructor": "Bounded.Span",
+                      "index": 0,
+                      "of": {
+                        "tag": "self"
+                      },
+                      "record": "Bounded.Span",
+                      "sort": "integer",
+                      "tag": "field"
+                    }
+                  },
+                  "tag": "add"
+                },
+                "right": {
+                  "tag": "integer",
+                  "value": "10"
+                },
+                "tag": "le"
+              }
+            }
+          },
+          "edges": [
+            {
+              "tag": "application",
+              "head": {
+                "tag": "named",
+                "name": "Bounded.Span"
+              },
+              "arguments": [],
+              "ix": {
+                "fixed": "top"
+              }
+            }
+          ],
+          "component": [
+            "Bounded.Window"
+          ],
+          "minimum": 0,
+          "parameters": [],
+          "shrinkEquality": []
+        }
+      ],
+      "budgetRule": "minimum+max(size,0);reserve-required;subtract-consumed;independent-scc;v1",
+      "dependencyPlans": [
+        {
+          "name": "Bounded.Window",
+          "config": {
+            "json": {
+              "keys": {},
+              "decode": "decodeWindow",
+              "encode": "encodeWindow"
+            },
+            "region": "window",
+            "source": "Bounded.bnt",
+            "type": "Bounded.Window",
+            "fields": {}
+          },
+          "customSignatures": {},
+          "implementations": []
+        }
+      ],
+      "generatedSignatures": {
+        "typeParams": [],
+        "valueParameters": [],
+        "shrinkEquality": [],
+        "traits": {}
+      },
+      "semanticSha256": "233064fece06164e684a3958e71e2ffab3a5af9c4b1a7be185d44ea8b1b9fe16",
+      "outputSha256": "4ffc4f3bfa8a2a9699280f79358ff5c909fdb930388c189ddbd2534a9a2662b4"
     }
   ]
 }

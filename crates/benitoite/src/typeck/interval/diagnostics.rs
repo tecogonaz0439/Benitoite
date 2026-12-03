@@ -1,5 +1,5 @@
 //! 元の演算・原因・一次位置による算術と固定域の警告の統合
-//! （設計書 02-05「警告」、02-10「警告の扱い」）。
+//! （設計書 02-05「Warnings」、02-10「Handling warnings」）。
 
 use super::BodyReport;
 use super::arithmetic::{Candidate, Cause, TargetOperation};

@@ -1,0 +1,28 @@
+{
+  "label": "check/release",
+  "argv": [
+    "scripts/check.sh",
+    "--level",
+    "release",
+    "--base",
+    "80e8127a4f7edff946529153b2002666cc35edc1",
+    "--only",
+    "advisories"
+  ],
+  "cwd": "<repo>",
+  "started": "2026-12-02T00:31:15.166401+00:00",
+  "returncode": 0,
+  "timedOut": false,
+  "finished": "2026-12-02T00:31:16.919849+00:00",
+  "elapsedSeconds": 1.753444958,
+  "stdout": {
+    "path": "commands/008/stdout.raw",
+    "sha256": "c3186165cd7c83110e84176077504b3fff5b341e542e6159c8600db2633750c9",
+    "bytes": 70614
+  },
+  "stderr": {
+    "path": "commands/008/stderr.raw",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  }
+}

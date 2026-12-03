@@ -1,0 +1,15 @@
+//! ```benitoite check
+//! dependency Words
+//!   path "deps/words"
+//! end dependency
+//! import Words.Word
+//! ```
+//! ```benitoite error
+//! dependency Words
+//!   path "deps/words"
+//! end dependency
+//! import Words.Word
+//! ```
+//! ```diagnostic
+//! E0933
+//! ```

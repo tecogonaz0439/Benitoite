@@ -1,5 +1,5 @@
 //! 実際の交換器を旧版の独立した corpus 10 と照合する
-//! （設計書 07-04「01-12 との対応」）。
+//! （設計書 07-04「Correspondence with 01-12」）。
 // テストの失敗は panic で表す（AGENTS.md「`#[allow]` を書いてよい箇所」）。
 #![allow(
     clippy::unwrap_used,
@@ -9,11 +9,20 @@
     clippy::arithmetic_side_effects
 )]
 #[path = "exchange.rs"]
-mod exchange;
+pub(crate) mod exchange;
 
 use crate::pipeline::CheckedProgram;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
+
+// 同じ交換器を lib にも組み込むため、ここでも新しい有限構文の契約を検査する。
+#[test]
+fn refinement_exchange_contracts_match_lean() {
+    exchange::refined::predicates_match_lean_json();
+    exchange::refined::variables_follow_lean_closing();
+    exchange::refined::mapping_failure_stops();
+    exchange::refined::unwritable_constructor_stops();
+}
 
 fn rename(value: &mut Value, names: &BTreeMap<String, String>) {
     match value {
@@ -28,32 +37,6 @@ fn rename(value: &mut Value, names: &BTreeMap<String, String>) {
     }
 }
 
-// corpus 10 の名前の原子は Top、組み込みの呼び出しは範囲変数なしの空列とする。
-// 固定入力は変更せず、現在の出力との比較に必要な表現だけを合わせる。
-fn legacy_scope_defaults(value: &mut Value) {
-    match value {
-        Value::Object(fields) => {
-            if let Some(Value::Object(atom)) = fields.get_mut("name")
-                && atom.len() == 1
-                && atom.get("value").is_some_and(Value::is_string)
-            {
-                atom.insert("ix".into(), json!({"fixed":"top"}));
-            }
-            for tag in ["prim", "primName"] {
-                if let Some(Value::Object(call)) = fields.get_mut(tag)
-                    && call.contains_key("tys")
-                {
-                    assert!(!call.contains_key("ranges"), "corpus 10 has no call ranges");
-                    call.insert("ranges".into(), json!([]));
-                }
-            }
-            fields.values_mut().for_each(legacy_scope_defaults);
-        }
-        Value::Array(values) => values.iter_mut().for_each(legacy_scope_defaults),
-        Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => {}
-    }
-}
-
 // 関門: Die の辞書・標準参照・説明と独立した期待コアへの投影を守る。
 // 本番 parser は拒否を保つため、統合入力にはこの分岐へ達する入力がない。
 // 既存の cfg(test) の解析入口を使い、本番の API やフラグは加えない。
@@ -63,7 +46,7 @@ fn typed_try_exchange_matches_independent_corpus_ten() {
         "../../../../formal/tests/try-exchange/corpus.json"
     ))
     .unwrap();
-    let stdlib = exchange::complete_stdlib();
+    let stdlib = exchange::complete_stdlib().expect("checked standard library");
     for (index, params, input, suffix, result) in [
         (
             0,
@@ -127,33 +110,39 @@ fn typed_try_exchange_matches_independent_corpus_ten() {
         assert_eq!(definitions.len(), 1);
         let mut input = json!({"group":"golden","name":"typed-die","excluded":[],
             "definitions":definitions,"constants":[],"dataTypes":[]});
-        let operations = exchange::named_operation_tables(&p, &core);
-        let classes = exchange::named_class_tables(&p, &core);
+        let operations =
+            exchange::named_operation_tables(&p, &core).expect("exchange declarations");
+        let classes = exchange::named_class_tables(&p, &core).expect("exchange declarations");
         for part in [operations, classes] {
             for (key, value) in part.as_object().unwrap() {
                 input[key] = value.clone();
             }
         }
-        let table = exchange::named_builtin_tables(&p, &input, &stdlib);
+        let mut coverage = Value::Null;
+        exchange::attach_metadata(&p, &mut input, &stdlib, &mut coverage)
+            .expect("exchange metadata");
         let declarations: Value = serde_json::from_slice(
-            &exchange::to_vec(&exchange::named_stdlib_declarations(&p, &core, &input)).unwrap(),
+            &exchange::to_vec(
+                exchange::Document::Stdlib,
+                &exchange::named_stdlib_declarations(&p, &core, &input)
+                    .expect("standard declarations"),
+            )
+            .unwrap(),
         )
         .unwrap();
-        let mut coverage = Value::Null;
-        exchange::attach_metadata(&mut input, &table, &mut coverage);
         let nonce = getrandom::u64().unwrap();
         let directory = std::env::temp_dir().join(format!(
             "benitoite-die-exchange-{}-{index}-{nonce:016x}",
             std::process::id()
         ));
         std::fs::create_dir(&directory).unwrap();
-        let mut stream = exchange::InputStream::new(&directory, "die");
+        let mut stream = exchange::InputStream::new(&directory, "die", exchange::Document::Corpus);
         stream.push(&input);
         assert_eq!(stream.count, 1);
         let path = directory.join("corpus.json");
         stream.finish(
             &path,
-            json!({"version":15,"operators":exchange::operators()}),
+            json!({"version":17,"operators":exchange::operators()}),
         );
         let written: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
         std::fs::remove_file(path).unwrap();
@@ -227,7 +216,8 @@ fn typed_try_exchange_matches_independent_corpus_ten() {
         let mut actual = actual.clone();
         rename(&mut actual, &names);
         let mut expected = fixture["inputs"][0]["definitions"][index]["scope"]["inScope"].clone();
-        legacy_scope_defaults(&mut expected);
+        // 固定入力は版17で書かれているので、そのまま比べる。
+        assert_eq!(fixture["version"], 17);
         // 旧版の独立入力の意味を保ち、新版の必須の空の行条件だけを補う。
         for layer in ["surface", "core"] {
             assert_eq!(expected[layer]["header"]["neffs"], 0);

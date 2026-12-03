@@ -1,0 +1,166 @@
+{
+  "candidateCommit": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "candidateTree": "498a7086df56c14e50801f92925781d4a398b79f",
+  "complete": true,
+  "noCandidateCEvidenceAdopted": true,
+  "reviewer": "Codex（取りまとめ。四担当の読解と採取元の正式照合を確認）",
+  "date": "2026-12-02",
+  "acceptedScope": "候補C3の実CLI、深い再帰、配布。許諾・勧告・四ツールには同日に実行したC2のうち入力を照合できた範囲を引用した。",
+  "globalV10AcceptanceEvaluated": false,
+  "evidence": [
+    {
+      "publishedFile": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.08/c3-cli/report.normalized.json.gz",
+      "sourceBytes": 512777,
+      "sourceSha256": "bf31139431b12802da6964c2e5b4930f8d975d4be32c0754b06f2ed0166b8698"
+    },
+    {
+      "publishedFile": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.08/c3-cli/reviews.normalized.json.gz",
+      "sourceBytes": 4686572,
+      "sourceSha256": "2fc06361ded8a7a2bf5ef94a3844b824fab4298f6d5a681761e38d62e6174e19"
+    },
+    {
+      "publishedFile": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.08/c3-cli/sections137.json",
+      "sourceBytes": 151124,
+      "sourceSha256": "acaf706237687475fc90f242b7a691b9aa5267d6e5d2b8a5ed845654c7c6d07f"
+    },
+    {
+      "publishedFile": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.08/c3-cli/capture-manifest.normalized.json.gz",
+      "sourceBytes": 2483,
+      "sourceSha256": "599fbc950e90bcdb198e47a8b283f86e0771afeea4a1c0ea69dfb055346a0099"
+    },
+    {
+      "publishedFile": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.08/c3-distribution/evidence/release/summary.redacted.json",
+      "sourceBytes": 130814,
+      "sourceSha256": "88df02a6c2323b5470c3d88bd5ea359c66b4a0223884d7a332d7eb63e580f2b1"
+    },
+    {
+      "publishedFile": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.08/c3-cited-local/check-citations.json",
+      "sourceBytes": 23957,
+      "sourceSha256": "ce2d343f8cbfecdd6fb4d1e744578f132666754639ca76b3603086b9f5d4cda5"
+    },
+    {
+      "publishedFile": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.08/c3-cited-local/input-identity.json",
+      "sourceBytes": 373759,
+      "sourceSha256": "cf007d3ab578af896fa0616365dda96c2d9462196a00b744943ecc06607e97a9"
+    },
+    {
+      "publishedFile": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.08/c3-cited-local/toolchain-citation.json",
+      "sourceBytes": 20166,
+      "sourceSha256": "2fc9c5c3b30ae339aba47c6941a259d6b3cb90ce19e5569e1927c4d8ce39f069"
+    }
+  ],
+  "cliRows": {
+    "accepted": 814,
+    "handoff": 3,
+    "outOfScope": 4
+  },
+  "sectionsRead": 137,
+  "controlsBeforeExecution": 56,
+  "cliIntegrity": {
+    "continuations": 8,
+    "exit_counts": {
+      "0": 301,
+      "1": 23,
+      "2": 244
+    },
+    "input_copies": 921,
+    "referenced_files": 3026,
+    "rows": 568,
+    "technical_identity_probes": 1,
+    "unique_pids": 568
+  },
+  "releaseStackPassed": 10,
+  "distributionCommands": 312,
+  "distributionChecks": 299,
+  "preflightControls": {
+    "passedPositive": 11,
+    "rejectedNegative": 45
+  },
+  "additionalConditions": {
+    "sites": 46,
+    "comparisons": 2178,
+    "differences": 0,
+    "checkedByOriginalComparator": 21,
+    "sourceOnly": 2
+  },
+  "inputsBeforeExecutionSha256": "9adb547d38b1a695f56d5778a65b20d2d0792a3672c54eb379dc3dc72b9aca95",
+  "captureIndexSha256": "d0ef7f9deb41252e2c116b65cdc9db51864b577db58c4a4c02855e0319ff29fd",
+  "sealSha256": "2453048bfc87817e8192f8995e4a20226830f197900387e861f099a2e8ab97f9",
+  "ordinaryBinarySha256": "bbbea4c805620d3dfde26ff4e5b4cc18378c6592f8a214750c6c93f9b4668dc8",
+  "pendingHandoffs": [
+    {
+      "id": "O084/根拠の区分",
+      "destination": "V10.09"
+    },
+    {
+      "id": "O086/根拠の区分",
+      "destination": "V10.09"
+    },
+    {
+      "id": "O157/根拠の区分",
+      "destination": "V10.09"
+    }
+  ],
+  "outOfScope": [
+    "O089/根拠の区分",
+    "O090/根拠の区分",
+    "O105/根拠の区分",
+    "DET-L28/組込み向けの構成"
+  ],
+  "externalObligations": [
+    {
+      "evidence": "主定理、例外、交換を候補の正式な全比較で読む",
+      "owner": "V10.09",
+      "sections": [
+        "O084"
+      ]
+    },
+    {
+      "evidence": "外部型/関数の除外各0、通常/名前付き/独立交換、borrow/ownの位置",
+      "owner": "V10.09",
+      "sections": [
+        "O086",
+        "O087",
+        "O088",
+        "O157"
+      ]
+    },
+    {
+      "evidence": "returned所属・交換の拒否を独立交換で読む",
+      "owner": "V10.09",
+      "sections": [
+        "O091",
+        "DET-R15"
+      ]
+    },
+    {
+      "evidence": "検査消去の脱糖箇所を正式な交換と結ぶ",
+      "owner": "V10.09",
+      "sections": [
+        "DET-L25"
+      ]
+    },
+    {
+      "evidence": "能動時間/待ち、19文書131箇所以上、52/9/2/1等の棚卸し。568起動から推定しない",
+      "owner": "計画/文書/所要の独立担当",
+      "sections": [
+        "O089",
+        "O090",
+        "O102",
+        "O105",
+        "O112"
+      ]
+    },
+    {
+      "evidence": "除外構成が存在しない既知の未確認。未実行であり成功数へ加えない",
+      "owner": "外部前提",
+      "sections": [
+        "O081",
+        "DET-L28"
+      ]
+    }
+  ],
+  "note": "証拠の大きさとSHA-256は公開加工前の実行原本、引用資料については公開版のバイトを示す。全比較の本番と全体の受け入れは別途判断する。",
+  "priorReceiptSha256": "ab3ed7c222fc2f8a612139c6472a5a9b354fb7a51c60c2baa053f5ecd36f7c83",
+  "confirmedExplanation": "13行についてrunPreflightの出力にstatus欄がないことを明記した。設計者向けの受理区分、観測、137節は同一である。採取済みの同一原本を中央で照合した。"
+}

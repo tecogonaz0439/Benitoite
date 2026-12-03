@@ -1,0 +1,88 @@
+[
+  {
+    "name": "build",
+    "command": "cargo build -p benitoite --all-targets",
+    "exit": 0,
+    "seconds": 59.908,
+    "bytes": 237,
+    "sha256": "068e83267a5206b40c613a7436ba1654711c9c4a9ca2f90a633d885dab5b5189",
+    "output": [
+      "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 59.78s"
+    ]
+  },
+  {
+    "name": "clippy",
+    "command": "cargo clippy -p benitoite --all-targets -- -D warnings",
+    "exit": 0,
+    "seconds": 21.774,
+    "bytes": 237,
+    "sha256": "2f9feea61d79985593f11f38688438eb1e891244db7b4f43787b68263ab0872f",
+    "output": [
+      "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 21.67s"
+    ]
+  },
+  {
+    "name": "fmt",
+    "command": "cargo fmt --all -- --check",
+    "exit": 0,
+    "seconds": 3.908,
+    "bytes": 78,
+    "sha256": "d2993bc68ad9a63f711c8f5473155e2ba00fdcd461220cc3849185f2f9ad93e6",
+    "output": []
+  },
+  {
+    "name": "at-exact",
+    "command": "cargo test -p benitoite --test desugar_export -- --exact scope_tables::at_entry::exports_at_entry_comparison --nocapture",
+    "exit": 0,
+    "seconds": 1.736,
+    "bytes": 417,
+    "sha256": "304bab8a02c6fbf6cc3072cc6912f51965e27eb638386a43a6bcbb1d5652ba62",
+    "output": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 58 filtered out; finished in 0.59s"
+    ]
+  },
+  {
+    "name": "desugar_export",
+    "command": "cargo test -p benitoite --test desugar_export",
+    "exit": 0,
+    "seconds": 15.012,
+    "bytes": 3672,
+    "sha256": "badfdd8e7f4d523bcaa6005a97211e3dcd18f24ffd4df8f0575d925a61aabad3",
+    "output": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 58 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 14.86s"
+    ]
+  },
+  {
+    "name": "scoped_calls",
+    "command": "cargo test -p benitoite --test scoped_calls",
+    "exit": 0,
+    "seconds": 6.569,
+    "bytes": 5167,
+    "sha256": "42eefbc4bf517031f558d903050c3a3552b3fbd86503da2c059ceeee6c620223",
+    "output": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s",
+      "test result: ok. 68 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.53s"
+    ]
+  },
+  {
+    "name": "lib",
+    "command": "cargo test -p benitoite --lib",
+    "exit": 101,
+    "seconds": 112.215,
+    "bytes": 194135,
+    "sha256": "4adfd10acd6cf1f677246a7d3a75e9a7c06cb1ca013b0129a4ae45e5d840e192",
+    "output": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s",
+      "    runtime::io::http::tests::continue_waits_for_writable_before_reading_body_and_sends_once",
+      "    runtime::io::http::tests::rejected_connection_closes_only_after_discard_limit",
+      "    runtime::io::http::tests::rejected_connection_closes_when_peer_shuts_down_write",
+      "    runtime::io::http::tests::rejected_connection_deadline_survives_registration_retry",
+      "    runtime::io::http::tests::resume_finishes_pending_response_without_replacement_bytes",
+      "    runtime::io::http::tests::stopping_an_exchange_with_a_pending_or_dispatched_release_closes_without_waiting",
+      "test result: FAILED. 2074 passed; 6 failed; 33 ignored; 0 measured; 0 filtered out; finished in 110.87s",
+      "error: test failed, to rerun pass `-p benitoite --lib`"
+    ]
+  }
+]

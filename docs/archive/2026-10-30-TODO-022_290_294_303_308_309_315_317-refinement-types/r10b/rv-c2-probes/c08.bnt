@@ -1,0 +1,10 @@
+function mk(n: Integer) -> Result[Integer, function(x: Integer{v | n < v}) -> Unit]
+  return Result.Ok(1)
+end function
+function main() -> Unit
+  bind r <- mk(n: 5)
+  match r with
+    case Result.Error(f) -> f(x: 1)
+    case Result.Ok(_) -> ()
+  end match
+end function

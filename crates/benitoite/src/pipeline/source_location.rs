@@ -1,5 +1,5 @@
 //! 解決済みの位置の式を型検査前に通常レコードへ展開する
-//! （設計書 02-04「位置の式の事前展開」）。
+//! （設計書 02-04「Pre-expansion of source location expressions」）。
 
 use crate::base::{BindingId, FileId, IdGen, Source, SourceTable};
 use crate::cli::tools::doc_examples::SourceMap;
@@ -13,6 +13,8 @@ use crate::syntax::ast::*;
 pub(crate) struct DocOrigin<'a> {
     pub source: &'a Source,
     pub map: &'a SourceMap,
+    /// 検査の位置対応とは別に、仮入口が参照できる設定を元入口での観測に限る。
+    pub configs: &'a crate::modules::settings::ConfigSnapshot,
 }
 
 enum Pending<'a> {
@@ -110,7 +112,7 @@ pub(super) fn expand(
                 if let Some(source) = source {
                     let lc = source.line_col(point);
                     // 診断の依存識別は保つ。絶対指定の入口だけはホストのパスを埋め込まない
-                    // （設計書 01-03「位置の式」）。
+                    // （設計書 01-03「Source location expression」）。
                     let path = std::path::Path::new(source.name());
                     let file = if path.is_absolute() {
                         modules

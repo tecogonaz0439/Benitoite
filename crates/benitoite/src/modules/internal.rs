@@ -1,4 +1,4 @@
-//! 構文に必要な標準モジュールを抽出する（設計書 02-04「依存グラフと循環の検出」）。
+//! 構文に必要な標準モジュールを抽出する（設計書 02-04「Dependency graph and cycle detection」）。
 use super::ModulePath;
 use crate::base::Span;
 use crate::syntax::ast::*;

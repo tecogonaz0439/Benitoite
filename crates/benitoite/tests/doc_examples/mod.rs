@@ -1,5 +1,5 @@
-//! 文書に載せたコードの例の検査の共通の部分（設計書 06-06「同梱の Agent Skill の構成」・
-//! 「言語の文書と日本語の訳」）。
+//! 文書に載せたコードの例の検査の共通の部分（設計書 06-06「Bundled Agent Skill layout」・
+//! 「Language documentation and Japanese translations」）。
 //! `tests/skill_examples.rs`（同梱の Skill の手で書く文書）と `tests/reference_examples.rs`
 //! （英語の言語リファレンス）が、同じ規則で例を検査するために使う。
 //!
@@ -26,9 +26,11 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, mpsc};
 use std::time::Duration;
 
+use benitoite::base::{FileId, IdGen, SourceKind};
 use benitoite::cli::{self, CliEnv, DevPanic};
 use benitoite::runtime::heap::HeapConfig;
 use benitoite::runtime::run::{NoInterrupt, OutputTarget, StdinSource};
+use benitoite::syntax::{ast::HeaderItem, lexer, newline, parser};
 use benitoite::vm::ExecMode;
 
 use benitoite::cli::tools::doc_examples::Expectation as Check;
@@ -90,20 +92,26 @@ static NEXT_DIRECTORY: AtomicUsize = AtomicUsize::new(0);
 const TIME_LIMIT: Duration = Duration::from_secs(60);
 
 /// 別のスレッドで実行し、上限を超えたら `None` を返す（スレッドは置き去りにする）。
-fn execute(subcommand: &str, directory: &Path) -> Option<(u8, String, String)> {
+fn execute(subcommand: &str, directory: &Path, project: bool) -> Option<(u8, String, String)> {
     let (sender, receiver) = mpsc::channel();
     let subcommand = subcommand.to_string();
     let directory = directory.to_path_buf();
     std::thread::spawn(move || {
         // 上限を超えて受け手が去った後の送信の失敗は無視してよい。
-        sender.send(execute_now(&subcommand, &directory)).ok();
+        sender
+            .send(execute_now(&subcommand, &directory, project))
+            .ok();
     });
     receiver.recv_timeout(TIME_LIMIT).ok()
 }
 
-fn execute_now(subcommand: &str, directory: &Path) -> (u8, String, String) {
-    let script = directory.join("main.bnt");
-    let args = vec![OsString::from(subcommand), script.into_os_string()];
+fn execute_now(subcommand: &str, directory: &Path, project: bool) -> (u8, String, String) {
+    let target = if project {
+        directory.to_path_buf()
+    } else {
+        directory.join("main.bnt")
+    };
+    let args = vec![OsString::from(subcommand), target.into_os_string()];
     let command = cli::parse_args(args).unwrap();
     let stdout = Arc::new(Mutex::new(Vec::new()));
     let stderr = Arc::new(Mutex::new(Vec::new()));
@@ -121,11 +129,40 @@ fn execute_now(subcommand: &str, directory: &Path) -> (u8, String, String) {
             heap: HeapConfig::default(),
             dev_panic: DevPanic::None,
             dev_alloc_stats: false,
+            dev_proof_attempts: false,
         },
     );
     let out = String::from_utf8_lossy(&stdout.lock().unwrap()).into_owned();
     let err = String::from_utf8_lossy(&stderr.lock().unwrap()).into_owned();
     (exit, out, err)
+}
+
+fn needs_project(example: &Example) -> bool {
+    if example
+        .files
+        .iter()
+        .any(|(name, _)| Path::new(name) == Path::new("package.bnt"))
+    {
+        return true;
+    }
+    // 先頭の項目だけで入口の形を選ぶ。構文の診断は同じ本文を読む CLI に任せる
+    // （設計書 06-06「Language documentation and Japanese translations」）。
+    let file = FileId(0);
+    let source = example.source.as_bytes();
+    let lexed = lexer::lex(file, source);
+    parser::parse(
+        file,
+        SourceKind::User,
+        source,
+        newline::resolve_newlines(lexed.tokens),
+        lexed.comments,
+        lexed.pending,
+        &mut IdGen::default(),
+    )
+    .module
+    .header
+    .iter()
+    .any(|item| matches!(item, HeaderItem::Dependency(_)))
 }
 
 /// 例を一つ検査し、期待との差を返す。
@@ -152,7 +189,7 @@ pub fn check_example(example: &Example) -> Option<String> {
         Check::Static | Check::Error { .. } => "check",
         Check::Test => "test",
     };
-    let Some((code, out, err)) = execute(subcommand, &directory) else {
+    let Some((code, out, err)) = execute(subcommand, &directory, needs_project(example)) else {
         // 置き去りにしたスレッドがまだ使うので、ディレクトリは消さない。
         return Some(format!(
             "{subcommand}: did not finish within {TIME_LIMIT:?}"

@@ -1,0 +1,22 @@
+type Pos = Integer{v | 0 < v}
+function need(n: Pos) -> Unit
+  ()
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+function lt(a: Integer, b: Integer{v | a < v}) -> Unit
+  ()
+end function
+function app[A, B](x: A, f: function(value: A) -> B) -> B
+  return f(value: x)
+end function
+function same(value: Integer) -> Integer{v | v = value}
+  return value
+end function
+function f(m: Integer) -> Unit
+  lt(a: m, b: app(x: m, f: same))
+end function
+function main() -> Unit
+  ()
+end function

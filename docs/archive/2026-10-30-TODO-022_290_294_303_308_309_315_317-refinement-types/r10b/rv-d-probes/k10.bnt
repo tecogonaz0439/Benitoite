@@ -1,0 +1,14 @@
+record Span
+  low: Integer
+  high: Integer{h | low <= h}
+end record
+function need(s: Span{x | Span.low(x) <= Span.high(x)}) -> Unit
+  ()
+end function
+function f(a: Integer, b: Integer{v | a <= v}) -> Span{x | Span.low(x) <= Span.high(x)}
+  bind ctor <- Span
+  return ctor(low: a, high: b)
+end function
+function main() -> Unit
+  ()
+end function

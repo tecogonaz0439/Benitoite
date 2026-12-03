@@ -1,0 +1,55 @@
+1b2fd636c:formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean:84:private theorem model_wellFormed : modelProgram.WellFormed where
+1b2fd636c:formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean:293:    modelProgram.WellFormed ∧ modelProgram.WellTyped modelBuiltins ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean:360:    modelProgram.WellFormed ∧ modelProgram.WellTyped modelBuiltins ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean:372:    ∃ σ, σ.Valid ∧ modelProgram.WellFormed ∧ modelProgram.WellTyped modelBuiltins ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean:66:private theorem model_wellFormed : modelProgram.WellFormed where
+1b2fd636c:formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean:573:    modelProgram.WellFormed ∧ modelProgram.WellTyped modelBuiltins ∧ modelBuiltins.CoreAssumptions modelProgram ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/LegacyImplementationEmbeddingExamples.lean:235:private theorem old_formed : Benitoite.Release.Program.WellFormed program := by
+1b2fd636c:formal/Benitoite/Release/Refinement/LegacyImplementationEmbeddingExamples.lean:268:    Benitoite.Release.Program.WellFormed program ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/LegacyImplementationEmbeddingExamples.lean:271:    Program.WellFormed (embedProgramWithKinds kinds program) ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/LegacyProgramEmbeddingExamples.lean:104:private theorem old_scoped : Benitoite.Release.Program.WellFormed program := by
+1b2fd636c:formal/Benitoite/Release/Refinement/LegacyProgramEmbeddingExamples.lean:121:theorem program_well_formed : Program.WellFormed (embedProgramWithKinds kinds program) :=
+1b2fd636c:formal/Benitoite/Release/Refinement/LegacyProgramTyping.lean:240:    (inputs : LegacyDeclarationInputs K P0 B0 B) (old : Benitoite.Release.Program.WellFormed P0) :
+1b2fd636c:formal/Benitoite/Release/Refinement/LegacyProgramTyping.lean:241:    Program.WellFormed (embedProgramWithKinds K P0) := by
+1b2fd636c:formal/Benitoite/Release/Refinement/MainTheorems.lean:155:  have hP : emptyProgram.WellFormed :=
+1b2fd636c:formal/Benitoite/Release/Refinement/NormalReplyExamples.lean:191:private theorem model_wellFormed : modelProgram.WellFormed where
+1b2fd636c:formal/Benitoite/Release/Refinement/NormalReplyExamples.lean:545:    ∃ σ, σ.Valid ∧ modelProgram.WellFormed ∧ modelProgram.WellTyped modelBuiltins ∧
+1b2fd636c:formal/Benitoite/Release/Refinement/OperationStateExamples.lean:324:private theorem model_wellFormed : modelProgram.WellFormed where
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtension.lean:14:- `Program.Additions P P' B`: P に無く P' にある宣言の義務。整形式・型付け・変性・効果の検査のうち、追加された宣言の
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtension.lean:75:structure Program.Additions (P P' : Program) (B : Builtins) : Prop where
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtension.lean:88:  /-- 暫定（LMR.02/03 の段の間だけ。`Program.WellFormed.opRanges` と同じ）。最後の段で外す。 -/
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtension.lean:90:  /-- 暫定（`Program.WellFormed.methRanges` と同じ）。最後の段で外す。 -/
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtension.lean:100:theorem Program.Additions.freshEffects {P P' B} (h : Program.Additions P P' B) :
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtension.lean:123:  P.WellTyped B → P.WellFormed → P.EffectsOk B → Program.Extends P P' → Program.Additions P P' B →
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:1123:theorem Program.WellFormed.compose {B} (h : P.Extends P') (himpls : ∀ i id, P.impls i = some id → (P.classes id.cls).isSome)
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:1124:    (hwf : P.WellFormed) (hadd : Program.Additions P P' B) : P'.WellFormed where
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:1179:    (hadd : Program.Additions P P' B) : P'.EffectsOk B := by
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean:1302:    (hadd : Program.Additions P P' B) : P'.VarianceValid := by
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramWellFormed.lean:75:structure Program.WellFormed (P : Program) : Prop where
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramWellFormed.lean:91:theorem Program.WellFormed.op_scoped_no_ranges {P : Program} (hP : P.WellFormed)
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramWellFormed.lean:101:theorem Program.WellFormed.meth_scoped_no_ranges {P : Program} (hP : P.WellFormed)
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramWellFormed.lean:109:/-- 暫定（`Program.WellFormed.opRanges` を読む）: 形成の下では、空でない範囲の列は操作の宣言に適合しない。 -/
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramWellFormed.lean:110:theorem Program.WellFormed.op_no_ranges {P : Program} (hP : P.WellFormed) {o : OpName} {od : OpDecl}
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramWellFormed.lean:115:/-- 暫定（`Program.WellFormed.methRanges` を読む）: 形成の下では、空でない範囲の列はメソッドに適合しない。 -/
+1b2fd636c:formal/Benitoite/Release/Refinement/ProgramWellFormed.lean:116:theorem Program.WellFormed.meth_no_ranges {P : Program} (hP : P.WellFormed) {cl : ClassName} {cd : ClassDecl}
+1b2fd636c:formal/Benitoite/Release/Refinement/RangeScopedRuntime.lean:120:theorem Program.WellFormed.def_body_instR_rangesScoped {P : Program} (hP : P.WellFormed)
+1b2fd636c:formal/Benitoite/Release/Refinement/RangeScopedRuntime.lean:178:theorem Program.WellFormed.impl_body_rangesScoped {P : Program} (hP : P.WellFormed)
+1b2fd636c:formal/Benitoite/Release/Refinement/RangeScopedRuntime.lean:187:theorem Program.WellFormed.impl_body_instR_rangesScoped {P : Program} (hP : P.WellFormed)
+1b2fd636c:formal/Benitoite/Release/Refinement/RangeScopedRuntime.lean:196:theorem Program.WellFormed.def_rangeClosure {P : Program} (hP : P.WellFormed)
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelApplication.lean:67:    (hw : (program externals).ExternalWF) (hadd : Program.Additions (program externals) P (complete L T A)) :
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelApplication.lean:78:    (hw : (program externals).ExternalWF) (hadd : Program.Additions (program externals) P (complete L T A))
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean:115:    Program.Additions (program externals) (userProgram externals) B := by
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean:121:  case opRanges => intro o od hn hd; exact (by cases hd)
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean:122:  case methRanges => intro c cd hn hd; exact (by cases hd)
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelComposedRows.lean:374:    (hadd : Program.Additions (program externals) P B) : P.WellTyped B := by
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelComposedRows.lean:387:    (hw : (program externals).ExternalWF) (hadd : Program.Additions (program externals) P B) : P.WellFormed :=
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelComposedRows.lean:392:    (hadd : Program.Additions (program externals) P B) : P.EffectsOk B :=
+1b2fd636c:formal/Benitoite/Release/Refinement/StandardModelComposedRows.lean:452:    (B : Builtins) : Program.Additions (program externals) (program externals) B where
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Examples.lean:41:theorem mainProgram_wellFormed : mainProgram.WellFormed where
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/OpenPatterns.lean:17:theorem Program.WellFormed.patternRangesClosed {P : Program} (h : P.WellFormed) : PatternRangesClosed P :=
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Theorems.lean:83:structure Program.WellFormed (p : Program) : Prop where
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceLibrary.lean:52:    Refinement.Program.Additions base (linkProgram base q.opPrim p) q.B := by
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceLibrary.lean:133:  case opRanges => intro o od _ ho; exact hwf.types.opRanges o od ho
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceLibrary.lean:134:  case methRanges => intro c cd _ hc; exact hwf.types.methRanges c cd hc
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceMain.lean:16:    Refinement.Program.Additions base (desugarProgram op p) B := by
+1b2fd636c:formal/Benitoite/Release/Refinement/SurfaceMainExamples.lean:130:    Refinement.Program.Additions (StandardModel.program []) (desugarProgram op Examples.mainProgram)

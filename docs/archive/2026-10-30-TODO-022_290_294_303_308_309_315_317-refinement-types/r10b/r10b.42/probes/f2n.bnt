@@ -1,0 +1,16 @@
+function needOne(n: Integer{v | v = 1}) -> Unit
+  ()
+end function
+
+function consume(cb: function(f: function(p: Integer, q: Integer) -> Integer{v | v = q}, y: Integer) -> Integer{v | v = y}, a: Integer) -> Unit
+  ()
+end function
+
+function bad(f: function(p: Integer, q: Integer) -> Integer{v | v = q}, y: Integer) -> Integer{v | v = 0}
+  return 0
+end function
+
+function main() -> Unit
+  bind h <- consume(a: _, cb: _)
+  h(a: 0, cb: bad)
+end function

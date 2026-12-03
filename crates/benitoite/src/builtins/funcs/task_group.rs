@@ -1,4 +1,4 @@
-//! タスクの集まりの構築と起動（設計書 01-11「タスクの集まり」）。
+//! タスクの集まりの構築と起動（設計書 01-11「Task groups」）。
 
 use crate::builtins::iface::{BuiltinDecl, builtin};
 use crate::builtins::iface::{Spawn, SpawnMode, StateReply};

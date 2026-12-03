@@ -1,0 +1,49 @@
+⚠ [99/109] Replayed Benitoite.Release.Refinement.TypeSubst
+warning: Benitoite/Release/Refinement/TypeSubst.lean:224:51: This simp argument is unused:
+  rawApply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Ty.rawBind, shiftTypes, Ty.rawBind_shiftTypes, rawBindTys_shiftTypes, Eff.rawBind_shiftTypes,
+    Tel.rawBind_shiftTypes]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [101/109] Replayed Benitoite.Release.Refinement.RangeSubst
+warning: Benitoite/Release/Refinement/RangeSubst.lean:407:6: This simp argument is unused:
+  rawApply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Ty.rawMapRanges, Ty.rawBind, Ty.rawMapRanges_rangesOnly, mapRangesTys_rangesOnly,
+    Eff.rawMapRanges_rangesOnly, Tel.rawMapRanges_rangesOnly, mapIx_rangeAt]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [108/109] Built Benitoite.Release.Refinement.Surface.ClauseCoverage (912ms)
+✖ [109/109] Building Benitoite.Release.Refinement.Surface.CheckCompare (873ms)
+trace: .> LEAN_PATH=<repo>/formal/.lake/build/lib/lean <elan>/toolchains/leanprover--lean4---v4.34.1/bin/lean -M 12288 <repo>/formal/Benitoite/Release/Refinement/Surface/CheckCompare.lean -o <repo>/formal/.lake/build/lib/lean/Benitoite/Release/Refinement/Surface/CheckCompare.olean -i <repo>/formal/.lake/build/lib/lean/Benitoite/Release/Refinement/Surface/CheckCompare.ilean -c <repo>/formal/.lake/build/ir/Benitoite/Release/Refinement/Surface/CheckCompare.c --setup <repo>/formal/.lake/build/ir/Benitoite/Release/Refinement/Surface/CheckCompare.setup.json --json
+error: Benitoite/Release/Refinement/Surface/CheckCompare.lean:112:30: Dependent elimination failed: Failed to solve equation
+  true =
+    match Atom.name l (RangeIx.fixed (RangeExpr.absolute range✝)), Atom.rho i with
+    | Atom.name l (RangeIx.fixed (RangeExpr.absolute Scope.Domain.Range.top)), Atom.name m (RangeIx.rvar i) =>
+      decide (l = m ∧ i < n)
+    | x, x_1 => false
+error: Benitoite/Release/Refinement/Surface/CheckCompare.lean:114:34: Dependent elimination failed: Failed to solve equation
+  true =
+    match Atom.name l (RangeIx.fixed (RangeExpr.absolute range✝)), Atom.name m (RangeIx.fixed r) with
+    | Atom.name l (RangeIx.fixed (RangeExpr.absolute Scope.Domain.Range.top)), Atom.name m (RangeIx.rvar i) =>
+      decide (l = m ∧ i < n)
+    | x, x_1 => false
+error: Benitoite/Release/Refinement/Surface/CheckCompare.lean:116:61: Application type mismatch: The argument
+  h
+has type
+  (match Atom.name l (RangeIx.fixed (RangeExpr.absolute range✝)), Atom.name m (RangeIx.rvar i) with
+    | Atom.name l (RangeIx.fixed (RangeExpr.absolute Scope.Domain.Range.top)), Atom.name m (RangeIx.rvar i) =>
+      decide (l = m ∧ i < n)
+    | x, x_1 => false) =
+    true
+but is expected to have type
+  decide ?m.305 = true
+in the application
+  of_decide_eq_true h
+error: Benitoite/Release/Refinement/Surface/CheckCompare.lean:116:30: Tactic `rcases` failed: `x✝ : ?m.305` is not an inductive datatype
+Some required targets logged failures:
+- Benitoite.Release.Refinement.Surface.CheckCompare
+error: build failed

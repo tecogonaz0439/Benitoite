@@ -1,0 +1,200 @@
+{
+  "C3_measured": false,
+  "check_inputs": {
+    "actual_input_uses": 234,
+    "actual_unique_inputs": 117,
+    "alloc": false,
+    "features": {
+      "after": {
+        "builders": true,
+        "shrink_steps": true,
+        "timing_probe": true
+      },
+      "before": {
+        "builders": true,
+        "shrink_steps": true,
+        "timing_probe": true
+      }
+    },
+    "generator_sha256": {
+      "analysis.py": "43a61a0f693600891160fcd8b0438725da6235abd240f2895cd482cb7dd70162",
+      "bridge_probe.py": "f738daf014b15b0af60f34145534f2c5edbaba6e681fefb460013e86064417d9",
+      "build.py": "1e8803c8cf3c86f7184a3326f2db37f79906a1ce8cc560840d004f3f2619b5b1",
+      "features.py": "d58ad113acf6c3337182464585cbd44cceba923daae0f0fa4ade98bb67f0e35c",
+      "model.py": "f72aef5f0f8702eac681ffcd0045c5a49d8ada3c5ae2549963dfc1d0bba5c29b",
+      "observations.py": "66d30dbf7798e28d86dd9e44cf2651af17012a6b021b63214eff1a2cd7a4cb04",
+      "run.py": "d783e248cec2b567918c0fe42706174622e8e63d4b1cecbc4e52aba4ec7cb97e",
+      "scenarios/__init__.py": "403207a657f89d1aaaa1867ec9c0b044506fbc3bc5747ac377345fe33140bab7",
+      "scenarios/bridge.py": "f8f99cc143053c1e2154f3ad4236d43e07da86dccbfb5ff75e5c00ecf9cb3839",
+      "scenarios/builders.py": "eab84db4e288d2189433c00109401bd2ab36935892864e0dcbf8077b98ae8997",
+      "scenarios/codegen.py": "fb569258bb551c787f5e40b25906c4c2af92a8148ccfaa62449c936982f59df6",
+      "scenarios/constraints.py": "b453bb47d7bb63be8829586cf4e1058d7fa94cea7eee6f2b8cff0b5a998c7666",
+      "scenarios/external_tests.py": "d82bd2b3646f3148370cc9cd0981ba505d66248c71af915b6bd4ff507ae82679",
+      "scenarios/functions.py": "2f9f858dc29761d144227ac6bd2f7391171952693488ec10663eac40399a4eaa",
+      "scenarios/patterns.py": "1f938843d9dbefe2c613e7a1c99ef7838c8dc837cab6db8608942bacaef0f66a",
+      "scenarios/runtime.py": "e46a65ac64089523e37e761b37c00126b9618ebc85047aa4a1f842e2b20366e0",
+      "scenarios/shrinking.py": "27f3c59bbed134e9265f7242771373dbae0a31e1d6326276f730911b075a9081",
+      "test_compare.py": "46c5ac2e980cd6a763f7be21c512bffddde4997d27c85f59f72b32a0acebdd17",
+      "test_scenarios.py": "6ce5a455706aaedaaf3cfc07dacf4d4e95ad5bc0ad2b2671092900e076c607c5",
+      "validation.py": "c2f1dff323124336b684e8b1ca86add2119ec263c29a2cc9c7edf4e81e6abd0e"
+    },
+    "identity": "input-identity.json",
+    "probe_source_sha256": "aafe02905dbe19d46d9a0978f7a73c90bd65bbea6362657fc6c668743ec4c610",
+    "raw_index_files": 488,
+    "repeats": 1,
+    "resources": "none",
+    "samples": 5,
+    "timeout": 600
+  },
+  "citation": {
+    "date": "2026-12-02",
+    "designer_acceptance": false,
+    "reason": "Rust crate全体・Cargo設定・二lock・build.rs・生成器・probe・採用入力と期待が不変。変更したformal_plan.pyはbench compare経路から使われない。C3のbuild info/実行バイナリをC2の実体SHAへ読み替えない。",
+    "rerun": "関連する処理系/生成器/probe/入力/機能/ビルド条件が変われば該当測定を再検討。C3固有の性能実測を主張する場合は新しい採取が必要。",
+    "result": "tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/results.md",
+    "reviewer": "Codex cli_expected"
+  },
+  "execution": {
+    "case_count": 94,
+    "counts": {
+      "判定不能": 1,
+      "退行の疑い": 1,
+      "達成": 92
+    },
+    "environment": {
+      "cargo": "cargo 1.98.1 (797e8a9bc 2026-08-05)",
+      "cargo_rust_environment": {
+        "CARGO_BUILD_JOBS": "3",
+        "CARGO_INCREMENTAL": "0"
+      },
+      "cpu": "",
+      "inherited_cargo_config": "Cargo also reads user configuration; inspect before the full run",
+      "io": "BENITOITE_DEV_IO_MODE=direct",
+      "os": "Linux-7.3.3-310.t2.fc45.x86_64-x86_64-with-glibc2.44",
+      "python": "3.15.2",
+      "rust": "rustc 1.98.1 (48a229cea 2026-09-01)\nbinary: rustc\ncommit-hash: 48a229ceaefd4985c50990b14116b6d856af0985\ncommit-date: 2026-09-01\nhost: x86_64-unknown-linux-gnu\nrelease: 1.98.1\nLLVM version: 22.1.8\n"
+    },
+    "invocation": {
+      "command": [
+        "tools/bench/compare/run.py",
+        "--tier",
+        "short",
+        "--state",
+        "before=80e8127a4f7edff946529153b2002666cc35edc1",
+        "--state",
+        "after=402196448c447c2a952fa4c4cf8ba919f45cec18",
+        "--name",
+        "v10-c2-vs-start",
+        "--out",
+        "$REPO/target/release-short/short"
+      ],
+      "resumed": false,
+      "seconds": 83.63203510316089
+    },
+    "phases": [
+      {
+        "exit": 0,
+        "phase": "quick",
+        "seconds": 704
+      },
+      {
+        "exit": 0,
+        "phase": "estimate",
+        "seconds": 0
+      },
+      {
+        "exit": 0,
+        "phase": "short",
+        "seconds": 84
+      }
+    ],
+    "provenance": {
+      "additional_product_invocations": 0,
+      "builds": {
+        "after": {
+          "binary": {
+            "bytes": 46100448,
+            "path": "$REPO/target/bench/builds/402196448c447c2a952fa4c4cf8ba919f45cec18-default/release/benitoite",
+            "sha256": "13d4b5d2d78349bb0bd8c6da933ebf273a21877092af3efc5a40055c02a463e9"
+          },
+          "key": {
+            "cargo": "cargo 1.98.1 (797e8a9bc 2026-08-05)\n",
+            "cargo_lock_sha256": "31aec6efdf14b4aa1205082e560cb30e71b5242848ca5192bb495ac47cbfc286",
+            "commit": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+            "mode": "default",
+            "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)\nbinary: rustc\ncommit-hash: 48a229ceaefd4985c50990b14116b6d856af0985\ncommit-date: 2026-09-01\nhost: x86_64-unknown-linux-gnu\nrelease: 1.98.1\nLLVM version: 22.1.8\n"
+          },
+          "probe": {
+            "bytes": 48851456,
+            "path": "$REPO/target/bench/builds/402196448c447c2a952fa4c4cf8ba919f45cec18-default/timing-probe",
+            "sha256": "9e987a6fd28606f2fc0a4120376baea991ff5feadf187c743f3f33cd97746842"
+          }
+        },
+        "before": {
+          "binary": {
+            "bytes": 41391984,
+            "path": "$REPO/target/bench/builds/80e8127a4f7edff946529153b2002666cc35edc1-default/release/benitoite",
+            "sha256": "a6c3182a7d23d579722a6b4e6f737abfc20ab05437ae1e91548469ac9f4b94f2"
+          },
+          "key": {
+            "cargo": "cargo 1.98.1 (797e8a9bc 2026-08-05)\n",
+            "cargo_lock_sha256": "075ddfa31b648a04030efcbfb30365910dff6d8de62b0e903b57d28dc5e6324d",
+            "commit": "80e8127a4f7edff946529153b2002666cc35edc1",
+            "mode": "default",
+            "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)\nbinary: rustc\ncommit-hash: 48a229ceaefd4985c50990b14116b6d856af0985\ncommit-date: 2026-09-01\nhost: x86_64-unknown-linux-gnu\nrelease: 1.98.1\nLLVM version: 22.1.8\n"
+          },
+          "probe": {
+            "bytes": 44647696,
+            "path": "$REPO/target/bench/builds/80e8127a4f7edff946529153b2002666cc35edc1-default/timing-probe",
+            "sha256": "ced9fa78b801b544e71f964ffde0282ba97bcd8acdb9218a4518b0d83b2aae56"
+          }
+        }
+      },
+      "cpu_model": "Intel(R) Core(TM) i3-8100B CPU @ 3.60GHz",
+      "git_clean": true,
+      "head": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+      "hostname": "intelmacmini",
+      "logical_cpus": 4,
+      "raw_input_files": 394,
+      "real_measurement_phases": [
+        "quick",
+        "estimate",
+        "short"
+      ],
+      "tree": "d60020d86ba5ed277fd3aa3ef9fcb061fd2255a2"
+    },
+    "skipped": [],
+    "validation_counts": {
+      "verified": 188
+    },
+    "validation_exit_counts": {
+      "0": 172,
+      "2": 16
+    }
+  },
+  "fixes": {
+    "existing_decision": "Rangeは既存課題へ引き継ぎ公開準備を続けるという既存判断。新しい受入判断を代行しない。",
+    "failures": "今回のquick/estimate/shortはすべて終了0、各一回。既知Range256の退行疑い1、bridge-shared-8判定不能1を残す。"
+  },
+  "kind": "C2-measured-short-cited-as-C2-measurement",
+  "new_measurement": false,
+  "target_state": {
+    "C2_recorded_clean_before_after": true,
+    "baseline": "80e8127a4f7edff946529153b2002666cc35edc1",
+    "cited_for_candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+    "cited_for_tree": "498a7086df56c14e50801f92925781d4a398b79f",
+    "current_HEAD": "b34f502269fa717c98150c05cc792f2a10e42012",
+    "current_worktree_clean": true,
+    "full_path_list_record": "input-identity.json#/state/C2_to_C3_paths",
+    "implementation_changes": [
+      "scripts/check/formal_plan.py"
+    ],
+    "inspected_utc": "2026-12-02T09:40:11.783125+00:00",
+    "performed_candidate": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+    "performed_tree": "d60020d86ba5ed277fd3aa3ef9fcb061fd2255a2",
+    "uncommitted_diff_paths": [],
+    "uncommitted_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "untracked_inputs": [],
+    "untracked_inputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

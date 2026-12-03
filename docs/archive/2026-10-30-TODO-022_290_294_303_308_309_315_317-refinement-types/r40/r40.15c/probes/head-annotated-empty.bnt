@@ -1,0 +1,5 @@
+import Benitoite.Unofficial.NonEmptyList
+function main() -> Unit
+ bind _: Integer <- NonEmptyList.head([])
+ ()
+end function

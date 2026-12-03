@@ -1,0 +1,65 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "source": {
+    "path": "scripts/check/formal_plan.py",
+    "bytes": 536871,
+    "sha256": "520e6881d15819550f079d87540416372480d10e01926dda9736d296e2e4e7cd"
+  },
+  "contracts": [
+    {
+      "path": "scripts/check/formal_plan.py",
+      "first_line": 3292,
+      "last_line": 3336,
+      "role": "raw-outcome-writer",
+      "expected": null,
+      "excerpt": "def _execute(directory, key, argv, timeout, children, *, phase=None, round_=None, cwd=None, env=None, memory=None):\n    from time import monotonic_ns\n\n    log = directory / f\"command-{len(children):04d}.log\"\n    launcher = argv\n    wrapper = (os.environ if env is None else env).get(\"BENITOITE_FORMAL_LAKE_WRAPPER\")\n    if wrapper:\n        name = Path(argv[0]).name\n        if argv[0] == \"lake\":\n            launcher = [wrapper, \"codex-r50\", *argv[1:]]\n        elif name in {\"desugarDiff\", \"builtinCheck\", \"coverageDiff\", \"coverageProgramDiff\",\n                      \"surfaceCheck\", \"surfaceCheckAll\", \"intervalDiff\"}:\n            executable = Path(argv[0]).resolve()\n            launcher = [wrapper, \"codex-r50\", \"env\", str(executable), *argv[1:]]\n            cwd = _REPO / \"formal\"\n    # 上限の種類は起動の名前から決める。台本の段は _run_gate が memory=\"script\" を渡す。\n    kind = memory or _memory_kind(argv)\n    limit = None if kind is None else _MEMORY_LIMITS[kind][\"value\"]\n    started = monotonic_ns()\n    peak, stop = None, None\n    _RESOURCE_USE.child_exit = None\n    with log.open(\"wb\") as stream:\n        try:\n            (code, signal, timed_out), peak, stop = _run_child(launcher, cwd, env, stream, timeout, limit)\n        except OSError as error:\n            stream.write(str(error).encode())\n            code, signal, timed_out = 2, None, False\n        if stop is not None:\n            # 止めた理由を子の記録（部分の資料の .log）に残す。.log は結果の比較から外れる（_compare_ignored）。\n            stream.write(f\"\\nformal plan: {stop}\\n\".encode())\n    # 子のstdout（成功時はJSONの場合もある）と失敗時の最終markerはそのまま保つ。\n    # 副次の.logも全artifactのbytes/SHAへ含まれ、結果の意味比較からは既存規則で除かれる。\n    _write(log.with_name(log.stem + \".outcome.log\"),\n           dict(version=1, osExit=_RESOURCE_USE.child_exit,\n                monitorExit=dict(code=code, signal=signal, timedOut=timed_out), reason=stop))\n    exit_status = _ExitStatus(code=code, signal=signal, timedOut=timed_out)\n    label = \" \".join(Path(str(arg)).name for arg in (argv[:3] if kind == \"script\" else argv[:1]))\n    exit_status.memory_stop = None if stop is None else f\"{label} {stop}\"\n    launches = getattr(_RESOURCE_USE, \"launches\", None)\n    if launches is not None:\n        launches.append(dict(limit=limit, peak=peak))\n    children.append(dict(key=key, argv=list(map(str, argv)), exit=exit_status, wallNanos=monotonic_ns() - started,\n                         artifact=_reference(directory, log),\n                         proofExchange=None if phase is None else dict(round=round_, phase=phase)))\n    return exit_status\n",
+      "excerpt_sha256": "8c9f281700decf63bfe6f841ce8220c8f1b784dd05a632d71cbc639fc1a83181"
+    },
+    {
+      "path": "scripts/check/formal_plan.py",
+      "first_line": 7773,
+      "last_line": 7821,
+      "role": "controlled-child-exit-fixture",
+      "expected": {
+        "success": {
+          "code": 0,
+          "signal": null
+        },
+        "rejection": {
+          "code": 7,
+          "signal": null
+        },
+        "signal": {
+          "code": null,
+          "signal": "SIGTERM"
+        }
+      },
+      "excerpt": "def _test_child_exit(root):\n    \"\"\"終了済みの子のOS終了を監視失敗へ変えず、stdoutと原終了・監視結果を別々に保管する。\"\"\"\n    from signal import SIGTERM\n    from time import sleep\n    from unittest.mock import patch\n\n    root.mkdir()\n    real_wait4, real_killpg = os.wait4, os.killpg\n    for label, child_code, expected_code, expected_signal in (\n        (\"success\", \"sys.exit(0)\", 0, None),\n        (\"rejection\", \"sys.exit(7)\", 7, None),\n        (\"signal\", f\"os.kill(os.getpid(), {int(SIGTERM)})\", None, int(SIGTERM)),\n    ):\n        directory = root / label\n        directory.mkdir()\n        reaped, late_signals = set(), []\n\n        def delayed_return(pid, options):\n            result = real_wait4(pid, options)\n            if result[0]:\n                reaped.add(result[0])\n                # 外部依存のwait4だけを遅らせる。カーネルでは既に終了・回収済みである。\n                sleep(0.4)\n            return result\n\n        def own_group_only(group, signal):\n            if group in reaped:\n                # 未修正版のred確認でも、再利用されたPIDへ信号を送らない。\n                late_signals.append((group, signal))\n                return\n            return real_killpg(group, signal)\n\n        children = []\n        script = \"import json,os,sys,time; time.sleep(0.02); print(json.dumps({'value': 1}),flush=True); \" + child_code\n        env = dict(os.environ, **{_SCOPE_ENV: \"1\"})\n        with patch(\"os.wait4\", side_effect=delayed_return), patch(\"os.killpg\", side_effect=own_group_only):\n            status = _execute(directory, dict(group=\"fixture\", input=label),\n                              [sys.executable, \"-c\", script], 3, children, env=env, memory=\"script\")\n        expected = dict(code=expected_code, signal=expected_signal, timedOut=False)\n        _require(status == expected and status.memory_stop is None,\n                 f\"{label}: the child's OS exit was replaced by a monitor error: {status}\")\n        _require(not late_signals, f\"{label}: signal sent after reaping the launch PID\")\n        log = directory / children[0][\"artifact\"][\"path\"]\n        _require(json.loads(log.read_text(encoding=\"utf-8\")) == {\"value\": 1},\n                 f\"{label}: successful JSON stdout was changed\")\n        _require(_read(log.with_name(log.stem + \".outcome.log\")) ==\n                 dict(version=1, osExit=dict(code=expected_code, signal=expected_signal),\n                      monitorExit=expected, reason=None), f\"{label}: raw exit or monitor outcome was not saved\")\n    print(\"child exit: OS success, rejection and signal preserved after delayed wait4; JSON stdout unchanged\")\n",
+      "excerpt_sha256": "39b56e126d5d25d5f63d7c3e1ffaeb167d09d6fc57c8fda6b8a8dbefcd4dde79"
+    },
+    {
+      "path": "scripts/check/formal_plan.py",
+      "first_line": 7824,
+      "last_line": 7876,
+      "role": "controlled-RSS-unreadable-fixture",
+      "expected": {
+        "osExit": {
+          "code": null,
+          "signal": "SIGKILL"
+        },
+        "monitorExit": {
+          "code": null,
+          "signal": "SIGKILL",
+          "timedOut": false
+        },
+        "reason_prefix": "process-tree RSS watch failed:"
+      },
+      "excerpt": "def _test_rss_watch_failure(root):\n    from signal import SIGKILL\n    from unittest.mock import patch\n\n    root.mkdir()\n    for name, payload, message in (\n        (\"denied\", \"printf 'ps denied the process list\\\\n' >&2\\nexit 7\\n\", \"ps exit 7: ps denied the process list\"),\n        (\"malformed\", \"printf '1 0 unreadable\\\\n'\\n\", \"invalid ps process row\"),\n        (\"missing\", \"printf '1 0 1024\\\\n'\\n\", \"child is missing from the ps process list\"),\n    ):\n        directory = root / name\n        directory.mkdir()\n        ps, pid_file, sampled = (directory / file for file in (\"ps\", \"child.pid\", \"sampled\"))\n        # 一度測った後に列挙が失敗する場合も、前の一覧の PID に個別の信号を送らない。\n        first_sample = '''\nif [ ! -e \"$FORMAL_TEST_SAMPLED\" ] && [ -s \"$FORMAL_TEST_CHILD_PID\" ]; then\n    read -r child < \"$FORMAL_TEST_CHILD_PID\"\n    : > \"$FORMAL_TEST_SAMPLED\"\n    printf '%s 1 1024\\\\n2147483647 %s 1024\\\\n' \"$child\" \"$child\"\n    exit 0\nfi\n'''\n        ps.write_text(\"#!/bin/sh\\n\" + (first_sample if name == \"denied\" else \"\") + payload, encoding=\"utf-8\")\n        ps.chmod(0o755)\n        children = []\n        env = dict(os.environ, PATH=str(directory) + os.pathsep + os.environ[\"PATH\"], **{_SCOPE_ENV: \"1\"},\n                   FORMAL_TEST_CHILD_PID=str(pid_file), FORMAL_TEST_SAMPLED=str(sampled))\n        script = (\"import os, pathlib, sys, time; \"\n                  \"pathlib.Path(sys.argv[1]).write_text(str(os.getpid()) + chr(10)); time.sleep(10)\")\n        with patch.dict(os.environ, env), patch(\"os.kill\") as individual, patch(\"os.killpg\", wraps=os.killpg) as group:\n            status = _execute(directory, dict(group=\"fixture\", input=name), [sys.executable, \"-c\", script, pid_file],\n                              2, children, memory=\"script\")\n        _require(status == dict(code=None, signal=SIGKILL, timedOut=False),\n                 f\"{name}: RSS observation failure not stopped: {status}\")\n        log = (directory / children[0][\"artifact\"][\"path\"]).read_text(encoding=\"utf-8\")\n        reason = f\"process-tree RSS watch failed: {message}\"\n        _require(reason in str(status) and log.rstrip().endswith(f\"formal plan: {reason}\"),\n                 f\"{name}: observation failure not recorded as the final marker\")\n        outcome = _read((directory / children[0][\"artifact\"][\"path\"]).with_name(\"command-0000.outcome.log\"))\n        _require(outcome == dict(version=1, osExit=dict(code=None, signal=int(SIGKILL)),\n                                monitorExit=dict(status), reason=reason),\n                 f\"{name}: raw OS termination and monitor failure were not separately saved\")\n        child = int(pid_file.read_text())\n        group.assert_called_once_with(child, SIGKILL)\n        _require((name != \"denied\" or sampled.is_file()) and not individual.called,\n                 f\"{name}: did not stop only the launch group\")\n        try:\n            os.waitpid(child, os.WNOHANG)\n        except ChildProcessError:\n            pass\n        else:\n            raise AssertionError(f\"{name}: child not reaped after RSS observation failure\")\n        print(f\"memory watch: {name}: RSS observation failure, launch group stopped and child reaped\")\n",
+      "excerpt_sha256": "da5bb55741709f100dcb5fe1989c32fe34bcfb0a6ce5e32bde7489539ad2543e"
+    }
+  ],
+  "all_actual_C3_acceptance": false,
+  "rule": "実argv・fixture相対位置・原log・原part/artifact指紋・固定契約を全て結ぶ。part成功だけから正常化せず、同じsignalを他の子へ包括適用しない。",
+  "product_or_ssh_executions": 0,
+  "whole_run_actual_outcomes_not_yet_joined": true
+}

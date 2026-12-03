@@ -1,6 +1,6 @@
 // 関門: 公開の入口から旧の速い経路、補助、戻り値なし、3 引数の数のリストを呼ぶ。
 // 内部の接続だけでは、照合から呼び出しまでの振り分けの退行を捕まえられない。
-// spec: 01-02 外部の関数の宣言
+// spec: 01-02 External function declarations
 import Benitoite.Unofficial.IO.Console
 @external("wasm", "x.wasm", "f")
 function f(x: UnsignedInteger32) -> UnsignedInteger32

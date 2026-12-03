@@ -1,0 +1,12 @@
+function need(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+
+function probe() -> Unit
+  bind y <- 0
+  need(n: y)
+end function
+
+function main() -> Unit
+  ()
+end function

@@ -1,4 +1,4 @@
-//! セルのコード生成と VM の組み合わせ（設計書 01-07「可変のセル（初回リリース版）」）。
+//! セルのコード生成と VM の組み合わせ（設計書 01-07「Mutable cells (first release)」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(clippy::unwrap_used)]
 
@@ -9,8 +9,68 @@ use benitoite::runtime::run::{self, NoInterrupt, OutputTarget, RunEnv, StdinSour
 use benitoite::vm::{ExecMode, VmConfig};
 use std::sync::{Arc, Mutex};
 
+#[path = "scoped_calls/retained_support.rs"]
+mod retained_support;
+
+// Reference の保存・set・update の各境界で At の解決済みの値を保つ。
+// 文字列のセルの試験では、不透明な PathIn の保持欄と狭い添字に届かない。
+#[test]
+fn path_in_in_reference_is_same_path() {
+    let directory = std::env::temp_dir().join(format!(
+        "benitoite-retained-reference-{}",
+        std::process::id()
+    ));
+    std::fs::create_dir_all(&directory).unwrap();
+    let directory = std::fs::canonicalize(directory).unwrap();
+    let first = directory.join("a");
+    let second = directory.join("b");
+    let first = first.to_str().unwrap();
+    let second = second.to_str().unwrap();
+    std::fs::write(first, first).unwrap();
+    std::fs::write(second, second).unwrap();
+    // 狭いセルの読み出しから射影の局所由来は得られない。添字を保ったまま
+    // 本物の File.readTextIn へ渡し、パス自身を書いた別々のファイルで保持対象を観測する。
+    retained_support::run(
+        r#"function view[range R: path](path: Scope.PathIn[R]) -> String uses File.Read[R]
+ return match File.readTextIn(path: path) with
+ case Result.Ok(text) -> text
+ case Result.Error(_) -> "read failed"
+ end match
+end function"#,
+        &format!(
+            r#"bind checked <- Scope.checkPathInAt(bases: bases, pattern: "{directory}/**", path: "{first}")
+ return match checked with
+ case Result.Error(_) -> Result.Error("At failed")
+ case Result.Ok(path) ->
+  bind cell <- Reference.new(path)
+  if allocate(rounds) <> rounds * 80 then return Result.Error("allocation") end if
+  bind first <- view(path: Reference.get(cell))
+  bind other <- Scope.checkPathInAt(bases: bases, pattern: "{directory}/**", path: "{second}")
+  match other with
+  case Result.Error(_) -> Result.Error("second At failed")
+  case Result.Ok(replacement) ->
+   Reference.set(reference: cell, value: replacement)
+   if allocate(rounds) <> rounds * 80 then return Result.Error("allocation") end if
+   bind second <- view(path: Reference.get(cell))
+   Reference.update(reference: cell, f: lambda(value: Scope.PathIn["{directory}/**"]) -> Scope.PathIn["{directory}/**"]
+    bind pad <- allocate(2)
+    return if pad = 160 then path else replacement end if
+   end lambda)
+   if allocate(rounds) <> rounds * 80 then return Result.Error("allocation") end if
+   bind third <- view(path: Reference.get(cell))
+   Result.Error(String.join(xs: [first, second, third], separator: "|"))
+  end match
+ end match"#,
+            directory = directory.to_str().unwrap()
+        ),
+        &format!("{first}|{second}|{first}"),
+        ", File.Read",
+    );
+    std::fs::remove_dir_all(directory).unwrap();
+}
+
 // 呼び直しで更新関数の RETURN が呼び出し位置になる退行を、報告の trace で捕まえる
-// （設計書 02-08「実行時エラーの情報の記録」）。
+// （設計書 02-08「Recording runtime error information」）。
 #[test]
 fn retried_update_trace_keeps_the_update_call_site() {
     let source = r#"
@@ -48,11 +108,22 @@ end function
         },
     );
     assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
-    let core = pipeline::desugar_checked(&checked.program.unwrap()).unwrap();
-    let program = pipeline::compile(&core, checked.sources).unwrap();
+    let checked_program = checked.program.unwrap();
+    let core = pipeline::desugar_checked(&checked_program).unwrap();
+    let program =
+        pipeline::compile(&core, checked.sources, &checked_program.types.narrowed).unwrap();
     for mode in [ExecMode::Direct, ExecMode::Request] {
         let env = RunEnv {
             input: RunInput {
+                path_env: benitoite::types::scope::expr::PathEnv::new(
+                    benitoite::types::scope::Path::parse("/scripts").unwrap(),
+                    benitoite::types::scope::Path::parse("/work").unwrap(),
+                    Some(benitoite::types::scope::Path::parse("/home").unwrap()),
+                    None,
+                    None,
+                    None,
+                )
+                .unwrap(),
                 arguments: vec![],
                 working_directory: "/".into(),
                 script_directory: "/".into(),
@@ -310,11 +381,22 @@ end function
             "{name}: {:?}",
             checked.diagnostics
         );
-        let core = pipeline::desugar_checked(&checked.program.unwrap()).unwrap();
-        let program = pipeline::compile(&core, checked.sources).unwrap();
+        let checked_program = checked.program.unwrap();
+        let core = pipeline::desugar_checked(&checked_program).unwrap();
+        let program =
+            pipeline::compile(&core, checked.sources, &checked_program.types.narrowed).unwrap();
         for mode in [ExecMode::Direct, ExecMode::Request] {
             let env = RunEnv {
                 input: RunInput {
+                    path_env: benitoite::types::scope::expr::PathEnv::new(
+                        benitoite::types::scope::Path::parse("/scripts").unwrap(),
+                        benitoite::types::scope::Path::parse("/work").unwrap(),
+                        Some(benitoite::types::scope::Path::parse("/home").unwrap()),
+                        None,
+                        None,
+                        None,
+                    )
+                    .unwrap(),
                     arguments: vec![],
                     working_directory: "/".into(),
                     script_directory: "/".into(),

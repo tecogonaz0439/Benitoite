@@ -1,0 +1,3828 @@
+{
+  "scope": "旧R50のみ。aboveProductionLimitを同じ最終報告のresponsesへ識別子で結ぶ補足。C3結果の採否ではない。",
+  "parent_readback_sha256": "dbe0374bbd52d92e30c9b931295ea3ab1bbdefb842bf8fce94624260c0965753",
+  "entries": [
+    {
+      "entry_key": {
+        "entry": {
+          "mode": "program",
+          "target": null,
+          "variant": "original"
+        },
+        "input": [
+          "golden",
+          "testdata/packages/json-pure-depth-array"
+        ]
+      },
+      "source": {
+        "side": "old",
+        "machine": "mpgz690edgew",
+        "part": "surface-all-0021",
+        "bytes": 16172855,
+        "path": "input-0000/program/report-1.json",
+        "sha256": "dbdc9db09605d7a52b20ab71fc6a8570abd24f6c259c2195fc755ef069d040c5",
+        "reason": "旧の上限非0の全6入口の実final stage/assessment対応と停止・採用候補を読む",
+        "entry_key": {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/packages/json-pure-depth-array"
+          ]
+        }
+      },
+      "above_count": 16,
+      "matching_final_response_statuses": {
+        "unsupported": 12,
+        "unproved": 4
+      },
+      "details": [
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/0",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 114122,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/12",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 114122,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/1",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 194552,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/13",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 194552,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/2",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 363872,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/14",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 363872,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/3",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 724706,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/15",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 724706,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/4",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "ordinary",
+              "closeValues": true,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "unproved",
+          "usedOperations": 211964,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/22",
+              "status": "unproved",
+              "reason": "counterexample",
+              "usedOperations": 211964,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/5",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "ordinary",
+              "closeValues": true,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "unproved",
+          "usedOperations": 457384,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/23",
+              "status": "unproved",
+              "reason": "counterexample",
+              "usedOperations": 457384,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/6",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": true,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 114122,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/28",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 114122,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/7",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": true,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 194552,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/29",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 194552,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/8",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": true,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 363872,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/30",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 363872,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/9",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": true,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 724706,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/31",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 724706,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/10",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 114122,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/36",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 114122,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/11",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 194552,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/37",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 194552,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/12",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 363872,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/38",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 363872,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/13",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 724706,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/39",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 724706,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/14",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "ordinary",
+              "closeValues": true,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unproved",
+          "usedOperations": 211964,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/46",
+              "status": "unproved",
+              "reason": "counterexample",
+              "usedOperations": 211964,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/15",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "ordinary",
+              "closeValues": true,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unproved",
+          "usedOperations": 457384,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/47",
+              "status": "unproved",
+              "reason": "counterexample",
+              "usedOperations": 457384,
+              "query_equal": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "entry_key": {
+        "entry": {
+          "mode": "program",
+          "target": null,
+          "variant": "original"
+        },
+        "input": [
+          "golden",
+          "testdata/packages/json-pure-depth-object"
+        ]
+      },
+      "source": {
+        "side": "old",
+        "machine": "mpgz690edgew",
+        "part": "surface-all-0022",
+        "bytes": 16172857,
+        "path": "input-0000/program/report-1.json",
+        "sha256": "2053170f517bdc68d0eca59ef0124230ea10f1151af3113bbe13f66bb69fb734",
+        "reason": "旧の上限非0の全6入口の実final stage/assessment対応と停止・採用候補を読む",
+        "entry_key": {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/packages/json-pure-depth-object"
+          ]
+        }
+      },
+      "above_count": 16,
+      "matching_final_response_statuses": {
+        "unsupported": 12,
+        "unproved": 4
+      },
+      "details": [
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/0",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 114122,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/12",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 114122,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/1",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 194552,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/13",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 194552,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/2",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 363872,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/14",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 363872,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/3",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 724706,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/15",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 724706,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/4",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "ordinary",
+              "closeValues": true,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "unproved",
+          "usedOperations": 211964,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/22",
+              "status": "unproved",
+              "reason": "counterexample",
+              "usedOperations": 211964,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/5",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "ordinary",
+              "closeValues": true,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "unproved",
+          "usedOperations": 457384,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/23",
+              "status": "unproved",
+              "reason": "counterexample",
+              "usedOperations": 457384,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/6",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": true,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 114122,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/28",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 114122,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/7",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": true,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 194552,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/29",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 194552,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/8",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": true,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 363872,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/30",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 363872,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/9",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": true,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 724706,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/31",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 724706,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/10",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 114122,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/36",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 114122,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/11",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 194552,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/37",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 194552,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/12",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 363872,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/38",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 363872,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/13",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 724706,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/39",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 724706,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/14",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "ordinary",
+              "closeValues": true,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unproved",
+          "usedOperations": 211964,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/46",
+              "status": "unproved",
+              "reason": "counterexample",
+              "usedOperations": 211964,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/15",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "ordinary",
+              "closeValues": true,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unproved",
+          "usedOperations": 457384,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/47",
+              "status": "unproved",
+              "reason": "counterexample",
+              "usedOperations": 457384,
+              "query_equal": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "entry_key": {
+        "entry": {
+          "mode": "program",
+          "target": null,
+          "variant": "original"
+        },
+        "input": [
+          "golden",
+          "testdata/packages/json-pure-same"
+        ]
+      },
+      "source": {
+        "side": "old",
+        "machine": "mpgz690edgew",
+        "part": "surface-all-0023",
+        "bytes": 16172841,
+        "path": "input-0000/program/report-1.json",
+        "sha256": "d6a7b28da5e515934457411c7c366efaebeaab68e96a5311d73481282ca94add",
+        "reason": "旧の上限非0の全6入口の実final stage/assessment対応と停止・採用候補を読む",
+        "entry_key": {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/packages/json-pure-same"
+          ]
+        }
+      },
+      "above_count": 16,
+      "matching_final_response_statuses": {
+        "unsupported": 12,
+        "unproved": 4
+      },
+      "details": [
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/0",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 114122,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/12",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 114122,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/1",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 194552,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/13",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 194552,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/2",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 363872,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/14",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 363872,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/3",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 724706,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/15",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 724706,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/4",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "ordinary",
+              "closeValues": true,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "unproved",
+          "usedOperations": 211964,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/22",
+              "status": "unproved",
+              "reason": "counterexample",
+              "usedOperations": 211964,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/5",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "ordinary",
+              "closeValues": true,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "unproved",
+          "usedOperations": 457384,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/23",
+              "status": "unproved",
+              "reason": "counterexample",
+              "usedOperations": 457384,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/6",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": true,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 114122,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/28",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 114122,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/7",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": true,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 194552,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/29",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 194552,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/8",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": true,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 363872,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/30",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 363872,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/9",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": true,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 724706,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/31",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 724706,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/10",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 114122,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/36",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 114122,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/11",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 194552,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/37",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 194552,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/12",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 363872,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/38",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 363872,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/13",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 724706,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/39",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 724706,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/14",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "ordinary",
+              "closeValues": true,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unproved",
+          "usedOperations": 211964,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/46",
+              "status": "unproved",
+              "reason": "counterexample",
+              "usedOperations": 211964,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/15",
+          "identity": [
+            [
+              0,
+              26,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "ordinary",
+              "closeValues": true,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unproved",
+          "usedOperations": 457384,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/47",
+              "status": "unproved",
+              "reason": "counterexample",
+              "usedOperations": 457384,
+              "query_equal": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "entry_key": {
+        "entry": {
+          "mode": "program",
+          "target": null,
+          "variant": "original"
+        },
+        "input": [
+          "golden",
+          "testdata/packages/json-wasm-same"
+        ]
+      },
+      "source": {
+        "side": "old",
+        "machine": "mpgz690edgew",
+        "part": "surface-all-0024",
+        "bytes": 27065646,
+        "path": "input-0000/program/report-1.json",
+        "sha256": "e4abba0b1df7bd3cf59a6433408ef415b90a3725152ff9807f06748af7d4d59a",
+        "reason": "旧の上限非0の全6入口の実final stage/assessment対応と停止・採用候補を読む",
+        "entry_key": {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/packages/json-wasm-same"
+          ]
+        }
+      },
+      "above_count": 20,
+      "matching_final_response_statuses": {
+        "unsupported": 12,
+        "unproved": 4,
+        "stopped": 4
+      },
+      "details": [
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/0",
+          "identity": [
+            [
+              0,
+              29,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 114122,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/12",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 114122,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/1",
+          "identity": [
+            [
+              0,
+              29,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 194552,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/13",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 194552,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/2",
+          "identity": [
+            [
+              0,
+              29,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 363872,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/14",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 363872,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/3",
+          "identity": [
+            [
+              0,
+              29,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 724706,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/15",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 724706,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/4",
+          "identity": [
+            [
+              0,
+              29,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "ordinary",
+              "closeValues": true,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "unproved",
+          "usedOperations": 211964,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/22",
+              "status": "unproved",
+              "reason": "counterexample",
+              "usedOperations": 211964,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/5",
+          "identity": [
+            [
+              0,
+              29,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "ordinary",
+              "closeValues": true,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "unproved",
+          "usedOperations": 457384,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/23",
+              "status": "unproved",
+              "reason": "counterexample",
+              "usedOperations": 457384,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/6",
+          "identity": [
+            [
+              0,
+              29,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": true,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 114122,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/28",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 114122,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/7",
+          "identity": [
+            [
+              0,
+              29,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": true,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 194552,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/29",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 194552,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/8",
+          "identity": [
+            [
+              0,
+              29,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": true,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 363872,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/30",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 363872,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/9",
+          "identity": [
+            [
+              0,
+              29,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": true,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 724706,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/31",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 724706,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/10",
+          "identity": [
+            [
+              0,
+              29,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 114122,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/36",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 114122,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/11",
+          "identity": [
+            [
+              0,
+              29,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 194552,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/37",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 194552,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/12",
+          "identity": [
+            [
+              0,
+              29,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 363872,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/38",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 363872,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/13",
+          "identity": [
+            [
+              0,
+              29,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unsupported",
+          "usedOperations": 724706,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/39",
+              "status": "unsupported",
+              "reason": "UnsupportedKey",
+              "usedOperations": 724706,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/14",
+          "identity": [
+            [
+              0,
+              29,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "ordinary",
+              "closeValues": true,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unproved",
+          "usedOperations": 211964,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/46",
+              "status": "unproved",
+              "reason": "counterexample",
+              "usedOperations": 211964,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/15",
+          "identity": [
+            [
+              0,
+              29,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1
+            ],
+            0,
+            {
+              "bindingMode": "ordinary",
+              "closeValues": true,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "unproved",
+          "usedOperations": 457384,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/47",
+              "status": "unproved",
+              "reason": "counterexample",
+              "usedOperations": 457384,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/16",
+          "identity": [
+            [
+              0,
+              54,
+              1,
+              0,
+              0,
+              1,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              2
+            ],
+            11,
+            {
+              "bindingMode": "related",
+              "closeValues": true,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "stopped",
+          "usedOperations": 1000000,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/81",
+              "status": "stopped",
+              "reason": "comparisonStepsExhausted",
+              "usedOperations": 1000000,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/17",
+          "identity": [
+            [
+              0,
+              54,
+              1,
+              0,
+              0,
+              1,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              2
+            ],
+            22,
+            {
+              "bindingMode": "related",
+              "closeValues": true,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "stopped",
+          "usedOperations": 1000000,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/82",
+              "status": "stopped",
+              "reason": "comparisonStepsExhausted",
+              "usedOperations": 1000000,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/18",
+          "identity": [
+            [
+              0,
+              54,
+              1,
+              0,
+              0,
+              1,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              2
+            ],
+            12,
+            {
+              "bindingMode": "related",
+              "closeValues": true,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "stopped",
+          "usedOperations": 1000000,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/83",
+              "status": "stopped",
+              "reason": "comparisonStepsExhausted",
+              "usedOperations": 1000000,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/19",
+          "identity": [
+            [
+              0,
+              54,
+              1,
+              0,
+              0,
+              1,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              2
+            ],
+            24,
+            {
+              "bindingMode": "related",
+              "closeValues": true,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "stopped",
+          "usedOperations": 1000000,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/84",
+              "status": "stopped",
+              "reason": "comparisonStepsExhausted",
+              "usedOperations": 1000000,
+              "query_equal": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "entry_key": {
+        "entry": {
+          "mode": "program",
+          "target": null,
+          "variant": "original"
+        },
+        "input": [
+          "golden",
+          "testdata/packages/todo-handler"
+        ]
+      },
+      "source": {
+        "side": "old",
+        "machine": "mpgz690edgew",
+        "part": "surface-all-0025",
+        "bytes": 86912,
+        "path": "input-0019/program/report-1.json",
+        "sha256": "55d525f47e82009db7d750719364c4587b45ee09d9258bc86dc264ce23c17758",
+        "reason": "旧の上限非0の全6入口の実final stage/assessment対応と停止・採用候補を読む",
+        "entry_key": {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "input": [
+            "golden",
+            "testdata/packages/todo-handler"
+          ]
+        }
+      },
+      "above_count": 12,
+      "matching_final_response_statuses": {
+        "used": 2,
+        "unused": 10
+      },
+      "details": [
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/0",
+          "identity": [
+            [
+              0,
+              5,
+              1,
+              0
+            ],
+            1,
+            {
+              "bindingMode": "related",
+              "closeValues": true,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "proved",
+          "usedOperations": 101617,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/0",
+              "status": "used",
+              "reason": null,
+              "usedOperations": 101617,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/1",
+          "identity": [
+            [
+              0,
+              5,
+              1,
+              0
+            ],
+            2,
+            {
+              "bindingMode": "related",
+              "closeValues": true,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "proved",
+          "usedOperations": 101608,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/1",
+              "status": "used",
+              "reason": null,
+              "usedOperations": 101608,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/2",
+          "identity": [
+            [
+              0,
+              5,
+              1,
+              0
+            ],
+            1,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "proved",
+          "usedOperations": 101617,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/2",
+              "status": "unused",
+              "reason": "answer did not enter the selected certificate table",
+              "usedOperations": 101617,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/3",
+          "identity": [
+            [
+              0,
+              5,
+              1,
+              0
+            ],
+            2,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "proved",
+          "usedOperations": 101608,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/3",
+              "status": "unused",
+              "reason": "answer did not enter the selected certificate table",
+              "usedOperations": 101608,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/4",
+          "identity": [
+            [
+              0,
+              5,
+              1,
+              0
+            ],
+            1,
+            {
+              "bindingMode": "ordinary",
+              "closeValues": true,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "proved",
+          "usedOperations": 101617,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/4",
+              "status": "unused",
+              "reason": "answer did not enter the selected certificate table",
+              "usedOperations": 101617,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/5",
+          "identity": [
+            [
+              0,
+              5,
+              1,
+              0
+            ],
+            2,
+            {
+              "bindingMode": "ordinary",
+              "closeValues": true,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "proved",
+          "usedOperations": 101608,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/5",
+              "status": "unused",
+              "reason": "answer did not enter the selected certificate table",
+              "usedOperations": 101608,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/6",
+          "identity": [
+            [
+              0,
+              5,
+              1,
+              0
+            ],
+            1,
+            {
+              "bindingMode": "related",
+              "closeValues": true,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "proved",
+          "usedOperations": 101617,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/6",
+              "status": "unused",
+              "reason": "answer did not enter the selected certificate table",
+              "usedOperations": 101617,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/7",
+          "identity": [
+            [
+              0,
+              5,
+              1,
+              0
+            ],
+            2,
+            {
+              "bindingMode": "related",
+              "closeValues": true,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "proved",
+          "usedOperations": 101608,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/7",
+              "status": "unused",
+              "reason": "answer did not enter the selected certificate table",
+              "usedOperations": 101608,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/8",
+          "identity": [
+            [
+              0,
+              5,
+              1,
+              0
+            ],
+            1,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "proved",
+          "usedOperations": 101617,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/8",
+              "status": "unused",
+              "reason": "answer did not enter the selected certificate table",
+              "usedOperations": 101617,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/9",
+          "identity": [
+            [
+              0,
+              5,
+              1,
+              0
+            ],
+            2,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "proved",
+          "usedOperations": 101608,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/9",
+              "status": "unused",
+              "reason": "answer did not enter the selected certificate table",
+              "usedOperations": 101608,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/10",
+          "identity": [
+            [
+              0,
+              5,
+              1,
+              0
+            ],
+            1,
+            {
+              "bindingMode": "ordinary",
+              "closeValues": true,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "proved",
+          "usedOperations": 101617,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/10",
+              "status": "unused",
+              "reason": "answer did not enter the selected certificate table",
+              "usedOperations": 101617,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/proofExchange/aboveProductionLimit/11",
+          "identity": [
+            [
+              0,
+              5,
+              1,
+              0
+            ],
+            2,
+            {
+              "bindingMode": "ordinary",
+              "closeValues": true,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "proved",
+          "usedOperations": 101608,
+          "response_matches": [
+            {
+              "pointer": "/proofExchange/responses/11",
+              "status": "unused",
+              "reason": "answer did not enter the selected certificate table",
+              "usedOperations": 101608,
+              "query_equal": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "entry_key": {
+        "entry": {
+          "mode": "definition",
+          "target": "fn:589",
+          "variant": "normalized"
+        },
+        "input": [
+          "golden",
+          "testdata/packages/todo-handler"
+        ]
+      },
+      "source": {
+        "side": "old",
+        "machine": "mpgz690edgew",
+        "part": "surface-all-0025",
+        "bytes": 104514,
+        "path": "input-0019/batch/report-0.json",
+        "sha256": "93bc0101c501dcdd18f24fc7f61cdf033350655d9f246bdf4e1acbadda51f6d3",
+        "reason": "旧の上限非0の全6入口の実final stage/assessment対応と停止・採用候補を読む",
+        "entry_key": {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:589",
+            "variant": "normalized"
+          },
+          "input": [
+            "golden",
+            "testdata/packages/todo-handler"
+          ]
+        }
+      },
+      "above_count": 12,
+      "matching_final_response_statuses": {
+        "used": 2,
+        "unused": 10
+      },
+      "details": [
+        {
+          "above_pointer": "/outcomes/5/proofExchange/aboveProductionLimit/0",
+          "identity": [
+            [
+              0,
+              5,
+              1,
+              0
+            ],
+            1,
+            {
+              "bindingMode": "related",
+              "closeValues": true,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "proved",
+          "usedOperations": 101617,
+          "response_matches": [
+            {
+              "pointer": "/outcomes/5/proofExchange/responses/0",
+              "status": "used",
+              "reason": "reused original certificate",
+              "usedOperations": 101617,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/outcomes/5/proofExchange/aboveProductionLimit/1",
+          "identity": [
+            [
+              0,
+              5,
+              1,
+              0
+            ],
+            2,
+            {
+              "bindingMode": "related",
+              "closeValues": true,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "proved",
+          "usedOperations": 101608,
+          "response_matches": [
+            {
+              "pointer": "/outcomes/5/proofExchange/responses/1",
+              "status": "used",
+              "reason": "reused original certificate",
+              "usedOperations": 101608,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/outcomes/5/proofExchange/aboveProductionLimit/2",
+          "identity": [
+            [
+              0,
+              5,
+              1,
+              0
+            ],
+            1,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "proved",
+          "usedOperations": 101617,
+          "response_matches": [
+            {
+              "pointer": "/outcomes/5/proofExchange/responses/2",
+              "status": "unused",
+              "reason": "answer did not enter the selected certificate table",
+              "usedOperations": 101617,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/outcomes/5/proofExchange/aboveProductionLimit/3",
+          "identity": [
+            [
+              0,
+              5,
+              1,
+              0
+            ],
+            2,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "proved",
+          "usedOperations": 101608,
+          "response_matches": [
+            {
+              "pointer": "/outcomes/5/proofExchange/responses/3",
+              "status": "unused",
+              "reason": "answer did not enter the selected certificate table",
+              "usedOperations": 101608,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/outcomes/5/proofExchange/aboveProductionLimit/4",
+          "identity": [
+            [
+              0,
+              5,
+              1,
+              0
+            ],
+            1,
+            {
+              "bindingMode": "ordinary",
+              "closeValues": true,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "proved",
+          "usedOperations": 101617,
+          "response_matches": [
+            {
+              "pointer": "/outcomes/5/proofExchange/responses/4",
+              "status": "unused",
+              "reason": "answer did not enter the selected certificate table",
+              "usedOperations": 101617,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/outcomes/5/proofExchange/aboveProductionLimit/5",
+          "identity": [
+            [
+              0,
+              5,
+              1,
+              0
+            ],
+            2,
+            {
+              "bindingMode": "ordinary",
+              "closeValues": true,
+              "operatorRelations": true
+            }
+          ],
+          "above_status": "proved",
+          "usedOperations": 101608,
+          "response_matches": [
+            {
+              "pointer": "/outcomes/5/proofExchange/responses/5",
+              "status": "unused",
+              "reason": "answer did not enter the selected certificate table",
+              "usedOperations": 101608,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/outcomes/5/proofExchange/aboveProductionLimit/6",
+          "identity": [
+            [
+              0,
+              5,
+              1,
+              0
+            ],
+            1,
+            {
+              "bindingMode": "related",
+              "closeValues": true,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "proved",
+          "usedOperations": 101617,
+          "response_matches": [
+            {
+              "pointer": "/outcomes/5/proofExchange/responses/6",
+              "status": "unused",
+              "reason": "answer did not enter the selected certificate table",
+              "usedOperations": 101617,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/outcomes/5/proofExchange/aboveProductionLimit/7",
+          "identity": [
+            [
+              0,
+              5,
+              1,
+              0
+            ],
+            2,
+            {
+              "bindingMode": "related",
+              "closeValues": true,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "proved",
+          "usedOperations": 101608,
+          "response_matches": [
+            {
+              "pointer": "/outcomes/5/proofExchange/responses/7",
+              "status": "unused",
+              "reason": "answer did not enter the selected certificate table",
+              "usedOperations": 101608,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/outcomes/5/proofExchange/aboveProductionLimit/8",
+          "identity": [
+            [
+              0,
+              5,
+              1,
+              0
+            ],
+            1,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "proved",
+          "usedOperations": 101617,
+          "response_matches": [
+            {
+              "pointer": "/outcomes/5/proofExchange/responses/8",
+              "status": "unused",
+              "reason": "answer did not enter the selected certificate table",
+              "usedOperations": 101617,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/outcomes/5/proofExchange/aboveProductionLimit/9",
+          "identity": [
+            [
+              0,
+              5,
+              1,
+              0
+            ],
+            2,
+            {
+              "bindingMode": "related",
+              "closeValues": false,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "proved",
+          "usedOperations": 101608,
+          "response_matches": [
+            {
+              "pointer": "/outcomes/5/proofExchange/responses/9",
+              "status": "unused",
+              "reason": "answer did not enter the selected certificate table",
+              "usedOperations": 101608,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/outcomes/5/proofExchange/aboveProductionLimit/10",
+          "identity": [
+            [
+              0,
+              5,
+              1,
+              0
+            ],
+            1,
+            {
+              "bindingMode": "ordinary",
+              "closeValues": true,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "proved",
+          "usedOperations": 101617,
+          "response_matches": [
+            {
+              "pointer": "/outcomes/5/proofExchange/responses/10",
+              "status": "unused",
+              "reason": "answer did not enter the selected certificate table",
+              "usedOperations": 101617,
+              "query_equal": true
+            }
+          ]
+        },
+        {
+          "above_pointer": "/outcomes/5/proofExchange/aboveProductionLimit/11",
+          "identity": [
+            [
+              0,
+              5,
+              1,
+              0
+            ],
+            2,
+            {
+              "bindingMode": "ordinary",
+              "closeValues": true,
+              "operatorRelations": false
+            }
+          ],
+          "above_status": "proved",
+          "usedOperations": 101608,
+          "response_matches": [
+            {
+              "pointer": "/outcomes/5/proofExchange/responses/11",
+              "status": "unused",
+              "reason": "answer did not enter the selected certificate table",
+              "usedOperations": 101608,
+              "query_equal": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "meaning_of_used": "比較器の最終応答の使用状態。production側の証明採用を意味しない。",
+  "c3_attribution_complete": false,
+  "accepted": false
+}

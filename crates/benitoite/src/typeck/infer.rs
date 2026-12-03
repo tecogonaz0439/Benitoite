@@ -1,9 +1,9 @@
-//! 推論の中の型と制約（設計書 02-05「型とエフェクトの表現」「制約の種類」）。
-//! 型変数と制約は本体の検査ごとに作って捨てる（02-05「検査の単位と手順」）。
+//! 推論の中の型と制約（設計書 02-05「Representation of types and effects」「Kinds of constraints」）。
+//! 型変数と制約は本体の検査ごとに作って捨てる（02-05「Checking unit and procedure」）。
 
 use crate::base::{BindingId, NodeId, Span};
 use crate::syntax::ast::{BinOp, UnOp};
-use crate::types::{EffectSet, TyCon, TySet};
+use crate::types::{EffectSet, TyCon, TySet, refine};
 
 /// 型変数。union-find の要素の番号。
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
@@ -30,15 +30,26 @@ pub enum ITy {
     Fn(Box<IFnTy>),
     /// 検査している定義の型パラメータ。ほかの何とも等しくない
     Param(u32),
-    /// 型構成子の適用 `F[A]`（02-05「型とエフェクトの表現」の単一化の規則）
+    /// 型構成子の適用 `F[A]`（02-05「Representation of types and effects」の単一化の規則）
     App(IHead, Vec<ITy>),
     /// `handle` の節の中の操作の型パラメータ
     Rigid {
         clause: NodeId,
         index: u32,
     },
-    /// 誤りの型。どの型とも等しいものとして扱う（02-05「型とエフェクトの表現」）
+    /// 誤りの型。どの型とも等しいものとして扱う（02-05「Representation of types and effects」）
     Error,
+    /// 篩型 `T{x | p}`。確定した型と同じく基は篩型にならない。
+    Refined(Box<IRefinedTy>),
+}
+
+/// 推論の中の篩型の基・束縛名・述語。基は確定した型と同じく篩型にならない。
+#[derive(Clone, PartialEq, Debug)]
+pub struct IRefinedTy {
+    pub base: ITy,
+    pub binder: refine::BinderName,
+    /// 共有の述語（`refine::SharedPred`）。型の複製と解放で述語の木を写さない。
+    pub pred: refine::SharedPred,
 }
 
 #[derive(Clone, PartialEq, Debug)]
@@ -67,7 +78,7 @@ pub enum IClassArg {
     Head(IHead),
 }
 
-/// 型クラスの制約を解いた結果を書く先（02-05「出力」の「辞書の解決」）。
+/// 型クラスの制約を解いた結果を書く先（02-05「Output」の「辞書の解決」）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum DictSite {
     /// 名前を使う箇所のノードと、その名前の宣言の型の制約の番号
@@ -85,7 +96,7 @@ pub enum OpName {
     Un(UnOp),
 }
 
-/// 制約が生じた事情（02-05「制約の種類」の「理由」）。
+/// 制約が生じた事情（02-05「Kinds of constraints」の「理由」）。
 #[derive(Clone, PartialEq, Debug)]
 pub enum ReasonKind {
     /// 呼び出しの i 番目（1 から数える）の引数
@@ -183,7 +194,7 @@ pub enum ReasonKind {
     FailureType,
 }
 
-/// 解く順序の区分（02-05「制約の解決」の手順 1 と 2）。
+/// 解く順序の区分（02-05「Constraint solving」の手順 1 と 2）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Priority {
     /// 宣言と型注釈から生じた流れ込む制約。先に解く
@@ -213,7 +224,7 @@ pub enum EffectRelation {
     Cover,
 }
 
-/// 制約（02-05「制約の種類」）。
+/// 制約（02-05「Kinds of constraints」）。
 #[derive(Clone, PartialEq, Debug)]
 pub enum Constraint {
     /// 等しい(A, B)。`expected` が期待した型、`found` が実際の型として診断に示す
@@ -222,8 +233,12 @@ pub enum Constraint {
         found: ITy,
         reason: Reason,
     },
-    /// 流れ込む(A, B)。値の型 `from` を、型 `to` が求められる位置に使う
+    /// 流れ込む(A, B)。値の型 `from` を、型 `to` が求められる位置に使う。
+    /// 利用者のモジュールでは、行き先が後に篩型と決まる場合に備えて、
+    /// 生成の時点の行き先 `to` を持つ義務も同じ理由で記録する。
     Flow { from: ITy, to: ITy, reason: Reason },
+    /// 値の基の型だけを `to` へ渡す。
+    Base { from: ITy, to: ITy, reason: Reason },
     /// 集まり(A, S)
     OneOf { ty: ITy, set: TySet, reason: Reason },
     /// 等値(A)
@@ -255,6 +270,50 @@ pub enum Constraint {
         sup: IEffect,
         reason: Reason,
     },
+    /// 値の文脈 `ctx` の下で、`from` の値を `to` の型として使えること。
+    /// この段では作らず、解くときに捨てずに残す（判定は後に集めて行う）。
+    Refine(Box<RefineObligation>),
+}
+
+/// 値の文脈の下で満たすべき篩の義務。
+#[derive(Clone, PartialEq, Debug)]
+pub struct RefineObligation {
+    pub ctx: ValueCtxId,
+    pub from: ITy,
+    pub to: ITy,
+    pub reason: Reason,
+    /// 流れる値の項。Lean の推論が元の式の値の項で篩を導入する位置（`S/CheckInfer.lean` の
+    /// `coerceExpr` の `E_Refine`）で、元の式が値の式のときだけ Some。値を新しい変数へ
+    /// 束縛する位置（呼び出しの引数・リストの要素・record の欄・演算子の被演算子・文字列補間）
+    /// では None。
+    pub value: Option<refine::Term>,
+}
+
+/// 値の文脈の節の番号。
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub struct ValueCtxId(pub u32);
+
+/// 値の文脈の一節。親を辿ると、義務の位置から外側の束縛と事実が並ぶ。
+#[derive(Clone, PartialEq, Debug)]
+pub struct ValueCtx {
+    pub parent: Option<ValueCtxId>,
+    pub entry: ValueCtxEntry,
+}
+
+/// 値の文脈の一節。束縛・呼び出しの引数・事実のいずれか。
+#[derive(Clone, PartialEq, Debug)]
+pub enum ValueCtxEntry {
+    Binding {
+        binding: BindingId,
+        ty: ITy,
+    },
+    Arg {
+        call: NodeId,
+        index: u32,
+        ty: ITy,
+    },
+    /// 文脈に溜めた事実。この段では作らず、後の段が作る。
+    Fact(refine::Pred),
 }
 
 /// 型とエフェクトの変数から独立した関数の契約の変数。
@@ -272,4 +331,20 @@ pub enum IContract {
 pub enum TryConstraintAction {
     Return { ret: ITy },
     Die { exit: BindingId, span: Span },
+}
+
+impl ITy {
+    /// 型に篩か依存が一つでもあるか。
+    pub fn has_refinement(&self) -> bool {
+        match self {
+            ITy::Refined(_) => true,
+            ITy::Fn(function) => {
+                function.params.iter().any(ITy::has_refinement)
+                    || function.ret.has_refinement()
+                    || function.effect.failures.iter().any(ITy::has_refinement)
+            }
+            ITy::Con(_, args, _) | ITy::App(_, args) => args.iter().any(ITy::has_refinement),
+            ITy::Var(_) | ITy::Param(_) | ITy::Rigid { .. } | ITy::Error => false,
+        }
+    }
 }

@@ -1,4 +1,4 @@
-// spec: 01-08 資源の不足
+// spec: 01-08 Resource exhaustion
 @external("wasm", "x.wasm", "f")
 function externalFn() -> List[Bytes]
 function main() -> Unit

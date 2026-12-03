@@ -1,0 +1,16 @@
+import Benitoite.Unofficial.IO.File
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.Process
+function main() -> Result[Unit, String] uses Process.Environment, File.Write["data/**"]
+ bind bases <- Process.pathBases()
+ bind checked <- Scope.checkPathInAt(bases: bases, pattern: "data/**", path: "a")
+ return match checked with
+ case Result.Ok(path) ->
+  bind result <- File.writeTextIn(path: path, text: "new")
+  match result with
+  case Result.Ok(value) -> Result.Error("done")
+  case Result.Error(_) -> Result.Error("io error")
+  end match
+ case Result.Error(_) -> Result.Error("scope error")
+ end match
+end function

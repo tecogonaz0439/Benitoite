@@ -1,0 +1,9 @@
+data D
+  Mk(List[Integer{v | 0 < v}])
+end data
+function f() -> D
+  return D.Mk([0])
+end function
+function main() -> Unit
+  ()
+end function

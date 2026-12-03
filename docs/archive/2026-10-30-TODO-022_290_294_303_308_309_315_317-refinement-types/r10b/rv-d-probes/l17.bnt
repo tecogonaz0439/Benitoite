@@ -1,0 +1,12 @@
+function need(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function app[A](f: function(x: A) -> Unit, x: A) -> Unit
+  f(x: x)
+end function
+function f() -> Unit
+  app(f: lambda(x) need(n: x) end lambda, x: 0)
+end function
+function main() -> Unit
+  ()
+end function

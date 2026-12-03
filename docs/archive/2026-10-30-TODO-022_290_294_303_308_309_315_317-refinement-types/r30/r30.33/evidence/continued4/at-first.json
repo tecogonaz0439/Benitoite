@@ -1,0 +1,21 @@
+{
+  "command": [
+    "env",
+    "BENITOITE_DESUGAR_DIFF_DIR=target/r30.33/continued4/exchange",
+    "cargo",
+    "test",
+    "-p",
+    "benitoite",
+    "--test",
+    "desugar_export",
+    "--",
+    "--exact",
+    "scope_tables::at_entry::exports_at_entry_comparison",
+    "--nocapture"
+  ],
+  "exit": 101,
+  "seconds": 7.6,
+  "bytes": 710,
+  "sha256": "ffbe62c42adc2d3cc2cb15a8ae4a41db01a8c430887991b6b1d52b15ecaf5215",
+  "lines": []
+}

@@ -1,0 +1,8 @@
+// spec: 01-02 Attributes (first release)
+@deprecated("use current instead")
+function old() -> Unit
+end function
+function main() -> Unit
+  old()
+  bind n: Integer <- "bad"
+end function

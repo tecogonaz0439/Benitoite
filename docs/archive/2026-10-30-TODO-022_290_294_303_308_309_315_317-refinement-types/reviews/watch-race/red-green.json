@@ -1,0 +1,313 @@
+{
+  "implementation_not_read": true,
+  "approval_scope": "見張りの根治を設計者が明示要求。独立案/対照であり実装の採用は未。",
+  "baseline_candidate": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+  "baseline_formal_plan_sha256": "403fa0b08249d966f21e049c5c9934992d9c46c1e382aa970ff8b23579f9b84b",
+  "cases": [
+    {
+      "id": "R01",
+      "event": "wait4がOSで回収済み、reaperの結果公開前、psにrootなし",
+      "old_expected": "code2となり得る",
+      "new_expected": "同じ子のkernel terminal証拠で区別しraw終了を保持、成功条件を満たす場合だけ成功",
+      "scope": "root race"
+    },
+    {
+      "id": "R02",
+      "event": "raw exit7、同じ終了境界のps欠落",
+      "old_expected": "code2に上書きし得る",
+      "new_expected": "raw7を保存し実効失敗7。監視境界を別欄に保存",
+      "scope": "root race"
+    },
+    {
+      "id": "R03",
+      "event": "raw SIGTERM、終了境界のps欠落",
+      "old_expected": "signalは残るが見張り理由が付く可能性",
+      "new_expected": "raw signal15を保存し、通知/監視と分離",
+      "scope": "signal"
+    },
+    {
+      "id": "R04",
+      "event": "rootはkernel上で生存中、ps正常だがroot欠落",
+      "old_expected": "監視失敗",
+      "new_expected": "監視失敗のまま。後の自然終了0でも消さない",
+      "scope": "fail closed"
+    },
+    {
+      "id": "R05",
+      "event": "psが非0/権限拒否",
+      "old_expected": "監視失敗",
+      "new_expected": "監視失敗を保存し安全な停止/cleanup。成功にしない",
+      "scope": "fail closed"
+    },
+    {
+      "id": "R06",
+      "event": "ps行の型/列が不正",
+      "old_expected": "監視失敗",
+      "new_expected": "監視失敗。RSS0や成功へ補完しない",
+      "scope": "fail closed"
+    },
+    {
+      "id": "R07",
+      "event": "ps失敗後に終了通知0が来る",
+      "old_expected": "失敗",
+      "new_expected": "先行した監視不能を保持し、raw0と実効失敗を別記",
+      "scope": "ordering"
+    },
+    {
+      "id": "R08",
+      "event": "通知のPID/生存世代が起動対象と異なる",
+      "old_expected": "明示的な照合なし",
+      "new_expected": "不整合として失敗、別プロセスへsignalしない",
+      "scope": "identity"
+    },
+    {
+      "id": "R09",
+      "event": "通知スレッドの結果公開が遅れる",
+      "old_expected": "is_aliveで誤判定し得る",
+      "new_expected": "thread lifeで子の状態を決めない",
+      "scope": "notification"
+    },
+    {
+      "id": "R10",
+      "event": "終了通知が二度読める",
+      "old_expected": "未規定",
+      "new_expected": "wait4回収一回、重複通知で二度wait/killしない",
+      "scope": "ownership"
+    },
+    {
+      "id": "R11",
+      "event": "wait4の生statusと通知の終了種別/番号が不一致",
+      "old_expected": "別記録なし",
+      "new_expected": "不整合を失敗として残す",
+      "scope": "evidence"
+    },
+    {
+      "id": "R12",
+      "event": "Linux waitid WNOWAIT通知後、回収前",
+      "old_expected": "即時回収する",
+      "new_expected": "子をwaitableのまま維持し単独所有者だけwait4",
+      "scope": "Linux"
+    },
+    {
+      "id": "R13",
+      "event": "Linux通知者がOS syscall例外",
+      "old_expected": "waiter例外で結果欠損になり得る",
+      "new_expected": "例外を公開しfail-closed。KeyError/無限joinで隠さない",
+      "scope": "Linux"
+    },
+    {
+      "id": "R14",
+      "event": "macOS3.9にos.waitid属性がない",
+      "old_expected": "現行は使わない",
+      "new_expected": "未対応APIを呼ばず対応する非reap通知経路",
+      "scope": "macOS3.9"
+    },
+    {
+      "id": "R15",
+      "event": "macOSのkqueue登録前に子が終了",
+      "old_expected": "現行はwait4回収競合",
+      "new_expected": "登録前/直後の所有者WNOHANGで回収・記録しハングしない",
+      "scope": "macOS3.9"
+    },
+    {
+      "id": "R16",
+      "event": "kqueue登録の間に子が終了、edgeが来ない",
+      "old_expected": "現行はkqueueなし",
+      "new_expected": "登録直後のkernel terminal確認で捕らえる",
+      "scope": "macOS3.9"
+    },
+    {
+      "id": "R17",
+      "event": "kqueue登録ESRCHだが所有者wait4は生存を返す",
+      "old_expected": "該当なし",
+      "new_expected": "終了扱いにせず監視setup失敗",
+      "scope": "macOS3.9"
+    },
+    {
+      "id": "R18",
+      "event": "kqueue登録EACCES/不明エラー",
+      "old_expected": "該当なし",
+      "new_expected": "適切な失敗。ESRCHや終了へ一般化しない",
+      "scope": "macOS3.9"
+    },
+    {
+      "id": "R19",
+      "event": "短命な正常子の連続起動",
+      "old_expected": "reaper.joinは早期終了する",
+      "new_expected": "各子へ固定250msを足さずイベント/即時kernel確認で戻る",
+      "scope": "latency"
+    },
+    {
+      "id": "R20",
+      "event": "長命な正常子",
+      "old_expected": "定周期RSS監視",
+      "new_expected": "周期/実効上限を変えず監視し、終了時は通知で早期復帰",
+      "scope": "monitor"
+    },
+    {
+      "id": "R21",
+      "event": "timeoutを既に確定・停止要求後にraw exit0",
+      "old_expected": "timedOut=true",
+      "new_expected": "raw0を別記しても実効timeoutを消さない",
+      "scope": "timeout"
+    },
+    {
+      "id": "R22",
+      "event": "timeoutに達する前に終了通知が確定",
+      "old_expected": "thread状態で境界誤判定し得る",
+      "new_expected": "採用した順序規則とmonotonic証拠で終了/timeoutを説明する",
+      "scope": "timeout"
+    },
+    {
+      "id": "R23",
+      "event": "RSS値が上限を超えた",
+      "old_expected": "停止",
+      "new_expected": "停止を維持し、RSS超過/停止理由とraw終了を別記",
+      "scope": "RSS limit"
+    },
+    {
+      "id": "R24",
+      "event": "cgroupがoom-killを記録しwrapperが非0",
+      "old_expected": "停止",
+      "new_expected": "OOM reasonとsignal/exit、scope peakを保持",
+      "scope": "OOM"
+    },
+    {
+      "id": "R25",
+      "event": "scope memory.peakを読めない",
+      "old_expected": "peak null",
+      "new_expected": "rusageや途中値で穴埋めせずnull",
+      "scope": "memory units"
+    },
+    {
+      "id": "R26",
+      "event": "macOS rusageとLinux scope byte数",
+      "old_expected": "方式ごとに記録",
+      "new_expected": "異なる出どころ/単位を別記し混ぜない",
+      "scope": "memory units"
+    },
+    {
+      "id": "R27",
+      "event": "rootを回収した直後に同じ数値PIDが再利用",
+      "old_expected": "既存killで危険な窓",
+      "new_expected": "回収後のkill/killpg呼出し0",
+      "scope": "PID reuse"
+    },
+    {
+      "id": "R28",
+      "event": "ps子孫PIDがgetpgid前に再利用",
+      "old_expected": "既存子孫停止で危険な窓",
+      "new_expected": "未検証の別process/groupへsignalしない",
+      "scope": "PID reuse"
+    },
+    {
+      "id": "R29",
+      "event": "子孫の別groupがsignal直前に消滅/再利用",
+      "old_expected": "既存子孫停止で危険な窓",
+      "new_expected": "安定した所有証拠がなければsignalしない。cleanup不明を成功へしない",
+      "scope": "PID reuse"
+    },
+    {
+      "id": "R30",
+      "event": "psが偽のcaller group/他run groupを含む",
+      "old_expected": "caller groupは除外",
+      "new_expected": "caller/他runへsignalしない",
+      "scope": "kill ownership"
+    },
+    {
+      "id": "R31",
+      "event": "rootが別sessionの生存子孫を残して終了",
+      "old_expected": "既存でも追跡限界がある",
+      "new_expected": "子孫の監視/cleanup限界を成功として隠さない",
+      "scope": "descendants"
+    },
+    {
+      "id": "R32",
+      "event": "所有したrootへのkillが拒否/対象なし",
+      "old_expected": "現行は握り潰す箇所あり",
+      "new_expected": "拒否・実終了・回収/cleanupの状況を別記し無限待ち/成功にしない",
+      "scope": "cleanup"
+    },
+    {
+      "id": "R33",
+      "event": "SIGCHLD auto-reap/別待機者でECHILD",
+      "old_expected": "待機結果欠損になり得る",
+      "new_expected": "所有権喪失として失敗、PID数値だけでkillしない",
+      "scope": "ownership"
+    },
+    {
+      "id": "R34",
+      "event": "既存Popen.poll/waitも併用する",
+      "old_expected": "明示禁止なし",
+      "new_expected": "単独の回収所有者を保ち二重回収しない",
+      "scope": "ownership"
+    },
+    {
+      "id": "R35",
+      "event": "raw exit0かつmonitor failedのsidecar",
+      "old_expected": "現行はraw値を失う",
+      "new_expected": "raw0は保存するが実効exit0を拒否",
+      "scope": "schema"
+    },
+    {
+      "id": "R36",
+      "event": "新記録のsidecar/参照が欠落",
+      "old_expected": "現行にはない",
+      "new_expected": "新しい記録版の必須証拠欠落として拒否",
+      "scope": "schema"
+    },
+    {
+      "id": "R37",
+      "event": "sidecar bytes/SHA、入力/argv対応を変更",
+      "old_expected": "現行にはない",
+      "new_expected": "artifact原SHAと意味対応の両方で拒否",
+      "scope": "schema"
+    },
+    {
+      "id": "R38",
+      "event": "childへ無版で余分な欄を加える",
+      "old_expected": "_fieldsが拒否",
+      "new_expected": "旧データを黙って緩めず、採用した新旧版の厳密契約で読む",
+      "scope": "schema"
+    },
+    {
+      "id": "R39",
+      "event": "旧C2の原本にraw exit0を後付けする",
+      "old_expected": "原本変更",
+      "new_expected": "拒否。旧証拠は不明欄を不明のまま保存",
+      "scope": "schema"
+    },
+    {
+      "id": "R40",
+      "event": "partとsurface-reportでcommandExitsの新記録が違う",
+      "old_expected": "全体一致を要求",
+      "new_expected": "全体一致を維持",
+      "scope": "schema"
+    },
+    {
+      "id": "R41",
+      "event": "driverの変更をreuse除外一覧へ加えて旧partを流用",
+      "old_expected": "規約が禁止",
+      "new_expected": "拒否。新source/planの指紋へ正しく反映",
+      "scope": "plan pin"
+    },
+    {
+      "id": "R42",
+      "event": "同じC2木でsourceだけ差し替える",
+      "old_expected": "_worktree_sourceが拒否",
+      "new_expected": "候補/清浄性/planを偽らない",
+      "scope": "plan pin"
+    },
+    {
+      "id": "R43",
+      "event": "新計画に旧partのplanShaをそのまま採用",
+      "old_expected": "元読者が拒否",
+      "new_expected": "拒否または既存の明示引用機構で根拠を残す。期待を観測から作り直さない",
+      "scope": "plan pin"
+    }
+  ],
+  "case_count": 43,
+  "red_green_executed": false,
+  "product_execution": false,
+  "remote_execution": false
+}

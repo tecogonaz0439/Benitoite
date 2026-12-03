@@ -1,0 +1,9 @@
+function f(n: Integer{v | false}) -> Unit
+  match n with
+    case 3 ->
+      missing(n: 1)
+  end match
+end function
+function main() -> Unit
+  ()
+end function

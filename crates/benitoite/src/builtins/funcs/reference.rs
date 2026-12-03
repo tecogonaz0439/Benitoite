@@ -1,4 +1,4 @@
-//! 可変のセルの操作（設計書 01-07「可変のセル（初回リリース版）」）。
+//! 可変のセルの操作（設計書 01-07「Mutable cells (first release)」）。
 
 use crate::builtins::iface::StateReply;
 use crate::builtins::iface::{BuiltinDecl, builtin};
@@ -31,7 +31,7 @@ builtin! {
 }
 builtin! {
     /// `Reference.update` の表の項目。コード生成が専用の命令 `UPDATE` に移すので、
-    /// この本体は呼ばれない（設計書 02-07「コード生成」）。
+    /// この本体は呼ばれない（設計書 02-07「Code generation」）。
     name = "Reference.update",
     state fn update(ctx, a0: Value<'e>, a1: Value<'e>) -> StateReply<'e> {
         let _ = (ctx, a0, a1);

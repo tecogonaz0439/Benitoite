@@ -1,6 +1,8 @@
-//! 判定の節と正規化した行列の表（設計書 02-06「判定の木への変換」）。
+//! 判定の節と正規化した行列の表（設計書 02-06「Lowering to decision trees」）。
 
 use super::*;
+use crate::types::refine::{Pred, Term};
+use crate::types::scope;
 use std::mem::size_of;
 
 pub(super) const MAX_NODES: usize = 262_144;
@@ -188,10 +190,12 @@ impl Tree {
             Self::Length {
                 exact, otherwise, ..
             } => {
-                for (_, e) in exact {
+                for e in exact.iter().filter_map(|(_, e)| e.as_ref()) {
                     visit(e);
                 }
-                visit(otherwise);
+                if let Some(e) = otherwise {
+                    visit(e);
+                }
             }
             Self::Gets { body, .. } => visit(body),
         }
@@ -396,7 +400,7 @@ fn ty_bytes(t: &Ty) -> Result<usize, LowerError> {
         Ty::Con(_, args, ix) => {
             bytes = add_bytes(bytes, ix.allocation_bytes())?;
             if let Some(range) = ix.range() {
-                bytes = add_bytes(bytes, range_bytes(range)?)?;
+                bytes = add_bytes(bytes, index_range_bytes(range)?)?;
             }
             for t in args {
                 bytes = add_bytes(bytes, ty_bytes(t)?)?;
@@ -426,7 +430,7 @@ fn ty_bytes(t: &Ty) -> Result<usize, LowerError> {
             for atom in &f.effects.names {
                 bytes = add_bytes(bytes, atom.index().allocation_bytes())?;
                 if let Some(range) = atom.range() {
-                    bytes = add_bytes(bytes, range_bytes(range)?)?;
+                    bytes = add_bytes(bytes, index_range_bytes(range)?)?;
                 }
             }
             bytes = add_bytes(
@@ -438,9 +442,143 @@ fn ty_bytes(t: &Ty) -> Result<usize, LowerError> {
                     .ok_or_else(|| error("effect capacity overflow"))?,
             )?;
         }
+        // 述語も複製するので、基と束縛名と述語の確保量を数える。
+        Ty::Refined(r) => {
+            bytes = add_bytes(bytes, size_of::<crate::types::RefinedTy>())?;
+            bytes = add_bytes(bytes, ty_bytes(r.base())?)?;
+            bytes = add_bytes(bytes, r.binder().0.len())?;
+            bytes = add_bytes(bytes, pred_bytes(r.pred())?)?;
+        }
         Ty::Param(_) | Ty::Rigid { .. } => (),
     }
     Ok(bytes)
+}
+
+// 述語の節点と、それが所有する並び・文字列・範囲の確保量を数える。
+// 連言・選言の連なりは長さで積み重なるので、明示の積み重ねで葉まで下りる。
+#[inline(never)]
+fn pred_bytes(pred: &Pred) -> Result<usize, LowerError> {
+    let mut bytes = 0usize;
+    let mut pending = vec![pred];
+    while let Some(pred) = pending.pop() {
+        bytes = add_bytes(bytes, size_of::<Pred>())?;
+        match pred {
+            Pred::True | Pred::False => {}
+            Pred::Eq(left, right) | Pred::Le(left, right) | Pred::Lt(left, right) => {
+                bytes = add_bytes(bytes, term_bytes(left)?)?;
+                bytes = add_bytes(bytes, term_bytes(right)?)?;
+            }
+            Pred::Compare { left, right, .. } => {
+                bytes = add_bytes(bytes, term_bytes(left)?)?;
+                bytes = add_bytes(bytes, term_bytes(right)?)?;
+            }
+            Pred::FloatClass { value, .. }
+            | Pred::DecimalRepresented(value)
+            | Pred::ConstructorIs { value, .. } => {
+                bytes = add_bytes(bytes, term_bytes(value)?)?;
+            }
+            Pred::CharactersIn { text, .. } => {
+                bytes = add_bytes(bytes, term_bytes(text)?)?;
+            }
+            Pred::Member { value, range, .. } => {
+                bytes = add_bytes(bytes, term_bytes(value)?)?;
+                bytes = add_bytes(bytes, range_bytes(range)?)?;
+            }
+            Pred::And(left, right) | Pred::Or(left, right) => {
+                pending.push(right);
+                pending.push(left);
+            }
+            Pred::Not(inner) => pending.push(inner),
+        }
+    }
+    Ok(bytes)
+}
+
+#[inline(never)]
+fn term_bytes(term: &Term) -> Result<usize, LowerError> {
+    let mut bytes = size_of::<Term>();
+    match term {
+        Term::Var(_)
+        | Term::Integer(_)
+        | Term::Character(_)
+        | Term::Float64(_)
+        | Term::Float32(_)
+        | Term::Decimal { .. }
+        | Term::Boolean(_)
+        | Term::Unit => {}
+        Term::String(text) => bytes = add_bytes(bytes, text.len())?,
+        Term::BytesValue(bytes_value) => bytes = add_bytes(bytes, bytes_value.len())?,
+        Term::ListValue(slots) | Term::SetValue(slots) => {
+            bytes = add_bytes(bytes, slots_bytes(slots)?)?;
+        }
+        Term::MapValue { keys, values } => {
+            bytes = add_bytes(bytes, slots_bytes(keys)?)?;
+            bytes = add_bytes(bytes, slots_bytes(values)?)?;
+        }
+        Term::DataValue { fields, .. } => {
+            bytes = add_bytes(bytes, slots_bytes(fields)?)?;
+        }
+        Term::TargetValue(target) => bytes = add_bytes(bytes, target_bytes(target)?)?,
+        Term::Field(_, value)
+        | Term::Measure(_, value)
+        | Term::Neg(value)
+        | Term::Scale(_, value) => {
+            bytes = add_bytes(bytes, term_bytes(value)?)?;
+        }
+        Term::Add(left, right) => {
+            bytes = add_bytes(bytes, term_bytes(left)?)?;
+            bytes = add_bytes(bytes, term_bytes(right)?)?;
+        }
+    }
+    Ok(bytes)
+}
+
+fn slots_bytes(slots: &[Option<Term>]) -> Result<usize, LowerError> {
+    // 並びの枠は節点を内側に含むので、各項の節点の分を引いて二重に数えない。
+    let node = size_of::<Term>();
+    let mut bytes = slots
+        .len()
+        .checked_mul(size_of::<Option<Term>>())
+        .ok_or_else(|| error("term capacity overflow"))?;
+    for slot in slots.iter().flatten() {
+        bytes = add_bytes(bytes, term_bytes(slot)?.saturating_sub(node))?;
+    }
+    Ok(bytes)
+}
+
+fn target_bytes(target: &scope::Target) -> Result<usize, LowerError> {
+    let mut bytes = size_of::<scope::Target>();
+    match target {
+        scope::Target::Path(path) => {
+            for part in path.parts() {
+                bytes = add_bytes(bytes, part.len())?;
+            }
+        }
+        scope::Target::Host(host) => bytes = add_bytes(bytes, host_bytes(host)?)?,
+        scope::Target::Endpoint(endpoint) => {
+            bytes = add_bytes(bytes, host_bytes(&endpoint.host)?)?;
+        }
+    }
+    Ok(bytes)
+}
+
+fn host_bytes(host: &scope::HostTarget) -> Result<usize, LowerError> {
+    let mut bytes = 0usize;
+    if let scope::HostTarget::Name(name) = host {
+        for label in name.labels() {
+            bytes = add_bytes(bytes, label.len())?;
+        }
+    }
+    Ok(bytes)
+}
+
+// 起点付きの幹は RangeIndex::allocation_bytes が数える。絶対形だけ従来の計数へ渡す。
+fn index_range_bytes(range: &crate::types::scope::expr::RangeExpr) -> Result<usize, LowerError> {
+    use crate::types::scope::expr::RangeExpr;
+    match range {
+        RangeExpr::Absolute(range) => range_bytes(range),
+        RangeExpr::Based(..) | RangeExpr::Secrets => Ok(0),
+    }
 }
 
 // 原子の本体はty_bytesで数えた。範囲が所有する要素列と文字列も複製前に数える。

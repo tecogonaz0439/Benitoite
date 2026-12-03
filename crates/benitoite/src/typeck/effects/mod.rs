@@ -3,8 +3,10 @@ mod declarations;
 pub(super) use declarations::{duplicate_use, effect_name};
 mod handle;
 pub(super) use handle::finish_next as finish_next_handler;
+pub(in crate::typeck) use handle::widen_clause_ranges;
 pub(super) use handle::{CheckedHandle, PendingHandle, Selection, recheck as recheck_handlers};
 mod special;
+pub(in crate::typeck) use special::check_try_layers;
 mod tail;
 #[cfg(test)]
 mod tests;
@@ -27,7 +29,7 @@ pub(super) fn check_uses(d: &mut Decls<'_>, uses: &UsesList, scope: &Scope) {
 pub(super) fn check_entries(d: &mut Decls<'_>) {
     declarations::check_entries(d);
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 pub(super) fn expr(ctx: &mut Body<'_, '_>, e: &Expr) -> ITy {
     match e {
@@ -59,7 +61,7 @@ pub(super) fn expr(ctx: &mut Body<'_, '_>, e: &Expr) -> ITy {
     }
 }
 
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn lazy_expr(ctx: &mut Body<'_, '_>, e: &LazyExpr) -> ITy {
     let effect = ctx.fresh_effect();
@@ -77,7 +79,7 @@ fn lazy_expr(ctx: &mut Body<'_, '_>, e: &LazyExpr) -> ITy {
     )
 }
 
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn try_expr(ctx: &mut Body<'_, '_>, e: &TryExpr) -> ITy {
     let target = ctx.expr(&e.value);
@@ -97,15 +99,16 @@ fn try_expr(ctx: &mut Body<'_, '_>, e: &TryExpr) -> ITy {
                 let ty = ctx.expr_in(message, effect.clone(), None);
                 ctx.clauses = clauses;
                 ctx.die_message_boundary = boundary;
-                ctx.add(Constraint::Flow {
-                    from: ty,
-                    to: ITy::Con(
+                generate::flow_with_reason(
+                    ctx,
+                    ty,
+                    ITy::Con(
                         TyCon::Builtin(B::STRING),
                         vec![],
                         crate::types::builtin::RangeIndex::TOP,
                     ),
-                    reason: reason(message.span(), ReasonKind::DieMessage),
-                });
+                    reason(message.span(), ReasonKind::DieMessage),
+                );
                 let mut r = reason(message.span(), ReasonKind::DieMessage);
                 r.related = Some(Span {
                     start: span.end,
@@ -145,6 +148,11 @@ fn try_expr(ctx: &mut Body<'_, '_>, e: &TryExpr) -> ITy {
             TryConstraintAction::Die { exit, span: *span }
         }
     };
+    // 対象の型が生成の時点で決まっている（引数、注釈のある束縛、生成の時点で
+    // 解決した位置引数の呼び出しなど）なら、try の結果の型を対象の成功型
+    // （篩を含む）にする。Lean の `E_TryResult` の `t` である。決まっていない形
+    // （パイプ・後で解く名前付きの呼び出しなど）だけ、新しい変数にして
+    // `Constraint::Try` の解く段で決める。
     let result = ctx.fresh_ty();
     ctx.try_owners.insert(e.id, ctx.return_owner);
     ctx.add(Constraint::Try {
@@ -157,7 +165,7 @@ fn try_expr(ctx: &mut Body<'_, '_>, e: &TryExpr) -> ITy {
     result
 }
 
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn resume_expr(ctx: &mut Body<'_, '_>, e: &ResumeExpr) -> ITy {
     let argument_effect = ctx.fresh_effect();
@@ -187,12 +195,17 @@ fn resume_expr(ctx: &mut Body<'_, '_>, e: &ResumeExpr) -> ITy {
         );
         return ITy::Error;
     }
+    // 継続の入力は操作の結果型の位置へ流す。行き先が篩を持つ場合は、
+    // 型の検査に加えて義務も積む（利用者のモジュールだけ）。
     let ty = clause.handle_ty.clone();
-    ctx.add(Constraint::Flow {
-        from: value,
-        to: clause.op_ret.clone(),
-        reason: reason(e.value.span(), ReasonKind::Resume),
-    });
+    let candidate = crate::typeck::refine_value::value_candidate(ctx, &e.value);
+    generate::flow_with_reason_value(
+        ctx,
+        value,
+        clause.op_ret.clone(),
+        reason(e.value.span(), ReasonKind::Resume),
+        candidate,
+    );
     ty
 }
 
@@ -237,7 +250,7 @@ fn with(ctx: &mut Body<'_, '_>, e: &WithExpr) -> ITy {
 
 fn direct_open(ctx: &mut Body<'_, '_>, call: &CallExpr, name: &NameExpr) -> ITy {
     // E3 が直接の呼び出しだけを E4 に許す。引数の中の参照には印を渡さない
-    // （設計書 02-05「書く位置の検査」）。
+    // （設計書 02-05「Position checks」）。
     let callee = generate::name(ctx, name, true);
     ctx.record_type(name.id, callee.clone());
     let ret = super::calls::generate(ctx, call, None, None, Some(callee));

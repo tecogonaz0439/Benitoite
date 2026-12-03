@@ -1,4 +1,4 @@
-//! ネットワークの失敗の表を実行器と CLI へ渡して確かめる（設計書 07-03「HTTP のテスト（初回リリース版）」）。
+//! ネットワークの失敗の表を実行器と CLI へ渡して確かめる（設計書 07-03「HTTP testing (first release)」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(clippy::unwrap_used, clippy::panic)]
 
@@ -79,6 +79,7 @@ fn execute_injected(source: &str, mode: ExecMode, through_cli: bool) -> String {
                 heap,
                 dev_panic: DevPanic::None,
                 dev_alloc_stats: false,
+                dev_proof_attempts: false,
             },
         );
         assert_eq!(
@@ -98,11 +99,25 @@ fn execute_injected(source: &str, mode: ExecMode, through_cli: bool) -> String {
         );
         assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
         let core = pipeline::desugar_checked(checked.program.as_ref().unwrap()).unwrap();
-        let program = pipeline::compile(&core, checked.sources).unwrap();
+        let program = pipeline::compile(
+            &core,
+            checked.sources,
+            &checked.program.as_ref().unwrap().types.narrowed,
+        )
+        .unwrap();
         let end = run::run_program(
             &program,
             RunEnv {
                 input: RunInput {
+                    path_env: benitoite::types::scope::expr::PathEnv::new(
+                        benitoite::types::scope::Path::parse("/scripts").unwrap(),
+                        benitoite::types::scope::Path::parse("/work").unwrap(),
+                        Some(benitoite::types::scope::Path::parse("/home").unwrap()),
+                        None,
+                        None,
+                        None,
+                    )
+                    .unwrap(),
                     arguments: vec![],
                     working_directory: env!("CARGO_MANIFEST_DIR").into(),
                     script_directory: env!("CARGO_MANIFEST_DIR").into(),
@@ -235,7 +250,7 @@ end function
 }
 
 // 関門: 表にない名前を一律に注入へ振り分ける退行を捕まえる。同じ実行の中で
-// 注入と本物の loopback を通し、準備の待ちも扱える real_with_poll を使う（設計書 02-09「IO 実行器」）。
+// 注入と本物の loopback を通し、準備の待ちも扱える real_with_poll を使う（設計書 02-09「IO executor」）。
 #[test]
 fn an_unmatched_host_reaches_the_loopback_server() {
     let source = format!(
@@ -270,12 +285,26 @@ end function
         );
         assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
         let core = pipeline::desugar_checked(checked.program.as_ref().unwrap()).unwrap();
-        let program = pipeline::compile(&core, checked.sources).unwrap();
+        let program = pipeline::compile(
+            &core,
+            checked.sources,
+            &checked.program.as_ref().unwrap().types.narrowed,
+        )
+        .unwrap();
         let stdout = Arc::new(Mutex::new(Vec::new()));
         let end = run::run_program(
             &program,
             RunEnv {
                 input: RunInput {
+                    path_env: benitoite::types::scope::expr::PathEnv::new(
+                        benitoite::types::scope::Path::parse("/scripts").unwrap(),
+                        benitoite::types::scope::Path::parse("/work").unwrap(),
+                        Some(benitoite::types::scope::Path::parse("/home").unwrap()),
+                        None,
+                        None,
+                        None,
+                    )
+                    .unwrap(),
                     arguments: vec![],
                     working_directory: env!("CARGO_MANIFEST_DIR").into(),
                     script_directory: env!("CARGO_MANIFEST_DIR").into(),

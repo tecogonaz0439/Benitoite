@@ -1,0 +1,10 @@
+record Span
+  low: Integer
+  high: Integer{h | low <= h}
+end record
+function f(a: Integer, b: Integer) -> Span
+  return Span(high: a, low: b)
+end function
+function main() -> Unit
+  ()
+end function

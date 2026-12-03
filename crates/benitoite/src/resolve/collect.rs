@@ -1,6 +1,6 @@
-//! 束縛の収集と検査ごとの状態（設計書 02-04「束縛と表」「解決の手順」）。
+//! 束縛の収集と検査ごとの状態（設計書 02-04「Bindings and tables」「Resolution procedure」）。
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::base::{BindingId, IdGen, ModuleId, NodeId, NodeMap, SourceTable, Span};
 use crate::diag::{DiagBuilder, DiagCode, Diagnostic, ReportKind, Severity};
@@ -14,6 +14,13 @@ use super::lookup::Ctx;
 use super::{Binding, BindingKind, DeclSite, Level, ResolveOutput};
 
 type Names = BTreeMap<String, BindingId>;
+
+/// 生成した判定の関数の出どころ。E0306 の注記に、生成した data と構成子を示すために使う。
+struct TesterOrigin {
+    data: String,
+    constructor: String,
+    data_span: Option<Span>,
+}
 
 pub(super) struct Resolver<'a> {
     pub(super) modules: &'a ModuleTable,
@@ -88,6 +95,7 @@ impl<'a> Resolver<'a> {
             task_origins: Vec::new(),
             waiting: Vec::new(),
             backtrace: None,
+            data: None,
         });
     }
 
@@ -143,6 +151,29 @@ impl<'a> Resolver<'a> {
             package: false,
             opaque: false,
             deprecated: None,
+        })
+    }
+
+    // ソースに名前を書かない生成の束縛。取り出しの関数と同じく包む型の公開の段階と
+    // `@deprecated` を受け継ぐが、名前の位置は宣言に無いので持たない。
+    fn generated_binding(
+        &mut self,
+        module: ModuleId,
+        name: &Name,
+        kind: BindingKind,
+        visibility: Level,
+        deprecated: Option<String>,
+    ) -> BindingId {
+        self.bind(Binding {
+            kind,
+            name: name.text.clone(),
+            module,
+            decl: DeclSite::Table,
+            span: None,
+            public: visibility == Level::Public,
+            package: visibility == Level::Package,
+            opaque: false,
+            deprecated,
         })
     }
 
@@ -314,7 +345,7 @@ impl<'a> Resolver<'a> {
                 self.collect_decl(module.id, top);
             }
         }
-        // 索引は公開したトップレベルとその中の名前を指す。import の別名を含めない（02-04「標準ライブラリのソースの持ち方」）。
+        // 索引は公開したトップレベルとその中の名前を指す。import の別名を含めない（02-04「Storing standard library source」）。
         for module in self
             .modules
             .iter()
@@ -339,6 +370,85 @@ impl<'a> Resolver<'a> {
                 }
             }
         }
+        self.check_testers();
+    }
+
+    // 生成する判定の関数は、その関数名を同じモジュールの関数の名前空間で使う。同じ名前の
+    // 関数・定数・エフェクトの操作があれば、どちらを引くかが決まらないので誤りにする
+    // （設計書 02-10「Diagnostic codes」の E0306 の割り当て）。
+    // 取り出しの関数は `R.f` と型の名前で修飾して引くため、`D.isC` と重なるには record と
+    // data が同じモジュールで同じ名前を占めることになり、トップレベルの名前の重なりが先に
+    // 拒む。追加の拒否は要らない。
+    fn check_testers(&mut self) {
+        let mut testers: Vec<(ModuleId, String, BindingId)> = self
+            .out
+            .bindings
+            .iter()
+            .filter(|(_, binding)| matches!(binding.kind, BindingKind::Tester { .. }))
+            .map(|(id, binding)| (binding.module, binding.name.clone(), id))
+            .collect();
+        testers.sort_by(|a, b| (a.0, &a.1).cmp(&(b.0, &b.1)));
+        let mut reported = BTreeSet::new();
+        for (module, name, tester) in testers {
+            // 同じ名前の構成子を持つ data が二つあれば、生成する関数の名前も重なる。
+            // 利用者が書いた一つの宣言に対して同じ報告を繰り返さない。
+            if !reported.insert((module, name.clone())) {
+                continue;
+            }
+            let Some(function) = self.top.get(&module).and_then(|table| table.get(&name)) else {
+                continue;
+            };
+            let Some(binding) = self.out.bindings.get(*function) else {
+                continue;
+            };
+            if !matches!(
+                binding.kind,
+                BindingKind::Fn
+                    | BindingKind::BuiltinFn(_)
+                    | BindingKind::ImplFn { .. }
+                    | BindingKind::Const
+                    | BindingKind::Op { .. }
+            ) {
+                continue;
+            }
+            let Some(span) = binding.span else {
+                continue;
+            };
+            let mut d = DiagBuilder::new(DiagCode::E0306)
+                .arg("name", name)
+                .primary(span);
+            // 衝突の相手が利用者の書いていない生成の関数であることを、生成した data と
+            // 構成子の名前で示す（設計書 02-10「Diagnostic codes」の E0306 の割り当て）。名前は
+            // 宣言の表の束縛から引き、生成の規則を診断の側で組み立て直さない。
+            if let Some(origin) = self.tester_origin(tester) {
+                d = d
+                    .arg("data", origin.data)
+                    .arg("constructor", origin.constructor)
+                    .note("generated")
+                    .help("rename");
+                if let Some(data_span) = origin.data_span {
+                    d = d.secondary(data_span, "tester");
+                }
+            }
+            self.out.diagnostics.push(d.build());
+        }
+    }
+
+    /// 判定の関数を生成した data と構成子の名前と、data の宣言の位置。
+    fn tester_origin(&self, tester: BindingId) -> Option<TesterOrigin> {
+        let BindingKind::Tester { constructor } = self.out.bindings.get(tester)?.kind else {
+            return None;
+        };
+        let constructor = self.out.bindings.get(constructor)?;
+        let BindingKind::Ctor { data, .. } = constructor.kind else {
+            return None;
+        };
+        let data = self.out.bindings.get(data)?;
+        Some(TesterOrigin {
+            data: data.name.clone(),
+            constructor: constructor.name.clone(),
+            data_span: data.span,
+        })
     }
 
     fn collect_decl(&mut self, module: ModuleId, top: &TopDecl) {
@@ -455,6 +565,7 @@ impl<'a> Resolver<'a> {
         let mut children = Vec::new();
         match &top.item {
             Item::Data(d) => {
+                let mut constructors = Vec::new();
                 for (index, v) in d.variants.iter().enumerate() {
                     let tag = self.index(index);
                     let child = self.node_binding(
@@ -466,7 +577,45 @@ impl<'a> Resolver<'a> {
                         deprecated.clone(),
                     );
                     self.child(id, child, &v.name, DiagCode::E0309, &name.text);
+                    constructors.push((child, &v.name));
                     children.push(child);
+                }
+                // 判定の関数は利用者の data にだけ作る。標準ライブラリの data は
+                // `Option.isSome` のような同名の関数を既に宣言しており、生成すると
+                // その宣言と衝突する。
+                let user = self.modules.get(module).is_some_and(|info| {
+                    matches!(
+                        info.kind,
+                        ModuleKind::Entry | ModuleKind::User | ModuleKind::Package
+                    )
+                });
+                // 構成子の名前が重なっている data は既に誤りである。判定の関数の名前も
+                // 重なって同じ誤りを二度報告することになるので、この data には作らない。
+                let unique = constructors
+                    .iter()
+                    .map(|(_, constructor)| constructor.text.as_str())
+                    .collect::<BTreeSet<_>>()
+                    .len()
+                    == constructors.len();
+                if user && unique {
+                    for (constructor, constructor_name) in constructors {
+                        let mut text = String::from("is");
+                        text.push_str(&constructor_name.text);
+                        let tester_name = Name {
+                            text,
+                            span: constructor_name.span,
+                        };
+                        let tester = self.generated_binding(
+                            module,
+                            &tester_name,
+                            BindingKind::Tester { constructor },
+                            visibility,
+                            deprecated.clone(),
+                        );
+                        // 同じ data の中の構成子の名前とは、構成子が大文字で始まるため重ならない。
+                        self.child(id, tester, &tester_name, DiagCode::E0309, &name.text);
+                        children.push(tester);
+                    }
                 }
             }
             Item::Record(d) => {

@@ -1,0 +1,12 @@
+type Pos = Integer{v | 0 < v}
+
+function f(flag: Boolean, r: Option[Unit]{v | flag = true}) -> Option[Unit]
+  bind copied <- r
+  bind x <- try copied or return
+  return Option.Some(())
+end function
+
+function main() -> Unit
+  bind bad <- f(flag: true, r: Option.None)
+  ()
+end function

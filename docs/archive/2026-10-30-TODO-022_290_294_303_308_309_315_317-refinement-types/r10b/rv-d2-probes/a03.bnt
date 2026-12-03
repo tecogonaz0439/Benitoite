@@ -1,0 +1,10 @@
+record Box[A]
+  x: A
+end record
+record R
+  n: Integer
+  b: Box[Integer{v | n < v}]
+end record
+function main() -> Unit
+  ()
+end function

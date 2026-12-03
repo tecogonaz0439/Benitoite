@@ -1,0 +1,13 @@
+import Benitoite.Unofficial.Scope
+function check(q: String, p: String) -> Result[Scope.PathIn["/data/**"], Scope.ScopeError]
+  return Scope.checkPathIn(pattern: q, path: p)
+end function
+function project(raw: Scope.PathIn["/data/**"]) -> String
+  return Scope.pathInValue(path: raw)
+end function
+function widen(raw: Scope.PathIn["/data/a"]) -> Scope.PathIn["/data/**"]
+  return Scope.widenPathIn(path: raw)
+end function
+function main() -> Unit
+  ()
+end function

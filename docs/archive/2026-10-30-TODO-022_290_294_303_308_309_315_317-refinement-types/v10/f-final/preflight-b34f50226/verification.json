@@ -1,0 +1,36 @@
+{
+  "process_outcomes": 113,
+  "status": "passed",
+  "archives": 5,
+  "original_files": 433,
+  "build_nodes": 3,
+  "build_scope_limits_observed_nodes": [
+    "mpgz690edgew"
+  ],
+  "build_scope_limits_unobserved_nodes": [
+    "m1macmini",
+    "intelmacmini"
+  ],
+  "artifacts": 28,
+  "exports": 12,
+  "preflight_stages": 17,
+  "scope24": 16,
+  "scope64": 1,
+  "inputs": 1951,
+  "selected_inputs": 81,
+  "proof_runs": 192,
+  "zero_proof_runs": 182,
+  "final_report_files": 66,
+  "missing_final_report_references": 0,
+  "above_inputs": 5,
+  "above_queries": 56,
+  "positive_reports": 9,
+  "main_final_acceptance": false,
+  "negative_controls_rejected": [
+    "wrong-tree",
+    "duplicate-stage",
+    "count-switch",
+    "missing-zero-report",
+    "invent-intel-build-scope"
+  ]
+}

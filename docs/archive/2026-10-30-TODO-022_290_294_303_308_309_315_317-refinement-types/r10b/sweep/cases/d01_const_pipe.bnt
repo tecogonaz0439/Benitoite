@@ -1,0 +1,7 @@
+function need(x: Integer{v | 0 < v}) -> Integer
+  return 1
+end function
+const c: Integer = 0 |> need
+function main() -> Unit
+  ()
+end function

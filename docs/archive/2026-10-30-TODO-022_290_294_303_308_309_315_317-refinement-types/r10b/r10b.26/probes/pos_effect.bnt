@@ -1,0 +1,12 @@
+import Benitoite.Unofficial.Failure
+record Pos
+  n: Integer{v | 0 < v}
+end record
+function bad() -> Unit uses Failure.Fail[Pos]
+  bind p: Pos{z | 0 < Pos.n(z)} <- Pos(n: 1)
+  bind u <- Failure.raise(error: p)
+  ()
+end function
+function main() -> Unit
+  ()
+end function

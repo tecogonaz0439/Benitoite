@@ -248,7 +248,7 @@ example : exec (.meth (.dict "MonoidInt" [] []) "empty" [] [] []) = (.returned 0
 example : exec (.meth (.dict "SemigroupBox" [intTy] [.super (.dict "MonoidInt" [] []) "Semigroup"]) "combine"
     [] [] [.con "Box" [intTy] [int ⟨1, by decide⟩], .con "Box" [intTy] [int ⟨2, by decide⟩]]) = (.boxed 3, 0) := by decide
 
-/-! ## 拡張したパターン（C7）
+/-! ## 拡張したパターン（設計書 01-12「Patterns」）
 
 実行結果を境界として、選択肢の順、束縛の対応、ガードの偽で飛ばす範囲、範囲の両端、
 リストの長さと束縛を確かめる。Box の例のガードなし・単一選択肢の照合では、これらの誤りを検出できない。

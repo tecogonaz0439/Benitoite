@@ -1,4 +1,4 @@
-//! 範囲引数の字句と回復（設計書 02-03「型の解析」）。
+//! 範囲引数の字句と回復（設計書 02-03「Type parsing」）。
 use super::{PResult, Parser, text};
 use crate::syntax::ast::{ScopeArg, ScopeArgKind, ScopeArgs};
 use crate::syntax::token::{IntegerSuffix, Token, TokenKind, TokenValue};
@@ -21,7 +21,7 @@ pub(super) fn parse(p: &mut Parser, start: usize) -> PResult<ScopeArgs> {
                 break;
             }
             // 閉じ忘れで後続の宣言・本体まで読み込まない。式として拒否する候補だけを
-            // 要素内に残し、構文の境界はその場で報告する（設計書 02-03「型の解析」）。
+            // 要素内に残し、構文の境界はその場で報告する（設計書 02-03「Type parsing」）。
             if strings == 0
                 && stack.is_empty()
                 && p.pos > from
@@ -73,7 +73,22 @@ pub(super) fn parse(p: &mut Parser, start: usize) -> PResult<ScopeArgs> {
             }
             p.bump();
         }
-        let kind = classify(p.tokens.get(from..p.pos).unwrap_or(&[]));
+        // 大文字の名前だけの要素は範囲パラメータの参照である。名前の束縛は名前解決が
+        // 決めるので、解析の段では綴りと名前を使う箇所のノード番号だけを残す
+        // （設計書 02-04「Resolving scope arguments」）。
+        let kind = match p.tokens.get(from..p.pos).unwrap_or(&[]) {
+            [
+                Token {
+                    kind: TokenKind::UpperIdent,
+                    value: TokenValue::Ident(name),
+                    ..
+                },
+            ] => ScopeArgKind::Name {
+                name: name.clone(),
+                id: p.node_id(),
+            },
+            tokens => classify(tokens),
+        };
         items.push(ScopeArg {
             span: p.span_from(from),
             kind,

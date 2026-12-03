@@ -1,0 +1,9 @@
+function myLength(xs: List[Integer]) -> Integer
+  return List.length(xs)
+end function
+function bad(xs: List[Integer]{v | myLength(v) = 0}) -> Unit
+  ()
+end function
+function main() -> Unit
+  ()
+end function

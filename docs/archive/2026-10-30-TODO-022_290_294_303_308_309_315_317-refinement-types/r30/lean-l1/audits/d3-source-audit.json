@@ -1,0 +1,42 @@
+{
+  "base": "79291b6c1621382e0eec839f3cf710a57728665a",
+  "existing_formal_files_byte_identical": 1515,
+  "existing_formal_changed": [
+    "formal/Benitoite.lean",
+    "formal/tests/refinement_type_audit.lean"
+  ],
+  "new_formal_files": [
+    "formal/Benitoite/Release/Refinement/Surface/AtScopeLower.lean",
+    "formal/Benitoite/Release/Refinement/Surface/AtScopeLowerExamples.lean",
+    "formal/Benitoite/Release/Refinement/Surface/AtScopeNumbering.lean",
+    "formal/Benitoite/Release/Refinement/Surface/AtScopeReach.lean",
+    "formal/Benitoite/Release/Refinement/Surface/AtScopeRun.lean"
+  ],
+  "standard_tables_all_rows_responses_admission_and_core": "byte identical",
+  "legacy_scope_rules_lower_reach_accept_budget_and_identity": "byte identical",
+  "at_costs": {
+    "ordinary_bind": "0, position only",
+    "check": "1 + sum(argument costs) + 1 write",
+    "widen": "1 + local read (including success-id check) + successful write",
+    "ok": "1 read + successful write",
+    "explicit_join": "held fact positions",
+    "read_record": "0",
+    "held_items": "one per position with a fact",
+    "exceeded": "freeze counters, forget all, no transfer in later steps",
+    "enter_leave_restore": "same Budget.enter/leave and failure-scope policy as legacy Run"
+  },
+  "numbering_proofs": [
+    "Run.step_scope",
+    "lowerExpr_numbered",
+    "lowerBlock_numbered",
+    "analyze_trace",
+    "analyzeBody_occurrences",
+    "reach_occurrences"
+  ],
+  "range_binding_proofs": [
+    "close_outer_shift",
+    "close_clause_local",
+    "close_checkRangeShift"
+  ],
+  "note": "Source preservation is separate from compiled type/axiom comparison and behavioral guards."
+}

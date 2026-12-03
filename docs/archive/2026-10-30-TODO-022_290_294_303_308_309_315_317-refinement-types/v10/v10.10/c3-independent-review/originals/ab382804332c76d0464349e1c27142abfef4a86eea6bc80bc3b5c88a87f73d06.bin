@@ -1,0 +1,6 @@
+// spec: 01-03 修飾された名前の解決
+function main() -> Unit
+  bind _ <- Option.unwrap(Option.Some(1))
+  bind _ <- Result.expect(Result.Ok(1))
+  return ()
+end function

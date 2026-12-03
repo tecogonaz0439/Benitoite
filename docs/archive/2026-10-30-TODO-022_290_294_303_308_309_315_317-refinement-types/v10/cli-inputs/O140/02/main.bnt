@@ -1,0 +1,10 @@
+function need(f: function(x: Integer{v | 0 < v}) -> Unit) -> Unit
+  ()
+end function
+function wide(x: Integer) -> Unit
+  ()
+end function
+function main() -> Unit
+  need(f: wide)
+  ()
+end function

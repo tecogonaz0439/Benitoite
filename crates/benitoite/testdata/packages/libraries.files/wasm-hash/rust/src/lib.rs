@@ -1,4 +1,4 @@
-//! SHA-256 の WASM の検証用実装（設計書 03-08「Hash」、03-10「外部の関数」）。
+//! SHA-256 の WASM の検証用実装（設計書 03-08「Hash」、03-10「External functions」）。
 
 wit_bindgen::generate!({ world: "hash", path: "../wit" });
 use sha2::{Digest, Sha256};

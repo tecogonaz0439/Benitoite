@@ -9,6 +9,7 @@ import platform
 import re
 import shutil
 import subprocess
+import sys
 import tarfile
 import time
 
@@ -82,9 +83,11 @@ def probe_api(archive):
     program = re.search(r'\bpub\s+struct\s+Program(?:\s*<[^>]*>)?\s*\{(.*?)\n\}',
                         core_ir_source.decode(), re.S)
     range_signatures = bool(program and re.search(r'\bpub\s+range_signatures\s*:', program.group(1)))
+    issuer_effects = bool(program and re.search(r'\bpub\s+issuer_effects\s*:', program.group(1)))
     return dict(parser_pending=pending, parser_sha256=sha(source.encode()),
                 range_index=range_index, types_sha256=sha(types_source),
-                range_signatures=range_signatures, core_ir_sha256=sha(core_ir_source))
+                range_signatures=range_signatures, issuer_effects=issuer_effects,
+                core_ir_sha256=sha(core_ir_source))
 
 
 def build_all(commits, alloc=False, cache=CACHE, imports=()):
@@ -149,7 +152,7 @@ def build_all(commits, alloc=False, cache=CACHE, imports=()):
         # 時間と確保は異なる構成の probe を使う。
         source = Path(__file__).with_name('timing_probe.rs')
         probe = target/'timing-probe'
-        bridge_source, bridge_hashes = prepare(archive, target)
+        bridge_source, bridge_hashes, bridge_unavailable = prepare(archive, target)
         api = probe_api(archive)
         record['probe_api'] = api
         probe_key = sha(source.read_bytes()) + sha(json.dumps([key, bridge_hashes, api], sort_keys=True).encode())
@@ -158,6 +161,11 @@ def build_all(commits, alloc=False, cache=CACHE, imports=()):
                 record.update({k: cached[k] for k in ('probe', 'probe_sha256', 'probe_key', 'probe_command', 'bridge_sources')})
             elif cached.get('probe_unavailable'):
                 record.update(probe_key=probe_key, probe_unavailable=cached['probe_unavailable'])
+        if 'probe' not in record and 'probe_unavailable' not in record and bridge_unavailable:
+            # 写した変換の単位が probe の crate から見えない部品を指すときは、rustc を呼んでも
+            # 必ず失敗する。理由をそのまま残し、CLI の比較は続ける（README の段別時間の説明）。
+            record.update(probe_key=probe_key, bridge_sources=bridge_hashes,
+                          probe_unavailable=f'public API helper not built: {bridge_unavailable}')
         if 'probe' not in record and 'probe_unavailable' not in record:
             probe_command = ['rustc', '--edition=2024', '-O', str(source), '--extern',
                              f'benitoite={target}/release/libbenitoite.rlib',
@@ -173,6 +181,8 @@ def build_all(commits, alloc=False, cache=CACHE, imports=()):
                 probe_command += ['--cfg', 'benitoite_range_index']
             if api['range_signatures']:
                 probe_command += ['--cfg', 'benitoite_range_signatures']
+            if api['issuer_effects']:
+                probe_command += ['--cfg', 'benitoite_issuer_effects']
             env = clean_env()
             env['BENITOITE_COMPARE_BRIDGE'] = str(bridge_source.resolve())
             with log.open('a') as stream:
@@ -184,5 +194,8 @@ def build_all(commits, alloc=False, cache=CACHE, imports=()):
                 record.update(probe=str(probe), probe_sha256=sha(probe.read_bytes()))
         path.write_text(json.dumps(record, indent=2)+'\n')
         records[state] = record
+        if record.get('probe_unavailable'):
+            # manifest の unavailable_probes だけでは見落とすので、実行中にも知らせる。
+            print(f'probe unavailable {mode}/{state}: {record["probe_unavailable"]}', file=sys.stderr, flush=True)
         print(f'build {mode}/{state}: {commit[:12]} ({"cached" if reuse else "imported" if adopted else "built"})', flush=True)
     return records

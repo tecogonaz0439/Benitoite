@@ -1,0 +1,196 @@
+{"version": 1,
+ "round": 1,
+ "queryRows":
+ [{"sorts": ["integer"],
+   "productionLimit": 100000,
+   "priority": 0,
+   "premises":
+   [{"lt":
+     {"right":
+      {"measure":
+       {"operation": "listLength",
+        "argument":
+        {"listValue":
+         {"elements":
+          [{"integer": {"value": 1}},
+           {"integer": {"value": 2}},
+           {"integer": {"value": 3}}]}}}},
+      "left": {"var": {"index": 0}}}},
+    {"le":
+     {"right": {"var": {"index": 0}},
+      "left": {"integer": {"value": -9223372036854775808}}}},
+    {"le":
+     {"right": {"integer": {"value": 9223372036854775807}},
+      "left": {"var": {"index": 0}}}}],
+   "path": [0, 2, 1, 0, 2, 3, 0],
+   "index": 0,
+   "goal":
+   {"lt": {"right": {"integer": {"value": 3}}, "left": {"var": {"index": 0}}}},
+   "dependsOn": [],
+   "comparisonLimit": 1000000,
+   "candidate":
+   {"operatorRelations": true, "closeValues": true, "bindingMode": "related"}},
+  {"sorts": ["integer"],
+   "productionLimit": 100000,
+   "priority": 1,
+   "premises":
+   [{"lt":
+     {"right":
+      {"measure":
+       {"operation": "listLength",
+        "argument":
+        {"listValue":
+         {"elements":
+          [{"integer": {"value": 1}},
+           {"integer": {"value": 2}},
+           {"integer": {"value": 3}}]}}}},
+      "left": {"var": {"index": 0}}}},
+    {"le":
+     {"right": {"var": {"index": 0}},
+      "left": {"integer": {"value": -9223372036854775808}}}},
+    {"le":
+     {"right": {"integer": {"value": 9223372036854775807}},
+      "left": {"var": {"index": 0}}}}],
+   "path": [0, 2, 1, 0, 2, 3, 0],
+   "index": 0,
+   "goal":
+   {"lt": {"right": {"integer": {"value": 3}}, "left": {"var": {"index": 0}}}},
+   "dependsOn": [],
+   "comparisonLimit": 1000000,
+   "candidate":
+   {"operatorRelations": true, "closeValues": false, "bindingMode": "related"}},
+  {"sorts": ["integer"],
+   "productionLimit": 100000,
+   "priority": 2,
+   "premises":
+   [{"lt":
+     {"right":
+      {"measure":
+       {"operation": "listLength",
+        "argument":
+        {"listValue":
+         {"elements":
+          [{"integer": {"value": 1}},
+           {"integer": {"value": 2}},
+           {"integer": {"value": 3}}]}}}},
+      "left": {"var": {"index": 0}}}},
+    {"le":
+     {"right": {"var": {"index": 0}},
+      "left": {"integer": {"value": -9223372036854775808}}}},
+    {"le":
+     {"right": {"integer": {"value": 9223372036854775807}},
+      "left": {"var": {"index": 0}}}}],
+   "path": [0, 2, 1, 0, 2, 3, 0],
+   "index": 0,
+   "goal":
+   {"lt": {"right": {"integer": {"value": 3}}, "left": {"var": {"index": 0}}}},
+   "dependsOn": [],
+   "comparisonLimit": 1000000,
+   "candidate":
+   {"operatorRelations": true, "closeValues": true, "bindingMode": "ordinary"}},
+  {"sorts": ["integer"],
+   "productionLimit": 100000,
+   "priority": 3,
+   "premises":
+   [{"lt":
+     {"right":
+      {"measure":
+       {"operation": "listLength",
+        "argument":
+        {"listValue":
+         {"elements":
+          [{"integer": {"value": 1}},
+           {"integer": {"value": 2}},
+           {"integer": {"value": 3}}]}}}},
+      "left": {"var": {"index": 0}}}},
+    {"le":
+     {"right": {"var": {"index": 0}},
+      "left": {"integer": {"value": -9223372036854775808}}}},
+    {"le":
+     {"right": {"integer": {"value": 9223372036854775807}},
+      "left": {"var": {"index": 0}}}}],
+   "path": [0, 2, 1, 0, 2, 3, 0],
+   "index": 0,
+   "goal":
+   {"lt": {"right": {"integer": {"value": 3}}, "left": {"var": {"index": 0}}}},
+   "dependsOn": [],
+   "comparisonLimit": 1000000,
+   "candidate":
+   {"operatorRelations": false, "closeValues": true, "bindingMode": "related"}},
+  {"sorts": ["integer"],
+   "productionLimit": 100000,
+   "priority": 4,
+   "premises":
+   [{"lt":
+     {"right":
+      {"measure":
+       {"operation": "listLength",
+        "argument":
+        {"listValue":
+         {"elements":
+          [{"integer": {"value": 1}},
+           {"integer": {"value": 2}},
+           {"integer": {"value": 3}}]}}}},
+      "left": {"var": {"index": 0}}}},
+    {"le":
+     {"right": {"var": {"index": 0}},
+      "left": {"integer": {"value": -9223372036854775808}}}},
+    {"le":
+     {"right": {"integer": {"value": 9223372036854775807}},
+      "left": {"var": {"index": 0}}}}],
+   "path": [0, 2, 1, 0, 2, 3, 0],
+   "index": 0,
+   "goal":
+   {"lt": {"right": {"integer": {"value": 3}}, "left": {"var": {"index": 0}}}},
+   "dependsOn": [],
+   "comparisonLimit": 1000000,
+   "candidate":
+   {"operatorRelations": false,
+    "closeValues": false,
+    "bindingMode": "related"}},
+  {"sorts": ["integer"],
+   "productionLimit": 100000,
+   "priority": 5,
+   "premises":
+   [{"lt":
+     {"right":
+      {"measure":
+       {"operation": "listLength",
+        "argument":
+        {"listValue":
+         {"elements":
+          [{"integer": {"value": 1}},
+           {"integer": {"value": 2}},
+           {"integer": {"value": 3}}]}}}},
+      "left": {"var": {"index": 0}}}},
+    {"le":
+     {"right": {"var": {"index": 0}},
+      "left": {"integer": {"value": -9223372036854775808}}}},
+    {"le":
+     {"right": {"integer": {"value": 9223372036854775807}},
+      "left": {"var": {"index": 0}}}}],
+   "path": [0, 2, 1, 0, 2, 3, 0],
+   "index": 0,
+   "goal":
+   {"lt": {"right": {"integer": {"value": 3}}, "left": {"var": {"index": 0}}}},
+   "dependsOn": [],
+   "comparisonLimit": 1000000,
+   "candidate":
+   {"operatorRelations": false,
+    "closeValues": true,
+    "bindingMode": "ordinary"}}],
+ "basis":
+ {"stdlibSha256":
+  "7b47b12784e25cdd7ccf93c7e84543a43f0bb6de39047f4791a435188bfb836b",
+  "proofSteps": {"value": 100000, "source": "--proof-steps"},
+  "proofMultiplier": 10,
+  "key":
+  {"name": null,
+   "kind": "program",
+   "input": "contravariant-paren-head-counterpart",
+   "group": "entry-acceptance"},
+  "entry": {"variant": "original", "target": null, "mode": "program"},
+  "corpusSha256":
+  "86deadd790b975cb48513fad7354050601e228f2ea5f92fb875e70d2d1255622",
+  "builtinsSha256":
+  "98c2590ab461a9205c4632a3824d5ea57e4263d78a93a76038b8b19e51b27d15"}}

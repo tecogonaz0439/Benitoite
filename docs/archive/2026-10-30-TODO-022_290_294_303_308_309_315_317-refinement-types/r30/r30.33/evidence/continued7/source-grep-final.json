@@ -1,0 +1,8 @@
+{
+  "command": "git diff a87c2750f41549e164088214c8c022fb202402a7 -- crates/benitoite/src | grep -E '^\\+.*(\\.unwrap\\(\\)|\\.expect\\(|\\bas (usize|u64|u32|i64|i32|u8|u16|i128)\\b)'",
+  "exit": 1,
+  "sourceDiffBytes": 0,
+  "lines": [],
+  "bytes": 0,
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

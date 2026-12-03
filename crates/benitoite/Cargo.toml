@@ -1,10 +1,10 @@
 [package]
 name = "benitoite"
-version = "0.0.13"
+version = "0.0.14"
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-# crates.io へ公開しない（05-01「ソースからのビルド」）。cargo-about の private.ignore で一覧から自身を外す
+# crates.io へ公開しない（05-01「Building from source」）。cargo-about の private.ignore で一覧から自身を外す
 publish = false
 
 [lints]
@@ -17,7 +17,8 @@ gc-stress = []
 heap-verify = []
 heap-per-object = []
 alloc-stats = []
-# リリースのスクリプトが生成した licenses/THIRD_PARTY_LICENSES を埋め込む（10-19「第三者のライセンスの表示」）
+formal-exchange = ["serde_json/arbitrary_precision"]
+# リリースのスクリプトが生成した licenses/THIRD_PARTY_LICENSES を埋め込む（05-01「License notices」）
 bundled-licenses = []
 
 [dependencies]
@@ -49,3 +50,12 @@ wasmparser = { version = "=0.258.3", default-features = false, features = ["std"
 
 [dev-dependencies]
 wat = "=1.261.0"
+
+[[example]]
+name = "answer_proof_queries"
+required-features = ["formal-exchange"]
+test = true
+
+[[example]]
+name = "binding_relation_inventory"
+required-features = ["formal-exchange"]

@@ -1,0 +1,11 @@
+dependency Text
+  path "deps/words"
+  hash "sha256:0c3afd2bee89274d39264f6b8b953a29a58eee5e928dbf550c9ce51382b9b3cf"
+  effects "File.Read"
+end dependency
+
+import Benitoite.Unofficial.IO.File
+import Text.Value
+function main() -> Unit uses File.Read["{root}/data/**"]
+  Value.read()
+end function

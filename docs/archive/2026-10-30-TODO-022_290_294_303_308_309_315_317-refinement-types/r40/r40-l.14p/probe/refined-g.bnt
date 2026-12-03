@@ -1,0 +1,6 @@
+function refined(values: List[Integer]) -> Result[List[Integer]{v | 0 < List.length(v)}, String]
+  return Result.Ok([1, 2])
+end function
+function main() -> Unit
+  return ()
+end function

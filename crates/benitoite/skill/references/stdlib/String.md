@@ -17,7 +17,7 @@ end function
 ```
 
 ```benitoite
-public function byteLength(s: String) -> Integer
+public function byteLength(s: String) -> Integer{r | r = String.byteLength(s)}
 ```
 
 Returns the number of bytes in the UTF-8 encoding of `s`.
@@ -29,10 +29,16 @@ public function byteSlice(s: String, start: Integer, stop: Integer) -> Option[St
 Returns the part from byte position `start` to `stop`, or `Option.None` when the positions are not valid.
 
 ```benitoite
-public function characterCount(s: String) -> Integer
+public function characterCount(s: String) -> Integer{r | r = String.characterCount(s)}
 ```
 
 Returns the number of scalar values in `s`.
+
+```benitoite
+public function charactersIn(text: String, minimum: Character, maximum: Character) -> Boolean
+```
+
+Returns whether every scalar value in `text` is between `minimum` and `maximum`, inclusive. The empty string returns true.
 
 ```benitoite
 public function characterAt(s: String, i: Integer) -> Option[Character]
@@ -119,7 +125,7 @@ public function characters(s: String) -> List[Character]
 Returns the scalar values of `s` in order.
 
 ```benitoite
-public function fromCharacters(cs: List[Character]) -> String
+public function fromCharacters(cs: List[Character]) -> String{r | String.characterCount(r) = List.length(cs)}
 ```
 
 Joins the characters of `cs` into a string.

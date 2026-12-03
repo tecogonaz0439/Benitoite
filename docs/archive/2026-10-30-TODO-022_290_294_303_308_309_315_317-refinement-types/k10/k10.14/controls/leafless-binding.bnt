@@ -1,0 +1,8 @@
+function probe(xs: List[Integer]) -> List[Integer]
+  bind ys <- xs
+  return ys
+end function
+
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,17 @@
+type Pos = Integer{v | 0 < v}
+function need(n: Pos) -> Unit
+  ()
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+function f(c: Boolean) -> Unit
+  bind y <- match c with
+    case true -> idT(x: 0)
+    case false -> 1
+  end match
+  need(n: y)
+end function
+function main() -> Unit
+  ()
+end function

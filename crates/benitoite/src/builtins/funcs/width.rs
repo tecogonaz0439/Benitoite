@@ -1,11 +1,11 @@
 //! 幅の決まった数の比較と文字列化を、型付きの呼び出しで実行する
-//! （設計書 02-08「組み込みの関数の呼び出し」）。
+//! （設計書 02-08「Calling built-in functions」）。
 
 use crate::builtins::iface::{BuiltinDecl, builtin};
 use crate::runtime::heap::Value;
 
 // 型を明示して比較し、符号と幅を保つ。f32 の比較も Rust の部分順序を使い、
-// NaN を最大値とする型クラスの全順序とは区別する（設計書 01-06「演算子の型付け」）。
+// NaN を最大値とする型クラスの全順序とは区別する（設計書 01-06「Operator typing」）。
 macro_rules! number {
     ($module:ident, $ty:ty, $less:literal, $le:literal, $greater:literal, $ge:literal,
      $string:literal, $format:path) => {

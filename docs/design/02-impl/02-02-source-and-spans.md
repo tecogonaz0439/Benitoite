@@ -1,154 +1,154 @@
-# ソース管理と位置情報
+# Source management and spans
 
-## 目的と範囲
+## Purpose and scope
 
-ファイルID、span、合成ノードの由来位置、位置エンコーディングの変換。
+File IDs, spans, origin spans of synthetic nodes, and location encoding conversion.
 
-本章は、初回リリース版（[ロードマップ](../00-overview/00-03-roadmap.md)）の処理系を定める。検査で扱うソースは、実行を始めるファイル、根の `package.bnt`、そこから import で辿れる利用者のモジュールのファイル、依存の `package.bnt` と import で辿れる依存のモジュールのファイル、処理系に埋め込んだ標準ライブラリのソースである（[パイプライン](02-01-pipeline.md)）。LSP サーバは初回リリース版に含めない。
+This chapter specifies the first-release ([Roadmap](../00-overview/00-03-roadmap.md)) language implementation. Sources handled during checking are the entry file, root `package.bnt`, user module files reachable via `import`, dependency `package.bnt` files and dependency module files reachable via `import`, and standard library source embedded in the language implementation ([Pipeline](02-01-pipeline.md)). An LSP server is excluded from the first release.
 
-## 前提
+## Background
 
-span（ソース上の位置）は、字句解析器・構文解析器の最初の版から、すべての AST ノードの必須フィールドとする（[全体像](../00-overview/00-02-architecture.md)）。ソースファイルの文字集合、改行、シェバンの行は[字句構造](../01-spec/01-01-lexical.md)で定める。モジュールの名前からファイルを探す方法は[名前解決とモジュール読込](02-04-resolver.md)で定める。
+A `span` (source location) is a required field on every AST node from the initial version of the lexer and parser ([Architecture overview](../00-overview/00-02-architecture.md)). Source file character sets, line breaks, and shebang lines are defined in [Lexical structure](../01-spec/01-01-lexical.md). Looking up files from module names is defined in [Name resolution and module loading](02-04-resolver.md).
 
-## 仕様
+## Specification
 
-### ソースとファイル ID
+### Sources and file IDs
 
-【方針】読み込みの段は、ファイルの内容をバイト列として読み、ソースとして保持する。ソースは次のものを持つ。
+[Provisional] The loading stage reads file contents as raw bytes and stores them as sources. Each source contains the following fields.
 
-| 項目 | 内容 |
+| Field | Contents |
 |---|---|
-| ファイル ID | 一つの検査の中でソースを区別する小さな整数 |
-| 表示名 | 診断に示す名前（後述） |
-| 内容 | 読み込んだバイト列。変換しない |
-| 行の表 | 各行の先頭のバイトの位置の一覧。読み込みの段で、内容を得た直後に作る |
-| 種類 | 利用者のソースか、標準ライブラリのソースか（prelude のモジュールかどうかによらない）。構文解析器が標準ライブラリのソースの構文を受け付けるか（[字句解析器と構文解析器](02-03-frontend.md)の「標準ライブラリのソースの構文」）と、そのソースを主な位置とする警告を報告するか（[診断エンジン](02-10-diagnostics.md)の「警告の扱い」）を決める |
+| File ID | Small integer distinguishing sources within a single check |
+| Display name | Name shown in diagnostics (below) |
+| Contents | Raw bytes as read, without conversion |
+| Line table | List of starting byte offsets of each line, built during loading immediately after reading contents |
+| Kind | Whether the source is user source or standard library source (independent of whether it is a prelude module). Determines whether the parser accepts standard library source syntax ("Standard library source syntax" in [Lexer and parser](02-03-frontend.md)) and whether warnings whose primary span lies in this source are reported ("Handling warnings" in [Diagnostics engine](02-10-diagnostics.md)) |
 
-【方針】表示名は、ソースの種類ごとに次のように決める。
+[Provisional] Display names are determined per source kind as follows.
 
-| ソース | 表示名 | 例 |
+| Source | Display name | Example |
 |---|---|---|
-| 実行を始めるファイル（ファイルを指定したとき） | コマンドラインで与えたパス | `report.bnt` |
-| 実行を始めるファイル（ディレクトリを指定したとき） | コマンドラインで与えたディレクトリのパスに `main.bnt` を続けた名前 | `./report/main.bnt` |
-| import で読み込んだ利用者のモジュール | 実行を始めるファイルの表示名のディレクトリの部分に、根のディレクトリからの相対パスを続けた名前 | `./report/Lib/Text.bnt` |
-| 依存の設定ファイルとモジュール | 根の表示名に、記述した `path` とパッケージからの相対パスを続ける。`..` を正規化しない | `./report/../textkit/package.bnt`、`./report/../textkit/Slug.bnt` |
-| 根の設定ファイル | 根の表示名に `package.bnt` を続けた名前 | `./report/package.bnt` |
-| 標準ライブラリのモジュール `Benitoite.X.Y` | `<benitoite>/X/Y.bnt` | `<benitoite>/IO/Console.bnt`、`<benitoite>/List.bnt` |
+| Entry file (when a file path is given) | Path given on the command line | `report.bnt` |
+| Entry file (when a directory is given) | Directory path given on the command line followed by `main.bnt` | `./report/main.bnt` |
+| User module loaded via `import` | Directory part of the entry file's display name followed by the relative path from the root directory | `./report/Lib/Text.bnt` |
+| Dependency settings file and module | Root display name followed by the written `path` and relative path from the package, without normalizing `..` | `./report/../textkit/package.bnt`, `./report/../textkit/Slug.bnt` |
+| Entry settings file | Root display name followed by `package.bnt` | `./report/package.bnt` |
+| Standard library module `Benitoite.X.Y` | `<benitoite>/X/Y.bnt` | `<benitoite>/IO/Console.bnt`, `<benitoite>/List.bnt` |
 
-【方針】ファイル ID は、検査ごとに持つソースの表で、読んだ順に 0 から振る。読む順は、読み込みの段が持つ作業の一覧（[パイプライン](02-01-pipeline.md)）で次のように決める。
+[Provisional] File IDs are assigned sequentially starting from 0 in the per-check source table in load order. Load order is determined by the loading stage's work list ([Pipeline](02-01-pipeline.md)) as follows.
 
-1. 作業の一覧の最初に、実行を始めるファイルを置き、続けて prelude のモジュールを処理系の表の順に置く。
-2. 一覧の先頭からモジュールを一つ取り出し、そのファイルを読んでファイル ID を振り、字句解析と構文解析を行う。
-3. 実行を始めるファイルの解析の直後に、根の `package.bnt` があれば読み、ファイル ID を振って解析する。続けて、依存ごとの `package.bnt` を記述の順に読む。これらの設定ファイルは作業の一覧に積まず、入口の import の解決より先に読む。
-4. 構文解析の結果の import の宣言を、書いた順に見て、まだ一覧に積んでいないモジュールを一覧の末尾に積む。
-5. 一覧が空になるまで 2〜4 を繰り返す。
+1. Place the entry file first on the work list, followed by prelude modules in the order of the language implementation's table.
+2. Pop one module from the front of the work list, read its file, assign a file ID, and run lexical analysis and parsing.
+3. For a project entry, immediately after parsing the entry file, read the root `package.bnt` if present, assign a file ID, and parse it. Then read each dependency's `package.bnt` in declaration order. These settings files are not pushed onto the work list and are read before resolving the entry file's imports.
+4. Inspect `import` declarations from parsing in source order and append any module not yet enqueued to the back of the work list.
+5. Repeat steps 2–4 until the work list is empty.
 
-モジュールは名前（根のディレクトリからの名前、依存では別名とパッケージの根からの名前、標準ライブラリでは `Benitoite` の名前空間の名前）で識別し、同じ名前のモジュールは一度だけ読む。読む順は、import の宣言の順と処理系の表の順だけで決まり、ファイルシステムが項目を返す順には依存しない。したがって、同じソースの集まりからは、いつも同じファイル ID が振られる。
+Modules are identified by name (relative to the root directory, alias plus package-root path for dependencies, or `Benitoite` namespace name for standard library modules), and each module name is loaded only once. Load order depends solely on `import` declaration order and the language implementation's table order, never on filesystem directory-entry order. Consequently, the same set of sources always receives the same file IDs.
 
-【方針】モジュールの同一性は名前で決まる（[名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)の「モジュールと import（初回リリース版）」）。シンボリックリンクによって、根の下の二つの名前（`Lib/A.bnt` と `Lib/B.bnt`）が同じファイルを指すときも、二つを別のモジュールとして読み、別々のファイル ID を振る。二つのモジュールの型は別の型である。
+[Provisional] Module identity is determined by name ("Modules and imports (first release)" in [Names, scope, and modules](../01-spec/01-03-names-modules.md)). Even when symlinks cause two names under the root (`Lib/A.bnt` and `Lib/B.bnt`) to point to the same file, both are loaded as separate modules with distinct file IDs, and types declared in the two modules are distinct types.
 
-ソースの表は、ファイル ID からソースを引くためのものである。読み込みの段の間は末尾に加えていき、読み込みを終えた後は変更しない。行の表も読み込みの段で作り終えるので、ソースは読み込みの後に変わらず、複数のスレッドから同時に読んでよい。コンパイル済みプログラムは、実行時エラーの位置を示すために、この表を参照する（[パイプライン](02-01-pipeline.md)）。
+The source table maps file IDs to sources. Entries are appended during loading and the table is immutable once loading finishes. Because line tables are also completed during loading, sources never change after loading and may be read concurrently from multiple threads. Compiled programs reference this table to report runtime error locations ([Pipeline](02-01-pipeline.md)).
 
-【方針】ソースの内容は、次のところから得る。
+[Provisional] Source contents are obtained from the following origins.
 
-- 実行を始めるファイルは、コマンドラインで与えたパスから読む。ディレクトリを与えたときは、その下の `main.bnt` を読む。
-- 根の設定ファイルは、根の項目の一覧で `package.bnt` に完全に一致する非ディレクトリの項目があるときだけ、モジュールと同じファイル読み込みの操作を通して読む。
-- 依存の設定ファイルは、記述した `path` を根から解決し、正規化したパッケージの根から `package.bnt` を読む。
-- import で読み込む利用者と依存のモジュールは、[名前解決とモジュール読込](02-04-resolver.md)の「モジュールの探し方」で決めたパスから読む。
-- 標準ライブラリのモジュールは、ファイルシステムから読まず、処理系に埋め込んだ内容（[名前解決とモジュール読込](02-04-resolver.md)の「標準ライブラリのソースの持ち方」）をそのまま内容とする。
+- Entry files are read from the command-line path; when a directory is given, `main.bnt` under that directory is read.
+- For a project entry, the entry settings file is read through the same file-loading operation as modules only when the root directory listing contains a non-directory entry matching `package.bnt` exactly. Single-file entries do not load adjacent settings files.
+- Dependency settings files are read from `package.bnt` under the canonicalized package root obtained by resolving the written `path` from the root.
+- User and dependency modules loaded via `import` are read from the path determined by "Module lookup" in [Name resolution and module loading](02-04-resolver.md).
+- Standard library modules are not read from the filesystem; their contents are the strings embedded in the language implementation ("Storing standard library source" in [Name resolution and module loading](02-04-resolver.md)).
 
-【方針】実行を始めるファイル、根と依存の設定ファイル、利用者と依存のモジュールは、普通のファイルだけを読む。ファイルを待たずに返る形（`O_NONBLOCK`）で開き、開いた記述子で普通のファイルかを確かめてから、後述の「ソースの大きさの上限」より 1 バイト多い分までだけ読む。名前付きパイプ（FIFO）、デバイス、ディレクトリは、読めないファイルとして扱う。理由: 開く前に名前で確かめると、確かめた後に FIFO へ差し替えられたとき読み込みが止まりうる。上限で読むのを止めるので、上限を超えるファイルを全体まで読まない。このため、パイプを指すパスで渡したスクリプト（`benitoite check /dev/stdin` にパイプをつないだ場合や、`benitoite run <(...)`）も読めないファイルになる。
+[Provisional] Entry files, entry and dependency settings files, and user and dependency modules are read only if they are regular files. Files are opened non-blocking (`O_NONBLOCK`), verified via the opened file descriptor to be regular files, and read up to 1 byte past the "Source size limits" below. Named pipes (FIFOs), devices, and directories are treated as unreadable files. Rationale: Checking by path before opening allows a race where the file is replaced by a FIFO and blocks reading; stopping at the limit avoids reading oversized files in full. As a consequence, scripts passed via pipe paths (such as `benitoite check /dev/stdin` connected to a pipe or `benitoite run <(...)`) are also treated as unreadable files.
 
-内容が正しい UTF-8 かどうかは、読み込みの段では判定しない。判定は字句解析器が行い、誤りを字句解析の誤りとして報告する（[字句構造](../01-spec/01-01-lexical.md)）。
+Whether contents are valid UTF-8 is not checked during loading; the lexer checks UTF-8 validity and reports errors as lexical analysis errors ([Lexical structure](../01-spec/01-01-lexical.md)).
 
-ファイルが存在しない、または読めないときは、読み込みの段の誤りとして、パスと理由を示す診断を出す。import で読み込むファイルの誤りでは、その import の宣言のモジュールの名前の span を主な位置とする。実行を始めるファイルと根の設定ファイルの読み込みの誤りは、ソース上の位置を持たない。依存の設定ファイルの読み込みの誤りは、依存の `path` の文字列を主な位置とする。
+When a file does not exist or cannot be read, a loading-stage diagnostic is emitted showing the path and reason. For an imported file, the primary span is the module name span in the `import` declaration. Loading errors for the entry file or entry settings file carry no source span. Loading errors for a dependency settings file use the dependency's `path` string as the primary span.
 
-### 検査報告のソース識別
+### Source identification in inspection reports
 
-【決定】`check --report=json` と `test --check --report=json` は、検査と診断に使った同じソース表の全項目を入口順・ファイル ID 順に返す。各項目は、報告内の識別値 `t<入口番号>:s<ファイルID>`（main の報告は `t0:s<ファイルID>`）、表示名、種類（`user` または `prelude`）、元の内容全体の SHA-256 を持つ。ハッシュは `{algorithm: "sha256", value: "64桁の小文字十六進文字列"}` とする。BOM・改行・不正な UTF-8 を変換せず、報告のためにファイルを開き直さない。理由: 診断した入力と報告する入力を一致させるためである。
+[Decision] `check --report=json` and `test --check --report=json` return every entry of the exact source table used for checking and diagnostics, in entry-point order and file ID order. Each entry carries an in-report identifier `t<entry-index>:s<file-id>` (`t0:s<file-id>` for `main` reports), display name, kind (`user` or `prelude`), and SHA-256 of the entire original bytes. The hash has the form `{algorithm: "sha256", value: "<64-digit lowercase hex string>"}`. BOMs, line endings, and invalid UTF-8 are not converted, and files are never reopened for reporting. Rationale: To guarantee the reported inputs match the inputs that were diagnosed.
 
-根と依存の `package.bnt`、利用者と依存のモジュール、埋め込んだ標準ソースも、ソース表にあるものはすべて含む。完全なバイト列を保持しない読み取り失敗は項目を作らず、診断に残す。Wasm バイナリ、ハッシュ検証だけの読み取り、存在しなかった設定ファイル、ディレクトリの観測は含めない。表示名が同じでも項目をまとめない。識別値は一つの報告内での参照用であり、別の実行との同一性を証明しない。表示名は OS パスの可逆な符号化や、受け手への読み取り指示ではない。
+Entry and dependency `package.bnt` files, user and dependency modules, and embedded standard sources are all included whenever present in the source table. Read failures that do not retain complete bytes produce no entry and remain in diagnostics. Wasm binaries, hash-verification-only reads, non-existent settings files, and directory observations are excluded. Entries with identical display names are not merged. Identifiers serve for references within a single report and do not prove identity across runs; display names are neither reversible encodings of OS paths nor instructions for consumers to read files.
 
-【決定】`sourceSets` は、各入口の `targetId` と、そのソース表のファイル ID 順の `sourceIds` を対応させる。同じファイルを複数の入口で読んだ場合も、表示名やハッシュを根拠に統合しない。失敗した入口にも一行を持ち、未着手でソースを保持しない入口の `sourceIds` は空配列とする。ソースのハッシュは検査した入力の識別情報であり、後の実行へその内容を固定する API ではない。
+[Decision] `sourceSets` maps each entry point's `targetId` to the `sourceIds` of its source table in file ID order. Even when multiple entry points read the same file, entries are not merged by display name or hash. Failing entry points also have a row; unstarted entry points holding no sources have an empty `sourceIds` array. Source hashes identify the checked inputs and are not an API pinning those contents for subsequent execution.
 
-例えば、BOM の有無、LF と CRLF の違いはハッシュに反映する。不正な UTF-8 を含むソースも、読み取りを終えてソース表にあれば元のバイト列のハッシュを返し、字句解析の診断を報告に残す。読み取れなかった import 先には sourceId を割り当てず、読み取れた入口と標準ソースの項目を保つ。
+For example, the presence of a BOM and the difference between LF and CRLF are reflected in the hash. A source containing invalid UTF-8 still reports the hash of its original bytes if reading completed into the source table, while retaining the lexer diagnostic in the report. Unreadable `import` targets are not assigned a `sourceId`, preserving entries for readable entry points and standard sources.
 
-### ソースの大きさの上限
+### Source size limits
 
-【方針】読み込みの段は、ソースの大きさに次の二つの上限を設ける。
+[Provisional] The loading stage enforces the following two size limits on sources.
 
-| 上限 | 値 |
+| Limit | Value |
 |---|---|
-| ファイル一つの大きさ | 256 MiB |
-| 一つの検査で読むすべてのソース（標準ライブラリのソースを含む）の大きさの和 | 512 MiB |
+| Single file size | 256 MiB |
+| Sum of sizes of all sources read in a single check (including standard library sources) | 512 MiB |
 
-処理系は、バイトの位置、ノード番号（[字句解析器と構文解析器](02-03-frontend.md)の「AST」）、束縛の番号（[名前解決とモジュール読込](02-04-resolver.md)の「束縛と表」）を 32 ビットの整数で持つ。ノードと束縛はソースの字句と宣言から作るので、その数はソースの大きさの和とともに増える。上限は、これらの番号が 32 ビットを超えないように抑えるためのものである。
+The language implementation stores byte offsets, node IDs ("AST" in [Lexer and parser](02-03-frontend.md)), and binding IDs ("Bindings and tables" in [Name resolution and module loading](02-04-resolver.md)) as 32-bit integers. Because nodes and bindings are created from source tokens and declarations, their counts grow with total source size; these limits keep those IDs within 32 bits.
 
-上限を超えるファイルは、前節の読めないファイルと同じく読み込みの段の誤りとし、ソースの表に加えない。大きさの和の上限は、読んだ順に大きさを足し、和が上限を超えることになるファイルで誤りとする。診断の主な位置は前節と同じく決める。
+Files exceeding a limit are treated as loading errors just like unreadable files in the previous section and are not added to the source table. The cumulative limit adds file sizes in load order and reports an error on the file that causes the sum to exceed the limit, using the same diagnostic primary-span rules as the previous section.
 
 ### span
 
-【方針】span は、ファイル ID、開始のバイトの位置、終了のバイトの位置の組である。位置はファイルの内容の先頭（バイト順マークとシェバンの行があればそれも含む）から数え、開始を含み終了を含まない。長さが 0 の span（開始と終了が等しい）も許す。ファイルの終わりで字句が足りないときの誤りなどに使う。
+[Provisional] A `span` is a triple of file ID, start byte offset, and end byte offset. Offsets count from the start of the file contents (including any byte order mark and shebang line), with start inclusive and end exclusive. Zero-length spans (start equal to end) are allowed and are used, for example, for missing-token errors at end of file.
 
-すべての字句と、すべての AST ノードは span を持つ。AST ノードの span は、そのノードを構成する最初の字句の開始から、最後の字句の終了までである。
+Every token and every AST node carries a `span`. An AST node's `span` runs from the start of its first constituent token to the end of its last constituent token.
 
-【方針】字句の span は、ソースに書かれた範囲をそのまま指す。内容を変換して作る字句も同じである。
+[Provisional] A token's `span` points directly to the range written in source, even for tokens whose value is transformed.
 
-- 文字列補間を含む文字列リテラルでは、補間の開始・中間・終わりの字句（[字句構造](../01-spec/01-01-lexical.md)の「文字列リテラル」）と、`${` と `}` の間の式の字句が、それぞれソース上の自分の範囲を span に持つ。
-- 複数行の文字列と raw 文字列の字句の span は、開きの `"""`（または `r"""`）から閉じの `"""` までである。字句解析器は、字下げを除いた後の内容を字句の値にするが、中の誤り（正しくないエスケープシーケンス、字下げの揃わない行など）は、字下げを除く前のソース上の位置で報告する。
+- In string literals with string interpolation, the interpolation start, middle, and end tokens ("String literals" in [Lexical structure](../01-spec/01-01-lexical.md)) and the tokens of expressions between `${` and `}` each carry their own source range as their `span`.
+- The `span` of a multiline string or raw string token runs from the opening `"""` (or `r"""`) to the closing `"""`. Although the lexer produces the unindented content as the token value, errors inside it (invalid escape sequences, misindented lines, etc.) are reported at their pre-unindent source locations.
 
-### docの位置対応
+### Position mapping for doc comments
 
-【決定】DocCommentは既存の結合本文textと、各行の本文内のUTF-8バイト範囲、元コメントの接頭辞と改行を含む範囲、接頭辞だけを除いた本文の範囲を持つ。textの結合の改行はLFであり、接頭辞直後の空白はtextに保つ。元のCRLF/LFは各行の範囲に保存する。
+[Decision] `DocComment` holds the existing joined body `text` together with each line's UTF-8 byte range inside the body, its range in the original comment including prefix and line break, and its body range with only the prefix removed. Line breaks in joined `text` are LF, and spaces immediately following the prefix are preserved in `text`; original CRLF/LF endings are preserved in per-line ranges.
 
-文書例の共通抽出部は `cli/tools/doc_examples/` に置く。コメントの実行用入力では接頭辞直後の任意の一空白を除き、行間をLFへ正規化する。各例のコードと期待を読み取る際に、正規化した位置から元ソースへの対応も切り出す。列番号は結合本文から推測せず、戻したUTF-8バイト位置から通常のソースの行と列へ変換する。Unicode・補間・空行も同じ規則で扱う。
+The shared documentation-example extractor lives in `cli/tools/doc_examples/`. For executable comment inputs, an optional single space immediately after the prefix is stripped and line breaks are normalized to LF. While reading each example's code and expectations, a mapping from normalized positions back to original source is also extracted. Column numbers are never guessed from joined text; mapped UTF-8 byte positions are converted to normal source lines and columns. Unicode, interpolation, and blank lines follow the same rules.
 
-一次・補助位置と呼び出しの履歴のうち仮想入力に属する位置を元コメントへ戻す。別のファイルの位置は保ち、対応しない合成範囲は例全体を示す。コメントを対象に含む修正案は説明だけを保ち、その案の自動編集をすべて外す。理由: 改行をまたぐ編集で接頭辞を壊すことと、一部の編集だけを適用して修正の意味を変えることを避けるためである。
+Primary spans, secondary spans, and call traces belonging to virtual inputs are mapped back to original comments. Spans in other files are preserved, and unmappable synthetic spans point to the whole example. For any suggestion targeting a comment, only its description is kept and all automatic edits in that suggestion are stripped. Rationale: To avoid corrupting comment prefixes with cross-line edits or changing a fix's meaning by applying only a subset of its edits.
 
-Markdownの例もフェンス・モード・期待の共通抽出部を使う。リポジトリ文書だけのfilesと終了状態の指定はMarkdown用の入力契約に残す。生成Skillへdocを載せる際も、接頭辞直後の一空白だけを除き、フェンス内の字下げと期待を保つ。通常の構文解析とtestは実行用の抽出を呼ばない。
+Markdown examples also use the shared fence, mode, and expectation extractor. Repository-doc-only `files` and exit-status directives remain in the Markdown input contract. When embedding docs into the generated Skill, only the single space immediately after the prefix is stripped, preserving indentation inside fences and expectations. Normal parsing and `test` do not invoke executable extraction.
 
-### 行と列
+### Lines and columns
 
-【決定】診断で示す行と列は 1 から数える。列は、行の先頭からの Unicode の文字（コードポイント）の数で数える。理由: 列をバイトで数えると、日本語などを含む文字列リテラルとコメントの中で、人間と LLM が数える列とずれるからである。
+[Decision] Lines and columns shown in diagnostics are 1-based. Columns count Unicode characters (code points) from the start of the line. Rationale: Counting columns in bytes causes column numbers inside string literals and comments containing Japanese or other non-ASCII text to diverge from what humans and LLMs count.
 
-【方針】行は、改行（LF、または CR LF）の直後から始まる。CR LF の CR は、その前の行に含める。ファイルの先頭のバイト順マークは、1 行目の列を数えるときに数えない。
+[Provisional] A line begins immediately after a line break (LF or CR LF). The CR of CR LF belongs to the preceding line. A leading byte order mark at the start of the file is not counted toward column numbers on line 1.
 
-【決定】シェバンの行は字句にならないが、行の数え方には含め、1 行目とする。行の表は、シェバンの行があるかどうかによらず、改行の位置だけから作る。
+[Decision] Although a shebang line does not produce tokens, it is included in line numbering as line 1. The line table is constructed solely from line-break positions regardless of whether a shebang line is present.
 
-バイトの位置から行と列への変換は、行の表を二分探索して行を求め、その行の先頭から位置までのバイト列に含まれるコードポイントを数えて列を求める。コードポイントは、行の先頭から UTF-8 として一つずつ解読して数える。正しい UTF-8 の並びの先頭にならないバイトは、1 バイトを 1 列と数え、次のバイトから解読を続ける。正しくない UTF-8 は字句解析の誤りである（[字句構造](../01-spec/01-01-lexical.md)）が、その誤りの診断にも行と列を示すので、この数え方を定める。変換は、診断を表示するとき、検査報告の位置を作るとき、実行時エラーを報告するときにだけ行う。
+Converting a byte offset to a line and column binary-searches the line table for the line, then counts code points in the bytes from the start of that line to the offset. Code points are counted by decoding UTF-8 sequentially from the start of the line; any byte that cannot start a valid UTF-8 sequence counts as 1 column per byte and decoding resumes at the next byte. Although invalid UTF-8 is a lexical analysis error ([Lexical structure](../01-spec/01-01-lexical.md)), diagnostics for that error still show a line and column, so this counting rule is defined. Conversion is performed only when displaying diagnostics, building inspection-report locations, or reporting runtime errors.
 
-### 合成ノードの由来位置
+### Origin spans of synthetic nodes
 
-【方針】ソースに直接書かれていないノード（合成ノード）は、そのノードを生んだソース上の構文の span を由来位置として持つ。合成ノードは、脱糖の段が中間表現を作るときに生じる（[中間表現と脱糖](02-06-ir-and-lowering.md)）。構文ごとの由来位置は次のとおりである。
+[Provisional] Nodes not written directly in source (synthetic nodes) carry the `span` of the source syntax that produced them as their origin span. Synthetic nodes arise during desugaring when building intermediate representations ([Intermediate representations and desugaring](02-06-ir-and-lowering.md)). Origin spans per construct are as follows.
 
-| 元の構文 | 合成ノード | 由来位置 |
+| Original syntax | Synthetic node | Origin span |
 |---|---|---|
-| 式 | 式を中間表現の `let` の並びに分けたときの各計算 | 元の式のうち、その計算に当たる部分の span。`a / b` から作った除算の計算は、`a / b` 全体の span |
-| パイプ `x \|> e` | 展開で作った呼び出し | パイプの式全体 |
-| プレースホルダを含む呼び出し | 展開で作ったラムダとその本体の呼び出し | プレースホルダを含む呼び出しの式全体 |
-| 文字列補間 | `${e}` の値を文字列にする計算 | `${` から `}` まで |
-| 〃 | 部分の文字列をつなぐ計算 | 文字列リテラル全体 |
-| `try e` | `e` の値で分ける `match` と、呼び出し元へ返す計算 | `try e` 全体 |
-| `with x = e do … end with` | リソースを解放する計算 | その解放に当たる束縛 `x = e` |
-| `lazy … end lazy` | `Lazy` の値を作る計算と、本体から作る関数 | `lazy` から `end lazy` まで |
-| `handle … end handle` | `handle` の枠を積む計算 | `handle` から `end handle` まで |
-| 〃 | 節から作る関数 | その節の `case` から節の本体の終わりまで |
-| 型クラスの制約 | 実装の辞書を作る計算と、辞書の引数 | その制約を生んだ呼び出しか名前の参照 |
-| レコードの一部を変えた値 `R(..e, f: v)` | 構成子の適用と、変えないフィールドの取り出し | レコードの式全体 |
-| `match` の分岐のパターンの選択肢 | 選択肢ごとに展開した行から判定の木への変換で作る計算 | `match` の式全体（行そのものは計算でなく、実行時エラーを起こさないので、由来位置を持たない） |
-| 束縛の文のパターン `bind p <- e`・`shadow p <- e` | `e` の値の `match` | 束縛の文全体 |
-| 定数の参照 | 定数の値を置く計算 | 定数の名前の参照 |
+| Expression | Each computation created when splitting an expression into intermediate-representation `let` chains | Span of the part of the original expression corresponding to that computation; the division computation from `a / b` has the span of all of `a / b` |
+| Pipe `x \|> e` | Call created by expansion | Entire pipe expression |
+| Call containing placeholders | Lambda created by expansion and the call in its body | Entire call expression containing placeholders |
+| String interpolation | Computation converting the value of `${e}` to a string | From `${` through `}` |
+| String interpolation | Computation concatenating string parts | Entire string literal |
+| `try e` | `match` dispatching on the value of `e` and computation returning to caller | Entire `try e` |
+| `with x = e do … end with` | Computation releasing the resource | Binding `x = e` corresponding to that release |
+| `lazy … end lazy` | Computation creating the `Lazy` value and function created from its body | From `lazy` through `end lazy` |
+| `handle … end handle` | Computation pushing the `handle` frame | From `handle` through `end handle` |
+| `handle … end handle` | Function created from a clause | From `case` of that clause through the end of the clause body |
+| Type class constraint | Computation creating an implementation dictionary and dictionary argument | Call or name reference that generated the constraint |
+| Record update `R(..e, f: v)` | Constructor application and extraction of unchanged fields | Entire record expression |
+| Pattern alternatives in a `match` branch | Computations produced by lowering expanded rows per alternative to a decision tree | Entire `match` expression (rows themselves are not computations and cannot raise runtime errors, so they carry no origin span) |
+| Pattern in a binding statement `bind p <- e` / `shadow p <- e` | `match` on the value of `e` | Entire binding statement |
+| Constant reference | Computation loading the constant value | Constant name reference |
 
-由来位置は、実行時エラーの報告で使う。実行時エラーを起こした計算の由来位置が、[評価意味論](../01-spec/01-08-evaluation.md)の「実行時エラーを起こした式のソース上の位置」である。
+Origin spans are used when reporting runtime errors. The origin span of the computation that raised a runtime error is the "source location of the expression that caused the runtime error" in [Evaluation semantics](../01-spec/01-08-evaluation.md).
 
-構文解析器と型検査器は、合成ノードを作らない。パイプ、プレースホルダ、文字列補間、`try`、レコードの一部を変えた値などは、AST では書かれたままの形で表し、型検査器は展開後の式としての型を直接求める（[型検査器](02-05-typechecker.md)）。
+The parser and type checker do not create synthetic nodes. Pipes, placeholders, string interpolation, `try`, record updates, and similar constructs are represented in the AST as written, and the type checker computes their types directly as their expanded forms ([Type checker](02-05-typechecker.md)).
 
-### 位置の数え方の変換
+### Location encoding conversion
 
-【方針】内部の位置はバイトで持ち、表示の単位への変換は出力の直前で行う。初回リリース版の出力先は次のとおりであり、どれも前節の行と列を使う。
+[Provisional] Internal positions are stored in bytes and converted to display units immediately before output. Output targets in the first release are as follows, all using the lines and columns defined in the previous section.
 
-| 出力先 | 形 | 定める章 |
+| Output target | Format | Defining chapter |
 |---|---|---|
-| CLI の診断と、実行時エラーの報告 | 文章の形式と JSON の形式。JSON の形式は、行と列に加えてバイトの位置も示す | [診断エンジン](02-10-diagnostics.md) |
-| `test` の結果の報告 | 失敗した確認と実行時エラーの位置 | [利用者プログラムのテスト](../06-tooling/06-04-test-runner.md) |
-| `check --report=json`・`test --check --report=json` | main とテストの関数の名前の位置。診断と同じ JSON の位置を使う | [CLI](../06-tooling/06-01-cli.md#main-の非実行の検査報告) |
+| CLI diagnostics and runtime error reports | Text format and JSON format; JSON format includes byte offsets in addition to lines and columns | [Diagnostics engine](02-10-diagnostics.md) |
+| `test` result reports | Locations of failing assertions and runtime errors | [User program testing](../06-tooling/06-04-test-runner.md) |
+| `check --report=json`, `test --check --report=json` | Locations of `main` and test function names, using the same JSON location format as diagnostics | [CLI](../06-tooling/06-01-cli.md#non-executing-inspection-report-for-main) |

@@ -1,0 +1,1324 @@
+path	line	source
+formal/Benitoite/Release/Lemmas/Regularity.lean	62	  cases o with
+formal/Benitoite/Release/Lemmas/Regularity.lean	70	  cases c <;> simp [Const.type, Ty.WF]
+formal/Benitoite/Release/Lemmas/Regularity.lean	96	          · cases rest with
+formal/Benitoite/Release/Lemmas/Regularity.lean	98	            | some r => cases r with
+formal/Benitoite/Release/Lemmas/Regularity.lean	212	        cases i with
+formal/Benitoite/Release/Lemmas/Regularity.lean	216	        cases op <;> simp_all [BuilderOp.result, Ty.WF]
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	22	  cases k <;> simp [Const.type, Ty.substAt]
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	65	          cases rest with
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	67	          | some r => cases r <;> simp [restTys, Ty.substAt]
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	98	        cases t with
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	102	        | data d args => cases k <;> simp [Const.type, Ty.substAt] at hu
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	103	        | list a => cases k <;> simp [Const.type, Ty.substAt] at hu
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	115	        cases t with
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	133	        cases t with
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	151	        cases t with
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	174	        cases t with
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	194	        cases t with
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	208	        cases t with
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	222	        cases t with
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	236	        cases t with
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	250	        cases t with
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	264	        cases t with
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	278	        cases t with
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	292	        cases t with
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	306	        cases t with
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	320	        cases t with
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	334	        cases t with
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	351	        cases tsx with
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	355	        cases tsx with
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	384	  cases o with
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	385	  | fail => cases h
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	406	        · cases h
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	407	      · cases h
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	428	    cases a with
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	457	  induction arms with
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	460	      cases arm with
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	461	      | mk alts guard body => cases guard <;> simp [Arm.substTyAtList, unguardedPats, ih]
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	465	  induction h with
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	467	  | cons cl cs ih => cases cl <;> simp [Clause.substTyAtList, Clause.op, ih]
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	639	               cases hi
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	945	          cases R with
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	980	            cases R with
+formal/Benitoite/Release/Refinement/BuiltinTypingTransport.lean	19	  cases c <;> try exact hc
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	72	  · cases h; exact Or.inl rfl
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	74	    · cases h; exact Or.inr (Or.inl rfl)
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	76	      · cases h; exact Or.inr (Or.inr rfl)
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	77	      · cases h
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	82	  · intro key decl h; cases h
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	85	  defs := by intro f d h; cases h
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	86	  cons := by intro c cd h; cases h
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	87	  ops := by intro o od h; cases h
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	88	  classes := by intro cl cd h; cases h
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	89	  impls := by intro i id h; cases h
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	90	  metadata := by intro d info h; cases h
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	92	  opRanges := by intro o od h; cases h
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	93	  methRanges := by intro cl cd h; cases h
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	96	  variance := ⟨(by intro d info h; cases h),(by intro c cd h; cases h)⟩
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	98	  defs := by intro f d h; cases h
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	99	  impls := by intro i id h; cases h
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	118	  external_typed := by intro Ψ f d ts vs a e out obs hw hd; cases hd
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	119	  external_exists := by intro Ψ f d ts vs a e hw hd; cases hd
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	120	  external_no_targets := by intro Ψ f d ts vs a e out obs hw hd; cases hd
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	123	    rcases model_sig_cases hl with rfl | rfl | rfl <;> try cases hk
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	125	    exact ⟨.err (hiddenTag ws),rfl,(by intro n h; cases h),trivial,(by intro σ h hws; trivial)⟩
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	128	    cases reply
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	131	    cases reply
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	132	  io_typed := by intro Ψ b s ts es rs ws a e out obs hl hk ha hr; cases hr
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	133	  io_kind := by intro Ψ b s ts es rs ws a e out obs hl ha hr; cases hr
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	136	    rcases model_sig_cases hl with rfl | rfl | rfl <;> rcases hk with hk | hk <;> cases hk
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	155	    rcases model_sig_cases hl with rfl | rfl | rfl <;> cases hk
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	158	    rcases model_sig_cases hl with rfl | rfl | rfl <;> rcases hk with hk | hk <;> cases hk
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	161	    rcases model_sig_cases hl with rfl | rfl | rfl <;> cases he
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	166	    · cases hl; cases hb
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	167	    · cases hl
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	180	    · cases hk : (PrimSig.kind inspectSig) <;> simp [inspectSig] at hp
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	224	  · intro a ha; cases ha
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	225	  · exact ⟨rfl,by intro i a k ha hk; cases ha⟩
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	226	  · intro e he; cases he
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	227	  · intro e he; cases he
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	272	  exact ⟨⟨(by intro a ha; cases ha),(by intro e he; cases he),(by intro r hr; cases hr)⟩,
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	284	    (by intro f hf; cases hf),(by intro l c hc; cases hc),
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	331	    induction hn with
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	345	        obtain ⟨v,hv,_⟩ := hedge; cases hv
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	352	  cases hr with
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	354	    rcases nodes _ hp with h | h | h | h | h <;> first | cases h | (dsimp [root] at h; cases h)
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	356	    rcases nodes _ hp with h | h | h | h | h <;> first | cases h | (dsimp [root] at h; cases h)
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	367	    (show BuiltinOnly modelProgram modelBuiltins Eff.empty from ⟨rfl,by intro a ha; cases ha⟩) trivial
+formal/Benitoite/Release/Refinement/Context/Declarations.lean	19	  induction as generalizing Γ with
+formal/Benitoite/Release/Refinement/Context/Declarations.lean	25	  induction as generalizing Γ with
+formal/Benitoite/Release/Refinement/Context/Declarations.lean	31	  induction as generalizing Γ with
+formal/Benitoite/Release/Refinement/Context/Declarations.lean	37	  induction as generalizing Γ Φ with
+formal/Benitoite/Release/Refinement/Context/Declarations.lean	49	  induction as generalizing Γ with
+formal/Benitoite/Release/Refinement/Context/Declarations.lean	63	  cases t with
+formal/Benitoite/Release/Refinement/Context/Declarations.lean	68	  cases t with
+formal/Benitoite/Release/Refinement/Context/Declarations.lean	74	  cases t with
+formal/Benitoite/Release/Refinement/Context/Declarations.lean	82	  cases t with
+formal/Benitoite/Release/Refinement/Context/Declarations.lean	89	  cases t with
+formal/Benitoite/Release/Refinement/Context/Declarations.lean	160	  cases he
+formal/Benitoite/Release/Refinement/Context/Declarations.lean	165	  cases a <;> try rfl
+formal/Benitoite/Release/Refinement/Context/Declarations.lean	166	  all_goals cases hix : ‹RangeIx› <;> simp_all [Ty.instTarget, Ty.WF, RangeIx.WF]
+formal/Benitoite/Release/Refinement/Context/Declarations.lean	170	  induction ps generalizing n with
+formal/Benitoite/Release/Refinement/Context/Declarations.lean	179	  cases a <;> try exact h
+formal/Benitoite/Release/Refinement/Context/Declarations.lean	181	    cases hix : ‹RangeIx› with
+formal/Benitoite/Release/Refinement/Context/Declarations.lean	190	  induction ps generalizing n with
+formal/Benitoite/Release/Refinement/Context/Declarations.lean	200	  cases hb : B.sig b with
+formal/Benitoite/Release/Refinement/Context/Declarations.lean	205	    cases hsg
+formal/Benitoite/Release/Refinement/Context/Declarations.lean	213	  cases o with
+formal/Benitoite/Release/Refinement/Context/Declarations.lean	214	  | fail => cases hl
+formal/Benitoite/Release/Refinement/Context/Declarations.lean	253	  induction n with
+formal/Benitoite/Release/Refinement/Context/Declarations.lean	256	    cases ps with
+formal/Benitoite/Release/Refinement/Context/Declarations.lean	259	        funext x; cases x <;> simp [Ty.shiftV_zero]
+formal/Benitoite/Release/Refinement/Context/Declarations.lean	263	    | cons _ _ => cases hn
+formal/Benitoite/Release/Refinement/Context/Declarations.lean	266	    cases ps with
+formal/Benitoite/Release/Refinement/Context/Declarations.lean	267	    | nil => cases hn
+formal/Benitoite/Release/Refinement/EffectSoundnessExamples.lean	31	  defs := by intro f d h; cases h
+formal/Benitoite/Release/Refinement/EffectSoundnessExamples.lean	32	  cons := by intro c cd h; cases h
+formal/Benitoite/Release/Refinement/EffectSoundnessExamples.lean	33	  ops := by intro o od h; cases h
+formal/Benitoite/Release/Refinement/EffectSoundnessExamples.lean	34	  classes := by intro cl cd h; cases h
+formal/Benitoite/Release/Refinement/EffectSoundnessExamples.lean	35	  impls := by intro i id h; cases h
+formal/Benitoite/Release/Refinement/EffectSoundnessExamples.lean	36	  metadata := by intro d info h; cases h
+formal/Benitoite/Release/Refinement/EffectSoundnessExamples.lean	37	  external := ⟨by simp [program],by intro key decl h; cases h⟩
+formal/Benitoite/Release/Refinement/EffectSoundnessExamples.lean	38	  opRanges := by intro o od h; cases h
+formal/Benitoite/Release/Refinement/EffectSoundnessExamples.lean	39	  methRanges := by intro cl cd h; cases h
+formal/Benitoite/Release/Refinement/EffectSoundnessExamples.lean	42	  variance := ⟨(by intro d info h; cases h),(by intro c cd h; cases h)⟩
+formal/Benitoite/Release/Refinement/EffectSoundnessExamples.lean	43	  external := ⟨by simp [program],by intro key decl h; cases h⟩
+formal/Benitoite/Release/Refinement/EffectSoundnessExamples.lean	44	  defs := by intro f d h; cases h
+formal/Benitoite/Release/Refinement/EffectSoundnessExamples.lean	45	  impls := by intro i id h; cases h
+formal/Benitoite/Release/Refinement/EffectSoundnessExamples.lean	56	    (by intro Ψ v o _ h; cases h) (Model.normalRanges program)
+formal/Benitoite/Release/Refinement/EffectSoundnessExamples.lean	71	  · cases he
+formal/Benitoite/Release/Refinement/EffectSoundnessExamples.lean	89	      cases ho
+formal/Benitoite/Release/Refinement/EffectSoundnessExamples.lean	90	      cases Option.some.inj (hs.symm.trans sig)
+formal/Benitoite/Release/Refinement/EffectSoundnessExamples.lean	98	    (by intro r hr; cases hr) rfl (by intro r hr; cases hr)
+formal/Benitoite/Release/Refinement/EffectSoundnessExamples.lean	108	  cases r with
+formal/Benitoite/Release/Refinement/EffectSoundnessExamples.lean	109	  | base b => cases b <;> exact ⟨_,rfl⟩
+formal/Benitoite/Release/Refinement/EffectSoundnessExamples.lean	179	    ClosureTy.pure hm ha.done_empty (by intro r hr; cases hr) rfl (by intro r hr; cases hr)
+formal/Benitoite/Release/Refinement/EffectSoundnessExamples.lean	182	    cases r with
+formal/Benitoite/Release/Refinement/EffectSoundnessExamples.lean	183	    | base b => cases b <;> exact ⟨_,rfl⟩
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	19	  | .C_External hd _ _ _ => cases hm; exact ⟨_,hd⟩
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	26	    .C_App .. | .C_DependentApp .. | .C_IssuePathBases .. | .C_CheckAt .. => cases hm
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	62	  cases c with
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	117	  cases Option.some.inj (hd.symm.trans hd')
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	169	    cases site with | result occurrence => cases occurrence with | refined h => cases h
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	183	    cases h with
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	184	    | argument h => cases h
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	186	      cases h with
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	187	      | argument h => cases h
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	188	      | next h => cases h with | result h => cases h
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	203	  defs := by intro f d h; cases h
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	204	  cons := by intro c cd h; cases h
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	205	  ops := by intro o od h; cases h
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	206	  classes := by intro cl cd h; cases h
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	207	  impls := by intro i id h; cases h
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	208	  metadata := by intro d info h; cases h
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	210	  opRanges := by intro o od h; cases h
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	211	  methRanges := by intro cl cd h; cases h
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	214	  variance := ⟨(by intro d info h; cases h),(by intro c cd h; cases h)⟩
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	216	  defs := by intro f d h; cases h
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	217	  impls := by intro i id h; cases h
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	232	  ⟨rfl,⟨rfl,by intros i t k hi; cases hi⟩,⟨rfl,by intros i t p hi; cases hi⟩,by simp [TypeAnnotations],
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	252	  have hq := ClosureTy.pure hb end_annotation (by intro r hr; cases hr) rfl (by intro r hr; cases hr)
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	256	    ⟨trivial,had⟩,⟨trivial,hc⟩,(by intro f hf; cases hf),(by intro l c hc; cases hc),
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	270	    ⟨⟨annotation.wf,trivial,rfl⟩,by simp [TypeAnnotations],⟨rfl,by intros i t k hi; cases hi⟩,
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	271	      (by intro e he; cases he),(by intro e he; cases he),by
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	274	       (by intro a ha; cases ha),(by intro e he; cases he)⟩
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	344	  ⟨rfl,⟨rfl,by intros i t k hi; cases hi⟩,⟨rfl,by intros i t p hi; cases hi⟩,by simp [TypeAnnotations],
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	383	  ⟨pair_wf.annotation.wf,by simp [TypeAnnotations],⟨rfl,by intros i t k hi; cases hi⟩,
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	384	    (by intro e he; cases he),(by intro e he; cases he),by
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	387	     (by intro a ha; cases ha),(by intro e he; cases he)⟩
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	408	    cases lookup
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	422	  cases lookup
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	469	    ExternalSurface.ref_arguments (by intro i a h; cases h) typed rfl args
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	472	  cases Option.some.inj (lookup.symm.trans found')
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	482	      (by intro e; cases e) (by intro e; cases e) ⟨0⟩ [],
+formal/Benitoite/Release/Refinement/FiniteStepPreservation.lean	15	  cases step
+formal/Benitoite/Release/Refinement/FiniteStepPreservation.lean	130	  induction trace with
+formal/Benitoite/Release/Refinement/FiniteStepPreservation.lean	143	    · intro l os o h ho; rw [effects] at h; cases h
+formal/Benitoite/Release/Refinement/FiniteStepPreservation.lean	144	    · intro o od h; rw [ops] at h; cases h
+formal/Benitoite/Release/Refinement/FiniteStepPreservation.lean	145	    · intro l os h; rw [effects] at h; cases h
+formal/Benitoite/Release/Refinement/FiniteStepPreservation.lean	149	    (by intro r hr; cases hr; trivial) rfl (by intro r hr; cases hr; rfl)
+formal/Benitoite/Release/Refinement/FiniteStepPreservation.lean	156	      (by intro f hf; cases List.mem_singleton.mp hf; trivial),(by intro l c h; cases h),
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	12	  induction ns generalizing ps r e with
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	14	    cases ps with
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	19	    cases ps with
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	54	  induction ns generalizing ps vs r e with
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	56	    cases ps with
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	58	    | nil => cases hs; exact .done (toTel_annotation ha.norm)
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	60	    cases ps with
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	63	      cases hs with
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	80	  | .V_OpR .. => cases hv
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	90	    .V_LocRef .. | .V_LocLazy .. | .V_Bytes .. => cases hv
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	99	  | .V_Op hs hn ha hi hkr => cases hv; exact ⟨_,_,hs,hi,rfl,.refl⟩
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	100	  | .V_OpR .. => cases hv
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	117	    .V_LocRef .. | .V_LocLazy .. | .V_Bytes .. => cases hv
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	125	  | .V_Op .. => cases hv; rfl
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	134	    .V_LocRef .. | .V_LocLazy .. | .V_Bytes .. => cases hv
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	161	    cases hc
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	163	    cases hd.symm.trans hsg
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	164	    cases Option.some.inj hu
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	168	    cases hc
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	170	    cases hd.symm.trans hsg
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	171	    cases Option.some.inj hu
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	191	    .C_External .. | .C_IssuePathBases .. | .C_CheckAt .. => cases hc
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	217	    cases hc
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	219	    cases hd.symm.trans hsg
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	225	    .C_External .. | .C_IssuePathBases .. | .C_CheckAt .. => cases hc
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	233	    cases hc
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	236	  | .C_DependentApp _ ha => cases hc; exact ha.resultAnnotation
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	243	    .C_External .. | .C_IssuePathBases .. | .C_CheckAt .. => cases hc
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	250	  | .C_App hv ha => cases hc; simp only [Comp.resolveLocals,hv.resolve_id ρ,ha.resolve_id ρ]
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	251	  | .C_DependentApp hv ha => cases hc; simp only [Comp.resolveLocals,hv.resolve_id ρ,ha.resolve_id ρ]
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	256	    .C_External .. | .C_IssuePathBases .. | .C_CheckAt .. => cases hc
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	270	    cases hcap with
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	276	    cases code0 <;> exact hh
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	277	  cases code0 <;> try cases htag
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	279	  cases hcode
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	281	    cases hcap with
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	310	    cases hcap with
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	316	    cases code0 <;> exact hh
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	317	  cases code0 <;> try cases htag
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	319	  cases hcode
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	326	  | .C_App hv _ | .C_DependentApp hv _ => cases hm; exact hv.op_typeScope
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	331	    .C_External .. | .C_IssuePathBases .. | .C_CheckAt .. => cases hm
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	342	    cases hcap with
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	348	    cases code <;> exact hh
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	349	  cases code <;> try cases htag
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	351	  cases hcode
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	358	  | .V_Raise _ _ _ _ => cases hv; exact ⟨_,rfl,.refl⟩
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	375	    .V_LocRef .. | .V_LocLazy .. | .V_Bytes .. => cases hv
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	392	    .V_LocRef .. | .V_LocLazy .. | .V_Bytes .. => cases hv
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	399	  | .V_Raise ha _ _ _ => cases hv; exact ha
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	405	    .V_LocRef .. | .V_LocLazy .. | .V_Bytes .. => cases hv
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	418	    cases hc
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	420	    cases Option.some.inj hu
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	424	    cases hc
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	426	    cases Option.some.inj hu
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	446	    .C_External .. | .C_IssuePathBases .. | .C_CheckAt .. => cases hc
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	455	  cases hargs with
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	458	    cases ht
+formal/Benitoite/Release/Refinement/HandlerContracts.lean	64	  cases hh
+formal/Benitoite/Release/Refinement/HandlerContracts.lean	85	  ClauseSig.of_opSig h hr (by intro name od ho; cases ho)
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	26	  cases h with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	31	  · intro a ha; cases ha
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	32	  · intro t ht; obtain ⟨u,hu,_⟩ := ht; cases hu
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	38	  induction h with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	39	  | K_Handle ht _ _ _ _ _ _ _ _ _ _ _ _ => cases he; exact ⟨_,_,.refl,ht⟩
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	40	  | K_Handle_Fail ht _ _ _ _ _ _ _ _ _ _ _ _ _ => cases he; exact ⟨_,_,.refl,ht⟩
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	44	  | _ => cases he
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	64	    cases code0
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	67	      exfalso; cases bs <;> (simp only [Comp.resolveLocals] at hv; injection hv)
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	179	  cases a with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	187	  cases hb : Γ[i]? with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	189	  | some b => cases b with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	200	  cases hc with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	207	      cases b with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	216	      cases b with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	226	      cases hi i b hb with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	231	          cases b <;> first | exact hw i _ hb | exact False.elim (hn _ _ _ rfl)
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	253	  induction ns generalizing ps with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	256	    cases ps with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	264	  induction ns generalizing ps with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	265	  | nil => cases ps <;> simp_all [signatureTel,Tel.inputs]
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	267	    cases ps with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	273	  induction ns generalizing ps with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	275	  | cons n ns ih => cases ps <;> simp_all [signatureTel,Tel.result]
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	278	  cases t with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	284	  cases t with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	302	  | .nil => cases hc
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	348	  induction ps generalizing Γ a with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	356	  induction ps generalizing Γ a with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	364	  induction ps generalizing Γ with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	449	    cases Rs with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	489	  cases ix with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	490	  | rvar i => cases hcov
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	499	  induction h generalizing k1 with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	500	  | K_Empty _ _ => cases k1 <;> simp at he
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	503	    cases k1 with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	504	    | nil => cases he; exact clauses_no_fail hcs
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	509	    cases k1 with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	510	    | nil => cases he; cases hcs; simp [handles,Clause.op,Ne.symm hne] at hopen
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	515	    cases k1 with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	516	    | nil => cases he
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	521	    cases k1 with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	522	    | nil => cases he
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	527	    cases k1 with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	528	    | nil => cases he
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	533	    cases k1 with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	534	    | nil => cases he
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	539	    cases k1 with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	540	    | nil => cases he
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	545	    cases k1 with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	546	    | nil => cases he
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	554	  induction cs with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	555	  | nil => cases hc
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	557	    cases d with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	560	      · cases he; exact h.1
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	564	      · cases he
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	570	  induction cs with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	571	  | nil => cases hc
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	573	    cases d with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	576	      · cases he; simpa only [Nat.add_zero] using h.1
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	580	      · cases he
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	585	  induction cs with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	586	  | nil => cases hc
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	588	    cases d <;> rcases List.mem_cons.mp hc with rfl | hc <;> first | exact h.1 | exact ih h.2 hc
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	625	    · cases List.mem_singleton.mp hf
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	631	  have hnf := handle_no_failure hk hsp.1 (by intro hh; cases hh) hsp.2.1
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	651	    cases hh : Ψ l with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	704	        induction xs with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	714	        · cases List.mem_singleton.mp hw; trivial)
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	727	      cases hcell
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	757	    cases Rs' with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	780	    cases hm
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	784	    cases hh with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	787	    | contVar _ _ hx => obtain ⟨_,_,_,hx,_⟩ := hx; cases hx
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	797	    cases hm
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	804	    cases hh with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	807	    | contVar _ _ hx => obtain ⟨_,_,_,hx,_⟩ := hx; cases hx
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	818	    cases hm
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	830	    cases hm
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	857	    .C_IssuePathBases .. | .C_CheckAt .. => cases hm
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	864	    cases he; simp only [Comp.resolveLocals,Val.resolveLocals,hv.resolve_id]
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	869	    .C_IssuePathBases .. | .C_CheckAt .. => cases he
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	877	  | .C_ResumeL hl hv hd => cases he; exact ⟨_,_,_,_,hl,rfl,hv.V_Normal,.convert (Ty.norm_idem _),.refl _ _ _⟩
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	878	  | .C_ResumeLNorm hl hr hv hd => cases he; exact ⟨_,_,_,_,hl,hr,hv,.refl,Eff.covers_norm_left.mpr (.refl _ _ _)⟩
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	891	    .C_IssuePathBases .. | .C_CheckAt .. => cases he
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	909	  cases m
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	918	    cases bs <;> (simp only [Comp.resolveLocals,Closure.view,Closure.code] at hv; injection hv)
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	934	  cases Option.some.inj (hp'.symm.trans hp)
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	979	  have hEs : Es = E := by cases hcs; rfl
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	980	  have hEs0 : Es0 = E := by cases hcs0; rfl
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	984	  have hEann : Ty.Annotation P [] Γ E := by cases hcs with | one hE _ _ _ => exact hE
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	985	  have htann : Ty.Annotation P [] Γ as := by cases hcs with | one _ ht _ _ => exact ht
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1000	    cases hh : Ψ l with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1036	    cases Rs with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1061	    · cases List.mem_singleton.mp hf'
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1067	    inp.typeWF inp.rowWF (by intro t ht; cases List.mem_singleton.mp ht; exact hT.2)
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1077	      · cases List.mem_singleton.mp hw; trivial),by
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1090	      cases hcell
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1110	      · cases List.mem_singleton.mp hf'
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1115	      (by intro a ha; cases List.mem_singleton.mp ha; exact hTranges) (by simp)
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1124	  cases hshape with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1126	    cases c <;> try cases he
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1131	    cases he
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1134	    · cases hh
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1135	    · cases hh
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1139	    cases he
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1142	    · cases hh
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1143	    · cases hh
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1147	    cases he
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1150	    · cases hh
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1151	    · cases hh
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1154	  | _ => cases he
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1164	  cases h with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1171	  cases h with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1184	  cases t with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1186	    cases u with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1187	    | param => cases h
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1188	    | done b f => cases h; rfl
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1190	    cases u with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1191	    | done => cases h
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1204	    cases u with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1205	    | param => cases h
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1206	    | done b f => cases h; exact ⟨f,.done ha⟩
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1208	    cases u with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1209	    | done => cases h
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1227	    cases x with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1231	      cases ix with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1233	      | rvar => cases hi
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1247	    cases a <;> simp only [Ty.rawMapRanges,Ty.RangesScoped] at h ⊢
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1249	    case «opaque» o ix => cases ix with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1251	      | rvar => cases h
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1252	    case «scoped» o k ix => cases ix with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1254	      | rvar => cases h
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1265	    cases as with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1270	    cases e with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1274	    cases t with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1283	  · cases ix <;> simp only [Ty.rawMapRanges,Ty.instTarget,mapIx_rangeAt,RangeIx.inst]
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1284	  · cases ix <;> simp only [Ty.rawMapRanges,Ty.instTarget,mapIx_rangeAt,RangeIx.inst]
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1286	    cases p <;> try rfl
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1287	    case «opaque» o ix => cases ix with | fixed => rfl | rvar => cases hr
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1288	    case «scoped» o k ix => cases ix with | fixed => rfl | rvar => cases hr
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1293	  induction ns generalizing ps with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1295	  | cons n ns ih => cases ps <;> simp only [signatureTel,Tel.rawMapRanges,List.map_cons,List.map_nil,ih]
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1302	  cases t with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1308	  cases t with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1322	  induction ns generalizing ps with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1324	  | cons n ns ih => cases ps <;> simp only [signatureTel,erase_effect,ih]
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1330	  cases p <;> try exact .same _
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1332	    cases ix with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1340	    cases ix with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1354	  induction ns generalizing ps nv with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1357	    cases ps with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1382	  cases t with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1384	    cases e
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1401	  induction ns generalizing ps with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1403	  | cons n ns ih => cases ps <;> simp only [signatureTel,Tel.effect,ih]
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1419	    cases hsh : s.shape <;> simp only [hsh] at hshape
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1425	    cases hsh : s.shape <;> simp only [hsh] at hshape
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1443	    · intro S _ r hr; cases hr
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1451	    · intro S hc r' hr'; cases List.mem_singleton.mp hr'; exact hc
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1454	  cases t with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1472	  cases ix <;> cases jx <;> first | exact hc.2 | cases hc
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1532	    · cases List.mem_singleton.mp hf
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1557	  have hnf := handle_no_failure hk hsp.1 (by intro hh; cases hh) hsp.2.1
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1576	    · cases ho
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1584	    (by rw [hop]; intro hh; cases hh) (S := S)
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1586	    ((hB.sig_scoped b s hsig).operation (by rw [hop]; intro hh; cases hh)).2.1
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1587	    ((hB.sig_scoped b s hsig).operation (by rw [hop]; intro hh; cases hh)).1.1
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1588	    ((hB.sig_scoped b s hsig).operation (by rw [hop]; intro hh; cases hh)).2.2
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1612	    cases hh : Ψ l with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1659	        induction xs with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1669	        · cases List.mem_singleton.mp hw; trivial)
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1682	      cases hcell
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1698	  induction h with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1699	  | K_Drop hl hc ht => cases hh; exact ⟨_,_,_,_,hl,hc,ht⟩
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1703	  | _ => cases hh
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1731	    cases hm
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1753	    .C_IssuePathBases .. | .C_CheckAt .. => cases hm
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1767	    cases m
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1774	      cases Comp.escape.inj hv
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1777	      cases bs <;> (simp only [Comp.resolveLocals,Closure.view,Closure.code] at hv; injection hv)
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1813	  cases Option.some.inj (hp'.symm.trans hp)
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1861	  cases Option.some.inj (hp'.symm.trans hp)
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1884	  induction h with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1885	  | K_Release hv _ hr _ ht => cases hh; exact ⟨⟨_,hv,hr⟩,ht⟩
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1887	  | _ => cases hh
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	2027	  | .C_Use hv hr hb he => cases hh; exact ⟨⟨_,hv,hr⟩,hb,he⟩
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	2041	    .C_IssuePathBases .. | .C_CheckAt .. => cases hh
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	2060	  cases code
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	2085	    cases bs <;> (simp only [Comp.resolveLocals,Closure.view,Closure.code] at hv; injection hv)
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	2092	  | .C_Escape hv _ => cases hm; exact ⟨_,rfl,hv⟩
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	2098	    .C_IssuePathBases .. | .C_CheckAt .. => cases hm
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	2109	    cases m
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	2116	      cases Comp.escape.inj hv
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	2119	      cases bs <;> (simp only [Comp.resolveLocals,Closure.view,Closure.code] at hv; injection hv)
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	2129	  induction h with
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	2131	    cases he; exact ⟨_,_,.refl,⟨ha.wf.1,ha.sorted.1,ha.declared.1⟩,ht⟩
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	2132	  | K_Handle_Fail ht _ _ _ _ _ _ _ _ _ _ ha _ _ => cases he; exact ⟨_,_,.refl,ha,ht⟩
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	2136	  | _ => cases he
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	25	  cases a with
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	27	  | name l ix => cases ix with
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	30	      cases r with
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	31	      | absolute r => cases r <;> simp [RangeIx.top,RangeExpr.top]
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	36	  have hm : ShiftMap Γ.length 0 [] Γ := ⟨by simp,by intro i a hi; cases hi⟩
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	46	    cases i with
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	48	      cases Option.some.inj hi
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	94	  | .nil => cases hc
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	101	      cases hop
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	102	      cases Option.some.inj hc
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	105	      cases hsig
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	118	      cases he
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	142	  cases ix with
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	143	  | rvar i => cases hcov
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	152	  induction h generalizing k1 with
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	153	  | K_Empty _ _ => cases k1 <;> simp at he
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	156	    cases k1 with
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	157	    | nil => cases he; exact clauses_no_fail hcs
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	162	    cases k1 with
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	163	    | nil => cases he; cases hcs; simp [handles,Clause.op] at hopen
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	168	    cases k1 with
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	169	    | nil => cases he
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	174	    cases k1 with
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	175	    | nil => cases he
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	180	    cases k1 with
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	181	    | nil => cases he
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	186	    cases k1 with
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	187	    | nil => cases he
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	192	    cases k1 with
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	193	    | nil => cases he
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	198	    cases k1 with
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	199	    | nil => cases he
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	207	  induction h with
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	208	  | K_Guard => cases he; exact ⟨rfl,rfl⟩
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	210	  | _ => cases he
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	223	  cases hargs with
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	226	    cases ht
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	229	    cases hm
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	234	  induction cs with
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	235	  | nil => cases hc
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	237	    cases d with
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	240	      · cases he; exact h.1
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	244	      · cases he
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	250	  induction cs with
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	251	  | nil => cases hc
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	253	    cases d with
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	256	      · cases he; simpa only [Nat.add_zero] using h.1
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	260	      · cases he
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	265	  induction cs with
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	266	  | nil => cases hc
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	268	    cases d <;> rcases List.mem_cons.mp hc with rfl | hc <;> first | exact h.1 | exact ih h.2 hc
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	280	    cases es; cases ec
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	316	  cases hargs with
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	320	    cases htail
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	333	      cases hp : Ψ l with
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	360	      cases Rs with
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	372	        cases her
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	405	    · cases cap
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	409	      · cases cap
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	422	        cases hcell
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	56	  · cases h; exact Or.inl rfl
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	58	    · cases h; exact Or.inr rfl
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	59	    · cases h
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	64	  · intro key decl h; cases h
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	67	  defs := by intro f d h; cases h
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	68	  cons := by intro c cd h; cases h
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	73	    · cases h
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	74	      refine ⟨by simp [declaration,NamesWF],(by intro p hp; cases hp),rfl,?_,?_,?_,?_⟩
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	80	        cases ix with
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	82	        | rvar i => cases hx
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	90	    · cases h
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	91	  classes := by intro cl cd h; cases h
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	92	  impls := by intro i id h; cases h
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	93	  metadata := by intro d info h; cases h
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	99	    · cases h; rfl
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	100	    · cases h
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	101	  methRanges := by intro cl cd h; cases h
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	104	  variance := ⟨(by intro d info h; cases h),(by intro c cd h; cases h)⟩
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	106	  defs := by intro f d h; cases h
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	107	  impls := by intro i id h; cases h
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	110	  delta_ranges := by intro Ψ b sg ts es rs ws a e v hl hk ha hw hd; cases hd
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	111	  io_ranges := by intro Ψ b sg ts es rs ws a e v obs hl hk ha hw hr; cases hr
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	128	  external_typed := by intro Ψ f d ts vs a e out obs hw hd; cases hd
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	129	  external_exists := by intro Ψ f d ts vs a e hw hd; cases hd
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	130	  external_no_targets := by intro Ψ f d ts vs a e out obs hw hd; cases hd
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	133	    rcases model_sig_cases hl with rfl | rfl <;> cases hk
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	134	  io_typed := by intro Ψ b s ts es rs ws a e out obs hl hk ha hr; cases hr
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	135	  io_kind := by intro Ψ b s ts es rs ws a e out obs hl ha hr; cases hr
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	138	    rcases model_sig_cases hl with rfl | rfl <;> rcases hk with hk | hk <;> cases hk
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	157	    rcases model_sig_cases hl with rfl | rfl <;> cases hk
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	160	    rcases model_sig_cases hl with rfl | rfl <;> rcases hk with hk | hk <;> cases hk
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	163	    rcases model_sig_cases hl with rfl | rfl <;> cases he
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	168	    · cases hl; cases hb
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	169	    · cases hl
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	195	  · intro x hx; cases hx
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	196	  · intro t ht; obtain ⟨x,hx,_⟩ := ht; cases hx
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	226	  exact ⟨(show Store.empty.Closed from fun _ _ h => by cases h).set_cell trivial,
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	227	    (show Store.empty.Closed from fun _ _ h => by cases h).set_cell (by intro f hf; cases List.mem_singleton.mp hf; trivial)⟩
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	232	  cases List.mem_singleton.mp hf
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	256	      (by intro r hh; cases hh; exact ⟨result_annotation.wf,result_annotation.declared⟩) result_normal
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	257	      (by intro r hh; cases hh; rfl),empty_sub e,hk,⟨trivial,⟨trivial,trivial⟩⟩,⟨trivial,⟨trivial,trivial⟩⟩,hkc,hμ,
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	263	  .K_Drop (b' := result) (t' := result) (e' := empty) (R' := none) (by simp [storeType,StoreTy.put,location]) (by intro hm; cases hm) hk
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	270	    · cases hl; cases List.mem_singleton.mp ho; exact ⟨declaration,by simp [modelProgram],by simp_all [declaration]⟩
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	271	    · cases hl
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	276	    · cases ho; exact ⟨["Example.identity"],by simp [modelProgram,declaration],by simp_all⟩
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	277	    · cases ho
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	281	    · cases hl; simp_all [modelBuiltins,stateEff]
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	282	    · cases hl
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	294	  have hret := return_state (used_ok σ) store_closed.1 (by intro f hf; cases List.mem_singleton.mp hf; trivial) (drop_cont σ none [] hk) (by intros; contradiction) store_ranges_closed.1
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	295	    (by intro f hf; cases List.mem_singleton.mp hf; trivial)
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	296	  have hret2 := return_state (saved_ok σ) store_closed.2 (by intro f hf; cases List.mem_singleton.mp hf; trivial) (drop_cont σ none [] hk) (by intros; contradiction) store_ranges_closed.2
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	297	    (by intro f hf; cases List.mem_singleton.mp hf; trivial)
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	308	private theorem empty_store_closed : Store.empty.Closed := by intro l c h; cases h
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	309	private theorem no_frames_closed : Cont.Closed [] := by intro f h; cases h
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	323	  intro f hf; cases List.mem_singleton.mp hf; trivial
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	334	    (release_cont σ).name_end_ix rfl (by intro cap cs ix hf; cases List.mem_singleton.mp hf)⟩
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	365	  have hc : Cont.Closed [.drop 0] := by intro f hf; cases List.mem_singleton.mp hf; trivial
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	367	    (by intro f hf; cases List.mem_singleton.mp hf; trivial)
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	369	    (by intro f hf; cases List.mem_singleton.mp hf; trivial)
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	384	    (show Cont.Closed [.handleF Capture.empty []] from by intro f hf; cases List.mem_singleton.mp hf; trivial)
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	386	    (by intro f hf; cases List.mem_singleton.mp hf; exact ⟨trivial,trivial⟩)
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	388	    (by intro f hf; cases List.mem_singleton.mp hf; trivial)
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	400	    (by intro f hf; cases List.mem_singleton.mp hf; trivial)
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	432	      (saved_typed σ) (by intro hm; cases hm))⟩
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	450	  cases kind <;> first | trivial | exact hka.wf
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	461	  have hempty : (substKind Capture.empty.env kind).empty = kind.empty := by cases kind <;> rfl
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	471	    cases i with
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	472	    | zero => cases ha; cases hk; exact ⟨by trivial,by trivial⟩
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	516	  induction n with
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	550	        induction m with
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	597	  cases escape <;> rfl
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	631	    cases hx : Ψ 1 with
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	654	  have hb : BuilderOnlyFrames saved := by intro f hf; cases List.mem_singleton.mp hf; trivial
+formal/Benitoite/Release/Refinement/HandlerTyping.lean	18	    cases ho
+formal/Benitoite/Release/Refinement/HandlerTyping.lean	29	  | .C_ResumeL hl _ _ => intro l v he; cases he; exact ⟨_,_,_,_,hl,rfl⟩
+formal/Benitoite/Release/Refinement/HandlerTyping.lean	30	  | .C_ResumeLNorm hl hr _ _ => intro l v he; cases he; exact ⟨_,_,_,_,hl,hr⟩
+formal/Benitoite/Release/Refinement/HandlerTyping.lean	36	    .C_CheckAt _ => intro l v he; cases he
+formal/Benitoite/Release/Refinement/LegacyClauseTables.lean	11	  cases a <;> try rfl
+formal/Benitoite/Release/Refinement/LegacyClauseTables.lean	13	  cases ix with
+formal/Benitoite/Release/Refinement/LegacyClauseTables.lean	15	  | rvar i => cases h : rs[i]? <;> simp [Benitoite.Release.Ty.instTarget,Ty.instTarget,
+formal/Benitoite/Release/Refinement/LegacyClauseTables.lean	21	  cases o with
+formal/Benitoite/Release/Refinement/LegacyClauseTables.lean	22	  | fail => cases lookup
+formal/Benitoite/Release/Refinement/LegacyClauseTables.lean	24	    cases ho : P0.ops o with
+formal/Benitoite/Release/Refinement/LegacyClauseTables.lean	32	    cases hb : B0.sig b with
+formal/Benitoite/Release/Refinement/LegacyClauseTables.lean	36	      cases he : s0.opEff with
+formal/Benitoite/Release/Refinement/LegacyClauseTables.lean	45	          induction C with
+formal/Benitoite/Release/Refinement/LegacyClauseTables.lean	50	            cases p
+formal/Benitoite/Release/Refinement/LegacyClauseTables.lean	77	    cases old with
+formal/Benitoite/Release/Refinement/LegacyClauseTables.lean	78	    | rho i => cases he
+formal/Benitoite/Release/Refinement/LegacyClauseTables.lean	80	      have hx : embedAtom (.name name r) = Atom.name name (embedIx r) := by cases r <;> rfl
+formal/Benitoite/Release/Refinement/LegacyClauseTables.lean	99	    cases hb : B0.sig b with
+formal/Benitoite/Release/Refinement/LegacyClauseTables.lean	103	      cases Option.some.inj (hs.symm.trans hs')
+formal/Benitoite/Release/Refinement/LegacyClauseTables.lean	117	    induction ps with
+formal/Benitoite/Release/Refinement/LegacyHandlerEmbedding.lean	15	    cases ho : a.toOld? with
+formal/Benitoite/Release/Refinement/LegacyHandlerEmbedding.lean	20	  · cases e; cases f
+formal/Benitoite/Release/Refinement/LegacyHandlerEmbedding.lean	34	  cases e; cases f
+formal/Benitoite/Release/Refinement/LegacyHandlerEmbedding.lean	40	  cases a.toOld? <;> rfl
+formal/Benitoite/Release/Refinement/LegacyHandlerEmbedding.lean	44	  induction cs with
+formal/Benitoite/Release/Refinement/LegacyHandlerEmbedding.lean	46	  | cons c cs ih => cases c <;> simp only [handles,Benitoite.Release.handles,embedClauses,
+formal/Benitoite/Release/Refinement/LegacyHandlerEmbedding.lean	54	  induction cs with
+formal/Benitoite/Release/Refinement/LegacyHandlerEmbedding.lean	55	  | nil => cases hh
+formal/Benitoite/Release/Refinement/LegacyHandlerEmbedding.lean	57	    cases c with
+formal/Benitoite/Release/Refinement/LegacyHandlerEmbedding.lean	65	        cases hb : B0.sig b with
+formal/Benitoite/Release/Refinement/LegacyHandlerEmbedding.lean	69	          cases Option.some.inj (hs.symm.trans hs')
+formal/Benitoite/Release/Refinement/LegacyHandlerEmbedding.lean	71	          cases s0.kind <;> simp [embedPrimKind]
+formal/Benitoite/Release/Refinement/LegacyHandlerEmbedding.lean	84	    cases a with
+formal/Benitoite/Release/Refinement/LegacyHandlerEmbedding.lean	85	    | rho i => cases ha
+formal/Benitoite/Release/Refinement/LegacyHandlerEmbedding.lean	91	      cases hx : Benitoite.Release.effOps P0 B0 l with
+formal/Benitoite/Release/Refinement/LegacyHandlerEmbedding.lean	93	        cases ix with
+formal/Benitoite/Release/Refinement/LegacyHandlerEmbedding.lean	96	        | fixed r => cases r <;> simp [Atom.toOld?,Benitoite.Release.handled,Benitoite.Release.Eff.ofAtoms,
+formal/Benitoite/Release/Refinement/LegacyHandlerEmbedding.lean	99	        cases os with
+formal/Benitoite/Release/Refinement/LegacyHandlerEmbedding.lean	101	          cases ix with
+formal/Benitoite/Release/Refinement/LegacyHandlerEmbedding.lean	104	          | fixed r => cases r <;> simp [Atom.toOld?,Benitoite.Release.handled,Benitoite.Release.Eff.ofAtoms,
+formal/Benitoite/Release/Refinement/LegacyHandlerEmbedding.lean	108	            cases ix with
+formal/Benitoite/Release/Refinement/LegacyHandlerEmbedding.lean	111	            | fixed r => cases r <;> simpa [Atom.toOld?,Benitoite.Release.handled,Benitoite.Release.Eff.ofAtoms,
+formal/Benitoite/Release/Refinement/LegacyHandlerEmbedding.lean	116	            cases hp : P0.effects l with
+formal/Benitoite/Release/Refinement/LegacyHandlerEmbedding.lean	125	              cases hs : B.sig b with
+formal/Benitoite/Release/Refinement/LegacyHandlerEmbedding.lean	136	    cases hu
+formal/Benitoite/Release/Refinement/LegacyTables.lean	61	  refine ⟨S, hi, hl, ?_, by intro name od ho; cases ho⟩
+formal/Benitoite/Release/Refinement/LegacyTables.lean	63	  cases ho
+formal/Benitoite/Release/Refinement/LegacyTables.lean	64	  cases Option.some.inj (hb.symm.trans hs)
+formal/Benitoite/Release/Refinement/LegacyValues.lean	55	    cases a <;> simp only [embedTy, Ty.WF, (fun a => embedTy_wf_values a nr nt n m), (fun as => embedTys_wf_values as nr nt n m), (fun e => embedEff_wf_values e nr nt n m)]
+formal/Benitoite/Release/Refinement/LegacyValues.lean	58	    cases as <;> simp only [embedTys, Ty.WFList, (fun a => embedTy_wf_values a nr nt n m), (fun as => embedTys_wf_values as nr nt n m)]
+formal/Benitoite/Release/Refinement/LegacyValues.lean	61	    cases e; exact embedTys_wf_values _ nr nt n m
+formal/Benitoite/Release/Refinement/LegacyValues.lean	66	    cases a <;> simp only [embedTy, Ty.Sorted]
+formal/Benitoite/Release/Refinement/LegacyValues.lean	72	    cases as with
+formal/Benitoite/Release/Refinement/LegacyValues.lean	76	    cases e; exact embedTys_sorted _ Γ
+formal/Benitoite/Release/Refinement/LegacyValues.lean	83	    cases a <;> simp only [embedTy, Ty.Declared, (fun a => embedTy_declared_context a P C D Γ Δ hk), (fun as => embedTys_declared_context as P C D Γ Δ hk),
+formal/Benitoite/Release/Refinement/LegacyValues.lean	86	    case ctor c => cases c <;> rfl
+formal/Benitoite/Release/Refinement/LegacyValues.lean	90	    cases as <;> simp only [embedTys, declaredTys, (fun a => embedTy_declared_context a P C D Γ Δ hk), (fun as => embedTys_declared_context as P C D Γ Δ hk)]
+formal/Benitoite/Release/Refinement/LegacyValues.lean	94	    cases e; exact embedTys_declared_context _ P C D Γ Δ hk
+formal/Benitoite/Release/Refinement/LegacyValues.lean	126	  cases a with
+formal/Benitoite/Release/Refinement/LegacyValues.lean	128	    cases ix with
+formal/Benitoite/Release/Refinement/LegacyValues.lean	131	      cases hs : rs[i]? with
+formal/Benitoite/Release/Refinement/LegacyValues.lean	133	        cases ht : qs[i]? with
+formal/Benitoite/Release/Refinement/LegacyValues.lean	140	        cases ht : qs[i]? with
+formal/Benitoite/Release/Refinement/LegacyValues.lean	153	  induction as with
+formal/Benitoite/Release/Refinement/LegacyValues.lean	176	  cases o with
+formal/Benitoite/Release/Refinement/LegacyValues.lean	177	  | fail => cases source
+formal/Benitoite/Release/Refinement/LegacyValues.lean	179	    cases ho : P0.ops o with
+formal/Benitoite/Release/Refinement/LegacyValues.lean	185	    cases hb : B0.sig b with
+formal/Benitoite/Release/Refinement/LegacyValues.lean	188	      cases he : sg.opEff with
+formal/Benitoite/Release/Refinement/MainProgress.lean	28	  induction h with
+formal/Benitoite/Release/Refinement/MainProgress.lean	29	  | K_Drop hl _ _ _ => cases hk; exact ⟨_,_,_,_,hl⟩
+formal/Benitoite/Release/Refinement/MainProgress.lean	31	  | _ => cases hk
+formal/Benitoite/Release/Refinement/MainProgress.lean	39	  induction h generalizing x with
+formal/Benitoite/Release/Refinement/MainProgress.lean	41	    cases hk
+formal/Benitoite/Release/Refinement/MainProgress.lean	44	    cases hb
+formal/Benitoite/Release/Refinement/MainProgress.lean	48	  | _ => cases hk
+formal/Benitoite/Release/Refinement/MainProgress.lean	60	  cases k with
+formal/Benitoite/Release/Refinement/MainProgress.lean	64	    cases f with
+formal/Benitoite/Release/Refinement/MainProgress.lean	70	      cases r with
+formal/Benitoite/Release/Refinement/MainProgress.lean	81	      cases c
+formal/Benitoite/Release/Refinement/MainProgress.lean	93	  cases k with
+formal/Benitoite/Release/Refinement/MainProgress.lean	96	    rw [hR] at hRe; cases hRe
+formal/Benitoite/Release/Refinement/MainProgress.lean	98	    cases f with
+formal/Benitoite/Release/Refinement/MainProgress.lean	103	      rw [hR] at hn; cases hn
+formal/Benitoite/Release/Refinement/MainProgress.lean	106	      cases r with
+formal/Benitoite/Release/Refinement/MainProgress.lean	117	      rw [hR] at hn; cases hn
+formal/Benitoite/Release/Refinement/MainProgress.lean	124	  cases k with
+formal/Benitoite/Release/Refinement/MainProgress.lean	128	    cases f with
+formal/Benitoite/Release/Refinement/MainProgress.lean	134	      cases r with
+formal/Benitoite/Release/Refinement/MainProgress.lean	150	  cases k with
+formal/Benitoite/Release/Refinement/MainProgress.lean	154	    cases f with
+formal/Benitoite/Release/Refinement/MainProgress.lean	160	      cases r with
+formal/Benitoite/Release/Refinement/MainProgress.lean	177	  | .nil _ => intro arm hm; cases hm
+formal/Benitoite/Release/Refinement/MainProgress.lean	206	    cases guard with
+formal/Benitoite/Release/Refinement/MainProgress.lean	211	      · cases hf : firstAlt v alts with
+formal/Benitoite/Release/Refinement/MainProgress.lean	224	    cases j with
+formal/Benitoite/Release/Refinement/MainProgress.lean	233	      cases g <;> exact ⟨b',by simpa [Arm.resolveLocalsList] using hb⟩
+formal/Benitoite/Release/Refinement/MainProgress.lean	259	      rw [hf] at hn; cases hn
+formal/Benitoite/Release/Refinement/MainProgress.lean	263	  cases hs' : firstAlt v alts' with
+formal/Benitoite/Release/Refinement/MainProgress.lean	266	    cases guard' with
+formal/Benitoite/Release/Refinement/MainProgress.lean	278	  | [], _ :: _, _, _, h => by cases h
+formal/Benitoite/Release/Refinement/MainProgress.lean	279	  | _ :: _, [], _, _, h => by cases h
+formal/Benitoite/Release/Refinement/MainProgress.lean	310	        · cases hh : handles h o
+formal/Benitoite/Release/Refinement/MainProgress.lean	317	      · cases hh' : handles h' o
+formal/Benitoite/Release/Refinement/MainProgress.lean	328	  cases e : h.find? (fun c => c.op == o) with
+formal/Benitoite/Release/Refinement/MainProgress.lean	340	  cases ts with
+formal/Benitoite/Release/Refinement/MainProgress.lean	341	  | nil => cases ht
+formal/Benitoite/Release/Refinement/MainProgress.lean	439	  cases hn : s.names <;> simp_all [signatureTel,Tel.arity,Tel.names]
+formal/Benitoite/Release/Refinement/MainProgress.lean	458	  cases hkind : sg.kind with
+formal/Benitoite/Release/Refinement/MainProgress.lean	484	    cases ht with
+formal/Benitoite/Release/Refinement/MainProgress.lean	494	    cases ht with
+formal/Benitoite/Release/Refinement/MainProgress.lean	505	    cases ht with
+formal/Benitoite/Release/Refinement/MainProgress.lean	515	    cases ht with
+formal/Benitoite/Release/Refinement/MainProgress.lean	524	    cases ht with
+formal/Benitoite/Release/Refinement/MainProgress.lean	540	  induction h with
+formal/Benitoite/Release/Refinement/MainProgress.lean	547	  induction h generalizing θ with
+formal/Benitoite/Release/Refinement/MainProgress.lean	552	  induction ns generalizing ps with
+formal/Benitoite/Release/Refinement/MainProgress.lean	554	  | cons n ns ih => cases ps with
+formal/Benitoite/Release/Refinement/MainProgress.lean	560	  induction ws generalizing t with
+formal/Benitoite/Release/Refinement/MainProgress.lean	561	  | nil => cases h; cases hm with | done hm => exact hm
+formal/Benitoite/Release/Refinement/MainProgress.lean	562	  | cons v vs ih => cases h with
+formal/Benitoite/Release/Refinement/MainProgress.lean	563	    | param ha hv hs => cases hm with
+formal/Benitoite/Release/Refinement/MainProgress.lean	575	    constructor <;> (intro i a hi; cases hi)
+formal/Benitoite/Release/Refinement/MainProgress.lean	578	  cases Option.some.inj core
+formal/Benitoite/Release/Refinement/MainProgress.lean	580	    (by intro i a hi; cases hi) inst.result args
+formal/Benitoite/Release/Refinement/MainProgress.lean	605	        rw [hc] at this; cases this
+formal/Benitoite/Release/Refinement/MainProgress.lean	608	      cases os.map OpRef.user <;> simp
+formal/Benitoite/Release/Refinement/MainProgress.lean	611	    cases he
+formal/Benitoite/Release/Refinement/MainProgress.lean	612	    rw [hos] at hnone; cases hnone
+formal/Benitoite/Release/Refinement/MainProgress.lean	636	  induction h generalizing t with
+formal/Benitoite/Release/Refinement/MainProgress.lean	649	    cases hcs
+formal/Benitoite/Release/Refinement/MainProgress.lean	659	  induction h generalizing k1 with
+formal/Benitoite/Release/Refinement/MainProgress.lean	660	  | K_Empty _ _ => cases k1 <;> simp at he
+formal/Benitoite/Release/Refinement/MainProgress.lean	663	    cases k1 with
+formal/Benitoite/Release/Refinement/MainProgress.lean	667	      rw [clauses_no_fail hcs] at hh; cases hh
+formal/Benitoite/Release/Refinement/MainProgress.lean	672	    cases k1 with
+formal/Benitoite/Release/Refinement/MainProgress.lean	676	      cases hcs
+formal/Benitoite/Release/Refinement/MainProgress.lean	682	    cases k1 with
+formal/Benitoite/Release/Refinement/MainProgress.lean	688	    cases k1 with
+formal/Benitoite/Release/Refinement/MainProgress.lean	694	    cases k1 with
+formal/Benitoite/Release/Refinement/MainProgress.lean	700	    cases k1 with
+formal/Benitoite/Release/Refinement/MainProgress.lean	706	    cases k1 with
+formal/Benitoite/Release/Refinement/MainProgress.lean	712	    cases k1 with
+formal/Benitoite/Release/Refinement/MainProgress.lean	728	    constructor <;> (intro i a hi; cases hi)
+formal/Benitoite/Release/Refinement/MainProgress.lean	731	  cases Option.some.inj core
+formal/Benitoite/Release/Refinement/MainProgress.lean	732	  obtain ⟨result,effects,original,_,_⟩ := relation.apply (by intro i a hi; cases hi) h0.toTel args
+formal/Benitoite/Release/Refinement/MainProgress.lean	740	    rw [hEb.1] at hx; cases hx
+formal/Benitoite/Release/Refinement/MainProgress.lean	768	    cases ors with
+formal/Benitoite/Release/Refinement/MainProgress.lean	788	      cases hcd'
+formal/Benitoite/Release/Refinement/MainProgress.lean	812	    cases hcd'
+formal/Benitoite/Release/Refinement/MainProgress.lean	836	  | .C_Resume .. | .C_ResumeNorm .. => cases hc; exact Or.inl ⟨_,rfl⟩
+formal/Benitoite/Release/Refinement/MainProgress.lean	837	  | .C_ResumeL .. | .C_ResumeLNorm .. => cases hc; exact Or.inr ⟨_,rfl⟩
+formal/Benitoite/Release/Refinement/MainProgress.lean	842	      .C_IssuePathBases .. | .C_CheckAt .. => cases hc
+formal/Benitoite/Release/Refinement/MainProgress.lean	859	      cases code0 <;> first | exact hh | (cases hh) | skip
+formal/Benitoite/Release/Refinement/MainProgress.lean	860	    cases code0 <;> try cases htag
+formal/Benitoite/Release/Refinement/MainProgress.lean	868	        cases hh with
+formal/Benitoite/Release/Refinement/MainProgress.lean	871	        | contVar _ _ hx => obtain ⟨_,_,_,hx,_⟩ := hx; cases hx
+formal/Benitoite/Release/Refinement/MainProgress.lean	897	  cases c <;> simp [Const.type,Ty.norm,Ty.core] at hc
+formal/Benitoite/Release/Refinement/MainProgress.lean	903	  cases c <;> simp [Const.type,Ty.norm,Ty.core] at hc
+formal/Benitoite/Release/Refinement/MainProgress.lean	913	    cases kind <;> cases c <;> first | exact hsize | exact (hpay : False).elim
+formal/Benitoite/Release/Refinement/MainProgress.lean	914	  cases op with
+formal/Benitoite/Release/Refinement/MainProgress.lean	915	  | copy => cases hargs; exact ⟨_,rfl⟩
+formal/Benitoite/Release/Refinement/MainProgress.lean	916	  | length => cases hargs; exact ⟨_,dite_eq_left hlim⟩
+formal/Benitoite/Release/Refinement/MainProgress.lean	918	    cases kind <;> cases c <;> try exact (hpay : False).elim
+formal/Benitoite/Release/Refinement/MainProgress.lean	921	      cases rest
+formal/Benitoite/Release/Refinement/MainProgress.lean	928	    cases kind <;> cases c <;> try exact (hpay : False).elim
+formal/Benitoite/Release/Refinement/MainProgress.lean	931	      cases rest
+formal/Benitoite/Release/Refinement/MainProgress.lean	953	  cases r with
+formal/Benitoite/Release/Refinement/MainProgress.lean	958	      induction hk with
+formal/Benitoite/Release/Refinement/MainProgress.lean	960	      | loc _ => intro j hj; cases hj
+formal/Benitoite/Release/Refinement/MainProgress.lean	967	    cases reply with
+formal/Benitoite/Release/Refinement/MainProgress.lean	975	  cases m with
+formal/Benitoite/Release/Refinement/MainProgress.lean	977	  | checkAt k o sh bs p v ix => cases bs <;> simp [Comp.resolveLocals] at h
+formal/Benitoite/Release/Refinement/MainProgress.lean	988	  cases code with
+formal/Benitoite/Release/Refinement/MainProgress.lean	1002	    cases c
+formal/Benitoite/Release/Refinement/MainProgress.lean	1032	  cases s with
+formal/Benitoite/Release/Refinement/MembershipWiden.lean	12	  all_goals cases he
+formal/Benitoite/Release/Refinement/MembershipWiden.lean	17	  cases ix <;> simp_all [RangeIx.Covers,RangeIx.WF]
+formal/Benitoite/Release/Refinement/MembershipWiden.lean	29	    cases he
+formal/Benitoite/Release/Refinement/MembershipWiden.lean	40	    have hk : B.valKind o = some k := by cases hw <;> assumption
+formal/Benitoite/Release/Refinement/MembershipWiden.lean	48	  · cases hi
+formal/Benitoite/Release/Refinement/MembershipWiden.lean	50	      cases s <;> simp_all [RangeExpr.Covers,Scope.Domain.Range.covers_top_iff]
+formal/Benitoite/Release/Refinement/MembershipWiden.lean	73	  cases p with
+formal/Benitoite/Release/Refinement/MembershipWiden.lean	75	    cases ix with
+formal/Benitoite/Release/Refinement/MembershipWiden.lean	84	    cases ix with
+formal/Benitoite/Release/Refinement/MembershipWiden.lean	101	  induction ps generalizing ws nv with
+formal/Benitoite/Release/Refinement/MembershipWiden.lean	102	  | nil => cases h; exact .nil
+formal/Benitoite/Release/Refinement/MembershipWiden.lean	104	    cases h with
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	83	  · cases h; exact Or.inl rfl
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	85	    · cases h; exact Or.inr (Or.inl rfl)
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	87	      · cases h; exact Or.inr (Or.inr (Or.inl rfl))
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	89	        · cases h; exact Or.inr (Or.inr (Or.inr rfl))
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	90	        · cases h
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	100	    · intro h; cases h
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	102	      cases h with
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	103	      | result ho => cases ho
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	110	  cases he : (ExternalKey.function f == ExternalKey.function (.mk 0)) <;> simp [he] at hd
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	120	  cases ha
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	127	    cases List.mem_singleton.mp h
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	134	  · cases hc; exact Or.inl rfl
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	136	    · cases hc; exact Or.inr (Or.inl rfl)
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	147	    have ok : c ≠ "Example.Ok" := by intro e; subst e; rw [okNone] at h; cases h
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	148	    have err : c ≠ "Example.Error" := by intro e; subst e; rw [errNone] at h; cases h
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	192	  defs := by intro f d h; cases h
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	211	  ops := by intro o od h; cases h
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	212	  classes := by intro cl cd h; cases h
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	213	  impls := by intro i id h; cases h
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	214	  metadata := by intro d info h; cases h
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	216	  opRanges := by intro o od h; cases h
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	217	  methRanges := by intro cl cd h; cases h
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	221	    refine ⟨(by intro d info h; cases h),?_⟩
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	223	    refine ⟨(by intro info hi; cases hi),?_⟩
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	236	  defs := by intro f d h; cases h
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	237	  impls := by intro i id h; cases h
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	243	  · cases hs; rcases hk with hk | hk <;> cases hk
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	245	    · cases hs; rcases hk with hk | hk <;> cases hk
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	247	      · cases hs; rcases hk with hk | hk <;> cases hk
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	249	        · cases hs; exact ⟨‹b = "Example.ioUnit"›,rfl⟩
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	250	        · cases hs
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	266	    cases ha
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	273	    cases hv
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	278	    cases hv
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	298	    cases external_lookup hd
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	300	    cases external_result ha
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	301	    exact ⟨⟨.scalar (.V_Const trivial),trivial⟩,by intro n hn; cases hn⟩
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	310	    rcases model_sig_cases hl with rfl | rfl | rfl | rfl <;> try cases hk
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	313	    exact ⟨.val (.const .unit),rfl,(by intro n h; cases h),⟨.V_Const trivial,trivial⟩,(by intro σ hv hws; trivial)⟩
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	327	    exact Or.inl ⟨rfl,by intro n hn; cases hn⟩
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	351	    rcases model_sig_cases hl with rfl | rfl | rfl | rfl <;> cases hk
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	358	    rcases model_sig_cases hl with rfl | rfl | rfl | rfl <;> try cases he
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	364	    · cases hl; cases hb
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	366	      · cases hl
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	367	        cases List.mem_singleton.mp hb
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	369	      · cases hl
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	382	    · cases hp rfl
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	383	    · cases hi rfl
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	416	      · intro a ha; cases ha
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	417	      · exact ⟨rfl,by intro i a k ha hk; cases ha⟩
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	418	      · intro e he; cases he
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	419	      · intro e he; cases he
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	421	      · intro a ha; cases ha
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	422	      · intro e he; cases he
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	441	  have hq := ClosureTy.pure hb ha (by intro r hr; cases hr) hn (by intro r hr; cases hr)
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	445	    ⟨trivial,had⟩,⟨trivial,hc⟩,(by intro f hf; cases hf),(by intro l c hc; cases hc),
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	474	    ⟨rfl,⟨rfl,by intro i a k ha hk; cases ha⟩,⟨rfl,by intro i t p ht hp; cases ht⟩,(by intro a ha; cases ha),
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	502	  refine .mk shape_declared rfl (by intro v hv; cases hv)
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	505	  cases hr
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	515	  refine ⟨.text shape_declared rfl (by intro v hv; cases hv) (.V_Const trivial) (Or.inl ⟨rfl,rfl⟩)
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	519	  cases hr
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	538	      rfl hp (by intro ρ hr; cases hr) (by
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	28	  · intro a ha; cases ha
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	29	  · intro t ht; obtain ⟨u,hu,_⟩ := ht; cases hu
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	41	  · intro a ha; cases List.mem_singleton.mp ha; exact row_annotation
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	44	    cases i with
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	45	    | zero => cases ha; cases hk; exact ⟨by trivial,by trivial⟩
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	47	  · intro e he; cases he
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	48	  · intro e he; cases he
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	53	  · intro a ha; cases List.mem_singleton.mp ha
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	55	  · intro e he; cases he
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	64	      cases i with
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	65	      | zero => cases ht; cases hp; exact hB.sat_unconstrained _ (row_annotation (P := P) (C := []) (Γ := [])).wf
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	84	    · intro t ht; obtain ⟨u,hu,_⟩ := ht; cases hu
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	86	    refine .cons (sg := sg) (ClauseSig.of_opSig ?_ (by intro b s hh; cases hh) (by
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	88	        cases ho
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	89	        cases Option.some.inj (hop.symm.trans hd)
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	103	  have hq := ClosureTy.pure h ha (by intro r hr; cases hr) hn (by intro r hr; cases hr)
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	107	    (by intro f hf; cases hf),(by intro l c hc; cases hc),
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	130	      (k1 := []) (k2 := []) ⟨rfl,rfl,by intro cap cs hm; cases hm⟩ rfl rfl
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	146	    cases hi
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	174	      (.cons (.V_Const (by trivial)) .nil)) (left_sub _ _) ⟨rfl,by intro i hi; cases hi⟩
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	176	    · intro e he; cases List.mem_singleton.mp he
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	185	    (k1 := []) (k2 := []) ⟨rfl,rfl,by intro cap cs hm; cases hm⟩ rfl
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	225	    refine ⟨?_,(by intro a ha; cases ha),⟨rfl,(by intro i a k ha; cases ha)⟩,
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	226	      (by intro e he; cases he),(by intro e he; cases he),?_,
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	227	      (by intro a ha; cases ha),(by intro e he; cases he)⟩
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	232	    refine .V_Prim hsig ⟨rfl,(by intro i r k h; cases h),(by intro r h; cases h),Or.inl (by intro r h; cases h)⟩
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	235	    · intro t ht; cases ht
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	236	    · intro e he; cases he
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	252	      cases ho
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	314	  · cases h; exact Or.inl rfl
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	316	    · cases h; exact Or.inr rfl
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	317	    · cases h
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	322	  · intro key decl h; cases h
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	325	  defs := by intro f d h; cases h
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	326	  cons := by intro c cd h; cases h
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	331	    · cases h
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	332	      refine ⟨by simp [declaration,NamesWF],(by intro p hp; cases hp),rfl,?_,?_,?_,?_⟩
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	338	        cases ix with
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	340	        | rvar i => cases hx
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	347	    · cases h
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	348	  classes := by intro cl cd h; cases h
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	349	  impls := by intro i id h; cases h
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	350	  metadata := by intro d info h; cases h
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	356	    · cases h; rfl
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	357	    · cases h
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	358	  methRanges := by intro cl cd h; cases h
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	361	  variance := ⟨(by intro d info h; cases h),(by intro c cd h; cases h)⟩
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	363	  defs := by intro f d h; cases h
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	364	  impls := by intro i id h; cases h
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	369	    cases hr
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	372	    cases hr
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	389	  external_typed := by intro Ψ f d ts vs a e out obs hw hd; cases hd
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	390	  external_exists := by intro Ψ f d ts vs a e hw hd; cases hd
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	391	  external_no_targets := by intro Ψ f d ts vs a e out obs hw hd; cases hd
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	394	    rcases model_sig_cases hl with rfl | rfl <;> cases hk
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	395	  io_typed := by intro Ψ b s ts es rs ws a e out obs hl hk ha hr; cases hr
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	396	  io_kind := by intro Ψ b s ts es rs ws a e out obs hl ha hr; cases hr
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	399	    rcases model_sig_cases hl with rfl | rfl <;> rcases hk with hk | hk <;> cases hk
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	418	    rcases model_sig_cases hl with rfl | rfl <;> cases hk
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	421	    rcases model_sig_cases hl with rfl | rfl <;> rcases hk with hk | hk <;> cases hk
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	424	    rcases model_sig_cases hl with rfl | rfl <;> cases he
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	429	    · cases hl; cases hb
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	430	    · cases hl
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	46	    cases h
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	48	  · cases h
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	52	  cases c with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	59	    cases k with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	61	      cases a <;> simp only [Ty.HasKind] at hk ⊢
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	64	      cases a <;> simp only [Ty.HasKind] at hk ⊢
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	85	    cases t with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	90	    cases as with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	95	    cases e with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	108	  cases hd : P.dataInfo d with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	115	  | [], _, _, hl => by cases hl; exact .nil
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	117	    cases hl with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	120	      cases v
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	192	    cases t with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	205	    cases x with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	210	    cases xs with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	217	  cases p with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	253	    cases t with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	258	    cases as with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	263	    cases e with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	292	  cases a <;> simp only [Ty.CaptureDeclared] at hd ⊢
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	356	  | .base _, _, _, _, ho => by cases ho
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	358	    cases ho with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	429	  cases o with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	430	  | fail => cases hs
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	451	  cases a with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	455	      cases hp : P.effects l with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	458	        cases hb : B.effects l with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	462	          cases hp' : P'.effects l with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	466	      cases hp : P.effects l with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	469	        cases hp' : P'.effects l with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	555	  cases e; simp only [Eff.DataIn, Eff.fails, Ty.dataInTys_iff]
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	570	      rw [Nat.succ.inj hl]; clear hl h; induction ps with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	588	      cases (a.norm.refinementPredicates ++ p.conjuncts) with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	633	    cases as with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	684	        cases hi : θ.rows[i]? with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	780	  induction n with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	805	    cases he
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	1126	    cases hp : P.defs f with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	1133	    cases hp : P.cons c with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	1140	    cases hp : P.ops o with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	1147	    cases hp : P.classes cl with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	1154	    cases hp : P.impls i with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	1163	    cases hp : P.ops o with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	1170	    cases hp : P.classes cl with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	1182	  · cases hp : P.effects l with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	1189	  · cases hp : P.ops o with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	1196	  · cases hp : P.effects l with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	1210	      cases v <;> simp_all [Variance.accepts]
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	1214	    | .fn _ ps r e => exact ⟨varianceTysOK_of_both (as := ps) hv.1 q.flip, Ty.VarianceOK.of_both hv.2.1 q, by cases e; exact hv.2.2⟩
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	1221	    | .done r e => exact ⟨Ty.VarianceOK.of_both hv.1 q, by cases e; exact hv.2⟩
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	1264	      exact ⟨varianceTysOK_ofExtends h hv.1, Ty.VarianceOK.ofExtends h hv.2.1, by cases e; exact varianceTysOK_ofExtends h hv.2.2⟩
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	1268	      exact ⟨Ty.VarianceOK.ofExtends h hv.1, Ty.VarianceOK.ofExtends h hv.2.1, by cases e; exact varianceTysOK_ofExtends h hv.2.2⟩
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	1275	    | .done r e => exact ⟨Ty.VarianceOK.ofExtends h hv.1, by cases e; exact varianceTysOK_ofExtends h hv.2⟩
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	1305	  · cases hp : P.dataInfo d with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	1311	  · cases hp : P.cons c with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	1347	    (fun i a hi => by cases hi) (.V_Const trivial)
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	1359	  · cases hp : P.defs f with
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	1365	  · cases hp : P.impls i with
+formal/Benitoite/Release/Refinement/RangeClauseContracts.lean	15	  induction ns generalizing ps with
+formal/Benitoite/Release/Refinement/RangeClauseContracts.lean	18	    cases ps with
+formal/Benitoite/Release/Refinement/RangeClauseContracts.lean	29	  cases us with
+formal/Benitoite/Release/Refinement/RangeClauseContracts.lean	39	  induction ns generalizing ps nv with
+formal/Benitoite/Release/Refinement/RangeClauseContracts.lean	40	  | nil => cases ps <;> simp_all [NamesWF,signatureTel,Tel.WF,BinderTypes.LocalWF]
+formal/Benitoite/Release/Refinement/RangeClauseContracts.lean	42	    cases ps with
+formal/Benitoite/Release/Refinement/RangeClauseContracts.lean	66	  cases h with
+formal/Benitoite/Release/Refinement/RangeClauseContracts.lean	67	  | consRanges hd' hl hn hN hK hw hb hs =>
+formal/Benitoite/Release/Refinement/RangeClauseContracts.lean	69	    cases he
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	14	    cases h with
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	29	    cases h with
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	35	    cases h with
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	62	  cases a with
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	73	  cases a with
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	79	    cases hsort : a.sort? with
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	85	      cases ht : v.toTerm? with
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	101	  have oe : Ordinary errorType := by intro b t e h; cases h
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	105	    · cases ht; cases hk; exact ⟨ku,fun _ => ou⟩
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	106	    · cases ht; cases hk; exact ⟨ke,fun _ => oe⟩
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	113	  · intro t ht; cases List.mem_singleton.mp ht; change 0 < 2; omega
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	124	    cases i with
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	127	      cases hi
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	133	      cases x with
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	134	      | none => cases he
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	136	        cases he
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	172	      .V_LocLazy .. | .V_Bytes .. | .V_Con .. | .V_Super .. | .V_List .. => cases he
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	185	  cases args with
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	189	    cases args
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	206	    cases he
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	209	  | .C_DependentApp _ args => cases he; exact args.resultAnnotation
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	216	      .C_ResumeLNorm .. | .C_Meth .. | .C_MethR .. | .C_External .. | .C_IssuePathBases .. | .C_CheckAt .. => cases he
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	241	  cases Option.some.inj core
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	260	  cases h with
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	309	    | .C_Return hv => cases code.ret_inv; exact .C_Return hv
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	310	    | .C_Escape hv ha => cases code.escape_inv; exact .C_Escape hv ha
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	312	      cases code.atomic_inv (by simp); exact .C_BuilderOp ha hk hr hv
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	313	    | .C_Resume hi hv hd => cases code.atomic_inv (by simp); exact .C_Resume hi hv hd
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	314	    | .C_ResumeL hi hv hd => cases code.atomic_inv (by simp); exact .C_ResumeL hi hv hd
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	315	    | .C_ResumeNorm hi hv hd => cases code.atomic_inv (by simp); exact .C_ResumeNorm hi hv hd
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	316	    | .C_ResumeLNorm hi hr hv hd => cases code.atomic_inv (by simp); exact .C_ResumeLNorm hi hr hv hd
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	318	      cases code.atomic_inv (by simp); exact .C_Meth hv hc hm hn hsat hi he hargs hvargs ha hkr
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	320	      cases code.atomic_inv (by simp); exact .C_MethR hv hc hm hn hsat hi he hargs hvargs ha hfitR
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	322	      cases code.atomic_inv (by simp); exact .C_External hf hw had args
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	324	      cases code.atomic_inv (by simp); exact .C_IssuePathBases b sg hs hk ho hp hr he
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	325	    | .C_CheckAt h => cases code.atomic_inv (by simp); exact .C_CheckAt h
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	333	    | .nil ha => cases code; exact .nil ha
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	335	      cases code with
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	338	      cases code with
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	347	    | .nil => cases code; exact .nil
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	349	      cases code with
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	353	      cases code with
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	364	      cases code with
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	366	        cases hcc
+formal/Benitoite/Release/Refinement/SafeCheckTyping.lean	27	  cases a <;> simp only [Ty.CaptureDeclared] at hd ⊢
+formal/Benitoite/Release/Refinement/SafeCheckTyping.lean	34	  · cases o <;> simpa only [opSigAt,hs.ops] using hsg
+formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean	27	    cases hs
+formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean	29	  · intro b h; cases h
+formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean	30	  · intro b s h; cases h
+formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean	31	  · intro b s h; cases h
+formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean	36	  · intro o h; cases h
+formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean	38	  · intro b s h; cases h
+formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean	63	      have hn : f ≠ "User.main" := by intro he; subst f; rw [user_fresh] at hd; cases hd
+formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean	117	  case impls => intro i id hn hd; exact (by cases hd)
+formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean	118	  case cons => intro c cd hn hd; change (program externals).cons c = some cd at hd; rw [hn] at hd; cases hd
+formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean	119	  case ops => intro o od hn hd; exact (by cases hd)
+formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean	120	  case classes => intro c cd hn hd; exact (by cases hd)
+formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean	121	  case opRanges => intro o od hn hd; exact (by cases hd)
+formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean	122	  case methRanges => intro c cd hn hd; exact (by cases hd)
+formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean	129	  case dataVariance => intro d info hn hd; change (program externals).dataInfo d = some info at hd; rw [hn] at hd; cases hd
+formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean	130	  case conVariance => intro c cd hn hd; change (program externals).cons c = some cd at hd; rw [hn] at hd; cases hd
+formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean	131	  case effectOps => intro l os o hn hd; exact (by cases hd)
+formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean	132	  case opEffects => intro o od hn hd; exact (by cases hd)
+formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean	133	  case builtinEffects => intro l os hn hd; exact (by cases hd)
+formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean	165	    · intro a ha; cases ha
+formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean	166	    · intro i a k hi; cases hi
+formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean	167	    · intro e he; cases he
+formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean	168	    · intro e he; cases he
+formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean	173	    · intro i a p hi; cases hi
+formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean	174	    · intro a ha; cases ha
+formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean	175	    · intro e he; cases he
+formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean	217	  cases hn
+formal/Benitoite/Release/Refinement/StandardModelComposedRows.lean	22	  cases row <;> rfl
+formal/Benitoite/Release/Refinement/StandardModelComposedRows.lean	27	  cases row <;> first | rfl | (exfalso; exact h rfl)
+formal/Benitoite/Release/Refinement/StandardModelComposedRows.lean	164	  · cases row <;> first
+formal/Benitoite/Release/Refinement/StandardModelComposedRows.lean	324	      cases hA : A.sig b with
+formal/Benitoite/Release/Refinement/StandardModelComposedRows.lean	332	    cases hbe : T.base.effects l with
+formal/Benitoite/Release/Refinement/StandardModelComposedRows.lean	337	      · cases he
+formal/Benitoite/Release/Refinement/StandardModelComposedRows.lean	338	      · cases Option.some.inj he
+formal/Benitoite/Release/Refinement/StandardModelComposedRows.lean	342	      cases Option.some.inj he
+formal/Benitoite/Release/Refinement/StandardModelComposedRows.lean	377	  · cases hp : (program externals).defs f with
+formal/Benitoite/Release/Refinement/StandardModelComposedRows.lean	388	  (program_wellFormed externals hw).compose hI.extends_ (fun _ _ h => by cases h) hadd
+formal/Benitoite/Release/Refinement/StandardModelComposedRows.lean	423	  cases hb : collisionBody n with
+formal/Benitoite/Release/Refinement/StandardModelWellFormed.lean	104	  cases api <;> (try simp only [StandardAliasBodies.API.definition, StandardAliasBodies.API.body, StandardAliasBodies.API.names, StandardAliasBodies.API.inputs, StandardAliasBodies.API.result]) <;> scoped_simp
+formal/Benitoite/Release/Refinement/StandardModelWellFormed.lean	108	  cases o <;> (try simp only [StandardOrdinaryListBodies.Op.definition, StandardOrdinaryListBodies.Op.body, StandardOrdinaryListBodies.Op.arms, StandardOrdinaryListBodies.Op.next, StandardOrdinaryListBodies.Op.afterCall, StandardOrdinaryListBodies.Op.noneBody, StandardOrdinaryListBodies.Op.context, StandardOrdinaryListBodies.Op.count, StandardOrdinaryListBodies.Op.names, StandardOrdinaryListBodies.Op.inputs, StandardOrdinaryListBodies.Op.result, StandardOrdinaryListBodies.Op.callback, StandardOrdinaryListBodies.Op.args, StandardOrdinaryListBodies.Op.label, StandardOrdinaryListBodies.Op.helperName, StandardOrdinaryListBodies.Op.name]) <;> scoped_simp
+formal/Benitoite/Release/Refinement/StandardModelWellFormed.lean	112	  cases o <;> (try simp only [StandardOrdinaryListBodies.Op.publicDefinition, StandardOrdinaryListBodies.Op.publicBody, StandardOrdinaryListBodies.Op.context, StandardOrdinaryListBodies.Op.count, StandardOrdinaryListBodies.Op.publicNames, StandardOrdinaryListBodies.Op.publicInputs, StandardOrdinaryListBodies.Op.result, StandardOrdinaryListBodies.Op.callback, StandardOrdinaryListBodies.Op.args, StandardOrdinaryListBodies.Op.label, StandardOrdinaryListBodies.Op.helperName, StandardOrdinaryListBodies.Op.name]) <;> scoped_simp
+formal/Benitoite/Release/Refinement/StandardModelWellFormed.lean	116	  cases g <;> (try simp only [StandardOrdinaryCoreBodies.Getter.definition, StandardOrdinaryCoreBodies.Getter.body, StandardOrdinaryCoreBodies.Getter.alts, StandardOrdinaryCoreBodies.Getter.pattern, StandardOrdinaryCoreBodies.Getter.record, StandardOrdinaryCoreBodies.Getter.result, StandardOrdinaryCoreBodies.Getter.position, StandardOrdinaryCoreBodies.Record.params, StandardOrdinaryCoreBodies.Record.arity, StandardOrdinaryCoreBodies.Record.type, StandardOrdinaryCoreBodies.Record.fields, StandardOrdinaryCoreBodies.Record.owner, StandardSafe.names]) <;> scoped_simp
+formal/Benitoite/Release/Refinement/StandardModelWellFormed.lean	120	  cases g <;> (try simp only [StandardOrdinaryCoreBodies.Getter.publicDefinition, StandardOrdinaryCoreBodies.Getter.definition, StandardOrdinaryCoreBodies.Getter.publicBody, StandardOrdinaryCoreBodies.Getter.record, StandardOrdinaryCoreBodies.Getter.result, StandardOrdinaryCoreBodies.Getter.position, StandardOrdinaryCoreBodies.Getter.name, StandardOrdinaryCoreBodies.Getter.field, StandardOrdinaryCoreBodies.Record.params, StandardOrdinaryCoreBodies.Record.arity, StandardOrdinaryCoreBodies.Record.type, StandardOrdinaryCoreBodies.Record.fields, StandardOrdinaryCoreBodies.Record.owner, StandardSafe.names]) <;> scoped_simp
+formal/Benitoite/Release/Refinement/StandardModelWellFormed.lean	124	  cases second <;> (try simp only [StandardOrdinaryCoreProgram.pairDefinition, StandardOrdinaryCoreProgram.pair]) <;> scoped_simp
+formal/Benitoite/Release/Refinement/StandardModelWellFormed.lean	128	  cases a <;> (try simp only [StandardOrdinaryCoreProgram.API.definition, StandardOrdinaryCoreProgram.API.body,
+formal/Benitoite/Release/Refinement/StandardModelWellFormed.lean	152	  cases g <;> simp only [StandardContracts.Row.definition, StandardSafe.PreciseGetter.row, Option.some.injEq] at h <;>
+formal/Benitoite/Release/Refinement/StandardModelWellFormed.lean	160	  cases filter <;> simp only [StandardContracts.Row.definition, StandardBodies.listHigherRow, Option.some.injEq] at h <;>
+formal/Benitoite/Release/Refinement/StandardModelWellFormed.lean	165	  cases filter <;> (try simp only [StandardBodies.listFromDefinition, StandardBodies.listFromBody]) <;> scoped_simp
+formal/Benitoite/Release/Refinement/StandardModelWellFormed.lean	169	  cases filter <;> (try simp only [StandardHeadTail.fromDefinition, StandardHeadTail.fromBody,
+formal/Benitoite/Release/Refinement/StandardModelWellFormed.lean	174	  cases filter <;> (try simp only [StandardHeadTail.publicDefinition, StandardHeadTail.publicBody,
+formal/Benitoite/Release/Refinement/StandardModelWellFormed.lean	185	  cases map <;> cases filter <;> simp only [StandardContracts.Row.definition, StandardBodies.collectionHigherRow,
+formal/Benitoite/Release/Refinement/StandardModelWellFormed.lean	191	  cases api <;> simp only [StandardCollectionRefinedBodies.API.row, StandardCollectionRefinedBodies.API.map,
+formal/Benitoite/Release/Refinement/StandardModelWellFormed.lean	197	  cases body
+formal/Benitoite/Release/Refinement/StandardModelWellFormed.lean	367	    cases s1; cases s2
+formal/Benitoite/Release/Refinement/StandardModelWellFormed.lean	387	  ops := fun _ _ h => by cases h
+formal/Benitoite/Release/Refinement/StandardModelWellFormed.lean	388	  classes := fun _ _ h => by cases h
+formal/Benitoite/Release/Refinement/StandardModelWellFormed.lean	389	  impls := fun _ _ h => by cases h
+formal/Benitoite/Release/Refinement/StandardModelWellFormed.lean	390	  metadata := fun d info h => by rw [dataInfo_none] at h; cases h
+formal/Benitoite/Release/Refinement/StandardModelWellFormed.lean	392	  opRanges := fun _ _ h => by cases h
+formal/Benitoite/Release/Refinement/StandardModelWellFormed.lean	393	  methRanges := fun _ _ h => by cases h
+formal/Benitoite/Release/Refinement/StandardModelWellFormed.lean	400	  ⟨program_wellFormed [] ⟨List.nodup_nil, by intro key decl member; cases member⟩,
+formal/Benitoite/Release/Refinement/StandardModelWellFormed.lean	401	    program_typed [] ⟨List.nodup_nil, by intro key decl member; cases member⟩,
+formal/Benitoite/Release/Refinement/Surface/CheckHandler.lean	60	    cases o with
+formal/Benitoite/Release/Refinement/Surface/CheckHandler.lean	61	    | fail => cases h
+formal/Benitoite/Release/Refinement/Surface/CheckHandler.lean	62	    | user _ => cases h
+formal/Benitoite/Release/Refinement/Surface/CheckHandler.lean	64	      cases hs : B.sig b with
+formal/Benitoite/Release/Refinement/Surface/CheckHandler.lean	67	        cases hl : sg.opEff with
+formal/Benitoite/Release/Refinement/Surface/CheckHandler.lean	105	    · cases o with
+formal/Benitoite/Release/Refinement/Surface/CheckHandler.lean	109	        cases hb : B.sig b with
+formal/Benitoite/Release/Refinement/Surface/CheckHandler.lean	115	          · cases h
+formal/Benitoite/Release/Refinement/Surface/CheckHandler.lean	121	      · cases h
+formal/Benitoite/Release/Refinement/Surface/CheckHandler.lean	122	  · cases h
+formal/Benitoite/Release/Refinement/Surface/CheckHandler.lean	143	  induction as generalizing n with
+formal/Benitoite/Release/Refinement/Surface/CheckHandler.lean	161	  cases a <;> first | exact h | skip
+formal/Benitoite/Release/Refinement/Surface/CheckHandler.lean	162	  case «opaque» o ix => cases ix <;> trivial
+formal/Benitoite/Release/Refinement/Surface/CheckHandler.lean	163	  case «scoped» o k ix => cases ix <;> trivial
+formal/Benitoite/Release/Refinement/Surface/CheckHandler.lean	170	  cases o with
+formal/Benitoite/Release/Refinement/Surface/CheckHandler.lean	171	  | fail => cases h
+formal/Benitoite/Release/Refinement/Surface/CheckHandler.lean	173	    cases hd : P.ops o with
+formal/Benitoite/Release/Refinement/Surface/CheckHandler.lean	180	    cases hs : B.sig b with
+formal/Benitoite/Release/Refinement/Surface/CheckHandler.lean	183	      cases hl : s.opEff with
+formal/Benitoite/Release/Refinement/Surface/Examples.lean	57	    · cases hd
+formal/Benitoite/Release/Refinement/Surface/Examples.lean	65	    · cases hd
+formal/Benitoite/Release/Refinement/Surface/Examples.lean	78	    · cases hd; rfl
+formal/Benitoite/Release/Refinement/Surface/Examples.lean	79	    · cases hd)).mp mainProgram_wellFormed).2.1
+formal/Benitoite/Release/Refinement/Surface/Examples.lean	88	    · cases hd
+formal/Benitoite/Release/Refinement/Surface/Examples.lean	93	    · cases hd
+formal/Benitoite/Release/Refinement/Surface/Examples.lean	200	  have hff : ∀ n (o : Option Term), fieldFacts n o [] = [] := by intro n o; cases o <;> rfl
+formal/Benitoite/Release/Refinement/Surface/Examples.lean	219	    (AltsTy.single (.P_Const rfl)) (by intro l hl; cases hl)
+formal/Benitoite/Release/Refinement/Surface/Examples.lean	220	    (by intro q hq; rw [hff] at hq; cases hq) ?_ ?_ ?_
+formal/Benitoite/Release/Refinement/Surface/Examples.lean	234	      (AltsTy.single .P_Wild) (by intro l hl; cases hl) (by intro q hq; rw [hff] at hq; cases hq)
+formal/Benitoite/Release/Refinement/Surface/Examples.lean	271	  have hff : ∀ n (o : Option Term), fieldFacts n o [] = [] := by intro n o; cases o <;> rfl
+formal/Benitoite/Release/Refinement/Surface/Examples.lean	275	    intro Γ; cases scrutObs Γ <;> simp [Alternative.toCore, Pattern.toCore, matchedTests, excludedTests,
+formal/Benitoite/Release/Refinement/Surface/Examples.lean	278	    intro Γ; cases scrutObs Γ <;> simp [Alternative.toCore, Pattern.toCore, matchedTests, patternTest?, pathFacts]
+formal/Benitoite/Release/Refinement/Surface/Examples.lean	288	    (AltsTy.single .P_Wild) (by intro l hl; cases hl) (by intro q hq; rw [hff] at hq; cases hq)
+formal/Benitoite/Release/Refinement/Surface/Examples.lean	289	    (by intro q hq; simp only [Alternative.toCoreList, List.map_cons, List.map_nil, hwild] at hq; cases hq)
+formal/Benitoite/Release/Refinement/Surface/Examples.lean	316	      (AltsTy.single .P_Wild) (by intro l hl; cases hl) (by intro q hq; rw [hff] at hq; cases hq)
+formal/Benitoite/Release/Refinement/Surface/Examples.lean	317	      (by intro q hq; simp only [Alternative.toCoreList, List.map_cons, List.map_nil, hwild] at hq; cases hq) ?_ .nil
+formal/Benitoite/Release/Refinement/Surface/OpenStandardClauses.lean	15	  cases row
+formal/Benitoite/Release/Refinement/Surface/OpenStandardClauses.lean	46	  cases he
+formal/Benitoite/Release/Refinement/Surface/OpenStandardClauses.lean	63	  cases hb : (StandardModel.builtins (StandardModel.program externals)).sig b with
+formal/Benitoite/Release/Refinement/Surface/OpenStandardClauses.lean	64	  | none => simp only [opSigAt, hb] at hs; cases hs
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	99	    cases hi
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	102	    · refine ⟨(by intro info hi; cases hi), ?_⟩
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	111	    · refine ⟨(by intro info hi; cases hi), ?_⟩
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	156	  cases g <;> simp [Getter.signature, Getter.declaration, Getter.position,
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	179	        cases found
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	186	  cases g <;> simp [Getter.signature, Getter.declaration, Getter.position,
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	195	  CheckFormation.annotation_sound (path := []) formation_sound (fun _ _ h => by cases h) (getter_support g)
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	196	    (by cases g <;> rfl)
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	201	  CheckFormation.kindTy_sound (q := formation) formation_sound.ctors (by cases g <;> rfl)
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	206	  all_goals cases g <;> simp [Getter.signature, Getter.declaration, Getter.position,
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	216	  cases g with
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	234	    (by cases g <;> rfl)
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	240	  · cases g <;> rfl
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	241	  · cases g <;> trivial
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	243	    cases g
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	269	    defs := fun _ _ h => by cases h
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	275	    ops := fun _ _ h => by cases h
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	276	    opRanges := fun _ _ h => by cases h
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	277	    classes := fun _ _ h => by cases h
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	278	    methRanges := fun _ _ h => by cases h
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	279	    impls := fun _ _ h => by cases h
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	280	    metadata := fun _ _ h => by cases h
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	283	  defs := fun _ _ h => by cases h
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	284	  impls := fun _ _ h => by cases h
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	285	  testers := fun _ _ h => by cases h
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	290	    · cases ha
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	291	      cases hc
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	294	      · cases ha
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	295	        cases hc
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	298	        · cases ha
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	299	          cases hc
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	301	        · cases ha
+formal/Benitoite/Release/Refinement/Surface/Property1Match.lean	24	  h D.core ⟨fun _ _ hc => hc, fun _ _ hc hn => (by rw [hn] at hc; cases hc), rfl⟩
+formal/Benitoite/Release/Refinement/Surface/Property1Match.lean	53	    cases R with
+formal/Benitoite/Release/Refinement/Surface/Property1Match.lean	67	  · cases o with
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean	14	  cases h
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean	22	  cases h with
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean	31	  cases h with
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean	56	      (by intro b s h; cases h) (by
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean	58	        cases ho
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean	60	        cases Option.some.inj hd
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean	81	      (by intro b s h; cases h) (by
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean	83	        cases ho
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean	85	        cases Option.some.inj hd
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean	87	  · exact ⟨(by intro a h; cases h), trivial⟩
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean	116	  cases h
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean	132	          nestedSignature, operation, TypeCtx.values]) (by intro b s h; cases h) (by
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean	134	        cases ho
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean	136	        cases Option.some.inj hd
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean	151	        nestedSignature, operation, TypeCtx.values]) (by intro b s h; cases h) (by
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean	153	        cases ho
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean	155	        cases Option.some.inj hd
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	139	  cases hdef : p.defs f with
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	145	    cases ha : p.accessors f with
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	149	      cases hc : p.cons c with
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	156	      cases ht : p.testers f with
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	160	        cases hc : p.cons c with
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	171	  cases hdef : p.defs f with
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	178	    cases ha : p.accessors f with
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	182	      cases hc : p.cons c with
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	190	      cases ht : p.testers f with
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	194	        cases hc : p.cons c with
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	207	    cases hd : p.defs f with
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	214	      cases ha : p.accessors f with
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	217	        cases ht : p.testers f with
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	221	          cases hc : p.cons c with
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	230	        cases hc : p.cons c with
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	246	  induction h with
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	309	      cases hs : (accessorBase cd k).sort? with
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	315	    · cases ht
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	331	          cases hs : (accessorBase cd k).sort? with
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	334	            cases s <;> simp_all [accessorSort, FieldRelation.Valid, accessorObserved, Measure.input]
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	354	      (by intro b t e; simp [Ty.core, Ty.shiftV, dt])) (fun _ h => by cases h) ?_
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	357	      (by intro q hq; cases hq) ?_ (.nil hret)
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	375	  cases hd : p.defs f with
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	379	    cases ha : p.accessors f with
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	382	      cases ht : p.testers f with
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	386	        cases hc : p.cons c with
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	394	      cases hc : p.cons c with
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	454	      cases hcd'
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	457	      cases hsb'
+formal/Benitoite/Release/Refinement/Surface/Transport.lean	53	  cases c with
+formal/Benitoite/Release/Refinement/Surface/Transport.lean	112	  induction h with
+formal/Benitoite/Release/Refinement/Surface/Transport.lean	217	        cases a <;> simp only [Ty.HasKind] at h ⊢ <;> try exact h
+formal/Benitoite/Release/Refinement/Surface/Transport.lean	388	  induction h with
+formal/Benitoite/Release/Refinement/Surface/Transport.lean	405	  induction h with
+formal/Benitoite/Release/Refinement/Surface/Transport.lean	415	  induction h with
+formal/Benitoite/Release/Refinement/Surface/Transport.lean	422	  induction h with
+formal/Benitoite/Release/Refinement/Surface/Transport.lean	436	  cases key <;> cases decl <;> simp only at hk ⊢
+formal/Benitoite/Release/Refinement/SurfaceLibrary.lean	72	      cases hx : (desugarProgram q.opPrim p).defs f with
+formal/Benitoite/Release/Refinement/SurfaceLibrary.lean	115	      rw [hcd0] at hcd'; cases hcd'
+formal/Benitoite/Release/Refinement/SurfaceLibrary.lean	117	      rw [hsb] at hsb'; cases hsb'
+formal/Benitoite/Release/Refinement/SurfaceLibrary.lean	182	  have hq := ClosureTy.pure ht hann (by intro r h; cases h) hnorm (by intro r h; cases h)
+formal/Benitoite/Release/Refinement/SurfaceMain.lean	57	    · intro i a param hi; cases hi
+formal/Benitoite/Release/Refinement/SurfaceMain.lean	58	    · intro a h; cases h
+formal/Benitoite/Release/Refinement/SurfaceMain.lean	59	    · intro e h; cases h
+formal/Benitoite/Release/Refinement/SurfaceMain.lean	74	    ⟨ha.wf, (by intro a h; cases h), ⟨rfl, by intro i a k h; cases h⟩,
+formal/Benitoite/Release/Refinement/SurfaceMain.lean	75	      (by intro e h; cases h), (by intro e h; cases h), (by rw [hinst]; exact ha),
+formal/Benitoite/Release/Refinement/SurfaceMain.lean	106	  have hq := ClosureTy.pure ht hann (by intro r h; cases h) hn (by intro r h; cases h)
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	52	  | consRanges {Ψ eb o od nr n k body cs t ε} : P.ops o = some od →
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	72	  induction h with
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	75	    cases hc with
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	79	    | consRanges hd hl hn hN hK hw hb hr =>
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	86	  · cases hb
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	88	    cases hs
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	119	      cases i <;> simp at hr hk
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	120	      cases hr; cases hk
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	141	    · exact ⟨rfl,by intro i a k h; cases i <;> cases h⟩
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	184	  rcases ho with rfl | rfl | rfl <;> cases hb <;> cases hs <;>
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	251	      by intro h; cases h⟩⟩)
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	282	  cases r with
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	283	  | base b => cases b <;> exact ⟨[], rfl⟩
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	295	  cases hsig
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	343	      cases i <;> simp at hr hk
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	344	      cases hr; cases hk
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	365	    · exact ⟨rfl,by intro i a k h; cases i <;> cases h⟩
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	434	    ⟨(result_annotation p []).declared, ?_⟩⟩ (by intro r h; cases h) rfl (by intro r h; cases h)
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	449	  cases r with
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	450	  | base b => cases b <;> exact ⟨[], rfl⟩
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	464	  cases hsig
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	498	        by intro h; cases h⟩⟩)
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	504	  cases hsig
+formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean	18	    cases he
+formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean	26	  cases h : Ψ l with
+formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean	28	  | some x => cases x <;> rfl
+formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean	43	  cases hC; cases hΓ
+formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean	44	  cases Option.some.inj (hl.symm.trans hd)
+formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean	53	  cases hC; cases hΓ
+formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean	54	  cases Option.some.inj (hl.symm.trans hd)
+formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean	73	  have hempty : rangeCtx rs [] = [] := by cases rs <;> simp [rangeCtx,Ctx.mapRanges,Ctx.rawMapRanges]
+formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean	98	  cases rs with
+formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean	117	  cases rs with
+formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean	190	    cases hC; cases hΓ; cases hv
+formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean	202	    .V_List .. | .V_OpR .. => cases hv
+formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean	265	  induction cs with
+formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean	266	  | nil => cases hc
+formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean	268	    cases hcs with
+formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean	282	    | consRanges hd hl hn hN hK hw hb hrest =>
+formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean	285	      · cases Option.some.inj hc
+formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean	287	        cases he
+formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean	299	  induction cs with
+formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean	300	  | nil => cases hc
+formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean	302	    cases hcs with
+formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean	316	    | consRanges hd hl _ _ _ _ _ _ =>
+formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean	346	  cases hcs with
+formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean	348	    cases hh
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	107	    · cases b with
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	108	      | name n r => cases he
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	110	        cases he
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	129	    cases hv
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	145	    cases hv
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	170	    cases he
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	171	    cases ht
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	178	    cases he
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	210	    cases hv
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	218	      cases rs with
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	256	    cases he
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	257	    cases ht
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	264	    cases he
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	291	    cases v
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	292	    case const con => cases con <;> rfl
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	296	    cases vs with
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	329	  induction vs generalizing t with
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	330	  | nil => cases t <;> simp only [Tel.substAt, Tel.bind_done, Tel.bind_param,
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	334	  | cons v vs ih => cases t with
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	348	  induction vs <;> simp only [Val.substTyAtList, List.map_cons, List.map_nil, *]
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	377	    cases rs with
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	410	    cases rs with
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	450	    cases x <;> simp [substAtoms]
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	504	  | .V_Raise ha ho _ hk => cases hv; exact ⟨ha, ho, hk⟩
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	510	    .V_Dict .. | .V_LocRef .. | .V_LocLazy .. | .V_Bytes .. | .V_Con .. | .V_Super .. => cases hv
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	548	    cases x <;> simp [substAtoms]
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	594	    (by intro b hb; cases List.mem_singleton.mp hb; exact hTranges), (by simp)⟩, ?_⟩
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	597	    · cases Option.some.inj hb
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	598	      cases Option.some.inj hl
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	603	    · cases Option.some.inj hb
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	604	      cases Option.some.inj hq
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	761	    cases hv
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	776	    .V_Raise .. | .V_LocRef .. | .V_LocLazy .. | .V_Bytes .. | .V_Con .. | .V_Super .. => cases hv
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	842	    cases hC; cases hΓ
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	846	    cases hm
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	854	    cases hC; cases hΓ
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	858	    cases hm
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	869	    cases hm
+formal/Benitoite/Release/Refinement/TypeSubstLocalSignature.lean	13	  cases x <;> simp [substAtoms, h]
+formal/Benitoite/Release/Refinement/TypeSubstLocalSignature.lean	23	    cases a <;> simp only [Ty.RowsIn] at hr <;> simp only [Ty.rawBind]
+formal/Benitoite/Release/Refinement/TypeSubstLocalSignature.lean	38	    cases as with
+formal/Benitoite/Release/Refinement/TypeSubstLocalSignature.lean	45	    cases e with
+formal/Benitoite/Release/Refinement/TypeSubstLocalSignature.lean	49	        cases he : ats (.rho i) <;> simp_all [Eff.RowsIn]
+formal/Benitoite/Release/Refinement/TypeSubstLocalSignature.lean	58	    cases t with
+formal/Benitoite/Release/Refinement/TypeSubstLocalSignature.lean	84	  cases ns <;> cases ps <;> simp only [NamesWF,List.length_cons,List.length_nil] at hn
+formal/Benitoite/Release/Refinement/TypeSubstLocalSignature.lean	96	  cases o with
+formal/Benitoite/Release/Refinement/TypeSubstLocalSignature.lean	97	  | fail => cases hl
+formal/Benitoite/Release/Refinement/TypeSubstLocalSignature.lean	105	    cases hsig : B.sig b with
+formal/Benitoite/Release/Refinement/TypeSubstLocalSignature.lean	118	        cases x <;> try exact hrow
+formal/Benitoite/Release/Refinement/TypeSubstLocalSignature.lean	119	        all_goals rename_i ix; cases ix <;> trivial
+formal/Benitoite/Release/Refinement/TypeSubstLocalSignature.lean	130	    cases rs with
+formal/Benitoite/Release/Refinement/TypeSubstLocalSignature.lean	139	    cases rs with
+formal/Benitoite/Release/Refinement/TypeSubstLocalSignature.lean	149	  induction ps generalizing n with
+formal/Benitoite/Release/Refinement/TypeSubstLocalSignature.lean	164	  cases a <;> simp only [Ty.norm] at he <;> try cases he
+formal/Benitoite/Release/Refinement/TypeSubstLocalSignature.lean	174	    split at he <;> cases he
+formal/Benitoite/Release/Refinement/TypeSubstLocalSignature.lean	183	  cases a <;> simp only [Ty.shiftV] at h <;> try cases h
+formal/Benitoite/Release/Refinement/TypeSubstLocalSignature.lean	193	  cases i with
+formal/Benitoite/Release/Refinement/TypeSubstLocalSignature.lean	202	    cases u with
+formal/Benitoite/Release/Refinement/TypeSubstLocalSignature.lean	203	    | none => cases he
+formal/Benitoite/Release/Refinement/TypeSubstLocalSignature.lean	213	  induction ps generalizing Γ Δ n with
+formal/Benitoite/Release/Refinement/TypeSubstLocalSignature.lean	223	  induction ps generalizing Γ Δ n with
+formal/Benitoite/Release/Refinement/TypeSubstLocalSignature.lean	276	      cases e with
+formal/Benitoite/Release/Refinement/TypeSubstLocalSignature.lean	280	          cases ha : ats (.rho i) <;> try rfl
+formal/Benitoite/Release/Typing.lean	204	  cases o <;> rfl
+formal/Benitoite/Release/Typing.lean	215	  cases h
+formal/Benitoite/Release/Typing.lean	359	  cases h : Ψ l with
+formal/Benitoite/Release/Typing.lean	361	  | some x => cases x <;> simp [StoreTy.hideBuilders, h]
+formal/Benitoite/Release/Typing.lean	365	  cases h : Ψ l with
+formal/Benitoite/Release/Typing.lean	367	  | some x => cases x <;> simp [StoreTy.hideBuilders, h]
+formal/Benitoite/Release/Typing.lean	371	  cases h : Ψ l with
+formal/Benitoite/Release/Typing.lean	373	  | some x => cases x <;> simp [StoreTy.hideBuilders, h]
+formal/Benitoite/Release/Typing.lean	377	  cases h : Ψ l with
+formal/Benitoite/Release/Typing.lean	379	  | some x => cases x <;> simp [StoreTy.hideBuilders, h]
+formal/Benitoite/Release/Typing.lean	478	  cases alts with
+formal/Benitoite/Release/Typing.lean	500	  cases Δ with
+formal/Benitoite/Release/Typing.lean	538	    | V_Op {Γ o od ts} :
+formal/Benitoite/Release/Typing.lean	649	    | C_Handle {Δ Γ R m h t εm ε} :

@@ -1,0 +1,5 @@
+// spec: 01-03 修飾しない名前の解決
+function main() -> Unit
+  bind _ <- Some(1)
+  return ()
+end function

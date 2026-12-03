@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""同梱の Agent Skill の評価の道具（設計書 06-06「Skill の評価」）。
+"""同梱の Agent Skill の評価の道具（設計書 06-06「Skill evaluation」）。
 
 課題ごとに作業ディレクトリを作り、Skill を置き、ハーネス（コーディングエージェント）を起動し、書かれた
 スクリプトを実行して期待する出力と比べ、検査と修正の回数（包みのコマンドの記録の check・run・test の行の数）
@@ -38,7 +38,7 @@ ALL_ROWS = []  # type: List[Dict[str, object]]
 sys.path.insert(0, HERE)
 import http_server  # noqa: E402
 
-# 検査と修正の回数に数えるサブコマンド（06-06「Skill の評価」）
+# 検査と修正の回数に数えるサブコマンド（06-06「Skill evaluation」）
 COUNTED_COMMANDS = ('check', 'run', 'test')
 # 一回の処理系の起動の時間の上限（秒）。止まらないスクリプトで評価が止まらないようにする
 RUN_TIMEOUT = 60
@@ -234,7 +234,7 @@ def judge_run(task: Task, benitoite: str, directory: str, env: Dict[str, str]) -
 
 
 def judge_test(task: Task, benitoite: str, directory: str, env: Dict[str, str]) -> Verdict:
-    """テストを書く課題の判定。`benitoite test --diagnostics=json` の集計の行（06-04「結果の報告」）を読む。"""
+    """テストを書く課題の判定。`benitoite test --diagnostics=json` の集計の行（06-04「Reporting results」）を読む。"""
     code, out, err = run_command([benitoite, 'test', '--diagnostics=json', task.script], directory, env)
     final_codes = codes_in(err)
     return with_codes(judge_test_output(task, code, out, err), final_codes)
@@ -362,7 +362,7 @@ def skill_version(directory: str) -> str:
 
 
 def install_skill(benitoite: str, harness: Dict[str, object], workspace: str, skill_dir: Optional[str]) -> str:
-    """Skill を作業ディレクトリに置き、置いたディレクトリを返す。--skill-dir があればそれを写す（docs/todo の TODO-017）。"""
+    """Skill を作業ディレクトリに置き、置いたディレクトリを返す。--skill-dir があればそれを写す。"""
     target = os.path.join(workspace, str(harness['skill_parent']), 'benitoite')
     if skill_dir:
         shutil.copytree(skill_dir, target)

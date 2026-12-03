@@ -1,0 +1,10 @@
+function f(x: Integer) -> String
+ bind y <- x + 1
+ return match y with
+  case 0 -> "z"
+  case _ -> "n"
+ end match
+end function
+function main() -> Unit
+  ()
+end function

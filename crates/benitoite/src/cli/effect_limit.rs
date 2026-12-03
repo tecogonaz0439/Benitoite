@@ -1,4 +1,4 @@
-//! run と test の宣言上限と許す原子的エフェクトを照合する（設計書 06-01「実行前のエフェクト上限の照合」）。
+//! run と test の宣言上限と許す原子的エフェクトを照合する（設計書 06-01「Pre-execution effect bound checking」）。
 
 use std::collections::{BTreeSet, HashSet};
 
@@ -12,6 +12,17 @@ use super::text;
 /// 名前ごとに全対象を許す上限であり、範囲付きの引数は受理しない。
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct EffectLimit(BTreeSet<BuiltinEffectId>);
+
+impl EffectLimit {
+    /// 実行前の報告には ID ではなく、照合に使った集合の正規名を示す。
+    pub(super) fn names(&self) -> Result<BTreeSet<String>, crate::ir::InternalError> {
+        self.0
+            .iter()
+            .copied()
+            .map(super::inspection::effect_name)
+            .collect()
+    }
+}
 
 /// 正規名だけを受理し、空白や重複を補正しない。
 pub(super) fn parse(value: &str) -> Result<EffectLimit, String> {
@@ -57,7 +68,7 @@ pub(super) fn check(contract: &FunctionContract, allowed: &EffectLimit) -> Optio
         .note("allowed")
         .help("review");
     // IO.Allの展開先が複数不足しても、同じ追加元は一度だけ示す
-    // （設計書 06-01「実行前のエフェクト上限の照合」）。
+    // （設計書 06-01「Pre-execution effect bound checking」）。
     let mut seen = HashSet::new();
     for (effect, span) in &contract.file_origins {
         if missing.contains(effect) && seen.insert(*span) {

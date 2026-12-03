@@ -1,0 +1,15 @@
+record P[A]
+  x: A
+  n: Integer
+  m: Integer{v | n < v}
+end record
+function need(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function f(p: P[Integer]) -> Unit
+  bind q <- P(..p, n: 0, m: 1)
+  need(n: P.x(q))
+end function
+function main() -> Unit
+  ()
+end function

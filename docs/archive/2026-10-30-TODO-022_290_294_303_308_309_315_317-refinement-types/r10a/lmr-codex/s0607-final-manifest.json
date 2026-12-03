@@ -1,0 +1,220 @@
+{
+  "base": "7bd98ef9c",
+  "recorded": "2026-11-13T13:35:30.953979+09:00",
+  "formal_patch_bytes": 77508,
+  "formal_patch_sha256": "c72393bd188b918bb221499bf05c08d4e189d025e37dcfc12f9b764b4c27e873",
+  "formal_files": [
+    {
+      "path": "formal/Benitoite/Release/Refinement/CloseApplication.lean",
+      "bytes": 14374,
+      "sha256": "e6225457c1fe90f104916a31ef1c67ef755f05a551141efd651d8f8866caf719"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean",
+      "bytes": 30786,
+      "sha256": "241316941e770b31ba1a6d7e97215f84818319e1b601ad15a9482a0f4f10a729"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/ComputationInputs.lean",
+      "bytes": 37671,
+      "sha256": "8153909661a76e4462de6d4bc9e4d1c8b1f356cc22e92c20aa48726792d79b4f"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/LeafInputs.lean",
+      "bytes": 69126,
+      "sha256": "a828854c1a6e2b7795bd4cb4c202ede9960fc1da18de9a806e508e78decb0294"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/LegacyProgramTyping.lean",
+      "bytes": 20374,
+      "sha256": "dcb33bd9e2b78323930aa16dafce71916daf6dad7f95f391b95c2a0956a63b0b"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/MainProgress.lean",
+      "bytes": 50799,
+      "sha256": "7261633d89a63c5829446d947609f5b647ff09f3f4fa2aa8e8fcf6858d54635a"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/MethodClosure.lean",
+      "bytes": 6289,
+      "sha256": "0fa42effaf24e66cb33ef0e070ffd441b65ed93d8ee0a517469177e854b28642"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/ProgramTyping.lean",
+      "bytes": 6271,
+      "sha256": "30bf4b0e08596712b251e8710b1ae9810af9a71b33ea709ed0d4683b5ae3bf88"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/ProgramWellFormed.lean",
+      "bytes": 5987,
+      "sha256": "b4f9ac660d84164028ced6b642d157628670618b026370f5e810178ebbcead75"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RangeScopedRuntime.lean",
+      "bytes": 10965,
+      "sha256": "9fb924d885f805565d0c655f989de44b9c392711efbacc38b6eca2a02fa19946"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/SuperClosure.lean",
+      "bytes": 11683,
+      "sha256": "424ca5321c2e2d9bc4af7820a972a465a7373944eca192212e24a324db5083a7"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/Surface/Theorems.lean",
+      "bytes": 26968,
+      "sha256": "6d1f88f180cfd8963113ead6da03bcb83da64253bf1864692a957dac399f4bd7"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/Surface/Transport.lean",
+      "bytes": 24785,
+      "sha256": "3bb07ec9e4502cd5f9392545b4b3a9d057cd283a00cd7d73f744897e6f9bb03f"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/SurfaceLibrary.lean",
+      "bytes": 17181,
+      "sha256": "edc76351ac6a9cca78690939d73d56426186337a7feec8e12855935d9153014a"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean",
+      "bytes": 19177,
+      "sha256": "7252f0119df7669441e71870fb5f8cac1e1f12ef279f2b68daeef2e30fbb8b9a"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/TypeSubstCalls.lean",
+      "bytes": 47283,
+      "sha256": "d93f1ddb001dd00a2d12c41684810beddebf4b16099d72bd34cc784381712082"
+    }
+  ],
+  "protected_files": [
+    "Admissible.lean",
+    "BuiltinResponse.lean",
+    "ConstraintAssumptions.lean",
+    "External.lean",
+    "ExternalResponse.lean",
+    "LegacyInput.lean",
+    "LegacyStateInputs.lean",
+    "LegacyStateTyping.lean",
+    "MainEffects.lean",
+    "MainStatements.lean",
+    "MainTheorems.lean",
+    "ProgramExtension.lean",
+    "ProgramExtensionTransport.lean",
+    "RangeScope.lean",
+    "RangeStandardIORows.lean",
+    "RangeStandardPureRows.lean",
+    "RangeState.lean",
+    "StandardModelCollectionRows.lean",
+    "StandardModelComposedRows.lean",
+    "StandardModelCore.lean",
+    "StandardModelCoreRows.lean",
+    "StandardModelIORows.lean",
+    "StandardModelNumericRows.lean",
+    "StandardModelOperatorRows.lean",
+    "StandardModelPureRows.lean",
+    "StateTyping.lean",
+    "Step.lean",
+    "SubstitutionContracts.lean",
+    "Surface/CheckProgramSound.lean",
+    "TypeSubstContracts.lean",
+    "Typing.lean"
+  ],
+  "general_theorems_checked": [
+    {
+      "path": "formal/Benitoite/Release/Refinement/CloseApplication.lean",
+      "name": "HasTypeCQ.close_method_aux_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/CloseApplication.lean",
+      "name": "ClosureTy.method_view_typed_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean",
+      "name": "StateTyE.method_step_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/ClosureStateLeaves.lean",
+      "name": "StateTyE.super_step_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/ComputationInputs.lean",
+      "name": "HasTypeCQ.inv_meth_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/ComputationInputs.lean",
+      "name": "HasTypeCQ.meth_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/LeafInputs.lean",
+      "name": "StateTyE.method_step_inputs_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/LeafInputs.lean",
+      "name": "StateTyE.super_step_inputs_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/LeafInputs.lean",
+      "name": "ImplDecl.WellTyped.method_inputs_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/MainProgress.lean",
+      "name": "StateTyE.method_progress_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/MethodClosure.lean",
+      "name": "HasTypeCQ.method_apply_all_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/MethodClosure.lean",
+      "name": "MethSig.instTel_names"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/ProgramTyping.lean",
+      "name": "ImplDecl.WellTyped.method_body_instR"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/ProgramWellFormed.lean",
+      "name": "MethSig.Scoped.no_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/ProgramWellFormed.lean",
+      "name": "Program.WellFormed.meth_scoped_no_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RangeScopedRuntime.lean",
+      "name": "Program.WellFormed.impl_body_instR_rangesScoped"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/SuperClosure.lean",
+      "name": "HasTypeCQ.method_super_aux_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/Surface/Transport.lean",
+      "name": "SignatureScopedR.sameTypes"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean",
+      "name": "type_subst_method_body_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean",
+      "name": "ImplDecl.method_context_range_fixed"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean",
+      "name": "ImplDecl.method_tel_range"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean",
+      "name": "ImplDecl.dictTys_rangesScoped"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/TypeSubstCalls.lean",
+      "name": "HasTypeCQ.method_body_input_ranges"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/TypeSubstCalls.lean",
+      "name": "method_input_aux_ranges"
+    }
+  ],
+  "axiom_prints": 348
+}

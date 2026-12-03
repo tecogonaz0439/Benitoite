@@ -1,0 +1,14 @@
+import Benitoite.Reference
+data Cell[T]
+  Cell(Reference[T])
+end data
+function need(cell: Cell[Set[Integer]]) -> Unit
+  ()
+end function
+function use(xs: List[Integer]) -> Unit uses State
+  bind cell <- Cell.Cell(Reference.new(value: Set.fromList(xs: xs)))
+  need(cell: cell)
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,4 +1,4 @@
-//! セルの更新の呼び出しと、版が変わったときの呼び直し（設計書 02-08「可変のセル」）。
+//! セルの更新の呼び出しと、版が変わったときの呼び直し（設計書 02-08「Mutable cells」）。
 
 use super::*;
 use crate::vm::frame::{CellUpdate, OtherFrame, OtherKind};
@@ -141,7 +141,7 @@ pub(super) fn update(
         .ok_or_else(|| missing("update result overflow"))?;
     let depth = u32::try_from(state.segment()?.calls.len())
         .map_err(|_| missing("update depth overflow"))?;
-    // 回収時に call_write(pc - 1) が UPDATE の結果を指すよう、枠を積む前に保存する（設計書 02-08「枠を降ろす原因と処理」）。
+    // 回収時に call_write(pc - 1) が UPDATE の結果を指すよう、枠を積む前に保存する（設計書 02-08「Causes and handling of frame unwinding」）。
     state.frame_mut()?.pc = cursor
         .locals
         .pc
@@ -191,7 +191,7 @@ pub(super) fn retry(
     };
     let site = frame.at;
     let called = target(program, ctx, ctx.load(&frame.func))?;
-    // 更新の枠は残したままなので、呼び出しの枠一つだけを加える（設計書 02-08「可変のセル」）。
+    // 更新の枠は残したままなので、呼び出しの枠一つだけを加える（設計書 02-08「Mutable cells」）。
     fits(state, 1, called.proto.frame_slots())?;
     if !precall(state, ctx, at, interrupt)? {
         return Ok(if state.stopping.is_some() {

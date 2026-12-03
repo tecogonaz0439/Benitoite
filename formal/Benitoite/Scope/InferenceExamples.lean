@@ -3,18 +3,18 @@ import Benitoite.Scope.SignatureExamples
 import Benitoite.Interval.RangeState
 
 /-!
-# Scope の成功の局所解析のモデル（L00.05 のモデル）
+# Scope の成功の局所解析のモデル
 
-0.0.13 の L00.05 のモデルである。L00.08 で、評価関係・抽象値・局所状態の骨格を採用定義 `Scope.Inference` へ
-移し、本モデルはそれを具体の値 `CVal` と対応 `models` で具体化して直接使う。具体の値・解析器・検査と射影の規則・
+局所解析の比較のためのモデルである。評価関係・抽象値・局所状態の骨格は採用定義 `Scope.Inference` にあり、
+本モデルはそれを具体の値 `CVal` と対応 `models` で具体化して直接使う。具体の値・解析器・検査と射影の規則・
 文の小さな言語（`Step`・`StepEval`・`absStep`）・小例はモデルだけの定義であり、本番の値と表層の構文への接続は
-L40 で行う（`l00.08/placement.md`）。
+`Surface.ScopeConnection` が行う（設計書 01-12「Connection theorems for local Scope analysis」）。
 
 Range の事実と Scope の事実を同じ束縛番号の上の別の成分に置く形は、採用定義の `LocalState` を区間解析の
 `Interval.RangeLocalFact` で具体化して示す（そのためだけに本モデルは `Interval.RangeState` を import する。
 採用定義は import しない）。
 
-公開名（DET-03）は L00.08 の一括の問い（問 22）の表のとおりである。条件の射影（`Scope.pathPattern`）は初段の公開名に
+条件の射影（`Scope.pathPattern`）は初段の公開名に
 加えない例であり、名前はモデルの中だけのものである。
 -/
 
@@ -26,7 +26,7 @@ open Benitoite.Scope.Inference
 /-! ## 具体の値と文字列の境界 -/
 
 /-- 比較に要る具体の値。`checked pattern raw t` は検査に渡した同じパターンの文字列と対象の文字列、
-解析した対象を保持する範囲付きの値（判断 7 の「同じ要求を保持する」と同じ形）。 -/
+解析した対象を保持する範囲付きの値（`Http.checkRequestIn` の成功値が同じ要求を保持するのと同じ形）。 -/
 inductive CVal where
   | str (s : String)
   | checked (pattern raw : String) (t : Target)
@@ -70,7 +70,7 @@ def models (P : Parsers) : FactModels CVal := ⟨fun s v => v = .str s, factMode
 /-! ## 検査と射影の規則 -/
 
 /-- 検査の δ。動的なパターンと、型検査器が具体化した範囲 r の両方への所属を確かめる
-（L00.03 の `checkPathDelta` を種類 k へ一般化し、保持する文字列を加えた形）。 -/
+（`Scope.SignatureExamples.checkPathDelta` を種類 k へ一般化し、保持する文字列を加えた形）。 -/
 def checkRun (P : Parsers) (k : Kind) : List Range → List CVal → Option CVal
   | [r], [.str ps, .str raw] =>
       some <| match P.pat ps, P.target raw with
@@ -80,7 +80,7 @@ def checkRun (P : Parsers) (k : Kind) : List Range → List CVal → Option CVal
 
 /-- 型検査器がパターンの引数から得る範囲。リテラル（と `const` の直接参照。モデルではリテラルに含める）と、
 同じ成功値の直接の射影だけを既知にする。局所の束縛を経た値は、射影の事実を持っていても既知にしない
-（判断 7 の「局所 bind の一般的な定数伝播を加えない」）。 -/
+（局所 bind の一般的な定数伝播を加えない）。 -/
 def patternBound (P : Parsers) : AbsArg → Bound
   | .lit s => match P.pat s with
     | some r => .known r
@@ -373,7 +373,7 @@ theorem requiredIndex_sound {P : Parsers} {st : ScopeState} {env : Locals} (hm :
   match v, hc with
   | .checked ps raw t, hc => exact ⟨ps, raw, t, rfl, hc.2.2.2.1⟩
 
-/-- L00.03 のモデルの値への写し。範囲付きの値は保持した対象を持つ。 -/
+/-- `Scope.SignatureExamples` のモデルの値への写し。範囲付きの値は保持した対象を持つ。 -/
 def CVal.toSig : CVal → SignatureExamples.Val
   | .str s => .str s
   | .checked _ _ t => .checked t
@@ -381,7 +381,7 @@ def CVal.toSig : CVal → SignatureExamples.Val
   | .err v => .err v.toSig
   | .unit => .unit
 
-/-- 同じ値の対応: 成功値の事実が持つ添字は、L00.03 の値の型付け（所属の不変条件）でその値に付く。 -/
+/-- 同じ値の対応: 成功値の事実が持つ添字は、`Scope.SignatureExamples` の値の型付け（所属の不変条件）でその値に付く。 -/
 theorem checked_hasTypeV {P : Parsers} {o : Origin} {v : CVal} {K : String → Option Kind} {name : String}
     (hk : K name = some o.kind) (h : checkedModels P o v) :
     SignatureExamples.HasTypeV K v.toSig (.opaque name (.fixed o.bound.index)) := by
@@ -405,7 +405,7 @@ theorem requiredIndex_range_independent (s : RangedLocalState) (r : List (Option
 /-- 二つの成分は同じ束縛番号を読む（別の番号付けを作らない）。 -/
 theorem localState_same_scope (s : RangedLocalState) : s.toScope.scope = s.toRange.scope := rfl
 
-/-! ## L00.03 の申し送り: 検査の δ の二重の確かめ -/
+/-! ## 検査の δ の二重の確かめ -/
 
 /-- 既知のリテラルのパターンでは、具体化した範囲の確かめは結果を変えない（冗長）。 -/
 theorem checkRun_known_redundant (P : Parsers) (k : Kind) {ps raw : String} {r : Range}
@@ -434,7 +434,7 @@ theorem checkRun_ok_mem (P : Parsers) (k : Kind) {R : Range} {vs : List CVal} {w
       · cases h
     · cases h
 
-/-- L00.03 の `checkPathDelta` でも、既知のパターンでは具体化した範囲の確かめが冗長である。 -/
+/-- `checkPathDelta` でも、既知のパターンでは具体化した範囲の確かめが冗長である。 -/
 theorem checkPathDelta_known_redundant (parsePat : String → Option Range)
     (parseTarget : String → Option Target) {pat raw : String} {r : Range} (hp : parsePat pat = some r) :
     SignatureExamples.checkPathDelta parsePat parseTarget [r] [.str pat, .str raw] =

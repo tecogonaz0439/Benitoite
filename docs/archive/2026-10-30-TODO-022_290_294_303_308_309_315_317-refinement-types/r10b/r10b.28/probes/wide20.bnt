@@ -1,0 +1,7 @@
+function wide(a1: Integer{v | 0 < v}, a2: Integer{v | 0 < v}, a3: Integer{v | 0 < v}, a4: Integer{v | 0 < v}, a5: Integer{v | 0 < v}, a6: Integer{v | 0 < v}, a7: Integer{v | 0 < v}, a8: Integer{v | 0 < v}, a9: Integer{v | 0 < v}, a10: Integer{v | 0 < v}, a11: Integer{v | 0 < v}, a12: Integer{v | 0 < v}, a13: Integer{v | 0 < v}, a14: Integer{v | 0 < v}, a15: Integer{v | 0 < v}, a16: Integer{v | 0 < v}, a17: Integer{v | 0 < v}, a18: Integer{v | 0 < v}, a19: Integer{v | 0 < v}, a20: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function main() -> Unit
+  wide(a1: 1, a2: 1, a3: 1, a4: 1, a5: 1, a6: 1, a7: 1, a8: 1, a9: 1, a10: 1, a11: 1, a12: 1, a13: 1, a14: 1, a15: 1, a16: 1, a17: 1, a18: 1, a19: 1, a20: 1)
+  ()
+end function

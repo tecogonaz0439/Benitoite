@@ -1,92 +1,167 @@
-import Benitoite.Exchange.Syntax
+import Benitoite.Exchange.Refined
 import Benitoite.Exchange.Observe
+import Benitoite.Exchange.CanonicalNames
+import Benitoite.Release.Refinement.StandardStatic
 
-/-! 設計書 07-04「証明する性質」に対応する版ごとの交換契約。
-旧版の閉じた既定だけを補い、新版の必須情報は補完しない。 -/
+/-! # 交換の版と入力の完全性
+
+文書ごとに現行版を読み、欄の欠落と未知の欄を拒否する。型と範囲の位置は新しい判断へ直接写す。
+-/
 namespace Benitoite.Exchange
-open Lean
+open Lean Benitoite.Release.Refinement
 
-/-- 旧版で新しい情報を無視しない。未知の式の内側にも同じ制約を適用する。 -/
+namespace V19
+
+/-- 本体別と定数の宣言元の上限を持つ corpus の版（設計書 07-04「Exchange format versions」）。 -/
+def corpusVersion : Nat := Refined.corpusVersion
+def tableVersion : Nat := Refined.tableVersion
+def coverageVersion : Nat := Refined.coverageVersion
+def proofStepsVersion : String := ProofContract.stepsVersion
+
+deriving instance ToJson for StandardStatic.Identity, StandardStatic.KeyKind
+
+/-- 異なる種別の名前は、同じ表記でも別々に解決する。 -/
+structure StandardRef where
+  kind : StandardStatic.KeyKind
+  /-- 入力内の鍵、正規鍵の順。 -/
+  keys : String × String
+  deriving ToJson
+
+/-- 既存の正規本体の鍵を、入力ごとの関数の束縛番号に対応させる。 -/
+structure FunctionRef where
+  name : String
+  bodyKey : String
+  deriving ToJson
+
+/-- メソッドと super の列は、実装が所有する本体の鍵を宣言順で保持する。 -/
+structure ImplBodyKeys where
+  implementation : String
+  cls : String
+  methods : List (String × String)
+  supers : List (String × String)
+  deriving ToJson
+
+structure ImplRef where
+  name : String
+  bodyKeys : ImplBodyKeys
+  deriving ToJson
+
+structure StdlibInput where
+  group : String
+  name : String
+  functions : List FunctionRef
+  impls : List ImplRef
+  standardRefs : List StandardRef
+  deriving ToJson
+
+/-- corpus と二つの表に共通の必須欄。版の値と各文書に固有の欄は文書ごとに検査する。 -/
+structure DocumentHeader where
+  version : Nat
+  standardTable : StandardStatic.Identity
+  deriving ToJson
+
+end V19
+
+/-- 禁止された欄を、未使用の子の中まで検査する。 -/
 partial def rejectFields (keys : List String) : Json → Except String Unit
   | .arr xs => xs.toList.forM (rejectFields keys)
-  | .obj xs => xs.toArray.toList.forM fun (k,v) => do
-      if keys.contains k then throw s!"field requires new exchange version: {k}"
+  | .obj xs => xs.toArray.toList.forM fun (k, v) => do
+      if keys.contains k then throw s!"unsupported exchange field: {k}"
       rejectFields keys v
   | _ => pure ()
 
-def addFields (j : Json) (fields : List (String × Json)) : Json :=
-  match j with
-  | .obj xs => Json.mkObj (xs.toArray.toList ++ fields)
-  | _ => j
+/-- 必須欄が揃い、指定した欄のほかを持たないことを確かめる。 -/
+def exactFields (keys : List String) (j : Json) : Except String Unit := do
+  let obj ← j.getObj?
+  for k in keys do
+    if !obj.contains k then throw s!"missing exchange field: {k}"
+  for (k, _) in obj.toArray do
+    if !keys.contains k then throw s!"unexpected exchange field: {k}"
 
-/-- 旧版の既知の欄だけを辿る。式の中の同名の欄から種類を推測しない。 -/
-def mapField (j : Json) (key : String) (f : Json → Json) : Json :=
-  match j with
-  | .obj xs => Json.mkObj (xs.toArray.toList.map fun (k,v) => (k, if k == key then f v else v))
-  | _ => j
+namespace V19
 
-def mapArray (f : Json → Json) : Json → Json
-  | .arr xs => .arr (xs.map f)
-  | j => j
+private def readIdentity (j : Json) : Except String StandardStatic.Identity := do
+  exactFields ["revision", "profile", "digest"] j
+  let revision ← j.getObjValAs? Nat "revision"
+  let profile ← j.getObjValAs? String "profile"
+  let digest ← j.getObjValAs? String "digest"
+  if profile.isEmpty then throw "empty standard table profile"
+  if digest.length != 64 ||
+      !digest.toList.all (fun c => ('0' ≤ c && c ≤ '9') || ('a' ≤ c && c ≤ 'f')) then
+    throw "standard table digest must be 64 lowercase hexadecimal digits"
+  return ⟨revision, profile, digest⟩
 
-def legacyBody (j : Json) : Json :=
-  addFields j [("package", toJson "legacy"), ("coverageView", toJson ([] : List String))]
+/-- 標準表を持つ文書の版と識別子を、読者が使う表と照合する。 -/
+def readHeader (expected : StandardStatic.Identity) (kind : String) (j : Json) :
+    Except String DocumentHeader := do
+  let version ← match kind with
+    | "corpus" => pure corpusVersion
+    | "builtins" | "stdlib" => pure tableVersion
+    | _ => throw s!"unknown standard table exchange kind: {kind}"
+  -- 旧版は標準表の欄の有無によらず、先に版の誤りとして拒否する（設計書 07-04「Exchange format versions」）。
+  Refined.readExpectedVersion kind version j
+  let standardTable ← readIdentity (← j.getObjVal? "standardTable")
+  unless standardTable == expected do throw s!"{kind} standard table identity mismatch"
+  return ⟨version, standardTable⟩
 
-def legacyData (kind : String) (j : Json) : Json :=
-  let cs := ((j.getObjVal? "ctors").bind Json.getArr?).toOption.getD #[]
-  let record := if kind == "coverage" then (j.getObjVal? "fields").toOption.any (· != Json.null)
-    else cs.any fun c => (c.getObjVal? "fields").toOption.any (· != Json.null)
-  addFields j ([("builtin", toJson "ordinary"), ("package", toJson "legacy"), ("extensible", toJson false),
-    ("isRecord", toJson record)] ++
-    if kind == "builtins" then [("typeName", (j.getObjVal? "name").toOption.getD Json.null)] else [])
+private def readRef (j : Json) : Except String StandardRef := do
+  exactFields ["kind", "keys"] j
+  let tag ← j.getObjValAs? String "kind"
+  let kind ← match tag with
+    | "class" => pure .class
+    | "method" => pure .method
+    | "data" => pure .data
+    | "constructor" => pure .constructor
+    | "opaque" => pure .opaque
+    | "constant" => pure .constant
+    | "alias" => pure .alias
+    | "accessor" => pure .accessor
+    | "tester" => pure .tester
+    | "primitive" => pure .primitive
+    | "operation" => pure .operation
+    | "effect" => pure .effect
+    | _ => throw s!"unknown standard reference kind: {tag}"
+  return ⟨kind, ← j.getObjValAs? (String × String) "keys"⟩
 
-/-- 互換の変換は形式ごとの既知の経路にだけ適用する。 -/
-def closedDefaults (kind : String) (j : Json) : Json :=
-  if kind == "corpus" then mapField j "inputs" (mapArray fun i =>
-    let i := addFields i [("dataTypes", toJson ([] : List DataTypeInfo))]
-    let i := mapField i "constants" (mapArray fun c => addFields c [("package", toJson "legacy")])
-    mapField i "definitions" (mapArray fun d =>
-      mapField d "scope" (fun scope => mapField scope "inScope" (fun scope =>
-        mapField scope "surface" legacyBody))))
-  else if kind == "builtins" then
-    mapField j "inputs" (mapArray fun i => mapField i "dataDecls" (mapArray (legacyData kind)))
-  else if kind == "coverage" then
-    mapField j "cases" (mapArray fun i => mapField (legacyBody i) "decls" (mapArray (legacyData kind)))
-  else if kind == "coverage-program" then
-    mapField j "inputs" (mapArray fun i =>
-      mapField (mapField i "matches" (mapArray legacyBody)) "bindings" (mapArray legacyBody))
-  else j
+private def readFunctionRef (j : Json) : Except String FunctionRef := do
+  exactFields ["name", "bodyKey"] j
+  return ⟨← j.getObjValAs? String "name", ← j.getObjValAs? String "bodyKey"⟩
 
-/-- 新しい欄の補完は旧版だけに行い、既存の辞書欄とは区別する。 -/
-partial def batch2Defaults : Json → Json
-  | .arr xs => .arr (xs.map batch2Defaults)
-  | .obj xs => Id.run do
-      let mut j := Json.mkObj (xs.toArray.toList.map fun (k,v) => (k,batch2Defaults v))
-      if let .ok ne := j.getObjValAs? Nat "neffs" then
-        j := addFields j [("effParams", toJson (List.replicate ne (EffParam.mk false)))]
-      if (j.getObjVal? "op").isOk && (j.getObjVal? "arity").isOk then
-        j := addFields j [("dictCount", toJson (0 : Nat)), ("failureType", Json.null)]
-      j := mapField j "ops" (mapArray fun o =>
-        if (o.getObjVal? "header").isOk then
-          addFields o [("dictParams", toJson ([] : List (String × Nat))), ("effectKind", toJson "ordinary")]
-        else o)
-      j := mapField j "primOps" (mapArray fun o => addFields o [("effectKind", toJson "ordinary")])
-      return j
-  | j => j
+private def readImplRef (j : Json) : Except String ImplRef := do
+  exactFields ["name", "bodyKeys"] j
+  let keys ← j.getObjVal? "bodyKeys"
+  exactFields ["implementation", "cls", "methods", "supers"] keys
+  return ⟨← j.getObjValAs? String "name", ⟨
+    ← keys.getObjValAs? String "implementation", ← keys.getObjValAs? String "cls",
+    ← keys.getObjValAs? (List (String × String)) "methods",
+    ← keys.getObjValAs? (List (String × String)) "supers"⟩⟩
 
-/-- 旧版の操作宣言に辞書を混ぜても、既存の関数の辞書欄とは混同しない。 -/
-partial def rejectBatch2 : Json → Except String Unit
-  | .arr xs => xs.toList.forM rejectBatch2
-  | j@(.obj xs) => do
-      if (j.getObjVal? "kind").toOption == some (toJson "fail") ||
-          (j.getObjVal? "op").toOption == some (toJson "fail") then
-        throw "Fail requires new exchange version"
-      if let .ok os := (j.getObjVal? "ops").bind Json.getArr? then
-        for o in os do
-          if (o.getObjVal? "header").isOk && (o.getObjVal? "dictParams").isOk then
-            throw "operation dictionaries require new exchange version"
-      xs.toArray.toList.forM (fun (_,v) => rejectBatch2 v)
-  | _ => pure ()
+/-- stdlib 表では、入力内の鍵から標準宣言・本体への参照だけを読む。 -/
+def readStdlib (expected : StandardStatic.Identity) (j : Json) : Except String (List StdlibInput) := do
+  let _ ← readHeader expected "stdlib" j
+  exactFields ["version", "standardTable", "inputs"] j
+  let rows ← (j.getObjValAs? (List Json) "inputs").bind (·.mapM fun row => do
+    exactFields ["group", "name", "functions", "impls", "standardRefs"] row
+    return ({
+      group := ← row.getObjValAs? String "group"
+      name := ← row.getObjValAs? String "name"
+      functions := ← (← row.getObjValAs? (List Json) "functions").mapM readFunctionRef
+      impls := ← (← row.getObjValAs? (List Json) "impls").mapM readImplRef
+      standardRefs := ← (← row.getObjValAs? (List Json) "standardRefs").mapM readRef } : StdlibInput))
+  let inputs := rows.map fun row => (row.group, row.name)
+  if inputs.eraseDups.length != inputs.length then throw "duplicate stdlib input identity"
+  return rows
+
+/-- stdlib の参照列を、表層と核とで共有する対応にする。 -/
+def StdlibInput.canonicalNames (row : StdlibInput) (table : StandardStatic.Catalog) :
+    Except String CanonicalNames.V19.Names :=
+  CanonicalNames.V19.makeNames table
+    (row.standardRefs.map fun r => (r.kind, r.keys))
+    (row.functions.map fun f => (f.name, f.bodyKey))
+    (row.impls.map fun i => (i.name, i.bodyKeys.implementation, i.bodyKeys.cls,
+      i.bodyKeys.methods, i.bodyKeys.supers))
+
+end V19
 
 /-- 行の一覧は宣言した個数と完全に対応し、真偽値以外を参照として解釈しない。 -/
 partial def validateBatch2 : Json → Except String Unit
@@ -104,7 +179,8 @@ partial def validateBatch2 : Json → Except String Unit
         else
           let _ ← decodeTy failure
           if (← j.getObjVal? "op") != toJson "fail" || count != 0 ||
-              (← j.getObjValAs? Nat "arity") != 1 || (← j.getObjValAs? Nat "ntys") != 1 then
+              (← j.getObjValAs? Nat "arity") != 1 || (← j.getObjValAs? Nat "ntys") != 1 ||
+              (← j.getObjValAs? Nat "nranges") != 0 then
             throw "invalid Fail clause signature"
       if (j.getObjVal? "kind").toOption == some (toJson "fail") then
         let _ ← decodeAtom j
@@ -121,46 +197,245 @@ partial def validateBatch2 : Json → Except String Unit
       xs.toArray.toList.forM (fun (_,v) => validateBatch2 v)
   | _ => pure ()
 
-/-- 比較専用の期待コアや未使用の定数も、型付けへの変換前に有界にする。
-型の名前や文字列の値を整数と解釈せず、交換の Const.integer のタグだけを読む
-（設計書 07-04「証明する性質」）。 -/
+
+/-- 書き出しの統計は既知の三分類と二つの自然数だけを持つ。 -/
+def validateAnnotations (j : Json) : Except String Unit := do
+  let obj ← j.getObj?
+  for (kind, value) in obj.toArray do
+    if !["resultMatch", "resultReturn", "tailMatch"].contains kind then
+      throw s!"unknown annotation class: {kind}"
+    let pair : List Nat ← fromJson? value
+    if pair.length != 2 then throw "annotation count must have two elements"
+
+/-- Rust が型付きの入力を作る前に拒否した入力（`excluded` が空でない行）の `rustDiagnostic` を検査し、
+取り除いた行を返す。欄は先頭のエラーの符号 `code`（文字列か null）と一次位置 `location`（null か
+`{source,start,end,path,index}`。Rust の位置なので `path`・`index` は null）だけを持つ。比較の台本が
+除外の期待と照合する欄であり、Lean の判定には使わない（設計書 07-04「Exchange format versions」）。
+`excluded` が空の行の同じ欄は拒否する。 -/
+def stripRustDiagnostic (j : Json) : Except String Json := do
+  let obj ← j.getObj?
+  let some d := obj.get? "rustDiagnostic" | return j
+  let excluded ← j.getObjValAs? (List String) "excluded"
+  if excluded.isEmpty then throw "rustDiagnostic on a checked input"
+  exactFields ["code", "location"] d
+  match ← d.getObjVal? "code" with
+  | .null | .str _ => pure ()
+  | _ => throw "rustDiagnostic code must be a string or null"
+  match ← d.getObjVal? "location" with
+  | .null => pure ()
+  | location => do
+    exactFields ["source", "start", "end", "path", "index"] location
+    let _ ← location.getObjValAs? String "source"
+    let start ← location.getObjValAs? Nat "start"
+    let stop ← location.getObjValAs? Nat "end"
+    if stop < start then throw "rustDiagnostic location ends before it starts"
+    unless (← location.getObjVal? "path") == .null && (← location.getObjVal? "index") == .null do
+      throw "rustDiagnostic location must not carry a Lean key"
+  return Json.mkObj (obj.toArray.toList.filter (·.1 != "rustDiagnostic"))
+
+private def mapInputSurfaces (row : Json) (f : Json → Except String Json) : Except String Json := do
+  let definitions ← row.getObjValAs? (List Json) "definitions"
+  let definitions ← definitions.mapM fun d => do
+    let scope ← d.getObjVal? "scope"
+    let scopeFields ← scope.getObj?
+    let some body := scopeFields.get? "inScope" | return d
+    let surface ← f (← body.getObjVal? "surface")
+    return d.setObjVal! "scope" (scope.setObjVal! "inScope" (body.setObjVal! "surface" surface))
+  return row.setObjVal! "definitions" (toJson definitions)
+
+private def readEffectiveSteps (row : Json) : Except String (Option Nat) := do
+  let obj ← row.getObj?
+  unless obj.contains "effectiveProofSteps" do throw "missing exchange field: effectiveProofSteps"
+  let raw ← row.getObjVal? "effectiveProofSteps"
+  if raw == Json.null then return none
+  let n ← raw.getNat?.mapError (fun _ => "effectiveProofSteps must be a positive u64 or null")
+  unless 0 < n && n ≤ 18446744073709551615 do
+    throw "effectiveProofSteps must be a positive u64 or null"
+  return some n
+
+/-- 版付き文書では欠落と明示の null を区別し、選択済みの値を属性と照合する
+（設計書 07-04「Exchange format versions」）。 -/
+private def checkCorpusSurface (surface : Json) : Except String Json := do
+  let effective ← readEffectiveSteps surface
+  let header ← surface.getObjVal? "header"
+  let explicitSteps ← header.getObjValAs? (Option Nat) "proofSteps"
+  if explicitSteps.isSome then
+    let impl ← surface.getObjValAs? (Option String) "implementation"
+    let method ← surface.getObjValAs? (Option String) "method"
+    unless impl.isSome == method.isSome do
+      throw "proofSteps requires both implementation and method keys for an implementation member"
+    unless explicitSteps == effective do throw "header.proofSteps differs from effectiveProofSteps"
+  return surface
+
+/-- 版を持たない採取資料には新しい欄を要求しない。固定本体の上限を採取資料で指定せず、内部で
+組み立てた同じ材料の null とだけ同一視する（設計書 07-04「Exchange format versions」）。 -/
+private def materialSurface (surface : Json) : Except String Json := do
+  match (← surface.getObj?).get? "effectiveProofSteps" with
+  | none => return surface.setObjVal! "effectiveProofSteps" Json.null
+  | some .null => return surface
+  | some _ => throw "unexpected effectiveProofSteps in unversioned corpus material"
+
+private def mapInputConstants (row : Json) (versioned : Bool) : Except String Json := do
+  let constants ← row.getObjValAs? (List Json) "constants"
+  let constants ← constants.mapM fun c => do
+    let c ← if versioned then pure c else materialSurface c
+    exactFields ["package", "name", "ty", "body", "effectiveProofSteps"] c
+    let _ ← readEffectiveSteps c
+    return c
+  return row.setObjVal! "constants" (toJson constants)
+
+private partial def validateSyntaxFieldsWith (corpusDocument : Bool) : Json → Except String Unit
+  | .arr xs => xs.toList.forM (validateSyntaxFieldsWith corpusDocument)
+  | j@(.obj xs) => do
+      if let .ok annotations := j.getObjVal? "annotations" then validateAnnotations annotations
+      if xs.contains "effParams" && xs.contains "tparams" && !xs.contains "rkinds" then
+        exactFields ["tparams", "tparamKinds", "neffs", "effParams", "names", "params", "ret", "eff", "rangeParams", "proofSteps"] j
+        let h : Header ← fromJson? j
+        if h.tparams.length != h.tparamKinds.length then throw "type parameter kind count mismatch"
+        if toJson h != j then throw "unexpected header fields"
+      if xs.contains "definitions" && xs.contains "constants" then
+        -- Rust の拒否の診断は除外の行だけが持つ。取り除いた行で残りの欄を厳密に照合する。
+        let row ← stripRustDiagnostic j
+        exactFields ["dataTypes", "group", "name", "excluded", "definitions", "constants", "candidates", "ops", "effects", "primOps", "classes", "impls", "scopeAcceptance", "aliases", "records", "testers", "externals", "logicCertificates", "issuerEffects", "handlerObservations"] row
+        let row ← mapInputSurfaces row (if corpusDocument then checkCorpusSurface else materialSurface)
+        let row ← mapInputConstants row corpusDocument
+        let i : Input ← fromJson? row
+        LogicCertificateEntry.validate i.logicCertificates
+        if toJson i != row then throw "unexpected input syntax fields"
+      if xs.contains "argumentKind" && xs.contains "methods" && xs.contains "supers" then
+        exactFields ["name", "argumentKind", "supers", "methods"] j
+      xs.toArray.toList.forM (fun (_, v) => validateSyntaxFieldsWith corpusDocument v)
+  | _ => pure ()
+
+/-- 版を持たない材料の型・効果・表層・期待コアを、書き戻した形との一致で検査する
+（設計書 07-04「Exchange format versions」）。 -/
+def validateSyntaxFields (j : Json) : Except String Unit := validateSyntaxFieldsWith false j
+
+/-- 値とパターンの定数だけを i64 に制限する。論理の項と線形式の係数は数学的な整数である。 -/
+private def validateIntegerConstant (j : Json) : Except String Unit := do
+  if let .ok value := j.getObjVal? "integer" then
+    let n ← value.getObjValAs? Int "value"
+    if !(Benitoite.Release.min64 ≤ n && n ≤ Benitoite.Release.max64) then throw "integer outside i64"
+
 partial def validateIntegerConstants : Json → Except String Unit
   | .arr xs => xs.toList.forM validateIntegerConstants
   | j@(.obj xs) => do
-      if let .ok value := j.getObjVal? "integer" then
-        let n ← value.getObjValAs? Int "value"
-        if !(Benitoite.Release.min64 ≤ n && n ≤ Benitoite.Release.max64) then
-          throw "integer outside i64"
-      xs.toArray.toList.forM (fun (_,v) => validateIntegerConstants v)
+      if xs.toArray.size == 1 then
+        for tag in ["literal", "const"] do
+          if let .ok body := j.getObjVal? tag then validateIntegerConstant (← body.getObjVal? "value")
+        if let .ok body := j.getObjVal? "range" then
+          validateIntegerConstant (← body.getObjVal? "lo")
+          validateIntegerConstant (← body.getObjVal? "hi")
+      xs.toArray.toList.forM (fun (_, v) => validateIntegerConstants v)
   | _ => pure ()
 
-/-- 範囲を表す欄（corpus 15・sidecar 7 で加えた）。旧版の入力には置かせない。 -/
+/-- 範囲の位置・宣言・実引数と、表のデータの欄。 -/
 def rangeFields : List String :=
-  ["ix", "ranges", "rkinds", "shape", "effKinds", "valKinds", "admitsR", "valContents", "scopeAcceptance"]
+  ["ix", "ranges", "rkinds", "rangeParams", "shape", "effKinds", "valKinds", "admitsR", "valContents", "scopeAcceptance", "declaredRange"]
 
-/-- 範囲の入力の検査（L50.2）。全ての範囲の位置 `ix` の範囲の変数の番号が上限 bound より小さく、閉じた範囲と範囲の
-列 `ranges` の範囲が整形式で正規形であることを確かめる（一つの節点は `checkIxInput`・`checkRangeInput`）。 -/
+/-- 記号付きの範囲も、実行時の環境を読む前に構文の整形式と正規形を検査する。 -/
+def checkRefinedRangeInput (range : RangeExpr) : Except String Unit :=
+  if range.WF ∧ range.Canonical then .ok () else .error "range is not well-formed and canonical"
+
+def checkRefinedIxInput (depth : Nat) : RangeIx → Except String Unit
+  | .fixed range => checkRefinedRangeInput range
+  | .rvar i => if i < depth then .ok () else .error "range variable outside declaration"
+
+theorem checkRefinedRangeInput_sound {range : RangeExpr}
+    (h : checkRefinedRangeInput range = .ok ()) : range.WF ∧ range.Canonical := by
+  unfold checkRefinedRangeInput at h
+  split at h
+  · assumption
+  · cases h
+
+/-- 成功した位置は宣言の深さに収まり、固定の範囲は同じ構文の検査を通っている。 -/
+theorem checkRefinedIxInput_sound {depth ix} (h : checkRefinedIxInput depth ix = .ok ()) :
+    ix.WF depth ∧ ∀ range, ix = .fixed range → range.WF ∧ range.Canonical := by
+  cases ix with
+  | fixed range =>
+      refine ⟨trivial, ?_⟩
+      intro r hr
+      cases hr
+      exact checkRefinedRangeInput_sound h
+  | rvar i =>
+      simp only [checkRefinedIxInput] at h
+      split at h
+      · exact ⟨‹i < depth›, fun _ h => by cases h⟩
+      · cases h
+
+/- 期待コアのラムダを、書き出しと同じ前順で辿る。節の範囲束縛はその本体だけで増やす。 -/
+mutual
+  partial def lambdaDepthsVal (depth : Nat) : Val → List Nat
+    | .lam _ _ body | .dependentLam _ body => depth :: lambdaDepthsComp depth body
+    | .con _ _ args | .list args | .dict _ _ args => args.flatMap (lambdaDepthsVal depth)
+    | .super d _ => lambdaDepthsVal depth d
+    | _ => []
+  partial def lambdaDepthsComp (depth : Nat) : Comp → List Nat
+    | .builderLet _ body | .lazyC body => lambdaDepthsComp depth body
+    | .builderOp _ _ _ args | .externalCall _ _ args => args.flatMap (lambdaDepthsVal depth)
+    | .ret value | .escape value | .resume _ value => lambdaDepthsVal depth value
+    | .letIn bound body => lambdaDepthsComp depth bound ++ lambdaDepthsComp depth body
+    | .app callee args => lambdaDepthsVal depth callee ++ args.flatMap (lambdaDepthsVal depth)
+    | .meth dict _ _ _ args _ => lambdaDepthsVal depth dict ++ args.flatMap (lambdaDepthsVal depth)
+    | .ite cond yes no => lambdaDepthsVal depth cond ++ lambdaDepthsComp depth yes ++ lambdaDepthsComp depth no
+    | .matchC value arms => lambdaDepthsVal depth value ++ arms.flatMap (lambdaDepthsArm depth)
+    | .use resource body => lambdaDepthsVal depth resource ++ lambdaDepthsComp depth body
+    | .handle body clauses => lambdaDepthsComp depth body ++ clauses.flatMap (lambdaDepthsClause depth)
+    | _ => []
+  partial def lambdaDepthsArm (depth : Nat) : CoreArm → List Nat
+    | .mk _ guard body => (guard.toList.flatMap (lambdaDepthsComp depth)) ++ lambdaDepthsComp depth body
+  partial def lambdaDepthsClause (depth : Nat) : CoreClause → List Nat
+    | .mk _ _ _ body _ _ nranges => lambdaDepthsComp (depth + nranges) body
+end
+
+/-- 宣言した範囲の文脈を本体へ渡し、全ての範囲の位置と実引数を同じ深さで検査する。 -/
 partial def validateRanges (bound : Nat) : Json → Except String Unit
   | .arr xs => xs.toList.forM (validateRanges bound)
-  | .obj xs => xs.toArray.toList.forM fun (k, v) => do
-      if k == "ix" then checkIxInput bound (← decodeIxStrict v)
-      if k == "ranges" then (← decodeRanges v).forM checkRangeInput
-      validateRanges bound v
+  | j@(.obj xs) => do
+      let own := ((j.getObjVal? "rangeParams").bind Json.getArr?).toOption.map (·.size)
+      let own := own.or (((j.getObjVal? "rkinds").bind Json.getArr?).toOption.map (·.size))
+      let own := own.or (((j.getObjVal? "header").bind (fun h => h.getObjVal? "rangeParams") >>= Json.getArr?).toOption.map (·.size))
+      let depth := own.getD bound
+      let clauseRanges ← if (j.getObjVal? "op").isOk && (j.getObjVal? "arity").isOk &&
+          (j.getObjVal? "ntys").isOk then j.getObjValAs? Nat "nranges" else pure 0
+      let coreDefinition := xs.contains "lambdaEffects" && xs.contains "header" && xs.contains "body"
+      if coreDefinition then
+        let core : CoreDef ← fromJson? j
+        let depths := lambdaDepthsComp depth core.body
+        if depths.length != core.lambdaEffects.length then throw "lambda effect count mismatch"
+        for (effect, localDepth) in core.lambdaEffects.zip depths do
+          validateRanges localDepth (toJson effect)
+      if let .ok member := j.getObjVal? "member" then
+        checkRefinedRangeInput (← member.getObjValAs? RangeExpr "range")
+      xs.toArray.toList.forM fun (k, v) => do
+        if k == "ix" then checkRefinedIxInput depth (← decodeRefinedIxStrict v)
+        if k == "declaredRange" then checkRefinedIxInput depth (← decodeRefinedIxStrict v)
+        if k == "ranges" then
+          let rs : List RangeIx ← fromJson? v
+          rs.forM (checkRefinedIxInput depth)
+        if k == "handlerObservations" then
+          let rows : List HandlerObservation ← fromJson? v
+          for row in rows do
+            match row.effect with
+            | .name _ (.fixed range) => checkRefinedRangeInput range
+            | .name _ (.rvar _) => pure ()
+            | _ => throw "handler observation requires a named effect"
+        else if !(coreDefinition && k == "lambdaEffects") then
+          validateRanges (if k == "body" then depth + clauseRanges else depth) v
   | _ => pure ()
 
-/-- Top でない範囲の数（範囲の位置の閉じた範囲と、範囲の列の要素）。比較の報告に書き、全て Top だけの入力の一致を
-範囲の比較の成功に数えないための件数にする（L50.2）。 -/
+/-- Top 以外の固定の範囲と範囲変数の出現数。 -/
 partial def countNonTopRanges : Json → Nat
   | .arr xs => xs.foldl (fun n v => n + countNonTopRanges v) 0
   | .obj xs => xs.toArray.foldl (fun n (k, v) =>
-      let own := if k == "ix" then (match decodeIxStrict v with | .ok (.fixed r) => if r == .top then 0 else 1 | _ => 0)
-        else if k == "ranges" then (match decodeRanges v with | .ok rs => (rs.filter (· != .top)).length | _ => 0)
+      let own := if k == "ix" || k == "declaredRange" then
+          (match decodeRefinedIxStrict v with | .ok (.fixed .top) => 0 | .ok _ => 1 | _ => 0)
+        else if k == "ranges" then (match (fromJson? v : Except String (List RangeIx)) with
+          | .ok rs => (rs.filter (fun r => r != .fixed .top)).length | _ => 0)
         else 0
       n + own + countNonTopRanges v) 0
   | _ => 0
 
-/-- 組み込みの表の一つの入力の検査。署名の範囲の変数の番号は、その項目の `rkinds` の個数より小さい。表の `admitsR`
-の規則の番号も、名前の項目の範囲の変数の個数より小さい。項目の外（エフェクトの表など）は範囲の変数を置けない。 -/
 def validateBuiltinRanges (input : Json) : Except String Unit := do
   let prims ← (← input.getObjVal? "prims").getArr?
   let mut counts : List (String × Nat) := []
@@ -176,8 +451,6 @@ def validateBuiltinRanges (input : Json) : Except String Unit := do
   | .obj xs => xs.toArray.toList.forM fun (k, v) => if k == "prims" then pure () else validateRanges 0 v
   | _ => pure ()
 
-/-- corpus の一つの入力の必須の判定の入力の検査。新版は欄を必須とし、パターンの範囲とホストのパターンが整形式で
-正規形であることを確かめる。 -/
 def validateScopeAcceptance (input : Json) : Except String Unit := do
   let raw ← input.getObjVal? "scopeAcceptance"
   if raw == Json.null then throw "missing scopeAcceptance"
@@ -185,99 +458,54 @@ def validateScopeAcceptance (input : Json) : Except String Unit := do
   s.patterns.forM fun p => checkRangeInput p.range
   s.hosts.forM fun h => checkRangeInput (.host h.pattern)
 
-/-- 新版の入力の範囲の検査。形式ごとに範囲の変数の上限を決める（表の署名だけが項目の個数、ほかは 0）。 -/
+private def validateCoverageProgramRanges (input : Json) : Except String Unit := do
+  exactFields ["group", "name", "matches", "bindings"] input
+  for (member, fields) in [
+      ("matches", ["scrutineeTy", "arms"]), ("bindings", ["kind", "ty", "pattern"])] do
+    for row in ← input.getObjValAs? (List Json) member do
+      exactFields (["package", "coverageView", "node", "rangeParams"] ++ fields) row
+      let kinds ← row.getObjValAs? (List Benitoite.Scope.Domain.Kind) "rangeParams"
+      for field in fields do
+        let value ← row.getObjVal? field
+        rejectFields ["rangeParams", "rkinds", "header"] value
+        validateRanges kinds.length value
+
 def validateRangeInput (kind : String) (j : Json) : Except String Unit := do
-  -- 入力の配列がない形（欄の誤り）は各形式の読者が拒否する。ここでは配列の要素だけを辿る。
   let inputs := ((j.getObjVal? "inputs").bind Json.getArr?).toOption.getD #[]
   if kind == "builtins" then
     for i in inputs do validateBuiltinRanges i
-    match j with
-    | .obj xs => xs.toArray.toList.forM fun (k, v) => if k == "inputs" then pure () else validateRanges 0 v
-    | _ => pure ()
+  else if kind == "coverage-program" then
+    for i in ← j.getObjValAs? (List Json) "inputs" do validateCoverageProgramRanges i
   else
     validateRanges 0 j
     if kind == "corpus" then
       for i in inputs do validateScopeAcceptance i
 
-/-- 旧版の全ての節点に `legacyRangeNode` を当てる（子を先に変える）。名前の原子と不透明型は明示の Top の範囲の位置を、
-組み込みの呼び出しは空の範囲の列を持つ。暗黙に狭い範囲としては読まない（設計書 07-04「交換の形式の版」）。 -/
-partial def legacyRanges : Json → Json
-  | .arr xs => .arr (xs.map legacyRanges)
-  | .obj xs => legacyRangeNode (Json.mkObj (xs.toArray.toList.map fun (k, v) => (k, legacyRanges v)))
-  | j => j
-
-/-- 全ての節点に `legacyRangeNodeMissing` を当てる（子を先に変える）。 -/
-partial def legacyRangesMissing : Json → Json
-  | .arr xs => .arr (xs.map legacyRangesMissing)
-  | .obj xs => legacyRangeNodeMissing (Json.mkObj (xs.toArray.toList.map fun (k, v) => (k, legacyRangesMissing v)))
-  | j => j
-
-/-- 旧版の組み込みの表の項目は範囲の変数を持たず（`rkinds` は空、形は対象なし）、表のデータは空である
-（`Builtins` の既定の値。旧の像）。 -/
-def legacyTableDefaults (kind : String) (j : Json) : Json :=
-  if kind == "builtins" then
-    mapField j "inputs" (mapArray fun i =>
-      let i := addFields i [("effKinds", Json.arr #[]), ("valKinds", Json.arr #[]),
-        ("admitsR", Json.arr #[]), ("valContents", Json.arr #[])]
-      mapField i "prims" (mapArray fun p => addFields p [("rkinds", Json.arr #[]), ("shape", toJson "untargeted")]))
-  else j
-
-/-- 範囲を持たない旧版を新版の形にする。新版はこの変換を通さず、欄を必須とする。 -/
-def legacyRangeDefaults (kind : String) (j : Json) : Json :=
-  let j := legacyTableDefaults kind (legacyRanges j)
-  -- 旧版の入力は必須の判定の入力を持たず、規則のない受理の入力（旧の像）で読む。
-  if kind == "corpus" then mapField j "inputs" (mapArray fun i => addFields i [("scopeAcceptance", Json.null)]) else j
-
-/-- corpus と sidecar の世代を独立に判定し、旧版の深い位置でも新情報を捨てない。 -/
-def exchangeJson (kind : String) (j : Json) : Except String Json := do
-  let version ← j.getObjValAs? Nat "version"
-  let corpus := kind == "corpus"
-  if !(if corpus then [8, 9, 10, 11, 12, 13, 14, 15] else [2, 3, 4, 5, 6, 7]).contains version then
-    -- 契約名導入前の入力にも、既存の具体的な拒否理由を保つ。
-    if version == (if corpus then 7 else 1) then
-      rejectFields ["names", "labels", "positions", "fields"] j
-    throw s!"unsupported {kind} exchange version: {version}"
-  if version < (if corpus then 14 else 6) then
-    match rejectFields ["formatted"] j with
-    | .error _ => throw "formatted interpolation requires corpus 14/sidecar 6; regenerate with new version"
-    | .ok _ => pure ()
-  if !corpus || version < 13 then
-    rejectFields ["block"] j
-  if corpus && version == 12 then
-    match rejectFields ["builderBind", "builderOp", "builderLet", "refs", "newRef", "getRef", "setRef"] j with
-    | .error _ => throw "builder syntax requires exchange version 13; regenerate with version 13"
-    | .ok _ => pure ()
-  if !corpus || version < 13 then
-    rejectFields ["builderBind", "builderOp", "builderLet", "localRef", "refs", "newRef", "getRef", "setRef"] j
-  else
-    rejectFields ["refs", "newRef", "getRef", "setRef"] j
+/-- 交換の本文の欄・範囲・整数の検査。版と文書の上位の欄は呼び出し側が検査する。 -/
+def validateBody (kind : String) (j : Json) : Except String Unit := do
+  rejectFields ["refs", "newRef", "getRef", "setRef"] j
+  validateBatch2 j
+  validateSyntaxFields j
   validateIntegerConstants j
-  let ranged := version >= (if corpus then 15 else 7)
-  if !ranged then rejectFields rangeFields j
-  -- 範囲の変数は組み込みの表の署名にだけ置ける。プログラムと他の表の型に置かせない（設計書 01-12「構文」）。
-  if ranged && kind != "builtins" then rejectFields ["rvar"] j
-  -- 新版は範囲の正規形と範囲の変数の番号を確かめる（問3・問4）。
-  if ranged then validateRangeInput kind j
-  -- 旧版は型の読み込み（validateBatch2 など）より前に明示の Top を持たせる。
-  let j := if ranged then j else legacyRangeDefaults kind j
-  if corpus && version < 10 then
-    rejectFields ["tryResultReturn", "tryOptionReturn", "tryResultDie", "tryOptionDie"] j
-  let batch2 := version >= (if corpus then 11 else 4)
-  if !batch2 then
-    rejectFields ["effParams", "noFail", "dictCount", "failureType", "effectKind", "opDicts", "raise", "handleFail", "clause"] j
-    rejectBatch2 j
-  if version == (if corpus then 8 else 2) then
-    rejectFields (["builtin", "package", "coverageView", "extensible", "isRecord", "dataTypes"] ++
-      if kind == "coverage" then [] else ["typeName", "constructorName"]) j
-    return batch2Defaults (closedDefaults kind j)
-  if batch2 then
-    validateBatch2 j
-    return j
-  return batch2Defaults j
+  validateRangeInput kind j
 
-/-- corpus 15はsidecar 7、14は6、13は5、11と12は4を使う。 -/
-def sidecarVersion (corpusVersion : Nat) : Nat :=
-  if corpusVersion >= 15 then 7 else if corpusVersion >= 14 then 6 else if corpusVersion >= 13 then 5 else if corpusVersion >= 11 then 4 else if corpusVersion >= 9 then 3 else 2
+/-- 網羅性の文書（独立の網羅性は版8、プログラムの網羅性は版9）を読む。
+corpus と表は標準表を持つ新版の読者（`V19.readCorpus`、`readBuiltins`、
+`V19.readStdlib`）だけが読み、この入口では受けない。 -/
+def exchangeJson (kind : String) (j : Json) : Except String Json := do
+  let fields ← match kind with
+    | "coverage-program" => pure ["version", "inputs"]
+    | "coverage" => pure ["version", "seedXor", "randomCases", "boundaryCases", "kinds", "cases"]
+    | _ => throw s!"unknown exchange kind: {kind}"
+  Refined.readVersion kind j
+  let optional := if kind == "coverage" then ["budget"] else []
+  let obj ← j.getObj?
+  for k in fields do
+    if !obj.contains k then throw s!"missing exchange field: {k}"
+  for (k, _) in obj.toArray do
+    if !(fields ++ optional).contains k then throw s!"unexpected exchange field: {k}"
+  validateBody kind j
+  return j
 
 def validateDataTypes (ds : List DataTypeInfo) : Except String Unit := do
   if (ds.map (·.name)).eraseDups.length != ds.length then throw "duplicate data type metadata"
@@ -341,14 +569,53 @@ partial def referencedData : Json → List String
       own ++ xs.toArray.toList.flatMap (fun (_,v) => referencedData v)
   | _ => []
 
-def readCorpus (j : Json) : Except String Corpus := do
-  let c : Corpus ← fromJson? (← exchangeJson "corpus" j)
-  c.inputs.forM Input.validateViews
-  if c.version >= 9 then
-    for i in c.inputs do
-      for constant in i.constants do
-        validateConstantBody (toJson constant.body)
-      for n in referencedData (toJson i) do
-        if !i.dataTypes.any (·.name == n) then throw s!"missing data type metadata: {n}"
-  return c
+/-- 交換文書の外で組み立てた入力の列（標準本体の採取資料と例）を、corpus の本文と同じ欄・範囲・整数・view の検査に
+通して読む。版と標準表の識別子を持たないので、外部から受け取る文書には使わない（外部の文書は `V19.readCorpus` が
+版と標準表を照合して読む）。Result の構成子の名前は篩付きの表層の名前へ写す（`CanonicalNames.resultJson`）。 -/
+def readCorpusMaterial (operators inputs : Json) : Except String (List OperatorEntry × List Input) := do
+  let j := Json.mkObj [("operators", operators), ("inputs", inputs)]
+  validateBody "corpus" j
+  let j := CanonicalNames.resultJson j
+  let operators ← j.getObjValAs? (List OperatorEntry) "operators"
+  let inputs : List Input ← (← j.getObjValAs? (List Json) "inputs").mapM fun row => do
+    fromJson? (← mapInputConstants row false)
+  inputs.forM Input.validateViews
+  for i in inputs do
+    for constant in i.constants do
+      validateConstantBody (toJson constant.body)
+    for n in referencedData (toJson i) do
+      if !i.dataTypes.any (·.name == n) then throw s!"missing data type metadata: {n}"
+  return (operators, inputs)
+
+namespace V19
+
+structure CorpusDocument where
+  header : DocumentHeader
+  annotations : Option Json
+  inputs : List Input
+
+/-- corpus 21 を読み、本体別と定数の宣言元の上限を保持する。標準 data の参照は後の正規化でカタログと照合する
+（設計書 07-04「Exchange format versions」）。 -/
+def readCorpus (expected : StandardStatic.Identity) (j : Json) : Except String CorpusDocument := do
+  let header ← readHeader expected "corpus" j
+  let fields := ["version", "standardTable", "inputs"]
+  let annotations := (← j.getObj?).get? "annotations"
+  exactFields (fields ++ annotations.toList.map (fun _ => "annotations")) j
+  rejectFields ["refs", "newRef", "getRef", "setRef"] j
+  validateBatch2 j
+  validateSyntaxFieldsWith true j
+  validateIntegerConstants j
+  validateRanges 0 j
+  let inputs ← j.getObjValAs? (List Input) "inputs"
+  let keys := inputs.map fun i => (i.group, i.name)
+  if keys.eraseDups.length != keys.length then throw "duplicate corpus input identity"
+  for i in inputs do
+    if i.excluded.isEmpty then
+      validateScopeAcceptance (toJson i)
+    validateDataTypes i.dataTypes
+    for constant in i.constants do
+      validateConstantBody (toJson constant.body)
+  return ⟨header, annotations, inputs⟩
+
+end V19
 end Benitoite.Exchange

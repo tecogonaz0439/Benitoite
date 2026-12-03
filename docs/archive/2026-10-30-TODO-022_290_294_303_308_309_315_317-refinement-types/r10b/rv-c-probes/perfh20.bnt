@@ -1,0 +1,37 @@
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function needEq(a: Integer, b: Integer{v | v = a}) -> Unit
+  ()
+end function
+function lt(a: Integer, b: Integer{v | a < v}) -> Unit
+  ()
+end function
+function pick(a: Integer, b: Integer) -> Integer{v | v = b}
+  return b
+end function
+function idf(x: Integer) -> Integer{v | v = x}
+  return x
+end function
+function g() -> Integer
+  return 0
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+function two[T](a: T, b: T) -> T
+  return a
+end function
+function snd[T](a: T, b: T) -> T
+  return b
+end function
+function chain(a0: Integer, a1: Integer{v | a0 < v}, a2: Integer{v | a1 < v}, a3: Integer{v | a2 < v}, a4: Integer{v | a3 < v}, a5: Integer{v | a4 < v}, a6: Integer{v | a5 < v}, a7: Integer{v | a6 < v}, a8: Integer{v | a7 < v}, a9: Integer{v | a8 < v}, a10: Integer{v | a9 < v}, a11: Integer{v | a10 < v}, a12: Integer{v | a11 < v}, a13: Integer{v | a12 < v}, a14: Integer{v | a13 < v}, a15: Integer{v | a14 < v}, a16: Integer{v | a15 < v}, a17: Integer{v | a16 < v}, a18: Integer{v | a17 < v}, a19: Integer{v | a18 < v}, a20: Integer{v | a19 < v}) -> Unit
+  ()
+end function
+function f() -> Unit
+  bind h <- chain(a0: _, a1: _, a2: _, a3: _, a4: _, a5: _, a6: _, a7: _, a8: _, a9: _, a10: _, a11: _, a12: _, a13: _, a14: _, a15: _, a16: _, a17: _, a18: _, a19: _, a20: _)
+  h(a0: 0, a1: 1, a2: 2, a3: 3, a4: 4, a5: 5, a6: 6, a7: 7, a8: 8, a9: 9, a10: 10, a11: 11, a12: 12, a13: 13, a14: 14, a15: 15, a16: 16, a17: 17, a18: 18, a19: 19, a20: 20)
+end function
+function main() -> Unit
+  ()
+end function

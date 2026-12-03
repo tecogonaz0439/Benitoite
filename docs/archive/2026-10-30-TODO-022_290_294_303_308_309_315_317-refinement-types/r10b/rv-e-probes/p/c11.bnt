@@ -1,0 +1,11 @@
+import Benitoite.Unofficial.IO.Console
+function need(n: Integer{v | 0 < v}) -> Unit uses Console.Write
+  Console.writeLine("need got ${n}")
+end function
+function g(x: Integer16) -> Unit uses Console.Write
+  bind y: Integer16{v | v < x} <- x - 1s16
+  Console.writeLine("BAD y=${y}")
+end function
+function main() -> Unit uses Console.Write
+  g(x: -32768s16)
+end function

@@ -1,0 +1,17 @@
+function refined(values: List[Integer]) -> Option[List[Integer]{v | 0 < List.length(v)}]
+  return match values with
+    case [] -> Option.None
+    case nonempty -> Option.Some(nonempty)
+  end match
+end function
+function direct(values: List[Integer]) -> Integer
+  return match values with
+    case [] -> 0
+    case nonempty ->
+      bind ok: List[Integer]{v | 0 < List.length(v)} <- nonempty
+      List.length(ok)
+  end match
+end function
+function main() -> Unit
+  return ()
+end function

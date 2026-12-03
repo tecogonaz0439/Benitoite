@@ -1,4 +1,4 @@
-//! タスクの起動・待ち・切り替えの冷たい経路（設計書 02-08「タスクの切り替え」）。
+//! タスクの起動・待ち・切り替えの冷たい経路（設計書 02-08「Task switching」）。
 use super::*;
 
 pub(in crate::vm) mod cancel;
@@ -169,7 +169,7 @@ fn boundary(
     // None を配送し、remove_timer で集合から外れる。残った親だけを期限の前に終えたものとして
     // Some を配送する。外側の期限の満了が内側の判定待ちを取り消す場合も、同じ順で扱える。
     // 配送は remove_timer で集合を変えるため、取り出してから生きている待ちを確かめ直す
-    // （TODO-197、設計書 02-08「タスクの起動と待ち方」）。
+    // （設計書 02-08「Spawning and awaiting tasks」）。
     for parent in std::mem::take(&mut state.scheduling.pending_timeouts) {
         let Some(value) = state.tasks.get(ctx, parent) else {
             continue;
@@ -219,7 +219,7 @@ fn switch_inner(
     if let Some(switch) = switch {
         if matches!(switch, Switch::Yield) {
             // ほかのタスクが計算を続けても短い出力を届ける。空の転送はポートが省く
-            // （設計書 02-09「出力のバッファ」）。
+            // （設計書 02-09「Output buffering」）。
             rt.stdout.request_transfer();
             rt.stderr.request_transfer();
         }
@@ -287,7 +287,7 @@ fn switch_inner(
             continue;
         }
         // attach より前の要求はシグナルの通知を持たないため、待つ前にも印を読む
-        // （設計書 02-08「タスクの切り替え」の「この待ちでも中断の印を調べる」）。
+        // （設計書 02-08「Task switching」の「この待ちでも中断の印を調べる」）。
         if state.stopping.is_none() && rt.interrupt.requested() {
             state.stopping = Some(StopReason::Interrupted);
             begin_stop_all(state, ctx)?;
@@ -313,7 +313,7 @@ fn switch_inner(
 
 // 既に全体を止めているときは、同じ失敗で停止を始め直しても進まない。
 // 残った所有と計数を手放し、最初の理由と既に集めた解放の失敗を保って終える
-// （02-08「止める手順」）。
+// （02-08「Shutdown procedure」）。
 #[cold]
 #[inline(never)]
 pub(super) fn stop_without_progress(state: &mut RunState, ctx: &mut NoGcCtx<'_>, stop: Stop) {
@@ -421,10 +421,20 @@ pub(super) fn dispatch(
     let args = read_range(
         ctx,
         active_window(state.segment_mut()?, cursor.locals.base, cursor.active.size)?,
-        &reg_range(instr.c(), reference.arity)?,
+        &reg_range(
+            instr.c(),
+            reference
+                .arity
+                .checked_add(reference.hidden)
+                .ok_or_else(|| missing("builtin argument count overflow"))?,
+        )?,
     )?;
     let decl =
         builtin_decl(reference.id).ok_or_else(|| missing("state builtin declaration missing"))?;
+    let ranges = resolve_call_ranges(program, reference, &args)?;
+    let ordinary = args
+        .get(..usize::from(reference.arity))
+        .ok_or_else(|| missing("builtin arguments missing"))?;
     let reply = {
         let mut services = super::super::state::BorrowedStateServices {
             current_task: state.current_task,
@@ -432,8 +442,8 @@ pub(super) fn dispatch(
             scheduler: &mut state.scheduler,
         };
         let mut call =
-            CallCtx::new(ctx, None, Some(&mut services), Some(at)).with_ranges(&reference.ranges);
-        (decl.raw)(&mut call, &args)?
+            CallCtx::new(ctx, None, Some(&mut services), Some(at)).with_ranges(ranges.as_slice());
+        (decl.raw)(&mut call, ordinary)?
     };
     match reply {
         Reply::Done(value) => {
@@ -698,7 +708,7 @@ pub(super) fn finish<'e>(
     value: Value<'e>,
 ) -> Result<Control, Stop> {
     if state.scheduling.main == Some(state.current_task) {
-        // テストの関数は `start_test` が置いた型で読む（設計書 02-11「テストの実行」）。
+        // テストの関数は `start_test` が置いた型で読む（設計書 02-11「Test execution」）。
         let kind = state.main_kind.unwrap_or(program.main_kind);
         state.scheduling.outcome = Some(main_outcome(kind, ctx, value)?);
     }
@@ -768,7 +778,7 @@ fn finish_task<'e>(
     if let Some((parent, _)) = spawner {
         if let Some(parent_value) = state.tasks.get(ctx, parent) {
             // 結果の所有は SpawnWait::children が続ける。取り消す候補の番号には
-            // 終わっていない子だけを残す（設計書 02-08「タスクの切り替え」）。
+            // 終わっていない子だけを残す（設計書 02-08「Task switching」）。
             ctx.host_mut::<TaskObj, _>(parent_value, |task, _| {
                 remove_member(&mut task.spawned, &mut state.scheduling.child_positions, id)
             })
@@ -822,7 +832,7 @@ fn deliver_all(state: &mut RunState, ctx: &mut NoGcCtx<'_>, parent: TaskId) -> R
         return Ok(());
     };
     // 全体停止では配送先を既に外している。SpawnWait は親自身の停止の完了で
-    // 手放し、子の完了では結果を判断も配送もしない（設計書 02-08「止める手順」）。
+    // 手放し、子の完了では結果を判断も配送もしない（設計書 02-08「Shutdown procedure」）。
     if state.scheduling.stopping {
         return Ok(());
     }
@@ -1055,7 +1065,7 @@ pub(super) fn begin_stop_all(state: &mut RunState, ctx: &mut NoGcCtx<'_>) -> Res
         let value = object(state, ctx, id)?;
         let mut reason = state.scheduler.waiting.get(&id).map(|w| w.reason);
         // 通常の解放を待っていた Exchange も、停止では待ちを外す。
-        // ほかのリソースの解放は完了を待つ（設計書 02-09「リソースの追跡」）。
+        // ほかのリソースの解放は完了を待つ（設計書 02-09「Resource tracking」）。
         let closed_exchange = if let Some(WaitReason::Release(resource)) = reason {
             crate::runtime::io::http::stop_exchange(&mut state.resources, resource)
         } else {

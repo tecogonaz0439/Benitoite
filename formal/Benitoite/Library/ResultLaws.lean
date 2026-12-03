@@ -2,7 +2,7 @@
 # 純粋な Result と二引数辞書の法則
 
 成功型を先に置き、通常の関数について法則を示す。本体の型付けとは独立した
-小モデルである（設計書 01-12「Resultの法則と二引数辞書の具体例」）。
+小モデルである（設計書 01-12「Result laws and concrete examples of two-argument dictionaries」）。
 -/
 namespace Benitoite.Library.ResultLaws
 

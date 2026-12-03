@@ -1,0 +1,127 @@
+<tmp>/s12b-example-prefix.lean:68:12: error: unsolved goals
+case isTrue.refl.right.right.right.left
+o : OpName
+h✝ : o = "fetch"
+⊢ ∀ (name : EffName) (ix : RangeIx),
+    (match Atom.name name ix with
+        | Atom.name n (RangeIx.fixed (RangeExpr.absolute Scope.Domain.Range.top)) => decide (n = "Source")
+        | x => false) =
+        true →
+      RangeIx.WF 1 ix
+<tmp>/s12b-example-prefix.lean:94:12: error: unsolved goals
+case isTrue.refl.isTrue.refl.right.right.left
+c : ClassName
+m : MethName
+h✝¹ : c = "Runner"
+h✝ : m = "run"
+⊢ Ty.RowsIn (fun x => False) unitTy ∧ Ty.RowsInList (fun x => False) []
+<tmp>/s12b-example-prefix.lean:119:10: error: unsolved goals
+case isTrue.refl.refine_5.isTrue.refl.isFalse.refl
+i : ImplName
+h✝² : i = "runner"
+m : MethName
+h✝¹ : m = "run"
+h✝ : ¬m = "run"
+⊢ Comp.SourceScoped method.rkinds.length (method.tparams.length + implementation.tparams.length) method.neffs
+    (implementation.dictTys.length + method.params.length) (Comp.ret (Val.const Const.unit))
+<tmp>/s12b-example-prefix.lean:68:20: warning: This simp argument is unused:
+  SignatureScopedR
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [operation, OpDecl.tel, signatureTel, Ty.SourceScoped, Ty.WF, Tel.WF, Ty.WFList, Ty.RowsIn, Tel.RowsIn,
+    Ty.RowsInList, Ty.RangesScoped, Tel.RangesScoped, Eff.RowsIn, Eff.RangesScoped, rangesScopedTypes, Eff.single,
+    Eff.WF, Eff.Canonical, Eff.norm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<tmp>/s12b-example-prefix.lean:70:65: warning: This simp argument is unused:
+  Eff.single
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [SignatureScopedR, operation, OpDecl.tel, signatureTel, Ty.SourceScoped, Ty.WF, Tel.WF, Ty.WFList,
+    Ty.RowsIn, Tel.RowsIn, Ty.RowsInList, Ty.RangesScoped, Tel.RangesScoped, Eff.RowsIn, Eff.RangesScoped,
+    rangesScopedTypes, Eff.WF, Eff.Canonical, Eff.norm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<tmp>/s12b-example-prefix.lean:72:109: warning: This simp argument is unused:
+  Eff.single
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [operation, OpDecl.tel, signatureTel, Tel.RowsIn, Ty.RowsIn, Ty.RowsInList, Eff.RowsIn]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<tmp>/s12b-example-prefix.lean:76:20: warning: This simp argument is unused:
+  Eff.single
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [operation, OpDecl.tel, signatureTel, Ty.WF, Tel.WF, Ty.WFList, Eff.WF, Eff.Canonical, Eff.norm,
+    Ty.Sorted, Tel.Sorted, sortedEff, sortedTys, Ty.Declared, Tel.Declared, declaredEff, declaredTys, TypeCtx.values]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<tmp>/s12b-example-prefix.lean:146:10: error: 'change' tactic failed, pattern
+  TelBodyTyR program builtins StoreTy.empty (QTel method.tel) [Scope.Domain.Kind.path] [] [] []
+    (Tel.done unitTy Eff.empty) (Comp.ret (Val.const Const.unit))
+is not definitionally equal to target
+  have θ := typeEnvAt method.tparams.length [implementation.target] [];
+  have t := Tel.bind θ method.tel;
+  have C := method.tparams ++ TypeCtx.values implementation.tparams;
+  have Γ := bindParams [] (List.map (Ty.shift method.tparams.length 0) implementation.dictTys);
+  have t' := Tel.shiftV implementation.dictTys.length 0 t;
+  TelBodyTyR program builtins StoreTy.empty (QTel method.tel) method.rkinds C Γ [] t' (Comp.ret (Val.const Const.unit))
+<tmp>/s12b-example-prefix.lean:167:46: error: Tactic `assumption` failed
+
+l : EffName
+h✝ : l = "Source"
+ho : "fetch" ∈ ["fetch"]
+⊢ operation.eff = l
+<tmp>/s12b-example-prefix.lean:200:7: error: unsolved goals
+case wf
+⊢ Ty.WF 0 0 0 (Ty.subst [] [] implementation.target)
+
+case sorted
+⊢ Ty.Sorted [] (Ty.subst [] [] implementation.target)
+
+case declared
+⊢ Ty.Declared
+    { defs := fun x => none, cons := fun x => none, ops := fun o => if o = "fetch" then some operation else none,
+      effects := fun l => if l = "Source" then some ["fetch"] else none,
+      classes := fun c =>
+        if c = "Runner" then some { supers := [], methods := fun m => if m = "run" then some method else none }
+        else none,
+      impls := fun i => if i = "runner" then some implementation else none }
+    [] [] (Ty.subst [] [] implementation.target)
+<tmp>/s12b-example-prefix.lean:208:18: error: unsolved goals
+case zero
+a : Ty
+k : TyKind
+hd : HasTypeVQ program builtins StoreTy.empty Qempty [] [] [] (Val.dict "runner" [] []) (Ty.dict "Runner" a)
+ha : Ty.base BaseTy.unit = a
+hk : TyKind.value = k
+⊢ Ty.HasKind program [] a k ∧ ∀ (b t : Ty) (e : EffR), ¬a.core = b.cont t e
+<tmp>/s12b-example-prefix.lean:200:79: warning: This simp argument is unused:
+  unitTy
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Ty.WF, Ty.Sorted, Ty.Declared, program, owner]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<tmp>/s12b-example-prefix.lean:208:100: warning: This simp argument is unused:
+  Ty.HasKind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [method, owner, unitTy, TypeCtx.kinds, Ty.NotContCore, Ty.core]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<tmp>/s12b-example-prefix.lean:208:112: warning: This simp argument is unused:
+  Ty.NotContCore
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [method, owner, unitTy, TypeCtx.kinds, Ty.HasKind, Ty.core]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<tmp>/s12b-example-prefix.lean:208:128: warning: This simp argument is unused:
+  Ty.core
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [method, owner, unitTy, TypeCtx.kinds, Ty.HasKind, Ty.NotContCore]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

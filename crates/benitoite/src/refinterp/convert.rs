@@ -1,4 +1,4 @@
-//! 組み込みの関数を呼ぶときの値の変換（設計書 02-08「参照インタプリタ」）。
+//! 組み込みの関数を呼ぶときの値の変換（設計書 02-08「Reference interpreter」）。
 //! BuiltinBridge は評価の実行ごとに一つ持つ。呼び出しごとに区間を開き、引数と結果を区間の中で
 //! 変換し終えた後、回収の予算に従って回収する。中身を見せない値は Bridge の根の表で
 //! 保持し、独自の値には表の位置だけを持たせる。次の区間では表から読み直し、終了時に根を手放す。
@@ -46,7 +46,7 @@ pub(super) struct BuiltinBridge {
 
 // 関数と位置は評価器の値のまま保持する。ヒープには呼び出しの世代と、その呼び出しの表の
 // 番号だけを置くので、ヒープの値や Slot を辿る必要はない。世代を照合して、中身を見せない
-// 値の中に残った別の呼び出しの値を拒む（設計書 02-08「参照インタプリタ」）。
+// 値の中に残った別の呼び出しの値を拒む（設計書 02-08「Reference interpreter」）。
 #[derive(Debug)]
 struct RefValue {
     generation: u64,
@@ -87,11 +87,11 @@ impl BuiltinBridge {
         self.call_decl(decl, args, io, state)
     }
 
-    /// コア IR が保持した範囲の列を実行本体へ渡す（設計書 02-08「参照インタプリタ」）。
+    /// コア IR が保持した範囲の列を実行本体へ渡す（設計書 02-08「Reference interpreter」）。
     pub(super) fn call_scoped(
         &mut self,
         id: BuiltinId,
-        ranges: &[crate::types::scope::Range],
+        ranges: &[crate::types::scope::expr::RangeExpr],
         args: &[Value],
         io: &mut dyn IoServices,
         state: Option<&mut dyn StateServices>,
@@ -145,6 +145,7 @@ impl BuiltinBridge {
         }
         let runtime = self.externals.as_mut().ok_or_else(invalid_conversion)?;
         let table = &self.external_table;
+        let roots = &mut self.roots;
         let result = self.heap.epoch(|ctx| {
             let mut references = Vec::new();
             let mut session = ToHeapSession::default();
@@ -155,7 +156,7 @@ impl BuiltinBridge {
                         ctx,
                         v,
                         "external argument",
-                        &self.roots,
+                        roots,
                         &mut references,
                         self.generation,
                     )
@@ -174,7 +175,14 @@ impl BuiltinBridge {
                     Stop::Internal("reference external call interrupted without a source".into())
                 }
             })?;
-            FromHeapSession::default().convert(ctx, value, &mut |_| Err(invalid_conversion()))
+            // 状態を持つ外部の結果の handle も、組込みの不透明値と同じ根で保持する。
+            // 次の呼び出しでは値を作り直さず同じ handle を借りる（設計書 03-10「Execution」）。
+            FromHeapSession::default().convert(ctx, value, &mut |value| {
+                if ctx.kind(value) != Some(ObjKind::Opaque) {
+                    return Err(invalid_conversion());
+                }
+                Ok(Value::Opaque(roots.push(ctx, value).0))
+            })
         });
         if self.heap.collect_requested() {
             self.heap.collect(&self.roots);
@@ -207,7 +215,7 @@ impl BuiltinBridge {
     fn call_decl_scoped(
         &mut self,
         decl: &BuiltinDecl,
-        ranges: &[crate::types::scope::Range],
+        ranges: &[crate::types::scope::expr::RangeExpr],
         args: &[Value],
         io: &mut dyn IoServices,
         state: Option<&mut dyn StateServices>,
@@ -223,7 +231,7 @@ impl BuiltinBridge {
         };
         // 中身を見せない値の根は実行の終わりまで減らない。このため Value::Opaque の番号は
         // 実行の間同じ根を指し、区間ごとに番号で読み直せる。使い終えた値も保持し続けることは
-        // 残る弱さである（設計書 02-08「参照インタプリタ」）。
+        // 残る弱さである（設計書 02-08「Reference interpreter」）。
         let roots = &mut self.roots;
         let result = self.heap.epoch(|ctx| {
             let mut references = Vec::new();
@@ -255,7 +263,7 @@ impl BuiltinBridge {
                         .worker(wait)?;
                     done.complete(
                         &mut CallCtx::new(ctx, Some(&mut io), None, None)
-                            .with_ranges(ranges)
+                            .with_ranges(crate::builtins::iface::RangeRefs::of(ranges)?.as_slice())
                             .io_ctx()?,
                         &args,
                     )?
@@ -312,7 +320,7 @@ impl Drop for BuiltinBridge {
 
 // 番地は識別にだけ使い、元の Rc を表と同じ区間だけ保持する。
 // 種類とタグを含め、同じ並びを異なる値として使った場合の混同を防ぐ
-// （設計書 02-08「参照インタプリタ」）。
+// （設計書 02-08「Reference interpreter」）。
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 enum RefKey {
     Str(usize, usize),
@@ -549,7 +557,7 @@ enum FromHeap<'e> {
     Set { len: usize },
 }
 
-// 区間が閉じる前に、ヒープを指さない値へ戻す。リストは公開 API で読む（設計書 02-08「参照インタプリタ」）。
+// 区間が閉じる前に、ヒープを指さない値へ戻す。リストは公開 API で読む（設計書 02-08「Reference interpreter」）。
 impl FromHeapSession {
     fn convert<'e>(
         &mut self,
@@ -728,6 +736,302 @@ fn invalid_conversion() -> Stop {
     Stop::Internal("unsupported or malformed reference builtin value".into())
 }
 
+/// IR が保存した計画だけを読み、独自の値のまま検査する。
+#[inline(never)]
+pub(super) fn refine_check(
+    plan: &crate::types::check_plan::RefineCheckPlan,
+    args: &[Value],
+) -> Result<Value, Stop> {
+    refinement::check(plan, args)
+}
+
+// 参照側の観測はヒープの変換を経由しない。閉じた評価と計画の具体化だけを共有する
+// （設計書 02-08「Reference interpreter」、01-12「Closed predicate evaluation and capture」）。
+mod refinement {
+    use super::Value;
+    use crate::builtins::funcs::refinement::{check_result, validate_plan};
+    use crate::builtins::table::tags;
+    use crate::runtime::Stop;
+    use crate::runtime::refine_check::{Cursor, Scopes, evaluate_layer, keys_view};
+    use crate::types::check_plan::{CheckNode, KeyView, RefineCheckPlan};
+    use crate::types::refine::{ConName, Sort, Term};
+    use crate::types::scope::{Endpoint, HostTarget, Kind, Path, Port, Target};
+    use std::rc::Rc;
+
+    pub(super) fn check(plan: &RefineCheckPlan, args: &[Value]) -> Result<Value, Stop> {
+        let (value, values) = args.split_first().ok_or_else(invalid)?;
+        validate_plan(plan, values.len())?;
+        let mut scopes = Scopes::default();
+        let env = plan
+            .env
+            .iter()
+            .zip(values)
+            .map(|(slot, value)| {
+                let term = convert(
+                    value,
+                    plan,
+                    Cursor {
+                        id: slot.shape,
+                        scope: None,
+                    },
+                    &mut scopes,
+                )?
+                .ok_or_else(invalid)?;
+                Ok((slot.var.clone(), term))
+            })
+            .collect::<Result<Vec<_>, Stop>>()?;
+        let mut cursor = Cursor {
+            id: plan.root,
+            scope: None,
+        };
+        let mut layers = Vec::new();
+        loop {
+            let (resolved, node) = scopes.resolve(plan, cursor, false)?;
+            let CheckNode::Refined { inner, layer } = node else {
+                break;
+            };
+            if layers.len() >= plan.nodes.len() {
+                return Err(invalid());
+            }
+            cursor = resolved.child(*inner);
+            layers.push((cursor, layer));
+        }
+        let mut accepted = true;
+        let mut assignment = env.clone();
+        for (inner, layer) in layers.into_iter().rev() {
+            let term = if layer.sort.is_some() {
+                convert(value, plan, inner, &mut scopes)?
+            } else {
+                None
+            };
+            if !evaluate_layer(layer, &mut assignment, term)? {
+                accepted = false;
+                break;
+            }
+        }
+        check_result(
+            value.clone(),
+            &plan.expected,
+            accepted,
+            |s| Ok(Value::Str(Rc::from(s))),
+            |tag, value| Ok(Value::ctor(tag, vec![value])),
+        )
+    }
+
+    enum Composite {
+        List,
+        Map,
+        Set,
+        Data(ConName),
+    }
+    enum Work<'a> {
+        Visit(&'a Value, Cursor),
+        Count(usize),
+        Finish(Composite, usize),
+    }
+    fn convert(
+        value: &Value,
+        plan: &RefineCheckPlan,
+        cursor: Cursor,
+        scopes: &mut Scopes,
+    ) -> Result<Option<Term>, Stop> {
+        let mut pending = vec![Work::Visit(value, cursor)];
+        let mut ready = Vec::new();
+        while let Some(work) = pending.pop() {
+            match work {
+                Work::Count(n) => ready.push(Some(Term::Integer(
+                    i128::try_from(n).map_err(|_| invalid())?,
+                ))),
+                Work::Finish(kind, count) => {
+                    let start = ready.len().checked_sub(count).ok_or_else(invalid)?;
+                    let fields = ready.split_off(start);
+                    let term = match kind {
+                        Composite::List => Term::ListValue(fields),
+                        Composite::Set => Term::SetValue(fields),
+                        Composite::Data(constructor) => Term::DataValue {
+                            constructor,
+                            fields,
+                        },
+                        Composite::Map => {
+                            let mut keys = Vec::new();
+                            let mut values = Vec::new();
+                            let mut fields = fields.into_iter();
+                            while let Some(key) = fields.next() {
+                                keys.push(key);
+                                values.push(fields.next().ok_or_else(invalid)?);
+                            }
+                            Term::MapValue { keys, values }
+                        }
+                    };
+                    ready.push(Some(term));
+                }
+                Work::Visit(value, cursor) => {
+                    let (cursor, node) = scopes.resolve(plan, cursor, true)?;
+                    match node {
+                        CheckNode::Opaque | CheckNode::Unobserved => ready.push(None),
+                        CheckNode::Scalar(sort) => ready.push(Some(scalar(value, sort)?)),
+                        CheckNode::Target(kind) => {
+                            ready.push(Some(Term::TargetValue(target(value, *kind)?)))
+                        }
+                        CheckNode::List(element) => {
+                            let Value::List(values) = value else {
+                                return Err(invalid());
+                            };
+                            pending.push(Work::Finish(Composite::List, values.items.len()));
+                            pending.extend(
+                                values
+                                    .items
+                                    .iter()
+                                    .rev()
+                                    .map(|v| Work::Visit(v, cursor.child(*element))),
+                            );
+                        }
+                        CheckNode::Set { element, keys } => {
+                            let Value::Set(values) = value else {
+                                return Err(invalid());
+                            };
+                            let counted = keys_view(plan, cursor.child(*element), *keys, scopes)?
+                                == KeyView::Counted;
+                            pending.push(Work::Finish(Composite::Set, values.items.len()));
+                            pending.extend(values.items.iter().enumerate().rev().map(|(i, v)| {
+                                if counted {
+                                    Work::Count(i)
+                                } else {
+                                    Work::Visit(v, cursor.child(*element))
+                                }
+                            }));
+                        }
+                        CheckNode::Map {
+                            key,
+                            value: item,
+                            keys,
+                        } => {
+                            let Value::Map(values) = value else {
+                                return Err(invalid());
+                            };
+                            let (pairs, remainder) = values.items.as_chunks::<2>();
+                            if !remainder.is_empty() {
+                                return Err(invalid());
+                            }
+                            let counted = keys_view(plan, cursor.child(*key), *keys, scopes)?
+                                == KeyView::Counted;
+                            pending.push(Work::Finish(Composite::Map, values.items.len()));
+                            for (i, [key_value, item_value]) in pairs.iter().enumerate().rev() {
+                                pending.push(Work::Visit(item_value, cursor.child(*item)));
+                                pending.push(if counted {
+                                    Work::Count(i)
+                                } else {
+                                    Work::Visit(key_value, cursor.child(*key))
+                                });
+                            }
+                        }
+                        CheckNode::Data { decl, args } => {
+                            let declaration = plan
+                                .decls
+                                .get(usize::try_from(decl.0).map_err(|_| invalid())?)
+                                .ok_or_else(invalid)?;
+                            let Value::Ctor { tag, args: values } = value else {
+                                return Err(invalid());
+                            };
+                            let ctor = declaration
+                                .ctors
+                                .iter()
+                                .find(|ctor| ctor.tag == *tag)
+                                .ok_or_else(invalid)?;
+                            if values.items.len() != ctor.fields.len() {
+                                return Err(invalid());
+                            }
+                            let scope = Some(scopes.enter(args, cursor));
+                            pending.push(Work::Finish(
+                                Composite::Data(ctor.name.clone()),
+                                values.items.len(),
+                            ));
+                            pending.extend(
+                                values
+                                    .items
+                                    .iter()
+                                    .zip(&ctor.fields)
+                                    .rev()
+                                    .map(|(v, id)| Work::Visit(v, Cursor { id: *id, scope })),
+                            );
+                        }
+                        CheckNode::Refined { .. } | CheckNode::Param(_) => return Err(invalid()),
+                    }
+                }
+            }
+        }
+        if ready.len() != 1 {
+            return Err(invalid());
+        }
+        ready.pop().ok_or_else(invalid)
+    }
+
+    fn scalar(value: &Value, sort: &Sort) -> Result<Term, Stop> {
+        Ok(match (sort, value) {
+            (Sort::Integer, Value::Int(n)) => Term::Integer(i128::from(*n)),
+            (Sort::Integer, Value::Int8(n)) => Term::Integer(i128::from(*n)),
+            (Sort::Integer, Value::Int16(n)) => Term::Integer(i128::from(*n)),
+            (Sort::Integer, Value::Int32(n)) => Term::Integer(i128::from(*n)),
+            (Sort::Integer, Value::Byte(n)) => Term::Integer(i128::from(*n)),
+            (Sort::Integer, Value::UInt16(n)) => Term::Integer(i128::from(*n)),
+            (Sort::Integer, Value::UInt32(n)) => Term::Integer(i128::from(*n)),
+            (Sort::Integer, Value::UInt64(n)) => Term::Integer(i128::from(*n)),
+            (Sort::Character, Value::Char(c)) => Term::Character(*c),
+            (Sort::Float64, Value::Float(n)) => Term::Float64(n.to_bits()),
+            (Sort::Float32, Value::Float32(n)) => Term::Float32(n.to_bits()),
+            (Sort::Boolean, Value::Bool(b)) => Term::Boolean(*b),
+            (Sort::Unit, Value::Unit) => Term::Unit,
+            (Sort::Decimal, Value::Decimal(d)) => Term::Decimal {
+                coefficient: d.mantissa(),
+                scale: u32::from(d.scale()),
+            },
+            (Sort::String, Value::Str(s)) => Term::String(s.to_string().into()),
+            (Sort::Bytes, Value::Bytes(b)) => Term::BytesValue(b.to_vec().into()),
+            _ => return Err(invalid()),
+        })
+    }
+
+    fn record(value: &Value, count: usize) -> Result<&[Value], Stop> {
+        let Value::Ctor {
+            tag: tags::RECORD,
+            args,
+        } = value
+        else {
+            return Err(invalid());
+        };
+        if args.items.len() != count {
+            return Err(invalid());
+        }
+        Ok(&args.items)
+    }
+    fn target(value: &Value, kind: Kind) -> Result<Target, Stop> {
+        match kind {
+            Kind::Path => {
+                let [Value::Str(path)] = record(value, 1)? else {
+                    return Err(invalid());
+                };
+                Ok(Target::Path(Path::parse(path).map_err(|_| invalid())?))
+            }
+            Kind::Endpoint => {
+                let [request, Value::Str(host), Value::Int(port)] = record(value, 3)? else {
+                    return Err(invalid());
+                };
+                record(request, 5)?;
+                Ok(Target::Endpoint(Endpoint {
+                    host: HostTarget::parse(host).map_err(|_| invalid())?,
+                    port: Port::from_int(*port).ok_or_else(invalid)?,
+                }))
+            }
+            Kind::Host => Err(invalid()),
+        }
+    }
+    #[cold]
+    #[inline(never)]
+    fn invalid() -> Stop {
+        Stop::Internal("refinement plan and reference value disagree".into())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
@@ -801,6 +1105,15 @@ mod tests {
     fn shared_arguments_reuse_heap_objects() {
         let mut bridge = stress_bridge();
         let mut io = TestIo {
+            path_env: crate::types::scope::expr::PathEnv::new(
+                crate::types::scope::Path::parse("/scripts").unwrap(),
+                crate::types::scope::Path::parse("/work").unwrap(),
+                Some(crate::types::scope::Path::parse("/home").unwrap()),
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
             directory: PathBuf::from("."),
         };
         for value in shared_inputs() {
@@ -826,6 +1139,15 @@ mod tests {
     fn shared_results_reuse_reference_objects() {
         let mut bridge = stress_bridge();
         let mut io = TestIo {
+            path_env: crate::types::scope::expr::PathEnv::new(
+                crate::types::scope::Path::parse("/scripts").unwrap(),
+                crate::types::scope::Path::parse("/work").unwrap(),
+                Some(crate::types::scope::Path::parse("/home").unwrap()),
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
             directory: PathBuf::from("."),
         };
         for value in shared_inputs() {
@@ -859,6 +1181,15 @@ mod tests {
         }
         let mut bridge = stress_bridge();
         let mut io = TestIo {
+            path_env: crate::types::scope::expr::PathEnv::new(
+                crate::types::scope::Path::parse("/scripts").unwrap(),
+                crate::types::scope::Path::parse("/work").unwrap(),
+                Some(crate::types::scope::Path::parse("/home").unwrap()),
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
             directory: PathBuf::from("."),
         };
         let mut value = done(bridge.call_decl(&shared_result::DECL, &[value], &mut io, None));
@@ -903,6 +1234,15 @@ mod tests {
         ]);
         let mut bridge = stress_bridge();
         let mut io = TestIo {
+            path_env: crate::types::scope::expr::PathEnv::new(
+                crate::types::scope::Path::parse("/scripts").unwrap(),
+                crate::types::scope::Path::parse("/work").unwrap(),
+                Some(crate::types::scope::Path::parse("/home").unwrap()),
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
             directory: PathBuf::from("."),
         };
         let Value::Ctor { args, .. } = done(bridge.call_decl(
@@ -936,6 +1276,15 @@ mod tests {
     fn reference_generations_are_rejected_after_an_epoch() {
         let mut bridge = stress_bridge();
         let mut io = TestIo {
+            path_env: crate::types::scope::expr::PathEnv::new(
+                crate::types::scope::Path::parse("/scripts").unwrap(),
+                crate::types::scope::Path::parse("/work").unwrap(),
+                Some(crate::types::scope::Path::parse("/home").unwrap()),
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
             directory: PathBuf::from("."),
         };
         let wrapped =
@@ -1055,7 +1404,7 @@ mod tests {
             let nan = to_heap(ctx, &Value::Float(f64::NAN), "test").unwrap();
             assert!(matches!(from_heap(ctx, nan).unwrap(), Value::Float(x) if x.is_nan()));
         });
-        // IOError は非等値の型なので、種類と理由の保存を別に確かめる（設計書 01-06「等値の型」）。
+        // IOError は非等値の型なので、種類と理由の保存を別に確かめる（設計書 01-06「Equality types」）。
         for kind in 0..=8 {
             let input = Value::IoError {
                 kind,
@@ -1119,10 +1468,20 @@ mod tests {
     fn unsupported_and_malformed_values_are_internal_errors() {
         let mut bridge = stress_bridge();
         let mut io = TestIo {
+            path_env: crate::types::scope::expr::PathEnv::new(
+                crate::types::scope::Path::parse("/scripts").unwrap(),
+                crate::types::scope::Path::parse("/work").unwrap(),
+                Some(crate::types::scope::Path::parse("/home").unwrap()),
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
             directory: PathBuf::from("."),
         };
         let func = Value::Func(Rc::new(Closure {
             code: FunctionCode::TopFn(crate::base::BindingId(0)),
+            ranges: Rc::default(),
             captures: vec![],
             impl_dicts: Rc::new(Values { items: vec![] }),
         }));
@@ -1148,11 +1507,15 @@ mod tests {
     }
 
     struct TestIo {
+        path_env: crate::types::scope::expr::PathEnv,
         directory: PathBuf,
     }
     impl IoServices for TestIo {
         fn write_output(&mut self, _stream: Stream, _text: &str) -> Result<Option<IoWait>, Stop> {
             panic!("unexpected output")
+        }
+        fn path_env(&self) -> &crate::types::scope::expr::PathEnv {
+            &self.path_env
         }
         fn arguments(&self) -> &[String] {
             &[]
@@ -1225,6 +1588,15 @@ mod tests {
             ..HeapConfig::default()
         });
         let mut io = TestIo {
+            path_env: crate::types::scope::expr::PathEnv::new(
+                crate::types::scope::Path::parse("/scripts").unwrap(),
+                crate::types::scope::Path::parse("/work").unwrap(),
+                Some(crate::types::scope::Path::parse("/home").unwrap()),
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
             directory: PathBuf::from("."),
         };
         let args = [Value::Str(Rc::from("ab")), Value::Int(128)];
@@ -1252,6 +1624,15 @@ mod tests {
     fn samples_match_direct_bodies_and_preserve_stops() {
         let mut bridge = stress_bridge();
         let mut io = TestIo {
+            path_env: crate::types::scope::expr::PathEnv::new(
+                crate::types::scope::Path::parse("/scripts").unwrap(),
+                crate::types::scope::Path::parse("/work").unwrap(),
+                Some(crate::types::scope::Path::parse("/home").unwrap()),
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
             directory: PathBuf::from("."),
         };
         let mut direct_heap = Heap::new(HeapConfig::default());
@@ -1361,6 +1742,15 @@ mod tests {
         std::fs::write(directory.0.join("valid"), "hello あ\n").unwrap();
         std::fs::write(directory.0.join("invalid"), [0xff]).unwrap();
         let mut io = TestIo {
+            path_env: crate::types::scope::expr::PathEnv::new(
+                crate::types::scope::Path::parse("/scripts").unwrap(),
+                crate::types::scope::Path::parse("/work").unwrap(),
+                Some(crate::types::scope::Path::parse("/home").unwrap()),
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
             directory: directory.0.clone(),
         };
         let mut bridge = stress_bridge();
@@ -1474,6 +1864,15 @@ mod tests {
     fn exit_spawn_and_other_waits_remain_distinct() {
         let mut bridge = stress_bridge();
         let mut io = TestIo {
+            path_env: crate::types::scope::expr::PathEnv::new(
+                crate::types::scope::Path::parse("/scripts").unwrap(),
+                crate::types::scope::Path::parse("/work").unwrap(),
+                Some(crate::types::scope::Path::parse("/home").unwrap()),
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
             directory: PathBuf::from("."),
         };
         assert!(matches!(
@@ -1490,7 +1889,7 @@ mod tests {
         assert!(bridge.heap.object_ids().is_empty());
     }
     builtin! {
-        /// 中身を見せない値は、変換の境目の表でだけ保持する（設計書 02-08「参照インタプリタ」）。
+        /// 中身を見せない値は、変換の境目の表でだけ保持する（設計書 02-08「Reference interpreter」）。
         name = "Test.makeOpaque",
         pure fn make_opaque(ctx) -> HeapValue<'e> { Ok(ctx.alloc_opaque(Opaque)) }
     }
@@ -1508,6 +1907,15 @@ mod tests {
     fn opaque_values_remain_rooted_across_builtin_calls() {
         let mut bridge = stress_bridge();
         let mut io = TestIo {
+            path_env: crate::types::scope::expr::PathEnv::new(
+                crate::types::scope::Path::parse("/scripts").unwrap(),
+                crate::types::scope::Path::parse("/work").unwrap(),
+                Some(crate::types::scope::Path::parse("/home").unwrap()),
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
             directory: PathBuf::from("."),
         };
         let value = done(bridge.call_decl(&make_opaque::DECL, &[], &mut io, None));

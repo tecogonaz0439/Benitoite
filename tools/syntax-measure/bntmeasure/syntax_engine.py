@@ -3,30 +3,30 @@
 
 tools/grammar-check/syntax_engine.py を、2026-09-29 の構文の変更の前の状態
 （コミット c93ebf7 の時点）で写したものである。測定を再現できるように、この道具は設計書の現在の
-01-01・01-02 と grammar-check の定数に依存しない。字句の規則は変更前の 01-01「字句構造」に、
-文法は変更前の 01-02「初回リリース版の文法の全体」（variants/V00/baseline-syntax.md に写した）に従う。
+01-01・01-02 と grammar-check の定数に依存しない。字句の規則は変更前の 01-01 の見出し `字句構造` に、
+文法は変更前の 01-02 の見出し `初回リリース版の文法の全体`（variants/V00/baseline-syntax.md に写した）に従う。
 案ごとに字句の規則を変えられるように、キーワード・記号・改行の規則を LexConfig にまとめる。
 この写しの字句解析・照合の処理と BASELINE_* の値を変えない。変えると、記録済みの測定と結果が合わなくなる。
 """
 import os
 import re
 
-# 01-01「キーワード」と、初回リリース版で加えるキーワード
+# 01-01「Keywords」と、初回リリース版で加えるキーワード
 BASELINE_KEYWORDS = frozenset(
     'and case div do effect else end false function if lambda let not of or return then true try '
     'type uses when lazy with trait implement record import public mod handle resume const'.split())
-# 01-01「演算子と区切り記号」。長いものを先に照合する
+# 01-01「Operators and delimiters」。長いものを先に照合する
 BASELINE_SYMBOLS = ('..', '|>', '->', '<>', '<=', '>=',
                     '+', '-', '*', '/', '<', '>', '=', ':', ',', '.', '(', ')', '[', ']', '{', '}', '_', '&', '@')
-# 01-01「改行による区切り」の規則 2（直前の字句）と規則 3（直後の字句）
+# 01-01「Line breaks as separators」の規則 2（直前の字句）と規則 3（直後の字句）
 BASELINE_RULE2 = frozenset('+ - * / = <> < <= > >= |> -> : , . ( [ &'.split()) | frozenset(
     'and or not div mod case else function if lambda let of return then type uses when do implement '
     'import lazy public record trait try with handle'.split())
 BASELINE_RULE3 = frozenset('+ * / = <> < <= > >= and or div mod |> . -> else then of do'.split())
-# ブロックを開くキーワード（01-01「改行による区切り」）
+# ブロックを開くキーワード（01-01「Line breaks as separators」）
 BASELINE_BLOCK_KEYWORDS = frozenset('lambda if case with lazy handle'.split())
 # 分岐の語と、その分岐を持つブロックと、ガードを終える字句。
-# when の後、同じ深さの : までの if はガードであり、ブロックを開かない（01-01、01-02「パターンの拡張」）
+# when の後、同じ深さの : までの if はガードであり、ブロックを開かない（01-01、01-02「Pattern extensions (first release)」）
 BASELINE_ARM_RULES = (('when', 'case', ':'), ('when', 'handle', ':'))
 
 # 変更前の 01-02 の写し（git show c93ebf7:doc/design/01-spec/01-02-syntax.md と同じ内容）
@@ -93,7 +93,7 @@ def lex(src, cfg=BASELINE):
     i = 0
     n = len(src)
     nl = None  # 直前の字句の後に現れた最初の改行の位置
-    # シェバンの行（設計書 01-01「シェバンの行（初回リリース版）」）: 先頭の #! から行末までを読み飛ばす
+    # シェバンの行（設計書 01-01「Shebang lines (first release)」）: 先頭の #! から行末までを読み飛ばす
     if src.startswith('﻿'):
         i = 1
     if src.startswith('#!', i):
@@ -334,7 +334,7 @@ class Matcher:
 
     track を真にすると、読めなかった位置のうち最も先のものと、そこで期待した字句を記録する。
     診断はこの記録から作る。described に挙げた規則が、その位置から一つも読めなかったときは、
-    その規則の名前を期待したものとして記録する（「式」「型」など、字句の一覧より読みやすい）。
+    その規則の名前を期待したものとして記録する（`式`・`型`など、字句の一覧より読みやすい）。
     """
 
     def __init__(self, rules, toks, track=False, described=()):
@@ -430,7 +430,7 @@ class Matcher:
 
 
 def baseline_grammar_text(path=BASELINE_SYNTAX):
-    """変更前の 01-02 の写しから、補助規則（CommaList・LineList）と「初回リリース版の文法の全体」の EBNF を取り出す。"""
+    """変更前の 01-02 の写しから、補助規則（CommaList・LineList）と見出し `初回リリース版の文法の全体` の EBNF を取り出す。"""
     syn = open(path, encoding='utf-8').read()
     helpers = re.search(r'```text\n(CommaList.*?)```', syn, re.S).group(1)
     full = re.search(r'### 初回リリース版の文法の全体.*?```text\n(.*?)```', syn, re.S).group(1)

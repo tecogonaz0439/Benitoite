@@ -1,0 +1,7 @@
+type Pos = Integer{v | 0 < v}
+data Box[T]
+  Box(T)
+end data
+function boxes(a: Box[Pos], b: Box[Pos]) -> Boolean
+  return a = b
+end function

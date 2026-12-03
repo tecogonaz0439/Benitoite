@@ -1,8 +1,8 @@
-//! 同梱の Agent Skill の参照の文書の生成（設計書 06-06「同梱の Agent Skill の構成」）。
+//! 同梱の Agent Skill の参照の文書の生成（設計書 06-06「Bundled Agent Skill layout」）。
 //! 生成の道具（`examples/gen_skill.rs`）と、生成物が古くないことのテスト（`tests/skill_docs.rs`）が呼ぶ。
 //!
 //! 生成物は、構文の章・標準ライブラリのソース・組み込みの型名の表・診断の表から決まる。
-//! 実行の日時や環境を読まない（設計書 06-06「同梱の Agent Skill の構成」）。
+//! 実行の日時や環境を読まない（設計書 06-06「Bundled Agent Skill layout」）。
 
 use crate::base::{FileId, IdGen, SourceKind, Span};
 use crate::diag::codes::ALL;
@@ -26,7 +26,7 @@ pub struct GeneratedFile {
 /// 生成物の見出しと固定の文（06-06 により生成物の本文は英語）。
 mod text {
     pub const FAILURE_CONTRACT: &str = "The standard effect `Failure.Fail[E]` takes one error type. `Failure.raise` aborts to the nearest failure clause; `resume` is forbidden in that clause. A handle may contain either one failure clause or ordinary operation clauses. Catching removes only the body failure; a clause may raise a different error type. A row beside an explicit Failure.Fail in any part of a declared signature excludes failures (for example `Rest excludes Failure.Fail`). This condition is retained through higher-order values and modules, and is never inferred from a function body. Other effects take no type arguments. Handle every failure before main or a test returns. The error type requires neither Show nor equality.";
-    pub const GRAMMAR_HEADING: &str = "初回リリース版の文法の全体";
+    pub const GRAMMAR_HEADING: &str = "Full first-release grammar";
     pub const GRAMMAR_TITLE: &str = "# Benitoite grammar";
     pub const GRAMMAR_INTRO: &str = "The base grammar of Benitoite in EBNF. \
 `{ ... }` means zero or more repetitions, `[ ... ]` means optional, and `|` separates alternatives. \
@@ -181,7 +181,7 @@ function with different names needs an explicit lambda wrapper. See \
     pub const DIAG_LABEL: &str = "- Label:";
     pub const CODE_FENCE: &str = "```benitoite";
     pub const BUNDLE_HEADER: &str =
-        "//! 同梱の Agent Skill の埋め込みの一覧（設計書 06-06「同梱の Agent Skill の構成」）。
+        "//! 同梱の Agent Skill の埋め込みの一覧（設計書 06-06「Bundled Agent Skill layout」）。
 //! 生成の道具（`cargo run -p benitoite --example gen_skill`）が書いたファイルであり、手で直さない。
 
 use super::SkillFile;
@@ -189,7 +189,7 @@ use super::SkillFile;
 /// Skill のすべてのファイル。`path` は Skill の中のパスである。
 ";
     pub const NO_GRAMMAR_HEADING: &str =
-        "the syntax chapter has no heading `初回リリース版の文法の全体`";
+        "the syntax chapter has no heading `Full first-release grammar`";
     pub const NO_GRAMMAR_BLOCK: &str =
         "the grammar section of the syntax chapter has no code block";
     pub const PARSE_FAILED: &str = "cannot parse the standard library source";
@@ -244,7 +244,7 @@ pub fn generate_references(syntax_chapter: &str) -> Result<Vec<GeneratedFile>, S
     Ok(files)
 }
 
-/// 構文の章の「初回リリース版の文法の全体」の節の最初のコードブロックから、日本語の注釈を除いた文法を作る。
+/// 最初のコードブロックから注釈を除いた文法を作る（設計書 01-02「Full first-release grammar」）。
 fn grammar(chapter: &str) -> Result<String, String> {
     let mut lines = chapter.lines();
     let heading_found = lines.any(|line| {
@@ -471,6 +471,8 @@ fn module_reference(module: &StdlibModuleSource, name: &str) -> Result<(String, 
             effects: &crate::base::BindingMap::default(),
             type_params: &type_params,
             effect_params: &[],
+            range_params: &[],
+            clause_ranges: &[],
         });
         out.push_str(&format!(
             "\n```text\n{}.{}[T, E]: {}\n```\n\n{}\n",
@@ -501,7 +503,7 @@ fn module_reference(module: &StdlibModuleSource, name: &str) -> Result<(String, 
 /// 宣言の頭をソースのとおりに切り出す。型の使用条件を示す `@extensible`・`@opaque` だけを `public` の前に残し、
 /// `@builtin` などの実装用の属性は含めない。
 /// 関数は戻りの型（`uses` があればその終わり）までとし、本体を除く。定数は型までとし、右辺を除く。
-/// 型・エフェクト・型クラスは、構成子・操作・メソッドの宣言を含む宣言の全体とする（設計書 06-06「同梱の Agent Skill の構成」）。
+/// 型・エフェクト・型クラスは、構成子・操作・メソッドの宣言を含む宣言の全体とする（設計書 06-06「Bundled Agent Skill layout」）。
 fn decl_head(source: &str, public: Span, decl: &TopDecl) -> Option<String> {
     let end = match &decl.item {
         Item::Fn(f) => match &f.uses {
@@ -548,7 +550,7 @@ fn decl_name(item: &Item) -> Option<&str> {
     Some(&name.text)
 }
 
-/// 接頭辞直後の一空白だけを除き、例や期待出力の字下げを保つ（設計書 02-02「docの位置対応」）。
+/// 接頭辞直後の一空白だけを除き、例や期待出力の字下げを保つ（設計書 02-02「Position mapping for doc comments」）。
 fn doc_text(text: &str) -> String {
     text.lines()
         .map(|line| line.strip_prefix(' ').unwrap_or(line))
@@ -589,7 +591,7 @@ pub fn bundle_source(paths: &[String]) -> String {
     }
     out.push_str("pub const FILES: &[SkillFile] = &[\n");
     for path in paths {
-        // ライセンス文はリポジトリの根に、ほかは処理系のクレートの `skill/` に置く（設計書 06-06「同梱の Agent Skill の構成」）。
+        // ライセンス文はリポジトリの根に、ほかは処理系のクレートの `skill/` に置く（設計書 06-06「Bundled Agent Skill layout」）。
         let source = if path.starts_with("LICENSE") {
             format!("../../../../../../{path}")
         } else {
@@ -637,13 +639,14 @@ mod tests {
 
     #[test]
     fn grammar_heading_without_block_is_an_error() {
-        let chapter = "### 初回リリース版の文法の全体\n\ntext\n\n### 次\n\n```text\nA = B .\n```\n";
+        let chapter =
+            "### Full first-release grammar\n\ntext\n\n### Next\n\n```text\nA = B .\n```\n";
         assert!(generate_references(chapter).is_err());
     }
 
     #[test]
     fn comments_and_lines_left_empty_are_removed() {
-        let chapter = "### 初回リリース版の文法の全体\n\n```text\n(* 注釈 *)\nA = B . (* 説明 *)\n\nC = D .\n```\n";
+        let chapter = "### Full first-release grammar\n\n```text\n(* EBNF note *)\nA = B . (* inline note *)\n\nC = D .\n```\n";
         let files = generate_references(chapter).unwrap();
         let grammar = files
             .iter()

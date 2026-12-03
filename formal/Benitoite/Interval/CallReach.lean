@@ -6,7 +6,7 @@ import Benitoite.Interval.SyntacticReach
 構文だけの候補範囲に、元のキーによる認定を加え、未認定 call の内側を除く。
 固定域の契約を持つ純粋なシフトの call 自身と、その引数を追加する。
 列と述語はいずれも証明用であり、解析器の出力・走査・予算には加えない。
-（設計書 01-12「区間解析の予算付きの式とフロー」）。
+（設計書 01-12「Budgeted expressions and flow for interval analysis」）。
 -/
 namespace Benitoite.Interval.BudgetAnalysis
 open Benitoite.Surface Benitoite.Release Budget

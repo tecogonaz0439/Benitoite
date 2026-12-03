@@ -1,0 +1,10 @@
+record P
+  n: Integer
+  f: function(x: Integer, y: Integer{v | x < v}) -> Unit
+end record
+function g() -> Unit
+  ()
+end function
+function main() -> Unit
+  ()
+end function

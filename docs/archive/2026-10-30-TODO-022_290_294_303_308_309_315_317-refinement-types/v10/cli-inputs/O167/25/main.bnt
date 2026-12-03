@@ -1,0 +1,4 @@
+type Good = Integer{v | 0 < v and v < 10}
+function main() -> Unit
+  ()
+end function

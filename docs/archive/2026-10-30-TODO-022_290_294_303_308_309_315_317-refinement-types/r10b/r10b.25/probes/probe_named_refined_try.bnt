@@ -1,0 +1,10 @@
+function h(r: Result[Integer{v | 0 < v}, String], a: Integer) -> Result[Integer{v | 0 < v}, String]
+  return r
+end function
+function f(r: Result[Integer{v | 0 < v}, String]) -> Result[Unit, String]
+  bind n: Integer{v | 0 < v} <- try h(r: r, a: 1) or return
+  return Result.Ok(())
+end function
+function main() -> Unit
+  ()
+end function

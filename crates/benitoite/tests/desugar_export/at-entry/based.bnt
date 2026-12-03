@@ -1,0 +1,5 @@
+import Benitoite.Unofficial.Scope
+function sample(bases: Scope.PathBases) -> Unit
+ bind _ <- Scope.checkPathInAt(bases: bases, pattern: "{root}/a", path: "/a")
+ ()
+end function

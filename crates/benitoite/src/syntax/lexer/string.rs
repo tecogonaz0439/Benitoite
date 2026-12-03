@@ -1,4 +1,4 @@
-//! 文字列と補間の切り出し（設計書 01-01「文字列リテラル」「複数行の文字列と raw 文字列（初回リリース版）」、02-03）。
+//! 文字列と補間の切り出し（設計書 01-01「String literals」「Multiline strings and raw strings (first release)」、02-03）。
 //! 字下げを先に調べ、読み進める位置は元のソースのバイト位置のまま保つ。
 
 use super::*;
@@ -31,7 +31,7 @@ struct Frame {
 }
 
 impl Lexer<'_> {
-    /// 文脈を積んで進める。入れ子の文字列からこの関数を呼ばない（設計書 02-03「文字列補間と複数行の文字列の切り出し」）。
+    /// 文脈を積んで進める。入れ子の文字列からこの関数を呼ばない（設計書 02-03「Lexing string interpolation and multiline strings」）。
     pub(super) fn string(&mut self, start: usize, raw: bool) -> usize {
         let (frame, mut i) = self.open_string(start, raw);
         let mut stack = vec![frame];
@@ -208,7 +208,7 @@ impl Lexer<'_> {
         i
     }
 
-    /// 入れ子の開きが改行を含んでも、補間の式はその改行の手前で終える（設計書 01-01「文字列リテラル」）。
+    /// 入れ子の開きが改行を含んでも、補間の式はその改行の手前で終える（設計書 01-01「String literals」）。
     fn open_nested_string(
         &mut self,
         stack: &mut Vec<Frame>,
@@ -299,7 +299,7 @@ impl Lexer<'_> {
     fn finish_string(&mut self, frame: Frame, end: usize) {
         if !frame.ok {
             // 消した記号の字句は parser に届かない。数の診断は、文字列全体が
-            // 不正でも元の誤りなので保つ（設計書 02-03「字句の誤り」）。
+            // 不正でも元の誤りなので保つ（設計書 02-03「Lexical errors」）。
             let removed = self.pending.split_off(frame.pending_mark);
             self.pending.extend(
                 removed

@@ -1,0 +1,24 @@
+{
+  "command": [
+    "env",
+    "BENITOITE_DESUGAR_DIFF_DIR=target/r30.33/continued7/exact-export",
+    "cargo",
+    "test",
+    "-p",
+    "benitoite",
+    "--test",
+    "desugar_export",
+    "--",
+    "--exact",
+    "scope_tables::at_entry::exports_at_runtime_correspondence",
+    "--nocapture"
+  ],
+  "exit": 0,
+  "seconds": 0.495,
+  "bytes": 345,
+  "sha256": "d708ea3e03039c13882342dc3bee4b40396eb555aadc36d70a4601343524a2b0",
+  "lines": [
+    "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+    "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 59 filtered out; finished in 0.37s"
+  ]
+}

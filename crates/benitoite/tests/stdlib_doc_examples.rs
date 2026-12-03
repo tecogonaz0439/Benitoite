@@ -1,5 +1,5 @@
 //! 標準ソースのdocの代表例を、利用者と同じ抽出・公開境界・実行部で検査する
-//! （設計書 06-04「docの例」、06-06「同梱の Agent Skill の構成」）。
+//! （設計書 06-04「Doc examples」、06-06「Bundled Agent Skill layout」）。
 // テストの失敗はpanicで表す（AGENTS.md「#[allow] を書いてよい箇所」）。
 #![allow(
     clippy::unwrap_used,
@@ -189,6 +189,7 @@ fn standard_doc_examples_behave_as_written() {
             heap: HeapConfig::default(),
             dev_panic: DevPanic::None,
             dev_alloc_stats: false,
+            dev_proof_attempts: false,
         },
     );
     let out = String::from_utf8(stdout.lock().unwrap().clone()).unwrap();

@@ -1,0 +1,12 @@
+record Point
+  x: Integer
+end record
+
+function need(n: Integer{v | v = 1}) -> Unit
+  ()
+end function
+
+function main() -> Unit
+  bind Point(x: y) <- Point(x: 1)
+  need(n: y)
+end function

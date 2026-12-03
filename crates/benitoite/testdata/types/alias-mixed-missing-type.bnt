@@ -1,0 +1,11 @@
+import Benitoite.Unofficial.Network.Http
+
+type Mixed[T, range E: endpoint] = function(a: T, b: Http.RequestIn[E]) -> Unit
+
+function sample(f: Mixed["api.example.com", 443]) -> Unit
+  ()
+end function
+
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,54 @@
+[
+  {
+    "id": "surface-all-0043",
+    "planSha256": "38fdc4230be1b4d9b79761a16581e45ea526bca4d47879612b7cabe2d2196e4e",
+    "partSha256": "c670f3e98868f254907ebb020325daaa4b709f445541849294552d06aae67814",
+    "reporter": "retry.validate_failure",
+    "outputUnchanged": true,
+    "witnesses": [
+      {
+        "path": "input-0001/command-0004.log",
+        "sha256": "d753d21d207931f1c25cb25621f7d205576212679b95252f544fe2ba37bb6b54",
+        "lastLine": "formal plan: process-tree RSS watch failed: child is missing from the ps process list",
+        "key": {
+          "group": "random",
+          "input": "random-376.bnt"
+        },
+        "exit": {
+          "code": 2,
+          "signal": null,
+          "timedOut": false
+        }
+      }
+    ],
+    "p1Violations": [],
+    "excluded": [],
+    "eligible": true
+  },
+  {
+    "id": "surface-all-0061",
+    "planSha256": "38fdc4230be1b4d9b79761a16581e45ea526bca4d47879612b7cabe2d2196e4e",
+    "partSha256": "c8c23476e9fecf63e682bfa84600a13368111e63e59521557b1112262c43a29d",
+    "reporter": "retry.validate_failure",
+    "outputUnchanged": true,
+    "witnesses": [
+      {
+        "path": "input-0008/command-0004.log",
+        "sha256": "5d34f25626563e3ba86fc7ec756c6b6bdcd09f8e45c645ba58538872774479fc",
+        "lastLine": "formal plan: process-tree RSS watch failed: child is missing from the ps process list",
+        "key": {
+          "group": "random",
+          "input": "random-833.bnt"
+        },
+        "exit": {
+          "code": 2,
+          "signal": null,
+          "timedOut": false
+        }
+      }
+    ],
+    "p1Violations": [],
+    "excluded": [],
+    "eligible": true
+  }
+]

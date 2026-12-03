@@ -1,0 +1,91 @@
+{
+  "base": "2d7043c087402533c622626703748c0225f2fde7",
+  "target": "WORKTREE",
+  "mainTheorems": 10,
+  "protectedFiles": {
+    "formal/Benitoite/Release/Assumptions.lean": "e2eed4915abba8ed2ed3a2e35e2b1596b2a64234cad84b68abd5ea77da6b7bed",
+    "formal/Benitoite/Release/Refinement/MainTheorems.lean": "8417f0bafe1a88f842c57c9aa51b14c523cec86b34f2054373fb6d9e1463b8de",
+    "formal/Benitoite/Release/Refinement/MainStatements.lean": "875777b82c4d3bd789b30408a7e53440c1127c4c3b1bb3514f8a638673351ba8",
+    "formal/Benitoite/Release/Refinement/ConstraintAssumptions.lean": "d898283e2cf57a076f56733fdf9124ca1a03f0f82e084bbab621dcbf9b892573",
+    "formal/Benitoite/Release/Refinement/SubstitutionContracts.lean": "1a28fdc9e9255561feaec500cfc0c97332a8453cba60608b25b9eb7c04330212",
+    "formal/Benitoite/Release/Refinement/StandardModelApplication.lean": "3f2eea5b5fe29024b46fe86b66f357f365334805246a31d52f381ba26ed702c1",
+    "formal/Benitoite/Release/Refinement/Surface/Theorems.lean": "cc4b526aeb3a74f6c73641a5acccf46127bed2e7c4058a9ff9e1bb3bb706fa8f",
+    "formal/Benitoite/Release/Refinement/Surface/CheckProgramSound.lean": "cc3a01c381cbc1f2beaebaed199e8c6e53b32c87f4d102c37ffa81b5d62a556b",
+    "formal/Benitoite/Release/Refinement/Surface/CheckInput.lean": "6cd816e03c78c175a2259405676858e37358eeaaab71943d18a5663f3a5fadb9",
+    "formal/Benitoite/Release/Refinement/Surface/CheckFormationBase.lean": "70d3c22c1f6520708e65f99bf6abc55e622a95da399bfb98be8e310d930cc0b3",
+    "formal/Benitoite/Release/Refinement/Surface/CheckDeclarationBase.lean": "b3b367f2147584fd9e71cfae5d8d3f10cc3aceeb4d8a9fd9c61cfc8a12abe39c",
+    "formal/Benitoite/Release/Refinement/Surface/CheckTablesBase.lean": "d02099c98a0f2ef6899a32a22146e5a672e3d2ffe8ac77962aceee4c6dad3566",
+    "formal/Benitoite/Release/Refinement/Surface/Check.lean": "bda46b28b3d6a6fd28aa2d02ce6b94e7d2ba21b1022e2f5d35d562a4689e14e8",
+    "formal/Benitoite/Release/Refinement/Surface/CheckOpen.lean": "acaa9980ee8922ca3c0cf0a8fc1566b12de3df303f63f9590428c8eac19afb80",
+    "formal/Benitoite/Release/Refinement/Surface/Desugar.lean": "ad2bba82431781c5cc68fa31a9eac4d431568d6952fc6591d4a5def346282ca2",
+    "formal/Benitoite/Release/Refinement/LinearSyntax.lean": "aa6baf97c4697d9e09a251307ed4bbd2be584644db31e480352224f9ab336c51",
+    "formal/Benitoite/Release/Refinement/BuiltinResponse.lean": "43afb5137c3cbb1fa29e588ee46cf16385ebd94839f1a32c173298b351163f21"
+  },
+  "unchangedStatements": 18324,
+  "privateStatements": 4353,
+  "changedStatements": [
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCallExpr.lean",
+      "name": "binary_core",
+      "occurrence": 0,
+      "old": "theorem binary_core {P B ks op Q Δ C Γ Φ R p o t b s ts lhs rhs r e a ε} {D : Declarations} (hop : op (.binary o) t = some (b, ts)) (hh : CallHeadTy D B ks Q C Γ (.primName b ts [] []) s []) (hv : ValsTel D B ks C Γ 2 (bindParams Γ [t, t]) (liftMany 2 Φ) [.var 1, .var 0] (Tel.shiftV 2 0 s) r e) (hle : Ty.LeQ D.core (bindParams Γ [t, t]) (liftMany 2 Φ) r (a.shiftV 2 0)) (hc : Eff.Covers (bindParams Γ [t, t]) (liftMany 2 Φ) (Eff.shiftV 2 0 ε) e) (ha : Ty.AnnotationR D.core ks C Γ a) (hR : D.Realizes P) (hA : Builtins.ValueAssumptions P B) (σ : Instance ks) (hl : ExprCore P B op Q Δ C Γ Φ R .other lhs t ε σ.val) (hr : ExprCore P B op Q Δ C Γ Φ R .other rhs t ε σ.val) : ExprCore P B op Q Δ C Γ Φ R p (.binary o t lhs rhs) a ε σ.val",
+      "new": "theorem binary_core {P B ks op Q Δ C Γ Φ R p o t l u b s ts lhs rhs r e a ε} {D : Declarations} (hop : op (.binary o) t = some (b, ts)) (hh : CallHeadTy D B ks Q C Γ (.primName b ts [] []) s []) (hv : ValsTel D B ks C Γ 2 (bindParams Γ [l, u]) (liftMany 2 Φ) [.var 1, .var 0] (Tel.shiftV 2 0 s) r e) (hle : Ty.LeQ D.core (bindParams Γ [l, u]) (liftMany 2 Φ) r (a.shiftV 2 0)) (hc : Eff.Covers (bindParams Γ [l, u]) (liftMany 2 Φ) (Eff.shiftV 2 0 ε) e) (ha : Ty.AnnotationR D.core ks C Γ a) (hR : D.Realizes P) (hA : Builtins.ValueAssumptions P B) (σ : Instance ks) (hl : ExprCore P B op Q Δ C Γ Φ R .other lhs l ε σ.val) (hr : ExprCore P B op Q Δ C Γ Φ R .other rhs u ε σ.val) : ExprCore P B op Q Δ C Γ Φ R p (.binary o t lhs rhs) a ε σ.val"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCallExpr.lean",
+      "name": "neg_core",
+      "occurrence": 0,
+      "old": "theorem neg_core {P B ks op Q Δ C Γ Φ R p t b s ts e0 r e ε} {D : Declarations} (hop : op .neg t = some (b, ts)) (hh : CallHeadTy D B ks Q C Γ (.primName b ts [] []) s []) (hv : ValsTel D B ks C Γ 1 (bindParams Γ [t]) (liftMany 1 Φ) [.var 0] (Tel.shiftV 1 0 s) r e) (hle : Ty.LeQ D.core (bindParams Γ [t]) (liftMany 1 Φ) r (t.shiftV 1 0)) (hc : Eff.Covers (bindParams Γ [t]) (liftMany 1 Φ) (Eff.shiftV 1 0 ε) e) (ha : Ty.AnnotationR D.core ks C Γ t) (hR : D.Realizes P) (hA : Builtins.ValueAssumptions P B) (σ : Instance ks) (he : ExprCore P B op Q Δ C Γ Φ R .other e0 t ε σ.val) : ExprCore P B op Q Δ C Γ Φ R p (.neg t e0) t ε σ.val",
+      "new": "theorem neg_core {P B ks op Q Δ C Γ Φ R p t l b s ts e0 r e a ε} {D : Declarations} (hop : op .neg t = some (b, ts)) (hh : CallHeadTy D B ks Q C Γ (.primName b ts [] []) s []) (hv : ValsTel D B ks C Γ 1 (bindParams Γ [l]) (liftMany 1 Φ) [.var 0] (Tel.shiftV 1 0 s) r e) (hle : Ty.LeQ D.core (bindParams Γ [l]) (liftMany 1 Φ) r (a.shiftV 1 0)) (hc : Eff.Covers (bindParams Γ [l]) (liftMany 1 Φ) (Eff.shiftV 1 0 ε) e) (ha : Ty.AnnotationR D.core ks C Γ a) (hR : D.Realizes P) (hA : Builtins.ValueAssumptions P B) (σ : Instance ks) (he : ExprCore P B op Q Δ C Γ Φ R .other e0 l ε σ.val) : ExprCore P B op Q Δ C Γ Φ R p (.neg t e0) a ε σ.val"
+    }
+  ],
+  "addedStatements": [
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean",
+      "name": "HasTypeQ.binary_legacy",
+      "statement": "theorem HasTypeQ.binary_legacy {D B opPrim Q ks Δ C Γ Φ R p o t b s ts lhs rhs r e a ε} : (Operator.binary o).allowed t = true → opPrim (.binary o) t = some (b, ts) → ts = (Operator.binary o).typeArgs t → CallHeadTy D B ks Q C Γ (.primName b ts [] []) s [] → HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other lhs t ε → HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other rhs t ε → ValsTel D B ks C Γ 2 (bindParams Γ [t, t]) (liftMany 2 Φ) [.var 1, .var 0] (Tel.shiftV 2 0 s) r e → Ty.LeQ D.core (bindParams Γ [t, t]) (liftMany 2 Φ) r (a.shiftV 2 0) → Eff.Covers (bindParams Γ [t, t]) (liftMany 2 Φ) (Eff.shiftV 2 0 ε) e → Ty.AnnotationR D.core ks C Γ a → HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.binary o t lhs rhs) a ε"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean",
+      "name": "HasTypeQ.neg_legacy",
+      "statement": "theorem HasTypeQ.neg_legacy {D B opPrim Q ks Δ C Γ Φ R p t b s ts e0 r e ε} : Operator.neg.allowed t = true → opPrim .neg t = some (b, ts) → ts = [] → CallHeadTy D B ks Q C Γ (.primName b ts [] []) s [] → HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e0 t ε → ValsTel D B ks C Γ 1 (bindParams Γ [t]) (liftMany 1 Φ) [.var 0] (Tel.shiftV 1 0 s) r e → Ty.LeQ D.core (bindParams Γ [t]) (liftMany 1 Φ) r (t.shiftV 1 0) → Eff.Covers (bindParams Γ [t]) (liftMany 1 Φ) (Eff.shiftV 1 0 ε) e → Ty.AnnotationR D.core ks C Γ t → HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.neg t e0) t ε"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/Rules.lean",
+      "name": "HasTypeQ.binary_legacy",
+      "statement": "theorem HasTypeQ.binary_legacy {D B opPrim Q Δ C Γ Φ R p o t b s ts lhs rhs r e a ε} : (Operator.binary o).allowed t = true → opPrim (.binary o) t = some (b, ts) → ts = (Operator.binary o).typeArgs t → CallHeadTy D B Q C Γ (.primName b ts [] []) s [] → HasTypeQ D B opPrim Q Δ C Γ Φ R .other lhs t ε → HasTypeQ D B opPrim Q Δ C Γ Φ R .other rhs t ε → ValsTel D B C Γ 2 (bindParams Γ [t, t]) (liftMany 2 Φ) [.var 1, .var 0] (Tel.shiftV 2 0 s) r e → Ty.LeQ D.core (bindParams Γ [t, t]) (liftMany 2 Φ) r (a.shiftV 2 0) → Eff.Covers (bindParams Γ [t, t]) (liftMany 2 Φ) (Eff.shiftV 2 0 ε) e → Ty.Annotation D.core C Γ a → HasTypeQ D B opPrim Q Δ C Γ Φ R p (.binary o t lhs rhs) a ε"
+    },
+    {
+      "file": "formal/Benitoite/Release/Refinement/Surface/Rules.lean",
+      "name": "HasTypeQ.neg_legacy",
+      "statement": "theorem HasTypeQ.neg_legacy {D B opPrim Q Δ C Γ Φ R p t b s ts e0 r e ε} : Operator.neg.allowed t = true → opPrim .neg t = some (b, ts) → ts = [] → CallHeadTy D B Q C Γ (.primName b ts [] []) s [] → HasTypeQ D B opPrim Q Δ C Γ Φ R .other e0 t ε → ValsTel D B C Γ 1 (bindParams Γ [t]) (liftMany 1 Φ) [.var 0] (Tel.shiftV 1 0 s) r e → Ty.LeQ D.core (bindParams Γ [t]) (liftMany 1 Φ) r (t.shiftV 1 0) → Eff.Covers (bindParams Γ [t]) (liftMany 1 Φ) (Eff.shiftV 1 0 ε) e → Ty.Annotation D.core C Γ t → HasTypeQ D B opPrim Q Δ C Γ Φ R p (.neg t e0) t ε"
+    }
+  ],
+  "holes": [],
+  "newAxioms": [],
+  "definitions": {
+    "changed": [
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean",
+        "kind": "inductive",
+        "name": "HasTypeQ",
+        "occurrence": 0,
+        "old_sha256": "53aea2c64d1c6fe40a9f988b4585ce98315d30544ed095bf87bd70a8531ed7d9",
+        "new_sha256": "629845a550239e788990e54c13c6725b89986aafad37a0a7fccfc2bfc37fa2c9",
+        "diff": "--- base/formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean\n+++ target/formal/Benitoite/Release/Refinement/Surface/OpenSurface.lean\n@@ -442,26 +442,26 @@\n         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.partialCon c ts args)\n           (.fn (args.holeNames (positionalNames args.positions.length)) args.holeTypes r ε) Eff.empty\n                                                      \n-    | E_Binary {ks opPrim Q Δ C Γ Φ R p o t b s ts lhs rhs r e a ε} :\n+    | E_Binary {ks opPrim Q Δ C Γ Φ R p o t l u b s ts lhs rhs r e a ε} :\n         (Operator.binary o).allowed t = true →\n         opPrim (.binary o) t = some (b, ts) → ts = (Operator.binary o).typeArgs t →\n         CallHeadTy D B ks Q C Γ (.primName b ts [] []) s [] →\n-        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other lhs t ε → HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other rhs t ε →\n-        ValsTel D B ks C Γ 2 (bindParams Γ [t, t]) (liftMany 2 Φ) [.var 1, .var 0] (Tel.shiftV 2 0 s) r e →\n-        Ty.LeQ D.core (bindParams Γ [t, t]) (liftMany 2 Φ) r (a.shiftV 2 0) →\n-        Eff.Covers (bindParams Γ [t, t]) (liftMany 2 Φ) (Eff.shiftV 2 0 ε) e →\n+        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other lhs l ε → HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other rhs u ε →\n+        ValsTel D B ks C Γ 2 (bindParams Γ [l, u]) (liftMany 2 Φ) [.var 1, .var 0] (Tel.shiftV 2 0 s) r e →\n+        Ty.LeQ D.core (bindParams Γ [l, u]) (liftMany 2 Φ) r (a.shiftV 2 0) →\n+        Eff.Covers (bindParams Γ [l, u]) (liftMany 2 Φ) (Eff.shiftV 2 0 ε) e →\n         Ty.AnnotationR D.core ks C Γ a →\n         HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.binary o t lhs rhs) a ε\n                           \n-    | E_Neg {ks opPrim Q Δ C Γ Φ R p t b s ts e0 r e ε} :\n+    | E_Neg {ks opPrim Q Δ C Γ Φ R p t l b s ts e0 r e a ε} :\n         Operator.neg.allowed t = true → opPrim .neg t = some (b, ts) → ts = [] →\n         CallHeadTy D B ks Q C Γ (.primName b ts [] []) s [] →\n-        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e0 t ε →\n-        ValsTel D B ks C Γ 1 (bindParams Γ [t]) (liftMany 1 Φ) [.var 0] (Tel.shiftV 1 0 s) r e →\n-        Ty.LeQ D.core (bindParams Γ [t]) (liftMany 1 Φ) r (t.shiftV 1 0) →\n-        Eff.Covers (bindParams Γ [t]) (liftMany 1 Φ) (Eff.shiftV 1 0 ε) e →\n-        Ty.AnnotationR D.core ks C Γ t →\n-        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.neg t e0) t ε\n+        HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e0 l ε →\n+        ValsTel D B ks C Γ 1 (bindParams Γ [l]) (liftMany 1 Φ) [.var 0] (Tel.shiftV 1 0 s) r e →\n+        Ty.LeQ D.core (bindParams Γ [l]) (liftMany 1 Φ) r (a.shiftV 1 0) →\n+        Eff.Covers (bindParams Γ [l]) (liftMany 1 Φ) (Eff.shiftV 1 0 ε) e →\n+        Ty.AnnotationR D.core ks C Γ t → Ty.AnnotationR D.core ks C Γ a →\n+        HasTypeQ D B ks opPrim Q Δ C Γ Φ R p (.neg t e0) a ε\n                              \n     | E_Not {ks opPrim Q Δ C Γ Φ R p e a ε} :\n         HasTypeQ D B ks opPrim Q Δ C Γ Φ R .other e a ε →\n"
+      },
+      {
+        "file": "formal/Benitoite/Release/Refinement/Surface/Rules.lean",
+        "kind": "inductive",
+        "name": "HasTypeQ",
+        "occurrence": 0,
+        "old_sha256": "5c4d3929811b88ce846d80c0228dfb044b81e3e6f5d68ba24f085a39e0064714",
+        "new_sha256": "87ef34459c759d92f13ddd0b1c07ac9638c9393468c3a3dd68683150bde35527",
+        "diff": "--- base/formal/Benitoite/Release/Refinement/Surface/Rules.lean\n+++ target/formal/Benitoite/Release/Refinement/Surface/Rules.lean\n@@ -441,26 +441,26 @@\n         HasTypeQ D B opPrim Q Δ C Γ Φ R p (.partialCon c ts args)\n           (.fn (args.holeNames (positionalNames args.positions.length)) args.holeTypes r ε) Eff.empty\n                                                      \n-    | E_Binary {Δ C Γ Φ R p o t b s ts lhs rhs r e a ε} :\n+    | E_Binary {Δ C Γ Φ R p o t l u b s ts lhs rhs r e a ε} :\n         (Operator.binary o).allowed t = true →\n         opPrim (.binary o) t = some (b, ts) → ts = (Operator.binary o).typeArgs t →\n         CallHeadTy D B Q C Γ (.primName b ts [] []) s [] →\n-        HasTypeQ D B opPrim Q Δ C Γ Φ R .other lhs t ε → HasTypeQ D B opPrim Q Δ C Γ Φ R .other rhs t ε →\n-        ValsTel D B C Γ 2 (bindParams Γ [t, t]) (liftMany 2 Φ) [.var 1, .var 0] (Tel.shiftV 2 0 s) r e →\n-        Ty.LeQ D.core (bindParams Γ [t, t]) (liftMany 2 Φ) r (a.shiftV 2 0) →\n-        Eff.Covers (bindParams Γ [t, t]) (liftMany 2 Φ) (Eff.shiftV 2 0 ε) e →\n+        HasTypeQ D B opPrim Q Δ C Γ Φ R .other lhs l ε → HasTypeQ D B opPrim Q Δ C Γ Φ R .other rhs u ε →\n+        ValsTel D B C Γ 2 (bindParams Γ [l, u]) (liftMany 2 Φ) [.var 1, .var 0] (Tel.shiftV 2 0 s) r e →\n+        Ty.LeQ D.core (bindParams Γ [l, u]) (liftMany 2 Φ) r (a.shiftV 2 0) →\n+        Eff.Covers (bindParams Γ [l, u]) (liftMany 2 Φ) (Eff.shiftV 2 0 ε) e →\n         Ty.Annotation D.core C Γ a →\n         HasTypeQ D B opPrim Q Δ C Γ Φ R p (.binary o t lhs rhs) a ε\n                           \n-    | E_Neg {Δ C Γ Φ R p t b s ts e0 r e ε} :\n+    | E_Neg {Δ C Γ Φ R p t l b s ts e0 r e a ε} :\n         Operator.neg.allowed t = true → opPrim .neg t = some (b, ts) → ts = [] →\n         CallHeadTy D B Q C Γ (.primName b ts [] []) s [] →\n-        HasTypeQ D B opPrim Q Δ C Γ Φ R .other e0 t ε →\n-        ValsTel D B C Γ 1 (bindParams Γ [t]) (liftMany 1 Φ) [.var 0] (Tel.shiftV 1 0 s) r e →\n-        Ty.LeQ D.core (bindParams Γ [t]) (liftMany 1 Φ) r (t.shiftV 1 0) →\n-        Eff.Covers (bindParams Γ [t]) (liftMany 1 Φ) (Eff.shiftV 1 0 ε) e →\n-        Ty.Annotation D.core C Γ t →\n-        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.neg t e0) t ε\n+        HasTypeQ D B opPrim Q Δ C Γ Φ R .other e0 l ε →\n+        ValsTel D B C Γ 1 (bindParams Γ [l]) (liftMany 1 Φ) [.var 0] (Tel.shiftV 1 0 s) r e →\n+        Ty.LeQ D.core (bindParams Γ [l]) (liftMany 1 Φ) r (a.shiftV 1 0) →\n+        Eff.Covers (bindParams Γ [l]) (liftMany 1 Φ) (Eff.shiftV 1 0 ε) e →\n+        Ty.Annotation D.core C Γ t → Ty.Annotation D.core C Γ a →\n+        HasTypeQ D B opPrim Q Δ C Γ Φ R p (.neg t e0) a ε\n                              \n     | E_Not {Δ C Γ Φ R p e a ε} :\n         HasTypeQ D B opPrim Q Δ C Γ Φ R .other e a ε →\n"
+      }
+    ],
+    "added": [],
+    "removed": [],
+    "unchanged": 10143
+  }
+}

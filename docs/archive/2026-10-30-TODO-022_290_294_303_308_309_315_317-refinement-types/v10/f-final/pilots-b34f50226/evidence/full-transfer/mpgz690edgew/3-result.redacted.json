@@ -1,0 +1,24 @@
+{
+  "node": "mpgz690edgew",
+  "role": "worker",
+  "remote_run_relative": "worker-decision.json",
+  "source": "c3-full-ops/approval/receipts/worker-decision.json",
+  "bytes": 3124,
+  "sha256": "e4946094b07a4ce16de725e6e4d39e2b304804e33d5ef16c25e88f58b595c676",
+  "command": [
+    "/Library/Developer/CommandLineTools/usr/bin/python3",
+    "-B",
+    "<operator-evidence>/c3-full-ops/exchange-formal-record.py",
+    "send",
+    "mpgz690edgew",
+    "worker-decision.json",
+    "<operator-evidence>/c3-full-ops/approval/receipts/worker-decision.json",
+    "e4946094b07a4ce16de725e6e4d39e2b304804e33d5ef16c25e88f58b595c676"
+  ],
+  "start_local_utc": "2026-12-02T11:10:31.983978+00:00",
+  "end_local_utc": "2026-12-02T11:10:32.261193+00:00",
+  "exit": 0,
+  "stdout": "mpgz690edgew worker-decision.json 3124 e4946094b07a4ce16de725e6e4d39e2b304804e33d5ef16c25e88f58b595c676\n",
+  "stderr": "Host key fingerprint is: SHA256:SavVrmpOWjge1eBleK2XsVyLSsX5xPfaKar2EvlxvL8\n+--[ED25519 256]--+\n|                 |\n|       . o o     |\n|      o = * + .  |\n|     . B B O o . |\n|      o S O +   .|\n|     o + * . o o.|\n|    + + . + o.o..|\n|   . *.  + ....  |\n|    ooo.o.+o  .E.|\n+----[SHA256]-----+\r\n",
+  "full_byte_readback_confirmed": true
+}

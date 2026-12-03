@@ -1,0 +1,4 @@
+function main() -> Unit
+  bind bad: Integer64 <- -(9223372036854775808s64)
+  ()
+end function

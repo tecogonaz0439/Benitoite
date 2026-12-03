@@ -1,0 +1,13 @@
+function need(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function hof3(a: Integer, k: Integer, f: function(x: Integer{v | a < v}) -> Unit) -> Unit
+  ()
+end function
+function g() -> Unit
+  bind p <- hof3(a: -5, k: _, f: lambda(x) need(n: x) end lambda)
+  p(k: 0)
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,11 @@
+function idT[T](x: T) -> T
+ return x
+end function
+function build() -> Boolean
+ bind x <- block bind n <- 2
+ if true then Result.Ok(n + 3) else Result.Error("bad") end if end block
+ return idT(x) = Result.Ok(5)
+end function
+function main() -> Unit
+ ()
+end function

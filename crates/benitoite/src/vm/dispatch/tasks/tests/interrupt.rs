@@ -1,4 +1,4 @@
-//! 中断の待ちと全タスクの解放（設計書 02-08「止める手順」）。
+//! 中断の待ちと全タスクの解放（設計書 02-08「Shutdown procedure」）。
 use super::*;
 use crate::builtins::iface::{IoReply, OsResource, builtin};
 use crate::runtime::io::ops::{Completion, WorkerJob, execute_job};
@@ -138,7 +138,7 @@ builtin! {
 
 // 関門: attach より前の要求ではイベントループへの通知がない。既存の idle の
 // 中断テストは通知を返すため、この取りこぼしを捕まえない。VM の結果で確かめる
-// （設計書 02-08「タスクの切り替え」の「この待ちでも中断の印を調べる」）。
+// （設計書 02-08「Task switching」の「この待ちでも中断の印を調べる」）。
 #[test]
 fn interrupt_requested_before_attach_stops_stdin_wait_without_a_notification() {
     let program = compile(

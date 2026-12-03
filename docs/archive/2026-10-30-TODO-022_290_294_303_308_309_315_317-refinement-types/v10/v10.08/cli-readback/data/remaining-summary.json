@@ -1,0 +1,14 @@
+{
+  "checks": 110,
+  "passed": 110,
+  "failed": [],
+  "internal_observation_limits": [
+    {
+      "id": "O070/data-contravariant-inference",
+      "observed": "受理・エラーなし、固定した反変Sinkと注釈の入力",
+      "not_directly_observed": "mkSink呼出しの内部Tの選択そのもの",
+      "basis": "02-05の行き先に従う型引数の規則と入力の注釈に対応付ける。CLIへ推論型の追加表示は要求しない"
+    }
+  ],
+  "product_executed": false
+}

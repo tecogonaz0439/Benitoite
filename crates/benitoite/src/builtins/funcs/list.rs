@@ -1,6 +1,6 @@
 //! リストの操作とパターンの内部の項目（設計書 03-06「List」）。
 //! 名前・権限・引数の数は標準ライブラリのソースの宣言と一致させる
-//! （設計書 02-04「標準ライブラリのソースの持ち方」）。番号は表の中の位置で決まるので、DECLS の中の位置は変えない。
+//! （設計書 02-04「Storing standard library source」）。番号は表の中の位置で決まるので、DECLS の中の位置は変えない。
 
 use crate::builtins::iface::{BuiltinDecl, builtin};
 use crate::runtime::Stop;
@@ -262,6 +262,14 @@ fn compare<'e>(
         )),
     }
 }
+builtin! {
+    /// 標準の本体から呼ぶ非公開の `List.getFront`。
+    name = "List.getFront",
+    pure fn declared_get_front(ctx, xs: Value<'e>, index: i64) -> Value<'e> {
+        get_front(ctx, xs, index)
+    }
+}
+
 /// 部分の項目。番号は表の中の位置で決まるので、末尾以外には加えない。
 pub const DECLS: &[BuiltinDecl] = &[
     length::DECL,
@@ -282,4 +290,67 @@ pub const DECLS: &[BuiltinDecl] = &[
     get_front::DECL,
     get_back::DECL,
     slice::DECL,
+    declared_get_front::DECL,
 ];
+
+#[cfg(test)]
+mod tests {
+    // 本体の共有だけでは、範囲外の停止や取り出す位置の契約を保証できないため、
+    // 両入口を独立した期待で照合する（設計書 07-03「Test design principles」）。
+    // テストの失敗は panic で表す（AGENTS.md「実装の規約」）。
+    #![allow(clippy::unwrap_used, clippy::panic)]
+
+    use super::*;
+    use crate::builtins::funcs::operators::tests::direct;
+    use crate::runtime::heap::{Heap, HeapConfig};
+
+    #[test]
+    fn front_getters_match_lean_reply() {
+        let mut heap = Heap::new(HeapConfig::default());
+        heap.epoch(|ctx| {
+            let xs =
+                crate::runtime::list::from_values(ctx, &[Value::Int(10), Value::Int(20)], "test")
+                    .unwrap();
+            for (xs, index, expected) in [
+                // Lean: StandardSafe.frontReply の some v。
+                (xs, 0, Ok(10)),
+                // Lean: StandardSafe.frontReply の some v（最後の要素）。
+                (xs, 1, Ok(20)),
+                // Lean: StandardSafe.frontReply の負数。
+                (xs, -1, Err("invalid list pattern front index")),
+                // Lean: StandardSafe.frontReply の u32 上限超過。
+                (xs, 4_294_967_296, Err("invalid list pattern front index")),
+                // Lean: StandardSafe.frontReply の none（長さと等しい添字）。
+                (xs, 2, Err("list pattern front index out of bounds")),
+                // Lean: StandardSafe.frontReply の none（u32 上限は変換できる）。
+                (
+                    xs,
+                    4_294_967_295,
+                    Err("list pattern front index out of bounds"),
+                ),
+                // Lean: StandardSafe.frontReply の none（空リスト）。
+                (
+                    Value::EmptyList,
+                    0,
+                    Err("list pattern front index out of bounds"),
+                ),
+            ] {
+                for actual in [
+                    direct!(ctx, get_front, xs, index),
+                    direct!(ctx, declared_get_front, xs, index),
+                ] {
+                    match expected {
+                        Ok(value) => assert!(
+                            matches!(actual, Ok(Value::Int(actual)) if actual == value),
+                            "index={index}: {actual:?}"
+                        ),
+                        Err(message) => assert!(
+                            matches!(actual, Err(Stop::Internal(ref actual)) if actual == message),
+                            "index={index}: {actual:?}"
+                        ),
+                    }
+                }
+            }
+        });
+    }
+}

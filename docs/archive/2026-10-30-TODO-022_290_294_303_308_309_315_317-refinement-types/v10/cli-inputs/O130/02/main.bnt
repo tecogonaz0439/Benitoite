@@ -1,0 +1,4 @@
+function main() -> Unit
+  bind s: String{v | String.byteLength(v) = 3} <- "é"
+  ()
+end function

@@ -1,5 +1,5 @@
-//! 字句の間の空白と字下げの整形のテスト（設計書 06-03「字句の間の空白」「字下げ」、
-//! 07-03「テストの種類（初回リリース版）」のフォーマッタ）。入力はコメント・空の行・複数行の文字列を含まない
+//! 字句の間の空白と字下げの整形のテスト（設計書 06-03「Inter-token spacing」「Indentation」、
+//! 07-03「Test kinds (first release)」のフォーマッタ）。入力はコメント・空の行・複数行の文字列を含まない
 //! ソースに限り、本物の字句解析・構文解析・役割の表をつないで整形する。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(
@@ -12,7 +12,7 @@
 
 use crate::cli::tools::formatter::roles::tests::format;
 
-/// 06-03「字句の間の空白」の表の各行。
+/// 06-03「Inter-token spacing」の表の各行。
 const SPACES_INPUT: &str = "\
 function main() -> Unit
 f( x )
@@ -128,7 +128,7 @@ function handler() -> Unit
 end function
 ";
 
-/// 06-03「字句の間の空白」の表の後の段落。括弧の式・リスト・`()` の前は空白を置き、
+/// 06-03「Inter-token spacing」の表の後の段落。括弧の式・リスト・`()` の前は空白を置き、
 /// `(`・`[` と単項の `-` の直後は表が優先する。
 const PARENS_INPUT: &str = "\
 function main() -> Unit
@@ -183,7 +183,7 @@ function main() -> Unit
 end function
 ";
 
-/// 06-03「字下げ」の表の各構文。
+/// 06-03「Indentation」の表の各構文。
 const BLOCKS_INPUT: &str = "\
 function f(x: Integer) -> Integer
 return x
@@ -316,7 +316,7 @@ function main() -> Unit uses Console.Write
 end function
 ";
 
-/// `with` の 2 つ目以降の束縛の行（06-03「字下げ」）。
+/// `with` の 2 つ目以降の束縛の行（06-03「Indentation」）。
 const WITH_INPUT: &str = "\
 function serve() -> Unit
       with listener = try listen(host, port),
@@ -335,7 +335,7 @@ function serve() -> Unit
 end function
 ";
 
-/// 規則 4 の続きの行（06-03「字下げ」の二つの例）と、一行で複数の構文を開く例。
+/// 規則 4 の続きの行（06-03「Indentation」の二つの例）と、一行で複数の構文を開く例。
 const CONTINUATION_INPUT: &str = "\
 function main() -> Unit
 bind total <- price
@@ -381,7 +381,7 @@ end function
 ";
 
 /// `match` の分岐と `handle` の節の頭（パターン・ガード・操作の引数）を改行したときの続きの行は、
-/// その `case` の行より一段深くする（06-03「字下げ」の規則 4）。
+/// その `case` の行より一段深くする（06-03「Indentation」の規則 4）。
 const ARM_HEAD_INPUT: &str = "\
 function main() -> Unit
 match x with

@@ -1,0 +1,7 @@
+function needp(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function main() -> Unit
+  bind x: Integer <- -1
+  needp(x)
+end function

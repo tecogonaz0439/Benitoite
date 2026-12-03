@@ -1,0 +1,11 @@
+# 作業木の外の一時プロジェクトの lakefile。path は作業木の formal/ を指す（実行時は相対パスで指定した）。
+name = "runbundles"
+moreLeanArgs = ["-M", "12288"]
+
+[[require]]
+name = "benitoite-formal"
+path = "<repo>/formal"
+
+[[lean_exe]]
+name = "runBundles"
+root = "RunBundles"

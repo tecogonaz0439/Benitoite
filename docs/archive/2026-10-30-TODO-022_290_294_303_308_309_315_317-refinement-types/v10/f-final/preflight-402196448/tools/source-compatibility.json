@@ -1,0 +1,120 @@
+{
+  "candidate_commit": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+  "candidate_tree": "d60020d86ba5ed277fd3aa3ef9fcb061fd2255a2",
+  "farm_package_manifest_sha256": "310eec97e3d451f753d5cb2199884c51146b9105a07654fb5182c278ee210329",
+  "source_count": 22,
+  "all_equal": true,
+  "files": [
+    {
+      "path": "crates/benitoite/tests/desugar_export/exchange-manifest.json",
+      "bytes": 594870,
+      "sha256": "9d8e551f4b6133efd9cc9d7bc4f8875c09c80633de8783ff6795790961d96179"
+    },
+    {
+      "path": "crates/benitoite/tests/desugar_export/routing-manifest.json",
+      "bytes": 436375,
+      "sha256": "711978aab0c7138b37561e1813ac0cc11e2b805fc47012da90eeb0c30346ceaa"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/cli_selftest.py",
+      "bytes": 12803,
+      "sha256": "c982dfe590085a07b143adaf3cabc56d6e25161c433c73fac6a8d1441777ec1b"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/controls.py",
+      "bytes": 8140,
+      "sha256": "6dfc3d95fe93e41d83eb430bebf6f5553d7c950d2b83f8d6816238d3cf11c7ff"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/draft.py",
+      "bytes": 18310,
+      "sha256": "cc5ca228defc334764a79747db4f67519947c95a0ca87f08f88244342830a8c3"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/guard_selftest.py",
+      "bytes": 20588,
+      "sha256": "8e62e28f98aa4d79aaba74340dc0040090c71ba9a8f936f3dd4860598d073a4d"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/inventory.rs",
+      "bytes": 27127,
+      "sha256": "132212d604e084990b614cf40db50c3b4b0afb8828dca38bd169e4dd48f36a33"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/observe.py",
+      "bytes": 6373,
+      "sha256": "f0edcf9ec42c994ee3081787c9d82c99337b43e4ae03f62245c015c7d6f0d0fc"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/preflight-5beeec482/ffd-above.py",
+      "bytes": 1352,
+      "sha256": "e74fa04c41a396fbe84e3cf9375a0ce295ac3ec816236881f464ad2c934a96e7"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/readback.py",
+      "bytes": 47165,
+      "sha256": "97e2bdc00000bdcc7e40193e44b3bb0de90ea5d47f4960ee077486998220426b"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/readback_selftest.py",
+      "bytes": 34905,
+      "sha256": "4b7271902eff754f164729e27a920c76ec5859e4010fa6901495dd96f0e2543b"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/retry.py",
+      "bytes": 15310,
+      "sha256": "b7c79f9ccfd02d24ec3e550ea5cbef0aad75d4d3df90e1d67bf8d82c9e476efd"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/run.sh",
+      "bytes": 13742,
+      "sha256": "82336c02195c26259103fa7fc2602795aaa1cf860f134ab81b0968aea1f05f7d"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/s10.py",
+      "bytes": 46810,
+      "sha256": "b422e8d90e5d4d5eabf6f50351e790d99d5e0ab56badd27f3f44269499a5e93a"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/s10_selftest.py",
+      "bytes": 19414,
+      "sha256": "2977e978be572cc9bc11391623d85464a4f40dc2e9c24b687385550de47d2ea3"
+    },
+    {
+      "path": "formal/lakefile.toml",
+      "bytes": 872,
+      "sha256": "10f2661bff8fce95a9253d976427d0ca44038ec12350c955badbc1cf1efa6e3a"
+    },
+    {
+      "path": "formal/lean-toolchain",
+      "bytes": 25,
+      "sha256": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b"
+    },
+    {
+      "path": "rust-toolchain.toml",
+      "bytes": 66,
+      "sha256": "4d7d5425fe623392e565a964fc135c563c316ce125058199eb40b2953ba6ecbb"
+    },
+    {
+      "path": "scripts/check/fixtures/formal-surface-expectations.json",
+      "bytes": 493437,
+      "sha256": "87ff5ad103a32a1ee3a7e01bae857addf9d32c8bf0ff507cf1c5759725d1fd6e"
+    },
+    {
+      "path": "scripts/check/formal_plan.py",
+      "bytes": 528889,
+      "sha256": "403fa0b08249d966f21e049c5c9934992d9c46c1e382aa970ff8b23579f9b84b"
+    },
+    {
+      "path": "scripts/check/formal_proof_compare.py",
+      "bytes": 27019,
+      "sha256": "8e3b6c723aa96926077cf18ee4c16bf4f9ae6237b14ba9dcf4d1044ccd15ad01"
+    },
+    {
+      "path": "scripts/check-formal.sh",
+      "bytes": 1211,
+      "sha256": "35d1d55a7e45075fb0e7f04283db6f2285fefe09e9fa5ea04d0ff875b5159f11"
+    }
+  ],
+  "role": "C2 Git原本の静的一致。旧候補の実行結果を採用する証拠ではない。"
+}

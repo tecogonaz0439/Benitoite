@@ -1,0 +1,9 @@
+type Pos = Integer{v | 0 < v}
+
+function equalSets(a: Set[Pos], b: Set[Pos]) -> Boolean
+  return a = b
+end function
+
+function main() -> Unit
+  ()
+end function

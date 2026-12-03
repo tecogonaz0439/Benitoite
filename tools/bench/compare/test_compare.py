@@ -208,9 +208,114 @@ class PersistentCacheTests(unittest.TestCase):
                     self.assertNotEqual(again['probe_key'], changed['probe_key'])
                     again = changed
                     count = calls.call_count
+            # 発行を持つ効果の欄も、Program の宣言にある場合だけ cfg を渡す。
+            for declaration, issuers in [
+                    ('pub struct Other {\n    pub issuer_effects: Vec<E>,\n}\n'
+                     'pub struct Program<C> {\n    pub defs: Vec<C>,\n}\n', False),
+                    ('pub struct Program<C> {\n    pub issuer_effects: Vec<E>,\n}\n', True),
+                    ('pub struct Program<C> {\n    pub defs: Vec<C>,\n}\n', False)]:
+                with self.subTest(declaration=declaration):
+                    core_ir.write_text(declaration)
+                    changed = build_all({'x':'a'*40},cache=cache)['x']
+                    self.assertTrue(changed['reused'])
+                    self.assertEqual(calls.call_count, count + 1)
+                    self.assertEqual(changed['probe_api']['issuer_effects'], issuers)
+                    self.assertEqual('benitoite_issuer_effects' in changed['probe_command'], issuers)
+                    self.assertNotEqual(again['probe_key'], changed['probe_key'])
+                    again = changed
+                    count = calls.call_count
             Path(again['binary']).write_bytes(b'tampered')
             self.assertFalse(build_all({'x':'a'*40},cache=cache)['x']['reused'])
             self.assertGreater(calls.call_count,count)
+
+
+class BridgeSourceTests(unittest.TestCase):
+    HEAD = ("use x;\n#[derive(Debug)]\nstruct RefValue;\nimpl BuiltinBridge {}\n"
+            "struct ToHeapSession;\nenum ToHeap<'a> {}\n"
+            "fn invalid_conversion() -> Stop { todo() }\n")
+    REFINE = ("\n/// doc\n#[inline(never)]\n{marker}() {{}}\n\n"
+              "mod refinement {{ use crate::runtime::refine_check::Cursor; }}\n")
+    TAIL = "\n#[cfg(test)]\nmod tests {}\n"
+
+    def prepare(self, convert):
+        from bridge_probe import prepare
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        src = root/'archive/crates/benitoite/src'
+        (src/'refinterp').mkdir(parents=True)
+        (src/'runtime/list').mkdir(parents=True)
+        (src/'refinterp/convert.rs').write_text(convert)
+        (src/'refinterp/value.rs').write_text('')
+        (src/'runtime/list.rs').write_text('pub(crate) fn is_list() -> bool {\n    true\n}\n')
+        (src/'runtime/list/rrb.rs').write_text('const HEAD: u32 = 1;\n')
+        path, hashes, reason = prepare(root/'archive', root)
+        unit = root/'probe-source/convert.rs'
+        return (unit.read_text() if unit.exists() else None), hashes, reason
+
+    def test_conversion_unit_stops_before_the_refinement_reference(self):
+        # 篩の検査の参照側は処理系の crate の内側の部品を使うので、probe の変換の単位に
+        # 入るとコンパイルできない。変換の末尾の関数は残し、検査の側だけを外す。
+        # 参照側を持たない旧版（invalid_conversion の直後に mod tests）も同じ単位になる。
+        # 変換の範囲より前に同じ印があっても、範囲の中の印で切る（印を探す範囲を限るため）。
+        refinement = self.REFINE.format(marker='pub(super) fn refine_check')
+        for name, convert in [
+                ('refinement', self.HEAD + refinement + self.TAIL),
+                ('old', self.HEAD + self.TAIL),
+                ('earlier-marker', '\npub(super) fn refine_check() {}\n' + self.HEAD + refinement + self.TAIL)]:
+            with self.subTest(name=name):
+                unit, hashes, reason = self.prepare(convert)
+                self.assertIsNone(reason)
+                self.assertIn('conversion_unit', hashes)
+                self.assertIn('fn invalid_conversion()', unit)
+                self.assertIn("enum ToHeap<'a>", unit)
+                for leaked in ('refine_check', '#[inline(never)]', 'mod refinement', '/// doc', 'mod tests'):
+                    self.assertNotIn(leaked, unit)
+
+    def test_changed_marker_is_reported_instead_of_compiled(self):
+        # 印の名前や可視性が変わると切り出しは mod tests の前まで戻る。内側の参照が
+        # 単位に残ることを理由として返し、黙ってコンパイルの失敗に任せない。
+        for marker in ('pub(crate) fn refine_check', 'pub(super) fn check_refinement'):
+            with self.subTest(marker=marker):
+                unit, hashes, reason = self.prepare(self.HEAD + self.REFINE.format(marker=marker) + self.TAIL)
+                self.assertIn('crate-private references', reason)
+                self.assertIn('mod refinement', reason)
+                self.assertIn('original_convert', hashes)
+                self.assertIsNone(unit)
+
+    def test_build_records_the_reason_without_calling_rustc(self):
+        import io
+        import subprocess
+        import tarfile
+        from build import build_all
+        lock = b'lock bytes'
+        data = io.BytesIO()
+        with tarfile.open(fileobj=data, mode='w') as tf:
+            for name, contents in [('Cargo.lock', lock), ('Cargo.toml', b'package')]:
+                info = tarfile.TarInfo(name); info.size = len(contents)
+                tf.addfile(info, io.BytesIO(contents))
+        def git(*args):
+            return data.getvalue() if args[0] == 'archive' else lock
+        def check_output(cmd, **kwargs):
+            return 'rustc example' if cmd[0] == 'rustc' else 'cargo example'
+        def run(cmd, **kwargs):
+            self.assertEqual(cmd[0], 'cargo')
+            target = Path(cmd[cmd.index('--target-dir')+1])/'release'
+            target.mkdir(exist_ok=True); (target/'benitoite').write_bytes(b'binary')
+            return subprocess.CompletedProcess(cmd, 0)
+        def prepare(archive, target):
+            return target/'bridge.rs', {'original_convert': 'x'}, 'bridge conversion unit still contains crate-private references: mod refinement'
+        stderr = io.StringIO()
+        with tempfile.TemporaryDirectory() as tmp, patch('build.git', git), \
+                patch('build.subprocess.check_output', check_output), \
+                patch('build.subprocess.run', side_effect=run) as calls, \
+                patch('bridge_probe.prepare', prepare), patch('sys.stderr', stderr):
+            record = build_all({'before': 'a'*40}, cache=Path(tmp))['before']
+        self.assertEqual(calls.call_count, 1)
+        self.assertNotIn('probe', record)
+        self.assertNotIn('probe_command', record)
+        self.assertIn('mod refinement', record['probe_unavailable'])
+        self.assertIn('probe unavailable default/before: public API helper not built', stderr.getvalue())
 
 
 class UnavailableProbeTests(unittest.TestCase):
@@ -467,7 +572,9 @@ class CommonProbeCompilationTests(unittest.TestCase):
         # 実 CLI の check と共通の照合器を使い、標本採取や外部操作は行わない。
         from build import build_all, git
         from run import case_command, execute, validate, verify_group
-        baseline = '706d7ca3d16fc27d67e2ded0f7b1fee371aeb8a8'
+        # v0.0.11。区間の解析を加えた 0.0.12 の前の版であり、旧版の構文・型・警告で
+        # 入力が受理されることを確かめる。san_benito の祖先のタグを使い、控えの枝に頼らない。
+        baseline = '6ecc9996747db03801004ebee6c38a5283b590a7'
         head = git('rev-parse', 'HEAD').decode().strip()
         records = build_all(dict(before=baseline, after=head))
         cases = [c for c in corpus(False) if c.family.startswith('interval-') or
@@ -491,10 +598,14 @@ class CommonProbeCompilationTests(unittest.TestCase):
         from build import build_all, git
         from run import execute, probe_command, stage_values
         from scenarios import select_tier
+        # 版はすべて san_benito の祖先のタグである。v0.0.9 は保留診断の引数のない旧 API と
+        # 自由関数の変換、v0.0.12 は保留診断の引数と session の変換、v0.0.13 は範囲の添字と
+        # range_signatures を持ち issuer_effects だけを持たない版、HEAD はすべてを持つ版である。
         baseline = 'c31e64b03d2810343e1779926bea4ebc958b6164'
-        start = '6124775788579e60530f55fb85570f26ef7fa900'
+        start = 'd0678ddb7e82da77715ea2e01ef974d06d41814b'
+        previous = '71512dfb96ecce562818b8e29f375417668124cc'
         head = git('rev-parse','HEAD').decode().strip()
-        records = build_all(dict(before=baseline,start=start,after=head))
+        records = build_all(dict(before=baseline,start=start,previous=previous,after=head))
         for state, record in records.items():
             self.assertIn('probe', record, (state, record.get('probe_unavailable')))
             self.assertTrue(Path(record['probe']).is_file())

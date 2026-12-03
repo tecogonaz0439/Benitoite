@@ -1,4 +1,4 @@
-//! マップと集合の定数の組み立て（設計書 02-07「定数表」）。
+//! マップと集合の定数の組み立て（設計書 02-07「Constant table」）。
 
 use crate::runtime::heap::{Value, ValueCtx};
 use crate::runtime::{Stop, map};
@@ -83,6 +83,15 @@ mod tests {
             },
         );
         let mut io = TestIo::new(RunInput {
+            path_env: crate::types::scope::expr::PathEnv::new(
+                crate::types::scope::Path::parse("/scripts").unwrap(),
+                crate::types::scope::Path::parse("/work").unwrap(),
+                Some(crate::types::scope::Path::parse("/home").unwrap()),
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
             arguments: vec![],
             working_directory: "/".into(),
             script_directory: "/".into(),

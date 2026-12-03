@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""HTTP の課題（tasks/http_client）の接続先のサーバ（設計書 06-06「Skill の評価」）。
+"""HTTP の課題（tasks/http_client）の接続先のサーバ（設計書 06-06「Skill evaluation」）。
 
 同じ機械のループバック（127.0.0.1）で、決まった応答だけを返す。待ち受けのポートは OS に空いているものを
 選ばせ（ポート 0）、接続先の URL を環境変数 SKILL_EVAL_HTTP_BASE（例 http://127.0.0.1:54321）で

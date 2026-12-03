@@ -1,0 +1,120 @@
+{
+  "id": "bounded",
+  "point": "400000",
+  "layer": "real",
+  "verdict": "accepted",
+  "process": {
+    "exit": 0,
+    "timeout": false,
+    "wallSeconds": 0.09333355503622442,
+    "peakRss": 38072,
+    "rssUnit": "KiB"
+  },
+  "proof": {
+    "counting": "proof-steps-v1",
+    "entryLimit": {
+      "source": "commandLine",
+      "value": 400000
+    },
+    "packageLimits": [],
+    "functionLimits": [],
+    "queriesBySource": {
+      "commandLine": 43,
+      "default": 0,
+      "entryPackage": 0,
+      "dependencyPackage": 0,
+      "function": 0
+    },
+    "obligationsWithQueriesBySource": {
+      "commandLine": 43,
+      "default": 0,
+      "entryPackage": 0,
+      "dependencyPackage": 0,
+      "function": 0
+    },
+    "attemptOutcomes": {
+      "proved": 43,
+      "refuted": 0,
+      "unproved": 0,
+      "stepsExceeded": 0,
+      "representation": 0
+    },
+    "queries": 43,
+    "obligations": 315,
+    "obligationsWithoutQueries": 272,
+    "workSteps": 240236,
+    "selectedSteps": 240236,
+    "selectedMeasures": {
+      "inputNodes": {
+        "maxPerQuery": 108,
+        "total": 1954,
+        "unit": "node"
+      },
+      "generatedConstraints": {
+        "maxPerQuery": 52,
+        "total": 632,
+        "unit": "constraint"
+      },
+      "appendedFacts": {
+        "maxPerQuery": 52,
+        "total": 632,
+        "unit": "fact"
+      },
+      "branches": {
+        "maxPerQuery": 12,
+        "total": 64,
+        "unit": "branch"
+      },
+      "certificateNodes": {
+        "maxPerQuery": 90,
+        "total": 1244,
+        "unit": "node"
+      }
+    },
+    "certificateNodesAllAttempts": 1244,
+    "usedPerObligation": {
+      "count": 315,
+      "p50": 0,
+      "p90": 2577,
+      "p95": 7602,
+      "p99": 9143,
+      "p100": 20622
+    },
+    "maxQueryPerObligation": {
+      "count": 43,
+      "p50": 6371,
+      "p90": 9142,
+      "p95": 9197,
+      "p99": 20622,
+      "p100": 20622
+    },
+    "hitQueries": [],
+    "obligationIdsWithProvedLeafAfterExhaustion": []
+  },
+  "status": "ok",
+  "producer": {
+    "build": {
+      "commit": "55ac59164e4d9adad6fed1f73693b2188fa6aa39",
+      "dirty": null,
+      "provenance": {
+        "commit": "git",
+        "dirty": "notCollected"
+      },
+      "target": "x86_64-unknown-linux-gnu"
+    },
+    "name": "benitoite",
+    "version": "0.0.13"
+  },
+  "diagnostics": [],
+  "e0475": [],
+  "evidence": {
+    "report.json": {
+      "bytes": 174054,
+      "sha256": "373897c4455589a8ac855f10b92c45cb4d7934b090512045722eada0dc1825d3"
+    },
+    "stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

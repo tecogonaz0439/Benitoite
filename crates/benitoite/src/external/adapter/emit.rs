@@ -1,4 +1,4 @@
-//! 補助コードのコア型と、合流した値のビット変換を定める（設計書 03-10「型の対応」）。
+//! 補助コードのコア型と、合流した値のビット変換を定める（設計書 03-10「Type correspondence」）。
 //! Wasmtime の内部型に依存せず、公開のバイナリ生成 API に変換する。
 
 use wasm_encoder::{Instruction, TypeSection, ValType};

@@ -1,0 +1,4 @@
+== plan: level work against origin/san_benito (changed files not classified) (partial selection: --only stress_local)
+   [stress_local] because of --only (estimate: target dependent)
+      command: cargo test -p benitoite --no-default-features --features gc-mark-sweep\,heap-verify\,gc-stress --test refinement_domains
+   later: stage checks named connections; change covers full regression; release checks the candidate

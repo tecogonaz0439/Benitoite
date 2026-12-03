@@ -1,4 +1,4 @@
-//! 文書例の抽出時の文言（設計書 02-10「文言の言語」）。
+//! 文書例の抽出時の文言（設計書 02-10「Message language」）。
 pub(super) const UNCLOSED: &str = "unclosed code fence";
 pub(super) const DIAGNOSTIC: &str =
     "a `benitoite error` example requires a following `diagnostic` block";

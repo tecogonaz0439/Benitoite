@@ -1,0 +1,12 @@
+type PL[A] = List[A]{xs | true}
+trait Sh[T]
+  function sh(x: T) -> String
+end trait
+implement Sh[PL[Integer]]
+  function sh(x: PL[Integer]) -> String
+    return "a"
+  end function
+end implement
+function main() -> Unit
+  ()
+end function

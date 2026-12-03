@@ -1,5 +1,5 @@
 //! 比較用ソースだけへ標識を加え、元番号と追加後の番号を別々に保存する。
-//! （設計書 07-04「01-12 との対応」）。
+//! （設計書 07-04「Correspondence with 01-12」）。
 use super::*;
 
 fn checked(text: &str) -> pipeline::CheckResult {
@@ -80,14 +80,17 @@ fn export_vm(output: &Path, label: &str, text: &str) {
         "temporary name collision"
     );
     let original = checked(text);
-    let stdlib = exchange::complete_stdlib();
+    let stdlib = exchange::complete_stdlib().expect("checked standard library");
     let mut export = manifest::Export::new(&output.join("original"));
     export.push("vm", label, &original, &stdlib);
     export.finish();
     let p = original.program.as_ref().unwrap();
     let core = pipeline::desugar_checked(p).unwrap();
-    let raw = exchange::definitions_recorded(p, &core, true).0;
-    let table = exchange::named_builtin_tables(p, &json!({"name":label,"definitions":[]}), &stdlib);
+    let raw = exchange::definitions_recorded(p, &core, true)
+        .expect("exchange definitions")
+        .0;
+    let table = exchange::named_builtin_tables(p, &json!({"name":label,"definitions":[]}), &stdlib)
+        .unwrap_or_else(|error| panic!("{error}"));
     let standards = standard_bindings(p, &table);
     let (_, _, observations) = benitoite::typeck::typecheck_with_interval_observations(
         &p.modules,
@@ -96,10 +99,25 @@ fn export_vm(output: &Path, label: &str, text: &str) {
         &p.resolved,
         false,
     );
+    let expected: Vec<_> = if label == "range" {
+        DEPENDENT_RANGE_DEFINITIONS
+            .iter()
+            .copied()
+            .chain([".importedAlias", ".savedResult"])
+            .collect()
+    } else {
+        Vec::new()
+    };
     let mut sites = Vec::new();
+    let mut restored = Vec::new();
     for definition in &raw {
         let mut connected = source::connect(definition, &observations);
         let standard_sites = source::standard_sites(&mut connected, &standards);
+        let name = definition["name"].as_str().unwrap();
+        if expected.contains(&name) {
+            source::assert_range_projection(&connected, &standards, &standard_sites);
+            restored.push(name);
+        }
         for e in &connected.correspondence {
             let expression = &e["expression"];
             let standard_call = expression.get("call").is_some_and(|call| {
@@ -118,7 +136,6 @@ fn export_vm(output: &Path, label: &str, text: &str) {
                 continue;
             }
             let key = e["preorder"].as_str().unwrap();
-            let name = definition["name"].as_str().unwrap();
             let children: Vec<_> = connected
                 .correspondence
                 .iter()
@@ -148,6 +165,7 @@ fn export_vm(output: &Path, label: &str, text: &str) {
             );
         }
     }
+    assert_eq!(restored, expected, "{label}");
     let mut instrumented = rewrite(text, 0, text.len(), &sites);
     instrumented = instrumented
         .lines()
@@ -165,14 +183,23 @@ fn export_vm(output: &Path, label: &str, text: &str) {
     let mut export = manifest::Export::new(&output.join("instrumented"));
     export.push("vm", label, &marked, &stdlib);
     export.finish();
+    fs::write(output.join("outside-dependent.json"), b"[]").unwrap();
     fs::write(output.join("original.bnt"), text).unwrap();
     fs::write(output.join("instrumented.bnt"), instrumented).unwrap();
     fs::write(
         output.join("vm-sites.json"),
-        exchange::to_vec(&json!({"version":1,"sites":sites})).unwrap(),
+        exchange::to_vec(
+            exchange::Document::Interval,
+            &json!({"version":1,"sites":sites}),
+        )
+        .unwrap(),
     )
     .unwrap();
-    eprintln!("VM interval export: {} operations", sites.len());
+    eprintln!(
+        "VM interval export ({label}): {} operations, {} restored Range definitions",
+        sites.len(),
+        restored.len()
+    );
 }
 
 fn span(value: &Value) -> (usize, usize) {

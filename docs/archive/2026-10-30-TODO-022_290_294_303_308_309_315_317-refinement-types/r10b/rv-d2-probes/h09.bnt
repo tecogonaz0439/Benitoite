@@ -1,0 +1,10 @@
+function f2(a: Integer, b: Integer{v | a < v}) -> Unit
+  ()
+end function
+function g() -> Unit uses State
+  bind r: Reference[function(a: Integer, b: Integer{v | a <= v}) -> Unit] <- Reference.new(f2)
+  ()
+end function
+function main() -> Unit
+  ()
+end function

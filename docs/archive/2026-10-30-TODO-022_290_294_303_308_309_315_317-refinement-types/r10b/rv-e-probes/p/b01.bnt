@@ -1,0 +1,12 @@
+import Benitoite.Unofficial.IO.Console
+function need(n: Integer{v | 0 < v}) -> Unit uses Console.Write
+  Console.writeLine("need got ${n}")
+end function
+function g(x: Integer, b: Boolean{v | (v = true and 0 < x) or (not(v = true) and not(0 < x))}) -> Unit uses Console.Write
+  if b then
+    need(n: x)
+  end if
+end function
+function main() -> Unit uses Console.Write
+  ()
+end function

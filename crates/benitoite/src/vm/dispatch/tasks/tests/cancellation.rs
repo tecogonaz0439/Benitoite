@@ -1,4 +1,4 @@
-//! 取り消しの観察できる結果と、待ち・解放・回収との組み合わせ（設計書 02-08「取り消し」）。
+//! 取り消しの観察できる結果と、待ち・解放・回収との組み合わせ（設計書 02-08「Cancellation」）。
 use super::*;
 
 const PAUSE: &str = r#"
@@ -321,7 +321,7 @@ fn check_timeout_after_child_runs(source: &str, waiting_parents: usize, millis: 
     let mut advanced = false;
     vm.state.scheduling.test_boundary = Some(Box::new(move |state, _| {
         // 境界が時刻 0 を読んだ後、子を選ぶ前に時計だけを進める。
-        // 子は境界を通らずに終わるので、次の境界で初めて期限を検査する（TODO-197）。
+        // 子は境界を通らずに終わるので、次の境界で初めて期限を検査する（設計書 02-08「Spawning and awaiting tasks」）。
         if !advanced
             && state.scheduling.deliveries.len() == waiting_parents
             && !state.scheduler.ready.is_empty()
@@ -383,7 +383,7 @@ end function"#;
     check_timeout_after_child_runs(source, 2, 50);
 }
 
-// 関門: Await の停止位置は VM の PRIM。完了済みと待っている間の取り消しを同じ表で守る（設計書 01-11「取り消し」）。
+// 関門: Await の停止位置は VM の PRIM。完了済みと待っている間の取り消しを同じ表で守る（設計書 01-11「Cancellation」）。
 #[test]
 fn await_of_a_cancelled_task_stops_at_its_own_prim_even_after_waiting() {
     for waiting in [false, true] {

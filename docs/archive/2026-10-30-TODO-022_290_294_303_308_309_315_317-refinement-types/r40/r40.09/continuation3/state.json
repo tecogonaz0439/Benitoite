@@ -1,0 +1,28 @@
+{
+  "base": "e289ef429417f29cd848d4305018ffa6d8efdf8e",
+  "status": "local_checks_completed_with_known_sandbox_and_group_x_failures",
+  "failures": {
+    "lib": [
+      "runtime::io::http::tests::continue_waits_for_writable_before_reading_body_and_sends_once",
+      "runtime::io::http::tests::rejected_connection_closes_only_after_discard_limit",
+      "runtime::io::http::tests::rejected_connection_closes_when_peer_shuts_down_write",
+      "runtime::io::http::tests::rejected_connection_deadline_survives_registration_retry",
+      "runtime::io::http::tests::resume_finishes_pending_response_without_replacement_bytes",
+      "runtime::io::http::tests::stopping_an_exchange_with_a_pending_or_dispatched_release_closes_without_waiting"
+    ],
+    "exchange": [
+      "named::export_generated_record_property",
+      "export_interval_manifest"
+    ]
+  },
+  "files": [
+    {
+      "path": "crates/benitoite/src/typeck/tests/refine_check.rs",
+      "sha256": "97c1110fd87fdfab90617e50ca88f9666b2ffc6523454df4a06e427f23038116"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/results.md",
+      "sha256": "ca433fef7cbf0f9dd687b4fc5562adb3ee367c11390c57debd4ef3d71dae8298"
+    }
+  ]
+}

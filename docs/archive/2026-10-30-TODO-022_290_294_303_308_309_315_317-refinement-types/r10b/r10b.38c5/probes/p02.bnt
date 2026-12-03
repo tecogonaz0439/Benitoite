@@ -1,0 +1,22 @@
+type Pos = Integer{v | 0 < v}
+function need(n: Pos) -> Unit
+  ()
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+record Box[T]
+  value: T
+end record
+data Two[T]
+  A(T)
+  B(T)
+end data
+function f() -> Unit
+  match idT(x: Two.A(0)) with
+    case Two.A(x), Two.B(x) -> need(n: x)
+  end match
+end function
+function main() -> Unit
+  ()
+end function

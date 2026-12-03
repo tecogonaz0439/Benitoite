@@ -1,4 +1,4 @@
-//! 式・文・ブロックの解析（設計書 02-03「構文解析の方式」「入れ子の深さ」、01-02）。
+//! 式・文・ブロックの解析（設計書 02-03「Parsing strategy」「Nesting depth」、01-02）。
 //! 再帰の経路は箱を受け渡し、大きいノードは finish_* で組み立てる。
 use super::{
     ClauseContext, CommaList, EscapeContext, Fail, PResult, Parser, Recovery, child, comma_list,
@@ -87,7 +87,7 @@ pub(super) fn parse_try_operand(p: &mut Parser, depth: u32) -> PResult<Box<Expr>
 }
 fn parse_bp(p: &mut Parser, depth: u32, min: u8, stop_action: bool) -> PResult<Box<Expr>> {
     // return と try は Expr の先頭だけにあり、二項・単項のオペランドには括弧が要る
-    // （設計書 01-02「初回リリース版の文法の全体」の Expr と UnaryExpr）。
+    // （設計書 01-02「Full first-release grammar」の Expr と UnaryExpr）。
     if min > 0 && matches!(p.peek_kind(), TokenKind::KwReturn | TokenKind::KwTry) {
         return Err(p.unexpected(text::EXPRESSION));
     }
@@ -128,7 +128,7 @@ fn report_try_continuation(p: &mut Parser) {
     );
 }
 
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn continue_bp(
     p: &mut Parser,
@@ -181,7 +181,7 @@ fn continue_bp(
     p.deepest = height.max(outer);
     Ok(lhs)
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn finish_binary(
     p: &mut Parser,
@@ -204,7 +204,7 @@ fn finish_binary(
         Infix::Pipe => Expr::Pipe(PipeExpr { id, span, lhs, rhs }),
     })
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn finish_call(p: &mut Parser, callee: Box<Expr>, args: Vec<Arg>) -> Box<Expr> {
     let span = span_of(&callee).to(p.span_from(p.pos.saturating_sub(1)));
@@ -215,7 +215,7 @@ fn finish_call(p: &mut Parser, callee: Box<Expr>, args: Vec<Arg>) -> Box<Expr> {
         args,
     }))
 }
-// 誤りのときだけ通るので、正常な再帰の枠に置かない（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 誤りのときだけ通るので、正常な再帰の枠に置かない（設計書 02-01「Function calls and the language implementation stack」）。
 #[cold]
 #[inline(never)]
 fn report_chain(p: &mut Parser, middle: Span) {
@@ -240,7 +240,7 @@ fn report_chain(p: &mut Parser, middle: Span) {
             .build(),
     );
 }
-// 誤りのときだけ通るので、正常な再帰の枠に置かない（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 誤りのときだけ通るので、正常な再帰の枠に置かない（設計書 02-01「Function calls and the language implementation stack」）。
 #[cold]
 #[inline(never)]
 fn skip_dot(p: &mut Parser, depth: u32, lhs: Box<Expr>) -> PResult<Box<Expr>> {
@@ -280,7 +280,7 @@ pub(super) fn record_ahead(p: &Parser) -> bool {
                 TokenKind::LowerIdent | TokenKind::KwDie | TokenKind::KwRecord
             ) && p.peek_nth_kind(2) == TokenKind::Colon)
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn parse_primary(p: &mut Parser, depth: u32, stop_action: bool) -> PResult<Box<Expr>> {
     p.enter(depth)?;
@@ -372,11 +372,11 @@ fn parse_primary(p: &mut Parser, depth: u32, stop_action: bool) -> PResult<Box<E
         | TokenKind::Eof => parse_leaf(p, depth),
     }
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn parse_leaf(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     // レコードの更新元は深さの上限まで再帰する。リテラルや診断の組み立てを
-    // 同じ枠に置くと、上限内でもスタックを使い切る（設計書 02-03「入れ子の深さ」）。
+    // 同じ枠に置くと、上限内でもスタックを使い切る（設計書 02-03「Nesting depth」）。
     if matches!(
         p.peek_kind(),
         TokenKind::LowerIdent | TokenKind::UpperIdent | TokenKind::KwRecord
@@ -388,7 +388,7 @@ fn parse_leaf(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     }
     parse_literal_or_error(p)
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn parse_literal_or_error(p: &mut Parser) -> PResult<Box<Expr>> {
     if p.at(TokenKind::Error) {
@@ -410,14 +410,14 @@ fn parse_literal_or_error(p: &mut Parser) -> PResult<Box<Expr>> {
     }
     Err(p.unexpected(text::EXPRESSION))
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn parse_foreign_lambda(p: &mut Parser) -> PResult<Box<Expr>> {
     let start = p.pos;
     foreign::fn_form(p, "lambda");
     Ok(Box::new(Expr::Error(p.error_node_from(start))))
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn parse_name(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     let start = p.pos;
@@ -433,7 +433,7 @@ fn parse_name(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     }
     Ok(finish_name(p, start, path))
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn finish_name(p: &mut Parser, start: usize, path: Vec<Name>) -> Box<Expr> {
     Box::new(Expr::Name(NameExpr {
@@ -442,7 +442,7 @@ fn finish_name(p: &mut Parser, start: usize, path: Vec<Name>) -> Box<Expr> {
         path,
     }))
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn parse_return(p: &mut Parser, depth: u32, stop_action: bool) -> PResult<Box<Expr>> {
     let start = p.pos;
@@ -469,7 +469,7 @@ fn parse_return(p: &mut Parser, depth: u32, stop_action: bool) -> PResult<Box<Ex
         value,
     })))
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn parse_unary(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     let start = p.pos;
@@ -493,7 +493,7 @@ fn parse_unary(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
         operand,
     })))
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn parse_paren(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     let start = p.pos;
@@ -504,7 +504,7 @@ fn parse_paren(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
             span: p.span_from(start),
         })));
     }
-    // ガードの中の if の式は括弧内でだけ読める（設計書 01-02「パターンの拡張（初回リリース版）」）。
+    // ガードの中の if の式は括弧内でだけ読める（設計書 01-02「Pattern extensions (first release)」）。
     let saved_head = p.ctx.in_arm_head;
     p.ctx.in_arm_head = false;
     let inner = parse_expr(p, child(depth));
@@ -518,7 +518,7 @@ fn parse_paren(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     p.expect(TokenKind::RParen)?;
     Ok(finish_paren(p, start, inner))
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn finish_paren(p: &mut Parser, start: usize, inner: Box<Expr>) -> Box<Expr> {
     Box::new(Expr::Paren(ParenExpr {
@@ -527,6 +527,10 @@ fn finish_paren(p: &mut Parser, start: usize, inner: Box<Expr>) -> Box<Expr> {
         inner,
     }))
 }
+// タプルは誤り（E0217）のときだけ通る。括弧の入れ子の一段ごとの `parse_paren` の枠に
+// この経路の局所を含めない（設計書 02-01「Function calls and the language implementation stack」）。
+#[cold]
+#[inline(never)]
 fn read_tuple_expr(p: &mut Parser, depth: u32) -> PResult<()> {
     let span = p.peek().span;
     let mut count = 1_usize;
@@ -540,7 +544,10 @@ fn read_tuple_expr(p: &mut Parser, depth: u32) -> PResult<()> {
     patterns_ext::report_tuple(p, count, span);
     Ok(())
 }
-fn parse_args(p: &mut Parser, depth: u32) -> PResult<Vec<Arg>> {
+// 型の値引数の適用も、呼び出しと同じ引数の読み方と規則を使う。位置指定と名前指定の
+// 混在や `_` の扱いを、呼び出しと値引数で別の規則にしないためである
+// （呼び出しの規則は設計書 01-02「Named arguments and function types」）。
+pub(super) fn parse_args(p: &mut Parser, depth: u32) -> PResult<Vec<Arg>> {
     p.bump();
     comma_list(
         p,
@@ -599,7 +606,7 @@ fn parse_named_arg(p: &mut Parser, depth: u32) -> PResult<Box<NamedArg>> {
         value: *parse_arg_value(p, depth)?,
     }))
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn parse_list(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     let start = p.pos;
@@ -629,7 +636,7 @@ fn push_list_elem(p: &mut Parser, depth: u32, out: &mut Vec<ListElem>) -> PResul
     out.push(ListElem::Expr(*expr));
     Ok(())
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn finish_list(p: &mut Parser, start: usize, elems: Vec<ListElem>) -> Box<Expr> {
     let list = ListExpr {
@@ -641,7 +648,7 @@ fn finish_list(p: &mut Parser, start: usize, elems: Vec<ListElem>) -> Box<Expr> 
     Box::new(Expr::List(list))
 }
 
-// return・ガード・lazy の文脈を保つ（設計書 02-03「式」）。
+// return・ガード・lazy の文脈を保つ（設計書 02-03「Context restrictions」）。
 #[inline(never)]
 fn parse_block_expr(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     p.enter(depth)?;
@@ -650,7 +657,7 @@ fn parse_block_expr(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     p.open_block(TokenKind::KwBlock, opened);
     let saved = p.ctx;
     // block の内部は分岐の頭ではなく文列である。脱出の制限は保つ
-    // （設計書 02-03「文脈の制限」）。
+    // （設計書 02-03「Context restrictions」）。
     p.ctx.in_arm_head = false;
     let body = parse_block(p, child(depth), BlockEnd::End);
     p.ctx = saved;
@@ -856,7 +863,7 @@ fn recover_statement(p: &mut Parser, start: usize, out: &mut Vec<Stmt>) {
     p.recover(start, Recovery::Line);
     out.push(Stmt::Error(p.error_node_from(start)));
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn finish_block(p: &mut Parser, start: usize, stmts: Vec<Stmt>) -> Box<Block> {
     let span = stmts.first().zip(stmts.last()).map_or_else(
@@ -940,7 +947,7 @@ fn push_bind(p: &mut Parser, depth: u32, out: &mut Vec<Stmt>) -> PResult<()> {
     finish_bind(p, start, (mode, keyword_span), *pattern, ty, *value, out);
     Ok(())
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn finish_bind(
     p: &mut Parser,
@@ -962,7 +969,7 @@ fn finish_bind(
     })));
 }
 
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn parse_if(p: &mut Parser, depth: u32, close: bool) -> PResult<Box<Expr>> {
     p.enter(depth)?;
@@ -1012,7 +1019,7 @@ fn parse_else(p: &mut Parser, depth: u32) -> PResult<Option<Box<ElseBranch>>> {
     };
     Ok(Some(Box::new(ElseBranch::Block(*block))))
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn finish_else_if(expr: Expr) -> PResult<Box<ElseBranch>> {
     let Expr::If(branch) = expr else {
@@ -1020,7 +1027,7 @@ fn finish_else_if(expr: Expr) -> PResult<Box<ElseBranch>> {
     };
     Ok(Box::new(ElseBranch::If(Box::new(branch))))
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn finish_if(
     p: &mut Parser,
@@ -1037,7 +1044,7 @@ fn finish_if(
         else_branch: else_branch.map(|b| *b),
     }))
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn parse_lambda(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     let start = p.pos;
@@ -1050,7 +1057,7 @@ fn parse_lambda(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     let params = decls::parse_params(p, depth, true)?;
     let ret = if p.at(TokenKind::Arrow) || p.at(TokenKind::Colon) {
         foreign::return_arrow(p)?;
-        Some(types::parse_type(p, child(depth))?)
+        Some(types::parse_lambda_return_type(p, child(depth))?)
     } else {
         None
     };
@@ -1083,7 +1090,7 @@ fn parse_lambda(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
         return Err(Fail);
     };
     // 先読みが書式内の `end lambda` を候補にしても、通常の本体を読み終えた
-    // 位置のコロンを優先する（設計書 01-02「文字列補間（初回リリース版）」）。
+    // 位置のコロンを優先する（設計書 01-02「String interpolation (first release)」）。
     let format_boundary = p.interpolation.is_some() && p.at(TokenKind::Colon);
     if explicit && format_boundary {
         p.blocks.pop();
@@ -1133,7 +1140,7 @@ fn report_multiline_lambda(p: &mut Parser, start: usize, first_line: u32, opened
     p.report(d.build());
 }
 
-// 単文は通常の文の解析を使い、外側の区切りを消費しない（設計書 01-02「ラムダ」）。
+// 単文は通常の文の解析を使い、外側の区切りを消費しない（設計書 01-02「Lambdas」）。
 #[inline(never)]
 fn parse_short_body(p: &mut Parser, depth: u32) -> PResult<Box<Block>> {
     let start = p.pos;
@@ -1169,7 +1176,7 @@ fn parse_short_body(p: &mut Parser, depth: u32) -> PResult<Box<Block>> {
     Ok(finish_block(p, start, stmts))
 }
 
-// 括弧と引数・束縛の境界は直接の入れ子に含めない（設計書 01-02「ラムダ」）。
+// 括弧と引数・束縛の境界は直接の入れ子に含めない（設計書 01-02「Lambdas」）。
 #[inline(never)]
 fn check_direct_lambdas(p: &mut Parser, body: &Block, ending: LambdaEnding, edits_safe: bool) {
     let mut pending = Vec::new();
@@ -1247,7 +1254,7 @@ fn check_direct_lambdas(p: &mut Parser, body: &Block, ending: LambdaEnding, edit
         }
     }
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn finish_lambda(
     p: &mut Parser,
@@ -1268,7 +1275,7 @@ fn finish_lambda(
         ending,
     })))
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn parse_match(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     let start = p.pos;
@@ -1321,7 +1328,7 @@ fn parse_match(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     p.close_block(TokenKind::KwMatch);
     Ok(finish_match(p, start, scrutinee, arms))
 }
-// 診断を作る枠は正常な match の再帰に積まない（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 診断を作る枠は正常な match の再帰に積まない（設計書 02-01「Function calls and the language implementation stack」）。
 #[cold]
 #[inline(never)]
 fn report_match_with_newline(p: &mut Parser, scrutinee: &Expr) {
@@ -1351,7 +1358,7 @@ fn report_match_with_newline(p: &mut Parser, scrutinee: &Expr) {
     );
 }
 
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn finish_match(
     p: &mut Parser,
@@ -1366,7 +1373,7 @@ fn finish_match(
         arms,
     }))
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn push_arm(
     p: &mut Parser,
@@ -1418,7 +1425,7 @@ fn push_arm(
         p.bump();
     } else if p.at(TokenKind::Comma) {
         // ガードの後にコンマで選択肢を続けた誤りは、矢印まで回復して一つの誤りで続ける
-        // （設計書 02-03「誤りからの回復」）。
+        // （設計書 02-03「Error recovery」）。
         p.unexpected(text::token_name(TokenKind::Arrow));
         while !p.at(TokenKind::Arrow)
             && !p.at(TokenKind::Newline)
@@ -1446,7 +1453,7 @@ fn push_arm(
     finish_arm(p, start, patterns, guard, *body, out);
     Ok(())
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn finish_arm(
     p: &mut Parser,
@@ -1468,7 +1475,7 @@ fn finish_arm(
         body,
     });
 }
-// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+// 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]
 fn foreign_case(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     let start = p.pos;

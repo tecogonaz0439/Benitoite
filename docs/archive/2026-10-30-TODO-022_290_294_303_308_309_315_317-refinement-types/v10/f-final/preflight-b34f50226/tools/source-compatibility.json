@@ -1,0 +1,186 @@
+{
+  "candidate_commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "candidate_tree": "498a7086df56c14e50801f92925781d4a398b79f",
+  "source_count": 22,
+  "unchanged": 21,
+  "changed": 1,
+  "files": [
+    {
+      "path": "crates/benitoite/tests/desugar_export/exchange-manifest.json",
+      "old_bytes": 594870,
+      "old_sha256": "9d8e551f4b6133efd9cc9d7bc4f8875c09c80633de8783ff6795790961d96179",
+      "bytes": 594870,
+      "sha256": "9d8e551f4b6133efd9cc9d7bc4f8875c09c80633de8783ff6795790961d96179",
+      "unchanged": true
+    },
+    {
+      "path": "crates/benitoite/tests/desugar_export/routing-manifest.json",
+      "old_bytes": 436375,
+      "old_sha256": "711978aab0c7138b37561e1813ac0cc11e2b805fc47012da90eeb0c30346ceaa",
+      "bytes": 436375,
+      "sha256": "711978aab0c7138b37561e1813ac0cc11e2b805fc47012da90eeb0c30346ceaa",
+      "unchanged": true
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/cli_selftest.py",
+      "old_bytes": 12803,
+      "old_sha256": "c982dfe590085a07b143adaf3cabc56d6e25161c433c73fac6a8d1441777ec1b",
+      "bytes": 12803,
+      "sha256": "c982dfe590085a07b143adaf3cabc56d6e25161c433c73fac6a8d1441777ec1b",
+      "unchanged": true
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/controls.py",
+      "old_bytes": 8140,
+      "old_sha256": "6dfc3d95fe93e41d83eb430bebf6f5553d7c950d2b83f8d6816238d3cf11c7ff",
+      "bytes": 8140,
+      "sha256": "6dfc3d95fe93e41d83eb430bebf6f5553d7c950d2b83f8d6816238d3cf11c7ff",
+      "unchanged": true
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/draft.py",
+      "old_bytes": 18310,
+      "old_sha256": "cc5ca228defc334764a79747db4f67519947c95a0ca87f08f88244342830a8c3",
+      "bytes": 18310,
+      "sha256": "cc5ca228defc334764a79747db4f67519947c95a0ca87f08f88244342830a8c3",
+      "unchanged": true
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/guard_selftest.py",
+      "old_bytes": 20588,
+      "old_sha256": "8e62e28f98aa4d79aaba74340dc0040090c71ba9a8f936f3dd4860598d073a4d",
+      "bytes": 20588,
+      "sha256": "8e62e28f98aa4d79aaba74340dc0040090c71ba9a8f936f3dd4860598d073a4d",
+      "unchanged": true
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/inventory.rs",
+      "old_bytes": 27127,
+      "old_sha256": "132212d604e084990b614cf40db50c3b4b0afb8828dca38bd169e4dd48f36a33",
+      "bytes": 27127,
+      "sha256": "132212d604e084990b614cf40db50c3b4b0afb8828dca38bd169e4dd48f36a33",
+      "unchanged": true
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/observe.py",
+      "old_bytes": 6373,
+      "old_sha256": "f0edcf9ec42c994ee3081787c9d82c99337b43e4ae03f62245c015c7d6f0d0fc",
+      "bytes": 6373,
+      "sha256": "f0edcf9ec42c994ee3081787c9d82c99337b43e4ae03f62245c015c7d6f0d0fc",
+      "unchanged": true
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/preflight-5beeec482/ffd-above.py",
+      "old_bytes": 1352,
+      "old_sha256": "e74fa04c41a396fbe84e3cf9375a0ce295ac3ec816236881f464ad2c934a96e7",
+      "bytes": 1352,
+      "sha256": "e74fa04c41a396fbe84e3cf9375a0ce295ac3ec816236881f464ad2c934a96e7",
+      "unchanged": true
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/readback.py",
+      "old_bytes": 47165,
+      "old_sha256": "97e2bdc00000bdcc7e40193e44b3bb0de90ea5d47f4960ee077486998220426b",
+      "bytes": 47165,
+      "sha256": "97e2bdc00000bdcc7e40193e44b3bb0de90ea5d47f4960ee077486998220426b",
+      "unchanged": true
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/readback_selftest.py",
+      "old_bytes": 34905,
+      "old_sha256": "4b7271902eff754f164729e27a920c76ec5859e4010fa6901495dd96f0e2543b",
+      "bytes": 34905,
+      "sha256": "4b7271902eff754f164729e27a920c76ec5859e4010fa6901495dd96f0e2543b",
+      "unchanged": true
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/retry.py",
+      "old_bytes": 15310,
+      "old_sha256": "b7c79f9ccfd02d24ec3e550ea5cbef0aad75d4d3df90e1d67bf8d82c9e476efd",
+      "bytes": 15310,
+      "sha256": "b7c79f9ccfd02d24ec3e550ea5cbef0aad75d4d3df90e1d67bf8d82c9e476efd",
+      "unchanged": true
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/run.sh",
+      "old_bytes": 13742,
+      "old_sha256": "82336c02195c26259103fa7fc2602795aaa1cf860f134ab81b0968aea1f05f7d",
+      "bytes": 13742,
+      "sha256": "82336c02195c26259103fa7fc2602795aaa1cf860f134ab81b0968aea1f05f7d",
+      "unchanged": true
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/s10.py",
+      "old_bytes": 46810,
+      "old_sha256": "b422e8d90e5d4d5eabf6f50351e790d99d5e0ab56badd27f3f44269499a5e93a",
+      "bytes": 46810,
+      "sha256": "b422e8d90e5d4d5eabf6f50351e790d99d5e0ab56badd27f3f44269499a5e93a",
+      "unchanged": true
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/f-final/s10_selftest.py",
+      "old_bytes": 19414,
+      "old_sha256": "2977e978be572cc9bc11391623d85464a4f40dc2e9c24b687385550de47d2ea3",
+      "bytes": 19414,
+      "sha256": "2977e978be572cc9bc11391623d85464a4f40dc2e9c24b687385550de47d2ea3",
+      "unchanged": true
+    },
+    {
+      "path": "formal/lakefile.toml",
+      "old_bytes": 872,
+      "old_sha256": "10f2661bff8fce95a9253d976427d0ca44038ec12350c955badbc1cf1efa6e3a",
+      "bytes": 872,
+      "sha256": "10f2661bff8fce95a9253d976427d0ca44038ec12350c955badbc1cf1efa6e3a",
+      "unchanged": true
+    },
+    {
+      "path": "formal/lean-toolchain",
+      "old_bytes": 25,
+      "old_sha256": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b",
+      "bytes": 25,
+      "sha256": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b",
+      "unchanged": true
+    },
+    {
+      "path": "rust-toolchain.toml",
+      "old_bytes": 66,
+      "old_sha256": "4d7d5425fe623392e565a964fc135c563c316ce125058199eb40b2953ba6ecbb",
+      "bytes": 66,
+      "sha256": "4d7d5425fe623392e565a964fc135c563c316ce125058199eb40b2953ba6ecbb",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/check/fixtures/formal-surface-expectations.json",
+      "old_bytes": 493437,
+      "old_sha256": "87ff5ad103a32a1ee3a7e01bae857addf9d32c8bf0ff507cf1c5759725d1fd6e",
+      "bytes": 493437,
+      "sha256": "87ff5ad103a32a1ee3a7e01bae857addf9d32c8bf0ff507cf1c5759725d1fd6e",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/check/formal_plan.py",
+      "old_bytes": 528889,
+      "old_sha256": "403fa0b08249d966f21e049c5c9934992d9c46c1e382aa970ff8b23579f9b84b",
+      "bytes": 536871,
+      "sha256": "520e6881d15819550f079d87540416372480d10e01926dda9736d296e2e4e7cd",
+      "unchanged": false
+    },
+    {
+      "path": "scripts/check/formal_proof_compare.py",
+      "old_bytes": 27019,
+      "old_sha256": "8e3b6c723aa96926077cf18ee4c16bf4f9ae6237b14ba9dcf4d1044ccd15ad01",
+      "bytes": 27019,
+      "sha256": "8e3b6c723aa96926077cf18ee4c16bf4f9ae6237b14ba9dcf4d1044ccd15ad01",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/check-formal.sh",
+      "old_bytes": 1211,
+      "old_sha256": "35d1d55a7e45075fb0e7f04283db6f2285fefe09e9fa5ea04d0ff875b5159f11",
+      "bytes": 1211,
+      "sha256": "35d1d55a7e45075fb0e7f04283db6f2285fefe09e9fa5ea04d0ff875b5159f11",
+      "unchanged": true
+    }
+  ],
+  "role": "C3 Git原本の照合。C2の実行結果の採用ではない。"
+}

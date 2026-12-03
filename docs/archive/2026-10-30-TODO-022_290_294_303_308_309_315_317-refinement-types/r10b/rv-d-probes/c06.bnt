@@ -1,0 +1,12 @@
+data Box
+  Box(Integer{v | 0 < v})
+end data
+function mk(g: function(x: Integer{v | 0 < v}) -> Box) -> Box
+  return g(x: 1)
+end function
+function f() -> Box
+  return mk(g: Box.Box)
+end function
+function main() -> Unit
+  ()
+end function

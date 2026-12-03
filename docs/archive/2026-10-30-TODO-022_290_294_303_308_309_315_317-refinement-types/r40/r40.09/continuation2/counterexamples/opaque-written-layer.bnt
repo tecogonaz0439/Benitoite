@@ -1,0 +1,15 @@
+@opaque
+public data Box[T]
+ Value(T)
+end data
+function need(b: Box[Integer]) -> Unit
+ ()
+end function
+function f(x: Integer{v | 0 < v}) -> Unit
+ bind b <- Box.Value(x)
+ need(b)
+end function
+
+function main() -> Unit
+  ()
+end function

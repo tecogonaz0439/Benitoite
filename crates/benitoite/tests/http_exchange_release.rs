@@ -1,4 +1,4 @@
-//! 読まない相手との実通信で Exchange の解放と CLI の停止を確かめる（設計書 03-09「サーバの接続と要求の読み方」）。
+//! 読まない相手との実通信で Exchange の解放と CLI の停止を確かめる（設計書 03-09「Server connections and reading requests」）。
 #![cfg(unix)]
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(clippy::unwrap_used, clippy::panic)]

@@ -1,0 +1,20 @@
+diff --git a/crates/benitoite/tests/desugar_export/exchange.rs b/crates/benitoite/tests/desugar_export/exchange.rs
+index 9475b051f..0f655edc4 100644
+--- a/crates/benitoite/tests/desugar_export/exchange.rs
++++ b/crates/benitoite/tests/desugar_export/exchange.rs
+@@ -3416,9 +3416,13 @@ impl Surface<'_> {
+                         .operand_types
+                         .get(v.id)
+                         .required("exchange expr_unlocated")?;
+-                    // 固定の演算子の登録は芯の型で引く。等値だけは型実引数を持つ。
++                    // 固定の演算子の登録は芯の型で引く。等値は選択の型 t を `eq[T]`・`ne[T]` の
++                    // 型実引数にする（Lean の `Operator.typeArgs`）。脱糖が式の型から合成する T は
++                    // 内側の篩まで消した芯で持つ（設計書 02-06「脱糖」）ので、t も同じ芯で書く。
++                    // 両辺の実際の型は子の式から Lean が求め、t へ部分型で適合させる
++                    // （設計書 01-12「演算子」の `ValsTel`）。
+                     let operand = if matches!(v.op, a::BinOp::Eq | a::BinOp::Ne) {
+-                        self.ty(operand)?
++                        self.ty(&operand.erase_refinements())?
+                     } else {
+                         self.ty(operand.base())?
+                     };

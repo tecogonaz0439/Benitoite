@@ -1,0 +1,149 @@
+path	line	source
+formal/Benitoite/Release/Lemmas/Regularity.lean	169	        unfold OpDecl.Scoped at hsc
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	380	theorem opSigAt_scoped (hwf : P.WellFormed) (hb : B.CoreAssumptions P) {S o sg} (h : opSigAt P B S o = some sg) :
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	387	      simp only [opSigAt, Option.map_eq_some_iff] at h
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	391	      simp only [opSigAt] at h
+formal/Benitoite/Release/Lemmas/TySubstMain.lean	634	        unfold OpDecl.Scoped at hsc
+formal/Benitoite/Release/Refinement/BuiltinTypingTransport.lean	47	  simpa only [ClauseSig, ClauseIxOk, opSigAt, ← h.sig] using hc
+formal/Benitoite/Release/Refinement/CaptureReadBoundary.lean	92	  opRanges := by intro o od h; cases h
+formal/Benitoite/Release/Refinement/Context/Declarations.lean	157	    (hl : opSigAt P B S (.user o) = some sg) : sg.WF := by
+formal/Benitoite/Release/Refinement/Context/Declarations.lean	158	  simp only [opSigAt] at hl
+formal/Benitoite/Release/Refinement/Context/Declarations.lean	198	    (hl : opSigAt P B S (.prim b) = some sg) : sg.WF := by
+formal/Benitoite/Release/Refinement/Context/Declarations.lean	199	  simp only [opSigAt] at hl
+formal/Benitoite/Release/Refinement/EffectSoundnessExamples.lean	38	  opRanges := by intro o od h; cases h
+formal/Benitoite/Release/Refinement/EffectSoundnessExamples.lean	87	    · simp [opSig,opSigAt,sig,pathBases,sg]
+formal/Benitoite/Release/Refinement/ExternalLeafSelection.lean	210	  opRanges := by intro o od h; cases h
+formal/Benitoite/Release/Refinement/FiniteStepPreservation.lean	74	    | (apply And.right; apply StateTyE.operation_all_ranges <;> assumption)
+formal/Benitoite/Release/Refinement/FiniteStepPreservation.lean	75	    | (apply StateTyE.operation_all_ranges <;> assumption)
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	120	/-- 暫定（形成の `opRanges` を仮定に置く。最後の段で外す）: 形成の下では、型の付いた操作の値の範囲の列は空である。 -/
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	121	theorem HasTypeVQ.op_ranges_nil {P B Ψ Q C Γ Φ v T o ts rs}
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	127	  | .V_Normal hh => exact hh.op_ranges_nil hP hv
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	128	  | .V_Sub hh .. => exact hh.op_ranges_nil hP hv
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	129	  | .V_Refine hh .. => exact hh.op_ranges_nil hP hv
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	138	theorem HasTypeVQ.op_signature {P B Ψ Q C Γ Φ o ts a}
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	194	theorem HasTypeCQ.operation_call {P B Ψ R o v a e L od ts}
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	203	theorem HasTypeCQ.operation_call_all {P B Ψ R o ws a e L od ts}
+formal/Benitoite/Release/Refinement/HandlerCalls.lean	288	  obtain ⟨r,f,hargs,hle,hcov⟩ := hb.operation_call hd
+formal/Benitoite/Release/Refinement/HandlerContracts.lean	37	def opSigAt (P : Program) (B : Builtins) (S : RangeExpr) : OpRef → Option OpSig
+formal/Benitoite/Release/Refinement/HandlerContracts.lean	46	  opSigAt P B (.absolute .top)
+formal/Benitoite/Release/Refinement/HandlerContracts.lean	52	def ClauseIxOk (B : Builtins) (e : Eff) (o : OpRef) (S : RangeExpr) : Prop :=
+formal/Benitoite/Release/Refinement/HandlerContracts.lean	56	  ∃ S,ClauseIxOk B e o S ∧ opSigAt P B S o=some sg ∧
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	291	private theorem clause_selected {P B Ψ Q Γ Φ R eb cs t ec o c}
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	313	      exact clause_selected hp ht hc
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	315	    have he := hp.opRanges _ _ hd
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	629	  obtain ⟨od,hd,hi⟩ := hcall.op_signature
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	630	  obtain ⟨r,f,hargs,hle,hcov⟩ := hcode.operation_call_all hd
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	634	  obtain ⟨sg,body,rfl,hsg,hn,hw,hbody⟩ := clause_selected hP hcs hc
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	637	    simpa only [opSigAt,hd,Option.map_some,Option.some.injEq] using hl.symm
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	639	  have hbody' := type_subst_op_body ⟨hP,hPB,hB,hs.wf⟩ hcall hsg (by
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	736	theorem StateTyE.operation_all_ranges {P B σ Eb q o ts rs ws k μ k1 cs k2 c l hcap}
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	748	    exact List.map_eq_nil_iff.mp (hcall.op_ranges_nil hP.opRanges rfl)
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1566	  obtain ⟨sg,body,rfl,hsg,hn,hw,hbody⟩ := clause_selected hP hcs hc
+formal/Benitoite/Release/Refinement/HandlerGeneral.lean	1569	    simpa only [opSigAt,hsig,hop,Option.map_some,Option.some.injEq] using hlookup.symm
+formal/Benitoite/Release/Refinement/HandlerOperation.lean	104	      simp only [opSigAt,hd,Option.map_some,Option.some.injEq] at hsig
+formal/Benitoite/Release/Refinement/HandlerStoreExamples.lean	95	  opRanges := by
+formal/Benitoite/Release/Refinement/HandlerTyping.lean	14	  · simp only [opSig,opSigAt,hl,hs.operation,hs.types,hs.arguments,List.map_nil,
+formal/Benitoite/Release/Refinement/LegacyClauseTables.lean	18	theorem LegacyTables.opSigAt {K P0 B0 B} (tables : LegacyTables K P0 B0 B)
+formal/Benitoite/Release/Refinement/LegacyClauseTables.lean	19	    {o S sg} (lookup : Benitoite.Release.opSigAt P0 B0 S o = some sg) :
+formal/Benitoite/Release/Refinement/LegacyClauseTables.lean	20	    opSigAt (embedProgramWithKinds K P0) B (embedRange S) o = some (embedOpSig sg) := by
+formal/Benitoite/Release/Refinement/LegacyClauseTables.lean	25	    | none => simp [Benitoite.Release.opSigAt,ho] at lookup
+formal/Benitoite/Release/Refinement/LegacyClauseTables.lean	27	      simp only [Benitoite.Release.opSigAt,ho,Option.map_some,Option.some.injEq] at lookup
+formal/Benitoite/Release/Refinement/LegacyClauseTables.lean	29	      simp only [Refinement.opSigAt,embedProgramWithKinds_ops,ho,Option.map_some,embedOpSig,
+formal/Benitoite/Release/Refinement/LegacyClauseTables.lean	33	    | none => simp [Benitoite.Release.opSigAt,hb] at lookup
+formal/Benitoite/Release/Refinement/LegacyClauseTables.lean	37	      | none => simp [Benitoite.Release.opSigAt,hb,he] at lookup
+formal/Benitoite/Release/Refinement/LegacyClauseTables.lean	39	        simp only [Benitoite.Release.opSigAt,hb,he,Option.some.injEq] at lookup
+formal/Benitoite/Release/Refinement/LegacyClauseTables.lean	56	        simp only [Refinement.opSigAt,hs,corr.opEff,he,Option.map_some,embedOpSig,ctparam,
+formal/Benitoite/Release/Refinement/LegacyClauseTables.lean	92	  refine ⟨embedRange S,?_,tables.opSigAt lookup,?_,?_⟩
+formal/Benitoite/Release/Refinement/LegacyClauseTables.lean	100	    | none => simp [Benitoite.Release.opSigAt,hb] at lookup
+formal/Benitoite/Release/Refinement/LegacyHandlerEmbedding.lean	66	        | none => simp [Benitoite.Release.opSig,Benitoite.Release.opSigAt,hb] at lookup
+formal/Benitoite/Release/Refinement/LegacyTables.lean	59	    (hi : ClauseIxOk B e (.prim b) S) (hl : opSigAt P B S (.prim b) = some sg) :
+formal/Benitoite/Release/Refinement/LegacyValues.lean	171	    (target : Benitoite.Release.opSigAt P0 B0 S o = some selected)
+formal/Benitoite/Release/Refinement/LegacyValues.lean	182	      simp only [Benitoite.Release.opSig, Benitoite.Release.opSigAt, ho, Option.map_some, Option.some.injEq] at source target
+formal/Benitoite/Release/Refinement/LegacyValues.lean	191	        simp only [Benitoite.Release.opSig, Benitoite.Release.opSigAt, hb, he, Option.some.injEq] at source target
+formal/Benitoite/Release/Refinement/LegacyValues.lean	199	    (lookup : Benitoite.Release.opSigAt P0 B0 S o = some sg) :
+formal/Benitoite/Release/Refinement/MainProgress.lean	590	theorem StateTyE.operation_progress {P B σ Eb q k μ o ts ws}
+formal/Benitoite/Release/Refinement/MainProgress.lean	767	  · -- 暫定（形成の `opRanges`）: 型の付いた操作の値の範囲の列は空である。
+formal/Benitoite/Release/Refinement/MainProgress.lean	769	    | nil => exact h.operation_progress hP hPB hdecl hB hEb hv
+formal/Benitoite/Release/Refinement/MainProgress.lean	770	    | cons r rs => exact absurd (hf.op_ranges_nil hP.opRanges rfl) (by simp)
+formal/Benitoite/Release/Refinement/MembershipWiden.lean	114	    ∃ clause, opSigAt P B S (.prim b) = some clause ∧
+formal/Benitoite/Release/Refinement/MembershipWiden.lean	119	    by simp [opSigAt,hsig,hop], h.widen_covers hn hw hc⟩
+formal/Benitoite/Release/Refinement/NormalReplyExamples.lean	216	  opRanges := by intro o od h; cases h
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	92	    · simp only [opSig,opSigAt,hop,Option.map_some]
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	250	    · simp [opSig,opSigAt,hsig,primitiveSig,sg]
+formal/Benitoite/Release/Refinement/OperationStateExamples.lean	352	  opRanges := by
+formal/Benitoite/Release/Refinement/ProgramExtension.lean	88	  /-- 暫定（LMR.02/03 の段の間だけ。`Program.WellFormed.opRanges` と同じ）。最後の段で外す。 -/
+formal/Benitoite/Release/Refinement/ProgramExtension.lean	89	  opRanges : ∀ o od, P.ops o = none → P'.ops o = some od → od.rkinds = []
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	427	theorem opSigAt.ofExtends (h : P.Extends P') {B S o sg} (hs : opSigAt P B S o = some sg) :
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	428	    opSigAt P' B S o = some sg := by
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	433	    simp only [opSigAt] at hs ⊢
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	439	  refine ⟨S, hix, opSigAt.ofExtends h hs, hr, ?_⟩
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	1105	theorem OpDecl.Scoped.ofExtends (h : P.Extends P') {od : OpDecl} (hd : od.Scoped P) : od.Scoped P' :=
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	1162	  opRanges o od ho := by
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	1164	    | none => exact hadd.opRanges o od hp ho
+formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean	1168	      exact hwf.opRanges o od0 hp
+formal/Benitoite/Release/Refinement/ProgramWellFormed.lean	24	def OpDecl.Scoped (P : Program) (od : OpDecl) : Prop :=
+formal/Benitoite/Release/Refinement/ProgramWellFormed.lean	75	  opRanges : ∀ o od, P.ops o = some od → od.rkinds = []
+formal/Benitoite/Release/Refinement/ProgramWellFormed.lean	89	/-- 暫定（`Program.WellFormed.opRanges` を読む）: 形成の下では、空でない範囲の列は操作の宣言に適合しない。 -/
+formal/Benitoite/Release/Refinement/ProgramWellFormed.lean	90	theorem Program.WellFormed.op_no_ranges {P : Program} (hP : P.WellFormed) {o : OpName} {od : OpDecl}
+formal/Benitoite/Release/Refinement/ProgramWellFormed.lean	92	  rw [hP.opRanges o od hl] at hf
+formal/Benitoite/Release/Refinement/RangeClauseContracts.lean	56	theorem HasTypeClausesQ.consRanges_inst {P B Ψ Q C Γ Φ Δ R eb o od nr n k body cs t ε us}
+formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean	45	  refine ⟨?_,?_,?_,?_,?_,h.metadata.sameTypes hs,h.external.sameTypes hs,h.opRanges,h.methRanges⟩
+formal/Benitoite/Release/Refinement/SafeCheckTyping.lean	34	  · cases o <;> simpa only [opSigAt,hs.ops] using hsg
+formal/Benitoite/Release/Refinement/StandardModelApplicationExamples.lean	121	  case opRanges => intro o od hn hd; exact (by cases hd)
+formal/Benitoite/Release/Refinement/StandardModelComposedRows.lean	464	  opRanges _ _ h h' := by simp [h] at h'
+formal/Benitoite/Release/Refinement/StandardModelWellFormed.lean	392	  opRanges := fun _ _ h => by cases h
+formal/Benitoite/Release/Refinement/Surface/CheckHandler.lean	55	    (he : e.Support (· ∈ atoms)) (h : clauseIxCheck atoms B e o r = true) : ClauseIxOk B e o r := by
+formal/Benitoite/Release/Refinement/Surface/CheckHandler.lean	92	      | some sg => if rowsTelCheck q.atoms sg.neffs sg.tel then opSigAt P B r o else none
+formal/Benitoite/Release/Refinement/Surface/CheckHandler.lean	93	    | _ => opSigAt P B r o
+formal/Benitoite/Release/Refinement/Surface/CheckHandler.lean	168	    (h : opSigAt P B r o = some sg) :
+formal/Benitoite/Release/Refinement/Surface/CheckHandler.lean	174	    | none => simp [opSigAt, hd] at h
+formal/Benitoite/Release/Refinement/Surface/CheckHandler.lean	176	      simp only [opSigAt, hd, Option.map_some, Option.some.injEq] at h
+formal/Benitoite/Release/Refinement/Surface/CheckHandler.lean	181	    | none => simp [opSigAt, hs] at h
+formal/Benitoite/Release/Refinement/Surface/CheckHandler.lean	184	      | none => simp [opSigAt, hs, hl] at h
+formal/Benitoite/Release/Refinement/Surface/CheckHandler.lean	186	        simp only [opSigAt, hs, hl, Option.map_some, Option.some.injEq] at h
+formal/Benitoite/Release/Refinement/Surface/Examples.lean	46	    opRanges := fun _ _ h => by simp [Program.declarationsFor, Program.declarations, Declarations.core, mainProgram] at h
+formal/Benitoite/Release/Refinement/Surface/OpenStandardClauses.lean	39	    (hsg : opSigAt P B S (.prim b) = some sg) :
+formal/Benitoite/Release/Refinement/Surface/OpenStandardClauses.lean	44	  simp only [opSigAt, hs] at hsg
+formal/Benitoite/Release/Refinement/Surface/OpenStandardClauses.lean	51	    (hsg : opSigAt (StandardModel.program externals)
+formal/Benitoite/Release/Refinement/Surface/OpenStandardClauses.lean	64	  | none => simp only [opSigAt, hb] at hs; cases hs
+formal/Benitoite/Release/Refinement/Surface/PredicateProjectionFixture.lean	276	    opRanges := fun _ _ h => by cases h
+formal/Benitoite/Release/Refinement/Surface/Property1Match.lean	69	    | user o => simpa only [opSigAt, ← hR.types.ops] using hop
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean	55	  · exact ClauseSig.of_opSig (by simp [opSig, opSigAt, declarations, Declarations.core, operation, signature, TypeCtx.values])
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean	80	  · exact ClauseSig.of_opSig (by simp [opSig, opSigAt, declarations, Declarations.core, operation, signature, TypeCtx.values])
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean	131	        simp [opSig, opSigAt, nestedDeclarations, Declarations.core, nestedOperation,
+formal/Benitoite/Release/Refinement/Surface/RangeClauseExamples.lean	150	      simp [opSig, opSigAt, nestedDeclarations, Declarations.core, nestedOperation,
+formal/Benitoite/Release/Refinement/Surface/Theorems.lean	408	      fun o od ho => hT.opRanges o od ho,
+formal/Benitoite/Release/Refinement/Surface/Transport.lean	455	theorem OpDecl.Scoped.sameTypes {od} (h : OpDecl.Scoped P od) (hs : P.SameTypes Q) : OpDecl.Scoped Q od :=
+formal/Benitoite/Release/Refinement/SurfaceLibrary.lean	137	  case opRanges => intro o od _ ho; exact hwf.types.opRanges o od ho
+formal/Benitoite/Release/Refinement/SurfaceMain.lean	26	    fun o od _ ho => hf.opRanges o od ho, fun c cd _ hc => hf.methRanges c cd hc⟩
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	7	捕捉した引数を `File.readTextIn["/etc/**"]` へ渡す。本番の規則 `ClauseIxOk` は、保護本体の効果
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	10	`HasTypeClausesQ.cons` の前提のうち、節の操作の型 `ClauseSig` だけを任意の添字の `opSigAt` に替えた）は、この handle を
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	39	`ClauseSig`（節の添字 S の許容 `ClauseIxOk` と具体化 `opSigAt`）だけを、許容を問わない `opSigAt P B S o = some sg` に
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	43	  | cons {Ψ eb o n k body cs t ε sg} (S : RangeExpr) : opSigAt P B S o = some sg →
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	83	theorem etc_not_clauseIxOk (p : String) : ¬ ClauseIxOk (table p) readBound (.prim "File.readTextIn") etcRange := by
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	168	theorem opSig_text (p : String) : opSigAt (core p) (table p) (.absolute .top) (.prim "File.readText") = some sgText := by
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	169	  simp [opSigAt, sgText, readResult]
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	171	theorem opSig_etcText (p : String) : opSigAt (core p) (table p) etcRange (.prim "File.readTextIn") = some sgEtcText := by
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	172	  simp [opSigAt, sig_read, sgEtcText, readResult, ScopeSignatures.readTextIn, ScopeSignatures.ioIn, Ty.instTarget]
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	175	    opSigAt (core p) (table p) etcRange (.prim "File.readBytesIn") = some sgEtcBytes := by
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	176	  simp [opSigAt, sgEtcBytes]
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	389	    opSigAt (core p) (table p) (.absolute .top) (.prim "File.readTextIn") = some sgTopText := by
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	390	  simp [opSigAt, sig_read, sgTopText, readResult, ScopeSignatures.readTextIn, ScopeSignatures.ioIn, Ty.instTarget]
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	393	    opSigAt (core p) (table p) (.absolute .top) (.prim "File.readBytesIn") = some sgTopBytes := by
+formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean	394	  simp [opSigAt, sgTopBytes]
+formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean	205	theorem type_subst_op_body {P B Ψ Q Φ0 Γ Φ body t e ts callerTy o eb} {R : Option Ty} {sg : OpSig}
+formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean	221	  simp only [opSigAt] at hl
+formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean	317	      have he := hp.opRanges _ _ hd
+formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean	334	  exact ⟨sg,type_subst_op_body hf hcall hs hb⟩
+formal/Benitoite/Release/Refinement/TypeSubstCalls.lean	614	  simp only [opSigAt, hs] at hl
+formal/Benitoite/Release/Refinement/TypeSubstLocalSignature.lean	99	    simp only [opSigAt] at hl
+formal/Benitoite/Release/Refinement/TypeSubstLocalSignature.lean	106	    | none => simp [opSigAt,hsig] at hl
+formal/Benitoite/Release/Refinement/TypeSubstLocalSignature.lean	109	      simp only [opSigAt,hsig] at hl
+formal/Benitoite/Release/Typing.lean	168	def opSigAt (P : Program) (B : Builtins) (S : Scope.Domain.Range) : OpRef → Option OpSig
+formal/Benitoite/Release/Typing.lean	194	（`ClauseIxOk.substAt`）。 -/
+formal/Benitoite/Release/Typing.lean	195	def ClauseIxOk (B : Builtins) (e : Eff) (o : OpRef) (S : Scope.Domain.Range) : Prop :=
+formal/Benitoite/Release/Typing.lean	200	  ∃ S, ClauseIxOk B e o S ∧ opSigAt P B S o = some sg
+formal/Benitoite/Release/Typing.lean	202	/-- 節の添字が Top のとき、`opSigAt` は `opSig` である。 -/
+formal/Benitoite/Release/Typing.lean	203	theorem opSigAt_top (P : Program) (B : Builtins) (o : OpRef) : opSigAt P B .top o = opSig P B o := by
+formal/Benitoite/Release/Typing.lean	208	    opSigAt P B S (.user o) = opSig P B (.user o) := rfl
+formal/Benitoite/Release/WellFormed.lean	96	def OpDecl.Scoped (od : OpDecl) : Prop :=

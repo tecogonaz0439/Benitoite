@@ -1,0 +1,54 @@
+{
+  "stage": "policy_selftest",
+  "method": "PolicyTests.test_argument_errors_are_two_without_execution",
+  "first_subtest": {
+    "arguments": [
+      "--level"
+    ],
+    "dry": []
+  },
+  "failing_source": {
+    "commit": "e74c93ea80f0b6d4e6aeb0cc15acdff76958c6d8",
+    "path": "scripts/check/test_policy.py",
+    "line": 1624
+  },
+  "assertion": "stderr begins with error: or unknown check name:",
+  "observed_stderr_prefix": "bash: BASH_XTRACEFD: 9: invalid value for trace file descriptor",
+  "next_stderr_line": "error: --level requires a value",
+  "failed_subtests": 91,
+  "failed_methods": 1,
+  "all_failures_same_assertion_and_warning": true,
+  "source_basis": [
+    {
+      "path": "remote-check.sh",
+      "line": 40,
+      "fact": "BASH_XTRACEFD=9をexportしたbash -x実行。FD9は親のtraceファイル。"
+    },
+    {
+      "path": "scripts/check/test_policy.py",
+      "line": 96,
+      "fact": "Sandboxのenvはos.environを複写。"
+    },
+    {
+      "path": "scripts/check/test_policy.py",
+      "line": 77,
+      "fact": "subprocess.runはcapture_output=Trueで子を起動し、pass_fdsを指定しない。"
+    },
+    {
+      "path": "scripts/check/test_policy.py",
+      "line": 1624,
+      "fact": "子bashの警告が正規エラーより先にstderrへ出て先頭照合が失敗。"
+    }
+  ],
+  "classification": "外部の追跡用環境による自己検査stderrへの混入",
+  "source_or_movement_defect_established": false,
+  "remaining": "追跡用環境の引き継ぎを除いた同一木での正式検査はこの票では未実施。初回を合格に置換しない。",
+  "local_reader": {
+    "bytes": 6648,
+    "sha256": "12ab5f0d5001b7e88c9c79d2e71137275ce71ecec5c586f5bab1b4923b48e688"
+  },
+  "collection_receipt": {
+    "bytes": 2388,
+    "sha256": "a220b65133516e5727e1e62085eadb42c360c2348bd2faed7987e1ca2e06adb0"
+  }
+}

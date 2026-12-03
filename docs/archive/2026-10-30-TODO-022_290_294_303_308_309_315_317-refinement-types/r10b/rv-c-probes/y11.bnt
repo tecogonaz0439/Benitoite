@@ -1,0 +1,12 @@
+function mk(n: Integer) -> function(x: Integer{v | n < v}) -> Unit
+  return lambda(x: Integer{v | n < v}) -> Unit
+    ()
+  end lambda
+end function
+function use(h: function(x: Integer) -> Unit) -> Unit
+  h(x: 1)
+end function
+function main() -> Unit
+  bind h <- mk(n: 5)
+  use(h: h)
+end function

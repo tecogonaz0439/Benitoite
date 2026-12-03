@@ -1,0 +1,22 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "-p",
+    "benitoite",
+    "--test",
+    "scoped_calls",
+    "--",
+    "--exact",
+    "at::at_static_index_follows_caller_instantiation",
+    "--nocapture"
+  ],
+  "exit": 0,
+  "seconds": 1.57,
+  "bytes": 358,
+  "sha256": "9e870e99806cc3c55770a81146861f43f136116bc1da3c0ff9e7f412cc4e3837",
+  "lines": [
+    "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.58s",
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 69 filtered out; finished in 0.00s"
+  ]
+}

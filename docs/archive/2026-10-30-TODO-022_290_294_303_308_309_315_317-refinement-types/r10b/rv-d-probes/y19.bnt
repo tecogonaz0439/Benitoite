@@ -1,0 +1,7 @@
+function f(r: Result[Integer, String]) -> Result[Option[Integer{v | 0 < v}], String]
+  bind n <- try r or return
+  return Result.Ok(Option.Some(n))
+end function
+function main() -> Unit
+  ()
+end function

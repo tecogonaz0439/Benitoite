@@ -1,5 +1,5 @@
-// spec: 01-02 プログラムと宣言
-// spec: 01-02 パターンマッチ
+// spec: 01-02 Programs and declarations
+// spec: 01-02 Pattern matching
 data Tree[T]
   Leaf
   Node(Tree[T], T, Tree[T])

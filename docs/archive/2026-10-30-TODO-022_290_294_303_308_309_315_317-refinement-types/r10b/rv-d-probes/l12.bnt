@@ -1,0 +1,10 @@
+function need(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function f(k: Integer) -> Unit
+  bind h: function(x: Integer{v | k < v}) -> Unit <- lambda(x) need(n: x) end lambda
+  ()
+end function
+function main() -> Unit
+  ()
+end function

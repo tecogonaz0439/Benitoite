@@ -1,5 +1,5 @@
 //! VM のテストで使うヒープの観察とランタイムの準備処理
-//! （設計書 02-08「値の表現」、02-09「IO 実行器」）。
+//! （設計書 02-08「Value representation」、02-09「IO executor」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 use crate::bytecode::program::ConstIdx;
@@ -15,7 +15,7 @@ use crate::vm::state::RunState;
 use crate::vm::{ExecMode, Vm};
 use std::collections::HashSet;
 
-/// 読み込み済みの定数を、回収しない区間の値として読む（設計書 02-07「定数表」）。
+/// 読み込み済みの定数を、回収しない区間の値として読む（設計書 02-07「Constant table」）。
 pub(crate) fn constant<'e>(state: &RunState, ctx: &NoGcCtx<'e>, k: ConstIdx) -> Value<'e> {
     ctx.load(
         state
@@ -28,7 +28,7 @@ pub(crate) fn constant<'e>(state: &RunState, ctx: &NoGcCtx<'e>, k: ConstIdx) -> 
 }
 
 /// 値の並びの欄から到達できる対象の ID を、言語の値を確保せずに集める。
-/// セルや Host の子は辿らない（設計書 02-08「値の表現」）。
+/// セルや Host の子は辿らない（設計書 02-08「Value representation」）。
 /// 解放を確かめる用途では、元の値だけが持つ対象から成る値に使う。
 pub(crate) fn reachable_object_ids<'e>(ctx: &NoGcCtx<'e>, value: Value<'e>) -> HashSet<ObjId> {
     let mut pending = vec![value];
@@ -53,12 +53,12 @@ pub(crate) struct TestIo {
     pub(crate) rt: IoRuntime,
 }
 
-/// 捕捉・再開・破棄の小さな VM の経路を通す（設計書 07-03「ヒープとランタイムの確かめ方（初回リリース版）」）。
+/// 捕捉・再開・破棄の小さな VM の経路を通す（設計書 07-03「Verifying the heap and runtime (first release)」）。
 pub(crate) fn check_small_continuations() {
     super::handlers::tests::check_small_continuations();
 }
 
-/// Lazy の結果とセルの書き込みの経路を回収と組み合わせる（設計書 07-03「ヒープとランタイムの確かめ方（初回リリース版）」）。
+/// Lazy の結果とセルの書き込みの経路を回収と組み合わせる（設計書 07-03「Verifying the heap and runtime (first release)」）。
 pub(crate) fn check_lazy_and_cell_writes() {
     super::lazy::tests::check_lazy_capture_and_result();
     super::cell::tests::check_cell_update_roots();

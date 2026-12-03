@@ -1,0 +1,16 @@
+{
+  "base": "f5e4d25c221c827a027da09119278c3134962920",
+  "rust_compile_seconds": 64.433,
+  "default_build_seconds": 1.533,
+  "signature_controls_seconds": 0.506,
+  "signature_controls": "旧入力と旧addは受理。参照する精密名を旧署名で名乗る入力だけを標準署名との不一致で拒否。",
+  "free_bytes_before_full": 37847040000,
+  "minimum_bytes": 25000000000,
+  "historical_full_seconds_approximately": 600,
+  "estimate_seconds": [
+    600,
+    1800
+  ],
+  "per_command_limit_seconds": 2400,
+  "estimate_basis": "前の改造の約10分は依頼文の参考値であり現在版の実測ではない。生成物のある全Lean buildは1.533秒、Rustの初回検査ターゲットのコンパイルは64.433秒。残りのRustターゲットのリンク、全書き出し、約5万定義の検査と区間/VM比較の増分を見込み、10〜30分とする。40分を超える見込みはこの試行からはない。"
+}

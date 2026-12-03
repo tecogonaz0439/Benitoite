@@ -1,21 +1,32 @@
 //! 検査済みの元本文からdocを抽出し、独立した入口の準備を行う
-//! （設計書 06-04「docの例」）。
+//! （設計書 06-04「Doc examples」）。
 
 use super::*;
 use crate::base::{IdGen, Source, SourceKind};
 use crate::cli::inspection::main_contract;
 use crate::cli::tools::doc_examples::{self, VirtualInput};
+use crate::modules::settings::ConfigSnapshot;
 use crate::syntax::{lexer, newline, parser};
 
 pub(super) fn prepare_examples(
     entry: &EntrySpec,
     ordinary: &mut CheckResult,
-    deny_warnings: bool,
+    config_snapshot: Option<&ConfigSnapshot>,
+    check: &TestCheck,
     prepare_mode: PrepareMode<'_>,
-    working_directory: &Path,
+    mut run_input: Option<&mut EntryInput<'_>>,
 ) -> Result<Batch, InternalError> {
     let Some(file) = ordinary.entry else {
         return Ok(Batch::default());
+    };
+    let Some(config_snapshot) = config_snapshot else {
+        // 読み直して別の結果を出さず、元の入口が報告した設定の診断を返す
+        // （設計書 06-04「Doc examples」）。
+        return if ordinary.diagnostics.iter().any(Diagnostic::is_error) {
+            Ok(Batch::default())
+        } else {
+            Err(internal("doc config snapshot missing"))
+        };
     };
     let source = ordinary
         .sources
@@ -45,7 +56,10 @@ pub(super) fn prepare_examples(
         let span = match item {
             crate::syntax::ast::HeaderItem::Language(declaration) => declaration.span,
             crate::syntax::ast::HeaderItem::Dependency(block) => block.span,
-            crate::syntax::ast::HeaderItem::Package(_) => continue,
+            // 設定専用の項目は元のスクリプトの診断に残し、仮の入口へ重ねて写さない
+            // （設計書 06-04「Doc examples」）。
+            crate::syntax::ast::HeaderItem::Package(_)
+            | crate::syntax::ast::HeaderItem::Limits(_) => continue,
         };
         let start = usize::try_from(span.start.0).map_err(|error| internal(error.to_string()))?;
         let end = usize::try_from(span.end.0).map_err(|error| internal(error.to_string()))?;
@@ -82,24 +96,28 @@ pub(super) fn prepare_examples(
             &virtual_source,
             id.clone(),
             execution_module,
-        );
+        )
+        .with_configs(config_snapshot);
         let require_main = matches!(example.expectation, Expectation::Run { .. });
         let location_map = example.source_map.with_prefix(header.len());
-        let (mut checked, declaration_compilations) = pipeline::check_with_source_origin(
+        // 元と例で選択の規則が分かれないよう、検証済みの CLI 指定を共用する。
+        // 設定は元の写しを使うので、例の検査で採取し直さない（設計書 06-04「Doc examples」）。
+        let mut request = check.request(false);
+        request.options.require_main = require_main;
+        let (mut checked, details) = pipeline::check_with_details(
             &input.entry,
             &input,
-            CheckOptions {
-                require_main,
-                deny_warnings,
-            },
+            request,
             Some(pipeline::source_location::DocOrigin {
                 source,
                 map: &location_map,
+                configs: config_snapshot,
             }),
+            crate::typeck::StdlibBodies::Reachable,
         );
         batch.declaration_compilations = batch
             .declaration_compilations
-            .saturating_add(declaration_compilations);
+            .saturating_add(details.declaration_compilations);
         // 元コメントもソース表に保持し、仮想入力はハッシュと位置の両方で識別可能にする。
         let original = checked.sources.iter().find_map(|(file, candidate)| {
             (candidate.name() == source.name() && candidate.text() == source.text()).then_some(file)
@@ -130,6 +148,10 @@ pub(super) fn prepare_examples(
             .any(|d| d.kind == crate::diag::ReportKind::Internal)
             || prelude_error(&checked).is_some();
         let rejected = checked.diagnostics.iter().any(Diagnostic::is_error);
+        let preparation_failed = checked
+            .diagnostics
+            .iter()
+            .any(|d| d.code == Some(DiagCode::E0933));
         let rendered = checked
             .diagnostics
             .iter()
@@ -146,8 +168,9 @@ pub(super) fn prepare_examples(
         let expectation_matched = is_error
             && static_error
             && example.expectation.matches_diagnostics(&rendered)
-            && !has_internal;
-        let accepted = !has_internal && (is_error || !rejected);
+            && !has_internal
+            && !preparation_failed;
+        let accepted = !has_internal && !preparation_failed && (is_error || !rejected);
         let mut tests = Value::Null;
         let mut effects = None;
         let mut compiled = None;
@@ -195,22 +218,28 @@ pub(super) fn prepare_examples(
                 TestInspection {
                     program: inspection,
                     tests: reported,
+                    contracts: None,
                 },
                 &checked,
             )?;
             tests = if require_main { json!([]) } else { value };
             effects = Some(expanded);
-            if prepare_mode != PrepareMode::Inspect && executable(&example.expectation) && !is_error
+            if let PrepareMode::Execute { allowed, preflight } = prepare_mode
+                && executable(&example.expectation)
+                && !is_error
             {
                 match compile_selected(
                     program,
                     selected,
-                    &checked.sources,
-                    entry,
-                    working_directory,
-                    match prepare_mode {
-                        PrepareMode::ExecuteLimited(allowed) => Some(allowed),
-                        PrepareMode::Inspect | PrepareMode::Execute => None,
+                    &checked,
+                    run_input.as_deref_mut(),
+                    allowed,
+                    preflight.map(|_| &details.proof_step_aliases),
+                    |span| {
+                        let file = virtual_file.ok_or_else(|| internal("doc entry missing"))?;
+                        source_map.map_span_checked(file, span).ok_or_else(|| {
+                            internal("preflight location missing from doc source map")
+                        })
                     },
                 ) {
                     Ok(value) => compiled = Some(value),

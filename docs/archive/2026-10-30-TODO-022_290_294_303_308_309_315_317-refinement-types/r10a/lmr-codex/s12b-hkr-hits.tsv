@@ -1,0 +1,32 @@
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:865:      obtain ⟨hkr, hc⟩ := Bool.and_eq_true_iff.mp hc
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:866:      have hkr := of_decide_eq_true hkr
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:871:        (CheckFormation.signatureInstance_sound hq hΓ ht hi (by simp) hc.2.2.2) hkr
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:879:      obtain ⟨hkr, hc⟩ := Bool.and_eq_true_iff.mp hc
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:880:      have hkr := of_decide_eq_true hkr
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:885:        (CheckFormation.signatureInstance_sound hq hΓ ht hi (by simp) hc.2.2.2) hkr
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:897:        obtain ⟨hkr, hc⟩ := Bool.and_eq_true_iff.mp hc
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:898:        have hkr := of_decide_eq_true hkr
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/CheckArguments.lean:913:          (CheckAdmissible.methodRowsCheck_sound hs.1 hs.2.1 hs.2.2.1 hi.2.2 hc.2.2.2.2) hkr
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:543:      obtain ⟨hkr, hc⟩ := Bool.and_eq_true_iff.mp hc
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:544:      have hkr := of_decide_eq_true hkr
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:552:        (CheckOpenFormation.signatureInstance_sound hq hΓ ht hi (by simp) hc.2.2.2).sound hkr
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:560:      obtain ⟨hkr, hc⟩ := Bool.and_eq_true_iff.mp hc
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:561:      have hkr := of_decide_eq_true hkr
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:569:        (CheckOpenFormation.signatureInstance_sound hq hΓ ht hi (by simp) hc.2.2.2).sound hkr
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:581:        obtain ⟨hkr, hc⟩ := Bool.and_eq_true_iff.mp hc
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:582:        have hkr := of_decide_eq_true hkr
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/CheckOpenArguments.lean:598:          (CheckOpenAdmissible.methodRowsCheck_sound hs.1 hs.2.1 hs.2.2.1 hi.2.2 hc.2.2.2.2).sound hkr
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:194:    (hkr : od.rkinds = []) (hR : D.Realizes P) (σ : Instance ks) :
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:198:  exact op_ranges_core ho hn (by simpa only [hkr, List.length_nil] using hsc)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:199:    (by simpa only [hkr, List.length_nil] using hw) ha hs
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:200:    ⟨by simp [hkr], by intro i ix k hi; cases hi⟩ hR σ
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:422:    (hkr : ms.rkinds = []) (hR : D.Realizes P) (hA : Builtins.ValueAssumptions P B)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:433:    rw [hkr]
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:436:    (by simpa only [hkr, List.length_nil] using hsc)
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/OpenSurfaceCalls.lean:437:    (by simpa only [hkr, List.length_nil] using hw) hsi hrows hx hR hA hm hm0 hv hle hc hb σ
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Program.lean:79:    (hkr : ∀ cd, D.classes id.cls = some cd → ∀ m ms, cd.methods m = some ms → ms.rkinds = []) :
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Program.lean:101:    exact ⟨body, hbody, hn, by simpa only [hkr cd hc m ms hms, bodyTyR_nil] using hbt⟩
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Program.lean:106:    exact ⟨body, hbody, hn, by simpa only [hkr cd hc m ms hms, bodyTyR_nil] using hbt⟩
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Program.lean:160:    (_hkr : ∀ cl cd, D.classes cl = some cd → ∀ m ms, cd.methods m = some ms → ms.rkinds = []) :
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Rules.lean:164:    (hr : MethodRowsAdmissible C Γ.length Q ms es) (hkr : ms.rkinds = []) :
+1b2fd636c:formal/Benitoite/Release/Refinement/Surface/Rules.lean:166:  .methRanges (rs := []) hd hc hm hn hs hi hr (RangesFit.nil_iff.mpr hkr)

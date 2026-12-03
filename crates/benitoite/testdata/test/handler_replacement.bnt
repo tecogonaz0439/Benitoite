@@ -1,5 +1,5 @@
-// spec: 01-07 利用者が定義するエフェクトとハンドラ（初回リリース版）
-// 06-04「組み込みの操作の差し替え」の File.readText の例。実際のファイルに触れない（app.conf は作業ディレクトリにない）。
+// spec: 01-07 User-defined effects and handlers (first release)
+// 06-04「Substituting built-in operations」の File.readText の例。実際のファイルに触れない（app.conf は作業ディレクトリにない）。
 import Benitoite.Unofficial.IO.File
 
 function readPort(path: String) -> Result[Integer, String] uses File.Read

@@ -1,0 +1,12 @@
+import Benitoite.Unofficial.IO.Console
+function need(n: Integer{v | 0 < v}) -> Unit uses Console.Write
+  Console.writeLine("need got ${n}")
+end function
+function hof(k: Integer, f: function(x: Integer{v | k < v}) -> Unit uses Console.Write) -> Unit uses Console.Write
+  f(x: k + 1)
+end function
+function main() -> Unit uses Console.Write
+  hof(k: 5, f: lambda(x)
+    if x > 7 then need(n: x) end if
+  end lambda)
+end function

@@ -1,0 +1,13 @@
+== first default build
+error: Benitoite/Exchange/Observe.lean:249:149: don't know how to synthesize placeholder for argument `resolve`
+Some required targets logged failures:
+error: build failed
+[lake-locked] wait=0s run=399s rc=1
+== before-fixture-final default build
+Build completed successfully (2541 jobs).
+[lake-locked] wait=0s run=18s rc=0
+== final default build
+Build completed successfully (2541 jobs).
+[lake-locked] wait=0s run=42s rc=0
+selected checks passed
+time: sysctl kern.clockrate: Operation not permitted

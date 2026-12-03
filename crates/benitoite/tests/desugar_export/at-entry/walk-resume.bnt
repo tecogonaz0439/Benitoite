@@ -1,0 +1,21 @@
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+import Benitoite.Unofficial.IO.Process
+effect Source
+ function fetch(name: String) -> String
+end effect
+function sample(bases: Scope.PathBases, input: String) -> String uses File.Read, Process.Exit, State
+ return handle
+  fetch(name: input)
+ with
+ case fetch(name) ->
+  bind checked <- Scope.checkPathInAt(bases: bases, pattern: "{root}/a", path: name)
+  resume(String.join(xs: [with reader = try File.openReader(name) or die do
+  match checked with
+  case Result.Ok(v0) -> ()
+  case Result.Error(_) -> ()
+  end match
+  "x"
+  end with], separator: ""))
+ end handle
+end function

@@ -1,6 +1,6 @@
-//! コア IR（設計書 02-06「コア IR」、01-12「構文」「初回リリース版の拡張」）。
+//! コア IR（設計書 02-06「Core IR」、01-12「Syntax」「First-release extensions」）。
 //! 値の型 `Val<C>` はラムダの本体の計算の型 `C` を型引数にとり、コア IR と下位 IR で共有する。
-//! 辞書（`DictVal`）と継続（`ContVar`）は `Val` と分けて持つ（設計書 02-06「コア IR」）。
+//! 辞書（`DictVal`）と継続（`ContVar`）は `Val` と分けて持つ（設計書 02-06「Core IR」）。
 
 use crate::base::{BindingId, BindingMap, Decimal, NodeId, Span};
 use crate::builtins::BuiltinId;
@@ -91,8 +91,8 @@ pub enum OperatorKind {
     Neg,
 }
 
-/// コード生成が `PRIM`・`IO` でなく専用の命令に移す組み込みの関数（02-06「下位 IR からコード生成へ渡すもの」、
-/// 02-07「演算子の移し方」）。
+/// コード生成が `PRIM`・`IO` でなく専用の命令に移す組み込みの関数（02-06「Passing lower IR to code generation」、
+/// 02-07「Translating operators」）。
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum Intrinsic {
     /// `⊕_T`・`neg_T`。`operand` はオペランドの型（組み込みの型の表の番号）
@@ -110,15 +110,15 @@ pub enum Intrinsic {
     Update,
 }
 
-/// 組み込みの関数の呼び出しの種類（02-06「下位 IR からコード生成へ渡すもの」の「呼び出しの種類」）。
+/// 組み込みの関数の呼び出しの種類（02-06「Passing lower IR to code generation」の「呼び出しの種類」）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct BuiltinInfo {
     /// 外部に作用する操作（`Io`）、`State` を型に持つ関数とタスクを起動する関数（`State`）、純粋な関数（`Pure`）
     pub class: Capability,
     /// `class` が `Io` のとき、この組み込みの関数に当たる組み込みのエフェクトの操作の束縛。
-    /// ハンドラの節を探す鍵になる（02-09「操作の振り分け」）
+    /// ハンドラの節を探す鍵になる（02-09「Operation dispatch」）
     pub op: Option<BindingId>,
-    /// 項目の宣言の束縛。`Declared` の項目（設計書 02-06「コア IR」）では `@builtin` を付けた関数の束縛（`BindingKind::BuiltinFn`）、
+    /// 項目の宣言の束縛。`Declared` の項目（設計書 02-06「Core IR」）では `@builtin` を付けた関数の束縛（`BindingKind::BuiltinFn`）、
     /// `EffectOp` の項目では操作の束縛（`op` と同じ）。ソースに宣言のない項目（演算子、`eq`・`ne`、文字列補間の内部の項目）では `None`。
     /// 検査器が宣言の型（`Program::schemes`）を引く鍵になる
     pub decl: Option<BindingId>,
@@ -142,24 +142,32 @@ pub enum ValKind<C> {
     TopFn {
         def: BindingId,
         targs: TypeArgs,
+        ranges: Vec<crate::types::builtin::RangeIndex>,
     },
     /// 組み込みの関数 `b[T̄; Ē]`。演算子（`⊕_T`・`eq[T]`）と組み込みのエフェクトの操作もこれで表す
     Builtin {
         id: BuiltinId,
         targs: TypeArgs,
         info: BuiltinInfo,
-        /// 受理した範囲の列。範囲変数を持たない宣言では空である（設計書 02-06「コア IR」）。
-        ranges: Vec<crate::types::scope::Range>,
+        /// 受理した範囲の列。閉じた範囲と呼出し元の範囲変数を持つ。
+        ranges: Vec<crate::types::builtin::RangeIndex>,
     },
-    /// 合成したトップレベルの関数の本体でだけ呼ぶ外部の関数（設計書 02-06「コア IR」）。
+    /// 合成したトップレベルの関数の本体でだけ呼ぶ外部の関数（設計書 02-06「Core IR」）。
     External {
         def: BindingId,
         spec: std::sync::Arc<crate::external::ExternalSpec>,
+    },
+    /// 篩を消す前に作った計画。引数は [value, 環境の値...]。呼び出しの関数の位置に限る。
+    RefineCheck {
+        plan: std::sync::Arc<crate::types::check_plan::RefineCheckPlan>,
     },
     /// 利用者が宣言したエフェクトの操作 `op[T̄]`。操作の束縛の番号で指す
     Op {
         op: BindingId,
         targs: TypeArgs,
+        /// 操作自身の範囲パラメータに与える列（Lean の `Val.op` の `rs`）。
+        /// メソッドの呼び出しと同じく、開いた列は実行の段へ渡さない。
+        ranges: Vec<crate::types::builtin::RangeIndex>,
     },
     /// 関数 `λ(x̄:Ā). M`
     Lambda(Box<Lambda<C>>),
@@ -222,6 +230,10 @@ pub struct MethodCall<C> {
     pub method: u32,
     /// メソッド自身の型パラメータとエフェクト変数の置き換え（`S̄; Ē`）
     pub targs: TypeArgs,
+    /// メソッド自身の範囲パラメータに与える列（Lean の `Comp.meth` の `rs`）。
+    /// 閉じた範囲と呼出し元・節の範囲変数を含む開いた列をそのまま保つ。開いた列は
+    /// 実行の段へ渡さず、コード生成で処理系の不具合として止める（設計書 02-06「Core IR」）。
+    pub ranges: Vec<crate::types::builtin::RangeIndex>,
     /// メソッド自身の制約の辞書 Ū
     pub dicts: Vec<DictVal>,
     pub args: Vec<Val<C>>,
@@ -242,15 +254,20 @@ pub struct Clause<C> {
     pub failure_type: Option<Ty>,
     pub id: BodyId,
     /// 節の AST のノード番号。節の中の型に現れる `Ty::Rigid { clause, index }` の `clause` と同じ番号であり、
-    /// 検査器はこの番号で、`Ty::Rigid` がこの節の操作の型パラメータかを判定する（設計書 02-05「型とエフェクトの表現」）
+    /// 検査器はこの番号で、`Ty::Rigid` がこの節の操作の型パラメータかを判定する（設計書 02-05「Representation of types and effects」）
     pub node: NodeId,
     /// 節の操作の束縛の番号（利用者の操作と組み込みのエフェクトの操作のどちらも `Op` の束縛）
     pub op: BindingId,
     /// 宣言順の辞書。値引数と継続を公開の契約から分けて保つ。
     pub dict_params: Vec<DictParam>,
+    /// 節が束縛する操作の範囲パラメータの個数（Lean の `Clause.mk` の `nranges`）。
+    /// 利用者の操作の範囲パラメータだけを節に固有の剛な範囲の変数として数える。
+    /// 節の本体の型に現れる `RangeIndex` の節の変数は、この個数の内側を指すことを
+    /// コア IR の検査で確かめる（設計書 02-06「Core IR」）。
+    pub nranges: u32,
     pub params: Vec<Var>,
     pub cont: ContVar,
-    /// 末尾で再開する節か（型検査の「ハンドラの節」の表から写す。設計書 02-05「書く位置の検査」）
+    /// 末尾で再開する節か（型検査の「ハンドラの節」の表から写す。設計書 02-05「Position checks」）
     pub tail_resumptive: bool,
     pub body: C,
     /// 節を書いた位置（原型の名前 `<case 操作の名前>` の位置）
@@ -316,7 +333,7 @@ pub struct Comp {
     pub origin: Span,
 }
 
-/// 終了呼び出しにだけ付ける内部の報告値（設計書 02-06「内部の終了報告」）。
+/// 終了呼び出しにだけ付ける内部の報告値（設計書 02-06「Internal exit reporting」）。
 /// 言語の引数には含めず、原因と任意の説明は String の値として保持する。
 #[derive(Clone, PartialEq, Debug)]
 pub struct ExitReportArgs<C> {
@@ -358,7 +375,7 @@ pub enum CompKind {
         then_branch: Box<Comp>,
         else_branch: Box<Comp>,
     },
-    /// `match V { 行の並び; 分岐の並び }`（02-06「パターンの拡張」）
+    /// `match V { 行の並び; 分岐の並び }`（02-06「Pattern extensions」）
     Match {
         scrutinee: Val<Comp>,
         rows: Vec<MatchRow>,
@@ -435,7 +452,7 @@ pub struct ListRest {
     pub var: Option<VarId>,
 }
 
-/// 定義の由来。原型の名前と由来の種類（設計書 02-07「原型の名前と由来の種類」）を決めるのに使う。
+/// 定義の由来。原型の名前と由来の種類（設計書 02-07「Prototype names and origin kinds」）を決めるのに使う。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum DefOrigin {
     /// 利用者のモジュールの定義
@@ -451,7 +468,7 @@ pub enum DefOrigin {
 pub enum DefKind {
     /// トップレベルの関数
     Fn,
-    /// レコードのフィールドを取り出す関数（01-12「レコード」。脱糖が作る）
+    /// レコードのフィールドを取り出す関数（01-12「Records」。脱糖が作る）
     FieldGetter { record: BindingId, index: u32 },
     /// 実装のメソッド。`index` は型クラスのメソッドの並びの位置
     Method { impl_decl: NodeId, index: u32 },
@@ -471,7 +488,7 @@ pub struct Def<C> {
     pub param_names: Vec<String>,
     /// 関数・フィールド・実装の中の関数の束縛の番号
     pub binding: BindingId,
-    /// 表示のための名前（02-07「原型の名前と由来の種類」の名前。`main`、`Report.format`、`List.map`、`Show[Person].show`）
+    /// 表示のための名前（02-07「Prototype names and origin kinds」の名前。`main`、`Report.format`、`List.map`、`Show[Person].show`）
     pub name: String,
     pub origin: DefOrigin,
     pub kind: DefKind,
@@ -499,7 +516,7 @@ pub struct ImplDef<C> {
     pub origin: DefOrigin,
     pub type_params: Vec<String>,
     /// 実装の対象 τ（`types::ImplDef::target` の写し。値の型なら `TypeArg::Ty`、型構成子なら `TypeArg::Head`）。
-    /// 検査器が V-Dict・D-Impl の `Dict[Cl, τ]` を作るのに使う（01-12「型クラス」）
+    /// 検査器が V-Dict・D-Impl の `Dict[Cl, τ]` を作るのに使う（01-12「Type classes」）
     pub target: TypeArg,
     /// 実装の型パラメータの制約（辞書 d̄ の順）
     pub dict_params: Vec<ClassConstraint>,
@@ -510,7 +527,7 @@ pub struct ImplDef<C> {
     pub span: Span,
 }
 
-/// 定数の定義 `const k : A = M`（02-06「コア IR」の定数の段落）。
+/// 定数の定義 `const k : A = M`（02-06「Core IR」の定数の段落）。
 #[derive(Clone, Debug)]
 pub struct ConstDef<C> {
     pub binding: BindingId,
@@ -524,7 +541,7 @@ pub struct ConstDef<C> {
     pub var_count: u32,
 }
 
-/// エフェクトの操作の表の項目（設計書 02-07「コンパイル済みプログラム」の操作の表の元）。
+/// エフェクトの操作の表の項目（設計書 02-07「Compiled program」の操作の表の元）。
 #[derive(Clone, PartialEq, Debug)]
 pub struct OpDef {
     /// 標準 Failure.raise。型引数の E を失敗の原子へ写す。
@@ -540,7 +557,7 @@ pub struct OpDef {
     pub builtin: Option<BuiltinId>,
 }
 
-/// プログラム（02-06「コア IR」のプログラムの段落）。すべてのモジュール（標準ライブラリのソースを含む）の
+/// プログラム（02-06「Core IR」のプログラムの段落）。すべてのモジュール（標準ライブラリのソースを含む）の
 /// 定義を一つにまとめる。各並びは、モジュールの ID の順、モジュールの中では宣言の順に並べる。
 #[derive(Clone, Debug)]
 pub struct Program<C> {
@@ -549,6 +566,9 @@ pub struct Program<C> {
     pub impls: Vec<ImplDef<C>>,
     pub consts: Vec<ConstDef<C>>,
     pub ops: Vec<OpDef>,
+    /// 発行を持つ効果の名前。全操作を扱っても差し引かないため、操作表とは分けて保持する
+    /// （設計書 07-04「Scope of the formalization with refinements」の HandlerContracts）。
+    pub issuer_effects: Vec<EffectName>,
     pub adts: AdtTable,
     pub traits: BindingMap<TraitDef>,
     /// 宣言の型（型検査の `decl_types` の写し）。検査器が関数・操作・メソッドの型を引く

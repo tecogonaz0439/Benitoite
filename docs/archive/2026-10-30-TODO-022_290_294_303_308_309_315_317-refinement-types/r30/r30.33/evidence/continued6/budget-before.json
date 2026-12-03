@@ -1,0 +1,48 @@
+[
+  {
+    "accepted": true,
+    "budget": [
+      {
+        "bodyOperations": 16382,
+        "defaultLimits": true,
+        "definition": ".sample",
+        "maxBodyItems": 32,
+        "maxWholeItems": 32,
+        "stop": "None",
+        "wholeOperations": 16382
+      }
+    ],
+    "diagnostics": [],
+    "lean": "AtScopeLower.lowerArms / AtScopeRun.admit / Run.enter",
+    "limitedExpected": null,
+    "limits": null,
+    "mutation": null,
+    "name": "budget-at-limit",
+    "sourceAccepted": true,
+    "leanAccepted": true,
+    "matches": true,
+    "classification": "match",
+    "exit": 0,
+    "seconds": 256.601,
+    "result": {
+      "ok": true
+    },
+    "inputs": [
+      {
+        "file": "budget-at-limit-corpus.json",
+        "bytes": 4707384,
+        "sha256": "328f914bd8f8d72fcc5c942940cd0b373025bf7c4b8e700bd431cd5839d78fdf"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79421,
+        "sha256": "4e9e3e8115644ddb732298f26bc725383a2faa6e3005ff5f7a8cea2ba5c4a49a"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1982,
+        "sha256": "e0b5f83623503a87c02ea1df4e7a5bbfd5b1c9ab15c47c8d9d6f9f15bb766e82"
+      }
+    ]
+  }
+]

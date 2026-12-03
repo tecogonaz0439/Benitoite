@@ -4,7 +4,7 @@ import Benitoite.Release.TypeComposition
 # 署名由来の NoFail 文脈と行の代入
 
 NoFail は最外の Fail 列と行の条件である。型の中の潜在 Fail は禁じない。
-Q は本体から推論せず、宣言の署名の字面から得る（0.0.8 の R7・R47）。
+Q は本体から推論せず、宣言の署名の字面から得る（設計書 01-12「Syntax」の Qsig）。
 -/
 
 namespace Benitoite.Release

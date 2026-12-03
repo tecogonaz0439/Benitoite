@@ -1,0 +1,118 @@
+{
+  "signature": {
+    "classConstraints": [],
+    "eff": [
+      {
+        "name": {
+          "ix": {
+            "rvar": 0
+          },
+          "value": "Network.Http.Connect"
+        }
+      }
+    ],
+    "effParams": [],
+    "kind": "io",
+    "name": "Benitoite.Network.Http.sendIn",
+    "names": [
+      "request"
+    ],
+    "neffs": 0,
+    "opEff": "Network.Http.Connect",
+    "params": [
+      {
+        "opaque": {
+          "ix": {
+            "rvar": 0
+          },
+          "name": "33:[]"
+        }
+      }
+    ],
+    "ret": {
+      "data": {
+        "args": [
+          {
+            "data": {
+              "args": [],
+              "name": "data:536"
+            }
+          },
+          {
+            "opaque": {
+              "ix": {
+                "fixed": "top"
+              },
+              "name": "17:[]"
+            }
+          }
+        ],
+        "name": "data:206"
+      }
+    },
+    "rkinds": [
+      "endpoint"
+    ],
+    "shape": {
+      "single": {
+        "kind": "endpoint",
+        "position": 0
+      }
+    },
+    "tparamKinds": [],
+    "tparams": [],
+    "unconvertibleTypes": []
+  },
+  "successTypeDeclaration": {
+    "builtin": "ordinary",
+    "ctors": [
+      {
+        "args": [
+          {
+            "base": {
+              "name": "Integer"
+            }
+          },
+          {
+            "list": {
+              "elem": {
+                "data": {
+                  "args": [
+                    {
+                      "base": {
+                        "name": "String"
+                      }
+                    },
+                    {
+                      "base": {
+                        "name": "String"
+                      }
+                    }
+                  ],
+                  "name": "data:216"
+                }
+              }
+            }
+          },
+          "bytes"
+        ],
+        "constructorName": "Response",
+        "fields": [
+          "status",
+          "headers",
+          "body"
+        ],
+        "name": "con:536:0"
+      }
+    ],
+    "extensible": false,
+    "isRecord": true,
+    "name": "data:536",
+    "ntys": 0,
+    "package": "stdlib",
+    "publicBoundary": [],
+    "requirements": [],
+    "typeName": "Response",
+    "variances": []
+  }
+}

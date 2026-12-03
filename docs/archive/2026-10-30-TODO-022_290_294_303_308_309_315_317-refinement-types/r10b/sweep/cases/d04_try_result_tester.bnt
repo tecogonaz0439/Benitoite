@@ -1,0 +1,7 @@
+function bad(r: Result[Integer, String]) -> Result[Integer, String]{v | Result.isOk(v)}
+  bind n <- try r
+  return Result.Ok(n)
+end function
+function main() -> Unit
+  ()
+end function

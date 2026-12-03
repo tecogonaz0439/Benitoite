@@ -1,0 +1,1335 @@
+{
+  "inputs": [
+    {
+      "bindings": [],
+      "group": "manifest",
+      "matches": [
+        {
+          "arms": [
+            {
+              "alts": [
+                {
+                  "const": {
+                    "value": {
+                      "boolean": {
+                        "value": true
+                      }
+                    }
+                  }
+                }
+              ],
+              "guarded": false
+            },
+            {
+              "alts": [
+                {
+                  "const": {
+                    "value": {
+                      "boolean": {
+                        "value": false
+                      }
+                    }
+                  }
+                }
+              ],
+              "guarded": false
+            }
+          ],
+          "coverageView": [
+            "Benitoite.IOErrorKind.IOErrorKind",
+            "Benitoite.NetworkErrorKind.NetworkErrorKind",
+            "Benitoite.Json.ParseError",
+            "Benitoite.Csv.ParseError",
+            "Benitoite.Json.Codec.ConversionError"
+          ],
+          "node": 17,
+          "package": "root",
+          "rangeParams": [],
+          "scrutineeTy": {
+            "base": {
+              "name": "Boolean"
+            }
+          }
+        }
+      ],
+      "name": "nonintegerMatch"
+    },
+    {
+      "bindings": [
+        {
+          "coverageView": [
+            "Benitoite.IOErrorKind.IOErrorKind",
+            "Benitoite.NetworkErrorKind.NetworkErrorKind",
+            "Benitoite.Json.ParseError",
+            "Benitoite.Csv.ParseError",
+            "Benitoite.Json.Codec.ConversionError"
+          ],
+          "kind": "bindPat",
+          "node": 1803,
+          "package": "root",
+          "pattern": {
+            "record": {
+              "args": [
+                "var",
+                "var",
+                "var"
+              ],
+              "n": 3,
+              "name": "con:103:0",
+              "positions": [
+                2,
+                0,
+                1
+              ]
+            }
+          },
+          "rangeParams": [],
+          "ty": {
+            "data": {
+              "args": [
+                {
+                  "tvar": {
+                    "index": 0
+                  }
+                }
+              ],
+              "name": "data:103"
+            }
+          }
+        },
+        {
+          "coverageView": [
+            "Benitoite.IOErrorKind.IOErrorKind",
+            "Benitoite.NetworkErrorKind.NetworkErrorKind",
+            "Benitoite.Json.ParseError",
+            "Benitoite.Csv.ParseError",
+            "Benitoite.Json.Codec.ConversionError"
+          ],
+          "kind": "bindPat",
+          "node": 1868,
+          "package": "root",
+          "pattern": {
+            "record": {
+              "args": [
+                "var",
+                "var",
+                "var"
+              ],
+              "n": 3,
+              "name": "con:103:0",
+              "positions": [
+                2,
+                0,
+                1
+              ]
+            }
+          },
+          "rangeParams": [],
+          "ty": {
+            "data": {
+              "args": [
+                {
+                  "base": {
+                    "name": "Integer"
+                  }
+                }
+              ],
+              "name": "data:103"
+            }
+          }
+        },
+        {
+          "coverageView": [
+            "Benitoite.IOErrorKind.IOErrorKind",
+            "Benitoite.NetworkErrorKind.NetworkErrorKind",
+            "Benitoite.Json.ParseError",
+            "Benitoite.Csv.ParseError",
+            "Benitoite.Json.Codec.ConversionError"
+          ],
+          "kind": "bindPat",
+          "node": 1873,
+          "package": "root",
+          "pattern": {
+            "record": {
+              "args": [
+                "var"
+              ],
+              "n": 3,
+              "name": "con:103:0",
+              "positions": [
+                1
+              ]
+            }
+          },
+          "rangeParams": [],
+          "ty": {
+            "data": {
+              "args": [
+                {
+                  "base": {
+                    "name": "Integer"
+                  }
+                }
+              ],
+              "name": "data:103"
+            }
+          }
+        },
+        {
+          "coverageView": [
+            "Benitoite.IOErrorKind.IOErrorKind",
+            "Benitoite.NetworkErrorKind.NetworkErrorKind",
+            "Benitoite.Json.ParseError",
+            "Benitoite.Csv.ParseError",
+            "Benitoite.Json.Codec.ConversionError"
+          ],
+          "kind": "bindPat",
+          "node": 2067,
+          "package": "root",
+          "pattern": {
+            "record": {
+              "args": [
+                "var",
+                "var"
+              ],
+              "n": 2,
+              "name": "con:110:0",
+              "positions": [
+                1,
+                0
+              ]
+            }
+          },
+          "rangeParams": [],
+          "ty": {
+            "data": {
+              "args": [],
+              "name": "data:110"
+            }
+          }
+        },
+        {
+          "coverageView": [
+            "Benitoite.IOErrorKind.IOErrorKind",
+            "Benitoite.NetworkErrorKind.NetworkErrorKind",
+            "Benitoite.Json.ParseError",
+            "Benitoite.Csv.ParseError",
+            "Benitoite.Json.Codec.ConversionError"
+          ],
+          "kind": "bindPat",
+          "node": 2431,
+          "package": "root",
+          "pattern": {
+            "list": {
+              "after": [],
+              "before": [],
+              "rest": "skip"
+            }
+          },
+          "rangeParams": [],
+          "ty": {
+            "list": {
+              "elem": {
+                "base": {
+                  "name": "Integer"
+                }
+              }
+            }
+          }
+        },
+        {
+          "coverageView": [
+            "Benitoite.IOErrorKind.IOErrorKind",
+            "Benitoite.NetworkErrorKind.NetworkErrorKind",
+            "Benitoite.Json.ParseError",
+            "Benitoite.Csv.ParseError",
+            "Benitoite.Json.Codec.ConversionError"
+          ],
+          "kind": "bindPat",
+          "node": 2435,
+          "package": "root",
+          "pattern": {
+            "list": {
+              "after": [],
+              "before": [],
+              "rest": "bind"
+            }
+          },
+          "rangeParams": [],
+          "ty": {
+            "list": {
+              "elem": {
+                "base": {
+                  "name": "Integer"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "group": "random",
+      "matches": [
+        {
+          "arms": [
+            {
+              "alts": [
+                {
+                  "con": {
+                    "args": [
+                      "var"
+                    ],
+                    "name": "Option.Some"
+                  }
+                }
+              ],
+              "guarded": false
+            },
+            {
+              "alts": [
+                {
+                  "con": {
+                    "args": [],
+                    "name": "Option.None"
+                  }
+                }
+              ],
+              "guarded": false
+            }
+          ],
+          "coverageView": [
+            "Benitoite.IOErrorKind.IOErrorKind",
+            "Benitoite.NetworkErrorKind.NetworkErrorKind",
+            "Benitoite.Json.ParseError",
+            "Benitoite.Csv.ParseError",
+            "Benitoite.Json.Codec.ConversionError"
+          ],
+          "node": 81,
+          "package": "root",
+          "rangeParams": [],
+          "scrutineeTy": {
+            "data": {
+              "args": [
+                {
+                  "base": {
+                    "name": "Integer"
+                  }
+                }
+              ],
+              "name": "Option"
+            }
+          }
+        },
+        {
+          "arms": [
+            {
+              "alts": [
+                {
+                  "con": {
+                    "args": [
+                      "var",
+                      "wild"
+                    ],
+                    "name": "con:44:1"
+                  }
+                }
+              ],
+              "guarded": false
+            },
+            {
+              "alts": [
+                {
+                  "con": {
+                    "args": [],
+                    "name": "con:44:0"
+                  }
+                }
+              ],
+              "guarded": false
+            }
+          ],
+          "coverageView": [
+            "Benitoite.IOErrorKind.IOErrorKind",
+            "Benitoite.NetworkErrorKind.NetworkErrorKind",
+            "Benitoite.Json.ParseError",
+            "Benitoite.Csv.ParseError",
+            "Benitoite.Json.Codec.ConversionError"
+          ],
+          "node": 112,
+          "package": "root",
+          "rangeParams": [],
+          "scrutineeTy": {
+            "data": {
+              "args": [],
+              "name": "data:44"
+            }
+          }
+        },
+        {
+          "arms": [
+            {
+              "alts": [
+                {
+                  "con": {
+                    "args": [
+                      "var"
+                    ],
+                    "name": "Result.Ok"
+                  }
+                }
+              ],
+              "guarded": false
+            },
+            {
+              "alts": [
+                {
+                  "con": {
+                    "args": [
+                      "var"
+                    ],
+                    "name": "Result.Error"
+                  }
+                }
+              ],
+              "guarded": false
+            }
+          ],
+          "coverageView": [
+            "Benitoite.IOErrorKind.IOErrorKind",
+            "Benitoite.NetworkErrorKind.NetworkErrorKind",
+            "Benitoite.Json.ParseError",
+            "Benitoite.Csv.ParseError",
+            "Benitoite.Json.Codec.ConversionError"
+          ],
+          "node": 311,
+          "package": "root",
+          "rangeParams": [],
+          "scrutineeTy": {
+            "data": {
+              "args": [
+                {
+                  "tvar": {
+                    "index": 1
+                  }
+                },
+                {
+                  "tvar": {
+                    "index": 2
+                  }
+                }
+              ],
+              "name": "Result"
+            }
+          }
+        },
+        {
+          "arms": [
+            {
+              "alts": [
+                {
+                  "con": {
+                    "args": [
+                      "var"
+                    ],
+                    "name": "Option.Some"
+                  }
+                }
+              ],
+              "guarded": false
+            },
+            {
+              "alts": [
+                {
+                  "con": {
+                    "args": [],
+                    "name": "Option.None"
+                  }
+                }
+              ],
+              "guarded": false
+            }
+          ],
+          "coverageView": [
+            "Benitoite.IOErrorKind.IOErrorKind",
+            "Benitoite.NetworkErrorKind.NetworkErrorKind",
+            "Benitoite.Json.ParseError",
+            "Benitoite.Csv.ParseError",
+            "Benitoite.Json.Codec.ConversionError"
+          ],
+          "node": 475,
+          "package": "root",
+          "rangeParams": [],
+          "scrutineeTy": {
+            "data": {
+              "args": [
+                {
+                  "base": {
+                    "name": "Integer"
+                  }
+                }
+              ],
+              "name": "Option"
+            }
+          }
+        },
+        {
+          "arms": [
+            {
+              "alts": [
+                {
+                  "con": {
+                    "args": [
+                      "var"
+                    ],
+                    "name": "Option.Some"
+                  }
+                }
+              ],
+              "guarded": false
+            },
+            {
+              "alts": [
+                {
+                  "con": {
+                    "args": [],
+                    "name": "Option.None"
+                  }
+                }
+              ],
+              "guarded": false
+            }
+          ],
+          "coverageView": [
+            "Benitoite.IOErrorKind.IOErrorKind",
+            "Benitoite.NetworkErrorKind.NetworkErrorKind",
+            "Benitoite.Json.ParseError",
+            "Benitoite.Csv.ParseError",
+            "Benitoite.Json.Codec.ConversionError"
+          ],
+          "node": 1730,
+          "package": "root",
+          "rangeParams": [],
+          "scrutineeTy": {
+            "data": {
+              "args": [
+                {
+                  "base": {
+                    "name": "Byte"
+                  }
+                }
+              ],
+              "name": "Option"
+            }
+          }
+        },
+        {
+          "arms": [
+            {
+              "alts": [
+                {
+                  "record": {
+                    "args": [
+                      "var",
+                      {
+                        "record": {
+                          "args": [
+                            {
+                              "con": {
+                                "args": [
+                                  "var"
+                                ],
+                                "name": "Option.Some"
+                              }
+                            },
+                            "var",
+                            "var"
+                          ],
+                          "n": 3,
+                          "name": "con:103:0",
+                          "positions": [
+                            2,
+                            1,
+                            0
+                          ]
+                        }
+                      }
+                    ],
+                    "n": 2,
+                    "name": "con:107:0",
+                    "positions": [
+                      1,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "guarded": false
+            },
+            {
+              "alts": [
+                {
+                  "record": {
+                    "args": [
+                      {
+                        "record": {
+                          "args": [
+                            "var"
+                          ],
+                          "n": 3,
+                          "name": "con:103:0",
+                          "positions": [
+                            0
+                          ]
+                        }
+                      }
+                    ],
+                    "n": 2,
+                    "name": "con:107:0",
+                    "positions": [
+                      0
+                    ]
+                  }
+                }
+              ],
+              "guarded": false
+            }
+          ],
+          "coverageView": [
+            "Benitoite.IOErrorKind.IOErrorKind",
+            "Benitoite.NetworkErrorKind.NetworkErrorKind",
+            "Benitoite.Json.ParseError",
+            "Benitoite.Csv.ParseError",
+            "Benitoite.Json.Codec.ConversionError"
+          ],
+          "node": 1918,
+          "package": "root",
+          "rangeParams": [],
+          "scrutineeTy": {
+            "data": {
+              "args": [
+                {
+                  "base": {
+                    "name": "Integer"
+                  }
+                }
+              ],
+              "name": "data:107"
+            }
+          }
+        },
+        {
+          "arms": [
+            {
+              "alts": [
+                {
+                  "con": {
+                    "args": [
+                      "var",
+                      "var"
+                    ],
+                    "name": "con:129:0"
+                  }
+                },
+                {
+                  "con": {
+                    "args": [
+                      "var",
+                      "var"
+                    ],
+                    "name": "con:129:1"
+                  }
+                }
+              ],
+              "guarded": true
+            },
+            {
+              "alts": [
+                {
+                  "con": {
+                    "args": [
+                      "var",
+                      "var"
+                    ],
+                    "name": "con:129:0"
+                  }
+                },
+                {
+                  "con": {
+                    "args": [
+                      "var",
+                      "var"
+                    ],
+                    "name": "con:129:1"
+                  }
+                }
+              ],
+              "guarded": false
+            }
+          ],
+          "coverageView": [
+            "Benitoite.IOErrorKind.IOErrorKind",
+            "Benitoite.NetworkErrorKind.NetworkErrorKind",
+            "Benitoite.Json.ParseError",
+            "Benitoite.Csv.ParseError",
+            "Benitoite.Json.Codec.ConversionError"
+          ],
+          "node": 2328,
+          "package": "root",
+          "rangeParams": [],
+          "scrutineeTy": {
+            "data": {
+              "args": [],
+              "name": "data:129"
+            }
+          }
+        },
+        {
+          "arms": [
+            {
+              "alts": [
+                {
+                  "record": {
+                    "args": [
+                      "var",
+                      "var",
+                      {
+                        "const": {
+                          "value": {
+                            "boolean": {
+                              "value": true
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "n": 3,
+                    "name": "con:134:0",
+                    "positions": [
+                      1,
+                      0,
+                      2
+                    ]
+                  }
+                },
+                {
+                  "record": {
+                    "args": [
+                      "var",
+                      "var",
+                      {
+                        "const": {
+                          "value": {
+                            "boolean": {
+                              "value": false
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "n": 3,
+                    "name": "con:134:0",
+                    "positions": [
+                      0,
+                      1,
+                      2
+                    ]
+                  }
+                }
+              ],
+              "guarded": true
+            },
+            {
+              "alts": [
+                {
+                  "record": {
+                    "args": [
+                      "var",
+                      "var"
+                    ],
+                    "n": 3,
+                    "name": "con:134:0",
+                    "positions": [
+                      1,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "guarded": false
+            }
+          ],
+          "coverageView": [
+            "Benitoite.IOErrorKind.IOErrorKind",
+            "Benitoite.NetworkErrorKind.NetworkErrorKind",
+            "Benitoite.Json.ParseError",
+            "Benitoite.Csv.ParseError",
+            "Benitoite.Json.Codec.ConversionError"
+          ],
+          "node": 2382,
+          "package": "root",
+          "rangeParams": [],
+          "scrutineeTy": {
+            "data": {
+              "args": [],
+              "name": "data:134"
+            }
+          }
+        },
+        {
+          "arms": [
+            {
+              "alts": [
+                {
+                  "range": {
+                    "hi": {
+                      "integer": {
+                        "value": -2
+                      }
+                    },
+                    "lo": {
+                      "integer": {
+                        "value": -12
+                      }
+                    }
+                  }
+                }
+              ],
+              "guarded": false
+            },
+            {
+              "alts": [
+                {
+                  "range": {
+                    "hi": {
+                      "integer": {
+                        "value": 4
+                      }
+                    },
+                    "lo": {
+                      "integer": {
+                        "value": -1
+                      }
+                    }
+                  }
+                }
+              ],
+              "guarded": false
+            },
+            {
+              "alts": [
+                "wild"
+              ],
+              "guarded": false
+            }
+          ],
+          "coverageView": [
+            "Benitoite.IOErrorKind.IOErrorKind",
+            "Benitoite.NetworkErrorKind.NetworkErrorKind",
+            "Benitoite.Json.ParseError",
+            "Benitoite.Csv.ParseError",
+            "Benitoite.Json.Codec.ConversionError"
+          ],
+          "node": 2405,
+          "package": "root",
+          "rangeParams": [],
+          "scrutineeTy": {
+            "base": {
+              "name": "Integer"
+            }
+          }
+        },
+        {
+          "arms": [
+            {
+              "alts": [
+                {
+                  "range": {
+                    "hi": {
+                      "character": {
+                        "value": 122
+                      }
+                    },
+                    "lo": {
+                      "character": {
+                        "value": 97
+                      }
+                    }
+                  }
+                }
+              ],
+              "guarded": false
+            },
+            {
+              "alts": [
+                "wild"
+              ],
+              "guarded": false
+            }
+          ],
+          "coverageView": [
+            "Benitoite.IOErrorKind.IOErrorKind",
+            "Benitoite.NetworkErrorKind.NetworkErrorKind",
+            "Benitoite.Json.ParseError",
+            "Benitoite.Csv.ParseError",
+            "Benitoite.Json.Codec.ConversionError"
+          ],
+          "node": 2417,
+          "package": "root",
+          "rangeParams": [],
+          "scrutineeTy": {
+            "base": {
+              "name": "Character"
+            }
+          }
+        },
+        {
+          "arms": [
+            {
+              "alts": [
+                {
+                  "list": {
+                    "after": [],
+                    "before": [
+                      "var",
+                      "var"
+                    ],
+                    "rest": null
+                  }
+                }
+              ],
+              "guarded": true
+            },
+            {
+              "alts": [
+                {
+                  "list": {
+                    "after": [],
+                    "before": [],
+                    "rest": null
+                  }
+                }
+              ],
+              "guarded": false
+            },
+            {
+              "alts": [
+                "wild"
+              ],
+              "guarded": false
+            }
+          ],
+          "coverageView": [
+            "Benitoite.IOErrorKind.IOErrorKind",
+            "Benitoite.NetworkErrorKind.NetworkErrorKind",
+            "Benitoite.Json.ParseError",
+            "Benitoite.Csv.ParseError",
+            "Benitoite.Json.Codec.ConversionError"
+          ],
+          "node": 2457,
+          "package": "root",
+          "rangeParams": [],
+          "scrutineeTy": {
+            "list": {
+              "elem": {
+                "base": {
+                  "name": "Integer"
+                }
+              }
+            }
+          }
+        },
+        {
+          "arms": [
+            {
+              "alts": [
+                {
+                  "list": {
+                    "after": [
+                      "var"
+                    ],
+                    "before": [
+                      "var"
+                    ],
+                    "rest": "skip"
+                  }
+                }
+              ],
+              "guarded": true
+            },
+            {
+              "alts": [
+                {
+                  "list": {
+                    "after": [
+                      "var"
+                    ],
+                    "before": [],
+                    "rest": "skip"
+                  }
+                }
+              ],
+              "guarded": false
+            },
+            {
+              "alts": [
+                {
+                  "list": {
+                    "after": [],
+                    "before": [],
+                    "rest": null
+                  }
+                }
+              ],
+              "guarded": false
+            }
+          ],
+          "coverageView": [
+            "Benitoite.IOErrorKind.IOErrorKind",
+            "Benitoite.NetworkErrorKind.NetworkErrorKind",
+            "Benitoite.Json.ParseError",
+            "Benitoite.Csv.ParseError",
+            "Benitoite.Json.Codec.ConversionError"
+          ],
+          "node": 2483,
+          "package": "root",
+          "rangeParams": [],
+          "scrutineeTy": {
+            "list": {
+              "elem": {
+                "base": {
+                  "name": "Integer"
+                }
+              }
+            }
+          }
+        },
+        {
+          "arms": [
+            {
+              "alts": [
+                {
+                  "list": {
+                    "after": [
+                      "var"
+                    ],
+                    "before": [
+                      "var",
+                      {
+                        "const": {
+                          "value": {
+                            "integer": {
+                              "value": 0
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "rest": "bind"
+                  }
+                },
+                {
+                  "list": {
+                    "after": [
+                      {
+                        "const": {
+                          "value": {
+                            "integer": {
+                              "value": 0
+                            }
+                          }
+                        }
+                      },
+                      "var"
+                    ],
+                    "before": [
+                      "var"
+                    ],
+                    "rest": "bind"
+                  }
+                }
+              ],
+              "guarded": true
+            },
+            {
+              "alts": [
+                {
+                  "list": {
+                    "after": [],
+                    "before": [],
+                    "rest": "bind"
+                  }
+                }
+              ],
+              "guarded": false
+            }
+          ],
+          "coverageView": [
+            "Benitoite.IOErrorKind.IOErrorKind",
+            "Benitoite.NetworkErrorKind.NetworkErrorKind",
+            "Benitoite.Json.ParseError",
+            "Benitoite.Csv.ParseError",
+            "Benitoite.Json.Codec.ConversionError"
+          ],
+          "node": 2520,
+          "package": "root",
+          "rangeParams": [],
+          "scrutineeTy": {
+            "list": {
+              "elem": {
+                "base": {
+                  "name": "Integer"
+                }
+              }
+            }
+          }
+        },
+        {
+          "arms": [
+            {
+              "alts": [
+                {
+                  "record": {
+                    "args": [
+                      {
+                        "const": {
+                          "value": {
+                            "boolean": {
+                              "value": true
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "list": {
+                          "after": [
+                            "var"
+                          ],
+                          "before": [
+                            "var"
+                          ],
+                          "rest": "bind"
+                        }
+                      }
+                    ],
+                    "n": 2,
+                    "name": "con:138:0",
+                    "positions": [
+                      1,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "record": {
+                    "args": [
+                      {
+                        "list": {
+                          "after": [
+                            "var"
+                          ],
+                          "before": [
+                            "var"
+                          ],
+                          "rest": "bind"
+                        }
+                      },
+                      {
+                        "const": {
+                          "value": {
+                            "boolean": {
+                              "value": false
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "n": 2,
+                    "name": "con:138:0",
+                    "positions": [
+                      0,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "guarded": true
+            },
+            {
+              "alts": [
+                {
+                  "record": {
+                    "args": [
+                      {
+                        "list": {
+                          "after": [],
+                          "before": [],
+                          "rest": "bind"
+                        }
+                      }
+                    ],
+                    "n": 2,
+                    "name": "con:138:0",
+                    "positions": [
+                      0
+                    ]
+                  }
+                }
+              ],
+              "guarded": false
+            }
+          ],
+          "coverageView": [
+            "Benitoite.IOErrorKind.IOErrorKind",
+            "Benitoite.NetworkErrorKind.NetworkErrorKind",
+            "Benitoite.Json.ParseError",
+            "Benitoite.Csv.ParseError",
+            "Benitoite.Json.Codec.ConversionError"
+          ],
+          "node": 2577,
+          "package": "root",
+          "rangeParams": [],
+          "scrutineeTy": {
+            "data": {
+              "args": [],
+              "name": "data:138"
+            }
+          }
+        },
+        {
+          "arms": [
+            {
+              "alts": [
+                "var"
+              ],
+              "guarded": true
+            },
+            {
+              "alts": [
+                "wild"
+              ],
+              "guarded": false
+            }
+          ],
+          "coverageView": [
+            "Benitoite.IOErrorKind.IOErrorKind",
+            "Benitoite.NetworkErrorKind.NetworkErrorKind",
+            "Benitoite.Json.ParseError",
+            "Benitoite.Csv.ParseError",
+            "Benitoite.Json.Codec.ConversionError"
+          ],
+          "node": 2604,
+          "package": "root",
+          "rangeParams": [],
+          "scrutineeTy": {
+            "base": {
+              "name": "Boolean"
+            }
+          }
+        },
+        {
+          "arms": [
+            {
+              "alts": [
+                {
+                  "con": {
+                    "args": [
+                      "var"
+                    ],
+                    "name": "Result.Ok"
+                  }
+                }
+              ],
+              "guarded": false
+            },
+            {
+              "alts": [
+                {
+                  "con": {
+                    "args": [
+                      "wild"
+                    ],
+                    "name": "Result.Error"
+                  }
+                }
+              ],
+              "guarded": false
+            }
+          ],
+          "coverageView": [
+            "Benitoite.IOErrorKind.IOErrorKind",
+            "Benitoite.NetworkErrorKind.NetworkErrorKind",
+            "Benitoite.Json.ParseError",
+            "Benitoite.Csv.ParseError",
+            "Benitoite.Json.Codec.ConversionError"
+          ],
+          "node": 2719,
+          "package": "root",
+          "rangeParams": [],
+          "scrutineeTy": {
+            "data": {
+              "args": [
+                {
+                  "base": {
+                    "name": "Integer"
+                  }
+                },
+                {
+                  "base": {
+                    "name": "String"
+                  }
+                }
+              ],
+              "name": "Result"
+            }
+          }
+        },
+        {
+          "arms": [
+            {
+              "alts": [
+                {
+                  "con": {
+                    "args": [
+                      "var",
+                      "var"
+                    ],
+                    "name": "Pair.Pair"
+                  }
+                }
+              ],
+              "guarded": false
+            }
+          ],
+          "coverageView": [
+            "Benitoite.IOErrorKind.IOErrorKind",
+            "Benitoite.NetworkErrorKind.NetworkErrorKind",
+            "Benitoite.Json.ParseError",
+            "Benitoite.Csv.ParseError",
+            "Benitoite.Json.Codec.ConversionError"
+          ],
+          "node": 608,
+          "package": "root",
+          "rangeParams": [],
+          "scrutineeTy": {
+            "data": {
+              "args": [
+                {
+                  "tvar": {
+                    "index": 0
+                  }
+                },
+                {
+                  "tvar": {
+                    "index": 1
+                  }
+                }
+              ],
+              "name": "Pair"
+            }
+          }
+        }
+      ],
+      "name": "random-0.bnt"
+    }
+  ],
+  "version": 9
+}

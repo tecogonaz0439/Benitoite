@@ -1,0 +1,98 @@
+--- a/crates/benitoite/tests/desugar_export/exchange.rs
++++ b/crates/benitoite/tests/desugar_export/exchange.rs
+@@ -1465,6 +1465,7 @@
+ pub(super) struct BindingInventory {
+     pub(super) expected: BTreeMap<BindingId, Ty>,
+     pub(super) bodies: BTreeMap<BindingId, Value>,
++    pub(super) expressions: BTreeMap<BindingId, Value>,
+ }
+ 
+ const BINDING_ORIGIN_FIELD: &str = "$bindingInventory";
+@@ -1473,6 +1474,7 @@
+     fn take_origins(&mut self, owner: BindingId, body: &mut Value) -> Result<(), String> {
+         // 深い文の列でも走査の深さを Rust のスタックに足さない。
+         let mut origins = Vec::new();
++        let mut expressions = Vec::new();
+         let mut pending = vec![(Vec::new(), body)];
+         while let Some((path, value)) = pending.pop() {
+             match value {
+@@ -1482,6 +1484,10 @@
+                         let actual = fields.get("ty").required("binding type")?;
+                         set_json_field(&mut origin, "written", actual.clone())?;
+                         origins.push(origin);
++                    }
++                    if let Some(mut expr) = fields.remove("$expressionInventory") {
++                        set_json_field(&mut expr, "path", json!(path))?;
++                        expressions.push(expr);
+                     }
+                     for (name, child) in fields {
+                         let mut child_path = path.clone();
+@@ -1499,6 +1505,8 @@
+                 Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => {}
+             }
+         }
++        require!(self.expressions.insert(owner, json!(expressions)).is_none(),
++            "duplicate expression inventory");
+         require!(
+             self.bodies.insert(owner, json!(origins)).is_none(),
+             "duplicate binding inventory for {owner:?}"
+@@ -3228,7 +3236,14 @@
+             s.prepare_operator_type(e)
+                 .required("exchange prepare_operator_type")?;
+             s.node_ty(e.id()).required("exchange node_ty")?;
+-            s.located(e.id(), e.span(), value)
++            let mut value = s.located(e.id(), e.span(), value)?;
++            if s.coverage.binding_inventory.is_some() && let Some(fields) = value.as_object_mut() {
++                let sp = e.span();
++                let _previous = fields.insert("$expressionInventory".into(), json!({
++                    "node":e.id().0,"span":[sp.file.0,sp.start.0,sp.end.0]
++                }));
++            }
++            Ok(value)
+         })
+     }
+     /// 通常名の算術の結果だけを基の型で読む。述語の形だけでは利用者の篩と区別できないため、
+--- a/crates/benitoite/examples/binding_relation_inventory.rs
++++ b/crates/benitoite/examples/binding_relation_inventory.rs
+@@ -147,7 +147,7 @@
+     let mut inventory = exchange::BindingInventory::default();
+     let occurrences = obligations(&p, &mut inventory.expected)?;
+     let (input, coverage) =
+-        match program::typed_input_with_coverage("inventory", key, &p, &core, Some(&mut inventory))
++        match program::typed_input_with_coverage("golden", key, &p, &core, Some(&mut inventory))
+         {
+             Ok(parts) => parts,
+             Err(reason) => {
+@@ -158,7 +158,7 @@
+             }
+         };
+     if verify_writer
+-        && program::typed_input("inventory", key, &p, &core)? != (input.clone(), coverage.clone())
++        && program::typed_input("golden", key, &p, &core)? != (input.clone(), coverage.clone())
+     {
+         return Err("binding inventory changed normal writer output".into());
+     }
+@@ -178,13 +178,22 @@
+             .ok_or("writer header")?
+             .insert("inputs".into(), json!([input]));
+         let bytes = exchange::to_vec(kind, &header).map_err(error)?;
++        if let Some(dir) = std::env::var_os("K10_INSPECT_DIR") {
++            let role = match kind {
++                exchange::Document::Corpus => "corpus",
++                exchange::Document::Table => "builtins",
++                exchange::Document::Stdlib => "stdlib",
++            };
++            let name = Path::new(key).file_name().ok_or("no input name")?.to_string_lossy();
++            std::fs::write(Path::new(&dir).join(format!("{name}-{role}.json")), &bytes).map_err(error)?;
++        }
+         Ok(sha(&bytes))
+     })
+     .collect::<Result<Vec<_>>>()?;
+     let bodies = bodies(&p, sources, &inventory.bodies)?;
+     Ok(
+         json!({"key":key,"sha256":hash,"status":"checked","sources":source_hashes,
+-        "exchangeSha256":fingerprints,"obligations":occurrences,"bodies":bodies}),
++        "exchangeSha256":fingerprints,"obligations":occurrences,"bodies":bodies,"expressions":inventory.expressions.iter().map(|(k,v)|(k.0,v)).collect::<BTreeMap<_,_>>()}),
+     )
+ }
+ 

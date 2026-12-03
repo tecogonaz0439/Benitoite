@@ -1,0 +1,2269 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "official_original": {
+    "bytes": 115863126,
+    "sha256": "7c5ffb18112dc2a1e6516344ac9d575db0cb7577ea7c43b7cf43e34ed8a0df98"
+  },
+  "all_differences": 89224,
+  "kinds": {
+    "result": 4,
+    "counts": 56,
+    "row": 89152,
+    "part": 12
+  },
+  "row_differences_bound": 89152,
+  "row_endpoint_causes": {
+    "source_heading_comment_position_change": 702,
+    "same_global_judgment_fields": 91036,
+    "new_C3_planned_row": 228,
+    "two_explicit_implementation_identity_correspondences": 4,
+    "same_queries_lower_operations_above_count": 8,
+    "specific_non_surface_row_delegated": 2
+  },
+  "non_row_values": [
+    {
+      "official_pointer": "/differences/0",
+      "value": {
+        "kind": "result",
+        "where": "planSha256",
+        "left": "4e2f63f651b70a0cb1d30bd3e02a0061b710990debf7a808033b281eaef336fe",
+        "right": "ed3674a6c83cc282667a44a6746a51e4badfb997f78c2cf190b17360ae3bb17f"
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/1",
+      "value": {
+        "kind": "result",
+        "where": "head",
+        "left": "e8e88b8d6462f0cf34307f69dd199d6bb4b3d150",
+        "right": "b34f502269fa717c98150c05cc792f2a10e42012"
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/2",
+      "value": {
+        "kind": "result",
+        "where": "counts",
+        "left": {
+          "accepted": 53252,
+          "rejected": 1,
+          "matched": 53252,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 1,
+          "notComparable": 24,
+          "excluded": 418,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 53399,
+          "rejected": 1,
+          "matched": 53399,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 1,
+          "notComparable": 24,
+          "excluded": 499,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/3",
+      "value": {
+        "kind": "result",
+        "where": "productionLimit",
+        "left": {
+          "initial": {
+            "acceptedAtBoth": 1389,
+            "comparisonOnly": 0,
+            "productionOnly": 0,
+            "acceptedAtNeither": 1
+          },
+          "rechecked": {
+            "acceptedAtBoth": 1389,
+            "comparisonOnly": 1,
+            "productionOnly": 0,
+            "acceptedAtNeither": 0
+          }
+        },
+        "right": {
+          "initial": {
+            "acceptedAtBoth": 1407,
+            "comparisonOnly": 0,
+            "productionOnly": 0,
+            "acceptedAtNeither": 21
+          },
+          "rechecked": {
+            "acceptedAtBoth": 1407,
+            "comparisonOnly": 21,
+            "productionOnly": 0,
+            "acceptedAtNeither": 0
+          }
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/4",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0000",
+        "left": {
+          "accepted": 46,
+          "rejected": 0,
+          "matched": 46,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 12,
+          "excluded": 8,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 46,
+          "rejected": 0,
+          "matched": 46,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 12,
+          "excluded": 12,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/17",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0001",
+        "left": {
+          "accepted": 47,
+          "rejected": 0,
+          "matched": 47,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 20,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 66,
+          "rejected": 0,
+          "matched": 66,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 17,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/105",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0002",
+        "left": {
+          "accepted": 28,
+          "rejected": 0,
+          "matched": 28,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 145,
+          "rejected": 0,
+          "matched": 145,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/270",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0003",
+        "left": {
+          "accepted": 8,
+          "rejected": 0,
+          "matched": 8,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 167,
+          "rejected": 0,
+          "matched": 167,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/446",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0004",
+        "left": {
+          "accepted": 54,
+          "rejected": 0,
+          "matched": 54,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 109,
+          "rejected": 0,
+          "matched": 109,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 6,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/616",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0005",
+        "left": {
+          "accepted": 61,
+          "rejected": 0,
+          "matched": 61,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 41,
+          "rejected": 0,
+          "matched": 41,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 21,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/740",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0006",
+        "left": {
+          "accepted": 62,
+          "rejected": 0,
+          "matched": 62,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 23,
+          "rejected": 0,
+          "matched": 23,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 31,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/857",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0007",
+        "left": {
+          "accepted": 26,
+          "rejected": 0,
+          "matched": 26,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 70,
+          "rejected": 0,
+          "matched": 70,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 11,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/965",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0008",
+        "left": {
+          "accepted": 83,
+          "rejected": 0,
+          "matched": 83,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 28,
+          "rejected": 0,
+          "matched": 28,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 26,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/1103",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0009",
+        "left": {
+          "accepted": 65,
+          "rejected": 0,
+          "matched": 65,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 20,
+          "rejected": 0,
+          "matched": 20,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 33,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/1222",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0010",
+        "left": {
+          "accepted": 43,
+          "rejected": 0,
+          "matched": 43,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 1,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 23,
+          "rejected": 0,
+          "matched": 23,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 3,
+          "excluded": 28,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/1321",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0011",
+        "left": {
+          "accepted": 35,
+          "rejected": 0,
+          "matched": 35,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 8,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 34,
+          "rejected": 0,
+          "matched": 34,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 7,
+          "excluded": 14,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/1420",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0012",
+        "left": {
+          "accepted": 33,
+          "rejected": 0,
+          "matched": 33,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 19,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 52,
+          "rejected": 0,
+          "matched": 52,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/1525",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0013",
+        "left": {
+          "accepted": 21,
+          "rejected": 0,
+          "matched": 21,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 32,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 52,
+          "rejected": 0,
+          "matched": 52,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/1631",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0014",
+        "left": {
+          "accepted": 8,
+          "rejected": 0,
+          "matched": 8,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 1,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 52,
+          "rejected": 0,
+          "matched": 52,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/1693",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0015",
+        "left": {
+          "accepted": 32,
+          "rejected": 0,
+          "matched": 32,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 61,
+          "rejected": 0,
+          "matched": 61,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/1787",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0016",
+        "left": {
+          "accepted": 9,
+          "rejected": 0,
+          "matched": 9,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 87,
+          "rejected": 0,
+          "matched": 87,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 19,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/1903",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0017",
+        "left": {
+          "accepted": 8,
+          "rejected": 0,
+          "matched": 8,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 74,
+          "rejected": 0,
+          "matched": 74,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 13,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/1999",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0018",
+        "left": {
+          "accepted": 24,
+          "rejected": 0,
+          "matched": 24,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 15,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 36,
+          "rejected": 0,
+          "matched": 36,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 29,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/2104",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0019",
+        "left": {
+          "accepted": 43,
+          "rejected": 0,
+          "matched": 43,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 64,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 32,
+          "rejected": 0,
+          "matched": 32,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 31,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/2275",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0020",
+        "left": {
+          "accepted": 36,
+          "rejected": 0,
+          "matched": 36,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 10,
+          "excluded": 21,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 43,
+          "rejected": 0,
+          "matched": 43,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 27,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/2413",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0021",
+        "left": {
+          "accepted": 52,
+          "rejected": 0,
+          "matched": 52,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 70,
+          "rejected": 0,
+          "matched": 70,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 2,
+          "excluded": 19,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/2557",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0022",
+        "left": {
+          "accepted": 52,
+          "rejected": 0,
+          "matched": 52,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 81,
+          "rejected": 0,
+          "matched": 81,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 24,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/2715",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0023",
+        "left": {
+          "accepted": 52,
+          "rejected": 0,
+          "matched": 52,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 38,
+          "rejected": 0,
+          "matched": 38,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 29,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/2835",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0024",
+        "left": {
+          "accepted": 61,
+          "rejected": 0,
+          "matched": 61,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 44,
+          "rejected": 0,
+          "matched": 44,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 29,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/2970",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0025",
+        "left": {
+          "accepted": 71,
+          "rejected": 0,
+          "matched": 71,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 17,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 37,
+          "rejected": 0,
+          "matched": 37,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 29,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/3125",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0026",
+        "left": {
+          "accepted": 49,
+          "rejected": 0,
+          "matched": 49,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 12,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 28,
+          "rejected": 0,
+          "matched": 28,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 32,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/3247",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0027",
+        "left": {
+          "accepted": 39,
+          "rejected": 0,
+          "matched": 39,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 3,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 62,
+          "rejected": 0,
+          "matched": 62,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 19,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/3371",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0028",
+        "left": {
+          "accepted": 56,
+          "rejected": 0,
+          "matched": 56,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 60,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 1288,
+          "rejected": 0,
+          "matched": 1288,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/4776",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0029",
+        "left": {
+          "accepted": 52,
+          "rejected": 0,
+          "matched": 52,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 5,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 1299,
+          "rejected": 0,
+          "matched": 1299,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/6133",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0030",
+        "left": {
+          "accepted": 54,
+          "rejected": 0,
+          "matched": 54,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 24,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 1320,
+          "rejected": 0,
+          "matched": 1320,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/7532",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0031",
+        "left": {
+          "accepted": 78,
+          "rejected": 0,
+          "matched": 78,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 2,
+          "excluded": 25,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 1299,
+          "rejected": 0,
+          "matched": 1299,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/8937",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0032",
+        "left": {
+          "accepted": 49,
+          "rejected": 0,
+          "matched": 49,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 62,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 1295,
+          "rejected": 0,
+          "matched": 1295,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/10344",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0033",
+        "left": {
+          "accepted": 34,
+          "rejected": 0,
+          "matched": 34,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 21,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 1292,
+          "rejected": 0,
+          "matched": 1292,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/11692",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0034",
+        "left": {
+          "accepted": 3,
+          "rejected": 0,
+          "matched": 3,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 1299,
+          "rejected": 0,
+          "matched": 1299,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/12995",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0035",
+        "left": {
+          "accepted": 2378,
+          "rejected": 0,
+          "matched": 2378,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 1289,
+          "rejected": 0,
+          "matched": 1289,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/16663",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0036",
+        "left": {
+          "accepted": 2412,
+          "rejected": 0,
+          "matched": 2412,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 1285,
+          "rejected": 0,
+          "matched": 1285,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/20361",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0037",
+        "left": {
+          "accepted": 2377,
+          "rejected": 0,
+          "matched": 2377,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 1295,
+          "rejected": 0,
+          "matched": 1295,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/24034",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0038",
+        "left": {
+          "accepted": 2393,
+          "rejected": 0,
+          "matched": 2393,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 1299,
+          "rejected": 0,
+          "matched": 1299,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/27727",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0039",
+        "left": {
+          "accepted": 2364,
+          "rejected": 0,
+          "matched": 2364,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 1298,
+          "rejected": 0,
+          "matched": 1298,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/31390",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0040",
+        "left": {
+          "accepted": 2444,
+          "rejected": 0,
+          "matched": 2444,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 1288,
+          "rejected": 0,
+          "matched": 1288,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/35123",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0041",
+        "left": {
+          "accepted": 2427,
+          "rejected": 0,
+          "matched": 2427,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 1298,
+          "rejected": 0,
+          "matched": 1298,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/38849",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0042",
+        "left": {
+          "accepted": 2439,
+          "rejected": 0,
+          "matched": 2439,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 1296,
+          "rejected": 0,
+          "matched": 1296,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/41495",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0043",
+        "left": {
+          "accepted": 2436,
+          "rejected": 0,
+          "matched": 2436,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 1297,
+          "rejected": 0,
+          "matched": 1297,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/43932",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0044",
+        "left": {
+          "accepted": 2422,
+          "rejected": 0,
+          "matched": 2422,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 1293,
+          "rejected": 0,
+          "matched": 1293,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/47288",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0045",
+        "left": {
+          "accepted": 2593,
+          "rejected": 0,
+          "matched": 2593,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 1286,
+          "rejected": 0,
+          "matched": 1286,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/51168",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0046",
+        "left": {
+          "accepted": 2491,
+          "rejected": 0,
+          "matched": 2491,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 1298,
+          "rejected": 0,
+          "matched": 1298,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/54958",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0047",
+        "left": {
+          "accepted": 2483,
+          "rejected": 0,
+          "matched": 2483,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 1289,
+          "rejected": 0,
+          "matched": 1289,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/58731",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0048",
+        "left": {
+          "accepted": 2469,
+          "rejected": 0,
+          "matched": 2469,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 1291,
+          "rejected": 0,
+          "matched": 1291,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/62492",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0049",
+        "left": {
+          "accepted": 2500,
+          "rejected": 0,
+          "matched": 2500,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 1304,
+          "rejected": 0,
+          "matched": 1304,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/66297",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0050",
+        "left": {
+          "accepted": 2491,
+          "rejected": 0,
+          "matched": 2491,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 1293,
+          "rejected": 0,
+          "matched": 1293,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/70082",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0051",
+        "left": {
+          "accepted": 2533,
+          "rejected": 0,
+          "matched": 2533,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 1294,
+          "rejected": 0,
+          "matched": 1294,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/73910",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0052",
+        "left": {
+          "accepted": 2536,
+          "rejected": 0,
+          "matched": 2536,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 1296,
+          "rejected": 0,
+          "matched": 1296,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/77743",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0053",
+        "left": {
+          "accepted": 2528,
+          "rejected": 0,
+          "matched": 2528,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 1285,
+          "rejected": 0,
+          "matched": 1285,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/81557",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0054",
+        "left": {
+          "accepted": 2530,
+          "rejected": 0,
+          "matched": 2530,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 1288,
+          "rejected": 0,
+          "matched": 1288,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/85376",
+      "value": {
+        "kind": "counts",
+        "where": "surface-all-0055",
+        "left": {
+          "accepted": 2532,
+          "rejected": 0,
+          "matched": 2532,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        },
+        "right": {
+          "accepted": 1302,
+          "rejected": 0,
+          "matched": 1302,
+          "mismatched": 0,
+          "knownNarrower": 0,
+          "expectedRejection": 0,
+          "notComparable": 0,
+          "excluded": 0,
+          "notReached": 0,
+          "preparationFailed": 0
+        }
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/89212",
+      "value": {
+        "kind": "part",
+        "where": "surface-all-0056",
+        "left": null,
+        "right": "present"
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/89213",
+      "value": {
+        "kind": "part",
+        "where": "surface-all-0057",
+        "left": null,
+        "right": "present"
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/89214",
+      "value": {
+        "kind": "part",
+        "where": "surface-all-0058",
+        "left": null,
+        "right": "present"
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/89215",
+      "value": {
+        "kind": "part",
+        "where": "surface-all-0059",
+        "left": null,
+        "right": "present"
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/89216",
+      "value": {
+        "kind": "part",
+        "where": "surface-all-0060",
+        "left": null,
+        "right": "present"
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/89217",
+      "value": {
+        "kind": "part",
+        "where": "surface-all-0061",
+        "left": null,
+        "right": "present"
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/89218",
+      "value": {
+        "kind": "part",
+        "where": "surface-all-0062",
+        "left": null,
+        "right": "present"
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/89219",
+      "value": {
+        "kind": "part",
+        "where": "surface-all-0063",
+        "left": null,
+        "right": "present"
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/89220",
+      "value": {
+        "kind": "part",
+        "where": "surface-all-0064",
+        "left": null,
+        "right": "present"
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/89221",
+      "value": {
+        "kind": "part",
+        "where": "surface-all-0065",
+        "left": null,
+        "right": "present"
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/89222",
+      "value": {
+        "kind": "part",
+        "where": "surface-all-0066",
+        "left": null,
+        "right": "present"
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    },
+    {
+      "official_pointer": "/differences/89223",
+      "value": {
+        "kind": "part",
+        "where": "surface-all-0067",
+        "left": null,
+        "right": "present"
+      },
+      "meaning": "fixed candidate/plan identity; actual row repartition and newly planned rows; exact counts retained"
+    }
+  ],
+  "specific_non_surface_diagnostic": {
+    "official_pointer": "/differences/89211",
+    "row": {
+      "kind": "row",
+      "where": "budget-whole-inner-0000 {\"group\":\"golden\",\"input\":\"budget-whole-inner\",\"kind\":\"program\",\"name\":null}",
+      "left": {
+        "key": {
+          "group": "golden",
+          "input": "budget-whole-inner",
+          "kind": "program",
+          "name": null
+        },
+        "rust": {
+          "status": "rejected",
+          "code": "E0519",
+          "location": null,
+          "detail": {
+            "accepted": false,
+            "budget": [
+              {
+                "bodyOperations": 16384,
+                "defaultLimits": true,
+                "definition": ".sample",
+                "maxBodyItems": 32,
+                "maxWholeItems": 32,
+                "scopeRuns": [
+                  {
+                    "at": {
+                      "stopped": {
+                        "resource": "operations",
+                        "scope": "whole"
+                      },
+                      "wholeOperations": 65536
+                    },
+                    "key": {
+                      "definition": ".sample",
+                      "surfacePreorder": 0
+                    },
+                    "legacy": {
+                      "stopped": null,
+                      "wholeOperations": 49159
+                    }
+                  }
+                ],
+                "stop": "Some(BudgetExceeded { scope: Whole, resource: Operations })",
+                "wholeOperations": 65536
+              }
+            ],
+            "diagnostics": [
+              {
+                "code": "Some(E0519)",
+                "message": "the scope arguments of the annotated contract for projection `Scope.pathInValue` (requiredUpperBound) do not cover the scope selected by the local Scope rule (knownUpperBound) (budgetExceeded)",
+                "notes": [
+                  "the scope arguments of the annotated contract (requiredUpperBound) must cover the scope selected by the local Scope rule for this call (knownUpperBound); for widening, the destination must also cover the source contract",
+                  "the At analysis of this definition exceeded the whole operations limit (65,536); provenance of At success values was forgotten",
+                  "reason: budgetExceeded",
+                  "requiredUpperBound: [\"{root}/a\"]",
+                  "knownUpperBound: Top (all targets)",
+                  "source: the final pass of local Scope analysis remains over budget; checked-value provenance was forgotten",
+                  "scope call: .sample at surface preorder 82481"
+                ]
+              }
+            ],
+            "lean": "AtScopeLower.lowerArms / AtScopeLower.Run.step / AtScopeLower.Run.enter",
+            "limitedExpected": null,
+            "limits": null,
+            "mutation": {
+              "atPattern": "{root}/a",
+              "replaceTop": {
+                "based": {
+                  "base": "root",
+                  "pattern": {
+                    "exact": [
+                      "a"
+                    ]
+                  }
+                }
+              }
+            },
+            "name": "budget-whole-inner"
+          }
+        },
+        "lean": {
+          "status": "rejected",
+          "code": "E0519",
+          "location": null,
+          "detail": {
+            "ok": false,
+            "cover": {
+              "reason": "budgetExceeded",
+              "key": {
+                "surfacePreorder": 82481,
+                "definition": "fn:43"
+              }
+            }
+          }
+        },
+        "batch": null,
+        "proof": null,
+        "comparison": "expectedRejection",
+        "reason": "budgetExceeded",
+        "witnesses": [
+          "command-0000.log",
+          "surface.json"
+        ]
+      },
+      "right": {
+        "key": {
+          "group": "golden",
+          "input": "budget-whole-inner",
+          "kind": "program",
+          "name": null
+        },
+        "rust": {
+          "status": "rejected",
+          "code": "E0519",
+          "location": null,
+          "detail": {
+            "accepted": false,
+            "budget": [
+              {
+                "bodyOperations": 16384,
+                "defaultLimits": true,
+                "definition": ".sample",
+                "maxBodyItems": 32,
+                "maxWholeItems": 32,
+                "scopeRuns": [
+                  {
+                    "at": {
+                      "stopped": {
+                        "resource": "operations",
+                        "scope": "whole"
+                      },
+                      "wholeOperations": 65536
+                    },
+                    "key": {
+                      "definition": ".sample",
+                      "surfacePreorder": 0
+                    },
+                    "legacy": {
+                      "stopped": null,
+                      "wholeOperations": 49159
+                    }
+                  }
+                ],
+                "stop": "Some(BudgetExceeded { scope: Whole, resource: Operations })",
+                "wholeOperations": 65536
+              }
+            ],
+            "diagnostics": [
+              {
+                "code": "Some(E0519)",
+                "data": {
+                  "scope": {
+                    "budget": [
+                      {
+                        "analysis": "at",
+                        "limit": 65536,
+                        "resource": "operations",
+                        "scope": "whole"
+                      }
+                    ],
+                    "definition": "sample",
+                    "known": [
+                      {
+                        "kind": "all"
+                      }
+                    ],
+                    "reason": "budgetExceeded",
+                    "required": [
+                      {
+                        "base": "root",
+                        "kind": "basedPathExact",
+                        "path": "a"
+                      }
+                    ],
+                    "role": "projection",
+                    "source": "analysisBudget",
+                    "surfacePreorder": 82481,
+                    "uncoveredAtom": null
+                  }
+                },
+                "message": "the annotated scope for projection `Scope.pathInValue` does not cover the scope selected for this call",
+                "notes": [
+                  "the annotated scope arguments must cover the scope that the local Scope rule selects for this call; for widening, the destination must also cover the source contract",
+                  "the At analysis of this definition exceeded the whole operations limit (65,536); provenance of At success values was forgotten",
+                  "the scope of this value is not known here because the local Scope analysis exceeded its limit, so this call selects Top (all targets)",
+                  "the annotated scope is `[\"{root}/a\"]`",
+                  "the scope selected for this call is Top (all targets)",
+                  "the final pass of local Scope analysis remains over budget; checked-value provenance was forgotten",
+                  "this call is in `sample`"
+                ]
+              }
+            ],
+            "lean": "AtScopeLower.lowerArms / AtScopeLower.Run.step / AtScopeLower.Run.enter",
+            "limitedExpected": null,
+            "limits": null,
+            "mutation": {
+              "atPattern": "{root}/a",
+              "replaceTop": {
+                "based": {
+                  "base": "root",
+                  "pattern": {
+                    "exact": [
+                      "a"
+                    ]
+                  }
+                }
+              }
+            },
+            "name": "budget-whole-inner"
+          }
+        },
+        "lean": {
+          "status": "rejected",
+          "code": "E0519",
+          "location": null,
+          "detail": {
+            "ok": false,
+            "cover": {
+              "reason": "budgetExceeded",
+              "key": {
+                "surfacePreorder": 82481,
+                "definition": "fn:43"
+              }
+            }
+          }
+        },
+        "batch": null,
+        "proof": null,
+        "comparison": "expectedRejection",
+        "reason": "budgetExceeded",
+        "witnesses": [
+          "command-0000.log",
+          "surface.json"
+        ]
+      }
+    },
+    "source": "non-surface-independent/contracts.json; eight exact diagnostic leaf changes",
+    "interpretation": "E0519, rejection, limits65536 and legacy49159, preorder82481 unchanged; structured scope data and human diagnostic wording changed, not merely a timestamp"
+  },
+  "row_judgment_attribution_complete": true,
+  "raw_meaning_attribution_separate": true,
+  "designer_acceptance": false
+}

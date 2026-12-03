@@ -1,0 +1,2303 @@
+'Benitoite.Release.Refinement.preservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.steps_preservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.progress' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.step_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.initial_typing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.step_target_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.reachable_target_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.reachable_target_sound_event' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.desugar_typed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckTables.checkProgram_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.effect_soundness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.surface_effect_soundness' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardModel.core' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.StandardModel.composed_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.StandardModel.completion_core_of' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardModel.included_guarantees' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardModel.weakNormalRangeAssumptions' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardModel.Primitive.provider_delta_rangesClosed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardModel.Primitive.provider_ioResponse_rangesClosed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Model.normalRanges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ModelTargets.normalRanges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ModelHttp.normalRanges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ExternalRangeWitness.witness_core' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.embedStateTyE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.legacy_value_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.legacy_values_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.legacy_comp_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.legacy_arms_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.legacy_clauses_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.legacy_held_value_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.legacy_cont_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.legacy_cell_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.legacy_store_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.legacy_state_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ExternalRangeWitness.witness_delta_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.ExternalRangeWitness.witness_io_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardModel.arguments_of_toTel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardModel.PureRow.Satisfiable.of_inputs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardModel.PureRow.Satisfiable.of_arguments' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.RefinementCheck.arguments' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ModelTargets.ioResponse_rangesClosed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.ModelHttp.ioResponse_rangesClosed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HandlerStoreExamples.drops_concrete' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HandlerStoreExamples.resource_existence_and_effect' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HandlerStoreExamples.resume_used_concrete' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HandlerStoreExamples.exceptional_drops' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HandlerStoreExamples.exceptional_pops' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HandlerStoreExamples.release_returns' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HandlerStoreExamples.use_concrete' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HandlerStoreExamples.continuation_contracts' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HandlerStoreExamples.builder_allocations' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HandlerStoreExamples.string_builder_copy' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HandlerStoreExamples.list_builder_overflow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HandlerStoreExamples.concrete_release_selection' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HandlerStoreExamples.concrete_fresh_operation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HandlerStoreExamples.concrete_release_frames' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HandlerStoreExamples.builder_steps_keep_ordinary' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HandlerStoreExamples.builder_cell_capture' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HandlerStoreExamples.builder_cell_resume_drop' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HandlerStoreExamples.builder_steps_ordinary_compose' depends on axioms: [propext]
+'Benitoite.Release.Refinement.HandlerStoreExamples.resume_used_start' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HandlerStoreExamples.first_failure_witness' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.ProgramGuarantees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.effect_soundness_noLamNames' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.main_start' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.main_typed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.desugar_additions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.surface_target_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Builtins.NormalRangeAssumptions.of_raw' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StateTyE.rangesClosed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ExternalRangeWitness.witness_call_rejected' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.ExternalRangeWitness.fully_typed_counterexample_of_admissible' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Val.normAnnotations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Comp.normAnnotations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Ty.mapRanges_rvar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Eff.mapRanges_rvar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Tel.mapRanges_rvar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Ty.mapRanges_rvar_fun' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Eff.mapRanges_rvar_fun' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.BuilderKind.mapRangesN_rvar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Val.normAnnotations_idem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Comp.normAnnotations_idem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Val.toTerm?_normAnnotations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Val.RangesScoped.instR_eq_normAnnotations' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Comp.RangesScoped.instR_eq_normAnnotations' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Ctx.NormEq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Ctx.NormEq.refl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Ctx.NormEq.symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Ctx.NormEq.length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Ctx.NormEq.lookup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.substTyValues_var' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.substEffValues_var' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Ctx.NormEq.valueImages' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Ctx.NormEq.sortMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Ctx.NormEq.declaration' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Ctx.NormEq.annotation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Ctx.facts_map_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Ctx.NormEq.facts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Ctx.NormEq.shiftV' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Ctx.norm_bindParams' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Ctx.NormEq.params' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Ctx.norm_hideConts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Ctx.NormEq.hide' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.substKind_var' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Ctx.NormEq.variable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ContextNormTransport.ContImages' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.ContextNormTransport.ContextMap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.ContextNormTransport.ContextMap.value' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.ContextNormTransport.ContextMap.values' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.ContextNormTransport.ContextMap.each' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.ContextNormTransport.ContextMap.comp' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.ContextNormTransport.ContextMap.arms' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.ContextNormTransport.ContextMap.clauses' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.ContextNormTransport.ContextMap.failure' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.ContextNormTransport.ContextMap.telArgs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.ContextNormTransport.ContextMap.telBody' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.ContextNormTransport.ContextMap.atCall' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.ContextNormTransport.comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ContextNormTransport.clause_shape' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Val.toTerm?_mapRangesN' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Val.toTermSlots_mapRangesN' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Val.RangesScoped.mapRangesN_congr' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Val.rangesScopedList_mapRangesN_congr' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Comp.RangesScoped.mapRangesN_congr' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Arm.rangesScopedList_mapRangesN_congr' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Clause.rangesScopedList_mapRangesN_congr' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HasTypeVQ.normAnnotations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeVsQ.normAnnotations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeEachQ.normAnnotations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeCQ.normAnnotations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeTelArgsQ.normAnnotations' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.TelBodyTy.normAnnotations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.TelBodyTy.normAnnotations_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeArmsQ.normAnnotations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeClausesQ.normAnnotations' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HasFailureClause.normAnnotations' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.AtCallAdmissible.normAnnotations' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HasTypeVQ.instR_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Val.normAnnotations_instR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Comp.normAnnotations_instR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Clause.normAnnotations_mapRangesN' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.valEnv_instR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.substTyValues_instR_images' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.SubstOk.instR_closed_images' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.RangeIndepVals.up' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.RangeIndepVals.shiftE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Val.RangesScoped.rangeIndep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Comp.subst_instR'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeVQ.subst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeVsQ.subst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeEachQ.subst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeCQ.subst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeTelArgsQ.subst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeArmsQ.subst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.TelBodyTy.subst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeClausesQ.subst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasFailureClause.subst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeVQ.subst_under_none' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeVsQ.subst_under_none' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeEachQ.subst_under_none' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeCQ.subst_under_none' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeTelArgsQ.subst_under_none' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HasTypeArmsQ.subst_under_none' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeClausesQ.subst_under_none' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HasFailureClause.subst_under_none' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.close_value_typed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.close_values_typed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.close_each_typed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ClosureTy.ret_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ClosureTy.view_typed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ClosureTy.view_read_typed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ClosureTy.app_view_typed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ClosureTy.ret_view_typed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ClosureTy.method_view_typed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ClosureTy.primitive_view_inputs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.CaptureOk.variable_coverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.CaptureOk.typed_variable_coverage' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HasTypeCQ.open_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeCQ.builderBody_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.PredicateSimulation.at_inputs_equal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HasTypeVQ.V_Op' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeCQ.C_Meth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ClauseSig' depends on axioms: [propext]
+'Benitoite.Release.Refinement.ClauseSig.user_no_ranges' depends on axioms: [propext, Classical.choice]
+'Benitoite.Release.Refinement.ClauseSig.of_opSig' depends on axioms: [propext]
+'Benitoite.Release.Refinement.ClauseSig.of_prim_opSig' depends on axioms: [propext]
+'Benitoite.Release.Refinement.ClauseSig.same_atoms' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.ClauseSig.ofExtends' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.LegacyTables.clauseSig' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.TypeSubstInput.rangeFreeTys' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.TypeSubstInput.rangeFreeEffs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Tel.instR_substAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.gate_op_case_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.gate_op_case' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeCQ.type_subst_meth_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HasTypeCQ.type_subst_meth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.S02Internal.case_V_Op' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.S02Internal.case_V_OpR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.S02Internal.case_C_Meth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.S02Internal.case_C_MethR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.op_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.meth_head_glue_core' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckHandler.userNoRanges_sound' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckHandler.clauseSig_sound' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.OpDecl.sigR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.OpDecl.sigR_tparams' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.OpDecl.sigR_names' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.OpDecl.sigR_params_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.OpDecl.sigR_eff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.OpDecl.sigR_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.OpDecl.sigR_namesWF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.OpDecl.sigR_instTel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.OpDecl.sigR_wf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeClausesQ.consRanges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeClausesQ.consRanges_inst' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Comp.mapRangesN_rvar_instR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.RangeMapOk.rangeAt_preserves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.TypeSubstCode.instR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.OpDecl.sigR_localRows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.S02Internal.case_Clauses_consRanges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.S02Internal.deriveClauses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.substEffValues_instR_images' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Val.RangesScoped.normAnnotations' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Val.RangesScoped.instR_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeClausesQ.shift_types' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeClausesQ.shift_values' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeClausesQ.resolve_id' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeClausesQ.q_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeClausesQ.local_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeClausesQ.withReturn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeClausesQ.in_erased_program' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HasTypeClausesQ.of_fields' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeClausesQ.ofExtends' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeClausesQ.narrow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeClausesQ.findClause_body' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HasTypeClausesQ.findClause_body_of_wellFormed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HasTypeClausesQ.closed_noLamNames_resolved' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HasTypeClausesQ.localRefs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Val.LocalRefs.of_mapRangesN' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Val.LocalRefsList.of_mapRangesN' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Comp.LocalRefs.of_mapRangesN' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Arm.LocalRefsList.of_mapRangesN' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Clause.LocalRefsList.of_mapRangesN' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Val.ClosedNoLamNames.mapRangesN' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Val.closedNoLamNamesList_mapRangesN' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Comp.ClosedNoLamNames.mapRangesN' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Arm.closedNoLamNamesList_mapRangesN' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Clause.closedNoLamNamesList_mapRangesN' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Val.ClosedNoLamNames.upgrade_of_mapRangesN' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Val.closedNoLamNamesList_upgrade_of_mapRangesN' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Comp.ClosedNoLamNames.upgrade_of_mapRangesN' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Arm.closedNoLamNamesList_upgrade_of_mapRangesN' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Clause.closedNoLamNamesList_upgrade_of_mapRangesN' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Ty.References.readable_mono' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Tel.References.readable_mono' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Ty.References.of_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Tel.References.of_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.referencesTys_of_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.referencesEff_of_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Ty.References.of_rawMapRanges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Tel.References.of_rawMapRanges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.referencesTys_of_rawMapRanges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.referencesEff_of_rawMapRanges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Ty.References.of_mapRanges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Tel.References.of_mapRanges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Eff.References.of_mapRanges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.upSupport.mono' does not depend on any axioms
+'Benitoite.Release.Refinement.Ty.ValueSupport.mono' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Eff.ValueSupport.mono' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Tel.ValueSupport.mono' depends on axioms: [propext]
+'Benitoite.Release.Refinement.BuilderKind.ValueSupport.mono' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Val.SubstSupport.mono' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Val.substSupportList_mono' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Comp.SubstSupport.mono' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Arm.substSupportList_mono' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Clause.substSupportList_mono' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Ty.ValueSupport.of_mapRanges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Eff.ValueSupport.of_mapRanges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Tel.ValueSupport.of_mapRanges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Val.SubstSupport.of_mapRangesN' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Val.substSupportList_of_mapRangesN' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Comp.SubstSupport.of_mapRangesN' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Arm.substSupportList_of_mapRangesN' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Clause.substSupportList_of_mapRangesN' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Ty.ValueSupport.subst_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Eff.ValueSupport.subst_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Tel.ValueSupport.subst_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Val.SubstSupport.subst_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Val.substSupportList_subst_congr' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Comp.SubstSupport.subst_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Arm.substSupportList_subst_congr' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Clause.substSupportList_subst_congr' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HasTypeVQ.substSupport' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeVsQ.substSupport' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeEachQ.substSupport' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeCQ.substSupport' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeTelArgsQ.substSupport' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.TelBodyTy.substSupport' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.AtCallAdmissible.substSupport' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeArmsQ.substSupport' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeClausesQ.substSupport' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasFailureClause.substSupport' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeClausesQ.subst_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Val.rangesScopedList_normAnnotations' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Comp.RangesScoped.normAnnotations' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Arm.rangesScopedList_normAnnotations' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Clause.rangesScopedList_normAnnotations' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.renameTy_shiftIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.renameEff_shiftIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.SafeCheckErasure.Clauses.typed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.TargetStepExamples.wrong_of_clauses' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.TargetStepExamples.WrongClausesTyped.consRanges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HasTypeCQ.close_method_aux_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.ClosureTy.method_view_typed_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HasTypeCQ.meth_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeCQ.inv_meth_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ImplDecl.WellTyped.method_inputs_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StateTyE.method_step_inputs_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StateTyE.super_step_inputs_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StateTyE.method_progress_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.MethSig.instTel_names' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeCQ.method_apply_all_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.ImplDecl.WellTyped.method_body_instR' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.MethSig.Scoped.no_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Program.WellFormed.meth_scoped_no_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Program.WellFormed.impl_body_instR_rangesScoped' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HasTypeCQ.method_super_aux_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.SignatureScopedR.sameTypes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ImplDecl.dictTys_rangesScoped' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.ImplDecl.method_context_range_fixed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.ImplDecl.method_tel_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.type_subst_method_body_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeCQ.method_body_input_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StateTyE.method_step_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.StateTyE.super_step_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ImplDecl.WellTyped.method_body_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Program.WellFormed.impl_body_rangesScoped' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.methodTel_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ImplDecl.WellTyped.method_body' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.type_subst_method_body' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeCQ.method_apply_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeCQ.close_method_aux' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeCQ.method_super_aux' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.StateTyE.method_progress' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.StateTyE.method_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.StateTyE.super_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ImplDecl.WellTyped.method_inputs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HasTypeCQ.method_body_input' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeVQ.op_signature_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeVQ.op_typeScope_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeCQ.operation_call_all_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StateTyE.operation_progress_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.OpDecl.Scoped.no_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Program.WellFormed.op_scoped_no_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.OpDecl.rangeEff_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.OpDecl.sigR_instTel_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeClausesQ.user_clause_selected_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Val.ClosedAt.mapRangesN_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Val.ClosedList.mapRangesListN_of' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Comp.ClosedAt.mapRangesN_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Arm.ClosedList.mapRangesListN_of' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Clause.ClosedList.mapRangesListN_of' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Val.ClosedAt.instR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Comp.ClosedAt.instR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Val.Adequate.mapRangesN' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.adequateVals_mapRangesListN' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Comp.Adequate.mapRangesN' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.adequateArms_mapRangesListN' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.adequateClauses_mapRangesListN' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Val.Adequate.instR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Comp.Adequate.instR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Val.RangesScoped.mapRangesN_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Val.RangesScopedList.mapRangesListN_of' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Comp.RangesScoped.mapRangesN_of' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Arm.RangesScopedList.mapRangesListN_of' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Clause.RangesScopedList.mapRangesListN_of' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HasTypeVQ.op_body_input_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.type_subst_op_body_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.StateTyE.operation_all_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.StateTyE.operation_primitive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.StateTyE.operation_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.StateTyE.app_progress' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.StateTyE.step_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Comp.RangesScoped.instR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Val.RangesScoped.instR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.desugar_methName_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.desugar_op_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.desugar_opDicts_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.direct_methName_ranges' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.direct_op_ranges' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.direct_opDicts_ranges' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.desugar_clauses_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.desugar_methName_no_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.desugar_op_no_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.desugar_clauses_no_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.map_clauses_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.scoped_clauses_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.map_clause_keeps_bound_range' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.desugar_opDicts_no_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.HasTypeQ.rebuild' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.HasTypeQ.desugar' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.HasTypeQ.scoped' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.HasTypesQ.rebuild' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.HasTypesQ.desugar' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.HasTypesQ.scoped' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.HasEachQ.rebuild' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.HasEachQ.desugar' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.HasFixedQ.rebuild' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.HasFixedQ.desugar' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.HasFixedQ.scoped' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.HasArmsQ.rebuild' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.HasArmsQ.desugar' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.HasArmsQ.scoped' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.HasClausesQ.rebuild' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.HasClausesQ.desugar' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.HasClausesQ.scoped' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.HasBlockQ.rebuild' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.HasBlockQ.desugar' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.HasBlockQ.scoped' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpen.guideSound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpen.checkBlockAt_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.MethodRangeCheck.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.MethodRangeCheck.close' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.MethodRangeCheck.no_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.MethodRangeCheck.of_fixed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.MethodRangeCheckExamples.caller_variable' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.MethodRangeCheckExamples.wrong_kind' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.MethodRangeCheckExamples.wrong_count' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.MethodRangeCheckExamples.all_instances' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CallHeadTy.methRanges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CallHeadTy.meth_ranges_view' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CallHeadTy.meth_ranges_nil' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CallHeadTy.meth_no_ranges_view' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.HasTypeQ.E_MethName' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.HasTypeQ.desugar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CallHeadTy.glue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.CallHeadTy.methRanges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.CallHeadTy.meth_ranges_view' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.CallHeadTy.meth_ranges_nil' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.HasTypeQ.E_MethName' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.meth_head_glue_core_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.comp_meth_instR_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.BodyTyR.desugar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.ImplDecl.wellTyped_no_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ImplDecl.WellTyped.desugar' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ImplDecl.WellTyped.desugar_no_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.MethodRangeExamples.head_typed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.MethodRangeExamples.value_typed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.MethodRangeExamples.call_typed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.MethodRangeExamples.pipe_typed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenMethodRangeExamples.open_tel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenMethodRangeExamples.instantiated_tel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenMethodRangeExamples.signature_check' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenMethodRangeExamples.rows_check' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenMethodRangeExamples.method_head' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenMethodRangeExamples.caller_inputs_open' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.OpenMethodRangeExamples.method_value' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.MethodBodyRangeExamples.body_typed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.MethodBodyRangeExamples.implementation_typed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.MethodBodyRangeExamples.body_desugar' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.MethodBodyRangeExamples.implementation_desugar' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.PredicateSimulation.ResolvedSafe.of_checked' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.PredicateSimulation.resolved_program_rel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CallHeadTy.meth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.CallHeadTy.meth' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Ty.rawMapRanges_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Eff.rawMapRanges_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Tel.rawMapRanges_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Ty.mapRanges_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Eff.mapRanges_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Tel.mapRanges_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Val.mapRangesN_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Val.mapRangesListN_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Comp.mapRangesN_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Arm.mapRangesListN_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Clause.mapRangesListN_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.rangeAt_outer_inner' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Comp.instR_clause_outer_inner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Comp.instR_clause_outer_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.rangeTy_shiftR_outer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.rangeEff_shiftR_outer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.rangeCtx_shiftR_outer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.rangeTy_append_inner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.rangeEff_append_inner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.clause_context_outer_inner' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.clause_shape_of_context' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ClauseNormalTransport.ReturnEq.shift' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ClauseNormalTransport.ReturnEq.poly' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ClauseNormalTransport.annotation_clause' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ClauseNormalTransport.row_annotation_clause' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ClauseNormalTransport.comp_return' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ClauseNormalTransport.arms_return' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ClauseNormalTransport.clauses_return' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ClauseNormalTransport.failure_return' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ClauseNormalTransport.context_shape_of_wf' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ClauseNormalTransport.NoCont.empty' does not depend on any axioms
+'Benitoite.Release.Refinement.Surface.ClauseNormalTransport.comp_result' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.clause_ranges_desugar' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OperationRangeExamples.open_tel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OperationRangeExamples.instantiated_tel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OperationRangeExamples.signature_check' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OperationRangeExamples.range_arguments' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OperationRangeExamples.operation_head' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OperationRangeExamples.operation_value' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OperationRangeExamples.wrong_kind' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OperationRangeExamples.wrong_count' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OperationRangeExamples.operation_has_range' does not depend on any axioms
+'Benitoite.Release.Refinement.Surface.ClauseRangeExamples.clause_context' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ClauseRangeExamples.body_typed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ClauseRangeExamples.clauses_typed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ClauseRangeExamples.inner_outer_distinct' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HasTypeVQ.operation_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CallHeadTy.opRanges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CallHeadTy.opDictsRanges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CallHeadTy.op' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CallHeadTy.opDicts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.CallHeadTy.opRanges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.CallHeadTy.opDictsRanges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.CallHeadTy.op' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.CallHeadTy.opDicts' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.op_ranges_core' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.HasTypeQ.E_Op' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.HasTypeQ.E_OpDicts' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.HasClausesQ.consRanges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.bodyTyR_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.Def.wellTyped_no_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.BodyTy.toBodyTyR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.BodyTyR.of_open' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.BodyTyR.scoped' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.BodyTyR.predicate_pipe_safe' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ClauseRangeExamples.clauses_desugar' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ClauseRangeExamples.closed_clause_context' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ClauseRangeExamples.closed_body_typed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ClauseRangeExamples.closed_clauses_typed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ClauseRangeExamples.closed_clauses_desugar' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ClauseRangeExamples.closed_body_with_return' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ClauseRangeExamples.closed_clauses_with_return' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ClauseRangeExamples.handled_body_open' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ClauseRangeExamples.handled_body_range' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ClauseRangeExamples.handled_body_desugar' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Program.Additions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Program.WellFormed.op_no_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Program.WellFormed.meth_no_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.HasTypeVQ.op_empty_kinds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeVQ.op_ranges_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.HasTypeCQ.meth_ranges_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ClosureTy.meth_view_ranges_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.type_subst_e_op_site' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Program.WellFormed.compose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.Program.wellFormed_no_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.RangeProgramExamples.nonempty_ranges' does not depend on any axioms
+'Benitoite.Release.Refinement.RangeProgramExamples.external_wf' depends on axioms: [propext]
+'Benitoite.Release.Refinement.RangeProgramExamples.wellFormed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.RangeProgramExamples.wellTyped' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.RangeProgramExamples.effectsOk' depends on axioms: [propext]
+'Benitoite.Release.Refinement.RangeProgramExamples.core' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.RangeProgramExamples.source_typed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.RangeProgramExamples.prepared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.RangeProgramExamples.start' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.RangeProgramExamples.closure_typed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.RangeProgramExamples.initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.RangeProgramExamples.method_step' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.RangeProgramExamples.guarantees' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Program.WellFormed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckDeclarations.methodInput' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckDeclarations.methodInput_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckDeclarations.RangeBodyCheckerSound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckDeclarations.checkBodyTel_congr' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckDeclarations.checkBodyTel_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckDeclarations.checkMethods' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckDeclarations.checkImplWith_ranges_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckDeclarations.checkImplWith_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckDeclarations.methodBodyResult' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckDeclarations.methodBodyTelResult' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckDeclarations.MethodBodyTelStopped' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckDeclarations.MethodsStopped' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckDeclarations.checkImpl_ranges_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckDeclarations.checkImpl_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckDeclarations.checkImpl_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckDeclarations.checkImpl_no_ranges_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckDeclarations.checkImpl_contracts' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckDeclarations.checkImpl_unknown' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpenDeclarations.bodyResult_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpenDeclarations.bodyResult_unknown' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckArguments.head_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckArguments.head_result_support' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpenArguments.head_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpenArguments.head_result_support' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.Check.methName_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.Check.checkExprAt_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpen.methName_step' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpen.checkExprAt_step' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckTables.checkPreparedProgram_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckTables.checkPreparedProgram_contracts' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckMethodRangeExamples.implementation_checked' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckMethodRangeExamples.implementation_typed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckMethodRangeExamples.closed_name_checked' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckMethodRangeExamples.wrong_ranges_rejected' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckMethodRangeExamples.open_caller_checked' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckMethodRangeExamples.call_forms_checked' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckMethodRangeExamples.program_checked' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckRangeShift.ty_sound' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckRangeShift.tys_sound' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckRangeShift.tel_sound' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckRangeShift.eff_sound' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckRangeShift.type_checked' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckRangeShift.effect_checked' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckRangeShift.context_checked' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckClauseRanges.input_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckClauseRanges.annotationCheck_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckClauseRanges.check_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.Check.checkClausesAt_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.Check.checkClausesAt_no_ranges_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.Check.checkClausesAt_no_ranges_step' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpen.checkClausesAt_step' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpen.checkClausesAt_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckDeclarations.checkDef_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckDeclarations.checkDef_no_ranges_unknown' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckDeclarations.checkDef_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckDeclarations.checkDef_no_ranges_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckDeclarations.checkDef_unknown' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpenDeclarations.checkDef_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckTables.programStopped_no_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpenArguments.mapTypeRanges_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpenArguments.mapTypeRangesList_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpenArguments.mapTelRanges_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpenArguments.mapEffectRanges_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOperationRangeExamples.nested_open_checked' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOperationRangeExamples.nested_closed_checked' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOperationRangeExamples.nested_typed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOperationRangeExamples.closed_clause_entry_checked' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOperationRangeExamples.shifted_effect_checked' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOperationRangeExamples.missing_shifted_atom_rejected' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOperationRangeExamples.operation_forms_checked' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOperationRangeExamples.wrong_ranges_rejected' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOperationRangeExamples.program_checked' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.RangeClauseSource.block' does not depend on any axioms
+'Benitoite.Release.Refinement.Surface.RangeClauseSource.clauses' does not depend on any axioms
+'Benitoite.Release.Refinement.Surface.CheckClauseRanges.signature_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.MethodRangeExamples.method_instTel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.MethodRangeExamples.call_typed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.MethodRangeExamples.body_instR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.MethodRangeExamples.body_typed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.MethodRangeExamples.method_step' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.MethodRangeExamples.store_load_two_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.OperationRangeExamples.source_signature' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.OperationRangeExamples.source_fetch_resume_same_range' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.OperationRangeExamples.nested_clause_keeps_outer_range' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.OperationRangeExamples.nested_code_keeps_two_binders' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.OperationRangeExamples.wrong_ranges_not_fit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.MethodOperationRangeExamples.method_forms_typed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.MethodOperationRangeExamples.wrong_range_count_rejected' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.MethodOperationRangeExamples.wrong_range_kind_rejected' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.MethodOperationRangeExamples.implementation_head_not_scoped' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.MethodOperationRangeExamples.implementation_head_rejected' does not depend on any axioms
+'Benitoite.Release.Refinement.Surface.MethodOperationRangeExamples.implementation_body_mismatch_rejected' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.MethodOperationRangeExamples.method_forms_desugar' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.MethodOperationRangeExamples.OperationForms.operation_forms_typed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.MethodOperationRangeExamples.OperationForms.operation_forms_desugar' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.MethodOperationRangeExamples.OperationForms.resume_range_checked' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.MethodOperationRangeExamples.Nested.nested_lists_checked' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.MethodOperationRangeExamples.Nested.wrong_resume_rejected' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.MethodOperationRangeExamples.outer_dictionary_typed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.MethodOperationRangeExamples.outer_dictionary_checked' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.OperationRangeExamples.Execution.wellFormed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.OperationRangeExamples.Execution.wellTyped' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.OperationRangeExamples.Execution.effectsOk' depends on axioms: [propext]
+'Benitoite.Release.Refinement.OperationRangeExamples.Execution.core' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.OperationRangeExamples.Execution.call_typed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.OperationRangeExamples.Execution.source_typed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.OperationRangeExamples.Execution.prepared' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.OperationRangeExamples.Execution.start' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.OperationRangeExamples.Execution.closure_typed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.OperationRangeExamples.Execution.initial' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.OperationRangeExamples.Execution.handle_step' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.OperationRangeExamples.Execution.operation_step' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.OperationRangeExamples.Execution.captured_view' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.OperationRangeExamples.Execution.resume_step' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.OperationRangeExamples.Execution.guarantees' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ClauseCoverage.of_covers' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ClauseCoverage.mapRanges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ClauseCoverage.instR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckCompare.clauseAtomCovers_sound' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckCompare.clauseEffCovers_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOperationRangeExamples.ClauseTopCoverage.top_checked' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOperationRangeExamples.ClauseTopCoverage.fixed_rejected' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOperationRangeExamples.ClauseTopCoverage.outer_rejected' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOperationRangeExamples.ClauseTopCoverage.outer_same_checked' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOperationRangeExamples.ClauseTopCoverage.result_escape_rejected' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.bindingRelationEnabled' depends on axioms: [propext]
+'Benitoite.Release.Refinement.valueBindingRelation?' depends on axioms: [propext]
+'Benitoite.Release.Refinement.valueBindingType' depends on axioms: [propext]
+'Benitoite.Release.Refinement.observeAs_hasSort' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.predicateIff_self_interpret' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.floatFieldRelation_refl_interpret' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.constructorFieldRelation_refl_interpret' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.fieldRelation_refl_interpret' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.valueBindingRelation_refl_sound_at' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.valueBindingType_core' depends on axioms: [propext]
+'Benitoite.Release.Refinement.fieldRelation_open_binding' depends on axioms: [propext]
+'Benitoite.Release.Refinement.valueBindingType_sort' depends on axioms: [propext]
+'Benitoite.Release.Refinement.valueTermsEnv' does not depend on any axioms
+'Benitoite.Release.Refinement.upValueTerms' does not depend on any axioms
+'Benitoite.Release.Refinement.upValueTerms_env' depends on axioms: [Quot.sound]
+'Benitoite.Release.Refinement.termBind?_valueTerms' does not depend on any axioms
+'Benitoite.Release.Refinement.Ty.substValueTerms' does not depend on any axioms
+'Benitoite.Release.Refinement.Tel.substValueTerms' does not depend on any axioms
+'Benitoite.Release.Refinement.Eff.substValueTerms' does not depend on any axioms
+'Benitoite.Release.Refinement.Ty.substValueTerms_id' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Tel.substValueTerms_id' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Eff.substValueTerms_id' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Ty.substValueTerms_comp' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Tel.substValueTerms_comp' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Eff.substValueTerms_comp' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Ty.substValueTerms_refined' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Tel.substValueTerms_param' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Ty.substValueTerms_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Eff.substValueTerms_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Tel.substValueTerms_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Ty.substValueTerms_up_shift' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Eff.substValueTerms_up_shift' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingReflLeaf' does not depend on any axioms
+'Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingReflCertificate' does not depend on any axioms
+'Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingReflCertificate_check' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingReflCertificate_open_check' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingReflCertificate_entails' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingReflLogicCertificate' does not depend on any axioms
+'Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingNormCertificate' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingNormCertificate_check' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingValueGuide?' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingRelation_sorted' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingRelation_wf' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingRelation_declared' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ValueBindingExamples.checked_integer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ValueBindingExamples.checked_float64' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ValueBindingExamples.checked_float32' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ValueBindingExamples.checked_data' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ValueBindingExamples.reject_claimed_integer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ValueBindingExamples.reject_claimed_float64' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckValueBinding.BindingMode' does not depend on any axioms
+'Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingValue?' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingValueGuide_isSome' depends on axioms: [propext,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingValue_type' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckValueBinding.preferChecked' does not depend on any axioms
+'Benitoite.Release.Refinement.Surface.CheckValueBinding.preferChecked_legacy' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingProofActions' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingAt?' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.Certificates' does not depend on any axioms
+'Benitoite.Release.Refinement.Surface.CheckInfer.logicProof' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.inferLe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.inferDict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.inferDicts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.inferHeadGuide' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.inferArg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.inferElems' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.inferValsTys' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.inferValsTel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.inferFieldLinks' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.Synth' does not depend on any axioms
+'Benitoite.Release.Refinement.Surface.CheckInfer.Sequence' does not depend on any axioms
+'Benitoite.Release.Refinement.Surface.CheckInfer.Branches' does not depend on any axioms
+'Benitoite.Release.Refinement.Surface.CheckInfer.finish' does not depend on any axioms
+'Benitoite.Release.Refinement.Surface.CheckInfer.coerceExpr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.bindValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.coerceBlock' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.inferExprFuel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.inferExprsFuel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.inferFixedFuel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.inferArmsFuel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.inferClausesFuel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.inferClauseResultFuel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.inferBlockFuel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.inferPipeFuel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.inferPartialFuel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.inferPartialConFuel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.inferDieFuel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.inferSpreadFuel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.inferInterpolationFuel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.inferExprsExpectedFuel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.inferInterpPartsFuel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.inferExpr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.inferBlock' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.inferBlockExpected' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInfer.inferBlockExpected_legacy' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpenInfer.Synth' does not depend on any axioms
+'Benitoite.Release.Refinement.Surface.CheckOpenInfer.Sequence' does not depend on any axioms
+'Benitoite.Release.Refinement.Surface.CheckOpenInfer.Branches' does not depend on any axioms
+'Benitoite.Release.Refinement.Surface.CheckOpenInfer.finish' does not depend on any axioms
+'Benitoite.Release.Refinement.Surface.CheckOpenInfer.coerceExpr' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpenInfer.bindValue' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpenInfer.coerceBlock' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferExprFuel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferExprsFuel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferFixedFuel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferArmsFuel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferClausesFuel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferClauseResultFuel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferBlockFuel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferPipeFuel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferPartialFuel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferPartialConFuel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferDieFuel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferSpreadFuel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferInterpolationFuel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferExprsExpectedFuel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferInterpPartsFuel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferBlockExpected' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpenInfer.inferBlockExpected_legacy' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ValueBindingInferExamples.positive_call' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ValueBindingInferExamples.public_entry' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ValueBindingInferExamples.named_arguments' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ValueBindingInferExamples.elements_and_fields' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ValueBindingInferExamples.open_positive_call' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ValueBindingInferExamples.open_arguments_elements_fields' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ValueBindingInferExamples.non_value' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ValueBindingInferExamples.low_budget_legacy' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ValueBindingInferExamples.pipe_argument' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ValueBindingInferExamples.sequence_order' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ValueBindingInferExamples.ordinary_sequence' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ValueBindingInferExamples.function_local' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ValueBindingInferExamples.nan32_element' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ValueBindingInferExamples.budget_unknown' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ValueBindingInferExamples.owner_constructor_order' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ValueBindingInferExamples.nonempty_certificate_legacy' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.LetOrigin' does not depend on any axioms
+'Benitoite.Release.Refinement.Surface.LetBindingSource.LetSite' does not depend on any axioms
+'Benitoite.Release.Refinement.Surface.LetBindingSource.LetSourceInfo' does not depend on any axioms
+'Benitoite.Release.Refinement.Surface.LetBindingSource.LetSourceTable' does not depend on any axioms
+'Benitoite.Release.Refinement.Surface.LetBindingSource.sourceAt' does not depend on any axioms
+'Benitoite.Release.Refinement.Surface.LetBindingSource.eligibleLet' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.relation?' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.containsRelation' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeLetType' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeLet' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeLastLet' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeLetType_unchanged' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeLetType_core' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeLetType_sort' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.relation_refineNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.containsRelation_refineNorm' depends on axioms: [propext,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeLetType_idempotent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeLet_desugar_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeLastLet_desugar_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeExpr' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeExprs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeHoles' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeArms' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeClauses' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeBlock' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.ProgramSource' does not depend on any axioms
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeProgram' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeExpr_valueOf' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeExpr_directCallee' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeLetType_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeLetType_support' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.relation_spec' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.relation_from_value' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.relation_sorted_wf' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.relation_declared' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.relation_entails' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeLetType_formation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeLetType_formation_open' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeLetType_typed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeLetType_open_typed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeLet_typed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeLastLet_typed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeLet_open_typed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeLastLet_open_typed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeExprs_length' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeHoles_types' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeHoles_positions' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeHoles_names' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeExpr_callComp' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeExpr_callArgs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeExprs_heads' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.complete_directValueCall' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeExpr_desugar_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeExprs_desugar_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeHoles_desugar_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeArms_desugar_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeClauses_desugar_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeBlock_desugar_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeProgram_lookup' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeImpl_desugar_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingSource.completeProgram_desugar_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingExamples.positive_let' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingExamples.positive_let_open' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingExamples.unused_certificate_preserved' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingExamples.letBinding_checked' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingCases.written_and_legacy' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingCases.non_value_rhs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingCases.existing_refinement' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingCases.alias_and_shadow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingCases.alias_relation_index' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingCases.pattern_excluded' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingCases.builder_and_constant_excluded' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingCases.supported_sorts' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingCases.float_precise_alias' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingCases.nan_and_signed_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingCases.forged_binding_rejected' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingCases.open_range' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingCases.bool_layers' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingCases.join_completed_values' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingCases.function_effect_join' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingProgramExamples.completed_program_accepted' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingPredicatesEq' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingSeed?' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingAs?' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.LetBindingCases.guard_layers' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.ValueSlot.termFree' depends on axioms: [propext]
+'Benitoite.Release.Refinement.ValueSlot.predFree' depends on axioms: [propext]
+'Benitoite.Release.Refinement.ValueSlot.image' does not depend on any axioms
+'Benitoite.Release.Refinement.ValueSlot.replaceTerm' does not depend on any axioms
+'Benitoite.Release.Refinement.ValueSlot.replacePred' does not depend on any axioms
+'Benitoite.Release.Refinement.ValueSlot.measured' depends on axioms: [propext]
+'Benitoite.Release.Refinement.ValueSlot.integerPosition' depends on axioms: [propext]
+'Benitoite.Release.Refinement.ValueSlot.directPosition' depends on axioms: [propext]
+'Benitoite.Release.Refinement.ValueSlot.scalarDecidable' does not depend on any axioms
+'Benitoite.Release.Refinement.ValueSlot.retainableAt' depends on axioms: [propext]
+'Benitoite.Release.Refinement.ValueSlot.replaceTerm_free' depends on axioms: [propext]
+'Benitoite.Release.Refinement.ValueSlot.replacePred_free' depends on axioms: [propext]
+'Benitoite.Release.Refinement.ValueSlot.hasPremise' depends on axioms: [propext]
+'Benitoite.Release.Refinement.ValueSlot.transferCheck' depends on axioms: [propext]
+'Benitoite.Release.Refinement.ValueSlot.measured_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ValueSlot.measured_sound_cs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ValueSlot.integerPosition_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.ValueSlot.directPosition_relation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.ValueSlot.retainableAt_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ValueSlot.hasPremise_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ValueSlot.transferCheck_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ValueSlot.termFree_replace' depends on axioms: [propext]
+'Benitoite.Release.Refinement.ValueSlot.predFree_replace' depends on axioms: [propext]
+'Benitoite.Release.Refinement.ValueSlot.directPosition_replace' depends on axioms: [propext]
+'Benitoite.Release.Refinement.ValueSlot.integerPosition_replace' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.ValueSlot.retainableAt_replace' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.ValueSlot.replacePred_commute' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.Slot' does not depend on any axioms
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.Slot.retainable' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.retainableLayer' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.slots' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.valueSlotsFree' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.typesSlotsFree' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.effectSlotsFree' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.telSlotsFree' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.dropBound' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.outerType' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.transferred' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.simultaneousImage' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.replaceLayer' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.transferActions' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.identityProof' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.retainedLayerCertificate' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.transferLayer' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.closeLayers' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.eligible' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.outerValues?' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.outerTypeWithValues' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.certificateQueries' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.preferClosing' does not depend on any axioms
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.preferClosing_legacy' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.preferClosing_middle' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.valueSlotsFree_rename' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.typesSlotsFree_rename' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.effectSlotsFree_rename' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.telSlotsFree_rename' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.valueSlotsFree_roundtrip' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.retainableLayer_perm' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.transferLayer_source' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.transferLayer_target' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.closeLayers_source' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.closeLayers_target' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.closeLayers_core' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.outerValues_endpoints' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.outerValues_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.ValueSlot.replacePred_self' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.ValueSlot.transferCheck_complete' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.ValueSlot.hasPremise_mem' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.ValueSlot.transferLeaf_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ValueSlot.transferLeaf_complete' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OuterValueExamples.literal_result' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OuterValueExamples.caller_local' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OuterValueExamples.named_result' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OuterValueExamples.non_value_drops' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OuterValueExamples.pipe_result' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OuterValueExamples.external_table_independent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OuterValueExamples.nan_result' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OuterValueExamples.dynamic_result' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OuterValueExamples.piped_call_result' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OuterValueExamples.program_accepted' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OuterValueCases.measurements' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OuterValueCases.scalar_and_data' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OuterValueCases.simultaneous_original_images' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.OuterValueCases.whole_layer_drop' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OuterValueCases.rejected_positions' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OuterValueCases.nested_fallback_and_binders' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OuterValueCases.open_ranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OuterValueCases.forged_transfer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.BuiltinLemma.valueSlotTransfer' does not depend on any axioms
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.slots_unique' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.simultaneousImage_perm' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOuterValues.replaceLayer_slots_perm' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.ValueSlot.lifted_image_free' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Surface.OuterValueExamples.effect_widening' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OuterValueCases.open_range_call' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OuterValueExamples.named_original_local' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OuterValueExamples.low_budget_fallback' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.instDecidableEqBuiltinLemma' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.ValueBindingAcceptanceExamples.dependent_named' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.ValueBindingAcceptanceExamples.dependent_program' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.surface_guarantees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.checkProgramAccepted_guarantees' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.PreparedLeaf.raw_entails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.PreparedLeaf.raw_sound_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.BuiltinSchema.candidates_sound_at' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.Order' does not depend on any axioms
+'Benitoite.Release.Refinement.StandardOperatorPrecision.Order.comparison' does not depend on any axioms
+'Benitoite.Release.Refinement.StandardOperatorPrecision.Order.ordered' depends on axioms: [propext]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.Signed' does not depend on any axioms
+'Benitoite.Release.Refinement.StandardOperatorPrecision.Signed.kind' does not depend on any axioms
+'Benitoite.Release.Refinement.StandardOperatorPrecision.Entry' does not depend on any axioms
+'Benitoite.Release.Refinement.StandardOperatorPrecision.Entry.original' depends on axioms: [propext]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.Entry.name' depends on axioms: [propext]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.integerBase' depends on axioms: [propext]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.Entry.input' depends on axioms: [propext]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.Entry.output' depends on axioms: [propext]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.Entry.unary' depends on axioms: [propext]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.Entry.predicate' depends on axioms: [propext]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.Entry.result' depends on axioms: [propext]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.Entry.signature' depends on axioms: [propext]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.Entry.delta' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.entries' does not depend on any axioms
+'Benitoite.Release.Refinement.StandardOperatorPrecision.dispatch' depends on axioms: [propext]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.lookup' depends on axioms: [propext]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.table' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.entries_count' does not depend on any axioms
+'Benitoite.Release.Refinement.StandardOperatorPrecision.entries_unique' depends on axioms: [propext]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.dispatch_name' depends on axioms: [propext]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.Entry.row' does not depend on any axioms
+'Benitoite.Release.Refinement.StandardOperatorPrecision.row_name' depends on axioms: [propext]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.row_signature' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.row_signatureWith' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.row_provider' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.row_readsKeys' depends on axioms: [propext]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.model_lookup' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.model_delta' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.complete_lookup' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.complete_delta' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.complete_core' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.Entry.delta_rangesClosed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.table_delta_rangesClosed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.instantiated' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.result_bind' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.termBind_closed_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.base_bind' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.empty_bind' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.inputSort' depends on axioms: [propext]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.input_hasSort' depends on axioms: [propext]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.arguments' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.comparison_fact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.order_response' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.arithmeticPredicate' does not depend on any axioms
+'Benitoite.Release.Refinement.StandardOperatorPrecision.integer_fact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.base_integerBase' depends on axioms: [propext]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.integer_refined' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.integer_response' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.response' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.table_response' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.signature_scoped' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.instantiated_nil' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardOperatorPrecision.signature_instance' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OperatorPrecisionExamples.inferred_types' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OperatorPrecisionExamples.open_calls' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OperatorPrecisionExamples.programs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OperatorPrecisionExamples.replies' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OperatorPrecisionExamples.nan_boundary' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OperatorPrecisionSupport.signature' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Surface.PredicateSimulation.precision_inputs_equal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.PredicateSimulation.precision_reply_noMint' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardArithmeticResponse.response_values' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardOrderResponse.response_values' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardModel.PureRow.operatorPrecision' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardModel.PureRow.Satisfiable.operatorPrecision' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.StandardModel.sig_scoped' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.StandardModel.completion_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.StandardModel.operator_rows_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.StandardModel.operator_inputs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.StandardSupport.primitive' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.PredicateStandardSupport.support_operatorPrecision' depends on axioms: [propext,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.PredicateStandardSupport.signature' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.PredicateSimulation.fixed_pure_response' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckInferExamples.explicit_certificate_nonvalue_true' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OperatorPrecisionExamples.input_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.HasTypeQ.binary_legacy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.HasTypeQ.neg_legacy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.HasTypeQ.binary_legacy' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.HasTypeQ.neg_legacy' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.binary_core' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.neg_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.HasTypeQ.scoped_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.OpenSurface.HasTypeQ.scoped' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.Check.binary_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.Check.neg_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpen.binary_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckOpen.neg_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.Check.Hints.operatorTypes' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.Check.Hints.Support.operatorTypes' depends on axioms: [propext]
+'Benitoite.Release.Refinement.Surface.OperatorGuideExamples.input_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OperatorGuideExamples.guides_supported' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.Surface.OperatorGuideExamples.positives' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OperatorGuideExamples.arity_rejections' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OperatorGuideExamples.compatibility_rejections' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OperatorGuideExamples.sort_rejections' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OperatorGuideExamples.compatibility_boundary' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OperatorGuideExamples.result_is_distinct' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OperatorGuideExamples.sort_boundary' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.OperatorGuideExamples.formation_boundary' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+
+A1_MEASUREMENT {"argv": ["lake", "env", "lean", "-M", "12288", "../docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B3-axioms.lean"], "exit": 0, "timeout": false, "wall_seconds": 2.035, "ru_maxrss": 2498756608, "ru_maxrss_unit": "bytes", "source": "os.wait4(command_pid)"}

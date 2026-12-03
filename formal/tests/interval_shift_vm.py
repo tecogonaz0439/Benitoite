@@ -81,7 +81,7 @@ def exercise(runner, directory, cli):
     sites = vm.connect_sites(source.read(directory/'vm-sites.json')['sites'], marked_manifest, marked_text)
     definitions = source.unique([d for m in original['modules'] for d in m['definitions']], 'name')
     marked_defs = source.unique([d for m in marked['modules'] for d in m['definitions']], 'name')
-    obs = source.unique([b for b in observed['bodies'] if b.get('kind') != 'whole'], 'definition')
+    obs = source.observed_bodies(observed)
     entries = source.correspondence(manifest)
     specs = specifications()
     assert len(original['modules']) == 1 and set(definitions) == set(marked_defs) == set(specs)
@@ -110,7 +110,7 @@ def exercise(runner, directory, cli):
         assert any(e['expression'] == tail and e['type'] == unit for e in entries[name])
         definition['type'] = unit
         definition['types'][0]['type'] = unit
-    corpus = dict(kind='interval-corpus', version=1, surfaceVersion=15, traversalVersion=1,
+    corpus = dict(kind='interval-corpus', version=source.INTERVAL_EXCHANGE_VERSION, surfaceVersion=18, traversalVersion=1,
                   profile='domain', inputs=[original])
     report = runner.invoke('shifts-closed', 'eval', corpus, 0)
     assert report['comparedCount'] == '46' and report['excludedCount'] == '62'

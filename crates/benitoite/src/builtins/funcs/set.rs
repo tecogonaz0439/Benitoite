@@ -1,4 +1,4 @@
-//! Set の組み込みの関数（設計書 03-06「Map と Set（初回リリース版）」）。
+//! Set の組み込みの関数（設計書 03-06「Map and Set (first release)」）。
 
 use crate::builtins::iface::{BuiltinDecl, builtin};
 use crate::runtime::heap::{CheckedLen, Value};
@@ -31,7 +31,7 @@ builtin! {
     name = "Set.toList",
     pure fn to_list(ctx, xs: Value<'e>) -> Value<'e> {
         // 集める前に確かめる。from_values だけでは、上限を超える数の要素を
-        // 集めた後で止まる（設計書 02-09「一つの操作で作る値の大きさの上限」）。
+        // 集めた後で止まる（設計書 02-09「Single-operation value size limits」）。
         CheckedLen::elements(u64::from(map::set_len(&ctx, xs)?), "Set.toList")?;
         list::from_values(&ctx, &map::set_to_vec(&ctx, xs)?, "Set.toList")
     }
@@ -44,7 +44,7 @@ pub const DECLS: &[BuiltinDecl] = &[empty::DECL, from_list::DECL, to_list::DECL]
 mod tests {
     // 関門: 三つの本体が型付きの引数と Pair・リストを正しく接続する契約。
     // ランタイムの木のテストでは項目の配線とタグの誤りを検出できない。
-    // 組み込みの関数は関数ごとの単体テストで確かめる（設計書 07-03「差分テスト」）。
+    // 組み込みの関数は関数ごとの単体テストで確かめる（設計書 07-03「Differential testing」）。
     #![allow(
         clippy::unwrap_used,
         clippy::expect_used,

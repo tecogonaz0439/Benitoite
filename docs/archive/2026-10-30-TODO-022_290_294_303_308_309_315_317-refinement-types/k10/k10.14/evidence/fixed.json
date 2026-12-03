@@ -1,0 +1,2286 @@
+{
+  "old": [
+    {
+      "key": "v01-literal",
+      "sha256": "d0d63cd7f8c10d370fab41d702d29b51fb353423878546a12d97dce905378ac8",
+      "exchangeSha256": [
+        "fa07a1bdd95a40ae6e93e37e661470748076480dcc225b277b91d384c3d5242d",
+        "db9dd944ec0f849d0b26854a8129f988cfaf4e4622d1e72999d209614e05cce0",
+        "6fb3f65271319f140393355f1c7fb251efe721e8fbba0f43b7525a5238c8e984"
+      ],
+      "bodies": [
+        {
+          "name": "need",
+          "span": [
+            0,
+            9,
+            13
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v01-literal.bnt",
+          "relations": []
+        },
+        {
+          "name": "needNeg",
+          "span": [
+            0,
+            73,
+            80
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v01-literal.bnt",
+          "relations": []
+        },
+        {
+          "name": "needTrue",
+          "span": [
+            0,
+            140,
+            148
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v01-literal.bnt",
+          "relations": []
+        },
+        {
+          "name": "probe",
+          "span": [
+            0,
+            211,
+            216
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v01-literal.bnt",
+          "relations": [
+            {
+              "inputSha256": "d0d63cd7f8c10d370fab41d702d29b51fb353423878546a12d97dce905378ac8",
+              "uses": [
+                [
+                  0,
+                  "Binding"
+                ]
+              ],
+              "created": {
+                "base": "Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))",
+                "binding": 1474,
+                "event": "binding",
+                "predicate": "Eq(Var(Bound(0)), Integer(1))",
+                "span": [
+                  0,
+                  239,
+                  240
+                ],
+                "term": "Integer(1)",
+                "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(1)) })"
+              },
+              "binding": {
+                "annotated": false,
+                "binding": 1474,
+                "expected": {
+                  "refined": {
+                    "base": {
+                      "base": {
+                        "name": "Integer"
+                      }
+                    },
+                    "predicate": {
+                      "eq": {
+                        "left": {
+                          "var": {
+                            "index": 0
+                          }
+                        },
+                        "right": {
+                          "integer": {
+                            "value": 1
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "node": 33,
+                "normalizationError": null,
+                "ordinary": "Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))",
+                "path": [
+                  "bind"
+                ],
+                "rhs": [
+                  239,
+                  240
+                ],
+                "source": "v01-literal.bnt",
+                "span": [
+                  0,
+                  229,
+                  240
+                ],
+                "written": {
+                  "base": {
+                    "name": "Integer"
+                  }
+                }
+              },
+              "status": "missing"
+            }
+          ]
+        },
+        {
+          "name": "main",
+          "span": [
+            0,
+            277,
+            281
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v01-literal.bnt",
+          "relations": []
+        }
+      ]
+    },
+    {
+      "key": "v02-annotated",
+      "sha256": "9c4920b383f3d24baa8e37de5339eca6747bd95588fff0b88f2cd9577676b93c",
+      "exchangeSha256": [
+        "7a2b4f12bab08cb7fa90ca74ead2c517e84f1efd0b59eef44d6e481a488789c5",
+        "529d625df331cedcc9b4ede526d647296f1c6e6c4f052c63672797e718ea8ef6",
+        "a5a5330db53b4e0f489aee030dc6e08ff2c4841d3ddb66cad82eb5740b50695f"
+      ],
+      "bodies": [
+        {
+          "name": "need",
+          "span": [
+            0,
+            9,
+            13
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v02-annotated.bnt",
+          "relations": []
+        },
+        {
+          "name": "needNeg",
+          "span": [
+            0,
+            73,
+            80
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v02-annotated.bnt",
+          "relations": []
+        },
+        {
+          "name": "needTrue",
+          "span": [
+            0,
+            140,
+            148
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v02-annotated.bnt",
+          "relations": []
+        },
+        {
+          "name": "probe",
+          "span": [
+            0,
+            211,
+            216
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v02-annotated.bnt",
+          "relations": []
+        },
+        {
+          "name": "main",
+          "span": [
+            0,
+            297,
+            301
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v02-annotated.bnt",
+          "relations": []
+        }
+      ]
+    },
+    {
+      "key": "v03-arith",
+      "sha256": "ad839944f83d600959c275a782e38a3c83dfc52281093593ba17255622bd1c12",
+      "exchangeSha256": [
+        "665bdc0b651adb60a569fb3a8093b644ef172e3aa00e7b0cc0fe763feac1846a",
+        "9fa6097d452a480549c5ddaf0d21983a946068a095e0ad2c3bc1307afc994498",
+        "f064aa4f152d139083bf90efc7ab5da125049bace014d77d1d3ff3735929bc05"
+      ],
+      "bodies": [
+        {
+          "name": "need",
+          "span": [
+            0,
+            9,
+            13
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v03-arith.bnt",
+          "relations": []
+        },
+        {
+          "name": "needNeg",
+          "span": [
+            0,
+            73,
+            80
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v03-arith.bnt",
+          "relations": []
+        },
+        {
+          "name": "needTrue",
+          "span": [
+            0,
+            140,
+            148
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v03-arith.bnt",
+          "relations": []
+        },
+        {
+          "name": "probe",
+          "span": [
+            0,
+            211,
+            216
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v03-arith.bnt",
+          "relations": []
+        },
+        {
+          "name": "main",
+          "span": [
+            0,
+            281,
+            285
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v03-arith.bnt",
+          "relations": []
+        }
+      ]
+    },
+    {
+      "key": "v04-alias",
+      "sha256": "d8a35f1812713967c20ad717212230f84c1e52e1a22a9aaa5c02c63d6b8f4556",
+      "exchangeSha256": [
+        "5bb6b768c4e456bb4fbde8c9ef98a90ddd0cea0d05708a4892a51fa57c8b5691",
+        "486f0a6cc3f7d387869efb5c62ebef19c0444d29fa4cfc1e5baf0d2232e8c505",
+        "31704ac3654b1bbccbaff6e8d8966057f153a94f376a784368e9b3cb1b4c2d7a"
+      ],
+      "bodies": [
+        {
+          "name": "need",
+          "span": [
+            0,
+            9,
+            13
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v04-alias.bnt",
+          "relations": []
+        },
+        {
+          "name": "needNeg",
+          "span": [
+            0,
+            73,
+            80
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v04-alias.bnt",
+          "relations": []
+        },
+        {
+          "name": "needTrue",
+          "span": [
+            0,
+            140,
+            148
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v04-alias.bnt",
+          "relations": []
+        },
+        {
+          "name": "probe",
+          "span": [
+            0,
+            211,
+            216
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v04-alias.bnt",
+          "relations": [
+            {
+              "inputSha256": "d8a35f1812713967c20ad717212230f84c1e52e1a22a9aaa5c02c63d6b8f4556",
+              "uses": [
+                [
+                  0,
+                  "Binding"
+                ]
+              ],
+              "created": {
+                "base": "Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))",
+                "binding": 1474,
+                "event": "binding",
+                "predicate": "Eq(Var(Bound(0)), Integer(1))",
+                "span": [
+                  0,
+                  239,
+                  240
+                ],
+                "term": "Integer(1)",
+                "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(1)) })"
+              },
+              "binding": {
+                "annotated": false,
+                "binding": 1474,
+                "expected": {
+                  "refined": {
+                    "base": {
+                      "base": {
+                        "name": "Integer"
+                      }
+                    },
+                    "predicate": {
+                      "eq": {
+                        "left": {
+                          "var": {
+                            "index": 0
+                          }
+                        },
+                        "right": {
+                          "integer": {
+                            "value": 1
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "node": 33,
+                "normalizationError": null,
+                "ordinary": "Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))",
+                "path": [
+                  "bind"
+                ],
+                "rhs": [
+                  239,
+                  240
+                ],
+                "source": "v04-alias.bnt",
+                "span": [
+                  0,
+                  229,
+                  240
+                ],
+                "written": {
+                  "base": {
+                    "name": "Integer"
+                  }
+                }
+              },
+              "status": "missing"
+            },
+            {
+              "inputSha256": "d8a35f1812713967c20ad717212230f84c1e52e1a22a9aaa5c02c63d6b8f4556",
+              "uses": [
+                [
+                  0,
+                  "Binding"
+                ]
+              ],
+              "created": {
+                "base": "Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))",
+                "binding": 1475,
+                "event": "binding",
+                "predicate": "Eq(Var(Bound(0)), Var(Local(BindingId(1474))))",
+                "span": [
+                  0,
+                  253,
+                  254
+                ],
+                "term": "Var(Local(BindingId(1474)))",
+                "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Var(Local(BindingId(1474)))) })"
+              },
+              "binding": {
+                "annotated": false,
+                "binding": 1475,
+                "expected": {
+                  "refined": {
+                    "base": {
+                      "base": {
+                        "name": "Integer"
+                      }
+                    },
+                    "predicate": {
+                      "eq": {
+                        "left": {
+                          "var": {
+                            "index": 0
+                          }
+                        },
+                        "right": {
+                          "var": {
+                            "index": 1
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "node": 36,
+                "normalizationError": null,
+                "ordinary": "Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))",
+                "path": [
+                  "bind",
+                  "rest",
+                  "bind"
+                ],
+                "rhs": [
+                  253,
+                  254
+                ],
+                "source": "v04-alias.bnt",
+                "span": [
+                  0,
+                  243,
+                  254
+                ],
+                "written": {
+                  "base": {
+                    "name": "Integer"
+                  }
+                }
+              },
+              "status": "missing"
+            }
+          ]
+        },
+        {
+          "name": "main",
+          "span": [
+            0,
+            291,
+            295
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v04-alias.bnt",
+          "relations": []
+        }
+      ]
+    },
+    {
+      "key": "v05-negative",
+      "sha256": "04a836a732c2a0b379e3ca78598af57769d04cd64df8d6dcbd47be2044fc23c4",
+      "exchangeSha256": [
+        "0b3bfbab1c0a74055898e7b75fd246fa2bcb470c541d9d1cd6405a80f6bbb21f",
+        "443e190c8e2f4babcab0a715307a11dc5138eba652a6361b1d855296aa9a76cd",
+        "8d813addedba36687bacc17d184897420014d41c89400d465474a9104f204fa9"
+      ],
+      "bodies": [
+        {
+          "name": "need",
+          "span": [
+            0,
+            9,
+            13
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v05-negative.bnt",
+          "relations": []
+        },
+        {
+          "name": "needNeg",
+          "span": [
+            0,
+            73,
+            80
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v05-negative.bnt",
+          "relations": []
+        },
+        {
+          "name": "needTrue",
+          "span": [
+            0,
+            140,
+            148
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v05-negative.bnt",
+          "relations": []
+        },
+        {
+          "name": "probe",
+          "span": [
+            0,
+            211,
+            216
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v05-negative.bnt",
+          "relations": [
+            {
+              "inputSha256": "04a836a732c2a0b379e3ca78598af57769d04cd64df8d6dcbd47be2044fc23c4",
+              "uses": [
+                [
+                  0,
+                  "Binding"
+                ]
+              ],
+              "created": {
+                "base": "Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))",
+                "binding": 1474,
+                "event": "binding",
+                "predicate": "Eq(Var(Bound(0)), Integer(-1))",
+                "span": [
+                  0,
+                  239,
+                  241
+                ],
+                "term": "Integer(-1)",
+                "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(-1)) })"
+              },
+              "binding": {
+                "annotated": false,
+                "binding": 1474,
+                "expected": {
+                  "refined": {
+                    "base": {
+                      "base": {
+                        "name": "Integer"
+                      }
+                    },
+                    "predicate": {
+                      "eq": {
+                        "left": {
+                          "var": {
+                            "index": 0
+                          }
+                        },
+                        "right": {
+                          "integer": {
+                            "value": -1
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "node": 34,
+                "normalizationError": null,
+                "ordinary": "Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))",
+                "path": [
+                  "bind"
+                ],
+                "rhs": [
+                  239,
+                  241
+                ],
+                "source": "v05-negative.bnt",
+                "span": [
+                  0,
+                  229,
+                  241
+                ],
+                "written": {
+                  "base": {
+                    "name": "Integer"
+                  }
+                }
+              },
+              "status": "missing"
+            }
+          ]
+        },
+        {
+          "name": "main",
+          "span": [
+            0,
+            281,
+            285
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v05-negative.bnt",
+          "relations": []
+        }
+      ]
+    },
+    {
+      "key": "v06-boolean",
+      "sha256": "b502fea7d23f74bb7e01e27986c6e721b339128f843187df1d5925c9ffb1c786",
+      "exchangeSha256": [
+        "898b0269c4139e188542edba1e21f498257ca339c8df363cb77dee5b4627edda",
+        "5d58e7b3c9cd59e36c6a9293858172cb49ef169c94a10cb4a52e83a944d8e0ef",
+        "aa1ca4d385bc522b089c1a08a9ea9bee9153918fffd96693efb976a0a90e3912"
+      ],
+      "bodies": [
+        {
+          "name": "need",
+          "span": [
+            0,
+            9,
+            13
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v06-boolean.bnt",
+          "relations": []
+        },
+        {
+          "name": "needNeg",
+          "span": [
+            0,
+            73,
+            80
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v06-boolean.bnt",
+          "relations": []
+        },
+        {
+          "name": "needTrue",
+          "span": [
+            0,
+            140,
+            148
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v06-boolean.bnt",
+          "relations": []
+        },
+        {
+          "name": "probe",
+          "span": [
+            0,
+            211,
+            216
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v06-boolean.bnt",
+          "relations": [
+            {
+              "inputSha256": "b502fea7d23f74bb7e01e27986c6e721b339128f843187df1d5925c9ffb1c786",
+              "uses": [
+                [
+                  0,
+                  "Binding"
+                ]
+              ],
+              "created": {
+                "base": "Con(Builtin(BuiltinTypeId(4)), [], RangeIndex(None))",
+                "binding": 1474,
+                "event": "binding",
+                "predicate": "Compare { sort: Boolean, op: Eq, left: Var(Bound(0)), right: Boolean(true) }",
+                "span": [
+                  0,
+                  239,
+                  243
+                ],
+                "term": "Boolean(true)",
+                "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(4)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Compare { sort: Boolean, op: Eq, left: Var(Bound(0)), right: Boolean(true) } })"
+              },
+              "binding": {
+                "annotated": false,
+                "binding": 1474,
+                "expected": {
+                  "refined": {
+                    "base": {
+                      "base": {
+                        "name": "Boolean"
+                      }
+                    },
+                    "predicate": {
+                      "compare": {
+                        "left": {
+                          "var": {
+                            "index": 0
+                          }
+                        },
+                        "operation": "eq",
+                        "right": {
+                          "boolean": {
+                            "value": true
+                          }
+                        },
+                        "sort": "boolean"
+                      }
+                    }
+                  }
+                },
+                "node": 33,
+                "normalizationError": null,
+                "ordinary": "Con(Builtin(BuiltinTypeId(4)), [], RangeIndex(None))",
+                "path": [
+                  "bind"
+                ],
+                "rhs": [
+                  239,
+                  243
+                ],
+                "source": "v06-boolean.bnt",
+                "span": [
+                  0,
+                  229,
+                  243
+                ],
+                "written": {
+                  "base": {
+                    "name": "Boolean"
+                  }
+                }
+              },
+              "status": "missing"
+            }
+          ]
+        },
+        {
+          "name": "main",
+          "span": [
+            0,
+            284,
+            288
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v06-boolean.bnt",
+          "relations": []
+        }
+      ]
+    },
+    {
+      "key": "v07-shadow",
+      "sha256": "c801e2e986de9d94ef84f641de3f03beca5440ad5bfe994ee3d1ee241c401fc6",
+      "exchangeSha256": [
+        "9d69f3660dd08fcf7e3653bf442c4c62bfd4cfd345eef438067e7a5e61539966",
+        "dae649f5f5fdad2db4f7f3f0c35e1d1ea494138f399e02269a608265a32d192a",
+        "fb6f11b0bff32030f29d5e7a59d46e9de774770718bd530a521cdc15692c7e01"
+      ],
+      "bodies": [
+        {
+          "name": "need",
+          "span": [
+            0,
+            9,
+            13
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v07-shadow.bnt",
+          "relations": []
+        },
+        {
+          "name": "needNeg",
+          "span": [
+            0,
+            73,
+            80
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v07-shadow.bnt",
+          "relations": []
+        },
+        {
+          "name": "needTrue",
+          "span": [
+            0,
+            140,
+            148
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v07-shadow.bnt",
+          "relations": []
+        },
+        {
+          "name": "probe",
+          "span": [
+            0,
+            211,
+            216
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v07-shadow.bnt",
+          "relations": [
+            {
+              "inputSha256": "c801e2e986de9d94ef84f641de3f03beca5440ad5bfe994ee3d1ee241c401fc6",
+              "uses": [
+                [
+                  0,
+                  "Binding"
+                ]
+              ],
+              "created": {
+                "base": "Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))",
+                "binding": 1475,
+                "event": "binding",
+                "predicate": "Eq(Var(Bound(0)), Integer(1))",
+                "span": [
+                  0,
+                  255,
+                  256
+                ],
+                "term": "Integer(1)",
+                "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(1)) })"
+              },
+              "binding": {
+                "annotated": false,
+                "binding": 1475,
+                "expected": {
+                  "refined": {
+                    "base": {
+                      "base": {
+                        "name": "Integer"
+                      }
+                    },
+                    "predicate": {
+                      "eq": {
+                        "left": {
+                          "var": {
+                            "index": 0
+                          }
+                        },
+                        "right": {
+                          "integer": {
+                            "value": 1
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "node": 36,
+                "normalizationError": null,
+                "ordinary": "Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))",
+                "path": [
+                  "bind",
+                  "rest",
+                  "bind"
+                ],
+                "rhs": [
+                  255,
+                  256
+                ],
+                "source": "v07-shadow.bnt",
+                "span": [
+                  0,
+                  243,
+                  256
+                ],
+                "written": {
+                  "base": {
+                    "name": "Integer"
+                  }
+                }
+              },
+              "status": "missing"
+            }
+          ]
+        },
+        {
+          "name": "main",
+          "span": [
+            0,
+            293,
+            297
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v07-shadow.bnt",
+          "relations": []
+        }
+      ]
+    },
+    {
+      "key": "v08-direct",
+      "sha256": "ce0e1f8ebb3c36af9b793806d262d1a282ec375eed12741dbc39db30e96e281a",
+      "exchangeSha256": [
+        "c4d9982d8dd49287774132a5a2d1848d7a524f74b7d90e6b6e4f8e14def733c1",
+        "2b027de0e4b2582886ea7194492b2ac86b313fb7f4fd69eca39f746d073c8eca",
+        "993a80518e94a80ab26716cfc14abc689ba47737b6dfc976f5e41c5e83663631"
+      ],
+      "bodies": [
+        {
+          "name": "need",
+          "span": [
+            0,
+            9,
+            13
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v08-direct.bnt",
+          "relations": []
+        },
+        {
+          "name": "needNeg",
+          "span": [
+            0,
+            73,
+            80
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v08-direct.bnt",
+          "relations": []
+        },
+        {
+          "name": "needTrue",
+          "span": [
+            0,
+            140,
+            148
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v08-direct.bnt",
+          "relations": []
+        },
+        {
+          "name": "probe",
+          "span": [
+            0,
+            211,
+            216
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v08-direct.bnt",
+          "relations": []
+        },
+        {
+          "name": "main",
+          "span": [
+            0,
+            263,
+            267
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v08-direct.bnt",
+          "relations": []
+        }
+      ]
+    }
+  ],
+  "new": [
+    {
+      "key": "v01-literal",
+      "sha256": "d0d63cd7f8c10d370fab41d702d29b51fb353423878546a12d97dce905378ac8",
+      "exchangeSha256": [
+        "5beda36319a16e92fc608ecc747d56c34f804e8178bdc24ad22ea3a1497f1b7f",
+        "db9dd944ec0f849d0b26854a8129f988cfaf4e4622d1e72999d209614e05cce0",
+        "6fb3f65271319f140393355f1c7fb251efe721e8fbba0f43b7525a5238c8e984"
+      ],
+      "bodies": [
+        {
+          "name": "need",
+          "span": [
+            0,
+            9,
+            13
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v01-literal.bnt",
+          "relations": []
+        },
+        {
+          "name": "needNeg",
+          "span": [
+            0,
+            73,
+            80
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v01-literal.bnt",
+          "relations": []
+        },
+        {
+          "name": "needTrue",
+          "span": [
+            0,
+            140,
+            148
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v01-literal.bnt",
+          "relations": []
+        },
+        {
+          "name": "probe",
+          "span": [
+            0,
+            211,
+            216
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v01-literal.bnt",
+          "relations": [
+            {
+              "inputSha256": "d0d63cd7f8c10d370fab41d702d29b51fb353423878546a12d97dce905378ac8",
+              "uses": [
+                [
+                  0,
+                  "Binding"
+                ]
+              ],
+              "created": {
+                "base": "Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))",
+                "binding": 1474,
+                "event": "binding",
+                "predicate": "Eq(Var(Bound(0)), Integer(1))",
+                "span": [
+                  0,
+                  239,
+                  240
+                ],
+                "term": "Integer(1)",
+                "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(1)) })"
+              },
+              "binding": {
+                "annotated": false,
+                "binding": 1474,
+                "expected": {
+                  "refined": {
+                    "base": {
+                      "base": {
+                        "name": "Integer"
+                      }
+                    },
+                    "predicate": {
+                      "eq": {
+                        "left": {
+                          "var": {
+                            "index": 0
+                          }
+                        },
+                        "right": {
+                          "integer": {
+                            "value": 1
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "node": 33,
+                "normalizationError": null,
+                "ordinary": "Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))",
+                "path": [
+                  "bind"
+                ],
+                "rhs": [
+                  239,
+                  240
+                ],
+                "source": "v01-literal.bnt",
+                "span": [
+                  0,
+                  229,
+                  240
+                ],
+                "written": {
+                  "refined": {
+                    "base": {
+                      "base": {
+                        "name": "Integer"
+                      }
+                    },
+                    "predicate": {
+                      "eq": {
+                        "left": {
+                          "var": {
+                            "index": 0
+                          }
+                        },
+                        "right": {
+                          "integer": {
+                            "value": 1
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "status": "present"
+            }
+          ]
+        },
+        {
+          "name": "main",
+          "span": [
+            0,
+            277,
+            281
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v01-literal.bnt",
+          "relations": []
+        }
+      ]
+    },
+    {
+      "key": "v02-annotated",
+      "sha256": "9c4920b383f3d24baa8e37de5339eca6747bd95588fff0b88f2cd9577676b93c",
+      "exchangeSha256": [
+        "7a2b4f12bab08cb7fa90ca74ead2c517e84f1efd0b59eef44d6e481a488789c5",
+        "529d625df331cedcc9b4ede526d647296f1c6e6c4f052c63672797e718ea8ef6",
+        "a5a5330db53b4e0f489aee030dc6e08ff2c4841d3ddb66cad82eb5740b50695f"
+      ],
+      "bodies": [
+        {
+          "name": "need",
+          "span": [
+            0,
+            9,
+            13
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v02-annotated.bnt",
+          "relations": []
+        },
+        {
+          "name": "needNeg",
+          "span": [
+            0,
+            73,
+            80
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v02-annotated.bnt",
+          "relations": []
+        },
+        {
+          "name": "needTrue",
+          "span": [
+            0,
+            140,
+            148
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v02-annotated.bnt",
+          "relations": []
+        },
+        {
+          "name": "probe",
+          "span": [
+            0,
+            211,
+            216
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v02-annotated.bnt",
+          "relations": []
+        },
+        {
+          "name": "main",
+          "span": [
+            0,
+            297,
+            301
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v02-annotated.bnt",
+          "relations": []
+        }
+      ]
+    },
+    {
+      "key": "v03-arith",
+      "sha256": "ad839944f83d600959c275a782e38a3c83dfc52281093593ba17255622bd1c12",
+      "exchangeSha256": [
+        "665bdc0b651adb60a569fb3a8093b644ef172e3aa00e7b0cc0fe763feac1846a",
+        "9fa6097d452a480549c5ddaf0d21983a946068a095e0ad2c3bc1307afc994498",
+        "f064aa4f152d139083bf90efc7ab5da125049bace014d77d1d3ff3735929bc05"
+      ],
+      "bodies": [
+        {
+          "name": "need",
+          "span": [
+            0,
+            9,
+            13
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v03-arith.bnt",
+          "relations": []
+        },
+        {
+          "name": "needNeg",
+          "span": [
+            0,
+            73,
+            80
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v03-arith.bnt",
+          "relations": []
+        },
+        {
+          "name": "needTrue",
+          "span": [
+            0,
+            140,
+            148
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v03-arith.bnt",
+          "relations": []
+        },
+        {
+          "name": "probe",
+          "span": [
+            0,
+            211,
+            216
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v03-arith.bnt",
+          "relations": []
+        },
+        {
+          "name": "main",
+          "span": [
+            0,
+            281,
+            285
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v03-arith.bnt",
+          "relations": []
+        }
+      ]
+    },
+    {
+      "key": "v04-alias",
+      "sha256": "d8a35f1812713967c20ad717212230f84c1e52e1a22a9aaa5c02c63d6b8f4556",
+      "exchangeSha256": [
+        "f17f764be4cd25a8581bddf540cef6ad552b442f37bf78c6e8627c74c8ac0383",
+        "486f0a6cc3f7d387869efb5c62ebef19c0444d29fa4cfc1e5baf0d2232e8c505",
+        "31704ac3654b1bbccbaff6e8d8966057f153a94f376a784368e9b3cb1b4c2d7a"
+      ],
+      "bodies": [
+        {
+          "name": "need",
+          "span": [
+            0,
+            9,
+            13
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v04-alias.bnt",
+          "relations": []
+        },
+        {
+          "name": "needNeg",
+          "span": [
+            0,
+            73,
+            80
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v04-alias.bnt",
+          "relations": []
+        },
+        {
+          "name": "needTrue",
+          "span": [
+            0,
+            140,
+            148
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v04-alias.bnt",
+          "relations": []
+        },
+        {
+          "name": "probe",
+          "span": [
+            0,
+            211,
+            216
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v04-alias.bnt",
+          "relations": [
+            {
+              "inputSha256": "d8a35f1812713967c20ad717212230f84c1e52e1a22a9aaa5c02c63d6b8f4556",
+              "uses": [
+                [
+                  0,
+                  "Binding"
+                ]
+              ],
+              "created": {
+                "base": "Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))",
+                "binding": 1474,
+                "event": "binding",
+                "predicate": "Eq(Var(Bound(0)), Integer(1))",
+                "span": [
+                  0,
+                  239,
+                  240
+                ],
+                "term": "Integer(1)",
+                "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(1)) })"
+              },
+              "binding": {
+                "annotated": false,
+                "binding": 1474,
+                "expected": {
+                  "refined": {
+                    "base": {
+                      "base": {
+                        "name": "Integer"
+                      }
+                    },
+                    "predicate": {
+                      "eq": {
+                        "left": {
+                          "var": {
+                            "index": 0
+                          }
+                        },
+                        "right": {
+                          "integer": {
+                            "value": 1
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "node": 33,
+                "normalizationError": null,
+                "ordinary": "Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))",
+                "path": [
+                  "bind"
+                ],
+                "rhs": [
+                  239,
+                  240
+                ],
+                "source": "v04-alias.bnt",
+                "span": [
+                  0,
+                  229,
+                  240
+                ],
+                "written": {
+                  "refined": {
+                    "base": {
+                      "base": {
+                        "name": "Integer"
+                      }
+                    },
+                    "predicate": {
+                      "eq": {
+                        "left": {
+                          "var": {
+                            "index": 0
+                          }
+                        },
+                        "right": {
+                          "integer": {
+                            "value": 1
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "status": "present"
+            },
+            {
+              "inputSha256": "d8a35f1812713967c20ad717212230f84c1e52e1a22a9aaa5c02c63d6b8f4556",
+              "uses": [
+                [
+                  0,
+                  "Binding"
+                ]
+              ],
+              "created": {
+                "base": "Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))",
+                "binding": 1475,
+                "event": "binding",
+                "predicate": "Eq(Var(Bound(0)), Var(Local(BindingId(1474))))",
+                "span": [
+                  0,
+                  253,
+                  254
+                ],
+                "term": "Var(Local(BindingId(1474)))",
+                "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Var(Local(BindingId(1474)))) })"
+              },
+              "binding": {
+                "annotated": false,
+                "binding": 1475,
+                "expected": {
+                  "refined": {
+                    "base": {
+                      "base": {
+                        "name": "Integer"
+                      }
+                    },
+                    "predicate": {
+                      "eq": {
+                        "left": {
+                          "var": {
+                            "index": 0
+                          }
+                        },
+                        "right": {
+                          "var": {
+                            "index": 1
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "node": 36,
+                "normalizationError": null,
+                "ordinary": "Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))",
+                "path": [
+                  "bind",
+                  "rest",
+                  "bind"
+                ],
+                "rhs": [
+                  253,
+                  254
+                ],
+                "source": "v04-alias.bnt",
+                "span": [
+                  0,
+                  243,
+                  254
+                ],
+                "written": {
+                  "refined": {
+                    "base": {
+                      "base": {
+                        "name": "Integer"
+                      }
+                    },
+                    "predicate": {
+                      "eq": {
+                        "left": {
+                          "var": {
+                            "index": 0
+                          }
+                        },
+                        "right": {
+                          "var": {
+                            "index": 1
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "status": "present"
+            }
+          ]
+        },
+        {
+          "name": "main",
+          "span": [
+            0,
+            291,
+            295
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v04-alias.bnt",
+          "relations": []
+        }
+      ]
+    },
+    {
+      "key": "v05-negative",
+      "sha256": "04a836a732c2a0b379e3ca78598af57769d04cd64df8d6dcbd47be2044fc23c4",
+      "exchangeSha256": [
+        "138019201f406a3711362688b6adcb788766799b487b4c1fa9574e6d3cceb566",
+        "443e190c8e2f4babcab0a715307a11dc5138eba652a6361b1d855296aa9a76cd",
+        "8d813addedba36687bacc17d184897420014d41c89400d465474a9104f204fa9"
+      ],
+      "bodies": [
+        {
+          "name": "need",
+          "span": [
+            0,
+            9,
+            13
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v05-negative.bnt",
+          "relations": []
+        },
+        {
+          "name": "needNeg",
+          "span": [
+            0,
+            73,
+            80
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v05-negative.bnt",
+          "relations": []
+        },
+        {
+          "name": "needTrue",
+          "span": [
+            0,
+            140,
+            148
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v05-negative.bnt",
+          "relations": []
+        },
+        {
+          "name": "probe",
+          "span": [
+            0,
+            211,
+            216
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v05-negative.bnt",
+          "relations": [
+            {
+              "inputSha256": "04a836a732c2a0b379e3ca78598af57769d04cd64df8d6dcbd47be2044fc23c4",
+              "uses": [
+                [
+                  0,
+                  "Binding"
+                ]
+              ],
+              "created": {
+                "base": "Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))",
+                "binding": 1474,
+                "event": "binding",
+                "predicate": "Eq(Var(Bound(0)), Integer(-1))",
+                "span": [
+                  0,
+                  239,
+                  241
+                ],
+                "term": "Integer(-1)",
+                "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(-1)) })"
+              },
+              "binding": {
+                "annotated": false,
+                "binding": 1474,
+                "expected": {
+                  "refined": {
+                    "base": {
+                      "base": {
+                        "name": "Integer"
+                      }
+                    },
+                    "predicate": {
+                      "eq": {
+                        "left": {
+                          "var": {
+                            "index": 0
+                          }
+                        },
+                        "right": {
+                          "integer": {
+                            "value": -1
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "node": 34,
+                "normalizationError": null,
+                "ordinary": "Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))",
+                "path": [
+                  "bind"
+                ],
+                "rhs": [
+                  239,
+                  241
+                ],
+                "source": "v05-negative.bnt",
+                "span": [
+                  0,
+                  229,
+                  241
+                ],
+                "written": {
+                  "refined": {
+                    "base": {
+                      "base": {
+                        "name": "Integer"
+                      }
+                    },
+                    "predicate": {
+                      "eq": {
+                        "left": {
+                          "var": {
+                            "index": 0
+                          }
+                        },
+                        "right": {
+                          "integer": {
+                            "value": -1
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "status": "present"
+            }
+          ]
+        },
+        {
+          "name": "main",
+          "span": [
+            0,
+            281,
+            285
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v05-negative.bnt",
+          "relations": []
+        }
+      ]
+    },
+    {
+      "key": "v06-boolean",
+      "sha256": "b502fea7d23f74bb7e01e27986c6e721b339128f843187df1d5925c9ffb1c786",
+      "exchangeSha256": [
+        "59d6bdb445c4c8fb5b40014e6d2b380f06745dd5baee0f8710c74b8fa6cd4008",
+        "5d58e7b3c9cd59e36c6a9293858172cb49ef169c94a10cb4a52e83a944d8e0ef",
+        "aa1ca4d385bc522b089c1a08a9ea9bee9153918fffd96693efb976a0a90e3912"
+      ],
+      "bodies": [
+        {
+          "name": "need",
+          "span": [
+            0,
+            9,
+            13
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v06-boolean.bnt",
+          "relations": []
+        },
+        {
+          "name": "needNeg",
+          "span": [
+            0,
+            73,
+            80
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v06-boolean.bnt",
+          "relations": []
+        },
+        {
+          "name": "needTrue",
+          "span": [
+            0,
+            140,
+            148
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v06-boolean.bnt",
+          "relations": []
+        },
+        {
+          "name": "probe",
+          "span": [
+            0,
+            211,
+            216
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v06-boolean.bnt",
+          "relations": [
+            {
+              "inputSha256": "b502fea7d23f74bb7e01e27986c6e721b339128f843187df1d5925c9ffb1c786",
+              "uses": [
+                [
+                  0,
+                  "Binding"
+                ]
+              ],
+              "created": {
+                "base": "Con(Builtin(BuiltinTypeId(4)), [], RangeIndex(None))",
+                "binding": 1474,
+                "event": "binding",
+                "predicate": "Compare { sort: Boolean, op: Eq, left: Var(Bound(0)), right: Boolean(true) }",
+                "span": [
+                  0,
+                  239,
+                  243
+                ],
+                "term": "Boolean(true)",
+                "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(4)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Compare { sort: Boolean, op: Eq, left: Var(Bound(0)), right: Boolean(true) } })"
+              },
+              "binding": {
+                "annotated": false,
+                "binding": 1474,
+                "expected": {
+                  "refined": {
+                    "base": {
+                      "base": {
+                        "name": "Boolean"
+                      }
+                    },
+                    "predicate": {
+                      "compare": {
+                        "left": {
+                          "var": {
+                            "index": 0
+                          }
+                        },
+                        "operation": "eq",
+                        "right": {
+                          "boolean": {
+                            "value": true
+                          }
+                        },
+                        "sort": "boolean"
+                      }
+                    }
+                  }
+                },
+                "node": 33,
+                "normalizationError": null,
+                "ordinary": "Con(Builtin(BuiltinTypeId(4)), [], RangeIndex(None))",
+                "path": [
+                  "bind"
+                ],
+                "rhs": [
+                  239,
+                  243
+                ],
+                "source": "v06-boolean.bnt",
+                "span": [
+                  0,
+                  229,
+                  243
+                ],
+                "written": {
+                  "refined": {
+                    "base": {
+                      "base": {
+                        "name": "Boolean"
+                      }
+                    },
+                    "predicate": {
+                      "compare": {
+                        "left": {
+                          "var": {
+                            "index": 0
+                          }
+                        },
+                        "operation": "eq",
+                        "right": {
+                          "boolean": {
+                            "value": true
+                          }
+                        },
+                        "sort": "boolean"
+                      }
+                    }
+                  }
+                }
+              },
+              "status": "present"
+            }
+          ]
+        },
+        {
+          "name": "main",
+          "span": [
+            0,
+            284,
+            288
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v06-boolean.bnt",
+          "relations": []
+        }
+      ]
+    },
+    {
+      "key": "v07-shadow",
+      "sha256": "c801e2e986de9d94ef84f641de3f03beca5440ad5bfe994ee3d1ee241c401fc6",
+      "exchangeSha256": [
+        "0a08e2e0821ec8af7d3f892c39e6135bf5ddf8f7e641c7f9d2d09db2daa25a3a",
+        "dae649f5f5fdad2db4f7f3f0c35e1d1ea494138f399e02269a608265a32d192a",
+        "fb6f11b0bff32030f29d5e7a59d46e9de774770718bd530a521cdc15692c7e01"
+      ],
+      "bodies": [
+        {
+          "name": "need",
+          "span": [
+            0,
+            9,
+            13
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v07-shadow.bnt",
+          "relations": []
+        },
+        {
+          "name": "needNeg",
+          "span": [
+            0,
+            73,
+            80
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v07-shadow.bnt",
+          "relations": []
+        },
+        {
+          "name": "needTrue",
+          "span": [
+            0,
+            140,
+            148
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v07-shadow.bnt",
+          "relations": []
+        },
+        {
+          "name": "probe",
+          "span": [
+            0,
+            211,
+            216
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v07-shadow.bnt",
+          "relations": [
+            {
+              "inputSha256": "c801e2e986de9d94ef84f641de3f03beca5440ad5bfe994ee3d1ee241c401fc6",
+              "uses": [
+                [
+                  0,
+                  "Binding"
+                ]
+              ],
+              "created": {
+                "base": "Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))",
+                "binding": 1475,
+                "event": "binding",
+                "predicate": "Eq(Var(Bound(0)), Integer(1))",
+                "span": [
+                  0,
+                  255,
+                  256
+                ],
+                "term": "Integer(1)",
+                "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(1)) })"
+              },
+              "binding": {
+                "annotated": false,
+                "binding": 1475,
+                "expected": {
+                  "refined": {
+                    "base": {
+                      "base": {
+                        "name": "Integer"
+                      }
+                    },
+                    "predicate": {
+                      "eq": {
+                        "left": {
+                          "var": {
+                            "index": 0
+                          }
+                        },
+                        "right": {
+                          "integer": {
+                            "value": 1
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "node": 36,
+                "normalizationError": null,
+                "ordinary": "Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))",
+                "path": [
+                  "bind",
+                  "rest",
+                  "bind"
+                ],
+                "rhs": [
+                  255,
+                  256
+                ],
+                "source": "v07-shadow.bnt",
+                "span": [
+                  0,
+                  243,
+                  256
+                ],
+                "written": {
+                  "refined": {
+                    "base": {
+                      "base": {
+                        "name": "Integer"
+                      }
+                    },
+                    "predicate": {
+                      "eq": {
+                        "left": {
+                          "var": {
+                            "index": 0
+                          }
+                        },
+                        "right": {
+                          "integer": {
+                            "value": 1
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "status": "present"
+            }
+          ]
+        },
+        {
+          "name": "main",
+          "span": [
+            0,
+            293,
+            297
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v07-shadow.bnt",
+          "relations": []
+        }
+      ]
+    },
+    {
+      "key": "v08-direct",
+      "sha256": "ce0e1f8ebb3c36af9b793806d262d1a282ec375eed12741dbc39db30e96e281a",
+      "exchangeSha256": [
+        "c4d9982d8dd49287774132a5a2d1848d7a524f74b7d90e6b6e4f8e14def733c1",
+        "2b027de0e4b2582886ea7194492b2ac86b313fb7f4fd69eca39f746d073c8eca",
+        "993a80518e94a80ab26716cfc14abc689ba47737b6dfc976f5e41c5e83663631"
+      ],
+      "bodies": [
+        {
+          "name": "need",
+          "span": [
+            0,
+            9,
+            13
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v08-direct.bnt",
+          "relations": []
+        },
+        {
+          "name": "needNeg",
+          "span": [
+            0,
+            73,
+            80
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v08-direct.bnt",
+          "relations": []
+        },
+        {
+          "name": "needTrue",
+          "span": [
+            0,
+            140,
+            148
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v08-direct.bnt",
+          "relations": []
+        },
+        {
+          "name": "probe",
+          "span": [
+            0,
+            211,
+            216
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v08-direct.bnt",
+          "relations": []
+        },
+        {
+          "name": "main",
+          "span": [
+            0,
+            263,
+            267
+          ],
+          "module": [],
+          "moduleKind": "Entry",
+          "proofLimit": "StepLimit { value: 100000, source: Default }",
+          "implementation": null,
+          "source": "v08-direct.bnt",
+          "relations": []
+        }
+      ]
+    }
+  ]
+}

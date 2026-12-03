@@ -1,0 +1,2598 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "tree": "498a7086df56c14e50801f92925781d4a398b79f",
+  "merge_results_sha256": "5e0fd6cbac983e270d10eeb50fda21c79332dd521f36e6cb56dc6d918a7e7099",
+  "request_sha256": "295a59c804341cc31c925fa9ad5456b36a830445e9ad443430cb49d4e464d589",
+  "received_5_files_rehashed": true,
+  "old_6_files_rehashed": true,
+  "pilot_batch_rehashed": true,
+  "cases": [
+    {
+      "input": "testdata/eval/k1-opaque",
+      "old_implementation": {
+        "cls": "class:550",
+        "dictParams": [],
+        "name": "impl:8091",
+        "target": {
+          "data": {
+            "args": [],
+            "name": "data:674"
+          }
+        },
+        "tparams": []
+      },
+      "c3_implementation": {
+        "cls": "class:550",
+        "dictParams": [],
+        "name": "impl:8094",
+        "target": {
+          "data": {
+            "args": [],
+            "name": "data:674"
+          }
+        },
+        "tparams": []
+      },
+      "source_refs": {
+        "old": [
+          {
+            "side": "old",
+            "machine": "m1macmini",
+            "part": "surface-all-0005",
+            "path": "input-0004/batch/report-0.json",
+            "bytes": 44011,
+            "sha256": "5caa8399f8d5ff66d125e1ded29854d60e65b745c1a5e81d48198a57315f8228",
+            "reason": "旧だけのimplementation行とNodeId対応候補の宣言・分類・元報告を読む",
+            "left_row_key": {
+              "group": "golden",
+              "input": "testdata/eval/k1-opaque",
+              "kind": "implementation",
+              "name": "impl:8091"
+            }
+          },
+          {
+            "side": "old",
+            "machine": "m1macmini",
+            "part": "surface-all-0005",
+            "path": "input-0004/exchange/corpus.json",
+            "bytes": 26067,
+            "sha256": "e963dccc46f672218b511bc2b45b84df8cf84fc80edfa4a9110775285853086a",
+            "reason": "旧だけのimplementation行とNodeId対応候補の宣言・分類・元報告を読む",
+            "left_row_key": {
+              "group": "golden",
+              "input": "testdata/eval/k1-opaque",
+              "kind": "implementation",
+              "name": "impl:8091"
+            }
+          },
+          {
+            "side": "old",
+            "machine": "m1macmini",
+            "part": "surface-all-0005",
+            "path": "input-0004/scope.json",
+            "bytes": 485,
+            "sha256": "a7c7a501e9999346f8e7d9749eb4a35cf2afa1bc9af01e1b6bb94ab5bf3d1268",
+            "reason": "旧だけのimplementation行とNodeId対応候補の宣言・分類・元報告を読む",
+            "left_row_key": {
+              "group": "golden",
+              "input": "testdata/eval/k1-opaque",
+              "kind": "implementation",
+              "name": "impl:8091"
+            }
+          }
+        ],
+        "c3": [
+          {
+            "side": "c3",
+            "machine": "mpgz690edgew",
+            "part": "surface-all-0002",
+            "path": "input-0026/exchange/corpus.json",
+            "bytes": 26326,
+            "sha256": "99c7e051dcb04ede575fb43fc82779292e54267d5b1cd026781d3281a8cf5f4b",
+            "reason": "旧の実装行からNodeId候補への帰属を、実corpusのクラス/対象/方法/空supers・実scope・batchで読む。",
+            "row_key": {
+              "group": "golden",
+              "input": "testdata/eval/k1-opaque",
+              "kind": "implementation",
+              "name": "impl:8094"
+            },
+            "part_sha256": "42db0d6106c023b2332f32137a92aaa8bfdf6d8d5090df9cc765418ee61a9e16"
+          },
+          {
+            "side": "c3",
+            "machine": "mpgz690edgew",
+            "part": "surface-all-0002",
+            "path": "input-0026/scope.json",
+            "bytes": 485,
+            "sha256": "cb07a769c5073f73df540e37235df18513a281573e3b994f62f08b1ed9f15b3a",
+            "reason": "旧の実装行からNodeId候補への帰属を、実corpusのクラス/対象/方法/空supers・実scope・batchで読む。",
+            "row_key": {
+              "group": "golden",
+              "input": "testdata/eval/k1-opaque",
+              "kind": "implementation",
+              "name": "impl:8094"
+            },
+            "part_sha256": "42db0d6106c023b2332f32137a92aaa8bfdf6d8d5090df9cc765418ee61a9e16"
+          }
+        ],
+        "c3_batch": {
+          "machine": "mpgz690edgew",
+          "part": "surface-all-0002",
+          "path": "input-0026/batch/report-0.json",
+          "bytes": 44011,
+          "sha256": "8ddb944d552e0df216b1117418a4794dffc1973cb09e62d1b7e482e0307815ae"
+        }
+      },
+      "method": {
+        "old_pointer": "/inputs/0/definitions/9",
+        "c3_pointer": "/inputs/0/definitions/9",
+        "old": {
+          "annotations": {},
+          "name": "Show[Positive].show (fn:686)",
+          "scope": {
+            "inScope": {
+              "core": {
+                "body": {
+                  "letIn": {
+                    "body": {
+                      "letIn": {
+                        "body": {
+                          "app": {
+                            "args": [
+                              {
+                                "const": {
+                                  "value": {
+                                    "string": {
+                                      "value": "positive:"
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "var": {
+                                  "index": 0
+                                }
+                              }
+                            ],
+                            "callee": {
+                              "prim": {
+                                "effs": [],
+                                "name": "%String.add",
+                                "ranges": [],
+                                "tys": []
+                              }
+                            }
+                          }
+                        },
+                        "bound": {
+                          "app": {
+                            "args": [
+                              {
+                                "var": {
+                                  "index": 0
+                                }
+                              }
+                            ],
+                            "callee": {
+                              "prim": {
+                                "effs": [],
+                                "name": "Integer.toString",
+                                "ranges": [],
+                                "tys": []
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "bound": {
+                      "letIn": {
+                        "body": {
+                          "app": {
+                            "args": [
+                              {
+                                "var": {
+                                  "index": 0
+                                }
+                              }
+                            ],
+                            "callee": {
+                              "fnRef": {
+                                "effs": [],
+                                "name": "fn:673",
+                                "ranges": [],
+                                "tys": []
+                              }
+                            }
+                          }
+                        },
+                        "bound": {
+                          "app": {
+                            "args": [
+                              {
+                                "var": {
+                                  "index": 0
+                                }
+                              }
+                            ],
+                            "callee": {
+                              "fnRef": {
+                                "effs": [],
+                                "name": "fn:675",
+                                "ranges": [],
+                                "tys": []
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "header": {
+                  "eff": [],
+                  "effParams": [],
+                  "names": [
+                    "x"
+                  ],
+                  "neffs": 0,
+                  "params": [
+                    {
+                      "data": {
+                        "args": [],
+                        "name": "data:674"
+                      }
+                    }
+                  ],
+                  "proofSteps": null,
+                  "rangeParams": [],
+                  "ret": {
+                    "base": {
+                      "name": "String"
+                    }
+                  },
+                  "tparamKinds": [],
+                  "tparams": []
+                },
+                "lambdaEffects": [],
+                "supers": []
+              },
+              "surface": {
+                "body": {
+                  "last": {
+                    "expr": {
+                      "returnE": {
+                        "inner": {
+                          "interpolation": {
+                            "converters": [
+                              {
+                                "primName": {
+                                  "effs": [],
+                                  "name": "Integer.toString",
+                                  "ranges": [],
+                                  "tys": []
+                                }
+                              }
+                            ],
+                            "es": [
+                              {
+                                "call": {
+                                  "args": [
+                                    {
+                                      "call": {
+                                        "args": [
+                                          {
+                                            "local": {
+                                              "index": 0
+                                            }
+                                          }
+                                        ],
+                                        "callee": {
+                                          "funName": {
+                                            "effs": [],
+                                            "name": "fn:675",
+                                            "ranges": [],
+                                            "tys": []
+                                          }
+                                        },
+                                        "labels": [
+                                          null
+                                        ],
+                                        "positions": [
+                                          0
+                                        ]
+                                      }
+                                    }
+                                  ],
+                                  "callee": {
+                                    "funName": {
+                                      "effs": [],
+                                      "name": "fn:673",
+                                      "ranges": [],
+                                      "tys": []
+                                    }
+                                  },
+                                  "labels": [
+                                    null
+                                  ],
+                                  "positions": [
+                                    0
+                                  ]
+                                }
+                              }
+                            ],
+                            "parts": [
+                              {
+                                "text": {
+                                  "value": "positive:"
+                                }
+                              },
+                              {
+                                "converted": {
+                                  "ty": {
+                                    "base": {
+                                      "name": "Integer"
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "text": {
+                                  "value": ""
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "ret": {
+                          "base": {
+                            "name": "Unit"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "coverageView": [
+                  "data:240",
+                  "data:295",
+                  "data:2309",
+                  "data:2310",
+                  "data:2316"
+                ],
+                "dictParams": [],
+                "header": {
+                  "eff": [],
+                  "effParams": [],
+                  "names": [
+                    "x"
+                  ],
+                  "neffs": 0,
+                  "params": [
+                    {
+                      "data": {
+                        "args": [],
+                        "name": "data:674"
+                      }
+                    }
+                  ],
+                  "proofSteps": null,
+                  "rangeParams": [],
+                  "ret": {
+                    "base": {
+                      "name": "String"
+                    }
+                  },
+                  "tparamKinds": [],
+                  "tparams": []
+                },
+                "implementation": "impl:8091",
+                "method": "meth:551",
+                "package": "root",
+                "supers": []
+              }
+            }
+          }
+        },
+        "c3": {
+          "annotations": {},
+          "name": "Show[Positive].show (fn:686)",
+          "scope": {
+            "inScope": {
+              "core": {
+                "body": {
+                  "letIn": {
+                    "body": {
+                      "letIn": {
+                        "body": {
+                          "app": {
+                            "args": [
+                              {
+                                "const": {
+                                  "value": {
+                                    "string": {
+                                      "value": "positive:"
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "var": {
+                                  "index": 0
+                                }
+                              }
+                            ],
+                            "callee": {
+                              "prim": {
+                                "effs": [],
+                                "name": "%String.add",
+                                "ranges": [],
+                                "tys": []
+                              }
+                            }
+                          }
+                        },
+                        "bound": {
+                          "app": {
+                            "args": [
+                              {
+                                "var": {
+                                  "index": 0
+                                }
+                              }
+                            ],
+                            "callee": {
+                              "prim": {
+                                "effs": [],
+                                "name": "Integer.toString",
+                                "ranges": [],
+                                "tys": []
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "bound": {
+                      "letIn": {
+                        "body": {
+                          "app": {
+                            "args": [
+                              {
+                                "var": {
+                                  "index": 0
+                                }
+                              }
+                            ],
+                            "callee": {
+                              "fnRef": {
+                                "effs": [],
+                                "name": "fn:673",
+                                "ranges": [],
+                                "tys": []
+                              }
+                            }
+                          }
+                        },
+                        "bound": {
+                          "app": {
+                            "args": [
+                              {
+                                "var": {
+                                  "index": 0
+                                }
+                              }
+                            ],
+                            "callee": {
+                              "fnRef": {
+                                "effs": [],
+                                "name": "fn:675",
+                                "ranges": [],
+                                "tys": []
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "header": {
+                  "eff": [],
+                  "effParams": [],
+                  "names": [
+                    "x"
+                  ],
+                  "neffs": 0,
+                  "params": [
+                    {
+                      "data": {
+                        "args": [],
+                        "name": "data:674"
+                      }
+                    }
+                  ],
+                  "proofSteps": null,
+                  "rangeParams": [],
+                  "ret": {
+                    "base": {
+                      "name": "String"
+                    }
+                  },
+                  "tparamKinds": [],
+                  "tparams": []
+                },
+                "lambdaEffects": [],
+                "supers": []
+              },
+              "surface": {
+                "body": {
+                  "last": {
+                    "expr": {
+                      "returnE": {
+                        "inner": {
+                          "interpolation": {
+                            "converters": [
+                              {
+                                "primName": {
+                                  "effs": [],
+                                  "name": "Integer.toString",
+                                  "ranges": [],
+                                  "tys": []
+                                }
+                              }
+                            ],
+                            "es": [
+                              {
+                                "call": {
+                                  "args": [
+                                    {
+                                      "call": {
+                                        "args": [
+                                          {
+                                            "local": {
+                                              "index": 0
+                                            }
+                                          }
+                                        ],
+                                        "callee": {
+                                          "funName": {
+                                            "effs": [],
+                                            "name": "fn:675",
+                                            "ranges": [],
+                                            "tys": []
+                                          }
+                                        },
+                                        "labels": [
+                                          null
+                                        ],
+                                        "positions": [
+                                          0
+                                        ]
+                                      }
+                                    }
+                                  ],
+                                  "callee": {
+                                    "funName": {
+                                      "effs": [],
+                                      "name": "fn:673",
+                                      "ranges": [],
+                                      "tys": []
+                                    }
+                                  },
+                                  "labels": [
+                                    null
+                                  ],
+                                  "positions": [
+                                    0
+                                  ]
+                                }
+                              }
+                            ],
+                            "parts": [
+                              {
+                                "text": {
+                                  "value": "positive:"
+                                }
+                              },
+                              {
+                                "converted": {
+                                  "ty": {
+                                    "base": {
+                                      "name": "Integer"
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "text": {
+                                  "value": ""
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "ret": {
+                          "base": {
+                            "name": "Unit"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "coverageView": [
+                  "data:240",
+                  "data:295",
+                  "data:2313",
+                  "data:2314",
+                  "data:2320"
+                ],
+                "dictParams": [],
+                "effectiveProofSteps": 100000,
+                "header": {
+                  "eff": [],
+                  "effParams": [],
+                  "names": [
+                    "x"
+                  ],
+                  "neffs": 0,
+                  "params": [
+                    {
+                      "data": {
+                        "args": [],
+                        "name": "data:674"
+                      }
+                    }
+                  ],
+                  "proofSteps": null,
+                  "rangeParams": [],
+                  "ret": {
+                    "base": {
+                      "name": "String"
+                    }
+                  },
+                  "tparamKinds": [],
+                  "tparams": []
+                },
+                "implementation": "impl:8094",
+                "method": "meth:551",
+                "package": "root",
+                "supers": []
+              }
+            }
+          }
+        },
+        "core_exactly_equal": true,
+        "surface_body_header_dictParams_supers_package_method_equal": true
+      },
+      "supers": {
+        "old_pointer": "/inputs/0/definitions/10",
+        "c3_pointer": "/inputs/0/definitions/10",
+        "old": {
+          "annotations": {},
+          "name": "Show[Positive] supers (impl:8091)",
+          "scope": {
+            "inScope": {
+              "core": {
+                "body": {
+                  "ret": {
+                    "value": {
+                      "const": {
+                        "value": "unit"
+                      }
+                    }
+                  }
+                },
+                "header": {
+                  "eff": [],
+                  "effParams": [],
+                  "names": [],
+                  "neffs": 0,
+                  "params": [],
+                  "proofSteps": null,
+                  "rangeParams": [],
+                  "ret": {
+                    "base": {
+                      "name": "Unit"
+                    }
+                  },
+                  "tparamKinds": [],
+                  "tparams": []
+                },
+                "lambdaEffects": [],
+                "supers": []
+              },
+              "surface": {
+                "body": "empty",
+                "coverageView": [
+                  "data:240",
+                  "data:295",
+                  "data:2309",
+                  "data:2310",
+                  "data:2316"
+                ],
+                "dictParams": [],
+                "header": {
+                  "eff": [],
+                  "effParams": [],
+                  "names": [],
+                  "neffs": 0,
+                  "params": [],
+                  "proofSteps": null,
+                  "rangeParams": [],
+                  "ret": {
+                    "base": {
+                      "name": "Unit"
+                    }
+                  },
+                  "tparamKinds": [],
+                  "tparams": []
+                },
+                "implementation": "impl:8091",
+                "method": null,
+                "package": "root",
+                "supers": []
+              }
+            }
+          }
+        },
+        "c3": {
+          "annotations": {},
+          "name": "Show[Positive] supers (impl:8094)",
+          "scope": {
+            "inScope": {
+              "core": {
+                "body": {
+                  "ret": {
+                    "value": {
+                      "const": {
+                        "value": "unit"
+                      }
+                    }
+                  }
+                },
+                "header": {
+                  "eff": [],
+                  "effParams": [],
+                  "names": [],
+                  "neffs": 0,
+                  "params": [],
+                  "proofSteps": null,
+                  "rangeParams": [],
+                  "ret": {
+                    "base": {
+                      "name": "Unit"
+                    }
+                  },
+                  "tparamKinds": [],
+                  "tparams": []
+                },
+                "lambdaEffects": [],
+                "supers": []
+              },
+              "surface": {
+                "body": "empty",
+                "coverageView": [
+                  "data:240",
+                  "data:295",
+                  "data:2313",
+                  "data:2314",
+                  "data:2320"
+                ],
+                "dictParams": [],
+                "effectiveProofSteps": null,
+                "header": {
+                  "eff": [],
+                  "effParams": [],
+                  "names": [],
+                  "neffs": 0,
+                  "params": [],
+                  "proofSteps": null,
+                  "rangeParams": [],
+                  "ret": {
+                    "base": {
+                      "name": "Unit"
+                    }
+                  },
+                  "tparamKinds": [],
+                  "tparams": []
+                },
+                "implementation": "impl:8094",
+                "method": null,
+                "package": "root",
+                "supers": []
+              }
+            }
+          }
+        },
+        "core_exactly_equal": true,
+        "empty_body_and_supers_confirmed": true
+      },
+      "same_context_fields": {
+        "classes": [],
+        "records": [
+          {
+            "constructor": "con:672:0",
+            "data": "data:672",
+            "fields": [
+              [
+                "raw",
+                {
+                  "base": {
+                    "name": "Integer"
+                  }
+                }
+              ]
+            ],
+            "ntys": 0
+          },
+          {
+            "constructor": "con:674:0",
+            "data": "data:674",
+            "fields": [
+              [
+                "hidden",
+                {
+                  "data": {
+                    "args": [],
+                    "name": "data:672"
+                  }
+                }
+              ]
+            ],
+            "ntys": 0
+          }
+        ],
+        "dataTypes": [
+          {
+            "builtin": "ordinary",
+            "constructors": [
+              [
+                "con:672:0",
+                "Hidden"
+              ]
+            ],
+            "extensible": false,
+            "isRecord": true,
+            "name": "data:672",
+            "package": "root",
+            "typeName": "Hidden"
+          },
+          {
+            "builtin": "ordinary",
+            "constructors": [
+              [
+                "con:674:0",
+                "Positive"
+              ]
+            ],
+            "extensible": false,
+            "isRecord": true,
+            "name": "data:674",
+            "package": "root",
+            "typeName": "Positive"
+          },
+          {
+            "builtin": "ordinary",
+            "constructors": [
+              [
+                "con:676:0",
+                "Item"
+              ],
+              [
+                "con:676:1",
+                "Empty"
+              ]
+            ],
+            "extensible": false,
+            "isRecord": false,
+            "name": "data:676",
+            "package": "root",
+            "typeName": "Secret"
+          }
+        ],
+        "scopeAcceptance": {
+          "hosts": [],
+          "limits": {
+            "body": {
+              "items": 512,
+              "operations": 16384
+            },
+            "whole": {
+              "items": 2048,
+              "operations": 65536
+            }
+          },
+          "patterns": []
+        }
+      },
+      "scope": {
+        "old": {
+          "key": {
+            "group": "golden",
+            "input": "testdata/eval/k1-opaque"
+          },
+          "outsideNames": [],
+          "rustExcluded": [],
+          "rustDiagnostic": null,
+          "original": {
+            "result": {
+              "ok": true
+            },
+            "reason": null
+          },
+          "batch": {
+            "reason": null,
+            "counts": {
+              "tailMatchNormalized": 0,
+              "preparationFailure": 0,
+              "outOfScope": 0,
+              "mismatched": 0,
+              "matched": 8,
+              "lazyRestriction": 0
+            },
+            "reused": 0,
+            "additionalQueries": 0,
+            "report": {
+              "path": "input-0004/batch/report-0.json",
+              "bytes": 44011,
+              "sha256": "5caa8399f8d5ff66d125e1ded29854d60e65b745c1a5e81d48198a57315f8228"
+            }
+          }
+        },
+        "c3": {
+          "key": {
+            "group": "golden",
+            "input": "testdata/eval/k1-opaque"
+          },
+          "outsideNames": [],
+          "rustExcluded": [],
+          "rustDiagnostic": null,
+          "original": {
+            "result": {
+              "ok": true
+            },
+            "reason": null
+          },
+          "batch": {
+            "reason": null,
+            "counts": {
+              "tailMatchNormalized": 0,
+              "preparationFailure": 0,
+              "outOfScope": 0,
+              "mismatched": 0,
+              "matched": 8,
+              "lazyRestriction": 0
+            },
+            "reused": 0,
+            "additionalQueries": 0,
+            "report": {
+              "path": "input-0026/batch/report-0.json",
+              "bytes": 44011,
+              "sha256": "8ddb944d552e0df216b1117418a4794dffc1973cb09e62d1b7e482e0307815ae"
+            }
+          }
+        },
+        "difference_only_batch_report_reference": true
+      },
+      "batch": {
+        "old_pointer": "/outcomes/7",
+        "c3_pointer": "/outcomes/7",
+        "old": {
+          "unconvertiblePrims": [],
+          "tailMatchPaths": [],
+          "proofExchange": {
+            "tableTrials": [
+              {
+                "tried": true,
+                "certificates": 0,
+                "candidate": {
+                  "operatorRelations": true,
+                  "closeValues": true,
+                  "bindingMode": "related"
+                },
+                "accepted": true
+              },
+              {
+                "tried": false,
+                "certificates": 0,
+                "candidate": {
+                  "operatorRelations": true,
+                  "closeValues": false,
+                  "bindingMode": "related"
+                },
+                "accepted": null
+              },
+              {
+                "tried": false,
+                "certificates": 0,
+                "candidate": {
+                  "operatorRelations": true,
+                  "closeValues": true,
+                  "bindingMode": "ordinary"
+                },
+                "accepted": null
+              },
+              {
+                "tried": false,
+                "certificates": 0,
+                "candidate": {
+                  "operatorRelations": false,
+                  "closeValues": true,
+                  "bindingMode": "related"
+                },
+                "accepted": null
+              },
+              {
+                "tried": false,
+                "certificates": 0,
+                "candidate": {
+                  "operatorRelations": false,
+                  "closeValues": false,
+                  "bindingMode": "related"
+                },
+                "accepted": null
+              },
+              {
+                "tried": false,
+                "certificates": 0,
+                "candidate": {
+                  "operatorRelations": false,
+                  "closeValues": true,
+                  "bindingMode": "ordinary"
+                },
+                "accepted": null
+              }
+            ],
+            "stage": "collected",
+            "selectedBodies": [
+              {
+                "priority": 0,
+                "path": [
+                  1,
+                  0,
+                  1,
+                  1
+                ],
+                "candidate": {
+                  "operatorRelations": true,
+                  "closeValues": true,
+                  "bindingMode": "related"
+                }
+              }
+            ],
+            "round": 0,
+            "responses": [],
+            "rejectedCertificates": [],
+            "reason": null,
+            "observations": [],
+            "nextRound": null,
+            "comparisonLimitExceeded": [],
+            "changes": [],
+            "basis": {
+              "stdlibSha256": "753ff7b25f1a9fe9cc1f51d5c57e2a6e699266b9a77a4899c3676b194a25a968",
+              "proofSteps": {
+                "value": 100000,
+                "source": "--proof-steps"
+              },
+              "proofMultiplier": 10,
+              "key": {
+                "name": null,
+                "kind": "program",
+                "input": "testdata/eval/k1-opaque",
+                "group": "golden"
+              },
+              "entry": {
+                "variant": "normalized",
+                "target": "impl:8091",
+                "mode": "implementation"
+              },
+              "corpusSha256": "e963dccc46f672218b511bc2b45b84df8cf84fc80edfa4a9110775285853086a",
+              "builtinsSha256": "3589a7e91bde51fd66e2af844ef49ed2cd52c67f3444495a6dd4c2d00de94012"
+            },
+            "aboveProductionLimit": []
+          },
+          "nonUnitReplacements": 0,
+          "kind": "implementation",
+          "input": "testdata/eval/k1-opaque",
+          "group": "golden",
+          "error": null,
+          "diagnosis": "classified",
+          "definition": "impl:8091",
+          "check": {
+            "status": "accepted",
+            "reason": null,
+            "phase": "requiredCheck",
+            "location": null,
+            "code": null
+          },
+          "category": "matched"
+        },
+        "c3": {
+          "unconvertiblePrims": [],
+          "tailMatchPaths": [],
+          "proofExchange": {
+            "tableTrials": [
+              {
+                "tried": true,
+                "certificates": 0,
+                "candidate": {
+                  "operatorRelations": true,
+                  "closeValues": true,
+                  "bindingMode": "related"
+                },
+                "accepted": true
+              },
+              {
+                "tried": false,
+                "certificates": 0,
+                "candidate": {
+                  "operatorRelations": true,
+                  "closeValues": false,
+                  "bindingMode": "related"
+                },
+                "accepted": null
+              },
+              {
+                "tried": false,
+                "certificates": 0,
+                "candidate": {
+                  "operatorRelations": true,
+                  "closeValues": true,
+                  "bindingMode": "ordinary"
+                },
+                "accepted": null
+              },
+              {
+                "tried": false,
+                "certificates": 0,
+                "candidate": {
+                  "operatorRelations": false,
+                  "closeValues": true,
+                  "bindingMode": "related"
+                },
+                "accepted": null
+              },
+              {
+                "tried": false,
+                "certificates": 0,
+                "candidate": {
+                  "operatorRelations": false,
+                  "closeValues": false,
+                  "bindingMode": "related"
+                },
+                "accepted": null
+              },
+              {
+                "tried": false,
+                "certificates": 0,
+                "candidate": {
+                  "operatorRelations": false,
+                  "closeValues": true,
+                  "bindingMode": "ordinary"
+                },
+                "accepted": null
+              }
+            ],
+            "stage": "collected",
+            "selectedBodies": [
+              {
+                "priority": 0,
+                "path": [
+                  1,
+                  0,
+                  1,
+                  1
+                ],
+                "candidate": {
+                  "operatorRelations": true,
+                  "closeValues": true,
+                  "bindingMode": "related"
+                }
+              }
+            ],
+            "round": 0,
+            "responses": [],
+            "rejectedCertificates": [],
+            "reason": null,
+            "observations": [],
+            "nextRound": null,
+            "comparisonLimitExceeded": [],
+            "changes": [],
+            "basis": {
+              "stdlibSha256": "b8afcf63948d9975184f7b9fd6c3928b8b63f8e55f6060da8e7c3f0eb07fe827",
+              "proofSteps": {
+                "value": 100000,
+                "source": "--proof-steps"
+              },
+              "proofMultiplier": 10,
+              "key": {
+                "name": null,
+                "kind": "program",
+                "input": "testdata/eval/k1-opaque",
+                "group": "golden"
+              },
+              "entry": {
+                "variant": "normalized",
+                "target": "impl:8094",
+                "mode": "implementation"
+              },
+              "corpusSha256": "99c7e051dcb04ede575fb43fc82779292e54267d5b1cd026781d3281a8cf5f4b",
+              "builtinsSha256": "a016f98336e0653bde5a25a8a77c3bbd5a99a74f5ddc20a1ce0de887cc112ab5"
+            },
+            "aboveProductionLimit": []
+          },
+          "nonUnitReplacements": 0,
+          "kind": "implementation",
+          "input": "testdata/eval/k1-opaque",
+          "group": "golden",
+          "error": null,
+          "diagnosis": "classified",
+          "definition": "impl:8094",
+          "check": {
+            "status": "accepted",
+            "reason": null,
+            "phase": "requiredCheck",
+            "location": null,
+            "code": null
+          },
+          "category": "matched"
+        },
+        "all_differences": [
+          {
+            "pointer": "/definition",
+            "old": "impl:8091",
+            "c3": "impl:8094"
+          },
+          {
+            "pointer": "/proofExchange/basis/builtinsSha256",
+            "old": "3589a7e91bde51fd66e2af844ef49ed2cd52c67f3444495a6dd4c2d00de94012",
+            "c3": "a016f98336e0653bde5a25a8a77c3bbd5a99a74f5ddc20a1ce0de887cc112ab5"
+          },
+          {
+            "pointer": "/proofExchange/basis/corpusSha256",
+            "old": "e963dccc46f672218b511bc2b45b84df8cf84fc80edfa4a9110775285853086a",
+            "c3": "99c7e051dcb04ede575fb43fc82779292e54267d5b1cd026781d3281a8cf5f4b"
+          },
+          {
+            "pointer": "/proofExchange/basis/entry/target",
+            "old": "impl:8091",
+            "c3": "impl:8094"
+          },
+          {
+            "pointer": "/proofExchange/basis/stdlibSha256",
+            "old": "753ff7b25f1a9fe9cc1f51d5c57e2a6e699266b9a77a4899c3676b194a25a968",
+            "c3": "b8afcf63948d9975184f7b9fd6c3928b8b63f8e55f6060da8e7c3f0eb07fe827"
+          }
+        ],
+        "non_identity_and_origin_fields_exactly_equal": true
+      },
+      "whole_corpus_differences": [
+        {
+          "pointer": "/inputs/0/definitions/0/scope/inScope/surface/coverageView/2",
+          "old": "data:2309",
+          "c3": "data:2313"
+        },
+        {
+          "pointer": "/inputs/0/definitions/0/scope/inScope/surface/coverageView/3",
+          "old": "data:2310",
+          "c3": "data:2314"
+        },
+        {
+          "pointer": "/inputs/0/definitions/0/scope/inScope/surface/coverageView/4",
+          "old": "data:2316",
+          "c3": "data:2320"
+        },
+        {
+          "pointer": "/inputs/0/definitions/0/scope/inScope/surface/effectiveProofSteps",
+          "old_present": false,
+          "c3_present": true,
+          "old": null,
+          "c3": 100000
+        },
+        {
+          "pointer": "/inputs/0/definitions/1/scope/inScope/core/body/letIn/body/letIn/body/letIn/body/letIn/body/letIn/body/letIn/bound/letIn/body/letIn/body/letIn/body/letIn/body/letIn/bound/meth/dict/dict/name",
+          "old": "impl:8091",
+          "c3": "impl:8094"
+        },
+        {
+          "pointer": "/inputs/0/definitions/1/scope/inScope/surface/body/bind/rest/bind/rest/bind/rest/bind/rest/discard/rest/last/expr/call/args/0/interpolation/es/4/call/callee/methName/dict/impl/name",
+          "old": "impl:8091",
+          "c3": "impl:8094"
+        },
+        {
+          "pointer": "/inputs/0/definitions/1/scope/inScope/surface/coverageView/2",
+          "old": "data:2309",
+          "c3": "data:2313"
+        },
+        {
+          "pointer": "/inputs/0/definitions/1/scope/inScope/surface/coverageView/3",
+          "old": "data:2310",
+          "c3": "data:2314"
+        },
+        {
+          "pointer": "/inputs/0/definitions/1/scope/inScope/surface/coverageView/4",
+          "old": "data:2316",
+          "c3": "data:2320"
+        },
+        {
+          "pointer": "/inputs/0/definitions/1/scope/inScope/surface/effectiveProofSteps",
+          "old_present": false,
+          "c3_present": true,
+          "old": null,
+          "c3": 100000
+        },
+        {
+          "pointer": "/inputs/0/definitions/4/scope/inScope/surface/coverageView/2",
+          "old": "data:2309",
+          "c3": "data:2313"
+        },
+        {
+          "pointer": "/inputs/0/definitions/4/scope/inScope/surface/coverageView/3",
+          "old": "data:2310",
+          "c3": "data:2314"
+        },
+        {
+          "pointer": "/inputs/0/definitions/4/scope/inScope/surface/coverageView/4",
+          "old": "data:2316",
+          "c3": "data:2320"
+        },
+        {
+          "pointer": "/inputs/0/definitions/4/scope/inScope/surface/effectiveProofSteps",
+          "old_present": false,
+          "c3_present": true,
+          "old": null,
+          "c3": 100000
+        },
+        {
+          "pointer": "/inputs/0/definitions/5/scope/inScope/surface/coverageView/2",
+          "old": "data:2309",
+          "c3": "data:2313"
+        },
+        {
+          "pointer": "/inputs/0/definitions/5/scope/inScope/surface/coverageView/3",
+          "old": "data:2310",
+          "c3": "data:2314"
+        },
+        {
+          "pointer": "/inputs/0/definitions/5/scope/inScope/surface/coverageView/4",
+          "old": "data:2316",
+          "c3": "data:2320"
+        },
+        {
+          "pointer": "/inputs/0/definitions/5/scope/inScope/surface/effectiveProofSteps",
+          "old_present": false,
+          "c3_present": true,
+          "old": null,
+          "c3": 100000
+        },
+        {
+          "pointer": "/inputs/0/definitions/6/scope/inScope/surface/coverageView/2",
+          "old": "data:2309",
+          "c3": "data:2313"
+        },
+        {
+          "pointer": "/inputs/0/definitions/6/scope/inScope/surface/coverageView/3",
+          "old": "data:2310",
+          "c3": "data:2314"
+        },
+        {
+          "pointer": "/inputs/0/definitions/6/scope/inScope/surface/coverageView/4",
+          "old": "data:2316",
+          "c3": "data:2320"
+        },
+        {
+          "pointer": "/inputs/0/definitions/6/scope/inScope/surface/effectiveProofSteps",
+          "old_present": false,
+          "c3_present": true,
+          "old": null,
+          "c3": 100000
+        },
+        {
+          "pointer": "/inputs/0/definitions/7/scope/inScope/surface/coverageView/2",
+          "old": "data:2309",
+          "c3": "data:2313"
+        },
+        {
+          "pointer": "/inputs/0/definitions/7/scope/inScope/surface/coverageView/3",
+          "old": "data:2310",
+          "c3": "data:2314"
+        },
+        {
+          "pointer": "/inputs/0/definitions/7/scope/inScope/surface/coverageView/4",
+          "old": "data:2316",
+          "c3": "data:2320"
+        },
+        {
+          "pointer": "/inputs/0/definitions/7/scope/inScope/surface/effectiveProofSteps",
+          "old_present": false,
+          "c3_present": true,
+          "old": null,
+          "c3": 100000
+        },
+        {
+          "pointer": "/inputs/0/definitions/8/scope/inScope/surface/coverageView/2",
+          "old": "data:2309",
+          "c3": "data:2313"
+        },
+        {
+          "pointer": "/inputs/0/definitions/8/scope/inScope/surface/coverageView/3",
+          "old": "data:2310",
+          "c3": "data:2314"
+        },
+        {
+          "pointer": "/inputs/0/definitions/8/scope/inScope/surface/coverageView/4",
+          "old": "data:2316",
+          "c3": "data:2320"
+        },
+        {
+          "pointer": "/inputs/0/definitions/8/scope/inScope/surface/effectiveProofSteps",
+          "old_present": false,
+          "c3_present": true,
+          "old": null,
+          "c3": 100000
+        },
+        {
+          "pointer": "/inputs/0/definitions/9/scope/inScope/surface/coverageView/2",
+          "old": "data:2309",
+          "c3": "data:2313"
+        },
+        {
+          "pointer": "/inputs/0/definitions/9/scope/inScope/surface/coverageView/3",
+          "old": "data:2310",
+          "c3": "data:2314"
+        },
+        {
+          "pointer": "/inputs/0/definitions/9/scope/inScope/surface/coverageView/4",
+          "old": "data:2316",
+          "c3": "data:2320"
+        },
+        {
+          "pointer": "/inputs/0/definitions/9/scope/inScope/surface/effectiveProofSteps",
+          "old_present": false,
+          "c3_present": true,
+          "old": null,
+          "c3": 100000
+        },
+        {
+          "pointer": "/inputs/0/definitions/9/scope/inScope/surface/implementation",
+          "old": "impl:8091",
+          "c3": "impl:8094"
+        },
+        {
+          "pointer": "/inputs/0/definitions/10/name",
+          "old": "Show[Positive] supers (impl:8091)",
+          "c3": "Show[Positive] supers (impl:8094)"
+        },
+        {
+          "pointer": "/inputs/0/definitions/10/scope/inScope/surface/coverageView/2",
+          "old": "data:2309",
+          "c3": "data:2313"
+        },
+        {
+          "pointer": "/inputs/0/definitions/10/scope/inScope/surface/coverageView/3",
+          "old": "data:2310",
+          "c3": "data:2314"
+        },
+        {
+          "pointer": "/inputs/0/definitions/10/scope/inScope/surface/coverageView/4",
+          "old": "data:2316",
+          "c3": "data:2320"
+        },
+        {
+          "pointer": "/inputs/0/definitions/10/scope/inScope/surface/effectiveProofSteps",
+          "old_present": false,
+          "c3_present": true,
+          "old": null,
+          "c3": null
+        },
+        {
+          "pointer": "/inputs/0/definitions/10/scope/inScope/surface/implementation",
+          "old": "impl:8091",
+          "c3": "impl:8094"
+        },
+        {
+          "pointer": "/inputs/0/impls/0/name",
+          "old": "impl:8091",
+          "c3": "impl:8094"
+        },
+        {
+          "pointer": "/standardTable/digest",
+          "old": "00f1237e2f4927516f9051a7ef0fad2b6ab3349873d91133eed02a04440b051e",
+          "c3": "ae951e95ccc1918a55b98bd614b8dfcc2a217bf2799b8a2714794d9d3310bc2c"
+        },
+        {
+          "pointer": "/version",
+          "old": 19,
+          "c3": 21
+        }
+      ],
+      "whole_corpus_byte_identical": false,
+      "targeted_row_correspondence": "same class/target, exact same method core and empty supers core, same scope and judgment; explicit implementation ID renamed",
+      "whole_corpus_other_changes_accepted": false,
+      "close_result_binding_pending": true,
+      "formal_or_designer_acceptance": false
+    },
+    {
+      "input": "testdata/packages/package-visibility-root",
+      "old_implementation": {
+        "cls": "class:540",
+        "dictParams": [],
+        "name": "impl:4901",
+        "target": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "tparams": []
+      },
+      "c3_implementation": {
+        "cls": "class:540",
+        "dictParams": [],
+        "name": "impl:4904",
+        "target": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "tparams": []
+      },
+      "source_refs": {
+        "old": [
+          {
+            "side": "old",
+            "machine": "mpgz690edgew",
+            "part": "surface-all-0025",
+            "path": "input-0014/batch/report-0.json",
+            "bytes": 10792,
+            "sha256": "71a0533d804a632675552c128835717183eb520eef90223ec31636bdfcc1ea7f",
+            "reason": "旧だけのimplementation行とNodeId対応候補の宣言・分類・元報告を読む",
+            "left_row_key": {
+              "group": "golden",
+              "input": "testdata/packages/package-visibility-root",
+              "kind": "implementation",
+              "name": "impl:4901"
+            }
+          },
+          {
+            "side": "old",
+            "machine": "mpgz690edgew",
+            "part": "surface-all-0025",
+            "path": "input-0014/exchange/corpus.json",
+            "bytes": 11001,
+            "sha256": "6d0bcfa661525e98944dc1bfca1659d3c6b92cade7ba55927f19a9eae31ee9dc",
+            "reason": "旧だけのimplementation行とNodeId対応候補の宣言・分類・元報告を読む",
+            "left_row_key": {
+              "group": "golden",
+              "input": "testdata/packages/package-visibility-root",
+              "kind": "implementation",
+              "name": "impl:4901"
+            }
+          },
+          {
+            "side": "old",
+            "machine": "mpgz690edgew",
+            "part": "surface-all-0025",
+            "path": "input-0014/scope.json",
+            "bytes": 503,
+            "sha256": "c6ad3f4857a51d3b13729114900faa6218f8a1805c47d22152517b22f951fa99",
+            "reason": "旧だけのimplementation行とNodeId対応候補の宣言・分類・元報告を読む",
+            "left_row_key": {
+              "group": "golden",
+              "input": "testdata/packages/package-visibility-root",
+              "kind": "implementation",
+              "name": "impl:4901"
+            }
+          }
+        ],
+        "c3": [
+          {
+            "side": "c3",
+            "machine": "mpgz690edgew",
+            "part": "surface-all-0016",
+            "path": "input-0015/exchange/corpus.json",
+            "bytes": 11115,
+            "sha256": "ef38933c4aca503f33dc7b44402b66d5ce5b4b9ac7e6a9439999263c01cb6014",
+            "reason": "旧の実装行からNodeId候補への帰属を、実corpusのクラス/対象/方法/空supers・実scope・batchで読む。",
+            "row_key": {
+              "group": "golden",
+              "input": "testdata/packages/package-visibility-root",
+              "kind": "implementation",
+              "name": "impl:4904"
+            },
+            "part_sha256": "6587b061ae826366d4c302f6b646037d3d669880b60753c65efa79402a831503"
+          },
+          {
+            "side": "c3",
+            "machine": "mpgz690edgew",
+            "part": "surface-all-0016",
+            "path": "input-0015/scope.json",
+            "bytes": 503,
+            "sha256": "de5fa037e56424395e43d10fb76b7d6153b43608c926bcde5e1f3b3b815400e2",
+            "reason": "旧の実装行からNodeId候補への帰属を、実corpusのクラス/対象/方法/空supers・実scope・batchで読む。",
+            "row_key": {
+              "group": "golden",
+              "input": "testdata/packages/package-visibility-root",
+              "kind": "implementation",
+              "name": "impl:4904"
+            },
+            "part_sha256": "6587b061ae826366d4c302f6b646037d3d669880b60753c65efa79402a831503"
+          },
+          {
+            "side": "c3",
+            "machine": "mpgz690edgew",
+            "part": "surface-all-0016",
+            "path": "input-0015/batch/report-0.json",
+            "bytes": 10792,
+            "sha256": "f660dada0b669a2a22f37140f6f784e1cf4f40d421caadc8482ef91e53724eb0",
+            "reason": "旧の実装行からNodeId候補への帰属を、実corpusのクラス/対象/方法/空supers・実scope・batchで読む。",
+            "row_key": {
+              "group": "golden",
+              "input": "testdata/packages/package-visibility-root",
+              "kind": "implementation",
+              "name": "impl:4904"
+            },
+            "part_sha256": "6587b061ae826366d4c302f6b646037d3d669880b60753c65efa79402a831503"
+          }
+        ],
+        "c3_batch": {
+          "side": "c3",
+          "machine": "mpgz690edgew",
+          "part": "surface-all-0016",
+          "path": "input-0015/batch/report-0.json",
+          "bytes": 10792,
+          "sha256": "f660dada0b669a2a22f37140f6f784e1cf4f40d421caadc8482ef91e53724eb0",
+          "reason": "旧の実装行からNodeId候補への帰属を、実corpusのクラス/対象/方法/空supers・実scope・batchで読む。",
+          "row_key": {
+            "group": "golden",
+            "input": "testdata/packages/package-visibility-root",
+            "kind": "implementation",
+            "name": "impl:4904"
+          },
+          "part_sha256": "6587b061ae826366d4c302f6b646037d3d669880b60753c65efa79402a831503"
+        }
+      },
+      "method": {
+        "old_pointer": "/inputs/0/definitions/2",
+        "c3_pointer": "/inputs/0/definitions/2",
+        "old": {
+          "annotations": {},
+          "name": "Read[Integer].read (fn:542)",
+          "scope": {
+            "inScope": {
+              "core": {
+                "body": {
+                  "ret": {
+                    "value": {
+                      "var": {
+                        "index": 0
+                      }
+                    }
+                  }
+                },
+                "header": {
+                  "eff": [],
+                  "effParams": [],
+                  "names": [
+                    "x"
+                  ],
+                  "neffs": 0,
+                  "params": [
+                    {
+                      "base": {
+                        "name": "Integer"
+                      }
+                    }
+                  ],
+                  "proofSteps": null,
+                  "rangeParams": [],
+                  "ret": {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  },
+                  "tparamKinds": [],
+                  "tparams": []
+                },
+                "lambdaEffects": [],
+                "supers": []
+              },
+              "surface": {
+                "body": {
+                  "last": {
+                    "expr": {
+                      "returnE": {
+                        "inner": {
+                          "local": {
+                            "index": 0
+                          }
+                        },
+                        "ret": {
+                          "base": {
+                            "name": "Unit"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "coverageView": [
+                  "data:238",
+                  "data:293",
+                  "data:1562",
+                  "data:1563",
+                  "data:1569"
+                ],
+                "dictParams": [],
+                "header": {
+                  "eff": [],
+                  "effParams": [],
+                  "names": [
+                    "x"
+                  ],
+                  "neffs": 0,
+                  "params": [
+                    {
+                      "base": {
+                        "name": "Integer"
+                      }
+                    }
+                  ],
+                  "proofSteps": null,
+                  "rangeParams": [],
+                  "ret": {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  },
+                  "tparamKinds": [],
+                  "tparams": []
+                },
+                "implementation": "impl:4901",
+                "method": "meth:541",
+                "package": "root",
+                "supers": []
+              }
+            }
+          }
+        },
+        "c3": {
+          "annotations": {},
+          "name": "Read[Integer].read (fn:542)",
+          "scope": {
+            "inScope": {
+              "core": {
+                "body": {
+                  "ret": {
+                    "value": {
+                      "var": {
+                        "index": 0
+                      }
+                    }
+                  }
+                },
+                "header": {
+                  "eff": [],
+                  "effParams": [],
+                  "names": [
+                    "x"
+                  ],
+                  "neffs": 0,
+                  "params": [
+                    {
+                      "base": {
+                        "name": "Integer"
+                      }
+                    }
+                  ],
+                  "proofSteps": null,
+                  "rangeParams": [],
+                  "ret": {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  },
+                  "tparamKinds": [],
+                  "tparams": []
+                },
+                "lambdaEffects": [],
+                "supers": []
+              },
+              "surface": {
+                "body": {
+                  "last": {
+                    "expr": {
+                      "returnE": {
+                        "inner": {
+                          "local": {
+                            "index": 0
+                          }
+                        },
+                        "ret": {
+                          "base": {
+                            "name": "Unit"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "coverageView": [
+                  "data:238",
+                  "data:293",
+                  "data:1566",
+                  "data:1567",
+                  "data:1573"
+                ],
+                "dictParams": [],
+                "effectiveProofSteps": 100000,
+                "header": {
+                  "eff": [],
+                  "effParams": [],
+                  "names": [
+                    "x"
+                  ],
+                  "neffs": 0,
+                  "params": [
+                    {
+                      "base": {
+                        "name": "Integer"
+                      }
+                    }
+                  ],
+                  "proofSteps": null,
+                  "rangeParams": [],
+                  "ret": {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  },
+                  "tparamKinds": [],
+                  "tparams": []
+                },
+                "implementation": "impl:4904",
+                "method": "meth:541",
+                "package": "root",
+                "supers": []
+              }
+            }
+          }
+        },
+        "core_exactly_equal": true,
+        "surface_body_header_dictParams_supers_package_method_equal": true
+      },
+      "supers": {
+        "old_pointer": "/inputs/0/definitions/3",
+        "c3_pointer": "/inputs/0/definitions/3",
+        "old": {
+          "annotations": {},
+          "name": "Read[Integer] supers (impl:4901)",
+          "scope": {
+            "inScope": {
+              "core": {
+                "body": {
+                  "ret": {
+                    "value": {
+                      "const": {
+                        "value": "unit"
+                      }
+                    }
+                  }
+                },
+                "header": {
+                  "eff": [],
+                  "effParams": [],
+                  "names": [],
+                  "neffs": 0,
+                  "params": [],
+                  "proofSteps": null,
+                  "rangeParams": [],
+                  "ret": {
+                    "base": {
+                      "name": "Unit"
+                    }
+                  },
+                  "tparamKinds": [],
+                  "tparams": []
+                },
+                "lambdaEffects": [],
+                "supers": []
+              },
+              "surface": {
+                "body": "empty",
+                "coverageView": [
+                  "data:238",
+                  "data:293",
+                  "data:1562",
+                  "data:1563",
+                  "data:1569"
+                ],
+                "dictParams": [],
+                "header": {
+                  "eff": [],
+                  "effParams": [],
+                  "names": [],
+                  "neffs": 0,
+                  "params": [],
+                  "proofSteps": null,
+                  "rangeParams": [],
+                  "ret": {
+                    "base": {
+                      "name": "Unit"
+                    }
+                  },
+                  "tparamKinds": [],
+                  "tparams": []
+                },
+                "implementation": "impl:4901",
+                "method": null,
+                "package": "root",
+                "supers": []
+              }
+            }
+          }
+        },
+        "c3": {
+          "annotations": {},
+          "name": "Read[Integer] supers (impl:4904)",
+          "scope": {
+            "inScope": {
+              "core": {
+                "body": {
+                  "ret": {
+                    "value": {
+                      "const": {
+                        "value": "unit"
+                      }
+                    }
+                  }
+                },
+                "header": {
+                  "eff": [],
+                  "effParams": [],
+                  "names": [],
+                  "neffs": 0,
+                  "params": [],
+                  "proofSteps": null,
+                  "rangeParams": [],
+                  "ret": {
+                    "base": {
+                      "name": "Unit"
+                    }
+                  },
+                  "tparamKinds": [],
+                  "tparams": []
+                },
+                "lambdaEffects": [],
+                "supers": []
+              },
+              "surface": {
+                "body": "empty",
+                "coverageView": [
+                  "data:238",
+                  "data:293",
+                  "data:1566",
+                  "data:1567",
+                  "data:1573"
+                ],
+                "dictParams": [],
+                "effectiveProofSteps": null,
+                "header": {
+                  "eff": [],
+                  "effParams": [],
+                  "names": [],
+                  "neffs": 0,
+                  "params": [],
+                  "proofSteps": null,
+                  "rangeParams": [],
+                  "ret": {
+                    "base": {
+                      "name": "Unit"
+                    }
+                  },
+                  "tparamKinds": [],
+                  "tparams": []
+                },
+                "implementation": "impl:4904",
+                "method": null,
+                "package": "root",
+                "supers": []
+              }
+            }
+          }
+        },
+        "core_exactly_equal": true,
+        "empty_body_and_supers_confirmed": true
+      },
+      "same_context_fields": {
+        "classes": [
+          {
+            "argumentKind": "value",
+            "methods": [
+              {
+                "header": {
+                  "eff": [],
+                  "effParams": [],
+                  "names": [
+                    "x"
+                  ],
+                  "neffs": 0,
+                  "params": [
+                    {
+                      "tvar": {
+                        "index": 0
+                      }
+                    }
+                  ],
+                  "proofSteps": null,
+                  "rangeParams": [],
+                  "ret": {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  },
+                  "tparamKinds": [],
+                  "tparams": []
+                },
+                "name": "meth:541"
+              }
+            ],
+            "name": "class:540",
+            "supers": []
+          }
+        ],
+        "records": [
+          {
+            "constructor": "con:535:0",
+            "data": "data:535",
+            "fields": [
+              [
+                "value",
+                {
+                  "base": {
+                    "name": "Integer"
+                  }
+                }
+              ]
+            ],
+            "ntys": 0
+          }
+        ],
+        "dataTypes": [
+          {
+            "builtin": "ordinary",
+            "constructors": [
+              [
+                "con:535:0",
+                "Box"
+              ]
+            ],
+            "extensible": false,
+            "isRecord": true,
+            "name": "data:535",
+            "package": "root",
+            "typeName": "Box"
+          },
+          {
+            "builtin": "ordinary",
+            "constructors": [
+              [
+                "con:537:0",
+                "Value"
+              ]
+            ],
+            "extensible": false,
+            "isRecord": false,
+            "name": "data:537",
+            "package": "root",
+            "typeName": "Token"
+          }
+        ],
+        "scopeAcceptance": {
+          "hosts": [],
+          "limits": {
+            "body": {
+              "items": 512,
+              "operations": 16384
+            },
+            "whole": {
+              "items": 2048,
+              "operations": 65536
+            }
+          },
+          "patterns": []
+        }
+      },
+      "scope": {
+        "old": {
+          "key": {
+            "group": "golden",
+            "input": "testdata/packages/package-visibility-root"
+          },
+          "outsideNames": [],
+          "rustExcluded": [],
+          "rustDiagnostic": null,
+          "original": {
+            "result": {
+              "ok": true
+            },
+            "reason": null
+          },
+          "batch": {
+            "reason": null,
+            "counts": {
+              "tailMatchNormalized": 0,
+              "preparationFailure": 0,
+              "outOfScope": 0,
+              "mismatched": 0,
+              "matched": 2,
+              "lazyRestriction": 0
+            },
+            "reused": 0,
+            "additionalQueries": 0,
+            "report": {
+              "path": "input-0014/batch/report-0.json",
+              "bytes": 10792,
+              "sha256": "71a0533d804a632675552c128835717183eb520eef90223ec31636bdfcc1ea7f"
+            }
+          }
+        },
+        "c3": {
+          "key": {
+            "group": "golden",
+            "input": "testdata/packages/package-visibility-root"
+          },
+          "outsideNames": [],
+          "rustExcluded": [],
+          "rustDiagnostic": null,
+          "original": {
+            "result": {
+              "ok": true
+            },
+            "reason": null
+          },
+          "batch": {
+            "reason": null,
+            "counts": {
+              "tailMatchNormalized": 0,
+              "preparationFailure": 0,
+              "outOfScope": 0,
+              "mismatched": 0,
+              "matched": 2,
+              "lazyRestriction": 0
+            },
+            "reused": 0,
+            "additionalQueries": 0,
+            "report": {
+              "path": "input-0015/batch/report-0.json",
+              "bytes": 10792,
+              "sha256": "f660dada0b669a2a22f37140f6f784e1cf4f40d421caadc8482ef91e53724eb0"
+            }
+          }
+        },
+        "difference_only_batch_report_reference": true
+      },
+      "batch": {
+        "old_pointer": "/outcomes/1",
+        "c3_pointer": "/outcomes/1",
+        "old": {
+          "unconvertiblePrims": [],
+          "tailMatchPaths": [],
+          "proofExchange": {
+            "tableTrials": [
+              {
+                "tried": true,
+                "certificates": 0,
+                "candidate": {
+                  "operatorRelations": true,
+                  "closeValues": true,
+                  "bindingMode": "related"
+                },
+                "accepted": true
+              },
+              {
+                "tried": false,
+                "certificates": 0,
+                "candidate": {
+                  "operatorRelations": true,
+                  "closeValues": false,
+                  "bindingMode": "related"
+                },
+                "accepted": null
+              },
+              {
+                "tried": false,
+                "certificates": 0,
+                "candidate": {
+                  "operatorRelations": true,
+                  "closeValues": true,
+                  "bindingMode": "ordinary"
+                },
+                "accepted": null
+              },
+              {
+                "tried": false,
+                "certificates": 0,
+                "candidate": {
+                  "operatorRelations": false,
+                  "closeValues": true,
+                  "bindingMode": "related"
+                },
+                "accepted": null
+              },
+              {
+                "tried": false,
+                "certificates": 0,
+                "candidate": {
+                  "operatorRelations": false,
+                  "closeValues": false,
+                  "bindingMode": "related"
+                },
+                "accepted": null
+              },
+              {
+                "tried": false,
+                "certificates": 0,
+                "candidate": {
+                  "operatorRelations": false,
+                  "closeValues": true,
+                  "bindingMode": "ordinary"
+                },
+                "accepted": null
+              }
+            ],
+            "stage": "collected",
+            "selectedBodies": [
+              {
+                "priority": 0,
+                "path": [
+                  1,
+                  0,
+                  1,
+                  0
+                ],
+                "candidate": {
+                  "operatorRelations": true,
+                  "closeValues": true,
+                  "bindingMode": "related"
+                }
+              }
+            ],
+            "round": 0,
+            "responses": [],
+            "rejectedCertificates": [],
+            "reason": null,
+            "observations": [],
+            "nextRound": null,
+            "comparisonLimitExceeded": [],
+            "changes": [],
+            "basis": {
+              "stdlibSha256": "db7dc69aa51acc8e5d2d139e0cf0b0bc4dd499f9602e9350845d37f07f1d4ae6",
+              "proofSteps": {
+                "value": 100000,
+                "source": "--proof-steps"
+              },
+              "proofMultiplier": 10,
+              "key": {
+                "name": null,
+                "kind": "program",
+                "input": "testdata/packages/package-visibility-root",
+                "group": "golden"
+              },
+              "entry": {
+                "variant": "normalized",
+                "target": "impl:4901",
+                "mode": "implementation"
+              },
+              "corpusSha256": "6d0bcfa661525e98944dc1bfca1659d3c6b92cade7ba55927f19a9eae31ee9dc",
+              "builtinsSha256": "84dd5d58ebbad42b5fac4b8e2665ec6107bacbf6d50d3b89d4dd800cdfa9ac03"
+            },
+            "aboveProductionLimit": []
+          },
+          "nonUnitReplacements": 0,
+          "kind": "implementation",
+          "input": "testdata/packages/package-visibility-root",
+          "group": "golden",
+          "error": null,
+          "diagnosis": "classified",
+          "definition": "impl:4901",
+          "check": {
+            "status": "accepted",
+            "reason": null,
+            "phase": "requiredCheck",
+            "location": null,
+            "code": null
+          },
+          "category": "matched"
+        },
+        "c3": {
+          "unconvertiblePrims": [],
+          "tailMatchPaths": [],
+          "proofExchange": {
+            "tableTrials": [
+              {
+                "tried": true,
+                "certificates": 0,
+                "candidate": {
+                  "operatorRelations": true,
+                  "closeValues": true,
+                  "bindingMode": "related"
+                },
+                "accepted": true
+              },
+              {
+                "tried": false,
+                "certificates": 0,
+                "candidate": {
+                  "operatorRelations": true,
+                  "closeValues": false,
+                  "bindingMode": "related"
+                },
+                "accepted": null
+              },
+              {
+                "tried": false,
+                "certificates": 0,
+                "candidate": {
+                  "operatorRelations": true,
+                  "closeValues": true,
+                  "bindingMode": "ordinary"
+                },
+                "accepted": null
+              },
+              {
+                "tried": false,
+                "certificates": 0,
+                "candidate": {
+                  "operatorRelations": false,
+                  "closeValues": true,
+                  "bindingMode": "related"
+                },
+                "accepted": null
+              },
+              {
+                "tried": false,
+                "certificates": 0,
+                "candidate": {
+                  "operatorRelations": false,
+                  "closeValues": false,
+                  "bindingMode": "related"
+                },
+                "accepted": null
+              },
+              {
+                "tried": false,
+                "certificates": 0,
+                "candidate": {
+                  "operatorRelations": false,
+                  "closeValues": true,
+                  "bindingMode": "ordinary"
+                },
+                "accepted": null
+              }
+            ],
+            "stage": "collected",
+            "selectedBodies": [
+              {
+                "priority": 0,
+                "path": [
+                  1,
+                  0,
+                  1,
+                  0
+                ],
+                "candidate": {
+                  "operatorRelations": true,
+                  "closeValues": true,
+                  "bindingMode": "related"
+                }
+              }
+            ],
+            "round": 0,
+            "responses": [],
+            "rejectedCertificates": [],
+            "reason": null,
+            "observations": [],
+            "nextRound": null,
+            "comparisonLimitExceeded": [],
+            "changes": [],
+            "basis": {
+              "stdlibSha256": "51326cd31fb6198339ec3c3a814f987a25f126fa3fdeebd2e5661d169812c906",
+              "proofSteps": {
+                "value": 100000,
+                "source": "--proof-steps"
+              },
+              "proofMultiplier": 10,
+              "key": {
+                "name": null,
+                "kind": "program",
+                "input": "testdata/packages/package-visibility-root",
+                "group": "golden"
+              },
+              "entry": {
+                "variant": "normalized",
+                "target": "impl:4904",
+                "mode": "implementation"
+              },
+              "corpusSha256": "ef38933c4aca503f33dc7b44402b66d5ce5b4b9ac7e6a9439999263c01cb6014",
+              "builtinsSha256": "12f5981f41d3bfb97d1e5f4655cca2c287b4a528fca8559093164383ea65e853"
+            },
+            "aboveProductionLimit": []
+          },
+          "nonUnitReplacements": 0,
+          "kind": "implementation",
+          "input": "testdata/packages/package-visibility-root",
+          "group": "golden",
+          "error": null,
+          "diagnosis": "classified",
+          "definition": "impl:4904",
+          "check": {
+            "status": "accepted",
+            "reason": null,
+            "phase": "requiredCheck",
+            "location": null,
+            "code": null
+          },
+          "category": "matched"
+        },
+        "all_differences": [
+          {
+            "pointer": "/definition",
+            "old": "impl:4901",
+            "c3": "impl:4904"
+          },
+          {
+            "pointer": "/proofExchange/basis/builtinsSha256",
+            "old": "84dd5d58ebbad42b5fac4b8e2665ec6107bacbf6d50d3b89d4dd800cdfa9ac03",
+            "c3": "12f5981f41d3bfb97d1e5f4655cca2c287b4a528fca8559093164383ea65e853"
+          },
+          {
+            "pointer": "/proofExchange/basis/corpusSha256",
+            "old": "6d0bcfa661525e98944dc1bfca1659d3c6b92cade7ba55927f19a9eae31ee9dc",
+            "c3": "ef38933c4aca503f33dc7b44402b66d5ce5b4b9ac7e6a9439999263c01cb6014"
+          },
+          {
+            "pointer": "/proofExchange/basis/entry/target",
+            "old": "impl:4901",
+            "c3": "impl:4904"
+          },
+          {
+            "pointer": "/proofExchange/basis/stdlibSha256",
+            "old": "db7dc69aa51acc8e5d2d139e0cf0b0bc4dd499f9602e9350845d37f07f1d4ae6",
+            "c3": "51326cd31fb6198339ec3c3a814f987a25f126fa3fdeebd2e5661d169812c906"
+          }
+        ],
+        "non_identity_and_origin_fields_exactly_equal": true
+      },
+      "whole_corpus_differences": [
+        {
+          "pointer": "/inputs/0/constants/0/effectiveProofSteps",
+          "old_present": false,
+          "c3_present": true,
+          "old": null,
+          "c3": 100000
+        },
+        {
+          "pointer": "/inputs/0/definitions/0/scope/inScope/core/body/letIn/body/letIn/body/letIn/bound/letIn/body/matchC/arms/0/mk/body/letIn/bound/letIn/bound/meth/dict/dict/name",
+          "old": "impl:4901",
+          "c3": "impl:4904"
+        },
+        {
+          "pointer": "/inputs/0/definitions/0/scope/inScope/surface/body/bind/rest/bind/rest/seq/expr/matchE/arms/0/mk/body/last/expr/call/args/0/interpolation/es/0/call/callee/methName/dict/impl/name",
+          "old": "impl:4901",
+          "c3": "impl:4904"
+        },
+        {
+          "pointer": "/inputs/0/definitions/0/scope/inScope/surface/coverageView/2",
+          "old": "data:1562",
+          "c3": "data:1566"
+        },
+        {
+          "pointer": "/inputs/0/definitions/0/scope/inScope/surface/coverageView/3",
+          "old": "data:1563",
+          "c3": "data:1567"
+        },
+        {
+          "pointer": "/inputs/0/definitions/0/scope/inScope/surface/coverageView/4",
+          "old": "data:1569",
+          "c3": "data:1573"
+        },
+        {
+          "pointer": "/inputs/0/definitions/0/scope/inScope/surface/effectiveProofSteps",
+          "old_present": false,
+          "c3_present": true,
+          "old": null,
+          "c3": 100000
+        },
+        {
+          "pointer": "/inputs/0/definitions/2/scope/inScope/surface/coverageView/2",
+          "old": "data:1562",
+          "c3": "data:1566"
+        },
+        {
+          "pointer": "/inputs/0/definitions/2/scope/inScope/surface/coverageView/3",
+          "old": "data:1563",
+          "c3": "data:1567"
+        },
+        {
+          "pointer": "/inputs/0/definitions/2/scope/inScope/surface/coverageView/4",
+          "old": "data:1569",
+          "c3": "data:1573"
+        },
+        {
+          "pointer": "/inputs/0/definitions/2/scope/inScope/surface/effectiveProofSteps",
+          "old_present": false,
+          "c3_present": true,
+          "old": null,
+          "c3": 100000
+        },
+        {
+          "pointer": "/inputs/0/definitions/2/scope/inScope/surface/implementation",
+          "old": "impl:4901",
+          "c3": "impl:4904"
+        },
+        {
+          "pointer": "/inputs/0/definitions/3/name",
+          "old": "Read[Integer] supers (impl:4901)",
+          "c3": "Read[Integer] supers (impl:4904)"
+        },
+        {
+          "pointer": "/inputs/0/definitions/3/scope/inScope/surface/coverageView/2",
+          "old": "data:1562",
+          "c3": "data:1566"
+        },
+        {
+          "pointer": "/inputs/0/definitions/3/scope/inScope/surface/coverageView/3",
+          "old": "data:1563",
+          "c3": "data:1567"
+        },
+        {
+          "pointer": "/inputs/0/definitions/3/scope/inScope/surface/coverageView/4",
+          "old": "data:1569",
+          "c3": "data:1573"
+        },
+        {
+          "pointer": "/inputs/0/definitions/3/scope/inScope/surface/effectiveProofSteps",
+          "old_present": false,
+          "c3_present": true,
+          "old": null,
+          "c3": null
+        },
+        {
+          "pointer": "/inputs/0/definitions/3/scope/inScope/surface/implementation",
+          "old": "impl:4901",
+          "c3": "impl:4904"
+        },
+        {
+          "pointer": "/inputs/0/impls/0/name",
+          "old": "impl:4901",
+          "c3": "impl:4904"
+        },
+        {
+          "pointer": "/standardTable/digest",
+          "old": "00f1237e2f4927516f9051a7ef0fad2b6ab3349873d91133eed02a04440b051e",
+          "c3": "ae951e95ccc1918a55b98bd614b8dfcc2a217bf2799b8a2714794d9d3310bc2c"
+        },
+        {
+          "pointer": "/version",
+          "old": 19,
+          "c3": 21
+        }
+      ],
+      "whole_corpus_byte_identical": false,
+      "targeted_row_correspondence": "same class/target, exact same method core and empty supers core, same scope and judgment; explicit implementation ID renamed",
+      "whole_corpus_other_changes_accepted": false,
+      "close_result_binding_pending": true,
+      "formal_or_designer_acceptance": false
+    }
+  ],
+  "scope": "二つの旧-only四欄行と二つのC3行の限定した意味対応。原comparatorの鍵や原本を変更していない。全corpus同一や全差の許容を示さない。",
+  "limitations": [
+    "C3 corpusはv21、旧はv19。effectiveProofSteps追加、coverageViewのID、standardTable.digestの差を全列挙して保持する。",
+    "合成結果の元バイトと選択関係はclose束を受領後に再確認する。",
+    "builtins/stdlib全体や全旧新差の受入はこの2行の照合範囲に含めない。"
+  ],
+  "all_formal_differences_attributed": false,
+  "designer_acceptance": false
+}

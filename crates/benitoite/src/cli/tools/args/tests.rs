@@ -1,5 +1,5 @@
-//! `test`・`fmt` のコマンドラインの解釈と `.bnt` の列挙のテスト（設計書 06-01「ディレクトリの指定（初回リリース版）」
-//! 「`fmt` のコマンドライン（初回リリース版）」）。
+//! `test`・`fmt` のコマンドラインの解釈と `.bnt` の列挙のテスト（設計書 06-01「Specifying directories (first release)」
+//! 「`fmt` command line (first release)」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(
     clippy::unwrap_used,
@@ -49,7 +49,7 @@ fn reads_options_before_and_after_the_name_alike() {
 
 #[test]
 fn path_arguments_accept_check_and_reject_usage_errors() {
-    let cases: [(PathTool, &[&str], Result<PathArgs, String>); 9] = [
+    let cases: [(PathTool, &[&str], Result<PathArgs, String>); 10] = [
         (PathTool::Fmt, &[], Err(text::MISSING_PATH.to_owned())),
         (
             PathTool::Fmt,
@@ -71,6 +71,10 @@ fn path_arguments_accept_check_and_reject_usage_errors() {
                 allow_effects: None,
                 diagnostics: DiagFormat::Text,
                 max_call_stack: None,
+                max_call_stack_text: None,
+                proof_steps: None,
+                path_registrations: Default::default(),
+                preflight: None,
                 deny_warnings: false,
                 check: true,
                 doc: false,
@@ -86,6 +90,11 @@ fn path_arguments_accept_check_and_reject_usage_errors() {
             PathTool::Fmt,
             &["--allow-effects=", "a.bnt"],
             Err("option `--allow-effects` is not accepted by `fmt`".into()),
+        ),
+        (
+            PathTool::Fmt,
+            &["--preflight=json", "a.bnt"],
+            Err("option `--preflight` is not accepted by `fmt`".into()),
         ),
         (
             PathTool::Fmt,

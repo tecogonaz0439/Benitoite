@@ -1,0 +1,9 @@
+import Benitoite.Unofficial.NonEmptyList
+import Benitoite.Unofficial.IO.Console
+import Benitoite.Trait
+function shown(xs: NonEmptyList.NonEmptyList[Integer]) -> String
+  return Trait.Show.show(xs)
+end function
+function main() -> Unit uses Console.Write
+  Console.writeLine(shown([3, 4]))
+end function

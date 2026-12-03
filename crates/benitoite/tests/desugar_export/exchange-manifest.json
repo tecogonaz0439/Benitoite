@@ -1,5 +1,7 @@
 {
   "version": 1,
+  "p1OutsideRule": "p1Outside は解決済みのカタログ対象外名の固定値。省略時は群の既定値か空。実入口の受理の包含を検査するときは、対象外の入力を受理・拒否の件数から外す。生成入力は範囲内を期待する。",
+  "p1OutsideByGroup": {},
   "batch2Failure": {
     "definitions": {
       "failure-polymorphic": 4,
@@ -7,7 +9,14 @@
       "failure-values": 5,
       "failure-nofail": 1
     },
-    "restViolation": "function instantiation violates scope or NoFail"
+    "restViolation": "call signature is invalid",
+    "restViolationPath": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ]
   },
   "named": [
     {
@@ -90,12 +99,26 @@
         "bindings": 0
       },
       "surfaceChecks": 30
+    },
+    {
+      "stem": "checked-index-replay",
+      "definitions": 2,
+      "origin": "checked-program-with-external-range-certificates",
+      "coverage": {
+        "matches": 1,
+        "bindings": 0
+      },
+      "externalReplay": {
+        "owner": "Benitoite.Range.CheckedIndex",
+        "queries": 6,
+        "used": 1
+      }
     }
   ],
   "namedVersions": {
-    "corpus": 15,
-    "table": 7,
-    "coverage": 7
+    "corpus": 21,
+    "table": 10,
+    "coverage": 9
   },
   "namedCoverageCases": 10,
   "namedExcluded": [],
@@ -437,38 +460,44 @@
     {
       "group": "golden",
       "name": "testdata/external/adapter-lifetime",
-      "excluded": [
-        "external function"
-      ],
-      "definitions": 0,
-      "scopes": {},
-      "coverage": null,
+      "definitions": 1,
+      "scopes": {
+        "inScope": 1
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
       "implementations": 0,
-      "surfaceChecks": 0
+      "surfaceChecks": 1
     },
     {
       "group": "golden",
       "name": "testdata/external/adapter-route",
-      "excluded": [
-        "external function"
-      ],
-      "definitions": 0,
-      "scopes": {},
-      "coverage": null,
+      "definitions": 1,
+      "scopes": {
+        "inScope": 1
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
       "implementations": 0,
-      "surfaceChecks": 0
+      "surfaceChecks": 1
     },
     {
       "group": "golden",
       "name": "testdata/external/aliased-result",
-      "excluded": [
-        "external function"
-      ],
-      "definitions": 0,
-      "scopes": {},
-      "coverage": null,
+      "definitions": 1,
+      "scopes": {
+        "inScope": 1
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
       "implementations": 0,
-      "surfaceChecks": 0
+      "surfaceChecks": 1
     },
     {
       "group": "golden",
@@ -485,50 +514,58 @@
     {
       "group": "golden",
       "name": "testdata/external/bad-character",
-      "excluded": [
-        "external function"
-      ],
-      "definitions": 0,
-      "scopes": {},
-      "coverage": null,
+      "definitions": 1,
+      "scopes": {
+        "inScope": 1
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
       "implementations": 0,
-      "surfaceChecks": 0
+      "surfaceChecks": 1
     },
     {
       "group": "golden",
       "name": "testdata/external/bad-option",
-      "excluded": [
-        "external function"
-      ],
-      "definitions": 0,
-      "scopes": {},
-      "coverage": null,
+      "definitions": 1,
+      "scopes": {
+        "inScope": 1
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
       "implementations": 0,
-      "surfaceChecks": 0
+      "surfaceChecks": 1
     },
     {
       "group": "golden",
       "name": "testdata/external/bad-pointer",
-      "excluded": [
-        "external function"
-      ],
-      "definitions": 0,
-      "scopes": {},
-      "coverage": null,
+      "definitions": 1,
+      "scopes": {
+        "inScope": 1
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
       "implementations": 0,
-      "surfaceChecks": 0
+      "surfaceChecks": 1
     },
     {
       "group": "golden",
       "name": "testdata/external/bad-utf8",
-      "excluded": [
-        "external function"
-      ],
-      "definitions": 0,
-      "scopes": {},
-      "coverage": null,
+      "definitions": 1,
+      "scopes": {
+        "inScope": 1
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
       "implementations": 0,
-      "surfaceChecks": 0
+      "surfaceChecks": 1
     },
     {
       "group": "golden",
@@ -559,14 +596,16 @@
     {
       "group": "golden",
       "name": "testdata/external/interface",
-      "excluded": [
-        "external function"
-      ],
-      "definitions": 0,
-      "scopes": {},
-      "coverage": null,
+      "definitions": 1,
+      "scopes": {
+        "inScope": 1
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
       "implementations": 0,
-      "surfaceChecks": 0
+      "surfaceChecks": 1
     },
     {
       "group": "golden",
@@ -588,26 +627,30 @@
     {
       "group": "golden",
       "name": "testdata/external/large-table",
-      "excluded": [
-        "external function"
-      ],
-      "definitions": 0,
-      "scopes": {},
-      "coverage": null,
+      "definitions": 1,
+      "scopes": {
+        "inScope": 1
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
       "implementations": 0,
-      "surfaceChecks": 0
+      "surfaceChecks": 1
     },
     {
       "group": "golden",
       "name": "testdata/external/memory",
-      "excluded": [
-        "external function"
-      ],
-      "definitions": 0,
-      "scopes": {},
-      "coverage": null,
+      "definitions": 1,
+      "scopes": {
+        "inScope": 1
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
       "implementations": 0,
-      "surfaceChecks": 0
+      "surfaceChecks": 1
     },
     {
       "group": "golden",
@@ -639,26 +682,31 @@
     {
       "group": "golden",
       "name": "testdata/external/records",
-      "excluded": [
-        "external function"
-      ],
-      "definitions": 0,
-      "scopes": {},
-      "coverage": null,
+      "definitions": 3,
+      "scopes": {
+        "inScope": 1,
+        "accessor": 2
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
       "implementations": 0,
-      "surfaceChecks": 0
+      "surfaceChecks": 1
     },
     {
       "group": "golden",
       "name": "testdata/external/resource",
-      "excluded": [
-        "external function"
-      ],
-      "definitions": 0,
-      "scopes": {},
-      "coverage": null,
+      "definitions": 2,
+      "scopes": {
+        "inScope": 2
+      },
+      "coverage": {
+        "matches": 1,
+        "bindings": 0
+      },
       "implementations": 0,
-      "surfaceChecks": 0
+      "surfaceChecks": 2
     },
     {
       "group": "golden",
@@ -675,38 +723,44 @@
     {
       "group": "golden",
       "name": "testdata/external/root",
-      "excluded": [
-        "external function"
-      ],
-      "definitions": 0,
-      "scopes": {},
-      "coverage": null,
+      "definitions": 3,
+      "scopes": {
+        "inScope": 3
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
       "implementations": 0,
-      "surfaceChecks": 0
+      "surfaceChecks": 3
     },
     {
       "group": "golden",
       "name": "testdata/external/roundtrip",
-      "excluded": [
-        "external function"
-      ],
-      "definitions": 0,
-      "scopes": {},
-      "coverage": null,
+      "definitions": 1,
+      "scopes": {
+        "inScope": 1
+      },
+      "coverage": {
+        "matches": 1,
+        "bindings": 0
+      },
       "implementations": 0,
-      "surfaceChecks": 0
+      "surfaceChecks": 1
     },
     {
       "group": "golden",
       "name": "testdata/external/self-package",
-      "excluded": [
-        "external function"
-      ],
-      "definitions": 0,
-      "scopes": {},
-      "coverage": null,
+      "definitions": 1,
+      "scopes": {
+        "inScope": 1
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
       "implementations": 0,
-      "surfaceChecks": 0
+      "surfaceChecks": 1
     },
     {
       "group": "golden",
@@ -724,14 +778,16 @@
     {
       "group": "golden",
       "name": "testdata/external/trap",
-      "excluded": [
-        "external function"
-      ],
-      "definitions": 0,
-      "scopes": {},
-      "coverage": null,
+      "definitions": 1,
+      "scopes": {
+        "inScope": 1
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
       "implementations": 0,
-      "surfaceChecks": 0
+      "surfaceChecks": 1
     },
     {
       "group": "golden",
@@ -749,38 +805,45 @@
     {
       "group": "golden",
       "name": "testdata/external/wit-docs-declarations",
-      "excluded": [
-        "external function"
-      ],
-      "definitions": 0,
-      "scopes": {},
-      "coverage": null,
+      "definitions": 1,
+      "scopes": {
+        "inScope": 1
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
       "implementations": 0,
-      "surfaceChecks": 0
+      "surfaceChecks": 1
     },
     {
       "group": "golden",
       "name": "testdata/external/wit-docs-values",
-      "excluded": [
-        "external function"
-      ],
-      "definitions": 0,
-      "scopes": {},
-      "coverage": null,
+      "definitions": 2,
+      "scopes": {
+        "inScope": 1,
+        "accessor": 1
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
       "implementations": 0,
-      "surfaceChecks": 0
+      "surfaceChecks": 1
     },
     {
       "group": "golden",
       "name": "testdata/external/wit-flags-boundaries",
-      "excluded": [
-        "external function"
-      ],
-      "definitions": 0,
-      "scopes": {},
-      "coverage": null,
+      "definitions": 1,
+      "scopes": {
+        "inScope": 1
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
       "implementations": 0,
-      "surfaceChecks": 0
+      "surfaceChecks": 1
     },
     {
       "group": "golden",
@@ -797,38 +860,45 @@
     {
       "group": "golden",
       "name": "testdata/external/wit-generic-values",
-      "excluded": [
-        "external function"
-      ],
-      "definitions": 0,
-      "scopes": {},
-      "coverage": null,
+      "definitions": 2,
+      "scopes": {
+        "inScope": 1,
+        "accessor": 1
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
       "implementations": 0,
-      "surfaceChecks": 0
+      "surfaceChecks": 1
     },
     {
       "group": "golden",
       "name": "testdata/external/wit-map-values",
-      "excluded": [
-        "external function"
-      ],
-      "definitions": 0,
-      "scopes": {},
-      "coverage": null,
+      "definitions": 1,
+      "scopes": {
+        "inScope": 1
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
       "implementations": 0,
-      "surfaceChecks": 0
+      "surfaceChecks": 1
     },
     {
       "group": "golden",
       "name": "testdata/external/wit-numbers-lists",
-      "excluded": [
-        "external function"
-      ],
-      "definitions": 0,
-      "scopes": {},
-      "coverage": null,
+      "definitions": 1,
+      "scopes": {
+        "inScope": 1
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
       "implementations": 0,
-      "surfaceChecks": 0
+      "surfaceChecks": 1
     },
     {
       "group": "golden",
@@ -848,38 +918,44 @@
     {
       "group": "golden",
       "name": "testdata/external/wit-numbers-scalar",
-      "excluded": [
-        "external function"
-      ],
-      "definitions": 0,
-      "scopes": {},
-      "coverage": null,
+      "definitions": 1,
+      "scopes": {
+        "inScope": 1
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
       "implementations": 0,
-      "surfaceChecks": 0
+      "surfaceChecks": 1
     },
     {
       "group": "golden",
       "name": "testdata/external/wit-tuple-values",
-      "excluded": [
-        "external function"
-      ],
-      "definitions": 0,
-      "scopes": {},
-      "coverage": null,
+      "definitions": 1,
+      "scopes": {
+        "inScope": 1
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
       "implementations": 0,
-      "surfaceChecks": 0
+      "surfaceChecks": 1
     },
     {
       "group": "golden",
       "name": "testdata/external/wit-variant-fields",
-      "excluded": [
-        "external function"
-      ],
-      "definitions": 0,
-      "scopes": {},
-      "coverage": null,
+      "definitions": 1,
+      "scopes": {
+        "inScope": 1
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
       "implementations": 0,
-      "surfaceChecks": 0
+      "surfaceChecks": 1
     },
     {
       "group": "golden",
@@ -2412,26 +2488,30 @@
     {
       "group": "golden",
       "name": "testdata/packages/fuzzy-check",
-      "excluded": [
-        "external function"
-      ],
-      "definitions": 0,
-      "scopes": {},
-      "coverage": null,
+      "definitions": 2,
+      "scopes": {
+        "inScope": 2
+      },
+      "coverage": {
+        "matches": 1,
+        "bindings": 0
+      },
       "implementations": 0,
-      "surfaceChecks": 0
+      "surfaceChecks": 2
     },
     {
       "group": "golden",
       "name": "testdata/packages/fuzzy-run",
-      "excluded": [
-        "external function"
-      ],
-      "definitions": 0,
-      "scopes": {},
-      "coverage": null,
+      "definitions": 2,
+      "scopes": {
+        "inScope": 2
+      },
+      "coverage": {
+        "matches": 3,
+        "bindings": 0
+      },
       "implementations": 0,
-      "surfaceChecks": 0
+      "surfaceChecks": 2
     },
     {
       "group": "golden",
@@ -2490,14 +2570,17 @@
     {
       "group": "golden",
       "name": "testdata/packages/json-wasm-same",
-      "excluded": [
-        "external function"
-      ],
-      "definitions": 0,
-      "scopes": {},
-      "coverage": null,
+      "definitions": 66,
+      "scopes": {
+        "inScope": 60,
+        "accessor": 6
+      },
+      "coverage": {
+        "matches": 26,
+        "bindings": 8
+      },
       "implementations": 0,
-      "surfaceChecks": 0
+      "surfaceChecks": 60
     },
     {
       "group": "golden",
@@ -2681,26 +2764,31 @@
     {
       "group": "golden",
       "name": "testdata/packages/wasm-hash-same",
-      "excluded": [
-        "external function"
-      ],
-      "definitions": 0,
-      "scopes": {},
-      "coverage": null,
+      "definitions": 2,
+      "scopes": {
+        "inScope": 2
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
       "implementations": 0,
-      "surfaceChecks": 0
+      "surfaceChecks": 2
     },
     {
       "group": "golden",
       "name": "testdata/packages/wasm-regex-same",
-      "excluded": [
-        "external function"
-      ],
-      "definitions": 0,
-      "scopes": {},
-      "coverage": null,
+      "definitions": 20,
+      "scopes": {
+        "inScope": 17,
+        "accessor": 3
+      },
+      "coverage": {
+        "matches": 1,
+        "bindings": 0
+      },
       "implementations": 0,
-      "surfaceChecks": 0
+      "surfaceChecks": 17
     },
     {
       "group": "golden",
@@ -5302,7 +5390,10 @@
         "bindings": 0
       },
       "implementations": 0,
-      "surfaceChecks": 1
+      "surfaceChecks": 1,
+      "p1Outside": [
+        "Task.all"
+      ]
     },
     {
       "group": "golden",
@@ -5316,7 +5407,10 @@
         "bindings": 0
       },
       "implementations": 0,
-      "surfaceChecks": 2
+      "surfaceChecks": 2,
+      "p1Outside": [
+        "Task.allOk"
+      ]
     },
     {
       "name": "testdata/concurrency/c12-cancelled-await.bnt",
@@ -5334,21 +5428,30 @@
       "singleSurfaceFailure": {
         "ok": false,
         "error": {
-          "reason": "unknown primitive",
+          "reason": "call signature is invalid",
           "path": [
             0,
             0,
-            0,
+            1,
             1,
             0,
             0,
             0,
             1,
-            0,
             0
           ]
         }
-      }
+      },
+      "singleSurfaceUnknownBuiltins": [
+        "Task.await",
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ],
+      "p1Outside": [
+        "Task.await",
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ]
     },
     {
       "name": "testdata/concurrency/c12-cancelled-reader.bnt",
@@ -5362,7 +5465,10 @@
         "bindings": 0
       },
       "implementations": 0,
-      "surfaceChecks": 2
+      "surfaceChecks": 2,
+      "p1Outside": [
+        "Task.race"
+      ]
     },
     {
       "name": "testdata/concurrency/c12-deadlock.bnt",
@@ -5380,21 +5486,30 @@
       "singleSurfaceFailure": {
         "ok": false,
         "error": {
-          "reason": "unknown primitive",
+          "reason": "call signature is invalid",
           "path": [
             0,
             0,
-            0,
+            1,
             0,
             0,
             1,
-            2,
             1,
             0,
             0
           ]
         }
-      }
+      },
+      "singleSurfaceUnknownBuiltins": [
+        "Task.await",
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ],
+      "p1Outside": [
+        "Task.await",
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ]
     },
     {
       "name": "testdata/concurrency/c12-group-join-await.bnt",
@@ -5412,20 +5527,29 @@
       "singleSurfaceFailure": {
         "ok": false,
         "error": {
-          "reason": "unknown primitive",
+          "reason": "call signature is invalid",
           "path": [
             0,
             0,
-            0,
             1,
             1,
-            0,
             1,
             0,
+            1,
             0
           ]
         }
-      }
+      },
+      "singleSurfaceUnknownBuiltins": [
+        "Task.await",
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ],
+      "p1Outside": [
+        "Task.await",
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ]
     },
     {
       "name": "testdata/concurrency/c12-group-released.bnt",
@@ -5443,21 +5567,28 @@
       "singleSurfaceFailure": {
         "ok": false,
         "error": {
-          "reason": "unknown primitive",
+          "reason": "call signature is invalid",
           "path": [
             0,
             0,
+            1,
+            1,
+            1,
             0,
-            1,
-            1,
-            0,
-            1,
             1,
             0,
             0
           ]
         }
-      }
+      },
+      "singleSurfaceUnknownBuiltins": [
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ],
+      "p1Outside": [
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ]
     },
     {
       "name": "testdata/concurrency/c12-inherited-handler.bnt",
@@ -5475,21 +5606,28 @@
       "singleSurfaceFailure": {
         "ok": false,
         "error": {
-          "reason": "unknown primitive",
+          "reason": "call signature is invalid",
           "path": [
             0,
             0,
-            0,
+            1,
             1,
             0,
             1,
-            0,
             0,
             0,
             0
           ]
         }
-      }
+      },
+      "singleSurfaceUnknownBuiltins": [
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ],
+      "p1Outside": [
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ]
     },
     {
       "name": "testdata/concurrency/c12-race-and-timeout.bnt",
@@ -5503,7 +5641,11 @@
         "bindings": 0
       },
       "implementations": 0,
-      "surfaceChecks": 1
+      "surfaceChecks": 1,
+      "p1Outside": [
+        "Task.race",
+        "Task.withTimeout"
+      ]
     },
     {
       "name": "testdata/concurrency/inherited_operation_task_location.bnt",
@@ -5521,20 +5663,29 @@
       "singleSurfaceFailure": {
         "ok": false,
         "error": {
-          "reason": "unknown primitive",
+          "reason": "call signature is invalid",
           "path": [
-            0,
-            0,
             0,
             0,
             1,
             0,
+            1,
             0,
             0,
             0
           ]
         }
-      }
+      },
+      "singleSurfaceUnknownBuiltins": [
+        "Task.await",
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ],
+      "p1Outside": [
+        "Task.await",
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ]
     },
     {
       "name": "testdata/concurrency/r41-inherited-non-tail.bnt",
@@ -5552,20 +5703,27 @@
       "singleSurfaceFailure": {
         "ok": false,
         "error": {
-          "reason": "unknown primitive",
+          "reason": "call signature is invalid",
           "path": [
-            0,
-            0,
             0,
             0,
             1,
             0,
+            1,
             0,
             0,
             0
           ]
         }
-      }
+      },
+      "singleSurfaceUnknownBuiltins": [
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ],
+      "p1Outside": [
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ]
     },
     {
       "group": "golden",
@@ -5579,7 +5737,10 @@
         "bindings": 0
       },
       "implementations": 0,
-      "surfaceChecks": 2
+      "surfaceChecks": 2,
+      "p1Outside": [
+        "Task.all"
+      ]
     },
     {
       "group": "golden",
@@ -8144,7 +8305,13 @@
         "bindings": 0
       },
       "implementations": 0,
-      "surfaceChecks": 1
+      "surfaceChecks": 1,
+      "preparationRejected": [
+        "out of scope standard key: Benitoite.Network.Http.serve"
+      ],
+      "p1Outside": [
+        "Benitoite.Network.Http.serve"
+      ]
     },
     {
       "name": "testdata/network/redirect.bnt",
@@ -8159,23 +8326,14 @@
       },
       "implementations": 0,
       "surfaceChecks": 2,
-      "singleSurfaceFailure": {
-        "ok": false,
-        "error": {
-          "reason": "unknown primitive",
-          "path": [
-            0,
-            1,
-            0,
-            0,
-            1,
-            0,
-            1,
-            0,
-            0
-          ]
-        }
-      }
+      "preparationRejected": [
+        "unknown builtin catalog key: Task.await"
+      ],
+      "p1Outside": [
+        "Task.await",
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ]
     },
     {
       "name": "testdata/network/respond-twice.bnt",
@@ -8190,23 +8348,14 @@
       },
       "implementations": 0,
       "surfaceChecks": 1,
-      "singleSurfaceFailure": {
-        "ok": false,
-        "error": {
-          "reason": "unknown primitive",
-          "path": [
-            0,
-            0,
-            0,
-            0,
-            1,
-            0,
-            1,
-            0,
-            0
-          ]
-        }
-      }
+      "preparationRejected": [
+        "unknown builtin catalog key: Task.await"
+      ],
+      "p1Outside": [
+        "Task.await",
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ]
     },
     {
       "name": "testdata/network/routes-and-post.bnt",
@@ -8221,21 +8370,14 @@
       },
       "implementations": 0,
       "surfaceChecks": 5,
-      "singleSurfaceFailure": {
-        "ok": false,
-        "error": {
-          "reason": "unknown primitive",
-          "path": [
-            0,
-            1,
-            0,
-            1,
-            1,
-            0,
-            0
-          ]
-        }
-      }
+      "preparationRejected": [
+        "unknown builtin catalog key: Task.await"
+      ],
+      "p1Outside": [
+        "Task.await",
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ]
     },
     {
       "name": "testdata/network/status-above-range.bnt",
@@ -8250,23 +8392,14 @@
       },
       "implementations": 0,
       "surfaceChecks": 1,
-      "singleSurfaceFailure": {
-        "ok": false,
-        "error": {
-          "reason": "unknown primitive",
-          "path": [
-            0,
-            0,
-            0,
-            0,
-            1,
-            0,
-            1,
-            0,
-            0
-          ]
-        }
-      }
+      "preparationRejected": [
+        "unknown builtin catalog key: Task.await"
+      ],
+      "p1Outside": [
+        "Task.await",
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ]
     },
     {
       "name": "testdata/network/status-below-range.bnt",
@@ -8281,23 +8414,14 @@
       },
       "implementations": 0,
       "surfaceChecks": 1,
-      "singleSurfaceFailure": {
-        "ok": false,
-        "error": {
-          "reason": "unknown primitive",
-          "path": [
-            0,
-            0,
-            0,
-            0,
-            1,
-            0,
-            1,
-            0,
-            0
-          ]
-        }
-      }
+      "preparationRejected": [
+        "unknown builtin catalog key: Task.await"
+      ],
+      "p1Outside": [
+        "Task.await",
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ]
     },
     {
       "name": "testdata/network/status-informational.bnt",
@@ -8312,23 +8436,14 @@
       },
       "implementations": 0,
       "surfaceChecks": 1,
-      "singleSurfaceFailure": {
-        "ok": false,
-        "error": {
-          "reason": "unknown primitive",
-          "path": [
-            0,
-            0,
-            0,
-            0,
-            1,
-            0,
-            1,
-            0,
-            0
-          ]
-        }
-      }
+      "preparationRejected": [
+        "unknown builtin catalog key: Task.await"
+      ],
+      "p1Outside": [
+        "Task.await",
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ]
     },
     {
       "name": "testdata/network/todo194-json-parse-server.bnt",
@@ -8343,21 +8458,14 @@
       },
       "implementations": 0,
       "surfaceChecks": 4,
-      "singleSurfaceFailure": {
-        "ok": false,
-        "error": {
-          "reason": "unknown primitive",
-          "path": [
-            0,
-            1,
-            0,
-            1,
-            1,
-            0,
-            0
-          ]
-        }
-      }
+      "preparationRejected": [
+        "unknown builtin catalog key: Task.await"
+      ],
+      "p1Outside": [
+        "Task.await",
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ]
     },
     {
       "name": "testdata/network/todo198-cancelled-accept-reregisters.bnt",
@@ -8372,24 +8480,15 @@
       },
       "implementations": 0,
       "surfaceChecks": 3,
-      "singleSurfaceFailure": {
-        "ok": false,
-        "error": {
-          "reason": "unknown primitive",
-          "path": [
-            0,
-            2,
-            0,
-            0,
-            1,
-            0,
-            1,
-            1,
-            0,
-            0
-          ]
-        }
-      }
+      "preparationRejected": [
+        "unknown builtin catalog key: Task.withTimeout"
+      ],
+      "p1Outside": [
+        "Task.await",
+        "Task.withTimeout",
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ]
     },
     {
       "name": "testdata/network/unanswered-exchange.bnt",
@@ -8404,23 +8503,14 @@
       },
       "implementations": 0,
       "surfaceChecks": 1,
-      "singleSurfaceFailure": {
-        "ok": false,
-        "error": {
-          "reason": "unknown primitive",
-          "path": [
-            0,
-            0,
-            0,
-            0,
-            1,
-            0,
-            1,
-            0,
-            0
-          ]
-        }
-      }
+      "preparationRejected": [
+        "unknown builtin catalog key: Task.await"
+      ],
+      "p1Outside": [
+        "Task.await",
+        "TaskGroup.open",
+        "TaskGroup.spawn"
+      ]
     },
     {
       "name": "testdata/packages/config-textkit",
@@ -9342,13 +9432,10 @@
       "singleSurfaceFailure": {
         "ok": false,
         "error": {
-          "reason": "type is not included in the expected type",
+          "reason": "type or certificate check failed",
           "path": [
             0,
             0,
-            0,
-            0,
-            1,
             1
           ]
         }
@@ -9646,7 +9733,10 @@
         "bindings": 0
       },
       "implementations": 0,
-      "surfaceChecks": 4
+      "surfaceChecks": 4,
+      "p1Outside": [
+        "Task.all"
+      ]
     },
     {
       "name": "testdata/test/task_assert.bnt",
@@ -9660,7 +9750,10 @@
         "bindings": 0
       },
       "implementations": 0,
-      "surfaceChecks": 2
+      "surfaceChecks": 2,
+      "p1Outside": [
+        "Task.all"
+      ]
     },
     {
       "name": "testdata/test/user_assert_handler.bnt",
@@ -10015,7 +10108,18 @@
         "bindings": 0
       },
       "implementations": 0,
-      "surfaceChecks": 2
+      "surfaceChecks": 2,
+      "singleSurfaceFailure": {
+        "ok": false,
+        "error": {
+          "path": [
+            0,
+            0,
+            1
+          ],
+          "reason": "type or certificate check failed"
+        }
+      }
     },
     {
       "group": "golden",
@@ -25826,12 +25930,2119 @@
       },
       "implementations": 0,
       "surfaceChecks": 4
+    },
+    {
+      "group": "golden",
+      "name": "testdata/eval/range-selection-waits.bnt",
+      "definitions": 2,
+      "scopes": {
+        "inScope": 2
+      },
+      "coverage": {
+        "matches": 1,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 2
+    },
+    {
+      "group": "golden",
+      "name": "testdata/eval/tester-outside-refinement.bnt",
+      "definitions": 2,
+      "scopes": {
+        "inScope": 2
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 2
+    },
+    {
+      "group": "golden",
+      "name": "testdata/external/refinement-field-failure",
+      "definitions": 3,
+      "scopes": {
+        "inScope": 1,
+        "accessor": 2
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 1
+    },
+    {
+      "group": "golden",
+      "name": "testdata/external/refinement-ok",
+      "definitions": 1,
+      "scopes": {
+        "inScope": 1
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 1
+    },
+    {
+      "group": "golden",
+      "name": "testdata/external/refinement-outer-failure",
+      "definitions": 1,
+      "scopes": {
+        "inScope": 1
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 1
+    },
+    {
+      "group": "golden",
+      "name": "testdata/names/refinement-alias-value-parameter-dependency-rejected.bnt",
+      "excluded": [
+        "Some(E0346)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/names/refinement-annotation-invisible-name.bnt",
+      "excluded": [
+        "Some(E0301)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/names/refinement-det-l06-later-parameter.bnt",
+      "excluded": [
+        "Some(E0342)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/names/refinement-r1-binder-reuses-parameter.bnt",
+      "excluded": [
+        "Some(E0341)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/names/refinement-r10-later-field-rejected.bnt",
+      "excluded": [
+        "Some(E0343)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/names/refinement-r5-range-parameter-on-data-rejected.bnt",
+      "excluded": [
+        "Some(E0345)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/names/refinement-r9a-tester-name-collision.bnt",
+      "excluded": [
+        "Some(E0306)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/patterns/refined_initial_domain_run.bnt",
+      "definitions": 6,
+      "scopes": {
+        "inScope": 6
+      },
+      "coverage": {
+        "matches": 4,
+        "bindings": 1
+      },
+      "implementations": 0,
+      "surfaceChecks": 6
+    },
+    {
+      "group": "golden",
+      "name": "testdata/syntax/refinement-syntax-det-l14-range-keyword-rejected.bnt",
+      "excluded": [
+        "Some(E0222)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/syntax/refinement-syntax-det-l22-comparison-chain-rejected.bnt",
+      "excluded": [
+        "Some(E0202)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/syntax/refinement-syntax-det-l22-interval-shorthand-rejected.bnt",
+      "excluded": [
+        "Some(E0201)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/syntax/refinement-syntax-r6-proof-steps-rejected-values.bnt",
+      "excluded": [
+        "Some(E0201)",
+        "Some(E0201)",
+        "Some(E0201)",
+        "Some(E0201)",
+        "Some(E0201)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/syntax/refinement-syntax-r7-proof-steps-rejected-non-function.bnt",
+      "excluded": [
+        "Some(E0802)",
+        "Some(E0802)",
+        "Some(E0802)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/syntax/refinement-syntax-s1-brace-accepted.bnt",
+      "excluded": [
+        "Some(E0414)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/syntax/refinement-syntax-s10-proof-steps-accepted.bnt",
+      "excluded": [
+        "Some(E0414)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/syntax/refinement-syntax-s2-binder-accepted.bnt",
+      "excluded": [
+        "Some(E0414)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/syntax/refinement-syntax-s3-predicate-accepted.bnt",
+      "excluded": [
+        "Some(E0469)",
+        "Some(E0414)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/syntax/refinement-syntax-s4-deciders-accepted.bnt",
+      "excluded": [
+        "Some(E0469)",
+        "Some(E0414)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/syntax/refinement-syntax-s5-record-refinement-accepted.bnt",
+      "excluded": [
+        "Some(E0414)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/syntax/refinement-syntax-s6-value-parameters-accepted.bnt",
+      "excluded": [
+        "Some(E0414)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/syntax/refinement-syntax-s7-value-arguments-accepted.bnt",
+      "excluded": [
+        "Some(E0414)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/syntax/refinement-syntax-s8-range-parameter-accepted.bnt",
+      "excluded": [
+        "Some(E0332)",
+        "Some(E0304)",
+        "Some(E0332)",
+        "Some(E0332)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/syntax/refinement-syntax-s9-range-uses-accepted.bnt",
+      "excluded": [
+        "Some(E0332)",
+        "Some(E0304)",
+        "Some(E0332)",
+        "Some(E0304)",
+        "Some(E0332)",
+        "Some(E0332)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/operator_result_bindings_run.bnt",
+      "definitions": 15,
+      "scopes": {
+        "inScope": 14,
+        "accessor": 1
+      },
+      "coverage": {
+        "matches": 1,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 14
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refine-context-undetermined.bnt",
+      "excluded": [
+        "Some(E0407)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-alias-type-argument-capture.bnt",
+      "excluded": [
+        "Some(E0471)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-div-product-accepted.bnt",
+      "definitions": 1,
+      "scopes": {
+        "inScope": 1
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 1
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-div-product-rejected.bnt",
+      "excluded": [
+        "Some(E0469)",
+        "Some(E0469)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-nested-measure-accepted.bnt",
+      "definitions": 1,
+      "scopes": {
+        "inScope": 1
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 1
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-nested-measure-rejected.bnt",
+      "excluded": [
+        "Some(E0470)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-pending-obligation.bnt",
+      "excluded": [
+        "Some(E0474)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-unknown-function-accepted.bnt",
+      "definitions": 1,
+      "scopes": {
+        "inScope": 1
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 1
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-unknown-function-rejected.bnt",
+      "excluded": [
+        "Some(E0469)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-width-implicit-accepted.bnt",
+      "definitions": 1,
+      "scopes": {
+        "inScope": 1
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 1
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-width-implicit-rejected.bnt",
+      "excluded": [
+        "Some(E0401)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/effects/range-effect-arguments.bnt",
+      "excluded": [
+        "Some(E0513)",
+        "Some(E0513)",
+        "Some(E0513)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/fmt/proof-steps.bnt",
+      "excluded": [
+        "Some(E0414)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/fmt/range-parameters.bnt",
+      "excluded": [
+        "Some(E0332)",
+        "Some(E0304)",
+        "Some(E0332)",
+        "Some(E0304)",
+        "Some(E0332)",
+        "Some(E0304)",
+        "Some(E0332)",
+        "Some(E0332)",
+        "Some(E0332)",
+        "Some(E0304)",
+        "Some(E0332)",
+        "Some(E0304)",
+        "Some(E0332)",
+        "Some(E0304)",
+        "Some(E0332)",
+        "Some(E0332)",
+        "Some(E0332)",
+        "Some(E0304)",
+        "Some(E0332)",
+        "Some(E0304)",
+        "Some(E0332)",
+        "Some(E0332)",
+        "Some(E0332)",
+        "Some(E0304)",
+        "Some(E0332)",
+        "Some(E0304)",
+        "Some(E0332)",
+        "Some(E0332)",
+        "Some(E0304)",
+        "Some(E0332)",
+        "Some(E0332)",
+        "Some(E0304)",
+        "Some(E0332)",
+        "Some(E0304)",
+        "Some(E0332)",
+        "Some(E0304)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/fmt/record-field-dependency.bnt",
+      "excluded": [
+        "Some(E0414)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/fmt/refinement-multi-line.bnt",
+      "excluded": [
+        "Some(E0414)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/fmt/refinement-single-line.bnt",
+      "excluded": [
+        "Some(E0301)",
+        "Some(E0303)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/fmt/value-parameters.bnt",
+      "excluded": [
+        "Some(E0474)",
+        "Some(E0474)",
+        "Some(E0414)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/handlers/clause-range-failure-escape.bnt",
+      "excluded": [
+        "Some(E0514)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/handlers/clause-type-failure-escape.bnt",
+      "excluded": [
+        "Some(E0514)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/lexical/refinement-bar-outside.bnt",
+      "excluded": [
+        "Some(E0105)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/packages/mapped-host-dependency",
+      "definitions": 4,
+      "scopes": {
+        "inScope": 4
+      },
+      "coverage": {
+        "matches": 1,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 4
+    },
+    {
+      "group": "golden",
+      "name": "testdata/syntax/range-parameter-impl-head-missing-keyword.bnt",
+      "excluded": [
+        "Some(E0222)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/syntax/refinement-diag-brace-after-c-condition.bnt",
+      "excluded": [
+        "Some(E0212)",
+        "Some(E0212)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/syntax/refinement-diag-brace-after-call.bnt",
+      "excluded": [
+        "Some(E0212)",
+        "Some(E0212)",
+        "Some(E0201)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/syntax/refinement-diag-brace-after-constructor.bnt",
+      "excluded": [
+        "Some(E0211)",
+        "Some(E0212)",
+        "Some(E0212)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/syntax/refinement-diag-brace-block-after-result-type.bnt",
+      "excluded": [
+        "Some(E0201)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/syntax/refinement-diag-brace-record-literal.bnt",
+      "excluded": [
+        "Some(E0212)",
+        "Some(E0212)",
+        "Some(E0201)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/syntax/refinement-diag-lambda-value-args-end-lambda.bnt",
+      "excluded": [
+        "Some(E0213)",
+        "Some(E0201)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/syntax/refinement-diag-lambda-value-args-short-body.bnt",
+      "excluded": [
+        "Some(E0201)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/syntax/refinement-diag-missing-binder.bnt",
+      "excluded": [
+        "Some(E0201)",
+        "Some(E0201)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/syntax/refinement-syntax-det-l14-range-keyword-on-data-rejected.bnt",
+      "excluded": [
+        "Some(E0425)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/syntax/refinement-syntax-r6-proof-steps-too-large-rejected.bnt",
+      "excluded": [
+        "Some(E0201)",
+        "Some(E0201)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/alias-mixed-missing-type.bnt",
+      "excluded": [
+        "Some(E0410)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/alias-range-group-effects.bnt",
+      "definitions": 7,
+      "scopes": {
+        "inScope": 7
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 7
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/alias-range-group-endpoint-variable-port.bnt",
+      "excluded": [
+        "Some(E0520)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/alias-range-group-mixed.bnt",
+      "definitions": 2,
+      "scopes": {
+        "inScope": 2
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 2
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/alias-range-group-path-endpoint.bnt",
+      "definitions": 2,
+      "scopes": {
+        "inScope": 2
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 2
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/alias-range-group-single-width.bnt",
+      "excluded": [
+        "Some(E0520)",
+        "Some(E0520)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/alias-range-group-single.bnt",
+      "definitions": 5,
+      "scopes": {
+        "inScope": 5
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 5
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/alias-range-group-too-few.bnt",
+      "excluded": [
+        "Some(E0520)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/alias-range-group-too-many.bnt",
+      "excluded": [
+        "Some(E0520)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/alias-range-group-two-endpoints.bnt",
+      "definitions": 2,
+      "scopes": {
+        "inScope": 2
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 2
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/alias-range-group-wrong-kind.bnt",
+      "excluded": [
+        "Some(E0520)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/binding-constructor-record.bnt",
+      "definitions": 5,
+      "scopes": {
+        "accessor": 1,
+        "inScope": 4
+      },
+      "coverage": {
+        "matches": 1,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 4
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/binding-lambda-handler.bnt",
+      "definitions": 3,
+      "scopes": {
+        "inScope": 3
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 3
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/binding-method-project",
+      "definitions": 7,
+      "scopes": {
+        "inScope": 7
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 2,
+      "surfaceChecks": 5
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/binding-nested.bnt",
+      "definitions": 3,
+      "scopes": {
+        "inScope": 3
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 3
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/binding-return-argument.bnt",
+      "definitions": 4,
+      "scopes": {
+        "inScope": 4
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 4
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/function-proof-steps-accepted.bnt",
+      "definitions": 2,
+      "scopes": {
+        "inScope": 2
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 2
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/method-proof-steps-duplicate.bnt",
+      "excluded": [
+        "Some(E0803)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/method-proof-steps-owned.bnt",
+      "definitions": 5,
+      "scopes": {
+        "inScope": 5
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 2,
+      "surfaceChecks": 3
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/method-proof-steps-project",
+      "definitions": 7,
+      "scopes": {
+        "inScope": 7
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 2,
+      "surfaceChecks": 5
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/method-proof-steps-zero.bnt",
+      "excluded": [
+        "Some(E0201)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/range-parameter-arguments.bnt",
+      "excluded": [
+        "Some(E0520)",
+        "Some(E0520)",
+        "Some(E0520)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/range-parameter-kind.bnt",
+      "excluded": [
+        "Some(E0520)",
+        "Some(E0520)",
+        "Some(E0520)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/range-undetermined.bnt",
+      "excluded": [
+        "Some(E0519)",
+        "Some(E0519)",
+        "Some(E0519)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-alias-value-args-missing.bnt",
+      "excluded": [
+        "Some(E0402)",
+        "Some(E0402)",
+        "Some(E0416)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-e0474-absent-local.bnt",
+      "excluded": [
+        "Some(E0474)",
+        "Some(E0474)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-e0474-argument.bnt",
+      "excluded": [
+        "Some(E0474)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-e0474-const.bnt",
+      "excluded": [
+        "Some(E0474)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-e0474-constructor-argument.bnt",
+      "excluded": [
+        "Some(E0474)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-e0474-counterexample-show.bnt",
+      "excluded": [
+        "Some(E0474)",
+        "Some(E0474)",
+        "Some(E0474)",
+        "Some(E0474)",
+        "Some(E0474)",
+        "Some(E0474)",
+        "Some(E0474)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-e0474-field.bnt",
+      "excluded": [
+        "Some(E0474)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-e0474-known-facts-limit.bnt",
+      "excluded": [
+        "Some(E0474)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-e0474-literal-display.bnt",
+      "excluded": [
+        "Some(E0474)",
+        "Some(E0474)",
+        "Some(E0474)",
+        "Some(E0474)",
+        "Some(E0474)",
+        "Some(E0474)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-e0474-record-unproved.bnt",
+      "excluded": [
+        "Some(E0474)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-e0474-slot-contravariant.bnt",
+      "excluded": [
+        "Some(E0474)",
+        "Some(E0474)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-e0474-slot-inner.bnt",
+      "excluded": [
+        "Some(E0474)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-e0474-unproved-atom.bnt",
+      "excluded": [
+        "Some(E0474)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-e0474-unproved-goal.bnt",
+      "excluded": [
+        "Some(E0474)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-e0474-unproved-nonempty.bnt",
+      "excluded": [
+        "Some(E0474)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-e0474-unproved-premise.bnt",
+      "excluded": [
+        "Some(E0474)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-e0474-unproved-string.bnt",
+      "excluded": [
+        "Some(E0474)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-e0475-steps-exhausted-constant.bnt",
+      "definitions": 1,
+      "scopes": {
+        "inScope": 1
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 1
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-e0475-steps-exhausted-method.bnt",
+      "excluded": [
+        "Some(E0475)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-e0475-steps-exhausted.bnt",
+      "excluded": [
+        "Some(E0475)",
+        "Some(E0475)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-e0481-coefficient-representation.bnt",
+      "excluded": [
+        "Some(E0481)",
+        "Some(E0481)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-implementation-target.bnt",
+      "excluded": [
+        "Some(E0479)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-list-element.bnt",
+      "excluded": [
+        "Some(E0474)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-list-value-length-binding-annotation.bnt",
+      "definitions": 3,
+      "scopes": {
+        "inScope": 3
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 3
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-list-value-length-bytes-from-list.bnt",
+      "definitions": 2,
+      "scopes": {
+        "inScope": 2
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 2
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-list-value-length-closed-binding.bnt",
+      "definitions": 2,
+      "scopes": {
+        "inScope": 2
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 2
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-list-value-length-contravariant-bound.bnt",
+      "definitions": 4,
+      "scopes": {
+        "inScope": 4
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 4
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-list-value-length-dependent-result.bnt",
+      "definitions": 4,
+      "scopes": {
+        "inScope": 4
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 4
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-list-value-length-from-characters.bnt",
+      "definitions": 2,
+      "scopes": {
+        "inScope": 2
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 2
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-list-value-length-length-equal.bnt",
+      "definitions": 3,
+      "scopes": {
+        "inScope": 3
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 3
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-list-value-length-list-at.bnt",
+      "definitions": 2,
+      "scopes": {
+        "inScope": 2
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 2
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-list-value-length-nonempty-head.bnt",
+      "definitions": 2,
+      "scopes": {
+        "inScope": 2
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 2
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-list-value-length-positive-length.bnt",
+      "definitions": 3,
+      "scopes": {
+        "inScope": 3
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 3
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-list-value-length-return-type.bnt",
+      "definitions": 2,
+      "scopes": {
+        "inScope": 2
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 2
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-list-value-length-sum-with-variable.bnt",
+      "definitions": 3,
+      "scopes": {
+        "inScope": 3
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 3
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-list-value-length-upper-bound.bnt",
+      "definitions": 3,
+      "scopes": {
+        "inScope": 3
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 3
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-o069-accepted.bnt",
+      "definitions": 6,
+      "scopes": {
+        "inScope": 6
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 6
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-o069-data-contravariant.bnt",
+      "excluded": [
+        "Some(E0474)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-o069-data-invariant.bnt",
+      "excluded": [
+        "Some(E0401)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-o069-dependent-three.bnt",
+      "excluded": [
+        "Some(E0474)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-o069-dependent.bnt",
+      "excluded": [
+        "Some(E0474)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-o069-fail-shrink.bnt",
+      "excluded": [
+        "Some(E0501)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-o069-fail-type.bnt",
+      "excluded": [
+        "Some(E0401)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-o069-list-parameter.bnt",
+      "excluded": [
+        "Some(E0474)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-o069-map-key.bnt",
+      "excluded": [
+        "Some(E0401)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-o069-names.bnt",
+      "excluded": [
+        "Some(E0454)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-o069-option-in-result.bnt",
+      "excluded": [
+        "Some(E0474)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-o069-parameter-of-parameter.bnt",
+      "excluded": [
+        "Some(E0474)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-o069-parameter.bnt",
+      "excluded": [
+        "Some(E0474)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-o069-reference.bnt",
+      "excluded": [
+        "Some(E0401)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-o069-result.bnt",
+      "excluded": [
+        "Some(E0474)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-o069-resume.bnt",
+      "excluded": [
+        "Some(E0474)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-o069-set.bnt",
+      "excluded": [
+        "Some(E0401)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-o069-standard-signature.bnt",
+      "excluded": [
+        "Some(E0474)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/refinement-partial-placeholder.bnt",
+      "excluded": [
+        "Some(E0476)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/scope-effect-at-help.bnt",
+      "excluded": [
+        "Some(E0519)",
+        "Some(E0519)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/scope-legacy-at-help.bnt",
+      "excluded": [
+        "Some(E0459)",
+        "Some(E0459)",
+        "Some(E0460)",
+        "Some(E0459)",
+        "Some(E0459)",
+        "Some(E0462)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/scope-legacy-at-index.bnt",
+      "excluded": [
+        "Some(E0520)",
+        "Some(E0520)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/scope-rule-undetermined.bnt",
+      "excluded": [
+        "Some(E0519)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/scope-widen-undetermined.bnt",
+      "excluded": [
+        "Some(E0519)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/types/trait-proof-steps.bnt",
+      "excluded": [
+        "Some(E0802)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/warnings/w0405-dynamic-denied.bnt",
+      "definitions": 2,
+      "scopes": {
+        "inScope": 2
+      },
+      "coverage": {
+        "matches": 1,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 2
+    },
+    {
+      "group": "golden",
+      "name": "testdata/warnings/w0405-dynamic.bnt",
+      "definitions": 2,
+      "scopes": {
+        "inScope": 2
+      },
+      "coverage": {
+        "matches": 1,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 2
+    },
+    {
+      "group": "golden",
+      "name": "testdata/warnings/w0405-effect-denied.bnt",
+      "definitions": 2,
+      "scopes": {
+        "inScope": 2
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 2
+    },
+    {
+      "group": "golden",
+      "name": "testdata/warnings/w0405-effect.bnt",
+      "definitions": 2,
+      "scopes": {
+        "inScope": 2
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 2
+    },
+    {
+      "group": "golden",
+      "name": "testdata/warnings/w0405-type-denied.bnt",
+      "definitions": 2,
+      "scopes": {
+        "inScope": 2
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 2
+    },
+    {
+      "group": "golden",
+      "name": "testdata/warnings/w0405-type.bnt",
+      "definitions": 2,
+      "scopes": {
+        "inScope": 2
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 2
+    },
+    {
+      "group": "golden",
+      "name": "testdata/warnings/w0406-bad-pattern.bnt",
+      "excluded": [
+        "Some(E0459)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/warnings/w0406-bad-target.bnt",
+      "excluded": [
+        "Some(E0460)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/warnings/w0406-not-shown.bnt",
+      "definitions": 2,
+      "scopes": {
+        "inScope": 2
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 2
+    },
+    {
+      "group": "golden",
+      "name": "testdata/warnings/w0406-outside.bnt",
+      "excluded": [
+        "Some(E0462)"
+      ],
+      "definitions": 0,
+      "scopes": {},
+      "coverage": null,
+      "implementations": 0,
+      "surfaceChecks": 0
+    },
+    {
+      "group": "golden",
+      "name": "testdata/warnings/w0406-path-bases-denied.bnt",
+      "definitions": 1,
+      "scopes": {
+        "inScope": 1
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 1
+    },
+    {
+      "group": "golden",
+      "name": "testdata/warnings/w0406-path-bases.bnt",
+      "definitions": 1,
+      "scopes": {
+        "inScope": 1
+      },
+      "coverage": {
+        "matches": 0,
+        "bindings": 0
+      },
+      "implementations": 0,
+      "surfaceChecks": 1
     }
   ],
   "routingManifest": "routing-manifest.json",
   "coverageExports": {
     "named-": {
-      "version": 4,
+      "version": 8,
       "boundaryCases": 10,
       "randomCases": 0,
       "seedXor": 0,
@@ -25849,7 +28060,7 @@
       ]
     },
     "named-all-": {
-      "version": 4,
+      "version": 8,
       "boundaryCases": 20,
       "randomCases": 10000,
       "seedXor": 57793,
@@ -25877,7 +28088,7 @@
       ]
     },
     "future-": {
-      "version": 4,
+      "version": 8,
       "boundaryCases": 28,
       "randomCases": 10000,
       "seedXor": 57793,
@@ -25915,6 +28126,27 @@
     }
   },
   "programReports": {
+    "surfaceCountsRule": "全プログラムのバッチの比較の件数を群と分類ごとに固定する。固定の入力表で Rust の拒否と、カタログの対象外の名前を参照する入力を除き、標準の本体の行を数えず、未変換は outOfScope に数える。getter は加えず、実装は一件と数える。",
+    "surfaceCounts": {
+      "golden": {
+        "matched": 1193,
+        "tailMatchNormalized": 0,
+        "outOfScope": 0,
+        "lazyRestriction": 0,
+        "mismatched": 0,
+        "preparationFailure": 0
+      },
+      "random": {
+        "matched": 50778,
+        "tailMatchNormalized": 0,
+        "outOfScope": 0,
+        "lazyRestriction": 0,
+        "mismatched": 0,
+        "preparationFailure": 0
+      }
+    }
+  },
+  "historicalProgramReports": {
     "desugarDefinitions": {
       "outside": 0,
       "mismatched": 0,
@@ -25923,347 +28155,32 @@
     },
     "surfaceCounts": {
       "q11": 1,
-      "preparationFailure": 0,
-      "outOfScope": 19,
-      "mismatched": 0,
-      "matched": 51742,
+      "preparationFailure": 10,
+      "outOfScope": 8,
+      "mismatched": 1,
+      "matched": 51732,
       "lazyRestriction": 0
     },
     "surfaceOutcomes": [
       {
-        "unconvertiblePrims": [
-          "Task.await",
-          "TaskGroup.spawn"
-        ],
+        "unconvertiblePrims": [],
         "q11Paths": [],
         "nonUnitReplacements": 0,
         "kind": "definition",
-        "input": "testdata/network/respond-twice.bnt",
+        "input": "testdata/warnings/width-arithmetic.bnt",
         "group": "golden",
         "error": {
-          "reason": "unknown primitive",
+          "reason": "type or certificate check failed",
           "path": [
             0,
             0,
-            1,
-            0,
-            1,
-            0,
-            0
+            1
           ],
-          "ancestors": [
-            {
-              "tag": "other",
-              "path": [
-                0,
-                0
-              ]
-            },
-            {
-              "tag": "other",
-              "path": [
-                0,
-                0,
-                1,
-                0
-              ]
-            },
-            {
-              "tag": "call",
-              "path": [
-                0,
-                0,
-                1,
-                0,
-                1,
-                0
-              ]
-            },
-            {
-              "tag": "other",
-              "path": [
-                0,
-                0,
-                1,
-                0,
-                1,
-                0,
-                0
-              ]
-            }
-          ]
+          "ancestors": []
         },
-        "diagnosis": "classified",
+        "diagnosis": "requiresReview",
         "definition": "fn:43",
-        "category": "outOfScope"
-      },
-      {
-        "unconvertiblePrims": [
-          "Task.await",
-          "TaskGroup.spawn"
-        ],
-        "q11Paths": [],
-        "nonUnitReplacements": 0,
-        "kind": "definition",
-        "input": "testdata/network/status-above-range.bnt",
-        "group": "golden",
-        "error": {
-          "reason": "unknown primitive",
-          "path": [
-            0,
-            0,
-            1,
-            0,
-            1,
-            0,
-            0
-          ],
-          "ancestors": [
-            {
-              "tag": "other",
-              "path": [
-                0,
-                0
-              ]
-            },
-            {
-              "tag": "other",
-              "path": [
-                0,
-                0,
-                1,
-                0
-              ]
-            },
-            {
-              "tag": "call",
-              "path": [
-                0,
-                0,
-                1,
-                0,
-                1,
-                0
-              ]
-            },
-            {
-              "tag": "other",
-              "path": [
-                0,
-                0,
-                1,
-                0,
-                1,
-                0,
-                0
-              ]
-            }
-          ]
-        },
-        "diagnosis": "classified",
-        "definition": "fn:43",
-        "category": "outOfScope"
-      },
-      {
-        "unconvertiblePrims": [
-          "Task.await",
-          "TaskGroup.spawn"
-        ],
-        "q11Paths": [],
-        "nonUnitReplacements": 0,
-        "kind": "definition",
-        "input": "testdata/network/status-below-range.bnt",
-        "group": "golden",
-        "error": {
-          "reason": "unknown primitive",
-          "path": [
-            0,
-            0,
-            1,
-            0,
-            1,
-            0,
-            0
-          ],
-          "ancestors": [
-            {
-              "tag": "other",
-              "path": [
-                0,
-                0
-              ]
-            },
-            {
-              "tag": "other",
-              "path": [
-                0,
-                0,
-                1,
-                0
-              ]
-            },
-            {
-              "tag": "call",
-              "path": [
-                0,
-                0,
-                1,
-                0,
-                1,
-                0
-              ]
-            },
-            {
-              "tag": "other",
-              "path": [
-                0,
-                0,
-                1,
-                0,
-                1,
-                0,
-                0
-              ]
-            }
-          ]
-        },
-        "diagnosis": "classified",
-        "definition": "fn:43",
-        "category": "outOfScope"
-      },
-      {
-        "unconvertiblePrims": [
-          "Task.await",
-          "TaskGroup.spawn"
-        ],
-        "q11Paths": [],
-        "nonUnitReplacements": 0,
-        "kind": "definition",
-        "input": "testdata/network/status-informational.bnt",
-        "group": "golden",
-        "error": {
-          "reason": "unknown primitive",
-          "path": [
-            0,
-            0,
-            1,
-            0,
-            1,
-            0,
-            0
-          ],
-          "ancestors": [
-            {
-              "tag": "other",
-              "path": [
-                0,
-                0
-              ]
-            },
-            {
-              "tag": "other",
-              "path": [
-                0,
-                0,
-                1,
-                0
-              ]
-            },
-            {
-              "tag": "call",
-              "path": [
-                0,
-                0,
-                1,
-                0,
-                1,
-                0
-              ]
-            },
-            {
-              "tag": "other",
-              "path": [
-                0,
-                0,
-                1,
-                0,
-                1,
-                0,
-                0
-              ]
-            }
-          ]
-        },
-        "diagnosis": "classified",
-        "definition": "fn:43",
-        "category": "outOfScope"
-      },
-      {
-        "unconvertiblePrims": [
-          "Task.await",
-          "TaskGroup.spawn"
-        ],
-        "q11Paths": [],
-        "nonUnitReplacements": 0,
-        "kind": "definition",
-        "input": "testdata/network/unanswered-exchange.bnt",
-        "group": "golden",
-        "error": {
-          "reason": "unknown primitive",
-          "path": [
-            0,
-            0,
-            1,
-            0,
-            1,
-            0,
-            0
-          ],
-          "ancestors": [
-            {
-              "tag": "other",
-              "path": [
-                0,
-                0
-              ]
-            },
-            {
-              "tag": "other",
-              "path": [
-                0,
-                0,
-                1,
-                0
-              ]
-            },
-            {
-              "tag": "call",
-              "path": [
-                0,
-                0,
-                1,
-                0,
-                1,
-                0
-              ]
-            },
-            {
-              "tag": "other",
-              "path": [
-                0,
-                0,
-                1,
-                0,
-                1,
-                0,
-                0
-              ]
-            }
-          ]
-        },
-        "diagnosis": "classified",
-        "definition": "fn:43",
-        "category": "outOfScope"
+        "category": "mismatched"
       },
       {
         "unconvertiblePrims": [
@@ -26275,13 +28192,14 @@
         "input": "testdata/concurrency/c12-deadlock.bnt",
         "group": "golden",
         "error": {
-          "reason": "unknown primitive",
+          "reason": "call signature is invalid",
           "path": [
             0,
             0,
+            1,
+            0,
             0,
             1,
-            2,
             1,
             0,
             0
@@ -26291,6 +28209,8 @@
               "tag": "returnE",
               "path": [
                 0,
+                0,
+                1,
                 0
               ]
             },
@@ -26298,6 +28218,8 @@
               "tag": "matchE",
               "path": [
                 0,
+                0,
+                1,
                 0,
                 0
               ]
@@ -26307,9 +28229,10 @@
               "path": [
                 0,
                 0,
+                1,
+                0,
                 0,
                 1,
-                2,
                 1,
                 0
               ]
@@ -26319,9 +28242,10 @@
               "path": [
                 0,
                 0,
+                1,
+                0,
                 0,
                 1,
-                2,
                 1,
                 0,
                 0
@@ -26343,13 +28267,14 @@
         "input": "testdata/concurrency/c12-group-released.bnt",
         "group": "golden",
         "error": {
-          "reason": "unknown primitive",
+          "reason": "call signature is invalid",
           "path": [
             0,
+            0,
+            1,
             1,
             1,
             0,
-            1,
             1,
             0,
             0
@@ -26359,33 +28284,10 @@
               "tag": "matchE",
               "path": [
                 0,
-                1,
-                1,
-                0
-              ]
-            },
-            {
-              "tag": "call",
-              "path": [
                 0,
                 1,
                 1,
-                0,
                 1,
-                1,
-                0
-              ]
-            },
-            {
-              "tag": "other",
-              "path": [
-                0,
-                1,
-                1,
-                0,
-                1,
-                1,
-                0,
                 0
               ]
             }
@@ -26406,14 +28308,15 @@
         "input": "testdata/concurrency/c12-group-join-await.bnt",
         "group": "golden",
         "error": {
-          "reason": "unknown primitive",
+          "reason": "call signature is invalid",
           "path": [
             0,
+            0,
+            1,
             1,
             1,
             0,
             1,
-            0,
             0
           ],
           "ancestors": [
@@ -26421,6 +28324,8 @@
               "tag": "other",
               "path": [
                 0,
+                0,
+                1,
                 1,
                 1,
                 0
@@ -26430,22 +28335,12 @@
               "tag": "call",
               "path": [
                 0,
+                0,
+                1,
                 1,
                 1,
                 0,
                 1,
-                0
-              ]
-            },
-            {
-              "tag": "other",
-              "path": [
-                0,
-                1,
-                1,
-                0,
-                1,
-                0,
                 0
               ]
             }
@@ -26453,73 +28348,6 @@
         },
         "diagnosis": "classified",
         "definition": "fn:43",
-        "category": "outOfScope"
-      },
-      {
-        "unconvertiblePrims": [
-          "Task.await",
-          "TaskGroup.spawn"
-        ],
-        "q11Paths": [],
-        "nonUnitReplacements": 0,
-        "kind": "definition",
-        "input": "testdata/network/redirect.bnt",
-        "group": "golden",
-        "error": {
-          "reason": "unknown primitive",
-          "path": [
-            0,
-            0,
-            1,
-            0,
-            1,
-            0,
-            0
-          ],
-          "ancestors": [
-            {
-              "tag": "other",
-              "path": [
-                0,
-                0
-              ]
-            },
-            {
-              "tag": "other",
-              "path": [
-                0,
-                0,
-                1,
-                0
-              ]
-            },
-            {
-              "tag": "call",
-              "path": [
-                0,
-                0,
-                1,
-                0,
-                1,
-                0
-              ]
-            },
-            {
-              "tag": "other",
-              "path": [
-                0,
-                0,
-                1,
-                0,
-                1,
-                0,
-                0
-              ]
-            }
-          ]
-        },
-        "diagnosis": "classified",
-        "definition": "fn:44",
         "category": "outOfScope"
       },
       {
@@ -26532,13 +28360,14 @@
         "input": "testdata/concurrency/c12-deadlock.bnt",
         "group": "golden",
         "error": {
-          "reason": "unknown primitive",
+          "reason": "call signature is invalid",
           "path": [
             0,
             1,
-            0,
+            1,
             1,
             0,
+            1,
             0
           ],
           "ancestors": [
@@ -26546,6 +28375,8 @@
               "tag": "other",
               "path": [
                 0,
+                1,
+                1,
                 1,
                 0
               ]
@@ -26555,107 +28386,10 @@
               "path": [
                 0,
                 1,
-                0,
-                1,
-                0
-              ]
-            },
-            {
-              "tag": "other",
-              "path": [
-                0,
-                1,
-                0,
-                1,
-                0,
-                0
-              ]
-            }
-          ]
-        },
-        "diagnosis": "classified",
-        "definition": "fn:44",
-        "category": "outOfScope"
-      },
-      {
-        "unconvertiblePrims": [
-          "TaskGroup.spawn"
-        ],
-        "q11Paths": [],
-        "nonUnitReplacements": 0,
-        "kind": "definition",
-        "input": "testdata/network/routes-and-post.bnt",
-        "group": "golden",
-        "error": {
-          "reason": "unknown primitive",
-          "path": [
-            0,
-            1,
-            1,
-            0,
-            0
-          ],
-          "ancestors": [
-            {
-              "tag": "call",
-              "path": [
-                0,
-                1,
-                1,
-                0
-              ]
-            },
-            {
-              "tag": "other",
-              "path": [
-                0,
                 1,
                 1,
                 0,
-                0
-              ]
-            }
-          ]
-        },
-        "diagnosis": "classified",
-        "definition": "fn:44",
-        "category": "outOfScope"
-      },
-      {
-        "unconvertiblePrims": [
-          "TaskGroup.spawn"
-        ],
-        "q11Paths": [],
-        "nonUnitReplacements": 0,
-        "kind": "definition",
-        "input": "testdata/network/todo194-json-parse-server.bnt",
-        "group": "golden",
-        "error": {
-          "reason": "unknown primitive",
-          "path": [
-            0,
-            1,
-            1,
-            0,
-            0
-          ],
-          "ancestors": [
-            {
-              "tag": "call",
-              "path": [
-                0,
                 1,
-                1,
-                0
-              ]
-            },
-            {
-              "tag": "other",
-              "path": [
-                0,
-                1,
-                1,
-                0,
                 0
               ]
             }
@@ -26676,12 +28410,13 @@
         "input": "testdata/concurrency/inherited_operation_task_location.bnt",
         "group": "golden",
         "error": {
-          "reason": "unknown primitive",
+          "reason": "call signature is invalid",
           "path": [
             0,
             0,
             1,
             0,
+            1,
             0,
             0,
             0
@@ -26691,6 +28426,8 @@
               "tag": "other",
               "path": [
                 0,
+                0,
+                1,
                 0
               ]
             },
@@ -26698,6 +28435,8 @@
               "tag": "other",
               "path": [
                 0,
+                0,
+                1,
                 0,
                 1,
                 0
@@ -26710,17 +28449,7 @@
                 0,
                 1,
                 0,
-                0,
-                0
-              ]
-            },
-            {
-              "tag": "other",
-              "path": [
-                0,
-                0,
                 1,
-                0,
                 0,
                 0,
                 0
@@ -26742,12 +28471,13 @@
         "input": "testdata/concurrency/r41-inherited-non-tail.bnt",
         "group": "golden",
         "error": {
-          "reason": "unknown primitive",
+          "reason": "call signature is invalid",
           "path": [
             0,
             0,
             1,
             0,
+            1,
             0,
             0,
             0
@@ -26757,6 +28487,8 @@
               "tag": "other",
               "path": [
                 0,
+                0,
+                1,
                 0
               ]
             },
@@ -26766,72 +28498,6 @@
                 0,
                 0,
                 1,
-                0
-              ]
-            },
-            {
-              "tag": "call",
-              "path": [
-                0,
-                0,
-                1,
-                0,
-                0,
-                0
-              ]
-            },
-            {
-              "tag": "other",
-              "path": [
-                0,
-                0,
-                1,
-                0,
-                0,
-                0,
-                0
-              ]
-            }
-          ]
-        },
-        "diagnosis": "classified",
-        "definition": "fn:45",
-        "category": "outOfScope"
-      },
-      {
-        "unconvertiblePrims": [
-          "Task.await",
-          "TaskGroup.spawn"
-        ],
-        "q11Paths": [],
-        "nonUnitReplacements": 0,
-        "kind": "definition",
-        "input": "testdata/network/todo198-cancelled-accept-reregisters.bnt",
-        "group": "golden",
-        "error": {
-          "reason": "unknown primitive",
-          "path": [
-            0,
-            0,
-            1,
-            0,
-            1,
-            1,
-            0,
-            0
-          ],
-          "ancestors": [
-            {
-              "tag": "other",
-              "path": [
-                0,
-                0
-              ]
-            },
-            {
-              "tag": "other",
-              "path": [
-                0,
                 0,
                 1,
                 0
@@ -26845,19 +28511,7 @@
                 1,
                 0,
                 1,
-                1,
-                0
-              ]
-            },
-            {
-              "tag": "other",
-              "path": [
                 0,
-                0,
-                1,
-                0,
-                1,
-                1,
                 0,
                 0
               ]
@@ -26879,15 +28533,16 @@
         "input": "testdata/concurrency/c12-cancelled-await.bnt",
         "group": "golden",
         "error": {
-          "reason": "unknown primitive",
+          "reason": "call signature is invalid",
           "path": [
             0,
+            0,
+            1,
             1,
             0,
             0,
             0,
             1,
-            0,
             0
           ],
           "ancestors": [
@@ -26895,6 +28550,8 @@
               "tag": "other",
               "path": [
                 0,
+                0,
+                1,
                 1,
                 0
               ]
@@ -26903,6 +28560,8 @@
               "tag": "other",
               "path": [
                 0,
+                0,
+                1,
                 1,
                 0,
                 0,
@@ -26913,24 +28572,13 @@
               "tag": "call",
               "path": [
                 0,
+                0,
+                1,
                 1,
                 0,
                 0,
                 0,
                 1,
-                0
-              ]
-            },
-            {
-              "tag": "other",
-              "path": [
-                0,
-                1,
-                0,
-                0,
-                0,
-                1,
-                0,
                 0
               ]
             }
@@ -26950,13 +28598,14 @@
         "input": "testdata/concurrency/c12-inherited-handler.bnt",
         "group": "golden",
         "error": {
-          "reason": "unknown primitive",
+          "reason": "call signature is invalid",
           "path": [
             0,
+            0,
+            1,
             1,
             0,
             1,
-            0,
             0,
             0,
             0
@@ -26966,6 +28615,8 @@
               "tag": "other",
               "path": [
                 0,
+                0,
+                1,
                 1,
                 0
               ]
@@ -26974,6 +28625,8 @@
               "tag": "other",
               "path": [
                 0,
+                0,
+                1,
                 1,
                 0,
                 1,
@@ -26984,22 +28637,11 @@
               "tag": "call",
               "path": [
                 0,
+                0,
+                1,
                 1,
                 0,
                 1,
-                0,
-                0,
-                0
-              ]
-            },
-            {
-              "tag": "other",
-              "path": [
-                0,
-                1,
-                0,
-                1,
-                0,
                 0,
                 0,
                 0
@@ -27012,159 +28654,20 @@
         "category": "outOfScope"
       },
       {
-        "unconvertiblePrims": [
-          "Task.await",
-          "TaskGroup.spawn"
-        ],
-        "q11Paths": [],
-        "nonUnitReplacements": 0,
-        "kind": "definition",
-        "input": "testdata/network/todo194-json-parse-server.bnt",
-        "group": "golden",
-        "error": {
-          "reason": "unknown primitive",
-          "path": [
-            0,
-            0,
-            1,
-            0,
-            1,
-            1,
-            0,
-            0
-          ],
-          "ancestors": [
-            {
-              "tag": "other",
-              "path": [
-                0,
-                0
-              ]
-            },
-            {
-              "tag": "other",
-              "path": [
-                0,
-                0,
-                1,
-                0
-              ]
-            },
-            {
-              "tag": "call",
-              "path": [
-                0,
-                0,
-                1,
-                0,
-                1,
-                1,
-                0
-              ]
-            },
-            {
-              "tag": "other",
-              "path": [
-                0,
-                0,
-                1,
-                0,
-                1,
-                1,
-                0,
-                0
-              ]
-            }
-          ]
-        },
-        "diagnosis": "classified",
-        "definition": "fn:46",
-        "category": "outOfScope"
-      },
-      {
-        "unconvertiblePrims": [
-          "Task.await",
-          "TaskGroup.spawn"
-        ],
-        "q11Paths": [],
-        "nonUnitReplacements": 0,
-        "kind": "definition",
-        "input": "testdata/network/routes-and-post.bnt",
-        "group": "golden",
-        "error": {
-          "reason": "unknown primitive",
-          "path": [
-            0,
-            0,
-            1,
-            0,
-            1,
-            1,
-            0,
-            0
-          ],
-          "ancestors": [
-            {
-              "tag": "other",
-              "path": [
-                0,
-                0
-              ]
-            },
-            {
-              "tag": "other",
-              "path": [
-                0,
-                0,
-                1,
-                0
-              ]
-            },
-            {
-              "tag": "call",
-              "path": [
-                0,
-                0,
-                1,
-                0,
-                1,
-                1,
-                0
-              ]
-            },
-            {
-              "tag": "other",
-              "path": [
-                0,
-                0,
-                1,
-                0,
-                1,
-                1,
-                0,
-                0
-              ]
-            }
-          ]
-        },
-        "diagnosis": "classified",
-        "definition": "fn:47",
-        "category": "outOfScope"
-      },
-      {
         "unconvertiblePrims": [],
         "q11Paths": [
           [
             0,
+            0,
+            1,
             0
           ]
         ],
         "q11OriginalError": {
-          "reason": "type is not included in the expected type",
+          "reason": "type or certificate check failed",
           "path": [
             0,
             0,
-            1,
             1
           ]
         },

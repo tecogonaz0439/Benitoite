@@ -1,0 +1,374 @@
+[
+  {
+    "key": "testdata/syntax/pipe_rules.bnt",
+    "sourceSha256": "180c36a74b1a4b723c6c10044f8ada01e050a16f94417a65891540f7df66f244",
+    "exchangeSha256": [
+      "ca6ee771222616924b92ff3a88b2149c0293c693f82c2d69a159f573c5f5050b",
+      "496c3b9d426a7a221f9f8b07eaf0babc24f66232048d6cb2c07cfd2ab7630a68",
+      "680b753734b24c5a1497f730d8c3c48ce02048ebba5f5e4e251c33c5836217d4"
+    ],
+    "name": "main",
+    "declaration": [
+      0,
+      697,
+      701
+    ],
+    "obligation": {
+      "accepted": true,
+      "from": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(2)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(1485))))) })",
+      "kind": "CallArg { index: 1 }",
+      "leaves": null,
+      "number": 0,
+      "owner": 47,
+      "recordedContext": [
+        {
+          "call": 99,
+          "index": 0,
+          "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(2)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(1485))))) })"
+        },
+        {
+          "binding": 1485,
+          "type": "Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(2)), [], RangeIndex(None))], RangeIndex(None))"
+        },
+        {
+          "fact": "True"
+        }
+      ],
+      "span": [
+        0,
+        831,
+        836
+      ],
+      "to": "Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(2)), [], RangeIndex(None))], RangeIndex(None))",
+      "value": null
+    },
+    "events": [
+      {
+        "attempt": "Full",
+        "context": [
+          {
+            "binding": 1485,
+            "type": "Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(2)), [], RangeIndex(None))], RangeIndex(None))"
+          },
+          {
+            "fact": "True"
+          }
+        ],
+        "event": "attempt",
+        "from": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(2)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(1485))))) })",
+        "number": 0,
+        "owner": 47
+      },
+      {
+        "accepted": true,
+        "event": "result",
+        "leaves": 0,
+        "number": 0,
+        "owner": 47
+      }
+    ],
+    "relation": {
+      "inputSha256": "180c36a74b1a4b723c6c10044f8ada01e050a16f94417a65891540f7df66f244",
+      "uses": [
+        [
+          0,
+          "from"
+        ]
+      ],
+      "created": {
+        "base": "Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(2)), [], RangeIndex(None))], RangeIndex(None))",
+        "call": 99,
+        "event": "slot",
+        "index": 0,
+        "kind": "CallArg { index: 1 }",
+        "predicate": "Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(1485)))))",
+        "span": [
+          0,
+          831,
+          836
+        ],
+        "term": "Var(Local(BindingId(1485)))",
+        "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(8)), [Con(Builtin(BuiltinTypeId(2)), [], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Local(BindingId(1485))))) })"
+      },
+      "status": "unconfirmed",
+      "reason": "no slot rule for surface constructor 'pipe'"
+    }
+  },
+  {
+    "key": "random-0.bnt",
+    "sourceSha256": "36ff40d23293fa4d5d677c635d22259e2fd890712b5f3f3dc9b3093194c35857",
+    "exchangeSha256": [
+      "79b28e25e2734a88b9431d93cfdbae3b61ab8f07b53054c39677cd06361ebb37",
+      "8f969db085ace680eb0d9204c5d6b92a66f8c37933a995de179010f6374aaaef",
+      "74752f5de61c1cd6da01cf45c96ce7115a9cfee0d2a5a3aa26949246998fcf9d"
+    ],
+    "name": "formalClassUse",
+    "declaration": [
+      0,
+      6881,
+      6895
+    ],
+    "obligation": {
+      "accepted": true,
+      "from": "Refined(RefinedTy { base: Con(Adt(BindingId(314)), [Con(Adt(BindingId(314)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"v\"), pred: And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(315))) }, ConstructorIs { value: Var(Local(BindingId(1092))), constructor: ConName(Declared(BindingId(315))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(315))) }), Not(ConstructorIs { value: Var(Local(BindingId(1092))), constructor: ConName(Declared(BindingId(315))) }))), Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(316))) }, ConstructorIs { value: Var(Local(BindingId(1092))), constructor: ConName(Declared(BindingId(316))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(316))) }), Not(ConstructorIs { value: Var(Local(BindingId(1092))), constructor: ConName(Declared(BindingId(316))) })))) })",
+      "kind": "CallArg { index: 1 }",
+      "leaves": null,
+      "number": 22,
+      "owner": 88,
+      "recordedContext": [
+        {
+          "call": 959,
+          "index": 0,
+          "type": "Refined(RefinedTy { base: Con(Adt(BindingId(314)), [Con(Adt(BindingId(314)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"v\"), pred: And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(315))) }, ConstructorIs { value: Var(Local(BindingId(1092))), constructor: ConName(Declared(BindingId(315))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(315))) }), Not(ConstructorIs { value: Var(Local(BindingId(1092))), constructor: ConName(Declared(BindingId(315))) }))), Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(316))) }, ConstructorIs { value: Var(Local(BindingId(1092))), constructor: ConName(Declared(BindingId(316))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(316))) }), Not(ConstructorIs { value: Var(Local(BindingId(1092))), constructor: ConName(Declared(BindingId(316))) })))) })"
+        },
+        {
+          "binding": 1093,
+          "type": "Con(Adt(BindingId(314)), [Con(Builtin(BuiltinTypeId(2)), [], RangeIndex(None))], RangeIndex(None))"
+        },
+        {
+          "binding": 1092,
+          "type": "Con(Adt(BindingId(314)), [Con(Adt(BindingId(314)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None))], RangeIndex(None))"
+        },
+        {
+          "fact": "True"
+        }
+      ],
+      "span": [
+        0,
+        7734,
+        7735
+      ],
+      "to": "Con(Adt(BindingId(314)), [Con(Adt(BindingId(314)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None))], RangeIndex(None))",
+      "value": null
+    },
+    "events": [
+      {
+        "attempt": "Full",
+        "context": [
+          {
+            "binding": 1093,
+            "type": "Con(Adt(BindingId(314)), [Con(Builtin(BuiltinTypeId(2)), [], RangeIndex(None))], RangeIndex(None))"
+          },
+          {
+            "binding": 1092,
+            "type": "Con(Adt(BindingId(314)), [Con(Adt(BindingId(314)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None))], RangeIndex(None))"
+          },
+          {
+            "fact": "True"
+          }
+        ],
+        "event": "attempt",
+        "from": "Refined(RefinedTy { base: Con(Adt(BindingId(314)), [Con(Adt(BindingId(314)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"v\"), pred: And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(315))) }, ConstructorIs { value: Var(Local(BindingId(1092))), constructor: ConName(Declared(BindingId(315))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(315))) }), Not(ConstructorIs { value: Var(Local(BindingId(1092))), constructor: ConName(Declared(BindingId(315))) }))), Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(316))) }, ConstructorIs { value: Var(Local(BindingId(1092))), constructor: ConName(Declared(BindingId(316))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(316))) }), Not(ConstructorIs { value: Var(Local(BindingId(1092))), constructor: ConName(Declared(BindingId(316))) })))) })",
+        "number": 22,
+        "owner": 88
+      },
+      {
+        "accepted": true,
+        "event": "result",
+        "leaves": 0,
+        "number": 22,
+        "owner": 88
+      }
+    ],
+    "relation": {
+      "inputSha256": "36ff40d23293fa4d5d677c635d22259e2fd890712b5f3f3dc9b3093194c35857",
+      "uses": [
+        [
+          22,
+          "from"
+        ]
+      ],
+      "created": {
+        "base": "Con(Adt(BindingId(314)), [Con(Adt(BindingId(314)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None))], RangeIndex(None))",
+        "call": 959,
+        "event": "slot",
+        "index": 0,
+        "kind": "CallArg { index: 1 }",
+        "predicate": "And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(315))) }, ConstructorIs { value: Var(Local(BindingId(1092))), constructor: ConName(Declared(BindingId(315))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(315))) }), Not(ConstructorIs { value: Var(Local(BindingId(1092))), constructor: ConName(Declared(BindingId(315))) }))), And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(316))) }, ConstructorIs { value: Var(Local(BindingId(1092))), constructor: ConName(Declared(BindingId(316))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(316))) }), Not(ConstructorIs { value: Var(Local(BindingId(1092))), constructor: ConName(Declared(BindingId(316))) }))), True))",
+        "span": [
+          0,
+          7734,
+          7735
+        ],
+        "term": "Var(Local(BindingId(1092)))",
+        "type": "Refined(RefinedTy { base: Con(Adt(BindingId(314)), [Con(Adt(BindingId(314)), [Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))], RangeIndex(None))], RangeIndex(None)), binder: BinderName(\"v\"), pred: And(Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(315))) }, ConstructorIs { value: Var(Local(BindingId(1092))), constructor: ConName(Declared(BindingId(315))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(315))) }), Not(ConstructorIs { value: Var(Local(BindingId(1092))), constructor: ConName(Declared(BindingId(315))) }))), Or(And(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(316))) }, ConstructorIs { value: Var(Local(BindingId(1092))), constructor: ConName(Declared(BindingId(316))) }), And(Not(ConstructorIs { value: Var(Bound(0)), constructor: ConName(Declared(BindingId(316))) }), Not(ConstructorIs { value: Var(Local(BindingId(1092))), constructor: ConName(Declared(BindingId(316))) })))) })"
+      },
+      "status": "unconfirmed",
+      "reason": "no slot rule for surface constructor 'pipe'"
+    }
+  },
+  {
+    "key": "testdata/names/shadowing.bnt",
+    "sourceSha256": "236f6ce8b6cc7695b53db62f04023cb024ad7e4a32b133891d7b0992ac8f9587",
+    "exchangeSha256": [
+      "41bdad29e5db50caa81fa7f4bd1881b18b888529cc63bab5d90c57f2b456bb78",
+      "42719f46ac62f86d2f92e82c78042e956cf3d336a59b5ba88b0dc9fcde13cd82",
+      "356fd4a90942677bd666dc571d7dea12cd520f59eecf76d8a2fed8ecb66088b6"
+    ],
+    "name": "main",
+    "declaration": [
+      0,
+      132,
+      136
+    ],
+    "obligation": {
+      "accepted": true,
+      "from": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(1)) })",
+      "kind": "IfBranches",
+      "leaves": null,
+      "number": 0,
+      "owner": 43,
+      "recordedContext": [],
+      "span": [
+        0,
+        267,
+        268
+      ],
+      "to": "Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))",
+      "value": "Var(Local(BindingId(1465)))"
+    },
+    "events": [
+      {
+        "accepted": true,
+        "event": "result",
+        "leaves": 0,
+        "number": 0,
+        "owner": 43
+      }
+    ],
+    "relation": {
+      "inputSha256": "236f6ce8b6cc7695b53db62f04023cb024ad7e4a32b133891d7b0992ac8f9587",
+      "uses": [
+        [
+          0,
+          "from"
+        ]
+      ],
+      "created": {
+        "base": "Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))",
+        "binding": 1465,
+        "event": "binding",
+        "predicate": "Eq(Var(Bound(0)), Integer(1))",
+        "span": [
+          0,
+          178,
+          179
+        ],
+        "term": "Integer(1)",
+        "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Eq(Var(Bound(0)), Integer(1)) })"
+      },
+      "binding": {
+        "annotated": false,
+        "binding": 1465,
+        "expected": null,
+        "node": 5,
+        "normalizationError": null,
+        "ordinary": "Con(Builtin(BuiltinTypeId(0)), [], RangeIndex(None))",
+        "path": [
+          "bind"
+        ],
+        "rhs": [
+          178,
+          179
+        ],
+        "source": "crates/benitoite/testdata/names/shadowing.bnt",
+        "span": [
+          0,
+          168,
+          179
+        ],
+        "written": {
+          "refined": {
+            "base": {
+              "base": {
+                "name": "Integer"
+              }
+            },
+            "predicate": {
+              "eq": {
+                "left": {
+                  "var": {
+                    "index": 0
+                  }
+                },
+                "right": {
+                  "integer": {
+                    "value": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "status": "unconfirmed",
+      "reason": "related type could not be normalized from recorded context"
+    }
+  },
+  {
+    "key": "tests/fixtures/method-proof-steps/method-proof-steps-owned.bnt",
+    "sourceSha256": "28b81f166b21486b1032986bffbcc2837d0617f3fa22e47ccdf4fcd3e161ad3b",
+    "exchangeSha256": [
+      "1670b3b450b5eefed40c0cfe5e625f99e267e2ea8950c07817648c974c91cb69",
+      "6393da99a9dabefed9eb022c43f97e215e31ce2e5553a016dfb8810260b9c7da",
+      "c609c6461eb38e1aa417b515f18ec7573a7e9b7560028dbf93737411379e9312"
+    ],
+    "name": "main",
+    "declaration": [
+      0,
+      422,
+      426
+    ],
+    "obligation": {
+      "accepted": true,
+      "from": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(5)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Compare { sort: Unit, op: Eq, left: Var(Bound(0)), right: Unit } })",
+      "kind": "CallArg { index: 2 }",
+      "leaves": null,
+      "number": 3,
+      "owner": 47,
+      "recordedContext": [],
+      "span": [
+        0,
+        476,
+        478
+      ],
+      "to": "Con(Builtin(BuiltinTypeId(5)), [], RangeIndex(None))",
+      "value": "Unit"
+    },
+    "events": [
+      {
+        "accepted": true,
+        "event": "result",
+        "leaves": 0,
+        "number": 3,
+        "owner": 47
+      }
+    ],
+    "relation": {
+      "inputSha256": "28b81f166b21486b1032986bffbcc2837d0617f3fa22e47ccdf4fcd3e161ad3b",
+      "uses": [
+        [
+          3,
+          "from"
+        ]
+      ],
+      "created": {
+        "base": "Con(Builtin(BuiltinTypeId(5)), [], RangeIndex(None))",
+        "call": 68,
+        "event": "slot",
+        "index": 1,
+        "kind": "CallArg { index: 2 }",
+        "predicate": "Compare { sort: Unit, op: Eq, left: Var(Bound(0)), right: Unit }",
+        "span": [
+          0,
+          476,
+          478
+        ],
+        "term": "Unit",
+        "type": "Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(5)), [], RangeIndex(None)), binder: BinderName(\"v\"), pred: Compare { sort: Unit, op: Eq, left: Var(Bound(0)), right: Unit } })"
+      },
+      "status": "unconfirmed",
+      "reason": "written operand does not match the slot's source position"
+    }
+  }
+]

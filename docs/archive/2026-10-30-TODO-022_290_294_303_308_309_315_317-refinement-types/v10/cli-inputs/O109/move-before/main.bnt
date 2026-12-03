@@ -1,0 +1,14 @@
+//! main
+
+// version
+language "0.0.14" // keep
+
+dependency Text
+  path "deps/words"
+end dependency
+
+import Text.Value
+
+function main() -> Unit
+  ()
+end function

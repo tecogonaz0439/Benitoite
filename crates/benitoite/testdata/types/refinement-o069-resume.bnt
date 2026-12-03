@@ -1,0 +1,9 @@
+effect Source
+  function next() -> Integer{v | 0 < v}
+end effect
+function main() -> Unit
+  bind n <- handle next() with
+    case next() -> resume(0)
+  end handle
+  ()
+end function

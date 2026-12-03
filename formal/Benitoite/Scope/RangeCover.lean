@@ -4,25 +4,25 @@ import Benitoite.Scope.IPCover
 /-!
 # 一原子の被覆の判定: ポート・エンドポイント・ホストのパターン・`Range` 全体
 
-範囲付きのエフェクトの包含は、左の各原子を右のいずれか一原子が丸ごと覆うことで判定する（判断 5）。
+範囲付きのエフェクトの包含は、左の各原子を右のいずれか一原子が丸ごと覆うことで判定する（設計書 01-12「Domain and covering of operation target ranges」）。
 本ファイルは、`Scope/Cover.lean`（パスとホスト名）と `Scope/IPCover.lean`（IP）の一原子の被覆を
-構成子ごとに組み、L00.02 が L10 へ受け渡した義務のうち次を定めて示す。
+構成子ごとに組み、次を定めて示す。
 
 1. ポートの閉区間の被覆（区間の包含）と、エンドポイント（ホストのパターンとポートの区間の積）の被覆。
-   健全性・反射・推移と、内側が整形式のときの完全性（義務 5）。
+   健全性・反射・推移と、内側が整形式のときの完全性。
 2. ホストのパターンの被覆（ホスト名どうし・IP どうしだけを比べ、ホスト名と IP の組は覆わない）。
-3. `Range` 全体の被覆の判定と、健全性・反射・推移（義務 3 の全体）。Top は全ての範囲を覆い、非 Top は
+3. `Range` 全体の被覆の判定と、健全性・反射・推移。Top は全ての範囲を覆い、非 Top は
    Top を覆わない。非 Top は同じ種類の範囲だけを覆う。
-4. 和による被覆を判定しないこと（判断 5）。`0..9` の各ポートは `0..4` か `5..9` に所属するが、どちらの
+4. 和による被覆を判定しないこと。`0..9` の各ポートは `0..4` か `5..9` に所属するが、どちらの
    一区間も `0..9` を覆わない。
-5. 正規化と被覆の両立（義務 6 のうち範囲の部分）。正規化の前後で被覆は変わらない。正規形の範囲どうしでは
+5. 正規化と被覆の両立。正規化の前後で被覆は変わらない。正規形の範囲どうしでは
    相互の被覆が構造の等号を与え、整形式の範囲を同じ正規形へ写すのは所属が一致する範囲だけである。
    `/32`・`/128` の CIDR と同じアドレスの完全一致のほかに範囲を同一視せず、CIDR を合併しない。
 
 健全性の形: `r.Covers s` の健全性は意味の包含 `s.Sub r`（内側が先。`Range.Mem` についての包含）で述べる。
 被覆の判定は名前の種類を見ず、`Range.Sub` は全ての種類 `k` について種類に相対的な所属 `Range.MemK k` の包含を
 与える（`Covers.sound_memK`）ので、`Sub` の形がより強い言明になるためである。名前から種類への関数 κ を使う
-許可の関係は L10.5 が本ファイルの `Covers.sound_memK` を使って定める。完全性は `Sub` の形では内側の
+許可の関係は `Release/EffectCover.lean` が本ファイルの `Covers.sound_memK` を使って定める。完全性は `Sub` の形では内側の
 整形式性 `Range.WF` を前提に成り立つ（`covers_iff`）。`MemK` の形では内側が非 Top のときに限って成り立ち
 （`covers_iff_memK`）、内側が Top のときは成り立たない（`tree_root_memK_not_covers_top`。`/**` は種類 `path` の
 全ての対象を含むが、Top を覆わない）。
@@ -87,7 +87,7 @@ theorem empty_sub_not_covers :
   simp only [Mem, Fin.le_def] at hx
   omega
 
-/-- 和による被覆を判定しない（判断 5）。`0..9` の各ポートは `0..4` か `5..9` に所属するが、どちらの一区間も
+/-- 和による被覆を判定しない（設計書 01-12「Domain and covering of operation target ranges」）。`0..9` の各ポートは `0..4` か `5..9` に所属するが、どちらの一区間も
 `0..9` を覆わない。 -/
 theorem union_not_covers :
     (∀ x, (⟨0, 9⟩ : PortRange).Mem x → (⟨0, 4⟩ : PortRange).Mem x ∨ (⟨5, 9⟩ : PortRange).Mem x) ∧
@@ -228,7 +228,7 @@ end IPPattern
 namespace HostPattern
 
 /-- 外側 p が内側 q を覆う。ホスト名のパターンどうしと IP のパターンどうしだけを比べ、ホスト名と IP の組は
-覆わない（DET-01 の g。DNS による相互変換をしない）。 -/
+覆わない（DNS による相互変換をしない。設計書 01-12「Domain and covering of operation target ranges」）。 -/
 def Covers : HostPattern → HostPattern → Prop
   | .name p, .name q => p.Covers q
   | .ip p, .ip q => p.Covers q
@@ -333,7 +333,7 @@ theorem normalize_idem (p : HostPattern) : p.normalize.normalize = p.normalize :
 
 end HostPattern
 
-/-! ## エンドポイント（義務 5） -/
+/-! ## エンドポイント -/
 
 namespace EndpointPattern
 
@@ -348,7 +348,7 @@ theorem covers?_spec (p q : EndpointPattern) : p.covers? q = true ↔ p.Covers q
 
 instance (p q : EndpointPattern) : Decidable (p.Covers q) := decidable_of_iff _ (covers?_spec p q)
 
-/-- 健全性: ホストの被覆とポートの区間の包含から、エンドポイントの所属の包含が従う（義務 5）。 -/
+/-- 健全性: ホストの被覆とポートの区間の包含から、エンドポイントの所属の包含が従う。 -/
 theorem Covers.sound {p q : EndpointPattern} (h : p.Covers q) {t : Endpoint} (ht : q.Matches t) :
     p.Matches t :=
   ⟨h.1.sound ht.1, h.2.sound ht.2⟩
@@ -461,7 +461,7 @@ theorem Covers.trans {r s u : Range} (h₁ : r.Covers s) (h₂ : s.Covers u) : r
   · exact EndpointPattern.Covers.trans h₁ h₂
 
 /-- 正規形の範囲どうしでは、相互の被覆は構造の等号を与える。一原子どうしの言明であり、効果の行（原子の
-集合）の相互包含から等号を導くものではない（判断 5）。 -/
+集合）の相互包含から等号を導くものではない（設計書 01-12「Domain and covering of operation target ranges」）。 -/
 theorem Covers.antisymm {r s : Range} (hr : r.Canonical) (hs : s.Canonical)
     (h₁ : r.Covers s) (h₂ : s.Covers r) : r = s := by
   match r, s, hr, hs, h₁, h₂ with
@@ -530,7 +530,7 @@ theorem tree_root_memK_not_covers_top :
   | host _ => cases hk
   | endpoint _ => cases hk
 
-/-- 和による被覆を判定しない（判断 5）: 同じホストのパターンで、ポートの区間 `0..9` の対象は `0..4` か `5..9`
+/-- 和による被覆を判定しない（設計書 01-12「Domain and covering of operation target ranges」）: 同じホストのパターンで、ポートの区間 `0..9` の対象は `0..4` か `5..9`
 の範囲に所属するが、どちらの一原子も `0..9` の範囲を覆わない。 -/
 theorem endpoint_union_not_covers (h : HostPattern) :
     (∀ t, (Range.endpoint ⟨h, ⟨0, 9⟩⟩).Mem t →
@@ -547,7 +547,7 @@ theorem endpoint_union_not_covers (h : HostPattern) :
   | path _ => exact ht.elim
   | host _ => exact ht.elim
 
-/-! ### 正規化と被覆（義務 6 のうち範囲の部分） -/
+/-! ### 正規化と被覆 -/
 
 theorem covers_normalize_left (r s : Range) : r.normalize.Covers s ↔ r.Covers s := by
   cases r with

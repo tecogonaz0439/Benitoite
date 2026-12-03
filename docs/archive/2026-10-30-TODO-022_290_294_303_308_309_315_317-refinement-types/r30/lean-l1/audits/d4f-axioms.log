@@ -1,0 +1,17 @@
+'Benitoite.Release.Refinement.ScopedIOResponse.HttpResponse.typed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.ScopedIOResponse.HttpResponse.ground' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.ScopedIOResponse.HttpResponse.adequate' depends on axioms: [propext]
+'Benitoite.Release.Refinement.ScopedIOResponse.HttpResponse.rangesScoped' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.ScopedIOResponse.Payload.rangesScoped' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.ScopedIOResponse.Reply.rangesClosed' depends on axioms: [propext, Quot.sound]
+'Benitoite.Release.Refinement.ScopedIOResponse.sendIn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ScopedIOResponse.io_typed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ScopedIOResponse.io_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ModelHttp.send_response' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ModelHttp.normalRanges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.PredicateSimulation.scoped_reply_noMint' depends on axioms: [propext, Quot.sound]
+[lake-locked] wait=0s run=1s rc=0

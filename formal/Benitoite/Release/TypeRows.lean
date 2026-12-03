@@ -4,7 +4,7 @@ import Benitoite.Release.TypeSubstLemmas
 # Fail の内部を含む行の範囲
 
 潜在効果と Fail の型を同じ共有型上で辿る。行の像の一致は、最外の所属だけでは足りない
-（設計書 01-12「コア計算と脱糖」）。
+（設計書 01-12「Core calculus and desugaring」）。
 -/
 
 namespace Benitoite.Release

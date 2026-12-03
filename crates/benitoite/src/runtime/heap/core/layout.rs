@@ -1,9 +1,9 @@
-//! 対象の頭に続く中身の配置（設計書 02-08「値の表現」）。
+//! 対象の頭に続く中身の配置（設計書 02-08「Value representation」）。
 //! H1・H10 と O2: 不変の種類と長さから確保時と読み出し時に同じ配置を計算する。
 //! L1: 頭と中身は重ならず、offset は中身の整列を満たし、全体の Layout の中に収まる。
 //! L2: 長さの乗算、頭との加算、切り上げを検査し、全体は u32 の範囲に限る。
 
-// 中身の開始ポインタを計算する内部の層である（設計書 02-09「メモリの管理」）。
+// 中身の開始ポインタを計算する内部の層である（設計書 02-09「Memory management」）。
 #![allow(unsafe_code)]
 
 use super::super::value::{HostData, ObjKind, OpaqueData, Value};
@@ -28,7 +28,7 @@ pub(super) const CELL_BYTES: usize = std::mem::size_of::<CellPayload>();
 #[cfg(test)]
 pub(super) const DECIMAL_BYTES: usize = std::mem::size_of::<Decimal>();
 // Decimal の中身は core の decimal で写して返し、free_object で drop しない。
-// 所有の重複を防ぐため、Copy と解放不要の性質を型で確かめる（設計書 02-09「メモリの管理」）。
+// 所有の重複を防ぐため、Copy と解放不要の性質を型で確かめる（設計書 02-09「Memory management」）。
 const _: () = {
     const fn copy<T: Copy>() {}
     copy::<Decimal>();

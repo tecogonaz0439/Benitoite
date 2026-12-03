@@ -1,0 +1,30 @@
+Benitoite/Release/Refinement/Surface/MethodBodyRangeExamples.lean:53:6: warning: This simp argument is unused:
+  SubstEnv.typesOnly
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [implementation, ImplSig.dictTys, List.map_nil, bindParams, TypeCtx.values, List.nil_append,
+    List.length_nil, Tel.shiftV_zero, method, MethSig.tel, signatureTel, Tel.bind, Tel.rawBind, Tel.norm, Ty.rawBind,
+    Ty.norm, Eff.rawBind, typeEnvAt, instAtoms_nil, substAtoms_nil, rowFails, rawBindTys, List.nil_append, Eff.empty,
+    Eff.norm, Ty.normTys, Order.sortUnique]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Benitoite/Release/Refinement/Surface/MethodBodyRangeExamples.lean:54:27: warning: This simp argument is unused:
+  Ty.normTys
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [implementation, ImplSig.dictTys, List.map_nil, bindParams, TypeCtx.values, List.nil_append,
+    List.length_nil, Tel.shiftV_zero, method, MethSig.tel, signatureTel, Tel.bind, Tel.rawBind, Tel.norm, Ty.rawBind,
+    Ty.norm, Eff.rawBind, typeEnvAt, SubstEnv.typesOnly, instAtoms_nil, substAtoms_nil, rowFails, rawBindTys,
+    List.nil_append, Eff.empty, Eff.norm, Order.sortUnique]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Benitoite/Release/Refinement/Surface/MethodBodyRangeExamples.lean:54:39: warning: This simp argument is unused:
+  Order.sortUnique
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [implementation, ImplSig.dictTys, List.map_nil, bindParams, TypeCtx.values, List.nil_append,
+    List.length_nil, Tel.shiftV_zero, method, MethSig.tel, signatureTel, Tel.bind, Tel.rawBind, Tel.norm, Ty.rawBind,
+    Ty.norm, Eff.rawBind, typeEnvAt, SubstEnv.typesOnly, instAtoms_nil, substAtoms_nil, rowFails, rawBindTys,
+    List.nil_append, Eff.empty, Eff.norm, Ty.normTys]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

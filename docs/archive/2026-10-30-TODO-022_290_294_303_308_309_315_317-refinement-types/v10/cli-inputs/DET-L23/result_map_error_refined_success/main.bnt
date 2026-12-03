@@ -1,0 +1,7 @@
+function f(r: Result[Integer{v | 0 <= v}, IOError]) -> Result[Unit, String]
+  bind port: Integer{v | 0 <= v} <- try r |> Result.mapError(r: _, f: lambda(error) return IOError.message(error) end lambda) or return
+  return Result.Ok(())
+end function
+function main() -> Unit
+  ()
+end function

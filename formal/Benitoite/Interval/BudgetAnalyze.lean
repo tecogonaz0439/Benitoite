@@ -1,13 +1,14 @@
 import Benitoite.Interval.BudgetChildren
 import Benitoite.Interval.BudgetRange
 import Benitoite.Interval.BudgetSelect
+import Benitoite.Interval.ApproxAdapter
 
 /-!
 # 式・Block・腕列への共有予算の接続
 
-停止した残りは Top に退き、保存に成功した警告を保持する。
+停止時は正常値と返却値を Top に退け、保存に成功した警告を保持する。
 正常値の合成証明は BudgetNormal、警告の位置と原因の合成は別の証明で扱う。
-（設計書 01-12「区間解析の予算付きの式とフロー」）。
+（設計書 01-12「Budgeted expressions and flow for interval analysis」）。
 -/
 namespace Benitoite.Interval.BudgetAnalysis
 open Benitoite.Surface Benitoite.Release Budget
@@ -156,7 +157,7 @@ def expr : Nat → AbstractEnv → Expr → Analysis BaseApprox
       | _ => pure baseUnknown
     | .paren child => expr fuel env child
     | .constE _ child => expr fuel (clearLocals env) child
-    | .returnE _ child => do pure (← expr fuel env child).abrupt
+    | .returnE _ child => do pure (← expr fuel env child).returnFrom
     | .neg type child =>
       if negModeled type then do
         let value ← expr fuel env child
@@ -207,10 +208,12 @@ def expr : Nat → AbstractEnv → Expr → Analysis BaseApprox
           | some kind => pure (baseThen tested (← armListKind fuel kind env source (tested.rangeKind kind) arms))
           | none => do
             skipArms fuel arms
-            pure (baseThen tested (← unsupported))
+            let fallback ← unsupported
+            pure (baseThen tested { fallback with returned := .unknown })
     | .not child =>
       let value ← expr fuel env child
-      pure { baseBoolean (value.boolean.2, value.boolean.1) with mayFail := value.mayFail }
+      pure { baseBoolean (value.boolean.2, value.boolean.1) with
+        mayFail := value.mayFail, returned := value.returned }
     | .block body => block fuel env body
     | .ite condition yes no =>
       let tested ← expr fuel env condition
@@ -354,14 +357,15 @@ inductive Coverage where
   | complete | unsupported | stopped (reason : Halt)
   deriving DecidableEq, Repr
 
-/-- 保存列は逆順。context は本体終了前、after は次の本体へ渡す状態である。 -/
+/-- 保存列は逆順。context は本体終了前、after は次の本体へ渡す状態である。
+返却値の読出しは未対応と停止を記録した coverage を使う。 -/
 structure Report where
   approx : BaseApprox
   coverage : Coverage
   context : Context
   after : Budget.State
 
-/-- 停止時は正常値を Top に退けるが、保存済みの警告を捨てない。 -/
+/-- 停止時の正常値は全値域とし、停止理由と保存済み警告を残す。 -/
 def report (result : Except Halt BaseApprox) (ctx : Context) : Report :=
   let approx := match result with | .ok value => value | .error _ => baseUnknown
   let coverage := match result with
@@ -369,9 +373,26 @@ def report (result : Except Halt BaseApprox) (ctx : Context) : Report :=
     | .ok _ => if ctx.unsupported then .unsupported else .complete
   ⟨{ approx with warnings := ctx.warningsRev }, coverage, ctx, finishBody ctx.budget⟩
 
+/-- 完全に解析した返却値を読み、未対応と停止では各値の全域を使う。 -/
+def Report.returned (r : Report) : BaseValueApprox :=
+  match r.coverage with
+  | .complete => r.approx.returned
+  | .unsupported | .stopped _ => .unknown
+
+theorem report_ok_returned (value : BaseApprox) (ctx : Context) :
+    (report (.ok value) ctx).returned =
+      (if ctx.unsupported then BaseValueApprox.unknown else value.returned) := by
+  cases supported : ctx.unsupported <;> simp [Report.returned, report, supported]
+
 /-- 完走・停止のどちらでも、出力は保存に成功した警告列をそのまま含む。 -/
 theorem report_warnings (result : Except Halt BaseApprox) (ctx : Context) :
     (report result ctx).approx.warnings = ctx.warningsRev := rfl
+
+/-- 停止理由のある報告では、途中で未取得の返却値も全値域に含める。 -/
+theorem report_stopped_returned (reason : Halt) (ctx : Context) :
+    (report (.error reason) ctx).returned = BaseValueApprox.unknown ∧
+    (report (.error reason) ctx).coverage = .stopped reason :=
+  ⟨rfl, rfl⟩
 
 /-- 停止時の Top は未取得の正常値を捨てず、停止理由と保存済み警告を残す。 -/
 theorem report_stopped (reason : Halt) (ctx : Context) :
@@ -406,6 +427,27 @@ def Report.toAnalysisResult (output : Report) (type : Ty) : AnalysisResult :=
   ⟨fun value => value.type = type ∧ output.approx.Contains value,
     output.approx.mayFail, output.approx.warnings⟩
 
+/-- 同じ実解析の出力を共有層へ写す。return の近似は呼出し側が明示する。 -/
+def Report.sharedFlow (r : Report) (type : Ty)
+    (returned : Shared.ValueApprox) : Shared.FlowApprox :=
+  ⟨baseToShared type r.approx, returned, r.approx.mayFail⟩
+
+theorem Report.shared_normal (r : Report) (type : Ty)
+    (returned : Shared.ValueApprox) {v : ConcreteValue}
+    (h : (r.toAnalysisResult type).normal v) :
+    (r.sharedFlow type returned).NormalMem v.toApprox := by
+  change (baseToShared type r.approx).Mem v.toApprox
+  have inside := baseToShared_mem h.2
+  simpa only [h.1] using inside
+
+@[simp] theorem Report.shared_returned (r : Report) (type : Ty)
+    (returned : Shared.ValueApprox) (v : Shared.ApproxValue) :
+    (r.sharedFlow type returned).ReturnedMem v ↔ returned.Mem v := Iff.rfl
+
+@[simp] theorem Report.shared_mayFail (r : Report) (type : Ty)
+    (returned : Shared.ValueApprox) :
+    (r.sharedFlow type returned).mayFail = r.approx.mayFail := rfl
+
 /-- 共有予算を受け取る中心命題の入口。停止も成功と同じ射影を使う。 -/
 def analyze (env : AbstractEnv) (input : EvalInput) (parameters : Parameters) : AnalysisResult :=
   Report.toAnalysisResult
@@ -429,5 +471,145 @@ def analyzeBody (limits : Limits) (state : Budget.State) (fuel : Nat)
   else
     let (result, final) := bodyWork fuel seed limits ctx
     report result final
+
+section
+
+private def intervalBounds {kind : IntKind} : Interval kind → Option (Int × Int)
+  | .bottom => none
+  | .closed lo hi _ => some (lo, hi)
+
+private def returnExampleEnv := AbstractEnv.ofLocals []
+private def returnExampleKey : OperationKey := ⟨"Example.return", 0⟩
+
+-- return の型だけに一点を保存し、正常値と他の幅は Bottom とする。
+#guard
+  let cases : List (IntKind × Expr × Int) := [
+    (.integer8, .negInteger8 128, -128),
+    (.integer16, .literal (.integer16 32767), 32767),
+    (.integer32, .negInteger32 2147483648, -2147483648),
+    (.integer64, .literal (.integer ⟨19, by decide⟩), 19),
+    (.integer64, .negInt ⟨9223372036854775808, by decide⟩, -9223372036854775808),
+    (.integer64, .literal (.integer ⟨9223372036854775807, by decide⟩), 9223372036854775807),
+    (.unsignedInteger16, .literal (.unsignedInteger16 65535), 65535),
+    (.unsignedInteger32, .literal (.unsignedInteger32 4294967295), 4294967295),
+    (.unsignedInteger64, .literal (.unsignedInteger64 18446744073709551615), 18446744073709551615)]
+  cases.all fun (kind, operand, expected) =>
+    let result := analyzeExpr {} {} 64 returnExampleEnv returnExampleKey (.returnE kind.type operand)
+    decide (result.coverage = .complete ∧ result.approx.live = false ∧
+      result.approx.mayFail = false ∧ result.approx.warnings = [] ∧
+      result.context.next.surfacePreorder = 2) &&
+    cases.all fun (other, _, _) =>
+      decide (intervalBounds (result.approx.rangeKind other) = none ∧
+        intervalBounds (result.returned.rangeKind other) =
+          if kind = other then some (expected, expected) else none)
+
+-- Boolean と Unit の返却は、正常値を作らず、返却値の別の成分に入る。
+#guard
+  let run := fun type source => analyzeExpr {} {} 64 returnExampleEnv returnExampleKey (.returnE type source)
+  let boolean := run (.base .boolean) (.literal (.boolean true))
+  let unit := run (.base .unit) .unit
+  boolean.coverage = .complete ∧ boolean.approx.live = false ∧
+    boolean.returned.boolean = (false, true) ∧ boolean.returned.other = false ∧
+    unit.coverage = .complete ∧ unit.approx.live = false ∧
+    unit.returned.boolean = (false, false) ∧ unit.returned.other = true ∧
+    unit.returned.nonIntegerOther = true
+
+-- 子の正常値と既存の return を合流する。後続の return は番号だけを消費する。
+#guard
+  let type := IntKind.integer32.type
+  let ret := fun n => Expr.returnE type (.literal (.integer32 n))
+  let operand := Expr.ite (.local 0) (.last (ret 7)) (.last (.literal (.integer32 3)))
+  let source := Expr.block (.seq (.returnE type operand) (.last (ret 99)))
+  let env := AbstractEnv.ofLocals [topSlot (some (.base .boolean))]
+  let result := analyzeExpr {} {} 64 env returnExampleKey source
+  result.coverage = .complete ∧ result.approx.live = false ∧
+    intervalBounds (result.returned.rangeKind .integer32) = some (3, 7) ∧
+    result.context.identitiesRev.reverse.map (fun entry => entry.1.surfacePreorder) =
+      [0, 1, 2, 3, 4, 5, 6, 7, 8]
+
+-- 正常に継続する経路と先行の return が共にある順次。
+#guard
+  let type := IntKind.integer32.type
+  let ret := fun n => Expr.returnE type (.literal (.integer32 n))
+  let env := AbstractEnv.ofLocals [topSlot (some (.base .boolean))]
+  let head := Expr.ifOnly (.local 0) (.last (ret 7))
+  let result := analyzeExpr {} {} 64 env returnExampleKey (.block (.seq head (.last (ret 3))))
+  result.coverage = .complete ∧ intervalBounds (result.approx.rangeKind .integer32) = none ∧
+    intervalBounds (result.returned.rangeKind .integer32) = some (3, 7)
+
+#guard
+  let type := IntKind.integer32.type
+  let ret := Expr.returnE type (.literal (.integer32 7))
+  let env := AbstractEnv.ofLocals [topSlot (some (.base .boolean))]
+  let head := Expr.ifOnly (.local 0) (.last ret)
+  let result := analyzeExpr {} {} 64 env returnExampleKey
+    (.block (.seq head (.last (.literal (.integer32 5)))))
+  result.coverage = .complete ∧ intervalBounds (result.approx.rangeKind .integer32) = some (5, 5) ∧
+    intervalBounds (result.returned.rangeKind .integer32) = some (7, 7)
+
+-- 具体のワイルドカードの腕で返る 5 を含める。腕は番号だけを辿る。
+#guard
+  let type := IntKind.integer64.type
+  let ret := fun n => Expr.returnE type (.literal (.integer n))
+  let arms : Arms := .cons [⟨.wild, []⟩] none (.last (ret ⟨5, by decide⟩)) .nil
+  let env := AbstractEnv.ofLocals [topSlot (some (.base .boolean))]
+  let source := Expr.block (.seq (.matchE type (.local 0) arms) (.last (ret ⟨3, by decide⟩)))
+  let result := analyzeExpr {} {} 64 env returnExampleKey source
+  result.coverage = .unsupported ∧ result.context.independentRev.isEmpty = true ∧
+    intervalBounds (result.returned.rangeKind .integer64) =
+      some (-9223372036854775808, 9223372036854775807)
+
+-- not は同じ本体の返却値を保つ。短絡した右辺と偽の guard の本体は読まない。
+#guard
+  let type := IntKind.integer32.type
+  let ret := fun n => Expr.returnE type (.literal (.integer32 n))
+  let condition := Expr.not (.ite (.local 0) (.last (ret 7)) (.last (.literal (.boolean true))))
+  let shorted := Expr.and condition (ret 99)
+  let guarded := Expr.matchE type (.literal (.integer32 0))
+    (.cons [⟨.wild, []⟩] (some shorted) (.last (ret 77))
+      (.cons [⟨.wild, []⟩] none (.last (ret 3)) .nil))
+  let env := AbstractEnv.ofLocals [topSlot (some (.base .boolean))]
+  let result := analyzeExpr {} {} 64 env returnExampleKey guarded
+  result.coverage = .complete ∧ result.approx.live = false ∧
+    intervalBounds (result.returned.rangeKind .integer32) = some (3, 7)
+
+-- 親、try の独立入力、ラムダの別本体は、それぞれ自分の return だけを保持する。
+#guard
+  let type := IntKind.integer32.type
+  let ret := fun n => Expr.returnE type (.literal (.integer32 n))
+  let lambdaBody := Block.last (ret 11)
+  let parentBody := Block.seq (.tryOption [type] "Some" "None" (ret 7))
+    (.seq (.lam [] [] type .empty lambdaBody) (.last (ret 3)))
+  let parent := analyzeBody {} {} 64 "Example.parent" ⟨.function, parentBody, returnExampleEnv⟩
+  let lambda := analyzeBody {} {} 64 "Example.parent%body:4:0"
+    ⟨.lambda, lambdaBody, returnExampleEnv⟩
+  parent.coverage = .unsupported ∧ parent.approx.live = false ∧
+    intervalBounds (parent.approx.returned.rangeKind .integer32) = some (3, 3) ∧
+    intervalBounds (parent.returned.rangeKind .integer32) = some (-2147483648, 2147483647) ∧
+    parent.context.next.surfacePreorder = 9 ∧
+    (parent.context.independentRev.map fun input =>
+      (input.key, input.result.toOption.bind fun value =>
+        intervalBounds (value.returned.rangeKind .integer32))) = [(⟨"Example.parent", 2⟩, some (7, 7))] ∧
+    lambda.coverage = .complete ∧ lambda.context.independentRev.isEmpty = true ∧
+    intervalBounds (lambda.returned.rangeKind .integer32) = some (11, 11)
+
+-- オペランドの深さ停止と本体の事前停止を区別し、どちらも返却の全値域を読む。
+#guard
+  let source := Expr.returnE IntKind.integer32.type (.literal (.integer32 7))
+  let depth := analyzeExpr {} {} 1 returnExampleEnv returnExampleKey source
+  let limits : Limits := { whole := { operations := 0, items := 1000 } }
+  let before := analyzeBody limits {} 64 "Example.stop" ⟨.function, .last source, returnExampleEnv⟩
+  let kinds : List IntKind :=
+    [.integer64, .integer8, .integer16, .integer32, .unsignedInteger16, .unsignedInteger32, .unsignedInteger64]
+  decide (depth.coverage = .stopped .depth ∧ depth.context.next.surfacePreorder = 1 ∧
+    depth.approx.warnings = [] ∧
+    before.coverage = .stopped (.budget (.exceeded ⟨.whole, .operations⟩)) ∧
+    before.context.next = ⟨"Example.stop", 0⟩ ∧ before.approx.warnings = []) &&
+    [depth, before].all fun result =>
+      decide (result.returned.boolean = (true, true) ∧ result.returned.other = true ∧
+        result.returned.nonIntegerOther = true) &&
+      kinds.all fun kind => decide (intervalBounds (result.returned.rangeKind kind) = some (kind.min, kind.max))
+
+end
 
 end Benitoite.Interval.BudgetAnalysis

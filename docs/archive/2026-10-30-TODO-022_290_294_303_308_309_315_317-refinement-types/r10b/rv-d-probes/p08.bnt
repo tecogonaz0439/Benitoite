@@ -1,0 +1,14 @@
+function need(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+record Rc
+  n: Integer
+end record
+function f(r: Rc{x | true}) -> Unit
+  match r with
+    case Rc(n: k) -> need(n: k)
+  end match
+end function
+function main() -> Unit
+  ()
+end function

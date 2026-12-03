@@ -1,0 +1,52 @@
+record W
+  f0: Integer
+  f1: Integer{v | f0 < v}
+  f2: Integer{v | f1 < v}
+  f3: Integer{v | f2 < v}
+  f4: Integer{v | f3 < v}
+  f5: Integer{v | f4 < v}
+  f6: Integer{v | f5 < v}
+  f7: Integer{v | f6 < v}
+  f8: Integer{v | f7 < v}
+  f9: Integer{v | f8 < v}
+  f10: Integer{v | f9 < v}
+  f11: Integer{v | f10 < v}
+  f12: Integer{v | f11 < v}
+  f13: Integer{v | f12 < v}
+  f14: Integer{v | f13 < v}
+  f15: Integer{v | f14 < v}
+  f16: Integer{v | f15 < v}
+  f17: Integer{v | f16 < v}
+  f18: Integer{v | f17 < v}
+  f19: Integer{v | f18 < v}
+  f20: Integer{v | f19 < v}
+  f21: Integer{v | f20 < v}
+  f22: Integer{v | f21 < v}
+  f23: Integer{v | f22 < v}
+  f24: Integer{v | f23 < v}
+  f25: Integer{v | f24 < v}
+  f26: Integer{v | f25 < v}
+  f27: Integer{v | f26 < v}
+  f28: Integer{v | f27 < v}
+  f29: Integer{v | f28 < v}
+  f30: Integer{v | f29 < v}
+  f31: Integer{v | f30 < v}
+  f32: Integer{v | f31 < v}
+  f33: Integer{v | f32 < v}
+  f34: Integer{v | f33 < v}
+  f35: Integer{v | f34 < v}
+  f36: Integer{v | f35 < v}
+  f37: Integer{v | f36 < v}
+  f38: Integer{v | f37 < v}
+  f39: Integer{v | f38 < v}
+  f40: Integer{v | f39 < v}
+end record
+function f() -> W
+  return W(f0: 0, f1: 1, f2: 2, f3: 3, f4: 4, f5: 5, f6: 6, f7: 7, f8: 8, f9: 9, f10: 10, f11: 11, f12: 12, f13: 13, f14: 14, f15: 15, f16: 16, f17: 17, f18: 18, f19: 19, f20: 20, f21: 21, f22: 22, f23: 23, f24: 24, f25: 25, f26: 26, f27: 27, f28: 28, f29: 29, f30: 30, f31: 31, f32: 32, f33: 33, f34: 34, f35: 35, f36: 36, f37: 37, f38: 38, f39: 39, f40: 40)
+end function
+function g(w: W) -> W
+  return W(..w, f0: -1)
+end function
+function main() -> Unit
+  ()
+end function

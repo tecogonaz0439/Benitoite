@@ -1,0 +1,262 @@
+[
+  {
+    "name": "range-minimal",
+    "expectedAccepted": true,
+    "exit": 0,
+    "result": {
+      "ok": true
+    },
+    "stderr": "",
+    "matches": true,
+    "seconds": 0.329,
+    "inputs": [
+      {
+        "file": "named-programs-corpus.json",
+        "bytes": 28258,
+        "sha256": "10145c11b98df49b53708f74623a78d27d3e616c1b36edea9f45dbf1b2e4ffe8"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79067,
+        "sha256": "2f95bfacd9fee647c29193730bb9ce0f6e41149acff9114fbce71c1de08c78a1"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1968,
+        "sha256": "804944fa44f37b83a17f7999bc07523ee048107b56ee5e6d531c08143775050b"
+      }
+    ]
+  },
+  {
+    "name": "range-variable",
+    "expectedAccepted": true,
+    "exit": 0,
+    "result": {
+      "ok": true
+    },
+    "stderr": "",
+    "matches": true,
+    "seconds": 0.263,
+    "inputs": [
+      {
+        "file": "named-programs-corpus.json",
+        "bytes": 29568,
+        "sha256": "d1abfe8633602f4d9558a235ca5016cf47c88e2d4a9fad38e843376748ff3e3c"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79420,
+        "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1969,
+        "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+      }
+    ]
+  },
+  {
+    "name": "missing-range",
+    "expectedAccepted": false,
+    "exit": 1,
+    "result": {
+      "ok": false,
+      "error": {
+        "reason": "call signature is invalid",
+        "path": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "stderr": "",
+    "matches": true,
+    "seconds": 0.096,
+    "inputs": [
+      {
+        "file": "missing-range-corpus.json",
+        "bytes": 30981,
+        "sha256": "fa7a3f2673a8110b38491b61ca640d8c359457ea8620f317359c74bea69c6816"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79067,
+        "sha256": "2f95bfacd9fee647c29193730bb9ce0f6e41149acff9114fbce71c1de08c78a1"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1968,
+        "sha256": "804944fa44f37b83a17f7999bc07523ee048107b56ee5e6d531c08143775050b"
+      }
+    ]
+  },
+  {
+    "name": "extra-range",
+    "expectedAccepted": false,
+    "exit": 1,
+    "result": {
+      "ok": false,
+      "error": {
+        "reason": "call signature is invalid",
+        "path": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "stderr": "",
+    "matches": true,
+    "seconds": 0.111,
+    "inputs": [
+      {
+        "file": "extra-range-corpus.json",
+        "bytes": 31029,
+        "sha256": "6edb22754ab2faf7506cb3d18f2b4b96434a206e388af747d468c1099506e8ab"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79067,
+        "sha256": "2f95bfacd9fee647c29193730bb9ce0f6e41149acff9114fbce71c1de08c78a1"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1968,
+        "sha256": "804944fa44f37b83a17f7999bc07523ee048107b56ee5e6d531c08143775050b"
+      }
+    ]
+  },
+  {
+    "name": "outside-index",
+    "expectedAccepted": false,
+    "exit": 2,
+    "result": null,
+    "stderr": "surfaceCheck: range variable outside declaration",
+    "matches": true,
+    "seconds": 0.041,
+    "inputs": [
+      {
+        "file": "outside-index-corpus.json",
+        "bytes": 31003,
+        "sha256": "feedecbb3f8957c2fe4954414633e9d460778776a68cb51a5f7d96b7d6c9ea62"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79067,
+        "sha256": "2f95bfacd9fee647c29193730bb9ce0f6e41149acff9114fbce71c1de08c78a1"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1968,
+        "sha256": "804944fa44f37b83a17f7999bc07523ee048107b56ee5e6d531c08143775050b"
+      }
+    ]
+  },
+  {
+    "name": "wrong-kind",
+    "expectedAccepted": false,
+    "exit": 1,
+    "result": {
+      "ok": false,
+      "error": {
+        "reason": "call signature is invalid",
+        "path": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "stderr": "",
+    "matches": true,
+    "seconds": 0.096,
+    "inputs": [
+      {
+        "file": "wrong-kind-corpus.json",
+        "bytes": 31011,
+        "sha256": "9d2a0239a655a30b5cbd3dd3ee4b79e6694cd4c516da94211e6b9d9eef1f7b10"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79067,
+        "sha256": "2f95bfacd9fee647c29193730bb9ce0f6e41149acff9114fbce71c1de08c78a1"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1968,
+        "sha256": "804944fa44f37b83a17f7999bc07523ee048107b56ee5e6d531c08143775050b"
+      }
+    ]
+  },
+  {
+    "name": "different-variable",
+    "expectedAccepted": false,
+    "exit": 1,
+    "result": {
+      "ok": false,
+      "error": {
+        "reason": "type or certificate check failed",
+        "path": [
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "stderr": "",
+    "matches": true,
+    "seconds": 0.49,
+    "inputs": [
+      {
+        "file": "different-variable-corpus.json",
+        "bytes": 31019,
+        "sha256": "fb0e95892cd0c9a637a5150b53e777b25a788c463066bbda5f56072a295a5c2e"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79067,
+        "sha256": "2f95bfacd9fee647c29193730bb9ce0f6e41149acff9114fbce71c1de08c78a1"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1968,
+        "sha256": "804944fa44f37b83a17f7999bc07523ee048107b56ee5e6d531c08143775050b"
+      }
+    ]
+  },
+  {
+    "name": "two-variables-same",
+    "expectedAccepted": true,
+    "exit": 0,
+    "result": {
+      "ok": true
+    },
+    "stderr": "",
+    "matches": true,
+    "seconds": 0.163,
+    "inputs": [
+      {
+        "file": "two-variables-same-corpus.json",
+        "bytes": 31019,
+        "sha256": "5b6d8c1b25e30b3c9b73115074f75efae33b52ccfc506fb11deaff67aaed9850"
+      },
+      {
+        "file": "named-programs-builtins.json",
+        "bytes": 79067,
+        "sha256": "2f95bfacd9fee647c29193730bb9ce0f6e41149acff9114fbce71c1de08c78a1"
+      },
+      {
+        "file": "named-programs-stdlib.json",
+        "bytes": 1968,
+        "sha256": "804944fa44f37b83a17f7999bc07523ee048107b56ee5e6d531c08143775050b"
+      }
+    ]
+  }
+]

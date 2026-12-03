@@ -4,7 +4,7 @@ import Benitoite.Release.Lemmas.MembershipBase
 /-!
 # 値の所属の葉の規則（V-Checked）の補題
 
-設計書 01-12「型付け規則」の V-Checked（検査済みの対象の値 `checked(t)` は、名前 `O` の対象の種類が対象の種類に
+設計書 01-12「Typing rules」の V-Checked（検査済みの対象の値 `checked(t)` は、名前 `O` の対象の種類が対象の種類に
 合い、対象が範囲 R に所属するとき、範囲付きの値型 `O[R]` を持つ）について、次を置く。
 
 - 逆転・範囲の拡大・閉じた値の標準形は `Release/Lemmas/MembershipBase.lean` にある（保存の証明が使うので前に置く）。
@@ -39,7 +39,7 @@ theorem HasTypeVQ.not_checkedRequest_of_noValKind (hB : B.NoValKind) {Ψ C Γ t 
   rw [hB o] at hk
   cases hk
 
-/-- 値が保持する要求の型を持たない表（`valContent` が全て `none`。L40.3b の前の表と、`ModelTargets` の表）では、
+/-- 値が保持する要求の型を持たない表（`valContent` が全て `none`。保持する要求の型を入れる前の旧の表と、`ModelTargets` の表）では、
 検査済みの要求の値はどの型も持たない。 -/
 def Builtins.NoValContent (B : Builtins) : Prop := ∀ o, B.valContent o = none
 
@@ -142,7 +142,7 @@ theorem Pat.catchAll_of_matches_checked {p : Pat} {t}
   | con c ps => simp [Pat.matchVal] at h
   | list b r a => simp [Pat.matchVal] at h
 
-/-- 不透明型の網羅性は、検査済みの要求の値の場合（V-CheckedRequest に対応する値の形。L40.3b）を除いて判断しても
+/-- 不透明型の網羅性は、検査済みの要求の値の場合（V-CheckedRequest に対応する値の形。設計書 01-12「Held requests and built-in transitions」）を除いて判断しても
 同じである。範囲が Top の型では不透明型の定数が、Top でない型では検査済みの対象の値が既に属し、どちらにも当たるのは
 変数か `_` のパターンだけなので、検査済みの要求の値にも当たる。 -/
 theorem Exhaustive.opaque_iff_noRequest {o ix ps} :

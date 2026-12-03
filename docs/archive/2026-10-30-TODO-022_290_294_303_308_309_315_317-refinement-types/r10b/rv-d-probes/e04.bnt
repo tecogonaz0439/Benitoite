@@ -1,0 +1,15 @@
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+function consume(f: function() -> Unit uses File.Read["/data/**"]) -> Unit uses File.Read["/data/**"]
+  f()
+end function
+function sample[range R: path](c: Boolean, p: Scope.PathIn[R]) -> Unit uses File.Read[R], File.Read["/data/**"]
+  bind h <- if c then lambda()
+    bind _ <- File.readTextIn(path: p)
+    return ()
+  end lambda else lambda() () end lambda end if
+  consume(f: h)
+end function
+function main() -> Unit
+  ()
+end function

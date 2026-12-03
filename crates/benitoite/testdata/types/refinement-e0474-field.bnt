@@ -1,0 +1,9 @@
+record Window
+  width: Integer{v | 0 < v}
+end record
+function make(size: Integer) -> Window
+  return Window(width: size)
+end function
+function main() -> Unit
+  ()
+end function

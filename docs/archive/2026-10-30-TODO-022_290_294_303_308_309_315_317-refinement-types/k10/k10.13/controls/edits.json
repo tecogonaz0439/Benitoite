@@ -1,0 +1,29 @@
+{
+  "budget": [
+    {"symbol": "probe", "path": ["bind", "ty"], "before": {"base": {"name": "Integer"}}, "after": {"refined": {"base": {"base": {"name": "Integer"}}, "predicate": {"eq": {"left": {"var": {"index": 0}}, "right": {"integer": {"value": 1}}}}}}, "variant": "related", "verdict": "accepted"},
+    {"symbol": "opened", "path": ["bind", "ty"], "before": {"base": {"name": "Integer"}}, "after": {"refined": {"base": {"base": {"name": "Integer"}}, "predicate": {"eq": {"left": {"var": {"index": 0}}, "right": {"integer": {"value": 1}}}}}}, "variant": "related", "verdict": "accepted"},
+    {"symbol": "last", "path": ["lastBind", "ty"], "before": {"base": {"name": "Integer"}}, "after": {"refined": {"base": {"base": {"name": "Integer"}}, "predicate": {"eq": {"left": {"var": {"index": 0}}, "right": {"integer": {"value": 1}}}}}}, "variant": "related", "verdict": "accepted"}
+  ],
+  "zero": [
+    {"symbol": "probe", "path": ["bind", "ty"], "before": {"base": {"name": "Integer"}}, "after": {"refined": {"base": {"base": {"name": "Integer"}}, "predicate": {"eq": {"left": {"var": {"index": 0}}, "right": {"integer": {"value": 0}}}}}}, "variant": "true", "verdict": "accepted"},
+    {"symbol": "probe", "path": ["bind", "ty"], "before": {"base": {"name": "Integer"}}, "after": {"refined": {"base": {"base": {"name": "Integer"}}, "predicate": {"eq": {"left": {"var": {"index": 0}}, "right": {"integer": {"value": 1}}}}}}, "variant": "false", "verdict": "rhs-rejected"},
+    {"symbol": "opened", "path": ["bind", "ty"], "before": {"base": {"name": "Integer"}}, "after": {"refined": {"base": {"base": {"name": "Integer"}}, "predicate": {"eq": {"left": {"var": {"index": 0}}, "right": {"integer": {"value": 0}}}}}}, "variant": "true", "verdict": "accepted"},
+    {"symbol": "opened", "path": ["bind", "ty"], "before": {"base": {"name": "Integer"}}, "after": {"refined": {"base": {"base": {"name": "Integer"}}, "predicate": {"eq": {"left": {"var": {"index": 0}}, "right": {"integer": {"value": 1}}}}}}, "variant": "false", "verdict": "rhs-rejected"}
+  ],
+  "forms": [
+    {"symbol": "alias", "path": ["bind", "ty"], "before": {"base": {"name": "Integer"}}, "after": {"refined": {"base": {"base": {"name": "Integer"}}, "predicate": {"eq": {"left": {"var": {"index": 0}}, "right": {"var": {"index": 1}}}}}}, "variant": "related", "verdict": "accepted"},
+    {"symbol": "shadowed", "path": ["bind", "ty"], "before": {"base": {"name": "Integer"}}, "after": {"refined": {"base": {"base": {"name": "Integer"}}, "predicate": {"eq": {"left": {"var": {"index": 0}}, "right": {"var": {"index": 1}}}}}}, "variant": "related", "verdict": "accepted"},
+    {"symbol": "negative", "path": ["bind", "ty"], "before": {"base": {"name": "Integer"}}, "after": {"refined": {"base": {"base": {"name": "Integer"}}, "predicate": {"eq": {"left": {"var": {"index": 0}}, "right": {"integer": {"value": -1}}}}}}, "variant": "related", "verdict": "accepted"},
+    {"symbol": "boolean", "path": ["bind", "ty"], "before": {"base": {"name": "Boolean"}}, "after": {"refined": {"base": {"base": {"name": "Boolean"}}, "predicate": {"compare": {"sort": "boolean", "operation": "eq", "left": {"var": {"index": 0}}, "right": {"boolean": {"value": true}}}}}}, "variant": "related", "verdict": "accepted"},
+    {"symbol": "constructor", "path": ["bind", "ty"], "before": {"data": {"name": "data:43", "args": []}}, "after": {"refined": {"base": {"data": {"name": "data:43", "args": []}}, "predicate": {"and": {"left": {"or": {"left": {"and": {"left": {"constructorIs": {"constructor": "con:43:0", "value": {"var": {"index": 0}}}}, "right": {"constructorIs": {"constructor": "con:43:0", "value": {"dataValue": {"constructor": "con:43:0", "fields": []}}}}}}, "right": {"and": {"left": {"not": {"argument": {"constructorIs": {"constructor": "con:43:0", "value": {"var": {"index": 0}}}}}}, "right": {"not": {"argument": {"constructorIs": {"constructor": "con:43:0", "value": {"dataValue": {"constructor": "con:43:0", "fields": []}}}}}}}}}}, "right": {"and": {"left": {"or": {"left": {"and": {"left": {"constructorIs": {"constructor": "con:43:1", "value": {"var": {"index": 0}}}}, "right": {"constructorIs": {"constructor": "con:43:1", "value": {"dataValue": {"constructor": "con:43:0", "fields": []}}}}}}, "right": {"and": {"left": {"not": {"argument": {"constructorIs": {"constructor": "con:43:1", "value": {"var": {"index": 0}}}}}}, "right": {"not": {"argument": {"constructorIs": {"constructor": "con:43:1", "value": {"dataValue": {"constructor": "con:43:0", "fields": []}}}}}}}}}}, "right": "truth"}}}}}}, "variant": "related", "verdict": "accepted"},
+    {"symbol": "listValue", "path": ["bind", "rest", "bind", "ty"], "before": {"list": {"elem": {"base": {"name": "Integer"}}}}, "after": {"refined": {"base": {"list": {"elem": {"base": {"name": "Integer"}}}}, "predicate": {"eq": {"left": {"measure": {"operation": "listLength", "argument": {"var": {"index": 0}}}}, "right": {"measure": {"operation": "listLength", "argument": {"var": {"index": 2}}}}}}}}, "variant": "related", "verdict": "accepted"}
+  ],
+  "unchanged": [
+    {"symbol": "recordValue", "path": ["bind", "ty"], "value": {"data": {"name": "data:48", "args": []}}},
+    {"symbol": "listValue", "path": ["bind", "ty"], "value": {"list": {"elem": {"base": {"name": "Integer"}}}}},
+    {"symbol": "annotated", "path": ["bind", "ty"], "value": {"base": {"name": "Integer"}}},
+    {"symbol": "pattern", "path": ["bindPat", "ty"], "value": {"data": {"name": "data:48", "args": []}}},
+    {"symbol": "wildcard", "path": ["lastDiscard"], "value": {"expr": {"literal": {"value": {"integer": {"value": 1}}}}}}
+  ],
+  "late": {"path": ["bind", "rest"], "before": {"last": {"expr": "unit"}}, "after": {"last": {"expr": {"call": {"args": [{"local": {"index": 0}}], "callee": {"funName": {"effs": [], "name": "fn:43", "ranges": [], "tys": []}}, "labels": ["n"], "positions": [0]}}}}}
+}

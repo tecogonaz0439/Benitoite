@@ -7,10 +7,13 @@ Refer to its declarations as `Scope.<name>`, for example `Scope.CheckedHost`.
 Checks host and absolute-path spelling against an explicit scope. Success preserves the condition and target; it does not grant permission or guarantee DNS resolution, filesystem identity, isolation, or IO success.
 
 `PathIn` is a built-in opaque type. Its optional path scope is an invariant index; the bare type has the unrestricted scope.
+`PathBases` is a built-in opaque type issued by `Process.pathBases()` from the bases fixed for this run.
+It has no public constructor, equality, key, Show, or Codec support.
 Use the public checks and projections. These checks do not authorize IO.
 
 ```benitoite test
 import Benitoite.Unofficial.Scope
+import Benitoite.Trait
 @test
 function scopeExample() -> Unit uses Assert.Check
   match Scope.checkHost(pattern: "*.example.com", host: "API.EXAMPLE.COM") with
@@ -25,6 +28,12 @@ function scopeExample() -> Unit uses Assert.Check
     case Result.Ok(value) -> Assert.equal(actual: Scope.endpointPort(value), expected: 443)
     case Result.Error(_) -> Assert.fail("endpoint did not match")
   end match
+  bind detail <- Scope.AtDetail(failure: Scope.AtFailure.StaticIndex, originalPattern: Scope.AtInput.Text("/data/**"), originalTarget: Scope.AtInput.Text("/other"), parsedPattern: Option.None, parsedTarget: Option.None, resolvedPatterns: Option.None, resolvedTarget: Option.None, patternBase: Option.None, targetBase: Option.None)
+  match Scope.ScopeError.At(detail) with
+    case Scope.ScopeError.At(saved) -> Assert.equal(actual: Scope.AtDetail.failure(saved), expected: Scope.AtFailure.StaticIndex)
+    case _ -> Assert.fail("expected At detail")
+  end match
+  Assert.equal(actual: Trait.Show.show(Scope.ScopeError.At(detail)), expected: "At(StaticIndex, originalPattern=Text(\"/data/**\"), originalTarget=Text(\"/other\"), resolvedPatterns=None, resolvedTarget=None)")
 end function
 ```
 
@@ -84,6 +93,167 @@ end record
 A lowercase host and an inclusive port range, retaining all five inputs.
 
 ```benitoite
+public record AtDetail
+  failure: AtFailure
+  originalPattern: AtInput
+  originalTarget: AtInput
+  parsedPattern: Option[RangeExpression]
+  parsedTarget: Option[TargetInput]
+  resolvedPatterns: Option[List[RangeAtom]]
+  resolvedTarget: Option[Target]
+  patternBase: Option[PathBase]
+  targetBase: Option[PathBase]
+end record
+```
+
+Public snapshots preserve all inputs without truncation. Path components run from root to leaf;
+host labels run from left to right. One matches one leading label, Many one or more.
+IP bytes use network byte order (4 bytes for V4, 16 for V6). CIDR prefixes are 0..32 or 0..128.
+These conditions describe values produced by the runtime; public constructors do not enforce them.
+Constructing these snapshots does not grant permission or create a checked PathIn.
+Details of a failed At check: the failure kind, the original and parsed inputs, the resolved atoms and target, and both path bases.
+
+```benitoite
+public data AtInput
+  Text(String)
+  Pattern(RangeExpression)
+end data
+```
+
+```benitoite
+public data PathBase
+  Root
+  Cwd
+  Home
+  Work
+  Tmp
+end data
+```
+
+```benitoite
+public data AtFailure
+  Unbound(PathBase)
+  SecretsUnbound
+  InvalidPattern
+  InvalidTarget
+  DynamicCondition
+  StaticIndex
+end data
+```
+
+```benitoite
+public data RangeExpression
+  Absolute(RangeAtom)
+  Based(PathBase, PathPattern)
+  Secrets
+end data
+```
+
+```benitoite
+public data TargetInput
+  Absolute(Target)
+  RelativePath(List[String])
+  HomePath(List[String])
+end data
+```
+
+```benitoite
+public data RangeAtom
+  Top
+  Path(PathPattern)
+  Host(HostPattern)
+  Endpoint(EndpointPattern)
+end data
+```
+
+```benitoite
+public data Target
+  Path(List[String])
+  Host(HostTarget)
+  Endpoint(Endpoint)
+end data
+```
+
+```benitoite
+public data PathPattern
+  Exact(List[String])
+  Tree(List[String])
+end data
+```
+
+```benitoite
+public data NamePattern
+  Exact(List[String])
+  One(List[String])
+  Many(List[String])
+end data
+```
+
+```benitoite
+public data IPFamily
+  V4
+  V6
+end data
+```
+
+```benitoite
+public record IPAddress
+  family: IPFamily
+  bytes: Bytes
+end record
+```
+
+```benitoite
+public record CIDR
+  family: IPFamily
+  network: Bytes
+  prefixLength: Integer
+end record
+```
+
+```benitoite
+public data IPPattern
+  Exact(IPAddress)
+  CIDR(CIDR)
+end data
+```
+
+```benitoite
+public data HostTarget
+  Name(List[String])
+  IP(IPAddress)
+end data
+```
+
+```benitoite
+public data HostPattern
+  Name(NamePattern)
+  IP(IPPattern)
+end data
+```
+
+```benitoite
+public record PortRange
+  minimum: Integer
+  maximum: Integer
+end record
+```
+
+```benitoite
+public record Endpoint
+  host: HostTarget
+  port: Integer
+end record
+```
+
+```benitoite
+public record EndpointPattern
+  host: HostPattern
+  ports: PortRange
+end record
+```
+
+```benitoite
 public data ScopeError
   InvalidPattern(String, String)
   InvalidTarget(String, String)
@@ -91,10 +261,21 @@ public data ScopeError
   InvalidPort(Integer)
   OutsideScope(String, String)
   PortOutsideScope(Integer, Integer, Integer)
+  At(AtDetail)
 end data
 ```
 
-Failures retain original inputs. Forms are checked before membership.
+```benitoite
+public function pathMatches(pattern: String, path: String) -> Boolean
+```
+
+Tests spelling membership without resolving path bases. Relative, based, secrets, and invalid patterns return false; invalid or relative targets return false. This does not access the filesystem or authorize IO.
+
+```benitoite
+public function hostMatches(pattern: String, host: String) -> Boolean
+```
+
+Tests host spelling against an exact name, IP address, CIDR, or host wildcard. Invalid patterns or targets return false. This does not perform DNS resolution or authorize IO.
 
 ```benitoite
 public function checkHost(pattern: String, host: String) -> Result[CheckedHost, ScopeError]
@@ -113,6 +294,12 @@ public function checkPathIn(pattern: String, path: String) -> Result[PathIn, Sco
 ```
 
 Checks an exact absolute path or a trailing /** tree and retains the same path. A known direct pattern determines the static scope; otherwise the static scope is unrestricted. Known invalid direct arguments are rejected before execution. Dynamic spelling and membership are always checked. This does not access the filesystem or authorize IO.
+
+```benitoite
+public function checkPathInAt(bases: PathBases, pattern: String, path: String) -> Result[PathIn, ScopeError]
+```
+
+Checks the pattern and the path against the path bases, then the static scope, and retains the resolved absolute path.
 
 ```benitoite
 public function pathInValue(path: PathIn) -> String

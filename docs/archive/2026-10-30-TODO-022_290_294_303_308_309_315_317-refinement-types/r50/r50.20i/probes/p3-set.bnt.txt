@@ -1,0 +1,4 @@
+type Pos = Integer{v | 0 < v}
+function sets(a: Set[Pos], b: Set[Pos]) -> Boolean
+  return a = b
+end function

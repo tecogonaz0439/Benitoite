@@ -1,4 +1,4 @@
-//! 定数の鍵を診断に示す表記（設計書 02-05「定数の検査と評価」）。
+//! 定数の鍵を診断に示す表記（設計書 02-05「Constant checking and evaluation」）。
 use crate::base::literal::{quoted, text};
 use crate::types::{AdtTable, ConstValue, FieldInfo};
 
@@ -16,7 +16,7 @@ enum KeyWork<'a> {
 }
 
 /// 鍵を `Show.show` の形で示す。構造の走査と出力を上限で止め、深い値や長い値でも
-/// 診断の生成が Rust のスタックや値全体の大きさに依存しないようにする（設計書 02-05「定数の検査と評価」）。
+/// 診断の生成が Rust のスタックや値全体の大きさに依存しないようにする（設計書 02-05「Constant checking and evaluation」）。
 pub(super) fn const_key(adts: &AdtTable, value: &ConstValue) -> String {
     use ConstValue as V;
     let mut out = String::new();

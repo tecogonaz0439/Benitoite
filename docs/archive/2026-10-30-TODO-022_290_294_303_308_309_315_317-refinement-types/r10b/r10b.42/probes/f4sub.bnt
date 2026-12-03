@@ -1,0 +1,7 @@
+type Pos = Integer{v | 0 < v}
+function f(a: Pos, b: Pos) -> Pos
+  return a - b
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,5 +1,5 @@
 //! 狭い整数の明示的な変換と標準関数を、型付きの呼び出しで実行する。
-//! （設計書 01-04「型の変換」、02-08「組み込みの関数の呼び出し」、03-06「Integer」）。
+//! （設計書 01-04「Type conversions」、02-08「Calling built-in functions」、03-06「Integer」）。
 
 use crate::builtins::iface::{BuiltinDecl, builtin};
 use crate::runtime::heap::Value;

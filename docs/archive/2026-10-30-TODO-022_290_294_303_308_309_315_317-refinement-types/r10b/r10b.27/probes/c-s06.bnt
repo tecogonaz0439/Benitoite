@@ -1,0 +1,7 @@
+import Benitoite.Unofficial.IO.Console
+function f(v: Integer{x | 0 < x}) -> Unit uses Console.Write
+  Console.writeLine("n=${v}")
+end function
+function main() -> Unit
+  ()
+end function

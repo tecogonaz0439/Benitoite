@@ -1,0 +1,13 @@
+Benitoite/Release/Refinement/Surface/Desugar.lean:228:89: error: unsolved goals
+f : Expr
+callee : Comp
+positions : List Nat
+args : Exprs
+ms : List Comp
+vs : List Val
+h : CallHead
+hd : directCallee f = some h
+hv : callValues? f args = some vs
+⊢ (CallHead.rename (fun x => x) h).apply (recordFields positions.length positions vs (Val.const Const.unit)) =
+    (CallHead.rename id h).apply (recordFields positions.length positions vs (Val.const Const.unit))
+[lake-locked] wait=1201s run=2s rc=1

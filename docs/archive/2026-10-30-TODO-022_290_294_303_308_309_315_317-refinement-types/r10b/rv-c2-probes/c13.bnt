@@ -1,0 +1,14 @@
+data Box[T]
+    Box(T)
+end data
+function mk(n: Integer) -> Box[function(x: Integer{v | n < v}) -> Unit]
+  return Box.Box(lambda(x: Integer{v | n < v}) -> Unit
+    ()
+  end lambda)
+end function
+function main() -> Unit
+  bind b <- mk(n: 5)
+  match b with
+    case Box.Box(f) -> f(x: 1)
+  end match
+end function

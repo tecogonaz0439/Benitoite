@@ -1,4 +1,4 @@
-// spec: 01-11 タスクを起動する関数
+// spec: 01-11 Functions that start tasks
 // 関門: race と withTimeout は Clock.Time だけでは呼べず、State の不足を診断する（ADR 0319）。
 import Benitoite.Unofficial.IO.Clock
 

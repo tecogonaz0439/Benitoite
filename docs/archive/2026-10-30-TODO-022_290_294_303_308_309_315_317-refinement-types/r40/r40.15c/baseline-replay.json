@@ -1,0 +1,29 @@
+{
+  "baseline": "a834167d48e776945b57e18cf59f5b3e9cb7e437",
+  "snapshot": "<tmp>/benitoite-r4015c-baseline-3ugu7ecu",
+  "build_command": [
+    "cargo",
+    "build",
+    "--offline",
+    "--locked",
+    "-p",
+    "benitoite",
+    "--bin",
+    "benitoite"
+  ],
+  "build_status": 0,
+  "build_seconds": 69.133596459,
+  "status": 2,
+  "output": "error[E0474]: the refinement condition is not satisfied\n  --> <repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.15c/probes/random-seed-27-minimized.bnt:11:58\n   |\n11 | bind v6: List[Integer] <- [List.length([-6, 19, -27]), ..[(makeIdentity())(-24), (match errorResult(\"empty\") with\n   |                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nerror: could not check <repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.15c/probes/random-seed-27-minimized.bnt due to 1 previous error\n",
+  "source_command": [
+    "git",
+    "archive",
+    "a834167d48e776945b57e18cf59f5b3e9cb7e437"
+  ],
+  "check_command": [
+    "<tmp>/benitoite-r4015c-baseline-3ugu7ecu/target/debug/benitoite",
+    "check",
+    "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.15c/probes/random-seed-27-minimized.bnt"
+  ],
+  "matches_current_output": true
+}

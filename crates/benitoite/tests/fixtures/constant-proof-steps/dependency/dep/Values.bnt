@@ -1,0 +1,2 @@
+const base: Integer{v | 10 < v} = 20
+public const positive: Integer{v | 0 < v and 1 < v and 2 < v} = base

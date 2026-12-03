@@ -4,7 +4,7 @@ import Benitoite.Release.Typing
 # 型の整形式と正規形
 
 埋め込んだ効果の正規形を整形式から導き、最上位の効果の整形式と区別する。
-設計書 01-12「型付け規則」の規則条件に対応する。
+設計書 01-12「Typing rules」の規則条件に対応する。
 -/
 
 namespace Benitoite.Release

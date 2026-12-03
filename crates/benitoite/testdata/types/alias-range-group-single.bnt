@@ -1,0 +1,21 @@
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.Network.Http
+type H1[range H: host] = function(x: Integer) -> Unit
+type Ep[range E: endpoint] = Http.RequestIn[E]
+type Dir[range P: path] = Scope.PathIn[P]
+function host(f: H1["api.example.com"]) -> Unit
+  ()
+end function
+function endpoint(request: Ep["api.example.com", 443]) -> Unit
+  ()
+end function
+function path(path: Dir["/data/**"]) -> Unit
+  ()
+end function
+function variable[range R: endpoint](request: Ep[R]) -> Unit
+  ()
+end function
+
+function main() -> Unit
+  ()
+end function

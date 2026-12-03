@@ -1,6 +1,6 @@
-//! タスクの起動と待ち（設計書 01-11「タスクを起動する関数」「タスクの集まり」）。
+//! タスクの起動と待ち（設計書 01-11「Functions that start tasks」「Task groups」）。
 //! 名前・権限・引数の数は標準ライブラリのソースの宣言と一致させる
-//! （設計書 02-04「標準ライブラリのソースの持ち方」）。番号は表の中の位置で決まるので、DECLS の中の位置は変えない。
+//! （設計書 02-04「Storing standard library source」）。番号は表の中の位置で決まるので、DECLS の中の位置は変えない。
 
 use crate::builtins::iface::{BuiltinDecl, builtin};
 use crate::builtins::iface::{Spawn, SpawnMode, StateReply, StateWait, TaskEndTarget, TaskPoll};

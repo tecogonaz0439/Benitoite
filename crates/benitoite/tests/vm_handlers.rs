@@ -1,4 +1,4 @@
-//! ハンドラのコード生成と VM の組み合わせ（設計書 02-08「ハンドラと継続」）。
+//! ハンドラのコード生成と VM の組み合わせ（設計書 02-08「Handlers and continuations」）。
 
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
@@ -247,14 +247,24 @@ fn scripts_connect_real_codegen_to_handlers_and_runtime() {
             "{name}: {:?}",
             checked.diagnostics
         );
-        let core = pipeline::desugar_checked(&checked.program.unwrap()).unwrap();
+        let checked_program = checked.program.unwrap();
+        let core = pipeline::desugar_checked(&checked_program).unwrap();
         let errors = benitoite::ir::check::check_program(&core);
         assert!(errors.is_empty(), "{name}: {errors:?}");
-        let p = pipeline::compile(&core, checked.sources).unwrap();
+        let p = pipeline::compile(&core, checked.sources, &checked_program.types.narrowed).unwrap();
         assert!(benitoite::bytecode::verify::verify(&p).is_ok(), "{name}");
         for mode in [ExecMode::Direct, ExecMode::Request] {
             let env = RunEnv {
                 input: RunInput {
+                    path_env: benitoite::types::scope::expr::PathEnv::new(
+                        benitoite::types::scope::Path::parse("/scripts").unwrap(),
+                        benitoite::types::scope::Path::parse("/work").unwrap(),
+                        Some(benitoite::types::scope::Path::parse("/home").unwrap()),
+                        None,
+                        None,
+                        None,
+                    )
+                    .unwrap(),
                     arguments: vec![],
                     working_directory: "/".into(),
                     script_directory: "/".into(),
@@ -335,7 +345,12 @@ end function
         assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
         let core = pipeline::desugar_checked(checked.program.as_ref().unwrap()).unwrap();
         assert!(benitoite::ir::check::check_program(&core).is_empty());
-        let program = pipeline::compile(&core, checked.sources).unwrap();
+        let program = pipeline::compile(
+            &core,
+            checked.sources,
+            &checked.program.as_ref().unwrap().types.narrowed,
+        )
+        .unwrap();
         let directory = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join(format!("../../target/f2-release-{}", std::process::id()));
         std::fs::create_dir(&directory).unwrap();
@@ -346,6 +361,15 @@ end function
                 &program,
                 RunEnv {
                     input: RunInput {
+                        path_env: benitoite::types::scope::expr::PathEnv::new(
+                            benitoite::types::scope::Path::parse("/scripts").unwrap(),
+                            benitoite::types::scope::Path::parse("/work").unwrap(),
+                            Some(benitoite::types::scope::Path::parse("/home").unwrap()),
+                            None,
+                            None,
+                            None,
+                        )
+                        .unwrap(),
                         arguments: vec![],
                         working_directory: directory.clone(),
                         script_directory: directory.clone(),
@@ -391,12 +415,26 @@ fn file_uses_failure_contract_connects_to_vm_handlers() {
     ], CheckOptions { require_main: true, deny_warnings: false });
     assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
     let core = pipeline::desugar_checked(checked.program.as_ref().unwrap()).unwrap();
-    let program = pipeline::compile(&core, checked.sources).unwrap();
+    let program = pipeline::compile(
+        &core,
+        checked.sources,
+        &checked.program.as_ref().unwrap().types.narrowed,
+    )
+    .unwrap();
     for mode in [ExecMode::Direct, ExecMode::Request] {
         let result = run::run_program(
             &program,
             RunEnv {
                 input: RunInput {
+                    path_env: benitoite::types::scope::expr::PathEnv::new(
+                        benitoite::types::scope::Path::parse("/scripts").unwrap(),
+                        benitoite::types::scope::Path::parse("/work").unwrap(),
+                        Some(benitoite::types::scope::Path::parse("/home").unwrap()),
+                        None,
+                        None,
+                        None,
+                    )
+                    .unwrap(),
                     arguments: vec![],
                     working_directory: "/".into(),
                     script_directory: "/".into(),
@@ -418,4 +456,238 @@ fn file_uses_failure_contract_connects_to_vm_handlers() {
             "{result:?}"
         );
     }
+}
+
+#[path = "scoped_calls/range_runtime.rs"]
+mod range_runtime;
+
+#[test]
+fn clause_range_parameter_reaches_open_io() {
+    range_runtime::run_range_parameter_file_case(
+        "clause",
+        r#"
+effect Source
+ function fetch[range R: path](path: Scope.PathIn[R]) -> Result[String, IOError]
+end effect
+"#,
+        r#"bind result <- handle
+ fetch(path: path)
+ with
+ case fetch(selected) -> resume(File.readTextIn(path: selected))
+ end handle"#,
+    );
+}
+
+#[path = "scoped_calls/at_instantiation_vm.rs"]
+mod at_instantiation_vm;
+
+// 関門: 節の範囲の復元とメソッドの辞書を、差し替えのない At の成功・失敗で区別する。
+#[test]
+fn at_static_index_across_resume() {
+    at_instantiation_vm::check("resume");
+}
+
+#[test]
+fn at_static_index_in_method() {
+    at_instantiation_vm::check("method");
+}
+
+// 節の引数と継続の両方に保持値を置き、安全点を越えて同じ絶対パスを読む。
+// 型検査だけでは、節への引数の受け渡しと再開後の根の欠落を検出できない
+// （設計書 03-06「Scope」）。
+#[test]
+fn at_value_through_handler_clause_is_same() {
+    use benitoite::pipeline::{self, CheckOptions};
+    use benitoite::runtime::run::{self, EndKind, NoInterrupt, OutputTarget, RunEnv, StdinSource};
+    use benitoite::types::scope::{Path, expr::PathEnv};
+
+    let rows = [
+        // Lean: ScopeAccept.acceptRange_top。節では明示的に Top へ拡大して観測する。
+        (
+            "bind projection after explicit Top widening",
+            "",
+            "bind wide: Scope.PathIn <- Scope.widenPathIn(path: captured)\n bind text <- Scope.pathInValue(path: wide)\n bind rest <- resume(Result.Ok(text))\n rest",
+            None,
+        ),
+        // Lean: ScopeAccept.acceptRange_top。二度拡大しても保持した絶対パスは同じである。
+        (
+            "widen to Top",
+            "",
+            "bind wide: Scope.PathIn <- Scope.widenPathIn(path: captured)\n bind again: Scope.PathIn <- Scope.widenPathIn(path: wide)\n bind text <- Scope.pathInValue(path: again)\n bind rest <- resume(Result.Ok(text))\n rest",
+            None,
+        ),
+        // Lean: ScopeLower.analyzeClauses / ScopeState.Run.enter / ScopeAccept.acceptRange。
+        (
+            "Top cannot acquire a narrow index",
+            "",
+            "bind narrow: Scope.PathIn[\"{root}/data/a\"] <- Scope.widenPathIn(path: captured)\n resume(Result.Ok(\"unreachable\"))",
+            Some("E0519"),
+        ),
+        // Lean: ScopeAccept.acceptRange_top。resume の引数の中でも同じ値を読む。
+        (
+            "expression projection after explicit Top widening",
+            "",
+            "bind wide: Scope.PathIn <- Scope.widenPathIn(path: captured)\n bind rest <- resume(Result.Ok(Scope.pathInValue(path: wide)))\n rest",
+            None,
+        ),
+        // Lean: HasTypeCQ.C_Resume。操作の戻り値の型を保つ必要がある。
+        (
+            "resume must keep the operation result type",
+            "[\"{root}/data/a\"]",
+            "resume(Result.Ok(123))",
+            Some("E0401"),
+        ),
+        // Lean の実入口も非 Top の節引数の由来を認定しない。
+        // OpenScopeAccept.contextsExpr は handleE を辿らず、ScopeLower.analyzeClauses は
+        // ScopeState.Run.enter で空の状態から始める。ScopeAccept.acceptRange は unknownSource。
+        (
+            "non-Top bind projection is unknownSource",
+            "[\"{root}/data/a\"]",
+            "bind text <- Scope.pathInValue(path: captured)\n resume(Result.Ok(text))",
+            Some("E0519"),
+        ),
+        // Lean: ScopeLower.analyzeClauses / ScopeState.Run.enter / ScopeAccept.acceptRange。
+        (
+            "non-Top widening is unknownSource",
+            "[\"{root}/data/a\"]",
+            "bind wide: Scope.PathIn[\"{root}/data/**\"] <- Scope.widenPathIn(path: captured)\n resume(Result.Ok(\"unreachable\"))",
+            Some("E0519"),
+        ),
+        // Lean: ScopeLower.analyzeClauses / ScopeState.Run.enter / ScopeAccept.acceptRange。
+        (
+            "non-Top expression projection is unknownSource",
+            "[\"{root}/data/a\"]",
+            "resume(Result.Ok(Scope.pathInValue(path: captured)))",
+            Some("E0519"),
+        ),
+    ];
+    let mut rejected = Vec::new();
+    for (name, index, clause, expected_error) in rows {
+        // 受理行では、操作の後にも path を使って継続の区画に生存させる。
+        // 非 Top の拒否行には、検査したい節とは別の射影を混ぜない。
+        let retained = if index.is_empty() {
+            "Scope.pathInValue(path: path)"
+        } else {
+            "\"/project/data/a\""
+        };
+        let source = format!(
+            r#"import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.Process
+import Benitoite.Unofficial.IO.File
+function sample(path: Scope.PathIn{index}) -> Result[String, IOError] uses File.Read{index}
+ return handle
+  bind answer <- File.readTextIn(path: path)
+  bind pad <- String.repeat(s: "allocation", n: 8)
+  bind retained <- {retained}
+  if String.characterCount(pad) = 80 and retained = "/project/data/a" then answer else Result.Ok("wrong retained path") end if
+ with
+ case File.readTextIn(captured) ->
+  bind pad <- String.repeat(s: "clause", n: 8)
+  if String.characterCount(pad) = 48 then
+   {clause}
+  else Result.Ok("wrong clause padding") end if
+ end handle
+end function
+function main() -> Result[Unit, String] uses Process.Environment, File.Read{index}
+ bind bases <- Process.pathBases()
+ bind checked <- Scope.checkPathInAt(bases: bases, pattern: "{{root}}/data/a", path: "a")
+ return match checked with
+ case Result.Error(_) -> Result.Error("At failed")
+ case Result.Ok(path) ->
+  bind input: Scope.PathIn{index} <- Scope.widenPathIn(path: path)
+  match sample(path: input) with
+  case Result.Ok(text) -> Result.Error(text)
+  case Result.Error(_) -> Result.Error("handler failed")
+  end match
+ end match
+end function"#
+        );
+        let checked = pipeline::check_text(
+            "retained-handler.bnt",
+            source.as_bytes(),
+            CheckOptions {
+                require_main: true,
+                deny_warnings: false,
+            },
+        );
+        if let Some(expected) = expected_error {
+            let actual: Vec<_> = checked
+                .diagnostics
+                .iter()
+                .filter(|d| d.is_error())
+                .map(|d| d.code.unwrap().info().id)
+                .collect();
+            if actual != [expected] {
+                rejected.push(format!(
+                    "{name}: expected {expected}, got {:?}",
+                    checked.diagnostics
+                ));
+            }
+            if expected == "E0519" {
+                assert!(
+                    checked.diagnostics.iter().filter(|d| d.is_error()).all(
+                        |d| matches!(&d.data, Some(benitoite::diag::data::DiagData::Scope(data))
+                            if data.reason == benitoite::diag::data::ScopeReason::UnknownSource)
+                    ),
+                    "{name}: {:?}",
+                    checked.diagnostics
+                );
+            }
+            continue;
+        }
+        if checked.error_count() != 0 {
+            rejected.push(format!("{name}: {:?}", checked.diagnostics));
+            continue;
+        }
+        let program = checked.program.unwrap();
+        let core = pipeline::desugar_checked(&program).unwrap();
+        assert!(
+            benitoite::ir::check::check_program(&core).is_empty(),
+            "{name}"
+        );
+        let compiled = pipeline::compile(&core, checked.sources, &program.types.narrowed).unwrap();
+        benitoite::bytecode::verify::verify(&compiled).unwrap();
+        for mode in [ExecMode::Direct, ExecMode::Request] {
+            let end = run::run_program(
+                &compiled,
+                RunEnv {
+                    input: RunInput {
+                        path_env: PathEnv::new(
+                            Path::parse("/project").unwrap(),
+                            Path::parse("/project/data").unwrap(),
+                            Some(Path::parse("/home").unwrap()),
+                            None,
+                            None,
+                            None,
+                        )
+                        .unwrap(),
+                        arguments: vec![],
+                        working_directory: "/decoy-cwd".into(),
+                        script_directory: "/decoy-root".into(),
+                    },
+                    stdin: StdinSource::Empty,
+                    stdout: OutputTarget::Capture(Default::default()),
+                    stderr: OutputTarget::Capture(Default::default()),
+                    interrupt: Box::new(NoInterrupt),
+                    parts: None,
+                    mode,
+                    vm: VmConfig::default(),
+                    heap: HeapConfig {
+                        stress: true,
+                        ..HeapConfig::default()
+                    },
+                    dev_panic_after_first_write: false,
+                },
+            );
+            assert_eq!(end.end, EndKind::MainError, "{name}, {mode:?}: {end:?}");
+            assert_eq!(
+                end.main_error.as_deref(),
+                Some("/project/data/a"),
+                "{name}, {mode:?}: {end:?}"
+            );
+            assert!(end.reports.is_empty(), "{name}, {mode:?}: {end:?}");
+            assert!(end.heap.collections > 0, "{name}, {mode:?}: {end:?}");
+        }
+    }
+    assert!(rejected.is_empty(), "{}", rejected.join("\n"));
 }

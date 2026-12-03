@@ -1,0 +1,29 @@
+{
+  "base": "7a0f60de6dee55218464b2064ee2e5945199aad0",
+  "existing_formal_files_byte_identical": 1515,
+  "unchanged_spec_text_blocks": 24,
+  "changed_existing": [
+    "formal/Benitoite.lean",
+    "formal/Benitoite/Exchange/Observe.lean",
+    "formal/Benitoite/Release/Refinement/Surface/CheckAcceptBase.lean",
+    "formal/Benitoite/Release/Refinement/Surface/CheckAcceptedRanges.lean",
+    "formal/Benitoite/Release/Refinement/Surface/CheckOpenArgumentLeaves.lean",
+    "formal/Benitoite/Release/Refinement/Surface/RangeStandard.lean",
+    "formal/tests/refinement_type_audit.lean"
+  ],
+  "new": [
+    "formal/Benitoite/Release/Refinement/Surface/AtScopeAccept.lean",
+    "formal/Benitoite/Release/Refinement/Surface/AtScopeEntryExamples.lean"
+  ],
+  "all_standard_rows_signatures_responses_admission_tables": "byte identical",
+  "legacy_six_rules_lower_reach_cost_budget_identity_and_selection": "byte identical",
+  "existing_checker_extension": "only the already authorized At row in RangeCheck and standardRanges; old names and clauses unchanged",
+  "statement_expansion_audit": {
+    "main_statements_and_their_core_surface_typing_dependencies": "byte identical",
+    "Builtins_Assumptions_TargetAgreement_Input_Sound_CheckedUnder_DefSupport_ImplSupport": "byte identical",
+    "Accepted_acceptFn_acceptDef": "At success AND legacy success; old quantification over all definitions and all methods retained",
+    "tableFor": "only all-record recognized At uses masked; declaration rules retained",
+    "At_sources": "computed from source, not exchange flags or type annotations",
+    "closed_and_open_acceptance": "same At conjunct; old no-range conclusions extracted without changing statements"
+  }
+}

@@ -1,0 +1,13 @@
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.Network.Http
+function widen(raw: Scope.PathIn["/data/**"]) -> Unit
+  bind value: Scope.PathIn["/data/a"] <- Scope.widenPathIn(path: raw)
+  ()
+end function
+function sample(raw: Http.RequestIn["api.example.com", 443]) -> Unit
+  bind value: Http.RequestIn["a.example.com", 443] <- Http.widenRequestIn(request: raw)
+  ()
+end function
+function main() -> Unit
+  ()
+end function

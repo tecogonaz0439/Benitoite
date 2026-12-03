@@ -1,0 +1,288 @@
+{
+  "base": "f5e4d25c221c827a027da09119278c3134962920",
+  "target": "WORKTREE",
+  "binary_freshness": {
+    "source_count": 1438,
+    "latest_source": "Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+    "latest_source_mtime_ns": 1794696388378914024,
+    "binary_mtime_ns": 1794696590318377314
+  },
+  "entrypoint": "CheckAccept.checkProgramAccepted (whole program)",
+  "corpora": [
+    {
+      "corpus": "formal/tests/batch2-exchange/corpus.json",
+      "index": 0,
+      "group": "golden",
+      "name": "independent-batch2",
+      "files": {
+        "formal/tests/batch2-exchange/corpus.json": "10a504a99eaad15c15aad4567c24cd00c1398a86c9eec6c076f4c0ee145d05db",
+        "formal/tests/batch2-exchange/builtins.json": "108b77f6b919caf972ab1a3a4d728b436c275262db68cead2e7a91c01ed0591a",
+        "formal/tests/batch2-exchange/stdlib.json": "56b22dab1eb3a6780e5af83ca13b51262d863227eee7cbaf7aecb7eef00acf38"
+      },
+      "input_sha256": "4ec6b7ea3abddffeead00078e16532f77a795a5b791e9d7cf3cce18a675642f2",
+      "exit": 0,
+      "accepted": true,
+      "result": {
+        "ok": true
+      },
+      "diagnostic": null,
+      "wall_seconds": 0.047
+    },
+    {
+      "corpus": "formal/tests/batch3-exchange/corpus.json",
+      "index": 0,
+      "group": "golden",
+      "name": "independent-batch3",
+      "files": {
+        "formal/tests/batch3-exchange/corpus.json": "61b48bf6623e408952f06024dc4da3d42d86fd874f79db6f83e80e595358481c",
+        "formal/tests/batch3-exchange/builtins.json": "f8f77f837e04b63a503415512d38642b98a92bb9fedce09fdadb0361994f0a07",
+        "formal/tests/batch3-exchange/stdlib.json": "e93ac6f6302dbfea4b088add8819c4268e1a6e76ccbc86c4f81bd27ca9fb32fa"
+      },
+      "input_sha256": "849559b1c79aa45db8d621f641d85ba02683cc31aa846dcaacefe34f03cbbdef",
+      "exit": 2,
+      "accepted": false,
+      "result": null,
+      "diagnostic": "surfaceCheck: unsupported exchange field: refs",
+      "wall_seconds": 0.048
+    },
+    {
+      "corpus": "formal/tests/batch4-exchange/corpus.json",
+      "index": 0,
+      "group": "golden",
+      "name": "independent-batch4",
+      "files": {
+        "formal/tests/batch4-exchange/corpus.json": "43c0870900d94cfd6d7b672243a48c95a7d2b2ffd9466bddd513856ef4dca0cd",
+        "formal/tests/batch4-exchange/builtins.json": "3d2016dbe92696af0246791c727d1e91cfb381a58a27de99f15964b1abb90c9c",
+        "formal/tests/batch4-exchange/stdlib.json": "f920d7358899268080316e8da787bc6ea02d833594419e657ceefe6214b0cb31"
+      },
+      "input_sha256": "60254da46c9137770a738a3487702024b321ab3e8c07c512b3d8db37904d5292",
+      "exit": 0,
+      "accepted": true,
+      "result": {
+        "ok": true
+      },
+      "diagnostic": null,
+      "wall_seconds": 0.253
+    },
+    {
+      "corpus": "formal/tests/batch5-exchange/corpus.json",
+      "index": 0,
+      "group": "golden",
+      "name": "independent-batch5",
+      "files": {
+        "formal/tests/batch5-exchange/corpus.json": "7743fb712fe5969fc227b2d1592ba24ce1d084cc2be11060ac1789173df76a2d",
+        "formal/tests/batch5-exchange/builtins.json": "729a946eeeec310a006b643cc133be45a1dc43b406242a8528729a40ffddf3f4",
+        "formal/tests/batch5-exchange/stdlib.json": "688b96a5f3db3bc78dc8bd66ffe7b3cc00d231594fc88bd476e12623008322a9"
+      },
+      "input_sha256": "fc7ab600cc9c7a7f3e6b9a8a3b6756b830eb40763d88ae644d35148e51d1a5cc",
+      "exit": 0,
+      "accepted": true,
+      "result": {
+        "ok": true
+      },
+      "diagnostic": null,
+      "wall_seconds": 0.049
+    },
+    {
+      "corpus": "formal/tests/extensible-exchange/corpus.json",
+      "index": 0,
+      "group": "golden",
+      "name": "independent-extensible",
+      "files": {
+        "formal/tests/extensible-exchange/corpus.json": "e623843b054310019e939bcd3bea6cc605be105261287d51ba96f045891628ea",
+        "formal/tests/extensible-exchange/builtins.json": "3f4c06039a29b2210117b5fbec984dfeed6941dcafed753824a468295498181f",
+        "formal/tests/extensible-exchange/stdlib.json": "0a1db0cd6debb4d33bee18f085468cd86921c31033e810d2bbe2532a76aa9a37"
+      },
+      "input_sha256": "1183b80cafdf98cdb4ede3a6187e787b113faf03f55a5703623ce76d2e5fb6b1",
+      "exit": 0,
+      "accepted": true,
+      "result": {
+        "ok": true
+      },
+      "diagnostic": null,
+      "wall_seconds": 0.047
+    },
+    {
+      "corpus": "formal/tests/named-exchange/corpus.json",
+      "index": 0,
+      "group": "golden",
+      "name": "independent-named",
+      "files": {
+        "formal/tests/named-exchange/corpus.json": "137174c93c50e13b7450a7730c3f62eacbe96cbde67ecbef623b2b464fe166fe",
+        "formal/tests/named-exchange/builtins.json": "e2550dfef210ab7c0bb095c9260d3138709cdf018345a44675d0991aee4f4b66",
+        "formal/tests/named-exchange/stdlib.json": "8f6ea3d8d45cd34e0ca1647f17aa75baad7524ee4117bd21d86c862ff1d47d87"
+      },
+      "input_sha256": "d08549b35304e19ac85df1343ce8484bf76c39aa806d56dab11278f36f6d0c91",
+      "exit": 0,
+      "accepted": true,
+      "result": {
+        "ok": true
+      },
+      "diagnostic": null,
+      "wall_seconds": 0.048
+    },
+    {
+      "corpus": "formal/tests/named-exchange/corpus.json",
+      "index": 1,
+      "group": "golden",
+      "name": "implementation-dictionaries",
+      "files": {
+        "formal/tests/named-exchange/corpus.json": "137174c93c50e13b7450a7730c3f62eacbe96cbde67ecbef623b2b464fe166fe",
+        "formal/tests/named-exchange/builtins.json": "e2550dfef210ab7c0bb095c9260d3138709cdf018345a44675d0991aee4f4b66",
+        "formal/tests/named-exchange/stdlib.json": "8f6ea3d8d45cd34e0ca1647f17aa75baad7524ee4117bd21d86c862ff1d47d87"
+      },
+      "input_sha256": "857d95caaee948c63aece67a234fa2432b1f89dc5357162d6414db1e8d586e1f",
+      "exit": 0,
+      "accepted": true,
+      "result": {
+        "ok": true
+      },
+      "diagnostic": null,
+      "wall_seconds": 0.048
+    },
+    {
+      "corpus": "formal/tests/try-exchange/corpus.json",
+      "index": 0,
+      "group": "golden",
+      "name": "independent-try",
+      "files": {
+        "formal/tests/try-exchange/corpus.json": "c6785db20a463cd4bbbaf65f5cf3b8cbb41f14efe16dc2a5b1edadb28dc950a6",
+        "formal/tests/try-exchange/builtins.json": "b2c82e7573a9ab6e7b47a6ece31dc871920defbda09fcb66ed74712c0ce5f4dc",
+        "formal/tests/try-exchange/stdlib.json": "30ed2e8de538e3ac1f0278bd167f81b503cfe923a47f19464e4ce4f232649923"
+      },
+      "input_sha256": "521ab1c22655720d48ff2a4745456b0e02c6182ecc88fb5b63f8bc03998222ae",
+      "exit": 0,
+      "accepted": true,
+      "result": {
+        "ok": true
+      },
+      "diagnostic": null,
+      "wall_seconds": 0.048
+    }
+  ],
+  "baseline_lean_source_inventory": [
+    {
+      "path": "formal/Benitoite/Exchange/CheckInput.lean",
+      "sha256": "42fb00d0c1269f814ebcdb5ca4feedf9fa1abc59702e30be79560fbe7755180d",
+      "occurrences": 1
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/Surface/CheckAccept.lean",
+      "sha256": "2c8d638864baca6ae66b77d19f3e353276fb33e762869cab52f10efc8f92192f",
+      "occurrences": 13
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/Surface/CheckExamples.lean",
+      "sha256": "f0c98dde8705ab9524b87d5bea6dd1e85fd61bd79067bc08b98b3a60d1497f70",
+      "occurrences": 5
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/Surface/CheckInferExamples.lean",
+      "sha256": "981dea612495bb3945e917cf8e12ef090deea5dd05fe79a4e2598145a950a1ce",
+      "occurrences": 6
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/Surface/CheckMaterialsSound.lean",
+      "sha256": "22bf3449b2b6b9892d38bc223889eb547a4a4cdd00d5b5bb937757eab795f7de",
+      "occurrences": 6
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/Surface/CheckPredicateProgramExamples.lean",
+      "sha256": "fc27c1a5f61d9d0d9afc52083d63938098ca29fd90d895be87324106798cad79",
+      "occurrences": 4
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/Surface/CheckPredicateProjectionExamples.lean",
+      "sha256": "6e388e8da8ed95172a73753dccb334bb1f9fcd2dc19b2414fb53c45cc7db98f0",
+      "occurrences": 2
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/Surface/FieldAccessorEntryExamples.lean",
+      "sha256": "6077642548166b64b64cbb3d575714d83009b4bd7d70074bdac2987d415b2213",
+      "occurrences": 1
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/Surface/FieldCheckerExamples.lean",
+      "sha256": "2d7bf2057c87cdd8d65a179c673cc1cb8ab20316a2250f6237c11da65c5f3a83",
+      "occurrences": 6
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/Surface/LetBindingProgramExamples.lean",
+      "sha256": "f92b42faa40d138ba9fc89864ec080ee337eada858b18302d10e9d4699def629",
+      "occurrences": 1
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/Surface/OpenScopeExamples.lean",
+      "sha256": "26bb2591f07c212ed1f2552550445ef1bce5e164c8ccaee7ba520f642be5f99b",
+      "occurrences": 6
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/Surface/OpenScopeForwardExamples.lean",
+      "sha256": "4170171079581894258acac8040f033ac6ec2e19aa0a056e45c73426add3623f",
+      "occurrences": 3
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/Surface/OperatorInferenceExamples.lean",
+      "sha256": "173324d365778d1623391d1f0985e38b8e534bd29d16bf652385144fadb9376d",
+      "occurrences": 3
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/Surface/OperatorPrecisionExamples.lean",
+      "sha256": "a78720f3db4fcb63d1bdfcc13b4c236e1488949e1c94e69a6cf22904f4f6c0c9",
+      "occurrences": 1
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/Surface/OuterValueExamples.lean",
+      "sha256": "ff33a9b103c88f1e184c18d2e09552944498559fd75d1c029dcc8daff044adbc",
+      "occurrences": 1
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/Surface/PredicateMainExamples.lean",
+      "sha256": "b162e1777ff51feb2195b648d943a5b815e5d419dbb1cdcb776d4acc339b0fb9",
+      "occurrences": 3
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/Surface/PredicateProgramGuarantees.lean",
+      "sha256": "d711a09f9e6c4d89354a4b0966fbc0f62a7ec3b6a23b0e38f603b1c1351bff74",
+      "occurrences": 1
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/Surface/PredicateProgramObservations.lean",
+      "sha256": "7f31a1f825fb582226d92eff46d67bdfc78216d86f4fb73425cdcf08a433f655",
+      "occurrences": 3
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/Surface/PredicateProgramSemantics.lean",
+      "sha256": "12e4eb1f6733b259569831eae4fbb09432803e72e044a375625aee82999ce15d",
+      "occurrences": 2
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/Surface/ValueBindingAcceptanceExamples.lean",
+      "sha256": "1777f5760f6edb82b17930429cb9a79f4eb94ed1d74d458ff49c7b502b7dd132",
+      "occurrences": 1
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/SurfaceCheckedMainExamples.lean",
+      "sha256": "0e2e0c727efff72bdbee01ceade03303ce885de642c75edd30bd0b244687b699",
+      "occurrences": 3
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/SurfaceLibrary.lean",
+      "sha256": "c7dff927ce352033651de0600607e77ec312a314c5c6debf3b0be5a33ee5e78b",
+      "occurrences": 7
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/SurfaceMainExamples.lean",
+      "sha256": "315c1c20fa35084b9b8ebce574740db1ade8ad813f8b13f95ec7f707fff905e0",
+      "occurrences": 2
+    },
+    {
+      "path": "formal/SurfaceCheck/Main.lean",
+      "sha256": "88a5c868512e14d252c22051802b5cdc92b76eed940986538ca0617bf95bd0b2",
+      "occurrences": 2
+    }
+  ],
+  "accepted": 7,
+  "total": 8,
+  "lost_acceptance": 0
+}

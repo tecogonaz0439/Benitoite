@@ -1,0 +1,9 @@
+function g(n: Integer, xs: List[Integer{v | v < n}]) -> Unit
+  ()
+end function
+function bad() -> Unit
+  g(n: 5, xs: [1])
+end function
+function main() -> Unit
+  ()
+end function

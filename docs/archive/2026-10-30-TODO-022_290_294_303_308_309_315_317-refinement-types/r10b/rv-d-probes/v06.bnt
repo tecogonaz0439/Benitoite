@@ -1,0 +1,10 @@
+function f(x: Integer{v | 0 < v}) -> Integer{v | 0 < v}
+  if true then
+    return x
+  else
+    return 1
+  end if
+end function
+function main() -> Unit
+  ()
+end function

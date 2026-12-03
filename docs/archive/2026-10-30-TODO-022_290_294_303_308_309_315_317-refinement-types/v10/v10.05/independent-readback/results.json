@@ -1,0 +1,173 @@
+{
+  "before_commit": "e74c93ea80f0b6d4e6aeb0cc15acdff76958c6d8",
+  "staged_tree": "71876acf5ac84a359a2c957e0297f2155edf2113",
+  "before_tracked_files": 48715,
+  "staged_tracked_files": 48718,
+  "all_original_files_read": 48715,
+  "actual_index_equals_staged_tree": true,
+  "changed_files": 291,
+  "markdown_documents": 290,
+  "href_changes": 6375,
+  "markdown_outside_href_changes": 0,
+  "target_or_anchor_changes": 0,
+  "ledger_rows": 524,
+  "approval_path_changes": 443,
+  "moved_evidence_references": 7,
+  "moved_evidence_files": 4,
+  "unique_ledger_references": 1005,
+  "ledger_fingerprint": {
+    "bytes": 497037,
+    "sha256": "722cd02ea94351bbe22e63a3f24d5164a5dc35f95948574f1792c6220f5138ab"
+  },
+  "evidence_fingerprint_changes": [
+    {
+      "row": 428,
+      "key": {
+        "group": "golden",
+        "input": "testdata/syntax/refinement-syntax-s3-predicate-accepted.bnt",
+        "kind": "program",
+        "name": null
+      },
+      "before": {
+        "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50.18a/expected-diff.md",
+        "bytes": 27103,
+        "sha256": "2892d757e7c51b5d8f7523cacc40ab558bc786803f0142acfd8acba1e4054aad"
+      },
+      "after": {
+        "path": "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50.18a/expected-diff.md",
+        "bytes": 27508,
+        "sha256": "6c3bea6a8c6460b639766e71fc92cf64c767077bb03b45462b10233d364779be"
+      }
+    },
+    {
+      "row": 429,
+      "key": {
+        "group": "golden",
+        "input": "testdata/syntax/refinement-syntax-s4-deciders-accepted.bnt",
+        "kind": "program",
+        "name": null
+      },
+      "before": {
+        "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50.18a/expected-diff.md",
+        "bytes": 27103,
+        "sha256": "2892d757e7c51b5d8f7523cacc40ab558bc786803f0142acfd8acba1e4054aad"
+      },
+      "after": {
+        "path": "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50.18a/expected-diff.md",
+        "bytes": 27508,
+        "sha256": "6c3bea6a8c6460b639766e71fc92cf64c767077bb03b45462b10233d364779be"
+      }
+    },
+    {
+      "row": 433,
+      "key": {
+        "group": "golden",
+        "input": "testdata/syntax/refinement-syntax-s8-range-parameter-accepted.bnt",
+        "kind": "program",
+        "name": null
+      },
+      "before": {
+        "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50.18a/expected-diff.md",
+        "bytes": 27103,
+        "sha256": "2892d757e7c51b5d8f7523cacc40ab558bc786803f0142acfd8acba1e4054aad"
+      },
+      "after": {
+        "path": "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50.18a/expected-diff.md",
+        "bytes": 27508,
+        "sha256": "6c3bea6a8c6460b639766e71fc92cf64c767077bb03b45462b10233d364779be"
+      }
+    },
+    {
+      "row": 434,
+      "key": {
+        "group": "golden",
+        "input": "testdata/syntax/refinement-syntax-s9-range-uses-accepted.bnt",
+        "kind": "program",
+        "name": null
+      },
+      "before": {
+        "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50.18a/expected-diff.md",
+        "bytes": 27103,
+        "sha256": "2892d757e7c51b5d8f7523cacc40ab558bc786803f0142acfd8acba1e4054aad"
+      },
+      "after": {
+        "path": "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50.18a/expected-diff.md",
+        "bytes": 27508,
+        "sha256": "6c3bea6a8c6460b639766e71fc92cf64c767077bb03b45462b10233d364779be"
+      }
+    }
+  ],
+  "fixed_and_manifest_readback": {
+    "before_commit": "e74c93ea80f0b6d4e6aeb0cc15acdff76958c6d8",
+    "staged_tree": "71876acf5ac84a359a2c957e0297f2155edf2113",
+    "immutable_originals": 5,
+    "compatible_aliases": 3,
+    "extra_staged_paths": [
+      "docs/scripts/check/formal_plan.py",
+      "docs/tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/binary-provenance.json",
+      "docs/tools/bench/results/2026-12-02-40219644-v10-c2-vs-start/results.md"
+    ],
+    "current_public_indexes": 19,
+    "current_public_direct_members": 5388,
+    "distribution_members": [
+      6310,
+      6347
+    ],
+    "incoming_benchmark_link_changes": 3,
+    "plan_original": {
+      "bytes": 511435,
+      "sha256": "205908868ff4e045ac10e0f81438eee43551f824372396dd3aadeeb28cb40b3b"
+    },
+    "plan_visible": {
+      "bytes": 511447,
+      "sha256": "e0321bd02c405eceeb2a062092226f433808c27f36292c8b0f6b37e76d80b643"
+    },
+    "errors": [],
+    "formal_checks_not_run": true,
+    "ssh_not_used": true,
+    "git_and_candidate_not_written": true
+  },
+  "compressed_evidence": [
+    {
+      "path": "file-comparison.json.gz",
+      "uncompressed": {
+        "bytes": 30922586,
+        "sha256": "ded5faeeec1a9475229456ab30ebc12fdb695b666cf7a5335a7acc4f97d01c7a"
+      },
+      "compressed": {
+        "bytes": 4056612,
+        "sha256": "b4cb32b97b7c6488f833c4bbed1f28fc52db4a0592e49c90a08eca34d33f2671"
+      }
+    },
+    {
+      "path": "changed-files.json.gz",
+      "uncompressed": {
+        "bytes": 2737379,
+        "sha256": "84f9a4ec7da44aee5bc4c5ec7f8f07408a44938ed26889b1c0dbec4cb9a86157"
+      },
+      "compressed": {
+        "bytes": 164382,
+        "sha256": "b6da727801f7317628150e8bf1a89442bf02e7f765829fca3407b4fd7b5c72b8"
+      }
+    },
+    {
+      "path": "current-manifests.json.gz",
+      "uncompressed": {
+        "bytes": 1745117,
+        "sha256": "d5f0c2725c5b6bad6e21ca3fa08981bfdcf9b50b386fc5b0a88765501de91bfd"
+      },
+      "compressed": {
+        "bytes": 381022,
+        "sha256": "0eb8b0b489da07682764470fead4ef332faaac4cf9ec41abf432e68b564df93e"
+      }
+    }
+  ],
+  "errors": [],
+  "meaning": "移動実差分の独立した読み取り照合。中央の正式三検査・設計者の受入とは区別する。",
+  "not_performed": [
+    "候補・Gitへの書込み",
+    "別機操作",
+    "製品起動",
+    "正式段の起動"
+  ]
+}

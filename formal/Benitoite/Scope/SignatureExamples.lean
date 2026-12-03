@@ -3,14 +3,14 @@ import Benitoite.Scope.Domain
 import Benitoite.Scope.Signature
 
 /-!
-# 署名表と信頼条件のモデル（L00.03 のモデル）
+# 署名表と信頼条件のモデル
 
-0.0.13 の L00.03 のモデルである。既存の定義（`Benitoite.Release` の署名・型付け・`Builtins.Assumptions`）を変えず、
-範囲付きの署名表と信頼条件の分け方を小さく写す。L00.08 で、格納方式によらない部分（範囲の位置 `Ix`、IO の形
-`IOShape`、観測の条件 `ShapeTargets`、具体化の許容 `RangeAdmissible`）を採用定義 `Scope.Signature` へ移し、
+署名表と信頼条件の比較のためのモデルである。既存の定義（`Benitoite.Release` の署名・型付け・`Builtins.Assumptions`）を変えず、
+範囲付きの署名表と信頼条件の分け方を小さく写す。格納方式によらない部分（範囲の位置 `Ix`、IO の形
+`IOShape`、観測の条件 `ShapeTargets`、具体化の許容 `RangeAdmissible`）は採用定義 `Scope.Signature` にあり、
 本モデルはそれを直接使う。本モデルの値・型・原子・表・信頼条件の構造体（`Val`・`VTy`・`Atom`・`HasTypeV`・
-`Table`・`CoreAssumptions`・`TargetAgreement`・`shapeOk`・`clauseIndex` など）は、本番の型の上で L10〜L30 が
-置き換えるモデルだけの定義であり、採用定義ではない（`l00.08/placement.md`）。
+`Table`・`CoreAssumptions`・`TargetAgreement`・`shapeOk`・`clauseIndex` など）は、本番の型の上の定義（`Release` の署名・型付け・
+`Release/Assumptions.lean`）に置き換わったモデルだけの定義であり、採用定義ではない。
 
 三つの契約を別々に置く。
 
@@ -19,9 +19,9 @@ import Benitoite.Scope.Signature
 - 閉じた範囲 R: 呼び出しごとの具体化の引数（`rs`）。型引数・エフェクト引数と同じく呼び出しが選ぶ。
 - 具体化した署名と実対象の一致: `TargetAgreement.io_target`（計画済みの信頼条件）。入力の所属は値の
   型付け、事象の対象の上限への所属は両者から証明する（`target_sound`）。上限の所属は名前の種類に相対的である
-  （`EffAllows`。RV-L00 中2）。
+  （`EffAllows`）。
 
-公開名（DET-03）は L00.08 の一括の問い（問 22）の表のとおりである。誤り型の構成子（DET-04）はモデルでは `unit` で表す。
+誤り型の構成子はモデルでは `unit` で表す。
 -/
 
 namespace Benitoite.Scope.SignatureExamples
@@ -32,7 +32,7 @@ open Benitoite.Scope.Signature
 /-! ## 範囲の位置と型 -/
 
 /-- 比較に要る型の部分。不透明型は名前と範囲の位置を持つ。添字を持たない旧の不透明型（資源の型を含む）は
-`opaque o Ix.top` である（構成子を増やさない。language-rules B1 の (iii) を採らない）。 -/
+`opaque o Ix.top` である（構成子を増やさない）。 -/
 inductive VTy where
   | string
   | int
@@ -179,14 +179,14 @@ structure Table where
   /-- 範囲の具体化の制約（型引数の `admits` に当たる）。明示拡大の被覆などを置く。 -/
   admitsR : String → List Range → Prop
   delta : String → List Range → List Val → Option Val
-  /-- IO の応答と、観測した対象の有限列。観測の表し方は L00.04 で決める。 -/
+  /-- IO の応答と、観測した対象の有限列。本番の観測は応答の関係 `Builtins.ioResponse` が与える対象の列である。 -/
   ioResponse : String → List Range → List Val → Val → List Target → Prop
 
 /-- 範囲の具体化の許容。採用定義の `Signature.RangeAdmissible` に項目の範囲の変数の種類と表の制約を渡す。 -/
 def RangeAdmissible (T : Table) (b : String) (e : Entry) (rs : List Range) : Prop :=
   Signature.RangeAdmissible e.rkinds (T.admitsR b) rs
 
-/-- 資源の型の判定。範囲付きの添字を持つ型は資源にならない（申し送り 3。判定の定義で決め、信頼条件の
+/-- 資源の型の判定。範囲付きの添字を持つ型は資源にならない（判定の定義で決め、信頼条件の
 欄を増やさない）。 -/
 def Table.isResourceTy (T : Table) : VTy → Bool
   | .opaque o (.fixed .top) => T.isResource o
@@ -304,7 +304,7 @@ structure Assumptions (T : Table) : Prop where
   target : TargetAgreement T
 
 /-- 効果の上限が名前 l の操作の対象を許す: l の対象の種類 k について、同じ名前の閉じた原子の範囲に、種類に
-相対的に対象が属する（Top は種類 k の全対象を覆い、他の種類を覆わない。RV-L00 中2）。 -/
+相対的に対象が属する（Top は種類 k の全対象を覆い、他の種類を覆わない）。 -/
 def EffAllows (K : String → Option Kind) (eff : List Atom) (l : String) (t : Target) : Prop :=
   ∃ k R, K l = some k ∧ Atom.name l (.fixed R) ∈ eff ∧ R.MemK k t
 
@@ -366,7 +366,7 @@ theorem io_response_typed {T : Table} (hC : CoreAssumptions T) {b : String} {e :
     HasTypeV T.valKind v (e.inst rs).ret :=
   hC.io_typed b e rs ws v obs hb hk hR hw hr
 
-/-! ## 申し送り 1: 既存の欄の量化の比較 -/
+/-! ## 既存の欄の量化の比較 -/
 
 /-- 範囲の具体化へ量化を広げた欄の形。`P` は欄の本体（`delta_typed` などの結論）。 -/
 def FieldNew (T : Table) (P : String → Entry → List Range → Entry → Prop) : Prop :=
@@ -408,10 +408,10 @@ theorem fieldNew_extend {T T' : Table} {P : String → Entry → List Range → 
     · simp [hsig, hbe] at hb
       exact h b e hb rs ⟨hR.1, hR.2.1, by rw [← hadm b hbe]; exact hR.2.2⟩
 
-/-! ## 申し送り 4: 捕捉した操作の節の添字 S -/
+/-! ## 捕捉した操作の節の添字 S -/
 
 /-- 節の添字 S。保護本体の効果に同名の閉じた原子がちょうど一つあればその範囲、それ以外（複数、同名の
-Top、行変数、同名なし）は Top（判断 11）。節の本体や期待される出力から逆算しない。 -/
+Top、行変数、同名なし）は Top（設計書 01-12「Handlers」）。節の本体や期待される出力から逆算しない。 -/
 def clauseIndex (l : String) (bodyEff : List Atom) : Range :=
   if bodyEff.any (fun a => match a with | .rho _ => true | _ => false) then .top
   else
@@ -449,7 +449,7 @@ def requestInName : String := "Http.RequestIn"
 def pathIn (ix : Ix) : VTy := .opaque pathInName ix
 def requestIn (ix : Ix) : VTy := .opaque requestInName ix
 
-/-- 誤り型の構成子は DET-04 の未決。モデルでは誤りの値を `unit` で表す。 -/
+/-- 誤り型の構成子はモデルでは決めず、誤りの値を `unit` で表す。 -/
 def errTy : VTy := .unit
 
 /-- 範囲付きのファイルの IO の項目。対象の位置は 0。 -/
@@ -605,14 +605,14 @@ theorem widen_example :
     HasTypeV exampleTable.valKind (.checked (.path ["data", "a.txt"])) (pathIn (.fixed dataTree)) :=
   HasTypeV.widen (k := .path) rfl ⟨rfl, dataA_mem⟩ dataA_sub_dataTree
 
-/-- 範囲付きの値型は資源にならない（申し送り 3）。 -/
+/-- 範囲付きの値型は資源にならない。 -/
 theorem isResourceTy_indexed (T : Table) (o : String) (R : Range) (hR : R ≠ .top) :
     T.isResourceTy (.opaque o (.fixed R)) = false := by
   cases R with
   | top => exact absurd rfl hR
   | _ => rfl
 
-/-- 種類の違う範囲では具体化を許さない。表の制約 `admitsR` を自明にしても、範囲の変数の種類で断る（RV-L00 軽7）。 -/
+/-- 種類の違う範囲では具体化を許さない。表の制約 `admitsR` を自明にしても、範囲の変数の種類で断る。 -/
 theorem writeTextIn_not_endpoint (T : Table) (b : String) (e : EndpointPattern) :
     ¬ RangeAdmissible T b writeTextIn [.endpoint e] := by
   intro h

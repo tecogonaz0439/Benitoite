@@ -1,0 +1,77 @@
+# RV-D10-G.01 の処置記録
+
+- 日付: 2026-12-01
+- 担当: Antigravity / Gemini 4 Neon（D10-G.02）
+- 対象レビュー: `reviews/RV-D10-G.01.md`（重 0・中 2・軽 9・情報 9）
+- 基準 HEAD: `6aba4d946fec79f92f3b10ab85ad7490ec1e94db`（ブランチ `m014/d10-gemini`）
+
+## 1. 所見ごとの処置の要約と直した行数
+
+- **直した行数（章・ファイルごと）**:
+  - `docs/design/08-appendix/08-01-implementation-language-comparison.md`: **0 行**（変更なし）
+  - `docs/ja/design/08-appendix/08-01-implementation-language-comparison.md`: **0 行**（変更なし）
+  - `docs/design/08-appendix/08-02-prior-art.md`: **0 行**（変更なし）
+  - `docs/ja/design/08-appendix/08-02-prior-art.md`: **0 行**（変更なし）
+  - `docs/design/08-appendix/08-03-language-surveys.md`: **5 行**（L780・L823・L1006・L1029・L1586）
+    - 同期した分割パート: `d10/en/parts/08-03.part3.md`（1 行: L219）、`08-03.part4.md`（3 行: L16・L199・L222）、`08-03.part6.md`（1 行: L187）
+  - `docs/ja/design/08-appendix/08-03-language-surveys.md`: **8 行**（L3 の `訳の元` blob 更新 1 行＋中 1 の 5 行〔L566・L568・L586・L606・L607〕＋軽 8 の 2 行〔L1591・L1628〕）
+  - `docs/design/08-appendix/08-04-fp-syntax-comparison.md`: **9 行**（L13・L69・L369・L485・L904・L1007・L1282・L1283・L1638）
+  - `docs/ja/design/08-appendix/08-04-fp-syntax-comparison.md`: **1 行**（L3 の `訳の元` blob 更新 1 行）
+  - `d10/en/batches/B22.md`: 軽 9 の 4 点の修正と、処置後の数値・B23 申し送りの更新
+- **判断が分かれる所見で第一の案を採った理由**:
+  - **軽 6**（`08-04` L13）: 原文「構文の章の『初回リリース版の文法の全体』」にないリンクを足していたため、第一の案どおりリンクを外して `in the Syntax chapter.` に戻し、原文・日本語版と相対リンク数を一致させた。
+  - **軽 8**（`08-03` JA L1591・L1628）: 既訳 `07-04`（`RV-D10-EN.21` 処置）の「言語外の概念の『契約』には注記しない」扱いに揃えるため、第一の案どおり 3 件の `（contract）` を外し、B23 申し送りに残した。
+
+## 2. 行ごとの処置の一覧
+
+表中の `|` は Markdown 表の列区切りとの衝突を避けるため `\|` で記す。各行の「直す前」は基準 HEAD `6aba4d946` の行と、「直した後」は作業木の行と一致することを確認済みである。
+
+| 所見 | ファイルと行 | 直す前 | 直した後 | 根拠 |
+|---|---|---|---|---|
+| 中1 | `docs/ja/design/08-appendix/08-03-language-surveys.md` L566 | `モジュール（module）の名前を根のディレクトリ（root directory）からのパスで決めること、ディレクトリを指定した実行で \`main.bnt\` から始めて設定ファイル（configuration file）を設けないこと、実行を始めるスクリプトのディレクトリを取得する関数を決めるときに使った。` | `モジュール（module）の名前を根のディレクトリ（root directory）からのパスで決めること、ディレクトリを指定した実行で \`main.bnt\` から始めて設定ファイルを設けないこと、実行を始めるスクリプトのディレクトリを取得する関数を決めるときに使った。` | 設計者の決定（2026-12-01）: EN の `configuration file` は残し、JA の 6 件は注記を外す（1/6 件目） |
+| 中1 | `docs/ja/design/08-appendix/08-03-language-surveys.md` L568 | `\| 言語 \| 一つのファイルの実行と入口 \| 手元のファイルの取り込みの基準 \| ディレクトリの実行と入口 \| 設定ファイル（configuration file） \| 一つのファイルに依存を書く仕組み \|` | `\| 言語 \| 一つのファイルの実行と入口 \| 手元のファイルの取り込みの基準 \| ディレクトリの実行と入口 \| 設定ファイル \| 一つのファイルに依存を書く仕組み \|` | 設計者の決定（2026-12-01）（2/6 件目） |
+| 中1 | `docs/ja/design/08-appendix/08-03-language-surveys.md` L586 | `\| Roc \| \`roc main.roc\`。引数がなければ \`main.roc\`。入口はヘッダの \`app [main!]\` \| 基準のディレクトリ（base directory）から（下の注） \| 同左 \| 設定ファイル（configuration file）はない。依存はアプリケーションのヘッダに書く \| あり（ヘッダが設定ファイル（configuration file）を兼ねる） \|` | `\| Roc \| \`roc main.roc\`。引数がなければ \`main.roc\`。入口はヘッダの \`app [main!]\` \| 基準のディレクトリ（base directory）から（下の注） \| 同左 \| 設定ファイルはない。依存はアプリケーションのヘッダに書く \| あり（ヘッダが設定ファイルを兼ねる） \|` | 設計者の決定（2026-12-01）（3/6・4/6 件目） |
+| 中1 | `docs/ja/design/08-appendix/08-03-language-surveys.md` L606 | `- ディレクトリの入口は、決まった名前のファイル、設定ファイル（configuration file）の欄、名前の規則のどれかで決める。` | `- ディレクトリの入口は、決まった名前のファイル、設定ファイルの欄、名前の規則のどれかで決める。` | 設計者の決定（2026-12-01）（5/6 件目） |
+| 中1 | `docs/ja/design/08-appendix/08-03-language-surveys.md` L607 | `- 設定ファイル（configuration file）を作業ディレクトリから親へ辿って探す言語（Deno、Rust、Go）では、起動した場所によって効く設定が変わりうる。` | `- 設定ファイルを作業ディレクトリから親へ辿って探す言語（Deno、Rust、Go）では、起動した場所によって効く設定が変わりうる。` | 設計者の決定（2026-12-01）（6/6 件目） |
+| 中2 | 直すファイルなし | （D10-G.01 の最後の応答の表の誤り） | （変更なし。本起動の最後の応答は本表と一字ずつ一致させる） | `RV-D10-G.01` 中2: 作業木の `RV-D10-EN.22-handling.md` は正しく、直すファイルはない |
+| 軽1 | `docs/design/08-appendix/08-03-language-surveys.md` L780（および `d10/en/parts/08-03.part3.md` L219） | `- Many languages combine a small prelude with an imported standard library (Haskell, Rust, Idris, Koka, Gleam, Elm, Flix). Rust writes "kept as small as possible, focused on things used in almost every single program", and Flix writes that it puts only very frequently used items in it.` | `- Many languages combine a small prelude with an imported standard library (Haskell, Rust, Idris, Koka, Gleam, Elm, Flix). Rust says the prelude is kept as small as possible and limited to things used in almost every program, and Flix says it includes only very frequently used items.` | `RV-D10-G.01` 軽1: 原文が日本語で言い換えた Rust の文から英語の直接引用符を外し、修正案どおり間接話法にした |
+| 軽2 | `docs/design/08-appendix/08-03-language-surveys.md` L1586（および `d10/en/parts/08-03.part6.md` L187） | `- Miller's PhD dissertation "Robust Composition" (2006) contrasts designating targets by name (\`cp foo.txt bar.txt\` accepts strings and thus requires whole-filesystem permission) with designating by handle (\`cat < foo > bar\` receives open descriptors), stating that object-capability languages follow the latter by bundling designation with permission to use.` | `- Miller's PhD dissertation "Robust Composition" (2006) contrasts designating targets by name (\`cp foo.txt bar.txt\` accepts strings and thus requires whole-filesystem permission) with designating by handle (\`cat < foo > bar\` receives open descriptors), stating that languages that designate by reference take the latter approach, which bundles designation with the permission to use.` | `RV-D10-G.01` 軽2: 原文にない分類語 `object-capability` を除き、修正案どおり原文「参照で指す言語」へ戻した |
+| 軽3 | `docs/design/08-appendix/08-03-language-surveys.md` L1029（および `d10/en/parts/08-03.part4.md` L222） | `- Only Dart's \`const\` allows maps as constants, with Elixir's module attributes close behind. Go, Kotlin, Gleam, and F#'s \`[<Literal>]\` explicitly prohibit it, and Rust allows only empty maps.` | `- Only Dart's \`const\` allows maps as constants, and Elixir's module attributes are close to this. Go, Kotlin, Gleam, and F#'s \`[<Literal>]\` explicitly prohibit it, and Rust allows only empty maps.` | `RV-D10-G.01` 軽3: 順位の評価を加える `close behind` を除き、修正案どおり `are close to this` とした |
+| 軽4 | `docs/design/08-appendix/08-04-fp-syntax-comparison.md` L1007 | `\| Benitoite \| Prefix \`try\` with \`or return\` \| Language syntax; bare \`try\` also fixes returning the failure and does not automatically convert error types \|` | `\| Benitoite \| Prefix \`try\` with \`or return\` \| Language syntax; the bare form is also fixed to mean returning the failure, and error types are not converted automatically \|` | `RV-D10-G.01` 軽4: 崩れた主語を修正案どおり直した（JA L1009 の `誤りの型（error type）` との整合も維持） |
+| 軽5 | `docs/design/08-appendix/08-04-fp-syntax-comparison.md` L904 | `\| Gleam \| \`Option(a)\` \| \`Some\`, \`None\` \| \`Result(value, error)\` \| \`Ok\`, \`Error\` \| \`Result\` is built-in; \`Option\` imports \`gleam/option\` \|` | `\| Gleam \| \`Option(a)\` \| \`Some\`, \`None\` \| \`Result(value, error)\` \| \`Ok\`, \`Error\` \| \`Result\` is built in; for \`Option\`, import \`gleam/option\` \|` | `RV-D10-G.01` 軽5: `Option` が import する主体になる誤りを修正案どおり直した |
+| 軽6 | `docs/design/08-appendix/08-04-fp-syntax-comparison.md` L13 | `... to parse under "Full first-release grammar" in [Syntax](../01-spec/01-02-syntax.md). ...` | `... to parse under "Full first-release grammar" in the Syntax chapter. ...` | `RV-D10-G.01` 軽6（第一の案）: 原文にないリンクを外し、原文・日本語版と相対リンク数を一致させた |
+| 軽7 | `docs/design/08-appendix/08-03-language-surveys.md` L823（および `d10/en/parts/08-03.part4.md` L16） | `\| Swift \| \`T: Equatable\` \| \`T: Comparable\` \| Synthesized on declaring conformance (\`Comparable\` synthesis for enums only) \| Function types do not conform (not verified) \| Write \`==\` \|` | `\| Swift \| \`T: Equatable\` \| \`T: Comparable\` \| Synthesized on declaring conformance (Comparable synthesis for enums only) \| Function types do not conform (not verified) \| Write \`==\` \|` | `RV-D10-G.01` 軽7: 原文で素の語だった `Comparable` のバッククォートを外した |
+| 軽7 | `docs/design/08-appendix/08-03-language-surveys.md` L1006（および `d10/en/parts/08-03.part4.md` L199） | `\| Haskell \| None (\`OverloadedLists\` extension allows writing \`[(k, v)] :: Map\`) \| None (same as left) \| \`Map.fromList\`, \`Set.fromList\` \| Later value \| Top-level value (evaluated lazily) \| \`Map.empty\` \|` | `\| Haskell \| None (OverloadedLists extension allows writing \`[(k, v)] :: Map\`) \| None (same as left) \| \`Map.fromList\`, \`Set.fromList\` \| Later value \| Top-level value (evaluated lazily) \| \`Map.empty\` \|` | `RV-D10-G.01` 軽7: 原文で素の語だった `OverloadedLists` のバッククォートを外した |
+| 軽7 | `docs/design/08-appendix/08-04-fp-syntax-comparison.md` L69 | `- Roc defines a function by binding a lambda to a name (\`functions\` in the Language Reference).` | `- Roc defines a function by binding a lambda to a name (functions in the Language Reference).` | `RV-D10-G.01` 軽7: 文書の頁名 `functions` を素の語に戻した |
+| 軽7 | `docs/design/08-appendix/08-04-fp-syntax-comparison.md` L369 | `- Roc has no built-in \`Option\` type. \`Some\` and \`None\` in the Roc example are structural tags usable without declaration (\`tag-unions\` in the Language Reference).` | `- Roc has no built-in \`Option\` type. \`Some\` and \`None\` in the Roc example are structural tags usable without declaration (tag-unions in the Language Reference).` | `RV-D10-G.01` 軽7: 文書の頁名 `tag-unions` を素の語に戻した |
+| 軽7 | `docs/design/08-appendix/08-04-fp-syntax-comparison.md` L485 | `- Flix curries functions even though arguments are listed in parentheses separated by commas (\`functions\` in The Flix Book).` | `- Flix curries functions even though arguments are listed in parentheses separated by commas (functions in The Flix Book).` | `RV-D10-G.01` 軽7: 文書の頁名 `functions` を素の語に戻した |
+| 軽7 | `docs/design/08-appendix/08-04-fp-syntax-comparison.md` L1282 | `- OCaml does not statically check unhandled effects and raises \`Effect.Unhandled\` at runtime (\`effects\` in the OCaml manual). Flix and Benitoite write effects in function types and check unhandled effects through types.` | `- OCaml does not statically check unhandled effects and raises \`Effect.Unhandled\` at runtime (effects in the OCaml manual). Flix and Benitoite write effects in function types and check unhandled effects through types.` | `RV-D10-G.01` 軽7: 文書の頁名 `effects` を素の語に戻した |
+| 軽7 | `docs/design/08-appendix/08-04-fp-syntax-comparison.md` L1283 | `- Built-in effects in Flix such as \`IO\` cannot be handled with handlers (\`primitive-effects\` in The Flix Book). Benitoite's built-in effects (such as \`Console.Write\` and \`File.Read\`), except \`State\`, can be handled with handlers so operations can be substituted in tests ("User-defined effects and handlers (first release)" in [Effects](../01-spec/01-07-effects.md)).` | `- Built-in effects in Flix such as \`IO\` cannot be handled with handlers (primitive-effects in The Flix Book). Benitoite's built-in effects (such as \`Console.Write\` and \`File.Read\`), except \`State\`, can be handled with handlers so operations can be substituted in tests ("User-defined effects and handlers (first release)" in [Effects](../01-spec/01-07-effects.md)).` | `RV-D10-G.01` 軽7: 文書の頁名 `primitive-effects` を素の語に戻した |
+| 軽7 | `docs/design/08-appendix/08-04-fp-syntax-comparison.md` L1638 | `- Gleam and Roc also do not have multiline comments (Gleam cheatsheet; \`comments-and-docs\` in the Roc Language Reference).` | `- Gleam and Roc also do not have multiline comments (Gleam cheatsheet; comments-and-docs in the Roc Language Reference).` | `RV-D10-G.01` 軽7: 文書の頁名 `comments-and-docs` を素の語に戻した |
+| 軽8 | `docs/ja/design/08-appendix/08-03-language-surveys.md` L1591 | `- WASI の設計原則は、WASI に ambient authority がなく、実行時の大域の名前空間（namespace）とリンクのときの大域の関数がないと述べる。ハンドルを取らない関数は、差し替えで機能を弱められる（attenuation）。Component Model の world は、部品が提供するもの（export）と要求するもの（import）の契約（contract）であり、取り込むインターフェースは外のコードが満たす。` | `- WASI の設計原則は、WASI に ambient authority がなく、実行時の大域の名前空間（namespace）とリンクのときの大域の関数がないと述べる。ハンドルを取らない関数は、差し替えで機能を弱められる（attenuation）。Component Model の world は、部品が提供するもの（export）と要求するもの（import）の契約であり、取り込むインターフェースは外のコードが満たす。` | `RV-D10-G.01` 軽8（第一の案）: `07-04` の扱い（言語外の契約は無注記）に揃えた（1/3 件目） |
+| 軽8 | `docs/ja/design/08-appendix/08-03-language-surveys.md` L1628 | `\| APPA \| 情報フローのラベルの束と、ツールの契約（contract）。汚染を子の分岐に閉じ込める \| 実行時（ツールを呼ぶ前の検査） \| 読み手の集合（宛先）とツール単位の契約（contract）。パスやホストの記法はない \| 強い制限の解除は、承認する部品の裁定を要する \| 命題と定理を付録で証明する。機械化はない \|` | `\| APPA \| 情報フローのラベルの束と、ツールの契約。汚染を子の分岐に閉じ込める \| 実行時（ツールを呼ぶ前の検査） \| 読み手の集合（宛先）とツール単位の契約。パスやホストの記法はない \| 強い制限の解除は、承認する部品の裁定を要する \| 命題と定理を付録で証明する。機械化はない \|` | `RV-D10-G.01` 軽8（第一の案）: `07-04` の扱いに揃えた（2/3・3/3 件目） |
+| 軽9 | `d10/en/batches/B22.md` 第 2.1・3.1・3.2・3.3・5・6 節 | (1) 第 3.3 節 `08-01` L38 の `must` を循環の欄の既訳と誤記、(2) 第 5 節の `08-04` の `01-03` リンク行番号を L14・L36 と誤記、(3) 第 2.1 節「書き足した文: 0 件」と軽 6 の不整合、(4) 第 5 節「用語集と違う英語: なし」と中 1 の不整合 | (1) Zig 欄の `The entire GC must be written in-house`（`RV-D10-EN.22` 軽 5 で導入、循環欄は `needs its own handling`）へ訂正、(2) L13・L183・L184・L1425 へ訂正、(3) 軽 6 でリンクを外し 0 件とした経緯を明記、(4) 中 1 の `設定ファイル`（L564 が Benitoite 過去の判断である点を含む）および軽 8 を明記。あわせて処置後の数値・blob と B23 申し送り（情報 3・5・6、軽 8）を更新 | `RV-D10-G.01` 軽9 および D10-G.02 手順 7 |
+| 付随（手順 4） | `docs/ja/design/08-appendix/08-03-language-surveys.md` L3 | `> ...（blob \`5320792b95dccf00b8acacde9893eb3534825b7e\`）...` | `> ...（blob \`ce70682b99db304df92a7a5ce6340444e37e9eb3\`）...` | 英語版 `08-03` 修正後の `git hash-object` へ更新（日本語版注記と英語版の整合も全行確認済み） |
+| 付随（手順 4） | `docs/ja/design/08-appendix/08-04-fp-syntax-comparison.md` L3 | `> ...（blob \`ae639cefd53715070c6d380a493b4ae51a205a0d\`）...` | `> ...（blob \`3281502dfaabb971549ea4687d22874cb3169e83\`）...` | 英語版 `08-04` 修正後の `git hash-object` へ更新（日本語版注記と英語版の整合も全行確認済み） |
+
+## 3. 処置後の再照合の結果
+
+- **`check_terms.py --self-test`**: 合格（`25/25`）。
+- **英語版に残った日本語の行（U+3000–303F・U+FF00–FFEF 含む）**: 4 章とも **0 行**。
+- **`08-04` コードブロックのバイト一致**: 全 150 ブロックのうち、英語版は `text` 15 ブロック完全一致・非 `text` はコメント 29 行のみ英訳（非コメント差 0）、日本語版は全 150 ブロック完全一致。
+- **`08-03` 部分結合**: `cat part1…part6` と本体がバイト一致（156,882 B）。
+- **日本語版の本文と原文（`892867ded`）の一致**: 注記を除く差分 0 件・二重括弧 `）（` 0 件（注記数: `08-01` 114、`08-02` 46、`08-03` 486〔単独 470・統合 16〕、`08-04` 181）。
+- **全 48 日本語版ファイルの `訳の元` blob SHA-1**: 48/48 一致（不一致 0 件）。
+- **`check_terms.py`（Check 1〜7）**:
+  - `08-01`（無変更）: Check 1 `15 (1/2/12)`・Check 2a `0`・Check 2b `47 (1/0/0/1/45)`・Check 2c `0`・Check 3 `0`・Check 4 `0`・Check 5 `15`・Check 6 `6 (1/5)`・Check 7 `46 (en=45, ja=37)`。
+  - `08-02`（無変更）: Check 1 `13 (2/1/10)`・Check 2a `0`・Check 2b `26 (2/0/2/2/20)`・Check 2c `0`・Check 3 `1 (added=1)`・Check 4 `0`・Check 5 `1`・Check 6 `1 (0/1)`・Check 7 `16 (en=15, ja=9)`。
+  - `08-03`: Check 1 `105 (10/15/80)`・Check 2a `12`（原文既存括弧のみ）・Check 2b `258 (11/1/5/15/226)`・Check 2c `0`・Check 3 `12 行 (added=14)`・Check 4 `0`・Check 5 `17`・Check 6 `26 (4/22)`・Check 7 `159 (en=149, ja=122)`。
+  - `08-04`: Check 1 `22 (3/4/15)`・Check 2a `4`（原文既存括弧のみ）・Check 2b `58 (0/0/1/4/53)`・Check 2c `0`・Check 3 `6 行 (added=6)`・Check 4 `0`・Check 5 `8`・Check 6 `8 (0/8)`・Check 7 `24 (en=22, ja=18)`。
+- **新しい blob SHA-1**:
+  - `docs/design/08-appendix/08-03-language-surveys.md`: `ce70682b99db304df92a7a5ce6340444e37e9eb3`（156,882 B）
+  - `docs/ja/design/08-appendix/08-03-language-surveys.md`: `42fb6c25e6e5dbae34ab8a2f6d2c63c39fcb7ac5`（181,059 B）
+  - `docs/design/08-appendix/08-04-fp-syntax-comparison.md`: `3281502dfaabb971549ea4687d22874cb3169e83`（61,361 B）
+  - `docs/ja/design/08-appendix/08-04-fp-syntax-comparison.md`: `dbccbe113cae487f1d2a46c4f7b18cdf1040fa86`（68,021 B）
+  - `d10/en/parts/08-03.part3.md`: `1ef766734b692973ff2557bd0996ea6c5ca9c617`（24,221 B）
+  - `d10/en/parts/08-03.part4.md`: `81bc16927330128da671617445118ea85178ddf8`（29,592 B）
+  - `d10/en/parts/08-03.part6.md`: `bf508e9429aa3f89beed799cb01c14e86c923dcc`（31,196 B）

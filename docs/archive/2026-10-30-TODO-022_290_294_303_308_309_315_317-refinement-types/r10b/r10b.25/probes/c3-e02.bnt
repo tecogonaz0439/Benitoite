@@ -1,0 +1,11 @@
+function applyAll(fs: List[function(x: Integer) -> Unit]) -> Unit
+  ()
+end function
+function f(r: Result[function(x: Integer{v | 0 < v}) -> Unit, String], h: function(x: Integer) -> Unit) -> Result[Unit, String]
+  bind n <- try r or return
+  applyAll(fs: [h, n])
+  return Result.Ok(())
+end function
+function main() -> Unit
+  ()
+end function

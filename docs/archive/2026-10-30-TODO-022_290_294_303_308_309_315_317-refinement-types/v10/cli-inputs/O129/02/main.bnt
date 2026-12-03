@@ -1,0 +1,4 @@
+function main() -> Unit
+  bind d: Decimal{v | v = 1.01m} <- 1.0m
+  ()
+end function

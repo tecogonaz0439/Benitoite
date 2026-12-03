@@ -1,4 +1,4 @@
-//! 参照インタプリタのリソースの表とランタイムの口（設計書 01-10、02-09「リソースの追跡」）。
+//! 参照インタプリタのリソースの表とランタイムの口（設計書 01-10、02-09「Resource tracking」）。
 //! IoServices の登録だけを引き受け、解放は成功・失敗によらず一度だけ行う。
 use crate::builtins::iface::{
     IoServices, IoWait, Lend, Lent, OsResource, StateServices, StateWait, TaskPoll, WorkerDone,
@@ -58,7 +58,7 @@ impl Resources {
             }
             Lend::Stdin => {
                 // 読み手を呼び出しごとに作ると先読みしたバイトを失う。実行中は同じ読み手を貸す
-                // （設計書 02-09「組み込みの操作とハンドラ表」）。
+                // （設計書 02-09「Built-in operations and handler tables」）。
                 let reader = self
                     .stdin
                     .get_or_insert_with(|| std::io::BufReader::new(std::io::stdin()));
@@ -80,6 +80,9 @@ pub(super) struct Io<'a> {
 impl IoServices for Io<'_> {
     fn write_output(&mut self, s: Stream, t: &str) -> Result<Option<IoWait>, Stop> {
         self.base.write_output(s, t)
+    }
+    fn path_env(&self) -> &crate::types::scope::expr::PathEnv {
+        self.base.path_env()
     }
     fn arguments(&self) -> &[String] {
         self.base.arguments()
@@ -158,6 +161,8 @@ impl StateServices for State {
 
 #[cfg(test)]
 mod tests {
+    // 固定した試験の基準の構築に失敗したときは、試験を失敗させる（AGENTS.md「実装の規約」）。
+    #![allow(clippy::unwrap_used)]
     use super::*;
 
     #[test]
@@ -165,6 +170,15 @@ mod tests {
         // 関門: VM 専用の口を、異なる表現のリソースを持つ実装が公開しない契約を守る。
         // 差し込みのための本番の口は加えない。
         let input = crate::runtime::io::services::RunInput {
+            path_env: crate::types::scope::expr::PathEnv::new(
+                crate::types::scope::Path::parse("/scripts").unwrap(),
+                crate::types::scope::Path::parse("/work").unwrap(),
+                Some(crate::types::scope::Path::parse("/home").unwrap()),
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
             arguments: Vec::new(),
             working_directory: ".".into(),
             script_directory: ".".into(),

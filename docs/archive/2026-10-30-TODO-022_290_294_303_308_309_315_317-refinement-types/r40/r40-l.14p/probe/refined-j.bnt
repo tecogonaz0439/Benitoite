@@ -1,0 +1,7 @@
+function refined(values: List[Integer]) -> Result[List[Integer]{v | 0 < List.length(v)}, String]
+  bind ys <- List.append(xs: values, x: 0)
+  return Result.Ok(ys)
+end function
+function main() -> Unit
+  return ()
+end function

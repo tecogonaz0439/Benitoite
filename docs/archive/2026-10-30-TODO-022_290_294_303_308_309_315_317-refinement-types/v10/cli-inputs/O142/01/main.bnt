@@ -1,0 +1,13 @@
+import Benitoite.Unofficial.NonEmptyList
+function use(xs: List[Integer]) -> Unit
+  match NonEmptyList.fromList(values: xs) with
+    case Result.Ok(ne) ->
+      bind h: Integer <- NonEmptyList.head(value: ne)
+      bind t: List[Integer] <- NonEmptyList.tail(value: ne)
+      ()
+    case Result.Error(_) -> ()
+  end match
+end function
+function main() -> Unit
+  ()
+end function

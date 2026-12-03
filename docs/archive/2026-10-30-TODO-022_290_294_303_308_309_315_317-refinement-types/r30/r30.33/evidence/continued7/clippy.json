@@ -1,0 +1,17 @@
+{
+  "command": [
+    "cargo",
+    "clippy",
+    "-p",
+    "benitoite",
+    "--all-targets",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "exit": 101,
+  "seconds": 7.096,
+  "bytes": 713,
+  "sha256": "6cab95d7bc869c10d24e5284fe2233200e1634f2c6dc6e2c87d32bb5e1b8dc08",
+  "lines": []
+}

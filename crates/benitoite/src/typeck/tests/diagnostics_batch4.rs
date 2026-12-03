@@ -1,5 +1,6 @@
 //! 宣言由来の診断・同名型・整数呼び出しの警告を公開の型検査で確かめる。
 use super::*;
+use crate::typeck::test_support::check_files_in_project;
 
 // 関門: 包んだ値や部分パターンで宣言の由来を失う退行を捕まえる。
 // 既存の単純な変数の使用の検査には、この伝播と独立した誤りの対照がない。
@@ -259,16 +260,16 @@ fn same_named_types_use_one_qualification_table() {
     let left_api =
         "import Slug\npublic function make() -> Slug.Box\n return Slug.make()\nend function\n";
     let right_api = "import Slug\npublic function use(x: Slug.Box) -> Unit\nend function\n";
-    let (_, _, _, ds) = check_files(
+    let (load, _, _, ds) = check_files_in_project(
         &[
             ("main.bnt", source),
             (
                 "deps/left/package.bnt",
-                "language \"0.0.13\"\npackage Textkit\nend package\n",
+                "language \"0.0.14\"\npackage Textkit\nend package\n",
             ),
             (
                 "deps/right/package.bnt",
-                "language \"0.0.13\"\npackage Wordkit\nend package\n",
+                "language \"0.0.14\"\npackage Wordkit\nend package\n",
             ),
             ("deps/left/Slug.bnt", a),
             ("deps/right/Slug.bnt", b),
@@ -278,8 +279,20 @@ fn same_named_types_use_one_qualification_table() {
         false,
     );
     assert_eq!(ds.len(), 1, "{ds:#?}");
+    assert_eq!(ds[0].code, Some(C::E0401));
+    let primary = ds[0].primary.as_ref().unwrap();
     assert_eq!(
-        ds[0].primary.as_ref().unwrap().text,
+        primary.text,
         "expected `Words.Slug.Box`, found `Tk.Slug.Box`"
+    );
+    assert_eq!(
+        load.sources.get(primary.span.file).unwrap().name(),
+        "main.bnt"
+    );
+    let argument = "L.make()";
+    let start = source.find(argument).unwrap();
+    assert_eq!(
+        (primary.span.start.0 as usize, primary.span.end.0 as usize),
+        (start, start + argument.len())
     );
 }

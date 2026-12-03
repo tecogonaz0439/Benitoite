@@ -1,0 +1,9 @@
+function apply(n: Integer, g: function(x: Integer{v | v < n}) -> Unit) -> Unit
+ ()
+end function
+function need(n: Integer, k: Integer{v | v < n}) -> Unit
+ ()
+end function
+function use(k: Integer) -> Unit
+ apply(n: k - 1, g: lambda(x) need(n: k, k: x) end lambda)
+end function

@@ -7,7 +7,7 @@ import Benitoite.Interval.BudgetLocated
 呼び出しは標準束縛の認定前の候補として引数を含め、callee は含めない。
 未知の部分木は番号の位置を保つが、親の構文的な到達可能性へは含めない。
 この列は証明用であり、実行する解析には走査も予算消費も追加しない。
-（設計書 01-12「区間解析の予算付きの式とフロー」）。
+（設計書 01-12「Budgeted expressions and flow for interval analysis」）。
 -/
 -- syntactic reachability は実行で到達できることとは異なる。
 -- 根から解析の候補を返し得る構文上の出現を表し、実行や標準束縛の同定を要求しない。

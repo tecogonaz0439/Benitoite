@@ -1,5 +1,5 @@
 //! 読み込みのときの検証だけを測り、比較する命令列の指紋を出す
-//! （設計書 07-02「測る項目」）。
+//! （設計書 07-02「Metrics」）。
 
 use std::path::Path;
 use std::process::ExitCode;
@@ -32,7 +32,8 @@ fn execute() -> Result<(), String> {
         .program
         .ok_or_else(|| format!("{:?}", checked.diagnostics))?;
     let core = pipeline::desugar_checked(&checked_program).map_err(|e| format!("{e:?}"))?;
-    let compiled = pipeline::compile(&core, checked.sources).map_err(|e| format!("{e:?}"))?;
+    let compiled = pipeline::compile(&core, checked.sources, &checked_program.types.narrowed)
+        .map_err(|e| format!("{e:?}"))?;
     // 指紋には原型の区切りと窓の大きさも含め、命令列の連結だけの一致にしない。
     let mut hash = 0xcbf2_9ce4_8422_2325_u64;
     let mut instructions = 0_usize;

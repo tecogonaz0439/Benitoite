@@ -1,0 +1,120 @@
+{
+  "id": "deep-path",
+  "point": "200000",
+  "layer": "boundary",
+  "verdict": "accepted",
+  "process": {
+    "exit": 0,
+    "timeout": false,
+    "wallSeconds": 0.02095266606193036,
+    "peakRss": 21984,
+    "rssUnit": "KiB"
+  },
+  "proof": {
+    "counting": "proof-steps-v1",
+    "entryLimit": {
+      "source": "commandLine",
+      "value": 200000
+    },
+    "packageLimits": [],
+    "functionLimits": [],
+    "queriesBySource": {
+      "commandLine": 2,
+      "default": 0,
+      "entryPackage": 0,
+      "dependencyPackage": 0,
+      "function": 0
+    },
+    "obligationsWithQueriesBySource": {
+      "commandLine": 2,
+      "default": 0,
+      "entryPackage": 0,
+      "dependencyPackage": 0,
+      "function": 0
+    },
+    "attemptOutcomes": {
+      "proved": 2,
+      "refuted": 0,
+      "unproved": 0,
+      "stepsExceeded": 0,
+      "representation": 0
+    },
+    "queries": 2,
+    "obligations": 14,
+    "obligationsWithoutQueries": 12,
+    "workSteps": 6103,
+    "selectedSteps": 6103,
+    "selectedMeasures": {
+      "inputNodes": {
+        "maxPerQuery": 46,
+        "total": 56,
+        "unit": "node"
+      },
+      "generatedConstraints": {
+        "maxPerQuery": 16,
+        "total": 16,
+        "unit": "constraint"
+      },
+      "appendedFacts": {
+        "maxPerQuery": 16,
+        "total": 16,
+        "unit": "fact"
+      },
+      "branches": {
+        "maxPerQuery": 1,
+        "total": 1,
+        "unit": "branch"
+      },
+      "certificateNodes": {
+        "maxPerQuery": 32,
+        "total": 33,
+        "unit": "node"
+      }
+    },
+    "certificateNodesAllAttempts": 33,
+    "usedPerObligation": {
+      "count": 14,
+      "p50": 0,
+      "p90": 70,
+      "p95": 6033,
+      "p99": 6033,
+      "p100": 6033
+    },
+    "maxQueryPerObligation": {
+      "count": 2,
+      "p50": 70,
+      "p90": 6033,
+      "p95": 6033,
+      "p99": 6033,
+      "p100": 6033
+    },
+    "hitQueries": [],
+    "obligationIdsWithProvedLeafAfterExhaustion": []
+  },
+  "status": "ok",
+  "producer": {
+    "build": {
+      "commit": "55ac59164e4d9adad6fed1f73693b2188fa6aa39",
+      "dirty": null,
+      "provenance": {
+        "commit": "git",
+        "dirty": "notCollected"
+      },
+      "target": "x86_64-unknown-linux-gnu"
+    },
+    "name": "benitoite",
+    "version": "0.0.13"
+  },
+  "diagnostics": [],
+  "e0475": [],
+  "evidence": {
+    "report.json": {
+      "bytes": 21640,
+      "sha256": "e24cf5f20f3ac0e6a1fd3ce694c8a40c71853056356f383eac05d93a2e0f8a41"
+    },
+    "stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

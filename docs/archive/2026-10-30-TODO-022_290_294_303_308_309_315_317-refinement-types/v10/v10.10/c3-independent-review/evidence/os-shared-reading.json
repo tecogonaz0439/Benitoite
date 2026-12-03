@@ -1,0 +1,65 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "shared_publication_pins": [
+    {
+      "public_path": "../../v10.09/c3-os-outcomes/README.md",
+      "bytes": 10147,
+      "sha256": "156eae34ab04834ec8f288cc3a90feb3572941098f5e7e61a954739f220afcb1"
+    },
+    {
+      "public_path": "../../v10.09/c3-os-outcomes/manifest.json",
+      "bytes": 4434,
+      "sha256": "3f0fb3c334cf6bff5d1564c008fc0a7d89d0e9dccc1715231cf3b9aa8f7403c6"
+    },
+    {
+      "public_path": "../../v10.09/c3-os-outcomes/reading-index.json",
+      "bytes": 4744,
+      "sha256": "d142ed6eff879d4dc83bae986037cc7dbcb5b273406dfe6df80a069633185140"
+    },
+    {
+      "public_path": "../../v10.09/c3-os-outcomes/summary.json",
+      "bytes": 1239,
+      "sha256": "c81c66ead61a9fedb06098e5e5033bdd5dc0a847ac2a92a641970a18a851c349"
+    },
+    {
+      "public_path": "../../v10.09/c3-os-outcomes/reading/nonzero-contracts.json.gz",
+      "bytes": 13705,
+      "sha256": "981f4f283b8d7dd7bef7f6b92183f0aa5dfbe4ca859f1943fb181beb8dcbe778"
+    }
+  ],
+  "independent_reader_summary": {
+    "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+    "plan_sha256": "ed3674a6c83cc282667a44a6746a51e4badfb997f78c2cf190b17360ae3bb17f",
+    "manifest_sha256": "02b1f9717a7903a66688dd4902c80d474d52b6d90795f108c40ce03bbb1b8871",
+    "selected_part_instances": 157,
+    "distinct_unit_ids": 149,
+    "direct_command_outcomes": 6451,
+    "nested_proof_outcomes": 26,
+    "body_command_outcomes": 6477,
+    "named_final_copied_occurrences": 6362,
+    "prepared_copied_occurrences": 24,
+    "distinct_prepared_outcome_paths": 12,
+    "all_outcome_occurrences": 12863,
+    "direct_nonzero": 22,
+    "nested_nonzero": 0,
+    "copied_nonzero": 21,
+    "nonzero_contracts": {
+      "fixed-budget-rejection": 1,
+      "production-rejection-before-certificate-recheck": 21
+    },
+    "recorded_signals": 0,
+    "recorded_timeouts": 0,
+    "monitor_reasons": 0,
+    "OS_monitor_differences": 0,
+    "missing_evidence": 0,
+    "unexpected_observed_outcomes": 0,
+    "OS_outcome_readback_complete": true,
+    "all_processes_on_machine_observed": false,
+    "whole_formal_acceptance": false,
+    "scope_note": "保存されたoutcomeとcommandExits/部内proof原帳の全件。台本内部の一時対照や全OSプロセスを記録したものではない。",
+    "product_or_ssh_executions": 0
+  },
+  "interpretation": "43 nonzero occurrences are22 original contracts plus21 named-final copies:21 production rejections with successful certificate comparison recheck, and1 fixed budget rejection. Original source hashes and counterpart links are retained in the shared reading index; these are not43 independent failures or retry attempts.",
+  "formal_acceptance": false,
+  "public_path_base": "directory containing results.md of this independent review"
+}

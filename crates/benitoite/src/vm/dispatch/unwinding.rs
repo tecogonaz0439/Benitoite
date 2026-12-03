@@ -1,4 +1,4 @@
-//! 継続の破棄・取り消し・停止の共通の辿りと ESCAPE（設計書 02-08「枠を降ろす原因と処理」「止める手順」）。
+//! 継続の破棄・取り消し・停止の共通の辿りと ESCAPE（設計書 02-08「Causes and handling of frame unwinding」「Shutdown procedure」）。
 
 use super::*;
 use crate::vm::frame::{FrameAt, OtherKind, Segment};
@@ -45,7 +45,7 @@ pub(super) fn begin_escape(
     handlers::continue_return(program, state, ctx, cursor.interrupt)
 }
 
-// 同じ Segment::top_frame を使い、関数の境界だけで戻りの段へ移る（02-08「実行の手順」）。
+// 同じ Segment::top_frame を使い、関数の境界だけで戻りの段へ移る（02-08「Execution procedure」）。
 #[cold]
 #[inline(never)]
 pub(super) fn escape_one(state: &mut RunState, ctx: &mut NoGcCtx<'_>) -> Result<Control, Stop> {
@@ -140,7 +140,7 @@ fn pop_traversed_call(
 }
 
 // 取り出すのはこの一歩の間だけであり、回収・待ちの出口より前に必ず RunState へ戻す。
-// Rust の再帰を使わず、入れ子の継続も work.segments の末尾で先に処理する（設計書 02-08「枠の積み重ね」）。
+// Rust の再帰を使わず、入れ子の継続も work.segments の末尾で先に処理する（設計書 02-08「Frame stacks」）。
 #[cold]
 #[inline(never)]
 fn advance(state: &mut RunState, ctx: &mut NoGcCtx<'_>) -> Result<bool, Stop> {
@@ -153,7 +153,7 @@ fn advance(state: &mut RunState, ctx: &mut NoGcCtx<'_>) -> Result<bool, Stop> {
     result
 }
 
-// 位置を選ぶ部分と枠の種類ごとの処理を分ける（設計書 02-08「枠の積み重ね」）。
+// 位置を選ぶ部分と枠の種類ごとの処理を分ける（設計書 02-08「Frame stacks」）。
 fn next_frame(work: &UnwindWork) -> Option<FrameAt> {
     work.segments
         .last()
@@ -387,7 +387,7 @@ pub(super) fn cleanup(state: &mut RunState, ctx: &mut NoGcCtx<'_>) -> LoopExit {
                     }
                 }
                 // 不整合な呼び出しも advance が所有を手放した後に失敗を返すので、残りの枠へ進める。
-                // 停止中に起きた不具合で最初の理由を置き換えない（02-08「止める手順」）。
+                // 停止中に起きた不具合で最初の理由を置き換えない（02-08「Shutdown procedure」）。
             }
         }
     }

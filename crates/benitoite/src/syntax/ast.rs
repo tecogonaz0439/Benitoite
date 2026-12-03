@@ -1,8 +1,9 @@
-//! 抽象構文木（設計書 02-03「AST」）。名前解決と型検査はこの木を変更しない（02-01「段と段の間のデータ」）。
-//! 形は 01-02「初回リリース版の文法の全体」をそのまま表す。
+//! 抽象構文木（設計書 02-03「AST」）。名前解決と型検査はこの木を変更しない（02-01「Data between stages」）。
+//! 形は 01-02「Full first-release grammar」をそのまま表す。
 
 use super::token::{FloatSuffix, IntegerSuffix};
 use crate::base::{BytePos, FileId, NodeId, Span};
+use crate::types::scope;
 
 /// 名前の綴りと位置。ノードではない。
 #[derive(Clone, PartialEq, Debug)]
@@ -28,7 +29,7 @@ pub struct DocComment {
     pub lines: Vec<DocLine>,
 }
 
-/// doc本文の一行のUTF-8バイト範囲と元ソースの対応（設計書 02-02「docの位置対応」）。
+/// doc本文の一行のUTF-8バイト範囲と元ソースの対応（設計書 02-02「Position mapping for doc comments」）。
 #[derive(Clone, PartialEq, Debug)]
 pub struct DocLine {
     /// DocComment.text内の範囲。結合の改行は含めない。
@@ -57,12 +58,13 @@ pub struct Module {
     pub decls: Vec<TopDecl>,
 }
 
-/// ファイルの先頭の部分の項目（設計書 01-02「ファイルの先頭の部分」）。
+/// ファイルの先頭の部分の項目（設計書 01-02「File header」）。
 #[derive(Clone, PartialEq, Debug)]
 pub enum HeaderItem {
     Language(LanguageDecl),
     Dependency(HeaderBlock),
     Package(HeaderBlock),
+    Limits(LimitsBlock),
 }
 
 /// 書いた時点の言語の版を示す一行。
@@ -82,6 +84,14 @@ pub struct HeaderBlock {
     pub fields: Vec<HeaderField>,
 }
 
+/// 設定ファイルの上限のブロック。名前は持たず、欄はソースに書いた順に保持する。
+#[derive(Clone, PartialEq, Debug)]
+pub struct LimitsBlock {
+    pub id: NodeId,
+    pub span: Span,
+    pub fields: Vec<HeaderField>,
+}
+
 /// 先頭の部分のブロックの欄。span は名前から文字列の終わりまで。
 #[derive(Clone, PartialEq, Debug)]
 pub struct HeaderField {
@@ -91,7 +101,7 @@ pub struct HeaderField {
 }
 
 /// `import A.B.C [as X]`。取り込んだモジュールに付けた名前の束縛を宣言し、
-/// モジュールの名前を使う箇所でもある（設計書 02-04「束縛と表」）。
+/// モジュールの名前を使う箇所でもある（設計書 02-04「Bindings and tables」）。
 #[derive(Clone, PartialEq, Debug)]
 pub struct ImportDecl {
     pub id: NodeId,
@@ -101,7 +111,7 @@ pub struct ImportDecl {
     pub alias: Option<Name>,
 }
 
-/// トップレベルの宣言と、その前の説明・属性・`public`（01-02「属性（初回リリース版）」）。
+/// トップレベルの宣言と、その前の説明・属性・`public`（01-02「Attributes (first release)」）。
 #[derive(Clone, PartialEq, Debug)]
 pub struct TopDecl {
     /// 説明を除き、最初の属性（なければ `public`、なければ宣言の最初の字句）から宣言の終わりまで
@@ -136,6 +146,8 @@ pub struct Attribute {
     pub span: Span,
     pub name: Name,
     pub args: Vec<StrArg>,
+    /// `@proofSteps(n)` の整数。整数を取らない属性では `None`。
+    pub integer: Option<IntArg>,
 }
 
 /// 属性の引数（文字列補間を含まない文字列リテラル）。
@@ -143,6 +155,13 @@ pub struct Attribute {
 pub struct StrArg {
     pub span: Span,
     pub value: String,
+}
+
+/// `@proofSteps(n)` の整数リテラル。`digits` は接尾辞を除いた数字の部分の字面（`_` の区切りを含む）。`span` は接尾辞を含む整数リテラル全体。
+#[derive(Clone, PartialEq, Debug)]
+pub struct IntArg {
+    pub span: Span,
+    pub digits: String,
 }
 
 /// 関数の宣言。トップレベルの関数、実装の中の関数、`@builtin`・`@external` を付けた本体のない関数。
@@ -155,7 +174,7 @@ pub struct FnDecl {
     pub params: Vec<Param>,
     pub ret: TypeExpr,
     pub uses: Option<UsesList>,
-    /// `@builtin`（標準ライブラリのソースだけ）か `@external` を付けた宣言は `None`（02-03「標準ライブラリのソースの構文」）
+    /// `@builtin`（標準ライブラリのソースだけ）か `@external` を付けた宣言は `None`（02-03「Standard library source syntax」）
     pub body: Option<Block>,
 }
 
@@ -178,6 +197,8 @@ pub enum TypeParamKind {
     Ctor { arity: u32 },
     /// エフェクト変数（`effect E`）
     Effect,
+    /// 範囲パラメータ（`range R: path`）。種類だけを型に持つ。
+    Range(scope::Kind),
 }
 
 /// 制約の位置に書いたもの。
@@ -189,7 +210,7 @@ pub enum ConstraintRef {
     Builtin { span: Span, kind: BuiltinConstraint },
 }
 
-/// 組み込みの制約（01-06「組み込みの制約（初回リリース版）」「標準ライブラリの関数の型」）。
+/// 組み込みの制約（01-06「Built-in constraints (first release)」「Types of standard library functions」）。
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum BuiltinConstraint {
     Equality,
@@ -252,7 +273,22 @@ pub struct AliasDecl {
     pub span: Span,
     pub name: Name,
     pub type_params: Vec<TypeParamDecl>,
+    /// 型パラメータの後に書く値引数の宣言。値引数を取らない別名では空。
+    pub value_params: Vec<Param>,
     pub ty: TypeExpr,
+}
+
+impl AliasDecl {
+    /// 名前解決と型検査で群を同じように扱うため、範囲パラメータだけを宣言した別名を
+    /// 選ぶ（設計書 02-04「Resolving scope arguments」）。
+    pub(crate) fn accepts_scope_group(&self) -> bool {
+        self.value_params.is_empty()
+            && !self.type_params.is_empty()
+            && self
+                .type_params
+                .iter()
+                .all(|param| matches!(param.kind, TypeParamKind::Range(_)))
+    }
 }
 
 /// 外部の型の宣言。コンポーネントの resource に対応し、右辺を持たない。
@@ -274,7 +310,7 @@ pub struct RecordDecl {
     pub fields: Vec<FieldDecl>,
 }
 
-/// フィールドの宣言。フィールドを取り出す関数の束縛を兼ねる（02-04「束縛と表」）。
+/// フィールドの宣言。フィールドを取り出す関数の束縛を兼ねる（02-04「Bindings and tables」）。
 #[derive(Clone, PartialEq, Debug)]
 pub struct FieldDecl {
     pub id: NodeId,
@@ -307,7 +343,7 @@ pub struct MethodSig {
     pub uses: Option<UsesList>,
 }
 
-/// `implement[T: C] Class[Target] … end implement`。束縛を作らない（02-04「束縛と表」）ので、
+/// `implement[T: C] Class[Target] … end implement`。束縛を作らない（02-04「Bindings and tables」）ので、
 /// 型検査と脱糖はこのノードの `id` で実装を指す。
 #[derive(Clone, PartialEq, Debug)]
 pub struct ImplDecl {
@@ -325,6 +361,7 @@ pub struct ImplDecl {
 pub struct ImplFn {
     pub id: NodeId,
     pub doc: Option<DocComment>,
+    pub attrs: Vec<Attribute>,
     pub decl: FnDecl,
 }
 
@@ -356,7 +393,18 @@ pub enum TypeExpr {
     Named(NamedType),
     Fn(FnType),
     Paren(ParenType),
+    Refined(RefinedType),
     Error(ErrorNode),
+}
+
+/// 篩を付けた型式 `基{束縛名 | 述語}`。`id` は型式全体のノード。
+#[derive(Clone, PartialEq, Debug)]
+pub struct RefinedType {
+    pub id: NodeId,
+    pub span: Span,
+    pub base: Box<TypeExpr>,
+    pub binder: Name,
+    pub pred: Box<Expr>,
 }
 
 /// 名前の型（修飾した名前と型引数）。名前を使う箇所のノード。
@@ -367,6 +415,8 @@ pub struct NamedType {
     pub span: Span,
     pub path: Vec<Name>,
     pub args: Vec<TypeExpr>,
+    /// 型引数の後に書く値引数の適用。値引数を取らない型では `None`。
+    pub value_args: Option<Vec<Arg>>,
     /// 型引数とは別の閉じた範囲の字句。
     pub scope: Option<Box<ScopeArgs>>,
 }
@@ -416,6 +466,9 @@ pub enum ScopeArgKind {
     String(String),
     /// 整数リテラルの解読済みの十進表記。閉区間の上端がなければ一点。
     Port(String, Option<String>),
+    /// 範囲パラメータの名前。解析の段では名前のままとし、名前解決が
+    /// 宣言した範囲パラメータの束縛へ解く（設計書 02-04「Resolving scope arguments」）。
+    Name { name: String, id: NodeId },
     /// 式・補間・定数参照など、範囲引数として受理しない入力。
     Invalid,
 }
@@ -473,7 +526,7 @@ pub enum Stmt {
     Error(ErrorNode),
 }
 
-/// `bind` と `shadow` のどちらで書いたか（02-03「構文解析の方式」）。
+/// `bind` と `shadow` のどちらで書いたか（02-03「Parsing strategy」）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum BindMode {
     Bind,
@@ -524,7 +577,7 @@ pub enum Expr {
 
 #[derive(Clone, PartialEq, Debug)]
 pub enum Literal {
-    /// 基数と、接頭辞と `_` を除いた数字列。値の範囲は型検査器が判定する（02-03「字句」）
+    /// 基数と、接頭辞と `_` を除いた数字列。値の範囲は型検査器が判定する（02-03「Tokens」）
     Int {
         radix: u32,
         digits: String,
@@ -570,7 +623,7 @@ pub struct InterpExpr {
 /// 補間の一つの式と、その後の部分の文字列。
 #[derive(Clone, PartialEq, Debug)]
 pub struct InterpSegment {
-    /// `${` から `}` まで（02-02「合成ノードの由来位置」の文字列補間）
+    /// `${` から `}` まで（02-02「Origin spans of synthetic nodes」の文字列補間）
     pub span: Span,
     pub expr: Expr,
     /// コロン以後の解析済み書式。省略時は従来の補間である。
@@ -579,7 +632,7 @@ pub struct InterpSegment {
     pub tail: String,
 }
 
-/// 補間の書式の種類（01-02「文字列補間（初回リリース版）」）。
+/// 補間の書式の種類（01-02「String interpolation (first release)」）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum FormatKind {
     #[default]
@@ -626,7 +679,7 @@ pub struct FormatSpans {
 }
 
 /// 静的に解析した書式。幅・精度の省略を明示した値と区別する。
-/// 型検査が適合を確かめ、脱糖と定数評価が同じ固定定数を用いる（01-12「文字列補間」）。
+/// 型検査が適合を確かめ、脱糖と定数評価が同じ固定定数を用いる（01-12「String interpolation」）。
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct FormatSpec {
     /// 区切りのコロンから `}` の直前まで。
@@ -643,7 +696,7 @@ pub struct FormatSpec {
 
 impl FormatSpec {
     /// 内部頭に渡す七定数。省略した幅は0、精度は-1とし、明示の精度0と区別する
-    /// （設計書 02-06「書式化の内部頭」）。
+    /// （設計書 02-06「Internal formatting heads」）。
     pub fn constants(&self) -> (i64, i64, i64, bool, bool, i64, i64) {
         let kind = match self.kind {
             FormatKind::Default => 0,
@@ -701,7 +754,7 @@ pub struct ParenExpr {
     pub inner: Box<Expr>,
 }
 
-/// リストリテラル。展開 `..e` は高々一つ（構文解析器が検査する。01-02「リストの展開（初回リリース版）」）。
+/// リストリテラル。展開 `..e` は高々一つ（構文解析器が検査する。01-02「List spreading (first release)」）。
 #[derive(Clone, PartialEq, Debug)]
 pub struct ListExpr {
     pub id: NodeId,
@@ -939,7 +992,7 @@ pub struct ReturnExpr {
     pub value: Box<Expr>,
 }
 
-/// 前置の `try e`（01-02「`Result.Error` と `Option.None` を呼び出し元へ返す構文（初回リリース版）」）。
+/// 前置の `try e`（01-02「Returning `Result.Error` and `Option.None` to the caller (first release)」）。
 #[derive(Clone, PartialEq, Debug)]
 pub struct TryExpr {
     pub id: NodeId,
@@ -1034,7 +1087,7 @@ pub struct ClauseParam {
     pub name: Option<Name>,
 }
 
-/// `resume(e)`。`handle` の節の中に直接書いたものだけを構文解析器が受け付ける（02-03「文脈の制限」）。
+/// `resume(e)`。`handle` の節の中に直接書いたものだけを構文解析器が受け付ける（02-03「Context restrictions」）。
 #[derive(Clone, PartialEq, Debug)]
 pub struct ResumeExpr {
     pub id: NodeId,
@@ -1269,6 +1322,7 @@ impl TypeExpr {
             TypeExpr::Named(t) => t.id,
             TypeExpr::Fn(t) => t.id,
             TypeExpr::Paren(t) => t.id,
+            TypeExpr::Refined(t) => t.id,
             TypeExpr::Error(t) => t.id,
         }
     }
@@ -1278,6 +1332,7 @@ impl TypeExpr {
             TypeExpr::Named(t) => t.span,
             TypeExpr::Fn(t) => t.span,
             TypeExpr::Paren(t) => t.span,
+            TypeExpr::Refined(t) => t.span,
             TypeExpr::Error(t) => t.span,
         }
     }

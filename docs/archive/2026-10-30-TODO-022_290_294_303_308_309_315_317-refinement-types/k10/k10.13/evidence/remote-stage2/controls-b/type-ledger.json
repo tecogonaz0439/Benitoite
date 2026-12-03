@@ -1,0 +1,1892 @@
+[
+  {
+    "case": "budget-1",
+    "key": "fn:43",
+    "symbol": "probe",
+    "path": [
+      "bind",
+      "ty"
+    ],
+    "before": {
+      "base": {
+        "name": "Integer"
+      }
+    },
+    "after": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "variant": "related",
+    "verdict": "accepted",
+    "writer": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "case": "budget-1",
+    "key": "fn:44",
+    "symbol": "opened",
+    "path": [
+      "bind",
+      "ty"
+    ],
+    "before": {
+      "base": {
+        "name": "Integer"
+      }
+    },
+    "after": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "variant": "related",
+    "verdict": "accepted",
+    "writer": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "case": "budget-1",
+    "key": "fn:45",
+    "symbol": "last",
+    "path": [
+      "lastBind",
+      "ty"
+    ],
+    "before": {
+      "base": {
+        "name": "Integer"
+      }
+    },
+    "after": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "variant": "related",
+    "verdict": "accepted",
+    "writer": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "case": "budget-10",
+    "key": "fn:43",
+    "symbol": "probe",
+    "path": [
+      "bind",
+      "ty"
+    ],
+    "before": {
+      "base": {
+        "name": "Integer"
+      }
+    },
+    "after": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "variant": "related",
+    "verdict": "accepted",
+    "writer": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "case": "budget-10",
+    "key": "fn:44",
+    "symbol": "opened",
+    "path": [
+      "bind",
+      "ty"
+    ],
+    "before": {
+      "base": {
+        "name": "Integer"
+      }
+    },
+    "after": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "variant": "related",
+    "verdict": "accepted",
+    "writer": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "case": "budget-10",
+    "key": "fn:45",
+    "symbol": "last",
+    "path": [
+      "lastBind",
+      "ty"
+    ],
+    "before": {
+      "base": {
+        "name": "Integer"
+      }
+    },
+    "after": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "variant": "related",
+    "verdict": "accepted",
+    "writer": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "case": "budget-9000",
+    "key": "fn:43",
+    "symbol": "probe",
+    "path": [
+      "bind",
+      "ty"
+    ],
+    "before": {
+      "base": {
+        "name": "Integer"
+      }
+    },
+    "after": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "variant": "related",
+    "verdict": "accepted",
+    "writer": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "case": "budget-9000",
+    "key": "fn:44",
+    "symbol": "opened",
+    "path": [
+      "bind",
+      "ty"
+    ],
+    "before": {
+      "base": {
+        "name": "Integer"
+      }
+    },
+    "after": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "variant": "related",
+    "verdict": "accepted",
+    "writer": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "case": "budget-9000",
+    "key": "fn:45",
+    "symbol": "last",
+    "path": [
+      "lastBind",
+      "ty"
+    ],
+    "before": {
+      "base": {
+        "name": "Integer"
+      }
+    },
+    "after": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "variant": "related",
+    "verdict": "accepted",
+    "writer": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "case": "budget-default",
+    "key": "fn:43",
+    "symbol": "probe",
+    "path": [
+      "bind",
+      "ty"
+    ],
+    "before": {
+      "base": {
+        "name": "Integer"
+      }
+    },
+    "after": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "variant": "related",
+    "verdict": "accepted",
+    "writer": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "case": "budget-default",
+    "key": "fn:44",
+    "symbol": "opened",
+    "path": [
+      "bind",
+      "ty"
+    ],
+    "before": {
+      "base": {
+        "name": "Integer"
+      }
+    },
+    "after": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "variant": "related",
+    "verdict": "accepted",
+    "writer": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "case": "budget-default",
+    "key": "fn:45",
+    "symbol": "last",
+    "path": [
+      "lastBind",
+      "ty"
+    ],
+    "before": {
+      "base": {
+        "name": "Integer"
+      }
+    },
+    "after": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "variant": "related",
+    "verdict": "accepted",
+    "writer": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "case": "zero",
+    "key": "fn:44",
+    "symbol": "probe",
+    "path": [
+      "bind",
+      "ty"
+    ],
+    "before": {
+      "base": {
+        "name": "Integer"
+      }
+    },
+    "after": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "variant": "true",
+    "verdict": "accepted",
+    "writer": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "case": "zero",
+    "key": "fn:44",
+    "symbol": "probe",
+    "path": [
+      "bind",
+      "ty"
+    ],
+    "before": {
+      "base": {
+        "name": "Integer"
+      }
+    },
+    "after": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "variant": "false",
+    "verdict": "rhs-rejected",
+    "writer": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "case": "zero",
+    "key": "fn:45",
+    "symbol": "opened",
+    "path": [
+      "bind",
+      "ty"
+    ],
+    "before": {
+      "base": {
+        "name": "Integer"
+      }
+    },
+    "after": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "variant": "true",
+    "verdict": "accepted",
+    "writer": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "case": "zero",
+    "key": "fn:45",
+    "symbol": "opened",
+    "path": [
+      "bind",
+      "ty"
+    ],
+    "before": {
+      "base": {
+        "name": "Integer"
+      }
+    },
+    "after": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "variant": "false",
+    "verdict": "rhs-rejected",
+    "writer": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "case": "forms",
+    "key": "fn:50",
+    "symbol": "alias",
+    "path": [
+      "bind",
+      "ty"
+    ],
+    "before": {
+      "base": {
+        "name": "Integer"
+      }
+    },
+    "after": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "var": {
+                "index": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "variant": "related",
+    "verdict": "accepted",
+    "writer": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "var": {
+                "index": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "case": "forms",
+    "key": "fn:51",
+    "symbol": "shadowed",
+    "path": [
+      "bind",
+      "ty"
+    ],
+    "before": {
+      "base": {
+        "name": "Integer"
+      }
+    },
+    "after": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "var": {
+                "index": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "variant": "related",
+    "verdict": "accepted",
+    "writer": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "var": {
+                "index": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "case": "forms",
+    "key": "fn:52",
+    "symbol": "negative",
+    "path": [
+      "bind",
+      "ty"
+    ],
+    "before": {
+      "base": {
+        "name": "Integer"
+      }
+    },
+    "after": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": -1
+              }
+            }
+          }
+        }
+      }
+    },
+    "variant": "related",
+    "verdict": "accepted",
+    "writer": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": -1
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "case": "forms",
+    "key": "fn:53",
+    "symbol": "boolean",
+    "path": [
+      "bind",
+      "ty"
+    ],
+    "before": {
+      "base": {
+        "name": "Boolean"
+      }
+    },
+    "after": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Boolean"
+          }
+        },
+        "predicate": {
+          "compare": {
+            "sort": "boolean",
+            "operation": "eq",
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "boolean": {
+                "value": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "variant": "related",
+    "verdict": "accepted",
+    "writer": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Boolean"
+          }
+        },
+        "predicate": {
+          "compare": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "operation": "eq",
+            "right": {
+              "boolean": {
+                "value": true
+              }
+            },
+            "sort": "boolean"
+          }
+        }
+      }
+    }
+  },
+  {
+    "case": "forms",
+    "key": "fn:54",
+    "symbol": "constructor",
+    "path": [
+      "bind",
+      "ty"
+    ],
+    "before": {
+      "data": {
+        "name": "data:43",
+        "args": []
+      }
+    },
+    "after": {
+      "refined": {
+        "base": {
+          "data": {
+            "name": "data:43",
+            "args": []
+          }
+        },
+        "predicate": {
+          "and": {
+            "left": {
+              "or": {
+                "left": {
+                  "and": {
+                    "left": {
+                      "constructorIs": {
+                        "constructor": "con:43:0",
+                        "value": {
+                          "var": {
+                            "index": 0
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "constructorIs": {
+                        "constructor": "con:43:0",
+                        "value": {
+                          "dataValue": {
+                            "constructor": "con:43:0",
+                            "fields": []
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "and": {
+                    "left": {
+                      "not": {
+                        "argument": {
+                          "constructorIs": {
+                            "constructor": "con:43:0",
+                            "value": {
+                              "var": {
+                                "index": 0
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "not": {
+                        "argument": {
+                          "constructorIs": {
+                            "constructor": "con:43:0",
+                            "value": {
+                              "dataValue": {
+                                "constructor": "con:43:0",
+                                "fields": []
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "right": {
+              "and": {
+                "left": {
+                  "or": {
+                    "left": {
+                      "and": {
+                        "left": {
+                          "constructorIs": {
+                            "constructor": "con:43:1",
+                            "value": {
+                              "var": {
+                                "index": 0
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "constructorIs": {
+                            "constructor": "con:43:1",
+                            "value": {
+                              "dataValue": {
+                                "constructor": "con:43:0",
+                                "fields": []
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "and": {
+                        "left": {
+                          "not": {
+                            "argument": {
+                              "constructorIs": {
+                                "constructor": "con:43:1",
+                                "value": {
+                                  "var": {
+                                    "index": 0
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "not": {
+                            "argument": {
+                              "constructorIs": {
+                                "constructor": "con:43:1",
+                                "value": {
+                                  "dataValue": {
+                                    "constructor": "con:43:0",
+                                    "fields": []
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "right": "truth"
+              }
+            }
+          }
+        }
+      }
+    },
+    "variant": "related",
+    "verdict": "accepted",
+    "writer": {
+      "refined": {
+        "base": {
+          "data": {
+            "args": [],
+            "name": "data:43"
+          }
+        },
+        "predicate": {
+          "and": {
+            "left": {
+              "or": {
+                "left": {
+                  "and": {
+                    "left": {
+                      "constructorIs": {
+                        "constructor": "con:43:0",
+                        "value": {
+                          "var": {
+                            "index": 0
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "constructorIs": {
+                        "constructor": "con:43:0",
+                        "value": {
+                          "dataValue": {
+                            "constructor": "con:43:0",
+                            "fields": []
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "and": {
+                    "left": {
+                      "not": {
+                        "argument": {
+                          "constructorIs": {
+                            "constructor": "con:43:0",
+                            "value": {
+                              "var": {
+                                "index": 0
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "not": {
+                        "argument": {
+                          "constructorIs": {
+                            "constructor": "con:43:0",
+                            "value": {
+                              "dataValue": {
+                                "constructor": "con:43:0",
+                                "fields": []
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "right": {
+              "or": {
+                "left": {
+                  "and": {
+                    "left": {
+                      "constructorIs": {
+                        "constructor": "con:43:1",
+                        "value": {
+                          "var": {
+                            "index": 0
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "constructorIs": {
+                        "constructor": "con:43:1",
+                        "value": {
+                          "dataValue": {
+                            "constructor": "con:43:0",
+                            "fields": []
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "and": {
+                    "left": {
+                      "not": {
+                        "argument": {
+                          "constructorIs": {
+                            "constructor": "con:43:1",
+                            "value": {
+                              "var": {
+                                "index": 0
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "not": {
+                        "argument": {
+                          "constructorIs": {
+                            "constructor": "con:43:1",
+                            "value": {
+                              "dataValue": {
+                                "constructor": "con:43:0",
+                                "fields": []
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "case": "forms",
+    "key": "fn:56",
+    "symbol": "listValue",
+    "path": [
+      "bind",
+      "rest",
+      "bind",
+      "ty"
+    ],
+    "before": {
+      "list": {
+        "elem": {
+          "base": {
+            "name": "Integer"
+          }
+        }
+      }
+    },
+    "after": {
+      "refined": {
+        "base": {
+          "list": {
+            "elem": {
+              "base": {
+                "name": "Integer"
+              }
+            }
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "measure": {
+                "operation": "listLength",
+                "argument": {
+                  "var": {
+                    "index": 0
+                  }
+                }
+              }
+            },
+            "right": {
+              "measure": {
+                "operation": "listLength",
+                "argument": {
+                  "var": {
+                    "index": 2
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "variant": "related",
+    "verdict": "accepted",
+    "writer": {
+      "refined": {
+        "base": {
+          "list": {
+            "elem": {
+              "base": {
+                "name": "Integer"
+              }
+            }
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "measure": {
+                "argument": {
+                  "var": {
+                    "index": 0
+                  }
+                },
+                "operation": "listLength"
+              }
+            },
+            "right": {
+              "measure": {
+                "argument": {
+                  "var": {
+                    "index": 2
+                  }
+                },
+                "operation": "listLength"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "case": "bind-slot-file-9000",
+    "key": "fn:44",
+    "symbol": "probe",
+    "path": [
+      "bind",
+      "ty"
+    ],
+    "before": {
+      "base": {
+        "name": "Integer"
+      }
+    },
+    "after": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "variant": "related",
+    "verdict": "accepted",
+    "writer": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "matchesPriorManualType": true
+  },
+  {
+    "case": "bind-slot-file-default",
+    "key": "fn:44",
+    "symbol": "probe",
+    "path": [
+      "bind",
+      "ty"
+    ],
+    "before": {
+      "base": {
+        "name": "Integer"
+      }
+    },
+    "after": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "variant": "related",
+    "verdict": "accepted",
+    "writer": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "matchesPriorManualType": true
+  },
+  {
+    "case": "bind-slot-project-9000",
+    "key": "fn:44",
+    "symbol": "probe",
+    "path": [
+      "bind",
+      "ty"
+    ],
+    "before": {
+      "base": {
+        "name": "Integer"
+      }
+    },
+    "after": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "variant": "related",
+    "verdict": "accepted",
+    "writer": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "matchesPriorManualType": true
+  },
+  {
+    "case": "bind-slot-project-default",
+    "key": "fn:44",
+    "symbol": "probe",
+    "path": [
+      "bind",
+      "ty"
+    ],
+    "before": {
+      "base": {
+        "name": "Integer"
+      }
+    },
+    "after": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "variant": "related",
+    "verdict": "accepted",
+    "writer": {
+      "refined": {
+        "base": {
+          "base": {
+            "name": "Integer"
+          }
+        },
+        "predicate": {
+          "eq": {
+            "left": {
+              "var": {
+                "index": 0
+              }
+            },
+            "right": {
+              "integer": {
+                "value": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "matchesPriorManualType": true
+  }
+]

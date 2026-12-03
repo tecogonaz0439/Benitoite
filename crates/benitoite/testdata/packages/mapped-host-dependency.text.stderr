@@ -1,0 +1,10 @@
+warning[W0405]: this host pattern matches only IPv4-mapped IPv6 addresses
+  --> testdata/packages/mapped-host-dependency/main.bnt:7:43
+   |
+ 7 | function main() -> Unit uses Http.Connect["::ffff:203.0.113.9", 443]
+   |                                           ^^^^^^^^^^^^^^^^^^^^ matches only ::ffff:0:0/96
+   |
+   = note: a target with an IPv4-mapped IPv6 address is rejected as an invalid target, so no target can match this pattern
+   = help: to allow an IPv4 address, write it in IPv4 form, such as `192.0.2.1`
+
+warning: 1 warning emitted

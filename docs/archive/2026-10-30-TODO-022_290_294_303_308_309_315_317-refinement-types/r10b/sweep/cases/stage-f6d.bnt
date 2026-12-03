@@ -1,0 +1,14 @@
+type Pos = Integer{v | 0 < v}
+
+function makeError[T](x: T) -> Result[Unit, T]
+  return Result.Error(x)
+end function
+
+function f() -> Result[Unit, Pos]
+  bind x <- try makeError(x: 1) or return
+  return Result.Ok(())
+end function
+
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,19 @@
+import Benitoite.Unofficial.IO.Console
+function need(n: Integer{v | 0 < v}) -> Unit uses Console.Write
+  Console.writeLine("need got ${n}")
+end function
+effect Src
+  function put(k: Integer, m: Integer{v | k < v}) -> Unit
+end effect
+function body() -> Unit uses Src
+  put(m: 5, k: 1)
+end function
+function main() -> Unit uses Console.Write
+  handle
+    body()
+  with
+    case put(a, b) ->
+      need(n: b - a)
+      resume(())
+  end handle
+end function

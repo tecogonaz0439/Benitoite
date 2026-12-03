@@ -1,0 +1,21 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "-p",
+    "benitoite",
+    "--test",
+    "desugar_export",
+    "--",
+    "--exact",
+    "scope_tables::records_range_variables_outside_signatures_and_rejects_invalid_signature_indices"
+  ],
+  "exit": 0,
+  "seconds": 0.211,
+  "bytes": 382,
+  "sha256": "8157f39c1553d8d1880c29573045a1b8ce2d2c6561a5aa4e14abef1d3dc61f79",
+  "lines": [
+    "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+    "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 58 filtered out; finished in 0.05s"
+  ]
+}

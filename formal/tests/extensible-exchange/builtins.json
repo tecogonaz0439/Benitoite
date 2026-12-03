@@ -1,17 +1,18 @@
 {
-  "version": 3,
+  "version": 10,
+  "standardTable": {
+    "revision": 1,
+    "profile": "default",
+    "digest": "ae951e95ccc1918a55b98bd614b8dfcc2a217bf2799b8a2714794d9d3310bc2c"
+  },
   "inputs": [
     {
       "group": "golden",
       "name": "independent-extensible",
-      "prims": [],
+      "primitives": [],
       "effects": [
-        {
-          "name": "State",
-          "ops": []
-        }
+        "State"
       ],
-      "resources": [],
       "dataDecls": [
         {
           "name": "Kind",
@@ -23,11 +24,15 @@
             {
               "name": "Only",
               "fields": null,
-              "args": []
+              "args": [],
+              "constructorName": "Only"
             }
           ],
           "package": "author",
-          "builtin": "ordinary"
+          "builtin": "ordinary",
+          "variances": [],
+          "requirements": [],
+          "publicBoundary": []
         },
         {
           "name": "Rec",
@@ -47,11 +52,15 @@
                     "name": "Unit"
                   }
                 }
-              ]
+              ],
+              "constructorName": "ParseError"
             }
           ],
           "package": "author",
-          "builtin": "ordinary"
+          "builtin": "ordinary",
+          "variances": [],
+          "requirements": [],
+          "publicBoundary": []
         },
         {
           "name": "Unused",
@@ -63,11 +72,15 @@
             {
               "name": "Unused",
               "fields": null,
-              "args": []
+              "args": [],
+              "constructorName": "Unused"
             }
           ],
           "package": "author",
-          "builtin": "ordinary"
+          "builtin": "ordinary",
+          "variances": [],
+          "requirements": [],
+          "publicBoundary": []
         },
         {
           "name": "Wrap",
@@ -86,62 +99,17 @@
                     "args": []
                   }
                 }
-              ]
+              ],
+              "constructorName": "Wrap"
             }
           ],
           "package": "author",
-          "builtin": "ordinary"
+          "builtin": "ordinary",
+          "variances": [],
+          "requirements": [],
+          "publicBoundary": []
         }
-      ],
-      "summaries": [
-        {
-          "name": "Kind",
-          "eq": {
-            "always": false,
-            "dependsOn": []
-          },
-          "key": {
-            "always": false,
-            "dependsOn": []
-          }
-        },
-        {
-          "name": "Rec",
-          "eq": {
-            "always": false,
-            "dependsOn": []
-          },
-          "key": {
-            "always": false,
-            "dependsOn": []
-          }
-        },
-        {
-          "name": "Unused",
-          "eq": {
-            "always": false,
-            "dependsOn": []
-          },
-          "key": {
-            "always": false,
-            "dependsOn": []
-          }
-        },
-        {
-          "name": "Wrap",
-          "eq": {
-            "always": false,
-            "dependsOn": []
-          },
-          "key": {
-            "always": false,
-            "dependsOn": []
-          }
-        }
-      ],
-      "statePure": [],
-      "supplementalData": [],
-      "supplementalPrims": []
+      ]
     }
   ]
 }

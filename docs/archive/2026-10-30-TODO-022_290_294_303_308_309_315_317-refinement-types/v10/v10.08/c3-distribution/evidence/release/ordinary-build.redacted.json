@@ -1,0 +1,62 @@
+{
+  "command": {
+    "label": "ordinary-build/adoption-identity",
+    "argv": [
+      "/usr/bin/python3",
+      "-B",
+      "<execution-base>/v10-c3-ops/release-kit-17b5b00ff72c4ff1/distribution/adopt_binary.py",
+      "--repo",
+      "<candidate-repo>",
+      "--candidate",
+      "b34f502269fa717c98150c05cc792f2a10e42012",
+      "--tree",
+      "498a7086df56c14e50801f92925781d4a398b79f",
+      "--binary",
+      "<execution-base>/v10-c3-formal/target/release/benitoite",
+      "--binary-sha256",
+      "bbbea4c805620d3dfde26ff4e5b4cc18378c6592f8a214750c6c93f9b4668dc8",
+      "--receipt",
+      "<execution-base>/v10-c3-ops/release-kit-17b5b00ff72c4ff1/ordinary-adoption.json",
+      "--receipt-sha256",
+      "ef09e752244c695d5afa166824a5a341d6f085f40d0d497406a2d3beb2e0bc42"
+    ],
+    "cwd": "<candidate-repo>",
+    "started": "2026-12-02T10:00:00.329347+00:00",
+    "returncode": 0,
+    "timedOut": false,
+    "finished": "2026-12-02T10:00:00.988491+00:00",
+    "elapsedSeconds": 0.6591504248790443,
+    "stdout": {
+      "path": "commands/009/stdout.raw",
+      "sha256": "5255976fa6c65f6d440ee7c08720579d452d5afa917fec32940929c025d540c4",
+      "bytes": 1349
+    },
+    "stderr": {
+      "path": "commands/009/stderr.raw",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  },
+  "mode": "adopted-existing-C3-normal-release",
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "tree": "498a7086df56c14e50801f92925781d4a398b79f",
+  "features": [
+    "gc-mark-sweep"
+  ],
+  "profile": "release",
+  "target": "x86_64-unknown-linux-gnu",
+  "environmentOverrides": {
+    "CARGO_TARGET_DIR": "<release-output>/cargo-target",
+    "CARGO_INCREMENTAL": "0",
+    "removed": [
+      "BENITOITE_BUILD_COMMIT",
+      "BENITOITE_BUILD_DIRTY",
+      "CARGO_BUILD_TARGET",
+      "RUSTFLAGS",
+      "CARGO_ENCODED_RUSTFLAGS",
+      "PYTHONOPTIMIZE",
+      "RUSTUP_TOOLCHAIN",
+      "ELAN_TOOLCHAIN"
+    ]
+  }
+}

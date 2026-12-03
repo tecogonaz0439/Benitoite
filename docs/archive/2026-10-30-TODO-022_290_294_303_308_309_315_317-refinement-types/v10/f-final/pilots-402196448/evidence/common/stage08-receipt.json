@@ -1,0 +1,135 @@
+{
+  "candidateCommit": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+  "candidateTree": "d60020d86ba5ed277fd3aa3ef9fcb061fd2255a2",
+  "complete": true,
+  "noCandidateCEvidenceAdopted": true,
+  "reviewer": "Codex（取りまとめ、4 担当の実読と同じ採取元での正式照合を確認）",
+  "date": "2026-12-02",
+  "acceptedScope": "候補 C2 の V10.08 の実 CLI・配布・勧告の照合。",
+  "globalV10AcceptanceEvaluated": false,
+  "evidence": [
+    {
+      "publishedFile": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.08/c2-cli/report.normalized.json.gz",
+      "sourceBytes": 512777,
+      "sourceSha256": "75ca0fe69bd519f1980a7d887ea1dd7c3ea5a535cf1bdb15d53c9935fd92a36b"
+    },
+    {
+      "publishedFile": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.08/c2-cli/reviews.normalized.json.gz",
+      "sourceBytes": 4151248,
+      "sourceSha256": "ade4064e6b745e400037b4187465365bcd89d202848fa2c5fe531faf1b32f069"
+    },
+    {
+      "publishedFile": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.08/c2-cli/sections137.json",
+      "sourceBytes": 151333,
+      "sourceSha256": "b1d4703831ad1d2c4dbafe6efc27b9f9f7fe1a631e014a38fe1462c91c1b2eed"
+    },
+    {
+      "publishedFile": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.08/c2-cli/capture-manifest.normalized.json.gz",
+      "sourceBytes": 2483,
+      "sourceSha256": "249b04d8d864df45d05dd4eba88f147a2eb5cbfbd86baade7a3af741a08c368b"
+    },
+    {
+      "publishedFile": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.08/c2-distribution/evidence/release/summary.redacted.json",
+      "sourceBytes": 128786,
+      "sourceSha256": "c97e0311acd687f9769d4baf203774c174e0411fbeb0ed9820f0386be79c9b41"
+    },
+    {
+      "publishedFile": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/v10.08/c2-static/input-identity.json",
+      "sourceBytes": 39241,
+      "sourceSha256": "ab71fa6d56295df7f28cb89d2f1fe0f1f6838674d426219b4972c96eb081ecc0"
+    },
+    {
+      "publishedFile": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/c2-local/release/summary.json",
+      "sourceBytes": 14436,
+      "sourceSha256": "3bdd6ca8d3a84ec1fbba3673c5a81236cc605b3d0cc19fa167bb81c1191238a5"
+    },
+    {
+      "publishedFile": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/advisories/v10/c2-local/tool-sources.json",
+      "sourceBytes": 9705,
+      "sourceSha256": "e32fa3ed9741d5866d4a5f95924c5d2c76958e415b800c04c700025314943795"
+    }
+  ],
+  "cliRows": {
+    "accepted": 814,
+    "handoff": 3,
+    "outOfScope": 4
+  },
+  "sectionsRead": 137,
+  "inputsBeforeExecutionSha256": "33ee834bc8da7bb09407ce2c94796b7ea0bd4f637f35b70f4975f1a9a8b1567c",
+  "captureIndexSha256": "e5864a70fb5938545bdcf0cfd067b2f1e37b11693dff8f3dd0834e0baac8f7c6",
+  "sealSha256": "f7fe979deda9eadfd657498c730c6e6a3f210fc02b1a06038d4f1cb4eb3c478f",
+  "pendingHandoffs": [
+    {
+      "id": "O084/根拠の区分",
+      "destination": "V10.09"
+    },
+    {
+      "id": "O086/根拠の区分",
+      "destination": "V10.09"
+    },
+    {
+      "id": "O157/根拠の区分",
+      "destination": "V10.09"
+    }
+  ],
+  "outOfScope": [
+    "O089/根拠の区分",
+    "O090/根拠の区分",
+    "O105/根拠の区分",
+    "DET-L28/組込み向けの構成"
+  ],
+  "externalObligations": [
+    {
+      "evidence": "主定理、例外、交換を候補の正式な全比較で読む",
+      "owner": "V10.09",
+      "sections": [
+        "O084"
+      ]
+    },
+    {
+      "evidence": "外部型/関数の除外各0、通常/名前付き/独立交換、borrow/ownの位置",
+      "owner": "V10.09",
+      "sections": [
+        "O086",
+        "O087",
+        "O088",
+        "O157"
+      ]
+    },
+    {
+      "evidence": "returned所属・交換の拒否を独立交換で読む",
+      "owner": "V10.09",
+      "sections": [
+        "O091",
+        "DET-R15"
+      ]
+    },
+    {
+      "evidence": "検査消去の脱糖箇所を正式な交換と結ぶ",
+      "owner": "V10.09",
+      "sections": [
+        "DET-L25"
+      ]
+    },
+    {
+      "evidence": "能動時間/待ち、19文書131箇所以上、52/9/2/1等の棚卸し。568起動から推定しない",
+      "owner": "計画/文書/所要の独立担当",
+      "sections": [
+        "O089",
+        "O090",
+        "O102",
+        "O105",
+        "O112"
+      ]
+    },
+    {
+      "evidence": "除外構成が存在しない既知の未確認。未実行であり成功数へ加えない",
+      "owner": "外部前提",
+      "sections": [
+        "O081",
+        "DET-L28"
+      ]
+    }
+  ],
+  "note": "実 CLI と配布の sourceBytes・sourceSha256 は公開用の加工前のバイトを指す。勧告の二資料は記載した公開版のバイトを指す。小試行は同じ候補・計画から新しく実行する。"
+}

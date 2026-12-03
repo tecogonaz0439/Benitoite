@@ -1,0 +1,10 @@
+function sameLen(a: List[Integer], b: List[Integer]{v | List.length(v) = List.length(a)}) -> Unit
+  ()
+end function
+function f(xs: List[Integer]) -> Unit
+  bind ys <- xs
+  sameLen(a: xs, b: ys)
+end function
+function main() -> Unit
+  ()
+end function

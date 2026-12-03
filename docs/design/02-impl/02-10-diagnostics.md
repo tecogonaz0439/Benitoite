@@ -1,233 +1,275 @@
-# 診断エンジン
+# Diagnostics engine
 
-## 目的と範囲
+## Purpose and scope
 
-診断データモデル、エラーコード体系、各アダプタへの変換。
+Diagnostic data model, error code system, and conversion to each adapter.
 
-本章は、初回リリース版（[ロードマップ](../00-overview/00-03-roadmap.md)）の範囲を定める。対象は、診断の内部の表現、修正案とその置き換え、診断コードの体系と区分、警告の扱い、CLI への出力（文章と JSON）、実行時エラー・資源の不足・解放の失敗・処理系の不具合・処理系の制限の報告、テストの実行器への受け渡しである。テストの結果の報告の形は[利用者プログラムのテスト](../06-tooling/06-04-test-runner.md)で定める。MCP サーバと LSP サーバは、初回リリース版に含めない。
+This chapter specifies the scope of the first release ([Roadmap](../00-overview/00-03-roadmap.md)). It covers the internal representation of diagnostics, suggestions and their replacements, the diagnostic code system and categories, handling warnings, CLI output (text and JSON), reporting runtime errors, resource exhaustion, release failures, internal errors, and implementation limits, and delivering reports to the test runner. The format of test result reports is specified in [User program testing](../06-tooling/06-04-test-runner.md). MCP and LSP servers are not included in the first release.
 
-## 前提
+## Background
 
-各段は出力と診断の組を返し、誤りがあれば次の段に進まない。初回リリース版のプログラムは複数のモジュールからなり、名前解決と型検査はプログラム全体を一つの単位として行う。位置は内部ではバイトで持ち、行と列への変換は出力の直前に行う（[ソース管理と位置情報](02-02-source-and-spans.md)）。各段が出す診断の内容（どの誤りに何を示すか）は、仕様の各章と、各段の章で定める。実行時エラーの種類は[評価意味論](../01-spec/01-08-evaluation.md)で、実行時の報告の材料の集め方は[仮想機械](02-08-vm.md)と[ランタイム](02-09-runtime.md)で定める。
+Each stage returns a pair of output and diagnostics, and does not advance to the next stage if errors exist. A first-release program consists of multiple modules, and name resolution and type checking run on the entire program as a single unit. Spans are stored internally as byte offsets and converted to line and column immediately before output ([Source management and spans](02-02-source-and-spans.md)). The content of diagnostics emitted by each stage (what is shown for which error) is specified in the specification chapters and each stage's chapter. Runtime error kinds are specified in [Evaluation semantics](../01-spec/01-08-evaluation.md), and collecting materials for runtime reports is specified in [Virtual machine](02-08-vm.md) and [Runtime](02-09-runtime.md).
 
-## 仕様
+## Specification
 
-### 診断の内部の表現
+### Internal representation of diagnostics
 
-【方針】診断は、プロトコルに依存しない次の表現で持つ。
+[Provisional] Diagnostics are represented in the following protocol-independent form:
 
-| 項目 | 内容 |
+| Field | Contents |
 |---|---|
-| 重大度 | 誤り、または警告 |
-| コード | 診断コード（後述） |
-| 文言 | 誤りの内容を一文で表す |
-| 主な位置 | span と、その位置に添える短いラベル（`expected Integer, found String` など） |
-| 補助の位置 | span とラベルの組の並び（型を宣言した箇所、覆っている前の分岐など） |
-| 注記 | 補足の文の並び（`note:`） |
-| 修正案 | 修正案の並び（`help:`）。各修正案は、直し方を示す文と、置き換えの並び（後述の「修正案」）を持つ |
+| Severity | Error or warning |
+| Code | Diagnostic code (below) |
+| Message | One-sentence description of the error |
+| Primary span | Span and a short label attached to that location (`expected Integer, found String`, etc.) |
+| Secondary spans | Sequence of span-and-label pairs (where a type was declared, a preceding covering branch, etc.) |
+| Notes | Sequence of supplementary sentences (`note:`) |
+| Machine-readable data | Optional structured data; emitted only in JSON format |
+| Suggestions | Sequence of suggestions (`help:`); each suggestion carries a sentence explaining how to fix it and a sequence of replacements ("Suggestions" below) |
 
-各段は、この表現で診断を作り、診断の一覧として返す。文言・ラベル・注記・修正案の文は、診断コードごとの文言の表（後述）の型板に、型の名前や識別子などの値を埋めて作る。
+Each stage builds diagnostics in this representation and returns a list of diagnostics. Messages, labels, notes, and suggestion sentences are constructed by filling type names, identifiers, and other values into templates in the per-diagnostic-code message table (below).
 
-【決定】言語の版の互換性を報告する E0908 は、主文に最初の該当版を示し、該当するすべての変更の版と要約を注記へ、各変更の案内を修正案へ、同じ版順で加える。主文と位置を `DiagBuilder` で組み立てた後、変更ごとの文を `Diagnostic.notes` と `Diagnostic.helps` へ追加する。注記の型板と要約・案内の文は `modules::text` に置き、修正案の置き換えは空にする。理由: 可変件数の項目ごとに文を作れば、共有の引数の上書きによる案内の重複を避けられる。選ぶ版の範囲と、移行の方法を示す案内と変更の事実だけを示す案内の区別は[パッケージ](../06-tooling/06-09-packages.md)の「設定ファイルの検査」に従う。
+[Decision] `E0908`, which reports language version compatibility, states the first matching version in the primary message, adds the version and summary of every matching change as notes, and adds guidance for each change as suggestions, in the same version order. After constructing the primary message and span with `DiagBuilder`, per-change sentences are appended to `Diagnostic.notes` and `Diagnostic.helps`. Note templates and summary/guidance text live in `modules::text`, and suggestion replacements are left empty. Rationale: Constructing one sentence per variable-count item avoids duplicate guidance from overwriting shared template arguments. Selecting the version range and distinguishing guidance that shows migration steps from guidance that states only the fact of a change follow "Settings file checking" in [Packages](../06-tooling/06-09-packages.md).
 
-実行時エラー・資源の不足・解放の失敗の報告は、上の項目に加えて、呼び出しの履歴と、タスクの起動の履歴（後述の「実行時エラーと資源の不足の報告」）を持つ。
+Reports for runtime errors, resource exhaustion, and release failures carry, in addition to the fields above, a call trace and a task-spawn trace ("Reporting runtime errors and resource exhaustion" below).
 
-CLI の文章と JSON、テストの実行器は、どれもこの表現から出力を作る。
+CLI text output, CLI JSON output, and the test runner all produce their output from this representation.
 
-【決定】複数引数の位置指定を E0449、名前のない関数型を E0257 とする。名前付き呼び出しでは、混在を E0450、未知を E0451、重複を E0452、不足を E0453、既知の契約名の不一致を E0454、未確定の契約を E0455、直接のデータ構成子への名前指定を E0456 とする。解析の誤りと呼べない値を先に扱い、対応付けの誤りから不足や型不一致を連鎖させない。ラベルの誤りはラベル位置、契約名の不一致は期待と実際の名前・順を示す。修正案は式の評価順を保ち、契約と個数から一意に決まるラベル挿入に限って編集を付ける。改名・穴・混在・未確定の対応では安全を確認できなければ文だけを示す。
+[Decision] Positional arguments for multi-parameter calls use `E0449`, and unnamed function types use `E0257`. In named calls, mixing positional and named arguments uses `E0450`, unknown names use `E0451`, duplicate names use `E0452`, missing names use `E0453`, mismatched known contract names use `E0454`, unresolved contracts use `E0455`, and named arguments on direct data constructors use `E0456`. Parse errors and non-callable values are handled first so argument-matching errors do not cascade into missing-argument or type-mismatch errors. Label errors point to the label span, and contract-name mismatches show expected and actual names and order. Suggestions preserve expression evaluation order and attach edits only for label insertions uniquely determined by the contract and argument count; for renames, holes, mixed arguments, and unresolved matches, text alone is shown unless safety can be verified.
 
-【決定】型と診断では範囲を同じ正規形で表示する。非 Top の原子は `File.Read["/data/**"]`・`Http.Connect["api.example.com", 443..445]` のように表示し、Top の範囲引数は省く。宣言上限と本体で推論した効果は、それぞれの契約と被覆の判定の役割を区別して示し、名前だけへ丸めない。非実行の JSON 報告では、互換用の名前集合 `expanded` と範囲の構造 `bounds` を分け、どちらも宣言上限として示す。構造と受け入れ条件は [CLI](../06-tooling/06-01-cli.md#main-の非実行の検査報告) に従う。
+[Decision] Types and diagnostics display ranges in the same normal form. Non-`Top` atoms are displayed as `File.Read["/data/**"]` or `Http.Connect["api.example.com", 443..445]`, while `Top` scope arguments are omitted. Declared bounds and body-inferred effects are presented with their respective roles in contracts and covering checks kept distinct rather than collapsing to names alone. Non-executing JSON reports separate the compatibility name set `expanded` from the range structure `bounds`, presenting both as declared bounds. Structure and acceptance conditions follow [CLI](../06-tooling/06-01-cli.md#non-executing-inspection-report-for-main).
 
-【決定】既知の定数引数の Scope の不良には、次の診断を使う。対象は `Scope.checkHost`・`checkPath`・`checkEndpoint`・`checkPathIn` と `Http.checkRequestIn` の直接呼び出しであり、型制約の前の必須の判定から独立した、本体の後の追加検査である。`Http.checkRequestIn` ではホストのパターンとポートの両端だけを対象とし、要求内の URL の解析は実行時に残す。射影 `Scope.pathInValue`・`Http.requestInValue` は追加検査する条件を引数に持たない。文言は既存の `diag::codes` の型板を使う。取得の範囲と診断の位置は[型検査器](02-05-typechecker.md#本体の後の検査)に従う。
+[Decision] Known-constant-argument `Scope` defects use the following diagnostics. They target direct calls to `Scope.checkHost`, `checkPath`, `checkEndpoint`, `checkPathIn`, and `Http.checkRequestIn`, running as an additional post-body check independent of the mandatory check before type constraints. For `Http.checkRequestIn`, only the host pattern and port endpoints are checked, leaving parsing of the URL inside the request to runtime. Projections `Scope.pathInValue` and `Http.requestInValue` take no condition arguments to check additionally. Messages use existing templates in `diag::codes`. Extraction scope and diagnostic spans follow [Type checker](02-05-typechecker.md#post-body-checks).
 
-| コード | 既知の不良 | 対象の入力 |
+| Code | Known defect | Target input |
 |---|---|---|
-| `E0459` | パターンの形式不良 | パスまたはホストのパターン |
-| `E0460` | 対象の形式不良 | パスまたはホスト |
-| `E0461` | ポート・端点の範囲外、端点の逆転 | ポート、最小と最大のポート |
-| `E0462` | 条件への不所属 | 既知の条件と対象がそろうパス・ホスト・ポート |
+| `E0459` | Malformed pattern | Path or host pattern |
+| `E0460` | Malformed target | Path or host |
+| `E0461` | Port or endpoint out of range, or inverted endpoints | Port, minimum and maximum ports |
+| `E0462` | Non-membership in condition | Path, host, or port where both condition and target are known |
 
-【決定】E0519 は、被覆で包含を判定する位置で、上限に同じ名前の原子があるが、そのどの一原子も必要な原子を覆えない場合の拒否を表す。主文に必要な原子と理由を示す。主位置はその原子の由来となる呼び出しか引数とし、ラベルに上限の同じ名前の原子だけを示す。必要な上限の注釈を補助位置の `declared here` とする。上限に同じ名前の原子がない場合は、従来の関数 E0501・ラムダ E0502 の経路を保ち、型の構造の不一致も従来のコードを保つ。
+[Decision] `E0519` represents rejection at a position where inclusion is judged by covering, when the bound contains same-named atoms but no single atom covers the required atom. The primary message names the required atom and explains the reason in notes without appending the reason enum value to the primary message. The primary span is the call or argument from which that atom originates, with a label listing only same-named atoms in the bound. The required bound's annotation is attached as a `declared here` secondary span. When the bound has no same-named atom, legacy `E0501` (function) and `E0502` (lambda) paths are preserved, and type-structure mismatches keep their legacy codes.
 
-理由は必要な原子の範囲が Top なら `unknownSource` とする。Top でない閉じた範囲なら、上限に同じ名前の Top でない閉じた原子が二つ以上ある場合は `atomicCoverOnly`、それ以外（範囲変数を含む）は `notCovered` とする。`atomicCoverOnly` は同名の非 Top の閉じた原子が二つ以上ある場合の保守的な分類である。その注記は一原子では覆えないことと、和による被覆は判定しないことを示し、和なら覆えるとは断定しない。`notCovered` の注記は同名のどの一原子も覆わないことを示す。どちらも包含を確認できないという診断であり、対象が必ず範囲外であるとは主張しない。
+The reason is `unknownSource` if the required atom's range is `Top`. For a non-`Top` closed range, it is `atomicCoverOnly` if the bound contains two or more non-`Top` closed same-named atoms, and `notCovered` otherwise (including range variables). `atomicCoverOnly` is a conservative classification when two or more non-`Top` closed same-named atoms exist; its note states that no single atom covers the requirement and that union covering is not decided, without claiming a union would cover it. The `notCovered` note states that no same-named atom covers it. Both are diagnostics stating that inclusion cannot be confirmed, without claiming the target is necessarily outside the range.
 
-修正案では、現在の契約を保つ変更と、契約を広げる変更を分ける。前者は、契約が宣言範囲を覆う入口を使うか、呼び先の `uses` の上限を狭めることである。例えば Top の `File.readText` を範囲付きの契約の下で使った場合は、`Scope.checkPathIn` で検査し、成功型に契約が覆う範囲を注釈し、`File.readTextIn` を使うよう案内する。`File.Read["/**"]` も Top を覆わないため、全パスを表すこの注釈の下でも同じ案内を使う。`File.Write` には `File.writeTextIn`、`Http.Connect` には `Http.checkRequestIn` と `Http.sendIn` を例示し、その効果に対応する入口を案内する。後者は、必要な範囲を一原子で覆うよう `uses` の上限を明示的に広げることであり、Top を許すなら同じエフェクトの範囲引数を省略する。宣言を自動で拡大する修正は付けない。
+Suggestions distinguish changes that preserve the current contract from changes that widen it. The former guide using an entry point whose contract covers the declared range or narrowing the callee's `uses` bound—for example, when `Top` `File.readText` is used under a scoped contract, checking with `Scope.checkPathIn`, annotating the success type with a range covered by the contract, and calling `File.readTextIn`. Because `File.Read["/**"]` also does not cover `Top`, the same guidance applies under that all-paths annotation. `File.Write` illustrates `File.writeTextIn`, and `Http.Connect` illustrates `Http.checkRequestIn` and `Http.sendIn`, guiding to the entry point corresponding to each effect. The latter guide explicitly widening the `uses` bound so a single atom covers the required range, or omitting the scope argument on that effect if `Top` is acceptable. No automatic edit widening declarations is attached. When an absolute atom flows in while surrounding atoms of the same name include a based atom or `secrets` atom, if the path was checked via the legacy entry point, a suggestion is also attached to switch to `Scope.checkPathInAt` (hereafter `At`) specifying a pattern with the same path base as the surrounding range.
 
-【決定】純粋な Scope の検査・射影・明示拡大の必須の判定も E0519 で拒否する。主位置は呼び出しとし、主文は三つの役割を区別する。既知の範囲を契約が覆わない場合は `notCovered`、由来を認定できず Top を要求する場合は `unknownSource` とする。型に明示した Top も `unknownSource` である。局所解析の最後の Run が予算を超えていれば、地点によらず Top の位置の理由を `budgetExceeded` とする。既に記録した非 Top の範囲や、リテラルから読める非 Top の範囲は、この理由に変えない。番号付けの予算超過は実装固有の資源制限として全規則に Top を要求し、予算超過として報告する。番号付けの停止の注記には、この定義の番号イベントの上限と全規則が Top を要求することを示し、定義を分けるか小さくする修正案を付ける。局所解析の超過の注記には、本体か全体か、操作数か保持数かと、由来を忘れるがリテラルのパターンは読めることを示す。番号付けを完了した呼び出しでは定義名と先行順番号を保ち、番号付けを停止した場合だけ番号を取得不能と示す。
+[Decision] Mandatory checks for pure `Scope` checks, projections, and explicit widenings also reject with `E0519`. The primary span is the call, and the primary message distinguishes the three roles and whether the contract fails to cover the chosen range or `Top` was chosen because provenance could not be established. When the contract does not cover a known range, the reason is `notCovered`; when provenance cannot be established and `Top` is required, the reason is `unknownSource`. An explicitly annotated `Top` in the type is also `unknownSource`.
 
-【決定】`Scope.widenPathIn`・`Http.widenRequestIn` の許容の失敗も、先に規則の Required で分類する。局所解析の超過により Top を要求する場合は `budgetExceeded`、未知の由来と明示の Top は `unknownSource` とする。Required が既知なら、元の契約が必須の範囲を覆わない場合、または行き先が型付けで選んだ元の契約を覆わない場合を `notCovered` とする。理由: 未知と超過による拒否を、既知の範囲の情報がある場合の被覆の不成立から区別するためである。Lean は型付けで範囲の列を選んでから受理するため、理由の比較では型付けでの列の選び方も照合する。
+If the final state of either the legacy provenance analysis or the `At` success-value analysis exceeded its budget, the reason at any `Top` position is `budgetExceeded` regardless of location or contract shape. Already-recorded non-`Top` ranges and non-`Top` ranges readable from literals are not rewritten to this reason. Numbering budget overflow is an implementation-specific resource cap that requires `Top` for all rules and reports `budgetExceeded`; its note states the definition's numbering-event limit and that all rules require `Top`, with a suggestion to split or shrink the definition. Local-analysis overflow emits one note per exceeded analysis, identifying which analysis exceeded its limit (legacy check provenance analysis or `At` success-value analysis), whole vs body, operations vs items, the exceeded limit value (e.g., "the At analysis of this definition exceeded the whole operations limit (65,536)"), and that provenance was forgotten; the legacy analysis note also states that literal patterns remain readable. Rationale: Because the two analyses have separate budgets, users need to know which overflowed in order to decide which part of the definition to split.
 
-【決定】E0519 の補足は次の欄名を付けた注記として出し、診断の JSON の既存の `notes` にも同じ内容を残す。範囲の表示のために JSON の形式の版や必須欄を変えない。
+Even when the source type of a projection or widening that required `Top` during typing resolves to a non-`Top` type via an unannotated `At` result or similar, it is reported not as a type mismatch (`E0401`) but as the same admission `E0519` with the same reason (`budgetExceeded` or `unknownSource`) and notes, preserving the resolved number in JSON. Rationale: The root cause is budget overflow or unknown provenance, so users receive the same diagnostic and suggestions as with an annotation. Inside a function or operation clause with range parameters, projecting or widening a range-variable type of a value without provenance (such as a clause parameter or captured value) is likewise reported not as a range-admission error (effect-covering `notCovered` wording) but as a mandatory-check `E0519` with `unknownSource` (or `budgetExceeded` on budget overflow). Rationale: This rejects a range-variable contract on a provenance-less position requiring `Top`, matching the reason classification in 01-12.
 
-| 欄 | 効果の被覆 | 純粋な検査・射影・拡大の必須判定 |
-|---|---|---|
-| `requiredUpperBound` | 周囲が要求する宣言上限 | 型制約で確定した範囲の契約 |
-| `knownUpperBound` | 呼び出しから流入する原子 | 局所規則が選んだ範囲。由来が未知か超過なら Top |
-| `uncoveredAtom` | 覆われなかった効果の原子 | 効果の原子を要求しないため省略する |
-| `reason` | `notCovered`・`atomicCoverOnly`・`unknownSource` | `notCovered`・`unknownSource`・`budgetExceeded` |
-| `source` | 原子の由来の説明と主位置 | 既知の検査条件、または成功値の由来となる検査の鍵と位置。由来を認定できなければその旨 |
+[Decision] Admission failures of `Scope.widenPathIn` and `Http.widenRequestIn` are also classified first by the rule's `Required`. Requiring `Top` due to local-analysis overflow yields `budgetExceeded`; unknown provenance and explicit `Top` yield `unknownSource`. When `Required` is known, either the source contract failing to cover the required range or the destination failing to cover the source contract chosen during typing yields `notCovered`. Rationale: Separates rejections due to unknown provenance or budget overflow from covering failures where known range information is present. Because Lean chooses range lists during typing before admission, reason comparison also checks how typing selected the list.
 
-主文と規則の説明でも、契約を `requiredUpperBound`、局所規則が選ぶ範囲を `knownUpperBound` として区別する。補足欄は効果の被覆と純粋な必須判定の双方で `reason`、`requiredUpperBound`、`knownUpperBound`、効果の被覆だけの `uncoveredAtom`、`source` の順に示す。純粋な必須判定の主位置は拒否した呼び出しとし、取得できる契約の注釈と、既知の成功値の由来となる検査を補助位置に示す。番号付けの停止と局所解析の超過は別の注記とし、後者には本体／全体、操作数／保持数の区分を付ける。`source` は権限の一覧や許可の集合へ混ぜない。E0520 は不正な範囲引数を主位置とし、期待する形式 `expectedScopeKind` と入力の字面 `found` を示す。`Scope.PathIn` はパスの文字列一つ、`Http.RequestIn` はホストとポートの一組だけを受け取ることを期待する形式に明記する。引数を取らない利用者エフェクトや、値型引数を取る `Failure.Fail` の型・範囲引数の不正は E0513 を保つ。
+[Decision] `E0519` notes state in prose whichever of the following apply: the range written in the contract, the range chosen for the call, the uncovered atom, the rejection reason, and the provenance. Mandatory checks attach the obtainable contract annotation and the span of the originating successful check as secondary spans. Definition names use user-written names without a leading dot for the empty main-module name. Preorder numbers appear only in JSON `data.scope.surfacePreorder`, set to `null` for definitions where numbering stopped. Projections and widenings with unknown provenance state so in the primary message, without emitting reason identifiers like `unknownSource` at the end of the primary message or in keyed notes; machine-readable values go in `data.scope` ("JSON format" below). Rationale: Lets programs inspect rejection classification, ranges, and spans without parsing note prose.
 
-【決定】由来が未知の射影・拡大の修正案は、入れ子の式の位置と、狭い型の注釈だけを持つ関数・節の引数を区別して説明する。前者は呼び出しを `bind` の右辺へ出し、その名前を使う。後者は `bind` に置くだけでは由来を得られない。狭い契約を保つには、その位置で射影・拡大せず、`File.readTextIn` など同じ狭い型を受け取る範囲付きの入口へ値をそのまま渡すか、検査済みの値が束縛されている呼び出し元で必要な範囲へ拡大し、引数をその広い型にする。全対象を受け取る契約へ広げるには、引数の範囲引数を外し、呼び出し元で `Scope.widenPathIn`・`Http.widenRequestIn` を使って範囲引数のない Top の型へ拡大してから渡す。Top の入力をさらに拡大する場合は、戻り型も Top とする必要がある。節の引数を Top にするには、保護本体が選ぶ範囲も Top とする必要があり、`uses` の上限を広げる必要がある場合もある。この変更を元の狭い契約を保つ修正として示さない。受理する位置は[型システム](../01-spec/01-06-type-system.md#範囲付きの不透明標準型)に従う。
+[Decision] When a scoped call or function value cannot determine its required scope arguments, it is rejected with `E0519` rather than substituted with `Top`. The primary message states that the range could not be determined, with distinct notes and suggestions for calls versus function values: calls guide using declarations whose argument types supply the range, and function values guide placing them in an expected-type position carrying the required range or using a direct call. The JSON reason is `undeterminedRange`, distinguishing it from `unknownSource` where a mandatory check picks `Top` for lack of provenance.
 
-【決定】E0521 は、関数の再推論の上限に達しても、ハンドラで選んだ範囲が最終の保護本体の効果と一致しないことを伝える。主位置は不一致となった `handle` とし、保護本体が使う callback の関数型とエフェクトを明記するか、ハンドラ間の依存を簡略化する修正案を示す。節の引数には型注釈を書けない。この修正案は収束を保証しない。上限と const の先行拒否は[型検査器](02-05-typechecker.md)の「型とエフェクトの表現」で定める。
+[Decision] `E0520` uses the invalid scope argument as its primary span and shows both the expected format and the input text. The expected format explicitly specifies that `Scope.PathIn` accepts a single path string and `Http.RequestIn` accepts a single host-and-port pair. Invalid type or scope arguments on parameterless user effects or value-type-parameterized `Failure.Fail` retain `E0513`.
 
-【決定】範囲の明示拡大の結果型を確定できない E0407 では、一般の「型注釈を加える」という案内に代えて、対応する検査済みの型 `Scope.PathIn` または `Http.RequestIn` と行き先の範囲を注釈するよう案内する。既に注釈がある場合も、その型が対応する検査済みの型であることを確認させる。範囲引数の省略は Top の行き先を表す。
+If a nested bracketed expression is the invalid element, the primary span includes the brackets of that element, not the surrounding group. In `uses File.Read[[secretPath]]` it is `[secretPath]`.
 
-文言と注記・修正案の型板は `diag::codes`、理由の列挙値と動的に組み立てる補足は各モジュールの `text` に置く。CLI の E0512 は名前集合の不足、旧 Scope の E0459〜E0462 は既知の条件・対象の不良を扱い、E0519 の包含の未確認と混同しない。
+[Decision] The following diagnostics point to the source that needs correction:
 
-### 修正案
+- E0402 on an argument whose function arity differs from the expected function type points to the expression supplying the function value.
+- E0407 points to the whole `try` expression when its target type remains undetermined. If the target is known to be `Result` and the error type is undetermined when selecting the `Show` dictionary for `or die`, it points to `or die`.
+- When checking integer literal expressions, E0408 covers out-of-range unsuffixed `Integer` and `s64` literals. E0447 covers out-of-range `s8`, `s16`, `s32`, `u16`, `u32`, and `u64` literals. E0446 covers out-of-range `u8` literals. For a direct unary minus on a signed literal, the primary span includes the sign and the full literal. For a parenthesized positive literal under unary minus, it points to the literal alone.
+- E1010 for a return type that cannot cross the external-function boundary points to the full return type annotation, including any scope-argument brackets.
 
-【決定】E0512 は不足した効果のファイル単位の宣言を補助位置に示す。W0501 はファイル IO.All に対して関数名を主位置、その追加元を補助位置とし、ファイルの宣言の編集を付けない。個別 IO.All だけを狭める修正案では、ファイルの宣言で既に賄う効果を重ねて書かない。個別とファイルの双方に IO.All がある場合も、関数ごとに一件の警告とし、自動編集を出さない。理由: 一関数の本体だけを基にファイルの宣言を変更すると、ほかの関数の契約を壊すためである。
+[Decision] Suggestions for projections and widenings with unknown provenance distinguish nested expression positions from function or clause parameters carrying only a narrow type annotation. For the former, lift the call to the right-hand side of a `bind` and use that name. For the latter, placing it in a `bind` alone does not supply provenance: to keep the narrow contract, either pass the value directly to a scoped entry point taking the same narrow type (such as `File.readTextIn`) without projecting or widening there, or widen at the call site where the checked value is bound and change the parameter to that wider type. To widen the contract to accept all targets, remove the parameter's scope argument and widen to an unscoped `Top` type at the call site with `Scope.widenPathIn` or `Http.widenRequestIn` before passing it. When widening a `Top` input further, the return type also needs to be `Top`. Making a clause parameter `Top` needs the protected body's chosen range to be `Top` as well, and can also need widening the `uses` bound; this change is never presented as preserving the original narrow contract. Accepted positions follow [Type system](../01-spec/01-06-type-system.md#scoped-opaque-standard-types).
 
-【決定】`run --allow-effects` と `test --allow-effects` の包含の失敗は、検査の診断 E0512 とする。主文は ``effects of `{function}` exceed `--allow-effects` ``、主位置は関数の名前、ラベルは `effect limit checked for this function` とする。不足する集合と許す集合をそれぞれ `effects not allowed: {missing}`、`allowed effects: {allowed}` の順に注記する。集合は正規名の辞書順、カンマと空白の区切りで、空なら `(none)` とする。help は `review the required effects before changing --allow-effects` とし、編集を付けない。既存の診断の文章・JSON Lines の形式で出し、終了状態2で拒否する。照合する契約と順序は [CLI](../06-tooling/06-01-cli.md#実行前のエフェクト上限の照合) で定める。
+[Decision] `E0521` reports that even after hitting the function re-inference limit, the range chosen at a handler disagrees with the final effect of the protected body. The primary span is the mismatched `handle`, suggesting explicitly annotating the function type and effects of callbacks used in the protected body or simplifying inter-handler dependencies. Clause parameters cannot take type annotations. This suggestion does not guarantee convergence. Limits and `const` pre-rejection are specified in "Representation of types and effects" in [Type checker](02-05-typechecker.md).
 
-【決定】処理系は、ソースを直接修正しない。修正案を示すだけとし、ソースを修正するのは、利用者か、利用者から指示を受けた LLM である。
+[Decision] For `E0407` when the result type of an explicit range widening cannot be determined, instead of the generic "add a type annotation" guidance, suggest annotating the corresponding checked type `Scope.PathIn` or `Http.RequestIn` together with the destination range. If an annotation is already present, ask the user to confirm it is the corresponding checked type. Omitting scope arguments denotes a `Top` destination.
 
-【決定】修正案は、直し方を示せる検査の誤りの診断に示す。初回リリース版では、修正案を持たない検査の診断コードもある（診断の表 `diag::codes` で、修正案の欄が空のもの）。利用者のソースの該当箇所を使って、書き換えた後のコードの例を組み立てて示す。
+Message, note, and suggestion templates live in `diag::codes`, while reason enums and dynamically constructed supplements live in each module's `text`. CLI `E0512` covers name-set shortfalls and legacy `Scope` `E0459`–`E0462` cover known condition/target defects; neither is conflated with `E0519`'s unverified inclusion.
 
-【方針】修正案は、直し方を示す文と、置き換えの並びからなる。置き換えは、ソースの範囲（ファイルと span）と、その範囲に入れる文字列の組である。範囲が空であれば挿入、入れる文字列が空であれば削除を表す。
+[Decision] When a failure type containing an operation clause's parameter attempts to escape the clause, emit `E0514` showing the escaping type and the parameter's origin. Inference never widens ranges to `Top`. Suggestions guide using a failure type independent of the parameter or handling the failure inside the clause ([Type system](../01-spec/01-06-type-system.md#typing-effect-declarations-and-handlers-first-release)).
 
-- 置き換えは、それを当てれば誤りがなくなると処理系が決められるときだけ付ける（`uses IO` を `uses IO.All` にする、`;` を消す、`Tree.Leaf()` の括弧を消す、など）。直し方が一つに決まらないとき（綴りの近い名前が複数ある、型注釈に書く型が決まらないなど）は、文だけを示す。一つの修正案の置き換えは、互いに重ならない。
-- 処理系は置き換えを当てない。CLI の文章の形式では、置き換えを当てた後の行を示し（後述の「文章の形式」）、JSON の形式では置き換えの範囲と文字列を示す（後述の「JSON の形式」）。
-- 文は、置き換えを当てるかを判断するための説明であり、置き換えがなくても直し方が分かるように書く。
+### Suggestions
 
-【決定】入口の未処理エフェクトの診断 E0506 は、既存の `handle ... with` の案内を保つ。解決済みの標準 `Failure.Fail` に限り、入口の内部で `Failure.toResult` により失敗を値へ戻す案内も加える。同名の利用者エフェクトや Log には加えない。説明には `Benitoite.Unofficial.Failure` の import と、受け止めた Fail を入口の `uses` から除くことを含める。変換の適用範囲は標準エフェクトの束縛IDで判定し、綴りで判定しない。
+[Decision] `E0512` attaches the file-level effect declaration of the missing effect as a secondary span. For file-level `IO.All`, `W0501` puts the primary span on the function name and a secondary span on the contributing declaration, without attaching an edit to the file declaration. Suggestions narrowing only a per-function `IO.All` omit effects already covered by the file-level declaration. When `IO.All` appears on both the function and the file, emit one warning per function without automatic edits. Rationale: Editing a file-level declaration based on one function's body would break other functions' contracts.
 
-【方針】修正案を示す診断は、少なくとも次のものとする。いずれも、仕様の各章または処理系の各章が修正案を求めている。「置き換え」の欄は、置き換えを付けるかを示す。
+[Decision] Inclusion failures of `run --allow-effects` and `test --allow-effects` are checking diagnostics with code `E0512`. The primary message is ``effects of `{function}` exceed `--allow-effects` ``, the primary span is the function name, and the label is `effect limit checked for this function`. Missing and allowed sets are noted in order as `effects not allowed: {missing}` and `allowed effects: {allowed}`, formatted in lexicographic order of canonical names separated by comma and space, or `(none)` if empty. Help is `review the required effects before changing --allow-effects` with no edits. Output uses existing text and JSON Lines diagnostic formats and rejects with exit status 2. Checked contracts and order are specified in [CLI](../06-tooling/06-01-cli.md#pre-execution-effect-bound-checking).
 
-| 誤り | 修正案 | 置き換え | 定める章 |
+[Decision] The language implementation never edits source files directly; it only presents suggestions, leaving edits to users or to an LLM instructed by users.
+
+[Decision] Suggestions are attached to checking error diagnostics where a fix can be described. In the first release, some checking diagnostic codes carry no suggestion (entries whose suggestion field is empty in the diagnostic table `diag::codes`). Where provided, rewritten code examples are constructed from the relevant part of the user's source.
+
+[Provisional] A suggestion consists of a descriptive sentence and a sequence of replacements. Each replacement is a pair of a source range (file and span) and the string to insert into that range; an empty range denotes insertion and an empty string denotes deletion.
+
+- Replacements are attached only when the language implementation can determine that applying them resolves the error (such as changing `uses IO` to `uses IO.All`, removing `;`, or removing parentheses from `Tree.Leaf()`). When no single fix is uniquely determined (multiple similarly spelled names, an undetermined type for a type annotation, etc.), only the sentence is shown. Replacements within a single suggestion never overlap.
+- The language implementation does not apply replacements. CLI text format previews the line with replacements applied ("Text format" below), and JSON format emits replacement ranges and strings ("JSON format" below).
+- The sentence explains how to judge whether to apply the replacement and is written so the fix is clear even without replacements.
+
+[Decision] The unhandled-entry-effect diagnostic `E0506` keeps existing `handle ... with` guidance. Only for the resolved standard `Failure.Fail`, it also adds guidance to turn failures back into values inside the entry point via `Failure.toResult`; this is not added for same-named user effects or `Log`. The explanation includes importing `Benitoite.Unofficial.Failure` and removing the handled `Fail` from the entry point's `uses`. Applicability is decided by the standard effect's binding ID, not by spelling.
+
+[Provisional] Diagnostics carrying suggestions include at least the following, each requested by a specification chapter or an implementation design chapter. The "Replacements" column indicates whether replacements are attached.
+
+| Error | Suggestion | Replacements | Defining chapter |
 |---|---|---|---|
-| `die` を名前に使った（E0216） | その語がキーワードであることと、別の名前を付けること。変数・ラベル・フィールド・import の別名・ドットの後にも同じ案内を出す。ほかのキーワードも名前には使えないが、位置によって E0201・E0203・E0246 などで拒否する | なし | [字句構造](../01-spec/01-01-lexical.md)、[字句解析器と構文解析器](02-03-frontend.md) |
-| `die` を単独の式として書いた（E0201） | `die` が単独の式の位置に置けないことを示し、`try value or die` / `try value or die(message)` を案内する | なし | [字句解析器と構文解析器](02-03-frontend.md)の「字句」 |
-| 値を書かずに `return` 直後で改行した（E0201） | ``start the return value on the same physical line as `return` ``。主位置は改行、補足の位置は `return`。値を書き始めた後の別の誤りには付けない | なし | [構文](../01-spec/01-02-syntax.md)の「`return`」 |
-| `;` を書いた | 文を改行で区切ること | あり | [字句構造](../01-spec/01-01-lexical.md) |
-| 複数のスカラー値からなる文字を文字リテラルに書いた | 文字列リテラルを使うこと | あり | [字句構造](../01-spec/01-01-lexical.md) |
-| 波括弧 `{`・`}` でブロックを書いた | ブロックをキーワードで始め、`end` と構文の名前で閉じること | なし | [字句構造](../01-spec/01-01-lexical.md)、[構文](../01-spec/01-02-syntax.md)の「ブロックと文」、[字句解析器と構文解析器](02-03-frontend.md) |
-| 比較演算子を連ねた | `a < b and b < c` の形 | あり | [構文](../01-spec/01-02-syntax.md) |
-| 値に続けてドットを書いた | `\|>` を使った書き方 | なし | [構文](../01-spec/01-02-syntax.md) |
-| `try` の直後に `{` を書いた | 例外がないことと、`Result` を返す書き方 | なし | [エラー処理](../01-spec/01-09-errors.md) |
-| レコードを値として書いた E0304、レコードの `new`・`create`・`make`・`of`・`init` が見つからない E0303 | 宣言順のフィールドの名前を使った構築の形。利用者のモジュールの同名レコードは `G.Geometry(...)` のように型の名前まで示す | なし | [名前解決とモジュール読込](02-04-resolver.md) |
-| 呼び出しに型引数を書いた E0201 | 呼び出しは型引数を取らないことと、束縛に型を書く形。リストの読み出しは `List.get` | 名前の後の `[...]` に対応する `]` の直後が `(` のとき、`[...]` を削除 | [字句解析器と構文解析器](02-03-frontend.md) |
-| 関数・ラムダの本体の最後の式文の E0416 | 解決後の戻り値が `Unit` なら値を捨てる案だけ。`Unit` 以外なら `return`。型を書いていないラムダで戻り値が未確定か `Unit` 以外なら、`return`、値を捨てる案の順に両方 | `return` は式の型と戻り値の型が解決後に等しいとき。型を書いていないラムダの `return` は、戻り値が未確定か式の型と等しいとき。値を捨てる案には付ける | [型検査器](02-05-typechecker.md) |
-| 修飾した名前の `.` の直後にキーワードの旧名・別名を書いた（E0216） | 直前の段の綴りから旧名・別名の表を引き、正しい名前を示す。取り込みの別名では照合しない | 名前の置換。`Int.mod` は `Integer.floorModulo` のようにモジュールの旧名も直す | [名前解決とモジュール読込](02-04-resolver.md) |
-| 見つからない名前 | 旧名と別名の表の正しい名前（旧名には改名した版）、または綴りの近い名前。単位を持たない `String.length` などには単位を持つ関数。`Option.unwrap` などには `unwrapOr` と `match`。参照に書いたモジュールの名前で示す。修正案がない E0303 には、その位置で引ける名前を最大 40 個と、超えた場合の残りの数を注記で示す | 表は引数の数と順が同じとき。モジュールの旧名は置換先が標準のモジュールを指し、単独なら書いた位置で受け付けられ、修飾した参照なら次の段も解決できるとき。近い名前は候補が一つのとき。専用の案内と一覧はなし | [名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)、[名前解決とモジュール読込](02-04-resolver.md)、[基本型の意味論](../01-spec/01-04-types-basic.md) |
-| 修飾した名前の途中の段にある、取り込みを要する標準ライブラリのモジュール | 足りない import の宣言と、取り込む名前での参照。取り込み済みならその名前を示し、衝突すれば `as <name>` で別名を付ける案内 | 名前が衝突しないとき、import の挿入と参照の置換。取り込み済みなら参照の置換だけ | [名前解決とモジュール読込](02-04-resolver.md) |
-| prelude を隠した参照の 2 番目の段で E0303・E0330 が起きた | 隠したことの注記と宣言か import の位置。同じ prelude のモジュールの明示的な import は対象外。prelude の側を指す `Benitoite.X` | 隠された束縛がその段の名前を公開しているとき、`Benitoite.` の挿入 | [名前解決とモジュール読込](02-04-resolver.md) |
-| 診断の位置と同じモジュールで宣言した、prelude と同じ名前の利用者の型に関わる E0401（他方に同名の prelude の型を含む場合）・E0410 | 隠したことの注記と、prelude の型を指す `Benitoite.X` | なし | [型検査器](02-05-typechecker.md) |
-| 組み込みのエフェクトを宣言するモジュールの import に `as` を書いた（E0339） | `as` の削除と、同じファイルの別名への参照を本来の名前に書き換えること | 削除と参照の置換。本来の名前が別の import かトップレベルの名前と衝突するときは削除だけ | [名前解決とモジュール読込](02-04-resolver.md) |
-| 存在しない標準ライブラリのモジュールを import した（E0321） | 最後の段が大文字小文字を区別せずに一致する名前を、距離の候補より先に示す | 候補が一つなら取り込みの名前だけを置換し、別名は残す | [名前解決とモジュール読込](02-04-resolver.md) |
-| `Option` と `Result` の構成子を修飾せずに書いた | 修飾した書き方（`Option.Some(x)` など） | あり | [名前・スコープ・モジュール](../01-spec/01-03-names-modules.md) |
-| 取り込んでいない標準ライブラリのモジュールの名前を使った | その import の行 | あり | [名前・スコープ・モジュール](../01-spec/01-03-names-modules.md) |
-| `Float` の位置に整数リテラルを書いた | `2.0` のような浮動小数リテラル | あり | [基本型の意味論](../01-spec/01-04-types-basic.md) |
-| `String` と他の型を `+` でつないだ | `Integer.toString` などで変換すること、または文字列補間 | なし | [基本型の意味論](../01-spec/01-04-types-basic.md) |
-| 型が決まらない、制約を持つ型変数が決まらない | 型注釈を書くこと | なし | [型システム](../01-spec/01-06-type-system.md) |
-| `uses` の並びにエフェクトでない名前を書いた | 関数の型を括弧で囲むこと | E0209 は型の並びの要素の関数の型で、対応する `]` があるとき。名前解決の E0316 はあり | [構文](../01-spec/01-02-syntax.md)、[名前解決とモジュール読込](02-04-resolver.md) |
-| エフェクトの位置にモジュールの名前 `IO` を書いた（`uses IO`） | `uses IO.All` | あり | [エフェクト](../01-spec/01-07-effects.md) |
-| `TaskGroup.open()` を `with` の束縛の外に書いた | `with group = TaskGroup.open() do … end with` の形 | なし | [並行処理](../01-spec/01-11-concurrency.md) |
-| 引数のない構成子に括弧を付けた（`Tree.Leaf()`） | 括弧を取り除くこと | あり | [代数的データ型とパターンマッチ](../01-spec/01-05-data-types.md)、[型検査器](02-05-typechecker.md) |
-| 範囲のパターンを Rust などの形（`1..=9`）で書いた | `下端..上端` の形 | あり | [代数的データ型とパターンマッチ](../01-spec/01-05-data-types.md) |
-| 必ず照合しないパターンを束縛の文の左辺に書いた | `match` で分岐する書き方 | なし | [代数的データ型とパターンマッチ](../01-spec/01-05-data-types.md) |
-| `match` の分岐のパターンの変数に定数と同じ名前を付けた | ガードで比べる書き方（`case n if n = maxRetries ->`） | あり | [代数的データ型とパターンマッチ](../01-spec/01-05-data-types.md) |
-| `let x = e` の形で束縛の文を書いた | `bind x <- e`。名前が局所の名前として見えていれば `shadow x <- e` | なし | [構文](../01-spec/01-02-syntax.md)、[字句解析器と構文解析器](02-03-frontend.md) |
-| `case e of`、`when p:` の形でパターンの分岐を書いた | `match e with` と `case p ->` の形 | なし | [構文](../01-spec/01-02-syntax.md)、[字句解析器と構文解析器](02-03-frontend.md) |
-| 代数的データ型を `type` で宣言した | `data … end data` | あり | [構文](../01-spec/01-02-syntax.md)、[字句解析器と構文解析器](02-03-frontend.md) |
-| 戻り値の型を `:` の後に書いた | `:` を `->` にすること | あり | [構文](../01-spec/01-02-syntax.md)、[字句解析器と構文解析器](02-03-frontend.md) |
-| 局所の名前として見えている名前を `bind` で束縛した、見えていない名前を `shadow` で束縛した | `shadow`、`bind` と書くこと | あり | [名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)、[名前解決とモジュール読込](02-04-resolver.md) |
-| 束縛の文の左辺のパターンに、見えている名前と見えていない名前が混ざった | 束縛を分けて書くこと | なし | [名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)、[名前解決とモジュール読込](02-04-resolver.md) |
-| 変数を束縛しない左辺に `shadow` を書いた | `bind _ <- e` の書き方 | あり | [名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)、[名前解決とモジュール読込](02-04-resolver.md) |
-| ラムダの引数、`match` の分岐のパターンの変数、`handle` の節の引数、`with` の束縛が、局所の名前を隠した | 名前を変えること。隠された束縛の位置を補助の位置に示す | なし | [名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)、[名前解決とモジュール読込](02-04-resolver.md) |
-| 名前と式を `=` で比べた値の式文（`x = 5`） | 変数を書き換えられないことと、`shadow x <- 5` の書き方 | あり | [構文](../01-spec/01-02-syntax.md)、[型検査器](02-05-typechecker.md) |
-| 書けない属性を書いた | 書ける属性の一覧 | なし | [構文](../01-spec/01-02-syntax.md) |
+| Used `die` as a name (`E0216`) | State that the word is a keyword and suggest another name; same guidance for variables, labels, fields, `import` aliases, and after dots. Other keywords are also disallowed as names, rejected by `E0201`, `E0203`, `E0246`, etc. depending on position | No | [Lexical structure](../01-spec/01-01-lexical.md), [Lexer and parser](02-03-frontend.md) |
+| Wrote `die` as a standalone expression (`E0201`) | State that `die` cannot appear in standalone expression position and suggest `try value or die` / `try value or die(message)` | No | "Tokens" in [Lexer and parser](02-03-frontend.md) |
+| Line break right after `return` without a value (`E0201`) | ``start the return value on the same physical line as `return` ``; primary span on the newline, secondary span on `return`; not attached to other errors after starting the value | No | "`return`" in [Syntax](../01-spec/01-02-syntax.md) |
+| Wrote `;` | Separate statements with line breaks | Yes | [Lexical structure](../01-spec/01-01-lexical.md) |
+| Multi-scalar character in a character literal | Use a string literal | Yes | [Lexical structure](../01-spec/01-01-lexical.md) |
+| Wrote a block with braces `{` and `}` | Open blocks with keywords and close with `end` plus the construct name | No | [Lexical structure](../01-spec/01-01-lexical.md), "Blocks and statements" in [Syntax](../01-spec/01-02-syntax.md), [Lexer and parser](02-03-frontend.md) |
+| Chained comparison operators | Form `a < b and b < c` | Yes | [Syntax](../01-spec/01-02-syntax.md) |
+| Wrote a dot after a value | Form using `\|>` | No | [Syntax](../01-spec/01-02-syntax.md) |
+| Wrote `{` immediately after `try` | Absence of exceptions and returning `Result` | No | [Error handling](../01-spec/01-09-errors.md) |
+| Wrote a record as a value (`E0304`), or missing `new`/`create`/`make`/`of`/`init` on a record (`E0303`) | Construction form using field names in declaration order; for a user-module record of the same name, include the type name such as `G.Geometry(...)` | No | [Name resolution and module loading](02-04-resolver.md) |
+| Wrote type arguments on a call (`E0201`) | Calls take no type arguments; annotate the binding instead; list indexing uses `List.get` | Delete `[...]` when the matching `]` after a name is immediately followed by `(` | [Lexer and parser](02-03-frontend.md) |
+| Trailing expression statement in a function or lambda body (`E0416`) | If resolved return type is `Unit`, only discarding the value; if non-`Unit`, `return`; for an unannotated lambda whose return type is unresolved or non-`Unit`, both `return` and discarding in that order | `return` when expression type equals resolved return type (or for an unannotated lambda, return type is unresolved or equals expression type); always attached for discarding | [Type checker](02-05-typechecker.md) |
+| Wrote a keyword legacy name or alias immediately after `.` in a qualified name (`E0216`) | Look up the legacy/alias table from the preceding segment's spelling and show the right name; does not match `import` aliases | Name replacement; also fixes legacy module names such as `Int.mod` to `Integer.floorModulo` | [Name resolution and module loading](02-04-resolver.md) |
+| Name not found | Correct name from the legacy/alias table (with the renaming version for legacy names), or similarly spelled name; unit-bearing functions for unitless `String.length` etc.; `unwrapOr` and `match` for `Option.unwrap` etc.; shown with the module name written in the reference. For `E0303` without suggestions, a note lists up to 40 names in scope at that position plus the omitted count if more | From the table when parameter count and order match; for legacy module names when the replacement target is a standard module and either it is accepted at that position when standalone or the next segment also resolves in a qualified reference; for close names when there is one candidate; none for dedicated guidance or scope lists | [Names, scope, and modules](../01-spec/01-03-names-modules.md), [Name resolution and module loading](02-04-resolver.md), [Basic types semantics](../01-spec/01-04-types-basic.md) |
+| Standard library module requiring `import` in an intermediate segment of a qualified name | Missing `import` declaration and reference using the imported name; if already imported, show that name, or suggest aliasing with `as <name>` on collision | Insert `import` and replace reference when no name collision; replace reference only if already imported | [Name resolution and module loading](02-04-resolver.md) |
+| `E0303`/`E0330` on the second segment of a reference shadowing prelude | Note on shadowing and span of the declaration or `import` (excluding explicit `import` of the same prelude module); `Benitoite.X` targeting prelude | Insert `Benitoite.` when the shadowed binding exports that segment's name | [Name resolution and module loading](02-04-resolver.md) |
+| `E0401` (when the other side includes a same-named prelude type) or `E0410` involving a user type declared in the diagnostic's module with the same name as a prelude type | Note on shadowing and `Benitoite.X` targeting the prelude type | No | [Type checker](02-05-typechecker.md) |
+| Wrote `as` on an `import` of a module declaring built-in effects (`E0339`) | Remove `as` and rewrite alias references in the same file to the original name | Deletion and reference replacement; deletion only if the original name collides with another `import` or top-level name | [Name resolution and module loading](02-04-resolver.md) |
+| Imported a nonexistent standard library module (`E0321`) | Show names whose last segment matches case-insensitively ahead of edit-distance candidates | If one candidate, replace only the imported name and preserve any alias | [Name resolution and module loading](02-04-resolver.md) |
+| Wrote `Option` or `Result` constructors unqualified | Qualified form (`Option.Some(x)`, etc.) | Yes | [Names, scope, and modules](../01-spec/01-03-names-modules.md) |
+| Used a name from an unimported standard library module | The corresponding `import` line | Yes | [Names, scope, and modules](../01-spec/01-03-names-modules.md) |
+| Wrote an integer literal in a `Float` position | Floating-point literal such as `2.0` | Yes | [Basic types semantics](../01-spec/01-04-types-basic.md) |
+| Concatenated `String` with another type using `+` | Convert with `Integer.toString` etc., or use string interpolation | No | [Basic types semantics](../01-spec/01-04-types-basic.md) |
+| Undetermined type, or undetermined constrained type variable | Add a type annotation | No | [Type system](../01-spec/01-06-type-system.md) |
+| Wrote a non-effect name in a `uses` list | Parenthesize the function type | For `E0209` on a function type inside a type list with a matching `]`; yes for name-resolution `E0316` | [Syntax](../01-spec/01-02-syntax.md), [Name resolution and module loading](02-04-resolver.md) |
+| Wrote module name `IO` in an effect position (`uses IO`) | `uses IO.All` | Yes | [Effects](../01-spec/01-07-effects.md) |
+| Wrote `TaskGroup.open()` outside a `with` binding | Form `with group = TaskGroup.open() do … end with` | No | [Concurrency](../01-spec/01-11-concurrency.md) |
+| Added parentheses to a nullary constructor (`Tree.Leaf()`) | Remove the parentheses | Yes | [Algebraic data types and pattern matching](../01-spec/01-05-data-types.md), [Type checker](02-05-typechecker.md) |
+| Wrote a range pattern in Rust-like syntax (`1..=9`) | Form `lower..upper` | Yes | [Algebraic data types and pattern matching](../01-spec/01-05-data-types.md) |
+| Wrote a refutable pattern on the left-hand side of a binding statement | Branch with `match` | No | [Algebraic data types and pattern matching](../01-spec/01-05-data-types.md) |
+| Named a pattern variable in a `match` branch the same as a constant | Compare in a guard (`case n if n = maxRetries ->`) | Yes | [Algebraic data types and pattern matching](../01-spec/01-05-data-types.md) |
+| Wrote a binding statement as `let x = e` | `bind x <- e`, or `shadow x <- e` if the name is already visible as a local name | No | [Syntax](../01-spec/01-02-syntax.md), [Lexer and parser](02-03-frontend.md) |
+| Wrote pattern branches as `case e of` or `when p:` | Forms `match e with` and `case p ->` | No | [Syntax](../01-spec/01-02-syntax.md), [Lexer and parser](02-03-frontend.md) |
+| Declared an algebraic data type with `type` | `data … end data` | Yes | [Syntax](../01-spec/01-02-syntax.md), [Lexer and parser](02-03-frontend.md) |
+| Wrote a return type after `:` | Change `:` to `->` | Yes | [Syntax](../01-spec/01-02-syntax.md), [Lexer and parser](02-03-frontend.md) |
+| Bound a visible local name with `bind`, or an invisible name with `shadow` | Write `shadow` / `bind` | Yes | [Names, scope, and modules](../01-spec/01-03-names-modules.md), [Name resolution and module loading](02-04-resolver.md) |
+| Mixed visible and invisible names in a binding statement's left-hand pattern | Split into separate bindings | No | [Names, scope, and modules](../01-spec/01-03-names-modules.md), [Name resolution and module loading](02-04-resolver.md) |
+| Wrote `shadow` on a left-hand side binding no variable | Form `bind _ <- e` | Yes | [Names, scope, and modules](../01-spec/01-03-names-modules.md), [Name resolution and module loading](02-04-resolver.md) |
+| Lambda parameter, `match` branch pattern variable, `handle` clause parameter, or `with` binding shadowed a local name | Rename it; show the shadowed binding's span as a secondary span | No | [Names, scope, and modules](../01-spec/01-03-names-modules.md), [Name resolution and module loading](02-04-resolver.md) |
+| Expression statement comparing a name and expression with `=` (`x = 5`) | Variables cannot be mutated; form `shadow x <- 5` | Yes | [Syntax](../01-spec/01-02-syntax.md), [Type checker](02-05-typechecker.md) |
+| Wrote a disallowed attribute | List of allowed attributes | No | [Syntax](../01-spec/01-02-syntax.md) |
 
-この表にない検査の誤りにも、診断コードごとの型板で修正案を示す。どの診断に置き換えを付けるかは、処理系の中の診断の表（後述の「診断コード」）で定める。
+Checking errors not listed in this table also show suggestions via per-diagnostic-code templates. Which diagnostics attach replacements is specified in the language implementation's diagnostic table ("Diagnostic codes" below).
 
-### 診断コード
+[Decision] If the colliding target of `E0306` is a predicate function generated from a `data` constructor, note its origin. When a kinded range-parameter declaration omits `range`, `E0425` names that kind. Because `data` and `record` cannot declare range parameters, `E0425` there and `E0222` in implementation headers do not attach a replacement inserting `range`, and instead note which declarations allow them. When the value-argument count of a type alias mismatches, `E0402` shows the alias and expected/actual counts; when value arguments are missing, it suggests specifying them, and for lambda result types also suggests parenthesizing the whole type. `E0469`, rejecting relative path patterns in refinements, guides toward runtime checks using path bases.
 
-【決定】診断コードは、種類を表す英大文字 1 文字と 4 桁の番号で表す。番号の上 2 桁は区分を表す。一度公開したコードの意味は変えず、廃止したコードを別の意味で使わない。
+### Diagnostic codes
 
-【方針】分類と区分は次のとおりとする。`E` の区分と `W` の区分は、上 2 桁が同じなら同じ区分を表す。「含む誤りの例」の欄は、区分に含む誤りのうち、区分の名前からは分かりにくいものを示す。
+[Decision] A diagnostic code consists of one uppercase letter indicating kind followed by four digits, where the first two digits denote the category. Once published, a code's meaning never changes, and retired codes are never reused for another meaning.
 
-| コード | 分類 | 区分 | 含む誤りの例 |
+[Provisional] Classifications and categories are as follows. `E` and `W` categories share the same meaning when their first two digits match. The "Example errors included" column highlights errors not obvious from the category name alone.
+
+| Code | Classification | Category | Example errors included |
 |---|---|---|---|
-| `E01nn` | 検査の誤り | 読み込みと字句 | ファイルの読み込みの誤り（import で辿ったファイルを含む）、すべてのソースの大きさの和の上限（[ソース管理と位置情報](02-02-source-and-spans.md)の「ソースの大きさの上限」） |
-| `E02nn` | 検査の誤り | 構文 | 構文の誤り、本言語にない書き方（`let`、`case … of` と `when`、`type` による代数的データ型の宣言、`:` の後の戻り値の型）、`try` の直後の `{`、属性の書き方の誤り、`public(...)` の括弧の中に `package` 以外を書いた（`E0253`）、`lazy` の本体とガードの中の `return`・`try`、制約の位置の書けない小文字の名前（利用者のソースの `ordered` を含む。[字句解析器と構文解析器](02-03-frontend.md)の「文脈の制限」） |
-| `E03nn` | 検査の誤り | 名前、import、公開 | `uses IO`（エフェクトの位置に書いたモジュールの名前）、見つからないモジュール、同じモジュールの二度の取り込み、import の循環、実行を始めるモジュールの取り込み、公開する契約に非公開の型・型クラス・エフェクトを使った、`Benitoite` の名前空間の名前の宣言、一つの型クラスの中のメソッドの名前の重なり、束縛の書き分けの誤り（`bind` と `shadow` の取り違え、見えている名前と見えていない名前の混ざった左辺、変数のない `shadow`、キーワードを書けない束縛による局所の名前の隠し）、組み込みのエフェクトを宣言するモジュールへの `as`（`E0339`） |
-| `E04nn` | 検査の誤り | 型（宣言、リテラルの範囲、`main` の条件を含む） | レコードの構築と更新のフィールドの誤り、型の別名の誤り、定数の宣言と定数式の誤り（定数式の算術の確実な誤り、定数の循環、定数式の `Map.fromList`・`Set.fromList` の重なる鍵） |
-| `E05nn` | 検査の誤り | エフェクト、ハンドラ | `main` とテストの関数で処理していない利用者のエフェクト、エフェクトの宣言の誤り、`handle` の節の `case` に操作でない関数（`State` を型に持つ関数など）を書いた、一つの `handle` の同じ操作の節、`resume` を書けない位置（節の外、節の中のラムダと `lazy`、`match` のガードは構文解析器が、プレースホルダを含む呼び出しの引数は型検査が報告する）、`TaskGroup.open` の位置、`run --allow-effects` と `test --allow-effects` の包含の失敗（E0512）、Scope の必須判定と範囲の被覆の失敗（E0519）、ハンドラの範囲の再推論の上限（E0521） |
-| `E06nn` | 検査の誤り | パターン | 範囲のパターンの誤り、選ばれない選択肢、選択肢の束縛する名前の違い、必ず照合しない束縛の文のパターン、定数と同じ名前のパターンの変数、網羅性の判定の仕事量の予算を超えた `match` と束縛の文（`E0609`。[型検査器](02-05-typechecker.md)の「本体の後の検査」） |
-| `E07nn` | 検査の誤り | 型クラス | 孤立した実装、重なる実装、上位の型クラスの循環、上位の型クラスの制約が解けない実装、解けない制約、メソッドの欠けた実装、型クラスの引数を含まないメソッド、辞書の大きさの予算を超えた制約（`E0715`。[型検査器](02-05-typechecker.md)の「型クラスの制約の解決」） |
-| `E08nn` | 検査の誤り | 属性 | 書けない属性、`@test` を付けた関数の型パラメータ・引数・戻り値の型の条件（[利用者プログラムのテスト](../06-tooling/06-04-test-runner.md)）、`@deprecated` の引数の誤り（引数がない、二つ以上、空の文字列）、利用者のソースの `@builtin`、`@external` を付けない本体のない関数、`@external` の引数（`#` の前半と後半が空の場合を含む）・付けられる宣言・型パラメータ・`uses`・属性の併用・本体の誤り、外部の型を受け渡す関数の `uses State` の欠落（E0816）、`@extensible` に引数を与えた（E0817） |
-| `E09nn` | 検査の誤り | パッケージと依存 | ファイルの先頭の部分、`package.bnt`、言語の版の照合、依存の読み込みと import の衝突、根と依存の重なり、中身のハッシュの食い違いと計算できない理由、`benitoite package` の命令の誤りとエフェクトの記録の形。構文上の位置の誤りは `E02nn` に置く |
-| `E10nn` | 検査の誤り | 外部の関数 | コンポーネントのパスと読み込み、取り込みの有無、world の直下とインターフェースの中の関数と型の照合、外部の型に指定した resource の書き出しの欠落（E1012）。flags の項目数、map の鍵、再帰、型展開と補助の準備の予算の超過は E1010 とし、原因ごとに注記を分ける。E1008・E1009 は合成の型の最初の食い違いと型を 2,000 文字の制限内で示す。型展開の合計予算を使い切った後は、E1010 の場合ごとの型板で関数名と宣言の位置を示す |
-| `W03nn` | 警告 | 名前 | `@deprecated` を付けた宣言の参照 |
-| `W04nn` | 警告 | 型と演算 | 定数評価または局所の整数の区間解析（interval analysis）で分かる除数0・溢れ、標準シフトの直接引数の固定域外、`Map.fromList`・`Set.fromList` の引数のリストのリテラルで重なる鍵 |
-| `W05nn` | 警告 | エフェクト | `uses IO.All` と書いた関数の本体が `IO.All` の一部のエフェクトしか生じない |
-| `R01nn` | 実行時エラー | 基本型の演算 | 0 による除算、`Integer` と `Decimal` の溢れ |
-| `R02nn` | 実行時エラー | 標準出力と標準エラー出力 | 書き込みの失敗 |
-| `R03nn` | 実行の開始前の誤り | コマンドライン引数 | 正しい UTF-8 でない引数 |
-| `R04nn` | 実行時エラー | リソース | リソースの解放の失敗、解放したリソースの使用 |
-| `R05nn` | 実行時エラー | ハンドラ | 継続の二度目の再開、引き継いだハンドラの節の誤り |
-| `R06nn` | 実行時エラー | 外部の関数 | 元ゲストのトラップ、ABI 違反、資源の上限以外の元ゲストのインスタンス化の失敗。補助の生成・形式・インスタンス化の不具合は処理系の不具合として報告 |
-| `R07nn` | 実行時エラー | 引数 | 引数が定義域の外 |
-| `R08nn` | 実行時エラー | ネットワーク | 応答の二度目の送信 |
-| `R09nn` | 資源の不足 | 呼び出しの入れ子が深すぎる（[仮想機械](02-08-vm.md)）、一つの操作で作る値が大きすぎる（[ランタイム](02-09-runtime.md)の「一つの操作で作る値の大きさの上限」） | 文字列・`Bytes`・リストを作る操作と、入力を読む操作の大きさの上限。外部の関数の戻り値から作る値の大きさ（R0902）、燃料・補助を含むメモリ・受け渡しと補助の構築の予算・表の要素数・コアのインスタンスとメモリと表の数・コンポーネントハンドル（component handle）の上限（R0904〜R0906） |
-| `R10nn` | 実行時エラー | 並行処理 | タスクの待ち合いの行き詰まり（`R1001`）、取り消したタスクの結果の待ち（`R1002`） |
-| `L01nn` | 処理系の制限 | コード生成の上限（[バイトコードとコード生成](02-07-bytecode.md)） | 原型ごとのレジスタの数・定数の数・分岐表の数・ハンドラの記述の数、プログラム全体の表（構成子・組み込みの関数の参照・実装・操作）の大きさと、型クラスと実装ごとの数（同章の「処理系の制限」）、判定の木への変換の仕事量（`L0112`。[中間表現と脱糖](02-06-ir-and-lowering.md)の「判定の木への変換」） |
+| `E01nn` | Checking error | Loading and lexing | File read errors (including files reached via `import`), total size limit across all sources ("Source size limits" in [Source management and spans](02-02-source-and-spans.md)) |
+| `E02nn` | Checking error | Syntax | Syntax errors, constructs absent from the language (`let`, `case … of` and `when`, algebraic data type declared with `type`, return type after `:`), `{` right after `try`, malformed attributes, writing anything other than `package` inside `public(...)` (`E0253`), `return`/`try` inside `lazy` bodies or guards, disallowed lowercase names in constraint position (including `ordered` in user source; "Context restrictions" in [Lexer and parser](02-03-frontend.md)) |
+| `E03nn` | Checking error | Names, imports, visibility | `uses IO` (module name in effect position), missing module, duplicate import of the same module, cyclic imports, importing the starting module, non-public type/type class/effect used in a public contract, declaring names in the `Benitoite` namespace, duplicate method names in one type class, binding keyword errors (confusing `bind` and `shadow`, mixing visible and invisible names on the left-hand side, `shadow` without variables, shadowing local names in bindings without a keyword), `as` on an import of a module declaring built-in effects (`E0339`) |
+| `E04nn` | Checking error | Types (including declarations, literal ranges, and `main` requirements) | Record construction/update field errors, type alias errors, constant declaration and constant expression errors (certain arithmetic errors in constant expressions, constant cycles, duplicate keys in constant `Map.fromList`/`Set.fromList`), refinement coefficient out of representable range (`E0481`) |
+| `E05nn` | Checking error | Effects, handlers | Unhandled user effects in `main` or test functions, effect declaration errors, writing a non-operation function (such as one with `State` in its type) in a `handle` `case` clause, duplicate clauses for the same operation in one `handle`, `resume` in disallowed positions (outside clauses, inside lambdas/`lazy` in clauses, and in `match` guards are reported by the parser; in call arguments containing placeholders by type checking), `TaskGroup.open` position, `run --allow-effects` and `test --allow-effects` inclusion failure (`E0512`), `Scope` mandatory-check and range-covering failure (`E0519`), handler range re-inference limit (`E0521`) |
+| `E06nn` | Checking error | Patterns | Range pattern errors, unreachable alternatives, differing bound names across alternatives, refutable binding-statement patterns, pattern variables sharing a constant's name, `match` or binding statement exceeding exhaustiveness-checking work budget (`E0609`; "Post-body checks" in [Type checker](02-05-typechecker.md)) |
+| `E07nn` | Checking error | Type classes | Orphan instances, overlapping instances, superclass cycles, implementations whose superclass constraints cannot be solved, unsolvable constraints, missing methods in implementations, methods not mentioning the type class's parameter, constraints exceeding dictionary-size budget (`E0715`; "Resolving type class constraints" in [Type checker](02-05-typechecker.md)) |
+| `E08nn` | Checking error | Attributes | Disallowed attributes, type-parameter/parameter/return-type requirements for `@test` functions ([User program testing](../06-tooling/06-04-test-runner.md)), invalid `@deprecated` arguments (missing, two or more, empty string), `@builtin` in user source, bodyless function without `@external`, invalid `@external` arguments (including empty side before or after `#`), target declarations, type parameters, `uses`, attribute combinations, or bodies, missing `uses State` on functions passing/returning external types (`E0816`), passing arguments to `@extensible` (`E0817`) |
+| `E09nn` | Checking error | Packages and dependencies | File headers, `package.bnt`, language version matching, dependency loading and import collisions, root/dependency overlap, content hash mismatches and inability to compute hashes, `benitoite package` command errors and effect-record format; syntactic-position errors belong in `E02nn` |
+| `E10nn` | Checking error | External functions | Component paths and loading, presence of imports, matching top-level world and interface functions and types, missing resource export specified for an external type (`E1012`). Exceeding `flags` item counts, `map` keys, recursion, type expansion, or adapter preparation budgets uses `E1010` with per-cause notes. `E1008`/`E1009` show the first composite-type mismatch and types within a 2,000-character limit. Once total type-expansion budget is exhausted, per-case `E1010` templates show the function name and declaration span |
+| `W03nn` | Warning | Names | References to `@deprecated` declarations |
+| `W04nn` | Warning | Types and operations | Division by zero or overflow proven by constant evaluation or local integer interval analysis, out-of-domain direct arguments to standard shifts, duplicate keys in literal list arguments to `Map.fromList`/`Set.fromList`, host patterns matching only IPv4-mapped IPv6 (`W0405`), differing `At` path bases (`W0406`) |
+| `W05nn` | Warning | Effects | Body of a function annotated `uses IO.All` exercises only a subset of the effects in `IO.All` |
+| `R01nn` | Runtime error | Basic type operations | Division by zero, `Integer` and `Decimal` overflow |
+| `R02nn` | Runtime error | Standard output and standard error | Write failures |
+| `R03nn` | Pre-execution error | Command-line arguments | Arguments that are not valid UTF-8 |
+| `R04nn` | Runtime error | Resources | Resource release failures, use of released resources |
+| `R05nn` | Runtime error | Handlers | Second resumption of a continuation, invalid inherited handler clause |
+| `R06nn` | Runtime error | External functions | Primary-guest traps, ABI violations, primary-guest instantiation failures other than resource limits; adapter generation/format/instantiation bugs are reported as internal errors |
+| `R07nn` | Runtime error | Arguments | Argument outside domain |
+| `R08nn` | Runtime error | Network | Second transmission of a response |
+| `R09nn` | Resource exhaustion | Call nesting too deep ([Virtual machine](02-08-vm.md)), value constructed by a single operation too large ("Single-operation value size limits" in [Runtime](02-09-runtime.md)) | Size limits on operations constructing strings, `Bytes`, or lists and on input-reading operations; size of values built from external-function return values (`R0902`); limits on fuel, memory including adapters, value-transfer and adapter construction budgets, table elements, core instances/memories/tables, and component handles (`R0904`–`R0906`) |
+| `R10nn` | Runtime error | Concurrency | Task deadlock (`R1001`), awaiting the result of a cancelled task (`R1002`) |
+| `L01nn` | Implementation limit | Code generation limits ([Bytecode and code generation](02-07-bytecode.md)) | Per-prototype register, constant, branch table, and handler descriptor counts; whole-program table sizes (constructors, built-in function references, implementations, operations) and per-type-class/per-implementation counts ("Implementation limits" in the same chapter); work limits for lowering to decision trees (`L0112`; "Lowering to decision trees" in [Intermediate representations and desugaring](02-06-ir-and-lowering.md)) |
 
-実行時エラーの種類と区分の対応は、[評価意味論](../01-spec/01-08-evaluation.md)の「実行時エラーによる停止」の表の種類ごとに一つ以上のコードを割り当てる形とする。一つの種類に複数のコードを割り当てるのは、資源の不足の「作る値が大きすぎる」を値を作る操作（`R0902`）と入力を読む操作（`R0903`）とに分ける場合と、書き込みの失敗を標準出力（`R0201`）と標準エラー出力（`R0202`）とに分ける場合である。
+The mapping between runtime error kinds and categories assigns one or more codes to each kind in the table in "Stopping on runtime errors" in [Evaluation semantics](../01-spec/01-08-evaluation.md). Multiple codes per kind are used when splitting "value too large" resource exhaustion into value-constructing operations (`R0902`) and input-reading operations (`R0903`), and when splitting write failures into standard output (`R0201`) and standard error (`R0202`).
 
-区分の中の番号は、01 から順に振り、新しい検査は各区分の続きの番号に割り当てる。廃止したコードの番号は使い回さない（表の番号に欠けがあるのはこのためである）。名前の重なりの `E0305` は型と同じ名前空間の名前（型・型の別名・レコード・型クラス・エフェクト・import で付けた名前）の重なりに、`E0306` は関数と同じ名前空間の名前（関数・定数・エフェクトの操作）の重なりに使う。個々のコードの割り当ては、処理系の中の診断の表で管理する。
+Numbers within a category are assigned sequentially starting at `01`, and new checks take the next available number in their category. Retired code numbers are never reused (which accounts for gaps in the numbering). Duplicate-name `E0305` covers names in the type namespace (types, type aliases, records, type classes, effects, and names introduced by `import`), while `E0306` covers names in the function namespace (functions, constants, and effect operations). Individual code assignments are managed in the language implementation's diagnostic table.
 
-【方針】処理系の中に、診断コード（diagnostic code）ごとに次のものを持つ表（診断の表）を置く。
+[Provisional] The language implementation maintains a table (the diagnostic table) holding the following for each diagnostic code:
 
-- コード、重大度、区分
-- 文言・ラベル・注記・修正案の型板（英語）
-- 置き換えを付けるかどうか
-- コードの説明（誤りの意味と、よくある直し方）。同梱の Agent Skill の診断の参照の文書は、この説明から作る
+- Code, severity, and category
+- Templates for message, label, notes, and suggestions (in English)
+- Whether replacements are attached
+- Explanation of the code (meaning of the error and common fixes); the diagnostic reference document in the bundled Agent Skill is generated from these explanations
 
-【決定】構築器の物理バッファの予約失敗は `ResourceError::AllocationFailed` から資源不足の R0907 へ写す。操作名と、今回要求したバッファ容量のバイト数を報告し、プロセス全体の使用量とは区別する。論理上限超過と計算不能なサイズは引き続き R0902 とする。Byte は Rust の u8 で表し、形式化の Nat の範囲外入力に対応する診断は追加しない。
+[Decision] Reservation failures of builder physical buffers map from `ResourceError::AllocationFailed` to resource exhaustion `R0907`, reporting the operation name and requested buffer capacity in bytes while distinguishing it from process-wide memory usage. Logical-limit overflows and uncomputable sizes remain `R0902`. `Byte` is represented by Rust `u8`, and no diagnostic is added for out-of-range inputs corresponding to formalization `Nat`.
 
-### 警告の扱い
+`E0821` (the diagnostic rejecting refinements on external-function result types) is retired and left unassigned. Declared result refinements are checked at runtime, reporting failure as `R0602`.
 
-【決定】警告は、`check` でも `run` でも、誤りと同じ形で報告する。単一の検査報告を指定した場合はその `diagnostics` に収め、それ以外は標準エラー出力に書く。警告だけなら、`check` は終了状態 0 で終え、`run` は実行する。`check`・`run`・`test` のオプション `--deny-warnings` を指定したときは、警告を誤りとして扱い、検査の誤りと同じく終了状態 2 で終える。
+### Refinement decision diagnostics
 
-【決定】W0401・W0402 は、従来の定数評価に加え、局所の整数の区間解析で確実と判定した除数0・あふれにも使う。新候補には、推論した閉区間、あふれの場合の型の値域、演算に到達し全オペランドの評価が正常に終わった場合に限る旨を注記に示す。一次位置は除数または演算全体、補助位置は寄与した束縛・比較を最大8箇所とする。旧定数警告を優先し、元 NodeId・原因・一次位置が同じものは一件にまとめる。型の規則と実行時検査を変えず、自動編集を付けない。警告の生成と採用順は[型検査器](02-05-typechecker.md#警告)に従う。
+[Decision] `E0474` indicates where a refinement was required using names or positions for parameters, results, fields, and constructor arguments (`position`), and using the same origin sentence as type mismatches for binding/constant annotations, `return`, etc. (`because`). When the required predicate can be displayed, it is shown in `required`; when only the required type can be shown, in `required_type`; and when the predicate references call arguments or unnamed values, `required_hidden` states it cannot be displayed.
 
-局所解析の対象は算術を持つ整数七種であり、加減算・符号付き四種の負号・片辺が一点の定数倍のあふれと、`div`・`mod` の除数0を報告する。Integer と UnsignedInteger の別名にも同じ判定を適用する。一般の積、商・剰余の結果区間の伝播、Byte の算術は加えない。標準関数と Decimal の既存の定数警告は保つ。
+When a decision result exists, up to 8 refinement and context facts from the rejected leaf proof query's premises are shown in `known`, with any remainder summarized as `and {count} more`. Premises derived from a type's value domain are omitted from display unless the user wrote the same condition in a refinement. If nothing remains, the diagnostic states that no facts exist beyond the type's value domain. Premises used by the decision procedure itself are unchanged. Conjunctions representing a single floating-point value are shown with one equality such as `v = 2.0`; `NaN` and signed zero are shown via classification predicates because equality does not distinguish them. Individual undisplayable premises are reported by count, and when premises cannot be obtained, `known_unavailable` is shown.
 
-W0402 の型名は組み込み型の既定の表示名とし、Integer64 は `Integer`、UnsignedInteger は `UnsignedInteger64` と表示する。W0401 の除数区間、W0402 の値域検査前の結果区間と許容範囲は、十進の端点による閉区間 `[lo,hi]` で表示する。UnsignedInteger64 の最大値同士の積のように対象型に収まらない端点も、そのまま正確に表示する。文章と JSON の診断でこの表示を共有し、JSON の欄と形式の版は変えない。
+`counterexample` is shown only when verified with concrete values. When a candidate could not be realized, `unproved` states that the obligation could not be proved and why, adding `unsupported` if an unhandled term key was the cause. Rejections that did not run the decision procedure omit counterexample and candidate-shortfall notes, showing the actual rejection reason such as `absent_local` when a local is invisible outside the call.
 
-【決定】W0404 は、標準シフトの直接引数 `n` の推定区間全体が、許される範囲 `[0,w−1]` と交差しない場合に出す。対象には算術を持つ整数七種と Byte、および同じ型の別名のモジュールを含める。交差・Top・Bottom、未到達の call、全引数の正常値を得られない call には出さない。操作と HTTP のレコード欄も対象外とする。理由: 操作は言語のハンドラで差し替えられるため、既定の実装の定義域だけから、呼び出すと実行時に停止すると断定できない。
+When the rejected refinement lies on the outermost layer of a type, suggest checking the value with `Refinement.check` and handling failure or writing the needed facts on a binding annotation. For a refinement on the outermost layer of a list's element type, suggest checking elements individually, handling failure, and collecting passing elements. No suggestion is attached for deeper nesting. Rationale: Applying `Refinement.check` to the whole value does not change a nested type.
 
-主文は ``argument `{parameter}` to `{function}` is always out of range``、一次ラベルは `always out of range` とし、シフト量の引数を一次位置にする。注記には推定区間（`inferred_range`）、許される範囲（`allowed_range`）、呼び出しに到達し全引数の評価が正常に終わる場合に限る旨（`local_analysis`）を示す。区間は十進の閉区間 `[lo,hi]` とし、寄与した束縛・比較を最大8箇所の補助位置（`origin`）に示す。関数名は解決済みの標準宣言名から `Benitoite.` を除いて表示する。文章・JSON で同じ診断を使い、JSON の欄と形式の版を保つ。欄用の主文と自動編集は付けない。W0401・W0402 と同じ生成順・採用順・重複排除を適用する。
+Counterexamples show values of the original types as a sequence of `name = value` bindings formatted and escaped like `Show`, with `Bytes` shown as `Bytes.fromList([0x00u8, ...])`. The entire assignment sequence is capped at 4096 bytes, truncating long quoted values while preserving quotes and complete escape sequences, and summarizing omitted assignments with `and {count} more`. Leaf conditions, premises, and counterexamples of dependent function types use the referenced parameter names. Internal proof certificate numbers are never displayed.
 
-これらの局所解析の警告は、プログラム全体の失敗、その位置への到達、停止性を断定しない。未知・未対応・予算超過を理由に新しい診断を出さず、警告のない結果も安全の判定には使わない。対象構文の評価関係（evaluation relation for the target fragment）についての証明と、実装との有限の比較の範囲・限界は[形式意味論と検証](../07-quality/07-04-formal-semantics.md#区間解析の対象構文の評価関係)に従う。
+When decomposing function types and similar composite types, notes list each step (parameter, result, type argument, etc.) and comparison direction from outside in. Contravariant parameters note the reversed direction, showing the condition required by the original value's type in `required_flipped` (or `required_flipped_hidden` if undisplayable). Invariant positions require equal types, and effect rows require covering. Decomposition mismatches reported via `E0401` also show the relevant step. When reporting missing effects on a caller-supplied function type via `E0501`, notes show the argument index and missing effects, suggesting either annotating `uses` on the parameter's function type or passing a function without those effects.
 
-【方針】警告の扱いは次のとおりとする。
+[Decision] `E0475` reports that a proof query in the body being checked could not finish within its steps limit. It reports steps used, limit, source, and accounting version. The limit does not come from a declaration merely called or referenced by the body. If the source is `@proofSteps`, the diagnostic shows the attribute span. Suggestions cover intermediate facts in annotations, splitting conditions with `if` or `match`, and adjusting the limit in a body that permits the attribute. The explanation for the code also describes changing the owning package’s `proof-steps` for a package-sourced limit, or adjusting an existing CLI override for a CLI-sourced limit.
 
-- 警告は、検査の段が誤りと一緒に診断の一覧に入れる。誤りのない段では、警告だけが一覧に入る。誤りがあって次の段に進まないときは、それまでの段の警告も誤りと一緒に書く。
-- `run` では、警告をすべて書いてから実行を始める。スクリプトの出力は、警告の後に現れる。
-- `--deny-warnings` を指定したときは、警告の重大度を誤りに変えて書き、「`--deny-warnings` によって誤りとして扱った」ことを注記に加える。コードは `W` のまま変えない。
-- 警告を出さないようにするオプションと、ソースの中で警告を抑える書き方は設けない。
-- 標準ライブラリ、依存のパッケージのモジュール、依存の `package.bnt` の中の警告は示さない。誤りは示す。警告を除いた後に `--deny-warnings` を当てるので、依存の警告で検査は止まらない。根として開発中のパッケージを検査する場合は、根の警告として示す。根の設定と依存の設定は、モジュールの種類で区別する。
+[Decision] `E0481` states that storable coefficients are signed 128-bit integers and reports the same four accounting items as `E0475`. Suggestions guide splitting conditions, shrinking constants, or moving large arithmetic outside refinements, without suggesting raising the limit. Rationale: Raising `steps` does not widen the representable coefficient range.
 
-### 型の表示
+### Handling warnings
 
-【決定】一つの診断の本文・ラベル・注記・修正案に含める型を表示前に集め、短名が同じで宣言の識別が異なる型構成子だけをモジュール名で修飾する。型引数、組、関数の引数と戻り値、Fail 内の型にも同じ表を使う。同一宣言の型の別名は衝突としない。型パラメータと剛な型の名前も、その診断で共通の表を使う。理由: `expected Box, found Box` を避け、通常の型の表示は短いまま保つためである。
+[Decision] Warnings are reported in the same form as errors under both `check` and `run`: placed in `diagnostics` when a single inspection report is requested, and written to standard error otherwise. If only warnings occur, `check` exits with exit status 0 and `run` proceeds to execute. When `--deny-warnings` is passed to `check`, `run`, or `test`, warnings are treated as errors and exit with exit status 2 just like checking errors.
 
-修飾には一次位置のモジュールで見える import の別名を使い、複数あれば最短、同長なら字句順で選ぶ。別名がなければ読み込み時のモジュール名を使い、根の型は `A.Box`・`B.Box`、依存の型は `Tk.Slug.Box`・`Words.Slug.Box`、入口の型は `main.Box` とする。修飾後も衝突する場合は宣言のファイルと行・列を注記する。テキストと JSON は同じ表示を使い、JSON の欄と形式の版を変えない。型の同一性と名前解決は変えず、E1010 の外部境界の注記と prelude を隠す型への案内は宣言の識別から判断する。
+[Decision] `W0401` and `W0402` are used not only for legacy constant evaluation but also for division by zero and overflow proven certain by local integer interval analysis. New candidates include notes showing the inferred closed interval, the type's value domain for overflow, and that the warning holds only if the operation is reached and all operands evaluate normally. The primary span is the divisor or whole operation, with up to 8 secondary spans on contributing bindings and comparisons. Legacy constant warnings take priority, and candidates sharing original `NodeId`, cause, and primary span are deduplicated into one. Typing rules and runtime checks are unchanged, and no automatic edits are attached. Warning generation and selection order follow [Type checker](02-05-typechecker.md#warnings).
 
-### 文言の言語
+Local analysis targets the seven arithmetic integer types, reporting overflow for addition, subtraction, unary negation on the four signed types, and multiplication by a single-point constant on either side, as well as division by zero for `div` and `mod`. The same checks apply to the `Integer` and `UnsignedInteger` aliases. General multiplication, propagating quotient/remainder result intervals, and `Byte` arithmetic are not added. Existing constant warnings for standard functions and `Decimal` are preserved.
 
-【決定】診断と、実行時エラー・資源の不足・解放の失敗・処理系の不具合の報告の文言は、英語で書く。文言は診断の表の型板にまとめ、診断を出す処理と分ける。理由: 文言を処理と分けておけば、ほかの言語の文言を表の差し替えで加えられるからである。
+Type names in `W0402` use the default display names of built-in types, showing `Integer64` as `Integer` and `UnsignedInteger` as `UnsignedInteger64`. Divisor intervals in `W0401` and pre-range-check result intervals and allowed ranges in `W0402` are shown as decimal closed intervals `[lo,hi]`; endpoints outside the target type—such as the product of two `UnsignedInteger64` maxima—are displayed accurately as-is. Text and JSON diagnostics share this display without changing JSON fields or format version.
 
-### 文章の形式
+[Decision] `W0404` is emitted when the entire inferred interval of a standard shift's direct argument `n` is disjoint from the allowed range `[0,w−1]`, covering the seven arithmetic integer types, `Byte`, and their type-alias modules. It is not emitted on intersection, `Top`, `Bottom`, unreachable calls, or calls where not all arguments produce normal values. Operations and HTTP record fields are excluded. Rationale: Because operations can be intercepted by language handlers, the default implementation's domain alone does not prove a call halts at runtime.
 
-【決定】単一の検査報告を指定しない CLI は、既定では診断を Rust 風の文章で標準エラー出力に書く。オプションで、同じ内容を JSON で書ける（後述の「JSON の形式」）。文章と JSON は、同じ内部の表現から作る。
+The primary message is ``argument `{parameter}` to `{function}` is always out of range``, the primary label is `always out of range`, and the primary span is the shift-amount argument. Notes show the inferred interval (`inferred_range`), allowed range (`allowed_range`), and the condition that the call is reached and all arguments evaluate normally (`local_analysis`). Intervals use decimal closed intervals `[lo,hi]`, with up to 8 secondary spans (`origin`) on contributing bindings and comparisons. Function names strip `Benitoite.` from the resolved standard declaration name. Text and JSON use the same diagnostic without changing JSON fields or format version; no field-specific primary message or automatic edits are attached. Generation order, selection order, and deduplication match `W0401` and `W0402`.
 
-【方針】一つの診断は次の形で書く。
+These local-analysis warnings do not assert whole-program failure, reachability of the site, or termination. Unknowns, unsupported constructs, and budget overflows emit no new diagnostics, and absence of warnings is never used to judge safety. Proofs over the evaluation relation for the target fragment and the scope and limits of finite comparison with the implementation follow [Formal semantics and verification](../07-quality/07-04-formal-semantics.md#evaluation-relation-for-the-interval-analysis-target-fragment).
+
+[Provisional] Warning handling follows these rules:
+
+- Warnings are placed into the diagnostic list alongside errors by each checking stage. Error-free stages produce lists containing only warnings. When an error stops advancement to subsequent stages, warnings from stages up to that point are still emitted alongside the errors.
+- Under `run`, all warnings are written before execution begins; script output appears after warnings.
+- With `--deny-warnings`, warnings are emitted with error severity and a note stating they were treated as errors due to `--deny-warnings`, while keeping their `W` code unchanged.
+- No option to silence warnings and no source syntax to suppress warnings are provided.
+- Warnings inside the standard library, dependency package modules, and dependency `package.bnt` files are not shown, whereas errors are shown. Because `--deny-warnings` applies after filtering out those warnings, dependency warnings never stop checking. When checking a package under development as the root, its warnings are shown as root warnings; entry and dependency settings files are distinguished by module kind.
+
+[Decision] `W0405` is emitted for valid exact-host matches or CIDRs wholly contained in `::ffff:0:0/96`, targeting closed scope arguments on effects, types, and aliases as well as known dynamic patterns in `Scope.checkHost`, `Scope.checkEndpoint`, and `Http.checkRequestIn`. The primary span is the originally specified host string, deduplicating multiple paths or expansions reaching the same original specification into one warning. For dynamic patterns, the primary span is the call's pattern argument, attaching the originating declaration as a secondary span when passed through a constant; passing the same constant to distinct calls emits one warning per call. It is checked independently of target or port defect diagnostics. Notes state that because this IPv6 form is rejected as a target, the condition matches no valid target, and suggest specifying it in IPv4 form with no automatic edit.
+
+[Decision] `W0406` is emitted on direct `Scope.checkPathInAt` calls when both a valid pattern and a valid target have path bases and their path bases differ. The primary span is the target and a secondary span is the pattern, also attaching the originating declaration when passed through a constant. Separate notes distinguish cases where membership depends on path base values from cases where non-membership holds for every valid path base value. For example, when a target relative to `cwd` was intended, suggest writing the pattern as `{cwd}/data/**`; `{name}` on the target side is not a path base specification. No automatic edit is attached, and the warning is not replaced by an additional `E0462` rejection. Both warnings follow standard/dependency warning suppression and `--deny-warnings` rules. Excluded pairs and additional-check order follow [Type checker](02-05-typechecker.md#post-body-checks).
+
+The guidance identifies the entry as the source of `{root}`, the working directory as the source of `{cwd}`, and a valid `HOME` as the source of `{home}`. Braces on the target side do not select a path base.
+
+### Displaying types
+
+[Decision] Before displaying a diagnostic, all types appearing in its body, labels, notes, and suggestions are collected, and only type constructors sharing a short name with distinct declaration IDs are qualified with module names. The same table applies to type arguments, tuples, function parameters and return types, and types inside `Fail`. Type aliases referring to the same declaration are not collisions. Type parameters and rigid type names also share one table per diagnostic. Rationale: Avoids `expected Box, found Box` while keeping ordinary type displays short.
+
+Qualification uses an `import` alias visible in the primary span's module—choosing the shortest if multiple exist, breaking ties lexicographically—and otherwise the module name at load time (`A.Box` / `B.Box` for root types, `Tk.Slug.Box` / `Words.Slug.Box` for dependency types, `main.Box` for entry types). If a collision persists even after qualification, the declaration's file, line, and column are noted. Text and JSON share the same display without changing JSON fields or format version. Type identity and name resolution are unchanged, and `E1010` external-boundary notes and prelude-shadowing guidance still decide from declaration IDs.
+
+[Decision] Refinement predicates are displayed using binding, field, and parameter names and constructor predicate names such as `Shape.isCircle(v)`. Comparisons and binary logical operators use source infix notation with `<>` for inequality. Characters and strings use `Show` escaping. Finite floats use standard stringification formatting with `f32` appended for `Float32`; `Decimal` appends `m` to standard stringification formatting. `NaN` and positive/negative infinity are shown as `(0.0 / 0.0)`, `(1.0 / 0.0)`, and `(-1.0 / 0.0)`, appending `f32` to each literal for `Float32`.
+
+Range variables are displayed by their declaration name, adding the clause's operation name for clause range variables sharing a name with an enclosing function's range variable, or `[_]` if no name can be resolved. Diagnostics, generated artifacts, and runtime `CheckError.expected` share this format, except that clause range variables in runtime expected types display as `[_]` and Lean's synthetic-table renderer returns the fixed string `expected refinement` (which is not a public diagnostic display).
+
+### Message language
+
+[Decision] Messages for diagnostics and for runtime error, resource exhaustion, release failure, and internal error reports are written in English. Messages are collected in templates in the diagnostic table, separated from the code that emits diagnostics. Rationale: Keeping text separate from logic allows adding messages in other languages by swapping the table.
+
+### Text format
+
+[Decision] When no single inspection report is requested, the CLI defaults to writing diagnostics to standard error in Rust-style text format. An option enables writing the same content in JSON ("JSON format" below). Text and JSON are produced from the same internal representation.
+
+[Provisional] Each diagnostic is formatted as follows:
 
 ```text
 error[E0401]: mismatched types
@@ -245,11 +287,11 @@ error[E0401]: mismatched types
    = help: ...
 ```
 
-- 1 行目は、重大度（`error` か `warning`）、角括弧に入れたコード、文言である。
-- `-->` の行は、主な位置のファイルの表示名、行、列である。表示名は、import で読み込んだモジュールと標準ライブラリのファイル（`<benitoite>/X/Y.bnt`）を含め、[ソース管理と位置情報](02-02-source-and-spans.md)で定める。
-- ソースの抜粋は、主な位置を含む行を行番号付きで示し、span の下に `^` を並べ、ラベルを添える。1 行目の先頭のバイト順マークは抜粋に示さない。span が複数行にわたるときは、最初の行を示し、`^` を行末まで並べる。
-- 補助の位置は、主な位置と同じ行にあればその行に、別の行か別のファイルにあれば `:::` の行と抜粋を加えて示し、span の下に `-` を並べてラベルを添える。
-- 注記と修正案は、`= note:` と `= help:` の行で示す。置き換えを持つ修正案は、`= help:` の行の後に、置き換えを当てた後の行を行番号付きで示し、変わった部分の下に `~` を並べる。
+- Line 1 shows severity (`error` or `warning`), the code in square brackets, and the message.
+- The `-->` line shows the primary span's file display name, line, and column. Display names, including imported modules and standard library files (`<benitoite>/X/Y.bnt`), are specified in [Source management and spans](02-02-source-and-spans.md).
+- The source excerpt shows the line containing the primary span with its line number, underlining the span with `^` and attaching the label. A leading byte order mark on line 1 is omitted from excerpts. When a span spans multiple lines, the first line is shown with `^` extending to line end.
+- Secondary spans appear on the same line if on the primary line, or with an added `:::` line and excerpt if on another line or file, underlined with `-` and labeled.
+- Notes and suggestions appear as `= note:` and `= help:` lines. Suggestions with replacements follow the `= help:` line with the post-replacement line (numbered) and `~` under changed parts.
 
 ```text
 error[E0333]: `IO` is a module, not an effect
@@ -264,92 +306,115 @@ error[E0333]: `IO` is a module, not an effect
    |                              ~~~~~~
 ```
 
-抜粋の中のタブは、`^`・`-`・`~` の位置を揃えるために、空白 4 つに置き換えて示す。本章の例の診断コードの番号と文言は、説明のためのものである。
+Tabs in excerpts are expanded to 4 spaces so `^`, `-`, and `~` align. Diagnostic code numbers and wording in examples in this chapter are illustrative.
 
-【方針】文章の形式の抜粋、修正案を当てた後の行、ファイルの表示名、見出し、ラベル、注記、help の文、履歴の段の名前、待つ種類、バックトレースに含まれる端末の制御文字（C0、DEL、C1）、双方向の書式の制御文字（U+061C、U+200E、U+200F、U+202A〜U+202E、U+2066〜U+2069）、U+FEFF は、そのまま書かず、文字の番号を大文字の 16 進数で書いた `\u{1B}` の形に逃がして示す。抜粋と修正案のタブは、前述のとおり空白 4 つにする。`^`・`-`・`~` と履歴の名前の欄は、逃がした後の幅に合わせる。理由: 診断に埋めた文字で、端末の表示や文字の並びが変わったり、別の行があるように見えたりしないようにするためである。
+[Provisional] In text format, terminal control characters (`C0`, `DEL`, `C1`), bidirectional formatting controls (`U+061C`, `U+200E`, `U+200F`, `U+202A`–`U+202E`, `U+2066`–`U+2069`), and `U+FEFF` appearing in excerpts, lines with suggestions applied, file display names, headings, labels, notes, help text, trace frame names, wait kinds, or backtraces are never printed raw; they are escaped as `\u{1B}` using uppercase hexadecimal code points. Tabs in excerpts and suggestions become 4 spaces as above. Alignment of `^`, `-`, `~`, and trace name columns matches the post-escape display width. Rationale: Prevents characters embedded in diagnostics from altering terminal display, reordering text, or forging extra lines.
 
-注記と help の文は末尾の LF を一つ除き、LF で行を分けてから各行を逃がし、2 行目以降を 1 行目の本文の始まりに揃える。バックトレースも行を分けてから各行を逃がす。ほかの埋め込みの LF は逃がす。修正案を当てた後の行は、LF で行を分け、CR LF の CR を除いてから示すので、単独の CR は `\u{D}` と出る。逃がしは描画で行い、診断の値は変えない。JSON の形式では逃がさず、元の文字を JSON の文字列として書く。`main` が返す `Result.Error` の文字列は、利用者の出力として元のまま書く。
+Notes and help text strip one trailing LF, split on LF, escape each line, and align continuation lines with the start of line 1's body. Backtraces are likewise split into lines and escaped per line; other embedded LFs are escaped. Lines with suggestions applied split on LF and strip CR from CRLF before display, so bare CR renders as `\u{D}`. Escaping happens during rendering without altering diagnostic values. JSON format does not apply this escaping and emits original characters as JSON strings. `Result.Error` strings returned by `main` are printed verbatim as user output.
 
-【方針】標準エラー出力が端末であれば、重大度・コード・印に色を付けてよい。環境変数 `NO_COLOR` が設定されていれば、色を付けない。
+[Provisional] If standard error is a terminal, severity, codes, and markers may be colored. If the `NO_COLOR` environment variable is set, no color is emitted.
 
-【方針】検査の診断は、段の順に書く。同じ段の中では、ファイルを読み込みの段が読んだ順（実行を始めるファイルが最初）に、同じファイルの中ではソース上の位置の順に書く。型検査は、型の誤りの後も検査を続けて、互いに独立した誤りをすべて診断にする。文章の形式では、一回の検査で書く診断は、誤りと警告を合わせて 50 件までとし、それを超えた分は書かずに件数だけを示す。
+[Provisional] Checking diagnostics are emitted in stage order; within a stage, in the order files were loaded (starting file first); and within a file, in source-span order. Type checking continues after type errors to report all mutually independent errors. In text format, at most 50 diagnostics (errors and warnings combined) are printed per check, showing only the counts beyond that limit.
 
-【方針】最後に、件数を示す行を書く。件数は、誤りと警告を分けて数える。`--deny-warnings` で誤りとして扱った警告は、誤りに数える。
+[Provisional] A summary count line is printed at the end, counting errors and warnings separately. Warnings treated as errors via `--deny-warnings` are counted as errors.
 
-| 場合 | 件数の行 |
+| Case | Summary line |
 |---|---|
-| 誤りがある | `error: could not run count.bnt due to 3 previous errors; 2 warnings emitted`（警告がなければ `; …` を書かない） |
-| 警告だけがある | `warning: 2 warnings emitted` |
-| 誤りも警告もない | 書かない |
+| Errors present | `error: could not run count.bnt due to 3 previous errors; 2 warnings emitted` (omit `; …` if no warnings) |
+| Warnings only | `warning: 2 warnings emitted` |
+| Neither errors nor warnings | Omitted |
 
-`check` では `could not run` を `could not check` に、`test` では `could not test` に変える。
+Under `check`, `could not run` becomes `could not check`; under `test`, `could not test`.
 
-### JSON の形式
+### JSON format
 
-【方針】単一の検査報告を指定せず `--diagnostics=json`（[CLI](../06-tooling/06-01-cli.md)）を指定したときは、文章の代わりに、一つの診断を一行の JSON オブジェクトとして標準エラー出力に書く。オブジェクトは次の項目を持つ。
+[Provisional] When `--diagnostics=json` ([CLI](../06-tooling/06-01-cli.md)) is specified without requesting a single inspection report, each diagnostic is written to standard error as a one-line JSON object instead of text, with the following fields:
 
-| 項目 | 内容 |
+| Field | Contents |
 |---|---|
-| `kind` | 報告の種類。後述の表の値 |
-| `severity` | `"error"` か `"warning"` |
-| `code` | 診断コード |
-| `message` | 文言 |
-| `primary` | 主な位置。後述の位置の形 |
-| `secondary` | 補助の位置の配列 |
-| `notes` | 注記の文字列の配列 |
-| `helps` | 修正案の配列。各要素は、文 `message` と、置き換えの配列 `edits` を持つ。置き換えは、`file`、`start` と `end`（位置の形の `line`・`column`・`offset`）、入れる文字列 `replacement` を持つ。置き換えのない修正案の `edits` は空の配列 |
+| `kind` | Report kind; values in the table below |
+| `severity` | `"error"` or `"warning"` |
+| `code` | Diagnostic code |
+| `message` | Message |
+| `primary` | Primary span in the location format below |
+| `secondary` | Array of secondary spans |
+| `notes` | Array of note strings |
+| `data` | Optional machine-readable data; field omitted when none applies |
+| `helps` | Array of suggestions; each element has `message` (string) and `edits` (array of replacements, each with `file`, `start` and `end` containing `line`/`column`/`offset`, and `replacement` string; empty array when no replacements) |
 
-位置は、`file`（表示名）、`start` と `end`（それぞれ `line`・`column`・`offset`）、`label` を持つ。`line` と `column` は文章の形式と同じく 1 から数え（`column` はコードポイントの数）、`offset` はファイルの先頭からのバイトの位置である。位置を持たない報告では、`primary` を `null` にする。
+Each location has `file` (display name), `start` and `end` (each with `line`, `column`, `offset`), and `label`. As in text format, `line` and `column` are 1-based (`column` counts Unicode code points), and `offset` is the byte offset from the start of the file. Reports without a location set `primary` to `null`.
 
-【方針】`kind` の値は次のとおりとする。`severity` は、警告の診断だけを `"warning"` とし、ほかはすべて `"error"` とする。`--deny-warnings` で誤りとして扱った警告は `"error"` とする。
+[Provisional] `kind` values are as follows. `severity` is `"warning"` only for warning diagnostics and `"error"` for all others; warnings treated as errors via `--deny-warnings` have `"error"`.
 
-| `kind` | 報告 | `code` |
+| `kind` | Report | `code` |
 |---|---|---|
-| `"check"` | 検査の誤りと警告の診断。`checkReport`・`testCheckReport` 内では使い方の誤りも含む（下記） | `E`・`W` のコード。報告内の使い方の誤りだけ `null` |
-| `"limit"` | 処理系の制限 | `L` のコード |
-| `"runtime"` | 実行時エラー。`Process.exit` と中断の要求で止めた後の、出力の最後の書き出しの失敗（`R02nn`）も含む | `R01nn`・`R02nn`・`R04nn`・`R05nn`・`R06nn`・`R07nn`・`R08nn`・`R10nn` |
-| `"resource"` | 資源の不足 | `R09nn` |
-| `"release"` | `Process.exit` と中断の要求で止める途中の解放の失敗（後述） | `R04nn` |
-| `"die"` | 内部の終了結果から描画する明示的な失敗終了（[CLI](../06-tooling/06-01-cli.md)「終了状態」。ソースの `or die` の失敗時に返す情報を含む） | `null` |
-| `"args"` | 実行の開始前の誤り（コマンドライン引数） | `R03nn` |
-| `"internal"` | 処理系の不具合 | `null` |
+| `"check"` | Checking error and warning diagnostics; inside `checkReport`/`testCheckReport`, also includes usage errors (below) | `E`/`W` codes; `null` only for usage errors inside reports |
+| `"limit"` | Implementation limits | `L` codes |
+| `"runtime"` | Runtime errors, including final output flush failures (`R02nn`) after stopping via `Process.exit` or an interrupt request | `R01nn`, `R02nn`, `R04nn`, `R05nn`, `R06nn`, `R07nn`, `R08nn`, `R10nn` |
+| `"resource"` | Resource exhaustion | `R09nn` |
+| `"release"` | Release failures during shutdown caused by `Process.exit` or an interrupt request (below) | `R04nn` |
+| `"die"` | Explicit failure exit rendered from an internal exit result ("Exit status" in [CLI](../06-tooling/06-01-cli.md), including information returned on `or die` failure in source) | `null` |
+| `"args"` | Pre-execution errors (command-line arguments) | `R03nn` |
+| `"internal"` | Internal errors | `null` |
 
-【決定】`check --report=json` と `test --check --report=json` の単一報告（[CLI](../06-tooling/06-01-cli.md#main-の非実行の検査報告)）は、既存の診断レンダラで作った JSON を `diagnostics` の配列に収める。診断を標準エラー出力へ重ねて書かず、JSON Lines の行も追加しない。両報告の `status: "usageError"` では、`diagnostics` 内にだけ `kind: "check"`・`code: null` の組み合わせを認める。主な位置は `primary: null` とする。この例外は既存の診断の JSON Lines には追加せず、診断形式1の意味を保つ。
+[Decision] The single reports of `check --report=json` and `test --check --report=json` ([CLI](../06-tooling/06-01-cli.md#non-executing-inspection-report-for-main)) place JSON produced by the existing diagnostic renderer into the `diagnostics` array without also writing diagnostics to standard error or appending JSON Lines lines. Under `status: "usageError"` in both reports, `kind: "check"` with `code: null` and `primary: null` is allowed only inside `diagnostics`; this exception is not added to existing diagnostic JSON Lines, preserving diagnostic format 1 semantics.
 
-JSON Lines の形式では、診断の件数による打ち切りを行わず、件数を示す行も書かない。すべての報告を、一件ずつ一行の JSON オブジェクトとして書く。
+JSON Lines format never truncates by diagnostic count and writes no summary count line; every report is written one by one as a single-line JSON object.
 
-【決定】区間解析の集計は、単一の検査報告の全体と各 Target の追加欄 `intervalAnalysis` に置く。診断オブジェクトや通常の診断の JSON Lines へ集計行を加えない。`basis: localIntervals`、`coverage: all/some/none`、元定義数・各件数・`phaseStops`・`usage` の定義は [CLI「区間解析の追加報告」](../06-tooling/06-01-cli.md#区間解析の追加報告)に従う。main・通常 test の報告形式1、doc test の2と既存の診断形式1を保つ。
+[Decision] Interval analysis summaries are placed in the optional `intervalAnalysis` field of the single inspection report overall and per `Target`, never adding summary lines to diagnostic objects or ordinary diagnostic JSON Lines. Definitions of `basis: localIntervals`, `coverage: all/some/none`, original definition counts, counts, `phaseStops`, and `usage` follow "Additional interval analysis report" in [CLI](../06-tooling/06-01-cli.md#additional-interval-analysis-report). Report format 1 for `main` and ordinary `test`, format 2 for doc tests, and existing diagnostic format 1 are preserved.
 
-`coverage` は解析範囲だけを表し、型・エフェクトの検査と契約抽出の `complete` および報告の受け入れ規則には関わらない。`coverage: all` は警告の網羅性を表さず、`some`・`none` だけを理由に検査の誤りへ変えない。`--deny-warnings` で警告を昇格しても集計を失わず、`checkError`・終了状態2という既存の扱いを保つ。ハーネスは警告がないことを安全と説明せず、未対応・未解析を示す集計と診断を別に読む。
+`coverage` describes only analysis scope and does not affect type/effect checking, contract-extraction `complete`, or report acceptance rules. `coverage: all` does not assert exhaustiveness of warnings, and `some`/`none` alone never turn into checking errors. Promoting warnings via `--deny-warnings` retains the summary and keeps existing `checkError` and exit status 2 behavior. Harnesses do not describe the absence of warnings as safety, reading the summary showing unsupported/unanalyzed coverage separately from diagnostics.
 
-次のものは、JSON の形式を指定しても JSON にしない。
+The following are never formatted as JSON even when JSON format is requested:
 
-- `main` が返した `Result.Error` の文字列。スクリプトの出力であり、処理系の報告ではないので、文章の形式のときと同じく、文字列と改行をそのまま書く（[ランタイム](02-09-runtime.md)の「プログラムの実行の流れ」）。
-- 使い方の誤り（[CLI](../06-tooling/06-01-cli.md)）。オプションの指定そのものが誤っている場合があるので、文章で書く。ただし、`check` または `test` のオプションの範囲内に有効な `--report=json` があれば、対応する単一報告の中に上記の形式で収める。`test --report=json` は `--check` がなくても `testCheckReport` の使い方の誤りとし、テストを実行しない。分離値の消費と報告の認識の範囲は [CLI](../06-tooling/06-01-cli.md#オプション)で定める。
-- ヒープの確保に失敗したときに Rust の標準ライブラリが書くメッセージ（[ランタイム](02-09-runtime.md)の「リソースの追跡」）。処理系の形式の外で書かれる。
+- `Result.Error` strings returned by `main`: script output rather than a language implementation report, written verbatim with a newline just as in text format ("Program execution flow" in [Runtime](02-09-runtime.md)).
+- Usage errors ([CLI](../06-tooling/06-01-cli.md)): because option specification itself can be invalid, they are written as text. However, if a valid `--report=json` appears within the options of `check` or `test`, the error is placed inside the corresponding single report in the form above; `test --report=json` without `--check` is a `testCheckReport` usage error and does not run tests. Consumption of separate values and recognition scope for reports are specified in [CLI](../06-tooling/06-01-cli.md#options).
+- Messages written by Rust's standard library on heap allocation failure ("Resource tracking" in [Runtime](02-09-runtime.md)), emitted outside the language implementation's formatting.
 
-文章の形式と JSON の形式は、同じ内部の表現から作り、内容を揃える。
+Text format and JSON format are produced from the same internal representation, keeping human-facing messages, spans, notes, and suggestions identical. Machine-readable `data` is emitted only in JSON.
 
-### 実行時エラーと資源の不足の報告
+[Decision] Public `E0519` diagnostics populate `data.scope` as follows in both JSON Lines and single inspection reports. This is an optional-field addition that does not change the diagnostic format or inspection report versions.
 
-【決定】外部の関数のトラップとコンポーネントの ABI 違反・資源の上限以外のインスタンス化の失敗は R0601、燃料は R0904、線形メモリと受け渡しの予算は R0905、表の要素数とコアのインスタンス・メモリ・表の数、およびコンポーネントハンドルは R0906、戻り値から作る言語の値の大きさは R0902 で報告する。関数の修飾した名前を示し、R0601 にはコンポーネントの表示のパスと書き出しの名前、トラップの表示を付ける。R0904〜R0906 には上限の値とコンポーネントの表示のパスを付ける。R0905 は線形メモリと受け渡しの予算のどちらを超えたかを注記し、R0906 は資源の種類を示し、必要数を取得できる表の要素数とコアの資源数では必要数も示す。コンポーネントハンドルは必要数を取得できないため、本文を ``the external function `{function}` exceeded the limit of {limit} component handles`` とし、上限と超過の事実を示す。主な位置は合成した外部の関数の宣言の位置とし、残っている呼び出しの履歴に呼んだ側の位置を示す。中断はトラップの報告を作らず終了状態 130 で終える。
+| Field | Value |
+|---|---|
+| `role` | `check`, `projection`, `widen` (mandatory checks), `effect` (effect covering), or `admission` (scoped call admission) |
+| `reason` | `notCovered`, `atomicCoverOnly`, `unknownSource`, `budgetExceeded`, or `undeterminedRange` (the last indicates rejection under `role: admission` when the range could not be determined) |
+| `definition` | Definition name for mandatory checks (no leading dot in the main module; user-facing names for implementation methods); `null` for other roles |
+| `definitionKind` | `implementMethod` only for implementation methods |
+| `surfacePreorder` | Surface preorder number; `null` when numbering stopped or for roles other than mandatory checks |
+| `required`, `known` | Arrays of the contract's range and the range chosen by local rules. Each closed-range element shares the structure of `contracts.atoms[].scope` in "Non-executing inspection report for main" in [CLI](../06-tooling/06-01-cli.md#non-executing-inspection-report-for-main). `Top` is `{"kind":"all"}`, and a field is `null` only when the array itself cannot be obtained. Range variables use `{"kind":"variable","name":"R"}`, adding the clause operation name in `operation` for a clause range variable colliding in name |
+| `uncoveredAtom` | Display of the atom not covered in effect covering; `null` otherwise |
+| `source` | `literalConditions`, `unknownConditions`, `noProvenance`, `numberingStopped`, `analysisBudget`, `effectFlow`, or `successfulCheck`; `null` if no provenance information exists |
+| `budget` | Array of exceeded budgets; each element has `analysis` (`at`, `legacy`, `numbering`), `resource` (`operations`, `items`, `events`), `scope` (`whole`, `body`), and integer `limit`; `null` if none exceeded |
 
-【方針】実行時エラーと資源の不足は、検査の診断と同じ文章の形式で標準エラー出力に書く。重大度の位置には `runtime error` と書き、主な位置は実行時エラーを起こした式（資源の不足では、上限を超えた呼び出し、または大きすぎる値を作ろうとした操作）の位置とする（[評価意味論](../01-spec/01-08-evaluation.md)）。その式が標準ライブラリのソースの中にあるときの扱いは、[仮想機械](02-08-vm.md)の「実行時エラーの情報の記録」に従う。
+When a rule chooses `Top` due to unknown provenance or budget overflow, the elements of `known` are also `{"kind":"all"}`; the reason for choosing `Top` is distinguished by `reason` and `source`.
 
-【決定】報告には、残っている呼び出しの枠を内側から並べた履歴を含める。各段は関数の名前（ラムダは `<lambda>` とそれを書いた位置）と、その関数を呼び出した位置を示す。20 段を超えるときは内側の 10 段と外側の 10 段を示し、省いた段の数を示す。末尾呼び出しで通った関数が現れないことを注記する。
+### Path base preparation failures
 
-【方針】履歴の段、各段の名前と呼び出した位置、主な位置は、[仮想機械](02-08-vm.md)の「実行時エラーの情報の記録」に従って作る。各段は `名前` と `at 位置` を並べた一行で示す。`at` の列は、呼び出しの履歴と後述のタスクの起動の履歴を合わせた中で最長の名前の幅に揃える。名前は次のとおりとする。
+[Decision] When the run's `σ` lacks a path base required by the entry point's known contracts, emit `R0302` naming the missing base and return before starting `main` or tests as a stop with exit status 1. Dynamic `At` failures remain `ScopeError.At` values and are never turned into `R0302`.
 
-- 利用者のトップレベルの関数: 関数の名前。実行を始めるモジュールでないモジュールの関数は、モジュールの名前で修飾する（`Report.format`）
-- 利用者の実装のメソッド: 型クラスの名前、実装の型、メソッドの名前から作る名前（`Show[Person].show`）
-- 利用者のラムダ: `<lambda ファイル:行:列>`（ラムダを書いた位置）
-- 利用者の `handle` の本体と節、`lazy` の本体: `<handle ファイル:行:列>`、`<case 操作の名前 ファイル:行:列>`（`<case Log.write report.bnt:8:5>` など）、`<lazy ファイル:行:列>`（書いた位置）
-- 標準ライブラリの公開の関数と実装のメソッド、値として使った組み込みの関数と操作: 修飾した名前（`List.map`、`Integer.floorDivide`、`Console.writeLine` など）。メソッドは利用者の実装のメソッドと同じ形
-- 標準ライブラリの補助の関数（標準ライブラリのソースの中のラムダ・`handle` の本体と節・`lazy` の本体を含む）: 示さない
+### Reporting runtime errors and resource exhaustion
 
-これらの名前は、原型の名前と由来の種類（[バイトコードとコード生成](02-07-bytecode.md)の「原型の名前と由来の種類」）から作る。
+[Decision] When an external function's result refinement fails or cannot be evaluated, emit `R0602` showing the function's qualified name and expected type display. The primary message is ``the result of external function `{function}` does not satisfy `{expected}` ``, returning `EndKind::Stopped` with exit status 1 and reporting the same diagnostic in both text and JSON. Plan, environment, or value-shape mismatches are reported as internal errors rather than `R0602`.
 
-呼び出した位置を持たない段（タスクの最初の段、標準ライブラリのソースの中から呼ばれた段）は、名前だけを示す。`main` のタスクを含む各タスクの積み重ねの最も外側の段は、末尾呼び出しで置き換わった後も、呼び出した位置を持たない段として扱う。
+[Decision] External-function traps, component ABI violations, and instantiation failures other than resource limits report `R0601`; fuel reports `R0904`; linear memory and value-transfer budget report `R0905`; table element counts, core instance/memory/table counts, and component handles report `R0906`; and oversized language values constructed from return values report `R0902`. Reports include the function's qualified name; `R0601` attaches the component's display path, export name, and trap display; `R0904`–`R0906` attach the limit value and component's display path. `R0905` notes whether linear memory or value-transfer budget was exceeded; `R0906` names the resource kind and includes the required count for table elements and core resource counts where available. Because component handles cannot report a required count, the body is ``the external function `{function}` exceeded the limit of {limit} component handles``, stating the limit and overflow. The primary span is the synthesized external-function declaration span, with the caller span appearing in the remaining call trace. Interrupts produce no trap report and exit with exit status 130.
+
+[Provisional] Runtime errors and resource exhaustion are written to standard error in the same text format as checking diagnostics, with `runtime error` in the severity slot and the primary span on the expression that caused the runtime error (or for resource exhaustion, the overflowing call or the operation attempting to construct an oversized value; [Evaluation semantics](../01-spec/01-08-evaluation.md)). Handling when that expression lies inside standard library source follows "Recording runtime error information" in [Virtual machine](02-08-vm.md).
+
+[Decision] Reports include a trace of remaining call frames listed from innermost outward. Each frame shows the function name (or `<lambda>` and its definition span for lambdas) and the call site span. When more than 20 frames exist, the innermost 10 and outermost 10 frames are shown along with the omitted frame count. A note states that functions left by tail calls are not shown.
+
+[Provisional] Trace frames, their names and call-site spans, and the primary span are built per "Recording runtime error information" in [Virtual machine](02-08-vm.md). Each frame occupies one line of `name` and `at location`, aligning the `at` column to the longest name width across the call trace and the task-spawn trace below combined. Names are formatted as follows:
+
+- User top-level functions: function name, qualified by module name (`Report.format`) when not in the starting module
+- User implementation methods: composed from type class name, implemented type, and method name (`Show[Person].show`)
+- User lambdas: `<lambda file:line:column>` (span where the lambda was written)
+- User `handle` bodies/clauses and `lazy` bodies: `<handle file:line:column>`, `<case operation-name file:line:column>` (e.g., `<case Log.write report.bnt:8:5>`), and `<lazy file:line:column>` (span where written)
+- Public standard library functions and implementation methods, and built-in functions/operations used as values: qualified names (`List.map`, `Integer.floorDivide`, `Console.writeLine`, etc.), with methods in the same form as user implementation methods
+- Standard library helper functions (including lambdas, `handle` bodies/clauses, and `lazy` bodies inside standard library source): omitted
+
+These names are constructed from prototype names and origin kinds ("Prototype names and origin kinds" in [Bytecode and code generation](02-07-bytecode.md)).
+
+Frames without a call-site span (a task's initial frame, or frames called from standard library source) show only their name. The outermost frame of each task's stack—including `main`'s task—remains a frame without a call-site span even after replacement by a tail call.
 
 ```text
 runtime error[R0101]: division by zero
@@ -365,9 +430,9 @@ runtime error[R0101]: division by zero
    = note: functions left by tail calls are not shown
 ```
 
-この例では、22 行目 `bind rs <- List.map(xs: xs, f: lambda(value) return ratio(a: value, b: n) + 1 end lambda)` の `List.map` が、標準ライブラリの補助の関数を末尾呼び出しで呼び、補助の関数がラムダを呼び、ラムダが `ratio` を呼んでいる。`List.map` の段は末尾呼び出しで補助の関数の段に置き換わり、補助の関数の段は示さないので、どちらも履歴に現れない。ラムダの段は標準ライブラリのソースの中から呼ばれた段なので、名前だけを示す。ラムダの中の `ratio` の呼び出しは、結果に 1 を加える前なので末尾呼び出しではなく、ラムダの段が履歴に残る。`lambda(value) return ratio(a: value, b: n) end lambda` と書いた場合は末尾呼び出しになり、ラムダの段は現れない。
+In this example, `List.map` on line 22 (`bind rs <- List.map(xs: xs, f: lambda(value) return ratio(a: value, b: n) + 1 end lambda)`) tail-calls a standard library helper function, which calls the lambda, which calls `ratio`. Because `List.map`'s frame is replaced by the helper function's frame via tail call and helper frames are omitted, neither appears in the trace. Because the lambda was called from standard library source, only its name is shown. Because `ratio` is called before adding 1, it is not a tail call and the lambda's frame remains; had the lambda been written `lambda(value) return ratio(a: value, b: n) end lambda`, it would be a tail call and the lambda's frame would not appear.
 
-【方針】実行時エラーが `main` の呼び出しでないタスク（[並行処理](../01-spec/01-11-concurrency.md)）で起きたときは、呼び出しの履歴は、実行時エラーを起こしたタスクのものだけを示す。その後に、そのタスクを起動した位置を、内側のタスクから `main` のタスクまで並べたタスクの起動の履歴を示す。`test` のコマンドの実行では、最初のタスクは `main` ではなくテストの関数なので、`main` の代わりにテストの関数のタスクまで並べ、最後の段をテストの関数の名前にする（[利用者プログラムのテスト](../06-tooling/06-04-test-runner.md)の「結果の報告」）。各段は、タスクを起動した関数（`TaskGroup.spawn`・`Task.all` など）の名前と、その呼び出しの位置である。起動した呼び出しが標準ライブラリのソースの中にあるとき（`Http.serve` の中の `TaskGroup.spawn` など）は、呼び出しの履歴の主な位置と同じく、利用者のソースにある最も内側の呼び出しの名前と位置を示す。ほかのタスクの呼び出しの履歴は示さない。材料は[仮想機械](02-08-vm.md)がタスクごとに記録する。
+[Provisional] When a runtime error occurs in a task other than `main`'s task ([Concurrency](../01-spec/01-11-concurrency.md)), the call trace shows only the failing task's frames, followed by a task-spawn trace listing spawn sites from the innermost task out to `main`'s task. Under the `test` command, because the initial task is the test function rather than `main`, the trace ends at the test function's task with the test function's name as the outermost frame ("Reporting results" in [User program testing](../06-tooling/06-04-test-runner.md)). Each frame shows the task-spawning function (`TaskGroup.spawn`, `Task.all`, etc.) and its call span; if that call is in standard library source (such as `TaskGroup.spawn` inside `Http.serve`), it shows the innermost call's name and span in user source, just like the call trace's primary span. Call traces of other tasks are not shown. Materials are recorded per task by [Virtual machine](02-08-vm.md).
 
 ```text
 runtime error[R0101]: division by zero
@@ -385,22 +450,22 @@ runtime error[R0101]: division by zero
    = note: functions left by tail calls are not shown
 ```
 
-JSON の形式を指定したときは、診断と同じ項目に、呼び出しの履歴の配列 `trace` と、省いた段の数 `traceOmitted` と、タスクの起動の履歴の配列 `taskOrigins` を加えた一行を書く。`trace` と `taskOrigins` の各要素は、`function`（上の名前）と `location`（位置の形。持たない段では `null`）を持つ。`main` のタスク（`test` のコマンドの実行では、テストの関数のタスク）で起きたときは、`taskOrigins` を空の配列にする。
+In JSON format, a single line is emitted carrying the same fields as diagnostics plus `trace` (array of call-trace frames), `traceOmitted` (count of omitted frames), and `taskOrigins` (array of task-spawn trace frames). Each element of `trace` and `taskOrigins` has `function` (the name above) and `location` (location format, or `null` if absent). When the error occurred in `main`'s task (or the test function's task under `test`), `taskOrigins` is an empty array.
 
-【方針】主な位置を持たない実行時エラーは、`-->` の行と抜粋を書かない。標準出力と標準エラー出力への書き込みの失敗（[ランタイム](02-09-runtime.md)の「出力のバッファ」）は、主な位置も呼び出しの履歴も持たないので、一行目と、失敗した出力と理由を示す注記だけを書く。
+[Provisional] Runtime errors without a primary span omit the `-->` line and excerpt. Write failures to standard output or standard error ("Output buffering" in [Runtime](02-09-runtime.md)) have neither primary span nor call trace, printing only line 1 and a note naming the failed stream and reason.
 
 ```text
 runtime error[R0201]: failed to write to standard output
    = note: broken pipe
 ```
 
-`Process.exit` と中断の要求で止めた後に、出力の最後の書き出しに失敗したとき（[ランタイム](02-09-runtime.md)の「プログラムの実行の流れ」）も、同じ形で書く。止める途中の解放の失敗（後述の「解放の失敗の報告」）とは違い、JSON の形式の `kind` は `"runtime"` とする。終了状態は、止めた理由の値のまま変えない。
+Final flush failures after stopping via `Process.exit` or an interrupt request ("Program execution flow" in [Runtime](02-09-runtime.md)) use the same format. Unlike release failures during shutdown ("Reporting release failures" below), JSON `kind` is `"runtime"`, and the exit status remains that of the stop cause.
 
-【方針】一つの操作で作る値が大きすぎるときの資源の不足の報告は、文言に値を作ろうとした関数（または `+`）を示し、注記に計算した結果の大きさと上限を示す。入力を読む操作では、文言に呼び出した公開関数の名前と上限を示す。`File.readTextIn`・`File.readBytesIn` が内部の読み取り処理を共有していても、主文にはそれぞれの範囲付きの入口の名前を使う。
+[Provisional] Resource exhaustion reports for single-operation oversized values name the value-constructing function (or `+`) in the message and state the computed size and limit in notes; input-reading operations name the called public function and limit in the message. Even when `File.readTextIn` and `File.readBytesIn` share internal reading logic, the primary message uses each scoped entry point's own name.
 
-初回リリース版の処理系は実行時の権限制御を行わないので、権限の拒否を報告しない。
+Because the first-release language implementation performs no runtime permission control, permission denials are never reported.
 
-【方針】タスクの待ち合いの行き詰まり（`R1001`。[並行処理](../01-spec/01-11-concurrency.md)の「失敗と停止」）は、止まった一つの式がないので、主な位置と呼び出しの履歴を持たず、`-->` の行と抜粋を書かない。代わりに、待つタスクごとに一行を注記に並べる。各行は、タスク（`main` のタスクは `main`、ほかのタスクは起動の履歴の最も内側の段の名前と位置。`test` のコマンドの実行では、最初のタスクはテストの関数の名前で示す）、待つ種類、待つ位置を示す。タスクの列と待つ種類の列は、それぞれの列の最長の幅に揃える。待つ位置を持たない行は、待つ位置を書かない。待つ位置は、[仮想機械](02-08-vm.md)の「実行時エラーの情報の記録」の材料から、主な位置と同じ規則で作る。`TaskGroup` の解放を待つ行の待つ位置は、後述の「解放の失敗の報告」の主な位置と同じく、その `with` の束縛（束縛の名前の位置）とする。タスクの並びは、起動した順とする。
+[Provisional] Task deadlock (`R1001`; "Failure and shutdown" in [Concurrency](../01-spec/01-11-concurrency.md)) has no single halting expression, so it carries no primary span or call trace and omits the `-->` line and excerpt. Instead, notes list one line per waiting task showing the task (`main` for `main`'s task, or the innermost frame name and span of the task-spawn trace for other tasks; under `test`, the test function's name for the initial task), the wait kind, and the wait location. The task column and wait-kind column are each aligned to their longest width; lines without a wait location omit it. Wait locations are built from the materials of "Recording runtime error information" in [Virtual machine](02-08-vm.md) by the same rule as primary spans; for a line awaiting `TaskGroup` release, the wait location is the `with` binding (the bound name's span), matching the primary span in "Reporting release failures" below. Tasks are listed in spawn order.
 
 ```text
 runtime error[R1001]: no task can proceed because tasks are waiting for each other
@@ -410,23 +475,23 @@ runtime error[R1001]: no task can proceed because tasks are waiting for each oth
              TaskGroup.spawn at pair.bnt:13:15 waits for Task.await        at pair.bnt:4:31
 ```
 
-この例では、12 行目と 13 行目で起動した二つのタスクが、どちらも同じ利用者の関数の 4 行目の `Task.await` で互いの結果を待つ。`main` は 11 行目 `with group = TaskGroup.open() do` を抜けるときにグループの解放を待ち、待つ位置は束縛の名前 `group` の位置である。
+In this example, two tasks spawned on lines 12 and 13 wait for each other's results at `Task.await` on line 4 of the same user function. `main` waits for group release upon leaving `with group = TaskGroup.open() do` on line 11, with its wait location on the bound name `group`.
 
-JSON の形式を指定したときは、`trace` と `taskOrigins` を空の配列にし、待つタスクの配列 `waitingTasks` を加える。各要素は、`task`（上のタスクの名前と位置）、`waitsFor`（待つ種類）、`location`（待つ位置。持たないときは `null`）を持つ。
+In JSON format, `trace` and `taskOrigins` are empty arrays and `waitingTasks` is added, with each element holding `task` (task name and location above), `waitsFor` (wait kind), and `location` (wait location, or `null` if absent).
 
-コマンドライン引数が正しい UTF-8 でないときの報告は、ソースの位置を持たないので、抜粋を書かず、何番目の引数かを文言に含める。
+Reports for command-line arguments that are not valid UTF-8 have no source span, omit excerpts, and state the argument's index in the message.
 
-### 解放の失敗の報告
+### Reporting release failures
 
-【方針】`with` を抜けるとき、タスクの取り消し、ハンドラが本体の続きを捨てるときの解放の失敗は、実行時エラー（リソースの解放の失敗）として報告する（[リソース管理](../01-spec/01-10-resources.md)の「解放の失敗」）。主な位置は解放した `with` の束縛、または `resume` を呼ばずに終えた節と取り消したタスクを起動した呼び出しとし、失敗した解放ごとに、リソースの型、開いた位置、失敗の理由を注記で示す。複数の失敗があれば、すべてを注記に並べる。
+[Provisional] Release failures on leaving `with`, task cancellation, or a handler discarding the body's continuation are reported as runtime errors (resource release failure; "Release failure" in [Resource management](../01-spec/01-10-resources.md)). The primary span is the released `with` binding, or the clause returning without `resume` / the call that spawned the cancelled task, and notes list the resource type, open span, and failure reason for each failed release (listing all when multiple fail).
 
-【方針】実行時エラーか資源の不足で止める途中の解放の失敗は、その報告に注記として加え、先の実行時エラーを置き換えない。
+[Provisional] Release failures occurring during shutdown caused by a runtime error or resource exhaustion are appended as notes to that report without replacing the prior runtime error.
 
 ```text
    = note: while stopping, failed to release `File.Writer` opened at count.bnt:5:8: no space left on device
 ```
 
-【方針】`Process.exit` と中断の要求で止める途中の解放の失敗は、失敗ごとに次の形で書き、終了状態は変えない（[仮想機械](02-08-vm.md)の「止める手順」）。JSON の形式では `kind` を `"release"` とする。
+[Provisional] Release failures occurring during shutdown caused by `Process.exit` or an interrupt request are written in the following form per failure without changing the exit status ("Shutdown procedure" in [Virtual machine](02-08-vm.md)); in JSON format, `kind` is `"release"`.
 
 ```text
 error[R0401]: failed to release `File.Writer` opened at count.bnt:5:8
@@ -434,53 +499,59 @@ error[R0401]: failed to release `File.Writer` opened at count.bnt:5:8
    = note: the program was exiting by `Process.exit(2)`; the exit status is not changed
 ```
 
-中断の要求のときは、最後の注記を `the program was interrupted; the exit status is not changed` とする。解放の失敗を実行時エラーにしないリソースの型（`Http.Exchange`）の失敗は、どの時期にも報告しない。
+For an interrupt request, the final note is `the program was interrupted; the exit status is not changed`. Failures of resource types whose release failures are not runtime errors (`Http.Exchange`) are never reported at any time.
 
-### 処理系の不具合と処理系の制限の報告
+### Reporting internal errors and implementation limits
 
-【方針】処理系の不具合（脱糖・コード生成で処理を続けられない状態、表に結果がない、Rust の panic。[パイプライン](02-01-pipeline.md)、[ランタイム](02-09-runtime.md)）は、診断コードを持たない `internal error` として標準エラー出力に書き、終了状態 3 で終わる。報告には、処理系の版、不具合が起きた段、Rust の panic であればその内容と起きたスレッド（主スレッド、検査の段、VM のスレッド、作業用のスレッド、書き出し用のスレッドのどれか）、取得できれば処理系のバックトレースを含め、処理系の不具合として報告するよう求める文を添える。スレッドの注記は panic のときだけ書き、不具合の説明が panic の内容と同じときは重ねて書かない。JSON の形式では、版・段・スレッド・panic の内容・報告を求める文を `notes` に、バックトレースを文字列の項目 `backtrace` に入れる。標準ライブラリのソースの中に主な位置を持つ検査の誤り（[名前解決](02-04-resolver.md)の「標準ライブラリのソースの持ち方」）も処理系の不具合であり、検査の診断としては書かず、段を検査とする `internal error` として書いて終了状態 3 で終わる。
+[Provisional] Internal errors (unrecoverable states in desugaring or code generation, missing table entries, Rust panics; [Pipeline](02-01-pipeline.md), [Runtime](02-09-runtime.md)) are written to standard error as `internal error` with no diagnostic code, exiting with exit status 3. Reports include the language implementation version, the stage where the internal error occurred, for Rust panics the payload and panicking thread (main thread, checking stage, VM thread, worker thread, or writer thread), a backtrace of the language implementation if available, and a sentence asking the user to report it as an internal error. The thread note is written only for panics, and the panic payload is not repeated if identical to the error description. In JSON format, version, stage, thread, panic payload, and reporting request go in `notes`, and the backtrace in string field `backtrace`. Checking errors whose primary span lies inside standard library source ("Storing standard library source" in [Name resolution and module loading](02-04-resolver.md)) are also internal errors; rather than being emitted as checking diagnostics, they are emitted as `internal error` with checking as the stage and exit with exit status 3.
 
-【決定】`check --report=json` と `test --check --report=json` では、報告の境界内で捕捉した不具合の診断を単一報告の diagnostics に収め、status を internalError、complete を false として終了状態3を返す。標準ソース内の誤りも同じ分類とし、`--deny-warnings` で昇格した利用者の警告は checkError・終了状態2とする。標準エラー出力へ診断を重ねて書かない。書き込みを始める前に JSON の直列化を終え、出力に失敗したら終了状態1を返し、別の報告を書かない。捕捉の範囲と完成した報告の保証外の失敗は、[CLI の main の非実行の検査報告](../06-tooling/06-01-cli.md#main-の非実行の検査報告)で定める。既存の診断の JSON Lines の形は変えない。
+[Decision] Under `check --report=json` and `test --check --report=json`, internal-error diagnostics caught inside the report boundary are placed in the single report's `diagnostics`, setting `status` to `internalError`, `complete` to `false`, and returning exit status 3. Errors inside standard library source share this classification, while user warnings promoted by `--deny-warnings` yield `checkError` and exit status 2. Diagnostics are not duplicated to standard error. JSON serialization completes before writing begins; if writing fails, exit status 1 is returned without emitting another report. Catching scope and failures outside completed-report guarantees are specified in "Non-executing inspection report for main" in [CLI](../06-tooling/06-01-cli.md#non-executing-inspection-report-for-main). Existing diagnostic JSON Lines format is unchanged.
 
-【方針】作業用のスレッドと書き出し用のスレッドの panic を、VM が説明だけの不具合として写した報告は、ほかの不具合の報告とともに並んでいても、その位置で元の panic の報告に置き換える。別の不具合の報告があるときは、それを残して両方を書く。写した報告がないときは、作業用のスレッドの不具合は報告の並びの先頭に、書き出し用のスレッドの不具合は最後に書く。理由: 同じ不具合を二件にせず、別の不具合の記録も失わないためである。
+[Provisional] When the VM has transcribed a worker-thread or writer-thread panic as a description-only internal error, even if listed alongside other internal-error reports, it is replaced in place by the original panic report while preserving any distinct internal-error reports alongside it. If no transcribed report exists, worker-thread internal errors are placed at the start of the report list and writer-thread internal errors at the end. Rationale: Avoids duplicating the same internal error into two reports while never losing records of distinct internal errors.
 
-処理系の制限（`L` のコード）は、プログラムの誤りではないが実行できないことを表す。検査の誤りと同じ文章の形式で書き、診断の間に空行を置き、最後に件数の行を書く。原型ごとの上限（`L0101`〜`L0104`）では、主な位置は制限を超えた関数の宣言とする。プログラム全体の表の大きさと、型クラスと実装ごとの数の上限（`L0105`〜`L0111`）は主な位置を持たず、`-->` の行と抜粋を書かずに、一行目と上限を示す注記を書く。`L0112`では、判定の木への変換の上限は上限を超えた`match`、生成する命令数の上限は定義の位置を主な位置とする。見出しは、定義が大きすぎてコンパイルできないことを示す。
+Implementation limits (`L` codes) indicate that a program is not erroneous but cannot be executed. They use the same text format as checking errors, with blank lines between diagnostics and ending with a summary count line. Per-prototype limits (`L0101`–`L0104`) put the primary span on the declaration of the overflowing function. Whole-program table-size limits and per-type-class/per-implementation count limits (`L0105`–`L0111`) have no primary span, omitting `-->` and excerpts and writing line 1 plus a note stating the limit. For `L0112`, decision-tree lowering limits put the primary span on the overflowing `match`, and generated instruction-count limits put it on the definition's span; the header states that the definition is too large to compile.
 
-### 実行の外への受け渡し
+### Delivering reports outside execution
 
-【決定】テストの実行器は、単一報告を指定しない場合、検査の診断と処理系の不具合の報告を、`check` と同じ形で標準エラー出力に書く。通常の実行ではテストごとの結果と集計を標準出力に書き、`--diagnostics=json` を指定したときは、結果も JSON Lines の形で書く。
+[Decision] Unless a single report is requested, the test runner writes checking diagnostics and internal-error reports to standard error in the same form as `check`. In ordinary runs, per-test results and totals are written to standard output, or as JSON Lines when `--diagnostics=json` is specified.
 
-`test --check` は結果行と集計を出さない。`--report=json` があれば、診断と入口ごとの契約・ソースの識別情報だけを単一の報告へ収める。部分結果と完全性、探索失敗、不具合・中断の扱いは [CLI](../06-tooling/06-01-cli.md#テストの非実行の検査報告)で定める。
+`test --check` emits no result lines or totals. With `--report=json`, only diagnostics, per-entry contracts, and source identification are placed in a single report. Partial results and completeness, discovery failures, internal errors, and interrupts are specified in [CLI](../06-tooling/06-01-cli.md#non-executing-inspection-report-for-tests).
 
-【方針】失敗したテストの実行時エラーの報告は、本章の実行時エラーの報告と同じ内部の表現から作る。テストごとの結果の文章の形と JSON Lines の形は、[利用者プログラムのテスト](../06-tooling/06-04-test-runner.md)で定める。
+[Provisional] Runtime error reports for failing tests are built from the same internal representation as runtime error reports in this chapter. Text and JSON Lines formats for per-test results are specified in [User program testing](../06-tooling/06-04-test-runner.md).
 
-### パッケージ命令の診断
+### Diagnostics for package commands
 
-【決定】`benitoite package` の命令の前提の誤りと、命令が書く記録の形の誤りはパッケージと依存の区分で示し、ファイルの書き込みの失敗は E0126 とする。書き換え前の位置が分かる場合は、その別名や項目を主な位置とする。`effects` の記録の形の誤り E0929 は、通常の読み込み時にも構文解析器が報告する（[字句解析器と構文解析器](02-03-frontend.md)の「構文の規則に伴う診断」）。
+[Decision] Precondition errors of `benitoite package` commands and malformed records written by those commands belong to the packages-and-dependencies category, while file write failures use `E0126`. Where a pre-edit location is known, that alias or entry is the primary span. Malformed `effects` records (`E0929`) are also reported by the parser during normal loading ("Diagnostics from syntax rules" in [Lexer and parser](02-03-frontend.md)).
 
-| コード | 条件 |
+| Code | Condition |
 |---|---|
-| E0126 | ファイルの安全な置き換えか新規作成に失敗した。`move` の復元にも失敗したときはその理由を注記する |
-| E0923 | 追加する別名が既にある |
-| E0924 | 更新する別名がない |
-| E0925 | 入口に移す先頭の項目がない |
-| E0926 | 移す先に既に `language` か `dependency` がある |
-| E0927 | 入口と `package.bnt` のどちらもなく、依存の書き込み先を決められない |
-| E0928 | `move` の入口として `package.bnt` を指定した |
-| E0929 | `effects` の記録が空かカンマで区切った大文字の名前の並びになっていない |
+| `E0126` | Safe replacement or creation of a file failed; if restoring `move` also failed, its reason is noted |
+| `E0923` | Alias to add already exists |
+| `E0924` | Alias to update does not exist |
+| `E0925` | No header entries to move into the entry file |
+| `E0926` | Destination already contains `language` or `dependency` |
+| `E0927` | No dependency destination, or `add/update` was given an existing file other than `main.bnt` or `package.bnt` |
+| `E0928` | `package.bnt` was specified as the entry file for `move` |
+| `E0929` | `effects` record is empty or not a comma-separated list of capitalized names |
+| `E0930` | Invalid limit value |
+| `E0931` | Misplaced settings item or limit key |
+| `E0932` | Dependency declared in a single-file entry |
+| `E0933` | Doc example requires settings not observed by the original entry |
 
-理由: 記述の位置を伴う命令の誤りを診断の形式で扱い、使い方の誤りと区別するためである。`fmt` の書き込みの診断 E0125 はそのまま保つ。
+For E0930 from a settings file, the primary span is the entire string literal. A value supplied to `check_with_limits` has no source span. If the parsed byte count differs from the supplied byte count, the reason reports the mismatch.
 
-### ファイル単位のエフェクトの宣言の診断
+Rationale: Treats command errors with source locations as diagnostics, distinguishing them from usage errors. `fmt`'s write diagnostic `E0125` is preserved unchanged.
 
-【決定】ファイル単位の宣言から加わった効果も、解決済みの有効な契約で診断する。未束縛名・リスト内部の誤り・公開性の E0329 はファイルの宣言位置で一度だけ報告する。公開性の E0329、入口の E0506・E0415、外部関数の E0812 は追加元の効果を主位置とする。ファイルに由来する E0329 は、すべての直下の公開関数へ効果が加わることを注記し、本体での handle ではなく、ファイルの宣言から効果を外すか公開関数を別ファイルへ置くよう案内する。個別とファイルの Fail が異なる E0514 では、追加元を主位置、個別の uses を補助位置とする。個別とファイルの両方に同じ効果がある場合も、入口の E0506・E0415 ではファイルの追加元を優先する。ファイルに由来する E0506 は、宣言の追加分を本体の handle では取り消せないことを説明する。E0812 はファイルの宣言を外すか関数を別ファイルに置く案内とし、ファイルの宣言を一関数用に自動編集しない。
+### Diagnostics for file-level effect declarations
 
-【決定】E0261 は、ファイルの `uses` が空、二度目、通常の宣言より後である場合に `uses` の字句の位置を示す。位置の誤りには一回の宣言を import 群の後に置くよう案内し、本体なしの関数の次行の場合も関数の `uses` を戻り値の型と同じ物理行に書く案内を示す。宣言の後の import は E0219、メタデータは E0252、`package.bnt` のファイルの宣言は E0912 とする。
+[Decision] Effects added by file-level declarations are diagnosed on the resolved effective contract. Unbound names, internal list errors, and visibility `E0329` are reported once at the file declaration span. Visibility `E0329`, entry-point `E0506`/`E0415`, and external-function `E0812` put the primary span on the contributing effect. File-originated `E0329` notes that the effect is added to every top-level public function and suggests removing the effect from the file declaration or moving the public function to another file rather than handling it in the body. For `E0514` where per-function and file-level `Fail` differ, the primary span is the contributing effect and the secondary span is the per-function `uses`. When the same effect appears on both the function and the file, entry-point `E0506`/`E0415` prioritize the file-level contributor. File-originated `E0506` explains that effects added by the file declaration cannot be cancelled by `handle` in the body. `E0812` suggests removing the file declaration or moving the function to another file, never automatically editing the file declaration for one function.
 
-### 文字列補間の書式の診断
+[Decision] `E0261` points to the `uses` token when file-level `uses` is empty, repeated, or placed after ordinary declarations. For misplacement, it suggests placing a single declaration after the `import` group, and when placed on the line after a bodyless function, also suggests writing a function's `uses` on the same physical line as its return type. Post-declaration `import` uses `E0219`, metadata uses `E0252`, and a file-level declaration in `package.bnt` uses `E0912`.
 
-【決定】E0262 は、書式の空・空白・符号の `-`・未知の種類・指定の順序・数字の上限・指定の組み合わせを報告する。元のソースの該当部分を主位置とし、空書式のコロンの削除、空白と `-` の削除、種類を省略した精度への `f` の追加を、意図が合う場合の修正候補として示す。桁数の上限はホスト整数へ変換する前に検査する。保留を置き換えるのは、式を読み終えた後に確定した同じ補間の書式範囲だけである。UTF-8・許されない文字・双方向制御・コメント・物理改行の誤りは元の診断を残す。
+### Diagnostics for string interpolation formatting
 
-【決定】E0468 は、書式付き補間の値の型と書式の不適合を報告する。コロンを含む書式全体を主位置、値の式を関連位置とし、実際の型と許す型の集まりを示す。値の暗黙の変換や文字列の数への解析を自動修正しない。書式の選び直しか数への明示的な変換を意図に応じて検討するよう案内する。書式なしの E0422 と、未確定な型への E0407 は区別する。診断済みの原因から型全体が未確定になった場合は追加の不適合を抑えるが、既知の外側の構造・束縛自身の契約・正常な関数の宣言した結果型による不適合は残す。
+[Decision] `E0262` reports empty format specs, whitespace, `-` signs, unknown kinds, specifier ordering, digit limits, and invalid combinations. The primary span covers the relevant part of original source, offering deletion of the colon on empty specs, deletion of whitespace or `-`, and adding `f` to precision without a kind as fix candidates when they match intent. Digit limits are checked before converting to host integers. Only the confirmed format range of the same interpolation after finishing the expression replaces pending diagnostics. UTF-8, disallowed characters, bidirectional controls, comments, and physical line breaks preserve their original diagnostics.
 
-現在の処理系は型との適合を検査するが、実行には未接続のため、有効な書式も適合の検査後に E0262 と未接続の注記で拒否する。構文解析と `fmt` では有効な書式を受理する。この防御は実行への接続までの途中状態である（docs/todo の TODO-273）。
+[Decision] `E0468` reports mismatches between a formatted interpolation's value type and its format spec, putting the primary span on the whole format including the colon and a related span on the value expression, showing the actual type and allowed type set. Implicit value conversion and parsing strings into numbers are not auto-fixed; guidance suggests choosing another format or explicitly converting to a number according to intent. Unformatted `E0422` and undetermined-type `E0407` remain distinct. When the whole type became undetermined due to an already-diagnosed cause, additional mismatches are suppressed, while mismatches against known outer structure, the binding's own contract, or a valid function's declared return type are retained.
+
+The current language implementation checks type compatibility, but because execution is not yet connected, valid format specs are still rejected after compatibility checking with `E0262` and an unconnected note. Parsing and `fmt` accept valid format specs. This guard is an interim state until execution is connected (TODO-273 in docs/todo).

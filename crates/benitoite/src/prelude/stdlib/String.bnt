@@ -12,7 +12,7 @@
 
 /// Returns the number of bytes in the UTF-8 encoding of `s`.
 @builtin("String.byteLength")
-public function byteLength(s: String) -> Integer
+public function byteLength(s: String) -> Integer{r | r = String.byteLength(s)}
 
 /// Returns the part from byte position `start` to `stop`, or `Option.None` when the positions are not valid.
 @builtin("String.byteSlice")
@@ -20,7 +20,11 @@ public function byteSlice(s: String, start: Integer, stop: Integer) -> Option[St
 
 /// Returns the number of scalar values in `s`.
 @builtin("String.characterCount")
-public function characterCount(s: String) -> Integer
+public function characterCount(s: String) -> Integer{r | r = String.characterCount(s)}
+
+/// Returns whether every scalar value in `text` is between `minimum` and `maximum`, inclusive. The empty string returns true.
+@builtin("String.charactersIn")
+public function charactersIn(text: String, minimum: Character, maximum: Character) -> Boolean
 
 /// Returns the scalar value at character position `i`, or `Option.None` when `i` is out of range.
 @builtin("String.characterAt")
@@ -80,7 +84,7 @@ public function characters(s: String) -> List[Character]
 
 /// Joins the characters of `cs` into a string.
 @builtin("String.fromCharacters")
-public function fromCharacters(cs: List[Character]) -> String
+public function fromCharacters(cs: List[Character]) -> String{r | String.characterCount(r) = List.length(cs)}
 
 /// Returns `s` with each character changed by `Character.toUppercase`.
 @builtin("String.toUppercase")

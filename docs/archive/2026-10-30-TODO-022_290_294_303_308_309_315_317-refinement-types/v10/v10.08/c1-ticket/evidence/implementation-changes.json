@@ -1,0 +1,38 @@
+[
+  {
+    "path": "cli-inputs/DET-L14/refinement-syntax-s8-range-parameter-accepted/refinement-syntax-s8-range-parameter-accepted.bnt",
+    "before": {
+      "sha256": "49d18c3f774913317ac9222886a9f8f83f37fb624730d40bd13b1575d3ef4a7b",
+      "bytes": 218
+    },
+    "after": {
+      "sha256": "eb500b3c9ee01b4fff64ef2b29ddd1dc3850bff44391199fd6c427579e305e47",
+      "bytes": 288
+    },
+    "reason": "設計者が承認したCLI専用入力のScopeとIO.Fileのimport追加。元のfmt-checkの入力は維持。"
+  },
+  {
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/README.md",
+    "before": {
+      "sha256": "40e5d9054f19101e32127bd00d0a48f68c75aa4d8bb4a34f00c965865e502451",
+      "bytes": 115976
+    },
+    "after": {
+      "sha256": "be8a7381476463d7029f4fc72bfddb76a319c445f641f9cf5c52f49529c7a864",
+      "bytes": 137456
+    },
+    "reason": "設計者が本線に記録した判断と2026-12-02の判断三件を末尾に追加。固定票が参照する2026-11-30の問い1・2を含め、候補Cの全115976バイトが同一の接頭辞。"
+  },
+  {
+    "path": "crates/benitoite/tests/scoped_calls/at.rs",
+    "before": {
+      "bytes": 20676,
+      "sha256": "9467951c1c598c5f180abc569c05524a79769c00b8826e2bd811a6351885a9fe"
+    },
+    "after": {
+      "bytes": 23253,
+      "sha256": "5275221e58e535616303baa3e0c8db10675523347d62df6255c1bdd0a9a3b96b"
+    },
+    "reason": "設計者が承認した O097 の等値比較の回帰テストを追加・拡充した。CLI の原本・期待・引数は維持する。"
+  }
+]

@@ -1,0 +1,9 @@
+function f(r: Result[Integer, String]) -> Result[Integer{v | 0 < v}, String]
+  bind n <- try r or return
+  bind xs <- [n]
+  bind m <- try List.head(xs) |> Option.toResult(o: _, error: "x") or return
+  return Result.Ok(m)
+end function
+function main() -> Unit
+  ()
+end function

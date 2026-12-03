@@ -7,7 +7,7 @@ import Benitoite.Interval.Identity
 環境の参照・更新・合流と分類を、事前の大きさの走査なしに行う。
 作業枠は復帰時に返す。新しい環境の項目は呼び出し側の作業領域に保持し、
 `region` がその領域を閉じるときに一括で返す。共有した入力の接尾辞は再計上しない。
-（設計書 01-12「区間解析の予算付きの局所走査」）。
+（設計書 01-12「Budgeted local scans in interval analysis」）。
 -/
 namespace Benitoite.Interval.BudgetScan
 open Benitoite.Surface

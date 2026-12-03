@@ -1,4 +1,4 @@
-//! 明示遅延の命令と update の枠の処理（設計書 02-08「明示遅延」「枠を降ろす原因と処理」）。
+//! 明示遅延の命令と update の枠の処理（設計書 02-08「Explicit laziness」「Causes and handling of frame unwinding」）。
 
 use super::*;
 use crate::vm::TaskId;
@@ -76,7 +76,7 @@ fn force(
             })
             .ok_or_else(|| missing("Lazy value required"))?;
             // 待ちの間は FORCE の入口を保つ。R[B] は再開後にも読む
-            // （設計書 02-08「枠を降ろす原因と処理」）。
+            // （設計書 02-08「Causes and handling of frame unwinding」）。
             cursor.locals.save(state.frame_mut()?);
             return tasks::park(state, WaitReason::Lazy);
         }
@@ -89,7 +89,7 @@ fn force(
         return Err(missing("Lazy body requires arguments"));
     }
     // 包む枠と本体の呼び出しの枠の両方を、状態を変える前に数える
-    // （設計書 02-08「呼び出しの入れ子の上限」）。
+    // （設計書 02-08「Call nesting limit」）。
     if !state.meter.fits(2, u64::from(called.frame_slots())) {
         return Err(Stop::Resource(ResourceError::CallStackTooDeep {
             frames: state.meter.frames(),
@@ -156,9 +156,9 @@ fn force(
     })
     .ok_or_else(|| missing("Lazy value required"))??;
     // 結果がまだ書かれていない呼び出し元として整理できるよう、先に pc を進める。
-    // この後、枠と窓を積み終えるまでは安全点を置かない（設計書 02-08「枠を降ろす原因と処理」）。
+    // この後、枠と窓を積み終えるまでは安全点を置かない（設計書 02-08「Causes and handling of frame unwinding」）。
     // 枠の存在は Lazy を変更する前に確かめた。以後は失敗せず包む枠を積む
-    // （設計書 02-08「明示遅延」）。
+    // （設計書 02-08「Explicit laziness」）。
     if let Some(frame) = segment.calls.last_mut() {
         frame.pc = next;
     }
@@ -188,7 +188,7 @@ fn force(
     Ok(Control::Reload)
 }
 
-// 原因ごとの違いをこの一か所に置き、停止中の再評価を防ぐ（設計書 02-08「枠を降ろす原因と処理」）。
+// 原因ごとの違いをこの一か所に置き、停止中の再評価を防ぐ（設計書 02-08「Causes and handling of frame unwinding」）。
 #[cold]
 #[inline(never)]
 pub(in crate::vm) fn finish<'e>(

@@ -10,23 +10,7 @@ import unittest
 shared = runpy.run_path(str(Path(__file__).with_name('test_named_exchange.py')))
 TOOLS = shared['TOOLS']
 FILES = shared['FILES']
-
-
-def legacy(data):
-    """属性のない旧形式の正の入力。新版の欄を完全に除く。"""
-    def strip(value, kind):
-        if isinstance(value, list):
-            return [strip(x, kind) for x in value]
-        if not isinstance(value, dict):
-            return value
-        return {k: strip(v, kind) for k, v in value.items()
-                if k not in ('builtin', 'package', 'coverageView', 'extensible', 'isRecord', 'dataTypes')
-                and not (k in ('typeName', 'constructorName') and kind != 'coverage')}
-    result = {k: strip(v, k) for k, v in data.items()}
-    for k, v in result.items():
-        v['version'] = 8 if k == 'corpus' else 2
-    return result
-
+VERSIONS = shared['EXCHANGE_VERSIONS']
 
 def drop_view_names(value, names):
     if isinstance(value, list):
@@ -60,37 +44,23 @@ class ExtensibleExchangeTests(unittest.TestCase):
                     self.assertEqual(report['result'], {'ok': True})
                 elif tool == 'surfaceCheckAll':
                     self.assertEqual(report['counts'], {'matched': 6, 'mismatched': 0, 'outOfScope': 0,
-                                     'q11': 0, 'lazyRestriction': 0, 'preparationFailure': 0})
+                                     'tailMatchNormalized': 0, 'lazyRestriction': 0, 'preparationFailure': 0})
                 elif tool.startswith('coverage'):
                     self.assertEqual((report['mismatched'], report['fuelExhausted']), (0, 0))
                 else:
                     self.assertEqual(report['errors'], [])
 
-    def test_closed_legacy_input_is_accepted_by_all_entries(self):
-        data = {name: json.loads((Path(__file__).with_name('named-exchange') / f'{name}.json').read_text())
-                for name in FILES}
-        for tool in TOOLS:
-            with self.subTest(tool=tool):
-                result, _ = self.run_tool(tool, legacy(data), input_name='independent-named')
-                self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
-
-    def test_old_versions_reject_new_information_even_when_empty(self):
-        closed = {name: json.loads((Path(__file__).with_name('named-exchange') / f'{name}.json').read_text())
-                  for name in FILES}
+    def test_old_versions_are_rejected(self):
         for tool, files in TOOLS.items():
-            for field, value in [('coverageView', []), ('extensible', False),
-                                 ('isRecord', False), ('typeName', 'Unused'), ('package', 'unused'),
-                                 ('builtin', 'ordinary'), ('dataTypes', []), ('constructorName', 'Unused')]:
-                with self.subTest(tool=tool, field=field):
-                    data = legacy(closed)
-                    # 網羅性 2 の typeName は旧来から存在する。新しい型表示の印を添える。
-                    if tool == 'coverageDiff' and field in ('typeName', 'constructorName'):
-                        data[files[0]]['unusedMetadata'] = {field: value, 'isRecord': False}
-                    else:
-                        data[files[0]]['unusedMetadata'] = {field: value}
-                    result, _ = self.run_tool(tool, data, input_name='independent-named')
-                    self.assertEqual(result.returncode, 2, result.stdout)
-                    self.assertIn('requires new exchange version', result.stderr)
+            for field in files:
+                lower = 8 if field == 'corpus' else 2
+                for version in range(lower, VERSIONS[field]):
+                    data = copy.deepcopy(self.data)
+                    data[field]['version'] = version
+                    with self.subTest(tool=tool, field=field, version=version):
+                        result, _ = self.run_tool(tool, data)
+                        self.assertEqual(result.returncode, 2, result.stdout)
+                        self.assertIn('version', result.stderr)
 
     def test_required_new_fields_are_not_defaulted(self):
         for tool, files in TOOLS.items():
@@ -130,7 +100,10 @@ class ExtensibleExchangeTests(unittest.TestCase):
                         target = data['corpus']['inputs'][0]['definitions'][1]['scope']['inScope']['surface']
                         ds = data['corpus']['inputs'][0]['dataTypes']
                     target['coverageView'] = ['Missing'] if mode == 'unknown' else ['Kind', 'Kind'] if mode == 'duplicate' else ['Kind']
-                    if mode == 'closed': ds[0]['extensible'] = False
+                    if mode == 'closed':
+                        ds[0]['extensible'] = False
+                        if tool not in ('coverageDiff', 'coverageProgramDiff'):
+                            data['builtins']['inputs'][0]['dataDecls'][0]['extensible'] = False
                     result, report = self.run_tool(tool, data)
                     self.assertEqual(result.returncode, 2, result.stdout)
                     reason = {'unknown': 'unknown coverage view type', 'closed': 'not extensible',
@@ -147,7 +120,8 @@ class ExtensibleExchangeTests(unittest.TestCase):
             elif mode == 'bind':
                 s['body']['bindPat']['pattern'] = {'con': {'name': 'Wrap', 'args': [{'con': {'name': 'Only', 'args': []}}]}}
             else:
-                s['coverageView'] = ['Kind', 'Rec', 'Unused']
+                external = data['corpus']['inputs'][0]['definitions'][1]['scope']['inScope']['surface']
+                s['coverageView'] = external['coverageView'].copy()
                 s['package'] = 'external'
             for tool in ('surfaceCheck', 'surfaceCheckAll'):
                 with self.subTest(tool=tool, mode=mode):
@@ -155,7 +129,8 @@ class ExtensibleExchangeTests(unittest.TestCase):
                     self.assertEqual(result.returncode, 1, result.stderr + result.stdout)
                     reason = (report['result']['error']['reason'] if tool == 'surfaceCheck'
                               else report['mismatchExamples'][0]['error']['reason'])
-                    self.assertEqual(reason, 'binding pattern is not exhaustive' if mode == 'bind' else 'match is not exhaustive')
+                    # 篩付きの検査器は、網羅しない照合と束縛を案内の再検査の失敗として断る。
+                    self.assertEqual(reason, 'type or certificate check failed')
             if mode not in ('bind', 'method'):
                 result, report = self.run_tool('surfaceCheck', data, selected=f'fn:{index}')
                 self.assertEqual(result.returncode, 1, result.stderr + result.stdout)
@@ -187,7 +162,7 @@ class ExtensibleExchangeTests(unittest.TestCase):
                 if mode == 'constructor':
                     case['decls'].append({'builtin': 'ordinary', 'package': 'author', 'name': 'Wrap', 'typeName': 'Wrap', 'isRecord': False,
                         'extensible': False, 'ntys': 0, 'fields': None,
-                        'ctors': [{'name': 'Wrap', 'constructorName': 'Wrap', 'tag': 0, 'args': [rawkind]}]})
+                        'ctors': [{'name': 'Wrap', 'constructorName': 'Wrap', 'tag': 0, 'args': [rawkind]}], 'variances': ['invariant'] * 0, 'requirements': [], 'publicBoundary': []})
                     case['ty'] = {'kind': 'data', 'name': 'Wrap', 'args': []}
                     pat = {'kind': 'con', 'name': 'Wrap', 'args': [only]}
                     patterns = [pat]
@@ -224,26 +199,36 @@ class ExtensibleExchangeTests(unittest.TestCase):
                     elif mode == 'display': ds[2]['typeName'] = 'ForgedError'
                     elif mode == 'missing': ds.pop(0)
                     else: ds.clear()
-                    # 空表のときは、view 参照も空にして表の対応だけを検査する。
+                    # 固有の宣言を減らしたときも、標準の view は保持する。
                     if mode == 'missing': drop_view_names(data['corpus'], ['Kind'])
                     if mode == 'empty':
-                        for d in data['corpus']['inputs'][0]['definitions']:
-                            d['scope']['inScope']['surface']['coverageView'] = []
+                        drop_view_names(data['corpus'], ['Kind', 'Rec', 'Unused'])
                     result, report = self.run_tool(tool, data)
                     self.assertEqual(result.returncode, 2, result.stdout)
-                    self.assertIn('missing data type metadata' if mode in ('empty', 'missing') else 'data type metadata mismatch', result.stderr + json.dumps(report))
+                    self.assertIn('data type metadata mismatch', result.stderr + json.dumps(report))
 
     def test_record_flag_must_agree_with_constructor_fields(self):
-        for tool in ('builtinCheck', 'coverageDiff', 'coverageProgramDiff', 'surfaceCheck', 'surfaceCheckAll'):
+        data = copy.deepcopy(self.data)
+        data['coverage']['cases'][1]['decls'][1]['isRecord'] = False
+        result, _ = self.run_tool('coverageDiff', data)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn('isRecord/fields mismatch', result.stderr)
+
+    def test_record_flags_in_both_documents_must_agree_with_constructor_fields(self):
+        # corpus と table 10 の record の印をともに偽にし、構成子の欄を残す。二文書の印は一致するので、
+        # 表の読者が構成子の欄と照合しなければ受理してしまう。
+        for tool in ('desugarDiff', 'builtinCheck', 'surfaceCheck', 'surfaceCheckAll', 'coverageProgramDiff'):
             with self.subTest(tool=tool):
                 data = copy.deepcopy(self.data)
-                if tool == 'coverageDiff':
-                    data['coverage']['cases'][1]['decls'][1]['isRecord'] = False
-                else:
-                    data['builtins']['inputs'][0]['dataDecls'][1]['isRecord'] = False
-                result, _ = self.run_tool(tool, data)
-                self.assertEqual(result.returncode, 2, result.stdout)
-                self.assertIn('isRecord/fields mismatch', result.stderr)
+                corpus_decl = data['corpus']['inputs'][0]['dataTypes'][1]
+                table_decl = data['builtins']['inputs'][0]['dataDecls'][1]
+                self.assertEqual((corpus_decl['name'], table_decl['name']), ('Rec', 'Rec'))
+                self.assertEqual([c['fields'] for c in table_decl['ctors']], [['detail']])
+                corpus_decl['isRecord'] = False
+                table_decl['isRecord'] = False
+                result, report = self.run_tool(tool, data)
+                self.assertEqual(result.returncode, 2, result.stderr + result.stdout)
+                self.assertIn('data isRecord/fields mismatch', result.stderr + json.dumps(report))
 
     def test_program_coverage_uses_view_for_match_and_binding(self):
         for mode in ('match', 'binding'):
@@ -264,13 +249,15 @@ class ExtensibleExchangeTests(unittest.TestCase):
     def test_synthetic_superclass_unit_is_not_a_function_body(self):
         data = copy.deepcopy(self.data)
         h = {'tparams': [], 'neffs': 0, 'names': [], 'params': [],
-             'ret': {'base': {'name': 'Unit'}}, 'eff': []}
+             'ret': {'base': {'name': 'Unit'}}, 'eff': [], 'tparamKinds': [], 'effParams': [], 'rangeParams': [], 'proofSteps': None}
         data['corpus']['inputs'][0]['definitions'].append({
             'name': 'I supers (impl:0)', 'scope': {'inScope': {
                 'surface': {'header': h, 'body': 'empty', 'dictParams': [],
-                            'implementation': 'I', 'method': None, 'supers': [], 'coverageView': [], 'package': 'author'},
+                            'implementation': 'I', 'method': None, 'supers': [], 'effectiveProofSteps': None,
+                            'coverageView': data['corpus']['inputs'][0]['definitions'][0]['scope']['inScope']['surface']['coverageView'],
+                            'package': 'author'},
                 'core': {'header': h, 'body': {'ret': {'value': {'const': {'value': 'unit'}}}},
-                         'lambdaEffects': [], 'supers': []}}}})
+                         'lambdaEffects': [], 'supers': []}}}, 'annotations': {}})
         for tool in ('desugarDiff', 'surfaceCheck', 'surfaceCheckAll'):
             with self.subTest(tool=tool):
                 result, report = self.run_tool(tool, data)
@@ -289,7 +276,7 @@ class ExtensibleExchangeTests(unittest.TestCase):
                         del i['definitions'][0]['scope']['inScope']['surface']['package']
                     else:
                         i['constants'] = [{'name': 'unused', 'ty': {'base': {'name': 'Unit'}},
-                                           'body': 'unit'}]
+                                           'body': 'unit', 'effectiveProofSteps': None}]
                     result, report = self.run_tool(tool, data)
                     self.assertEqual(result.returncode, 2, result.stdout)
                     self.assertIn('package', result.stderr + json.dumps(report))
@@ -329,12 +316,12 @@ class ExtensibleExchangeTests(unittest.TestCase):
                     self.assertEqual(result.returncode, 2, result.stdout)
                     self.assertIn('Result/Option must be closed', result.stderr + json.dumps(report))
 
-    def test_desugar_rejects_missing_data_metadata_without_sidecar(self):
+    def test_desugar_rejects_missing_data_metadata_in_both_documents(self):
         data = copy.deepcopy(self.data)
         i = data['corpus']['inputs'][0]
         i['dataTypes'].clear()
-        for d in i['definitions']:
-            d['scope']['inScope']['surface']['coverageView'] = []
+        data['builtins']['inputs'][0]['dataDecls'].clear()
+        drop_view_names(i, ['Kind', 'Rec', 'Unused'])
         result, report = self.run_tool('desugarDiff', data)
         self.assertEqual(result.returncode, 2, result.stdout)
         self.assertIn('missing data type metadata: Kind', result.stderr + json.dumps(report))
@@ -346,23 +333,23 @@ class ExtensibleExchangeTests(unittest.TestCase):
                 d = copy.deepcopy(data['corpus']['inputs'][0]['definitions'][index])
                 surface = d['scope']['inScope']['surface']
                 surface['package'] = 'external' if index == 0 else 'author'
-                surface['coverageView'] = ['Kind', 'Rec', 'Unused'] if index == 0 else []
+                donor = data['corpus']['inputs'][0]['definitions'][1 if index == 0 else 0]
+                surface['coverageView'] = donor['scope']['inScope']['surface']['coverageView'].copy()
                 data['corpus']['inputs'][0]['definitions'].append(d)
                 result, report = self.run_tool('desugarDiff', data)
                 self.assertEqual(result.returncode, 2, result.stdout)
-                self.assertIn('duplicate body coverage view', result.stderr + json.dumps(report))
+                reason = 'duplicate input declaration key' if index == 0 else 'duplicate body coverage view'
+                self.assertIn(reason, result.stderr + json.dumps(report))
 
-    def test_legacy_sidecars_reject_new_fields(self):
-        closed = {name: json.loads((Path(__file__).with_name('named-exchange') / f'{name}.json').read_text())
-                  for name in FILES}
+    def test_old_sidecars_are_rejected(self):
         for tool in ('builtinCheck', 'coverageProgramDiff', 'surfaceCheck', 'surfaceCheckAll'):
             for key in TOOLS[tool][1:]:
+                data = copy.deepcopy(self.data)
+                data[key]['version'] = 7
                 with self.subTest(tool=tool, sidecar=key):
-                    data = legacy(closed)
-                    data[key]['inputs'][0]['unusedType'] = {'extensible': True}
-                    result, _ = self.run_tool(tool, data, input_name='independent-named')
+                    result, _ = self.run_tool(tool, data)
                     self.assertEqual(result.returncode, 2, result.stdout)
-                    self.assertIn('requires new exchange version: extensible', result.stderr)
+                    self.assertIn('version', result.stderr)
 
     def test_builtin_identity_is_unique_and_standard(self):
         for tool in TOOLS:
@@ -379,8 +366,12 @@ class ExtensibleExchangeTests(unittest.TestCase):
                     drop_view_names(data, ['Kind', 'Rec'] if mode == 'duplicate' else ['Kind'])
                     result, report = self.run_tool(tool, data)
                     self.assertEqual(result.returncode, 2, result.stdout)
-                    self.assertIn('duplicate builtin data type' if mode == 'duplicate' else
-                                  'builtin data type must belong to stdlib', result.stderr + json.dumps(report))
+                    if tool == 'coverageProgramDiff' and mode == 'duplicate':
+                        reason = 'input data overlaps the standard table: Kind'
+                    else:
+                        reason = ('duplicate builtin data type' if mode == 'duplicate' else
+                                  'builtin data type must belong to stdlib')
+                    self.assertIn(reason, result.stderr + json.dumps(report))
 
     def test_builtin_constructor_shape_is_checked(self):
         for tool in ('builtinCheck', 'coverageDiff', 'coverageProgramDiff', 'surfaceCheck', 'surfaceCheckAll'):
@@ -398,7 +389,7 @@ class ExtensibleExchangeTests(unittest.TestCase):
                                  for n, (name, args) in enumerate(zip(names, params))]
                         decl = {'name': 'Builtin', 'typeName': 'UnrelatedDisplay', 'package': 'stdlib',
                                 'builtin': builtin, 'isRecord': False, 'extensible': False,
-                                'ntys': 2 if builtin == 'result' else 1, 'ctors': ctors}
+                                'ntys': 2 if builtin == 'result' else 1, 'ctors': ctors, 'variances': ['invariant'] * (2 if builtin == 'result' else 1), 'requirements': [], 'publicBoundary': []}
                         if raw: decl['fields'] = None
                         if mode == 'name': ctors[0]['constructorName'] = 'Wrong'
                         elif mode == 'args': ctors[0]['args'] = []
@@ -411,11 +402,17 @@ class ExtensibleExchangeTests(unittest.TestCase):
                         else:
                             data['builtins']['inputs'][0]['dataDecls'].append(decl)
                             data['corpus']['inputs'][0]['dataTypes'].append(
-                                {k: decl[k] for k in ('name', 'typeName', 'package', 'builtin', 'isRecord', 'extensible')})
+                                {**{k: decl[k] for k in ('name', 'typeName', 'package', 'builtin', 'isRecord', 'extensible')},
+                                 'constructors': [[c['name'], c.get('constructorName', '')] for c in ctors]})
                         result, report = self.run_tool(tool, data)
                         self.assertEqual(result.returncode, 2, result.stdout)
-                        self.assertIn('constructorName' if raw and mode == 'missing-name' else
-                                      'invalid builtin constructor shape', result.stderr + json.dumps(report))
+                        if raw:
+                            reason = ('constructorName' if mode == 'missing-name' else
+                                      'invalid builtin constructor shape')
+                        else:
+                            reason = ('unexpected input data declaration fields' if mode == 'missing-name' else
+                                      'input data overlaps the standard table: Builtin')
+                        self.assertIn(reason, result.stderr + json.dumps(report))
 
     def test_constants_cannot_hide_source_matches_or_bindings(self):
         for tool in ('desugarDiff', 'builtinCheck', 'surfaceCheck', 'surfaceCheckAll'):
@@ -428,7 +425,8 @@ class ExtensibleExchangeTests(unittest.TestCase):
                                 'body': {'lastPat': {'shadow': False, 'pattern': 'wild',
                                     'ty': {'base': {'name': 'Unit'}}, 'expr': 'unit'}}}})
                     data['corpus']['inputs'][0]['constants'] = [{'name': 'unused', 'package': 'author',
-                        'ty': {'base': {'name': 'Unit'}}, 'body': {'paren': {'inner': body}}}]
+                        'ty': {'base': {'name': 'Unit'}}, 'body': {'paren': {'inner': body}},
+                        'effectiveProofSteps': None}]
                     result, report = self.run_tool(tool, data)
                     self.assertEqual(result.returncode, 2, result.stdout)
                     self.assertIn('source match/binding in constant', result.stderr + json.dumps(report))
@@ -438,10 +436,10 @@ class ExtensibleExchangeTests(unittest.TestCase):
             for key in TOOLS[tool][1:]:
                 with self.subTest(tool=tool, sidecar=key):
                     data = copy.deepcopy(self.data)
-                    data[key] = legacy(self.data)[key]
+                    data[key]['version'] = 9
                     result, _ = self.run_tool(tool, data)
                     self.assertEqual(result.returncode, 2, result.stdout)
-                    self.assertIn('exchange version pair mismatch', result.stderr)
+                    self.assertIn('version', result.stderr)
 
 
 if __name__ == '__main__':

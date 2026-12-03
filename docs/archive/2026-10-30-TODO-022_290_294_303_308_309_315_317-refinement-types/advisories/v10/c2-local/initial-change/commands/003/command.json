@@ -1,0 +1,24 @@
+{
+  "label": "tool/rust",
+  "argv": [
+    "rustc",
+    "--version",
+    "--verbose"
+  ],
+  "cwd": "<initial-source-copy>",
+  "started": "2026-12-02T01:20:43.671047+00:00",
+  "returncode": 0,
+  "timedOut": false,
+  "finished": "2026-12-02T01:20:43.708021+00:00",
+  "elapsedSeconds": 0.03698329099999986,
+  "stdout": {
+    "path": "commands/003/stdout.raw",
+    "sha256": "e2211d4c0760a2a3b03eab88e42f8848952b7aa2ed649277a8fdbf3ce1838fd4",
+    "bytes": 192
+  },
+  "stderr": {
+    "path": "commands/003/stderr.raw",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  }
+}

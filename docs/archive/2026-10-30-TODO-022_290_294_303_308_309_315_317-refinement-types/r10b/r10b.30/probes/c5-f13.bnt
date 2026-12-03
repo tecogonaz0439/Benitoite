@@ -1,0 +1,6 @@
+function f(n: Integer{v | 0 < v}, ys: List[Integer]) -> List[Integer{v | 0 < v}]
+  return [n, ..ys]
+end function
+function main() -> Unit
+  ()
+end function

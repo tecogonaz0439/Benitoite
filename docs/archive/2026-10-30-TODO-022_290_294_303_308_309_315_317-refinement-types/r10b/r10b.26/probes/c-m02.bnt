@@ -1,0 +1,13 @@
+record H
+  n: Integer
+  f: function(x: Integer{v | n < v}) -> Unit
+end record
+function g(x: Integer{v | 5 < v}) -> Unit
+  ()
+end function
+function f() -> H
+  return H(n: 0, f: g)
+end function
+function main() -> Unit
+  ()
+end function

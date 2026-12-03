@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "kind": "pack",
+  "node": "intelmacmini",
+  "candidate_commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "candidate_tree": "498a7086df56c14e50801f92925781d4a398b79f",
+  "run": "f-final-c3-20261202",
+  "config_sha256": "a0c47687760c11f798e066a7575461d413283c3049edb2440190cc8141a8eb24",
+  "roots": [
+    "pack-intelmacmini",
+    "pack-intelmacmini.tree.json",
+    "parts.tsv",
+    "allocations.json",
+    "scripts.tree.json",
+    "body-limits.json",
+    "pilot-decision.json",
+    "stage08-receipt.json"
+  ],
+  "files": [
+    {
+      "path": "pack-intelmacmini/bundle/named-programs-builtins.json",
+      "bytes": 8833207,
+      "sha256": "4c9be801ba9a6ee747d5b992ab63ee43ccdf1dc8777038691f4b94cebd8cec83"
+    },
+    {
+      "path": "pack-intelmacmini/bundle/named-programs-corpus.json",
+      "bytes": 360413117,
+      "sha256": "2f53c7e7786e309eaf308b926010fe9ded42a1b908811fab2b6ef33a7e6ad33a"
+    },
+    {
+      "path": "pack-intelmacmini/bundle/named-programs-stdlib.json",
+      "bytes": 43317283,
+      "sha256": "6389935249f68a091e31c3f2204d567e9ba048bae0c5a248a981d237754b555a"
+    },
+    {
+      "path": "pack-intelmacmini/execution-plan.json",
+      "bytes": 5422142,
+      "sha256": "ed3674a6c83cc282667a44a6746a51e4badfb997f78c2cf190b17360ae3bb17f"
+    },
+    {
+      "path": "pack-intelmacmini.tree.json",
+      "bytes": 638,
+      "sha256": "79e1571b69261a999dae8814b49cd86212a6d13f1f430187f8566e7feec79ba1"
+    },
+    {
+      "path": "parts.tsv",
+      "bytes": 5815,
+      "sha256": "1b5c745b56a45de54d28edc983eab023917af12c0dc9f357fe86a7c626d65d50"
+    },
+    {
+      "path": "allocations.json",
+      "bytes": 14334,
+      "sha256": "6045069402755b1cd7a7ec553cbe68601cdabfeaa5b07c49d6b13865f6aa0f14"
+    },
+    {
+      "path": "scripts.tree.json",
+      "bytes": 14210,
+      "sha256": "eaf9c2fcf5d8e1e759a12785f9bea2685f79fdc658af074789cd409ac259b1ab"
+    },
+    {
+      "path": "body-limits.json",
+      "bytes": 942755,
+      "sha256": "bdd6cb62b3cbbc99506cf12392c93cdb5750f809b691b2d7bf7089335993d1b4"
+    },
+    {
+      "path": "pilot-decision.json",
+      "bytes": 1312,
+      "sha256": "dd8a671a826430bbcaf71a53ffc4cbbe697d2818011fb90b6910d726ce6d11ae"
+    },
+    {
+      "path": "stage08-receipt.json",
+      "bytes": 6084,
+      "sha256": "09cb2601803dadffa491dfc82c0fa06802300240a30450e2866bf85ff0129477"
+    }
+  ]
+}

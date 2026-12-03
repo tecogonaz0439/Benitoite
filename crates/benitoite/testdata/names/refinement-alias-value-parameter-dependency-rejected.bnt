@@ -1,0 +1,5 @@
+type Window[T](n: Integer, m: Integer{k | k <= n}) = List[T]{xs | List.length(xs) = n}
+
+function main() -> Unit
+  return ()
+end function

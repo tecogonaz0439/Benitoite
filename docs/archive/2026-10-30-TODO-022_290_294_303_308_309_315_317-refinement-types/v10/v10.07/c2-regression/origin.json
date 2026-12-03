@@ -1,0 +1,116 @@
+{
+  "candidate": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+  "tree": "d60020d86ba5ed277fd3aa3ef9fcb061fd2255a2",
+  "host": "mpgz690edgew",
+  "changeBase": "80e8127a4f7edff946529153b2002666cc35edc1",
+  "workBase": "fb31e92d1854eec41b745769c2633bf5ad2e640a",
+  "limitsBytes": {
+    "memory": 25769803776,
+    "swap": 0
+  },
+  "acquisitionArchive": {
+    "bytes": 327117,
+    "sha256": "5ad068bdb9411c2b5374c807fc05094ac017b0e574712f90ff2f96ad9aabfd8c"
+  },
+  "outerStatus": [
+    "work start 2026-12-02T11:47:00+09:00",
+    "change start 2026-12-02T11:53:34+09:00",
+    "done 2026-12-02T13:31:30+09:00",
+    "exit 0 2026-12-02T13:31:30+09:00"
+  ],
+  "commands": {
+    "work": {
+      "status": [
+        "start 2026-12-02T11:47:01+09:00",
+        "work 0 393",
+        "done",
+        "exit 0 2026-12-02T11:53:34+09:00"
+      ],
+      "durationSeconds": 393,
+      "selected": [
+        "fmt",
+        "lint_default",
+        "lib_default",
+        "tests_related",
+        "source_rules",
+        "skill_generated",
+        "spec_tally",
+        "heading_refs",
+        "spec_examples",
+        "reference_examples",
+        "python_syntax",
+        "migrate_selftests"
+      ]
+    },
+    "change": {
+      "status": [
+        "classification 3",
+        "dryrun start 2026-12-02T11:53:35+09:00",
+        "dryrun 0 0",
+        "change start 2026-12-02T11:53:35+09:00",
+        "change 0 5875",
+        "done",
+        "exit 0 2026-12-02T13:31:30+09:00"
+      ],
+      "durationSeconds": 5875,
+      "selected": [
+        "fmt",
+        "lint_default",
+        "lint_heap",
+        "test_default_all",
+        "test_heap_all",
+        "test_stress",
+        "doc_default",
+        "source_rules",
+        "skill_generated",
+        "spec_tally",
+        "heading_refs",
+        "python_syntax",
+        "migrate_selftests",
+        "skill_eval_selftest",
+        "policy_selftest",
+        "long_only",
+        "heap_checks",
+        "formal_build"
+      ]
+    }
+  },
+  "files": {
+    "work/work.log": {
+      "bytes": 226596,
+      "sha256": "fb34ebb03284ab79375973ac3eb2ea2fe3b325fb2b96f02fe4768afd8ebfe954"
+    },
+    "work/dryrun.log": {
+      "bytes": 2837,
+      "sha256": "d22b8f77566121a4f2dce405c4de3904edb6f6c7fdd9a9292710047baec7ab31"
+    },
+    "work/status": {
+      "bytes": 81,
+      "sha256": "68a2c29f21501f5f281dfb5bf4eb28fe0eddcb2782e83afc420fced2699de8e2"
+    },
+    "work/resources.txt": {
+      "bytes": 848,
+      "sha256": "64b0d38bb004f800e221a71b13e807267d789acd86a89523807b9f948c4d2e8d"
+    },
+    "change/change.log": {
+      "bytes": 1261836,
+      "sha256": "fd087be29faad3e042c00f6ba5056eebe8843af17b2d2b3aba8cb24539467a63"
+    },
+    "change/dryrun.log": {
+      "bytes": 3685,
+      "sha256": "133dc557055a6a32e5fd000de8a085f29cef6cdbec11167f00792b280c6e183b"
+    },
+    "change/status": {
+      "bytes": 158,
+      "sha256": "1d923e07404d6622df905a12b38a420c040ca9f94a85d14f5418a2157807efd9"
+    },
+    "change/setup.log": {
+      "bytes": 1062,
+      "sha256": "7ee9ea7c83b031ebc4971b8a2873af87c15e5d09d038ccf9b1efaae31804ca8f"
+    },
+    "change/classification.log": {
+      "bytes": 5728,
+      "sha256": "f736e7e5e1cf900824b89618076ed318622c48ea0f6fbd01c1d288292d71ccb6"
+    }
+  }
+}

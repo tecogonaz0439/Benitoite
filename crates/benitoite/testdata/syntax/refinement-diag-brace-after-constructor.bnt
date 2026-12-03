@@ -1,0 +1,10 @@
+// spec: 01-02 Conditionals
+function f(x: Option[Integer]) -> Integer
+  if x == None { return 0
+  }
+  return 1
+end function
+
+function main() -> Unit
+  ()
+end function

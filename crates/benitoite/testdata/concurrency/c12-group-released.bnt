@@ -1,5 +1,5 @@
-// spec: 01-11 タスクの集まり
-// spec: 01-10 解放したリソースの使用
+// spec: 01-11 Task groups
+// spec: 01-10 Use of released resources
 // 関門: 解放した集まりへ spawn しない規則を守り、リソース状態の確かめ漏れを捕まえる。
 // CLI への接続と診断・出力を守る。段ごとのテストではこの接続を通らず、専用の差し込み口は要らない。
 import Benitoite.Unofficial.IO.Console

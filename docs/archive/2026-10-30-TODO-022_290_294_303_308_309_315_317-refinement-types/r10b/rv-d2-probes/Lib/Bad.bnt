@@ -1,0 +1,4 @@
+public record F
+  n: Integer
+  g: function(x: Integer{v | n < v}) -> Unit
+end record

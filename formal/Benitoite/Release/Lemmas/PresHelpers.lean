@@ -4,7 +4,7 @@ import Benitoite.Release.Lemmas.SubstTyping
 /-!
 # 保存の証明の補助（契約名を持つコア）
 
-状態と継続の型付けを扱う（設計書 01-12「型付け規則」「確かめる性質」）。
+状態と継続の型付けを扱う（設計書 01-12「Typing rules」「Properties to verify」）。
 -/
 
 namespace Benitoite.Release
@@ -56,7 +56,7 @@ theorem stateTy_iff {s : State} : StateTy P B s ↔ ∃ Eb, BuiltinOnly P B Eb �
       · rintro ⟨Eb, h3, Ψ, R, a, b, ε, h1, h2, h4, h5⟩; exact ⟨Ψ, R, a, b, ε, Eb, h1, h2, h3, h4, h5⟩
 
 
-/-- `StateTyE` は末尾の添字 Eb について単調である（L20.1 の試行の補題）。 -/
+/-- `StateTyE` は末尾の添字 Eb について単調である。 -/
 theorem StateTyE.mono {Eb Eb' : Eff} {s : State} (h : StateTyE P B Eb s) (hs : Eff.Sub Eb Eb') :
     StateTyE P B Eb' s := by
   cases s with
@@ -77,13 +77,12 @@ theorem StateTyE.mono {Eb Eb' : Eff} {s : State} (h : StateTyE P B Eb s) (hs : E
       obtain ⟨Ψ, R, a, b, ε, h1, h2, h3, h4⟩ := h
       exact ⟨Ψ, R, a, b, ε, h1, h2.mono_end hs, h3, h4⟩
 
-/-- 単調性からの拡大: 末尾の添字を `BuiltinOnly` を満たす上界へ広げられるなら、公開の `StateTy` に入る
-（L20.1 の試行の補題）。 -/
+/-- 単調性からの拡大: 末尾の添字を `BuiltinOnly` を満たす上界へ広げられるなら、公開の `StateTy` に入る。 -/
 theorem stateTy_of_stateTyE_sub {Eb Eb' : Eff} {s : State} (h : StateTyE P B Eb s)
     (hs : Eff.Sub Eb Eb') (hb : BuiltinOnly P B Eb') : StateTy P B s :=
   stateTy_iff.mpr ⟨Eb', hb, h.mono hs⟩
 
-/-- 旧の `BuiltinOnly`（L20.7 の前の定義）で型の付く状態は、新しい `StateTy` に入る（案 BA は `StateTy` に入る状態を
+/-- 旧の `BuiltinOnly`（`BuiltinOnlyOld`。原子は Top の名前の原子だけ）で型の付く状態は、新しい `StateTy` に入る（新しい定義は `StateTy` に入る状態を
 広げる）。 -/
 theorem stateTy_of_old {s : State} (h : ∃ Eb, BuiltinOnlyOld P B Eb ∧ StateTyE P B Eb s) : StateTy P B s := by
   obtain ⟨Eb, h1, h2⟩ := h

@@ -1,0 +1,74 @@
+characters_in_branches_follow_lean_rows: test
+dependent_function_result_local_obligations: test
+float_classification_branches_follow_lean_rows: test
+from_characters_conversion_follows_lean_rows: test
+generic_type_arguments_from_dependent_function_results: test
+generic_type_arguments_in_dependent_arguments: test
+list_append_closing_rows_follow_lean_entry: test
+list_at_calls_follow_lean_entry: test
+list_head_tail_append_precise_results: test
+list_length_precise_result_positions: test
+list_literal_arguments_follow_lean_entry: test
+list_literal_lengths_follow_lean_entry: test
+list_map_filter_bodies_check_as_user_definitions: test
+list_map_filter_precise_results: test
+map_set_from_list_type_argument_inference: test
+map_set_higher_precise_results: test
+map_set_list_conversion_contracts: test
+o124_integer_widths_and_signs: test
+o125_byte_value_range: test
+o126_character_value_range: test
+o127_string_character_range: test
+o128_float_and_float32: test
+o129_decimal_range_and_comparison: test
+o130_string_lengths: test
+o131_list_length: test
+o132_bytes_length: test
+o133_map_size_and_variance: test
+o134_set_size_and_invariance: test
+o135_record_fields_and_whole_condition: test
+o136_dependent_endpoints_and_linear_relations: test
+o137_arithmetic_contracts: test
+o138_branch_and_short_circuit_facts: test
+o139_named_function_and_lambda_contracts: test
+o140_higher_order_contracts: test
+o141_permission_uses_and_target_membership: test
+o142_nonempty_list_is_usable: test
+o143_same_length_index_is_usable: test
+o144_logic_measure_and_target_membership: test
+o167_inference_restrictions_and_their_contrasts: test
+parenthesized_values_follow_lean_entry: test
+range_checked_annotations_follow_lean_entry: test
+range_checked_projection_facts_follow_lean_entry: test
+range_checked_type_positions_follow_lean_entry: test
+range_get_from_calls_follow_lean_entry: test
+range_get_from_projection_rows_follow_lean_entry: test
+range_get_matches_the_retained_list_index: test
+range_integer_boundaries_and_error_show_are_preserved: test
+range_public_projection_annotations_follow_lean_entry: test
+range_public_projection_parameters_follow_lean_entry: test
+refinement_annotations_read_inferred_locals: test
+refinement_check_bare_and_widened_targets: test
+refinement_check_captured_environment: test
+refinement_check_environment_with_data_collection: test
+refinement_check_in_dependent_arguments: test
+refinement_check_none_sort_target: test
+refinement_check_on_list_length: test
+refinement_check_on_record_refinement: test
+refinement_check_on_recursive_data: test
+refinement_check_polymorphic_environment_two_data_types: test
+refinement_check_polymorphic_function_value: test
+refinement_check_polymorphic_set_and_map_environment: test
+refinement_check_runs: test
+refinement_check_uses_runtime_environment: test
+refinement_check_value_evaluated_once: test
+safe_list_access_returns_the_selected_element: test
+scope_matches_branches_follow_lean_rows: test
+unresolved_refinement_types_require_annotations: test
+value_arguments_instantiate_dependent_calls: test
+
+68 tests, 0 benchmarks
+    Blocking waiting for file lock on build directory
+   Compiling benitoite v0.0.13 (<repo>/crates/benitoite)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.92s
+     Running tests/refinement_domains.rs (target/debug/deps/refinement_domains-122372167e3c52e7)

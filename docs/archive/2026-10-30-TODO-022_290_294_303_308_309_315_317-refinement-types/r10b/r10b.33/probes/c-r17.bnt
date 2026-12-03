@@ -1,0 +1,12 @@
+function f(x: Integer, y: Integer) -> Integer{v | 0 < v}
+  if 0 < x and 0 < y then
+    return x
+  end if
+  return 1
+end function
+function h(b: Boolean{v | v = true}, x: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function main() -> Unit
+  ()
+end function

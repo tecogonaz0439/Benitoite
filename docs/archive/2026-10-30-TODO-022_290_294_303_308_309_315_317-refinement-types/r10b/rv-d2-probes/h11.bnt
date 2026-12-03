@@ -1,0 +1,6 @@
+function g(r: Reference[Integer{v | 0 < v}]) -> Reference[Integer{v | 0 <= v}]
+  return r
+end function
+function main() -> Unit
+  ()
+end function

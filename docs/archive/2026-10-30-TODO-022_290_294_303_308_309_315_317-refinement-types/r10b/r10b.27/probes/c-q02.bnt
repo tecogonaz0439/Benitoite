@@ -1,0 +1,9 @@
+data Box
+    Box(Integer{v | 0 < v})
+end data
+function f(xs: List[Integer]) -> List[Box]
+  return List.map(xs: xs, f: Box.Box)
+end function
+function main() -> Unit
+  ()
+end function

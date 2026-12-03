@@ -1,0 +1,74 @@
+{
+  "manifest": {
+    "named": [],
+    "p1OutsideByGroup": {},
+    "programs": [
+      {
+        "group": "golden",
+        "name": "照合.bnt",
+        "excluded": [],
+        "p1Outside": [],
+        "definitions": 1,
+        "scopes": {
+          "inScope": 1
+        },
+        "implementations": 0,
+        "surfaceChecks": 1,
+        "coverage": {
+          "matches": 1,
+          "bindings": 0
+        }
+      },
+      {
+        "group": "golden",
+        "name": "outside.bnt",
+        "excluded": [],
+        "p1Outside": [
+          "Task.all"
+        ],
+        "definitions": 1,
+        "scopes": {
+          "inScope": 1
+        },
+        "implementations": 0,
+        "surfaceChecks": 1,
+        "coverage": {
+          "matches": 1,
+          "bindings": 0
+        }
+      },
+      {
+        "group": "golden",
+        "name": "rejected.bnt",
+        "excluded": [
+          "Some(E0401)"
+        ],
+        "p1Outside": [],
+        "definitions": 0,
+        "scopes": {},
+        "implementations": 0,
+        "surfaceChecks": 0,
+        "coverage": null
+      }
+    ],
+    "namedVersions": {
+      "corpus": 19,
+      "table": 10,
+      "coverage": 9
+    }
+  },
+  "files": {
+    "independent-program-corpus.json": "{\"inputs\": []}\n",
+    "named-programs-builtins.json": "{\"version\": 10, \"inputs\": [{\"group\": \"golden\", \"name\": \"照合.bnt\", \"effects\": [], \"dataDecls\": [], \"primitives\": []}, {\"group\": \"golden\", \"name\": \"outside.bnt\", \"effects\": [], \"dataDecls\": [], \"primitives\": [{\"name\": \"Task.all\", \"kind\": \"primitive\"}]}, {\"group\": \"golden\", \"name\": \"rejected.bnt\", \"effects\": [], \"dataDecls\": [], \"primitives\": []}], \"standardTable\": {\"profile\": \"default\", \"revision\": 1, \"digest\": \"00f1237e2f4927516f9051a7ef0fad2b6ab3349873d91133eed02a04440b051e\"}}\n",
+    "named-programs-corpus.json": "{\"version\": 19, \"inputs\": [{\"group\": \"golden\", \"name\": \"照合.bnt\", \"excluded\": [], \"definitions\": [{\"name\": \"main\", \"scope\": {\"inScope\": {\"surface\": {\"implementation\": null}}}, \"annotations\": {\"tailMatch\": [1, 0]}, \"extra\": \"境界\"}]}, {\"group\": \"golden\", \"name\": \"outside.bnt\", \"excluded\": [], \"definitions\": [{\"name\": \"main\", \"scope\": {\"inScope\": {\"surface\": {\"implementation\": null}}}, \"annotations\": {\"tailMatch\": [1, 0]}, \"extra\": \"境界\"}]}, {\"group\": \"golden\", \"name\": \"rejected.bnt\", \"excluded\": [\"Some(E0401)\"], \"definitions\": []}], \"standardTable\": {\"profile\": \"default\", \"revision\": 1, \"digest\": \"00f1237e2f4927516f9051a7ef0fad2b6ab3349873d91133eed02a04440b051e\"}, \"annotations\": {\"tailMatch\": [2, 0]}}\n",
+    "named-programs-coverage.json": "{\"version\": 9, \"inputs\": [{\"group\": \"golden\", \"name\": \"照合.bnt\", \"matches\": [{}], \"bindings\": []}, {\"group\": \"golden\", \"name\": \"outside.bnt\", \"matches\": [{}], \"bindings\": []}, {\"group\": \"golden\", \"name\": \"rejected.bnt\", \"matches\": [], \"bindings\": []}]}\n",
+    "named-programs-stdlib.json": "{\"version\": 10, \"inputs\": [{\"group\": \"golden\", \"name\": \"照合.bnt\", \"functions\": [], \"impls\": [], \"standardRefs\": []}, {\"group\": \"golden\", \"name\": \"outside.bnt\", \"functions\": [], \"impls\": [], \"standardRefs\": []}, {\"group\": \"golden\", \"name\": \"rejected.bnt\", \"functions\": [], \"impls\": [], \"standardRefs\": []}], \"standardTable\": {\"profile\": \"default\", \"revision\": 1, \"digest\": \"00f1237e2f4927516f9051a7ef0fad2b6ab3349873d91133eed02a04440b051e\"}}\n",
+    "surface-check/input-0000/batch/report-0.json": "{\"version\": 2, \"inputKeys\": [{\"group\": \"golden\", \"input\": \"照合.bnt\"}], \"inputOutcomes\": [{\"status\": \"checked\"}], \"preparationErrors\": [], \"tailMatchAgrees\": true, \"outcomes\": [{\"group\": \"golden\", \"input\": \"照合.bnt\", \"kind\": \"definition\", \"definition\": \"main\", \"category\": \"matched\", \"unconvertiblePrims\": [], \"check\": {\"status\": \"accepted\", \"phase\": \"requiredCheck\", \"code\": null, \"location\": null, \"reason\": null}, \"proofExchange\": {\"basis\": {\"key\": {\"group\": \"golden\", \"input\": \"照合.bnt\", \"kind\": \"program\", \"name\": null}, \"proofSteps\": {\"value\": 7, \"source\": \"--proof-steps\"}, \"proofMultiplier\": 10, \"corpusSha256\": \"e1f9c9cc388a16ac82265e3a54d6e4a7c71fde9d1cbbf6d3c2c9c8a2ca5974b0\", \"builtinsSha256\": \"c64552743e50b5f78ad78a8635a1e543703fe790c07315330e827a8349d65fbf\", \"stdlibSha256\": \"06548cf458744dfbc3cc76e3a4b1dcf3a87551af0bec9ac30da637892e9d6ede\", \"entry\": {\"mode\": \"batch\", \"target\": \"main\", \"variant\": \"original\"}}, \"stage\": \"collected\", \"reason\": null, \"round\": 1, \"observations\": []}}, {\"group\": \"golden\", \"input\": \"照合.bnt\", \"kind\": \"definition\", \"definition\": \"std\", \"category\": \"matched\", \"unconvertiblePrims\": [], \"check\": {\"status\": \"accepted\", \"phase\": \"requiredCheck\", \"code\": null, \"location\": null, \"reason\": null}, \"proofExchange\": {\"basis\": {\"key\": {\"group\": \"golden\", \"input\": \"照合.bnt\", \"kind\": \"program\", \"name\": null}, \"proofSteps\": {\"value\": 7, \"source\": \"--proof-steps\"}, \"proofMultiplier\": 10, \"corpusSha256\": \"e1f9c9cc388a16ac82265e3a54d6e4a7c71fde9d1cbbf6d3c2c9c8a2ca5974b0\", \"builtinsSha256\": \"c64552743e50b5f78ad78a8635a1e543703fe790c07315330e827a8349d65fbf\", \"stdlibSha256\": \"06548cf458744dfbc3cc76e3a4b1dcf3a87551af0bec9ac30da637892e9d6ede\", \"entry\": {\"mode\": \"batch\", \"target\": \"std\", \"variant\": \"original\"}}, \"stage\": \"collected\", \"reason\": null, \"round\": 1, \"observations\": []}, \"standardBody\": true}], \"counts\": {\"matched\": 1, \"mismatched\": 0, \"outOfScope\": 0, \"lazyRestriction\": 0, \"tailMatchNormalized\": 0, \"preparationFailure\": 0}, \"nonTopRanges\": 3, \"standardBodies\": {\"checked\": 1, \"tailNotCompared\": 1}}\n",
+    "surface-check/input-0000/command.log": "",
+    "surface-check/input-0000/exchange/builtins.json": "{\"version\":10,\"inputs\":[{\"group\":\"golden\",\"name\":\"照合.bnt\",\"effects\":[],\"dataDecls\":[],\"primitives\":[]}],\"standardTable\":{\"profile\":\"default\",\"revision\":1,\"digest\":\"00f1237e2f4927516f9051a7ef0fad2b6ab3349873d91133eed02a04440b051e\"}}\n",
+    "surface-check/input-0000/exchange/corpus.json": "{\"version\":19,\"inputs\":[{\"group\":\"golden\",\"name\":\"照合.bnt\",\"excluded\":[],\"definitions\":[{\"name\":\"main\",\"scope\":{\"inScope\":{\"surface\":{\"implementation\":null}}},\"annotations\":{\"tailMatch\":[1,0]},\"extra\":\"境界\"}]}],\"standardTable\":{\"profile\":\"default\",\"revision\":1,\"digest\":\"00f1237e2f4927516f9051a7ef0fad2b6ab3349873d91133eed02a04440b051e\"},\"annotations\":{\"tailMatch\":[1,0]}}\n",
+    "surface-check/input-0000/exchange/stdlib.json": "{\"version\":10,\"inputs\":[{\"group\":\"golden\",\"name\":\"照合.bnt\",\"functions\":[],\"impls\":[],\"standardRefs\":[]}],\"standardTable\":{\"profile\":\"default\",\"revision\":1,\"digest\":\"00f1237e2f4927516f9051a7ef0fad2b6ab3349873d91133eed02a04440b051e\"}}\n",
+    "surface-check/input-0000/program/report-0.json": "{\"group\": \"golden\", \"input\": \"照合.bnt\", \"definition\": null, \"proofExchange\": {\"basis\": {\"key\": {\"group\": \"golden\", \"input\": \"照合.bnt\", \"kind\": \"program\", \"name\": null}, \"proofSteps\": {\"value\": 7, \"source\": \"--proof-steps\"}, \"proofMultiplier\": 10, \"corpusSha256\": \"e1f9c9cc388a16ac82265e3a54d6e4a7c71fde9d1cbbf6d3c2c9c8a2ca5974b0\", \"builtinsSha256\": \"c64552743e50b5f78ad78a8635a1e543703fe790c07315330e827a8349d65fbf\", \"stdlibSha256\": \"06548cf458744dfbc3cc76e3a4b1dcf3a87551af0bec9ac30da637892e9d6ede\", \"entry\": {\"mode\": \"program\", \"target\": null, \"variant\": \"original\"}}, \"stage\": \"collected\", \"reason\": null, \"round\": 1, \"observations\": []}, \"result\": {\"ok\": true}}\n",
+    "surface-check/proof-report.json": "{\"version\": 1, \"sourceArtifacts\": [{\"path\": \"named-programs-corpus.json\", \"bytes\": 718, \"sha256\": \"33e7a06b1b6e65fa07777f1bb3f144c81ae4036e532e8305ba5cc06d60b92245\"}, {\"path\": \"named-programs-builtins.json\", \"bytes\": 485, \"sha256\": \"e318fb46a40d5f5f02d217ef3cefbb6c23ac788c87304d7a3dceeb43c072d10d\"}, {\"path\": \"named-programs-stdlib.json\", \"bytes\": 444, \"sha256\": \"e817d9c98c10b99795253820a4cdea3afb290986badec076793f841c95940b99\"}], \"inputs\": [{\"key\": {\"group\": \"golden\", \"input\": \"照合.bnt\"}, \"outsideNames\": [], \"rustExcluded\": [], \"original\": {\"reason\": null, \"result\": {\"ok\": true}}, \"batch\": {\"reason\": null, \"report\": {\"path\": \"input-0000/batch/report-0.json\", \"bytes\": 2066, \"sha256\": \"d5edb9d6376fb513fe0ca5a06b2a2cacda373697855c3196135f10cddaf69a6e\"}, \"counts\": {\"matched\": 1, \"mismatched\": 0, \"outOfScope\": 0, \"lazyRestriction\": 0, \"tailMatchNormalized\": 0, \"preparationFailure\": 0}, \"reused\": 0, \"additionalQueries\": 0}}, {\"key\": {\"group\": \"golden\", \"input\": \"outside.bnt\"}, \"outsideNames\": [\"Task.all\"], \"rustExcluded\": [], \"original\": null, \"batch\": null}, {\"key\": {\"group\": \"golden\", \"input\": \"rejected.bnt\"}, \"outsideNames\": [], \"rustExcluded\": [\"Some(E0401)\"], \"original\": null, \"batch\": null}], \"counts\": {\"matched\": 1, \"mismatched\": 0, \"outOfScope\": 0, \"lazyRestriction\": 0, \"tailMatchNormalized\": 0, \"preparationFailure\": 0}, \"proofRuns\": [{\"key\": {\"group\": \"golden\", \"input\": \"照合.bnt\"}, \"entry\": {\"mode\": \"program\", \"target\": null, \"variant\": \"original\"}, \"final\": {\"path\": \"input-0000/program/report-0.json\", \"bytes\": 672, \"sha256\": \"e6cdc9e678a5804c89bf242ef9945ea39650d3917be879cc61a65b36f3103668\"}, \"rounds\": [{\"round\": 0, \"issued\": null, \"queries\": null, \"responses\": null, \"certificates\": null, \"recheck\": {\"path\": \"input-0000/program/report-0.json\", \"bytes\": 672, \"sha256\": \"e6cdc9e678a5804c89bf242ef9945ea39650d3917be879cc61a65b36f3103668\"}}], \"assessment\": {\"needed\": 0, \"proved\": 0, \"used\": 0, \"unused\": 0, \"undetermined\": 0, \"unresolved\": 0, \"rejectedCertificates\": 0, \"candidateKeyVariants\": 0, \"aboveProductionLimit\": 0, \"comparisonLimitExceeded\": 0, \"status\": \"complete\", \"reason\": null, \"p1Candidate\": false}}, {\"key\": {\"group\": \"golden\", \"input\": \"照合.bnt\"}, \"entry\": {\"mode\": \"batch\", \"target\": \"main\", \"variant\": \"original\"}, \"final\": {\"path\": \"input-0000/batch/report-0.json\", \"bytes\": 2066, \"sha256\": \"d5edb9d6376fb513fe0ca5a06b2a2cacda373697855c3196135f10cddaf69a6e\"}, \"rounds\": [{\"round\": 0, \"issued\": null, \"queries\": null, \"responses\": null, \"certificates\": null, \"recheck\": {\"path\": \"input-0000/batch/report-0.json\", \"bytes\": 2066, \"sha256\": \"d5edb9d6376fb513fe0ca5a06b2a2cacda373697855c3196135f10cddaf69a6e\"}}], \"assessment\": {\"needed\": 0, \"proved\": 0, \"used\": 0, \"unused\": 0, \"undetermined\": 0, \"unresolved\": 0, \"rejectedCertificates\": 0, \"candidateKeyVariants\": 0, \"aboveProductionLimit\": 0, \"comparisonLimitExceeded\": 0, \"status\": \"complete\", \"reason\": null, \"p1Candidate\": false}}, {\"key\": {\"group\": \"golden\", \"input\": \"照合.bnt\"}, \"entry\": {\"mode\": \"batch\", \"target\": \"std\", \"variant\": \"original\"}, \"final\": {\"path\": \"input-0000/batch/report-0.json\", \"bytes\": 2066, \"sha256\": \"d5edb9d6376fb513fe0ca5a06b2a2cacda373697855c3196135f10cddaf69a6e\"}, \"rounds\": [{\"round\": 0, \"issued\": null, \"queries\": null, \"responses\": null, \"certificates\": null, \"recheck\": {\"path\": \"input-0000/batch/report-0.json\", \"bytes\": 2066, \"sha256\": \"d5edb9d6376fb513fe0ca5a06b2a2cacda373697855c3196135f10cddaf69a6e\"}}], \"assessment\": {\"needed\": 0, \"proved\": 0, \"used\": 0, \"unused\": 0, \"undetermined\": 0, \"unresolved\": 0, \"rejectedCertificates\": 0, \"candidateKeyVariants\": 0, \"aboveProductionLimit\": 0, \"comparisonLimitExceeded\": 0, \"status\": \"complete\", \"reason\": null, \"p1Candidate\": false}}], \"commandExits\": [{\"key\": {\"group\": \"golden\", \"input\": \"照合.bnt\"}, \"artifact\": {\"path\": \"input-0000/command.log\", \"bytes\": 0, \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}, \"exit\": {\"code\": 0, \"signal\": null, \"timedOut\": false}, \"argv\": [\"surfaceCheck\", \"--proof-steps\", \"7\", \"--proof-multiplier\", \"10\"]}]}\n"
+  }
+}

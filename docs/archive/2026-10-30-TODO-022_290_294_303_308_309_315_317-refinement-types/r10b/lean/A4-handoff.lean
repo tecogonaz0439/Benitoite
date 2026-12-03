@@ -1,0 +1,34 @@
+import Benitoite
+
+/-! 第7.2節の公開名と実際の型の照合。privateの計算はソースで照合する。 -/
+#check Benitoite.Release.Refinement.Surface.Expr.valueOf?
+#check Benitoite.Release.Refinement.Val.toTerm?
+#check Benitoite.Release.Refinement.valueBindingRelation?
+#check Benitoite.Release.Refinement.valueBindingType
+#check Benitoite.Release.Refinement.bindingRelationEnabled
+#check Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingValue?
+#check Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingAt?
+#check Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingSeed?
+#check Benitoite.Release.Refinement.Surface.CheckValueBinding.bindingAs?
+#check Benitoite.Release.Refinement.Surface.CheckInfer.Sequence
+#check Benitoite.Release.Refinement.Surface.CheckOpenInfer.Sequence
+#check Benitoite.Release.Refinement.Surface.LetBindingSource.eligibleLet
+#check Benitoite.Release.Refinement.Surface.LetBindingSource.completeLetType
+#check Benitoite.Release.Refinement.Surface.LetBindingSource.containsRelation
+#check Benitoite.Release.Refinement.Surface.LetBindingSource.completeBlock
+#check Benitoite.Release.Refinement.Surface.LetBindingSource.completeProgram
+#check Benitoite.Release.Refinement.Surface.LetBindingSource.completeProgram_desugar_eq
+#check Benitoite.Release.Refinement.ValueSlot.retainableAt
+#check Benitoite.Release.Refinement.ValueSlot.transferLeaf_complete
+#check Benitoite.Release.Refinement.Surface.CheckOuterValues.Slot
+#check Benitoite.Release.Refinement.Surface.CheckOuterValues.slots
+#check Benitoite.Release.Refinement.Surface.CheckOuterValues.retainableLayer
+#check Benitoite.Release.Refinement.Surface.CheckOuterValues.replaceLayer
+#check Benitoite.Release.Refinement.Surface.CheckOuterValues.valueSlotsFree
+#check Benitoite.Release.Refinement.Surface.CheckOuterValues.outerValues?
+#check Benitoite.Release.Refinement.Surface.CheckOuterValues.outerTypeWithValues
+#check Benitoite.Release.Refinement.Ty.refinementPredicates
+#check Benitoite.Release.Refinement.Ty.core
+#check Benitoite.Release.Refinement.Ty.refineNorm
+#check Benitoite.Release.Refinement.Surface.ValueBindingAcceptanceExamples.dependent_named
+#check Benitoite.Release.Refinement.Surface.ValueBindingAcceptanceExamples.dependent_program

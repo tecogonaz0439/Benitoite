@@ -1,4 +1,4 @@
-// spec: 01-05 網羅性の検査
+// spec: 01-05 Exhaustiveness checking
 import Benitoite.Unofficial.IO.Console
 function classify(c: Character) -> Integer
   bind '\u{0}'..'\u{10ffff}' <- c

@@ -1,0 +1,21 @@
+function lt(a: Integer, b: Integer{v | a < v}) -> Unit
+  ()
+end function
+function inner2[T](a: Integer, x: T) -> T
+  return x
+end function
+function inner1[T](a: T) -> T
+  return a
+end function
+function takeL(n: Integer, xs: List[Integer{v | v < n}]) -> Unit
+  ()
+end function
+function inL[T](n: Integer, xs: List[T]) -> List[T]
+  return xs
+end function
+function g(a: Integer) -> Integer{v | a < v}
+  return inner2(a: a - 10, x: a - 5)
+end function
+function main() -> Unit
+  ()
+end function

@@ -22,6 +22,12 @@ end effect
 Reading the environment of the process.
 
 ```benitoite
+public function pathBases() -> Scope.PathBases uses Environment
+```
+
+Returns the path bases fixed for this run. Not an operation of Environment: a handler of Environment does not remove this effect.
+
+```benitoite
 public effect Exit
   /// Ends the run with the exit status `code`. It does not return.
   function exit[T](code: Integer) -> T

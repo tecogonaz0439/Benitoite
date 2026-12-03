@@ -1,0 +1,201 @@
+{
+  "base": "6045b73a37592d0c98e853acbd142857476001a9",
+  "recorded": "2026-11-13T13:05:41.069380+09:00",
+  "final_checkpoint": "s05-015.patch",
+  "formal_patch_bytes": 139555,
+  "formal_patch_sha256": "ee91373981dd6acb059de318c68443fdbe45f11316b163a91a18207fa0a07436",
+  "matches_final_checkpoint": true,
+  "formal_files": [
+    {
+      "path": "formal/Benitoite/Release/Refinement/AnnotationNormalize.lean",
+      "bytes": 11575,
+      "sha256": "93fb2136b0530994677b57f6caddfc1b2c19654c3f67d660ade4358e91938ce7"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/AnnotationNormalizeCommute.lean",
+      "bytes": 6632,
+      "sha256": "e353626a32ffe09d1d89ed6cd2c1937ea572c42b5328950faadedc38cc9009a4"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/AnnotationNormalizeTyping.lean",
+      "bytes": 66387,
+      "sha256": "afaa71a715d910b717b2126e35126d128dc50a6aaf1d71204fd986839d394f51"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/BuiltinTypingTransport.lean",
+      "bytes": 12218,
+      "sha256": "1a583ccb756412eae7f0bffc9cc2536c8eeafb63ea3ad85d833a20dd1ce90734"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/ContextNormTransport.lean",
+      "bytes": 43695,
+      "sha256": "3369387382318738a913b6918b03c6a8c7aa86edeef18e5e87bcaf731063125c"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/ContextTransport.lean",
+      "bytes": 17301,
+      "sha256": "c6fece19da2d29df9e38915bc7538f08211fe4898911acbda32faa804b43cbae"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/HandlerContracts.lean",
+      "bytes": 6140,
+      "sha256": "50a413e26fc2cc295746c0001c447ce579ec3272d7da8cbd90580e7196ebcad1"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/HandlerGeneral.lean",
+      "bytes": 115029,
+      "sha256": "cf973f5adab3928cd2a24c8a33aa7d9470784423b54070eef4a34727e6510d9c"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/HandlerOperation.lean",
+      "bytes": 21914,
+      "sha256": "122e0bf84a65bc003b5eab5f6a7f3fa0db8b713828fe0a556b6c0e7fde4ed4cf"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/LocalRefsFixed.lean",
+      "bytes": 22185,
+      "sha256": "14bc2c4c111e215fd27795de90685d6ee914e5e8d7ef407a336307f67b9e59d4"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/LocalResolveLemmas.lean",
+      "bytes": 18762,
+      "sha256": "f60d99f7f1c153598f1b7de84ea8e298b4051babc32602501dbd283d70d03010"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/LocalTyping.lean",
+      "bytes": 15396,
+      "sha256": "e6e48fa34fea405b4ba32dcd35db18d36fb450ded0c9b87e39ca4ef81f05bd9e"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/MainProgress.lean",
+      "bytes": 50519,
+      "sha256": "96b7b7604a34bc25b2633ea5a706e025acc2a265d2c7634671249a14a0c0c73d"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/Narrowing.lean",
+      "bytes": 47818,
+      "sha256": "b98568f7f3dffa9114bd0c75668c98623c1a783fb4a5cd732c397493ed4e4f42"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/ProgramExtensionTransport.lean",
+      "bytes": 74015,
+      "sha256": "21c80d9308f4dd38f3bd6e987a572c798d6c0ad9173c03298c9287ca0a77ce87"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RangeClauseContracts.lean",
+      "bytes": 3690,
+      "sha256": "a75093f23508eeb8fe9839eb53c8fc650f1d28e3e0238b7e3a8fb70d006ab5e9"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RangeReferenceReflection.lean",
+      "bytes": 9995,
+      "sha256": "5f81826cd8d91527b2984430b9a5b009406cc235f44c9b7581a5e26f9597cd75"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RangeSourceProperties.lean",
+      "bytes": 20159,
+      "sha256": "a892510898714f298c9066a7c9aa58c5ab6129b1cf73c79cf95944e2555ca29f"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/RangeValueShift.lean",
+      "bytes": 6553,
+      "sha256": "0ca118b153fd40913e49eda44aa491417fb4a41f3ba385a95a7cc87a91cf31a9"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/ReadLocalRefs.lean",
+      "bytes": 27868,
+      "sha256": "ffb96f38f9ba09d8598eb7a39fc98d4704a04c29e32897c645d5c6a128a8cf7f"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/SafeCheckPreservation.lean",
+      "bytes": 23927,
+      "sha256": "55ee923362905aaeda74b11e6e73cf54ec28f5b3f1e451499e48730aafa8b706"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/SafeCheckTyping.lean",
+      "bytes": 13848,
+      "sha256": "1e1c671d40c6d2d2eee09fd9df8597a6171f60d69b4c58e5c82cfbbe8eb5f5fa"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/StartLamNames.lean",
+      "bytes": 37990,
+      "sha256": "ec91a50ebdd959c8c80e5bea63509864b0b19867c7604b9d28dd63d5d1a786fe"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/SubstCongruence.lean",
+      "bytes": 13745,
+      "sha256": "35cb06a6206aaa1cb57e1748550e87f8c5a7cf36c112bdeebd2c2bbe2acad22c"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/SubstTyping.lean",
+      "bytes": 114402,
+      "sha256": "5e3e77ade4353207ad440f9077fbaa8d6c8a5044bacccafc616a3a59f93a19cf"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/SurfaceTargetClauseExamples.lean",
+      "bytes": 32768,
+      "sha256": "b7dee763b441dbbbb0548cc72289e015b7b54c5828b8424861e0525fd7e452f6"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/TypeShiftTyping.lean",
+      "bytes": 29129,
+      "sha256": "9eaf09affe5651dfd3b663b4a7e6ff6f1deda0fd7f0cd0888a040cdd8e6a4254"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/TypeSubstCallSites.lean",
+      "bytes": 16099,
+      "sha256": "e4bee8653f84e8ca0bda50532a156ba580b300f1a3270396ff346453e61b7a8a"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/TypeSubstLocalSignature.lean",
+      "bytes": 14038,
+      "sha256": "8f9dabbabe2e05cc00c3cddb07d0e502d0eb19b8a77b3722c3a957db4e887c89"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/TypeSubstTyping.lean",
+      "bytes": 101291,
+      "sha256": "a09511932964e0a9c5ef3d3fc0423959f59252fd83198af420074803868e2ed0"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/TypedValueReferenceSupport.lean",
+      "bytes": 17113,
+      "sha256": "910ab8bbb36245ba55d976365636beb11a4c9b78216b8af9c96082b7b09ff5a6"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/Typing.lean",
+      "bytes": 40884,
+      "sha256": "7f26fcd9df8e1de9b1b3925b4ee7061bca9fd2ada57d1fe34d46b27ea3ab16a6"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/TypingShift.lean",
+      "bytes": 70796,
+      "sha256": "9f6c46285b59fde7918c7c1352dcd80a143a16327dedcf931131834ec6edbe8a"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/ValueReferenceSupport.lean",
+      "bytes": 26030,
+      "sha256": "2027f3ad62d807ae55bd7628cf0b852bf2473e2f78afcae839be25e9ae6abd18"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/ValueRenameAlgebra.lean",
+      "bytes": 5368,
+      "sha256": "b5fa181a28609bc3437e6c8b94cebd74f68e534b6dbdf33ccb35b91e8b1c9550"
+    },
+    {
+      "path": "formal/Benitoite/Release/Refinement/ValueSubstRanges.lean",
+      "bytes": 2181,
+      "sha256": "e53f525e2bb44a3f56ea495001208d8d29261cd650f4da86bcc5069726c85776"
+    }
+  ],
+  "new_lean_files": [
+    "formal/Benitoite/Release/Refinement/RangeClauseContracts.lean",
+    "formal/Benitoite/Release/Refinement/RangeReferenceReflection.lean",
+    "formal/Benitoite/Release/Refinement/TypedValueReferenceSupport.lean",
+    "formal/Benitoite/Release/Refinement/ValueReferenceSupport.lean"
+  ],
+  "target_builds": 49,
+  "target_successes": 15,
+  "target_intermediate_failures": 34,
+  "intermediate_lean_diagnostics": 159,
+  "target_wall_seconds_sum": 1672.912
+}

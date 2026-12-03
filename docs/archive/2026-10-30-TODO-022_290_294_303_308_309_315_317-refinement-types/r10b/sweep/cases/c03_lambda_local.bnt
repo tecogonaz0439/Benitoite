@@ -1,0 +1,9 @@
+function bad() -> Unit
+  bind f <- lambda(y: Integer{v | 0 < v}) -> Unit
+    ()
+  end lambda
+  f(0)
+end function
+function main() -> Unit
+  ()
+end function

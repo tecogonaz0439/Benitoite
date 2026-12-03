@@ -1,0 +1,10 @@
+function keep(n: Integer, r: Reference[Integer{v | n < v}]) -> Reference[Integer{v | n < v}]
+  return r
+end function
+function setz(r: Reference[Integer]) -> Unit uses State
+  Reference.set(reference: r, value: 0)
+end function
+function main() -> Unit uses State
+  bind r1: Reference[Integer{v | 5 < v}] <- Reference.new(6)
+  setz(r: keep(n: 5, r: r1))
+end function

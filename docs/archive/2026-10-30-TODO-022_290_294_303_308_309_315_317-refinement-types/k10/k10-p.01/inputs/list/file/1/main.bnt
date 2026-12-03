@@ -1,0 +1,17 @@
+function one() -> Integer{v | v = 1}
+  1
+end function
+
+function needOnes(xs: List[Integer{v | v = 1}]) -> Unit
+  ()
+end function
+
+@proofSteps(1)
+function probe() -> Unit
+  bind xs <- [1, one()]
+  needOnes(xs: xs)
+end function
+
+function main() -> Unit
+  ()
+end function

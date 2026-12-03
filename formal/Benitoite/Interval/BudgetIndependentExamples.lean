@@ -5,7 +5,7 @@ import Benitoite.Interval.BudgetIndependentSound
 
 親と子の候補の分離、元の番号、環境の一時保持、途中停止での保持を確認する。
 未知の構成子への振り分けとは区別する。
-（設計書 01-12「区間解析の独立入力の保存と保証」）。
+（設計書 01-12「Saving and guaranteeing independent inputs in interval analysis」）。
 -/
 namespace Benitoite.Interval.BudgetAnalysis
 open Benitoite.Surface Benitoite.Release Budget
@@ -98,5 +98,22 @@ private def parent : Context := {
     forgetting.2.budget.body.saved = 1 ∧ forgetting.2.budget.body.temporary = 0 ∧
     status depth.1 = some .depth ∧ entries depth.2 = [(7, [])] ∧
     depth.2.budget.body.saved = 1 ∧ depth.2.budget.body.temporary = 0
+
+-- 保存した入力自身の返却域を読み、親へはその値も未対応の印も返さない。
+#guard
+    let type : Ty := .base .integer
+    let ret := Expr.returnE type one
+    let unrecognized : Expr := .literal (.string "opaque")
+    let work := do
+      independent 12 emptyEnv (.expr ret)
+      independent 12 emptyEnv (.block (.discard unrecognized (.last ret)))
+    let final := (work {} { next := key }).2
+    !final.unsupported &&
+      (match final.independentRev with
+       | [unknown, complete] => decide (unknown.unsupported = true ∧ complete.unsupported = false ∧
+           unknown.returned.rangeKind .integer64 = top ∧
+           complete.returned.rangeKind .integer64 = normalize 1 1 ∧
+           complete.key.surfacePreorder = 7 ∧ unknown.key.surfacePreorder = 9)
+       | _ => false)
 
 end Benitoite.Interval.BudgetAnalysis

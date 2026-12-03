@@ -1,0 +1,4 @@
+function main() -> Unit
+  bind bad: UnsignedInteger32 <- 4294967296u32
+  ()
+end function

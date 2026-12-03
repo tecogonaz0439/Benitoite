@@ -1,5 +1,5 @@
 //! 通常の検査と同じ入力から、区間解析の消費を記録する検査補助
-//! （設計書 02-05「区間解析の駆動と予算」、07-03「テストの設計の原則」）。
+//! （設計書 02-05「Driver and budgets for interval analysis」、07-03「Test design principles」）。
 //! 型の誤りがある検査でも、有効な本体の消費を未取得にしない。
 // テストの失敗は panic で表す（AGENTS.md「`#[allow]` を書いてよい箇所」）。
 #![allow(
@@ -62,12 +62,14 @@ fn observe(entry: &EntrySpec, fs: &dyn ModuleFs, require_main: bool) -> Value {
                 &mut ids,
                 None,
             );
-            let (types, _, records) = crate::typeck::typecheck_with_interval_observations(
+            let (_, limits) = resolve_limits(&loaded.limits, &LimitOverrides::default());
+            let (types, _, records) = crate::typeck::typecheck_observed(
                 &loaded.modules,
                 &loaded.asts,
                 &loaded.sources,
                 &resolved,
                 require_main,
+                Some(&limits),
             );
             summary = types.interval_analysis();
             observed = records;
@@ -91,7 +93,7 @@ fn observe(entry: &EntrySpec, fs: &dyn ModuleFs, require_main: bool) -> Value {
 #[test]
 fn interval_inventory_matches_pipeline() {
     // 本番の段と同じスタックで check_stages を呼ぶため、共通の入口を使う
-    // （設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // （設計書 02-01「Function calls and the language implementation stack」）。
     super::on_large_stack(run).unwrap();
 }
 
@@ -118,6 +120,17 @@ fn run() {
                 assert!(row["summary"]["operations"].as_u64().unwrap() > 0);
             }
         }
+        let (entry, fs) = memory_entry_with_form(
+            &[
+                ("main.bnt", b"function shift(x: Integer{v | 0 < v}) -> Integer{v | 1 < v}\n  return x + 1\nend function\n"),
+                ("package.bnt", b"limits\nproof-steps \"1\"\nend limits\n"),
+            ],
+            EntryForm::Project,
+        );
+        let row = observe(&entry, &fs, false);
+        assert_eq!(row["stage"], "typecheck");
+        assert_eq!(row["errors"], 1);
+        assert_eq!(row["accepted"], false);
         return;
     };
     let requests: Value = serde_json::from_slice(&std::fs::read(request).unwrap()).unwrap();
@@ -130,11 +143,15 @@ fn run() {
         .unwrap();
     for input in requests["inputs"].as_array().unwrap() {
         let path = root.join(input["path"].as_str().unwrap());
-        let require_main = input["command"] == "check";
-        let entries = if require_main {
-            vec![entry_spec(&path).unwrap()]
-        } else {
-            crate::cli::tools::test_runner::test_entries(&[path]).unwrap()
+        // check と test では同じパスでも読む入口が異なる。未知の指定を test とみなすと
+        // 別の入力の計上になる（設計書 07-04「Connecting to full comparison including interval analysis」）。
+        let (entries, require_main) = match input["command"].as_str() {
+            Some("check") => (vec![entry_spec(&path).unwrap()], true),
+            Some("test") => (
+                crate::cli::tools::test_runner::test_entries(&[path]).unwrap(),
+                false,
+            ),
+            _ => panic!("invalid inventory command: {input}"),
         };
         let targets: Vec<_> = entries
             .iter()

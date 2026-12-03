@@ -16,9 +16,15 @@ import json
 import gzip
 import shutil
 import subprocess
+import sys
 import tempfile
+from time import monotonic
 
 FORMAL = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(FORMAL.parent/'scripts/check'))
+from interval_artifacts import INTERVAL_EXCHANGE_VERSION, read_interval_report
+sys.path.pop(0)
+
 INTEGER = {'base': {'name': 'Integer'}}
 BOOLEAN = {'base': {'name': 'Boolean'}}
 ZERO = {'body': {'operations': '0', 'temporary': '0', 'saved': '0', 'peak': '0'},
@@ -69,9 +75,18 @@ def normal(n):
     return {'normal': {'integer': str(n)}}
 
 
+def widths(rng):
+    return {name: rng for name, _, _ in WIDTHS}
+
+
 def expected(rng, cost, warnings=(), boolean_range=(False, False), other=False,
-             may_fail=False, coverage='complete'):
+             may_fail=False, coverage='complete', returned_integer=None):
+    default_range = 'bottom' if coverage == 'complete' else 'top'
+    if returned_integer is None:
+        returned_integer = default_range
     return dict(integer=rng, boolean=list(boolean_range), other=other, mayFail=may_fail,
+                widths=widths(default_range), nonIntegerOther=other,
+                returnedInteger=returned_integer, returnedWidths=widths(default_range),
                 warnings=list(warnings), coverage=coverage, after=after(*cost))
 
 
@@ -89,7 +104,7 @@ def definition(label, body, types, sources, expect, evaluation):
         ops, saved, peak = (int(whole[k]) for k in ('operations', 'saved', 'peak'))
         expect['context'] = context(name, max(0, ops-1), saved, peak, ops, 0, peak, len(types),
                                     expect['coverage'] == 'unsupported')
-    return dict(name=name, kind='function', params=[], type=types[0], body=body,
+    return dict(name=name, kind='function', params=[], rangeParams=[], type=types[0], body=body,
                 types=[dict(key=[name, str(i)], type=ty) for i, ty in enumerate(types)],
                 sourceKeys=[[name, str(i)] for i in sources], expected=expect,
                 evaluation=evaluation)
@@ -108,12 +123,12 @@ def input_expected(state, phases=(), skipped=0, definitions=1):
 
 
 def corpus(profile, definitions):
-    return dict(kind='interval-corpus', version=1, surfaceVersion=14,
+    return dict(kind='interval-corpus', version=INTERVAL_EXCHANGE_VERSION, surfaceVersion=18,
                 traversalVersion=1, profile=profile, inputs=[input_of(d) for d in definitions])
 
 
 def fixtures():
-    # 消費表はD16の単位の手計算。各inputは新しい共有状態から始まる。
+    # 消費表は予算の計上の単位の手計算（設計書01-12「Budget state and accounting in interval analysis」）。各inputは新しい共有状態から始まる。
     # 空引数の準備は本体2操作。N式は2N操作・N対応、Block.lastは1操作。
     # moduleの1操作をwholeへ足す。終了時はbodyが0へ戻る。
     # 保持は出力枠1、保存した対応、同時に生きる作業枠、警告だけを数える。
@@ -144,7 +159,7 @@ def fixtures():
                            dict(outcome={'failed': 'overflow'}, trace=[event(name, 1, 'neg', [-(2**63)], {'failed': 'overflow'})])))
     flow = []
     flow.append(definition('returned', last({'returnE': {'ret': INTEGER, 'inner': integer(7)}}),
-                           [INTEGER]*3, [], expected('bottom', (10, 4, 9)),
+                           [INTEGER]*3, [], expected('bottom', (10, 4, 9), returned_integer=interval(7)),
                            dict(outcome={'returned': {'integer': '7'}}, trace=[])))
     for label, op, a, b in [('shortAnd', 'and', False, True), ('shortOr', 'or', True, False)]:
         flow.append(definition(label, last({op: dict(lhs=boolean(a), rhs=boolean(b))}), [BOOLEAN]*4, [],
@@ -180,8 +195,12 @@ def fixtures():
     ex = expected('top', (16, 10, 16), boolean_range=(True, True), other=True,
                   may_fail=True, coverage='unsupported')
     ex['independent'] = [dict(key=[name, '2'], integer='top', boolean=[False, False], other=False,
+                             widths=widths('bottom'), nonIntegerOther=False,
+                             returnedInteger='bottom', returnedWidths=widths('bottom'),
                              warnings=[warning(name, 2, 'intDiv', 'zeroDivisor')], coverage='complete'),
                          dict(key=[name, '5'], integer=interval(9), boolean=[False, False], other=False,
+                             widths=widths('bottom'), nonIntegerOther=False,
+                             returnedInteger='bottom', returnedWidths=widths('bottom'),
                              warnings=[], coverage='complete')]
     flow.append(definition('independent', last({'pipe': dict(lhs=binary('intDiv', integer(8), integer(0)),
                                                             rhs=integer(9))}),
@@ -223,7 +242,7 @@ def typed_normal(name, value):
 
 def call(declaration, args, labels, positions, primitive=False):
     return {'call': dict(callee={('primName' if primitive else 'funName'):
-                                dict(name=declaration, tys=[], effs=[])},
+                                dict(name=declaration, tys=[], effs=[], ranges=[])},
                          labels=labels, positions=positions, args=args)}
 
 
@@ -276,7 +295,7 @@ def extra_fixtures():
                                   (12, 5+bool(cause), 10+bool(cause)),
                                   [warning('M.'+label, 1, op, cause)] if cause else [], may_fail=bool(cause))),
                                 dict(outcome=outcome, trace=[event('M.'+label, 1, op, [a, b], outcome)])))
-    # 全てのprofileに非Topの独立期待がある。base/flowの期待は変更しない。
+    # 全てのprofileに非Topの独立期待がある。
     width_corpus = corpus('width', width)
     domain = corpus('domain', [])
     shift_types = [('Integer', INTEGER, 64, True), ('Integer64', INTEGER, 64, False),
@@ -296,8 +315,10 @@ def extra_fixtures():
                 outside = amount < 0 or amount >= bits
                 warns = [dict(key=['M.'+label, '1'], operation={'standard': declaration}, cause='outsideDomain')] if outside else []
                 cost = (45 if reverse else 43, 6+outside, 14 if reverse else 13)
+                byte = ty['base']['name'] == 'Byte'
                 ex = extended(expected('bottom' if outside else 'top', cost, warns,
-                                       boolean_range=(not outside, not outside), other=not outside, may_fail=True), unknown=not outside)
+                                       boolean_range=(not outside, not outside), other=not outside, may_fail=True,
+                                       coverage='unsupported' if byte else 'complete'), unknown=not outside)
                 operand = integer(1) if ty == INTEGER else (typed_literal(ty['base']['name'], 1) if ty['base']['name'] != 'Byte'
                                                            else {'literal': {'value': {'byte': {'value': 1}}}})
                 args = [integer(amount), operand] if reverse else [operand, integer(amount)]
@@ -310,8 +331,7 @@ def extra_fixtures():
                     return {ty['base']['name']: '1'}
                 ev = dict(outcome=outcome, trace=[dict(key=['M.'+label, '1'], operation={'standard': declaration},
                           arguments=[cv(), {'integer': str(amount)}], result=outcome)]) if outside else {'excluded': 'unknownFailure'}
-                if ty['base']['name'] == 'Byte':
-                    ex['coverage'] = 'unsupported'
+                if byte:
                     ev = {'excluded': 'notClosedOrFuel'}
                 d = definition(label, last(source), types, [1], ex, ev)
                 domain['inputs'].append(standard_input(d, [binding], [(1, declaration)]))
@@ -388,6 +408,20 @@ class Runner:
     def __init__(self, directory, executable):
         self.directory, self.executable, self.calls = directory, executable, 0
 
+    def validate_source(self, observations, manifest):
+        from interval_source_compare import validate_source_artifacts
+
+        deadline = monotonic() + 600
+
+        def validate(observations, manifest):
+            result = subprocess.run([str(self.executable), 'validate-source', str(observations), str(manifest)],
+                                    capture_output=True, text=True, timeout=max(0, deadline-monotonic()))
+            assert result.returncode == 0, ('Lean source reader', result.returncode, result.stderr)
+
+        validate_source_artifacts(observations, manifest, validate)
+        # 分割した起動は元の一組の検査として数える（設計書 07-04「Connecting to full comparison including interval analysis」）。
+        self.calls += 1
+
     def invoke(self, label, mode, c, code, contains=None):
         source, report = self.directory/(label+'.json'), self.directory/(label+'.report.json')
         source.write_text(c if isinstance(c, str) else json.dumps(c, ensure_ascii=False, separators=(',', ':')))
@@ -398,7 +432,7 @@ class Runner:
         # IO失敗のメッセージにも一時パスを残さない。
         (self.directory/(label+'.stderr')).write_text(p.stderr.replace(str(self.directory), '<tmp>'))
         assert p.returncode == code, (label, p.returncode, code, p.stdout, p.stderr)
-        value = json.loads(report.read_text())
+        value = read_interval_report(report)
         # 実ソースの再入力は material と観測から作る複写であり、圧縮して保存する。
         # Lean へ渡す内容は変えず、再現に必要な全文も残す。
         if label.startswith('source-analysis-'):
@@ -437,6 +471,13 @@ def exercise_source(runner, directory):
     accepted = runner.invoke('source-point', 'analyze', point, 0)
     assert accepted['matched'] and accepted['accepted']
     assert accepted['informativeCount'] == '1'
+    for field in ['returnedInteger', 'returnedWidths']:
+        changed = copy.deepcopy(point)
+        del definition_rows(changed)[0]['expected'][field]
+        refused = runner.invoke('source-missing-'+field, 'analyze', changed, 2, field)
+        assert not refused['accepted']
+    old_surface = dict(point, surfaceVersion=17)
+    runner.invoke('source-old-surface', 'analyze', old_surface, 2, 'unsupported Surface version')
     assert len(r['inputs']) == len(records)
     arithmetic, declarations, heads = set(), set(), dict(primName=0, funName=0)
     target_count = occurrences = synthetic = 0
@@ -577,15 +618,16 @@ def exercise_profiles(runner, corpora):
         head = definition_rows(changed)[0]['body']['last']['expr']['call']['callee']
         if kind == 'operation':
             value = head.pop('primName')
-            head['opName'] = dict(name=value['name'], tys=[])
+            head['opName'] = dict(name=value['name'], tys=[], ranges=[])
         else:
-            head['primName']['tys' if kind == 'typed' else 'effs'] = [INTEGER] if kind == 'typed' else [{'name': {'value': 'Console.Write'}}]
+            head['primName']['tys' if kind == 'typed' else 'effs'] = [INTEGER] if kind == 'typed' else [{'name': {'value': 'Console.Write', 'ix': {'fixed': 'top'}}}]
         runner.invoke('profile-head-'+kind, 'analyze', changed, 2)
     # 幅付きの全域だけを返す別本体を、Integer64欄のbottomだけで非Topと数えない。
     ty = {'base': {'name': 'Integer8'}}
     lazy = {'lazyT': {'elem': ty}}
     d = definition('lazyWidthTop', last({'lazyE': {'body': last({'local': {'index': 0}})}}),
-                   [lazy, lazy, ty], [], extended(expected('top', (0, 0, 0), other=True), unknown=True),
+                   [lazy, lazy, ty], [], extended(expected('top', (0, 0, 0), other=True,
+                                                           coverage='unsupported'), unknown=True),
                    {'excluded': 'parameters'})
     d['params'] = [ty]
     c = corpus('width', [d])
@@ -647,7 +689,193 @@ def exercise_entry_modules(runner, base):
     runner.invoke('module-stale-key', 'analyze', changed, 2, 'type correspondence')
 
 
+def exercise_returned(runner):
+    name = 'M.independentReturn'
+    parent = expected('top', (18, 11, 18), boolean_range=(True, True), other=True,
+                      may_fail=True, coverage='unsupported')
+    parent['independent'] = [
+        dict(key=[name, '2'], integer='top', boolean=[False, False], other=False,
+             widths=widths('bottom'), nonIntegerOther=False,
+             returnedInteger='bottom', returnedWidths=widths('bottom'),
+             warnings=[warning(name, 2, 'intDiv', 'zeroDivisor')], coverage='complete'),
+        dict(key=[name, '5'], integer='bottom', boolean=[False, False], other=False,
+             widths=widths('bottom'), nonIntegerOther=False,
+             returnedInteger=interval(17), returnedWidths=widths('bottom'),
+             warnings=[], coverage='complete'),
+    ]
+    returned = {'returnE': {'ret': INTEGER, 'inner': integer(17)}}
+    independent = definition('independentReturn', last({'pipe': dict(
+        lhs=binary('intDiv', integer(8), integer(0)), rhs=returned)}),
+        [INTEGER]*7, [2], parent, {'excluded': 'notClosedOrFuel'})
+
+    int8 = {'base': {'name': 'Integer8'}}
+    int16 = {'base': {'name': 'Integer16'}}
+    lambda_type = {'fn': {'names': [], 'params': [], 'ret': int8, 'eff': []}}
+    lazy_type = {'lazyT': {'elem': int16}}
+    returned8 = {'returnE': {'ret': int8, 'inner': typed_literal('Integer8', 11)}}
+    returned16 = {'returnE': {'ret': int16, 'inner': typed_literal('Integer16', 13)}}
+    # 到達不能な末尾の正常型は Boolean。返却型はラムダの宣言の Integer8。
+    lambda_body = {'discard': dict(expr=returned8, rest=last(boolean(False)))}
+    lam = definition('lambdaReturn', last({'lam': dict(
+        names=[], params=[], ret=int8, eff=[], body=lambda_body)}),
+        [lambda_type, lambda_type, int8, int8, BOOLEAN], [],
+        expected('top', (13, 6, 13), boolean_range=(True, True), other=True,
+                 may_fail=True, coverage='unsupported'), {'excluded': 'notClosedOrFuel'})
+    lazy = definition('lazyReturn', last({'lazyE': dict(body=last(returned16))}),
+        [lazy_type, lazy_type, int16, int16], [],
+        expected('top', (11, 5, 12), boolean_range=(True, True), other=True,
+                 may_fail=True, coverage='unsupported'), {'excluded': 'notClosedOrFuel'})
+
+    original = corpus('flow', [independent, lam, lazy])
+    set_fuel(original, selected_fuel(original))
+    embedded = [
+        ('M.lambdaReturn%body:1:0', 'Integer8', 11, (39, 13, 18), (10, 5, 10, 39, 8, 18, 4)),
+        ('M.lazyReturn%body:1:0', 'Integer16', 13, (31, 11, 16), (8, 4, 9, 31, 7, 16, 3)),
+    ]
+    for input_, (name, kind, value, cost, before) in zip(original['inputs'][1:], embedded):
+        ex = expected('bottom', cost)
+        ex['returnedWidths'][kind] = interval(value)
+        ex['context'] = context(name, *before)
+        input_['expectedBodies'] = [dict(definition=name, expected=ex)]
+
+    report = runner.invoke('returned-positions', 'analyze', original, 0)
+    assert report['matched'] and report['accepted']
+    assert report['comparedCount'] == '5'
+    actual = report['inputs'][0]['bodies'][0]['actual']
+    saved = actual['independent'][1]
+    assert actual['returnedInteger'] == 'top' and actual['returnedWidths'] == widths('top')
+    assert saved['key'] == ['M.independentReturn', '5']
+    assert saved['integer'] == 'bottom' and saved['returnedInteger'] == interval(17)
+    for input_, (name, kind, value, _, _) in zip(report['inputs'][1:], embedded):
+        row = input_['bodies'][1]
+        assert row['definition'] == name and row['mismatches'] == []
+        assert row['actual']['widths'] == widths('bottom')
+        assert row['actual']['returnedWidths'][kind] == interval(value)
+        assert row['actual']['flow']['returned'] == dict(kind=kind, interval=interval(value))
+    assert report['inputs'][1]['bodies'][1]['actual']['flow']['normal'] == {'boolean': [False, False]}
+
+    def embedded_expected(c):
+        return c['inputs'][1]['expectedBodies'][0]['expected']
+
+    def saved_expected(c):
+        return definition_rows(c)[0]['expected']['independent'][1]
+
+    for label, mutate, name, field in [
+        ('independent', lambda c: saved_expected(c).update(returnedInteger=interval(18)),
+         'M.independentReturn', 'independent'),
+        ('top', lambda c: saved_expected(c).update(returnedInteger='top'),
+         'M.independentReturn', 'independent'),
+        ('normal-bottom', lambda c: saved_expected(c).update(integer=interval(17)),
+         'M.independentReturn', 'independent'),
+        ('embedded', lambda c: embedded_expected(c)['returnedWidths'].update(Integer8=interval(12)),
+         'M.lambdaReturn%body:1:0', 'returnedWidths'),
+        # ラムダで return した後の false を、返却域を変えずに正常域へ混ぜる。
+        ('following-sentinel', lambda c: embedded_expected(c).update(boolean=[True, False]),
+         'M.lambdaReturn%body:1:0', 'boolean'),
+    ]:
+        changed = copy.deepcopy(original)
+        mutate(changed)
+        report = runner.invoke('mismatch-returned-'+label, 'analyze', changed, 1)
+        assert not report['matched'] and not report['accepted'] and report['comparedCount'] == '5'
+        assert [(row['definition'], row['mismatches']) for input_ in report['inputs']
+                for row in input_['bodies'] if row['mismatches']] == [(name, [field])]
+
+    for position, select, label in [
+        ('parent', lambda c: definition_rows(c)[0]['expected'], 'expected'),
+        ('embedded', embedded_expected, 'expected'),
+        ('independent', saved_expected, 'independent expected'),
+    ]:
+        for field in ('widths', 'nonIntegerOther', 'returnedInteger', 'returnedWidths'):
+            changed = copy.deepcopy(original)
+            select(changed).pop(field)
+            runner.invoke(f'missing-{position}-{field}', 'analyze', changed, 2,
+                          f'missing {label} field: {field}')
+        for field in ('widths', 'returnedWidths'):
+            changed = copy.deepcopy(original)
+            select(changed)[field].pop('Integer8')
+            runner.invoke(f'missing-{position}-{field}-entry', 'analyze', changed, 2,
+                          f'missing {field} field: Integer8')
+
+    for field in ('next', 'identities'):
+        changed = copy.deepcopy(original)
+        keys = embedded_expected(changed)['context']
+        key = keys[field] if field == 'next' else keys[field][0]
+        key[0] = 'M.lazyReturn%body:1:0'
+        runner.invoke('wrong-embedded-context-'+field, 'analyze', changed, 2,
+                      'analysis context key outside definition')
+    for label, mutate, reason in [
+        ('wrong-embedded-name', lambda c: c['inputs'][1]['expectedBodies'][0].update(
+            definition='M.lazyReturn%body:1:0'), 'expected body outside embedded manifest'),
+        ('wrong-independent-key', lambda c: saved_expected(c).update(
+            key=['M.lambdaReturn', '5']), 'independent input key outside definition'),
+        ('missing-embedded-type', lambda c: definition_rows(c)[1]['types'].pop(),
+         'missing or out-of-order type correspondence'),
+    ]:
+        changed = copy.deepcopy(original)
+        mutate(changed)
+        runner.invoke(label, 'analyze', changed, 2, reason)
+
+
+def exercise_observation_inventory():
+    from interval_source_compare import observed_bodies
+    from interval_artifacts import exclusion_rows
+
+    inventory = dict(bodies=[
+        dict(kind='definition', definition='M.f', coverage='Prepared'),
+        dict(kind='separate', definition='M.f%body:1:0', coverage='Prepared'),
+        dict(kind='whole', definition=''),
+    ])
+    ledger = dict(excluded=[dict(definition='M.f', reasons=['outsideGeneratedTester'],
+                                bodies=['M.f', 'M.f%body:1:0'])],
+                  counts=dict(excludedDefinitions='1', excludedBodies='2'))
+    empty = dict(excluded=[], counts=dict(excludedDefinitions='0', excludedBodies='0'))
+    assert list(observed_bodies(inventory)) == ['M.f', 'M.f%body:1:0']
+    assert len(exclusion_rows(ledger)) == 1
+    assert exclusion_rows(empty) == []
+
+    cases = 0
+    for read, document, fields in [
+        (observed_bodies, inventory, [('bodies', 1, 'kind'), ('bodies', 1, 'coverage')]),
+        (exclusion_rows, empty, [('excluded',), ('counts', 'excludedDefinitions'),
+                                ('counts', 'excludedBodies')]),
+        (exclusion_rows, ledger, [('excluded', 0, field) for field in ('definition', 'reasons', 'bodies')]),
+    ]:
+        for path in fields:
+            changed = copy.deepcopy(document)
+            row = changed
+            for field in path[:-1]:
+                row = row[field]
+            del row[path[-1]]
+            try:
+                read(changed)
+            except KeyError as error:
+                assert error.args == (path[-1],), (path, error)
+            else:
+                raise AssertionError(('missing required field accepted', path))
+            cases += 1
+    for kind in ('future', 'definition'):
+        changed = copy.deepcopy(inventory)
+        changed['bodies'][1]['kind'] = kind
+        try:
+            observed_bodies(changed)
+        except AssertionError as error:
+            assert error.args[0] == ('invalid body kind or key', kind, 'M.f%body:1:0')
+        else:
+            raise AssertionError(('invalid separate body accepted', kind))
+        cases += 1
+    changed = copy.deepcopy(ledger)
+    changed['excluded'][0]['bodies'][1] = 'M.g%body:1:0'
+    try:
+        exclusion_rows(changed)
+    except AssertionError as error:
+        assert error.args[0] == ('wrong excluded body owner', 'M.f', 'M.g%body:1:0')
+    else:
+        raise AssertionError('excluded body reassigned to another definition')
+    print('observation inventory:', cases+1, 'rejections')
+
+
 def exercise(directory, executable, source_dir=None, rust_dirs=(), vm_dir=None, cli=None):
+    exercise_observation_inventory()
     runner = Runner(directory, executable)
     if vm_dir is not None:
         import interval_vm_compare
@@ -696,7 +924,7 @@ def exercise(directory, executable, source_dir=None, rust_dirs=(), vm_dir=None, 
             p = subprocess.run([str(executable), 'analyze', str(source), str(report)],
                                capture_output=True, text=True, timeout=30)
             runner.calls += 1
-            result = json.loads(report.read_text())
+            result = read_interval_report(report)
             attempts.append(dict(fuel=str(fuel), exit=p.returncode,
                                  excluded=result.get('excludedCount'), matched=result.get('matched')))
             assert 'excludedCount' in result, (probe_label, result)
@@ -746,7 +974,8 @@ def exercise(directory, executable, source_dir=None, rust_dirs=(), vm_dir=None, 
     definition_rows(changed)[0]['expected']['mayFail'] = True
     runner.invoke('may-fail-observation', 'analyze', changed, 0)
     for label, change, reason in [
-        ('version', lambda c: c.update(version=2), 'version'),
+        ('version', lambda c: c.update(version=1), 'unsupported interval corpus version'),
+        ('previous-version', lambda c: c.update(version=2), 'unsupported interval corpus version'),
         ('profile', lambda c: c.update(profile='future'), 'profile'),
         ('deep-extra', lambda c: definition_rows(c)[0]['body']['last']['expr']['literal']['value']['integer'].update(extra=True), 'Surface'),
         ('missing-key', lambda c: definition_rows(c)[0]['types'].pop(), 'correspondence'),
@@ -759,6 +988,13 @@ def exercise(directory, executable, source_dir=None, rust_dirs=(), vm_dir=None, 
         runner.invoke('invalid-'+label, 'analyze', changed, 2, reason)
     raw = json.dumps(base).replace('"value": 42', '"value": 42, "value": 43', 1)
     runner.invoke('invalid-duplicate', 'analyze', raw, 2, 'duplicate JSON field')
+    changed = copy.deepcopy(flow)
+    definition_rows(changed)[0]['expected']['returnedInteger'] = interval(8)
+    r = runner.invoke('mismatch-returned', 'analyze', changed, 1, 'returnedInteger')
+    row = r['inputs'][0]['bodies'][0]
+    assert row['mismatches'] == ['returnedInteger']
+    assert row['actual']['integer'] == 'bottom' and row['actual']['returnedInteger'] == interval(7)
+    exercise_returned(runner)
     # 警告のキー・原因、traceの順序・親の未到達は実入力を通して照合する。
     for label, change in [
         ('warning', lambda c: definition_rows(c)[4]['expected']['warnings'].clear()),
@@ -775,7 +1011,7 @@ def exercise(directory, executable, source_dir=None, rust_dirs=(), vm_dir=None, 
     for mode in ('analyze', 'eval'):
         r = runner.invoke('empty-'+mode, mode, empty, 1, 'emptyComparison')
         assert r['matched'] and not r['accepted']
-    unknown = definition('unknown', last({'funName': dict(name='User.value', tys=[], effs=[])}),
+    unknown = definition('unknown', last({'funName': dict(name='User.value', tys=[], effs=[], ranges=[])}),
                          [INTEGER]*2, [], expected('top', (8, 3, 7), boolean_range=(True, True),
                          other=True, may_fail=True, coverage='unsupported'), {'excluded': 'notClosedOrFuel'})
     only_top = corpus('base', [unknown])
@@ -783,7 +1019,7 @@ def exercise(directory, executable, source_dir=None, rust_dirs=(), vm_dir=None, 
     r = runner.invoke('all-top', 'analyze', only_top, 1, 'allTop')
     assert r['matched'] and r['inputs'][0]['counts']['unsupportedBodies'] == '1'
     runner.invoke('all-excluded-eval', 'eval', only_top, 1, 'notClosedOrFuel')
-    # Unitの全正常値を、Integerのbottomだけで非Topと数えない（RV-C5中1）。
+    # Unitの全正常値を、Integerのbottomだけで非Topと数えない。
     unit = {'base': {'name': 'Unit'}}
     d = definition('unitTop', last('unit'), [unit]*2, [],
                    expected('bottom', (8, 3, 7), other=True),

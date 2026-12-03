@@ -1,4 +1,4 @@
-//! HTTP の純粋な要求検査と、同じ要求の射影（設計書 03-09「クライアント」）。
+//! HTTP の純粋な要求検査と、同じ要求の射影（設計書 03-09「Client」）。
 
 use super::{Uri, request_fields};
 use crate::builtins::checked_scope::{self, Failure};
@@ -9,6 +9,7 @@ use crate::runtime::heap::{FieldsKind, Value, ValueCtx};
 use crate::types::scope::{Endpoint, HostTarget, IpAddress, Port, ip_text};
 
 mod text {
+    pub(super) const ABSOLUTE_RANGE: &str = "HTTP requires absolute static ranges";
     pub(super) const FUNCTION: &str = "Http.checkRequestIn";
     pub(super) const INVALID_URL: &str = "expected an absolute ASCII http or https URL with a host, valid percent escapes, no userinfo, and a port in 0..65535";
     pub(super) const INVALID_HOST: &str =
@@ -22,7 +23,7 @@ enum RequestFailure {
 
 // Uri と同じ URL を読み、数値風のホストを OS に解釈させない。URL の
 // IPv6 は数値として正規化するが、Scope の直接入力の正規形は緩めない
-// （設計書 03-09「クライアント」、01-12「操作の対象の範囲の領域と被覆」）。
+// （設計書 03-09「Client」、01-12「Domain and covering of operation target ranges」）。
 fn endpoint(url: &str) -> Result<(Endpoint, String), RequestFailure> {
     if url
         .bytes()
@@ -132,7 +133,7 @@ fn request_url<'e>(ctx: &ValueCtx<'e>, request: Value<'e>) -> Result<Value<'e>, 
 }
 
 // 射影と送信が同じ欄0を読む。送信だけが保持 endpoint も読むが、どちらも
-// レコードを再構築しない（設計書 03-09「クライアント」）。
+// レコードを再構築しない（設計書 03-09「Client」）。
 fn request_value<'e>(ctx: &ValueCtx<'e>, request: Value<'e>) -> Result<Value<'e>, Stop> {
     if ctx.fields_header(request) != Some((FieldsKind::Ctor, tags::RECORD))
         || ctx.fields_len(request) != Some(3)
@@ -281,7 +282,7 @@ fn check<'e>(
                     let host = ctx.alloc_str(&normalized, text::FUNCTION)?;
                     // 全欄を持つ同じレコードと実効 endpoint を既存の構成子の欄で保つ。
                     // ValueCtx の区間内だけで確保するので安全点も追跡規則も増やさない
-                    // （設計書 02-08「値の表現」）。
+                    // （設計書 02-08「Value representation」）。
                     let wrapped = ctx.alloc_fields(
                         FieldsKind::Ctor,
                         tags::RECORD,
@@ -296,11 +297,11 @@ fn check<'e>(
 }
 
 builtin! {
-    /// 動的な条件と実効 endpoint を検査し同じ要求を保持する（設計書 03-09「クライアント」）。
+    /// 動的な条件と実効 endpoint を検査し同じ要求を保持する（設計書 03-09「Client」）。
     name = "Http.checkRequestIn",
     pure fn check_request_in(ctx, host_pattern: Value<'e>, minimum_port: i64, maximum_port: i64, request: Value<'e>) -> Value<'e> {
-        let [range] = ctx.ranges() else {
-            return Err(Stop::Internal("HTTP check requires one static range".into()));
+        let [crate::types::scope::expr::RangeExpr::Absolute(range)] = ctx.ranges() else {
+            return Err(Stop::Internal(text::ABSOLUTE_RANGE.into()));
         };
         if !range.fits_kind(crate::types::scope::Kind::Endpoint) {
             return Err(Stop::Internal("HTTP check requires an endpoint range".into()));
@@ -310,7 +311,7 @@ builtin! {
 }
 
 builtin! {
-    /// 保持した要求を作り直さず返す（設計書 03-09「クライアント」）。
+    /// 保持した要求を作り直さず返す（設計書 03-09「Client」）。
     name = "Http.requestInValue",
     pure fn request_in_value(ctx, request: Value<'e>) -> Value<'e> {
         request_value(&ctx, request)
@@ -318,12 +319,16 @@ builtin! {
 }
 
 builtin! {
-    /// 戻りの範囲による被覆を確かめ、同じ要求と endpoint を持つ値を返す（設計書 03-09「クライアント」）。
+    /// 戻りの範囲による被覆を確かめ、同じ要求と endpoint を持つ値を返す（設計書 03-09「Client」）。
     name = "Http.widenRequestIn",
     pure fn widen_request_in(ctx, request: Value<'e>) -> Value<'e> {
         let [source, destination] = ctx.ranges() else {
             return Err(Stop::Internal("HTTP widen requires two static ranges".into()));
         };
+        if !matches!((source, destination),
+            (crate::types::scope::expr::RangeExpr::Absolute(_), crate::types::scope::expr::RangeExpr::Absolute(_))) {
+            return Err(Stop::Internal(text::ABSOLUTE_RANGE.into()));
+        }
         if !source.fits_kind(crate::types::scope::Kind::Endpoint)
             || !destination.fits_kind(crate::types::scope::Kind::Endpoint)
             || !destination.covers(source)

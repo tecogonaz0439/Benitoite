@@ -1,0 +1,16 @@
+import Benitoite.Unofficial.IO.Console
+function show(a: Integer, b: Integer{v | a < v}) -> Unit uses Console.Write
+  Console.writeLine("${Integer.toString(a)} < ${Integer.toString(b)}")
+end function
+function mkg[T](n: Integer, t: T) -> function(x: Integer{v | n < v}, y: T) -> Unit uses Console.Write
+  return lambda(x: Integer{v | n < v}, y: T) -> Unit uses Console.Write
+    show(a: n, b: x)
+  end lambda
+end function
+function use(h: function(x: Integer, y: List[Unit]) -> Unit uses Console.Write) -> Unit uses Console.Write
+  h(x: 1, y: [])
+end function
+function main() -> Unit uses Console.Write
+  bind h <- mkg(n: 5, t: [])
+  use(h: h)
+end function

@@ -1,0 +1,8 @@
+record R
+  n: Integer
+  o: Option[Integer{v | 0 < v}]
+  g: function(x: Integer{v | 0 < v}) -> Integer{w | x < w}
+end record
+function main() -> Unit
+  ()
+end function

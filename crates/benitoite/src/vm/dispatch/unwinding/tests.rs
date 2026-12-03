@@ -1,4 +1,4 @@
-//! 辿りの順序・途中の停止・根の契約（設計書 02-08「枠を降ろす原因と処理」）。
+//! 辿りの順序・途中の停止・根の契約（設計書 02-08「Causes and handling of frame unwinding」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(
     clippy::unwrap_used,

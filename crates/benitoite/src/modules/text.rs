@@ -1,4 +1,4 @@
-//! 読み込みの診断に埋め込む理由（設計書 02-02「ソースの大きさの上限」、AGENTS.md「実装の規約」の「文言」）。
+//! 読み込みの診断に埋め込む理由（設計書 02-02「Source size limits」、AGENTS.md「実装の規約」の「文言」）。
 
 pub(super) const NAMED_ARGUMENTS_CHANGE: &str = "calls with two or more parameters require named arguments; function types and higher-order contracts require parameter names, and function values must match those names in order";
 pub(super) const NAMED_ARGUMENTS_MIGRATION: &str =
@@ -16,6 +16,12 @@ pub(super) const TOTAL_TOO_LARGE: &str =
     "the total size of all sources exceeds the size limit of 512 MiB";
 
 pub(super) use crate::syntax::header::{DEPENDENCY, HASH, LANGUAGE, PATH};
+
+pub(super) const STARTING_FILE: &str = "a starting file";
+pub(super) const IMPORTED_MODULE: &str = "an imported module";
+pub(super) const DEPENDENCY_BLOCK: &str = "a `dependency` block";
+pub(super) const PACKAGE_BLOCK: &str = "a `package` block";
+pub(super) const DEPENDENCY_PACKAGE: &str = "a dependency package";
 
 pub(super) const ROOT_DIRECTORY: &str = "the root directory";
 pub(super) const PACKAGE_ROOT: &str = "the package root";
@@ -56,3 +62,6 @@ pub(super) const SYNTAX_BATCH6_MIGRATION: &str = "review WASM guests and drop co
 
 pub(super) const SCOPED_EFFECT_OPERATIONS_CHANGE: &str = "scoped operations were added to File.Read, File.Write, and Http.Connect; handlers that cover only their earlier operations, such as a handler with only an Http.send clause, are partial and leave the effect unhandled";
 pub(super) const SCOPED_EFFECT_OPERATIONS_HELP: &str = "the File.Read effect declares 13 operations, File.Write 16, and Http.Connect send and sendIn; a handler without every operation of an effect leaves that effect in the effect contract";
+
+pub(super) const REFINEMENT_RELEASE_CHANGE: &str = "file targets do not read adjacent package.bnt and reject dependency declarations; ScopeError adds At; ten Range functions rename their parameter from value to checked; NonEmptyList is a refinement of List and can no longer be a type class implementation target";
+pub(super) const REFINEMENT_RELEASE_MIGRATION: &str = "pass the project directory to run, check, or test when using settings or dependencies; add a ScopeError.At arm to matches that covered only the six earlier constructors; keep the absolute Path APIs for absolute paths and use the At APIs with explicit bases for relative paths; change value: to checked: in affected named Range calls and update corresponding function type parameter names; where the expected function type requires a parameter named value, wrap affected Range functions in a lambda with an annotated value parameter or a helper function with that parameter name; implement user-defined type classes for List instead of NonEmptyList and handle non-emptiness separately; annotate NonEmptyList types in invariant positions such as Reference and Set; replace partial applications of Property.integer that fix one bound, even in a pipe, with a lambda with an annotated parameter; rewrite host patterns naming only IPv4-mapped IPv6 addresses in IPv4 form to avoid W0405 under --deny-warnings; review source and dependencies, then update language declarations to the current version and run benitoite package update to recompute dependency hashes; see the 0.0.14 section of CHANGELOG.md";

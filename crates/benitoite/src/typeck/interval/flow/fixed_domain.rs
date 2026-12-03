@@ -1,6 +1,6 @@
 //! シフトの直接引数の認定・契約位置の選択と固定域の候補。
 //! Lean の BudgetDomainScan・BudgetSelect の順序と停止時の保持を保つ
-//! （設計書 01-12「区間解析の予算付きの式とフロー」）。
+//! （設計書 01-12「Budgeted expressions and flow for interval analysis」）。
 
 use super::super::fixed_domain::{Contract, Entry};
 use super::*;
@@ -133,7 +133,7 @@ impl<'ast> Flow<'_, 'ast, '_> {
                 self.budget.release(Lifetime::Temporary, held);
                 // count は初期値2から減るだけで、found は take(count) の位置なので
                 // offset < count ≤ expected.len()。移動元の末尾と移動先は列内に収まる
-                // （設計書 02-05「区間解析の内部入力」）。
+                // （設計書 02-05「Internal inputs for interval analysis」）。
                 expected.copy_within(offset.saturating_add(1)..count, offset);
                 count = count.saturating_sub(1);
             }

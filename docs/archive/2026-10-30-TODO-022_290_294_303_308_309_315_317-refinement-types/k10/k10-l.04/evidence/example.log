@@ -1,0 +1,31 @@
+呼び出される本体に照会なし: 22000 -> 22000 (x1)
+明示 9,000: 9000 -> 9000 (x1)
+入口から継承: 17000 -> 17000 (x1)
+依存から継承: 100000 -> 100000 (x1)
+u64 最大: 18446744073709551615 -> 18446744073709551615 (x1)
+独立入力の null: 53000 -> 53000 (x1)
+入口側のメソッドの明示 9,000: 9000 -> 9000 (x1)
+依存側の同名メソッドの継承: 100000 -> 100000 (x1)
+標準の固定本体: 40960 -> 40960 (x1)
+呼び出される本体に照会なし: 22000 -> 220000 (x10)
+明示 9,000: 9000 -> 90000 (x10)
+入口から継承: 17000 -> 170000 (x10)
+依存から継承: 100000 -> 1000000 (x10)
+u64 最大: 18446744073709551615 -> 18446744073709551615 (x10)
+独立入力の null: 53000 -> 530000 (x10)
+入口側のメソッドの明示 9,000: 9000 -> 90000 (x10)
+依存側の同名メソッドの継承: 100000 -> 1000000 (x10)
+標準の固定本体: 40960 -> 40960 (x10)
+枝の真の事実: 9000 accepted; 9001 stopped at x1, accepted at x10
+依存関数を呼ぶ入口の必須の引数: 17000 accepted; 17001 stopped at x1, accepted at x10
+明示属性を持つメソッドの必須の引数: 9000 accepted; 9001 stopped at x1, accepted at x10
+明示属性を持つメソッドの必須の引数: 90000 accepted; 90001 stopped at x10
+missing-steps: missing exchange field: effectiveProofSteps
+null-steps: header.proofSteps differs from effectiveProofSteps
+mismatched-steps: header.proofSteps differs from effectiveProofSteps
+class-declaration: method cannot declare proof step limit
+superclass-unit: proofSteps requires both implementation and method keys for an implementation member
+missing-implementation: missing implementation: impl:2
+missing-method: missing implementation method: meth:1
+mismatched-range: implementation method range parameters mismatch: impl:0/meth:0
+欄・所有者の欠落、関数・メソッド鍵の重複、標準の固定束縛との衝突を拒否

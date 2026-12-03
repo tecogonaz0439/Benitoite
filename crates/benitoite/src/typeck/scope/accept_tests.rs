@@ -10,6 +10,7 @@
 )]
 
 use super::*;
+use crate::types::builtin::RangeIndex;
 use crate::types::scope::{PathPattern, Range};
 
 fn input(source: &str) -> ScopeBodyInput {
@@ -43,8 +44,140 @@ fn limits() -> ScopeLimits {
     }
 }
 
-fn path(pattern: &str) -> Range {
-    Range::Path(PathPattern::parse(pattern).unwrap())
+fn path(pattern: &str) -> RangeIndex {
+    RangeIndex::fixed(Range::Path(PathPattern::parse(pattern).unwrap()))
+}
+
+// 型検査の公開入口で、既知の不良の順序と、σ 次第の入力の受理を確かめる。
+// 旧 API の試験では At の解析・引数位置・直接呼び出しの同定に届かない。
+fn check_at_rows(rows: &[(&str, &str, &str, Option<crate::diag::DiagCode>)]) {
+    for (name, pattern, target, expected) in rows {
+        for call in [
+            format!("Scope.checkPathInAt(path: {target}, bases: bases, pattern: {pattern})"),
+            format!("Scope.checkPathInAt(bases: bases, pattern: {pattern}, path: {target})"),
+        ] {
+            let source = format!(
+                r#"import Benitoite.Unofficial.Scope
+const badPattern: String = "/data/*/x"
+const badTarget: String = "/data//x"
+function sample(bases: Scope.PathBases, pattern: String, path: String) -> Unit
+ bind _ <- {call}
+ ()
+end function"#
+            );
+            let (_, _, _, diagnostics) =
+                crate::typeck::test_support::check_files(&[("at-known.bnt", &source)], false);
+            let errors: Vec<_> = diagnostics.iter().filter(|d| d.is_error()).collect();
+            let codes: Vec<_> = errors.iter().map(|d| d.code).collect();
+            let expected: Vec<_> = expected.iter().copied().map(Some).collect();
+            assert_eq!(codes, expected, "{name} / {call}: {diagnostics:#?}");
+        }
+    }
+}
+
+#[test]
+fn at_known_invalid_pattern_is_reported() {
+    use crate::diag::DiagCode::E0459;
+    check_at_rows(&[
+        // Lean: AtPrepare.pattern_invalid、prepareCore は pattern を先に解析する。
+        ("both invalid", "badPattern", "badTarget", Some(E0459)),
+        // Lean: AtPrepare.pattern_invalid、未知の対象でも pattern の不良は確定する。
+        ("unknown target", "\"{unknown}/x\"", "path", Some(E0459)),
+        // Lean: AtPrepare.pattern_invalid、parsePatternText / parseBasedRest。
+        (
+            "invalid based pattern",
+            "\"{root}/data//x\"",
+            "\"/data/x\"",
+            Some(E0459),
+        ),
+        // Lean: AtPrepared.of_path_bases、相対形の pattern は At では有効。
+        ("valid based pattern", "\"data/**\"", "\"/data/x\"", None),
+    ]);
+}
+
+#[test]
+fn at_known_invalid_target_is_reported() {
+    use crate::diag::DiagCode::E0460;
+    check_at_rows(&[
+        // Lean: prepareCore、parseAtPattern の後に parseAtInput を検査する。
+        ("known pattern", "\"/data/**\"", "badTarget", Some(E0460)),
+        // Lean: prepareCore、pattern が未知でも対象の形式不良で成功しない。
+        ("unknown pattern", "pattern", "\"a/../b\"", Some(E0460)),
+        // Lean: prepareCore / parseTargetInput、home の形式不良。
+        (
+            "invalid home target",
+            "\"{home}/**\"",
+            "\"~user/x\"",
+            Some(E0460),
+        ),
+        // Lean: AtPrepared.of_path_bases / parseTargetInput。
+        ("valid relative target", "\"/data/**\"", "\"data/x\"", None),
+    ]);
+}
+
+#[test]
+fn at_absolute_outside_is_reported() {
+    use crate::diag::DiagCode::E0462;
+    check_at_rows(&[
+        // Lean: RangeExpr.resolve の absolute / Scope.Domain.PathPattern.Matches、起点の値によらない不所属。
+        ("outside tree", "\"/data/**\"", "\"/other/x\"", Some(E0462)),
+        // Lean: Scope.Domain.PathPattern.Matches、要素の接頭辞の一致だけでは所属しない。
+        (
+            "component boundary",
+            "\"/data/**\"",
+            "\"/database/x\"",
+            Some(E0462),
+        ),
+        // Lean: Scope.Domain.PathPattern.Matches、完全一致の条件は子を含まない。
+        (
+            "exact excludes child",
+            "\"/data\"",
+            "\"/data/x\"",
+            Some(E0462),
+        ),
+        // Lean: Scope.Domain.PathPattern.Matches、木は幹自身も含む。
+        ("tree root", "\"/data/**\"", "\"/data\"", None),
+        // Lean: Scope.Domain.PathPattern.Matches、木の子は所属する。
+        ("tree child", "\"/data/**\"", "\"/data/x\"", None),
+        // Lean: Scope.Domain.PathPattern.Matches、完全一致の対象は所属する。
+        ("exact match", "\"/data\"", "\"/data\"", None),
+    ]);
+}
+
+#[test]
+fn at_based_pattern_is_not_reported_as_outside() {
+    use crate::diag::DiagCode::E0462;
+    check_at_rows(&[
+        // Lean: RangeExpr.resolve の based、検査時の起点の値では拒否しない。
+        ("root base", "\"{root}/data/**\"", "\"/other/x\"", None),
+        // Lean: RangeExpr.resolve の based、明示の cwd も解決しない。
+        ("cwd base", "\"{cwd}/data/**\"", "\"/other/x\"", None),
+        // Lean: RangeExpr.resolve の based、未束縛の可能性は実行時へ残す。
+        ("home base", "\"~/data/**\"", "\"/other/x\"", None),
+        // Lean: RangeExpr.resolve の based。
+        ("work base", "\"{work}/data/**\"", "\"/other/x\"", None),
+        // Lean: RangeExpr.resolve の based。
+        ("tmp base", "\"{tmp}/data/**\"", "\"/other/x\"", None),
+        // Lean: RangeExpr.resolve の secrets、一覧を空や Top へ置き換えない。
+        ("secrets", "\"{secrets}\"", "\"/other/x\"", None),
+        // Lean: resolveTargetSnapshot / TargetInput.relativePath、対象は cwd に依る。
+        ("relative target", "\"/data/**\"", "\"other/x\"", None),
+        // Lean: resolveTargetSnapshot / TargetInput.homePath、対象は home に依る。
+        ("home target", "\"/data/**\"", "\"~/other/x\"", None),
+        // Lean: RangeExpr.resolve / TargetInput.relativePath、起点の差だけでは拒否しない。
+        ("different bases", "\"{root}/data/**\"", "\"other/x\"", None),
+        // Lean: AtCallAdmissible.text、動的な pattern は実行時に解析する。
+        ("dynamic pattern", "pattern", "\"/other/x\"", None),
+        // Lean: AtCallAdmissible.text、動的な対象は実行時に解析する。
+        ("dynamic target", "\"/data/**\"", "path", None),
+        // Lean: RangeExpr.resolve の absolute / Scope.Domain.PathPattern.Matches、拒否の対照。
+        (
+            "absolute outside",
+            "\"/data/**\"",
+            "\"/other/x\"",
+            Some(E0462),
+        ),
+    ]);
 }
 
 #[test]
@@ -62,13 +195,16 @@ end function"#,
     let unknown = &analysis.input.calls[1];
     let explicit_top = &analysis.input.calls[2];
     assert_eq!(analysis.selected_ranges(known).unwrap(), [path("/data/**")]);
-    assert_eq!(analysis.selected_ranges(unknown).unwrap(), [Range::Top]);
+    assert_eq!(
+        analysis.selected_ranges(unknown).unwrap(),
+        [RangeIndex::TOP]
+    );
     assert_eq!(
         analysis.required_ranges(explicit_top).unwrap(),
         [vec![ScopeRequired::Unknown]]
     );
     assert_eq!(analysis.accept_call(known, &[path("/**")]), Ok(()));
-    assert_eq!(analysis.accept_call(known, &[Range::Top]), Ok(()));
+    assert_eq!(analysis.accept_call(known, &[RangeIndex::TOP]), Ok(()));
     for (call, ranges, reason) in [
         (
             known,
@@ -136,7 +272,7 @@ end function"#,
             reason: ScopeCoverFailure::NotCovered,
         }))
     );
-    assert_eq!(analysis.accept_call(&calls[0], &[Range::Top]), Ok(()));
+    assert_eq!(analysis.accept_call(&calls[0], &[RangeIndex::TOP]), Ok(()));
 }
 
 #[test]
@@ -151,7 +287,7 @@ end function"#,
     assert_eq!(analysis.input.calls.len(), 1);
     assert_eq!(
         analysis.selected_ranges(&analysis.input.calls[0]).unwrap(),
-        [Range::Top]
+        [RangeIndex::TOP]
     );
 }
 
@@ -291,10 +427,13 @@ end function"#,
                 result.required_ranges(call).unwrap(),
                 [vec![ScopeRequired::Exceeded]]
             );
-            assert_eq!(result.selected_ranges(call).unwrap(), [Range::Top]);
-            assert_eq!(result.accept_call(call, &[Range::Top, Range::Top]), Ok(()));
+            assert_eq!(result.selected_ranges(call).unwrap(), [RangeIndex::TOP]);
+            assert_eq!(
+                result.accept_call(call, &[RangeIndex::TOP, RangeIndex::TOP]),
+                Ok(())
+            );
             assert!(matches!(
-                result.accept_call(call, &[path("/data/**"), Range::Top]),
+                result.accept_call(call, &[path("/data/**"), RangeIndex::TOP]),
                 Err(ScopeAcceptError::Rejected(ScopeRejection {
                     reason: ScopeCoverFailure::BudgetExceeded,
                     preorder: None,

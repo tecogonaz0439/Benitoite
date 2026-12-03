@@ -1,0 +1,7 @@
+function f(a1: Integer, a2: Integer, a3: Integer, a4: Integer, a5: Integer, a6: Integer, a7: Integer, a8: Integer, a9: Integer, a10: Integer, a11: Integer, a12: Integer, a13: Integer, a14: Integer, a15: Integer, a16: Integer, a17: Integer, a18: Integer, a19: Integer, a20: Integer) -> Integer
+  return a1
+end function
+function main() -> Unit
+  bind r <- f(a1: 1, a2: 2, a3: 3, a4: 4, a5: 5, a6: 6, a7: 7, a8: 8, a9: 9, a10: 10, a11: 11, a12: 12, a13: 13, a14: 14, a15: 15, a16: 16, a17: 17, a18: 18, a19: 19, a20: 20)
+  ()
+end function

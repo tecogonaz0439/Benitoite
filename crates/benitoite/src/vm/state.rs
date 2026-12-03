@@ -14,7 +14,7 @@ use super::budget::{Budget, StackMeter};
 use super::frame::{CallFrame, Segment, TaskStack};
 use super::{FrameRecord, InstrRef, StopInfo, StopReason, VmConfig, VmStep};
 
-/// 実行ごとの状態のうち VM が使うもの（設計書 02-08「実行ごとの状態のうち VM が使うもの」）。
+/// 実行ごとの状態のうち VM が使うもの（設計書 02-08「Parts of per-run state used by the VM」）。
 pub struct RunState {
     pub(crate) stack: TaskStack,
     pub(crate) roots: RootStack,
@@ -33,18 +33,18 @@ pub struct RunState {
     pub(crate) returning: Option<ReturnWork>,
     // タスクの切り替えで TaskState::Unwinding へ移す。回収と待ちの間も根に残す。
     pub(crate) unwinding: Option<UnwindWork>,
-    // ハンドラ・タスクの大きい状態を窓・予算・計数から離す（設計書 07-02「性能の関門」）。
+    // ハンドラ・タスクの大きい状態を窓・予算・計数から離す（設計書 07-02「Performance gate」）。
     pub(crate) scheduler: Box<Scheduler>,
     pub(crate) resources: Box<ResourceTable>,
-    // 命令のない UPDATE の呼び直しでも、設定した初期予算へ戻す（設計書 02-08「タスクの切り替え」）。
+    // 命令のない UPDATE の呼び直しでも、設定した初期予算へ戻す（設計書 02-08「Task switching」）。
     pub(crate) call_budget: u32,
     pub(crate) tasks: Box<super::task::TaskTable>,
     pub(crate) scheduling: Box<Scheduling>,
-    // テストの実行だけが使う。`start_test` を呼ばない実行（`run`）では空のまま（設計書 02-11「テストの実行」）。
+    // テストの実行だけが使う。`start_test` を呼ばない実行（`run`）では空のまま（設計書 02-11「Test execution」）。
     pub(crate) assert: Option<std::sync::Arc<crate::runtime::assert::AssertTable>>,
-    // 最初のタスクの戻り値の型。`None` なら `CompiledProgram::main_kind` で読む（設計書 02-11「テストの実行」）。
+    // 最初のタスクの戻り値の型。`None` なら `CompiledProgram::main_kind` で読む（設計書 02-11「Test execution」）。
     pub(crate) main_kind: Option<crate::bytecode::program::MainKind>,
-    // 確認の失敗の記録。失敗を見つけた時点で、枠を降ろす前に作る（設計書 02-11「テストの実行」）。
+    // 確認の失敗の記録。失敗を見つけた時点で、枠を降ろす前に作る（設計書 02-11「Test execution」）。
     pub(crate) check_failure: Option<Box<crate::runtime::assert::CheckFailure>>,
 }
 
@@ -137,7 +137,7 @@ impl RunState {
             .ok_or_else(|| internal("no active call frame"))
     }
 
-    /// 起動時に履歴全体を写さず呼び出しの枠だけを記録する（設計書 02-08「実行時エラーの情報の記録」）。
+    /// 起動時に履歴全体を写さず呼び出しの枠だけを記録する（設計書 02-08「Recording runtime error information」）。
     pub(crate) fn frame_records(&self) -> Vec<FrameRecord> {
         self.stack
             .segments
@@ -156,7 +156,7 @@ impl RunState {
         StopInfo {
             stop,
             // 枠を降ろす途中の停止は、既に降ろした呼び出しではなく戻りを始めた命令に付ける
-            // （設計書 02-08「実行時エラーの情報の記録」）。
+            // （設計書 02-08「Recording runtime error information」）。
             at: self.returning.as_ref().map_or(at, |work| Some(work.at)),
             frames: self.frame_records(),
             spawns: self
@@ -169,7 +169,7 @@ impl RunState {
     }
 
     pub(crate) fn fail(&mut self, stop: Stop, at: Option<InstrRef>) {
-        // 後始末の途中でも最初の停止理由を保つ（設計書 02-08「止める手順」）。
+        // 後始末の途中でも最初の停止理由を保つ（設計書 02-08「Shutdown procedure」）。
         if self.stopping.is_none() {
             self.stopping = Some(StopReason::Error(self.stop_info(stop, at)));
         }
@@ -177,14 +177,14 @@ impl RunState {
     }
 }
 
-// 失敗の説明の確保は、枠を得る正常な経路へ展開しない（設計書 07-02「性能の関門」）。
+// 失敗の説明の確保は、枠を得る正常な経路へ展開しない（設計書 07-02「Performance gate」）。
 #[cold]
 #[inline(never)]
 pub(crate) fn internal(message: &str) -> Stop {
     Stop::Internal(message.to_owned())
 }
 
-/// 切り替えのときだけ読む状態を窓と予算から離す（設計書 07-02「性能の関門」）。
+/// 切り替えのときだけ読む状態を窓と予算から離す（設計書 07-02「Performance gate」）。
 #[derive(Default)]
 pub(crate) struct Scheduling {
     pub(crate) boundary_at: Option<crate::runtime::io::WaitPoint>,
@@ -201,7 +201,7 @@ pub(crate) struct Scheduling {
     // 子の終了後、最初に時刻を読む boundary で期限を先に処理してから配送し、
     // 次の boundary の最後には必ず空になる。子の終了から時刻を読むまでの回収と境界の処理の分だけ、判定が遅れうる。
     // 取り消し・結果の配送は remove_timer、親の終了・全体停止もそれぞれ番号を外す
-    // （TODO-197、設計書 02-08「タスクの起動と待ち方」）。
+    // （設計書 02-08「Spawning and awaiting tasks」）。
     pub(crate) pending_timeouts: std::collections::BTreeSet<TaskId>,
     pub(crate) spawns: std::collections::BTreeMap<TaskId, SpawnHistory>,
     pub(crate) stopping: bool,
@@ -218,18 +218,18 @@ pub(crate) struct Scheduling {
     pub(crate) cancelled_io: Vec<TaskId>,
     pub(crate) expire_io: bool,
 }
-/// 親の履歴を共有し、起動時の複製を一定量に抑える（設計書 02-08「実行時エラーの情報の記録」）。
+/// 親の履歴を共有し、起動時の複製を一定量に抑える（設計書 02-08「Recording runtime error information」）。
 pub(crate) struct SpawnHistory {
     pub(crate) serial: u64,
     pub(crate) chain: Option<Rc<SpawnNode>>,
 }
-/// 起動の情報は言語の値を含まず、親が終了した後も共有して保持する（設計書 02-08「実行時エラーの情報の記録」）。
+/// 起動の情報は言語の値を含まず、親が終了した後も共有して保持する（設計書 02-08「Recording runtime error information」）。
 pub(crate) struct SpawnNode {
     pub(crate) record: super::SpawnRecord,
     pub(crate) parent: Option<Rc<SpawnNode>>,
 }
 impl SpawnHistory {
-    /// 報告を作るときだけ、自分の起動から親へ順に展開する（設計書 02-08「実行時エラーの情報の記録」）。
+    /// 報告を作るときだけ、自分の起動から親へ順に展開する（設計書 02-08「Recording runtime error information」）。
     pub(crate) fn records(&self) -> Vec<super::SpawnRecord> {
         let mut records = Vec::new();
         let mut next = self.chain.as_deref();
@@ -243,7 +243,7 @@ impl SpawnHistory {
 impl Drop for SpawnNode {
     fn drop(&mut self) {
         // 共有が残る段で止め、最後の所有者だけが反復で親を外す。深い鎖でも
-        // 処理系のスタックを使い尽くさない（設計書 02-09「メモリの管理」）。
+        // 処理系のスタックを使い尽くさない（設計書 02-09「Memory management」）。
         let mut next = self.parent.take();
         while let Some(node) = next {
             match Rc::try_unwrap(node) {
@@ -260,7 +260,7 @@ pub(crate) enum Switch {
     Done,
 }
 // 一度の呼び出しの間だけリソースの表とスケジューラを借り、State の口を組み込みの関数に渡す
-// （設計書 02-08「組み込みの関数の呼び出し」）。
+// （設計書 02-08「Calling built-in functions」）。
 pub(crate) struct BorrowedStateServices<'a> {
     /// close の解放を始めた呼び手として記録する、現在のタスク。
     pub(crate) current_task: TaskId,
@@ -386,7 +386,7 @@ mod tests {
     use crate::builtins::iface::{IoServices, StateServices};
     use crate::runtime::io::services::{IoView, ProcessStdio, RunInput};
 
-    // 参照カウントの解放を再帰へ戻す退行でスタックが尽きる（設計書 02-09「メモリの管理」）。
+    // 参照カウントの解放を再帰へ戻す退行でスタックが尽きる（設計書 02-09「Memory management」）。
     #[test]
     fn deep_spawn_chain_can_be_dropped_without_recursion() {
         let mut chain = None;
@@ -417,7 +417,7 @@ mod tests {
     }
 
     // 関門: close はすぐに終わる失敗と待った後の失敗を一度返し、後の解放を失敗させない。
-    // 既存の begin_release のテストは失敗を Stop として扱うため、close の関数が解放の失敗を返す契約（設計書 02-09「リソースの追跡」）を確かめない。
+    // 既存の begin_release のテストは失敗を Stop として扱うため、close の関数が解放の失敗を返す契約（設計書 02-09「Resource tracking」）を確かめない。
     #[test]
     fn begin_close_returns_release_failure_once_for_immediate_and_blocking_resources() {
         use crate::builtins::iface::{CloseStep, StateWait};
@@ -515,7 +515,7 @@ mod tests {
         }
     }
 
-    // 関門: 既存のサービスは begin_close を上書きしなくても、待ちと完了を引き継ぐ（設計書 02-09「IO 実行器」）。
+    // 関門: 既存のサービスは begin_close を上書きしなくても、待ちと完了を引き継ぐ（設計書 02-09「IO executor」）。
     #[test]
     fn default_begin_close_maps_the_existing_release_reply() {
         use crate::builtins::iface::{CloseStep, StateWait};
@@ -535,6 +535,15 @@ mod tests {
         // 関門: 口を通した変更が VM の実際の状態に戻ることを確かめる。単に Some を返す
         // テストでは、別の表を返す誤りを捕まえられない。
         let mut io = super::super::dispatch::test_support::TestIo::new(RunInput {
+            path_env: crate::types::scope::expr::PathEnv::new(
+                crate::types::scope::Path::parse("/scripts").unwrap(),
+                crate::types::scope::Path::parse("/work").unwrap(),
+                Some(crate::types::scope::Path::parse("/home").unwrap()),
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
             arguments: Vec::new(),
             working_directory: ".".into(),
             script_directory: ".".into(),

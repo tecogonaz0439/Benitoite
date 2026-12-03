@@ -1,0 +1,16 @@
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function lt(a: Integer, b: Integer{v | a < v}) -> Unit
+  ()
+end function
+function pick(a: Integer, b: Integer) -> Integer{v | v = b}
+  return b
+end function
+function mk(n: Integer) -> Option[Integer{v | v = n}]
+  return Option.Some(n)
+end function
+function main() -> Unit
+  bind o: Option[Integer] <- mk(n: 0)
+  ()
+end function

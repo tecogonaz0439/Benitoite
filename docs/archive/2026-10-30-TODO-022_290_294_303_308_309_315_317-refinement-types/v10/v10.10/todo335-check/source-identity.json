@@ -1,0 +1,61 @@
+{
+  "c2": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+  "c3": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "test_source": "crates/benitoite/src/proof/realize.rs",
+  "test_source_bytes": 60081,
+  "test_source_sha256": "7f3adccb405ae1c30ed2fe771e4983a8fc7ea642a5678d56ff297bd5b6a106b1",
+  "test_source_blob": "0a49060f58717cb06670610d90bc096e588025c5",
+  "source_same": true,
+  "crate_tree_c2": "ad3a7b1253a9ca0681595a6075624dc0c0b4b788",
+  "crate_tree_c3": "ad3a7b1253a9ca0681595a6075624dc0c0b4b788",
+  "configuration_sources": [
+    {
+      "path": "Cargo.toml",
+      "same": true,
+      "c2_sha256": "a5eaf5d181e3bfc169e2c8e632b56bd71b943c08366bb4e2bbc858ce40269dec",
+      "c3_sha256": "a5eaf5d181e3bfc169e2c8e632b56bd71b943c08366bb4e2bbc858ce40269dec"
+    },
+    {
+      "path": "Cargo.lock",
+      "same": true,
+      "c2_sha256": "31aec6efdf14b4aa1205082e560cb30e71b5242848ca5192bb495ac47cbfc286",
+      "c3_sha256": "31aec6efdf14b4aa1205082e560cb30e71b5242848ca5192bb495ac47cbfc286"
+    },
+    {
+      "path": "rust-toolchain.toml",
+      "same": true,
+      "c2_sha256": "4d7d5425fe623392e565a964fc135c563c316ce125058199eb40b2953ba6ecbb",
+      "c3_sha256": "4d7d5425fe623392e565a964fc135c563c316ce125058199eb40b2953ba6ecbb"
+    },
+    {
+      "path": "scripts/check.sh",
+      "same": true,
+      "c2_sha256": "f2d75083f9076344c6e39082b2f7452df440aeedb1f5271aad743b69ba18139c",
+      "c3_sha256": "f2d75083f9076344c6e39082b2f7452df440aeedb1f5271aad743b69ba18139c"
+    }
+  ],
+  "tests": [
+    "proof::realize::tests::one_string_length_is_completed_with_ascii",
+    "proof::realize::tests::completed_string_failing_recheck_is_unproved",
+    "proof::realize::tests::completed_string_respects_steps"
+  ],
+  "heading_reference_input_projection": {
+    "accepted_document_commit": "0facefc36d37d0cf572ebc033bdfa508a806757b",
+    "accepted_document_tree": "e0fe2335e6f21f8400a6c01c138084bab75a2c27",
+    "roots": [
+      "crates",
+      "formal",
+      "scripts",
+      "tools",
+      "fuzz",
+      "docs/design",
+      "docs/ja/design"
+    ],
+    "changed_from_c3": [
+      "docs/design/02-impl/02-05-typechecker.md",
+      "docs/ja/design/02-impl/02-05-typechecker.md"
+    ],
+    "other_inputs_identical": true,
+    "not_claimed": "専用C3+二文書の木全体が受入記録を含む0faceの全木と同一とはしない。検査入力集合が同一。"
+  }
+}

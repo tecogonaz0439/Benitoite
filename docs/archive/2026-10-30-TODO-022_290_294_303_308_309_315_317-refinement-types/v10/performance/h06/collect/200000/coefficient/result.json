@@ -1,0 +1,145 @@
+{
+  "id": "coefficient",
+  "point": "200000",
+  "layer": "boundary",
+  "verdict": "rejected",
+  "process": {
+    "exit": 2,
+    "timeout": false,
+    "wallSeconds": 0.010566217009909451,
+    "peakRss": 21984,
+    "rssUnit": "KiB"
+  },
+  "proof": {
+    "counting": "proof-steps-v1",
+    "entryLimit": {
+      "source": "commandLine",
+      "value": 200000
+    },
+    "packageLimits": [],
+    "functionLimits": [
+      {
+        "limit": {
+          "source": "function",
+          "value": 50000
+        },
+        "location": {
+          "end": {
+            "column": 17,
+            "line": 7,
+            "offset": 423
+          },
+          "file": "crates/benitoite/testdata/types/refinement-e0481-coefficient-representation.bnt",
+          "label": "",
+          "start": {
+            "column": 10,
+            "line": 7,
+            "offset": 416
+          }
+        },
+        "symbol": "limited"
+      }
+    ],
+    "queriesBySource": {
+      "commandLine": 2,
+      "default": 0,
+      "entryPackage": 0,
+      "dependencyPackage": 0,
+      "function": 2
+    },
+    "obligationsWithQueriesBySource": {
+      "commandLine": 1,
+      "default": 0,
+      "entryPackage": 0,
+      "dependencyPackage": 0,
+      "function": 1
+    },
+    "attemptOutcomes": {
+      "proved": 0,
+      "refuted": 2,
+      "unproved": 0,
+      "stepsExceeded": 0,
+      "representation": 2
+    },
+    "queries": 4,
+    "obligations": 2,
+    "obligationsWithoutQueries": 0,
+    "workSteps": 26128,
+    "selectedSteps": 12404,
+    "selectedMeasures": {
+      "inputNodes": {
+        "maxPerQuery": 49,
+        "total": 98,
+        "unit": "node"
+      },
+      "generatedConstraints": {
+        "maxPerQuery": 11,
+        "total": 22,
+        "unit": "constraint"
+      },
+      "appendedFacts": {
+        "maxPerQuery": 11,
+        "total": 22,
+        "unit": "fact"
+      },
+      "branches": {
+        "maxPerQuery": 1,
+        "total": 2,
+        "unit": "branch"
+      },
+      "certificateNodes": {
+        "maxPerQuery": 0,
+        "total": 0,
+        "unit": "node"
+      }
+    },
+    "certificateNodesAllAttempts": 6,
+    "usedPerObligation": {
+      "count": 2,
+      "p50": 13064,
+      "p90": 13064,
+      "p95": 13064,
+      "p99": 13064,
+      "p100": 13064
+    },
+    "maxQueryPerObligation": {
+      "count": 2,
+      "p50": 6862,
+      "p90": 6862,
+      "p95": 6862,
+      "p99": 6862,
+      "p100": 6862
+    },
+    "hitQueries": [],
+    "obligationIdsWithProvedLeafAfterExhaustion": []
+  },
+  "status": "checkError",
+  "producer": {
+    "build": {
+      "commit": "55ac59164e4d9adad6fed1f73693b2188fa6aa39",
+      "dirty": null,
+      "provenance": {
+        "commit": "git",
+        "dirty": "notCollected"
+      },
+      "target": "x86_64-unknown-linux-gnu"
+    },
+    "name": "benitoite",
+    "version": "0.0.13"
+  },
+  "diagnostics": [
+    "E0481",
+    "E0481"
+  ],
+  "e0475": [],
+  "evidence": {
+    "report.json": {
+      "bytes": 16863,
+      "sha256": "da2a19fef5eb45e38392b178542856869d007a28c543f77de5036e6ade8d3200"
+    },
+    "stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

@@ -6,7 +6,7 @@ import Benitoite.Release.LocalRef
 
 状態の型付けは、状態の中の項が型の変数を含まないことを求める（`StateTy`）。値の置き換え、型の置き換え、
 番号の付け替えで、この性質が保たれることを示す。エフェクト変数の条件は問わない（`fun _ => True`）。
-ラムダの契約名とその整形式も保持する（設計書 01-12「初回リリース版の拡張」）。
+ラムダの契約名とその整形式も保持する（設計書 01-12「First-release extensions」）。
 -/
 
 namespace Benitoite.Release

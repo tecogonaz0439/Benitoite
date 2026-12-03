@@ -1,0 +1,58 @@
+'Benitoite.Release.Refinement.preservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.steps_preservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.progress' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.step_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.initial_typing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.step_target_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.reachable_target_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.reachable_target_sound_event' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.effect_soundness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.effect_soundness_noLamNames' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckAccept.checkProgramAccepted_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.HasTypeQ.E_ListRefined' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.BuiltinSchema.listValueLength_sound_at' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.BuiltinSchema.candidates_sound_at' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.PreparedLeaf.raw_sound_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.PreparedLeaf.raw_entails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Certificate.sound_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Certificate.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+A-L PASS: 6 modules, 2631 declarations; axioms ⊆ [propext, Classical.choice, Quot.sound]
+"listValueLength"
+{"references": [],
+ "predicate":
+ {"eq":
+  {"right": {"integer": {"value": 2}},
+   "left":
+   {"measure":
+    {"operation": "listLength",
+     "argument":
+     {"listValue":
+      {"elements": [{"var": {"index": 1}}, {"var": {"index": 0}}]}}}}}},
+ "lemma": "listValueLength",
+ "arguments":
+ [{"listValue": {"elements": [{"var": {"index": 1}}, {"var": {"index": 0}}]}}]}
+[lake-locked] wait=20s run=2s rc=0
+       21.43 real         0.86 user         0.52 sys
+          2606514176  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              181167  page reclaims
+                  66  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   4  signals received
+                  62  voluntary context switches
+                1839  involuntary context switches
+            84768563  instructions retired
+            55121556  cycles elapsed
+             1425816  peak memory footprint

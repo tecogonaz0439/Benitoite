@@ -1,0 +1,7 @@
+import Benitoite.Unofficial.IO.Process
+function f() -> Integer uses Process.Exit
+  return try Result.Ok(1) or die
+end function
+function main() -> Unit
+  ()
+end function

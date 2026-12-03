@@ -6,7 +6,7 @@ import Benitoite.Interval.BudgetWalk
 
 値の到達可能性によらず全構文を辿る。constE は親で解析し、その内側の境界だけを残す。
 本体名は常に元の定義の番号を使い、別本体の番号から再発見しない。
-（設計書 01-12「区間解析の予算付きの別本体の発見」）。
+（設計書 01-12「Budgeted discovery of separate bodies in interval analysis」）。
 -/
 namespace Benitoite.Interval.BudgetDiscovery
 open Benitoite.Surface Benitoite.Release Budget

@@ -1,0 +1,12 @@
+function need(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function hof(k: Integer, f: function(x: Integer{v | k < v}) -> Unit) -> Unit
+  ()
+end function
+function g(c: Boolean) -> Unit
+  hof(f: if c then lambda(x) need(n: x) end lambda else lambda(x) () end lambda, k: 5)
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,17 @@
+{
+  "command": [
+    "tools/bench/compare/run.py",
+    "--tier",
+    "short",
+    "--state",
+    "before=80e8127a4f7edff946529153b2002666cc35edc1",
+    "--state",
+    "after=138d6785cb6e70880d55d47187ee5e94b04678a1",
+    "--name",
+    "v10-c1-vs-start",
+    "--out",
+    "$REPO/target/release-short/short"
+  ],
+  "seconds": 83.57068501901813,
+  "resumed": false
+}

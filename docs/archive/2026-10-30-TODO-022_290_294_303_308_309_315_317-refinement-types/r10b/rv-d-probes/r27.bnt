@@ -1,0 +1,14 @@
+record Span
+  low: Integer
+  high: Integer{h | low <= h}
+end record
+record Outer
+  s: Span
+  k: Integer{v | Span.high(s) < v}
+end record
+function f(s: Span) -> Outer
+  return Outer(s: Span(..s, high: 100), k: 50)
+end function
+function main() -> Unit
+  ()
+end function

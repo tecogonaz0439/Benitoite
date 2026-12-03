@@ -1,0 +1,8 @@
+Benitoite/Release/Refinement/Surface/PredicateSimulationAlgebra.lean:638:88: warning: This simp argument is unused:
+  substTy_fn_eq hv
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [plannedCall_subst, Comp.subst, Val.subst, Val.substList, List.map_nil]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+[lake-locked] wait=924s run=34s rc=0

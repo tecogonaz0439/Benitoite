@@ -1,0 +1,15 @@
+import Benitoite.Unofficial.IO.File
+import Benitoite.Unofficial.Scope
+function read(path: Scope.PathIn["/data/**"], suffix: String) -> String uses File.Read["/data/**"]
+  return suffix
+end function
+function identity(value: String) -> String
+  return value
+end function
+function sample(value: Scope.PathIn["/backup/**"]) -> String uses File.Read["/data/**"]
+  bind reader <- read
+  return reader(path: value, suffix: "")
+end function
+function main() -> Unit
+  ()
+end function

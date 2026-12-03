@@ -1,0 +1,213 @@
+## cargo test -p benitoite --test checked_args -- --list
+range_checked_integer_hides_all_representation_operations: test
+11 tests, 0 benchmarks
+
+## cargo test -p benitoite --test declarations -- --list
+checked_lists_hide_representation_and_bind_indices_to_their_list: test
+config_rejects_duplicate_unknown_and_incomplete_settings: test
+inventory_json_keeps_user_key_mappings_as_strings: test
+inventory_json_preserves_resolved_types_order_spans_and_input_hashes: test
+inventory_preserves_ranges_and_standard_signature_relationships: test
+inventory_reads_refined_fields_and_aliases: test
+inventory_v2_preserves_kinds_anonymous_implementations_and_opaque_boundaries: test
+inventory_writes_refined_signatures: test
+37 tests, 0 benchmarks
+
+## cargo test -p benitoite --test desugar_export -- --list
+export_checked_records_match_lean_types: test
+export_corpus_sample_with_refined_stdlib: test
+export_interval_identity: test
+export_interval_manifest: test
+export_refined_positions_are_covered: test
+export_refinement_mapping_failure_stops: test
+export_refinement_predicates_match_lean_json: test
+export_refinement_unwritable_constructor_stops: test
+export_refinement_variables_follow_lean_closing: test
+interval::export_interval_range: test
+interval::vm::export_interval_vm: test
+named::export_generated_record_property: test
+named::export_refined_stdlib_header_and_builtin: test
+72 tests, 0 benchmarks
+
+## cargo test -p benitoite --test golden -- --list
+golden_suite: test
+2 tests, 0 benchmarks
+
+## cargo test -p benitoite --test l21_json -- --list
+codec_extra_key_path_escapes_untrusted_key: test
+codec_roundtrips_strict_numbers_and_relative_paths: test
+refined_decode_rejects_first_failing_field: test
+refined_record_decode_checks_in_order: test
+refinement_check_does_not_refine_source_before_match: test
+7 tests, 0 benchmarks
+
+## cargo test -p benitoite --lib -- --list
+builtins::funcs::float32::tests::classification_follows_ieee_class: test
+builtins::funcs::float::tests::classification_follows_ieee_class: test
+builtins::funcs::list::tests::front_getters_match_lean_reply: test
+builtins::funcs::map::tests::replace_values_keeps_keys_and_order: test
+builtins::funcs::scope::tests::path_and_host_matches_follow_lean_run: test
+builtins::funcs::string::tests::characters_in_follows_lean_run: test
+builtins::table::tests::internal_lookup_functions_supply_the_language_types_and_intrinsics: test
+builtins::table::tests::precise_scheme_bases_match_declarations: test
+builtins::table::tests::range_positioned_builtins_are_inventoried: test
+builtins::table::tests::range_positioned_builtins_have_no_type_arguments: test
+builtins::table::tests::table_names_parts_capabilities_and_schemes_are_consistent: test
+exchange_tests::refinement_exchange_contracts_match_lean: test
+ir::desugar::tests::all_stdlib_sources_and_module_definition_order_and_names: test
+pipeline::tests::cli_entry_checks_reachable_standard_bodies_only: test
+prelude::tests::composed_names_cover_standard_registrations: test
+resolve::tests::all_stdlib_sources_resolve: test
+typeck::effects::tests::all_standard_library_sources_are_checked_without_diagnostics: test
+typeck::interval::tests::range_calls::range_projection_matches_lean_bounds_and_following_arithmetic: test
+typeck::interval::tests::range_calls::range_projection_preserves_original_binding_and_distinct_nested_origins: test
+typeck::interval::tests::range_calls::user_range_module_alias_is_not_the_standard_declaration: test
+typeck::scoped_calls_tests::legacy_check_path_in_range_variable_index: test
+typeck::scoped_calls_tests::legacy_check_path_in_rejects_based_bound: test
+typeck::scoped_calls_tests::legacy_check_path_rejects_relative_literal: test
+typeck::scoped_calls_tests::legacy_check_stays_pure: test
+typeck::tests::refine_check::field_links_preserve_nested_generic_binders: test
+typeck::tests::refine_check::field_links_remain_in_the_successful_arm: test
+typeck::tests::refine_check::field_links_require_an_observable_scrutinee: test
+typeck::tests::refine_check::field_links_stop_at_alternatives_and_list_patterns: test
+typeck::tests::refine_check::field_relations_follow_lean: test
+typeck::tests::refine_check::match_arm_facts_follow_lean: test
+typeck::tests::refinement::bytes_string_length_signatures_match_lean: test
+typeck::tests::refinement::checked_names_denote_lean_refined_types: test
+typeck::tests::refinement::collision_names_point_to_refined_definitions: test
+typeck::tests::refinement::float_class_names_map_one_to_one: test
+typeck::tests::refinement::float_classification_results_follow_lean_rows: test
+typeck::tests::refinement::from_characters_signature_matches_lean: test
+typeck::tests::refinement::front_getter_signature_matches_lean: test
+typeck::tests::refinement::list_append_signature_matches_lean: test
+typeck::tests::refinement::list_length_relation_signatures_match_lean: test
+typeck::tests::refinement::list_length_signature_and_local_return_certificate: test
+typeck::tests::refinement::list_map_filter_signatures_match_lean: test
+typeck::tests::refinement::map_set_higher_signatures_match_lean: test
+typeck::tests::refinement::map_set_list_conversions_match_lean: test
+typeck::tests::refinement::map_size_relation_signatures_match_lean: test
+typeck::tests::refinement::path_matches_literal_absolute_pattern_maps_to_member: test
+typeck::tests::refinement::precise_builtin_constructor_facts_are_used: test
+typeck::tests::refinement::precise_builtin_empty_tail_through_map_preserves_inference: test
+typeck::tests::refinement::precise_builtin_schemes_match_lean: test
+typeck::tests::refinement::private_front_getter_is_not_callable: test
+typeck::tests::refinement::private_replace_values_is_not_callable: test
+typeck::tests::refinement::public_projections_follow_lean_rows: test
+typeck::tests::refinement::range_checked_records_match_lean_predicates: test
+typeck::tests::refinement::range_projection_signatures_match_lean: test
+typeck::tests::refinement::relative_path_pattern_in_refinement_is_rejected: test
+typeck::tests::refinement::replace_values_rejects_filtered_values: test
+typeck::tests::refinement::replace_values_signature_matches_lean: test
+typeck::tests::refinement::set_size_relation_signatures_match_lean: test
+typeck::tests::refinement::user_option_testers_in_refinements_remain_rejected: test
+typeck::tests::trust_boundary::refined_record_decode_postprocess_checks: test
+typeck::tests::variance::inferred_variances_verify: test
+2158 tests, 0 benchmarks
+
+## cargo test -p benitoite --test property_library -- --list
+bounded_generators_meet_their_refinements: test
+bounded_shrinkers_keep_refinements: test
+builtin_shrinkers_have_ordered_distinct_candidates: test
+configuration_is_validated_before_any_callback: test
+deeply_composed_skip_sequences_advance_without_stack_growth: test
+handwritten_whole_condition_generator_rechecks: test
+inclusive_integers_finite_floats_unicode_and_empty_containers: test
+refine_shrinker_skips_failing_candidates: test
+refined_generator_shapes_typecheck: test
+refined_roundtrip_holds_for_generated_values: test
+shrink_steps_preserve_single_transitions_and_defer_callbacks: test
+shrinking_preserves_messages_counts_all_candidates_and_replays: test
+unknown_continuation_at_exact_budget_reports_limit: test
+work_budget_counts_generation_continuations_and_trials_without_peeking: test
+23 tests, 0 benchmarks
+
+## cargo test -p benitoite --test reference_examples -- --list
+code_examples_in_the_language_reference_behave_as_written: test
+1 test, 0 benchmarks
+
+## cargo test -p benitoite --test refinement_domains -- --list
+and_condition_boundaries_follow_lean_entry: test
+bytes_string_length_relations_follow_lean_entry: test
+characters_in_branches_follow_lean_rows: test
+expected_branch_merges_keep_nonempty_type_arguments: test
+float_classification_branches_follow_lean_rows: test
+from_characters_conversion_follows_lean_rows: test
+list_append_closing_rows_follow_lean_entry: test
+list_at_calls_follow_lean_entry: test
+list_head_tail_append_precise_results: test
+list_length_precise_result_positions: test
+list_length_relations_follow_lean_entry: test
+list_literal_lengths_follow_lean_entry: test
+list_map_filter_bodies_check_as_user_definitions: test
+list_map_filter_precise_results: test
+map_set_from_list_type_argument_inference: test
+map_set_higher_precise_results: test
+map_set_list_conversion_contracts: test
+map_size_relations_match_lean_entry: test
+o124_integer_widths_and_signs: test
+o125_byte_value_range: test
+o126_character_value_range: test
+o127_string_character_range: test
+o128_float_and_float32: test
+o129_decimal_range_and_comparison: test
+o130_string_lengths: test
+o131_list_length: test
+o132_bytes_length: test
+o133_map_size_and_variance: test
+o134_set_size_and_invariance: test
+o135_record_fields_and_whole_condition: test
+o137_arithmetic_contracts: test
+o140_higher_order_contracts: test
+o142_nonempty_list_is_usable: test
+o143_same_length_index_is_usable: test
+o144_logic_measure_and_target_membership: test
+o167_inference_restrictions_and_their_contrasts: test
+range_checked_annotations_follow_lean_entry: test
+range_checked_projection_facts_follow_lean_entry: test
+range_checked_type_positions_follow_lean_entry: test
+range_get_from_calls_follow_lean_entry: test
+range_get_from_projection_rows_follow_lean_entry: test
+range_get_matches_the_retained_list_index: test
+range_integer_boundaries_and_error_show_are_preserved: test
+range_public_projection_annotations_follow_lean_entry: test
+range_public_projection_parameters_follow_lean_entry: test
+safe_list_access_returns_the_selected_element: test
+scope_matches_branches_follow_lean_rows: test
+set_size_relations_match_lean_entry: test
+value_arguments_instantiate_dependent_calls: test
+79 tests, 0 benchmarks
+
+## cargo test -p benitoite --test runtime_builtins -- --list
+checked_lists_preserve_inputs_and_error_boundaries: test
+checked_lists_share_elements_and_map_effects_in_order: test
+list_map_filter_callbacks_run_once_in_order: test
+map_and_set_source_functions_call_in_key_order_once_and_use_the_results: test
+map_and_set_standard_traits_show_combine_and_empty: test
+map_set_map_filter_callbacks_keep_key_order: test
+35 tests, 0 benchmarks
+
+## cargo test -p benitoite --test scoped_calls -- --list
+legacy_relative_dynamic_input_is_invalid_target: test
+69 tests, 0 benchmarks
+
+## cargo test -p benitoite --test stdlib_doc_examples -- --list
+standard_doc_examples_behave_as_written: test
+1 test, 0 benchmarks
+
+## python3 -B tools/derive/test_derive.py -v（unittest の名前。全件の実行の出力から）
+FiniteBases.test_refined_container_finite_bases ok
+JsonGeneration.test_json_record_predicate_without_refined_fields_is_checked ok
+JsonGeneration.test_refined_alias_decode_checks_fields_then_whole ok
+Management.test_ordinary_generation_and_record_keep_baseline ok
+Management.test_property_refined_target_refusal_precedes_generation_and_leaves_files ok
+Management.test_property_whole_record_and_alias_refusals_without_refined_fields ok
+Management.test_public_cli_refuses_unsupported_types_and_invalid_config ok
+Management.test_record_refinement_inventory_hashes_and_edges ok
+Management.test_refined_inventory_reader_and_predicate_semantic_hash ok
+Management.test_v4_reader_and_semantic_hash_contract ok
+PropertyGeneration.test_empty_and_unsupported_refinements_refuse_without_writes ok
+PropertyGeneration.test_independent_refinements_generate_checked_values_at_zero_size ok
+PropertyGeneration.test_json_and_property_two_modules_all_basic_types_and_containers FAIL
+PropertyGeneration.test_refined_dependency_generation ok
+PropertyGeneration.test_refined_shrink_candidates_keep_all_fields_and_work_budget ok
+RecursiveGeneration.test_refined_list_minimum_reserves_recursive_children_at_zero_size ok

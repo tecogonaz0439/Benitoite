@@ -1,74 +1,74 @@
-# 関数型言語の構文の比較
+# Functional language syntax comparison
 
-## 目的と範囲
+## Purpose and scope
 
-Benitoite の基本の構文を、九つの関数型言語（OCaml、F#、Haskell、Elm、Gleam、Rust、Flix、Scala 3、Roc）の構文と並べて示す。読み手は、ほかの関数型言語を知っていて Benitoite の書き方を知りたい人と、Benitoite の構文の判断がほかの言語とどう違うかを確かめたい人である。
+This chapter shows Benitoite's core syntax alongside the syntax of nine functional languages (OCaml, F#, Haskell, Elm, Gleam, Rust, Flix, Scala 3, and Roc). The intended readers are people who know other functional languages and want to learn how Benitoite is written, as well as people who want to check how Benitoite's syntax decisions differ from those of other languages.
 
-比べる構文は、関数の宣言、局所の束縛、条件分岐、パターンで分岐する式、ラムダ、パイプ、代数的データ型、レコード、`Option` と `Result`、エラーの伝播、型クラス、エフェクト、モジュールと import、ブロックの区切り、コメントの 15 項目である。各項目の節には、全言語を並べた表を一つと、同じ処理を各言語で書いた短い例を置く。最後の節で、Benitoite の構文の選択をまとめる。
+The comparison covers 15 items: function declarations, local bindings, conditionals, pattern-matching expressions, lambdas, pipes, algebraic data types, records, `Option` and `Result`, error propagation, type classes, effects, modules and imports, block delimiters, and comments. Each section contains one table listing all languages together and a short example expressing the same task in each language. The final section summarizes Benitoite's syntax choices.
 
-本章は事実の比較だけを記録する。Benitoite の構文の規則は、言語仕様の各章に書く。Rust は関数型言語ではないが、Benitoite の処理系の実装言語であり、LLM がよく書く言語なので比較に含める。
+This chapter records factual comparisons only. Benitoite's syntax rules are specified in the language specification chapters. Rust is not a functional language, but it is the implementation language of the Benitoite language implementation and a language LLMs write frequently, so it is included in the comparison.
 
-## 前提
+## Background
 
-Benitoite の構文は、初回リリース版の言語仕様（[構文](../01-spec/01-02-syntax.md)、[名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)、[代数的データ型とパターンマッチ](../01-spec/01-05-data-types.md)、[型システム](../01-spec/01-06-type-system.md)、[エフェクト](../01-spec/01-07-effects.md)、[エラー処理](../01-spec/01-09-errors.md)）に従う。Benitoite の例は、どれも構文の章の「初回リリース版の文法の全体」で読めることを、処理系のテスト（処理系のクレートの `tests/spec_examples.rs`）で確かめている。例の中のライブラリの関数（`List.filter` など）と利用者の関数（`parse` など）は、構文を示すためのものである。
+Benitoite's syntax follows the first-release language specification ([Syntax](../01-spec/01-02-syntax.md), [Names, scope, and modules](../01-spec/01-03-names-modules.md), [Algebraic data types and pattern matching](../01-spec/01-05-data-types.md), [Type system](../01-spec/01-06-type-system.md), [Effects](../01-spec/01-07-effects.md), [Error handling](../01-spec/01-09-errors.md)). All Benitoite examples are verified by the language implementation's tests (`tests/spec_examples.rs` in the language implementation crate) to parse under "Full first-release grammar" in the Syntax chapter. Library functions (such as `List.filter`) and user functions (such as `parse`) in the examples serve to illustrate syntax.
 
-ほかの言語の事実は、2026-09-29 に、各言語の公式の文書（仕様書、マニュアル、公式サイトの入門、公式のリポジトリの文書とソース）で確かめた。各言語の例は、文書の例と文法に照らして書いたものであり、処理系で実行して確かめてはいない。表の「未確認」の欄は、一次資料で確かめられなかったことを表す。Gleam・Rust・Roc が関数をカリー化しないことは、どの文書も明記しておらず、関数の型と部分適用の書き方から判断した。確かめられなかった事項の確認は、docs/todo の TODO-012 で扱う。
+Facts about the other languages were verified on 2026-09-29 from each language's official documentation (specifications, manuals, official website tutorials, and official repository documentation and source). Examples in each language were written against the documentation examples and grammars and have not been verified by executing them in a language implementation. Table cells marked "Not verified" indicate items that could not be verified from primary sources. That Gleam, Rust, and Roc do not curry functions is not stated explicitly in their documentation and was judged from their function types and partial application syntax. Verification of unverified items is tracked in TODO-012 in docs/todo.
 
-確かめた版と、主な出典は次のとおりである。
+The verified versions and main sources are as follows.
 
-| 言語 | 確かめた版 | 読んだ文書 |
+| Language | Verified version | Documentation consulted |
 |---|---|---|
-| OCaml | 5.5.1（2026-09-05） | OCaml マニュアル（latest。5.5） |
-| F# | F# 10（.NET 10） | Microsoft Learn の F# 言語リファレンス、F# 言語仕様の草稿（F# 10 向け） |
-| Haskell | Haskell 2010、GHC 9.14.1、base 4.22.0.0 | Haskell 2010 Report、GHC 9.14.1 User's Guide、base の Haddock、Haddock の記法の文書 |
-| Elm | 0.19.2（2026-07-06。0.19.1 からの言語の変更はない）、elm/core 1.0.5 | elm-lang.org の構文の頁、公式ガイド、elm/core のソース、elm/compiler のヒントの頁 |
-| Gleam | 1.18.0（2026-07-29）、gleam_stdlib 1.0.5 | Language Tour、公式のチートシート、gleam_stdlib の HexDocs |
-| Rust | 1.98.1（2026-09-03） | The Rust Reference と The Rust Programming Language（リポジトリの開発中の版） |
-| Flix | 0.77.0（2026-09-28） | Flix の本（doc.flix.dev。リポジトリ flix/book のコミット `bcc7968`）、v0.77.0 の標準ライブラリと字句解析器のソース |
-| Scala 3 | 3.9.0（2026-09-03） | Scala 3 Book（docs.scala-lang のコミット `f9b365a`）、Scala 3 Reference と言語仕様（タグ 3.9.0） |
-| Roc | 番号の付いた版はない（0.1 に達していない）。リポジトリ roc-lang/roc のコミット `b2b9541`（2026-09-29） | 新しいコンパイラ向けの入門（roc-lang.org/tutorial の転送先）、言語リファレンス（作成中と明記）、全構文のテストのファイル、組み込みのモジュールのソース |
+| OCaml | 5.5.1 (2026-09-05) | OCaml manual (latest; 5.5) |
+| F# | F# 10 (.NET 10) | F# Language Reference on Microsoft Learn, draft F# Language Specification (for F# 10) |
+| Haskell | Haskell 2010, GHC 9.14.1, base 4.22.0.0 | Haskell 2010 Report, GHC 9.14.1 User's Guide, base Haddock documentation, Haddock markup documentation |
+| Elm | 0.19.2 (2026-07-06; no language changes from 0.19.1), elm/core 1.0.5 | Syntax page on elm-lang.org, Official Guide, elm/core source, elm/compiler hints pages |
+| Gleam | 1.18.0 (2026-07-29), gleam_stdlib 1.0.5 | Language Tour, official cheatsheets, gleam_stdlib HexDocs |
+| Rust | 1.98.1 (2026-09-03) | The Rust Reference and The Rust Programming Language (in-development repository version) |
+| Flix | 0.77.0 (2026-09-28) | The Flix Book (doc.flix.dev; commit `bcc7968` of repository flix/book), v0.77.0 standard library and lexer source |
+| Scala 3 | 3.9.0 (2026-09-03) | Scala 3 Book (commit `f9b365a` of docs.scala-lang), Scala 3 Reference and Language Specification (tag 3.9.0) |
+| Roc | No numbered version (pre-0.1). Commit `b2b9541` of repository roc-lang/roc (2026-09-29) | Tutorial for the new compiler (redirect target of roc-lang.org/tutorial), Language Reference (explicitly marked work in progress), all-syntax test file, built-in module source |
 
-Roc は構文を変えている途中であり、言語リファレンスも作成中と明記している。本章の Roc の例は、2026-09-29 の新しいコンパイラ向けの入門と全構文のテストのファイルの書き方に従う。以前の版の書き方（`\x ->` のラムダ、`when … is`、`Result`、ability）とは違う。
+Roc is in the middle of changing its syntax, and its language reference is explicitly marked work in progress. The Roc examples in this chapter follow the syntax of the new-compiler tutorial and all-syntax test file as of 2026-09-29. This differs from earlier versions' syntax (`\x ->` lambdas, `when … is`, `Result`, abilities).
 
-出典の URL は次のとおりである。
+The source URLs are as follows.
 
-- OCaml: https://ocaml.org/releases 、https://ocaml.org/manual/latest/ の expr.html・names.html・core.html・coreexamples.html・moduleexamples.html・modules.html・effects.html・bindingops.html・lex.html・doccomments.html・ocamldoc.html・comp.html、api/Stdlib.html・api/Result.html・api/Result.Syntax.html・api/List.html
-- F#: https://learn.microsoft.com/en-us/dotnet/fsharp/whats-new/fsharp-10 、https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/ の functions/・match-expressions・pattern-matching・conditional-expressions-if-then-else・discriminated-unions・records・options・results・computation-expressions・modules・import-declarations-the-open-keyword・verbose-syntax・xml-documentation・interfaces・generics/statically-resolved-type-parameters・symbol-and-operator-reference/、https://fsharp.github.io/fslang-spec/namespaces-and-modules/ 、https://fsharp.github.io/fslang-spec/lexical-analysis/
-- Haskell: https://www.haskell.org/ghc/ 、https://www.haskell.org/onlinereport/haskell2010/ の haskellch2・3・4・5・9、https://downloads.haskell.org/ghc/latest/docs/users_guide/using-warnings.html 、同 exts/overloaded_record_dot.html・exts/control.html、https://hackage-content.haskell.org/package/base-4.22.0.0/docs/Data-Function.html 、https://haskell-haddock.readthedocs.io/latest/markup.html
-- Elm: https://github.com/elm/compiler/releases/tag/0.19.2 、https://elm-lang.org/docs/syntax 、https://guide.elm-lang.org 、https://github.com/elm/core 、https://github.com/elm/compiler/blob/master/hints/shadowing.md 、https://github.com/elm/compiler/blob/master/hints/missing-patterns.md
-- Gleam: https://gleam.run/news/ 、https://tour.gleam.run/everything/ 、https://gleam.run/cheatsheets/gleam-for-elm-users/ 、https://gleam.run/cheatsheets/gleam-for-rust-users/ 、https://gleam.run/news/v0.33-exhaustive-gleam/ 、https://gleam.run/documentation/conventions-patterns-and-anti-patterns/ 、https://gleam-stdlib.hexdocs.pm/gleam/result.html
-- Rust: https://blog.rust-lang.org/releases/ 、https://doc.rust-lang.org/reference/ （items/functions、statements、expressions/if-expr、match-expr、closure-expr、operator-expr、struct-expr、items/enumerations、items/traits、items/modules、items/use-declarations、comments、whitespace、names/preludes）、https://doc.rust-lang.org/book/ （3.1、3.3、5.1、6.1、6.2、7.5、9.2、10.2、13.1 章）
-- Flix: https://github.com/flix/flix/releases 、https://doc.flix.dev/ （functions、if-then-else、pattern-matching、enums、records、traits、effects-and-handlers、primitive-effects、monadic-for-yield、modules、redundancy、quick-reference、for-llms）、https://github.com/flix/flix/blob/v0.77.0/main/src/ca/uwaterloo/flix/language/phase/Lexer.scala
-- Scala 3: https://www.scala-lang.org/download/ 、https://docs.scala-lang.org/scala3/book/ （methods-most、control-structures、fun-anonymous-functions、types-adts-gadts、domain-modeling-tools、fp-functional-error-handling、ca-type-classes、packaging-imports）、https://docs.scala-lang.org/scala3/reference/ （contextual/givens、changed-features/imports、other-new-features/indentation、experimental/capture-checking）、Scala 3 の言語仕様（01、02、06、08 章）、https://www.scala-lang.org/api/current/scala/util/ChainingOps.html
-- Roc: https://www.roc-lang.org/tutorial （転送先 https://github.com/roc-lang/roc/blob/main/docs/mini-tutorial-new-compiler.md ）、https://github.com/roc-lang/roc/tree/b2b9541c425da4b15f82b2ba85fed0f8384a9ea5/docs/langref 、同コミットの test/echo/all_syntax_test.roc と src/build/roc/Builtin.roc
+- OCaml: https://ocaml.org/releases , https://ocaml.org/manual/latest/ (expr.html, names.html, core.html, coreexamples.html, moduleexamples.html, modules.html, effects.html, bindingops.html, lex.html, doccomments.html, ocamldoc.html, comp.html; api/Stdlib.html, api/Result.html, api/Result.Syntax.html, api/List.html)
+- F#: https://learn.microsoft.com/en-us/dotnet/fsharp/whats-new/fsharp-10 , https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/ (functions/, match-expressions, pattern-matching, conditional-expressions-if-then-else, discriminated-unions, records, options, results, computation-expressions, modules, import-declarations-the-open-keyword, verbose-syntax, xml-documentation, interfaces, generics/statically-resolved-type-parameters, symbol-and-operator-reference/), https://fsharp.github.io/fslang-spec/namespaces-and-modules/ , https://fsharp.github.io/fslang-spec/lexical-analysis/
+- Haskell: https://www.haskell.org/ghc/ , https://www.haskell.org/onlinereport/haskell2010/ (haskellch2, 3, 4, 5, 9), https://downloads.haskell.org/ghc/latest/docs/users_guide/using-warnings.html , exts/overloaded_record_dot.html and exts/control.html in the same guide, https://hackage-content.haskell.org/package/base-4.22.0.0/docs/Data-Function.html , https://haskell-haddock.readthedocs.io/latest/markup.html
+- Elm: https://github.com/elm/compiler/releases/tag/0.19.2 , https://elm-lang.org/docs/syntax , https://guide.elm-lang.org , https://github.com/elm/core , https://github.com/elm/compiler/blob/master/hints/shadowing.md , https://github.com/elm/compiler/blob/master/hints/missing-patterns.md
+- Gleam: https://gleam.run/news/ , https://tour.gleam.run/everything/ , https://gleam.run/cheatsheets/gleam-for-elm-users/ , https://gleam.run/cheatsheets/gleam-for-rust-users/ , https://gleam.run/news/v0.33-exhaustive-gleam/ , https://gleam.run/documentation/conventions-patterns-and-anti-patterns/ , https://gleam-stdlib.hexdocs.pm/gleam/result.html
+- Rust: https://blog.rust-lang.org/releases/ , https://doc.rust-lang.org/reference/ (items/functions, statements, expressions/if-expr, match-expr, closure-expr, operator-expr, struct-expr, items/enumerations, items/traits, items/modules, items/use-declarations, comments, whitespace, names/preludes), https://doc.rust-lang.org/book/ (Ch. 3.1, 3.3, 5.1, 6.1, 6.2, 7.5, 9.2, 10.2, 13.1)
+- Flix: https://github.com/flix/flix/releases , https://doc.flix.dev/ (functions, if-then-else, pattern-matching, enums, records, traits, effects-and-handlers, primitive-effects, monadic-for-yield, modules, redundancy, quick-reference, for-llms), https://github.com/flix/flix/blob/v0.77.0/main/src/ca/uwaterloo/flix/language/phase/Lexer.scala
+- Scala 3: https://www.scala-lang.org/download/ , https://docs.scala-lang.org/scala3/book/ (methods-most, control-structures, fun-anonymous-functions, types-adts-gadts, domain-modeling-tools, fp-functional-error-handling, ca-type-classes, packaging-imports), https://docs.scala-lang.org/scala3/reference/ (contextual/givens, changed-features/imports, other-new-features/indentation, experimental/capture-checking), Scala 3 Language Specification (Ch. 01, 02, 06, 08), https://www.scala-lang.org/api/current/scala/util/ChainingOps.html
+- Roc: https://www.roc-lang.org/tutorial (redirect target https://github.com/roc-lang/roc/blob/main/docs/mini-tutorial-new-compiler.md ), https://github.com/roc-lang/roc/tree/b2b9541c425da4b15f82b2ba85fed0f8384a9ea5/docs/langref , test/echo/all_syntax_test.roc and src/build/roc/Builtin.roc at the same commit
 
-一部の事実は、[他の言語の調査記録](08-03-language-surveys.md)にも記録している（パターンの拡張、ドキュメントコメント、import の書き方、構成子の修飾、エフェクトハンドラ）。
+Some facts are also recorded in [Language surveys](08-03-language-surveys.md) (pattern extensions, documentation comments, import syntax, constructor qualification, and effect handlers).
 
-## 仕様
+## Specification
 
-各節の例は、同じ処理を各言語で書いたものである。表の中の「—」は、その言語に当たる構文がないことを表す。
+The examples in each section write the same task in each language. "—" in tables indicates that the language has no corresponding syntax.
 
-### 関数の宣言と呼び出し
+### Function declarations and calls
 
-二つの整数の和を返す関数 `add` を宣言し、`1` と `2` に適用する。
+Declare a function `add` that returns the sum of two integers and apply it to `1` and `2`.
 
-| 言語 | 宣言の形 | 型注釈 | 戻り値の型の位置 | 呼び出し | 値の返し方 |
+| Language | Declaration form | Type annotations | Return type position | Call | Returning a value |
 |---|---|---|---|---|---|
-| OCaml | `let add (x : int) (y : int) : int = …` | 省略できる（推論する） | 引数の後の `:` | `add 1 2` | 本体の式の値 |
-| F# | `let add (x: int) (y: int) : int = …` | 省略できる（推論する） | 引数の後の `:` | `add 1 2` | 本体の式の値 |
-| Haskell | 型シグネチャ `add :: Int -> Int -> Int` と等式 `add x y = …` | 省略できる | シグネチャの最後の `->` の後 | `add 1 2` | 本体の式の値 |
-| Elm | 型注釈 `add : Int -> Int -> Int` と定義 `add x y = …` | 省略できる（ガイドは書くことを勧める） | 注釈の最後の `->` の後 | `add 1 2` | 本体の式の値 |
-| Gleam | `fn add(a: Int, b: Int) -> Int { … }` | 省略できる | `->` の後 | `add(1, 2)` | 最後の式の値（`return` はない） |
-| Rust | `fn add(a: i32, b: i32) -> i32 { … }` | 引数の型は必須。戻り値の型を省くと `()` | `->` の後 | `add(1, 2)` | 末尾の式の値 |
-| Flix | `def add(x: Int32, y: Int32): Int32 = …` | トップレベルでは必須 | 引数の後の `:` | `add(1, 2)` | 本体の式の値 |
-| Scala 3 | `def add(x: Int, y: Int): Int = …` | 引数の型は必須。戻り値の型は省略できる | 引数の後の `:` | `add(1, 2)` | 本体の式の値 |
-| Roc | 型注釈 `add : I64, I64 -> I64` と `add = \|a, b\| …` | 省略できる | 注釈の `->` の後 | `add(1, 2)` | 本体の式の値 |
-| Benitoite | `function add(x: Integer, y: Integer) -> Integer … end function` | トップレベルでは必須 | `->` の後 | `add(x: 1, y: 2)` | `return` |
+| OCaml | `let add (x : int) (y : int) : int = …` | Optional (inferred) | After `:` following parameters | `add 1 2` | Value of body expression |
+| F# | `let add (x: int) (y: int) : int = …` | Optional (inferred) | After `:` following parameters | `add 1 2` | Value of body expression |
+| Haskell | Type signature `add :: Int -> Int -> Int` and equation `add x y = …` | Optional | After the final `->` in the signature | `add 1 2` | Value of body expression |
+| Elm | Type annotation `add : Int -> Int -> Int` and definition `add x y = …` | Optional (the guide recommends writing them) | After the final `->` in the annotation | `add 1 2` | Value of body expression |
+| Gleam | `fn add(a: Int, b: Int) -> Int { … }` | Optional | After `->` | `add(1, 2)` | Value of final expression (no `return`) |
+| Rust | `fn add(a: i32, b: i32) -> i32 { … }` | Parameter types required. Omitting return type yields `()` | After `->` | `add(1, 2)` | Value of trailing expression |
+| Flix | `def add(x: Int32, y: Int32): Int32 = …` | Required at top level | After `:` following parameters | `add(1, 2)` | Value of body expression |
+| Scala 3 | `def add(x: Int, y: Int): Int = …` | Parameter types required. Return type optional | After `:` following parameters | `add(1, 2)` | Value of body expression |
+| Roc | Type annotation `add : I64, I64 -> I64` and `add = \|a, b\| …` | Optional | After `->` in the annotation | `add(1, 2)` | Value of body expression |
+| Benitoite | `function add(x: Integer, y: Integer) -> Integer … end function` | Required at top level | After `->` | `add(x: 1, y: 2)` | `return` |
 
-- 引数を空白で並べて適用する言語は、ML 系（OCaml、F#）と Haskell 系（Haskell、Elm）である。ほかの言語は、括弧とコンマで引数を並べる。
-- Roc は、関数をラムダを名前に束縛して定義する（言語リファレンスの functions）。
-- Benitoite は、関数の宣言の戻り値の型を、関数の型（`function(x: Integer, y: Integer) -> Integer`）と同じく `->` の後に書く。宣言で `->` を使うのは、Gleam と Rust と同じである。
-- Benitoite は、戻り値の型が Unit でない関数を、本体のどの道筋でも `return` で抜けなければならないとする（[構文](../01-spec/01-02-syntax.md)の「`return`」）。
+- The languages that apply functions by separating arguments with whitespace are the ML family (OCaml, F#) and the Haskell family (Haskell, Elm). The other languages list arguments in parentheses separated by commas.
+- Roc defines a function by binding a lambda to a name (functions in the Language Reference).
+- Benitoite writes the return type of a function declaration after `->`, matching function types (`function(x: Integer, y: Integer) -> Integer`). Using `->` in declarations is the same as Gleam and Rust.
+- In Benitoite, a function whose return type is not Unit must exit with `return` along every path through its body ("`return`" in [Syntax](../01-spec/01-02-syntax.md)).
 
 **OCaml**
 
@@ -160,28 +160,28 @@ function three() -> Integer
 end function
 ```
 
-Benitoite のトップレベルには式と束縛の文を置けない（[構文](../01-spec/01-02-syntax.md)の「プログラムと宣言」）ので、呼び出しを関数 `three` の中に書いた。
+Benitoite does not allow expressions or binding statements at the top level ("Programs and declarations" in [Syntax](../01-spec/01-02-syntax.md)), so the call is written inside the function `three`.
 
-### 局所の束縛とシャドーイング
+### Local bindings and shadowing
 
-`x` に `1` を束縛し、同じ範囲で `x + 1` を同じ名前 `x` に束縛し直す。
+Bind `1` to `x`, then rebind `x + 1` to the same name `x` in the same scope.
 
-| 言語 | 束縛の形 | 同じ範囲での同じ名前の束縛 | 束縛の構文の種類 |
+| Language | Binding form | Binding the same name in the same scope | Syntax kind of binding |
 |---|---|---|---|
-| OCaml | `let x = … in e` | できる（後の束縛が前の束縛を隠す） | 式 |
-| F# | `let x = …`（軽量構文では `in` を字下げで表す） | 関数の中ではできる。モジュールのトップレベルでは名前が一意でなければならない | 式 |
-| Haskell | `let … in e`、`where` | `let` の束縛は互いに再帰的なので、`let x = x + 1` の右辺の `x` は自分自身を指す。入れ子の `let` で外側の名前を隠すことはでき、GHC の `-Wname-shadowing`（`-Wall` に含む）が警告する | 式 |
-| Elm | `let … in e` | できない（シャドーイングを禁じる） | 式 |
-| Gleam | `let x = …`（ブロックの中に並べる） | できる | ブロックの中の並び |
-| Rust | `let x = …;` | できる | 文 |
-| Flix | `let x = e; 続きの式` | できない（シャドーイングはコンパイルの誤り） | 式 |
-| Scala 3 | `val x = …` | 同じブロックではできない。内側の範囲では外側の名前を隠せる | ブロックの中の定義 |
-| Roc | `x = …` | できるが、警告を出す | 文 |
-| Benitoite | `bind x <- …`（見えている局所の名前を隠すときは `shadow x <- …`） | `shadow` と書いたときだけできる（`bind` と書くと誤り） | 文 |
+| OCaml | `let x = … in e` | Allowed (the later binding hides the earlier binding) | Expression |
+| F# | `let x = …` (lightweight syntax represents `in` by indentation) | Allowed inside functions. Names must be unique at module top level | Expression |
+| Haskell | `let … in e`, `where` | `let` bindings are mutually recursive, so the `x` on the right-hand side of `let x = x + 1` refers to itself. A nested `let` can hide an outer name, and GHC's `-Wname-shadowing` (included in `-Wall`) warns | Expression |
+| Elm | `let … in e` | Not allowed (shadowing is prohibited) | Expression |
+| Gleam | `let x = …` (listed inside a block) | Allowed | Sequence inside a block |
+| Rust | `let x = …;` | Allowed | Statement |
+| Flix | `let x = e; following expression` | Not allowed (shadowing is a compile error) | Expression |
+| Scala 3 | `val x = …` | Not allowed in the same block. An inner scope can hide an outer name | Definition inside a block |
+| Roc | `x = …` | Allowed, but emits a warning | Statement |
+| Benitoite | `bind x <- …` (`shadow x <- …` when hiding a visible local name) | Allowed only when written with `shadow` (writing `bind` is an error) | Statement |
 
-- Roc は、書き換えられる変数を `var $x = …` で宣言する。Scala 3 の書き換えられる変数は `var` である。Benitoite には書き換えられる変数はなく、可変のセルを標準ライブラリの関数で扱う（[エフェクト](../01-spec/01-07-effects.md)の「可変のセル（初回リリース版）」）。
-- 名前を隠す束縛を、初めての束縛と別の語で書くのは、比べた言語の中で Benitoite だけである。ほかの言語は、同じ語で束縛し直して名前を隠すか、シャドーイングを禁じる（Elm、Flix）。Benitoite では、ラムダの引数やパターンの変数が、見えている局所の名前を隠すことも誤りである（[名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)の「シャドーイング」）。
-- Benitoite の `bind` と `shadow` は再帰的な束縛ではなく、`shadow x <- x + 1` の右辺の `x` は、隠される前の `x` を指す（[名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)の「局所の束縛の有効範囲」）。
+- Roc declares reassignable variables with `var $x = …`. Reassignable variables in Scala 3 use `var`. Benitoite has no reassignable variables and handles mutable cells through standard library functions ("Mutable cells (first release)" in [Effects](../01-spec/01-07-effects.md)).
+- Among the compared languages, only Benitoite uses a different keyword for a binding that hides a name than for an initial binding. Other languages either rebind with the same keyword to hide the name or prohibit shadowing (Elm, Flix). In Benitoite, it is also an error for lambda parameters or pattern variables to hide a visible local name ("Shadowing" in [Names, scope, and modules](../01-spec/01-03-names-modules.md)).
+- Benitoite's `bind` and `shadow` are not recursive bindings; the `x` on the right-hand side of `shadow x <- x + 1` refers to the `x` before shadowing ("Scope of local bindings" in [Names, scope, and modules](../01-spec/01-03-names-modules.md)).
 
 **OCaml**
 
@@ -203,14 +203,14 @@ let f () =
 **Haskell**
 
 ```haskell
--- let の束縛は再帰的なので、別の名前を使う
+-- let bindings are recursive, so a different name is used
 g = let x = 1 in let x' = x + 1 in x'
 ```
 
 **Elm**
 
 ```elm
--- シャドーイングを禁じるので、別の名前を使う
+-- Shadowing is prohibited, so a different name is used
 let
   x = 1
   y = x + 1
@@ -235,7 +235,7 @@ let x = x + 1;
 **Flix**
 
 ```flix
-// シャドーイングは誤りなので、別の名前を使う
+// Shadowing is an error, so a different name is used
 let x = 1;
 let y = x + 1;
 y
@@ -244,7 +244,7 @@ y
 **Scala 3**
 
 ```scala
-// 同じブロックで同じ名前を二度定義できないので、別の名前を使う
+// The same name cannot be defined twice in the same block, so a different name is used
 val x = 1
 val y = x + 1
 ```
@@ -253,7 +253,7 @@ val y = x + 1
 
 ```roc
 x = 1
-x = x + 1        # 警告を出す
+x = x + 1        # Emits a warning
 ```
 
 **Benitoite**
@@ -263,25 +263,25 @@ bind x <- 1
 shadow x <- x + 1
 ```
 
-### 条件分岐
+### Conditionals
 
-`x` が負なら `"negative"`、そうでなければ `"non-negative"` を値とする式を書く。
+Write an expression whose value is `"negative"` if `x` is negative, and `"non-negative"` otherwise.
 
-| 言語 | 形 | `else` の省略 | 条件の括弧 | 閉じる語 |
+| Language | Form | Omitting `else` | Condition parentheses | Closing keyword |
 |---|---|---|---|---|
-| OCaml | `if c then a else b` | できる（`else ()` とみなす） | 要らない | ない |
-| F# | `if c then a else b`（`elif` もある） | できる（全体が unit 型になる） | 要らない | ない |
-| Haskell | `if c then a else b` | できない | 要らない | ない |
-| Elm | `if c then a else b` | できない | 要らない | ない |
-| Gleam | — （`case` で `True` と `False` を照合する） | — | — | — |
-| Rust | `if c { a } else { b }` | できる（値は `()`） | 要らない。分岐は `{ }` のブロックに限る | ない |
-| Flix | `if (c) a else b` | 未確認 | 文書の例はすべて括弧を書く（必須かは未確認） | ない |
-| Scala 3 | `if c then a else b`（`if (c) a else b` も書ける） | できる（`else ()` とみなす） | `then` を書く形では要らない | `end if` を書いてもよい |
-| Roc | `if c a else b` | 本体の値が `{}` の場合を除き、できない | 要らない（`then` もない） | ない |
-| Benitoite | `if c then a else b end if` | できる（Unit 型の式になる） | 要らない | `end if`（必須） |
+| OCaml | `if c then a else b` | Allowed (treated as `else ()`) | Not needed | None |
+| F# | `if c then a else b` (also has `elif`) | Allowed (whole expression has unit type) | Not needed | None |
+| Haskell | `if c then a else b` | Not allowed | Not needed | None |
+| Elm | `if c then a else b` | Not allowed | Not needed | None |
+| Gleam | — (matches `True` and `False` with `case`) | — | — | — |
+| Rust | `if c { a } else { b }` | Allowed (value is `()`) | Not needed. Branches are limited to `{ }` blocks | None |
+| Flix | `if (c) a else b` | Not verified | All documentation examples use parentheses (whether required is not verified) | None |
+| Scala 3 | `if c then a else b` (`if (c) a else b` can also be written) | Allowed (treated as `else ()`) | Not needed in the `then` form | `end if` may be written |
+| Roc | `if c a else b` | Not allowed unless the body value is `{}` | Not needed (no `then` either) | None |
+| Benitoite | `if c then a else b end if` | Allowed (becomes a Unit-typed expression) | Not needed | `end if` (required) |
 
-- `if` は、Gleam を除くどの言語でも式である。Gleam は `if` の式を持たない（公式のチートシート「Gleam for Elm users」）。
-- Benitoite は `else` の直後の `if` を同じ `if` の続きとして読み、`end if` を一つだけ書く（[構文](../01-spec/01-02-syntax.md)の「条件分岐」）。
+- `if` is an expression in every language except Gleam. Gleam has no `if` expression ("Gleam for Elm users" official cheatsheet).
+- Benitoite reads an `if` immediately following `else` as a continuation of the same `if`, writing only one `end if` ("Conditionals" in [Syntax](../01-spec/01-02-syntax.md)).
 
 **OCaml**
 
@@ -346,27 +346,27 @@ if x < 0 "negative" else "non-negative"
 bind sign <- if x < 0 then "negative" else "non-negative" end if
 ```
 
-### パターンで分岐する式とガード
+### Pattern-matching expressions and guards
 
-整数の `Option` の値 `opt` を調べ、正の整数なら `"positive"`、そのほかの整数なら `"non-positive"`、値がなければ `"none"` とする。最初の分岐にガードを付ける。
+Inspect an integer `Option` value `opt`, producing `"positive"` if it is a positive integer, `"non-positive"` for any other integer, and `"none"` if there is no value. Attach a guard to the first branch.
 
-| 言語 | 形 | 分岐の書き方 | ガード | 網羅していない分岐 |
+| Language | Form | Branch syntax | Guard | Non-exhaustive branches |
 |---|---|---|---|---|
-| OCaml | `match e with …` | `\| p -> e` | `when` | 警告 8（既定で有効） |
-| F# | `match e with …` | `\| p -> e` | `when` | 警告 FS0025 |
-| Haskell | `case e of …` | `p -> e`（レイアウト） | `\| 条件` | `-Wincomplete-patterns` の警告。既定では出ず、`-W`・`-Wall` で有効になる |
-| Elm | `case e of …` | `p -> e`（字下げを揃える） | — （文書にない。分岐の中で `if` を使う） | 誤り |
-| Gleam | `case e { … }` | `p -> e` | `if`（ガードの中で関数を呼べない） | 誤り |
-| Rust | `match e { … }` | `p => e,` | `if` | 誤り |
-| Flix | `match e { … }` | `case p => e` | `if` | 誤り |
-| Scala 3 | `e match …` | `case p => e` | `if` | 警告（実行時には `MatchError`） |
-| Roc | `match e { … }` | `p => e`（一行に一つ） | `if` | 誤り（誤りがあっても実行できる） |
-| Benitoite | `match e with … end match` | `case p -> e` | `if` | 誤り |
+| OCaml | `match e with …` | `\| p -> e` | `when` | Warning 8 (enabled by default) |
+| F# | `match e with …` | `\| p -> e` | `when` | Warning FS0025 |
+| Haskell | `case e of …` | `p -> e` (layout) | `\| condition` | `-Wincomplete-patterns` warning. Off by default; enabled by `-W` / `-Wall` |
+| Elm | `case e of …` | `p -> e` (aligned indentation) | — (not in documentation; `if` is used inside branches) | Error |
+| Gleam | `case e { … }` | `p -> e` | `if` (functions cannot be called in guards) | Error |
+| Rust | `match e { … }` | `p => e,` | `if` | Error |
+| Flix | `match e { … }` | `case p => e` | `if` | Error |
+| Scala 3 | `e match …` | `case p => e` | `if` | Warning (`MatchError` at runtime) |
+| Roc | `match e { … }` | `p => e` (one per line) | `if` | Error (can still run despite the error) |
+| Benitoite | `match e with … end match` | `case p -> e` | `if` | Error |
 
-- 分岐の先頭に語を置く言語は、Flix と Scala 3 と Benitoite であり、どれも `case` を置く。OCaml と F# は `|` を置く。
-- 式の始めを `match 対象 with` と書くのは、OCaml・F# と Benitoite である。Benitoite が分岐のパターンと本体の間に書く `->` は、OCaml・F#・Haskell・Elm・Gleam と同じ記号である。
-- Benitoite のガードの `if` は `end if` で閉じない（[構文](../01-spec/01-02-syntax.md)の「パターンの拡張（初回リリース版）」）。ガードの付いた分岐は、網羅したかどうかの判定で覆うものに数えない（[代数的データ型とパターンマッチ](../01-spec/01-05-data-types.md)の「網羅性の検査」）。Roc の入門も、ガードの付いた分岐を網羅に数えないとする。
-- Roc には組み込みの `Option` の型がない。Roc の例の `Some` と `None` は、宣言なしに使える構造的なタグである（言語リファレンスの tag-unions）。
+- The languages that place a keyword at the start of each branch are Flix, Scala 3, and Benitoite, all using `case`. OCaml and F# use `|`.
+- OCaml, F#, and Benitoite start the expression with `match target with`. The `->` Benitoite places between a branch pattern and its body is the same symbol as in OCaml, F#, Haskell, Elm, and Gleam.
+- Benitoite's guard `if` is not closed with `end if` ("Pattern extensions (first release)" in [Syntax](../01-spec/01-02-syntax.md)). Guarded branches are not counted as covering values when judging exhaustiveness ("Exhaustiveness checking" in [Algebraic data types and pattern matching](../01-spec/01-05-data-types.md)). The Roc tutorial likewise states that guarded branches are not counted toward exhaustiveness.
+- Roc has no built-in `Option` type. `Some` and `None` in the Roc example are structural tags usable without declaration (tag-unions in the Language Reference).
 
 **OCaml**
 
@@ -465,25 +465,25 @@ bind label <- match opt with
 end match
 ```
 
-### ラムダと部分適用
+### Lambdas and partial application
 
-引数に 1 を足すラムダを書き、`add` の第 1 引数だけに `1` を与えた関数を作る。
+Write a lambda that adds 1 to its argument, and create a function by supplying only `1` as the first argument to `add`.
 
-| 言語 | ラムダ | 二つの引数のラムダ | カリー化 | 部分適用の書き方 |
+| Language | Lambda | Two-argument lambda | Currying | Partial application syntax |
 |---|---|---|---|---|
-| OCaml | `fun x -> x + 1` | `fun x y -> …` | する | `add 1` |
-| F# | `fun x -> x + 1` | `fun x y -> …` | する | `add 1` |
-| Haskell | `\x -> x + 1` | `\x y -> …` | する | `add 1`、演算子のセクション `(+ 1)` |
-| Elm | `\x -> x + 1` | `\x y -> …` | する | `add 1` |
-| Gleam | `fn(x) { x + 1 }` | `fn(x, y) { … }` | しない（未確認） | 関数の捕捉 `add(1, _)` |
-| Rust | `\|x\| x + 1` | `\|a, b\| …` | しない（未確認） | クロージャで書く（`\|y\| add(1, y)`） |
-| Flix | `x -> x + 1` | `(x, y) -> …` | する | `add(1)` |
-| Scala 3 | `x => x + 1`（`_ + 1` とも書ける） | `(x, y) => …` | しない（複数の引数リストで宣言すればできる） | `add(1, _)` |
-| Roc | `\|x\| x + 1` | `\|x, y\| …` | しない（未確認） | ラムダで書く（`\|y\| add(1, y)`） |
-| Benitoite | `lambda(x) return x + 1 end lambda` | `lambda(x, y) … end lambda` | しない | プレースホルダ `add(x: 1, y: _)` |
+| OCaml | `fun x -> x + 1` | `fun x y -> …` | Yes | `add 1` |
+| F# | `fun x -> x + 1` | `fun x y -> …` | Yes | `add 1` |
+| Haskell | `\x -> x + 1` | `\x y -> …` | Yes | `add 1`, operator sections `(+ 1)` |
+| Elm | `\x -> x + 1` | `\x y -> …` | Yes | `add 1` |
+| Gleam | `fn(x) { x + 1 }` | `fn(x, y) { … }` | No (not verified) | Function capture `add(1, _)` |
+| Rust | `\|x\| x + 1` | `\|a, b\| …` | No (not verified) | Written as a closure (`\|y\| add(1, y)`) |
+| Flix | `x -> x + 1` | `(x, y) -> …` | Yes | `add(1)` |
+| Scala 3 | `x => x + 1` (`_ + 1` can also be written) | `(x, y) => …` | No (possible if declared with multiple parameter lists) | `add(1, _)` |
+| Roc | `\|x\| x + 1` | `\|x, y\| …` | No (not verified) | Written as a lambda (`\|y\| add(1, y)`) |
+| Benitoite | `lambda(x) return x + 1 end lambda` | `lambda(x, y) … end lambda` | No | Placeholder `add(x: 1, y: _)` |
 
-- Flix は、引数を括弧とコンマで並べる書き方でも、関数をカリー化する（Flix の本の functions）。
-- Benitoite は、引数が足りない呼び出しを部分適用とせず、型検査の誤りとする。`_` は呼び出しの直接の引数にだけ書け、`_ + 1` は構文エラーである（[構文](../01-spec/01-02-syntax.md)の「部分適用のプレースホルダ」）。Gleam の関数の捕捉と Scala 3 の `add(1, _)` も、`_` の位置に引数をとる関数を作る。
+- Flix curries functions even though arguments are listed in parentheses separated by commas (functions in The Flix Book).
+- Benitoite does not treat a call with too few arguments as partial application and reports a type-checking error. `_` can be written only as a direct argument to a call, and `_ + 1` is a syntax error ("Placeholders for partial application" in [Syntax](../01-spec/01-02-syntax.md)). Gleam's function capture and Scala 3's `add(1, _)` likewise create a function taking an argument at the position of `_`.
 
 **OCaml**
 
@@ -555,26 +555,26 @@ bind inc <- lambda(x) return x + 1 end lambda
 bind add1 <- add(x: 1, y: _)
 ```
 
-### パイプ
+### Pipes
 
-リスト `xs` から正の要素を選び、各要素を 2 倍にする。
+Select positive elements from list `xs` and double each element.
 
-| 言語 | 演算子 | 定める場所 | 左の値が入る位置 |
+| Language | Operator | Where defined | Position where left-hand value is inserted |
 |---|---|---|---|
-| OCaml | `\|>` | 標準ライブラリ（`Stdlib`）の関数 | 最後の引数（カリー化による） |
-| F# | `\|>` | FSharp.Core の演算子 | 最後の引数（カリー化による） |
-| Haskell | `&` | base の `Data.Function`（Prelude にはない） | 最後の引数（カリー化による） |
-| Elm | `\|>` | elm/core の `Basics`（既定で取り込む） | 最後の引数（カリー化による） |
-| Gleam | `\|>` | 言語 | 最初の引数。`_` の捕捉で位置を変えられる |
-| Rust | — （イテレータのメソッドを連ねる） | — | — |
-| Flix | `\|>` | 言語 | 最後の引数（カリー化と、コレクションを最後にとるライブラリによる） |
-| Scala 3 | — （メソッドを連ねる。`scala.util.chaining` の `pipe` もある） | — | — |
-| Roc | `\|>`（静的ディスパッチの `xs.method(…)` もある） | 未確認（言語リファレンスの演算子の頁にない） | 最初の引数 |
-| Benitoite | `\|>` | 言語（糖衣） | 最初の引数。`_` で位置を変えられる |
+| OCaml | `\|>` | Function in the standard library (`Stdlib`) | Last argument (via currying) |
+| F# | `\|>` | Operator in FSharp.Core | Last argument (via currying) |
+| Haskell | `&` | `Data.Function` in base (not in Prelude) | Last argument (via currying) |
+| Elm | `\|>` | `Basics` in elm/core (imported by default) | Last argument (via currying) |
+| Gleam | `\|>` | Language | First argument. Position can be changed with `_` capture |
+| Rust | — (chains iterator methods) | — | — |
+| Flix | `\|>` | Language | Last argument (via currying and a library taking collections last) |
+| Scala 3 | — (chains methods; `pipe` in `scala.util.chaining` also exists) | — | — |
+| Roc | `\|>` (static-dispatch `xs.method(…)` also exists) | Not verified (absent from the operators page of the Language Reference) | First argument |
+| Benitoite | `\|>` | Language (syntactic sugar) | First argument. Position can be changed with `_` |
 
-- カリー化する言語のパイプは、`x |> f` を `f x` とする関数か演算子であり、ライブラリの関数がデータを最後の引数にとることで、連ねて書ける。カリー化しない Gleam・Roc・Benitoite のパイプは、呼び出しの第 1 引数に左の値を加える糖衣である。
-- Benitoite は、右辺を括弧で囲むと、中身によらず `e(x)` に展開する（[構文](../01-spec/01-02-syntax.md)の「パイプ」）。
-- Benitoite は、値に続けてドットを書くメソッド呼び出しの形（`xs.map(f)`）を構文エラーとし、`|>` の書き方を修正案として示す（[構文](../01-spec/01-02-syntax.md)の「ドット記法」）。Rust・Scala 3・Roc はメソッド呼び出しの形を持つ。
+- In currying languages, a pipe is a function or operator defining `x |> f` as `f x`, and chaining works because library functions take the data as their last argument. In non-currying Gleam, Roc, and Benitoite, the pipe is syntactic sugar that inserts the left-hand value as the first argument of a call.
+- In Benitoite, parenthesizing the right-hand side expands to `e(x)` regardless of its contents ("Pipes" in [Syntax](../01-spec/01-02-syntax.md)).
+- Benitoite treats dot method-call syntax after a value (`xs.map(f)`) as a syntax error and shows `|>` as a suggestion ("Dot notation" in [Syntax](../01-spec/01-02-syntax.md)). Rust, Scala 3, and Roc have method-call syntax.
 
 **OCaml**
 
@@ -615,7 +615,7 @@ xs
 **Rust**
 
 ```rust
-// パイプの演算子はない。イテレータのメソッドを連ねる
+// No pipe operator; chain iterator methods
 let ys: Vec<i32> = xs.into_iter().filter(|&x| is_positive(x)).map(double).collect();
 ```
 
@@ -628,7 +628,7 @@ xs |> List.filter(isPositive) |> List.map(double)
 **Scala 3**
 
 ```scala
-// パイプの演算子はない。メソッドを連ねる
+// No pipe operator; chain methods
 xs.filter(isPositive).map(double)
 ```
 
@@ -644,26 +644,26 @@ xs |> List.keep_if(is_positive) |> List.map(double)
 bind ys <- xs |> List.filter(p: lambda(value) return isPositive(value)) |> List.map(f: lambda(value) return double(value))
 ```
 
-### 代数的データ型と構成子の修飾
+### Algebraic data types and constructor qualification
 
-円（半径）と長方形（幅と高さ）の二つの構成子を持つ型 `Shape` を宣言し、半径 `1.0` の円を作る。
+Declare a type `Shape` with two constructors, a circle (radius) and a rectangle (width and height), and construct a circle of radius `1.0`.
 
-| 言語 | 宣言 | 式の中の構成子 | パターンの中の構成子 |
+| Language | Declaration | Constructor in expressions | Constructor in patterns |
 |---|---|---|---|
-| OCaml | `type shape = Circle of float \| Rect of float * float` | 修飾しない（ほかのモジュールの構成子は `M.Circle`） | 式と同じ |
-| F# | `type Shape = \| Circle of float \| Rect of float * float` | 修飾しない（`[<RequireQualifiedAccess>]` で修飾を必須にできる） | 式と同じ |
-| Haskell | `data Shape = Circle Double \| Rect Double Double` | 修飾しない | 式と同じ |
-| Elm | `type Shape = Circle Float \| Rect Float Float` | 修飾しない（ほかのモジュールの構成子は修飾するか `exposing` で取り込む） | 式と同じ |
-| Gleam | `pub type Shape { Circle(Float) Rect(Float, Float) }` | 定義したモジュールでは修飾しない。ほかのモジュールからは `shape.Circle` と修飾するか、import で取り込む | 式と同じ |
-| Rust | `enum Shape { Circle(f64), Rect(f64, f64) }` | `Shape::Circle`（`use Shape::*;` で省ける） | 式と同じ |
-| Flix | `enum Shape { case Circle(Float64), case Rect(Float64, Float64) }` | `Circle` も `Shape.Circle` も書ける。同じ名前の構成子が複数あるときは修飾が必要 | 式と同じ |
-| Scala 3 | `enum Shape: case Circle(r: Double) …` | `Shape.Circle`（`import Shape.*` で省ける） | 式と同じ |
-| Roc | `Shape := [Circle(F64), Rect(F64, F64)]` | `Shape.Circle`。期待される型が分かれば修飾しない `Circle` も書ける | 式と同じ |
-| Benitoite | `data Shape … end data`（構成子を一行に一つ） | 常に `Shape.Circle` | 常に `Shape.Circle(r)` |
+| OCaml | `type shape = Circle of float \| Rect of float * float` | Unqualified (constructors from other modules are `M.Circle`) | Same as expressions |
+| F# | `type Shape = \| Circle of float \| Rect of float * float` | Unqualified (`[<RequireQualifiedAccess>]` can require qualification) | Same as expressions |
+| Haskell | `data Shape = Circle Double \| Rect Double Double` | Unqualified | Same as expressions |
+| Elm | `type Shape = Circle Float \| Rect Float Float` | Unqualified (constructors from other modules are qualified or imported via `exposing`) | Same as expressions |
+| Gleam | `pub type Shape { Circle(Float) Rect(Float, Float) }` | Unqualified in the defining module. From other modules, qualified as `shape.Circle` or imported | Same as expressions |
+| Rust | `enum Shape { Circle(f64), Rect(f64, f64) }` | `Shape::Circle` (can be omitted with `use Shape::*;`) | Same as expressions |
+| Flix | `enum Shape { case Circle(Float64), case Rect(Float64, Float64) }` | Both `Circle` and `Shape.Circle` can be written. Qualification is needed when multiple constructors share a name | Same as expressions |
+| Scala 3 | `enum Shape: case Circle(r: Double) …` | `Shape.Circle` (can be omitted with `import Shape.*`) | Same as expressions |
+| Roc | `Shape := [Circle(F64), Rect(F64, F64)]` | `Shape.Circle`. Unqualified `Circle` can also be written when the expected type is known | Same as expressions |
+| Benitoite | `data Shape … end data` (one constructor per line) | Always `Shape.Circle` | Always `Shape.Circle(r)` |
 
-- 修飾しない構成子を期待される型から補う言語は、Flix と Roc である。OCaml は、型の決まらない構成子を最後に定義した型から選ぶ（[他の言語の調査記録](08-03-language-surveys.md)の「構成子の修飾と名前空間」）。
-- Benitoite は、構成子が一つだけで、その名前が型の名前と同じ型（`Pair` など）に限り、構成子を修飾せずに書く。
-- 代数的データ型の宣言を `data` で始めるのは、Haskell と Benitoite である。OCaml・F#・Elm・Gleam は `type`、Rust・Flix・Scala 3 は `enum` で始める。Benitoite の `type` は、Haskell と同じく型の別名にだけ使う（[他の言語の調査記録](08-03-language-surveys.md)の「型の別名」）。
+- Flix and Roc infer the type of an unqualified constructor from the expected type. OCaml chooses the most recently defined type when a constructor's type is not determined ("Constructor qualification and namespaces" in [Language surveys](08-03-language-surveys.md)).
+- Benitoite writes constructors unqualified only for single-constructor types whose constructor has the same name as the type (such as `Pair`).
+- Haskell and Benitoite start algebraic data type declarations with `data`. OCaml, F#, Elm, and Gleam start with `type`; Rust, Flix, and Scala 3 start with `enum`. Like Haskell, Benitoite uses `type` solely for type aliases ("Type aliases" in [Language surveys](08-03-language-surveys.md)).
 
 **OCaml**
 
@@ -764,25 +764,25 @@ function unitCircle() -> Shape
 end function
 ```
 
-### レコード
+### Records
 
-名前と年齢のフィールドを持つレコード `Person` を宣言し、値を作り、年齢を取り出し、年齢だけを 1 増やした値を作る。
+Declare a record `Person` with name and age fields, construct a value, read the age, and construct a value with only the age incremented by 1.
 
-| 言語 | 宣言 | 生成 | フィールドの参照 | 一部を変えた値 | 型の区別 |
+| Language | Declaration | Construction | Field access | Updated value | Type distinction |
 |---|---|---|---|---|---|
-| OCaml | `type person = { name : string; age : int }` | `{ name = …; age = … }` | `p.age` | `{ p with age = … }` | 宣言した型（名前的であることの明記は未確認） |
-| F# | `type Person = { Name: string; Age: int }` | `{ Name = …; Age = … }` | `p.Age` | `{ p with Age = … }` | 宣言した型。型はラベルから推論する |
-| Haskell | `data Person = Person { name :: String, age :: Int }` | `Person { name = …, age = … }` | `age p`（ラベルが取り出す関数になる） | `p { age = … }` | 名前的 |
-| Elm | `type alias Person = { name : String, age : Int }` | `{ name = …, age = … }` | `p.age`、関数 `.age` | `{ p \| age = … }` | 構造的（別名は名前を付けるだけ） |
-| Gleam | `pub type Person { Person(name: String, age: Int) }` | `Person(name: …, age: …)` | `p.age` | `Person(..p, age: …)` | 名前的（カスタム型の構成子） |
-| Rust | `struct Person { name: String, age: i32 }` | `Person { name: …, age: … }` | `p.age` | `Person { age: …, ..p }` | 名前的 |
-| Flix | `type alias Person = { name = String, age = Int32 }` | `{ name = …, age = … }` | `p#age` | `{ age = … \| p }` | 構造的（行多相） |
-| Scala 3 | `case class Person(name: String, age: Int)` | `Person("Ada", 36)` | `p.age` | `p.copy(age = …)` | 名前的 |
-| Roc | `Person : { name : Str, age : U64 }` | `{ name: …, age: … }` | `p.age` | `{ ..p, age: … }` | 構造的（`:=` で宣言すれば名前的） |
-| Benitoite | `record Person … end record`（フィールドを一行に一つ） | `Person(name: …, age: …)` | `Person.age(p)` | `Person(..p, age: …)` | 名前的 |
+| OCaml | `type person = { name : string; age : int }` | `{ name = …; age = … }` | `p.age` | `{ p with age = … }` | Declared type (whether nominal is stated explicitly is not verified) |
+| F# | `type Person = { Name: string; Age: int }` | `{ Name = …; Age = … }` | `p.Age` | `{ p with Age = … }` | Declared type; type is inferred from labels |
+| Haskell | `data Person = Person { name :: String, age :: Int }` | `Person { name = …, age = … }` | `age p` (label becomes an accessor function) | `p { age = … }` | Nominal |
+| Elm | `type alias Person = { name : String, age : Int }` | `{ name = …, age = … }` | `p.age`, function `.age` | `{ p \| age = … }` | Structural (alias only gives a name) |
+| Gleam | `pub type Person { Person(name: String, age: Int) }` | `Person(name: …, age: …)` | `p.age` | `Person(..p, age: …)` | Nominal (constructor of a custom type) |
+| Rust | `struct Person { name: String, age: i32 }` | `Person { name: …, age: … }` | `p.age` | `Person { age: …, ..p }` | Nominal |
+| Flix | `type alias Person = { name = String, age = Int32 }` | `{ name = …, age = … }` | `p#age` | `{ age = … \| p }` | Structural (row polymorphism) |
+| Scala 3 | `case class Person(name: String, age: Int)` | `Person("Ada", 36)` | `p.age` | `p.copy(age = …)` | Nominal |
+| Roc | `Person : { name : Str, age : U64 }` | `{ name: …, age: … }` | `p.age` | `{ ..p, age: … }` | Structural (nominal if declared with `:=`) |
+| Benitoite | `record Person … end record` (one field per line) | `Person(name: …, age: …)` | `Person.age(p)` | `Person(..p, age: …)` | Nominal |
 
-- Benitoite は、フィールドを値に続けるドット（`p.age`）ではなく、レコードの名前のモジュールの関数（`Person.age`）で取り出す。`p.age` は構文エラーとし、`Person.age(p)` と `p |> Person.age` を修正案として示す。生成と更新の書き方は Gleam に近い。
-- Haskell は、GHC の拡張 `OverloadedRecordDot` で `p.age` と書ける。
+- Benitoite reads fields with functions in the record's module (`Person.age`) rather than a dot after a value (`p.age`). `p.age` is a syntax error, showing `Person.age(p)` and `p |> Person.age` as suggestions. Construction and update syntax are close to Gleam.
+- Haskell allows writing `p.age` with the GHC extension `OverloadedRecordDot`.
 
 **OCaml**
 
@@ -891,25 +891,25 @@ function older() -> Person
 end function
 ```
 
-### `Option` と `Result` の名前と構成子
+### Names and constructors of `Option` and `Result`
 
-値があるかないかを表す型と、成功か失敗かを表す型の名前と構成子を比べる。
+Compare the names and constructors of the type representing presence or absence of a value and the type representing success or failure.
 
-| 言語 | 値の有無の型 | 構成子 | 成功か失敗かの型 | 構成子 | import |
+| Language | Optional value type | Constructors | Success/failure type | Constructors | Import |
 |---|---|---|---|---|---|
-| OCaml | `'a option` | `Some`・`None` | `('a, 'b) result` | `Ok`・`Error` | 要らない |
-| F# | `'a option`（`Option<'a>`） | `Some`・`None` | `Result<'T, 'TError>` | `Ok`・`Error` | 要らない（FSharp.Core を既定で開く） |
-| Haskell | `Maybe a` | `Just`・`Nothing` | `Either a b` | `Left`（慣習で失敗）・`Right` | 要らない（Prelude） |
-| Elm | `Maybe a` | `Just`・`Nothing` | `Result error value` | `Ok`・`Err` | 要らない（既定の import） |
-| Gleam | `Option(a)` | `Some`・`None` | `Result(value, error)` | `Ok`・`Error` | `Result` は組み込み。`Option` は `gleam/option` を import する |
-| Rust | `Option<T>` | `Some`・`None` | `Result<T, E>` | `Ok`・`Err` | 要らない（prelude） |
-| Flix | `Option[t]` | `Some`・`None` | `Result[e, t]`（失敗の型が先） | `Ok`・`Err` | 文書の例は import なしで使う（prelude に含むかは未確認） |
-| Scala 3 | `Option[A]` | `Some`・`None` | `Either[A, B]` | `Left`・`Right`（右が成功） | 要らない |
-| Roc | — | — | `Try(ok, err)` | `Ok`・`Err` | 要らない（組み込み） |
-| Benitoite | `Option[T]` | `Option.Some`・`Option.None` | `Result[T, E]` | `Result.Ok`・`Result.Error` | 要らない（prelude） |
+| OCaml | `'a option` | `Some`, `None` | `('a, 'b) result` | `Ok`, `Error` | Not needed |
+| F# | `'a option` (`Option<'a>`) | `Some`, `None` | `Result<'T, 'TError>` | `Ok`, `Error` | Not needed (FSharp.Core is opened by default) |
+| Haskell | `Maybe a` | `Just`, `Nothing` | `Either a b` | `Left` (failure by convention), `Right` | Not needed (Prelude) |
+| Elm | `Maybe a` | `Just`, `Nothing` | `Result error value` | `Ok`, `Err` | Not needed (default imports) |
+| Gleam | `Option(a)` | `Some`, `None` | `Result(value, error)` | `Ok`, `Error` | `Result` is built in; for `Option`, import `gleam/option` |
+| Rust | `Option<T>` | `Some`, `None` | `Result<T, E>` | `Ok`, `Err` | Not needed (prelude) |
+| Flix | `Option[t]` | `Some`, `None` | `Result[e, t]` (failure type first) | `Ok`, `Err` | Documentation examples use them without import (whether in prelude is not verified) |
+| Scala 3 | `Option[A]` | `Some`, `None` | `Either[A, B]` | `Left`, `Right` (right is success) | Not needed |
+| Roc | — | — | `Try(ok, err)` | `Ok`, `Err` | Not needed (built-in) |
+| Benitoite | `Option[T]` | `Option.Some`, `Option.None` | `Result[T, E]` | `Result.Ok`, `Result.Error` | Not needed (prelude) |
 
-- 構成子を型名で修飾して書くのは、Benitoite だけである。Benitoite の失敗の構成子の名前 `Error` は、OCaml・F#・Gleam と同じである。
-- Roc には値の有無の型がなく、`Try` か、その場で使うタグで表す（Roc の入門）。
+- Only Benitoite qualifies constructors with the type name. Benitoite's failure constructor name `Error` is the same as in OCaml, F#, and Gleam.
+- Roc has no optional-value type and represents absence with `Try` or ad-hoc tags (Roc tutorial).
 
 **OCaml**
 
@@ -989,26 +989,26 @@ bind a: Option[Integer] <- Option.Some(1)
 bind b: Result[Integer, String] <- Result.Error("bad")
 ```
 
-### エラーの伝播
+### Error propagation
 
-文字列を整数に変える利用者の関数 `parse`（失敗すると誤りの文字列を返す）を使い、二つの文字列を整数に変えて和を返す関数 `addParsed` を書く。どちらかの変換が失敗したら、その誤りをそのまま返す。
+Using a user function `parse` that converts a string to an integer (returning an error string on failure), write a function `addParsed` that converts two strings to integers and returns their sum. If either conversion fails, return that error as is.
 
-| 言語 | 書き方 | 言語の構文か |
+| Language | Syntax | Language syntax? |
 |---|---|---|
-| OCaml | `let*`（束縛演算子）。`Result.Syntax` を開く | 束縛演算子は言語の構文（4.08 から）。`Result.Syntax` は標準ライブラリ（5.4 から） |
-| F# | `Result.bind` を連ねる | ライブラリの関数。計算式の `let!` は言語の構文だが、`Result` の計算式のビルダーは FSharp.Core にない |
-| Haskell | `do` 記法 | 言語の構文。`Either` の `Monad` のインスタンスは base が定める（Haskell 2010 の Prelude にはない） |
-| Elm | `Result.andThen` を連ねる | ライブラリの関数（糖衣はない） |
-| Gleam | `use x <- result.try(…)` | `use` は言語の構文、`result.try` は標準ライブラリ |
-| Rust | 後置の `?` | 言語の構文。誤りの値を `From` で変換する |
-| Flix | `forM (…) yield …` | 言語の構文 |
-| Scala 3 | `for … yield …` | 言語の構文（`flatMap` と `map` に展開する） |
-| Roc | 後置の `?` | 言語の構文 |
-| Benitoite | 前置の `try` と `or return` | 言語の構文。裸も失敗を返す意味に固定し、誤りの型を自動では変換しない |
+| OCaml | `let*` (binding operator); open `Result.Syntax` | Binding operators are language syntax (since 4.08); `Result.Syntax` is in the standard library (since 5.4) |
+| F# | Chain `Result.bind` | Library function. `let!` in computation expressions is language syntax, but FSharp.Core has no computation expression builder for `Result` |
+| Haskell | `do` notation | Language syntax. The `Monad` instance for `Either` is defined in base (not in Haskell 2010 Prelude) |
+| Elm | Chain `Result.andThen` | Library function (no syntactic sugar) |
+| Gleam | `use x <- result.try(…)` | `use` is language syntax; `result.try` is in the standard library |
+| Rust | Postfix `?` | Language syntax; converts error values with `From` |
+| Flix | `forM (…) yield …` | Language syntax |
+| Scala 3 | `for … yield …` | Language syntax (desugars to `flatMap` and `map`) |
+| Roc | Postfix `?` | Language syntax |
+| Benitoite | Prefix `try` with `or return` | Language syntax; the bare form is also fixed to mean returning the failure, and error types are not converted automatically |
 
-- Benitoite の `try` は、式の先頭に書き、右の式全体（パイプを含む）にかかる。後置の `?` は設けず、`e?` と書いたときは `try e or return` を修正案として示す（[エラー処理](../01-spec/01-09-errors.md)）。
+- Benitoite's `try` is written at the start of an expression and applies to the entire expression to its right (including pipes). There is no postfix `?`; writing `e?` shows `try e or return` as a suggestion ([Error handling](../01-spec/01-09-errors.md)).
 
-- 同じ深さの `or return` / `or die` は入力の終わりとする。`or return` は失敗を返し、入口で使う `or die` は原因を表示して終了する Process.Exit の処置である。後者は囲む戻り値を制約せず、Result の失敗型に Show を要求する。
+- `or return` / `or die` at the same nesting depth terminates the input. `or return` returns the failure, while `or die` used at entry points is a Process.Exit action that prints the cause and exits. The latter does not constrain the enclosing return type and requires Show on the failure type of Result.
 
 **OCaml**
 
@@ -1108,31 +1108,31 @@ function addParsed(a: String, b: String) -> Result[Integer, String]
 end function
 ```
 
-### 型クラスとトレイト
+### Type classes and traits
 
-値を説明する文字列を返すメソッド `describe` を持つ型クラス `Describe` を宣言し、`Shape` に実装する。
+Declare a type class `Describe` with a method `describe` returning a string describing a value, and implement it for `Shape`.
 
-| 言語 | 宣言 | 実装 | メソッドの呼び出し |
+| Language | Declaration | Implementation | Method call |
 |---|---|---|---|
-| OCaml | — （モジュールのシグネチャとモジュールで書く） | — | — |
-| F# | — （.NET のインターフェースか、SRTP の制約で書く） | — | — |
+| OCaml | — (written with module signatures and modules) | — | — |
+| F# | — (written with .NET interfaces or SRTP constraints) | — | — |
 | Haskell | `class Describe a where …` | `instance Describe Shape where …` | `describe s` |
-| Elm | — （型ごとの関数を書く） | — | — |
-| Gleam | — （関数を引数として渡す） | — | — |
+| Elm | — (written with per-type functions) | — | — |
+| Gleam | — (written by passing functions as arguments) | — | — |
 | Rust | `trait Describe { fn describe(&self) -> String; }` | `impl Describe for Shape { … }` | `s.describe()` |
-| Flix | `trait Describe[a] { … }` | `instance Describe[Shape] { … }` | 未確認 |
-| Scala 3 | `trait Describe[A]:`（拡張メソッドを宣言する） | `given Describe[Shape]:` | `s.describe` |
-| Roc | 宣言はない。名前的な型の `.{ … }` にメソッドを置き、`where` で要るメソッドを書く | 同左 | `s.describe()` |
+| Flix | `trait Describe[a] { … }` | `instance Describe[Shape] { … }` | Not verified |
+| Scala 3 | `trait Describe[A]:` (declares extension methods) | `given Describe[Shape]:` | `s.describe` |
+| Roc | No declaration; methods are placed in `.{ … }` on nominal types, and required methods are written with `where` | Same as left | `s.describe()` |
 | Benitoite | `trait Describe[T] … end trait` | `implement Describe[Shape] … end implement` | `Describe.describe(s)` |
 
-- 型クラスを持たないことを、Gleam は文書に明記する（Language Tour の「Use」）。Elm は、利用者が型クラスを定義できず、組み込みの演算子のための制約付きの型変数（`number`・`comparable` など）だけを持つ（公式ガイド）。OCaml と F# が型クラスを持たないことは、言語リファレンスに型クラスの節がないことによる。
-- 型クラスの代わりの書き方（OCaml のモジュール、F# のインターフェース）は、各言語の文書が型クラスの代わりとして示すものではない。
-- Benitoite は、メソッドを型クラスの名前で修飾して呼ぶ。関数の型パラメータの制約は `[T: Describe]` と書き、複数の制約は `&` でつなぐ。
+- Gleam explicitly states in its documentation that it has no type classes ("Use" in the Language Tour). Elm does not allow users to define type classes and has only constrained type variables (`number`, `comparable`, etc.) for built-in operators (Official Guide). That OCaml and F# do not have type classes follows from the absence of a type class section in their language references.
+- The alternatives to type classes (OCaml modules, F# interfaces) are not presented by those languages' documentation as replacements for type classes.
+- Benitoite calls methods qualified with the type class name. Type parameter constraints on functions are written `[T: Describe]`, with multiple constraints joined by `&`.
 
 **OCaml**
 
 ```ocaml
-(* 型クラスはない。モジュールのシグネチャとモジュールで書く *)
+(* No type classes; written with a module signature and module *)
 module type DESCRIBE = sig type t val describe : t -> string end
 module Shape_describe : DESCRIBE with type t = shape = struct
   type t = shape
@@ -1143,7 +1143,7 @@ end
 **F#**
 
 ```fsharp
-// 型クラスはない。インターフェースで書く
+// No type classes; written with an interface
 type IDescribe =
     abstract Describe: unit -> string
 
@@ -1169,7 +1169,7 @@ instance Describe Shape where
 **Elm**
 
 ```elm
--- 型クラスはない。型ごとの関数を書く
+-- No type classes; written with per-type functions
 describe : Shape -> String
 describe shape =
   case shape of
@@ -1180,7 +1180,7 @@ describe shape =
 **Gleam**
 
 ```gleam
-// 型クラスはない。型ごとの関数を書き、必要なら関数を引数として渡す
+// No type classes; written with per-type functions, passing functions as arguments if needed
 pub fn describe(shape: Shape) -> String {
   case shape {
     Circle(_) -> "circle"
@@ -1262,27 +1262,27 @@ implement Describe[Shape]
 end implement
 ```
 
-### エフェクトとエフェクトハンドラ
+### Effects and effect handlers
 
-一行を出力する関数を書き、その関数の型に副作用がどう表れるかを比べる。利用者がエフェクトを定義できる言語では、操作 `write` を持つエフェクト `Log` を宣言し、`write` を出力で処理するハンドラを書く。
+Write a function that outputs one line and compare how side effects appear in the function's type. In languages where users can define effects, declare an effect `Log` with an operation `write` and write a handler that handles `write` by outputting the line.
 
-| 言語 | 出力する関数の型 | 利用者が定義するエフェクト | ハンドラ | 継続の再開 |
+| Language | Type of output function | User-defined effects | Handler | Resuming continuation |
 |---|---|---|---|---|
-| OCaml | 表れない（`print_endline : string -> unit`） | `type _ Effect.t += …`、`perform` | `match … with effect E, k -> …`（5.3 から） | 一度だけ（`continue`・`discontinue`） |
-| F# | 表れない | — | — | — |
-| Haskell | `IO` 型（`putStrLn :: String -> IO ()`） | — （言語にはない） | — | — |
-| Elm | 出力する関数はない。エフェクトは `Cmd`・`Sub` の値としてランタイムに渡す | — （JavaScript との連携は `port`） | — | — |
-| Gleam | 表れない（`io.println` は `-> Nil`） | — | — | — |
-| Rust | 表れない | — | — | — |
-| Flix | `\ IO` | `eff Log { def write(…): Unit }` | `run { … } with handler Log { … }` | 複数回できる |
-| Scala 3 | 表れない（capture checking は実験的な機能） | — | — | — |
-| Roc | 関数の型の `=>`（名前の末尾に `!` を付ける慣習がある） | — | — | — |
-| Benitoite | `uses Console.Write` | `effect Log … end effect` | `handle … with case write(message) -> … end handle` | 一度だけ（`resume`） |
+| OCaml | Does not appear (`print_endline : string -> unit`) | `type _ Effect.t += …`, `perform` | `match … with effect E, k -> …` (since 5.3) | At most once (`continue`, `discontinue`) |
+| F# | Does not appear | — | — | — |
+| Haskell | `IO` type (`putStrLn :: String -> IO ()`) | — (not in the language) | — | — |
+| Elm | No output function; effects are passed to the runtime as `Cmd`/`Sub` values | — (interop with JavaScript uses `port`) | — | — |
+| Gleam | Does not appear (`io.println` has `-> Nil`) | — | — | — |
+| Rust | Does not appear | — | — | — |
+| Flix | `\ IO` | `eff Log { def write(…): Unit }` | `run { … } with handler Log { … }` | Multiple times allowed |
+| Scala 3 | Does not appear (capture checking is an experimental feature) | — | — | — |
+| Roc | `=>` in function types (convention of ending the name with `!`) | — | — | — |
+| Benitoite | `uses Console.Write` | `effect Log … end effect` | `handle … with case write(message) -> … end handle` | At most once (`resume`) |
 
-- OCaml は、処理しないエフェクトを静的に検査せず、実行時に `Effect.Unhandled` を起こす（OCaml マニュアルの effects）。Flix と Benitoite は、関数の型にエフェクトを書き、処理しないエフェクトを型で検査する。
-- Flix の `IO` のような組み込みのエフェクトは、ハンドラで処理できない（Flix の本の primitive-effects）。Benitoite の組み込みのエフェクト（`Console.Write`、`File.Read` など）は、`State` を除きハンドラで処理でき、テストで操作を差し替えられる（[エフェクト](../01-spec/01-07-effects.md)の「利用者が定義するエフェクトとハンドラ（初回リリース版）」）。
-- Roc の副作用は、すべてプラットフォームが与える。言語リファレンスは、代数的エフェクトを持つ言語のようなエフェクトの多相を持たないと書く。
-- Benitoite のエフェクトは、モジュールの中で宣言し、その操作をモジュールの関数とする。ハンドラは深いハンドラであり、継続を一度だけ再開できる。
+- OCaml does not statically check unhandled effects and raises `Effect.Unhandled` at runtime (effects in the OCaml manual). Flix and Benitoite write effects in function types and check unhandled effects through types.
+- Built-in effects in Flix such as `IO` cannot be handled with handlers (primitive-effects in The Flix Book). Benitoite's built-in effects (such as `Console.Write` and `File.Read`), except `State`, can be handled with handlers so operations can be substituted in tests ("User-defined effects and handlers (first release)" in [Effects](../01-spec/01-07-effects.md)).
+- All side effects in Roc are supplied by the platform. The Language Reference notes that Roc does not have effect polymorphism like languages with algebraic effects.
+- In Benitoite, an effect is declared in a module, and its operations are functions of the module. Handlers are deep handlers and can resume a continuation at most once.
 
 **OCaml**
 
@@ -1302,14 +1302,14 @@ let run f =
 **F#**
 
 ```fsharp
-// 副作用は型に表れない。エフェクトハンドラはない
+// Side effects do not appear in types; no effect handlers
 let greet () = printfn "%s" "hello"
 ```
 
 **Haskell**
 
 ```haskell
--- 副作用は IO 型で表す。エフェクトハンドラは言語にない
+-- Side effects are represented by the IO type; no effect handlers in the language
 greet :: IO ()
 greet = putStrLn "hello"
 ```
@@ -1317,14 +1317,14 @@ greet = putStrLn "hello"
 **Elm**
 
 ```elm
--- 出力する関数はない。JavaScript との連携は port で宣言する
+-- No output function; JavaScript interop is declared with port
 port time : Float -> Cmd msg
 ```
 
 **Gleam**
 
 ```gleam
-// 副作用は型に表れない。エフェクトハンドラはない
+// Side effects do not appear in types; no effect handlers
 import gleam/io
 
 pub fn greet() -> Nil {
@@ -1335,7 +1335,7 @@ pub fn greet() -> Nil {
 **Rust**
 
 ```rust
-// 副作用は型に表れない。エフェクトハンドラはない
+// Side effects do not appear in types; no effect handlers
 fn greet() {
     println!("hello");
 }
@@ -1363,14 +1363,14 @@ def main(): Unit \ IO =
 **Scala 3**
 
 ```scala
-// 副作用は型に表れない。エフェクトハンドラはない
+// Side effects do not appear in types; no effect handlers
 def greet(): Unit = println("hello")
 ```
 
 **Roc**
 
 ```roc
-# エフェクトのある関数は => で表す。エフェクトハンドラはない
+# Effectful functions are denoted with =>; no effect handlers
 greet! : Str => {}
 greet! = |name| echo!("Hello, ${name}!")
 ```
@@ -1405,25 +1405,25 @@ function main() -> Unit uses Console.Write
 end function
 ```
 
-### モジュールと import
+### Modules and imports
 
-ほかのモジュールを取り込み、修飾した名前で使い、別名を付ける。
+Import another module, use it with a qualified name, and give it an alias.
 
-| 言語 | 取り込み | 別名 | 修飾しない取り込み | ファイルとモジュール |
+| Language | Import | Alias | Unqualified import | Files and modules |
 |---|---|---|---|---|
-| OCaml | 取り込みの文はない（モジュールの名前で参照する） | `module L = List` | `open M`、`let open M in e`、`M.(e)` | ファイル `a.ml` がモジュール `A` |
-| F# | `open`（名前空間とモジュール） | `module X = …`（名前空間には使えない） | `open` | 宣言のないファイルは、ファイル名のモジュールになる |
-| Haskell | `import M`、`import qualified M` | `as` | `import M` は修飾せずに使える（修飾もできる） | Haskell 2010 Report は定めない |
-| Elm | `import M` | `as` | `exposing (…)` | モジュールの名前とファイルのパスを一致させる |
-| Gleam | `import gleam/io` | `as` | `.{…}` | ファイルがモジュール。名前はパスで決まる |
-| Rust | `mod` の宣言でファイルを読み、`use` で名前を取り込む | `as` | `use`、`*` | `mod m;` が `m.rs` を読む |
-| Flix | `mod` でモジュールを宣言し、`use` で名前を取り込む | `use M.{x => y}`（メンバーの改名） | `use M.x`（ワイルドカードはない） | 未確認 |
-| Scala 3 | `import` | `as` | `import m.*` | ファイルはモジュールではない（`package` と `object`） |
-| Roc | `import Color` | `as` | `exposing [...]` | `.roc` のファイルがモジュール |
-| Benitoite | `import Lib.Text` | `as` | — （常に修飾する） | ファイルがモジュール。名前は根のディレクトリからのパスで決まる |
+| OCaml | No import statement (referenced by module name) | `module L = List` | `open M`, `let open M in e`, `M.(e)` | File `a.ml` is module `A` |
+| F# | `open` (namespaces and modules) | `module X = …` (cannot be used for namespaces) | `open` | A file without a declaration becomes a module named after the file |
+| Haskell | `import M`, `import qualified M` | `as` | `import M` allows unqualified use (qualified use is also allowed) | Not specified by Haskell 2010 Report |
+| Elm | `import M` | `as` | `exposing (…)` | Module name matches file path |
+| Gleam | `import gleam/io` | `as` | `.{…}` | A file is a module; its name is determined by its path |
+| Rust | `mod` declaration loads a file; `use` imports names | `as` | `use`, `*` | `mod m;` loads `m.rs` |
+| Flix | `mod` declares a module; `use` imports names | `use M.{x => y}` (member renaming) | `use M.x` (no wildcard) | Not verified |
+| Scala 3 | `import` | `as` | `import m.*` | Files are not modules (`package` and `object`) |
+| Roc | `import Color` | `as` | `exposing [...]` | `.roc` files are modules |
+| Benitoite | `import Lib.Text` | `as` | — (always qualified) | A file is a module; its name is determined by its path from the root directory |
 
-- 取り込んだモジュールの名前を修飾せずに使う取り込み方を持たないのは、比べた言語の中で Benitoite だけである（[名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)の「モジュールと import（初回リリース版）」）。
-- Benitoite は、トップレベルの宣言を既定で非公開とし、`public` を付けたものだけを公開する。Gleam（`pub`）と Rust（`pub`）と Flix（`pub`）も既定で非公開である。
+- Among the compared languages, only Benitoite has no form of import that uses names from an imported module unqualified ("Modules and imports (first release)" in [Names, scope, and modules](../01-spec/01-03-names-modules.md)).
+- Benitoite makes top-level declarations private by default, exposing only those marked `public`. Gleam (`pub`), Rust (`pub`), and Flix (`pub`) are also private by default.
 
 **OCaml**
 
@@ -1444,15 +1444,15 @@ let ys = List.map double xs
 **Haskell**
 
 ```haskell
-import qualified Data.Map as M   -- M.lookup と書く
-import Data.List (sortBy)        -- sortBy を修飾せずに使う
+import qualified Data.Map as M   -- Written as M.lookup
+import Data.List (sortBy)        -- Used unqualified as sortBy
 ```
 
 **Elm**
 
 ```elm
-import List as L                  -- L.map と書く
-import Maybe exposing (Maybe(..)) -- Just を修飾せずに使う
+import List as L                  -- Written as L.map
+import Maybe exposing (Maybe(..)) -- Used unqualified as Just
 ```
 
 **Gleam**
@@ -1467,9 +1467,9 @@ io.println(text.reverse("abc"))
 **Rust**
 
 ```rust
-mod shapes;                     // shapes.rs をモジュール shapes として読む
-use std::collections::HashMap;  // 名前を取り込む
-use std::io as stdio;           // 別名
+mod shapes;                     // Loads shapes.rs as module shapes
+use std::collections::HashMap;  // Imports a name
+use std::io as stdio;           // Alias
 ```
 
 **Flix**
@@ -1485,15 +1485,15 @@ use Math.sum;
 **Scala 3**
 
 ```scala
-import scala.collection.mutable as mut   // mut.Map と書く
-import scala.math.{max, min}             // 修飾せずに使う
+import scala.collection.mutable as mut   // Written as mut.Map
+import scala.math.{max, min}             // Used unqualified
 ```
 
 **Roc**
 
 ```roc
-import Color as CC                    # CC.to_str と書く
-import Color exposing [to_str]        # 修飾せずに使う
+import Color as CC                    # Written as CC.to_str
+import Color exposing [to_str]        # Used unqualified
 ```
 
 **Benitoite**
@@ -1508,25 +1508,25 @@ function main() -> Unit uses Console.Write
 end function
 ```
 
-### ブロックの区切りと文の区切り
+### Block delimiters and statement separators
 
-引数を 2 倍した値を局所の名前に束縛し、負なら `0`、そうでなければその値を返す関数を書き、ブロックと文の区切り方を比べる。
+Write a function that binds twice its argument to a local name and returns `0` if negative or that value otherwise, comparing how blocks and statements are delimited.
 
-| 言語 | ブロックの区切り | 文・式の区切り | 字下げの意味 |
+| Language | Block delimiter | Statement/expression separator | Significance of indentation |
 |---|---|---|---|
-| OCaml | `let … in`、`begin … end`、括弧。`match` には閉じる語がない | `;`（式の並び） | 持たない |
-| F# | 字下げ（冗長構文では `in`・`begin … end`・`done`） | 改行。一行に並べるときは `;` | 持つ（オフサイド規則） |
-| Haskell | レイアウト（`where`・`let`・`do`・`of` の後）か `{ ; }` | 改行（レイアウト）か `;` | 持つ |
-| Elm | 字下げ。`let` の定義と `case` の分岐の位置を揃える | 改行 | 持つ |
-| Gleam | `{ }` | 未確認（文書の例は改行で並べ、`;` を使わない） | 未確認 |
-| Rust | `{ }` | `;`。ブロックの値は `;` のない末尾の式 | 持たない |
-| Flix | `{ }`。関数の本体は `=` の後の式 | `;` | 未確認 |
-| Scala 3 | `{ }` か字下げ。`:` の後の字下げで範囲を始め、`end` で閉じてもよい | 改行（`;` を推論する） | 持つ（波括弧を省く書き方のとき） |
-| Roc | `{ }` | 改行（規則の明記は未確認） | 未確認 |
-| Benitoite | 構文の名前を添えた `end`（`end function`・`end if` など） | 改行 | 持たない |
+| OCaml | `let … in`, `begin … end`, parentheses; `match` has no closing keyword | `;` (sequence of expressions) | Not significant |
+| F# | Indentation (`in`, `begin … end`, `done` in verbose syntax) | Line break (`;` when written on one line) | Significant (off-side rule) |
+| Haskell | Layout (after `where`, `let`, `do`, `of`) or `{ ; }` | Line break (layout) or `;` | Significant |
+| Elm | Indentation; aligns `let` definitions and `case` branches | Line break | Significant |
+| Gleam | `{ }` | Not verified (documentation examples separate with line breaks and do not use `;`) | Not verified |
+| Rust | `{ }` | `;`; the value of a block is a trailing expression without `;` | Not significant |
+| Flix | `{ }`; function body is the expression after `=` | `;` | Not verified |
+| Scala 3 | `{ }` or indentation; indentation after `:` starts a region and may be closed with `end` | Line break (`;` is inferred) | Significant (when braces are omitted) |
+| Roc | `{ }` | Line break (explicit rule not verified) | Not verified |
+| Benitoite | `end` with construct name (`end function`, `end if`, etc.) | Line break | Not significant |
 
-- Benitoite は、ブロックを波括弧で囲まず、ブロックを持つ構文をキーワードで始め、`end` とその構文の名前で閉じる。閉じる語が閉じる構文と合わないとき（`if` を `end match` で閉じたなど）は構文エラーとし、どの構文を閉じるべきかを診断で示す（[構文](../01-spec/01-02-syntax.md)の「ブロックと文」）。
-- Benitoite の改行は、字句構造の規則で文の区切りになるかが決まり、字下げは意味を持たない（[字句構造](../01-spec/01-01-lexical.md)の「改行による区切り」）。
+- Benitoite does not enclose blocks in braces; constructs with blocks start with a keyword and close with `end` followed by the construct's name. When a closing keyword does not match the construct being closed (such as closing `if` with `end match`), it is a syntax error, and the diagnostic reports which construct to close ("Blocks and statements" in [Syntax](../01-spec/01-02-syntax.md)).
+- Whether a line break acts as a statement separator in Benitoite is determined by lexical structure rules, and indentation has no meaning ("Line breaks as separators" in [Lexical structure](../01-spec/01-01-lexical.md)).
 
 **OCaml**
 
@@ -1617,25 +1617,25 @@ function f(x: Integer) -> Integer
 end function
 ```
 
-### コメントとドキュメントコメント
+### Comments and documentation comments
 
-行のコメント、複数行のコメント、宣言とモジュールのドキュメントコメントを比べる。
+Compare line comments, multiline comments, and declaration and module documentation comments.
 
-| 言語 | 行のコメント | 複数行のコメント | 入れ子 | 宣言の説明 | モジュールの説明 |
+| Language | Line comment | Multiline comment | Nesting | Declaration docs | Module docs |
 |---|---|---|---|---|---|
-| OCaml | — | `(* … *)` | できる | `(** … *)`（項目の直前か直後） | ファイルの最初の `(** … *)` |
-| F# | `//` | `(* … *)` | できる | `///`（XML の説明） | `///` をモジュールの宣言の前に置く |
-| Haskell | `--` | `{- … -}` | できる | `-- \|`（前）、`-- ^`（後） | `module` の前の `{-\| … -}` |
-| Elm | `--` | `{- … -}` | できる | `{-\| … -}`（宣言の前） | `module` の行の後の `{-\| … -}`（`@docs` で項目を並べる） |
+| OCaml | — | `(* … *)` | Supported | `(** … *)` (immediately before or after an item) | First `(** … *)` in the file |
+| F# | `//` | `(* … *)` | Supported | `///` (XML docs) | `///` placed before the module declaration |
+| Haskell | `--` | `{- … -}` | Supported | `-- \|` (before), `-- ^` (after) | `{-\| … -}` before `module` |
+| Elm | `--` | `{- … -}` | Supported | `{-\| … -}` (before declaration) | `{-\| … -}` after the `module` line (items listed with `@docs`) |
 | Gleam | `//` | — | — | `///` | `////` |
-| Rust | `//` | `/* … */` | できる | `///`、`/** … */` | `//!`、`/*! … */` |
-| Flix | `//` | `/* … */` | できる | `///` | 未確認 |
-| Scala 3 | `//` | `/* … */` | できる | `/** … */`（Scaladoc） | 未確認 |
-| Roc | `#` | — | — | `##` | 未確認 |
+| Rust | `//` | `/* … */` | Supported | `///`, `/** … */` | `//!`, `/*! … */` |
+| Flix | `//` | `/* … */` | Supported | `///` | Not verified |
+| Scala 3 | `//` | `/* … */` | Supported | `/** … */` (Scaladoc) | Not verified |
+| Roc | `#` | — | — | `##` | Not verified |
 | Benitoite | `//` | — | — | `///` | `//!` |
 
-- Benitoite は、複数行のコメントの構文を設けない。同じ役割の構文を増やさないためである（[字句構造](../01-spec/01-01-lexical.md)の「コメント」）。ドキュメントコメントの書き方は Rust の `///` と `//!` と同じである。
-- Gleam と Roc も、複数行のコメントを持たない（Gleam のチートシート、Roc の言語リファレンスの comments-and-docs）。
+- Benitoite does not provide multiline comment syntax so as not to add duplicate syntax with the same role ("Comments" in [Lexical structure](../01-spec/01-01-lexical.md)). Documentation comment syntax is the same as Rust's `///` and `//!`.
+- Gleam and Roc also do not have multiline comments (Gleam cheatsheet; comments-and-docs in the Roc Language Reference).
 
 **OCaml**
 
@@ -1745,36 +1745,36 @@ function add(x: Integer, y: Integer) -> Integer
 end function
 ```
 
-### Benitoite の構文の選択のまとめ
+### Summary of Benitoite's syntax choices
 
-各節で比べた構文について、Benitoite の書き方と、同じか近い書き方の言語を示す。
+For each construct compared in the sections above, the table shows Benitoite's syntax and the languages with identical or similar syntax.
 
-| 構文 | Benitoite の書き方 | 同じか近い書き方の言語 |
+| Construct | Benitoite syntax | Languages with identical or similar syntax |
 |---|---|---|
-| キーワードの綴り | 省略しない英単語（`function`・`public`・`implement`・`lambda`） | — （比べた言語はどれも `fn`・`def`・`let` などの短い語を使う） |
-| 関数の型注釈 | トップレベルの関数では必須 | Flix |
-| 戻り値の型の位置 | `->` の後。関数の型も `->` | Gleam、Rust（Haskell・Elm・Roc は型注釈の最後の `->` の後） |
-| 値の返し方 | `return` を書く | — （比べた言語はどれも本体の式の値を返す） |
-| 関数の適用 | 括弧とコンマ。カリー化しない | Gleam、Rust、Scala 3、Roc |
-| 局所の束縛 | `bind x <- e`。見えている局所の名前を隠すときだけ `shadow x <- e` と書く | — （比べた言語は同じ語で束縛し直すか、シャドーイングを禁じる） |
-| ブロック | 構文の名前を添えた `end` で閉じる | — （Scala 3 は `end` を任意で書ける） |
-| 条件分岐 | `if … then … else … end if` | OCaml、F#、Haskell、Elm、Scala 3（`end if` を除く） |
-| パターンで分岐する式 | `match … with case パターン -> … end match` | OCaml・F#（`match … with`）、Flix・Scala 3（分岐の頭の `case`）、OCaml・F#・Haskell・Elm・Gleam（分岐の `->`） |
-| ガード | 分岐のパターンの後の `if` | Gleam、Rust、Flix、Scala 3、Roc |
-| 演算子 | `=`・`<>`・`and`・`or`・`not`、`div`・`mod` | — （本章では比べていない。Pascal 系の言語の書き方は[他の言語の調査記録](08-03-language-surveys.md)の「Pascal 系の言語のパイプ・ドット記法と演算子」） |
-| ラムダ | `lambda(x) … end lambda` | — |
-| 部分適用 | プレースホルダ `_` | Gleam、Scala 3 |
-| パイプ | `\|>` が第 1 引数に加える。右辺を括弧で囲むと `e(x)` | Gleam、Roc |
-| ドット | モジュールと型名の修飾に限る。値のメソッド呼び出しはない | OCaml、Haskell、Elm（値に続けたドットはレコードのフィールドに使う） |
-| 代数的データ型の宣言 | `data … end data`。`type` は型の別名に限る | Haskell |
-| 構成子 | 型名で修飾する（`Shape.Circle`、`Option.Some`） | Rust・Scala 3（利用者の型の構成子） |
-| レコード | `record`。名前付きの引数で作り、`..` で更新し、関数で取り出す | Gleam（生成と更新） |
-| 組 | `Pair`・`Triple`。括弧のタプルはない | — |
-| エラーの伝播 | 前置の `try` | — （Rust と Roc は後置の `?`） |
-| 型クラス | `trait … end trait`、`implement … end implement`。メソッドを型クラスの名前で修飾して呼ぶ | Haskell、Rust、Flix、Scala 3 |
-| エフェクト | 関数の型に `uses` で書く。直接形式で呼ぶ | Flix（`\ IO`） |
-| エフェクトハンドラ | `handle … with case 操作(引数) -> … resume(値) … end handle`。一度だけ再開する | OCaml 5（一度だけ再開）、Flix（深いハンドラ） |
-| import | 名前で取り込み、常に修飾する | Gleam・Elm（修飾を勧める） |
-| コメント | `//` だけ。説明は `///` と `//!` | Rust（ドキュメントコメント）、Gleam（複数行のコメントを持たない） |
+| Keyword spelling | Unabbreviated English words (`function`, `public`, `implement`, `lambda`) | — (all compared languages use short keywords such as `fn`, `def`, `let`) |
+| Function type annotations | Required on top-level functions | Flix |
+| Return type position | After `->`; function types also use `->` | Gleam, Rust (Haskell, Elm, and Roc place it after the final `->` in type annotations) |
+| Returning a value | Write `return` | — (all compared languages return the value of the body expression) |
+| Function application | Parentheses and commas; no currying | Gleam, Rust, Scala 3, Roc |
+| Local bindings | `bind x <- e`; only when hiding a visible local name is `shadow x <- e` written | — (compared languages rebind with the same keyword or prohibit shadowing) |
+| Blocks | Closed with `end` followed by the construct name | — (Scala 3 allows optional `end`) |
+| Conditionals | `if … then … else … end if` | OCaml, F#, Haskell, Elm, Scala 3 (except `end if`) |
+| Pattern-matching expressions | `match … with case pattern -> … end match` | OCaml, F# (`match … with`); Flix, Scala 3 (leading `case` on branches); OCaml, F#, Haskell, Elm, Gleam (`->` on branches) |
+| Guards | `if` after the branch pattern | Gleam, Rust, Flix, Scala 3, Roc |
+| Operators | `=`, `<>`, `and`, `or`, `not`, `div`, `mod` | — (not compared in this chapter; syntax of Pascal-family languages is in "Pipes, dot notation, and operators in Pascal-family languages" in [Language surveys](08-03-language-surveys.md)) |
+| Lambdas | `lambda(x) … end lambda` | — |
+| Partial application | Placeholder `_` | Gleam, Scala 3 |
+| Pipes | `\|>` adds the left-hand value as the first argument; parenthesizing the right-hand side yields `e(x)` | Gleam, Roc |
+| Dot | Restricted to module and type-name qualification; no method calls on values | OCaml, Haskell, Elm (dots after values are used for record fields) |
+| Algebraic data type declarations | `data … end data`; `type` is restricted to type aliases | Haskell |
+| Constructors | Qualified with the type name (`Shape.Circle`, `Option.Some`) | Rust, Scala 3 (constructors of user-defined types) |
+| Records | `record`; constructed with named arguments, updated with `..`, accessed with functions | Gleam (construction and update) |
+| Tuples | `Pair`, `Triple`; no parenthesized tuples | — |
+| Error propagation | Prefix `try` | — (Rust and Roc use postfix `?`) |
+| Type classes | `trait … end trait`, `implement … end implement`; methods are called qualified with the type class name | Haskell, Rust, Flix, Scala 3 |
+| Effects | Written in function types with `uses`; called in direct style | Flix (`\ IO`) |
+| Effect handlers | `handle … with case operation(args) -> … resume(value) … end handle`; resumed at most once | OCaml 5 (resumed at most once), Flix (deep handlers) |
+| Imports | Imported by name and always qualified | Gleam, Elm (recommend qualification) |
+| Comments | `//` only; docs use `///` and `//!` | Rust (documentation comments), Gleam (no multiline comments) |
 
-比べた言語との違いが大きい選択は、`return` を書くこと、ブロックを `end 構文の名前` で閉じること、名前を隠す束縛を `shadow` で書き分けること、構成子を常に修飾すること、import した名前を常に修飾すること、前置の `try` である。LLM がこれらの書き方をどれだけ正しく生成できるかは、初回リリース版では測り終えていない（docs/todo の TODO-017）。
+The choices that differ most from the compared languages are writing `return`, closing blocks with `end <construct name>`, distinguishing bindings that hide names with `shadow`, always qualifying constructors, always qualifying imported names, and prefix `try`. How accurately LLMs can generate these constructs has not finished being measured in the first release (TODO-017 in docs/todo).

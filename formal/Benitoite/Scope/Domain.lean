@@ -3,8 +3,8 @@ import Std
 /-!
 # 範囲付きのエフェクトの対象の分類（採用定義）
 
-範囲付きのエフェクトと範囲を添字に持つ標準値型が使う、閉じた範囲と対象の分類を定める。0.0.13 の L00 の
-比較の後、設計者が採用した定義である（L00.08 の一括の問い、問 17）。格納方式は案 (i)（範囲を既存の構成子の
+範囲付きのエフェクトと範囲を添字に持つ標準値型が使う、閉じた範囲と対象の分類を定める
+（設計書 01-12「Domain and covering of operation target ranges」）。格納方式は案 (i)（範囲を既存の構成子の
 引数に置く）に決まったが、本ファイルは格納方式に依存しない独立の帰納型のままとし、`Std` だけを import する。
 `Release` と、IP と CIDR へ一般化した `Checked.Scope` が本モジュールを import する（逆向きの import は循環に
 なる）。
@@ -18,7 +18,7 @@ import Std
 IPv4・IPv6・CIDR の字句、URL からの host の取り出し、整数からポートへの変換の前の範囲の確かめ）は
 形式化の外側に置き、解析器の正しさは仮定も証明もしない（`Checked.Scope` と同じ境界）。
 
-設計者の決定（DET-01 の領域の部分）を次の形で反映する。
+領域の決定を次の形で反映する（設計書 01-12「Domain and covering of operation target ranges」）。
 
 - 旧 Scope の対象と新しい範囲は同じ領域を使う。ホストの対象はホスト名か IP アドレスであり、
   ホストのパターンはホスト名のパターンか IP のパターン（完全一致・CIDR）である。
@@ -26,9 +26,9 @@ IPv4・IPv6・CIDR の字句、URL からの host の取り出し、整数から
   同じものとみなさない。アドレス族を値の一部に持つので、族の違う値は所属しない。
 - `/32`・`/128` の CIDR は `IPPattern.normalize` で完全一致へ揃える。正規化の後は同じ原子である。
 
-残る字句の細則（DET-01）は language-rules A2 の案のとおりであり、zone ID と IPvFuture は対象外として構成子を
+残る字句の細則のうち、zone ID と IPvFuture は対象外として構成子を
 置かない。それ以外の細則は形式化の外側の解析器が決め、本ファイルの帰納型と所属を変えない。被覆の判定と
-その健全性・推移は L10 で定義し証明する。Top の所属は名前の種類に相対的である（`Range.MemK`）。
+その健全性・推移は `Scope/Cover.lean`・`Scope/IPCover.lean`・`Scope/RangeCover.lean` で定義し証明する。Top の所属は名前の種類に相対的である（`Range.MemK`）。
 -/
 
 namespace Benitoite.Scope.Domain
@@ -203,7 +203,7 @@ def Mem (c : CIDR) (a : IPAddr) : Prop := a.family = c.family ∧ c.lo ≤ a.bit
 
 instance (c : CIDR) (a : IPAddr) : Decidable (c.Mem a) := by unfold Mem; infer_instance
 
-/-- prefix のビットの一致による所属。区間による所属 `Mem` との一致は L10 の義務であり、ここでは証明しない。 -/
+/-- prefix のビットの一致による所属。区間による所属 `Mem` との一致は `CIDR.mem_iff_prefixMem`（`Scope/IPCover.lean`）が示す。 -/
 def PrefixMem (c : CIDR) (a : IPAddr) : Prop :=
   a.family = c.family ∧ a.bits.val / c.blockSize = c.network.val / c.blockSize
 
@@ -257,7 +257,7 @@ def Matches : IPPattern → IPAddr → Prop
 instance (p : IPPattern) (a : IPAddr) : Decidable (p.Matches a) := by
   cases p <;> unfold Matches <;> infer_instance
 
-/-- 最大長の prefix の CIDR を完全一致へ揃える（設計者の決定、DET-01 の領域の部分）。
+/-- 最大長の prefix の CIDR を完全一致へ揃える（設計書 01-12「Domain and covering of operation target ranges」）。
 隣接する CIDR の合併や、広い原子に含まれる狭い原子の除去は行わない。 -/
 def normalize : IPPattern → IPPattern
   | .exact a => .exact a
@@ -511,7 +511,7 @@ theorem eq_top_of_kind_none {r : Range} (h : r.kind? = none) : r = .top := by
 
 /-! ### 意味の包含と種類に相対的な所属 -/
 
-/-- 範囲の意味の包含。静的な判定（被覆）とその健全性は L10 で定める。 -/
+/-- 範囲の意味の包含。静的な判定（被覆）とその健全性は `Scope/RangeCover.lean` で定める。 -/
 def Sub (r s : Range) : Prop := ∀ t, r.Mem t → s.Mem t
 
 theorem Sub.refl (r : Range) : r.Sub r := fun _ h => h
@@ -520,8 +520,8 @@ theorem Sub.trans {r s u : Range} (h₁ : r.Sub s) (h₂ : s.Sub u) : r.Sub u :=
 
 theorem sub_top (r : Range) : r.Sub .top := fun _ _ => trivial
 
-/-- 種類 k の名前のもとでの所属。Top は種類 k の全対象を覆い、他の種類の対象を覆わない（判断 5 の
-「Top は同じ種類の全対象を覆う」）。非 Top の範囲は種類の一致と所属を要する。 -/
+/-- 種類 k の名前のもとでの所属。Top は種類 k の全対象を覆い、他の種類の対象を覆わない
+（設計書 01-12「Domain and covering of operation target ranges」）。非 Top の範囲は種類の一致と所属を要する。 -/
 def MemK (k : Kind) (r : Range) (t : Target) : Prop := t.kind = k ∧ r.Mem t
 
 instance (k : Kind) (r : Range) (t : Target) : Decidable (r.MemK k t) := by unfold MemK; infer_instance
@@ -609,9 +609,9 @@ end Range
 /-! ## 整形式性の条件
 
 範囲の整形式性と正規形は型の整形式性に入れず、具体化の許容（`Scope.Signature.RangeAdmissible`）と
-解析器の出力の性質として扱う（L00.08 の一括の問い、問 4）。所属の定義（`Mem`）は整形式性を前提にしない。
+解析器の出力の性質として扱う（設計書 07-04「Assumptions of the formalization」）。所属の定義（`Mem`）は整形式性を前提にしない。
 ホスト名とパスの条件は旧の `Checked.Scope` の条件を写したものである（新しい字句の規則を加えない）。
-`Checked.Scope` は同じ述語を定義し直さず、本節の述語を使う（問 17）。
+`Checked.Scope` は同じ述語を定義し直さず、本節の述語を使う。
 -/
 
 /-- ホスト名のラベルの文字。正規化（ASCII 小文字化）の後だけを扱う。 -/

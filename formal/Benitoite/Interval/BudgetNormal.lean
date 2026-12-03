@@ -5,7 +5,7 @@ import Benitoite.Interval.BudgetTraversal
 
 成功値の所属を共有状態の逐次実行に沿って合成し、停止時は Top に退く。
 警告の保存・位置・原因の証明とは分けて扱う。
-（設計書 01-12「区間解析の予算付きの式とフロー」）。
+（設計書 01-12「Budgeted expressions and flow for interval analysis」）。
 -/
 namespace Benitoite.Interval.BudgetAnalysis
 open Benitoite.Surface Benitoite.Release Budget

@@ -13,7 +13,7 @@ How the code examples in this file are checked (crates/benitoite/tests/reference
 - Blocks with other info strings (such as `text` and `sh`) are not checked.
 -->
 
-This reference describes Benitoite `0.0.13`, including the experimental features in [section 21](#21-experimental-packages-and-external-functions). It explains how to write and run Benitoite scripts, with examples. Every example marked as a program in this file is checked against `benitoite` by the test suite of the repository.
+This reference describes Benitoite `0.0.14`, including the experimental features in [section 21](#21-experimental-packages-and-external-functions). It explains how to write and run Benitoite scripts, with examples. Every example marked as a program in this file is checked against `benitoite` by the test suite of the repository.
 
 To install `benitoite`, see [Installing Benitoite](install.md).
 
@@ -97,11 +97,13 @@ benitoite --licenses
 | `skill` | Installs or removes the bundled Agent Skill, or lists and retrieves its embedded documents without installing them. See [Installing Benitoite](install.md#3-install-the-agent-skill). |
 | `package` | Experimental. Adds, updates, or moves local dependency declarations. See [The package commands](#the-package-commands). |
 | `--help` | Prints the usage. |
-| `--version` | Prints the version of `benitoite` on the first line (`benitoite 0.0.13`) and the Unicode version used by character functions on the second line (`Unicode 17.0.0`). |
+| `--version` | Prints the version of `benitoite` on the first line (`benitoite 0.0.14`) and the Unicode version used by character functions on the second line (`Unicode 17.0.0`). |
 | `--version=json` | Prints version, build, and supported-format information as one JSON object. It must be the first argument and accepts no following arguments. |
 | `--licenses` | Prints the licenses of the third-party software in the executable. A build from source does not contain this list and says so. |
 
-`<script>` is a file, or a directory that contains `main.bnt`. The file name and its extension are not checked, except that `package.bnt` is a settings file and cannot be the starting file. The directory of the script is the *root directory*: the script can import modules from the root directory and below it, from the standard library ([Modules](#12-modules)), and from declared local dependencies (see [section 21](#21-experimental-packages-and-external-functions)). `benitoite` reads `package.bnt` in the root directory itself as a settings file; it does not search parent directories or the working directory.
+`<script>` is a file, or a directory that contains `main.bnt`. The file name and its extension are not checked, except that `package.bnt` is a settings file and cannot be the starting file. The module-loading root, the *root directory*, is the parent of the supplied file for a single-file entry, or the supplied directory for a project entry. The script can import modules from that directory and its subdirectories and from the standard library ([Modules](#12-modules)).
+
+Pass the directory to check or run a project. Benitoite reads `package.bnt` in that directory if present and loads declared local dependencies (see [section 21](#21-experimental-packages-and-external-functions)). It does not look outside the root for the project's settings file. If you pass a file instead, Benitoite does not read `package.bnt` and rejects any `dependency` block in the starting file with `E0932` and exit status 2.
 
 The script and its modules must be regular files. A path to a pipe, such as `/dev/stdin` connected to a pipe or `<(...)` in the shell, cannot be read and is reported as `E0101`; write such a script to a temporary file and pass that path.
 
@@ -156,7 +158,7 @@ Use `benitoite --version=json` to discover the formats that an executable suppor
   "schemaVersion": 1,
   "kind": "version",
   "name": "benitoite",
-  "version": "0.0.13",
+  "version": "0.0.14",
   "unicodeVersion": "17.0.0",
   "displayWidthUnicodeVersion": "17.0.0",
   "build": {
@@ -207,6 +209,8 @@ benitoite test --check --report=json tests/
 ```
 
 `check` requires `main`; `test --check` uses the same file and test selection as executing `test` and requires no `main`. Neither mode generates Benitoite bytecode or runs a VM. Existing compile-time constant evaluation and static checking of external declarations still take place. An external WASM component may be compiled for that static check, without being instantiated or called. A successful inspection does not guarantee that later code generation will fit the compiler's limits.
+
+When `proofSteps` is present, `functions[]` includes attributed top-level functions and implementation methods. `symbol` is a declaration name, not a unique identifier. Use the declaration-name `location` to distinguish same-named rows and the dependency `alias` to match the owning package. The per-declaration `limit.source` is `function`. The report’s separate `limits` object describes execution settings, not proof steps, and is null before those settings are resolved.
 
 `--report=json` accepts only this spelling, without a separate value. It can be combined with `--diagnostics=json`; diagnostics then appear only inside the report. Explicit `--diagnostics=text` is a usage error, while leaving diagnostics unspecified is allowed. `test --report=json` without `--check` is a usage error and runs no tests. `test --check` rejects `--max-call-stack`, every `--wasm-*` option, and `--allow-effects`, even when the given value equals the default. `run` and `fmt` do not accept reports.
 
@@ -263,6 +267,8 @@ Report assembly and serialization finish before output starts. A write or flush 
 ### Declared target bounds
 
 The harness reads `effects.bounds` alongside `expanded` on main, selected tests, executable documentation examples, and aggregates. Each item is `{name, scope}`. The basis is the declared upper bound, including unused declarations, rather than an inferred minimum or an observation of execution. This implementation emits `bounds` whenever it emits an Effects object. The field is optional for compatibility: when absent, read every name in `expanded` as covering all targets of that kind. Report versions and the acceptance rules under [Inspection reports](#inspection-reports) are unchanged.
+
+For compatibility, `bounds` reports based paths and `{secrets}` as `{kind: "all"}`. For details, read version 1 of `contracts` alongside an individual entry's `effects`. Each atom's `scope` retains its path base kind and `observed` records check-time resolution. The bases at check time and at execution need not agree. There is no `contracts` field on `aggregateEffects`, and a reader that does not understand these fields still uses the same report acceptance rules.
 
 | `scope.kind` | Additional fields and meaning |
 |---|---|
@@ -1139,9 +1145,9 @@ An effect is part of the type of a function value: `function(text: String) -> Un
 
 ### Scoped effects
 
-`File.Read["/data/**"]` and `File.Write["/out/report.txt"]` bound path spellings. `Http.Connect["api.example", 443]` bounds a host and port; `Http.Connect["192.168.1.0/24", 80..81]` uses an IP network and inclusive port interval. Omitting the arguments means Top, the unrestricted scope. Top is distinct from `File.Read["/**"]`, which covers accepted absolute path spellings. These arguments are closed literals, not expressions, variables, or user-defined range parameters. Other effects, including user effects, do not accept scope arguments.
+`File.Read["/data/**"]` and `File.Write["/out/report.txt"]` bound path spellings. `Http.Connect["api.example", 443]` bounds a host and port; `Http.Connect["192.168.1.0/24", 80..81]` uses an IP network and inclusive port interval. Omitting the arguments means Top, the unrestricted scope. Top is distinct from `File.Read["/**"]`, which covers accepted absolute path spellings. These examples specify closed ranges. Runtime expressions and values cannot be used as scope arguments. A declared range parameter can be used in a position that takes a range of that kind. Other effects, including user effects, do not accept scope arguments.
 
-Path patterns are exact absolute paths or trees ending in `/**`. Host patterns are exact names, `*.example.com` for one preceding label, or `**.example.com` for one or more; neither wildcard includes the stem. Canonical IPv4/IPv6 addresses and CIDR networks are also accepted. See [Scope](#scope) for spelling, normalization, and rejected targets. Ports are integer literals from 0 through 65535, written as one port or `minimum..maximum` with minimum no greater than maximum.
+Path patterns are absolute or based exact paths or trees ending in `/**`, or `{secrets}`. A path pattern can use `{root}`, `{cwd}`, `{home}`, `{work}`, or `{tmp}`. Relative patterns use `{root}`, and `~` denotes `{home}`. Static coverage does not assume that different bases coincide. Path bounds are interpreted under the fixed per-run bases and secret ranges. Host patterns are exact names, `*.example.com` for one preceding label, or `**.example.com` for one or more; neither wildcard includes the stem. Canonical IPv4/IPv6 addresses and CIDR networks are also accepted. See [Scope](#scope) for spelling, normalization, and rejected targets. Ports are integer literals from 0 through 65535, written as one port or `minimum..maximum` with minimum no greater than maximum.
 
 Multiple scopes can be abbreviated in one pair of brackets: `File.Write["/out/a/**", "/out/b/**"]` is two atoms, and `Http.Connect["a.example", 443, "b.example", 80..81]` is two endpoint atoms. Duplicate normalized atoms are errors. Different scopes remain separate atoms even if one covers another.
 
@@ -1408,6 +1414,7 @@ trait Describe[T]
 end trait
 
 implement Describe[Integer]
+  @proofSteps(9000)
   function describe(x: Integer) -> String
     return "the number ${x}"
   end function
@@ -1436,6 +1443,8 @@ end function
 [the number 1, the number 2]
 the number 3
 ```
+
+The `@proofSteps(n)` attribute sets a positive limit per refinement proof query in that body. Put it before a top-level function or before the method’s `function` inside `implement`, as above. Do not put it on `implement` itself, in a `trait` (including a default implementation), on an operation or handler clause, or on a lambda. E0475 means the proof query exhausted its steps. E0481 means a coefficient could not be represented, so raising the step limit does not address it.
 
 An implementation applies to the whole program. An implementation must be in the module of the class or of the type, and two implementations cannot overlap. The standard classes, such as `Show`, `Order`, `Monoid`, `Functor`, and `Monad`, are in the module `Benitoite.Trait`.
 
@@ -2058,6 +2067,17 @@ Operations require direct calls; function values, holes, and pipes are rejected 
 
 ## 20. Compatibility
 
+### Migrating to 0.0.14
+
+Have the harness review the [0.0.14 migration guide](../../CHANGELOG.md#0014-san-benito). Use a project directory when the script needs settings or dependencies. Review exhaustive `ScopeError` matches, named calls and function annotations for the affected `Range` functions, and user-defined type class implementations for `NonEmptyList`.
+
+- If the expected function type requires a parameter named `value`, wrap the affected `Range` function. For `Range.value`, use `lambda(value: Range.CheckedInteger) return Range.value(value) end lambda`, or pass a helper function with a parameter named `value`.
+- To preserve `NonEmptyList` in an invariant position, annotate the binding. For example, use `bind r: Reference[NonEmptyList.NonEmptyList[Integer]] <- Reference.new(value: xs)` or `bind s: Set[NonEmptyList.NonEmptyList[Integer]] <- Set.fromList(xs: [xs])`.
+- If a partial application of `Property.integer` fixes one bound, use a lambda with an annotated parameter even when a pipe applies it immediately. For example, bind `lambda(limit: Integer) return Property.integer(low: 0, high: limit) end lambda` to `f`, then call `f(limit: high)`.
+- A host pattern that names only IPv4-mapped IPv6 addresses emits W0405 and fails checking with `--deny-warnings`. Rewrite it in IPv4 form.
+
+After reviewing source and dependencies, update their `language` declarations to `0.0.14`, run `benitoite package update` at the project root, and review the new content hashes and effect records. For derive, use a fresh preview instead of reusing an old semantic hash or approval.
+
 ### Migrating to 0.0.12
 
 Have the harness review the [0.0.12 migration guide](../../CHANGELOG.md#0012-san-benito) before updating `language` and dependency hashes. Each WASM Store now limits live component handles to 100,000; guests must drop handles they no longer need, including across stateful calls. Review extended W0401/W0402 and new W0404 when using `--deny-warnings`. Runtime checks and failure handling remain necessary; missing warnings or full analysis coverage do not prove success. Update strict inspection-report readers to allow `intervalAnalysis` on the report and each target while preserving the existing acceptance checks.
@@ -2089,7 +2109,7 @@ While the major version is 0:
 - Moving an unofficial module into the standard library changes its import name, and happens only in a minor version.
 - The bundled Agent Skill describes only the version of `benitoite` it comes with. Run `benitoite skill install` again after updating.
 
-> Note: Releases `0.0.1` through `0.0.13` are source-only releases; no executables are provided. Executables will be provided from `0.1.0`, and until then any release may contain incompatible changes.
+> Note: Releases `0.0.1` through `0.0.14` are source-only releases; no executables are provided. Executables will be provided from `0.1.0`, and until then any release may contain incompatible changes.
 
 ## 21. Experimental: packages and external functions
 
@@ -2101,7 +2121,7 @@ A package is a directory with a `package.bnt` settings file and modules that oth
 
 ```files
 name: packages/textkit/package.bnt
-language "0.0.13"
+language "0.0.14"
 
 package Textkit
   license "MIT"
@@ -2118,8 +2138,8 @@ end function
 Declare the dependency before imports and declarations in the starting script:
 
 ```benitoite
-// spec: 01-03 依存のパッケージの取り込み
-language "0.0.13"
+// spec: 01-03 Importing dependency packages
+language "0.0.14"
 
 dependency Textkit
   path "packages/textkit"
@@ -2137,6 +2157,8 @@ end function
 hello-packages
 ```
 
+Save the starting script as `main.bnt` and run it with `benitoite run .` from the project directory. If you run `benitoite run main.bnt` instead, Benitoite rejects the script's `dependency` block with `E0932` and exit status 2. A file target does not read the root's `package.bnt`.
+
 `Textkit` in `dependency Textkit` is the dependency alias: an uppercase identifier other than `Benitoite`. It may differ from the name in the package's `package` block. `import Textkit.Slug` uses this alias and the path from the package root, so it reads `Slug.bnt` in `packages/textkit`. Inside a package, imports use paths from that package's own root; they cannot import modules from the caller's root. Only `public` declarations are available to callers.
 
 The dependency's `path` is relative to the starting script's root directory, rather than the working directory. It may point outside the root, and an absolute path is also accepted. Each package needs its own `package.bnt` with a `package` block and a `language` declaration. Dependencies cannot themselves declare dependencies in this version. Git sources, version selection, and downloading packages are not supported; `source`, `version`, and `commit` fields are rejected.
@@ -2147,24 +2169,28 @@ Keep dependency directories distinct from root module names, as in lowercase `pa
 
 The file header contains `language` and `dependency` items after any leading `//!` documentation and before imports or declarations. Imported modules cannot contain these settings. Alternatively, place settings in `package.bnt` in the root directory itself. Benitoite does not search parent directories for it.
 
-For example, a root settings file can record the language version while the starting script contains only declarations:
+Pass the project directory to `check`, `run`, or `test` when using these settings. Directory arguments to `check` and `run` select `main.bnt`; `test` discovers test entries under the selected directory and uses it as their shared root.
+
+For example, an entry settings file can record the language version while the starting script contains only declarations:
 
 ```files
 name: package.bnt
-language "0.0.13"
+language "0.0.14"
 ```
 
 ```benitoite check
-// spec: 01-03 依存の記述と `package.bnt`
+// spec: 01-03 Dependency declarations and `package.bnt`
 function main() -> Unit
 end function
 ```
 
-Dependency blocks can also be moved into that root settings file. Put all dependencies in one place: declaring them in both the starting script and `package.bnt` is an error. Declaring `language` in both files is also an error.
+Dependency blocks can also be moved into that entry settings file. Put all dependencies in one place: declaring them in both the starting script and `package.bnt` is an error. Declaring `language` in both files is also an error.
 
-`language "MAJOR.MINOR.PATCH"` records the language version the file was written for, using three decimal integers. For Benitoite `0.0.13`, a declaration of `0.0.13` passes the compatibility check; a later version reports `E0907`, and an earlier version reports `E0908`. The declaration is optional in the starting script and root settings, and required in a package's settings. The interpreter uses the same language rules with or without a declaration. Root and dependency versions are checked independently. The migration help for the loader-environment change asks you to review the script, then update its declaration to the current interpreter version and update dependency hashes; the target version is not fixed to the release that introduced the change. The [version policy](#version-policy) explains compatibility guarantees; release-specific changes are recorded in the [CHANGELOG](../../CHANGELOG.md).
+`language "MAJOR.MINOR.PATCH"` records the language version the file was written for, using three decimal integers. For Benitoite `0.0.14`, a declaration of `0.0.14` passes the compatibility check; a later version reports `E0907`, and an earlier version reports `E0908`. The declaration is optional in the starting script and entry settings without a `package` block, and required in a package's settings. The interpreter uses the same language rules with or without a declaration. Entry and dependency versions are checked independently. The migration help for the loader-environment change asks you to review the script, then update its declaration to the current interpreter version and update dependency hashes; the target version is not fixed to the release that introduced the change. The [version policy](#version-policy) explains compatibility guarantees; release-specific changes are recorded in the [CHANGELOG](../../CHANGELOG.md).
 
-`package.bnt` contains settings only: `language`, `dependency`, and `package` blocks, with no imports or declarations. A `package` block can appear only in this file, and cannot be combined with dependencies. Its name is an uppercase identifier; its only metadata field is the optional `license`. Fields take plain string literals; interpolation is not allowed. Field order is unrestricted, but duplicate or unknown fields are errors.
+`package.bnt` contains settings only: `language`, `dependency`, `package`, and `limits` items, with no imports or declarations. A `package` block can appear only in this file, and cannot be combined with dependencies. Its name is an uppercase identifier; its only metadata field is the optional `license`. Fields take plain string literals; interpolation is not allowed. Field order is unrestricted, but duplicate or unknown fields are errors.
+
+At most one `limits` block can appear, and only in `package.bnt`. Write each setting as a name and a string without interpolation. Project settings allow `proof-steps`, `max-call-stack`, `wasm-memory`, `wasm-fuel`, and `wasm-transfer`. A dependency's settings allow only `proof-steps`.
 
 `package.bnt` cannot be the starting file for `run`, `check`, or `test`. `benitoite test <directory>` skips it and skips nested directories that contain their own `package.bnt`. To test a package, specify that package's root. `fmt` formats settings files as well as scripts.
 
@@ -2200,7 +2226,7 @@ benitoite package move <entry>
 
 `update` recomputes hashes and effect records. Without an alias, it updates only dependencies that already have a hash. With an alias, it also adds a hash if one was absent. It shows effects added with `+` and removed with `-`, comparing with the stored `effects` field. If that record is absent or malformed, it reports `(not recorded)` and the current effects. A malformed `hash` or `effects` field can be repaired by an explicit update. If the hash is unchanged and only effects are updated, it shows the hash once. If no dependencies have hashes, a bulk update reports `no dependencies with hash to update`. If both records are unchanged, it reports `unchanged` and does not replace the file.
 
-For `add` and `update`, omitting the target selects the working directory. A directory target uses its `main.bnt` if present; a file target selects that starting file. Passing an existing `package.bnt` selects its directory as the root. An explicitly named `package.bnt` that does not exist reports `E0101` and does not edit the starting file. A single uppercase identifier argument to `update` is an alias; write an identifier-shaped directory path as `./Name` to distinguish it.
+For `add` and `update`, omitting the target selects the working directory. A directory target uses its `main.bnt` if present. You can also pass `main.bnt` or an existing `package.bnt` directly. Passing `package.bnt` selects its directory as the root and uses the sibling `main.bnt` as the starting file if present. An explicitly named `package.bnt` that does not exist reports `E0101` and does not edit the starting file. An existing file with any other name is rejected with `E0927`. A single uppercase identifier argument to `update` is an alias; write an identifier-shaped directory path as `./Name` to distinguish it.
 
 For the pure Textkit package above, if `main.bnt` does not declare `Textkit` yet, adding it prints the following (`<computed-hash>` stands for the actual `sha256:` value):
 
@@ -2461,9 +2487,9 @@ Import `Benitoite.Unofficial.Range`. All functions are pure. `CheckedInteger` is
 | Function | Result |
 |---|---|
 | `checkInteger(minimum: Integer, maximum: Integer, value: Integer)` | `Result[CheckedInteger, RangeError]` |
-| `minimum(value: CheckedInteger)` | The retained inclusive lower bound |
-| `maximum(value: CheckedInteger)` | The retained inclusive upper bound |
-| `value(value: CheckedInteger)` | The retained Integer |
+| `minimum(checked: CheckedInteger)` | The retained inclusive lower bound |
+| `maximum(checked: CheckedInteger)` | The retained inclusive upper bound |
+| `value(checked: CheckedInteger)` | The retained Integer |
 
 The check first returns `Result.Error(RangeError.InvalidBounds(minimum, maximum))` for reversed bounds. Otherwise it returns `Result.Error(RangeError.OutOfRange(minimum, maximum, value))` if the value lies outside the inclusive range, or `Result.Ok` retaining all three inputs. `RangeError` is a closed data type with these two public constructors and a `Trait.Show` implementation displaying the constructor name and inputs, such as `OutOfRange(0, 10, 11)`.
 
@@ -2481,7 +2507,7 @@ import Benitoite.Unofficial.IO.Console
 function main() -> Unit uses Console.Write
   match Range.checkInteger(minimum: 0, maximum: 10, value: 10) with
     case Result.Ok(checked) ->
-      Console.writeLine(Integer.toString(Range.minimum(checked)))
+      Console.writeLine(Integer.toString(Range.minimum(checked: checked)))
       Console.writeLine(Integer.toString(Range.maximum(checked)))
       Console.writeLine(Integer.toString(Range.value(checked)))
     case Result.Error(error) -> Console.writeLine(Trait.Show.show(error))
@@ -2501,12 +2527,12 @@ OutOfRange(0, 10, 11)
 
 ### Checked lengths, indices, and nonempty lists
 
-Import `Benitoite.Unofficial.Range` and `Benitoite.Unofficial.NonEmptyList` explicitly. Their wrappers are opaque: use public checks and projections, not constructors, updates, patterns, or automatic field accessors (E0340). Invalid constant inputs return ordinary Result.Error.
+Import `Benitoite.Unofficial.Range` and `Benitoite.Unofficial.NonEmptyList` explicitly. The Range wrappers `CheckedLength[T]` and `CheckedIndex[T]` are opaque: use public checks and projections, not constructors, updates, patterns, or automatic field accessors (E0340). `NonEmptyList[T]` is not a wrapper: it is a public alias for the refined list type `List[T]{xs | 0 < List.length(xs)}`, so it has no constructor or fields. Invalid constant inputs return ordinary Result.Error.
 
 | Check | Successful wrapper and projections | Failure, in priority order |
 |---|---|---|
-| `Range.checkLength(minimum: Integer, maximum: Integer, values: List[T])` | CheckedLength[T]; lengthMinimum, lengthMaximum, checkedLength, lengthValues (each takes value) | LengthError.InvalidBounds(minimum, maximum) for a negative minimum or reversed bounds, then OutOfRange(minimum, maximum, actualLength) |
-| `Range.checkIndex(index: Integer, values: List[T])` | CheckedIndex[T]; indexValue, indexValues, get (each takes value) | IndexError.OutOfBounds(index, length) for a negative or too-large zero-based index |
+| `Range.checkLength(minimum: Integer, maximum: Integer, values: List[T])` | CheckedLength[T]; lengthMinimum, lengthMaximum, checkedLength, lengthValues (each takes checked) | LengthError.InvalidBounds(minimum, maximum) for a negative minimum or reversed bounds, then OutOfRange(minimum, maximum, actualLength) |
+| `Range.checkIndex(index: Integer, values: List[T])` | CheckedIndex[T]; indexValue, indexValues, get (each takes checked) | IndexError.OutOfBounds(index, length) for a negative or too-large zero-based index |
 | `NonEmptyList.fromList(values: List[T])` | NonEmptyList[T]; toList, head, tail (each takes value) | EmptyListError.EmptyList |
 
 ```benitoite test
@@ -2517,12 +2543,12 @@ import Benitoite.Unofficial.NonEmptyList
 function checkedLists() -> Unit uses Assert.Check
   match Range.checkLength(minimum: 2, maximum: 2, values: [10, 20]) with
     case Result.Ok(checked) ->
-      Assert.equal(actual: Range.checkedLength(checked), expected: 2)
+      Assert.equal(actual: Range.checkedLength(checked: checked), expected: 2)
       Assert.equal(actual: Range.lengthValues(checked), expected: [10, 20])
     case Result.Error(_) -> Assert.fail("valid length was rejected")
   end match
   match Range.checkIndex(index: 1, values: [10, 20]) with
-    case Result.Ok(checked) -> Assert.equal(actual: Range.get(checked), expected: 20)
+    case Result.Ok(checked) -> Assert.equal(actual: Range.get(checked: checked), expected: 20)
     case Result.Error(_) -> Assert.fail("valid index was rejected")
   end match
   match NonEmptyList.fromList([10, 20]) with
@@ -2534,9 +2560,9 @@ function checkedLists() -> Unit uses Assert.Check
 end function
 ```
 
-Successful wrappers retain the original immutable list; `get` takes only the checked index and returns the retained element without a second list/check. A different list must be checked again. Reference elements remain shared. Failures retain only bounds/counts/indices, not the list. Error types have Show implementations; wrappers do not. Wrapper equality and key ordering follow their stored contents when the element type permits them.
+Successful wrappers retain the original immutable list; `get` takes only the checked index and returns the retained element without a second list/check. `Range.getFrom(checked: c, ys: list)` returns the element at the checked index from another list whose length the checker can prove equal to the retained list, such as `Range.indexValues(c)` or a parameter with the same length refinement; otherwise it reports E0474, and a different list must be checked again. Reference elements remain shared. Failures retain only bounds/counts/indices, not the list. Error types have Show implementations; wrappers do not. Wrapper equality and key ordering follow their stored contents when the element type permits them.
 
-`NonEmptyList.head` returns T, and tail returns a possibly empty List[T]. `NonEmptyList.map(value: ..., f: ...)` calls `f(value: T)` once per element from first to last, preserves its effects and failures, and returns a nonempty result on success. These checks do not change ordinary List or IO function argument types.
+`NonEmptyList.fromList` returns the same list on success. Any List whose positive length the checker can prove, for example from a parameter refinement or the result of `List.append`, can be passed where `NonEmptyList[T]` is expected without calling `fromList`, and ordinary List functions and patterns apply to a `NonEmptyList[T]`. `NonEmptyList.head` returns T, and tail returns a possibly empty List[T] one element shorter. `NonEmptyList.map(value: ..., f: ...)` calls `f(value: T)` once per element from first to last, preserves its effects and failures, and on success returns a nonempty List of the same length. Equality, key ordering, `Trait.Show` (for example `[3, 4]`), and variance are those of List. These checks do not change ordinary List or IO function argument types.
 
 ### Scope
 
@@ -2560,7 +2586,7 @@ IPv4-mapped IPv6 patterns retain mixed canonical spelling such as `::ffff:192.0.
 
 Paths use absolute slash-separated spelling. `/` is accepted; other trailing slashes, empty components, `.`/`..`, NUL, and backslash are rejected. Other Unicode characters keep their spelling. A pattern is exact or ends in `/**`; stars elsewhere in a pattern are rejected. `/data/reports/**` includes `/data/reports` and its children, while `/data/reports-old` is outside. `/**` includes the root and all accepted paths. Stars in a target path are ordinary characters. Successful checks preserve both path strings exactly.
 
-Endpoint bounds satisfy `0 <= minimumPort <= maximumPort <= 65535`, and the port must lie in the inclusive range. Equal endpoints are allowed. All three integers are preserved. Checks report the first failure in this order: pattern form, target form, bounds, port form, host/path membership, port membership. `ScopeError` has six public constructors, retaining the original inputs:
+Endpoint bounds satisfy `0 <= minimumPort <= maximumPort <= 65535`, and the port must lie in the inclusive range. Equal endpoints are allowed. All three integers are preserved. Checks report the first failure in this order: pattern form, target form, bounds, port form, host/path membership, port membership. These checks return one of six `ScopeError` constructors, retaining the original inputs. Runtime failures of `Scope.checkPathInAt` are reported as `ScopeError.At`, described under [Scoped values and IO](#scoped-values-and-io).
 
 - `InvalidPattern(pattern, reason)` and `InvalidTarget(target, reason)`; the reason is English.
 - `InvalidPortRange(minimumPort, maximumPort)` and `InvalidPort(port)`.
@@ -2607,20 +2633,23 @@ Success means the saved target spelling satisfies the saved condition. It does n
 
 `Scope.PathIn["/data/**"]` and `Http.RequestIn["api.example", 443]` are opaque standard value types with one invariant scope index. The bare types `Scope.PathIn` and `Http.RequestIn` have Top scope. They accept neither type parameters nor multiple scopes and do not support equality, external construction, updates, representation patterns, or automatic accessors. Bind a non-Top value to a variable or `_` when matching it. Effect coverage does not implicitly widen these value types.
 
-These six declarations are pure. The signatures below show bare types; the checker selects the static scope for each call.
+These declarations are pure. The signatures below show bare types; the checker selects the static scope for each call.
 
 | Declaration | Result and scope relationship |
 |---|---|
 | `Scope.checkPathIn(pattern: String, path: String)` | `Result[Scope.PathIn, Scope.ScopeError]`; checks both the dynamic condition and the selected static range, retaining the same path. |
+| `Scope.checkPathInAt(bases: Scope.PathBases, pattern: String, path: String)` | `Result[Scope.PathIn, Scope.ScopeError]`; checks both conditions using the bases and retains the resolved absolute path. |
 | `Scope.pathInValue(path: Scope.PathIn)` | `String`; returns that retained path. |
 | `Scope.widenPathIn(path: Scope.PathIn)` | `Scope.PathIn`; preserves the same value, with an explicitly annotated covering destination range. |
 | `Http.checkRequestIn(hostPattern: String, minimumPort: Integer, maximumPort: Integer, request: Http.ClientRequest)` | `Result[Http.RequestIn, Http.RequestCheckError]`; checks both conditions and retains the same request and effective endpoint. |
 | `Http.requestInValue(request: Http.RequestIn)` | `Http.ClientRequest`; returns the same retained record. |
 | `Http.widenRequestIn(request: Http.RequestIn)` | `Http.RequestIn`; preserves the request and endpoint, with an explicitly annotated covering destination range. |
 
-A direct check selects a narrow scope when its conditions are recognized literals or direct `const` references; unknown conditions require Top. Ordinary type constraints can require a covering scope, including Top. Static Top does not omit the dynamic membership check. These rules recognize resolved standard declarations, including permitted import aliases, not user functions with the same spelling. Narrow check results are not supplied by these local rules through function-value calls, holes, or pipes.
+`Process.pathBases()` returns the fixed per-run bases as `Scope.PathBases` and requires `Process.Environment`. `Scope.checkPathInAt` takes that value and succeeds only if the same target belongs to both the dynamic pattern and the static range. A bare relative target resolves from `cwd`, but a bare relative pattern resolves from `root`. A runtime failure of `Scope.checkPathInAt` returns `ScopeError.At`. Legacy `Scope.checkPath` and `Scope.checkPathIn` still take only absolute forms. If you save the `Scope.checkPathInAt` result once and match the same `Result.Ok`, direct projection or widening can use that provenance inside expressions in the same body. This expression-interior rule does not apply to legacy checks.
 
-The checker tracks a check result saved once and that same `Ok` value locally. Place projection and widening calls directly on the right of `bind`, then use the bound result in other expressions. Nested calls in interpolation, argument lists, or collection elements do not read those local facts. Aliases, rewrapping, and unknown calls do not establish provenance. Required analysis has its own budget, separate from interval warnings; exhaustion can forget provenance and require Top. Type annotations alone do not establish membership.
+A direct legacy check selects a narrow scope when its conditions are recognized literals or direct `const` references; unknown conditions require Top. Ordinary type constraints can require a covering scope, including Top. Static Top does not omit the dynamic membership check. These rules recognize resolved standard declarations, including permitted import aliases, not user functions with the same spelling. Narrow check results are not supplied by these local rules through function-value calls, holes, or pipes.
+
+For legacy checks, the checker tracks a check result saved once and that same `Ok` value locally. Place projection and widening calls directly on the right of `bind`, then use the bound result in other expressions. Nested calls in interpolation, argument lists, or collection elements do not read those local facts. Aliases, rewrapping, and unknown calls do not establish provenance. Required analysis has its own budget, separate from interval warnings; exhaustion can forget provenance and require Top. Type annotations alone do not establish membership.
 
 This example performs only a pure check and projection at runtime. Its unused function also demonstrates forwarding an invariant narrow value to IO without projecting it.
 

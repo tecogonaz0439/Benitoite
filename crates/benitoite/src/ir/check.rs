@@ -1,5 +1,5 @@
-//! コア IR の型とエフェクトを独立に検査する（設計書 01-12「型付け規則」、
-//! 02-06「コア IR の検査器」）。辞書と継続は値の環境と分けて扱う。
+//! コア IR の型とエフェクトを独立に検査する（設計書 01-12「Typing rules」、
+//! 02-06「Core IR checker」）。辞書と継続は値の環境と分けて扱う。
 
 use std::collections::BTreeMap;
 
@@ -22,7 +22,7 @@ pub struct CoreTypeError {
     pub message: String,
 }
 
-/// コア IR に 01-12 の型付け規則で型が付くかを調べる（02-06「コア IR の検査器」）。テストだけで使う。
+/// コア IR に 01-12 の型付け規則で型が付くかを調べる（02-06「Core IR checker」）。テストだけで使う。
 /// 型が付けば空の並びを返す。
 pub fn check_program(program: &CoreProgram) -> Vec<CoreTypeError> {
     let mut checker = Checker {
@@ -32,7 +32,17 @@ pub fn check_program(program: &CoreProgram) -> Vec<CoreTypeError> {
         consts: program.consts.iter().map(|d| (d.binding, d)).collect(),
         errors: Vec::new(),
         name: String::new(),
+        ranges: Vec::new(),
     };
+    if let Some(main) = program.main
+        && let Some(def) = program.defs.iter().find(|def| def.binding == main)
+        && program
+            .range_signatures
+            .get(main)
+            .is_some_and(|signature| signature.range_count() > 0)
+    {
+        checker.error(def.span, "entry function has range parameters");
+    }
     for def in &program.defs {
         checker.definition(def, None);
     }
@@ -43,6 +53,13 @@ pub fn check_program(program: &CoreProgram) -> Vec<CoreTypeError> {
         checker.constant_definition(def);
     }
     checker.errors
+}
+
+/// 節が束縛する範囲パラメータの個数と、操作の宣言が置いた種類の列。
+#[derive(Clone)]
+struct ClauseRanges {
+    count: u32,
+    kinds: Vec<crate::types::scope::Kind>,
 }
 
 #[derive(Default)]
@@ -57,19 +74,24 @@ struct Env<'a> {
     params: &'a [TypeParamInfo],
     conts: Vec<(VarId, Ty, Ty, EffectSet)>,
     clauses: BTreeMap<NodeId, BindingId>,
+    /// 検査中の節が束縛する範囲パラメータの個数と、宣言された種類の列。
+    /// 節の剛な範囲の変数は、この表にある節の個数の内側でだけ使え、種類も
+    /// 宣言と一致しなければならない（設計書 02-06「Core IR checker」）。
+    clause_ranges: BTreeMap<NodeId, ClauseRanges>,
     ret: Option<Ty>,
     cont_start: usize,
     updates: Vec<Update>,
 }
 
 // 未登録も上書き前の値として残し、兄弟の範囲へ束縛を漏らさない
-// （設計書 02-06「コア IR の検査器」）。
+// （設計書 02-06「Core IR checker」）。
 enum Update {
     Builder(BuilderId, Option<BuilderKind>),
     BuilderBoundary(BTreeMap<BuilderId, BuilderKind>),
     Var(VarId, Option<Ty>),
     ClauseDict(VarId, Option<(NodeId, ClassConstraint)>),
     Clause(NodeId, Option<BindingId>),
+    ClauseRanges(NodeId, Option<ClauseRanges>),
     FailureClause(NodeId, bool),
     Cont,
     Boundary(usize, Option<Ty>),
@@ -102,6 +124,9 @@ impl Env<'_> {
                 Some(Update::Var(id, old)) => restore_entry(&mut self.vars, id, old),
                 Some(Update::ClauseDict(id, old)) => restore_entry(&mut self.clause_dicts, id, old),
                 Some(Update::Clause(id, old)) => restore_entry(&mut self.clauses, id, old),
+                Some(Update::ClauseRanges(id, old)) => {
+                    restore_entry(&mut self.clause_ranges, id, old)
+                }
                 Some(Update::FailureClause(id, existed)) => {
                     if !existed {
                         self.failure_clauses.remove(&id);
@@ -142,6 +167,8 @@ struct Checker<'a> {
     consts: BTreeMap<BindingId, &'a ConstDef<Comp>>,
     errors: Vec<CoreTypeError>,
     name: String,
+    /// 検査中の定義の範囲パラメータの種類。
+    ranges: Vec<crate::types::scope::Kind>,
 }
 
 fn builtin(id: BuiltinTypeId, args: Vec<Ty>) -> Ty {
@@ -175,9 +202,9 @@ fn constant_type(c: &Const) -> Ty {
 }
 
 // 名前を含む構造上の一致だけでは、不正な名前表どうしの一致を排除できない。
-// コアの型付けでも個数と一意性を要求する（設計書 02-06「コア IR の検査器」）。
-fn valid_contracts(ty: &Ty) -> bool {
-    if !ty.indices_valid(0) {
+// コアの型付けでも個数と一意性を要求する（設計書 02-06「Core IR checker」）。
+fn valid_contracts(ty: &Ty, ranges: u32) -> bool {
+    if !ty.indices_valid(ranges) {
         return false;
     }
     let mut pending = vec![ty];
@@ -192,6 +219,8 @@ fn valid_contracts(ty: &Ty) -> bool {
                 pending.extend(&f.effects.failures);
             }
             Ty::Con(_, args, _) | Ty::App(_, args) => pending.extend(args),
+            // 篩型と依存する関数型はコアの検査へ届かない。届いたら受理しない。
+            Ty::Refined(_) => return false,
             Ty::Param(_) | Ty::Rigid { .. } => {}
         }
     }
@@ -199,9 +228,9 @@ fn valid_contracts(ty: &Ty) -> bool {
 }
 
 /// V-Sub・C-Sub。関数の内側やコレクションの型引数には包含を適用しない。
-fn accepts(actual: &Ty, expected: &Ty) -> bool {
-    valid_contracts(actual)
-        && valid_contracts(expected)
+fn accepts(actual: &Ty, expected: &Ty, ranges: u32) -> bool {
+    valid_contracts(actual, ranges)
+        && valid_contracts(expected, ranges)
         && (actual == expected
             || matches!((actual, expected), (Ty::Fn(a), Ty::Fn(b))
         if a.valid_contract() && b.valid_contract() && a.param_names == b.param_names
@@ -238,15 +267,34 @@ impl<'a> Checker<'a> {
         });
     }
 
+    fn range_count(&mut self, origin: Span) -> Option<u32> {
+        match u32::try_from(self.ranges.len()) {
+            Ok(count) => Some(count),
+            Err(_) => {
+                self.error(origin, "range parameter count exceeded u32");
+                None
+            }
+        }
+    }
+
     fn equal(&mut self, origin: Span, actual: &Ty, expected: &Ty) {
-        if actual != expected || !valid_contracts(actual) || !valid_contracts(expected) {
+        let Some(ranges) = self.range_count(origin) else {
+            return;
+        };
+        if actual != expected
+            || !valid_contracts(actual, ranges)
+            || !valid_contracts(expected, ranges)
+        {
             self.error(origin, format!("expected {expected:?}, found {actual:?}"));
         }
     }
 
     /// V-Sub・C-Sub を許す値と計算の結果の位置。
     fn flow(&mut self, origin: Span, actual: &Ty, expected: &Ty) {
-        if !accepts(actual, expected) {
+        let Some(ranges) = self.range_count(origin) else {
+            return;
+        };
+        if !accepts(actual, expected, ranges) {
             self.error(
                 origin,
                 format!("expected a type accepted by {expected:?}, found {actual:?}"),
@@ -255,7 +303,38 @@ impl<'a> Checker<'a> {
     }
 
     fn effects(&mut self, origin: Span, actual: &EffectSet, expected: &EffectSet) {
-        if !actual.indices_valid(0) || !expected.indices_valid(0) || !expected.covers(actual) {
+        let Some(count) = self.range_count(origin) else {
+            return;
+        };
+        if !actual.indices_valid(count)
+            || !expected.indices_valid(count)
+            || !expected.covers(actual)
+        {
+            self.error(
+                origin,
+                format!("expected effects within {expected:?}, found {actual:?}"),
+            );
+        }
+    }
+
+    /// C-Handle の節の本体の効果。節の本体の効果は handle の式の効果へ流れるときに
+    /// 節が束縛した範囲の変数の原子を Top に丸めてある（脱糖）ので、今閉じる節の
+    /// 範囲変数だけを Top が覆う境界の比較で外の効果への包含を見る
+    /// （Lean の `ClauseCoverage.AtomCovers`。設計書 02-06「Core IR checker」）。
+    fn clause_effects(
+        &mut self,
+        origin: Span,
+        actual: &EffectSet,
+        expected: &EffectSet,
+        clause: NodeId,
+    ) {
+        let Some(count) = self.range_count(origin) else {
+            return;
+        };
+        if !actual.indices_valid(count)
+            || !expected.indices_valid(count)
+            || !expected.covers_at_clause_boundary(actual, &[clause])
+        {
             self.error(
                 origin,
                 format!("expected effects within {expected:?}, found {actual:?}"),
@@ -264,9 +343,15 @@ impl<'a> Checker<'a> {
     }
 
     // 保護本体と純粋要求は C-Sub の被覆と別の構造包含である
-    // （設計書 02-06「コア IR の検査器」）。
+    // （設計書 02-06「Core IR checker」）。
     fn structural_effects(&mut self, origin: Span, actual: &EffectSet, expected: &EffectSet) {
-        if !actual.indices_valid(0) || !expected.indices_valid(0) || !actual.is_subset(expected) {
+        let Some(count) = self.range_count(origin) else {
+            return;
+        };
+        if !actual.indices_valid(count)
+            || !expected.indices_valid(count)
+            || !actual.is_subset(expected)
+        {
             self.error(
                 origin,
                 format!("expected structural effects within {expected:?}, found {actual:?}"),
@@ -286,6 +371,12 @@ impl<'a> Checker<'a> {
     /// 定義・D-Impl の本体。実装の制約はメソッド自身の辞書と区別する。
     fn definition(&mut self, def: &'a CoreDef, implementation: Option<&'a ImplDef<Comp>>) {
         self.name.clone_from(&def.name);
+        self.ranges = self
+            .program
+            .range_signatures
+            .get(def.binding)
+            .map(|signature| signature.kinds.clone())
+            .unwrap_or_default();
         let mut env = Env {
             ret: Some(def.ret.clone()),
             ..Env::default()
@@ -339,6 +430,12 @@ impl<'a> Checker<'a> {
         if let Some(i) = implementation {
             env.impl_dicts = Some(&i.dict_params);
         }
+        // 宣言の型と効果に節の範囲の変数は現れない。現れたら囲む節が無いので誤りにする。
+        for p in &def.params {
+            self.range_scope(&p.ty, &env, def.span);
+        }
+        self.range_scope(&def.ret, &env, def.span);
+        self.effect_scope(&def.eff, &env, def.span);
         for p in &def.params {
             env.vars.insert(p.id, p.ty.clone());
         }
@@ -353,9 +450,29 @@ impl<'a> Checker<'a> {
     /// 定数の定義：空の環境、R なし、空のエフェクト。
     fn constant_definition(&mut self, def: &ConstDef<Comp>) {
         self.name.clone_from(&def.name);
+        self.ranges.clear();
+        let env = Env::default();
+        self.range_scope(&def.ty, &env, def.span);
         self.computation(&def.body, &mut Env::default());
         self.flow(def.body.origin, &def.body.ty, &def.ty);
         self.structural_effects(def.body.origin, &def.body.eff, &EffectSet::empty());
+    }
+
+    /// 利用者が宣言した関数・メソッド・操作か。利用者の範囲パラメータは組み込みの
+    /// 署名の形の制限（最上位の値型だけ、操作の結果型は閉じている）を当てずに、
+    /// 開いた列で具体化する（設計書 02-06「Core IR checker」）。
+    fn user_declaration(&self, binding: BindingId) -> bool {
+        self.defs.contains_key(&binding)
+            || self
+                .program
+                .traits
+                .iter()
+                .any(|(_, trait_)| trait_.methods.contains(&binding))
+            || self
+                .program
+                .ops
+                .iter()
+                .any(|op| op.binding == binding && op.builtin.is_none())
     }
 
     /// V-Fun・V-Prim（操作を含む）。引数の数、カインド、組み込みの制約を検査する。
@@ -363,23 +480,65 @@ impl<'a> Checker<'a> {
         &mut self,
         scheme: &Scheme,
         declaration: Option<BindingId>,
-        supplied_ranges: Option<&[crate::types::scope::Range]>,
+        supplied_ranges: Option<&[crate::types::builtin::RangeIndex]>,
         targs: &TypeArgs,
         env: &Env<'_>,
         origin: Span,
     ) -> Ty {
+        // 核の型の引数は篩を残す。篩は検査器の型の外であり、引数の数・カインド・
+        // 制約・添字と代入は芯で検査する（設計書 02-06「Core IR」「Core IR checker」）。
+        let erased = targs.erase_refinements();
+        let targs = &erased;
         // 受理した列で、型／行代入の前に具体化する。節は保護本体から選んだ列を渡す
-        // （設計書 02-06「コア IR の検査器」）。
-        let closed;
-        let scheme = if let Some((binding, ranges)) = declaration.and_then(|binding| {
+        // （設計書 02-06「Core IR checker」）。範囲の署名が無い宣言は 0 個を
+        // 要求するものとして、余分な列も見逃さない。
+        let signature = declaration.and_then(|binding| {
             self.program
                 .range_signatures
                 .get(binding)
                 .map(|ranges| (binding, ranges))
-        }) {
+        });
+        let required = signature.map_or(0, |(_, ranges)| ranges.range_count());
+        let provided = supplied_ranges.unwrap_or(&[]);
+        if provided.len() != required {
+            self.error(
+                origin,
+                format!(
+                    "expected {required} range arguments, found {}",
+                    provided.len()
+                ),
+            );
+        }
+        let caller_count = u32::try_from(self.ranges.len()).unwrap_or(u32::MAX);
+        for (position, index) in provided.iter().enumerate() {
+            self.range_index_scope(index, env, origin);
+            if !index.vars_in(caller_count) {
+                self.error(
+                    origin,
+                    "range argument refers to a range variable outside the caller's context",
+                );
+            }
+            if let Some((_, ranges)) = signature
+                && let (Some(range), Some(kind)) = (index.range(), ranges.kinds.get(position))
+                && !range.fits_kind(*kind)
+            {
+                self.error(origin, "range argument has the wrong scope kind");
+            }
+        }
+        let closed;
+        let scheme = if let Some((binding, ranges)) = signature {
             let operation = self.program.ops.iter().any(|op| op.binding == binding);
+            let user = self.user_declaration(binding);
             let instantiated = match supplied_ranges {
-                Some(values) => ranges.instantiate(scheme, values, operation),
+                Some(values) if user => {
+                    ranges.instantiate_indices_user(scheme, values, &self.ranges)
+                }
+                Some(values) => ranges.instantiate_indices(scheme, values, operation, &self.ranges),
+                None if user => ranges.instantiate_indices_user(
+                    scheme,
+                    &vec![crate::types::builtin::RangeIndex::TOP; ranges.kinds.len()],
+                    &self.ranges,
+                ),
                 None => ranges.instantiate_top(scheme, operation),
             };
             if let Some(scheme) = instantiated {
@@ -415,8 +574,34 @@ impl<'a> Checker<'a> {
                 );
             }
         }
+        // 署名へ代入する前に、型実引数と効果実引数それぞれの添字の形成と節の
+        // スコープを確かめる。代入の後の型だけを見ると、署名で使われない型引数の
+        // 中の節の変数を見落とす（設計書 02-06「Core IR checker」）。
+        for arg in &targs.tys {
+            let TypeArg::Ty(ty) = arg else {
+                continue;
+            };
+            self.range_scope(ty, env, origin);
+            self.rigid_scope(ty, env, origin);
+            if !ty.indices_valid(caller_count) {
+                self.error(origin, "type argument has invalid scope indices");
+            }
+        }
+        for effect in &targs.effects {
+            self.effect_scope(effect, env, origin);
+            for failure in &effect.failures {
+                self.rigid_scope(failure, env, origin);
+            }
+            if !effect.indices_valid(caller_count) {
+                self.error(origin, "effect argument has invalid scope indices");
+            }
+        }
         let ty = scheme.fn_ty().subst(&targs.tys, &targs.effects);
-        if !ty.indices_valid(0) {
+        self.range_scope(&ty, env, origin);
+        let Some(count) = self.range_count(origin) else {
+            return scheme.fn_ty();
+        };
+        if !ty.indices_valid(count) {
             self.error(origin, "instantiated source type has invalid scope indices");
         }
         if !ty.failure_rows_valid(env.no_fail) {
@@ -485,6 +670,8 @@ impl<'a> Checker<'a> {
             return matches!(ty, Ty::Con(TyCon::Builtin(b), args, _) if args.is_empty() && TySet::ORD.contains(*b));
         }
         match ty {
+            // 篩型は独立のコア検査へ届かない。届いたら制約を満たさないものとして扱う。
+            Ty::Refined(_) => false,
             Ty::Fn(_) | Ty::App(_, _) | Ty::Con(TyCon::External(_), _, _) => false,
             Ty::Param(i) => at(env.params, *i)
                 .and_then(|p| p.builtin)
@@ -527,6 +714,7 @@ impl<'a> Checker<'a> {
 
     /// V-Var・V-Const・V-Fun・V-Prim・V-Lam・V-Con・V-List・定数の参照。
     fn value(&mut self, val: &CoreVal, env: &mut Env<'_>) {
+        self.range_scope(&val.ty, env, val.origin);
         self.rigid_scope(&val.ty, env, val.origin);
         let derived = match &val.kind {
             ValKind::Var(v) => match env.vars.get(v) {
@@ -537,15 +725,30 @@ impl<'a> Checker<'a> {
                 }
             },
             ValKind::Const(c) => Some(constant_type(c)),
-            ValKind::TopFn { def, targs } => {
+            ValKind::TopFn { def, targs, ranges } => {
                 if !self.defs.contains_key(def) {
                     self.error(val.origin, "unknown top-level function");
                     None
                 } else if let Some(scheme) = self.program.schemes.get(*def) {
-                    Some(self.instantiate(scheme, Some(*def), None, targs, env, val.origin))
+                    Some(self.instantiate(scheme, Some(*def), Some(ranges), targs, env, val.origin))
                 } else {
                     self.error(val.origin, "missing function scheme");
                     None
+                }
+            }
+            ValKind::RefineCheck { plan } => {
+                if !plan.outer_only
+                    || !usize::try_from(plan.root.0).ok().and_then(|root| plan.nodes.get(root))
+                        .is_some_and(|node| matches!(node, crate::types::check_plan::CheckNode::Refined { .. }))
+                    || !plan.env.iter().enumerate().all(|(index, slot)| {
+                        matches!(slot.source, crate::types::check_plan::EnvSource::Hidden(hidden) if usize::from(hidden) == index)
+                    })
+                    || !matches!(&val.ty, Ty::Fn(f) if f.params.len() == plan.env.len().saturating_add(1) && f.effects.is_empty())
+                {
+                    self.error(val.origin, "invalid refinement check signature or plan");
+                    None
+                } else {
+                    Some(val.ty.clone())
                 }
             }
             ValKind::External { def, .. } => match self.program.schemes.get(*def) {
@@ -569,7 +772,7 @@ impl<'a> Checker<'a> {
                 ranges,
             } => {
                 if !crate::builtins::table::builtin_range_signature(*id)
-                    .is_some_and(|signature| signature.admits(ranges))
+                    .is_some_and(|signature| signature.admits_indices(ranges, &self.ranges))
                 {
                     self.error(val.origin, "builtin range arguments are invalid");
                 }
@@ -587,8 +790,10 @@ impl<'a> Checker<'a> {
                     }
                 }
             }
-            ValKind::Op { op, targs } => match self.program.schemes.get(*op) {
-                Some(s) => Some(self.instantiate(s, Some(*op), None, targs, env, val.origin)),
+            ValKind::Op { op, targs, ranges } => match self.program.schemes.get(*op) {
+                Some(s) => {
+                    Some(self.instantiate(s, Some(*op), Some(ranges), targs, env, val.origin))
+                }
                 None => {
                     self.error(val.origin, "missing operation scheme");
                     None
@@ -601,7 +806,9 @@ impl<'a> Checker<'a> {
                 tys,
                 args,
             } => {
-                let fields = self.program.adts.field_types(*adt, *tag, tys);
+                // 構成子の型の引数も篩を残す。欄の型と値の型は芯で求める。
+                let tys: Vec<Ty> = tys.iter().map(Ty::erase_refinements).collect();
+                let fields = self.program.adts.field_types(*adt, *tag, &tys);
                 self.arguments(args, fields.as_deref(), env, val.origin);
                 if fields.is_none() {
                     self.error(
@@ -611,7 +818,7 @@ impl<'a> Checker<'a> {
                 }
                 Some(Ty::Con(
                     TyCon::Adt(*adt),
-                    tys.clone(),
+                    tys,
                     crate::types::builtin::RangeIndex::TOP,
                 ))
             }
@@ -629,6 +836,87 @@ impl<'a> Checker<'a> {
         };
         if let Some(ty) = derived {
             self.equal(val.origin, &val.ty, &ty);
+        }
+    }
+
+    /// 範囲の添字が節の剛な範囲の変数なら、その変数を束縛する節が囲みにあり、
+    /// 番号がその節の束縛の個数の内側にあり、種類が宣言された範囲パラメータの
+    /// 種類と一致することを確かめる（設計書 02-06「Core IR checker」）。
+    fn range_index_scope(
+        &mut self,
+        index: &crate::types::builtin::RangeIndex,
+        env: &Env<'_>,
+        origin: Span,
+    ) {
+        let Some((clause, position, kind)) = index.clause_variable() else {
+            return;
+        };
+        let Some(binding) = env.clause_ranges.get(&clause) else {
+            self.error(
+                origin,
+                format!("clause range variable {index:?} is outside its binding clause"),
+            );
+            return;
+        };
+        if position >= binding.count {
+            self.error(
+                origin,
+                format!("clause range variable {index:?} is outside its binding clause"),
+            );
+            return;
+        }
+        let declared = usize::try_from(position)
+            .ok()
+            .and_then(|position| binding.kinds.get(position));
+        if declared != Some(&kind) {
+            self.error(
+                origin,
+                format!(
+                    "clause range variable {index:?} has a kind different from the operation's declared range parameter"
+                ),
+            );
+        }
+    }
+
+    /// 型の中の範囲の添字が、囲む節の束縛の内側だけで使われていることを確かめる。
+    fn range_scope(&mut self, ty: &Ty, env: &Env<'_>, origin: Span) {
+        let mut pending = vec![ty];
+        while let Some(ty) = pending.pop() {
+            match ty {
+                Ty::Con(_, args, index) => {
+                    self.range_index_scope(index, env, origin);
+                    pending.extend(args);
+                }
+                Ty::App(_, args) => pending.extend(args),
+                Ty::Fn(function) => {
+                    for name in &function.effects.names {
+                        match name {
+                            EffectName::Builtin(_, index) | EffectName::User(_, index) => {
+                                self.range_index_scope(index, env, origin);
+                            }
+                        }
+                    }
+                    pending.extend(&function.params);
+                    pending.push(&function.ret);
+                    pending.extend(&function.effects.failures);
+                }
+                // 篩型はコアの検査へ届かない。届いたら `rigid_scope` が報告する。
+                Ty::Refined(_) | Ty::Param(_) | Ty::Rigid { .. } => {}
+            }
+        }
+    }
+
+    /// エフェクトの集合の中の範囲の添字を、囲む節の束縛の内側だけに限る。
+    fn effect_scope(&mut self, effects: &EffectSet, env: &Env<'_>, origin: Span) {
+        for name in &effects.names {
+            match name {
+                EffectName::Builtin(_, index) | EffectName::User(_, index) => {
+                    self.range_index_scope(index, env, origin);
+                }
+            }
+        }
+        for failure in &effects.failures {
+            self.range_scope(failure, env, origin);
         }
     }
 
@@ -664,6 +952,8 @@ impl<'a> Checker<'a> {
                     self.rigid_scope(t, env, origin);
                 }
             }
+            // 篩型はコアの検査へ届かない。届いたら処理系の不具合として報告する。
+            Ty::Refined(_) => self.error(origin, "refinement type reached the core checker"),
             Ty::Param(_) => {}
         }
     }
@@ -674,16 +964,25 @@ impl<'a> Checker<'a> {
         env.boundary(Some(lambda.body.ty.clone()));
         env.hide_builders();
         for p in &lambda.params {
+            self.range_scope(&p.ty, env, lambda.span);
             env.bind(p);
         }
         self.computation(&lambda.body, env);
         env.restore(mark);
         // uses の注釈は、本体が使わないエフェクトも含んでよい
-        // （設計書 02-06「コア IR の検査器」）。
+        // （設計書 02-06「Core IR checker」）。
         let effects = match ty {
             Ty::Fn(f) => {
                 self.effects(lambda.body.origin, &lambda.body.eff, &f.effects);
                 f.effects.clone()
+            }
+            // 篩型はコアの検査へ届かない。届いたら報告し、本体の効果で続ける。
+            Ty::Refined(_) => {
+                self.error(
+                    lambda.body.origin,
+                    "refinement type reached the core checker",
+                );
+                lambda.body.eff.clone()
             }
             Ty::Con(_, _, _) | Ty::Param(_) | Ty::App(_, _) | Ty::Rigid { .. } => {
                 lambda.body.eff.clone()
@@ -702,6 +1001,11 @@ impl<'a> Checker<'a> {
         let element = match ty {
             Ty::Con(TyCon::Builtin(b), args, _) if *b == BuiltinTypeId::LIST && args.len() == 1 => {
                 args.first()
+            }
+            // 篩型はコアの検査へ届かない。届いたら報告して要素の検査を打ち切る。
+            Ty::Refined(_) => {
+                self.error(origin, "refinement type reached the core checker");
+                return;
             }
             Ty::Con(..) | Ty::Fn(_) | Ty::Param(_) | Ty::App(..) | Ty::Rigid { .. } => None,
         };
@@ -771,6 +1075,11 @@ impl<'a> Checker<'a> {
         env: &mut Env<'_>,
         work: &mut Vec<Work<'c>>,
     ) {
+        self.range_scope(&comp.ty, env, comp.origin);
+        // 計算のエフェクトの列も、節の剛な範囲の変数を囲む節の内側でだけ持てる。
+        // 節の本体の効果が handle の式の効果へ流れるときは、脱糖が節の変数の原子を
+        // 同名の Top へ丸める（設計書 02-06「Core IR checker」）。
+        self.effect_scope(&comp.eff, env, comp.origin);
         match &comp.kind {
             CompKind::BuilderLet { id, kind, body } => {
                 let mark = env.updates.len();
@@ -962,20 +1271,37 @@ impl<'a> Checker<'a> {
         origin: Span,
     ) -> Option<(Ty, EffectSet)> {
         self.value(func, env);
-        let expected =
-            if let ValKind::TopFn { def, targs } | ValKind::Op { op: def, targs } = &func.kind {
-                self.program
-                    .schemes
-                    .get(*def)
-                    .map(|s| (s.class_constraints.as_slice(), targs.tys.as_slice()))
-            } else {
-                None
-            };
-        self.dictionary_arguments(dicts, expected, env, origin);
+        let expected = if let ValKind::TopFn { def, targs, .. }
+        | ValKind::Op { op: def, targs, .. } = &func.kind
+        {
+            // 辞書の対象は芯の型であり、型の引数の芯と照合する（設計書 02-06「Core IR」）。
+            self.program.schemes.get(*def).map(|s| {
+                (
+                    s.class_constraints.as_slice(),
+                    targs.erase_refinements().tys,
+                )
+            })
+        } else {
+            None
+        };
+        self.dictionary_arguments(
+            dicts,
+            expected
+                .as_ref()
+                .map(|(constraints, tys)| (*constraints, tys.as_slice())),
+            env,
+            origin,
+        );
         match &func.ty {
             Ty::Fn(f) => {
                 self.arguments(args, Some(&f.params), env, origin);
                 Some((f.ret.clone(), f.effects.clone()))
+            }
+            // 篩型はコアの検査へ届かない。届いたら処理系の不具合として報告する。
+            Ty::Refined(_) => {
+                self.arguments(args, None, env, origin);
+                self.error(func.origin, "refinement type reached the core checker");
+                None
             }
             Ty::Con(..) | Ty::Param(_) | Ty::App(..) | Ty::Rigid { .. } => {
                 self.arguments(args, None, env, origin);
@@ -1190,21 +1516,22 @@ impl<'a> Checker<'a> {
         origin: Span,
     ) -> Option<(Ty, EffectSet)> {
         self.dictionary(&call.dict, env);
-        let scheme = self
+        let method = self
             .program
             .traits
             .get(call.dict.class)
             .and_then(|t| at(&t.methods, call.method))
-            .and_then(|m| self.program.schemes.get(*m));
+            .copied();
+        let scheme = method.and_then(|m| self.program.schemes.get(m));
         let Some(s) = scheme else {
             self.error(origin, "unknown method or missing method scheme");
             self.dictionary_arguments(&call.dicts, None, env, origin);
             self.arguments(&call.args, None, env, origin);
             return None;
         };
-        let mut targs = call.targs.clone();
+        let mut targs = call.targs.erase_refinements();
         targs.tys.insert(0, call.dict.arg.clone());
-        let ty = self.instantiate(s, None, None, &targs, env, origin);
+        let ty = self.instantiate(s, method, Some(&call.ranges), &targs, env, origin);
         self.dictionary_arguments(
             &call.dicts,
             Some((s.class_constraints.get(1..).unwrap_or(&[]), &targs.tys)),
@@ -1215,6 +1542,11 @@ impl<'a> Checker<'a> {
             Ty::Fn(f) => {
                 self.arguments(&call.args, Some(&f.params), env, origin);
                 Some((f.ret, f.effects))
+            }
+            // 篩型はコアの検査へ届かない。届いたら処理系の不具合として報告する。
+            Ty::Refined(_) => {
+                self.error(origin, "refinement type reached the core checker");
+                None
             }
             Ty::Con(..) | Ty::Param(_) | Ty::App(..) | Ty::Rigid { .. } => None,
         }
@@ -1397,6 +1729,7 @@ impl<'a> Checker<'a> {
         let mut handled = EffectSet::empty();
         for op in &self.program.ops {
             if !op.failure
+                && !self.program.issuer_effects.contains(&op.effect)
                 && op.effect
                     != EffectName::Builtin(
                         BuiltinEffectId::STATE,
@@ -1451,6 +1784,24 @@ impl<'a> Checker<'a> {
         }
         let old = env.clauses.insert(clause.node, clause.op);
         env.updates.push(Update::Clause(clause.node, old));
+        // 節の環境には、束縛の個数だけでなく宣言された種類の列も置く。節の剛な
+        // 範囲の変数の種類を、呼び出し先ではなく束縛元の宣言と照合するためである
+        // （設計書 02-06「Core IR checker」）。
+        let declared_kinds = self
+            .program
+            .range_signatures
+            .get(clause.op)
+            .map(|signature| signature.kinds.clone())
+            .unwrap_or_default();
+        let old_ranges = env.clause_ranges.insert(
+            clause.node,
+            ClauseRanges {
+                count: clause.nranges,
+                kinds: declared_kinds,
+            },
+        );
+        env.updates
+            .push(Update::ClauseRanges(clause.node, old_ranges));
         if clause.failure_type.is_some() {
             let existed = !env.failure_clauses.insert(clause.node);
             env.updates
@@ -1492,11 +1843,53 @@ impl<'a> Checker<'a> {
                     })
                 })
                 .collect();
-            let ranges = self
-                .program
-                .range_signatures
-                .get(clause.op)
-                .map(|signature| signature.clause_ranges(s, body_effect));
+            // 利用者の操作の節は、個数が 0 でも宣言した範囲パラメータの個数と
+            // 照合する。範囲パラメータを持たない利用者の操作は表に項目が無いので、
+            // 項目の無いことも「0 個を宣言した」として扱う。組み込みの操作だけが、
+            // 保護本体の効果から一つの閉じた範囲を選ぶ経路を使う（設計書 01-06
+            // 「Typing effect declarations and handlers (first release)」）。
+            let user = self.user_declaration(clause.op);
+            let signature = self.program.range_signatures.get(clause.op);
+            let declared_count = signature.map_or(0, |signature| signature.range_count());
+            if (user || clause.nranges > 0)
+                && usize::try_from(clause.nranges).ok() != Some(declared_count)
+            {
+                self.error(
+                    clause.span,
+                    "clause range binding count disagrees with the operation signature",
+                );
+            }
+            let ranges = if user || clause.nranges > 0 {
+                // 節が束縛する範囲パラメータを、節に固有の剛な範囲の変数として
+                // 操作の署名へ当てる。個数が食い違う IR でも、宣言の種類の列で
+                // 具体化してから別の検査に委ねる。
+                Some(
+                    signature
+                        .map(|signature| signature.kinds.as_slice())
+                        .unwrap_or_default()
+                        .iter()
+                        .enumerate()
+                        .filter_map(|(index, kind)| {
+                            u32::try_from(index).ok().map(|index| {
+                                crate::types::builtin::RangeIndex::clause_var(
+                                    clause.node,
+                                    index,
+                                    *kind,
+                                )
+                            })
+                        })
+                        .collect::<Vec<_>>(),
+                )
+            } else {
+                // 組み込みの操作だけが、保護本体の効果から選んだ閉じた範囲を使う。
+                signature.map(|signature| {
+                    signature
+                        .clause_ranges(s, body_effect)
+                        .into_iter()
+                        .map(crate::types::builtin::RangeIndex::fixed_expr)
+                        .collect::<Vec<_>>()
+                })
+            };
             let expected = self.instantiate(
                 s,
                 Some(clause.op),
@@ -1523,6 +1916,14 @@ impl<'a> Checker<'a> {
         } else {
             self.error(clause.span, "missing clause operation scheme");
         }
+        // 節の引数と継続の型は、この節が束縛した範囲の変数の内側でだけ使える。
+        for p in &clause.params {
+            self.range_scope(&p.ty, env, clause.span);
+        }
+        self.range_scope(&clause.cont.arg, env, clause.span);
+        if let Some(t) = &clause.failure_type {
+            self.range_scope(t, env, clause.span);
+        }
         for p in &clause.params {
             env.bind(p);
         }
@@ -1548,7 +1949,7 @@ impl<'a> Checker<'a> {
         self.computation(&clause.body, env);
         env.restore(mark);
         self.flow(clause.body.origin, &clause.body.ty, &comp.ty);
-        self.effects(clause.body.origin, &clause.body.eff, &comp.eff);
+        self.clause_effects(clause.body.origin, &clause.body.eff, &comp.eff, clause.node);
     }
 
     /// C-Resume と C-Eff。結果の型は一致し、効果は周囲の一原子で覆える。
@@ -1659,6 +2060,8 @@ impl<'a> Checker<'a> {
                         None => self.error(origin, "unknown pattern constructor"),
                     }
                 }
+                // 篩型はコアの検査へ届かない。届いたら処理系の不具合として報告する。
+                Ty::Refined(_) => self.error(origin, "refinement type reached the core checker"),
                 Ty::Con(..) | Ty::Fn(_) | Ty::Param(_) | Ty::App(..) | Ty::Rigid { .. } => {
                     self.error(origin, "constructor pattern does not match scrutinee type")
                 }
@@ -1693,6 +2096,8 @@ impl<'a> Checker<'a> {
                         self.pattern_var(v, ty, vars, origin);
                     }
                 }
+                // 篩型はコアの検査へ届かない。届いたら処理系の不具合として報告する。
+                Ty::Refined(_) => self.error(origin, "refinement type reached the core checker"),
                 Ty::Con(..) | Ty::Fn(_) | Ty::Param(_) | Ty::App(..) | Ty::Rigid { .. } => {
                     self.error(origin, "list pattern requires List with one type argument")
                 }
@@ -1712,7 +2117,7 @@ impl<'a> Checker<'a> {
 mod tests {
     // check_program の出力を境界に、各規則の受理と一か所の破損の拒否を対にする。
     // 包含・環境・置換の検査漏れを捕まえる。準備を共有し、本番の差し込み口は増やさない
-    // （設計書 07-03「テストの設計の原則」）。
+    // （設計書 07-03「Test design principles」）。
     #![allow(
         clippy::unwrap_used,
         clippy::expect_used,
@@ -1726,6 +2131,7 @@ mod tests {
     use crate::builtins::iface::Capability;
     use crate::builtins::table::{equality_builtin, operator_builtin};
     use crate::builtins::{BuiltinId, lookup_builtin};
+    use crate::types::builtin::RangeIndex;
     use crate::types::builtin::{find_builtin_effect, find_builtin_type};
     use crate::types::{AdtDef, AdtTable, ConstValue, CtorDef, FieldInfo, TraitDef, TypeSummary};
 
@@ -1894,6 +2300,7 @@ mod tests {
             impls: vec![],
             consts: vec![],
             ops: vec![],
+            issuer_effects: vec![],
             adts: AdtTable::default(),
             traits: BindingMap::new(),
             schemes: BindingMap::new(),
@@ -1986,6 +2393,7 @@ mod tests {
             ValKind::TopFn {
                 def: binding,
                 targs: TypeArgs { tys, effects },
+                ranges: Vec::new(),
             },
             ty,
             pos,
@@ -2504,6 +2912,7 @@ mod tests {
                     tys: ts.clone(),
                     effects: vec![],
                 },
+                ranges: vec![],
             },
             s.fn_ty().subst(&ts, &[]),
             10,
@@ -2532,6 +2941,7 @@ mod tests {
             node: CLAUSE,
             op: OP,
             dict_params: vec![],
+            nranges: 0,
             params: vec![var(1, arg.clone())],
             cont: ContVar { id: VarId(2), arg },
             tail_resumptive: true,
@@ -2678,6 +3088,80 @@ end function
         }
     }
 
+    // 節が束縛する範囲の個数を落とした IR を、独立した検査器が拒否する。
+    // 節の範囲の変数は、節のノードと束縛の個数の内側でだけ使える。
+    #[test]
+    fn clause_range_variables_outside_their_binding_count_are_rejected() {
+        use crate::ir::desugar::test_support::desugar_files;
+        let (_, _, _, mut p) = desugar_files(
+            &[(
+                "main.bnt",
+                "import Benitoite.Unofficial.Scope\nimport Benitoite.Unofficial.IO.File\neffect Source\n  function fetch[range R: path](path: Scope.PathIn[R]) -> Scope.PathIn[R]\nend effect\nfunction handled(p: Scope.PathIn[\"/data/**\"]) -> Unit uses File.Read\n  handle\n    bind q <- fetch(path: p)\n    ()\n  with\n    case fetch(path) ->\n      bind _ <- File.readTextIn(path: path)\n      resume(path)\n  end handle\nend function\n",
+            )],
+            false,
+        );
+        let def = p
+            .defs
+            .iter_mut()
+            .find(|def| def.name == "handled")
+            .unwrap_or_else(|| panic!("missing handled"));
+        let CompKind::Handle(handle) = &mut def.body.kind else {
+            panic!("expected handle")
+        };
+        handle.clauses[0].nranges = 0;
+        let errors = check_program(&p);
+        assert!(
+            errors
+                .iter()
+                .any(|error| error.message.contains("outside its binding clause")),
+            "{errors:#?}"
+        );
+    }
+
+    // 節の外の計算の効果に節の範囲の変数の原子が現れたら、独立検査で拒否する。
+    // 節の本体の効果は handle の式の効果へ Top に丸めて流れる（脱糖）。
+    #[test]
+    fn clause_range_atom_in_computation_effect_outside_the_clause_is_rejected() {
+        use crate::ir::desugar::test_support::desugar_files;
+        let (_, _, _, mut p) = desugar_files(
+            &[(
+                "main.bnt",
+                "import Benitoite.Unofficial.Scope\nimport Benitoite.Unofficial.IO.File\neffect Source\n  function fetch[range R: path](path: Scope.PathIn[R]) -> Unit\nend effect\nfunction handled(p: Scope.PathIn[\"/data/**\"]) -> Unit uses File.Read\n  handle\n    fetch(path: p)\n  with\n    case fetch(path) ->\n      bind _ <- File.readTextIn(path: path)\n      resume(())\n  end handle\nend function\n",
+            )],
+            false,
+        );
+        good(&p);
+        let def = p
+            .defs
+            .iter_mut()
+            .find(|def| def.name == "handled")
+            .unwrap_or_else(|| panic!("missing handled"));
+        let CompKind::Handle(handle) = &def.body.kind else {
+            panic!("expected handle")
+        };
+        let clause = handle.clauses[0].node;
+        let def = p
+            .defs
+            .iter_mut()
+            .find(|def| def.name == "handled")
+            .unwrap_or_else(|| panic!("missing handled"));
+        def.body.eff.names = vec![EffectName::Builtin(
+            BuiltinEffectId::FILE_READ,
+            crate::types::builtin::RangeIndex::clause_var(
+                clause,
+                0,
+                crate::types::scope::Kind::Path,
+            ),
+        )];
+        let errors = check_program(&p);
+        assert!(
+            errors
+                .iter()
+                .any(|error| error.message.contains("outside its binding clause")),
+            "{errors:#?}"
+        );
+    }
+
     // 脱糖が本体の残りの効果を handle から落としても独立検査で拒否する。
     #[test]
     fn failure_handle_preserves_the_remaining_body_effects() {
@@ -2722,6 +3206,7 @@ end function
                 ValKind::Op {
                     op: OP,
                     targs: TypeArgs::default(),
+                    ranges: vec![],
                 },
                 s.fn_ty(),
                 10,
@@ -2750,6 +3235,12 @@ end function
         let read = |range| EffectName::Builtin(BuiltinEffectId::FILE_READ, range);
         let path = |range| Ty::Con(TyCon::Builtin(BuiltinTypeId::PATH_IN), vec![], range);
         let mut program = handled_program(false);
+        // 保護本体の効果から一つの閉じた範囲を選ぶ経路は、組み込みの操作だけが使う。
+        // 利用者の操作は節の束縛の個数と宣言を照合する（下の節の範囲の検査）。
+        program.ops[0].builtin = Some(
+            crate::builtins::lookup_builtin("Benitoite.IO.File.readTextIn")
+                .unwrap_or_else(|| panic!("missing the builtin operation")),
+        );
         program.schemes.insert(
             OP,
             scheme(
@@ -2804,10 +3295,13 @@ end function
         let mut scheme = broken.schemes.get(OP).unwrap().clone();
         scheme.ret = path(RangeIndex::var(0));
         broken.schemes.insert(OP, scheme);
+        // 利用者の操作の結果型は、操作自身の範囲パラメータを含んでよい
+        // （設計書 02-05「Representation of types and effects」）。節の継続の型が
+        // 具体化した結果型と一致しないことを独立に拒否する。
         assert!(
             check_program(&broken)
                 .iter()
-                .any(|error| error.message.contains("scope instantiation failed"))
+                .any(|error| error.message.contains("expected "))
         );
     }
 
@@ -2898,6 +3392,7 @@ end function
                 node: NodeId(51),
                 op: OP,
                 dict_params: vec![],
+                nranges: 0,
                 params: vec![var(6, int())],
                 cont: ContVar {
                     id: VarId(7),
@@ -3296,6 +3791,7 @@ end function
                     tys: vec![TypeArg::Ty(int())],
                     effects: vec![],
                 },
+                ranges: vec![],
                 dicts: vec![concrete_dict(28)],
                 args: vec![option.clone(), integer(29)],
             })),
@@ -3515,6 +4011,7 @@ end function
                     tys: vec![TypeArg::Ty(int())],
                     effects: vec![],
                 },
+                ranges: vec![],
                 dicts: vec![],
                 args: vec![val(
                     ValKind::Ctor {
@@ -4002,6 +4499,68 @@ end function
     }
 
     #[test]
+    fn environment_handler_keeps_issuer_effect() {
+        use crate::ir::desugar::test_support::desugar_files;
+        // `handled` の `!issuesSelected` を、通常のソースから作る IR でも要求する
+        // （設計書 07-04「Scope of the formalization with refinements」の HandlerContracts）。
+        let (_, resolved, types, mut core) = desugar_files(
+            &[(
+                "main.bnt",
+                r#"import Benitoite.Unofficial.IO.Process
+function f() -> Result[String, IOError] uses Process.Environment
+  return handle
+    Process.workingDirectory()
+  with
+    case Process.arguments() -> resume([])
+    case Process.scriptDirectory() -> resume("/fake")
+    case Process.environmentVariable(name) -> resume(Result.Ok(Option.None))
+    case Process.workingDirectory() -> resume(Result.Ok("/fake"))
+  end handle
+end function
+"#,
+            )],
+            false,
+        );
+        good(&core);
+        let environment = types
+            .effects
+            .get(resolved.stdlib("Benitoite.IO.Process.Environment").unwrap())
+            .unwrap()
+            .name
+            .clone();
+        let mut body = &mut core
+            .defs
+            .iter_mut()
+            .find(|def| def.name == "f")
+            .unwrap()
+            .body;
+        let handle = loop {
+            match body {
+                Comp {
+                    kind: CompKind::Let { body: rest, .. },
+                    ..
+                } => body = rest,
+                Comp {
+                    kind: CompKind::Handle(handle),
+                    ..
+                } => break handle,
+                _ => panic!("expected handle"),
+            }
+        };
+        assert_eq!(handle.clauses.len(), 4);
+        assert!(!handle.handled.names.contains(&environment));
+        // 発行の効果を処理済みと偽った IR は、独立の再計算で拒否する。
+        handle.handled.insert_name(environment);
+        let errors = check_program(&core);
+        assert!(
+            errors
+                .iter()
+                .any(|error| error.message.contains("expected handled effects")),
+            "{errors:#?}"
+        );
+    }
+
+    #[test]
     fn handled_effects_require_every_operation_and_never_include_state() {
         let mut p = handled_program(false);
         let effect_name = EffectName::User(BindingId(42), crate::types::builtin::RangeIndex::TOP);
@@ -4048,7 +4607,7 @@ end function
     #[test]
     fn deep_ir_is_checked_without_changing_the_thread_stack() {
         // Let の body と bound の両方向を、通常のスレッドのスタックで検査する。
-        // GC を使わない IR の検査なので、構成によらず同じ深さを保つ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+        // GC を使わない IR の検査なので、構成によらず同じ深さを保つ（設計書 02-01「Function calls and the language implementation stack」）。
         for nested_bound in [false, true] {
             let mut body = ret(integer(10));
             let depth = 1000;
@@ -4376,6 +4935,7 @@ end function
                     ),
                     method: 0,
                     targs: TypeArgs::default(),
+                    ranges: vec![],
                     dicts: vec![],
                     args: vec![val(ValKind::List(vec![]), list.clone(), 12)],
                 })),
@@ -4393,6 +4953,233 @@ end function
                 one(&program, 11, "Key")
             }
         }
+    }
+    // 型・エフェクトの添字を、固定の範囲から節の範囲の変数へ置き換える。
+    // 範囲の実引数だけを変えた IR でも、引数の型まで同じ添字にそろえて
+    // 他の検査に引っ掛からないようにする。
+    fn replace_range_index(ty: &mut Ty, from: &RangeIndex, to: &RangeIndex) {
+        match ty {
+            Ty::Con(_, args, index) => {
+                if index == from {
+                    *index = to.clone();
+                }
+                for arg in args {
+                    replace_range_index(arg, from, to);
+                }
+            }
+            Ty::App(_, args) => {
+                for arg in args {
+                    replace_range_index(arg, from, to);
+                }
+            }
+            Ty::Fn(function) => {
+                replace_range_effects(&mut function.effects, from, to);
+                for param in &mut function.params {
+                    replace_range_index(param, from, to);
+                }
+                replace_range_index(&mut function.ret, from, to);
+            }
+            Ty::Refined(_) | Ty::Param(_) | Ty::Rigid { .. } => {}
+        }
+    }
+
+    fn replace_range_effects(effects: &mut EffectSet, from: &RangeIndex, to: &RangeIndex) {
+        for name in &mut effects.names {
+            let index = match name {
+                EffectName::Builtin(_, index) | EffectName::User(_, index) => index,
+            };
+            if index == from {
+                *index = to.clone();
+            }
+        }
+        for failure in &mut effects.failures {
+            replace_range_index(failure, from, to);
+        }
+    }
+
+    // 署名で使わない型実引数の中の、存在しない節の範囲の変数を拒否する。
+    // 代入の後の型だけを見ると、この引数は署名に現れないので見落とす。
+    #[test]
+    fn unused_type_argument_with_a_clause_index_outside_its_clause_is_rejected() {
+        let unit = builtin(BuiltinTypeId::UNIT, vec![]);
+        let phantom_binding = BindingId(46);
+        let mut p = fixture();
+        let mut phantom = definition(
+            phantom_binding,
+            vec![],
+            unit.clone(),
+            EffectSet::empty(),
+            ret(val(ValKind::Const(Const::Unit), unit.clone(), 10)),
+        );
+        phantom.type_params = vec!["T".into()];
+        add_def(&mut p, phantom);
+        let phantom_scheme = p
+            .schemes
+            .get(phantom_binding)
+            .cloned()
+            .unwrap_or_else(|| panic!("missing phantom scheme"));
+        let call = top(
+            phantom_binding,
+            &phantom_scheme,
+            vec![TypeArg::Ty(int())],
+            vec![],
+            12,
+        );
+        let body = app(call, vec![], vec![], 13);
+        add_def(
+            &mut p,
+            definition(MAIN, vec![], unit, EffectSet::empty(), body),
+        );
+        good(&p);
+        let def = p
+            .defs
+            .iter_mut()
+            .find(|def| def.binding == MAIN)
+            .unwrap_or_else(|| panic!("missing main"));
+        let CompKind::App { func, .. } = &mut def.body.kind else {
+            panic!("expected app: {:?}", def.body.kind)
+        };
+        let ValKind::TopFn { targs, .. } = &mut func.kind else {
+            panic!("expected top function: {:?}", func.kind)
+        };
+        targs.tys[0] = TypeArg::Ty(Ty::Con(
+            TyCon::Builtin(BuiltinTypeId::PATH_IN),
+            vec![],
+            RangeIndex::clause_var(
+                crate::base::NodeId(u32::MAX),
+                0,
+                crate::types::scope::Kind::Path,
+            ),
+        ));
+        let errors = check_program(&p);
+        assert!(
+            errors
+                .iter()
+                .any(|error| error.message.contains("outside its binding clause")),
+            "{errors:#?}"
+        );
+    }
+
+    // 利用者の操作の節は、範囲パラメータが引数・結果に現れず 0 個の束縛でも、
+    // 宣言した個数と照合する。組み込みの「保護本体の効果から選ぶ」経路へ
+    // 入らないことを確かめる。
+    #[test]
+    fn user_operation_clause_without_its_declared_ranges_is_rejected() {
+        use crate::ir::desugar::test_support::desugar_files;
+        let with_range = "import Benitoite.Unofficial.Scope\neffect Source\n  function ping[range R: path]() -> Unit\nend effect\nfunction handled() -> Unit uses Source\n  handle\n    ()\n  with\n    case ping() -> resume(())\n  end handle\nend function\n";
+        // 範囲パラメータを持たない利用者の操作は、範囲の表に項目が無い。項目が
+        // 無いことも「0 個を宣言した」として照合する。
+        let without_range = "import Benitoite.Unofficial.Scope\neffect Source\n  function ping() -> Unit\nend effect\nfunction handled() -> Unit uses Source\n  handle\n    ()\n  with\n    case ping() -> resume(())\n  end handle\nend function\n";
+        for (what, source, nranges) in [
+            ("declared range parameter erased", with_range, 0u32),
+            ("no declared range parameter", without_range, 2u32),
+        ] {
+            let (_, _, _, mut p) = desugar_files(&[("main.bnt", source)], false);
+            good(&p);
+            let def = p
+                .defs
+                .iter_mut()
+                .find(|def| def.name == "handled")
+                .unwrap_or_else(|| panic!("missing handled"));
+            let CompKind::Handle(handle) = &mut def.body.kind else {
+                panic!("expected handle: {:?}", def.body.kind)
+            };
+            handle.clauses[0].nranges = nranges;
+            let errors = check_program(&p);
+            assert!(
+                errors.iter().any(|error| error
+                    .message
+                    .contains("clause range binding count disagrees with the operation signature")),
+                "{what}: {errors:#?}"
+            );
+        }
+    }
+
+    // 範囲の列を持つ直接の呼び出しを、節の本体の `Let` の連なりから探す。
+    fn call_with_ranges(comp: &mut Comp) -> Option<&mut Comp> {
+        let target = matches!(
+            &comp.kind,
+            CompKind::App { func, .. }
+                if matches!(&func.kind, ValKind::TopFn { ranges, .. } if !ranges.is_empty())
+        );
+        if target {
+            return Some(comp);
+        }
+        match &mut comp.kind {
+            CompKind::Let { bound, body, .. } => {
+                call_with_ranges(bound).or_else(|| call_with_ranges(body))
+            }
+            CompKind::BuilderLet { .. }
+            | CompKind::BuilderOp { .. }
+            | CompKind::Return(_)
+            | CompKind::App { .. }
+            | CompKind::Method(_)
+            | CompKind::If { .. }
+            | CompKind::Match { .. }
+            | CompKind::Escape(_)
+            | CompKind::Use { .. }
+            | CompKind::Lazy { .. }
+            | CompKind::Handle(_)
+            | CompKind::Resume { .. } => None,
+        }
+    }
+
+    // 節の範囲の変数の種類を、呼び出し先ではなく束縛元の宣言と照合する。
+    // 範囲の実引数だけを、同じ節の別の位置の種類へ変えた IR を拒否する。
+    #[test]
+    fn clause_range_variable_with_the_wrong_declared_kind_is_rejected() {
+        use crate::ir::desugar::test_support::desugar_files;
+        let (_, _, _, mut p) = desugar_files(
+            &[(
+                "main.bnt",
+                "import Benitoite.Unofficial.Scope\nimport Benitoite.Unofficial.Network.Http\neffect Source\n  function fetch[range R: path](path: Scope.PathIn[R]) -> Unit\nend effect\nfunction touch[range E: endpoint](f: function() -> Unit uses Http.Connect[E]) -> Unit uses Http.Connect[E]\n  ()\nend function\nfunction handled(p: Scope.PathIn[\"/data/**\"]) -> Unit uses Http.Connect\n  handle\n    fetch(path: p)\n  with\n    case fetch(path) ->\n      touch(f: lambda() -> Unit uses Http.Connect[\"api.example.com\", 443]\n        ()\n      end lambda)\n      resume(())\n  end handle\nend function\n",
+            )],
+            false,
+        );
+        good(&p);
+        let def = p
+            .defs
+            .iter_mut()
+            .find(|def| def.name == "handled")
+            .unwrap_or_else(|| panic!("missing handled"));
+        let CompKind::Handle(handle) = &mut def.body.kind else {
+            panic!("expected handle: {:?}", def.body.kind)
+        };
+        let clause = &mut handle.clauses[0];
+        let clause_node = clause.node;
+        let Some(call) = call_with_ranges(&mut clause.body) else {
+            panic!("missing the ranged call")
+        };
+        let CompKind::App { func, args, .. } = &mut call.kind else {
+            panic!("expected app: {:?}", call.kind)
+        };
+        let ValKind::TopFn { ranges, .. } = &mut func.kind else {
+            panic!("expected top function: {:?}", func.kind)
+        };
+        let Some(from) = ranges.first().cloned() else {
+            panic!("the call has no range argument")
+        };
+        let to = RangeIndex::clause_var(clause_node, 0, crate::types::scope::Kind::Endpoint);
+        for range in ranges.iter_mut() {
+            if range == &from {
+                *range = to.clone();
+            }
+        }
+        replace_range_index(&mut func.ty, &from, &to);
+        replace_range_effects(&mut call.eff, &from, &to);
+        for arg in args {
+            replace_range_index(&mut arg.ty, &from, &to);
+            if let ValKind::Lambda(lambda) = &mut arg.kind {
+                replace_range_effects(&mut lambda.body.eff, &from, &to);
+            }
+        }
+        let errors = check_program(&p);
+        assert!(
+            errors.iter().any(|error| error
+                .message
+                .contains("has a kind different from the operation's declared range parameter")),
+            "{errors:#?}"
+        );
     }
 }
 

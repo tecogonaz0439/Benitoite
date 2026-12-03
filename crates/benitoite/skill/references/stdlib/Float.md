@@ -67,3 +67,39 @@ public function squareRoot(x: Float) -> Float
 ```
 
 Returns the square root. Negative numbers give NaN.
+
+```benitoite
+public function isFinite(x: Float) -> Boolean
+```
+
+Returns whether `x` is finite (including both signs of zero).
+
+```benitoite
+public function isInfinite(x: Float) -> Boolean
+```
+
+Returns whether `x` is a positive or negative infinity.
+
+```benitoite
+public function isPositiveInfinity(x: Float) -> Boolean
+```
+
+Returns whether `x` is positive infinity.
+
+```benitoite
+public function isNegativeInfinity(x: Float) -> Boolean
+```
+
+Returns whether `x` is negative infinity.
+
+```benitoite
+public function isPositiveZero(x: Float) -> Boolean
+```
+
+Returns whether `x` is positive zero.
+
+```benitoite
+public function isNegativeZero(x: Float) -> Boolean
+```
+
+Returns whether `x` is negative zero.

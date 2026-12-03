@@ -1,5 +1,5 @@
 //! docの同じ発見一覧を準備・許可照合・報告・実行へ渡す
-//! （設計書 06-04「テストの実行」「テストの非実行の検査」「結果の報告」）。
+//! （設計書 06-04「Test execution」「Non-executing test inspection」「Reporting results」）。
 
 use serde_json::{Value, json};
 
@@ -72,19 +72,27 @@ fn location(span: Span, table: &SourceTable) -> Result<Value, InternalError> {
 // 通常の準備と同じpanic境界を使い、ASTは段のスタックで捨てる。
 pub(super) fn prepare(
     entry: &EntrySpec,
-    deny_warnings: bool,
+    check: &TestCheck,
     prepare_mode: PrepareMode<'_>,
-    working_directory: &Path,
+    mut input: Option<EntryInput<'_>>,
 ) -> Result<(Prepared, Batch), Box<Diagnostic>> {
-    let mut ordinary = prepare_entry(entry, deny_warnings, prepare_mode, working_directory)?;
+    let mut ordinary = prepare_entry(
+        entry,
+        check.request(true),
+        prepare_mode,
+        input.as_mut(),
+        None,
+    )?;
+    let config_snapshot = ordinary.config_snapshot.take();
     let result = pipeline::on_large_stack(|| {
         panic_boundary::catch(|| {
             prepare_examples(
                 entry,
                 &mut ordinary.result,
-                deny_warnings,
+                config_snapshot.as_ref(),
+                check,
                 prepare_mode,
-                working_directory,
+                input.as_mut(),
             )
         })
     });
@@ -165,8 +173,9 @@ impl Example {
 // 実行は全入口の準備と上限照合を終えてから開始する。
 pub(super) fn run(
     args: PathArgs,
-    mut env: CliEnv,
-    externals: crate::external::stats::ExecutionOptions,
+    env: CliEnv,
+    wasm: &WasmOptions,
+    statistics: &mut WasmStatistics,
 ) -> u8 {
     if args.report.is_some() {
         return check_report::run(args, env);
@@ -184,46 +193,9 @@ pub(super) fn run(
             return EXIT_CHECK;
         }
     };
-    let interrupt = match env
-        .interrupt
-        .take()
-        .map(Ok)
-        .unwrap_or_else(run::process_interrupt)
-    {
-        Ok(interrupt) => interrupt,
-        Err(error) => {
-            return write_internal(
-                &env,
-                args.diagnostics,
-                &SourceTable::new(),
-                text_stage(),
-                &error.to_string(),
-                None,
-                FaultThread::Stage,
-            );
-        }
-    };
-    let mut externals = externals;
-    externals.session = Some(Rc::new(crate::external::ExternalSession::new(
-        interrupt.shared_flag(),
-    )));
-    let mut runner = Runner {
-        env,
-        format: args.diagnostics,
-        max_call_stack: args.max_call_stack.unwrap_or(DEFAULT_MAX_CALL_STACK),
-        deny_warnings: args.deny_warnings,
-        mode: if args.check {
-            PrepareMode::Inspect
-        } else if let Some(allowed) = &args.allow_effects {
-            PrepareMode::ExecuteLimited(allowed)
-        } else {
-            PrepareMode::Execute
-        },
-        interrupt: SharedInterrupt(Rc::new(interrupt)),
-        summary: Summary::default(),
-        failures: Vec::new(),
-        wrote_test_line: false,
-        externals,
+    let mut runner = match Runner::new(&args, env, wasm, statistics) {
+        Ok(runner) => runner,
+        Err(code) => return code,
     };
     let total = match u32::try_from(entries.len()) {
         Ok(total) => total,
@@ -240,7 +212,10 @@ pub(super) fn run(
         }
     };
     let mut ready = Vec::new();
-    let mut rejected = false;
+    let mut rejected = match runner.validate_empty_projects(&selection.empty_projects) {
+        Ok(rejected) => rejected,
+        Err(code) => return reject(runner, total, code),
+    };
     let mut counts = Counts::default();
     for selected in entries {
         if runner.interrupt.requested() {
@@ -248,9 +223,12 @@ pub(super) fn run(
         }
         let (ordinary, batch) = match prepare(
             &selected.entry,
-            args.deny_warnings,
+            &runner.check,
             runner.mode,
-            &runner.env.working_directory,
+            runner
+                .inputs
+                .as_mut()
+                .map(|inputs| inputs.entry(&selected.entry)),
         ) {
             Ok(prepared) => prepared,
             Err(diagnostic) => {
@@ -258,9 +236,9 @@ pub(super) fn run(
                 return reject(runner, total, EXIT_INTERNAL);
             }
         };
-        if let Some(stats) = &runner.externals.stats {
-            stats.declarations_compiled(batch.declaration_compilations);
-        }
+        runner
+            .statistics
+            .declarations_compiled(batch.declaration_compilations);
         match runner.validate_prepared(&selected.entry, &ordinary) {
             Ok(valid) => rejected |= !valid,
             Err(code) => return reject(runner, total, code),
@@ -317,7 +295,7 @@ pub(super) fn run(
                 }
             }
         }
-        ready.push((selected.entry, ordinary, batch));
+        ready.push((selected, ordinary, batch));
     }
     if args.check {
         return if rejected {
@@ -332,8 +310,8 @@ pub(super) fn run(
     if rejected {
         return reject(runner, total, EXIT_CHECK);
     }
-    for (entry, ordinary, batch) in ready {
-        match runner.execute_prepared(&entry, ordinary) {
+    for (selected, ordinary, batch) in ready {
+        match runner.execute_prepared(&selected, ordinary) {
             Flow::Continue => {}
             Flow::Interrupted => {
                 runner.summary.interrupted = true;
@@ -347,7 +325,7 @@ pub(super) fn run(
                 write_counts(&runner, &counts);
                 return runner.finish();
             }
-            match execute_example(&mut runner, example) {
+            match execute_example(&mut runner, &selected, example) {
                 Flow::Continue => {}
                 Flow::Interrupted => {
                     runner.summary.interrupted = true;
@@ -410,7 +388,7 @@ fn reject(mut runner: Runner<'_>, count: u32, code: u8) -> u8 {
     runner.summary.files_not_run = count;
     runner.summary.interrupted = code == EXIT_INTERRUPTED;
     if runner.mode != PrepareMode::Inspect {
-        runner.write_summary();
+        runner.write_summary(code);
     }
     code
 }

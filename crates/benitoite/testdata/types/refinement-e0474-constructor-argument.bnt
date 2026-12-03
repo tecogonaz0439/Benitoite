@@ -1,0 +1,9 @@
+data Box
+    Positive(Integer{v | 0 < v})
+end data
+function make(size: Integer) -> Box
+  return Box.Positive(size)
+end function
+function main() -> Unit
+  ()
+end function

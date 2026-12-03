@@ -1,0 +1,10 @@
+record Box[A]
+  x: A
+  n: Integer{v | 0 < v}
+end record
+function f() -> Box[String]
+  return Box(x: "a", n: 2)
+end function
+function main() -> Unit
+  ()
+end function

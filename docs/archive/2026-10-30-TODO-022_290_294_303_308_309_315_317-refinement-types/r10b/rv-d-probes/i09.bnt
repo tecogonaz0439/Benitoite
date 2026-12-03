@@ -1,0 +1,15 @@
+record Span
+  low: Integer
+  high: Integer{h | low <= h}
+end record
+trait Sh[T]
+  function sh(x: T) -> String
+end trait
+implement Sh[Span]
+  function sh(x: Span) -> String
+    return "a"
+  end function
+end implement
+function main() -> Unit
+  ()
+end function

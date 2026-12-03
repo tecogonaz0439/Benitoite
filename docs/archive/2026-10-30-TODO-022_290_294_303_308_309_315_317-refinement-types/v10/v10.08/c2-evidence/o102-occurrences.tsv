@@ -1,0 +1,534 @@
+path	C1_line	C1_column	survey_term	after_start_line	after_end_line	action	target	reason
+docs/ja/design/00-overview/00-01-goals.md	36	90		36	36	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/00-overview/00-03-roadmap.md	54	53	根のディレクトリ	54	54	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/00-overview/00-03-roadmap.md	97	22		97	97	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/00-overview/00-04-glossary.md	124	27		124	124	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/00-overview/00-04-glossary.md	125	3		125	125	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/00-overview/00-04-glossary.md	126	31		126	126	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/00-overview/00-04-glossary.md	201	9	パッケージの根	201	201	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/00-overview/00-04-glossary.md	203	60		203	203	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/00-overview/00-04-glossary.md	203	68	パッケージの根	203	203	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/00-overview/00-04-glossary.md	204	165	根の設定	204	204	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/00-overview/00-04-glossary.md	220	70	根のモジュール	220	220	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/00-overview/00-04-glossary.md	220	81	根のディレクトリ	220	220	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/00-overview/00-04-glossary.md	220	186	パッケージの根	220	220	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/00-overview/00-04-glossary.md	221	3	根のディレクトリ	221	221	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/00-overview/00-04-glossary.md	221	105	根のモジュール	221	221	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/00-overview/00-04-glossary.md	221	145		221	221	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/00-overview/00-04-glossary.md	223	123	パッケージの根	223	223	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/00-overview/00-04-glossary.md	223	149	根の下	223	223	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/00-overview/00-04-glossary.md	315	48		315	315	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/00-overview/00-04-glossary.md	315	163		315	315	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/00-overview/00-04-glossary.md	332	34		332	332	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/00-overview/00-04-glossary.md	332	50		332	332	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-02-syntax.md	439	53	根のディレクトリ	439	439	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/01-spec/01-03-names-modules.md	26	317	根のディレクトリ	26	26	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/01-spec/01-03-names-modules.md	53	132		53	53	維持	名前空間の論理上の根	Benitoiteなどの修飾名・組み込み名の起点。ディレクトリとは別概念
+docs/ja/design/01-spec/01-03-names-modules.md	67	162		67	67	維持	名前空間の論理上の根	Benitoiteなどの修飾名・組み込み名の起点。ディレクトリとは別概念
+docs/ja/design/01-spec/01-03-names-modules.md	67	329		67	67	維持	名前空間の論理上の根	Benitoiteなどの修飾名・組み込み名の起点。ディレクトリとは別概念
+docs/ja/design/01-spec/01-03-names-modules.md	72	22		72	72	維持	名前空間の論理上の根	Benitoiteなどの修飾名・組み込み名の起点。ディレクトリとは別概念
+docs/ja/design/01-spec/01-03-names-modules.md	189	36	根のモジュール	189	189	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/01-spec/01-03-names-modules.md	189	56	根のディレクトリ	189	189	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/01-spec/01-03-names-modules.md	189	130	根の下	189	189	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/01-spec/01-03-names-modules.md	189	214	根のディレクトリ	189	189	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/01-spec/01-03-names-modules.md	205	11	根のディレクトリ	205	205	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/01-spec/01-03-names-modules.md	210	27	根の下	210	210	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/01-spec/01-03-names-modules.md	211	50	根のディレクトリ	211	211	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/01-spec/01-03-names-modules.md	211	81	パッケージの根	211	211	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/01-spec/01-03-names-modules.md	213	3	根のディレクトリ	213	213	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/01-spec/01-03-names-modules.md	220	74	根のモジュール	220	220	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/01-spec/01-03-names-modules.md	220	94	根のディレクトリ	220	220	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/01-spec/01-03-names-modules.md	220	176	パッケージの根	220	220	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/01-spec/01-03-names-modules.md	244	182	根の下	244	244	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/01-spec/01-03-names-modules.md	244	231	根の下	244	244	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/01-spec/01-03-names-modules.md	283	164	根のディレクトリ	283	283	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/01-spec/01-03-names-modules.md	283	379	根のディレクトリ	283	283	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/01-spec/01-03-names-modules.md	283	505	根のディレクトリ	283	283	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/01-spec/01-03-names-modules.md	291	40	根のディレクトリ	291	291	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/01-spec/01-03-names-modules.md	291	116	パッケージの根	291	291	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/01-spec/01-03-names-modules.md	291	298	根の設定	291	291	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/01-spec/01-03-names-modules.md	293	94	根の設定	293	293	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/01-spec/01-03-names-modules.md	293	113	根のディレクトリ	293	293	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/01-spec/01-03-names-modules.md	295	86		295	295	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/01-spec/01-03-names-modules.md	297	113		297	297	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/01-spec/01-03-names-modules.md	299	76	根の設定	299	299	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/01-spec/01-03-names-modules.md	309	43	パッケージの根	309	309	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/01-spec/01-03-names-modules.md	309	70	根のディレクトリ	309	309	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/01-spec/01-03-names-modules.md	309	100	根の外	309	309	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/01-spec/01-03-names-modules.md	309	113		309	309	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/01-spec/01-03-names-modules.md	311	13		311	311	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/01-spec/01-03-names-modules.md	311	16	根のディレクトリ	311	311	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/01-spec/01-03-names-modules.md	311	66		311	311	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/01-spec/01-03-names-modules.md	311	137		311	311	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/01-spec/01-03-names-modules.md	313	5	根のモジュール	313	313	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/01-spec/01-03-names-modules.md	313	54	パッケージの根	313	313	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/01-spec/01-03-names-modules.md	313	157		313	313	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/01-spec/01-03-names-modules.md	313	273	パッケージの根	313	313	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/01-spec/01-03-names-modules.md	313	295	根のモジュール	313	313	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/01-spec/01-03-names-modules.md	315	5		315	315	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/01-spec/01-03-names-modules.md	315	49	根のモジュール	315	315	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/01-spec/01-03-names-modules.md	315	225		315	315	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/01-spec/01-03-names-modules.md	315	263	根の下	315	315	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/01-spec/01-03-names-modules.md	317	5	根のモジュール	317	317	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/01-spec/01-03-names-modules.md	317	48	根の下	317	317	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/01-spec/01-03-names-modules.md	317	303		317	317	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/01-spec/01-03-names-modules.md	319	22	根のモジュール	319	319	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/01-spec/01-05-data-types.md	49	45		49	49	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/01-spec/01-06-type-system.md	91	162		91	91	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/01-spec/01-07-effects.md	351	17	根の下	351	351	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/01-spec/01-12-core-calculus.md	542	63		542	542	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/01-spec/01-12-core-calculus.md	542	217		542	542	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/01-spec/01-12-core-calculus.md	542	280		542	542	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/01-spec/01-12-core-calculus.md	596	6		596	596	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/01-spec/01-12-core-calculus.md	596	124		596	596	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/01-spec/01-12-core-calculus.md	1185	35		1185	1185	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/01-spec/01-12-core-calculus.md	1189	349		1189	1189	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/01-spec/01-12-core-calculus.md	1191	143		1191	1191	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/01-spec/01-12-core-calculus.md	1191	307		1191	1191	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/01-spec/01-12-core-calculus.md	1191	361		1191	1191	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/01-spec/01-12-core-calculus.md	1330	112		1330	1330	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	1347	45		1347	1347	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	1349	141		1349	1349	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	1363	1		1363	1363	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	1373	163		1373	1373	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	1412	420		1412	1412	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/01-spec/01-12-core-calculus.md	1683	296		1683	1683	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/01-spec/01-12-core-calculus.md	1885	58		1885	1885	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	1885	177		1885	1885	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	1885	231		1885	1885	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	1885	280		1885	1885	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	1885	409		1885	1885	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	1896	273		1896	1896	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	1898	138		1898	1898	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	1906	109		1906	1906	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	2095	88		2095	2095	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/01-spec/01-12-core-calculus.md	2322	19		2322	2322	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	2335	17		2335	2335	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	2336	19		2336	2336	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	2346	25		2346	2346	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	2346	66		2346	2346	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	2437	311		2437	2437	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	2437	338		2437	2437	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	2487	53		2487	2487	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	2501	116		2501	2501	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	2511	87		2511	2511	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	2511	111		2511	2511	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	2511	238		2511	2511	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	2516	116		2516	2516	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	2520	50		2520	2520	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	2522	126		2522	2522	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/01-spec/01-12-core-calculus.md	2522	178		2522	2522	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	2558	49		2558	2558	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	2564	60		2564	2564	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	2572	73		2572	2572	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	2586	287		2586	2586	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	2704	95		2704	2704	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	2713	155		2713	2713	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	2723	122		2723	2723	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	2723	282		2723	2723	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	2739	265		2739	2739	維持	抽象パスの要素列・パターン木の根	Scopeの要素列の空列やパターン木の起点。入口側・依存側の配置を名付ける語ではなく、既存の抽象定義を維持
+docs/ja/design/01-spec/01-12-core-calculus.md	2747	60		2747	2747	維持	抽象パスの要素列・パターン木の根	Scopeの要素列の空列やパターン木の起点。入口側・依存側の配置を名付ける語ではなく、既存の抽象定義を維持
+docs/ja/design/01-spec/01-12-core-calculus.md	2750	60		2750	2750	維持	抽象パスの要素列・パターン木の根	Scopeの要素列の空列やパターン木の起点。入口側・依存側の配置を名付ける語ではなく、既存の抽象定義を維持
+docs/ja/design/01-spec/01-12-core-calculus.md	2752	506		2752	2752	維持	抽象パスの要素列・パターン木の根	Scopeの要素列の空列やパターン木の起点。入口側・依存側の配置を名付ける語ではなく、既存の抽象定義を維持
+docs/ja/design/01-spec/01-12-core-calculus.md	2791	20		2791	2791	維持	抽象パスの要素列・パターン木の根	Scopeの要素列の空列やパターン木の起点。入口側・依存側の配置を名付ける語ではなく、既存の抽象定義を維持
+docs/ja/design/01-spec/01-12-core-calculus.md	3267	348		3267	3267	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/01-spec/01-12-core-calculus.md	3396	22		3396	3396	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	3396	115		3396	3396	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	3578	236		3578	3578	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	3764	250		3764	3764	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	3774	411		3774	3774	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/01-spec/01-12-core-calculus.md	3812	216		3812	3812	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/01-spec/01-12-core-calculus.md	3818	159		3818	3818	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	3818	211		3818	3818	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	3818	315		3818	3818	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	3828	75		3828	3828	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	3828	86		3828	3828	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	3828	99		3828	3828	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	3871	99		3871	3871	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/01-spec/01-12-core-calculus.md	4087	263		4087	4087	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/01-spec/01-12-core-calculus.md	4273	25		4273	4273	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/01-spec/01-12-core-calculus.md	4374	405		4374	4374	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/01-spec/01-12-core-calculus.md	4430	22		4430	4430	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	4433	34		4433	4433	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	4433	65		4433	4433	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	4433	244		4433	4433	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	4648	177		4648	4648	維持	抽象パスの要素列・パターン木の根	Scopeの要素列の空列やパターン木の起点。入口側・依存側の配置を名付ける語ではなく、既存の抽象定義を維持
+docs/ja/design/01-spec/01-12-core-calculus.md	4957	337		4957	4957	維持	抽象パスの要素列・パターン木の根	Scopeの要素列の空列やパターン木の起点。入口側・依存側の配置を名付ける語ではなく、既存の抽象定義を維持
+docs/ja/design/01-spec/01-12-core-calculus.md	5001	482		5001	5001	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/01-spec/01-12-core-calculus.md	5319	270		5319	5319	維持	数学の平方根	数値演算の平方根でありパスと別概念
+docs/ja/design/01-spec/01-12-core-calculus.md	5333	123		5333	5333	維持	数学の平方根	数値演算の平方根でありパスと別概念
+docs/ja/design/02-impl/02-01-pipeline.md	37	208	根の `package	37	37	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/02-impl/02-01-pipeline.md	37	258		37	37	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/02-impl/02-01-pipeline.md	37	301		37	37	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/02-impl/02-02-source-and-spans.md	9	110	根の `package	9	9	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/02-impl/02-02-source-and-spans.md	35	76	根のディレクトリ	35	35	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/02-impl/02-02-source-and-spans.md	36	44		36	36	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/02-impl/02-02-source-and-spans.md	37	3	根の設定	37	37	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/02-impl/02-02-source-and-spans.md	37	29		37	37	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/02-impl/02-02-source-and-spans.md	44	22	根の `package	44	44	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/02-impl/02-02-source-and-spans.md	48	18	根のディレクトリ	48	48	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/02-impl/02-02-source-and-spans.md	48	61	パッケージの根	48	48	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/02-impl/02-02-source-and-spans.md	50	121	根の下	50	50	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/02-impl/02-02-source-and-spans.md	57	3	根の設定	57	57	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/02-impl/02-02-source-and-spans.md	57	28	根の項目	57	57	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/02-impl/02-02-source-and-spans.md	58	42		58	58	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/02-impl/02-02-source-and-spans.md	58	60	パッケージの根	58	58	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/02-impl/02-02-source-and-spans.md	62	16		62	62	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/02-impl/02-02-source-and-spans.md	66	141	根の設定	66	66	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/02-impl/02-02-source-and-spans.md	72	1		72	72	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/02-impl/02-02-source-and-spans.md	74	118		74	74	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/02-impl/02-03-frontend.md	351	123		351	351	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/02-impl/02-04-resolver.md	28	8	根のディレクトリ	28	28	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/02-impl/02-04-resolver.md	28	210	パッケージの根	28	28	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/02-impl/02-04-resolver.md	29	161	根の設定	29	29	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/02-impl/02-04-resolver.md	33	27		33	33	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/02-impl/02-04-resolver.md	41	888	根のディレクトリ	41	41	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/02-impl/02-04-resolver.md	42	22	根のディレクトリ	42	42	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/02-impl/02-04-resolver.md	43	32	根のディレクトリ	43	43	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/02-impl/02-04-resolver.md	46	88	パッケージの根	46	46	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/02-impl/02-04-resolver.md	46	117	根のモジュール	46	46	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/02-impl/02-04-resolver.md	46	182		46	46	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/02-impl/02-04-resolver.md	46	192		46	46	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/02-impl/02-04-resolver.md	46	287		46	46	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/02-impl/02-04-resolver.md	46	314		46	46	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/02-impl/02-04-resolver.md	48	30	パッケージの根	48	48	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/02-impl/02-04-resolver.md	48	111	根の外	48	48	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/02-impl/02-04-resolver.md	48	143	パッケージの根	48	48	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/02-impl/02-04-resolver.md	48	197		48	48	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/02-impl/02-04-resolver.md	48	204	根の外	48	48	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/02-impl/02-04-resolver.md	48	232		48	48	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/02-impl/02-04-resolver.md	50	1	根のモジュール	50	50	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/02-impl/02-04-resolver.md	50	35	根の下	50	50	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/02-impl/02-04-resolver.md	50	167		50	50	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/02-impl/02-04-resolver.md	50	261		50	50	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/02-impl/02-04-resolver.md	72	333	根の下	72	72	変更	同梱標準ライブラリの配置	処理系に埋め込む標準ライブラリのソースのルートディレクトリ
+docs/ja/design/02-impl/02-04-resolver.md	74	112	根のディレクトリ	74	74	変更	同梱標準ライブラリの配置	処理系に埋め込む標準ライブラリのソースのルートディレクトリ
+docs/ja/design/02-impl/02-04-resolver.md	74	365		74	74	変更	同梱標準ライブラリの配置	処理系に埋め込む標準ライブラリのソースのルートディレクトリ
+docs/ja/design/02-impl/02-04-resolver.md	105	54		105	105	維持	名前空間の論理上の根	組み込み名または修飾した名前の起点でありファイルパスではない
+docs/ja/design/02-impl/02-04-resolver.md	127	427		127	127	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/02-impl/02-04-resolver.md	176	95		176	176	維持	名前空間の論理上の根	Benitoiteなどの修飾名・組み込み名の起点。ディレクトリとは別概念
+docs/ja/design/02-impl/02-04-resolver.md	267	137		267	267	維持	名前空間の論理上の根	Benitoiteなどの修飾名・組み込み名の起点。ディレクトリとは別概念
+docs/ja/design/02-impl/02-04-resolver.md	268	19		268	268	維持	名前空間の論理上の根	Benitoiteなどの修飾名・組み込み名の起点。ディレクトリとは別概念
+docs/ja/design/02-impl/02-04-resolver.md	290	275		290	290	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/02-impl/02-04-resolver.md	296	264		296	296	維持	名前空間の論理上の根	Benitoiteなどの修飾名・組み込み名の起点。ディレクトリとは別概念
+docs/ja/design/02-impl/02-04-resolver.md	297	190		297	297	維持	名前空間の論理上の根	組み込み名または修飾した名前の起点でありファイルパスではない
+docs/ja/design/02-impl/02-05-typechecker.md	84	85		84	84	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/02-impl/02-05-typechecker.md	122	378		122	122	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/02-impl/02-05-typechecker.md	222	106		222	222	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/02-impl/02-05-typechecker.md	305	16		305	305	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/02-impl/02-05-typechecker.md	321	207		321	321	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/02-impl/02-05-typechecker.md	373	137		373	373	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/02-impl/02-05-typechecker.md	373	171		373	373	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/02-impl/02-05-typechecker.md	375	133		375	375	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/02-impl/02-05-typechecker.md	398	184		398	398	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/02-impl/02-05-typechecker.md	410	139		410	410	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/02-impl/02-05-typechecker.md	734	238		734	734	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/02-impl/02-05-typechecker.md	753	162		753	753	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/02-impl/02-05-typechecker.md	753	193		753	753	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/02-impl/02-05-typechecker.md	821	104		821	821	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/02-impl/02-05-typechecker.md	880	163		880	880	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/02-impl/02-05-typechecker.md	892	128		892	892	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/02-impl/02-05-typechecker.md	916	323		916	916	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/02-impl/02-05-typechecker.md	934	368		934	934	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/02-impl/02-05-typechecker.md	940	36		940	940	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/02-impl/02-05-typechecker.md	946	49		946	946	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/02-impl/02-05-typechecker.md	948	32		948	948	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/02-impl/02-05-typechecker.md	1015	235		1015	1015	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/02-impl/02-05-typechecker.md	1019	23		1019	1019	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/02-impl/02-05-typechecker.md	1030	64		1030	1030	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/02-impl/02-05-typechecker.md	1134	202		1134	1134	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/02-impl/02-05-typechecker.md	1186	238		1186	1186	維持	型回復と診断の原因を表す根	型回復で原因となる報告や値を識別する語。ディレクトリとは別概念
+docs/ja/design/02-impl/02-05-typechecker.md	1188	320		1188	1188	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/02-impl/02-05-typechecker.md	1188	421		1188	1188	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/02-impl/02-05-typechecker.md	1194	404		1194	1194	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/02-impl/02-05-typechecker.md	1198	297		1198	1198	維持	型回復と診断の原因を表す根	型回復で原因となる報告や値を識別する語。ディレクトリとは別概念
+docs/ja/design/02-impl/02-05-typechecker.md	1200	123		1200	1200	維持	型回復と診断の原因を表す根	型回復で原因となる報告や値を識別する語。ディレクトリとは別概念
+docs/ja/design/02-impl/02-05-typechecker.md	1200	158		1200	1200	維持	型回復と診断の原因を表す根	型回復で原因となる報告や値を識別する語。ディレクトリとは別概念
+docs/ja/design/02-impl/02-05-typechecker.md	1200	171		1200	1200	維持	型回復と診断の原因を表す根	型回復で原因となる報告や値を識別する語。ディレクトリとは別概念
+docs/ja/design/02-impl/02-05-typechecker.md	1202	31		1202	1202	維持	型回復と診断の原因を表す根	型回復で原因となる報告や値を識別する語。ディレクトリとは別概念
+docs/ja/design/02-impl/02-06-ir-and-lowering.md	167	64		167	167	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/02-impl/02-07-bytecode.md	57	36		57	57	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/02-impl/02-08-vm.md	17	148		17	17	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/02-impl/02-08-vm.md	43	51		43	43	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/02-impl/02-08-vm.md	44	35		44	44	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/02-impl/02-08-vm.md	59	81		59	59	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/02-impl/02-08-vm.md	59	278		59	59	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/02-impl/02-08-vm.md	78	139		78	78	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/02-impl/02-08-vm.md	80	3		80	80	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/02-impl/02-08-vm.md	89	44		89	89	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/02-impl/02-08-vm.md	176	51		176	176	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/02-impl/02-08-vm.md	237	272		237	237	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/02-impl/02-08-vm.md	270	64		270	270	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/02-impl/02-08-vm.md	270	92		270	270	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/02-impl/02-08-vm.md	270	187		270	270	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/02-impl/02-08-vm.md	294	173		294	294	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/02-impl/02-08-vm.md	335	67		335	335	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/02-impl/02-09-runtime.md	23	102		23	23	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/02-impl/02-09-runtime.md	27	138		27	27	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/02-impl/02-09-runtime.md	27	164		27	27	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/02-impl/02-09-runtime.md	27	171		27	27	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/02-impl/02-09-runtime.md	27	224		27	27	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/02-impl/02-09-runtime.md	27	264		27	27	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/02-impl/02-09-runtime.md	27	318		27	27	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/02-impl/02-09-runtime.md	27	335		27	27	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/02-impl/02-09-runtime.md	29	205		29	29	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/02-impl/02-09-runtime.md	31	170		31	31	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/02-impl/02-09-runtime.md	33	538		33	33	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/02-impl/02-09-runtime.md	33	565		33	33	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/02-impl/02-09-runtime.md	35	5		35	35	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/02-impl/02-09-runtime.md	306	108		306	306	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/02-impl/02-09-runtime.md	306	136		306	306	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/02-impl/02-09-runtime.md	310	250		310	310	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/02-impl/02-09-runtime.md	320	236		320	320	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/02-impl/02-09-runtime.md	411	98		411	411	維持	ABIの値の根	転送ペイロードやrecordの最上位値。ファイルシステムのルートではない
+docs/ja/design/02-impl/02-10-diagnostics.md	176	125		176	176	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/02-impl/02-10-diagnostics.md	248	145		248	248	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/02-impl/02-10-diagnostics.md	248	176		248	248	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/02-impl/02-10-diagnostics.md	248	186	根の設定	248	248	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/02-impl/02-10-diagnostics.md	260	84		260	260	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/02-impl/02-11-embedding.md	32	104	根のディレクトリ	32	32	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/02-impl/02-11-embedding.md	32	183	根の直下	32	32	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/02-impl/02-11-embedding.md	32	348	根のディレクトリ	32	32	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/02-impl/02-11-embedding.md	36	49	根のディレクトリ	36	36	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/03-interop/03-01-library-structure.md	129	66		129	129	維持	名前空間の論理上の根	Benitoiteなどの修飾名・組み込み名の起点。ディレクトリとは別概念
+docs/ja/design/03-interop/03-06-stdlib.md	62	39	根の直下	62	62	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/03-interop/03-06-stdlib.md	203	44		203	203	変更	ファイルシステムのルートディレクトリの表記	絶対パスの/を指す。モジュール探索基準・MemFsの/rootとは別
+docs/ja/design/03-interop/03-06-stdlib.md	211	21		211	211	変更	ファイルシステムのルートディレクトリの表記	絶対パスの/を指す。モジュール探索基準・MemFsの/rootとは別
+docs/ja/design/03-interop/03-06-stdlib.md	211	32		211	211	変更	ファイルシステムのルートディレクトリの表記	絶対パスの/を指す。モジュール探索基準・MemFsの/rootとは別
+docs/ja/design/03-interop/03-06-stdlib.md	211	195		211	211	変更	ファイルシステムのルートディレクトリの表記	絶対パスの/を指す。モジュール探索基準・MemFsの/rootとは別
+docs/ja/design/03-interop/03-06-stdlib.md	391	71		391	391	維持	数学の平方根	数値演算の平方根でありパスと別概念
+docs/ja/design/03-interop/03-06-stdlib.md	410	71		410	410	維持	数学の平方根	数値演算の平方根でありパスと別概念
+docs/ja/design/03-interop/03-06-stdlib.md	415	6		415	415	維持	数学の平方根	数値演算の平方根でありパスと別概念
+docs/ja/design/03-interop/03-06-stdlib.md	663	114		663	663	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/03-interop/03-06-stdlib.md	813	25		813	813	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/03-interop/03-06-stdlib.md	823	64		823	823	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/03-interop/03-06-stdlib.md	837	180	根の下	837	837	変更	同梱標準ライブラリの配置	処理系に埋め込む標準ライブラリのソースのルートディレクトリ
+docs/ja/design/03-interop/03-08-text-and-data.md	52	114		52	52	変更	字句的なパスのルート	Pathは文字列操作だけを行う。OSのルート表記を扱い、実在やリンク解決を保証しない
+docs/ja/design/03-interop/03-08-text-and-data.md	52	222		52	52	変更	字句的なパスのルート	Pathは文字列操作だけを行う。OSのルート表記を扱い、実在やリンク解決を保証しない
+docs/ja/design/03-interop/03-08-text-and-data.md	58	78		58	58	変更	字句的なパスのルート	Pathは文字列操作だけを行う。OSのルート表記を扱い、実在やリンク解決を保証しない
+docs/ja/design/03-interop/03-08-text-and-data.md	59	97		59	59	変更	字句的なパスのルート	Pathは文字列操作だけを行う。OSのルート表記を扱い、実在やリンク解決を保証しない
+docs/ja/design/03-interop/03-08-text-and-data.md	62	160		62	62	変更	字句的なパスのルート	Pathは文字列操作だけを行う。OSのルート表記を扱い、実在やリンク解決を保証しない
+docs/ja/design/03-interop/03-08-text-and-data.md	64	84		64	64	変更	字句的なパスのルート	Pathは文字列操作だけを行う。OSのルート表記を扱い、実在やリンク解決を保証しない
+docs/ja/design/03-interop/03-10-external-functions.md	11	167		11	11	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/03-interop/03-10-external-functions.md	50	35		50	50	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/03-interop/03-10-external-functions.md	50	43	根のモジュール	50	50	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/03-interop/03-10-external-functions.md	50	63		50	50	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/03-interop/03-10-external-functions.md	50	89	パッケージの根	50	50	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/03-interop/03-10-external-functions.md	50	144	根の `package	50	50	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/03-interop/03-10-external-functions.md	50	188	根のモジュール	50	50	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/03-interop/03-10-external-functions.md	50	254		50	50	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/03-interop/03-10-external-functions.md	50	286	自分の根	50	50	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/03-interop/03-10-external-functions.md	54	26	根の下	54	54	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/03-interop/03-10-external-functions.md	54	56		54	54	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/03-interop/03-10-external-functions.md	80	16		80	80	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/03-interop/03-10-external-functions.md	80	47		80	80	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/03-interop/03-10-external-functions.md	80	71		80	80	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/03-interop/03-10-external-functions.md	130	392		130	130	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/03-interop/03-10-external-functions.md	132	77		132	132	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/03-interop/03-10-external-functions.md	132	174		132	132	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/03-interop/03-10-external-functions.md	218	702		218	218	維持	Git/Cargoなどの作業領域の根	言語の入口・依存パッケージの名称改訂の外として維持
+docs/ja/design/03-interop/03-10-external-functions.md	249	112		249	249	維持	ABIの値の根	転送ペイロードやrecordの最上位値。ファイルシステムのルートではない
+docs/ja/design/03-interop/03-10-external-functions.md	249	157		249	249	維持	ABIの値の根	転送ペイロードやrecordの最上位値。ファイルシステムのルートではない
+docs/ja/design/03-interop/03-10-external-functions.md	249	169		249	249	維持	ABIの値の根	転送ペイロードやrecordの最上位値。ファイルシステムのルートではない
+docs/ja/design/03-interop/03-10-external-functions.md	249	179		249	249	維持	ABIの値の根	転送ペイロードやrecordの最上位値。ファイルシステムのルートではない
+docs/ja/design/03-interop/03-10-external-functions.md	255	55		255	255	維持	ABIの値の根	転送ペイロードやrecordの最上位値。ファイルシステムのルートではない
+docs/ja/design/03-interop/03-10-external-functions.md	261	12		261	261	維持	ABIの値の根	転送ペイロードやrecordの最上位値。ファイルシステムのルートではない
+docs/ja/design/03-interop/03-10-external-functions.md	267	240		267	267	維持	ABIの値の根	転送ペイロードやrecordの最上位値。ファイルシステムのルートではない
+docs/ja/design/03-interop/03-10-external-functions.md	271	228		271	271	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/05-platform/05-01-distribution.md	64	146		64	64	維持	Git/Cargoなどの作業領域の根	言語の入口・依存パッケージの名称改訂の外として維持
+docs/ja/design/05-platform/05-01-distribution.md	64	231		64	64	維持	Git/Cargoなどの作業領域の根	言語の入口・依存パッケージの名称改訂の外として維持
+docs/ja/design/06-tooling/06-01-cli.md	108	98	根のディレクトリ	108	108	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/06-tooling/06-01-cli.md	108	136	根の下	108	108	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/06-tooling/06-01-cli.md	109	45	根の直下	109	109	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-01-cli.md	110	195	根のディレクトリ	110	110	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-01-cli.md	169	191	パッケージの根	169	169	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-01-cli.md	227	57		227	227	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/06-tooling/06-01-cli.md	228	43		228	228	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/06-tooling/06-01-cli.md	232	63		232	232	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/06-tooling/06-01-cli.md	234	21		234	234	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-01-cli.md	234	38		234	234	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-01-cli.md	234	55		234	234	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-01-cli.md	234	122		234	234	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-01-cli.md	304	240		304	304	変更	実行時の入口のルートディレクトリ	Preflight::renderのPathBase::Root。module-loading root directoryと区別
+docs/ja/design/06-tooling/06-01-cli.md	336	82		336	336	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/06-tooling/06-01-cli.md	452	16	根の設定	452	452	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-04-test-runner.md	127	137	根のディレクトリ	127	127	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-04-test-runner.md	127	291	パッケージの根	127	127	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-04-test-runner.md	127	416	根の `package	127	127	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-04-test-runner.md	131	125		131	131	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/06-tooling/06-04-test-runner.md	169	30		169	169	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-04-test-runner.md	197	43		197	197	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/06-tooling/06-04-test-runner.md	258	174		258	258	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-06-agent-skills.md	91	97		91	91	維持	Git/Cargoなどの作業領域の根	言語の入口・依存パッケージの名称改訂の外として維持
+docs/ja/design/06-tooling/06-06-agent-skills.md	104	161		104	104	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/06-tooling/06-09-packages.md	11	138	根のディレクトリ	11	11	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-09-packages.md	15	5	根の設定	15	15	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-09-packages.md	17	12	根の直下	17	17	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-09-packages.md	19	1	根の設定	19	21	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-09-packages.md	31	5	根の `package	33	33	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-09-packages.md	31	64	自分の根	33	33	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-09-packages.md	31	77	根のモジュール	33	33	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-09-packages.md	31	110		33	33	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-09-packages.md	31	145	根の設定	33	33	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-09-packages.md	31	229	自分の根	33	33	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-09-packages.md	43	55	根の `package	45	45	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-09-packages.md	70	95	パッケージの根	72	72	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-09-packages.md	70	146		72	72	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-09-packages.md	70	180	根の設定	72	72	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-09-packages.md	76	11	パッケージの根	78	78	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-09-packages.md	76	103		78	78	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-09-packages.md	82	19	根のディレクトリ	84	84	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-09-packages.md	82	57	根の外	84	84	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-09-packages.md	82	84		84	84	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-09-packages.md	82	100		84	84	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-09-packages.md	82	102		84	84	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-09-packages.md	82	130		84	84	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-09-packages.md	82	503	根の下	84	84	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-09-packages.md	84	12	根の設定	86	86	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-09-packages.md	84	155		86	86	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-09-packages.md	84	160		86	86	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-09-packages.md	86	98	根のモジュール	88	88	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-09-packages.md	86	127	根の下	88	88	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-09-packages.md	86	568		88	88	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-09-packages.md	92	11	パッケージの根	94	94	変更	パッケージのルートディレクトリ	内容ハッシュ・エフェクト報告の対象パッケージ内の配置
+docs/ja/design/06-tooling/06-09-packages.md	92	81	根の直下	94	94	変更	パッケージのルートディレクトリ	内容ハッシュ・エフェクト報告の対象パッケージ内の配置
+docs/ja/design/06-tooling/06-09-packages.md	92	143	根の直下	94	94	変更	パッケージのルートディレクトリ	内容ハッシュ・エフェクト報告の対象パッケージ内の配置
+docs/ja/design/06-tooling/06-09-packages.md	99	62	根の直下	101	101	変更	パッケージのルートディレクトリ	内容ハッシュ・エフェクト報告の対象パッケージ内の配置
+docs/ja/design/06-tooling/06-09-packages.md	103	22	パッケージの根	105	105	変更	パッケージのルートディレクトリ	内容ハッシュ・エフェクト報告の対象パッケージ内の配置
+docs/ja/design/06-tooling/06-09-packages.md	108	23		110	110	変更	パッケージのルートディレクトリ	内容ハッシュ・エフェクト報告の対象パッケージ内の配置
+docs/ja/design/06-tooling/06-09-packages.md	110	7	パッケージの根	112	112	変更	パッケージのルートディレクトリ	内容ハッシュ・エフェクト報告の対象パッケージ内の配置
+docs/ja/design/06-tooling/06-09-packages.md	116	69		118	118	変更	パッケージのルートディレクトリ	内容ハッシュ・エフェクト報告の対象パッケージ内の配置
+docs/ja/design/06-tooling/06-09-packages.md	142	61		144	144	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-09-packages.md	142	112	根の設定	144	144	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/06-tooling/06-09-packages.md	146	595		148	148	維持	名前空間の論理上の根	Benitoiteなどの修飾名・組み込み名の起点。ディレクトリとは別概念
+docs/ja/design/06-tooling/06-09-packages.md	146	853	根の `package	148	148	変更	パッケージのルートディレクトリ	内容ハッシュ・エフェクト報告の対象パッケージ内の配置
+docs/ja/design/07-quality/07-01-security-model.md	45	171		45	45	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/07-quality/07-01-security-model.md	62	129		62	62	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/07-quality/07-03-compiler-testing.md	65	34	根のディレクトリ	65	65	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/07-quality/07-03-compiler-testing.md	130	40	根のディレクトリ	130	130	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/07-quality/07-03-compiler-testing.md	148	311		148	148	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/07-quality/07-03-compiler-testing.md	154	341		154	154	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/07-quality/07-03-compiler-testing.md	213	55	根のディレクトリ	213	213	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/07-quality/07-03-compiler-testing.md	322	17		322	322	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/07-quality/07-03-compiler-testing.md	324	35		324	324	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/07-quality/07-03-compiler-testing.md	428	232		428	428	維持	Git/Cargoなどの作業領域の根	言語の入口・依存パッケージの名称改訂の外として維持
+docs/ja/design/07-quality/07-03-compiler-testing.md	428	442		428	428	維持	Git/Cargoなどの作業領域の根	言語の入口・依存パッケージの名称改訂の外として維持
+docs/ja/design/07-quality/07-03-compiler-testing.md	584	3		584	584	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/07-quality/07-03-compiler-testing.md	587	116		587	587	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/07-quality/07-03-compiler-testing.md	588	43		588	588	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/07-quality/07-04-formal-semantics.md	246	295		246	246	維持	抽象パスの要素列・パターン木の根	Scopeの要素列の空列やパターン木の起点。入口側・依存側の配置を名付ける語ではなく、既存の抽象定義を維持
+docs/ja/design/07-quality/07-04-formal-semantics.md	260	247		260	260	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/07-quality/07-04-formal-semantics.md	300	310		300	300	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/07-quality/07-04-formal-semantics.md	789	329		789	789	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/07-quality/07-04-formal-semantics.md	789	349		789	789	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/07-quality/07-04-formal-semantics.md	795	56		795	795	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/07-quality/07-04-formal-semantics.md	795	96		795	795	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/07-quality/07-04-formal-semantics.md	845	308		845	845	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/07-quality/07-04-formal-semantics.md	847	287		847	847	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/07-quality/07-04-formal-semantics.md	887	52		887	887	維持	Git/Cargoなどの作業領域の根	言語の入口・依存パッケージの名称改訂の外として維持
+docs/ja/design/07-quality/07-04-formal-semantics.md	971	492		971	971	維持	Git/Cargoなどの作業領域の根	言語の入口・依存パッケージの名称改訂の外として維持
+docs/ja/design/07-quality/07-04-formal-semantics.md	1024	101		1024	1024	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/07-quality/07-04-formal-semantics.md	1025	38		1025	1025	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/07-quality/07-04-formal-semantics.md	1033	31		1033	1033	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/07-quality/07-04-formal-semantics.md	1033	43		1033	1033	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/07-quality/07-04-formal-semantics.md	1063	71		1063	1063	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/07-quality/07-04-formal-semantics.md	1063	162		1063	1063	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/07-quality/07-04-formal-semantics.md	1069	23		1069	1069	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/07-quality/07-04-formal-semantics.md	1081	249		1081	1081	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/07-quality/07-04-formal-semantics.md	1124	314		1124	1124	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/07-quality/07-04-formal-semantics.md	1128	322		1128	1128	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/07-quality/07-04-formal-semantics.md	1140	421		1140	1140	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/07-quality/07-04-formal-semantics.md	1196	270		1196	1196	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/07-quality/07-04-formal-semantics.md	1196	491		1196	1196	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/07-quality/07-04-formal-semantics.md	1196	589		1196	1196	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/07-quality/07-04-formal-semantics.md	1200	322		1200	1200	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/07-quality/07-04-formal-semantics.md	1202	8		1202	1202	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/07-quality/07-04-formal-semantics.md	1202	113		1202	1202	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/07-quality/07-04-formal-semantics.md	1202	197		1202	1202	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/07-quality/07-04-formal-semantics.md	1228	423		1228	1228	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/07-quality/07-04-formal-semantics.md	1234	190		1234	1234	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/07-quality/07-04-formal-semantics.md	1234	628		1234	1234	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/07-quality/07-04-formal-semantics.md	1244	229		1244	1244	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/07-quality/07-04-formal-semantics.md	1244	255		1244	1244	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/07-quality/07-04-formal-semantics.md	1258	273		1258	1258	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/07-quality/07-04-formal-semantics.md	1280	126		1280	1280	維持	抽象パスの要素列・パターン木の根	Scopeの要素列の空列やパターン木の起点。入口側・依存側の配置を名付ける語ではなく、既存の抽象定義を維持
+docs/ja/design/07-quality/07-04-formal-semantics.md	1491	216		1491	1491	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/07-quality/07-04-formal-semantics.md	1495	106		1495	1495	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/07-quality/07-04-formal-semantics.md	1692	80		1692	1692	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/07-quality/07-04-formal-semantics.md	1768	61		1768	1768	維持	型回復と診断の原因を表す根	型回復で原因となる報告や値を識別する語。ディレクトリとは別概念
+docs/ja/design/07-quality/07-04-formal-semantics.md	1768	223		1768	1768	維持	型回復と診断の原因を表す根	型回復で原因となる報告や値を識別する語。ディレクトリとは別概念
+docs/ja/design/07-quality/07-04-formal-semantics.md	1769	244		1769	1769	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/07-quality/07-04-formal-semantics.md	1776	408		1776	1776	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/design/07-quality/07-04-formal-semantics.md	1786	133		1786	1786	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/07-quality/07-04-formal-semantics.md	1791	70		1791	1791	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/07-quality/07-04-formal-semantics.md	1791	188		1791	1791	維持	GCの根	生きている値の起点・保存領域。D63が変更しないとした概念
+docs/ja/design/07-quality/07-04-formal-semantics.md	1875	270		1875	1875	維持	数学の平方根	数値演算の平方根でありパスと別概念
+docs/ja/design/08-appendix/08-01-implementation-language-comparison.md	5	45		5	5	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/08-appendix/08-01-implementation-language-comparison.md	9	32		9	9	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/08-appendix/08-01-implementation-language-comparison.md	15	117		15	15	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/08-appendix/08-01-implementation-language-comparison.md	107	30		107	107	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/08-appendix/08-01-implementation-language-comparison.md	107	51		107	107	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/08-appendix/08-01-implementation-language-comparison.md	107	70		107	107	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/08-appendix/08-01-implementation-language-comparison.md	123	90		123	123	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/08-appendix/08-01-implementation-language-comparison.md	125	19		125	125	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/08-appendix/08-01-implementation-language-comparison.md	127	101		127	127	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/design/08-appendix/08-03-language-surveys.md	566	18	根のディレクトリ	566	566	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/design/08-appendix/08-03-language-surveys.md	590	73	パッケージの根	590	590	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/08-appendix/08-03-language-surveys.md	590	108	パッケージの根	590	590	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/design/08-appendix/08-03-language-surveys.md	724	78		724	724	維持	比較対象言語の名前・権限オブジェクトの根	他言語の名前空間またはcapabilityの起点の説明。Benitoiteの入口側・依存側の配置用語ではない
+docs/ja/design/08-appendix/08-03-language-surveys.md	726	98		726	726	維持	名前空間の論理上の根	Benitoiteなどの修飾名・組み込み名の起点。ディレクトリとは別概念
+docs/ja/design/08-appendix/08-03-language-surveys.md	763	54		763	763	維持	比較対象言語の名前・権限オブジェクトの根	他言語の名前空間またはcapabilityの起点の説明。Benitoiteの入口側・依存側の配置用語ではない
+docs/ja/design/08-appendix/08-03-language-surveys.md	784	3		784	784	維持	名前空間の論理上の根	Benitoiteなどの修飾名・組み込み名の起点。ディレクトリとは別概念
+docs/ja/design/08-appendix/08-03-language-surveys.md	1573	49		1573	1573	維持	比較対象言語の名前・権限オブジェクトの根	他言語の名前空間またはcapabilityの起点の説明。Benitoiteの入口側・依存側の配置用語ではない
+docs/ja/design/08-appendix/08-03-language-surveys.md	1624	169		1624	1624	維持	比較対象言語の名前・権限オブジェクトの根	他言語の名前空間またはcapabilityの起点の説明。Benitoiteの入口側・依存側の配置用語ではない
+docs/ja/design/08-appendix/08-04-fp-syntax-comparison.md	1425	77	根のディレクトリ	1425	1425	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/README.md	42	101	根のディレクトリ	42	42	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/design/README.md	111	116		111	111	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/reference/benitoite.md	107	118		107	107	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/reference/benitoite.md	107	121	根のディレクトリ	107	107	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/reference/benitoite.md	107	170	根の下	107	107	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/reference/benitoite.md	485	162		485	485	維持	数学の平方根	数値演算の平方根でありパスと別概念
+docs/ja/reference/benitoite.md	897	45	根のモジュール	897	897	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/reference/benitoite.md	1338	29	根のディレクトリ	1338	1338	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/reference/benitoite.md	1338	298	根の下	1338	1338	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/reference/benitoite.md	1338	323	根の下	1338	1338	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/reference/benitoite.md	1530	80		1530	1530	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/reference/benitoite.md	1530	120		1530	1530	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/reference/benitoite.md	1530	133	パッケージの根	1530	1530	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/reference/benitoite.md	1603	151		1603	1603	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/reference/benitoite.md	1605	84		1605	1605	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/reference/benitoite.md	1749	155		1749	1749	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/reference/benitoite.md	1978	50		1978	1978	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/reference/benitoite.md	2059	135	根の `package	2059	2059	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/reference/benitoite.md	2061	143	パッケージの根	2061	2061	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/reference/benitoite.md	2061	215		2061	2061	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/reference/benitoite.md	2061	231	根のモジュール	2061	2061	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/reference/benitoite.md	2063	36	根のディレクトリ	2063	2063	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/reference/benitoite.md	2063	55	根の外	2063	2063	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/reference/benitoite.md	2065	43	根のモジュール	2065	2065	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/reference/benitoite.md	2065	67		2065	2065	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/reference/benitoite.md	2065	135		2065	2065	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/reference/benitoite.md	2065	141		2065	2065	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/reference/benitoite.md	2065	154		2065	2065	変更	パッケージのルートディレクトリと入口側の境界	依存のpath・所属・公開境界を、入口側との関係で限定
+docs/ja/reference/benitoite.md	2069	101	根のディレクトリ	2069	2069	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/reference/benitoite.md	2071	117		2071	2071	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/reference/benitoite.md	2073	5	根の設定	2073	2073	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/reference/benitoite.md	2086	12	根の設定	2086	2086	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/reference/benitoite.md	2088	156	根の設定	2088	2088	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/reference/benitoite.md	2088	217		2088	2088	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/reference/benitoite.md	2094	149	パッケージの根	2094	2094	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/reference/benitoite.md	2110	154		2110	2110	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/reference/benitoite.md	2110	221		2110	2110	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/reference/benitoite.md	2124	79		2124	2124	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/reference/benitoite.md	2128	131		2128	2128	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/reference/benitoite.md	2177	36		2177	2177	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/reference/benitoite.md	2177	152	根の下	2177	2177	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/reference/benitoite.md	2177	177	根の `package	2177	2177	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/reference/benitoite.md	2200	185		2200	2200	維持	木・型・式・証明の根	データ構造・型展開・解析入力の根。ディレクトリとは別概念
+docs/ja/reference/benitoite.md	2274	279		2274	2274	維持	ABIの値の根	転送ペイロードやrecordの最上位値。ファイルシステムのルートではない
+docs/ja/reference/benitoite.md	2446	198		2446	2446	変更	ファイルシステムのルートディレクトリの表記	絶対パスの/を指す。モジュール探索基準・MemFsの/rootとは別
+docs/ja/reference/install.md	53	77		53	53	維持	一般語の根拠	理由・根拠を表す一般語。ディレクトリの名称ではない
+docs/ja/reference/install.md	208	29		208	208	維持	Git/Cargoなどの作業領域の根	言語の入口・依存パッケージの名称改訂の外として維持
+docs/ja/skill/references/idioms.md	927	147		927	927	変更	モジュール探索のルートディレクトリ/入口側モジュール	EntrySpec.rootまたはそれを基準に読むモジュール。PathBase.Rootではない
+docs/ja/skill/references/inspection.md	23	298		23	23	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別
+docs/ja/skill/references/inspection.md	23	326		23	23	変更	入口側/依存側の設定と配置	設定を読む役割と、module-loading root directoryまたはpackage rootを文脈で区別

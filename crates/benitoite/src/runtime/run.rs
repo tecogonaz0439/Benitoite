@@ -1,5 +1,5 @@
-//! プログラムの実行の流れ（設計書 02-09「プログラムの実行の流れ」「中断の要求」「panic 境界」、
-//! 02-11「CLI の一回の実行」「実行の入力と結果」、06-01「終了状態」）。
+//! プログラムの実行の流れ（設計書 02-09「Program execution flow」「Interrupt requests」「Panic boundary」、
+//! 02-11「Single CLI execution」「Execution inputs and results」、06-01「Exit status」）。
 //! 報告を標準エラー出力に書くのは呼び出し側（CLI、テストの実行器、ゴールデンテストの実行器）である。
 
 use std::sync::{Arc, Mutex};
@@ -8,16 +8,68 @@ use crate::diag::Diagnostic;
 use crate::runtime::heap::{HeapConfig, HeapStats};
 use crate::runtime::io::services::{InterruptSource, RunInput};
 use crate::runtime::sched::parts::RuntimeParts;
+use crate::types::scope::expr::PathEnv;
+use crate::types::scope::{Path as ScopePath, PathKind, PathPattern};
 use crate::vm::{ExecMode, VmConfig};
 
-/// 終了状態（06-01「終了状態」）。`Process.exit(code)` では `code`。
+/// 終了状態（06-01「Exit status」）。`Process.exit(code)` では `code`。
 pub const EXIT_OK: u8 = 0;
 pub const EXIT_FAILURE: u8 = 1;
 pub const EXIT_CHECK: u8 = 2;
 pub const EXIT_INTERNAL: u8 = 3;
 pub const EXIT_INTERRUPTED: u8 = 130;
 
-/// 出力先（02-11「実行の入力と結果」）。
+/// 起点に登録する検証済みのパスの表記。実体とリンクはまだ解決していない
+/// （設計書 02-09「Fixing path bases and preparing execution」）。
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum RegistrationPath {
+    Absolute(PathPattern),
+    HomeRelative { suffix: Vec<String>, kind: PathKind },
+}
+
+/// 秘密のパスの登録。未指定と明示の空一覧を区別する。
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub enum SecretsRegistration {
+    #[default]
+    Unspecified,
+    Empty,
+    Patterns(Vec<RegistrationPath>),
+}
+
+/// 実行の起動側が明示した起点。入口の root と実行の cwd は含めない。
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct PathRegistrations {
+    pub work: Option<RegistrationPath>,
+    pub tmp: Option<RegistrationPath>,
+    pub secrets: SecretsRegistration,
+}
+
+/// 起点の登録の誤り。欄ごとに失敗した理由を保持する。
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum RegistrationError {
+    Work(String),
+    Tmp(String),
+    Secrets(String),
+}
+
+/// 実行の起点を固定できなかった理由。共通の入力の誤りと、明示した登録の誤りを分ける。
+#[derive(Debug)]
+pub enum RunInputError {
+    Input(std::io::Error),
+    Registration(RegistrationError),
+}
+
+/// 複数の入口で共有する起点。入口ごとの root とスクリプトのディレクトリは含めない。
+pub(crate) struct RunBases {
+    pub(crate) working_directory: PathBuf,
+    pub(crate) cwd: ScopePath,
+    pub(crate) home: Option<ScopePath>,
+    pub(crate) work: Option<ScopePath>,
+    pub(crate) tmp: Option<ScopePath>,
+    pub(crate) secrets: Option<Vec<PathPattern>>,
+}
+
+/// 出力先（02-11「Execution inputs and results」）。
 #[derive(Clone, Debug)]
 pub enum OutputTarget {
     /// 処理系のプロセスの標準出力
@@ -28,7 +80,7 @@ pub enum OutputTarget {
     Capture(Arc<Mutex<Vec<u8>>>),
 }
 
-/// 標準入力（02-11「実行の入力と結果」）。
+/// 標準入力（02-11「Execution inputs and results」）。
 #[derive(Clone, Debug)]
 pub enum StdinSource {
     /// 処理系のプロセスの標準入力（CLI の `run`）
@@ -49,7 +101,7 @@ impl InterruptSource for NoInterrupt {
     }
 }
 
-/// 一回の実行の環境（02-09「プログラムの実行の流れ」の手順 2、02-11「実行の入力と結果」）。
+/// 一回の実行の環境（02-09「Program execution flow」の手順 2、02-11「Execution inputs and results」）。
 #[derive(Debug)]
 pub struct RunEnv {
     pub input: RunInput,
@@ -57,9 +109,9 @@ pub struct RunEnv {
     pub stdout: OutputTarget,
     pub stderr: OutputTarget,
     pub interrupt: Box<dyn InterruptSource>,
-    /// テストで差し替える部品（07-03「順序を与えるスケジューラと仮想の時間（初回リリース版）」）。`None` は実際の実装。CLI と `benitoite test` は `None` を渡す。
+    /// テストで差し替える部品（07-03「Ordered scheduler and virtual time (first release)」）。`None` は実際の実装。CLI と `benitoite test` は `None` を渡す。
     pub parts: Option<RuntimeParts>,
-    /// IO の命令の実行の方式（06-01「開発用の設定」の `BENITOITE_DEV_IO_MODE`）
+    /// IO の命令の実行の方式（06-01「Development settings」の `BENITOITE_DEV_IO_MODE`）
     pub mode: ExecMode,
     pub vm: VmConfig,
     pub heap: HeapConfig,
@@ -69,7 +121,7 @@ pub struct RunEnv {
     pub dev_panic_after_first_write: bool,
 }
 
-/// 終わり方（02-11「実行の入力と結果」の結果の表）。
+/// 終わり方（02-11「Execution inputs and results」の結果の表）。
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum EndKind {
     /// `main` が `()` か `Result.Ok(())` を返した
@@ -88,7 +140,7 @@ pub enum EndKind {
     Internal,
 }
 
-/// 実行の結果（02-11「実行の入力と結果」）。出力の最後の転送は済ませてある。
+/// 実行の結果（02-11「Execution inputs and results」）。出力の最後の転送は済ませてある。
 #[derive(Debug)]
 pub struct RunEnd {
     pub exit_code: u8,
@@ -104,10 +156,10 @@ pub struct RunEnd {
 }
 
 use std::ffi::OsString;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use crate::bytecode::program::CompiledProgram;
-use crate::modules::EntrySpec;
+use crate::modules::{EntryForm, EntrySpec};
 
 impl OutputTarget {
     /// 報告を書く（CLI が診断と `main` の `Result.Error` の文字列を書くときに使う）。
@@ -146,7 +198,7 @@ impl OutputTarget {
     }
 }
 
-/// 02-09「プログラムの実行の流れ」の手順 1。コマンドライン引数が正しい UTF-8 でなければ、
+/// 02-09「Program execution flow」の手順 1。コマンドライン引数が正しい UTF-8 でなければ、
 /// 最初に見つけた引数の位置（1 から数える）を示す R0301 の報告を返す。呼び出し側は終了状態 1 で終える。
 pub fn check_args(args: Vec<OsString>) -> Result<Vec<String>, Box<Diagnostic>> {
     args.into_iter()
@@ -163,36 +215,256 @@ pub fn check_args(args: Vec<OsString>) -> Result<Vec<String>, Box<Diagnostic>> {
         .collect()
 }
 
-/// 実行の入力を作る（02-11「実行の入力と結果」）。実行を始めるスクリプトのディレクトリは、`entry.path` の
-/// シンボリックリンクを解決した絶対パスの親とし、実行を始めるときに一度だけ求める（02-11「実行を始めるファイルとプログラムの読み込み」）。
-/// `working_directory` は基準のディレクトリ（CLI では処理系を起動したときの作業ディレクトリ）。
+/// 起点の明示登録なしで実行の入力を作る（設計書 02-09「Fixing path bases and preparing execution」）。
 pub fn run_input(
     entry: &EntrySpec,
     arguments: Vec<String>,
     working_directory: PathBuf,
 ) -> std::io::Result<RunInput> {
-    let path = std::fs::canonicalize(&entry.path)?;
-    let script_directory = path
-        .parent()
-        .ok_or_else(|| std::io::Error::other("script has no parent"))?
-        .to_path_buf();
-    Ok(RunInput {
+    run_input_registered(
+        entry,
         arguments,
         working_directory,
-        script_directory,
+        &PathRegistrations::default(),
+    )
+    .map_err(unregistered_input_error)
+}
+
+fn unregistered_input_error(error: RunInputError) -> std::io::Error {
+    match error {
+        RunInputError::Input(error) => error,
+        RunInputError::Registration(_) => std::io::Error::other(text::UNEXPECTED_REGISTRATION),
+    }
+}
+
+/// 明示の登録を解決してから入口の起点と合わせ、実行時に使う起点を一度だけ固定する
+/// （設計書 02-09「Fixing path bases and preparing execution」）。
+pub fn run_input_registered(
+    entry: &EntrySpec,
+    arguments: Vec<String>,
+    working_directory: PathBuf,
+    registrations: &PathRegistrations,
+) -> Result<RunInput, RunInputError> {
+    let bases = resolve_run_bases(working_directory, registrations)?;
+    run_input_at(entry, arguments, &bases, None)
+}
+
+/// 一回の起動に共通の起点を固定する。各入口で HOME や登録先のリンクを調べ直さない
+/// （設計書 02-09「Fixing path bases and preparing execution」）。
+pub(crate) fn resolve_run_bases(
+    working_directory: PathBuf,
+    registrations: &PathRegistrations,
+) -> Result<RunBases, RunInputError> {
+    resolve_run_bases_with_home(working_directory, registrations, std::env::var_os("HOME"))
+}
+
+fn resolve_run_bases_with_home(
+    working_directory: PathBuf,
+    registrations: &PathRegistrations,
+    home: Option<OsString>,
+) -> Result<RunBases, RunInputError> {
+    let cwd = std::fs::canonicalize(&working_directory)
+        .and_then(|path| scope_path(&path))
+        .map_err(RunInputError::Input)?;
+    // HOME が解決できない場合は未束縛を保ち、必要な契約の検査へ渡す
+    // （設計書 02-09「Fixing path bases and preparing execution」）。別の起点で代用すると契約の対象が変わる。
+    let home = home
+        .filter(|value| value.to_str().is_some())
+        .and_then(|value| std::fs::canonicalize(value).ok())
+        .and_then(|path| scope_path(&path).ok());
+    let directory = |path: &RegistrationPath| {
+        resolve_registration(path, home.as_ref(), true).map(|(path, _)| path)
+    };
+    let work = registrations
+        .work
+        .as_ref()
+        .map(directory)
+        .transpose()
+        .map_err(|error| RunInputError::Registration(RegistrationError::Work(error.to_string())))?;
+    let tmp = registrations
+        .tmp
+        .as_ref()
+        .map(directory)
+        .transpose()
+        .map_err(|error| RunInputError::Registration(RegistrationError::Tmp(error.to_string())))?;
+    let secrets = match &registrations.secrets {
+        SecretsRegistration::Unspecified => None,
+        SecretsRegistration::Empty => Some(Vec::new()),
+        SecretsRegistration::Patterns(paths) => {
+            if paths.is_empty() {
+                return Err(RunInputError::Registration(RegistrationError::Secrets(
+                    text::NO_SECRET_PATHS.to_owned(),
+                )));
+            }
+            let mut patterns = paths
+                .iter()
+                .map(|path| {
+                    let (stem, kind) = resolve_registration(path, home.as_ref(), false)?;
+                    PathPattern::new(kind, stem).map_err(|_| invalid_path_base())
+                })
+                .collect::<std::io::Result<Vec<_>>>()
+                .map_err(|error| {
+                    RunInputError::Registration(RegistrationError::Secrets(error.to_string()))
+                })?;
+            // 表記の異なる登録でも、解決後の幹と種類が同じなら同じ範囲である
+            // （設計書 02-09「Fixing path bases and preparing execution」）。
+            patterns.sort_unstable();
+            patterns.dedup();
+            Some(patterns)
+        }
+    };
+    Ok(RunBases {
+        working_directory,
+        cwd,
+        home,
+        work,
+        tmp,
+        secrets,
     })
 }
 
+/// 共通の起点に入口の情報を加える。project の正規化済みの根を共有する場合は、
+/// その入口を選んだ根を渡す（設計書 02-09「Fixing path bases and preparing execution」）。
+pub(crate) fn run_input_at(
+    entry: &EntrySpec,
+    arguments: Vec<String>,
+    bases: &RunBases,
+    project_root: Option<&ScopePath>,
+) -> Result<RunInput, RunInputError> {
+    let path = std::fs::canonicalize(&entry.path).map_err(RunInputError::Input)?;
+    let script_directory = path
+        .parent()
+        .ok_or_else(|| RunInputError::Input(std::io::Error::other(text::SCRIPT_HAS_NO_PARENT)))?
+        .to_path_buf();
+    let script_base = scope_path(&script_directory).map_err(RunInputError::Input)?;
+    // project の根は入口を選んだディレクトリなので、リンク先の親とは別に固定する
+    // （設計書 02-09「Fixing path bases and preparing execution」）。
+    let root = match (entry.form, project_root) {
+        (EntryForm::SingleFile, None) => script_base,
+        (EntryForm::SingleFile, Some(_)) => {
+            return Err(RunInputError::Input(invalid_path_base()));
+        }
+        (EntryForm::Project, Some(root)) => root.clone(),
+        (EntryForm::Project, None) => std::fs::canonicalize(&entry.root)
+            .and_then(|path| scope_path(&path))
+            .map_err(RunInputError::Input)?,
+    };
+    let path_env = PathEnv::new(
+        root,
+        bases.cwd.clone(),
+        bases.home.clone(),
+        bases.work.clone(),
+        bases.tmp.clone(),
+        bases.secrets.clone(),
+    )
+    .map_err(|_| RunInputError::Input(invalid_path_base()))?;
+    Ok(RunInput {
+        arguments,
+        working_directory: bases.working_directory.clone(),
+        script_directory,
+        path_env,
+    })
+}
+
+fn resolve_registration(
+    registration: &RegistrationPath,
+    home: Option<&ScopePath>,
+    directory: bool,
+) -> std::io::Result<(ScopePath, PathKind)> {
+    let (base, parts, kind) = match registration {
+        RegistrationPath::Absolute(pattern) => (None, pattern.stem().parts(), pattern.kind()),
+        RegistrationPath::HomeRelative { suffix, kind } => (
+            Some(home.ok_or_else(|| std::io::Error::other(text::HOME_NOT_BOUND))?),
+            suffix.as_slice(),
+            *kind,
+        ),
+    };
+    // 登録型は埋め込み側でも作れるため、OS が語を正規化する前に要素を検証する
+    // （設計書 02-09「Fixing path bases and preparing execution」）。
+    if (directory && kind != PathKind::Exact)
+        || parts
+            .iter()
+            .any(|part| part.contains(['*', '?', '[', ']', '{', '}']))
+    {
+        return Err(invalid_path_base());
+    }
+    let stem = ScopePath::from_parts(parts.to_vec()).map_err(|_| invalid_path_base())?;
+    let mut path = PathBuf::from("/");
+    if let Some(base) = base {
+        path.extend(base.parts());
+    }
+    path.extend(stem.parts());
+    let resolved = canonicalize_registration(&path, directory)?;
+    Ok((scope_path(&resolved)?, kind))
+}
+
+fn canonicalize_registration(mut path: &Path, directory: bool) -> std::io::Result<PathBuf> {
+    use std::io::{Error, ErrorKind};
+
+    let mut missing = Vec::new();
+    loop {
+        // work/tmp は起点自身のリンクを固定できる既存のディレクトリに限る。
+        // 秘密の範囲では、リンクを辿らない検査で未作成の要素と実体がないリンクを区別する
+        // （設計書 02-09「Fixing path bases and preparing execution」）。
+        match std::fs::symlink_metadata(path) {
+            Ok(_) => {
+                let mut resolved = std::fs::canonicalize(path)?;
+                if (directory || !missing.is_empty()) && !std::fs::metadata(&resolved)?.is_dir() {
+                    return Err(Error::new(ErrorKind::NotADirectory, text::NOT_A_DIRECTORY));
+                }
+                resolved.extend(missing.into_iter().rev());
+                return Ok(resolved);
+            }
+            Err(error) if !directory && error.kind() == ErrorKind::NotFound => {
+                let (Some(parent), Some(name)) = (path.parent(), path.file_name()) else {
+                    return Err(error);
+                };
+                missing.push(name);
+                path = parent;
+            }
+            Err(error) => return Err(error),
+        }
+    }
+}
+
+fn scope_path(path: &Path) -> std::io::Result<ScopePath> {
+    let text = path.to_str().ok_or_else(invalid_path_encoding)?;
+    ScopePath::parse(text).map_err(|_| invalid_path_base())
+}
+
+#[cold]
+#[inline(never)]
+fn invalid_path_base() -> std::io::Error {
+    std::io::Error::new(std::io::ErrorKind::InvalidInput, text::INVALID_PATH_BASE)
+}
+
+#[cold]
+#[inline(never)]
+fn invalid_path_encoding() -> std::io::Error {
+    std::io::Error::new(std::io::ErrorKind::InvalidInput, text::PATH_NOT_UTF8)
+}
+
+mod text {
+    pub const MISSING_ENTRY_BASES: &str = "missing required bases for entry prototype";
+    pub const SCRIPT_HAS_NO_PARENT: &str = "script has no parent";
+    pub const PATH_NOT_UTF8: &str = "path base is not valid UTF-8";
+    pub const INVALID_PATH_BASE: &str = "invalid path base";
+    pub const HOME_NOT_BOUND: &str = "HOME could not be resolved";
+    pub const NOT_A_DIRECTORY: &str = "expected a directory";
+    pub const NO_SECRET_PATHS: &str = "expected at least one registered pattern";
+    pub const UNEXPECTED_REGISTRATION: &str = "registration error without a registration";
+}
+
 /// プロセス全体の中断の印を読む読み口を作り、`SIGINT`・`SIGTERM`（Windows では Ctrl-C と Ctrl-Break）を受ける設定をする
-/// （02-09「中断の要求」）。二度目の要求で OS の既定の振る舞いが起きるように、一度目の後に登録を戻す。
-/// CLI の `run` と `test` が、コマンドラインを解釈した後、検査の前に一度だけ呼ぶ（02-11「CLI の一回の実行」の手順 2）。
+/// （02-09「Interrupt requests」）。二度目の要求で OS の既定の振る舞いが起きるように、一度目の後に登録を戻す。
+/// CLI の `run` と `test` が、コマンドラインを解釈した後、検査の前に一度だけ呼ぶ（02-11「Single CLI execution」の手順 2）。
 pub fn process_interrupt() -> std::io::Result<Box<dyn InterruptSource>> {
     interrupt::register()
 }
 
 mod interrupt;
 
-/// 02-09「プログラムの実行の流れ」の手順 2〜5。実行ごとの状態を作り、`main` を最初のタスクとして実行し、
+/// 02-09「Program execution flow」の手順 2〜5。実行ごとの状態を作り、`main` を最初のタスクとして実行し、
 /// 出力の最後の転送を標準出力、標準エラー出力の順に行ってから、終わり方・終了状態・報告を返す。
 /// VM の実行を `runtime::panic::catch` で囲み、捕らえた panic は処理系の不具合（終了状態 3）にする。
 pub fn run_program(program: &CompiledProgram, env: RunEnv) -> RunEnd {
@@ -205,13 +477,20 @@ enum Entry {
     Test(TestTarget),
 }
 
-// `run_program` と `run_test` に共通の手順 2〜5（設計書 02-09「プログラムの実行の流れ」、02-11「テストの実行」）。
+// `run_program` と `run_test` に共通の手順 2〜5（設計書 02-09「Program execution flow」、02-11「Test execution」）。
 fn run_entry(
     program: &CompiledProgram,
     env: RunEnv,
     entry: &Entry,
     externals: crate::external::stats::ExecutionOptions,
 ) -> TestEnd {
+    let test = match entry {
+        Entry::Main => None,
+        Entry::Test(target) => Some(target),
+    };
+    if let Err(end) = check_run_bases(program, test, &env.input.path_env) {
+        return plain(*end);
+    }
     let seed = match getrandom::u64() {
         Ok(seed) => seed,
         Err(error) => {
@@ -260,7 +539,7 @@ fn run_entry(
     if let Some(end) = output_start_failure(&outputs) {
         return plain(end);
     }
-    // stdin を消費する前に、子へ継がせるストリームを個別に決める（設計書 02-11「実行の入力と結果」）。
+    // stdin を消費する前に、子へ継がせるストリームを個別に決める（設計書 02-11「Execution inputs and results」）。
     let process_stdio = super::io::services::ProcessStdio {
         inherit_stdin: matches!(env.stdin, StdinSource::Process),
         inherit_stdout: matches!(env.stdout, OutputTarget::Stdout),
@@ -288,7 +567,45 @@ fn run_entry(
     rt.dev_panic_after_first_write = env.dev_panic_after_first_write;
     run_vm_entry(program, env.vm, env.heap, rt, entry, externals)
 }
-// 書き込みを始める前に準備の失敗を報告する（設計書 02-09「プログラムの実行の流れ」）。
+/// VM と外部の資源を作る前に契約の入力を検査する
+/// （設計書 02-09「Fixing path bases and preparing execution」）。
+pub(crate) fn check_run_bases(
+    program: &CompiledProgram,
+    test: Option<&TestTarget>,
+    env: &PathEnv,
+) -> Result<(), Box<RunEnd>> {
+    use crate::types::scope::expr::{MissingBase, PathBase};
+    let proto = match test {
+        None => program.main,
+        Some(target) => Some(target.proto),
+    };
+    let Some(bases) = proto.and_then(|p| program.entry_bases.get(&p)) else {
+        return Err(Box::new(internal_end(text::MISSING_ENTRY_BASES)));
+    };
+    let Err(missing) = bases.ready(env) else {
+        return Ok(());
+    };
+    let name = match missing {
+        MissingBase::Base(PathBase::Root) => "{root}",
+        MissingBase::Base(PathBase::Cwd) => "{cwd}",
+        MissingBase::Base(PathBase::Home) => "{home}",
+        MissingBase::Base(PathBase::Work) => "{work}",
+        MissingBase::Base(PathBase::Tmp) => "{tmp}",
+        MissingBase::Secrets => "{secrets}",
+    };
+    Err(Box::new(RunEnd {
+        exit_code: EXIT_FAILURE,
+        end: EndKind::Stopped,
+        reports: vec![
+            crate::diag::DiagBuilder::new(crate::diag::DiagCode::R0302)
+                .arg("base", name)
+                .build(),
+        ],
+        ..internal_end_fields()
+    }))
+}
+
+// 書き込みを始める前に準備の失敗を報告する（設計書 02-09「Program execution flow」）。
 fn output_start_failure(
     outputs: &(super::io::output::OutputPort, super::io::output::OutputPort),
 ) -> Option<RunEnd> {
@@ -357,7 +674,7 @@ fn run_vm_entry(
             reason: StopReason::CheckFailed(_),
             release_failures,
         })) if matches!(entry, Entry::Test(_)) => match vm.take_check_failure() {
-            // 確認の失敗の報告は実行器が記録から作る（設計書 02-11「テストの実行」の表）。
+            // 確認の失敗の報告は実行器が記録から作る（設計書 02-11「Test execution」の表）。
             Some(failure) => TestEnd {
                 run: RunEnd {
                     exit_code: EXIT_FAILURE,
@@ -401,7 +718,7 @@ fn run_vm_entry(
     }
     // 最後の呼び出しから転送の完了までに受けた中断も、値で終わった実行に反映する。
     // 全タスクは終了済みなので止める手順は始めず、既に止まった理由と転送の失敗の報告は
-    // 変えない（設計書 02-09「中断の要求」「プログラムの実行の流れ」）。
+    // 変えない（設計書 02-09「Interrupt requests」「Program execution flow」）。
     if matches!(end.run.end, EndKind::Returned | EndKind::MainError) && rt.interrupt.requested() {
         end.run.end = EndKind::Interrupted;
         end.run.exit_code = EXIT_INTERRUPTED;
@@ -417,7 +734,7 @@ use crate::runtime::{Stop, Stream};
 use crate::vm::{MainOutcome, StopReason, VmStep};
 
 // VM が写した同じ panic だけをまとめ、別の不具合の記録を残す
-// （設計書 02-10「処理系の不具合と処理系の制限の報告」）。
+// （設計書 02-10「Reporting internal errors and implementation limits」）。
 fn record_internal_panic(
     end: &mut TestEnd,
     panic: &super::panic::PanicReport,
@@ -578,8 +895,311 @@ mod tests {
         clippy::arithmetic_side_effects
     )]
     use super::*;
+    use crate::modules::EntryForm;
     mod interrupt;
+    mod registered_bases;
     mod test_entry;
+
+    fn run_input_with_home(
+        entry: &EntrySpec,
+        arguments: Vec<String>,
+        working_directory: PathBuf,
+        home: Option<OsString>,
+    ) -> std::io::Result<RunInput> {
+        let bases =
+            resolve_run_bases_with_home(working_directory, &PathRegistrations::default(), home)
+                .map_err(unregistered_input_error)?;
+        run_input_at(entry, arguments, &bases, None).map_err(unregistered_input_error)
+    }
+    // 関門: 公開の run_input で基準の決定と失敗を確かめる。環境の変更は子プロセスへ限る。
+    // 実行後の読み口も同じ値を返し、リンクの付け替えで契約の対象が変わらないことを守る
+    // （設計書 02-09「Fixing path bases and preparing execution」）。
+    #[test]
+    fn path_env_is_fixed_once_from_entry() {
+        use crate::builtins::iface::IoServices;
+        use crate::types::scope::expr::PathBase;
+        use std::os::unix::ffi::OsStringExt;
+        use std::os::unix::fs::symlink;
+
+        const CASE: &str = "BENITOITE_TEST_PATH_ENV_CASE";
+        if let Some(case) = std::env::var_os(CASE) {
+            let entry = EntrySpec {
+                path: "entry.bnt".into(),
+                display_name: "entry.bnt".into(),
+                // 単体指定の根は `.` だが、実行の Root はリンク先の親である
+                // （設計書 02-09「Fixing path bases and preparing execution」）。
+                root: ".".into(),
+                requested: "entry.bnt".into(),
+                form: EntryForm::SingleFile,
+            };
+            let result = run_input(&entry, vec!["argument".into()], "../cwd-link".into());
+            if case != "valid" {
+                assert_eq!(
+                    result.unwrap().path_env.lookup(PathBase::Home),
+                    None,
+                    "{case:?}"
+                );
+                return;
+            }
+            let input = result.unwrap();
+            let base = std::env::current_dir()
+                .unwrap()
+                .parent()
+                .unwrap()
+                .to_path_buf();
+            let expected_path = |name: &str| {
+                crate::types::scope::Path::parse(base.join(name).to_str().unwrap()).unwrap()
+            };
+            assert_eq!(
+                input.path_env.lookup(PathBase::Root),
+                Some(&expected_path("scripts"))
+            );
+            assert_eq!(
+                input.path_env.lookup(PathBase::Cwd),
+                Some(&expected_path("cwd"))
+            );
+            assert_eq!(
+                input.path_env.lookup(PathBase::Home),
+                Some(&expected_path("home"))
+            );
+            assert_eq!(input.arguments, ["argument"]);
+            assert_eq!(input.script_directory, base.join("scripts"));
+            let direct_entry = EntrySpec {
+                path: base.join("scripts/main.bnt"),
+                requested: base.join("scripts/main.bnt"),
+                ..entry
+            };
+            let direct = run_input(&direct_entry, Vec::new(), base.join("cwd")).unwrap();
+            assert_eq!(direct.path_env, input.path_env);
+            let snapshot = input.path_env.clone();
+            for link in ["cwd-link", "home-link"] {
+                std::fs::remove_file(base.join(link)).unwrap();
+                symlink(base.join("other"), base.join(link)).unwrap();
+            }
+            std::fs::remove_file("entry.bnt").unwrap();
+            symlink(base.join("other/main.bnt"), "entry.bnt").unwrap();
+            // 環境の読み口は新しいリンク先を観測するが、保存済みの σ は変わらない。
+            assert_eq!(
+                std::fs::canonicalize("entry.bnt").unwrap(),
+                base.join("other/main.bnt")
+            );
+            assert_eq!(
+                std::fs::canonicalize(std::env::var_os("HOME").unwrap()).unwrap(),
+                base.join("other")
+            );
+            let fixed = crate::builtins::funcs::fixed_io::FixedIo::new(input.clone());
+            assert_eq!(fixed.path_env(), &snapshot);
+            let mut runtime = crate::vm::dispatch::test_support::TestIo::new(input);
+            let mut resources = crate::runtime::io::resources::ResourceTable::default();
+            let view = crate::runtime::io::services::IoView {
+                rt: &mut runtime.rt,
+                resources: &mut resources,
+            };
+            assert_eq!(view.path_env(), &snapshot);
+            return;
+        }
+
+        for case in [
+            "valid",
+            "unset",
+            "missing-directory",
+            "non-utf8",
+            "dangling-link",
+        ] {
+            let fixture = PathEnvDirectory::new();
+            let base = &fixture.0;
+            for name in ["scripts", "cwd", "home", "other"] {
+                std::fs::create_dir(base.join(name)).unwrap();
+            }
+            std::fs::write(base.join("scripts/main.bnt"), "").unwrap();
+            std::fs::write(base.join("other/main.bnt"), "").unwrap();
+            // 祖先のパッケージの設定を入口の root の決定へ使わない（設計書 02-09「Fixing path bases and preparing execution」）。
+            std::fs::write(base.join("package.bnt"), "invalid package contents").unwrap();
+            symlink(base.join("scripts/main.bnt"), base.join("cwd/entry.bnt")).unwrap();
+            symlink(base.join("cwd"), base.join("cwd-link")).unwrap();
+            symlink(base.join("home"), base.join("home-link")).unwrap();
+            let mut command = std::process::Command::new(std::env::current_exe().unwrap());
+            command
+                .args([
+                    "--exact",
+                    "runtime::run::tests::path_env_is_fixed_once_from_entry",
+                ])
+                .current_dir(base.join("cwd"))
+                .env(CASE, case)
+                .env("HOME", base.join("home-link"));
+            match case {
+                "unset" => {
+                    command.env_remove("HOME");
+                }
+                "missing-directory" => {
+                    command.env("HOME", base.join("absent"));
+                }
+                "non-utf8" => {
+                    command.env("HOME", OsString::from_vec(vec![b'/', b'h', 0xff]));
+                }
+                "dangling-link" => {
+                    std::fs::remove_file(base.join("home-link")).unwrap();
+                    symlink(base.join("absent"), base.join("home-link")).unwrap();
+                }
+                _ => {}
+            }
+            let output = command.output().unwrap();
+            assert!(
+                output.status.success(),
+                "{case}: {:?}\n{}\n{}",
+                output.status,
+                String::from_utf8_lossy(&output.stdout),
+                String::from_utf8_lossy(&output.stderr)
+            );
+        }
+    }
+
+    #[test]
+    fn missing_home_leaves_home_unbound() {
+        use crate::types::scope::expr::PathBase;
+        use std::os::unix::ffi::OsStringExt;
+        use std::os::unix::fs::symlink;
+
+        let fixture = PathEnvDirectory::new();
+        let base = &fixture.0;
+        let entry = EntrySpec {
+            path: base.join("main.bnt"),
+            display_name: "main.bnt".into(),
+            root: base.clone(),
+            requested: base.join("main.bnt"),
+            form: EntryForm::SingleFile,
+        };
+        std::fs::write(&entry.path, "").unwrap();
+        std::fs::create_dir(base.join("home")).unwrap();
+        symlink(base.join("absent"), base.join("dangling")).unwrap();
+        let non_utf8 = base.join(OsString::from_vec(vec![b'h', 0xff]));
+        for (name, home, expected_home) in [
+            ("unset", None, None),
+            (
+                "missing-directory",
+                Some(base.join("absent").into_os_string()),
+                None,
+            ),
+            (
+                "dangling-link",
+                Some(base.join("dangling").into_os_string()),
+                None,
+            ),
+            ("non-utf8", Some(non_utf8.into_os_string()), None),
+            (
+                "valid",
+                Some(base.join("home").into_os_string()),
+                Some(
+                    crate::types::scope::Path::parse(base.join("home").to_str().unwrap()).unwrap(),
+                ),
+            ),
+        ] {
+            let input = run_input_with_home(&entry, Vec::new(), base.clone(), home).unwrap();
+            assert_eq!(
+                input.path_env.lookup(PathBase::Home),
+                expected_home.as_ref(),
+                "{name}"
+            );
+            let expected_base = crate::types::scope::Path::parse(base.to_str().unwrap()).unwrap();
+            assert_eq!(
+                input.path_env.lookup(PathBase::Root),
+                Some(&expected_base),
+                "{name}"
+            );
+            assert_eq!(
+                input.path_env.lookup(PathBase::Cwd),
+                Some(&expected_base),
+                "{name}"
+            );
+        }
+        for (name, entry_path, cwd) in [
+            ("missing-root", base.join("absent.bnt"), base.clone()),
+            ("missing-cwd", entry.path.clone(), base.join("absent")),
+        ] {
+            let invalid_entry = EntrySpec {
+                requested: entry_path.clone(),
+                path: entry_path,
+                ..entry.clone()
+            };
+            assert_eq!(
+                run_input_with_home(&invalid_entry, Vec::new(), cwd, None)
+                    .unwrap_err()
+                    .kind(),
+                std::io::ErrorKind::NotFound,
+                "{name}"
+            );
+        }
+    }
+
+    #[test]
+    fn program_without_home_runs_without_home() {
+        use crate::types::scope::expr::PathBase;
+
+        let fixture = PathEnvDirectory::new();
+        let source = "function main() -> Unit\n ()\nend function\n";
+        let entry = EntrySpec {
+            path: fixture.0.join("main.bnt"),
+            display_name: "main.bnt".into(),
+            root: fixture.0.clone(),
+            requested: fixture.0.join("main.bnt"),
+            form: EntryForm::SingleFile,
+        };
+        std::fs::write(&entry.path, source).unwrap();
+        let input = run_input_with_home(&entry, Vec::new(), fixture.0.clone(), None).unwrap();
+        assert_eq!(input.path_env.lookup(PathBase::Home), None);
+        let program = compiled(source);
+        for mode in [ExecMode::Direct, ExecMode::Request] {
+            let mut env = environment();
+            env.input = input.clone();
+            env.mode = mode;
+            let end = run_program(&program, env);
+            assert_eq!(end.end, EndKind::Returned, "{:?}", end.reports);
+            assert_eq!(end.exit_code, EXIT_OK);
+            assert!(end.reports.is_empty(), "{:?}", end.reports);
+        }
+    }
+
+    #[test]
+    fn path_env_leaves_work_tmp_secrets_unbound() {
+        use crate::types::scope::expr::PathBase;
+        let fixture = PathEnvDirectory::new();
+        let path = fixture.0.join("main.bnt");
+        std::fs::write(&path, "").unwrap();
+        let entry = EntrySpec {
+            requested: path.clone(),
+            path,
+            display_name: "main.bnt".into(),
+            root: fixture.0.clone(),
+            form: EntryForm::SingleFile,
+        };
+        let input = run_input(&entry, Vec::new(), fixture.0.clone()).unwrap();
+        assert_eq!(input.path_env.lookup(PathBase::Work), None);
+        assert_eq!(input.path_env.lookup(PathBase::Tmp), None);
+        assert_eq!(input.path_env.secrets(), None);
+    }
+
+    struct PathEnvDirectory(PathBuf);
+    impl PathEnvDirectory {
+        fn new() -> Self {
+            for attempt in 0..1000 {
+                let path = std::env::temp_dir().join(format!(
+                    "benitoite-path-env-{}-{attempt}",
+                    std::process::id()
+                ));
+                match std::fs::create_dir(&path) {
+                    Ok(()) => return Self(std::fs::canonicalize(path).unwrap()),
+                    Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
+                    Err(error) => panic!("cannot create path environment fixture: {error}"),
+                }
+            }
+            panic!("no unused path environment fixture directory")
+        }
+    }
+    impl Drop for PathEnvDirectory {
+        fn drop(&mut self) {
+            let _removed = std::fs::remove_dir_all(&self.0);
+        }
+    }
     fn compiled(source: &str) -> CompiledProgram {
         crate::pipeline::on_large_stack(|| {
             let checked = crate::pipeline::check_text(
@@ -591,14 +1211,290 @@ mod tests {
                 },
             );
             assert!(checked.program.is_some(), "{:?}", checked.diagnostics);
-            let core = crate::pipeline::desugar_checked(checked.program.as_ref().unwrap()).unwrap();
-            crate::pipeline::compile(&core, checked.sources).unwrap()
+            let checked_program = checked.program.as_ref().unwrap();
+            let core = crate::pipeline::desugar_checked(checked_program).unwrap();
+            crate::pipeline::compile(&core, checked.sources, &checked_program.types.narrowed)
+                .unwrap()
         })
         .unwrap()
     }
+    fn contract_source(base: Option<&str>) -> String {
+        let uses = base.map_or_else(String::new, |base| format!(", File.Read[\"{{{base}}}\"]"));
+        format!(
+            "import Benitoite.Unofficial.IO.Console\nimport Benitoite.Unofficial.IO.File\nfunction main() -> Unit uses Console.Write{uses}\n Console.write(\"started\")\nend function\n"
+        )
+    }
+
+    fn assert_prepared_run(program: &CompiledProgram, env: RunEnv, missing: Option<&str>) {
+        let OutputTarget::Capture(out) = &env.stdout else {
+            panic!("capture missing")
+        };
+        let out = Arc::clone(out);
+        let end = run_program(program, env);
+        if let Some(name) = missing {
+            assert_eq!(end.end, EndKind::Stopped);
+            assert_eq!(end.exit_code, EXIT_FAILURE);
+            assert_eq!(end.reports.len(), 1);
+            assert_eq!(end.reports[0].code, Some(crate::diag::DiagCode::R0302));
+            assert!(end.reports[0].message.contains(name), "{:?}", end.reports);
+            assert!(out.lock().unwrap().is_empty());
+        } else {
+            assert_eq!(end.end, EndKind::Returned, "{:?}", end.reports);
+            assert_eq!(end.exit_code, EXIT_OK);
+            assert!(end.reports.is_empty());
+            assert_eq!(out.lock().unwrap().as_slice(), b"started");
+        }
+    }
+
+    #[test]
+    fn unbound_required_base_stops_before_main() {
+        use crate::types::scope::Path;
+        use crate::types::scope::expr::{PathBase, PathEnv};
+        let mut rows: Vec<_> = ["work", "tmp", "secrets"]
+            .into_iter()
+            .map(|base| (base, contract_source(Some(base))))
+            .collect();
+        // Lean: Required.base / Child.ty.data → constructor。使わない欄も実行前に必要とする。
+        rows.push((
+            "work",
+            r#"
+import Benitoite.Unofficial.IO.Console
+import Benitoite.Unofficial.Scope
+data Choice
+ Empty
+ Hidden(Scope.PathIn["{work}/x"])
+end data
+function main() -> Unit uses Console.Write
+ bind _ <- Choice.Empty
+ Console.write("started")
+end function
+"#
+            .into(),
+        ));
+        // Lean: Required.secrets / Child.ty.dict → typeclass → 呼ばないメソッドの契約。
+        rows.push((
+            "secrets",
+            r#"
+import Benitoite.Unofficial.IO.Console
+import Benitoite.Unofficial.IO.File
+trait Readable[T]
+ function unused(value: T) -> Unit uses File.Read["{secrets}"]
+end trait
+implement Readable[Integer]
+ function unused(value: Integer) -> Unit uses File.Read["{secrets}"]
+  ()
+ end function
+end implement
+function needs[T: Readable](value: T) -> Unit
+ ()
+end function
+function main() -> Unit uses Console.Write
+ needs(1)
+ Console.write("started")
+end function
+"#
+            .into(),
+        ));
+        for (base, source) in rows {
+            let program = compiled(&source);
+            let required = &program.entry_bases[&program.main.unwrap()];
+            assert_eq!(required.secrets, base == "secrets");
+            assert_eq!(required.bases.contains(&PathBase::Work), base == "work");
+            for mode in [ExecMode::Direct, ExecMode::Request] {
+                let mut env = environment();
+                env.mode = mode;
+                assert_prepared_run(&program, env, Some(base));
+                let mut env = environment();
+                env.mode = mode;
+                let path = Path::parse("/bound").unwrap();
+                env.input.path_env = PathEnv::new(
+                    path.clone(),
+                    path.clone(),
+                    None,
+                    Some(path.clone()),
+                    Some(path),
+                    Some(vec![]),
+                )
+                .unwrap();
+                // secrets の明示の空一覧は「束縛済み」である（PathEnv.Ready）。
+                assert_prepared_run(&program, env, None);
+            }
+        }
+        // TestTarget の原型ごとに別の契約を使い、main の契約を代用しない。
+        let prepared = crate::runtime::assert::tests::prepare(
+            r#"
+import Benitoite.Unofficial.IO.Console
+import Benitoite.Unofficial.IO.File
+@test
+function blocked() -> Unit uses Console.Write, File.Read["{work}"]
+ Console.write("started")
+end function
+@test
+function available() -> Unit uses Console.Write
+ Console.write("started")
+end function
+"#,
+        );
+        for name in ["blocked", "available"] {
+            let env = environment();
+            let OutputTarget::Capture(out) = &env.stdout else {
+                panic!("capture missing")
+            };
+            let out = Arc::clone(out);
+            let end = run_test(
+                &prepared.program,
+                prepared.target(name, MainKind::Unit),
+                env,
+            )
+            .run;
+            if name == "blocked" {
+                assert_eq!(end.reports[0].code, Some(crate::diag::DiagCode::R0302));
+                assert_eq!(end.exit_code, EXIT_FAILURE);
+                assert!(out.lock().unwrap().is_empty());
+            } else {
+                assert_eq!(end.exit_code, EXIT_OK, "{:?}", end.reports);
+                assert_eq!(out.lock().unwrap().as_slice(), b"started");
+            }
+        }
+        let mut program = compiled(&contract_source(None));
+        program.entry_bases.clear();
+        let env = environment();
+        let OutputTarget::Capture(out) = &env.stdout else {
+            panic!("capture missing")
+        };
+        let out = Arc::clone(out);
+        let end = run_program(&program, env);
+        assert_eq!(end.end, EndKind::Internal);
+        assert_eq!(end.exit_code, EXIT_INTERNAL);
+        assert!(out.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn missing_home_rejects_only_home_contracts() {
+        let fixture = PathEnvDirectory::new();
+        for needs_home in [false, true] {
+            let source = contract_source(needs_home.then_some("home"));
+            let entry = EntrySpec {
+                path: fixture.0.join("main.bnt"),
+                display_name: "main.bnt".into(),
+                root: fixture.0.clone(),
+                requested: fixture.0.join("main.bnt"),
+                form: EntryForm::SingleFile,
+            };
+            std::fs::write(&entry.path, &source).unwrap();
+            let input = run_input_with_home(&entry, vec![], fixture.0.clone(), None).unwrap();
+            let program = compiled(&source);
+            for mode in [ExecMode::Direct, ExecMode::Request] {
+                let mut env = environment();
+                env.mode = mode;
+                env.input = input.clone();
+                assert_prepared_run(&program, env, needs_home.then_some("home"));
+            }
+        }
+    }
+
+    #[test]
+    fn unset_home_child_process_follows_required_bases() {
+        const CHILD: &str = "BENITOITE_TEST_REQUIRED_BASES_CHILD";
+        if std::env::var_os(CHILD).is_some() {
+            assert!(std::env::var_os("HOME").is_none());
+            let fixture = PathEnvDirectory::new();
+            for needs_home in [false, true] {
+                let source = contract_source(needs_home.then_some("home"));
+                let entry = EntrySpec {
+                    path: fixture.0.join("main.bnt"),
+                    display_name: "main.bnt".into(),
+                    root: fixture.0.clone(),
+                    requested: fixture.0.join("main.bnt"),
+                    form: EntryForm::SingleFile,
+                };
+                std::fs::write(&entry.path, &source).unwrap();
+                let input = run_input(&entry, vec![], fixture.0.clone()).unwrap();
+                assert!(
+                    input
+                        .path_env
+                        .lookup(crate::types::scope::expr::PathBase::Home)
+                        .is_none()
+                );
+                if !needs_home {
+                    let registration = PathRegistrations {
+                        work: Some(RegistrationPath::HomeRelative {
+                            suffix: Vec::new(),
+                            kind: PathKind::Exact,
+                        }),
+                        ..PathRegistrations::default()
+                    };
+                    assert!(matches!(
+                        run_input_registered(&entry, vec![], fixture.0.clone(), &registration),
+                        Err(RunInputError::Registration(RegistrationError::Work(reason)))
+                            if reason == text::HOME_NOT_BOUND
+                    ));
+                }
+                let program = compiled(&source);
+                let mut env = environment();
+                env.input = input;
+                assert_prepared_run(&program, env, needs_home.then_some("home"));
+            }
+            return;
+        }
+        let home_before = std::env::var_os("HOME");
+        let output = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "runtime::run::tests::unset_home_child_process_follows_required_bases",
+            ])
+            .env(CHILD, "1")
+            .env_remove("HOME")
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{}\n{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert_eq!(std::env::var_os("HOME"), home_before);
+    }
+
+    #[test]
+    fn root_cwd_are_always_ready() {
+        use crate::types::scope::expr::{PathBase, RequiredBases};
+        let fixture = PathEnvDirectory::new();
+        for base in ["root", "cwd"] {
+            let source = contract_source(Some(base));
+            let entry = EntrySpec {
+                path: fixture.0.join("main.bnt"),
+                display_name: "main.bnt".into(),
+                root: fixture.0.clone(),
+                requested: fixture.0.join("main.bnt"),
+                form: EntryForm::SingleFile,
+            };
+            std::fs::write(&entry.path, &source).unwrap();
+            let input = run_input_with_home(&entry, vec![], fixture.0.clone(), None).unwrap();
+            let required = RequiredBases {
+                bases: [PathBase::Root, PathBase::Cwd].into_iter().collect(),
+                secrets: false,
+            };
+            assert_eq!(required.ready(&input.path_env), Ok(()));
+            let program = compiled(&source);
+            let mut env = environment();
+            env.input = input;
+            assert_prepared_run(&program, env, None);
+        }
+    }
+
     fn environment() -> RunEnv {
         RunEnv {
             input: RunInput {
+                path_env: crate::types::scope::expr::PathEnv::new(
+                    crate::types::scope::Path::parse("/scripts").unwrap(),
+                    crate::types::scope::Path::parse("/work").unwrap(),
+                    Some(crate::types::scope::Path::parse("/home").unwrap()),
+                    None,
+                    None,
+                    None,
+                )
+                .unwrap(),
                 arguments: vec![],
                 working_directory: "/".into(),
                 script_directory: "/".into(),
@@ -663,7 +1559,7 @@ mod tests {
             );
         }
     }
-    // 起動の失敗は書き込みを待たず終了状態 3 になる（設計書 02-09「プログラムの実行の流れ」）。
+    // 起動の失敗は書き込みを待たず終了状態 3 になる（設計書 02-09「Program execution flow」）。
     #[test]
     fn output_thread_start_failure_stops_before_execution() {
         use super::super::io::output::{OutputPort, WriterShared};
@@ -716,7 +1612,7 @@ mod tests {
     // 短い出力を非端末のバッファに残し、write の中で初めて印を立てるので、転送前に印を
     // 読む退行と、転送の失敗の報告を失う退行、既に止まった理由を中断で置き換える退行を
     // 捕まえる。既存の中断のテストは最初から印を立てるので、転送前後の順序は確かめない
-    // （設計書 02-09「中断の要求」「プログラムの実行の流れ」）。
+    // （設計書 02-09「Interrupt requests」「Program execution flow」）。
     #[test]
     fn writer_failure_and_panic_finish_with_the_required_reports() {
         use std::sync::atomic::{AtomicBool, Ordering};
@@ -1052,10 +1948,10 @@ use crate::bytecode::program::{MainKind, ProtoIdx};
 use crate::runtime::ReleaseFailure;
 use crate::runtime::assert::{AssertTable, CheckFailure};
 
-/// テストの関数一つの実行の指定（02-11「テストの実行」）。
+/// テストの関数一つの実行の指定（02-11「Test execution」）。
 #[derive(Clone, Debug)]
 pub struct TestTarget {
-    /// テストの関数の原型（`CompiledProgram::top_fns` から引く。設計書 02-07「コンパイル済みプログラム」）
+    /// テストの関数の原型（`CompiledProgram::top_fns` から引く。設計書 02-07「Compiled program」）
     pub proto: ProtoIdx,
     /// 戻り値の型（`Unit` か `Result[Unit, String]`）
     pub kind: MainKind,
@@ -1066,7 +1962,7 @@ pub struct TestTarget {
 /// テストの関数一つの実行の結果。
 #[derive(Debug)]
 pub struct TestEnd {
-    /// 終わり方と報告（設計書 02-11「テストの実行」）
+    /// 終わり方と報告（設計書 02-11「Test execution」）
     pub run: RunEnd,
     /// `run.end` が `EndKind::CheckFailed` のときの確認の失敗の記録
     pub check_failure: Option<CheckFailure>,
@@ -1074,7 +1970,7 @@ pub struct TestEnd {
     pub release_failures: Vec<ReleaseFailure>,
 }
 
-/// テストの関数を、引数なしで最初のタスクとして実行する（設計書 02-11「テストの実行」）。
+/// テストの関数を、引数なしで最初のタスクとして実行する（設計書 02-11「Test execution」）。
 /// VM の実行を `runtime::panic::catch` で囲み、捕らえた panic は処理系の不具合（終了状態 3）にする。
 pub fn run_test(program: &CompiledProgram, target: TestTarget, env: RunEnv) -> TestEnd {
     run_entry(program, env, &Entry::Test(target), Default::default())

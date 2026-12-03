@@ -1,0 +1,6 @@
+function g(n: Integer) -> Result[Option[Integer{v | 0 < v}], String]
+  return Result.Ok(Option.Some(n))
+end function
+function main() -> Unit
+  ()
+end function

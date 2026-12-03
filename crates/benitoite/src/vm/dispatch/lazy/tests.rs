@@ -1,4 +1,4 @@
-//! Lazy の状態遷移、枠の根、深い連鎖の検査（設計書 02-08「明示遅延」）。
+//! Lazy の状態遷移、枠の根、深い連鎖の検査（設計書 02-08「Explicit laziness」）。
 
 use super::*;
 use crate::bytecode::asm::ProgramBuilder;
@@ -10,6 +10,15 @@ use crate::vm::{FRAME_COST, REG_COST, Vm};
 
 fn io() -> TestIo {
     TestIo::new(RunInput {
+        path_env: crate::types::scope::expr::PathEnv::new(
+            crate::types::scope::Path::parse("/scripts").unwrap(),
+            crate::types::scope::Path::parse("/work").unwrap(),
+            Some(crate::types::scope::Path::parse("/home").unwrap()),
+            None,
+            None,
+            None,
+        )
+        .unwrap(),
         arguments: vec![],
         working_directory: "/".into(),
         script_directory: "/".into(),
@@ -40,7 +49,7 @@ fn lazy_captures_and_update_frame_survive_collection_and_cache_the_result() {
     check_lazy_capture_and_result();
 }
 
-/// 回収と結果の書き込みを同じ小さなケースで Miri からも通す（設計書 07-03「ヒープとランタイムの確かめ方（初回リリース版）」）。
+/// 回収と結果の書き込みを同じ小さなケースで Miri からも通す（設計書 07-03「Verifying the heap and runtime (first release)」）。
 pub(crate) fn check_lazy_capture_and_result() {
     let mut b = ProgramBuilder::new();
     b.program.main_kind = MainKind::Result;
@@ -68,10 +77,10 @@ pub(crate) fn check_lazy_capture_and_result() {
     let mut vm = vm(&program, config);
     vm.heap.epoch(|ctx| {
         let captured = ctx
-            .alloc_str("only in the lazy capture", "R22 test")
+            .alloc_str("only in the lazy capture", "lazy test")
             .unwrap();
         let stale = ctx
-            .alloc_str("stale result must be cleared", "R22 test")
+            .alloc_str("stale result must be cleared", "lazy test")
             .unwrap();
         ctx.store(&mut vm.state.segment_mut().unwrap().regs[3], captured);
         ctx.store(&mut vm.state.segment_mut().unwrap().regs[1], stale);
@@ -229,7 +238,7 @@ fn stopping_a_lazy_body_restores_before_and_preserves_its_captures() {
     let program = b.finish(main).unwrap();
     let mut vm = vm(&program, VmConfig::default());
     let observed = vm.heap.epoch(|ctx| {
-        let capture = ctx.alloc_str("kept after stop", "R22 test").unwrap();
+        let capture = ctx.alloc_str("kept after stop", "lazy test").unwrap();
         let func = ctx
             .alloc_fields(FieldsKind::Func, body.0, &[capture])
             .unwrap();
@@ -312,8 +321,8 @@ fn update_unwind_obeys_every_cause_and_rejects_non_evaluating_states() {
         });
         let mut rt = RunState::new(VmConfig::default(), 0);
         let root = heap.epoch(|ctx| {
-            let body = ctx.alloc_str("body to restore", "R22 test").unwrap();
-            let returned = ctx.alloc_str("cached result", "R22 test").unwrap();
+            let body = ctx.alloc_str("body to restore", "lazy test").unwrap();
+            let returned = ctx.alloc_str("cached result", "lazy test").unwrap();
             rt.returning = Some(ReturnWork {
                 value: ctx.new_slot(returned),
                 dest: ReturnDest::Pending,

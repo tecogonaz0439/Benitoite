@@ -1,0 +1,18 @@
+type Pos = Integer{v | 0 < v}
+trait C[T]
+  function f(x: T) -> Integer
+end trait
+implement C[Integer]
+  function f(x: Integer) -> Integer
+    return x
+  end function
+end implement
+function g[T: C](x: T) -> Integer
+  return C.f(x)
+end function
+function h(p: Pos) -> Integer
+  return g(p)
+end function
+function main() -> Unit
+  ()
+end function

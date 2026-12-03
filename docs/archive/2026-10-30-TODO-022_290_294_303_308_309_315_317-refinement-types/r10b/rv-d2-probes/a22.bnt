@@ -1,0 +1,6 @@
+data D
+  C(n: Integer, g: function(x: Integer{v | n < v}) -> Unit)
+end data
+function main() -> Unit
+  ()
+end function

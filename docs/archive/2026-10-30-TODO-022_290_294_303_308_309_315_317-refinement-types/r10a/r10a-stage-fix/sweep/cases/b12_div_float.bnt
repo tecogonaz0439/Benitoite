@@ -1,0 +1,9 @@
+function needl(xs: List[Float{v | 1.0 < v}]) -> Unit
+  ()
+end function
+function bad(x: Float{v | 1.0 < v}) -> Unit
+  needl([x / x])
+end function
+function main() -> Unit
+  ()
+end function

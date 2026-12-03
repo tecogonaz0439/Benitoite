@@ -1,0 +1,27 @@
+{
+  "base": "27860e58413678210b07865ee280c5ab54b02ce1",
+  "elapsed_seconds": 333.214,
+  "failures": [
+    "runtime::io::http::tests::continue_waits_for_writable_before_reading_body_and_sends_once",
+    "runtime::io::http::tests::rejected_connection_closes_only_after_discard_limit",
+    "runtime::io::http::tests::rejected_connection_closes_when_peer_shuts_down_write",
+    "runtime::io::http::tests::rejected_connection_deadline_survives_registration_retry",
+    "runtime::io::http::tests::resume_finishes_pending_response_without_replacement_bytes",
+    "runtime::io::http::tests::stopping_an_exchange_with_a_pending_or_dispatched_release_closes_without_waiting"
+  ],
+  "status": "local_checks_completed_with_six_known_sandbox_failures",
+  "files": [
+    {
+      "path": "crates/benitoite/src/ir/desugar/exprs.rs",
+      "sha256": "8bdd10986aebb7093c7ba0963e97d2700d3d042aab2e90f32419e0b3952db798"
+    },
+    {
+      "path": "crates/benitoite/tests/runtime_builtins.rs",
+      "sha256": "c85f6078b9252269e60837ccecb814bfe20015122d64ba0d1e2e18e86bee1c60"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/results.md",
+      "sha256": "f06b549e8862b95cb56e1bf38d67fdad5ae10709f70e0e8ecf24753aecb753e5"
+    }
+  ]
+}

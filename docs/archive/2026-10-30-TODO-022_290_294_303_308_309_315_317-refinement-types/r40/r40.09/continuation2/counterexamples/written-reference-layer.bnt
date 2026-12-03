@@ -1,0 +1,10 @@
+function f(x: Integer{v | 0 < v}) -> Unit uses State
+ bind p: Integer{v | 0 < v} <- x
+ bind original <- Reference.new(p)
+ bind r: Reference[Integer] <- original
+ ()
+end function
+
+function main() -> Unit
+  ()
+end function

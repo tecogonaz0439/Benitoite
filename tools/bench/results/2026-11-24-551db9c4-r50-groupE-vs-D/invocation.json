@@ -1,0 +1,15 @@
+{
+  "command": [
+    "tools/bench/compare/run.py",
+    "--tier",
+    "short",
+    "--state",
+    "before=8cfa96f4326542dfc0a6030a11f73c2702348afb",
+    "--state",
+    "after=551db9c4fbff60e6da70fe4de0266308d26c98d7",
+    "--name",
+    "r50-groupE-vs-D"
+  ],
+  "seconds": 212.064577708,
+  "resumed": false
+}

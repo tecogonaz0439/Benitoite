@@ -1,0 +1,8 @@
+import Benitoite.Unofficial.NonEmptyList
+import Benitoite.Trait
+function narrow(xs: NonEmptyList.NonEmptyList[Integer], ys: NonEmptyList.NonEmptyList[Integer]) -> NonEmptyList.NonEmptyList[Integer]
+  return Trait.Semigroup.combine(x: xs, y: ys)
+end function
+function main() -> Unit
+  ()
+end function

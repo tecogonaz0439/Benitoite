@@ -1,0 +1,698 @@
+[
+  {
+    "name": "actual-set-reference-inline",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/actual-set-reference-inline.bnt",
+    "sha256": "599962956be5f5002ad9ea8f95e17a795ae790f5bffb459893cef5ec89482dfb",
+    "exit": 2,
+    "seconds": 0.036,
+    "diagnostics": [
+      {
+        "code": "E0401",
+        "helps": [],
+        "kind": "check",
+        "message": "mismatched types",
+        "notes": [],
+        "primary": {
+          "end": {
+            "column": 29,
+            "line": 4,
+            "offset": 161
+          },
+          "file": "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/actual-set-reference-inline.bnt",
+          "label": "expected `Reference[Set[Integer]]`, found `Reference[Set[Integer]]`",
+          "start": {
+            "column": 28,
+            "line": 4,
+            "offset": 160
+          }
+        },
+        "secondary": [],
+        "severity": "error"
+      }
+    ]
+  },
+  {
+    "name": "actual-set-reference-local",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/actual-set-reference-local.bnt",
+    "sha256": "f44411effc480c709422212e54d2aaae0537f0bc78e025fb01a88dbc12ce25a5",
+    "exit": 2,
+    "seconds": 0.0351,
+    "diagnostics": [
+      {
+        "code": "E0401",
+        "helps": [],
+        "kind": "check",
+        "message": "mismatched types",
+        "notes": [],
+        "primary": {
+          "end": {
+            "column": 29,
+            "line": 5,
+            "offset": 175
+          },
+          "file": "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/actual-set-reference-local.bnt",
+          "label": "expected `Reference[Set[Integer]]`, found `Reference[Set[Integer]]`",
+          "start": {
+            "column": 28,
+            "line": 5,
+            "offset": 174
+          }
+        },
+        "secondary": [],
+        "severity": "error"
+      }
+    ]
+  },
+  {
+    "name": "actual-set-reference-annotation",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/actual-set-reference-annotation.bnt",
+    "sha256": "512a14ec66cc772de5fe0748b113e99b0bcf86e183ed60f46b95dbb0a83a6dcd",
+    "exit": 0,
+    "seconds": 0.0347,
+    "diagnostics": []
+  },
+  {
+    "name": "actual-set-value-annotation",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/actual-set-value-annotation.bnt",
+    "sha256": "833cd617f2d0211486c4759bce0574b86dea7b9359407923f216b20f3ca65131",
+    "exit": 0,
+    "seconds": 0.0343,
+    "diagnostics": []
+  },
+  {
+    "name": "actual-map-reference",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/actual-map-reference.bnt",
+    "sha256": "841fc5549edac90099664bb44999a1388898ac820588be72f97805ea4b6dc0dc",
+    "exit": 2,
+    "seconds": 0.0347,
+    "diagnostics": [
+      {
+        "code": "E0401",
+        "helps": [],
+        "kind": "check",
+        "message": "mismatched types",
+        "notes": [],
+        "primary": {
+          "end": {
+            "column": 29,
+            "line": 4,
+            "offset": 184
+          },
+          "file": "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/actual-map-reference.bnt",
+          "label": "expected `Reference[Map[String, Integer]]`, found `Reference[Map[String, Integer]]`",
+          "start": {
+            "column": 28,
+            "line": 4,
+            "offset": 183
+          }
+        },
+        "secondary": [],
+        "severity": "error"
+      }
+    ]
+  },
+  {
+    "name": "actual-map-tolist-reference",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/actual-map-tolist-reference.bnt",
+    "sha256": "831d7c19bc7589fd6c4b1c6ef673eb4894370da4cc65689852a55d6b354d64cb",
+    "exit": 2,
+    "seconds": 0.0354,
+    "diagnostics": [
+      {
+        "code": "E0401",
+        "helps": [],
+        "kind": "check",
+        "message": "mismatched types",
+        "notes": [],
+        "primary": {
+          "end": {
+            "column": 29,
+            "line": 4,
+            "offset": 163
+          },
+          "file": "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/actual-map-tolist-reference.bnt",
+          "label": "expected `Reference[List[Pair[String, Integer]]]`, found `Reference[List[Pair[String, Integer]]]`",
+          "start": {
+            "column": 28,
+            "line": 4,
+            "offset": 162
+          }
+        },
+        "secondary": [],
+        "severity": "error"
+      }
+    ]
+  },
+  {
+    "name": "actual-set-tolist-reference",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/actual-set-tolist-reference.bnt",
+    "sha256": "9ffe96666c915f4e55ed25ade2ef9ee3a30942d392c43f52de0b14fe898a8232",
+    "exit": 2,
+    "seconds": 0.0352,
+    "diagnostics": [
+      {
+        "code": "E0401",
+        "helps": [],
+        "kind": "check",
+        "message": "mismatched types",
+        "notes": [],
+        "primary": {
+          "end": {
+            "column": 29,
+            "line": 4,
+            "offset": 155
+          },
+          "file": "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/actual-set-tolist-reference.bnt",
+          "label": "expected `Reference[List[Integer]]`, found `Reference[List[Integer]]`",
+          "start": {
+            "column": 28,
+            "line": 4,
+            "offset": 154
+          }
+        },
+        "secondary": [],
+        "severity": "error"
+      }
+    ]
+  },
+  {
+    "name": "actual-map-key",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/actual-map-key.bnt",
+    "sha256": "ae5ab4e7bb7b205d7dd8b1dce0f9484e28c67041e4eedc06be095ac725f77ddd",
+    "exit": 2,
+    "seconds": 0.0364,
+    "diagnostics": [
+      {
+        "code": "E0401",
+        "helps": [],
+        "kind": "check",
+        "message": "mismatched types",
+        "notes": [],
+        "primary": {
+          "end": {
+            "column": 17,
+            "line": 6,
+            "offset": 207
+          },
+          "file": "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/actual-map-key.bnt",
+          "label": "expected `Map[List[Pair[String, Integer]], Integer]`, found `Map[List[Pair[String, Integer]], Integer]`",
+          "start": {
+            "column": 11,
+            "line": 6,
+            "offset": 201
+          }
+        },
+        "secondary": [],
+        "severity": "error"
+      }
+    ]
+  },
+  {
+    "name": "actual-set-element",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/actual-set-element.bnt",
+    "sha256": "3598416ddbec19b8bfd7f9f0d3a08ae38f0d7455d305a83b2e74f02f397ea6aa",
+    "exit": 2,
+    "seconds": 0.0352,
+    "diagnostics": [
+      {
+        "code": "E0401",
+        "helps": [],
+        "kind": "check",
+        "message": "mismatched types",
+        "notes": [],
+        "primary": {
+          "end": {
+            "column": 17,
+            "line": 6,
+            "offset": 189
+          },
+          "file": "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/actual-set-element.bnt",
+          "label": "expected `Set[List[Pair[String, Integer]]]`, found `Set[List[Pair[String, Integer]]]`",
+          "start": {
+            "column": 11,
+            "line": 6,
+            "offset": 183
+          }
+        },
+        "secondary": [],
+        "severity": "error"
+      }
+    ]
+  },
+  {
+    "name": "actual-map-key-local",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/actual-map-key-local.bnt",
+    "sha256": "3cbf43f895f60b251b01fa3a18e004eef05f32e08321a89650a0b71347fc1854",
+    "exit": 2,
+    "seconds": 0.0365,
+    "diagnostics": [
+      {
+        "code": "E0401",
+        "helps": [],
+        "kind": "check",
+        "message": "mismatched types",
+        "notes": [],
+        "primary": {
+          "end": {
+            "column": 17,
+            "line": 7,
+            "offset": 225
+          },
+          "file": "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/actual-map-key-local.bnt",
+          "label": "expected `Map[List[Pair[String, Integer]], Integer]`, found `Map[List[Pair[String, Integer]], Integer]`",
+          "start": {
+            "column": 11,
+            "line": 7,
+            "offset": 219
+          }
+        },
+        "secondary": [],
+        "severity": "error"
+      }
+    ]
+  },
+  {
+    "name": "actual-set-element-local",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/actual-set-element-local.bnt",
+    "sha256": "89bdb12e4145ad3d1cac0ba2aa0a6d136fd8e4d8fa6347c9634596e583247649",
+    "exit": 2,
+    "seconds": 0.0355,
+    "diagnostics": [
+      {
+        "code": "E0401",
+        "helps": [],
+        "kind": "check",
+        "message": "mismatched types",
+        "notes": [],
+        "primary": {
+          "end": {
+            "column": 17,
+            "line": 7,
+            "offset": 207
+          },
+          "file": "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/actual-set-element-local.bnt",
+          "label": "expected `Set[List[Pair[String, Integer]]]`, found `Set[List[Pair[String, Integer]]]`",
+          "start": {
+            "column": 11,
+            "line": 7,
+            "offset": 201
+          }
+        },
+        "secondary": [],
+        "severity": "error"
+      }
+    ]
+  },
+  {
+    "name": "actual-positive-list",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/actual-positive-list.bnt",
+    "sha256": "f2c1af15a3bd06f218c07042c49196bdf1e2a453a25b1d7f849a18b454e1652b",
+    "exit": 0,
+    "seconds": 0.0343,
+    "diagnostics": []
+  },
+  {
+    "name": "actual-function-argument",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/actual-function-argument.bnt",
+    "sha256": "3784f3264e2b8f924eda286a873097d418be22ee352dc889c5c387208497a304",
+    "exit": 2,
+    "seconds": 0.0351,
+    "diagnostics": [
+      {
+        "code": "E0474",
+        "helps": [],
+        "kind": "check",
+        "message": "the refinement condition is not satisfied",
+        "notes": [],
+        "primary": {
+          "end": {
+            "column": 40,
+            "line": 6,
+            "offset": 251
+          },
+          "file": "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/actual-function-argument.bnt",
+          "label": "",
+          "start": {
+            "column": 29,
+            "line": 6,
+            "offset": 240
+          }
+        },
+        "secondary": [],
+        "severity": "error"
+      }
+    ]
+  },
+  {
+    "name": "actual-function-value-annotation",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/actual-function-value-annotation.bnt",
+    "sha256": "0722e494d6a00680a11e19d5b9ed3b91c1148c3bb7939a83fef35edf69b8ddbc",
+    "exit": 0,
+    "seconds": 0.0349,
+    "diagnostics": []
+  },
+  {
+    "name": "actual-function-parameter-contravariance",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/actual-function-parameter-contravariance.bnt",
+    "sha256": "3ac898b4bb3fa5bb7fcbcd9aac2bf410be94cb58b171795ec708a0ea63664cbe",
+    "exit": 2,
+    "seconds": 0.0342,
+    "diagnostics": [
+      {
+        "code": "E0474",
+        "helps": [],
+        "kind": "check",
+        "message": "the refinement condition is not satisfied",
+        "notes": [],
+        "primary": {
+          "end": {
+            "column": 17,
+            "line": 8,
+            "offset": 205
+          },
+          "file": "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/actual-function-parameter-contravariance.bnt",
+          "label": "",
+          "start": {
+            "column": 11,
+            "line": 8,
+            "offset": 199
+          }
+        },
+        "secondary": [],
+        "severity": "error"
+      }
+    ]
+  },
+  {
+    "name": "actual-invariant-data",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/actual-invariant-data.bnt",
+    "sha256": "d2b91b3165341318fa17d383db96561a91709d992b36f12816d683e5ed1f2e15",
+    "exit": 2,
+    "seconds": 0.0348,
+    "diagnostics": [
+      {
+        "code": "E0401",
+        "helps": [],
+        "kind": "check",
+        "message": "mismatched types",
+        "notes": [],
+        "primary": {
+          "end": {
+            "column": 18,
+            "line": 10,
+            "offset": 273
+          },
+          "file": "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/actual-invariant-data.bnt",
+          "label": "expected `Cell[Set[Integer]]`, found `Cell[Set[Integer]]`",
+          "start": {
+            "column": 14,
+            "line": 10,
+            "offset": 269
+          }
+        },
+        "secondary": [],
+        "severity": "error"
+      }
+    ]
+  },
+  {
+    "name": "actual-explicit-refined-reference",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/actual-explicit-refined-reference.bnt",
+    "sha256": "7bf7e0c9cb90fbd4b7e00d85b3ed164972b2d973c860d24fbefd114c0dad638e",
+    "exit": 2,
+    "seconds": 0.0339,
+    "diagnostics": [
+      {
+        "code": "E0401",
+        "helps": [],
+        "kind": "check",
+        "message": "mismatched types",
+        "notes": [],
+        "primary": {
+          "end": {
+            "column": 29,
+            "line": 3,
+            "offset": 121
+          },
+          "file": "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/actual-explicit-refined-reference.bnt",
+          "label": "expected `Reference[Integer]`, found `Reference[Integer{v | 0 < v}]`",
+          "start": {
+            "column": 28,
+            "line": 3,
+            "offset": 120
+          }
+        },
+        "secondary": [],
+        "severity": "error"
+      }
+    ]
+  },
+  {
+    "name": "actual-polymorphic-positive",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/actual-polymorphic-positive.bnt",
+    "sha256": "3f55beef0d28ba460da3dbd85314b05f2940c8438f2756338082dd239641bf04",
+    "exit": 0,
+    "seconds": 0.0342,
+    "diagnostics": []
+  },
+  {
+    "name": "layers-existing-cr02",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/layers-existing-cr02.bnt",
+    "sha256": "29a6fcb371594741b285d3c32d190ea960a042d361385d9ea3b31e9d69d0b72b",
+    "exit": 0,
+    "seconds": 0.034,
+    "diagnostics": []
+  },
+  {
+    "name": "future-list-plain",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/future-list-plain.bnt",
+    "sha256": "6ae150420a2140ba6c8b5910678b093d1148ac9bf8fcc8833f826bed20f0a4c7",
+    "exit": 0,
+    "seconds": 0.0348,
+    "diagnostics": []
+  },
+  {
+    "name": "future-list-refined",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/future-list-refined.bnt",
+    "sha256": "a6cb8d12e4fab9d0238ce148fbeacc0290e2bb7f8b04bf3ba18c5121081e9de1",
+    "exit": 2,
+    "seconds": 0.0348,
+    "diagnostics": [
+      {
+        "code": "E0401",
+        "helps": [],
+        "kind": "check",
+        "message": "mismatched types",
+        "notes": [],
+        "primary": {
+          "end": {
+            "column": 29,
+            "line": 7,
+            "offset": 270
+          },
+          "file": "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/future-list-refined.bnt",
+          "label": "expected `Reference[List[Integer]]`, found `Reference[List[Integer]]`",
+          "start": {
+            "column": 28,
+            "line": 7,
+            "offset": 269
+          }
+        },
+        "secondary": [],
+        "severity": "error"
+      }
+    ]
+  },
+  {
+    "name": "future-bytes-plain",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/future-bytes-plain.bnt",
+    "sha256": "9854d3ad12a3cb4c183c7528e0eca5c70e843ce8b56c1861dbbebfa4196f5879",
+    "exit": 0,
+    "seconds": 0.0339,
+    "diagnostics": []
+  },
+  {
+    "name": "future-bytes-refined",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/future-bytes-refined.bnt",
+    "sha256": "5bc3a1fbf7f398ba1917fc155ae1fba29285b792896f486d6d9709b6ed2faf04",
+    "exit": 2,
+    "seconds": 0.0353,
+    "diagnostics": [
+      {
+        "code": "E0401",
+        "helps": [],
+        "kind": "check",
+        "message": "mismatched types",
+        "notes": [],
+        "primary": {
+          "end": {
+            "column": 29,
+            "line": 7,
+            "offset": 248
+          },
+          "file": "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/future-bytes-refined.bnt",
+          "label": "expected `Reference[Bytes]`, found `Reference[Bytes]`",
+          "start": {
+            "column": 28,
+            "line": 7,
+            "offset": 247
+          }
+        },
+        "secondary": [],
+        "severity": "error"
+      }
+    ]
+  },
+  {
+    "name": "future-map-plain",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/future-map-plain.bnt",
+    "sha256": "d02dadd1f9756838789d39165c1dbb3f1163c3a6a0001333befb2f492c6c3057",
+    "exit": 0,
+    "seconds": 0.0344,
+    "diagnostics": []
+  },
+  {
+    "name": "future-map-refined",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/future-map-refined.bnt",
+    "sha256": "db6a15fed81cfb987e66751621d2ce4a8d1dec78b6cb0792b586f97de835daf1",
+    "exit": 2,
+    "seconds": 0.0356,
+    "diagnostics": [
+      {
+        "code": "E0401",
+        "helps": [],
+        "kind": "check",
+        "message": "mismatched types",
+        "notes": [],
+        "primary": {
+          "end": {
+            "column": 29,
+            "line": 7,
+            "offset": 286
+          },
+          "file": "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/future-map-refined.bnt",
+          "label": "expected `Reference[Map[String, Integer]]`, found `Reference[Map[String, Integer]]`",
+          "start": {
+            "column": 28,
+            "line": 7,
+            "offset": 285
+          }
+        },
+        "secondary": [],
+        "severity": "error"
+      }
+    ]
+  },
+  {
+    "name": "future-set-plain",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/future-set-plain.bnt",
+    "sha256": "36e6abae267248094a1a9a4f6d47c810c00366e42e5ded00d3c3d4d85bed76ea",
+    "exit": 0,
+    "seconds": 0.0342,
+    "diagnostics": []
+  },
+  {
+    "name": "future-set-refined",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/future-set-refined.bnt",
+    "sha256": "98056c995b28d178dc27d53147a9272c5672bb6c6f9cc8671ffbcb7aae6e99ec",
+    "exit": 2,
+    "seconds": 0.0356,
+    "diagnostics": [
+      {
+        "code": "E0401",
+        "helps": [],
+        "kind": "check",
+        "message": "mismatched types",
+        "notes": [],
+        "primary": {
+          "end": {
+            "column": 29,
+            "line": 7,
+            "offset": 262
+          },
+          "file": "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/future-set-refined.bnt",
+          "label": "expected `Reference[Set[Integer]]`, found `Reference[Set[Integer]]`",
+          "start": {
+            "column": 28,
+            "line": 7,
+            "offset": 261
+          }
+        },
+        "secondary": [],
+        "severity": "error"
+      }
+    ]
+  },
+  {
+    "name": "future-integer-plain",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/future-integer-plain.bnt",
+    "sha256": "7391584fddf16d5da08b60c3b698b82feeb4fdcf95a8c7b272f729260406afe1",
+    "exit": 0,
+    "seconds": 0.0342,
+    "diagnostics": []
+  },
+  {
+    "name": "future-integer-refined",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/future-integer-refined.bnt",
+    "sha256": "179e5983f731fed67754f6f38843ba07b2c688801e2ee300c24f8e20b6050583",
+    "exit": 2,
+    "seconds": 0.0345,
+    "diagnostics": [
+      {
+        "code": "E0401",
+        "helps": [],
+        "kind": "check",
+        "message": "mismatched types",
+        "notes": [],
+        "primary": {
+          "end": {
+            "column": 29,
+            "line": 7,
+            "offset": 227
+          },
+          "file": "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/future-integer-refined.bnt",
+          "label": "expected `Reference[Integer]`, found `Reference[Integer]`",
+          "start": {
+            "column": 28,
+            "line": 7,
+            "offset": 226
+          }
+        },
+        "secondary": [],
+        "severity": "error"
+      }
+    ]
+  },
+  {
+    "name": "p3-no-expected-fact",
+    "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/p3-no-expected-fact.bnt",
+    "sha256": "1e661bde19afaabd8556fa7f1e9be7aaa5f4c837161c2dd0da4f76774d1b475f",
+    "exit": 2,
+    "seconds": 0.0345,
+    "diagnostics": [
+      {
+        "code": "E0474",
+        "helps": [],
+        "kind": "check",
+        "message": "the refinement condition is not satisfied",
+        "notes": [],
+        "primary": {
+          "end": {
+            "column": 32,
+            "line": 8,
+            "offset": 195
+          },
+          "file": "<repo>/docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation/probes/p3-no-expected-fact.bnt",
+          "label": "",
+          "start": {
+            "column": 31,
+            "line": 8,
+            "offset": 194
+          }
+        },
+        "secondary": [],
+        "severity": "error"
+      }
+    ]
+  }
+]

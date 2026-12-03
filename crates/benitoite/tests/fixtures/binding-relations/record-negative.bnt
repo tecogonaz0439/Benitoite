@@ -1,0 +1,8 @@
+record Window
+  width: Integer{v | v = 1}
+end record
+
+function main() -> Unit
+  bind n <- 0
+  bind _ <- Window(width: n)
+end function

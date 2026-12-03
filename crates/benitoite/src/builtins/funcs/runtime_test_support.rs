@@ -1,4 +1,4 @@
-//! 組み込みの関数の本体とプログラムを本番のランタイムにつなぐテストの準備（設計書 02-09「プログラムの実行の流れ」）。
+//! 組み込みの関数の本体とプログラムを本番のランタイムにつなぐテストの準備（設計書 02-09「Program execution flow」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(clippy::unwrap_used, clippy::panic, clippy::indexing_slicing)]
 
@@ -97,6 +97,15 @@ pub(super) fn runtime(
     (
         IoRuntime::new(
             RunInput {
+                path_env: crate::types::scope::expr::PathEnv::new(
+                    crate::types::scope::Path::parse("/scripts").unwrap(),
+                    crate::types::scope::Path::parse("/work").unwrap(),
+                    Some(crate::types::scope::Path::parse("/home").unwrap()),
+                    None,
+                    None,
+                    None,
+                )
+                .unwrap(),
                 arguments: vec![],
                 working_directory: directory.to_owned(),
                 script_directory: directory.to_owned(),
@@ -122,8 +131,9 @@ pub(super) fn compile(source: &str) -> CompiledProgram {
             },
         );
         assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
-        let core = crate::pipeline::desugar_checked(checked.program.as_ref().unwrap()).unwrap();
-        crate::pipeline::compile(&core, checked.sources).unwrap()
+        let program = checked.program.as_ref().unwrap();
+        let core = crate::pipeline::desugar_checked(program).unwrap();
+        crate::pipeline::compile(&core, checked.sources, &program.types.narrowed).unwrap()
     })
     .unwrap()
 }

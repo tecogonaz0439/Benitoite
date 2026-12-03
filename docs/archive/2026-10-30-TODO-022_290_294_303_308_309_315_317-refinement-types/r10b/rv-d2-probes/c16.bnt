@@ -1,0 +1,13 @@
+record R
+  a: Integer{v | 0 < v}
+  b: Integer{v | 0 < v}
+  c: Integer{v | 0 < v}
+  d: Integer{v | 0 < v}
+  e: Integer{v | 0 < v}
+end record
+function f() -> R
+  return R(a: 0, b: 0, c: 0, d: 0, e: 0)
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,4 +1,4 @@
-//! 見つからない名前に示す旧名と別名（設計書 02-04「誤りと修正案」）。
+//! 見つからない名前に示す旧名と別名（設計書 02-04「Errors and suggestions」）。
 //! 名前解決の前に拒むキーワードの旧名・別名にも同じ案内を出すため、構文解析器からもこの表を引く。
 
 /// 改名の版と、別名の置き換えを付けられるかを区別する。
@@ -98,7 +98,6 @@ pub(super) const RENAMES: &[(&str, &str, &str, RenameKind)] = &[
     ("Benitoite.List", "push", "append", Alias { replace: true }),
     ("Benitoite.List", "first", "head", Alias { replace: true }),
     ("Benitoite.List", "nth", "get", Alias { replace: true }),
-    ("Benitoite.List", "at", "get", Alias { replace: true }),
     ("Benitoite.List", "reduce", "fold", Alias { replace: false }),
     ("Benitoite.List", "each", "forEach", Alias { replace: true }),
     (

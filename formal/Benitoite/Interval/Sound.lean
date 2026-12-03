@@ -6,16 +6,42 @@ import Benitoite.Interval.TablePreservation
 # 土台の解析と健全性
 
 子の正常値の所属と、出現の番号範囲を併せて警告を合成する
-（設計書 01-12「区間解析の土台の解析と健全性」）。
+（設計書 01-12「Base interval analysis and soundness」）。
 短絡で評価する右辺へだけ、左辺の真偽環境を渡す
-（設計書 01-12「区間解析の短絡と複合条件」）。
-整数の腕と guard の真の環境を接続し、return のオペランドの後で正常値を消す
-（設計書 01-12「区間解析のguardとreturnの局所規則」）。
+（設計書 01-12「Short-circuiting and compound conditions in interval analysis」）。
+整数の腕と guard の真の環境を接続し、return のオペランドの正常値を返却成分へ移す
+（設計書 01-12「Local rules for guard and return in interval analysis」）。
 -/
 namespace Benitoite.Interval
 open Benitoite.Release Benitoite.Surface
 
-/-- 型の注記のないdiscardとreturnの子も読む、正常値の直積の近似。 -/
+/-- 正常値と返却値に共通する、値の種類ごとの近似。 -/
+structure BaseValueApprox where
+  integer : Interval
+  boolean : Bool × Bool
+  other : Bool
+  widths : (kind : IntKind) → Interval kind
+  nonIntegerOther : Bool
+
+def BaseValueApprox.empty : BaseValueApprox :=
+  ⟨.bottom, (false, false), false, fun _ => .bottom, false⟩
+
+/-- 各整数型の全値域と真偽値・その他の値を含む。 -/
+def BaseValueApprox.unknown : BaseValueApprox :=
+  ⟨top, (true, true), true, fun kind => top kind, true⟩
+
+abbrev BaseValueApprox.rangeKind (value : BaseValueApprox) (kind : IntKind) : Interval kind :=
+  match kind with
+  | .integer64 => value.integer
+  | kind => value.widths kind
+
+abbrev BaseValueApprox.join (left right : BaseValueApprox) : BaseValueApprox :=
+  ⟨Interval.join left.integer right.integer,
+    (left.boolean.1 || right.boolean.1, left.boolean.2 || right.boolean.2),
+    left.other || right.other, fun kind => Interval.join (left.widths kind) (right.widths kind),
+    left.nonIntegerOther || right.nonIntegerOther⟩
+
+/-- 型注記のない子の正常値と返却値を別々に保持する。 -/
 structure BaseApprox where
   integer : Interval
   boolean : Bool × Bool
@@ -24,11 +50,18 @@ structure BaseApprox where
   warnings : List IntervalWarning
   widths : (kind : IntKind) → Interval kind := fun kind => top kind
   nonIntegerOther : Bool := true
+  returned : BaseValueApprox := .empty
+
+/-- 従来の欄から正常値の近似を取り出す。 -/
+abbrev BaseApprox.normalValue (approx : BaseApprox) : BaseValueApprox :=
+  ⟨approx.integer, approx.boolean, approx.other, approx.widths, approx.nonIntegerOther⟩
 
 /-- 正常値のない近似。 -/
-def baseEmpty : BaseApprox := ⟨.bottom, (false, false), false, false, [], fun _ => .bottom, false⟩
+def baseEmpty : BaseApprox :=
+  ⟨.bottom, (false, false), false, false, [], fun _ => .bottom, false, .empty⟩
 /-- 未対応では型内の正常値を失わず、新警告を作らない。 -/
-def baseUnknown : BaseApprox := ⟨top, (true, true), true, true, [], fun kind => top kind, true⟩
+def baseUnknown : BaseApprox :=
+  ⟨top, (true, true), true, true, [], fun kind => top kind, true, .empty⟩
 /-- 値の形に対応する正常範囲への所属。 -/
 def BaseApprox.Contains (approx : BaseApprox) : ConcreteValue → Prop
   | .integer value => Mem value.toInt approx.integer
@@ -41,20 +74,36 @@ def BaseApprox.Contains (approx : BaseApprox) : ConcreteValue → Prop
   | .boolean false => approx.boolean.1 = true
   | .boolean true => approx.boolean.2 = true
   | _ => approx.other = true ∧ approx.nonIntegerOther = true
+
+/-- 返却域も正常域と同じ幅・真偽・その他の所属を使う。 -/
+def BaseValueApprox.Contains (approx : BaseValueApprox) (value : ConcreteValue) : Prop :=
+  (⟨approx.integer, approx.boolean, approx.other, false, [],
+    approx.widths, approx.nonIntegerOther, .empty⟩ : BaseApprox).Contains value
 /-- いずれかの型の正常値が存在しうるか。 -/
 def BaseApprox.live (approx : BaseApprox) : Bool :=
   approx.integer != .bottom || approx.boolean.1 || approx.boolean.2 || approx.other
-/-- 正常値だけを消し、訪問した子の警告と失敗可能性を残す。 -/
+/-- 正常値だけを消し、返却値・警告・失敗可能性を残す。 -/
 def BaseApprox.abrupt (approx : BaseApprox) : BaseApprox :=
-  { baseEmpty with mayFail := approx.mayFail, warnings := approx.warnings }
+  { baseEmpty with
+    mayFail := approx.mayFail
+    warnings := approx.warnings
+    returned := approx.returned }
+
+/-- 子自身の返却値を残し、正常に終了する経路の値も返却値に加える。 -/
+def BaseApprox.returnFrom (approx : BaseApprox) : BaseApprox :=
+  { approx.abrupt with
+    returned := if approx.live then approx.returned.join approx.normalValue else approx.returned }
+
+theorem BaseApprox.returnFrom_projection (approx : BaseApprox) :
+    approx.returnFrom.normalValue = BaseValueApprox.empty ∧
+    approx.returnFrom.mayFail = approx.mayFail ∧ approx.returnFrom.warnings = approx.warnings :=
+  ⟨rfl, rfl, rfl⟩
 /-- 整数だけの正常値。 -/
 def baseInteger (range : Interval) (mayFail : Bool := false) : BaseApprox :=
   { baseEmpty with integer := range, mayFail := mayFail }
 /-- Integer64 は既存の欄、六幅は種類付きの区間から読む。 -/
 def BaseApprox.rangeKind (approx : BaseApprox) (kind : IntKind) : Interval kind :=
-  match kind with
-  | .integer64 => approx.integer
-  | kind => approx.widths kind
+  approx.normalValue.rangeKind kind
 
 /-- 種類を指定した正常区間。他の幅の正常値を作らない。 -/
 def baseIntegerKind (kind : IntKind) (range : Interval kind)
@@ -107,18 +156,19 @@ theorem BaseApprox.contains_rangeKind {approx : BaseApprox} (kind : IntKind)
 def baseBoolean (range : Bool × Bool) : BaseApprox := { baseEmpty with boolean := range }
 /-- Unitの正常終了。 -/
 def baseUnit : BaseApprox := { baseEmpty with other := true, nonIntegerOther := true }
-/-- 枝からの正常値を合流する。 -/
+/-- 枝からの正常値と返却値をそれぞれ合流する。 -/
 def baseJoin (left right : BaseApprox) : BaseApprox :=
-  ⟨join left.integer right.integer,
-    (left.boolean.1 || right.boolean.1, left.boolean.2 || right.boolean.2),
-    left.other || right.other, left.mayFail || right.mayFail, left.warnings ++ right.warnings,
-    fun kind => join (left.widths kind) (right.widths kind), left.nonIntegerOther || right.nonIntegerOther⟩
+  let normal := left.normalValue.join right.normalValue
+  ⟨normal.integer, normal.boolean, normal.other, left.mayFail || right.mayFail,
+    left.warnings ++ right.warnings, normal.widths, normal.nonIntegerOther,
+    left.returned.join right.returned⟩
 /-- 左に正常値がなければ右の結果を使わない。 -/
 def baseThen (left right : BaseApprox) : BaseApprox :=
   if left.live then
     { right with
       mayFail := left.mayFail || right.mayFail
-      warnings := left.warnings ++ right.warnings }
+      warnings := left.warnings ++ right.warnings
+      returned := left.returned.join right.returned }
   else left.abrupt
 /-- 末尾の文は正常値だけをUnitに変える。 -/
 def baseDiscard (value : BaseApprox) : BaseApprox := baseThen value baseUnit
@@ -272,7 +322,8 @@ def baseMerge (tested yes no : BaseApprox) : BaseApprox :=
   let merged := baseJoin yes no
   { merged with
     mayFail := tested.mayFail || merged.mayFail
-    warnings := tested.warnings ++ merged.warnings }
+    warnings := tested.warnings ++ merged.warnings
+    returned := tested.returned.join merged.returned }
 
 /-- 左辺が継続する真偽だけで右辺を読み、短絡した正常値と合流する。 -/
 def baseShortCircuit (env : AbstractEnv) (left : Expr) (tested : BaseApprox)
@@ -466,7 +517,7 @@ def analyzeBaseExpr : Nat → AbstractEnv → OperationKey → Expr → BaseAppr
     | .local index => baseLocal env index
     | .paren child => analyzeBaseExpr fuel env (childKey key []) child
     | .constE _ child => analyzeBaseExpr fuel (clearLocals env) (childKey key []) child
-    | .returnE _ child => (analyzeBaseExpr fuel env (childKey key []) child).abrupt
+    | .returnE _ child => (analyzeBaseExpr fuel env (childKey key []) child).returnFrom
     | .neg type child => baseNeg key type (analyzeBaseExpr fuel env (childKey key []) child)
     | .binary op type left right => baseBinary key op type
         (analyzeBaseExpr fuel env (childKey key []) left)
@@ -489,7 +540,7 @@ def analyzeBaseExpr : Nat → AbstractEnv → OperationKey → Expr → BaseAppr
     | .not child =>
         let value := analyzeBaseExpr fuel env (childKey key []) child
         { baseBoolean (value.boolean.2, value.boolean.1) with
-          mayFail := value.mayFail, warnings := value.warnings }
+          mayFail := value.mayFail, warnings := value.warnings, returned := value.returned }
     | .block body => analyzeBaseBlock fuel env (childKey key []) body
     | .call callee labels positions arguments =>
       let input : EvalInput := ⟨.call callee labels positions arguments, .base .integer, key⟩
@@ -654,6 +705,22 @@ theorem join_contains {left right value}
       · exact ⟨Or.inl a, Or.inl b⟩
       · exact ⟨Or.inr a, Or.inr b⟩
     | rename_i truth; cases truth <;> exact inside
+
+theorem BaseValueApprox.normal_contains {approx : BaseApprox} {value : ConcreteValue}
+    (mem : approx.Contains value) : approx.normalValue.Contains value := by
+  cases value <;> exact mem
+
+theorem BaseValueApprox.unknown_contains (value : ConcreteValue) :
+    BaseValueApprox.unknown.Contains value := by
+  have mem := Benitoite.Interval.unknown_contains value
+  cases value <;> exact mem
+
+theorem BaseValueApprox.join_contains {left right : BaseValueApprox} {value : ConcreteValue}
+    (mem : left.Contains value ∨ right.Contains value) : (left.join right).Contains value := by
+  let asNormal (a : BaseValueApprox) : BaseApprox :=
+    ⟨a.integer, a.boolean, a.other, false, [], a.widths, a.nonIntegerOther, .empty⟩
+  have joined := Benitoite.Interval.join_contains (left := asNormal left) (right := asNormal right) mem
+  cases value <;> exact joined
 
 /-- 条件の失敗可能性や警告の合成は、枝の正常値を消さない。 -/
 theorem merge_contains {tested yes no value}
@@ -2018,7 +2085,7 @@ def arithmeticOperationAt : Expr → Option TargetOperation
   | _ => none
 
 /-- 標準呼び出しは二つの解決済みの表と出現のキーから認定する。
-算術だけの認定は環境に依存しない（設計書 01-12「区間解析の土台の解析と健全性」）。 -/
+算術だけの認定は環境に依存しない（設計書 01-12「Base interval analysis and soundness」）。 -/
 def targetOperationAt (env : AbstractEnv) (key : OperationKey) (source : Expr) :
     Option TargetOperation :=
   match source with
@@ -3447,7 +3514,8 @@ private theorem base_warning_sound (fuel : Nat) {abstract concrete input outcome
       exact Good.emptyTrace (by simp [analyzeBaseExpr, baseWidthLiteral_warnings, baseInteger, baseBoolean, baseUnit, baseEmpty])
     | .paren _ _ _ _ _ _ child | .returnE _ _ _ _ _ _ _ child
     | .not _ _ _ _ _ child | .notAbrupt _ _ _ _ _ child _ =>
-      simpa only [analyzeBaseExpr, BaseApprox.abrupt, surfaceSize_paren, surfaceSize_returnE, surfaceSize_not] using
+      simpa only [analyzeBaseExpr, BaseApprox.returnFrom, BaseApprox.abrupt,
+        surfaceSize_paren, surfaceSize_returnE, surfaceSize_not] using
         (base_warning_sound fuel models rangeRelated child).parent
     | .constE _ _ _ _ _ _ child =>
       simpa only [analyzeBaseExpr, BaseApprox.abrupt, surfaceSize_constE] using

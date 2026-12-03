@@ -4,7 +4,7 @@ import Benitoite.Release.Semantics
 # 形式化で仮定するもの（段階 B）
 
 段階 A の仮定（`Benitoite.Core.Builtins.Assumptions`）を、段階 B の組み込みの関数に広げる。
-設計書 07-04「形式化で仮定するもの」の表に対応する。仮定は `axiom` としては置かず、定理の引数として明示する。
+設計書 07-04「Assumptions of the formalization」の表に対応する。仮定は `axiom` としては置かず、定理の引数として明示する。
 -/
 
 namespace Benitoite.Release
@@ -19,7 +19,7 @@ def OutcomeTy (P : Program) (B : Builtins) (Ψ : StoreTy) : Outcome → Ty → P
 def ClosedSat (B : Builtins) (C0 C1 : List TParam) (ts : List Ty) : Prop :=
   (∀ t ∈ ts, Ty.WF 0 0 t) ∧ SatAll B C1 ts C0
 
-/-- 可変のセルと明示遅延の組み込みの関数の型（01-07「可変のセル（初回リリース版）」、01-06「明示遅延の型（初回リリース版）」）。
+/-- 可変のセルと明示遅延の組み込みの関数の型（01-07「Mutable cells (first release)」、01-06「Types of explicit laziness (first release)」）。
 これらの項目は範囲の変数を持たない（`rkinds = []`）。`Reference.update` の遷移が作る `Reference.get`・`Reference.set` の
 呼び出しは空の範囲の列を持つためである。 -/
 def PrimSig.StoreShape (s : PrimSig) : Prop :=
@@ -39,11 +39,11 @@ def PrimSig.StoreShape (s : PrimSig) : Prop :=
   | .io => True
   | .exit => True
 
-/-- IO の項目の形の検査（問 18 の行 1。旧 `io_op` の内容を形ごとの条件に変えたもの）。全ての形で、元の操作の名前・
+/-- IO の項目の形の検査（旧 `io_op` の内容を形ごとの条件に変えたもの。設計書 07-04「Trust conditions of the formalization with refinements」）。全ての形で、元の操作の名前・
 `opEff`・`neffs = 0`・組み込みのエフェクトの操作の一覧への所属を保つ。対象なしの形と旧 Top の形は範囲の変数を
 持たず、効果は名前だけ（Top）の一原子である。単一の対象の形は範囲の変数を一つだけ持ち、効果は `L[rvar 0]` の一原子で、
 対象の位置の引数が同じ範囲の変数を添字に持つ範囲付きの値型である（入力の添字と効果の一致）。エフェクトの名前と値型の
-名前の対象の種類（`effKind`・`valKind`）は範囲の変数の種類と一致する（RV-L00 中2）。 -/
+名前の対象の種類（`effKind`・`valKind`）は範囲の変数の種類と一致する（Top の許可は名前の種類に相対的である。`Range.MemK`）。 -/
 def Builtins.ShapeOk (B : Builtins) (b : PrimName) (s : PrimSig) : Prop :=
   ∃ l bs, s.opEff = some l ∧ s.neffs = 0 ∧ B.effects l = some bs ∧ b ∈ bs ∧
     match s.shape with
@@ -61,10 +61,10 @@ def PrimSig.shapeAt (s : PrimSig) (ws : List Val) : Scope.Signature.IOShape :=
   | .single k p => if ((ws[p]?).bind Val.target?).isSome then .single k p else .topTargeted k
   | sh => sh
 
-/-- 旧の条件（問 7 の S1。信頼条件のうち、四つの主定理が依存するもの）。欄の名前と並びは L20.7 の前の
-`Builtins.Assumptions` の全ての欄と同じである。L20.7 で内容を変えたのは `io_op` だけであり、形の検査
-`Builtins.ShapeOk` にした（問 18 の行 1）。ほかの欄の内容の変更（範囲の列と観測の量化、値の所属の葉の規則と被覆による
-包含を通じた意味の変化）は、設計書 07-04「形式化で仮定するもの」のとおりである。 -/
+/-- 旧の条件（信頼条件のうち、四つの主定理が依存するもの）。欄の名前と並びは、対象一致の条件を分ける前の
+`Builtins.Assumptions` の全ての欄と同じである。内容を変えたのは `io_op` だけであり、形の検査
+`Builtins.ShapeOk` にした。ほかの欄の内容の変更（範囲の列と観測の量化、値の所属の葉の規則と被覆による
+包含を通じた意味の変化）は、設計書 07-04「Assumptions of the formalization」のとおりである。 -/
 structure Builtins.CoreAssumptions (P : Program) (B : Builtins) : Prop where
   /-- 組み込みの関数の型は、宣言した型パラメータとエフェクト変数だけを使う。 -/
   sig_scoped : ∀ b s, B.sig b = some s → s.Scoped
@@ -89,7 +89,7 @@ structure Builtins.CoreAssumptions (P : Program) (B : Builtins) : Prop where
     ∃ o, B.delta b ts es rs ws = some o ∧ (∀ n, o ≠ .exit n) ∧ OutcomeTy P B Ψ o (Ty.subst ts es (s.inst rs).ret)
   /-- IO の応答の型。IO を行う関数の応答は値か `error(r)`、プロセスの終了の関数の応答は `exit(n)` か
   `error(r)` である。`io_kind`・`io_typed`・`io_exists` は応答とともに観測 `obs` を量化し、観測には条件を置かない
-  （問 18 の行 3。観測を捨てた欄は旧の欄と同値である。`Builtins.ioKind_iff_noObs` ほか）。 -/
+  （観測を捨てた欄は旧の欄と同値である。`Builtins.ioKind_iff_noObs` ほか）。 -/
   io_kind : ∀ b s ts es ws o obs, B.sig b = some s → B.ioResponse b ts es ws o obs →
     (s.kind = .io ∧ ∀ n, o ≠ .exit n) ∨ (s.kind = .exit ∧ ∀ v, o ≠ .val v)
   io_typed : ∀ Ψ b s rs ts es ws o obs, B.sig b = some s → (s.kind = .io ∨ s.kind = .exit) → B.RangeAdmissible b s rs →
@@ -101,7 +101,7 @@ structure Builtins.CoreAssumptions (P : Program) (B : Builtins) : Prop where
     ts.length = s.ntys → es.length = s.neffs → s.admits [] ts →
     HasTypeVs P B Ψ [] [] ws ((s.inst rs).params.map (Ty.subst ts es)) →
     ∃ o obs, B.ioResponse b ts es ws o obs
-  /-- IO を行う組み込みの関数は、組み込みのエフェクトの操作であり、形の検査を通る（問 18 の行 1）。対象なしの形と
+  /-- IO を行う組み込みの関数は、組み込みのエフェクトの操作であり、形の検査を通る（`Builtins.ShapeOk`）。対象なしの形と
   旧 Top の形では、型のエフェクトはそのエフェクトの名前だけである（旧の内容。`Builtins.ShapeOk.old`）。 -/
   io_op : ∀ b s, B.sig b = some s → (s.kind = .io ∨ s.kind = .exit) → B.ShapeOk b s
   /-- 組み込みのエフェクトの操作は、そのエフェクトを `opEff` に持つ、IO を行う組み込みの関数である。 -/
@@ -120,15 +120,15 @@ structure Builtins.CoreAssumptions (P : Program) (B : Builtins) : Prop where
   release_exists : ∀ Ψ v o, HasTypeV P B Ψ [] [] v (.opaqueTop o) → B.isResource o = true →
     ∃ r, B.releaseResponse v r
 
-/-- 対象一致の条件（問 7 の S1、計画済みの新しい信頼条件。決定の判断 15）。唯一の欄 `io_target` は、範囲の具体化
+/-- 対象一致の条件（設計書 07-04「Assumptions of the formalization」）。唯一の欄 `io_target` は、範囲の具体化
 `rs` で型の付いた引数について、実装が報告する観測 `obs` が項目の形の条件（`Scope.Signature.ShapeTargets`）を満たすことを
 求める。対象なしの形は対象を報告しない。旧 Top の形は宣言した種類の対象だけを報告する（リダイレクト・再帰・複数の
-対象を含めてよい）。単一の対象の形は、対象の位置の引数が保持する同じ対象をちょうど一つ報告する（問 9 の E1）。
-範囲は `rs` として欄の中で量化する（応答の関係は範囲の列を受け取らない。L20.5 の S2）。入力が範囲に属することは
+対象を含めてよい）。単一の対象の形は、対象の位置の引数が保持する同じ対象をちょうど一つ報告する（`Scope.Signature.ShapeTargets`）。
+範囲は `rs` として欄の中で量化する（応答の関係は範囲の列を受け取らない）。入力が範囲に属することは
 仮定しない（値の型付けから示す）。
 
-旧 Top の形には、文言として「実装が作用した対象をすべて観測に含む」（完全性。問 10）を加えて信頼する。完全性は
-対象の健全性の証明に使わないので、この欄の Lean の条件には書かない（設計書 07-04「形式化で仮定するもの」）。
+旧 Top の形には、文言として「実装が作用した対象をすべて観測に含む」（完全性）を加えて信頼する。完全性は
+対象の健全性の証明に使わないので、この欄の Lean の条件には書かない（設計書 07-04「Assumptions of the formalization」）。
 四つの主定理はこの構造体に依存しない（`CoreAssumptions` だけを前提に持つ）。 -/
 structure Builtins.TargetAgreement (P : Program) (B : Builtins) : Prop where
   io_target : ∀ Ψ b s rs ts es ws o obs, B.sig b = some s → (s.kind = .io ∨ s.kind = .exit) →
@@ -136,7 +136,7 @@ structure Builtins.TargetAgreement (P : Program) (B : Builtins) : Prop where
     HasTypeVs P B Ψ [] [] ws ((s.inst rs).params.map (Ty.subst ts es)) →
     B.ioResponse b ts es ws o obs → Scope.Signature.ShapeTargets Val.target? (s.shapeAt ws) ws obs
 
-/-- 全体の信頼条件（問 7 の S1）。旧の条件 `CoreAssumptions` と対象一致の条件 `TargetAgreement` を明示して含む。 -/
+/-- 全体の信頼条件（設計書 07-04「Assumptions of the formalization」）。旧の条件 `CoreAssumptions` と対象一致の条件 `TargetAgreement` を明示して含む。 -/
 structure Builtins.Assumptions (P : Program) (B : Builtins) : Prop extends
     Builtins.CoreAssumptions P B, Builtins.TargetAgreement P B
 

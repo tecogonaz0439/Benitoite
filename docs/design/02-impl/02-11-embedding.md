@@ -1,130 +1,130 @@
-# スクリプト実行と埋め込み
+# Script execution and embedding
 
-## 目的と範囲
+## Purpose and scope
 
-スクリプトの実行のライフサイクル。コンパイル済みプログラムと実行ごとの状態（ハンドラ表、診断、リソースの追跡など）の分離、実行環境の入力、結果の返却、中断の要求、後始末を扱う。CLI の一回の実行とテストの実行器の繰り返しの実行で保持する状態の範囲を区別し、中断や資源の上限のうち処理系が実装する部分とハーネスに委ねる部分を示す。言語から観測できるエントリポイントは[評価意味論](../01-spec/01-08-evaluation.md)、中断時の解放規則は[リソース管理](../01-spec/01-10-resources.md)、終了コードと標準入出力は[CLI](../06-tooling/06-01-cli.md)が扱う。
+The lifecycle of script execution: separating compiled programs from per-run state (handler tables, diagnostics, resource tracking, etc.), execution-environment inputs, returning results, interrupt requests, and cleanup. This chapter distinguishes the scope of state retained across a single CLI run versus repeated runs in the test runner, and specifies which parts of interruption and resource limits are implemented by the language implementation versus delegated to a harness. Language-observable entry points are covered in [Evaluation semantics](../01-spec/01-08-evaluation.md), release rules on interruption in [Resource management](../01-spec/01-10-resources.md), and exit codes and standard IO in [CLI](../06-tooling/06-01-cli.md).
 
-本章は、初回リリース版（[ロードマップ](../00-overview/00-03-roadmap.md)）の範囲を定める。初回リリース版でスクリプトを実行する手段は、CLI の `run`（`run` を省いた実行とシェバンによる実行を含む）と、CLI の `test` によるテストの実行である。サーバモードによる実行、REPL、スクリプトを埋め込んだ実行ファイル、Rust のライブラリとして処理系を呼び出す API は、初回リリース版に含めない。
+This chapter specifies the scope of the first release ([Roadmap](../00-overview/00-03-roadmap.md)). In the first release, scripts are executed via CLI `run` (including execution omitting `run` and shebang execution) and test execution via CLI `test`. Execution in server mode, a REPL, executables with embedded scripts, and a Rust library API for invoking the language implementation are not included in the first release.
 
-## 前提
+## Background
 
-コンパイル済みプログラムは実行の間で共有でき、実行中に変わる状態は実行ごとに分ける。実行ごとの状態の中身と、実行の流れ・止める手順・中断の要求の扱いは[パイプライン](02-01-pipeline.md)、[仮想機械](02-08-vm.md)、[ランタイム](02-09-runtime.md)で定める。コマンドラインの形とオプションは [CLI](../06-tooling/06-01-cli.md) で、テストの書き方と結果の報告は[利用者プログラムのテスト](../06-tooling/06-04-test-runner.md)で定める。
+A compiled program can be shared across runs, while state that mutates during execution is separated per run. The contents of per-run state and the handling of execution flow, the shutdown procedure, and interrupt requests are specified in [Pipeline](02-01-pipeline.md), [Virtual machine](02-08-vm.md), and [Runtime](02-09-runtime.md). Command-line forms and options are specified in [CLI](../06-tooling/06-01-cli.md), and writing tests and reporting results in [User program testing](../06-tooling/06-04-test-runner.md).
 
-## 仕様
+## Specification
 
-### 状態の分け方
+### Separating state
 
-【方針】スクリプトの実行に関わる状態を、次の四つに分ける。
+[Provisional] State involved in script execution is separated into the following four kinds:
 
-| 状態 | 中身 | 作る時期 | 共有 |
+| State | Contents | When created | Sharing |
 |---|---|---|---|
-| 検査の状態 | ソースの表（実行を始めるファイル、import で辿ったモジュール、読んだ標準ライブラリのソース）、ノード番号と束縛の番号の数え上げ、名前解決と型検査の表、診断の一覧 | 検査ごと | しない |
-| コンパイル済みプログラム | [バイトコードとコード生成](02-07-bytecode.md)の「コンパイル済みプログラム」。トップレベルの定数の値の記述を含む | 検査を通ったプログラムのコード生成ごと | 複数の実行とスレッドで共有してよい |
-| 外部実行の準備 | 遅延初期化する Engine、通常・生成補助の Component の表、起動全体の中断を見張るスレッド | 最初の外部呼び出し | 一回の test 起動の通常テスト・複数入口・doc の例で共有する。run 単独は専用の所有者を持つ |
-| 実行ごとの状態 | [ランタイム](02-09-runtime.md)の「実行ごとの状態」（タスクと呼び出しの情報、ハンドラ表、イベントループ、リソースの表、出力先と出力のバッファ、実行の入力、実行時エラーの情報など） | 実行ごと | しない |
+| Checking state | Source table (starting file, modules reached via `import`, loaded standard library source), node ID and binding ID counters, name-resolution and type-checking tables, diagnostic list | Per check | Not shared |
+| Compiled program | "Compiled program" in [Bytecode and code generation](02-07-bytecode.md), including descriptions of top-level constant values | Per code generation of a checked program | May be shared across multiple runs and threads |
+| External-execution preparation | Lazily initialized `Engine`, table of normal and generated-adapter `Component`s, thread watching for launch-wide interrupts | On first external call | Shared across ordinary tests, multiple entry points, and doc examples in a single `test` launch; a lone `run` invocation has a dedicated owner |
+| Per-run state | "Per-run state" in [Runtime](02-09-runtime.md) (tasks and call stacks, handler table, event loop, resource table, output destinations and output buffers, execution inputs, runtime error information, etc.) | Per run | Not shared |
 
-【方針】初回リリース版のトップレベルに置ける値は定数だけであり、定数の値はプログラムの実行の前に定まる。定数の値の記述はコンパイル済みプログラムに置き、言語の値は実行の中で記述から作る（[パイプライン](02-01-pipeline.md)の「コンパイル済みプログラムと実行ごとの状態」）。可変のセルとリソースは実行の中でだけ作れるので、実行の間に持ち越すモジュールの状態はない。
+[Provisional] In the first release, only constants can be placed at top level, and constant values are determined before program execution. Descriptions of constant values live in the compiled program, and language values are constructed from those descriptions during execution ("Compiled program and per-run state" in [Pipeline](02-01-pipeline.md)). Because mutable cells and resources can only be created during execution, no module state carries over between runs.
 
-### 実行を始めるファイルとプログラムの読み込み
+### Starting files and program loading
 
-【決定】`run`・`check` にディレクトリを指定したときは、そのディレクトリの `main.bnt` を実行を始めるファイルとし、ファイルを指定したときは、そのファイルを実行を始めるファイルとする。根のディレクトリは、実行を始めるファイルがあるディレクトリである。処理系は、根の直下の `package.bnt` を設定ファイルとして読み、親のディレクトリを遡って探さない（[パッケージ](../06-tooling/06-09-packages.md)）。`test` にディレクトリを指定したときは、その下の `.bnt` のファイルをそれぞれ実行を始めるファイルとし、根のディレクトリは指定したディレクトリとする。ただし、`package.bnt` と、指定したディレクトリより下で直下に `package.bnt` を持つディレクトリの下全体を除く（[利用者プログラムのテスト](../06-tooling/06-04-test-runner.md)の「テストの実行」）。
+[Decision] When a directory is given to `run` or `check`, `main.bnt` in that directory is the starting file; when a file is given, that file is the starting file. The root directory is the given directory for a project entry, or the parent of the specified file for a single-file entry. Only a project entry reads `package.bnt` directly under the root directory as its settings file; a single-file entry does not read an adjacent settings file. Parent directories are not searched ([Packages](../06-tooling/06-09-packages.md)). When a directory is given to `test`, each `.bnt` file under it is a starting file and the given directory is the root directory, excluding `package.bnt` and everything under any subdirectory below the given directory that directly contains a `package.bnt` ("Test execution" in [User program testing](../06-tooling/06-04-test-runner.md)).
 
-【決定】`benitoite [オプション] <スクリプトのパス> [スクリプトの引数...]` は `benitoite run` と同じ意味である。シェバンによる実行は、OS がシェバンの行に従ってこの形で処理系を起動するものであり、CLI の `run` による一回の実行と同じである（[CLI](../06-tooling/06-01-cli.md)の「`run` を省いた実行とシェバン（初回リリース版）」）。字句解析はシェバンの行を読み飛ばす（[字句構造](../01-spec/01-01-lexical.md)の「シェバンの行（初回リリース版）」）。
+[Decision] `benitoite [options] <script-path> [script-args...]` has the same meaning as `benitoite run`. Shebang execution launches the language implementation in this form per the OS's handling of the shebang line and is identical to a single CLI `run` ("Execution omitting `run` and shebang (first release)" in [CLI](../06-tooling/06-01-cli.md)). Lexical analysis skips a shebang line ("Shebang lines (first release)" in [Lexical structure](../01-spec/01-01-lexical.md)).
 
-【決定】読み込みの段は、実行を始めるファイルから始め、import が指すファイルを辿って読む。根のディレクトリの下のファイルのうち、import で辿れないものは読まない。名前解決と型検査は、プログラム全体を一つの単位として行う（[名前解決とモジュール読込](02-04-resolver.md)）。
+[Decision] The loading stage starts from the starting file and follows files referenced by `import`. Files under the root directory not reachable via `import` are not loaded. Name resolution and type checking run on the entire program as a single unit ([Name resolution and module loading](02-04-resolver.md)).
 
-【方針】`Process.scriptDirectory()` が返す実行を始めるスクリプトのディレクトリは、実行を始めるファイルのパスから、実行を始めるときに一度だけ求め、実行の入力に入れる。シンボリックリンクを解決した絶対パスとし、作業ディレクトリに依存させない（[エフェクト](../01-spec/01-07-effects.md)）。
+[Provisional] The starting script directory returned by `Process.scriptDirectory()` is resolved once at run start from the starting file's path and placed in the execution inputs as a symlink-resolved absolute path independent of the working directory ([Effects](../01-spec/01-07-effects.md)).
 
-### CLI の一回の実行
+### Single CLI execution
 
-【方針】`run` は、次の順に処理する。
+[Provisional] `run` proceeds in the following order:
 
-1. コマンドラインを解釈し、実行を始めるファイルを決める。使い方の誤りがあれば、終了状態 2 で終わる（[CLI](../06-tooling/06-01-cli.md)）。
-2. 中断の要求（`SIGINT`・`SIGTERM`）を受ける設定をする（[ランタイム](02-09-runtime.md)の「中断の要求」）。
-3. 検査の状態を作り、読み込みから外部の関数の照合までの段を行う。誤りがあれば、診断を書いて終了状態 2 で終わる（[パイプライン](02-01-pipeline.md)）。警告は書き、`--deny-warnings` を指定していなければ次へ進む。
-   `--allow-effects` があれば、同じ段のスタックで main の宣言上限を取り出し、許す集合との包含を比較する。不足なら E0512 を加えて脱糖へ進まず、終了状態2で拒否する。検査失敗・標準ソースの不具合は先に扱い、不明な契約を比較しない。比較に通った同じ検査済みプログラムを次へ渡し、ソースの再読・再検査はしない（[CLI](../06-tooling/06-01-cli.md#実行前のエフェクト上限の照合)）。
-4. 脱糖とコード生成を行い、コンパイル済みプログラムを作る。処理系の制限に当たれば、診断を書いて終了状態 2 で、処理系の不具合が起きれば、その報告を書いて終了状態 3 で終わる（[診断エンジン](02-10-diagnostics.md)）。検査の状態は、ここで不要になる。
-5. 実行ごとの状態を作り、`main` を実行して、終わり方に応じて終える（[ランタイム](02-09-runtime.md)の「プログラムの実行の流れ」）。
+1. Parse the command line and determine the starting file. On a usage error, exit with exit status 2 ([CLI](../06-tooling/06-01-cli.md)).
+2. Configure handling for interrupt requests (`SIGINT`, `SIGTERM`; "Interrupt requests" in [Runtime](02-09-runtime.md)).
+3. Create checking state and run stages from loading through external-function matching. If errors occur, print diagnostics and exit with exit status 2 ([Pipeline](02-01-pipeline.md)). Warnings are printed; unless `--deny-warnings` is specified, execution proceeds to the next step.
+   If `--allow-effects` is specified, extract `main`'s declared upper bound on the same stage stack and compare inclusion against the allowed set; if insufficient, add `E0512` and reject with exit status 2 without advancing to desugaring. Checking failures and standard-source internal errors are handled first, never comparing unknown contracts. The same checked program that passed comparison is handed to the next step without re-reading or re-checking source ([CLI](../06-tooling/06-01-cli.md#pre-execution-effect-bound-checking)).
+4. Perform desugaring and code generation to produce a compiled program. On an implementation limit, print the diagnostic and exit with exit status 2; on an internal error, print its report and exit with exit status 3 ([Diagnostics engine](02-10-diagnostics.md)). Checking state is no longer needed after this step.
+5. Create per-run state, execute `main`, and exit according to how execution ended ("Program execution flow" in [Runtime](02-09-runtime.md)).
 
-`check` は、1 と 3 だけを行う。どちらも、終わったときにすべての状態を捨てる。
+`check` performs only steps 1 and 3. Both drop all state upon completion.
 
-### テストの実行
+### Test execution
 
-【方針】`test` は、実行を始めるファイルごとに 1・3・4 と同じく検査とコード生成を行い、そのファイルに書いたテストの関数を実行する（[利用者プログラムのテスト](../06-tooling/06-04-test-runner.md)の「テストの実行」）。一つのファイルのテストは、同じコンパイル済みプログラムを共有する。上限を指定しない場合、検査の誤りがあるファイルのテストは実行せず、ほかのファイルへ進む。
+[Provisional] For each starting file, `test` runs checking and code generation just like steps 1, 3, and 4, and executes the test functions defined in that file ("Test execution" in [User program testing](../06-tooling/06-04-test-runner.md)). Tests in one file share the same compiled program. Without an effect bound, files with checking errors do not run their tests and execution moves on to other files.
 
-【決定】ファイルごとの処理は、準備と準備済みの成果物の実行に分ける。準備は段の大きなスタックで検査・脱糖・コード生成を行い、実行の入力（`RunInput`）の作成と、全テストの束縛に対応する原型の確認まで済ませる。AST・型表・コア IR の破棄も同じ段で終える。呼び出し側へ返すのは、ソースと診断を持つ検査結果（`program: None`）と、コンパイル済みプログラム・各テストとその原型の一覧・確認の表・実行の入力、または準備の失敗である。実行はこの成果物を消費し、ソースの再読・再検査・再コンパイル、原型の再検索、実行の入力の再作成を行わない。理由: 検査した内容と実行する成果物を一致させ、準備の失敗をそのファイルの最初のテストより前に報告し、深い構造の走査と破棄を段のスタック内で終えるためである。
+[Decision] Per-file processing is split into preparation and execution of prepared artifacts. Preparation runs checking, desugaring, and code generation on the stage's large stack, finishing creation of execution inputs (`RunInput`) and verification of prototypes for all test bindings, and also drops ASTs, type tables, and core IR within that same stage. Returned to the caller are the checking result carrying sources and diagnostics (`program: None`) together with either the compiled program, list of tests and their prototypes, check table, and execution inputs, or a preparation failure. Execution consumes these artifacts without re-reading, re-checking, or recompiling source, re-looking-up prototypes, or recreating execution inputs. Rationale: Keeps checked content identical to executed artifacts, reports preparation failures before the file's first test, and finishes traversing and dropping deep structures inside the stage stack.
 
-【決定】上限を指定しない実行器は、一つのファイルの準備と実行を終えてから、次のファイルを準備する。全ファイルの成果物を保持せず、検査の誤りで実行しないファイルも従来どおり数える。
+[Decision] An unbounded runner finishes preparing and executing one file before preparing the next, without retaining artifacts for all files, and continues counting files skipped due to checking errors as before.
 
-【決定】`test --allow-effects` は、同じ準備を `ExecuteLimited` のモードで使う。型検査を通った各テストの契約を比較してから脱糖へ進み、成功した全入口の組 `(EntrySpec, Prepared)` を Vec に保持する。保持するのは上記の所有する成果物だけであり、AST・型表・コア IR は入口ごとの段で捨てる。全入口の準備と診断の確認が成功した後、その Vec を順に消費する。ソース・対象の探索・検査・コンパイル・実行準備をやり直さず、各テストの `RunEnv` と `RuntimeParts` は従来どおり別に作る。入口ごとの準備中に依存ファイルが変わる可能性はあり、全対象が一時点のスナップショットであることは保証しない。探索後に追加されたファイルも実行対象へ加えない。
+[Decision] `test --allow-effects` uses the same preparation in `ExecuteLimited` mode. After comparing contracts of each test that passed type checking, it proceeds to desugaring and retains `(EntrySpec, Prepared)` pairs for all succeeding entry points in a `Vec`. Retained data is limited to the owned artifacts above; ASTs, type tables, and core IR are dropped in each entry point's stage. Once preparation and diagnostic checks succeed for all entry points, that `Vec` is consumed sequentially without repeating source loading, target discovery, checking, compilation, or execution preparation, while creating each test's `RunEnv` and `RuntimeParts` separately as before. Dependency files can change while entry points are being prepared, so no point-in-time snapshot across all targets is guaranteed, nor are files added after discovery included.
 
-【決定】上限付きの実行器は、各入口の準備の前と、全入口の準備を終えて最初のファイルの実行を始める前に、中断の印を読む。後者も [ランタイム](02-09-runtime.md#中断の要求)の「中断の要求」に定める、テストの実行器がファイルとテストを始める前の読み口に当たる。全体拒否の報告では印を読み直さず、開始前の確認で観測した中断か、準備が返した失敗の終了状態をそのまま使う。準備中に不具合が起きた場合、その後の要求を確認するためだけの読み取りは行わない。理由: 実行を始める前の中断を確認しつつ、終了直前のためだけに大域の状態の読み口を増やさないためである。
+[Decision] A bounded runner reads the interrupt request flag before preparing each entry point and after finishing all entry-point preparations before executing the first file. The latter also counts as a pre-file/pre-test reader point of the test runner defined in "Interrupt requests" in [Runtime](02-09-runtime.md#interrupt-requests). Whole-run rejection reports do not re-read the flag, reusing either the interrupt observed in pre-start checks or the failure exit status returned by preparation. When an internal error occurs during preparation, no extra read is performed solely to check for subsequent interrupt requests. Rationale: Checks for interrupts before execution begins without adding global state read points solely right before exit.
 
-【決定】`test --check` は、同じ入口の探索と準備処理を非実行のモードで使い、`require_main=false` で外部の関数の照合まで行って終える。確認の表・脱糖・コード生成・実行用の入力・VM・`RuntimeParts` は作らない。AST と型表の破棄は通常の準備と同じ段のスタック内で終え、ソースと診断を持つ検査結果（`program: None`）と、同じ `collect_tests` が集めた所有するテスト一覧・束縛で照合する関数契約・プログラム全体の shell の参照を返す。診断を出した後、通常の検査の誤りなら次の入口へ進み、テストの結果と集計は出さない。中断は既存の入口の開始前の確認だけを使う（[利用者プログラムのテスト](../06-tooling/06-04-test-runner.md#テストの非実行の検査)）。
+[Decision] `test --check` uses the same entry discovery and preparation logic in non-executing mode with `require_main=false`, stopping after external-function matching without creating check tables, desugaring, code generation, execution inputs, VM, or `RuntimeParts`. Dropping ASTs and type tables completes on the same stage stack as ordinary preparation, returning the checking result with sources and diagnostics (`program: None`), the owned test list gathered by the same `collect_tests`, function contracts matched by binding, and program-wide `shell` references. After emitting diagnostics, ordinary checking errors advance to the next entry point without printing test results or totals. Interruption uses only the existing pre-entry check ([User program testing](../06-tooling/06-04-test-runner.md#non-executing-test-inspection)).
 
-【決定】`test --check --report=json` は、通常の非実行の検査と同じ段の境界を使い、返されたソース・診断・テストの情報を一つの報告に組み立てる。入口ごとの準備の直後に、ソースの識別情報とハッシュ・診断・テストを JSON にし、ソース本文と行表は次の入口へ進む前に捨てる。探索の各入口には指定パスの番号を持たせ、探索を繰り返さずに requestedTargets と対応させる。通常の検査失敗では次へ進み、不具合と中断では処理済みの結果を保って未着手の入口を不完全とする。検査結果に AST を残さず、ソースの再読や再検査で不足を補わない。
+[Decision] `test --check --report=json` uses the same stage boundary as ordinary non-executing checking and assembles returned sources, diagnostics, and test information into a single report. Immediately after preparing each entry point, source identification, hashes, diagnostics, and tests are serialized to JSON, dropping source text and line tables before moving to the next entry point. Each discovered entry carries the index of its specified path so it maps to `requestedTargets` without re-running discovery. Ordinary checking failures advance to the next entry, whereas internal errors and interrupts preserve already-processed results and mark unstarted entries incomplete. No AST is retained in checking results, and missing items are never filled by re-reading or re-checking source.
 
-【決定】テストは、一つずつ別の実行として動かす。
+[Decision] Each test runs as a separate execution.
 
-【方針】テストの実行器は、テストごとに次のように実行する。
+[Provisional] The test runner executes each test as follows:
 
-- 実行ごとの状態を作り、`main` の代わりにテストの関数を、引数なしで最初のタスクとして呼ぶ。次に進めるタスクを選ぶ部品・時計・作業用のスレッドの仕事の実行は本番のものであり、ネットワークの失敗の表は空である（[ランタイム](02-09-runtime.md)の「組み込みの操作とハンドラ表」）。
-- `Assert.Check` の操作は、テストの実行器が、最初のタスクのハンドラの連鎖の最も外側に置く組み込みのハンドラで処理する。このハンドラは、起動したタスクにも引き継がれる。確認が成り立てば操作の呼び出しに `()` を返して続け、成り立たなければ、確認の失敗を理由に[仮想機械](02-08-vm.md)の「止める手順」でそのテストの実行を止める。利用者が `Assert.Check` を処理する言語のハンドラを書いたときは、そちらが先に処理する（[ランタイム](02-09-runtime.md)の「操作の振り分け」）。
-- 【方針】`Assert.equal`・`Assert.notEqual` で比べる値の型は、型検査が呼び出しの位置に記録した型引数を、呼び出しの式の span で引く。
+- Create per-run state and invoke the test function with no arguments as the initial task instead of `main`. The next-task chooser, clock, and worker-thread job execution use production components, and the network failure table is empty ("Built-in operations and handler tables" in [Runtime](02-09-runtime.md)).
+- `Assert.Check` operations are handled by a built-in handler placed by the test runner at the outermost end of the initial task's handler chain, inherited by spawned tasks as well. If an assertion succeeds, it returns `()` to the operation call and continues; if it fails, it stops that test's run via "Shutdown procedure" in [Virtual machine](02-08-vm.md) with assertion failure as the cause. If the user installed a language handler for `Assert.Check`, that handler runs first ("Operation dispatch" in [Runtime](02-09-runtime.md)).
+- [Provisional] Types of values compared by `Assert.equal` and `Assert.notEqual` are looked up from type arguments recorded by type checking at the call site using the call expression's span.
 
-  型パラメータを含むときは、最も内側の枠が確認を書いたトップレベルの関数の原型と一致する場合だけ、その枠の呼び出しの位置の型引数で置き換える。
+  When a type contains type parameters, they are substituted with the call-site type arguments of the innermost frame only if that frame matches the function prototype of the top-level function where the assertion was written.
 
-  次の段へ進むのは、呼び出しが通常の `CALL` であり、その命令の原型が一つ外側の枠の原型と呼び出しを書いたトップレベルの関数の原型に一致する場合だけとする。末尾呼び出しは一段の型引数を使った後に枠の探索を止める。具体的な型を書いた呼び出し元からの末尾呼び出しなら、その一段で型が決まる。理由: 末尾呼び出しで消えた枠と同じ原型の別の起動が残っていても、その起動の型引数を使わないためである。
+  Advancing to the next frame occurs only when the call is an ordinary `CALL` whose instruction prototype matches the immediately outer frame's prototype and the function prototype of the top-level function containing the call. Tail calls stop frame traversal after applying one frame's type arguments; a tail call from a caller with concrete types resolves the type in that single frame. Rationale: Avoids pulling type arguments from another live activation sharing the prototype of a frame eliminated by a tail call.
 
-  ラムダの本体・`handle` の本体と節の中の確認では、定義元の起動を枠から決められないので、最初から使用箇所の候補を求める。実装のメソッドの中の確認では、呼び出し元から型を求めない。
+  For assertions inside lambda bodies or `handle` bodies/clauses, the defining activation cannot be determined from frames, so use-site candidates are computed directly. Assertions inside implementation methods do not infer types from callers.
 
-  型パラメータを持つ関数が末尾呼び出しで別の関数を呼んだ場合は、呼び出し元の枠が消え、その型引数が枠から分からない。この場合や、関数を値として渡した場合など、枠から決まらないときは、プログラム中のその関数の全使用箇所の型引数を辿る。候補の集まりが完全で、比べる二つの値の形に合う型が一つだけなら、その型を使う。実装のメソッドの中の型パラメータを含む使用や、型コンストラクタの引数を含む使用など、展開できない項目があれば候補を使わない。
+  When a function with type parameters tail-calls another function, the caller frame is gone and its type arguments cannot be read from frames. In this case, or when a function is passed as a value or otherwise cannot be resolved from frames, type arguments across all use sites of that function in the program are traversed. If the candidate set is complete and exactly one type fits the value shapes of the two compared values, that type is used. Candidates are not used if any unexpandable entry exists, such as a use containing type parameters inside an implementation method or a use with type-constructor arguments.
 
-  復元した型が二つの値の形に合わなければ、確認の位置の型から候補を求め直す。決まらない位置だけを値の形から書き、構成子は `<constructor #n of an unknown type>` と書く。自分を呼ぶ型パラメータの補助の関数でも、使用箇所の探索が循環して型が決まらないことがある。値の表現とバイトコードは、値の型の情報を持たない。理由: 実行時の値に型の情報を持たせると、値の表現と値を作るすべての組み込みの関数の変更が必要になるため、報告に使う型を静的な表と失敗時の枠から求める。
-- 【決定】使用箇所の型引数を辿る探索は深さ 8、探索する項目は重なりを除いて 64 個までとし、上限を超えた場合は候補を使わない。型パラメータを含む項目は型引数とそれを書いた関数の組で、具体的な項目は型引数だけで重なりを除く。値の形との照合は明示の積み重ねで行い、4,096 ステップを超えた残りは合うとみなす。理由: 型引数の循環や多数の使用箇所、共有した構造を持つ値によって、失敗の報告の処理が長引くことを避けるためである。
-- テストの関数が `()` か `Result.Ok(())` を返せば成功、`Result.Error(message)` を返すか、確認の失敗、実行時エラー、資源の不足、`Process.exit` で止まれば失敗とする。実行時エラーと資源の不足の報告は、[診断エンジン](02-10-diagnostics.md)の実行時エラーの報告と同じ内部の表現で作り、テストの結果に含める。
-- 標準入力は空の入力とし、標準出力と標準エラー出力は、テストごとに捕らえて結果に含める。捕らえる出力先も、ほかの出力先と同じく書き出し用のスレッドによる転送と完了の待ちを通し、結果に含める前に最後の転送の完了を待つ（[ランタイム](02-09-runtime.md)の「出力のバッファ」）。基準のディレクトリは、処理系を起動したときの作業ディレクトリとする。コマンドライン引数は空の並びとする。
-- テストの実行器は、実行時の権限制御の判定を行わない。
-- 処理系の不具合が起きたときは、ほかのテストを続けず、その報告を書いて終了状態 3 で終わる。
+  If the reconstructed type does not match the two value shapes, candidates are recomputed from the type at the assertion site; only unresolved positions are printed from value shapes, formatting constructors as `<constructor #n of an unknown type>`. Even for a self-calling helper function with type parameters, use-site search can cycle and leave the type unresolved. Value representation and bytecode carry no runtime type information. Rationale: Adding type information to runtime values would require changing value representation and every built-in function that constructs values, so types for reporting are reconstructed from static tables and frames at failure time.
+- [Decision] Use-site type-argument search is capped at depth 8 and at most 64 deduplicated items; exceeding either limit discards candidates. Items containing type parameters are deduplicated by pair of type argument and enclosing function, and concrete items by type argument alone. Value-shape matching uses an explicit stack and treats any remainder beyond 4,096 steps as matching. Rationale: Prevents type-argument cycles, numerous use sites, or shared value structures from making failure reporting take too long.
+- A test function succeeds if it returns `()` or `Result.Ok(())`, and fails if it returns `Result.Error(message)` or stops due to assertion failure, runtime error, resource exhaustion, or `Process.exit`. Runtime error and resource exhaustion reports are constructed in the same internal representation as runtime error reports in [Diagnostics engine](02-10-diagnostics.md) and included in the test result.
+- Standard input is empty, and standard output and standard error are captured per test and included in the result. Capturing output destinations also go through writer-thread flushing and completion waiting like other destinations, waiting for the final flush to complete before including output in the result ("Output buffering" in [Runtime](02-09-runtime.md)). The base directory is the working directory at language implementation launch, and command-line arguments are empty.
+- The test runner performs no runtime permission control checks.
+- On an internal error, remaining tests are not executed; the internal error report is printed and execution exits with exit status 3.
 
-【決定】test の外部実行の準備は、起動が持つ `ExternalSession` を既存の内部の実行設定で各実行へ渡す。公開の `RunEnv`・`VmConfig` に共有用の欄を加えない。Store・Instance・外部ハンドル・解放待ち・言語ヒープ・出力・実行番号は実行ごとに分ける。外部を呼ばなければ Engine・Component の実行用コンパイルと見張りを作らない。静的な宣言の照合は入口とdocの例ごとに行う。理由: 準備の反復を減らしながら、実行の状態と検査の契約を保つためである。
+[Decision] External-execution preparation for `test` passes the launch-owned `ExternalSession` into each run via existing internal execution configuration without adding sharing fields to public `RunEnv` or `VmConfig`. `Store`, `Instance`, external handles, deferred destruction queue, language heap, output, and run ID remain separate per run. If no external call occurs, `Engine`/`Component` execution compilation and the watchdog are not created. Static declaration matching runs per entry point and per doc example. Rationale: Reduces repeated preparation while preserving per-run execution state and checking contracts.
 
-【方針】テストの実行器は、テストを一つずつ順に実行する。テストごとに実行ごとの状態を分けるので、処理系の中の状態はテストの間で持ち越さない。ただし、テストが外部の状態（ファイル、環境）を共有すれば結果が変わりうるので、テストはほかのテストの実行に依存してはならない（[利用者プログラムのテスト](../06-tooling/06-04-test-runner.md)）。
+[Provisional] The test runner executes tests sequentially one by one. Because per-run state is separate for each test, internal state of the language implementation never carries over between tests; however, because tests sharing external state (files, environment) can vary in result, a test must not depend on the execution of other tests ([User program testing](../06-tooling/06-04-test-runner.md)).
 
-【方針】`test` の実行中に中断の要求を受けたときは、実行中のテストを止める手順で止め、残りのテストを実行せずに、それまでの結果を報告して終了状態 130 で終える。テストの関数が値で終わった後に中断の印を見つけたときも（[ランタイム](02-09-runtime.md)の「中断の要求」）、そのテストの結果を報告せず、数にも入れずに中断として終える。
+[Provisional] When an interrupt request arrives during `test`, the currently running test stops via the shutdown procedure, remaining tests are not run, results so far are reported, and `test` exits with exit status 130. Even when the interrupt request flag is observed after a test function finishes with a value ("Interrupt requests" in [Runtime](02-09-runtime.md)), that test's result is neither reported nor counted, and execution ends as interrupted.
 
-### 実行の入力と結果
+### Execution inputs and results
 
-【方針】スクリプトが実行の外から受け取るものは、次のものに限る。
+[Provisional] What a script receives from outside execution is limited to the following:
 
-| 入力 | CLI の `run` | テストの実行器 | 使う操作 |
+| Input | CLI `run` | Test runner | Operations using it |
 |---|---|---|---|
-| コマンドライン引数 | スクリプトのパスより後の引数 | 空の並び | `Process.arguments` |
-| 標準入力 | 処理系のプロセスの標準入力 | 空の入力 | `Console.Read` の操作、`Process.runAttached` |
-| 環境変数 | 処理系のプロセスの環境変数 | 同じ | `Process.environmentVariable`、外部コマンドの起動 |
-| 基準のディレクトリ | 処理系を起動したときの作業ディレクトリ | 同じ | 相対パスを受け取る操作、`Process.workingDirectory`、外部コマンドの起動 |
-| 実行を始めるスクリプトのディレクトリ | 実行を始めるファイルから求める | 同じ | `Process.scriptDirectory` |
-| ファイルシステム | OS | 同じ | `File` の操作 |
-| 外部コマンド | OS | 同じ | `Process.Run` の操作 |
-| 時刻 | OS の時計。単調な時計の起点は実行を始めた時点 | 同じ | `Clock.Time` の操作 |
-| 乱数の種 | 実行を始めるときに OS の乱数から決める | 同じ | `Random.Generate` の操作 |
-| ネットワーク | OS | 同じ | `Http.Listen`・`Http.Connect` の操作 |
+| Command-line arguments | Arguments after the script path | Empty list | `Process.arguments` |
+| Standard input | Standard input of the language implementation's process | Empty input | `Console.Read` operations, `Process.runAttached` |
+| Environment variables | Environment variables of the language implementation's process | Same | `Process.environmentVariable`, spawning external commands |
+| Base directory | Working directory when the language implementation was launched | Same | Operations taking relative paths, `Process.workingDirectory`, spawning external commands |
+| Starting script directory | Resolved from the starting file | Same | `Process.scriptDirectory` |
+| Filesystem | OS | Same | `File` operations |
+| External commands | OS | Same | `Process.Run` operations |
+| Time | OS clock; monotonic clock origin is run start | Same | `Clock.Time` operations |
+| Random seed | Obtained from OS randomness at run start | Same | `Random.Generate` operations |
+| Network | OS | Same | `Http.Listen` and `Http.Connect` operations |
 
-言語のハンドラで処理した組み込みの操作は、上の入力を使わない。初回リリース版は実行時の権限制御を行わないので、利用者の許可は実行の入力に含めず、組み込みの操作はすべて行える。
+Built-in operations handled by language handlers do not use the inputs above. Because the first release performs no runtime permission control, user permissions are not part of execution inputs, and all built-in operations can be performed.
 
-【方針】実行の結果は次のものである。CLI の `run` では、出力は処理系のプロセスの標準出力と標準エラー出力に書き、終わり方は終了状態で表す。テストの実行器では、処理系のプロセスを終えずに、これらを結果として受け取る。
+[Provisional] Execution results are as follows. Under CLI `run`, outputs are written to the language implementation process's standard output and standard error and the ending is represented by exit status; under the test runner, these are received as results without terminating the language implementation's process.
 
-| 結果 | 内容 |
+| Result | Contents |
 |---|---|
-| 終わり方 | `main`（テストではテストの関数）が値を返した、`Result.Error` を返した、実行時エラー、資源の不足、確認の失敗（テストだけ）、`Process.exit`、中断の要求、処理系の不具合 |
-| 終了状態 | CLI の終了状態と同じ値（[CLI](../06-tooling/06-01-cli.md)の「終了状態」）。`Process.exit` では指定した値、中断の要求では 130 |
-| 出力 | スクリプトが標準出力と標準エラー出力に書いた内容 |
-| 報告 | 警告、`main` の `Result.Error` の文字列、実行時エラー・資源の不足・解放の失敗・処理系の不具合の報告（[診断エンジン](02-10-diagnostics.md)） |
+| Ending | `main` (or the test function in tests) returned a value, returned `Result.Error`, runtime error, resource exhaustion, assertion failure (tests only), `Process.exit`, interrupt request, or internal error |
+| Exit status | Same values as CLI exit status ("Exit status" in [CLI](../06-tooling/06-01-cli.md)): specified value for `Process.exit`, 130 for interrupt requests |
+| Output | Contents written by the script to standard output and standard error |
+| Reports | Warnings, `Result.Error` string from `main`, and reports for runtime errors, resource exhaustion, release failures, and internal errors ([Diagnostics engine](02-10-diagnostics.md)) |
 
-【決定】内部の報告付き終了を実行した結果は、どちらの IO の方式でも、採用した停止理由に情報がある場合だけ `RunEnd.die_failure` に原因・任意の説明・ソース位置を保持し、終了状態は 1 とする。文字列は所有し、実行中のヒープの値を結果に残さない。通常の `Process.exit` と、言語のハンドラで処理した呼び出しの情報は保持しない。取り消された要求や、先に採用された別の終了・中断・処理系の不具合へ情報を転記しない。`main_error` は引き続き `main` の `Result.Error` の文字列だけを表す。本番のソースからの実行でも、この終了結果と位置・原因・任意の説明を保持する。
+[Decision] Executing an internal reported exit retains cause, optional message, and source span in `RunEnd.die_failure` with exit status 1 in either IO mode only when the adopted stop cause carries that information. Strings are owned, leaving no runtime heap values in the result. Information from ordinary `Process.exit` calls and calls handled by language handlers is not retained, nor is information transcribed onto cancelled requests or another already-adopted exit, interrupt, or internal error. `main_error` continues to represent only the `Result.Error` string from `main`. Runs from production source likewise retain this exit result along with span, cause, and optional message.
 
-### 資源の上限と中断
+### Resource limits and interruption
 
-【方針】処理系が実装する資源の上限は、呼び出しの情報の大きさ（すべてのタスクと保存した継続を合わせて数える）と、一つの操作で作る文字列・`Bytes`・リストの大きさ（[ランタイム](02-09-runtime.md)の「一つの操作で作る値の大きさの上限」）である。CLI の実行時間とヒープの使用量の上限は、処理系を起動する側（Agent Skills を実行するハーネス、シェル、OS）に委ねる。
+[Provisional] Resource limits implemented by the language implementation are the size of the call stack (counted across all tasks and saved continuations combined) and the size of strings, `Bytes`, and lists constructed by a single operation ("Single-operation value size limits" in [Runtime](02-09-runtime.md)). Limits on CLI execution time and heap usage are delegated to the launcher of the language implementation (Agent Skills harness, shell, OS).
 
-【決定】CLI の `run` と `test` は、中断の要求（`SIGINT`・`SIGTERM`）を受けたら、すべてのタスクを取り消し、`with` のリソースを解放し、出力を書き出してから、終了状態 130 で終える。解放の途中で二度目の要求を受けたら、OS の既定の振る舞いで終える。仕組みは[ランタイム](02-09-runtime.md)の「中断の要求」で定める。`check` と `fmt` は中断の要求を特別に扱わず、OS の既定の振る舞いに任せる。`fmt` は、途中で中断されてもファイルを壊さないように、整形の結果を一時ファイルに書いてから名前の変更で置き換える。
+[Decision] Upon receiving an interrupt request (`SIGINT`, `SIGTERM`), CLI `run` and `test` cancel all tasks, release `with` resources, flush outputs, and exit with exit status 130. If a second request arrives during release, the process terminates with the OS's default behavior. The mechanism is specified in "Interrupt requests" in [Runtime](02-09-runtime.md). `check` and `fmt` do not handle interrupt requests specially and leave them to the OS's default behavior. To avoid corrupting files if interrupted mid-way, `fmt` writes formatted output to a temporary file before replacing via rename.

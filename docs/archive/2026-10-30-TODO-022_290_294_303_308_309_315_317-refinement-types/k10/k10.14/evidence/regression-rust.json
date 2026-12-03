@@ -1,0 +1,520 @@
+[
+  {
+    "key": "nested.bnt",
+    "sha256": "0154ae57da170061e786194db790e73d662d8f109f68218c83a7d54e6318085d",
+    "bodies": [
+      {
+        "owner": "probe",
+        "moduleKind": "Entry",
+        "declaration": [
+          0,
+          73,
+          78
+        ],
+        "proofLimit": "StepLimit { value: 100000, source: Default }",
+        "relations": [
+          {
+            "status": "present",
+            "span": [
+              0,
+              114,
+              117
+            ],
+            "predicate": "Eq(Var(Bound(0)), Integer(1))",
+            "uses": [
+              [
+                0,
+                "Binding"
+              ]
+            ],
+            "path": [
+              "bind"
+            ]
+          },
+          {
+            "status": "present",
+            "span": [
+              0,
+              149,
+              150
+            ],
+            "predicate": "Eq(Var(Bound(0)), Var(Local(BindingId(1469))))",
+            "uses": [
+              [
+                0,
+                "Binding"
+              ]
+            ],
+            "path": [
+              "bind",
+              "rest",
+              "seq",
+              "expr",
+              "ite",
+              "yes",
+              "bind"
+            ]
+          },
+          {
+            "status": "present",
+            "span": [
+              0,
+              189,
+              192
+            ],
+            "predicate": "Eq(Var(Bound(0)), Integer(1))",
+            "uses": [
+              [
+                1,
+                "Binding"
+              ]
+            ],
+            "path": [
+              "bind",
+              "rest",
+              "seq",
+              "expr",
+              "ite",
+              "no",
+              "bind"
+            ]
+          }
+        ],
+        "lastBindings": [
+          {
+            "span": [
+              0,
+              219,
+              235
+            ],
+            "path": [
+              "bind",
+              "rest",
+              "seq",
+              "rest",
+              "lastBind"
+            ],
+            "type": {
+              "refined": {
+                "base": {
+                  "base": {
+                    "name": "Integer"
+                  }
+                },
+                "predicate": {
+                  "eq": {
+                    "left": {
+                      "var": {
+                        "index": 0
+                      }
+                    },
+                    "right": {
+                      "integer": {
+                        "value": 1
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "lambda-handler.bnt",
+    "sha256": "1678d470d303037c11defde6a400c8af3c015722c44ae2652745cd622cacedcb",
+    "bodies": [
+      {
+        "owner": "main",
+        "moduleKind": "Entry",
+        "declaration": [
+          0,
+          194,
+          198
+        ],
+        "proofLimit": "StepLimit { value: 100000, source: Default }",
+        "relations": [
+          {
+            "status": "present",
+            "span": [
+              0,
+              244,
+              245
+            ],
+            "predicate": "Eq(Var(Bound(0)), Integer(1))",
+            "uses": [
+              [
+                0,
+                "Binding"
+              ]
+            ],
+            "path": [
+              "seq",
+              "expr",
+              "call",
+              "args",
+              0,
+              "lam",
+              "body",
+              "bind"
+            ]
+          },
+          {
+            "status": "present",
+            "span": [
+              0,
+              341,
+              342
+            ],
+            "predicate": "Eq(Var(Bound(0)), Integer(1))",
+            "uses": [
+              [
+                1,
+                "Binding"
+              ]
+            ],
+            "path": [
+              "seq",
+              "rest",
+              "last",
+              "expr",
+              "handleE",
+              "clauses",
+              0,
+              "body",
+              "bind"
+            ]
+          }
+        ],
+        "lastBindings": []
+      }
+    ]
+  },
+  {
+    "key": "method-project",
+    "sha256": "a29dcba143d016dca480909eeb1ec991b9c357c368dcb6b72b4e09c6895ae9e3",
+    "bodies": [
+      {
+        "owner": "measure",
+        "moduleKind": "Entry",
+        "declaration": [
+          0,
+          149,
+          156
+        ],
+        "proofLimit": "StepLimit { value: 17000, source: EntryPackage }",
+        "relations": [
+          {
+            "status": "present",
+            "span": [
+              0,
+              227,
+              228
+            ],
+            "predicate": "Eq(Var(Bound(0)), Integer(2))",
+            "uses": [
+              [
+                0,
+                "Binding"
+              ]
+            ],
+            "path": [
+              "bind"
+            ]
+          }
+        ],
+        "lastBindings": []
+      },
+      {
+        "owner": "probe",
+        "moduleKind": "Entry",
+        "declaration": [
+          0,
+          280,
+          285
+        ],
+        "proofLimit": "StepLimit { value: 17000, source: EntryPackage }",
+        "relations": [
+          {
+            "status": "present",
+            "span": [
+              0,
+              308,
+              309
+            ],
+            "predicate": "Eq(Var(Bound(0)), Integer(1))",
+            "uses": [
+              [
+                1,
+                "Binding"
+              ]
+            ],
+            "path": [
+              "bind"
+            ]
+          }
+        ],
+        "lastBindings": []
+      },
+      {
+        "owner": "measure",
+        "moduleKind": "Package",
+        "declaration": [
+          43,
+          154,
+          161
+        ],
+        "proofLimit": "StepLimit { value: 9000, source: Function(Span { file: FileId(43), start: BytePos(137), end: BytePos(141) }) }",
+        "relations": [
+          {
+            "status": "present",
+            "span": [
+              43,
+              232,
+              233
+            ],
+            "predicate": "Eq(Var(Bound(0)), Integer(2))",
+            "uses": [
+              [
+                3,
+                "Binding"
+              ]
+            ],
+            "path": [
+              "bind"
+            ]
+          }
+        ],
+        "lastBindings": []
+      },
+      {
+        "owner": "probe",
+        "moduleKind": "Package",
+        "declaration": [
+          43,
+          292,
+          297
+        ],
+        "proofLimit": "StepLimit { value: 2827, source: DependencyPackage }",
+        "relations": [
+          {
+            "status": "present",
+            "span": [
+              43,
+              320,
+              321
+            ],
+            "predicate": "Eq(Var(Bound(0)), Integer(1))",
+            "uses": [
+              [
+                4,
+                "Binding"
+              ]
+            ],
+            "path": [
+              "bind"
+            ]
+          }
+        ],
+        "lastBindings": []
+      }
+    ]
+  },
+  {
+    "key": "constructor-record.bnt",
+    "sha256": "530763e326c1e13b7d39f141e714bae83b62e790467800a6d307de7a961ce08a",
+    "bodies": [
+      {
+        "owner": "probe",
+        "moduleKind": "Entry",
+        "declaration": [
+          0,
+          244,
+          249
+        ],
+        "proofLimit": "StepLimit { value: 100000, source: Default }",
+        "relations": [
+          {
+            "status": "present",
+            "span": [
+              0,
+              272,
+              273
+            ],
+            "predicate": "Eq(Var(Bound(0)), Integer(1))",
+            "uses": [
+              [
+                0,
+                "Binding"
+              ],
+              [
+                2,
+                "Binding"
+              ]
+            ],
+            "path": [
+              "bind"
+            ]
+          },
+          {
+            "status": "present",
+            "span": [
+              0,
+              384,
+              385
+            ],
+            "predicate": "Eq(Var(Bound(0)), Integer(1))",
+            "uses": [
+              [
+                5,
+                "Binding"
+              ]
+            ],
+            "path": [
+              "bind",
+              "rest",
+              "bind",
+              "rest",
+              "bind",
+              "rest",
+              "last",
+              "expr",
+              "matchE",
+              "arms",
+              0,
+              "mk",
+              "body",
+              "bind"
+            ]
+          },
+          {
+            "status": "leanRebuilt",
+            "span": [
+              0,
+              296,
+              297
+            ],
+            "predicate": "Eq(Var(Bound(0)), Var(Local(BindingId(1478))))",
+            "uses": [
+              [
+                0,
+                "from"
+              ]
+            ],
+            "path": [
+              "bind",
+              "rest",
+              "bind",
+              "expr",
+              "conCall",
+              "args",
+              0
+            ]
+          },
+          {
+            "status": "leanRebuilt",
+            "span": [
+              0,
+              325,
+              326
+            ],
+            "predicate": "Eq(Var(Bound(0)), Var(Local(BindingId(1478))))",
+            "uses": [
+              [
+                2,
+                "Arg"
+              ]
+            ],
+            "path": [
+              "bind",
+              "rest",
+              "bind",
+              "rest",
+              "bind",
+              "expr",
+              "record",
+              "args",
+              0
+            ]
+          }
+        ],
+        "lastBindings": []
+      }
+    ]
+  },
+  {
+    "key": "return-argument.bnt",
+    "sha256": "93791ada460e0f9ed03209cfcc718497da6048a5a1eeb2ed9cea7b23edc2af7a",
+    "bodies": [
+      {
+        "owner": "probe",
+        "moduleKind": "Entry",
+        "declaration": [
+          0,
+          141,
+          146
+        ],
+        "proofLimit": "StepLimit { value: 100000, source: Default }",
+        "relations": [
+          {
+            "status": "present",
+            "span": [
+              0,
+              193,
+              194
+            ],
+            "predicate": "Eq(Var(Bound(0)), Integer(1))",
+            "uses": [
+              [
+                1,
+                "Binding"
+              ],
+              [
+                2,
+                "Binding"
+              ],
+              [
+                4,
+                "Binding"
+              ]
+            ],
+            "path": [
+              "bind"
+            ]
+          },
+          {
+            "status": "present",
+            "span": [
+              0,
+              296,
+              297
+            ],
+            "predicate": "Eq(Var(Bound(0)), Var(Local(BindingId(1473))))",
+            "uses": [
+              [
+                2,
+                "Binding"
+              ]
+            ],
+            "path": [
+              "bind",
+              "rest",
+              "last",
+              "expr",
+              "ite",
+              "no",
+              "last",
+              "expr",
+              "block",
+              "body",
+              "bind"
+            ]
+          }
+        ],
+        "lastBindings": []
+      }
+    ]
+  }
+]

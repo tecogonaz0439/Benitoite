@@ -1,0 +1,6 @@
+function f(g: function(x: Integer{v | 0 < v}) -> Unit) -> Result[function(x: Integer) -> Unit, String]
+  return Result.Ok(g)
+end function
+function main() -> Unit
+  ()
+end function

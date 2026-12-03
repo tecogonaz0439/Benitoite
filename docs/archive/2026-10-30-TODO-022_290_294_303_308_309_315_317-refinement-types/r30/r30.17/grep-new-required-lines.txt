@@ -1,0 +1,4 @@
++        crate::ir::decision::lower_program(&core).unwrap()
++                let generic = program.defs.iter().find(|d| d.name == "needs").unwrap();
++                assert!(required_bases(&program, generic.binding).unwrap().secrets);
++            let actual = required_bases(&program, program.main.unwrap()).unwrap();

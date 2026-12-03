@@ -1,4 +1,4 @@
-//! テストの確認の操作の登録（設計書 06-04「期待の確認」）。
+//! テストの確認の操作の登録（設計書 06-04「Checking expectations」）。
 //! `Assert.Check` はテストの実行器が VM の中で処理するため、表の関数としては呼ばれない。
 //! この本体に達した場合は処理系の不具合である。
 
@@ -7,7 +7,7 @@ use crate::runtime::Stop;
 use crate::runtime::heap::Value;
 
 builtin! {
-    /// `Benitoite.Assert.equal` の登録。確認は VM の中で処理する（設計書 02-11「テストの実行」）。
+    /// `Benitoite.Assert.equal` の登録。確認は VM の中で処理する（設計書 02-11「Test execution」）。
     name = "Benitoite.Assert.equal",
     io fn equal(ctx, actual: Value<'e>, expected: Value<'e>) -> IoReply<'e> {
         let _ = (ctx, actual, expected);
@@ -16,7 +16,7 @@ builtin! {
 }
 
 builtin! {
-    /// `Benitoite.Assert.notEqual` の登録。確認は VM の中で処理する（設計書 02-11「テストの実行」）。
+    /// `Benitoite.Assert.notEqual` の登録。確認は VM の中で処理する（設計書 02-11「Test execution」）。
     name = "Benitoite.Assert.notEqual",
     io fn not_equal(ctx, actual: Value<'e>, expected: Value<'e>) -> IoReply<'e> {
         let _ = (ctx, actual, expected);
@@ -25,7 +25,7 @@ builtin! {
 }
 
 builtin! {
-    /// `Benitoite.Assert.isTrue` の登録。確認は VM の中で処理する（設計書 02-11「テストの実行」）。
+    /// `Benitoite.Assert.isTrue` の登録。確認は VM の中で処理する（設計書 02-11「Test execution」）。
     name = "Benitoite.Assert.isTrue",
     io fn is_true(ctx, condition: Value<'e>, message: Value<'e>) -> IoReply<'e> {
         let _ = (ctx, condition, message);
@@ -34,7 +34,7 @@ builtin! {
 }
 
 builtin! {
-    /// `Benitoite.Assert.fail` の登録。確認は VM の中で処理する（設計書 02-11「テストの実行」）。
+    /// `Benitoite.Assert.fail` の登録。確認は VM の中で処理する（設計書 02-11「Test execution」）。
     name = "Benitoite.Assert.fail",
     io fn fail(ctx, message: Value<'e>) -> IoReply<'e> {
         let _ = (ctx, message);

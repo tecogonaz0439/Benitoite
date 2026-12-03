@@ -1,4 +1,4 @@
-//! 書式と合併済み契約の交換（設計書07-04「書式付き補間の交換形式」）。
+//! 書式と合併済み契約の交換（設計書07-04「Exchange format for formatted interpolation」）。
 use super::*;
 
 // 関門: 型検査済み表層の書式・省略と内部頭を、独立したLeanの脱糖へ渡す。
@@ -47,8 +47,8 @@ fn export_batch5_formats() {
         |p| PathBuf::from(p).join("batch5"),
     );
     fs::create_dir_all(&directory).unwrap();
-    let stdlib = exchange::complete_stdlib();
-    let mut export = named::Export::new();
+    let stdlib = exchange::complete_stdlib().expect("checked standard library");
+    let mut export = named::Export::for_exchange();
     for (name, text) in [
         ("formats", source),
         ("file-uses", effects_source(true)),
@@ -90,7 +90,7 @@ fn export_batch5_formats() {
     for ty in types {
         assert!(formats.contains(&format!("%Format.{ty}").as_str()));
     }
-    // 元のASTの書き方によらず、NoFail・行・本体とE2の宣言表を一致させる。
+    // 元のASTの書き方によらず、NoFail・行・本体と入力ごとの宣言表を一致させる。
     for field in ["definitions", "effects", "ops", "primOps", "constants"] {
         assert_eq!(export.inputs[1][field], export.inputs[2][field], "{field}");
     }

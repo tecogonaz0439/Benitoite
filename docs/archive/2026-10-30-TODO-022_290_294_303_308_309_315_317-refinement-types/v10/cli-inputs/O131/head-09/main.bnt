@@ -1,0 +1,15 @@
+function zero(ys: List[Integer]{v | List.length(v) = 0}) -> Integer
+  return 0
+end function
+function applyTo(xs: List[Integer], k: function(ys: List[Integer]{v | List.length(v) = List.length(xs)}) -> Integer) -> Integer
+  return k(ys: xs)
+end function
+function use(xs: List[Integer]) -> Integer
+  return match List.head(xs) with
+    case Option.None -> applyTo(xs: xs, k: zero)
+    case Option.Some(_) -> 0
+  end match
+end function
+function main() -> Unit
+  ()
+end function

@@ -5,7 +5,7 @@ import Benitoite.Interval.Flow
 # 環境・比較・短絡条件の予算付きの走査
 
 新しい環境の接頭辞と作業枠を一項ずつ計上する。
-（設計書 01-12「区間解析の予算付きの局所走査」）。
+（設計書 01-12「Budgeted local scans in interval analysis」）。
 -/
 
 namespace Benitoite.Interval.BudgetScan

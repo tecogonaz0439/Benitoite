@@ -1,0 +1,10 @@
+function need(x: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function bad() -> Unit
+  bind f <- need(x: _)
+  f(0)
+end function
+function main() -> Unit
+  ()
+end function

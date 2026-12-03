@@ -1,8 +1,11 @@
 //! 診断の内部の表現と、診断を組み立てる手段（設計書 02-10）。
-//! 文言は codes.rs の表の型板から作り、診断を出す処理に英語の文を直接書かない（設計書 02-10「文言の言語」）。
+//! 文言は codes.rs の表の型板から作り、診断を出す処理に英語の文を直接書かない（設計書 02-10「Message language」）。
 
 pub mod codes;
+pub mod data;
 pub mod render;
+pub(crate) mod scope_json;
+pub(crate) mod scope_warnings;
 
 pub use codes::{CodeInfo, DiagCode};
 
@@ -16,7 +19,7 @@ pub(crate) fn code_list<'a>(names: impl Iterator<Item = &'a str>) -> String {
         .join(", ")
 }
 
-/// 重大度（02-10「診断の内部の表現」）。`W` のコードは `Warning`、ほかは `Error`。
+/// 重大度（02-10「Internal representation of diagnostics」）。`W` のコードは `Warning`、ほかは `Error`。
 /// `--deny-warnings` で誤りとして扱った警告は `Error` に変える（`Diagnostic::deny_warning`）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Severity {
@@ -24,7 +27,7 @@ pub enum Severity {
     Warning,
 }
 
-/// 報告の種類。JSON の `kind` の値に対応する（02-10「JSON の形式」）。
+/// 報告の種類。JSON の `kind` の値に対応する（02-10「JSON format」）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum ReportKind {
     /// 検査の誤りと警告（`E`・`W` のコード）
@@ -35,7 +38,7 @@ pub enum ReportKind {
     Runtime,
     /// 資源の不足（`R09nn`）
     Resource,
-    /// `Process.exit` と中断の要求で止める途中の解放の失敗（`R04nn`。02-10「解放の失敗の報告」）
+    /// `Process.exit` と中断の要求で止める途中の解放の失敗（`R04nn`。02-10「Reporting release failures」）
     Release,
     /// 明示的な失敗終了（コードなし）
     Die,
@@ -52,7 +55,7 @@ pub struct Label {
     pub text: String,
 }
 
-/// 置き換え一つ（02-10「修正案」）。範囲が空なら挿入、`replacement` が空なら削除を表す。
+/// 置き換え一つ（02-10「Suggestions」）。範囲が空なら挿入、`replacement` が空なら削除を表す。
 #[derive(Clone, PartialEq, Debug)]
 pub struct Edit {
     pub span: Span,
@@ -66,7 +69,7 @@ pub struct Help {
     pub edits: Vec<Edit>,
 }
 
-/// 呼び出しの履歴の一段の名前（02-10「実行時エラーと資源の不足の報告」）。
+/// 呼び出しの履歴の一段の名前（02-10「Reporting runtime errors and resource exhaustion」）。
 #[derive(Clone, PartialEq, Debug)]
 pub enum FrameName {
     /// 利用者のトップレベルの関数（実行を始めるモジュールでなければモジュールの名前で修飾する。`Report.format`）、
@@ -92,21 +95,21 @@ pub struct TraceFrame {
 }
 
 /// 内側から外側へ並べた呼び出しの履歴。20 段を超えるときは内側 10 段と外側 10 段だけを持ち、
-/// 省いた段の数を `omitted` に入れる（設計書 02-10「実行時エラーと資源の不足の報告」）。
+/// 省いた段の数を `omitted` に入れる（設計書 02-10「Reporting runtime errors and resource exhaustion」）。
 #[derive(Clone, PartialEq, Debug)]
 pub struct CallTrace {
     pub frames: Vec<TraceFrame>,
     pub omitted: u32,
 }
 
-/// 行き詰まりで待つタスク一つ（02-10「実行時エラーと資源の不足の報告」の R1001）。
+/// 行き詰まりで待つタスク一つ（02-10「Reporting runtime errors and resource exhaustion」の R1001）。
 #[derive(Clone, PartialEq, Debug)]
 pub struct WaitingTask {
     /// `main` のタスクは `Named("main")` で位置なし。ほかのタスクは起動の履歴の最も内側の段
     pub task: TraceFrame,
     /// 待つ種類（`Task.await`、`TaskGroup release` など。runtime::report の `text` の語）
     pub waits_for: String,
-    /// 待つ位置。主な位置と同じ規則で作る（02-08「実行時エラーの情報の記録」）
+    /// 待つ位置。主な位置と同じ規則で作る（02-08「Recording runtime error information」）
     pub location: Option<Span>,
 }
 
@@ -130,6 +133,9 @@ pub struct Diagnostic {
     pub waiting: Vec<WaitingTask>,
     /// 処理系の不具合のバックトレース（取得できたとき）
     pub backtrace: Option<String>,
+    /// 機械向けの値。JSON の描画だけが欄 `data` に書き、文章の形式には出さない
+    /// （設計書 02-10「JSON format」）。持つのは E0519 だけである
+    pub data: Option<data::DiagData>,
 }
 
 impl Diagnostic {
@@ -146,7 +152,7 @@ impl Diagnostic {
         self.notes.push(text);
     }
 
-    /// `--deny-warnings` で警告を誤りとして扱う（02-10「警告の扱い」）。コードは `W` のまま変えず、
+    /// `--deny-warnings` で警告を誤りとして扱う（02-10「Handling warnings」）。コードは `W` のまま変えず、
     /// 重大度を誤りに変えて、誤りとして扱ったことを注記に加える。警告でなければ何もしない。
     pub fn deny_warning(&mut self) {
         if self.severity == Severity::Warning {
@@ -294,6 +300,132 @@ impl DiagBuilder {
             task_origins: Vec::new(),
             waiting: Vec::new(),
             backtrace: None,
+            data: None,
         }
+    }
+}
+
+/// 組み立てた後に加える注記の文を、そのコードの `extras` の型板から作る。値を組み立ての後に
+/// 求める注記も、文言を `diag::codes` の表に置くためである（設計書 02-10「Message language」）。
+/// 鍵が表にないときは、組み立てと同じく鍵をそのまま返す。
+pub(crate) fn extra_text(code: DiagCode, key: &str, args: &[(&'static str, String)]) -> String {
+    let template = code
+        .info()
+        .extras
+        .iter()
+        .find(|(k, _)| *k == key)
+        .map_or(key, |(_, t)| *t);
+    codes::fill_template(template, args)
+}
+
+#[cfg(test)]
+mod scope_template_tests {
+    use super::DiagCode;
+
+    // 組み立ての際に存在しない鍵を指定すると、鍵そのものが文になる。直接読む注記のほか、
+    // 役割・理由・予算で選ぶ主文と修正案も列挙し、通常の入力で通りにくい場合を含めて
+    // 検査する（設計書 02-10「Diagnostic codes」）。
+    #[test]
+    fn scope_diagnostic_template_keys_are_in_the_tables() {
+        let groups: &[(DiagCode, &[&str])] = &[
+            (
+                DiagCode::W0405,
+                &["rejected", "ipv4", "constant", "origins_omitted"],
+            ),
+            (
+                DiagCode::W0406,
+                &[
+                    "pattern",
+                    "bases",
+                    "outside",
+                    "explicit",
+                    "constant",
+                    "origins_omitted",
+                ],
+            ),
+            (
+                DiagCode::E0519,
+                &[
+                    "scope_check",
+                    "scope_projection",
+                    "scope_widen",
+                    "scope_check_undetermined",
+                    "scope_projection_undetermined",
+                    "scope_widen_undetermined",
+                    "scope_label",
+                    "undetermined",
+                    "undetermined_label",
+                    "undetermined_value",
+                    "undetermined_call",
+                    "undetermined_value_help",
+                    "undetermined_call_help",
+                    "scope_rule",
+                    "scope_numbering",
+                    "scope_budget_legacy",
+                    "scope_budget_at",
+                    "atomic",
+                    "uncovered",
+                    "unknown",
+                    "reason_not_covered",
+                    "reason_unknown_source",
+                    "reason_budget",
+                    "reason_numbering",
+                    "uncovered_atom",
+                    "effect_row",
+                    "declared",
+                    "scope_numbering_help",
+                    "scopes",
+                    "top",
+                    "top_write",
+                    "top_endpoint",
+                    "scope_unknown",
+                    "scope_check_unknown",
+                    "scope_coverage",
+                    "at",
+                    "scope_budget_help",
+                ],
+            ),
+        ];
+        for (code, keys) in groups {
+            for key in *keys {
+                assert!(
+                    code.info().extras.iter().any(|(name, _)| name == key),
+                    "{code:?}: {key}"
+                );
+            }
+        }
+    }
+
+    // 組み立ての後の注記は直接使う箇所を列挙する。表から列挙すると、書き間違えた呼び出しを
+    // 捕まえられない（設計書 02-10「Diagnostic codes」）。
+    #[test]
+    fn scope_late_note_keys_are_in_the_table() {
+        let mut count = 0_u32;
+        for source in [
+            include_str!("../typeck/scoped_calls.rs"),
+            include_str!("../typeck/text.rs"),
+        ] {
+            for (at, marker) in source.match_indices("scope_note(") {
+                let (before, after) = source.split_at(at);
+                if !before.ends_with("fn ") {
+                    let (_, args) = after.split_at(marker.len());
+                    let key = args
+                        .trim_start()
+                        .strip_prefix('"')
+                        .and_then(|text| text.split_once('"'))
+                        .map(|(key, _)| key);
+                    assert!(
+                        key.is_some_and(|key| DiagCode::E0519
+                            .info()
+                            .extras
+                            .iter()
+                            .any(|(name, _)| *name == key)),
+                        "{key:?}"
+                    );
+                    count = count.saturating_add(1);
+                }
+            }
+        }
+        assert!(count >= 6, "{count}");
     }
 }

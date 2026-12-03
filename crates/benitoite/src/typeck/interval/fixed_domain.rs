@@ -1,5 +1,5 @@
 //! 読み込み済みのシフト宣言に付ける固定の定義域
-//! （設計書 02-05「区間解析の内部入力」、01-12「区間解析の直接引数と固定の定義域」）。
+//! （設計書 02-05「Internal inputs for interval analysis」、01-12「Direct arguments and fixed domains in interval analysis」）。
 
 use crate::base::BindingId;
 use crate::resolve::BindingKind;

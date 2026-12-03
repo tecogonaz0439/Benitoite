@@ -1,4 +1,4 @@
-// spec: 01-02 外部の関数の宣言
+// spec: 01-02 External function declarations
 // 関門: 同じゲストを二つの型で呼び、組み込み版と出力を CLI で比べる。
 // 実際の SHA-256 と大きな入力を、型変換だけの往復では確かめられない。
 dependency WasmHash

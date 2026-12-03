@@ -1,0 +1,11 @@
+trait T[A]
+  function g(a: A) -> List[Integer{v | 0 < v}]
+end trait
+implement T[Integer]
+  function g(a: Integer) -> List[Integer{v | 0 < v}]
+    return []
+  end function
+end implement
+function main() -> Unit
+  ()
+end function

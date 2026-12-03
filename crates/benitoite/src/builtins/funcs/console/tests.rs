@@ -287,7 +287,7 @@ fn input_failures_keep_the_os_message_and_classify_error_kinds() {
 
 // 関門: 新しい二操作の行の区切り、残りの位置、UTF-8 の拒否とバイト列の保持を
 // 仕事から完了まで通す。既存のテストは readAll の文字列だけであり、新しい戻り値を扱わない。
-// 組み込みの関数は関数ごとの単体テストで確かめる（設計書 07-03「差分テスト」）。
+// 組み込みの関数は関数ごとの単体テストで確かめる（設計書 07-03「Differential testing」）。
 #[test]
 fn read_all_lines_and_bytes_preserve_input_contracts() {
     let script = ScheduleHandle::new([], false);

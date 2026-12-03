@@ -1,0 +1,9 @@
+// spec: 01-03 局所の束縛の有効範囲
+function duplicate(value: Integer, value: Integer) -> Integer
+  return value
+end function
+
+function main() -> Unit
+  bind _callback <- lambda(value: Integer, value: Integer) return value end lambda
+  return ()
+end function

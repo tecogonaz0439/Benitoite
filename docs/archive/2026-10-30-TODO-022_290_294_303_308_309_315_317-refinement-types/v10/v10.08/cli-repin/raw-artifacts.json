@@ -1,0 +1,65 @@
+[
+  {
+    "artifact": "expected.json",
+    "bytes": 2739783,
+    "sha256": "caf335eb96b5a5bd25f24fd4337b7e65fd3e8980603c2ab99268170a1b3856b7",
+    "included_raw": false,
+    "reason": "元の全バイトは採取原本。公開するのは指紋・容量・機微パスを除いた必要な証拠"
+  },
+  {
+    "artifact": "capture/observations.jsonl",
+    "bytes": 8226671,
+    "sha256": "d3ba87fa8b7ab9ae9958ab1a330e0a86fd1a5c01b8a7b2958e8dadc47566839f",
+    "included_raw": false,
+    "reason": "元の全バイトは採取原本。公開するのは指紋・容量・機微パスを除いた必要な証拠"
+  },
+  {
+    "artifact": "capture/rows.json",
+    "bytes": 868852,
+    "sha256": "02323798885d29ce43c71df76a1e8e21d81dc16a75b1c4f59a7c6d2fe00c4292",
+    "included_raw": false,
+    "reason": "元の全バイトは採取原本。公開するのは指紋・容量・機微パスを除いた必要な証拠"
+  },
+  {
+    "artifact": "capture/manifest.json",
+    "bytes": 2963,
+    "sha256": "5cee2a0d3cfc6264de2fc0d17f82d4bb9e91a0c99ed41f4b431e7e477cd9da11",
+    "included_raw": false,
+    "reason": "元の全バイトは採取原本。公開するのは指紋・容量・機微パスを除いた必要な証拠"
+  },
+  {
+    "artifact": "capture/input-verification.json",
+    "bytes": 336563,
+    "sha256": "cb366f47a276e85bfda909decf0c97d6ad7e8de526ff49739bc6b533ec38445b",
+    "included_raw": false,
+    "reason": "元の全バイトは採取原本。公開するのは指紋・容量・機微パスを除いた必要な証拠"
+  },
+  {
+    "artifact": "capture/repin-verification.json",
+    "bytes": 134380,
+    "sha256": "33a06b69ca2c536659b9ed6f6250418755dac5899172ac91f0f66355cc4b5633",
+    "included_raw": false,
+    "reason": "元の全バイトは採取原本。公開するのは指紋・容量・機微パスを除いた必要な証拠"
+  },
+  {
+    "artifact": "formal-reread/report.json",
+    "bytes": 13226364,
+    "sha256": "54dee96081f2c0579ca8121838eeafd93c013f567534a49f10eda93014613b3b",
+    "included_raw": false,
+    "reason": "正式再読の原本。大きな報告は容量とSHA、必要な証拠は機微パスを除いた控えを保存"
+  },
+  {
+    "artifact": "formal-reread/before-and-after.sha256",
+    "bytes": 553,
+    "sha256": "71de88c1cbf4017a204e4b4eba7c4729f3c545012ba5086c56705605ecd552ce",
+    "included_raw": false,
+    "reason": "正式再読の原本。大きな報告は容量とSHA、必要な証拠は機微パスを除いた控えを保存"
+  },
+  {
+    "artifact": "formal-reread/report.validation.json",
+    "bytes": 134380,
+    "sha256": "33a06b69ca2c536659b9ed6f6250418755dac5899172ac91f0f66355cc4b5633",
+    "included_raw": false,
+    "reason": "正式再読の原本。大きな報告は容量とSHA、必要な証拠は機微パスを除いた控えを保存"
+  }
+]

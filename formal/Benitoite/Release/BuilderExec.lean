@@ -4,7 +4,7 @@ import Benitoite.Release.BuilderContents
 # 専用内容に対する一操作
 
 更新を返す前に長さと Byte の値域を検査する。失敗時には更新後の内容を返さないため、
-呼び出し元は元のストアを保持できる。設計書 01-12「構築器の専用セルの内容と上限」に対応する。
+呼び出し元は元のストアを保持できる。設計書 01-12「Contents and limits of dedicated builder cells」に対応する。
 -/
 namespace Benitoite.Release
 

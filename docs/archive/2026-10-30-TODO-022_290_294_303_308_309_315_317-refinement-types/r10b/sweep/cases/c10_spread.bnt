@@ -1,0 +1,9 @@
+function needl(xs: List[Integer{v | 0 < v}]) -> Unit
+  ()
+end function
+function bad(xs: List[Integer{v | 0 < v}]) -> Unit
+  needl([..xs, 0])
+end function
+function main() -> Unit
+  ()
+end function

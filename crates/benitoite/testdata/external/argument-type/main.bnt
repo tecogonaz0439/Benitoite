@@ -1,4 +1,4 @@
-// spec: 01-02 属性（初回リリース版）
+// spec: 01-02 Attributes (first release)
 @external("wasm", "wasm/x.wasm", "add")
 function add(a: Integer, b: String) -> Integer
 function main() -> Unit

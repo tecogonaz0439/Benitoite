@@ -1,5 +1,5 @@
-//! Decimal と Byte の命令（設計書 01-04「Decimal（初回リリース版）」「Byte（初回リリース版）」、
-//! 02-08「値の表現」、02-07「命令」）。
+//! Decimal と Byte の命令（設計書 01-04「Decimal (first release)」「Byte (first release)」、
+//! 02-08「Value representation」、02-07「Instructions」）。
 
 use super::{Instr, NoGcCtx, Slot, Stop, Value, missing, operators, read_one};
 use crate::base::Decimal;
@@ -129,6 +129,15 @@ mod tests {
             },
         );
         let mut io = TestIo::new(RunInput {
+            path_env: crate::types::scope::expr::PathEnv::new(
+                crate::types::scope::Path::parse("/scripts").unwrap(),
+                crate::types::scope::Path::parse("/work").unwrap(),
+                Some(crate::types::scope::Path::parse("/home").unwrap()),
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
             arguments: vec![],
             working_directory: "/".into(),
             script_directory: "/".into(),
@@ -161,7 +170,7 @@ mod tests {
         } else {
             builder.code(main).unwrap().op(opcode, 2, 0, 1);
         }
-        // 確保した結果の後に安全点を通し、回収後に変換へ渡す（設計書 02-09「メモリの管理」）。
+        // 確保した結果の後に安全点を通し、回収後に変換へ渡す（設計書 02-09「Memory management」）。
         let target = builder.code(main).unwrap().label("after_numeric").unwrap();
         builder.code(main).unwrap().jmp(target);
         builder.code(main).unwrap().place(target).unwrap();
@@ -378,6 +387,15 @@ mod tests {
             },
         );
         let mut io = TestIo::new(RunInput {
+            path_env: crate::types::scope::expr::PathEnv::new(
+                crate::types::scope::Path::parse("/scripts").unwrap(),
+                crate::types::scope::Path::parse("/work").unwrap(),
+                Some(crate::types::scope::Path::parse("/home").unwrap()),
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
             arguments: vec![],
             working_directory: "/".into(),
             script_directory: "/".into(),

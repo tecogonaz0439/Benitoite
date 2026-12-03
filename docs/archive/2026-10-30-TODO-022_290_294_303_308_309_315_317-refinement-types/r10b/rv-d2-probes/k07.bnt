@@ -1,0 +1,13 @@
+function need(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function hof(k: Integer, f: function(x: Integer{v | k < v}) -> Unit) -> Unit
+  ()
+end function
+function f(r: Result[Integer{v | 0 <= v}, String]) -> Result[Unit, String]
+  hof(f: lambda(x) need(n: x) end lambda, k: try r)
+  return Result.Ok(())
+end function
+function main() -> Unit
+  ()
+end function

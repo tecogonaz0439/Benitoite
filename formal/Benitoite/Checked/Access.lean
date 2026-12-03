@@ -4,7 +4,7 @@ import Std
 # 解決済みの所有元による公開境界の小モデル
 
 内部表現を隠した型について、型名の公開範囲を通った後の判定だけを扱う。文字列からの名前解決や
-パッケージの可視性は証明しない（設計書 01-12「検査済みの値の独立した小モデル」）。
+パッケージの可視性は証明しない（設計書 01-12「Standalone small models of checked values」）。
 -/
 namespace Benitoite.Checked.Access
 

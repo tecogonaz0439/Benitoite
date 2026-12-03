@@ -1,0 +1,6 @@
+function bad(m: Map[String, Integer{v | 0 < v}], x: Integer{v | 0 < v}) -> Map[String, Integer{v | 0 < v}]
+  return Map.set(m: m, k: "a", value: x - x)
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,68 +1,69 @@
-# 字句解析器と構文解析器
+# Lexer and parser
 
-## 目的と範囲
+## Purpose and scope
 
-解析器の実装方式、エラー回復、AST の構造。コメントと元の字句をどの段階まで保持するか、構文木を実行とフォーマッタのどの用途に使うかも扱う。
+Implementation strategy of the lexer and parser, error recovery, and AST structure. Also covers through which stages comments and original tokens are retained and how the syntax tree is used for execution and the formatter.
 
-本章は、初回リリース版（[ロードマップ](../00-overview/00-03-roadmap.md)）の処理系を定める。字句と文法の規則そのものは[字句構造](../01-spec/01-01-lexical.md)と[構文](../01-spec/01-02-syntax.md)で定め、本章はそれを実装する方法を定める。
+This chapter specifies the first-release ([Roadmap](../00-overview/00-03-roadmap.md)) language implementation. Lexical and grammar rules themselves are defined in [Lexical structure](../01-spec/01-01-lexical.md) and [Syntax](../01-spec/01-02-syntax.md); this chapter specifies how to implement them.
 
-## 前提
+## Background
 
-span は、すべての字句と AST ノードの必須フィールドである（[ソース管理と位置情報](02-02-source-and-spans.md)）。検査の段で誤りがあれば次の段に進まず、各段の中では回復して誤りをできるだけ多く報告する（[パイプライン](02-01-pipeline.md)）。字句解析と構文解析は、読み込みの段がファイルを一つ読むたびに、そのファイルについて行う（[パイプライン](02-01-pipeline.md)）。
+A `span` is a required field on every token and AST node ([Source management and spans](02-02-source-and-spans.md)). If a checking stage finds an error, the next stage does not run, while within each stage processing recovers to report as many errors as possible ([Pipeline](02-01-pipeline.md)). Lexical analysis and parsing run for each file as the loading stage reads it ([Pipeline](02-01-pipeline.md)).
 
-## 仕様
+## Specification
 
-### 処理の流れ
+### Processing flow
 
-【方針】字句解析と構文解析は、ファイルごとに次の三つの工程で行う。
+[Provisional] Lexical analysis and parsing run per file in the following three passes.
 
-1. 字句の切り出し: ソースのバイト列を先頭から読み、字句と改行の印の列を作る。ファイルの先頭（先頭の U+FEFF があればその直後）が `#!` で始まるときは、最初の改行の直前までをシェバンの行として読み飛ばし、改行の印は残す（[字句構造](../01-spec/01-01-lexical.md)の「シェバンの行（初回リリース版）」）。コメントは字句の列に入れず、別の一覧に集める。
-2. 改行の判定: 改行の印ごとに、[字句構造](../01-spec/01-01-lexical.md)の「改行による区切り」の規則で、NEWLINE を置くか空白として捨てるかを決める。規則は改行の直前と直後の字句と、開いている括弧とキーワードのブロックの種類を使うので、字句を切り出し終えてから、開いている括弧とブロックの積み重ねを持って列を一度辿って判定する。
-3. 構文解析: NEWLINE を含む字句の列から AST を作る。
+1. Tokenization: Read the source bytes from start to end and produce a sequence of tokens and line-break markers. If the start of the file (immediately after a leading U+FEFF if present) begins with `#!`, skip through the character before the first line break as a shebang line while retaining the line-break marker ("Shebang lines (first release)" in [Lexical structure](../01-spec/01-01-lexical.md)). Comments are omitted from the token sequence and collected in a separate list.
+2. Line-break resolution: For each line-break marker, decide whether to emit `NEWLINE` or discard it as whitespace according to the rules in "Line breaks as separators" in [Lexical structure](../01-spec/01-01-lexical.md). Because the rules inspect the tokens immediately before and after the line break as well as open delimiters and keyword block kinds, this pass runs after tokenization in a single scan carrying a stack of open delimiters and blocks.
+3. Parsing: Build an AST from the token sequence containing `NEWLINE`.
 
-【決定】改行の判定では、`KwReturn` 直後の改行を、括弧内の改行の省略と次行の継続字句の判定より先に NEWLINE にする。`KwReturn` を直前の継続字句には含めず、キーワードの分類には残す。直前が `or` かによる分岐は設けない。構文解析の `parse_return` は値を必須とし、直後が NEWLINE の場合だけ E0201 に `return_value_line` の案内と `return` の補足位置を付け、次行を値として消費せず回復する。値を書き始めた後の誤りには、この案内を付けない。
+[Decision] During line-break resolution, a line break immediately after `KwReturn` becomes `NEWLINE` ahead of both delimiter-internal line-break omission and next-line continuation-token checks. `KwReturn` is excluded from preceding continuation tokens while remaining classified as a keyword, with no branch depending on whether the preceding token is `or`. In parsing, `parse_return` requires a value and attaches the `return_value_line` guidance and a secondary span on `return` to E0201 only when immediately followed by `NEWLINE`, recovering without consuming the next line as the value. This guidance is not attached to errors occurring after a value has begun.
 
-改行の判定の工程は、積み重ねを次のように扱う。
+The line-break resolution pass maintains the stack as follows.
 
-- ブロックを開く語（`lambda`・`if`・`match`・`with`・`block`・`lazy`・`handle`）を積み、`end` の直後の同じ語で降ろす。
-- `else` の直後の `if` は積まない。
-- 改行の印とコメントを除いて次の字句が `case` である `with` は、`match` と `handle` の分岐の並びの始まりなので積まない。それ以外の `with` はリソーススコープなので積む。字句を切り出し終えてから判定するので、次の字句を先に見られる。
-- 積み重ねの最も内側が `match` か `handle` のブロックであるとき、`case` を読んでから、同じ括弧の深さの `->` を読むまでを分岐の頭とする。分岐の頭に直接現れる `if` はガードなので積まない。分岐の頭の中の丸括弧の中の `if` は式なので積む（[構文](../01-spec/01-02-syntax.md)の「パターンの拡張（初回リリース版）」）。
+- A `{` immediately following a token that can end a type, and not immediately followed by a line break, end of file, lexical error, or `}`, is pushed as a refinement opener. The innermost refinement opener is closed by `}`. Line breaks inside refinements are not statement separators. This handling of `{` is solely for line-break resolution; whether it is accepted as a refinement is decided by the parser.
+- Block-opening keywords (`lambda`, `if`, `match`, `with`, `block`, `lazy`, `handle`) are pushed and popped by the matching keyword immediately after `end`.
+- An `if` immediately following `else` is not pushed.
+- A `with` whose next token (ignoring line-break markers and comments) is `case` opens the branch list of `match` or `handle` and is not pushed; any other `with` opens a resource scope and is pushed. Because resolution runs after tokenization, the next token can be inspected ahead.
+- When the innermost stack entry is a `match` or `handle` block, tokens from `case` until `->` at the same delimiter depth constitute a branch header. An `if` directly inside a branch header is a guard and is not pushed; an `if` inside parentheses within a branch header is an expression and is pushed ("Pattern extensions (first release)" in [Syntax](../01-spec/01-02-syntax.md)).
 
-三つの工程は手書きで作る。どの工程も、パッケージ変数などの大域的な可変状態を持たない（[パイプライン](02-01-pipeline.md)の「コンパイル済みプログラムと実行ごとの状態」）。
+All three passes are hand-written. None holds global mutable state such as package variables ("Compiled program and per-run state" in [Pipeline](02-01-pipeline.md)).
 
-### ラムダの境界走査
+### Lambda boundary scan
 
-【決定】非公開の `syntax/lambda_bounds.rs` は、AST・診断・ノード ID を作らず、字句列と物理行だけからラムダの見出しと終端候補を分類する。改行の判定と通常の parser は同じ分類を使い、lexer → newline → parser の順と `resolve_newlines(Vec<Token>) -> Vec<Token>` を維持する。改行判定から parser を呼ばず、parser の位置を試行で動かさない。理由: 改行の除去に必要な分類と、文・式の正しさの検査を分けるためである。
+[Decision] Private `syntax/lambda_bounds.rs` classifies lambda headers and closing candidates solely from the token sequence and physical line numbers, without constructing ASTs, diagnostics, or node IDs. Line-break resolution and the regular parser share this classification, preserving the `lexer → newline → parser` pipeline order and `resolve_newlines(Vec<Token>) -> Vec<Token>`. Line-break resolution never calls the parser, and the parser never moves its cursor speculatively. Rationale: To separate classification needed for line-break removal from checking statement and expression validity.
 
-括弧・角括弧・補間とキーワードのブロックの対応を作り、ラムダを内側から分類して結果を再利用する。見出しのカーソルは、パラメータの対応括弧と任意の戻り値の型・uses の終わりを読む。関数型の戻り値はループで読み、型引数のコンマ・関数型内の uses・分岐のガード・`else if`・`with case` を区別する。見出しを認識できない入力は通常の構文診断に委ねる。探索の仕事量は入力長に比例する予算で制限し、型の連なりには既存の深さの上限を使う。対応を作る走査では未分類のラムダ候補も積むが、次の `case` では最上段に残る候補を降ろしてから分岐の頭を記録する。理由: 短いラムダの候補を残すと、次の分岐のガードの `if` をブロックの開きと誤認するためである。
+It builds matching maps for parentheses, brackets, interpolations, and keyword blocks, classifying lambdas from innermost outward and reusing results. The header cursor reads matching parameter parentheses and optional return type and `uses` end. Function-type return types are read iteratively, distinguishing commas in type arguments, `uses` inside function types, branch guards, `else if`, and `with case`. Inputs whose headers cannot be recognized are left to ordinary syntax diagnostics. Search work is bounded by a budget proportional to input length, and type chains use the existing depth limit. The matching scan also pushes unclassified lambda candidates, popping any top-of-stack candidate on the next `case` before recording the branch header. Rationale: Leaving a short-lambda candidate on the stack would misidentify a guard `if` on the next branch as a block opener.
 
-見出しの行に本体を始めた場合は、同じ物理行の対応する `end lambda` だけを終端候補とし、次の行以降の終端は取らない。空行とコメントだけの行の有無は対応に影響しない。
+When a lambda body begins on the header line, only a matching `end lambda` on that same physical line is treated as a closing candidate; endings on subsequent lines are not taken. Blank lines and comment-only lines do not affect matching.
 
-分類は開始 span をキーにして保持する。短い候補の境界位置も集合として保持し、誤りのたびに全字句を走査しない。行をまたいだ旧終端への移行ヘルプは、境界位置が一致し、直前の本体の字句が式の終わりになり得る場合だけ付ける。改行の除去や回復用字句の挿入によって変わる添字を永続キーにしない。短い候補は外側の区切りか物理行末で仮の開きを閉じてから、外側の改行を判断する。parser は通常の一文を解析し、ラムダの開始行と消費した本体末尾の行を比べる。明示の終端は `Explicit { end_span }`、省略は `Omitted { body_end }` として AST に残す。意味解析へは同じ本体を渡す。外側の閉じ忘れを救うために終端を再割り当てしない。
+Classifications are keyed by start span. Boundary positions of short candidates are also stored as a set so errors do not trigger full-token scans. Migration help for cross-line legacy endings is attached only when a boundary position matches and the preceding body token can end an expression. Indices that shift under line-break removal or recovery-token insertion are not used as persistent keys. Short candidates close their provisional opener at an outer delimiter or physical line end before resolving outer line breaks. The parser parses a single ordinary statement and compares the lambda's start line with the end line of the consumed body, recording explicit endings as `Explicit { end_span }` and omitted endings as `Omitted { body_end }` in the AST while passing the same body to semantic analysis. Endings are never reassigned to rescue a missing outer closing keyword.
 
-### 字句
+### Tokens
 
-【方針】字句は、種類、span、値を持つ。識別子の値は綴り、字句に使えない記号（後述の「字句の誤り」）の値は記号の字面であり、リテラルの値は次の表のとおりである。ほかの字句は値を持たず、字面は span でソースを指して得る。
+[Provisional] Each token carries a kind, a `span`, and a value. Identifier values hold the spelling, invalid-symbol tokens ("Lexical errors" below) hold the symbol text, and literal values are as in the table below. Other tokens carry no value; their text is obtained by indexing into the source with their `span`.
 
-【決定】字句は、`span.start` と排他的な `span.end` が属する物理行を、1 起点の `start_line: u32` と `end_line: u32` に持つ。LF と CRLF はそれぞれ一改行と数え、LF を伴わない CR は改行と数えない。字句を切り出す前にソースを一度走査して行の開始位置の表を作り、文字列補間を含むすべての字句を共通の生成経路でこの表に照合する。コメント・シェバン・文字列の中の改行も表に含む。理由: 改行の印として残らない文字列内の改行も、後の工程が物理行として参照できるようにするためである。
+[Decision] Every token carries 1-based `start_line: u32` and `end_line: u32` giving the physical lines of `span.start` and exclusive `span.end`. Both LF and CRLF count as one line break, while bare CR without LF does not count as a line break. Before tokenizing, the source is scanned once to build a line-start offset table, and all tokens—including string interpolation tokens—look up this table through a shared constructor path. Line breaks inside comments, shebangs, and strings are included in the table. Rationale: So later passes can reference physical lines even for line breaks inside strings that do not remain as line-break markers.
 
-改行判定による字句の複製と種類の変更は行情報を保つ。EOF はソース末尾のゼロ長 span と、その位置の行を持つ。空入力の行は 1 であり、末尾に改行があれば EOF は次の行に属する。構文解析器が EOF や回復用の NEWLINE を作る場合も、ソースから span の両端の行を求める。
+Token cloning and kind changes during line-break resolution preserve line information. EOF carries a zero-length span at end of source and the line at that position; empty input has line 1, and a trailing line break places EOF on the next line. When the parser synthesizes EOF or recovery `NEWLINE` tokens, it likewise computes both endpoint lines from the source.
 
-| リテラル | 字句が持つ値 |
+| Literal | Token value |
 |---|---|
-| 整数 | 基数と、`_` を除いた数字列。値が `Integer` の範囲に収まるかは、単項の `-` との組み合わせで決まる（[基本型の意味論](../01-spec/01-04-types-basic.md)）ので、型検査器が判定する |
-| 浮動小数 | `_` を除いた字面。値への丸めと範囲の判定は型検査器が行う |
-| 接尾辞付きの整数 | 基数と、接頭辞・`_`・接尾辞を除いた数字列、符号と幅を表す接尾辞の種類（`s8`〜`s64`・`u8`〜`u64`）。符号込みの範囲は型検査器が判定する |
-| 接尾辞付きの浮動小数 | `_`・接尾辞を除いた字面と、幅を表す接尾辞の種類（`f32`・`f64`）。型検査器がその幅で値を読み、丸めと範囲の判定を行う |
-| `Decimal` | `_` と接尾辞 `m` を除いた字面。値への変換と範囲の判定は型検査器が行う |
-| 文字列（補間を含まない） | エスケープシーケンスを解いた後の文字列。複数行の文字列は、字下げを除き、行末の `\` を処理した後の文字列。raw 文字列は、書いた文字の並びそのもの |
-| 補間の開始・中間・終わり | その部分の、エスケープシーケンスを解いた後の文字列 |
-| 文字 | エスケープシーケンスを解いた後のスカラー値 |
+| Integer | Radix and digit string with `_` removed. Whether the value fits in `Integer` depends on pairing with unary `-` ([Basic types semantics](../01-spec/01-04-types-basic.md)) and is checked by the type checker |
+| Floating-point | Text with `_` removed; rounding to a value and range checking are performed by the type checker |
+| Suffixed integer | Radix, digit string with prefix, `_`, and suffix removed, plus suffix kind giving sign and width (`s8`–`s64`, `u8`–`u64`). Signed range checking is performed by the type checker |
+| Suffixed floating-point | Text with `_` and suffix removed, plus suffix kind giving width (`f32`, `f64`). The type checker parses at that width and performs rounding and range checking |
+| `Decimal` | Text with `_` and suffix `m` removed; conversion to a value and range checking are performed by the type checker |
+| String (without interpolation) | String after decoding escape sequences; for multiline strings, after stripping indentation and processing line-end `\`; for raw strings, the exact character sequence as written |
+| Interpolation start, middle, end | String for that segment after decoding escape sequences |
+| Character | Scalar value after decoding escape sequences |
 
-接尾辞は数値リテラルの字句の一部であり、後続の識別子として切り出さない。接尾辞のない整数・浮動小数の字句と、接尾辞付きの字句を区別し、負号は別の字句にする。浮動小数の接尾辞には小数点か指数を必要とする。理由: `u64` の上半分と符号付きの最小値を、正の `Integer` として読んで範囲外にしないためである。
+Suffixes are part of numeric literal tokens and are not lexed as trailing identifiers. Unsuffixed integer/float tokens are distinguished from suffixed ones, while minus signs remain separate tokens. Floating-point suffixes require a decimal point or exponent. Rationale: To avoid parsing the upper half of `u64` or signed minimums as positive `Integer` and rejecting them as out of range.
 
-【決定】キーワードは、[字句構造](../01-spec/01-01-lexical.md)の「キーワード」の 36 語であり、次のとおりである。キーワード以外の予約語はない。
+[Decision] Keywords are the 36 words from "Keywords" in [Lexical structure](../01-spec/01-01-lexical.md), listed below. There are no reserved words other than keywords.
 
 ```text
 and  bind  block  case  const  data  die  div  do  effect  else  end  false  function
@@ -70,306 +71,312 @@ handle  if  implement  import  lambda  lazy  match  mod  not  or  public
 record  resume  return  shadow  then  trait  true  try  type  uses  with
 ```
 
-`as`（import の宣言の中）と `equality`・`key`・`ordered`（型パラメータの制約の位置）は、キーワードにしない（[字句構造](../01-spec/01-01-lexical.md)、[構文](../01-spec/01-02-syntax.md)の「型クラス（初回リリース版）」）。`language`・`dependency`・`package` と欄の名前も、ファイルの先頭の部分でだけ意味を持つ語である（同「ファイルの先頭の部分」）。字句を切り出す工程はこれらを小文字の識別子とし、構文解析器が、その位置でだけ特別な語として読む。
+`as` (in `import` declarations) and `equality`, `key`, `ordered` (in type parameter constraint positions) are not keywords ([Lexical structure](../01-spec/01-01-lexical.md), "Type classes (first release)" in [Syntax](../01-spec/01-02-syntax.md)). `language`, `dependency`, `package`, and their field names likewise have special meaning only in file headers ("File header" in the same chapter). Tokenization lexes these as lowercase identifiers, and the parser recognizes them specially only in those positions.
 
-属性の名前も小文字識別子として切り出す。`external`・`test`・`deprecated`・`builtin`・`extensible` は属性の位置で扱いを決める。`extensible` は普通の識別子としても使える。引数なしの `@extensible` は、`data` とレコードの宣言に付けられる。`fn`・`pub`・`impl`・`mut`、`async`・`await`・`spawn`・`select` などの非予約語も、通常の識別子として切り出す。他言語風の誤った構文への案内は、その形を認識した構文解析器が出す。
+Attribute names are also lexed as lowercase identifiers. `external`, `test`, `deprecated`, `builtin`, and `extensible` are interpreted in attribute positions; `extensible` can also be used as an ordinary identifier. Argumentless `@extensible` may be attached to `data` and record declarations. Non-reserved words such as `fn`, `pub`, `impl`, `mut`, `async`, `await`, `spawn`, and `select` are also lexed as ordinary identifiers; guidance for erroneous other-language syntax is emitted by the parser when it recognizes those forms.
 
-`die` は専用の `TokenKind::KwDie` として切り出す。改行判定とラムダの境界走査ではキーワードに分類するが、ブロックを開く語にも、直後の改行を継続させる語にも加えない。本番の構文解析器は名前の位置では E0216、単独の式の位置では E0201 を報告し、`try` の失敗時の処置としてだけ受理する。単独の式への診断には `or die` の案内を付ける。
+`die` is lexed as a dedicated `TokenKind::KwDie`. Line-break resolution and the lambda boundary scan classify it as a keyword, without adding it to block-opening keywords or line-continuing keywords. The production parser reports E0216 in name positions and E0201 in standalone expression positions, accepting it only as a `try` failure action; diagnostics on standalone expressions attach `or die` guidance.
 
-【方針】記号の字句は、[字句構造](../01-spec/01-01-lexical.md)の「演算子と区切り記号」の記号に、初回リリース版の `@`・`..`・`&` を加えたものである。最も長く一致する字句を取り出すので、`..` は `.` 二つにせず、`<-` は `<` と `-` に分けない（`x <-1` は `x`・`<-`・`1` の三つの字句であり、`x < -1` とは読まない。[字句構造](../01-spec/01-01-lexical.md)の「演算子と区切り記号」）。数値リテラルの直後の `..` は、浮動小数リテラルの小数点として読まない。浮動小数リテラルの小数点の後には数字が要るので、`1..5` は整数 `1`、`..`、整数 `5` の三つの字句である。この読み方は、数値リテラルの直後の文字の規則（[字句構造](../01-spec/01-01-lexical.md)）とも矛盾しない。その規則が誤りとするのは、識別子に使える文字と、浮動小数リテラルの直後の `.` と数字の並びだけだからである。
+[Provisional] Punctuation and operator tokens consist of those in "Operators and delimiters" in [Lexical structure](../01-spec/01-01-lexical.md) plus first-release `@`, `..`, and `&`. Longest-match tokenization applies, so `..` is not split into two `.` tokens and `<-` is not split into `<` and `-` (`x <-1` lexes as `x`, `<-`, `1`, not `x < -1`; "Operators and delimiters" in [Lexical structure](../01-spec/01-01-lexical.md)). A `..` immediately after a numeric literal is not read as a floating-point decimal point; because a decimal point requires following digits, `1..5` lexes as integer `1`, `..`, integer `5`. This agrees with the rule on characters immediately following numeric literals ([Lexical structure](../01-spec/01-01-lexical.md)), which rejects only identifier characters and `.` followed by digits after a floating-point literal.
 
-【方針】`r` の直後に `"` が続くときは、raw 文字列の始まりとして読む（[字句構造](../01-spec/01-01-lexical.md)の「複数行の文字列と raw 文字列（初回リリース版）」）。
+[Provisional] An `r` immediately followed by `"` is read as the start of a raw string ("Multiline strings and raw strings (first release)" in [Lexical structure](../01-spec/01-01-lexical.md)).
 
-### 文字列補間と複数行の文字列の切り出し
+### Lexing string interpolation and multiline strings
 
-【方針】文字列補間を含む文字列リテラルは、補間の開始・中間・終わりの字句（StrStart・StrMid・StrEnd）と、`${` と `}` の間の式の字句に分ける（[字句構造](../01-spec/01-01-lexical.md)の「文字列リテラル」）。字句を切り出す工程は、読んでいる位置の文脈の積み重ねを持つ。
+[Provisional] String literals containing string interpolation are split into interpolation start, middle, and end tokens (`StrStart`, `StrMid`, `StrEnd`) and tokens for the expressions between `${` and `}` ("String literals" in [Lexical structure](../01-spec/01-01-lexical.md)). Tokenization maintains a stack of lexing contexts.
 
-- 文字列リテラルの中で `${` を読んだら、それまでの部分を補間の開始（または中間）の字句にし、積み重ねに「補間の式」を積んで、通常の字句の規則で読み進める。
-- 補間の式の中で、文字リテラル・文字列リテラルの外の最初の `}` を読んだら、積み重ねを一段降ろし、文字列の残りを読む。次の `${` か閉じの引用符までを、補間の中間か終わりの字句にする。
-- 補間の式の中の文字列リテラルは、積み重ねに「文字列」を積んで読む。入れ子の深さは、積み重ねの段の数で数える。
-- 補間の式の中の改行と `//` は、誤りとする（[字句構造](../01-spec/01-01-lexical.md)）。
+- On reading `${` inside a string literal, emit the preceding segment as an interpolation start (or middle) token, push an "interpolation expression" context onto the stack, and continue lexing under normal token rules.
+- Inside an interpolation expression, on reading the first `}` outside character and string literals, pop one context level and resume reading the remainder of the string, emitting up to the next `${` or closing quote as an interpolation middle or end token.
+- String literals nested inside an interpolation expression push a "string" context onto the stack; nesting depth is tracked by stack height.
+- Line breaks and `//` inside interpolation expressions are errors ([Lexical structure](../01-spec/01-01-lexical.md)).
 
-`{` と `}` は、文字列補間の区切りのほかには字句として使わないので、補間の式の中の `}` が対応を取るべき `{` はない。
+Because `{` and `}` are not used as tokens outside string interpolation delimiters, no `{` inside an interpolation expression needs matching against `}`.
 
-【方針】複数行の文字列（`"""`・`r"""`）は、開きの `"""` を読んだら、先に閉じの `"""` の行まで読み進めて、除く字下げを決める。閉じの行を探すときは、文字列補間の式の中の文字列リテラルを飛ばす。字下げが決まってから、内容と文字列補間を字句に分ける。字下げの揃わない行とエスケープシーケンスの誤りは、字下げを除く前のソース上の位置で報告する（[ソース管理と位置情報](02-02-source-and-spans.md)）。
+[Provisional] For multiline strings (`"""` and `r"""`), upon reading opening `"""`, scan ahead to the closing `"""` line first to determine the indentation to strip, skipping string literals inside interpolation expressions when searching for the closing line. Once indentation is determined, tokenize the contents and string interpolations. Misindented lines and invalid escape sequences are reported at pre-unindent source positions ([Source management and spans](02-02-source-and-spans.md)).
 
-### 補間の入れ子
+### Nested interpolation
 
-【決定】字句解析器は、補間内の数リテラルを読む分岐で生じた診断を、ファイル ID と元の `${` の開始バイト位置からなる補間 ID、元の span、診断の種別、元の診断とともに `LexOutput.pending` へ保存する。補間内の `BadSymbol` も、補間 ID と元の span、種別を同じ列へ保存する。記号の診断文と修正案は、従来どおり構文解析器が文脈に応じて選ぶ。UTF-8・許されない文字・双方向の制御文字・エスケープ・コメント・物理改行の診断は保留しない。理由: 診断を保留する範囲を、診断のコード番号だけで広げないためである。
+[Decision] The lexer saves diagnostics produced in the numeric-literal branch inside an interpolation into `LexOutput.pending` together with an interpolation ID (file ID plus start byte offset of the original `${`), original span, diagnostic kind, and original diagnostic. Any `BadSymbol` inside an interpolation is saved into the same list with interpolation ID, original span, and kind; symbol diagnostic messages and suggestions continue to be chosen by the parser according to context. Diagnostics for UTF-8, disallowed characters, bidirectional control characters, escapes, comments, and physical line breaks are not deferred. Rationale: To avoid widening the scope of deferred diagnostics solely by error code numbers.
 
-`resolve_newlines` は字句列だけを受け渡す。呼び出し側は、同じ字句解析の結果の保留列を `parse` の必須引数へ渡す。構文解析器は通常の完全な式を一度解析した後、残るコロンから同じ補間の閉じまでを確定し、元のソースから書式を解析する。補間 ID と元 span の両方が確定範囲に一致する保留分だけを E0262 の専用解析に置き換える。範囲を確定しなかった数の診断はすべて、元の開始位置順で構文解析の診断の前へ戻す。式の解析に失敗した場合、文字列全体を誤りの字句に置き換えた場合、深さの上限で中断した場合も数の診断を戻す。記号は文脈付きで報告済みなら重ねず、未報告の字句は通常の記号の報告を使う。文字列全体とともに消した記号の字句は報告しない。
+`resolve_newlines` passes only the token sequence. Callers pass the pending list from the same lexing output as a required argument to `parse`. After parsing one complete ordinary expression, the parser fixes the range from the remaining colon to the closing `}` of the same interpolation and parses the format specification from the original source. Only pending items whose interpolation ID and original span both fall within the fixed range are replaced by dedicated E0262 parsing. All numeric diagnostics whose range was not fixed are restored ahead of parser diagnostics in original start-offset order, including when expression parsing fails, when the whole string is replaced by an error token, or when parsing aborts on the depth limit. Symbols already reported with context are not duplicated, while unreported tokens use ordinary symbol reporting; symbol tokens discarded along with an entire string are not reported.
 
-書式の元の範囲に不正な UTF-8 があるときは、字句解析の E0102 だけを残し、置換文字を使った書式の解析を行わない。字句にならなかった非 ASCII 文字にも、字句解析の診断を残して E0262 を重ねない。リテラル内の非 ASCII 文字は字句の範囲に含まれるため、書式の誤りとして検査する。修正案は、空書式のコロン全体を消す案と、編集後に書式の構文検査を通る案だけを示す。空白や `-` の削除は、元の範囲全体への一つの編集とする。
+When the original format range contains invalid UTF-8, only the lexer's E0102 is kept and format parsing is not run on replacement characters. Non-ASCII characters that did not become tokens likewise retain lexer diagnostics without adding E0262. Non-ASCII characters inside literals lie within token spans and are checked as format errors. Suggestions show only removal of the whole colon for empty formats and edits that pass format syntax checking; removing spaces or `-` is emitted as a single edit over the entire original range.
 
-【決定】改行の判定は、`StrStart` で外側の括弧・ブロック・深さ・ガード・短いラムダ・`die` の状態を保存し、補間内の状態を初期化する。`StrMid` で次の補間用に初期化し、`StrEnd` で外側の状態へ戻す。外側では文字列全体を一つの値として扱う。ラムダの境界走査で使う括弧とブロックの対応表も、同じ文字列境界で状態を分け、文字列全体の対応だけを外側へ渡す。
+[Decision] Line-break resolution saves outer delimiter, block, depth, guard, short-lambda, and `die` state on `StrStart` and resets interpolation-local state, resets for the next interpolation on `StrMid`, and restores outer state on `StrEnd`. Outside, the entire string is treated as a single value. Matching tables for delimiters and blocks used by the lambda boundary scan likewise separate state at string boundaries and expose only the whole-string correspondence outward.
 
-書式の解析結果は `InterpSegment.format: Option<Box<FormatSpec>>` に保持する。種類・寄せ・符号・接頭辞・ゼロ埋め・幅・精度と各指定の元 span を持ち、書式全体の span はコロンから `}` の直前までとする。数字列は桁数と辞書式順序で上限を比べてから整数へ変換する。短いラムダを解析し終えた位置のコロンも書式の区切りとし、書式内の `end lambda` を実際の終端にはしない。型検査が型との適合を確かめ、定数評価と脱糖が解析済み書式から同じ七定数を作る。書式付きの String も内部の書式化頭へ渡す。
+Format parsing results are stored in `InterpSegment.format: Option<Box<FormatSpec>>`, carrying kind, alignment, sign, prefix, zero-pad, width, precision, and each item's original span; the whole format span runs from the colon to just before `}`. Digit sequences are checked against the upper bound by length and lexicographical order before converting to integers. A colon right after parsing a short lambda also acts as a format separator, and `end lambda` inside a format specification does not act as a real terminator. Type checking verifies compatibility with the type, while constant evaluation and desugaring build the same seven constants from the parsed format. Formatted `String` values are also passed to the internal formatting head.
 
-旧式の `when` と `with when` のコロンを探す先読みは、外側から見た文字列全体を飛ばして探索を続ける。補間の内側から始めた先読みは、自分の `StrMid`・`StrEnd` で止まる。名前付き引数・型注釈などのコロンは通常の構文解析が扱う。候補のコロンごとに式を解析し直す処理は加えない。
+Lookahead searching for colons in legacy `when` and `with when` skips entire strings when viewed from outside; lookahead started inside an interpolation stops at its own `StrMid` or `StrEnd`. Colons in named arguments and type annotations are handled by ordinary parsing, without re-parsing expressions for every candidate colon.
 
-### コメントとドキュメントコメント
+### Comments and documentation comments
 
-【決定】コメントは AST に入れず、本文と span の組の一覧として構文解析の結果に含める。理由: AST にはプログラムの意味に関わる情報だけを置き、名前解決から実行までの段がコメントを扱わずに済むようにするためである。空白と、NEWLINE にならなかった改行は、構文解析の結果には保持しない。フォーマッタは、書き手の改行と空の行を知るために、字句と改行の印の列を span とともに別に受け取る（後述の「用途」）。
+[Decision] Comments are not stored in the AST; they are included in parser output as a list of text and span pairs. Rationale: To keep only semantically relevant information in the AST so stages from name resolution through execution need not handle comments. Whitespace and line breaks that do not become `NEWLINE` are not retained in parser output; the formatter separately receives the token and line-break-marker sequence with spans to know author line breaks and blank lines ("Uses" below).
 
-【方針】字句を切り出す工程は、コメントを、普通のコメント（`//`、`////` 以上を含む）、宣言のドキュメントコメント（`///`）、モジュールのドキュメントコメント（`//!`）の三つの種類に分けて一覧に集める（[字句構造](../01-spec/01-01-lexical.md)の「コメント」）。改行の判定では、どの種類もコメントだけの行として扱う。
+[Provisional] Tokenization collects comments into the list classified into three kinds: ordinary comments (`//`, including `////` or more), declaration documentation comments (`///`), and module documentation comments (`//!`) ("Comments" in [Lexical structure](../01-spec/01-01-lexical.md)). Line-break resolution treats all three kinds as comment-only lines.
 
-【方針】構文解析器は、ドキュメントコメントを宣言のノードの欄に結び付ける。
+[Provisional] The parser attaches documentation comments to fields on declaration nodes.
 
-- `///` を付けられる宣言（[構文](../01-spec/01-02-syntax.md)の「ドキュメントコメント（初回リリース版）」）を解析し始めるとき、その宣言の最初の字句（属性があれば最初の属性の `@`）の直前の行から上に続く `///` の行を集め、一つの説明として宣言のノードの欄に入れる。空の行か普通のコメントの行があれば、そこで集めるのをやめる。
-- ファイルの先頭（シェバンの行があればその直後）から続く `//!` の行を、一つの説明としてモジュールのノードの欄に入れる。宣言を持たず `//!` の説明だけからなるファイルも、宣言のない空のモジュールとして読む（[構文](../01-spec/01-02-syntax.md)の「ドキュメントコメント（初回リリース版）」）。
-- 構文解析を終えた後、どの宣言にも結び付かなかった `///` と、ファイルの先頭の外の `//!` を、構文エラーとして報告する。診断は、普通のコメント `//` に書き換えることを修正案として示す。
+- When starting to parse a declaration that permits `///` ("Documentation comments (first release)" in [Syntax](../01-spec/01-02-syntax.md)), collect contiguous `///` lines immediately above the line of the declaration's first token (the first `@` if attributes are present) into a single description on the declaration node, stopping at any blank line or ordinary comment line.
+- Contiguous `//!` lines starting at the top of the file (immediately after a shebang line if present) are attached as a single description on the module node. A file containing only `//!` comments and no declarations is read as an empty module with no declarations ("Documentation comments (first release)" in [Syntax](../01-spec/01-02-syntax.md)).
+- After parsing completes, any `///` not attached to a declaration and any `//!` outside the top of the file are reported as syntax errors, with a suggestion to rewrite them as ordinary `//` comments.
 
-ドキュメントコメントは、宣言のノードの欄に加えて、コメントの一覧にも残す。フォーマッタが、すべてのコメントを元の位置に書き戻せるようにするためである。
+Documentation comments remain in the comment list in addition to declaration node fields so the formatter can emit every comment back in its original position.
 
-### 字句の誤り
+### Lexical errors
 
-【方針】字句を切り出す工程は、次の誤りを報告する（[字句構造](../01-spec/01-01-lexical.md)）。
+[Provisional] Tokenization reports the following errors ([Lexical structure](../01-spec/01-01-lexical.md)).
 
-- 許されない文字と、正しくない UTF-8。
-- 双方向の制御文字（U+061C、U+200E、U+200F、U+202A〜U+202E、U+2066〜U+2069）と、ファイルの先頭以外の U+FEFF。置かれた場所（文字列リテラル・文字リテラル・コメントの中と外、シェバンの行）によらず、許されない文字とは別の誤りとして報告する。文字列リテラルと文字リテラルの中では、エスケープ `\u{...}` で書くよう示す。
-- 閉じていない文字列リテラルと文字リテラル、正しくないエスケープシーケンス、空の文字列補間 `${}`、文字列補間の式の中の改行と `//`、複数のスカラー値からなる文字リテラル（文字列リテラルを使うよう示す）。
-- 複数行の文字列の形の誤り（開きの `"""` の後の同じ行の文字、閉じの `"""` の前の字下げで始まらない行）。
-- 整数リテラル、浮動小数リテラル、`Decimal` のリテラルの形の誤り。認めた接尾辞を除き、数値リテラルの直後に識別子に使える文字（英字、数字、`_`）が続く場合（`12abc`、`0xfg`、`1.5mm`、`2mod`）と、浮動小数リテラルの直後に `.` と数字が続く場合（`1.5.2`）を含む。これらは、数値リテラルの先頭から、続く識別子に使える文字と `.` と数字の並びの終わりまでを一つの誤りの字句にする。
+- Disallowed characters and invalid UTF-8.
+- Bidirectional control characters (U+061C, U+200E, U+200F, U+202A–U+202E, U+2066–U+2069) and U+FEFF anywhere other than start of file. Regardless of position (inside or outside string literals, character literals, comments, or shebang lines), these are reported separately from disallowed characters; inside string and character literals, the diagnostic suggests writing `\u{...}` escapes.
+- Unterminated string and character literals, invalid escape sequences, empty string interpolation `${}`, line breaks and `//` inside interpolation expressions, and character literals containing multiple scalar values (suggesting a string literal).
+- Malformed multiline strings (characters on the same line after opening `"""`, lines not starting with the indentation preceding closing `"""`).
+- Malformed integer, floating-point, and `Decimal` literals, including identifier characters (letters, digits, `_`) immediately after a numeric literal other than accepted suffixes (`12abc`, `0xfg`, `1.5mm`, `2mod`) and `.` followed by digits immediately after a floating-point literal (`1.5.2`). These are consumed from the start of the numeric literal through the end of the trailing identifier characters and `.`/digit sequence as a single error token.
 
-【方針】文字列リテラル・文字リテラル・コメントの外の、字句に使えない記号（`;`、`{`、`}`、`==`、`!=`、`&&`、`||`、`!`、`=>`、`%`、`?`、`#`、`|` など）は、字句を切り出す工程では報告せず、記号の字面を持つ誤りの字句にする。修正案が記号の置かれた文脈で変わる（後述の「他の言語の書き方への診断」）ので、構文解析器が報告する。
+[Provisional] Symbols not valid as tokens outside string literals, character literals, and comments (`;`, `{`, `}`, `==`, `!=`, `&&`, `||`, `!`, `=>`, `%`, `?`, `#`, `|`, etc.) are not reported during tokenization and are instead emitted as error tokens carrying the symbol text. Because suggestions depend on context ("Diagnostics for other-language syntax" below), the parser reports them.
 
-【方針】字句を切り出す工程は、誤りを報告した後も続ける。許されない文字は 1 文字を読み飛ばし、閉じていない文字列リテラルと文字リテラルは行の終わりで閉じたものとして扱う。誤りを含むリテラルは誤りの字句とする。構文解析器は、字句を切り出す工程が報告した誤りの字句を、その位置で期待していた構文（式、型、パターン、名前）の誤りのノードとして扱い、その字句について新たな構文エラーを報告しない。
+[Provisional] Tokenization continues after reporting an error: disallowed characters skip 1 character, unterminated string and character literals are treated as closed at line end, and malformed literals become error tokens. The parser treats error tokens already reported by tokenization as error nodes for the expected construct (expression, type, pattern, or name) without emitting a new syntax error for that token.
 
-### 構文解析の方式
+### Parsing strategy
 
-【決定】構文解析器は手書きの再帰下降（recursive descent）で作る。宣言・文・型・パターンは、[構文](../01-spec/01-02-syntax.md)の EBNF の規則ごとに関数を一つ書く。式の演算子は、演算子ごとの結合の強さの表を使う Pratt 法（Pratt parsing）で解析する。理由: 手書きの解析器は、誤りから回復して解析を続ける処理と、特定の誤りに修正案を示す規則を、文法の規則ごとに書き込みやすいからである。
+[Decision] The parser is hand-written recursive descent. Declarations, statements, types, and patterns have one function per EBNF rule in [Syntax](../01-spec/01-02-syntax.md). Expression operators are parsed with Pratt parsing using a binding-power table per operator. Rationale: Hand-written parsers make it straightforward to write per-rule error recovery and targeted suggestions for specific mistakes.
 
-【方針】演算子の表は次のとおりとする。[構文](../01-spec/01-02-syntax.md)の優先順位と結合性の表と一対一に対応し、数が大きいほど強く結合する。
+[Provisional] The operator table is as follows, corresponding 1-to-1 to the precedence and associativity table in [Syntax](../01-spec/01-02-syntax.md), with higher numbers binding more tightly.
 
-| 演算子 | 位置 | 左の強さ | 右の強さ | 対応する優先順位 |
+| Operator | Position | Left power | Right power | Corresponding precedence |
 |---|---|---|---|---|
-| `\|>` | 中置 | 10 | 11 | 1（左結合） |
-| `or` | 中置 | 20 | 21 | 2（左結合） |
-| `and` | 中置 | 30 | 31 | 3（左結合） |
-| `=` `<>` `<` `<=` `>` `>=` | 中置 | 40 | 41 | 4（結合しない） |
-| `+` `-` | 中置 | 50 | 51 | 5（左結合） |
-| `*` `/` `div` `mod` | 中置 | 60 | 61 | 6（左結合） |
-| `-` `not` | 前置 | — | 70 | 7 |
-| `(` | 後置（呼び出し） | 80 | — | 8 |
+| `\|>` | Infix | 10 | 11 | 1 (left-associative) |
+| `or` | Infix | 20 | 21 | 2 (left-associative) |
+| `and` | Infix | 30 | 31 | 3 (left-associative) |
+| `=` `<>` `<` `<=` `>` `>=` | Infix | 40 | 41 | 4 (non-associative) |
+| `+` `-` | Infix | 50 | 51 | 5 (left-associative) |
+| `*` `/` `div` `mod` | Infix | 60 | 61 | 6 (left-associative) |
+| `-` `not` | Prefix | — | 70 | 7 |
+| `(` | Postfix (call) | 80 | — | 8 |
 
-`return` と `try` は、文法の `Expr` の規則で、右の式全体（パイプを含む）を読む（[構文](../01-spec/01-02-syntax.md)の「`Result.Error` と `Option.None` を呼び出し元へ返す構文（初回リリース版）」）。演算子の表には入れず、式を解析する関数が、Pratt 法の解析を始める前に調べる。
+Under the grammar's `Expr` rule, `return` and `try` consume the entire expression to their right (including pipes; "Returning `Result.Error` and `Option.None` to the caller (first release)" in [Syntax](../01-spec/01-02-syntax.md)). They are not placed in the operator table and are checked by the expression-parsing function before starting Pratt parsing.
 
-`try` の入力を読む Pratt の経路には、同じ深さの `or return` で止める条件を渡す。括弧・引数・ブロックの入口では通常の式の範囲へ戻し、内側の `try` が自分の処置を先に取る。現在の `or` と直後の一語を調べ、処置の停止点を判定する。`or return` は普通の return の解析を呼ばず、値を要求しない専用の処置として読む。改行は既存の return の一般規則で区切り、or 専用の例外を加えない。
+The Pratt path reading `try` input receives a stop condition for `or return` at the same depth. Entering parentheses, arguments, or blocks restores normal expression scope so inner `try` expressions claim their own actions first. The stop point is decided by inspecting the current `or` and the next token. `or return` does not call ordinary `return` parsing and is parsed as a dedicated action requiring no value. Line breaks are separated by the general `return` rule without adding an `or`-specific exception.
 
-結合しない比較演算子は、比較の右のオペランドを解析した直後に、次の字句がまた比較演算子であれば構文エラーとする。診断は、`a < b and b < c` の形に書き換えるよう示す（[構文](../01-spec/01-02-syntax.md)）。
+For non-associative comparison operators, if the next token immediately after parsing the right operand is another comparison operator, a syntax error is reported suggesting rewriting in the form `a < b and b < c` ([Syntax](../01-spec/01-02-syntax.md)).
 
-【方針】`QualUpper` の直後の `(` は、その次の字句で読み分ける。次が「小文字の識別子と `:`」か `..` であれば、レコードの構築（パターンではレコードのパターン）として読み、そうでなければ構成子の呼び出し（パターンでは構成子のパターン）として読む（[構文](../01-spec/01-02-syntax.md)の「レコード（初回リリース版）」）。`data` で始まる宣言は代数的データ型の宣言として、`type` で始まる宣言は型の別名として読む（同「プログラムと宣言」「型の別名（初回リリース版）」）。`type` の名前と型パラメータの後に `=` がない宣言（構成子を並べる古い書き方）は、構文エラーとする（後述の「他の言語の書き方への診断」）。
+[Provisional] A `(` immediately after `QualUpper` is disambiguated by the following tokens: if followed by "lowercase identifier and `:`" or `..`, it is parsed as record construction (or a record pattern in pattern position); otherwise it is parsed as constructor application (or a constructor pattern; "Records (first release)" in [Syntax](../01-spec/01-02-syntax.md)). Declarations starting with `data` are parsed as algebraic data type declarations, and those starting with `type` as type aliases ("Programs and declarations" and "Type aliases (first release)" in the same chapter). A `type` declaration lacking `=` after its name and type parameters (legacy syntax listing constructors) is a syntax error ("Diagnostics for other-language syntax" below).
 
-【方針】束縛の文は、文の先頭の `bind` か `shadow` で見分ける。どちらで書いたかを束縛の文のノードの欄に入れ、`bind` と `shadow` を書ける条件は名前解決が検査する（[名前解決とモジュール読込](02-04-resolver.md)）。構文解析器は、`bind` か `shadow` の後に、左辺のパターン、省略できる `:` と型、`<-`、右辺の式を読む。
+[Provisional] Binding statements are distinguished by leading `bind` or `shadow`. Which keyword was written is recorded in a field on the binding-statement node, and conditions for writing `bind` vs `shadow` are checked by name resolution ([Name resolution and module loading](02-04-resolver.md)). After `bind` or `shadow`, the parser reads a left-hand pattern, optional `:` and type, `<-`, and right-hand expression.
 
-【方針】`match` と `handle` の分岐の並びは、次のように読む（[構文](../01-spec/01-02-syntax.md)の「パターンマッチ」「エフェクトの宣言とハンドラ（初回リリース版）」）。
+[Provisional] Branch lists of `match` and `handle` are parsed as follows ("Pattern matching" and "Effect declarations and handlers (first release)" in [Syntax](../01-spec/01-02-syntax.md)).
 
-- `match` の後の対象の式は、Pratt 法で読む。`with` は演算子ではないので、式はその手前で終わる。次の字句が `with` でなければ構文エラーとする。
-- `handle` の本体は文の並びとして読み、文の先頭で `with` に出会い、その次の字句が `case` であれば、本体を終えて分岐の並びに移る。次の字句が `case` でない `with` は、本体の中のリソーススコープの文の始まりとして読む。改行の判定の工程は `with` の直後の改行を空白として扱う（[字句構造](../01-spec/01-01-lexical.md)の「改行による区切り」の規則 2）ので、この判定は `with` の次の字句を一つ見ればよい。
-- 分岐は `case` で始まる。`match` の分岐では、パターンの選択肢の並び、省略できる `if` のガード、`->` を読む。`handle` の節では、操作の名前、引数の名前か `_` の並び、`->` を読む。`->` の後は文の並びとして本体を読み、NEWLINE の次の字句が `case` か `end` であれば本体を終える。`case` は文の始まりになりえないので、本体の終わりは次の字句一つで決まる。
+- The scrutinee expression after `match` is parsed with Pratt parsing; because `with` is not an operator, the expression stops before it, and anything other than `with` is a syntax error.
+- The body of `handle` is parsed as a statement sequence; encountering `with` at statement start followed by `case` ends the body and begins the branch list, while `with` not followed by `case` begins a resource scope statement inside the body. Because line-break resolution discards line breaks right after `with` (rule 2 of "Line breaks as separators" in [Lexical structure](../01-spec/01-01-lexical.md)), one-token lookahead after `with` suffices.
+- Branches begin with `case`. In `match` branches, the parser reads pattern alternatives, an optional `if` guard, and `->`. In `handle` clauses, it reads an operation name, parameter names or `_`, and `->`. After `->`, the body is parsed as a statement sequence ending when the token after `NEWLINE` is `case` or `end`. Because `case` cannot start a statement, one-token lookahead determines the end of the body.
 
-【決定】AST の `TryAction` は `ImplicitReturn`・`Return { span }`・`Die { span, message }` を区別する。Die の説明は任意の式であり、すべての式の走査は入力と説明の両方を辿る。本番とテストは同じ公開の parser と処置の解析処理から Die を受理する。
+[Decision] AST `TryAction` distinguishes `ImplicitReturn`, `Return { span }`, and `Die { span, message }`. The `Die` message is an arbitrary expression, and every expression traversal visits both the input and the message. Production and tests accept `Die` through the same public parser and action-parsing logic.
 
-説明の括弧は die と同じ物理行で始める。括弧の外では、die または説明の閉じ括弧の直後の物理改行を、次の字句による継続より優先する。説明の中の直接の return・try は `EscapeContext::InDieMessage` で E0218 と `die_message` の help にする。内側の明示した lambda には通常の関数の境界を作る。整形の役割付けも説明を辿り、説明の括弧を die に接して印字する。これらの Die の経路は、本番とテストで同じ parser から検査する。
+Message parentheses start on the same physical line as `die`. Outside parentheses, a physical line break right after `die` or the message's closing parenthesis takes precedence over next-token continuation. Direct `return` or `try` inside a message emits E0218 with `die_message` help under `EscapeContext::InDieMessage`, while an explicit inner `lambda` establishes a normal function boundary. Formatter role assignment also visits the message and prints message parentheses adjacent to `die`. Both production and tests check these `Die` paths through the same parser.
 
-【決定】`block` を primary の開始語とし、`BlockExpr { id, span, body }` の body に既存の Block を持つ。解析では既存の文列と開始語・終端の対応、深さの計数を使う。return の作用先と lazy・ガード・節の文脈は保つ。名前解決・型検査・定数検査の走査・元位置の収集・整形も内部の文列へ進む。型検査と脱糖は既存 Block の処理へ同じ return 型と位置を渡し、新しいコア項や return の mark は作らない。交換13/5では表層の block.body として書き出す。
+[Decision] `block` is a primary starter keyword, and `BlockExpr { id, span, body }` holds an existing `Block` as its `body`. Parsing reuses existing statement sequences, starter/terminator matching, and depth counting, preserving `return` targets and `lazy`/guard/clause contexts. Name resolution, type checking, constant-check traversals, origin-span collection, and formatting all descend into the inner statement sequence. Type checking and desugaring pass the same return type and position to existing `Block` handling without creating a new core term or `return` mark. Exchange 13/5 exports it as surface `block.body`.
 
-### 文脈の制限
+### Context restrictions
 
-【方針】文法だけでは決まらない制限のうち、構文上の文脈だけで判定できるものは、構文解析器が判定する。構文解析器は、解析中の文脈を表す印（`handle` の節の中か、`lazy` の本体の中か、ラムダの本体の中か、`match` の分岐の頭か、ガードの中か、トップレベルの宣言を読み始めたか、標準ライブラリのソースか）を引数として持ち回る。
+[Provisional] Among restrictions not captured by the grammar alone, those decidable purely from syntactic context are checked by the parser, which threads context flags (whether inside a `handle` clause, `lazy` body, lambda body, `match` branch header, guard, whether top-level declarations have begun, and whether parsing standard library source) as parameters.
 
-| 制限 | 判定 | 定める箇所 |
+| Restriction | Check | Defining location |
 |---|---|---|
-| `resume` の位置 | `handle` の節の中に直接書いた場合だけ受け付ける。節の中のラムダの中、`lazy` の本体の中、`match` のガードの中（ガードの中に書いた `handle` の節の中を除く）、節の外は誤り。プレースホルダを含む呼び出しの引数の中は、引数を読み終えるまでプレースホルダの有無が分からないので、型検査が報告する | [構文](../01-spec/01-02-syntax.md)の「エフェクトの宣言とハンドラ（初回リリース版）」 |
-| `return` と `try` の位置 | `lazy` の本体の中と、`match` の分岐のガードの中は、内側の `lambda … end lambda` の本体の中を除き誤り。その中のプレースホルダを含む呼び出しの呼ぶ関数と引数は、この例外に当たらない | [構文](../01-spec/01-02-syntax.md)の「`return`」、[エラー処理](../01-spec/01-09-errors.md)、[代数的データ型とパターンマッチ](../01-spec/01-05-data-types.md)の「パターンの拡張（初回リリース版）」 |
-| import の宣言の順序 | ほかのトップレベルの宣言を一つでも読んだ後の import の宣言は誤り | [構文](../01-spec/01-02-syntax.md)の「モジュールと import（初回リリース版）」 |
-| 属性 | 名前が `test`・`deprecated`・`extensible`（標準ライブラリのソースでは `builtin` も）のどれかであること、付けられる宣言の種類、一つの宣言での重複、引数が文字列補間を含まない文字列リテラルであること、`@deprecated` の引数の文字列、`@extensible` は `data`・レコード宣言に限り引数を取らないこと（E0817） | [構文](../01-spec/01-02-syntax.md)の「属性（初回リリース版）」、後述の「標準ライブラリのソースの構文」 |
-| `public`・`public(package)` | `implement` と、その中の関数の宣言には付けられない。`public` と修飾の括弧の間には改行も置ける。括弧の中には識別子 `package` だけを書く（それ以外は E0253） | [構文](../01-spec/01-02-syntax.md)の「型クラス（初回リリース版）」「モジュールと import（初回リリース版）」 |
-| 制約の小文字の名前 | `equality` か `key` に限る。標準ライブラリのソースでは `ordered` も書ける。利用者のソースの `ordered` は誤りとし、標準ライブラリのソースでだけ書けることを示す。上位の型クラスの位置には書けない | 同上、[型システム](../01-spec/01-06-type-system.md)の「標準ライブラリの関数の型」 |
-| 操作の宣言 | `uses` を書けない。型パラメータの並びにエフェクト変数を宣言できない | [構文](../01-spec/01-02-syntax.md)の「エフェクトの宣言とハンドラ（初回リリース版）」 |
-| レコードの構築とパターン | フィールドを一つ以上書く。レコードの構築の中にプレースホルダ `_` を書けない | [構文](../01-spec/01-02-syntax.md)の「レコード（初回リリース版）」 |
-| ラムダの引数 | `_` を書けない | [構文](../01-spec/01-02-syntax.md)の「ラムダ」 |
-| プレースホルダ `_` | 呼び出しの直接の引数だけに書ける | [構文](../01-spec/01-02-syntax.md)の「部分適用のプレースホルダ」 |
-| ドキュメントコメント | 前述の「コメントとドキュメントコメント」 | [構文](../01-spec/01-02-syntax.md)の「ドキュメントコメント（初回リリース版）」 |
+| Position of `resume` | Accepted only directly inside a `handle` clause; rejected inside a lambda in a clause, inside a `lazy` body, inside a `match` guard (except inside a `handle` clause written in the guard), and outside clauses. Inside arguments of a placeholder call, presence of placeholders is unknown until arguments finish, so the type checker reports it | "Effect declarations and handlers (first release)" in [Syntax](../01-spec/01-02-syntax.md) |
+| Position of `return` and `try` | Rejected inside `lazy` bodies and `match` branch guards except inside an inner `lambda … end lambda` body; the callee and arguments of a placeholder call within them do not fall under this exception | "`return`" in [Syntax](../01-spec/01-02-syntax.md), [Error handling](../01-spec/01-09-errors.md), "Pattern extensions (first release)" in [Algebraic data types and pattern matching](../01-spec/01-05-data-types.md) |
+| Order of `import` declarations | Any `import` declaration after at least one other top-level declaration is an error | "Modules and imports (first release)" in [Syntax](../01-spec/01-02-syntax.md) |
+| Attributes | Name is `test`, `deprecated`, or `extensible` (plus `builtin` in standard library source); allowed declaration kinds; duplicates on one declaration; argument is a string literal without string interpolation; `@deprecated` argument string; `@extensible` allowed only on `data` and record declarations without arguments (E0817) | "Attributes (first release)" in [Syntax](../01-spec/01-02-syntax.md), "Standard library source syntax" below |
+| `public`, `public(package)` | Cannot be attached to `implement` or functions inside it. A line break may appear between `public` and the modifier parentheses; only the identifier `package` is allowed inside the parentheses (anything else is E0253) | "Type classes (first release)" and "Modules and imports (first release)" in [Syntax](../01-spec/01-02-syntax.md) |
+| Lowercase constraint names | Restricted to `equality` or `key` (plus `ordered` in standard library source; `ordered` in user source is an error explaining it is restricted to standard library source). Disallowed in superclass positions | Same as above, "Types of standard library functions" in [Type system](../01-spec/01-06-type-system.md) |
+| Operation declarations | Cannot have `uses`; cannot declare effect variables in their type-parameter list | "Effect declarations and handlers (first release)" in [Syntax](../01-spec/01-02-syntax.md) |
+| Record construction and patterns | At least one field is required; placeholders `_` cannot be written inside record construction | "Records (first release)" in [Syntax](../01-spec/01-02-syntax.md) |
+| Lambda parameters | `_` cannot be written | "Lambdas" in [Syntax](../01-spec/01-02-syntax.md) |
+| Placeholder `_` | Allowed only as a direct argument of a call | "Placeholders for partial application" in [Syntax](../01-spec/01-02-syntax.md) |
+| Documentation comments | "Comments and documentation comments" above | "Documentation comments (first release)" in [Syntax](../01-spec/01-02-syntax.md) |
 
-一つの `handle` に同じ操作の節を二つ書く誤り、`handle` の節の `case` に書いた名前が操作であること、`TaskGroup.open` を `with` の束縛の式としてだけ呼ぶことは、名前が何を指すかで決まる（同じ操作を修飾の有無など別の綴りで書けるので、綴りでは比べられない）。これらは構文解析器では判定せず、型検査器が判定する（[型検査器](02-05-typechecker.md)の「書く位置の検査」）。
+Duplicate clauses for the same operation in one `handle`, checking that the name in a `handle` `case` denotes an operation, and requiring `TaskGroup.open` to be called only as a `with` binding expression all depend on what names resolve to (since the same operation can be written qualified or unqualified and cannot be compared by spelling). The parser leaves these to the type checker ("Position checks" in [Type checker](02-05-typechecker.md)).
 
-定数の右辺を定数式に限る制限は、構文解析器では判定しない。定数式に書ける `Map.fromList` などを、綴りではなく `Benitoite` の名前空間のどの関数かで照合する必要があるので、名前解決と型検査が判定する（[名前解決とモジュール読込](02-04-resolver.md)、[型検査器](02-05-typechecker.md)）。
+Restricting constant right-hand sides to constant expressions is also not decided by the parser. Because constant-expression functions such as `Map.fromList` need to be matched by their `Benitoite` namespace identity rather than spelling, name resolution and type checking check it ([Name resolution and module loading](02-04-resolver.md), [Type checker](02-05-typechecker.md)).
 
-### 構文の規則に伴う診断
+### Diagnostics from syntax rules
 
-【方針】構文の規則に伴う次の診断は、構文解析器が出す。
+[Provisional] The following diagnostics from syntax rules are emitted by the parser.
 
-- ファイルの先頭の部分の位置の誤りは E0252、知らない欄・二度書き・使えない欄・`path` の欠落・版とハッシュの書式の誤りは E0901〜E0906、`effects` の記録の形の誤りは E0929 とする。依存の別名 `Benitoite` は E0325、ブロックの閉じの誤りは既存の E0213・E0214 とする。ファイルの種類による置き場所の誤りと、版の照合は読み込みの段が検査する（[パッケージ](../06-tooling/06-09-packages.md)）。
-- `@external` の引数の数・対象の種類・型パラメータ・制約・属性の併用・本体の誤りは E0809〜E0811・E0813・E0814 とする（[構文](../01-spec/01-02-syntax.md)の「外部の関数の宣言」）。`uses` の誤りは、別名を展開した型を確定した型検査の段で E0812・E0816 として報告する。
-- 値に続けたドット（`xs.map(f)`、`p.name`）は構文エラーとし、`|>` を使った書き方を修正案として示す（[構文](../01-spec/01-02-syntax.md)の「ドット記法」）。ドットの右が小文字の名前であれば、フィールドを取り出す関数の書き方（`Person.name(p)`、`p |> Person.name`）も示す（同「レコード（初回リリース版）」）。どちらの修正案も、値の型は分からないので、型の名前の位置は仮の名前で示す。
-- `match` の対象の式の後に NEWLINE があり、次の行が `with` で始まる場合は、`with` を前の行の末尾に書くよう示す（[字句構造](../01-spec/01-01-lexical.md)の「改行による区切り」）。
-- `end` の後の構文の名前が、閉じるブロックの構文と一致しない場合は、閉じるべき構文の名前と、開いた位置を示す（[構文](../01-spec/01-02-syntax.md)の「ブロックと文」）。
-- 型の宣言で、構成子の名前の後に空の括弧を書いた場合（`Leaf()`）は構文エラーとし、括弧を取り除くよう示す（[代数的データ型とパターンマッチ](../01-spec/01-05-data-types.md)）。
-- 名前を書く位置にキーワードを書いた場合は、その語がキーワードであり名前に使えないことを示す（[字句構造](../01-spec/01-01-lexical.md)の「キーワード」）。修飾した名前の `.` の直後に旧名・別名の表に当たるキーワードを書いた場合は、E0216 で直前の段の綴りから表を引き、正しい名前への置換を示す（[名前解決とモジュール読込](02-04-resolver.md#誤りと修正案)）。取り込みの別名は解決しない。
-- 括弧で囲んだ式・型・パターンをコンマで並べた形（`(1, "one")`）は構文エラーとし、要素の数に応じて `Pair`・`Triple`・`record` の宣言を示す（[構文](../01-spec/01-02-syntax.md)の「組と `bind`・`shadow` のパターン（初回リリース版）」）。
+- Misplaced file headers report E0252; unknown fields, duplicate entries, disallowed fields, missing `path`, and malformed versions or hashes report E0901–E0906; malformed `effects` records report E0929. Dependency alias `Benitoite` reports E0325, and block-closing errors use existing E0213 and E0214. File-kind placement errors and version checks are performed by the loading stage ([Packages](../06-tooling/06-09-packages.md)).
+- Errors in `@external` argument count, target kind, type parameters, constraints, attribute combinations, or bodies report E0809–E0811, E0813, and E0814 ("External function declarations" in [Syntax](../01-spec/01-02-syntax.md)). `uses` errors are reported as E0812 and E0816 during type checking after expanding type aliases.
+- Dots following values (`xs.map(f)`, `p.name`) are syntax errors suggesting `|>` ("Dot notation" in [Syntax](../01-spec/01-02-syntax.md)). When the token right of the dot is a lowercase name, field-accessor function forms (`Person.name(p)`, `p |> Person.name`) are also suggested ("Records (first release)" in the same chapter). Because the value's type is unknown, placeholder type names are shown in both suggestions.
+- When a `NEWLINE` follows a `match` scrutinee and the next line begins with `with`, suggest writing `with` at the end of the preceding line ("Line breaks as separators" in [Lexical structure](../01-spec/01-01-lexical.md)).
+- When the keyword after `end` does not match the closing block construct, report the expected construct name and opening span ("Blocks and statements" in [Syntax](../01-spec/01-02-syntax.md)).
+- Writing empty parentheses after a constructor name in a type declaration (`Leaf()`) is a syntax error suggesting removing the parentheses ([Algebraic data types and pattern matching](../01-spec/01-05-data-types.md)).
+- Writing a keyword in a name position reports that the word is a keyword and cannot be used as a name ("Keywords" in [Lexical structure](../01-spec/01-01-lexical.md)). When a keyword appearing in the legacy-name/alias table immediately follows `.` in a qualified name, E0216 looks up the table by the preceding segment's spelling and suggests replacing it with the right name ([Name resolution and module loading](02-04-resolver.md#errors-and-suggestions)); import aliases are not resolved.
+- Comma-separated parenthesized expressions, types, or patterns (`(1, "one")`) are syntax errors suggesting `Pair`, `Triple`, or a `record` declaration depending on element count ("Tuples and `bind`/`shadow` patterns (first release)" in [Syntax](../01-spec/01-02-syntax.md)).
 
-### 他の言語の書き方への診断
+### Diagnostics for other-language syntax
 
-【方針】[構文](../01-spec/01-02-syntax.md)が修正案を定めた、他の言語の書き方の誤りは、次の位置で見つけて報告する。字句に使えない記号の誤りの字句（前述の「字句の誤り」）は、構文解析器がどの位置で読んでも（誤りからの回復で読み飛ばすときも）一度ずつ報告し、文脈で修正案を選ぶ。文脈で決まらないときは、[字句構造](../01-spec/01-01-lexical.md)の「演算子と区切り記号」の修正案を示す。波括弧のブロック、`fn`、`let`、`match 対象 { パターン => 式 }` の書き方と、`case 対象 of`、分岐の `when`、構成子を並べる `type` の宣言、戻り値の型の前の `:` も、この表で扱う。
+[Provisional] Other-language syntax mistakes for which [Syntax](../01-spec/01-02-syntax.md) specifies suggestions are detected and reported at the following positions. Invalid-symbol error tokens ("Lexical errors" above) are reported once wherever the parser encounters them (including when skipping during error recovery), selecting a suggestion by context; when context does not decide, the suggestion from "Operators and delimiters" in [Lexical structure](../01-spec/01-01-lexical.md) is shown. Brace blocks, `fn`, `let`, `match target { pattern => expr }`, `case target of`, branch `when`, constructor-listing `type` declarations, and `:` before return types are also handled by this table.
 
-| 書き方 | 見つける位置 | 修正案 | 定める箇所 |
+| Syntax | Detection position | Suggestion | Defining location |
 |---|---|---|---|
-| `case 1 \| 2 ->` | `match` の分岐の頭の `\|` | コンマで選択肢を並べる | [構文](../01-spec/01-02-syntax.md)の「パターンの拡張（初回リリース版）」 |
-| `type T = A \| B` | 型の別名の右辺の `\|` | 構成子を一行に一つずつ並べる `data` の宣言 | 同「型の別名（初回リリース版）」 |
-| `try r or return extra` | 処置に付いた値の先頭 | E0258。`or return` は値を取らないこと | 同「`Result.Error` と `Option.None` を呼び出し元へ返す構文（初回リリース版）」 |
-| 明示した try の後の無括弧の演算子・呼び出し・型適用 | 続く演算子か開き字句 | E0259。`(try ... or return)` と括弧で囲むこと | 同上 |
-| `try { … } catch` | `try` の直後の `{` | 例外を捕らえる構文はないことと、`Result` か `Option` を返す式に `try` を付けること | 同「`Result.Error` と `Option.None` を呼び出し元へ返す構文（初回リリース版）」 |
-| `パターン => 式`、`パターン -> 式` | `match` の分岐を読む位置で `case` を欠いたパターン、分岐の頭で `->` の代わりに現れた `=>` | `case パターン ->` | 同「パターンマッチ」 |
-| `switch`、`default:`、`break` | 文の先頭の名前 `switch` の直後に式が続く形、分岐を読む位置の名前 `default` と `:`、分岐の本体の、名前 `break` だけの文 | `match 対象 with`、`case _ ->`、`break` は要らないこと | 同「パターンマッチ」 |
-| `case p when c ->`、`case p where c ->` | 分岐のパターンの後の名前 `when`・`where` | `if` のガード | 同「パターンの拡張（初回リリース版）」 |
-| `1..=5`、`1..<5`、`1...5` | 範囲のパターンの `..` に空白なしで続く `=`・`<`・`.` | `1..5` の書き方 | 同上 |
-| `lambda x: x + 1` | `lambda` の直後の名前 | `lambda(x) return x + 1` | 同「ラムダ」 |
-| `import Text from "./lib/text.bnt"`、`import "./text.bnt"` | `import` の後の文字列リテラルと名前 `from` | 名前で取り込む書き方 | 同「モジュールと import（初回リリース版）」 |
-| `implement Person … end implement` | `implement` の名前の後に `[` がない | トップレベルの関数として書くこと | 同「型クラス（初回リリース版）」 |
-| `with handler …` | 式を読む位置の `with` の後が「名前 `=`」でも `case` でもない | `handle … with case … -> … end handle` | 同「エフェクトの宣言とハンドラ（初回リリース版）」 |
-| `Person(..p)`、`Person(..)` | フィールドのないレコードの構築とパターン | `p` をそのまま使う書き方、ワイルドカード `_` | 同「レコード（初回リリース版）」 |
-| `#[test]`、`[<Test>]`、`@Test` | トップレベルの宣言の前の `#`・`[`、大文字で始まる属性の名前 | `@test` の書き方 | 同「属性（初回リリース版）」 |
-| `type alias`、`typealias` | `type` の直後の名前 `alias`、トップレベルの宣言の位置の名前 `typealias` | `type 名前 = 型` | 同「型の別名（初回リリース版）」 |
-| `/** … */`、`{-\| … -}`、`(** … *)`、`@doc` | トップレベルの宣言の位置の `/`・`{`・`(`、属性の名前 `doc` | `///` の書き方 | 同「ドキュメントコメント（初回リリース版）」 |
-| `fn f(x: T) -> R { … }`、`fn(x) { … }` | トップレベルの宣言の位置の名前 `fn`、式を読む位置の名前 `fn` の括弧の並びの直後に `{` が続く形 | `function f(x: T) -> R … end function`、`lambda(x) … end lambda` | 同「プログラムと宣言」「ラムダ」 |
-| `let x = e` | 文の先頭の名前 `let` の直後に、名前かパターンと `=` が続く形 | `bind x <- e`。構文解析器は名前が局所の名前として見えているかを知らないので、見えていれば `shadow x <- e` と書くことも条件とともに示す | 同「ブロックと文」 |
-| `case 対象 of` | 式を読む位置（分岐の並びの外）の `case` と、その後の式に続く名前 `of` | `match 対象 with` | 同「パターンマッチ」 |
-| `when パターン:`、`when 操作(引数):` | `match` と `handle` の分岐を読む位置の名前 `when` | `case パターン ->`、`case 操作(引数) ->` | 同「パターンマッチ」「エフェクトの宣言とハンドラ（初回リリース版）」 |
-| `type Shape` の後に構成子を並べた宣言 | `type` の名前と型パラメータの後に `=` がない | `data Shape … end data` | 同「プログラムと宣言」 |
-| `function f(x: Integer): Integer`、`lambda(x): Integer …` | 関数の宣言（メソッドと操作の宣言を含む）とラムダの、引数の並びの `)` の直後の `:` | `:` を `->` に書き換えること | 同「プログラムと宣言」「ラムダ」 |
+| `case 1 \| 2 ->` | `\|` in a `match` branch header | Separate alternatives with commas | "Pattern extensions (first release)" in [Syntax](../01-spec/01-02-syntax.md) |
+| `type T = A \| B` | `\|` on the right-hand side of a type alias | `data` declaration listing one constructor per line | "Type aliases (first release)" in the same chapter |
+| `try r or return extra` | Start of the value attached to the action | E0258: `or return` takes no value | "Returning `Result.Error` and `Option.None` to the caller (first release)" in the same chapter |
+| Unparenthesized operator, call, or type application after explicit `try` | Following operator or opening token | E0259: parenthesize as `(try ... or return)` | Same as above |
+| `try { … } catch` | `{` immediately after `try` | No exception-catching syntax exists; apply `try` to an expression returning `Result` or `Option` | "Returning `Result.Error` and `Option.None` to the caller (first release)" in the same chapter |
+| `pattern => expr`, `pattern -> expr` | Pattern missing `case` at branch position, or `=>` instead of `->` in branch header | `case pattern ->` | "Pattern matching" in the same chapter |
+| `switch`, `default:`, `break` | Statement-leading `switch` followed by an expression, `default` and `:` at branch position, or standalone `break` statement in a branch body | `match target with`, `case _ ->`, and that `break` is unnecessary | "Pattern matching" in the same chapter |
+| `case p when c ->`, `case p where c ->` | `when` or `where` after a branch pattern | `if` guard | "Pattern extensions (first release)" in the same chapter |
+| `1..=5`, `1..<5`, `1...5` | `=`, `<`, or `.` immediately after `..` without space in a range pattern | `1..5` syntax | Same as above |
+| `lambda x: x + 1` | Name immediately after `lambda` | `lambda(x) return x + 1` | "Lambdas" in the same chapter |
+| `import Text from "./lib/text.bnt"`, `import "./text.bnt"` | String literal and `from` after `import` | Name-based import syntax | "Modules and imports (first release)" in the same chapter |
+| `implement Person … end implement` | No `[` after the name in `implement` | Write as top-level functions | "Type classes (first release)" in the same chapter |
+| `with handler …` | Expression-position `with` not followed by `name =` or `case` | `handle … with case … -> … end handle` | "Effect declarations and handlers (first release)" in the same chapter |
+| `Person(..p)`, `Person(..)` | Record construction or pattern with no fields | Use `p` directly or wildcard `_` | "Records (first release)" in the same chapter |
+| `#[test]`, `[<Test>]`, `@Test` | `#` or `[` before a top-level declaration, or uppercase attribute name | `@test` syntax | "Attributes (first release)" in the same chapter |
+| `type alias`, `typealias` | `alias` immediately after `type`, or `typealias` in top-level declaration position | `type Name = Type` | "Type aliases (first release)" in the same chapter |
+| `/** … */`, `{-\| … -}`, `(** … *)`, `@doc` | `/`, `{`, or `(` in top-level declaration position, or attribute name `doc` | `///` syntax | "Documentation comments (first release)" in the same chapter |
+| `fn f(x: T) -> R { … }`, `fn(x) { … }` | `fn` in top-level declaration position, or expression-position `fn` with parentheses immediately followed by `{` | `function f(x: T) -> R … end function`, `lambda(x) … end lambda` | "Programs and declarations" and "Lambdas" in the same chapter |
+| `let x = e` | Statement-leading `let` immediately followed by a name or pattern and `=` | `bind x <- e`. Because the parser does not know whether the name is visible as a local name, also show `shadow x <- e` with its condition | "Blocks and statements" in the same chapter |
+| `case target of` | `case` in expression position (outside branch lists) followed by an expression and `of` | `match target with` | "Pattern matching" in the same chapter |
+| `when pattern:`, `when op(args):` | `when` in a `match` or `handle` branch position | `case pattern ->`, `case op(args) ->` | "Pattern matching" and "Effect declarations and handlers (first release)" in the same chapter |
+| `type Shape` followed by listed constructors | No `=` after `type` name and type parameters | `data Shape … end data` | "Programs and declarations" in the same chapter |
+| `function f(x: Integer): Integer`, `lambda(x): Integer …` | `:` immediately after parameter list `)` in function (including method and operation) declarations or lambdas | Replace `:` with `->` | "Programs and declarations" and "Lambdas" in the same chapter |
 
-【決定】文の終わりで、名前の直後に `[` が現れた E0201 では、呼び出しは型引数を取らないこと、束縛に型を書く形、リストの要素を `List.get` で読む形を案内する。括弧の入れ子を数えて対応する `]` を探し、その直後が `(` の場合だけ、`[...]` を消す置き換えを付ける。理由: `xs[0]` のような添字の形では、角括弧を消すだけでは誤りを直せないためである。
+[Decision] On E0201 when `[` appears immediately after a name at statement end, guide that calls do not take type arguments, show how to annotate a binding's type, and show reading list elements with `List.get`. Count bracket nesting to find the matching `]`, and attach a replacement deleting `[...]` only when immediately followed by `(`. Rationale: For indexing forms such as `xs[0]`, simply deleting brackets does not fix the error.
 
-### 型の解析
+[Decision] Braces used as blocks immediately after a type and refinements missing a binder name or separator are distinguished at E0201 and E0216 positions: blocks suggest the matching `end`, while refinements suggest `Type{name | predicate}`, attaching an insertion replacement when a binder name can be inserted. Writing a refinement range as `x in 0..10` suggests comparisons with `and`. Writing a value-parameterized alias without parentheses as a lambda return type reports E0201 or E0213 suggesting `-> (Bounded(...))`. Detecting `Point { x: ...` in expression position reports E0212 suggesting parentheses and named fields for record construction. Closing-brace recovery is unchanged (TODO-372 in docs/todo).
 
-【決定】型の位置で `[` の直後が `StringLit`・`StrStart`・`IntLit` なら範囲引数の候補とし、それ以外は型引数として読む。範囲の要素では真偽値を含むリテラル・文字列の各部分・識別子・演算子・対応する括弧を読む。文字列補間の中では字句の種類を制限せず、入れ子の対応だけを数える。補間の外では、宣言の語や完成した要素の後の `(` などを、その字句で E0201 とする。括弧と補間の外で、前の字句が要素を閉じるリテラル・識別子・`)`・`]`・`StrEnd` であり、次の字句が後の物理行にあって `,`・`]`・二項演算子のどれでもなければ、次の字句で E0201 とする。閉じ括弧の欠落によって後続の宣言をファイル末まで読み飛ばさない。
+### Type parsing
 
-【決定】型は括弧で囲める（`"(" Type ")"`）。`uses` は、その直前にある最も内側の関数の型に付き、`uses` の後のコンマ区切りの並びはできるだけ長く読む。理由: 括弧がないと、型の並びの中の `uses` の並びの終わりと、`uses` がどの関数の型に付くかが決まらず、書き手が曖昧さを避ける手段もないからである。
+[Decision] In type position, if `[` is immediately followed by `StringLit`, `StrStart`, or `IntLit`, it is parsed as a scope-argument candidate; otherwise it is parsed as type arguments. Scope elements accept literals (including booleans), string segments, identifiers, operators, and matched parentheses. Inside string interpolation, token kinds are unrestricted and only nesting balance is counted. Outside interpolation, declaration keywords or `(` after a completed element report E0201 on that token. Outside parentheses and interpolation, if the previous token is a closing literal, identifier, `)`, `]`, or `StrEnd`, and the next token lies on a later physical line and is none of `,`, `]`, or a binary operator, report E0201 on that next token so a missing closing bracket does not skip subsequent declarations through EOF.
 
-【方針】型を解析する関数は、次のように書く。
+[Decision] Types can be parenthesized (`"(" Type ")"`). `uses` attaches to the innermost immediately preceding function type, and the comma-separated list after `uses` is read greedily. Rationale: Without parentheses, neither the end of a `uses` list inside a type list nor which function type owns `uses` would be determined, and authors would have no way to disambiguate.
 
-- `(` で始まる型は、中の型を解析して `)` を求め、括弧の型のノードを作る。括弧の型は、中の型と同じ型を表す。
-- 関数の型は、`function`、引数の型の並び、`->`、戻り値の型を解析した後、次の字句が `uses` であれば、その関数の型の `uses` の並びとして読む。戻り値の型が関数の型であれば、その戻り値の型の解析の中で先に `uses` を読むので、`uses` は最も内側の関数の型に付く。
-- `uses` の並びの要素は、修飾した名前と任意の型引数か範囲引数を持つ参照（`EffectRef`。`Console.Write`、`IO.All`、`Failure.Fail[String]`、`File.Read["/data/**"]`）である。引数の構文は[構文](../01-spec/01-02-syntax.md#エフェクトの宣言とハンドラ初回リリース版)に従い、元の範囲引数群と要素の位置を保つ。並びは、最初の要素を読んだ後、次の字句が `,` で、その次の字句が大文字の識別子である間、`,` と次の要素を並びに加える。`,` の次が大文字の識別子でなければ、`,` を読まずに並びを終える（その `,` は外側の並びの区切りになる）。
-- 並びに読んだ名前がエフェクトの名前であるかは、構文解析器は判定しない。エフェクトでない名前は名前解決が報告する（[名前解決とモジュール読込](02-04-resolver.md)）。ただし、並びの 2 番目以降の修飾のない要素の直後に `[` が来たとき（`function(function() -> Unit uses Console.Write, List[Integer]) -> Unit`）は E0209 の構文エラーとし、`uses` を持つ関数の型を括弧で囲むよう示す。主な位置は、最後に読んだ名前から対応する `]` までとする。型の並び（関数の型の引数か型引数）の要素の関数の型に限り、開始位置と対応する `]` が分かる場合は、関数の型の先頭に `(`、直前のエフェクトの後に `)` を挿入する置き換えを付ける。宣言とラムダの `uses`、宣言の引数・戻り値・レコードのフィールド・束縛の注釈の型には置き換えを付けない。対応する `]` は括弧の外へ閉じる `)`、文の終わりの改行、`end` を越えて探さない。対応する `]` がなければ、主な位置は `[` の一文字とし、置き換えを付けない。理由: 型引数を含む範囲を示し、誤りを解消できる形が分かる場合だけ編集を提示するためである。
+[Provisional] Type-parsing functions are structured as follows.
 
-関数の宣言の `->` の後の戻り値の型も、この規則で読む。`function f() -> function() -> Integer uses Console.Write ... end function` の `uses Console.Write` は戻り値の関数の型に付き、`f` 自身は `uses` を持たない。
+- A type starting with `(` parses the inner type, expects `)`, and creates a parenthesized type node denoting the same type as its inner type.
+- A function type parses `function`, parameter type list, `->`, and return type, then if the next token is `uses`, reads it as that function type's `uses` list. If the return type is itself a function type, its parse consumes `uses` first, so `uses` attaches to the innermost function type.
+- An element of a `uses` list is an effect reference (`EffectRef`) with a qualified name and optional type arguments or scope arguments (`Console.Write`, `IO.All`, `Failure.Fail[String]`, `File.Read["/data/**"]`). Argument syntax follows [Syntax](../01-spec/01-02-syntax.md#effect-declarations-and-handlers-first-release), preserving original scope-argument groups and element spans. After reading the first element, while the next token is `,` followed by an uppercase identifier, consume `,` and the next element; otherwise stop without consuming `,` so that `,` serves as an outer list separator.
+- The parser does not check whether names in the list denote effects; non-effect names are reported by name resolution ([Name resolution and module loading](02-04-resolver.md)). However, if `[` immediately follows an unqualified second or later element (`function(function() -> Unit uses Console.Write, List[Integer]) -> Unit`), report syntax error E0209 suggesting parenthesizing the function type carrying `uses`. The primary span runs from the last read name through the matching `]`. Only for a function type that is an element of a type list (function-type parameters or type arguments), when both the start position and matching `]` are known, attach an edit inserting `(` at the start of the function type and `)` after the preceding effect; no edit is attached for declaration/lambda `uses`, declaration parameter/return types, record fields, or binding annotations. Search for the matching `]` does not cross an outer closing `)`, statement-ending newline, or `end`; if no matching `]` exists, the primary span is the single `[` character with no replacement. Rationale: To highlight the range including type arguments and offer an edit only when the resolution is certain.
 
-型パラメータの宣言の `F[_]` は、`_` の数を型パラメータの宣言のノードの欄に入れる。制約の並びは `&` で区切って読む（[構文](../01-spec/01-02-syntax.md)の「型クラス（初回リリース版）」）。
+Return types after `->` in function declarations follow the same rules: in `function f() -> function() -> Integer uses Console.Write ... end function`, `uses Console.Write` attaches to the returned function type, and `f` itself has no `uses`.
 
-【決定】ファイル位置の `uses` は、関数型の並びの E0209 の回復を使わず、型引数か範囲引数を持つエフェクト参照をすべての位置で読む。NEWLINE と EOF を末尾とし、コンマ後の改行は既存の継続規則に従う。空の並び・遅い宣言・二度目は E0261 とし、後続の宣言を残す。import が後に来る場合は E0219、メタデータが後に来る場合は E0252 とする。本体なしの外部関数の次行の `uses` は本体へ吸収せず、遅いファイルの宣言として回復する。
+In type parameter declarations `F[_]`, the count of `_` is stored in a field on the type parameter declaration node. Constraint lists are read separated by `&` ("Type classes (first release)" in [Syntax](../01-spec/01-02-syntax.md)).
 
-【決定】角括弧の最初の字句が型を始める場合は型引数、その他は範囲引数の候補として保持する。範囲の候補は文字列とポートの字句を区別し、補間・式・定数参照等は不正な要素として残す。名前を解決した後に E0520 または E0513 へ分担する。閉じ括弧を対応付けられない場合は従来の構文診断とする。
+[Decision] File-level `uses` does not use the E0209 recovery of function-type lists and reads effect references with type arguments or scope arguments in every position. It terminates at `NEWLINE` or `EOF`, with line breaks after commas following normal continuation rules. Empty lists, late declarations, and duplicates report E0261 while preserving subsequent declarations; a following `import` reports E0219 and following metadata reports E0252. A `uses` on the line after a bodyless external function is not absorbed as a body and recovers as a late file declaration.
 
-【決定】文字列だけの範囲引数群は一文字列ずつ、文字列とポートの交互の群は一組ずつ `UsesList.effects` の原子へ展開する。不正な群と空の群は展開せず残す。標準名の判定は名前解決で行うため、`Failure.Fail["a", "b"]` を正しい複数原子として受理しない。各原子は一意のノード番号を持つ。`ScopeArgs` は元の角括弧の span、全要素の共有列、当該原子が使う要素の区間を保持する。型引数の列は展開しない。理由: 正規化後の原子と、診断・整形に使う元の群と要素の位置を区別するためである。
+[Decision] If the first token inside brackets can start a type, the bracketed list is held as type arguments; otherwise it is held as scope-argument candidates. Scope candidates distinguish string and port tokens, retaining interpolations, expressions, constant references, and similar items as invalid elements, which are dispatched to E0520 or E0513 after name resolution. Unmatched closing brackets emit ordinary syntax diagnostics.
+
+Within a scope-argument candidate list, a matching pair of nested square brackets is retained as part of one candidate element. For example, in `uses File.Read[[secretPath]]`, the parser retains `[secretPath]` as one invalid element, including both inner brackets.
+
+[Decision] String-only scope-argument groups expand one string per `UsesList.effects` atom, and alternating string-and-port groups expand one pair per atom; invalid or empty groups remain unexpanded. Because standard-name checking runs during name resolution, `Failure.Fail["a", "b"]` is not accepted as valid multiple atoms. Each atom has a unique node ID. `ScopeArgs` holds the original bracket span, the shared slice of all elements, and the element subrange used by that atom. Type-argument lists are not expanded. Rationale: To distinguish normalized atoms from original groups and element spans needed for diagnostics and formatting.
 
 ### AST
 
-【決定】名前付き引数は `Arg::Named(Box<NamedArg>)` に保持し、ラベルの `Name` と、式またはプレースホルダの `ArgValue` を分ける。ラベルと値の span を混同しない。`FnType.param_names` は引数型の並びと同じ長さの名前を保持する。構文解析は位置指定・名前指定を AST に残し、呼ぶ値の種類と型に依存する対応付けは後段で検査する。レコードか直接のデータ構成子かの最終判定を、大文字名だけから決めない。
+[Decision] The function AST inside `implement` retains the `@proofSteps` attribute and its span, and associates preceding documentation comments with the method. A type class default implementation does not retain attributes. The placement and argument diagnostics follow [Syntax](../01-spec/01-02-syntax.md#attributes-first-release).
 
-【決定】`LambdaExpr` は終わりの表現を `ending: LambdaEnding` に持つ。`Explicit { end_span: Span }` は `end` から `lambda` の末尾までの範囲、`Omitted { body_end: BytePos }` は本体の排他的な末尾の位置を表す。構文解析器は、終端付きの形では `Explicit`、短い形では `Omitted` を作る。理由: 本体の意味を変えずに、整形で終端の表現を保持するためである。構文の誤りから回復して作るラムダも `Explicit` とする。明示の終端を持たない他言語のラムダからの回復では、本体末尾のゼロ長 span を仮の終端にする。この AST は診断を伴い、後の検査と実行へ進まない。
+[Decision] Named arguments are held in `Arg::Named(Box<NamedArg>)`, separating the label `Name` from the expression or placeholder `ArgValue` without conflating label and value spans. `FnType.param_names` holds names of the same length as the parameter type list. Parsing retains positional and named forms in the AST, deferring value-kind and type-dependent matching to later stages; the final distinction between records and direct data constructors is never decided from uppercase names alone.
 
-【決定】式のラムダの列挙子は `Lambda(Box<LambdaExpr>)` とする。理由: 終端情報を含むラムダを箱に入れ、式を直接持つ文と引数の列挙型の大きさを抑えるためである。
+[Decision] `LambdaExpr` records its ending form in `ending: LambdaEnding`: `Explicit { end_span: Span }` covers from `end` through the end of `lambda`, and `Omitted { body_end: BytePos }` records the exclusive end offset of the body. The parser builds `Explicit` for explicitly terminated forms and `Omitted` for short forms. Rationale: To preserve the ending style in formatting without changing body semantics. Lambdas created via syntax-error recovery also use `Explicit`; recovery from other-language lambdas lacking an explicit terminator uses a zero-length span at body end as a provisional terminator, and that AST carries diagnostics and never advances to checking or execution.
 
-【決定】数のリテラルは、接尾辞のない整数・浮動小数と、接尾辞付きの `WidthInt`・`WidthFloat` を区別する。後者は字句が持つ数字列または字面と接尾辞の種類をそのまま持つ。`s64`・`f64` も AST では接尾辞を残し、型検査後に既存の `Integer`・`Float` の値へ移す。括弧と単項の負号も独立したノードに保つので、型検査器は `-128s8` と `-(128s8)` を区別できる。理由: 接尾辞の綴りを整形で保ち、直接の負号だけに適用する範囲検査を後の段で行うためである。
+[Decision] The lambda variant of expressions is `Lambda(Box<LambdaExpr>)`. Rationale: To box lambda nodes carrying ending info and keep the size of statement and argument enums directly holding expressions small.
 
-【方針】AST は、[構文](../01-spec/01-02-syntax.md)の文法の形をそのまま表す。書かれた形を変えずに保つので、次の構文も AST では独立したノードである。
+[Decision] Numeric literals distinguish unsuffixed integer/float nodes from suffixed `WidthInt` and `WidthFloat` nodes, which retain the token's digit string or text and suffix kind verbatim. `s64` and `f64` also retain their suffixes in the AST and are lowered to existing `Integer` and `Float` values after type checking. Parentheses and unary negation remain distinct nodes so the type checker can distinguish `-128s8` from `-(128s8)`. Rationale: To preserve suffix spelling in formatting and perform range checks restricted to direct negation in a later stage.
 
-- パイプ `x |> e`（展開した呼び出しにしない）
-- プレースホルダを含む呼び出し（展開したラムダにしない）
-- 括弧で囲んだ式 `(e)`
-- `else if` の連なり
-- 文字列補間、`try`、レコードの一部を変えた値、束縛の文のパターン、パターンの選択肢とガード
+[Provisional] The AST directly reflects the grammar of [Syntax](../01-spec/01-02-syntax.md). Because it preserves written forms unchanged, the following constructs remain distinct AST nodes.
 
-これらの展開は、型検査器（型を求めるとき）と脱糖の段（中間表現を作るとき）が、[構文](../01-spec/01-02-syntax.md)と[コア計算と脱糖](../01-spec/01-12-core-calculus.md)の規則に従って行う。パイプの右辺が括弧の式のノードであれば、中身によらず規則 2 により `(e)(x)` と展開する。規則 1 の「プレースホルダを含む」かは、右辺の呼び出しの直接の引数だけで判定する。
+- Pipes `x |> e` (not expanded into calls)
+- Calls containing placeholders (not expanded into lambdas)
+- Parenthesized expressions `(e)`
+- `else if` chains
+- String interpolation, `try`, record updates, patterns in binding statements, and pattern alternatives and guards
 
-【決定】名前を束縛する箇所、名前を使う箇所、宣言・属性・型・文・式・パターンのノードは、span と、一つの検査の中で重ならないノード番号を持つ。ノードに付属する並びと情報（トップレベルの宣言の説明と属性の並びと `public` をまとめたもの、ドキュメントコメント、`uses` の並び、文字列補間の部分、範囲の端、属性の引数、修飾した名前の各段）は span だけを持ち、ノード番号を持たない。ノード番号は、検査ごとに持つ数え上げの状態から振る。一つの検査で解析するすべてのファイル（標準ライブラリのモジュールを含む）で、同じ数え上げの状態を使う。
+Expansion of these constructs is performed by the type checker (when computing types) and desugaring (when building intermediate representations) according to [Syntax](../01-spec/01-02-syntax.md) and [Core calculus and desugaring](../01-spec/01-12-core-calculus.md). If the right-hand side of a pipe is a parenthesized expression node, it expands as `(e)(x)` by rule 2 regardless of contents. Whether rule 1 ("contains placeholders") applies is checked solely on direct arguments of the right-hand call.
 
-AST のノードの種類は次のとおりである。
+[Decision] Binding sites, name uses, and declaration, attribute, type, statement, expression, and pattern nodes each carry a `span` and a node ID unique within a single check. Auxiliary lists and metadata attached to nodes (top-level declaration headers combining doc comments, attributes, and `public`, documentation comments, `uses` lists, string interpolation segments, range endpoints, attribute arguments, and qualified-name segments) carry only a `span` and no node ID. Node IDs are allocated from a per-check counter shared across all files parsed in one check (including standard library modules).
 
-| 分類 | ノード |
+AST node kinds are as follows.
+
+| Category | Nodes |
 |---|---|
-| モジュール | モジュール（ファイル一つ）。モジュールのドキュメントコメント、先頭の部分の項目の並び、import の宣言の並び、ファイル単位のエフェクトの元宣言 `file_uses: Option<UsesList>`、トップレベルの宣言の並びを持つ |
-| 先頭の部分 | `language` の一行（版の文字列と span）、`dependency`・`package` のブロック（名前、欄の並び）。項目はノード番号を持つ。欄は名前・文字列・span を持ち、ノード番号を持たない。誤った位置に書いた項目は並びに入れない |
-| 宣言 | import の宣言（名前の各段、`as` の名前）、関数の宣言（本体を持たないもの（`@builtin`・`@external`）を含む）、定数の宣言、型の宣言、データ構成子の宣言、型の別名の宣言、レコードの宣言、フィールドの宣言、型クラスの宣言（上位の型クラスを含む）、メソッドの宣言、実装の宣言、エフェクトの宣言、操作の宣言、型パラメータの宣言（`effect` を付けたか、`F[_]` の `_` の数、制約の並び）、制約（型クラスの名前か、組み込みの制約）、引数（関数・ラムダ・メソッド・操作の引数）、属性 |
-| 型 | 名前の型（修飾した名前と型引数）、関数の型（`uses` の並びを含む）、括弧の型、`uses` の並びの中のエフェクトの名前（修飾した名前） |
-| 文 | 束縛の文（`bind` と `shadow` のどちらか、パターン、型注釈）、式文 |
-| 式 | リテラル（`Decimal` を含む）、文字列補間（部分の文字列と式の並び）、名前（修飾した名前）、`()`、括弧の式、リストリテラル（要素の式と、展開 `..e` の位置と式）、呼び出し、プレースホルダ、レコードの構築（一部を変えた値の元の式と、フィールドの引数）、二項演算、単項演算、パイプ、`if`、`match`、`match` の分岐（パターンの選択肢、ガード、本体）、ラムダ、`return`、`try`、ブロック式（文列の本体）、`lazy`、`with`（束縛の並びと本体）、`handle`、`handle` の節（操作の名前、引数の名前か `_`、本体）、`resume` |
-| パターン | ワイルドカード、変数、リテラル（前置の `-` を含む）、`()`、構成子（修飾した名前、括弧を書いたか、引数を含む）、レコードのパターン（フィールドのパターンと、`..` を書いたか）、範囲、リストのパターン（要素のパターンと、`..` の位置と残りを束縛する変数） |
-| 誤り | 誤りの宣言、誤りの文、誤りの式、誤りの型、誤りのパターン |
+| Module | Module (one file), holding module documentation comment, header items list, `import` declarations list, original file-level effect declaration `file_uses: Option<UsesList>`, and top-level declarations list |
+| File header | `language` line (version string and span), `dependency` and `package` blocks (name and field list). Items have node IDs; fields have name, string, and span with no node ID. Misplaced items are omitted from the list |
+| Declarations | `import` declaration (name segments, `as` name), function declaration (including bodyless `@builtin` and `@external`), constant declaration, type declaration, data constructor declaration, type alias declaration, record declaration, field declaration, type class declaration (including superclasses), method declaration, implementation declaration, effect declaration, operation declaration, type parameter declaration (`effect` flag, `_` count for `F[_]`, constraint list), constraint (type class name or built-in constraint), parameter (function, lambda, method, or operation parameter), attribute |
+| Types | Named type (qualified name and type arguments), function type (including `uses` list), parenthesized type, effect name in `uses` list (qualified name) |
+| Statements | Binding statement (`bind` or `shadow`, pattern, type annotation), expression statement |
+| Expressions | Literals (including `Decimal`), string interpolation (string segments and expressions), name (qualified name), `()`, parenthesized expression, list literal (element expressions and spread `..e` positions/expressions), call, placeholder, record construction (base expression for record update and field arguments), binary operation, unary operation, pipe, `if`, `match`, `match` branch (pattern alternatives, guard, body), lambda, `return`, `try`, block expression (statement-list body), `lazy`, `with` (binding list and body), `handle`, `handle` clause (operation name, parameter names or `_`, body), `resume` |
+| Patterns | Wildcard, variable, literal (including leading `-`), `()`, constructor (qualified name, whether parentheses were written, arguments), record pattern (field patterns and whether `..` was written), range, list pattern (element patterns and `..` position with rest-binding variable) |
+| Errors | Error declaration, error statement, error expression, error type, error pattern |
 
-【方針】AST のノードは、次の欄も持つ。
+[Provisional] AST nodes also carry the following fields.
 
-- `TryExpr` は入力の `value` と処置の `action` を別に持つ。`TryAction::ImplicitReturn` と `Return { span }` を区別し、後者の span は `or` から `return` までを指す。走査・型検査・脱糖は両方の処置を明示的に扱い、フォーマッタは書き手の選択を保持する。
-- トップレベルの宣言は、`public` の字句の位置と `public(package)` の括弧の位置（書かなければそれぞれなし）、属性の並び、ドキュメントコメントを欄に持つ。構成子、フィールド、メソッド、操作の宣言と、実装の中の関数の宣言も、ドキュメントコメントを欄に持つ。
-- 修飾した名前は、段の並び（各段の名前と span）として持つ。段の数に上限を設けない。各段が何を指すかは名前解決が決める（[名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)の「修飾された名前の解決」）。段ごとに span を持つので、名前解決はどの段で解決に失敗したかを示せる。
+- `TryExpr` separately stores input `value` and `action`, distinguishing `TryAction::ImplicitReturn` from `Return { span }` (whose span runs from `or` through `return`). Traversal, type checking, and desugaring handle both actions explicitly, and the formatter preserves the author's choice.
+- Top-level declarations store the `public` token span and `public(package)` parenthesis span (absent if unwritten), attribute list, and documentation comment. Constructor, field, method, operation, and implementation-function declarations also carry a documentation comment field.
+- Qualified names are held as a sequence of segments (name and span per segment) with no length cap. What each segment denotes is determined by name resolution ("Resolution of qualified names" in [Names, scope, and modules](../01-spec/01-03-names-modules.md)). Storing per-segment spans lets name resolution pinpoint which segment failed.
 
-名前解決と型検査の表の鍵にするため、名前を束縛する箇所と名前を使う箇所は、それぞれ独立したノードにする。構成子のパターンは、引数がなくても括弧を書いたかを欄として持つ（`Tree.Leaf()` の誤りを型検査器が報告するため。[型検査器](02-05-typechecker.md)）。`with` の束縛と、`handle` の節の引数の名前は、束縛の文の左辺と同じく名前を束縛する箇所として持つ。
+To serve as keys in name-resolution and type-checking tables, binding sites and name uses are separate nodes. Constructor patterns carry a flag recording whether parentheses were written even with zero arguments (so the type checker can report `Tree.Leaf()`; [Type checker](02-05-typechecker.md)). `with` bindings and `handle` clause parameter names are represented as binding sites just like the left-hand side of binding statements.
 
-誤りのノードは、構文エラーから回復した箇所に置く。誤りのノードを含む AST は、名前解決以降の段に渡らない（[パイプライン](02-01-pipeline.md)の「誤りが見つかったときの段の進め方」）。
+Error nodes are placed where syntax error recovery occurred. An AST containing error nodes is never passed to name resolution or later stages ("Stage progression when errors are found" in [Pipeline](02-01-pipeline.md)).
 
-### 誤りからの回復
+### Error recovery
 
-【方針】構文解析器は、構文エラーを報告した後、次の位置まで字句を読み飛ばして解析を続ける。読み飛ばした範囲は、誤りのノード一つで表す。
+[Provisional] After reporting a syntax error, the parser skips tokens until the next synchronization point and represents the skipped range as a single error node.
 
-| 解析していた構文 | 読み飛ばす先 |
+| Construct being parsed | Skip target |
 |---|---|
-| 先頭の部分の項目・欄 | 次の NEWLINE か `end`。`dependency 名前`・`package 名前` とトップレベルの宣言の開始では、閉じ忘れとして抜け、それらを読み飛ばさない。`language` の行では先を読み、次の `end` がブロックの開始・トップレベルの宣言・EOF より先なら未知の欄として E0901 を出す。それ以外は閉じ忘れとして E0214 を出し、`language` を次の項目として読む |
-| トップレベルの宣言 | 括弧の外にある、行の先頭の `import`・`public`・`@`・`function`・`const`・`data`・`type`・`record`・`trait`・`implement`・`effect` |
-| 属性名の位置の `die` | E0216 を報告して `die` を読み、直後が宣言の開始なら同じ行でも残す。それ以外はブロックの中の文と同じ位置まで読み飛ばす |
-| ブロックの中の文、`match` の分岐、`handle` の節、型の宣言の構成子、レコードのフィールド、型クラスのメソッド、エフェクトの操作、実装の中の関数の宣言 | 同じブロックの中の次の NEWLINE、そのブロックを閉じる `end`、または字句に使えない記号 `}` |
-| 丸括弧・角括弧の中の要素 | 同じ括弧の中の次の `,`、またはその括弧を閉じる字句 |
+| Header items and fields | Next `NEWLINE` or `end`. At `dependency name`, `package name`, or a top-level declaration start, exit as a missing terminator without skipping them. On a `language` line, look ahead: if the next `end` precedes any block start, top-level declaration, or EOF, emit E0901 as an unknown field; otherwise emit E0214 as a missing terminator and parse `language` as the next item |
+| Top-level declarations | Line-leading `import`, `public`, `@`, `function`, `const`, `data`, `type`, `record`, `trait`, `implement`, or `effect` outside delimiters |
+| `die` in attribute-name position | Report E0216 and consume `die`; if immediately followed by a declaration starter, leave it even on the same line, otherwise skip to the same synchronization point as block statements |
+| Block statements, `match` branches, `handle` clauses, type declaration constructors, record fields, type class methods, effect operations, implementation function declarations | Next `NEWLINE` in the same block, closing `end` of that block, or invalid-symbol token `}` |
+| Elements inside parentheses or brackets | Next `,` inside the same delimiters or the closing delimiter token |
 
-読み飛ばすときは、開いた丸括弧・角括弧と閉じた丸括弧・角括弧、およびブロックを開く語（`if`（`else` の直後のものを除く）・`lambda`・`match`・`lazy`・`handle`）とそれを閉じる `end` を数え、内側の括弧とブロックの中の字句は読み飛ばす先とみなさない。
+While skipping, the parser tracks open and closed parentheses/brackets as well as block-opening keywords (`if` except after `else`, `lambda`, `match`, `lazy`, `handle`) and closing `end`, ignoring tokens inside nested delimiters or blocks as skip targets.
 
-【方針】一つの誤りから派生した構文エラーを出さないように、構文エラーを報告した後は、字句を一つ以上正しく読み進めるまで、次の構文エラーを報告しない。字句に使えない記号の誤りの字句の報告は、この抑制の対象にしない。
+[Provisional] To suppress cascading syntax errors from a single mistake, after reporting a syntax error the parser suppresses further syntax errors until at least one token is successfully consumed. Reporting of invalid-symbol error tokens is exempt from this suppression.
 
-### 入れ子の深さ
+### Nesting depth
 
-【方針】構文解析器は、作る AST の深さに上限を設け、上限は 1000 とする。深さは、モジュールのノードを 0 とし、子のノードを親のノードの深さに 1 を加えたものとして数える。次のものは、それぞれ 1 段と数える。
+[Provisional] The parser limits constructed AST depth to 1000. Depth is 0 at the module node and increments by 1 for each child node. Each of the following counts as 1 level.
 
-- 式・型・パターン・ブロックの入れ子（`else if` の連なりの各 `if` を含む）。
-- 左結合の演算子の連なり（`a + b + c`、`x |> f |> g`）と呼び出しの連なり（`f(a)(b)`）の、演算子と呼び出しの一つ一つ。Pratt 法はこれらを再帰でなく繰り返しで読むが、できる木は左に深くなるので数える。
-- ブロックの中の文の一つ一つ。文はどれもブロックの子であるが、`i` 番目（0 から数える）の文の深さは、ブロックの深さに `i + 1` を加えたものとして数える。ブロックは脱糖でコア計算の `let` の入れ子になる（[コア計算と脱糖](../01-spec/01-12-core-calculus.md)）ので数える。
-- 並びの要素の一つ一つ。対象は、リストリテラルの要素、呼び出しと構成子の呼び出しの引数、レコードの構築のフィールドの引数、文字列補間の式、`with` の束縛、`match` の分岐、`handle` の節である。文と同じく、`i` 番目の要素の深さは、親のノードの深さに `i + 1` を加えたものとして数える。これらは脱糖で要素ごとのコア計算の `let` の入れ子になるか、判定の木への変換で `join` の入れ子になる（同章、[中間表現と脱糖](02-06-ir-and-lowering.md)）ので数える。
-- パターンの節の一つ一つ。一つの `match` の分岐のパターンの節を、分岐の順に、各分岐では選択肢の順に、各パターンの中では行きがけ順に通して数え、`k` 番目（0 から数える）の節の深さを、`match` の深さに `k + 1` を加えたものとして数える。束縛の文の左辺のパターンは、その束縛の文を基準に同じく数える。判定の木は行列の列を一つずつ調べて展開するので、木の深さは、入れ子の段数ではなく、一つの `match` のパターンが調べる位置の数に比例するからである。
+- Nesting of expressions, types, patterns, and blocks (including each `if` in an `else if` chain).
+- Each operator in a left-associative operator chain (`a + b + c`, `x |> f |> g`) and each call in a call chain (`f(a)(b)`). Although Pratt parsing reads these iteratively, the resulting tree grows deep to the left, so each step is counted.
+- Each statement in a block. Although all statements are children of the block, the `i`-th statement (0-based) is counted at block depth plus `i + 1`, because desugaring turns blocks into nested core-calculus `let` expressions ([Core calculus and desugaring](../01-spec/01-12-core-calculus.md)).
+- Each element of a list: list literal elements, call and constructor call arguments, record construction field arguments, string interpolation expressions, `with` bindings, `match` branches, and `handle` clauses. As with statements, the `i`-th element is counted at parent depth plus `i + 1`, because desugaring turns them into per-element core-calculus `let` nesting or decision-tree lowering turns them into `join` nesting (same chapter, [Intermediate representations and desugaring](02-06-ir-and-lowering.md)).
+- Each pattern node. Pattern nodes within one `match` are counted across branches in order, across alternatives in order, and in preorder within each pattern, counting the `k`-th node (0-based) at `match` depth plus `k + 1`. Patterns on the left-hand side of binding statements are counted likewise relative to the binding statement. Because decision trees inspect and expand matrix columns one by one, tree depth is proportional to the number of positions inspected by a `match`'s patterns rather than raw pattern nesting depth.
 
-上限を超えたときは、その位置で構文エラーを報告し、そのファイルの解析を打ち切る。後の段は、AST と、それから作る中間表現を再帰的に辿る。入れ子を作る脱糖と変換は、上に挙げたもの（文と並びの要素）を除けば、構文ごとに定数の段数しか入れ子を増やさない（パイプとプレースホルダの展開、`and` の `if` への変換、`try` の展開など）。したがって、AST と中間表現を辿る再帰の深さは、ここで数えた深さの定数倍に収まる。AST と中間表現を破棄するときの処理も、同じ深さの入れ子に沿うので、この範囲に収まる。後の段に、入れ子を要素の数に比例して増やす変換を加えるときは、この節の数え方に加える。
+When the limit is exceeded, a syntax error is reported at that location and parsing of the file aborts. Later stages traverse ASTs and their intermediate representations recursively. Aside from the constructs listed above (statements and list elements), nesting-creating desugarings and lowerings add only a constant number of levels per construct (pipe and placeholder expansion, `and` to `if`, `try` expansion, etc.). Recursion depth over ASTs and intermediate representations is therefore bounded by a constant multiple of this counted depth, and dropping ASTs and intermediate representations follows the same nesting depth. Any future lowering adding nesting proportional to element count is added to this counting rule.
 
-上限はファイルごとの AST に掛かる。名前解決と型検査はプログラム全体を一つの単位とする（[パイプライン](02-01-pipeline.md)）が、モジュールの並びを辿る処理は繰り返しで書き、モジュールの数に比例して再帰を深くしない。
+The limit applies per-file to each AST. Although name resolution and type checking treat the whole program as a single unit ([Pipeline](02-01-pipeline.md)), iterating over modules is written as a loop so recursion depth does not grow with module count.
 
-【方針】型の別名の展開には、構文とは別の上限を設ける。別名は宣言をまたいで入れ子を積み、同じ型引数を複数の位置へ置換すると型の木のノード数も増えるため、ファイルごとの AST の深さでは制限できない。展開後の型の深さは、根を 1 として最大 1000 段、ノード数は最大 16,384 個とする。型構成子の適用、関数型、型パラメータをそれぞれ一つのノードとして数え、関数型の引数と戻り値は子のノードとする。共有先を複製する場合は、その出現ごとに数える。型引数の置換後の深さとノード数を、複製する前に数え、上限を超えた時点で展開を止めて E0208 を報告する。別名の依存は明示の積み重ねで辿り、依存先から展開した型を保存する。宣言の順によって再帰の深さや上限に達する型を変えない。
+[Provisional] Type alias expansion has a separate limit from syntax depth. Because aliases can nest across declarations and substituting the same type argument into multiple positions multiplies type-tree nodes, per-file AST depth cannot bound it. Expanded types are capped at depth 1000 (root = 1) and 16,384 nodes. Type constructor applications, function types, and type parameters each count as one node, with function parameter and return types as children; duplicated shared targets are counted at each occurrence. Depth and node count after type-argument substitution are computed before copying, stopping and reporting E0208 as soon as either limit is exceeded. Alias dependencies are traversed with an explicit stack, caching expanded types from dependencies so declaration order never changes recursion depth or which types hit the limit.
 
-【方針】推論で求める型にも、同じ深さとノード数の上限を適用する。型変数の共有先を辿って型の木を作る途中で数え、上限を超えた時点で止めて E0208 を報告する。後から子の型変数が決まると親の型も増大するので、型検査の出力へ移す前にも検査する。上限の内側の型について、単一化、最終化、表示、コード生成と破棄がスタックを溢れさせないことを、境界の型を使ったテストで確かめる。
+[Provisional] Inferred types are subject to the same depth and node-count limits. Counting runs while building type trees across shared type-variable targets, stopping with E0208 when exceeded. Because resolving child type variables later enlarges parent types, the limit is also checked before transferring types to type-checker output. Boundary-type tests verify that types within the limits do not overflow the stack during unification, finalization, display, code generation, or dropping.
 
-### 構文解析の結果
+### Parser output
 
-【方針】一つのファイルの構文解析の結果は、次のものからなる。
+[Provisional] Parser output for one file consists of the following.
 
-- AST（モジュールのノード）
-- コメントの一覧
-- 診断の一覧（保留から戻した数リテラルの誤りと、構文解析の誤り）
+- AST (module node)
+- List of comments
+- List of diagnostics (restored deferred numeric-literal errors and syntax errors)
 
-保留しない字句の誤りは、字句を切り出す工程の診断の一覧に含まれる。読み込みの段は、ファイルごとに、その一覧、保留から戻した数の誤り、構文解析の誤りの順に診断を並べる。補間の記号の誤りは、構文解析の診断に含める。
+Non-deferred lexical errors belong to the tokenization diagnostic list. For each file, the loading stage orders diagnostics as that list, followed by restored numeric errors, followed by syntax errors. Interpolation symbol errors are included in parser diagnostics.
 
-読み込みの段は、結果の import の宣言から、次に読むモジュールを決める（[ソース管理と位置情報](02-02-source-and-spans.md)）。どれか一つのファイルの診断に誤りがあれば、すべてのファイルの構文解析を終えた後に止め、名前解決に進まない（[パイプライン](02-01-pipeline.md)）。
+The loading stage determines the next modules to load from the resulting `import` declarations ([Source management and spans](02-02-source-and-spans.md)). If any file's diagnostics contain an error, processing stops after all files are parsed and does not advance to name resolution ([Pipeline](02-01-pipeline.md)).
 
-【決定】ファイル単位のエフェクトの宣言は、元の `UsesList` と UTF-8 のバイト位置を `Module.file_uses` に保持し、`FnDecl.uses` へ複写しない。構文解析自体は宣言を含む AST を返す。名前解決と型検査の宣言収集は、この元宣言から合併済みの契約を作る。構文を直接読む package・整形器・inventory は元の `Module.file_uses` を読み、型検査の利用側は合併済みの契約を読む。理由: 元ソースの編集範囲と合併後の意味を分けるためである。
+[Decision] File-level effect declarations keep the original `UsesList` and UTF-8 byte span in `Module.file_uses` without copying into `FnDecl.uses`. Parsing returns the AST containing the declaration as written, and declaration collection in name resolution and type checking computes merged contracts from this original declaration. Syntax consumers (packages, formatter, inventory) read the original `Module.file_uses`, while type-checking consumers read merged contracts. Rationale: To separate source edit ranges from merged semantics.
 
-### 用途
+### Uses
 
-【方針】AST は、実行の経路（名前解決から脱糖まで）と[フォーマッタ](../06-tooling/06-03-formatter.md)が共有する。フォーマッタは、構文解析の結果（AST とコメントの一覧）に加えて、字句を切り出す工程が作る字句と改行の印の列を、それぞれの span とともに入力とする。書き手の改行の位置は AST に残らず、この列に残るからである。各入力の使いみちは[フォーマッタ](../06-tooling/06-03-formatter.md)の「入力表現」で定める。
+[Provisional] The AST is shared between the execution path (name resolution through desugaring) and the [Formatter](../06-tooling/06-03-formatter.md). In addition to parser output (AST and comment list), the formatter takes the sequence of tokens and line-break markers with spans produced by tokenization, because author line-break positions remain in that sequence rather than the AST. How each input is used is specified in "Input representation" in [Formatter](../06-tooling/06-03-formatter.md).
 
-### 標準ライブラリのソースの構文
+### Standard library source syntax
 
-【決定】標準ライブラリのソースは、利用者のモジュールと同じ構文のモジュールとして書く。組み込みの関数は、本体のない関数の宣言に属性 `@builtin("名前")` を付けて宣言する。`@builtin` は標準ライブラリのソースでだけ書ける。本体のない関数の宣言は、`@builtin` か `@external`（[構文](../01-spec/01-02-syntax.md)の「外部の関数の宣言」）を付けたときだけ書ける。組み込みの関数の型は、宣言のシグネチャで与える。理由: 組み込みの関数にも、ほかの関数と同じくソース上の宣言とドキュメントコメントを持たせるためである。
+[Decision] Standard library source is written as modules using the same syntax as user modules. Built-in functions are declared as bodyless function declarations annotated with `@builtin("name")`. `@builtin` is allowed only in standard library source, and bodyless function declarations are allowed only when annotated with `@builtin` or `@external` ("External function declarations" in [Syntax](../01-spec/01-02-syntax.md)). Built-in function types are given by their declaration signatures. Rationale: So built-in functions have source declarations and documentation comments just like other functions.
 
-【方針】構文解析器は、解析するソースが標準ライブラリのソースかどうかを引数に受け取る。
+[Provisional] The parser accepts a flag indicating whether the source being parsed is standard library source.
 
-- 属性 `@builtin` を付けた関数の宣言は、シグネチャ（戻り値の型と `uses` の並び）で終わり、本体と `end function` を持たない。構文解析器は、シグネチャの後の NEWLINE で宣言を終え、本体のない関数の宣言のノードを作る。`@builtin` の引数は、文字列リテラル一つである。
-- 標準ライブラリのソースでは、`@builtin` を、属性の名前の一覧に加えて受け付ける。`@builtin` を付けた宣言は、関数の宣言でなければならない。
-- 標準ライブラリのソースでは、型パラメータの制約の位置に、順序の比較演算子の型の集まりを表す組み込みの制約 `ordered` を受け付ける（前述の「文脈の制限」）。
-- 利用者のソースに `@builtin` を書くと、構文エラーとし、`@builtin` が標準ライブラリのソースでだけ書けることを示す。後に続く誤りを減らすため、その宣言は `@builtin` を付けたものとして本体のない形で読む。
+- A function declaration annotated with `@builtin` ends at its signature (return type and `uses` list) without a body or `end function`. The parser ends the declaration at the `NEWLINE` following the signature and creates a bodyless function declaration node. `@builtin` takes a single string literal argument.
+- In standard library source, `@builtin` is accepted in addition to regular attribute names, and may be attached only to function declarations.
+- In standard library source, the built-in constraint `ordered` representing types with order comparison operators is accepted in type parameter constraint positions ("Context restrictions" above).
+- Writing `@builtin` in user source is a syntax error stating that `@builtin` is allowed only in standard library source. To reduce cascading errors, that declaration is parsed as a bodyless `@builtin` declaration.
 
-組み込みの関数の名前を処理系の実装に結び付ける方法は、[名前解決とモジュール読込](02-04-resolver.md)の「標準ライブラリのソースの持ち方」で定める。
+How built-in function names are linked to implementations in the language implementation is specified in "Storing standard library source" in [Name resolution and module loading](02-04-resolver.md).

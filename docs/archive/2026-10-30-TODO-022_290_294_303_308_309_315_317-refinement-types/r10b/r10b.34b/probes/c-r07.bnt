@@ -1,0 +1,7 @@
+function f() -> Integer
+ bind y <- 1 + 2
+ return y
+end function
+function main() -> Unit
+  ()
+end function

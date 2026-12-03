@@ -1,0 +1,14 @@
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+function load(p: String, q: String) -> String uses File.Read["/data/**"]
+  return match Scope.checkPathIn(pattern: q, path: p) with
+    case Result.Ok(x) -> match File.readTextIn(path: x) with
+      case Result.Ok(t) -> t
+      case Result.Error(_) -> ""
+    end match
+    case Result.Error(_) -> ""
+  end match
+end function
+function main() -> Unit
+  ()
+end function

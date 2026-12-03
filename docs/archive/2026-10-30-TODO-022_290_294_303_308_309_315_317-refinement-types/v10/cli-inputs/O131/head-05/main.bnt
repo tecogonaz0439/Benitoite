@@ -1,0 +1,12 @@
+function need(xs: List[Integer]{v | 0 < List.length(v)}) -> Unit
+  ()
+end function
+function use(xs: List[Integer]) -> Unit
+  match List.head(xs) with
+    case Option.None -> need(xs: xs)
+    case Option.Some(_) -> ()
+  end match
+end function
+function main() -> Unit
+  ()
+end function

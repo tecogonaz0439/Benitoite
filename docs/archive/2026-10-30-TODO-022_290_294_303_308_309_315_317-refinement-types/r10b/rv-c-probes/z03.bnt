@@ -1,0 +1,8 @@
+function keep(r: Reference[Integer{v | 5 < v}]) -> Reference[Integer{v | 5 < v}]
+  return r
+end function
+function main() -> Unit uses State
+  bind r1: Reference[Integer{v | 5 < v}] <- Reference.new(6)
+  bind r2: Reference[Integer] <- keep(r: r1)
+  ()
+end function

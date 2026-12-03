@@ -1,0 +1,14 @@
+record Box[A]
+  value: A
+  tag: Integer
+end record
+function need(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function f(b: Box[Integer{v | 0 < v}]) -> Unit
+  bind c <- Box(..b, value: 0)
+  need(n: Box.value(c))
+end function
+function main() -> Unit
+  ()
+end function

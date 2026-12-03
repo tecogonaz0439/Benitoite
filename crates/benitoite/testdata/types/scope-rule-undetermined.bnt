@@ -1,0 +1,9 @@
+// spec: 01-07 Closed scope arguments
+import Benitoite.Unofficial.Scope
+// 検査の条件が分からないときは、範囲が決まらず Top で判定したことを主文で述べる。
+function check(q: String, p: String) -> Result[Scope.PathIn["/data/**"], Scope.ScopeError]
+  return Scope.checkPathIn(pattern: q, path: p)
+end function
+function main() -> Unit
+  ()
+end function

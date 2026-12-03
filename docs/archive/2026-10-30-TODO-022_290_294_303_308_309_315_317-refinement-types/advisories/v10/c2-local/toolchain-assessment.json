@@ -1,0 +1,215 @@
+{
+  "candidate": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+  "tree": "d60020d86ba5ed277fd3aa3ef9fcb061fd2255a2",
+  "scope": "手元で観測した版と指定一次資料。四ツール全体の無影響を証明しない。",
+  "tools": [
+    {
+      "name": "Rust",
+      "observed": "rustc 1.98.1 (48a229cea 2026-09-01)\nbinary: rustc\ncommit-hash: 48a229ceaefd4985c50990b14116b6d856af0985\ncommit-date: 2026-09-01\nhost: aarch64-apple-darwin\nrelease: 1.98.1\nLLVM version: 22.1.8",
+      "evidence": [
+        {
+          "url": "https://github.com/rust-lang/rust/security/advisories",
+          "observed": "2026-12-02T01:19:21.443239+00:00",
+          "bytes": 151659,
+          "sha256": "56c83e3c27625a7d8caad569bcb73542372adc631d6583260b5c37857b360de8",
+          "http": 200
+        },
+        {
+          "url": "https://blog.rust-lang.org/",
+          "observed": "2026-12-02T01:19:22.126221+00:00",
+          "bytes": 99574,
+          "sha256": "065b93b72b3f8d9841ca1d735d6e29c2bb458b1a65b97ca3ff906c864b5c9549",
+          "http": 200
+        },
+        {
+          "url": "https://github.com/rust-lang/rust/security/advisories/GHSA-rv9c-3mvf-cw9h",
+          "observed": "2026-12-02T01:19:22.809684+00:00",
+          "bytes": 155636,
+          "sha256": "22dd37b4f76103ceafdc0b732a408f3675aa30f41ade255eaa9ec4b223220fcb",
+          "http": 200
+        }
+      ],
+      "assessment": "GHSA-rv9c-3mvf-cw9hの公表範囲外。その他個別勧告/全告知本文は今回全再読していない。"
+    },
+    {
+      "name": "Cargo",
+      "observed": "cargo 1.98.1 (797e8a9bc 2026-08-05)\nrelease: 1.98.1\ncommit-hash: 797e8a9bca276c1c9f9f738d2a20f484fa4eea9d\ncommit-date: 2026-08-05\nhost: aarch64-apple-darwin\nlibgit2: 1.9.4 (sys:0.21.0 vendored)\nlibcurl: 8.7.1 (sys:0.4.90+curl-8.21.0 system ssl:(SecureTransport) LibreSSL/3.3.6)\nssl: OpenSSL 3.6.3 9 Jun 2026\nos: Mac OS 27.2.1 [64-bit]",
+      "evidence": [
+        {
+          "url": "https://github.com/rust-lang/cargo/security/advisories",
+          "observed": "2026-12-02T01:19:21.863380+00:00",
+          "bytes": 155043,
+          "sha256": "bb02175253c34363665156c5fc726be0ef251c95433f45b6d9d1e1142329359c",
+          "http": 200
+        },
+        {
+          "url": "https://github.com/rust-lang/cargo/security/advisories/GHSA-p688-r7jv-fm6f",
+          "observed": "2026-12-02T01:19:23.351951+00:00",
+          "bytes": 163561,
+          "sha256": "c0f6b63729d97088cb889e3334ab439874adb10f003807449d7f5a2b5c6d86ed",
+          "http": 200
+        },
+        {
+          "url": "https://github.com/rust-lang/cargo/security/advisories/GHSA-jq42-7mfv-hm57",
+          "observed": "2026-12-02T01:19:23.997752+00:00",
+          "bytes": 161117,
+          "sha256": "0cf08d961c70ea54026e23527bde71f0a08d94e39831db2797067a0eed4f2cc1",
+          "http": 200
+        }
+      ],
+      "assessment": "両GHSAはRust1.96.0同梱Cargoで修正と本文に明記。実Cargo1.98.1は修正後。crate 0.97.0とCLI版を直接数値比較していない。"
+    },
+    {
+      "name": "Lean",
+      "observed": "Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
+      "evidence": [
+        {
+          "url": "https://github.com/leanprover/lean4/security/advisories",
+          "observed": "2026-12-02T01:19:24.434819+00:00",
+          "bytes": 138980,
+          "sha256": "f99643ebf31bdf1d5bc95fb74db616165f360e6194c5ec566cf48491f42a4bff",
+          "http": 200
+        },
+        {
+          "url": "https://github.com/leanprover/lean4/releases",
+          "observed": "2026-12-02T01:19:25.263594+00:00",
+          "bytes": 377838,
+          "sha256": "d2c5d3a25b9ec84ce8bb5be40c6a901dbc67e7ac0366fb1860d5dcb83d835f2b",
+          "http": 200
+        },
+        {
+          "url": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/72xxx/CVE-2026-72844.json",
+          "observed": "2026-12-02T01:19:25.624207+00:00",
+          "bytes": 11287,
+          "sha256": "2f03f3c4ce5764f1f93cd660551fa9b48f2b59eb3ac9f9da26847cb7045f6eee",
+          "http": 200
+        },
+        {
+          "url": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/72xxx/CVE-2026-72711.json",
+          "observed": "2026-12-02T01:19:25.870986+00:00",
+          "bytes": 8521,
+          "sha256": "78bb9f9a599457ccc898b4a6ed85541b81b86cba2316351a54c6acc4dc189e8f",
+          "http": 200
+        },
+        {
+          "url": "https://github.com/leanprover/lean4/commit/a39eab69e1eee9ad38f4efe507907b1026a77808",
+          "observed": "2026-12-02T01:19:26.661887+00:00",
+          "bytes": 456850,
+          "sha256": "32899aaef20c55ce88fce5564a13719c05be4224d94c77d34cfb584b248c7769",
+          "http": 200
+        },
+        {
+          "url": "https://github.com/leanprover/lean4/pull/14498",
+          "observed": "2026-12-02T01:19:28.846283+00:00",
+          "bytes": 744426,
+          "sha256": "276b734dc000ec07f0f77839318bf791f26657fbaba8700b264e415fb880bffb",
+          "http": 200
+        },
+        {
+          "url": "https://lean-lang.org/doc/reference/latest/releases/v4.35.0/",
+          "observed": "2026-12-02T01:19:29.703891+00:00",
+          "bytes": 317125,
+          "sha256": "9f9c35124de6d2a09a24104ce3346ab57825df8e538227bebb2f1375ca1de5d4",
+          "http": 200
+        },
+        {
+          "url": "https://github.com/leanprover/lean4/pull/16279",
+          "observed": "2026-12-02T01:19:30.685018+00:00",
+          "bytes": 355584,
+          "sha256": "c265919d13c547e7065984df11e202d294a417b431a3e7dfbf61779fb5cbc96d",
+          "http": 200
+        }
+      ],
+      "assessment": "既知2CVEは公表範囲外。runtime3修正は4.34.1へbackportと公式本文に明記。#16279 mergeは固定版の祖先にないが、同等修正/到達性/現在の証明への影響は未確認。"
+    },
+    {
+      "name": "elan",
+      "observed": "elan 4.2.4 (227caca13 2026-08-25)",
+      "evidence": [
+        {
+          "url": "https://github.com/leanprover/elan/security/advisories",
+          "observed": "2026-12-02T01:19:31.098726+00:00",
+          "bytes": 138935,
+          "sha256": "ab86675b61f92f636572f87b70ea3cef0c0b17ad813fdf2bc47825abab489fef",
+          "http": 200
+        },
+        {
+          "url": "https://github.com/leanprover/elan/releases",
+          "observed": "2026-12-02T01:19:31.925062+00:00",
+          "bytes": 347801,
+          "sha256": "4be7b286e3a54e8999d93585c9474d1f71baa82fc9a04949a58c8d3b3f96245f",
+          "http": 200
+        }
+      ],
+      "reused_api_provenance": "upstream-provenance.json",
+      "assessment": "実4.2.4は#211を含まない。既存Leanの版表示だけで、新規アーカイブ取得/展開はしていない。commit API verificationはunsigned、tag署名は未検証。"
+    }
+  ],
+  "existing_policy": {
+    "date": "2026-11-30",
+    "record": "../../../security-advisories.md",
+    "decision": "依存更新をこの版へ加えず次の改造の最初の判断へ引継ぐ。新しいignoreや候補停止条件を加えない。"
+  },
+  "unresolved": [
+    "他端末C2の実版への接続",
+    "Lean#16279の同等修正・利用経路・証明結果への影響",
+    "elan自身のRust依存と全変更の勧告との対応",
+    "fuzz/Miriのnightly",
+    "Rust/Cargoの残る個別勧告本文・Rust告知の全個別本文"
+  ],
+  "product_build_or_test_executed": false,
+  "toolchain_installed": false,
+  "Git_write": false,
+  "candidateAccepted": false,
+  "C1_reuse": {
+    "candidate": "138d6785cb6e70880d55d47187ee5e94b04678a1",
+    "role": "上流APIの11本文・評価の来歴。C2実行版がC1と完全一致することを新しく確認した上で引用。APIをC2で再取得したとはしない。",
+    "published_reference": "../c1-local/upstream-provenance.json"
+  },
+  "fresh_primary_source_count": 16,
+  "CVE_affected_records_read_fresh": {
+    "lean-cve-72844": [
+      {
+        "vendor": "leanprover",
+        "product": "lean4",
+        "defaultStatus": "unaffected",
+        "repo": "https://github.com/leanprover/lean4",
+        "versions": [
+          {
+            "version": "0",
+            "lessThan": "4.32.2",
+            "status": "affected",
+            "versionType": "semver"
+          },
+          {
+            "version": "4.32.2",
+            "status": "unaffected",
+            "versionType": "semver"
+          },
+          {
+            "version": "4.33.0-rc1",
+            "status": "affected",
+            "versionType": "semver"
+          }
+        ]
+      }
+    ],
+    "lean-cve-72711": [
+      {
+        "vendor": "leanprover",
+        "product": "lean4",
+        "repo": "https://github.com/leanprover/lean4",
+        "packageURL": "pkg:github/leanprover/lean4",
+        "defaultStatus": "unaffected",
+        "versions": [
+          {
+            "version": "0",
+            "lessThan": "4.32.2",
+            "status": "affected",
+            "versionType": "semver"
+          }
+        ]
+      }
+    ]
+  }
+}

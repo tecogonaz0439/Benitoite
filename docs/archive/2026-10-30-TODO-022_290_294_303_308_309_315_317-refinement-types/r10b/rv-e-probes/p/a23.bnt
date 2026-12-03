@@ -1,0 +1,17 @@
+import Benitoite.Unofficial.IO.Console
+function need(n: Integer{v | 0 < v}) -> Unit uses Console.Write
+  Console.writeLine("need got ${n}")
+end function
+record Span
+  low: Integer
+  high: Integer{h | low < h}
+end record
+record Pos
+  x: Integer{v | 0 < v}
+end record
+function build(f: function(x: Integer) -> Pos) -> Pos
+  return f(x: -3)
+end function
+function main() -> Unit uses Console.Write
+  need(n: Pos.x(build(f: Pos)))
+end function

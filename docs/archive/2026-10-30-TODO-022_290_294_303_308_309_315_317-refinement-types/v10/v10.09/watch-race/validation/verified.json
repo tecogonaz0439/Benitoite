@@ -1,0 +1,203 @@
+{
+  "candidate": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+  "fixed_source_sha256": "520e6881d15819550f079d87540416372480d10e01926dda9736d296e2e4e7cd",
+  "hosts": [
+    {
+      "host": "mpgz690edgew",
+      "environment": "Linux-6.12.115+deb13.1-amd64-x86_64-with-glibc2.41 3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0]\npidfd True kqueue False\n402196448c447c2a952fa4c4cf8ba919f45cec18\nd60020d86ba5ed277fd3aa3ef9fcb061fd2255a2\n",
+      "statuses": {
+        "start": "2026-12-02T07:59:41Z",
+        "old-success": "2026-12-02T07:59:43Z",
+        "fixed-success": "2026-12-02T07:59:46Z",
+        "selftest-success": "2026-12-02T08:00:20Z",
+        "exit": "0"
+      },
+      "timing_seconds": {
+        "old_observer_seconds": 2.0,
+        "fixed_observer_seconds": 3.0,
+        "selftest_seconds": 34.0,
+        "total_seconds": 39.0
+      },
+      "cases": [
+        {
+          "input": "0",
+          "os_returncode": 0,
+          "old_monitor": {
+            "code": 2,
+            "signal": null,
+            "timedOut": false
+          },
+          "new_monitor": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "old_monitor_reason": "python3 -c import os,signal,sys,time\ntime.sleep(0.03)\nprint('{\"proof\":true}', flush=True)\nif sys.argv[1] == 'signal': os.kill(os.getpid(),signal.SIGTERM)\nsys.exit(int(sys.argv[1]))\n process-tree RSS watch failed: child is missing from the ps process list",
+          "new_monitor_reason": null,
+          "old_late_kill_attempts": 1,
+          "new_late_kill_attempts": 0,
+          "old_log_sha256": "1da7eb22de1cc9361e337a3b621fbeb706d9eccc261e82c4e1ab4eb32103c1de",
+          "new_log_sha256": "5c5ce2fdd3156a954f60b61cab4f1cfb4e789c3d14e91794324ce7e3fc390ba9",
+          "new_outcome_sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb",
+          "new_stdout_byte_identical_to_child": true
+        },
+        {
+          "input": "7",
+          "os_returncode": 7,
+          "old_monitor": {
+            "code": 2,
+            "signal": null,
+            "timedOut": false
+          },
+          "new_monitor": {
+            "code": 7,
+            "signal": null,
+            "timedOut": false
+          },
+          "old_monitor_reason": "python3 -c import os,signal,sys,time\ntime.sleep(0.03)\nprint('{\"proof\":true}', flush=True)\nif sys.argv[1] == 'signal': os.kill(os.getpid(),signal.SIGTERM)\nsys.exit(int(sys.argv[1]))\n process-tree RSS watch failed: child is missing from the ps process list",
+          "new_monitor_reason": null,
+          "old_late_kill_attempts": 1,
+          "new_late_kill_attempts": 0,
+          "old_log_sha256": "1da7eb22de1cc9361e337a3b621fbeb706d9eccc261e82c4e1ab4eb32103c1de",
+          "new_log_sha256": "5c5ce2fdd3156a954f60b61cab4f1cfb4e789c3d14e91794324ce7e3fc390ba9",
+          "new_outcome_sha256": "212713312e771a5b431f141abab2179f4a210898305ba4067ce7262e4e3b27b1",
+          "new_stdout_byte_identical_to_child": true
+        },
+        {
+          "input": "signal",
+          "os_returncode": -15,
+          "old_monitor": {
+            "code": null,
+            "signal": 15,
+            "timedOut": false
+          },
+          "new_monitor": {
+            "code": null,
+            "signal": 15,
+            "timedOut": false
+          },
+          "old_monitor_reason": "python3 -c import os,signal,sys,time\ntime.sleep(0.03)\nprint('{\"proof\":true}', flush=True)\nif sys.argv[1] == 'signal': os.kill(os.getpid(),signal.SIGTERM)\nsys.exit(int(sys.argv[1]))\n process-tree RSS watch failed: child is missing from the ps process list",
+          "new_monitor_reason": null,
+          "old_late_kill_attempts": 1,
+          "new_late_kill_attempts": 0,
+          "old_log_sha256": "1da7eb22de1cc9361e337a3b621fbeb706d9eccc261e82c4e1ab4eb32103c1de",
+          "new_log_sha256": "5c5ce2fdd3156a954f60b61cab4f1cfb4e789c3d14e91794324ce7e3fc390ba9",
+          "new_outcome_sha256": "e0225a097a6f34b4c19b57aa51076d0aed44746fcaa2ceb8c90d4f734df019cb",
+          "new_stdout_byte_identical_to_child": true
+        }
+      ],
+      "official_selftest": {
+        "command": [
+          "python3",
+          "-B",
+          "scripts/check/formal_plan.py",
+          "--self-test"
+        ],
+        "exit": 0,
+        "log_bytes": 13615,
+        "log_sha256": "44dc253a1faae40c2e433f6852e19cc3d60e8d12ae36933ca851ac29825dc91d"
+      },
+      "archive_sha256": "cee194d452d33ada2972a310bd63a6cda4038d4a747caad6907369c242e2375b"
+    },
+    {
+      "host": "m1macmini",
+      "environment": "macOS-27.2.1-arm64-arm-64bit 3.9.6 (default, Oct 19 2026, 19:18:13) \n[Clang 21.0.0 (clang-2100.4.1.1)]\npidfd False kqueue True\n402196448c447c2a952fa4c4cf8ba919f45cec18\nd60020d86ba5ed277fd3aa3ef9fcb061fd2255a2\n",
+      "statuses": {
+        "start": "2026-12-02T07:59:44Z",
+        "old-success": "2026-12-02T07:59:47Z",
+        "fixed-success": "2026-12-02T07:59:49Z",
+        "selftest-success": "2026-12-02T08:00:18Z",
+        "exit": "0"
+      },
+      "timing_seconds": {
+        "old_observer_seconds": 3.0,
+        "fixed_observer_seconds": 2.0,
+        "selftest_seconds": 29.0,
+        "total_seconds": 34.0
+      },
+      "cases": [
+        {
+          "input": "0",
+          "os_returncode": 0,
+          "old_monitor": {
+            "code": 2,
+            "signal": null,
+            "timedOut": false
+          },
+          "new_monitor": {
+            "code": 0,
+            "signal": null,
+            "timedOut": false
+          },
+          "old_monitor_reason": "python3 -c import os,signal,sys,time\ntime.sleep(0.03)\nprint('{\"proof\":true}', flush=True)\nif sys.argv[1] == 'signal': os.kill(os.getpid(),signal.SIGTERM)\nsys.exit(int(sys.argv[1]))\n process-tree RSS watch failed: child is missing from the ps process list",
+          "new_monitor_reason": null,
+          "old_late_kill_attempts": 1,
+          "new_late_kill_attempts": 0,
+          "old_log_sha256": "1da7eb22de1cc9361e337a3b621fbeb706d9eccc261e82c4e1ab4eb32103c1de",
+          "new_log_sha256": "5c5ce2fdd3156a954f60b61cab4f1cfb4e789c3d14e91794324ce7e3fc390ba9",
+          "new_outcome_sha256": "a14c4219773d3eec66a89ce11c75196527ef6f59e82b0c3d97728bd0419073eb",
+          "new_stdout_byte_identical_to_child": true
+        },
+        {
+          "input": "7",
+          "os_returncode": 7,
+          "old_monitor": {
+            "code": 2,
+            "signal": null,
+            "timedOut": false
+          },
+          "new_monitor": {
+            "code": 7,
+            "signal": null,
+            "timedOut": false
+          },
+          "old_monitor_reason": "python3 -c import os,signal,sys,time\ntime.sleep(0.03)\nprint('{\"proof\":true}', flush=True)\nif sys.argv[1] == 'signal': os.kill(os.getpid(),signal.SIGTERM)\nsys.exit(int(sys.argv[1]))\n process-tree RSS watch failed: child is missing from the ps process list",
+          "new_monitor_reason": null,
+          "old_late_kill_attempts": 1,
+          "new_late_kill_attempts": 0,
+          "old_log_sha256": "1da7eb22de1cc9361e337a3b621fbeb706d9eccc261e82c4e1ab4eb32103c1de",
+          "new_log_sha256": "5c5ce2fdd3156a954f60b61cab4f1cfb4e789c3d14e91794324ce7e3fc390ba9",
+          "new_outcome_sha256": "212713312e771a5b431f141abab2179f4a210898305ba4067ce7262e4e3b27b1",
+          "new_stdout_byte_identical_to_child": true
+        },
+        {
+          "input": "signal",
+          "os_returncode": -15,
+          "old_monitor": {
+            "code": null,
+            "signal": 15,
+            "timedOut": false
+          },
+          "new_monitor": {
+            "code": null,
+            "signal": 15,
+            "timedOut": false
+          },
+          "old_monitor_reason": "python3 -c import os,signal,sys,time\ntime.sleep(0.03)\nprint('{\"proof\":true}', flush=True)\nif sys.argv[1] == 'signal': os.kill(os.getpid(),signal.SIGTERM)\nsys.exit(int(sys.argv[1]))\n process-tree RSS watch failed: child is missing from the ps process list",
+          "new_monitor_reason": null,
+          "old_late_kill_attempts": 1,
+          "new_late_kill_attempts": 0,
+          "old_log_sha256": "1da7eb22de1cc9361e337a3b621fbeb706d9eccc261e82c4e1ab4eb32103c1de",
+          "new_log_sha256": "5c5ce2fdd3156a954f60b61cab4f1cfb4e789c3d14e91794324ce7e3fc390ba9",
+          "new_outcome_sha256": "e0225a097a6f34b4c19b57aa51076d0aed44746fcaa2ceb8c90d4f734df019cb",
+          "new_stdout_byte_identical_to_child": true
+        }
+      ],
+      "official_selftest": {
+        "command": [
+          "python3",
+          "-B",
+          "scripts/check/formal_plan.py",
+          "--self-test"
+        ],
+        "exit": 0,
+        "log_bytes": 13624,
+        "log_sha256": "bfe9f19ddf35745bb872bcc5a0b6877c9bee9c32d859ce69fda8d988735d379d"
+      },
+      "archive_sha256": "5ab1476576c165a492b5cee3d03e55ad5945ddcdd7796baed4da8a1c062a04be"
+    }
+  ],
+  "scope": "standalone real OS child observations and official self-test; not production formal comparison",
+  "status_resolution": "whole UTC seconds; differences include command/launch overhead",
+  "raw_logs_unmodified": true
+}

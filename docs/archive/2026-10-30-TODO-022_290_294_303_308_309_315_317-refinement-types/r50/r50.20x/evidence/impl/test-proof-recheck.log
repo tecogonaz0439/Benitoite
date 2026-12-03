@@ -1,0 +1,57 @@
+return-initial: exit=0 result={'ok': False, 'error': {'reason': 'type or certificate check failed', 'path': [0, 0, 1]}} stage=collected reason=None real=0.63s
+handwritten: exit=0 result={'ok': True} stage=rechecked reason=None real=0.64s
+handwritten: used=1 unused=5, preserved certificate and action
+bad-path: exit=1 result={'ok': False, 'error': {'reason': 'type or certificate check failed', 'path': [0, 0, 1]}} stage=failed reason=missing or duplicate response for { path := [0, 0, 1, 0, 0], index := 0 } in {"bindingMode":"related","closeValues":true,"operatorRelations":true} real=0.64s
+bad-index: exit=1 result={'ok': False, 'error': {'reason': 'type or certificate check failed', 'path': [0, 0, 1]}} stage=failed reason=missing or duplicate response for { path := [0, 0, 1, 0, 0], index := 0 } in {"bindingMode":"related","closeValues":true,"operatorRelations":true} real=0.64s
+bad-premises: exit=1 result={'ok': False, 'error': {'reason': 'type or certificate check failed', 'path': [0, 0, 1]}} stage=failed reason=round 1: recorded queries differ from the recalculated query document real=0.64s
+bad-sorts: exit=1 result={'ok': False, 'error': {'reason': 'type or certificate check failed', 'path': [0, 0, 1]}} stage=failed reason=round 1: recorded queries differ from the recalculated query document real=0.65s
+bad-comparisonLimit: exit=1 result={'ok': False, 'error': {'reason': 'type or certificate check failed', 'path': [0, 0, 1]}} stage=failed reason=round 1: recorded queries differ from the recalculated query document real=0.65s
+bad-dependsOn: exit=1 result={'ok': False, 'error': {'reason': 'type or certificate check failed', 'path': [0, 0, 1]}} stage=failed reason=round 1: recorded queries differ from the recalculated query document real=0.64s
+extra-response: exit=1 result={'ok': True} stage=failed reason=response supplied after the exchange ended real=0.64s
+bad-ticket: exit=1 result={'ok': True} stage=failed reason=rejectedCertificates real=0.65s
+missing-work: exit=1 result={'ok': True} stage=failed reason=rejectedCertificates real=0.65s
+bad unselected answer: strict acceptance retained, exchange rejected
+return-open-initial: exit=0 result={'ok': False, 'error': {'reason': 'type or certificate check failed', 'path': [0, 0, 1]}} stage=collected reason=None real=0.64s
+budget-reservation: exit=1 result={'ok': True} stage=failed reason=comparisonStepsExhausted real=0.65s
+required-stop: exit=0 result={'ok': True} stage=rechecked reason=None real=0.64s
+selected-stop: exit=1 result={'ok': True} stage=failed reason=comparisonStepsExhausted real=0.64s
+unaccepted-stops: exit=1 result={'ok': False, 'error': {'reason': 'type or certificate check failed', 'path': [0, 0, 1]}} stage=failed reason=comparisonStepsExhausted real=0.64s
+comparison stops: other candidate tolerated, selected candidate and unaccepted stops fail
+optional-initial: exit=0 result={'ok': True} stage=collected reason=None real=0.63s
+optional-stops: exit=0 result={'ok': True} stage=rechecked reason=None real=0.65s
+optional-bad-proof: exit=1 result={'ok': True} stage=failed reason=rejectedCertificates real=0.64s
+optional branch: 12 stops retained, invalid optional proof rejected
+return-open-production-initial: exit=0 result={'ok': False, 'error': {'reason': 'type or certificate check failed', 'path': [0, 0, 1]}} stage=collected reason=None real=0.66s
+above-production: exit=0 result={'ok': True} stage=rechecked reason=None real=0.65s
+sparse-initial: exit=0 result={'ok': False, 'error': {'reason': 'type or certificate check failed', 'path': [0, 0, 1]}} stage=collected reason=None real=0.63s
+restored-slot: exit=0 result={'ok': True} stage=rechecked reason=None real=0.64s
+restored-slot: term slot 0 → 1, substitution binder slot 0 kept
+sparse-two-initial: exit=0 result={'ok': False, 'error': {'reason': 'type or certificate check failed', 'path': [0, 0, 1]}} stage=collected reason=None real=0.63s
+restored-split: exit=0 result={'ok': True} stage=rechecked reason=None real=0.65s
+restored-split: two integer variables across omitted slot 1, split key and coefficients verified
+mixed-initial: exit=0 result={'ok': False, 'error': {'reason': 'type or certificate check failed', 'path': [0, 1, 1]}} stage=collected reason=None real=0.63s
+mixed-recheck: exit=0 result={'ok': True} stage=rechecked reason=None real=0.65s
+mixed-recheck: shared direct answer plus ordinary pipe answer, two binding modes selected
+join-pending-initial: exit=0 result={'ok': False, 'error': {'reason': 'type or certificate check failed', 'path': [0, 1, 1]}} stage=collected reason=None real=0.64s
+join-round-1: exit=0 result={'ok': False, 'error': {'reason': 'type or certificate check failed', 'path': [0, 1, 1]}} stage=collected reason=None real=0.67s
+join-round-2: exit=1 result={'ok': False, 'error': {'reason': 'type or certificate check failed', 'path': [0, 1, 1]}} stage=failed reason=proof response round limit exceeded real=0.68s
+join: declining forward changes the argument context and opens reverse; two-round limit enforced
+record-initial: exit=0 result={'ok': False, 'error': {'reason': 'type or certificate check failed', 'path': [0, 0, 1]}} stage=collected reason=None real=0.64s
+distinct-contexts-no-proof: exit=1 result={'ok': False, 'error': {'reason': 'type or certificate check failed', 'path': [0, 0, 1]}} stage=failed reason=no progress: no new or changed pending query real=0.65s
+changed-sort-recheck: exit=2 result=None stage=None reason=None real=0.56s
+changed-sort-strict: exit=2 result=None stage=None reason=None real=0.56s
+initial: exit=0 result={'ok': False, 'error': {'reason': 'type or certificate check failed', 'path': [0, 0, 1]}} stage=collected reason=None real=0.63s
+recheck: exit=0 result={'ok': True} stage=rechecked reason=None real=0.64s
+strict: exit=0 result={'ok': True} stage=None reason=None real=0.66s
+initial: exit=0 result={'ok': False, 'error': {'reason': 'type or certificate check failed', 'path': [0, 0, 1]}} stage=collected reason=None real=0.64s
+recheck: exit=1 result={'ok': False, 'error': {'reason': 'type or certificate check failed', 'path': [0, 0, 1]}} stage=failed reason=rejectedCertificates real=0.64s
+strict: exit=1 result={'ok': False, 'error': {'reason': 'type or certificate check failed', 'path': [0, 0, 1]}} stage=None reason=None real=0.63s
+no-progress: exit=1 result={'ok': False, 'error': {'reason': 'type or certificate check failed', 'path': [0, 0, 1]}} stage=failed reason=no progress: no new or changed pending query real=0.64s
+bad-hash: exit=2 result=None stage=None reason=None real=0.63s
+strict-same-table: exit=0 result={'ok': True} stage=None reason=None real=0.62s
+strict-missing-row: exit=1 result={'ok': False, 'error': {'reason': 'type or certificate check failed', 'path': [0, 2, 1]}} stage=None reason=None real=0.62s
+strict-positive: exit=0 result={'ok': True} stage=None reason=None real=0.64s
+strict-negative: exit=1 result={'ok': False, 'error': {'reason': 'type or certificate check failed', 'path': [0, 0, 1]}} stage=None reason=None real=0.65s
+certificate-scan/mixed: {'key': {'group': 'certificate-scan', 'input': 'mixed'}, 'outsideNames': [], 'rustExcluded': [], 'rustDiagnostic': None, 'original': {'result': {'ok': True}, 'reason': None}, 'batch': {'reason': None, 'counts': {'tailMatchNormalized': 0, 'preparationFailure': 0, 'outOfScope': 0, 'mismatched': 0, 'matched': 3, 'lazyRestriction': 0}, 'reused': 12, 'additionalQueries': 0, 'report': {'path': 'input-0000/batch/report-0.json', 'bytes': 55328, 'sha256': '7b937fec2149400ff4c98f818f73c7005d6b488b9d6b2abe2577035522f7b72e'}}}
+candidate replay: same key, two contexts, used=1 unused=5 rejected=0
+candidate replay: read-back rejected the changed candidate count

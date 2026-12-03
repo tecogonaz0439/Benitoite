@@ -1,0 +1,8 @@
+import Benitoite.Reference
+function use(pairs: List[Pair[String, Integer]]) -> Unit uses State
+  bind r <- Reference.new(value: Map.fromList(pairs: pairs))
+  Reference.set(reference: r, value: Map.empty())
+end function
+function main() -> Unit
+  ()
+end function

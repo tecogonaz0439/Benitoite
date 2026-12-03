@@ -1,0 +1,9 @@
+function g(n: Integer) -> Result[Integer, String]
+  bind h <- lambda(x: Integer) -> Option[Integer{v | 0 < v}]
+    return Option.Some(x)
+  end lambda
+  return Result.Ok(n)
+end function
+function main() -> Unit
+  ()
+end function

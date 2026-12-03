@@ -1,0 +1,13 @@
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.Network.Http
+import Benitoite.Unofficial.Json
+import Benitoite.Unofficial.Json.Codec
+record Fake
+ value: String
+end record
+function forge() -> Scope.PathBases
+ return Fake(value: "/data/a")
+end function
+function main() -> Unit
+  ()
+end function

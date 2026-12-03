@@ -124,6 +124,153 @@ function renderStrings(name: String, first: String, second: String) -> String
   return "${name}(${a}, ${b})" + if omitted then "..." else "" end if
 end function
 
+// At の各欄を引用後600バイト以内にし、五つの表示欄と固定部分を4096バイト以内にする。
+// secrets の解決済み一覧を読む前に要約する（設計書 03-06「Scope」）。
+function atQuoted(text: String) -> String
+  return atFitQuoted(limited(text))
+end function
+
+function atFitQuoted(text: String) -> String
+  bind shown <- Show.show(text)
+  return if String.byteLength(shown) <= 600 then shown
+  else atFitQuoted(prefix(text: text, stop: String.byteLength(text) div 2) + "...") end if
+end function
+
+function atWords(parts: List[String], separator: String) -> String
+  return atWordsLoop(parts: parts, separator: separator, result: "")
+end function
+
+function atWordsLoop(parts: List[String], separator: String, result: String) -> String
+  return if String.byteLength(result) > 4096 then limited(result)
+  else match parts with
+    case [] -> result
+    case [first, ..rest] -> atWordsLoop(parts: rest, separator: separator, result: result + if result = "" then "" else separator end if + limited(first))
+  end match end if
+end function
+
+function atBase(base: Scope.PathBase) -> String
+  return match base with
+    case Scope.PathBase.Root -> "Root"
+    case Scope.PathBase.Cwd -> "Cwd"
+    case Scope.PathBase.Home -> "Home"
+    case Scope.PathBase.Work -> "Work"
+    case Scope.PathBase.Tmp -> "Tmp"
+  end match
+end function
+
+function atFailure(failure: Scope.AtFailure) -> String
+  return match failure with
+    case Scope.AtFailure.Unbound(base) -> "Unbound(${atBase(base)})"
+    case Scope.AtFailure.SecretsUnbound -> "SecretsUnbound"
+    case Scope.AtFailure.InvalidPattern -> "InvalidPattern"
+    case Scope.AtFailure.InvalidTarget -> "InvalidTarget"
+    case Scope.AtFailure.DynamicCondition -> "DynamicCondition"
+    case Scope.AtFailure.StaticIndex -> "StaticIndex"
+  end match
+end function
+
+function atPath(pattern: Scope.PathPattern) -> String
+  return match pattern with
+    case Scope.PathPattern.Exact(parts) -> "/" + atWords(parts: parts, separator: "/")
+    case Scope.PathPattern.Tree(parts) -> if List.isEmpty(parts) then "/**" else "/" + atWords(parts: parts, separator: "/") + "/**" end if
+  end match
+end function
+
+function atAddress(address: Scope.IPAddress) -> String
+  bind family <- match Scope.IPAddress.family(address) with
+    case Scope.IPFamily.V4 -> "V4"
+    case Scope.IPFamily.V6 -> "V6"
+  end match
+  return "${family}:" + Bytes.toHex(Scope.IPAddress.bytes(address))
+end function
+
+function atHostTarget(host: Scope.HostTarget) -> String
+  return match host with
+    case Scope.HostTarget.Name(parts) -> atWords(parts: parts, separator: ".")
+    case Scope.HostTarget.IP(address) -> atAddress(address)
+  end match
+end function
+
+function atHostPattern(host: Scope.HostPattern) -> String
+  return match host with
+    case Scope.HostPattern.Name(pattern) -> match pattern with
+      case Scope.NamePattern.Exact(parts) -> atWords(parts: parts, separator: ".")
+      case Scope.NamePattern.One(parts) -> "*." + atWords(parts: parts, separator: ".")
+      case Scope.NamePattern.Many(parts) -> "**." + atWords(parts: parts, separator: ".")
+    end match
+    case Scope.HostPattern.IP(pattern) -> match pattern with
+      case Scope.IPPattern.Exact(address) -> atAddress(address)
+      case Scope.IPPattern.CIDR(cidr) -> Bytes.toHex(Scope.CIDR.network(cidr)) + "/${Scope.CIDR.prefixLength(cidr)}"
+    end match
+  end match
+end function
+
+function atAtom(atom: Scope.RangeAtom) -> String
+  return match atom with
+    case Scope.RangeAtom.Top -> "Top"
+    case Scope.RangeAtom.Path(pattern) -> "Path(" + atPath(pattern) + ")"
+    case Scope.RangeAtom.Host(pattern) -> "Host(" + atHostPattern(pattern) + ")"
+    case Scope.RangeAtom.Endpoint(pattern) ->
+      bind ports <- Scope.EndpointPattern.ports(pattern)
+      "Endpoint(" + atHostPattern(Scope.EndpointPattern.host(pattern)) + ":${Scope.PortRange.minimum(ports)}..${Scope.PortRange.maximum(ports)})"
+  end match
+end function
+
+function atExpression(expression: Scope.RangeExpression) -> String
+  return match expression with
+    case Scope.RangeExpression.Absolute(atom) -> atAtom(atom)
+    case Scope.RangeExpression.Based(base, pattern) -> "Based(${atBase(base)}, " + atPath(pattern) + ")"
+    case Scope.RangeExpression.Secrets -> "{secrets}"
+  end match
+end function
+
+function atOriginal(input: Scope.AtInput) -> String
+  return match input with
+    case Scope.AtInput.Text(text) -> "Text(" + atQuoted(text) + ")"
+    case Scope.AtInput.Pattern(expression) -> "Pattern(" + atQuoted(atExpression(expression)) + ")"
+  end match
+end function
+
+function atTarget(target: Scope.Target) -> String
+  return match target with
+    case Scope.Target.Path(parts) -> "Path(/" + atWords(parts: parts, separator: "/") + ")"
+    case Scope.Target.Host(host) -> "Host(" + atHostTarget(host) + ")"
+    case Scope.Target.Endpoint(endpoint) -> "Endpoint(" + atHostTarget(Scope.Endpoint.host(endpoint)) + ":${Scope.Endpoint.port(endpoint)})"
+  end match
+end function
+
+function atSecrets(detail: Scope.AtDetail) -> Boolean
+  return match Scope.AtDetail.parsedPattern(detail) with
+    case Option.Some(Scope.RangeExpression.Secrets) -> true
+    case _ -> match Scope.AtDetail.originalPattern(detail) with
+      case Scope.AtInput.Pattern(Scope.RangeExpression.Secrets) -> true
+      case Scope.AtInput.Text(text) -> text = "{secrets}"
+      case _ -> false
+    end match
+  end match
+end function
+
+function atAtoms(atoms: List[Scope.RangeAtom], result: String) -> String
+  return if String.byteLength(result) > 4096 then limited(result)
+  else match atoms with
+    case [] -> result
+    case [first, ..rest] -> atAtoms(atoms: rest, result: result + if result = "" then "" else ", " end if + limited(atAtom(first)))
+  end match end if
+end function
+
+function renderAt(detail: Scope.AtDetail) -> String
+  bind patterns <- match Scope.AtDetail.resolvedPatterns(detail) with
+    case Option.None -> "None"
+    case Option.Some(atoms) -> if atSecrets(detail) then "secrets(${List.length(atoms)} atoms)"
+    else "Some([" + atQuoted(atAtoms(atoms: atoms, result: "")) + "])" end if
+  end match
+  bind target <- match Scope.AtDetail.resolvedTarget(detail) with
+    case Option.None -> "None"
+    case Option.Some(value) -> "Some(" + atQuoted(atTarget(value)) + ")"
+  end match
+  return "At(${atFailure(Scope.AtDetail.failure(detail))}, originalPattern=${atOriginal(Scope.AtDetail.originalPattern(detail))}, originalTarget=${atOriginal(Scope.AtDetail.originalTarget(detail))}, resolvedPatterns=${patterns}, resolvedTarget=${target})"
+end function
+
 implement Show[Scope.ScopeError]
   function show(x: Scope.ScopeError) -> String
     return match x with
@@ -133,6 +280,7 @@ implement Show[Scope.ScopeError]
       case Scope.ScopeError.InvalidPort(port) -> "InvalidPort(${port})"
       case Scope.ScopeError.OutsideScope(pattern, target) -> renderStrings(name: "OutsideScope", first: pattern, second: target)
       case Scope.ScopeError.PortOutsideScope(minimum, maximum, port) -> "PortOutsideScope(${minimum}, ${maximum}, ${port})"
+      case Scope.ScopeError.At(detail) -> renderAt(detail)
     end match
   end function
 end implement
@@ -604,7 +752,12 @@ end implement
 
 implement[K: key, V] Semigroup[Map[K, V]]
   function combine(x: Map[K, V], y: Map[K, V]) -> Map[K, V]
-    return Map.fromList(List.concatenate(xs: Map.toList(x), ys: Map.toList(y)))
+    // この本体は長さの事実を使わないため、型引数へ残さず通常の型で結合する
+    // （設計書 02-05「Constraint solving」）。
+    bind left: List[Pair[K, V]] <- Map.toList(x)
+    bind right: List[Pair[K, V]] <- Map.toList(y)
+    bind entries: List[Pair[K, V]] <- List.concatenate(xs: left, ys: right)
+    return Map.fromList(entries)
   end function
 end implement
 

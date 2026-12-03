@@ -23,15 +23,19 @@ ProgramBody = Header [ NL Items ]
 Header      = HeaderItem { NL HeaderItem } .
 HeaderItem  = "language" StringLit
             | "dependency" UpperIdent NL { HeaderField NL } "end" "dependency"
-            | "package" UpperIdent NL { HeaderField NL } "end" "package" .
+            | "package" UpperIdent NL { HeaderField NL } "end" "package"
+            | "limits" NL { LimitField NL } "end" "limits" .
 HeaderField = LowerIdent StringLit .
+LimitField  = LimitKey StringLit .
+LimitKey    = "proof-steps" | "max-call-stack" | "wasm-memory" | "wasm-fuel" | "wasm-transfer" .
 Items       = ImportDecl [ NL Items ]
             | FileUses [ NL Decls ]
             | Decls .
 FileUses    = "uses" EffectRef { "," EffectRef } [ "," ] .
 Decls       = AttrDecl { NL AttrDecl } .
 AttrDecl    = { Attribute [ NL ] } Decl .
-Attribute   = "@" LowerIdent [ "(" CommaList(StringLit) ")" ] .
+Attribute   = "@" LowerIdent [ "(" CommaList(StringLit) ")" ]
+            | "@" "proofSteps" "(" IntLit ")" .
 Visibility  = "public" [ "(" "package" ")" ] .
 Decl        = [ Visibility ] FnDecl
             | [ Visibility ] ExternalFnDecl
@@ -76,13 +80,17 @@ Field       = LowerIdent ":" Type .
 TraitDecl   = "trait" UpperIdent "[" TypeParamDecl [ ":" QualUpper { "&" QualUpper } ] "]"
               LineList(MethodSig) "end" "trait" .
 MethodSig   = "function" LowerIdent [ FnTypeParams ] "(" CommaList(Param) ")" "->" Type [ Uses ] .
-ImplDecl    = "implement" [ FnTypeParams ] QualUpper "[" Type "]" LineList(FnDecl) "end" "implement" .
+ImplDecl    = "implement" [ FnTypeParams ] QualUpper "[" Type "]" LineList(ImplMethod) "end" "implement" .
+ImplMethod  = [ ProofStepsAttribute [ NL ] ] FnDecl .
+ProofStepsAttribute = "@" "proofSteps" "(" IntLit ")" .
 EffectDecl  = "effect" UpperIdent LineList(OpSig) "end" "effect" .
 OpSig       = "function" LowerIdent [ FnTypeParams ] "(" CommaList(Param) ")" "->" Type .
 
-Type        = QualUpper [ "[" Type { "," Type } [ "," ] "]" ]
+Type        = QualUpper [ TypeArgs | ScopeArgs ]
             | "function" "(" CommaList(NamedType) ")" "->" Type [ Uses ]
             | "(" Type ")" .
+ScopeArgs   = "[" ScopeArg { "," ScopeArg } [ "," ] "]" .
+ScopeArg    = UpperIdent | StringLit | EndpointArg .
 QualUpper   = UpperIdent { "." UpperIdent } .
 
 Body        = LineList(Stmt) .

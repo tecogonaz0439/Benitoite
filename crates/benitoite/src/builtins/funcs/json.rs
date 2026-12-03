@@ -16,7 +16,7 @@ mod text {
     pub const NUMBER_OUT_OF_RANGE: &str = "number out of range";
 }
 
-// レコードの宣言順を一か所で定める（設計書 02-06「脱糖」）。
+// レコードの宣言順を一か所で定める（設計書 02-06「Desugaring」）。
 mod parse_error {
     pub const LINE: usize = 0;
     pub const COLUMN: usize = 1;
@@ -556,7 +556,7 @@ mod tests {
     )]
     // 関門: 数の分類、位置、出力と深さの境目を守る（設計書 03-08「Json」）。
     // 浮動小数点への一律変換、バイト列の列、再帰の採用による退行を捕まえる。
-    // 組み込みの関数は関数ごとの単体テストで確かめる（設計書 07-03「差分テスト」）。
+    // 組み込みの関数は関数ごとの単体テストで確かめる（設計書 07-03「Differential testing」）。
     // ソースの関数とレコードの欄は tests/l21_json.rs で守る。
     use super::*;
     use crate::builtins::funcs::operators::tests::direct;
@@ -657,7 +657,7 @@ mod tests {
 
     #[test]
     fn special_number_key_remains_an_object() {
-        // 関門: 正当な object を内部の数と取り違える TODO-194 の退行を捕まえる。
+        // 関門: 正当な object を内部の数と取り違えて読み取らないことを確かめる。
         // 既存の往復の表にはこの鍵がなく、公開の範囲や差し込み口を増やさず本体で確かめる。
         Heap::new(HeapConfig::default()).epoch(|ctx| {
             for contents in ["123", "1e9999", "-0", "abc"] {

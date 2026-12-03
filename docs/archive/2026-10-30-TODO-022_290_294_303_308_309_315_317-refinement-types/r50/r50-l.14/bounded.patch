@@ -1,0 +1,139 @@
+--- a/formal/Benitoite/Release/Refinement/Surface/CheckPropositional.lean
++++ b/formal/Benitoite/Release/Refinement/Surface/CheckPropositional.lean
+@@ -11,87 +11,66 @@
+   | .and a b | .or a b => 1 + weight a + weight b
+   | _ => 1
+ 
+-private def booleanConflict (p q : Pred) (i j count : Nat) : Option Refutation :=
+-  match p, q with
+-  | .compare .boolean .eq t (.boolean b), .compare .boolean .eq u (.boolean c) =>
+-      if termEq t u && decide (b ≠ c) then
+-        some (.builtin ⟨.not (.and p q), .booleanApart, [t], []⟩
+-          (.cases (.consume (.closeAtom i count)) (.consume (.closeAtom j count))))
++private def contradiction (facts : List NNF) : Option Refutation :=
++  ((facts.zipIdx).findSome? fun (_, i) =>
++    (facts.zipIdx).findSome? fun (_, j) =>
++      if CertificateKernel.closeAtom facts i j then some (.closeAtom i j)
++      else if CertificateKernel.closeLinear facts i then some (.closeLinear i)
++      else none)
++
++private def booleanConflict (facts : List NNF) : Option Refutation :=
++  facts.zipIdx.findSome? fun (p, i) =>
++    facts.zipIdx.findSome? fun (q, j) =>
++      match p, q with
++      | .literal (.compare .boolean .eq t (.boolean b)) false,
++        .literal (.compare .boolean .eq u (.boolean c)) false =>
++          if termEq t u && decide (b ≠ c) then
++            let predicate := .not (.and (.compare .boolean .eq t (.boolean b))
++              (.compare .boolean .eq u (.boolean c)))
++            some (.builtin ⟨predicate, .booleanApart, [t], []⟩
++              (.cases (.consume (.closeAtom i facts.length)) (.consume (.closeAtom j facts.length))))
++          else none
++      | _, _ => none
++
++private def closedConflict (facts : List NNF) : Option Refutation :=
++  facts.zipIdx.findSome? fun (p, i) =>
++    match p with
++    | .literal atom negative =>
++      let goal := if negative then atom else .not atom
++      if goal.closedTrue then
++        let leaf : PreparedLeaf := ⟨goal, .closed, [], []⟩
++        some (.builtin leaf (.consume (if negative then .closeAtom facts.length i else .closeAtom i facts.length)))
+       else none
+-  | _, _ => none
+-
+-/-- 線形の事実も番号を使う。後から対にするのは符号付き原子だけである。 -/
+-private structure Facts where
+-  size : Nat := 0
+-  literals : Array (Pred × Bool × Nat) := #[]
+-
+-private inductive Fact where
+-  | linear (constraint : Linear)
+-  | literal (atom : Pred) (negative : Bool)
+-
+-/-- 既存の事実は直前の訪問で矛盾なしと確認した。追加が作る対だけを前から調べ、
+-原子の矛盾を真偽の等号による矛盾より先に選ぶ。 -/
+-private def literalConflict (facts : Facts) (p : Pred) (negative : Bool) : Option Refutation := Id.run do
+-  let mut boolean := none
+-  for (q, oldNegative, i) in facts.literals do
+-    if negative && !oldNegative && predEq q p then
+-      return some (.closeAtom i facts.size)
+-    if !negative && oldNegative && predEq p q then
+-      return some (.closeAtom facts.size i)
+-    if !negative && !oldNegative && boolean.isNone then
+-      boolean := booleanConflict q p i facts.size (facts.size + 1)
+-  return boolean
+-
+-private def appendFact (facts : Facts) : Fact → Facts × Option Refutation
+-  | .linear l =>
+-    let conflict := if CertificateKernel.closeLinear [.linear l] 0 then some (.closeLinear facts.size) else none
+-    ({facts with size := facts.size + 1}, conflict)
+-  | .literal p negative =>
+-    let conflict := literalConflict facts p negative
+-    (⟨facts.size + 1, facts.literals.push (p, negative, facts.size)⟩, conflict)
+-
+-private def closedConflict (facts : Facts) : Option Refutation :=
+-  facts.literals.findSome? fun (atom, negative, i) =>
+-    let goal := if negative then atom else .not atom
+-    if goal.closedTrue then
+-      let leaf : PreparedLeaf := ⟨goal, .closed, [], []⟩
+-      some (.builtin leaf (.consume (if negative then .closeAtom facts.size i else .closeAtom i facts.size)))
+-    else none
++    | _ => none
+ 
+ private def visit : StepAccounting.Action := .work .search .node
+ 
+ private def search :
+-    Nat → List NNF → Facts → Option Fact → StepAccounting.StepState →
++    Nat → List NNF → List NNF → StepAccounting.StepState →
+       Except StepAccounting.StepState (Option Refutation × StepAccounting.StepState)
+-  | 0, _, _, _, meter => .ok (none, meter)
+-  | fuel + 1, todo, shared, added, meter => do
++  | 0, _, _, meter => .ok (none, meter)
++  | fuel + 1, todo, facts, meter => do
+     let next ← (StepAccounting.stepAction meter visit).mapError (fun _ => meter)
+-    let (facts, conflict) := match added with
+-      | none => (shared, none)
+-      | some fact => appendFact shared fact
+-    match conflict with
++    match (contradiction facts).orElse (fun _ => booleanConflict facts) with
+     | some proof => return (some proof, next)
+     | none => match todo with
+       | [] => return (closedConflict facts, next)
+       | .falsity :: _ => return (some (.consume (.closeAtom 0 0)), next)
+       | .truth :: rest =>
+-          let (proof, final) ← search fuel rest facts none next
++          let (proof, final) ← search fuel rest facts next
+           return (proof.map Refutation.consume, final)
+       | .and a b :: rest =>
+-          let (proof, final) ← search fuel (a :: b :: rest) facts none next
++          let (proof, final) ← search fuel (a :: b :: rest) facts next
+           return (proof.map Refutation.consume, final)
+       | .or a b :: rest =>
+-          let (left, afterLeft) ← search fuel (a :: rest) facts none next
++          let (left, afterLeft) ← search fuel (a :: rest) facts next
+           match left with
+           | none => return (none, afterLeft)
+           | some left =>
+-            let (right, final) ← search fuel (b :: rest) facts none afterLeft
++            let (right, final) ← search fuel (b :: rest) facts afterLeft
+             return (right.map (.cases left), final)
+-      | .linear l :: rest =>
+-          let (proof, final) ← search fuel rest facts (some (.linear l)) next
+-          return (proof.map Refutation.consume, final)
+-      | .literal p negative :: rest =>
+-          let (proof, final) ← search fuel rest facts (some (.literal p negative)) next
++      | atom :: rest =>
++          let (proof, final) ← search fuel rest (facts ++ [atom]) next
+           return (proof.map Refutation.consume, final)
+ 
+ /-- 分解の訪問を一節点ずつ計上する。停止時は計上済みの訪問に拒まれた一操作を続けて返す。
+@@ -104,7 +83,7 @@
+   | none => return none
+   | some nnf =>
+     let (proof, final) ←
+-      (search (weight nnf + 1) [nnf] {} none (StepAccounting.initial limit)).mapError fun stopped =>
++      (search (weight nnf + 1) [nnf] [] (StepAccounting.initial limit)).mapError fun stopped =>
+         List.replicate (stopped.used + 1) visit
+     let some proof := proof | return none
+     let certificate := Certificate.refute proof

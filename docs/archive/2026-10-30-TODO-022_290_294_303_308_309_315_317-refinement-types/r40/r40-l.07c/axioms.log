@@ -1,0 +1,72 @@
+Host key fingerprint is: SHA256:SavVrmpOWjge1eBleK2XsVyLSsX5xPfaKar2EvlxvL8
++--[ED25519 256]--+
+|                 |
+|       . o o     |
+|      o = * + .  |
+|     . B B O o . |
+|      o S O +   .|
+|     o + * . o o.|
+|    + + . + o.o..|
+|   . *.  + ....  |
+|    ooo.o.+o  .E.|
++----[SHA256]-----+
+Host key fingerprint is: SHA256:SavVrmpOWjge1eBleK2XsVyLSsX5xPfaKar2EvlxvL8
++--[ED25519 256]--+
+|                 |
+|       . o o     |
+|      o = * + .  |
+|     . B B O o . |
+|      o S O +   .|
+|     o + * . o o.|
+|    + + . + o.o..|
+|   . *.  + ....  |
+|    ooo.o.+o  .E.|
++----[SHA256]-----+
+'Benitoite.Release.Refinement.preservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.steps_preservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.progress' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.step_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.initial_typing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.step_target_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.reachable_target_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.reachable_target_sound_event' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.effect_soundness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.effect_soundness_noLamNames' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckAccept.checkProgramAccepted_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.desugar_typed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.desugar_valueOf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.desugar_argValueOf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.Exprs.elementValues_desugar' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.Exprs.values_desugar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.Expr.argValueOf_of_valueOf' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Release.Refinement.Surface.Expr.argValueOf_scoped' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.Check.source_argValue_support' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+A-L PASS: 17 modules, 5635 declarations; axioms ⊆ [propext, Classical.choice, Quot.sound]
+[remote-lake] host-wait=1s
+[remote-lake] sync=0s run=2s rc=0 host=mpgz690edgew
+        2.46 real         0.05 user         0.10 sys
+            10354688  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                7663  page reclaims
+                  18  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+               17869  messages sent
+                4189  messages received
+                   2  signals received
+                1026  voluntary context switches
+                2204  involuntary context switches
+            50862885  instructions retired
+            32185110  cycles elapsed
+             1458584  peak memory footprint

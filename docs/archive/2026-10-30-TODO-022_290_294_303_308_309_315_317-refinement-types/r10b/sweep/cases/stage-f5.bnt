@@ -1,0 +1,13 @@
+import Benitoite.Unofficial.IO.Process
+
+type Pos = Integer{v | 0 < v}
+
+function f(r: Result[Unit, Set[Pos]]) -> Unit uses Process.Exit
+  bind copied <- r
+  bind x <- try copied or die
+  ()
+end function
+
+function main() -> Unit
+  ()
+end function

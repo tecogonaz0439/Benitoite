@@ -1,4 +1,4 @@
-// spec: 01-05 網羅性の検査
+// spec: 01-05 Exhaustiveness checking
 data Tree[T]
     Leaf
     Node(Tree[T], T, Tree[T])

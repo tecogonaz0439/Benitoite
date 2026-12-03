@@ -1,0 +1,9 @@
+record Box[A]
+  v: A
+end record
+function bad(r: Reference[Box[Integer{v | 0 < v}]], b: Box[Integer{v | 0 < v}]) -> Unit uses State
+  Reference.set(reference: r, value: Box(..b, v: 0))
+end function
+function main() -> Unit
+  ()
+end function

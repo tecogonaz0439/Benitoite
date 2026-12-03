@@ -6,7 +6,7 @@ import Benitoite.Interval.Sound
 
 部分木の大きさを先に求めず、解析しない部分も同じ予算で辿る。
 本体名・本体の全列挙と元 AST との対応は、この部分木の走査と区別する。
-（設計書 01-12「区間解析の予算付きの式とフロー」）。
+（設計書 01-12「Budgeted expressions and flow for interval analysis」）。
 -/
 namespace Benitoite.Interval.BudgetAnalysis
 open Benitoite.Surface Benitoite.Release Budget

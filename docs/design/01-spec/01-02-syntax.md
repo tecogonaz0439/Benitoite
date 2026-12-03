@@ -1,59 +1,59 @@
-# 構文
+# Syntax
 
-## 目的と範囲
+## Purpose and scope
 
-字句の並びから、プログラム・宣言・式・パターン・型の構造を組み立てる規則を定める。対象は、文法（EBNF）、演算子の優先順位と結合性、ブロックと文、ドット記法とパイプ、部分適用のプレースホルダである。
+This chapter specifies the rules for assembling programs, declarations, expressions, patterns, and types from sequences of tokens. It covers the grammar (EBNF), operator precedence and associativity, blocks and statements, dot notation and pipes, and placeholders for partial application.
 
-構文が表す意味（型付けと評価）は、それぞれの章で定める。本章が定めるのは、正しく構造を組み立てられる字句の並びと、構文上の糖衣をどう展開するかだけである。
+The semantics of syntactic constructs (typing and evaluation) are specified in their respective chapters. This chapter specifies only which token sequences form valid syntax and how syntactic sugar expands.
 
-本章は、初回リリース版の構文を定める。基本の文法を「文法」の節に示し、そこに加える構文（モジュールと import、レコード、文字列補間、型クラス、`try`、明示遅延、リソーススコープ、エフェクトの宣言とハンドラ、属性、パターンの拡張、定数、型の別名、ドキュメントコメント）を、見出しに「（初回リリース版）」を付けた節に書く。全体の文法は「初回リリース版の文法の全体」にまとめる。本章で定めない構文は、初回リリース版に含めない（後述の「初回リリース版に含めない構文」）。
+This chapter specifies the syntax of the first release. The core grammar is shown in "Grammar", and the constructs added to it (modules and imports, records, string interpolation, type classes, `try`, explicit laziness, resource scopes, effect declarations and handlers, attributes, pattern extensions, constants, type aliases, and documentation comments) are written in sections whose headings carry `(first release)`. The full grammar is collected in "Full first-release grammar". Constructs not specified in this chapter are excluded from the first release ("Syntax excluded from the first release" below).
 
-## 前提
+## Background
 
-字句は[字句構造](01-01-lexical.md)に従う。文法の中の `NL` は、字句構造の「改行による区切り」で置かれる改行字句 NEWLINE を表す。
+Tokens follow [Lexical structure](01-01-lexical.md). `NL` in the grammar denotes the newline token `NEWLINE` emitted by "Line breaks as separators" in [Lexical structure](01-01-lexical.md).
 
-表層構文の骨格の四点は【決定】である。ドットはモジュールと型名による修飾に限り、値に続くドットを認めない。トップレベルの関数は型シグネチャを必ず書く。文は改行で区切る。関数は `f(x: x, y: y)` の形で適用し、カリー化しない。外部に作用する処理を直接形式で書き、関数の型に `uses` でエフェクトを書くことも【決定】である。ブロックを `end` と構文の名前で閉じる形、`lambda`、`if … then`、演算子の書き方、戻り値の型の `->`、`bind` と `shadow`、`data`、`match … with` も【決定】である。基本の文法のそれ以外の具体的な規則は【方針】である。見出しに「（初回リリース版）」を付けた節の書き方は、各節に付けた確度に従う。
+Four points of the surface syntax skeleton are [Decision]: dots are restricted to qualification by module and type names, and dots after values are not allowed; top-level functions must always carry type signatures; statements are separated by line breaks; functions are applied in the form `f(x: x, y: y)` and are not curried. Writing operations with external effects in direct style and writing effects with `uses` on function types are also [Decision]. Closing blocks with `end` followed by the construct name, `lambda`, `if ... then`, operator spelling, `->` for return types, `bind` and `shadow`, `data`, and `match ... with` are also [Decision]. The remaining concrete rules of the core grammar are [Provisional]. The certainty of rules in sections carrying `(first release)` follows the marker attached to each section.
 
-## 仕様
+## Specification
 
-### EBNF の表記
+### EBNF notation
 
-文法は次の表記で書く。
+The grammar is written in the following notation:
 
-| 表記 | 意味 |
+| Notation | Meaning |
 |---|---|
-| `"function"` | その字句 |
-| `A B` | A の後に B が続く |
-| `A \| B` | A または B |
-| `[ A ]` | A を省略できる |
-| `{ A }` | A の 0 回以上の繰り返し |
-| `( A )` | まとめ |
-| `LowerIdent`・`UpperIdent`・`IntLit`・`FloatLit`・`DecimalLit`・`StringLit`・`CharLit` | [字句構造](01-01-lexical.md)の小文字識別子・大文字識別子・整数リテラル・浮動小数リテラル・`Decimal` のリテラル・文字列リテラル・文字リテラル。`StringLit` は、文字列補間を含まない文字列リテラルである |
-| `NL` | [字句構造](01-01-lexical.md)の改行字句（NEWLINE） |
-| `StrStart`・`StrMid`・`StrEnd` | [字句構造](01-01-lexical.md)の、文字列補間を含む文字列リテラルを分けた字句（補間の開始・中間・終わり） |
-| `(* … *)` | 文法の中の注釈。規則の一部ではない |
-| `X = ... \| A` | 見出しに「（初回リリース版）」を付けた節で使う。それまでに定めた `X` の選択肢をすべて残し、選択肢 `A` を加える |
+| `"function"` | That token |
+| `A B` | `A` followed by `B` |
+| `A \| B` | `A` or `B` |
+| `[ A ]` | Optional `A` |
+| `{ A }` | Zero or more repetitions of `A` |
+| `( A )` | Grouping |
+| `LowerIdent`, `UpperIdent`, `IntLit`, `FloatLit`, `DecimalLit`, `StringLit`, `CharLit` | Lowercase identifier, uppercase identifier, integer literal, floating-point literal, `Decimal` literal, string literal, and character literal from [Lexical structure](01-01-lexical.md). `StringLit` is a string literal without string interpolation |
+| `NL` | The newline token (`NEWLINE`) from [Lexical structure](01-01-lexical.md) |
+| `StrStart`, `StrMid`, `StrEnd` | Tokens produced by splitting a string literal with string interpolation in [Lexical structure](01-01-lexical.md) (interpolation start, middle, and end) |
+| `(* ... *)` | Grammar comment; not part of the rule |
+| `X = ... \| A` | Used in sections carrying `(first release)`. Keeps all previously specified alternatives of `X` and adds alternative `A` |
 
-それらの節で `...` を含まずに書いた規則は、同じ名前の規則を置き換える。文法の全体は、後述の「初回リリース版の文法の全体」にまとめる。
+Rules written without `...` in those sections replace the rule of the same name. The complete grammar is collected in "Full first-release grammar" below.
 
-`LowerIdent` と `UpperIdent` は、[字句構造](01-01-lexical.md)の 35 のキーワードを含まない。`die` はキーワードであり、`try` の失敗時の処置にだけ使える。名前や単独の式には使えない。`fn`・`pub`・`impl`・`mut` は通常の識別子であり、宣言やラムダのキーワードの省略形としては使えない。
+`LowerIdent` and `UpperIdent` exclude the 35 keywords of [Lexical structure](01-01-lexical.md). `die` is a keyword and can be used only as the failure action of `try`; it cannot be used as a name or standalone expression. `fn`, `pub`, `impl`, and `mut` are ordinary identifiers and cannot be used as abbreviations for declaration or lambda keywords.
 
-リスト状の構文には、次の二つの補助規則を使う。丸括弧・角括弧の中の要素はコンマで区切り、末尾のコンマを許す。ブロックの中の要素（文、型の宣言の構成子、レコードのフィールドなど）は改行で区切る。
+List-like constructs use the following two helper rules. Elements inside parentheses or square brackets are comma-separated and allow a trailing comma. Elements inside blocks (statements, constructors in type declarations, record fields, and so on) are separated by line breaks.
 
 ```text
 CommaList(X) = [ X { "," X } [ "," ] ] .
 LineList(X)  = [ NL ] [ X { NL X } [ NL ] ] .
 ```
 
-### 文法
+### Grammar
 
-【方針】基本の文法は次のとおりである。初回リリース版の文法は、この文法に、見出しに「（初回リリース版）」を付けた各節の規則を加えたものであり、全体を後述の「初回リリース版の文法の全体」に示す。
+[Provisional] The core grammar is as follows. The first-release grammar adds to it the rules from the sections carrying `(first release)`, shown in full in "Full first-release grammar" below.
 
 ```text
 Program     = LineList(TopItem) .
 TopItem     = FnDecl | DataDecl .
 
-(* 関数の宣言 *)
+(* Function declarations *)
 FnDecl      = "function" LowerIdent [ FnTypeParams ] "(" CommaList(Param) ")"
               "->" Type [ Uses ] Body "end" "function" .
 FnTypeParams = "[" FnTypeParam { "," FnTypeParam } [ "," ] "]" .
@@ -62,21 +62,21 @@ TypeParams  = "[" UpperIdent { "," UpperIdent } [ "," ] "]" .
 Param       = LowerIdent ":" Type .
 Uses        = "uses" UpperIdent { "," UpperIdent } .
 
-(* 型の宣言 *)
+(* Type declarations *)
 DataDecl    = "data" UpperIdent [ TypeParams ] LineList(Variant) "end" "data" .
 Variant     = UpperIdent [ "(" CommaList(Type) ")" ] .
 
-(* 型 *)
+(* Types *)
 Type        = UpperIdent [ "[" Type { "," Type } [ "," ] "]" ]
             | "function" "(" CommaList(NamedType) ")" "->" Type [ Uses ]
             | "(" Type ")" .
 
-(* 文の並びと文 *)
+(* Statement sequences and statements *)
 Body        = LineList(Stmt) .
 Stmt        = BindStmt | Expr .
 BindStmt    = ( "bind" | "shadow" ) ( LowerIdent | "_" ) [ ":" Type ] "<-" Expr .
 
-(* 式 *)
+(* Expressions *)
 Expr        = "return" Expr
             | PipeExpr .
 PipeExpr    = OrExpr { "|>" OrExpr } .
@@ -110,10 +110,10 @@ Arm         = "case" Pattern "->" ArmBody .
 ArmBody     = Stmt { NL Stmt } .
 Lambda      = LambdaHeader ( Body "end" "lambda" | ShortBody ) .
 LambdaHeader = "lambda" "(" CommaList(LambdaParam) ")" [ "->" Type [ Uses ] ] .
-ShortBody   = Stmt . (* ラムダ全体を同じ物理行に収め、外側の区切りを残す *)
+ShortBody   = Stmt . (* Keep the entire lambda on one physical line, leaving outer delimiters *)
 LambdaParam = LowerIdent [ ":" Type ] .
 
-(* パターン *)
+(* Patterns *)
 Pattern     = "_"
             | LowerIdent
             | [ "-" ] IntLit
@@ -124,26 +124,26 @@ Pattern     = "_"
             | UpperIdent [ "." UpperIdent ] [ "(" CommaList(Pattern) ")" ] .
 ```
 
-`Uses` に書く `UpperIdent` は、エフェクトの名前か、関数の型パラメータの並びで `effect` を付けて宣言したエフェクト変数である。エフェクトの名前は[エフェクト](01-07-effects.md)で定める。型の宣言の型パラメータには `effect` を付けられない。エフェクト変数の規則は[型システム](01-06-type-system.md)で定める。
+Each `UpperIdent` in `Uses` is either an effect name or an effect variable declared with `effect` in the function's type parameter list. Effect names are specified in [Effects](01-07-effects.md). Type parameters of type declarations cannot carry `effect`. Rules for effect variables are specified in [Type system](01-06-type-system.md).
 
-【決定】型は括弧で囲める。括弧で囲んだ型は、囲まない型と同じ型を表す。`uses` は、その直前にある最も内側の関数の型に付き、`uses` の後のコンマ区切りの並びはできるだけ長く読む（最長一致、longest match）。この並びにエフェクトでない大文字の名前が来たときは、名前解決の誤りとする。関数型の次のパラメータの小文字名の前では `uses` の並びを閉じる。並びの 2 番目以降の修飾のない名前の直後に `[` が続くとき（`List[Integer]` など）は、`uses` の並びに書けない形なので構文エラーとし、診断は同じく関数の型を括弧で囲む書き方を修正案として示す。
+[Decision] A type can be enclosed in parentheses; a parenthesized type denotes the same type as the unparenthesized type. `uses` attaches to the immediately preceding innermost function type, and the comma-separated list after `uses` is parsed as long as possible (longest match). An uppercase name in this list that is not an effect is a name-resolution error. The `uses` list closes before a lowercase parameter name of the next parameter of an enclosing function type. When an unqualified name at the second or later position in the list is immediately followed by `[` (such as `List[Integer]`), that form cannot appear in a `uses` list and is a syntax error, with a diagnostic likewise suggesting parenthesizing the function type.
 
 ```text
-function(action: (function() -> Unit uses Console.Write), count: Integer) -> Unit // 関数型の例
-function f() -> (function() -> Integer uses Console.Write) uses Console.Write ... end function // 戻り値の型が uses を持つ関数の型のとき
+function(action: (function() -> Unit uses Console.Write), count: Integer) -> Unit // Example of a function type
+function f() -> (function() -> Integer uses Console.Write) uses Console.Write ... end function // When the return type is a function type with uses
 ```
 
-1 行目は関数型のパラメータに名前を付け、内側の関数型を括弧で示した例である。2 行目の戻り値の型の括弧を外すと、`function f() -> function() -> Integer uses Console.Write ... end function` の `uses Console.Write` は戻り値の型（内側の関数の型）に付き、`f` 自身は純粋な関数になる。
+The first line names the parameters of a function type and parenthesizes the inner function type. If the parentheses around the return type on the second line are removed, in `function f() -> function() -> Integer uses Console.Write ... end function` the `uses Console.Write` attaches to the return type (the inner function type), leaving `f` itself pure.
 
-### プログラムと宣言
+### Programs and declarations
 
-【方針】基本の文法では、プログラムは一つのソースファイルであり、トップレベルには関数の宣言と型の宣言を置く。複数のファイルからなるプログラムを書く構文と、トップレベルに置けるほかの宣言は、後述の「モジュールと import（初回リリース版）」以降の節で定める。トップレベルに式や `bind`・`shadow` を置くことはできない。プログラムの実行を始める関数（エントリポイント）は[評価意味論](01-08-evaluation.md)で定める。名前の有効範囲（トップレベルの宣言どうしの参照、局所束縛のシャドーイングなど）は[名前・スコープ・モジュール](01-03-names-modules.md)で定める。
+[Provisional] In the core grammar, a program is a single source file containing function declarations and type declarations at the top level. Syntax for multi-file programs and other declarations allowed at the top level are specified in "Modules and imports (first release)" and subsequent sections below. Expressions and `bind`/`shadow` cannot appear at the top level. The function that begins program execution (entry point) is specified in [Evaluation semantics](01-08-evaluation.md). Name scopes (cross-references among top-level declarations, shadowing of local bindings, and so on) are specified in [Names, scope, and modules](01-03-names-modules.md).
 
-【決定】トップレベルの関数の宣言は、すべての引数の型と戻り値の型を書かなければならない。戻り値の型は、引数の並びの後の `->` に続けて書く。戻り値がない関数も `-> Unit` と書く。関数の型も、同じく `->` の後に戻り値の型を書く（`function(x: Integer) -> Integer`）。戻り値の型を `:` の後に書いた宣言（`function double(x: Integer): Integer`）は構文エラーとし、診断は `->` と書く修正案を示す。外部に作用する関数は、戻り値の型の後に `uses` とエフェクトの名前を書く。`uses` を書かない関数は純粋である。
+[Decision] A top-level function declaration must write the types of all parameters and the return type. The return type is written after `->` following the parameter list. A function returning no value also writes `-> Unit`. Function types likewise write the return type after `->` (`function(x: Integer) -> Integer`). Writing the return type after `:` (`function double(x: Integer): Integer`) is a syntax error, and the diagnostic suggests writing `->`. Functions with external effects write `uses` and effect names after the return type. Functions without `uses` are pure.
 
-【方針】C 系の波括弧の書き方 `fn f(x: Integer) -> Integer { … }` で書いた関数の宣言は構文エラーとし、診断は `function f(x: Integer) -> Integer … end function` の形を修正案として示す（ラムダの `fn(x) { … }` は「ラムダ」）。
+[Provisional] A C-style brace function declaration `fn f(x: Integer) -> Integer { ... }` is a syntax error, and the diagnostic suggests `function f(x: Integer) -> Integer ... end function` (for `fn(x) { ... }` lambdas, see "Lambdas").
 
-【方針】関数の宣言の名前をモジュールの名前で修飾した形（`function List.map(…)`）は構文エラーとし、診断は修飾を取り除く修正案を示す。メソッドと操作の宣言の名前も同じである。関数が属するモジュールは、宣言を書いたファイルで決まる（後述の「モジュールと import（初回リリース版）」）。
+[Provisional] Qualifying the name in a function declaration with a module name (`function List.map(...)`) is a syntax error, and the diagnostic suggests removing the qualification. The same applies to method and operation declaration names. The module to which a function belongs is determined by the file containing its declaration ("Modules and imports (first release)" below).
 
 ```text
 function double(x: Integer) -> Integer
@@ -156,11 +156,11 @@ function greet(name: String) -> Unit uses IO
 end function
 ```
 
-`greet` の `uses IO` は、エフェクトを簡略に示した書き方である。`IO` はエフェクトの名前ではないので、実際のスクリプトでは `uses IO` は誤りになる（[エフェクト](01-07-effects.md)の「組み込みのエフェクト」）。`import Benitoite.Unofficial.IO.Console` を書き、`uses IO` を `uses Console.Write` と書く。本章の例のうち `uses IO` を書いたものは、どれも同じように書き換えて読む。
+`uses IO` in `greet` is shorthand notation for effects. Because `IO` is not an effect name, `uses IO` is an error in real scripts ("Built-in effects" in [Effects](01-07-effects.md)); write `import Benitoite.Unofficial.IO.Console` and `uses Console.Write`. Every example in this chapter that writes `uses IO` should be read with the same substitution.
 
-本章の例で使うライブラリの名前（`Console.writeLine` など）は構文を示すための仮のものであり、実際の API は[標準ライブラリ](../03-interop/03-06-stdlib.md)で定める。
+Library names used in examples in this chapter (such as `Console.writeLine`) are illustrative placeholders for showing syntax; actual APIs are specified in [Standard library](../03-interop/03-06-stdlib.md).
 
-型パラメータを持つ関数は、関数名の後の `[ ]` に型パラメータを並べる。型パラメータは大文字識別子で書く。エフェクト変数は、同じ並びに `effect` を付けて書く（[型システム](01-06-type-system.md)）。
+A function with type parameters lists them in `[ ]` after the function name. Type parameters are uppercase identifiers. Effect variables are written in the same list prefixed with `effect` ([Type system](01-06-type-system.md)).
 
 ```text
 function getOr[A](opt: Option[A], default: A) -> A
@@ -171,7 +171,7 @@ function getOr[A](opt: Option[A], default: A) -> A
 end function
 ```
 
-【決定】代数的データ型の宣言（型の宣言）は、`data 名前` で始め、`end data` で閉じる。`type` は型の別名（後述の「型の別名（初回リリース版）」）だけに使う。型の宣言は、データ構成子を一行に一つずつ並べる。データ構成子の引数は位置で区別し、名前を付けない。名前付きのフィールドはレコードで扱う。
+[Decision] An algebraic data type declaration (type declaration) begins with `data Name` and ends with `end data`. `type` is used solely for type aliases ("Type aliases (first release)" below). A type declaration lists data constructors one per line. Arguments of data constructors are positional and unnamed; named fields are handled by records.
 
 ```text
 data Shape
@@ -185,29 +185,29 @@ data Tree[T]
 end data
 ```
 
-引数を持たない構成子は、括弧を付けずに宣言する。宣言の中で空の括弧を付けた構成子（`Leaf()`）は誤りとする（[代数的データ型とパターンマッチ](01-05-data-types.md)）。
+A constructor with no arguments is declared without parentheses. Writing empty parentheses in a declaration (`Leaf()`) is an error ([Algebraic data types and pattern matching](01-05-data-types.md)).
 
-### ブロックと文
+### Blocks and statements
 
-【決定】ブロックは、改行で区切った文の並びである。関数の宣言とラムダの本体、`if` と `match` の分岐、`with` と `lazy` と `handle` と `block` の本体、`handle` の節がブロックである。ブロックを波括弧で囲まない。ブロックを持つ構文は、キーワードで始まり、`end` とその構文の名前（`end function`・`end lambda`・`end if`・`end match` など）で閉じる。文は `bind` か `shadow` による束縛（束縛の文）か、式である。`return` 直後の改行は、括弧や次行の字句によらず文の区切りになる（[字句構造](01-01-lexical.md)の「改行による区切り」）。
+[Decision] A block is a sequence of statements separated by line breaks. The bodies of function declarations and lambdas, branches of `if` and `match`, bodies of `with`, `lazy`, `handle`, and `block`, and clauses of `handle` are blocks. Blocks are not enclosed in braces; constructs with blocks start with a keyword and close with `end` followed by that construct's name (`end function`, `end lambda`, `end if`, `end match`, and so on). A statement is either a binding via `bind` or `shadow` (a binding statement) or an expression. A line break immediately after `return` separates statements regardless of brackets or the next line's token ("Line breaks as separators" in [Lexical structure](01-01-lexical.md)).
 
-閉じる語が、閉じる構文と一致しないとき（`if` を `end match` で閉じたなど）は、構文エラーとし、診断は、どの構文を閉じるべきかを示す。LLM が波括弧でブロックを書いたとき（`{`・`}` は字句として受け付けない記号。[字句構造](01-01-lexical.md)の「演算子と区切り記号」）は、`end` と構文の名前で閉じる書き方を修正案として示す。
+When a closing keyword does not match the construct being closed (such as closing `if` with `end match`), it is a syntax error and the diagnostic indicates which construct should be closed. When an LLM writes a block with braces (`{` and `}` are rejected symbols; "Operators and delimiters" in [Lexical structure](01-01-lexical.md)), the diagnostic suggests closing the block with `end` and the construct name.
 
-- ブロックの最後の文が式であれば、その式の値がブロックの値になる。最後の文が束縛の文であるか、ブロックが空であれば、ブロックの値は Unit である。
-- 最後の文以外の位置に置いた式（式文）は、Unit 型でなければならない。これは型検査で検査する（[型システム](01-06-type-system.md)）。値を捨てるときは `bind _ <- 式` と書く。
-- 関数の宣言とラムダの本体のブロックは、値を `return` で返す（後述の「`return`」）。本体のブロックの最後の文も式文として扱い、`return` でない式は Unit 型でなければならない。
+- If the last statement of a block is an expression, that expression's value is the value of the block. If the last statement is a binding statement or the block is empty, the block's value is `Unit`.
+- Any expression in a position other than the last statement (an expression statement) must have type `Unit`; this is checked by type checking ([Type system](01-06-type-system.md)). To discard a value, write `bind _ <- expr`.
+- The body blocks of function declarations and lambdas return values with `return` ("`return`" below). Even the last statement of a body block is treated as an expression statement, so any non-`return` expression must have type `Unit`.
 
-式文を Unit 型に限るのは、計算した値を気付かずに捨てる誤りと、改行の位置の誤り（[字句構造](01-01-lexical.md)の「改行による区切り」）を、実行前に検出するためである。
+Restricting expression statements to type `Unit` catches accidentally discarded computed values and misplaced line breaks ("Line breaks as separators" in [Lexical structure](01-01-lexical.md)) before execution.
 
-【決定】束縛の文は、名前か `_` に、`<-` の右の式の値を束縛する。その位置で局所の名前として見えていない名前を束縛するときは `bind x <- e` と書き、見えている局所の名前を隠すときは `shadow x <- e` と書く。どちらを書けるかの規則は[名前・スコープ・モジュール](01-03-names-modules.md)の「シャドーイング」で定める。型注釈は `bind x: Integer <- e` の形で書け、省略すると推論する。束縛の文の左辺には、名前と `_` のほかに、必ず照合するパターンを書ける（後述の「組と `bind`・`shadow` のパターン（初回リリース版）」）。値によって分岐するときは `match` を使う。
+[Decision] A binding statement binds the value of the expression on the right of `<-` to a name or `_`. Write `bind x <- e` when binding a name not visible as a local name at that position, and `shadow x <- e` when hiding a visible local name. The rules for which keyword is allowed are specified in "Shadowing" in [Names, scope, and modules](01-03-names-modules.md). A type annotation can be written as `bind x: Integer <- e` and is inferred when omitted. Besides a name or `_`, the left-hand side of a binding statement can hold an irrefutable pattern ("Tuples and `bind`/`shadow` patterns (first release)" below). To branch on values, use `match`.
 
-【決定】`Benitoite.StringBuilder`・`Benitoite.ListBuilder`・`Benitoite.BytesBuilder`を明示importしたとき、`bind b: StringBuilder <- StringBuilder.new()`、`bind xs: ListBuilder[T] <- ListBuilder.new()`、`bind bs: BytesBuilder <- BytesBuilder.new()`は専用の局所宣言である。注釈と直接の `new()` の組を必須とし、通常の型推論による束縛にしない。最後の文に書いた場合もブロックの値はUnitであり、専用宣言自体はStateを持たない。専用操作の値化・穴・パイプは認めない。詳しい契約は[型システム](01-06-type-system.md#関数内の構築器)で定める。
+[Decision] When `Benitoite.StringBuilder`, `Benitoite.ListBuilder`, or `Benitoite.BytesBuilder` is explicitly imported, `bind b: StringBuilder <- StringBuilder.new()`, `bind xs: ListBuilder[T] <- ListBuilder.new()`, and `bind bs: BytesBuilder <- BytesBuilder.new()` are dedicated local declarations. Both the type annotation and the direct `new()` call are required, and they are not treated as ordinary type-inferred bindings. Even when written as the last statement, the block's value is `Unit`, and the dedicated declaration itself has no `State` effect. First-class use, placeholders, and piping of dedicated operations are disallowed. Detailed contracts are specified in [Type system](01-06-type-system.md#function-local-builders).
 
-文の頭に他の言語の束縛の書き方 `let x = e` を書いたときは、構文エラーとし、診断は `bind x <- e`（名前が局所の名前として見えていれば `shadow x <- e`）を修正案として示す。`let` はキーワードではない。
+Writing another language's binding form `let x = e` at the start of a statement is a syntax error, and the diagnostic suggests `bind x <- e` (or `shadow x <- e` if the name is visible as a local name). `let` is not a keyword.
 
-### ブロック式
+### Block expressions
 
-【決定】`block 文の並び end block` は式であり、束縛の右辺・引数・リストの要素・分岐・return の右辺など、式を置ける位置に書ける。呼び出しと演算子の優先順位は他の primary と同じである。文の区切り、最後の式の値、空と末尾の束縛の Unit、途中の式文に Unit を要求する規則は「ブロックと文」に従う。局所の関数宣言は書けない。
+[Decision] `block stmts end block` is an expression and can appear anywhere an expression can appear, such as the right-hand side of a binding, an argument, a list element, a branch, or the right-hand side of `return`. Its precedence with respect to calls and operators is the same as other primaries. Statement separation, taking the last expression as value, `Unit` for empty or trailing-binding blocks, and requiring `Unit` for intermediate expression statements follow "Blocks and statements". Local function declarations cannot be written inside it.
 
 ```text
 function greeting(loud: Boolean) -> String
@@ -219,22 +219,22 @@ function greeting(loud: Boolean) -> String
 end function
 ```
 
-【決定】block の内部は新しい名前の範囲であり、外側の名前を読める。内側の名前は外から参照できず、見えている名前を隠すときは `shadow` を使う。構築器の捕捉境界にはならず、外側の構築器へ専用操作で追記できる。構築器を最後の値として持ち出すことと、lambda・lazy・ハンドラの節等へ捕捉することは、既存の E0464・E0465 で拒否する。
+[Decision] The interior of `block` is a new name scope that can read outer names. Inner names are not visible outside, and hiding a visible name uses `shadow`. A `block` is not a builder capture boundary, so dedicated operations can append to outer builders. Returning a builder as the final value or capturing it into a `lambda`, `lazy`, handler clause, or similar is rejected with the existing E0464 and E0465 errors.
 
-【決定】block 内の `return` と try の return 処置は、囲む最も内側の関数かラムダを作用先とする。block は return の作用先を作らず、lazy とガードの return・try の禁止も引き継ぐ。必ず抜ける block の後に同じ文列の文があれば E0439 で拒否する。理由: 文列を式位置でも評価できるようにし、制御の境界は既存の関数とラムダに揃えるためである。
+[Decision] `return` and `try`'s `return` action inside a `block` target the innermost enclosing function or lambda. `block` does not create a `return` target and inherits the prohibition on `return` and `try` from `lazy` and guards. Statements following a terminating `block` in the same statement sequence are rejected with E0439. Rationale: To allow evaluating statement sequences in expression position while keeping control boundaries aligned with existing functions and lambdas.
 
-【決定】block の型は最後の値の型、効果は中で評価する式の効果の和である。専用構築器の操作は同じ局所規則に従い、通常 Reference の State や他の効果は外に残る。閉じる語の不一致は E0213、未閉鎖は E0214、名前の位置の `block` は E0216 とし、開始位置も診断に示す。
+[Decision] The type of a `block` is the type of its final value, and its effects are the union of the effects of expressions evaluated inside it. Dedicated builder operations follow the same local rules, while `State` from ordinary `Reference` and other effects remain visible outside. Closing-keyword mismatch is E0213, unclosed `block` is E0214, `block` in a name position is E0216, and diagnostics include the opening position.
 
 ### `return`
 
-【決定】関数の宣言とラムダの本体は、`return 式` で値を返す。
+[Decision] Function declarations and lambda bodies return values with `return expr`.
 
-- `return e` は、`e` を評価し、`return` を含む最も内側の関数の宣言かラムダの呼び出しを終えて、`e` の値を返す。本体の途中にも書ける。
-- `return` の後には、必ず式を書き、`return` と同じ物理行で値を書き始めなければならない。直後の改行は括弧内でも文末になり、値の欠落を E0201 で報告する。主位置は改行、補足の位置は `return` とし、値を同じ物理行で書き始めるよう案内する。行末のコメント・空行・コメントだけの行を挟んでも同じである。値を書き始めた後は、通常の改行の規則で複数行に続けられる（`return x +` の次行の値、`return (` の括弧内、`return f(` の引数、`return if condition then` の次行の分岐など）。短いラムダの全体を一物理行に収める条件は変わらない。戻り値の型が Unit の関数から途中で抜けるときは `return ()` と書く。
-- `return e` は式であり、どの型の式が書ける位置にも書ける（`match` の分岐の本体など）。`return` は右の式全体にかかる。`return x |> f` は `return f(x)` である。
-- 本体の終わりに達したときは、`()` を返す。戻り値の型が Unit でない関数とラムダは、本体のどの道筋でも `return` で抜けなければならない。抜けない道筋があれば誤りとし、診断は `return` を書き足す箇所を示す。
-- 必ず抜ける文（`return e`、両方の分岐が必ず抜ける `if`、すべての分岐が必ず抜ける `match` など。[型システム](01-06-type-system.md)で定める）の後に、同じブロックの文を続けると誤りとする。その文は実行されないからである。
-- `lazy` のブロックと `match` のガードの中には、内側の `lambda … end lambda` の本体の中を除き、`return` を書けない。その中のプレースホルダを含む呼び出しの呼ぶ関数と引数は、この例外に当たらない（後述の「明示遅延（初回リリース版）」、[代数的データ型とパターンマッチ](01-05-data-types.md)の「パターンの拡張（初回リリース版）」）。
+- `return e` evaluates `e`, terminates the invocation of the innermost enclosing function declaration or lambda containing `return`, and returns the value of `e`. It can also appear in the middle of a body.
+- `return` must be followed by an expression, and the value must begin on the same physical line as `return`. A line break immediately after `return` ends the statement even inside brackets, reporting a missing value with E0201; the primary span is the line break and the secondary span is `return`, guiding the author to start the value on the same physical line. This holds even across trailing comments, blank lines, or comment-only lines. Once the value has started, it can continue across multiple lines under the normal line-break rules (such as the next line after `return x +`, inside parentheses after `return (`, arguments of `return f(`, or branches after `return if condition then`). The single-physical-line condition for a short lambda remains unchanged. To exit early from a function whose return type is `Unit`, write `return ()`.
+- `return e` is an expression and can appear wherever an expression of any type is allowed (such as the body of a `match` branch). `return` applies to the entire expression to its right; `return x |> f` is `return f(x)`.
+- Reaching the end of a body returns `()`. A function or lambda whose return type is not `Unit` must exit via `return` along every path through its body; any path that fails to return is an error, and the diagnostic indicates where to add `return`.
+- Placing another statement in the same block after a terminating statement (`return e`, an `if` whose both branches terminate, a `match` all of whose branches terminate, and so on; specified in [Type system](01-06-type-system.md)) is an error because that statement will never execute.
+- `return` cannot be written inside a `lazy` block or a `match` guard, except inside the body of an inner `lambda ... end lambda`. The callee and arguments of a placeholder-containing call inside them do not qualify for this exception ("Explicit laziness (first release)" below, "Pattern extensions (first release)" in [Algebraic data types and pattern matching](01-05-data-types.md)).
 
 ```text
 function sign(x: Integer) -> Integer
@@ -248,19 +248,19 @@ function sign(x: Integer) -> Integer
 end function
 ```
 
-`if` と `match` の分岐は、最後の式の値を値とする。`return` を書くのは、関数の宣言とラムダの本体から抜けるときだけである。
+Branches of `if` and `match` take the value of their last expression. `return` is written only when exiting a function declaration or lambda body.
 
-### 条件分岐
+### Conditionals
 
-【決定】`if` は `if 条件 then 文の並び else 文の並び end if` の形で書き、いつも `end if` で閉じる。条件は括弧で囲まない。
+[Decision] `if` is written `if condition then stmts else stmts end if` and always closes with `end if`. The condition is not enclosed in parentheses.
 
-- 分岐には、一つの式も、改行で区切った複数の文も書ける（`return if x = 0 then 0 else 1 end if`）。
-- `else` の直後の `if` は、同じ `if` の続きの分岐として読み、`end if` は一つで閉じる（`if a then … else if b then … else … end if`）。`else` の分岐に別の `if` を入れ子にしたいときは、`else` の後で改行してから `if` を書いても同じく続きとして読むので、入れ子の `if` を括弧で囲む（`else (if b then … end if)`）。
-- `then` の直後と `else` の前後の改行は空白として扱う（[字句構造](01-01-lexical.md)の「改行による区切り」の規則 2・3）。
+- A branch can contain a single expression or multiple statements separated by line breaks (`return if x = 0 then 0 else 1 end if`).
+- An `if` immediately following `else` is parsed as a continuing branch of the same `if`, closed by a single `end if` (`if a then ... else if b then ... else ... end if`). To nest another `if` inside an `else` branch, parenthesize the nested `if` (`else (if b then ... end if)`), because writing `if` on a new line after `else` is still parsed as a continuation.
+- Line breaks immediately after `then` and immediately before or after `else` are treated as whitespace (rules 2 and 3 of "Line breaks as separators" in [Lexical structure](01-01-lexical.md)).
 
-【方針】値や処理の選択には `match` を推奨する。条件成立時だけの処理や早期リターンには、`else` のない `if` を推奨する。`else`・`else if` は有効だが非推奨とし、使っても警告は出さない。理由: 選択を分岐の並びで示し、条件成立時だけの処理と区別できるためである。
+[Provisional] `match` is recommended for selecting among values or actions. `if` without `else` is recommended for conditional side actions or early returns. `else` and `else if` remain valid but discouraged and emit no warnings. Rationale: To show selection as a list of branches and distinguish it from single-condition actions.
 
-`if` から `match` へ書き直すときは、条件の評価回数と順序、選ばれた分岐だけを評価すること、`return` の作用先を保つ。作用を持つ条件はガードに移さず、真偽値の `match` を入れ子にする。例えば次の形は、`first()` が偽のときだけ `second()` を評価する。
+When rewriting `if` to `match`, preserve the evaluation count and order of conditions, evaluating only the selected branch, and the target of `return`. Do not move effectful conditions into guards; instead nest boolean `match` expressions. For example, the following evaluates `second()` only when `first()` is false:
 
 ```text
 match first() with
@@ -273,11 +273,11 @@ match first() with
 end match
 ```
 
-`else` を省略した `if` は、Unit 型の式である。`else` のない `if` の分岐は Unit 型でなければならない。これも型検査で検査する。
+An `if` without `else` is a `Unit`-typed expression, and its branch must have type `Unit`; this is also checked by type checking.
 
-### パターンマッチ
+### Pattern matching
 
-【決定】パターンで分岐する式は、`match 対象 with` で始め、`end match` で閉じる。分岐は `case パターン ->` で始める。分岐の本体には、一つの式も、改行で区切った複数の文も書ける。本体は、次の `case` か `end match` までであり、本体の値は最後の式の値である。`->` の直後の改行は空白として扱う（[字句構造](01-01-lexical.md)の「改行による区切り」の規則 2）ので、本体が複数の文からなるときは、`->` の後で改行し、次の行から本体を書く。`with` は `match 対象` と同じ行に書く。`with` は改行による区切りの規則 3 の字句ではないので、行頭に書いた `with` は前の行の続きにならず、構文エラーになる。
+[Decision] A pattern-branching expression starts with `match target with` and ends with `end match`. Each branch begins with `case pattern ->`. A branch body can contain a single expression or multiple statements separated by line breaks. The body extends to the next `case` or `end match`, and its value is the value of its last expression. Because a line break immediately after `->` is treated as whitespace (rule 2 of "Line breaks as separators" in [Lexical structure](01-01-lexical.md)), a multi-statement body breaks the line after `->` and starts on the next line. `with` must be written on the same line as `match target`; because `with` is not a rule 3 token for line-break continuation, writing `with` at the start of the next line does not continue the preceding line and is a syntax error.
 
 ```text
 match shape with
@@ -288,33 +288,33 @@ match shape with
 end match
 ```
 
-分岐は次の分岐へ続かない（C 系の言語の `switch` のような fallthrough はない）。他の言語の書き方を持ち込んだ次の形は構文エラーとし、修正案を示す。
+Branches do not fall through to the next branch (there is no C-style `switch` fallthrough). The following forms imported from other languages are syntax errors and produce suggestions:
 
-- `switch` と書いた場合。`match 対象 with` の形を示す。
-- `case 対象 of` と書いた場合（Pascal・Haskell の書き方）。`match 対象 with` の形を示す。`of` と `when` はキーワードではない。
-- `default:` と書いた場合。`case _ ->` と書くよう示す。
-- 分岐の本体の後に `break` を書いた場合。`break` は要らないことを示す。
-- `パターン => 式`（Rust・Scala）や、`case` を付けない `パターン -> 式`（Haskell）の形で書いた場合。`case パターン -> 式` の形を示す。
+- Writing `switch`: suggests `match target with`.
+- Writing `case target of` (Pascal/Haskell style): suggests `match target with`. `of` and `when` are not keywords.
+- Writing `default:`: suggests `case _ ->`.
+- Writing `break` after a branch body: indicates that `break` is unnecessary.
+- Writing `pattern => expr` (Rust/Scala) or `pattern -> expr` without `case` (Haskell): suggests `case pattern -> expr`.
 
-パターンの中の小文字識別子は新しい変数の束縛であり、大文字識別子はデータ構成子との照合である。データ構成子は、式の中と同じく型名で修飾して書く。浮動小数のリテラルはパターンに書けない。接尾辞付きの整数では `s64` だけを定数・範囲パターンに使える。`s8`・`s16`・`s32` と `u8`・`u16`・`u32`・`u64` は使えず、束縛・ワイルドカードとガードで分岐する。パターンの意味と、網羅性・到達不能の検査は[代数的データ型とパターンマッチ](01-05-data-types.md)で定める。
+A lowercase identifier in a pattern binds a new variable, and an uppercase identifier matches a data constructor. Data constructors are qualified with their type name just as in expressions. Floating-point literals cannot appear in patterns. Among suffixed integers, only `s64` can be used in constant and range patterns; `s8`, `s16`, `s32`, `u8`, `u16`, `u32`, and `u64` cannot, and are branched on using bindings or wildcards with guards. Pattern semantics and exhaustiveness and unreachability checking are specified in [Algebraic data types and pattern matching](01-05-data-types.md).
 
-【方針】最後の包括的な分岐には、`case other ->` や `case otherCode ->` のような、外側の局所名や見えている定数と衝突しない通常の名前を推奨する。これらは予約語ではなく、対象の値を束縛する変数である。ガードのない包括的な分岐の後には、到達しない分岐を置かない。`case _ ->` も有効で、警告は出さない。この推奨は、構成子内の `_`、捨てる束縛の `_`、部分適用の `_` には適用しない。
+[Provisional] For a final catch-all branch, an ordinary name that does not collide with outer local names or visible constants — such as `case other ->` or `case otherCode ->` — is recommended. These are not reserved words, just variables binding the matched value. Do not place unreachable branches after an unguarded catch-all branch. `case _ ->` is also valid and produces no warning. This recommendation does not apply to `_` inside constructors, discarding bindings, or partial application.
 
-### 名前付き引数と関数型
+### Named arguments and function types
 
-【決定】二つ以上のパラメータを持つ通常の関数では、すべての明示引数を名前付きにしなければならない。複数の位置指定は E0449、位置指定と名前指定の混在は E0450 とする。一引数の位置指定でも、渡す関数値の契約名の一致を検査する。既定値、引数の展開、引数不足からの自動の部分適用は加えない。
+[Decision] For an ordinary function with two or more parameters, all explicit arguments must be named. Multiple positional arguments are E0449, and mixing positional and named arguments is E0450. Even for a single positional argument, the contract name of a passed function value is checked for agreement. Default values, argument spreading, and automatic partial application from missing arguments are not added.
 
-【決定】呼び出しの引数には `f(b: readB(), a: readA())` のようにパラメータ名を付けられる。指定順は宣言順と異なってよい。呼ぶ値の関数型の名前で対応付け、未知の名前、同じ位置の重複、指定漏れ、位置指定と名前指定の混在は誤りとする。引数がなければ `f()`、一つなら `f(e)` と `f(value: e)` のどちらも使える。名前付き引数のラベルは通常のパラメータと同じ小文字識別子であり、`record` は名前として使える。`_`・それ以外の予約語・修飾名は書けない。ラベルは局所の値への参照ではない。
+[Decision] Call arguments can carry parameter names as in `f(b: readB(), a: readA())`. The call order may differ from the declaration order. Arguments are matched by the parameter names of the callee's function type; unknown names, duplicate positions, missing arguments, and mixing positional and named arguments are errors. With zero arguments write `f()`; with one argument either `f(e)` or `f(value: e)` can be used. Named argument labels are ordinary lowercase identifiers like parameters, and `record` can be used as a name; `_`, other reserved keywords, and qualified names cannot be written. Labels are not references to local values.
 
-【決定】関数型は `function(a: Integer, b: Integer) -> Integer` のように、すべてのパラメータに名前を書く。名前のない旧表記は E0257 とし、名前を持つ型注釈への移行を案内する。名前は型の契約の一部であり、型内で重複させない。型内の名前は局所の値を束縛しない。名前の検査と推論は[型システム](01-06-type-system.md)に従う。
+[Decision] Function types name every parameter, as in `function(a: Integer, b: Integer) -> Integer`. The legacy unnamed form is E0257, guiding migration to named type annotations. Names are part of the type contract and must not duplicate within a function type. Names inside types do not bind local values. Name checking and inference follow [Type system](01-06-type-system.md).
 
-【決定】関数の宣言、組み込み、ラムダ、局所の関数値、型クラスのメソッド、エフェクトの操作、外部の関数は、関数型の名前で対応付ける。データ構成子の直接の構築とパターンは位置指定であり、直接の構築に名前を付けると E0456 となる。レコードの構築・更新・パターンはフィールドの規則に従い、関数の引数の展開に `..base` は使えない。属性、ハンドラの節の引数束縛、`resume` はそれぞれの専用の構文を使う。
+[Decision] Function declarations, built-ins, lambdas, local function values, type class methods, effect operations, and external functions match arguments by the names of their function types. Direct construction and patterns of data constructors are positional; naming arguments in direct construction is E0456. Record construction, update, and patterns follow field rules, and `..base` cannot be used to spread function arguments. Attributes, handler-clause parameter bindings, and `resume` use their own dedicated syntax.
 
-### ラムダ
+### Lambdas
 
-【決定】ラムダ（無名関数）は、`lambda` の後に引数の並びと本体を書く。終端付きの形は `end lambda` で閉じる。短い形は、ラムダ全体を一物理行に収め、本体を一文に限るときに終端を省略できる。`function` は、関数の宣言と関数の型に使う。関数の宣言と違い、引数の型と戻り値の型は省略でき、省略すると推論する。戻り値の型は、関数の宣言と同じく `->` の後に書く。`uses` は、戻り値の型を書いたときだけ、その後に書ける。`uses` を書かなければ、エフェクトを本体から推論する（[型システム](01-06-type-system.md)）。本体は、関数の宣言と同じく `return` で値を返す。
+[Decision] A lambda (anonymous function) writes `lambda` followed by a parameter list and body. The delimited form closes with `end lambda`. The short form can omit the closing delimiter when the entire lambda fits on a single physical line and the body is a single statement. `function` is used for function declarations and function types. Unlike function declarations, parameter types and return types can be omitted and are inferred when omitted. Return types follow `->` as in function declarations. `uses` can be written only after an explicit return type; if `uses` is omitted, effects are inferred from the body ([Type system](01-06-type-system.md)). The body returns a value with `return` just as in function declarations.
 
-【方針】一文で済むラムダは短い形を推奨する。終端付きの形も有効であり、整形器は終端を自動で増減しない。次の例では、最初は短い形、次は同じ行で閉じた終端付き、最後は次の行から本体を始める終端付きである。
+[Provisional] The short form is recommended for single-statement lambdas. The delimited form is also valid, and the formatter does not automatically add or remove closing delimiters. In the following examples, the first is the short form, the second is a single-line delimited form, and the third is a delimited form whose body starts on the next line:
 
 ```text
 bind doubled <- List.map(xs: [1, 2, 3], f: lambda(value) return value * 2)
@@ -325,7 +325,7 @@ bind makeAdder: function(x: Integer) -> function(y: Integer) -> Integer <- lambd
 end lambda
 ```
 
-外側の最後の文で短いラムダを作る場合も、次の行の終端は外側を閉じる。空行やコメント行を挟んでも対応は変わらない。
+Even when an outer lambda's last statement creates a short lambda, the closing delimiter on the next line closes the outer lambda. Blank lines or comment lines in between do not change the pairing.
 
 ```text
 bind wrap: function(x: Integer) -> Unit <- lambda(x)
@@ -333,19 +333,19 @@ bind wrap: function(x: Integer) -> Unit <- lambda(x)
 end lambda
 ```
 
-ラムダの引数には `_` を書けない（`lambda(_, x) return x end lambda` は構文エラー）。使わない引数には、`_unused` のように `_` で始まる名前を付ける（[字句構造](01-01-lexical.md)）。
+`_` cannot be written as a lambda parameter (`lambda(_, x) return x end lambda` is a syntax error). Give unused parameters a name starting with `_`, such as `_unused` ([Lexical structure](01-01-lexical.md)).
 
-本体を見出しの最後の字句より後の物理行から始めるときは、対応する `end lambda` が必要である。本体の文を複数の行に書くときも、`lambda` のブロックの中の改行は文の区切りとして働く。関数の呼び出しの丸括弧の中に書いたときも同じである（[字句構造](01-01-lexical.md)の「改行による区切り」）。LLM が Python の形で `lambda x: x + 1` と書いたときは、`lambda(x) return x + 1` の短い形を修正案として示す。全体を同じ物理行に収めるか、本体を見出しの次の行から始めて `end lambda` を付けるよう案内する。C 系の波括弧の書き方 `fn(x) { … }` で書いたときは、`lambda(x) … end lambda` の形を修正案として示す。
+When the body starts on a physical line after the last token of the header, a matching `end lambda` is required. When body statements span multiple lines, line breaks inside a `lambda` block separate statements even inside the parentheses of a function call ("Line breaks as separators" in [Lexical structure](01-01-lexical.md)). When an LLM writes Python syntax `lambda x: x + 1`, the diagnostic suggests the short form `lambda(x) return x + 1` and guides keeping the whole lambda on one physical line or starting the body on the next line with `end lambda`. When C-style braces `fn(x) { ... }` are written, the diagnostic suggests `lambda(x) ... end lambda`.
 
-【決定】見出しと同じ行に本体を始めたときは、その一文の直後の同じ物理行に対応する `end lambda` がある場合だけ終端付きとする。次の行以降の終端、外側の区切りを越えた終端は取らない。候補がなければ一行で完結する短いラムダとして読む。空行は終端の対応に影響しない。複数文・継続行・複数行のブロックを含む本体は、見出しの次の行から始める。理由: 外側の終端を内側の短いラムダが取ることを防ぎ、空行の追加や除去で本体の範囲が変わらないようにするためである。
+[Decision] When the body begins on the same line as the header, the lambda is delimited only if a matching `end lambda` immediately follows that single statement on the same physical line. Delimiters on later lines or past outer delimiters are not consumed; if no candidate exists, it is parsed as a single-line short lambda. Blank lines do not affect delimiter matching. Bodies containing multiple statements, continuation lines, or multiline blocks start on the line after the header. Rationale: To prevent an inner short lambda from consuming an outer closing delimiter and ensure adding or removing blank lines does not change body extent.
 
-見出しの行に本体を書き、次の行にそのラムダを閉じるつもりで `end lambda` を置く二行の形は受け付けない。本体を見出しの次の行へ移すか、終端まで同じ行へまとめる。外側に対応するラムダがない終端には、終端の不一致や予期しない字句の診断と、この直し方を示す。
+The two-line form that writes the body on the header line and puts `end lambda` on the next line to close that lambda is rejected; either move the body to the next line after the header or put the closing delimiter on the same line. A closing delimiter with no matching outer lambda reports a delimiter mismatch or unexpected token along with this fix.
 
-【決定】短い形の一行条件は、`lambda` の先頭から本体の最後の字句の末尾までに適用する。LF と CRLF、文字列・コメント・補間・型注釈内の改行、空白として捨てた改行も数える。末尾の行コメントと、その後の改行は本体の外側である。本体の式は通常の優先順位で読み、内側の呼び出し・リスト・型・ブロックを消費し、外側のコンマ・閉じ括弧・分岐境界・ブロック境界・行末・EOF を残す。`lambda(x) return x + 1 |> increment` のパイプは本体に入る。ラムダ自体の呼び出しは `(lambda(x) return x + 1)(3)` とする。一行で閉じた `if` や、一分岐の `match` も一つの式として書ける。複数分岐の `match` は、従来どおり分岐の間に改行が必要である。
+[Decision] The single-line condition of the short form applies from the start of `lambda` to the end of the body's last token. It counts LF and CRLF, line breaks inside strings, comments, interpolations, and type annotations, and line breaks discarded as whitespace. A trailing line comment and the line break after it lie outside the body. The body expression parses with ordinary precedence, consuming inner calls, lists, types, and blocks while leaving outer commas, closing brackets, branch boundaries, block boundaries, end-of-line, and EOF untouched. In `lambda(x) return x + 1 |> increment`, the pipe belongs to the body. Calling a lambda directly is written `(lambda(x) return x + 1)(3)`. A single-line closed `if` or single-branch `match` can also be written as a single expression; a multi-branch `match` still requires line breaks between branches.
 
-短い形も通常の文として型検査する。暗黙の戻り値は加えず、`return`・`try` の作用先、Unit の本体の終わりの扱い、`resume`・ガード・`lazy` の制限を維持する。正常な短い形の後の独立した行は外側の文である。本体に文を追加するときは、先に本体の開始を次の行へ移し、終端を付ける。改行を越える省略候補は E0254、同じ行の二文の並置は従来の文の区切りの診断になる。
+Short lambdas are type-checked as ordinary statements. No implicit return is added; `return` and `try` targets, end-of-body `Unit` handling, and restrictions on `resume`, guards, and `lazy` are preserved. A separate line following a valid short lambda is an outer statement. To add another statement to the body, first move the body start to the next line and add `end lambda`. A short-form candidate crossing a line break is E0254, and juxtaposing two statements on the same line produces the usual statement-separation diagnostic.
 
-【決定】直接の入れ子で外側か内側が短い形なら、内側のラムダ全体を括弧で囲まなければならない。直接の入れ子は、外側の式文の `return`・演算などに裸のラムダが含まれ、括弧・呼び出しの引数・束縛文などの独立した区切りで隔てられていない形である。両方が終端付きなら裸の入れ子を認める。違反は E0256 とし、内側へ括弧を付ける修正案を示す。理由: 終端の属するラムダを、括弧によって明示するためである。
+[Decision] In direct nesting where either the outer or inner lambda is short, the entire inner lambda must be enclosed in parentheses. Direct nesting means an outer expression statement's `return`, operator, or similar contains a bare lambda without an independent delimiter such as parentheses, call arguments, or a binding statement separating them. Bare nesting is allowed when both lambdas are delimited. Violations are E0256 with a suggestion to parenthesize the inner lambda. Rationale: To make unambiguous by parentheses which lambda a closing delimiter belongs to.
 
 ```text
 lambda(x) return x + 1 end lambda
@@ -353,53 +353,53 @@ lambda(x: Integer) -> Integer return x + 1 end lambda
 lambda(line: String) -> Unit uses IO Console.writeLine(line) end lambda
 ```
 
-3 行目の `uses IO` は、前述の「プログラムと宣言」と同じく簡略な書き方である。実際のスクリプトでは、`Console` のモジュールの import が要り、`uses IO` を `uses Console.Write` と書く。
+`uses IO` on line 3 is shorthand notation, as in "Programs and declarations" above; in real scripts, import the `Console` module and write `uses Console.Write`.
 
-### 演算子の優先順位と結合性
+### Operator precedence and associativity
 
-【方針】演算子の優先順位と結合性は次のとおりである。上の行ほど優先順位が低い。
+[Provisional] Operator precedence and associativity are as follows, from lowest precedence at the top to highest at the bottom:
 
-| 優先順位 | 演算子 | 結合性 |
+| Precedence | Operators | Associativity |
 |---|---|---|
-| 1 | `\|>` | 左結合 |
-| 2 | `or` | 左結合 |
-| 3 | `and` | 左結合 |
-| 4 | `=` `<>` `<` `<=` `>` `>=` | 結合しない |
-| 5 | `+` `-` | 左結合 |
-| 6 | `*` `/` `div` `mod` | 左結合 |
-| 7 | 単項の `-` `not` | 前置 |
-| 8 | 関数の呼び出し `f(...)` | 後置 |
+| 1 | `\|>` | Left-associative |
+| 2 | `or` | Left-associative |
+| 3 | `and` | Left-associative |
+| 4 | `=` `<>` `<` `<=` `>` `>=` | Non-associative |
+| 5 | `+` `-` | Left-associative |
+| 6 | `*` `/` `div` `mod` | Left-associative |
+| 7 | Unary `-` `not` | Prefix |
+| 8 | Function call `f(...)` | Postfix |
 
-`return` と `try`（後述の「`Result.Error` と `Option.None` を呼び出し元へ返す構文（初回リリース版）」）は、式の先頭に書き、右の式全体（パイプを含む）にかかる。`try` の入力は同じ深さの `or return` / `or die` の手前で終わる。どの演算子よりも弱く結び付く。ただし、`return` の値は同じ物理行で書き始めなければならず、直後の改行を越えて右の式を読まない。値を書き始めた後の改行には通常の継続の規則を使う。
+`return` and `try` ("Returning `Result.Error` and `Option.None` to the caller (first release)" below) appear at the front of an expression and apply to the entire expression to their right (including pipes). `try`'s operand ends before `or return` or `or die` at the same nesting depth. Both bind looser than all operators. However, `return`'s value must begin on the same physical line and does not cross an immediate line break; line breaks after the value has started follow the normal continuation rules.
 
-比較演算子は結合しない。`a < b < c` は構文エラーであり、`a < b and b < c` と書くよう診断で示す。
+Comparison operators do not associate. `a < b < c` is a syntax error, and the diagnostic suggests writing `a < b and b < c`.
 
-【決定】等しいを `=`、等しくないを `<>`、論理演算子を `and`・`or`・`not` と書く。`=` は、`with` の束縛、定数の宣言、型の別名の宣言にも使う。これらの `=` は名前（と型）の直後にだけ現れるので、比較の `=` と一通りに読み分けられる。局所の束縛の文は `<-` で書くので、比較の結果を束縛する文（`bind ok <- a = b`）は括弧なしで読める。書き換えのつもりで `x = 5` と書いた式文は、値が `Boolean` の式文として型検査の誤りになり、診断は変数を書き換えられないことと、`shadow x <- 5` で同じ名前を束縛し直す書き方を示す。
+[Decision] Equality is written `=`, inequality `<>`, and logical operators `and`, `or`, `not`. `=` is also used in `with` bindings, constant declarations, and type alias declarations; because these `=` tokens occur only immediately after a name (and type), they are unambiguously distinguished from comparison `=`. Because local binding statements use `<-`, binding a comparison result (`bind ok <- a = b`) parses without parentheses. An expression statement `x = 5` written intending assignment becomes a `Boolean`-valued expression statement and fails type checking, with a diagnostic explaining that variables cannot be mutated and showing how to rebind the same name with `shadow x <- 5`.
 
-【決定】整数の除算を `div`、剰余を `mod` と書く。`/` のオペランドは、`Float`・`Float32`・`Decimal` に限る（[型システム](01-06-type-system.md)の演算子の型の表）。
+[Decision] Integer division is written `div` and remainder `mod`. The operands of `/` are restricted to `Float`, `Float32`, and `Decimal` (the operator typing table in [Type system](01-06-type-system.md)).
 
-各演算子の型と意味は、[基本型の意味論](01-04-types-basic.md)と[型システム](01-06-type-system.md)で定める。
+Types and semantics of each operator are specified in [Basic types semantics](01-04-types-basic.md) and [Type system](01-06-type-system.md).
 
-【決定】数の接尾辞は、整数リテラルと浮動小数リテラルの字句の一部であり、文法に新しい式を加えない。負号は単項演算である。符号付きリテラルに直接付く負号だけは、符号込みで範囲検査する（`-128s8`）。括弧を挟む `-(128s8)` は一般の負号であり、内側の範囲外のリテラルを拒否する。符号なしの負号は `-0u16` も誤りである。理由: 最小値を表せるようにしつつ、一般の式に対する負号の型の規則を保つ。
+[Decision] Numeric suffixes are part of integer and floating-point literal tokens and add no new expression forms to the grammar. Negation is a unary operator. Only a unary `-` directly attached to a signed literal is range-checked together with the sign (`-128s8`). A parenthesized `-(128s8)` is general negation and rejects the out-of-range inner literal. Negation of unsigned types, including `-0u16`, is an error. Rationale: To allow representing minimum signed values while preserving the typing rules of general unary negation.
 
-### ドット記法
+### Dot notation
 
-【決定】ドット `.` は、モジュールの修飾と、型名によるデータ構成子の修飾にだけ使う。`.` の左には大文字識別子で書いたモジュール名か型名を、右にはそのモジュールが定める名前か、その型の構成子の名前を書く（`List.map`、`String.lines`、`Shape.Circle`）。prelude の `Option` と `Result` の構成子も、型名で修飾して書く（`Option.Some`、`Result.Error`）。
+[Decision] Dot `.` is used solely for module qualification and qualifying data constructors by type name. To the left of `.` is a module name or type name written as an uppercase identifier; to the right is a name defined by that module or a constructor of that type (`List.map`, `String.lines`, `Shape.Circle`). Prelude constructors of `Option` and `Result` are also qualified by type name (`Option.Some`, `Result.Error`).
 
-修飾に使えるモジュールは、標準ライブラリのモジュールと、import で取り込んだモジュールである（後述の「モジュールと import（初回リリース版）」、[名前・スコープ・モジュール](01-03-names-modules.md)）。
+Modules available for qualification are standard library modules and imported modules ("Modules and imports (first release)" below, [Names, scope, and modules](01-03-names-modules.md)).
 
-値に続けてドットを書く形（`xs.map(f)`、`s.length`）は構文エラーである。このとき、診断は `|>` を使った書き方（`xs |> List.map(f: f)`）を修正案として示さなければならない。レコードのフィールドも、ドットではなく型のモジュールの関数で取り出す。
+Writing a dot after a value (`xs.map(f)`, `s.length`) is a syntax error. In this case, the diagnostic must suggest writing the call with `|>` (`xs |> List.map(f: f)`). Record fields are likewise accessed via functions in the type's module rather than dots.
 
-### パイプ
+### Pipes
 
-【決定】パイプ `x |> e` は、左の値を右の関数に渡す糖衣である。
+[Decision] The pipe `x |> e` is syntactic sugar passing the left value to the function on the right.
 
-【方針】`x |> e` は、右辺 `e` の形によって次のように展開する。
+[Provisional] `x |> e` expands according to the form of the right-hand side `e`:
 
-1. `e` が関数の呼び出しであり、その直接の引数のどれもプレースホルダ `_` でなければ、`x` を宣言位置 0 に補う。引数の中に入れ子になった呼び出しのプレースホルダは数えない。例えば `x |> f(action: g(_))` は `f` の位置 0 に `x` を渡し、`action` には `g(_)` から作る関数を渡す。`e` が呼び出しを重ねた形（`g(a)(b)`）であれば、最も外側（最後）の呼び出しに加える。
-2. それ以外であれば、`e` を関数として `x` に適用した `e(x)` に展開する。`e` の直接の引数にプレースホルダを含む呼び出しの場合もこの規則による。次節の展開によって `e` は関数になるので、`x` はプレースホルダの位置に入る。
+1. If `e` is a function call none of whose direct arguments is the placeholder `_`, insert `x` at declared position 0. Placeholders in calls nested inside arguments are not counted; for example, `x |> f(action: g(_))` passes `x` at position 0 of `f` and passes the function formed from `g(_)` as `action`. If `e` is a chained call (`g(a)(b)`), insert into the outermost (final) call.
+2. Otherwise, expand to `e(x)`, applying `e` as a function to `x`. A call whose direct arguments include a placeholder also follows this rule: because the expansion in the next section turns `e` into a function, `x` fills the placeholder position.
 
-【決定】右辺 `e` が括弧で囲んだ式であれば、中身によらず規則 2 により `e(x)` に展開する。`x |> (f(a))` は `(f(a))(x)` になる。関数を返す呼び出しの結果に `x` を渡すときは、このように右辺を括弧で囲む。
+[Decision] If the right-hand side `e` is a parenthesized expression, it expands to `e(x)` by rule 2 regardless of its contents: `x |> (f(a))` becomes `(f(a))(x)`. To pass `x` to the result of a call that returns a function, parenthesize the right-hand side in this way.
 
 ```text
 lines |> List.filter(p: nonEmpty)    // List.filter(xs: lines, p: nonEmpty)
@@ -409,54 +409,58 @@ x |> lambda(v) return v * 2 end lambda              // (lambda(v) return v * 2 e
 x |> (makeHandler(config))        // (makeHandler(config))(x)
 ```
 
-`try` は右の式全体にかかるので、パイプの結果にかけるときは、パイプの先頭に書く（`try x |> f(next: a) or return` は、`x` を位置 0 に補う呼び出し全体に `try` を適用する）。
+Because `try` applies to the entire expression to its right, to apply `try` to the result of a pipe, write `try` at the start of the pipe (`try x |> f(next: a) or return` applies `try` to the whole call with `x` inserted at position 0).
 
-`x` と `e` をどの順に評価するかは[評価意味論](01-08-evaluation.md)で定める。
+The evaluation order of `x` and `e` is specified in [Evaluation semantics](01-08-evaluation.md).
 
-【決定】直接の穴がない通常の関数呼び出しへのパイプは、左辺を宣言位置 0 に補う。残りの明示引数は名前で指定する。`xs |> List.map(f: action)` は位置 0 の `xs` と `f` を渡し、`xs |> List.map(xs: ys, f: action)` は位置 0 の重複となる。空いている位置を探索しない。直接の穴がある右辺と括弧で囲んだ右辺は、先に作る関数へ一引数で適用する。穴が二つあっても自動で再部分適用しない。直接のデータ構成子への挿入は位置指定を保つ。
+[Decision] Piping into an ordinary function call without direct placeholders inserts the left-hand side at declared position 0, and remaining explicit arguments are specified by name. `xs |> List.map(f: action)` passes `xs` at position 0 and `f`, while `xs |> List.map(xs: ys, f: action)` is a duplicate at position 0; the compiler does not search for an unoccupied position. A right-hand side with direct placeholders or parentheses is applied with one argument to the function constructed first; two placeholders do not automatically re-partially-apply. Insertion into a direct data constructor preserves positional arguments.
 
-### 部分適用のプレースホルダ
+### Placeholders for partial application
 
-【決定】部分適用は、プレースホルダ `_` を使って明示する。関数はカリー化しないので、引数が足りない呼び出しは部分適用にならず、型検査の誤りになる。
+[Decision] Partial application is written explicitly using the placeholder `_`. Because functions are not curried, a call with too few arguments is not partial application and is a type error.
 
-【方針】関数の呼び出し `f(a1: e1, ..., an: en)` の引数のうち、`_` そのものであるものをプレースホルダと呼ぶ。プレースホルダを一つ以上含む呼び出しは、プレースホルダを左から順に新しい引数に置き換えたラムダに展開する。展開で使う局所変数の名前は、ソースのどこにも現れない新しい名前である。生成する関数型の契約名は元のパラメータ名を穴のソース順に並べる。局所変数の名前と契約名は区別する。合成した局所変数は既存の束縛を捕獲しない。
+[Provisional] Among the arguments of a call `f(a1: e1, ..., an: en)`, an argument that is `_` itself is a placeholder. A call containing one or more placeholders expands to a lambda replacing each placeholder from left to right with a fresh parameter. The local variable names used in the expansion are fresh names occurring nowhere in the source. The contract names of the resulting function type are the original parameter names in the source order of the placeholders. Local variable names and contract names are distinct; synthesized local variables do not capture existing bindings.
 
 ```text
 clamp(lo: 0, value: _, hi: 100) // function(value: Integer) -> Integer
-between(value: _, lo: lo, hi: _) // 穴の契約名は value, hi の順
+between(value: _, lo: lo, hi: _) // Placeholder contract names are in the order value, hi
 ```
 
-- プレースホルダが属するのは、それを直接の引数とする呼び出しだけである。`f(g(_))` で関数になるのは内側の `g(_)` だけであり、その契約名は `g` の元のパラメータから取る。
-- 呼び出しの直接の引数以外の位置（`_ + 1` など）に `_` を書くと、構文エラーとする。
-- 展開後のラムダの本体には、呼び出される関数 `f` と、プレースホルダでない引数の式がそのまま入る。これらの式を評価する時期は、展開後のラムダに従う（[評価意味論](01-08-evaluation.md)）。これらの式の中の `return` と `try` は展開後のラムダから抜け、その戻り値の型で検査する。ただし、`lazy` の本体と `match` のガードの中（内側の `lambda … end lambda` の本体の中を除く）に書いたプレースホルダを含む呼び出しでは、これらの式の中に `return` と `try` を書けない（本章の「`return`」、[エラー処理](01-09-errors.md)の「`Result.Error` と `Option.None` を呼び出し元へ返す構文 `try`」）。これらの式の中には、外側の `handle` の節の続きを再開する `resume` を書けない（ラムダの本体の中と同じ）。
+- A placeholder belongs only to the call of which it is a direct argument. In `f(g(_))`, only the inner `g(_)` becomes a function, taking its contract name from `g`'s original parameter.
+- Writing `_` anywhere other than as a direct argument of a call (such as `_ + 1`) is a syntax error.
+- The expanded lambda body contains the callee `f` and the non-placeholder argument expressions unchanged. Their evaluation timing follows the expanded lambda ([Evaluation semantics](01-08-evaluation.md)). `return` and `try` inside those expressions exit the expanded lambda and are checked against its return type. However, in a placeholder-containing call written inside a `lazy` body or a `match` guard (outside an inner `lambda ... end lambda` body), `return` and `try` cannot appear in those expressions ("`return`" in this chapter, "`try` syntax for returning `Result.Error` and `Option.None` to the caller" in [Error handling](01-09-errors.md)). `resume` resuming an outer `handle` clause's continuation cannot appear in those expressions (just as inside a lambda body).
 
-【決定】`f(b: _, a: _)` の関数型は、元の契約が `a: A, b: B` なら `function(b: B, a: A) -> R` となる。穴の順を元の宣言順へ並べ直さない。直接の位置フィールドの構成子の穴は、元のフィールド位置から `arg1`、`arg2`、… の契約名を作る。
+[Decision] The function type of `f(b: _, a: _)` is `function(b: B, a: A) -> R` when the original contract is `a: A, b: B`; placeholder order is not reordered to declaration order. Placeholders in a direct positional-field constructor generate contract names `arg1`, `arg2`, ... from the original field positions.
 
-### モジュールと import（初回リリース版）
+### Modules and imports (first release)
 
-【決定】一つのソースファイルを一つのモジュールとする。モジュールの名前は根のディレクトリからのパスで決まり、ほかのモジュールは `import` の宣言に名前を書いて取り込む。トップレベルの宣言に `public` を付けると、取り込んだ側から使える。`public(package)` を付けると、同じパッケージのモジュールからだけ使える。`public` と `(` の間には空白と改行を置いてよい。`public(package)` の後の改行は `)` の後の区切りになるため、宣言との間には置けない。括弧の中に書ける語は `package` だけであり、予約語にはしない。トップレベルには値の定義を置けない。ただし、定数式に限った定数は置ける（後述の「定数（初回リリース版）」）。トップレベルに置けるのは、import の宣言、関数の宣言、定数の宣言、型の宣言、型の別名の宣言、レコードの宣言、型クラスの宣言、エフェクトの宣言、実装の宣言である。
+[Decision] One source file is one module. A module's name is determined by its path from the root directory, and other modules are brought in by writing their names in `import` declarations. Attaching `public` to a top-level declaration makes it usable from importing modules; attaching `public(package)` makes it usable only from modules in the same package. Whitespace and line breaks may appear between `public` and `(`. Because a line break after `public(package)` becomes a separator after `)`, no line break may appear between `public(package)` and the declaration. Only `package` can appear inside the parentheses, and it is not a reserved word. Value definitions cannot appear at the top level, except for constants restricted to constant expressions ("Constants (first release)" below). Top-level items can be `import`, function, constant, type, type alias, record, type class, effect, and implementation declarations.
 
-文法の次の規則を改める。ほかの規則は「文法」と同じである。
+The following grammar rules are updated; all other rules are the same as in "Grammar".
 
 ```text
 Visibility  = "public" [ "(" "package" ")" ] .
 TopItem     = ImportDecl | [ Visibility ] FnDecl | [ Visibility ] DataDecl .
 ImportDecl  = "import" UpperIdent { "." UpperIdent } [ "as" UpperIdent ] .
 
-Type        = QualUpper [ "[" Type { "," Type } [ "," ] "]" ]
+Type        = QualUpper [ TypeArgs | ScopeArgs ]
             | "function" "(" CommaList(NamedType) ")" "->" Type [ Uses ]
             | "(" Type ")" .
+ScopeArgs   = "[" ScopeArg { "," ScopeArg } [ "," ] "]" .
+ScopeArg    = UpperIdent | StringLit | EndpointArg .
 QualUpper   = UpperIdent { "." UpperIdent } .
 Name        = { UpperIdent "." } ( LowerIdent | UpperIdent ) .
 Pattern     = ...
             | QualUpper [ "(" CommaList(Pattern) ")" ] .
 ```
 
-- import の宣言は、ファイルの中で、ほかのすべてのトップレベルの宣言より前に置く。ほかの宣言の後に import の宣言を書くと、構文エラーとする。
-- `import` の後には、取り込むモジュールの名前を、大文字の名前をドットで区切って書く（`import Lib.Text`、`import Benitoite.Unofficial.IO.Console`）。名前に当たるファイルの探し方は[名前・スコープ・モジュール](01-03-names-modules.md)で定める。
-- `as` は、import の宣言の中でだけ意味を持つ語であり、キーワードではない。`as` の後の大文字の名前で、取り込んだモジュールを使う。`as` を書かなければ、名前の最後の要素で使う。
-- 修飾した名前（`QualUpper` と `Name`）は、大文字の名前をドットでいくつでも並べられる。段の数は文法で制限しない。各段が何を指すか（名前空間、モジュール、型、構成子など）は、名前解決で左から順に決める（[名前・スコープ・モジュール](01-03-names-modules.md)の「修飾された名前の解決」）。
-- LLM がパスの文字列で取り込んだとき（`import Text from "./lib/text.bnt"`、`import "./text.bnt"`）は、名前で取り込む書き方を修正案として示す。
+`TypeArgs` and `EndpointArg` are defined in [Effect declarations and handlers (first release)](#effect-declarations-and-handlers-first-release).
+
+- `import` declarations are placed before all other top-level declarations in a file. Writing an `import` declaration after another declaration is a syntax error.
+- After `import`, write the imported module name as dot-separated uppercase names (`import Lib.Text`, `import Benitoite.Unofficial.IO.Console`). How files corresponding to names are located is specified in [Names, scope, and modules](01-03-names-modules.md).
+- `as` has meaning only inside `import` declarations and is not a keyword. The imported module is referenced by the uppercase name after `as`, or by the last segment of its name if `as` is omitted.
+- Qualified names (`QualUpper` and `Name`) can chain any number of uppercase names separated by dots; the grammar imposes no limit on segment count. What each segment refers to (namespace, module, type, constructor, and so on) is determined from left to right during name resolution ("Resolution of qualified names" in [Names, scope, and modules](01-03-names-modules.md)).
+- When an LLM imports by path string (`import Text from "./lib/text.bnt"`, `import "./text.bnt"`), the diagnostic suggests importing by module name.
 
 ```text
 import Lib.Geo
@@ -469,12 +473,12 @@ public function area(s: Geo.Shape) -> Float
 end function
 ```
 
-### ファイルの先頭の部分
+### File header
 
-【決定】ファイルの先頭の `//!` の後、最初の import か宣言の前に、言語の版、依存の記述、パッケージの名前を書ける。項目の順序は問わない。`language`・`dependency`・`package` と欄の名前は、予約語ではなく、この位置で意味を持つ語である。理由: 通常の識別子としての用途を保ち、同じ設定を入口と設定ファイルで同じ構文で書くためである。
+[Decision] After leading `//!` documentation comments and before the first `import` or declaration, a file can specify the language version, dependency declarations, and a package name, in any order. `language`, `dependency`, `package`, `limits`, and their field names are not reserved words; they carry meaning only in this position. Rationale: To preserve their use as ordinary identifiers while using the same syntax for configuration in both entry files and settings files.
 
 ```text
-language "0.0.13"
+language "0.0.14"
 
 dependency Textkit
   path "../packages/textkit"
@@ -487,31 +491,32 @@ function main() -> Unit
 end function
 ```
 
-【決定】各項目の形は次のとおりとする。値は、補間を含まない文字列リテラルに限る。
+[Decision] Each item has the following form. Values are restricted to string literals without interpolation.
 
-| 項目 | 形と欄 |
+| Item | Form and fields |
 |---|---|
-| 言語の版 | `language "MAJOR.MINOR.PATCH"` の一行。各部は ASCII の数字の並びで、`u64` に収まり、`0` 以外は `0` で始めない |
-| 依存の記述 | `dependency 別名` から `end dependency` まで。別名は大文字で始まる識別子で、`Benitoite` は使えない。欄は `path`（必須）、`hash`・`effects`（任意）。`source`・`version`・`commit` は欄として読むが、この版では使えない誤りとする |
-| パッケージの名前 | `package 名前` から `end package` まで。名前は大文字で始まる識別子。欄は `license` だけで、任意である。使用許諾の文字列の中身は検査せず、空の文字列も許す |
+| Language version | A single line `language "MAJOR.MINOR.PATCH"`. Each component is an ASCII digit sequence fitting in `u64`, with no leading `0` except `0` itself |
+| Dependency declaration | `dependency Alias` through `end dependency`. `Alias` is an uppercase identifier and cannot be `Benitoite`. Fields are `path` (required), `hash`, and `effects` (optional). `source`, `version`, and `commit` are parsed as fields but reported as errors not usable in this release |
+| Package name | `package Name` through `end package`. `Name` is an uppercase identifier. The only field is `license` (optional). The contents of the license string are not checked, and an empty string is allowed |
+| Limits | `limits` through `end limits`. At most one block may appear in the `package.bnt` header. A `limits` block in any other file header is rejected with E0931. It can be empty. Each field consists of a key and an uninterpolated string literal on one line. Entry settings allow `proof-steps`, `max-call-stack`, `wasm-memory`, `wasm-fuel`, and `wasm-transfer`. Dependency settings allow only `proof-steps` |
 
-【決定】ブロックの欄は、一行に名前と文字列を一つずつ書く。欄の順序は問わない。同じ欄を二度書くこと、知らない欄を書くこと、同じ別名の依存・言語の版・パッケージのブロックを二度書くことは誤りとする。`hash` は `sha256:` の後に小文字の 16 進数字を 64 文字続けた形に限る。理由: 設定が一意に決まり、知らない欄の診断で書ける欄の一覧を示せるようにするためである。
+[Decision] Block fields are written one name and string per line, in any order. Writing the same field twice, writing an unknown field, or writing a duplicate dependency alias, language version, or package block is an error. `hash` must be `sha256:` followed by 64 lowercase hexadecimal digits. Rationale: So configuration is uniquely determined and diagnostics for unknown fields can list the valid fields.
 
-【決定】`effects` は空の文字列か、カンマで区切ったエフェクトの名前の並びとする。各名前の前後の空白を除き、ドットで区切った各段は ASCII の大文字で始まり、ASCII の英数字と `_` だけを含む。形が合わなければ誤りとする（診断は[字句解析器と構文解析器](../02-impl/02-03-frontend.md)）。これはパッケージの命令が最後に報告した組み込みのエフェクトの記録であり、読み込み時にパッケージの中身と照合しない。理由: 更新前のエフェクトを記録に残し、変更の差を示せるようにするためである。
+[Decision] `effects` is either an empty string or a comma-separated list of effect names. After trimming leading and trailing whitespace around each name, each dot-separated segment must start with an ASCII uppercase letter and contain only ASCII alphanumerics and `_`; malformed entries are errors (diagnostics are in [Lexer and parser](../02-impl/02-03-frontend.md)). This records the built-in effects last reported by the package command and is not re-verified against package contents on load. Rationale: To keep pre-update effects on record so changes can be diffed.
 
-【決定】最初の import か宣言の後で、`language` の次が文字列、または `dependency`・`package` の次が大文字の名前である行は、先頭に書くべき項目として誤りにする。構文の形の検査と、ファイルの種類に応じた置き場所の検査を区別する。置き場所と版の意味は、[名前・スコープ・モジュール](01-03-names-modules.md)の「依存の記述と `package.bnt`」で定める。
+[Decision] After the first `import` or declaration, a line where `language` is followed by a string, or `dependency` or `package` is followed by an uppercase name, is reported as an item that must appear in the header. Syntactic validation is separated from file-kind placement validation; placement rules and version semantics are specified in "Dependency declarations and `package.bnt`" in [Names, scope, and modules](01-03-names-modules.md).
 
-【決定】ファイル単位のエフェクトの宣言は、先頭のメタデータと import 群の後、通常の宣言の前に `uses` と空でないエフェクト参照の並びを一回だけ書く。省略で空集合を表し、`uses` だけ、`uses []`、二度目の宣言、通常の宣言の後の宣言は誤りとする。宣言の後には import やメタデータを置けない。理由: 宣言の位置と回数を固定し、効力が途中で変わると解釈される形を避けるためである。
+[Decision] A file-level effect declaration is written once, after header metadata and imports and before ordinary declarations, as `uses` followed by a non-empty list of effect references. Omitting it denotes the empty set; bare `uses`, `uses []`, a second declaration, or a declaration after ordinary declarations are errors. Imports and metadata cannot follow it. Rationale: To fix the position and multiplicity of the declaration and avoid forms that look as though its effect changes mid-file.
 
-【決定】ファイルの宣言は NEWLINE かファイルの末尾で終わる。コンマ後の改行は通常の継続規則に従い、末尾のコンマも許す。個別の関数型の `uses` と異なり、二番目以降にも `Fail[MyError]` のような型引数付きの参照を書ける。関数のシグネチャに属する `uses` は、戻り値の型と同じ物理行で書き始める。本体なしの `@builtin`・`@external` の次行の `uses` も、遅いファイルの宣言として報告する。
+[Decision] A file-level declaration ends at `NEWLINE` or end of file. Line breaks after commas follow the ordinary continuation rules, and a trailing comma is allowed. Unlike function-type `uses`, references at the second or later position can also carry type arguments such as `Fail[MyError]`. A `uses` belonging to a function signature must begin on the same physical line as the return type; a `uses` on the line after a bodyless `@builtin` or `@external` is also reported as a late file-level declaration.
 
-現在の処理系はファイルの宣言の構文と元位置を保持し、検査と実行には合併後の契約を使う。package の集計・整形器・derive と try-actions の inventory は元の宣言を読む（[パッケージ](../06-tooling/06-09-packages.md)、[フォーマッタ](../06-tooling/06-03-formatter.md)、[標準ライブラリ](../03-interop/03-06-stdlib.md)、[try-actions の移行器](../../../tools/try-actions-migrate/README.md)）。`package.bnt` にはファイルの宣言を書けない。
+The current language implementation retains the syntax and source spans of file-level declarations and uses the merged contract for checking and execution; package aggregation, the formatter, and the `derive` and `try-actions` inventories read the original declaration ([Packages](../06-tooling/06-09-packages.md), [Formatter](../06-tooling/06-03-formatter.md), [Standard library](../03-interop/03-06-stdlib.md), [try-actions migrator](../../../tools/try-actions-migrate/README.md)). File-level declarations cannot be written in `package.bnt`.
 
-### レコード（初回リリース版）
+### Records (first release)
 
-【決定】レコードは `record` で宣言し、フィールドを「名前: 型」の形で一行に一つずつ並べる。値は名前付きの引数で作り、一部のフィールドを変えた値は `..` で作る。フィールドの値は、型のモジュールの関数で取り出す。レコードの宣言は、フィールドごとに同じ名前の取り出す関数をその型のモジュールに加える。レコードの型と値の意味は[代数的データ型とパターンマッチ](01-05-data-types.md)の「レコード（初回リリース版）」で定める。
+[Decision] A record is declared with `record`, listing fields one per line as `name: Type`. Values are constructed with named arguments, and values with selected fields updated are constructed with `..`. Field values are retrieved via functions in the type's module; a record declaration adds an accessor function of the same name for each field to that type's module. Record type and value semantics are specified in "Records (first release)" in [Algebraic data types and pattern matching](01-05-data-types.md).
 
-文法に次の規則を加える。
+Add the following rules to the grammar:
 
 ```text
 TopItem     = ... | [ Visibility ] RecordDecl .
@@ -544,17 +549,17 @@ function greeting(p: Person) -> String
 end function
 ```
 
-- レコードの宣言には、フィールドを一つ以上書かなければならない。`LineList(Field)` は 0 個の並びも読めるが、フィールドが一つもない宣言（`record Empty` の直後に `end record`）は構文エラーとする。
-- 構文解析は、`QualUpper` の直後の `(` の次が「小文字の名前 `:`」か `..` であれば、レコードの構築（パターンではレコードのパターン）として読む。そうでなければ、構成子の呼び出しと構成子のパターンとして読む。
-- 【方針】一部のフィールドを変えた値を作るときは、変えるフィールドを一つ以上書かなければならない。`Person(..p)` のように一つも書かない形は構文エラーとし、診断は `p` をそのまま使う書き方を修正案として示す。
-- 【方針】レコードのパターンにも、フィールドを一つ以上書かなければならない。`Person(..)` のように一つも書かない形は構文エラーとし、診断はワイルドカード `_` を使う書き方を修正案として示す。
-- レコードの構築の中には、部分適用のプレースホルダ `_` を書けない。
-- フィールドを取り出す関数は、レコードの名前で修飾した小文字の名前で書く（`Person.age`、取り込んだモジュール `Geo` のレコード `Point` では `Geo.Point.x`）。前述の「モジュールと import（初回リリース版）」の `Name` の規則がこの形を読む。修飾した名前の各段が何を指すかは[名前・スコープ・モジュール](01-03-names-modules.md)の「修飾された名前の解決」で定める。
-- 値に続けてドットを書く形（`p.name`）は、構文エラーとする。診断は `Person.name(p)` と `p |> Person.name` を修正案として示す。
+- A record declaration must contain at least one field. Although `LineList(Field)` accepts zero elements, a declaration with no fields (`record Empty` immediately followed by `end record`) is a syntax error.
+- The parser parses `QualUpper` immediately followed by `(` as record construction (or a record pattern, in pattern position) if what follows `(` is `lowercase-name :` or `..`; otherwise it parses it as a constructor call or constructor pattern.
+- [Provisional] When constructing a value with updated fields, at least one updated field must be written. Writing none (`Person(..p)`) is a syntax error, and the diagnostic suggests using `p` directly.
+- [Provisional] A record pattern must also specify at least one field. Writing none (`Person(..)`) is a syntax error, and the diagnostic suggests using the wildcard `_`.
+- Partial-application placeholders `_` cannot appear in record construction.
+- Field accessor functions are written as lowercase names qualified by the record name (`Person.age`, or `Geo.Point.x` for record `Point` in imported module `Geo`). The `Name` rule in "Modules and imports (first release)" above parses this form; what each segment of a qualified name refers to is specified in "Resolution of qualified names" in [Names, scope, and modules](01-03-names-modules.md).
+- Writing a dot after a value (`p.name`) is a syntax error, and the diagnostic suggests `Person.name(p)` and `p |> Person.name`.
 
-### 組と `bind`・`shadow` のパターン（初回リリース版）
+### Tuples and `bind`/`shadow` patterns (first release)
 
-【決定】組の型 `Pair` と `Triple` を prelude に設け、括弧のタプルは設けない。`Pair` と `Triple` はレコードではなく、構成子が一つだけの代数的データ型である。組の型と値の意味は[代数的データ型とパターンマッチ](01-05-data-types.md)で定める。
+[Decision] The tuple types `Pair` and `Triple` are provided in the prelude; parenthesized tuples are not provided. `Pair` and `Triple` are single-constructor algebraic data types rather than records. Tuple type and value semantics are specified in [Algebraic data types and pattern matching](01-05-data-types.md).
 
 ```text
 bind p <- Pair(1, "one")
@@ -566,20 +571,20 @@ match p with
 end match
 ```
 
-- 構成子は型名で修飾して書くが、構成子が一つだけで、その名前が型の名前と同じ型（`Pair`、`Triple`、利用者の同じ形の型）は例外とし、構成子を型の名前で修飾せずに書く（`Pair(1, "one")`）。文法の `Name` と `Pattern` の、段が一つの名前がこの形を読む。
-- 束縛の文の左辺に、必ず照合するパターンを書ける。文法の規則は次のように改める。必ず照合するかの判定は[代数的データ型とパターンマッチ](01-05-data-types.md)の「必ず照合するパターン（初回リリース版）」で定める。パターンの変数は、すべて新しい名前（`bind`）か、すべて見えている局所の名前（`shadow`）でなければならない（[名前・スコープ・モジュール](01-03-names-modules.md)の「シャドーイング」）。
+- Constructors are normally qualified by type name, with an exception for single-constructor types whose constructor has the same name as the type (`Pair`, `Triple`, and user types of the same shape), which are written without type-name qualification (`Pair(1, "one")`). Single-segment names in `Name` and `Pattern` parse this form.
+- The left-hand side of a binding statement can hold an irrefutable pattern. The grammar rule is updated as follows. How irrefutability is judged is specified in "Irrefutable patterns (first release)" in [Algebraic data types and pattern matching](01-05-data-types.md). Pattern variables must all be new names (`bind`) or all be visible local names (`shadow`) ("Shadowing" in [Names, scope, and modules](01-03-names-modules.md)).
 
 ```text
 BindStmt    = ( "bind" | "shadow" ) Pattern [ ":" Type ] "<-" Expr .
 ```
 
-- 括弧で囲んだ式・型・パターンをコンマで並べる形（`(1, "one")`、`(Integer, String)`、`(a, b)`）は、構文エラーとする。診断は、要素が 2 個なら `Pair`、3 個なら `Triple`、4 個以上なら `record` の宣言を修正案として示す。
+- Parenthesized comma-separated expressions, types, or patterns (`(1, "one")`, `(Integer, String)`, `(a, b)`) are syntax errors; diagnostics suggest `Pair` for 2 elements, `Triple` for 3 elements, and a `record` declaration for 4 or more.
 
-### 文字列補間（初回リリース版）
+### String interpolation (first release)
 
-【決定】文字列リテラルの中の `${e}` は、式 `e` の値を文字列にして埋め込む。字句の規則は[字句構造](01-01-lexical.md)で、`e` の型は[型システム](01-06-type-system.md)で定める。
+[Decision] `${e}` inside a string literal embeds the value of expression `e` converted to a string. Lexical rules are specified in [Lexical structure](01-01-lexical.md), and the type of `e` is specified in [Type system](01-06-type-system.md).
 
-文法に次の規則を加える。文字列補間を含む文字列リテラルは、[字句構造](01-01-lexical.md)の規則で補間の開始・中間・終わりの字句と式の字句に分かれ、構文解析はそれを次の規則で読む。
+Add the following rules to the grammar. A string literal containing string interpolation is split by the rules in [Lexical structure](01-01-lexical.md) into interpolation start, middle, and end tokens and expression tokens, which the parser reads with these rules:
 
 ```text
 Primary     = ... | InterpString .
@@ -594,32 +599,34 @@ NonZeroDigit = "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" .
 Digit       = "0" | NonZeroDigit .
 ```
 
-【決定】`${e:spec}` は書式付きの補間である。通常の完全な式 `e` を一度解析し、その直後に残るコロンから、同じ補間の `}` の直前までを元のソースの書式として読む。名前付き引数、レコードとパターンの欄、ブロック内の型注釈のコロンは式の一部である。短いラムダの本体の式に続くコロンは、ラムダ全体の後の書式の区切りとする。式の末尾とコロンの間には通常の空白を置ける。理由: 式の文法を重ねずに、式内のコロンと書式の区切りを区別するためである。
+[Decision] `${e:spec}` is formatted interpolation. The parser first parses one ordinary complete expression `e`, and reads from an immediately following colon up to just before the same interpolation's `}` as the source format specification. Colons in named arguments, record and pattern fields, and type annotations inside blocks are part of the expression. A colon following the body expression of a short lambda separates the format specification after the entire lambda. Ordinary whitespace may appear between the end of the expression and the colon. Rationale: To distinguish colons inside expressions from the format-specification separator without duplicating the expression grammar.
 
-【決定】書式内の数字は ASCII とする。幅は1〜65535、精度は0〜28とし、省略と明示した精度0を区別する。空書式、書式内の空白、符号の `-`、未知の種類、順序の違反を拒否する。精度には種類 `f`、寄せとゼロ埋めには幅が必要であり、ゼロ埋めと明示の寄せは併用できない。`#` は `b`・`o`・`x`・`X` に限る。型との適合は構文の検査と区別する。
+[Decision] Digits in a format specification are ASCII. Width is 1 to 65535 and precision is 0 to 28, distinguishing an omitted precision from an explicit precision of 0. Empty specifications, whitespace inside specifications, the `-` sign, unknown kinds, and ordering violations are rejected. Precision requires kind `f`; alignment and zero-padding require a width; zero-padding and explicit alignment cannot be combined. `#` is restricted to `b`, `o`, `x`, and `X`. Type compatibility is checked separately from syntactic validity.
 
-【決定】書式の構文・範囲・指定の組み合わせと型の適合を実行前に検査する。適合した書式は定数式と実行時の補間で使え、書式なしの型と実行の規則も保つ。`fmt` は有効な書式を保持する。
+[Decision] Format syntax, bounds, option combinations, and type compatibility are checked before execution. Valid format specifications can be used in constant expressions and runtime interpolation while preserving the typing and evaluation rules of unformatted interpolation. `fmt` preserves valid format specifications.
 
-パターンには `StringLit` だけを書けるので、文字列補間は書けない。
+Because patterns accept only `StringLit`, string interpolation cannot appear in patterns.
 
 ```text
 Console.writeLine("${name} is ${age} years old")
 ```
 
-### 型クラス（初回リリース版）
+### Type classes (first release)
 
-【決定】型クラスは `trait` で宣言し、`implement` で実装する。関数の型パラメータには `[T: Show]` の形で制約を付ける。一つの型パラメータに複数の制約を付けるときは、`&` でつなぐ（`[T: Show & equality]`）。型クラスの規則は[型システム](01-06-type-system.md)で定める。
+[Decision] Type classes are declared with `trait` and implemented with `implement`. Constraints on a function's type parameter are written `[T: Show]`; multiple constraints on one type parameter are joined with `&` (`[T: Show & equality]`). Type class rules are specified in [Type system](01-06-type-system.md).
 
-【決定】制約の位置には、型クラスの名前のほかに、組み込みの制約 `equality`（等値の型である）と `key`（鍵の型である）を書ける。型クラスは、`trait Monoid[T: Semigroup]` の形で上位の型クラスを持てる。
+[Decision] Besides type class names, constraint positions accept the built-in constraints `equality` (is an equality type) and `key` (is a key type). A type class can have superclasses written `trait Monoid[T: Semigroup]`.
 
-文法に次の規則を加え、`FnTypeParam` を改める。
+Add the following rules to the grammar and update `FnTypeParam`:
 
 ```text
 TopItem     = ... | [ Visibility ] TraitDecl | ImplDecl .
 TraitDecl   = "trait" UpperIdent "[" TypeParamDecl [ ":" QualUpper { "&" QualUpper } ] "]"
               LineList(MethodSig) "end" "trait" .
 MethodSig   = "function" LowerIdent [ FnTypeParams ] "(" CommaList(Param) ")" "->" Type [ Uses ] .
-ImplDecl    = "implement" [ FnTypeParams ] QualUpper "[" Type "]" LineList(FnDecl) "end" "implement" .
+ImplDecl    = "implement" [ FnTypeParams ] QualUpper "[" Type "]" LineList(ImplMethod) "end" "implement" .
+ImplMethod  = [ ProofStepsAttribute [ NL ] ] FnDecl .
+ProofStepsAttribute = "@" "proofSteps" "(" IntLit ")" .
 
 FnTypeParam = "effect" UpperIdent
             | TypeParamDecl [ ":" Constraint { "&" Constraint } ] .
@@ -627,48 +634,48 @@ Constraint  = QualUpper | LowerIdent .
 TypeParamDecl = UpperIdent [ "[" "_" { "," "_" } "]" ] .
 ```
 
-- `F[_]` は、型構成子を表す型パラメータを宣言する。`_` の個数が、型構成子がとる引数の個数である。
-- 利用者のソースでは、`Constraint` の `LowerIdent` は、組み込みの制約 `equality` か `key` でなければならない。それ以外の小文字の名前を書くと構文エラーとする。標準ライブラリのソースでは、組み込みの制約 `ordered` も書ける（[標準ライブラリ](../03-interop/03-06-stdlib.md)の「標準ライブラリのソースの書き方」）。利用者のソースに `ordered` を書いたときの診断は、標準ライブラリでだけ使える制約であることを示す。`equality` と `key` はキーワードではなく、制約の位置でだけこの意味を持つ。ほかの位置では、変数などの名前に使える。型クラスの名前は大文字で始まるので、制約の位置の小文字の名前と取り違えることはない。組み込みの制約を書ける型パラメータの規則は[型システム](01-06-type-system.md)で定める。
-- `trait` の型パラメータの後の `:` に続く名前は、上位の型クラスである。上位の型クラスの位置には、組み込みの制約を書けない。
-- 一つの `trait` の中で、二つのメソッドに同じ名前を付けると誤りとする。違う型クラスのメソッドどうしは、同じ名前でもよい。
-- `implement` の中の関数の宣言には、`public` と `public(package)` を付けない。`implement` にも付けない。
-- 【方針】実装は、プログラム全体で有効である。どのモジュールで型クラスの制約を解くときも、プログラムを構成するすべてのモジュールの実装から探す。孤立した実装と重なる実装を誤りとするので、使える実装は一つに決まる（[型システム](01-06-type-system.md)）。
-- `M.C.m`（三つ目が小文字の名前）は、取り込んだモジュール `M` の型クラス `C` のメソッド `m` を表す。
-- `implement Person ... end implement` のように、型クラスの名前を書かない `implement` は構文エラーとする。診断は、トップレベルの関数として書く方法を修正案として示す。
+- `F[_]` declares a type parameter representing a type constructor; the number of `_` placeholders is the number of arguments the type constructor takes.
+- In user source, `LowerIdent` in `Constraint` must be the built-in constraint `equality` or `key`; any other lowercase name is a syntax error. Standard library source may also write the built-in constraint `ordered` ("Writing standard library source" in [Standard library](../03-interop/03-06-stdlib.md)); writing `ordered` in user source produces a diagnostic stating that the constraint is usable only in the standard library. `equality` and `key` are not keywords and have this meaning only in constraint position; elsewhere they can be used as variable or other names. Because type class names begin with an uppercase letter, they cannot be confused with lowercase names in constraint position. Rules governing which type parameters may carry built-in constraints are specified in [Type system](01-06-type-system.md).
+- Names following `:` after a `trait`'s type parameter are superclasses; built-in constraints cannot appear in superclass position.
+- Giving two methods in the same `trait` the same name is an error; methods in different type classes may share a name.
+- Function declarations inside `implement` do not take `public` or `public(package)`, nor does `implement` itself.
+- [Provisional] Implementations are in effect across the whole program. Whenever a type class constraint is solved in any module, implementations from all modules in the program are searched. Because orphan instances and overlapping implementations are errors, the applicable implementation is uniquely determined ([Type system](01-06-type-system.md)).
+- `M.C.m` (with a lowercase third segment) refers to method `m` of type class `C` in imported module `M`.
+- An `implement` without a type class name (`implement Person ... end implement`) is a syntax error, and the diagnostic suggests writing top-level functions instead.
 
-### `Result.Error` と `Option.None` を呼び出し元へ返す構文（初回リリース版）
+### Returning `Result.Error` and `Option.None` to the caller (first release)
 
-【決定】失敗を呼び出し元へ返すか、終了する処置を選ぶ前置の `try` を設ける。意味は[エラー処理](01-09-errors.md)で定める。文法の規則は次のように改める。
+[Decision] Prefix `try` is provided to choose between returning failure to the caller or terminating. Semantics are specified in [Error handling](01-09-errors.md). The grammar rules are updated as follows:
 
 ```text
 Expr        = "return" Expr
             | "try" TryOperand [ "or" TryAction ]
             | PipeExpr .
-TryOperand  = Expr . (* 同じ深さの or return / or die の手前で終える。詳細は try の節。 *)
+TryOperand  = Expr . (* Ends before or return / or die at the same nesting depth. See the try section. *)
 TryAction   = "return" | "die" [ "(" Expr ")" ] .
 ```
 
-- `try` は右の式全体（パイプを含む）にかかる。`try e |> f(_) or return` は `try f(e) or return` である。同じ深さの `or return` / `or die` は入力の終わりとし、失敗時の処置として読む。`or return` は値を取らない。`try r or return` と裸の `try r` は、型と評価の意味が同じである。
-- `or` の後が `return` / `die` でなければ通常の Boolean の演算子として読む。`try r or flag or return` は `try (r or flag) or return` である。括弧・引数・ラムダ・ブロックの内側では、その範囲の式を読む。内側の `try` が処置を先に取り、`try try r or return or return` は内外それぞれの処置になる。
-- 処置の解析は、外側の閉じ括弧・コンマ・`then`・`do`・`with case`・`case`・`else`・`end` を消費しない。内側の `match` のガードは、その内側の式として読む。ガードに直接書いた `try` は裸と明示形のどちらも E0218 とし、ガード内のラムダの本体には書ける。
-- 明示形の後に演算子・呼び出し・型適用を続けるときは、`(try r or return) + 1` のように明示形を括弧で囲む。囲まず続ければ E0259、`try r or return extra` のように処置へ値を付ければ E0258 とする。外側の `try` が待つ処置は E0259 にしない。
-- `or` の前後の改行は式の継続となる。`return` 直後の改行は、普通の `return` と同じく、括弧内でも次の字句によらず文を終える。この処置は値を取らないため、普通の `return` の値の欠落とは区別する。引数では `or return,`、括弧の式では `or return)` のように区切りを同じ行に書く。短いラムダは処置を含めて一物理行に収める。
-- `or die` は失敗時に終了操作を行い、`or die(message)` は純粋な String の説明を付ける。型と評価は[エラー処理](01-09-errors.md#失敗時に終了する処置)に従う。`die()` と `die(a, b)` は E0258 とする。単独の `die` は E0201 とし、`try` の処置を案内する。
-- `die` の説明の開き括弧は、`die` と同じ物理行で始める。括弧の外では、処置の `die` と説明の閉じ括弧の後の改行で文を終え、次行の括弧や演算子を取り込まない。説明の括弧内は通常の継続規則に従う。短いラムダは説明の閉じ括弧まで一物理行に収める。説明から直接の `return`・`try` は E0218 とし、内側のラムダには通常の関数境界を作る。
-- フォーマッタは裸・明示 return・die と説明の選択を保ち、裸の形へ `or return` を足さない。
-- LLM が例外を捕らえる構文のつもりで `try { … } catch` と書いたとき（`{` は字句として受け付けない記号）は、例外を捕らえる構文がないこと（[エラー処理](01-09-errors.md)の「例外」）と、`Result` か `Option` を返す式に `try` を付けることを示す。
+- `try` applies to the entire expression to its right (including pipes): `try e |> f(_) or return` is `try f(e) or return`. An `or return` or `or die` at the same nesting depth terminates the operand and is parsed as the failure action. `or return` takes no value. `try r or return` and bare `try r` have the same typing and evaluation semantics.
+- If `or` is not followed by `return` or `die`, it is parsed as the ordinary `Boolean` operator: `try r or flag or return` is `try (r or flag) or return`. Inside parentheses, arguments, lambdas, or blocks, the operand is parsed within that delimited scope. An inner `try` claims its action first, so `try try r or return or return` attaches one action to the inner `try` and one to the outer `try`.
+- Action parsing does not consume outer closing brackets, commas, `then`, `do`, `with case`, `case`, `else`, or `end`. An inner `match` guard is parsed as its own inner expression. Writing `try` directly in a guard — whether bare or explicit — is E0218, whereas it can appear inside the body of a lambda within a guard.
+- To follow an explicit action form with an operator, call, or type application, parenthesize it as `(try r or return) + 1`. Continuing without parentheses is E0259, and attaching a value to the action as in `try r or return extra` is E0258. An action awaited by an enclosing `try` does not trigger E0259.
+- Line breaks before and after `or` continue the expression. A line break immediately after `return` ends the statement regardless of brackets or the next token, just like ordinary `return`; because this action takes no value, it is distinguished from ordinary `return` with a missing value. In call arguments write `or return,` and in parenthesized expressions write `or return)` with the delimiter on the same line. A short lambda fits on one physical line including its action.
+- `or die` terminates on failure, and `or die(message)` attaches a pure `String` explanation. Typing and evaluation follow [Error handling](01-09-errors.md#termination-action-on-failure). `die()` and `die(a, b)` are E0258. Standalone `die` is E0201 and guides toward `try` actions.
+- The opening parenthesis of `die`'s explanation must start on the same physical line as `die`. Outside brackets, a line break after action `die` or after the closing parenthesis of its explanation ends the statement and does not consume brackets or operators on the next line. Inside the explanation's parentheses, normal continuation rules apply. A short lambda fits on one physical line through the closing parenthesis of the explanation. Direct `return` or `try` inside the explanation is E0218, while an inner lambda creates a normal function boundary.
+- The formatter preserves the choice among bare, explicit `or return`, and `or die` (with or without explanation) and does not add `or return` to bare forms.
+- When an LLM writes `try { ... } catch` intending exception handling (`{` is a rejected symbol), the diagnostic explains that Benitoite has no exception-catching syntax ("Exceptions" in [Error handling](01-09-errors.md)) and shows prefixing `try` to an expression returning `Result` or `Option`.
 
-### 明示遅延（初回リリース版）
+### Explicit laziness (first release)
 
-【決定】`lazy ... end lazy` は、ブロックを評価せずに `Lazy[T]` の値を作る。意味は[評価意味論](01-08-evaluation.md)で定める。
+[Decision] `lazy ... end lazy` creates a `Lazy[T]` value without evaluating its block. Semantics are specified in [Evaluation semantics](01-08-evaluation.md).
 
 ```text
 Primary     = ... | "lazy" Body "end" "lazy" .
 ```
 
-### リソーススコープ（初回リリース版）
+### Resource scopes (first release)
 
-【決定】`with x = e do ... end with` は、`e` の値のリソースを `x` に束縛してブロックを評価し、ブロックを抜けるときに解放する。意味は[リソース管理](01-10-resources.md)で定める。
+[Decision] `with x = e do ... end with` binds the resource value of `e` to `x`, evaluates the block, and releases the resource when exiting the block. Semantics are specified in [Resource management](01-10-resources.md).
 
 ```text
 Primary     = ... | WithExpr .
@@ -676,13 +683,13 @@ WithExpr    = "with" WithBind { "," WithBind } "do" Body "end" "with" .
 WithBind    = LowerIdent "=" Expr .
 ```
 
-`with` の並びのコンマの後では改行してよい（コンマの直後の改行は、[字句構造](01-01-lexical.md)の「改行による区切り」の規則 2 で空白として扱う）。束縛の並びの後に `do` を書き、本体を続け、`end with` で閉じる。`do` は、束縛の式と本体の区切りを字句で示す。
+Line breaks may follow commas in a `with` binding list (a line break immediately after a comma is treated as whitespace by rule 2 of "Line breaks as separators" in [Lexical structure](01-01-lexical.md)). Write `do` after the binding list, followed by the body, and close with `end with`. `do` lexically separates the binding expressions from the body.
 
-`with` は、`match` と `handle` の分岐の並びの始まりにも使う。文法の上では、`match 対象` と `handle 本体` の後の `with` は分岐の並びの始まりであり、それ以外の位置の `with` はリソーススコープである。分岐の並びの `with` の次の字句は `case`、リソーススコープの `with` の次の字句は束縛する名前なので、字句の上でも見分けられる（[字句構造](01-01-lexical.md)の「改行による区切り」）。
+`with` is also used to begin the branch lists of `match` and `handle`. Grammatically, `with` after `match target` or `handle body` starts a branch list, whereas `with` in any other position is a resource scope. Because the next token after a branch-list `with` is `case` while the next token after a resource-scope `with` is a binding name, the two are also distinguishable lexically ("Line breaks as separators" in [Lexical structure](01-01-lexical.md)).
 
-### パターンの拡張（初回リリース版）
+### Pattern extensions (first release)
 
-【決定】`match` の分岐には、コンマで区切って複数のパターン（選択肢）を並べ、パターンの後に `if 条件` のガードを書ける（`case 1, 2 -> …`、`case n if n > 0 -> …`）。パターンには、範囲とリストのパターンを書ける。意味と網羅性の規則は[代数的データ型とパターンマッチ](01-05-data-types.md)の「パターンの拡張（初回リリース版）」で定める。文字の全域を覆う範囲は、`bind`・`shadow` の必ず照合するパターンの一部にも書ける。束縛の文にコンマの選択肢は書けない。
+[Decision] A `match` branch can list multiple comma-separated patterns (alternatives) and attach a guard `if condition` after the patterns (`case 1, 2 -> ...`, `case n if n > 0 -> ...`). Patterns can include range patterns and list patterns. Semantics and exhaustiveness rules are specified in "Pattern extensions (first release)" in [Algebraic data types and pattern matching](01-05-data-types.md). A range covering all characters can also appear inside an irrefutable pattern of `bind` or `shadow`. Comma-separated alternatives cannot appear in binding statements.
 
 ```text
 Arm         = "case" Pattern { "," Pattern } [ "if" Expr ] "->" ArmBody .
@@ -693,14 +700,14 @@ RangeEnd    = [ "-" ] IntLit | CharLit .
 ListPatElem = Pattern | ".." [ LowerIdent ] .
 ```
 
-- 分岐の最も外側のコンマは、選択肢の区切りである。構成子のパターンの引数の中のコンマは、括弧の中にあるので選択肢の区切りにならない。
-- ガードの `if` は、`end if` で閉じない。`case` の後、分岐の `->` までに現れる `if` はガードであり、`if` の式として読まない。ガードの中に `if` の式を書くときは、括弧で囲む。
-- 範囲の `..` の前後には、同じ種類のリテラルを書く。
-- LLM が選択肢を `|` で書いたとき（`case 1 | 2 ->`）、ガードを `when` や `where` で書いたとき、範囲を `..=`・`..<`・`...` で書いたときは、Benitoite の書き方を修正案として示す。
+- Outermost commas in a branch separate alternatives. Commas inside constructor pattern arguments are inside parentheses and do not separate alternatives.
+- A guard's `if` is not closed with `end if`. An `if` appearing after `case` and before the branch's `->` is a guard, not an `if` expression. To write an `if` expression inside a guard, enclose it in parentheses.
+- Both sides of `..` in a range must be literals of the same kind.
+- When an LLM writes alternatives with `|` (`case 1 | 2 ->`), guards with `when` or `where`, or ranges with `..=`, `..<`, or `...`, diagnostics suggest the Benitoite syntax.
 
-### リストの展開（初回リリース版）
+### List spreading (first release)
 
-【決定】リストリテラルの要素の一つを、展開 `..e` にできる。展開は、`e` の値のリストの要素を、その位置に並べる。展開を書ける位置と数は、リストのパターンの `..` と同じである。一つのリストリテラルに一つまで、どの位置にも書ける。型は[型システム](01-06-type-system.md)で、評価の順序と大きさの上限は[評価意味論](01-08-evaluation.md)で定める。
+[Decision] One element of a list literal can be a spread `..e`, placing the elements of `e`'s list at that position. The allowed position and count of spreads are the same as `..` in list patterns: at most one per list literal, at any position. Typing is specified in [Type system](01-06-type-system.md), and evaluation order and size limits are specified in [Evaluation semantics](01-08-evaluation.md).
 
 ```text
 Primary     = ... | "[" [ ListElem { "," ListElem } [ "," ] ] "]" .
@@ -718,13 +725,13 @@ function insertByCount(pair: Pair[String, Integer], xs: List[Pair[String, Intege
 end function
 ```
 
-- 一つのリストリテラルに展開を二つ以上書いたとき（`[..xs, ..ys]`）は構文エラーとし、診断は `List.concatenate` で書く修正案を示す。
-- JavaScript の `...xs` や Python の `*xs` の形で要素を書いたときは、`..xs` を修正案として示す。
-- 展開の `..` の後には式を書く。パターンと違い、`..` だけの要素（`[x, ..]`）は書けない。
+- Writing two or more spreads in a single list literal (`[..xs, ..ys]`) is a syntax error, and the diagnostic suggests using `List.concatenate`.
+- Writing JavaScript `...xs` or Python `*xs` produces a suggestion to write `..xs`.
+- `..` in a spread is followed by an expression; unlike in patterns, bare `..` (`[x, ..]`) cannot appear.
 
-### エフェクトの宣言とハンドラ（初回リリース版）
+### Effect declarations and handlers (first release)
 
-【決定】利用者が定義するエフェクトは、モジュールのトップレベルで `effect 名前 … end effect` と宣言し、操作を `function` の形で並べる。操作は、エフェクトを宣言したモジュールの関数である。ハンドラは `handle 本体 with case 操作(引数) -> 節 … end handle` と書き、節の中で `resume(値)` によって本体の続きを再開する。意味は[エフェクト](01-07-effects.md)の「利用者が定義するエフェクトとハンドラ（初回リリース版）」で、型付けは[型システム](01-06-type-system.md)で定める。
+[Decision] A user-defined effect is declared at module top level with `effect Name ... end effect`, listing its operations in `function` form. Operations are functions of the module declaring the effect. A handler is written `handle body with case op(args) -> clause ... end handle`, resuming the continuation of `body` with `resume(value)` inside a clause. Semantics are specified in "User-defined effects and handlers (first release)" in [Effects](01-07-effects.md), and typing is specified in [Type system](01-06-type-system.md).
 
 ```text
 TopItem     = ... | [ Visibility ] EffectDecl .
@@ -745,18 +752,18 @@ EndpointArg = StringLit "," PortArg .
 PortArg     = IntLit [ ".." IntLit ] .
 ```
 
-- 標準の `File.Read`・`File.Write` は、補間のない文字列リテラルでパスの範囲引数を書く。複数の文字列を並べる略記は、同じ名前の原子の列へ展開する。`Http.Connect` は、ホストの文字列とポートの整数または閉区間の組を反復する。`Http.Connect["a.example", 443, "192.168.1.0/24", 80..81]` は二原子である。末尾のコンマを認め、空の角括弧と組の部分省略は拒否する。範囲を省略した名前は全対象の範囲（Top）を表す。
-- 範囲引数には、式・文字列補間・定数参照を使えない。型を始める字句と範囲の字句を区別して解析し、解決した名前に従って引数の種類を検査する。`File.Write[Integer]` は E0520、`Failure.Fail["x"]` と利用者のエフェクトへの引数は E0513 とする。構文として回復できない入力は通常の構文診断とする。範囲の字句と正規化は[エフェクト](01-07-effects.md#閉じた範囲引数)で定める。
-- 標準の `Failure.Fail[E]` だけが値の型引数を一つ取る。`import Benitoite.Unofficial.Failure` で明示的に取り込み、`uses Failure.Fail[E]` と書く。一般の `effect L[E]` は宣言できない。他のエフェクトへの型引数と、Fail の型引数の省略・過不足は E0513 とする。
-- 二つ目以降の型引数付きエフェクト参照は、モジュール名で修飾する。修飾のない `uses A, List[Integer]` は、従来どおり関数型を括弧で囲む E0209 の修正案を出す。
-- Fail の節は `case Failure.raise(error) -> ...` と書く。節から handle 全体の結果を返し、`resume` は書けない（E0516）。普通の操作の節と混ぜた場合は E0518 とし、handle を入れ子にする修正案を示す。
-- 操作の宣言には `uses` を書けない。操作の型パラメータの並びに、エフェクト変数と型構成子を表す型パラメータ（`F[_]`）は宣言できない。操作の値の型パラメータには、組み込みの制約（`equality`・`key`）と型クラスの制約を書ける。複数の制約は関数と同じく `&` でつなぐ。
-- `handle` の本体は、節の並びを始める `with` までである。節の本体は、`match` の分岐と同じく、次の `case` か `end handle` までであり、節の値は最後の式の値である。
-- `case` の後には、操作の名前を、式の中で操作を呼ぶときと同じ形で書く。同じモジュールで宣言したエフェクトの操作は修飾せずに（`case write(message) ->`）、ほかのモジュールの操作はモジュールの名前で修飾して（`case Logging.write(message) ->`、`case Console.writeLine(s) ->`）書く。続けて、引数の数だけ名前か `_` を並べる。パターンは書けない。一つの `handle` に、同じ操作の節を二つ書くと誤りとする。
-- `resume` は、`handle` の節の中に直接書く。節の中のラムダの中、`lazy` の本体の中、`match` のガードの中、プレースホルダを含む呼び出しの呼ばれる関数とプレースホルダでない引数の中、節の外に書くと誤りとする。ガードやプレースホルダの引数の中に書いた `handle` の節の中には、その節の `resume` を書ける。
-- `uses` には、ほかのモジュールのエフェクトを、モジュールの名前で修飾して書く（`Logging.Log`、`Console.Write`）。同じモジュールで宣言したエフェクトは修飾せずに書く。
-- エフェクトの名前を、宣言したモジュールと同じ名前にすると誤りとする。操作の名前が、同じモジュールのトップレベルの関数や定数の名前と同じときも誤りとする。
-- ハンドラを他の言語の書き方（`with handler do …` など、式を読む位置の先頭に `with` を書いてハンドラを付けようとした形）で書いたとき、節を `when 操作(引数):` と書いたときは、`handle … with case … -> … end handle` の形を修正案として示す。
+- Standard `File.Read` and `File.Write` take path scope arguments written as uninterpolated string literals. Listing multiple strings is shorthand expanding to a sequence of atoms with the same effect name. `Http.Connect` repeats pairs of a host string and a port integer or closed integer range: `Http.Connect["a.example", 443, "192.168.1.0/24", 80..81]` is two atoms. Trailing commas are allowed; empty brackets and partial pairs are rejected. An effect name without scope arguments denotes the full target range (`Top`).
+- Expressions, string interpolation, and constant references cannot appear in scope arguments. The parser distinguishes tokens starting types from tokens starting ranges and checks argument kinds according to the resolved name: `File.Write[Integer]` is E0520, while `Failure.Fail["x"]` and arguments to user effects are E0513. Input that cannot be recovered syntactically produces ordinary syntax diagnostics. Range tokens and normalization are specified in [Effects](01-07-effects.md#closed-scope-arguments).
+- Only standard `Failure.Fail[E]` takes one value type argument. Import it explicitly with `import Benitoite.Unofficial.Failure` and write `uses Failure.Fail[E]`. General `effect L[E]` cannot be declared. Type arguments on other effects, or missing/extra type arguments on `Fail`, are E0513.
+- A second or subsequent effect reference with type arguments must be qualified with a module name. Unqualified `uses A, List[Integer]` continues to emit the E0209 suggestion to parenthesize the function type.
+- A `Fail` clause is written `case Failure.raise(error) -> ...`. The clause returns the overall result of `handle` and cannot contain `resume` (E0516). Mixing it with ordinary operation clauses is E0518 with a suggestion to nest `handle` expressions.
+- Operation declarations cannot have `uses`. Effect variables and type-constructor type parameters (`F[_]`) cannot be declared in an operation's type parameter list. Value type parameters of operations can carry built-in constraints (`equality`, `key`) and type class constraints, joined with `&` as on functions.
+- The body of `handle` extends to the `with` starting the clause list. Each clause body extends to the next `case` or `end handle`, just like a `match` branch, and its value is the value of its last expression.
+- After `case`, write the operation name in the same form used to call it in expressions: unqualified for operations of effects declared in the same module (`case write(message) ->`), and module-qualified for operations from other modules (`case Logging.write(message) ->`, `case Console.writeLine(s) ->`). Follow with one name or `_` per parameter; patterns cannot be written. Writing two clauses for the same operation in one `handle` is an error.
+- `resume` must appear directly inside a `handle` clause. Writing it inside a lambda in a clause, inside a `lazy` body, inside a `match` guard, inside the callee or non-placeholder arguments of a placeholder-containing call, or outside any clause is an error. Inside a `handle` clause written within a guard or placeholder argument, that clause's own `resume` can be written.
+- In `uses`, effects from other modules are qualified by module name (`Logging.Log`, `Console.Write`), while effects declared in the same module are written unqualified.
+- Giving an effect the same name as its declaring module is an error. Giving an operation the same name as a top-level function or constant in the same module is also an error.
+- When a handler is written in another language's syntax (such as `with handler do ...`, attempting to attach a handler with `with` at the start of an expression) or clauses are written `when op(args):`, diagnostics suggest `handle ... with case ... -> ... end handle`.
 
 ```text
 effect Log
@@ -779,18 +786,19 @@ function total(items: List[Integer]) -> Integer uses Console.Write
 end function
 ```
 
-この例は、`import Benitoite.Unofficial.IO.Console` を書いたモジュールの中にあるとする。
+This example assumes a module containing `import Benitoite.Unofficial.IO.Console`.
 
-### 属性（初回リリース版）
+### Attributes (first release)
 
-【決定】トップレベルの宣言の前に、属性を書ける。評価の意味を変える属性は `@builtin` と `@external` だけであり、`@builtin` は本体のない関数、`@external` は本体のない関数と右辺のない型の宣言に付ける。`@extensible` は型検査での使用条件を変え、`@opaque` は名前解決で内部表現の使用を宣言モジュールに限る。ほかの属性は、型付けと評価の意味を変えず、処理系や道具が宣言をどう扱うかを表す。理由: 本体を別の実装から与える宣言を属性で表し、予約語を増やさないためである。
+[Decision] Attributes can be attached before top-level declarations. Before a method inside `implement`, only `@proofSteps` is permitted. The only attributes that alter evaluation semantics are `@builtin` and `@external`: `@builtin` attaches to bodyless functions, and `@external` attaches to bodyless functions and right-hand-side-less type declarations. `@extensible` changes usage requirements during type checking, `@opaque` restricts use of internal representation to the declaring module during name resolution, and `@proofSteps` sets the static decision step limit for refinements. Other attributes do not alter typing or evaluation semantics and indicate how the language implementation or tools handle the declaration. Rationale: To express declarations whose bodies come from another implementation via attributes without adding reserved words.
 
-文法の `TopItem` を次のように改める。それまでの節で定めた `TopItem` の選択肢のうち、import の宣言以外を `Decl` にまとめ、その前に属性を書けるようにする。後の節は、`Decl` に選択肢を加える。
+Update `TopItem` in the grammar as follows. All previously defined `TopItem` alternatives except `ImportDecl` are grouped under `Decl` so attributes can precede them; later sections add alternatives to `Decl`.
 
 ```text
 TopItem     = ImportDecl | AttrDecl .
 AttrDecl    = { Attribute [ NL ] } Decl .
-Attribute   = "@" LowerIdent [ "(" CommaList(StringLit) ")" ] .
+Attribute   = "@" LowerIdent [ "(" CommaList(StringLit) ")" ]
+            | "@" "proofSteps" "(" IntLit ")" .
 Visibility  = "public" [ "(" "package" ")" ] .
 Decl        = [ Visibility ] FnDecl
             | [ Visibility ] DataDecl
@@ -800,25 +808,26 @@ Decl        = [ Visibility ] FnDecl
             | ImplDecl .
 ```
 
-- 属性は、宣言の前の行か、同じ行の宣言の前に書く。一つの宣言に複数の属性を書ける。
-- 属性の引数は、文字列補間を含まない文字列リテラルに限る。
-- 属性の名前は小文字識別子であり、`external`・`test`・`deprecated`・`builtin`・`extensible`・`opaque` 自体は予約しない。
-- 利用者のソースに書ける属性は次の五つに限る。ほかの名前の属性は誤りとし、診断は書ける属性の一覧を示す。一つの宣言に同じ属性を二度書くと誤りとする。
-- 標準ライブラリのソースでは、組み込みの関数を宣言する属性 `@builtin("名前")` も書ける。`@builtin` を付けた関数の宣言は、`Body "end" "function"` を書かず、シグネチャ（`Uses` まで）で終える（[標準ライブラリ](../03-interop/03-06-stdlib.md)の「標準ライブラリのソースの書き方」）。利用者のソースに書くと誤りとする。
+- Attributes are written on a preceding line or on the same line before the declaration. Multiple attributes can be attached to a single declaration.
+- Except for `@proofSteps`, attribute arguments are restricted to string literals without string interpolation.
+- Attribute names are lowercase identifiers; `external`, `test`, `deprecated`, `builtin`, `extensible`, `opaque`, and `proofSteps` themselves are not reserved.
+- User source is limited to the six attributes below. Any other attribute name is an error, and the diagnostic lists the valid attributes. Attaching the same attribute twice to one declaration is an error.
+- Standard library source can also use `@builtin("name")` to declare built-in functions. A function declaration carrying `@builtin` omits `Body "end" "function"` and ends with its signature (through `Uses`; "Writing standard library source" in [Standard library](../03-interop/03-06-stdlib.md)). Writing `@builtin` in user source is an error.
 
-| 属性 | 付けられる宣言 | 意味 |
+| Attribute | Allowed declarations | Meaning |
 |---|---|---|
-| `@external("wasm", "パス", "名前")` | 型パラメータを持たないトップレベルの関数（外部の型を含む場合だけ `uses State`）と、右辺のない `type` | コンポーネントが関数の本体か型の実体を与える。`public` または `public(package)` と `@deprecated` を併用でき、`@test`・`@builtin` は併用できない |
-| `@opaque` | `public`・`public(package)` の `data`・レコード | 型名と値の受け渡しを公開し、構成子・欄・更新・内部表現のパターンの使用を宣言モジュールに限る |
-| `@extensible` | `data`・レコード | 定義したパッケージの外から照合するとき、将来の形を覆うガードのない変数か `_` を必要とする（[代数的データ型とパターンマッチ](01-05-data-types.md#拡張可能な型)） |
-| `@test`、`@test("説明")` | 関数 | テストの関数である（[利用者プログラムのテスト](../06-tooling/06-04-test-runner.md)） |
-| `@deprecated("理由と移行先")` | 関数・定数・型・型の別名・レコード・型クラス・エフェクト | 非推奨である。文字列は一つだけ書き、省略できない。空の文字列（`@deprecated("")`）は誤りとする |
+| `@external("wasm", "path", "name")` | Top-level functions with no type parameters (`uses State` only when external types appear) and `type` without a right-hand side | A component provides the function body or type entity. Can combine with `public`/`public(package)` and `@deprecated`; cannot combine with `@test` or `@builtin` |
+| `@opaque` | `public` or `public(package)` `data` and records | Exports the type name and value passing while restricting constructors, fields, updates, and internal-representation patterns to the declaring module |
+| `@extensible` | `data` and records | Requires an unguarded variable or `_` covering future variants when matching from outside the defining package ([Algebraic data types and pattern matching](01-05-data-types.md#extensible-types)) |
+| `@proofSteps(n)` | Top-level functions and methods inside `implement` | Sets the `steps` limit per leaf refinement proof query |
+| `@test`, `@test("description")` | Functions | Marks a test function ([User program testing](../06-tooling/06-04-test-runner.md)) |
+| `@deprecated("reason and migration target")` | Functions, constants, types, type aliases, records, type classes, effects | Marks as deprecated. Requires exactly one string argument and cannot be omitted; an empty string (`@deprecated("")`) is an error |
 
-【決定】`@extensible` は引数を取らない。`@extensible()` も引数 0 個として受理し、フォーマッタは括弧を維持する。文字列引数を付けると E0817、文字列以外の引数は E0220、重複は E0803、`data`・レコード以外の宣言への指定は E0802 とする。同じ属性に引数と適用先の誤りがあれば、先に検出する引数の誤りだけを報告する。構成子の前の属性は認めず、E0201 とする。`@deprecated` と併用できる。
+[Decision] `@extensible` takes no arguments. `@extensible()` is also accepted as 0 arguments, and the formatter preserves the parentheses. A string argument is E0817, a non-string argument is E0220, a duplicate is E0803, and attachment to declarations other than `data` or records is E0802. When the same attribute has both an argument error and an invalid target, only the earlier-detected argument error is reported. Attributes before constructors are disallowed (E0201). `@extensible` can combine with `@deprecated`.
 
-【決定】`@opaque` は引数を取らず、`@opaque()` も引数0個として受理して括弧を維持する。引数があればE0818（文字列以外はE0220）、重複はE0803、`data`・レコード以外への指定はE0802、非公開宣言への指定はE0820とする。引数と適用先の誤りが重なれば、引数の誤りを先に報告する。`@extensible`・`@external` との併用は後の属性の位置でE0819とし、`@deprecated` との併用は認める。
+[Decision] `@opaque` takes no arguments, and `@opaque()` is also accepted as 0 arguments with parentheses preserved. Any argument is E0818 (non-string is E0220), a duplicate is E0803, attachment to declarations other than `data` or records is E0802, and attachment to a non-public declaration is E0820. When argument and target errors overlap, the argument error is reported first. Combining with `@extensible` or `@external` is E0819 at the later attribute's position; combining with `@deprecated` is allowed.
 
-【方針】`@deprecated` を付けた宣言を、その宣言の外から名前で参照すると、処理系は警告を出し、属性の文字列を示す。警告は検査と実行を止めない。標準ライブラリの宣言も `@deprecated` を使う。警告の診断コードは[診断エンジン](../02-impl/02-10-diagnostics.md)で定める。
+[Provisional] Referencing a `@deprecated` declaration by name from outside that declaration causes the language implementation to emit a warning showing the attribute's string. Warnings do not halt checking or execution. Standard library declarations also use `@deprecated`. Warning diagnostic codes are specified in [Diagnostics engine](../02-impl/02-10-diagnostics.md).
 
 ```text
 @deprecated("use String.split instead")
@@ -827,19 +836,38 @@ public function splitWords(s: String) -> List[String]
 end function
 ```
 
-LLM が他の言語の属性の書き方（`#[test]`、`[<Test>]`、`@Test` など）で書いたときは、Benitoite の書き方を修正案として示す。
+When an LLM writes attribute syntax from another language (`#[test]`, `[<Test>]`, `@Test`, and so on), the diagnostic suggests the Benitoite syntax.
 
-### 外部の関数の宣言
+[Decision] The argument of `@proofSteps(n)` is a single decimal integer literal representing a value from 1 through 18446744073709551615. Underscores are excluded from the value, and width suffixes do not affect this limit value. Values exceeding the limit are syntax errors. The unit to which the limit applies is specified in [Type checker](../02-impl/02-05-typechecker.md#decision-limits-and-steps-accounting).
 
-【決定】`@external` を付けた関数は、本体と `end function` を書かず、戻り値の型で宣言を終える。引数と戻り値には具体的な型を書く。型パラメータ（エフェクト変数と制約を含む）は書けない。型に外部の型を含む場合は `uses State` を書き、それ以外の場合は `uses` を書けない。属性の三つの引数は、種類（`"wasm"` だけ）、コンポーネントの相対パス、書き出した関数の名前である。[外部の関数](../03-interop/03-10-external-functions.md)が、パスと型の照合を定める。
+On an implementation method, `@proofSteps` may appear on the preceding line or immediately before `function` on the same line. It must not appear on a type class method signature or default implementation, on `implement` itself, on an operation declaration or handler clause, or on a lambda. An invalid argument form or value gives E0807, a duplicate gives E0803, and a recognized attribute on an ineligible declaration gives E0802. An unknown attribute gives E0801. In a position that does not admit declaration attributes, it is an ordinary syntax error (E0201).
 
-【決定】第 3 引数に `#` があれば、最後の `#` より前をインターフェースの書き出しの名前、後をその中の関数の名前とする。前半と後半は空にできない。`#` がなければ world の直下の関数の名前とする。理由: 同じ属性の形で、関数をまとめたインターフェースの書き出しも指定できるようにするためである。
+For example, the attribute can appear on the implementation of `describe`.
 
-【決定】`@external("wasm", "パス", "書き出しの名前") type 名前` は、右辺のない外部の型の宣言である。型パラメータを持たず、`public`・`public(package)` と `@deprecated` を付けられる。`@test`・`@builtin` は付けられない。第 3 引数は、関数と同じ区切りの規則で resource を指す。`@external` のない右辺のない `type` は誤りとする。理由: 外部の型の実体をコンポーネントが与えることを宣言に示し、通常の型の別名と区別するためである。
+```text
+trait Describe[T]
+  function describe(value: T) -> String
+end trait
 
-### 定数（初回リリース版）
+implement Describe[Integer]
+  @proofSteps(9000)
+  function describe(value: Integer) -> String
+    return "integer"
+  end function
+end implement
+```
 
-【決定】トップレベルに `const` で定数を宣言できる。定数の値は、プログラムを実行する前に定まる定数式に限る。
+### External function declarations
+
+[Decision] A function carrying `@external` omits its body and `end function`, ending at its return type. Parameters and return type must be concrete types; type parameters (including effect variables and constraints) cannot be written. Write `uses State` when the signature includes an external type, and omit `uses` otherwise. The three attribute arguments are the kind (`"wasm"` only), the relative path to the component, and the exported function name. [External functions](../03-interop/03-10-external-functions.md) specifies path and type checking.
+
+[Decision] If the third argument contains `#`, the part before the last `#` is the exported interface name and the part after is the function name inside it; neither half can be empty. Without `#`, it is a function name directly under the world. Rationale: To let the same attribute form address functions inside exported interfaces as well.
+
+[Decision] `@external("wasm", "path", "export-name") type Name` is an external type declaration without a right-hand side. It takes no type parameters, can carry `public`, `public(package)`, and `@deprecated`, and cannot carry `@test` or `@builtin`. The third argument addresses a resource using the same `#` splitting rule as functions. A right-hand-side-less `type` without `@external` is an error. Rationale: To show in the declaration that the external type's entity is provided by a component and distinguish it from ordinary type aliases.
+
+### Constants (first release)
+
+[Decision] Top-level constants can be declared with `const`. A constant's value is restricted to a constant expression determined before program execution.
 
 ```text
 Decl        = ... | [ Visibility ] ConstDecl .
@@ -854,17 +882,17 @@ const primaryColors: List[Color] = [Color.Red, Color.Green, Color.Blue]
 const statusNames: Map[Integer, String] = Map.fromList([Pair(200, "OK"), Pair(404, "Not Found")])
 ```
 
-- 型の注釈は省略できない。定数は型パラメータを持たない。
-- `=` の右辺の式は、定数式でなければならない。定数式に書けるのは、基本型（`Decimal` を含む）のリテラル、ほかの定数の名前、構成子の適用、レコードの構築、リストのリテラル、`Pair`・`Triple` の構築、基本型の演算子（算術、比較、論理、`div`・`mod`）、定数式だけを埋め込んだ文字列補間、`Map.fromList`・`Set.fromList`・`Map.empty()`・`Set.empty()` の呼び出し（引数は定数式に限る）である。それら以外の関数の呼び出し、ラムダ、`if`、`match`、`block`、`lazy`、`with`、`handle`、`try` は書けない。定数式でない式を書くと誤りとし、診断は、引数のない関数として書く方法を修正案として示す。
-- 定数式の `Map.fromList` の引数に同じ鍵の組が二つ以上あるとき、`Set.fromList` の引数に同じ要素が二つ以上あるときは誤りとする。`Map` と `Set` のリテラルの構文はない。
-- 定数は、名前で参照する。関数として呼ぶ書き方（`maxRetries()`）は型の誤りになり、診断は括弧を外す書き方を示す。
-- 定数の値の計算、宣言の順序と循環、名前の衝突は[名前・スコープ・モジュール](01-03-names-modules.md)と[評価意味論](01-08-evaluation.md)で定める。パターンの変数と定数の名前の規則は[代数的データ型とパターンマッチ](01-05-data-types.md)で定める。
+- Type annotations cannot be omitted. Constants take no type parameters.
+- The expression on the right of `=` must be a constant expression. Allowed in constant expressions are: literals of basic types (including `Decimal`), names of other constants, constructor applications, record construction, list literals, `Pair` and `Triple` construction, basic-type operators (arithmetic, comparison, logical, `div`, `mod`), string interpolation embedding only constant expressions, and calls to `Map.fromList`, `Set.fromList`, `Map.empty()`, and `Set.empty()` (with constant-expression arguments only). Other function calls, lambdas, `if`, `match`, `block`, `lazy`, `with`, `handle`, and `try` cannot appear. Writing a non-constant expression is an error, and the diagnostic suggests writing a zero-argument function instead.
+- Duplicate keys in a constant expression's `Map.fromList` argument or duplicate elements in `Set.fromList` are errors. There is no literal syntax for `Map` or `Set`.
+- Constants are referenced by name. Calling a constant as a function (`maxRetries()`) is a type error, and the diagnostic suggests removing the parentheses.
+- Constant evaluation, declaration ordering and cycles, and name collisions are specified in [Names, scope, and modules](01-03-names-modules.md) and [Evaluation semantics](01-08-evaluation.md). Rules for pattern variables and constant names are specified in [Algebraic data types and pattern matching](01-05-data-types.md).
 
-【決定】関数本体の `Regex.compile` の直接呼び出しでは、同じ定数式の範囲で得られる `source` を追加検査し、不正な正規表現を拒否する。Scopeの `checkHost`・`checkPath`・`checkEndpoint` も既知の引数を追加検査する。これらの関数と `Regex.compile` 自体はトップレベルの定数式に加えない。追加検査の型と予算の扱いは[型システム](01-06-type-system.md)の「定数の型（初回リリース版）」で定める。
+[Decision] For direct calls to `Regex.compile` in function bodies, any `source` obtainable within the same constant-expression subset is additionally checked, rejecting invalid regular expressions. `Scope`'s `checkHost`, `checkPath`, and `checkEndpoint` also additionally check statically known arguments. These functions and `Regex.compile` itself are not added to top-level constant expressions. Typing and budget handling for these additional checks are specified in "Constant types (first release)" in [Type system](01-06-type-system.md).
 
-### 型の別名（初回リリース版）
+### Type aliases (first release)
 
-【決定】トップレベルに `type 名前 = 型` で型の別名を宣言できる。別名は、右辺の型と同じ型を表す。
+[Decision] Top-level type aliases can be declared with `type Name = Type`. An alias denotes the same type as its right-hand side.
 
 ```text
 Decl        = ... | [ Visibility ] AliasDecl .
@@ -876,14 +904,14 @@ type UserId = Integer
 type Validator[T] = function(value: T) -> Result[T, String]
 ```
 
-- `type` は型の別名だけに使う。代数的データ型は `data` で宣言する。`type 名前` の後に `=` を書かずに構成子を並べたとき（`type Shape … end type`）は、構文エラーとし、診断は `data` と書く修正案を示す。
-- 別名は、型を書く位置でだけ使える。別名で修飾して構成子や関数を参照すること（`UserId.toString`）はできない。
-- 別名の型付けの規則（再帰の禁止、型パラメータ、公開）は[型システム](01-06-type-system.md)の「型の別名（初回リリース版）」で定める。
-- LLM が他の言語の形（Haskell や OCaml の `type T = A | B`、Elm の `type alias`、Kotlin や Swift の `typealias`）で書いたときは、Benitoite の書き方を修正案として示す。`type T = A | B` の `|` は字句として受け付けない記号である（[字句構造](01-01-lexical.md)の「演算子と区切り記号」）ので、診断は、`data` の宣言に構成子を一行に一つずつ並べる書き方を示す。
+- `type` is used only for type aliases; algebraic data types are declared with `data`. Listing constructors after `type Name` without `=` (`type Shape ... end type`) is a syntax error, and the diagnostic suggests `data`.
+- An alias can be used only in type positions; qualifying constructors or functions through an alias (`UserId.toString`) is not allowed.
+- Alias typing rules (prohibition of recursion, type parameters, visibility) are specified in "Type aliases (first release)" in [Type system](01-06-type-system.md).
+- When an LLM writes syntax from another language (Haskell/OCaml `type T = A | B`, Elm `type alias`, Kotlin/Swift `typealias`), diagnostics suggest the Benitoite syntax. Because `|` in `type T = A | B` is a rejected symbol ("Operators and delimiters" in [Lexical structure](01-01-lexical.md)), the diagnostic shows listing constructors one per line in a `data` declaration.
 
-### ドキュメントコメント（初回リリース版）
+### Documentation comments (first release)
 
-【決定】宣言の説明を `///` のドキュメントコメントで、モジュールの説明を `//!` のドキュメントコメントで書く。ドキュメントコメントの字句は[字句構造](01-01-lexical.md)の「コメント」で定める。
+[Decision] Declaration documentation is written with `///` documentation comments, and module documentation with `//!` documentation comments. Documentation comment tokens are specified in "Comments" in [Lexical structure](01-01-lexical.md).
 
 ```text
 //! Utilities for reading the application config.
@@ -904,40 +932,44 @@ record Server
 end record
 ```
 
-- 連続する `///` の行を一つの説明とし、その直後の宣言に結び付ける。説明と宣言の間には、空の行と普通のコメントの行を置けない。属性を付けた宣言では、説明、属性、宣言の順に書く。
-- `///` を付けられる宣言は、トップレベルの宣言（関数、定数、型、型の別名、レコード、型クラス、エフェクト）と、型の構成子、レコードのフィールド、型クラスのメソッド、エフェクトの操作である。`implement` の中の関数にも付けられる。ファイル単位の `uses` には付けられず、その前の説明を後の関数へ引き継がない。
-- `//!` は、ファイルの 1 行目から書き始める。ファイルの先頭の U+FEFF とシェバンの行（[字句構造](01-01-lexical.md)の「シェバンの行（初回リリース版）」）があるときは、その次の行から書き始める。`//!` の前には空白とタブだけを置ける。空の行や普通のコメントを前に置くと、import の宣言より前でも、上の位置以外の `//!` として扱う。空の行を挟まずに続く `//!` の行を、一つの説明とする。空の行を挟んだ後の `//!` は、上の位置以外の `//!` として扱う。
-- ファイルが `//!` の説明だけからなり、import の宣言もほかの宣言も持たないときは、誤りとせず、宣言のない空のモジュールとする。
-- 上の位置以外（関数の本体の中、ファイルの最後の `///`、ファイルの先頭の外の `//!` など）にドキュメントコメントを書くと、構文エラーとする。診断は、普通のコメント `//` に書き換えることを修正案として示す。
-- 説明の中身は Markdown として扱い、通常の構文解析では本文の形式を検査しない。処理系は、説明を宣言に結び付けて保持する。説明を宣言の型とともに示す MCP サーバと LSP サーバは、初回リリース版に含めない。
-- LLM が他の言語の書き方（`/** … */`、`{-| … -}`、`(** … *)`、`@doc`）で説明を書いたときは、`///` の書き方を修正案として示す。
-- 説明の例を抽出する読み取り用APIは、行頭の空白に続く三連バッククォートのフェンスを読み取る。`benitoite test`・`benitoite check`・`benitoite error`、および直後に`output`を伴う`benitoite`を例とする。無印・`text`などのフェンスは対象外として数える。本文は接頭辞直後の一空白だけを除き、残る字下げと空行を保つ。
-- `benitoite error`の直後には`diagnostic`を必須とし、各非空行を診断報告に含むことを期待する。コメントの例では、少なくとも一行を実在するEコードだけの行とする。`output`は最終改行を含む標準出力の期待であり、その直後の`stderr`を省いた場合は空の標準エラー出力を期待する。コメント内の`files`と非零の`exit`期待は認めない。未知の`benitoite`の印、閉じ忘れ、期待の欠落などは明示的な抽出時にE0260とする。
-- 通常の`test`は説明を実行用として抽出しない。読み取りAPIはコード・期待・元位置の一覧を返し、実行は行わない。
+- Consecutive `///` lines form a single documentation comment attached to the immediately following declaration. No blank lines or ordinary comment lines may appear between the documentation comment and the declaration. On attributed declarations, write documentation comment, attributes, then declaration.
+- `///` can attach to top-level declarations (functions, constants, types, type aliases, records, type classes, effects) as well as type constructors, record fields, type class methods, and effect operations, and functions inside `implement`. It cannot attach to file-level `uses`, nor does a documentation comment before file-level `uses` carry over to a subsequent function.
+- `//!` begins on line 1 of the file, or on the next line if a leading U+FEFF and shebang line ("Shebang lines (first release)" in [Lexical structure](01-01-lexical.md)) are present. Only spaces and tabs may precede `//!`. Preceding blank lines or ordinary comments cause `//!` to be treated as misplaced even if it appears before `import` declarations. Consecutive `//!` lines without intervening blank lines form one documentation comment; a `//!` after a blank line is treated as misplaced.
+- A file containing only a `//!` documentation comment and no `import` or other declarations is valid and forms an empty module with no declarations.
+- Writing documentation comments anywhere else (inside a function body, a trailing `///` at end of file, `//!` outside the file start, and so on) is a syntax error, and the diagnostic suggests replacing it with an ordinary `//` comment.
+- Documentation comment content is treated as Markdown, and normal parsing does not validate Markdown formatting. The language implementation retains documentation attached to declarations. MCP and LSP servers exposing documentation alongside declaration types are excluded from the first release.
+- When an LLM writes documentation comment syntax from other languages (`/** ... */`, `{-| ... -}`, `(** ... *)`, `@doc`), the diagnostic suggests `///`.
+- The read-only API that extracts examples from documentation comments reads triple-backtick fences preceded by leading whitespace. Fences tagged `benitoite test`, `benitoite check`, `benitoite error`, and `benitoite` immediately followed by `output` are recognized as examples; untagged or `text` fences are counted as non-examples. Body lines strip only the single space immediately after the prefix while preserving remaining indentation and blank lines.
+- `benitoite error` requires an immediately following `diagnostic` block, expecting every non-empty line to appear in the diagnostic report, with at least one line in documentation-comment examples consisting solely of an existing E-code. `output` specifies expected stdout including the trailing newline; omitting an immediately following `stderr` expects empty stderr. `files` and non-zero `exit` expectations are disallowed inside documentation comments. Unknown `benitoite` tags, unclosed fences, or missing expectations produce E0260 upon explicit extraction.
+- Normal `test` does not extract documentation comments for execution. The read-only API returns the list of code, expectations, and source spans without executing them.
 
-### 初回リリース版の文法の全体
+### Full first-release grammar
 
-【方針】次の文法は、前述の「文法」に、見出しに「（初回リリース版）」を付けた各節で加えた規則と置き換えた規則を反映したものに、初回リリース版の後に加えた「ファイルの先頭の部分」と「外部の関数の宣言」の規則を加えたものである。各規則の意味と、決定の確度は各節に従う。トップレベルの宣言の順序（先頭のメタデータ、import の宣言、ファイル単位のエフェクトの宣言、ほかの宣言の順）も、この文法で表す。
+[Provisional] The following grammar combines "Grammar" above with the rules added and replaced by every `(first release)` section, together with the rules for "File header" and "External function declarations" added after the first release. The meaning and decision certainty of each rule follow its section. The ordering of top-level items (header metadata, `import` declarations, file-level effect declaration, then other declarations) is also expressed by this grammar.
 
-`@external` を付けた宣言は、関数なら `FnDecl` の代わりに `ExternalFnDecl`、外部の型なら `ExternalTypeDecl` で書く。`Uses` の条件は「外部の関数の宣言」に従う。
+Declarations carrying `@external` use `ExternalFnDecl` instead of `FnDecl` for functions and `ExternalTypeDecl` for external types; `Uses` restrictions follow "External function declarations".
 
 ```text
-(* プログラム *)
+(* Program *)
 Program     = [ NL ] [ ProgramBody [ NL ] ] .
 ProgramBody = Header [ NL Items ]
             | Items .
 Header      = HeaderItem { NL HeaderItem } .
 HeaderItem  = "language" StringLit
             | "dependency" UpperIdent NL { HeaderField NL } "end" "dependency"
-            | "package" UpperIdent NL { HeaderField NL } "end" "package" .
+            | "package" UpperIdent NL { HeaderField NL } "end" "package"
+            | "limits" NL { LimitField NL } "end" "limits" .
 HeaderField = LowerIdent StringLit .
+LimitField  = LimitKey StringLit .
+LimitKey    = "proof-steps" | "max-call-stack" | "wasm-memory" | "wasm-fuel" | "wasm-transfer" .
 Items       = ImportDecl [ NL Items ]
             | FileUses [ NL Decls ]
             | Decls .
 FileUses    = "uses" EffectRef { "," EffectRef } [ "," ] .
 Decls       = AttrDecl { NL AttrDecl } .
 AttrDecl    = { Attribute [ NL ] } Decl .
-Attribute   = "@" LowerIdent [ "(" CommaList(StringLit) ")" ] .
+Attribute   = "@" LowerIdent [ "(" CommaList(StringLit) ")" ]
+            | "@" "proofSteps" "(" IntLit ")" .
 Visibility  = "public" [ "(" "package" ")" ] .
 Decl        = [ Visibility ] FnDecl
             | [ Visibility ] ExternalFnDecl
@@ -950,10 +982,10 @@ Decl        = [ Visibility ] FnDecl
             | [ Visibility ] EffectDecl
             | ImplDecl .
 
-(* import の宣言 *)
+(* Import declarations *)
 ImportDecl  = "import" UpperIdent { "." UpperIdent } [ "as" UpperIdent ] .
 
-(* 関数の宣言 *)
+(* Function declarations *)
 FnDecl      = "function" LowerIdent [ FnTypeParams ] "(" CommaList(Param) ")"
               "->" Type [ Uses ] Body "end" "function" .
 ExternalFnDecl = "function" LowerIdent "(" CommaList(Param) ")" "->" Type [ Uses ] .
@@ -973,10 +1005,10 @@ EndpointEffectArgs = "[" EndpointArg { "," EndpointArg } [ "," ] "]" .
 EndpointArg = StringLit "," PortArg .
 PortArg     = IntLit [ ".." IntLit ] .
 
-(* 定数の宣言 *)
+(* Constant declarations *)
 ConstDecl   = "const" LowerIdent ":" Type "=" Expr .
 
-(* 型・型の別名・レコード・型クラスの宣言 *)
+(* Type, type alias, record, and type class declarations *)
 DataDecl    = "data" UpperIdent [ TypeParams ] LineList(Variant) "end" "data" .
 AliasDecl   = "type" UpperIdent [ TypeParams ] "=" Type .
 TypeParams  = "[" UpperIdent { "," UpperIdent } [ "," ] "]" .
@@ -986,26 +1018,30 @@ Field       = LowerIdent ":" Type .
 TraitDecl   = "trait" UpperIdent "[" TypeParamDecl [ ":" QualUpper { "&" QualUpper } ] "]"
               LineList(MethodSig) "end" "trait" .
 MethodSig   = "function" LowerIdent [ FnTypeParams ] "(" CommaList(Param) ")" "->" Type [ Uses ] .
-ImplDecl    = "implement" [ FnTypeParams ] QualUpper "[" Type "]" LineList(FnDecl) "end" "implement" .
+ImplDecl    = "implement" [ FnTypeParams ] QualUpper "[" Type "]" LineList(ImplMethod) "end" "implement" .
+ImplMethod  = [ ProofStepsAttribute [ NL ] ] FnDecl .
+ProofStepsAttribute = "@" "proofSteps" "(" IntLit ")" .
 EffectDecl  = "effect" UpperIdent LineList(OpSig) "end" "effect" .
 OpSig       = "function" LowerIdent [ FnTypeParams ] "(" CommaList(Param) ")" "->" Type .
 
-(* 型 *)
-Type        = QualUpper [ "[" Type { "," Type } [ "," ] "]" ]
+(* Types *)
+Type        = QualUpper [ TypeArgs | ScopeArgs ]
             | "function" "(" CommaList(NamedType) ")" "->" Type [ Uses ]
             | "(" Type ")" .
+ScopeArgs   = "[" ScopeArg { "," ScopeArg } [ "," ] "]" .
+ScopeArg    = UpperIdent | StringLit | EndpointArg .
 QualUpper   = UpperIdent { "." UpperIdent } .
 
-(* 文の並びと文 *)
+(* Statement sequences and statements *)
 Body        = LineList(Stmt) .
 Stmt        = BindStmt | Expr .
 BindStmt    = ( "bind" | "shadow" ) Pattern [ ":" Type ] "<-" Expr .
 
-(* 式 *)
+(* Expressions *)
 Expr        = "return" Expr
             | "try" TryOperand [ "or" TryAction ]
             | PipeExpr .
-TryOperand  = Expr . (* 同じ深さの or return / or die の手前で終える。詳細は try の節。 *)
+TryOperand  = Expr . (* Ends before or return / or die at the same nesting depth. See the try section. *)
 TryAction   = "return" | "die" [ "(" Expr ")" ] .
 PipeExpr    = OrExpr { "|>" OrExpr } .
 OrExpr      = AndExpr { "or" AndExpr } .
@@ -1053,7 +1089,7 @@ Arm         = "case" Pattern { "," Pattern } [ "if" Expr ] "->" ArmBody .
 ArmBody     = Stmt { NL Stmt } .
 Lambda      = LambdaHeader ( Body "end" "lambda" | ShortBody ) .
 LambdaHeader = "lambda" "(" CommaList(LambdaParam) ")" [ "->" Type [ Uses ] ] .
-ShortBody   = Stmt . (* ラムダ全体を同じ物理行に収め、外側の区切りを残す *)
+ShortBody   = Stmt . (* Keep the entire lambda on one physical line, leaving outer delimiters *)
 LambdaParam = LowerIdent [ ":" Type ] .
 WithExpr    = "with" WithBind { "," WithBind } "do" Body "end" "with" .
 WithBind    = LowerIdent "=" Expr .
@@ -1062,7 +1098,7 @@ HandleArm   = "case" OpName "(" CommaList(OpParam) ")" "->" ArmBody .
 OpName      = { UpperIdent "." } LowerIdent .
 OpParam     = LowerIdent | "_" .
 
-(* パターン *)
+(* Patterns *)
 Pattern     = "_"
             | LowerIdent
             | [ "-" ] IntLit
@@ -1079,37 +1115,41 @@ RangeEnd    = [ "-" ] IntLit | CharLit .
 ListPatElem = Pattern | ".." [ LowerIdent ] .
 ```
 
-`Type` の位置では、`[` の直後が `StringLit`・`StrStart`・`IntLit` のときだけ範囲引数の候補として読み、名前が範囲引数を取らない場合や要素の種類・個数が合わない場合は E0520 とし、それ以外の字句では従来の型引数の構文と診断を用いる。
+In a `Type` position, `[` is parsed as a candidate scope-argument list if it is immediately followed by `StringLit`, `StrStart`, or `IntLit`, or if standalone uppercase names and elements starting with those tokens are mixed directly inside the same square brackets. Under this parse, if the name does not accept scope arguments or the element kinds or counts do not match, E0520 is reported.
 
-この文法だけでは決まらない規則は、次のとおりである。いずれも、この文法で読める並びのうちの一部を誤りとするか、読み方を一つに決めるものである。
+For example, given an alias `Pair` with two `path` parameters, `Pair["/a", "/b"]` starts with a closed element and `Pair[P, "/b"]` mixes a name and a closed element. `Pair[P, P]` with only names and no closed elements is parsed with type-argument syntax and each name is resolved as a range variable from its declared position; arity diagnostics for the names-only case follow [Type system, "Type aliases (first release)"](01-06-type-system.md#type-aliases-first-release).
 
-| 規則 | 定める箇所 |
+With names alone, too few names give E0410 once the supplied names resolve in their declared positions. An extra name is resolved as an ordinary type name, so an extra range variable gives E0304 and an extra resolvable type name gives E0410. A scope-argument list with a closed element instead gives E0520 if the range kinds or counts do not match.
+
+Rules not determined by this grammar alone are listed below; each either rejects a subset of sequences accepted by the grammar or chooses a unique parse:
+
+| Rule | Defining section |
 |---|---|
-| 字句の分け方、キーワードと予約語、`NL` を置く位置 | [字句構造](01-01-lexical.md) |
-| `uses` の後の並びを最長一致で読むこと | 本章の「文法」の後の【決定】 |
-| `QualUpper` の直後の `(` の次の字句で、レコードの構築・パターンと、構成子の呼び出し・パターンを見分けること | 本章の「レコード（初回リリース版）」 |
-| `end` の後の構文の名前が、閉じるブロックの構文と一致すること | 本章の「ブロックと文」 |
-| `bind` と `shadow` を書ける条件、束縛が見えている局所の名前を隠さないこと | 本章の「ブロックと文」、[名前・スコープ・モジュール](01-03-names-modules.md)の「シャドーイング」 |
-| `with` の次の字句で、分岐の並びの始まりとリソーススコープを見分けること | 本章の「リソーススコープ（初回リリース版）」、[字句構造](01-01-lexical.md)の「改行による区切り」 |
-| `else` の直後の `if` を、同じ `if` の続きとして読むこと | 本章の「条件分岐」 |
-| import の名前に当たるファイル、`as` の要否、修飾した名前の各段が指すもの | 本章の「モジュールと import（初回リリース版）」、[名前・スコープ・モジュール](01-03-names-modules.md) |
-| 型クラスの名前を書かない `implement` への診断 | 本章の「型クラス（初回リリース版）」 |
-| 操作の宣言の `uses` とエフェクト変数、`resume` を書く位置、同じ操作の節の重複、エフェクトと操作の名前の衝突 | 本章の「エフェクトの宣言とハンドラ（初回リリース版）」 |
-| 属性の名前、属性を付けられる宣言、属性の引数の文字列、同じ属性の重複 | 本章の「属性（初回リリース版）」 |
-| 定数の右辺を定数式に限ること | 本章の「定数（初回リリース版）」 |
-| ドキュメントコメントを書ける位置 | 本章の「ドキュメントコメント（初回リリース版）」 |
-| レコードの宣言にフィールドが一つ以上あること（構文エラー） | 本章の「レコード（初回リリース版）」 |
-| ガードの `if` の読み方、選択肢の変数の束縛、範囲の両端の種類、リストのパターンの `..` の数 | 本章の「パターンの拡張（初回リリース版）」、[代数的データ型とパターンマッチ](01-05-data-types.md) |
-| `return` を書く位置と、`return` で抜けない道筋、`return` の後の文 | 本章の「`return`」、[型システム](01-06-type-system.md) |
-| パイプとプレースホルダの展開 | 本章の「パイプ」「部分適用のプレースホルダ」、[コア計算と脱糖](01-12-core-calculus.md) |
+| Tokenization, keywords and reserved words, and where `NL` is emitted | [Lexical structure](01-01-lexical.md) |
+| Longest-match parsing of the list after `uses` | The `[Decision]` following "Grammar" in this chapter |
+| Distinguishing record construction/patterns from constructor calls/patterns by the token after `(` following `QualUpper` | "Records (first release)" in this chapter |
+| Matching the construct name after `end` with the block being closed | "Blocks and statements" in this chapter |
+| Conditions for `bind` versus `shadow` and not hiding visible local names | "Blocks and statements" in this chapter, "Shadowing" in [Names, scope, and modules](01-03-names-modules.md) |
+| Distinguishing a branch-list `with` from a resource-scope `with` by the following token | "Resource scopes (first release)" in this chapter, "Line breaks as separators" in [Lexical structure](01-01-lexical.md) |
+| Parsing `if` immediately after `else` as continuing the same `if` | "Conditionals" in this chapter |
+| Locating files for `import` names, optional `as`, and what each segment of a qualified name refers to | "Modules and imports (first release)" in this chapter, [Names, scope, and modules](01-03-names-modules.md) |
+| Diagnostics for `implement` without a type class name | "Type classes (first release)" in this chapter |
+| `uses` and effect variables on operation declarations, valid positions for `resume`, duplicate operation clauses, and effect/operation name collisions | "Effect declarations and handlers (first release)" in this chapter |
+| Attribute names, allowed target declarations, per-attribute arguments, and duplicate attributes | "Attributes (first release)" in this chapter |
+| Restricting constant right-hand sides to constant expressions | "Constants (first release)" in this chapter |
+| Valid positions for documentation comments | "Documentation comments (first release)" in this chapter |
+| Requiring at least one field in a record declaration (syntax error) | "Records (first release)" in this chapter |
+| Parsing guard `if`, binding variables in alternatives, matching range endpoint kinds, and `..` count in list patterns | "Pattern extensions (first release)" in this chapter, [Algebraic data types and pattern matching](01-05-data-types.md) |
+| Valid positions for `return`, paths failing to `return`, and statements after `return` | "`return`" in this chapter, [Type system](01-06-type-system.md) |
+| Expansion of pipes and placeholders | "Pipes" and "Placeholders for partial application" in this chapter, [Core calculus and desugaring](01-12-core-calculus.md) |
 
-### 初回リリース版に含めない構文
+### Syntax excluded from the first release
 
-初回リリース版の構文は、「文法」と、見出しに「（初回リリース版）」を付けた本章の各節で定めたものですべてである。その後、「ファイルの先頭の部分」と「外部の関数の宣言」の構文と、数のリテラルの接尾辞を加えた。本章に定めていない構文は、初回リリース版に含めない。たとえば、繰り返しの構文（`for`・`while`・`loop`）、例外を捕らえる構文、括弧のタプル、`Map` と `Set` のリテラルは持たない。
+The first-release syntax consists solely of "Grammar" and the sections of this chapter carrying `(first release)`. The syntax of "File header" and "External function declarations" and numeric literal suffixes were added afterward. Constructs not specified in this chapter are excluded from the first release: for example, loop constructs (`for`, `while`, `loop`), exception-catching syntax, parenthesized tuples, and `Map`/`Set` literals are not provided.
 
-### 例
+### Example
 
-「文法」の範囲の構文で書いたプログラムの例を示す。ライブラリの名前と `uses IO` は、前述の「プログラムと宣言」と同じく仮の書き方である。
+An example program written within the "Grammar" subset. Library names and `uses IO` are illustrative placeholders, as in "Programs and declarations" above.
 
 ```text
 data Shape

@@ -1,0 +1,10 @@
+data Box
+  Box(Integer{v | 0 < v})
+end data
+function f(xs: List[Integer]) -> Unit
+  bind g <- lambda(value: Integer) Box.Box(value) end lambda
+  ()
+end function
+function main() -> Unit
+  ()
+end function

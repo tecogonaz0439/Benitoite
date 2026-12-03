@@ -1,0 +1,14 @@
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+function idT[T](x: T) -> T
+  return x
+end function
+function sample() -> Unit uses File.Read["/data/**"]
+  match [] with
+    case [p] -> bind _ <- File.readTextIn(path: p)
+    case _ -> ()
+  end match
+end function
+function main() -> Unit
+  ()
+end function

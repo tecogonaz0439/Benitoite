@@ -1,0 +1,80 @@
+[
+  {
+    "name": "map-fixed-key",
+    "command": [
+      "target/debug/benitoite",
+      "check",
+      "--report=json",
+      "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation4/map-fixed-key.bnt"
+    ],
+    "exit": 0,
+    "output": "map-fixed-key-check.log",
+    "diagnostics": []
+  },
+  {
+    "name": "map-fixed-key",
+    "command": [
+      "target/debug/benitoite",
+      "run",
+      "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation4/map-fixed-key.bnt"
+    ],
+    "exit": 0,
+    "output": "map-fixed-key-run.log"
+  },
+  {
+    "name": "set-fixed-key",
+    "command": [
+      "target/debug/benitoite",
+      "check",
+      "--report=json",
+      "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation4/set-fixed-key.bnt"
+    ],
+    "exit": 0,
+    "output": "set-fixed-key-check.log",
+    "diagnostics": []
+  },
+  {
+    "name": "set-fixed-key",
+    "command": [
+      "target/debug/benitoite",
+      "run",
+      "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation4/set-fixed-key.bnt"
+    ],
+    "exit": 0,
+    "output": "set-fixed-key-run.log"
+  },
+  {
+    "name": "map-fixed-key-show",
+    "command": [
+      "target/debug/benitoite",
+      "check",
+      "--report=json",
+      "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation4/map-fixed-key-show.bnt"
+    ],
+    "exit": 2,
+    "output": "map-fixed-key-show-check.log",
+    "diagnostics": [
+      {
+        "code": "E0401",
+        "label": "expected `Map[Integer, Integer]`, found `Map[Integer{v | 0 < v}, Integer]`"
+      }
+    ]
+  },
+  {
+    "name": "set-fixed-key-show",
+    "command": [
+      "target/debug/benitoite",
+      "check",
+      "--report=json",
+      "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.09/continuation4/set-fixed-key-show.bnt"
+    ],
+    "exit": 2,
+    "output": "set-fixed-key-show-check.log",
+    "diagnostics": [
+      {
+        "code": "E0401",
+        "label": "expected `Set[Integer]`, found `Set[Integer{v | 0 < v}]`"
+      }
+    ]
+  }
+]

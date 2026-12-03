@@ -1,0 +1,450 @@
+{
+  "base": "f585a1088095432e17e97dce13e9fe0632d8ceea",
+  "rawDirectory": "<checkpoints>",
+  "logs": [
+    {
+      "name": "B3-acceptance-audit.log",
+      "bytes": 1848,
+      "sha256": "faebb68055ef306f12a9ed31c95cefe8b2ce1df4cb8372130c2842faa56f7a02",
+      "errors": 0,
+      "measurement": {
+        "argv": [
+          "python3",
+          "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/audit-acceptance.py",
+          "--base",
+          "f585a1088095432e17e97dce13e9fe0632d8ceea",
+          "--target",
+          "WORKTREE",
+          "--output",
+          "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B3-acceptance.json",
+          "--baseline",
+          "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/baseline-acceptance.json",
+          "--raw-dir",
+          "<checkpoints>/B3-acceptance"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 13.7,
+        "ru_maxrss": 62898176,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "B3-audit-final-selftest.log",
+      "bytes": 776,
+      "sha256": "fa7bf014771a42a8597a4327d3d89a34ef94632e7e87e2d7136a296dbf3672fb",
+      "errors": 0,
+      "measurement": {
+        "argv": [
+          "python3",
+          "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B3-audit-selftest.py"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 0.512,
+        "ru_maxrss": 17235968,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "B3-audit-selftest.log",
+      "bytes": 776,
+      "sha256": "fa7bf014771a42a8597a4327d3d89a34ef94632e7e87e2d7136a296dbf3672fb",
+      "errors": 0,
+      "measurement": {
+        "argv": [
+          "python3",
+          "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B3-audit-selftest.py"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 0.512,
+        "ru_maxrss": 17235968,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "B3-axioms-audit.log",
+      "bytes": 530,
+      "sha256": "d54835002fe403cf769ac4a25790852a97556d5f8941e3c49432b83ed34ea6cc",
+      "errors": 0,
+      "measurement": {
+        "argv": [
+          "python3",
+          "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/audit-axioms.py",
+          "--source",
+          "B3-axioms.lean",
+          "--log",
+          "B3-axioms.log",
+          "--report",
+          "B3-axiom-dependencies.json"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 0.505,
+        "ru_maxrss": 14303232,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "B3-axioms.log",
+      "bytes": 136835,
+      "sha256": "18d43d86c4f82446da434a09dc280ff33d7e54501d7c260f65f5f9a60b9890f5",
+      "errors": 0,
+      "measurement": {
+        "argv": [
+          "lake",
+          "env",
+          "lean",
+          "-M",
+          "12288",
+          "../docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B3-axioms.lean"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 2.035,
+        "ru_maxrss": 2498756608,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "B3-build-01.log",
+      "bytes": 247359,
+      "sha256": "1c4d376079359c491e6fb03ecae85f5fbb49ef7b2ae5c45f126e381b4b838163",
+      "errors": 0,
+      "measurement": {
+        "argv": [
+          "lake",
+          "build"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 373.083,
+        "ru_maxrss": 5840846848,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      },
+      "sorryWarnings": 0
+    },
+    {
+      "name": "B3-build-02.log",
+      "bytes": 225555,
+      "sha256": "bf3d093031a63c62b7a3d28521624b46ffba89018643942cdd3c441ccfd0fe4f",
+      "errors": 0,
+      "measurement": {
+        "argv": [
+          "lake",
+          "build"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 24.855,
+        "ru_maxrss": 2753282048,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      },
+      "sorryWarnings": 0
+    },
+    {
+      "name": "B3-build-03.log",
+      "bytes": 225240,
+      "sha256": "a4edeee7b2550ff063f3eb4cec804a5774ce0104b1ccf4c388ba7b6ba496cd7f",
+      "errors": 0,
+      "measurement": {
+        "argv": [
+          "lake",
+          "build"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 1.011,
+        "ru_maxrss": 1055424512,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      },
+      "sorryWarnings": 0
+    },
+    {
+      "name": "B3-guide-examples-01.log",
+      "bytes": 1058,
+      "sha256": "2a7ca019e0cb699bd1d8b378fa14e0ff546fc43dc08d9c5e460e155f6bc9790e",
+      "errors": 3,
+      "measurement": {
+        "argv": [
+          "lake",
+          "env",
+          "lean",
+          "-M",
+          "12288",
+          "<checkpoints>/B3-OperatorGuideExamples.lean"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "wall_seconds": 11.142,
+        "ru_maxrss": 2432729088,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "B3-guide-examples-02.log",
+      "bytes": 434,
+      "sha256": "feb4a1dcd92110f0809cf7d467a86f8261a2feae411814d5199fb4aa4d6ec16b",
+      "errors": 1,
+      "measurement": {
+        "argv": [
+          "lake",
+          "env",
+          "lean",
+          "-M",
+          "12288",
+          "<checkpoints>/B3-OperatorGuideExamples.lean"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "wall_seconds": 14.181,
+        "ru_maxrss": 2517925888,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "B3-guide-examples-03.log",
+      "bytes": 448,
+      "sha256": "24393d7c3ab27161239c0def810aea4cbde2a0522146fd7965783f5d66f032f9",
+      "errors": 1,
+      "measurement": {
+        "argv": [
+          "lake",
+          "env",
+          "lean",
+          "-M",
+          "12288",
+          "<checkpoints>/B3-OperatorGuideExamples.lean"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "wall_seconds": 15.226,
+        "ru_maxrss": 2591211520,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "B3-guide-examples-04.log",
+      "bytes": 301,
+      "sha256": "d722a430fca67465732d341c859207946465e1ced5f4e9b230d43dfd36148d4a",
+      "errors": 0,
+      "measurement": {
+        "argv": [
+          "lake",
+          "env",
+          "lean",
+          "-M",
+          "12288",
+          "<checkpoints>/B3-OperatorGuideExamples.lean"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 18.802,
+        "ru_maxrss": 2598338560,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "B3-head-self-audit.log",
+      "bytes": 746,
+      "sha256": "12578151ee637d62730fb4e18ba2c3733da48f4294ea452339e42fc8af7f2858",
+      "errors": 0,
+      "measurement": {
+        "argv": [
+          "python3",
+          "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/audit-b3-signatures.py",
+          "--base",
+          "f585a1088095432e17e97dce13e9fe0632d8ceea",
+          "--target",
+          "HEAD",
+          "--report",
+          "<checkpoints>/B3-head-self-audit.json"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 50.631,
+        "ru_maxrss": 64716800,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "B3-replay.log",
+      "bytes": 1663,
+      "sha256": "28a5f91089e01c8c7827226b81366e061919043f41fec7214811d79e92d99e00",
+      "errors": 0,
+      "measurement": {
+        "argv": [
+          "env",
+          "BENITOITE_B3_REPLAY_DIR=<checkpoints>",
+          "lake",
+          "env",
+          "lean",
+          "-M",
+          "12288",
+          "../docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B3-replay.lean"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 5.589,
+        "ru_maxrss": 1962344448,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "B3-signatures-audit.log",
+      "bytes": 764,
+      "sha256": "030f3507c991ea76d7c53af4d07e7d9bcbd20bd30b1b2d7bc18b910b8dc9b5ee",
+      "errors": 0,
+      "measurement": {
+        "argv": [
+          "python3",
+          "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/audit-b3-signatures.py",
+          "--base",
+          "f585a1088095432e17e97dce13e9fe0632d8ceea",
+          "--target",
+          "WORKTREE",
+          "--report",
+          "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B3-signatures.json"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 33.44,
+        "ru_maxrss": 106283008,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "B3-signatures-final-audit.log",
+      "bytes": 765,
+      "sha256": "3ac8e143069a5f57710af16f4d249e3f2af582288542470e03067acd526e4f9b",
+      "errors": 0,
+      "measurement": {
+        "argv": [
+          "python3",
+          "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/audit-b3-signatures.py",
+          "--base",
+          "f585a1088095432e17e97dce13e9fe0632d8ceea",
+          "--target",
+          "WORKTREE",
+          "--report",
+          "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B3-signatures.json"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 44.575,
+        "ru_maxrss": 106201088,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "B3-structure-audit.log",
+      "bytes": 901,
+      "sha256": "49f1cf2d7578e3ab2aa2bfc6bd3d74fe7f8ac27889e7364698c985701dfd0d46",
+      "errors": 0,
+      "measurement": {
+        "argv": [
+          "python3",
+          "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/audit-b3-structure.py",
+          "--base",
+          "f585a1088095432e17e97dce13e9fe0632d8ceea",
+          "--target",
+          "WORKTREE",
+          "--report",
+          "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B3-structure.json"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 0.512,
+        "ru_maxrss": 18841600,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "B3-structure-final-audit.log",
+      "bytes": 901,
+      "sha256": "28f0ee939cb73f9d5dfb4ffa7f5489b0cecb2bf3ef51d1319d5a2a65ccfdad10",
+      "errors": 0,
+      "measurement": {
+        "argv": [
+          "python3",
+          "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/audit-b3-structure.py",
+          "--base",
+          "f585a1088095432e17e97dce13e9fe0632d8ceea",
+          "--target",
+          "WORKTREE",
+          "--report",
+          "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B3-structure.json"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 0.512,
+        "ru_maxrss": 18857984,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "B3-work-dry-run.log",
+      "bytes": 1029,
+      "sha256": "e71b7d25083ee8dfb38f237160849bf69ab4433de5147218447d08e55193a77d",
+      "errors": 0,
+      "measurement": {
+        "argv": [
+          "scripts/check.sh",
+          "--level",
+          "work",
+          "--base",
+          "f585a1088095432e17e97dce13e9fe0632d8ceea",
+          "--dry-run"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 0.507,
+        "ru_maxrss": 18169856,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    },
+    {
+      "name": "B3-work.log",
+      "bytes": 6051,
+      "sha256": "23cd035b93a3c5da493da39047add347d7d534ba87c5dca8b9f38cad35fa45cc",
+      "errors": 0,
+      "measurement": {
+        "argv": [
+          "scripts/check.sh",
+          "--level",
+          "work",
+          "--base",
+          "f585a1088095432e17e97dce13e9fe0632d8ceea",
+          "--only",
+          "formal_build,spec_tally"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "wall_seconds": 1.524,
+        "ru_maxrss": 94191616,
+        "ru_maxrss_unit": "bytes",
+        "source": "os.wait4(command_pid)"
+      }
+    }
+  ]
+}

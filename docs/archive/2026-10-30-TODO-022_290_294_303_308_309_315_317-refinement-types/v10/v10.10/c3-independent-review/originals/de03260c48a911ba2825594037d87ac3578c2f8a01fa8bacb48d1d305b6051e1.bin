@@ -1,0 +1,7 @@
+// spec: 01-02 Type classes (first release)
+trait Echo[T: equality]
+  function echo(x: T) -> T
+end trait
+function main() -> Unit
+  ()
+end function

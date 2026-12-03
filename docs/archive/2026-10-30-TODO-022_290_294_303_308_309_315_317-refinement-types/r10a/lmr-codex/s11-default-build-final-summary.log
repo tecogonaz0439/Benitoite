@@ -1,0 +1,15 @@
+info: stderr:
+ld64.lld: warning: directory not found for option -L/usr/local/lib
+ℹ [2417/2453] Replayed surfaceCheckAll:exe
+info: stderr:
+ld64.lld: warning: directory not found for option -L/usr/local/lib
+ℹ [2449/2453] Replayed intervalDiff:exe
+info: stderr:
+ld64.lld: warning: directory not found for option -L/usr/local/lib
+✔ [2450/2453] Built Benitoite.Release.Refinement.Surface.PredicateProgramObservations (798ms)
+✔ [2451/2453] Built Benitoite.Release.Refinement.Surface.PredicateMainExamples (10s)
+✔ [2452/2453] Built Benitoite (1.1s)
+Build completed successfully (2453 jobs).
+LMR_BUILD_MEASUREMENT {"lake_exit": 0, "wall_seconds": 12.827, "ru_maxrss": 3258073088, "ru_maxrss_unit": "bytes", "source": "os.wait4(lake_pid)"}
+       12.85 real        20.09 user         2.09 sys
+time: sysctl kern.clockrate: Operation not permitted

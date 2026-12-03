@@ -1,4 +1,4 @@
-//! 構造の等しさ（設計書 01-06「等値の型」、02-08）。
+//! 構造の等しさ（設計書 01-06「Equality types」、02-08）。
 
 use crate::runtime::Stop;
 use crate::runtime::heap::{FieldsKind, ObjId, ObjKind, Value, ValueCtx};
@@ -8,14 +8,14 @@ use std::collections::HashSet;
 use std::hash::{BuildHasher, Hasher};
 
 // 比較の結果を変えない費用の調整。小さな比較では集合を作らない
-// （設計書 02-08「組み込みの関数の呼び出し」）。
+// （設計書 02-08「Calling built-in functions」）。
 const SHARED_PAIR_THRESHOLD: u32 = 1_024;
 
 // 利用者が直接選べない確保の通し番号だけを鍵にするため、固定のハッシュを使う。
 // 回転・排他的論理和・64 ビットで溢れた分を捨てる乗算で混ぜる。
 // hashbrown はバケットの番号に下位のビットを使うため、finish で上位のビットを下位へ混ぜる。
 // ハッシュの衝突は HashSet が組そのものの等しさで区別する
-// （設計書 02-08「組み込みの関数の呼び出し」）。
+// （設計書 02-08「Calling built-in functions」）。
 #[derive(Default)]
 struct PairBuildHasher;
 
@@ -52,7 +52,7 @@ impl Hasher for PairHasher {
 /// 1 回目の調べを終えている。そこで比較が続いていることから、成分と数はすべて等しかった
 /// （鍵の比較では `Equal`）と分かる。記憶は辿った異なる組の数に比例し、共有のない値では
 /// 値の大きさに比例する。上限を設けると、それを超える値で指数時間に戻りうる
-/// （設計書 01-06「等値の型」、02-08「組み込みの関数の呼び出し」）。
+/// （設計書 01-06「Equality types」、02-08「Calling built-in functions」）。
 #[derive(Default)]
 pub(in crate::runtime) struct SharedPairs {
     steps: u32,
@@ -135,7 +135,7 @@ pub fn values_equal<'e>(ctx: &ValueCtx<'e>, a: Value<'e>, b: Value<'e>) -> Resul
         };
         // 同じ対象の組でも 1 回目は成分を調べ、NaN と非等値の型を取りこぼさない。
         // 調べ終えた組は省き、共有した部分木を指数時間で展開しない
-        // （設計書 01-06「等値の型」、02-08「組み込みの関数の呼び出し」）。
+        // （設計書 01-06「Equality types」、02-08「Calling built-in functions」）。
         let equal = match (a, b) {
             (Value::Int(a), Value::Int(b)) => a == b,
             (Value::Int8(a), Value::Int8(b)) => a == b,
@@ -234,7 +234,7 @@ pub fn values_equal<'e>(ctx: &ValueCtx<'e>, a: Value<'e>, b: Value<'e>) -> Resul
                             .cmp_num(ctx.decimal(b).ok_or_else(invalid_comparison)?)
                             == std::cmp::Ordering::Equal
                     }
-                    // リストの頭は先に API で扱う。内部ノードは言語の値ではない（設計書 02-08「値の表現」）。
+                    // リストの頭は先に API で扱う。内部ノードは言語の値ではない（設計書 02-08「Value representation」）。
                     ObjKind::Fields(
                         FieldsKind::Func
                         | FieldsKind::Dict
@@ -273,7 +273,7 @@ fn invalid_comparison() -> Stop {
 
 #[cfg(test)]
 pub(in crate::runtime) mod test_support {
-    //! 等値と鍵の比較に使う共有した値の準備（設計書 02-08「組み込みの関数の呼び出し」）。
+    //! 等値と鍵の比較に使う共有した値の準備（設計書 02-08「Calling built-in functions」）。
 
     // テストの失敗は panic で表す（AGENTS.md「`#[allow]` を書いてよい箇所」）。
     #![allow(clippy::unwrap_used, clippy::panic)]
@@ -633,7 +633,7 @@ mod tests {
     // 既存の深い値は子を一つしか持たず、同じ部分木を二度展開する退行を捕まえない。
     // 同じ対象を無条件に等しいとする退行は、等しい接頭辞の後の NaN とセルで捕まえる。
     // 組を覚える仕組みが壊れると、共有を指数時間で展開するため、このテストは終わらなくなる。
-    // 公開の比較関数で確かめ、差し込み口は増やさない（設計書 01-06「等値の型」、02-08「組み込みの関数の呼び出し」）。
+    // 公開の比較関数で確かめ、差し込み口は増やさない（設計書 01-06「Equality types」、02-08「Calling built-in functions」）。
     #[test]
     fn shared_structures_compare_without_expansion_and_preserve_leaf_checks() {
         let mut heap = Heap::new(HeapConfig::default());

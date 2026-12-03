@@ -1,0 +1,9 @@
+function pick[A](a: A, b: A) -> A
+  return b
+end function
+function bad(r: Reference[Integer{v | 0 < v}], x: Integer{v | 0 < v}) -> Unit uses State
+  Reference.set(reference: r, value: pick(a: x, b: -x))
+end function
+function main() -> Unit
+  ()
+end function

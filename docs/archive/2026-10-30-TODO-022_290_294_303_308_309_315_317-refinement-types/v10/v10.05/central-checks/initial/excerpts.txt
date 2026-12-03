@@ -1,0 +1,13 @@
+== heading_refs
+Design heading references: 6085 checked, 0 invalid
+== python_syntax
+== policy_selftest
+FAIL: test_argument_errors_are_two_without_execution (arguments=['--level'], dry=[])
+scripts/check/test_policy.py:1624
+assert stderr.startswith(('error: ', 'unknown check name: '))
+Observed stderr begins:
+bash: BASH_XTRACEFD: 9: invalid value for trace file descriptor
+error: --level requires a value
+Ran 44 tests in 86.147s
+FAILED (failures=91)
+FAILED: policy_selftest

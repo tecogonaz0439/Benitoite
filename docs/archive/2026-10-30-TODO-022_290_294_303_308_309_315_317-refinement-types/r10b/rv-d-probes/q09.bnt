@@ -1,0 +1,7 @@
+function f(c: Boolean, a: Option[Integer], b: Option[Integer{v | 0 < v}]) -> Option[Integer{v | 0 < v}]
+  bind n <- try (if c then b else a end if)
+  return Option.Some(n)
+end function
+function main() -> Unit
+  ()
+end function

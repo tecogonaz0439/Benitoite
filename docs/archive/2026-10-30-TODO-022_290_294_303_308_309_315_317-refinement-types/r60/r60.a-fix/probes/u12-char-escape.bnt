@@ -1,0 +1,10 @@
+function f(c: Character{v | v <> '\n'}) -> Unit
+  ()
+end function
+function g(s: String{v | v <> "\u{1b}[0m"}) -> Unit
+  ()
+end function
+function main() -> Unit
+  f(c: '\n')
+  g(s: "\u{1b}[0m")
+end function

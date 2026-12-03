@@ -1,5 +1,5 @@
 //! 七種の整数の診断と受理を、公開の検査入口で確かめる。
-//! （設計書 02-05「警告」、02-10「警告の扱い」）。
+//! （設計書 02-05「Warnings」、02-10「Handling warnings」）。
 // 数学上の端点と元位置の期待値を組み立てる（AGENTS.md「`#[allow]` を書いてよい箇所」）。
 #![allow(clippy::arithmetic_side_effects)]
 

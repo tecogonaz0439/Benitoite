@@ -1,0 +1,17 @@
+function need(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function hofO(k: Integer, f: function(o: Option[Integer{v | k < v}]) -> Unit) -> Unit
+  ()
+end function
+function f() -> Unit
+  hofO(f: lambda(o)
+    match o with
+      case Option.Some(n) -> need(n: n)
+      case Option.None -> need(n: 1)
+    end match
+  end lambda, k: 0)
+end function
+function main() -> Unit
+  ()
+end function

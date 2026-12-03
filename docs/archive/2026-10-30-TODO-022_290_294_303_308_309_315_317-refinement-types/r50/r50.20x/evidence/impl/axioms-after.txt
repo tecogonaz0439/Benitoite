@@ -1,0 +1,18 @@
+'Benitoite.Exchange.CheckInput.observe_fst_eq_checkTable_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Exchange.CheckInput.proofRecheck_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Exchange.CheckInput.proofRecheck_completed_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Exchange.CheckInput.proofRecheck_response_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Exchange.CheckInput.checkCanonical_response_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Exchange.CheckInput.inheritedPreparation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Exchange.CheckInput.inheritedRecheck' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Exchange.CheckInput.inheritedStrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.replay_proved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.ProofContract.Accepted.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.checkAccounted_proved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Release.Refinement.Surface.CheckSubtyping.LogicCertificate.sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Benitoite.Exchange.ProofRecheck.run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Benitoite.Exchange.ProofRecheck.checkTable' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -4,8 +4,8 @@
 検査は次の順に行い、最初の誤りだけを報告する（二つ目以降の誤りは探さない）。
 1. 字句解析（syntax_engine.lex）。他の言語の記号には、案ごとの修正案を示す（variants.symbol_hints）。
 2. EBNF による照合。読めなかった位置のうち最も先の位置と、そこで期待した字句から診断を作る。
-3. 照合を通った後の検査。属性の名前（設計書 01-02「属性」）と、V06・V15 の bind と shadow の有効範囲。
-型・エフェクト・名前解決は検査しない（構文の測定の第一段階は構文だけを測る。docs/todo の TODO-017）。
+3. 照合を通った後の検査。属性の名前（設計書 01-02「Attributes (first release)」）と、V06・V15 の bind と shadow の有効範囲。
+型・エフェクト・名前解決は検査しない。構文だけを比較するためである。
 """
 import sys
 import threading
@@ -126,7 +126,7 @@ def _check(v, src, filename, starts):
 
 
 def _post_checks(v, toks, src, start):
-    # 属性の名前（01-02「属性（初回リリース版）」: 利用者が書ける属性は @test と @deprecated だけ）
+    # 属性の名前（01-02「Attributes (first release)」: 利用者が書ける属性は @test と @deprecated だけ）
     for i, t in enumerate(toks[:-1]):
         if t.kt() == ('sym', '@') and toks[i + 1].kind == 'LowerIdent' and toks[i + 1].text not in v.attributes:
             name = toks[i + 1].text
@@ -231,7 +231,7 @@ def _parse_diagnostic(v, toks, src, mt):
         return Diagnostic('`@test` is not an attribute; write a test as a block: `test "description" ... end test`',
                           prev.start, end, 'test-attribute', found='@test')
 
-    # end の後の構文の名前が違う、または名前がない（01-02「ブロックと文」）
+    # end の後の構文の名前が違う、または名前がない（01-02「Blocks and statements」）
     if prev is not None and prev.kt() == ('kw', 'end'):
         names = sorted(x for k, x in expected if k == 'lit' and x in BLOCK_CLOSERS)
         if names:
@@ -243,7 +243,7 @@ def _parse_diagnostic(v, toks, src, mt):
                               prev.end, 'bare-end', help='close a block with `end` followed by the name of the '
                               'construct, e.g. %s' % want, found='end', expected=[want])
 
-    # 括弧で囲んでコンマで並べた組（01-02「組と let のパターン」）
+    # 括弧で囲んでコンマで並べた組（01-02「Tuples and `bind`/`shadow` patterns (first release)」）
     if 'tuples' not in v.features and ftext == ',' and fkind == 'sym':
         k = _open_paren_before(toks, far)
         if k is not None and toks[k].text == '(':
@@ -254,7 +254,7 @@ def _parse_diagnostic(v, toks, src, mt):
                                   '`Triple(a, b, c)` for three, or declare a `record`', start, end, 'tuple-parens',
                                   found=',')
 
-    # 値の後のドット（01-02「ドット記法」）
+    # 値の後のドット（01-02「Dot notation」）
     if ftext == '.' and fkind == 'sym' and prev is not None and (
             prev.kind in ('LowerIdent', 'StringLit', 'StrEnd') or prev.text in (')', ']')):
         return Diagnostic('a value cannot be followed by `.`; call the function of the module instead, e.g. '

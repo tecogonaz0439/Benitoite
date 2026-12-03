@@ -1,0 +1,8 @@
+import Benitoite.Unofficial.IO.Console
+function need(n: Integer{v | 0 < v}) -> Unit uses Console.Write
+  Console.writeLine("need got ${n}")
+end function
+type Month = Integer{v | 1 <= v and v <= 12}
+function main() -> Unit uses Console.Write, State
+  bind r: Reference[Month] <- Reference.new(3)
+end function

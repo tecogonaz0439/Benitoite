@@ -1,0 +1,5 @@
+import Benitoite.Unofficial.IO.Process
+function main() -> Unit uses Process.Environment
+  bind _ <- Process.pathBases()
+  ()
+end function

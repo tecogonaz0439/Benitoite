@@ -1,0 +1,27 @@
+{
+  "inputKeys": [
+    {
+      "group": "golden",
+      "input": "testdata/packages/json-wasm-same"
+    },
+    {
+      "group": "golden",
+      "input": "testdata/packages/todo-handler"
+    }
+  ],
+  "terminal": {
+    "unknown": 0,
+    "exchangeIncomplete": 0,
+    "p1Violations": 0,
+    "productionUnknown": 0
+  },
+  "stageFields": [
+    "id",
+    "machine",
+    "wallSeconds",
+    "memoryLimitBytes",
+    "peakRssBytes",
+    "planSha256",
+    "sha256"
+  ]
+}

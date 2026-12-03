@@ -1,0 +1,6 @@
+function f(x: Integer{v | 0 < v}) -> Integer{v | 9223372036854775807 * 9223372036854775807 < v}
+  return x
+end function
+function main() -> Unit
+  ()
+end function

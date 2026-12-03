@@ -1,0 +1,252 @@
+{
+  "inputs": [
+    {
+      "bodies": [
+        {
+          "candidates": [],
+          "contextBudget": {
+            "body": {
+              "operations": "35",
+              "peak": "23",
+              "saved": "11",
+              "temporary": "0"
+            },
+            "whole": {
+              "operations": "36",
+              "peak": "23",
+              "saved": "0"
+            }
+          },
+          "coverage": "Prepared",
+          "definition": ".opaque",
+          "independent": [],
+          "kind": "definition",
+          "next": "9",
+          "occurrences": [
+            {
+              "end": "9",
+              "form": "Block",
+              "node": null,
+              "parent": null,
+              "preorder": "0",
+              "span": null
+            },
+            {
+              "end": "2",
+              "form": "Literal",
+              "node": 4,
+              "parent": "0",
+              "preorder": "1",
+              "span": [
+                0,
+                56,
+                57
+              ]
+            },
+            {
+              "end": "9",
+              "form": "Return",
+              "node": 18,
+              "parent": "0",
+              "preorder": "2",
+              "span": [
+                0,
+                59,
+                134
+              ]
+            },
+            {
+              "end": "9",
+              "form": "Match",
+              "node": 17,
+              "parent": "2",
+              "preorder": "3",
+              "span": [
+                0,
+                66,
+                134
+              ]
+            },
+            {
+              "end": "5",
+              "form": "Local",
+              "node": 6,
+              "parent": "3",
+              "preorder": "4",
+              "span": [
+                0,
+                72,
+                76
+              ]
+            },
+            {
+              "end": "8",
+              "form": "Binary",
+              "node": 10,
+              "parent": "3",
+              "preorder": "5",
+              "span": [
+                0,
+                96,
+                106
+              ]
+            },
+            {
+              "end": "7",
+              "form": "Literal",
+              "node": 8,
+              "parent": "5",
+              "preorder": "6",
+              "span": [
+                0,
+                96,
+                97
+              ]
+            },
+            {
+              "end": "8",
+              "form": "Local",
+              "node": 9,
+              "parent": "5",
+              "preorder": "7",
+              "span": [
+                0,
+                102,
+                106
+              ]
+            },
+            {
+              "end": "9",
+              "form": "Literal",
+              "node": 14,
+              "parent": "3",
+              "preorder": "8",
+              "span": [
+                0,
+                122,
+                123
+              ]
+            }
+          ],
+          "unsupported": true,
+          "usage": {
+            "operations": "68",
+            "peak": "24",
+            "saved": "11",
+            "temporary": "0"
+          },
+          "value": {
+            "boolean": [
+              false,
+              false
+            ],
+            "integer": "bottom",
+            "mayFail": true,
+            "nonIntegerOther": false,
+            "other": false,
+            "returnedInteger": {
+              "closed": [
+                "-9223372036854775808",
+                "9223372036854775807"
+              ]
+            },
+            "returnedWidths": {
+              "Integer16": {
+                "closed": [
+                  "-32768",
+                  "32767"
+                ]
+              },
+              "Integer32": {
+                "closed": [
+                  "-2147483648",
+                  "2147483647"
+                ]
+              },
+              "Integer8": {
+                "closed": [
+                  "-128",
+                  "127"
+                ]
+              },
+              "UnsignedInteger16": {
+                "closed": [
+                  "0",
+                  "65535"
+                ]
+              },
+              "UnsignedInteger32": {
+                "closed": [
+                  "0",
+                  "4294967295"
+                ]
+              },
+              "UnsignedInteger64": {
+                "closed": [
+                  "0",
+                  "18446744073709551615"
+                ]
+              }
+            },
+            "widths": {
+              "Integer16": "bottom",
+              "Integer32": "bottom",
+              "Integer8": "bottom",
+              "UnsignedInteger16": "bottom",
+              "UnsignedInteger32": "bottom",
+              "UnsignedInteger64": "bottom"
+            }
+          }
+        },
+        {
+          "after": {
+            "operations": "69",
+            "peak": "24",
+            "saved": "11"
+          },
+          "bodies": [
+            {
+              "coverage": "Prepared",
+              "definition": ".opaque"
+            }
+          ],
+          "definition": "",
+          "fuel": "4096",
+          "kind": "whole",
+          "legacyWarnings": {
+            "diagnostics": [],
+            "identities": []
+          },
+          "limits": {
+            "body": {
+              "items": "100000",
+              "operations": "100000"
+            },
+            "whole": {
+              "items": "1000000",
+              "operations": "1000000"
+            }
+          },
+          "phases": [
+            {
+              "definition": ".opaque",
+              "discovered": [],
+              "discovery": "complete",
+              "embeddedStop": null,
+              "entry": "complete",
+              "pending": [],
+              "queue": "complete"
+            }
+          ],
+          "remainingDefinitions": [],
+          "remainingModules": [],
+          "stopped": null
+        }
+      ],
+      "name": "manifest:nonintegerMatch",
+      "warnings": []
+    }
+  ],
+  "kind": "interval-source-observations",
+  "version": 2
+}

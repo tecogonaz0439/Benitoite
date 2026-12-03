@@ -1,0 +1,71 @@
+../docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10a/lmr-codex/s10a-statements.lean:3:0: error: Unknown option `pp.width`
+@Benitoite.Release.Refinement.Surface.OpenSurface.HasTypeQ.rebuild : ∀
+  {D : Benitoite.Release.Refinement.Surface.Declarations} {B : Benitoite.Release.Refinement.Builtins}
+  {ks : List Benitoite.Scope.Domain.Kind} {opPrim : Benitoite.Release.Refinement.Surface.OpPrim}
+  {Q : Benitoite.Release.NoFailCtx} {Δ : Benitoite.Release.Refinement.Surface.BuilderCtx}
+  {C : Benitoite.Release.Refinement.TypeCtx} {Γ : Benitoite.Release.Refinement.Ctx}
+  {Φ : List Benitoite.Release.Refinement.Pred} {R : Option Benitoite.Release.Refinement.Ty}
+  {p : Benitoite.Release.Refinement.Surface.Position} {e : Benitoite.Release.Refinement.Surface.Expr}
+  {a : Benitoite.Release.Refinement.Ty} {ε : Benitoite.Release.Refinement.Eff},
+  Benitoite.Release.Refinement.Surface.OpenSurface.HasTypeQ D B ks opPrim Q Δ C Γ Φ R p e a ε →
+    Benitoite.Release.Refinement.Surface.OpenSurface.HasTypeQ D B ks opPrim Q Δ C Γ Φ R p e a ε
+@Benitoite.Release.Refinement.Surface.OpenSurface.HasTypesQ.rebuild : ∀
+  {D : Benitoite.Release.Refinement.Surface.Declarations} {B : Benitoite.Release.Refinement.Builtins}
+  {ks : List Benitoite.Scope.Domain.Kind} {opPrim : Benitoite.Release.Refinement.Surface.OpPrim}
+  {Q : Benitoite.Release.NoFailCtx} {Δ : Benitoite.Release.Refinement.Surface.BuilderCtx}
+  {C : Benitoite.Release.Refinement.TypeCtx} {Γ : Benitoite.Release.Refinement.Ctx}
+  {Φ : List Benitoite.Release.Refinement.Pred} {R : Option Benitoite.Release.Refinement.Ty}
+  {es : Benitoite.Release.Refinement.Surface.Exprs} {as : List Benitoite.Release.Refinement.Ty}
+  {ε : Benitoite.Release.Refinement.Eff},
+  Benitoite.Release.Refinement.Surface.OpenSurface.HasTypesQ D B ks opPrim Q Δ C Γ Φ R es as ε →
+    Benitoite.Release.Refinement.Surface.OpenSurface.HasTypesQ D B ks opPrim Q Δ C Γ Φ R es as ε
+@Benitoite.Release.Refinement.Surface.OpenSurface.HasEachQ.rebuild : ∀
+  {D : Benitoite.Release.Refinement.Surface.Declarations} {B : Benitoite.Release.Refinement.Builtins}
+  {ks : List Benitoite.Scope.Domain.Kind} {opPrim : Benitoite.Release.Refinement.Surface.OpPrim}
+  {Q : Benitoite.Release.NoFailCtx} {Δ : Benitoite.Release.Refinement.Surface.BuilderCtx}
+  {C : Benitoite.Release.Refinement.TypeCtx} {Γ : Benitoite.Release.Refinement.Ctx}
+  {Φ : List Benitoite.Release.Refinement.Pred} {R : Option Benitoite.Release.Refinement.Ty}
+  {es : Benitoite.Release.Refinement.Surface.Exprs} {a : Benitoite.Release.Refinement.Ty}
+  {ε : Benitoite.Release.Refinement.Eff},
+  Benitoite.Release.Refinement.Surface.OpenSurface.HasEachQ D B ks opPrim Q Δ C Γ Φ R es a ε →
+    Benitoite.Release.Refinement.Surface.OpenSurface.HasEachQ D B ks opPrim Q Δ C Γ Φ R es a ε
+@Benitoite.Release.Refinement.Surface.OpenSurface.HasFixedQ.rebuild : ∀
+  {D : Benitoite.Release.Refinement.Surface.Declarations} {B : Benitoite.Release.Refinement.Builtins}
+  {ks : List Benitoite.Scope.Domain.Kind} {opPrim : Benitoite.Release.Refinement.Surface.OpPrim}
+  {Q : Benitoite.Release.NoFailCtx} {Δ : Benitoite.Release.Refinement.Surface.BuilderCtx}
+  {C : Benitoite.Release.Refinement.TypeCtx} {Γ : Benitoite.Release.Refinement.Ctx}
+  {Φ : List Benitoite.Release.Refinement.Pred} {R : Option Benitoite.Release.Refinement.Ty}
+  {args : Benitoite.Release.Refinement.Surface.HoleArgs} {as : List Benitoite.Release.Refinement.Ty}
+  {ε : Benitoite.Release.Refinement.Eff},
+  Benitoite.Release.Refinement.Surface.OpenSurface.HasFixedQ D B ks opPrim Q Δ C Γ Φ R args as ε →
+    Benitoite.Release.Refinement.Surface.OpenSurface.HasFixedQ D B ks opPrim Q Δ C Γ Φ R args as ε
+@Benitoite.Release.Refinement.Surface.OpenSurface.HasArmsQ.rebuild : ∀
+  {D : Benitoite.Release.Refinement.Surface.Declarations} {B : Benitoite.Release.Refinement.Builtins}
+  {ks : List Benitoite.Scope.Domain.Kind} {opPrim : Benitoite.Release.Refinement.Surface.OpPrim}
+  {Q : Benitoite.Release.NoFailCtx} {Δ : Benitoite.Release.Refinement.Surface.BuilderCtx}
+  {C : Benitoite.Release.Refinement.TypeCtx} {Γ : Benitoite.Release.Refinement.Ctx}
+  {Φ : List Benitoite.Release.Refinement.Pred} {R : Option Benitoite.Release.Refinement.Ty}
+  {p : Benitoite.Release.Refinement.Surface.Position} {arms : Benitoite.Release.Refinement.Surface.Arms}
+  {a b : Benitoite.Release.Refinement.Ty} {ε : Benitoite.Release.Refinement.Eff},
+  Benitoite.Release.Refinement.Surface.OpenSurface.HasArmsQ D B ks opPrim Q Δ C Γ Φ R p arms a b ε →
+    Benitoite.Release.Refinement.Surface.OpenSurface.HasArmsQ D B ks opPrim Q Δ C Γ Φ R p arms a b ε
+@Benitoite.Release.Refinement.Surface.OpenSurface.HasClausesQ.rebuild : ∀
+  {D : Benitoite.Release.Refinement.Surface.Declarations} {B : Benitoite.Release.Refinement.Builtins}
+  {ks : List Benitoite.Scope.Domain.Kind} {opPrim : Benitoite.Release.Refinement.Surface.OpPrim}
+  {Q : Benitoite.Release.NoFailCtx} {Δ : Benitoite.Release.Refinement.Surface.BuilderCtx}
+  {C : Benitoite.Release.Refinement.TypeCtx} {Γ : Benitoite.Release.Refinement.Ctx}
+  {Φ : List Benitoite.Release.Refinement.Pred} {R : Option Benitoite.Release.Refinement.Ty}
+  {εb : Benitoite.Release.Refinement.Eff} {cs : Benitoite.Release.Refinement.Surface.Clauses}
+  {t : Benitoite.Release.Refinement.Ty} {ε : Benitoite.Release.Refinement.Eff},
+  Benitoite.Release.Refinement.Surface.OpenSurface.HasClausesQ D B ks opPrim Q Δ C Γ Φ R εb cs t ε →
+    Benitoite.Release.Refinement.Surface.OpenSurface.HasClausesQ D B ks opPrim Q Δ C Γ Φ R εb cs t ε
+@Benitoite.Release.Refinement.Surface.OpenSurface.HasBlockQ.rebuild : ∀
+  {D : Benitoite.Release.Refinement.Surface.Declarations} {B : Benitoite.Release.Refinement.Builtins}
+  {ks : List Benitoite.Scope.Domain.Kind} {opPrim : Benitoite.Release.Refinement.Surface.OpPrim}
+  {Q : Benitoite.Release.NoFailCtx} {Δ : Benitoite.Release.Refinement.Surface.BuilderCtx}
+  {C : Benitoite.Release.Refinement.TypeCtx} {Γ : Benitoite.Release.Refinement.Ctx}
+  {Φ : List Benitoite.Release.Refinement.Pred} {R : Option Benitoite.Release.Refinement.Ty}
+  {p : Benitoite.Release.Refinement.Surface.Position} {body : Benitoite.Release.Refinement.Surface.Block}
+  {a : Benitoite.Release.Refinement.Ty} {ε : Benitoite.Release.Refinement.Eff},
+  Benitoite.Release.Refinement.Surface.OpenSurface.HasBlockQ D B ks opPrim Q Δ C Γ Φ R p body a ε →
+    Benitoite.Release.Refinement.Surface.OpenSurface.HasBlockQ D B ks opPrim Q Δ C Γ Φ R p body a ε

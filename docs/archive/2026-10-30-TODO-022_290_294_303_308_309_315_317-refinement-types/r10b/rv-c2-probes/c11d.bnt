@@ -1,0 +1,9 @@
+function mkg[T](n: Integer, t: T) -> function(y: T) -> Integer{v | v = n}
+  return lambda(y: T) -> Integer{v | v = n}
+    return n
+  end lambda
+end function
+function main() -> Unit
+  bind h <- mkg(n: 5, t: [])
+  ()
+end function

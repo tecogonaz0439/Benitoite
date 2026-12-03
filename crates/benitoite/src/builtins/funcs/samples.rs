@@ -1,4 +1,4 @@
-//! 型付きの組み込みの関数の見本（設計書 02-08「組み込みの関数の呼び出し」）。
+//! 型付きの組み込みの関数の見本（設計書 02-08「Calling built-in functions」）。
 //! 見本はテストでだけ使い、本番の組み込みの表には登録しない。
 
 use std::fs::File;
@@ -15,7 +15,7 @@ mod text {
 }
 
 builtin! {
-    /// 整数の絶対値。最小の整数の絶対値は表せない（設計書 01-08「実行時エラーによる停止」）。
+    /// 整数の絶対値。最小の整数の絶対値は表せない（設計書 01-08「Stopping on runtime errors」）。
     name = "Sample.absolute",
     pure fn integer_absolute(ctx, n: i64) -> i64 {
         let _ = ctx;
@@ -24,7 +24,7 @@ builtin! {
 }
 
 builtin! {
-    /// 結果の大きさを確かめてから文字列を繰り返す（設計書 02-09「一つの操作で作る値の大きさの上限」）。
+    /// 結果の大きさを確かめてから文字列を繰り返す（設計書 02-09「Single-operation value size limits」）。
     name = "Sample.repeat",
     pure fn string_repeat(ctx, s: &'c str, n: i64) -> Value<'e> {
         let bytes = u64::try_from(s.len())
@@ -32,7 +32,7 @@ builtin! {
         let count = u64::try_from(n.max(0))
             .map_err(|_| Stop::Internal("nonnegative repeat count does not fit u64".into()))?;
         // u64 にも収まらない結果は、その最大値で上限超過を報告する
-        // （設計書 02-09「一つの操作で作る値の大きさの上限」）。
+        // （設計書 02-09「Single-operation value size limits」）。
         let size = bytes.checked_mul(count).ok_or(Stop::Resource(ResourceError::ValueTooLarge {
             function: "Sample.repeat",
             size: u64::MAX,
@@ -41,7 +41,7 @@ builtin! {
         }))?;
         CheckedLen::bytes(size, "Sample.repeat")?;
         let mut buf = StrBuf::new("Sample.repeat");
-        // 空の文字列では、回数が大きくても走査する必要がない（設計書 02-09「一つの操作で作る値の大きさの上限」）。
+        // 空の文字列では、回数が大きくても走査する必要がない（設計書 02-09「Single-operation value size limits」）。
         if !s.is_empty() {
             for _ in 0..count {
                 buf.push_str(s)?;
@@ -99,7 +99,7 @@ fn read_limited(path: &Path) -> Result<Vec<u8>, IoFailure> {
     let file = File::open(path)?;
     let mut bytes = Vec::new();
     // 不明な長さの入力は上限より 1 バイト多い分まで読み、VM 側で上限を判定する
-    // （設計書 02-09「一つの操作で作る値の大きさの上限」）。
+    // （設計書 02-09「Single-operation value size limits」）。
     file.take(MAX_STRING_BYTES.saturating_add(1))
         .read_to_end(&mut bytes)?;
     Ok(bytes)
@@ -121,7 +121,7 @@ fn read_text_done<'c, 'e>(
                     limit: MAX_STRING_BYTES,
                 }));
             }
-            // 外部のバイト列の検査は、文字列の値の API に集める（設計書 02-09「組み込みの操作とハンドラ表」）。
+            // 外部のバイト列の検査は、文字列の値の API に集める（設計書 02-09「Built-in operations and handler tables」）。
             if let Some(value) = ctx.alloc_str_utf8(&bytes, "Sample.readText")? {
                 return ctx.alloc_fields(FieldsKind::Ctor, tags::RESULT_OK, &[value]);
             }
@@ -138,7 +138,7 @@ fn read_text_done<'c, 'e>(
 }
 
 builtin! {
-    /// 基準のディレクトリからファイルを読み、完了の処理で文字列の値にする（設計書 02-09「組み込みの操作とハンドラ表」）。
+    /// 基準のディレクトリからファイルを読み、完了の処理で文字列の値にする（設計書 02-09「Built-in operations and handler tables」）。
     name = "Sample.readText",
     io fn file_read_text(ctx, path: &'c str) -> IoReply<'e> {
         let mut ctx = ctx;
@@ -176,12 +176,16 @@ mod tests {
     use crate::vm::InstrRef;
 
     struct TestIo {
+        path_env: crate::types::scope::expr::PathEnv,
         directory: PathBuf,
     }
 
     impl IoServices for TestIo {
         fn write_output(&mut self, _stream: Stream, _text: &str) -> Result<Option<IoWait>, Stop> {
             panic!("sample must not write output")
+        }
+        fn path_env(&self) -> &crate::types::scope::expr::PathEnv {
+            &self.path_env
         }
         fn arguments(&self) -> &[String] {
             &[]
@@ -355,6 +359,15 @@ mod tests {
     fn declarations_and_wrappers_reject_argument_mismatches() {
         let directory = TempDirectory::new();
         let mut io = TestIo {
+            path_env: crate::types::scope::expr::PathEnv::new(
+                crate::types::scope::Path::parse("/scripts").unwrap(),
+                crate::types::scope::Path::parse("/work").unwrap(),
+                Some(crate::types::scope::Path::parse("/home").unwrap()),
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
             directory: directory.0.clone(),
         };
         let mut heap = Heap::new(HeapConfig::default());
@@ -412,6 +425,15 @@ mod tests {
         std::fs::write(directory.0.join("valid"), "hello あ\n").unwrap();
         std::fs::write(directory.0.join("invalid"), [0xff, 0xfe]).unwrap();
         let mut io = TestIo {
+            path_env: crate::types::scope::expr::PathEnv::new(
+                crate::types::scope::Path::parse("/scripts").unwrap(),
+                crate::types::scope::Path::parse("/work").unwrap(),
+                Some(crate::types::scope::Path::parse("/home").unwrap()),
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
             directory: directory.0.clone(),
         };
         let mut heap = Heap::new(HeapConfig::default());
@@ -496,6 +518,15 @@ mod tests {
     fn synchronous_worker_rejects_lending_before_running_the_job() {
         let directory = TempDirectory::new();
         let mut io = TestIo {
+            path_env: crate::types::scope::expr::PathEnv::new(
+                crate::types::scope::Path::parse("/scripts").unwrap(),
+                crate::types::scope::Path::parse("/work").unwrap(),
+                Some(crate::types::scope::Path::parse("/home").unwrap()),
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
             directory: directory.0.clone(),
         };
         let mut heap = Heap::new(HeapConfig::default());
@@ -536,6 +567,15 @@ mod tests {
     fn worker_completion_receives_call_site_and_arguments() {
         let directory = TempDirectory::new();
         let mut io = TestIo {
+            path_env: crate::types::scope::expr::PathEnv::new(
+                crate::types::scope::Path::parse("/scripts").unwrap(),
+                crate::types::scope::Path::parse("/work").unwrap(),
+                Some(crate::types::scope::Path::parse("/home").unwrap()),
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
             directory: directory.0.clone(),
         };
         let mut heap = Heap::new(HeapConfig::default());

@@ -1,4 +1,4 @@
-//! 名前の検索順と参照の記録（設計書 01-03「修飾された名前の解決」、02-04「名前の引き方」）。
+//! 名前の検索順と参照の記録（設計書 01-03「Resolution of qualified names」、02-04「Name lookup」）。
 
 use std::collections::BTreeMap;
 
@@ -19,6 +19,49 @@ pub(super) struct Ctx {
     pub(super) used: Vec<(BindingId, Span)>,
     pub(super) record_values: bool,
     pub(super) builder_boundary: Option<(NodeId, &'static str, Span)>,
+    /// 篩の型式の基と述語を辿るか。型を書ける位置（関数・ラムダの署名、別名の本体、
+    /// record の欄、定数、data の構成子の欄、`implement` の対象、本体の中の注釈）を
+    /// 解いている間だけ真にする（設計書 02-04「Name lookup」）。
+    pub(super) refinements: bool,
+    /// 型の中の値の名前の文脈。関数・別名の署名と record の欄では宣言順の値を、
+    /// 本体の中の注釈では見える局所の束縛を持つ。値の名前を引かない位置では `None`
+    pub(super) type_names: Option<TypeNames>,
+    /// 別名の値引数の型を解いている間の、その別名の値引数の一覧。型は値引数について
+    /// 閉じているので、この一覧の名前を参照したら誤りにする。ラムダの署名のように
+    /// `type_names` が入れ替わる場所でも、値引数の型である間は閉じたままにする。
+    pub(super) closed_value_params: Option<Vec<ValueBinding>>,
+}
+
+/// 型の中の値の名前を解くための、その宣言が並べた値の一覧（設計書 02-04「Name lookup」）。
+#[derive(Clone, Debug)]
+pub(super) struct TypeNames {
+    /// 宣言順の値の名前。結果型・別名の本体・`uses` では全てが参照できる。
+    /// 本体の中の注釈では空であり、見える局所は `ctx.scopes` から引く
+    pub(super) values: Vec<ValueBinding>,
+    /// 引数・値引数・欄の型を解いているときのその位置。結果型などでは `None`
+    pub(super) current: Option<usize>,
+    /// 一覧が何の名前か。参照できない位置を診断する符号を選ぶ
+    pub(super) scope: ValueScope,
+}
+
+/// 型の中の値の一覧が、関数・ラムダの引数か record の欄か、本体の中の注釈か。
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(super) enum ValueScope {
+    /// 関数・ラムダの引数と別名の値引数（別名の値引数は本体でだけ参照できる）
+    Parameters,
+    /// record の欄
+    RecordFields,
+    /// 本体の中の注釈で見える局所の束縛。束縛名の同名の検査だけに使い、
+    /// 値の一覧は `ctx.scopes` から引く
+    LocalBindings,
+}
+
+/// 一つの引数・値引数・欄の名前と束縛。
+#[derive(Clone, Debug)]
+pub(super) struct ValueBinding {
+    pub(super) name: String,
+    pub(super) id: BindingId,
+    pub(super) span: Span,
 }
 
 impl Ctx {
@@ -31,6 +74,9 @@ impl Ctx {
             used: Vec::new(),
             record_values: true,
             builder_boundary: None,
+            refinements: false,
+            type_names: None,
+            closed_value_params: None,
         }
     }
     pub(super) fn local(&self, name: &str) -> Option<BindingId> {
@@ -69,9 +115,11 @@ impl Position {
                     | BindingKind::Const
                     | BindingKind::Field { .. }
                     | BindingKind::Ctor { .. }
+                    | BindingKind::Tester { .. }
                     | BindingKind::Method { .. }
                     | BindingKind::Op { .. }
                     | BindingKind::Local(_)
+                    | BindingKind::RefinementBinder
             ),
             Self::Type => matches!(
                 kind,
@@ -100,9 +148,11 @@ pub(super) fn kind_label(kind: BindingKind) -> &'static str {
         | BindingKind::ImplFn { .. }
         | BindingKind::Const
         | BindingKind::Field { .. }
+        | BindingKind::Tester { .. }
         | BindingKind::Method { .. }
         | BindingKind::Op { .. }
-        | BindingKind::Local(_) => text::VALUE,
+        | BindingKind::Local(_)
+        | BindingKind::RefinementBinder => text::VALUE,
         BindingKind::Data
         | BindingKind::BuiltinType(_)
         | BindingKind::Alias
@@ -115,10 +165,11 @@ pub(super) fn kind_label(kind: BindingKind) -> &'static str {
         BindingKind::NamespaceRoot => text::NAMESPACE,
         BindingKind::TypeParam { .. } => text::TYPE_PARAMETER,
         BindingKind::EffectVar { .. } => text::EFFECT_VARIABLE,
+        BindingKind::RangeParam { .. } => text::RANGE_PARAMETER,
     }
 }
 
-// 診断の冠詞に依存せず、注記に埋める種類の名を選ぶ（設計書 02-04「名前の引き方」）。
+// 診断の冠詞に依存せず、注記に埋める種類の名を選ぶ（設計書 02-04「Name lookup」）。
 fn kind_name(kind: BindingKind) -> &'static str {
     match kind {
         BindingKind::Module(_) => text::MODULE_NAME,
@@ -129,6 +180,7 @@ fn kind_name(kind: BindingKind) -> &'static str {
         BindingKind::Ctor { .. } => text::CONSTRUCTOR_NAME,
         BindingKind::TypeParam { .. } => text::TYPE_PARAMETER_NAME,
         BindingKind::EffectVar { .. } => text::EFFECT_VARIABLE_NAME,
+        BindingKind::RangeParam { .. } => text::RANGE_PARAMETER_NAME,
         BindingKind::Data
         | BindingKind::BuiltinType(_)
         | BindingKind::Alias
@@ -138,16 +190,18 @@ fn kind_name(kind: BindingKind) -> &'static str {
         | BindingKind::ImplFn { .. }
         | BindingKind::Const
         | BindingKind::Field { .. }
+        | BindingKind::Tester { .. }
         | BindingKind::Method { .. }
         | BindingKind::Op { .. }
-        | BindingKind::Local(_) => text::VALUE_NAME,
+        | BindingKind::Local(_)
+        | BindingKind::RefinementBinder => text::VALUE_NAME,
     }
 }
 
-// 見つからない名前の一覧は最大 40 個まで示す（設計書 02-04「誤りと修正案」）。
+// 見つからない名前の一覧は最大 40 個まで示す（設計書 02-04「Errors and suggestions」）。
 const MEMBER_LIST_LIMIT: usize = 40;
 
-// 補助の優先順位を一か所で定め、候補の一覧にも同じ絞り込みを使う（設計書 02-04「誤りと修正案」）。
+// 補助の優先順位を一か所で定め、候補の一覧にも同じ絞り込みを使う（設計書 02-04「Errors and suggestions」）。
 struct MemberLookup<'a> {
     path: &'a [Name],
     index: usize,
@@ -180,7 +234,7 @@ impl Resolver<'_> {
             .or_else(|| self.prelude.get(name).copied())
     }
 
-    // 標準ライブラリの同名の型とモジュールは、最後の段を読む位置によって選ぶ（02-04「標準ライブラリのソースの持ち方」）。
+    // 標準ライブラリの同名の型とモジュールは、最後の段を読む位置によって選ぶ（02-04「Storing standard library source」）。
     fn type_in_module(&self, id: BindingId) -> Option<BindingId> {
         let b = self.out.bindings.get(id)?;
         let BindingKind::Module(module) = b.kind else {
@@ -265,7 +319,59 @@ impl Resolver<'_> {
         self.members.get(&id).cloned().unwrap_or_default()
     }
 
+    // 関数・ラムダの引数と record の欄の型の中の値の名前は、その宣言より前の値だけを
+    // 引ける（設計書 02-04「Name lookup」）。後の値と自分自身は、その型を書く位置では
+    // まだ値として定まっていないので誤りにする。別名の値引数の型は値引数について
+    // 閉じているので、前の値引数も後の値引数も引けない。
+    fn check_later_value(&mut self, ctx: &Ctx, id: BindingId, span: Span) {
+        // 別名の値引数の型は値引数について閉じているので、前の値引数も後の値引数も
+        // 参照できない。ラムダの署名で `type_names` が入れ替わっても、この閉じた
+        // 一覧は値引数の型を解き終えるまで残る。
+        if let Some(closed) = &ctx.closed_value_params
+            && let Some(value) = closed.iter().find(|value| value.id == id)
+        {
+            self.out.diagnostics.push(
+                DiagBuilder::new(DiagCode::E0346)
+                    .arg("name", value.name.clone())
+                    .primary(span)
+                    .secondary(value.span, "declared")
+                    .build(),
+            );
+            return;
+        }
+        let Some(names) = &ctx.type_names else {
+            return;
+        };
+        let Some(current) = names.current else {
+            return;
+        };
+        let Some(index) = names.values.iter().position(|value| value.id == id) else {
+            return;
+        };
+        if index < current {
+            return;
+        }
+        let Some(value) = names.values.get(index) else {
+            return;
+        };
+        let code = match names.scope {
+            ValueScope::Parameters => DiagCode::E0342,
+            ValueScope::RecordFields => DiagCode::E0343,
+            // 本体の中の注釈は、その位置で見える局所の値をすべて引ける。前後を
+            // 検査する対象ではないので、ここへは来ない。
+            ValueScope::LocalBindings => return,
+        };
+        self.out.diagnostics.push(
+            DiagBuilder::new(code)
+                .arg("name", value.name.clone())
+                .primary(span)
+                .secondary(value.span, "declared")
+                .build(),
+        );
+    }
+
     pub(super) fn record_ref(&mut self, ctx: &mut Ctx, node: NodeId, id: BindingId, span: Span) {
+        self.check_later_value(ctx, id, span);
         self.out.refs.insert(node, id);
         ctx.used.push((id, span));
         let Some(binding) = self.out.bindings.get(id) else {
@@ -370,6 +476,14 @@ impl Resolver<'_> {
         let parent = match binding.kind {
             BindingKind::Ctor { data, .. } => data,
             BindingKind::Field { record, .. } => record,
+            // 判定の関数は構成子の名前を明かすので、公開でない data の内部表現を
+            // 見せないよう、その data を親として扱う。
+            BindingKind::Tester { constructor } => {
+                match self.out.bindings.get(constructor).map(|b| b.kind) {
+                    Some(BindingKind::Ctor { data, .. }) => data,
+                    _ => return false,
+                }
+            }
             BindingKind::Record => id,
             BindingKind::Fn
             | BindingKind::BuiltinFn(_)
@@ -388,7 +502,9 @@ impl Resolver<'_> {
             | BindingKind::NamespaceRoot
             | BindingKind::TypeParam { .. }
             | BindingKind::EffectVar { .. }
-            | BindingKind::Local(_) => return false,
+            | BindingKind::RangeParam { .. }
+            | BindingKind::Local(_)
+            | BindingKind::RefinementBinder => return false,
         };
         let Some(owner) = self.out.bindings.get(parent) else {
             return false;
@@ -413,7 +529,7 @@ impl Resolver<'_> {
         true
     }
 
-    /// レコードと直接のデータ構成子は束縛の種類で区別する（設計書 02-04「名前の引き方」）。
+    /// レコードと直接のデータ構成子は束縛の種類で区別する（設計書 02-04「Name lookup」）。
     pub(super) fn record_call_name(
         &mut self,
         ctx: &mut Ctx,
@@ -689,7 +805,7 @@ impl Resolver<'_> {
         let Some(prelude) = self.out.bindings.get(hidden) else {
             return d;
         };
-        // import の位置を宣言と呼ばず、利用者が直す場所を区別する（設計書 02-04「名前の引き方」）。
+        // import の位置を宣言と呼ばず、利用者が直す場所を区別する（設計書 02-04「Name lookup」）。
         let imported = self.ast(binding.module).is_some_and(|ast| {
             ast.imports
                 .iter()
@@ -723,7 +839,7 @@ impl Resolver<'_> {
         )
     }
 
-    // 当てた先が標準のモジュールで、書いた位置を解決できる場合だけ編集する（設計書 02-10「修正案」）。
+    // 当てた先が標準のモジュールで、書いた位置を解決できる場合だけ編集する（設計書 02-10「Suggestions」）。
     #[cold]
     #[inline(never)]
     fn module_rename(
@@ -779,7 +895,7 @@ impl Resolver<'_> {
         }
     }
 
-    // 補助の分類は一つに絞り、無関係な import より元のモジュールの名前を優先する（設計書 02-04「誤りと修正案」）。
+    // 補助の分類は一つに絞り、無関係な import より元のモジュールの名前を優先する（設計書 02-04「Errors and suggestions」）。
     #[cold]
     #[inline(never)]
     fn member_assists(
@@ -945,7 +1061,7 @@ impl Resolver<'_> {
             .help("construct")
     }
 
-    // 取り込み済みなら参照だけを直し、衝突する名前には別名を案内する（設計書 02-10「修正案」）。
+    // 取り込み済みなら参照だけを直し、衝突する名前には別名を案内する（設計書 02-10「Suggestions」）。
     #[cold]
     #[inline(never)]
     fn member_import(
@@ -1033,7 +1149,7 @@ impl Resolver<'_> {
         ))
     }
 
-    // 取り込みの修正案は、文書コメントより前の同じ行頭に挿入する（設計書 02-04「誤りと修正案」）。
+    // 取り込みの修正案は、文書コメントより前の同じ行頭に挿入する（設計書 02-04「Errors and suggestions」）。
     fn import_start(&self, ctx: &Ctx) -> Option<Span> {
         self.ast(ctx.module)
             .and_then(|a| {
@@ -1069,8 +1185,24 @@ impl Resolver<'_> {
                 .is_some_and(|b| b.kind == BindingKind::Data)
             && let Some(b) = self.out.bindings.get(id)
             && let Some(children) = self.members.get(&id)
-            && children.len() == 1
+            // 判定の関数も data の中の名前として並ぶが、構成子ではない。一つの
+            // 構成子が型と同じ名前を持つ型を省く規則は、構成子だけを数える。
             && let Some(ctor) = children.get(&b.name)
+            && self
+                .out
+                .bindings
+                .get(*ctor)
+                .is_some_and(|child| matches!(child.kind, BindingKind::Ctor { .. }))
+            && children
+                .values()
+                .filter(|child| {
+                    self.out
+                        .bindings
+                        .get(**child)
+                        .is_some_and(|child| matches!(child.kind, BindingKind::Ctor { .. }))
+                })
+                .count()
+                == 1
         {
             id = *ctor;
         }
@@ -1283,7 +1415,7 @@ impl Resolver<'_> {
     pub(super) fn uses(&mut self, ctx: &mut Ctx, uses: &UsesList, fn_span: Option<Span>) {
         let mut prefix_valid = true;
         // 略記は同じ名前の原子を連続して持つ。群の最初だけで名前と種類を検査し、
-        // 診断と修正編集を重ねず、成功した束縛を各原子へ記録する（設計書 02-04「範囲引数の解決」）。
+        // 診断と修正編集を重ねず、成功した束縛を各原子へ記録する（設計書 02-04「Resolving scope arguments」）。
         let mut group_binding = None;
         for (index, effect) in uses.effects.iter().enumerate() {
             if effect.scope.as_deref().is_some_and(|s| s.element.start > 0) {
@@ -1332,7 +1464,7 @@ impl Resolver<'_> {
                 && let (Some(fn_span), Some(previous)) =
                     (fn_span, uses.effects.get(index.saturating_sub(1)))
             {
-                // 次の型として取り込まれた名前の直前で閉じると、コンマが外側の型の並びへ戻る（02-04「誤りと修正案」）。
+                // 次の型として取り込まれた名前の直前で閉じると、コンマが外側の型の並びへ戻る（02-04「Errors and suggestions」）。
                 d = d.help_edits(
                     "paren",
                     vec![

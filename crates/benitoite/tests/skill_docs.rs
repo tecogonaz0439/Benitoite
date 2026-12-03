@@ -1,5 +1,5 @@
 //! 同梱の Agent Skill の生成物が古くないことのテストと、生成物の形の確かめ
-//! （設計書 06-06「同梱の Agent Skill の構成」）。
+//! （設計書 06-06「Bundled Agent Skill layout」）。
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -84,7 +84,7 @@ fn grammar_has_no_japanese_notes_and_keeps_every_rule() {
             .any(|c| ('\u{3040}'..='\u{30ff}').contains(&c)
                 || ('\u{4e00}'..='\u{9fff}').contains(&c))
     );
-    let start = chapter.find("### 初回リリース版の文法の全体").unwrap();
+    let start = chapter.find("### Full first-release grammar").unwrap();
     let section = &chapter[start..];
     let block_start = section.find("```text\n").unwrap() + 8;
     let block = &section[block_start..block_start + section[block_start..].find("```").unwrap()];

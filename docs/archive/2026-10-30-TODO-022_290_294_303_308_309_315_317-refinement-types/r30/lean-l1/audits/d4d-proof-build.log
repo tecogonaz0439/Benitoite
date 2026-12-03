@@ -1,0 +1,38 @@
+error: Benitoite/Release/Refinement/Surface/CheckPreparation.lean:184:2: Alternative `standard` has not been provided
+error: Benitoite/Release/Refinement/Surface/CheckPreparation.lean:184:2: Alternative `unrestrictedRanges` has not been provided
+error: Benitoite/Release/Refinement/Surface/CheckPreparation.lean:184:2: Alternative `predicates` has not been provided
+error: Benitoite/Release/Refinement/Surface/CheckPreparation.lean:184:2: Alternative `resolved` has not been provided
+error: Benitoite/Release/Refinement/Surface/CheckPreparation.lean:183:101: unsolved goals
+case custom
+error: Benitoite/Release/Refinement/Surface/CheckPreparation.lean:184:2: Alternative `unrestrictedRanges` has not been provided
+error: Benitoite/Release/Refinement/Surface/CheckPreparation.lean:184:2: Alternative `predicates` has not been provided
+error: Benitoite/Release/Refinement/Surface/CheckPreparation.lean:184:2: Alternative `resolved` has not been provided
+error: Benitoite/Release/Refinement/Surface/CheckPreparation.lean:183:101: unsolved goals
+case custom
+key : PrimName
+error: Benitoite/Release/Refinement/Surface/CheckPreparation.lean:184:2: Alternative `predicates` has not been provided
+error: Benitoite/Release/Refinement/Surface/CheckPreparation.lean:184:2: Alternative `resolved` has not been provided
+error: Benitoite/Release/Refinement/Surface/CheckPreparation.lean:183:101: unsolved goals
+case custom
+key : PrimName
+standard : ¬key ∈ StandardModel.nameLists.composed
+error: Benitoite/Release/Refinement/Surface/CheckPreparation.lean:184:2: Alternative `resolved` has not been provided
+error: Benitoite/Release/Refinement/Surface/CheckPreparation.lean:183:101: unsolved goals
+case custom
+key : PrimName
+standard : ¬key ∈ StandardModel.nameLists.composed
+table✝ : Builtins
+error: Benitoite/Release/Refinement/Surface/CheckPreparation.lean:183:101: unsolved goals
+case custom
+key : PrimName
+standard : ¬key ∈ StandardModel.nameLists.composed
+table✝ : Builtins
+active : enabled (Check.BuiltinSource.custom table✝) = true
+error: Benitoite/Release/Refinement/Surface/CheckPreparation.lean:185:29: unexpected token '..'; expected command
+Some required targets logged failures:
+- Benitoite.Release.Refinement.Surface.CheckPreparation
+error: build failed
+[lake-locked] wait=0s run=66s rc=1
+error: build failed
+[lake-locked] wait=0s run=66s rc=1
+[lake-locked] wait=0s run=66s rc=1

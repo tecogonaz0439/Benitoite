@@ -5,7 +5,7 @@ import Benitoite.Interval.BudgetWhole
 # 検査全体に保存された本体と独立入力の call の認定
 
 全体上限・入口作成・発見・待ち行列の停止後にも、実際に保存した出力の保証を保つ。
-（設計書 01-12「区間解析の独立入力の保存と保証」）。
+（設計書 01-12「Saving and guaranteeing independent inputs in interval analysis」）。
 -/
 namespace Benitoite.Interval.BudgetWhole
 open Benitoite.Surface Benitoite.Release Budget BudgetAnalysis

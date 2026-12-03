@@ -1,0 +1,57 @@
+{
+  "candidate": "5beeec48237a76ea28af6f566c295c8745fdfbb5",
+  "counts": {
+    "pendingReview": 561,
+    "failed": 26,
+    "aliasPending": 234
+  },
+  "accepted": false,
+  "same_expected_and_observations": true,
+  "role": "保存済み原本の正式再照合。候補CLIを再実行した件数ではない",
+  "additional_diagnosis": {
+    "role": "元の568件と別の追加診断。固定票の期待に採用しない",
+    "source_inputs": {
+      "O097/detail": "b2c3911d5a8b9529695476c7b013b6e5f64bd300cca9b49dbe8389b0bf7046ee",
+      "DET-L14/refinement-syntax-s8-range-parameter-accepted": "49d18c3f774913317ac9222886a9f8f83f37fb624730d40bd13b1575d3ef4a7b"
+    },
+    "at_detail_conditions": {
+      "original-pattern": {
+        "fixture_sha256": "a6e22ad8f1d85f2e071f309c19963131b82adac8d26a99f058751f4b061f2797",
+        "exit": 0,
+        "stdout_sha256": "4a42d48e55b55e6614344070f6fcfb758f526d819f1551156e3d937e8ffd8088",
+        "value": "dynamic-condition\n"
+      },
+      "original-target": {
+        "fixture_sha256": "8aa94bb5261e19b97f3842a571f695fd8c99f5b5d8a60bea6cf77cbae77f0e8f",
+        "exit": 0,
+        "stdout_sha256": "4a42d48e55b55e6614344070f6fcfb758f526d819f1551156e3d937e8ffd8088",
+        "value": "dynamic-condition\n"
+      },
+      "failure": {
+        "fixture_sha256": "9423ec8dadb9519067c21154b428a80e5a514d31cd9dc7acced449050609330b",
+        "exit": 1,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "value": ""
+      },
+      "pattern-base": {
+        "fixture_sha256": "afc68e63bcd23b13d33999d9913ffd662d5b854d3642299e20a3fbb0d9dd889c",
+        "exit": 1,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "value": ""
+      },
+      "resolved-patterns": {
+        "fixture_sha256": "f07f438175665ddd8f6281c280533c451729df2e607109737486bd900d5a268c",
+        "exit": 0,
+        "stdout_sha256": "4a42d48e55b55e6614344070f6fcfb758f526d819f1551156e3d937e8ffd8088",
+        "value": "dynamic-condition\n"
+      },
+      "resolved-target": {
+        "fixture_sha256": "5ff8de43a21b5869480b123306e51139c39d9864dab476495bf8fd7c7e47c77b",
+        "exit": 0,
+        "stdout_sha256": "4a42d48e55b55e6614344070f6fcfb758f526d819f1551156e3d937e8ffd8088",
+        "value": "dynamic-condition\n"
+      }
+    },
+    "interpretation": "failureとpattern-baseの等号の条件だけが偽。ヒープ/即値の由来の調査は別記。元の期待は未変更"
+  }
+}

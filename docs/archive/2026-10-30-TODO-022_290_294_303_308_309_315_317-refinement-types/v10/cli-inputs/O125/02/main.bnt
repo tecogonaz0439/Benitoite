@@ -1,0 +1,4 @@
+function main() -> Unit
+  bind b: Byte{v | v = 0u8} <- 0u8
+  ()
+end function

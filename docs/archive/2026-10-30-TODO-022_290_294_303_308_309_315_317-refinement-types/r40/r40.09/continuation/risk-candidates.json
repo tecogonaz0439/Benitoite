@@ -1,0 +1,767 @@
+[
+  {
+    "id": 43,
+    "category": "tests",
+    "path": "crates/benitoite/src/builtins/funcs/regex/tests.rs",
+    "line": 330,
+    "kind": "rust_raw",
+    "hold": null,
+    "sha256": "bbed72c58f2aa4099287b06a9dfdbff58bc6a8378841ceca2b74f75a87689d8f",
+    "groups": [
+      "R40.07"
+    ],
+    "invariant_or_function_candidate": true,
+    "exit": 0,
+    "seconds": 0.0496,
+    "diagnostics": [],
+    "complete": true,
+    "risks": [
+      "Reference and changed API in same snippet"
+    ]
+  },
+  {
+    "id": 119,
+    "category": "tests",
+    "path": "crates/benitoite/src/ir/desugar/tests.rs",
+    "line": 1590,
+    "kind": "rust_raw",
+    "hold": null,
+    "sha256": "1079b05d00babdadd47681768354aea2f96bb9c25efa12660b3af7acff8faa8f",
+    "groups": [
+      "R40.08"
+    ],
+    "invariant_or_function_candidate": true,
+    "wrapper": "append empty main",
+    "exit": 0,
+    "seconds": 0.0359,
+    "diagnostics": [],
+    "complete": true,
+    "risks": [
+      "Reference and changed API in same snippet"
+    ]
+  },
+  {
+    "id": 162,
+    "category": "tests",
+    "path": "crates/benitoite/src/runtime/assert/tests.rs",
+    "line": 742,
+    "kind": "rust_raw",
+    "hold": "generated_or_concatenated_rust",
+    "sha256": "77afd0c1dbd22964ddd88f8f4da1cca99968976f77b079846d277e4b8b569541",
+    "groups": [
+      "R40.08",
+      "R40.09"
+    ],
+    "invariant_or_function_candidate": true,
+    "skip": "generated_or_concatenated_rust",
+    "risks": [
+      "key/element consumer and changed producer"
+    ]
+  },
+  {
+    "id": 323,
+    "category": "tests",
+    "path": "crates/benitoite/src/vm/dispatch/tasks/tests/cancellation.rs",
+    "line": 1666,
+    "kind": "rust_raw",
+    "hold": null,
+    "sha256": "767ae6ecc03d96af8140193d1821c972601af78b0c6765d3cec5a4b4a3e2dddf",
+    "groups": [
+      "R40.F"
+    ],
+    "invariant_or_function_candidate": true,
+    "exit": 0,
+    "seconds": 0.0392,
+    "diagnostics": [],
+    "complete": true,
+    "risks": [
+      "Reference and changed API in same snippet"
+    ]
+  },
+  {
+    "id": 400,
+    "category": "tests",
+    "path": "crates/benitoite/tests/property_library.rs",
+    "line": 669,
+    "kind": "rust_raw",
+    "hold": null,
+    "sha256": "648592f7c729cb8cf1a26dcd9c0f09660b65734b82c30f1327c054bc35e85781",
+    "groups": [
+      "R40.07",
+      "R40.09",
+      "R40.F"
+    ],
+    "invariant_or_function_candidate": true,
+    "skip": "fragment_without_declarations",
+    "risks": [
+      "key/element consumer and changed producer"
+    ]
+  },
+  {
+    "id": 463,
+    "category": "tests",
+    "path": "crates/benitoite/tests/runtime_builtins.rs",
+    "line": 941,
+    "kind": "rust_raw",
+    "hold": "generated_or_concatenated_rust",
+    "sha256": "2208070ec0a3b9433c624e33cd6eb8178e3dd167de133b6694fa54bb716cdd5c",
+    "groups": [
+      "R40.07",
+      "R40.09"
+    ],
+    "invariant_or_function_candidate": true,
+    "skip": "generated_or_concatenated_rust",
+    "risks": [
+      "Reference and changed API in same snippet",
+      "key/element consumer and changed producer"
+    ]
+  },
+  {
+    "id": 474,
+    "category": "tests",
+    "path": "crates/benitoite/tests/runtime_builtins.rs",
+    "line": 1393,
+    "kind": "rust_raw",
+    "hold": null,
+    "sha256": "8299af31650f57066df1de0423073f47f9d83f62a2fd03c408d00da44c8f424e",
+    "groups": [
+      "R40.07",
+      "R40.08",
+      "R40.12",
+      "R40.14",
+      "R40.F"
+    ],
+    "invariant_or_function_candidate": true,
+    "exit": 0,
+    "seconds": 0.0884,
+    "diagnostics": [],
+    "complete": true,
+    "risks": [
+      "Reference and changed API in same snippet"
+    ]
+  },
+  {
+    "id": 510,
+    "category": "tests",
+    "path": "crates/benitoite/tests/vm_reference_cells.rs",
+    "line": 202,
+    "kind": "rust_raw",
+    "hold": null,
+    "sha256": "478617e88d3868bad6bc40e7c207e03c8e66d913618ca89e6f1fdcc19f623b2a",
+    "groups": [
+      "R40.F"
+    ],
+    "invariant_or_function_candidate": true,
+    "skip": "fragment_without_declarations",
+    "risks": [
+      "Reference and changed API in same snippet"
+    ]
+  },
+  {
+    "id": 511,
+    "category": "tests",
+    "path": "crates/benitoite/tests/vm_reference_cells.rs",
+    "line": 230,
+    "kind": "rust_raw",
+    "hold": null,
+    "sha256": "17653397babe74198b828ed417f18eab8305fa6439ee299537eb8f9daeba4ff1",
+    "groups": [
+      "R40.F"
+    ],
+    "invariant_or_function_candidate": true,
+    "skip": "fragment_without_declarations",
+    "risks": [
+      "Reference and changed API in same snippet"
+    ]
+  },
+  {
+    "id": 514,
+    "category": "tests",
+    "path": "crates/benitoite/tests/vm_reference_cells.rs",
+    "line": 344,
+    "kind": "rust_string",
+    "hold": null,
+    "sha256": "e2e15becc3c326324b5b5886941bd83d98fab2e5fe6ed59aa5516d8b7f5ed7d7",
+    "groups": [
+      "R40.F"
+    ],
+    "invariant_or_function_candidate": true,
+    "skip": "fragment_without_declarations",
+    "risks": [
+      "Reference and changed API in same snippet"
+    ]
+  },
+  {
+    "id": 517,
+    "category": "golden",
+    "path": "crates/benitoite/testdata/acceptance/json_summary.bnt",
+    "line": 1,
+    "kind": "bnt",
+    "hold": null,
+    "sha256": "c33bc502dba6b78ae10924bb6ffd613d0d2a0439a457ce1e0fcaf48ba218e794",
+    "groups": [
+      "R40.F"
+    ],
+    "invariant_or_function_candidate": true,
+    "exit": 0,
+    "seconds": 0.0773,
+    "diagnostics": [],
+    "complete": true,
+    "risks": [
+      "key/element consumer and changed producer"
+    ]
+  },
+  {
+    "id": 541,
+    "category": "golden",
+    "path": "crates/benitoite/testdata/eval/width-display-numbers.bnt",
+    "line": 1,
+    "kind": "bnt",
+    "hold": null,
+    "sha256": "78d914d32ac188f254aabfec1d90b9951f8e8d9f5b1e2dc12a8c579358eef238",
+    "groups": [
+      "R40.08",
+      "R40.09",
+      "R40.F"
+    ],
+    "invariant_or_function_candidate": true,
+    "exit": 0,
+    "seconds": 0.0629,
+    "diagnostics": [],
+    "complete": true,
+    "risks": [
+      "key/element consumer and changed producer"
+    ]
+  },
+  {
+    "id": 558,
+    "category": "golden",
+    "path": "crates/benitoite/testdata/handlers/secf1-value-confusion.bnt",
+    "line": 1,
+    "kind": "bnt",
+    "hold": null,
+    "sha256": "c3458db40780674d361cc43f9979737a75b98d65b67a4a709b82e324f68e8f23",
+    "groups": [
+      "R40.F"
+    ],
+    "invariant_or_function_candidate": true,
+    "exit": 2,
+    "seconds": 0.0354,
+    "diagnostics": [
+      {
+        "code": "E0401",
+        "message": "mismatched types",
+        "primary": {
+          "end": {
+            "column": 40,
+            "line": 19,
+            "offset": 638
+          },
+          "file": "<repo>/crates/benitoite/testdata/handlers/secf1-value-confusion.bnt",
+          "label": "expected `T`, found `_`",
+          "start": {
+            "column": 39,
+            "line": 19,
+            "offset": 637
+          }
+        },
+        "notes": [
+          "`T` is a type parameter of the operation `store`; a value of this type cannot leave the clause"
+        ]
+      }
+    ],
+    "complete": false,
+    "risks": [
+      "Reference and changed API in same snippet"
+    ]
+  },
+  {
+    "id": 574,
+    "category": "golden",
+    "path": "crates/benitoite/testdata/packages/json-wasm-same/main.bnt",
+    "line": 1,
+    "kind": "bnt",
+    "hold": null,
+    "sha256": "c7500f7efdf96c78ad70b78109ea2d270224616e004faa8d2a5c8e79a66649cd",
+    "groups": [
+      "R40.09",
+      "R40.F"
+    ],
+    "invariant_or_function_candidate": true,
+    "exit": 0,
+    "seconds": 0.4772,
+    "diagnostics": [],
+    "complete": true,
+    "risks": [
+      "key/element consumer and changed producer"
+    ]
+  },
+  {
+    "id": 577,
+    "category": "golden",
+    "path": "crates/benitoite/testdata/packages/libraries.files/pure-json/Parser.bnt",
+    "line": 1,
+    "kind": "bnt",
+    "hold": null,
+    "sha256": "01e6a9ebf46de717b2cc5e03385b7ee132e6e599c38d50b03c27023b352a3ea9",
+    "groups": [
+      "R40.07",
+      "R40.F"
+    ],
+    "invariant_or_function_candidate": true,
+    "exit": 2,
+    "seconds": 0.233,
+    "diagnostics": [
+      {
+        "code": "E0414",
+        "message": "no `main` function",
+        "primary": null,
+        "notes": []
+      }
+    ],
+    "complete": false,
+    "risks": [
+      "key/element consumer and changed producer"
+    ]
+  },
+  {
+    "id": 581,
+    "category": "golden",
+    "path": "crates/benitoite/testdata/packages/libraries.files/wasm-json/Nodes.bnt",
+    "line": 1,
+    "kind": "bnt",
+    "hold": null,
+    "sha256": "95b33f0d7f659c0845517a464e553b359255959106c6ba0ab7dc8319435c8179",
+    "groups": [
+      "R40.07",
+      "R40.09",
+      "R40.F"
+    ],
+    "invariant_or_function_candidate": true,
+    "exit": 2,
+    "seconds": 0.099,
+    "diagnostics": [
+      {
+        "code": "E0414",
+        "message": "no `main` function",
+        "primary": null,
+        "notes": []
+      }
+    ],
+    "complete": false,
+    "risks": [
+      "key/element consumer and changed producer"
+    ]
+  },
+  {
+    "id": 592,
+    "category": "golden",
+    "path": "crates/benitoite/testdata/stdlib/bytes_l03_contracts.bnt",
+    "line": 1,
+    "kind": "bnt",
+    "hold": null,
+    "sha256": "f27cee9267ae7d94ac79dd173a2cfa8980d80ddf214664dff3d759c5b6c083f5",
+    "groups": [
+      "R40.08",
+      "R40.09",
+      "R40.F"
+    ],
+    "invariant_or_function_candidate": true,
+    "exit": 0,
+    "seconds": 0.0781,
+    "diagnostics": [],
+    "complete": true,
+    "risks": [
+      "key/element consumer and changed producer"
+    ]
+  },
+  {
+    "id": 612,
+    "category": "golden",
+    "path": "crates/benitoite/testdata/test/user_assert_handler.bnt",
+    "line": 1,
+    "kind": "bnt",
+    "hold": null,
+    "sha256": "e9da4ac825968b324387c35922c25e3962a2ae3846aad2e53fd5e35a9aefc1e0",
+    "groups": [
+      "R40.07"
+    ],
+    "invariant_or_function_candidate": true,
+    "exit": 2,
+    "seconds": 0.0364,
+    "diagnostics": [
+      {
+        "code": "E0414",
+        "message": "no `main` function",
+        "primary": null,
+        "notes": []
+      }
+    ],
+    "complete": false,
+    "risks": [
+      "Reference and changed API in same snippet"
+    ]
+  },
+  {
+    "id": 618,
+    "category": "golden",
+    "path": "crates/benitoite/testdata/types/c11-collection-constants.bnt",
+    "line": 1,
+    "kind": "bnt",
+    "hold": null,
+    "sha256": "2b48f1cef1e14476b69595352da8d29b59584d26862153aff47ef648f08c5edd",
+    "groups": [
+      "R40.08",
+      "R40.09",
+      "R40.F"
+    ],
+    "invariant_or_function_candidate": true,
+    "exit": 0,
+    "seconds": 0.0411,
+    "diagnostics": [],
+    "complete": true,
+    "risks": [
+      "key/element consumer and changed producer"
+    ]
+  },
+  {
+    "id": 631,
+    "category": "examples",
+    "path": "tools/skill-eval/tasks/csv_report/reference.bnt",
+    "line": 1,
+    "kind": "bnt",
+    "hold": null,
+    "sha256": "2325308413c85d5d2debc5503096033c3c8ef02969f399eb51a221f216865bca",
+    "groups": [
+      "R40.08",
+      "R40.09",
+      "R40.F"
+    ],
+    "invariant_or_function_candidate": true,
+    "exit": 0,
+    "seconds": 0.0891,
+    "diagnostics": [],
+    "complete": true,
+    "risks": [
+      "key/element consumer and changed producer"
+    ]
+  },
+  {
+    "id": 636,
+    "category": "examples",
+    "path": "tools/skill-eval/tasks/json_convert/reference.bnt",
+    "line": 1,
+    "kind": "bnt",
+    "hold": null,
+    "sha256": "c13e81051032820e24af97ebed13527754bd86aacf3468e36735dec0c66a0329",
+    "groups": [
+      "R40.07",
+      "R40.08",
+      "R40.10",
+      "R40.F"
+    ],
+    "invariant_or_function_candidate": true,
+    "exit": 0,
+    "seconds": 0.0765,
+    "diagnostics": [],
+    "complete": true,
+    "risks": [
+      "key/element consumer and changed producer"
+    ]
+  },
+  {
+    "id": 637,
+    "category": "examples",
+    "path": "tools/skill-eval/tasks/json_summary/reference.bnt",
+    "line": 1,
+    "kind": "bnt",
+    "hold": null,
+    "sha256": "f17bd436fc3e81066564687a68d51dd20c4f56d28b2bd54e71eed547b481371e",
+    "groups": [
+      "R40.F"
+    ],
+    "invariant_or_function_candidate": true,
+    "exit": 0,
+    "seconds": 0.0778,
+    "diagnostics": [],
+    "complete": true,
+    "risks": [
+      "key/element consumer and changed producer"
+    ]
+  },
+  {
+    "id": 638,
+    "category": "examples",
+    "path": "tools/skill-eval/tasks/process_run/reference.bnt",
+    "line": 1,
+    "kind": "bnt",
+    "hold": null,
+    "sha256": "6980afe7e4b29c5546c1b7f64693aa6d88b995ba24de923e6fb99cbe8df1a446",
+    "groups": [
+      "R40.09",
+      "R40.F"
+    ],
+    "invariant_or_function_candidate": true,
+    "exit": 0,
+    "seconds": 0.0523,
+    "diagnostics": [],
+    "complete": true,
+    "risks": [
+      "key/element consumer and changed producer"
+    ]
+  },
+  {
+    "id": 640,
+    "category": "examples",
+    "path": "tools/skill-eval/tasks/regex_text/reference.bnt",
+    "line": 1,
+    "kind": "bnt",
+    "hold": null,
+    "sha256": "339ac1e3f71d591c6caf5bf799378348b8b899714f70b16d4acaf753bfa48794",
+    "groups": [
+      "R40.08",
+      "R40.F"
+    ],
+    "invariant_or_function_candidate": true,
+    "exit": 0,
+    "seconds": 0.059,
+    "diagnostics": [],
+    "complete": true,
+    "risks": [
+      "key/element consumer and changed producer"
+    ]
+  },
+  {
+    "id": 660,
+    "category": "docs",
+    "path": "docs/design/06-tooling/06-04-test-runner.md",
+    "line": 66,
+    "kind": "markdown:text",
+    "hold": null,
+    "sha256": "c95b8ea2620b66bbf602534beea0e656c9e09c5b3639909a523ba44bb5febee9",
+    "groups": [
+      "R40.07"
+    ],
+    "invariant_or_function_candidate": true,
+    "wrapper": "append empty main",
+    "exit": 0,
+    "seconds": 0.053,
+    "diagnostics": [],
+    "complete": true,
+    "risks": [
+      "Reference and changed API in same snippet"
+    ]
+  },
+  {
+    "id": 669,
+    "category": "docs",
+    "path": "docs/ja/reference/benitoite.md",
+    "line": 1202,
+    "kind": "markdown:benitoite",
+    "hold": null,
+    "sha256": "992d234339318a23c6e6db3f4e586c861d5d119fa6bc38840c2aa7bf06797e8a",
+    "groups": [
+      "R40.08",
+      "R40.09"
+    ],
+    "invariant_or_function_candidate": true,
+    "exit": 0,
+    "seconds": 0.0889,
+    "diagnostics": [],
+    "complete": true,
+    "risks": [
+      "key/element consumer and changed producer"
+    ]
+  },
+  {
+    "id": 673,
+    "category": "docs",
+    "path": "docs/ja/reference/benitoite.md",
+    "line": 1497,
+    "kind": "markdown:benitoite",
+    "hold": null,
+    "sha256": "03e3db5198d53f48fb126dd185968efa1f08107142e722687e3b93d169514295",
+    "groups": [
+      "R40.08"
+    ],
+    "invariant_or_function_candidate": true,
+    "exit": 0,
+    "seconds": 0.0392,
+    "diagnostics": [],
+    "complete": true,
+    "risks": [
+      "Reference and changed API in same snippet"
+    ]
+  },
+  {
+    "id": 692,
+    "category": "docs",
+    "path": "docs/ja/skill/references/idioms.md",
+    "line": 611,
+    "kind": "markdown:benitoite",
+    "hold": null,
+    "sha256": "c9f22898927ebc3ca505b718cdcea60908227ad125192ead00d1272645a015d2",
+    "groups": [
+      "R40.08",
+      "R40.09",
+      "R40.F"
+    ],
+    "invariant_or_function_candidate": true,
+    "exit": 0,
+    "seconds": 0.0483,
+    "diagnostics": [],
+    "complete": true,
+    "risks": [
+      "key/element consumer and changed producer"
+    ]
+  },
+  {
+    "id": 696,
+    "category": "docs",
+    "path": "docs/ja/skill/references/idioms.md",
+    "line": 1053,
+    "kind": "markdown:benitoite",
+    "hold": null,
+    "sha256": "992d234339318a23c6e6db3f4e586c861d5d119fa6bc38840c2aa7bf06797e8a",
+    "groups": [
+      "R40.08",
+      "R40.09"
+    ],
+    "invariant_or_function_candidate": true,
+    "exit": 0,
+    "seconds": 0.0899,
+    "diagnostics": [],
+    "complete": true,
+    "risks": [
+      "key/element consumer and changed producer"
+    ]
+  },
+  {
+    "id": 698,
+    "category": "docs",
+    "path": "docs/ja/skill/references/language-comparison.md",
+    "line": 178,
+    "kind": "markdown:benitoite",
+    "hold": null,
+    "sha256": "a018de803949a02843d3f4f977ee75fbca9dd519c0489eb7fe924a407711afd4",
+    "groups": [
+      "R40.08",
+      "R40.10",
+      "R40.F"
+    ],
+    "invariant_or_function_candidate": true,
+    "exit": 0,
+    "seconds": 0.069,
+    "diagnostics": [],
+    "complete": true,
+    "risks": [
+      "key/element consumer and changed producer"
+    ]
+  },
+  {
+    "id": 708,
+    "category": "docs",
+    "path": "docs/reference/benitoite.md",
+    "line": 1225,
+    "kind": "markdown:benitoite",
+    "hold": null,
+    "sha256": "992d234339318a23c6e6db3f4e586c861d5d119fa6bc38840c2aa7bf06797e8a",
+    "groups": [
+      "R40.08",
+      "R40.09"
+    ],
+    "invariant_or_function_candidate": true,
+    "exit": 0,
+    "seconds": 0.0883,
+    "diagnostics": [],
+    "complete": true,
+    "risks": [
+      "key/element consumer and changed producer"
+    ]
+  },
+  {
+    "id": 712,
+    "category": "docs",
+    "path": "docs/reference/benitoite.md",
+    "line": 1517,
+    "kind": "markdown:benitoite",
+    "hold": null,
+    "sha256": "03e3db5198d53f48fb126dd185968efa1f08107142e722687e3b93d169514295",
+    "groups": [
+      "R40.08"
+    ],
+    "invariant_or_function_candidate": true,
+    "exit": 0,
+    "seconds": 0.0387,
+    "diagnostics": [],
+    "complete": true,
+    "risks": [
+      "Reference and changed API in same snippet"
+    ]
+  },
+  {
+    "id": 731,
+    "category": "skill",
+    "path": "crates/benitoite/skill/references/idioms.md",
+    "line": 622,
+    "kind": "markdown:benitoite",
+    "hold": null,
+    "sha256": "c9f22898927ebc3ca505b718cdcea60908227ad125192ead00d1272645a015d2",
+    "groups": [
+      "R40.08",
+      "R40.09",
+      "R40.F"
+    ],
+    "invariant_or_function_candidate": true,
+    "exit": 0,
+    "seconds": 0.0479,
+    "diagnostics": [],
+    "complete": true,
+    "risks": [
+      "key/element consumer and changed producer"
+    ]
+  },
+  {
+    "id": 735,
+    "category": "skill",
+    "path": "crates/benitoite/skill/references/idioms.md",
+    "line": 1063,
+    "kind": "markdown:benitoite",
+    "hold": null,
+    "sha256": "992d234339318a23c6e6db3f4e586c861d5d119fa6bc38840c2aa7bf06797e8a",
+    "groups": [
+      "R40.08",
+      "R40.09"
+    ],
+    "invariant_or_function_candidate": true,
+    "exit": 0,
+    "seconds": 0.0886,
+    "diagnostics": [],
+    "complete": true,
+    "risks": [
+      "key/element consumer and changed producer"
+    ]
+  },
+  {
+    "id": 737,
+    "category": "skill",
+    "path": "crates/benitoite/skill/references/language-comparison.md",
+    "line": 175,
+    "kind": "markdown:benitoite",
+    "hold": null,
+    "sha256": "a018de803949a02843d3f4f977ee75fbca9dd519c0489eb7fe924a407711afd4",
+    "groups": [
+      "R40.08",
+      "R40.10",
+      "R40.F"
+    ],
+    "invariant_or_function_candidate": true,
+    "exit": 0,
+    "seconds": 0.071,
+    "diagnostics": [],
+    "complete": true,
+    "risks": [
+      "key/element consumer and changed producer"
+    ]
+  }
+]

@@ -1,0 +1,2282 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "items": [
+    {
+      "source": {
+        "path": "data/interval/comparison/real-source-0/source-analysis-99-definition-0.json.gz",
+        "bytes": 1184,
+        "sha256": "64743ca43f7080a25410b59dec4343485ef7b52f884a73378bc69307b48b2c12"
+      },
+      "document": {
+        "kind": "interval-corpus",
+        "version": 3,
+        "surfaceVersion": 18,
+        "traversalVersion": 1,
+        "profile": "domain",
+        "inputs": [
+          {
+            "apiAt": [],
+            "constants": [],
+            "fuel": "4096",
+            "initial": {
+              "body": {
+                "operations": "0",
+                "peak": "0",
+                "saved": "0",
+                "temporary": "0"
+              },
+              "whole": {
+                "operations": "0",
+                "saved": "0",
+                "peak": "1"
+              }
+            },
+            "limits": {
+              "body": {
+                "items": "100000",
+                "operations": "100000"
+              },
+              "whole": {
+                "items": "1000000",
+                "operations": "1000000"
+              }
+            },
+            "modules": [
+              {
+                "name": "",
+                "definitions": [
+                  {
+                    "body": {
+                      "last": {
+                        "expr": {
+                          "returnE": {
+                            "inner": {
+                              "literal": {
+                                "value": {
+                                  "integer": {
+                                    "value": 1
+                                  }
+                                }
+                              }
+                            },
+                            "ret": {
+                              "base": {
+                                "name": "Unit"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "kind": "function",
+                    "name": ".size",
+                    "params": [
+                      {
+                        "opaque": {
+                          "ix": {
+                            "rvar": 0
+                          },
+                          "name": "32:[]"
+                        }
+                      }
+                    ],
+                    "rangeParams": [
+                      "path"
+                    ],
+                    "sourceKeys": [],
+                    "type": {
+                      "base": {
+                        "name": "Integer"
+                      }
+                    },
+                    "types": [
+                      {
+                        "key": [
+                          ".size",
+                          "0"
+                        ],
+                        "type": {
+                          "base": {
+                            "name": "Integer"
+                          }
+                        }
+                      },
+                      {
+                        "key": [
+                          ".size",
+                          "1"
+                        ],
+                        "type": {
+                          "base": {
+                            "name": "Unit"
+                          }
+                        }
+                      },
+                      {
+                        "key": [
+                          ".size",
+                          "2"
+                        ],
+                        "type": {
+                          "base": {
+                            "name": "Integer"
+                          }
+                        }
+                      }
+                    ],
+                    "expected": {
+                      "integer": "bottom",
+                      "boolean": [
+                        false,
+                        false
+                      ],
+                      "other": false,
+                      "nonIntegerOther": false,
+                      "widths": {
+                        "Integer16": "bottom",
+                        "Integer32": "bottom",
+                        "Integer8": "bottom",
+                        "UnsignedInteger16": "bottom",
+                        "UnsignedInteger32": "bottom",
+                        "UnsignedInteger64": "bottom"
+                      },
+                      "returnedInteger": {
+                        "closed": [
+                          "1",
+                          "1"
+                        ]
+                      },
+                      "returnedWidths": {
+                        "Integer16": "bottom",
+                        "Integer32": "bottom",
+                        "Integer8": "bottom",
+                        "UnsignedInteger16": "bottom",
+                        "UnsignedInteger32": "bottom",
+                        "UnsignedInteger64": "bottom"
+                      },
+                      "mayFail": false,
+                      "warnings": [],
+                      "coverage": "complete",
+                      "after": {
+                        "body": {
+                          "operations": "0",
+                          "temporary": "0",
+                          "saved": "0",
+                          "peak": "0"
+                        },
+                        "whole": {
+                          "operations": "16",
+                          "peak": "11",
+                          "saved": "5"
+                        }
+                      },
+                      "context": {
+                        "budget": {
+                          "body": {
+                            "operations": "15",
+                            "peak": "11",
+                            "saved": "5",
+                            "temporary": "0"
+                          },
+                          "whole": {
+                            "operations": "16",
+                            "peak": "11",
+                            "saved": "0"
+                          }
+                        },
+                        "next": [
+                          ".size",
+                          "3"
+                        ],
+                        "identities": [
+                          [
+                            ".size",
+                            "0"
+                          ],
+                          [
+                            ".size",
+                            "1"
+                          ],
+                          [
+                            ".size",
+                            "2"
+                          ]
+                        ],
+                        "unsupported": false
+                      },
+                      "independent": []
+                    }
+                  }
+                ]
+              }
+            ],
+            "name": "golden:testdata/eval/range-selection-waits.bnt",
+            "standards": [
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Byte"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "Byte.shiftLeft",
+                "name": "Benitoite.Byte.shiftLeft",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "left",
+                    "operand": {
+                      "base": {
+                        "name": "Byte"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Byte"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "Byte.shiftRight",
+                "name": "Benitoite.Byte.shiftRight",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "right",
+                    "operand": {
+                      "base": {
+                        "name": "Byte"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "Integer.shiftLeft",
+                "name": "Benitoite.Integer.shiftLeft",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "left",
+                    "operand": {
+                      "base": {
+                        "name": "Integer"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "Integer.shiftRight",
+                "name": "Benitoite.Integer.shiftRight",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "right",
+                    "operand": {
+                      "base": {
+                        "name": "Integer"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "Integer.shiftRightUnsigned",
+                "name": "Benitoite.Integer.shiftRightUnsigned",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "rightUnsigned",
+                    "operand": {
+                      "base": {
+                        "name": "Integer"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Integer16"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "Integer16.shiftLeft",
+                "name": "Benitoite.Integer16.shiftLeft",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "left",
+                    "operand": {
+                      "base": {
+                        "name": "Integer16"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Integer16"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "Integer16.shiftRight",
+                "name": "Benitoite.Integer16.shiftRight",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "right",
+                    "operand": {
+                      "base": {
+                        "name": "Integer16"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Integer16"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "Integer16.shiftRightUnsigned",
+                "name": "Benitoite.Integer16.shiftRightUnsigned",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "rightUnsigned",
+                    "operand": {
+                      "base": {
+                        "name": "Integer16"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Integer32"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "Integer32.shiftLeft",
+                "name": "Benitoite.Integer32.shiftLeft",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "left",
+                    "operand": {
+                      "base": {
+                        "name": "Integer32"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Integer32"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "Integer32.shiftRight",
+                "name": "Benitoite.Integer32.shiftRight",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "right",
+                    "operand": {
+                      "base": {
+                        "name": "Integer32"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Integer32"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "Integer32.shiftRightUnsigned",
+                "name": "Benitoite.Integer32.shiftRightUnsigned",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "rightUnsigned",
+                    "operand": {
+                      "base": {
+                        "name": "Integer32"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "fn:371",
+                "name": "Benitoite.Integer64.shiftLeft",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "left",
+                    "operand": {
+                      "base": {
+                        "name": "Integer"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "fn:372",
+                "name": "Benitoite.Integer64.shiftRight",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "right",
+                    "operand": {
+                      "base": {
+                        "name": "Integer"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "fn:373",
+                "name": "Benitoite.Integer64.shiftRightUnsigned",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "rightUnsigned",
+                    "operand": {
+                      "base": {
+                        "name": "Integer"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Integer8"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "Integer8.shiftLeft",
+                "name": "Benitoite.Integer8.shiftLeft",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "left",
+                    "operand": {
+                      "base": {
+                        "name": "Integer8"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Integer8"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "Integer8.shiftRight",
+                "name": "Benitoite.Integer8.shiftRight",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "right",
+                    "operand": {
+                      "base": {
+                        "name": "Integer8"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Integer8"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "Integer8.shiftRightUnsigned",
+                "name": "Benitoite.Integer8.shiftRightUnsigned",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "rightUnsigned",
+                    "operand": {
+                      "base": {
+                        "name": "Integer8"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "UnsignedInteger64"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "fn:454",
+                "name": "Benitoite.UnsignedInteger.shiftLeft",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "left",
+                    "operand": {
+                      "base": {
+                        "name": "UnsignedInteger64"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "UnsignedInteger64"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "fn:455",
+                "name": "Benitoite.UnsignedInteger.shiftRight",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "right",
+                    "operand": {
+                      "base": {
+                        "name": "UnsignedInteger64"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "UnsignedInteger16"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "UnsignedInteger16.shiftLeft",
+                "name": "Benitoite.UnsignedInteger16.shiftLeft",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "left",
+                    "operand": {
+                      "base": {
+                        "name": "UnsignedInteger16"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "UnsignedInteger16"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "UnsignedInteger16.shiftRight",
+                "name": "Benitoite.UnsignedInteger16.shiftRight",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "right",
+                    "operand": {
+                      "base": {
+                        "name": "UnsignedInteger16"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "UnsignedInteger32"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "UnsignedInteger32.shiftLeft",
+                "name": "Benitoite.UnsignedInteger32.shiftLeft",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "left",
+                    "operand": {
+                      "base": {
+                        "name": "UnsignedInteger32"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "UnsignedInteger32"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "UnsignedInteger32.shiftRight",
+                "name": "Benitoite.UnsignedInteger32.shiftRight",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "right",
+                    "operand": {
+                      "base": {
+                        "name": "UnsignedInteger32"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "UnsignedInteger64"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "UnsignedInteger64.shiftLeft",
+                "name": "Benitoite.UnsignedInteger64.shiftLeft",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "left",
+                    "operand": {
+                      "base": {
+                        "name": "UnsignedInteger64"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "UnsignedInteger64"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "UnsignedInteger64.shiftRight",
+                "name": "Benitoite.UnsignedInteger64.shiftRight",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "right",
+                    "operand": {
+                      "base": {
+                        "name": "UnsignedInteger64"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Byte"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "fn:382",
+                "name": "Benitoite.UnsignedInteger8.shiftLeft",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "left",
+                    "operand": {
+                      "base": {
+                        "name": "Byte"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Byte"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "fn:383",
+                "name": "Benitoite.UnsignedInteger8.shiftRight",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "right",
+                    "operand": {
+                      "base": {
+                        "name": "Byte"
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "expectedBodies": [],
+            "expected": {
+              "after": {
+                "body": {
+                  "operations": "0",
+                  "peak": "0",
+                  "saved": "0",
+                  "temporary": "0"
+                },
+                "whole": {
+                  "operations": "26",
+                  "saved": "5",
+                  "peak": "11"
+                }
+              },
+              "counts": {
+                "inputDefinitions": "1",
+                "unsupportedBodies": "0",
+                "bodyBudgetExceeded": "0",
+                "unidentifiedBodies": "0",
+                "wholeBudgetSkipped": "0"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "path": "data/interval/comparison/real-source-0/source-analysis-99-definition-0.report.json",
+        "bytes": 3049,
+        "sha256": "8ffe92295038946a6f4675c3558ef0f26b9cc482f8d66368bdc23da386e0dd41"
+      },
+      "document": {
+        "version": 3,
+        "profileManifest": {
+          "requiredProfiles": [
+            "base",
+            "flow",
+            "width",
+            "range",
+            "domain"
+          ],
+          "profile": "domain",
+          "inputCount": "1",
+          "excludedCount": "0",
+          "definitionCount": "1",
+          "comparedCount": "1",
+          "bodyCount": "1"
+        },
+        "profile": "domain",
+        "phaseDepthCount": "0",
+        "mode": "analyze",
+        "matched": true,
+        "kind": "interval-report",
+        "inputs": [
+          {
+            "unproducedBodies": [],
+            "remainingModules": [],
+            "remainingDefinitions": [],
+            "progress": [
+              {
+                "queuePrepared": true,
+                "pending": [],
+                "entryPrepared": true,
+                "discoveryStarted": true,
+                "discoveryComplete": true,
+                "definition": ".size"
+              }
+            ],
+            "phaseStops": [],
+            "phaseDepthCount": "0",
+            "name": "golden:testdata/eval/range-selection-waits.bnt",
+            "mismatches": [],
+            "matched": true,
+            "manifest": [
+              ".size"
+            ],
+            "informativeCount": "1",
+            "independentDepthCount": "0",
+            "independentDepth": [],
+            "fuel": "4096",
+            "extraExpectations": [],
+            "excludedCount": "0",
+            "excludedBodies": [],
+            "counts": {
+              "wholeBudgetSkipped": "0",
+              "unsupportedBodies": "0",
+              "unidentifiedBodies": "0",
+              "inputDefinitions": "1",
+              "bodyBudgetExceeded": "0"
+            },
+            "comparedCount": "1",
+            "bodyStops": [],
+            "bodies": [
+              {
+                "unknownReasons": [],
+                "mismatches": [],
+                "excluded": [],
+                "definition": ".size",
+                "comparisonEligible": true,
+                "actual": {
+                  "widths": {
+                    "UnsignedInteger64": "bottom",
+                    "UnsignedInteger32": "bottom",
+                    "UnsignedInteger16": "bottom",
+                    "Integer8": "bottom",
+                    "Integer32": "bottom",
+                    "Integer16": "bottom"
+                  },
+                  "warnings": [],
+                  "returnedWidths": {
+                    "UnsignedInteger64": "bottom",
+                    "UnsignedInteger32": "bottom",
+                    "UnsignedInteger16": "bottom",
+                    "Integer8": "bottom",
+                    "Integer32": "bottom",
+                    "Integer16": "bottom"
+                  },
+                  "returnedInteger": {
+                    "closed": [
+                      "1",
+                      "1"
+                    ]
+                  },
+                  "other": false,
+                  "nonIntegerOther": false,
+                  "mayFail": false,
+                  "integer": "bottom",
+                  "independent": [],
+                  "flow": {
+                    "returned": {
+                      "kind": "Integer",
+                      "interval": {
+                        "closed": [
+                          "1",
+                          "1"
+                        ]
+                      }
+                    },
+                    "normal": {
+                      "kind": "Integer",
+                      "interval": "bottom"
+                    },
+                    "mayFail": false
+                  },
+                  "coverage": "complete",
+                  "context": {
+                    "unsupported": false,
+                    "next": [
+                      ".size",
+                      "3"
+                    ],
+                    "identities": [
+                      [
+                        ".size",
+                        "0"
+                      ],
+                      [
+                        ".size",
+                        "1"
+                      ],
+                      [
+                        ".size",
+                        "2"
+                      ]
+                    ],
+                    "budget": {
+                      "whole": {
+                        "saved": "0",
+                        "peak": "11",
+                        "operations": "16"
+                      },
+                      "body": {
+                        "temporary": "0",
+                        "saved": "5",
+                        "peak": "11",
+                        "operations": "15"
+                      }
+                    }
+                  },
+                  "boolean": [
+                    false,
+                    false
+                  ],
+                  "after": {
+                    "whole": {
+                      "saved": "5",
+                      "peak": "11",
+                      "operations": "16"
+                    },
+                    "body": {
+                      "temporary": "0",
+                      "saved": "0",
+                      "peak": "0",
+                      "operations": "0"
+                    }
+                  }
+                }
+              }
+            ],
+            "after": {
+              "whole": {
+                "saved": "5",
+                "peak": "11",
+                "operations": "26"
+              },
+              "body": {
+                "temporary": "0",
+                "saved": "0",
+                "peak": "0",
+                "operations": "0"
+              }
+            }
+          }
+        ],
+        "initialFuel": "44",
+        "informativeCount": "1",
+        "excludedCount": "0",
+        "comparedCount": "1",
+        "accepted": true,
+        "acceptanceReasons": []
+      }
+    },
+    {
+      "source": {
+        "path": "data/interval/comparison/real-source-2/source-analysis-15-definition-0.json.gz",
+        "bytes": 1184,
+        "sha256": "64743ca43f7080a25410b59dec4343485ef7b52f884a73378bc69307b48b2c12"
+      },
+      "document": {
+        "kind": "interval-corpus",
+        "version": 3,
+        "surfaceVersion": 18,
+        "traversalVersion": 1,
+        "profile": "domain",
+        "inputs": [
+          {
+            "apiAt": [],
+            "constants": [],
+            "fuel": "4096",
+            "initial": {
+              "body": {
+                "operations": "0",
+                "peak": "0",
+                "saved": "0",
+                "temporary": "0"
+              },
+              "whole": {
+                "operations": "0",
+                "saved": "0",
+                "peak": "1"
+              }
+            },
+            "limits": {
+              "body": {
+                "items": "100000",
+                "operations": "100000"
+              },
+              "whole": {
+                "items": "1000000",
+                "operations": "1000000"
+              }
+            },
+            "modules": [
+              {
+                "name": "",
+                "definitions": [
+                  {
+                    "body": {
+                      "last": {
+                        "expr": {
+                          "returnE": {
+                            "inner": {
+                              "literal": {
+                                "value": {
+                                  "integer": {
+                                    "value": 1
+                                  }
+                                }
+                              }
+                            },
+                            "ret": {
+                              "base": {
+                                "name": "Unit"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "kind": "function",
+                    "name": ".size",
+                    "params": [
+                      {
+                        "opaque": {
+                          "ix": {
+                            "rvar": 0
+                          },
+                          "name": "32:[]"
+                        }
+                      }
+                    ],
+                    "rangeParams": [
+                      "path"
+                    ],
+                    "sourceKeys": [],
+                    "type": {
+                      "base": {
+                        "name": "Integer"
+                      }
+                    },
+                    "types": [
+                      {
+                        "key": [
+                          ".size",
+                          "0"
+                        ],
+                        "type": {
+                          "base": {
+                            "name": "Integer"
+                          }
+                        }
+                      },
+                      {
+                        "key": [
+                          ".size",
+                          "1"
+                        ],
+                        "type": {
+                          "base": {
+                            "name": "Unit"
+                          }
+                        }
+                      },
+                      {
+                        "key": [
+                          ".size",
+                          "2"
+                        ],
+                        "type": {
+                          "base": {
+                            "name": "Integer"
+                          }
+                        }
+                      }
+                    ],
+                    "expected": {
+                      "integer": "bottom",
+                      "boolean": [
+                        false,
+                        false
+                      ],
+                      "other": false,
+                      "nonIntegerOther": false,
+                      "widths": {
+                        "Integer16": "bottom",
+                        "Integer32": "bottom",
+                        "Integer8": "bottom",
+                        "UnsignedInteger16": "bottom",
+                        "UnsignedInteger32": "bottom",
+                        "UnsignedInteger64": "bottom"
+                      },
+                      "returnedInteger": {
+                        "closed": [
+                          "1",
+                          "1"
+                        ]
+                      },
+                      "returnedWidths": {
+                        "Integer16": "bottom",
+                        "Integer32": "bottom",
+                        "Integer8": "bottom",
+                        "UnsignedInteger16": "bottom",
+                        "UnsignedInteger32": "bottom",
+                        "UnsignedInteger64": "bottom"
+                      },
+                      "mayFail": false,
+                      "warnings": [],
+                      "coverage": "complete",
+                      "after": {
+                        "body": {
+                          "operations": "0",
+                          "temporary": "0",
+                          "saved": "0",
+                          "peak": "0"
+                        },
+                        "whole": {
+                          "operations": "16",
+                          "peak": "11",
+                          "saved": "5"
+                        }
+                      },
+                      "context": {
+                        "budget": {
+                          "body": {
+                            "operations": "15",
+                            "peak": "11",
+                            "saved": "5",
+                            "temporary": "0"
+                          },
+                          "whole": {
+                            "operations": "16",
+                            "peak": "11",
+                            "saved": "0"
+                          }
+                        },
+                        "next": [
+                          ".size",
+                          "3"
+                        ],
+                        "identities": [
+                          [
+                            ".size",
+                            "0"
+                          ],
+                          [
+                            ".size",
+                            "1"
+                          ],
+                          [
+                            ".size",
+                            "2"
+                          ]
+                        ],
+                        "unsupported": false
+                      },
+                      "independent": []
+                    }
+                  }
+                ]
+              }
+            ],
+            "name": "golden:testdata/eval/range-selection-waits.bnt",
+            "standards": [
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Byte"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "Byte.shiftLeft",
+                "name": "Benitoite.Byte.shiftLeft",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "left",
+                    "operand": {
+                      "base": {
+                        "name": "Byte"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Byte"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "Byte.shiftRight",
+                "name": "Benitoite.Byte.shiftRight",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "right",
+                    "operand": {
+                      "base": {
+                        "name": "Byte"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "Integer.shiftLeft",
+                "name": "Benitoite.Integer.shiftLeft",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "left",
+                    "operand": {
+                      "base": {
+                        "name": "Integer"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "Integer.shiftRight",
+                "name": "Benitoite.Integer.shiftRight",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "right",
+                    "operand": {
+                      "base": {
+                        "name": "Integer"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "Integer.shiftRightUnsigned",
+                "name": "Benitoite.Integer.shiftRightUnsigned",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "rightUnsigned",
+                    "operand": {
+                      "base": {
+                        "name": "Integer"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Integer16"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "Integer16.shiftLeft",
+                "name": "Benitoite.Integer16.shiftLeft",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "left",
+                    "operand": {
+                      "base": {
+                        "name": "Integer16"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Integer16"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "Integer16.shiftRight",
+                "name": "Benitoite.Integer16.shiftRight",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "right",
+                    "operand": {
+                      "base": {
+                        "name": "Integer16"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Integer16"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "Integer16.shiftRightUnsigned",
+                "name": "Benitoite.Integer16.shiftRightUnsigned",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "rightUnsigned",
+                    "operand": {
+                      "base": {
+                        "name": "Integer16"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Integer32"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "Integer32.shiftLeft",
+                "name": "Benitoite.Integer32.shiftLeft",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "left",
+                    "operand": {
+                      "base": {
+                        "name": "Integer32"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Integer32"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "Integer32.shiftRight",
+                "name": "Benitoite.Integer32.shiftRight",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "right",
+                    "operand": {
+                      "base": {
+                        "name": "Integer32"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Integer32"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "Integer32.shiftRightUnsigned",
+                "name": "Benitoite.Integer32.shiftRightUnsigned",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "rightUnsigned",
+                    "operand": {
+                      "base": {
+                        "name": "Integer32"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "fn:371",
+                "name": "Benitoite.Integer64.shiftLeft",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "left",
+                    "operand": {
+                      "base": {
+                        "name": "Integer"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "fn:372",
+                "name": "Benitoite.Integer64.shiftRight",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "right",
+                    "operand": {
+                      "base": {
+                        "name": "Integer"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "fn:373",
+                "name": "Benitoite.Integer64.shiftRightUnsigned",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "rightUnsigned",
+                    "operand": {
+                      "base": {
+                        "name": "Integer"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Integer8"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "Integer8.shiftLeft",
+                "name": "Benitoite.Integer8.shiftLeft",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "left",
+                    "operand": {
+                      "base": {
+                        "name": "Integer8"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Integer8"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "Integer8.shiftRight",
+                "name": "Benitoite.Integer8.shiftRight",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "right",
+                    "operand": {
+                      "base": {
+                        "name": "Integer8"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Integer8"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "Integer8.shiftRightUnsigned",
+                "name": "Benitoite.Integer8.shiftRightUnsigned",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "rightUnsigned",
+                    "operand": {
+                      "base": {
+                        "name": "Integer8"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "UnsignedInteger64"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "fn:454",
+                "name": "Benitoite.UnsignedInteger.shiftLeft",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "left",
+                    "operand": {
+                      "base": {
+                        "name": "UnsignedInteger64"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "UnsignedInteger64"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "fn:455",
+                "name": "Benitoite.UnsignedInteger.shiftRight",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "right",
+                    "operand": {
+                      "base": {
+                        "name": "UnsignedInteger64"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "UnsignedInteger16"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "UnsignedInteger16.shiftLeft",
+                "name": "Benitoite.UnsignedInteger16.shiftLeft",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "left",
+                    "operand": {
+                      "base": {
+                        "name": "UnsignedInteger16"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "UnsignedInteger16"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "UnsignedInteger16.shiftRight",
+                "name": "Benitoite.UnsignedInteger16.shiftRight",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "right",
+                    "operand": {
+                      "base": {
+                        "name": "UnsignedInteger16"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "UnsignedInteger32"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "UnsignedInteger32.shiftLeft",
+                "name": "Benitoite.UnsignedInteger32.shiftLeft",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "left",
+                    "operand": {
+                      "base": {
+                        "name": "UnsignedInteger32"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "UnsignedInteger32"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "UnsignedInteger32.shiftRight",
+                "name": "Benitoite.UnsignedInteger32.shiftRight",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "right",
+                    "operand": {
+                      "base": {
+                        "name": "UnsignedInteger32"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "UnsignedInteger64"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "UnsignedInteger64.shiftLeft",
+                "name": "Benitoite.UnsignedInteger64.shiftLeft",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "left",
+                    "operand": {
+                      "base": {
+                        "name": "UnsignedInteger64"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "UnsignedInteger64"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "UnsignedInteger64.shiftRight",
+                "name": "Benitoite.UnsignedInteger64.shiftRight",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "right",
+                    "operand": {
+                      "base": {
+                        "name": "UnsignedInteger64"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Byte"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "fn:382",
+                "name": "Benitoite.UnsignedInteger8.shiftLeft",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "left",
+                    "operand": {
+                      "base": {
+                        "name": "Byte"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "argumentTypes": [
+                  {
+                    "base": {
+                      "name": "Byte"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "Integer"
+                    }
+                  }
+                ],
+                "declaration": "fn:383",
+                "name": "Benitoite.UnsignedInteger8.shiftRight",
+                "rule": {
+                  "fixedDomain": {
+                    "direction": "right",
+                    "operand": {
+                      "base": {
+                        "name": "Byte"
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "expectedBodies": [],
+            "expected": {
+              "after": {
+                "body": {
+                  "operations": "0",
+                  "peak": "0",
+                  "saved": "0",
+                  "temporary": "0"
+                },
+                "whole": {
+                  "operations": "26",
+                  "saved": "5",
+                  "peak": "11"
+                }
+              },
+              "counts": {
+                "inputDefinitions": "1",
+                "unsupportedBodies": "0",
+                "bodyBudgetExceeded": "0",
+                "unidentifiedBodies": "0",
+                "wholeBudgetSkipped": "0"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "path": "data/interval/comparison/real-source-2/source-analysis-15-definition-0.report.json",
+        "bytes": 3049,
+        "sha256": "8ffe92295038946a6f4675c3558ef0f26b9cc482f8d66368bdc23da386e0dd41"
+      },
+      "document": {
+        "version": 3,
+        "profileManifest": {
+          "requiredProfiles": [
+            "base",
+            "flow",
+            "width",
+            "range",
+            "domain"
+          ],
+          "profile": "domain",
+          "inputCount": "1",
+          "excludedCount": "0",
+          "definitionCount": "1",
+          "comparedCount": "1",
+          "bodyCount": "1"
+        },
+        "profile": "domain",
+        "phaseDepthCount": "0",
+        "mode": "analyze",
+        "matched": true,
+        "kind": "interval-report",
+        "inputs": [
+          {
+            "unproducedBodies": [],
+            "remainingModules": [],
+            "remainingDefinitions": [],
+            "progress": [
+              {
+                "queuePrepared": true,
+                "pending": [],
+                "entryPrepared": true,
+                "discoveryStarted": true,
+                "discoveryComplete": true,
+                "definition": ".size"
+              }
+            ],
+            "phaseStops": [],
+            "phaseDepthCount": "0",
+            "name": "golden:testdata/eval/range-selection-waits.bnt",
+            "mismatches": [],
+            "matched": true,
+            "manifest": [
+              ".size"
+            ],
+            "informativeCount": "1",
+            "independentDepthCount": "0",
+            "independentDepth": [],
+            "fuel": "4096",
+            "extraExpectations": [],
+            "excludedCount": "0",
+            "excludedBodies": [],
+            "counts": {
+              "wholeBudgetSkipped": "0",
+              "unsupportedBodies": "0",
+              "unidentifiedBodies": "0",
+              "inputDefinitions": "1",
+              "bodyBudgetExceeded": "0"
+            },
+            "comparedCount": "1",
+            "bodyStops": [],
+            "bodies": [
+              {
+                "unknownReasons": [],
+                "mismatches": [],
+                "excluded": [],
+                "definition": ".size",
+                "comparisonEligible": true,
+                "actual": {
+                  "widths": {
+                    "UnsignedInteger64": "bottom",
+                    "UnsignedInteger32": "bottom",
+                    "UnsignedInteger16": "bottom",
+                    "Integer8": "bottom",
+                    "Integer32": "bottom",
+                    "Integer16": "bottom"
+                  },
+                  "warnings": [],
+                  "returnedWidths": {
+                    "UnsignedInteger64": "bottom",
+                    "UnsignedInteger32": "bottom",
+                    "UnsignedInteger16": "bottom",
+                    "Integer8": "bottom",
+                    "Integer32": "bottom",
+                    "Integer16": "bottom"
+                  },
+                  "returnedInteger": {
+                    "closed": [
+                      "1",
+                      "1"
+                    ]
+                  },
+                  "other": false,
+                  "nonIntegerOther": false,
+                  "mayFail": false,
+                  "integer": "bottom",
+                  "independent": [],
+                  "flow": {
+                    "returned": {
+                      "kind": "Integer",
+                      "interval": {
+                        "closed": [
+                          "1",
+                          "1"
+                        ]
+                      }
+                    },
+                    "normal": {
+                      "kind": "Integer",
+                      "interval": "bottom"
+                    },
+                    "mayFail": false
+                  },
+                  "coverage": "complete",
+                  "context": {
+                    "unsupported": false,
+                    "next": [
+                      ".size",
+                      "3"
+                    ],
+                    "identities": [
+                      [
+                        ".size",
+                        "0"
+                      ],
+                      [
+                        ".size",
+                        "1"
+                      ],
+                      [
+                        ".size",
+                        "2"
+                      ]
+                    ],
+                    "budget": {
+                      "whole": {
+                        "saved": "0",
+                        "peak": "11",
+                        "operations": "16"
+                      },
+                      "body": {
+                        "temporary": "0",
+                        "saved": "5",
+                        "peak": "11",
+                        "operations": "15"
+                      }
+                    }
+                  },
+                  "boolean": [
+                    false,
+                    false
+                  ],
+                  "after": {
+                    "whole": {
+                      "saved": "5",
+                      "peak": "11",
+                      "operations": "16"
+                    },
+                    "body": {
+                      "temporary": "0",
+                      "saved": "0",
+                      "peak": "0",
+                      "operations": "0"
+                    }
+                  }
+                }
+              }
+            ],
+            "after": {
+              "whole": {
+                "saved": "5",
+                "peak": "11",
+                "operations": "26"
+              },
+              "body": {
+                "temporary": "0",
+                "saved": "0",
+                "peak": "0",
+                "operations": "0"
+              }
+            }
+          }
+        ],
+        "initialFuel": "44",
+        "informativeCount": "1",
+        "excludedCount": "0",
+        "comparedCount": "1",
+        "accepted": true,
+        "acceptanceReasons": []
+      }
+    }
+  ],
+  "designer_acceptance": false
+}

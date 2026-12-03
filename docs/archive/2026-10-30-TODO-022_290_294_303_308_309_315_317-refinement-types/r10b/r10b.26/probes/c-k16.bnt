@@ -1,0 +1,19 @@
+record Span
+  low: Integer
+  high: Integer{h | low <= h}
+end record
+function takeLow(n: Integer{v | v <= 3}) -> Unit
+  ()
+end function
+function f() -> Unit
+  bind ctor <- Span
+  bind s <- ctor(low: 5, high: 3)
+  takeLow(n: Span.high(s))
+end function
+function g() -> Unit
+  bind s <- Span(low: 1, high: 3)
+  takeLow(n: Span.high(s))
+end function
+function main() -> Unit
+  ()
+end function

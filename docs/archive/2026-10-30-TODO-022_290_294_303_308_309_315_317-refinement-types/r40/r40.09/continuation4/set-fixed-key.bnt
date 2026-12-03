@@ -1,0 +1,6 @@
+function inspect(s: Set[Integer{v | 0 < v}], k: Integer{v | 0 < v}) -> Boolean
+ return Set.contains(s: s, x: k)
+end function
+function main() -> Unit
+ ()
+end function

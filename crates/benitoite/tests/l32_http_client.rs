@@ -1,4 +1,4 @@
-//! HTTP クライアントをループバックの実通信で確かめる（設計書 07-03「HTTP のテスト（初回リリース版）」）。
+//! HTTP クライアントをループバックの実通信で確かめる（設計書 07-03「HTTP testing (first release)」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(clippy::unwrap_used, clippy::panic)]
 use benitoite::pipeline::{self, CheckOptions};
@@ -40,7 +40,12 @@ fn run_script_end(body: &str, mode: ExecMode) -> (RunEnd, String, Vec<u8>) {
         );
         assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
         let core = pipeline::desugar_checked(checked.program.as_ref().unwrap()).unwrap();
-        pipeline::compile(&core, checked.sources).unwrap()
+        pipeline::compile(
+            &core,
+            checked.sources,
+            &checked.program.as_ref().unwrap().types.narrowed,
+        )
+        .unwrap()
     };
     let stdout = Arc::new(Mutex::new(Vec::new()));
     let output = Arc::clone(&stdout);
@@ -57,6 +62,15 @@ fn run_script_end(body: &str, mode: ExecMode) -> (RunEnd, String, Vec<u8>) {
             &program,
             RunEnv {
                 input: RunInput {
+                    path_env: benitoite::types::scope::expr::PathEnv::new(
+                        benitoite::types::scope::Path::parse("/scripts").unwrap(),
+                        benitoite::types::scope::Path::parse("/work").unwrap(),
+                        Some(benitoite::types::scope::Path::parse("/home").unwrap()),
+                        None,
+                        None,
+                        None,
+                    )
+                    .unwrap(),
                     arguments: vec![],
                     working_directory: "/".into(),
                     script_directory: "/".into(),
@@ -226,6 +240,85 @@ fn checked_send(request: &str, host: &str, port: u16) -> String {
     format!(
         r#"Http.sendIn(request: try Http.checkRequestIn(hostPattern: {host:?}, minimumPort: {port}, maximumPort: {port}, request: {request}) |> Result.mapError(r: _, f: lambda(error) return "check failed" end lambda))"#
     )
+}
+
+// 拡大後の静的な端点の範囲から送信先を選び直す退行は、純粋な射影では分からない。
+// 元の端点の wire と、射影から作った別要求の宛先への未接続を照合する
+// （設計書 03-09「Client」）。
+#[test]
+fn send_in_uses_retained_endpoint() {
+    let source = |port: u16, outside_port: u16| {
+        format!(
+            r#"
+function main() -> Result[Unit, String] uses Http.Connect, Console.Write
+ bind original <- Http.ClientRequest(method: "POST", url: "http://127.0.0.1:{port}/retained?q=%2F", headers: [Pair("X-Probe", "one"), Pair("X-Probe", "two")], body: String.toUTF8("posted猫"), timeoutMilliseconds: 2000)
+ bind result: Result[Http.RequestIn["127.0.0.1", {port}], Http.RequestCheckError] <- Http.checkRequestIn(hostPattern: "127.0.0.1", minimumPort: {port}, maximumPort: {port}, request: original)
+ return match result with
+ case Result.Error(_) -> Result.Error("check failed")
+ case Result.Ok(checked) ->
+ bind wide: Http.RequestIn <- Http.widenRequestIn(request: checked)
+ bind projected <- Http.requestInValue(request: wide)
+ bind changed <- Http.ClientRequest(..projected, url: "http://127.0.0.1:{outside_port}/changed", method: "DELETE", body: Bytes.empty())
+ if projected <> original or Http.ClientRequest.url(changed) <> "http://127.0.0.1:{outside_port}/changed" then return Result.Error("projection changed request") end if
+ match Http.sendIn(request: wide) with
+ case Result.Error(error) -> Result.Error(NetworkError.message(error))
+ case Result.Ok(response) ->
+  if Http.Response.status(response) <> 200 or Http.Response.body(response) <> String.toUTF8("retained") then return Result.Error("wrong response") end if
+  Console.writeLine("retained endpoint")
+  Result.Ok(())
+ end match
+ end match
+end function
+"#
+        )
+    };
+    // ソケットを使えない環境でも、送信に至るソースの型・脱糖・コード生成を確かめる。
+    let checked = pipeline::check_text(
+        "retained-endpoint.bnt",
+        format!("{IMPORTS}{}", source(1234, 5678)).as_bytes(),
+        CheckOptions {
+            require_main: true,
+            deny_warnings: false,
+        },
+    );
+    assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
+    let program = checked.program.unwrap();
+    let core = pipeline::desugar_checked(&program).unwrap();
+    assert!(benitoite::ir::check::check_program(&core).is_empty());
+    let compiled = pipeline::compile(&core, checked.sources, &program.types.narrowed).unwrap();
+    benitoite::bytecode::verify::verify(&compiled).unwrap();
+
+    for mode in [ExecMode::Direct, ExecMode::Request] {
+        let outside = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+        outside.set_nonblocking(true).unwrap();
+        let outside_port = outside.local_addr().unwrap().port();
+        let (port, server) = raw_server(vec![
+            b"HTTP/1.1 200 OK\r\nContent-Length: 8\r\nConnection: close\r\n\r\nretained".to_vec(),
+        ]);
+        assert_eq!(
+            run_script(&source(port, outside_port), mode),
+            "retained endpoint\n"
+        );
+        let requests = server.join().unwrap();
+        assert_eq!(requests.len(), 1);
+        let wire = String::from_utf8(requests.first().unwrap().clone()).unwrap();
+        assert!(
+            wire.starts_with("POST /retained?q=%2F HTTP/1.1\r\n"),
+            "{wire}"
+        );
+        let headers = wire.to_ascii_lowercase();
+        assert!(
+            headers.contains(&format!("host: 127.0.0.1:{port}\r\n")),
+            "{wire}"
+        );
+        assert!(headers.contains("x-probe: one\r\n"), "{wire}");
+        assert!(headers.contains("x-probe: two\r\n"), "{wire}");
+        assert!(wire.ends_with("posted猫"), "{wire}");
+        assert!(
+            matches!(outside.accept(), Err(error) if error.kind() == std::io::ErrorKind::WouldBlock),
+            "connected to the changed request's endpoint"
+        );
+    }
 }
 
 // 関門: 新入口の非追従と五欄の引渡しは、旧sendの追従試験や純粋な射影では

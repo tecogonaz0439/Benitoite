@@ -1,0 +1,9 @@
+function need3(xs: List[Integer]{v | List.length(v) = 3}) -> Unit
+  ()
+end function
+function use(xs: List[Integer]{v | List.length(v) = 2}) -> Unit
+  need3(xs: xs)
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,291 @@
+$ cargo test -p benitoite --lib -- --exact typeck::tests::refinement::collision_names_point_to_refined_definitions
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (target/debug/deps/benitoite-d363d81c5cb1e143)
+
+running 1 test
+test typeck::tests::refinement::collision_names_point_to_refined_definitions ... FAILED
+
+failures:
+
+---- typeck::tests::refinement::collision_names_point_to_refined_definitions stdout ----
+collision bodies: 18 matched; List/Map/Set/Range telescopes: 17 matched
+
+thread 'typeck::tests::refinement::collision_names_point_to_refined_definitions' (1027063) panicked at crates/benitoite/src/typeck/tests/refinement.rs:8314:5:
+assertion `left == right` failed: NonEmptyList.map: b105 の精密な依存列
+  left: Some(Scheme { param_names: ["value", "f"], type_params: [TypeParamInfo { name: "T", kind: Value, builtin: None }, TypeParamInfo { name: "U", kind: Value, builtin: None }], effect_params: ["E"], no_fail: [], class_constraints: [], params: [Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(8)), [Param(0)], RangeIndex(None)), binder: BinderName("xs"), pred: Lt(Integer(0), Measure(ListLength, Var(Bound(0)))) }), Fn(FnTy { param_names: ["value"], params: [Param(0)], ret: Param(1), effects: EffectSet { failures: [], names: [], vars: [EffVar(0)] } })], ret: Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(8)), [Param(1)], RangeIndex(None)), binder: BinderName("xs"), pred: Lt(Integer(0), Measure(ListLength, Var(Bound(0)))) }), effects: EffectSet { failures: [], names: [], vars: [EffVar(0)] }, wrote_io_all: false })
+ right: Some(Scheme { param_names: ["value", "f"], type_params: [TypeParamInfo { name: "T", kind: Value, builtin: None }, TypeParamInfo { name: "U", kind: Value, builtin: None }], effect_params: ["E"], no_fail: [], class_constraints: [], params: [Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(8)), [Param(0)], RangeIndex(None)), binder: BinderName("xs"), pred: Lt(Integer(0), Measure(ListLength, Var(Bound(0)))) }), Fn(FnTy { param_names: ["value"], params: [Param(0)], ret: Param(1), effects: EffectSet { failures: [], names: [], vars: [EffVar(0)] } })], ret: Refined(RefinedTy { base: Con(Builtin(BuiltinTypeId(8)), [Param(1)], RangeIndex(None)), binder: BinderName("r"), pred: And(Lt(Integer(0), Measure(ListLength, Var(Bound(0)))), Eq(Measure(ListLength, Var(Bound(0))), Measure(ListLength, Var(Bound(2))))) }), effects: EffectSet { failures: [], names: [], vars: [EffVar(0)] }, wrote_io_all: false })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    typeck::tests::refinement::collision_names_point_to_refined_definitions
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.23s
+
+error: test failed, to rerun pass `-p benitoite --lib`
+
+
+$ cargo test -p benitoite --lib -- --exact typeck::tests::refinement::list_map_filter_signatures_match_lean
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (target/debug/deps/benitoite-d363d81c5cb1e143)
+
+running 1 test
+test typeck::tests::refinement::list_map_filter_signatures_match_lean ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.10s
+
+
+
+$ cargo test -p benitoite --lib -- --exact typeck::tests::refinement::map_set_higher_signatures_match_lean
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running unittests src/lib.rs (target/debug/deps/benitoite-d363d81c5cb1e143)
+
+running 1 test
+test typeck::tests::refinement::map_set_higher_signatures_match_lean ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.13s
+
+
+
+$ cargo test -p benitoite --lib -- --exact typeck::tests::refinement::range_projection_signatures_match_lean
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running unittests src/lib.rs (target/debug/deps/benitoite-d363d81c5cb1e143)
+
+running 1 test
+test typeck::tests::refinement::range_projection_signatures_match_lean ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.27s
+
+
+
+$ cargo test -p benitoite --lib -- --exact prelude::tests::composed_names_cover_standard_registrations
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/debug/deps/benitoite-d363d81c5cb1e143)
+
+running 1 test
+test prelude::tests::composed_names_cover_standard_registrations ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.10s
+
+
+
+$ cargo test -p benitoite --lib -- --exact typeck::effects::tests::all_standard_library_sources_are_checked_without_diagnostics
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (target/debug/deps/benitoite-d363d81c5cb1e143)
+
+running 1 test
+test typeck::effects::tests::all_standard_library_sources_are_checked_without_diagnostics ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.38s
+
+
+
+$ cargo test -p benitoite --lib -- --exact ir::desugar::tests::all_stdlib_sources_and_module_definition_order_and_names
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (target/debug/deps/benitoite-d363d81c5cb1e143)
+
+running 1 test
+test ir::desugar::tests::all_stdlib_sources_and_module_definition_order_and_names ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.42s
+
+
+
+$ cargo test -p benitoite --lib -- --exact resolve::tests::all_stdlib_sources_resolve
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (target/debug/deps/benitoite-d363d81c5cb1e143)
+
+running 1 test
+test resolve::tests::all_stdlib_sources_resolve ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.06s
+
+
+
+$ cargo test -p benitoite --lib -- --exact pipeline::tests::cli_entry_checks_reachable_standard_bodies_only
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running unittests src/lib.rs (target/debug/deps/benitoite-d363d81c5cb1e143)
+
+running 1 test
+test pipeline::tests::cli_entry_checks_reachable_standard_bodies_only ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.11s
+
+
+
+$ cargo test -p benitoite --lib -- --exact typeck::tests::refinement::precise_builtin_schemes_match_lean
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running unittests src/lib.rs (target/debug/deps/benitoite-d363d81c5cb1e143)
+
+running 1 test
+test typeck::tests::refinement::precise_builtin_schemes_match_lean ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.23s
+
+
+
+$ cargo test -p benitoite --lib -- --exact typeck::tests::refinement::list_append_signature_matches_lean
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running unittests src/lib.rs (target/debug/deps/benitoite-d363d81c5cb1e143)
+
+running 1 test
+test typeck::tests::refinement::list_append_signature_matches_lean ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.09s
+
+
+
+$ cargo test -p benitoite --lib -- --exact typeck::tests::refinement::map_set_list_conversions_match_lean
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (target/debug/deps/benitoite-d363d81c5cb1e143)
+
+running 1 test
+test typeck::tests::refinement::map_set_list_conversions_match_lean ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.09s
+
+
+
+$ cargo test -p benitoite --lib -- --exact typeck::tests::refinement::front_getter_signature_matches_lean
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running unittests src/lib.rs (target/debug/deps/benitoite-d363d81c5cb1e143)
+
+running 1 test
+test typeck::tests::refinement::front_getter_signature_matches_lean ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.10s
+
+
+
+$ cargo test -p benitoite --lib -- --exact typeck::tests::refinement::checked_names_denote_lean_refined_types
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (target/debug/deps/benitoite-d363d81c5cb1e143)
+
+running 1 test
+test typeck::tests::refinement::checked_names_denote_lean_refined_types ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.21s
+
+
+
+$ cargo test -p benitoite --test refinement_domains -- --exact list_head_tail_append_precise_results
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/refinement_domains.rs (target/debug/deps/refinement_domains-122372167e3c52e7)
+
+running 1 test
+test list_head_tail_append_precise_results ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 56 filtered out; finished in 0.83s
+
+
+
+$ cargo test -p benitoite --test refinement_domains -- --exact list_map_filter_precise_results
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/refinement_domains.rs (target/debug/deps/refinement_domains-122372167e3c52e7)
+
+running 1 test
+test list_map_filter_precise_results ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 56 filtered out; finished in 0.72s
+
+
+
+$ cargo test -p benitoite --test refinement_domains -- --exact list_map_filter_bodies_check_as_user_definitions
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/refinement_domains.rs (target/debug/deps/refinement_domains-122372167e3c52e7)
+
+running 1 test
+test list_map_filter_bodies_check_as_user_definitions ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 56 filtered out; finished in 0.49s
+
+
+
+$ cargo test -p benitoite --test refinement_domains -- --exact map_set_list_conversion_contracts
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running tests/refinement_domains.rs (target/debug/deps/refinement_domains-122372167e3c52e7)
+
+running 1 test
+test map_set_list_conversion_contracts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 56 filtered out; finished in 0.55s
+
+
+
+$ cargo test -p benitoite --test refinement_domains -- --exact map_set_higher_precise_results
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running tests/refinement_domains.rs (target/debug/deps/refinement_domains-122372167e3c52e7)
+
+running 1 test
+test map_set_higher_precise_results ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 56 filtered out; finished in 0.76s
+
+
+
+$ cargo test -p benitoite --test refinement_domains -- --exact o142_nonempty_list_is_usable
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/refinement_domains.rs (target/debug/deps/refinement_domains-122372167e3c52e7)
+
+running 1 test
+test o142_nonempty_list_is_usable ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 56 filtered out; finished in 1.67s
+
+
+
+$ cargo test -p benitoite --test refinement_domains -- --exact range_get_matches_the_retained_list_index
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/refinement_domains.rs (target/debug/deps/refinement_domains-122372167e3c52e7)
+
+running 1 test
+test range_get_matches_the_retained_list_index ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 56 filtered out; finished in 0.22s
+
+
+
+$ cargo test -p benitoite --test refinement_domains -- --exact range_checked_annotations_follow_lean_entry
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/refinement_domains.rs (target/debug/deps/refinement_domains-122372167e3c52e7)
+
+running 1 test
+test range_checked_annotations_follow_lean_entry ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 56 filtered out; finished in 0.79s
+
+
+
+$ cargo test -p benitoite --lib -- --exact typeck::tests::refinement::replace_values_signature_matches_lean
+
+[rtk] /!\ No hook installed — run `rtk init -g` for automatic token savings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (target/debug/deps/benitoite-d363d81c5cb1e143)
+
+running 1 test
+test typeck::tests::refinement::replace_values_signature_matches_lean ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2150 filtered out; finished in 0.10s
+

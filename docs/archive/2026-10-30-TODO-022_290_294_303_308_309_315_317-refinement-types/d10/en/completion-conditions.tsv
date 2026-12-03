@@ -1,0 +1,5 @@
+milestone	ja_condition	en_condition
+初回リリース版	同梱の Agent Skill だけを与えた LLM が、JSON ファイルを読んで集計するスクリプトを書く	An LLM given only the bundled Agent Skill writes a script that reads and aggregates a JSON file
+初回リリース版	外部コマンドを引数の配列で起動するスクリプト（`Process.run`）と、シェルで実行するスクリプト（`Process.shell`）を実行する	Run a script starting an external command via argument array (`Process.run`) and a script running via shell (`Process.shell`)
+初回リリース版	影響の大きい操作（外部コマンドの起動、プロセスの終了、ファイルの書き込み）を、テストのコードのハンドラで差し替えて `test` を実行する	Run `test` while substituting handlers in test code for high-impact operations (starting external commands, exiting the process, writing files)
+初回リリース版	コメントを含むスクリプトに `fmt` を適用する	Apply `fmt` to a script containing comments

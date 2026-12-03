@@ -1,0 +1,6 @@
+import Benitoite.Unofficial.Scope
+@external("wasm", "value.wasm", "typed")
+function value() -> Integer
+function main() -> Unit
+  ()
+end function

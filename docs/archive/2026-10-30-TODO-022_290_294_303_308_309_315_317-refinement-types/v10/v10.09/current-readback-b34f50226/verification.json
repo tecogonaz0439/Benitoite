@@ -1,0 +1,256 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "tree": "498a7086df56c14e50801f92925781d4a398b79f",
+  "plan_sha256": "ed3674a6c83cc282667a44a6746a51e4badfb997f78c2cf190b17360ae3bb17f",
+  "formal_acceptance": false,
+  "remote_execution": false,
+  "product_execution": false,
+  "checks": [
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "verify-public.py"
+      ],
+      "exit_code": 0,
+      "public_artifacts": 15659,
+      "phases": 8,
+      "archives": 6,
+      "observations": 867,
+      "independent_reading_records": 8
+    },
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "verify-archives.py"
+      ],
+      "exit_code": 0,
+      "archives": 6,
+      "byte_identical_reproduction": true
+    },
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "verify-current.py",
+        "--public",
+        ".",
+        "--out",
+        "<new-output.json>"
+      ],
+      "exit_code": 0,
+      "output": {
+        "bytes": 567046,
+        "sha256": "73e31a9c0d4f15aaf8a9cc60acb781b09cc853b3b85e5845fa59b7e59ca8bca3"
+      },
+      "before_and_after_sharding_byte_identical": true,
+      "original_reference_checks": 270163,
+      "current_core_readback_complete": true
+    },
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "selfcheck-s10.py",
+        "--public",
+        ".",
+        "--out",
+        "<new-selfcheck.json>"
+      ],
+      "exit_code": 0,
+      "negative_controls_rejected": 7
+    }
+  ],
+  "code_fingerprints": [
+    {
+      "path": "verify-public.py",
+      "bytes": 5070,
+      "sha256": "b29e6cb74b9463cca768d5def84385274f4db0a3805f810fe7fba64d56f5984c"
+    },
+    {
+      "path": "verify-archives.py",
+      "bytes": 1690,
+      "sha256": "70a94207b7278b30484495362b43113773ff63cb138b0118fec781195029c463"
+    },
+    {
+      "path": "verify-current.py",
+      "bytes": 5231,
+      "sha256": "2468637b99f3b744c0619328840103548c135f4cfce0bfe7b0a5f66dcb096bbf"
+    },
+    {
+      "path": "selfcheck-s10.py",
+      "bytes": 3610,
+      "sha256": "8630b36d903a6a1c8eb2e83d6f8cb796b6548668a1d77e1e0f3512d86f4cf958"
+    },
+    {
+      "path": "artifact_access.py",
+      "bytes": 2230,
+      "sha256": "ff695aa88e4609b16886480c16446a7e62307fb31ca52192c575953358b39ee3"
+    }
+  ],
+  "sharding": {
+    "shards": [
+      {
+        "path": "archives/current-0001.tar",
+        "bytes": 58685440,
+        "sha256": "9fda7517cc178d30ef9f0e8612544f74d6b5508d67501f9e3dcc0f1079ae5007",
+        "members": 2670,
+        "member_order": "lexicographic",
+        "format": "PAX",
+        "mtime": 0,
+        "uid": 0,
+        "gid": 0,
+        "mode": "0644",
+        "gzip_member_bytes_unchanged": true,
+        "byte_identical_reproduction_verified": true
+      },
+      {
+        "path": "archives/current-0002.tar",
+        "bytes": 57937920,
+        "sha256": "3af71991984b05636c195a2dc9f5e9a9e58d48c26f4cc2df229ff35c6b7bb459",
+        "members": 3456,
+        "member_order": "lexicographic",
+        "format": "PAX",
+        "mtime": 0,
+        "uid": 0,
+        "gid": 0,
+        "mode": "0644",
+        "gzip_member_bytes_unchanged": true,
+        "byte_identical_reproduction_verified": true
+      },
+      {
+        "path": "archives/current-0003.tar",
+        "bytes": 58716160,
+        "sha256": "74b7537005c079129c7fd084abcdd65904fc0a4ea1e5649817dd5b8cb767dc5b",
+        "members": 3173,
+        "member_order": "lexicographic",
+        "format": "PAX",
+        "mtime": 0,
+        "uid": 0,
+        "gid": 0,
+        "mode": "0644",
+        "gzip_member_bytes_unchanged": true,
+        "byte_identical_reproduction_verified": true
+      },
+      {
+        "path": "archives/current-0004.tar",
+        "bytes": 58624000,
+        "sha256": "4113069c15da7ff89773d21ded8a034816c6940cd25c2990de829d494a3be704",
+        "members": 3542,
+        "member_order": "lexicographic",
+        "format": "PAX",
+        "mtime": 0,
+        "uid": 0,
+        "gid": 0,
+        "mode": "0644",
+        "gzip_member_bytes_unchanged": true,
+        "byte_identical_reproduction_verified": true
+      },
+      {
+        "path": "archives/current-0005.tar",
+        "bytes": 56852480,
+        "sha256": "d2eb40d94aa91f0850b15a572de6ca333d6918dc92b2161e324be79b3c4d0747",
+        "members": 2687,
+        "member_order": "lexicographic",
+        "format": "PAX",
+        "mtime": 0,
+        "uid": 0,
+        "gid": 0,
+        "mode": "0644",
+        "gzip_member_bytes_unchanged": true,
+        "byte_identical_reproduction_verified": true
+      },
+      {
+        "path": "archives/current-0006.tar",
+        "bytes": 21411840,
+        "sha256": "39479d5b8a07c1ab8e6028d0d355219177c8e98e672a27b7b2338d8c365b8c73",
+        "members": 131,
+        "member_order": "lexicographic",
+        "format": "PAX",
+        "mtime": 0,
+        "uid": 0,
+        "gid": 0,
+        "mode": "0644",
+        "gzip_member_bytes_unchanged": true,
+        "byte_identical_reproduction_verified": true
+      }
+    ],
+    "count": 6,
+    "total_bytes": 312227840,
+    "members": 15659,
+    "original_logical_paths_unchanged": true,
+    "original_normalized_gzip_fingerprints_unchanged": true
+  },
+  "public_markdown_links": [
+    {
+      "target": "expectations.json",
+      "verified_in": "this publication"
+    },
+    {
+      "target": "../c3-os-outcomes/README.md",
+      "verified_in": "sibling publication"
+    },
+    {
+      "target": "obligations.json",
+      "verified_in": "this publication"
+    },
+    {
+      "target": "../../detail.md",
+      "verified_in": "candidate tracked document"
+    },
+    {
+      "target": "../../cli-results.md",
+      "verified_in": "candidate tracked document"
+    },
+    {
+      "target": "../../v10.10/c3-independent-review/results.md",
+      "verified_in": "sibling publication"
+    },
+    {
+      "target": "../c3-os-outcomes/README.md",
+      "verified_in": "sibling publication"
+    },
+    {
+      "target": "summary.json",
+      "verified_in": "this publication"
+    },
+    {
+      "target": "source-index.json",
+      "verified_in": "this publication"
+    },
+    {
+      "target": "reading/index.json",
+      "verified_in": "this publication"
+    },
+    {
+      "target": "original-archives.json",
+      "verified_in": "this publication"
+    },
+    {
+      "target": "../mini-handoff-b34f50226/results.md",
+      "verified_in": "candidate tracked document"
+    },
+    {
+      "target": "../../f-final/preflight-b34f50226/results.md",
+      "verified_in": "candidate tracked document"
+    },
+    {
+      "target": "../../f-final/pilots-b34f50226/results.md",
+      "verified_in": "candidate tracked document"
+    }
+  ],
+  "shared_os_independent_check": {
+    "shared_references": 236,
+    "all_original_normalized_gzip_fingerprints_unchanged": true,
+    "readback_exit_code": 0,
+    "shared_access_bytes": 2230,
+    "shared_access_sha256": "ff695aa88e4609b16886480c16446a7e62307fb31ca52192c575953358b39ee3",
+    "independent_reader": "cli_capture",
+    "whole_formal_acceptance": false
+  },
+  "shared_source_index": {
+    "bytes": 11601421,
+    "sha256": "34dc1b78d3f83e65a7902fad7d19df695083bca084dfc283293f54ba18ecaf74"
+  }
+}

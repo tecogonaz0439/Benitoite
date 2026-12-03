@@ -1,0 +1,15 @@
+import Benitoite.Unofficial.IO.Console
+function needPositive(n: Integer{v | 0 < v}) -> Unit uses Console.Write
+  Console.writeLine("pos ${Integer.toString(n)}")
+end function
+function mk(n: Integer) -> function(x: Integer) -> Integer{v | v = n}
+  return lambda(x: Integer) -> Integer{v | v = n}
+    return n
+  end lambda
+end function
+function wrap() -> function(x: Integer) -> Integer{v | 0 < v} uses Console.Write
+  return mk(n: 0)
+end function
+function main() -> Unit uses Console.Write
+  needPositive(n: wrap()(x: 1))
+end function

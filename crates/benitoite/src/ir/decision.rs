@@ -1,8 +1,8 @@
 //! パターンの行列から判定の木を作り、コア IR を下位 IR に移す
-//! （設計書 02-06「判定の木への変換」）。
+//! （設計書 02-06「Lowering to decision trees」）。
 
 use crate::base::{BindingId, Span};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 mod arena;
 #[cfg(test)]
@@ -17,7 +17,7 @@ use super::InternalError;
 use super::core_ir::*;
 use super::lower_ir::*;
 
-/// 行列のセル数 + 1 の合計の上限（設計書 02-06「判定の木への変換」、02-07「処理系の制限」）。
+/// 行列のセル数 + 1 の合計の上限（設計書 02-06「Lowering to decision trees」、02-07「Implementation limits」）。
 const MAX_TREE_WORK: usize = 600_000;
 /// ガードの写しを含め、定義ごとに消費する合計の上限。
 const MAX_DEF_TREE_WORK: usize = MAX_TREE_WORK * 4;
@@ -29,18 +29,32 @@ pub enum LowerError {
     Internal(InternalError),
 }
 
-/// コア IR の `match` を判定の木に置き換えて下位 IR を作る（02-06「判定の木への変換」）。
+/// コア IR の `match` を判定の木に置き換えて下位 IR を作る（02-06「Lowering to decision trees」）。
+///
+/// 篩で網羅と判定した `match` の位置を渡さない版である。値の届かない枝を許す
+/// 対象を知らないので、`Plain` の `match` と同じく行の無い枝を不具合にする。
 pub fn lower_program(program: &CoreProgram) -> Result<LowerProgram, LowerError> {
+    lower_program_with(program, &HashSet::new())
+}
+
+/// 篩で網羅と判定した `match` と `bind` の位置 `narrowed` を受け、判定の木を作る。
+///
+/// `narrowed` の位置の `match` だけ、初期の領域の外の値に対応する行の無い枝を許す。
+/// そのほかの `match` は `lower_program` と同じく、行の無い枝を処理系の不具合にする。
+pub fn lower_program_with(
+    program: &CoreProgram,
+    narrowed: &HashSet<Span>,
+) -> Result<LowerProgram, LowerError> {
     let mut body_count = program.body_count;
     let mut defs = Vec::new();
     for def in &program.defs {
-        defs.push(lower_def(def, &program.adts, &mut body_count)?);
+        defs.push(lower_def(def, &program.adts, &mut body_count, narrowed)?);
     }
     let mut impls = Vec::new();
     for imp in &program.impls {
         let mut methods = Vec::new();
         for def in &imp.methods {
-            methods.push(lower_def(def, &program.adts, &mut body_count)?);
+            methods.push(lower_def(def, &program.adts, &mut body_count, narrowed)?);
         }
         impls.push(ImplDef {
             impl_decl: imp.impl_decl,
@@ -63,6 +77,7 @@ pub fn lower_program(program: &CoreProgram) -> Result<LowerProgram, LowerError> 
             &mut body_count,
             &def.name,
             def.span,
+            narrowed,
         );
         let body = ctx.comp(&def.body, false)?;
         consts.push(ConstDef {
@@ -80,6 +95,7 @@ pub fn lower_program(program: &CoreProgram) -> Result<LowerProgram, LowerError> 
         impls,
         consts,
         ops: program.ops.clone(),
+        issuer_effects: program.issuer_effects.clone(),
         adts: program.adts.clone(),
         traits: program.traits.clone(),
         schemes: program.schemes.clone(),
@@ -121,8 +137,20 @@ fn builtin_ty(id: BuiltinTypeId) -> Ty {
     )
 }
 
-fn lower_def(def: &CoreDef, adts: &AdtTable, body_count: &mut u32) -> Result<LowerDef, LowerError> {
-    let mut ctx = Lowerer::new(adts, def.var_count, body_count, &def.name, def.span);
+fn lower_def(
+    def: &CoreDef,
+    adts: &AdtTable,
+    body_count: &mut u32,
+    narrowed: &HashSet<Span>,
+) -> Result<LowerDef, LowerError> {
+    let mut ctx = Lowerer::new(
+        adts,
+        def.var_count,
+        body_count,
+        &def.name,
+        def.span,
+        narrowed,
+    );
     let body = ctx.comp(&def.body, false)?;
     Ok(Def {
         param_names: def.param_names.clone(),
@@ -151,6 +179,10 @@ struct Lowerer<'a> {
     tree_work: usize,
     def_tree_work: usize,
     match_origin: Span,
+    /// 篩で網羅と判定した `match` と `bind` の位置。値の届かない枝を許す。
+    narrowed: &'a HashSet<Span>,
+    /// 今の `match` が篩で網羅と判定したものか（`narrowed` の照合の結果）。
+    match_narrowed: bool,
     arena: DecisionArena,
     def_nodes: usize,
     def_edges: usize,
@@ -163,6 +195,7 @@ impl<'a> Lowerer<'a> {
         body_count: &'a mut u32,
         name: &'a str,
         origin: Span,
+        narrowed: &'a HashSet<Span>,
     ) -> Self {
         Self {
             adts,
@@ -173,6 +206,8 @@ impl<'a> Lowerer<'a> {
             tree_work: 0,
             def_tree_work: 0,
             match_origin: origin,
+            narrowed,
+            match_narrowed: false,
             arena: DecisionArena::default(),
             def_nodes: 0,
             def_edges: 0,
@@ -199,15 +234,18 @@ impl<'a> Lowerer<'a> {
         vals.iter().map(|v| self.val(v, renew)).collect()
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
+    // コア IR の型の引数の篩は、下位 IR へ移すときに消す。コード生成の命令の選択・原型の
+    // 共有の鍵・契約の起点の収集は芯の型を読む（設計書 02-06「Passing lower IR to code generation」）。
     #[inline(never)]
     fn val(&mut self, v: &CoreVal, renew: bool) -> Result<LowVal, LowerError> {
         let kind = match &v.kind {
             ValKind::Var(id) => ValKind::Var(*id),
             ValKind::Const(c) => ValKind::Const(c.clone()),
-            ValKind::TopFn { def, targs } => ValKind::TopFn {
+            ValKind::TopFn { def, targs, ranges } => ValKind::TopFn {
                 def: *def,
-                targs: targs.clone(),
+                targs: targs.erase_refinements(),
+                ranges: ranges.clone(),
             },
             ValKind::Builtin {
                 id,
@@ -216,17 +254,21 @@ impl<'a> Lowerer<'a> {
                 ranges,
             } => ValKind::Builtin {
                 id: *id,
-                targs: targs.clone(),
+                targs: targs.erase_refinements(),
                 info: *info,
                 ranges: ranges.clone(),
+            },
+            ValKind::RefineCheck { plan } => ValKind::RefineCheck {
+                plan: std::sync::Arc::clone(plan),
             },
             ValKind::External { def, spec } => ValKind::External {
                 def: *def,
                 spec: std::sync::Arc::clone(spec),
             },
-            ValKind::Op { op, targs } => ValKind::Op {
+            ValKind::Op { op, targs, ranges } => ValKind::Op {
                 op: *op,
-                targs: targs.clone(),
+                targs: targs.erase_refinements(),
+                ranges: ranges.clone(),
             },
             ValKind::Lambda(_) => return self.lower_lambda(v, renew),
             ValKind::Ctor {
@@ -237,7 +279,7 @@ impl<'a> Lowerer<'a> {
             } => ValKind::Ctor {
                 adt: *adt,
                 tag: *tag,
-                tys: tys.clone(),
+                tys: tys.iter().map(Ty::erase_refinements).collect(),
                 args: self.vals(args, renew)?,
             },
             ValKind::List(vs) => ValKind::List(self.vals(vs, renew)?),
@@ -250,7 +292,7 @@ impl<'a> Lowerer<'a> {
         })
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn lower_lambda(&mut self, v: &CoreVal, renew: bool) -> Result<LowVal, LowerError> {
         let ValKind::Lambda(lam) = &v.kind else {
@@ -269,7 +311,7 @@ impl<'a> Lowerer<'a> {
         })
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn comp(&mut self, c: &Comp, renew: bool) -> Result<LComp, LowerError> {
         match &c.kind {
@@ -306,7 +348,7 @@ impl<'a> Lowerer<'a> {
         }
     }
     // bound を下る途中で下ろし、番号と最初の誤りの順を保つ。属性は元の Let から写す
-    // （設計書 02-06「判定の木への変換」、02-01「関数の呼び出しと処理系のスタック」）。
+    // （設計書 02-06「Lowering to decision trees」、02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn lower_lets(&mut self, mut c: &Comp, renew: bool) -> Result<LComp, LowerError> {
         let mut bindings = Vec::new();
@@ -324,7 +366,7 @@ impl<'a> Lowerer<'a> {
         let body = self.comp(c, renew)?;
         Self::finish_lets(bindings, body)
     }
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn finish_lets(
         bindings: Vec<(&Comp, Option<LComp>)>,
@@ -356,7 +398,7 @@ impl<'a> Lowerer<'a> {
         Ok(body)
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn lower_return(&mut self, c: &Comp, renew: bool) -> Result<LComp, LowerError> {
         let CompKind::Return(v) = &c.kind else {
@@ -366,7 +408,7 @@ impl<'a> Lowerer<'a> {
         Ok(made(kind, c.ty.clone(), c.eff.clone(), c.origin))
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn lower_app(&mut self, c: &Comp, renew: bool) -> Result<LComp, LowerError> {
         let CompKind::App {
@@ -399,7 +441,7 @@ impl<'a> Lowerer<'a> {
         Ok(made(kind, c.ty.clone(), c.eff.clone(), c.origin))
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn lower_method(&mut self, c: &Comp, renew: bool) -> Result<LComp, LowerError> {
         let CompKind::Method(m) = &c.kind else {
@@ -408,14 +450,15 @@ impl<'a> Lowerer<'a> {
         let kind = LCompKind::Method(Box::new(MethodCall {
             dict: m.dict.clone(),
             method: m.method,
-            targs: m.targs.clone(),
+            targs: m.targs.erase_refinements(),
+            ranges: m.ranges.clone(),
             dicts: m.dicts.clone(),
             args: self.vals(&m.args, renew)?,
         }));
         Ok(made(kind, c.ty.clone(), c.eff.clone(), c.origin))
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn lower_if(&mut self, c: &Comp, renew: bool) -> Result<LComp, LowerError> {
         let CompKind::If {
@@ -432,7 +475,7 @@ impl<'a> Lowerer<'a> {
         Ok(Self::finish_if(c, cond, then_branch, else_branch))
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn finish_if(c: &Comp, cond: LowVal, then_branch: LComp, else_branch: LComp) -> LComp {
         let kind = LCompKind::If {
@@ -443,7 +486,7 @@ impl<'a> Lowerer<'a> {
         made(kind, c.ty.clone(), c.eff.clone(), c.origin)
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn lower_escape(&mut self, c: &Comp, renew: bool) -> Result<LComp, LowerError> {
         let CompKind::Escape(v) = &c.kind else {
@@ -453,7 +496,7 @@ impl<'a> Lowerer<'a> {
         Ok(made(kind, c.ty.clone(), c.eff.clone(), c.origin))
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn lower_use(&mut self, c: &Comp, renew: bool) -> Result<LComp, LowerError> {
         let CompKind::Use { resource, body } = &c.kind else {
@@ -466,7 +509,7 @@ impl<'a> Lowerer<'a> {
         Ok(made(kind, c.ty.clone(), c.eff.clone(), c.origin))
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn lower_lazy(&mut self, c: &Comp, renew: bool) -> Result<LComp, LowerError> {
         let CompKind::Lazy { id, body } = &c.kind else {
@@ -479,7 +522,7 @@ impl<'a> Lowerer<'a> {
         Ok(made(kind, c.ty.clone(), c.eff.clone(), c.origin))
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn lower_handle(&mut self, c: &Comp, renew: bool) -> Result<LComp, LowerError> {
         let CompKind::Handle(h) = &c.kind else {
@@ -496,6 +539,7 @@ impl<'a> Lowerer<'a> {
                     node: cl.node,
                     op: cl.op,
                     dict_params: cl.dict_params.clone(),
+                    nranges: cl.nranges,
                     params: cl.params.clone(),
                     cont: cl.cont.clone(),
                     tail_resumptive: cl.tail_resumptive,
@@ -513,7 +557,7 @@ impl<'a> Lowerer<'a> {
         Ok(made(kind, c.ty.clone(), c.eff.clone(), c.origin))
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn lower_resume(&mut self, c: &Comp, renew: bool) -> Result<LComp, LowerError> {
         let CompKind::Resume { cont, value } = &c.kind else {
@@ -526,7 +570,7 @@ impl<'a> Lowerer<'a> {
         Ok(made(kind, c.ty.clone(), c.eff.clone(), c.origin))
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn match_comp(
         &mut self,
@@ -543,10 +587,12 @@ impl<'a> Lowerer<'a> {
             self.tree_work,
             self.def_tree_work,
             self.match_origin,
+            self.match_narrowed,
             self.def_nodes,
             self.def_edges,
         );
         self.match_origin = c.origin;
+        self.match_narrowed = self.narrowed.contains(&c.origin);
         self.arena = DecisionArena::new(self.var_count, self.name, c.origin);
         let attempt = self.match_tree(c, scrutinee, rows, arms).and_then(|tree| {
             let counts = self.prepare_output(&tree, arms.len())?;
@@ -560,8 +606,8 @@ impl<'a> Lowerer<'a> {
                 *self.body_count = saved.2;
                 self.tree_work = saved.3;
                 self.def_tree_work = saved.4;
-                self.def_nodes = saved.6;
-                self.def_edges = saved.7;
+                self.def_nodes = saved.7;
+                self.def_edges = saved.8;
                 self.arena = DecisionArena::new(self.var_count, self.name, c.origin);
                 let tree = self.row_match(scrutinee, rows, arms)?;
                 let counts = self.prepare_output(&tree, arms.len())?;
@@ -605,6 +651,7 @@ impl<'a> Lowerer<'a> {
         }
         body = Self::finish_match(body, &mut emitted, &labels, arms, c)?;
         self.match_origin = saved.5;
+        self.match_narrowed = saved.6;
         Ok(body)
     }
     // 表と Join/Jump を含む最終出力も共有判定の試行に含める。
@@ -629,7 +676,7 @@ impl<'a> Lowerer<'a> {
         self.arena = arena;
         Ok(counts)
     }
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn match_tree(
         &mut self,
@@ -673,10 +720,11 @@ impl<'a> Lowerer<'a> {
         };
         self.tree_work = 0;
         self.match_origin = c.origin;
+        self.match_narrowed = self.narrowed.contains(&c.origin);
         self.tree(matrix, arms)
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn match_bodies(
         &mut self,
@@ -701,7 +749,7 @@ impl<'a> Lowerer<'a> {
         Ok(LoweredArms { labels, bodies })
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn finish_match(
         mut body: LComp,
@@ -765,7 +813,7 @@ struct Matrix {
 }
 
 // この中間の木には本体を置かず、葉から分岐の番号だけを参照する。
-// 葉の数が分かる前に本体を複製しないためである（設計書 02-06「判定の木への変換」）。
+// 葉の数が分かる前に本体を複製しないためである（設計書 02-06「Lowering to decision trees」）。
 enum Tree {
     Leaf {
         arm: usize,
@@ -785,9 +833,12 @@ enum Tree {
     },
     Length {
         column: Var,
-        exact: Vec<(u32, Edge)>,
+        /// 長さがちょうど `len` のときの辺。篩で網羅と判定した `match` の、
+        /// 行の無い長さの枝は `None`（値が届いたら処理系の不具合として止める）。
+        exact: Vec<(u32, Option<Edge>)>,
         at_least: u32,
-        otherwise: Edge,
+        /// 長さが `at_least` 以上のときの辺。行の無い枝は `None`。
+        otherwise: Option<Edge>,
     },
     Gets {
         list: Var,
@@ -855,18 +906,136 @@ impl Matrix {
     }
 }
 
+/// リストの枝に行があるか。`list_branch` と同じ条件を、欄の番号を作る前に調べる。
+///
+/// 篩で網羅と判定した `match` では、行の無い枝を隣の行のある枝で置き換えるので、
+/// 使わない枝の欄の番号を作らない。
+fn list_branch_has_rows(
+    m: &Matrix,
+    c: usize,
+    unbounded: bool,
+    length: usize,
+) -> Result<bool, LowerError> {
+    let mut found = false;
+    for row in &m.rows {
+        match row
+            .patterns
+            .get(c)
+            .ok_or_else(|| error("missing row column"))?
+        {
+            CorePat::Wild => found = true,
+            CorePat::List {
+                before,
+                rest,
+                after,
+            } => {
+                let fixed = before
+                    .len()
+                    .checked_add(after.len())
+                    .ok_or_else(|| error("list pattern length overflow"))?;
+                let fits = if unbounded {
+                    rest.is_some()
+                } else if rest.is_some() {
+                    fixed <= length
+                } else {
+                    fixed == length
+                };
+                if fits {
+                    found = true;
+                }
+            }
+            CorePat::Var(_) | CorePat::Const(_) | CorePat::Ctor { .. } | CorePat::Range { .. } => {
+                return Err(error("invalid list pattern"));
+            }
+        }
+    }
+    Ok(found)
+}
+
+/// 長さの分岐の辺の並び（長さと辺）と、`at_least` 以上の辺。
+type LengthBranches = (Vec<(u32, Option<Edge>)>, Option<Edge>);
+
+/// 行の無い長さの枝を、隣の行のある枝で埋める。
+///
+/// 篩を読まない `match` にだけ使う。値が届かない枝なので、どれを選んでも正しい
+/// 実行の結果は変わらない。篩で網羅と判定した `match` の行の無い枝は、隣の枝で
+/// 埋めずに `None` のまま返し、値が届いたら処理系の不具合として止める
+/// （設計書 02-06「Lowering to decision trees」）。
+fn fill_length_branches(
+    exact: Vec<Option<Edge>>,
+    otherwise: Option<Edge>,
+    narrowed: bool,
+) -> Result<LengthBranches, LowerError> {
+    if narrowed {
+        let exact = exact
+            .into_iter()
+            .enumerate()
+            .map(|(k, edge)| Ok((size(k)?, edge)))
+            .collect::<Result<_, LowerError>>()?;
+        return Ok((exact, otherwise));
+    }
+    let fallback = otherwise
+        .clone()
+        .or_else(|| exact.iter().rev().flatten().next().cloned())
+        .ok_or_else(|| error("non-exhaustive length matrix"))?;
+    let mut filled = exact;
+    for k in 0..filled.len() {
+        if filled.get(k).is_some_and(Option::is_some) {
+            continue;
+        }
+        let next = filled
+            .iter()
+            .skip(k.saturating_add(1))
+            .flatten()
+            .next()
+            .cloned();
+        let previous = filled.iter().take(k).rev().flatten().next().cloned();
+        let edge = next.or(previous).unwrap_or_else(|| fallback.clone());
+        if let Some(slot) = filled.get_mut(k) {
+            *slot = Some(edge);
+        }
+    }
+    let exact = filled
+        .into_iter()
+        .enumerate()
+        .map(|(k, edge)| -> Result<(u32, Option<Edge>), LowerError> {
+            Ok((
+                size(k)?,
+                Some(edge.ok_or_else(|| error("missing length branch"))?),
+            ))
+        })
+        .collect::<Result<_, LowerError>>()?;
+    Ok((exact, Some(otherwise.unwrap_or(fallback))))
+}
+
 impl Lowerer<'_> {
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    /// 既定の枝の辺。行が無い枝は、篩で網羅と判定した `match` だけ置かない。
+    ///
+    /// 篩を読まない `match` では、今までどおり行の無い枝を処理系の不具合にする
+    /// （網羅性の検査の不具合を捕まえる働きを弱めない）。
+    #[inline(never)]
+    fn default_edge(
+        &mut self,
+        next: Matrix,
+        arms: &[MatchArm],
+    ) -> Result<Option<Edge>, LowerError> {
+        if next.rows.is_empty() && self.match_narrowed {
+            return Ok(None);
+        }
+        Ok(Some(self.tree(next, arms)?))
+    }
+
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn tree(&mut self, mut matrix: Matrix, arms: &[MatchArm]) -> Result<Edge, LowerError> {
-        // 特殊化した行列の幅も仕事として数える（設計書 02-06「判定の木への変換」）。
+        // 特殊化した行列の幅も仕事として数える（設計書 02-06「Lowering to decision trees」）。
         let work = matrix
             .rows
             .iter()
             .fold(1_usize, |n, r| n.saturating_add(r.patterns.len()));
         self.tree_work = self.tree_work.saturating_add(work);
         // match の数えは作るたびに戻すが、共有判定の試行量は定義に積算する
-        // （設計書 02-07「処理系の制限」）。
+        // （設計書 02-07「Implementation limits」）。
         self.def_tree_work = self.def_tree_work.saturating_add(work);
         if self.tree_work > MAX_TREE_WORK || self.def_tree_work > MAX_DEF_TREE_WORK {
             // この Limit は共有判定の試行内の印であり、必ず行照合へ切り替える。
@@ -903,7 +1072,7 @@ impl Lowerer<'_> {
 
     #[inline(never)]
     fn build_tree(&mut self, mut matrix: Matrix, arms: &[MatchArm]) -> Result<Edge, LowerError> {
-        // 手順 1: 網羅性検査を通った行列には行がある（設計書 02-06「判定の木への変換」）。
+        // 手順 1: 網羅性検査を通った行列には行がある（設計書 02-06「Lowering to decision trees」）。
         let first = matrix
             .rows
             .first()
@@ -965,13 +1134,21 @@ impl Lowerer<'_> {
                     .ok_or_else(|| error("list has no element type"))?;
                 self.list_tree(&matrix, c, &column, elem, arms)
             }
+            // 篩は値の表現を変えないので、基の型でパターンの形を決める。
+            Ty::Refined(r) => {
+                let Some(column) = matrix.columns.get_mut(c) else {
+                    return Err(error("missing matrix column"));
+                };
+                column.ty = r.base().clone();
+                self.build_tree(matrix, arms)
+            }
             Ty::Con(_, _, _) | Ty::Fn(_) | Ty::Param(_) | Ty::App(_, _) | Ty::Rigid { .. } => {
                 Err(error("pattern tests an unsupported type"))
             }
         }
     }
 
-    // 診断は上限を超えたときだけ作るため、再帰する枠に置かない（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 診断は上限を超えたときだけ作るため、再帰する枠に置かない（設計書 02-01「Function calls and the language implementation stack」）。
     #[cold]
     #[inline(never)]
     fn limit_error(&self, note: &'static str) -> LowerError {
@@ -984,7 +1161,7 @@ impl Lowerer<'_> {
         ])
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn leaf_tree(&mut self, mut matrix: Matrix, arms: &[MatchArm]) -> Result<Edge, LowerError> {
         let first = matrix
@@ -1022,7 +1199,7 @@ impl Lowerer<'_> {
         })
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn ctor_tree(
         &mut self,
@@ -1082,10 +1259,8 @@ impl Lowerer<'_> {
             arms.push((tag, fields, self.tree(specialized, match_arms)?));
         }
         let default = if has_default {
-            {
-                let next = m.default(c, &mut self.arena)?;
-                Some(self.tree(next, match_arms)?)
-            }
+            let next = m.default(c, &mut self.arena)?;
+            self.default_edge(next, match_arms)?
         } else {
             None
         };
@@ -1097,7 +1272,7 @@ impl Lowerer<'_> {
         })
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn const_tree(
         &mut self,
@@ -1153,10 +1328,8 @@ impl Lowerer<'_> {
             arms.push((ConstTest::Eq(k), self.tree(next, match_arms)?));
         }
         let default = if has_default {
-            {
-                let next = m.default(c, &mut self.arena)?;
-                Some(self.tree(next, match_arms)?)
-            }
+            let next = m.default(c, &mut self.arena)?;
+            self.default_edge(next, match_arms)?
         } else {
             None
         };
@@ -1242,7 +1415,7 @@ struct Interval {
 }
 
 impl Lowerer<'_> {
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn range_tree(
         &mut self,
@@ -1329,14 +1502,12 @@ impl Lowerer<'_> {
             arms.push((test, self.tree(next, match_arms)?));
         }
         // 全域なら既定分岐には届かない。既定の行だけでは残りの列を網羅しない場合もある
-        // （設計書 02-06「判定の木への変換」）。
+        // （設計書 02-06「Lowering to decision trees」）。
         let default = if exhaustive_domain {
             None
         } else {
-            {
-                let next = m.default(c, &mut self.arena)?;
-                Some(self.tree(next, match_arms)?)
-            }
+            let next = m.default(c, &mut self.arena)?;
+            self.default_edge(next, match_arms)?
         };
         self.node(Tree::Constant {
             column: col.clone(),
@@ -1345,7 +1516,7 @@ impl Lowerer<'_> {
         })
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn list_tree(
         &mut self,
@@ -1401,12 +1572,29 @@ impl Lowerer<'_> {
         let at_least = min.max(fixed);
         let mut exact = Vec::new();
         for k in 0..at_least {
-            exact.push((
-                k,
-                self.list_branch(m, c, col, elem, (k, 0, false), match_arms)?,
-            ));
+            let length = index(k)?;
+            let has_rows = list_branch_has_rows(m, c, false, length)?;
+            if !has_rows && self.match_narrowed {
+                exact.push(None);
+                continue;
+            }
+            exact.push(Some(self.list_branch(
+                m,
+                c,
+                col,
+                elem,
+                (k, 0, false),
+                match_arms,
+            )?));
         }
-        let otherwise = self.list_branch(m, c, col, elem, (p, s, true), match_arms)?;
+        let otherwise = if list_branch_has_rows(m, c, true, 0)? {
+            Some(self.list_branch(m, c, col, elem, (p, s, true), match_arms)?)
+        } else if self.match_narrowed {
+            None
+        } else {
+            Some(self.list_branch(m, c, col, elem, (p, s, true), match_arms)?)
+        };
+        let (exact, otherwise) = fill_length_branches(exact, otherwise, self.match_narrowed)?;
         self.node(Tree::Length {
             column: col.clone(),
             exact,
@@ -1558,7 +1746,7 @@ impl Lowerer<'_> {
     }
 
     // Jump の構築用の値を、木を再帰で辿る枠へ置かない
-    // （設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // （設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn emit_jump(label: JoinId, args: Vec<Var>, e: &Emission<'_>) -> Result<LComp, LowerError> {
         Ok(made(
@@ -1572,7 +1760,29 @@ impl Lowerer<'_> {
         ))
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    /// 値の届かない枝。コード生成は空の定数の `case` を、どの値でも止まる
+    /// `Switch` にする（`Stop::Internal`）。篩で網羅と判定した `match` の
+    /// 行の無い枝だけがこの形になる（設計書 02-06「Lowering to decision trees」）。
+    #[inline(never)]
+    fn unreachable(&self, e: &Emission<'_>) -> LComp {
+        let scrutinee = LowVal {
+            kind: ValKind::Const(Const::Unit),
+            ty: builtin_ty(BuiltinTypeId::UNIT),
+            origin: e.origin,
+        };
+        made(
+            LCompKind::CaseConst {
+                scrutinee,
+                arms: Vec::new(),
+                default: None,
+            },
+            e.ty.clone(),
+            EffectSet::empty(),
+            e.origin,
+        )
+    }
+
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn emit_node(&mut self, tree: Tree, e: &mut Emission<'_>) -> Result<LComp, LowerError> {
         match tree {
@@ -1587,7 +1797,7 @@ impl Lowerer<'_> {
             tree @ Tree::Gets { .. } => self.emit_gets(tree, e),
         }
     }
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn emit_ctor(&mut self, tree: Tree, e: &mut Emission<'_>) -> Result<LComp, LowerError> {
         let Tree::Ctor {
@@ -1619,7 +1829,7 @@ impl Lowerer<'_> {
         Ok(made(kind, e.ty.clone(), eff, e.origin))
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn emit_constant(&mut self, tree: Tree, e: &mut Emission<'_>) -> Result<LComp, LowerError> {
         let Tree::Constant {
@@ -1637,7 +1847,13 @@ impl Lowerer<'_> {
             eff = eff.union(&body.eff);
             out.push(ConstArm { test, body });
         }
-        let default = self.emit_default(default, e)?;
+        // 篩で網羅と判定した `match` の行の無い枝は、最後の腕を比較なしで
+        // 実行せず、値が届いたら処理系の不具合として止める（設計書 02-06「Lowering to decision trees」）。
+        let default = if default.is_none() && self.match_narrowed {
+            Some(Box::new(self.unreachable(e)))
+        } else {
+            self.emit_default(default, e)?
+        };
         if let Some(body) = &default {
             eff = eff.union(&body.eff);
         }
@@ -1649,7 +1865,7 @@ impl Lowerer<'_> {
         Ok(made(kind, e.ty.clone(), eff, e.origin))
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn emit_length(&mut self, tree: Tree, e: &mut Emission<'_>) -> Result<LComp, LowerError> {
         let Tree::Length {
@@ -1664,11 +1880,18 @@ impl Lowerer<'_> {
         let mut eff = EffectSet::empty();
         let mut out = Vec::new();
         for (len, body) in exact {
-            let body = self.emit(body, e)?;
+            let body = match body {
+                Some(body) => self.emit(body, e)?,
+                // 篩で網羅と判定した `match` の行の無い枝は、隣の枝を実行しない。
+                None => self.unreachable(e),
+            };
             eff = eff.union(&body.eff);
             out.push(LengthArm { len, body });
         }
-        let otherwise = self.emit(otherwise, e)?;
+        let otherwise = match otherwise {
+            Some(otherwise) => self.emit(otherwise, e)?,
+            None => self.unreachable(e),
+        };
         eff = eff.union(&otherwise.eff);
         Ok(Self::finish_length(
             column, out, at_least, otherwise, eff, e,
@@ -1676,7 +1899,7 @@ impl Lowerer<'_> {
     }
 
     // 子を下ろした後の組み立て用の値を、再帰の間は保持しない
-    // （設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // （設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn finish_length(
         column: Var,
@@ -1699,7 +1922,7 @@ impl Lowerer<'_> {
         )
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn emit_gets(&mut self, tree: Tree, e: &mut Emission<'_>) -> Result<LComp, LowerError> {
         let Tree::Gets { list, fields, body } = tree else {
@@ -1710,7 +1933,7 @@ impl Lowerer<'_> {
     }
 
     // ListGet と Let の組み立ては再帰から戻ってから行う
-    // （設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // （設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn finish_gets(
         list: Var,
@@ -1734,7 +1957,7 @@ impl Lowerer<'_> {
         body
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn emit_default(
         &mut self,
@@ -1744,7 +1967,7 @@ impl Lowerer<'_> {
         tree.map(|t| self.emit(t, e).map(Box::new)).transpose()
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn leaf(
         &mut self,
@@ -1760,7 +1983,7 @@ impl Lowerer<'_> {
         }
         Self::finish_leaf(branch, bindings, body, e)
     }
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn finish_leaf(
         branch: &MatchArm,
@@ -1798,7 +2021,7 @@ impl Lowerer<'_> {
         Ok(body)
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn leaf_body(
         branch: &MatchArm,
@@ -1806,7 +2029,7 @@ impl Lowerer<'_> {
         arm: usize,
         e: &mut Emission<'_>,
     ) -> Result<LComp, LowerError> {
-        // 束縛済みの変数を渡すので、slice の計算を jump の引数で重ねない（設計書 02-06「判定の木への変換」）。
+        // 束縛済みの変数を渡すので、slice の計算を jump の引数で重ねない（設計書 02-06「Lowering to decision trees」）。
         let body = if let Some(label) = e
             .labels
             .get(arm)
@@ -1841,7 +2064,7 @@ impl Lowerer<'_> {
         Ok(body)
     }
 
-    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「関数の呼び出しと処理系のスタック」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn leaf_guard(
         &mut self,
@@ -1880,7 +2103,7 @@ mod tests {
     // 作成時の関門: 公開の変換の出力で、行順・束縛・本体の共有・番号の一意性を確かめる。
     // 最小実行版から移したテストは初回リリース版の拡張を通らない。二つの評価器の比較は
     // 分岐の選び方を誤る退行を捕まえ、木の形の検査はコード生成へ渡す契約を守る。
-    // 非公開の補助やテスト専用の本番の差し込み口は使わない（設計書 07-03「テストの設計の原則」）。
+    // 非公開の補助やテスト専用の本番の差し込み口は使わない（設計書 07-03「Test design principles」）。
     #![allow(
         clippy::unwrap_used,
         clippy::expect_used,
@@ -2104,6 +2327,7 @@ mod tests {
             impls: vec![],
             consts: vec![],
             ops: vec![],
+            issuer_effects: vec![],
             adts: adts(),
             traits: BindingMap::new(),
             schemes: BindingMap::new(),
@@ -2207,6 +2431,7 @@ mod tests {
             | ValKind::TopFn { .. }
             | ValKind::Builtin { .. }
             | ValKind::External { .. }
+            | ValKind::RefineCheck { .. }
             | ValKind::Op { .. }
             | ValKind::ConstRef(_) => (),
         }
@@ -2222,6 +2447,10 @@ mod tests {
     fn bvalue(b: bool) -> Value {
         Value::Const(Const::Bool(b))
     }
+    /// `arm` が返す、タグ 0 の観測用の構成子の値。
+    fn bctor() -> Value {
+        Value::Ctor(OBS, 0, Vec::new())
+    }
     fn ivalue(n: i64) -> Value {
         Value::Const(Const::Int(n))
     }
@@ -2236,6 +2465,7 @@ mod tests {
             ValKind::TopFn { .. }
             | ValKind::Builtin { .. }
             | ValKind::External { .. }
+            | ValKind::RefineCheck { .. }
             | ValKind::Op { .. }
             | ValKind::Lambda(_)
             | ValKind::ConstRef(_) => panic!("unsupported test value"),
@@ -3287,6 +3517,7 @@ mod tests {
                     node: NodeId(7),
                     op: BindingId(60),
                     dict_params: vec![],
+                    nranges: 0,
                     params: vec![],
                     cont: ContVar {
                         id: VarId(6),
@@ -3323,6 +3554,7 @@ mod tests {
             | ValKind::TopFn { .. }
             | ValKind::Builtin { .. }
             | ValKind::External { .. }
+            | ValKind::RefineCheck { .. }
             | ValKind::Op { .. }
             | ValKind::ConstRef(_) => (),
         }
@@ -3771,6 +4003,7 @@ mod tests {
                 ValKind::TopFn {
                     def: BindingId(4),
                     targs: targs.clone(),
+                    ranges: Vec::new(),
                 },
                 int_ty(),
             ),
@@ -3787,6 +4020,7 @@ mod tests {
                 ValKind::Op {
                     op: BindingId(3),
                     targs: targs.clone(),
+                    ranges: vec![],
                 },
                 int_ty(),
             ),
@@ -3821,6 +4055,7 @@ mod tests {
                 dict: dict.clone(),
                 method: 2,
                 targs: targs.clone(),
+                ranges: vec![],
                 dicts: vec![dict.clone()],
                 args: values.clone(),
             })),
@@ -3840,7 +4075,8 @@ mod tests {
             func.kind,
             ValKind::TopFn {
                 def: BindingId(4),
-                targs: targs.clone()
+                targs: targs.clone(),
+                ranges: Vec::new(),
             }
         );
         assert_eq!(
@@ -3860,7 +4096,8 @@ mod tests {
             args[2].kind,
             ValKind::Op {
                 op: BindingId(3),
-                targs: targs.clone()
+                targs: targs.clone(),
+                ranges: vec![]
             }
         );
         assert_eq!(args[3].kind, ValKind::ConstRef(BindingId(90)));
@@ -4121,9 +4358,10 @@ mod tests {
             panic!("match");
         };
         let mut sizes = vec![];
+        let narrowed = HashSet::new();
         for fallback in [false, true] {
             let mut bodies = 0;
-            let mut ctx = Lowerer::new(&p.adts, 100, &mut bodies, "main", span());
+            let mut ctx = Lowerer::new(&p.adts, 100, &mut bodies, "main", span(), &narrowed);
             let tree = if fallback {
                 ctx.row_match(scrutinee, rows, arms).unwrap()
             } else {
@@ -4134,7 +4372,7 @@ mod tests {
         }
         assert!(sizes[0] > sizes[1], "shared/rows={sizes:?}");
         let mut bodies = 0;
-        let mut ctx = Lowerer::new(&p.adts, 100, &mut bodies, "main", span());
+        let mut ctx = Lowerer::new(&p.adts, 100, &mut bodies, "main", span(), &narrowed);
         ctx.def_nodes = 1_048_576 - sizes[1];
         let lowered = ctx.comp(&body, false).unwrap();
         assert_eq!(ctx.def_nodes, 1_048_576);
@@ -4170,6 +4408,87 @@ mod tests {
         assert_eq!(
             diagnostics[0].notes,
             ["the match decision requires more than 64 MiB of working tables; simplify the match"]
+        );
+    }
+
+    // 関門: 篩で網羅と判定した match だけ、初期の領域の外の枝（行の無い枝）を許す。
+    // 篩を読まない match では、行の無い枝を今までどおり処理系の不具合にする。
+    #[test]
+    fn narrowed_matches_allow_empty_branches() {
+        // 月の範囲 1..12 だけを腕に持つ match。領域の外の既定の枝に行が無い。
+        let body = matching(
+            vval(&var(0, int_ty())),
+            vec![(range(1, 12), 0)],
+            vec![arm(0, vec![], None)],
+        );
+        let origin = body.origin;
+        assert!(matches!(
+            lower_program(&program(body.clone())),
+            Err(LowerError::Internal(_))
+        ));
+        let narrowed = HashSet::from([origin]);
+        let lowered = lower_program_with(&program(body), &narrowed)
+            .unwrap()
+            .defs
+            .remove(0)
+            .body;
+        let LCompKind::CaseConst { default, .. } = &lowered.kind else {
+            panic!("expected a constant case");
+        };
+        // 行の無い枝は、隣の腕ではなく、どの値でも止まる空の定数の `case` にする。
+        let Some(default) = default else {
+            panic!("the missing constant branch must stop");
+        };
+        assert!(matches!(
+            &default.kind,
+            LCompKind::CaseConst { arms, default: None, .. } if arms.is_empty()
+        ));
+        assert_eq!(
+            eval_low(&lowered, &Env::from([(VarId(0), ivalue(5))])),
+            bctor()
+        );
+
+        // 非空のリスト。長さ 0 の枝に行が無く、隣の長さ 1 以上の枝で埋める。
+        let body = matching(
+            vval(&var(0, list_ty(int_ty()))),
+            vec![(list(vec![CorePat::Wild], Some(None), vec![]), 0)],
+            vec![arm(0, vec![], None)],
+        );
+        let origin = body.origin;
+        assert!(matches!(
+            lower_program(&program(body.clone())),
+            Err(LowerError::Internal(_))
+        ));
+        let narrowed = HashSet::from([origin]);
+        let lowered = lower_program_with(&program(body), &narrowed)
+            .unwrap()
+            .defs
+            .remove(0)
+            .body;
+        // 行の無い長さ 0 の枝は、共有された隣の枝を指すので Join が外側に付く。
+        let mut c = &lowered;
+        while let LCompKind::Join { body, .. } = &c.kind {
+            c = body;
+        }
+        let LCompKind::CaseLength {
+            exact, at_least, ..
+        } = &c.kind
+        else {
+            panic!("expected a length case");
+        };
+        assert_eq!(*at_least, 1);
+        assert_eq!(exact.len(), 1);
+        // 行の無い長さ 0 の枝も、隣の長さの枝ではなく、どの値でも止まる枝にする。
+        assert!(matches!(
+            &exact[0].body.kind,
+            LCompKind::CaseConst { arms, default: None, .. } if arms.is_empty()
+        ));
+        assert_eq!(
+            eval_low(
+                &lowered,
+                &Env::from([(VarId(0), Value::List(vec![ivalue(9)]))])
+            ),
+            bctor()
         );
     }
 

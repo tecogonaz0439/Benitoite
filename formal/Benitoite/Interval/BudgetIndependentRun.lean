@@ -5,7 +5,7 @@ import Benitoite.Interval.BudgetWalk
 
 解析本体を引数として受け取り、その定義と証明へ依存せずに入力の結果を保存する。
 親の警告列と局所の事実を分け、予算・次キー・識別と入力の保存列を共有する。
-（設計書 01-12「区間解析の独立入力の保存と保証」）。
+（設計書 01-12「Saving and guaranteeing independent inputs in interval analysis」）。
 -/
 namespace Benitoite.Interval.BudgetAnalysis
 open Benitoite.Surface Benitoite.Release Budget

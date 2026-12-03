@@ -1,0 +1,362 @@
+== plan: level work against a834167d48e776945b57e18cf59f5b3e9cb7e437 (changed files not classified) (partial selection: --only tests_related,source_rules,skill_generated,spec_tally)
+   [tests_related] because of --only (estimate: target dependent)
+      command: cargo test -p benitoite --test refinement_domains --test runtime_builtins --test golden --test stdlib_doc_examples --test skill_docs --test skill_examples --test declarations --test desugar_export --test coverage_export --test checked_args --test named_arguments --test random_programs
+   [source_rules] because of --only (estimate: seconds)
+      command: check_placeholder_allows
+      command: check_unsafe_allows
+   [skill_generated] because of --only (estimate: seconds to a few min)
+      command: cargo run -q -p benitoite --example gen_skill (compare git status --porcelain before/after for crates/benitoite/skill and crates/benitoite/src/cli/tools/skill/bundle.rs)
+   [spec_tally] because of --only (estimate: seconds to a few min)
+      command: python3 tools/spec-coverage/spec_coverage.py --self-test
+      command: python3 tools/spec-coverage/spec_coverage.py
+   later: stage checks named connections; change covers full regression; release checks the candidate
+== tests_related
+   Compiling benitoite v0.0.13 (<repo>/crates/benitoite)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.96s
+     Running tests/checked_args.rs (target/debug/deps/checked_args-c5f7ef24a61a1d94)
+
+running 11 tests
+test log_record_parameter_is_an_ordinary_contextual_name ... ok
+test constant_origins_follow_cached_transitive_values ... ok
+test constant_origin_labels_are_bounded_and_keep_chain_endpoints ... ok
+test range_checked_integer_hides_all_representation_operations ... ok
+test regex_pattern_count_is_shared_and_cached_failures_survive_exhaustion ... ok
+test scope_direct_binding_boundary_origins_and_opaque_representation ... ok
+test source_location_requires_the_standard_direct_zero_argument_call ... ok
+test regex_constants_reject_only_known_direct_standard_calls ... ok
+test scoped_value_checks_report_known_bad_arguments_after_body_checking ... ok
+test additional_budgets_fall_back_to_runtime_and_do_not_reset_per_body ... ok
+test scope_constants_follow_shared_runtime_contract_and_positions ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.86s
+
+     Running tests/coverage_export.rs (target/debug/deps/coverage_export-cd30c28b8f34a8d7)
+
+running 4 tests
+test export_coverage ... ignored, formal: scripts/check-formal.sh が走らせる
+test export_named_coverage ... ok
+test export_batch4_integer ... ok
+test scalar_source_arms_preserve_selection ... ok
+
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.16s
+
+     Running tests/declarations.rs (target/debug/deps/declarations-2c27d5c60299c037)
+
+running 37 tests
+test diagnosed_binding_chain_scales_with_input_length ... ignored, long: checks near-linear recovery of a long chain of diagnosed bindings
+test config_rejects_duplicate_unknown_and_incomplete_settings ... ok
+test declarations_do_not_resolve_check_or_evaluate_bodies ... ok
+test diagnosed_recovery_keeps_pending_call_escape ... ok
+test diagnosed_recovery_does_not_infer_values_from_callback_requirements ... ok
+test diagnosed_recovery_skips_coverage_without_a_known_pattern_shape ... ok
+test file_uses_failure_no_fail_is_enforced_at_calls ... ok
+test file_uses_external_declarations_check_the_effective_contract ... ok
+test file_uses_inventory_keeps_original_ast_and_effect_origins ... ok
+test declaration_errors_are_rejected_at_the_same_stage_as_check ... ok
+test file_uses_imports_and_higher_order_values_use_merged_contracts ... ok
+test file_uses_loading_merges_functions_and_rejects_config_declarations ... ok
+test constant_intervals_analyze_bodies_and_merge_original_warning_locations ... ok
+test checked_lists_hide_representation_and_bind_indices_to_their_list ... ok
+test file_uses_visibility_reports_once_and_repairs_all_public_functions ... ok
+test diagnosed_binding_recovery_preserves_own_contracts ... ok
+test file_uses_contracts_preserve_existing_restrictions ... ok
+test inventory_json_keeps_user_key_mappings_as_strings ... ok
+test external_cannot_return_path_bases_or_path_in ... ok
+test inventory_preserves_ranges_and_standard_signature_relationships ... ok
+test inventory_json_preserves_resolved_types_order_spans_and_input_hashes ... ok
+test inventory_v2_preserves_kinds_anonymous_implementations_and_opaque_boundaries ... ok
+test interpolation_formats_preserve_recovery ... ok
+test inventory_writes_refined_signatures ... ok
+test diagnosed_recovery_preserves_independent_later_checks ... ok
+test log_standard_declarations_and_effect_identity ... ok
+test opaque_declarations_keep_representation_and_owner_but_hide_its_contract ... ok
+test log_standard_handlers_keep_the_outer_effect_contract ... ok
+test opaque_types_keep_nominal_equality_and_nonempty_coverage ... ok
+test inventory_reads_refined_fields_and_aliases ... ok
+test interval_boundaries_forget_outer_facts_and_keep_inner_warnings ... ok
+test diagnosed_recovery_preserves_partial_structure ... ok
+test interval_widths::width_constants_merge_expansions_and_prefer_existing_warnings ... ok
+test interval_widths::standard_arithmetic_warnings_keep_constant_evaluation_contract ... ok
+test local_intervals_report_only_reached_arithmetic_failures ... ok
+test interval_widths::arithmetic_warnings_keep_the_integer_kind_range_and_primary ... ok
+test interval_widths::width_boundaries_warn_only_at_reached_operations ... ok
+
+test result: ok. 36 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 23.83s
+
+     Running tests/desugar_export.rs (target/debug/deps/desugar_export-d06f7de8bc4d0b0d)
+
+running 69 tests
+test exchange::exchange_fields_follow_the_document_kind ... ok
+test exchange::scope_export::rejects_range_index_equal_to_signature_bound - should panic ... ok
+test batch3::export_batch3_scope ... ok
+test batch3::export_batch3_range ... ok
+test batch3::export_batch4_blocks ... ok
+test batch3::export_batch3_solve ... ok
+test batch5::export_batch5_formats ... ok
+test batch3::export_batch4_log_standard ... ok
+test export_class_inference_core_arguments ... ok
+test export_desugar_corpus ... ignored, formal: scripts/check-formal.sh が走らせる
+test export_accepts_refined_type_in_user_positions ... ok
+test export_accepts_generated_guard_local_handler ... ok
+test export_batch2_character ... ok
+test batch3::export_batch4_checked_lists ... ok
+test export_independent_program_exchange ... ok
+test export_batch2_failure ... ok
+test export_accepts_generated_placeholder_escapes ... ok
+test export_operator_reference_core_arguments ... ok
+test export_preserves_decimal_mantissas_as_exact_json_integers ... ok
+test export_named_types_smoke ... ok
+test export_named_declarations_smoke ... ok
+test export_preserves_range_parameter_context ... ok
+test export_preserves_float64_bits_and_numeric_strings ... ok
+test export_records_generated_tester_outside ... ok
+test batch3::export_batch3_monad2 ... ok
+test export_refinement_mapping_failure_stops ... ok
+test export_refinement_predicates_match_lean_json ... ok
+test export_refinement_unwritable_constructor_stops ... ok
+test export_refinement_variables_follow_lean_closing ... ok
+test export_refined_call_results_follow_lean_closing ... ok
+test export_rejects_constref_in_value_position ... ok
+test export_rejects_dependent_function_type - should panic ... ok
+test export_batch2_op ... ok
+test export_rejects_refined_record_field - should panic ... ok
+test export_scope_tables_smoke ... ok
+test export_known_scope_failures_as_excluded ... ok
+test export_refined_comparisons_match_lean_json ... ok
+test export_refined_positions_are_covered ... ok
+test export_unannotated_binding_keeps_the_pre_relation_type ... ok
+test export_refined_types_in_destructured_positions ... ok
+test named::export_checked_positional_constructor_holes ... ok
+test named::export_extensible_package ... ok
+test export_width_smoke ... ok
+test named::export_extensible_source ... ok
+test batch3::export_batch3_builders ... ok
+test named::export_hole_argument_plans ... ok
+test named::export_named_annotation_without_named_calls ... ok
+test named::export_named_calls_smoke ... ok
+test named::standard_library_calls_require_named_arguments ... ok
+test named::export_named_static_calls_smoke ... ok
+test named::export_refined_stdlib_header_and_builtin ... ok
+test named::export_generated_record_property ... ok
+test scope_tables::atom_order_tests::exports_effect_atoms_in_lean_code_order ... ok
+test named::export_general_named_programs ... ok
+test scope_tables::exports_closed_candidate_atoms_from_signatures_and_calls ... ok
+test scope_tables::exports_closed_type_and_atom_indices_without_losing_ip_precision ... ok
+test scope_tables::at_entry::exports_at_runtime_correspondence ... ok
+test range_budget::export_range_budget_sources ... ok
+test scope_tables::exports_all_unused_operations_from_complete_stdlib ... ok
+test scope_tables::exports_the_same_non_top_call_ranges_before_and_after_desugaring ... ok
+test scope_tables::records_range_variables_outside_signatures_and_rejects_invalid_signature_indices ... ok
+test scope_tables::exports_used_path_checks_with_range_variables_only_in_signatures ... ok
+test scope_tables::exports_request_content_as_the_same_record_type_in_declarations_and_signatures ... ok
+test interval::export_interval_range ... ok
+test export_interval_identity ... ok
+test interval::vm::export_interval_vm ... ok
+test range_sources::export_range_sources ... ok
+test scope_tables::at_entry::exports_at_entry_comparison ... ok
+test export_interval_manifest ... ok
+
+test result: ok. 68 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 16.86s
+
+     Running tests/golden.rs (target/debug/deps/golden-606100cd107da448)
+
+running 2 tests
+test testdata_components_match_their_text ... ok
+test golden_suite has been running for over 60 seconds
+test golden_suite ... FAILED
+
+failures:
+
+---- golden_suite stdout ----
+BENITOITE_GOLDEN_FILTER=""
+golden: 846 cases; differential (golden run and bench): 296 matched
+check mode core IR: 71 matched
+gc-stress excluded: 0
+differential excluded: clock/random: 1
+  testdata/io/l40-clock-sleep.bnt
+differential excluded: network (tasks and runtime view): 10
+  testdata/network/address-in-use.bnt
+  testdata/network/redirect.bnt
+  testdata/network/respond-twice.bnt
+  testdata/network/routes-and-post.bnt
+  testdata/network/status-above-range.bnt
+  testdata/network/status-below-range.bnt
+  testdata/network/status-informational.bnt
+  testdata/network/todo194-json-parse-server.bnt
+  testdata/network/todo198-cancelled-accept-reregisters.bnt
+  testdata/network/unanswered-exchange.bnt
+differential excluded: reference list conversion cost: 1
+  testdata/eval/list_hof_long.bnt
+differential excluded: resource exhaustion: 5
+  testdata/eval/call_stack_limit.bnt
+  testdata/eval/value_too_large.bnt
+  testdata/external/large-table
+  testdata/external/memory
+  testdata/external/resource
+differential excluded: runtime view (Process.runAttached): 1
+  testdata/io/l40-process-attached.bnt
+differential excluded: stdin: 5
+  testdata/io/c12-stdin-invalid-utf8.bnt
+  testdata/io/c12-stdin-lines.bnt
+  testdata/io/c12-stdin-remaining.bnt
+  testdata/io/l40-console-bytes.bnt
+  testdata/io/l40-console-lines.bnt
+differential excluded: unsupported builtin: 13
+  testdata/concurrency/c12-all-results.bnt
+  testdata/concurrency/c12-allok-results.bnt
+  testdata/concurrency/c12-cancelled-await.bnt
+  testdata/concurrency/c12-cancelled-reader.bnt
+  testdata/concurrency/c12-deadlock.bnt
+  testdata/concurrency/c12-group-join-await.bnt
+  testdata/concurrency/c12-group-released.bnt
+  testdata/concurrency/c12-inherited-handler.bnt
+  testdata/concurrency/c12-race-and-timeout.bnt
+  testdata/concurrency/inherited_operation_task_location.bnt
+  testdata/concurrency/r41-inherited-non-tail.bnt
+  testdata/concurrency/r41-task-error.bnt
+  ../../tools/bench/programs/tasks.bnt
+formatter properties: 678 checked, 104 excluded
+formatter properties excluded: command line error: 1
+formatter properties excluded: directory without main.bnt: 1
+formatter properties excluded: syntax error: 102
+testdata/network/address-in-use.bnt (Direct) .exit: expected 0, actual 1
+testdata/network/address-in-use.bnt (Direct) .stdout: first differing byte 0
+- expected: "true\ntrue\n"
++ actual: ""
+testdata/network/address-in-use.bnt (Direct) .stderr: first differing byte 0
+- expected: ""
++ actual: "Operation not permitted (os error 1)\n"
+testdata/network/address-in-use.bnt (Request) .exit: expected 0, actual 1
+testdata/network/address-in-use.bnt (Request) .stdout: first differing byte 0
+- expected: "true\ntrue\n"
++ actual: ""
+testdata/network/address-in-use.bnt (Request) .stderr: first differing byte 0
+- expected: ""
++ actual: "Operation not permitted (os error 1)\n"
+testdata/network/redirect.bnt (Direct) .exit: expected 0, actual 1
+testdata/network/redirect.bnt (Direct) .stdout: first differing byte 0
+- expected: "200\n/final\n"
++ actual: ""
+testdata/network/redirect.bnt (Direct) .stderr: first differing byte 0
+- expected: ""
++ actual: "Operation not permitted (os error 1)\n"
+testdata/network/redirect.bnt (Request) .exit: expected 0, actual 1
+testdata/network/redirect.bnt (Request) .stdout: first differing byte 0
+- expected: "200\n/final\n"
++ actual: ""
+testdata/network/redirect.bnt (Request) .stderr: first differing byte 0
+- expected: ""
++ actual: "Operation not permitted (os error 1)\n"
+testdata/network/respond-twice.bnt (Direct) .stderr: first differing byte 0
+- expected: ""
++ actual: "Operation not permitted (os error 1)\n"
+testdata/network/respond-twice.bnt (Direct) .diag.json:
+- expected: {"kind":"runtime","severity":"error","code":"R0801","message":"a response was already sent for this request","primary":{"file":"testdata/network/respond-twice.bnt","start":{"line":12,"column":19,"offset":942},"end":{"line":12,"column":98,"offset":1021},"label":""},"secondary":[],"notes":["functions left by tail calls are not shown"],"helps":[],"trace":[{"function":"<lambda testdata/network/respond-twice.bnt:9:58>","location":null}],"traceOmitted":0,"taskOrigins":[{"function":"TaskGroup.spawn","location":{"file":"testdata/network/respond-twice.bnt","start":{"line":9,"column":20,"offset":547},"end":{"line":15,"column":16,"offset":1081},"label":""}},{"function":"main","location":null}]}
++ actual: 
+testdata/network/respond-twice.bnt (Request) .stderr: first differing byte 0
+- expected: ""
++ actual: "Operation not permitted (os error 1)\n"
+testdata/network/respond-twice.bnt (Request) .diag.json:
+- expected: {"kind":"runtime","severity":"error","code":"R0801","message":"a response was already sent for this request","primary":{"file":"testdata/network/respond-twice.bnt","start":{"line":12,"column":19,"offset":942},"end":{"line":12,"column":98,"offset":1021},"label":""},"secondary":[],"notes":["functions left by tail calls are not shown"],"helps":[],"trace":[{"function":"<lambda testdata/network/respond-twice.bnt:9:58>","location":null}],"traceOmitted":0,"taskOrigins":[{"function":"TaskGroup.spawn","location":{"file":"testdata/network/respond-twice.bnt","start":{"line":9,"column":20,"offset":547},"end":{"line":15,"column":16,"offset":1081},"label":""}},{"function":"main","location":null}]}
++ actual: 
+testdata/network/routes-and-post.bnt (Direct) .exit: expected 0, actual 1
+testdata/network/routes-and-post.bnt (Direct) .stdout: first differing byte 0
+- expected: "200\ntext/html; charset=utf-8\n<h1>Hello</h1>\n200\napplication/json\n{\"id\":\"雪\"}\n201\napplication/octet-stream\nposted 雪\n404\ntext/plain; charset=utf-8\nnot found\n503\ntext/plain; charset=utf-8\nunavailable\ntrue\ntrue\n"
++ actual: ""
+testdata/network/routes-and-post.bnt (Direct) .stderr: first differing byte 0
+- expected: ""
++ actual: "Operation not permitted (os error 1)\n"
+testdata/network/routes-and-post.bnt (Request) .exit: expected 0, actual 1
+testdata/network/routes-and-post.bnt (Request) .stdout: first differing byte 0
+- expected: "200\ntext/html; charset=utf-8\n<h1>Hello</h1>\n200\napplication/json\n{\"id\":\"雪\"}\n201\napplication/octet-stream\nposted 雪\n404\ntext/plain; charset=utf-8\nnot found\n503\ntext/plain; charset=utf-8\nunavailable\ntrue\ntrue\n"
++ actual: ""
+testdata/network/routes-and-post.bnt (Request) .stderr: first differing byte 0
+- expected: ""
++ actual: "Operation not permitted (os error 1)\n"
+testdata/network/status-above-range.bnt (Direct) .stderr: first differing byte 0
+- expected: ""
++ actual: "Operation not permitted (os error 1)\n"
+testdata/network/status-above-range.bnt (Direct) .diag.json:
+- expected: {"kind":"runtime","severity":"error","code":"R0701","message":"argument 2 of `Benitoite.Network.Http.respond` is out of range","primary":{"file":"testdata/network/status-above-range.bnt","start":{"line":11,"column":19,"offset":752},"end":{"line":11,"column":99,"offset":832},"label":""},"secondary":[],"notes":["functions left by tail calls are not shown"],"helps":[],"trace":[{"function":"<lambda testdata/network/status-above-range.bnt:9:58>","location":null}],"traceOmitted":0,"taskOrigins":[{"function":"TaskGroup.spawn","location":{"file":"testdata/network/status-above-range.bnt","start":{"line":9,"column":20,"offset":547},"end":{"line":14,"column":16,"offset":892},"label":""}},{"function":"main","location":null}]}
++ actual: 
+testdata/network/status-above-range.bnt (Request) .stderr: first differing byte 0
+- expected: ""
++ actual: "Operation not permitted (os error 1)\n"
+testdata/network/status-above-range.bnt (Request) .diag.json:
+- expected: {"kind":"runtime","severity":"error","code":"R0701","message":"argument 2 of `Benitoite.Network.Http.respond` is out of range","primary":{"file":"testdata/network/status-above-range.bnt","start":{"line":11,"column":19,"offset":752},"end":{"line":11,"column":99,"offset":832},"label":""},"secondary":[],"notes":["functions left by tail calls are not shown"],"helps":[],"trace":[{"function":"<lambda testdata/network/status-above-range.bnt:9:58>","location":null}],"traceOmitted":0,"taskOrigins":[{"function":"TaskGroup.spawn","location":{"file":"testdata/network/status-above-range.bnt","start":{"line":9,"column":20,"offset":547},"end":{"line":14,"column":16,"offset":892},"label":""}},{"function":"main","location":null}]}
++ actual: 
+testdata/network/status-below-range.bnt (Direct) .stderr: first differing byte 0
+- expected: ""
++ actual: "Operation not permitted (os error 1)\n"
+testdata/network/status-below-range.bnt (Direct) .diag.json:
+- expected: {"kind":"runtime","severity":"error","code":"R0701","message":"argument 2 of `Benitoite.Network.Http.respond` is out of range","primary":{"file":"testdata/network/status-below-range.bnt","start":{"line":11,"column":19,"offset":752},"end":{"line":11,"column":98,"offset":831},"label":""},"secondary":[],"notes":["functions left by tail calls are not shown"],"helps":[],"trace":[{"function":"<lambda testdata/network/status-below-range.bnt:9:58>","location":null}],"traceOmitted":0,"taskOrigins":[{"function":"TaskGroup.spawn","location":{"file":"testdata/network/status-below-range.bnt","start":{"line":9,"column":20,"offset":547},"end":{"line":14,"column":16,"offset":891},"label":""}},{"function":"main","location":null}]}
++ actual: 
+testdata/network/status-below-range.bnt (Request) .stderr: first differing byte 0
+- expected: ""
++ actual: "Operation not permitted (os error 1)\n"
+testdata/network/status-below-range.bnt (Request) .diag.json:
+- expected: {"kind":"runtime","severity":"error","code":"R0701","message":"argument 2 of `Benitoite.Network.Http.respond` is out of range","primary":{"file":"testdata/network/status-below-range.bnt","start":{"line":11,"column":19,"offset":752},"end":{"line":11,"column":98,"offset":831},"label":""},"secondary":[],"notes":["functions left by tail calls are not shown"],"helps":[],"trace":[{"function":"<lambda testdata/network/status-below-range.bnt:9:58>","location":null}],"traceOmitted":0,"taskOrigins":[{"function":"TaskGroup.spawn","location":{"file":"testdata/network/status-below-range.bnt","start":{"line":9,"column":20,"offset":547},"end":{"line":14,"column":16,"offset":891},"label":""}},{"function":"main","location":null}]}
++ actual: 
+testdata/network/status-informational.bnt (Direct) .stderr: first differing byte 0
+- expected: ""
++ actual: "Operation not permitted (os error 1)\n"
+testdata/network/status-informational.bnt (Direct) .diag.json:
+- expected: {"kind":"runtime","severity":"error","code":"R0701","message":"argument 2 of `Benitoite.Network.Http.respond` is out of range","primary":{"file":"testdata/network/status-informational.bnt","start":{"line":11,"column":19,"offset":752},"end":{"line":11,"column":99,"offset":832},"label":""},"secondary":[],"notes":["functions left by tail calls are not shown"],"helps":[],"trace":[{"function":"<lambda testdata/network/status-informational.bnt:9:58>","location":null}],"traceOmitted":0,"taskOrigins":[{"function":"TaskGroup.spawn","location":{"file":"testdata/network/status-informational.bnt","start":{"line":9,"column":20,"offset":547},"end":{"line":14,"column":16,"offset":892},"label":""}},{"function":"main","location":null}]}
++ actual: 
+testdata/network/status-informational.bnt (Request) .stderr: first differing byte 0
+- expected: ""
++ actual: "Operation not permitted (os error 1)\n"
+testdata/network/status-informational.bnt (Request) .diag.json:
+- expected: {"kind":"runtime","severity":"error","code":"R0701","message":"argument 2 of `Benitoite.Network.Http.respond` is out of range","primary":{"file":"testdata/network/status-informational.bnt","start":{"line":11,"column":19,"offset":752},"end":{"line":11,"column":99,"offset":832},"label":""},"secondary":[],"notes":["functions left by tail calls are not shown"],"helps":[],"trace":[{"function":"<lambda testdata/network/status-informational.bnt:9:58>","location":null}],"traceOmitted":0,"taskOrigins":[{"function":"TaskGroup.spawn","location":{"file":"testdata/network/status-informational.bnt","start":{"line":9,"column":20,"offset":547},"end":{"line":14,"column":16,"offset":892},"label":""}},{"function":"main","location":null}]}
++ actual: 
+testdata/network/todo194-json-parse-server.bnt (Direct) .exit: expected 0, actual 1
+testdata/network/todo194-json-parse-server.bnt (Direct) .stdout: first differing byte 0
+- expected: "200\n{\"$serde_json::private::Number\":\"1e9999\"}\n200\n{\"$serde_json::private::Number\":\"123\"}\n400\nnumber out of range\n200\n{\"ok\":true}\n"
++ actual: ""
+testdata/network/todo194-json-parse-server.bnt (Direct) .stderr: first differing byte 0
+- expected: ""
++ actual: "Operation not permitted (os error 1)\n"
+testdata/network/todo194-json-parse-server.bnt (Request) .exit: expected 0, actual 1
+testdata/network/todo194-json-parse-server.bnt (Request) .stdout: first differing byte 0
+- expected: "200\n{\"$serde_json::private::Number\":\"1e9999\"}\n200\n{\"$serde_json::private::Number\":\"123\"}\n400\nnumber out of range\n200\n{\"ok\":true}\n"
++ actual: ""
+testdata/network/todo194-json-parse-server.bnt (Request) .stderr: first differing byte 0
+- expected: ""
++ actual: "Operation not permitted (os error 1)\n"
+testdata/network/todo198-cancelled-accept-reregisters.bnt (Direct) .exit: expected 0, actual 1
+testdata/network/todo198-cancelled-accept-reregisters.bnt (Direct) .stdout: first differing byte 0
+- expected: "200\naccepted after cancellations\n"
++ actual: ""
+testdata/network/todo198-cancelled-accept-reregisters.bnt (Direct) .stderr: first differing byte 0
+- expected: ""
++ actual: "Operation not permitted (os error 1)\n"
+testdata/network/todo198-cancelled-accept-reregisters.bnt (Request) .exit: expected 0, actual 1
+testdata/network/todo198-cancelled-accept-reregisters.bnt (Request) .stdout: first differing byte 0
+- expected: "200\naccepted after cancellations\n"
++ actual: ""
+testdata/network/todo198-cancelled-accept-reregisters.bnt (Request) .stderr: first differing byte 0
+- expected: ""
++ actual: "Operation not permitted (os error 1)\n"
+testdata/network/unanswered-exchange.bnt (Direct) .exit: expected 0, actual 1
+testdata/network/unanswered-exchange.bnt (Direct) .stdout: first differing byte 0
+- expected: "500\n"
++ actual: ""
+testdata/network/unanswered-exchange.bnt (Direct) .stderr: first differing byte 0
+- expected: ""
++ actual: "Operation not permitted (os error 1)\n"
+testdata/network/unanswered-exchange.bnt (Request) .exit: expected 0, actual 1
+testdata/network/unanswered-exchange.bnt (Request) .stdout: first differing byte 0
+- expected: "500\n"
++ actual: ""
+testdata/network/unanswered-exchange.bnt (Request) .stderr: first differing byte 0
+- expected: ""
++ actual: "Operation not permitted (os error 1)\n"
+
+
+failures:
+    golden_suite
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 85.25s
+
+error: test failed, to rerun pass `-p benitoite --test golden`
+FAILED: tests_related

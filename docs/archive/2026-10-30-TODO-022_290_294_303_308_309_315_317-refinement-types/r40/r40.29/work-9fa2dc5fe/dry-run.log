@@ -1,0 +1,32 @@
+== host=m1macmini branch=m014/r40.e tip=9fa2dc5fe3a896760feab61f025ea25b88ba25fd args=--level work --base c12350057356a5eb90f9c3b0db570250980c42c0 --dry-run
+== plan: level work against c12350057356a5eb90f9c3b0db570250980c42c0 (45 changed file(s))
+   [fmt] because of crates/benitoite/src/typeck/tests/refine_check.rs (estimate: seconds)
+      command: cargo fmt --all --check
+   [lint_default] because of crates/benitoite/src/typeck/tests/refine_check.rs (estimate: ~1-3 min (cache dependent))
+      command: cargo clippy -p benitoite --lib --tests --examples --no-default-features --features gc-mark-sweep
+   [lib_default] because of crates/benitoite/src/typeck/tests/refine_check.rs (estimate: ~1 min)
+      command: cargo test -p benitoite --lib
+   [tests_related] because of crates/benitoite/src/typeck/tests/refine_check.rs (estimate: target dependent)
+      command: cargo test -p benitoite --test \*
+   [source_rules] because of crates/benitoite/src/typeck/tests/refine_check.rs (estimate: seconds)
+      command: check_placeholder_allows
+      command: check_unsafe_allows
+   [skill_generated] because of crates/benitoite/src/typeck/tests/refine_check.rs (estimate: seconds to a few min)
+      command: cargo run -q -p benitoite --example gen_skill (compare git status --porcelain before/after for crates/benitoite/skill and crates/benitoite/src/cli/tools/skill/bundle.rs)
+   [spec_tally] because of crates/benitoite/src/typeck/tests/refine_check.rs (estimate: seconds to a few min)
+      command: python3 tools/spec-coverage/spec_coverage.py --self-test
+      command: python3 tools/spec-coverage/spec_coverage.py
+   [python_syntax] because of tools/derive/test_derive.py (estimate: seconds)
+      command: check_python_tools (python3 -c ast.parse for tools/{bench,bench/compare,bench/compare/scenarios,skill-eval,spec-coverage,syntax-measure,syntax-measure/bntmeasure,source-migrate,try-actions-migrate,derive}/*.py)
+   [migrate_selftests] because of tools/derive/test_derive.py (estimate: several min (cache dependent))
+      command: python3 -B tools/source-migrate/test_source_migrate.py
+      command: cargo build -p benitoite --example try_actions_inventory
+      command: python3 -B tools/try-actions-migrate/test_migrate.py
+   [formal_build] because of formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean (estimate: several min (cache dependent))
+      command: (cd formal && lake build); reject declarations using sorry
+   omitted: spec_examples reference_examples (included by tests_related, default configuration)
+   later: stage checks named connections; change covers full regression; release checks the candidate
+real 0.18
+user 0.07
+sys 0.27
+exit=0

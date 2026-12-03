@@ -1,0 +1,9 @@
+record Bag
+  items: List[Integer]
+end record
+function ok(b: Bag{v | List.length(Bag.items(v)) = 0}) -> Unit
+  ()
+end function
+function main() -> Unit
+  ()
+end function

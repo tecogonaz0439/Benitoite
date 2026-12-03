@@ -1,0 +1,14 @@
+function need(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+data H
+  Mk(function(x: Integer{v | 0 < v}) -> Unit)
+end data
+function f(h: H) -> Unit
+  match h with
+    case H.Mk(g) -> g(x: 0)
+  end match
+end function
+function main() -> Unit
+  ()
+end function

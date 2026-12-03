@@ -1,4 +1,4 @@
-//! 型クラスの命令の契約を、組み立てたバイトコードから VM の実行結果まで確かめる（設計書 02-07「辞書とメソッドの呼び出し」）。
+//! 型クラスの命令の契約を、組み立てたバイトコードから VM の実行結果まで確かめる（設計書 02-07「Dictionaries and method calls」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(
     clippy::unwrap_used,
@@ -27,6 +27,15 @@ use crate::vm::{
 
 fn io() -> TestIo {
     TestIo::new(RunInput {
+        path_env: crate::types::scope::expr::PathEnv::new(
+            crate::types::scope::Path::parse("/scripts").unwrap(),
+            crate::types::scope::Path::parse("/work").unwrap(),
+            Some(crate::types::scope::Path::parse("/home").unwrap()),
+            None,
+            None,
+            None,
+        )
+        .unwrap(),
         arguments: vec![],
         working_directory: "/".into(),
         script_directory: "/".into(),

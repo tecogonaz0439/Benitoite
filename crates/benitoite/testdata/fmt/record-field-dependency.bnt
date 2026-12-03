@@ -1,0 +1,13 @@
+// 06-03「Indentation」: record の欄の篩が前の欄を参照する形と、record 全体の条件を付けた別名
+record Span
+ low:Integer
+ high:Integer{h|low<=h}
+ mid:Integer{m|low<=m and m<=high}
+end record
+type ValidSpan=Span{s|Span.low(s)<=Span.high(s)}
+public record Limits
+ floor:Integer{f|0<=f}
+ ceiling:Integer{c|
+ floor<=c
+ }
+end record

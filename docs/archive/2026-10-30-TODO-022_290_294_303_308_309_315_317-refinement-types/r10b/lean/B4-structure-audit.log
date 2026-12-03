@@ -1,0 +1,5 @@
+両推論器の差は演算子二腕と公開入口の候補だけ。旧腕・aの全候補の計算を保持し、新しい二腕のソースは両側同一
+AST・脱糖・宣言的規則・両checkerと健全性・核・主な言明・旧/精密署名・実δはファイル全体一致
+01-12の既存text例: 全24ブロック同一
+
+A1_MEASUREMENT {"argv": ["python3", "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/audit-b4-structure.py", "--base", "617a0ede1e8aef6dcea96639d8d59eeb6a7b784f", "--target", "WORKTREE", "--report", "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/lean/B4-structure.json"], "exit": 0, "timeout": false, "wall_seconds": 1.016, "ru_maxrss": 24068096, "ru_maxrss_unit": "bytes", "source": "os.wait4(command_pid)"}

@@ -1,0 +1,11 @@
+全既定八ターゲットのbuild（途中の失敗は全計時を参照）
+B5-build-02.log
+Build completed successfully (2517 jobs).
+A1_MEASUREMENT {"argv": ["lake", "build"], "exit": 0, "timeout": false, "wall_seconds": 331.221, "ru_maxrss": 6984433664, "ru_maxrss_unit": "bytes", "source": "os.wait4(command_pid)"}
+B5-build-03.log
+Build completed successfully (2517 jobs).
+A1_MEASUREMENT {"argv": ["lake", "build"], "exit": 0, "timeout": false, "wall_seconds": 178.971, "interrupted": false, "ru_maxrss": 5953994752, "ru_maxrss_unit": "bytes", "source": "os.wait4(command_pid)"}
+B5-build-04.log
+Build completed successfully (2517 jobs).
+A1_MEASUREMENT {"argv": ["lake", "build"], "exit": 0, "timeout": false, "wall_seconds": 2.545, "interrupted": false, "ru_maxrss": 1059127296, "ru_maxrss_unit": "bytes", "source": "os.wait4(command_pid)"}
+最終build-03/04: error: 0件、sorryの警告0件。既存のld64.lldの検索ディレクトリの警告は誤りへ数えない。

@@ -1,0 +1,15 @@
+{
+  "command": [
+    "scripts/check.sh",
+    "--level",
+    "work",
+    "--base",
+    "a834167d48e776945b57e18cf59f5b3e9cb7e437",
+    "--only",
+    "tests_related,source_rules,skill_generated,spec_tally",
+    "--test",
+    "stdlib_doc_examples"
+  ],
+  "status": 0,
+  "seconds": 5.054450083
+}

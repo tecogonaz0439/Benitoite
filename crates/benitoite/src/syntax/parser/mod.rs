@@ -1,4 +1,4 @@
-//! 構文解析の基盤（設計書 02-03「構文解析の方式」「誤りからの回復」「入れ子の深さ」）。
+//! 構文解析の基盤（設計書 02-03「Parsing strategy」「Error recovery」「Nesting depth」）。
 //!
 //! 再帰の経路では式・型・パターンを箱で受け渡し、ノードの組み立てを別の関数に分ける。
 //! 並びの要素は、要素を読む関数が直接並びに加え、再帰の枠に大きな値を残さない。
@@ -47,7 +47,7 @@
 //! | 位置・ノード | `Parser::{node_id, span_from, empty_span, error_node_from, error_token_node, snippet}`, `snippet::snippet`, `exprs::{span_of, pattern_span}`, `name_of`, `literal_of` |
 //! | 診断・回復 | `Parser::{report, unexpected, recover}`, `Recovery`, `foreign::{report_symbol, report_unclaimed, operator, take_when, when_ahead, report_when, return_arrow}` |
 //! | 深さ・並び | `Parser::enter`, `child`, `nth_child`, `element_depth`, `comma_list`, `CommaList`, `comma_list_tail`, `patterns::PatternCounter::{new, next_depth}` |
-//! | 式・文・パターン・型 | `exprs::{parse_expr, parse_block, record_ahead}`, `exprs::BlockEnd`, `patterns::parse_pattern`, `types::{parse_type, parse_uses, parse_type_params}` |
+//! | 式・文・パターン・型 | `exprs::{parse_expr, parse_block, record_ahead}`, `exprs::BlockEnd`, `patterns::parse_pattern`, `types::{parse_type, parse_uses, parse_type_params, parse_alias_type_params}` |
 //! | 宣言・シグネチャ | `decls::{parse_function, parse_signature, parse_params}`, `decls::Signature`, `is_decl_start` |
 //! | ブロック | `Parser::{open_block, close_block}`, `items::skip_delimited` |
 //! | 呼び名・テスト | `text` の字句・構文の呼び名、`test_support::{parse_source, codes, position, assert_recovers}`（テストのビルドだけ） |
@@ -78,10 +78,10 @@ use super::token::{Comment, Token};
 use crate::base::{FileId, IdGen, SourceKind};
 use crate::diag::Diagnostic;
 
-/// 構文解析器が作る AST の深さの上限（02-03「入れ子の深さ」）。
+/// 構文解析器が作る AST の深さの上限（02-03「Nesting depth」）。
 pub const MAX_DEPTH: u32 = 1000;
 
-/// 一つのファイルの構文解析の結果（02-03「構文解析の結果」）。
+/// 一つのファイルの構文解析の結果（02-03「Parser output」）。
 #[derive(Debug)]
 pub struct ParseOutput {
     pub module: Module,
@@ -93,7 +93,7 @@ pub struct ParseOutput {
 }
 
 /// NEWLINE を含む字句の列（`resolve_newlines` の出力）から、ファイル一つのモジュールの AST を作る。
-/// `kind` が `SourceKind::Prelude`（標準ライブラリのソース。設計書 02-02「ソースとファイル ID」）のときだけ、`@builtin`・本体のない関数の宣言・制約 `ordered` を受け付ける。
+/// `kind` が `SourceKind::Prelude`（標準ライブラリのソース。設計書 02-02「Sources and file IDs」）のときだけ、`@builtin`・本体のない関数の宣言・制約 `ordered` を受け付ける。
 /// `pending` は同じ `lex` の結果を渡す。書式の範囲として確定しない診断は出力へ戻す。
 /// ノード番号は `ids` から振る。`ids` は検査ごとに一つで、すべてのファイルで共有する（02-03「AST」）。
 /// ドキュメントコメントは `comments` から宣言に結び付け、結び付かなかったものを構文エラーにする。
@@ -123,7 +123,7 @@ pub fn parse(
 }
 
 // 書式の範囲を確定しない経路では、中断後も元の診断をすべて戻す。
-// 記号は通常の advance が選んだ文脈付きの診断を優先する（02-03「補間の入れ子」）。
+// 記号は通常の advance が選んだ文脈付きの診断を優先する（02-03「Nested interpolation」）。
 fn restore_pending(parser: &mut Parser, pending: Vec<PendingDiagnostic>) {
     if pending.is_empty() {
         return;
@@ -172,7 +172,7 @@ fn restore_pending(parser: &mut Parser, pending: Vec<PendingDiagnostic>) {
 use super::ast::{ErrorNode, Literal, Name};
 use super::token::{TokenKind, TokenValue};
 use crate::base::{BytePos, NodeId, Span};
-use crate::diag::{DiagBuilder, DiagCode};
+use crate::diag::{DiagBuilder, DiagCode, Edit};
 use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Debug)]
@@ -199,6 +199,43 @@ pub(super) struct Context {
     pub(super) escape: EscapeContext,
     pub(super) in_arm_head: bool,
 }
+/// ラムダの結果型の直後の丸括弧を、短い本体として読んだ形（設計書 01-02「Lambdas」）。
+struct LambdaValueArgs {
+    /// 結果型の名前の字面（修飾を含む）
+    name: String,
+    /// 結果型の最初の字句
+    start: Span,
+    /// 本体として読んだ丸括弧の閉じ
+    end: Span,
+    /// 閉じの字句の位置
+    close: usize,
+}
+
+impl LambdaValueArgs {
+    // 結果型と丸括弧を一組の括弧で囲む置き換え。囲むと括弧の中の型が値引数を読む。
+    fn help(self, diagnostic: DiagBuilder) -> DiagBuilder {
+        let edits = vec![
+            Edit {
+                span: Span {
+                    end: self.start.start,
+                    ..self.start
+                },
+                replacement: "(".into(),
+            },
+            Edit {
+                span: Span {
+                    start: self.end.end,
+                    ..self.end
+                },
+                replacement: ")".into(),
+            },
+        ];
+        diagnostic
+            .arg("name", self.name)
+            .help_edits("lambda_value_args", edits)
+    }
+}
+
 #[derive(Clone, Copy, Debug)]
 pub(super) struct OpenBlock {
     pub(super) kind: TokenKind,
@@ -309,7 +346,7 @@ impl<'a> Parser<'a> {
         token
     }
 
-    /// 期待どおりの字句として一つ読み進める。報告の抑制を解く（02-03「誤りからの回復」）。
+    /// 期待どおりの字句として一つ読み進める。報告の抑制を解く（02-03「Error recovery」）。
     pub(super) fn bump(&mut self) -> Token {
         self.suppressed = false;
         self.advance()
@@ -339,6 +376,17 @@ impl<'a> Parser<'a> {
 
     /// 識別子（`LowerIdent` か `UpperIdent`）を名前として読む。`expected` は期待する構文の呼び名。
     pub(super) fn expect_name(&mut self, kind: TokenKind, expected: &str) -> PResult<Name> {
+        self.expect_name_with(kind, expected, &|d| d)
+    }
+
+    /// `expect_name` と同じく名前を読み、読めないときの診断（E0216 か E0201）に
+    /// 位置の文脈から分かる修正案を `extra` で足す。読み方と回復は変えない。
+    pub(super) fn expect_name_with(
+        &mut self,
+        kind: TokenKind,
+        expected: &str,
+        extra: &dyn Fn(DiagBuilder) -> DiagBuilder,
+    ) -> PResult<Name> {
         if self.aborted {
             return Err(Fail);
         }
@@ -349,7 +397,7 @@ impl<'a> Parser<'a> {
                 span,
             });
         }
-        // 標準APIのrecordラベルを、名前を要求する位置だけで許す（設計書 01-02「名前付き引数と関数型」）。
+        // 標準APIのrecordラベルを、名前を要求する位置だけで許す（設計書 01-02「Named arguments and function types」）。
         if kind == TokenKind::LowerIdent && self.at(TokenKind::KwRecord) {
             let span = self.bump().span;
             return Ok(Name {
@@ -371,20 +419,20 @@ impl<'a> Parser<'a> {
             } else {
                 d.help("rename")
             };
-            self.report(d.build());
+            self.report(extra(d).build());
             return Ok(Name {
                 text: word.to_owned(),
                 span: token.span,
             });
         }
         if !self.at(kind) {
-            return Err(self.unexpected(expected));
+            return Err(self.unexpected_with(expected, extra));
         }
         Ok(name_of(&self.bump()))
     }
 
     // 解決前のキーワードは直前のモジュールの綴りだけで照合する。別名の推測はしない
-    // （設計書 02-10「修正案」）。
+    // （設計書 02-10「Suggestions」）。
     #[cold]
     #[inline(never)]
     fn qualified_keyword_help(&self) -> Option<(String, String, &'static str, Span, String)> {
@@ -460,7 +508,7 @@ impl<'a> Parser<'a> {
     }
 
     /// 誤りの字句を一つ読み、その位置の誤りのノードにする。構文エラーは報告しない。
-    /// 誤りの字句は字句の切り出しが既に報告している（02-03「字句」の最後の段落）。
+    /// 誤りの字句は字句の切り出しが既に報告している（02-03「Tokens」の最後の段落）。
     /// 期待どおりの字句ではないので、報告の抑制は解かない。
     pub(super) fn error_token_node(&mut self) -> ErrorNode {
         let start = self.pos;
@@ -480,8 +528,18 @@ impl<'a> Parser<'a> {
     }
 
     /// 今の字句が期待に合わないことを E0201 で報告し、失敗の印を返す。
-    /// 今の字句が誤りの字句なら報告せず、抑制の印だけを立てる（02-03「字句」の最後の段落）。
+    /// 今の字句が誤りの字句なら報告せず、抑制の印だけを立てる（02-03「Tokens」の最後の段落）。
     pub(super) fn unexpected(&mut self, expected: &str) -> Fail {
+        self.unexpected_with(expected, &|d| d)
+    }
+
+    /// `unexpected` と同じく E0201 を報告し、位置の文脈から分かる修正案を `extra` で足す。
+    /// 記号と誤りの字句の扱いは `unexpected` と同じである。
+    pub(super) fn unexpected_with(
+        &mut self,
+        expected: &str,
+        extra: &dyn Fn(DiagBuilder) -> DiagBuilder,
+    ) -> Fail {
         if self.at(TokenKind::BadSymbol) {
             foreign::report_unclaimed(self);
             self.suppressed = true;
@@ -502,13 +560,127 @@ impl<'a> Parser<'a> {
         if self.same_line_lambda_before_end() {
             diagnostic = diagnostic.help("lambda_line");
         }
-        self.report(diagnostic.build());
+        if let Some(hint) = self.lambda_value_args_ending_here() {
+            diagnostic = hint.help(diagnostic);
+        }
+        self.report(extra(diagnostic).build());
         Fail
+    }
+
+    // ラムダの結果型では、名前の型の直後の丸括弧を値引数ではなく短い本体として読む
+    // （設計書 01-02「Lambdas」）。その本体の直後で誤りになった場合だけ、括弧で囲む書き方を示す。
+    #[cold]
+    #[inline(never)]
+    fn lambda_value_args_ending_here(&self) -> Option<LambdaValueArgs> {
+        let line = self.peek().start_line;
+        let close = self.pos.checked_sub(1)?;
+        let mut index = close;
+        while let Some(token) = self.tokens.get(index) {
+            if token.end_line != line {
+                return None;
+            }
+            if token.kind == TokenKind::KwLambda {
+                return self
+                    .lambda_value_args(index)
+                    .filter(|hint| hint.close == close);
+            }
+            index = index.checked_sub(1)?;
+        }
+        None
+    }
+
+    // `end lambda` が開いていないラムダを閉じようとしたとき、同じブロックの中で最も近い
+    // 短い本体のラムダが、結果型の直後の丸括弧を本体として読んだ形かを調べる。
+    #[cold]
+    #[inline(never)]
+    fn lambda_value_args_in_block(&self, opened: Span) -> Option<LambdaValueArgs> {
+        let mut index = self.pos.checked_sub(1)?;
+        while let Some(token) = self.tokens.get(index) {
+            if token.span.start < opened.start {
+                return None;
+            }
+            let after_end = index
+                .checked_sub(1)
+                .and_then(|i| self.tokens.get(i))
+                .is_some_and(|t| t.kind == TokenKind::KwEnd);
+            if token.kind == TokenKind::KwLambda && !after_end {
+                return self.lambda_value_args(index);
+            }
+            index = index.checked_sub(1)?;
+        }
+        None
+    }
+
+    // `lambda(...) -> Name(...)` の形で、`Name` と `(` の間に空白が無く、ラムダが短い本体を
+    // 持つかを、字句だけで調べる。値引数を書いた意図が字面に表れている場合に限る。
+    fn lambda_value_args(&self, lambda: usize) -> Option<LambdaValueArgs> {
+        let token = |i: usize| self.tokens.get(i);
+        if !self
+            .lambda_bounds
+            .get(token(lambda)?)
+            .is_some_and(|bound| !bound.explicit)
+        {
+            return None;
+        }
+        let params = lambda.checked_add(1)?;
+        if token(params)?.kind != TokenKind::LParen {
+            return None;
+        }
+        let arrow = self.matching_paren(params)?.checked_add(1)?;
+        if token(arrow)?.kind != TokenKind::Arrow {
+            return None;
+        }
+        let first = arrow.checked_add(1)?;
+        if token(first)?.kind != TokenKind::UpperIdent {
+            return None;
+        }
+        let mut last = first;
+        while token(last.checked_add(1)?)?.kind == TokenKind::Dot
+            && token(last.checked_add(2)?)?.kind == TokenKind::UpperIdent
+        {
+            last = last.checked_add(2)?;
+        }
+        let open = last.checked_add(1)?;
+        if token(open)?.kind != TokenKind::LParen
+            || token(open)?.span.start != token(last)?.span.end
+        {
+            return None;
+        }
+        let close = self.matching_paren(open)?;
+        let start = token(first)?.span;
+        let name = self.snippet(Span {
+            end: token(last)?.span.end,
+            ..start
+        });
+        Some(LambdaValueArgs {
+            name,
+            start,
+            end: token(close)?.span,
+            close,
+        })
+    }
+
+    // `(` に対応する `)` の位置。丸括弧だけを数える。
+    fn matching_paren(&self, open: usize) -> Option<usize> {
+        let mut depth = 0_usize;
+        let mut index = open;
+        while let Some(token) = self.tokens.get(index) {
+            if token.kind == TokenKind::LParen {
+                depth = depth.checked_add(1)?;
+            } else if token.kind == TokenKind::RParen {
+                depth = depth.checked_sub(1)?;
+                if depth == 0 {
+                    return Some(index);
+                }
+            }
+            index = index.checked_add(1)?;
+        }
+        None
     }
 
     // 本体が終わり得る字句の後の旧終端に限って移行を案内する。
     // 演算子のオペランド不足などは終端の移行では直らない
-    // （設計書 01-02「ラムダ」）。
+    // （設計書 01-02「Lambdas」）。
     #[cold]
     #[inline(never)]
     fn same_line_lambda_before_end(&self) -> bool {
@@ -564,8 +736,8 @@ impl<'a> Parser<'a> {
     // ---------------- 入れ子の深さ ----------------
 
     /// 深さ `depth` のノードを作り始める前に呼ぶ。上限を超えたら E0208 を報告して打ち切る
-    /// （02-03「入れ子の深さ」）。打ち切った後は、字句を読まずに失敗する。
-    /// 渡された深さの最大値を `deepest` に記録する（`expr` の「入れ子の深さ」）。
+    /// （02-03「Nesting depth」）。打ち切った後は、字句を読まずに失敗する。
+    /// 渡された深さの最大値を `deepest` に記録する（`expr` と同じく設計書 02-03「Nesting depth」）。
     pub(super) fn enter(&mut self, depth: u32) -> PResult<()> {
         self.deepest = self.deepest.max(depth);
         if self.aborted {
@@ -586,7 +758,7 @@ impl<'a> Parser<'a> {
 
     // ---------------- 誤りからの回復 ----------------
 
-    /// 構文エラーの後、`stop` の止まる字句まで読み飛ばす（02-03「誤りからの回復」）。
+    /// 構文エラーの後、`stop` の止まる字句まで読み飛ばす（02-03「Error recovery」）。
     ///
     /// `start` は、失敗した構文（並びの要素や宣言）の最初の字句の位置である。開いた括弧と閉じた括弧を
     /// `start` から数え、その構文の中で開いたままの括弧（`fn f(x: (Int, String))` の型の中の `(` など）の
@@ -634,7 +806,7 @@ impl<'a> Parser<'a> {
     }
 }
 
-/// EOF と回復用の字句にも、ソースの物理行を付ける（設計書 02-03「字句」）。
+/// EOF と回復用の字句にも、ソースの物理行を付ける（設計書 02-03「Tokens」）。
 fn physical_line(text: &[u8], pos: BytePos) -> u32 {
     let end = usize::try_from(pos.0).unwrap_or(usize::MAX).min(text.len());
     u32::try_from(
@@ -659,7 +831,7 @@ pub(super) struct CommaList {
     pub(super) separator: &'static str,
     /// 空の並びを許すか（`FnTypeParams`・`TypeParams`・型引数は許さない）
     pub(super) allow_empty: bool,
-    /// 要素の深さを並びの位置で数えるか（02-03「入れ子の深さ」の「並びの要素」）。
+    /// 要素の深さを並びの位置で数えるか（02-03「Nesting depth」の「並びの要素」）。
     /// 偽なら、どの要素も親の深さに 1 を加えた深さにする
     pub(super) indexed: bool,
 }
@@ -668,7 +840,7 @@ pub(super) struct CommaList {
 ///
 /// `depth` は並びを持つノードの深さである。要素の解析の関数 `elem` は、読んだ要素を第 3 引数の並びに
 /// 加える（「スタックの使い方」）。要素の解析が失敗したら、同じ括弧の中の次の `,` か
-/// 閉じる字句まで読み飛ばし（02-03「誤りからの回復」）、読み飛ばした範囲の誤りのノードを
+/// 閉じる字句まで読み飛ばし（02-03「Error recovery」）、読み飛ばした範囲の誤りのノードを
 /// `on_error` に渡す。`on_error` は、要素の型に誤りの変種があれば、それを並びに加える。
 /// 閉じる字句に達しないまま並びが終わったら失敗し、外側の並びの回復に任せる。
 pub(super) fn comma_list<T>(
@@ -706,7 +878,7 @@ enum ListStep {
     Failed,
 }
 
-/// 要素の深さ（02-03「入れ子の深さ」）。`indexed` なら並びの位置で数える。
+/// 要素の深さ（02-03「Nesting depth」）。`indexed` なら並びの位置で数える。
 pub(super) fn element_depth(depth: u32, indexed: bool, index: usize) -> u32 {
     if indexed {
         nth_child(depth, index)
@@ -737,7 +909,7 @@ fn comma_list_head(p: &mut Parser, spec: CommaList, index: usize) -> ListStep {
 ///
 /// 要素の解析が失敗していたら、その要素の始まりから数えて回復する。要素の後に `,` も閉じる字句も
 /// ないとき（`pub(super) fn f(x: Int y: Int)`）は、E0201 を報告し、同じ括弧の中の次の `,` か閉じる字句まで
-/// 読み飛ばして、読み飛ばした範囲を並びに置く（02-03「誤りからの回復」）。
+/// 読み飛ばして、読み飛ばした範囲を並びに置く（02-03「Error recovery」）。
 /// 回復しても `,` にも閉じる字句にも着かなければ（外側の閉じ括弧か `Eof`）、失敗を返す。
 pub(super) fn comma_list_tail<T>(
     p: &mut Parser,
@@ -772,7 +944,7 @@ pub(super) fn comma_list_tail<T>(
 }
 
 /// 親のノードの深さに 1 を加えた深さ（子のノードの深さ）。
-/// 溢れたら上限を超えたものとして扱う（02-03「入れ子の深さ」）。
+/// 溢れたら上限を超えたものとして扱う（02-03「Nesting depth」）。
 pub(super) fn child(depth: u32) -> u32 {
     let Some(deeper) = depth.checked_add(1) else {
         // 溢れた深さは上限（`MAX_DEPTH`）を超える値にする。
@@ -782,7 +954,7 @@ pub(super) fn child(depth: u32) -> u32 {
 }
 
 /// 並びの `index` 番目（0 から数える）の要素の深さ。親の深さに `index + 1` を加える
-/// （02-03「入れ子の深さ」の、ブロックの文と並びの要素の数え方）。
+/// （02-03「Nesting depth」の、ブロックの文と並びの要素の数え方）。
 pub(super) fn nth_child(depth: u32, index: usize) -> u32 {
     u32::try_from(index)
         .ok()
@@ -857,7 +1029,7 @@ fn pattern_literal_of(token: &Token) -> Option<Literal> {
     }
 }
 
-/// 回復で止まる位置（設計書 02-03「誤りからの回復」）。
+/// 回復で止まる位置（設計書 02-03「Error recovery」）。
 #[derive(Clone, Copy)]
 pub(super) enum Recovery {
     TopLevel,
@@ -920,6 +1092,15 @@ impl Parser<'_> {
     pub(super) fn symbol(&self, symbol: &str) -> bool {
         self.at(TokenKind::BadSymbol)
             && matches!(&self.peek().value, TokenValue::Symbol(s) if s == symbol)
+    }
+    /// 今の位置から `offset` 個先の字句が、`symbol` の字面の記号か。字句を読まずに形を見るための補助。
+    pub(super) fn symbol_at(&self, offset: usize, symbol: &str) -> bool {
+        self.tokens
+            .get(self.pos.saturating_add(offset))
+            .is_some_and(|token| {
+                token.kind == TokenKind::BadSymbol
+                    && matches!(&token.value, TokenValue::Symbol(s) if s == symbol)
+            })
     }
     pub(super) fn word(&self, word: &str) -> bool {
         self.at(TokenKind::LowerIdent)
@@ -1013,6 +1194,11 @@ impl Parser<'_> {
                 );
             if lambda_line {
                 diagnostic = diagnostic.help("lambda_line");
+            }
+            if found == TokenKind::KwLambda
+                && let Some(hint) = self.lambda_value_args_in_block(opened.span)
+            {
+                diagnostic = hint.help(diagnostic);
             }
             self.report(diagnostic.build());
             return last;
@@ -1307,6 +1493,113 @@ mod tests {
             };
             assert_eq!(shape(&ret.value), "(Add x 1)");
         }
+    }
+
+    #[test]
+    fn lambda_result_refinement_on_next_line_parses() {
+        // 結果型の直後の篩 `{ 束縛 | 述語 }` は型の一部であり、本体は次の行から
+        // 始められる。篩を読み飛ばさないと、この本体を短い本体と誤認して
+        // E0201 になる（設計書 01-02「Lambdas」、02-03「Lambda boundary scan」）。
+        let sources = [
+            // 篩をそのまま書いた結果型と、括弧で囲んだ同じ型。
+            "lambda() -> Integer{v | v < n}\n  bind y <- n\n  return y\nend lambda",
+            "lambda() -> (Integer{v | v < n})\n  bind y <- n\n  return y\nend lambda",
+            // 型引数の中の篩と、篩の無い型。もとから通る形の分類を変えない。
+            "lambda() -> List[Integer{v | v < n}]\n  bind y <- n\n  return y\nend lambda",
+            "lambda() -> Integer\n  bind y <- n\n  return y\nend lambda",
+            // 篩の中の入れ子の波括弧と文字列。
+            "lambda() -> Integer{v | g(f: lambda(w: Integer{u | u < v}) return w end lambda, s: \"${v}\")}\n  bind y <- v\n  return y\nend lambda",
+        ];
+        let mut lambdas = Vec::new();
+        for source in sources {
+            let out = user(&body(source));
+            assert!(
+                out.diagnostics.is_empty(),
+                "{source}: {:?}",
+                out.diagnostics
+            );
+            let Stmt::Expr(Expr::Lambda(lambda)) = &function(&out).body.as_ref().unwrap().stmts[0]
+            else {
+                panic!("expected one lambda statement: {source}");
+            };
+            assert!(
+                matches!(lambda.ending, LambdaEnding::Explicit { .. }),
+                "{source}: {:?}",
+                lambda.ending
+            );
+            assert_eq!(lambda.body.stmts.len(), 2, "{source}");
+            lambdas.push(lambda.as_ref().clone());
+        }
+        // 括弧の有無は、結果型と本体の形を変えない。
+        assert_eq!(
+            type_shape(lambdas[0].ret.as_ref().unwrap()),
+            type_shape(lambdas[1].ret.as_ref().unwrap())
+        );
+        assert_eq!(block_shape(&lambdas[0].body), block_shape(&lambdas[1].body));
+
+        // 同じ結果型でも、本体が同じ行に始まる形は今までどおり短い本体として読む。
+        for source in [
+            "lambda() -> Integer{v | v < n} return n",
+            "lambda() -> Integer return n",
+        ] {
+            let out = user(&body(source));
+            assert!(
+                out.diagnostics.is_empty(),
+                "{source}: {:?}",
+                out.diagnostics
+            );
+            let Stmt::Expr(Expr::Lambda(lambda)) = &function(&out).body.as_ref().unwrap().stmts[0]
+            else {
+                panic!("expected one lambda statement: {source}");
+            };
+            assert!(
+                matches!(lambda.ending, LambdaEnding::Omitted { .. }),
+                "{source}: {:?}",
+                lambda.ending
+            );
+            assert_eq!(lambda.body.stmts.len(), 1, "{source}");
+        }
+    }
+
+    // 位置とノード番号を除いて型の形だけを比べる。
+    fn type_shape(ty: &TypeExpr) -> String {
+        match ty {
+            TypeExpr::Named(named) => {
+                let path = named
+                    .path
+                    .iter()
+                    .map(|name| name.text.as_str())
+                    .collect::<Vec<_>>()
+                    .join(".");
+                let args = named
+                    .args
+                    .iter()
+                    .map(type_shape)
+                    .collect::<Vec<_>>()
+                    .join(",");
+                format!("{path}[{args}]")
+            }
+            TypeExpr::Paren(paren) => type_shape(&paren.inner),
+            TypeExpr::Refined(refined) => format!(
+                "{} where {} | {}",
+                type_shape(&refined.base),
+                refined.binder.text,
+                shape(&refined.pred)
+            ),
+            TypeExpr::Fn(_) | TypeExpr::Error(_) => panic!("unexpected type: {ty:?}"),
+        }
+    }
+
+    fn block_shape(block: &Block) -> Vec<String> {
+        block
+            .stmts
+            .iter()
+            .map(|stmt| match stmt {
+                Stmt::Bind(bind) => format!("bind {}", shape(&bind.value)),
+                Stmt::Expr(expr) => shape(expr),
+                Stmt::Error(_) => "error".to_owned(),
+            })
+            .collect()
     }
 
     #[test]
@@ -1672,18 +1965,18 @@ mod tests {
         for (document, from, to, program) in [
             (
                 syntax,
-                "### プログラムと宣言",
-                Some("### ブロックと文"),
+                "### Programs and declarations",
+                Some("### Blocks and statements"),
                 true,
             ),
             (
                 syntax,
-                "### ブロックと文",
-                Some("### モジュールと import"),
+                "### Blocks and statements",
+                Some("### Modules and imports (first release)"),
                 false,
             ),
-            (syntax, "### 例", None, true),
-            (lexical, "### 改行による区切り", None, false),
+            (syntax, "### Example", None, true),
+            (lexical, "### Line breaks as separators", None, false),
         ] {
             let rest = document.split_once(from).unwrap().1;
             let section = match to {
@@ -1820,6 +2113,10 @@ mod tests {
                     self.uses(&t.uses, t.span);
                 }
                 TypeExpr::Paren(t) => self.ty(&t.inner, t.span),
+                TypeExpr::Refined(t) => {
+                    self.ty(&t.base, t.span);
+                    self.expr(&t.pred, t.span);
+                }
                 TypeExpr::Error(_) => panic!("error type in valid input"),
             }
         }
@@ -1833,7 +2130,7 @@ mod tests {
                 }
                 Pattern::Wildcard(_) | Pattern::Var(_) | Pattern::Lit(_) | Pattern::Unit(_) => {}
                 Pattern::Record(_) | Pattern::Range(_) | Pattern::List(_) | Pattern::Error(_) => {
-                    panic!("unexpected F02 pattern")
+                    panic!("unexpected pattern in declaration test")
                 }
             }
         }
@@ -1948,7 +2245,7 @@ mod tests {
                 | Expr::With(_)
                 | Expr::Handle(_)
                 | Expr::Resume(_)
-                | Expr::Error(_) => panic!("unexpected F02 expression"),
+                | Expr::Error(_) => panic!("unexpected expression in declaration test"),
             }
         }
     }
@@ -2019,7 +2316,7 @@ mod tests {
                     | Item::Effect(_)
                     | Item::Impl(_)
                     | Item::ExternalType(_)
-                    | Item::Error(_) => panic!("unexpected F02 declaration"),
+                    | Item::Error(_) => panic!("unexpected item in declaration test"),
                 }
             }
         }
@@ -2168,6 +2465,39 @@ mod tests {
             "function f(x: Pair[function() -> Unit uses A, List[Integer]]) -> Unit\n()\nend function",
         );
         assert_eq!(codes(&out), [DiagCode::E0209]);
+    }
+
+    #[test]
+    fn brace_after_expression_keeps_line_breaks() {
+        // 式の位置の `{` は篩ではない。直後の改行を `}` まで捨てると、`bind y <- 1` と
+        // 次の `return y` が同じ行として読まれ、本来は不要な E0201 が出る。
+        let source = body("if x > 0 { bind y <- 1\nreturn y\n}\nreturn 0");
+        let out = user(&source);
+        assert_eq!(
+            codes(&out),
+            [DiagCode::E0212, DiagCode::E0212],
+            "{source}: {:?}",
+            out.diagnostics
+        );
+        let stmts = &function(&out).body.as_ref().unwrap().stmts;
+        let Some(Stmt::Expr(Expr::If(branch))) = stmts.first() else {
+            panic!("expected the if statement: {stmts:?}");
+        };
+        // `{` の後の `bind` と `return y` が別の文として残る。
+        assert_eq!(branch.then_block.stmts.len(), 2, "{source}: {branch:?}");
+        assert!(
+            matches!(&branch.then_block.stmts[0], Stmt::Bind(_)),
+            "{source}: {branch:?}"
+        );
+        assert!(
+            matches!(
+                &branch.then_block.stmts[1],
+                Stmt::Expr(Expr::Return(ret))
+                    if matches!(ret.value.as_ref(), Expr::Name(name)
+                        if name.path.last().is_some_and(|part| part.text == "y"))
+            ),
+            "{source}: {branch:?}"
+        );
     }
 
     #[test]

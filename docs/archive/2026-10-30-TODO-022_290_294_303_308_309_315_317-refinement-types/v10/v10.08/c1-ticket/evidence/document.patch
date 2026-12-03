@@ -1,0 +1,29 @@
+--- before/v10/cli-expectations.md
++++ after/v10/cli-expectations.md
+@@ -811,6 +811,8 @@
+ 
+ ### O101
+ 
++C1 の主位置は、元実装 `0ac1c56ef22322247df43aeaf00c14ada1debcce` の `crates/benitoite/src/modules/load.rs` が E0933 に `block.name.span` を指定することと、固定入力の依存名 `Words` の UTF-8 バイト位置から定める。元の `doc_inherits_only_settings_observed_by_the_project` は診断コード・ファイル・行を検査しているが、バイト範囲は検査していない。[事前固定の根拠](v10.08/c1-ticket/README.md)を参照する。
++
+ 固定。根拠は [test_command.rs](../../../crates/benitoite/tests/test_command.rs) の `doc_inherits_explicit_entry_headers_without_recursing_into_imported_docs / doc_inherits_only_settings_observed_by_the_project`、[mod.rs](../../../crates/benitoite/tests/doc_examples/mod.rs)。
+ 
+ 共有実行器 [doc_examples/mod.rs](../../../crates/benitoite/tests/doc_examples/mod.rs) の `needs_project` は、`files` にルートの `package.bnt` があるか、例の先頭に `dependency` があれば project を選ぶ。[reference の「Local dependencies」](../../reference/benitoite.md#local-dependencies) は後者、「File headers, settings, and language versions」の言語版だけを記す例は前者である。依存に到達する例は、言語版二箇所だけを `0.0.14` に置き換えた O155/project を共用する。[設定だけを読む例](../../reference/benitoite.md#file-headers-settings-and-language-versions)は、言語版一箇所を同じ版に置き換えた下の `reference-settings` で照合する。.04 で両例の入力を変えた場合は、O155/project と `reference-settings` の該当行を再固定する。
+@@ -820,7 +822,7 @@
+ | ケース | 配置先 ← 入力 | cwd / 環境 | `<bin>` に渡す全引数 | 期待・条件 |
+ |---|---|---|---|---|
+ | documented-import | `deps/words/package.bnt` ← `cli-inputs/O101/documented-import/deps/words/package.bnt`<br>`deps/words/Word.bnt` ← `cli-inputs/O101/documented-import/deps/words/Word.bnt`<br>`Docs.bnt` ← `cli-inputs/O101/documented-import/Docs.bnt` | `.` / 標準 | `["test", "--doc", "--diagnostics=json", "."]` | 終了 0、stdout JSON Lines の末尾は testSummary、passed 1。Word.number は Integer の 7、例の効果は Assert.Check。依存側 never は実行されない。版 2 の非実行欄をこの実行結果に求めない。 |
+-| unobserved-settings | `deps/words/package.bnt` ← `cli-inputs/O101/documented-import/deps/words/package.bnt`<br>`deps/words/Word.bnt` ← `cli-inputs/O101/documented-import/deps/words/Word.bnt`<br>`Docs.bnt` ← `cli-inputs/O101/unobserved-settings/Docs.bnt` | `.` / 標準 | `["test", "--doc", "--check", "--report=json", "."]` | 終了 2、status checkError、版 2、例は二つとも complete false。各例の observedDiagnostics[0] は E0933。主位置は `Docs.bnt` の `dependency`（[27,37) と [144,154)）。準備エラーを期待静的エラーの成功に数えない。型・効果は未確定、版 2 では上限欄なし。 |
++| unobserved-settings | `deps/words/package.bnt` ← `cli-inputs/O101/documented-import/deps/words/package.bnt`<br>`deps/words/Word.bnt` ← `cli-inputs/O101/documented-import/deps/words/Word.bnt`<br>`Docs.bnt` ← `cli-inputs/O101/unobserved-settings/Docs.bnt` | `.` / 標準 | `["test", "--doc", "--check", "--report=json", "."]` | 終了 2、status checkError、版 2、例は二つとも complete false。各例の observedDiagnostics[0] は E0933。主位置は `Docs.bnt` の依存名 `Words`（[38,43) と [155,160)）。準備エラーを期待静的エラーの成功に数えない。型・効果は未確定、版 2 では上限欄なし。 |
+ | O155/project | — | — | — | [O155](#o155) の `project`。project 指定で `Textkit.Slug` に到達し、reference の `output` の `hello-packages
+ ` と比較する。実行を重ねない。 |
+ | reference-settings | `package.bnt` ← `cli-inputs/O101/reference-settings/package.bnt`<br>`main.bnt` ← `cli-inputs/O101/reference-settings/main.bnt` | `.` / 標準 | `["check", "--report=json", "."]` | 受理。エラー・警告なし。ルートの `package.bnt` にだけ言語版があり、main は Unit、純粋。[英語 reference §21 の設定だけを読む例](../../reference/benitoite.md#file-headers-settings-and-language-versions)を共有実行器と同じ project 指定で検査する。 |
+@@ -1397,6 +1399,8 @@
+ 
+ ### DET-L14
+ 
++C1 の型検査用 CLI コピーには `Benitoite.Unofficial.Scope` と `Benitoite.Unofficial.IO.File` の import を加える。`Scope.PathIn` と `File.readTextIn` を明示的に解決し、下表の固定した `check --report=json` では診断 0・終了 0 を要求する。元の `refinement-syntax-s8-range-parameter-accepted` は `fmt-check` 用の構文入力として保持し、変更しない。追加した import を取り除いた CLI コピーの本文・宣言・main は元の CLI コピーと同じである。[事前固定の根拠](v10.08/c1-ticket/README.md)を参照する。
++
+ 固定。根拠は [results.md](../r10b/r10b.37/results.md) の `DET-L の全 31 行の扱い`、[01-12-core-calculus.md](../../design/01-spec/01-12-core-calculus.md) の `Refinement normal forms and constraint interpretation / Surface checking and acceptance with refinements`、[refinement-syntax-det-l14-range-keyword-on-data-rejected.bnt](../../../crates/benitoite/testdata/syntax/refinement-syntax-det-l14-range-keyword-on-data-rejected.bnt)、[refinement-syntax-det-l14-range-keyword-on-data-rejected.exit](../../../crates/benitoite/testdata/syntax/refinement-syntax-det-l14-range-keyword-on-data-rejected.exit)、[refinement-syntax-det-l14-range-keyword-on-data-rejected.diag.json](../../../crates/benitoite/testdata/syntax/refinement-syntax-det-l14-range-keyword-on-data-rejected.diag.json)、[refinement-syntax-det-l14-range-keyword-rejected.bnt](../../../crates/benitoite/testdata/syntax/refinement-syntax-det-l14-range-keyword-rejected.bnt)、[refinement-syntax-det-l14-range-keyword-rejected.exit](../../../crates/benitoite/testdata/syntax/refinement-syntax-det-l14-range-keyword-rejected.exit)、[refinement-syntax-det-l14-range-keyword-rejected.diag.json](../../../crates/benitoite/testdata/syntax/refinement-syntax-det-l14-range-keyword-rejected.diag.json)、[refinement-syntax-s8-range-parameter-accepted.bnt](../../../crates/benitoite/testdata/syntax/refinement-syntax-s8-range-parameter-accepted.bnt)、[refinement-syntax-s8-range-parameter-accepted.exit](../../../crates/benitoite/testdata/syntax/refinement-syntax-s8-range-parameter-accepted.exit)。
+ 
+ 動的な集合は `targets: Set[String]` として受け取る。その値を `Scope.PathIn` の角括弧内に直接書くと、[01-02「Full first-release grammar」](../../design/01-spec/01-02-syntax.md#full-first-release-grammar) と [02-03「Type parsing」](../../design/02-impl/02-03-frontend.md#type-parsing) の分岐では、最初の字句が小文字の名前なので型引数の並びとして読む。小文字の値名は型を始められないため、名前解決に進む前の構文解析で `targets` を拒否する。[02-10「Diagnostic codes」](../../design/02-impl/02-10-diagnostics.md#diagnostic-codes) の構文エラーに当たり、型を始められない字句が E0201 の主位置になる。同じ位置の `targets` を `"/data/**"` に置き換えれば、ほかを変えずに正しい宣言になる。既存の宣言位置の二つの拒否と種類付き範囲の受理も維持する。

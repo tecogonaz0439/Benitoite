@@ -1,0 +1,444 @@
+{
+  "version": 1,
+  "states": {
+    "before": "80e8127a4f7edff946529153b2002666cc35edc1",
+    "after": "5beeec48237a76ea28af6f566c295c8745fdfbb5"
+  },
+  "passes": {
+    "pilot": {
+      "path": "<observations>/pilot-out/result.json",
+      "sha256": "1c296eb9bf65f805297b5427ef7350b86407ec20864a74065247ba63add998a0",
+      "seconds": 2.23207266186364,
+      "records": 28,
+      "load_start": [
+        0.080078125,
+        0.0166015625,
+        0.1318359375
+      ],
+      "load_end": [
+        0.080078125,
+        0.0166015625,
+        0.1318359375
+      ],
+      "samples": 2
+    },
+    "scale": {
+      "path": "<observations>/scale-out/result.json",
+      "sha256": "e7d0b43dd44f3655578ab4c516ca168f83d123f9ce74ec037ff62e4fc00e996d",
+      "seconds": 0.9167152259033173,
+      "records": 12,
+      "load_start": [
+        0.080078125,
+        0.0166015625,
+        0.1318359375
+      ],
+      "load_end": [
+        0.080078125,
+        0.0166015625,
+        0.1318359375
+      ],
+      "samples": 2
+    },
+    "controls": {
+      "path": "<observations>/controls-out/result.json",
+      "sha256": "e3b65b24eb1467cdde6a9c0e016bab7cd28607487c57e89965689ea01b9add8d",
+      "seconds": 2.521475079935044,
+      "records": 24,
+      "load_start": [
+        0.080078125,
+        0.0166015625,
+        0.1318359375
+      ],
+      "load_end": [
+        0.15380859375,
+        0.033203125,
+        0.13671875
+      ],
+      "samples": 1
+    }
+  },
+  "results": {
+    "official-0": {
+      "before": {
+        "cli": {
+          "milliseconds": 46.31136544048786,
+          "samples": 2
+        },
+        "probe": {
+          "milliseconds": 51.2866098433733,
+          "samples": 2
+        },
+        "typeck": {
+          "milliseconds": 30.301111499999998,
+          "samples": 2
+        }
+      },
+      "after": {
+        "cli": {
+          "milliseconds": 23.652213509194553,
+          "samples": 2
+        },
+        "probe": {
+          "milliseconds": 70.17003954388201,
+          "samples": 2
+        },
+        "typeck": {
+          "milliseconds": 43.1206305,
+          "samples": 2
+        }
+      }
+    },
+    "official-64": {
+      "before": {
+        "cli": {
+          "milliseconds": 58.41501208487898,
+          "samples": 2
+        },
+        "probe": {
+          "milliseconds": 64.14595898240805,
+          "samples": 2
+        },
+        "typeck": {
+          "milliseconds": 40.191966,
+          "samples": 2
+        }
+      },
+      "after": {
+        "cli": {
+          "milliseconds": 54.55650039948523,
+          "samples": 2
+        },
+        "probe": {
+          "milliseconds": 100.30222753994167,
+          "samples": 2
+        },
+        "typeck": {
+          "milliseconds": 69.53411849999999,
+          "samples": 2
+        }
+      }
+    },
+    "official-256": {
+      "before": {
+        "cli": {
+          "milliseconds": 95.24192183744162,
+          "samples": 2
+        },
+        "probe": {
+          "milliseconds": 104.17080053593963,
+          "samples": 2
+        },
+        "typeck": {
+          "milliseconds": 70.695555,
+          "samples": 2
+        }
+      },
+      "after": {
+        "cli": {
+          "milliseconds": 148.5309904674068,
+          "samples": 2
+        },
+        "probe": {
+          "milliseconds": 199.44184692576528,
+          "samples": 2
+        },
+        "typeck": {
+          "milliseconds": 156.36938,
+          "samples": 2
+        }
+      }
+    },
+    "official-128": {
+      "before": {
+        "cli": {
+          "milliseconds": 69.30603692308068,
+          "samples": 2
+        },
+        "probe": {
+          "milliseconds": 76.32024341728538,
+          "samples": 2
+        },
+        "typeck": {
+          "milliseconds": 49.761332,
+          "samples": 2
+        }
+      },
+      "after": {
+        "cli": {
+          "milliseconds": 84.37923202291131,
+          "samples": 2
+        },
+        "probe": {
+          "milliseconds": 130.59424050152302,
+          "samples": 2
+        },
+        "typeck": {
+          "milliseconds": 96.6157325,
+          "samples": 2
+        }
+      }
+    },
+    "check-only-256": {
+      "before": {
+        "cli": {
+          "milliseconds": 62.69701709970832,
+          "samples": 1
+        },
+        "probe": {
+          "milliseconds": 68.88391706161201,
+          "samples": 1
+        },
+        "typeck": {
+          "milliseconds": 44.675104,
+          "samples": 1
+        }
+      },
+      "after": {
+        "cli": {
+          "milliseconds": 62.47202004306018,
+          "samples": 1
+        },
+        "probe": {
+          "milliseconds": 107.4311921838671,
+          "samples": 1
+        },
+        "typeck": {
+          "milliseconds": 76.419606,
+          "samples": 1
+        }
+      }
+    },
+    "match-only-256": {
+      "before": {
+        "cli": {
+          "milliseconds": 79.93730599991977,
+          "samples": 1
+        },
+        "probe": {
+          "milliseconds": 89.76208185777068,
+          "samples": 1
+        },
+        "typeck": {
+          "milliseconds": 57.394364,
+          "samples": 1
+        }
+      },
+      "after": {
+        "cli": {
+          "milliseconds": 97.91989717632532,
+          "samples": 1
+        },
+        "probe": {
+          "milliseconds": 145.43243101797998,
+          "samples": 1
+        },
+        "typeck": {
+          "milliseconds": 107.00926,
+          "samples": 1
+        }
+      }
+    },
+    "projection-256": {
+      "before": {
+        "cli": {
+          "milliseconds": 93.87326100841165,
+          "samples": 1
+        },
+        "probe": {
+          "milliseconds": 101.77821107208729,
+          "samples": 1
+        },
+        "typeck": {
+          "milliseconds": 69.101308,
+          "samples": 1
+        }
+      },
+      "after": {
+        "cli": {
+          "milliseconds": 142.3789318650961,
+          "samples": 1
+        },
+        "probe": {
+          "milliseconds": 190.75045897625387,
+          "samples": 1
+        },
+        "typeck": {
+          "milliseconds": 147.94281800000002,
+          "samples": 1
+        }
+      }
+    },
+    "annotated-256": {
+      "before": {
+        "cli": {
+          "milliseconds": 96.24251211062074,
+          "samples": 1
+        },
+        "probe": {
+          "milliseconds": 105.89378792792559,
+          "samples": 1
+        },
+        "typeck": {
+          "milliseconds": 71.728847,
+          "samples": 1
+        }
+      },
+      "after": {
+        "cli": {
+          "milliseconds": 152.71747997030616,
+          "samples": 1
+        },
+        "probe": {
+          "milliseconds": 200.26876404881477,
+          "samples": 1
+        },
+        "typeck": {
+          "milliseconds": 157.426645,
+          "samples": 1
+        }
+      }
+    },
+    "split64-256": {
+      "before": {
+        "cli": {
+          "milliseconds": 91.76896512508392,
+          "samples": 1
+        },
+        "probe": {
+          "milliseconds": 102.5148588232696,
+          "samples": 1
+        },
+        "typeck": {
+          "milliseconds": 69.052341,
+          "samples": 1
+        }
+      },
+      "after": {
+        "cli": {
+          "milliseconds": 139.72027599811554,
+          "samples": 1
+        },
+        "probe": {
+          "milliseconds": 190.98258391022682,
+          "samples": 1
+        },
+        "typeck": {
+          "milliseconds": 148.54102999999998,
+          "samples": 1
+        }
+      }
+    }
+  },
+  "total_seconds": 5.670262967702001,
+  "marginal": [
+    {
+      "from_case": "check-only-256",
+      "to_case": "match-only-256",
+      "values": {
+        "cli": {
+          "before": 17.240288900211453,
+          "after": 35.44787713326514,
+          "extra": 18.207588233053684
+        },
+        "typeck": {
+          "before": 12.719260000000006,
+          "after": 30.589653999999996,
+          "extra": 17.87039399999999
+        }
+      }
+    },
+    {
+      "from_case": "match-only-256",
+      "to_case": "projection-256",
+      "values": {
+        "cli": {
+          "before": 13.935955008491874,
+          "after": 44.45903468877077,
+          "extra": 30.523079680278897
+        },
+        "typeck": {
+          "before": 11.706944,
+          "after": 40.93355800000002,
+          "extra": 29.22661400000002
+        }
+      }
+    },
+    {
+      "from_case": "projection-256",
+      "to_case": "official-256",
+      "values": {
+        "cli": {
+          "before": 1.3686608290299773,
+          "after": 6.152058602310717,
+          "extra": 4.78339777328074
+        },
+        "typeck": {
+          "before": 1.5942469999999958,
+          "after": 8.42656199999999,
+          "extra": 6.832314999999994
+        }
+      }
+    }
+  ],
+  "layout": {
+    "split64-256": {
+      "cli": {
+        "before": -3.4729567123577,
+        "after": -8.81071446929127,
+        "change_in_version_difference": -5.33775775693357
+      },
+      "typeck": {
+        "before": -1.6432140000000004,
+        "after": -7.828350000000029,
+        "change_in_version_difference": -6.185136000000028
+      }
+    },
+    "annotated-256": {
+      "cli": {
+        "before": 1.0005902731791139,
+        "after": 4.186489502899349,
+        "change_in_version_difference": 3.185899229720235
+      },
+      "typeck": {
+        "before": 1.033292000000003,
+        "after": 1.057265000000001,
+        "change_in_version_difference": 0.023972999999998024
+      }
+    }
+  },
+  "official_five_samples_unchanged": true,
+  "new_results_merged_into_official_samples": false,
+  "native_function_time_obtained": false,
+  "perf_available": true,
+  "perf_availability_source": "実採取のユーザー領域perf。profile-summary.json参照。",
+  "conclusion": "Rangeのmatchと精密な射影を含む型検査の費用が大きい。本体の長さだけでは差の大半を説明しない。",
+  "implementation_cause": "精密なChecked型・match・射影の型検査が有力。CPU標本を取得し、完全な関数別内訳は未確定。",
+  "proposed_todos": [
+    "TODO-349",
+    "TODO-336",
+    "TODO-350",
+    "TODO-385"
+  ],
+  "designer_acceptance": {
+    "date": "2026-12-02",
+    "authority": "設計者の明示選択（取りまとめからの連絡）",
+    "decision": "既存課題に引き継ぎ、公開準備を続行",
+    "targets": [
+      "TODO-336",
+      "TODO-349",
+      "TODO-350",
+      "TODO-385"
+    ],
+    "measurement": "候補Cのinterval-range-256の開始版比+54.794 ms・+57.5%",
+    "measured_slowdown_resolved": false,
+    "public_preparation_may_continue": true
+  },
+  "metadata_at_initial_observation": {
+    "native_function_time_obtained": false,
+    "perf_available": false,
+    "perf_availability_source": "取りまとめの別機確認",
+    "implementation_cause": "未確定。関数別CPU標本が未取得。",
+    "designer_acceptance": "この記録では決めない"
+  },
+  "native_cpu_samples_obtained": true
+}

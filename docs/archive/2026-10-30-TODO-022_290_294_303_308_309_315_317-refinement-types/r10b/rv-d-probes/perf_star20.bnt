@@ -1,0 +1,32 @@
+record W
+  f0: Integer
+  f1: Integer{v | f0 < v}
+  f2: Integer{v | f0 < v}
+  f3: Integer{v | f0 < v}
+  f4: Integer{v | f0 < v}
+  f5: Integer{v | f0 < v}
+  f6: Integer{v | f0 < v}
+  f7: Integer{v | f0 < v}
+  f8: Integer{v | f0 < v}
+  f9: Integer{v | f0 < v}
+  f10: Integer{v | f0 < v}
+  f11: Integer{v | f0 < v}
+  f12: Integer{v | f0 < v}
+  f13: Integer{v | f0 < v}
+  f14: Integer{v | f0 < v}
+  f15: Integer{v | f0 < v}
+  f16: Integer{v | f0 < v}
+  f17: Integer{v | f0 < v}
+  f18: Integer{v | f0 < v}
+  f19: Integer{v | f0 < v}
+  f20: Integer{v | f0 < v}
+end record
+function f() -> W
+  return W(f0: 0, f1: 1, f2: 1, f3: 1, f4: 1, f5: 1, f6: 1, f7: 1, f8: 1, f9: 1, f10: 1, f11: 1, f12: 1, f13: 1, f14: 1, f15: 1, f16: 1, f17: 1, f18: 1, f19: 1, f20: 1)
+end function
+function g(w: W) -> W
+  return W(..w, f1: 1, f2: 1, f3: 1, f4: 1, f5: 1, f6: 1, f7: 1, f8: 1, f9: 1, f10: 1, f11: 1, f12: 1, f13: 1, f14: 1, f15: 1, f16: 1, f17: 1, f18: 1, f19: 1, f20: 1)
+end function
+function main() -> Unit
+  ()
+end function

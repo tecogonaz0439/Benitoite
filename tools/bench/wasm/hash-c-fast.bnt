@@ -1,4 +1,4 @@
-//! SHA-256 の境界の費用を比較する（設計書 07-02「測る項目」）。
+//! SHA-256 の境界の費用を比較する（設計書 07-02「Metrics」）。
 dependency WasmHash
   path "../../../crates/benitoite/testdata/packages/libraries.files/wasm-hash"
 end dependency

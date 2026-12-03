@@ -1,4 +1,4 @@
-//! 型の確定後に辞書を解く。実装の上位の辞書も同じ手順を使う（設計書 02-05「型クラスの制約の解決」）。
+//! 型の確定後に辞書を解く。実装の上位の辞書も同じ手順を使う（設計書 02-05「Resolving type class constraints」）。
 use super::{class_name, collect::show, constraint_name, parameter_edit};
 use crate::base::{BindingId, ModuleId, NodeId, Span};
 use crate::diag::{DiagBuilder, DiagCode, Diagnostic};
@@ -34,7 +34,7 @@ pub(super) fn table(d: &Decls<'_>) -> ImplTable {
     }
     out
 }
-/// 辞書を持たない組み込みの制約も、実装を選ぶ際には検査する（設計書 01-06「組み込みの制約（初回リリース版）」）。
+/// 辞書を持たない組み込みの制約も、実装を選ぶ際には検査する（設計書 01-06「Built-in constraints (first release)」）。
 pub(super) struct Resolution {
     pub dict: DictExpr,
     bounds: Vec<(ITy, BuiltinConstraint)>,
@@ -105,6 +105,17 @@ pub(super) fn resolve(
             match solver.zonk(&ITy::App(*h, vec![])) {
                 ITy::Con(c, _, _) => IClassArg::Con(c),
                 ITy::App(h, _) => IClassArg::Head(h),
+                // 頭は基の型で決まる。
+                ITy::Refined(rf) => match &rf.base {
+                    ITy::Con(c, _, _) => IClassArg::Con(*c),
+                    ITy::App(h, _) => IClassArg::Head(*h),
+                    ITy::Var(_)
+                    | ITy::Fn(_)
+                    | ITy::Param(_)
+                    | ITy::Rigid { .. }
+                    | ITy::Error
+                    | ITy::Refined(_) => return Err(Failure::Suppressed),
+                },
                 ITy::Var(_) | ITy::Fn(_) | ITy::Param(_) | ITy::Rigid { .. } | ITy::Error => {
                     return Err(Failure::Suppressed);
                 }
@@ -125,7 +136,7 @@ fn resolve_normalized(
     parts: &mut usize,
 ) -> Result<Resolution, Failure> {
     // 子と同じ数えを使うことで、指数的に増える子も一つの辞書の予算に含める
-    // （設計書 02-05「型クラスの制約の解決」）。
+    // （設計書 02-05「Resolving type class constraints」）。
     charge(parts, 1)?;
     if matches!(normalized, IClassArg::Ty(ITy::Error)) {
         return Err(Failure::Suppressed);
@@ -244,7 +255,7 @@ fn resolve_normalized(
             }
         }
     }
-    // 誤りのある実装は表に残し、その実装を使うたびに子の制約の誤りを繰り返さない（02-05「誤りの報告と検査の継続」）。
+    // 誤りのある実装は表に残し、その実装を使うたびに子の制約の誤りを繰り返さない（02-05「Error reporting and continuing checking」）。
     let invalid = super::impls::invalid(d, i);
     let mut dicts = vec![];
     let mut bounds = vec![];
@@ -303,6 +314,8 @@ fn charge_type(parts: &mut usize, ty: &ITy) -> Result<(), Failure> {
                 pending.extend(&f.params);
                 pending.push(&f.ret);
             }
+            // 仕事量は基の型の形で決まる。篩の述語は値の義務が扱う。
+            ITy::Refined(rf) => pending.push(&rf.base),
             ITy::Var(_) | ITy::Param(_) | ITy::Rigid { .. } | ITy::Error => {}
         }
     }
@@ -310,7 +323,7 @@ fn charge_type(parts: &mut usize, ty: &ITy) -> Result<(), Failure> {
 }
 
 // 正規化済みの型を一度だけたどる。未確定の変数・頭・エフェクトの扱いは
-// Solver::finalize と同じにする（設計書 02-05「型クラスの制約の解決」）。
+// Solver::finalize と同じにする（設計書 02-05「Resolving type class constraints」）。
 fn finalize_normalized(solver: &Solver, ty: &ITy, r: &crate::resolve::ResolveOutput) -> Ty {
     match ty {
         ITy::Var(_) | ITy::Error => crate::typeck::decls::unit(),
@@ -347,13 +360,20 @@ fn finalize_normalized(solver: &Solver, ty: &ITy, r: &crate::resolve::ResolveOut
             clause: *clause,
             index: *index,
         },
+        // 基を確定し、束縛名と述語はそのまま保って `Ty::refined` で作り直す。
+        ITy::Refined(rf) => Ty::refined_shared(
+            finalize_normalized(solver, &rf.base, r),
+            rf.binder.clone(),
+            crate::types::refine::SharedPred::clone(&rf.pred),
+        ),
     }
 }
 
-// 補助の検査でも節の型パラメータと診断の操作名を保つ（設計書 02-05「型クラスの制約の解決」）。
+// 補助の検査でも節の型パラメータと診断の操作名を保つ（設計書 02-05「Resolving type class constraints」）。
 pub(super) type ClauseBounds<'a> = (
     &'a BodyNodeMap<Vec<TypeParamInfo>>,
     &'a BodyNodeMap<(String, Span)>,
+    &'a BodyNodeMap<Vec<String>>,
 );
 
 pub(super) fn check_bounds(
@@ -369,7 +389,7 @@ pub(super) fn check_bounds(
         return vec![];
     }
     // 解決済みの型について等値・鍵・集まりの判定を再利用する。本体のエフェクトの
-    // 状態とは分け、既に報告したエフェクトの失敗を繰り返さない（設計書 02-05「制約の解決」）。
+    // 状態とは分け、既に報告したエフェクトの失敗を繰り返さない（設計書 02-05「Constraint solving」）。
     let constraints = resolution
         .bounds
         .iter()
@@ -390,15 +410,16 @@ pub(super) fn check_bounds(
         })
         .collect();
     let mut body = Body::new(d, module, scope.clone(), scheme.clone());
-    if let Some((params, ops)) = clauses {
+    if let Some((params, ops, ranges)) = clauses {
         body.clause_params = params.clone();
         body.clause_ops = ops.clone();
+        body.clause_range_params = ranges.clone();
     }
     Solver::default().solve(&mut body, constraints);
     body.diagnostics
 }
 // 辞書の型引数も、既定値を選ぶ前に確定を待つ。外側の構成子が既知でも、
-// 内側の変数や契約が未確定なら部分的な辞書を保存しない（設計書 02-05「型クラスの制約の解決」）。
+// 内側の変数や契約が未確定なら部分的な辞書を保存しない（設計書 02-05「Resolving type class constraints」）。
 fn unresolved_argument(solver: &Solver, arg: &IClassArg) -> bool {
     let ty = match arg {
         IClassArg::Ty(t) => solver.zonk(t),
@@ -418,6 +439,8 @@ fn unresolved_argument(solver: &Solver, arg: &IClassArg) -> bool {
                 pending.push(f.ret);
             }
             ITy::Con(_, args, _) | ITy::App(_, args) => pending.extend(args),
+            // 未解決の引数かは基の型で決まる。
+            ITy::Refined(rf) => pending.push(rf.base),
             ITy::Param(_) | ITy::Rigid { .. } | ITy::Error => {}
         }
     }
@@ -426,7 +449,7 @@ fn unresolved_argument(solver: &Solver, arg: &IClassArg) -> bool {
 
 pub(super) fn solve_classes(ctx: &mut Body<'_, '_>, final_pass: bool) {
     // 型クラスの要求がない本体では全実装の索引を作らない。宣言集合は
-    // この検査中に変わらない（設計書 02-05「型クラスの制約の解決」）。
+    // この検査中に変わらない（設計書 02-05「Resolving type class constraints」）。
     let mut impl_table = None;
     let mut waiting_uses = BTreeSet::new();
     let constraints = std::mem::take(&mut ctx.constraints)
@@ -448,7 +471,7 @@ pub(super) fn solve_classes(ctx: &mut Body<'_, '_>, final_pass: bool) {
     let mut limited_uses = BTreeSet::new();
     for (c, unknown) in constraints {
         // 一つの使用の辞書の一部だけを確定すると番号が欠けるので、未知の
-        // 制約を持つ使用は全体を最終検査まで保留する（設計書 02-05「型クラスの制約の解決」）。
+        // 制約を持つ使用は全体を最終検査まで保留する（設計書 02-05「Resolving type class constraints」）。
         if !final_pass
             && (unknown
                 || matches!(&c, Constraint::Class { site: DictSite::Use { node, .. }, .. } if waiting_uses.contains(node)))
@@ -490,11 +513,15 @@ pub(super) fn solve_classes(ctx: &mut Body<'_, '_>, final_pass: bool) {
                     &ctx.scheme,
                     &resolution,
                     &reason,
-                    Some((&ctx.clause_params, &ctx.clause_ops)),
+                    Some((
+                        &ctx.clause_params,
+                        &ctx.clause_ops,
+                        &ctx.clause_range_params,
+                    )),
                 );
                 if !diagnostics.is_empty() {
                     ctx.diagnostics.extend(diagnostics);
-                    // 子の制約が型を決められない場合も、同じ型変数の失敗を重ねない（02-05「誤りの報告と検査の継続」）。
+                    // 子の制約が型を決められない場合も、同じ型変数の失敗を重ねない（02-05「Error reporting and continuing checking」）。
                     if let IClassArg::Ty(ty) = &arg {
                         let _poisoned = ctx.solver.equal(ty, &ITy::Error, &reason);
                     }
@@ -574,7 +601,7 @@ fn report(ctx: &mut Body<'_, '_>, failure: Failure, class: BindingId, arg: &ICla
                 IClassArg::Head(IHead::Param(i)) => ITy::Param(i),
                 IClassArg::Con(c) => ITy::Con(c, vec![], crate::types::builtin::RangeIndex::TOP),
             };
-            // 型変数の同じ失敗を重ねず、後の表でも未確定と誤りを区別する（設計書 02-05「誤りの報告と検査の継続」）。
+            // 型変数の同じ失敗を重ねず、後の表でも未確定と誤りを区別する（設計書 02-05「Error reporting and continuing checking」）。
             let result = ctx.solver.equal(&ty, &ITy::Error, r);
             if result.is_err() {
                 return;

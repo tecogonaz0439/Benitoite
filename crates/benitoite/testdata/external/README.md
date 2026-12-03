@@ -70,3 +70,11 @@ rm -r target/resource-fixture
 
 Component imports are empty; the core
 resource imports are supplied by the component's canonical resource functions.
+
+`refinement-ok` checks a result refinement that depends on an argument.
+`refinement-outer-failure` returns a valid ABI integer that violates the declared
+outer refinement. `refinement-field-failure` receives a variant whose data field
+violates its refinement, with no refinement on the outer result type. The latter
+uses the existing `records` component with distinct input and output data
+declarations so that construction of the input does not enforce the output's
+contract. Both failures stop with `ExternalRefinement` (R0602).

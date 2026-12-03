@@ -132,7 +132,7 @@ mod text {
 builtin! {
     /// `Benitoite.IO.Process.run` の本体（設計書 03-07「Process」）。
     /// 子の終わりまで作業用のスレッドを一本占める。最大 64 本が埋まるとほかの仕事も待つ。
-    /// 取り消しと中断の要求でも子を終わらせない（設計書 02-09「タスクの待ちと取り消し」）。
+    /// 取り消しと中断の要求でも子を終わらせない（設計書 02-09「Task waiting and cancellation」）。
     name = "Benitoite.IO.Process.run",
     io fn run(ctx, arg0: Value<'e>) -> crate::builtins::iface::IoReply<'e> {
         let mut ctx = ctx;
@@ -148,7 +148,7 @@ builtin! {
     /// `input: Option.Some` は標準入力の継承と空の入力より優先する（設計書 03-07「Process」）。
     /// 出力のつなぎ先は `input` によらず実行の環境で決める。
     /// 子の終わりまで作業用のスレッドを一本占める。最大 64 本が埋まるとほかの仕事も待つ。
-    /// 取り消しと中断の要求でも子を終わらせない（設計書 02-09「タスクの待ちと取り消し」）。
+    /// 取り消しと中断の要求でも子を終わらせない（設計書 02-09「Task waiting and cancellation」）。
     name = "Benitoite.IO.Process.runAttached",
     io fn run_attached(ctx, arg0: Value<'e>) -> crate::builtins::iface::IoReply<'e> {
         let mut ctx = ctx;
@@ -163,9 +163,9 @@ builtin! {
 }
 
 builtin! {
-    /// `Benitoite.IO.Process.shell` の本体（設計書 03-07「外部コマンドの起動とシェル」）。
+    /// `Benitoite.IO.Process.shell` の本体（設計書 03-07「External commands and the shell」）。
     /// 子の終わりまで作業用のスレッドを一本占める。最大 64 本が埋まるとほかの仕事も待つ。
-    /// 取り消しと中断の要求でも子を終わらせない（設計書 02-09「タスクの待ちと取り消し」）。
+    /// 取り消しと中断の要求でも子を終わらせない（設計書 02-09「Task waiting and cancellation」）。
     name = "Benitoite.IO.Process.shell",
     io fn shell(ctx, arg0: Value<'e>) -> crate::builtins::iface::IoReply<'e> {
         let mut ctx = ctx;
@@ -187,7 +187,7 @@ builtin! {
 /// 別の部分にした。末尾以外には加えない。
 pub const RUN_DECLS: &[BuiltinDecl] = &[run::DECL, run_attached::DECL, shell::DECL];
 
-// 欄は宣言順で扱う。位置を一箇所に集める（設計書 02-06「脱糖」）。
+// 欄は宣言順で扱う。位置を一箇所に集める（設計書 02-06「Desugaring」）。
 mod command_fields {
     pub const PROGRAM: u32 = 0;
     pub const ARGUMENTS: u32 = 1;
@@ -379,7 +379,7 @@ fn join_pipe<T>(
     let Some(job) = job else { return Ok(None) };
     match job?.join() {
         Ok(result) => result.map(Some),
-        // panic は外側の作業用のスレッドの境界に渡し、共通の停止手順に任せる（設計書 02-09「panic 境界」）。
+        // panic は外側の作業用のスレッドの境界に渡し、共通の停止手順に任せる（設計書 02-09「Panic boundary」）。
         Err(payload) => std::panic::resume_unwind(payload),
     }
 }
@@ -429,7 +429,7 @@ fn complete_output<'c, 'e>(
             function,
         );
     };
-    // 全出力を検査してから宣言順でレコードを作る（設計書 02-06「脱糖」）。
+    // 全出力を検査してから宣言順でレコードを作る（設計書 02-06「Desugaring」）。
     let fields = [
         Value::Int(exit_code(output.status)?),
         ctx.alloc_str(stdout, function)?,
@@ -481,3 +481,18 @@ fn attached_done<'c, 'e>(
         &[Value::Int(exit_code(output.status)?)],
     )
 }
+
+builtin! {
+    /// 固定した基準を発行する。Environment の操作としては差し替えさせない
+    /// （設計書 02-09「Fixing path bases and preparing execution」）。
+    name = "Benitoite.IO.Process.pathBases",
+    io fn path_bases(ctx) -> IoReply<'e> {
+        let mut ctx = ctx;
+        let values = ctx.values();
+        let env = ctx.services().path_env();
+        Ok(IoReply::Done(super::scope::bases::alloc_path_bases(values, env)?))
+    }
+}
+
+/// 既存の組み込み番号を保つため、独立した末尾の部分に置く。
+pub const PATH_BASES_DECLS: &[BuiltinDecl] = &[path_bases::DECL];

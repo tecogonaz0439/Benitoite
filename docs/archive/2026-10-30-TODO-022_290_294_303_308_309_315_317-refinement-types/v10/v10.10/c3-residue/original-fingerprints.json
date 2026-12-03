@@ -1,0 +1,510 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "sources": [
+    {
+      "id": "C2-inventory",
+      "original": {
+        "bytes": 781108,
+        "sha256": "0d313887f9ea464fdbaa22032fb0520662b26d05b2cdd26e5914e9e1e509b068"
+      },
+      "role": "2026-12-02 11:17 JSTの下見。最終観測ではない"
+    },
+    {
+      "id": "C2-collection",
+      "original": {
+        "bytes": 2814,
+        "sha256": "898f6fc8221c730ada89f145762754275846d5fa365a45baa124ba3f007e4f36"
+      },
+      "role": "三機の返却原票の輸送指紋"
+    },
+    {
+      "id": "C2-central-stdout",
+      "original": {
+        "bytes": 173710,
+        "sha256": "ffbc9ba834d3ebe2264ddb5fc598a1500789da0b4eee29d3510475901fd6e1c6"
+      },
+      "role": "旧三機の限定原観測"
+    },
+    {
+      "id": "C2-central-stderr",
+      "original": {
+        "bytes": 297,
+        "sha256": "a57946e8eb42ae322834d03a775716ca1395d2eed4e208d3bcc9019bc6617d17"
+      },
+      "role": "旧三機の限定原観測"
+    },
+    {
+      "id": "C2-intel-stdout",
+      "original": {
+        "bytes": 43474,
+        "sha256": "938791e61793f203f1b3708d3ffa9b1b78637d73ec0cef7916c5164fcdaabc40"
+      },
+      "role": "旧三機の限定原観測"
+    },
+    {
+      "id": "C2-intel-stderr",
+      "original": {
+        "bytes": 297,
+        "sha256": "0848c2624639e63ddf0b6628d89e9d053161eba6f4a72020bb29bb4393c01e6f"
+      },
+      "role": "旧三機の限定原観測"
+    },
+    {
+      "id": "C2-m1-stdout",
+      "original": {
+        "bytes": 47590,
+        "sha256": "8ed76424299e9873649774d8df734693def92b2724d6a89110b4a3f027444a69"
+      },
+      "role": "旧三機の限定原観測"
+    },
+    {
+      "id": "C2-m1-stderr",
+      "original": {
+        "bytes": 297,
+        "sha256": "6d891e7c442a5c6f731bfe1841f570001c583e6fd4e790060b02c3b4999bfc19"
+      },
+      "role": "旧三機の限定原観測"
+    },
+    {
+      "id": "C2-probe.py",
+      "original": {
+        "bytes": 2961,
+        "sha256": "f13d2e1a9491b250935f7b906322ed3e8ea0994e1c395bd824b89e8540bc7f44"
+      },
+      "role": "過去の読取り台本"
+    },
+    {
+      "id": "C3-probe.py",
+      "original": {
+        "bytes": 2961,
+        "sha256": "f13d2e1a9491b250935f7b906322ed3e8ea0994e1c395bd824b89e8540bc7f44"
+      },
+      "role": "親だけが実行する新しい読取り台本"
+    },
+    {
+      "id": "C2-collect.py",
+      "original": {
+        "bytes": 2452,
+        "sha256": "d7792e72e0af8c8427adb7d999ede1f0ed297b28701ba6f7f08593fff627c1f4"
+      },
+      "role": "過去の読取り台本"
+    },
+    {
+      "id": "C3-collect.py",
+      "original": {
+        "bytes": 2452,
+        "sha256": "d7792e72e0af8c8427adb7d999ede1f0ed297b28701ba6f7f08593fff627c1f4"
+      },
+      "role": "親だけが実行する新しい読取り台本"
+    },
+    {
+      "id": "historical-handoff",
+      "original": {
+        "bytes": 9681,
+        "sha256": "83ce9d951c25f9d3c95831d419f3f41a3c78fad01633e2b27a53fc5da9b04e2c"
+      },
+      "role": "過去Cの保持対象。現在の実行指示にしない"
+    },
+    {
+      "id": "C2-classifier",
+      "original": {
+        "bytes": 12495,
+        "sha256": "88e794b1b6c319b2ab45a0cf868d336357679b0468880fbc1112bf6a42da2821"
+      },
+      "role": "旧分類の由来。今回実機へ接続しない"
+    },
+    {
+      "id": "C3-before-formal-residue",
+      "original": {
+        "bytes": 21493,
+        "sha256": "adef2f9be04cbb4c0bca931213969e6c05a607d54045c7d386e49beac04458e9"
+      },
+      "role": "19:39 JSTのC3追加区分。現在の全量一覧ではない"
+    },
+    {
+      "id": "C3-before-formal-sources",
+      "original": {
+        "bytes": 13705,
+        "sha256": "2b3e934a28aa6c686d8da08586a7bb446b27745380fcac29c6ca07ae9cb0ac5f"
+      },
+      "role": "追加区分の根拠ID対応"
+    },
+    {
+      "id": "approval-binding",
+      "original": {
+        "bytes": 4240,
+        "sha256": "3210ea9c30f331dedcf55b0850d5c418a361bece1f24f29ab0f8f81f1c5d0638"
+      },
+      "role": "18原票への親の固定binding。残置固有の18票ではない"
+    },
+    {
+      "id": "approval-stage08",
+      "original": {
+        "bytes": 6084,
+        "sha256": "09cb2601803dadffa491dfc82c0fa06802300240a30450e2866bf85ff0129477"
+      },
+      "role": "C3 .08/三pilot/worker承認原票。削除許可にはしない"
+    },
+    {
+      "id": "approval-pilot",
+      "original": {
+        "bytes": 1312,
+        "sha256": "dd8a671a826430bbcaf71a53ffc4cbbe697d2818011fb90b6910d726ce6d11ae"
+      },
+      "role": "C3 .08/三pilot/worker承認原票。削除許可にはしない"
+    },
+    {
+      "id": "approval-worker",
+      "original": {
+        "bytes": 3124,
+        "sha256": "e4946094b07a4ce16de725e6e4d39e2b304804e33d5ef16c25e88f58b595c676"
+      },
+      "role": "C3 .08/三pilot/worker承認原票。削除許可にはしない"
+    },
+    {
+      "id": "approval-m1/wrapper",
+      "original": {
+        "bytes": 2435,
+        "sha256": "923fc567cb0570cefe81b008ce8abc0ec9ad41bdac05bc9b66f7cf16d3e812b8"
+      },
+      "role": "C3 .08/三pilot/worker承認原票。削除許可にはしない"
+    },
+    {
+      "id": "approval-m1/status",
+      "original": {
+        "bytes": 985,
+        "sha256": "8fca91e1892d20198a9ba1ec01a121cc7a3632e31102219124ac07b98d13d8c9"
+      },
+      "role": "C3 .08/三pilot/worker承認原票。削除許可にはしない"
+    },
+    {
+      "id": "approval-m1/memory",
+      "original": {
+        "bytes": 46,
+        "sha256": "0227ea77dacc622e173cf5d0a90137dc51b544bd2096a4ac1f47c14e914335af"
+      },
+      "role": "C3 .08/三pilot/worker承認原票。削除許可にはしない"
+    },
+    {
+      "id": "approval-m1/part",
+      "original": {
+        "bytes": 207166,
+        "sha256": "91074e7f059923cd8c6383b80eb7fef08d889684c56dbbf4503f847486ec3aeb"
+      },
+      "role": "C3 .08/三pilot/worker承認原票。削除許可にはしない"
+    },
+    {
+      "id": "approval-m1/stage-log",
+      "original": {
+        "bytes": 17098,
+        "sha256": "69c5caef96e2169fd8110c2069a9707167a33654bc3a5e7c643bb312838f2212"
+      },
+      "role": "C3 .08/三pilot/worker承認原票。削除許可にはしない"
+    },
+    {
+      "id": "approval-intel/wrapper",
+      "original": {
+        "bytes": 2455,
+        "sha256": "bc84f1c86a646f878fc64b6b60768ff27a06b76660dd0dd6509ce948371a8fa2"
+      },
+      "role": "C3 .08/三pilot/worker承認原票。削除許可にはしない"
+    },
+    {
+      "id": "approval-intel/status",
+      "original": {
+        "bytes": 994,
+        "sha256": "91529e56db316d5bfccfe749a572e73efaf9ad74120d4ef96a700765b5ab1aea"
+      },
+      "role": "C3 .08/三pilot/worker承認原票。削除許可にはしない"
+    },
+    {
+      "id": "approval-intel/memory",
+      "original": {
+        "bytes": 46,
+        "sha256": "f931f6ab275f82485f2a04736144438fa035ade00260200a750f839096b8bd8e"
+      },
+      "role": "C3 .08/三pilot/worker承認原票。削除許可にはしない"
+    },
+    {
+      "id": "approval-intel/part",
+      "original": {
+        "bytes": 269970,
+        "sha256": "2a7f47464d6c2b7efb065419ea2e726a0bc31f0fcf363084c25e925a2d2c457a"
+      },
+      "role": "C3 .08/三pilot/worker承認原票。削除許可にはしない"
+    },
+    {
+      "id": "approval-intel/stage-log",
+      "original": {
+        "bytes": 19925,
+        "sha256": "8281031910ed387eaa2c9457c51afc4ddcbe4da4289a6a1d9d496e1864e7c876"
+      },
+      "role": "C3 .08/三pilot/worker承認原票。削除許可にはしない"
+    },
+    {
+      "id": "approval-central/wrapper",
+      "original": {
+        "bytes": 2547,
+        "sha256": "9f98fa5b357ae720e9e2c8f4456b7bd4159c498c03b3a527fba4f9e9cde5264f"
+      },
+      "role": "C3 .08/三pilot/worker承認原票。削除許可にはしない"
+    },
+    {
+      "id": "approval-central/status",
+      "original": {
+        "bytes": 1087,
+        "sha256": "01c8a884245dfbfede5dc001677ce51a6df0026350006754b7c4b86c7c82a62f"
+      },
+      "role": "C3 .08/三pilot/worker承認原票。削除許可にはしない"
+    },
+    {
+      "id": "approval-central/memory",
+      "original": {
+        "bytes": 242,
+        "sha256": "72e9f08f24e33702cee04924df673b5506db5b3fba9055eee2fbf0c1b6730d57"
+      },
+      "role": "C3 .08/三pilot/worker承認原票。削除許可にはしない"
+    },
+    {
+      "id": "approval-central/part",
+      "original": {
+        "bytes": 476284,
+        "sha256": "42db0d6106c023b2332f32137a92aaa8bfdf6d8d5090df9cc765418ee61a9e16"
+      },
+      "role": "C3 .08/三pilot/worker承認原票。削除許可にはしない"
+    },
+    {
+      "id": "approval-central/stage-log",
+      "original": {
+        "bytes": 23432,
+        "sha256": "c3b790d770820dec589574c4f099b742fdb59298249a2ee59e12751959b5b235"
+      },
+      "role": "C3 .08/三pilot/worker承認原票。削除許可にはしない"
+    },
+    {
+      "id": "cache-completion",
+      "original": {
+        "bytes": 826,
+        "sha256": "81e384ad64272f5dc625057491412350646f1af7676d625931a61315c3c572d1"
+      },
+      "role": "退避担当が中央削除をしていない時点の完了票"
+    },
+    {
+      "id": "cache-handoff",
+      "original": {
+        "bytes": 2875,
+        "sha256": "ff5f01ad90b87785e55faebebe6244ede2db9745230bcbf7d61f63187c0db197"
+      },
+      "role": "退避両端と保存属性の照合"
+    },
+    {
+      "id": "cache-source-before",
+      "original": {
+        "bytes": 557118,
+        "sha256": "d6dd26f8b90a4d5e57aa555bd5babc305c81e8ae35e63239cadc29be27946d57"
+      },
+      "role": "中央1227件の開始前stat"
+    },
+    {
+      "id": "cache-source-after",
+      "original": {
+        "bytes": 557118,
+        "sha256": "9393efba0127246a7b6855408ded9c2505ace1f1aff8f39cd907081d637e0f6a"
+      },
+      "role": "中央1227件の退避後stat"
+    },
+    {
+      "id": "cache-source-manifest",
+      "original": {
+        "bytes": 1274997,
+        "sha256": "6ef27e7a097ed2313c0382d8b7bab699450e7a4b70f1cbb204062374fd41e5fc"
+      },
+      "role": "中央の全名前・内容指紋・変更検知属性"
+    },
+    {
+      "id": "cache-destination-manifest",
+      "original": {
+        "bytes": 922564,
+        "sha256": "012a2db29615a62698f030be6f771bbab9323ef80fda39f880752dcea724d2c3"
+      },
+      "role": "Intelの全名前・内容指紋・保存属性"
+    },
+    {
+      "id": "cache-destination-final-audit",
+      "original": {
+        "bytes": 777792,
+        "sha256": "5d6a4ecd3305590cf75f6dd425062747188b8e1d76c7cc4d2543961855065e72"
+      },
+      "role": "Intelの全内容を再読した最終監査"
+    },
+    {
+      "id": "cache-full-status",
+      "original": {
+        "bytes": 554,
+        "sha256": "85f824530eb46416e6cc4d2785fe91b1fe029f0966cee197bb6343d2e8928280"
+      },
+      "role": "実退避の原開始/終了と終了0"
+    },
+    {
+      "id": "cache-pilot-status-history",
+      "original": {
+        "bytes": 756,
+        "sha256": "2e7a15de1077d415d78b80f119a2f2625b13d982eb34ba5b1f7af2c9a2e4c314"
+      },
+      "role": "古い小試行の履歴。full_started:falseを現在値へ用いない"
+    },
+    {
+      "id": "cache-authorization",
+      "original": {
+        "bytes": 1060,
+        "sha256": "1157351ee260564e49bd5b1e6660d109fe9f0b3329701ce2ca075e2f8c1b7e49"
+      },
+      "role": "限定退避の親の開始合図"
+    },
+    {
+      "id": "cache-decisions",
+      "original": {
+        "bytes": 1469,
+        "sha256": "5e1b99cde353b77aacf61e172b31623387f48ba879b82242a5a662d1142481a4"
+      },
+      "role": "属性例外と削除対象の限定"
+    },
+    {
+      "id": "cache-report-history",
+      "original": {
+        "bytes": 3970,
+        "sha256": "d2dfaeaaf8ac7672e42669aa43e1e30ce5172ba888481c8303a9e2ed9124f998"
+      },
+      "role": "退避終了・削除前の報告"
+    },
+    {
+      "id": "cache-restore-history",
+      "original": {
+        "bytes": 3809,
+        "sha256": "1f4062b24a476e5d53f3cb52eecf5d5d60891cc47be339ea0499bc968e30e77e"
+      },
+      "role": "復元は未実施。既存領域へ上書きしない"
+    },
+    {
+      "id": "cache-removed",
+      "original": {
+        "bytes": 558,
+        "sha256": "6def7d8029fcf87ae01b04787f385e8864f812018ae9d12dc71d104f399b2f79"
+      },
+      "role": "親が行った中央一ディレクトリの限定削除"
+    },
+    {
+      "id": "cache-after",
+      "original": {
+        "bytes": 332,
+        "sha256": "66ecb276b659229b5b1bfbf3b66a05094e901b01f02b7f45e30f5ff44882ed44"
+      },
+      "role": "19:35 JSTの中央不存在/Intel1227件再読"
+    },
+    {
+      "id": "final-collection",
+      "original": {
+        "bytes": 2814,
+        "sha256": "8b01c937c71318f4b5133432c249544e3cb76ee3fa2a6b524e8168f5c03424d7"
+      },
+      "role": "正式old後の三機限定観測の輸送目録"
+    },
+    {
+      "id": "final-central-stdout",
+      "original": {
+        "bytes": 176875,
+        "sha256": "b973de3c246bcdc6b6ba1338abb46a3e5c0b845faf460089409a897446ebf6fc"
+      },
+      "role": "三機限定観測の原stdout。個人パスを含む原本文は公開しない。"
+    },
+    {
+      "id": "final-central-stderr",
+      "original": {
+        "bytes": 297,
+        "sha256": "a57946e8eb42ae322834d03a775716ca1395d2eed4e208d3bcc9019bc6617d17"
+      },
+      "role": "三機限定観測の原stderr。個人パスを含む原本文は公開しない。"
+    },
+    {
+      "id": "final-intel-stdout",
+      "original": {
+        "bytes": 44479,
+        "sha256": "64014e07ff4d3dd78f0f9b0af463c0c5801b5dd016b9b066867f1712d0e5beaf"
+      },
+      "role": "三機限定観測の原stdout。個人パスを含む原本文は公開しない。"
+    },
+    {
+      "id": "final-intel-stderr",
+      "original": {
+        "bytes": 297,
+        "sha256": "0848c2624639e63ddf0b6628d89e9d053161eba6f4a72020bb29bb4393c01e6f"
+      },
+      "role": "三機限定観測の原stderr。個人パスを含む原本文は公開しない。"
+    },
+    {
+      "id": "final-m1-stdout",
+      "original": {
+        "bytes": 49108,
+        "sha256": "7457416ec5ba8149e9e23211a742815135ebc7bdd57633113f41fd1f245ca2fc"
+      },
+      "role": "三機限定観測の原stdout。個人パスを含む原本文は公開しない。"
+    },
+    {
+      "id": "final-m1-stderr",
+      "original": {
+        "bytes": 297,
+        "sha256": "6d891e7c442a5c6f731bfe1841f570001c583e6fd4e790060b02c3b4999bfc19"
+      },
+      "role": "三機限定観測の原stderr。個人パスを含む原本文は公開しない。"
+    },
+    {
+      "id": "final-cache",
+      "original": {
+        "bytes": 728,
+        "sha256": "25d9130e05b6fc2907f4380db70573c40154a2308d2eb1d6b52e771e0aa243bd"
+      },
+      "role": "限定退避・削除範囲の最終再読。内容再hashなし。"
+    },
+    {
+      "id": "final-sealed-recheck-stdout",
+      "original": {
+        "bytes": 10062,
+        "sha256": "2a3ddb90b03f458d5573c516bcad9f1d13511a9a8c661640e5085d378ca25f82"
+      },
+      "role": "正式終了後の封印再読の原stdout"
+    },
+    {
+      "id": "final-sealed-recheck-stderr",
+      "original": {
+        "bytes": 297,
+        "sha256": "a57946e8eb42ae322834d03a775716ca1395d2eed4e208d3bcc9019bc6617d17"
+      },
+      "role": "正式終了後の封印再読の原stderr"
+    },
+    {
+      "id": "final-sealed-recheck-operation",
+      "original": {
+        "bytes": 597,
+        "sha256": "cee2382758a42ba4eae734b5a7202b20129f5a9687d0b18196b6294089bc3c28"
+      },
+      "role": "四封印の再読を返した原処理票"
+    },
+    {
+      "id": "old-intake-manifest",
+      "original": {
+        "bytes": 7023,
+        "sha256": "74cebcacf93de2cb1db2052dab1c6fb5ce1fa031bf35c0a90761335f19af9843"
+      },
+      "role": "正式oldの26原ファイルの目録"
+    },
+    {
+      "id": "old-intake",
+      "original": {
+        "bytes": 486,
+        "sha256": "58179488fece9373dbc15a7e87981c087db9507ef4b15e976af2a98e42f0b4ab"
+      },
+      "role": "正式oldの受領・圧縮原束指紋"
+    }
+  ],
+  "raw_private_paths_published": false
+}

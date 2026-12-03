@@ -1,0 +1,9 @@
+{
+  "original_sha256": "e3c6f8d0ae92c0250220f2a3e157c4de88d97f8c91d3128127c62504c88bce36",
+  "patched_reader_sha256": "d4b4fc914c34f6658cd788ca34d7b8e84120e5d8245997eb4dd908d7cd008153",
+  "change": {
+    "old": "memory[k] == status[k]",
+    "new": "(memory[k] == status[k] if k in memory else node != NODES[-1] and status[k] is None)"
+  },
+  "product_reexecuted": false
+}

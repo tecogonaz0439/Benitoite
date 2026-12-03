@@ -1,0 +1,10 @@
+runtime error[R0602]: the result of external function `add` does not satisfy `Integer{x | 0 < x}`
+  --> testdata/external/refinement-outer-failure/main.bnt:3:1
+   |
+ 3 | function add(a: Integer, b: Integer) -> Integer{x | 0 < x}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: call trace (innermost first):
+             add  at testdata/external/refinement-outer-failure/main.bnt:5:13
+             main
+   = note: functions left by tail calls are not shown

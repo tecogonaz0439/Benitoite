@@ -1,0 +1,11 @@
+record W
+  n: Integer{v | 0 < v}
+end record
+function f() -> Unit
+  bind c <- W
+  bind k: Integer <- c
+  ()
+end function
+function main() -> Unit
+  ()
+end function

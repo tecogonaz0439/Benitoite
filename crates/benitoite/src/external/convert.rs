@@ -1,4 +1,4 @@
-//! 外部の関数との値の受け渡し（設計書 03-10「型の対応」、02-09「外部の関数の実行」）。
+//! 外部の関数との値の受け渡し（設計書 03-10「Type correspondence」、02-09「Executing external functions」）。
 //! 子の変換を明示の作業列に積み、値の長さや入れ子で Rust のスタックを増やさない。
 
 use super::runtime::{ExternalHandle, ExternalHandles};
@@ -778,6 +778,7 @@ mod tests {
 
     fn spec() -> ExternalSpec {
         ExternalSpec {
+            result_check: None,
             adapter: None,
             id: 0,
             function: "Test.roundtrip".into(),

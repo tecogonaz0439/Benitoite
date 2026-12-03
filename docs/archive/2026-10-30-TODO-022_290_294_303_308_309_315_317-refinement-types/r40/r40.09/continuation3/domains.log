@@ -1,0 +1,50 @@
+
+running 43 tests
+test o127_string_character_range ... ok
+test o128_float_and_float32 ... ok
+test o129_decimal_range_and_comparison ... ok
+test o126_character_value_range ... ok
+test map_set_from_list_type_argument_inference ... ok
+test o124_integer_widths_and_signs ... ok
+test o125_byte_value_range ... ok
+test o130_string_lengths ... ok
+test o132_bytes_length ... ok
+test o134_set_size_and_invariance ... ok
+test o131_list_length ... ok
+test o135_record_fields_and_whole_condition ... ok
+test o133_map_size_and_variance ... ok
+test o139_named_function_and_lambda_contracts ... ok
+test o137_arithmetic_contracts ... ok
+test o138_branch_and_short_circuit_facts ... ok
+test o136_dependent_endpoints_and_linear_relations ... ok
+test map_set_list_conversion_contracts ... ok
+test o141_permission_uses_and_target_membership ... ok
+test o142_nonempty_list_is_usable ... ok
+test o140_higher_order_contracts ... ok
+test generic_type_arguments_in_dependent_arguments ... ok
+test refinement_check_bare_and_widened_targets ... ok
+test o144_logic_measure_and_target_membership ... ok
+test o143_same_length_index_is_usable ... ok
+test refinement_check_captured_environment ... ok
+test refinement_check_environment_with_data_collection ... ok
+test dependent_function_result_local_obligations ... ok
+test refinement_check_on_list_length ... ok
+test refinement_check_on_record_refinement ... ok
+test refinement_check_polymorphic_environment_two_data_types ... ok
+test refinement_check_polymorphic_function_value ... ok
+test refinement_check_none_sort_target ... ok
+test refinement_check_value_evaluated_once ... ok
+test refinement_check_runs ... ok
+test refinement_check_on_recursive_data ... ok
+test refinement_check_uses_runtime_environment ... ok
+test refinement_check_polymorphic_set_and_map_environment ... ok
+test generic_type_arguments_from_dependent_function_results ... ok
+test value_arguments_instantiate_dependent_calls ... ok
+test o167_inference_restrictions_and_their_contrasts ... ok
+test refinement_annotations_read_inferred_locals ... ok
+test refinement_check_in_dependent_arguments ... ok
+
+test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.09s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running tests/refinement_domains.rs (target/debug/deps/refinement_domains-122372167e3c52e7)

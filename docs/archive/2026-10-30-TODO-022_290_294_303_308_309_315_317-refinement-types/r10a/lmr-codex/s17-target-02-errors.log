@@ -1,0 +1,30 @@
+error: Benitoite/Release/Refinement/OperationRangeExamples.lean:190:70: unsolved goals
+⊢ (mapRangeAtoms (rangeAt 0 [RangeExpr.top]) fun a =>
+      match a with
+      | Atom.name n (RangeIx.fixed (RangeExpr.absolute Scope.Domain.Range.top)) => decide (n = "Source")
+      | x => false) =
+    fun a => decide (a = Atom.name "Source" RangeIx.top)
+error: Benitoite/Release/Refinement/OperationRangeExamples.lean:211:33: Application type mismatch: The argument
+  trivial
+has type
+  True
+but is expected to have type
+  Ty.WF 0 [].length [].length (Ty.dependentFn (Tel.param "paths" resultTy (Tel.done resultTy (Eff.single "Source"))))
+in the application
+  Ty.Annotation.mk trivial
+error: Benitoite/Release/Refinement/OperationRangeExamples.lean:225:4: 'change' tactic failed, pattern
+  HasTypeTelArgsQ program builtins StoreTy.empty Qempty [] [] [] [] (Tel.done resultTy (Eff.single "Source")) resultTy
+    (Eff.single "Source")
+is not definitionally equal to target
+  HasTypeTelArgsQ program builtins StoreTy.empty Qempty [] [] [] []
+    (Tel.bind (Tel.argumentsEnv (Val.list [])) (Tel.done resultTy (Eff.single "Source"))) resultTy (Eff.single "Source")
+error: Benitoite/Release/Refinement/OperationRangeExamples.lean:235:25: Unknown constant `List.length_eq_zero.mp`
+error: Benitoite/Release/Refinement/OperationRangeExamples.lean:242:10: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce
+
+case refine_1
+⊢ (Eff.single "Source").Sub (Eff.empty.union (handled program builtins [clause]))
+error: Benitoite/Release/Refinement/OperationRangeExamples.lean:252:4: unsolved goals
+case refine_2.refine_1
+r : RangeExpr
+hu : RangesFit [r] operation.rkinds
+⊢ RangeIx.WF 0 (RangeIx.fixed r)

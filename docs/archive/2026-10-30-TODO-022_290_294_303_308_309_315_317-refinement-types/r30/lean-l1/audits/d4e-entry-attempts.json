@@ -1,0 +1,2038 @@
+{
+  "artifact": "D4e-entry-attempts.tar.gz",
+  "bytes": 252096,
+  "sha256": "b0b8262ac9928fe7ab93bc542dac681088325d2f0ff494e1ed5cc92f5ba99915",
+  "attempts": [
+    {
+      "attempt": "d4e-first-entry",
+      "rows": [
+        {
+          "name": "clause-variable",
+          "before": false,
+          "expectedExit": 0,
+          "expectedReason": null,
+          "expectedStderr": null,
+          "exit": 0,
+          "result": {
+            "ok": true
+          },
+          "stderr": "",
+          "matches": true,
+          "seconds": 0.572,
+          "inputs": [
+            {
+              "file": "clause-variable-corpus.json",
+              "bytes": 30678,
+              "sha256": "24d7355631bcf0b1b5af392f25d22429e4008ab2ea1606d61ba67868c0cc9830"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "operation-dictionaries",
+          "before": false,
+          "expectedExit": 0,
+          "expectedReason": null,
+          "expectedStderr": null,
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: unexpected opDicts field: ranges",
+          "matches": false,
+          "seconds": 0.025,
+          "inputs": [
+            {
+              "file": "operation-dictionaries-corpus.json",
+              "bytes": 30827,
+              "sha256": "6c4db2711355219fdf2e7e979ea87316bb1e5b01b8762ccd14f73901b19ff94e"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "method-ranges",
+          "before": false,
+          "expectedExit": 0,
+          "expectedReason": null,
+          "expectedStderr": null,
+          "exit": 0,
+          "result": {
+            "ok": true
+          },
+          "stderr": "",
+          "matches": true,
+          "seconds": 0.104,
+          "inputs": [
+            {
+              "file": "method-ranges-corpus.json",
+              "bytes": 29200,
+              "sha256": "e6af7655c576cbcd375ef90e6679f19569e4f612fcfe1f2023d59a181833d17d"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "outer-range-effect-shift",
+          "before": false,
+          "expectedExit": 0,
+          "expectedReason": null,
+          "expectedStderr": null,
+          "exit": 1,
+          "result": {
+            "ok": false,
+            "error": {
+              "reason": "call signature is invalid",
+              "path": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "stderr": "",
+          "matches": false,
+          "seconds": 0.061,
+          "inputs": [
+            {
+              "file": "outer-range-effect-shift-corpus.json",
+              "bytes": 28417,
+              "sha256": "8a481620f219febce250bb80a8a452150988ee51143a34abe0a4f1c400de01ab"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "nested-range-effect-shift",
+          "before": false,
+          "expectedExit": 0,
+          "expectedReason": null,
+          "expectedStderr": null,
+          "exit": 1,
+          "result": {
+            "ok": false,
+            "error": {
+              "reason": "call signature is invalid",
+              "path": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "stderr": "",
+          "matches": false,
+          "seconds": 0.067,
+          "inputs": [
+            {
+              "file": "nested-range-effect-shift-corpus.json",
+              "bytes": 28787,
+              "sha256": "36c3f7648412c97e350fc31e8113be4c3046653f46372024c9800456e4ba44d6"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "missing-nranges",
+          "before": false,
+          "expectedExit": 2,
+          "expectedReason": null,
+          "expectedStderr": "nranges",
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: Natural number expected",
+          "matches": false,
+          "seconds": 0.024,
+          "inputs": [
+            {
+              "file": "missing-nranges-corpus.json",
+              "bytes": 30666,
+              "sha256": "97e6aa284c663f426d9845c99c7fb48e48dfabc0275e28f3bbbf04e69e5ae177"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "too-few-clause-ranges",
+          "before": false,
+          "expectedExit": 2,
+          "expectedReason": null,
+          "expectedStderr": "clause signature mismatch",
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: clause signature mismatch: {\"user\": {\"name\": \"fetch\"}}, arity=1/1, ntys=0/0, nranges=0/1",
+          "matches": true,
+          "seconds": 0.033,
+          "inputs": [
+            {
+              "file": "too-few-clause-ranges-corpus.json",
+              "bytes": 29440,
+              "sha256": "590474e76306d75a93983a47aaf30403ecd79c1ac4c51e60de685c8d619a5849"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "too-many-clause-ranges",
+          "before": false,
+          "expectedExit": 2,
+          "expectedReason": null,
+          "expectedStderr": "clause signature mismatch",
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: clause signature mismatch: {\"user\": {\"name\": \"fetch\"}}, arity=1/1, ntys=0/0, nranges=2/1",
+          "matches": true,
+          "seconds": 0.033,
+          "inputs": [
+            {
+              "file": "too-many-clause-ranges-corpus.json",
+              "bytes": 30678,
+              "sha256": "05fb5b07fdd69cf58a1da79b2f0e869c6e537e9b07da70fa1c1c0f2a93dca812"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "clause-index-outside",
+          "before": false,
+          "expectedExit": 2,
+          "expectedReason": null,
+          "expectedStderr": "range variable outside declaration",
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: range variable outside declaration",
+          "matches": true,
+          "seconds": 0.026,
+          "inputs": [
+            {
+              "file": "clause-index-outside-corpus.json",
+              "bytes": 30678,
+              "sha256": "d697fd8bcf527de59aae6ef62245588a42f435a87c851f42a8ed7e103b3b7e1e"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "missing-operation-ranges",
+          "before": false,
+          "expectedExit": 2,
+          "expectedReason": null,
+          "expectedStderr": "ranges",
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: expected JSON array, got 'null'",
+          "matches": false,
+          "seconds": 0.026,
+          "inputs": [
+            {
+              "file": "missing-operation-ranges-corpus.json",
+              "bytes": 30651,
+              "sha256": "3d0a7657ec35325f4cd736eb1fa8f9fc2c6029b58fc51dc098888c9d5d1057f3"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "too-few-operation-ranges",
+          "before": false,
+          "expectedExit": 1,
+          "expectedReason": "call signature is invalid",
+          "expectedStderr": null,
+          "exit": 1,
+          "result": {
+            "ok": false,
+            "error": {
+              "reason": "call signature is invalid",
+              "path": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "stderr": "",
+          "matches": true,
+          "seconds": 0.08,
+          "inputs": [
+            {
+              "file": "too-few-operation-ranges-corpus.json",
+              "bytes": 30663,
+              "sha256": "cbedc24acf5009f0f8e1a6a1fcacc251f62776ec7c32aff4c4e413d980b4c688"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "too-many-operation-ranges",
+          "before": false,
+          "expectedExit": 1,
+          "expectedReason": "call signature is invalid",
+          "expectedStderr": null,
+          "exit": 1,
+          "result": {
+            "ok": false,
+            "error": {
+              "reason": "call signature is invalid",
+              "path": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "stderr": "",
+          "matches": true,
+          "seconds": 0.082,
+          "inputs": [
+            {
+              "file": "too-many-operation-ranges-corpus.json",
+              "bytes": 30694,
+              "sha256": "674fd5cc312b78da68654950b18bdfb0ea5cd10292e988a87cfbeed28ad4bd86"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "wrong-operation-range-kind",
+          "before": false,
+          "expectedExit": 1,
+          "expectedReason": "call signature is invalid",
+          "expectedStderr": null,
+          "exit": 1,
+          "result": {
+            "ok": false,
+            "error": {
+              "reason": "call signature is invalid",
+              "path": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "stderr": "",
+          "matches": true,
+          "seconds": 0.083,
+          "inputs": [
+            {
+              "file": "wrong-operation-range-kind-corpus.json",
+              "bytes": 30679,
+              "sha256": "cdbef9375b761e490eb047fa0f00da03b13ceb3270b5f4f72287b4693f236f90"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "missing-operation-declaration-ranges",
+          "before": false,
+          "expectedExit": 2,
+          "expectedReason": null,
+          "expectedStderr": "range variable outside declaration",
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: range variable outside declaration",
+          "matches": true,
+          "seconds": 0.025,
+          "inputs": [
+            {
+              "file": "missing-operation-declaration-ranges-corpus.json",
+              "bytes": 30672,
+              "sha256": "2052d715ff21015d9bdd91e59e7c1baddcf492cdad879f2a625b8947a52b904a"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "missing-operation-dictionaries-ranges",
+          "before": false,
+          "expectedExit": 2,
+          "expectedReason": null,
+          "expectedStderr": "ranges",
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: expected JSON array, got 'null'",
+          "matches": false,
+          "seconds": 0.025,
+          "inputs": [
+            {
+              "file": "missing-operation-dictionaries-ranges-corpus.json",
+              "bytes": 30800,
+              "sha256": "d003aa0b4df2f33d26143449772bee4049672d79a9120b74b34490828f0d45cd"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "wrong-operation-dictionaries-count",
+          "before": false,
+          "expectedExit": 1,
+          "expectedReason": "call signature is invalid",
+          "expectedStderr": null,
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: unexpected opDicts field: ranges",
+          "matches": false,
+          "seconds": 0.025,
+          "inputs": [
+            {
+              "file": "wrong-operation-dictionaries-count-corpus.json",
+              "bytes": 30812,
+              "sha256": "b51676df2e8814d4c1e555de2caa454de43b4b7356f281fa069ff3cc1813d1e1"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "missing-method-ranges",
+          "before": false,
+          "expectedExit": 2,
+          "expectedReason": null,
+          "expectedStderr": "ranges",
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: expected JSON array, got 'null'",
+          "matches": false,
+          "seconds": 0.025,
+          "inputs": [
+            {
+              "file": "missing-method-ranges-corpus.json",
+              "bytes": 29178,
+              "sha256": "0b80d930f990031e562d0d4f4ad63334f2bd6a6b1dda8579ec8652b7d0abe00f"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "wrong-method-range-count",
+          "before": false,
+          "expectedExit": 1,
+          "expectedReason": "call signature is invalid",
+          "expectedStderr": null,
+          "exit": 1,
+          "result": {
+            "ok": false,
+            "error": {
+              "reason": "call signature is invalid",
+              "path": [
+                0,
+                0,
+                1,
+                0
+              ]
+            }
+          },
+          "stderr": "",
+          "matches": true,
+          "seconds": 0.054,
+          "inputs": [
+            {
+              "file": "wrong-method-range-count-corpus.json",
+              "bytes": 29190,
+              "sha256": "51aa644f729f8762afa3c9a6e476fd3a5166f084e45eb4618459eadf53a4fd7a"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "method-index-outside",
+          "before": false,
+          "expectedExit": 2,
+          "expectedReason": null,
+          "expectedStderr": "range variable outside declaration",
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: range variable outside declaration",
+          "matches": true,
+          "seconds": 0.025,
+          "inputs": [
+            {
+              "file": "method-index-outside-corpus.json",
+              "bytes": 29200,
+              "sha256": "c6a5237e1664c6aabce576f08c7cf4253434aea3ff3fe52db9f0a4d57a1e96d4"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "wrong-method-range-kind",
+          "before": false,
+          "expectedExit": 1,
+          "expectedReason": "call signature is invalid",
+          "expectedStderr": null,
+          "exit": 1,
+          "result": {
+            "ok": false,
+            "error": {
+              "reason": "call signature is invalid",
+              "path": [
+                0,
+                0,
+                1,
+                0
+              ]
+            }
+          },
+          "stderr": "",
+          "matches": true,
+          "seconds": 0.055,
+          "inputs": [
+            {
+              "file": "wrong-method-range-kind-corpus.json",
+              "bytes": 29215,
+              "sha256": "30cd2f6624cb31c8977d120d454b3109471e5600617a31e73fd064e65e68bcc2"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "missing-class-method-ranges",
+          "before": false,
+          "expectedExit": 2,
+          "expectedReason": null,
+          "expectedStderr": "range variable outside declaration",
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: range variable outside declaration",
+          "matches": true,
+          "seconds": 0.026,
+          "inputs": [
+            {
+              "file": "missing-class-method-ranges-corpus.json",
+              "bytes": 29194,
+              "sha256": "e2e0b76c122db28d01e5a732a307c7f101a26be36b284f1cb5940a76763c7a6b"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "missing-implementation-method-ranges",
+          "before": false,
+          "expectedExit": 2,
+          "expectedReason": null,
+          "expectedStderr": "range variable outside declaration",
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: range variable outside declaration",
+          "matches": true,
+          "seconds": 0.026,
+          "inputs": [
+            {
+              "file": "missing-implementation-method-ranges-corpus.json",
+              "bytes": 29194,
+              "sha256": "ec60210eeeb4e491ff939fb187830ff8bdb7f749333dfe2195dca46de4e76dac"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "wrong-implementation-method-range-kind",
+          "before": false,
+          "expectedExit": 2,
+          "expectedReason": null,
+          "expectedStderr": "implementation method range parameters mismatch",
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: implementation method range parameters mismatch: pathsImpl/id",
+          "matches": true,
+          "seconds": 0.035,
+          "inputs": [
+            {
+              "file": "wrong-implementation-method-range-kind-corpus.json",
+              "bytes": 29200,
+              "sha256": "3cd71f2845cb73e0973170d0e730b777d97284ab1becc534ea1bb9258d593462"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "wrong-implementation-method-range-count",
+          "before": false,
+          "expectedExit": 2,
+          "expectedReason": null,
+          "expectedStderr": "implementation method range parameters mismatch",
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: implementation method range parameters mismatch: pathsImpl/id",
+          "matches": true,
+          "seconds": 0.034,
+          "inputs": [
+            {
+              "file": "wrong-implementation-method-range-count-corpus.json",
+              "bytes": 29207,
+              "sha256": "539aa229f969f1a0f554155f51775cbacf4e0908081d013d7d67d1ae6a4a6538"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "clause-range-cannot-escape",
+          "before": false,
+          "expectedExit": 1,
+          "expectedReason": "type or certificate check failed",
+          "expectedStderr": null,
+          "exit": 1,
+          "result": {
+            "ok": false,
+            "error": {
+              "reason": "call signature is invalid",
+              "path": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "stderr": "",
+          "matches": false,
+          "seconds": 0.061,
+          "inputs": [
+            {
+              "file": "clause-range-cannot-escape-corpus.json",
+              "bytes": 28417,
+              "sha256": "3646e185ff95cf2169ecf3bf0d3e0bd7c1233bfb655991442fcd7bf613501350"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "sibling-scope-closed",
+          "before": false,
+          "expectedExit": 0,
+          "expectedReason": null,
+          "expectedStderr": null,
+          "exit": 0,
+          "result": {
+            "ok": true
+          },
+          "stderr": "",
+          "matches": true,
+          "seconds": 0.617,
+          "inputs": [
+            {
+              "file": "sibling-scope-closed-corpus.json",
+              "bytes": 31122,
+              "sha256": "be7ae9e22148992739f358cf341fb32db554924d6eaa2f6ee89e5a9fd55afc1d"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "clause-range-does-not-leak-to-sibling",
+          "before": false,
+          "expectedExit": 2,
+          "expectedReason": null,
+          "expectedStderr": "range variable outside declaration",
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: range variable outside declaration",
+          "matches": true,
+          "seconds": 0.027,
+          "inputs": [
+            {
+              "file": "clause-range-does-not-leak-to-sibling-corpus.json",
+              "bytes": 31386,
+              "sha256": "92846d6da2a6065161f8fc23bc5be5ce2e0f7aa23d771a97ebbec08ac561dd95"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "attempt": "d4e-second-entry",
+      "rows": [
+        {
+          "name": "clause-variable",
+          "before": false,
+          "expectedExit": 0,
+          "expectedReason": null,
+          "expectedStderr": null,
+          "exit": 0,
+          "result": {
+            "ok": true
+          },
+          "stderr": "",
+          "matches": true,
+          "seconds": 0.596,
+          "inputs": [
+            {
+              "file": "clause-variable-corpus.json",
+              "bytes": 30678,
+              "sha256": "24d7355631bcf0b1b5af392f25d22429e4008ab2ea1606d61ba67868c0cc9830"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "operation-dictionaries",
+          "before": false,
+          "expectedExit": 0,
+          "expectedReason": null,
+          "expectedStderr": null,
+          "exit": 0,
+          "result": {
+            "ok": true
+          },
+          "stderr": "",
+          "matches": true,
+          "seconds": 0.579,
+          "inputs": [
+            {
+              "file": "operation-dictionaries-corpus.json",
+              "bytes": 31166,
+              "sha256": "72c63d70b3a654dcf6f5b38fc782be9a6736ca9e3c5fe2f0e773320ea4b12140"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "method-ranges",
+          "before": false,
+          "expectedExit": 0,
+          "expectedReason": null,
+          "expectedStderr": null,
+          "exit": 0,
+          "result": {
+            "ok": true
+          },
+          "stderr": "",
+          "matches": true,
+          "seconds": 0.1,
+          "inputs": [
+            {
+              "file": "method-ranges-corpus.json",
+              "bytes": 29200,
+              "sha256": "e6af7655c576cbcd375ef90e6679f19569e4f612fcfe1f2023d59a181833d17d"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "outer-range-effect-shift",
+          "before": false,
+          "expectedExit": 0,
+          "expectedReason": null,
+          "expectedStderr": null,
+          "exit": 0,
+          "result": {
+            "ok": true
+          },
+          "stderr": "",
+          "matches": true,
+          "seconds": 0.204,
+          "inputs": [
+            {
+              "file": "outer-range-effect-shift-corpus.json",
+              "bytes": 28469,
+              "sha256": "b09eb7f6fbe20bffda8bd626bf123a65407b53f62389c0c61f650b1e6fadc358"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "nested-range-effect-shift",
+          "before": false,
+          "expectedExit": 0,
+          "expectedReason": null,
+          "expectedStderr": null,
+          "exit": 0,
+          "result": {
+            "ok": true
+          },
+          "stderr": "",
+          "matches": true,
+          "seconds": 0.602,
+          "inputs": [
+            {
+              "file": "nested-range-effect-shift-corpus.json",
+              "bytes": 28839,
+              "sha256": "f967f4edd7ae3b55584b7b67e83bbb69daa5541f3615dc638f7a6c70a22cf59f"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "clause-lambda-effect",
+          "before": false,
+          "expectedExit": 0,
+          "expectedReason": null,
+          "expectedStderr": null,
+          "exit": 0,
+          "result": {
+            "ok": true
+          },
+          "stderr": "",
+          "matches": true,
+          "seconds": 0.806,
+          "inputs": [
+            {
+              "file": "clause-lambda-effect-corpus.json",
+              "bytes": 31254,
+              "sha256": "2aa308fcb68998a2b2a3a98ecf56b33839833428bfa3b14cc9a47b747af4b3a8"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "missing-lambda-effect",
+          "before": false,
+          "expectedExit": 2,
+          "expectedReason": null,
+          "expectedStderr": "lambda effect count mismatch",
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: lambda effect count mismatch",
+          "matches": true,
+          "seconds": 0.025,
+          "inputs": [
+            {
+              "file": "missing-lambda-effect-corpus.json",
+              "bytes": 31206,
+              "sha256": "68ae31065677ad7b37b9945b7a8c56b156b924d84bfd446ea2cc49f9fad0407e"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "extra-lambda-effect",
+          "before": false,
+          "expectedExit": 2,
+          "expectedReason": null,
+          "expectedStderr": "lambda effect count mismatch",
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: lambda effect count mismatch",
+          "matches": true,
+          "seconds": 0.025,
+          "inputs": [
+            {
+              "file": "extra-lambda-effect-corpus.json",
+              "bytes": 31257,
+              "sha256": "8e4e5b753aebf5e1cf22f36fcabf7941b6b473f94cf3ffa1c8d742c37b0efbc1"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "lambda-effect-index-outside",
+          "before": false,
+          "expectedExit": 2,
+          "expectedReason": null,
+          "expectedStderr": "range variable outside declaration",
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: range variable outside declaration",
+          "matches": true,
+          "seconds": 0.024,
+          "inputs": [
+            {
+              "file": "lambda-effect-index-outside-corpus.json",
+              "bytes": 31254,
+              "sha256": "704d789dbc101f3bfa9b2e1a6938088a87813f46b818e89c74262d532105a1a4"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "lambda-effect-no-sibling-binding",
+          "before": false,
+          "expectedExit": 2,
+          "expectedReason": null,
+          "expectedStderr": "range variable outside declaration",
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: range variable outside declaration",
+          "matches": true,
+          "seconds": 0.025,
+          "inputs": [
+            {
+              "file": "lambda-effect-no-sibling-binding-corpus.json",
+              "bytes": 31403,
+              "sha256": "6bb85f3a5410db747f420106e49e6b29f1bbfd4bf8488e502ec616a54e6398c2"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "missing-nranges",
+          "before": false,
+          "expectedExit": 2,
+          "expectedReason": null,
+          "expectedStderr": "Natural number expected",
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: Natural number expected",
+          "matches": true,
+          "seconds": 0.024,
+          "inputs": [
+            {
+              "file": "missing-nranges-corpus.json",
+              "bytes": 30666,
+              "sha256": "97e6aa284c663f426d9845c99c7fb48e48dfabc0275e28f3bbbf04e69e5ae177"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "too-few-clause-ranges",
+          "before": false,
+          "expectedExit": 2,
+          "expectedReason": null,
+          "expectedStderr": "clause signature mismatch",
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: clause signature mismatch: {\"user\": {\"name\": \"fetch\"}}, arity=1/1, ntys=0/0, nranges=0/1",
+          "matches": true,
+          "seconds": 0.032,
+          "inputs": [
+            {
+              "file": "too-few-clause-ranges-corpus.json",
+              "bytes": 29440,
+              "sha256": "590474e76306d75a93983a47aaf30403ecd79c1ac4c51e60de685c8d619a5849"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "too-many-clause-ranges",
+          "before": false,
+          "expectedExit": 2,
+          "expectedReason": null,
+          "expectedStderr": "clause signature mismatch",
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: clause signature mismatch: {\"user\": {\"name\": \"fetch\"}}, arity=1/1, ntys=0/0, nranges=2/1",
+          "matches": true,
+          "seconds": 0.033,
+          "inputs": [
+            {
+              "file": "too-many-clause-ranges-corpus.json",
+              "bytes": 30678,
+              "sha256": "05fb5b07fdd69cf58a1da79b2f0e869c6e537e9b07da70fa1c1c0f2a93dca812"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "clause-index-outside",
+          "before": false,
+          "expectedExit": 2,
+          "expectedReason": null,
+          "expectedStderr": "range variable outside declaration",
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: range variable outside declaration",
+          "matches": true,
+          "seconds": 0.025,
+          "inputs": [
+            {
+              "file": "clause-index-outside-corpus.json",
+              "bytes": 30678,
+              "sha256": "d697fd8bcf527de59aae6ef62245588a42f435a87c851f42a8ed7e103b3b7e1e"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "missing-operation-ranges",
+          "before": false,
+          "expectedExit": 2,
+          "expectedReason": null,
+          "expectedStderr": "expected JSON array, got 'null'",
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: expected JSON array, got 'null'",
+          "matches": true,
+          "seconds": 0.024,
+          "inputs": [
+            {
+              "file": "missing-operation-ranges-corpus.json",
+              "bytes": 30651,
+              "sha256": "3d0a7657ec35325f4cd736eb1fa8f9fc2c6029b58fc51dc098888c9d5d1057f3"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "too-few-operation-ranges",
+          "before": false,
+          "expectedExit": 1,
+          "expectedReason": "call signature is invalid",
+          "expectedStderr": null,
+          "exit": 1,
+          "result": {
+            "ok": false,
+            "error": {
+              "reason": "call signature is invalid",
+              "path": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "stderr": "",
+          "matches": true,
+          "seconds": 0.082,
+          "inputs": [
+            {
+              "file": "too-few-operation-ranges-corpus.json",
+              "bytes": 30663,
+              "sha256": "cbedc24acf5009f0f8e1a6a1fcacc251f62776ec7c32aff4c4e413d980b4c688"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "too-many-operation-ranges",
+          "before": false,
+          "expectedExit": 1,
+          "expectedReason": "call signature is invalid",
+          "expectedStderr": null,
+          "exit": 1,
+          "result": {
+            "ok": false,
+            "error": {
+              "reason": "call signature is invalid",
+              "path": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "stderr": "",
+          "matches": true,
+          "seconds": 0.083,
+          "inputs": [
+            {
+              "file": "too-many-operation-ranges-corpus.json",
+              "bytes": 30694,
+              "sha256": "674fd5cc312b78da68654950b18bdfb0ea5cd10292e988a87cfbeed28ad4bd86"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "wrong-operation-range-kind",
+          "before": false,
+          "expectedExit": 1,
+          "expectedReason": "call signature is invalid",
+          "expectedStderr": null,
+          "exit": 1,
+          "result": {
+            "ok": false,
+            "error": {
+              "reason": "call signature is invalid",
+              "path": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "stderr": "",
+          "matches": true,
+          "seconds": 0.081,
+          "inputs": [
+            {
+              "file": "wrong-operation-range-kind-corpus.json",
+              "bytes": 30679,
+              "sha256": "cdbef9375b761e490eb047fa0f00da03b13ceb3270b5f4f72287b4693f236f90"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "missing-operation-declaration-ranges",
+          "before": false,
+          "expectedExit": 2,
+          "expectedReason": null,
+          "expectedStderr": "range variable outside declaration",
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: range variable outside declaration",
+          "matches": true,
+          "seconds": 0.025,
+          "inputs": [
+            {
+              "file": "missing-operation-declaration-ranges-corpus.json",
+              "bytes": 30672,
+              "sha256": "2052d715ff21015d9bdd91e59e7c1baddcf492cdad879f2a625b8947a52b904a"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "missing-operation-dictionaries-ranges",
+          "before": false,
+          "expectedExit": 2,
+          "expectedReason": null,
+          "expectedStderr": "expected JSON array, got 'null'",
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: missing opDicts field: ranges",
+          "matches": false,
+          "seconds": 0.024,
+          "inputs": [
+            {
+              "file": "missing-operation-dictionaries-ranges-corpus.json",
+              "bytes": 31139,
+              "sha256": "b89fcd0b8f8c937860f892caa31b224688265e5024379565debece864a56771c"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "wrong-operation-dictionaries-count",
+          "before": false,
+          "expectedExit": 1,
+          "expectedReason": "call signature is invalid",
+          "expectedStderr": null,
+          "exit": 1,
+          "result": {
+            "ok": false,
+            "error": {
+              "reason": "call signature is invalid",
+              "path": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "stderr": "",
+          "matches": true,
+          "seconds": 0.081,
+          "inputs": [
+            {
+              "file": "wrong-operation-dictionaries-count-corpus.json",
+              "bytes": 31151,
+              "sha256": "c7fa56a3542ace3793aecfbdabe75d42600bc294783c19f7bdf1941693a81a82"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "missing-method-ranges",
+          "before": false,
+          "expectedExit": 2,
+          "expectedReason": null,
+          "expectedStderr": "expected JSON array, got 'null'",
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: Benitoite.Exchange.Input.definitions: Benitoite.Exchange.Definition.scope: Benitoite.Exchange.SurfaceDef.body: expected JSON array, got 'null'",
+          "matches": true,
+          "seconds": 0.024,
+          "inputs": [
+            {
+              "file": "missing-method-ranges-corpus.json",
+              "bytes": 29178,
+              "sha256": "0b80d930f990031e562d0d4f4ad63334f2bd6a6b1dda8579ec8652b7d0abe00f"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "wrong-method-range-count",
+          "before": false,
+          "expectedExit": 1,
+          "expectedReason": "call signature is invalid",
+          "expectedStderr": null,
+          "exit": 1,
+          "result": {
+            "ok": false,
+            "error": {
+              "reason": "call signature is invalid",
+              "path": [
+                0,
+                0,
+                1,
+                0
+              ]
+            }
+          },
+          "stderr": "",
+          "matches": true,
+          "seconds": 0.053,
+          "inputs": [
+            {
+              "file": "wrong-method-range-count-corpus.json",
+              "bytes": 29190,
+              "sha256": "51aa644f729f8762afa3c9a6e476fd3a5166f084e45eb4618459eadf53a4fd7a"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "method-index-outside",
+          "before": false,
+          "expectedExit": 2,
+          "expectedReason": null,
+          "expectedStderr": "range variable outside declaration",
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: range variable outside declaration",
+          "matches": true,
+          "seconds": 0.024,
+          "inputs": [
+            {
+              "file": "method-index-outside-corpus.json",
+              "bytes": 29200,
+              "sha256": "c6a5237e1664c6aabce576f08c7cf4253434aea3ff3fe52db9f0a4d57a1e96d4"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "wrong-method-range-kind",
+          "before": false,
+          "expectedExit": 1,
+          "expectedReason": "call signature is invalid",
+          "expectedStderr": null,
+          "exit": 1,
+          "result": {
+            "ok": false,
+            "error": {
+              "reason": "call signature is invalid",
+              "path": [
+                0,
+                0,
+                1,
+                0
+              ]
+            }
+          },
+          "stderr": "",
+          "matches": true,
+          "seconds": 0.054,
+          "inputs": [
+            {
+              "file": "wrong-method-range-kind-corpus.json",
+              "bytes": 29215,
+              "sha256": "30cd2f6624cb31c8977d120d454b3109471e5600617a31e73fd064e65e68bcc2"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "missing-class-method-ranges",
+          "before": false,
+          "expectedExit": 2,
+          "expectedReason": null,
+          "expectedStderr": "range variable outside declaration",
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: range variable outside declaration",
+          "matches": true,
+          "seconds": 0.024,
+          "inputs": [
+            {
+              "file": "missing-class-method-ranges-corpus.json",
+              "bytes": 29194,
+              "sha256": "e2e0b76c122db28d01e5a732a307c7f101a26be36b284f1cb5940a76763c7a6b"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "missing-implementation-method-ranges",
+          "before": false,
+          "expectedExit": 2,
+          "expectedReason": null,
+          "expectedStderr": "range variable outside declaration",
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: range variable outside declaration",
+          "matches": true,
+          "seconds": 0.024,
+          "inputs": [
+            {
+              "file": "missing-implementation-method-ranges-corpus.json",
+              "bytes": 29194,
+              "sha256": "ec60210eeeb4e491ff939fb187830ff8bdb7f749333dfe2195dca46de4e76dac"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "wrong-implementation-method-range-kind",
+          "before": false,
+          "expectedExit": 2,
+          "expectedReason": null,
+          "expectedStderr": "implementation method range parameters mismatch",
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: implementation method range parameters mismatch: pathsImpl/id",
+          "matches": true,
+          "seconds": 0.032,
+          "inputs": [
+            {
+              "file": "wrong-implementation-method-range-kind-corpus.json",
+              "bytes": 29200,
+              "sha256": "3cd71f2845cb73e0973170d0e730b777d97284ab1becc534ea1bb9258d593462"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "wrong-implementation-method-range-count",
+          "before": false,
+          "expectedExit": 2,
+          "expectedReason": null,
+          "expectedStderr": "implementation method range parameters mismatch",
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: implementation method range parameters mismatch: pathsImpl/id",
+          "matches": true,
+          "seconds": 0.033,
+          "inputs": [
+            {
+              "file": "wrong-implementation-method-range-count-corpus.json",
+              "bytes": 29207,
+              "sha256": "539aa229f969f1a0f554155f51775cbacf4e0908081d013d7d67d1ae6a4a6538"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "clause-range-cannot-escape",
+          "before": false,
+          "expectedExit": 1,
+          "expectedReason": "type or certificate check failed",
+          "expectedStderr": null,
+          "exit": 1,
+          "result": {
+            "ok": false,
+            "error": {
+              "reason": "type or certificate check failed",
+              "path": [
+                0,
+                0,
+                1
+              ]
+            }
+          },
+          "stderr": "",
+          "matches": true,
+          "seconds": 0.692,
+          "inputs": [
+            {
+              "file": "clause-range-cannot-escape-corpus.json",
+              "bytes": 28469,
+              "sha256": "4b19a3812cdc986ae7380cc626370dd6b3a2bd2956cac96c3cfc881e0c8c2421"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "sibling-scope-closed",
+          "before": false,
+          "expectedExit": 0,
+          "expectedReason": null,
+          "expectedStderr": null,
+          "exit": 0,
+          "result": {
+            "ok": true
+          },
+          "stderr": "",
+          "matches": true,
+          "seconds": 0.602,
+          "inputs": [
+            {
+              "file": "sibling-scope-closed-corpus.json",
+              "bytes": 31122,
+              "sha256": "be7ae9e22148992739f358cf341fb32db554924d6eaa2f6ee89e5a9fd55afc1d"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "clause-range-does-not-leak-to-sibling",
+          "before": false,
+          "expectedExit": 2,
+          "expectedReason": null,
+          "expectedStderr": "range variable outside declaration",
+          "exit": 2,
+          "result": null,
+          "stderr": "surfaceCheck: range variable outside declaration",
+          "matches": true,
+          "seconds": 0.026,
+          "inputs": [
+            {
+              "file": "clause-range-does-not-leak-to-sibling-corpus.json",
+              "bytes": 31386,
+              "sha256": "92846d6da2a6065161f8fc23bc5be5ce2e0f7aa23d771a97ebbec08ac561dd95"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "attempt": "d4e-frame-entry",
+      "rows": [
+        {
+          "name": "outer-range-effect-shift",
+          "before": false,
+          "expectedExit": 0,
+          "expectedReason": null,
+          "expectedStderr": null,
+          "exit": 0,
+          "result": {
+            "ok": true
+          },
+          "stderr": "",
+          "matches": true,
+          "seconds": 0.202,
+          "inputs": [
+            {
+              "file": "outer-range-effect-shift-corpus.json",
+              "bytes": 28469,
+              "sha256": "b09eb7f6fbe20bffda8bd626bf123a65407b53f62389c0c61f650b1e6fadc358"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "nested-range-effect-shift",
+          "before": false,
+          "expectedExit": 0,
+          "expectedReason": null,
+          "expectedStderr": null,
+          "exit": 0,
+          "result": {
+            "ok": true
+          },
+          "stderr": "",
+          "matches": true,
+          "seconds": 0.591,
+          "inputs": [
+            {
+              "file": "nested-range-effect-shift-corpus.json",
+              "bytes": 28839,
+              "sha256": "f967f4edd7ae3b55584b7b67e83bbb69daa5541f3615dc638f7a6c70a22cf59f"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        },
+        {
+          "name": "clause-range-cannot-escape",
+          "before": false,
+          "expectedExit": 1,
+          "expectedReason": "type or certificate check failed",
+          "expectedStderr": null,
+          "exit": 1,
+          "result": {
+            "ok": false,
+            "error": {
+              "reason": "type or certificate check failed",
+              "path": [
+                0,
+                0,
+                1
+              ]
+            }
+          },
+          "stderr": "",
+          "matches": true,
+          "seconds": 0.692,
+          "inputs": [
+            {
+              "file": "clause-range-cannot-escape-corpus.json",
+              "bytes": 28469,
+              "sha256": "4b19a3812cdc986ae7380cc626370dd6b3a2bd2956cac96c3cfc881e0c8c2421"
+            },
+            {
+              "file": "named-programs-builtins.json",
+              "bytes": 79420,
+              "sha256": "61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776"
+            },
+            {
+              "file": "named-programs-stdlib.json",
+              "bytes": 1969,
+              "sha256": "96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

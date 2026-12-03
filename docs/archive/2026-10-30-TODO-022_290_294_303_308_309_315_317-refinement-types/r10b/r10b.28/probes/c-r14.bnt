@@ -1,0 +1,18 @@
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+data Shape
+    Circle(Integer)
+    Square(Integer)
+end data
+data Box
+    Box(Integer{v | 0 < v})
+end data
+function f(p: Reference[Integer{v | 0 < v}]) -> Reference[Integer]
+  match p with
+  case q -> return q
+  end match
+end function
+function main() -> Unit
+  ()
+end function

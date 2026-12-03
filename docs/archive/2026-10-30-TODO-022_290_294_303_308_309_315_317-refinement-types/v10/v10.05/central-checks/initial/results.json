@@ -1,0 +1,199 @@
+{
+  "base_commit": "e74c93ea80f0b6d4e6aeb0cc15acdff76958c6d8",
+  "moved_tree": "71876acf5ac84a359a2c957e0297f2155edf2113",
+  "input_tree_matches": true,
+  "post_checks_tree_matches": null,
+  "post_checks_tree_basis": "実検査の後にgit diff --quietとwrite-treeの一致を要求する起動台本。wrapper終了0時に成立。",
+  "status_split_basis": "start/dry-run/checksは入力側status、EXIT trapのendはcheckout/status。回収コピーはcheckout-exit-status。",
+  "command": [
+    "bash",
+    "scripts/check.sh",
+    "--level",
+    "work",
+    "--base",
+    "e74c93ea80f0b6d4e6aeb0cc15acdff76958c6d8",
+    "--only",
+    "python_syntax,policy_selftest,heading_refs"
+  ],
+  "dry_run_extra_argument": "--dry-run",
+  "planned_checks": [
+    "heading_refs",
+    "policy_selftest",
+    "python_syntax"
+  ],
+  "actual_checks": [
+    {
+      "name": "heading_refs",
+      "executed": true,
+      "exit_code": 0,
+      "failed_marker": false
+    },
+    {
+      "name": "python_syntax",
+      "executed": true,
+      "exit_code": 0,
+      "failed_marker": false
+    },
+    {
+      "name": "policy_selftest",
+      "executed": true,
+      "exit_code": 1,
+      "failed_marker": true
+    }
+  ],
+  "status": {
+    "dry-run": {
+      "exit_code": 0,
+      "wall_seconds_integer": 0
+    },
+    "checks": {
+      "exit_code": 1,
+      "wall_seconds_integer": 87
+    }
+  },
+  "wrapper_exit_code": 1,
+  "utc_events": [
+    {
+      "event": "start",
+      "time": "2026-12-03T01:37:58Z"
+    },
+    {
+      "event": "dry-run-start",
+      "time": "2026-12-03T01:38:14Z"
+    },
+    {
+      "event": "checks-start",
+      "time": "2026-12-03T01:38:14Z"
+    },
+    {
+      "event": "end",
+      "time": "2026-12-03T01:39:41Z"
+    }
+  ],
+  "python_syntax": {
+    "total_sources": 61,
+    "archived_sources": [
+      "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.05/verify_adoption.py",
+      "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.06/acceptance.py",
+      "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.06/candidates.py",
+      "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.06/capture.py",
+      "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.06/old.py",
+      "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.06/surface.py",
+      "docs/archive/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/k10/k10.06/trial.py"
+    ],
+    "archived_source_count": 7
+  },
+  "policy_selftest": {
+    "tests": 44,
+    "seconds": 86.147,
+    "successful": false
+  },
+  "heading_refs": {
+    "checked": 6085,
+    "invalid": 0
+  },
+  "measurement": {
+    "gnu_time_wall_text": "1:27.60",
+    "wall_seconds": 87.6,
+    "maximum_rss_kib": 272696,
+    "maximum_rss_bytes": 279240704,
+    "time_exit_code": 1
+  },
+  "passed": false,
+  "original_archive": {
+    "bytes": 7240,
+    "sha256": "384089daf6af2c563644bfdb824afa165dc42930e74d66af21da9a22c41410fb"
+  },
+  "raw_files": [
+    {
+      "name": "transfer-check.log",
+      "bytes": 61,
+      "sha256": "abd8046dd669f406461b1ad705ed1beba52fa23f4d5f844f15ebac991840f104"
+    },
+    {
+      "name": "bundle-check.log",
+      "bytes": 315,
+      "sha256": "f01fff89374db3945b7ff6314ba8ad89a4991a0ec12bd8a1119a79b777de5817"
+    },
+    {
+      "name": "fetch.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "checkout.log",
+      "bytes": 1925,
+      "sha256": "2d23f0f31000bab5bc6cb02ecb79f8e2c44605a79c177e084de8fca4d4b2883f"
+    },
+    {
+      "name": "apply.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "launch.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "verified-inputs",
+      "bytes": 82,
+      "sha256": "7338e6335523344a9a334cf4d426d07bd369bea30a445d969a5a72f082018386"
+    },
+    {
+      "name": "dry-run.log",
+      "bytes": 855,
+      "sha256": "99ac26a6de131834ea3e4714044a71561f9019b12225108eeba8e3a4a0938ec6"
+    },
+    {
+      "name": "checks.log",
+      "bytes": 104137,
+      "sha256": "e7f019be6a5a25b057764e541299100493e21fa7f0619aaa00ff542b6e9d11f2"
+    },
+    {
+      "name": "checks.trace",
+      "bytes": 19148,
+      "sha256": "015b7cfda893843fd4e95967e2e032be45cfbfd76d9f5451de7450370cf7db15"
+    },
+    {
+      "name": "timing.log",
+      "bytes": 906,
+      "sha256": "ea0b92f13ebff06af1dbf9964ff9cb17c04ec5cab37b09ebecf3fa72eca14b10"
+    },
+    {
+      "name": "status",
+      "bytes": 120,
+      "sha256": "5ead04b55a9a016a972a037c61b01a03feefce366cb88b3849439ca41383672d"
+    },
+    {
+      "name": "SHA256SUMS",
+      "bytes": 247,
+      "sha256": "a4e79bc85f38385f8b3ccd5bb223164418c03b175fce2491ed2b44ac9c042109"
+    },
+    {
+      "name": "checkout/status",
+      "bytes": 27,
+      "sha256": "c494e64cd7e0b39c832c79172583b4c9ffe7523a3c01d9d0029d84689a5dd6bc"
+    }
+  ],
+  "input_files": {
+    "accepted.bundle": {
+      "bytes": 301725456,
+      "sha256": "91659d1b6c1b7685d491470b91c78a91b4b5479c74d33a83079adcf165f0fa45"
+    },
+    "relocation.patch": {
+      "bytes": 36104020,
+      "sha256": "5972bc1947059306c41c7e309da6b99c7c66368ff2f2bc2bad7cb53ad9d44966"
+    },
+    "remote-check.sh": {
+      "bytes": 2038,
+      "sha256": "f583a277881d679eb0faa4a912ce70198aad0af734ae7a139165b828f10e6a35"
+    }
+  },
+  "sha256sums": {
+    "bytes": 247,
+    "sha256": "a4e79bc85f38385f8b3ccd5bb223164418c03b175fce2491ed2b44ac9c042109"
+  },
+  "ssh_and_product_execution_by_reader": false,
+  "post_checks_tree_verification_executed": false
+}

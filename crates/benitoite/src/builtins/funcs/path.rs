@@ -35,7 +35,7 @@ builtin! {
 }
 
 // 結合のたびに上限を確かめ、絶対パスならそれまでの親を捨てる
-// （設計書 03-08「Path」、02-09「一つの操作で作る値の大きさの上限」）。
+// （設計書 03-08「Path」、02-09「Single-operation value size limits」）。
 fn append_child(buf: &mut StrBuf, child: &str) -> Result<(), Stop> {
     if Path::new(child).is_absolute() {
         *buf = StrBuf::new(buf.function());
@@ -206,7 +206,7 @@ mod tests {
     // 関門: 返す値と端のケースを守る（設計書 03-08「Path」）。空の親、隠しファイル、
     // 根を越える ..、絶対パスによる置き換えの退行を捕まえる。既存の表のテストは
     // 本体を呼ばないため、この失敗を捕まえない。差し込み口や公開範囲は加えない。
-    // 組み込みの関数は関数ごとの単体テストで確かめる（設計書 07-03「差分テスト」）。
+    // 組み込みの関数は関数ごとの単体テストで確かめる（設計書 07-03「Differential testing」）。
     use super::*;
     use crate::builtins::funcs::operators::tests::direct;
     use crate::builtins::table::tags;

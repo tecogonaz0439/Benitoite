@@ -1,0 +1,6 @@
+function bad(r: Reference[Integer{v | 0 < v}], o: Option[Integer{v | 0 < v}], x: Integer{v | 0 < v}) -> Unit uses State
+  Reference.set(reference: r, value: Option.unwrapOr(o: o, fallback: -x))
+end function
+function main() -> Unit
+  ()
+end function

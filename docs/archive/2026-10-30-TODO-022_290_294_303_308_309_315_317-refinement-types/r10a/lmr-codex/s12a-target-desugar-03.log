@@ -1,0 +1,667 @@
+⚠ [121/338] Replayed Benitoite.Release.Refinement.TypeSubst
+warning: Benitoite/Release/Refinement/TypeSubst.lean:224:51: This simp argument is unused:
+  rawApply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Ty.rawBind, shiftTypes, Ty.rawBind_shiftTypes, rawBindTys_shiftTypes, Eff.rawBind_shiftTypes,
+    Tel.rawBind_shiftTypes]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [123/338] Replayed Benitoite.Release.Refinement.RangeSubst
+warning: Benitoite/Release/Refinement/RangeSubst.lean:407:6: This simp argument is unused:
+  rawApply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Ty.rawMapRanges, Ty.rawBind, Ty.rawMapRanges_rangesOnly, mapRangesTys_rangesOnly,
+    Eff.rawMapRanges_rangesOnly, Tel.rawMapRanges_rangesOnly, mapIx_rangeAt]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [137/338] Replayed Benitoite.Release.Refinement.ObservationOrder
+warning: Benitoite/Release/Refinement/ObservationOrder.lean:258:27: Try `simp at hm` instead of `simpa using hm`
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: Benitoite/Release/Refinement/ObservationOrder.lean:258:27: Try `simp at hm` instead of `simpa using hm`
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: Benitoite/Release/Refinement/ObservationOrder.lean:258:27: Try `simp at hm` instead of `simpa using hm`
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: Benitoite/Release/Refinement/ObservationOrder.lean:258:27: Try `simp at hm` instead of `simpa using hm`
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: Benitoite/Release/Refinement/ObservationOrder.lean:258:27: Try `simp at hm` instead of `simpa using hm`
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: Benitoite/Release/Refinement/ObservationOrder.lean:258:27: Try `simp at hm` instead of `simpa using hm`
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+⚠ [205/338] Replayed Benitoite.Release.Refinement.TypeShiftExchange
+warning: Benitoite/Release/Refinement/TypeShiftExchange.lean:96:33: Variable name `he` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _he
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [206/338] Replayed Benitoite.Release.Refinement.HandlerAlgebra
+warning: Benitoite/Release/Refinement/HandlerAlgebra.lean:242:22: This simp argument is unused:
+  ← Ty.norm_shiftV
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Ty.norm, Ty.norm_shiftTypes, ← Eff.norm_shiftV, Eff.norm_shiftTypes]
+
+Note: Simp arguments with `←` have the additional effect of removing the other direction from the simp set, even if the simp argument itself is unused. If the hint above does not work, try replacing `←` with `-` to only get that effect and silence this warning.
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/HandlerAlgebra.lean:242:40: This simp argument is unused:
+  Ty.norm_shiftTypes
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Ty.norm, ← Ty.norm_shiftV, ← Eff.norm_shiftV, Eff.norm_shiftTypes]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/HandlerAlgebra.lean:242:60: This simp argument is unused:
+  ← Eff.norm_shiftV
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Ty.norm, ← Ty.norm_shiftV, Ty.norm_shiftTypes, Eff.norm_shiftTypes]
+
+Note: Simp arguments with `←` have the additional effect of removing the other direction from the simp set, even if the simp argument itself is unused. If the hint above does not work, try replacing `←` with `-` to only get that effect and silence this warning.
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/HandlerAlgebra.lean:242:79: This simp argument is unused:
+  Eff.norm_shiftTypes
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Ty.norm, ← Ty.norm_shiftV, Ty.norm_shiftTypes, ← Eff.norm_shiftV]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [211/338] Replayed Benitoite.Release.Refinement.PatternSemantics
+warning: Benitoite/Release/Refinement/PatternSemantics.lean:40:32: This simp argument is unused:
+  Ty.core
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hca, Const.type_core, substTyValues, Ty.bind, Ty.rawBind, Ty.norm, rawBindTys_eq_map,
+    Ty.normTys_eq_map, List.map_map, valEnv, RangeIx.inst_nil] at he
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/PatternSemantics.lean:50:41: This simp argument is unused:
+  Const.type_core
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hca, Ty.core, substTyValues, Ty.bind, Ty.rawBind, Ty.norm, rawBindTys_eq_map, Ty.normTys_eq_map,
+    List.map_map, valEnv, RangeIx.inst_nil, Ty.data.injEq] at he
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/PatternSemantics.lean:66:32: This simp argument is unused:
+  Ty.core
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hca, Const.type_core, substTyValues, Ty.bind, Ty.rawBind, Ty.norm, rawBindTys_eq_map,
+    Ty.normTys_eq_map, List.map_map, valEnv, RangeIx.inst_nil] at he
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/PatternSemantics.lean:66:41: This simp argument is unused:
+  Const.type_core
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hca, Ty.core, substTyValues, Ty.bind, Ty.rawBind, Ty.norm, rawBindTys_eq_map, Ty.normTys_eq_map,
+    List.map_map, valEnv, RangeIx.inst_nil] at he
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/PatternSemantics.lean:83:41: This simp argument is unused:
+  Const.type_core
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hca, Ty.core, substTyValues, Ty.bind, Ty.rawBind, Ty.norm, rawBindTys_eq_map, Ty.normTys_eq_map,
+    List.map_map, valEnv, RangeIx.inst_nil, Ty.list.injEq] at he
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/PatternSemantics.lean:93:41: This simp argument is unused:
+  Const.type_core
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hca, Ty.core, substTyValues, Ty.bind, Ty.rawBind, Ty.norm, rawBindTys_eq_map, Ty.normTys_eq_map,
+    List.map_map, valEnv, RangeIx.inst_nil] at he
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/PatternSemantics.lean:105:41: This simp argument is unused:
+  Const.type_core
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hca, Ty.core, substTyValues, Ty.bind, Ty.rawBind, Ty.norm, rawBindTys_eq_map, Ty.normTys_eq_map,
+    List.map_map, valEnv, RangeIx.inst_nil] at he
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/PatternSemantics.lean:115:41: This simp argument is unused:
+  Const.type_core
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hca, Ty.core, substTyValues, Ty.bind, Ty.rawBind, Ty.norm, rawBindTys_eq_map, Ty.normTys_eq_map,
+    List.map_map, valEnv, RangeIx.inst_nil] at he
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/PatternSemantics.lean:125:41: This simp argument is unused:
+  Const.type_core
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hca, Ty.core, substTyValues, Ty.bind, Ty.rawBind, Ty.norm, rawBindTys_eq_map, Ty.normTys_eq_map,
+    List.map_map, valEnv, RangeIx.inst_nil] at he
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [217/338] Replayed Benitoite.Release.Refinement.AnnotationNormalize
+warning: Benitoite/Release/Refinement/AnnotationNormalize.lean:140:146: This simp argument is unused:
+  id_eq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Val.normAnnotations, Val.mapRangesN, Val.RangesScoped, Ty.mapRanges_rvar_fun,
+    Eff.mapRanges_rvar_fun, Tel.mapRanges_rvar, mapIx_id_fun, List.map_id]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/AnnotationNormalize.lean:171:64: This simp argument is unused:
+  id_eq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Comp.normAnnotations, Comp.mapRangesN, Comp.RangesScoped, BuilderKind.mapRangesN_rvar,
+    Ty.mapRanges_rvar_fun, Eff.mapRanges_rvar_fun, mapIx_id_fun, List.map_id]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [231/338] Replayed Benitoite.Release.Refinement.SubstTyping
+warning: Benitoite/Release/Refinement/SubstTyping.lean:69:62: This simp argument is unused:
+  Ordinary
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [valEnv, Ty.core]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/SubstTyping.lean:492:69: `if_true` has been deprecated: Use `ite_true` instead
+warning: Benitoite/Release/Refinement/SubstTyping.lean:1333:17: This simp argument is unused:
+  substTyValues
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Ty.bind, Ty.norm_rawBind] at hd'
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/SubstTyping.lean:1456:62: This simp argument is unused:
+  Ty.norm_idem
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [substTyValues, Ty.bind, Ty.rawBind, Ty.norm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [233/338] Replayed Benitoite.Release.Refinement.ClosureTyping
+warning: Benitoite/Release/Refinement/ClosureTyping.lean:59:40: Variable name `ha` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ha
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [236/338] Replayed Benitoite.Release.Refinement.Context.Facts
+warning: Benitoite/Release/Refinement/Context/Facts.lean:35:38: This simp argument is unused:
+  Ty.core
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Ty.norm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [251/338] Replayed Benitoite.Release.Refinement.Surface.Aliases
+warning: Benitoite/Release/Refinement/Surface/Aliases.lean:302:6: This simp argument is unused:
+  Ty.rawMapRanges
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [windowAlias, AliasDecl.rangeContext, AliasDecl.context, bindParams, Ty.shiftV, Ctx.rawMapRanges]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [270/338] Replayed Benitoite.Release.Refinement.MatchPaths
+warning: Benitoite/Release/Refinement/MatchPaths.lean:235:51: This simp argument is unused:
+  Capture.closeEffAt
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.length_nil, bindParams, List.reverse_nil, List.map_nil, List.nil_append, liftMany_eq,
+    Ty.shiftV_zero, Capture.closeTyAt, Capture.closeRAt, upSubst_zero,
+    show Ty.shiftV 0 0 = id from funext (fun t => t.shiftV_zero 0),
+    show Pred.shiftV 0 0 = id from funext (fun p => p.shiftV_zero 0), Option.map_id, List.map_id] at hb ⊢
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/MatchPaths.lean:235:70: This simp argument is unused:
+  Capture.closeRAt
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.length_nil, bindParams, List.reverse_nil, List.map_nil, List.nil_append, liftMany_eq,
+    Ty.shiftV_zero, Capture.closeTyAt, Capture.closeEffAt, upSubst_zero,
+    show Ty.shiftV 0 0 = id from funext (fun t => t.shiftV_zero 0),
+    show Pred.shiftV 0 0 = id from funext (fun p => p.shiftV_zero 0), Option.map_id, List.map_id] at hb ⊢
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [271/338] Replayed Benitoite.Release.Refinement.MatchFacts
+warning: Benitoite/Release/Refinement/MatchFacts.lean:20:38: This simp argument is unused:
+  ListRest.binders
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [Pat.binders, restTys]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/MatchFacts.lean:44:12: `if_pos` has been deprecated: Use `ite_eq_left` instead
+warning: Benitoite/Release/Refinement/MatchFacts.lean:59:12: `if_neg` has been deprecated: Use `ite_eq_right` instead
+warning: Benitoite/Release/Refinement/MatchFacts.lean:156:10: `if_neg` has been deprecated: Use `ite_eq_right` instead
+warning: Benitoite/Release/Refinement/MatchFacts.lean:341:6: `if_pos` has been deprecated: Use `ite_eq_left` instead
+warning: Benitoite/Release/Refinement/MatchFacts.lean:435:42: This simp argument is unused:
+  embedConst
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Const.type] at hc'
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/MatchFacts.lean:654:6: `if_pos` has been deprecated: Use `ite_eq_left` instead
+warning: Benitoite/Release/Refinement/MatchFacts.lean:877:14: This simp argument is unused:
+  hut
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [huo, hous]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [274/338] Replayed Benitoite.Release.Refinement.ReferencePreservation
+warning: Benitoite/Release/Refinement/ReferencePreservation.lean:87:8: This simp argument is unused:
+  mapRangeAtoms_rangeAt
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [shiftTypes_zero, Ty.shiftV_of_wf_zero hw, hn, rawBindTys, mapRangesTys, Ty.normTys, instAtoms_nil,
+    Ty.rawBind, Ty.rawMapRanges, Ty.norm, Eff.empty, Eff.rawMapRanges, Eff.rawBind, Eff.norm, substAtoms_nil,
+    instAtoms_nil, rowFails]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/ReferencePreservation.lean:88:8: This simp argument is unused:
+  Eff.rawMapRanges
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [shiftTypes_zero, Ty.shiftV_of_wf_zero hw, hn, rawBindTys, mapRangesTys, Ty.normTys,
+    mapRangeAtoms_rangeAt, instAtoms_nil, Ty.rawBind, Ty.rawMapRanges, Ty.norm, Eff.empty, Eff.rawBind, Eff.norm,
+    substAtoms_nil, instAtoms_nil, rowFails]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/ReferencePreservation.lean:310:10: This simp argument is unused:
+  Tel.rawMapRanges
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [TypeCtx.kinds_eq_map, hks, PrimSig.tel, hns, hps, hr, he, signatureTel, Tel.instR, Tel.substRAt,
+    Tel.mapRanges, Ty.rawMapRanges, Eff.rawMapRanges, Tel.norm, Ty.norm, Ty.normTys, Ty.WF, Tel.WF, Ty.WFList, Eff.WF,
+    Eff.Canonical, Eff.norm, Eff.single, mapRangesTys, mapRangeAtoms_rangeAt, instAtoms_nil]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/ReferencePreservation.lean:310:27: This simp argument is unused:
+  Ty.rawMapRanges
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [TypeCtx.kinds_eq_map, hks, PrimSig.tel, hns, hps, hr, he, signatureTel, Tel.instR, Tel.substRAt,
+    Tel.mapRanges, Tel.rawMapRanges, Eff.rawMapRanges, Tel.norm, Ty.norm, Ty.normTys, Ty.WF, Tel.WF, Ty.WFList, Eff.WF,
+    Eff.Canonical, Eff.norm, Eff.single, mapRangesTys, mapRangeAtoms_rangeAt, instAtoms_nil]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/ReferencePreservation.lean:310:43: This simp argument is unused:
+  Eff.rawMapRanges
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [TypeCtx.kinds_eq_map, hks, PrimSig.tel, hns, hps, hr, he, signatureTel, Tel.instR, Tel.substRAt,
+    Tel.mapRanges, Tel.rawMapRanges, Ty.rawMapRanges, Tel.norm, Ty.norm, Ty.normTys, Ty.WF, Tel.WF, Ty.WFList, Eff.WF,
+    Eff.Canonical, Eff.norm, Eff.single, mapRangesTys, mapRangeAtoms_rangeAt, instAtoms_nil]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/ReferencePreservation.lean:312:10: This simp argument is unused:
+  mapRangesTys
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [TypeCtx.kinds_eq_map, hks, PrimSig.tel, hns, hps, hr, he, signatureTel, Tel.instR, Tel.substRAt,
+    Tel.mapRanges, Tel.rawMapRanges, Ty.rawMapRanges, Eff.rawMapRanges, Tel.norm, Ty.norm, Ty.normTys, Ty.WF, Tel.WF,
+    Ty.WFList, Eff.WF, Eff.Canonical, Eff.norm, Eff.single, mapRangeAtoms_rangeAt, instAtoms_nil]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/ReferencePreservation.lean:312:23: This simp argument is unused:
+  mapRangeAtoms_rangeAt
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [TypeCtx.kinds_eq_map, hks, PrimSig.tel, hns, hps, hr, he, signatureTel, Tel.instR, Tel.substRAt,
+    Tel.mapRanges, Tel.rawMapRanges, Ty.rawMapRanges, Eff.rawMapRanges, Tel.norm, Ty.norm, Ty.normTys, Ty.WF, Tel.WF,
+    Ty.WFList, Eff.WF, Eff.Canonical, Eff.norm, Eff.single, mapRangesTys, instAtoms_nil]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/ReferencePreservation.lean:312:45: This simp argument is unused:
+  instAtoms_nil
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [TypeCtx.kinds_eq_map, hks, PrimSig.tel, hns, hps, hr, he, signatureTel, Tel.instR, Tel.substRAt,
+    Tel.mapRanges, Tel.rawMapRanges, Ty.rawMapRanges, Eff.rawMapRanges, Tel.norm, Ty.norm, Ty.normTys, Ty.WF, Tel.WF,
+    Ty.WFList, Eff.WF, Eff.Canonical, Eff.norm, Eff.single, mapRangesTys, mapRangeAtoms_rangeAt]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [306/338] Replayed Benitoite.Release.Refinement.CoverageRefinement
+warning: Benitoite/Release/Refinement/CoverageRefinement.lean:135:8: `if_pos` has been deprecated: Use `ite_eq_left` instead
+warning: Benitoite/Release/Refinement/CoverageRefinement.lean:165:20: This simp argument is unused:
+  openingEnv
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Pred.open, predBind, termBind, termBind?, Pred.evalWith, Pred.atomReady, Pred.atomValue, termReady,
+    integerAs, observeAs, Term.observe, Term.interpret, Observation.measure, Observation.sort,
+    MatchFacts.observeSlots_length, Val.toTermSlots_eq_map, hlen]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/CoverageRefinement.lean:173:38: This simp argument is unused:
+  openingEnv
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [nonemptyPredicate, Pred.open, predBind, termBind, termBind?, Pred.evalWith, Pred.atomReady,
+    Pred.atomValue, termReady, integerAs, observeAs, Term.observe, Term.interpret, Observation.measure,
+    Observation.sort, MatchFacts.observeSlots_length, Val.toTermSlots_eq_map, hlen, hn]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/CoverageRefinement.lean:196:66: This simp argument is unused:
+  Eff.atoms
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [unobservableFunctionType, Ty.WF, Ty.Sorted, Ty.Declared, Ty.WFList, sortedTys, declaredTys, NamesWF,
+    Eff.WF, Eff.Canonical, Eff.empty, Eff.norm, sortedEff, declaredEff, rowFails]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/CoverageRefinement.lean:196:98: This simp argument is unused:
+  rowFails
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [unobservableFunctionType, Ty.WF, Ty.Sorted, Ty.Declared, Ty.WFList, sortedTys, declaredTys, NamesWF,
+    Eff.WF, Eff.Canonical, Eff.empty, Eff.norm, Eff.atoms, sortedEff, declaredEff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [326/338] Replayed Benitoite.Release.Refinement.TypeSubstCallSites
+warning: Benitoite/Release/Refinement/TypeSubstCallSites.lean:73:84: This simp argument is unused:
+  Ctx.rawMapRanges
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [rangeCtx, Ctx.mapRanges]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✖ [338/338] Building Benitoite.Release.Refinement.Surface.ClauseRangesDesugar (415ms)
+trace: .> LEAN_PATH=<repo>/formal/.lake/build/lib/lean <elan>/toolchains/leanprover--lean4---v4.34.1/bin/lean -M 12288 <repo>/formal/Benitoite/Release/Refinement/Surface/ClauseRangesDesugar.lean -o <repo>/formal/.lake/build/lib/lean/Benitoite/Release/Refinement/Surface/ClauseRangesDesugar.olean -i <repo>/formal/.lake/build/lib/lean/Benitoite/Release/Refinement/Surface/ClauseRangesDesugar.ilean -c <repo>/formal/.lake/build/ir/Benitoite/Release/Refinement/Surface/ClauseRangesDesugar.c --setup <repo>/formal/.lake/build/ir/Benitoite/Release/Refinement/Surface/ClauseRangesDesugar.setup.json --json
+error: Benitoite/Release/Refinement/Surface/ClauseRangesDesugar.lean:153:6: Type mismatch: After simplification, term
+  hret'
+ has type
+  ClauseNormalTransport.ReturnEq P (List.map embedTParam od.tparams ++ C)
+    (some (Ty.shiftV 1 0 ((od.sigR us).continuation (rangeTy σ.val t) (rangeEff σ.val e))) ::
+      List.map (Option.map (Ty.shiftV 1 0))
+        (((rangeCtx σ.val Γ).shiftE od.tparams.length).extendMany (od.sigR us).params))
+    (Option.map (fun x => Ty.shiftV (od.params.length + 1) 0 (shiftTypes od.tparams.length 0 (rangeTy σ.val x).norm)) R)
+    (Option.map (fun x => Ty.shiftV (od.params.length + 1) 0 (shiftTypes od.tparams.length 0 (rangeTy σ.val x))) R)
+but is expected to have type
+  ClauseNormalTransport.ReturnEq P (List.map embedTParam od.tparams ++ C)
+    (some (Ty.shiftV 1 0 ((od.sigR us).continuation (rangeTy σ.val t) (rangeEff σ.val e))) ::
+      List.map (Option.map (Ty.shiftV 1 0))
+        (((rangeCtx σ.val Γ).shiftE od.tparams.length).extendMany (od.sigR us).params))
+    (Option.map
+      (fun x =>
+        Ty.shiftV (od.params.length + 1) 0
+          (shiftTypes od.tparams.length 0 (rangeTy (us ++ σ.val) (Ty.shiftR (nr + 1) 0 x))))
+      R)
+    (Option.map (fun x => Ty.shiftV (od.params.length + 1) 0 (shiftTypes od.tparams.length 0 (rangeTy σ.val x))) R)
+error: Benitoite/Release/Refinement/Surface/ClauseRangesDesugar.lean:156:53: Type mismatch: After simplification, term
+  ht.right
+ has type
+  Ty.RangesScoped ks.length t
+but is expected to have type
+  Ty.RangesScoped (List.length ?m.793) ?m.791
+error: Benitoite/Release/Refinement/Surface/ClauseRangesDesugar.lean:156:4: unsolved goals
+case a.refine_3
+D : Declarations
+P : Refinement.Program
+B : Builtins
+ks : List Scope.Domain.Kind
+op : OpPrim
+Q : NoFailCtx
+Δ : BuilderCtx
+C : TypeCtx
+Γ : Ctx
+Φ : List Pred
+R : Option Ty
+eb : Eff
+o : OpName
+od : OpDecl
+nr n ntys : Nat
+body : Block
+cs : Clauses
+t : Ty
+e : Eff
+ndicts : Nat
+hR : D.Realizes P
+hA : Builtins.ValueAssumptions P B
+σ : Instance ks
+hd : D.ops o = some od
+hl : od.rkinds.length = nr + 1
+hn : NamesWF od.names od.params
+hc : ndicts + n = od.params.length
+hk : ntys = od.tparams.length
+hsc : Tel.RangesScoped od.rkinds.length od.tel
+hw : Tel.WF od.rkinds.length od.tparams.length 0 od.tel
+hΓwf : ∀ (i : Nat) (a : Ty), Γ[i]? = some (some a) → Ty.WF ks.length (List.length C) (List.length Γ) a
+hΓ : ∀ (a : Option Ty), a ∈ Γ → ∀ (t : Ty), a = some t → Ty.RangesScoped ks.length t
+ht : Ty.AnnotationR D.core ks C Γ t ∧ Ty.RangesScoped ks.length t
+he : RowAnnotations D.core ks C Γ [e] ∧ Eff.RangesScoped ks.length e
+hr : ∀ (r : Ty), R = some r → Ty.AnnotationR D.core ks C Γ r ∧ Ty.RangesScoped ks.length r
+hb :
+  ∀ (τ : Instance (od.rkinds ++ ks)),
+    BlockCore P B op Q [] ((od.sigR []).tparams ++ C)
+      ((od.sigR []).context (Γ.mapRanges fun i => RangeIx.rvar (shiftIndex (nr + 1) 0 i)) (Ty.shiftR (nr + 1) 0 t)
+        (Eff.shiftR (nr + 1) 0 e))
+      (liftMany (od.params.length + 1) Φ)
+      (Option.map
+        (fun r => Ty.shiftV (od.params.length + 1) 0 (shiftTypes od.tparams.length 0 (Ty.shiftR (nr + 1) 0 r))) R)
+      Position.other body (Ty.shiftV (od.params.length + 1) 0 (shiftTypes od.tparams.length 0 (Ty.shiftR (nr + 1) 0 t)))
+      (Eff.shiftV (od.params.length + 1) 0 (shiftRowsTypes od.tparams.length 0 (Eff.shiftR (nr + 1) 0 e))) τ.val
+hrest : ClausesCore P B op Q Δ C Γ Φ R eb cs t e σ.val
+hdp : P.ops o = some od
+us : List RangeExpr
+hu : RangesFit us od.rkinds
+hlen : us.length = nr + 1
+hune : us ≠ []
+hsumne : us ++ σ.val ≠ []
+hsigw : (od.sigR us).WF
+hsr : (∀ (a : Ty), a ∈ od.params → Ty.RangesScoped od.rkinds.length a) ∧ Ty.RangesScoped od.rkinds.length od.ret
+ht0 : Ty.Annotation P C (rangeCtx σ.val Γ) (rangeTy σ.val t)
+hctx :
+  (rangeCtx (us ++ σ.val)
+        ((od.sigR []).context (Γ.mapRanges fun i => RangeIx.rvar (shiftIndex us.length 0 i)) (Ty.shiftR us.length 0 t)
+          (Eff.shiftR us.length 0 e))).NormEq
+    ((od.sigR us).context (rangeCtx σ.val Γ) (rangeTy σ.val t) (rangeEff σ.val e))
+hh :
+  HasTypeCQ P B (hideBuilders StoreTy.empty) Q ((od.sigR []).tparams ++ C)
+    (rangeCtx (us ++ σ.val)
+      ((od.sigR []).context (Γ.mapRanges fun i => RangeIx.rvar (shiftIndex (nr + 1) 0 i)) (Ty.shiftR (nr + 1) 0 t)
+        (Eff.shiftR (nr + 1) 0 e)))
+    (liftMany (od.params.length + 1) Φ)
+    (Option.map
+      (fun x =>
+        Ty.shiftV (od.params.length + 1) 0
+          (shiftTypes od.tparams.length 0 (rangeTy (us ++ σ.val) (Ty.shiftR (nr + 1) 0 x))))
+      R)
+    (Comp.instR (us ++ σ.val) (desugarBlock op Position.other body))
+    (Ty.shiftV (od.params.length + 1) 0
+      (shiftTypes od.tparams.length 0 (rangeTy (us ++ σ.val) (Ty.shiftR (nr + 1) 0 t))))
+    (Eff.shiftV (od.params.length + 1) 0
+      (shiftRowsTypes od.tparams.length 0 (rangeEff (us ++ σ.val) (Eff.shiftR (nr + 1) 0 e))))
+hh' :
+  HasTypeCQ P B (hideBuilders StoreTy.empty) Q ((od.sigR []).tparams ++ C)
+    ((od.sigR us).context (rangeCtx σ.val Γ) (rangeTy σ.val t) (rangeEff σ.val e)) (liftMany (od.params.length + 1) Φ)
+    (Option.map
+      (fun x =>
+        Ty.shiftV (od.params.length + 1) 0
+          (shiftTypes od.tparams.length 0 (rangeTy (us ++ σ.val) (Ty.shiftR (nr + 1) 0 x))))
+      R)
+    (Comp.instR (us ++ σ.val) (desugarBlock op Position.other body))
+    (Ty.shiftV (od.params.length + 1) 0
+      (shiftTypes od.tparams.length 0 (rangeTy (us ++ σ.val) (Ty.shiftR (nr + 1) 0 t))))
+    (Eff.shiftV (od.params.length + 1) 0
+      (shiftRowsTypes od.tparams.length 0 (rangeEff (us ++ σ.val) (Eff.shiftR (nr + 1) 0 e))))
+hbody :
+  Comp.instR us
+      (match σ.val with
+      | [] => desugarBlock op Position.other body
+      | x => Comp.mapRangesN (liftRanges (nr + 1) (rangeAt 0 σ.val)) (desugarBlock op Position.other body)) =
+    Comp.instR (us ++ σ.val) (desugarBlock op Position.other body)
+sg : OpSig := od.sigR us
+Rt : Option Ty := Option.map (rangeTy σ.val) R
+hret : ClauseNormalTransport.ReturnEq P C (rangeCtx σ.val Γ) (Option.map Ty.norm Rt) Rt
+hret' :
+  ClauseNormalTransport.ReturnEq P (sg.tparams ++ C)
+    (some (Ty.shiftV 1 0 (sg.continuation (rangeTy σ.val t) (rangeEff σ.val e))) ::
+      List.map (Option.map (Ty.shiftV 1 0)) (((rangeCtx σ.val Γ).shiftE (List.length sg.tparams)).extendMany sg.params))
+    (Option.map (fun r => Ty.shiftV (sg.params.length + 1) 0 (shiftTypes (List.length sg.tparams) 0 r))
+      (Option.map Ty.norm Rt))
+    (Option.map (fun r => Ty.shiftV (sg.params.length + 1) 0 (shiftTypes (List.length sg.tparams) 0 r)) Rt)
+⊢ Ty.shiftV (od.params.length + 1) 0
+      (shiftTypes od.tparams.length 0 (rangeTy (us ++ σ.val) (Ty.shiftR (nr + 1) 0 t)).norm) =
+    Ty.shiftV (sg.params.length + 1) 0 (shiftTypes (List.length sg.tparams) 0 (rangeTy σ.val t).norm)
+error: Benitoite/Release/Refinement/Surface/ClauseRangesDesugar.lean:158:54: Type mismatch: After simplification, term
+  he.right
+ has type
+  Eff.RangesScoped ks.length e
+but is expected to have type
+  Eff.RangesScoped (List.length ?m.794) ?m.792
+error: Benitoite/Release/Refinement/Surface/ClauseRangesDesugar.lean:158:4: unsolved goals
+case a.refine_4
+D : Declarations
+P : Refinement.Program
+B : Builtins
+ks : List Scope.Domain.Kind
+op : OpPrim
+Q : NoFailCtx
+Δ : BuilderCtx
+C : TypeCtx
+Γ : Ctx
+Φ : List Pred
+R : Option Ty
+eb : Eff
+o : OpName
+od : OpDecl
+nr n ntys : Nat
+body : Block
+cs : Clauses
+t : Ty
+e : Eff
+ndicts : Nat
+hR : D.Realizes P
+hA : Builtins.ValueAssumptions P B
+σ : Instance ks
+hd : D.ops o = some od
+hl : od.rkinds.length = nr + 1
+hn : NamesWF od.names od.params
+hc : ndicts + n = od.params.length
+hk : ntys = od.tparams.length
+hsc : Tel.RangesScoped od.rkinds.length od.tel
+hw : Tel.WF od.rkinds.length od.tparams.length 0 od.tel
+hΓwf : ∀ (i : Nat) (a : Ty), Γ[i]? = some (some a) → Ty.WF ks.length (List.length C) (List.length Γ) a
+hΓ : ∀ (a : Option Ty), a ∈ Γ → ∀ (t : Ty), a = some t → Ty.RangesScoped ks.length t
+ht : Ty.AnnotationR D.core ks C Γ t ∧ Ty.RangesScoped ks.length t
+he : RowAnnotations D.core ks C Γ [e] ∧ Eff.RangesScoped ks.length e
+hr : ∀ (r : Ty), R = some r → Ty.AnnotationR D.core ks C Γ r ∧ Ty.RangesScoped ks.length r
+hb :
+  ∀ (τ : Instance (od.rkinds ++ ks)),
+    BlockCore P B op Q [] ((od.sigR []).tparams ++ C)
+      ((od.sigR []).context (Γ.mapRanges fun i => RangeIx.rvar (shiftIndex (nr + 1) 0 i)) (Ty.shiftR (nr + 1) 0 t)
+        (Eff.shiftR (nr + 1) 0 e))
+      (liftMany (od.params.length + 1) Φ)
+      (Option.map
+        (fun r => Ty.shiftV (od.params.length + 1) 0 (shiftTypes od.tparams.length 0 (Ty.shiftR (nr + 1) 0 r))) R)
+      Position.other body (Ty.shiftV (od.params.length + 1) 0 (shiftTypes od.tparams.length 0 (Ty.shiftR (nr + 1) 0 t)))
+      (Eff.shiftV (od.params.length + 1) 0 (shiftRowsTypes od.tparams.length 0 (Eff.shiftR (nr + 1) 0 e))) τ.val
+hrest : ClausesCore P B op Q Δ C Γ Φ R eb cs t e σ.val
+hdp : P.ops o = some od
+us : List RangeExpr
+hu : RangesFit us od.rkinds
+hlen : us.length = nr + 1
+hune : us ≠ []
+hsumne : us ++ σ.val ≠ []
+hsigw : (od.sigR us).WF
+hsr : (∀ (a : Ty), a ∈ od.params → Ty.RangesScoped od.rkinds.length a) ∧ Ty.RangesScoped od.rkinds.length od.ret
+ht0 : Ty.Annotation P C (rangeCtx σ.val Γ) (rangeTy σ.val t)
+hctx :
+  (rangeCtx (us ++ σ.val)
+        ((od.sigR []).context (Γ.mapRanges fun i => RangeIx.rvar (shiftIndex us.length 0 i)) (Ty.shiftR us.length 0 t)
+          (Eff.shiftR us.length 0 e))).NormEq
+    ((od.sigR us).context (rangeCtx σ.val Γ) (rangeTy σ.val t) (rangeEff σ.val e))
+hh :
+  HasTypeCQ P B (hideBuilders StoreTy.empty) Q ((od.sigR []).tparams ++ C)
+    (rangeCtx (us ++ σ.val)
+      ((od.sigR []).context (Γ.mapRanges fun i => RangeIx.rvar (shiftIndex (nr + 1) 0 i)) (Ty.shiftR (nr + 1) 0 t)
+        (Eff.shiftR (nr + 1) 0 e)))
+    (liftMany (od.params.length + 1) Φ)
+    (Option.map
+      (fun x =>
+        Ty.shiftV (od.params.length + 1) 0
+          (shiftTypes od.tparams.length 0 (rangeTy (us ++ σ.val) (Ty.shiftR (nr + 1) 0 x))))
+      R)
+    (Comp.instR (us ++ σ.val) (desugarBlock op Position.other body))
+    (Ty.shiftV (od.params.length + 1) 0
+      (shiftTypes od.tparams.length 0 (rangeTy (us ++ σ.val) (Ty.shiftR (nr + 1) 0 t))))
+    (Eff.shiftV (od.params.length + 1) 0
+      (shiftRowsTypes od.tparams.length 0 (rangeEff (us ++ σ.val) (Eff.shiftR (nr + 1) 0 e))))
+hh' :
+  HasTypeCQ P B (hideBuilders StoreTy.empty) Q ((od.sigR []).tparams ++ C)
+    ((od.sigR us).context (rangeCtx σ.val Γ) (rangeTy σ.val t) (rangeEff σ.val e)) (liftMany (od.params.length + 1) Φ)
+    (Option.map
+      (fun x =>
+        Ty.shiftV (od.params.length + 1) 0
+          (shiftTypes od.tparams.length 0 (rangeTy (us ++ σ.val) (Ty.shiftR (nr + 1) 0 x))))
+      R)
+    (Comp.instR (us ++ σ.val) (desugarBlock op Position.other body))
+    (Ty.shiftV (od.params.length + 1) 0
+      (shiftTypes od.tparams.length 0 (rangeTy (us ++ σ.val) (Ty.shiftR (nr + 1) 0 t))))
+    (Eff.shiftV (od.params.length + 1) 0
+      (shiftRowsTypes od.tparams.length 0 (rangeEff (us ++ σ.val) (Eff.shiftR (nr + 1) 0 e))))
+hbody :
+  Comp.instR us
+      (match σ.val with
+      | [] => desugarBlock op Position.other body
+      | x => Comp.mapRangesN (liftRanges (nr + 1) (rangeAt 0 σ.val)) (desugarBlock op Position.other body)) =
+    Comp.instR (us ++ σ.val) (desugarBlock op Position.other body)
+sg : OpSig := od.sigR us
+Rt : Option Ty := Option.map (rangeTy σ.val) R
+hret : ClauseNormalTransport.ReturnEq P C (rangeCtx σ.val Γ) (Option.map Ty.norm Rt) Rt
+hret' :
+  ClauseNormalTransport.ReturnEq P (sg.tparams ++ C)
+    (some (Ty.shiftV 1 0 (sg.continuation (rangeTy σ.val t) (rangeEff σ.val e))) ::
+      List.map (Option.map (Ty.shiftV 1 0)) (((rangeCtx σ.val Γ).shiftE (List.length sg.tparams)).extendMany sg.params))
+    (Option.map (fun r => Ty.shiftV (sg.params.length + 1) 0 (shiftTypes (List.length sg.tparams) 0 r))
+      (Option.map Ty.norm Rt))
+    (Option.map (fun r => Ty.shiftV (sg.params.length + 1) 0 (shiftTypes (List.length sg.tparams) 0 r)) Rt)
+⊢ Eff.shiftV (od.params.length + 1) 0
+      (shiftRowsTypes od.tparams.length 0 (rangeEff (us ++ σ.val) (Eff.shiftR (nr + 1) 0 e)).norm) =
+    Eff.shiftV (sg.params.length + 1) 0 (shiftRowsTypes (List.length sg.tparams) 0 (rangeEff σ.val e).norm)
+warning: Benitoite/Release/Refinement/Surface/ClauseRangesDesugar.lean:156:92: This simp argument is unused:
+  hlen
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [rangeTy_shiftR_outer _ _ _ hune (by simpa only [σ.property.1] using ht.2), Ty.norm_shiftV,
+    Ty.norm_shiftTypes, Ty.norm_idem]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/Surface/ClauseRangesDesugar.lean:157:44: This simp argument is unused:
+  Ty.norm_idem
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [rangeTy_shiftR_outer _ _ _ hune (by simpa only [σ.property.1] using ht.2), hlen, Ty.norm_shiftV,
+    Ty.norm_shiftTypes]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/Surface/ClauseRangesDesugar.lean:158:93: This simp argument is unused:
+  hlen
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [rangeEff_shiftR_outer _ _ _ hune (by simpa only [σ.property.1] using he.2), Eff.norm_shiftV,
+    Eff.norm_shiftTypes, Eff.norm_idem]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Benitoite/Release/Refinement/Surface/ClauseRangesDesugar.lean:159:46: This simp argument is unused:
+  Eff.norm_idem
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [rangeEff_shiftR_outer _ _ _ hune (by simpa only [σ.property.1] using he.2), hlen, Eff.norm_shiftV,
+    Eff.norm_shiftTypes]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Some required targets logged failures:
+- Benitoite.Release.Refinement.Surface.ClauseRangesDesugar
+error: build failed

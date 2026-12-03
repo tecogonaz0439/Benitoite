@@ -1,4 +1,4 @@
-import Benitoite.Exchange.Convert
+import Benitoite.Exchange.StandardCatalog
 
 open Lean Benitoite.Exchange
 
@@ -341,7 +341,8 @@ structure Mismatch where
   actualDefinition : CoreDef
   deriving ToJson
 
-def compareInput (atoms : Eff) (operators : List OperatorEntry) (input : Input)
+private def compareInputWith (encodeCore : CoreDef → Except String CoreDef)
+    (atoms : Eff) (operators : List OperatorEntry) (input : Input)
     (summary : Summary) : Except String (Summary × List Mismatch) := do
   let mut s := summary
   let mut failures := []
@@ -380,6 +381,7 @@ def compareInput (atoms : Eff) (operators : List OperatorEntry) (input : Input)
           s := { s with constructions := increment s.constructions f }
         for f in features.eraseDups do
           s := { s with constructionUnits := increment s.constructionUnits f }
+        let expected ← encodeCore expected
         let expectedJson := canonicalJson (toJson expected)
         let actualJson := canonicalJson (toJson core)
         if let some (path, e, a) := difference "definition" expectedJson actualJson then
@@ -415,34 +417,63 @@ def printSummary (group : String) (s : Summary) : IO Unit := do
   if s.programElements.any (fun p => p.1 == "no user function") then
     IO.println s!"{group} outOfScope element: no user function: functions=0, programs={(s.programElements.find? (fun p => p.1 == "no user function")).map Prod.snd |>.getD 0}"
 
-def run (args : List String) : IO UInt32 := do
-  let [file, report] := args | throw (IO.userError "usage: desugarDiff corpus.json report.json")
-  let raw ← IO.FS.readFile file
-  let json ← IO.ofExcept (Json.parse raw)
-  let corpus ← IO.ofExcept (readCorpus json)
-  -- 原子は版の変換の後の形から集める（旧版の原子は明示の Top を持つ）。
-  let atoms := (collectAtoms (← IO.ofExcept (exchangeJson "corpus" json))).eraseDups
+/-- 脱糖した項を corpus の期待コアと同じ形式で書く（設計書 07-04「Exchange format versions」）。
+発行の適用は脱糖の結果の通常の適用のまま比べる。
+`issuePathBases` は E_PathBasesApply の一歩で現れる実行時の形であり、ソース由来の核は持たない
+（設計書 01-12「State typing with refinements」の `Comp.Source`）。処理系の書き出しも IR の通常の適用を書く。
+核の型実引数の篩は書き換えない。処理系の IR も呼び出しの型実引数の篩を残す（設計書 02-06「Core IR」）。 -/
+private partial def encodeV19Core : Json → Except String Json
+  | .arr items => return .arr (← items.mapM encodeV19Core)
+  | value@(.obj fields) => do
+    if fields.contains "opaque" then
+      let .opaque name ix ← decodeTy value | throw "invalid desugared opaque type"
+      return encodeTy (.opaqueApp name [] ix)
+    return Json.mkObj (← fields.toArray.toList.mapM fun (key, child) => do
+      return (key, ← encodeV19Core child))
+  | value => pure value
+
+private def compareCorpus (encodeCore : CoreDef → Except String CoreDef)
+    (inputs : List Input) (operators : List OperatorEntry)
+    (atoms : Eff) (raw : Json) (report : String) : IO UInt32 := do
   let initial : Summary := {
     constructions := extensionNames.map (fun n => (n, 0))
     constructionUnits := extensionNames.map (fun n => (n, 0)) }
   let mut golden := initial
   let mut random := initial
   let mut mismatches : List Mismatch := []
-  for input in corpus.inputs do
+  for input in inputs do
     if input.group != "golden" && input.group != "random" then throw (IO.userError "unknown corpus group")
     let summary := if input.group == "golden" then golden else random
-    let (updated, failures) ← IO.ofExcept (compareInput atoms corpus.operators input summary)
+    let (updated, failures) ← IO.ofExcept (compareInputWith encodeCore atoms operators input summary)
     if input.group == "golden" then golden := updated else random := updated
     mismatches := mismatches ++ failures
   printSummary "golden" golden
   printSummary "random" random
   for m in mismatches do
     IO.println s!"mismatch: {m.group}/{m.input}: {m.definition}: {m.path}"
-  -- Top でない範囲の数。全て Top だけの入力の一致を範囲の比較の成功に数えないための件数である（L50.2）。
-  let nonTop := countNonTopRanges (← IO.ofExcept (exchangeJson "corpus" json))
+  -- Top でない範囲の数。全て Top だけの入力の一致を範囲の比較の成功に数えないための件数である。
+  let nonTop := countNonTopRanges raw
   IO.FS.writeFile report ((Json.mkObj [("golden", toJson golden), ("random", toJson random),
     ("mismatches", toJson mismatches), ("nonTopRanges", toJson nonTop)]).pretty ++ "\n")
   return if mismatches.isEmpty then 0 else 1
+
+def run (args : List String) : IO UInt32 := do
+  let read := fun file => do IO.ofExcept (Json.parse (← IO.FS.readFile file))
+  match args with
+  | [file, builtins, stdlib, report] =>
+    let doc ← V19.loadStandardDocument
+    let json ← read file
+    let (_, rows) ← IO.ofExcept (doc.readInputs json (← read builtins) (← read stdlib))
+    if rows.isEmpty then throw (IO.userError "empty comparison corpus")
+    let inputs ← IO.ofExcept (rows.mapM fun row => do
+      if row.1.excluded.isEmpty then
+        return (← doc.comparisonInput row).1
+      return row.1)
+    let encodeCore (core : CoreDef) : Except String CoreDef :=
+      encodeV19Core (toJson core) >>= fromJson?
+    let atoms := (collectAtoms (toJson inputs) ++ collectAtoms (toJson doc.operators)).eraseDups
+    compareCorpus encodeCore inputs doc.operators atoms json report
+  | _ => throw (IO.userError "usage: desugarDiff corpus.json builtins.json stdlib.json report.json")
 
 def main (args : List String) : IO UInt32 := do
   try run args catch e =>

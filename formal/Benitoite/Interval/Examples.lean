@@ -7,7 +7,7 @@ import Benitoite.Interval.BudgetWhole
 
 同じ Surface 入力を二つの実際の入口へ渡す。期待する値・引数・演算・キーは
 手で固定し、解析結果から評価の期待値を作らない。VM との一致は扱わない
-（設計書 01-12「区間解析の閉じた対象入力の評価」）。
+（設計書 01-12「Closed target-input evaluation in interval analysis」）。
 -/
 namespace Benitoite.Interval.Examples
 open Benitoite.Surface Benitoite.Release BudgetAnalysis

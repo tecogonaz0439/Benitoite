@@ -1,4 +1,4 @@
-//! File の組み込みの操作（設計書 03-07「File」、02-09「一つの操作で作る値の大きさの上限」）。
+//! File の組み込みの操作（設計書 03-07「File」、02-09「Single-operation value size limits」）。
 
 use crate::builtins::iface::IoCtx;
 use crate::builtins::iface::IoReply;
@@ -197,7 +197,7 @@ pub(super) fn read_all_limited(
 ) -> Result<Vec<u8>, IoFailure> {
     let mut bytes = Vec::new();
     // 上限より 1 バイト多い分まで読み、VM 側で値を作る前に判定する
-    // （設計書 02-09「一つの操作で作る値の大きさの上限」）。
+    // （設計書 02-09「Single-operation value size limits」）。
     reader
         .take(limit.saturating_add(1))
         .read_to_end(&mut bytes)?;
@@ -210,7 +210,7 @@ pub(super) fn read_line_limited(
 ) -> Result<Option<Vec<u8>>, IoFailure> {
     let mut bytes = Vec::new();
     // 行末の CRLF は値に含めないので、内容の上限に 2 バイトを加えて読む
-    // （設計書 02-09「一つの操作で作る値の大きさの上限」）。
+    // （設計書 02-09「Single-operation value size limits」）。
     let count = reader
         .take(limit.saturating_add(2))
         .read_until(b'\n', &mut bytes)?;
@@ -228,7 +228,7 @@ pub(super) fn result_error<'c, 'e>(
 }
 
 /// 外部入力の大きさの超過を、値を作る操作の超過と区別する
-/// （設計書 02-09「一つの操作で作る値の大きさの上限」）。
+/// （設計書 02-09「Single-operation value size limits」）。
 pub(super) fn check_input_size(
     len: usize,
     limit: u64,
@@ -286,7 +286,7 @@ pub(super) fn complete_line<'c, 'e>(
         }
         Err(failure) => return result_error(ctx, failure, function),
     };
-    // LF がなくても末尾の CR を一つ除く（設計書 03-07「共通の規則」）。
+    // LF がなくても末尾の CR を一つ除く（設計書 03-07「Common rules」）。
     if bytes.last() == Some(&b'\n') {
         bytes.pop();
     }
@@ -652,7 +652,7 @@ fn directory_job(path: &Path, recursive: bool, function: &'static str) -> PathIn
     )?
     .map(|mut paths| {
         // Path の Ord は構成要素ごとの比較なので、相対パス全体の UTF-8 バイト列を比べる
-        // （設計書 03-07「共通の規則」「File」）。UTF-8 は列挙するときに検査済み。
+        // （設計書 03-07「Common rules」「File」）。UTF-8 は列挙するときに検査済み。
         paths.sort_by(|a, b| {
             a.to_str()
                 .map(str::as_bytes)
@@ -907,7 +907,7 @@ fn info_done<'c, 'e>(
     };
     let modified =
         ctx.alloc_fields(FieldsKind::Ctor, tags::RECORD, &[Value::Int(info.modified)])?;
-    // File.Info の宣言の順は kind, size, modified（設計書 02-06「脱糖」）。
+    // File.Info の宣言の順は kind, size, modified（設計書 02-06「Desugaring」）。
     let info = ctx.alloc_fields(
         FieldsKind::Ctor,
         tags::RECORD,
@@ -1053,7 +1053,7 @@ builtin! {
                 let reader = resource.as_any_mut().downcast_mut::<FileReader>()
                     .ok_or_else(|| Stop::Internal("File.readChunk requires File.Reader".into()))?;
                 // 小さく返る read でも続け、必要な分だけ確保する。readLine の読みかけも使う
-                // （設計書 03-07「File」、02-09「一つの操作で作る値の大きさの上限」）。
+                // （設計書 03-07「File」、02-09「Single-operation value size limits」）。
                 let mut bytes = Vec::new();
                 Ok((&mut reader.0).take(maximum).read_to_end(&mut bytes)
                     .map(|_| bytes).map_err(IoFailure::from))
@@ -1203,7 +1203,7 @@ impl OsResource for FileWriter {
 impl Drop for FileWriter {
     fn drop(&mut self) {
         // 束縛の文の未解放の Writer は、実行を捨てるときに書き出さない
-        // （設計書 02-09「リソースの追跡」）。BufWriter の drop に任せない。
+        // （設計書 02-09「Resource tracking」）。BufWriter の drop に任せない。
         if let Some(writer) = self.writer.take() {
             drop(writer.into_parts());
         }
@@ -1316,7 +1316,7 @@ pub const RESOURCE_DECLS: &[BuiltinDecl] = &[
 
 /// PathIn の一欄に保持した同じ String を、旧入口と共通の実処理へ渡す。
 /// 値の再確保・再検査をせず、待つ仕事へは既存のホスト側 PathBuf だけを渡す
-/// （設計書 02-08「組み込みの関数の呼び出し」、03-07「File」）。
+/// （設計書 02-08「Calling built-in functions」、03-07「File」）。
 fn retained_path<'c, 'e>(ctx: &IoCtx<'c, 'e>, path: Value<'e>) -> Result<&'c str, Stop> {
     if ctx.fields_header(path) != Some((FieldsKind::Ctor, tags::RECORD))
         || ctx.fields_len(path) != Some(1)

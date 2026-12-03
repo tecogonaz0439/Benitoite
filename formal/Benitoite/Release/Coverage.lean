@@ -5,7 +5,7 @@ import Benitoite.Release.CoverageTypes
 /-!
 # 契約名を持つ型の網羅性判定と健全性
 
-設計書 02-05「本体の後の検査」の有用性の手順を定義し、照合・区間・リストの補題から判定の健全性を証明する。
+設計書 02-05「Post-body checks」の有用性の手順を定義し、照合・区間・リストの補題から判定の健全性を証明する。
 型の置換では関数型の契約名を保持し、パターン照合の意味と位置による判定を維持する。
 `none` だけを健全性の主張に使う。反例は、実在する値とは限らない（残りの値や空の型の構成子も含む）。
 網羅性・束縛の左辺・選ばれない選択肢の保証を、既存と同じ前提・結論で保持する。
@@ -18,7 +18,7 @@ def CtorsComplete (P : Program) (ctors : DataName → List ConName) : Prop :=
   ∀ c cd, P.cons c = some cd → c ∈ ctors cd.data
 
 /-- 一つの本体から見て、将来の形を考慮するデータ型の指定。
-宣言そのものの属性とは分ける（設計書 02-05「本体の後の検査」）。 -/
+宣言そのものの属性とは分ける（設計書 02-05「Post-body checks」）。 -/
 abbrev CoverageView := DataName → Bool
 
 /-- 既存の閉じた宣言についての判定を保つ view。 -/
@@ -214,7 +214,7 @@ def shapes (P : Program) (ctors : DataName → List ConName) (ty : Ty)
   | _ => [.other]
 
 /-- view 付き判定の列挙。既知の形の順序を保ち、指定された data にだけ将来の形を足す。
-view 付き判定の全再帰で同じ指定を使う（設計書 02-05「本体の後の検査」）。 -/
+view 付き判定の全再帰で同じ指定を使う（設計書 02-05「Post-body checks」）。 -/
 def shapesWithView (P : Program) (ctors : DataName → List ConName) (view : CoverageView)
     (ty : Ty) (column : List Pat) : List Shape :=
   shapes P ctors ty column ++ match ty with
@@ -1572,7 +1572,7 @@ def useful (P : Program) (ctors : DataName → List ConName) (tys : List Ty)
     (rows : List (List Pat)) (q : List Pat) : Option (List CoverageWitness) :=
   usefulWithView P ctors closedView tys rows q
 
-/-- 設計書 02-05「本体の後の検査」の行列を位置付きで集める。前の分岐はガードなし、同じ分岐はガードを問わない。 -/
+/-- 設計書 02-05「Post-body checks」の行列を位置付きで集める。前の分岐はガードなし、同じ分岐はガードを問わない。 -/
 def precedingAlternatives (arms : List Arm) (i j : Nat) : List ((Nat × Nat) × Pat) :=
   (arms.take i).zipIdx.flatMap (fun (arm, k) =>
     if arm.guard.isNone then arm.alts.zipIdx.map (fun (alt, l) => ((k, l), alt.pat)) else []) ++

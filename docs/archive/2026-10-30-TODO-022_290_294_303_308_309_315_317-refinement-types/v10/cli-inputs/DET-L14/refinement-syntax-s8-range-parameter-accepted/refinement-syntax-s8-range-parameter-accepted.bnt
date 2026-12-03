@@ -1,0 +1,10 @@
+// spec: 01-02 Grammar
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+function readInput[range R: path](path: Scope.PathIn[R]) -> Result[String, IOError] uses File.Read[R]
+  return File.readTextIn(path: path)
+end function
+
+function main() -> Unit
+  ()
+end function

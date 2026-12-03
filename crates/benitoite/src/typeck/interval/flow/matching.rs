@@ -1,5 +1,5 @@
 //! 整数だけの照合値と認定した Range の Result から、腕の環境と guard の真枝を作る
-//! （設計書 02-05「区間解析のmatchとguard」）。
+//! （設計書 02-05「match and guards in interval analysis」）。
 
 use super::*;
 

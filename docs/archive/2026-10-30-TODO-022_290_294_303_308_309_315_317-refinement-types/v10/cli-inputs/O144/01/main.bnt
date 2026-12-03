@@ -1,0 +1,5 @@
+function main() -> Unit
+  bind x: Integer{v | 1 < v and v < 4} <- 3
+  bind s: String{v | String.byteLength(v) = 3 and v = "abc"} <- "abc"
+  ()
+end function

@@ -1,5 +1,5 @@
 //! 整数の種類を保った加減算・定数倍・負号・整数除算・剰余の正常区間と失敗候補
-//! （設計書 02-05「区間解析のInteger64算術」）。
+//! （設計書 02-05「Integer64 arithmetic in interval analysis」）。
 
 use super::domain::{IntKind, Interval};
 use super::identity::Origin;
@@ -133,7 +133,7 @@ impl Operation {
                 if kind == IntKind::UnsignedInteger64 {
                     // 端点は対象型の値域内なので各値は u64 に収まる。最大値同士の
                     // 積も u128 に収まり、型域と比べる前に i128 へ戻さない
-                    // （設計書 02-05「区間解析のInteger64算術」）。
+                    // （設計書 02-05「Integer64 arithmetic in interval analysis」）。
                     let constant = u128::from(u64::try_from(constant).ok()?);
                     let low = u128::from(u64::try_from(low).ok()?);
                     let high = u128::from(u64::try_from(high).ok()?);

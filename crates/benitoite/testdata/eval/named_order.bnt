@@ -1,4 +1,4 @@
-// spec: 01-08 評価順序
+// spec: 01-08 Evaluation order
 import Benitoite.Unofficial.IO.Console
 type Callback = function(a: Integer, b: Integer) -> Integer
 function factory() -> Callback uses Console.Write

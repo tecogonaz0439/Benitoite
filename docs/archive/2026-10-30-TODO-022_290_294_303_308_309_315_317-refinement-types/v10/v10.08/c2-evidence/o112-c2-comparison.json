@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "before_commit": "138d6785cb6e70880d55d47187ee5e94b04678a1",
+  "before_tree": "d6ae5a60a38c077468f4db5b61e46544c701fc6f",
+  "candidate_commit": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+  "candidate_tree": "d60020d86ba5ed277fd3aa3ef9fcb061fd2255a2",
+  "baseline_commit": "80e8127a4f7edff946529153b2002666cc35edc1",
+  "package_files_equal": 57,
+  "original_package_files_retained": 52,
+  "original_removed": 0,
+  "added_since_baseline": 5,
+  "associated_golden_cases_equal": 50,
+  "unchanged_test_source_files": 15,
+  "all_12_limited_callsites_source_sha_match_c1": true,
+  "counts": {
+    "limited_cli_source_positions": 9,
+    "package_command_positions": 6,
+    "cli_process_shared_positions": 2,
+    "test_command_doc_positions": 1,
+    "memory_source_positions": 2,
+    "named_check_path_source_positions": 1,
+    "shared_doc_examples_source_positions": 1
+  },
+  "changed_reviewed_sources": [
+    {
+      "path": "crates/benitoite/src/cli/tools/args.rs",
+      "before_sha256": "4a3b6755a5e1bbcfa31408b537d3484fb1b11e20478caef8427d801265b3cfdc",
+      "after_sha256": "14447ead172abfd8f259f902e6c7782a5d6fee8489aa6705cb3d393db9171751",
+      "full_line_comment_removed_sha256": "bd1c638c7fe6bea6cb99e3221491dada1b8335a56b2f08bfec8a21f3c92adbc7",
+      "reviewed_diff_comments_only": true
+    },
+    {
+      "path": "crates/benitoite/src/modules/mod.rs",
+      "before_sha256": "da439d52dc38077df01dec5041a5386de16fac615d7567e0e60403a143c13ffb",
+      "after_sha256": "77c240f20659082da195dcbf7ab48ae59c0b0750b6d568c38553b3911dce27a1",
+      "full_line_comment_removed_sha256": "c4e0c90c57d2fb0471882242975249cd2acc6e4a3308f9d202c4988bbab0f841",
+      "reviewed_diff_comments_only": true
+    },
+    {
+      "path": "crates/benitoite/src/pipeline.rs",
+      "before_sha256": "a6cfdc7ccd13edd45eb9805d8a8100e0ac0b8d28915a796c751ff6bf852f52b8",
+      "after_sha256": "dca88d0405757940c1993a82641570459461187059674c341e58d54dee4f09ff",
+      "full_line_comment_removed_sha256": "d5abe3ad2c99b78d810e11de0bd20263c24fa44e16fea30847733fbf42416d74",
+      "reviewed_diff_comments_only": true
+    }
+  ],
+  "documents": [
+    {
+      "document": "docs/reference/benitoite.md",
+      "before_sha256": "993aabb3ddd6268e06efbce975c3bbc35a498fa276569ce5e7aeb9aabb2ffe0b",
+      "after_sha256": "a9ebcd99c3fe21e3a0a666c9a909b65ae4ad00f3eb94cef3302ba2434df875cf",
+      "all_fenced_blocks_equal": true,
+      "example_count": 46,
+      "project_candidates": 2
+    },
+    {
+      "document": "docs/design/01-spec/01-04-types-basic.md",
+      "before_sha256": "8c0ccaca7fcf4ae16955fe53fbf975deafcacba9140b14cc3fe8f7c65b887c13",
+      "after_sha256": "8c0ccaca7fcf4ae16955fe53fbf975deafcacba9140b14cc3fe8f7c65b887c13",
+      "all_fenced_blocks_equal": true,
+      "example_count": 6,
+      "project_candidates": 0
+    },
+    {
+      "document": "crates/benitoite/skill/SKILL.md",
+      "before_sha256": "cd2e45b613b4345c910dc40ea3b36a3461794005cb9f3b8facc992998400e31e",
+      "after_sha256": "cd2e45b613b4345c910dc40ea3b36a3461794005cb9f3b8facc992998400e31e",
+      "all_fenced_blocks_equal": true,
+      "example_count": 2,
+      "project_candidates": 0
+    },
+    {
+      "document": "crates/benitoite/skill/references/idioms.md",
+      "before_sha256": "ff0b5569b94bcfd93d3e53cb095f00c01a270b11ecbc2efe13600d0f4c239623",
+      "after_sha256": "ff0b5569b94bcfd93d3e53cb095f00c01a270b11ecbc2efe13600d0f4c239623",
+      "all_fenced_blocks_equal": true,
+      "example_count": 31,
+      "project_candidates": 0
+    },
+    {
+      "document": "crates/benitoite/skill/references/common-mistakes.md",
+      "before_sha256": "b346f406ceef9f0ae8014008e4f438b33156632dfb7e899ec439d6e421e7ca16",
+      "after_sha256": "b346f406ceef9f0ae8014008e4f438b33156632dfb7e899ec439d6e421e7ca16",
+      "all_fenced_blocks_equal": true,
+      "example_count": 28,
+      "project_candidates": 0
+    },
+    {
+      "document": "crates/benitoite/skill/references/language-comparison.md",
+      "before_sha256": "a807a8ef17f14243f64f901f9b9ac419e0e1611a366a41764cef902c9db5611a",
+      "after_sha256": "a807a8ef17f14243f64f901f9b9ac419e0e1611a366a41764cef902c9db5611a",
+      "all_fenced_blocks_equal": true,
+      "example_count": 2,
+      "project_candidates": 0
+    }
+  ],
+  "source_context": [
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/study/riders-303-290-309.md",
+      "bytes": 150070,
+      "sha256": "5b311f4087b235e69e5f76ef9d4cd6dfa77aebcc0d631c49697bcda4d6c1cf1a"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/checks.md",
+      "bytes": 77672,
+      "sha256": "1b7243fec05fb1cd256515f26c58b5ddf9c22d40db26629c6000bc9ccec0b829"
+    },
+    {
+      "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/v10/detail.md",
+      "bytes": 29294,
+      "sha256": "8ddb82860465a503382b611ba54fac7c921a48f2aa11846cffea8540ea317788"
+    }
+  ],
+  "runtime_observations": 0,
+  "cli_test_exit_evidence_received": false,
+  "acceptance": false,
+  "whole_testdata_tree_sha1": "523c7abffe17546661b58a6d0ae5a378fb82ba7c",
+  "whole_testdata_tree_equal": true
+}

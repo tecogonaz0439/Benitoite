@@ -1,0 +1,18 @@
+function need(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function hofn(k: Integer, f: function(x: Integer) -> Unit) -> Unit
+  ()
+end function
+function hof1(f: function(x: Integer) -> Unit) -> Unit
+  ()
+end function
+function hofy(k: Integer, f: function(y: Integer{v | k < v}) -> Unit) -> Unit
+  ()
+end function
+function f() -> Unit
+  hof1(f: lambda(x) hofy(f: lambda(y) need(n: y) end lambda, k: 0) end lambda)
+end function
+function main() -> Unit
+  ()
+end function

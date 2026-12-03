@@ -1,4 +1,4 @@
-//! HTTP クライアントの操作と TLS の構成（設計書 03-09「クライアント」）。
+//! HTTP クライアントの操作と TLS の構成（設計書 03-09「Client」）。
 
 use crate::builtins::iface::{BuiltinDecl, IoCtx, IoReply, IoWait, Lend, WorkerWait, builtin};
 use crate::builtins::table::tags;
@@ -23,11 +23,11 @@ pub const SCOPED_DECLS: &[BuiltinDecl] = &[send_in::DECL];
 
 // ureq は Instant + Duration で期限を計算し、標準ライブラリは溢れると panic する。
 // 2^40 ミリ秒（約 34.8 年）で頭打ちにして、足し算が溢れない大きさに収める。これより長い上限は
-// 実行の時間として区別できない（設計書 03-09「クライアント」）。
+// 実行の時間として区別できない（設計書 03-09「Client」）。
 const MAX_CLIENT_TIMEOUT_MILLISECONDS: u64 = 1_099_511_627_776;
 
 builtin! {
-    /// `Benitoite.Network.Http.send` の本体（設計書 03-09「クライアント」）。
+    /// `Benitoite.Network.Http.send` の本体（設計書 03-09「Client」）。
     name = "Benitoite.Network.Http.send",
     io fn send(ctx, arg0: Value<'e>) -> crate::builtins::iface::IoReply<'e> {
         start_send(ctx, arg0, None, send::DECL.name)
@@ -35,7 +35,7 @@ builtin! {
 }
 
 builtin! {
-    /// 保持した要求と endpoint を使い、3xx を追従しない（設計書 03-09「クライアント」）。
+    /// 保持した要求と endpoint を使い、3xx を追従しない（設計書 03-09「Client」）。
     name = "Benitoite.Network.Http.sendIn",
     io fn send_in(ctx, arg0: Value<'e>) -> crate::builtins::iface::IoReply<'e> {
         let (request, endpoint) = checked_request::retained_request(&ctx, arg0)?;
@@ -68,7 +68,7 @@ fn start_send<'c, 'e>(
         .host()
         .ok_or_else(|| internal("validated URL has no host"))?;
     // Uri::host は IPv6 を角括弧付きで返す。失敗の表は `::1` の形で引くので、照合のためだけに
-    // 角括弧を除き、要求そのものは変えない（設計書 02-09「組み込みの操作とハンドラ表」）。
+    // 角括弧を除き、要求そのものは変えない（設計書 02-09「Built-in operations and handler tables」）。
     let host = host
         .strip_prefix('[')
         .and_then(|host| host.strip_suffix(']'))
@@ -100,7 +100,7 @@ fn start_send<'c, 'e>(
     {
         return Ok(IoReply::Done(complete(&ctx, Err(failure), function)?));
     }
-    // スレッドに渡す要求・応答は Rust の所有する値だけにする（設計書 02-09「IO 実行器」）。
+    // スレッドに渡す要求・応答は Rust の所有する値だけにする（設計書 02-09「IO executor」）。
     Ok(IoReply::Wait(IoWait::Worker(WorkerWait::new(
         Lend::Nothing,
         move |_| (execute(request, timeout, missing, endpoint), function),
@@ -111,7 +111,7 @@ fn start_send<'c, 'e>(
 /// 部分の項目。番号は表の中の位置で決まるので、末尾以外には加えない。
 pub const DECLS: &[BuiltinDecl] = &[send::DECL];
 
-// provider を大域に登録せず、Agent ごとに渡す（設計書 02-01「コンパイル済みプログラムと実行ごとの状態」、03-09「実装に使うクレート」）。
+// provider を大域に登録せず、Agent ごとに渡す（設計書 02-01「Compiled program and per-run state」、03-09「Crates used in the implementation」）。
 fn make_agent(
     timeout: std::time::Duration,
     tls_available: bool,
@@ -136,7 +136,7 @@ fn make_agent(
             NetworkResolver(DefaultResolver::default(), endpoint),
         )
     } else {
-        // HTTP から HTTPS へのリダイレクトも暗号の入口に到達させない（設計書 03-09「クライアント」）。
+        // HTTP から HTTPS へのリダイレクトも暗号の入口に到達させない（設計書 03-09「Client」）。
         ureq::Agent::with_parts(
             config.build(),
             redirect_body::CheckedConnector(ureq::unversioned::transport::TcpConnector::default()),
@@ -146,7 +146,7 @@ fn make_agent(
 }
 
 // DefaultResolver は OS の解決の失敗を Io で返す。接続の失敗と区別できるこの段で
-// HostNotFound に揃え、解決の時間切れはそのまま通す（設計書 03-09「失敗の種類」）。
+// HostNotFound に揃え、解決の時間切れはそのまま通す（設計書 03-09「Failure kinds」）。
 #[derive(Debug)]
 struct NetworkResolver<R>(R, Option<Endpoint>);
 
@@ -158,7 +158,7 @@ impl<R: Resolver> Resolver for NetworkResolver<R> {
         timeout: NextTimeout,
     ) -> Result<ResolvedSocketAddrs, ureq::Error> {
         // 接続先は保持 endpoint と同じ対象だけにする。名前の解決先やソケットの
-        // アドレスの族は、この対象の単位に含めない（設計書 03-09「クライアント」）。
+        // アドレスの族は、この対象の単位に含めない（設計書 03-09「Client」）。
         if let Some(endpoint) = &self.1
             && !checked_request::matches_endpoint(&uri.to_string(), endpoint)
         {
@@ -174,7 +174,7 @@ impl<R: Resolver> Resolver for NetworkResolver<R> {
     }
 }
 
-// レコードの宣言順の位置を一箇所に置く（設計書 02-06「脱糖」）。
+// レコードの宣言順の位置を一箇所に置く（設計書 02-06「Desugaring」）。
 mod request_fields {
     pub const METHOD: u32 = 0;
     pub const URL: u32 = 1;
@@ -310,7 +310,7 @@ fn read_pairs<'e>(ctx: &ValueCtx<'e>, value: Value<'e>) -> Result<Vec<(String, S
 
 // Host は URI の対象を変更しないが、異なる仮想ホストへ要求を送らないよう、
 // sendIn では同じ実効 endpoint だけを許す。省略時は送信器が補う
-// （設計書 03-09「クライアント」）。
+// （設計書 03-09「Client」）。
 fn validate_host(request: &Request<Vec<u8>>, endpoint: &Endpoint) -> Result<(), Failure> {
     let mut hosts = request.headers().get_all(ureq::http::header::HOST).iter();
     let Some(host) = hosts.next() else {
@@ -458,7 +458,7 @@ fn read_limited(reader: &mut impl Read, limit: u64, missing: &[&str]) -> Result<
     Ok(bytes)
 }
 
-/// ureq 3.4.2 の失敗を設計書 03-09「失敗の種類」へ対応させる。
+/// ureq 3.4.2 の失敗を設計書 03-09「Failure kinds」へ対応させる。
 ///
 /// | ureq / std::io の失敗 | NetworkErrorKind |
 /// | --- | --- |

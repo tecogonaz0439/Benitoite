@@ -1,0 +1,19 @@
+{
+  "command": [
+    "/usr/bin/time",
+    "-l",
+    "bash",
+    "scripts/check.sh",
+    "--level",
+    "work",
+    "--base",
+    "a4b7f2511418d1cff82a1bd2197a82607cd3e3d5",
+    "--only",
+    "formal_build"
+  ],
+  "outer_seconds": 29.095,
+  "time_exit": 1,
+  "child_maxrss_bytes": 2563375104,
+  "user_seconds": 57.603881,
+  "system_seconds": 22.822512
+}

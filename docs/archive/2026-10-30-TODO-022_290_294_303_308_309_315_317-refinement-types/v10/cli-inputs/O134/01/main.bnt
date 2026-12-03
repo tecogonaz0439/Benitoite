@@ -1,0 +1,10 @@
+function keep(s: Set[Integer]{v | Set.size(v) = 1}) -> Set[Integer]{v | Set.size(v) = 1}
+  return s
+end function
+function use(s: Set[Integer]{v | Set.size(v) = 1}) -> Unit
+  bind t <- keep(s: s)
+  ()
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,178 @@
+{
+  "binary_sha256": "dddb9b1c2109023051202669f5b7c0a6fd0e36c12163c941023b98d937821e46",
+  "inputs": {
+    "O097/detail": "b2c3911d5a8b9529695476c7b013b6e5f64bd300cca9b49dbe8389b0bf7046ee",
+    "DET-L14/refinement-syntax-s8-range-parameter-accepted": "49d18c3f774913317ac9222886a9f8f83f37fb624730d40bd13b1575d3ef4a7b"
+  },
+  "probes": {
+    "original": {
+      "argv": [
+        "run",
+        "--preflight=json",
+        "main.bnt"
+      ],
+      "fixture_sha256": "b2c3911d5a8b9529695476c7b013b6e5f64bd300cca9b49dbe8389b0bf7046ee",
+      "exit": 1,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 2274,
+      "stderr_sha256": "9f60071b1abad3f5846a367b5085047790af3677410ae944519f053d36388687",
+      "value": "",
+      "preflight": true,
+      "diagnostics_after_preflight": [
+        "unexpected details"
+      ]
+    },
+    "print-failure": {
+      "argv": [
+        "run",
+        "--preflight=json",
+        "main.bnt"
+      ],
+      "fixture_sha256": "dea3fc91f1f747279d41b57cd0717896425d44951736131193fa351cc4d7f4b3",
+      "exit": 0,
+      "stdout_bytes": 18,
+      "stdout_sha256": "4a42d48e55b55e6614344070f6fcfb758f526d819f1551156e3d937e8ffd8088",
+      "stderr_bytes": 2275,
+      "stderr_sha256": "3344e9f1bec516fe444e4a70db45b0a3bf6c2861f4bd9926da493ecafc577e68",
+      "value": "dynamic-condition\n",
+      "preflight": true,
+      "diagnostics_after_preflight": []
+    },
+    "original-pattern": {
+      "argv": [
+        "run",
+        "--preflight=json",
+        "main.bnt"
+      ],
+      "fixture_sha256": "a6e22ad8f1d85f2e071f309c19963131b82adac8d26a99f058751f4b061f2797",
+      "exit": 0,
+      "stdout_bytes": 18,
+      "stdout_sha256": "4a42d48e55b55e6614344070f6fcfb758f526d819f1551156e3d937e8ffd8088",
+      "stderr_bytes": 2287,
+      "stderr_sha256": "0debeced7b124c6fce7ce972e854c83a5e41b4b1353e1a404a39c4e0c8573fd5",
+      "value": "dynamic-condition\n",
+      "preflight": true,
+      "diagnostics_after_preflight": []
+    },
+    "original-target": {
+      "argv": [
+        "run",
+        "--preflight=json",
+        "main.bnt"
+      ],
+      "fixture_sha256": "8aa94bb5261e19b97f3842a571f695fd8c99f5b5d8a60bea6cf77cbae77f0e8f",
+      "exit": 0,
+      "stdout_bytes": 18,
+      "stdout_sha256": "4a42d48e55b55e6614344070f6fcfb758f526d819f1551156e3d937e8ffd8088",
+      "stderr_bytes": 2283,
+      "stderr_sha256": "b248a6b053cfec6d8447d6b336e1e4ed4d0180fcac1f5d5a41a747ddccd95aa5",
+      "value": "dynamic-condition\n",
+      "preflight": true,
+      "diagnostics_after_preflight": []
+    },
+    "failure": {
+      "argv": [
+        "run",
+        "--preflight=json",
+        "main.bnt"
+      ],
+      "fixture_sha256": "9423ec8dadb9519067c21154b428a80e5a514d31cd9dc7acced449050609330b",
+      "exit": 1,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 2270,
+      "stderr_sha256": "07cd877b1d9bdb779369d5335dad23199fb4c454070fecc0bb71481c54dc18b2",
+      "value": "",
+      "preflight": true,
+      "diagnostics_after_preflight": [
+        "unexpected details"
+      ]
+    },
+    "pattern-base": {
+      "argv": [
+        "run",
+        "--preflight=json",
+        "main.bnt"
+      ],
+      "fixture_sha256": "afc68e63bcd23b13d33999d9913ffd662d5b854d3642299e20a3fbb0d9dd889c",
+      "exit": 1,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 2290,
+      "stderr_sha256": "025266963d95b7dc30022326f086069ec3bd6a780a330f18e5fe6ed2665599d5",
+      "value": "",
+      "preflight": true,
+      "diagnostics_after_preflight": [
+        "unexpected details"
+      ]
+    },
+    "resolved-patterns": {
+      "argv": [
+        "run",
+        "--preflight=json",
+        "main.bnt"
+      ],
+      "fixture_sha256": "f07f438175665ddd8f6281c280533c451729df2e607109737486bd900d5a268c",
+      "exit": 0,
+      "stdout_bytes": 18,
+      "stdout_sha256": "4a42d48e55b55e6614344070f6fcfb758f526d819f1551156e3d937e8ffd8088",
+      "stderr_bytes": 2291,
+      "stderr_sha256": "c7b82639d5e047d3571d1cbc3a4cbfe1512f7cdedb4c2a0d61ca8c1b294de5ca",
+      "value": "dynamic-condition\n",
+      "preflight": true,
+      "diagnostics_after_preflight": []
+    },
+    "resolved-target": {
+      "argv": [
+        "run",
+        "--preflight=json",
+        "main.bnt"
+      ],
+      "fixture_sha256": "5ff8de43a21b5869480b123306e51139c39d9864dab476495bf8fd7c7e47c77b",
+      "exit": 0,
+      "stdout_bytes": 18,
+      "stdout_sha256": "4a42d48e55b55e6614344070f6fcfb758f526d819f1551156e3d937e8ffd8088",
+      "stderr_bytes": 2283,
+      "stderr_sha256": "1035f13c57e30305b5f49b18b1cf22c40159a0ab650f6ec3aee50503e817e0ed",
+      "value": "dynamic-condition\n",
+      "preflight": true,
+      "diagnostics_after_preflight": []
+    },
+    "grammar-original": {
+      "argv": [
+        "check",
+        "--report=json",
+        "refinement-syntax-s8-range-parameter-accepted.bnt"
+      ],
+      "fixture_sha256": "49d18c3f774913317ac9222886a9f8f83f37fb624730d40bd13b1575d3ef4a7b",
+      "exit": 2,
+      "stdout_bytes": 13399,
+      "stdout_sha256": "2395ba033df9096de41b8143bbed2dfc529bc2c791c905ec1255522a8b8aeed4",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "report": "checkReport",
+      "diagnostics": [
+        "E0332",
+        "E0304",
+        "E0332",
+        "E0332"
+      ]
+    },
+    "grammar-with-imports": {
+      "argv": [
+        "check",
+        "--report=json",
+        "refinement-syntax-s8-range-parameter-accepted.bnt"
+      ],
+      "fixture_sha256": "00f20db83595e32183eaee00057b146b08ed451ae77ce7ea25422acb758d4a4f",
+      "exit": 0,
+      "stdout_bytes": 13193,
+      "stdout_sha256": "833a0f201e04903e387f92ef708a71f8dff2da210d139bbd19fd95df51251fbd",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "report": "checkReport",
+      "diagnostics": []
+    }
+  }
+}

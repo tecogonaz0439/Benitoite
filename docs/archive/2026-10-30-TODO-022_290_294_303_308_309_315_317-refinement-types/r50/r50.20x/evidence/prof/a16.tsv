@@ -1,0 +1,176 @@
+total	scan.initial	count=1	ns=52141127
+total	advance.queriesEqual	count=1	ns=5189105
+total	decode.fromJson.actions	count=32	ns=139587486
+total	decode.fromJson.certificate	count=32	ns=1013898
+total	replay.prep	count=32	ns=2914055
+total	replay.compact.accounting	count=32	ns=56713544
+total	replay.compact.prepareProjection	count=32	ns=305236
+total	replay.compact.kernel	count=32	ns=7584574
+total	replay.rename	count=32	ns=115424
+total	replay.full.prepareProjection	count=32	ns=349547
+total	replay.full.accounting	count=32	ns=45593024
+total	replay.full.kernel	count=32	ns=7597341
+total	decode.total	count=1	ns=273951126
+total	scan.refresh	count=1	ns=100741249
+total	refresh.changedQueries	count=1	ns=2684602
+total	refresh.total	count=1	ns=103447235
+total	checkTable.trial	count=2	ns=352883458
+total	checkTable.trial!	count=4	ns=453187538
+total	scan.validate	count=1	ns=139349179
+total	checkTable.confirm!	count=16	ns=8821913058
+total	summarize.rest	count=1	ns=3096648
+total	probe.automatic	count=96	ns=19069649
+scan	scan.initial	answers=0	ns=52141127
+initial	rows=96	seen=102	observations=102
+replay	path=[0, 0, 1, 1, 0, 19]	index=0	premises=16	compactPremises=16	actions=11886	certJson=1327	accNs=1302836	kernelCompactNs=92040	renameNs=2611	kernelFullNs=98339	accFullNs=1297668
+replay	path=[0, 0, 1, 1, 1, 0, 19]	index=0	premises=19	compactPremises=19	actions=11955	certJson=1483	accNs=1296029	kernelCompactNs=96942	renameNs=2206	kernelFullNs=104497	accFullNs=1294606
+replay	path=[0, 0, 1, 1, 1, 1, 0, 19]	index=0	premises=22	compactPremises=22	actions=12024	certJson=1639	accNs=5373256	kernelCompactNs=155206	renameNs=3712	kernelFullNs=126052	accFullNs=1305408
+replay	path=[0, 0, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=25	compactPremises=25	actions=12093	certJson=1795	accNs=9807722	kernelCompactNs=155615	renameNs=6211	kernelFullNs=132347	accFullNs=1314919
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=28	compactPremises=28	actions=12162	certJson=1951	accNs=5422682	kernelCompactNs=178422	renameNs=3659	kernelFullNs=175058	accFullNs=1313584
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=31	compactPremises=31	actions=12231	certJson=2107	accNs=1239212	kernelCompactNs=181541	renameNs=3819	kernelFullNs=174420	accFullNs=1233368
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=34	compactPremises=34	actions=12300	certJson=2263	accNs=1350395	kernelCompactNs=209214	renameNs=3885	kernelFullNs=209595	accFullNs=1343976
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=37	compactPremises=37	actions=12369	certJson=2419	accNs=1320274	kernelCompactNs=233727	renameNs=5515	kernelFullNs=249594	accFullNs=1354635
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=40	compactPremises=40	actions=12438	certJson=2575	accNs=1171011	kernelCompactNs=211148	renameNs=4203	kernelFullNs=247346	accFullNs=6837349
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=43	compactPremises=43	actions=12507	certJson=2731	accNs=1237352	kernelCompactNs=239556	renameNs=3523	kernelFullNs=248168	accFullNs=1253248
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=46	compactPremises=46	actions=12576	certJson=2887	accNs=1218930	kernelCompactNs=273637	renameNs=4135	kernelFullNs=278425	accFullNs=1247030
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=49	compactPremises=49	actions=12645	certJson=3043	accNs=1222507	kernelCompactNs=305043	renameNs=4331	kernelFullNs=301218	accFullNs=1233245
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=52	compactPremises=52	actions=12714	certJson=3199	accNs=1223070	kernelCompactNs=319975	renameNs=3069	kernelFullNs=341259	accFullNs=1230155
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=55	compactPremises=55	actions=12783	certJson=3355	accNs=1158426	kernelCompactNs=305535	renameNs=2917	kernelFullNs=356283	accFullNs=1252042
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=58	compactPremises=58	actions=12852	certJson=3511	accNs=1230261	kernelCompactNs=394322	renameNs=3517	kernelFullNs=428153	accFullNs=1222847
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=61	compactPremises=61	actions=12921	certJson=3667	accNs=1237559	kernelCompactNs=419873	renameNs=3687	kernelFullNs=430034	accFullNs=1230809
+replay	path=[0, 0, 1, 1, 0, 19]	index=0	premises=16	compactPremises=16	actions=11886	certJson=1327	accNs=1282310	kernelCompactNs=70420	renameNs=1747	kernelFullNs=69088	accFullNs=1196589
+replay	path=[0, 0, 1, 1, 1, 0, 19]	index=0	premises=19	compactPremises=19	actions=11955	certJson=1483	accNs=1208626	kernelCompactNs=89356	renameNs=1781	kernelFullNs=98327	accFullNs=1178927
+replay	path=[0, 0, 1, 1, 1, 1, 0, 19]	index=0	premises=22	compactPremises=22	actions=12024	certJson=1639	accNs=1229559	kernelCompactNs=101205	renameNs=2022	kernelFullNs=96841	accFullNs=1184634
+replay	path=[0, 0, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=25	compactPremises=25	actions=12093	certJson=1795	accNs=1234044	kernelCompactNs=116703	renameNs=2364	kernelFullNs=113404	accFullNs=1219082
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=28	compactPremises=28	actions=12162	certJson=1951	accNs=1220914	kernelCompactNs=154927	renameNs=4384	kernelFullNs=133606	accFullNs=1226782
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=31	compactPremises=31	actions=12231	certJson=2107	accNs=1197091	kernelCompactNs=166348	renameNs=3286	kernelFullNs=152127	accFullNs=1211296
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=34	compactPremises=34	actions=12300	certJson=2263	accNs=1220015	kernelCompactNs=178939	renameNs=2408	kernelFullNs=180432	accFullNs=1200882
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=37	compactPremises=37	actions=12369	certJson=2419	accNs=1190073	kernelCompactNs=200200	renameNs=3537	kernelFullNs=173469	accFullNs=1153761
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=40	compactPremises=40	actions=12438	certJson=2575	accNs=1232846	kernelCompactNs=229267	renameNs=3174	kernelFullNs=211142	accFullNs=1208678
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=43	compactPremises=43	actions=12507	certJson=2731	accNs=1226377	kernelCompactNs=258026	renameNs=3498	kernelFullNs=248833	accFullNs=1226198
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=46	compactPremises=46	actions=12576	certJson=2887	accNs=1229998	kernelCompactNs=270479	renameNs=3824	kernelFullNs=273583	accFullNs=1236512
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=49	compactPremises=49	actions=12645	certJson=3043	accNs=1252025	kernelCompactNs=287963	renameNs=4647	kernelFullNs=293941	accFullNs=1223065
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=52	compactPremises=52	actions=12714	certJson=3199	accNs=1253010	kernelCompactNs=332387	renameNs=3986	kernelFullNs=336664	accFullNs=1226786
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=55	compactPremises=55	actions=12783	certJson=3355	accNs=1392200	kernelCompactNs=432426	renameNs=4503	kernelFullNs=434576	accFullNs=1397273
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=58	compactPremises=58	actions=12852	certJson=3511	accNs=1267949	kernelCompactNs=480645	renameNs=4449	kernelFullNs=442917	accFullNs=1307705
+replay	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	premises=61	compactPremises=61	actions=12921	certJson=3667	accNs=1264985	kernelCompactNs=443487	renameNs=4814	kernelFullNs=437603	accFullNs=1229965
+scan	scan.refresh	answers=96	ns=100741249
+checkTable	trial	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":true}	certificates=16	ok=true	ns=208964203
+checkTable	trial	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":true}	certificates=16	ok=true	ns=143919255
+checkTable	trial	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":true}	certificates=0	ok=false	ns=142716386
+checkTable	trial	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":false}	certificates=0	ok=false	ns=127401957
+checkTable	trial	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":false}	certificates=0	ok=false	ns=99586374
+checkTable	trial	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":false}	certificates=0	ok=false	ns=83482821
+scan	scan.validate	ns=139349179
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=15	ok=false	ns=493278490
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=15	ok=false	ns=836481168
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=15	ok=false	ns=820874107
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=15	ok=false	ns=680506533
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=15	ok=false	ns=507578703
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=15	ok=false	ns=495991284
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=15	ok=false	ns=494783092
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=15	ok=false	ns=496153862
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=15	ok=false	ns=495807360
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=15	ok=false	ns=499697685
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=15	ok=false	ns=496703286
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=15	ok=false	ns=495422148
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 1, 0, 19]	index=0	certificates=15	ok=false	ns=495731465
+checkTable	confirm	path=[0, 0, 1, 1, 1, 1, 0, 19]	index=0	certificates=15	ok=false	ns=499844287
+checkTable	confirm	path=[0, 0, 1, 1, 1, 0, 19]	index=0	certificates=15	ok=false	ns=498223813
+checkTable	confirm	path=[0, 0, 1, 1, 0, 19]	index=0	certificates=15	ok=false	ns=514835775
+automatic	path=[0, 0, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":true}	premises=16	actions=40	ns=93453
+automatic	path=[0, 0, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":true}	premises=19	actions=46	ns=96370
+automatic	path=[0, 0, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":true}	premises=22	actions=52	ns=104550
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":true}	premises=25	actions=58	ns=122226
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":true}	premises=28	actions=64	ns=103884
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":true}	premises=31	actions=70	ns=121132
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":true}	premises=34	actions=76	ns=140212
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":true}	premises=37	actions=82	ns=161282
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":true}	premises=40	actions=88	ns=200487
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":true}	premises=43	actions=94	ns=204999
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":true}	premises=46	actions=100	ns=228990
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":true}	premises=49	actions=106	ns=251469
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":true}	premises=52	actions=112	ns=278865
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":true}	premises=55	actions=118	ns=308424
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":true}	premises=58	actions=124	ns=336042
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":true}	premises=61	actions=130	ns=391904
+automatic	path=[0, 0, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":true}	premises=16	actions=40	ns=41200
+automatic	path=[0, 0, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":true}	premises=19	actions=46	ns=53544
+automatic	path=[0, 0, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":true}	premises=22	actions=52	ns=67461
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":true}	premises=25	actions=58	ns=83262
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":true}	premises=28	actions=64	ns=101510
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":true}	premises=31	actions=70	ns=118641
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":true}	premises=34	actions=76	ns=138407
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":true}	premises=37	actions=82	ns=158630
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":true}	premises=40	actions=88	ns=182004
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":true}	premises=43	actions=94	ns=206476
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":true}	premises=46	actions=100	ns=229502
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":true}	premises=49	actions=106	ns=256781
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":true}	premises=52	actions=112	ns=321960
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":true}	premises=55	actions=118	ns=871434
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":true}	premises=58	actions=124	ns=358997
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":true}	premises=61	actions=130	ns=388749
+automatic	path=[0, 0, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":true}	premises=13	actions=30	ns=28008
+automatic	path=[0, 0, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":true}	premises=16	actions=36	ns=36483
+automatic	path=[0, 0, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":true}	premises=19	actions=42	ns=48108
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":true}	premises=22	actions=48	ns=61396
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":true}	premises=25	actions=54	ns=77494
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":true}	premises=28	actions=60	ns=94855
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":true}	premises=31	actions=66	ns=112309
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":true}	premises=34	actions=72	ns=132415
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":true}	premises=37	actions=78	ns=148982
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":true}	premises=40	actions=84	ns=166356
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":true}	premises=43	actions=90	ns=192103
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":true}	premises=46	actions=96	ns=216867
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":true}	premises=49	actions=102	ns=243188
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":true}	premises=52	actions=108	ns=267632
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":true}	premises=55	actions=114	ns=296783
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":true}	premises=58	actions=120	ns=328245
+automatic	path=[0, 0, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":false}	premises=13	actions=30	ns=28535
+automatic	path=[0, 0, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":false}	premises=16	actions=36	ns=37505
+automatic	path=[0, 0, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":false}	premises=19	actions=42	ns=48632
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":false}	premises=22	actions=48	ns=61976
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":false}	premises=25	actions=54	ns=76970
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":false}	premises=28	actions=60	ns=93669
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":false}	premises=31	actions=66	ns=112389
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":false}	premises=34	actions=72	ns=130300
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":false}	premises=37	actions=78	ns=149710
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":false}	premises=40	actions=84	ns=170347
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":false}	premises=43	actions=90	ns=199866
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":false}	premises=46	actions=96	ns=217578
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":false}	premises=49	actions=102	ns=243265
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":false}	premises=52	actions=108	ns=270734
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":false}	premises=55	actions=114	ns=356131
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":true,"operatorRelations":false}	premises=58	actions=120	ns=451517
+automatic	path=[0, 0, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":false}	premises=13	actions=30	ns=44812
+automatic	path=[0, 0, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":false}	premises=16	actions=36	ns=56797
+automatic	path=[0, 0, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":false}	premises=19	actions=42	ns=71148
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":false}	premises=22	actions=48	ns=93129
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":false}	premises=25	actions=54	ns=110319
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":false}	premises=28	actions=60	ns=136447
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":false}	premises=31	actions=66	ns=163396
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":false}	premises=34	actions=72	ns=191388
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":false}	premises=37	actions=78	ns=224429
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":false}	premises=40	actions=84	ns=250822
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":false}	premises=43	actions=90	ns=290353
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":false}	premises=46	actions=96	ns=314943
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":false}	premises=49	actions=102	ns=355371
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":false}	premises=52	actions=108	ns=397910
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":false}	premises=55	actions=114	ns=440167
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"related","closeValues":false,"operatorRelations":false}	premises=58	actions=120	ns=472830
+automatic	path=[0, 0, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":false}	premises=13	actions=30	ns=44862
+automatic	path=[0, 0, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":false}	premises=16	actions=36	ns=60776
+automatic	path=[0, 0, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":false}	premises=19	actions=42	ns=76477
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":false}	premises=22	actions=48	ns=95182
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":false}	premises=25	actions=54	ns=115176
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":false}	premises=28	actions=60	ns=140437
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":false}	premises=31	actions=66	ns=165323
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":false}	premises=34	actions=72	ns=187540
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":false}	premises=37	actions=78	ns=216497
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":false}	premises=40	actions=84	ns=250371
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":false}	premises=43	actions=90	ns=282679
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":false}	premises=46	actions=96	ns=318012
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":false}	premises=49	actions=102	ns=362995
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":false}	premises=52	actions=108	ns=395843
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":false}	premises=55	actions=114	ns=438527
+automatic	path=[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 19]	index=0	candidate={"bindingMode":"ordinary","closeValues":true,"operatorRelations":false}	premises=58	actions=120	ns=481496

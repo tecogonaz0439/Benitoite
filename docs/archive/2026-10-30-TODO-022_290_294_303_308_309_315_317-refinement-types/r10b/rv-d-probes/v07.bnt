@@ -1,0 +1,9 @@
+function f(o: Option[Integer{v | 0 < v}]) -> Integer
+  match o with
+  case Option.Some(n) -> return 2
+  case Option.None -> return 1
+  end match
+end function
+function main() -> Unit
+  ()
+end function

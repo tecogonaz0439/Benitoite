@@ -1,4 +1,4 @@
-//! WASM の型と関数の宣言（設計書 03-10「宣言の形」）。
+//! WASM の型と関数の宣言（設計書 03-10「Declaration syntax」）。
 
 /// コンパイル済みの正規表現を持つ外部の型。
 @external("wasm", "wasm/regex.wasm", "bnt:regex/re@0.1.0#pattern")

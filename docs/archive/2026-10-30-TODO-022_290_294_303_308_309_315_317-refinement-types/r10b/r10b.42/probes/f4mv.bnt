@@ -1,0 +1,7 @@
+type Pos = Integer{v | 0 < v}
+function f(a: Map[Integer, Pos], b: Map[Integer, Integer]) -> Boolean
+  return a = b
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,4 +1,4 @@
-// spec: 01-02 外部の関数の宣言
+// spec: 01-02 External function declarations
 import Benitoite.Unofficial.IO.Console
 @external("wasm", "x.wasm", "integer")
 function integer(v: Integer) -> Integer

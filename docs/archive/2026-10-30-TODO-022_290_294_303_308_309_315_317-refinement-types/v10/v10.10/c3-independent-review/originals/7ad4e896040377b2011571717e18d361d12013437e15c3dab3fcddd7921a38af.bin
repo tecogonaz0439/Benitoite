@@ -1,0 +1,9 @@
+// spec: 01-06 Equality types
+function value() -> Integer
+    return 1
+end function
+
+function main() -> Unit
+    bind _ <- value = value
+    return ()
+end function

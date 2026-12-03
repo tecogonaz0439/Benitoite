@@ -1,0 +1,6 @@
+function g(m: Integer, n: Integer{v | 0 < v}) -> Pair[Integer, Integer{v | 0 < v}]
+  return Pair(m, n)
+end function
+function main() -> Unit
+  ()
+end function

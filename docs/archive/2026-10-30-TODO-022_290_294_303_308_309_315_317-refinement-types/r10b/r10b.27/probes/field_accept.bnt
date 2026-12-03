@@ -1,0 +1,17 @@
+data Box
+  Box(Integer{v | 0 < v})
+end data
+
+function f() -> Unit
+  bind b <- Box.Box(3)
+  ()
+end function
+
+function g() -> Unit
+  bind b <- Box.Box(0)
+  ()
+end function
+
+function main() -> Unit
+  ()
+end function

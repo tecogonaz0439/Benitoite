@@ -1,0 +1,12 @@
+function need(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function hofs(k: Integer, fs: List[function(x: Integer{v | k < v}) -> Unit]) -> Unit
+  ()
+end function
+function g() -> Unit
+  hofs(fs: [lambda(x) need(n: x) end lambda], k: -5)
+end function
+function main() -> Unit
+  ()
+end function

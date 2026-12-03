@@ -1,0 +1,30 @@
+import Benitoite.Unofficial.IO.Console
+data Shape
+  Circle(Float)
+  Square(Float)
+  Triangle(Float)
+end data
+function show(v: Shape) -> Unit uses Console.Write
+  if Shape.isCircle(v) then
+    Console.writeLine("true")
+  else
+    Console.writeLine("false")
+  end if
+end function
+function main() -> Unit uses Console.Write
+  bind c <- Shape.Circle(1.0)
+  bind s <- Shape.Square(2.0)
+  bind t <- Shape.Triangle(3.0)
+  show(c)
+  show(s)
+  show(t)
+  bind keep <- lambda(value: Shape) -> Boolean
+    if Shape.isCircle(value) then
+      return true
+    else
+      return false
+    end if
+  end lambda
+  bind circles <- List.filter(xs: [c, s, t], p: keep)
+  Console.writeLine(Integer.toString(List.length(circles)))
+end function

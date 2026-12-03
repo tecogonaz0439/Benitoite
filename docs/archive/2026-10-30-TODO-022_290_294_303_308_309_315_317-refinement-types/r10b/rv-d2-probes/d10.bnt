@@ -1,0 +1,9 @@
+function need(x: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function g() -> Option[function(x: Integer) -> Unit]
+  return Option.Some(lambda(x) need(x: x) end lambda)
+end function
+function main() -> Unit
+  ()
+end function

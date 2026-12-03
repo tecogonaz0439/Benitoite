@@ -1,0 +1,73 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "intake": {
+    "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+    "candidate_tree": "498a7086df56c14e50801f92925781d4a398b79f",
+    "phase": "old",
+    "label": null,
+    "node": "mpgz690edgew",
+    "manifest_sha256": "74cebcacf93de2cb1db2052dab1c6fb5ce1fa031bf35c0a90761335f19af9843",
+    "intake_sha256": "58179488fece9373dbc15a7e87981c087db9507ef4b15e976af2a98e42f0b4ab",
+    "files_rehashed": 26,
+    "bytes_rehashed": 123289859,
+    "phase_exit": 0,
+    "phase_success_reported": true,
+    "metadata_complete_reported": true,
+    "missing_reported": [],
+    "all_raw_bytes_match": true,
+    "semantic_reading_complete": false,
+    "attribution_complete": false,
+    "accepted": false,
+    "product_or_remote_execution": false
+  },
+  "sources": {
+    "compare-results": {
+      "bytes": 115863126,
+      "sha256": "7c5ffb18112dc2a1e6516344ac9d575db0cb7577ea7c43b7cf43e34ed8a0df98"
+    },
+    "proof-compare": {
+      "bytes": 23554,
+      "sha256": "c36664992500779047829c853b337a2cb84ae0895b605a9b00645ca599b75737"
+    }
+  },
+  "all_report_root_fields": {
+    "compare-results": [
+      "attemptP1Violations",
+      "buildsOnly",
+      "differences",
+      "excludedReferences",
+      "files",
+      "parts",
+      "raw",
+      "rows",
+      "timingOnly",
+      "version"
+    ],
+    "proof-compare": [
+      "entryChanges",
+      "failures",
+      "left",
+      "preparation",
+      "proofUsage",
+      "proved",
+      "right",
+      "rows",
+      "stops",
+      "totals",
+      "version"
+    ]
+  },
+  "all_scalar_array_empty_fields_preserved": {
+    "compare-results": 250891,
+    "proof-compare": 207
+  },
+  "official_differences": 89224,
+  "official_raw_rows": 161648,
+  "raw_role_candidate_universe": 161951,
+  "omitted_two_sided_candidates_as_timingOnly": 303,
+  "raw_payload_meaning_still_pending": 79127,
+  "whole_proof_meaning_still_pending": true,
+  "unexplained_meaning_differences": null,
+  "all_meaning_differences_attributed": false,
+  "designer_acceptance": false
+}

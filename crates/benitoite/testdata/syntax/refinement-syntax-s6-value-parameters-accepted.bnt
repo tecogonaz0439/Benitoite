@@ -1,0 +1,5 @@
+// spec: 01-02 Grammar
+type Window[T](n: Integer) =
+  List[T]{xs |
+    List.length(xs) = n
+  }

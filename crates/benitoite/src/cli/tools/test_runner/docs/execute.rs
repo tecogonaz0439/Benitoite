@@ -1,5 +1,5 @@
 //! 準備したdoc一例を実行し、元コメントの位置で結果を報告する
-//! （設計書 06-04「docの例」「結果の報告」）。
+//! （設計書 06-04「Doc examples」「Reporting results」）。
 
 use super::*;
 
@@ -40,7 +40,11 @@ fn map_result(example: &Example, result: &mut TestResult) {
     }
 }
 
-pub(super) fn execute_example(runner: &mut Runner<'_>, mut example: Example) -> Flow {
+pub(super) fn execute_example(
+    runner: &mut Runner<'_>,
+    selected: &SelectedEntry,
+    mut example: Example,
+) -> Flow {
     let mut tests = Vec::new();
     let mut stdout = Vec::new();
     let mut stderr = Vec::new();
@@ -83,15 +87,20 @@ pub(super) fn execute_example(runner: &mut Runner<'_>, mut example: Example) -> 
                     "doc test compilation missing",
                 );
             };
-            for PreparedTest { test, proto } in std::mem::take(&mut compiled.tests) {
+            for test in std::mem::take(&mut compiled.tests) {
                 if runner.interrupt.requested() {
                     return Flow::Interrupted;
                 }
-                let mut result =
-                    match runner.execute_test(&compiled, test, proto, &example.checked.sources) {
-                        Ok(result) => result,
-                        Err(flow) => return flow,
-                    };
+                let mut result = match runner.execute_test(
+                    selected,
+                    &compiled,
+                    test,
+                    &example.checked.sources,
+                    Some(&example.id),
+                ) {
+                    Ok(result) => result,
+                    Err(flow) => return flow,
+                };
                 map_result(&example, &mut result);
                 stdout.extend_from_slice(&result.stdout);
                 stderr.extend_from_slice(&result.stderr);
@@ -135,27 +144,48 @@ pub(super) fn execute_example(runner: &mut Runner<'_>, mut example: Example) -> 
                     "doc main compilation missing",
                 );
             };
+            let [main] = compiled.tests.as_slice() else {
+                return runner.internal(
+                    &example.checked.sources,
+                    text_stage(),
+                    "doc main target missing",
+                );
+            };
+            let preparation = match runner.write_preflight(
+                selected,
+                &compiled,
+                main,
+                None,
+                &example.checked.sources,
+                Some(&example.id),
+            ) {
+                Ok(preparation) => preparation,
+                Err(flow) => return flow,
+            };
             let out = Arc::new(Mutex::new(Vec::new()));
             let err = Arc::new(Mutex::new(Vec::new()));
-            let mut end = run::run_program_with_externals(
-                &compiled.program,
-                RunEnv {
-                    input: compiled.input,
-                    stdin: StdinSource::Empty,
-                    stdout: OutputTarget::Capture(Arc::clone(&out)),
-                    stderr: OutputTarget::Capture(Arc::clone(&err)),
-                    interrupt: Box::new(runner.interrupt.clone()),
-                    parts: None,
-                    mode: runner.env.mode,
-                    heap: runner.env.heap,
-                    vm: crate::vm::VmConfig {
-                        max_call_stack_bytes: runner.max_call_stack,
-                        ..Default::default()
-                    },
-                    dev_panic_after_first_write: false,
-                },
-                runner.externals.clone(),
-            );
+            let mut end = match preparation {
+                Some(end) => *end,
+                None => {
+                    let externals = runner.execution_options(&compiled.limits, selected);
+                    run::run_program_with_externals(
+                        &compiled.program,
+                        RunEnv {
+                            input: compiled.input,
+                            stdin: StdinSource::Empty,
+                            stdout: OutputTarget::Capture(Arc::clone(&out)),
+                            stderr: OutputTarget::Capture(Arc::clone(&err)),
+                            interrupt: Box::new(runner.interrupt.clone()),
+                            parts: None,
+                            mode: runner.env.mode,
+                            heap: runner.env.heap,
+                            vm: execution_vm_config(&compiled.limits),
+                            dev_panic_after_first_write: false,
+                        },
+                        externals,
+                    )
+                }
+            };
             if let Some(file) = example.checked.entry {
                 for diagnostic in &mut end.reports {
                     example.example.source_map.map_diagnostic(file, diagnostic);

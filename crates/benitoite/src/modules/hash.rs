@@ -1,5 +1,5 @@
 //! パッケージに含める相対パスと中身からハッシュを計算する
-//! （設計書 06-09「中身のハッシュ」）。
+//! （設計書 06-09「Content hash」）。
 
 use std::collections::BTreeMap;
 use std::io;
@@ -199,7 +199,7 @@ mod tests {
     use super::*;
     use crate::base::IdGen;
     use crate::diag::DiagCode;
-    use crate::modules::{EntrySpec, RealFs, load_program, memfs::MemFs};
+    use crate::modules::{EntryForm, EntrySpec, RealFs, load_program, memfs::MemFs};
 
     // 列挙順だけを変える。ハッシュの判定は本物の実装で行う。
     struct ReversedListing<'a>(&'a MemFs);
@@ -218,8 +218,8 @@ mod tests {
         }
     }
 
-    const FIXED: &str = "sha256:730c7986f912d2cbafaf963824f1f28ed8bd731c4c04e28b7bd3ad288aa67546";
-    const CONFIG: &str = "language \"0.0.13\"\npackage Textkit\nend package\n";
+    const FIXED: &str = "sha256:31246d6ce62366d9cfee64c6e2efb6f4e15261c0b64a300ce394aff9202d0316";
+    const CONFIG: &str = "language \"0.0.14\"\npackage Textkit\nend package\n";
 
     fn fixture() -> MemFs {
         let mut fs = MemFs::new(&[
@@ -431,6 +431,8 @@ mod tests {
                 path: "/root/main.bnt".into(),
                 display_name: "main.bnt".into(),
                 root: "/root".into(),
+                requested: "/root".into(),
+                form: EntryForm::Project,
             };
             let output = load_program(&entry, &[], &fs, &mut IdGen::new());
             if with_hash {
@@ -481,6 +483,8 @@ mod tests {
                     path: "/root/main.bnt".into(),
                     display_name: "main.bnt".into(),
                     root: "/root".into(),
+                    requested: "/root".into(),
+                    form: EntryForm::Project,
                 },
                 &[],
                 &fs,
@@ -522,6 +526,8 @@ mod tests {
                 path: dir.join("main.bnt"),
                 display_name: "main.bnt".into(),
                 root: dir.clone(),
+                requested: dir.clone(),
+                form: EntryForm::Project,
             },
             &[],
             &RealFs,

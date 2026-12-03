@@ -1,0 +1,10 @@
+import Benitoite.Unofficial.Failure
+function make(x: Integer, cb: function() -> Unit uses Failure.Fail[Integer{v | v = 0}]) -> (function() -> Unit uses Failure.Fail[Integer{v | v = 0}])
+  return cb
+end function
+function main() -> Unit
+  bind f <- make(x: 0, cb: lambda() -> Unit uses Failure.Fail[Integer{v | v = 0}]
+    ()
+  end lambda)
+  ()
+end function

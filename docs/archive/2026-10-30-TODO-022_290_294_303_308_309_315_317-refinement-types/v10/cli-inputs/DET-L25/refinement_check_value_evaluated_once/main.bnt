@@ -1,0 +1,19 @@
+import Benitoite.Unofficial.Refinement
+import Benitoite.Unofficial.IO.Console
+function value(n: Integer) -> Integer uses Console.Write
+  Console.writeLine("value")
+  return n
+end function
+function isOk[T](r: Result[T, Refinement.CheckError]) -> Boolean
+  return match r with
+    case Result.Ok(_) -> true
+    case Result.Error(_) -> false
+  end match
+end function
+function main() -> Result[Unit, String] uses Console.Write
+
+  bind yes: Result[Integer{x | 0 < x}, Refinement.CheckError] <- Refinement.check(value: value(n: 443))
+  bind no: Result[Integer{x | 0 < x}, Refinement.CheckError] <- Refinement.check(value: value(n: 0))
+  return if isOk(yes) and not isOk(no) then Result.Ok(()) else Result.Error("once") end if
+
+end function

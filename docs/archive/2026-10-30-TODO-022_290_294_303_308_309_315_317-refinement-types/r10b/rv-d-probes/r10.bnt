@@ -1,0 +1,12 @@
+record P[A]
+  x: A
+  n: Integer
+  m: Integer{v | n < v}
+end record
+function f() -> P[String]
+  bind c <- P
+  return c(x: "a", n: 5, m: 1)
+end function
+function main() -> Unit
+  ()
+end function

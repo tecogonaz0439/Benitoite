@@ -1,0 +1,9 @@
+import Benitoite.Unofficial.IO.Console
+@external("wasm", "x.wasm", "integer")
+function integer(n: Integer) -> Integer{v | 0 < v}
+function show(xs: List[Integer{v | 0 < v}]) -> Unit uses Console.Write
+  List.forEach(xs: xs, f: lambda(value: Integer{v | 0 < v}) Console.writeLine(Integer.toString(value)) end lambda)
+end function
+function main() -> Unit uses Console.Write
+  show([integer(n: -5)])
+end function

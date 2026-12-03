@@ -1,0 +1,45 @@
+import Benitoite.Unofficial.IO.Console
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.Process
+function failure(error: Scope.ScopeError) -> String
+ return match error with
+ case Scope.ScopeError.At(detail) -> match Scope.AtDetail.failure(detail) with
+  case Scope.AtFailure.Unbound(Scope.PathBase.Root) -> "unbound-root"
+  case Scope.AtFailure.Unbound(Scope.PathBase.Cwd) -> "unbound-cwd"
+  case Scope.AtFailure.Unbound(Scope.PathBase.Home) -> "unbound-home"
+  case Scope.AtFailure.Unbound(Scope.PathBase.Work) -> "unbound-work"
+  case Scope.AtFailure.Unbound(Scope.PathBase.Tmp) -> "unbound-tmp"
+  case Scope.AtFailure.SecretsUnbound -> "secrets-unbound"
+  case Scope.AtFailure.InvalidPattern -> "invalid-pattern"
+  case Scope.AtFailure.InvalidTarget -> "invalid-target"
+  case Scope.AtFailure.DynamicCondition -> "dynamic-condition"
+  case Scope.AtFailure.StaticIndex -> "static-index"
+ end match
+ case _ -> "legacy-error"
+ end match
+end function
+function probe(bases: Scope.PathBases, pattern: String, path: String) -> Result[Scope.PathIn, Scope.ScopeError]
+ return Scope.checkPathInAt(bases: bases, pattern: pattern, path: path)
+end function
+function main() -> Result[Unit, String] uses Process.Environment, Console.Write
+ bind bases <- Process.pathBases()
+ bind checked <- probe(bases: bases, pattern: "{root}/data/**", path: "other/a")
+ return match checked with
+ case Result.Error(Scope.ScopeError.At(detail)) ->
+  bind sizeOk <- match Scope.AtDetail.resolvedPatterns(detail) with
+    case Option.Some(patterns) -> List.length(patterns) = 1
+    case _ -> false
+  end match
+  bind targetOk <- match Scope.AtDetail.resolvedTarget(detail) with
+    case Option.Some(Scope.Target.Path(_)) -> true
+    case _ -> false
+  end match
+  if Scope.AtDetail.originalPattern(detail) = Scope.AtInput.Text("{root}/data/**") and Scope.AtDetail.originalTarget(detail) = Scope.AtInput.Text("other/a") and Scope.AtDetail.failure(detail) = Scope.AtFailure.DynamicCondition and Scope.AtDetail.patternBase(detail) = Option.Some(Scope.PathBase.Root) and sizeOk and targetOk then
+    Console.writeLine(failure(error: Scope.ScopeError.At(detail)))
+    Result.Ok(())
+  else
+    Result.Error("unexpected details")
+  end if
+ case _ -> Result.Error("missing At detail")
+ end match
+end function

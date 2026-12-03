@@ -1,0 +1,17 @@
+trait Make[T]
+  function make(x: T) -> T
+end trait
+implement Make[Integer]
+  function make(x: Integer) -> Integer
+    return 0
+  end function
+end implement
+function g[T: Make](x: T) -> T
+  return Make.make(x)
+end function
+function f(p: Integer{v | 0 < v}) -> Integer{v | 0 < v}
+  return g(p)
+end function
+function main() -> Unit
+  ()
+end function

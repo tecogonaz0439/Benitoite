@@ -1,5 +1,5 @@
-// spec: 01-05 網羅性の検査
-// spec: 01-06 型の推論と型注釈
+// spec: 01-05 Exhaustiveness checking
+// spec: 01-06 Type inference and type annotations
 function main() -> Unit
     bind value <- Option.Some([1, "wrong"])
     match value with

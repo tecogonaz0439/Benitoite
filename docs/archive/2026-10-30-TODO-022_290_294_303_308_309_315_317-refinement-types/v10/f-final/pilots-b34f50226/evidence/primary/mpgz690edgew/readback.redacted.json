@@ -1,0 +1,65 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "node": "mpgz690edgew",
+  "part": {
+    "id": "surface-all-0002",
+    "sha256": "42db0d6106c023b2332f32137a92aaa8bfdf6d8d5090df9cc765418ee61a9e16",
+    "wall_nanos": 139577769344,
+    "input_count": 40,
+    "input_weight": 40
+  },
+  "groups": {
+    "golden": 40
+  },
+  "stage": {
+    "wallSeconds": 147.086,
+    "peakRssBytes": 6363140096,
+    "rawRssUnit": "KiB",
+    "scopePeakBytes": 6410096640,
+    "scopeMemoryMaxBytes": 68719476736,
+    "scopeSwapMaxBytes": 0
+  },
+  "freeBytes": 141997699072,
+  "files": {
+    "wrapper.json": {
+      "source": "farm/mpgz690edgew-pilot.json",
+      "bytes": 2547,
+      "sha256": "9f98fa5b357ae720e9e2c8f4456b7bd4159c498c03b3a527fba4f9e9cde5264f"
+    },
+    "status.json": {
+      "source": "logs/mpgz690edgew/pilot/status.json",
+      "bytes": 1087,
+      "sha256": "01c8a884245dfbfede5dc001677ce51a6df0026350006754b7c4b86c7c82a62f"
+    },
+    "memory.json": {
+      "source": "logs/mpgz690edgew/pilot/memory.json",
+      "bytes": 242,
+      "sha256": "72e9f08f24e33702cee04924df673b5506db5b3fba9055eee2fbf0c1b6730d57"
+    },
+    "stage.log": {
+      "source": "logs/mpgz690edgew/pilot/stage.log",
+      "bytes": 23432,
+      "sha256": "c3b790d770820dec589574c4f099b742fdb59298249a2ee59e12751959b5b235"
+    },
+    "part.json": {
+      "source": "results-mpgz690edgew/surface-all-0002/part.json",
+      "bytes": 476284,
+      "sha256": "42db0d6106c023b2332f32137a92aaa8bfdf6d8d5090df9cc765418ee61a9e16"
+    },
+    "pilot-decision.json": {
+      "source": "pilot-decision.json",
+      "bytes": 1312,
+      "sha256": "dd8a671a826430bbcaf71a53ffc4cbbe697d2818011fb90b6910d726ce6d11ae"
+    },
+    "stage08-receipt.json": {
+      "source": "stage08-receipt.json",
+      "bytes": 6084,
+      "sha256": "09cb2601803dadffa491dfc82c0fa06802300240a30450e2866bf85ff0129477"
+    },
+    "parts.tsv": {
+      "source": "parts.tsv",
+      "bytes": 5815,
+      "sha256": "1b5c745b56a45de54d28edc983eab023917af12c0dc9f357fe86a7c626d65d50"
+    }
+  }
+}

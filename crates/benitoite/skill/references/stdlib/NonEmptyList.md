@@ -4,19 +4,20 @@ Status: unofficial. Import it with `import Benitoite.Unofficial.NonEmptyList`. W
 
 Refer to its declarations as `NonEmptyList.<name>`, for example `NonEmptyList.NonEmptyList`.
 
-An opaque nonempty list. Construction checks once; head returns an element and tail may be empty.
-The wrapper retains its elements and shares any Reference values they contain. Import this module explicitly.
-When the element type supports equality, = compares both stored fields, first and rest, structurally. Assert failure output shows these internal field names and values. Their automatic accessors remain private; use head and tail. The wrapper does not implement Trait.Show.
-When the element type is a key type, the wrapper is a key type and can be a Map key or Set element. Keys compare lexicographically by first, then rest. Map.keys and Set.toList return ascending key order.
+A nonempty list, expressed as a refinement of List. Head returns an element and tail may be empty.
+The list retains its elements and shares any Reference values they contain. Import this module explicitly.
+Equality, key ordering, and Trait.Show are those of List: equality compares elements structurally and keys compare lexicographically. Map.keys and Set.toList return ascending key order.
 
 ```benitoite test
 import Benitoite.Unofficial.NonEmptyList
+import Benitoite.Trait
 @test
 function nonEmptyExample() -> Unit uses Assert.Check
   match NonEmptyList.fromList([3, 4]) with
     case Result.Ok(checked) ->
       Assert.equal(actual: NonEmptyList.head(checked), expected: 3)
       Assert.equal(actual: NonEmptyList.tail(checked), expected: [4])
+      Assert.equal(actual: Trait.Show.show(checked), expected: "[3, 4]")
       bind mapped <- NonEmptyList.map(value: checked, f: lambda(value) return Integer.toString(value) end lambda)
       Assert.equal(actual: NonEmptyList.toList(mapped), expected: ["3", "4"])
     case Result.Error(_) -> Assert.fail("nonempty input was rejected")
@@ -25,14 +26,10 @@ end function
 ```
 
 ```benitoite
-@opaque
-public record NonEmptyList[T]
-  first: T
-  rest: List[T]
-end record
+public type NonEmptyList[T] = List[T]{xs | 0 < List.length(xs)}
 ```
 
-A first element and a possibly empty tail. Use fromList and the public projections.
+A List whose length is positive. Any List with a proven positive length can be used directly.
 
 ```benitoite
 public data EmptyListError
@@ -49,7 +46,7 @@ public function fromList[T](values: List[T]) -> Result[NonEmptyList[T], EmptyLis
 Checks whether the list is nonempty. Even a constant empty input returns Result.Error.
 
 ```benitoite
-public function toList[T](value: NonEmptyList[T]) -> List[T]
+public function toList[T](value: NonEmptyList[T]) -> List[T]{r | 0 < List.length(r) and List.length(r) = List.length(value)}
 ```
 
 Returns all elements in the original order, preserving shared Reference elements.
@@ -58,16 +55,16 @@ Returns all elements in the original order, preserving shared Reference elements
 public function head[T](value: NonEmptyList[T]) -> T
 ```
 
-Returns the first element, without a second check or an Option wrapper.
+Returns the first element without an Option wrapper.
 
 ```benitoite
-public function tail[T](value: NonEmptyList[T]) -> List[T]
+public function tail[T](value: NonEmptyList[T]) -> List[T]{r | List.length(r) = List.length(value) - 1}
 ```
 
 Returns the remaining elements, which may be empty.
 
 ```benitoite
-public function map[T, U, effect E](value: NonEmptyList[T], f: function(value: T) -> U uses E) -> NonEmptyList[U] uses E
+public function map[T, U, effect E](value: NonEmptyList[T], f: function(value: T) -> U uses E) -> List[U]{r | 0 < List.length(r) and List.length(r) = List.length(value)} uses E
 ```
 
 Applies f once to each element, from first to last. Effects and failures propagate; a successful result remains nonempty.

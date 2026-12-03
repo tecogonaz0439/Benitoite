@@ -1,0 +1,58 @@
+{
+  "source_commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "source_path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/plan.md",
+  "source_git_blob": "a4026e94e3827d560d1ad544add54884c6302d8d",
+  "original": {
+    "bytes": 511435,
+    "sha256": "205908868ff4e045ac10e0f81438eee43551f824372396dd3aadeeb28cb40b3b"
+  },
+  "gzip": {
+    "bytes": 156664,
+    "sha256": "0d9ed701ec1609a9fecdaf60f6e5f4d1f905d293ca5ee317a5165a05cedd5369"
+  },
+  "same_original_in_c1_c2_c3": true,
+  "visible_moved": {
+    "bytes": 511447,
+    "sha256": "e0321bd02c405eceeb2a062092226f433808c27f36292c8b0f6b37e76d80b643"
+  },
+  "visible_changes": {
+    "ok": true,
+    "changed_links": 4,
+    "changes": [
+      {
+        "line": 3,
+        "old": "../workflow/change-plan-template.md",
+        "new": "../../workflow/change-plan-template.md",
+        "target": "docs/workflow/change-plan-template.md",
+        "mapped_target": "docs/workflow/change-plan-template.md",
+        "anchor": ""
+      },
+      {
+        "line": 5,
+        "old": "../design/07-quality/07-03-compiler-testing.md#実装の規約と静的な検査",
+        "new": "../../design/07-quality/07-03-compiler-testing.md#実装の規約と静的な検査",
+        "target": "docs/design/07-quality/07-03-compiler-testing.md",
+        "mapped_target": "docs/design/07-quality/07-03-compiler-testing.md",
+        "anchor": "実装の規約と静的な検査"
+      },
+      {
+        "line": 5,
+        "old": "../design/07-quality/07-04-formal-semantics.md#01-12-との対応",
+        "new": "../../design/07-quality/07-04-formal-semantics.md#01-12-との対応",
+        "target": "docs/design/07-quality/07-04-formal-semantics.md",
+        "mapped_target": "docs/design/07-quality/07-04-formal-semantics.md",
+        "anchor": "01-12-との対応"
+      },
+      {
+        "line": 1037,
+        "old": "../../tools/bench/results/2026-11-15-9842ebe0-comparison/results.md",
+        "new": "../../../tools/bench/results/2026-11-15-9842ebe0-comparison/results.md",
+        "target": "tools/bench/results/2026-11-15-9842ebe0-comparison/results.md",
+        "mapped_target": "tools/bench/results/2026-11-15-9842ebe0-comparison/results.md",
+        "anchor": ""
+      }
+    ]
+  },
+  "historical_work_mentions": 2,
+  "meaning": "採取時の718根拠に固定された原本。移動後の可視本文と元SHAを区別する。"
+}

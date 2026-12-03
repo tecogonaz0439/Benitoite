@@ -1,5 +1,5 @@
 //! Surface の宣言順を独立に辿り、通常解析が取得した接頭辞と照合する。
-//! （設計書 02-05「区間解析の式の識別」）。
+//! （設計書 02-05「Expression identity in interval analysis」）。
 use super::*;
 use std::collections::BTreeMap;
 
@@ -85,6 +85,8 @@ impl Walk<'_> {
         };
         let form = match tag {
             "constName" => "Const",
+            // 通常解析は外部関数の参照も関数名の出現として数える。
+            "externalName" => "FunName",
             "lam" => "Lambda",
             "ite" => "IfElse",
             "matchE" => "Match",
@@ -135,10 +137,10 @@ impl Walk<'_> {
     }
     fn children(&mut self, tag: &str, f: &Value, parent: usize) {
         match tag {
-            "local" | "funName" | "funDicts" | "methName" | "primName" | "opName" | "opDicts"
-            | "raise" | "nullCon" | "conValue" | "literal" | "negInt" | "negFloat"
-            | "negDecimal" | "negInteger8" | "negInteger16" | "negInteger32" | "negFloat32"
-            | "unit" => {}
+            "local" | "funName" | "externalName" | "funDicts" | "methName" | "primName"
+            | "opName" | "opDicts" | "raise" | "nullCon" | "conValue" | "literal" | "negInt"
+            | "negFloat" | "negDecimal" | "negInteger8" | "negInteger16" | "negInteger32"
+            | "negFloat32" | "unit" => {}
             "constName" => {
                 let name = f["name"].as_str().unwrap();
                 assert!(
@@ -297,7 +299,10 @@ fn verify(name: &str, entries: &mut [Value], observed: &Value) {
 }
 
 fn candidates(observed: &Value) -> Value {
-    json!({"parent":observed["candidates"],"independent":observed["independent"],"coverage":observed["coverage"],"next":observed["next"]})
+    let coverage = observed["coverage"]
+        .as_str()
+        .expect("missing typed interval coverage");
+    json!({"parent":observed["candidates"],"independent":observed["independent"],"coverage":coverage,"next":observed["next"]})
 }
 
 /// 実 Surface の番号と通常解析の訪問表を照合してから候補を読む。
@@ -311,8 +316,7 @@ pub(super) fn connect(raw: &Value, observations: &[Value]) -> Connected {
     let name = raw["name"].as_str().unwrap();
     let observed = observations
         .iter()
-        .find(|entry| entry["definition"] == name)
-        .filter(|entry| entry["kind"] != "whole");
+        .find(|entry| entry["definition"] == name);
     let mut walk = Walk {
         name,
         constants: raw["constants"]
@@ -336,6 +340,7 @@ pub(super) fn connect(raw: &Value, observations: &[Value]) -> Connected {
         Some(&raw["type"]),
     );
     if let Some(observed) = observed {
+        assert_eq!(observed["kind"], "definition", "{name}");
         verify(name, &mut walk.entries, observed);
     } else {
         for entry in &mut walk.entries {
@@ -359,6 +364,7 @@ pub(super) fn connect(raw: &Value, observations: &[Value]) -> Connected {
             .iter()
             .find(|entry| entry["definition"] == *name)
         {
+            assert_eq!(actual["kind"], "separate", "{name}");
             let mut child = Walk {
                 name,
                 constants: walk.constants.clone(),
@@ -438,8 +444,12 @@ pub(super) fn connect(raw: &Value, observations: &[Value]) -> Connected {
         })
         .map(|entry| json!([name, entry["preorder"]]))
         .collect();
+    let Some(Value::Array(range_params)) = raw.get("rangeParams") else {
+        panic!("{name}: missing or invalid interval rangeParams");
+    };
     Connected {
-        definition: json!({"name":name,"kind":raw["kind"],"params":raw["params"],"type":raw["type"],"body":strip(&raw["body"]),"types":types,"sourceKeys":source_keys}),
+        definition: json!({"name":name,"kind":raw["kind"],"rangeParams":range_params,"params":raw["params"],
+            "type":raw["type"],"body":strip(&raw["body"]),"types":types,"sourceKeys":source_keys}),
         correspondence: walk.entries,
         candidates: observed.map_or_else(|| json!({"coverage":"notAnalyzed"}), candidates),
         embedded,
@@ -465,7 +475,7 @@ fn block_type(block: &Value) -> Value {
 /// 対応記録を本文から外し、呼び出し側の独立期待値とともに包む。
 pub(super) fn corpus(raw: &Value, mut connected: Connected, expected: Value) -> Value {
     connected.definition["expected"] = expected;
-    json!({"kind":"interval-corpus","version":1,"surfaceVersion":15,"traversalVersion":1,"profile":"base",
+    json!({"kind":"interval-corpus","version":CORPUS_VERSION,"surfaceVersion":EMBEDDED_SURFACE_VERSION,"traversalVersion":1,"profile":"base",
         "inputs":[{"name":raw["name"],"fuel":"200","limits":{"body":{"operations":"100000","items":"100000"},"whole":{"operations":"1000000","items":"1000000"}},
             "initial":{"body":{"operations":"0","temporary":"0","saved":"0","peak":"0"},"whole":{"operations":"0","saved":"0","peak":"0"}},
             "constants":strip(&raw["constants"]),"standards":[],"apiAt":[],"modules":[{"name":raw["module"],"definitions":[connected.definition]}]}]})
@@ -499,8 +509,40 @@ pub(super) fn standard_sites(connected: &mut Connected, standards: &[Value]) -> 
     sites
 }
 
+/// 通常解析で取得した Range.value の元位置と、引数に依存する頭の型を確かめる。
+pub(super) fn assert_range_projection(connected: &Connected, standards: &[Value], sites: &[Value]) {
+    let name = &connected.definition["name"];
+    assert_eq!(connected.candidates["coverage"], "Prepared", "{name}");
+    let value = standards
+        .iter()
+        .find(|row| row["rule"].get("rangeValue").is_some())
+        .expect("Range.value standard declaration");
+    let projections: Vec<_> = sites
+        .iter()
+        .filter(|site| site["declaration"] == value["declaration"])
+        .collect();
+    let [projection] = projections.as_slice() else {
+        panic!("{name}: expected one Range.value site, got {projections:?}");
+    };
+    assert_eq!(&projection["key"][0], name);
+    let ordinal = &projection["key"][1];
+    let index: usize = ordinal.as_str().unwrap().parse().unwrap();
+    let call = &connected.correspondence[index];
+    assert_eq!(call["preorder"], *ordinal);
+    assert_eq!(call["acquired"], true, "{name} key {ordinal}");
+    let head = &connected.correspondence[index + 1];
+    assert_eq!(head["parent"], *ordinal);
+    assert_eq!(head["expression"], call["expression"]["call"]["callee"]);
+    assert_eq!(head["acquired"], true, "{name} key {ordinal}");
+    assert_eq!(head["type"]["dependentFn"]["names"], json!(["checked"]));
+    assert!(
+        head["type"]["dependentFn"]["ret"].get("refined").is_some(),
+        "{name} key {ordinal}: {head}"
+    );
+}
+
 /// 読者の契約だけを検査する入力。予算0による未着手を独立に期待する。
-/// 解析値・消費・警告の全比較はX02で通常の予算と独立期待値を渡す。
+/// 解析値・消費・警告の全比較には、通常の解析予算と独立した期待値を渡す。
 pub(super) fn reader_input(
     raw: &Value,
     connected: &Connected,

@@ -1,0 +1,10 @@
+COMMAND_PID 45960
+== plan: level work against f5e4d25c221c827a027da09119278c3134962920 (37 changed file(s))
+   [spec_tally] because of docs/design/01-spec/01-12-core-calculus.md (estimate: seconds to a few min)
+      command: python3 tools/spec-coverage/spec_coverage.py --self-test
+      command: python3 tools/spec-coverage/spec_coverage.py
+   [spec_examples] because of docs/design/01-spec/01-12-core-calculus.md (estimate: target dependent)
+      command: cargo test -q -p benitoite --test spec_examples
+   later: stage checks named connections; change covers full regression; release checks the candidate
+
+A1_MEASUREMENT {"argv": ["scripts/check.sh", "--level", "work", "--base", "f5e4d25c221c827a027da09119278c3134962920", "--dry-run"], "exit": 0, "timeout": false, "wall_seconds": 0.514, "interrupted": false, "ru_maxrss": 18284544, "ru_maxrss_unit": "bytes", "source": "os.wait4(command_pid)"}

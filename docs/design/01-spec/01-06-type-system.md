@@ -1,399 +1,427 @@
-# 型システム
+# Type system
 
-## 目的と範囲
+## Purpose and scope
 
-型の種類と型の等しさ、型の推論と型注釈、関数の型が持つエフェクトとその多相、演算子と等値の型付け、型クラスを定める。
+This chapter specifies the kinds of types and type equality, type inference and type annotations, function-type effects and effect polymorphism, typing of operators and equality, and type classes.
 
-本章は、型システムを定める。文字列補間の型付け、組み込みの制約、型クラスと標準の型クラス、明示遅延、可変状態、エフェクトのハンドラの型付けも扱う。レコードの型付けは[代数的データ型とパターンマッチ](01-05-data-types.md)で定める。
+This chapter specifies the type system. It also covers typing of string interpolation, built-in constraints, type classes and standard type classes, explicit laziness, mutable state, and typing of effect handlers. Record typing is specified in [Algebraic data types and pattern matching](01-05-data-types.md).
 
-## 前提
+## Background
 
-型とシグネチャの文法は[構文](01-02-syntax.md)で、基本型の値と演算の意味は[基本型の意味論](01-04-types-basic.md)で、代数的データ型とパターンの型付けは[代数的データ型とパターンマッチ](01-05-data-types.md)で定める。名前がどの束縛を指すかは[名前・スコープ・モジュール](01-03-names-modules.md)の規則で決まっているものとする。IO エフェクトを持つ組み込み関数と、IO エフェクトの意味は[エフェクト](01-07-effects.md)で定める。
+The grammar of types and signatures is specified in [Syntax](01-02-syntax.md), values and operational semantics of basic types in [Basic types semantics](01-04-types-basic.md), and typing of algebraic data types and patterns in [Algebraic data types and pattern matching](01-05-data-types.md). Which binding each name denotes is assumed already determined by the rules of [Names, scope, and modules](01-03-names-modules.md). Built-in functions with IO effects and the semantics of IO effects are specified in [Effects](01-07-effects.md).
 
-本章では、型検査の誤りを単に「誤り」と書く。誤りを一つでも含むプログラムは実行しない。
+In this chapter, type-checking errors are referred to simply as "errors". A program containing even one error is not executed.
 
-## 仕様
+## Specification
 
-### 型
+### Types
 
-【方針】型は次のいずれかである。不透明型（opaque type）は、構成子を宣言したモジュールの外へ公開しない型を指す。`@opaque` のdata・レコード、組み込みの不透明型、外部の型を含み、表の独立した分類ではない。
+[Provisional] A type is one of the following. "Opaque type" refers to a type whose constructors are not exposed outside its declaring module; it includes `@opaque` `data`/record types, built-in opaque types, and external types, and is not a separate category in the table.
 
-| 型 | 書き方 | 例 |
+| Type | Form | Examples |
 |---|---|---|
-| 基本型 | 型の名前 | `Integer`、`Integer32`、`UnsignedInteger64`、`Float32`、`String`、`Unit`、`Byte`・`Decimal` |
-| 代数的データ型（レコードを含む） | 型の名前と型引数 | `Shape`、`Tree[Integer]`、`Option[String]` |
-| リストとコレクション | `List[T]`、 `Map[K, V]`・`Set[T]`・`Bytes` | `List[Integer]`、`Map[String, Integer]` |
-| 組み込みの不透明型 | 型の名前と型引数 | `IOError`（[エフェクト](01-07-effects.md)）、 `Reference[Integer]`、`Lazy[String]` |
-| 外部の型 | 型の名前 | `@external` で宣言した型（[構文](01-02-syntax.md#外部の関数の宣言)） |
-| 関数の型 | `function(名前: 引数の型, ...) -> 戻り値の型` と、任意の `uses` | `function(x: Integer) -> Integer`、`function(text: String) -> Unit uses Console.Write` |
-| 型パラメータ | 関数の宣言または型の宣言（[代数的データ型とパターンマッチ](01-05-data-types.md)）で宣言した名前 | `T` |
-| 型構成子を表す型パラメータの適用（初回リリース版） | 型構成子を表す型パラメータと型引数 | `F[A]`（後述の「高カインド型（初回リリース版）」） |
+| Basic types | Type name | `Integer`, `Integer32`, `UnsignedInteger64`, `Float32`, `String`, `Unit`, `Byte`, `Decimal` |
+| Algebraic data types (including records) | Type name and type arguments | `Shape`, `Tree[Integer]`, `Option[String]` |
+| Lists and collections | `List[T]`, `Map[K, V]`, `Set[T]`, `Bytes` | `List[Integer]`, `Map[String, Integer]` |
+| Built-in opaque types | Type name and type arguments | `IOError` ([Effects](01-07-effects.md)), `Reference[Integer]`, `Lazy[String]` |
+| External types | Type name | Types declared with `@external` ([Syntax](01-02-syntax.md#external-function-declarations)) |
+| Function types | `function(name: ParamType, ...) -> ReturnType` with optional `uses` | `function(x: Integer) -> Integer`, `function(text: String) -> Unit uses Console.Write` |
+| Type parameters | Name declared on a function or type declaration ([Algebraic data types and pattern matching](01-05-data-types.md)) | `T` |
+| Application of a type-constructor type parameter (first release) | Type-constructor type parameter and type arguments | `F[A]` ("Higher-kinded types (first release)" below) |
 
-推論の途中では、まだ決まっていない型を表す型変数が現れる。型変数は利用者が書く型には現れない。
+During inference, type variables representing not-yet-determined types appear; type variables never appear in user-written types.
 
-本章で多相な名前の型を示すときは、`function[T: Show](x: T) -> String` のように、`function` の後に型パラメータの並びを書く。これは多相な名前の型を説明するための記法であり、利用者が型として書くことはできない。
+When showing the type of a polymorphic name in this chapter, type parameters are written after `function`, as in `function[T: Show](x: T) -> String`. This is explanatory notation for polymorphic names and cannot be written as a type by users.
 
-【方針】二つの型は、次の場合に等しい。
+[Provisional] Two types are equal under the following conditions:
 
-- 組み込みの不透明型、外部の型、代数的データ型は、型の名前が同じで、対応する型引数と範囲の添字がすべて等しいときに等しい（`Reference[Integer]` と `Reference[String]` は等しくない）。構成子が同じ形でも、名前の違う型は等しくない。レコードの型も、代数的データ型と同じく扱う。
-- 関数の型は、引数の個数が同じで、対応する引数の型、戻り値の型、エフェクトの集合がすべて等しいときに等しい。位置ごとのパラメータ名も等しくなければならない。エフェクトの集合は、書く順序によらない。
-- 型パラメータは、同じ宣言の同じ型パラメータとだけ等しい。
-- 型構成子を表す型パラメータの適用 `F[A1, ..., An]` は、`F` が同じ宣言の同じ型パラメータで、対応する型引数がすべて等しいときに等しい。
+- Built-in opaque types, external types, and algebraic data types are equal when they have the same type name and all corresponding type arguments and range indices are equal (`Reference[Integer]` and `Reference[String]` are not equal). Differently named types are unequal even if their constructors have the same shape. Record types are treated the same as algebraic data types.
+- Function types are equal when they have the same parameter count and all corresponding parameter types, return types, and effect sets are equal. Parameter names at each position must also be equal. Effect sets are order-independent.
+- A type parameter is equal only to the same type parameter of the same declaration.
+- Applications of type-constructor type parameters `F[A1, ..., An]` are equal when `F` is the same type parameter of the same declaration and all corresponding type arguments are equal.
 
-【決定】型の別名は、右辺の型を型引数で置き換えて展開した型と等しい。二つの型を比べる前に、別名をすべて展開する。後述の「型の別名（初回リリース版）」を参照。
+[Decision] A type alias equals the type obtained by expanding its right-hand side with its type arguments substituted; all aliases are expanded before comparing two types ("Type aliases (first release)" below).
 
-【決定】数の正の名前と別名の同一性は、[基本型の意味論](01-04-types-basic.md)の「型の一覧」の表に従う。`Integer64` と `Integer`、`Float64` と `Float`、`UnsignedInteger8` と `Byte`、`UnsignedInteger` と `UnsignedInteger64` は、それぞれ同じ型である。異なる幅・符号の型は等しくない。診断の既定の表示は `Integer`・`Float`・`Byte` と、新しい七種の正の名前を使う。理由: 別名を使っても、型の契約と既存の表示を保つ。
+[Decision] Identity between canonical names and aliases of numeric types follows the table in "List of types" in [Basic types semantics](01-04-types-basic.md): `Integer64` and `Integer`, `Float64` and `Float`, `UnsignedInteger8` and `Byte`, and `UnsignedInteger` and `UnsignedInteger64` are respectively the same types, whereas types of different width or signedness are unequal. Default diagnostic display uses `Integer`, `Float`, `Byte`, and the canonical names of the seven additional numeric types. Rationale: To preserve type contracts and existing display even when aliases are used.
 
-型のあいだにサブタイピングはない。関数の型のエフェクトについてだけ、後述の「エフェクトの包含」の規則が働く。
+There is no subtyping between types. Only function-type effects are governed by "Effect subsumption" below.
 
-### 範囲付きの不透明標準型
+### Scoped opaque standard types
 
-【決定】標準型 `Scope.PathIn` と `Http.RequestIn` は、不透明な値型である。`Scope.PathIn["/data/**"]` はパスの範囲を一つ、`Http.RequestIn["api.example", 443]` はホストとポートの組からなる端点の範囲を一つ持つ。範囲の字面と正規化は[エフェクト](01-07-effects.md#閉じた範囲引数)と同じ規則に従う。範囲を省略した裸の型は Top を持つ。型引数、空の範囲引数、複数の範囲は認めない。
+[Decision] The standard types `Scope.PathIn` and `Http.RequestIn` are opaque value types. `Scope.PathIn["/data/**"]` carries one path range, and `Http.RequestIn["api.example", 443]` carries one endpoint range consisting of a host and port pair. Range syntax and normalization follow the same rules as [Effects](01-07-effects.md#closed-scope-arguments). Bare types omitting the range carry `Top`. Type arguments, empty scope arguments, and multiple ranges are disallowed.
 
-【決定】範囲の添字は不変である。同じ標準型でも添字が異なれば別の型であり、範囲の被覆による暗黙の変換を認めない。利用者による構築・更新・表現のパターン・自動アクセサの利用は認めない。非 Top の値の照合は、変数か `_` に限る。これらの型は等値の型ではない。
+[Decision] Range indices are invariant: the same standard type with different indices is a distinct type, and implicit conversion by range covering is disallowed. User construction, update, representation patterns, and auto-generated accessors are disallowed. Matching non-`Top` values is restricted to variables or `_`. These types are not equality types.
 
-【決定】範囲付きの値型として認定するのは、上記の標準型だけである。利用者の同名の型、一般の `@opaque` のdata・レコード、`IOError`・`Task`・`Regex.Pattern` などのほかの不透明型は、この認定を受けない。資源を含むほかの名前の型の添字は Top に限る。範囲変数は標準署名の内部だけで用い、利用者は宣言できない。理由: 不透明であることと、値が保持する対象の範囲を追跡することは、別の条件であるためである。
+[Decision] Only the standard types above are recognized as scoped value types. Same-named user types, ordinary `@opaque` `data`/record types, and other opaque types such as `IOError`, `Task`, and `Regex.Pattern` do not receive this recognition. Other named types that contain resources can be indexed only by `Top`. Range parameters are declared with kinds `range R: path`, `range R: host`, or `range R: endpoint`, and `R` can be referenced in type and effect range positions within its scope; they are distinct from type parameters. Rationale: Being opaque and tracking the target range held by a value are separate conditions.
 
-【決定】`Scope.checkPathIn` と `Http.checkRequestIn` は純粋な検査であり、動的な条件と静的な範囲の両方への所属を検査する。パスの検査は同じパスを、要求の検査は同じ要求のレコードと実効の端点を保持する。直接の呼び出しで既知の条件を認定できればその範囲を選び、認定できなければ Top を要求する。射影 `Scope.pathInValue` と `Http.requestInValue` は、保持した同じパスまたは要求を返す。署名と失敗の条件は[標準ライブラリ](../03-interop/03-06-stdlib.md#scope)と[ネットワークのモジュール](../03-interop/03-09-network.md#クライアント)に従う。
+[Decision] `Scope.checkPathIn` and `Http.checkRequestIn` are pure checks validating membership in both the dynamic condition and the static range. Path checks preserve the same path, and request checks preserve the same request record and effective endpoint. When a direct call can establish a known condition, it selects that range; otherwise it requires `Top`. Projections `Scope.pathInValue` and `Http.requestInValue` return the same preserved path or request. Signatures and failure conditions follow [Standard library](../03-interop/03-06-stdlib.md#scope) and [Network modules](../03-interop/03-09-network.md#client).
 
-【決定】検査を一度保存した Result と、その同じ Ok の成功値の由来を局所的に追跡する。直接の射影と拡大は、その引数の由来から選ぶ範囲を再照合する。別名・再包装・未知の呼び出し・本体の入口では由来を仮定しない。局所状態は、文の始まり（`bind` では右辺の前）と定数の本体の始まりで記録し、その位置の直接の呼び出しをこの状態で読む。`with` の二つ目以降の束縛の始まりでも記録するが、束縛の値の呼び出しはこの記録で読まない。引数・補間・リストの要素などに入れ子になった呼び出しを含め、記録のない呼び出しは事実を持たない状態で読む。関数の引数型や期待型の注釈だけでは所属を得ない。規則が選ぶ位置の契約はその範囲を覆わなければならず、Top を選ぶ位置は Top だけを受理する。間接呼び出し・関数値・穴のある部分適用・パイプ右辺には、この規則による狭い成功型を与えない。
+[Decision] Provenance of a once-stored `Result` from a check and the success value extracted from its `Ok` is tracked locally. Direct projection and widening re-verify the range selected from their argument's provenance. Provenance is not assumed across aliases, re-wrapping, unknown calls, or body entries. Local state is recorded at the start of statements (before the right-hand side of `bind`) and at the start of constant bodies, and direct calls at those positions read that state. State is also recorded at the start of the second and later bindings of `with`, though calls for binding values are not read from that record. Calls without a record — including calls nested in arguments, interpolations, or list elements — are read with no facts. Function parameter types or expected type annotations alone do not grant membership. The contract at the position chosen by the rule must cover that range, and positions choosing `Top` accept only `Top`. Indirect calls, function values, placeholder partial applications, and pipe right-hand sides are not given narrow success types by this rule.
 
-【決定】必須の判定の局所解析は、区間解析の警告とは別の予算を持つ。超過すると局所の由来を忘れ、由来を認定できない位置は Top を要求する。既に記録した非 Top の範囲と、リテラルおよび `const` の直接参照から読める条件は、超過だけを理由に未知へ変えない。局所の文字列からパターンを推測しない。受理に使う最後の解析の状態が予算超過なら、地点によらず Top の位置の拒否理由を `budgetExceeded` とし、それ以外の Top は、型に明示したものも `unknownSource` とする。
+[Decision] Local analysis for mandatory checking has a separate budget from interval-analysis warnings. Provenance analysis for legacy checks (`Scope.checkPathIn`, `Http.checkRequestIn`) and success-value analysis for `Scope.checkPathInAt` each have their own budget with the same cap and do not carry consumption or overflow over to each other; thus the combined operations and retained facts of both analyses on one definition can reach up to the sum of their caps (at worst twice the cap). Rationale: To match the budget structure of the formalized rules in [Core calculus and desugaring](01-12-core-calculus.md) so acceptance matches the formalization. Upon exceeding its budget, that analysis forgets local provenance, and positions whose provenance cannot be established require `Top`; already-recorded non-`Top` ranges and conditions readable from literals or direct `const` references are not turned unknown solely due to budget overflow. Patterns are not guessed from local strings. If the final state of either legacy-provenance or `At` success-value analysis exceeded budget, the rejection reason at `Top` positions is `budgetExceeded` regardless of site or contract shape; all other `Top` rejections (including explicitly typed `Top`) use `unknownSource`.
 
-【決定】警告のための区間解析の結果や停止は、必須の判定の受理と型の契約を変えない。関数の利用側は宣言した契約を使い、本体で推論した狭い範囲を、戻り値やエフェクトの公開契約へ加えない。
+[Decision] Results or early stops of interval analysis for warnings do not alter acceptance of mandatory checking or type contracts. Callers use declared contracts, and narrow ranges inferred inside a body are not added to public return or effect contracts.
 
-【決定】`Scope.widenPathIn` と `Http.widenRequestIn` は、元の範囲 R と行き先 S の二つの範囲を持つ純粋な明示拡大である。S は戻り値の注釈から一意に定まり、R を覆わなければならない。拡大は同じ値を返し、要求のレコードと実効の端点も変えない。戻り値の行き先を指定せずに契約を自動で広げない。
+[Decision] `Scope.widenPathIn` and `Http.widenRequestIn` are pure explicit widenings taking source range `R` and target range `S`. `S` is determined uniquely from the return annotation and must cover `R`. Widening returns the same value without changing the request record or effective endpoint. Contracts are not widened automatically without specifying the target return range.
 
-これら六宣言の認定は、解決した標準の宣言に限る。import の別名で参照しても同じ宣言なら認定し、同じ綴りの利用者の関数にはこの認定を与えない。名前付き引数でも宣言の引数の位置を保ち、ソースに書いた順によって契約を変えない。
+Recognition of these six declarations is restricted to the resolved standard declarations: import aliases resolving to the same declaration are recognized, while same-named user functions are not. Named arguments preserve declared parameter positions and do not alter contracts based on source order.
 
-【決定】`File.readTextIn`・`readBytesIn`・`writeTextIn`・`appendTextIn`・`writeBytesIn`・`appendBytesIn` は、対象の引数 `path: Scope.PathIn[R]` の型から範囲 R を決め、潜在効果も同じ R を用いた `File.Read[R]` または `File.Write[R]` とする。`Http.sendIn` も対象の引数 `request: Http.RequestIn[H,P]` の型から端点の範囲を決め、潜在効果を同じ範囲の `Http.Connect[H,P]` とする。操作を関数値として使うときも、期待する入力の型や後の呼び出しの入力型の制約から範囲を具体化する。入力型の制約が最後までなければ Top とする。戻り値の型から対象の範囲を逆算しない。これらは[IO のモジュール](../03-interop/03-07-io-modules.md#file)と[ネットワークのモジュール](../03-interop/03-09-network.md#クライアント)で定めるエフェクトの操作であり、上の六つの純粋な宣言の局所規則とは区別する。
+[Decision] `File.readTextIn`, `readBytesIn`, `writeTextIn`, `appendTextIn`, `writeBytesIn`, and `appendBytesIn` determine range `R` from the type of target argument `path: Scope.PathIn[R]` and give their latent effect `File.Read[R]` or `File.Write[R]` the same `R`. `Http.sendIn` similarly determines its endpoint range from `request: Http.RequestIn[H,P]` and gives its latent effect `Http.Connect[H,P]` the same range. When used as function values, the range is instantiated from the expected input type or later call input-type constraints, defaulting to `Top` if no input-type constraint ever appears; target ranges are not inferred backward from return types. These are effect operations defined in [IO modules](../03-interop/03-07-io-modules.md#file) and [Network modules](../03-interop/03-09-network.md#client), distinct from the local rules of the six legacy declarations above and from `At` checking rules.
 
-【決定】ハンドラの節の引数も入口で局所の由来を持たない。節の添字が狭い範囲 S でも、捕えた `Scope.PathIn[S]` に `pathInValue`・`widenPathIn` を直接呼ぶと、`bind` の右辺に置いても `unknownSource` で拒否する。`Http.sendIn` の節で捕えた狭い `Http.RequestIn` の `requestInValue`・`widenRequestIn` も同じである。捕えた値は同じ狭い型の引数へそのまま渡せるが、広い不変の引数へ暗黙に変換できない。射影を必要とする関数は引数を裸の `Scope.PathIn` または `Http.RequestIn` とすれば書けるが、その型を使う IO の範囲は Top になる。節の引数が Top のときの射影と Top への拡大は受理する。Top から狭い範囲への拡大は受理しない。
+[Decision] Handler clause parameters likewise have no local provenance on entry. Even when a clause's index is a narrow range `S`, calling `pathInValue` or `widenPathIn` directly on the caught `Scope.PathIn[S]` is rejected with `unknownSource` even on the right-hand side of `bind`; the same holds for `requestInValue` and `widenRequestIn` on a narrow `Http.RequestIn` caught in an `Http.sendIn` clause. A caught value can be passed directly to a parameter of the same narrow type, but cannot be implicitly converted to a wider invariant parameter. A function requiring projection can be written with bare `Scope.PathIn` or `Http.RequestIn`, making IO using that type have range `Top`. Projection and widening to `Top` are accepted when the clause parameter is `Top`; widening from `Top` to a narrow range is rejected.
 
-【決定】関数の引数や宣言した戻り値から得た狭い型の値にも、注釈だけでは局所の由来を与えない。射影・拡大の呼び出しを `bind` の右辺へ移すだけでは、この由来の不足は解消しない。同じ本体で検査した成功値の射影・拡大を記録のある位置へ置くことと、関数や節の境界を越えた値に由来を与えることは区別する。前者は記録のある位置で受理されうるが、後者は現在の規則では行わない。これは現在の射影・拡大の精度の制限である（docs/todo の TODO-308）。
+[Decision] Narrow-typed values obtained from function parameters or declared return types likewise receive no local provenance from annotations alone. Moving a projection or widening call to the right-hand side of `bind` does not resolve this lack of provenance. Placing projection/widening of a success value checked in the same body at a recorded position is distinct from granting provenance across function or clause boundaries; the former can be accepted at recorded positions, while the latter is not performed under current rules — a current precision limitation of projection and widening (TODO-341 in docs/todo).
 
-### 名前を持つ関数型の適合と推論
+[Decision] Instantiation of user range parameters uses ranges obtained from input types first, filling only missing positions from the expected result type. Input ranges are never overwritten when input and expected types conflict. Unconstrained positions are not defaulted to `Top`, nor are ranges chosen solely from effect upper bounds or latent effects of functions inside the result. The instantiated list is checked for kind and admissibility before passing the same list to types, effects, and execution.
 
-【決定】関数型どうしを比べるときは、個数と位置ごとの名前の一致を検査し、その後で引数型・戻り値型・エフェクトの規則を適用する。名前と宣言順を保持し、名前の alpha 変換は行わない。型パラメータの置き換え、型の別名の展開、エフェクトの包含でも名前を失わない。
+[Decision] `Scope.PathBases` is an opaque standard type holding the per-run fixed path bases and secret range list. It takes no scope arguments or type arguments and provides no construction, update, representation patterns, auto-generated accessors, equality, key, `Show`, or `Codec`. Only `Process.pathBases()` issues it, carrying `Process.Environment`; this function is not an effect operation and cannot appear in a `handle` clause.
 
-【決定】位置指定・名前指定の別や個数によらず、高階呼び出しで要求される関数型と、渡すラムダの実際のパラメータ名は一致しなければならない。例えば `List.map(xs: xs, f: lambda(value) return value * 2)` の内側の契約は `value` である。別の名前を持つ関数は、`lambda(value) return old(value)` のように明示のラムダで合わせる。期待型からラムダの束縛名を読み替えない。
+[Decision] `Scope.checkPathInAt(bases: PathBases, pattern: String, path: String)` is a pure check returning `Result[Scope.PathIn[R], Scope.ScopeError]` whose success type carries path range `R`. `R` is taken from a known direct pattern if present, else from the expected result type, else `Top`; a known index is never overwritten by the expected type. Statically determined based and `secrets` ranges are preserved. Dynamic patterns and targets are resolved using `bases`, checking membership in both the dynamic condition and static `R`; success is never assumed from the expected type alone. Legacy `checkPath` and `checkPathIn` handle absolute forms only, and a based or `secrets` index on `checkPathIn` is E0520.
 
-【決定】未確定の関数値への呼び出しでは、ラベルを書いた順から宣言順を作らない。宣言、ラムダ、名前を持つ型注釈、同じ本体の制約から契約を得て対応付ける。最後まで名前と順が決まらなければ E0455 とし、名前を持つ型注釈を求める。未使用のラムダや一引数の位置指定でも契約を創作せず、契約名の変数を一般化しない。検査済みの別の関数の契約を呼び出し元から後で確定する方式は取らない。型とエフェクトの通常の多相性は維持する。
+[Decision] Where a once-stored `Result` from `At` yields a success value from the same `Result.Ok` that is directly projected or explicitly widened, its provenance is read inside expressions as well as statement positions — including function arguments, constructor arguments, match branches, interpolations, record fields, binary operands, `else if`, `try`, and pipes. At lambda entry, outer provenance is forgotten and only provenance obtained from `At` inside the lambda's own body is used. Unknown values and aliases never receive non-`Top` membership, and widening to a different base is disallowed. Expression-interior positions of legacy checks do not receive this rule.
 
-### 関数の型とエフェクト
+### Explicit runtime refinement checking
 
-【決定】関数の型は、呼び出したときに起こりうるエフェクトの集合を持つ。集合の要素は、エフェクトの名前とエフェクト変数である。エフェクトの名前は、組み込みのエフェクト（`Console.Write`・`File.Read` など。[エフェクト](01-07-effects.md)）と、利用者が宣言したエフェクトである。`IO.All` は、`State` と `Benitoite.IO` の下の組み込みのエフェクトをまとめた名前であり、型を比べる前に、まとめたエフェクトの名前の集合に置き換える。ネットワークのエフェクトと `Assert.Check` は `IO.All` に含まない（[エフェクト](01-07-effects.md)）。個別の `uses` とファイル単位の宣言の合併後のエフェクトが空集合である関数を純粋であるという。ファイル単位の宣言のないファイルでは、`uses` を書かない関数は純粋である。
+[Decision] `Refinement.check[T, U](value: T) -> Result[U, Refinement.CheckError]` is a pure function. `U` must be a normal form `T{x | p}` for some predicate `p` (allowing `U = T` when `p` is true). Range indices of `T` and refinements nested inside the type structure are preserved; an outer check cannot introduce inner refinements or alter range indices. Rationale: To prevent substituting an outer predicate check for inner structural type conformance.
 
-【決定】エフェクトの名前は、エフェクトを宣言したモジュールの中では修飾せずに（`Log`）、ほかのモジュールからはモジュールの名前で修飾して（`Logging.Log`、`Console.Write`）書く。二つのエフェクトの名前は、宣言したモジュールと名前の組が同じときに等しい。修飾に使った取り込みの名前が違っても、同じモジュールの同じエフェクトを指せば等しい。`uses` の後の修飾した名前の解決は[名前・スコープ・モジュール](01-03-names-modules.md)で定める。
+[Decision] `U` is determined from the expected type, reporting E0407 if not uniquely determined; `U` is never inferred from the input alone. `T` is chosen as the base of `U`, and the actual argument is checked for passability to `T` under ordinary subtyping rules (for example, an input with a stronger refinement can be forgotten to the base type). Inadmissible type-argument pairs are E0401.
 
-本章の例のうち `uses IO` を書いたものは、エフェクトを簡略に示した書き方である。`IO` はエフェクトの名前ではないので、実際のスクリプトでは `uses IO` は誤りになる（[エフェクト](01-07-effects.md)）。`uses IO.All` か細かいエフェクトの集まりと読み替え、`Console` や `File` のモジュールの import を加える。
+[Decision] Checking evaluates the outer refinement predicate of `U` closed with the runtime value and captured values, wrapping the same value in `Result.Ok` only if it evaluates to true; if false or unevaluable, it returns `CheckError` preserving the expected type's display in `Result.Error`. Unrefined `U` wraps the value in `Ok`. Runtime checks are not eliminated on the basis of static proofs.
 
-【決定】エフェクト変数は、トップレベルの関数の型パラメータの並びで、`effect` を前に付けて宣言する。型クラスと実装のメソッドの型パラメータの並びにも宣言できる（後述の「型クラス（初回リリース版）」）。
+### Matching and inference of named function types
+
+[Decision] Comparing two function types checks arity and per-position parameter name agreement before applying parameter-type, return-type, and effect rules. Names and declaration order are preserved without alpha-renaming, and are retained across type-parameter substitution, type-alias expansion, and effect subsumption.
+
+[Decision] Regardless of positional vs. named call style or arity, the actual parameter names of a lambda passed to a higher-order call must match the required function type (for example, the inner contract in `List.map(xs: xs, f: lambda(value) return value * 2)` is `value`). Functions with different names are adapted with an explicit lambda such as `lambda(value) return old(value)`. Lambda binding names are not reinterpreted from expected types.
+
+[Decision] Calls to undetermined function values do not synthesize declaration order from call-site label order; contracts are obtained from declarations, lambdas, named type annotations, or same-body constraints. If names and order remain undetermined at the end, E0455 requests a named type annotation. Contracts are never invented for unused lambdas or single-argument positional calls, contract-name variables are not generalized, and contracts of already-checked functions are not retroactively determined from call sites. Ordinary type and effect polymorphism is preserved.
+
+### Function types and effects
+
+[Decision] A function type carries the set of effects that can occur when it is called. Elements of the set are effect names and effect variables. Effect names are built-in effects (`Console.Write`, `File.Read`, and so on; [Effects](01-07-effects.md)) and user-declared effects. `IO.All` bundles `State` and the built-in effects under `Benitoite.IO` and is expanded into that set of effect names before comparing types; network effects and `Assert.Check` are excluded from `IO.All` ([Effects](01-07-effects.md)). A function whose merged effect set from individual `uses` and file-level declarations is empty is pure; in a file without a file-level declaration, a function without `uses` is pure.
+
+[Decision] Effect names are written unqualified (`Log`) inside their declaring module and qualified by module name (`Logging.Log`, `Console.Write`) from other modules. Two effect names are equal when they denote the same declaring module and name, regardless of import alias. Qualified name resolution after `uses` is specified in [Names, scope, and modules](01-03-names-modules.md).
+
+Examples in this chapter writing `uses IO` use shorthand notation; because `IO` is not an effect name, `uses IO` is an error in real scripts ([Effects](01-07-effects.md)). Read them as `uses IO.All` or fine-grained effects with the corresponding `Console`/`File` imports.
+
+[Decision] Effect variables are declared with prefix `effect` in a top-level function's type parameter list, and can also be declared in type class and implementation method type parameter lists ("Type classes (first release)" below).
 
 ```text
-function map[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E) -> List[U] uses E   // 本体は省略
+function map[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E) -> List[U] uses E   // body omitted
 function twice[effect E](act: function() -> Unit uses E) -> Unit uses E
   act()
   act()
 end function
-function logEach[T, effect E](xs: List[T], show: function(value: T) -> String uses E) -> Unit uses Console.Write, E   // 本体は省略
+function logEach[T, effect E](xs: List[T], show: function(value: T) -> String uses E) -> Unit uses Console.Write, E   // body omitted
 ```
 
-- エフェクト変数は `uses` の後にだけ書ける。型を書く位置にエフェクト変数を、`uses` の後に型パラメータを書くと誤りとする。
-- 一つの `uses` に書けるエフェクト変数は一つまでである。二つの引数の関数に同じエフェクト変数を使えば、両方のエフェクトをまとめて表せる（後述の包含の規則による）。
-- 宣言したエフェクト変数は、引数の型のどこかに現れなければならない。
-- 同じ `uses` に同じ名前を二度書くと誤りとする。
-- 型の宣言（`data`）の型パラメータにエフェクト変数は宣言できない。
+- Effect variables can appear only after `uses`. Writing an effect variable in type position or a type parameter after `uses` is an error.
+- At most one effect variable can appear in a single `uses`; using the same effect variable across two function parameters combines their effects via subsumption below.
+- Every declared effect variable must appear somewhere in the parameter types.
+- Listing the same name twice in one `uses` is an error.
+- Effect variables cannot be declared in type parameters of `data` declarations.
 
-【決定】ファイル単位のエフェクトの宣言は、ファイルの直下の関数宣言の最外側の効果行にだけ合併する。引数・戻り値の中の関数型とラムダの効果行は変えない。型の別名を展開し、`IO.All` を展開した効果の同一性で合併する。各リスト内部の重複は誤りとし、リスト間の同じ効果は一つにまとめる。異なる失敗型の衝突は誤りであり、合併後のシグネチャ全体から NoFail の条件を求める（[エフェクト](01-07-effects.md#ファイル単位のエフェクトの宣言)）。
+[Decision] A file-level effect declaration merges only into the outermost effect row of top-level function declarations directly in the file, leaving function types inside parameters/return types and lambdas unchanged. Merging uses effect identity after expanding type aliases and `IO.All`. Duplicates within either list are errors, while identical effects across lists are deduplicated. Differing failure types conflict as an error, and `NoFail` conditions are derived from the merged signature as a whole ([Effects](01-07-effects.md#file-level-effect-declarations)).
 
-### 式のエフェクト
+### Expression effects
 
-【方針】式を評価したときに起こりうるエフェクトの集合を、式のエフェクトと呼ぶ。式のエフェクトは次のように決まる。
+[Provisional] The set of effects that can occur when evaluating an expression is called the expression's effects, determined as follows:
 
-- 関数の呼び出し `f(a1: e1, ..., an: en)` のエフェクトは、`f` と各引数の式のエフェクトに、`f` の型のエフェクトを加えた和集合である。
-- ラムダの式そのもののエフェクトは空集合である。ラムダの本体のエフェクトは、ラムダの型のエフェクトになる。
-- `if`・`match`・ブロック・演算子などの式のエフェクトは、それを構成する式（条件、対象、すべての分岐、すべての文、オペランド）のエフェクトの和集合である。
-- 名前とリテラルのエフェクトは空集合である。
+- The effects of a call `f(a1: e1, ..., an: en)` are the union of the effects of `f`, each argument expression, and the effects of `f`'s function type.
+- Evaluating a lambda expression itself has the empty effect set; its body's effects become the lambda's function-type effects.
+- The effects of `if`, `match`, blocks, operators, and similar expressions are the union of the effects of their constituent expressions (conditions, targets, all branches, all statements, operands).
+- Names and literals have the empty effect set.
 
-演算子自身はエフェクトを持たない。演算子の実行時エラー（[基本型の意味論](01-04-types-basic.md)）は、エフェクトとして扱わない。
+Operators themselves have no effects; runtime errors from operators ([Basic types semantics](01-04-types-basic.md)) are not treated as effects.
 
-【決定】トップレベルの関数の本体のエフェクトは、その関数の `uses` に書いた集合に含まれなければならない。含まれないエフェクトがあれば誤りとする。
+[Decision] The effects of a top-level function's body must be contained in the set written in its `uses`; any effect not contained is an error.
 
-【方針】関数の本体の中では、宣言したエフェクト変数は、ほかの何とも等しくない一つの要素として扱う。
+[Provisional] Inside a function body, a declared effect variable is treated as a distinct element unequal to anything else.
 
 ```text
 function greet(name: String) -> Unit
-  Console.writeLine("Hello, " + name)    // 誤り: greet は純粋だが、本体が Console.Write を生じる
+  Console.writeLine("Hello, " + name)    // error: greet is pure, but its body produces Console.Write
 end function
 ```
 
-ラムダに `uses` を書いた場合も、本体のエフェクトはその集合に含まれなければならない。ラムダに `uses` を書かない場合は、本体のエフェクトをそのままラムダの型のエフェクトとする。
+When a lambda carries `uses`, its body's effects must likewise be contained in that set; when a lambda omits `uses`, its body's effects become the lambda's function-type effects directly.
 
-誤りを報告するときは、宣言に含まれないエフェクトと、そのエフェクトを生じた呼び出しの位置を示す。
+Error reports indicate both the undeclared effect and the call site producing it.
 
-### エフェクトの包含
+### Effect subsumption
 
-【決定】関数の型 `function(a1: A1, ..., an: An) -> R uses X` を持つ式は、`X` の各原子を一原子で覆う集合 `Y` について、型 `function(a1: A1, ..., an: An) -> R uses Y` が求められる位置に使ってよい。
+[Decision] An expression of type `function(a1: A1, ..., an: An) -> R uses X` may be used wherever type `function(a1: A1, ..., an: An) -> R uses Y` is expected if every atom of `X` is covered by a single atom in `Y`.
 
-【決定】名前を持つ原子の被覆では名前が一致し、周囲の一つの原子の範囲が必要な一つの原子の範囲を覆わなければならない。複数の原子の和では一原子を覆わない。Top を覆うのは同名の Top だけであり、ホスト名・IPv4・IPv6 の族をまたぐ被覆はない。閉じた範囲の被覆は[エフェクト](01-07-effects.md#閉じた範囲引数)に従う。行の原子と Fail のエラー型は、構造上の同一性で所属を判定する。
+[Decision] Covering for named atoms requires matching names and a single enclosing atom whose range covers the required atom's range; a union of multiple atoms does not cover one atom. Only same-named `Top` covers `Top`, and there is no cross-family covering among hostnames, IPv4, and IPv6. Closed-range covering follows [Effects](01-07-effects.md#closed-scope-arguments). Row atoms and `Fail` error types check membership by structural identity.
 
-【決定】型の等号と範囲の添字は不変である。関数型の等号、引数型・戻り値型・型引数の照合に被覆を使わず、相互に覆う効果でも構造が違えば同じ型としない。理由: 値が流れ込む位置で許す潜在効果の拡大と、型の同一性を区別するためである。
+[Decision] Type equality and range indices are invariant: covering is never used for function-type equality or matching parameter types, return types, or type arguments, and mutually covering effects with different structures do not make types equal. Rationale: To keep widening of latent effects at value-flow sites distinct from type identity.
 
-【決定】包含の規則は、値がある型の位置に流れ込む次のすべての箇所で働く。
+[Decision] Subsumption applies at all of the following sites where a value flows into a typed position:
 
-- 関数の呼び出しの各引数
-- リストリテラルの各要素
-- `if` の各分岐と `match` の各分岐の本体。分岐全体の型は、各分岐の型を包含の規則で受け入れる一つの型とする。
-- 束縛の文（`bind`・`shadow`）の型注釈
-- ラムダの戻り値の型注釈
-- `return` の式と、それを含む関数の宣言かラムダの戻り値の型
--  `handle` の本体と各節の本体。`handle` の式の型は、本体と各節の型を包含の規則で受け入れる一つの型とする
--  `resume` の引数と、節の操作の戻り値の型
-- レコードの構築と一部を変えた値の作成の、各フィールドの式
-
-```text
-function runAll(actions: List[function() -> Unit uses Console.Write]) -> Unit uses Console.Write   // 本体は省略
-
-runAll([lambda() Console.writeLine("a"), lambda() ()])   // 純粋なラムダも要素にできる
-bind f: function() -> Unit uses Console.Write <- lambda() () end lambda             // 型注釈にも包含が働く
-```
-
-- この規則は、式の型の最も外側の関数の型にだけ働く。引数の型、戻り値の型、型引数の中の関数の型には働かない。例えば、`List[function() -> Unit]` 型の変数を、`List[function() -> Unit uses Console.Write]` 型の引数に渡すと誤りとする。
-- エフェクト変数を持つ関数の型（`uses E`）が求められる位置には、エフェクトが空集合の関数を使える。本体の中の `E` はほかの何とも等しくないので、`uses Console.Write` の関数は使えない。
-
-【決定】関数・実装メソッド・ラムダの本体の効果と宣言した上限、呼び出しの潜在効果と周囲の効果、`resume` の引数の効果と節の効果の照合にも一原子の被覆を使う。ハンドラの保護本体と各節、Fail の節、純粋である要求、部分適用が生成するラムダの潜在効果の推論には構造上の包含を使う。ファイル単位の宣言の合併、main とテストのエフェクトの上限は従来の構造上の規則を保つ。理由: ハンドラで除く原子と推論した原子を構造で保持し、計算の上限を広げる位置と区別するためである。
-
-### エフェクト変数の具体化
-
-【方針】エフェクト変数を持つ関数を呼び出したり値として使ったりするたびに、その関数の各エフェクト変数を、エフェクトの集合で置き換える。置き換える集合は、引数の型とエフェクトの包含の規則を満たすように推論する。
+- Each argument of a function call
+- Each element of a list literal
+- Each branch of `if` and each branch body of `match` (the overall type is a single type accepting every branch via subsumption)
+- Type annotations on binding statements (`bind`, `shadow`)
+- Return-type annotations on lambdas
+- `return` expressions and the return type of the enclosing function declaration or lambda
+- The body and every clause body of `handle` (the overall type accepts the body and all clauses via subsumption)
+- Arguments to `resume` and the return type of the clause's operation
+- Each field expression in record construction and record update
 
 ```text
-bind ys <- map(xs: xs, f: lambda(value) return value + 1 end lambda)                 // E は空集合。この呼び出しは純粋
-bind zs <- map(xs: xs, f: lambda(value) return File.readText(value) end lambda)      // E は {File.Read}。呼び出しはファイルを読む
+function runAll(actions: List[function() -> Unit uses Console.Write]) -> Unit uses Console.Write   // body omitted
+
+runAll([lambda() Console.writeLine("a"), lambda() ()])   // a pure lambda can also be an element
+bind f: function() -> Unit uses Console.Write <- lambda() () end lambda             // subsumption also applies to type annotations
 ```
 
-`uses Console.Write, E` の `E` を `{File.Read}` で置き換えた集合は `{Console.Write, File.Read}` である。置き換える集合が推論で一つに決まらない場合は、条件を満たす最小の集合をとる。
+- This rule applies only to the outermost function type of an expression, not inside parameter types, return types, or type arguments. For example, passing a variable of type `List[function() -> Unit]` to a parameter of type `List[function() -> Unit uses Console.Write]` is an error.
+- Where a function type with an effect variable (`uses E`) is expected, a function with the empty effect set can be used; because `E` inside the body equals nothing else, a `uses Console.Write` function cannot.
 
-### 多相
+[Decision] Single-atom covering is also used when checking bodies of functions, implementation methods, and lambdas against their declared bounds, call latent effects against ambient effects, and `resume` argument effects against clause effects. Structural inclusion is used for handler protected bodies and clauses, `Fail` clauses, purity requirements, and inferring latent effects of partial-application lambdas; file-level declaration merging and `main`/test effect bounds preserve existing structural rules. Rationale: To preserve handler-removed and inferred atoms structurally while distinguishing sites that widen computation upper bounds.
 
-【決定】次のものは多相な名前である。
+### Instantiating effect variables
 
-- トップレベルの関数。型パラメータとエフェクト変数は、シグネチャで宣言したものである。
-- データ構成子。型パラメータは、構成子が属する型の型パラメータである。
-- prelude の関数。
+[Provisional] Each time a function with effect variables is called or used as a value, each effect variable is replaced with an effect set inferred to satisfy argument types and effect subsumption.
 
-【方針】次のものも多相な名前である。多相な名前は、この段落と前の段落に挙げたものに限る。
+```text
+bind ys <- map(xs: xs, f: lambda(value) return value + 1 end lambda)                 // E is the empty set; this call is pure
+bind zs <- map(xs: xs, f: lambda(value) return File.readText(value) end lambda)      // E is {File.Read}; the call reads files
+```
 
-- 型クラスのメソッド（後述の「型クラス（初回リリース版）」）。
-- レコードの構築の形（`T(...)`）とフィールドを取り出す関数（`Box.value`）。型パラメータは、レコードの型パラメータである（[代数的データ型とパターンマッチ](01-05-data-types.md)の「レコード（初回リリース版）」）。
-- エフェクトの操作。型パラメータは、操作の宣言で宣言したものである（後述の「エフェクトの宣言とハンドラの型付け（初回リリース版）」）。
+Replacing `E` with `{File.Read}` in `uses Console.Write, E` yields `{Console.Write, File.Read}`. When inference does not uniquely determine the set, the smallest set satisfying the constraints is chosen.
 
-多相な名前は、使うたびに、型パラメータを型で、エフェクト変数をエフェクトの集合で置き換える。置き換える型は推論し、利用者が明示する構文はない。
+### Polymorphism
 
-【決定】局所の束縛（束縛の文（`bind`・`shadow`）、関数とラムダの引数、パターンの変数）の型は多相にならない。局所の束縛の型は、その名前のすべての使用で同じである。理由: トップレベルの関数はシグネチャで型パラメータを宣言するので、局所の束縛を多相にしなくても多相な関数を書ける。局所の束縛を多相にしないと、推論と診断が単純になり、可変のセルを多相な名前に束縛する問題も生じない（後述の「可変状態（初回リリース版）」）。
+[Decision] The following are polymorphic names:
+
+- Top-level functions (type parameters and effect variables declared in their signatures)
+- Data constructors (type parameters of their owning type)
+- Prelude functions
+
+[Provisional] The following are also polymorphic names; polymorphic names are limited to this paragraph and the preceding paragraph:
+
+- Type class methods ("Type classes (first release)" below)
+- Record construction (`T(...)`) and field accessor functions (`Box.value`), with the record's type parameters ("Records (first release)" in [Algebraic data types and pattern matching](01-05-data-types.md))
+- Effect operations, with the type parameters declared on the operation ("Typing effect declarations and handlers (first release)" below)
+
+Each use of a polymorphic name instantiates its type parameters with types and its effect variables with effect sets; replacements are inferred, with no syntax for users to supply them explicitly.
+
+[Decision] Local bindings (binding statements `bind`/`shadow`, function and lambda parameters, pattern variables) are not polymorphic; a local binding has the same type at every use. Rationale: Top-level functions declare type parameters in their signatures, so polymorphic functions can be written without polymorphic local bindings; keeping local bindings monomorphic simplifies inference and diagnostics and avoids the problem of binding mutable cells to polymorphic names ("Mutable state (first release)" below).
 
 ```text
 function example() -> Unit
   bind id <- lambda(x) return x end lambda
   bind a <- id(1)
-  bind b <- id("one")      // 誤り: id の型は function(x: Integer) -> Integer に決まっている
+  bind b <- id("one")      // error: id's type is fixed to function(x: Integer) -> Integer
 end function
 ```
 
-関数の本体の中では、宣言した型パラメータは、ほかの何とも等しくない一つの型として扱う。型パラメータ `T` の値は、別の型の値として使えない。
+Inside a function body, a declared type parameter is treated as a distinct type unequal to any other; a value of type parameter `T` cannot be used as another type.
 
-### 型の推論と型注釈
+### Type inference and type annotations
 
-【決定】トップレベルの関数の宣言は、すべての引数の型と戻り値の型、およびエフェクトを書く。
+[Decision] Top-level function declarations write all parameter types, the return type, and effects.
 
-【方針】型検査は、すべてのトップレベルの関数とデータ構成子の型と定数の型を宣言から先に決め、そのうえで各関数の本体を一つずつ検査する。ある関数の本体の検査結果は、ほかの関数の本体の検査に影響しない。関数の本体の中の型は、HM 型推論（単一化による推論）で決める。
+[Provisional] Type checking first determines the types of all top-level functions, data constructors, and constants from declarations, then checks each function body independently; checking one body does not affect another. Types inside function bodies are determined by Hindley–Milner type inference (inference by unification).
 
-【方針】関数の本体の中では、次の型注釈を書ける。書いた型注釈は推論した型と等しくなければならず、等しくなければ誤りとする。ただし、束縛の文の型注釈とラムダの戻り値の型注釈には、エフェクトの包含の規則が働く（前述の「エフェクトの包含」）。
+[Provisional] Inside function bodies, the following type annotations can be written and must equal the inferred type (except that binding-statement type annotations and lambda return-type annotations allow effect subsumption; "Effect subsumption" above):
 
-- `bind x: T <- e` と `shadow x: T <- e` の `T`
-- ラムダの引数の型、戻り値の型、`uses`
+- `T` in `bind x: T <- e` and `shadow x: T <- e`
+- Parameter types, return type, and `uses` on lambdas
 
-型注釈には、その関数で宣言した型パラメータとエフェクト変数を使える。型注釈で新しい型パラメータを導入することはできない。
+Type annotations can reference type parameters and effect variables declared by the enclosing function, but cannot introduce new type parameters.
 
-【方針】次の場合は誤りとする。
+[Provisional] The following are errors:
 
-- 型の等しさの条件を満たさない二つの型を、等しくなければならない位置で使った場合。
-- 型変数が、それ自身を含む型と等しくなる必要が生じた場合（`lambda(f) f(f) end lambda` など）。
-- 呼び出しの引数の個数が、関数の型の引数の個数と違う場合。
+- Using two types that do not satisfy type equality where equality is required.
+- Requiring a type variable to equal a type containing itself (such as `lambda(f) f(f) end lambda`).
+- Calling a function with a different number of arguments than its function type's parameter count.
 
-【方針】関数の本体の検査を終えた時点で決まっていない型変数のうち、後述の制約を持たず、 `try` の対象の型（[エラー処理](01-09-errors.md)）でもないものは、そのままでよい。そのような型変数は、値の意味に影響しない（空のリスト `[]` の要素の型など）。
+[Provisional] Type variables still undetermined when checking a function body finishes are allowed if they carry no constraints below and are not the target type of `try` ([Error handling](01-09-errors.md)), as such variables do not affect value semantics (such as the element type of an empty list `[]`).
 
-### 定数の型（初回リリース版）
+### Constant types (first release)
 
-【決定】トップレベルの定数の型は、宣言に書いた型である。定数式の型は、宣言の型と等しくなければならない。定数は多相な名前ではなく、型パラメータを持たない。`const empty: List[Integer] = []` のように、型引数を含む型も具体的な型で書く。
+[Decision] The type of a top-level constant is the type written in its declaration, and its constant expression's type must equal that declared type. Constants are not polymorphic and have no type parameters; parameterized types must be written concretely (as in `const empty: List[Integer] = []`).
 
-- 定数式はエフェクトを持たない。定数式に書ける式の種類は[構文](01-02-syntax.md)の「定数（初回リリース版）」で定める。
-- 定数式の計算が、実行時エラーの条件（`Integer` の範囲を超える、0 で割るなど。[基本型の意味論](01-04-types-basic.md)）に当たるときは、型検査の誤りとする。診断は、その条件と、計算が失敗した部分式の位置を示す。
-- 定数式の `Map.fromList` と `Set.fromList` の引数に同じ鍵か同じ要素が二つ以上あるときは、型検査の誤りとする。診断は、重なる鍵の位置を示す。
+- Constant expressions have no effects; allowed expression forms are specified in "Constants (first release)" in [Syntax](01-02-syntax.md).
+- If evaluating a constant expression hits a runtime error condition (exceeding `Integer` range, division by zero, and so on; [Basic types semantics](01-04-types-basic.md)), it is a type error identifying the condition and the failing subexpression.
+- Duplicate keys in a constant expression's `Map.fromList` or duplicate elements in `Set.fromList` are type errors pointing to the duplicate key.
 
-【決定】関数本体の、標準束縛 `Regex.compile` への直接呼び出しは、既知の定数引数を追加検査する。importの別名でも同じ束縛なら対象となる。局所関数値・部分適用・穴・高階呼び出し・パイプ・利用者のラッパーは対象外とする。局所bindの値の伝播や任意の純粋関数の実行は行わない。構文不良はE0457、実行時と同じ組み立て処理のコンパイル資源制限はE0458とする。型や名前に誤りがある本体は追加評価しない。一次位置は引数全体、constの補助位置は、引数が直接参照した宣言を優先し、値の出どころである連鎖の起点と合わせて最大8件とする。途中の宣言も含めた残りは、noteに「ほかN件」（英語では `N other constant declarations omitted`）と示す。
+[Decision] Direct calls to standard binding `Regex.compile` in function bodies additionally check statically known constant arguments (including through import aliases). Local function values, partial applications, placeholders, higher-order calls, pipes, and user wrappers are excluded; local `bind` propagation and arbitrary pure function execution are not performed. Invalid regex syntax is E0457, and hitting the same compile-time resource limits as runtime compilation is E0458. Bodies with type or name errors are not additionally evaluated. The primary span is the whole argument; secondary spans for `const` prioritize declarations directly referenced by the argument plus the chain origin up to 8 entries, noting omitted declarations as `N other constant declarations omitted`.
 
-【決定】`Scope.checkHost`・`Scope.checkPath`・`Scope.checkEndpoint`・`Scope.checkPathIn`・`Http.checkRequestIn` の直接呼び出しも同じ対象の形で追加検査する。検査する入力は、リテラルまたは `const` の直接参照から既知となるパターン・パス・ホスト・ポートである。`Http.checkRequestIn` ではホストのパターンとポートの両端を対象とし、要求内の URL の解析は実行時に残す。射影 `Scope.pathInValue`・`Http.requestInValue` は、これらの条件を入力に持たないため、この追加検査の対象を持たない。既知のパターンの形式不良はE0459、対象の形式不良はE0460、端点・portの形式不良はE0461、所属不良はE0462とする。Endpointは必要な入力が揃ったホスト所属とポート所属を個別に検査し、形式→端点→port→ホスト所属→ポート所属の優先順を保つ。未知の引数をどの値で埋めてもErrorとなる不良だけを拒否する。所属の条件・対象は[標準ライブラリ](../03-interop/03-06-stdlib.md#scope)に従う。一次位置は不良の引数、所属では条件を補助位置、端点逆転ではmaximumPortを一次・minimumPortを補助位置とする。関係するconstの由来も、同じ8件の上限と省略数の規則で補助位置に示す。
+[Decision] Direct calls to `Scope.checkHost`, `Scope.checkPath`, `Scope.checkEndpoint`, `Scope.checkPathIn`, and `Http.checkRequestIn` undergo the same additional checking on patterns, paths, hosts, and ports known from literals or direct `const` references. `Http.checkRequestIn` checks the host pattern and port bounds while leaving URL parsing inside the request to runtime. Projections `Scope.pathInValue` and `Http.requestInValue` have no such condition inputs and are not subject to this check. Malformed known patterns are E0459, malformed targets E0460, malformed endpoints/ports E0461, and membership failures E0462. For `Endpoint`, host and port membership are checked independently when their inputs are known, preserving priority order: format → endpoint → port → host membership → port membership. Only defects that would yield `Error` for every possible value of unknown arguments are rejected. Membership conditions and targets follow [Standard library](../03-interop/03-06-stdlib.md#scope). Primary spans point to the invalid argument, membership errors attach the condition as secondary span, and inverted port bounds put `maximumPort` as primary and `minimumPort` as secondary. Related `const` origins follow the same 8-entry limit and omission note.
 
-Scopeの検査済みの型は、値に保存した条件への適合を表す。型名だけで特定の条件への所属、操作の許可、外部資源の同一性やIOの成功を保証しない。
+Checked types in `Scope` express conformance to the condition stored inside the value; the type name alone does not guarantee membership in a particular condition, operation permission, identity of external resources, or IO success.
 
-【決定】[Range](../03-interop/03-06-stdlib.md#range)の `checkInteger` は定数引数の追加拒否の対象に含めない。逆転した端点も範囲外の値も、通常の呼び出しでResult.Errorを返す。CheckedIntegerは値に保存した閉区間への所属を表し、型名だけで特定の端点は定まらない。特定区間を要求する利用側は端点を確認するか、取り出した整数を再検査する。静的な範囲の絞り込み、Integerへの暗黙変換、演算時の検査の除去は行わない。
+[Decision] `checkInteger` in [Range](../03-interop/03-06-stdlib.md#range) is excluded from additional rejection of constant arguments: inverted bounds and out-of-range values return `Result.Error` in ordinary calls. `CheckedInteger` expresses membership in the closed interval stored in the value, and the type name alone fixes no specific endpoints. Callers requiring a specific interval verify the endpoints or re-check the extracted integer. No static range narrowing, implicit conversion to `Integer`, or arithmetic check elimination is performed.
 
-追加検査は、その一回の型検査に共有する64 MiBの取得予算を使う。正規表現の組み立てには、暫定の上限として一パターン1 MiB、全体8 MiBのソース長と、一検査で異なるパターン256件までの上限を設け、同一入力の結果を再利用する。これらの予算を超えるときと、未知の入力は追加拒否せず実行時検査へ残す。受理後も戻り値のResult・型・エフェクトと実行時の検査を保つ。理由: 取得不能を不正な値と判定せず、通常の呼び出しの契約を保ったまま、確実に失敗する定数だけを実行前に報告するためである。
+Additional checking shares a 64 MiB fetch budget per type-checking pass. Regex compilation has provisional limits of 1 MiB per pattern, 8 MiB total source length, and 256 distinct patterns per check pass, reusing results for identical inputs. Inputs exceeding these budgets or unknown inputs are left to runtime checking without additional rejection. Even after acceptance, `Result` return types, effects, and runtime checks are preserved. Rationale: To avoid treating unobtainable values as invalid and report only certainly failing constants before execution while keeping ordinary call contracts intact.
 
-### 型の別名（初回リリース版）
+### Type aliases (first release)
 
-【決定】型の別名 `type A[P1, ..., Pn] = T` の `A[U1, ..., Un]` は、`T` の中の `Pi` を `Ui` で置き換えた型を表す。次の場合を誤りとする。
+[Decision] For a type alias `type A[P1, ..., Pn] = T`, `A[U1, ..., Un]` denotes `T` with each `Pi` replaced by `Ui`. The following are errors:
 
-- 別名が、直接または別の別名を通して、自分自身を参照する場合。再帰する型は、代数的データ型で宣言する。
-- 別名の型パラメータを、右辺の型で使わない場合。
-- 別名に与えた型引数の数が、型パラメータの数と違う場合。型引数を与えずに型パラメータを持つ別名を書くこと（型構成子として使うこと）もできない。
+- An alias referencing itself directly or through other aliases (declare recursive types with algebraic data types).
+- An alias leaving an ordinary type parameter unused on the right-hand side (unused range parameters are not errors).
+- Failing to supply one argument for each parameter of an alias; parameterized aliases cannot be written without type arguments (cannot be used as type constructors).
 
-【方針】診断で型を示すときは、ソースに書いた型（別名を含む）を示す。別名を展開した型が書いた型と異なるときは、展開した型を添える。
+[Decision] For an alias declaring one or more parameters inside square brackets that are all range parameters with no value parameters, elements parsed as candidate scope arguments are grouped in declared range-parameter order, counting each group as one scope argument: closed `path` and `host` take one element, closed `endpoint` takes two elements (host and port), and a range variable takes one element regardless of kind. For example, for `type Api[range P: path, range E: endpoint] = ...`, `Api["/data/**", "api.example.com", 443]` gives the first element to `P` and the next two to `E`; counting works the same even for a single range parameter. Missing or extra elements are E0520. Rationale: So the host and port specifying one `endpoint` are not misinterpreted as arguments to separate parameters.
 
-### 式と文の型
+For example, for an alias `Pair` with two `path` parameters, `Pair["/a", "/b"]` starts with a closed element and `Pair[P, "/b"]` mixes a name and a closed element; both are counted by this rule. `Pair[P, P]` with only names parses as ordinary type arguments and resolves `P` as a range variable in range-parameter position. If all given names resolve in their positions but too few are supplied (`Pair[P]`), it is E0410. Any extra name with no corresponding position is resolved as an ordinary type name, so a range variable (`Pair[P, P, P]`'s third `P`) produces name-kind error E0304, while a resolvable type name produces arity error E0410.
 
-【方針】式と文の型は次のように決まる。基本型の演算子の型は次節で定める。
+Aliases that include value parameters do not group bracket elements by this rule.
 
-| 式・文 | 型 |
+[Decision] On an alias having both type parameters and range parameters, scope arguments can be written only as names of range variables in scope at the use site.
+
+[Decision] On an alias having both type parameters and range parameters, closed scope arguments cannot compensate for missing type arguments: for `type Mixed[T, range E: endpoint] = ...`, `Mixed["api.example.com", 443]` supplies one endpoint in two elements but omits `T`, and is rejected before expansion with E0410 pointing to that application.
+
+[Decision] If replacing range variables with scope arguments during alias expansion produces identical effect atoms in a function type's effects, they are deduplicated into one (atom equality follows [Effects](01-07-effects.md#closed-scope-arguments)). Method-signature matching against implementations also compares the post-substitution sets.
+
+[Provisional] Diagnostics display types as written in source (including aliases), adding the expanded type when it differs from what was written.
+
+### Types of expressions and statements
+
+[Provisional] The types of expressions and statements are determined as follows (basic-type operator types are in the next section):
+
+| Expression / statement | Type |
 |---|---|
-| 整数リテラル | 接尾辞なしは `Integer`。接尾辞付きは[字句構造](01-01-lexical.md)で定める各幅の型 |
-| 浮動小数リテラル | 接尾辞なしと `f64` は `Float`、`f32` は `Float32` |
-| 文字列リテラル | `String` |
-| 文字リテラル | `Character` |
-| `true`、`false` | `Boolean` |
+| Integer literal | `Integer` if unsuffixed; the width-specific type from [Lexical structure](01-01-lexical.md) if suffixed |
+| Floating-point literal | `Float` if unsuffixed or `f64`; `Float32` if `f32` |
+| String literal | `String` |
+| Character literal | `Character` |
+| `true`, `false` | `Boolean` |
 | `()` | `Unit` |
-| リストリテラル `[e1, ..., en]` | `List[T]`。各要素の型は `T` と等しいか、包含の規則で `T` に受け入れられる。展開の要素 `..e` は、`e` の型が `List[T]` と等しいか、包含の規則で `List[T]` に受け入れられる |
-| 関数の呼び出し | 関数の型の戻り値の型。各引数の型は、対応する引数の型と等しいか、包含の規則で受け入れられる |
-| ラムダ | 引数の型と戻り値の型からなる関数の型。戻り値の型は、本体の `return` の式の型を包含の規則で受け入れる一つの型である。本体の終わりに達しうるときは、戻り値の型は `Unit` と等しい（後述の「必ず抜ける文」） |
-| `return e` | 任意の型（その位置で求められる型）。`e` の型は、最も内側の関数の宣言かラムダの戻り値の型と等しいか、包含の規則で受け入れられる |
-| `try e`、`try e or return`、`try e or die(message)` | [エラー処理](01-09-errors.md)で定める。die の説明は省略でき、囲む戻り値を制約せず Process.Exit を持つ |
-| `if c then ... else ... end if` | 二つの分岐の型を、どちらも包含の規則で受け入れる一つの型。`c` は `Boolean` |
-| `else` のない `if` | `Unit`。分岐の型は `Unit` |
-| `match` | 各分岐の本体の型を包含の規則で受け入れる一つの型（[代数的データ型とパターンマッチ](01-05-data-types.md)） |
-| ブロック | 最後の文が式ならその型、そうでなければ `Unit` |
-| 式文（最後の文でない式） | 型は `Unit` でなければならない（[構文](01-02-syntax.md)） |
-| 関数の宣言とラムダの本体のブロック | 型は `Unit` でなければならない。最後の文が `return e` などの必ず抜ける文であれば、その文の型は任意なので、この条件を満たす |
-| `a and b`、`a or b`、`not a` | `Boolean`。オペランドは `Boolean` |
+| List literal `[e1, ..., en]` | `List[T]`, where each element's type equals `T` or is accepted by subsumption; for spread `..e`, `e`'s type equals `List[T]` or is accepted by subsumption |
+| Function call | Return type of the function type; each argument's type equals its parameter type or is accepted by subsumption |
+| Lambda | Function type formed from parameter types and return type; the return type is one type accepting every `return` expression in the body via subsumption, and equals `Unit` if the end of the body is reachable ("Terminating statements" below) |
+| `return e` | Any type (expected at that position); `e`'s type equals the enclosing function declaration or lambda's return type or is accepted by subsumption |
+| `try e`, `try e or return`, `try e or die(message)` | Specified in [Error handling](01-09-errors.md); `die`'s explanation is optional, imposes no constraint on enclosing return type, and carries `Process.Exit` |
+| `if c then ... else ... end if` | A single type accepting both branches via subsumption; `c` is `Boolean` |
+| `if` without `else` | `Unit`; branch type is `Unit` |
+| `match` | A single type accepting all branch bodies via subsumption ([Algebraic data types and pattern matching](01-05-data-types.md)) |
+| Block | Type of the last statement if it is an expression; otherwise `Unit` |
+| Expression statement (non-final expression) | Must have type `Unit` ([Syntax](01-02-syntax.md)) |
+| Body block of function declaration or lambda | Must have type `Unit`; if the final statement is a terminating statement such as `return e`, its type is arbitrary and satisfies this |
+| `a and b`, `a or b`, `not a` | `Boolean`; operands are `Boolean` |
 
-パイプと部分適用のプレースホルダは、[構文](01-02-syntax.md)の規則で展開した式として型を決める。
+Pipes and partial-application placeholders are typed as their expanded expressions per [Syntax](01-02-syntax.md).
 
-### 必ず抜ける文
+### Terminating statements
 
-【方針】`return` の検査のために、「必ず抜ける」文とブロックを次のように定める。
+[Provisional] For `return` checking, "terminating" statements and blocks are defined as follows:
 
-- `return e` は、必ず抜ける。
-- ブロックは、その文のどれかが必ず抜けるとき、必ず抜ける。
-- `else` のある `if` は、すべての分岐のブロックが必ず抜けるとき、必ず抜ける。
-- `match` は、すべての分岐の本体が必ず抜けるとき、必ず抜ける。
--  `with` は、そのブロックが必ず抜けるとき、必ず抜ける。
-- ブロック式 `block … end block` は、その内部のブロックが必ず抜けるとき、必ず抜ける。
-- ほかの式と、束縛の文は、必ず抜けるとはみなさない。関数の呼び出しは、呼んだ関数が戻らない場合（プロセスを終える関数など）でも、必ず抜けるとはみなさない。
+- `return e` terminates.
+- A block terminates if any of its statements terminates.
+- An `if` with `else` terminates if all of its branch blocks terminate.
+- A `match` terminates if all of its branch bodies terminate.
+- A `with` terminates if its block terminates.
+- A block expression `block ... end block` terminates if its inner block terminates.
+- Other expressions and binding statements are not considered terminating; function calls are not considered terminating even if the callee does not return (such as a process-exiting function).
 
-【方針】次の場合は誤りとする。
+[Provisional] The following are errors:
 
-- 戻り値の型が `Unit` でない関数の宣言の本体のブロックが、必ず抜けない場合。診断は、本体の終わりに達しうる道筋と、`return` を書き足す箇所を示す。
-- 同じブロックの中で、必ず抜ける文の後に文を置いた場合。後の文は実行されない。`handle` の本体と節の中のブロックにも当てはまる。診断は、ブロックごとに一つ、必ず抜ける文の後の最初の文を指して示す。理由: 後の文が実行されないのは同じ一つの必ず抜ける文によるので、文ごとに示すと、互いに独立でない誤りを重ねて報告することになるからである。
+- A function declaration with a non-`Unit` return type whose body block does not terminate; the diagnostic indicates a path reaching the end of the body and where to add `return`.
+- Placing a statement after a terminating statement in the same block (the subsequent statements are never executed), including inside `handle` bodies and clauses; the diagnostic reports once per block pointing to the first statement after the terminating statement. Rationale: Subsequent statements are never executed for the same single cause, so reporting each statement separately would produce redundant dependent errors.
 
-戻り値の型注釈のないラムダの本体のブロックが必ず抜けないときは、ラムダの戻り値の型を `Unit` と等しくする。本体の `return` の式の型が `Unit` でなければ、型の誤りになる。
+When a lambda without a return-type annotation has a non-terminating body block, its return type is equated with `Unit`, making any non-`Unit` `return` expression in its body a type error.
 
 ```text
 function sign(x: Integer) -> Integer
   if x < 0 then
     return -1
   end if
-  if x = 0 then return 0 else return 1 end if   // 両方の分岐が必ず抜けるので、本体は必ず抜ける
+  if x = 0 then return 0 else return 1 end if   // both branches terminate, so the body terminates
 end function
 
 function bad(x: Integer) -> Integer
   if x < 0 then
     return -1
-  end if                                           // 誤り: x >= 0 のとき本体の終わりに達する
+  end if                                           // error: reaches the end of the body when x >= 0
 end function
 ```
 
-### 演算子の型付け
+### Operator typing
 
-【決定】算術演算子と順序の比較演算子のオペランドは、演算子ごとに決まった型の集まりのどれかでなければならない。演算子は型クラスに移さない（後述の「型クラス（初回リリース版）」）。
+[Decision] Operands of arithmetic and ordering comparison operators must belong to the fixed set of types for each operator; operators are not moved to type classes ("Type classes (first release)" below).
 
-以下の表の「整数の算術型」は、`Integer`・`Integer8`・`Integer16`・`Integer32`・`UnsignedInteger16`・`UnsignedInteger32`・`UnsignedInteger64` の七種であり、`Byte` を含まない。「符号付き整数型」は、このうち最初の四種である。
+In the table below, "arithmetic integer types" refers to the seven types `Integer`, `Integer8`, `Integer16`, `Integer32`, `UnsignedInteger16`, `UnsignedInteger32`, and `UnsignedInteger64` (excluding `Byte`), and "signed integer types" refers to the first four of these.
 
-| 演算子 | 型 | オペランドの型の集まり |
+| Operator | Type | Allowed operand type set |
 |---|---|---|
-| `+` | `(T, T) -> T` | 整数の算術型、`Float`、`Float32`、`String`、`Decimal` |
-| `-`、`*` | `(T, T) -> T` | 整数の算術型、`Float`、`Float32`、`Decimal` |
-| `/` | `(T, T) -> T` | `Float`、`Float32`、`Decimal` |
-| 単項の `-` | `(T) -> T` | 符号付き整数型、`Float`、`Float32`、`Decimal` |
-| `div`、`mod` | `(T, T) -> T` | 整数の算術型 |
-| `<`、`<=`、`>`、`>=` | `(T, T) -> Boolean` | 整数の算術型、`Float`、`Float32`、`String`、`Character`、`Byte`、`Decimal` |
-| `=`、`<>` | `(T, T) -> Boolean` | 等値の型（次節） |
+| `+` | `(T, T) -> T` | Arithmetic integer types, `Float`, `Float32`, `String`, `Decimal` |
+| `-`, `*` | `(T, T) -> T` | Arithmetic integer types, `Float`, `Float32`, `Decimal` |
+| `/` | `(T, T) -> T` | `Float`, `Float32`, `Decimal` |
+| Unary `-` | `(T) -> T` | Signed integer types, `Float`, `Float32`, `Decimal` |
+| `div`, `mod` | `(T, T) -> T` | Arithmetic integer types |
+| `<`, `<=`, `>`, `>=` | `(T, T) -> Boolean` | Arithmetic integer types, `Float`, `Float32`, `String`, `Character`, `Byte`, `Decimal` |
+| `=`, `<>` | `(T, T) -> Boolean` | Equality types (next section) |
 
-二つのオペランドの型は、別名を展開した後に等しくなければならない。異なる幅・符号の数を暗黙に変換せず、接尾辞なしのリテラルの型も文脈によって変えない。`Byte` の算術と符号なしの単項の `-` は、零に対しても型の誤りとする。演算子の意味は、決まった型ごとに[基本型の意味論](01-04-types-basic.md)で定める。
+Both operands must have equal types after alias expansion. Numbers of different widths or signedness are never implicitly converted, nor does context change the type of an unsuffixed literal. `Byte` arithmetic and unsigned unary `-` are type errors even on zero. Operator semantics for each resolved type are specified in [Basic types semantics](01-04-types-basic.md).
 
-【方針】オペランドの型がまだ型変数である場合、その型変数は「集まりのどれかである」という制約を持つ。制約は次のように扱う。
+[Provisional] When an operand's type is still a type variable, it carries a constraint requiring it to belong to the set, handled as follows:
 
-- 制約を持つ型変数が具体的な型と等しくなるとき、その型が集まりに含まれなければ誤りとする。
-- 制約を持つ二つの型変数が等しくなるとき、制約は二つの集まりの共通部分になる。共通部分が空であれば誤りとする。
-- 制約を持つ型変数が型パラメータと等しくなる場合は誤りとする。利用者の関数の型パラメータには、算術演算子と順序の比較演算子を使えない。
-- 関数の本体の検査を終えた時点で、制約を持つ型変数が具体的な型に決まっていなければ誤りとする。診断は型注釈を書くよう示す。
+- When a constrained type variable is unified with a concrete type, it is an error if that type is not in the set.
+- When two constrained type variables are unified, the resulting constraint is the intersection of their sets; an empty intersection is an error.
+- Unifying a constrained type variable with a type parameter is an error; arithmetic and ordering operators cannot be used on user function type parameters.
+- If a constrained type variable has not resolved to a concrete type by the end of checking the function body, it is an error suggesting a type annotation.
 
 ```text
 function f() -> Unit
-  bind add <- lambda(a, b) return a + b end lambda      // 誤り: add の引数の型が決まらない。型注釈を書く
+  bind add <- lambda(a, b) return a + b end lambda      // error: parameter types of add are undetermined; add type annotations
 end function
 
 function g() -> Integer
   bind add <- lambda(a, b) return a + b end lambda
-  return add(a: 1, b: 2)                          // よい: a と b は Integer に決まる
+  return add(a: 1, b: 2)                          // valid: a and b are determined to be Integer
 end function
 ```
 
-利用者は、この制約を型注釈に書けない。
+Users cannot write these constraints in type annotations.
 
-【決定】文字列補間 `${e}` の式 `e` は、`String`・各幅の数・`Character`・`Boolean`・`Decimal` のどれかの型でなければならない。`e` の型が型変数のときは、この集まりのどれかであるという制約を持ち、演算子の制約と同じ規則で扱う。それ以外の型の式を書くと誤りとし、診断は文字列に変換する関数を修正案として示す。文字列補間の式全体の型は `String` である。
+[Decision] Expression `e` in string interpolation `${e}` must have one of the types `String`, any numeric width, `Character`, `Boolean`, or `Decimal`. When `e`'s type is a type variable, it carries a constraint requiring membership in this set under the same rules as operator constraints. Any other type is an error suggesting a string-conversion function. The overall type of string interpolation is `String`.
 
-【決定】書式付き補間 `${e:spec}` は、書式から選ぶ閉じた型の集まりで `e` を検査する。型の別名は展開後の型で判定する。
+[Decision] Formatted interpolation `${e:spec}` checks `e` against a closed set of types selected by the format specification, evaluated after expanding type aliases:
 
-| 書式の指定 | 受理する型 |
+| Format specification | Accepted types |
 |---|---|
-| 種類省略、幅・寄せだけ | 書式なしと同じ14基本型 |
-| `d`・`b`・`o`・`x`・`X` | `Integer8`・`Integer16`・`Integer32`・`Integer`・`Byte`・`UnsignedInteger16`・`UnsignedInteger32`・`UnsignedInteger64` |
-| `f`（精度の省略を含む） | `Float`・`Float32`・`Decimal` |
+| Omitted kind (width/alignment only) | The same 14 basic types as unformatted interpolation |
+| `d`, `b`, `o`, `x`, `X` | `Integer8`, `Integer16`, `Integer32`, `Integer`, `Byte`, `UnsignedInteger16`, `UnsignedInteger32`, `UnsignedInteger64` |
+| `f` (including omitted precision) | `Float`, `Float32`, `Decimal` |
 | `s` | `String` |
 | `c` | `Character` |
 
-符号 `+` とゼロ埋めは、さらに整数八型か `Float`・`Float32`・`Decimal` に限る。`Boolean` に `b` は使えない。`Unit`・コレクション・利用者の型・通常の型パラメータは書式付き補間に使えず、利用者定義の `Show` でも集合は変わらない。暗黙の数の変換は行わない。型変数のまま本体の検査が終わる場合は E0407 とし、具体化した型との不適合は E0468 とする。書式なしの不適合は E0422 のままである。補間全体の型は `String`、エフェクトは各式のエフェクトの合併である。
+Sign `+` and zero-padding are further restricted to the eight integer types or `Float`, `Float32`, `Decimal`. `b` cannot be used with `Boolean`. `Unit`, collections, user types, and ordinary type parameters cannot be used in formatted interpolation, and user-defined `Show` instances do not change the set. No implicit numeric conversions occur. Remaining an unresolved type variable at the end of the body is E0407, incompatibility with a concrete type is E0468, and unformatted incompatibility remains E0422. The overall type of interpolation is `String`, and its effects are the union of each expression's effects.
 
-【決定】書式と型の適合は実行前に検査する。適合した書式は、定数式と実行時の補間で同じ書式化の規則に従う。理由: 型と書式の不適合を静的に報告し、検査済みの指定を使って書式化するためである。
+[Decision] Compatibility between format specification and type is checked before execution. Valid specifications follow the same formatting rules in constant expressions and runtime interpolation. Rationale: To report type–format mismatches statically and format using verified specifications.
 
-### 関数内の構築器
+### Function-local builders
 
-【決定】`Benitoite.StringBuilder`・`Benitoite.ListBuilder`・`Benitoite.BytesBuilder`を明示importすると、第二級の値である構築器と、その専用操作を使える。第二級の値は通常の変数へ格納したり、関数から返したり、ラムダやlazyへ捕捉したりできない値である。構築器の種類の名前は通常の型ではなく、専用の注釈付きbindでだけ書ける。通常値として返す・引数へ渡す・格納する・比較する・補間することはできない。注釈なしのnewや通常の式から構築器を得る宣言はE0463、通常の型・値としての使用はE0464とする。
+[Decision] Explicitly importing `Benitoite.StringBuilder`, `Benitoite.ListBuilder`, or `Benitoite.BytesBuilder` enables second-class builder values and their dedicated operations. A second-class value cannot be stored in ordinary variables, returned from functions, or captured in lambdas or `lazy`. Builder kind names are not ordinary types and can be written only in dedicated annotated `bind` statements; they cannot be returned, passed as arguments, stored, compared, or interpolated as ordinary values. Unannotated `new` or obtaining a builder from an ordinary expression is E0463, and use as an ordinary type or value is E0464.
 
-| 専用の直接操作 | 結果 | 契約 |
+| Dedicated direct operation | Result | Contract |
 |---|---|---|
-| `StringBuilder.new()` | 新しい局所構築器 | `bind b: StringBuilder <- StringBuilder.new()` に限る。内容は空文字列 |
-| `StringBuilder.append(builder: b, text: text)` | Unit | Stringのtextを追記する |
-| `StringBuilder.appendAll(builder: b, texts: texts)` | Unit | List[String]のtextsを順に、区切りなしで追記する |
-| `StringBuilder.copy(b)` | String | 現在の不変値を取り出す |
-| `StringBuilder.byteLength(b)` | Integer | 現在の内容のUTF-8のバイト数を返す |
+| `StringBuilder.new()` | Fresh local builder | Restricted to `bind b: StringBuilder <- StringBuilder.new()`; initially empty string |
+| `StringBuilder.append(builder: b, text: text)` | `Unit` | Appends `String` `text` |
+| `StringBuilder.appendAll(builder: b, texts: texts)` | `Unit` | Appends elements of `List[String]` `texts` in order with no separator |
+| `StringBuilder.copy(b)` | `String` | Extracts current immutable value |
+| `StringBuilder.byteLength(b)` | `Integer` | Returns UTF-8 byte length of current contents |
 
-ListBuilderは`bind b: ListBuilder[T] <- ListBuilder.new()`、BytesBuilderは`bind b: BytesBuilder <- BytesBuilder.new()`で宣言する。ListのTは通常の型を明記する。操作と対象の分類は一致しなければならない。
+`ListBuilder` is declared with `bind b: ListBuilder[T] <- ListBuilder.new()` (with ordinary type `T` written explicitly), and `BytesBuilder` with `bind b: BytesBuilder <- BytesBuilder.new()`. Operation and target kind must match.
 
-| 専用の直接操作 | ListBuilder[T] | BytesBuilder |
+| Dedicated direct operation | `ListBuilder[T]` | `BytesBuilder` |
 |---|---|---|
-| `new()` | 空のList[T] | 空のBytes |
-| `append(builder: b, value: value)` | Tのvalueを追記しUnitを返す | Byteのvalueを追記しUnitを返す |
-| `appendAll(builder: b, …)` | `values: List[T]`を順に追記する | `bytes: Bytes`を順に追記する |
-| `copy(b)` | 現在の不変値List[T] | 現在の不変値Bytes |
-| `length(b)` | 要素数Integer | バイト数Integer |
+| `new()` | Empty `List[T]` | Empty `Bytes` |
+| `append(builder: b, value: value)` | Appends `value` of type `T`, returns `Unit` | Appends `value` of type `Byte`, returns `Unit` |
+| `appendAll(builder: b, ...)` | Appends `values: List[T]` in order | Appends `bytes: Bytes` in order |
+| `copy(b)` | Current immutable `List[T]` | Current immutable `Bytes` |
+| `length(b)` | Element count `Integer` | Byte length `Integer` |
 
-専用宣言と操作自体はエフェクトを加えない。通常引数の評価で生じるエフェクトは保ち、型・個数・ラベルには既存の規則を適用する。表は専用操作の契約であり、構築器を引数に取る普通の関数型ではない。操作の値化・部分適用・穴・パイプはE0466とする。分類名を通常の型注釈・型引数・dataの欄・Failの引数に書くこともE0464とする。
+Dedicated declarations and operations themselves add no effects; effects of ordinary arguments are preserved, and types, arities, and labels follow existing rules. The tables describe dedicated operation contracts, not ordinary function types taking builders as parameters. Treating an operation as a function value, partial application, placeholders, and pipes are E0466; writing a builder kind name in ordinary type annotations, type arguments, `data` fields, or `Fail` arguments is also E0464.
 
-【決定】lambda・lazy・部分適用・handleの節は、新しい局所構築器の文脈で検査する。外側の構築器の参照はE0465とし、宣言元と捕捉境界を補助位置に示す。通常の部分適用は、呼び出し先の式と固定引数もこの境界に含める。先にcopyまたは長さの操作で通常値へ束縛すれば、その値は捕捉できる。if・match・handleの本体、普通の呼び出しの引数は同じ局所文脈を引き継ぐ。tryのdieの説明とmatchのガードも同じ局所文脈を使い、通常引数のエフェクトが空なら専用操作を書ける。失敗したガードの追記も巻き戻さない。
+[Decision] `lambda`, `lazy`, partial application, and `handle` clauses are checked under a fresh local builder context; referencing an outer builder is E0465 with secondary spans pointing to the declaration and capture boundary. For ordinary partial application, both the callee expression and fixed arguments lie inside this boundary. Values bound beforehand via `copy` or length operations are ordinary values and can be captured. `if`, `match`, `handle` bodies, and ordinary call arguments inherit the same local context. `try`'s `die` explanation and `match` guards share the same local context and allow dedicated operations if ordinary arguments are pure; appends in a failing guard are not rolled back.
 
-【決定】appendとappendAllは、通常引数を一度ずつソース順に評価してから、その時点の内容へ追記する。追記の結果が大きさの上限を超える場合と、必要な容量の予約が失敗した場合は内容を更新しない。copyした値は後の追記で変化しない。StringとBytesは不変の出力へ物理的に写し、Listは通常の永続リストを作る。通常の要素の共有は許す。List[Reference[T]]の要素のセルを後で更新した場合、その変更はcopyしたListからも見える。通常のReferenceや解放が使うStateは保つ。明示したuses Stateはエフェクトの上限として引き続き受理し、関数の契約に残す。終了時のfinishは加えない。理由: 専用の局所文脈だけで可変内容を扱い、取り出した不変値を通常の値として扱うためである。
+[Decision] `append` and `appendAll` evaluate ordinary arguments once each in source order, then append to current contents. If appending would exceed the size limit or buffer reservation fails, contents are left unchanged. Copied values do not change on later appends: `String` and `Bytes` physically copy into immutable output, and `List` builds an ordinary persistent list (sharing of ordinary elements is allowed; mutating a cell inside `List[Reference[T]]` later remains visible through the copied `List`). Ordinary `Reference` and release `State` are preserved, and explicit `uses State` continues to be accepted as an effect upper bound and kept in function contracts; no `finish` operation is added. Rationale: To restrict mutable builder contents to dedicated local contexts while treating extracted immutable values as ordinary values.
 
 ```text
 import Benitoite.StringBuilder
@@ -407,50 +435,50 @@ function main() -> Unit uses State
 end function
 ```
 
-### 等値の型
+### Equality types
 
-【決定】`@opaque` を付けたdata・レコードも通常の名目型であり、内部の構成子・欄の型を保持する。等値・鍵の型の可否は、外部からの可視性にかかわらず内部構造に対する既存の規則で決める。網羅性の判定も全構成子を使い、外部から構成子を参照できないことを空の型と扱わない。外部の照合は変数か `_` で覆える。
+[Decision] `@opaque` `data` and record types remain ordinary nominal types retaining their internal constructor and field types. Equality and key-type eligibility follow existing rules on internal structure regardless of external visibility. Exhaustiveness checking likewise uses all constructors and does not treat inaccessible external constructors as an empty type; external matches can cover with a variable or `_`.
 
-【決定】`=` と `<>` のオペランドの型は、等値の型でなければならない。型が等値の型であるとは、関数の型、等値を持たない組み込みの不透明型、外部の型を含まないことである。
+[Decision] Operands of `=` and `<>` must have an equality type. A type is an equality type if it contains no function type, no built-in opaque type lacking equality, and no external type.
 
-【決定】`IOError` などの組み込みの不透明型と外部の型には、値の等しさを定めていない。不透明であること自体は等値を禁止せず、`@opaque` のdata・レコードは内部構造の規則に従う。`Result[String, IOError]` などを `=` と `<>` で比べると誤りとする。理由: ここで除外した組み込みの型と外部の型には、値の等しさを定めていないからである。
+[Decision] Built-in opaque types such as `IOError` and external types have no defined value equality. Opacity itself does not forbid equality, and `@opaque` `data`/record types follow internal-structure rules. Comparing `Result[String, IOError]` or similar with `=` or `<>` is an error. Rationale: Value equality is not defined for the excluded built-in and external types.
 
-【方針】`Reference`・`Lazy`・`Task`（[並行処理](01-11-concurrency.md)）・`NetworkError`（[エラー処理](01-09-errors.md)）・リソースの型（[リソース管理](01-10-resources.md)）も等値を持たない組み込みの不透明型であり、これらを含む型は等値の型ではない。標準ライブラリの組み込みの不透明型（`Regex.Pattern`・`Regex.Match`・`Random.Generator`。[標準ライブラリ](../03-interop/03-06-stdlib.md)）も、本章の規則では等値を持たない組み込みの不透明型と同じく扱う。
+[Provisional] `Reference`, `Lazy`, `Task` ([Concurrency](01-11-concurrency.md)), `NetworkError` ([Error handling](01-09-errors.md)), and resource types ([Resource management](01-10-resources.md)) are also built-in opaque types lacking equality, so any type containing them is not an equality type. Standard library built-in opaque types (`Regex.Pattern`, `Regex.Match`, `Random.Generator`; [Standard library](../03-interop/03-06-stdlib.md)) are treated identically under these rules.
 
-【方針】型が関数の型、等値を持たない組み込みの不透明型、または外部の型を含むかは、次のように判定する。
+[Provisional] Whether a type contains a function type, a built-in opaque type lacking equality, or an external type is determined as follows:
 
-- 基本型は含まない。
-- 関数の型、等値を持たない組み込みの不透明型、外部の型は含む。
-- `List[T]` は、`T` が含むときに含む。 `Set[T]` も同じである。`Map[K, V]` は、`K` か `V` が含むときに含む。`Bytes` は含まない。
-- 代数的データ型 `D[A1, ..., An]` は、D の宣言から求めた後述の要約で判定する。要約は、D が型引数によらず含むかと、含むかどうかが型引数に依存する型パラメータの集合からなる。`D[A1, ..., An]` は、D が型引数によらず含むか、依存する型パラメータ αi について Ai が含むときに含む。レコードは、フィールドの型を引数に持つ構成子が一つの代数的データ型として扱う。
-- 関数の本体の中の型パラメータは、組み込みの制約 `equality` か `key` を付けたもの（後述の「組み込みの制約（初回リリース版）」）を等値の型として扱い、それ以外を等値の型ではないものとして扱う。
+- Basic types do not contain them.
+- Function types, built-in opaque types lacking equality, and external types contain them.
+- `List[T]` and `Set[T]` contain them if `T` does; `Map[K, V]` contains them if `K` or `V` does; `Bytes` does not.
+- An algebraic data type `D[A1, ..., An]` is judged from the summary of `D`'s declaration below, consisting of whether `D` contains them unconditionally and the set of type parameters on which containment depends: `D[A1, ..., An]` contains them if `D` does unconditionally or if `Ai` does for some dependent parameter `αi`. Records are treated as single-constructor algebraic data types whose constructor arguments are the field types.
+- Type parameters inside a function body are treated as equality types if constrained by built-in constraint `equality` or `key` ("Built-in constraints (first release)" below), and as non-equality types otherwise.
 
-【決定】代数的データ型の要約は、すべての型の宣言について同時に、次の手順で求める。
+[Decision] Summaries of all algebraic data type declarations are computed simultaneously as follows:
 
-1. はじめは、どの宣言も「型引数によらず含む」を偽、依存する型パラメータの集合を空とする。
-2. 各宣言 D について、各構成子の引数の型 τ ごとに、τ が含む条件を求める。条件は、「無条件に含む」か、D の型パラメータの集合（そのどれかに与えた型引数が含むときに含む）である。基本型は空集合、関数の型、等値を持たない組み込みの不透明型、外部の型は「無条件に含む」、D の型パラメータ αi は {αi}、`List[τ']` と `Set[τ']` は τ' の条件、`Map[κ, τ']` は κ と τ' の条件を合わせたもの、`Bytes` は空集合とする。代数的データ型 `E[τ1, ..., τm]` は、E の現在の要約で E が型引数によらず含むなら「無条件に含む」とし、そうでなければ E の依存する各型パラメータ βj について τj の条件を合わせたものとする。D の構成子の引数の型の条件をすべて合わせたものを、D の新しい要約とする。
-3. どの宣言の要約も変わらなくなるまで 2 を繰り返す。
+1. Initialize every declaration with "contains unconditionally" = false and dependent parameter set = empty.
+2. For each declaration `D` and each constructor argument type `τ`, compute `τ`'s containment condition — either "unconditional" or a set of `D`'s type parameters (meaning `D` contains them if any argument substituted for those parameters does): basic types and `Bytes` yield empty set; function types, built-in opaque types lacking equality, and external types yield "unconditional"; `D`'s parameter `αi` yields `{αi}`; `List[τ']` and `Set[τ']` yield `τ'`'s condition; `Map[κ, τ']` yields the union of `κ`'s and `τ'`'s conditions; `E[τ1, ..., τm]` yields "unconditional" if `E`'s current summary is unconditional, otherwise the union of `τj`'s conditions over `E`'s dependent parameters `βj`. Combine the conditions of all constructor argument types of `D` as `D`'s new summary.
+3. Repeat step 2 until no declaration's summary changes.
 
-要約は偽から真へ、集合は小さいほうから大きいほうへだけ変わり、型の宣言と型パラメータの数は有限なので、手順は必ず終わる。この手順は、`Nest[List[T]]` のように再帰の先で型引数が変わる型でも、具体的な型を展開せずに判定する。
+Because summaries move only monotonically from false to true and sets only grow, and declarations and type parameters are finite, this procedure always terminates — even for non-regular recursive types such as `Nest[List[T]]` without expanding concrete types.
 
-オペランドの型がまだ型変数である場合、その型変数は「等値の型である」という制約を持ち、前節の制約と同じく扱う。`List[T]` か `Set[T]` と等しくなったときは T に制約を移し、`Map[K, V]` と等しくなったときは K と V に制約を移す。`Bytes` と等しくなったときは制約を満たす。代数的データ型 `D[A1, ..., An]` と等しくなったときは、D が型引数によらず含むなら誤りとし、そうでなければ依存する型パラメータ αi に当たる Ai に制約を移す。
+When an operand's type is still a type variable, it carries an "is an equality type" constraint handled like operator constraints: unifying with `List[T]` or `Set[T]` transfers the constraint to `T`; with `Map[K, V]` transfers it to `K` and `V`; with `Bytes` satisfies it; with `D[A1, ..., An]` fails if `D` is unconditional, otherwise transfers it to each `Ai` corresponding to a dependent `αi`.
 
-【方針】代数的データ型の値どうしの `=` は、構成子が同じで、対応する引数がすべて `=` で等しいときに `true` である。リストの値どうしの `=` は、長さが同じで、対応する要素がすべて `=` で等しいときに `true` である。集合どうしは、要素の集まりが同じとき、マップどうしは、鍵の集まりが同じで、各鍵の値が `=` で等しいとき、`Bytes` どうしは、長さが同じで各バイトが等しいときに `true` である。`Float`・`Float32` の成分の比較は IEEE 754 に従う（`Option.Some(0.0 / 0.0) = Option.Some(0.0 / 0.0)` は `false`）。`a <> b` は `a = b` の否定である。
+[Provisional] `=` on algebraic data types is `true` when constructors match and all corresponding arguments compare equal with `=`; on lists when lengths match and all corresponding elements compare equal; on sets when element sets match; on maps when key sets match and corresponding values compare equal; on `Bytes` when lengths and all bytes match. Comparisons of `Float` and `Float32` components follow IEEE 754 (`Option.Some(0.0 / 0.0) = Option.Some(0.0 / 0.0)` is `false`). `a <> b` is the negation of `a = b`.
 
-代数的データ型とリストには、順序の比較演算子を使えない。マップ・集合・`Bytes` も同じである。
+Ordering comparison operators cannot be used on algebraic data types, lists, maps, sets, or `Bytes`.
 
-### 鍵の型（初回リリース版）
+### Key types (first release)
 
-【決定】マップの鍵と集合の要素の型は、鍵の型でなければならない。鍵の型とは、等値の型であって、`Float` も `Float32` も含まない型である。
+[Decision] Map keys and set elements must have a key type. A key type is an equality type containing neither `Float` nor `Float32`.
 
-- 型が `Float` または `Float32` を含むかは、前節の「関数の型、組み込みの不透明型、または外部の型を含むか」と同じ手順で判定する。ただし、「無条件に含む」とする型は `Float` と `Float32` とする。
-- 鍵の型の制約は、`Map` と `Set` の標準ライブラリの関数の型が持つ。利用者も組み込みの制約 `key` として関数の型に書ける（次節）。まだ型変数である型は「鍵の型である」という制約を持ち、等値の制約と同じく扱う。
-- `Float` または `Float32` を含む型を鍵にしたときの診断は、`Integer` や `String` に変換して鍵にする書き方を修正案として示す。`Float`・`Float32` を鍵にしないのは、NaN が自分自身と `=` で等しくないからである。
-- 鍵の型の値には、全順序（鍵の順序）を定める。マップと集合は、この順序で要素を並べる。鍵の順序の定義は[標準ライブラリ](../03-interop/03-06-stdlib.md)で定める。鍵の順序は、比較演算子には使わない。
+- Whether a type contains `Float` or `Float32` is computed by the same summary procedure as in the preceding section, with `Float` and `Float32` as the unconditional types.
+- Key-type constraints appear on standard library functions for `Map` and `Set`, and users can write the built-in constraint `key` on function types (next section). Type variables carry an "is a key type" constraint handled like equality constraints.
+- Diagnostics when using a type containing `Float` or `Float32` as a key suggest converting to `Integer` or `String` first, because NaN is not equal to itself under `=`.
+- A total order (key order) is defined on values of key types and determines iteration/storage order of maps and sets ([Standard library](../03-interop/03-06-stdlib.md)); key order is not used by comparison operators.
 
-### 組み込みの制約（初回リリース版）
+### Built-in constraints (first release)
 
-【決定】利用者は、関数の型パラメータに、組み込みの制約 `equality`（等値の型である）と `key`（鍵の型である）を付けられる（`[T: equality]`、`[K: key]`）。構文は[構文](01-02-syntax.md)の「型クラス（初回リリース版）」で定める。
+[Decision] Users can attach built-in constraints `equality` (is an equality type) and `key` (is a key type) to function type parameters (`[T: equality]`, `[K: key]`). Syntax is specified in "Type classes (first release)" in [Syntax](01-02-syntax.md).
 
 ```text
 function countBy[T, K: key](xs: List[T], keyOf: function(value: T) -> K) -> Map[K, Integer]
@@ -461,19 +489,19 @@ function countBy[T, K: key](xs: List[T], keyOf: function(value: T) -> K) -> Map[
 end function
 ```
 
-- 型が組み込みの制約を満たすかは、前節までの「等値の型」と「鍵の型」の判定で決める。`implement` は要らず、書けない。`key` を満たす型は `equality` も満たす。
-- 関数の本体の中では、`equality` を付けた型パラメータを等値の型として扱い、`=` と `<>` に使える。`key` を付けた型パラメータを鍵の型として扱い、`Map` と `Set` の鍵と要素に使える。
-- 制約を持つ関数を呼ぶと、型引数について「等値の型である」「鍵の型である」という制約が生じ、前節までと同じ規則で解く。型引数が制約を付けた型パラメータなら、同じ制約か、より強い制約（`equality` に対する `key`）を宣言していなければならない。宣言していなければ誤りとし、診断は制約を加える書き方を修正案として示す。
-- 組み込みの制約を書ける位置は、関数・実装・メソッド・エフェクトの操作の型パラメータである。型の宣言の型パラメータ、型構成子を表す型パラメータ（`F[_]`）、上位の型クラスの位置には書けない。
-- 組み込みの制約は型検査だけで使い、実行時に辞書を渡さない（[コア計算と脱糖](01-12-core-calculus.md)）。
+- Satisfaction of built-in constraints is determined by "Equality types" and "Key types (first release)" above; `implement` is neither needed nor allowed. Every type satisfying `key` also satisfies `equality`.
+- Inside the function body, a parameter with `equality` can be used with `=` and `<>`, and a parameter with `key` can be used as a `Map` key or `Set` element.
+- Calling a constrained function generates "is an equality type" / "is a key type" constraints on the type arguments, solved by the rules above. If a type argument is a constrained type parameter, it must declare the same or a stronger constraint (`key` satisfies `equality`); otherwise it is an error suggesting adding the constraint.
+- Built-in constraints can appear on type parameters of functions, implementations, methods, and effect operations; they cannot appear on type declarations, type-constructor type parameters (`F[_]`), or superclasses.
+- Built-in constraints are used only during type checking and pass no runtime dictionaries ([Core calculus and desugaring](01-12-core-calculus.md)).
 
-### 標準ライブラリの関数の型
+### Types of standard library functions
 
-【方針】標準ライブラリの関数は、多相な型を持ち、エフェクト変数を持ってよい。型パラメータには、組み込みの制約と型クラスの制約を付けてよい。加えて、前節の演算子の型の集まりのどれかであることを制約として持ってよい。演算子の型の集まりの制約は標準ライブラリの関数の型にだけ現れ、利用者は書けない。標準ライブラリのソースでは、順序の比較演算子の型の集まりの制約を、組み込みの制約 `ordered` として `[T: ordered]` と書く。`ordered` を利用者のソースに書くと誤りとする。標準ライブラリの関数の型は[標準ライブラリ](../03-interop/03-06-stdlib.md)で定める。
+[Provisional] Standard library functions have polymorphic types and may have effect variables, and their type parameters may carry built-in constraints, type class constraints, or may have constraints requiring membership in an operator type set above. Operator type-set constraints appear only in standard library function types and cannot be written by users; standard library source writes the ordering-operator set constraint as `[T: ordered]`, which is an error in user source. Types of standard library functions are specified in [Standard library](../03-interop/03-06-stdlib.md).
 
-### 型クラス（初回リリース版）
+### Type classes (first release)
 
-【決定】型クラス（type class）は `trait` で宣言し、`implement` で型に実装する。メソッドは型クラスの名前で修飾して呼び、どの実装を使うかは引数の型から決まる。関数の型パラメータには、`[T: Show]` の形で型クラスの制約を付ける。構文は[構文](01-02-syntax.md)の「型クラス（初回リリース版）」で定める。
+[Decision] Type classes are declared with `trait` and implemented for types with `implement`. Methods are called qualified by type class name, selecting the implementation from argument types. Type class constraints are written `[T: Show]` on function type parameters. Syntax is specified in "Type classes (first release)" in [Syntax](01-02-syntax.md).
 
 ```text
 trait Show[T]
@@ -498,9 +526,9 @@ function describeAll[T: Show](xs: List[T]) -> String
 end function
 ```
 
-この例の `Show` は、利用者が宣言した型クラスであり、標準の型クラス `Trait.Show`（後述の「標準の型クラス（初回リリース版）」）とは別のものである。
+`Show` in this example is a user-declared type class, distinct from the standard type class `Trait.Show` ("Standard type classes (first release)" below).
 
-【決定】型クラスの引数には、値の型を表す型パラメータ（`T`）か、型構成子を表す型パラメータ（`F[_]`）をとれる。prelude には、型構成子を引数にとる型クラス（`Functor`・`Monad` など）を入れない。標準の型クラスは、import が要るモジュール `Benitoite.Trait` に置く。次の例の `Functor` は、利用者が宣言した型クラスである。
+[Decision] A type class parameter can be a value type parameter (`T`) or a type-constructor type parameter (`F[_]`). Higher-kinded type classes (`Functor`, `Monad`, and so on) are not placed in the prelude; standard type classes live in `Benitoite.Trait`, which requires `import`. `Functor` below is a user-declared type class:
 
 ```text
 trait Functor[F[_]]
@@ -514,63 +542,63 @@ implement Functor[Option]
 end implement
 ```
 
-#### 高カインド型（初回リリース版）
+#### Higher-kinded types (first release)
 
-【方針】型構成子を表す型パラメータ（`F[_]`、`F[_, _]` など）は、`_` の個数だけ型引数をとる型構成子を表す（[構文](01-02-syntax.md)の「型クラス（初回リリース版）」）。このような型パラメータを持てることを、高カインド型（higher-kinded type）という。型構成子を表す型パラメータは、型クラスの引数と、関数の型パラメータにだけ宣言できる（[代数的データ型とパターンマッチ](01-05-data-types.md)）。型は次の規則で扱う。
+[Provisional] A type-constructor type parameter (`F[_]`, `F[_, _]`, and so on) denotes a type constructor taking as many type arguments as there are `_` placeholders ("Type classes (first release)" in [Syntax](01-02-syntax.md)); supporting such parameters is called higher-kinded types. Type-constructor type parameters can be declared only on type class parameters and function type parameters ([Algebraic data types and pattern matching](01-05-data-types.md)), governed by the following rules:
 
-- 型を書く位置には、値の型を書く位置と、型構成子を書く位置がある。型構成子を書く位置は、型構成子を引数にとる型クラスの引数（`implement Functor[Option]` の `Option`、制約 `[F: Functor]` の `F`）である。それ以外の位置は、値の型を書く位置である。
-- 値の型を書く位置では、型構成子にすべての型引数を与える（`F[A]`、`Option[Integer]`）。型構成子を書く位置では、型引数を与えずに名前を書き、その型構成子がとる型引数の個数は、型構成子を表す型パラメータと一致しなければならない。一致しなければ誤りとする（`implement Show[Option]`、`implement Functor[Integer]`、`implement Functor[Result]` は誤り）。
-- 推論では、`F[A]`（`F` は型構成子を表す型変数）と `D[B1, ..., Bn]` を等しくするとき、`D` のとる型引数の個数が `F` と一致する場合に限り、`F` を `D` に決め、対応する型引数を等しくする。型の部分適用はないので、`F[A]` と `Result[Integer, String]` は等しくできず、誤りとする。
+- Type positions are divided into value-type positions and type-constructor positions (arguments to a higher-kinded type class such as `Option` in `implement Functor[Option]` or `F` in `[F: Functor]`; all other positions are value-type positions).
+- In value-type positions, a type constructor must be given all its type arguments (`F[A]`, `Option[Integer]`). In type-constructor positions, write the name without type arguments, and its arity must match the type-constructor parameter (`implement Show[Option]`, `implement Functor[Integer]`, and `implement Functor[Result]` are errors).
+- During inference, unifying `F[A]` (`F` a type-constructor type variable) with `D[B1, ..., Bn]` succeeds only when `D`'s arity matches `F`, setting `F = D` and unifying corresponding type arguments. Because there is no partial type application, `F[A]` cannot unify with `Result[Integer, String]` and is an error.
 
-`F[_, _]` には、裸の `Result` や、成功型が先の利用者の二引数の型構成子を渡せる。`F[A, X]` の第一の型を変え、第二の型 `X` を保つ標準の型クラスは `Trait.Functor2`・`Trait.Applicative2`・`Trait.Monad2` である。完全適用した透明な別名は展開後の型として扱い、裸の別名を型構成子として渡すことはできない。
+Bare `Result` or two-parameter user type constructors with the success type first can be passed to `F[_, _]`. The standard type classes varying the first type of `F[A, X]` while keeping `X` fixed are `Trait.Functor2`, `Trait.Applicative2`, and `Trait.Monad2`. Fully applied transparent aliases expand to their underlying types; bare aliases cannot be passed as type constructors.
 
-【方針】型クラスの宣言には、次の規則がある。
+[Provisional] Type class declarations obey the following rules:
 
-- 型クラスは、一つの引数と、一つ以上のメソッドの宣言を持つ。メソッドの宣言は、本体のない関数の宣言である。
-- 【決定】一つの型クラスの中で、二つのメソッドに同じ名前を付けると誤りとする。メソッドの型が違っても誤りとする。違う型クラスのメソッドは、それぞれの型クラスのモジュールに入るので、同じ名前でもよい。
-- 【決定】各メソッドは、型クラスの引数を、引数の型か戻り値の型の少なくとも一つに含まなければならない。引数のないメソッド（`function empty() -> T`）も書ける。型クラスの引数をどこにも含まないメソッドは誤りとする。どの実装を使うかは、メソッドを使った位置の型から決まる。型クラスの引数を戻り値の型にだけ含むメソッドでは、呼び出した位置で求める型（型注釈や、値を渡す先の引数の型）から決まる。
-- メソッドは、自分の型パラメータ、エフェクト変数、型クラスの制約、組み込みの制約を持ってよい。
-- 型クラスは、メソッドの既定の実装を持たない。
+- A type class has one parameter and one or more method declarations (bodyless function declarations).
+- [Decision] Giving two methods in the same type class the same name is an error even if their types differ; methods of different type classes live in separate type class modules and may share names.
+- [Decision] Every method must mention the type class's parameter in at least one parameter type or its return type (zero-argument methods such as `function empty() -> T` are allowed); a method not mentioning it anywhere is an error. Implementation selection is determined by types at the call site — for return-type-only methods, from the expected type (type annotation or target parameter type).
+- Methods may have their own type parameters, effect variables, type class constraints, and built-in constraints.
+- Type classes have no default method implementations.
 
-【決定】型クラスは、上位の型クラスを持てる。`trait Monoid[T: Semigroup]` は、`Semigroup` を上位の型クラスに持つ型クラス `Monoid` を宣言する。上位の型クラスには、次の規則がある。
+[Decision] Type classes can have superclasses: `trait Monoid[T: Semigroup]` declares `Monoid` with superclass `Semigroup`, subject to:
 
-- 型クラス `C` の上位の型クラスが `S` のとき、型 `T` についての `C` の制約は、`T` についての `S` の制約を含む。`[T: Monoid]` を宣言した関数の中では、`Semigroup.combine` を `T` の値に使える。上位の型クラスの上位の型クラスも同じく含む。
-- `implement C[X]` を書くには、`S[X]` の制約が解けなければならない。実装の型パラメータの制約だけで解けない場合（`X` の `S` の実装がない場合など）は誤りとする。
-- 上位の型クラスの関係が循環すると誤りとする（`trait A[T: B]` と `trait B[T: A]`）。
-- 上位の型クラスには、[名前・スコープ・モジュール](01-03-names-modules.md)の「公開（初回リリース版）」で定める公開の段階の規則を当てる。
-- 型構成子を引数にとる型クラスの上位の型クラスは、型構成子を引数にとる型クラスでなければならない（`trait Monad[F[_]: Applicative]`）。値の型を引数にとる型クラスも同じく、値の型を引数にとる型クラスだけを上位に持てる。
-- 型クラスの名前は、型・モジュール・エフェクトと同じ大文字の名前空間に入り、同じ名前のモジュールを兼ねる。そのモジュールには、メソッドが入る。`Show.show` の型は `function[T: Show](x: T) -> String` である。
+- If `S` is a superclass of `C`, a constraint `C` on `T` implies `S` on `T` (inside `[T: Monoid]`, `Semigroup.combine` can be used on `T`), transitively through superclasses of superclasses.
+- Writing `implement C[X]` requires `S[X]` to be solvable from the implementation's parameter constraints (missing an `S` implementation for `X` is an error).
+- Cyclic superclass relationships (`trait A[T: B]` and `trait B[T: A]`) are errors.
+- Superclasses are subject to the visibility-level rules in "Visibility (first release)" in [Names, scope, and modules](01-03-names-modules.md).
+- Superclasses of higher-kinded type classes must be higher-kinded type classes (`trait Monad[F[_]: Applicative]`), and superclasses of value-kinded type classes must be value-kinded.
+- Type class names share the uppercase namespace with types, modules, and effects and serve as modules containing their methods (`Show.show` has type `function[T: Show](x: T) -> String`).
 
-【方針】型クラスの実装には、次の規則がある。
+[Provisional] Type class implementations obey the following rules:
 
-- `implement` は、型クラスのすべてのメソッドを、一度ずつ定義しなければならない。宣言にないメソッドは定義できない。
-- 各メソッドの型は、型クラスの宣言のメソッドの型の引数を、実装の対象の型で置き換えたものと等しくなければならない。ただし、実装メソッドが宣言するエフェクトは、型クラスの宣言のエフェクトの構造上の部分集合であればよい。実装メソッドの本体と、この宣言したエフェクトの照合は、一原子の被覆による包含の規則に従う。
-- 実装の対象は、型構成子に相異なる型パラメータを並べた形か、型パラメータを持たない型に限る。型構成子を引数にとる型クラスの実装では、対象は引数の個数が合う型構成子の名前（`Option`）である。
-- 実装の型パラメータは、`implement` の直後に宣言し、制約を付けてよい（`implement[T: Show] Show[Option[T]]`）。実装の型パラメータは、すべて実装の対象に現れなければならない（`implement[T, U] Show[Option[T]]` は誤り）。
-- 関数の型は、実装の対象にできない。
+- `implement` must define every method of the type class exactly once and cannot define undeclared methods.
+- Each method's type must equal the type class declaration's method type with the target type substituted, except that the effects declared by an implementation method may be a structural subset of the declaration's effects; checking the implementation method body against its declared effects uses single-atom covering subsumption.
+- Target types are restricted to a type constructor applied to distinct type parameters or a parameterless type (or, for higher-kinded type classes, a type constructor name of matching arity such as `Option`).
+- Implementation type parameters are declared right after `implement` with optional constraints (`implement[T: Show] Show[Option[T]]`), and every declared parameter must appear in the target type (`implement[T, U] Show[Option[T]]` is an error).
+- Function types cannot be implementation targets.
 
-【決定】型クラス `C` を型 `T` に実装する `implement` は、`C` を宣言したモジュールか、`T` を宣言したモジュールにしか書けない。それ以外のモジュールに書いた実装（孤立した実装、orphan instance）は誤りとする。標準ライブラリの型クラスを標準ライブラリの型に実装することは、利用者にはできない。プログラムの中で、同じ型クラスと型構成子の組に二つの実装を書くと誤りとする。
+[Decision] `implement` implementing type class `C` for type `T` can be written only in the module declaring `C` or the module declaring `T`; implementations in any other module (orphan instances) are errors. Users cannot implement standard library type classes for standard library types. Writing two implementations for the same `(type class, type constructor)` pair anywhere in a program is an error.
 
-【方針】標準ライブラリの型（不透明型を含む）を宣言したモジュールは、標準ライブラリのモジュール（`Benitoite` の名前空間のモジュール）である。したがって、利用者が標準ライブラリの型（`Integer`、`Reference`、`IOError` など）に書ける実装は、利用者が宣言した型クラスの実装に限る。
+[Provisional] Standard library types (including opaque types) are declared in standard library modules (under `Benitoite`), so implementations users can write for standard library types (`Integer`, `Reference`, `IOError`, and so on) are restricted to user-declared type classes.
 
-【方針】実装は、プログラム全体で有効である。制約を解くときは、プログラムを構成するすべてのモジュールの実装から探し、実装を書いたモジュールを取り込んでいるかは問わない。孤立した実装と重なる実装を誤りとするので、型クラスと型構成子の組ごとに、実装は高々一つに決まる。
+[Provisional] Implementations are active across the entire program: constraint solving searches implementations from all modules in the program regardless of whether the defining module is imported. Because orphan and overlapping instances are errors, at most one implementation exists for any `(type class, type constructor)` pair.
 
-【方針】型クラスの制約は、次のように扱う。
+[Provisional] Type class constraints are handled as follows:
 
-- メソッドや、制約を持つ関数を使うと、使った位置の型について「`C` を実装している」という制約が生じる。
-- 関数の本体の検査を終えた時点で、制約の型が具体的な型構成子であれば、その型構成子の実装を探す。実装の型パラメータに制約があれば、それも同じように解く。実装がなければ誤りとする。
-- 制約の型が関数か実装の型パラメータであれば、その型パラメータに同じ制約を宣言していなければならない（実装の中では、`implement` の直後の型パラメータの宣言）。宣言していなければ誤りとし、診断は制約を加える書き方を修正案として示す。
-- 制約の型が関数か実装の型パラメータで、その型パラメータに宣言した制約の上位の型クラスに当たる制約は、宣言したものとみなす（`[T: Monoid]` を宣言していれば、`Semigroup` の制約を別に宣言しなくてよい）。
-- 処理系は、一つの制約を解くために作る辞書の大きさに上限を設けてよい。上限を超える制約は誤りとする。理由: 同じ型パラメータに二つ以上の制約を求める実装を入れ子にすると、辞書の大きさは入れ子の段ごとに倍になり、小さなソースでも検査が終わらなくなる。
-- 制約の型が具体的な型に決まらなければ、演算子の制約と同じく誤りとし、診断は型注釈を書くよう示す。戻り値の型にだけ型クラスの引数を含むメソッド（`Monoid.empty()` など）の結果を、型の決まらない位置で使ったときも同じである。局所の束縛は多相にならないので、局所の束縛は制約を持つ多相な型を持たない。
+- Using a method or constrained function generates a "implements `C`" constraint on the type at that use site.
+- When checking a function body finishes, if a constrained type is a concrete type constructor, the matching implementation is located and any constraints on its parameters are solved recursively; missing implementations are errors.
+- If the constrained type is a type parameter of the enclosing function or implementation (after `implement`), that parameter must declare the constraint; otherwise it is an error suggesting adding it.
+- Any superclass of a declared constraint on a type parameter is treated as declared (`[T: Monoid]` implies `Semigroup`).
+- The language implementation may impose a size limit on the dictionary built to solve a constraint, rejecting constraints that exceed it. Rationale: Nesting implementations that require two or more constraints on the same parameter doubles dictionary size per nesting level, allowing small sources to exhaust checking resources.
+- If a constrained type fails to resolve to a concrete type (including return-type-only methods such as `Monoid.empty()` used in an unconstrained position), it is an error suggesting a type annotation, just like operator constraints. Because local bindings are not polymorphic, they never hold constrained polymorphic types.
 
-【方針】型クラスを使うプログラムの意味は、型クラスの制約ごとに、実装のメソッドの組（辞書）を関数の引数として渡すプログラムに変換して定める（辞書渡し、dictionary passing）。変換の規則は[コア計算と脱糖](01-12-core-calculus.md)で定める。
+[Provisional] Programs using type classes have their semantics defined by translating each type class constraint into a dictionary parameter carrying the implementation's methods (dictionary passing), specified in [Core calculus and desugaring](01-12-core-calculus.md).
 
-【決定】演算子と文字列補間は、型クラスに移さない。`=` と `<>` は等値の型の値を構造で比べ、ほかの演算子と文字列補間は、閉じた型の集まりの制約で型付けする。
+[Decision] Operators and string interpolation are not moved to type classes: `=` and `<>` compare equality types structurally, and other operators and string interpolation are typed via closed type-set constraints.
 
-#### 標準の型クラス（初回リリース版）
+#### Standard type classes (first release)
 
-【決定】標準ライブラリは、標準の型クラスをモジュール `Benitoite.Trait` に置く。`Benitoite.Trait` は prelude に含まれないので、使うには `import Benitoite.Trait` と書く。型クラスは `Trait.Monad`、メソッドは `Trait.Monad.flatMap(x: x, f: f)` のように、モジュールの名前で修飾して書く。型クラスとメソッドの一覧、比較の結果の型 `Ordering`、標準ライブラリの型への実装は[標準ライブラリ](../03-interop/03-06-stdlib.md)で定める。
+[Decision] Standard type classes live in `Benitoite.Trait` (not in the prelude, so `import Benitoite.Trait` is required), qualified by module name (`Trait.Monad`, `Trait.Monad.flatMap(x: x, f: f)`). The list of type classes and methods, `Ordering`, and standard library implementations are specified in [Standard library](../03-interop/03-06-stdlib.md).
 
 ```text
 import Benitoite.Trait
@@ -580,11 +608,11 @@ function combineAll[T: Trait.Monoid](xs: List[T]) -> T
 end function
 ```
 
-`Trait.Monoid.empty()` の型は、`List.fold` の初期値の型として `T` に決まる。`T` の `Semigroup` の制約は、上位の型クラスの規則で `Monoid` の制約に含まれる。
+The type of `Trait.Monoid.empty()` resolves to `T` as the initial value of `List.fold`, and the `Semigroup` constraint on `T` is implied by `Monoid` via the superclass rule.
 
-標準の型クラスのメソッドは、既存の関数と同じ役割を持つ（`Trait.Functor.map` と `Option.map`・`List.map` など）。この重複は、学習の目的のための原則 5（同じ役割の構文を、必要な理由なく増やさない。[目的と設計原則](../00-overview/00-01-goals.md)）の例外である。
+Standard type class methods overlap in role with existing functions (`Trait.Functor.map` alongside `Option.map` and `List.map`, and so on); this overlap is an exception to principle 5 (do not add multiple syntaxes for the same role without reason; [Goals and design principles](../00-overview/00-01-goals.md)) for study purposes.
 
-【決定】二引数の型構成子には、`Functor2`、その上位の辞書を持つ `Applicative2`、さらにその辞書を持つ `Monad2` を使う。次の関数は、`Monad2` の制約から二段上位の `Functor2.map` を使い、成功型を変えても `X` を保つ。
+[Decision] Two-argument type constructors use `Functor2`, `Applicative2` (holding `Functor2` as superclass dictionary), and `Monad2` (holding `Applicative2`). The following function uses `Functor2.map` two superclasses above `Monad2`, varying the success type while preserving `X`:
 
 ```text
 import Benitoite.Trait
@@ -594,37 +622,37 @@ function twice[F[_, _]: Trait.Monad2, X](x: F[Integer, X]) -> F[Integer, X]
 end function
 ```
 
-`Result` はこの三クラスを実装する。`Applicative2.pure` の `X` が他の位置から決まらなければ、結果に `Result[Integer, String]` などの型注釈が必要である。`flatMap` のコールバックの結果も同じ `X` を持たなければならず、異なるエラー型は `Result.mapError` などで明示的に揃える。一引数の `Monad` や `Traversable` に `Result` を渡すことはできない。
+`Result` implements all three classes. If `X` in `Applicative2.pure` is not determined elsewhere, a type annotation such as `Result[Integer, String]` is required on the result. `flatMap`'s callback must preserve the same `X`, aligning differing error types explicitly via `Result.mapError` or similar. `Result` cannot be passed to single-parameter `Monad` or `Traversable`.
 
-理由: 型の部分適用を加えず、二引数の型構成子についても必要なメソッドだけを制約に選べるようにするためである。具体型が決まっていれば既存の `List.map/fold`・`Option.map/andThen`・`Result.map/andThen/mapError` を使える。`try … or return` は呼び出し元へ失敗を返す処置、`or die` は実行を終える処置、`Failure.toResult` は型付き `Fail` を値へ戻す処理であり、成功値を次の計算へ渡す `andThen/flatMap` と区別する。
+Rationale: To allow constraining only the required methods for two-parameter type constructors without adding partial type application. For concrete types, existing `List.map`/`fold`, `Option.map`/`andThen`, and `Result.map`/`andThen`/`mapError` remain available. `try ... or return` returns failure to the caller, `or die` terminates execution, and `Failure.toResult` converts typed `Fail` back to a value, distinct from `andThen`/`flatMap` which thread success values to the next computation.
 
-【決定】利用者の型への標準の型クラスの実装は、`implement` で書く。実装を導出する仕組みは初回リリース版にはない。演算子と文字列補間は標準の型クラスを使わない。`Order` を実装しても `<` は使えず、`Show` を実装しても文字列補間には埋め込めない。
+[Decision] Standard type classes are implemented for user types with `implement`; automatic derivation is excluded from the first release. Operators and string interpolation do not use standard type classes: implementing `Order` does not enable `<`, and implementing `Show` does not enable string interpolation.
 
-### 明示遅延の型（初回リリース版）
+### Types of explicit laziness (first release)
 
-【決定】`lazy b end lazy` の型は、`b` の型を `T` として `Lazy[T]` である。`b` はエフェクトを持たない式でなければならない。エフェクトを持つ式を書くと誤りとし、診断は引数のないラムダを使う書き方を修正案として示す。`Lazy.force` の型は `function[T](l: Lazy[T]) -> T` であり、エフェクトを持たない。
+[Decision] `lazy b end lazy` has type `Lazy[T]` where `b` has type `T`. `b` must have no effects; an effectful body is an error suggesting a zero-argument lambda. `Lazy.force` has type `function[T](l: Lazy[T]) -> T` and has no effects.
 
-【方針】`Lazy[T]` は組み込みの不透明型であり、等値の型ではない。
+[Provisional] `Lazy[T]` is a built-in opaque type and is not an equality type.
 
-### 可変状態（初回リリース版）
+### Mutable state (first release)
 
-【決定】可変状態は、値を一つ入れるセルの型 `Reference[T]` で表す。セルを作る・読む・書き換える関数は、prelude で宣言したエフェクト `State` を持つ。操作の関数は[エフェクト](01-07-effects.md)の「可変のセル（初回リリース版）」で定める。
+[Decision] Mutable state is represented by single-value cell type `Reference[T]`. Functions creating, reading, and mutating cells carry the prelude effect `State` ("Mutable cells (first release)" in [Effects](01-07-effects.md)).
 
-【決定】可変状態のための型付けの規則（value restriction など）は加えない。局所の束縛は多相にならず、トップレベルに置ける値は、利用者の関数を呼べない定数式の定数に限るので、セルを多相な名前に束縛する手段がないからである。
+[Decision] No extra typing rules (such as value restriction) are added for mutable state, because local bindings are never polymorphic and top-level values are restricted to constant-expression constants that cannot call user functions, leaving no way to bind a cell to a polymorphic name.
 
-【方針】`Reference[T]` は組み込みの不透明型であり、等値の型ではない。二つのセルを `=` で比べると誤りとする。
+[Provisional] `Reference[T]` is a built-in opaque type and is not an equality type; comparing two cells with `=` is an error.
 
-### エフェクトの宣言とハンドラの型付け（初回リリース版）
+### Typing effect declarations and handlers (first release)
 
-【決定】エフェクトの操作とハンドラは、次のように型付けする。構文は[構文](01-02-syntax.md)の「エフェクトの宣言とハンドラ（初回リリース版）」で、意味は[エフェクト](01-07-effects.md)で定める。
+[Decision] Effect operations and handlers are typed as follows (syntax in "Effect declarations and handlers (first release)" in [Syntax](01-02-syntax.md), semantics in [Effects](01-07-effects.md)):
 
-- エフェクト `L` の操作 `function op[ᾱ](x1: A1, …, xn: An) -> B` は、`L` を宣言したモジュールの関数 `op` として、型 `function[ᾱ](x1: A1, …, xn: An) -> B uses L` を持つ。組み込みのエフェクトの操作は、標準ライブラリが定める関数の型をそのまま持つ。`State` は操作を持たず、`State` を型に持つ関数はハンドラで処理できない（[エフェクト](01-07-effects.md)）。
-- `handle` の式を、本体 `b` と節の並びとする。`b` の型を `T`、エフェクトを `ε` とする。節の本体は、`T` 型でなければならない。節の本体の中の `resume(v)` は、`v` が節の操作の戻り値の型を持つときに型が付き、その型は `T` である。
-- 囲む関数の推論を終えた後の最終の保護本体のエフェクト `ε` を使って、各節の範囲の添字 `S` を一つ選ぶ。範囲変数を持つ組み込みの操作では、`ε` にエフェクト変数がなく、その操作のエフェクトと同じ名前の閉じた原子がちょうど一つなら、その範囲を `S` とする。同名の原子が複数ある、同名の原子がない、エフェクト変数がある、同名の原子の範囲が Top である場合は、`S` を Top とする。範囲変数を持たない操作と利用者の操作も Top とする。操作の署名の範囲変数は、引数の最上位の対象位置だけを `S` で具体化する。操作の結果型には範囲変数を認めない。利用者の操作の固定の範囲は、この具体化で変えない。節の本体、囲む関数の宣言した上限、期待する結果型から `S` を逆算しない。理由: 最終の効果と選んだ `S` が一致する解だけを受理し、後から推論した呼び出しの効果が保護本体へ流れ込む場合も、捕捉した引数の範囲を正しく定めるためである。
-- 操作の型パラメータは値の型の型パラメータに限る（型構成子を表す型パラメータは宣言できない）。操作の型パラメータには組み込みの制約と型クラスの制約を書ける。制約を持つ操作も、関数値としての使用・プレースホルダによる部分適用・パイプを、公開の値引数の名前と個数を保ったまま使える。節の中のラムダは、その節の制約を捕えられる。入れ子の節の制約は、外側の関数や節の制約と区別する。操作が型パラメータを持つとき、節の中では、その型パラメータを、宣言した制約を持つほかの何とも等しくない型として扱う。節では宣言した制約だけを使い、呼び出した位置で選ばれた実装に従う。したがって、`function fail[T](message: String) -> T` のように、T の値を引数に受け取らず、T の値を得るほかの手段もない操作の節は、`resume` に渡す値を作れず、`resume` を呼ばずに終わる。`function identity[T](value: T) -> T` のように T の値を引数に受け取る操作の節では、受け取った値を渡す `resume(value)` に型が付く。
-- エフェクト `L` のすべての操作の節を持つ `handle` を、`L` を処理するハンドラと呼ぶ。`handle` の式のエフェクトは、`ε` から、処理する `L` の原子を範囲によらずすべて除き、各節の本体のエフェクトを加えた集合である。一部の操作の節だけを持つエフェクトは、`ε` から除かない。
-- `ε` のエフェクト変数は除かない。エフェクト変数 `E` の中身は関数の本体の中では分からないので、`E` が表すエフェクトを処理するハンドラを書けない。
-- `resume` は、`handle` の節の中にだけ直接書ける（[構文](01-02-syntax.md)）。節の中のラムダの本体の中、`lazy` の本体の中、`match` のガードの中、プレースホルダを含む呼び出しの呼ばれる関数とプレースホルダでない引数の中（展開後のラムダの本体に入る。[構文](01-02-syntax.md)の「部分適用のプレースホルダ」）には書けない。ガードやプレースホルダの引数の中に書いた `handle` の節の中で、その節の `resume` を書くのはよい。理由: ラムダと `lazy` の値は節の外へ持ち出せるので、書けるとすると、節が終わった後に続きを再開できてしまい、続きを捨てる時期とリソースを解放する時期を定められないからである。ガードはエフェクトを持たず、続きは一度だけ再開できるので、ガードの中で再開した後にガードが `false` になると、次の分岐では再開できず、二度目の再開の実行時エラーになるからである。
+- Operation `function op[ᾱ](x1: A1, ..., xn: An) -> B` of effect `L` has type `function[ᾱ](x1: A1, ..., xn: An) -> B uses L` as function `op` in `L`'s declaring module. Operations of built-in effects carry their standard library function types. `State` has no operations, and functions carrying `State` cannot be handled by handlers ([Effects](01-07-effects.md)).
+- For a `handle` expression with body `b` of type `T` and effects `ε`, each clause body must have type `T`. Inside a clause body, `resume(v)` type-checks when `v` has the clause operation's return type, and `resume(v)` has type `T`.
+- Using the final protected-body effects `ε` after inference of the enclosing function finishes, one range index `S` is chosen per clause. For a built-in operation with a range variable, if `ε` contains no effect variable and has exactly one closed atom with that operation's effect name, `S` is that range; if multiple atoms of that name exist, none exist, an effect variable is present, or the atom's range is `Top`, `S` is `Top`. Operations without range variables and user operations also get `Top`. The range variable in the operation's signature instantiates only the top-level target argument position with `S`; built-in operations cannot have range variables in their return types, and fixed ranges on user operations are unchanged. Range parameters declared by user operations are bound as rigid per-clause range variables, checking the clause for all kind-matching instantiations (distinct from the single-`S` rule for built-in clauses). `S` is never inferred backward from clause bodies, declared upper bounds of enclosing functions, or expected result types. Rationale: To accept only solutions where final effects match the chosen `S` and assign accurate ranges to caught arguments even when inferred call effects flow into the protected body later.
+- Operation type parameters are restricted to value-type parameters (type-constructor parameters cannot be declared) and can carry built-in and type class constraints. Constrained operations still support function-value use, placeholder partial application, and pipes while preserving public value-parameter names and arity. Lambdas inside clauses can capture the clause's constraints, while nested clause constraints stay distinct from outer function/clause constraints. Inside a clause, an operation's type parameters are treated as distinct rigid types carrying their declared constraints, using implementations chosen at the call site: hence a clause for `function fail[T](message: String) -> T` cannot construct a `T` to pass to `resume` and exits without resuming, whereas `function identity[T](value: T) -> T` can type-check `resume(value)`.
+- A `handle` that provides clauses for all operations of effect `L` and where `L` has no base issuer handles `L` (`Process.Environment` has `Process.pathBases` as a base issuer and is not subtracted even when all four operations have clauses). The `handle` expression's effects are `ε` minus all atoms of handled `L` regardless of range, union the effects of all clause bodies; effects with only partial operation clauses are not removed from `ε`.
+- Effect variables in `ε` are never removed: because the contents of effect variable `E` are unknown inside a function body, no handler can handle effects represented by `E`.
+- `resume` can appear only directly inside a `handle` clause ([Syntax](01-02-syntax.md)); it cannot appear inside a lambda body, `lazy` body, `match` guard, or the callee or non-placeholder arguments of a placeholder-containing call (which move into an expanded lambda body; "Placeholders for partial application" in [Syntax](01-02-syntax.md)). A `handle` clause written inside a guard or placeholder argument may use its own `resume`. Rationale: Lambdas and `lazy` values can escape a clause and resume after the clause ends, preventing well-defined continuation discard and resource release; guards are pure and continuations are one-shot, so resuming in a guard that later returns `false` would prevent resuming in later branches or trigger a second-resumption runtime error.
 
 ```text
 effect Abort
@@ -646,12 +674,12 @@ function parseAll(texts: List[String]) -> Result[List[Integer], String]
 end function
 ```
 
-この例は、エフェクト `Abort` を宣言したモジュールの中で書いたものである。操作 `fail` は同じモジュールの関数なので、修飾せずに呼ぶ。
+This example is written inside the module declaring effect `Abort`; because operation `fail` is a function of the same module, it is called unqualified.
 
-`parseAll` の本体の `handle` は `Abort` を処理するので、`parseAll` は純粋な関数である。
+Because `handle` in `parseAll`'s body handles `Abort`, `parseAll` is a pure function.
 
-### 型付きの失敗と行の条件
+### Typed failures and row conditions
 
-【決定】標準の `Failure.raise` は、戻り値 T とエラー型 E の二つの値の型引数を持つ。普通の操作の節では宣言した型パラメータをすべて剛な型にするが、Fail の節では E を外側で固定し、T だけを剛な型にする。error の型は E、節の結果型は handle 全体の結果型である。
+[Decision] Standard `Failure.raise` takes two value type arguments: return type `T` and error type `E`. Whereas ordinary operation clauses make all declared type parameters rigid, a `Fail` clause fixes `E` from the outside and makes only `T` rigid; `error` has type `E`, and the clause result has the overall `handle` result type.
 
-【決定】Fail のエラー型を含めて型と効果を同時に代入する。Fail のエラー型は不変であり、関数型をエラーとして使う場合も、その潜在エフェクトを含めて一致を検査する。NoFail はシグネチャから計算し、関数の本体や実装メソッドの本体から契約を強めない。関数型の内部を含む具体化後の単一 Fail と、行の NoFail を検査する位置は[エフェクト](01-07-effects.md#型付きの失敗)で定める。
+[Decision] Types and effects, including `Fail` error types, are substituted simultaneously. `Fail` error types are invariant; even when a function type is used as an error type, agreement is checked including its latent effects. `NoFail` is computed from signatures and never strengthened from function or implementation method bodies. Sites checking single `Fail` after instantiation (including inside function types) and row `NoFail` are specified in [Effects](01-07-effects.md#typed-failures).

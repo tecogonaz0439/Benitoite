@@ -1,0 +1,37 @@
+import Benitoite.Unofficial.IO.File
+
+type Double[range P: path, range Q: path] = function() -> Unit uses File.Read[P], File.Read[Q]
+
+trait Reader[T]
+  function same(value: T, f: Double["/a/**", "/a/**"]) -> Unit
+  function reversed(value: T, f: Double["/z/**", "/a/**"]) -> Unit
+  function ordered(value: T, f: Double["/a/**", "/z/**"]) -> Unit
+  function sameVar[range A: path, range B: path](value: T, f: Double[A, A]) -> Unit
+  function reversedVar[range A: path, range B: path](value: T, f: Double[B, A]) -> Unit
+end trait
+
+implement Reader[Integer]
+  function same(value: Integer, f: function() -> Unit uses File.Read["/a/**"]) -> Unit
+    ()
+  end function
+
+  function reversed(value: Integer, f: function() -> Unit uses File.Read["/a/**", "/z/**"]) -> Unit
+    ()
+  end function
+
+  function ordered(value: Integer, f: function() -> Unit uses File.Read["/a/**", "/z/**"]) -> Unit
+    ()
+  end function
+
+  function sameVar[range A: path, range B: path](value: Integer, f: function() -> Unit uses File.Read[A]) -> Unit
+    ()
+  end function
+
+  function reversedVar[range A: path, range B: path](value: Integer, f: function() -> Unit uses File.Read[A], File.Read[B]) -> Unit
+    ()
+  end function
+end implement
+
+function main() -> Unit
+  ()
+end function

@@ -1,4 +1,4 @@
-# 設計書 02-05「区間解析の駆動と予算」「区間解析の報告の集計」; Lean testdata/interval-budget/budget-reference.lean; regenerate-reference.py; independent expectations
+# 設計書 02-05「Driver and budgets for interval analysis」「Aggregating interval analysis reports」; Lean testdata/interval-budget/budget-reference.lean; regenerate-reference.py; independent expectations
 whole:lazy	0	0	0	0	1							1	.a,Other.c
 whole:lazy	0	1	5	3	5			.a=1,10,10,10;.b=1,10,10,10;Other.c=1,10,10,10				10	
 whole:lazy	0	2	8	3	5	.a,.b,Other.c	.a=/;.b=/;Other.c=/	.a=0,3,1,10;.b=0,3,1,10;Other.c=0,3,1,10				10	

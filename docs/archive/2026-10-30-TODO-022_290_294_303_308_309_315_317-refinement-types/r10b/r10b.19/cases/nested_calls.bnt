@@ -1,0 +1,7 @@
+function f(x: Integer{v | 0 <= v}) -> Integer{v | 0 <= v}
+  return x
+end function
+function main() -> Unit
+  bind _ <- f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: f(x: 0))))))))))))))))))))))))))))))))))))))))))))))))))
+  ()
+end function

@@ -1,0 +1,5 @@
+function main() -> Unit
+  bind lo: UnsignedInteger32 <- 0u32
+  bind hi: UnsignedInteger32 <- 4294967295u32
+  ()
+end function

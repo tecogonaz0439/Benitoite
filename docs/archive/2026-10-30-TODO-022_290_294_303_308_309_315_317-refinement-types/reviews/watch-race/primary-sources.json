@@ -1,0 +1,24 @@
+{
+  "checked": "2026-12-02",
+  "sources": [
+    {
+      "url": "https://docs.python.org/3.13/library/os.html#os.waitid",
+      "fact": "macOS os.waitid対応はPython3.13から。WNOWAITは子をwaitableに保つ。"
+    },
+    {
+      "url": "https://github.com/python/cpython/blob/v3.9.25/Modules/posixmodule.c",
+      "fact": "HAVE_WAITIDかつ非Appleでos.waitidを公開する。"
+    },
+    {
+      "url": "https://docs.python.org/3.9/library/select.html#kqueue-objects",
+      "fact": "Python3.9標準selectのkqueue/PROC/NOTE_EXIT。"
+    },
+    {
+      "url": "https://github.com/apple-oss-distributions/xnu/blob/main/bsd/kern/kern_event.c",
+      "fact": "filt_procattachは登録後のedgeを採る。登録前終了を別に扱う必要。"
+    }
+  ],
+  "source_code_not_executed": true,
+  "raw_external_bytes_archived": false,
+  "platform_runtime_checks_performed": false
+}

@@ -4,7 +4,7 @@ import Benitoite.Release.Atom
 # 共有する型とエフェクトの表現
 
 型の順序と、項・宣言の構文から同じ型を参照するために分離する。
-型の構成と契約名は、設計書 01-12「コア計算と脱糖」に対応する。
+型の構成と契約名は、設計書 01-12「Core calculus and desugaring」に対応する。
 -/
 
 namespace Benitoite.Release
@@ -27,7 +27,7 @@ abbrev ClassName := String
 abbrev ImplName := String
 abbrev MethName := String
 
-/-- 型構成子 φ（01-12「型クラス」の `τ ::= A | φ`）。型引数を与えずに書いた型構成子であり、高カインドの
+/-- 型構成子 φ（01-12「Type classes」の `τ ::= A | φ`）。型引数を与えずに書いた型構成子であり、高カインドの
 型パラメータの型引数と、型構成子を引数にとる型クラスの辞書の型に現れる。高カインドの型パラメータそのものを
 型構成子として書く形は、型の変数 `Ty.tvar` で表す。 -/
 inductive TyCon where

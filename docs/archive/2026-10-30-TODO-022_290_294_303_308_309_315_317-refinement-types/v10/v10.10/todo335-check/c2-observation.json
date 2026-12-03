@@ -1,0 +1,122 @@
+{
+  "candidate": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+  "log_bytes": 1261836,
+  "log_sha256": "fd087be29faad3e042c00f6ba5056eebe8843af17b2d2b3aba8cb24539467a63",
+  "matches": [
+    {
+      "phase": "test_default_all",
+      "target": "Running unittests src/lib.rs (target/debug/deps/benitoite-3d8b3b99d38b92aa)",
+      "test": "proof::realize::tests::completed_string_failing_recheck_is_unproved",
+      "line": 884,
+      "status": "ok"
+    },
+    {
+      "phase": "test_default_all",
+      "target": "Running unittests src/lib.rs (target/debug/deps/benitoite-3d8b3b99d38b92aa)",
+      "test": "proof::realize::tests::completed_string_respects_steps",
+      "line": 885,
+      "status": "ok"
+    },
+    {
+      "phase": "test_default_all",
+      "target": "Running unittests src/lib.rs (target/debug/deps/benitoite-3d8b3b99d38b92aa)",
+      "test": "proof::realize::tests::one_string_length_is_completed_with_ascii",
+      "line": 890,
+      "status": "ok"
+    },
+    {
+      "phase": "test_default_all",
+      "target": "Running unittests examples/wit_transfer_cost.rs (target/debug/examples/wit_transfer_cost-cfd9903e66608c91)",
+      "test": "proof::realize::tests::completed_string_failing_recheck_is_unproved",
+      "line": 4206,
+      "status": "ok"
+    },
+    {
+      "phase": "test_default_all",
+      "target": "Running unittests examples/wit_transfer_cost.rs (target/debug/examples/wit_transfer_cost-cfd9903e66608c91)",
+      "test": "proof::realize::tests::completed_string_respects_steps",
+      "line": 4207,
+      "status": "ok"
+    },
+    {
+      "phase": "test_default_all",
+      "target": "Running unittests examples/wit_transfer_cost.rs (target/debug/examples/wit_transfer_cost-cfd9903e66608c91)",
+      "test": "proof::realize::tests::one_string_length_is_completed_with_ascii",
+      "line": 4212,
+      "status": "ok"
+    },
+    {
+      "phase": "test_heap_all",
+      "target": "Running unittests src/lib.rs (target/debug/deps/benitoite-5e8622df50e23d9d)",
+      "test": "proof::realize::tests::completed_string_failing_recheck_is_unproved",
+      "line": 6466,
+      "status": "ok"
+    },
+    {
+      "phase": "test_heap_all",
+      "target": "Running unittests src/lib.rs (target/debug/deps/benitoite-5e8622df50e23d9d)",
+      "test": "proof::realize::tests::completed_string_respects_steps",
+      "line": 6467,
+      "status": "ok"
+    },
+    {
+      "phase": "test_heap_all",
+      "target": "Running unittests src/lib.rs (target/debug/deps/benitoite-5e8622df50e23d9d)",
+      "test": "proof::realize::tests::one_string_length_is_completed_with_ascii",
+      "line": 6472,
+      "status": "ok"
+    },
+    {
+      "phase": "test_heap_all",
+      "target": "Running unittests examples/wit_transfer_cost.rs (target/debug/examples/wit_transfer_cost-e8bd273e2badc29e)",
+      "test": "proof::realize::tests::completed_string_failing_recheck_is_unproved",
+      "line": 9795,
+      "status": "ok"
+    },
+    {
+      "phase": "test_heap_all",
+      "target": "Running unittests examples/wit_transfer_cost.rs (target/debug/examples/wit_transfer_cost-e8bd273e2badc29e)",
+      "test": "proof::realize::tests::completed_string_respects_steps",
+      "line": 9796,
+      "status": "ok"
+    },
+    {
+      "phase": "test_heap_all",
+      "target": "Running unittests examples/wit_transfer_cost.rs (target/debug/examples/wit_transfer_cost-e8bd273e2badc29e)",
+      "test": "proof::realize::tests::one_string_length_is_completed_with_ascii",
+      "line": 9801,
+      "status": "ok"
+    },
+    {
+      "phase": "test_stress",
+      "target": "Running unittests src/lib.rs (target/debug/deps/benitoite-e8c356f243254325)",
+      "test": "proof::realize::tests::completed_string_failing_recheck_is_unproved",
+      "line": 12062,
+      "status": "ok"
+    },
+    {
+      "phase": "test_stress",
+      "target": "Running unittests src/lib.rs (target/debug/deps/benitoite-e8c356f243254325)",
+      "test": "proof::realize::tests::completed_string_respects_steps",
+      "line": 12063,
+      "status": "ok"
+    },
+    {
+      "phase": "test_stress",
+      "target": "Running unittests src/lib.rs (target/debug/deps/benitoite-e8c356f243254325)",
+      "test": "proof::realize::tests::one_string_length_is_completed_with_ascii",
+      "line": 12068,
+      "status": "ok"
+    }
+  ],
+  "test_success_occurrences": 15,
+  "distinct_test_names": 3,
+  "configurations": [
+    "default (gc-mark-sweep): lib + wit_transfer_cost example",
+    "gc-mark-sweep,heap-verify: lib + wit_transfer_cost example",
+    "gc-mark-sweep,heap-verify,gc-stress: lib"
+  ],
+  "scope": "C2の実行。C3では同一入力条件により引用。新しいC3通常/heap/stress全体の実行数にしない。",
+  "published_origin": "../../v10.07/c2-regression/origin.json",
+  "c3_quotation_receipt": "../../v10.07/c3-regression/receipt.json"
+}

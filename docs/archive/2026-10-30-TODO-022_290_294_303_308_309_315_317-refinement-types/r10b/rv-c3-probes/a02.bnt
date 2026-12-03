@@ -1,0 +1,21 @@
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function lt(a: Integer, b: Integer{v | a < v}) -> Unit
+  ()
+end function
+function pick(a: Integer, b: Integer) -> Integer{v | v = b}
+  return b
+end function
+function mk(n: Integer) -> function(x: Integer) -> Integer{v | v = n}
+  return lambda(x: Integer) -> Integer{v | v = n}
+    return n
+  end lambda
+end function
+function needF(h: function(x: Integer) -> Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function main() -> Unit
+  bind h <- mk(n: 5)
+  needF(h: h)
+end function

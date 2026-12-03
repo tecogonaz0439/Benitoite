@@ -1,0 +1,198 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "historical_snapshot_sha256": "0d313887f9ea464fdbaa22032fb0520662b26d05b2cdd26e5914e9e1e509b068",
+  "historical_snapshot_bytes": 781108,
+  "later_reference_date": "2026-12-02T19:39:48.181079+09:00",
+  "machines": [
+    {
+      "machine": "mpgz690edgew",
+      "historical_snapshot_start": "2026-12-02T02:17:15.724511+00:00",
+      "historical_entries": 596,
+      "historical_registered_worktrees": 34,
+      "snapshot_C3_roots": [],
+      "later_closed_records": [
+        {
+          "path": "v10-c3-formal",
+          "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "C2_baseline_presence": false,
+          "later_presence": "実際のC3build・終了後readbackにより存在を確認",
+          "current_full_inventory": false
+        },
+        {
+          "path": "v10-c3-ops/farm-kit-73bd316a807ce908",
+          "candidate": "C3用共有運用キット",
+          "C2_baseline_presence": false,
+          "later_presence": "C3 buildで使用したkit/configの指紋を保存",
+          "current_full_inventory": false
+        },
+        {
+          "path": "v10-c3-ops/farm-live-mpgz690edgew-b34f5022",
+          "candidate": "C3",
+          "C2_baseline_presence": false,
+          "later_presence": "C3閉じたbuild記録を限定回収済み",
+          "current_full_inventory": false
+        },
+        {
+          "path": "v10-c3-formal/target/f-final-c3-20261202",
+          "candidate": "C3",
+          "C2_baseline_presence": false,
+          "later_presence": "build出力の存在をC3buildで確認。中央以外のprep/store/results/mergedは本票で存在確認しない。",
+          "current_full_inventory": false
+        },
+        {
+          "path": "v10-c3-change",
+          "candidate": "C3",
+          "later_presence": "C3 .07実行の清浄確認と原票。Rust検査15単位はC2引用。",
+          "current_full_inventory": false
+        },
+        {
+          "path": "v10-c3-ops/regression-b34f502269fa717c98150c05cc792f2a10e42012",
+          "candidate": "C3",
+          "later_presence": "work/見出し参照の閉じた原ログを回収",
+          "current_full_inventory": false
+        },
+        {
+          "path": "v10-c3-formal/target/f-final-c3-20261202/{writer,prep}",
+          "candidate": "C3",
+          "later_presence": "正式writer/prepare完了と固定planで確認。全部のbundle/command.logを公開束へ同梱したとはしない。",
+          "current_full_inventory": false
+        },
+        {
+          "path": "v10-c3-formal/target/f-final-c3-20261202-preflight17",
+          "candidate": "C3",
+          "later_presence": "17段・選択3部分・原最終66報告/192 proofRunsの範囲を回収",
+          "current_full_inventory": false
+        },
+        {
+          "path": "v10-c3-release",
+          "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "C2_baseline_presence": false,
+          "later_presence": "C3専用release作業木を正式CLI inspect・captureで使用。原入力とsealのrepositoryを回収資料へ照合。",
+          "current_full_inventory": false
+        },
+        {
+          "path": "v10-c3-ops/release-b34f502269fa717c98150c05cc792f2a10e42012",
+          "candidate": "C3",
+          "later_presence": "通常実体・ソース導入・深い入力・配布の閉じた原資料と二実体を回収。",
+          "current_full_inventory": false
+        },
+        {
+          "path": "v10-c3-ops/cli-b34f502269fa717c98150c05cc792f2a10e42012",
+          "candidate": "C3",
+          "later_presence": "inspect/controls/frozen/capture/compare-auto、568実観測と原索引を回収。全意味読解は確定report/821票へ結ぶ。",
+          "current_full_inventory": false
+        },
+        {
+          "path": "v10-c2-change/target/debug/deps",
+          "candidate": "C2の再生成可能cache",
+          "later_presence": "親が19:32:38 JSTに限定1227件の削除完了。19:35:23 JSTの再読でディレクトリ不存在、対象外ハードリンク10残存。ほかのC2 cacheはこの削除へ含めない。",
+          "current_full_inventory": false
+        }
+      ],
+      "current_full_inventory_received": false,
+      "other_historical_entries": "C/C1/C2/B0/old-R50/shared/unassigned entries are retained; no deletion or recovery inferred"
+    },
+    {
+      "machine": "intelmacmini",
+      "historical_snapshot_start": "2026-12-02T02:17:16.282111+00:00",
+      "historical_entries": 146,
+      "historical_registered_worktrees": 8,
+      "snapshot_C3_roots": [],
+      "later_closed_records": [
+        {
+          "path": "v10-c3-formal",
+          "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "C2_baseline_presence": false,
+          "later_presence": "実際のC3build・終了後readbackにより存在を確認",
+          "current_full_inventory": false
+        },
+        {
+          "path": "v10-c3-ops/farm-kit-73bd316a807ce908",
+          "candidate": "C3用共有運用キット",
+          "C2_baseline_presence": false,
+          "later_presence": "C3 buildで使用したkit/configの指紋を保存",
+          "current_full_inventory": false
+        },
+        {
+          "path": "v10-c3-ops/farm-live-intelmacmini-b34f5022",
+          "candidate": "C3",
+          "C2_baseline_presence": false,
+          "later_presence": "C3閉じたbuild記録を限定回収済み",
+          "current_full_inventory": false
+        },
+        {
+          "path": "v10-c3-formal/target/f-final-c3-20261202",
+          "candidate": "C3",
+          "C2_baseline_presence": false,
+          "later_presence": "build出力の存在をC3buildで確認。中央以外のprep/store/results/mergedは本票で存在確認しない。",
+          "current_full_inventory": false
+        },
+        {
+          "path": "v10-c3-cache-backup/c2-change-target-debug-deps",
+          "candidate": "C2 cacheの保管コピー",
+          "C2_baseline_presence": false,
+          "later_presence": "全1227件、81366598786 bytes、元/先SHAと属性照合、19:29全件再読、19:35親も1227件残存を再読。保持。",
+          "current_full_inventory": false
+        }
+      ],
+      "current_full_inventory_received": false,
+      "other_historical_entries": "C/C1/C2/B0/old-R50/shared/unassigned entries are retained; no deletion or recovery inferred"
+    },
+    {
+      "machine": "m1macmini",
+      "historical_snapshot_start": "2026-12-02T02:17:16.564080+00:00",
+      "historical_entries": 160,
+      "historical_registered_worktrees": 9,
+      "snapshot_C3_roots": [],
+      "later_closed_records": [
+        {
+          "path": "v10-c3-formal",
+          "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "C2_baseline_presence": false,
+          "later_presence": "実際のC3build・終了後readbackにより存在を確認",
+          "current_full_inventory": false
+        },
+        {
+          "path": "v10-c3-ops/farm-kit-73bd316a807ce908",
+          "candidate": "C3用共有運用キット",
+          "C2_baseline_presence": false,
+          "later_presence": "C3 buildで使用したkit/configの指紋を保存",
+          "current_full_inventory": false
+        },
+        {
+          "path": "v10-c3-ops/farm-live-m1macmini-b34f5022",
+          "candidate": "C3",
+          "C2_baseline_presence": false,
+          "later_presence": "C3閉じたbuild記録を限定回収済み",
+          "current_full_inventory": false
+        },
+        {
+          "path": "v10-c3-formal/target/f-final-c3-20261202",
+          "candidate": "C3",
+          "C2_baseline_presence": false,
+          "later_presence": "build出力の存在をC3buildで確認。中央以外のprep/store/results/mergedは本票で存在確認しない。",
+          "current_full_inventory": false
+        }
+      ],
+      "current_full_inventory_received": false,
+      "other_historical_entries": "C/C1/C2/B0/old-R50/shared/unassigned entries are retained; no deletion or recovery inferred"
+    }
+  ],
+  "close_actual_results": "157 selected parts and received mini copies exist in the bound close originals; this is not a current whole-machine stat/worktree inventory",
+  "final_10_inventory": true,
+  "current_snapshot": {
+    "observed_utc": "2026-12-02T16:50:20Z to 2026-12-02T16:50:21Z",
+    "direct_entries": 917,
+    "registered_worktrees": 60,
+    "direct_added_since_C2": 15,
+    "direct_missing_since_C2": 0,
+    "registered_added_since_C2": 9,
+    "registered_removed_since_C2": 0,
+    "publication": "../c3-residue/README.md",
+    "summary": "../c3-residue/summary.json",
+    "scope": "immediate directory entries and Git registrations only; no recursive full contents or clean/dirty assertion",
+    "new_deletions": 0,
+    "designer_retention_decision": false
+  },
+  "deletion_authorized_by_this_record": false
+}

@@ -5,15 +5,15 @@ import Benitoite.Interval.Environment
 
 同型の定数と局所参照の区間を保存し、比較した一位置だけを絞り込む。
 端点の加減算は数学上の Int で行う
-（設計書 01-12「区間解析の束縛保存と単一比較」）。
+（設計書 01-12「Saving bindings and single comparisons in interval analysis」）。
 分岐では条件と到達可能な各枝を一回ずつ解析し、正常値だけを合流する
-（設計書 01-12「区間解析の単一ifと正常値の合流」）。
+（設計書 01-12「Single if and normal-value joins in interval analysis」）。
 否定と複合条件の真偽環境は、経路を列挙せず各位置の凸包へ合流する
-（設計書 01-12「区間解析の短絡と複合条件」）。
+（設計書 01-12「Short-circuiting and compound conditions in interval analysis」）。
 整数パターンと正常区間を交差し、slots の選択と反転で腕入口を作る
-（設計書 01-12「区間解析のIntegerパターンと腕入口」）。
+（設計書 01-12「Integer patterns and arm entries in interval analysis」）。
 guard の真の環境を腕の本体だけへ渡し、return の後の正常値を消す
-（設計書 01-12「区間解析のguardとreturnの局所規則」）。
+（設計書 01-12「Local rules for guard and return in interval analysis」）。
 -/
 namespace Benitoite.Interval
 open Benitoite.Release Benitoite.Surface
@@ -948,7 +948,7 @@ theorem models_matchIntegerArmEnv
 
 /-- 幅付き整数に許す束縛・ワイルドカードは、照合値の全正常区間を保存する。
 定数と範囲のパターンはこの幅の型検査対象に含めない
-（設計書 01-02「パターンマッチ」、01-04「Integer」）。 -/
+（設計書 01-02「Pattern matching」、01-04「Integer」）。 -/
 def integerKindPatternRange (kind : IntKind) (_pattern : Pattern) : Interval kind := top kind
 
 /-- 種類付きの照合の成功は、その種類の全値域に含まれる。 -/

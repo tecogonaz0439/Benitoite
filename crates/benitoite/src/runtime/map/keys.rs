@@ -1,7 +1,7 @@
-//! 鍵の辞書式比較（設計書 03-06「Map と Set（初回リリース版）」）。
+//! 鍵の辞書式比較（設計書 03-06「Map and Set (first release)」）。
 //! 基本型の葉は定数評価器と同じ関数で比べ、複合の鍵は仕事の積み重ねで辿る。
 //! 同じ対象の組でも 1 回目は成分を調べ、調べ終えた組は省いて共有を指数時間で展開しない
-//! （設計書 02-08「組み込みの関数の呼び出し」）。
+//! （設計書 02-08「Calling built-in functions」）。
 
 use super::tree::invalid;
 use super::{Cursor, Stop, Value, ValueCtx};

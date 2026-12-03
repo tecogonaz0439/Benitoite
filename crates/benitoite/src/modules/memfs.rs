@@ -1,4 +1,4 @@
-//! テスト用のファイルシステム（設計書 02-04「モジュールの探し方」）。
+//! テスト用のファイルシステム（設計書 02-04「Module lookup」）。
 //! ファイルの名前から項目を作り、大小文字の違いとシンボリックリンクを再現する。
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -8,9 +8,10 @@ use std::path::{Component, Path, PathBuf};
 use crate::base::IdGen;
 use crate::prelude;
 
-use super::{DirEntryName, EntrySpec, LoadOutput, ModuleFs, load_program};
+use super::{DirEntryName, EntryForm, EntrySpec, LoadOutput, ModuleFs, load_program};
 
-/// 仮の根 `/root` を持つファイルシステム。絶対パスを与えれば根の外にも置ける。
+/// テスト用のファイルシステム。相対パスのファイルは仮の `/root` の下へ置く。
+/// 絶対パスはそのまま使い、`/root` の外にもファイルを置ける。
 pub(crate) struct MemFs {
     files: BTreeMap<PathBuf, Vec<u8>>,
     links: BTreeMap<PathBuf, PathBuf>,
@@ -187,12 +188,28 @@ fn normalize(path: &Path) -> PathBuf {
 
 /// 最初のファイルを入口として標準ライブラリとともに読み、続く検査用にノード番号の状態も返す。
 pub(crate) fn load_files(files: &[(&str, &str)]) -> (LoadOutput, IdGen) {
+    load_files_with_form(files, EntryForm::SingleFile)
+}
+
+/// 入口側の設定や依存を検査する試験では、仮の `/root` をプロジェクトとして指定して読み込む。
+pub(crate) fn load_project_files(files: &[(&str, &str)]) -> (LoadOutput, IdGen) {
+    load_files_with_form(files, EntryForm::Project)
+}
+
+fn load_files_with_form(files: &[(&str, &str)], form: EntryForm) -> (LoadOutput, IdGen) {
     let fs = MemFs::new(files);
     let path = files.first().map_or("main.bnt", |(path, _)| *path);
+    let root = PathBuf::from("/root");
+    let requested = match form {
+        EntryForm::SingleFile => PathBuf::from(path),
+        EntryForm::Project => root.clone(),
+    };
     let entry = EntrySpec {
         path: rooted(Path::new(path)),
         display_name: path.to_owned(),
-        root: PathBuf::from("/root"),
+        root,
+        requested,
+        form,
     };
     let mut ids = IdGen::new();
     let output = load_program(&entry, prelude::STDLIB, &fs, &mut ids);

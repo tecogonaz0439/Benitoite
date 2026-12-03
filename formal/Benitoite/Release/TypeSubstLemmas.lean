@@ -4,7 +4,7 @@ import Benitoite.Release.TypeSubst
 # 正規化と同時代入の接続
 
 生の入力の順序と重複を変えても、代入後の正規形は変わらない。
-型と効果の等号に使う正規形の保存を示す（設計書 07-04「01-12 との対応」）。
+型と効果の等号に使う正規形の保存を示す（設計書 07-04「Correspondence with 01-12」）。
 -/
 
 namespace Benitoite.Release

@@ -1,0 +1,216 @@
+{
+  "scoped-calls": {
+    "command": [
+      "cargo",
+      "test",
+      "-p",
+      "benitoite",
+      "--test",
+      "scoped_calls"
+    ],
+    "exit": 0,
+    "seconds": 6.832,
+    "bytes": 5089,
+    "sha256": "9743fd1a70394a3a719b6a7dac30fc72ddb63c29f5909f4acdb7f8eddc45c057",
+    "lines": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s",
+      "test result: ok. 68 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.55s"
+    ],
+    "tail": [
+      "test legacy_relative_dynamic_input_is_invalid_target ... ok",
+      "test reversed_request_literals_are_rejected_before_scope_acceptance ... ok",
+      "test scope_acceptance_rejects_unknown_uncovered_pipe_and_implicit_widening ... ok",
+      "test numbering_and_local_budget_diagnostics_explain_different_losses ... ok",
+      "test user_operation_clauses_keep_their_declared_fixed_scope ... ok",
+      "test unannotated_checks_use_top_when_projection_or_join_requires_it ... ok",
+      "test file_io::file_single_target_signatures_follow_inputs_and_expected_function_inputs ... ok",
+      "test resolution::user_spellings_and_standard_like_import_aliases_are_ordinary_functions ... ok",
+      "test resolution::indirect_six_declarations_keep_top_instead_of_recovering_a_direct_rule ... ok",
+      "",
+      "test result: ok. 68 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.55s",
+      ""
+    ]
+  },
+  "desugar-export": {
+    "command": [
+      "cargo",
+      "test",
+      "-p",
+      "benitoite",
+      "--test",
+      "desugar_export"
+    ],
+    "exit": 101,
+    "seconds": 15.322,
+    "bytes": 4861,
+    "sha256": "322b9f823c66cbda8409e17113ceabda72dd080d15f646007701ab87dfe4c613",
+    "lines": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s",
+      "failures:",
+      "failures:",
+      "test result: FAILED. 57 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 15.20s",
+      "error: test failed, to rerun pass `-p benitoite --test desugar_export`"
+    ],
+    "tail": [
+      "thread 'export_records_range_parameter_outside' (30309004) panicked at crates/benitoite/tests/desugar_export.rs:1670:5:",
+      "assertion `left == right` failed: {\"annotations\":{},\"name\":\"size (fn:44)\",\"scope\":{\"inScope\":{\"core\":{\"body\":{\"ret\":{\"value\":{\"const\":{\"value\":{\"integer\":{\"value\":1}}}}}},\"header\":{\"eff\":[],\"effParams\":[],\"names\":[\"p\"],\"neffs\":0,\"params\":[{\"opaque\":{\"ix\":{\"rvar\":0},\"name\":\"32:[]\"}}],\"proofSteps\":null,\"rangeParams\":[\"path\"],\"ret\":{\"base\":{\"name\":\"Integer\"}},\"tparamKinds\":[],\"tparams\":[]},\"lambdaEffects\":[],\"supers\":[]},\"surface\":{\"body\":{\"last\":{\"expr\":{\"returnE\":{\"inner\":{\"literal\":{\"value\":{\"integer\":{\"value\":1}}}},\"ret\":{\"base\":{\"name\":\"Unit\"}}}}}},\"dictParams\":[],\"header\":{\"eff\":[],\"effParams\":[],\"names\":[\"p\"],\"neffs\":0,\"params\":[{\"opaque\":{\"ix\":{\"rvar\":0},\"name\":\"32:[]\"}}],\"proofSteps\":null,\"rangeParams\":[\"path\"],\"ret\":{\"base\":{\"name\":\"Integer\"}},\"tparamKinds\":[],\"tparams\":[]},\"implementation\":null,\"method\":null,\"package\":\"root\",\"supers\":[]}}}}",
+      "  left: Null",
+      " right: Array [String(\"range variable outside the exchange version\")]",
+      "",
+      "",
+      "failures:",
+      "    export_records_range_parameter_outside",
+      "",
+      "test result: FAILED. 57 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 15.20s",
+      "",
+      "error: test failed, to rerun pass `-p benitoite --test desugar_export`"
+    ]
+  },
+  "clippy": {
+    "command": [
+      "cargo",
+      "clippy",
+      "-p",
+      "benitoite",
+      "--all-targets",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "exit": 0,
+    "seconds": 7.769,
+    "bytes": 158,
+    "sha256": "458b6919d377df3cf4a84be159aee39b2a0973a90514b3de97588e33edb0a0a5",
+    "lines": [
+      "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.63s"
+    ],
+    "tail": [
+      "   Compiling benitoite v0.0.13 (<repo>/crates/benitoite)",
+      "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.63s"
+    ]
+  },
+  "fmt": {
+    "command": [
+      "cargo",
+      "fmt",
+      "--all",
+      "--",
+      "--check"
+    ],
+    "exit": 0,
+    "seconds": 3.86,
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lines": [],
+    "tail": []
+  },
+  "comparison": {
+    "command": [
+      "python3",
+      "-B",
+      "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r30/r30.33/compare.py",
+      "target/r30.33/final/at-entry",
+      "target/r30.33/final-replay"
+    ],
+    "exit": 1,
+    "seconds": 1.319,
+    "bytes": 3995,
+    "sha256": "9242b55eb621b72d5c6afe59e8853001cf4fa7d9491f3e30730cc317f0c45dff",
+    "lines": [],
+    "tail": [
+      "{\"accepted\": true, \"name\": \"absolute\", \"leanAccepted\": true, \"matches\": true, \"exit\": 0, \"seconds\": 0.19, \"result\": {\"ok\": true}, \"inputs\": [{\"file\": \"named-programs-corpus.json\", \"bytes\": 29645, \"sha256\": \"e6e57ac2f1f6b34d666c3773746800e579576274f0f0703bfdd0d9fa9f455388\"}, {\"file\": \"named-programs-builtins.json\", \"bytes\": 79414, \"sha256\": \"ba72be7228283758d0e6566f57886981f980a13e5dd84ae62880363f921f9339\"}, {\"file\": \"named-programs-stdlib.json\", \"bytes\": 1963, \"sha256\": \"42be5ec02cac99ac8772574d01198c03f217132d7f9253eb440b44a0e921a893\"}]}",
+      "{\"accepted\": true, \"name\": \"based\", \"leanAccepted\": true, \"matches\": true, \"exit\": 0, \"seconds\": 0.122, \"result\": {\"ok\": true}, \"inputs\": [{\"file\": \"named-programs-corpus.json\", \"bytes\": 28222, \"sha256\": \"c172b6ef236448074f5fd0d6c51406f30e7e3ef91c229aabe3a374f4138f54e8\"}, {\"file\": \"named-programs-builtins.json\", \"bytes\": 79059, \"sha256\": \"f40e7cb5409d03dc005cf7839573c08896a1ded9fec8acecac8eb0fee1669e68\"}, {\"file\": \"named-programs-stdlib.json\", \"bytes\": 1960, \"sha256\": \"a777f91cf458d623bb0f2ea081ef3c68e3bf063233be4142bbd456619e4a7c28\"}]}",
+      "{\"accepted\": true, \"name\": \"secrets\", \"leanAccepted\": true, \"matches\": true, \"exit\": 0, \"seconds\": 0.174, \"result\": {\"ok\": true}, \"inputs\": [{\"file\": \"named-programs-corpus.json\", \"bytes\": 29480, \"sha256\": \"29f4b39bb8cec8958310c849cf15f8acc5cd7eba8827d9854ddcedd99050456e\"}, {\"file\": \"named-programs-builtins.json\", \"bytes\": 79413, \"sha256\": \"8dc85496a0d8f2f570becfeb5dc12e4f11c37109c87394307f733a6a8493d0bb\"}, {\"file\": \"named-programs-stdlib.json\", \"bytes\": 1962, \"sha256\": \"e02f31762caef521e425b0009a56483629fb97f9a7ce1359b9b5ac69b44d3138\"}]}",
+      "{\"accepted\": true, \"name\": \"based-projection\", \"leanAccepted\": true, \"matches\": true, \"exit\": 0, \"seconds\": 0.174, \"result\": {\"ok\": true}, \"inputs\": [{\"file\": \"named-programs-corpus.json\", \"bytes\": 29697, \"sha256\": \"457d4bea997fafe1a6c771ed6a32acd3885f2b7c0146b44e9f167f1029446224\"}, {\"file\": \"named-programs-builtins.json\", \"bytes\": 79422, \"sha256\": \"46a534386cd012a855ac81223cdd8c924f93af47b6f0de5df4cfa2966a9cb098\"}, {\"file\": \"named-programs-stdlib.json\", \"bytes\": 1971, \"sha256\": \"825542fc97c44349c6b95b815ac8088d2041531ad02b5c7cd638bd39b64da039\"}]}",
+      "{\"accepted\": true, \"name\": \"with-at-value\", \"leanAccepted\": true, \"matches\": true, \"exit\": 0, \"seconds\": 0.453, \"result\": {\"ok\": true}, \"inputs\": [{\"file\": \"named-programs-corpus.json\", \"bytes\": 52404, \"sha256\": \"180f3f7fe6cda4240d1f69429f2e0e233f1ad8279d66f3e9e9d8e621cb75b680\"}, {\"file\": \"named-programs-builtins.json\", \"bytes\": 78348, \"sha256\": \"bb3132bebfc48487ff3ea1c695837fb0f59e562145b5d56b8e35304ea799cde2\"}, {\"file\": \"named-programs-stdlib.json\", \"bytes\": 13341, \"sha256\": \"ec3c4fb2c4833cf8782a05c5ec1dfb6fa2dd30713412fbadb7cc5b6eeb67c6e6\"}]}",
+      "{\"accepted\": true, \"name\": \"range-variable\", \"leanAccepted\": false, \"matches\": false, \"exit\": 1, \"seconds\": 0.086, \"result\": {\"ok\": false, \"error\": {\"reason\": \"call signature is invalid\", \"path\": [0, 0, 1, 0]}}, \"inputs\": [{\"file\": \"named-programs-corpus.json\", \"bytes\": 29568, \"sha256\": \"d1abfe8633602f4d9558a235ca5016cf47c88e2d4a9fad38e843376748ff3e3c\"}, {\"file\": \"named-programs-builtins.json\", \"bytes\": 79420, \"sha256\": \"61918d4ef1e53785384a57166e4409c72059b91a22d2978fb518c07f451d8776\"}, {\"file\": \"named-programs-stdlib.json\", \"bytes\": 1969, \"sha256\": \"96da78ef9f10704ecbe0a161ec583994225924fc02d8f70f9aae91b08f1ea71e\"}]}",
+      "{\"accepted\": true, \"name\": \"range-minimal\", \"leanAccepted\": false, \"matches\": false, \"exit\": 1, \"seconds\": 0.077, \"result\": {\"ok\": false, \"error\": {\"reason\": \"call signature is invalid\", \"path\": [0, 0, 1, 0, 0]}}, \"inputs\": [{\"file\": \"named-programs-corpus.json\", \"bytes\": 28258, \"sha256\": \"10145c11b98df49b53708f74623a78d27d3e616c1b36edea9f45dbf1b2e4ffe8\"}, {\"file\": \"named-programs-builtins.json\", \"bytes\": 79067, \"sha256\": \"2f95bfacd9fee647c29193730bb9ce0f6e41149acff9114fbce71c1de08c78a1\"}, {\"file\": \"named-programs-stdlib.json\", \"bytes\": 1968, \"sha256\": \"804944fa44f37b83a17f7999bc07523ee048107b56ee5e6d531c08143775050b\"}]}"
+    ]
+  },
+  "at-exact": {
+    "command": [
+      "cargo",
+      "test",
+      "-p",
+      "benitoite",
+      "--test",
+      "desugar_export",
+      "--",
+      "--exact",
+      "scope_tables::at_entry::exports_at_entry_comparison",
+      "--nocapture"
+    ],
+    "exit": 0,
+    "seconds": 2.13,
+    "bytes": 339,
+    "sha256": "739c3ca4d02f272122ef5b3cf966338b288044ba4b45f8e7ff67ddcf27a1004a",
+    "lines": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 58 filtered out; finished in 1.04s"
+    ],
+    "tail": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s",
+      "     Running tests/desugar_export.rs (target/debug/deps/desugar_export-d06f7de8bc4d0b0d)",
+      "",
+      "running 1 test",
+      "test scope_tables::at_entry::exports_at_entry_comparison ... ok",
+      "",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 58 filtered out; finished in 1.04s",
+      ""
+    ]
+  },
+  "lib": {
+    "command": [
+      "cargo",
+      "test",
+      "-p",
+      "benitoite",
+      "--lib"
+    ],
+    "exit": 101,
+    "seconds": 109.597,
+    "bytes": 194057,
+    "sha256": "d4715be57b47cca1175eb0896e4729bd9225ce81f8da363fec72c65ceb662cd7",
+    "lines": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s",
+      "failures:",
+      "failures:",
+      "test result: FAILED. 2074 passed; 6 failed; 33 ignored; 0 measured; 0 filtered out; finished in 108.31s",
+      "error: test failed, to rerun pass `-p benitoite --lib`"
+    ],
+    "tail": [
+      "",
+      "failures:",
+      "    runtime::io::http::tests::continue_waits_for_writable_before_reading_body_and_sends_once",
+      "    runtime::io::http::tests::rejected_connection_closes_only_after_discard_limit",
+      "    runtime::io::http::tests::rejected_connection_closes_when_peer_shuts_down_write",
+      "    runtime::io::http::tests::rejected_connection_deadline_survives_registration_retry",
+      "    runtime::io::http::tests::resume_finishes_pending_response_without_replacement_bytes",
+      "    runtime::io::http::tests::stopping_an_exchange_with_a_pending_or_dispatched_release_closes_without_waiting",
+      "",
+      "test result: FAILED. 2074 passed; 6 failed; 33 ignored; 0 measured; 0 filtered out; finished in 108.31s",
+      "",
+      "error: test failed, to rerun pass `-p benitoite --lib`"
+    ]
+  },
+  "build": {
+    "command": [
+      "cargo",
+      "build",
+      "-p",
+      "benitoite",
+      "--all-targets"
+    ],
+    "exit": 0,
+    "seconds": 17.105,
+    "bytes": 159,
+    "sha256": "25c672bbf0432d50dae8a2b76f10796e9e91657f6169b5f75c6728d2440c5ff7",
+    "lines": [
+      "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 17.02s"
+    ],
+    "tail": [
+      "   Compiling benitoite v0.0.13 (<repo>/crates/benitoite)",
+      "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 17.02s"
+    ]
+  }
+}

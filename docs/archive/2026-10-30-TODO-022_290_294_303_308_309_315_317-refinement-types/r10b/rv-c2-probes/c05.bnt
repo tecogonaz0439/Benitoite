@@ -1,0 +1,10 @@
+function mk(n: Integer) -> List[function(x: Integer{v | n < v}) -> Unit]
+  return []
+end function
+function main() -> Unit
+  bind fs <- mk(n: 5)
+  match fs with
+    case [f, ..._] -> f(x: 1)
+    case _ -> ()
+  end match
+end function

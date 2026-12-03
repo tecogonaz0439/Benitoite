@@ -1,0 +1,14 @@
+import Benitoite.Unofficial.IO.Console
+function need(n: Integer{v | 0 < v}) -> Unit uses Console.Write
+  Console.writeLine("need got ${n}")
+end function
+function g(x: Integer) -> Unit uses Console.Write
+  bind fs <- List.map(xs: [1, -2], f: lambda(k) return k > 0 end lambda)
+  match fs with
+  case [b, ..rest] -> if b then need(n: x) end if
+  case _ -> ()
+  end match
+end function
+function main() -> Unit uses Console.Write
+  g(x: -5)
+end function

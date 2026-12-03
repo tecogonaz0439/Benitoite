@@ -1,6 +1,6 @@
-//! 命令の符号化（設計書 02-07「命令」）。
+//! 命令の符号化（設計書 02-07「Instructions」）。
 
-/// 命令の種類。番号は命令の表のとおり（設計書 02-07「命令」）。
+/// 命令の種類。番号は命令の表のとおり（設計書 02-07「Instructions」）。
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 #[repr(u8)]
 pub enum Opcode {

@@ -9,19 +9,23 @@
     clippy::arithmetic_side_effects
 )]
 
-use super::domain::Interval;
+use super::domain::{IntKind, Interval};
 use super::*;
 use crate::diag::Diagnostic;
 use crate::typeck::test_support::check_files;
+use crate::types::builtin::BuiltinTypeId as B;
+use crate::types::refine::{BinderName, Pred, Term, TermVar};
+use crate::types::{Ty, TyCon};
 
 mod arithmetic_extensions;
 mod budget_reference;
+mod call_budget;
 mod fixed_domain;
 mod range_calls;
 
 // 関門: 独立入力と親の警告を、保存時刻によらずキーの先行順で採用する。
 // 既存の独立入力の表は各列を別々に比較し、利用者向けの併合順を観察しない。
-// 本物の型検査が返す診断を使い、候補列や元位置を手作りしない（設計書 02-05「警告」）。
+// 本物の型検査が返す診断を使い、候補列や元位置を手作りしない（設計書 02-05「Warnings」）。
 #[test]
 fn warnings_merge_parent_and_independent_inputs_in_preorder() {
     let source = "function sample() -> Unit\n bind _ <- [block bind first <- 0\n 1 div first end block]\n bind second <- 0\n bind _ <- 1 div second\nend function\n";
@@ -646,6 +650,99 @@ fn local_binding_values_survive_shadow_and_block_scope() {
         assert!(!value.live, "{name}");
         assert_eq!(body.usage.temporary, 0, "{name}");
     }
+}
+
+// 関門: 篩型を持つ型検査の出力の下でも、区間解析の共通の値の近似は Lean の
+// `IntKind.ofType`（篩型を認めない）と同じ入力（基の型）を読み、篩の事実と
+// 区間の結果を互いに入れない（設計書 02-05「Internal inputs for interval analysis」、
+// formal/Benitoite/Interval/TypeAdapter.lean の `IntKind.ofType`）。
+#[test]
+fn refined_values_follow_lean_type_adapter() {
+    // Lean の `IntKind.ofType` は `.base` の七種だけを認定する。処理系の
+    // `IntKind::of_type` は演算子の結果が付けうる篩の層を落として、Lean と
+    // 同じ入力（基の型）を読む（設計書 02-05「Closed-interval domain for interval analysis」）。
+    let integer = Ty::Con(
+        TyCon::Builtin(B::INTEGER),
+        Vec::new(),
+        crate::types::builtin::RangeIndex::TOP,
+    );
+    let integer8 = Ty::Con(
+        TyCon::Builtin(B::INTEGER8),
+        Vec::new(),
+        crate::types::builtin::RangeIndex::TOP,
+    );
+    let positive = Pred::Lt(Term::Integer(0), Term::Var(TermVar::Bound(0)));
+    for (base, kind) in [(integer, IntKind::Integer64), (integer8, IntKind::Integer8)] {
+        let refined = Ty::refined(base.clone(), BinderName("v".to_string()), positive.clone());
+        assert_eq!(IntKind::of_type(&base), Some(kind), "{base:?}");
+        assert_eq!(
+            IntKind::of_type(&refined),
+            Some(kind),
+            "a refined value must read the same base type as Lean: {refined:?}"
+        );
+    }
+    // 整数以外の基は、Lean の `IntKind.ofType` と同じく認定しない。
+    let boolean = Ty::Con(
+        TyCon::Builtin(B::BOOLEAN),
+        Vec::new(),
+        crate::types::builtin::RangeIndex::TOP,
+    );
+    let refined_boolean = Ty::refined(boolean, BinderName("v".to_string()), positive);
+    assert_eq!(IntKind::of_type(&refined_boolean), None);
+
+    // 同じ本体を篩の有無だけで比べる。区間の結果は篩の述語に依存しない。
+    // 六幅の整数の戻り値は公開の `returned`（Integer64 の成分）に現れないので、
+    // 六幅の対応は上の `IntKind::of_type` の直接の比較で確かめる。
+    let source = "function refined_param(n: Integer{v | 7 = v}) -> Integer\n return n\nend function\nfunction plain_param(n: Integer) -> Integer\n return n\nend function\nfunction refined_literal() -> Integer{v | 7 = v}\n return 7\nend function\nfunction plain_literal() -> Integer\n return 7\nend function\nfunction refined_neg(n: Integer{v | 0 < v}) -> Integer\n return -n\nend function\nfunction plain_neg(n: Integer) -> Integer\n return -n\nend function\nfunction main() -> Unit\n ()\nend function";
+    let (_, _, output, diagnostics) = check_files(&[("main.bnt", source)], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+    let returned = |name: &str| {
+        let body = output
+            .interval
+            .bodies
+            .iter()
+            .find(|body| body.name == format!(".{name}"))
+            .unwrap_or_else(|| panic!("the interval body `{name}` is missing"));
+        assert_eq!(body.coverage, Coverage::Prepared, "{name}");
+        body.flow.as_ref().unwrap().value.as_ref().unwrap().returned
+    };
+    for (name, expected) in [
+        ("plain_param", Interval::top()),
+        ("plain_literal", Interval::normalize(7, 7)),
+    ] {
+        assert_eq!(returned(name), expected, "{name}");
+    }
+    for (refined, plain) in [
+        ("refined_param", "plain_param"),
+        ("refined_literal", "plain_literal"),
+        ("refined_neg", "plain_neg"),
+    ] {
+        assert_eq!(
+            returned(refined),
+            returned(plain),
+            "the refinement annotation must not narrow the interval: {refined}"
+        );
+    }
+
+    // 区間で `m` が 7 と分かっても、篩の義務は受理しない。篩型の戻り値は
+    // 区間の結果を狭めないので、どちらも E0474 のままである。
+    let rejected = "function refined_div(n: Integer) -> Integer{v | 7 = v}\n bind m <- 14 div 2\n return m\nend function\nfunction refined_result(n: Integer) -> Integer{v | 7 = v}\n return n\nend function\nfunction main() -> Unit\n ()\nend function";
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected)], false);
+    let codes: Vec<_> = diagnostics
+        .iter()
+        .filter(|diagnostic| diagnostic.is_error())
+        .map(|diagnostic| diagnostic.code)
+        .collect();
+    assert_eq!(codes, vec![Some(crate::diag::DiagCode::E0474); 2]);
+    assert!(
+        diagnostics
+            .iter()
+            .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
+        "{diagnostics:#?}"
+    );
 }
 
 #[test]

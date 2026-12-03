@@ -1,0 +1,24 @@
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function lt(a: Integer, b: Integer{v | a < v}) -> Unit
+  ()
+end function
+function pick(a: Integer, b: Integer) -> Integer{v | v = b}
+  return b
+end function
+function needPF(h: function(x: Integer{v | 0 < v}) -> Unit) -> Unit
+  ()
+end function
+function strong(x: Integer{v | 10 < v}) -> Unit
+  ()
+end function
+function weak(x: Integer) -> Unit
+  ()
+end function
+function f(c: Boolean, d: Boolean) -> Unit
+  needPF(h: if c then weak else if d then weak else strong end if)
+end function
+function main() -> Unit
+  ()
+end function

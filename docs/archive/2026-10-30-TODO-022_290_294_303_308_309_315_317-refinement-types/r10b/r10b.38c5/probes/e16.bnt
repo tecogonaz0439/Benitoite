@@ -1,0 +1,17 @@
+type Pos = Integer{v | 0 < v}
+function need(n: Pos) -> Unit
+  ()
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+function lt(a: Integer, b: Integer{v | a < v}) -> Unit
+  ()
+end function
+function f(m: Integer, k: Integer{v | m < v}) -> Unit
+  bind s: Integer{v | m < v} <- List.fold(xs: [k], init: k, f: lambda(acc, value) return acc + value)
+  ()
+end function
+function main() -> Unit
+  ()
+end function

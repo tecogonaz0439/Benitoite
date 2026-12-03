@@ -1,0 +1,8 @@
+@external("wasm", "x.wasm", "integer")
+function integer(n: Integer) -> Integer{v | 0 < v}
+function need(x: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function main() -> Unit
+  need(integer(n: -5))
+end function

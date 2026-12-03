@@ -1,0 +1,17 @@
+type Pos = Integer{v | 0 < v}
+function need(n: Pos) -> Unit
+  ()
+end function
+function idT[T](x: T) -> T
+  return x
+end function
+function lt(a: Integer, b: Integer{v | a < v}) -> Unit
+  ()
+end function
+function f(g: function(a: Integer{v | 0 < v}) -> Unit) -> Unit
+  bind h: function(a: Integer{v | 0 <= v}) -> Unit <- idT(x: g)
+  ()
+end function
+function main() -> Unit
+  ()
+end function

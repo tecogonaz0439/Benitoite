@@ -1,5 +1,5 @@
-// spec: 01-08 実行時エラーによる停止
-// spec: 01-08 資源の不足
+// spec: 01-08 Stopping on runtime errors
+// spec: 01-08 Resource exhaustion
 @external("wasm", "x.wasm", "f")
 function externalFn() -> Unit
 function main() -> Unit

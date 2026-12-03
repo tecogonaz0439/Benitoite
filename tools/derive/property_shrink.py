@@ -1,4 +1,17 @@
-"""再帰する容器の削除と欄の縮小を遅延して分ける（設計書03-08）。"""
+"""欄の篩を保ち、容器の削除と欄の縮小を遅延して分ける（設計書03-08）。"""
+
+
+def refined_shrinker(prop, template, base, refined, factory, generic, name):
+    """候補の失敗を停止や再抽選にせず、標準のアダプタのSkipへ渡す。"""
+    refinement = template.imports.require('Benitoite.Refinement', 'Refinement')
+    plain, narrow_type = template.type_name(base), template.type_name(refined)
+    widen = name + '_widen'
+    body = (f'function {name}{generic}(value: {plain}) -> Result[{narrow_type}, {refinement}.CheckError]\n'
+            f' return {refinement}.check(value: value)\nend function\n'
+            f'function {widen}{generic}(value: {narrow_type}) -> {plain}\n'
+            ' return value\nend function\n')
+    return (f'{prop}.refineShrinker(base: {factory}, narrow: {name}, widen: {widen})',
+            body, (name, widen))
 
 
 def recursive_steps(target, graph, prop, template, component, generic, params, args):
@@ -20,9 +33,10 @@ def recursive_steps(target, graph, prop, template, component, generic, params, a
         container = recursive and not custom and ty['tag'] in ('list', 'map', 'option')
         adapter = f'{prefix}_{i}'
         bodies.append(f'function {adapter}{generic}(original: {name}, value: {template.type_name(ty)}) -> {name}\n'
-                      f' return {constructor}(..original, {field["name"]}: value)\nend function\n')
+                      f' return {template.record_update("original", field, "value")}\nend function\n')
         names.append(adapter)
         original = f'{constructor}.{field["name"]}(recordValue)'
+        original = template.checked_value(original, ty)
         factory = custom + '()' if custom else component(ty, 'shrink', field)
         full = f'block bind candidates <- {prop}.Shrinker.candidates({factory})\n candidates({original}) end block'
         if container:

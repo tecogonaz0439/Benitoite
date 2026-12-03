@@ -1,7 +1,7 @@
-//! AST を作らずラムダの見出しと終端候補を調べる（設計書 02-03「ラムダの境界走査」）。
+//! AST を作らずラムダの見出しと終端候補を調べる（設計書 02-03「Lambda boundary scan」）。
 //! 生の改行と NEWLINE を同じように除いて読み、キーには開始位置を使う。
 
-use super::token::{Token, TokenKind as K};
+use super::token::{Token, TokenKind as K, TokenValue};
 use crate::base::BytePos;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -146,7 +146,7 @@ fn delimiter_pairs(ts: &[&Token]) -> BTreeMap<usize, usize> {
     let mut strings = Vec::new();
     for (i, t) in ts.iter().enumerate() {
         // 各文字列の対応だけを外側へ渡す。補間の未対応の括弧や end が
-        // 外側のラムダの対応を変えないようにする（02-03「補間の入れ子」）。
+        // 外側のラムダの対応を変えないようにする（02-03「Nested interpolation」）。
         if t.kind == K::StrStart {
             strings.push(std::mem::take(&mut stack));
             stack.push((K::StrStart, i, None));
@@ -179,7 +179,7 @@ fn delimiter_pairs(ts: &[&Token]) -> BTreeMap<usize, usize> {
             K::StrEnd => close(&mut stack, &mut pairs, K::StrStart, i.saturating_add(1)),
             K::KwCase => {
                 // 分類前のラムダ候補には短い形もある。分岐境界で降ろし、次のガードの
-                // if を通常のブロックと誤認しない（設計書 02-03「ラムダの境界走査」）。
+                // if を通常のブロックと誤認しない（設計書 02-03「Lambda boundary scan」）。
                 while stack.last().is_some_and(|o| o.0 == K::KwLambda) {
                     stack.pop();
                 }
@@ -301,6 +301,46 @@ impl Cursor<'_> {
     fn kind(&self) -> Option<K> {
         self.ts.get(self.pos).map(|t| t.kind)
     }
+    fn symbol(&self, symbol: &str) -> bool {
+        self.ts.get(self.pos).is_some_and(|token| {
+            token.kind == K::BadSymbol
+                && matches!(&token.value, TokenValue::Symbol(found) if found == symbol)
+        })
+    }
+    // 型の直後の篩 `{ 束縛 | 述語 }` を、入れ子の波括弧を数えて読み飛ばす。
+    // 補間を含む文字列は全体を飛ばし、文字列の中の波括弧を数えない
+    // （設計書 01-02「Lambdas」、02-03「Type parsing」）。
+    fn refinement(&mut self) -> bool {
+        if !self.symbol("{") {
+            return false;
+        }
+        let mut depth = 0_usize;
+        while let Some(token) = self.ts.get(self.pos) {
+            if token.kind == K::StrStart
+                && let Some(end) = self.pairs.get(&self.pos)
+            {
+                self.pos = *end;
+                continue;
+            }
+            self.pos = self.pos.saturating_add(1);
+            let TokenValue::Symbol(symbol) = &token.value else {
+                continue;
+            };
+            let symbol = symbol.as_str();
+            if symbol == "{" {
+                depth = depth.saturating_add(1);
+            } else if symbol == "}" {
+                let Some(remaining) = depth.checked_sub(1) else {
+                    return false;
+                };
+                depth = remaining;
+                if depth == 0 {
+                    return true;
+                }
+            }
+        }
+        false
+    }
     fn eat(&mut self, kind: K) -> bool {
         if self.kind() != Some(kind) {
             return false;
@@ -353,6 +393,12 @@ impl Cursor<'_> {
                     if self.kind() == Some(K::LBracket) && !self.group(K::LBracket) {
                         return false;
                     }
+                }
+                // 型の直後の篩を読み飛ばさないと、本体が次の行にある明示の
+                // ラムダを短い本体と誤認する（設計書 01-02「Lambdas」、
+                // 02-03「Lambda boundary scan」）。
+                if self.symbol("{") && !self.refinement() {
+                    return false;
                 }
                 break;
             }

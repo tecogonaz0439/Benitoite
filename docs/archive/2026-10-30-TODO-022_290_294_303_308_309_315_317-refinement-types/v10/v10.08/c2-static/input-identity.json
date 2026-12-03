@@ -1,0 +1,926 @@
+{
+  "candidate": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+  "tree": "d60020d86ba5ed277fd3aa3ef9fcb061fd2255a2",
+  "priorStaticCandidate": "5beeec48237a76ea28af6f566c295c8745fdfbb5",
+  "inputs": {
+    "Cargo.toml": {
+      "C": {
+        "bytes": 1633,
+        "sha256": "a5eaf5d181e3bfc169e2c8e632b56bd71b943c08366bb4e2bbc858ce40269dec",
+        "blob": "0ff029fa33be0046ed2db025bccaa7ac624c0f79"
+      },
+      "C2": {
+        "blob": "0ff029fa33be0046ed2db025bccaa7ac624c0f79",
+        "bytes": 1633,
+        "sha256": "a5eaf5d181e3bfc169e2c8e632b56bd71b943c08366bb4e2bbc858ce40269dec"
+      },
+      "identical": true
+    },
+    "crates/benitoite/Cargo.toml": {
+      "C": {
+        "bytes": 2624,
+        "sha256": "a4d105d8058b9463760f41121df23ba91a530c5a875cf49f1c2fee41517a869e",
+        "blob": "1a8b8de2496ee0b10411fa586c0efe4836072e19"
+      },
+      "C2": {
+        "blob": "1a8b8de2496ee0b10411fa586c0efe4836072e19",
+        "bytes": 2624,
+        "sha256": "a4d105d8058b9463760f41121df23ba91a530c5a875cf49f1c2fee41517a869e"
+      },
+      "identical": true
+    },
+    "Cargo.lock": {
+      "C": {
+        "bytes": 50695,
+        "sha256": "31aec6efdf14b4aa1205082e560cb30e71b5242848ca5192bb495ac47cbfc286",
+        "blob": "6865dae6a25e98c90ee69ad1f85d7df2549f8ad3"
+      },
+      "C2": {
+        "blob": "6865dae6a25e98c90ee69ad1f85d7df2549f8ad3",
+        "bytes": 50695,
+        "sha256": "31aec6efdf14b4aa1205082e560cb30e71b5242848ca5192bb495ac47cbfc286"
+      },
+      "identical": true
+    },
+    "fuzz/Cargo.toml": {
+      "C": {
+        "bytes": 776,
+        "sha256": "d8045b5ce1533133739c8b3e53c09c7d88fb0f7ce8252f5640028a73d14a16e2",
+        "blob": "ebcc0392ceea3d29ea8f4135cabefd153d467593"
+      },
+      "C2": {
+        "blob": "ebcc0392ceea3d29ea8f4135cabefd153d467593",
+        "bytes": 776,
+        "sha256": "d8045b5ce1533133739c8b3e53c09c7d88fb0f7ce8252f5640028a73d14a16e2"
+      },
+      "identical": true
+    },
+    "fuzz/Cargo.lock": {
+      "C": {
+        "bytes": 50173,
+        "sha256": "1b6372ad7b0aeeb30758c73e4a053b66e7ba3bb7d633f22643301cb7df16d9a3",
+        "blob": "bd7bbeda9a3b0a386fd520847dd96c09ba19d1d7"
+      },
+      "C2": {
+        "blob": "bd7bbeda9a3b0a386fd520847dd96c09ba19d1d7",
+        "bytes": 50173,
+        "sha256": "1b6372ad7b0aeeb30758c73e4a053b66e7ba3bb7d633f22643301cb7df16d9a3"
+      },
+      "identical": true
+    },
+    "deny.toml": {
+      "C": {
+        "bytes": 303,
+        "sha256": "be3a44ae7ba8be1804238592020094f8c49b5e9e9ed2fc0f625d6d72f5ab5d31",
+        "blob": "c27c75a46fbc64edf46bcf676d71e280edc470a2"
+      },
+      "C2": {
+        "blob": "c27c75a46fbc64edf46bcf676d71e280edc470a2",
+        "bytes": 303,
+        "sha256": "be3a44ae7ba8be1804238592020094f8c49b5e9e9ed2fc0f625d6d72f5ab5d31"
+      },
+      "identical": true
+    },
+    "rust-toolchain.toml": {
+      "C": {
+        "bytes": 66,
+        "sha256": "4d7d5425fe623392e565a964fc135c563c316ce125058199eb40b2953ba6ecbb",
+        "blob": "ef662bfeacd20bb55871ebb11e2aae21c7edde6a"
+      },
+      "C2": {
+        "blob": "ef662bfeacd20bb55871ebb11e2aae21c7edde6a",
+        "bytes": 66,
+        "sha256": "4d7d5425fe623392e565a964fc135c563c316ce125058199eb40b2953ba6ecbb"
+      },
+      "identical": true
+    },
+    "formal/lean-toolchain": {
+      "C": {
+        "bytes": 25,
+        "sha256": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b",
+        "blob": "ba8ebf2dbaf6a668cd2a0e086186d6d569b69ff5"
+      },
+      "C2": {
+        "blob": "ba8ebf2dbaf6a668cd2a0e086186d6d569b69ff5",
+        "bytes": 25,
+        "sha256": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b"
+      },
+      "identical": true
+    },
+    "CHANGELOG.md": {
+      "C": {
+        "bytes": 113081,
+        "sha256": "46e624f36230ca487e8821135ff5ac5c6e5d5305fa76563a332548c7acfeebe8",
+        "blob": "74280dd957a684510be4b488cb218f4b8cea45fd"
+      },
+      "C2": {
+        "blob": "74280dd957a684510be4b488cb218f4b8cea45fd",
+        "bytes": 113081,
+        "sha256": "46e624f36230ca487e8821135ff5ac5c6e5d5305fa76563a332548c7acfeebe8"
+      },
+      "identical": true
+    },
+    "LICENSE-MIT": {
+      "C": {
+        "bytes": 1093,
+        "sha256": "210f96e8b67c1949d65d644ee088e26e619ff4c83c2aaf67e598670b15cfee25",
+        "blob": "9baf642ee74d2cc5f8874632a5563a4eb6921063"
+      },
+      "C2": {
+        "blob": "9baf642ee74d2cc5f8874632a5563a4eb6921063",
+        "bytes": 1093,
+        "sha256": "210f96e8b67c1949d65d644ee088e26e619ff4c83c2aaf67e598670b15cfee25"
+      },
+      "identical": true
+    },
+    "LICENSE-APACHE": {
+      "C": {
+        "bytes": 9723,
+        "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+        "blob": "1b5ec8b78e237b5c3b3d812a7c0a6589d0f7161d"
+      },
+      "C2": {
+        "blob": "1b5ec8b78e237b5c3b3d812a7c0a6589d0f7161d",
+        "bytes": 9723,
+        "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+      },
+      "identical": true
+    },
+    "docs/reference/install.md": {
+      "C": {
+        "bytes": 19689,
+        "sha256": "d0e727101e62008728967b06d0adc48701664bd19f02b50a5516e16f7a56296e",
+        "blob": "993d84460d4c6668aa49884e9616a89851b4fbcf"
+      },
+      "C2": {
+        "blob": "993d84460d4c6668aa49884e9616a89851b4fbcf",
+        "bytes": 19689,
+        "sha256": "d0e727101e62008728967b06d0adc48701664bd19f02b50a5516e16f7a56296e"
+      },
+      "identical": true
+    },
+    "docs/reference/benitoite.md": {
+      "C": {
+        "bytes": 247572,
+        "sha256": "993aabb3ddd6268e06efbce975c3bbc35a498fa276569ce5e7aeb9aabb2ffe0b",
+        "blob": "de98ba43ee9b5308b219d802ca32bd536d5b5482"
+      },
+      "C2": {
+        "blob": "0b63431b4243abfa370ec19988b91e3bf774fd38",
+        "bytes": 247603,
+        "sha256": "a9ebcd99c3fe21e3a0a666c9a909b65ae4ad00f3eb94cef3302ba2434df875cf"
+      },
+      "identical": false
+    },
+    "docs/ja/reference/install.md": {
+      "C": {
+        "bytes": 25180,
+        "sha256": "c2e0f8479cdf391fc034ff4b05417bac790986be6b4297dcfd9684401cf33168",
+        "blob": "227c149773211d6baada812348588e6da77eb791"
+      },
+      "C2": {
+        "blob": "227c149773211d6baada812348588e6da77eb791",
+        "bytes": 25180,
+        "sha256": "c2e0f8479cdf391fc034ff4b05417bac790986be6b4297dcfd9684401cf33168"
+      },
+      "identical": true
+    },
+    "docs/ja/reference/benitoite.md": {
+      "C": {
+        "bytes": 281065,
+        "sha256": "8f0cd5afea4bc1c593052e288254c7a09917705312c6d746ef8379327313482f",
+        "blob": "28f6312ceac1da0056bc8b510fa19751326e34bd"
+      },
+      "C2": {
+        "blob": "5ae5318d86a5ba9d4def69508ac3bafa57c6204b",
+        "bytes": 281946,
+        "sha256": "c5dab327c36ab8097628fae2f88605cba952b2371d2483637315d25bc5338bfe"
+      },
+      "identical": false
+    },
+    "docs/design/05-platform/05-01-distribution.md": {
+      "C": {
+        "bytes": 14886,
+        "sha256": "dcc8890d80c4d13dfbba3fca595b602438ec21ecec2f414eb4f8d2823c4fc10b",
+        "blob": "025f7bd8bc45ee914e2ba16c0272381054a21483"
+      },
+      "C2": {
+        "blob": "025f7bd8bc45ee914e2ba16c0272381054a21483",
+        "bytes": 14886,
+        "sha256": "dcc8890d80c4d13dfbba3fca595b602438ec21ecec2f414eb4f8d2823c4fc10b"
+      },
+      "identical": true
+    },
+    "crates/benitoite/src/cli/tools/skill/bundle.rs": {
+      "C": {
+        "bytes": 11269,
+        "sha256": "a17e813db3961af0594d274c83c5a23be6764d089ec38a9d5a95131a55b938bd",
+        "blob": "17485ee6eb736fa31b127370aeb5c7d2cd40d76c"
+      },
+      "C2": {
+        "blob": "17485ee6eb736fa31b127370aeb5c7d2cd40d76c",
+        "bytes": 11269,
+        "sha256": "a17e813db3961af0594d274c83c5a23be6764d089ec38a9d5a95131a55b938bd"
+      },
+      "identical": true
+    },
+    "crates/benitoite/src/external/mod.rs": {
+      "C": {
+        "bytes": 11301,
+        "sha256": "a6b88aa7676fcd7b663709a362648d36b4a0a6cf3bb71e5828619ebaa8680033",
+        "blob": "36d9d18c88afda952be522885f266a31b10cfcc4"
+      },
+      "C2": {
+        "blob": "36d9d18c88afda952be522885f266a31b10cfcc4",
+        "bytes": 11301,
+        "sha256": "a6b88aa7676fcd7b663709a362648d36b4a0a6cf3bb71e5828619ebaa8680033"
+      },
+      "identical": true
+    },
+    "crates/benitoite/src/external/typed.rs": {
+      "C": {
+        "bytes": 12523,
+        "sha256": "5bda3f6f9793c2460a624a776540847fe1118716d885250ae35c4ad2873f20d2",
+        "blob": "00b6de6f20485e1e35448b2c92bc5eb1761740f3"
+      },
+      "C2": {
+        "blob": "00b6de6f20485e1e35448b2c92bc5eb1761740f3",
+        "bytes": 12523,
+        "sha256": "5bda3f6f9793c2460a624a776540847fe1118716d885250ae35c4ad2873f20d2"
+      },
+      "identical": true
+    }
+  },
+  "additionalInputs": {
+    "README.md": {
+      "blob": "e379e68e6ea2c7e198216bf761f03c15e97e9dcb",
+      "bytes": 815,
+      "sha256": "a4c3b74be701e9ffa6459610f22efd9263c525ed961abdc49d3988cd2d218838"
+    },
+    "docs/design/06-tooling/06-09-packages.md": {
+      "blob": "b085b0669929bbb14d4322b65cfdb50efd4a7a60",
+      "bytes": 27036,
+      "sha256": "a007fbf1fba7620a85d2385e3e2b79e97239278685fb72a9b02130ad0abfed21"
+    },
+    "docs/ja/design/06-tooling/06-09-packages.md": {
+      "blob": "e59d10ba68b10f1e4b8e5ef90cfdeb7a027f738b",
+      "bytes": 34598,
+      "sha256": "85e2ea6d5d3a3a921a255bbf61634cb34fc9b8c2f03d21079f57a1007a13a438"
+    },
+    "crates/benitoite/src/modules/package.rs": {
+      "blob": "a8aa3da44885495cf1b16d9e239223261a665c8f",
+      "bytes": 32062,
+      "sha256": "d6d865bf5c5641ab08beb32dbcdb5744fcca667049da22f9847e8231e105a836"
+    },
+    "crates/benitoite/src/modules/text.rs": {
+      "blob": "1d505bb4bd9bbb08e47f7753a0fbf63211d4f359",
+      "bytes": 8961,
+      "sha256": "c6ac810a1d2c123890ea1d69d52f8893a124b4cd94b9be386476199c85fbe37d"
+    },
+    "crates/benitoite/src/cli/mod.rs": {
+      "blob": "1ab64fd659d874bed7523e06eb85fbea65fae566",
+      "bytes": 140347,
+      "sha256": "c2dd6331f522cd49acd15f4523a647d18e023a91735da74d36f1883c5d002ec2"
+    }
+  },
+  "documents": [
+    {
+      "name": "SKILL.md",
+      "source": "crates/benitoite/skill/SKILL.md",
+      "source_bytes": 44472,
+      "source_sha256": "cd2e45b613b4345c910dc40ea3b36a3461794005cb9f3b8facc992998400e31e",
+      "rendered_bytes": 44457,
+      "rendered_sha256": "b73619ca72bb3b05c968562a86709d83dfef3860b88fce99917b76dfa81dec87"
+    },
+    {
+      "name": "references/common-mistakes.md",
+      "source": "crates/benitoite/skill/references/common-mistakes.md",
+      "source_bytes": 23815,
+      "source_sha256": "b346f406ceef9f0ae8014008e4f438b33156632dfb7e899ec439d6e421e7ca16",
+      "rendered_bytes": 23815,
+      "rendered_sha256": "b346f406ceef9f0ae8014008e4f438b33156632dfb7e899ec439d6e421e7ca16"
+    },
+    {
+      "name": "references/diagnostics.md",
+      "source": "crates/benitoite/skill/references/diagnostics.md",
+      "source_bytes": 140137,
+      "source_sha256": "9a55392fc3d4498ffd15b5abee2a4e19aafb650723d9920f4500e4f4571ac67b",
+      "rendered_bytes": 140137,
+      "rendered_sha256": "9a55392fc3d4498ffd15b5abee2a4e19aafb650723d9920f4500e4f4571ac67b"
+    },
+    {
+      "name": "references/grammar.md",
+      "source": "crates/benitoite/skill/references/grammar.md",
+      "source_bytes": 15662,
+      "source_sha256": "b7668c3212f609e77122b53b04d24c9ab3c59b0f0b51498a24782f6700e2cc90",
+      "rendered_bytes": 15662,
+      "rendered_sha256": "b7668c3212f609e77122b53b04d24c9ab3c59b0f0b51498a24782f6700e2cc90"
+    },
+    {
+      "name": "references/idioms.md",
+      "source": "crates/benitoite/skill/references/idioms.md",
+      "source_bytes": 69556,
+      "source_sha256": "ff0b5569b94bcfd93d3e53cb095f00c01a270b11ecbc2efe13600d0f4c239623",
+      "rendered_bytes": 69556,
+      "rendered_sha256": "ff0b5569b94bcfd93d3e53cb095f00c01a270b11ecbc2efe13600d0f4c239623"
+    },
+    {
+      "name": "references/inspection.md",
+      "source": "crates/benitoite/skill/references/inspection.md",
+      "source_bytes": 26465,
+      "source_sha256": "d6cd40b4b1ce8ab0b4f51364e6de08ecc0f7a63567db94732ed2eb2f43c768d6",
+      "rendered_bytes": 26465,
+      "rendered_sha256": "d6cd40b4b1ce8ab0b4f51364e6de08ecc0f7a63567db94732ed2eb2f43c768d6"
+    },
+    {
+      "name": "references/language-comparison.md",
+      "source": "crates/benitoite/skill/references/language-comparison.md",
+      "source_bytes": 15046,
+      "source_sha256": "a807a8ef17f14243f64f901f9b9ac419e0e1611a366a41764cef902c9db5611a",
+      "rendered_bytes": 15046,
+      "rendered_sha256": "a807a8ef17f14243f64f901f9b9ac419e0e1611a366a41764cef902c9db5611a"
+    },
+    {
+      "name": "references/stdlib/Assert.md",
+      "source": "crates/benitoite/skill/references/stdlib/Assert.md",
+      "source_bytes": 813,
+      "source_sha256": "5468c14307aef4ca5019fae92f39b1aa45b9d5cd6b16a4b0bd8207ca79e0fef1",
+      "rendered_bytes": 813,
+      "rendered_sha256": "5468c14307aef4ca5019fae92f39b1aa45b9d5cd6b16a4b0bd8207ca79e0fef1"
+    },
+    {
+      "name": "references/stdlib/Boolean.md",
+      "source": "crates/benitoite/skill/references/stdlib/Boolean.md",
+      "source_bytes": 214,
+      "source_sha256": "10c1cafca2b48135dd58961eda57b9416cc2410191f47a98e2001658caf31aff",
+      "rendered_bytes": 214,
+      "rendered_sha256": "10c1cafca2b48135dd58961eda57b9416cc2410191f47a98e2001658caf31aff"
+    },
+    {
+      "name": "references/stdlib/Byte.md",
+      "source": "crates/benitoite/skill/references/stdlib/Byte.md",
+      "source_bytes": 1979,
+      "source_sha256": "cc9b19cc0d48324dc4a2c95ce3e2e2d64068380f83cfe5ddccc7c5f153f77486",
+      "rendered_bytes": 1979,
+      "rendered_sha256": "cc9b19cc0d48324dc4a2c95ce3e2e2d64068380f83cfe5ddccc7c5f153f77486"
+    },
+    {
+      "name": "references/stdlib/ByteOrder.md",
+      "source": "crates/benitoite/skill/references/stdlib/ByteOrder.md",
+      "source_bytes": 427,
+      "source_sha256": "7bc07d964cec806702a816a063f7381f60e2fc805e796093327b47005eeb4b35",
+      "rendered_bytes": 427,
+      "rendered_sha256": "7bc07d964cec806702a816a063f7381f60e2fc805e796093327b47005eeb4b35"
+    },
+    {
+      "name": "references/stdlib/Bytes.md",
+      "source": "crates/benitoite/skill/references/stdlib/Bytes.md",
+      "source_bytes": 2727,
+      "source_sha256": "5c85da7db9c00a6927347817dc99ada7bbbde35f0df08d2d96fdaa6bee4b7c99",
+      "rendered_bytes": 2727,
+      "rendered_sha256": "5c85da7db9c00a6927347817dc99ada7bbbde35f0df08d2d96fdaa6bee4b7c99"
+    },
+    {
+      "name": "references/stdlib/BytesBuilder.md",
+      "source": "crates/benitoite/skill/references/stdlib/BytesBuilder.md",
+      "source_bytes": 1184,
+      "source_sha256": "af3a524f089fae71b11b2bd22285a1da10b34c2d4b618533e4281e7db53efab5",
+      "rendered_bytes": 1184,
+      "rendered_sha256": "af3a524f089fae71b11b2bd22285a1da10b34c2d4b618533e4281e7db53efab5"
+    },
+    {
+      "name": "references/stdlib/Character.md",
+      "source": "crates/benitoite/skill/references/stdlib/Character.md",
+      "source_bytes": 1818,
+      "source_sha256": "faeef16299566864ad70cc29ce90c0a18ef50a8cda06bc2b58bf33f22f17e5aa",
+      "rendered_bytes": 1818,
+      "rendered_sha256": "faeef16299566864ad70cc29ce90c0a18ef50a8cda06bc2b58bf33f22f17e5aa"
+    },
+    {
+      "name": "references/stdlib/Csv.md",
+      "source": "crates/benitoite/skill/references/stdlib/Csv.md",
+      "source_bytes": 1475,
+      "source_sha256": "693ca628e557c630a7922a02f53fb4fcc4f4ecb963db05f261a1140a1d0abbad",
+      "rendered_bytes": 1475,
+      "rendered_sha256": "693ca628e557c630a7922a02f53fb4fcc4f4ecb963db05f261a1140a1d0abbad"
+    },
+    {
+      "name": "references/stdlib/Decimal.md",
+      "source": "crates/benitoite/skill/references/stdlib/Decimal.md",
+      "source_bytes": 1378,
+      "source_sha256": "2217dfd0f9b49179e9f43c4f64363ba7fe7c3e9a590417dfebfbabe1144ff9e2",
+      "rendered_bytes": 1378,
+      "rendered_sha256": "2217dfd0f9b49179e9f43c4f64363ba7fe7c3e9a590417dfebfbabe1144ff9e2"
+    },
+    {
+      "name": "references/stdlib/Encoding.md",
+      "source": "crates/benitoite/skill/references/stdlib/Encoding.md",
+      "source_bytes": 875,
+      "source_sha256": "9d078b0762b5e98f94e2d1d6c044044e047b6f2ef54df84b2e681d9b5118c8b1",
+      "rendered_bytes": 875,
+      "rendered_sha256": "9d078b0762b5e98f94e2d1d6c044044e047b6f2ef54df84b2e681d9b5118c8b1"
+    },
+    {
+      "name": "references/stdlib/Failure.md",
+      "source": "crates/benitoite/skill/references/stdlib/Failure.md",
+      "source_bytes": 2491,
+      "source_sha256": "1c1a0c460ab825392d3d510a221b9c3fe79ec8ec7e7ffd7d6db43bd931021f04",
+      "rendered_bytes": 2491,
+      "rendered_sha256": "1c1a0c460ab825392d3d510a221b9c3fe79ec8ec7e7ffd7d6db43bd931021f04"
+    },
+    {
+      "name": "references/stdlib/Float.md",
+      "source": "crates/benitoite/skill/references/stdlib/Float.md",
+      "source_bytes": 2284,
+      "source_sha256": "041829c0d25bb5aab54dcf3f10ae89d4ba2f745a289cf34982b3f7ead2fda683",
+      "rendered_bytes": 2284,
+      "rendered_sha256": "041829c0d25bb5aab54dcf3f10ae89d4ba2f745a289cf34982b3f7ead2fda683"
+    },
+    {
+      "name": "references/stdlib/Float32.md",
+      "source": "crates/benitoite/skill/references/stdlib/Float32.md",
+      "source_bytes": 2826,
+      "source_sha256": "69ea6ab5eaf90d9ddca967f430598e049cfa8fce650d8291f61a10ee6d0a0525",
+      "rendered_bytes": 2826,
+      "rendered_sha256": "69ea6ab5eaf90d9ddca967f430598e049cfa8fce650d8291f61a10ee6d0a0525"
+    },
+    {
+      "name": "references/stdlib/Float64.md",
+      "source": "crates/benitoite/skill/references/stdlib/Float64.md",
+      "source_bytes": 1753,
+      "source_sha256": "a16ee47274a2768a91fe9a1df8a72a4cb6057f86942fabfae3409daecee04ecd",
+      "rendered_bytes": 1753,
+      "rendered_sha256": "a16ee47274a2768a91fe9a1df8a72a4cb6057f86942fabfae3409daecee04ecd"
+    },
+    {
+      "name": "references/stdlib/Hash.md",
+      "source": "crates/benitoite/skill/references/stdlib/Hash.md",
+      "source_bytes": 375,
+      "source_sha256": "5bbe080f3444a5149f4c31eb79d668b06a47be334c67f8495b3b119c9991a370",
+      "rendered_bytes": 375,
+      "rendered_sha256": "5bbe080f3444a5149f4c31eb79d668b06a47be334c67f8495b3b119c9991a370"
+    },
+    {
+      "name": "references/stdlib/IO.Clock.md",
+      "source": "crates/benitoite/skill/references/stdlib/IO.Clock.md",
+      "source_bytes": 910,
+      "source_sha256": "1b3c0a57aec24265d7fcd9d121a1d2ccf46f0a39e90ab147becd6cb2d04e6ae4",
+      "rendered_bytes": 910,
+      "rendered_sha256": "1b3c0a57aec24265d7fcd9d121a1d2ccf46f0a39e90ab147becd6cb2d04e6ae4"
+    },
+    {
+      "name": "references/stdlib/IO.Console.md",
+      "source": "crates/benitoite/skill/references/stdlib/IO.Console.md",
+      "source_bytes": 1282,
+      "source_sha256": "f722003034ffbce26210f15078bb021c5247dc70987694ec8b317fb6ff436790",
+      "rendered_bytes": 1282,
+      "rendered_sha256": "f722003034ffbce26210f15078bb021c5247dc70987694ec8b317fb6ff436790"
+    },
+    {
+      "name": "references/stdlib/IO.File.md",
+      "source": "crates/benitoite/skill/references/stdlib/IO.File.md",
+      "source_bytes": 5945,
+      "source_sha256": "643f94776f7878bf0f931e2c122f81591bb611cc5994bc064dc72346707148b7",
+      "rendered_bytes": 5945,
+      "rendered_sha256": "643f94776f7878bf0f931e2c122f81591bb611cc5994bc064dc72346707148b7"
+    },
+    {
+      "name": "references/stdlib/IO.Process.md",
+      "source": "crates/benitoite/skill/references/stdlib/IO.Process.md",
+      "source_bytes": 4147,
+      "source_sha256": "ce4e3b5651e759445ba6b82f31aafc2171363fd0af504b85b2b6c70ab7293a25",
+      "rendered_bytes": 4147,
+      "rendered_sha256": "ce4e3b5651e759445ba6b82f31aafc2171363fd0af504b85b2b6c70ab7293a25"
+    },
+    {
+      "name": "references/stdlib/IO.Random.md",
+      "source": "crates/benitoite/skill/references/stdlib/IO.Random.md",
+      "source_bytes": 1752,
+      "source_sha256": "f39ae350df497047e86ca8bfdbcc566c1ed983a890290b421a608dd187b7af84",
+      "rendered_bytes": 1752,
+      "rendered_sha256": "f39ae350df497047e86ca8bfdbcc566c1ed983a890290b421a608dd187b7af84"
+    },
+    {
+      "name": "references/stdlib/IO.md",
+      "source": "crates/benitoite/skill/references/stdlib/IO.md",
+      "source_bytes": 1212,
+      "source_sha256": "2dec8b55dbcf55e59e3c80a09e07a1310e0020ea696ca537385ca7674d5a35f5",
+      "rendered_bytes": 1212,
+      "rendered_sha256": "2dec8b55dbcf55e59e3c80a09e07a1310e0020ea696ca537385ca7674d5a35f5"
+    },
+    {
+      "name": "references/stdlib/IOError.md",
+      "source": "crates/benitoite/skill/references/stdlib/IOError.md",
+      "source_bytes": 486,
+      "source_sha256": "b5a7ffc14835a88ad6afcf926eca46f9c9ae7511f4965c8d524411f0cc5ccb04",
+      "rendered_bytes": 486,
+      "rendered_sha256": "b5a7ffc14835a88ad6afcf926eca46f9c9ae7511f4965c8d524411f0cc5ccb04"
+    },
+    {
+      "name": "references/stdlib/IOErrorKind.md",
+      "source": "crates/benitoite/skill/references/stdlib/IOErrorKind.md",
+      "source_bytes": 952,
+      "source_sha256": "1a2dbfc47078aa2ecd1a8ea2d2d18f2ff9cf38c854af10e680e3db0e1d9a55b8",
+      "rendered_bytes": 952,
+      "rendered_sha256": "1a2dbfc47078aa2ecd1a8ea2d2d18f2ff9cf38c854af10e680e3db0e1d9a55b8"
+    },
+    {
+      "name": "references/stdlib/Integer.md",
+      "source": "crates/benitoite/skill/references/stdlib/Integer.md",
+      "source_bytes": 3224,
+      "source_sha256": "cd377ab0dca126bb49f3d42565981be719d86519fab3238853e5081a35d4c0c1",
+      "rendered_bytes": 3224,
+      "rendered_sha256": "cd377ab0dca126bb49f3d42565981be719d86519fab3238853e5081a35d4c0c1"
+    },
+    {
+      "name": "references/stdlib/Integer16.md",
+      "source": "crates/benitoite/skill/references/stdlib/Integer16.md",
+      "source_bytes": 3508,
+      "source_sha256": "7e2c14d8f01e82f53e87888ac238ce19a278c71d6c68df00527c0a5ea2b4c3ea",
+      "rendered_bytes": 3508,
+      "rendered_sha256": "7e2c14d8f01e82f53e87888ac238ce19a278c71d6c68df00527c0a5ea2b4c3ea"
+    },
+    {
+      "name": "references/stdlib/Integer32.md",
+      "source": "crates/benitoite/skill/references/stdlib/Integer32.md",
+      "source_bytes": 3518,
+      "source_sha256": "ffb8ffc52ba8698302b895b72da7895f5b5c3d78489a9661174da81e9e4772e9",
+      "rendered_bytes": 3518,
+      "rendered_sha256": "ffb8ffc52ba8698302b895b72da7895f5b5c3d78489a9661174da81e9e4772e9"
+    },
+    {
+      "name": "references/stdlib/Integer64.md",
+      "source": "crates/benitoite/skill/references/stdlib/Integer64.md",
+      "source_bytes": 3327,
+      "source_sha256": "4f0a008d5c5fc1424b3810f8239835984cd38ece3d802706e1a8d3ef6331e715",
+      "rendered_bytes": 3327,
+      "rendered_sha256": "4f0a008d5c5fc1424b3810f8239835984cd38ece3d802706e1a8d3ef6331e715"
+    },
+    {
+      "name": "references/stdlib/Integer8.md",
+      "source": "crates/benitoite/skill/references/stdlib/Integer8.md",
+      "source_bytes": 3457,
+      "source_sha256": "9e259698d1832a6788ba5918b791ed21a7d588c60a792b3c65a18620e1dbb6de",
+      "rendered_bytes": 3457,
+      "rendered_sha256": "9e259698d1832a6788ba5918b791ed21a7d588c60a792b3c65a18620e1dbb6de"
+    },
+    {
+      "name": "references/stdlib/Json.Codec.md",
+      "source": "crates/benitoite/skill/references/stdlib/Json.Codec.md",
+      "source_bytes": 4817,
+      "source_sha256": "dc8c734a94dcca1aa0f794cf482397ad07ce4d4510499921a2b861de729cdf24",
+      "rendered_bytes": 4817,
+      "rendered_sha256": "dc8c734a94dcca1aa0f794cf482397ad07ce4d4510499921a2b861de729cdf24"
+    },
+    {
+      "name": "references/stdlib/Json.md",
+      "source": "crates/benitoite/skill/references/stdlib/Json.md",
+      "source_bytes": 2313,
+      "source_sha256": "cc61489a3205afc7503bca7e5671ffb114cb89534e16ffe59d00845560e08e71",
+      "rendered_bytes": 2313,
+      "rendered_sha256": "cc61489a3205afc7503bca7e5671ffb114cb89534e16ffe59d00845560e08e71"
+    },
+    {
+      "name": "references/stdlib/Lazy.md",
+      "source": "crates/benitoite/skill/references/stdlib/Lazy.md",
+      "source_bytes": 399,
+      "source_sha256": "38e10aa8f36e84e566ff439400579ea40291997da1b6393f2ead872eae99340e",
+      "rendered_bytes": 399,
+      "rendered_sha256": "38e10aa8f36e84e566ff439400579ea40291997da1b6393f2ead872eae99340e"
+    },
+    {
+      "name": "references/stdlib/List.md",
+      "source": "crates/benitoite/skill/references/stdlib/List.md",
+      "source_bytes": 4243,
+      "source_sha256": "998213e72d6971bbc0c3847cf458b7f818f08664da3a70b703e6740480285908",
+      "rendered_bytes": 4243,
+      "rendered_sha256": "998213e72d6971bbc0c3847cf458b7f818f08664da3a70b703e6740480285908"
+    },
+    {
+      "name": "references/stdlib/ListBuilder.md",
+      "source": "crates/benitoite/skill/references/stdlib/ListBuilder.md",
+      "source_bytes": 1187,
+      "source_sha256": "4c61cd9016e58481f691907ff98eb31e242fba43fd143ef1d5bb8276bd3c2a62",
+      "rendered_bytes": 1187,
+      "rendered_sha256": "4c61cd9016e58481f691907ff98eb31e242fba43fd143ef1d5bb8276bd3c2a62"
+    },
+    {
+      "name": "references/stdlib/Log.md",
+      "source": "crates/benitoite/skill/references/stdlib/Log.md",
+      "source_bytes": 4664,
+      "source_sha256": "f0758f9e7ea65b7ab6514c938f66ad7f81a06178cf05e88cfcab909918cc21ab",
+      "rendered_bytes": 4664,
+      "rendered_sha256": "f0758f9e7ea65b7ab6514c938f66ad7f81a06178cf05e88cfcab909918cc21ab"
+    },
+    {
+      "name": "references/stdlib/Map.md",
+      "source": "crates/benitoite/skill/references/stdlib/Map.md",
+      "source_bytes": 2747,
+      "source_sha256": "d1808140a932b09466316787451d9c61507ac06a7d787a53141da7472cc320da",
+      "rendered_bytes": 2747,
+      "rendered_sha256": "d1808140a932b09466316787451d9c61507ac06a7d787a53141da7472cc320da"
+    },
+    {
+      "name": "references/stdlib/Network.Http.md",
+      "source": "crates/benitoite/skill/references/stdlib/Network.Http.md",
+      "source_bytes": 6475,
+      "source_sha256": "d214a9107414e6983b64b7fb19bf4478b8de153b185fc46e106a68fdd24f1e03",
+      "rendered_bytes": 6475,
+      "rendered_sha256": "d214a9107414e6983b64b7fb19bf4478b8de153b185fc46e106a68fdd24f1e03"
+    },
+    {
+      "name": "references/stdlib/NetworkError.md",
+      "source": "crates/benitoite/skill/references/stdlib/NetworkError.md",
+      "source_bytes": 523,
+      "source_sha256": "208e5424859f0a707f5595a2f4834b41a44b07a5922b29a84de27f7e27b5ace4",
+      "rendered_bytes": 523,
+      "rendered_sha256": "208e5424859f0a707f5595a2f4834b41a44b07a5922b29a84de27f7e27b5ace4"
+    },
+    {
+      "name": "references/stdlib/NetworkErrorKind.md",
+      "source": "crates/benitoite/skill/references/stdlib/NetworkErrorKind.md",
+      "source_bytes": 902,
+      "source_sha256": "ce2b2897aa363b5e6b1d2443dc165ae1a695b63aa6cf6e39904fd2e9356b33b4",
+      "rendered_bytes": 902,
+      "rendered_sha256": "ce2b2897aa363b5e6b1d2443dc165ae1a695b63aa6cf6e39904fd2e9356b33b4"
+    },
+    {
+      "name": "references/stdlib/NonEmptyList.md",
+      "source": "crates/benitoite/skill/references/stdlib/NonEmptyList.md",
+      "source_bytes": 2773,
+      "source_sha256": "ded41886dc60d5cb545fbc8c008fbe8bc7a169c48c927ad10f0cc2bb8002b9ef",
+      "rendered_bytes": 2773,
+      "rendered_sha256": "ded41886dc60d5cb545fbc8c008fbe8bc7a169c48c927ad10f0cc2bb8002b9ef"
+    },
+    {
+      "name": "references/stdlib/Option.md",
+      "source": "crates/benitoite/skill/references/stdlib/Option.md",
+      "source_bytes": 1547,
+      "source_sha256": "0d956f93b38b786a518dd15002c103fdd62291d47803631d998dcf70e4e96a4c",
+      "rendered_bytes": 1547,
+      "rendered_sha256": "0d956f93b38b786a518dd15002c103fdd62291d47803631d998dcf70e4e96a4c"
+    },
+    {
+      "name": "references/stdlib/Pair.md",
+      "source": "crates/benitoite/skill/references/stdlib/Pair.md",
+      "source_bytes": 471,
+      "source_sha256": "f6762f8d30455603492cc296884ca8487fca035593ab629bc12d76fc9c49c7c6",
+      "rendered_bytes": 471,
+      "rendered_sha256": "f6762f8d30455603492cc296884ca8487fca035593ab629bc12d76fc9c49c7c6"
+    },
+    {
+      "name": "references/stdlib/Path.md",
+      "source": "crates/benitoite/skill/references/stdlib/Path.md",
+      "source_bytes": 1788,
+      "source_sha256": "b20aa94be640b31fda2ae38a783723562634f4ed2e6b4829fed7f9b8409d1c8f",
+      "rendered_bytes": 1788,
+      "rendered_sha256": "b20aa94be640b31fda2ae38a783723562634f4ed2e6b4829fed7f9b8409d1c8f"
+    },
+    {
+      "name": "references/stdlib/Range.md",
+      "source": "crates/benitoite/skill/references/stdlib/Range.md",
+      "source_bytes": 8708,
+      "source_sha256": "2cc4118807b3d12d806eff986d32066f09125e2fcab96839f52d2b475aaba34e",
+      "rendered_bytes": 8708,
+      "rendered_sha256": "2cc4118807b3d12d806eff986d32066f09125e2fcab96839f52d2b475aaba34e"
+    },
+    {
+      "name": "references/stdlib/Reference.md",
+      "source": "crates/benitoite/skill/references/stdlib/Reference.md",
+      "source_bytes": 804,
+      "source_sha256": "3e734933b9e8780792d61c05b89a8efa0dc711ca8553d5c5461ec7a7c7aed10a",
+      "rendered_bytes": 804,
+      "rendered_sha256": "3e734933b9e8780792d61c05b89a8efa0dc711ca8553d5c5461ec7a7c7aed10a"
+    },
+    {
+      "name": "references/stdlib/Refinement.md",
+      "source": "crates/benitoite/skill/references/stdlib/Refinement.md",
+      "source_bytes": 699,
+      "source_sha256": "b1dbf1bd1c0f9007c9ccc24c1e3de0a08185ab4aa6dec9c8abc515b60b6217d3",
+      "rendered_bytes": 699,
+      "rendered_sha256": "b1dbf1bd1c0f9007c9ccc24c1e3de0a08185ab4aa6dec9c8abc515b60b6217d3"
+    },
+    {
+      "name": "references/stdlib/Regex.md",
+      "source": "crates/benitoite/skill/references/stdlib/Regex.md",
+      "source_bytes": 2598,
+      "source_sha256": "04023a2a07622399210bb237e7c10b149a650d124dabc8d4788d148f08f53d4b",
+      "rendered_bytes": 2598,
+      "rendered_sha256": "04023a2a07622399210bb237e7c10b149a650d124dabc8d4788d148f08f53d4b"
+    },
+    {
+      "name": "references/stdlib/Result.md",
+      "source": "crates/benitoite/skill/references/stdlib/Result.md",
+      "source_bytes": 1767,
+      "source_sha256": "b08c7a1407e5068d63ed3fab7794ad47f5cf1ef396f644ea41c1613097a4a605",
+      "rendered_bytes": 1767,
+      "rendered_sha256": "b08c7a1407e5068d63ed3fab7794ad47f5cf1ef396f644ea41c1613097a4a605"
+    },
+    {
+      "name": "references/stdlib/RoundingMode.md",
+      "source": "crates/benitoite/skill/references/stdlib/RoundingMode.md",
+      "source_bytes": 625,
+      "source_sha256": "feb898c94697b81ae9b146320909638c27def892020f7ac3ae988e186913f67b",
+      "rendered_bytes": 625,
+      "rendered_sha256": "feb898c94697b81ae9b146320909638c27def892020f7ac3ae988e186913f67b"
+    },
+    {
+      "name": "references/stdlib/Scope.md",
+      "source": "crates/benitoite/skill/references/stdlib/Scope.md",
+      "source_bytes": 10180,
+      "source_sha256": "1a1137c4febb290ed83e4e3b036e375fbec6501a389fb6d81bbe92eb25c7784d",
+      "rendered_bytes": 10180,
+      "rendered_sha256": "1a1137c4febb290ed83e4e3b036e375fbec6501a389fb6d81bbe92eb25c7784d"
+    },
+    {
+      "name": "references/stdlib/Set.md",
+      "source": "crates/benitoite/skill/references/stdlib/Set.md",
+      "source_bytes": 2739,
+      "source_sha256": "667d6768923a54d4439a1e4085bc2f9fe666db09b3411efc82012c4ad1bba123",
+      "rendered_bytes": 2739,
+      "rendered_sha256": "667d6768923a54d4439a1e4085bc2f9fe666db09b3411efc82012c4ad1bba123"
+    },
+    {
+      "name": "references/stdlib/SourceLocation.md",
+      "source": "crates/benitoite/skill/references/stdlib/SourceLocation.md",
+      "source_bytes": 711,
+      "source_sha256": "9a3c7e53f929d1dbeeffe4601dfb40467079ae5b05451a95b60c7dc205faf5b2",
+      "rendered_bytes": 711,
+      "rendered_sha256": "9a3c7e53f929d1dbeeffe4601dfb40467079ae5b05451a95b60c7dc205faf5b2"
+    },
+    {
+      "name": "references/stdlib/String.md",
+      "source": "crates/benitoite/skill/references/stdlib/String.md",
+      "source_bytes": 5525,
+      "source_sha256": "a91a45cb110e91eac26f25a81ea815acebabdbffeee50a4e692f5b7158f15670",
+      "rendered_bytes": 5525,
+      "rendered_sha256": "a91a45cb110e91eac26f25a81ea815acebabdbffeee50a4e692f5b7158f15670"
+    },
+    {
+      "name": "references/stdlib/StringBuilder.md",
+      "source": "crates/benitoite/skill/references/stdlib/StringBuilder.md",
+      "source_bytes": 1214,
+      "source_sha256": "24e682eb469d9ccf981f63a982fc25b946f81ad4502294a7e3681aac4d3d9f64",
+      "rendered_bytes": 1214,
+      "rendered_sha256": "24e682eb469d9ccf981f63a982fc25b946f81ad4502294a7e3681aac4d3d9f64"
+    },
+    {
+      "name": "references/stdlib/Task.md",
+      "source": "crates/benitoite/skill/references/stdlib/Task.md",
+      "source_bytes": 1348,
+      "source_sha256": "b3cfd40c332bcb57c6efae3a8ecacffac10a3d12471d73cb1f454c7f3c84507b",
+      "rendered_bytes": 1348,
+      "rendered_sha256": "b3cfd40c332bcb57c6efae3a8ecacffac10a3d12471d73cb1f454c7f3c84507b"
+    },
+    {
+      "name": "references/stdlib/TaskGroup.md",
+      "source": "crates/benitoite/skill/references/stdlib/TaskGroup.md",
+      "source_bytes": 602,
+      "source_sha256": "87a6be5ce7d0ece4c6f57ab2be4892f4938fdbeb2e1dff530f49307ca2cd6c0c",
+      "rendered_bytes": 602,
+      "rendered_sha256": "87a6be5ce7d0ece4c6f57ab2be4892f4938fdbeb2e1dff530f49307ca2cd6c0c"
+    },
+    {
+      "name": "references/stdlib/Test.Property.md",
+      "source": "crates/benitoite/skill/references/stdlib/Test.Property.md",
+      "source_bytes": 6984,
+      "source_sha256": "af9a1a7f318c7465be9495ae5f388677d638205754dbb9d393147326bd934fa2",
+      "rendered_bytes": 6984,
+      "rendered_sha256": "af9a1a7f318c7465be9495ae5f388677d638205754dbb9d393147326bd934fa2"
+    },
+    {
+      "name": "references/stdlib/Time.md",
+      "source": "crates/benitoite/skill/references/stdlib/Time.md",
+      "source_bytes": 2594,
+      "source_sha256": "d03c48332fbd330bbad6e5bd32642782bc7e1b5d89023d66e2c83838097dd6bc",
+      "rendered_bytes": 2594,
+      "rendered_sha256": "d03c48332fbd330bbad6e5bd32642782bc7e1b5d89023d66e2c83838097dd6bc"
+    },
+    {
+      "name": "references/stdlib/Trait.md",
+      "source": "crates/benitoite/skill/references/stdlib/Trait.md",
+      "source_bytes": 3634,
+      "source_sha256": "8838c9a75bde2ba1c448ca090fa3883f77bef0b8c2b11e8c574abf6abbc2becf",
+      "rendered_bytes": 3634,
+      "rendered_sha256": "8838c9a75bde2ba1c448ca090fa3883f77bef0b8c2b11e8c574abf6abbc2becf"
+    },
+    {
+      "name": "references/stdlib/Triple.md",
+      "source": "crates/benitoite/skill/references/stdlib/Triple.md",
+      "source_bytes": 618,
+      "source_sha256": "562a3bc79b0314ab98f4ed3911494478134d180938e067fba84b4b6ffe6b94d4",
+      "rendered_bytes": 618,
+      "rendered_sha256": "562a3bc79b0314ab98f4ed3911494478134d180938e067fba84b4b6ffe6b94d4"
+    },
+    {
+      "name": "references/stdlib/UnsignedInteger.md",
+      "source": "crates/benitoite/skill/references/stdlib/UnsignedInteger.md",
+      "source_bytes": 4025,
+      "source_sha256": "c8bc608f549273eaf022e429e7033aa19b54fc4ab7b2ce11befc510d213d9b27",
+      "rendered_bytes": 4025,
+      "rendered_sha256": "c8bc608f549273eaf022e429e7033aa19b54fc4ab7b2ce11befc510d213d9b27"
+    },
+    {
+      "name": "references/stdlib/UnsignedInteger16.md",
+      "source": "crates/benitoite/skill/references/stdlib/UnsignedInteger16.md",
+      "source_bytes": 3511,
+      "source_sha256": "ba55f0c5a28332139fbe92456264883f65af5e8e45f2772742f6bdcc976502e0",
+      "rendered_bytes": 3511,
+      "rendered_sha256": "ba55f0c5a28332139fbe92456264883f65af5e8e45f2772742f6bdcc976502e0"
+    },
+    {
+      "name": "references/stdlib/UnsignedInteger32.md",
+      "source": "crates/benitoite/skill/references/stdlib/UnsignedInteger32.md",
+      "source_bytes": 3516,
+      "source_sha256": "cea1a5c03ca9b3d845339bdbe11a76ea4dc2b2152f96f0cc577247dc7f80efa8",
+      "rendered_bytes": 3516,
+      "rendered_sha256": "cea1a5c03ca9b3d845339bdbe11a76ea4dc2b2152f96f0cc577247dc7f80efa8"
+    },
+    {
+      "name": "references/stdlib/UnsignedInteger64.md",
+      "source": "crates/benitoite/skill/references/stdlib/UnsignedInteger64.md",
+      "source_bytes": 4021,
+      "source_sha256": "b07afcdab2be83937203fa9708f57f37088fc1b6c4302b13540a89b94042f571",
+      "rendered_bytes": 4021,
+      "rendered_sha256": "b07afcdab2be83937203fa9708f57f37088fc1b6c4302b13540a89b94042f571"
+    },
+    {
+      "name": "references/stdlib/UnsignedInteger8.md",
+      "source": "crates/benitoite/skill/references/stdlib/UnsignedInteger8.md",
+      "source_bytes": 2532,
+      "source_sha256": "0d14e7b0238d667eee2426bb445d6a0fb3a4a436e1f0dbe49c8e4229476aa84f",
+      "rendered_bytes": 2532,
+      "rendered_sha256": "0d14e7b0238d667eee2426bb445d6a0fb3a4a436e1f0dbe49c8e4229476aa84f"
+    },
+    {
+      "name": "references/stdlib/index.md",
+      "source": "crates/benitoite/skill/references/stdlib/index.md",
+      "source_bytes": 9187,
+      "source_sha256": "b268a8b797e6f1a0336c6e27cc55b2d93989dc2f877c2bc02cc020337a6eb57a",
+      "rendered_bytes": 9187,
+      "rendered_sha256": "b268a8b797e6f1a0336c6e27cc55b2d93989dc2f877c2bc02cc020337a6eb57a"
+    },
+    {
+      "name": "LICENSE-MIT",
+      "source": "LICENSE-MIT",
+      "source_bytes": 1093,
+      "source_sha256": "210f96e8b67c1949d65d644ee088e26e619ff4c83c2aaf67e598670b15cfee25",
+      "rendered_bytes": 1093,
+      "rendered_sha256": "210f96e8b67c1949d65d644ee088e26e619ff4c83c2aaf67e598670b15cfee25"
+    },
+    {
+      "name": "LICENSE-APACHE",
+      "source": "LICENSE-APACHE",
+      "source_bytes": 9723,
+      "source_sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+      "rendered_bytes": 9723,
+      "rendered_sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    }
+  ],
+  "documentsIdenticalToPriorStaticInventory": true,
+  "bundleNames": 74,
+  "skillSourceFiles": 72,
+  "missingInBundle": [],
+  "extraInBundle": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+  ],
+  "uninstall": {
+    "docs/reference/install.md": {
+      "v0.0.13": {
+        "revision": "71512dfb96ecce562818b8e29f375417668124cc",
+        "sectionSha256": "1dbd8f762879bc155bed9a76ffe614cfdc57df54240d045cfc945530172de0ed",
+        "commandSha256": "28c9cb818a6d6d92acfbe4da3715f01bc2cc280a01714ec7c8681ef2f4e48287",
+        "sourceInstall": true,
+        "cargoBin": true,
+        "uninstallLocalBin": true
+      },
+      "402196448c447c2a952fa4c4cf8ba919f45cec18": {
+        "revision": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+        "sectionSha256": "ee48967bcfce98f24000f012072bf3dac1c5a3c33b5e4d3386eb297b7986031a",
+        "commandSha256": "28c9cb818a6d6d92acfbe4da3715f01bc2cc280a01714ec7c8681ef2f4e48287",
+        "sourceInstall": true,
+        "cargoBin": true,
+        "uninstallLocalBin": true
+      }
+    },
+    "docs/ja/reference/install.md": {
+      "v0.0.13": {
+        "revision": "71512dfb96ecce562818b8e29f375417668124cc",
+        "sectionSha256": "a9f0dedc4bc5d516d64be2f0660e0a019f5388b91ffc92622084ca8e312323ca",
+        "commandSha256": "28c9cb818a6d6d92acfbe4da3715f01bc2cc280a01714ec7c8681ef2f4e48287",
+        "sourceInstall": true,
+        "cargoBin": true,
+        "uninstallLocalBin": true
+      },
+      "402196448c447c2a952fa4c4cf8ba919f45cec18": {
+        "revision": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+        "sectionSha256": "351395eb8ede9412b6d15e2a115de665c43858d11d6d904b81c038198b54e9ce",
+        "commandSha256": "28c9cb818a6d6d92acfbe4da3715f01bc2cc280a01714ec7c8681ef2f4e48287",
+        "sourceInstall": true,
+        "cargoBin": true,
+        "uninstallLocalBin": true
+      }
+    }
+  }
+}

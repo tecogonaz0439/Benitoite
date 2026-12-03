@@ -1,0 +1,5 @@
+// spec: 01-03 Resolution of unqualified names
+function main() -> Unit
+  bind _ <- Some(1)
+  return ()
+end function

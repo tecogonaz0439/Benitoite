@@ -5,7 +5,7 @@ import Benitoite.Interval.BudgetIndependentSound
 # 独立入力にも未認定 call の除外を保存する
 
 既存の IndependentResult.Sound を変更せず、同じ保存列へ別の不変条件を与える。
-（設計書 01-12「区間解析の独立入力の保存と保証」）。
+（設計書 01-12「Saving and guaranteeing independent inputs in interval analysis」）。
 -/
 namespace Benitoite.Interval.BudgetAnalysis
 open Benitoite.Surface Benitoite.Release Budget

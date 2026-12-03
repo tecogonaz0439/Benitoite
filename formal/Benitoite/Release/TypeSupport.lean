@@ -4,7 +4,7 @@ import Benitoite.Release.TypeComposition
 # 型と効果の再帰的な支持
 
 Fail内部の型と潜在効果まで、現れる名前と行を同じ述語で制限する。
-正規化・移動・同時代入で支持を保つ（設計書 07-04「01-12 との対応」）。
+正規化・移動・同時代入で支持を保つ（設計書 07-04「Correspondence with 01-12」）。
 -/
 namespace Benitoite.Release
 

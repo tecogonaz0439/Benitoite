@@ -1,7 +1,7 @@
 import Benitoite.Interval.BudgetWhole
 
-/- 予算付き解析の独立期待値（設計書 01-12「区間解析の予算付きの式とフロー」、
-   02-05「区間解析の駆動と予算」）。実行定義・定理・公理は変更しない。
+/- 予算付き解析の独立期待値（設計書 01-12「Budgeted expressions and flow for interval analysis」、
+   02-05「Driver and budgets for interval analysis」）。実行定義・定理・公理は変更しない。
    再生成は同じディレクトリの README.md と regenerate-reference.py を参照する。 -/
 open Benitoite.Surface Benitoite.Release Benitoite.Interval
 open Budget BudgetAnalysis

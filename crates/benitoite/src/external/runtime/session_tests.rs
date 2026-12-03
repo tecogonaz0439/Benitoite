@@ -1,5 +1,5 @@
 //! 共有の準備の鍵と寿命を、実行入口と実コンポーネントで確かめる
-//! （設計書 03-10「実行」）。
+//! （設計書 03-10「Execution」）。
 // テストの失敗は panic で表す（AGENTS.md「`#[allow]` を書いてよい箇所」）。
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 

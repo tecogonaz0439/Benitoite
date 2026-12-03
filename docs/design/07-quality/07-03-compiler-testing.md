@@ -1,555 +1,613 @@
-# 処理系のテスト戦略
+# Compiler testing strategy
 
 
-## 目的と範囲
+## Purpose and scope
 
-テストの設計の原則、ゴールデンテスト、型検査器・VM のテスト、fuzzing、言語仕様の例の検査、実装の規約と静的な検査を定める。ロードマップの完了条件として挙げた受け入れ例と、言語仕様の各項目とを対応づける方針も扱う。
+This chapter specifies test design principles, golden tests, type checker and VM tests, fuzzing, checking specification examples, and implementation conventions and static checks. It also covers the policy for mapping acceptance examples listed as roadmap completion conditions to specification items.
 
-ランダムに生成した型の付くプログラムで反例を探すことは、形式検証の段階 1 として行う（[ロードマップ](../00-overview/00-03-roadmap.md)の「形式検証の範囲」）。後述の「差分テスト」に、その要点だけを書く。初回リリース版の後に実験的として加えた外部の関数は、`testdata/external/` のゴールデンで照合・実行・失敗を、`tests/external_signals.rs` でプロセス全体のシグナルと中断を確かめる。
+Searching for counterexamples with randomly generated well-typed programs is carried out as stage 1 of formal verification ("Scope of formal verification" in [Roadmap](../00-overview/00-03-roadmap.md)). Only its key points are written in "Differential testing" below. For external functions added as experimental features after the first release, `testdata/external/` golden tests verify declaration matching, execution, and failures, while `tests/external_signals.rs` verifies process-wide signals and interruption.
 
-## 前提
+## Background
 
-処理系のテストは、Rust の標準のテストの仕組みで書き、`cargo test` で実行する。テストは、処理系を別のプロセスとして起動せず、処理系の Rust の API を直接呼んで検査と実行を行う。ただし、プロセス全体に関わる次の振る舞いは、API からは確かめられないので、CLI を別のプロセスとして起動するテストで確かめる。
+Compiler tests are written with Rust's standard testing framework and run via `cargo test`. Tests do not launch the language implementation as a separate process; they invoke the language implementation's Rust API directly to check and run programs. However, the following process-wide behaviors cannot be verified through the API and are instead verified by tests that launch the CLI as a separate process:
 
-- panic hook の設定と、処理系の不具合の報告が標準エラー出力に出る順序（[ランタイム](../02-impl/02-09-runtime.md)の「panic 境界」）。そのテストでは、開発用の環境変数 `BENITOITE_DEV_PANIC` で意図して panic を起こす。
-- 中断の要求（`SIGINT`・`SIGTERM`）を受けたときの振る舞い。後述の「中断の要求のテスト（初回リリース版）」で定める。
+- Setting the panic hook and the order in which internal error reports are written to standard error ("Panic boundary" in [Runtime](../02-impl/02-09-runtime.md)). That test triggers a panic intentionally via the development environment variable `BENITOITE_DEV_PANIC`.
+- Behavior upon receiving an interrupt request (`SIGINT`, `SIGTERM`), specified in "Interrupt request testing (first release)" below.
 
-API を呼ぶテストは、本番と同じ IO の実装で実行する。標準出力と標準エラー出力はメモリに捕らえ、ファイルはテストごとの一時ディレクトリに置いて、そこを作業ディレクトリにする。外部コマンドは実際に起動し、ネットワークの操作も実際に行う（後述の「HTTP のテスト（初回リリース版）」）。テスト用の実装に差し替えられる部品は、スケジューラの次に進めるタスクを選ぶ部品・時計・作業用のスレッドに出す仕事の実行（後述の「順序を与えるスケジューラと仮想の時間（初回リリース版）」）と、ネットワークの失敗の表（後述の「HTTP のテスト（初回リリース版）」）だけである。
+Tests calling the API run with the same IO implementation as production. Standard output and standard error are captured in memory, and files are placed in a per-test temporary directory used as the working directory. External commands are actually launched, and network operations are actually performed ("HTTP testing (first release)" below). The only components swappable for test implementations are the scheduler component that chooses the next task to advance, the clock, execution of work submitted to worker threads ("Ordered scheduler and virtual time (first release)" below), and the network failure table ("HTTP testing (first release)" below).
 
-## 仕様
+## Specification
 
-### テストの設計の原則
+### Test design principles
 
-【決定】処理系のテストは、Vladimir Khorikov『Unit Testing Principles, Practices, and Patterns』（邦訳『単体テストの考え方/使い方』）の考え方に沿った次の原則で書く。新しいテストは、プロジェクトのスキル `test-audit`（`.claude/skills/test-audit/`）の作成時の関門を通してから加える。同書の要約は、原典の該当箇所で確かめていない（docs/todo の TODO-160）。
+[Decision] Compiler tests are written according to the following principles, aligned with Vladimir Khorikov's *Unit Testing Principles, Practices, and Patterns* (Japanese translation: *Tantai Tesuto no Kangaekata/Tsukaikata*). New tests are added only after passing the creation gate of the project's `test-audit` skill (`.claude/skills/test-audit/`). This summary of the book has not been verified against the corresponding passages of the original text (TODO-160 in docs/todo).
 
-【方針】原則は次のとおりである。
+[Provisional] The principles are as follows:
 
-- **テストの価値**: テストは維持の費用がかかる。退行を捕まえる力、振る舞いを変えない作り直しに耐えること、速いフィードバック、読みやすさの四つで価値を判断する。作り直しに耐えることは、ほかの性質と引き換えに手放さない。
-- **確かめるもの**: 観察可能な振る舞い（observable behavior）を確かめ、実装の詳細（implementation detail）を確かめない。処理系では、観察可能な振る舞いは、各段の公開の関数と型が返す結果、診断、スクリプトの出力と終了状態である。段の中の非公開の関数や、中間のデータの並びの順序などは確かめない。
-- **テストの単位**: テストの単位は、クラスや関数ではなく、振る舞いの単位である。処理系の中の段や型を、テストダブル（test double）で置き換えない。
-- **テストダブルを使う範囲**: テストダブルは、処理系の外にあり、処理系が管理しない依存（ファイル・プロセス・標準出力・環境変数など）にだけ使う。処理系では、前述の「前提」に挙げた差し替えの部品（タスクを選ぶ部品・時計・作業用のスレッドに出す仕事の実行・ネットワークの失敗の表）がこれに当たる。ファイル・プロセス・標準出力は置き換えず、一時ディレクトリと出力の捕捉で隔てる。
-- **確かめ方の優先順位**: 出力を確かめるテストを最も優先し、次に状態を確かめるテスト、最後に呼び出しのやり取りを確かめるテストとする。処理系の段の多くは外部に作用しない関数なので、出力を確かめるテストで書ける。
-- **網羅率**: 網羅率を目標にしない。網羅率は、テストの足りない箇所を探す手がかりとしてだけ使う。
-- **テストの形**: 準備・実行・確認（Arrange・Act・Assert）の三つの部分に分けて書く。似た場合は、表の形のテスト（パラメータを並べたテスト）の行として足す。
-- **持ち主の境界**: 一つの契約は、最も適した境界の一つのテストで守る。別の層にテストを足すのは、その層に固有の危険があるときに限る。持ち主の境界は、次の三つである。
-  1. 処理系の各段（モジュールの読み込み、字句解析、構文解析、名前解決、型検査、脱糖、判定の木への変換、コード生成、VM、VM のスケジューラ、ランタイム、フォーマッタ）の公開の関数と型。ランタイムには永続コレクションを含み、リストを単純なモデルと突き合わせるテストはその公開の関数を境界にする。段の中の非公開の関数は、境界ではない。ただし、ヒープの内部の層の入口（`runtime::heap::core`）は、`unsafe` の不変条件を確かめるテストの境界とする。
-  2. CLI のゴールデンテスト。
-  3. 言語仕様の例の検査と、参照インタプリタとの差分テスト。
-- **退行テスト**: 不具合を直したときに足すテストは、直す前のコードで失敗し、直した後に通ることを確かめてから加える。
+- **Test value**: Tests carry maintenance cost. Value is judged along four pillars: protection against regressions, resistance to behavior-preserving refactoring, fast feedback, and readability. Resistance to refactoring is not traded away for other properties.
+- **What to verify**: Verify observable behavior and do not verify implementation details. In the language implementation, observable behavior consists of the results returned by public functions and types of each stage, diagnostics, and script output and exit status. Private functions within stages and internal ordering of intermediate data are not verified.
+- **Unit of testing**: The unit of testing is a unit of behavior, not a class or function. Stages and types inside the language implementation are not replaced with test doubles.
+- **Where test doubles are used**: Test doubles are used only for dependencies outside the language implementation that it does not manage (files, processes, standard output, environment variables, etc.). In the language implementation, this corresponds to the swappable components listed in "Background" above (the task-choosing component, clock, worker-thread job execution, and network failure table). Files, processes, and standard output are not replaced; they are isolated via temporary directories and output capture.
+- **Verification priority**: Prioritize output-based verification first, state-based verification second, and communication-based verification last. Because most stages of the language implementation are functions without external effects, they can be written as output-based tests.
+- **Coverage**: Do not treat coverage as a target. Use coverage only as a cue to find under-tested areas.
+- **Test structure**: Organize tests into three sections: Arrange, Act, and Assert. Add similar cases as rows of a table-driven (parameterized) test.
+- **Ownership boundaries**: Protect each contract with a single test at the most suitable boundary. Add a test at another layer only when that layer carries a distinct risk. The three ownership boundaries are:
+  1. Public functions and types of each stage of the language implementation (module loading, lexical analysis, parsing, name resolution, type checking, desugaring, decision-tree lowering, code generation, VM, VM scheduler, runtime, formatter). The runtime includes persistent collections, and tests checking lists against a simple model use those public functions as their boundary. Private functions within a stage are not boundaries. However, the entry point of the heap's internal layer (`runtime::heap::core`) is a test boundary for verifying `unsafe` invariants.
+  2. CLI golden tests.
+  3. Specification example checks and differential testing against the reference interpreter.
+- **Regression tests**: Before adding a test when fixing a bug, confirm that it fails on the unfixed code and passes after the fix.
 
-【決定】持ち主の境界は、前述の三つとする。持ち主の境界は本章で定め、スキル `test-audit` の「持ち主の境界」の節は本章と同じ内容を書く。二つが食い違ったときは本章を正とし、スキルを直す。
+[Decision] The ownership boundaries are the three listed above. Ownership boundaries are specified in this chapter, and the "Ownership boundaries" ("持ち主の境界") section of the `test-audit` skill states the same content. If the two diverge, this chapter is authoritative and the skill is updated.
 
-【方針】テストが増えたときは、`test-audit` の監査の手順で、価値の低いテストを定期的に整理する。整理の時期は、改造を終えるときとする。
+[Provisional] As tests accumulate, low-value tests are pruned periodically following the audit procedure of `test-audit`. Pruning takes place at the end of a change.
 
-### テストの種類
+### Test kinds
 
-【方針】処理系のテストは、次の種類を基本とする。
+[Provisional] Compiler tests are built on the following kinds:
 
-| 種類 | 内容 |
+| Kind | Content |
 |---|---|
-| 段ごとの単体テスト | 字句解析（改行の判定を含む）、構文解析（AST の形、誤りからの回復）、名前解決、型検査（制約と診断）、脱糖、判定の木への変換、コード生成、VM の命令、ランタイムを、段ごとに Rust のテストで確かめる |
-| ゴールデンテスト（golden test） | スクリプトを `check` または `run` し、結果を期待値のファイルと比べる |
-| 差分テスト | 同じスクリプトを、参照インタプリタと VM で実行して結果を比べる |
-| IO の方式のテスト | 同じスクリプトを、IO の二つの方式で実行して結果を比べる |
-| コア IR の検査 | 脱糖の結果に、コア計算の型付け規則で型が付くことを確かめる |
-| fuzzing（ファジング） | 任意の入力で、処理系の検査の段が不具合を起こさないことを確かめる |
+| Per-stage unit tests | Verify lexical analysis (including newline handling), parsing (AST shape and error recovery), name resolution, type checking (constraints and diagnostics), desugaring, decision-tree lowering, code generation, VM instructions, and runtime per stage using Rust tests |
+| Golden tests | Run `check` or `run` on a script and compare the result against expected output files |
+| Differential testing | Run the same script on the reference interpreter and the VM and compare their results |
+| IO mode tests | Run the same script under both IO modes and compare their results |
+| Core IR checking | Verify that desugaring output type-checks under the typing rules of the core calculus |
+| Fuzzing | Verify that checking stages of the language implementation suffer no internal errors on arbitrary input |
 
-### テストの種類（初回リリース版）
+### Test kinds (first release)
 
-【方針】初回リリース版では、前述の種類を次のように広げ、種類を二つ加えた。各行の詳細は、右の列に示した節で定める。
+[Provisional] In the first release, the kinds above are extended as follows and two new kinds are added. Details for each row are specified in the section named in the right-hand column.
 
-| 種類 | 初回リリース版で加えるもの | 詳細 |
+| Kind | Additions in the first release | Details |
 |---|---|---|
-| 段ごとの単体テスト | モジュールの読み込み（根のディレクトリの下のファイルの探索、循環する import の診断）、パターンの拡張を含む判定の木への変換、フォーマッタ、VM のスケジューラ、ランタイムの永続コレクション。スケジューラは、切り替える順序を指定できるスケジューラで確かめる（[仮想機械](../02-impl/02-08-vm.md)の「タスクの切り替え」）。リストは単純なモデルと突き合わせる | 後述の「ほかの章が求めるテスト（初回リリース版）」 |
-| ゴールデンテスト | 複数のモジュールからなるスクリプト、`test`・`fmt`・`fmt-check` の方式、CLI のオプション。すべての `check` と `run` のテストで、フォーマッタの性質を確かめる | 後述の「ゴールデンテストの形式（初回リリース版）」 |
-| 差分テスト | 無作為に生成した型の付くプログラム | 後述の「差分テスト」 |
-| IO の方式のテスト | タスクを待たせる操作を含むスクリプト | 後述の「IO の方式のテスト」 |
-| コア IR の検査 | コア計算の初回リリース版の拡張（[コア計算と脱糖](../01-spec/01-12-core-calculus.md)の「初回リリース版の拡張」）の型付け規則 | 後述の「コア IR の検査」 |
-| fuzzing | モジュールの読み込み（複数のファイルからなる入力）とフォーマッタ | 後述の「fuzzing」 |
-| 中断の要求のテスト（新たに加える） | CLI を別のプロセスとして起動し、シグナルを送る | 後述の「中断の要求のテスト（初回リリース版）」 |
-| HTTP のテスト（新たに加える） | 同じスクリプトの中のループバックの通信 | 後述の「HTTP のテスト（初回リリース版）」 |
+| Per-stage unit tests | Module loading (discovering files under the root directory, diagnostics for cyclic imports), decision-tree lowering including pattern extensions, formatter, VM scheduler, and runtime persistent collections. The scheduler is verified with a scheduler whose switch order can be specified ("Task switching" in [Virtual machine](../02-impl/02-08-vm.md)). Lists are compared against a simple model | "Tests required by other chapters (first release)" below |
+| Golden tests | Multi-module scripts, `test`, `fmt`, and `fmt-check` modes, and CLI options. Formatter properties are verified on every `check` and `run` test | "Golden test format (first release)" below |
+| Differential testing | Randomly generated well-typed programs | "Differential testing" below |
+| IO mode tests | Scripts containing operations that suspend tasks | "IO mode testing" below |
+| Core IR checking | Typing rules of the core calculus first-release extensions ("First-release extensions" in [Core calculus and desugaring](../01-spec/01-12-core-calculus.md)) | "Core IR checking" below |
+| Fuzzing | Module loading (multi-file inputs) and formatter | "Fuzzing" below |
+| Interrupt request testing (newly added) | Launch the CLI as a separate process and send signals | "Interrupt request testing (first release)" below |
+| HTTP testing (newly added) | Loopback communication within a single script | "HTTP testing (first release)" below |
 
-### ゴールデンテスト
+### Golden tests
 
-【決定】ゴールデンテストは、スクリプトのファイルと、期待する結果のファイルを並べて書く。実際の結果で期待値のファイルを書き直す指定を用意する。
+[Decision] Golden tests place a script file alongside its expected-result files. A mode is provided to rewrite expected-result files with actual results.
 
-【方針】テストは、処理系のソースの `testdata/` の下に、区分ごとのディレクトリ（`lexical`、`syntax`、`names`、`types`、`effects`、`patterns`、`eval`、`io`、`acceptance` など）を作って置く。一つのテストは、同じ名前で拡張子の違う次のファイルからなる。
+[Provisional] Tests are placed under `testdata/` in the language implementation source tree, organized into category directories (`lexical`, `syntax`, `names`, `types`, `effects`, `patterns`, `eval`, `io`, `acceptance`, etc.). Each test consists of the following files sharing a base name with different extensions:
 
-| ファイル | 内容 | 必須 |
+| File | Content | Required |
 |---|---|---|
-| `<名前>.bnt` | スクリプト | 必須 |
-| `<名前>.mode` | `check`・`run`・`test`・`fmt`・`fmt-check` のどれか | 必須 |
-| `<名前>.exit` | 期待する終了状態（[CLI](../06-tooling/06-01-cli.md)の「終了状態」） | 必須。期待値の書き直しでは省いてよい |
-| `<名前>.stdout` | 期待する標準出力 | `run`・`test` のとき |
-| `<名前>.stderr` | 期待する、スクリプトが書いた標準エラー出力と `main` の `Result.Error` の文字列 | `run` で書くとき |
-| `<名前>.diag.json` | 期待する診断、実行時エラー、資源の不足の報告。JSON の形式（[診断エンジン](../02-impl/02-10-diagnostics.md)）で、一行に一つ | 報告があるとき |
-| `<名前>.args` | スクリプトに渡すコマンドライン引数。一行に一つ | 任意 |
-| `<名前>.stdin` | スクリプトの標準入力に与えるバイト列。ないときは空の入力を与える | 任意 |
-| `<名前>.files/` | テストの一時ディレクトリ（作業ディレクトリ）に写すファイルとディレクトリ | 任意 |
-| `<名前>.text.stderr` | 期待する、文章の形式の診断 | 任意。文章の体裁を確かめるテストだけに置く |
-| `<名前>.text.stdout` | 期待する、文章の形式の標準出力（`test` の報告） | `test` のとき任意。文章の体裁を確かめるテストだけに置く |
+| `<name>.bnt` | Script | Required |
+| `<name>.mode` | One of `check`, `run`, `test`, `fmt`, or `fmt-check` | Required |
+| `<name>.exit` | Expected exit status ("Exit status" in [CLI](../06-tooling/06-01-cli.md)) | Required; may be omitted when rewriting expected outputs |
+| `<name>.stdout` | Expected standard output | For `run` and `test` |
+| `<name>.stderr` | Expected standard error written by the script and `main`'s `Result.Error` string | When `run` writes to stderr |
+| `<name>.diag.json` | Expected diagnostics, runtime errors, and resource exhaustion reports, one JSON object per line ([Diagnostics engine](../02-impl/02-10-diagnostics.md)) | When reports are emitted |
+| `<name>.args` | Command-line arguments passed to the script, one per line | Optional |
+| `<name>.stdin` | Byte sequence supplied to the script's standard input; empty if absent | Optional |
+| `<name>.files/` | Files and directories copied into the test's temporary directory (working directory) | Optional |
+| `<name>.text.stderr` | Expected text-format diagnostics | Optional; placed only in tests verifying text formatting |
+| `<name>.text.stdout` | Expected text-format standard output (`test` reports) | Optional for `test`; placed only in tests verifying text formatting |
 
-診断は JSON の形式で比べ、文言・コード・位置・補助の位置・注記・修正案がすべて一致することを求める。文章の形式の体裁は、少数のテストの `.text.stderr` で確かめる。
+Diagnostics are compared in JSON format, requiring exact agreement on message, code, primary span, secondary spans, notes, and suggestions. Text-format presentation is verified via `.text.stderr` on a small number of tests.
 
-スクリプトの先頭のコメントに、そのテストが確かめる仕様の項目を書く（`// spec: 01-05 網羅性の検査` など）。一つのテストが複数の項目を確かめてよい。
+Leading comments in the script record the specification items verified by the test (such as `// spec: 01-05 Exhaustiveness checking`). A single test may verify multiple items.
 
-### ゴールデンテストの形式（初回リリース版）
+### Golden test format (first release)
 
-【決定】初回リリース版では、ゴールデンテストの置き方と方式を次のように広げる。前述の表のファイルは、そのまま使う。
+[Decision] In the first release, golden test layout and modes are extended as follows. Files in the table above continue to be used as before.
 
-| ファイル | 内容 | 必須 |
+| File | Content | Required |
 |---|---|---|
-| `<名前>/` | `<名前>.bnt` の代わりに置くディレクトリ。実行を始めるファイル `main.bnt` と、それが取り込むモジュールを入れる。処理系にはディレクトリを与える（[CLI](../06-tooling/06-01-cli.md)の「ディレクトリの指定（初回リリース版）」）。期待値のファイルはディレクトリの隣に置く | `<名前>.bnt` かこのディレクトリのどちらか |
-| `<名前>.mode` | `check`・`run` に加えて、`test`・`fmt`・`fmt-check` のどれか | 必須 |
-| `<名前>.options` | CLI のオプション（`--deny-warnings` など）。一行に一つ | 任意 |
-| `<名前>.formatted` | 期待する整形の結果。スクリプトがディレクトリのときは、同じ構成のディレクトリ `<名前>.formatted/` | `fmt` のとき |
+| `<name>/` | Directory placed in place of `<name>.bnt`, containing the starting file `main.bnt` and modules it imports. The directory is passed to the language implementation ("Specifying directories (first release)" in [CLI](../06-tooling/06-01-cli.md)). Expected files are placed next to the directory | Either `<name>.bnt` or this directory |
+| `<name>.mode` | One of `test`, `fmt`, or `fmt-check` in addition to `check` and `run` | Required |
+| `<name>.options` | CLI options (such as `--deny-warnings`), one per line | Optional |
+| `<name>.formatted` | Expected formatting result; for a directory script, a directory `<name>.formatted/` with the same layout | For `fmt` |
 
-対応する元のスクリプトがない `.formatted` のファイルと、`fmt` 以外の方式のケースに置いた `.formatted` は、実行器が誤りにする。環境変数 `BENITOITE_BLESS=1` を与えた期待値の書き直しでは、それらを削除する。書き直しでは `.exit` がなくてもよく、実際の終了状態を書く。`fmt` の方式で冪等性の確かめが失敗したテストは、期待値を書き直さない。
+A `.formatted` file with no corresponding source script, or a `.formatted` placed on a case whose mode is not `fmt`, is treated as an error by the runner. When rewriting expected outputs with `BENITOITE_BLESS=1`, such files are deleted. When rewriting, `.exit` may be absent, and the actual exit status is written. A `fmt` test whose idempotence check fails does not have its expected output rewritten.
 
-方式ごとに確かめるものは、次のとおりである。
+What is verified for each mode is as follows:
 
-| 方式 | 確かめるもの |
+| Mode | What is verified |
 |---|---|
-| `test` | 終了状態、`.stdout` のテストの結果の報告と集計（[利用者プログラムのテスト](../06-tooling/06-04-test-runner.md)の「結果の報告」）、検査の誤りの診断 |
-| `fmt` | 整形の結果が `.formatted` と一致することと、実際の整形の結果を再び整形しても変わらないこと（冪等性）。構文の誤りで整形できないファイルは、冪等性の確認から除く。整形は、テストの一時ディレクトリに写したものに対して行い、元のファイルを変えない |
-| `fmt-check` | `--check` を指定したときの終了状態と標準エラー出力 |
+| `test` | Exit status, test result reports and summary in `.stdout` ("Reporting results" in [User program testing](../06-tooling/06-04-test-runner.md)), and checking error diagnostics |
+| `fmt` | That formatting output matches `.formatted` and that re-formatting the actual output leaves it unchanged (idempotence). Files that cannot be formatted due to syntax errors are excluded from the idempotence check. Formatting runs on a copy in the test's temporary directory and does not alter the original file |
+| `fmt-check` | Exit status and standard error when `--check` is specified |
 
-【決定】`check` と `run` のすべてのゴールデンテストについて、テストの実行器が次の二つを自動で確かめる。
+[Decision] For every `check` and `run` golden test, the test runner automatically verifies the following two properties:
 
-- `fmt` の結果を `check` したときに、元のスクリプトと同じ診断が出る。
-- `fmt` を二度適用しても、二度目で変わらない（冪等性）。
+- Running `check` on the `fmt` output produces the same diagnostics as the original script.
+- Applying `fmt` twice leaves the output unchanged on the second pass (idempotence).
 
-【方針】整形で位置が変わるので、同じ診断かどうかは、診断のコードと文言の並びで比べ、位置は比べない。構文の誤りがあるスクリプトは `fmt` が書き換えないので、この二つの確認から除く。
+[Provisional] Because formatting changes spans, diagnostic equality is checked by comparing the sequence of diagnostic codes and messages without comparing spans. Scripts with syntax errors are excluded from these two checks because `fmt` does not rewrite them.
 
-【方針】初回リリース版では、区分のディレクトリに次のものを加える。
+[Provisional] In the first release, the following category directories are added:
 
-| 区分 | 主な内容 |
+| Category | Main content |
 |---|---|
-| `modules` | モジュールと import、公開、根のディレクトリ、ディレクトリを指定した実行 |
-| `traits` | 型クラスの宣言と実装、制約、上位の型クラス |
-| `handlers` | 利用者が定義するエフェクトとハンドラ、組み込みの操作の差し替え |
-| `concurrency` | タスク、`TaskGroup`、取り消し、失敗の伝わり方 |
-| `network` | HTTP のサーバとクライアント（後述の「HTTP のテスト（初回リリース版）」） |
-| `stdlib` | 標準ライブラリのモジュールの関数 |
-| `warnings` | 警告と `--deny-warnings`（後述の「警告のテスト（初回リリース版）」） |
-| `test` | `test` の方式 |
-| `fmt` | `fmt` と `fmt-check` の方式 |
+| `modules` | Modules and imports, visibility, root directories, and running by specifying a directory |
+| `traits` | Type class declarations and implementations, constraints, and superclasses |
+| `handlers` | User-defined effects and handlers, and substituting built-in operations |
+| `concurrency` | Tasks, `TaskGroup`, cancellation, and failure propagation |
+| `network` | HTTP server and client ("HTTP testing (first release)" below) |
+| `stdlib` | Functions of standard library modules |
+| `warnings` | Warnings and `--deny-warnings` ("Warning tests (first release)" below) |
+| `test` | `test` mode |
+| `fmt` | `fmt` and `fmt-check` modes |
 
-【方針】`concurrency` と `network` のテストのスクリプトは、出力の順序がタスクを切り替える時機によらないように書く（`Task.all` の結果を受け取ってから書くなど）。タスクを切り替える順序そのものは、段ごとの単体テストで、切り替える順序を指定できるスケジューラを使って確かめる（[仮想機械](../02-impl/02-08-vm.md)の「タスクの切り替え」）。
+[Provisional] Scripts in `concurrency` and `network` tests are written so that output order does not depend on task-switching timing (for example, printing after receiving the result of `Task.all`). Task-switching order itself is verified in per-stage unit tests using a scheduler whose switch order can be specified ("Task switching" in [Virtual machine](../02-impl/02-08-vm.md)).
 
-### 差分テスト
+### Differential testing
 
-【決定】同じプログラムを参照インタプリタと VM で実行し、結果を突き合わせる差分テストを行う。参照インタプリタは、VM と値の実装を共有しない。共有すると、値の実装の不具合が両方に同じく現れ、差分テストで見つからないからである。ただし、組み込みの関数の本体は、参照インタプリタも VM と同じ実装を呼ぶ（[仮想機械](../02-impl/02-08-vm.md)の「参照インタプリタ」）。したがって、差分テストは評価・値の表現・ヒープ・VM の不具合を見つける手段であり、組み込みの関数の不具合は見つけない。組み込みの関数は、関数ごとの単体テストで確かめる。ただし、応答を組み立てるだけの `Task`・`TaskGroup` の七つの組み込みの関数は、スクリプトの受け入れテストで確かめ、独立した境界条件（`Task.withTimeout` の期限の正規化）だけを単体テストにする。
+[Decision] Differential testing runs the same program on both the reference interpreter and the VM and compares their results. The reference interpreter shares no value implementation with the VM, because sharing would cause bugs in value implementation to appear identically in both and escape differential testing. However, built-in function bodies call the same implementation in the reference interpreter as in the VM ("Reference interpreter" in [Virtual machine](../02-impl/02-08-vm.md)). Therefore, differential testing finds bugs in evaluation, value representation, heap, and VM, and does not find bugs in built-in functions. Built-in functions are verified by per-function unit tests. However, the seven `Task` and `TaskGroup` built-in functions that only assemble responses are verified by script acceptance tests, with only independent boundary conditions (deadline normalization in `Task.withTimeout`) covered by unit tests.
 
-【方針】差分テストの対象は、`run` のゴールデンテストと、[性能](07-02-performance.md)のベンチマーク（入力を小さくしたもの）のうち、タスクを起動する組み込みの関数を使わないものとする。タスクはコア計算に含まれず、参照インタプリタはタスクを起動する組み込みの関数を実行しない（[中間表現と脱糖](../02-impl/02-06-ir-and-lowering.md)の「参照インタプリタの範囲」）。
+[Provisional] Differential testing covers `run` golden tests and benchmarks from [Performance](07-02-performance.md) (with reduced inputs) that do not use task-spawning built-in functions. Tasks are not part of the core calculus, and the reference interpreter does not execute task-spawning built-in functions ("Scope of the reference interpreter" in [Intermediate representations and desugaring](../02-impl/02-06-ir-and-lowering.md)).
 
-【決定】通常値の共有は差分比較から外す理由にしない。橋渡しの境界では、引数全体で同じ対象を再利用することと、戻り値の共有を独立に確認する。構成子のタグと種類の区別、呼び出し間の世代の拒否、回収後の読み直しも検査する。深い共有入力は小さい整数・真偽の観察結果で VM と参照評価を照合し、構造全体の等値の再走査を橋渡しの検査に混ぜない。String・Bytes・List の構築器の copy 後の追記は、実 Host の snapshot と共有する子の内容を独立した文字列・バイト列・並びの期待値で照合し、GC 後にも確認する。抽象ストアの定理だけを物理表現の根拠にしない。
+[Decision] Sharing of ordinary values is not treated as a reason to exclude a case from differential comparison. At the bridging boundary, reusing the same object across arguments and sharing in return values are verified independently. Constructor tag and kind distinctions, rejection of cross-call generations, and re-reading after collection are also checked. Deep shared inputs compare VM and reference evaluation via small integer or boolean observations, without mixing full structural equality re-traversal into bridging checks. Post-copy appends on `String`, `Bytes`, and `List` builders are checked against independent string, byte-sequence, and sequence expectations for both the real host snapshot and shared children, and verified again after GC. Abstract store theorems alone are not treated as evidence of physical representation.
 
-差分比較から外した理由ごとの件数と名前、および回収の強制の構成でゴールデンテストから除いたケースの件数と名前は、`CARGO_TARGET_TMPDIR` の下の `golden-summary.txt`（回収の強制の構成では `golden-summary-gc-stress.txt`）で確認できる。最後の実行の集計を残し、ファイルの先頭に、その実行のフィルタと選んだ件数も記録する。
+Per-reason counts and names of cases excluded from differential comparison, as well as counts and names of cases excluded from golden tests under the forced-collection configuration, can be checked in `golden-summary.txt` under `CARGO_TARGET_TMPDIR` (`golden-summary-gc-stress.txt` under forced collection). The summary of the last run is retained, with that run's filter and selected count recorded at the top of the file.
 
-【方針】比べるのは、標準出力と標準エラー出力に書いた内容、終わり方（値で終わったか、どの種類の実行時エラーで止まったか）、実行時エラーの位置である。資源の不足で止まるゴールデンテストのスクリプトは、比べる対象から外す。ベンチマークは正常に終わること（値で終わること）を求め、資源の不足で止まったときも失敗とする。処理系の制限（`L` のコード）で止まることを期待するゴールデンテスト（期待する終了状態が 2 で、期待する診断に `L` のコードを含むもの）も、比べる対象から外す。処理系の制限は抽象機械の規則にないからである。期待していない処理系の制限に当たったときは、差分テストは失敗する。参照インタプリタが処理系の不具合（`Stop::Internal`）で止まったときも、差分テストは失敗する。結果が食い違ったときは、[コア計算と脱糖](../01-spec/01-12-core-calculus.md)の規則に照らして、どちらが誤っているかを調べる。
+[Provisional] Comparisons check standard output and standard error contents, how execution ended (whether it finished with a value or halted with which kind of runtime error), and the runtime error span. Golden test scripts expected to halt due to resource exhaustion are excluded from comparison. Benchmarks are required to end normally (with a value), and halting due to resource exhaustion is also treated as a failure. Golden tests expected to halt with an implementation limit (`L` code: expected exit status 2 and expected diagnostics containing an `L` code) are likewise excluded from comparison, because implementation limits are not part of the abstract machine rules. Hitting an unexpected implementation limit fails differential testing. Halting in the reference interpreter with an internal error (`Stop::Internal`) also fails differential testing. When results disagree, the rules of [Core calculus and desugaring](../01-spec/01-12-core-calculus.md) are consulted to determine which side is wrong.
 
-【方針】長いリストに標準ライブラリの高階関数を使う `list_hof_long` は、差分比較から外す。理由: 参照インタプリタは組み込みの関数を呼ぶたびに引数と結果のリストの全体を変換し、`List.map`・`filter`・`fold` の実装は要素ごとに組み込みの関数（`get`・`append`）を呼ぶので、コードからは、呼び出しごとの変換量はリストの長さに比例し、このケース全体の変換量は長さの二乗に比例すると見積もられる。2026-10-12 の測定では、要る根だけを読み、回収を予算に従わせた実装でも、5 万要素の差分比較が 300 秒の上限に達して終わらなかった。参照インタプリタは簡単さを優先する道具であり、このケースの値は VM 側のゴールデンの期待値で確かめる。
+[Provisional] `list_hof_long`, which runs standard library higher-order functions on a long list, is excluded from differential comparison. Rationale: The reference interpreter converts the entire argument and result lists on every built-in function call, and `List.map`, `filter`, and `fold` call built-in functions (`get`, `append`) per element; from the code, per-call conversion is proportional to list length and total conversion for this case is estimated to be quadratic in length. In a 2026-10-12 measurement, even an implementation reading only required roots and budgeting collections hit the 300-second limit without finishing differential comparison on 50,000 elements. The reference interpreter prioritizes simplicity, and this case's result is verified by the VM-side golden expectation.
 
-回収の強制の構成を除き、このケースの CLI の二方式の比較とコア IR の検査も行う。
+Except under the forced-collection configuration, this case still undergoes comparison of the two CLI IO modes and core IR checking.
 
-【決定】差分テストの対象に、無作為に生成した型の付くプログラムを加える。これは形式検証の段階 1 であり、参照インタプリタを実行可能な意味論として使う。反例から 01-12 の規則の誤りが分かったときは、規則を直す（[ロードマップ](../00-overview/00-03-roadmap.md)の「形式検証の範囲」、[形式意味論](07-04-formal-semantics.md)）。
+[Decision] Randomly generated well-typed programs are added as differential testing targets. This constitutes stage 1 of formal verification, using the reference interpreter as an executable semantics. When a counterexample reveals an error in the rules of 01-12, the rules are fixed ("Scope of formal verification" in [Roadmap](../00-overview/00-03-roadmap.md), [Formal semantics and verification](07-04-formal-semantics.md)).
 
-【決定】脱糖についての差分テストとして、処理系の脱糖と、性質 1 を証明した Lean の脱糖（[形式意味論](07-04-formal-semantics.md)）が、同じ入力に同じコアの項を作ることを確かめる。入力は、ゴールデンテストの入力と、無作為に生成したプログラム（形式化の範囲に収まる構文だけを使う設定で、固定の種の 1,000 件）である。処理系の側は、型の情報を付けた表層の構文と脱糖したコア IR を JSON に書き出し（統合テスト `tests/desugar_export.rs`）、Lean の実行ファイルが Lean の脱糖の結果と比べる。比べる前に、変数の名前と番号、`match` の行と分岐の表し方、比べない付随情報（型の注釈、由来、ラムダの番号と引数の名前）を揃える。書き出しは、処理系の脱糖が関数の戻り値の型で移す位置（末尾位置の `with` の本体から伝わる位置）の `return` と `match` の型の注釈を、関数の戻り値の型にする（01-12「型の情報を付けた表層の構文と型付け」）。形式化の範囲の外の要素を含む定義は、要素の名前とともに対象外として数える。`scripts/check-formal.sh` がこれをまとめて走らせ、範囲の内の定義が一致しなければ失敗する。理由: 性質 1 は Lean の脱糖についての定理なので、処理系の脱糖が Lean の脱糖と同じであることを確かめないと、処理系について何も言わないからである。
+[Decision] As differential testing for desugaring, the language implementation's desugaring and Lean's desugaring—for which property 1 is proved ([Formal semantics and verification](07-04-formal-semantics.md))—are verified to produce identical core terms on the same inputs. Inputs are golden test inputs and randomly generated programs (1,000 cases with a fixed seed, configured to use only syntax within the scope of the formalization). The language implementation exports elaborated surface syntax and desugared core IR to JSON (integration test `tests/desugar_export.rs`), and the Lean executable compares against Lean's desugaring result. Before comparing, variable names and numbers, `match` row and branch representations, and uncompared auxiliary metadata (type annotations, origins, lambda IDs, and parameter names) are normalized. The exporter sets the type annotation of `return` and `match` at positions where the language implementation's desugaring moves them with the function's return type (positions propagating from a `with` body in tail position) to the function's return type (01-12 "Elaborated surface syntax and surface typing"). Definitions containing elements outside the scope of the formalization are counted as out of scope together with the element names. `scripts/check-formal.sh` runs this end-to-end and fails if any in-scope definition disagrees. Rationale: Because property 1 is a theorem about Lean's desugaring, it says nothing about the language implementation unless the language implementation's desugaring is confirmed to agree with Lean's.
 
-【決定】形式化の段階 E（[形式意味論](07-04-formal-semantics.md)）が Lean の手順と検査の関数について証明した性質を処理系に結び付けるため、次の四つの検査を `scripts/check-formal.sh` に含める。入力は、四つ目の網羅性の手順の差分テストを除き、脱糖の差分テストと同じ入力のうち型検査を通ったもの（ゴールデンテストの 258 入力と無作為な 1,000 プログラム）である。理由: 段階 E の定理は Lean の定義についてのものなので、処理系の判定と出力が Lean の定義と一致することを入力ごとに確かめないと、処理系について何も言わないからである。
+[Decision] To connect the properties proved for Lean's procedures and checking functions in formalization stage E ([Formal semantics and verification](07-04-formal-semantics.md)) to the language implementation, the following four checks are included in `scripts/check-formal.sh`. Except for the fourth check (differential testing of the exhaustiveness procedure), inputs are the well-typed subset of the desugaring differential testing inputs (258 golden test inputs and 1,000 random programs). Rationale: Because stage E theorems are about Lean definitions, they say nothing about the language implementation unless its decisions and outputs are confirmed to match Lean's definitions per input.
 
-- 組み込みの関数の表の検査（Lean の実行ファイル `builtinCheck`）: 入力ごとに処理系の組み込みの関数とデータ型の宣言の表を書き出し、入力が使うすべての組み込みの関数と構成子が表にあって Lean の表現に変換できること、宣言から Lean が求めた型の要約（等値の型・鍵の型か）が処理系の書き出しと一致することを確かめる（約 9 万 3 千項目）。
-- 型検査を通ったプログラムの網羅性の確かめ（`coverageProgramDiff`）: 脱糖の書き出しに、照合する式の型と各分岐のガードの有無を加え、すべての `match`（約 1 万 6 千）とパターンを左辺に書いた束縛の文（約 6 千）について、Lean の手順が網羅と判定し、選ばれない選択肢がなく、束縛の左辺が必ず照合すると判定することを確かめる。`try` とレコードの更新が脱糖で作る照合は、型検査の網羅性の判定に対応しないので含めない。
-- 型検査の出力の検査（`surfaceCheckAll`）: 利用者の関数の定義と実装（約 4 万 9 千）を、Lean の表層の検査の関数で検査する。末尾位置の `match` で分岐がすべて抜けるとき、型検査は決めなかった型を既定の型のまま注釈に残しうるので、この場合に限り注釈を関数の戻り値の型に置き換えてから検査し、置き換えた数を書き出しの記録と比べる（分岐の値は使われないので、注釈は意味を持たない）。型を Lean の表現に変換できない組み込みの関数（`Task.await`・`TaskGroup.spawn`）を使う定義は、対象外として数える。
-- 網羅性の手順の差分テスト（`coverageDiff`）: 統合テスト `tests/coverage_export.rs` が、固定の種で無作為な型（データ型の宣言を含む）と分岐の並びを 10,000 件生成し、境界の入力 20 件（網羅性の誤りを期待するゴールデンテストと同じ形、`Integer` の両端、`Character` のサロゲートの前後、リストの長さの境）を加えて、処理系の網羅性の判定を直接呼んだ結果を書き出す。Lean の実行ファイルが、網羅しているか、反例の文字列、選ばれない選択肢の位置、覆っている分岐、束縛の左辺が必ず照合するかとその反例を比べる。網羅性の誤りを期待する入力は型検査を通らず脱糖の書き出しに現れないので、この差分テストで比べる。書き出しは、処理系の網羅性の判定の仕事量の予算（[型検査器](../02-impl/02-05-typechecker.md)の「本体の後の検査」）に当たった件数と、一回の判定の仕事量の最大を記録し、予算に当たった件数が 0 でなければ失敗する。予算に当たった入力は処理系が結果を出さず、Lean と比べられないからである。
+- Built-in function table check (Lean executable `builtinCheck`): exports the language implementation's table of built-in function and data type declarations per input, verifying that every built-in function and constructor used by the input appears in the table and converts to Lean's representation, and that the type summaries derived by Lean from declarations (whether an equality type or key type) match the language implementation's export (about 93,000 entries).
+- Exhaustiveness check on well-typed programs (`coverageProgramDiff`): adds the type of the matched expression and whether each branch has a guard to the desugaring export, verifying for all `match` expressions (about 16,000) and binding statements with patterns on the left-hand side (about 6,000) that Lean's procedure judges them exhaustive with no unreachable alternatives and judges binding left-hand sides as always matching. Matches synthesized by desugaring for `try` and record updates do not correspond to type-checker exhaustiveness checking and are excluded.
+- Checking type-checker output (`surfaceCheckAll`): checks user function definitions and implementations (about 49,000) with Lean's surface-checking function. When all branches of a `match` in tail position exit, the type checker can leave an unresolved type in the annotation as the default type; in this case only, the annotation is replaced with the function's return type before checking, and the replacement count is compared against the export record (because the branch value is unused, the annotation carries no meaning). Definitions using built-in functions whose types cannot be converted to Lean's representation (`Task.await`, `TaskGroup.spawn`) are counted as out of scope.
+- Differential testing of the exhaustiveness procedure (`coverageDiff`): integration test `tests/coverage_export.rs` generates 10,000 random types (including data type declarations) and branch sequences with a fixed seed, adds 20 boundary inputs (same shapes as golden tests expecting exhaustiveness errors, extremes of `Integer`, boundaries around `Character` surrogates, and list-length boundaries), and exports the results of calling the language implementation's exhaustiveness check directly. The Lean executable compares exhaustiveness, counterexample strings, positions of unreachable alternatives, covering branches, whether a binding left-hand side always matches, and its counterexample. Because inputs expecting exhaustiveness errors fail type checking and do not appear in the desugaring export, they are compared by this differential test. The export records the number of hits on the language implementation's exhaustiveness work budget ("Post-body checks" in [Type checker](../02-impl/02-05-typechecker.md)) and the maximum work of a single check, failing if the budget hit count is nonzero, since budget-hit inputs produce no result from the language implementation and cannot be compared with Lean.
 
-四つの検査のどれかで処理系と Lean の結果が違うとき、Lean の手順の燃料が尽きたとき、書き出しの読み込みに失敗したときは、スクリプトは失敗する。2026-10-11 の時点で、不一致と燃料切れは 0 件である。検査の関数が型検査の誤りを見つけられることは、処理系が 0.0.2 まで受け付けていた型検査の誤り（プレースホルダの引数の中の `return`・`try`・`resume`）の例を検査の関数が拒否することで確かめる（`formal/` の `Surface/CheckCounterexamples.lean`）。
+The script fails if any of the four checks shows a discrepancy between the language implementation and Lean, if a Lean procedure runs out of fuel, or if loading an export fails. As of 2026-10-11, discrepancies and fuel-exhaustion counts are 0. The checking function's ability to catch type-checking errors is verified by having it reject examples of type-checking bugs accepted by the language implementation up through 0.0.2 (`return`, `try`, and `resume` inside placeholder arguments; `Surface/CheckCounterexamples.lean` in `formal/`).
 
-【決定】区間解析の比較も `scripts/check-formal.sh` に含める。既存の六入口（脱糖・組み込みの表・通常網羅性・プログラム網羅性・surfaceCheck・surfaceCheckAll）と各独立交換を維持し、独立した `interval-corpus` の五 profile、実ソースの全関係定義の Rust/Lean 解析、閉じた対象入力の評価関係と実 VM を比較する。正常な型検査・解析対象外・Top・予算停止・未着手・未発見を分け、キー単位の候補と統合後の利用者向け警告、操作数・最大同時保持・停止位置と分類を照合する。独立期待値と実ソース由来の期待値、評価関係との比較と VM の独立期待値による照合の件数を混ぜない。具体的な範囲は [07-04「区間解析の独立交換の読者」](07-04-formal-semantics.md#区間解析の独立交換の読者)に定める。
+[Decision] Interval analysis comparison is also included in `scripts/check-formal.sh`. While retaining the existing six entry points (desugaring, built-in table, ordinary coverage, program coverage, `surfaceCheck`, `surfaceCheckAll`) and each independent exchange, it compares the five profiles of the independent `interval-corpus`, Rust/Lean analysis of all relevant definitions in real source, and the evaluation relation against the real VM on closed target inputs. Normal type checking, out-of-analysis-scope, `Top`, budget stop, unstarted, and undiscovered states are separated, verifying per-key candidates and merged user-facing warnings as well as operation counts, peak simultaneous retention, stop locations, and classifications. Counts are not mixed between independent expectations and real-source expectations, nor between evaluation-relation comparisons and VM checks against independent expectations. Concrete scope is specified in "Standalone exchange reader for interval analysis" in [Formal semantics and verification](07-04-formal-semantics.md#standalone-exchange-reader-for-interval-analysis).
 
-全比較は、脱糖・網羅性と別の `target/interval-diff/run-ID/` に区間の出力を保存する。実行前の入力ハッシュ、実行後の三出力先の全入力・全報告のハッシュと件数を manifest へ記録し、最後に読み戻す。全関係定義の対応漏れ・不一致・空の比較・全 Top だけの一致・解析の深さ除外を成功にしない。`Log.formatRecord` を直接使う公開利用の入力も、既存の六入口の報告と入力ハッシュで照合する。出力先と保存物は [formal/README.md「検査」](../../../formal/README.md#検査)に記す。理由: Lean のビルドだけでは Rust の解析と評価の接続を確かめられず、一部の入口の成功だけでは入力の欠落や古い報告の混入を見つけられないためである。
+Full comparison stores interval outputs in `target/interval-diff/run-ID/`, separate from desugaring and exhaustiveness. Pre-run input hashes and post-run hashes and counts of all inputs and reports across the three output destinations are recorded in a manifest and verified by reading back at the end. Missing correspondences for any relevant definition, mismatches, empty comparisons, all-`Top`-only agreement, or depth-based analysis exclusions are not treated as success. Public-use inputs directly calling `Log.formatRecord` are also verified against reports and input hashes of the existing six entry points. Output destinations and saved artifacts are documented in the "Checks" ("検査") section of [formal/README.md](../../../formal/README.md#検査). Rationale: Building Lean alone does not verify the connection between Rust analysis and evaluation, and partial entry-point success alone cannot detect missing inputs or stale reports mixed in.
 
-外部型を含むため Surface へ交換できない元定義は、全定義の manifest に `excluded`、理由 `externalType`、元定義とその別本体の件数・名前を残す。比較器は、その全本体の Rust の観測に警告候補、Top・Bottom 以外の整数区間、独立入力の警告候補がないことと、発見の完了を確認した場合だけ、理由付き除外を含む列挙の完了を認める。それ以外の交換不能や観測の欠落は不合格にする。除外した定義を削除したり、Top の本文に置き換えたりしない。同じ入力の交換できる全本体は、除外した本体を含む元の消費・保存・最大保持を入口状態に残して Lean と比較し、除外数を比較件数へ足さない。除外を認める根拠は、利用者へ出す警告の候補がないことである。独立入力の正常値と本体自身の Bottom は、この条件では比較しない。2026-10-27 の全比較の4入力・12元定義・16本体には、Top でも Bottom でもない独立入力の整数区間14件と Bottom の本体14件があり、Lean と未比較で残る。同じ除外が全件系統と manifest 系統へ現れるが、固有の除外数へ二重に足さない。
+Reasoned exclusions allowed in the all-definitions interval manifest are out-of-exchange range variables (`outsideRangeVariable`) and generated constructor-predicate functions (`outsideGeneratedTester`). Original definition and all alternate-body names are preserved, confirming that discovery and observation align for all bodies, candidates are empty, and ordinary integer intervals are only `Top` or `Bottom`. Remaining bodies are re-run from the original entry state including consumption, retention, and peak retention of excluded bodies, and comparison counts are tallied from bodies compared with Lean. Negative cases corrupt each of the four observation fields for every allowed reason and also verify rejection of unknown reasons. Detailed acceptance conditions are specified in "Resource record verification" in [Formal semantics and verification](07-04-formal-semantics.md#resource-record-verification).
 
-全件と独立プログラムの連結は、元ファイルへの相対パスを持つ索引として保存し、material・manifest・読者 corpus・観測の本文を複写しない。索引と参照先の両方を実行前後のハッシュ照合に含める。実ソースの比較で Lean へ渡した JSON 全文は、実行後に gzip で圧縮して残す。比較する入力・期待値・報告の件数は圧縮のために減らさない。
+Links between full cases and independent programs are stored as an index carrying relative paths to original files, without copying material, manifest, reader corpus, or observation bodies. Both the index and referenced files are included in pre- and post-run hash verification. Full JSON passed to Lean in real-source comparison is retained gzip-compressed after execution. Counts of compared inputs, expectations, and reports are not reduced for compression.
 
 
-【方針】全件の書き出しのテストには `#[ignore = "formal: ..."]` を付け、`scripts/check-formal.sh` が走らせる。区間専用の四書き出し（identity・manifest・range・vm）は通常のテストであり、同スクリプトがそれぞれ別の出力先へ一度ずつ実行する。水準なしの互換指定 long/full の `--include-ignored` でも書き出しは走るが、そのときは書き出しが処理系の不具合なく終わることだけを確かめる。新水準の long_only は formal の対象を選ばない。全比較の所要時間は関係状態ごとの実測を記録する。理由: 比べるには Lean のツールチェーンが要るので、Rust の普段の検査から分ける（07-04「道具と置き場所」）。
+[Provisional] Full export tests carry `#[ignore = "formal: ..."]` and are run by `scripts/check-formal.sh`. The four interval-specific exports (`identity`, `manifest`, `range`, `vm`) are ordinary tests that the same script runs once each into separate output destinations. Compatibility invocations without a level (`long`/`full` with `--include-ignored`) also run the exports, verifying only that export finishes without an internal error. `long_only` under the new levels does not select `formal` targets. Wall-clock times of full comparisons are recorded per relevant state. Rationale: Comparison requires the Lean toolchain and is therefore separated from routine Rust checks (07-04 "Tools and locations").
 
-### IO の方式のテスト
+### IO mode testing
 
-【方針】`run` のゴールデンテストのすべてを、IO の二つの方式（直接呼び出しと、要求と応答。[ランタイム](../02-impl/02-09-runtime.md)）で実行し、どちらの方式でも期待値と一致することを確かめる。
+[Provisional] All `run` golden tests are executed under both IO modes (direct call and request-response; [Runtime](../02-impl/02-09-runtime.md)), verifying that both modes match expected outputs.
 
-【方針】どちらの方式でも、組み込みの操作の応答に「待つ」があり、待つタスクはスケジューラの待ちの表に移り、操作が完了したら進められるタスクの待ち行列に戻る（[ランタイム](../02-impl/02-09-runtime.md)の「IO 実行器」）。この移り変わりも二つの方式で同じ結果になることを、`concurrency` と `network` の `run` のテストを両方の方式で実行して確かめる。
+[Provisional] In both modes, built-in operation responses include "wait", moving the waiting task to the scheduler's wait table and returning it to the runnable task queue once the operation completes ("IO executor" in [Runtime](../02-impl/02-09-runtime.md)). Agreement of these transitions across both modes is verified by running `concurrency` and `network` `run` tests under both modes.
 
-形式化との差分検査では、全入力を corpus 15・型表とプログラム網羅性の sidecar 7・独立した網羅性の入力（corpus と付随の型表・プログラム網羅性は版4）へ書き出し、六つの正式入口（desugarDiff・builtinCheck・coverageDiff・coverageProgramDiff・surfaceCheck・surfaceCheckAll）で比較する。入力識別子・除外理由・対象内の定義数・対象外の理由を manifest と照合する。名前・対応位置・穴・挿入の情報を壊した入力は、意図した契約の誤りとして拒否されることを確認する。
+In differential checking with formalization, all inputs are exported to corpus 15, type-table and program-coverage sidecar 7, and independent coverage inputs (version 4 for corpus and accompanying type table and program coverage), and compared across the six official entry points (`desugarDiff`, `builtinCheck`, `coverageDiff`, `coverageProgramDiff`, `surfaceCheck`, `surfaceCheckAll`). Input identifiers, exclusion reasons, in-scope definition counts, and out-of-scope reasons are verified against the manifest. Inputs with corrupted names, spans, holes, or insertion metadata are confirmed to be rejected as intended contract errors.
 
-### コア IR の検査
+### Core IR checking
 
-【方針】ゴールデンテストと差分テストで脱糖を通るすべてのスクリプトについて、脱糖の結果をコア IR の検査器（[中間表現と脱糖](../02-impl/02-06-ir-and-lowering.md)）にかけ、型が付くことを確かめる。型が付かなければ、処理系の不具合としてテストを失敗させる。
+[Provisional] For every script that passes through desugaring in golden tests and differential testing, the desugaring output is passed to the core IR checker ([Intermediate representations and desugaring](../02-impl/02-06-ir-and-lowering.md)) to verify that it type-checks. Failure to type-check fails the test as an internal error.
 
-### 派生した診断が出ないことのテスト
+### Testing absence of cascading diagnostics
 
-【方針】型検査は、関数の本体の中でも誤りの後に検査を続ける（[型検査器](../02-impl/02-05-typechecker.md)）。これを確かめるために、次のゴールデンテストを置く。
+[Provisional] Type checking continues checking inside function bodies after an error ([Type checker](../02-impl/02-05-typechecker.md)). To verify this, the following golden tests are included:
 
-- 一つの関数に、互いに独立した型の誤りが複数あるスクリプト。すべての誤りが報告されることを確かめる。
-- 一つの誤りが、後の式の型に波及しうるスクリプト（誤った型の変数を、後で何度も使うなど）。最初の誤りだけが報告されることを確かめる。
+- A script with multiple independent type errors in a single function, verifying that all errors are reported.
+- A script where a single error can propagate into the types of later expressions (such as reusing a variable with an erroneous type multiple times), verifying that only the first error is reported.
 
-期待値のファイルは診断の一覧すべてを持つので、余分な診断が出ればテストは失敗する。
+Because expected files hold the full list of diagnostics, any extra diagnostic fails the test.
 
-### fuzzing
+### Fuzzing
 
-【方針】cargo-fuzz で、字句解析・構文解析・名前解決・型検査に任意のバイト列と、既存のテストのスクリプトを変形したものを与える。確かめる性質は次のとおりである。
+[Provisional] Using `cargo-fuzz`, arbitrary byte sequences and mutations of existing test scripts are fed to lexical analysis, parsing, name resolution, and type checking. The properties verified are:
 
-- 処理系の不具合（Rust の panic、処理系の不具合の報告）が起きない。
-- すべての診断の span が、ソースの範囲の中にある。
-- 誤りがないと判定したスクリプトは、脱糖とコード生成を不具合なしに通る。
+- No internal error occurs (Rust panic or internal error report).
+- Every diagnostic's span lies within the source bounds.
+- Any script judged error-free passes through desugaring and code generation without internal errors.
 
-【方針】初回リリース版では、次の二つを fuzzing の対象に加える。
+[Provisional] In the first release, the following two targets are added to fuzzing:
 
-- モジュールの読み込み: 複数のファイルからなる入力（ファイルの名前と中身の組の並び）を、根のディレクトリの下に置いたものとして読み込み、型検査まで通す。確かめる性質は、前述の三つと同じである。
-- フォーマッタ: 任意の入力に `fmt` を適用する。処理系の不具合が起きないこと、構文の誤りのない入力について冪等性が成り立つこと、整形の前後で `check` の診断が同じであること（前述の「ゴールデンテストの形式（初回リリース版）」と同じ比べ方）を確かめる。
+- Module loading: multi-file inputs (sequences of file-name and content pairs) are loaded as if placed under a root directory and run through type checking. The properties verified are the same three as above.
+- Formatter: `fmt` is applied to arbitrary inputs, verifying that no internal error occurs, that idempotence holds for inputs without syntax errors, and that `check` diagnostics match before and after formatting (compared by the same rule as "Golden test format (first release)" above).
 
-【方針】fuzzing のクレートは、リポジトリの `fuzz/` に置く。cargo-fuzz は libFuzzer を使い、nightly の Rust のコンパイラを必要とする（[Rust Fuzz Book](https://rust-fuzz.github.io/book/cargo-fuzz/setup.html)）。ほかの検査は stable の Rust で行うので、`fuzz/` は Cargo のワークスペースから除き、fuzzing だけ nightly で実行する。
+[Provisional] The fuzzing crate is placed in `fuzz/` in the repository. `cargo-fuzz` uses libFuzzer and requires a nightly Rust compiler ([Rust Fuzz Book](https://rust-fuzz.github.io/book/cargo-fuzz/setup.html)). Because all other checks run on stable Rust, `fuzz/` is excluded from the Cargo workspace and only fuzzing runs on nightly.
 
-【方針】fuzzing は、後述の完了条件の検査には含めず、別に実行する。短時間の実行は `scripts/fuzz-short.sh` で行う。このスクリプトは、`scripts/fuzz-seed.sh` でゴールデンテストのスクリプトを変形の元の入力として写してから、各対象を短時間ずつ動かす。長時間の実行は、対象ごとに時間を指定して別に行う。
+[Provisional] Fuzzing is not included in the completion checks below and is run separately. Short runs use `scripts/fuzz-short.sh`, which runs `scripts/fuzz-seed.sh` to copy golden test scripts as mutation seeds and then runs each target for a short time. Long runs are performed separately per target with specified durations.
 
-### ほかの章が求めるテスト（初回リリース版）
+### Tests required by other chapters (first release)
 
-【決定】try の処置は、構文と整形の境界で処置・説明・改行と再解析を、型検査で戻り値・Show・説明の純粋性・Process.Exit を検査する。die の入力一回、成功側の未評価、説明→Show の順、ハンドラ後の情報の破棄、Direct/Request の結果、子タスクの取消しと解放は、それぞれの公開の実行境界で確認する。純粋な説明と表示の一回性は、結果だけでは区別できないため、独立した期待コアの失敗側の let でも確認する。CLI と test runner は文章・JSON の報告順、一回性、終了状態と次のテストの続行を確認する。これらは型保存の証明と分担し、裸の try の成功・失敗の検査も保つ。
+[Decision] For `try` failure actions, syntax and formatting boundaries check actions, messages, newlines, and re-parsing, while type checking checks return values, `Show`, message purity, and `Process.Exit`. Single evaluation of `die`'s input, non-evaluation on the success side, message-before-`Show` order, discarding information after a handler, Direct/Request results, and child-task cancellation and release are verified at their respective public execution boundaries. Because purity of messages and single evaluation of their display (`Show`) cannot be distinguished from results alone, they are also verified via `let` on the failure side of independent expected core IR. CLI and the test runner verify text/JSON report ordering, single reporting, exit status, and continuation to subsequent tests. These divide responsibility with the type-preservation proof while preserving checks for bare `try` success and failure.
 
-【方針】ほかの章が処理系のテストに委ねた確認を、次のテストで受け持つ。
+[Provisional] Verification delegated by other chapters to compiler tests is handled by the following tests:
 
-| 確かめること | 求めた章 | テストの種類 |
+| What is verified | Requesting chapter | Test kind |
 |---|---|---|
-| 標準ライブラリのソースのすべてのモジュールが、名前解決と型検査を誤りなしに通る。`@builtin` の名前がすべて組み込みの関数の表にあり、宣言の型が Rust の実装と合う | [名前解決とモジュール読込](../02-impl/02-04-resolver.md)の「標準ライブラリのソースの持ち方」 | 段ごとの単体テスト（名前解決と型検査） |
-| 組み込みの関数の実装が持つ構成子のタグの定数が、標準ライブラリのソースの型の宣言の順と一致する | [バイトコードとコード生成](../02-impl/02-07-bytecode.md)の「コンパイル済みプログラム」 | 段ごとの単体テスト（コード生成） |
-| 組み込みの関数が、[標準ライブラリ](../03-interop/03-06-stdlib.md)などで定めた意味どおりに結果・実行時エラー・応答を返す。参照インタプリタは VM と同じ組み込みの関数の実装を呼ぶので、差分テストではこの確認を受け持てない | [仮想機械](../02-impl/02-08-vm.md)の「参照インタプリタ」 | 段ごとの単体テスト（ランタイムの組み込みの関数）。組み込みの関数ごとに書く。応答を組み立てるだけの `Task`・`TaskGroup` の七つは、スクリプトの受け入れテストで確かめる |
-| タスクの切り替え、待ち、取り消しの動き | [仮想機械](../02-impl/02-08-vm.md)の「タスクの切り替え」 | 段ごとの単体テスト（VM のスケジューラ）。切り替える順序を指定できるスケジューラで、切り替えの位置ごとにテストが与えた順序でタスクを選ぶ |
-| IO の二つの方式で、タスクの待ちを含めて同じ結果になる | [ランタイム](../02-impl/02-09-runtime.md)の「IO 実行器」 | IO の方式のテスト |
-| リストの操作の列が、単純なモデル（Rust の `Vec`）と同じ要素の並びと長さを作る。どの関数も引数のリストを変更しない | [標準ライブラリ](../03-interop/03-06-stdlib.md)の「List の内部の表現」 | 段ごとの単体テスト（ランタイムの永続コレクション） |
-| `Map` と `Set` の操作の列が、単純なモデル（Rust の `BTreeMap`・`BTreeSet`）と同じ内容と鍵の順序を作る。木の平衡の条件は、テストではなく `debug_assert!` で確かめる | [標準ライブラリ](../03-interop/03-06-stdlib.md)の「Map と Set（初回リリース版）」 | 段ごとの単体テスト（ランタイムの永続コレクション） |
-| 標準ライブラリのソースが正規形である（整形しても変わらない） | [フォーマッタ](../06-tooling/06-03-formatter.md)の「標準ライブラリのソース」 | 段ごとの単体テスト（フォーマッタ）。標準ライブラリのソースとして整形する |
-| 整形後の検証（字句の並びとコメントの比較）が、整形の誤りを見つける | [フォーマッタ](../06-tooling/06-03-formatter.md)の「整形後の検証」 | 段ごとの単体テスト（フォーマッタ）。検証の関数に、字句やコメントを変えた出力を与える |
+| Every standard library source module passes name resolution and type checking without error; every `@builtin` name exists in the built-in function table and its declared type matches the Rust implementation | "Storing standard library source" in [Name resolution and module loading](../02-impl/02-04-resolver.md) | Per-stage unit tests (name resolution and type checking) |
+| Constructor tag constants held by built-in function implementations match the declaration order of types in standard library source | "Compiled program" in [Bytecode and code generation](../02-impl/02-07-bytecode.md) | Per-stage unit tests (code generation) |
+| Built-in functions return results, runtime errors, and responses matching the semantics specified in [Standard library](../03-interop/03-06-stdlib.md) and elsewhere; because the reference interpreter calls the same built-in function implementations as the VM, differential testing cannot cover this | "Reference interpreter" in [Virtual machine](../02-impl/02-08-vm.md) | Per-stage unit tests (runtime built-in functions), written per built-in function; the seven `Task` and `TaskGroup` functions that only assemble responses are verified by script acceptance tests |
+| Task switching, waiting, and cancellation behavior | "Task switching" in [Virtual machine](../02-impl/02-08-vm.md) | Per-stage unit tests (VM scheduler), using a scheduler whose switch order can be specified so each switch point picks tasks in a test-supplied order |
+| Both IO modes produce identical results including task waiting | "IO executor" in [Runtime](../02-impl/02-09-runtime.md) | IO mode tests |
+| Sequences of list operations produce the same element order and length as a simple model (Rust's `Vec`), and no function mutates its argument list | "Internal representation of List" in [Standard library](../03-interop/03-06-stdlib.md) | Per-stage unit tests (runtime persistent collections) |
+| Sequences of `Map` and `Set` operations produce the same contents and key order as a simple model (Rust's `BTreeMap` and `BTreeSet`); tree balance conditions are checked via `debug_assert!` rather than tests | "Map and Set (first release)" in [Standard library](../03-interop/03-06-stdlib.md) | Per-stage unit tests (runtime persistent collections) |
+| Standard library source is in canonical form (unchanged by formatting) | "Standard library source" in [Formatter](../06-tooling/06-03-formatter.md) | Per-stage unit tests (formatter), formatting as standard library source |
+| Post-format verification (comparing token sequences and comments) detects formatting bugs | "Post-format verification" in [Formatter](../06-tooling/06-03-formatter.md) | Per-stage unit tests (formatter), passing outputs with altered tokens or comments to the verification function |
 
-### 警告のテスト（初回リリース版）
+### Warning tests (first release)
 
-【方針】警告は、`check` でも `run` でも報告し、`--deny-warnings` を指定したときは誤りとして扱う（[CLI](../06-tooling/06-01-cli.md)の「オプション」）。これを `warnings` の区分のゴールデンテストで確かめる。同じスクリプトについて、`.options` のないテスト（警告を報告し、`check` は終了状態 0 で終え、`run` は実行する）と、`.options` に `--deny-warnings` を書いたテスト（終了状態 2 で終え、実行しない）を並べる。診断の件数の行が誤りと警告を分けて数えることは、`.text.stderr` で確かめる。
+[Provisional] Warnings are reported by both `check` and `run`, and treated as errors when `--deny-warnings` is specified ("Options" in [CLI](../06-tooling/06-01-cli.md)). This is verified by golden tests in the `warnings` category. For the same script, a test without `.options` (reporting warnings; `check` exits with status 0 and `run` executes the script) is paired with a test specifying `--deny-warnings` in `.options` (exiting with exit status 2 without running). That the diagnostic count line counts errors and warnings separately is verified via `.text.stderr`.
 
-### HTTP のテスト（初回リリース版）
+### HTTP testing (first release)
 
-【決定】HTTP のテストの主な方法は、実際のループバックの通信とする。`network` の区分のゴールデンテストでは、一つのスクリプトが `Http.listen(host: "127.0.0.1", port: 0)` で待ち受け、選ばれたポートを `Http.listenerPort` で調べ（[ネットワークのモジュール](../03-interop/03-09-network.md)の「サーバ」）、サーバをタスクで動かして、同じスクリプトからクライアントとして接続する。イベントループ、タスクの切り替え、HTTP の要求の解析と応答の生成を、外部のネットワークに出ずに一緒に確かめる。
+[Decision] The primary method for HTTP testing is actual loopback communication. In `network`-category golden tests, a single script listens with `Http.listen(host: "127.0.0.1", port: 0)`, inspects the chosen port via `Http.listenerPort` ("Server" in [Network modules](../03-interop/03-09-network.md)), runs the server in a task, and connects from the same script as a client. This verifies the event loop, task switching, HTTP request parsing, and response generation together without reaching an external network.
 
-【決定】ネットワークの失敗の表は、ループバックでは起こしにくい失敗（名前の解決の失敗、接続の拒否、接続のリセット、時間切れ）を、決まった結果として作るためだけに使う（[ランタイム](../02-impl/02-09-runtime.md)の「組み込みの操作とハンドラ表」）。【方針】失敗は、Rust のテストから、処理系の実行に差し替えの部品として渡すネットワークの失敗の表で与える。ゴールデンテストの形式に、失敗を指定するファイルを加えない。
+[Decision] The network failure table is used solely to produce deterministic outcomes for failures hard to trigger over loopback (name resolution failure, connection refused, connection reset, timeout; "Built-in operations and handler tables" in [Runtime](../02-impl/02-09-runtime.md)). [Provisional] Failures are supplied from Rust tests via the network failure table passed as a swappable component to language implementation execution. No failure-specification file is added to the golden test format.
 
-【方針】`network` の区分のテストのスクリプトは、ループバックのアドレスにだけ接続する。
+[Provisional] Scripts in `network`-category tests connect only to loopback addresses.
 
-【決定】HTTPS のクライアントは外部に接続しなければ確かめられないので、証明書の検証を伴う接続は処理系のテストに含めない。【方針】手元で動かす TLS のサーバで TLS の組み立てを確かめることもしない。
+[Decision] Because verifying an HTTPS client requires connecting externally, connections involving certificate verification are excluded from compiler tests. [Provisional] TLS assembly is also not verified against a local TLS server.
 
-### 中断の要求のテスト（初回リリース版）
+### Interrupt request testing (first release)
 
-【決定】中断の要求のテストは、CLI を別のプロセスとして起動するテストで行う。理由: シグナルはプロセス全体に届き、中断の印もプロセスで一つなので、テストのプロセスの中で送ると、ほかのテストを巻き込むからである。テストは次の手順で進める。
+[Decision] Interrupt request testing is performed by tests that launch the CLI as a separate process. Rationale: Signals are delivered process-wide and the interrupt request flag is process-wide, so sending signals inside the test process would affect other tests. Tests proceed as follows:
 
-1. ビルドした `benitoite` の実行ファイルを、Cargo が統合テストのビルドのときに設定する環境変数 `CARGO_BIN_EXE_<name>` で見つけ（[The Cargo Book: Environment variables Cargo sets for crates](https://doc.rust-lang.org/cargo/reference/environment-variables.html#environment-variables-cargo-sets-for-crates)）、子プロセスとして起動する。
-2. スクリプトは、準備ができたことを示す行を標準出力に書いてから待つ（標準入力を読む、または長く待つ）。
-3. テストは、その行を読んだ後に `SIGINT` か `SIGTERM` を送る。
-4. 終了状態が 130 であること、バッファに残っていた出力が書き出されたこと、`with` のリソースが解放されたこと（書き込みで開いたファイルの内容が書き出されていること）を確かめる。
+1. Locate the built `benitoite` executable via the environment variable `CARGO_BIN_EXE_<name>` set by Cargo when building integration tests ([The Cargo Book: Environment variables Cargo sets for crates](https://doc.rust-lang.org/cargo/reference/environment-variables.html#environment-variables-cargo-sets-for-crates)) and launch it as a child process.
+2. The script writes a line to standard output indicating it is ready, then waits (reading standard input or waiting for a long duration).
+3. After reading that line, the test sends `SIGINT` or `SIGTERM`.
+4. Verify that the exit status is 130, that buffered output was flushed, and that `with` resources were released (contents written to a file opened for writing were flushed).
 
-`crates/benitoite/tests/interrupt_process.rs` は、実際の `File.Writer` を `with` で開き、バッファに収まる短文を書いてから標準入力を待つ。親は準備行を読み、出力先がまだ空であることを確認してから中断する。SIGINT・SIGTERM と direct・request の全組み合わせで、終了状態 130、短文の全内容、準備行だけの標準出力と空の標準エラー出力を照合する。明示した `closeWriter` やファイルに何かあるだけの判定では代用せず、ディスクへの同期は要求しない。
+`crates/benitoite/tests/interrupt_process.rs` opens a real `File.Writer` with `with`, writes a short text that fits in the buffer, and then waits on standard input. The parent reads the ready line, confirms the output destination is still empty, and then interrupts. Across all combinations of `SIGINT`/`SIGTERM` and direct/request modes, it checks exit status 130, the full short text, standard output containing only the ready line, and empty standard error. It does not substitute an explicit `closeWriter` or a mere check that the file is non-empty, and does not require disk sync.
 
-【決定】解放の途中で二度目のシグナルを送り、解放を待たずに OS の既定の振る舞いで終えることを確かめる場合を一つ置く。これらのテストは Unix に限る。処理系の対象の環境は、どれも Unix 系である（[配布形態](../05-platform/05-01-distribution.md)の「対応環境（初回リリース版）」）。
+[Decision] One case is included to send a second signal during release and verify termination by OS default behavior without waiting for release to finish. These tests are Unix-only; all supported environments for the language implementation are Unix-like ("Supported environments (first release)" in [Distribution](../05-platform/05-01-distribution.md)).
 
-この場合も両 IO 方式で実際の `File.Writer` を使う。二つの `with` を入れ子にし、別々の FIFO へ内容をバッファする。準備行の時点で両 FIFO が空であることを確認し、外側の FIFO を親の非ブロッキング書き込みが満杯を報告するまで詰め物で満たす。一度目の SIGINT 後、内側の解放が書いた目印の全内容を読む。次に外側の詰め物だけを一部読み、以後は読み取りを止めたまま、未読バイト数の増加で外側の flush の部分書き込みを確認する。二度目の SIGINT 後はシグナル終了を要求し、残る詰め物と Writer の本文の一部だけが FIFO にあることも照合する。これにより、通常の write が始めた出力や、観測後に flush が全量を書き終えた場合を成功にしない。
+This case also uses real `File.Writer` instances in both IO modes. Two `with` blocks are nested to buffer content into separate FIFOs. At the ready line both FIFOs are confirmed empty, and the outer FIFO is filled with padding until a parent non-blocking write reports full. After the first `SIGINT`, the full marker written by inner release is read. Next, only part of the outer padding is read, and reading stops thereafter while confirming a partial flush write of the outer writer via an increase in unread bytes. After the second `SIGINT`, signal termination is required, and it is also verified that only the remaining padding and part of the writer's body are in the FIFO. This prevents treating output initiated by an ordinary write or a flush that already wrote its full payload after observation as success.
 
-準備行・kill の成功・固定時間の経過だけでは解放中と判断しない。待ちには期限を設け、失敗時も `Process` の `Drop` で子を kill/wait し、標準出力の読み手を起こして join する。FIFO の親の両端は非ブロッキングの fd として同じ所有者に保持し、待つ読み手スレッドを増やさず、最後に fd・FIFO・一時ディレクトリを片付ける。本番のテスト専用フラグは設けない。
+Mid-release status is not judged solely from the ready line, `kill` success, or fixed elapsed time. Waits carry deadlines; even on failure, `Process`'s `Drop` kills/waits the child and wakes and joins the stdout reader. Both ends of each parent FIFO are held as non-blocking fds by the same owner without spawning extra waiting reader threads, cleaning up fds, FIFOs, and the temporary directory at the end. No test-only flag is added to production code.
 
-【決定】同じ別プロセスのテストで、準備の行の後に待ちを挟まず、並びの崩れた大きなリストの `List.sort` を実行し、その後に呼び出しを通らずに `main` が値で終わる場合も確かめる。準備の行と 2 MiB の詰め物を一回で書き、親は準備の行の後の読み取りを止めて `SIGINT` を送る。`Unit` を返す場合と `Result.Error` を返す場合について、両 IO 方式で終了状態 130、受け付けた出力の転送、`Result.Error` の文字列を報告しないことを確かめる。この手順は、最後の転送の完了より前にシグナルを送ることを保証するが、`List.sort` の途中で届くことは保証しない。
+[Decision] In the same separate-process test, another case runs `List.sort` on a large unsorted list without waiting after the ready line, followed by `main` ending with a value without going through another call. The ready line and 2 MiB of padding are written at once, and the parent stops reading after the ready line and sends `SIGINT`. For both returning `Unit` and returning `Result.Error`, in both IO modes, it checks exit status 130, flushing of accepted output, and non-reporting of the `Result.Error` string. This procedure guarantees that the signal is sent before the final flush completes, though not that it arrives during `List.sort`.
 
-ランタイムの単体テストでは、シグナルを送らず既存の読み口で印を立て、呼び出しのない `main` とテストの関数が値で終わる場合を両 IO 方式で確かめる。
+Runtime unit tests set the flag through the existing reader without sending signals and verify `main` and test functions ending with a value without calls in both IO modes.
 
-【方針】`test` の実行中の中断（実行中のテストを止め、それまでの結果を報告して終了状態 130 で終える。[スクリプト実行と埋め込み](../02-impl/02-11-embedding.md)の「テストの実行」）も、同じ手順で一つ確かめる。
+[Provisional] Interruption during `test` execution (stopping the running test, reporting results so far, and exiting with exit status 130; "Test execution" in [Script execution and embedding](../02-impl/02-11-embedding.md)) is also verified once by the same procedure.
 
-### 順序を与えるスケジューラと仮想の時間（初回リリース版）
+### Ordered scheduler and virtual time (first release)
 
-【決定】処理系のテストのために、スケジューラの次に進めるタスクを選ぶ部品、時計とタイマー、作業用のスレッドに出す仕事の実行を、テスト用の実装に差し替えられるようにする。テスト用の実装は、テストが与えた順序でタスクを選び、テストが時間を進めたときにだけタイマーを満了させ、テストが指示した時点で仕事を VM のスレッドで実行して完了を返す。差し替えは処理系のテストだけが行い、利用者が書くテスト（`benitoite test`）と CLI からは使えない。
+[Decision] For compiler tests, the scheduler component choosing the next runnable task, the clock and timers, and execution of jobs submitted to worker threads can be swapped for test implementations. Test implementations pick tasks in a test-supplied order, expire timers only when the test advances time, and run worker jobs on the VM thread returning completion at the point instructed by the test. Swapping is available only to compiler tests and not to user-written tests (`benitoite test`) or the CLI.
 
-【決定】切り替えの順序に依存する振る舞いの再現テストは、実時間の待ちやスレッドの実行の順序の偶然に頼らず、この仕組みで順序を与えて書く。
+[Decision] Reproduction tests for behaviors dependent on switch order are written by supplying explicit order through this mechanism rather than relying on wall-clock waits or incidental thread scheduling order.
 
-### 実時間の待ちの上限とテストの後片付け
+### Wall-clock timeout limits and test cleanup
 
-スケジューラの差し替えで順序を与えられない、実際のスレッドとループバックの通信を待つ Rust のテストの決まりである。
+These are rules for Rust tests that wait on real threads or loopback communication where ordering cannot be supplied by swapping the scheduler.
 
-【方針】実時間の待ちの上限は停止の検出にだけ使い、内側の待ち（10〜30 秒）より外側の待ち（120 秒）を長くする。回収の強制の構成でだけ上限を延ばすことはしない。理由: 内側の待ちが続いたときに外側が先に時間切れになるのを避け、構成ごとの上限を追わずに停止の原因を調べられるようにするためである。
+[Provisional] Wall-clock timeout limits are used only for hang detection, with outer waits (120 seconds) longer than inner waits (10–30 seconds). Limits are not extended solely for the forced-collection configuration. Rationale: Prevents outer waits from timing out first while an inner wait is still running, and enables investigating hang causes without tracking per-configuration limits.
 
-【方針】時間切れの文言には待っていたものを書き、時間切れのときは中断の印を立てるか、保持しているロックを放してから失敗させる。中断の印で解けない待ちがあるので、時間切れのときは止まったスレッドを待たずに離す。理由: 止まった待ちを報告に残し、残った実行やロック、スレッドの終了待ちによって後の検査が止まるのを避けるためである。
+[Provisional] Timeout messages state what was being waited on, and on timeout the test sets the interrupt request flag or releases held locks before failing. Because some waits cannot be unblocked by the interrupt request flag, timed-out tests detach rather than waiting on stuck threads. Rationale: Keeps the stuck wait in failure reports and prevents lingering execution, locks, or thread joins from stalling later checks.
 
-【方針】テストの後片付けを行う `Drop` は panic しない。理由: 巻き戻しの途中で二度目の panic を起こすと、最初の失敗の報告が失われるためである。
+[Provisional] `Drop` implementations performing test cleanup do not panic. Rationale: Triggering a second panic during unwinding loses the report of the first failure.
 
-【方針】ポートの競合は、競合と分かる結果のときだけ、最初の試行に加えて 3 回までやり直す。理由: 偶然の競合で落ちる頻度を減らしながら、競合以外の失敗を再試行で隠さないためである。
+[Provisional] Port collisions are retried up to 3 times beyond the initial attempt only when the result clearly indicates a collision. Rationale: Reduces incidental failures from port collisions without masking non-collision failures behind retries.
 
-### 実装の規約と静的な検査
+### Implementation conventions and static checks
 
-処理系は LLM が実装する。実装 LLM は、文章で書いた規約を読んでも守りきれないことがある。そこで、規約はできるだけ、型の定義、コンパイラと lint、テストで守らせ、文章で頼む規約は、それらで決めにくいものに限る。
+The language implementation is implemented by LLMs. Implementation LLMs can fail to follow conventions written only in prose. Therefore, conventions are enforced wherever possible by type definitions, the compiler and lints, and tests, restricting prose conventions to rules that cannot easily be encoded there.
 
-【方針】処理系設計（`02-impl/`）が定めるデータ構造は、実装の前に、Rust の型の定義と、主要な関数のシグネチャとして示す。型には、構文木・値・命令・誤りの種類の列挙型と、意味の違う整数（ファイル ID、位置、レジスタの番号など）を取り違えないための専用の型を含める。実装 LLM は、示した型とシグネチャを変えずに中身を書く。型やシグネチャを変える必要が生じたときは、実装を進めずに報告し、示した型を改めてから続ける。
+[Provisional] Data structures defined in implementation design (`02-impl/`) are specified prior to implementation as Rust type definitions and signatures of primary functions. Types include enums for syntax trees, values, instructions, and error kinds, plus distinct types to avoid confusing integers with different meanings (file IDs, spans, register numbers, etc.). Implementation LLMs write implementations without changing the given types and signatures. Whenever changing a type or signature becomes necessary, work stops and reports the issue, continuing only after the specified types are updated.
 
-【方針】規約のうち道具で確かめられるものは道具で確かめ、確かめた結果を各作業の完了条件にする。
+[Provisional] Conventions verifiable by tools are checked by tools, and the results serve as completion conditions for each work unit.
 
-【決定】検査は、作業（work）・段（stage）・改造（change）・リリース（release）の四水準で責任を分ける。水準は検査の時期を表し、単体・統合といった対象の区分とは別である。作業でも本物の部品をつないだ統合テストを行う。具体的な基準・契約・コマンド・構成・対象・担当・見込み時間・結果の保存先を、改造の計画の「検査の割り当て」に集める。[共通依頼文](../../workflow/implementation-request.md)と[実装プランの雛形](../../workflow/change-plan-template.md)を改造のディレクトリへ写して使い、`check.sh` と本節を変えるときは同じ変更で保守する。
+[Decision] Checks divide responsibilities across four levels: `work`, `stage`, `change`, and `release`. Levels represent when checks run and are orthogonal to target categories such as unit or integration; `work` also runs integration tests wiring real components together. Concrete criteria, contracts, commands, configurations, targets, owners, time estimates, and result storage locations are gathered in the "Check assignment" ("検査の割り当て") section of the change's plan. [Common implementation request](../../workflow/implementation-request.md) and [Implementation plan template](../../workflow/change-plan-template.md) are copied into the change directory for use and maintained in the same change whenever `check.sh` or this section changes.
 
-理由: 作業中の局所検査、初めてつながる部品の検査、改造全体の回帰、実際の公開候補の受け入れを割り当てれば、同じ全件の反復を減らしながら必要な構成を残せる。
+Rationale: Assigning local checks during work, checks for newly wired components, full-change regression checks, and actual release-candidate acceptance reduces redundant full-suite repetition while keeping required configurations covered.
 
-#### 四水準の責任と例外
+#### Responsibilities and exceptions across the four levels
 
-| 水準 | 担当・確認すること | 実行する検査の集合 | 次の時期に任せるもの |
+| Level | Owner and focus | Check set run | Deferred to later stages |
 |---|---|---|---|
-| work（作業） | 実装担当。変更した契約と入力の利用側が通ること | 途中は関係するテストのみ。Rustを変える作業の終わりに既定のlib全件・関連統合テスト・clippy・fmtを各一度。clippyはexamplesのコンパイルとlintも含む。関係する生成物・仕様集計・文書例・道具の自己検査。ヒープ（heap）等の例外は下表 | examples を含む全ターゲットのテスト（change で行う）、全件の特殊構成、長いテストの全件、公開候補の確認 |
-| stage（段） | 取りまとめ担当。初めてつながる部品間の受け渡し | 計画で名指しした接続の検査だけ。最後の作業で同じ接続まで確認済みなら本節の条件で引用 | 作業のlib全件やlintの再実行、段数を理由にした全件検査 |
-| change（改造） | 取りまとめ担当。統合後の回帰と構成の選択漏れ | Rustの変更があれば、既定・heap-verifyのworkspace all-targets、既定の文書コメントのテスト（doctest）、heap-verify+gc-stressのlib/tests、二構成のclippy（既定はlib/tests/examples、heap-verifyはworkspace all-targets）、fmt、規約の機械検査、生成Skillと仕様集計、長い対象のみ。道具・依存等の変更には対応する検査も行う。差分の有無にかかわらずadvisoriesで依存の勧告を照合・表示する | 公開候補の版・配布・実CLIの確認。済んだヒープ・形式化の全比較は関係状態が同じなら引用 |
-| release（リリース） | 公開の取りまとめ担当。実際の候補と証拠の一致 | 改造の検査記録との照合、候補の識別、版・同梱物・生成物・移行案内、実CLIの代表例、配布手順。最適化した構成のrelease_stackを一度、advisoriesで依存の勧告を照合・表示する | 同じ関係状態の回帰全件の反復。タグや公開の操作は別の指示に従う |
+| `work` | Implementer: changed contracts and consumers of changed inputs pass | Only relevant tests mid-work. At the end of Rust-changing work, once each of default `lib` all tests, related integration tests, Clippy, and `fmt`. Clippy also covers compilation and linting of `examples`. Relevant generated artifacts, spec tally, doc examples, and tool self-tests. Heap and other exceptions follow the table below | All-targets tests including `examples` (done at `change`), full special configurations, all long-running tests, release-candidate confirmation |
+| `stage` | Coordinator: handoffs between newly wired components | Only connection checks named in the plan. If the final work unit already verified the same connection, cite it under the rules of this section | Re-running `work`'s full `lib` or lints, or full checks triggered solely by stage count |
+| `change` | Coordinator: post-integration regressions and missed configurations | When Rust changes exist: default and `heap-verify` workspace all-targets, default doc-comment tests (`doctest`), `heap-verify+gc-stress` `lib`/`tests`, two Clippy configurations (default `lib`/`tests`/`examples`, `heap-verify` workspace all-targets), `fmt`, mechanical convention checks, generated Skill and spec tally, and long-running targets only. Corresponding checks also run when tools, dependencies, etc. change. Regardless of diff, `advisories` checks and displays dependency advisories | Release-candidate version, distribution, and real-CLI confirmation. Completed heap and full formal comparisons are cited if the relevant state is unchanged |
+| `release` | Release coordinator: agreement between actual candidate and evidence | Cross-check against `change` check records, candidate identification, version, bundled artifacts, generated artifacts, migration guidance, representative real-CLI runs, and distribution procedures. Runs optimized `release_stack` once, and runs `advisories` to check and display dependency advisories | Repeating full regression suites on the same relevant state. Tagging and publishing operations follow separate instructions |
 
-【決定】作業途中は関係するテストだけを直接実行する。作業末は `scripts/check.sh --level work --base <前の作業の取り込みのコミット> [--test <関連ターゲット> ...]` を一度実行し、計画の名指しがあれば `--only` を使う。最初の作業は計画で固定した開始版を基準にする。work が未実装の移行中だけは計画に直接のコマンドを書く。文書・シェル・Pythonだけ、またはLeanだけの作業には関係しないRustの全libを要求しない。Rustの作業末のlib全件・関連統合テスト・clippy・fmtはこの入口で各一度実行し、直接のコマンドを重ねない。
+[Decision] Mid-work, only relevant tests are run directly. At the end of work, `scripts/check.sh --level work --base <previous work integration commit> [--test <related target> ...]` is run once, using `--only` when named by the plan. The first work unit uses the baseline fixed in the plan. Direct commands are written in the plan only while `work` is unimplemented during migration. Pure doc, shell, Python, or Lean work does not require unrelated full Rust `lib` tests. End-of-work Rust full `lib`, related integration tests, Clippy, and `fmt` run once each through this entry point without stacking duplicate direct commands.
 
-共有の型や入力を変えたら、その入力を読む側まで関連統合テストを広げる。例えばgoldenの追加はcodegen corpus・verifyの読者も、構文の移行はRust文字列中の入力も対象にする。ファイルの分類だけでは決めきれない対象と構成を計画へ補う。
+When shared types or inputs change, related integration tests are widened to consumers reading those inputs—for example, golden additions also cover codegen-corpus and verify readers, and syntax migrations also cover inputs embedded in Rust strings. Targets and configurations not fully determined by file classification are supplemented in the plan.
 
-段の検査は、新しい接続、複数作業の相互作用、共有契約の切り替えがあるときに行う。最後の作業で同じ接続まで確認済み、独立した文書変更だけ、または直後の改造全体の検査がその接続を覆う場合は、引用元と省く理由を記す。レビューと指摘修正後の再検査は残す。失敗の修正や関係する追加変更の後は、古くなった検査だけを再実行し、初回の失敗も記録する。期待値・大きさ・ignore・時間制限を実行時間の短縮のために緩めない。
+Stage checks run when there is a new connection, multi-unit interaction, or shared-contract switch. If the last work unit already verified the same connection, if the change is independent documentation only, or if an immediately following `change` check covers that connection, record the citation source and reason for omission. Re-checks after reviews and finding fixes are kept. After fixing a failure or making related additional edits, re-run only stale checks while recording the initial failure as well. Expectations, sizes, `ignore` markers, and time limits are not loosened to shorten execution time.
 
-| 例外の条件 | 作業時・接続時に必要な検査 | 改造末の扱い |
+| Exception condition | Checks required at work/connection time | Handling at end of change |
 |---|---|---|
-| 確保・回収・ポインタの生存・根・書き込みの障壁の不変条件を変える | 関係する既定・heap-verify、doc_default（compile_fail を含む文書テスト）、局所のgc-stress、必要な長い対象と `check-heap.sh`。次の作業の前提にする前に成功させる | 最後の関係変更に対する成功を引用できれば繰り返さない |
-| VM等で安全点を越える値の保存を変える | 場所がheap/の外でも関係するheap-verifyとgc-stress。GC本体に及ぶならcheck-heapも加える | 全件の特殊構成も一度実行する |
-| ヒープのコメント等だけを変える | 実装・入力・構成に影響しない根拠を記録し、計画に明示して絞る | パスだけを理由にMiriを反復しない |
-| 形式化の内側の規則・脱糖を変える | 処理系より先に定義・証明・01-12の写し・必要な対応表。既定の `lake build` とsorryの拒否、定義・言明・仮定のレビュー | RustとLeanが接続した区切りと最終の関係状態で `check-formal.sh` 全体。成功済みなら引用 |
-| 再帰の形・枠・最適化やビルド設定を変える | 関係するrelease_stackを名指しする | 公開するなら最終候補の構成に対応する成功をそろえる。公開しない改造ならchangeで行う |
+| Changing invariants of allocation, collection, pointer liveness, roots, or write barriers | Relevant default and `heap-verify`, `doc_default` (doc tests including `compile_fail`), local `gc-stress`, required long targets, and `check-heap.sh`; pass before becoming a precondition for the next work unit | Do not repeat if a passing run for the last relevant change can be cited |
+| Changing preservation of values across safepoints in VM, etc. | Relevant `heap-verify` and `gc-stress` even if located outside `heap/`; add `check-heap` if it reaches the GC core | Also run full special configurations once |
+| Changing only comments, etc. in heap | Record rationale showing no effect on implementation, inputs, or configurations and narrow explicitly in the plan | Do not repeat Miri solely based on path |
+| Changing formalized rules or desugaring inside the formalization | Definitions, proofs, 01-12 copy, and required correspondence tables before the language implementation; default `lake build` rejecting `sorry` and review of definitions, statements, and assumptions | Full `check-formal.sh` at Rust-Lean connection milestones and final relevant state; cite if already passed, except that composite success copying previous results is not cited as final-state full comparison ("Recording and citing results") |
+| Changing recursion shape, frames, optimizations, or build settings | Name relevant `release_stack` | If publishing, gather passing runs matching the final candidate's configuration; for unpublished changes, run at `change` |
 
-#### 入口・基準・終了状態
+#### Entry point, baseline, and exit status
 
-【決定】`scripts/check.sh` の引数なしはworkである。`--level work|stage|change|release` で水準を指定し、work/changeは変更から自動選択し、changeは差分の有無にかかわらずadvisoriesも選ぶ。stageは計画の `--only` を必須とし、releaseは分類せず、Rustの変更がなくても `release_stack` と `advisories` を自動選択する。releaseでは、版・コミット・未コミット状態・ビルド構成・同梱物で実際の候補を識別し、回帰の証拠・生成物・移行案内・実CLIの代表例・配布手順を手動で照合する。受け入れの判定者と保存先を計画に固定し、check.shの終了0だけで完了にしない。タグや公開の操作は別の明示の指示に従う。
+[Decision] `scripts/check.sh` with no arguments selects `work`. `--level work|stage|change|release` specifies the level: `work` and `change` auto-select from changes, and `change` also selects `advisories` regardless of diff; `stage` requires `--only` from the plan; `release` skips classification and auto-selects `release_stack` and `advisories` even without Rust changes. For `release`, identify the actual candidate by version, commit, uncommitted state, build configuration, and bundled artifacts, and manually verify regression evidence, generated artifacts, migration guidance, representative real-CLI runs, and distribution procedures. Fix acceptance approver and storage location in the plan, and do not treat `check.sh` exit 0 alone as completion. Tagging and publishing operations follow separate explicit instructions.
 
-`--base` の既定は `origin/san_benito` だが、計画には完全なコミットIDを固定する。workは前の作業の取り込み、stageは段の開始、changeは改造の開始を使う。releaseは改造の開始版を表示するだけで、候補は別に識別する。自動選択は基準から現在の作業ツリーまでのステージ済み・未コミット・未追跡を含める。`git diff --name-only --no-renames <基準> --` と `git ls-files --others --exclude-standard` の重複を除き、削除と改名の旧パスも分類する。無視したファイルを入力に使うなら計画と結果へ明記する。
+The default `--base` is `origin/san_benito`, but plans fix a full commit ID: `work` uses the previous work unit's integration commit, `stage` uses stage start, and `change` uses change start. `release` only displays the change's starting commit while identifying the candidate separately. Auto-selection includes staged, uncommitted, and untracked changes from baseline to the current working tree, deduplicating `git diff --name-only --no-renames <base> --` and `git ls-files --others --exclude-standard` and classifying deleted and old renamed paths as well. Any ignored file used as input is noted explicitly in the plan and results.
 
-`--test <統合テスト名>` はwork/stageで繰り返せる。tests_related・heap_local・stress_localへ同じ対象を渡し、一回のCargo呼び出しにまとめる。Rustの自動workで省略したtests_relatedは `cargo test -p benitoite --test '*'` とする。`*` は一つの引数としてCargoへ渡す。libだけに閉じる変更で統合テストを省くなら、理由と明示的な `--only` を計画へ書く。対象の存在は実行時のCargoが判断し、通常テストの件数は解析しない。
+`--test <integration test name>` can be repeated in `work` and `stage`, passing the same targets to `tests_related`, `heap_local`, and `stress_local` in a single Cargo invocation. Omitting it in automatic Rust `work` makes `tests_related` run `cargo test -p benitoite --test '*'`, passing `*` as a single argument to Cargo. If integration tests are omitted for a change confined to `lib`, record the reason and explicit `--only` in the plan. Target existence is judged by Cargo at run time, and ordinary test counts are not parsed.
 
-| 指定 | 保つ意味・新しい制限 |
+| Specification | Preserved meaning and new restrictions |
 |---|---|
-| 水準なしの `--only` | 従来の13名（rust・default_lib・long・release_stack・licenses・heap・spec_examples・reference_examples・skill・spec_coverage・skill_eval・python・formal）と実行集合を保つ。policy_selftestも名指しできる。rustは従来のfmt・両lint・heap-verifyのworkspace test・gc-stress・規約・Skill・集計。longはrustを追加してinclude-ignored。default_libは単独でも指定可能。formalはlakeだけ、heapはcheck-heapだけ |
-| 水準なしの `--full` | 従来のrust・default_lib・long・release_stack・licenses・spec_examples・spec_coverage・reference_examples・skill・skill_eval・pythonを保つ。heap・formal・check-formal全体や二構成all-targetsは追加しない。releaseの別名にはしない |
-| `--level` と `--only` | 当該水準の検査名だけを許す。名指しした検査だけを走らせ、差分の分類も分類による停止も行わない。`--base` は表示に使うだけ。部分選択と表示する。rust・long・python・skill・formal等の旧複合名は拒否 |
-| `--test` | work・stageのtests_related・heap_local・stress_localだけに使う。水準なしの旧only/fullとの併用を拒否。存在しないターゲットは実行時にCargoが失敗し、check.shは検査失敗の1を返す。dry-runでは存在を確認しない |
-| `--base` | work/changeの自動選択だけがコミットの存在を検査する。旧only/full、新水準のonly、releaseでは表示だけ |
-| `--dry-run` | 計画表示だけで、ビルド・テスト・生成をしない。停止なら水準指定の有無によらず3。旧自動選択の「停止予告を出して0」の扱いは引き継がない |
-| `--none` | 設計者が不要と判断したときの明示指定。ほかの実行指定と併用しない |
+| `--only` without a level | Preserves the legacy 13 names (`rust`, `default_lib`, `long`, `release_stack`, `licenses`, `heap`, `spec_examples`, `reference_examples`, `skill`, `spec_coverage`, `skill_eval`, `python`, `formal`) and their execution sets; `policy_selftest` can also be named. `rust` is legacy `fmt`, both lints, `heap-verify` workspace test, `gc-stress`, conventions, Skill, and tally. `long` adds `rust` and runs `include-ignored`. `default_lib` can also be specified alone. `formal` is `lake` only; `heap` is `check-heap` only |
+| `--full` without a level | Preserves legacy `rust`, `default_lib`, `long`, `release_stack`, `licenses`, `spec_examples`, `spec_coverage`, `reference_examples`, `skill`, `skill_eval`, and `python`. Does not add `heap`, `formal`, full `check-formal`, or two-configuration `all-targets`, and is not an alias for `release` |
+| `--level` with `--only` | Allows only check names valid for that level. Runs only named checks without classifying diffs or stopping on classification. `--base` is displayed only. Displays partial selection. Rejects legacy composite names such as `rust`, `long`, `python`, `skill`, and `formal` |
+| `--test` | Used only with `tests_related`, `heap_local`, and `stress_local` in `work`/`stage`. Rejected when combined with level-less legacy `only`/`full`. Nonexistent targets fail in Cargo at run time and `check.sh` returns 1 (check failure). Existence is not checked in `dry-run` |
+| `--base` | Commit existence is checked only for auto-selection in `work`/`change`; displayed only in legacy `only`/`full`, level-qualified `only`, and `release` |
+| `--dry-run` | Displays the plan only without building, testing, or generating. Returns 3 on stop regardless of whether a level is specified, without carrying over the legacy auto-selection behavior of exiting 0 with a stop notice |
+| `--none` | Explicit specification when the designer judges no check is needed; cannot be combined with other execution options |
 
-【決定】指定の誤りは終了2とする。`--full` と `--level`、full/only/noneの相互併用、不正な水準、値の欠落、空のonly要素、重複した単一オプション、空・重複・不要なtest、stageのonly欠落、明示したtests_relatedや局所検査の対象欠落を含む。計画の指定を直し、設計者への選択の質問へ置き換えない。
+[Decision] Invocation errors exit with status 2. This includes combining `--full` and `--level`, mutual combinations of `full`/`only`/`none`, invalid levels, missing values, empty `only` elements, duplicate single-valued options, empty/duplicate/unneeded `test`, missing `only` on `stage`, and missing targets for explicit `tests_related` or local checks. Fix the plan's specification rather than turning it into a choice question to the designer.
 
-自動分類の分類不能と基準不明は、検査を始めず `== stop:` を示して終了3とし、dry-runも同じとする。該当ファイルまたは基準を示し、設計者に当該水準の `--level … --only`（停止までに選んだ単位を案内し、分類不能のファイルに必要な単位を補う）、互換の `--full`・水準なしの `--only`、`--none`のどれにするかを尋ね、その答えに従う。既に計画で名指しされた検査はその指定で進める。通常の検査失敗と必要な道具の不在は1、選んだ検査の成功は0であり、水準全体の完了とは区別する。advisoriesは例外として、勧告あり・取得不能・道具不在を表示・記録して終了0、設定の誤り・実行器の不具合を終了1とする。
+Unclassifiable files or unknown baselines in auto-classification stop without starting checks, printing `== stop:` and exiting 3 (including in `dry-run`). Show the relevant files or baseline and ask the designer to choose among level-qualified `--level … --only` (listing units selected up to the stop and supplementing units needed for unclassifiable files), legacy `--full` / level-less `--only`, or `--none`, and follow that answer. Checks already named in the plan proceed as specified. Ordinary check failure or missing required tools exits 1; success of selected checks exits 0, distinct from level-wide completion. As an exception, `advisories` displays and records advisories-found, unverified, or missing-tool states with exit 0, and exits 1 on configuration errors or runner bugs.
 
-検査前に設計者へ種類を知らせ、計画と同じ基準・指定へ `--dry-run` を付けて確認する。長い検査・heap・全件の特殊構成は見込み時間も知らせる。dry-runはビルド・テスト・生成を行わず、水準・基準・変更数・検査名・完全なコマンド・構成・対象・理由・包含で省く検査・後の担当を表示する。分類しない指定では `changed files not classified` と表示する。見込み時間は検査ごとの固定値で、実行時も同じ選択を使う。
+Before running checks, inform the designer of the kind and verify with `--dry-run` using the same baseline and options as the plan; for long checks, `heap`, and full special configurations, also report estimated time. `dry-run` performs no build, test, or generation, displaying level, baseline, change count, check names, full commands, configurations, targets, reasons, checks omitted by subsumption, and later owners. Non-classifying invocations display `changed files not classified`. Time estimates are fixed per-check values, and execution uses the exact same selection.
 
-#### 検査の実行単位と選択
+#### Check units and selection
 
-| 検査名 | 実行するもの・範囲 |
+| Check name | What runs and scope |
 |---|---|
-| fmt | `cargo fmt --all --check` |
-| lint_default | `cargo clippy -p benitoite --lib --tests --examples --no-default-features --features gc-mark-sweep`。srcだけの変更でもexamplesのコンパイルとlintを含め、benchesは明示選択しない |
-| lib_default | `cargo test -p benitoite --lib` |
-| tests_related | 上記の関係する統合テスト。未指定のworkは全統合ターゲット |
-| test_default_all | `cargo test --workspace --all-targets` |
-| test_heap_all | `cargo test --workspace --all-targets --no-default-features --features gc-mark-sweep,heap-verify` |
-| test_stress | `cargo test --workspace --lib --tests --no-default-features --features gc-mark-sweep,heap-verify,gc-stress` |
-| doc_default | `cargo test --workspace --doc` |
-| lint_heap | `cargo clippy --workspace --all-targets --no-default-features --features gc-mark-sweep,heap-verify,alloc-stats` |
-| source_rules | 仮置きの許可・unsafeの許可位置の既存検査 |
-| skill_generated | gen_skillによる既存の再生成照合 |
-| spec_tally | 既存のspec-coverageの自己検査と集計 |
-| spec_examples / reference_examples / skill_docs | 対応する既存の統合テスト |
-| python_syntax | 現役のtools/のPython構文検査。改造文書のhistorical-tools/とdocs/archive/の保管Pythonは収集しない |
-| migrate_selftests | source-migrateの自己検査、`cargo build -p benitoite --example try_actions_inventory`、try-actions-migrateの自己検査。保管した旧移行道具と専用helperは対象外 |
-| skill_eval_selftest / licenses | 現行のskill-eval自己検査／許諾の検査。LLMを呼ぶ評価は含めない |
-| advisories | `python3 -B scripts/check/advisories.py`。ルートとfuzzの二manifestへ共通のdeny.tomlと`--locked`を指定して勧告を照合・表示する。取得不能と照合済み0件を区別する |
-| long_only | heap-verify と heap-verify+gc-stress の構成ごとに一括実行し、形式化の書き出しを除外。成功件数は 1 以上 |
-| heap_local / stress_local | `--test` で名指しした統合テストだけをheap-verify／heap-verify+gc-stressで実行 |
-| heap_checks | `scripts/check-heap.sh` |
-| formal_build | sorryを拒む既定の `lake build`。独立交換・Rust/Lean解析・評価関係/VMを含む `check-formal.sh` 全体は実行しない |
-| release_stack | 名前の前置きで測定済みスタックの対象を release で一括実行。成功件数はちょうど 10 |
-| policy_selftest | `python3 -B scripts/check/test_policy.py`。中でcheck.sh・check-heap.sh・check-formal.shの三つに `bash -n` も行う |
+| `fmt` | `cargo fmt --all --check` |
+| `lint_default` | `cargo clippy -p benitoite --lib --tests --examples --no-default-features --features gc-mark-sweep`. Includes compilation and linting of `examples` even on `src`-only changes; `benches` is not selected explicitly |
+| `lib_default` | `cargo test -p benitoite --lib` |
+| `tests_related` | Related integration tests above; all integration targets in unspecified `work` |
+| `test_default_all` | `cargo test --workspace --all-targets` |
+| `test_heap_all` | `cargo test --workspace --all-targets --no-default-features --features gc-mark-sweep,heap-verify` |
+| `test_stress` | `cargo test --workspace --lib --tests --no-default-features --features gc-mark-sweep,heap-verify,gc-stress` |
+| `doc_default` | `cargo test --workspace --doc` |
+| `lint_heap` | `cargo clippy --workspace --all-targets --no-default-features --features gc-mark-sweep,heap-verify,alloc-stats` |
+| `source_rules` | Existing checks for temporary allows and allowed `unsafe` locations |
+| `skill_generated` | Existing regeneration verification via `gen_skill` |
+| `spec_tally` | Existing `spec-coverage` self-test and tally |
+| `heading_refs` | `python3 -B scripts/check/check_headings.py --include-lean`. Checks design heading references and specification markers in `crates/`, `formal/` (including Lean files), `scripts/`, `tools/`, and `fuzz/` against the English design chapters. Excludes build artifacts and frozen syntax-measure inputs |
+| `spec_examples` / `reference_examples` / `skill_docs` | Corresponding existing integration tests |
+| `python_syntax` | Python syntax check of active `tools/`; does not collect archived Python under change docs' `historical-tools/` or `docs/archive/` |
+| `migrate_selftests` | `source-migrate` self-test, `cargo build -p benitoite --example try_actions_inventory`, and `try-actions-migrate` self-test; archived legacy migration tools and dedicated helpers are excluded |
+| `skill_eval_selftest` / `licenses` | Current `skill-eval` self-test / license check; does not include LLM-invoking evaluations |
+| `advisories` | `python3 -B scripts/check/advisories.py`. Checks and displays advisories for both root and `fuzz` manifests using shared `deny.toml` and `--locked`, distinguishing unverified from verified-0 |
+| `long_only` | Runs once per configuration (`heap-verify` and `heap-verify+gc-stress`), excluding formalization exports; requires at least 1 passing test |
+| `heap_local` / `stress_local` | Runs only integration tests named with `--test` under `heap-verify` / `heap-verify+gc-stress` |
+| `heap_checks` | `scripts/check-heap.sh` |
+| `formal_build` | Default `lake build` rejecting `sorry`; does not run full `check-formal.sh` (independent exchanges, Rust/Lean analysis, evaluation relation/VM) |
+| `release_stack` | Runs measured-stack targets in `release` by name prefix; requires exactly 10 passing tests |
+| `policy_selftest` | `python3 -B scripts/check/test_policy.py`. Also runs `bash -n` on `check.sh`, `check-heap.sh`, `check-formal.sh`, and `check-formal-worker.sh` |
 
-heap_local・stress_localは `--test` を必須とする。局所のlibテストは、計画に `cargo test -p benitoite --lib --no-default-features --features gc-mark-sweep,heap-verify <フィルタ>` とgc-stressを加えた構成を直接書く。check-formal.sh全体も計画の直接のコマンドとする。
+`heap_local` and `stress_local` require `--test`. For local `lib` tests, write `cargo test -p benitoite --lib --no-default-features --features gc-mark-sweep,heap-verify <filter>` and the `gc-stress` configuration directly in the plan. Full `check-formal.sh` is likewise a direct command in the plan.
 
-| 水準 | `--only` で許す検査名 |
+| Level | Check names allowed with `--only` |
 |---|---|
-| work | fmt、lint_default、lint_heap、doc_default、lib_default、tests_related、source_rules、skill_generated、spec_tally、spec_examples、reference_examples、skill_docs、python_syntax、migrate_selftests、skill_eval_selftest、licenses、policy_selftest、heap_local、stress_local、heap_checks、formal_build、release_stack、advisories |
-| stage | tests_related、heap_local、stress_local、policy_selftest、advisories |
-| change | fmt、lint_default、lint_heap、test_default_all、test_heap_all、test_stress、doc_default、source_rules、skill_generated、spec_tally、spec_examples、reference_examples、skill_docs、python_syntax、migrate_selftests、skill_eval_selftest、licenses、policy_selftest、long_only、heap_checks、formal_build、release_stack、advisories |
-| release | release_stack、advisories |
+| `work` | `fmt`, `lint_default`, `lint_heap`, `doc_default`, `lib_default`, `tests_related`, `source_rules`, `skill_generated`, `spec_tally`, `heading_refs`, `spec_examples`, `reference_examples`, `skill_docs`, `python_syntax`, `migrate_selftests`, `skill_eval_selftest`, `licenses`, `policy_selftest`, `heap_local`, `stress_local`, `heap_checks`, `formal_build`, `release_stack`, `advisories` |
+| `stage` | `tests_related`, `heap_local`, `stress_local`, `policy_selftest`, `advisories` |
+| `change` | `fmt`, `lint_default`, `lint_heap`, `test_default_all`, `test_heap_all`, `test_stress`, `doc_default`, `source_rules`, `skill_generated`, `spec_tally`, `heading_refs`, `spec_examples`, `reference_examples`, `skill_docs`, `python_syntax`, `migrate_selftests`, `skill_eval_selftest`, `licenses`, `policy_selftest`, `long_only`, `heap_checks`, `formal_build`, `release_stack`, `advisories` |
+| `release` | `release_stack`, `advisories` |
 
-同じコマンド・構成・対象は一回だけ実行する。test_default_allはlib_defaultと単独のspec_examples・reference_examples・skill_docsを包含する。workのtests_relatedが全統合ターゲット、または同じ文書例ターゲットを含む場合も文書例を重ねない。省いた理由を表示し、異なるgc-stress構成は包含しない。
+Each identical command, configuration, and target runs only once. `test_default_all` subsumes `lib_default` and individual `spec_examples`, `reference_examples`, and `skill_docs`. When `work`'s `tests_related` covers all integration targets or includes the same doc-example target, doc-example checks are not duplicated. Reasons for omission are displayed, and distinct `gc-stress` configurations are not subsumed.
 
-既存のファイル分類から水準への対応は次のとおりである。複数の種類は和集合を取り、上の包含を適用する。
+Mapping from existing file classifications to levels is as follows; multiple kinds take their union and apply the subsumption rules above.
 
-| 既存の種類 | workの自動選択 | changeの自動選択 |
+| Existing kind | `work` auto-selection | `change` auto-selection |
 |---|---|---|
-| rust | fmt、lint_default、lib_default、tests_related、source_rules、skill_generated、spec_tally | fmt、lint_default、lint_heap、test_default_all、test_heap_all、test_stress、doc_default、source_rules、skill_generated、spec_tally、long_only |
-| default_lib | lib_default | test_default_all |
-| long | 自動追加なし。安全点を越える値等を変えるなら、計画に局所の特殊構成を加える | long_only |
-| heap | lint_heap、doc_default、heap_checks。局所の二構成は計画に直接のCargoコマンドを書くか、対象付きのheap_local・stress_localで行う | heap_checks |
-| formal | formal_build | formal_build |
-| licenses | licenses | licenses |
-| advisories | 依存のmanifest・二lock・deny.tomlを変えた場合に選択 | 差分の有無にかかわらず選択 |
-| python | python_syntax、migrate_selftests | python_syntax、migrate_selftests |
-| skill_eval | skill_eval_selftest | skill_eval_selftest |
-| spec_examples | spec_examples | spec_examples |
-| reference_examples | reference_examples | reference_examples |
-| skill | skill_generated、skill_docs | skill_generated、skill_docs |
-| spec_coverage | spec_tally | spec_tally |
-| release_stack | 自動分類では出現しない。必要な計画が名指しする | 自動選択しない。公開しない改造の計画が名指しする |
-| policy_selftest | policy_selftest | policy_selftest |
-| full（分類不能の印） | 実行前に停止 | 実行前に停止 |
+| `rust` | `fmt`, `lint_default`, `lib_default`, `tests_related`, `source_rules`, `skill_generated`, `spec_tally` | `fmt`, `lint_default`, `lint_heap`, `test_default_all`, `test_heap_all`, `test_stress`, `doc_default`, `source_rules`, `skill_generated`, `spec_tally`, `long_only` |
+| `default_lib` | `lib_default` | `test_default_all` |
+| `long` | Not auto-added; if changing values crossing safepoints, etc., add local special configurations to the plan | `long_only` |
+| `heap` | `lint_heap`, `doc_default`, `heap_checks`; local two-configuration checks use direct Cargo commands in the plan or targeted `heap_local`/`stress_local` | `heap_checks` |
+| `formal` | `formal_build` | `formal_build` |
+| `licenses` | `licenses` | `licenses` |
+| `advisories` | Selected when dependency manifests, either lockfile, or `deny.toml` changed | Selected regardless of diff |
+| `python` | `python_syntax`, `migrate_selftests` | `python_syntax`, `migrate_selftests` |
+| `skill_eval` | `skill_eval_selftest` | `skill_eval_selftest` |
+| `spec_examples` | `spec_examples` | `spec_examples` |
+| `reference_examples` | `reference_examples` | `reference_examples` |
+| `skill` | `skill_generated`, `skill_docs` | `skill_generated`, `skill_docs` |
+| `spec_coverage` | `spec_tally` | `spec_tally` |
+| `heading_refs` | `heading_refs` | `heading_refs` |
+| `release_stack` | Does not appear in auto-classification; named in plans that need it | Not auto-selected; named in plans for unpublished changes |
+| `policy_selftest` | `policy_selftest` | `policy_selftest` |
+| `full` (unclassifiable marker) | Stop before running | Stop before running |
 
-`Cargo.toml`・`crates/*/Cargo.toml`・`Cargo.lock`・`deny.toml`はrust・licenses・advisoriesへ分類する。`fuzz/Cargo.toml`・`fuzz/Cargo.lock`はrust・advisoriesへ分類する。deny.tomlの既存のrust・licensesの選択も保つ。advisoriesは全水準で名指しでき、stageでも`--test`を要求しない。水準なしの旧only/fullの集合には加えない。
+`Cargo.toml`, `crates/*/Cargo.toml`, `Cargo.lock`, and `deny.toml` classify as `rust`, `licenses`, and `advisories`. `fuzz/Cargo.toml` and `fuzz/Cargo.lock` classify as `rust` and `advisories`. Existing `rust` and `licenses` selection for `deny.toml` is preserved. `advisories` can be named at every level and does not require `--test` in `stage`; it is not added to level-less legacy `only`/`full` sets.
 
-Rustのworkは生成元やspec印のパスを別に調べず、skill_generatedとspec_tallyを常に選ぶ。構文の章の変更はskill_generated・skill_docs・spec_examples・spec_tallyを選ぶ。lint_heapはheap/のworkで自動追加するが、他のパスでもheap-verify側の条件付きコードや構成を変えるなら計画で名指しする。
+In `work` and `change`, changes under the reference-source directories listed for `heading_refs` (except `formal/reviews/`) and changes to the English design contents or numbered chapters select `heading_refs` in addition to any other applicable checks.
 
-`check.sh` と `scripts/check/` の自己検査・実行器・一覧・固定記録をpolicy_selftestへ分類する。`check-heap.sh` は分類不能、`check-formal.sh` はformalのままであり、説明だけの変更を自動判別しない。計画で説明だけと判断した変更は `--only policy_selftest` 等を名指しする。他の未知のscriptsやツールチェーンの設定も分類不能である。`formal/reviews/` は対象外とし、formalの自動分類と全比較は区別する。
+Rust `work` always selects `skill_generated` and `spec_tally` without separately inspecting generator-source or `spec`-marker paths. Changes to the syntax chapter select `skill_generated`, `skill_docs`, `spec_examples`, and `spec_tally`. `lint_heap` is auto-added in `work` for `heap/`, and named in the plan whenever another path modifies `heap-verify`-conditional code or configurations.
 
-`crates/benitoite/build.rs` はcrates/*としてrustへ分類し、専用の検査名を増やさない。`tests/build_info.rs` の独立した実ビルドとGit状態の検査は長いテストとしてignoreしている。ビルド情報の変更では必要な長い対象を計画で名指しし、changeではlong_onlyで実行する。changeのlint_heapはall-targetsを含む。
+`check.sh` and self-tests, runners, lists, and fixed fixtures in `scripts/check/` classify as `policy_selftest`. `check-heap.sh` remains unclassifiable and `check-formal.sh` remains `formal`, without auto-detecting comment-only edits. `check-formal-worker.sh`, which runs parts on another machine, likewise classifies as `formal`. Changes judged comment-only in the plan name `--only policy_selftest`, etc. Other unknown scripts and toolchain settings are also unclassifiable. `formal/reviews/` is excluded, and `formal` auto-classification is distinct from full comparison.
 
-【決定】advisoriesは二対象を順に試し、一方の検出・取得不能・設定の誤りで他方を省かない。対象別に「ADVISORIES FOUND」（勧告あり）・「CHECKED: 0 advisories」（照合済み・検出0件）・「UNVERIFIED」（取得不能・照合不能）の見出しと、生の終了状態、観測した件数とIDを表示する。勧告のID・クレートと版・一次資料・修正版は診断とともに表示する。JSONの完了要約・診断・生の終了状態を照合できない場合は未照合とし、全体の検出0件は両対象の照合が完了して検出0件だった場合に限る。`--locked` による lock の更新の拒否は入力の誤りとして「ERROR」と理由「lock needs update (--locked)」を表示し、設定の誤り・実行器の不具合と同じく終了1にする。理由: 勧告の検出と照合の失敗を区別し、取得不能を安全性の確認として扱わないためである。
+`crates/benitoite/build.rs` classifies as `rust` via `crates/*` without adding a dedicated check name. Independent real-build and Git-state checks in `tests/build_info.rs` are marked ignored as long tests. When changing build info, required long targets are named in the plan and run via `long_only` at `change`. `change`'s `lint_heap` includes `all-targets`.
 
-【決定】ルートのdeny.tomlの`[advisories]`にはRustSecの`db-urls`と空の`ignore`を明記する。ignoreの例外運用とsources検査は追加しない。設定キーとJSONの解釈は[cargo-deny 0.20.2の設定](https://github.com/EmbarkStudios/cargo-deny/blob/0.20.2/src/advisories/cfg.rs)・[診断](https://github.com/EmbarkStudios/cargo-deny/blob/0.20.2/src/diag/grapher.rs)・[完了要約](https://github.com/EmbarkStudios/cargo-deny/blob/0.20.2/src/cargo-deny/stats.rs)で確認した（2026-10-25）。
+[Decision] `advisories` attempts both targets in order without skipping the second on findings, unverified status, or configuration error in the first. Per target, it displays headings "ADVISORIES FOUND", "CHECKED: 0 advisories", or "UNVERIFIED", together with raw exit status and observed count and IDs. Advisory IDs, crates and versions, primary sources, and fixed versions are displayed with diagnostics. If JSON completion summaries, diagnostics, and raw exit status cannot be reconciled, the target is marked unverified; overall 0 findings applies only when both targets complete verification with 0 findings. Rejection of lock updates by `--locked` is reported as an input error with "ERROR" and reason "lock needs update (--locked)", exiting 1 like configuration errors and runner bugs. Rationale: Distinguishes advisory detection from verification failure and avoids treating unverified results as confirmation of safety.
 
-実行器は毎回`target/check-advisories/`内の新しいディレクトリへ、stdout/stderr、道具の版、共通設定とSHA-256、二lockの前後のSHA-256、対象別の開始・終了日時、DBのURL・コミット・取得日時、検出IDと依存グラフ、生の終了と単位の終了を保存する。照合とDBのコミットの取得を終えた後、保存するstdout/stderr・設定の写し・report.jsonの中のリポジトリの根を`<repo>`、ホームを`<home>`、一時ディレクトリを`<tmp>`へ置き換える。パス以外の出力のバイトと生の終了状態は保つ。report.jsonの`path_redaction`に置換した旨と、設定のSHA-256は置換前の実際の入力に対する値であることを記す。端末への表示と実行に使う設定は元のパスを使う。端末の記録を results.md の隣へ保存するときも、リポジトリの根・ホーム・一時ディレクトリを同じ規則で置換する。理由: 手元の絶対パスを公開の記録に残さず、照合の入力と結果を識別できるようにするためである。
+[Decision] Root `deny.toml`'s `[advisories]` explicitly specifies RustSec `db-urls` and an empty `ignore`. No `ignore`-exception workflow or `sources` check is added. Configuration keys and JSON interpretation were verified against [cargo-deny 0.20.2 configuration](https://github.com/EmbarkStudios/cargo-deny/blob/0.20.2/src/advisories/cfg.rs), [diagnostics](https://github.com/EmbarkStudios/cargo-deny/blob/0.20.2/src/diag/grapher.rs), and [completion summary](https://github.com/EmbarkStudios/cargo-deny/blob/0.20.2/src/cargo-deny/stats.rs) (2026-10-25).
 
-対象構成と機能の指定は保存した共通設定とコマンドで識別する。DBの情報は実ログから取得し、取得できない値はnullまたは空の列として未取得を表す。結果を改造の記録へ残すときは、一時的なtargetのファイルだけを参照せず、当該results.mdの隣へ出力の記録とreport.json・設定を保存する。
+On every run, the runner writes to a fresh directory under `target/check-advisories/`: stdout/stderr, tool version, shared config and SHA-256, pre- and post-run SHA-256 of both lockfiles, per-target start/end timestamps, DB URL/commit/fetch timestamp, detected IDs and dependency graphs, and raw and unit exit statuses. After finishing verification and fetching the DB commit, saved stdout/stderr, config copy, and `report.json` replace the repository root with `<repo>`, home with `<home>`, and temporary directory with `<tmp>`, preserving all non-path output bytes and raw exit status. `report.json`'s `path_redaction` records that redaction occurred and that the config SHA-256 is computed over the actual pre-redaction input. Terminal output and the config passed to execution use original paths. When saving terminal logs beside `results.md`, repository root, home, and temporary directory are redacted by the same rule. Rationale: Keeps local absolute paths out of public records while keeping verification inputs and results identifiable.
 
-DBの既定の保存先へ書けない環境では`BENITOITE_ADVISORY_DB_PATH`、または補助実行器の`--db-path`へ書き込み可能な領域を指定できる。その場合だけ共通設定の写しへdb-pathを加え、二対象とも同じ写しを使う。原本は変更せず、差分と使用した設定を記録する。dry-runは二コマンドと指定されたDBの差し替えを表示し、道具もネットワークも呼ばない。
+Target configurations and feature selections are identified by the saved shared config and commands. DB information is extracted from actual logs, with unavailable values represented as `null` or empty arrays. When recording results in a change record, save output logs, `report.json`, and config beside the relevant `results.md` rather than pointing only to temporary files in `target`.
 
-【決定】change/releaseで新しい勧告が出た場合は、表示と結果への記録を行い、取りまとめが設計者へ報告する。検出を検査の不合格条件や受け入れの停止条件にせず、次の改造の最初の照合で、対応を組み込むかを設計者が判断する。勧告の有無によって他の検査の失敗を成功へ変えない。
+In environments unable to write to the default DB location, a writable directory can be specified via `BENITOITE_ADVISORY_DB_PATH` or the helper runner's `--db-path`. Only in that case is `db-path` added to a copy of the shared config, and both targets use the same copy. The original config is left untouched, and the diff and config used are recorded. `dry-run` displays both commands and any DB override without invoking tools or the network.
 
-#### 長い対象と方針の自己検査
+[Decision] When a new advisory appears at `change` or `release`, it is displayed and recorded in results, and the coordinator reports it to the designer. Findings are not treated as check failures or acceptance blockers; the designer decides whether to incorporate remediation at the initial check of the next change. The presence or absence of advisories never turns another check's failure into success.
 
-【方針】大きさそのもので確かめるテスト（百万規模の構造や深い入れ子で、Rustの再帰を使わないこと・空間が一定であることを確かめるテスト）には `#[ignore = "long: ..."]` を付ける。Miriでだけ縮めて走らせるヒープのテストは `#[cfg_attr(not(miri), ignore = "long: ...")]` とする。大きさを縮めて通常のテストへ戻すことや、環境変数で飛ばして成功に見せることはしない。
+#### Long-running targets and policy self-tests
 
-【決定】長い対象の一覧は作らない。`long_only` は heap-verify と heap-verify+gc-stress の構成ごとに、`cargo test --workspace <構成> --lib --tests -- --ignored --skip export_coverage --skip export_desugar_corpus` を一回実行する。二つの `--skip` は形式化の書き出しを除き、その実行は check-formal に任せる。libtest の並列実行を使い、各ターゲットの要約の成功件数の合計が 0 なら失敗にする。長いテストを足すときはソースに前述の ignore 属性を付けるだけでよく、別の一覧への登録は要らない。
+[Provisional] Tests that verify behavior by scale itself (million-scale structures or deep nesting confirming no Rust recursion and constant space) carry `#[ignore = "long: ..."]`. Heap tests shrunk only under Miri use `#[cfg_attr(not(miri), ignore = "long: ...")]`. Sizes are never shrunk to move them back into ordinary tests, nor are they skipped via environment variables to appear passing.
 
-`release_stack` は `cargo test --release -p benitoite --lib -- pipeline::tests::stages_fit_the_measured_stack_ --include-ignored` で選び、成功件数がちょうど 10 であることを求める。テストの属性・名前・期待値は変えない。再帰の形・枠・最適化やビルド設定を変える作業では関係する release_stack を名指しし、公開しない改造なら change へ、公開するなら最終候補の構成へ対応する成功を割り当てる。
+[Decision] No separate list of long-running targets is maintained. `long_only` runs `cargo test --workspace <configuration> --lib --tests -- --ignored --skip export_coverage --skip export_desugar_corpus` once per configuration (`heap-verify` and `heap-verify+gc-stress`). The two `--skip` flags exclude formalization exports, leaving their execution to `check-formal`. It uses libtest's parallel execution and fails if the sum of passed counts across target summaries is 0. Adding a long test requires only attaching the `ignore` attribute above in source, with no separate list registration.
 
-`scripts/check/run_ignored.py` はこの一括実行と要約の件数確認だけを担う。入口は `python3 -B scripts/check/run_ignored.py --kind long|release-stack --configuration heap|stress|release` とし、long は heap/stress、release-stack は release の組み合わせだけを許す。cargo metadata とターゲットごとの列挙は呼ばない。要約の欠落、失敗・無視・測定の混入、Cargo の失敗を成功にしない。ビルドの進捗を含む標準エラーと、標準出力を逐次表示する。
+`release_stack` selects tests via `cargo test --release -p benitoite --lib -- pipeline::tests::stages_fit_the_measured_stack_ --include-ignored` and requires exactly 10 passing tests. Test attributes, names, and expectations are not altered. Work changing recursion shape, frames, optimizations, or build settings names relevant `release_stack` checks, assigning passing runs to `change` for unpublished changes or to the final candidate's configuration for published releases.
 
-水準なしの旧long/fullは従来のinclude-ignoredを保ち、formalの書き出しも実行する。これをcheck-formal全体の成功とは数えない。旧fullはheap・formal・check-formal全体や二構成all-targetsを追加せず、releaseの別名にもならない。
+`scripts/check/run_ignored.py` handles solely this batch execution and summary count check. Its entry point is `python3 -B scripts/check/run_ignored.py --kind long|release-stack --configuration heap|stress|release`, allowing only `heap`/`stress` with `long` and `release` with `release-stack`. It invokes neither `cargo metadata` nor per-target enumeration. Missing summaries, mixed-in failures/ignores/benchmarks, or Cargo failures are not treated as success. Standard error including build progress and standard output are streamed live.
 
-検査方針の自己検査は `scripts/check/test_policy.py` で、本物のcheck.shの入口から選択・実行・停止・失敗伝播と、実行器の選別・件数を確かめる。check.shの選択の検査では、一時Gitリポジトリに本物のスクリプトを写し、代用はcargo・lake・check-heap.shだけとする。GitとPythonは本物を使う。旧指定の基準は `fixtures/legacy-commands.json` に固定し、後の実装から期待値を作り直さない。三つのシェルの `bash -n` もこの自己検査内で行う。構成ごとの一括実行、形式化の書き出しの除外、成功件数と失敗伝播を確かめる。advisoriesの選択、二対象への共通設定とlock不変の指定、三状態の表示、設定・実行器の失敗も外部cargoのダブルで確かめ、自己検査からネットワークを呼ばない。
+Level-less legacy `long`/`full` retain legacy `include-ignored` and also run `formal` exports; this is not counted as passing full `check-formal`. Legacy `full` does not add `heap`, `formal`, full `check-formal`, or two-configuration `all-targets`, and is not an alias for `release`.
 
-全比較の入口の接続は、同じ自己検査から本物の `check-formal.sh` を一時領域へ写し、外部の Cargo・Lake・Python をダブルへ置き換えて確かめる。既存六入口・独立交換・区間の四書き出し・10系統・VM 比較・manifest の呼び出しと、途中の失敗が伝わることを確認する。別の検査では本物の `formal_interval.py` と実ファイルを使い、出力先の衝突・古い出力・入力と報告の改変や欠落を拒否することを確かめる。この自己検査を Lean/Rust の実データでの全比較の成功へ数えない。
+Policy self-tests live in `scripts/check/test_policy.py` and verify selection, execution, stopping, and failure propagation through the real `check.sh` entry point, as well as runner filtering and counts. Selection tests copy the real scripts into a temporary Git repository, replacing only `cargo`, `lake`, and `check-heap.sh` with doubles while using real Git and Python. Legacy invocation baselines are pinned in `fixtures/legacy-commands.json` and expectations are not regenerated from later implementations. `bash -n` on the three shell scripts also runs inside this self-test. Per-configuration batch runs, exclusion of formalization exports, pass counts, and failure propagation are verified. `advisories` selection, shared config and lock-immutability flags for both targets, three-state display, and config/runner failures are also verified with external `cargo` doubles without touching the network from the self-test.
 
-#### 結果の保存と引用
+Full-comparison entry wiring is verified from the same self-test by copying the real `check-formal.sh` into a temporary directory and replacing external Cargo, Lake, and Python with doubles. It confirms invocations of the existing six entry points, independent exchanges, four interval exports, 10 families, VM comparison, and manifest, as well as propagation of mid-run failures. A separate check uses real `formal_interval.py` and real files to verify rejection of output-destination collisions, stale outputs, and tampered or missing inputs and reports. This self-test is not counted as passing a real-data Lean/Rust full comparison.
 
-【決定】普通の作業は、基準のコミット、走らせたコマンド、終了状態、外側の時間、計画からのずれと申し送りだけを記す。失敗した場合は原因と修正も残す。結果を引用するときに限り、以下の全欄を記録する。自動キャッシュは作らず、担当者が関係する入力の一致を判断する。結果は改造の `<小文字作業ID>/results.md`、段・改造・公開候補の集約は `results.md` に置く。
+#### Recording and citing results
 
-| 記録する欄 | 必要な内容 |
+[Decision] Ordinary work units record only the baseline commit, commands run, exit status, wall-clock time, deviations from the plan, and handoffs; on failure, they also record cause and fix. All columns below are recorded only when citing a result. Except for explicit full-comparison reuse (below), no automatic cache is built, and the owner judges whether relevant inputs match. Results are placed in `<lowercase-work-id>/results.md` in the change directory, and stage/change/release-candidate aggregations in `results.md`.
+
+| Field recorded | Required content |
 |---|---|
-| 対象の状態 | 基準の完全なコミットID、対象HEAD、差分の有無とファイル一覧。別の状態へ結果を引用するときだけ、未コミット差分と未追跡入力の内容のSHA-256も保存する。HEADだけで同一としない |
-| 検査の入力 | 関係するソース、テストと入力・期待値、生成元・生成物、設定、交換器・入力の一覧（manifest）、実行する道具の版またはハッシュ |
-| 実行 | 水準、正確なコマンドと構成・ターゲット・フィルタ、ツールチェーン、対象件数・成功/失敗/無視/対象外、終了状態、外側の経過時間、環境の制限 |
-| 引用 | 元の結果の場所、以後の変更、影響しない理由、判断者と日付。引用できない場合は再実行する検査 |
-| 修正 | 初回の失敗、原因、修正、再実行。環境要因という推定を機能の成功で置き換えない |
+| Target state | Full baseline commit ID, target `HEAD`, presence and list of diffs; only when citing a result for a different state, also save SHA-256 of uncommitted diffs and untracked inputs; `HEAD` alone does not establish identity |
+| Check inputs | Relevant source, tests and inputs/expectations, generator sources and outputs, configs, exchange tools and input manifest, and versions or hashes of executed tools |
+| Execution | Level, exact command with configuration/targets/filters, toolchain, target counts and pass/fail/ignore/out-of-scope counts, exit status, wall-clock elapsed time, and environment limits |
+| Citation | Location of original result, subsequent changes, why they have no effect, approver, and date; checks to re-run if not citable |
+| Fixes | Initial failure, cause, fix, and re-run; an assumption of environmental cause is never substituted for functional success |
 
-引用時はHEADと差分の有無・一覧を残し、別の状態へ引用するときは未コミット差分と未追跡入力のSHA-256も保存する。日本語訳でも実行例の抽出対象なら入力の変更である。標準ソース・Cargo設定・build.rs・文書例・生成物・期待位置・交換器・manifest等の変更が、どの検査を古くするかを確認する。影響を説明できない結果は引用しない。引用して省いた検査は計画に記し、必要な残りを `--only` で指定する。
+When citing, record `HEAD` and whether diffs exist along with their file list; when citing for a different state, also save SHA-256 of uncommitted diffs and untracked inputs. Even Japanese translations count as input changes if they are targets for runnable-example extraction. Check which checks are invalidated by changes to standard library source, Cargo config, `build.rs`, doc examples, generated artifacts, expected spans, exchange tools, manifests, etc. Results whose unaffectedness cannot be explained are not cited. Checks omitted by citation are noted in the plan, with required remainders specified via `--only`.
 
-全比較の途中で失敗した場合は、成功した段と、失敗または未到達の段を区別する。修正後は、変更の影響を受ける段と未完の段を再確認し、既に成功した段は上の全欄によって引用する。再生成した入力の旧新のハッシュ、変更箇所、各段への影響を残す。全体の成功の判定が段の引用と再確認を合わせたものであれば、その範囲と判断を明記し、初回の全体の終了状態を成功へ書き換えない。
+When a full comparison fails partway through, distinguish passed stages from failed or unreached stages. After fixing, re-verify affected and incomplete stages and cite already-passed stages using all fields above. Record old and new hashes of regenerated inputs, changed locations, and per-stage impact. If overall pass judgment combines cited stages and re-verified stages, explicitly state that scope and judgment without rewriting the initial overall exit status to pass.
 
-範囲の交換の比較では、比較前に固定した実ソース・手書きの期待値・SHA-256 の一覧と、実際の書き出し・報告・全入力の一覧を分けて保存する。期待値を Rust または Lean の出力から生成しない。不一致の後に期待値だけを差し替えず、初稿・失敗・入力の訂正と理由を残す。補助の観測値に関する期待の誤りも隠さず、必須判定の鍵・添字・拒否理由など、実際に一致した契約と区別する。群ごとの非 Top 件数は書き出しの候補の欄を除いて照合し、候補だけ非 Top で本体が全 Top へ退行した場合を成功にしない。
+[Decision] Multi-machine full-comparison plans (version 2) hold only parts, dependencies, tools, settings, and expectations, without pinning which machine runs each part. Operators pass machine name (typically hostname), concurrency, and parts to `run-worker`. One build exists per stage, run per machine and stored under `machines/<machine-name>/` in the output directory. Non-build parts do not list builds in dependencies; instead they derive required builds from their stage and use that same machine's build. Required builds are the build producing the stage's tool executables plus `lean-build` shared across all stages. `lean-build` (default-target `lake build`) produces the seven Lean executables and records their SHA-256 hashes. Executables launched by a stage's script are declared as stage tools, and policy self-tests cross-check script references against declarations. Rationale: Ensures that even executables omitted from declarations can be verified via `lean-build`'s record to come from the current build on the same machine. `run-worker` runs missing required builds first and reuses existing ones after verifying current executable SHA-256 against the record. To prevent two `run-worker` instances from sharing an output directory simultaneously, an exclusive lock (`run-worker.lock`) is created in the output directory and removed on exit. Placing a stop marker (`stop`) in the output directory waits for running parts to finish, records unlaunched parts, and exits. `collect` merges per-machine output directories into one location, rejects identically named parts with differing contents, and records the attempt chain of re-run parts along with operator-supplied causes and fixes. `collect` performs all checks in place before copying and leaves the destination untouched on rejection, refusing output directories with remaining locks. Build attempt chains attach only failed attempts with the same machine name and node. Re-running on another machine is not limited to resource failures; post-judgment-failure attempts are also adopted if causes are recorded, with failed attempts and causes retained in the chain. `attemptP1Violations` in merged results records per-part and per-attempt P1-violation rows from failed attempts (`program` rows accepted by Rust and rejected by Lean after completing required exchanges), and `merge` and `compare-results` display their count so violations do not vanish from merged summaries even when re-runs are adopted. Rationale: Enables choosing which machine runs parts according to each machine's workload at the time.
 
-ビルドキャッシュと検査の証拠を区別し、生ログをtarget/やwork/に置いても、引用に要る状態・コマンド・件数・結論は追跡する文書へ残す。コミットだけが変わり意味上の入力が同じなら回帰の結果を引用できるが、ビルド情報・版・同梱物は実際の公開候補で確認する。
+Comparison CLI builds use `formal-cli/` under the ordinary Cargo target directory. Responder builds and Rust test/Clippy stages with `formal-exchange` use `formal-exchange/`, leaving the original output directory used by exports unchanged. Rationale: Prevents test execution order from overwriting the comparison `benitoite` binary and causing part executable SHA-256 mismatches against build records.
 
-| 検査 | 道具 | 確かめること |
+Merging checks the following: non-build parts have each plan ID exactly once, with matching plan SHA-256 and `HEAD`; every build used by a part resides under the same machine name, passes its stage judgment, shares the part's node, and matches recorded tool executable SHA-256 hashes; parts sharing a machine name use only one SHA-256 per tool. Part OS and CPU are recorded as evidence and not compared. Builds unused by any part are also accepted as records. Rationale: Rows and counts are reconstructed from raw reports during merging, and executables and inputs governing judgment are each verified by SHA-256, so the machine where a part ran is not an input to judgment calculation. `compare-results` does not count builds present only on one side's machine as differences and lists them separately.
+
+[Decision] The full-comparison runner launches the responder (`answer_proof_queries`) and the seven Lean comparison executables under the memory limits in the plan's `memoryLimits` setting (responder 2 GiB, Lean 8 GiB). Python script stages declaring the responder or a Lean comparison executable among stage tools (such as `record-projection`, `entry-acceptance`, `named-final`) apply a 10 GiB limit (sum of Lean and responder) to the script and all descendants. On Linux, they run under a `systemd-run --user --scope -p MemoryMax=<limit> -p MemorySwapMax=0 -p OOMPolicy=stop` scope; when the child and descendants exceed the limit, the in-cgroup OOM killer stops processes and `OOMPolicy=stop` stops remaining processes in the scope ([systemd.resource-control(5)](https://www.freedesktop.org/software/systemd/man/latest/systemd.resource-control.html), [systemd.scope(5)](https://www.freedesktop.org/software/systemd/man/latest/systemd.scope.html)). Whether a child was stopped by the limit is determined by the scope's `Result` being `oom-kill` on non-zero exit, and failed scopes are cleared with `reset-failed`. Nested scopes are not created inside a scope; children launched by a script invoking the full-comparison runner remain inside the outer scope while enforcing their own limits via the watchdog below. Parts launching limited children verify before producing output that such launch works, refusing to run the part if not. Outside Linux (macOS), a watchdog polls the sum of resident memory of the child and descendants (including descendants in other sessions) every 0.25 seconds via `ps` and sends `SIGKILL` to the whole tree on exceeding the limit; compressed memory and swapped-out pages are not counted. Because allocations exceeding the limit between polls are permitted until killed, recorded resident memory of a stopped child can exceed the limit, and that value is recorded. macOS rejects `ulimit -v` and `ulimit -m` (`RLIMIT_AS` and `RLIMIT_RSS`) with `EINVAL`, so these are not used. A child stopped by the limit exits via signal (9 for watchdog and cgroup OOM killer, 15 for stopping remaining scope processes), writing the stop reason to the end of the child log and attaching it to proof-exchange failure reasons and stage failure reasons; no logic reinterprets a limit-stopped child's exit as success. If `ps` fails while the child is still running, the child is stopped and reaped as an execution-environment failure, recording the reason in the child log without counting it as a limit overrun. Lake, Cargo, and script children that launch neither responder nor Lean carry no limit. Lean builds and `lake env lean` are bounded via the plan's `leanArgs` (`-M 12288`) and kept outside these limits. Rationale: Limits act as a safeguard protecting the machine, turning over-limit children into clearly explained failures so other concurrent parts and work on the same machine do not fail from running out of memory. Because limits are not judgment criteria, results of children succeeding within limits do not depend on limit values.
+
+On Linux, `environment.peakRssBytes` records cgroup v2 `memory.peak` in bytes for the scope created per child launch, read after waiting for the child and before the scope empties—or read from outside while the scope remains if the recording process also stopped. Children without a scope or whose value cannot be read record `null` without substituting `wait4` values. If a directly launched child is stopped by cgroup OOM and its scope value cannot be read, it stays `null`; when launched via a script whose scope value can be read, that measured value is written. A script scope measures the script and all descendants together rather than a single process's resident memory. Rationale: `wait4`'s `ru_maxrss` retains resident memory from before the child's `execve`, failing to separate the comparison part's memory usage from the runner's resident memory, whereas `memory.peak` is the peak memory charged to that cgroup and its descendants, matching the scope where the limit applies. Sources: [getrusage(2)](https://man7.org/linux/man-pages/man2/getrusage.2.html), [wait4(2)](https://man7.org/linux/man-pages/man2/wait4.2.html), and [Linux kernel cgroup v2 documentation](https://docs.kernel.org/admin-guide/cgroup-v2.html#memory-interface-files).
+
+On macOS, `peakRssBytes` remains `wait4`'s `ru_maxrss` (maximum single resident size including waited descendants, in bytes), distinct from the descendant resident sum used by the watchdog. On both OSes, a part records the maximum readable child value together with the limit set on that child as a pair `peakRssBytes` and `memoryLimitBytes`; ties take the larger limit. If no child value is readable, the maximum is `null`, recording only the maximum limit if limits were set on children. Parts launching no children and children copied from previous results are not counted. Limit values reside in plan settings and enter both plan SHA-256 and driver SHA-256 (`_MEMORY_LIMITS`); plans with changed limits do not copy previous results, and `reuse-plan` rejects previous plans lacking `memoryLimits`. Rationale: Preserves part JSON shape while distinguishing measured values from configured limits.
+
+[Decision] Full comparison (`scripts/check-formal.sh`) copies raw evidence from previously passed parts without re-running Lean comparisons only for surface inputs and stages whose keys match when a previous plan and part results are passed to `reuse-plan`. Otherwise, all parts run under the current plan. Full export (`prepare`), builds, and Rust stages are never reused and run every time. Rationale: Re-running all parts after every small Rust fix takes roughly one hour across multiple machines, whereas judgments for inputs with identical exchange artifacts and Lean executables do not change from the previous run.
+
+[Decision] At mid-change milestones, composite success containing copied inputs and stages from previous results counts as full-comparison success. At a change's final relevant state (change completion or release candidate), results are not copied and all parts are run fresh. Final-state merging and verification run with `--final`, rejecting reuse manifests and results containing copied parts or inputs. Composite success containing copied previous results is not cited as final-state full comparison even when the relevant state is unchanged. Rationale: Reduces comparison time after intermediate fixes while preserving fresh-run evidence over all cases for the final state.
+
+| Target | Key components |
+|---|---|
+| Surface comparison inputs | SHA-256 of the three sliced exchange documents per input, that input's row key and approved expectation, full plan settings, SHA-256 of `surfaceCheck` and `surfaceCheckAll` executables, and comparison-driver SHA-256 |
+| Stages (including `budget-whole-inner`) | List and SHA-256 of bundle artifacts read by the stage, stage key/rows/expectations, dependent stage kinds, plan settings, list of tracked-file SHA-256 hashes, tools recorded by the previous part, and SHA-256 of the seven Lean executables recorded by the previous build part under the same machine name |
+
+The comparison-driver SHA-256 is computed over all of `formal_plan.py` excluding functions and constants for reuse judgment/copying, merge/verify checking, result comparison, and self-tests, including decorators on functions and classes. Excluded functions and constants are listed in `_REUSE_DRIVER_EXCLUDED` in the script, never including functions involved in comparison launch, input slicing, stage execution, or judgment reading. Rationale: Enumerating launch functions positively would miss changes to callees or constants. The tracked-file SHA-256 list is built from blob IDs of tracked files excluding Rust sources (`.rs`), `Cargo.toml`, `Cargo.lock`, `docs/`, and `.md`, plus contents of uncommitted diffs and untracked inputs. Rationale: Rust changes are captured by exchange-artifact SHA-256 hashes, and doc changes do not block stage reuse. Policy self-tests (`test_policy.py`) verify via script text checks that reusable stage scripts (Python resolved from stage working locations and `.lean` read by `lake env lean`) do not read these excluded files.
+
+Inputs copied by the previous part from an earlier run are copied onward only when both the previous copy-judgment definition SHA-256 and reuse version (`_REUSE_VERSION`) match the current ones. That definition SHA-256 is computed from the source (including decorators) of the functions and constants excluded from the driver SHA-256 (`_REUSE_DRIVER_EXCLUDED`), and is recorded in surface part reports and stage copy records. Rationale: Repeated copying otherwise runs each comparison under that run's definition, and after widening the definition nobody compares the original evidence against the current version. Inputs run directly in the previous run depend only on driver SHA-256 because direct-run evidence does not depend on copy-judgment logic. Stages copied in the previous run are not copied onward because they cannot be re-read under the run before that; once readable, this exclusion will be revised.
+
+For surface inputs, before copying, previous queries are re-answered with the current responder (`answer_proof_queries`) and required to match saved responses byte-for-byte, because the responder is a Rust tool whose changes alter inputs to Lean re-checking. In the following cases, reuse is skipped and the input or stage runs under the current plan:
+
+- The previous part is absent, re-reading under the previous plan fails, or comparison of the input's original or bundle entry ended with a reason.
+- The previous part or input contains a timed-out child launch or a timeout/non-convergence reason row (such as `budgetWholeInnerTimeout`), since timeouts can change outcomes even on identical inputs.
+- Input position within the part differs; the seven Lean build records are incomplete under the previous part's machine name; or the build SHA-256 referenced by the previous part's dependency record (`dependencies.json`) differs from that machine's previous build part.
+- An input was copied by the previous part and either copy-judgment definition SHA-256 or reuse version differs; or a stage was copied in the previous run.
+- The stage is a build, Cargo, real-CLI, or responder stage, a full-bundle reading stage (`named-final`, `p1-scope`), a named individual input, `batch-profile-*`, or an interval/range stage.
+- The stage is connected by dependencies to a stage running under the current plan; dependency-connected stages are copied or run together as a group.
+- At copy time, any executable, previous artifact, or re-answered response differs from the record; stage groups measure executables after the current machine's build of keyed Lean tools finishes.
+- The previous plan's uncommitted diff includes `formal_plan.py` and that diff is not provided; because the previous comparison-driver SHA-256 cannot be computed, all surface inputs are run.
+
+`reuse-plan` refuses without producing a reuse manifest if: the previous plan carries worker assignments (version 1 `workers`), previous and current plan kinds differ (single-machine version 1 vs. multi-machine version 2), or a previous build lies outside `machines/<machine-name>/<id>/` or its recorded machine name differs from that directory name. Rationale: All of these are structural errors in previous results where re-selecting individual inputs or stages cannot yield a valid citation.
+
+Merging (`merge --reuse`) re-reads copied inputs with the current reader to build rows, checking agreement with the previous part's rows, raw artifacts, and child launch records, recomputing every key component from both plans against the records, and checking SHA-256 of cited previous parts. Copied stages are re-read under the previous plan, requiring tool SHA-256 agreement with the build part under the copied machine name. Verification (`verify`) repeats the same checks from the reuse manifest, previous plan, and previous part records under `reuse/` in merged output, rejecting tampering with citation sources or keys. Because verification reads the previous plan's `HEAD` from Git, history containing that `HEAD` is retained. Citation fields map to recorded locations as follows:
+
+| Citation field | Recorded location |
+|---|---|
+| Target state | Current `HEAD` and diff in the plan; previous `HEAD`, uncommitted diff, and untracked inputs in `previous` of the reuse manifest and `reuse/` of merged output |
+| Check inputs | Per-input and per-stage key components (reuse manifest, `reused` in surface part reports) |
+| Execution | Machine and tool SHA-256 in copied stage's `reuse-adoption.json`; launch and completion of response re-answering in surface part reports |
+| Citation | Original result location via previous plan SHA-256, part ID, and part SHA-256; reason for unaffectedness via agreement of all key components; subsequent changes recorded by coordinator in change's `results.md` via `git diff --stat <previous HEAD> <current HEAD>`; approver and date also recorded by coordinator in `results.md`; merged judgment field defaults to `merge` and does not represent a human approver |
+| Fixes | Inputs/stages run instead of copied and their reasons (`reuseFallbacks` in surface part reports, `worker-<machine-name>-reuse-fallbacks.json` in remote-machine output) |
+
+The change's `results.md` also records counts of copied inputs and stages and the reuse manifest SHA-256. Usage instructions live in the "Reusing previous results" ("前回の結果の再利用") section of [formal/README.md](../../../formal/README.md#前回の結果の再利用). In the first change using reuse, compare against a full fresh re-run with `compare-results --strict-raw` over rows, counts, and raw artifacts, requiring exit 0 for acceptance. Excluded from comparison are logs, child launch records (`surface-report.json`), dependency verification hashes (`dependencies.json`), stage failure records (`stage-failure.json`), reuse records, and elapsed-time / peak-RSS fields (fields ending in `Nanos` plus `seconds`, `outerSeconds`, `elapsed_seconds`, `maxRssBytesAuxiliary`, `peakRssBytes` when present in raw artifacts). Because part records (`part.json`) are not raw artifacts, their `environment` (`memoryLimitBytes`, `peakRssBytes`, machine name, etc.) is not compared; limit values reside in plan settings and match via plan SHA-256 comparison. Standard output fields (`stdout`) are parsed as JSON to strip only elapsed-time fields. Output-location paths are normalized to `<results>` only in path fields (launch arguments `argv`/`command`, interval manifest `directories`, artifact reference `path`) for strings whose prefix before the part ID matches that part's actual location (parent of the part launch's `--output` and absolute paths in child launch records); no other strings are rewritten. Artifact references inside raw JSON look up the matching artifact in the part's artifacts by size, SHA-256, and path suffix; compared targets compare target part and path, while excluded targets skip comparison and report their count (`excludedReferences`), and unresolved references compare size and SHA-256 directly. Rationale: Removes only storage-location differences without hiding differences in queries, proof certificates, input strings, or reference targets.
+
+[Decision] Complete the final-state full comparison and confirm acceptance before moving the change documentation to the archive. Do not rerun the full comparison after the move if the changes are limited to relocating the documents, updating references and evidence fingerprints, and recording the relocation checks. Verify that the comparison inputs, executable code, tools and settings are unchanged, and that all expectation keys, judgments, and approvals are unchanged when evidence and approval references are resolved at their new locations. Keep the original run bound to the revision and plan that were actually used, and record the relocation checks separately in the move commit. If these conditions are not met, resolve the difference and establish acceptance before archiving.
+
+Rationale: Moving the documents can change paths and fingerprints without changing any comparison judgment. Keeping the relocation checks separate preserves the evidence of what was actually run.
+
+In range-exchange comparisons, real source, hand-written expectations, and SHA-256 lists pinned prior to comparison are stored separately from actual exports, reports, and full input lists. Expectations are not generated from Rust or Lean output. Expectations alone are not swapped after a mismatch; initial drafts, failures, input corrections, and reasons are preserved. Expectation errors in auxiliary observations are not hidden and are distinguished from contracts that actually matched (such as required-judgment keys, indices, and rejection reasons). Per-family non-`Top` counts are verified excluding export candidate fields, never treating regression to all-`Top` bodies with non-`Top` candidates only as success.
+
+Build caches are distinguished from check evidence: even when raw logs stay in `target/` or `work/`, state, commands, counts, and conclusions needed for citation are recorded in tracked documents. When only commits change while semantic inputs remain identical, regression results can be cited, whereas build info, version, and bundled artifacts are verified on the actual release candidate.
+
+| Check | Tool | What is verified |
 |---|---|---|
-| 書式 | `cargo fmt --check` | ソースが rustfmt の書式に従っている。書き換えずに確かめる（[rustfmt](https://github.com/rust-lang/rustfmt)） |
-| lint | Clippy。警告を誤りとして扱う | 下の表の lint と、Clippy の既定の lint に違反しない |
-| テスト | `cargo test`（ゴールデンテストは、ケースを並べて走らせる） | 本章のテストが通る。テストを加える・変えた作業では、`test-audit` の作成時の関門を通している（前述の「テストの設計の原則」） |
-| 言語仕様の例 | 処理系のクレートの `tests/spec_examples.rs`（後述の「言語仕様の例の検査」） | 言語仕様の例が、初回リリース版の文法の全体で読める |
-| 仕様の項目の集計 | `tools/spec-coverage/` の自己テストと本番の集計 | ゴールデンテストと仕様の節の対応を集計する道具（後述の「受け入れ例と仕様の項目の対応」）が正しく動き、テストの印が実在する節を指し、完了条件の索引に欠けがない |
-| 回収の強制 | `cargo test` を機能 `gc-stress` で実行する（後述の「ヒープとランタイムの確かめ方（初回リリース版）」） | 安全点ごとに必ず回収する設定でも、テストが通る |
-| 既定の構成の lint | 新水準の `lint_default`: `cargo clippy -p benitoite --lib --tests --examples --no-default-features --features gc-mark-sweep`。互換指定の `rust`: `cargo clippy -p benitoite --lib --tests --no-default-features --features gc-mark-sweep` | `heap-verify` のない側のコードにも lint を掛ける。新水準の `lint_default` はexamplesも含め、互換指定の対象は従来のまま保つ |
-| 既定の構成のライブラリのテスト | `lib_default`: `cargo test -p benitoite --lib`。互換の `default_lib`: `cargo test -p benitoite --lib --no-default-features --features gc-mark-sweep` | 既定の構成（機能 `gc-mark-sweep` だけ）でも、ライブラリのテストが通る。Rust の work では `lib_default`、change では `test_default_all` に含める。旧名 `default_lib` は互換の only/full で保持し、長いテストは含めない |
-| 仮置きの許可の残り | `scripts/check.sh` の中の検査 | `todo!()` のないファイルに、`AGENTS.md` の `todo!()` の仮置きのための許可が残っていない |
-| `unsafe_code` の語の場所 | `scripts/check.sh` の `check_unsafe_allows` | `source_rules`（互換指定では `rust`）で、`unsafe_code` を含むファイルが `src/runtime/heap/core.rs`・`src/runtime/heap/core/` の直下の Rust ファイル・`tests/call_allocations.rs` に限られることを確かめ、外れたファイルと当たった行番号を示す。語を単語として探すので、許す一覧の外ではコメントにもこの語を書かない。子のモジュールへの属性の継承や、`#[path]` で指定した子のファイルの場所は確かめない |
-| Skill の生成物 | `cargo run -p benitoite --example gen_skill` | 同梱の Agent Skill の生成物が、構文の章・標準ライブラリのソース・診断の表から作り直したものと一致する |
-| 依存のライセンス | cargo-deny の licenses の検査と許可する一覧の比較 | `scripts/release/about.toml` の `accepted` が `deny.toml` の `[licenses]` の `allow` と同じ並びであることと、依存するクレートのライセンスが、許可したライセンスの一覧に入っている（[cargo-deny](https://embarkstudios.github.io/cargo-deny/checks/licenses/index.html)） |
+| Formatting | `cargo fmt --check` | Source conforms to `rustfmt` formatting without modifying files ([rustfmt](https://github.com/rust-lang/rustfmt)) |
+| Lints | Clippy, treating warnings as errors | No violations of the lints in the table below or Clippy's default lints |
+| Tests | `cargo test` (golden tests run cases side by side) | Tests in this chapter pass; work adding or modifying tests passed the creation gate of `test-audit` ("Test design principles" above) |
+| Specification examples | Language implementation crate's `tests/spec_examples.rs` ("Checking specification examples" below) | Specification examples parse under the full first-release grammar |
+| Specification item tally | `tools/spec-coverage/` self-test and production tally | The tool mapping golden tests to specification sections ("Mapping acceptance examples to specification sections" below) works properly, test markers point to existing sections, and the completion-condition index has no gaps |
+| Forced collection | Running `cargo test` with the `gc-stress` feature ("Verifying the heap and runtime (first release)" below) | Tests pass even under a setting that collects at every safepoint |
+| Default-configuration lints | New level `lint_default`: `cargo clippy -p benitoite --lib --tests --examples --no-default-features --features gc-mark-sweep`; compatibility `rust`: `cargo clippy -p benitoite --lib --tests --no-default-features --features gc-mark-sweep` | Lints code on the side without `heap-verify` as well; new level `lint_default` includes `examples`, while compatibility targets remain as before |
+| Default-configuration library tests | `lib_default`: `cargo test -p benitoite --lib`; compatibility `default_lib`: `cargo test -p benitoite --lib --no-default-features --features gc-mark-sweep` | Library tests pass under the default configuration (`gc-mark-sweep` feature only); included in `lib_default` at Rust `work` and `test_default_all` at `change`; legacy name `default_lib` is preserved in compatibility `only`/`full` and excludes long tests |
+| Leftover temporary allows | Check inside `scripts/check.sh` | No `AGENTS.md` temporary `todo!()` allows remain in files without `todo!()` |
+| Locations of the word `unsafe_code` | `check_unsafe_allows` in `scripts/check.sh` | Under `source_rules` (`rust` in compatibility mode), verifies that files containing `unsafe_code` are limited to `src/runtime/heap/core.rs`, Rust files directly under `src/runtime/heap/core/`, and `tests/call_allocations.rs`, reporting out-of-bounds files and line numbers. Because it searches for the word as a token, do not write this word even in comments outside the allowed list. It does not check attribute inheritance to child modules or child file paths specified via `#[path]` |
+| Generated Skill artifacts | `cargo run -p benitoite --example gen_skill` | Generated artifacts of the bundled Agent Skill match those regenerated from the syntax chapter, standard library source, and diagnostics table |
+| Dependency licenses | `cargo-deny` licenses check and allowed-list comparison | `accepted` in `scripts/release/about.toml` has the same order as `[licenses]` `allow` in `deny.toml`, and dependency crate licenses belong to the allowed list ([cargo-deny](https://embarkstudios.github.io/cargo-deny/checks/licenses/index.html)) |
 
-【方針】警告を誤りとして扱う指定は、リポジトリの `.cargo/config.toml` に `[build] warnings = "deny"` と書く（Clippy が勧める `CARGO_BUILD_WARNINGS=deny` と同じ設定を、ファイルに置いたもの。[Clippy の README](https://github.com/rust-lang/rust-clippy/blob/master/README.md)）。コマンドの引数（`cargo clippy -- -D warnings`）に頼らないので、検査のコマンドを変えても警告は誤りのまま残る。
+[Provisional] Treating warnings as errors is configured via `[build] warnings = "deny"` in `.cargo/config.toml` (the file equivalent of `CARGO_BUILD_WARNINGS=deny` recommended by Clippy; [Clippy README](https://github.com/rust-lang/rust-clippy/blob/master/README.md)). Because it does not depend on command arguments (`cargo clippy -- -D warnings`), warnings remain errors even when commands change.
 
-【方針】lint の水準は、コマンドの引数ではなくワークスペースの `Cargo.toml` の `[workspace.lints]` の表に書き、クレートの `Cargo.toml` の `[lints]` で引き継ぐ（[The Cargo Book: lints](https://doc.rust-lang.org/cargo/reference/manifest.html#the-lints-section)）。実装 LLM がコマンドの引数を変えて検査を緩められないようにするためである。次の lint を誤りの水準にする。Clippy の lint の意味は [Clippy の lint の一覧](https://rust-lang.github.io/rust-clippy/stable/index.html)による。
+[Provisional] Lint levels are declared in the workspace `Cargo.toml`'s `[workspace.lints]` table rather than command arguments and inherited via `[lints]` in crate `Cargo.toml` files ([The Cargo Book: lints](https://doc.rust-lang.org/cargo/reference/manifest.html#the-lints-section)), so implementation LLMs cannot loosen checks by changing command arguments. The following lints are set to error level. Meanings of Clippy lints follow [Clippy lints list](https://rust-lang.github.io/rust-clippy/stable/index.html).
 
-| lint | 検出するもの | 誤りにする理由 |
+| Lint | What it detects | Rationale for error level |
 |---|---|---|
-| `unsafe_code`（rustc。`deny` にする） | `unsafe` のブロックなど | 水準を `deny` にし、処理系の本体ではヒープの内部の層（`src/runtime/heap/core.rs` と `src/runtime/heap/core/` の直下の Rust ファイル）でだけ `#[allow(unsafe_code)]` を書く。テストでは、確保を数える確保器（`tests/call_allocations.rs`）にだけ書く。許す箇所は `AGENTS.md` の `#[allow]` を書いてよい箇所の表に載せる。`scripts/check.sh` は `unsafe_code` の語を書いたファイルの場所を確かめる。振り分けのループで範囲の確かめを省くための `unsafe` は許さない（[仮想機械](../02-impl/02-08-vm.md)） |
-| `wildcard_enum_match_arm` | 列挙型の `match` での `_` の分岐 | 構文木・値・命令の種類を加えたときに、処理の漏れを型の検査で見つけるため（[実装言語の比較](../08-appendix/08-01-implementation-language-comparison.md)） |
-| `unwrap_used`・`expect_used` | `Option`・`Result` の `unwrap`・`expect` | 失敗を panic にせず、`Result` で扱うため |
-| `panic`・`todo`・`unimplemented` | `panic!`・`todo!`・`unimplemented!` | panic は処理系の不具合に限る（[ランタイム](../02-impl/02-09-runtime.md)の「panic 境界」）。作りかけの箇所を残さない |
-| `dbg_macro` | `dbg!` | デバッグの出力を残さない |
-| `indexing_slicing` | panic しうる添字と範囲の指定 | 添字の誤りを panic にせず、`get` などで扱うため |
-| `arithmetic_side_effects` | 溢れうる算術の演算 | 溢れを見落とさないため。言語の `Integer` の演算は、溢れを検査して実行時エラーにする（[基本型](../01-spec/01-04-types-basic.md)） |
-| `let_underscore_must_use` | `#[must_use]` の値を `let _ =` で捨てること | 失敗しうる呼び出しの結果を、黙って捨てないため（下の `unused_must_use` の抜け道を塞ぐ） |
-| `clone_on_ref_ptr` | 参照カウントのポインタへの `.clone()` | 参照カウントの複製を `Rc::clone(&x)` の形で明示し、値の複製と見分けるため |
-| `undocumented_unsafe_blocks` | 直前に `// SAFETY:` のコメントのない `unsafe` のブロック | `unsafe` の操作が前提とする不変条件と、それが成り立つ理由を書き残すため |
-| `multiple_unsafe_ops_per_block` | `unsafe` の操作を二つ以上含むブロック | 操作ごとに前提を書くため |
+| `unsafe_code` (rustc, set to `deny`) | `unsafe` blocks, etc. | Set to `deny`; in the language implementation core, `#[allow(unsafe_code)]` is written only in the heap's internal layer (`src/runtime/heap/core.rs` and Rust files directly under `src/runtime/heap/core/`), and in tests only in the allocation-counting allocator (`tests/call_allocations.rs`). Allowed locations are listed in the table of locations where `#[allow]` may be written in `AGENTS.md`. `scripts/check.sh` verifies which files contain the word `unsafe_code`. `unsafe` is not permitted for omitting bounds checking in the dispatch loop ([Virtual machine](../02-impl/02-08-vm.md)) |
+| `wildcard_enum_match_arm` | `_` branches in enum `match` | Catches missed handling via type checking when adding syntax-tree, value, or instruction variants ([Implementation language comparison](../08-appendix/08-01-implementation-language-comparison.md)) |
+| `unwrap_used`, `expect_used` | `unwrap` and `expect` on `Option` / `Result` | Handle failure with `Result` rather than panicking |
+| `panic`, `todo`, `unimplemented` | `panic!`, `todo!`, `unimplemented!` | Reserve panics for internal errors ("Panic boundary" in [Runtime](../02-impl/02-09-runtime.md)) and leave no unfinished code |
+| `dbg_macro` | `dbg!` | Leave no debug output behind |
+| `indexing_slicing` | Indexing and slicing that can panic | Handle index errors with `get`, etc. rather than panicking |
+| `arithmetic_side_effects` | Arithmetic operations that can overflow | Avoid missing overflow; language `Integer` arithmetic checks overflow and raises a runtime error ([Basic types semantics](../01-spec/01-04-types-basic.md)) |
+| `let_underscore_must_use` | Discarding a `#[must_use]` value with `let _ =` | Prevent silently discarding results of calls that can fail (closing the loophole in `unused_must_use` below) |
+| `clone_on_ref_ptr` | `.clone()` on reference-counted pointers | Make reference-count clones explicit as `Rc::clone(&x)` to distinguish them from value copies |
+| `undocumented_unsafe_blocks` | `unsafe` blocks without an immediately preceding `// SAFETY:` comment | Document the invariants assumed by `unsafe` operations and why they hold |
+| `multiple_unsafe_ops_per_block` | Blocks containing two or more `unsafe` operations | State preconditions per operation |
 
-`Result` は `#[must_use]` を付けた型であり（[core::result のソース](https://github.com/rust-lang/rust/blob/master/library/core/src/result.rs)）、値を使わずに捨てると rustc の lint `unused_must_use` が警告する（[rustc の lint の一覧](https://doc.rust-lang.org/rustc/lints/listing/warn-by-default.html#unused-must-use)）。警告を誤りとして扱うので、`Result` を捨てたコードはビルドが通らない。
+`Result` is marked `#[must_use]` ([`core::result` source](https://github.com/rust-lang/rust/blob/master/library/core/src/result.rs)), so discarding a value without using it triggers rustc's `unused_must_use` warning ([rustc lints list](https://doc.rust-lang.org/rustc/lints/listing/warn-by-default.html#unused-must-use)). Because warnings are treated as errors, code discarding a `Result` fails to build.
 
-これらの lint を個別に許す指定（`#[allow(...)]`）を書いてよい箇所と、許す lint は、リポジトリの AGENTS.md の「実装の規約」の表に定める。その箇所にも、許す理由をコメントで書く。テストのコードでは、`panic`・`unwrap_used`・`expect_used` などを許してよい。
+Where individual lint allows (`#[allow(...)]`) may be written and which lints are allowed are specified in the "Implementation conventions" ("実装の規約") table of `AGENTS.md`, with a comment stating the reason at each site. Test code may allow `panic`, `unwrap_used`, `expect_used`, and similar lints.
 
-【方針】リリースのビルドでも、整数の溢れの検査（Cargo のプロファイルの `overflow-checks`）を有効にする。既定では、dev のビルドでは有効、release のビルドでは無効である（[The Cargo Book: profiles](https://doc.rust-lang.org/cargo/reference/profiles.html#overflow-checks)）。有効にすると溢れで panic するので、処理系の内部の溢れは処理系の不具合として報告される。言語の `Integer` の溢れは、この検査に頼らず、演算の関数が検査して実行時エラーにする。
+[Provisional] Integer overflow checks (Cargo profile `overflow-checks`) are enabled in release builds as well. By default they are enabled in dev builds and disabled in release builds ([The Cargo Book: profiles](https://doc.rust-lang.org/cargo/reference/profiles.html#overflow-checks)). Enabling them turns overflow into a panic, reporting internal language-implementation overflow as an internal error. Language `Integer` overflow does not rely on this check; arithmetic functions check it and raise a runtime error.
 
-【決定】ワークスペースの `Cargo.toml` の `[profile.dev.package]` で Cranelift・Wasmtime と関連する解析クレートの `opt-level` を 2 にする。理由: debug のビルドでも大きな WASM コンポーネントの検査を短時間で終えるためである。
+[Decision] In the workspace `Cargo.toml`'s `[profile.dev.package]`, `opt-level` is set to 2 for Cranelift, Wasmtime, and related analysis crates. Rationale: Allows checking large WASM components to complete quickly even in debug builds.
 
-【方針】道具では確かめにくい規約は、AGENTS.md の「実装の規約」に書き、実装を確かめるときに読む。
+[Provisional] Conventions hard to check with tools are written in "Implementation conventions" in `AGENTS.md` and checked when reviewing implementations:
 
-- 言語の値は、ランタイムのヒープの公開の層の関数を通して作る（[ランタイム](../02-impl/02-09-runtime.md)の「メモリの管理」）。
-- 利用者のプログラムの大きさや深さに比例して、処理系の再帰を深くしない。構文解析器の入れ子の深さの上限（[字句解析器と構文解析器](../02-impl/02-03-frontend.md)の「入れ子の深さ」）の内側で再帰するか、明示の積み重ねを使う（[仮想機械](../02-impl/02-08-vm.md)）。
-- 依存するクレートは、設計者が認めたものに限る。外部のコードを写さない。使う場合は出典とライセンスを記録する。
+- Language values are created through functions of the runtime heap's public layer ("Memory management" in [Runtime](../02-impl/02-09-runtime.md)).
+- Language-implementation recursion depth does not grow in proportion to user program size or depth: either stay within the parser's nesting-depth limit ("Nesting depth" in [Lexer and parser](../02-impl/02-03-frontend.md)) or use an explicit stack ([Virtual machine](../02-impl/02-08-vm.md)).
+- Dependency crates are restricted to those approved by the designer. External code is not copied; when used, source and license are recorded.
 
-【方針】実装を確かめるときは、道具で確かめにくい点を、決まった観点の一覧で読む。一覧には、`#[allow]` とその理由、`as` による数値の変換、誤りを文字列で表している箇所、示した型から外れた箇所を含める。【決定】処理系は LLM が実装し、オーケストレータの Claude Code がすべての作業を確かめる。実装を担う LLM は、自分の作業のレビューに加わらない。
+[Provisional] When reviewing implementations, aspects hard to verify with tools are read against a fixed checklist including `#[allow]` and its rationale, numeric conversions via `as`, places representing errors as strings, and deviations from specified types. [Decision] The language implementation is implemented by LLMs, and the orchestrator Claude Code verifies all work; an LLM carrying out implementation does not participate in reviewing its own work.
 
-【方針】命名、コメント、モジュールの分け方など、型と道具とテストで決めにくい書き方の規約は、リポジトリの AGENTS.md の「実装の規約」の節に書く。会話ごとのプロンプトに頼らず、どの LLM とハーネスも同じ規約を読むようにするためである。
+[Provisional] Naming, comments, module organization, and other style conventions hard to enforce with types, tools, or tests are written in the "Implementation conventions" ("実装の規約") section of `AGENTS.md`, so every LLM and harness reads the same conventions rather than relying on per-conversation prompts.
 
-### ヒープとランタイムの確かめ方（初回リリース版）
+### Verifying the heap and runtime (first release)
 
-【決定】ヒープのモジュールの `unsafe` と、タスクとリソースの状態の扱いは、次のテストで確かめる。検査時期は前述の四水準と例外の表に従う。ヒープの不変条件の変更は、局所の既定・heap-verify・gc-stress と必要な長い対象・`scripts/check-heap.sh` を次の作業の前提にする前に通す。VM 等で安全点を越える値を変える場合も局所の特殊構成を加える。nightly の Miri と到達可能性の長い比較は `check-heap.sh` に置く。heap/ のパスからは work/change の `heap_checks` を自動で選ぶが、コメントだけの変更は理由を記し、計画に明示して絞れる。最後の関係状態への成功を引用できれば反復しない。GitHub Actions は使わない。
+[Decision] `unsafe` code in the heap module and task/resource state handling are verified by the following tests. Check timing follows the four levels and exception table above. Changes to heap invariants pass local default, `heap-verify`, `gc-stress`, required long targets, and `scripts/check-heap.sh` before becoming a precondition for subsequent work. Changes to values crossing safepoints in the VM, etc. likewise add local special configurations. Nightly Miri and long reachability comparisons live in `check-heap.sh`. Paths under `heap/` auto-select `heap_checks` at `work`/`change`, while comment-only edits can be narrowed explicitly in the plan with rationale. Passing runs on the last relevant state are not repeated if citable. GitHub Actions is not used.
 
-| 確かめること | テストの種類 |
+| What is verified | Test kind |
 |---|---|
-| ヒープのモジュールと小さな VM のプログラムに未定義動作がない | Miri での単体テスト。Miri で動かせないテストは理由を添えて除く。VM のテストは、ヒープの `unsafe` のコードを VM の使い方で通す代表の形を選んだものだけを走らせ、別のスクリプトの全体を 10 分以内に収める |
-| 根の数え漏れがない | 回収の強制。安全点ごとに必ず回収する設定で、ゴールデンテストと差分テストを走らせる。長さに比例した生きている構造を持ち、安全点ごとに辿ると二次の時間になって終わらないケース（5 万要素のリストなど）は、実行器の中の一覧に名前で書いて回収の強制のビルドでだけ除き、除いた名前を示す |
-| ヒープの形が壊れていない | 機能 `heap-verify` の構成でのヒープの検証器。解放した領域を毒で埋める。値に確保の世代を持たせ、参照を作る前に生存を確かめる。文字列の対象を借りるときに UTF-8 として正しいかを確かめる |
-| 既定の構成でもライブラリのテストが通る | 機能 `gc-mark-sweep` だけ（`heap-verify` なし）のライブラリのテスト。work の `lib_default`、change の `test_default_all` で走らせる。水準なしの互換指定では `default_lib` を保つ |
-| 回収しない区間の外へ値を持ち出せない。別の実行のヒープの値を混ぜられない。作業用のスレッドへ値を渡せない | work の heap は doc_default でコンパイルの失敗のテストも行う。根の保存領域を通して別のヒープの値を混ぜる誤りは、保存した値のヒープの番号の比較（すべてのビルド）の単体テスト |
-| 回収が、到達できる対象を残し、到達できない対象を除く | 確保・参照の書き換え・根の追加と削除を無作為に組み合わせ、独立に計算した到達可能性と比べるテスト |
-| タスクの状態とリソースの状態の組み合わせごとの遷移（[ランタイム](../02-impl/02-09-runtime.md)の「リソースの追跡」） | 段ごとの単体テスト（VM のスケジューラとランタイム）。取り消しと完了の順序を入れ替えて、返却と解放が一度ずつ行われることを確かめる |
+| No undefined behavior in the heap module or small VM programs | Unit tests under Miri; tests unrunnable under Miri are excluded with a reason. VM tests run only representative shapes exercising heap `unsafe` code as used by the VM, keeping the separate script as a whole within 10 minutes |
+| No missed root accounting | Forced collection: run golden tests and differential testing with collection forced at every safepoint. Cases with live structures proportional to length that take quadratic time and do not finish when traced at every safepoint (such as a 50,000-element list) are excluded only in forced-collection builds via a name list in the runner, displaying excluded names |
+| Heap integrity is not corrupted | Heap verifier under the `heap-verify` feature: poisons freed regions, attaches allocation generations to values to check liveness before creating references, and checks UTF-8 validity when borrowing string objects |
+| Library tests pass under the default configuration | Library tests with only the `gc-mark-sweep` feature (without `heap-verify`), run via `lib_default` at `work` and `test_default_all` at `change`; compatibility `default_lib` is preserved without a level |
+| Values cannot escape no-collection regions, values from different run heaps cannot be mixed, and values cannot be passed to worker threads | `heap` at `work` also runs compile-fail tests via `doc_default`; mixing values from another heap through root storage is checked by unit tests comparing stored values' heap IDs (all builds) |
+| Collection retains reachable objects and removes unreachable ones | Tests randomly combining allocation, reference mutation, and root addition/removal and comparing against independently computed reachability |
+| Transitions for each combination of task state and resource state ("Resource tracking" in [Runtime](../02-impl/02-09-runtime.md)) | Per-stage unit tests (VM scheduler and runtime), swapping cancellation and completion order to verify return and release happen once each |
 
-### 受け入れ例と仕様の項目の対応
+### Mapping acceptance examples to specification sections
 
-【方針】ロードマップの完了条件（[ロードマップ](../00-overview/00-03-roadmap.md)の「完了条件」）のうち処理系のテストで確かめる行に、`testdata/acceptance/` のゴールデンテストを一つ以上対応させる。対応は、完了条件の行ごとに、テストの名前を並べた一覧として、テストのディレクトリに置く。
+[Provisional] Each row of roadmap completion conditions ("Completion conditions" in [Roadmap](../00-overview/00-03-roadmap.md)) verified by compiler tests is mapped to one or more golden tests in `testdata/acceptance/`. The mapping is stored in the test directory as a list of test names per completion-condition row.
 
-【方針】仕様の各章（`01-spec/`）の節ごとに、それを確かめるテストがあるかを、テストの先頭のコメント（前述の `// spec:`）から集計できるようにする。確かめるテストのない節は、一覧として出力する。
+[Provisional] For each section of each specification chapter (`01-spec/`), whether a test verifies it can be tallied from leading test comments (`// spec:` above), outputting a list of sections with no verifying test.
 
-【方針】ロードマップの完了条件の各行は、次のように確かめる。前述の一覧には、処理系のテストで確かめる行だけを載せる。
+[Provisional] Each row of roadmap completion conditions is verified as follows; the list above includes only rows verified by compiler tests.
 
-| 完了条件の行 | 確かめ方 |
+| Completion-condition row | How it is verified |
 |---|---|
-| 同梱の Agent Skill だけを与えた LLM が、JSON ファイルを読んで集計するスクリプトを書く | LLM を動かす試行は処理系のテストに含めず、完了の判定のときに別に行う。試行で得たスクリプトを、`acceptance` の `run` のテストとして残す |
-| `Process.run` と `Process.shell` のスクリプト | `acceptance` の `run` のテスト。テストは外部コマンドを実際に起動する |
-| 影響の大きい操作をテストのコードのハンドラで差し替えて `test` を実行する | `acceptance` の `test` の方式のテスト |
-| コメントを含むスクリプトに `fmt` を適用する | `acceptance` の `fmt` の方式のテストと、前述のフォーマッタの性質の確認 |
+| An LLM given only the bundled Agent Skill writes a script that reads and aggregates a JSON file | Trials running an LLM are excluded from compiler tests and performed separately at completion judgment; the script obtained in the trial is kept as an `acceptance` `run` test |
+| Scripts using `Process.run` and `Process.shell` | `acceptance` `run` tests; the tests actually launch external commands |
+| Running `test` while substituting high-impact operations with handlers in test code | `acceptance` `test`-mode tests |
+| Applying `fmt` to a script containing comments | `acceptance` `fmt`-mode tests plus the formatter property checks above |
 
-【方針】仕様の節の集計の対象には、見出しに「（初回リリース版）」を付けた節も含める。集計の道具は `tools/spec-coverage/` にある。
+[Provisional] Sections tallied for specification coverage include sections whose headings carry "(first release)". The tallying tool lives in `tools/spec-coverage/`.
 
-### 言語仕様の例の検査
+### Checking specification examples
 
-【方針】言語仕様（`01-spec/`）に載せたコードの例が、[構文](../01-spec/01-02-syntax.md)の「初回リリース版の文法の全体」で読めるかと、局所の束縛の規則に合うかを、処理系で確かめる。構文の章や例を変えたときに、例が文法と食い違ったまま残ることを防ぐためである。
+[Provisional] Code examples in the language specification (`01-spec/`) are checked by the language implementation to verify that they parse under "Full first-release grammar" in [Syntax](../01-spec/01-02-syntax.md) and conform to local binding rules, preventing examples from drifting out of sync with the grammar when the syntax chapter or examples change.
 
-- 検査は、処理系のクレートの `tests/spec_examples.rs` が、初回リリース版の構文解析器と名前解決で行う。例を取り出し、プログラム・文の並び・型・パターンのいずれかとして読み、局所の束縛の規則の診断を確かめる。利用者のモジュールを import する例は、そのモジュールに空のソースを当てて名前解決まで進める。依存の記述を持つ例では、指定したパスにパッケージの設定と空のモジュールを補い、依存の解決も本物の読み込みを通す。依存の読み込みに失敗した例を、名前解決を通ったものとして数えない。
-- 文法で読めなくて正しい例と、局所の束縛の規則に反して正しい例（字句の一覧、誤りの例、本体を省略した宣言など）は、Rust のテストの中の一覧に登録する。テストは、一覧の例が今も読めないか規則に反することを確かめる。
-- 付録の[関数型言語の構文の比較](../08-appendix/08-04-fp-syntax-comparison.md)の Benitoite の例（`text` のコードブロック）も、同じテストで確かめる。付録は、その例が初回リリース版の文法で読めることを前提に書いてあるからである。
-- 言語仕様の例は、非公式のモジュールも標準に加えた後の名前で import を書く（[名前・スコープ・モジュール](../01-spec/01-03-names-modules.md)の「標準ライブラリの名前空間と prelude（初回リリース版）」）。処理系で例を検査するときは、非公式のモジュールの import の宣言を、取り込みの名前（`import Benitoite.Unofficial.IO.Console`）に置き換えてから検査する。
+- Checking is performed by `tests/spec_examples.rs` in the language implementation crate using the first-release parser and name resolution. It extracts examples, parses each as a program, statement sequence, type, or pattern, and checks local binding-rule diagnostics. Examples importing user modules supply empty source for those modules and proceed through name resolution. Examples with dependency declarations supply package settings and empty modules at the specified paths and run dependency resolution through real loading; examples whose dependency loading fails are not counted as passing name resolution.
+- Examples that are intentionally unparseable or violate local binding rules (token lists, error examples, declarations with omitted bodies, etc.) are registered in a list inside the Rust test, which verifies that listed examples still fail to parse or violate the rules.
+- Benitoite examples (`text` code blocks) in [Functional language syntax comparison](../08-appendix/08-04-fp-syntax-comparison.md) in the appendix are checked by the same test, because the appendix assumes its examples parse under the first-release grammar.
+- Specification examples write `import` for unofficial modules using the names they will have once promoted to standard ("Standard library namespace and prelude (first release)" in [Names, scope, and modules](../01-spec/01-03-names-modules.md)). When checking examples in the language implementation, `import` declarations for unofficial modules are replaced with their import names (`import Benitoite.Unofficial.IO.Console`) before checking.

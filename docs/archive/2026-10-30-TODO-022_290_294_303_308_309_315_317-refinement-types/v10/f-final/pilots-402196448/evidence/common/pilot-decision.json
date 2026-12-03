@@ -1,0 +1,17 @@
+{
+  "planSha256": "38fdc4230be1b4d9b79761a16581e45ea526bca4d47879612b7cabe2d2196e4e",
+  "bodyLimitsSha256": "837f0b5cc57f5702d632644179a2b81731a0aab3ea8b92ab350330b185f199a9",
+  "partsSha256": "1b5c745b56a45de54d28edc983eab023917af12c0dc9f357fe86a7c626d65d50",
+  "scriptSha256": "7cb3206ab8e1ea553dd03a992a30036a0944fa5ffae3cbff49020844023e7091",
+  "candidateCommit": "402196448c447c2a952fa4c4cf8ba919f45cec18",
+  "candidateTree": "d60020d86ba5ed277fd3aa3ef9fcb061fd2255a2",
+  "run": "f-final-c2-20261202",
+  "stage08ReceiptSha256": "99324811bc2282212ba20eb2e477468df350510be97d111c4760bb0323438a38",
+  "approvalStatus": "approved",
+  "approvalAuthority": "operator",
+  "reviewer": "Codex（取りまとめ、.06 と .08 の実記録を照合）",
+  "date": "2026-12-02T14:06:01+09:00",
+  "scopeDecision": "候補 C2 の三機の配布と、正式計画の通常表層を各機一部分、各一回。M1 は surface-all-0000、Intel は surface-all-0001、MPG は surface-all-0002。三件には正式な入力束を使い、全件実行を開始する前に実測と配分を設計者に提示する。",
+  "timing": "先の K10.08 では中央と M1 の通常表層一部分の外側が各 58 秒・61 秒だった。今回の三機は一部分ずつ、その転送と入力束の指紋照合を含め数分から十数分を見込む。Intel の所要、各機の部分内訳と最大常駐量、中央の scope と空きは今回の実測で更新する。",
+  "retryPolicy": "none"
+}

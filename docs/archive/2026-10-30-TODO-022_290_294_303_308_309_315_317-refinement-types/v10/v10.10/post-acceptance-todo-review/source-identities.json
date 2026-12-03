@@ -1,0 +1,963 @@
+{
+  "candidate": "b34f502269fa717c98150c05cc792f2a10e42012",
+  "items": [
+    {
+      "id": "TODO-277",
+      "source_references": [
+        {
+          "path": "crates/benitoite/tests/interrupt_process.rs",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "dcc3f5df44dc2bf2ebed5ea16ad263dc039ec635",
+          "bytes": 26167,
+          "sha256": "6970b2354253bffea82ea0b03bb825783f520bda8a4da02ed1c0a4231a42adaf",
+          "lines": [
+            287,
+            450,
+            476,
+            487,
+            516,
+            538,
+            620
+          ]
+        }
+      ],
+      "published_evidence": "../results.md"
+    },
+    {
+      "id": "TODO-293",
+      "source_references": [
+        {
+          "path": "crates/benitoite/tests/desugar_export.rs",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "d0bfddffc544df2397853cbb0ac1a426cf57de35",
+          "bytes": 192547,
+          "sha256": "946ecaeade43abbe93eba15b343fcd31ce16e56655eec736687b8c2c99e0a3a6",
+          "lines": [
+            1258,
+            1268,
+            1344,
+            1347,
+            1355,
+            1371,
+            1419
+          ]
+        },
+        {
+          "path": "crates/benitoite/tests/desugar_export/exchange-manifest.json",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "5d2ed42f3ce8ece6ea794db7c2cae71262f7d773",
+          "bytes": 594870,
+          "sha256": "9d8e551f4b6133efd9cc9d7bc4f8875c09c80633de8783ff6795790961d96179",
+          "lines": [
+            1787,
+            3900,
+            3912
+          ]
+        },
+        {
+          "path": "crates/benitoite/tests/desugar_export/routing-manifest.json",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "19c04285495e3d9a214f785c5dcdc3e716fde195",
+          "bytes": 436375,
+          "sha256": "711978aab0c7138b37561e1813ac0cc11e2b805fc47012da90eeb0c30346ceaa",
+          "lines": [
+            1433,
+            3211,
+            3221
+          ]
+        }
+      ],
+      "published_evidence": "../results.md"
+    },
+    {
+      "id": "TODO-330",
+      "source_references": [
+        {
+          "path": "formal/Benitoite/Release/Refinement/Surface/LogExamples.lean",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "dd9e8c9e9885e8b8a2d188232463d0aab628a331",
+          "bytes": 6715,
+          "sha256": "a3aa6fe55e122a0eef7c7e6be3ab0ae6c5c3195a3306e46dfcee7e6a5aa47e1a",
+          "lines": [
+            74,
+            79,
+            84,
+            97,
+            117,
+            122,
+            136
+          ]
+        },
+        {
+          "path": "formal/Benitoite/Release/Refinement/Surface/FailureExamples.lean",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "c53c56e773e051b3604c100e694f55ca2ed49371",
+          "bytes": 10358,
+          "sha256": "77540a9fb590244ad6d4ad90e481e8f5bef65a1d6fc16cbb04a3431838f7c1d2",
+          "lines": [
+            46,
+            50,
+            56,
+            110,
+            116,
+            123,
+            131,
+            136,
+            147,
+            153,
+            188,
+            194,
+            200,
+            213
+          ]
+        },
+        {
+          "path": "formal/Benitoite/Release/Refinement/FailureExamples.lean",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "8e208968f0f42499ae0239af2063da671c2a7b0e",
+          "bytes": 3245,
+          "sha256": "52a0cbf4070543f72c4b89aec94be148aa4c74e199d6d3a7fd650d7e60cd9144",
+          "lines": [
+            29,
+            35,
+            41,
+            47
+          ]
+        },
+        {
+          "path": "formal/Benitoite/Release/Refinement/Surface/BuilderExamples.lean",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "32a08afb8a4994621ef99b974e25a12e11ecc186",
+          "bytes": 1188,
+          "sha256": "296b9b16c85c7aab4899cf70b733a77fbaa80466cb72fba0f6fd94ec72ded4c8",
+          "lines": [
+            17
+          ]
+        },
+        {
+          "path": "formal/Benitoite.lean",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "ed08d8367d40adc5cfbceb47812f3cb28390460e",
+          "bytes": 61354,
+          "sha256": "15731753953275e8392b6bc3486ac4d80f86672829b7845ee365c679902d30a9",
+          "lines": [
+            1000,
+            1001,
+            1002,
+            1003,
+            1004
+          ]
+        }
+      ],
+      "published_evidence": "../../l70/stage-results.md"
+    },
+    {
+      "id": "TODO-335",
+      "source_references": [
+        {
+          "path": "crates/benitoite/src/proof/realize.rs",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "0a49060f58717cb06670610d90bc096e588025c5",
+          "bytes": 60081,
+          "sha256": "7f3adccb405ae1c30ed2fe771e4983a8fc7ea642a5678d56ff297bd5b6a106b1",
+          "lines": [
+            463,
+            1117,
+            1147,
+            1190
+          ]
+        },
+        {
+          "path": "docs/design/02-impl/02-05-typechecker.md",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "538dda36374251e12b51d50327b394b38eac1fd0",
+          "bytes": 283437,
+          "sha256": "164b98372a3b9e9d4c67442728c4770377f5c26e7b0ccc3992dd4d1b0b693da9",
+          "lines": [
+            940
+          ]
+        },
+        {
+          "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r10b/r10b.06/results.md",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "82d691e9c0a12e1a162d1ef687d56c4fcae657eb",
+          "bytes": 12803,
+          "sha256": "4fcdb132799388dabfedd172ad1a6cc1b41f085e8c96019b6124d1b16de0e385",
+          "lines": [
+            32,
+            41,
+            67,
+            68,
+            70,
+            71,
+            73,
+            74,
+            81,
+            83,
+            86,
+            116
+          ]
+        }
+      ],
+      "published_evidence": "todo335-check/README.md"
+    },
+    {
+      "id": "TODO-340",
+      "source_references": [
+        {
+          "path": "crates/benitoite/src/typeck/reachable.rs",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "6f851b794273973dc5d6b22a3c04aaa6b610338b",
+          "bytes": 7397,
+          "sha256": "811171548ea6e3d3e9b56a90f5787ec09e1b0b9f14591bc7da234df53c96a463",
+          "lines": [
+            6,
+            7,
+            20,
+            52,
+            57,
+            88
+          ]
+        },
+        {
+          "path": "crates/benitoite/src/pipeline.rs",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "b501f66025b31ae718653af00a4e319819ac9086",
+          "bytes": 105097,
+          "sha256": "dca88d0405757940c1993a82641570459461187059674c341e58d54dee4f09ff",
+          "lines": [
+            4,
+            386,
+            395,
+            400,
+            405,
+            410,
+            420,
+            442,
+            617,
+            627,
+            1348,
+            1659
+          ]
+        },
+        {
+          "path": "crates/benitoite/src/ir/required.rs",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "dd0db0743528b4d4491369d28748493f1c59328f",
+          "bytes": 32301,
+          "sha256": "0d0ff3f6628554fff48d7f4bd894d9fc186247d49718be411c132e7d929e2be7",
+          "lines": [
+            25,
+            26
+          ]
+        },
+        {
+          "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r30/r30.32/research-stdlib.md",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "f89ed2eb6c383fa0089af850c16e57d1ac434270",
+          "bytes": 28125,
+          "sha256": "7d291c810face5e4ee81b7a0ba0c9a0c8b1b95d1dc7bb9a55cfce5a52c02cd96",
+          "lines": [
+            86,
+            87,
+            94,
+            113,
+            115,
+            127,
+            132,
+            141
+          ]
+        },
+        {
+          "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r30/r30.32/results.md",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "6e8bad19f21367e9da21717b52abc7efddfb55fd",
+          "bytes": 6634,
+          "sha256": "2e9fd8b7d50f9ef74eed29980f3ce72a03507e583cc476a98a6e83a6ef6ba1b4",
+          "lines": [
+            9,
+            35,
+            49
+          ]
+        }
+      ],
+      "published_evidence": "../../r30/r30.32/results.md"
+    },
+    {
+      "id": "TODO-343",
+      "source_references": [
+        {
+          "path": "tools/bench/compare/bridge_probe.py",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "680168cbf74d5e752a2b2bd6bbef683d54ddd16f",
+          "bytes": 7979,
+          "sha256": "f738daf014b15b0af60f34145534f2c5edbaba6e681fefb460013e86064417d9",
+          "lines": [
+            67,
+            70,
+            95,
+            103,
+            106,
+            126
+          ]
+        }
+      ],
+      "published_evidence": "../v10.08/c2-short.md"
+    },
+    {
+      "id": "TODO-344",
+      "source_references": [
+        {
+          "path": "formal/Benitoite/Exchange/CompletionAgreement.lean",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "783469b2b5dc905b75b961df01d4b7a99f7233e2",
+          "bytes": 95206,
+          "sha256": "7a7dc7d12e30091afb81b1edccf4bb45108464fa31c10bfb1173f107d8b62994",
+          "lines": [
+            53,
+            54,
+            58,
+            61,
+            67,
+            69,
+            70,
+            73
+          ]
+        },
+        {
+          "path": "formal/Benitoite/Exchange/CheckInput.lean",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "7566b3426024d075393117d542040e741bd147cf",
+          "bytes": 308451,
+          "sha256": "10b31ce760eca83f06068705e1e0e92bcbfc6a8077cf0d0e6783dc7b990e4943",
+          "lines": [
+            257,
+            282,
+            442,
+            525,
+            533,
+            649,
+            657,
+            698,
+            752,
+            2820,
+            2838,
+            3096,
+            3112
+          ]
+        },
+        {
+          "path": "formal/tests/test_range_exchange.py",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "1e63ea357c1a968a2a9e43340370b63f0780a1d6",
+          "bytes": 31565,
+          "sha256": "3b827690c5c93d4c0d85cb876db562876763faf1c6ab2c70632753dc82e387b9",
+          "lines": [
+            35,
+            278,
+            285,
+            321,
+            344,
+            366,
+            383,
+            405,
+            425,
+            454,
+            464,
+            514,
+            523
+          ]
+        }
+      ],
+      "published_evidence": "../f-final/preflight-b34f50226/results.json"
+    },
+    {
+      "id": "TODO-345",
+      "source_references": [
+        {
+          "path": "crates/benitoite/src/typeck/scope/lower.rs",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "7e35f1ce223fece526e2cd7b54f62673a06ef3ff",
+          "bytes": 35059,
+          "sha256": "28374ed58337304cc2efb00ce4b63284ec0a93df2932f33fbf15b51639b5c02c",
+          "lines": [
+            2,
+            134,
+            135,
+            136,
+            137,
+            143,
+            144,
+            200,
+            256,
+            258,
+            278,
+            362
+          ]
+        },
+        {
+          "path": "crates/benitoite/src/typeck/scope/local_tests.rs",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "ce328924c4b78855a000abdefe07a001c9a6e3c3",
+          "bytes": 34806,
+          "sha256": "7da2d0c1228e96327ff876a8857f7973b8866c95a64507096779337d60f32483",
+          "lines": [
+            306,
+            692,
+            919,
+            921,
+            922,
+            967,
+            969,
+            970,
+            972,
+            987,
+            988,
+            993
+          ]
+        },
+        {
+          "path": "crates/benitoite/tests/desugar_export/at_entry.rs",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "b64d0ebeeec5473ab170f2abc459fd5f199ce622",
+          "bytes": 22418,
+          "sha256": "7783f52f501426adbe9756ed574cc5c774d3b501a404c592ec85ff9e0d09ddda",
+          "lines": [
+            7,
+            14,
+            17,
+            18,
+            176,
+            288,
+            329,
+            368,
+            458,
+            472
+          ]
+        },
+        {
+          "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50.22/results.md",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "a42385ace8451f25097fffedccd89e36b3f70dc0",
+          "bytes": 33207,
+          "sha256": "81029abadfd6cbbb590b6a8543e7d1174822270536d0948dbc9ae37a097053bd",
+          "lines": [
+            18,
+            19,
+            20,
+            66,
+            76,
+            109,
+            137,
+            142,
+            153,
+            166,
+            171,
+            175
+          ]
+        },
+        {
+          "path": "docs/design/02-impl/02-05-typechecker.md",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "538dda36374251e12b51d50327b394b38eac1fd0",
+          "bytes": 283437,
+          "sha256": "164b98372a3b9e9d4c67442728c4770377f5c26e7b0ccc3992dd4d1b0b693da9",
+          "lines": [
+            70,
+            72,
+            76,
+            78,
+            80,
+            88,
+            108,
+            112,
+            116,
+            122,
+            130,
+            182
+          ]
+        }
+      ],
+      "published_evidence": "../../r50/r50.22/results.md"
+    },
+    {
+      "id": "TODO-347",
+      "source_references": [
+        {
+          "path": "crates/benitoite/src/typeck/calls.rs",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "f5496860780da5d4a237f01154ef558882a5da57",
+          "bytes": 166065,
+          "sha256": "b7b7fe9408cb131fed9388ed8a32dab7541834964c85e129e0d970ee785ed239",
+          "lines": [
+            1625,
+            1700,
+            1708,
+            1719
+          ]
+        },
+        {
+          "path": "crates/benitoite/tests/refinement_domains.rs",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "2ec280dabf94bdd9ebbc7a1cbffac7ab7b6f4540",
+          "bytes": 307013,
+          "sha256": "3f364f03fef1c47e0f7fd741e1aaffae41f15deeada5f75b33fcc0d1263cf544",
+          "lines": [
+            2609,
+            2689
+          ]
+        },
+        {
+          "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r30/r30.28/denials.md",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "904f65e948218d498bf45ca92056bf4b0868b5eb",
+          "bytes": 20124,
+          "sha256": "073038ed93feb8e198d5843dd9d4ab1cad6c199b4ba2530db8dc8114e6eea41c",
+          "lines": [
+            21,
+            47
+          ]
+        },
+        {
+          "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r30/r30.36/results.md",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "42b1ff3c3a3b4a05536dab642774d0a3407c2d8e",
+          "bytes": 20207,
+          "sha256": "58ae80aef4b1f3324d69c435fbf74e12ec063c9baa7f8248a4f0d6188743f48f",
+          "lines": [
+            23,
+            42,
+            133,
+            185
+          ]
+        },
+        {
+          "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r40/r40.38/results.md",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "25d9c35dbd290d133781464d631f0e687063d579",
+          "bytes": 24842,
+          "sha256": "0f8d8b80a7dba188b56d76019433d4e53f3e7c71b8bc2d56c491ca4af4ba4b01",
+          "lines": [
+            1,
+            7,
+            13,
+            19,
+            20,
+            21,
+            22,
+            23,
+            28,
+            30,
+            32,
+            34,
+            36,
+            38,
+            39,
+            40
+          ]
+        }
+      ],
+      "published_evidence": "../../r40/r40.38/results.md"
+    },
+    {
+      "id": "TODO-356",
+      "source_references": [
+        {
+          "path": "crates/benitoite/src/types/mod.rs",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "e40f0363802d7191ba2924f49d5c389fe2ebdf38",
+          "bytes": 135142,
+          "sha256": "f18136cee5c568e1cbbe76f1a10b91ddd849ced3dfc251ae9e09ca464d63c2be",
+          "lines": [
+            37,
+            157,
+            158,
+            2804,
+            2897
+          ]
+        },
+        {
+          "path": "crates/benitoite/tests/l21_json.rs",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "dc34d23fc86c1040bbb94ef7e3b88d76e429059b",
+          "bytes": 26459,
+          "sha256": "63e51badb7d22eea680421619968a3fb3a823a4b3f831ab5f7fdf7ec221e7ed5",
+          "lines": [
+            405,
+            410,
+            451,
+            459
+          ]
+        },
+        {
+          "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r60/r60.01/results.md",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "7d5de4716129df94fe24e1ad9df3a83557158574",
+          "bytes": 21730,
+          "sha256": "8dedd218b68f6a5b991d8576953c86a56f0b2d0f246c5d1b693f90c845cce323",
+          "lines": [
+            17,
+            97,
+            118,
+            154
+          ]
+        },
+        {
+          "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r60/r60.01b/results.md",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "68aa607c4c075ff9700daef0295f73633423f0dc",
+          "bytes": 20112,
+          "sha256": "97360639d4a4e9a4603e1d2cd5a31e78f7867157cd79b19ccaf3623bc4379c92",
+          "lines": [
+            52,
+            54,
+            61,
+            72,
+            87,
+            102,
+            110,
+            120
+          ]
+        },
+        {
+          "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r60/r60.01c/results.md",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "69ba0b4fb42fe52085550d1b20499892b6c9e8a5",
+          "bytes": 16799,
+          "sha256": "5950d80c2767d92be296353e5a3fbf7221e10e55e0f91e31c79d6fd6e49abe49",
+          "lines": [
+            48,
+            73,
+            74,
+            76,
+            88,
+            117
+          ]
+        }
+      ],
+      "published_evidence": "../../r60/r60.01b/results.md"
+    },
+    {
+      "id": "TODO-358",
+      "source_references": [
+        {
+          "path": "formal/Benitoite/Exchange/CheckInput.lean",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "7566b3426024d075393117d542040e741bd147cf",
+          "bytes": 308451,
+          "sha256": "10b31ce760eca83f06068705e1e0e92bcbfc6a8077cf0d0e6783dc7b990e4943",
+          "lines": [
+            257,
+            282,
+            442,
+            525,
+            533,
+            649,
+            657,
+            698,
+            752,
+            2820,
+            2838,
+            3096,
+            3112
+          ]
+        },
+        {
+          "path": "docs/design/07-quality/07-04-formal-semantics.md",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "21324b31ffe403bc148a9d3e912fe1fe3d724e50",
+          "bytes": 819413,
+          "sha256": "169842d6c17ddd3ef2241a72709fb37d9fc16434f97acb39f5b0385a403730e0",
+          "lines": [
+            23,
+            58,
+            64,
+            70,
+            72,
+            74,
+            78,
+            80,
+            91,
+            111,
+            121,
+            141,
+            153,
+            169,
+            171,
+            183,
+            223,
+            234,
+            254,
+            264,
+            270,
+            276,
+            310,
+            312,
+            314,
+            332,
+            334,
+            338,
+            340,
+            344,
+            348,
+            354,
+            356,
+            364,
+            372,
+            374,
+            378,
+            382,
+            384,
+            398,
+            400,
+            406,
+            414,
+            418,
+            437,
+            441,
+            455,
+            475,
+            481,
+            485,
+            521,
+            523,
+            525,
+            539,
+            549,
+            551,
+            559,
+            567,
+            575,
+            579,
+            603,
+            605,
+            609,
+            611,
+            615,
+            617,
+            633,
+            663,
+            670,
+            674,
+            804,
+            834,
+            841,
+            855,
+            953,
+            965,
+            995,
+            997,
+            1128,
+            1284,
+            1322,
+            1331,
+            1333,
+            1360,
+            1368,
+            1370,
+            1371,
+            1378,
+            1379,
+            1420
+          ]
+        },
+        {
+          "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50-l.09/results.md",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "42d0a0fc378cabd776bb0befe5c12d5fcefe979f",
+          "bytes": 21690,
+          "sha256": "0675414d0a9108102d6cea3f4be2e757e1838703e554a68912eaf440b7ce5e6b",
+          "lines": [
+            28,
+            37,
+            41,
+            58,
+            59,
+            60,
+            69,
+            126,
+            127,
+            140,
+            143,
+            145
+          ]
+        },
+        {
+          "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50-l.09a/results.md",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "10072161bd50023977917e0f23d73ab983a90a24",
+          "bytes": 23296,
+          "sha256": "34f92243d7e3935fee04d09413dcbc1f8312c02ae0555c46152a0ff1ed348f55",
+          "lines": [
+            38,
+            50,
+            141,
+            144,
+            145,
+            152,
+            171,
+            198,
+            199,
+            208,
+            209
+          ]
+        },
+        {
+          "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50.a-fix3/results.md",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "2d0fae05c40b0028524d29f461493c3195b7f943",
+          "bytes": 9246,
+          "sha256": "7d3ef08c240e5b259fe04dfad22c48952db4f337476a70f6cf2f9cae57aa1fd7",
+          "lines": [
+            21,
+            23,
+            24,
+            36,
+            37,
+            39
+          ]
+        },
+        {
+          "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/results.md",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "14531e5559b6c700ed76546704533abd0cd9bff9",
+          "bytes": 74249,
+          "sha256": "060a3340feaaa8a59d6076e6240a7d77bf8b82200657b7df2fb8b37794a7dd53",
+          "lines": [
+            26,
+            85,
+            86
+          ]
+        },
+        {
+          "path": "formal/Benitoite/Release/Refinement/Surface/CheckInfer.lean",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "500f397a0fa00aa8d5f252a780c992efe79750bb",
+          "bytes": 118851,
+          "sha256": "3e2081ad117b1859e4b9e7394cf9c2cd81dd3869b0ea2c0362145a9ff31ff62f",
+          "lines": [
+            92,
+            97,
+            102,
+            227,
+            228
+          ]
+        },
+        {
+          "path": "formal/Benitoite/Release/Refinement/Surface/CheckOpenInfer.lean",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "b8006cbb9d27ce312be5e6f1e356d00a9f75ee8b",
+          "bytes": 114500,
+          "sha256": "fc6c44dd97c0f09029ce8700c146b6261ec2edbe2bc00cfdd2bfd7ca4fc8c3d2",
+          "lines": [
+            99,
+            104,
+            109,
+            234,
+            235
+          ]
+        },
+        {
+          "path": "formal/Benitoite/Release/Refinement/Surface/CheckInferCertificates.lean",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "e8ed868364048b0b120cb3a6686063b597d647ce",
+          "bytes": 35779,
+          "sha256": "ac72c8f396a5f05ef6d1349428475bc80cbbc3677774b080ce99bf6c7ef1d291",
+          "lines": [
+            358,
+            587,
+            592
+          ]
+        },
+        {
+          "path": "formal/Benitoite/Release/Refinement/Surface/ExpectedBranchEntryExamples.lean",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "b4e4b8fd68b52b56dbb39361c125460d231cbb27",
+          "bytes": 47044,
+          "sha256": "2870186347e08ed132a7f04488f7156819a9b430aea98d331b49276cce54b155",
+          "lines": [
+            701,
+            713,
+            745,
+            751,
+            762,
+            788,
+            790,
+            792,
+            794,
+            796,
+            798,
+            800
+          ]
+        },
+        {
+          "path": "docs/design/01-spec/01-12-core-calculus.md",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "0e62fec882a966820dd3194141c5df5629332ebd",
+          "bytes": 1109963,
+          "sha256": "6b3a69d49a251868fc6225fa70ac1f191a35df7051195e934d177ae762d7bf32",
+          "lines": [
+            1139,
+            3836,
+            3838,
+            4400
+          ]
+        }
+      ],
+      "published_evidence": "../../r50/r50-l.09a/results.md"
+    },
+    {
+      "id": "TODO-359",
+      "source_references": [
+        {
+          "path": "crates/benitoite/src/typeck/tests/refine_check.rs",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "ad137e360a214acdb48dd83b0246ead9beaf39c5",
+          "bytes": 676020,
+          "sha256": "26498403cd1f514d3eefbddfb156ba853d3b16b8d6f9c348c5bcbbefd60c8736",
+          "lines": [
+            11778
+          ]
+        },
+        {
+          "path": "docs/2026-10-30-TODO-022_290_294_303_308_309_315_317-refinement-types/r50/r50.09b/results.md",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "ad4335dccabc85efb7e5ab97af3ac14c2920fa67",
+          "bytes": 35667,
+          "sha256": "facbf208e8d43f9fff892bf15866f326a9985b8c19adec7f78df26bdb9b3e11e",
+          "lines": [
+            182
+          ]
+        },
+        {
+          "path": "formal/Benitoite/Release/Refinement/Surface/FailurePreciseEntryExamples.lean",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "f754b1c3fdb419794658dd0d3d8c1e46919eb448",
+          "bytes": 23773,
+          "sha256": "7bc1e18e2f2faaa9a89c42efe29db6a10c69cfab68ef14e516ff1be86c27d2ff",
+          "lines": [
+            334,
+            363,
+            365,
+            367,
+            371,
+            373,
+            375,
+            378,
+            380
+          ]
+        },
+        {
+          "path": "crates/benitoite/tests/desugar_export/refinement-cases.json",
+          "commit": "b34f502269fa717c98150c05cc792f2a10e42012",
+          "git_blob": "cadd837bcb3aac867ef53b3cac53ce4eb9d9466b",
+          "bytes": 96366,
+          "sha256": "4c9d2d0b9afb59d01f96cb58da10d3b68a53452810a4ab0bcc4ce797e9ca7265",
+          "lines": []
+        }
+      ],
+      "published_evidence": "post-acceptance-todo-review/pos359-observation.json"
+    }
+  ],
+  "scope": "参照は該当コミットの Git 原バイトから再計算した。検査の成功は各項目の公開記録と本文の限定に従う。"
+}

@@ -1,0 +1,11 @@
+HEAD is baseline; git index unchanged: OK
+git diff --check: OK
+D4 artifacts <= 200 KB; Python syntax; no personal absolute paths: OK
+new formal whitespace, paths and evaluator checks: OK
+formal forbidden declarations: 0: OK
+spec input blocks unchanged: 24; standard and legacy source audit: OK
+full type, statement body, generated equation/copy and axiom audit: OK
+actual entry guards: 17: OK
+default build and work: exit 0, 2541 jobs, errors 0: OK
+results links and durable references: OK
+final formal state equals D4-03.patch; checksum recorded: OK

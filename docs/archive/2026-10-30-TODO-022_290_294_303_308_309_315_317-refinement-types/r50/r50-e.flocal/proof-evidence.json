@@ -1,0 +1,1261 @@
+{
+  "realSource": [
+    {
+      "key": {
+        "group": "golden",
+        "input": "named-calls"
+      },
+      "original": {
+        "result": {
+          "ok": true
+        },
+        "reason": null
+      },
+      "batch": {
+        "reason": null,
+        "counts": {
+          "tailMatchNormalized": 0,
+          "preparationFailure": 0,
+          "outOfScope": 0,
+          "mismatched": 0,
+          "matched": 5,
+          "lazyRestriction": 0
+        },
+        "reused": 0,
+        "additionalQueries": 0
+      },
+      "runs": [
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "assessment": {
+            "status": "complete",
+            "needed": 0,
+            "proved": 0,
+            "used": 0,
+            "unused": 0,
+            "undetermined": 0,
+            "unresolved": 0,
+            "rejectedCertificates": 0,
+            "candidateKeyVariants": 0,
+            "aboveProductionLimit": 0,
+            "comparisonLimitExceeded": 0,
+            "reason": null,
+            "p1Candidate": false
+          },
+          "rounds": [
+            {
+              "round": 0,
+              "artifacts": {
+                "queries": {
+                  "bytes": 570,
+                  "sha256": "038ce1bcc374ccf8a88ca14cd4fd173b722f8ac360102d90afa7eaf9144af853"
+                },
+                "recheck": {
+                  "bytes": 1951,
+                  "sha256": "0a6f4fcb4e13612f07671132f5a5a3d2e03246c0b4ee369a485dc3882ca895cf"
+                }
+              },
+              "queries": 0,
+              "limits": []
+            }
+          ],
+          "finalResponseUse": []
+        }
+      ]
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "connection-proof.bnt"
+      },
+      "original": {
+        "result": {
+          "ok": true
+        },
+        "reason": null
+      },
+      "batch": {
+        "reason": null,
+        "counts": {
+          "tailMatchNormalized": 0,
+          "preparationFailure": 0,
+          "outOfScope": 0,
+          "mismatched": 0,
+          "matched": 1,
+          "lazyRestriction": 0
+        },
+        "reused": 6,
+        "additionalQueries": 0
+      },
+      "runs": [
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "assessment": {
+            "status": "complete",
+            "needed": 6,
+            "proved": 6,
+            "used": 1,
+            "unused": 5,
+            "undetermined": 0,
+            "unresolved": 0,
+            "rejectedCertificates": 0,
+            "candidateKeyVariants": 0,
+            "aboveProductionLimit": 0,
+            "comparisonLimitExceeded": 0,
+            "reason": null,
+            "p1Candidate": false
+          },
+          "rounds": [
+            {
+              "round": 1,
+              "artifacts": {
+                "queries": {
+                  "bytes": 4670,
+                  "sha256": "b01acd1d211f92f888a3cbc69fa73533186b14ed218ccc333774f1a0b3d167ec"
+                },
+                "responses": {
+                  "bytes": 289616,
+                  "sha256": "dded673083c7656f4952cdefe3b7a9369f7fc7d87db4f271ddde7a311f9fe038"
+                },
+                "certificates": {
+                  "bytes": 57707,
+                  "sha256": "fb144473ea9790d5497b7a3eabf285db37538a06cadb3e30a981814c82b74c30"
+                },
+                "recheck": {
+                  "bytes": 14886,
+                  "sha256": "3694e1bd553b2174d722f16afeb743a2f9fb215942bbe44de0b78ea11d582dd9"
+                }
+              },
+              "queries": 6,
+              "limits": [
+                {
+                  "production": 100000,
+                  "comparison": 1000000,
+                  "count": 6
+                }
+              ],
+              "answers": {
+                "proved": 6
+              },
+              "aboveProductionCount": 0,
+              "representativeAboveProduction": [],
+              "comparisonStops": [],
+              "certificates": 1
+            }
+          ],
+          "finalResponseUse": [
+            {
+              "round": 1,
+              "counts": {
+                "used": 1,
+                "unused": 5
+              }
+            }
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:43",
+            "variant": "normalized"
+          },
+          "assessment": {
+            "status": "complete",
+            "needed": 6,
+            "proved": 6,
+            "used": 1,
+            "unused": 5,
+            "undetermined": 0,
+            "unresolved": 0,
+            "rejectedCertificates": 0,
+            "candidateKeyVariants": 0,
+            "aboveProductionLimit": 0,
+            "comparisonLimitExceeded": 0,
+            "reason": null,
+            "p1Candidate": false
+          },
+          "rounds": [
+            {
+              "round": 0,
+              "artifacts": {
+                "recheck": {
+                  "bytes": 15874,
+                  "sha256": "06232393ed9c9386e2bf01e28093dbcc798041f94264331a7624bba146f2ac32"
+                }
+              }
+            }
+          ],
+          "finalResponseUse": [
+            {
+              "round": 0,
+              "counts": {
+                "used": 1,
+                "unused": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "connection-dependent.bnt"
+      },
+      "original": {
+        "result": {
+          "ok": true
+        },
+        "reason": null
+      },
+      "batch": {
+        "reason": null,
+        "counts": {
+          "tailMatchNormalized": 0,
+          "preparationFailure": 0,
+          "outOfScope": 0,
+          "mismatched": 0,
+          "matched": 2,
+          "lazyRestriction": 0
+        },
+        "reused": 0,
+        "additionalQueries": 0
+      },
+      "runs": [
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "assessment": {
+            "status": "complete",
+            "needed": 0,
+            "proved": 0,
+            "used": 0,
+            "unused": 0,
+            "undetermined": 0,
+            "unresolved": 0,
+            "rejectedCertificates": 0,
+            "candidateKeyVariants": 0,
+            "aboveProductionLimit": 0,
+            "comparisonLimitExceeded": 0,
+            "reason": null,
+            "p1Candidate": false
+          },
+          "rounds": [
+            {
+              "round": 0,
+              "artifacts": {
+                "queries": {
+                  "bytes": 592,
+                  "sha256": "25ca5812ffa14c5cda628942983b33b73ff176f6b6bf70123f1d39c341ae3ae8"
+                },
+                "recheck": {
+                  "bytes": 3545,
+                  "sha256": "29cdcb86f8cf59b2207923b4a9b8f926c6ca7cb9af10d479e3c16ec71b93cc04"
+                }
+              },
+              "queries": 0,
+              "limits": []
+            }
+          ],
+          "finalResponseUse": []
+        }
+      ]
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "connection-return-u64.bnt"
+      },
+      "original": {
+        "result": {
+          "ok": true
+        },
+        "reason": null
+      },
+      "batch": {
+        "reason": null,
+        "counts": {
+          "tailMatchNormalized": 0,
+          "preparationFailure": 0,
+          "outOfScope": 0,
+          "mismatched": 0,
+          "matched": 1,
+          "lazyRestriction": 0
+        },
+        "reused": 0,
+        "additionalQueries": 0
+      },
+      "runs": [
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "assessment": {
+            "status": "complete",
+            "needed": 0,
+            "proved": 0,
+            "used": 0,
+            "unused": 0,
+            "undetermined": 0,
+            "unresolved": 0,
+            "rejectedCertificates": 0,
+            "candidateKeyVariants": 0,
+            "aboveProductionLimit": 0,
+            "comparisonLimitExceeded": 0,
+            "reason": null,
+            "p1Candidate": false
+          },
+          "rounds": [
+            {
+              "round": 0,
+              "artifacts": {
+                "queries": {
+                  "bytes": 593,
+                  "sha256": "21de823bfe198842c8d4077f5ed9560d55a80d760c3981e9c6cf42f2c5b23de9"
+                },
+                "recheck": {
+                  "bytes": 1991,
+                  "sha256": "b8f5abbd092ca87378df2ebbb4236b44466d2e5ea34e15eb943bc615fc2f3e1c"
+                }
+              },
+              "queries": 0,
+              "limits": []
+            }
+          ],
+          "finalResponseUse": []
+        }
+      ]
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "connection-external"
+      },
+      "original": {
+        "result": {
+          "ok": true
+        },
+        "reason": null
+      },
+      "batch": {
+        "reason": null,
+        "counts": {
+          "tailMatchNormalized": 0,
+          "preparationFailure": 0,
+          "outOfScope": 0,
+          "mismatched": 0,
+          "matched": 2,
+          "lazyRestriction": 0
+        },
+        "reused": 0,
+        "additionalQueries": 0
+      },
+      "runs": [
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "assessment": {
+            "status": "complete",
+            "needed": 0,
+            "proved": 0,
+            "used": 0,
+            "unused": 0,
+            "undetermined": 0,
+            "unresolved": 0,
+            "rejectedCertificates": 0,
+            "candidateKeyVariants": 0,
+            "aboveProductionLimit": 0,
+            "comparisonLimitExceeded": 0,
+            "reason": null,
+            "p1Candidate": false
+          },
+          "rounds": [
+            {
+              "round": 0,
+              "artifacts": {
+                "queries": {
+                  "bytes": 587,
+                  "sha256": "a1afc54fc8f3aeb4e25f714842be9b4e6caf29df540c63700cb36d2bcfce98de"
+                },
+                "recheck": {
+                  "bytes": 1979,
+                  "sha256": "876c6003234eb5cdf067e3cc78e9ed8c29793cc479708f7ab210099e130c699a"
+                }
+              },
+              "queries": 0,
+              "limits": []
+            }
+          ],
+          "finalResponseUse": []
+        }
+      ]
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "connection-at.bnt"
+      },
+      "original": {
+        "result": {
+          "ok": true
+        },
+        "reason": null
+      },
+      "batch": {
+        "reason": null,
+        "counts": {
+          "tailMatchNormalized": 0,
+          "preparationFailure": 0,
+          "outOfScope": 0,
+          "mismatched": 0,
+          "matched": 1,
+          "lazyRestriction": 0
+        },
+        "reused": 0,
+        "additionalQueries": 0
+      },
+      "runs": [
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "assessment": {
+            "status": "complete",
+            "needed": 0,
+            "proved": 0,
+            "used": 0,
+            "unused": 0,
+            "undetermined": 0,
+            "unresolved": 0,
+            "rejectedCertificates": 0,
+            "candidateKeyVariants": 0,
+            "aboveProductionLimit": 0,
+            "comparisonLimitExceeded": 0,
+            "reason": null,
+            "p1Candidate": false
+          },
+          "rounds": [
+            {
+              "round": 0,
+              "artifacts": {
+                "queries": {
+                  "bytes": 585,
+                  "sha256": "957142016e3d80e5761a37c8009306a98ffc9cd1544b9389358b5e490ec90a0a"
+                },
+                "recheck": {
+                  "bytes": 1975,
+                  "sha256": "e379d15f37e0283b349f4e80f1c111930499b9f59abbedc8d2aa3c99ddeacf4a"
+                }
+              },
+              "queries": 0,
+              "limits": []
+            }
+          ],
+          "finalResponseUse": []
+        }
+      ]
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "generated-record-property"
+      },
+      "original": {
+        "result": {
+          "ok": true
+        },
+        "reason": null
+      },
+      "batch": {
+        "reason": null,
+        "counts": {
+          "tailMatchNormalized": 0,
+          "preparationFailure": 0,
+          "outOfScope": 0,
+          "mismatched": 0,
+          "matched": 30,
+          "lazyRestriction": 0
+        },
+        "reused": 0,
+        "additionalQueries": 0
+      },
+      "runs": [
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "assessment": {
+            "status": "complete",
+            "needed": 0,
+            "proved": 0,
+            "used": 0,
+            "unused": 0,
+            "undetermined": 0,
+            "unresolved": 0,
+            "rejectedCertificates": 0,
+            "candidateKeyVariants": 0,
+            "aboveProductionLimit": 0,
+            "comparisonLimitExceeded": 0,
+            "reason": null,
+            "p1Candidate": false
+          },
+          "rounds": [
+            {
+              "round": 0,
+              "artifacts": {
+                "queries": {
+                  "bytes": 593,
+                  "sha256": "a8459536fe557b0f655d5633f6d8c06e3760966cd420a92bdeb04dffa7c1cd6f"
+                },
+                "recheck": {
+                  "bytes": 1837966,
+                  "sha256": "27f80ec21254a058078b3ecc65425e3c112d1f5992764c025a07ed34a621be5c"
+                }
+              },
+              "queries": 0,
+              "limits": []
+            }
+          ],
+          "finalResponseUse": []
+        }
+      ]
+    },
+    {
+      "key": {
+        "group": "golden",
+        "input": "testdata/packages/json-wasm-same"
+      },
+      "original": {
+        "result": {
+          "ok": true
+        },
+        "reason": null
+      },
+      "batch": {
+        "reason": null,
+        "counts": {
+          "tailMatchNormalized": 0,
+          "preparationFailure": 0,
+          "outOfScope": 0,
+          "mismatched": 0,
+          "matched": 60,
+          "lazyRestriction": 0
+        },
+        "reused": 31,
+        "additionalQueries": 0
+      },
+      "runs": [
+        {
+          "entry": {
+            "mode": "program",
+            "target": null,
+            "variant": "original"
+          },
+          "assessment": {
+            "status": "complete",
+            "needed": 85,
+            "proved": 31,
+            "used": 0,
+            "unused": 1,
+            "undetermined": 30,
+            "unresolved": 0,
+            "rejectedCertificates": 0,
+            "candidateKeyVariants": 9,
+            "aboveProductionLimit": 20,
+            "comparisonLimitExceeded": 4,
+            "reason": null,
+            "p1Candidate": false
+          },
+          "rounds": [
+            {
+              "round": 1,
+              "artifacts": {
+                "queries": {
+                  "bytes": 267234,
+                  "sha256": "30eb3f3f98f1fa2d62888b1d5a390f49f12b661d3e77d77b0d31723e539de953"
+                },
+                "responses": {
+                  "bytes": 15383988,
+                  "sha256": "03ae81b0fbe8eac57877124c88e13ab94f2da7354ed8010a2a4989051531666a"
+                },
+                "certificates": {
+                  "bytes": 17268194,
+                  "sha256": "8da2b18089e87ea4c2bb109851d69fff582efff6731f327bf6bfe30bd3731261"
+                },
+                "recheck": {
+                  "bytes": 27056579,
+                  "sha256": "b025445f6d247ccdcc1e789eb33151d7d3d9e9c548df66d8d9bf05c70a9dba6f"
+                }
+              },
+              "queries": 85,
+              "limits": [
+                {
+                  "production": 100000,
+                  "comparison": 1000000,
+                  "count": 85
+                }
+              ],
+              "answers": {
+                "proved": 31,
+                "unproved": 26,
+                "unsupported": 24,
+                "stopped": 4
+              },
+              "aboveProductionCount": 20,
+              "representativeAboveProduction": [
+                {
+                  "path": [
+                    0,
+                    29,
+                    1,
+                    0,
+                    0,
+                    1,
+                    1,
+                    1,
+                    1,
+                    1,
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2,
+                    1
+                  ],
+                  "index": 0,
+                  "priority": 1,
+                  "production": 100000,
+                  "comparison": 1000000,
+                  "used": 114122,
+                  "reason": "UnsupportedKey",
+                  "status": "unsupported"
+                }
+              ],
+              "comparisonStops": [
+                {
+                  "path": [
+                    0,
+                    54,
+                    1,
+                    0,
+                    0,
+                    1,
+                    1,
+                    0,
+                    0,
+                    1,
+                    1,
+                    1,
+                    1,
+                    1,
+                    1,
+                    0,
+                    0,
+                    2
+                  ],
+                  "index": 11,
+                  "priority": 0,
+                  "production": 100000,
+                  "comparison": 1000000,
+                  "used": 1000000,
+                  "reason": "comparisonStepsExhausted",
+                  "status": "stopped"
+                },
+                {
+                  "path": [
+                    0,
+                    54,
+                    1,
+                    0,
+                    0,
+                    1,
+                    1,
+                    0,
+                    0,
+                    1,
+                    1,
+                    1,
+                    1,
+                    1,
+                    1,
+                    0,
+                    0,
+                    2
+                  ],
+                  "index": 22,
+                  "priority": 0,
+                  "production": 100000,
+                  "comparison": 1000000,
+                  "used": 1000000,
+                  "reason": "comparisonStepsExhausted",
+                  "status": "stopped"
+                },
+                {
+                  "path": [
+                    0,
+                    54,
+                    1,
+                    0,
+                    0,
+                    1,
+                    1,
+                    0,
+                    0,
+                    1,
+                    1,
+                    1,
+                    1,
+                    1,
+                    1,
+                    1,
+                    0,
+                    0,
+                    2
+                  ],
+                  "index": 12,
+                  "priority": 0,
+                  "production": 100000,
+                  "comparison": 1000000,
+                  "used": 1000000,
+                  "reason": "comparisonStepsExhausted",
+                  "status": "stopped"
+                },
+                {
+                  "path": [
+                    0,
+                    54,
+                    1,
+                    0,
+                    0,
+                    1,
+                    1,
+                    0,
+                    0,
+                    1,
+                    1,
+                    1,
+                    1,
+                    1,
+                    1,
+                    1,
+                    0,
+                    0,
+                    2
+                  ],
+                  "index": 24,
+                  "priority": 0,
+                  "production": 100000,
+                  "comparison": 1000000,
+                  "used": 1000000,
+                  "reason": "comparisonStepsExhausted",
+                  "status": "stopped"
+                }
+              ],
+              "certificates": 30
+            }
+          ],
+          "finalResponseUse": [
+            {
+              "round": 1,
+              "counts": {
+                "undetermined": 30,
+                "unproved": 26,
+                "unsupported": 24,
+                "unused": 1,
+                "stopped": 4
+              }
+            }
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:859",
+            "variant": "normalized"
+          },
+          "assessment": {
+            "status": "complete",
+            "needed": 1,
+            "proved": 1,
+            "used": 0,
+            "unused": 0,
+            "undetermined": 1,
+            "unresolved": 0,
+            "rejectedCertificates": 0,
+            "candidateKeyVariants": 0,
+            "aboveProductionLimit": 0,
+            "comparisonLimitExceeded": 0,
+            "reason": null,
+            "p1Candidate": false
+          },
+          "rounds": [
+            {
+              "round": 0,
+              "artifacts": {
+                "recheck": {
+                  "bytes": 28454371,
+                  "sha256": "36118c3ca5ca04e26f09d7b7be2c8b0e2cad1e75ac434a236e65a02e9a5eb343"
+                }
+              }
+            }
+          ],
+          "finalResponseUse": [
+            {
+              "round": 0,
+              "counts": {
+                "undetermined": 1
+              }
+            }
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:864",
+            "variant": "normalized"
+          },
+          "assessment": {
+            "status": "complete",
+            "needed": 1,
+            "proved": 1,
+            "used": 0,
+            "unused": 0,
+            "undetermined": 1,
+            "unresolved": 0,
+            "rejectedCertificates": 0,
+            "candidateKeyVariants": 0,
+            "aboveProductionLimit": 0,
+            "comparisonLimitExceeded": 0,
+            "reason": null,
+            "p1Candidate": false
+          },
+          "rounds": [
+            {
+              "round": 0,
+              "artifacts": {
+                "recheck": {
+                  "bytes": 28454371,
+                  "sha256": "36118c3ca5ca04e26f09d7b7be2c8b0e2cad1e75ac434a236e65a02e9a5eb343"
+                }
+              }
+            }
+          ],
+          "finalResponseUse": [
+            {
+              "round": 0,
+              "counts": {
+                "undetermined": 1
+              }
+            }
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:866",
+            "variant": "normalized"
+          },
+          "assessment": {
+            "status": "complete",
+            "needed": 1,
+            "proved": 1,
+            "used": 0,
+            "unused": 0,
+            "undetermined": 1,
+            "unresolved": 0,
+            "rejectedCertificates": 0,
+            "candidateKeyVariants": 0,
+            "aboveProductionLimit": 0,
+            "comparisonLimitExceeded": 0,
+            "reason": null,
+            "p1Candidate": false
+          },
+          "rounds": [
+            {
+              "round": 0,
+              "artifacts": {
+                "recheck": {
+                  "bytes": 28454371,
+                  "sha256": "36118c3ca5ca04e26f09d7b7be2c8b0e2cad1e75ac434a236e65a02e9a5eb343"
+                }
+              }
+            }
+          ],
+          "finalResponseUse": [
+            {
+              "round": 0,
+              "counts": {
+                "undetermined": 1
+              }
+            }
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:868",
+            "variant": "normalized"
+          },
+          "assessment": {
+            "status": "complete",
+            "needed": 8,
+            "proved": 8,
+            "used": 0,
+            "unused": 0,
+            "undetermined": 8,
+            "unresolved": 0,
+            "rejectedCertificates": 0,
+            "candidateKeyVariants": 0,
+            "aboveProductionLimit": 0,
+            "comparisonLimitExceeded": 0,
+            "reason": null,
+            "p1Candidate": false
+          },
+          "rounds": [
+            {
+              "round": 0,
+              "artifacts": {
+                "recheck": {
+                  "bytes": 28454371,
+                  "sha256": "36118c3ca5ca04e26f09d7b7be2c8b0e2cad1e75ac434a236e65a02e9a5eb343"
+                }
+              }
+            }
+          ],
+          "finalResponseUse": [
+            {
+              "round": 0,
+              "counts": {
+                "undetermined": 8
+              }
+            }
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:869",
+            "variant": "normalized"
+          },
+          "assessment": {
+            "status": "complete",
+            "needed": 1,
+            "proved": 1,
+            "used": 0,
+            "unused": 0,
+            "undetermined": 1,
+            "unresolved": 0,
+            "rejectedCertificates": 0,
+            "candidateKeyVariants": 0,
+            "aboveProductionLimit": 0,
+            "comparisonLimitExceeded": 0,
+            "reason": null,
+            "p1Candidate": false
+          },
+          "rounds": [
+            {
+              "round": 0,
+              "artifacts": {
+                "recheck": {
+                  "bytes": 28454371,
+                  "sha256": "36118c3ca5ca04e26f09d7b7be2c8b0e2cad1e75ac434a236e65a02e9a5eb343"
+                }
+              }
+            }
+          ],
+          "finalResponseUse": [
+            {
+              "round": 0,
+              "counts": {
+                "undetermined": 1
+              }
+            }
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:870",
+            "variant": "normalized"
+          },
+          "assessment": {
+            "status": "complete",
+            "needed": 6,
+            "proved": 6,
+            "used": 0,
+            "unused": 0,
+            "undetermined": 6,
+            "unresolved": 0,
+            "rejectedCertificates": 0,
+            "candidateKeyVariants": 0,
+            "aboveProductionLimit": 0,
+            "comparisonLimitExceeded": 0,
+            "reason": null,
+            "p1Candidate": false
+          },
+          "rounds": [
+            {
+              "round": 0,
+              "artifacts": {
+                "recheck": {
+                  "bytes": 28454371,
+                  "sha256": "36118c3ca5ca04e26f09d7b7be2c8b0e2cad1e75ac434a236e65a02e9a5eb343"
+                }
+              }
+            }
+          ],
+          "finalResponseUse": [
+            {
+              "round": 0,
+              "counts": {
+                "undetermined": 6
+              }
+            }
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:878",
+            "variant": "normalized"
+          },
+          "assessment": {
+            "status": "complete",
+            "needed": 7,
+            "proved": 7,
+            "used": 0,
+            "unused": 1,
+            "undetermined": 6,
+            "unresolved": 0,
+            "rejectedCertificates": 0,
+            "candidateKeyVariants": 0,
+            "aboveProductionLimit": 0,
+            "comparisonLimitExceeded": 0,
+            "reason": null,
+            "p1Candidate": false
+          },
+          "rounds": [
+            {
+              "round": 0,
+              "artifacts": {
+                "recheck": {
+                  "bytes": 28454371,
+                  "sha256": "36118c3ca5ca04e26f09d7b7be2c8b0e2cad1e75ac434a236e65a02e9a5eb343"
+                }
+              }
+            }
+          ],
+          "finalResponseUse": [
+            {
+              "round": 0,
+              "counts": {
+                "undetermined": 6,
+                "unused": 1
+              }
+            }
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:883",
+            "variant": "normalized"
+          },
+          "assessment": {
+            "status": "complete",
+            "needed": 1,
+            "proved": 1,
+            "used": 0,
+            "unused": 0,
+            "undetermined": 1,
+            "unresolved": 0,
+            "rejectedCertificates": 0,
+            "candidateKeyVariants": 0,
+            "aboveProductionLimit": 0,
+            "comparisonLimitExceeded": 0,
+            "reason": null,
+            "p1Candidate": false
+          },
+          "rounds": [
+            {
+              "round": 0,
+              "artifacts": {
+                "recheck": {
+                  "bytes": 28454371,
+                  "sha256": "36118c3ca5ca04e26f09d7b7be2c8b0e2cad1e75ac434a236e65a02e9a5eb343"
+                }
+              }
+            }
+          ],
+          "finalResponseUse": [
+            {
+              "round": 0,
+              "counts": {
+                "undetermined": 1
+              }
+            }
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:884",
+            "variant": "normalized"
+          },
+          "assessment": {
+            "status": "complete",
+            "needed": 3,
+            "proved": 3,
+            "used": 0,
+            "unused": 0,
+            "undetermined": 3,
+            "unresolved": 0,
+            "rejectedCertificates": 0,
+            "candidateKeyVariants": 0,
+            "aboveProductionLimit": 0,
+            "comparisonLimitExceeded": 0,
+            "reason": null,
+            "p1Candidate": false
+          },
+          "rounds": [
+            {
+              "round": 0,
+              "artifacts": {
+                "recheck": {
+                  "bytes": 28454371,
+                  "sha256": "36118c3ca5ca04e26f09d7b7be2c8b0e2cad1e75ac434a236e65a02e9a5eb343"
+                }
+              }
+            }
+          ],
+          "finalResponseUse": [
+            {
+              "round": 0,
+              "counts": {
+                "undetermined": 3
+              }
+            }
+          ]
+        },
+        {
+          "entry": {
+            "mode": "definition",
+            "target": "fn:885",
+            "variant": "normalized"
+          },
+          "assessment": {
+            "status": "complete",
+            "needed": 2,
+            "proved": 2,
+            "used": 0,
+            "unused": 0,
+            "undetermined": 2,
+            "unresolved": 0,
+            "rejectedCertificates": 0,
+            "candidateKeyVariants": 0,
+            "aboveProductionLimit": 0,
+            "comparisonLimitExceeded": 0,
+            "reason": null,
+            "p1Candidate": false
+          },
+          "rounds": [
+            {
+              "round": 0,
+              "artifacts": {
+                "recheck": {
+                  "bytes": 28454371,
+                  "sha256": "36118c3ca5ca04e26f09d7b7be2c8b0e2cad1e75ac434a236e65a02e9a5eb343"
+                }
+              }
+            }
+          ],
+          "finalResponseUse": [
+            {
+              "round": 0,
+              "counts": {
+                "undetermined": 2
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "changedFixture": {
+    "original": {
+      "queries": 12,
+      "proofSteps": [
+        6000
+      ],
+      "responses": {
+        "proved": 12
+      },
+      "verdicts": {
+        "used": 2,
+        "unused": 10
+      },
+      "artifacts": {
+        "queries": {
+          "bytes": 10724,
+          "sha256": "da40294bfbbdd08f1e9543acf063c93390e550d184302742133fc3deac564b58"
+        },
+        "responses": {
+          "bytes": 860284,
+          "sha256": "eef36ccff44b26374b4bfa7fae1ad40f8e3035c16ef5ff5633283fa77885ec81"
+        },
+        "report": {
+          "bytes": 30041,
+          "sha256": "3772e8c6d69141f2d8a0e50e1a9e92da3f7ccde6da5df2499346b54ffec29266"
+        }
+      }
+    },
+    "normalized": {
+      "queries": 6,
+      "proofSteps": [
+        6000
+      ],
+      "responses": {
+        "proved": 6
+      },
+      "verdicts": {
+        "used": 2,
+        "unused": 10
+      },
+      "artifacts": {
+        "queries": {
+          "bytes": 6634,
+          "sha256": "4cc22f36a0bf01031a257c1b3feeb5cd95fbbd86117f06fbf4950e18694bf594"
+        },
+        "responses": {
+          "bytes": 571252,
+          "sha256": "90b76a189adaca6ef3e805695cb65f08f072fe35bbaafb36eda6d3d9b3f700a1"
+        },
+        "report": {
+          "bytes": 33191,
+          "sha256": "db43e5e36914e364ff6b52b21f6e932c2d1cf29f048db7f6dd694812ae79884e"
+        }
+      }
+    }
+  }
+}

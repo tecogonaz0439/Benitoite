@@ -1,0 +1,10 @@
+function identity[T](value: T) -> T
+  return value
+end function
+function use(xs: List[Integer]{s | 0 < List.length(s)}) -> List[Integer]{s | 0 < List.length(s)}
+  bind ys <- identity(value: xs)
+  return ys
+end function
+function main() -> Unit
+  ()
+end function

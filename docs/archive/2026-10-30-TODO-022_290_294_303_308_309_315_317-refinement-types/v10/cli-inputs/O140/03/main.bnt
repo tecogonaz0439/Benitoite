@@ -1,0 +1,10 @@
+function accept(f: function(x: Integer) -> Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function main() -> Unit
+  bind bad <- lambda(x: Integer) -> Integer
+    return 0
+  end lambda
+  accept(f: bad)
+  ()
+end function

@@ -1,0 +1,16 @@
+import Benitoite.Unofficial.IO.Console
+record R
+  xs: List[Integer]{v | 0 < List.length(v)}
+end record
+type Month = Integer{v | 1 <= v and v <= 12}
+function apply(g: function(xs: List[Integer]) -> Integer) -> Integer
+  return g(xs: [])
+end function
+function head(xs: List[Integer]{v | 0 < List.length(v)}) -> Integer
+  return match xs with
+    case [h, ..t] -> h
+  end match
+end function
+function main() -> Unit uses Console.Write
+  Console.writeLine(Integer.toString(apply(g: head)))
+end function
